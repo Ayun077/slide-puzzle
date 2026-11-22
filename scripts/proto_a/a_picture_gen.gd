@@ -4,10 +4,15 @@ extends RefCounted
 ## 方塊的位置與顏色由像素圖決定，生成器只決定「箭頭方向」。
 ## 做法和 a_generator.gd 一樣是反向生成：從空盤面開始，一次放回一個方塊，
 ## 放回的方塊在當下（只有已放回的方塊存在時）必須能沿箭頭滑出。照放回順序倒著玩一定能過關。
-##
-## 暫存區限制：已放回集合 P 對應「正向遊玩中某一刻還在盤面上的方塊」，
-## 那一刻暫存區格數 = Σ(該色已滑出數 mod 3)，可以直接由 P 算出；每一刻都要 ≤ max_buffer。
 ## 剪枝：還沒放回的方塊若已沒有任何淨空方向，之後只會更擠，直接回溯。
+##
+## 暫存區限制（預定解法中每一刻暫存區都 ≤ max_buffer）：
+## - group 規則：已放回集合 P 對應正向遊玩的某一刻，暫存區格數 = Σ(該色已滑出數 mod 3)，由 P 直接算出。
+## - line 規則（最右邊連續 3 個同色才消）：等同「反覆刪掉連續 3 個同色」，這個化簡結果和順序無關，
+##   倒過來看也成立。所以反向放回時，把已放回方塊的顏色依放回順序用同一規則疊起來得到 R
+##   （R 是「之後滑出的部分」化簡後剩下的段），正向那一刻的暫存區必須剛好跟 R 互補才能清空：
+##   R 的每一段 r 個同色，正向暫存區裡就有 3 − r 個同色 → 暫存區格數 = Σ(3 − r)。
+##   還沒放回的同色數量要夠補齊每一段，否則死路。
 ##
 ## 修改演算法時要升 VERSION，並保留舊版程式（每日挑戰依賴可重現性）。
 
@@ -43,7 +48,7 @@ static func layout(pic: Dictionary) -> Dictionary:
 	}
 
 
-## params: tangle（越大越常讓方塊互相阻擋）、max_buffer（預定解法中暫存區上限）
+## params: tangle（越大越常讓方塊互相阻擋）、max_buffer（預定解法中暫存區上限）、rule（"group" / "line"）
 static func generate(pic: Dictionary, params: Dictionary, seed_value: int) -> Dictionary:
 	var base := layout(pic)
 	var rng := RandomNumberGenerator.new()
@@ -59,13 +64,12 @@ static func generate(pic: Dictionary, params: Dictionary, seed_value: int) -> Di
 			var sol := []
 			for k in range(g.order.size() - 1, -1, -1):
 				sol.append(g.order[k])
-			var d := {
+			return {
 				"width": base["width"], "height": base["height"], "colors": base["colors"],
-				"palette": base["palette"], "picture": base["picture"], "blocks": blocks,
+				"palette": base["palette"], "picture": base["picture"], "blocks": blocks, "buffer_rule": g.rule,
 				"construct_solution": sol,
 				"seed": seed_value, "generator": "picture", "generator_version": VERSION, "params": params.duplicate(),
 			}
-			return d
 	return {}
 
 
@@ -80,11 +84,13 @@ class _Gen:
 	var grid := PackedInt32Array()      # 格子 → 方塊編號（-1 = 空）
 	var tangle := 1.0
 	var max_buffer := 3
+	var rule := "group"
 
 	var placed := PackedByteArray()
 	var placed_cnt := PackedInt32Array()  # 每色已放回數
 	var dirs := PackedInt32Array()
 	var order: Array[int] = []
+	var rline: Array[int] = []            # line 規則：已放回顏色化簡後剩下的段
 	var nodes := 0
 	var rng: RandomNumberGenerator
 
@@ -94,6 +100,7 @@ class _Gen:
 		k = int(base["colors"])
 		tangle = float(params.get("tangle", 1.0))
 		max_buffer = int(params.get("max_buffer", 3))
+		rule = String(params.get("rule", "group"))
 		grid = PackedInt32Array()
 		grid.resize(w * h)
 		grid.fill(-1)
@@ -116,10 +123,11 @@ class _Gen:
 		dirs = PackedInt32Array()
 		dirs.resize(n)
 		order = []
+		rline = []
 		nodes = 0
 		return _dfs()
 
-	## 沿方向 d 從 i 出發，路徑上是否都沒有已放回的方塊；並回傳路徑上「還沒放回」的方塊數（-1 = 被擋）
+	## 沿方向 d 從 i 出發：路徑被已放回的方塊擋住回傳 -1，否則回傳路徑上「還沒放回」的方塊數
 	func _path(i: int, d: int) -> int:
 		var step: Vector2i = ABoard.DIRS[d]
 		var c := pos[i] + step
@@ -133,16 +141,41 @@ class _Gen:
 			c += step
 		return later
 
-	## 已放回集合對應時刻的暫存區格數
-	func _buffer_size() -> int:
-		var s := 0
-		for c in k:
-			s += (total[c] - placed_cnt[c]) % 3
-		return s
+	## 放回顏色 c 之後，正向那一刻的暫存區是否合法（≤ max_buffer 且之後補得齊）
+	func _buffer_ok_after(c: int) -> bool:
+		if rule != "line":
+			var s := 0
+			for x in k:
+				s += (total[x] - placed_cnt[x]) % 3
+			return s <= max_buffer
+		var nr: Array[int] = rline.duplicate()
+		ABoard.buffer_push(nr, c, "line")
+		var cs := ABoard.clear_slots(nr, c, "line")
+		if not cs.is_empty():
+			nr.resize(nr.size() - 3)
+		var size := 0
+		var needed := PackedInt32Array()
+		needed.resize(k)
+		var q := 0
+		while q < nr.size():
+			var x := nr[q]
+			var r := 0
+			while q < nr.size() and nr[q] == x:
+				r += 1
+				q += 1
+			size += 3 - r
+			needed[x] += 3 - r
+		if size > max_buffer:
+			return false
+		for x in k:
+			if needed[x] > total[x] - placed_cnt[x]:
+				return false
+		rline = nr
+		return true
 
 	func _dfs() -> bool:
 		if order.size() == n:
-			return true
+			return rline.is_empty()
 		nodes += 1
 		if nodes > NODE_LIMIT:
 			return false
@@ -196,12 +229,14 @@ class _Gen:
 			tried_cells[i] = true
 			placed[i] = 1
 			placed_cnt[col[i]] += 1
-			if _buffer_size() <= max_buffer:
+			var saved := rline
+			if _buffer_ok_after(col[i]):
 				dirs[i] = cand_d[pick]
 				order.append(i)
 				if _dfs():
 					return true
 				order.pop_back()
+			rline = saved
 			placed[i] = 0
 			placed_cnt[col[i]] -= 1
 			if nodes > NODE_LIMIT:

@@ -14,6 +14,7 @@ const CANDIDATES := 4
 const A_RANDOM_RUNS := 1000
 const A_QUICK_RUNS := 300
 const A_TANGLES := [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
+const A_RULE := "line"     # 2026-11-22 試玩回饋：暫存區改成「最右邊連續 3 個同色才消」
 const A_BUFFERS := [3, 4]  # 預定解法的暫存區上限：越高越需要精打細算
 const A_SEEDS := 6
 const B_BOT_RUNS := 40
@@ -72,7 +73,7 @@ func _build_a() -> void:
 			for mb in A_BUFFERS:
 				for k in A_SEEDS:
 					var seed_value: int = 300000 + level_no * 10000 + int(tangle * 10) * 100 + int(mb) * 10 + k
-					var d := PGen.generate(pic, {"tangle": tangle, "max_buffer": mb}, seed_value)
+					var d := PGen.generate(pic, {"tangle": tangle, "max_buffer": mb, "rule": A_RULE}, seed_value)
 					if d.is_empty():
 						continue
 					var s := ASolver.new()
@@ -113,7 +114,8 @@ func _build_a() -> void:
 	md += "由 `tools/build_levels.gd` 產生（像素圖生成器版本 %d）。每關的方塊排成一張像素圖，生成器只決定箭頭方向；\n" % PGen.VERSION
 	md += "每關從 %d 個候選中挑「貪婪玩家過關率」最接近目標曲線的一個，全部 %d 關都經解題器驗證有解。\n\n" % [A_TANGLES.size() * A_BUFFERS.size() * A_SEEDS, LEVELS]
 	md += "- **節奏**：每 10 關一組，第 8 關加難、第 9 關喘息、第 10 關困難\n"
-	md += "- **貪婪過關率**：能三消先消、其次選暫存區已有的顏色，玩 %d 次的過關比例（較接近真人直覺玩法）\n" % A_RANDOM_RUNS
+	md += "- **暫存區規則**：依進入順序排成一排，最右邊連續 3 個同色才消除\n"
+	md += "- **貪婪過關率**：能三消先消、其次接在暫存區最右邊的同色後面，玩 %d 次的過關比例（較接近真人直覺玩法）\n" % A_RANDOM_RUNS
 	md += "- **隨機過關率**：每步從能滑出的方塊中隨機選\n"
 	md += "- **平均可滑出**：沿著解，每一步有幾個方塊能滑出（越少越難）\n"
 	md += "- **陷阱數**：還沒輸、但已不可能過關的可到達狀態數（≥ 表示超過窮舉上限）\n\n"

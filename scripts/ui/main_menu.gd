@@ -7,7 +7,7 @@ const LevelLib = preload("res://scripts/core/level_library.gd")
 const PictureView = preload("res://scripts/ui/picture_view.gd")
 
 const PROTOS := {
-	"a": {"name": "原型 A　箭頭 × 暫存區", "desc": "每關是一張像素圖。點方塊讓它沿箭頭滑出，進入下方 5 格暫存區；\n湊滿 3 個同色就消除。把整張圖拆完、收進圖鑑！", "scene": "res://scenes/game_a.tscn"},
+	"a": {"name": "原型 A　箭頭 × 暫存區", "desc": "每關是一張像素圖。點方塊讓它沿箭頭滑出，依序排進下方 5 格暫存區；\n連續 3 個同色才消除。把整張圖拆完、收進圖鑑！", "scene": "res://scenes/game_a.tscn"},
 	"b": {"name": "原型 B　六角分類 × 重力", "desc": "把疊拖到空格，同色會自動聚集，滿 10 片消除；\n每 5 手盤面會朝預告方向傾斜滑動。", "scene": "res://scenes/game_b.tscn"},
 }
 

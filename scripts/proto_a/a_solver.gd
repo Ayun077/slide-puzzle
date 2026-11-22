@@ -1,8 +1,9 @@
 extends RefCounted
 ## 原型 A 解題器：深度優先搜尋 + 失敗狀態記憶
 ##
-## 狀態只需要「剩餘方塊的位元集合」：每種顏色已滑出的數量 = 總數 − 剩餘數，
-## 暫存區內該色數量 = 已滑出數 mod 3，所以暫存區內容完全由位元集合決定。
+## 狀態 = 剩餘方塊位元集合 + 暫存區內容。
+## - group 規則：暫存區可由位元集合推出（每色已滑出數 mod 3）
+## - line 規則（連續 3 個同色才消）：暫存區的「順序」也會影響之後能不能消，必須記在狀態裡
 ## 每一步一定移除一個方塊，所以任何解的步數都等於方塊數（也就是最短解）。
 
 const ABoard = preload("res://scripts/proto_a/a_board.gd")
@@ -11,16 +12,17 @@ const MATCH := ABoard.MATCH
 
 var n := 0
 var num_colors := 0
+var rule := "group"
 var colors := PackedInt32Array()
 var pmask := PackedInt64Array()
 
 var nodes := 0
 var aborted := false
 var _limit := 2000000
-var _dead := {}
-var _memo := {}
+var _dead := {}   # 暫存區編碼 -> {位元集合: true}
+var _memo := {}   # 暫存區編碼 -> {位元集合: 可勝?}
+var _memo_size := 0
 var _path: Array[int] = []
-var _counts := PackedInt32Array()
 
 
 func setup(level: Dictionary) -> void:
@@ -28,6 +30,7 @@ func setup(level: Dictionary) -> void:
 	b.load_level(level)
 	n = b.block_count()
 	num_colors = b.num_colors
+	rule = b.buffer_rule
 	colors = b.color
 	pmask = b.path_mask
 
@@ -36,9 +39,21 @@ func _full() -> int:
 	return (1 << n) - 1
 
 
-func _reset_counts() -> void:
-	_counts = PackedInt32Array()
-	_counts.resize(num_colors)
+static func _code(buf: Array[int]) -> int:
+	var code := 0
+	for c in buf:
+		code = code * 9 + c + 1
+	return code
+
+
+## 放入顏色 c 之後的暫存區（不改動原陣列）
+func _step(buf: Array[int], c: int) -> Array[int]:
+	var nb: Array[int] = buf.duplicate()
+	ABoard.buffer_push(nb, c, rule)
+	var cs := ABoard.clear_slots(nb, c, rule)
+	for k in range(cs.size() - 1, -1, -1):
+		nb.remove_at(cs[k])
+	return nb
 
 
 ## 找一組解；超過節點上限視為「太難」
@@ -48,8 +63,8 @@ func solve(limit: int = 2000000) -> Dictionary:
 	aborted = false
 	_dead = {}
 	_path = []
-	_reset_counts()
-	var ok := _dfs(_full(), 0)
+	var empty: Array[int] = []
+	var ok := _dfs(_full(), empty)
 	return {
 		"solvable": ok,
 		"aborted": aborted and not ok,
@@ -58,10 +73,12 @@ func solve(limit: int = 2000000) -> Dictionary:
 	}
 
 
-func _dfs(mask: int, size: int) -> bool:
+func _dfs(mask: int, buf: Array[int]) -> bool:
 	if mask == 0:
 		return true
-	if _dead.has(mask):
+	var code := _code(buf)
+	var dd: Dictionary = _dead.get(code, {})
+	if dd.has(mask):
 		return false
 	nodes += 1
 	if nodes > _limit:
@@ -74,23 +91,22 @@ func _dfs(mask: int, size: int) -> bool:
 			if (mask & bit) == 0 or (mask & pmask[i]) != 0:
 				continue
 			var c := colors[i]
-			var old := _counts[c]
-			var clears := old == MATCH - 1
+			var clears := ABoard.run_of(buf, c, rule) == MATCH - 1
 			if (pass_i == 0) != clears:
 				continue
 			var nm := mask & ~bit
-			var ns := size - old if clears else size + 1
-			if nm != 0 and ns >= BUFFER_SIZE:
+			var nb := _step(buf, c)
+			if nm != 0 and nb.size() >= BUFFER_SIZE:
 				continue
-			_counts[c] = 0 if clears else old + 1
 			_path.append(i)
-			if _dfs(nm, ns):
+			if _dfs(nm, nb):
 				return true
 			_path.pop_back()
-			_counts[c] = old
 			if aborted:
 				return false
-	_dead[mask] = true
+	if not _dead.has(code):
+		_dead[code] = {}
+	_dead[code][mask] = true
 	return false
 
 
@@ -98,22 +114,28 @@ func _dfs(mask: int, size: int) -> bool:
 func analyze(limit: int = 200000) -> Dictionary:
 	_limit = limit
 	_memo = {}
+	_memo_size = 0
 	aborted = false
-	_reset_counts()
-	var win := _eval(_full(), 0)
+	var empty: Array[int] = []
+	var win := _eval(_full(), empty)
 	var traps := 0
-	for k in _memo:
-		if not _memo[k]:
-			traps += 1
-	return {"winnable": win, "states": _memo.size(), "traps": traps, "complete": not aborted}
+	for code in _memo:
+		for k in _memo[code]:
+			if not _memo[code][k]:
+				traps += 1
+	return {"winnable": win, "states": _memo_size, "traps": traps, "complete": not aborted}
 
 
-func _eval(mask: int, size: int) -> bool:
+func _eval(mask: int, buf: Array[int]) -> bool:
 	if mask == 0:
 		return true
-	if _memo.has(mask):
-		return _memo[mask]
-	if _memo.size() >= _limit:
+	var code := _code(buf)
+	if not _memo.has(code):
+		_memo[code] = {}
+	var mm: Dictionary = _memo[code]
+	if mm.has(mask):
+		return mm[mask]
+	if _memo_size >= _limit:
 		aborted = true
 		return true
 	var win := false
@@ -121,18 +143,14 @@ func _eval(mask: int, size: int) -> bool:
 		var bit := 1 << i
 		if (mask & bit) == 0 or (mask & pmask[i]) != 0:
 			continue
-		var c := colors[i]
-		var old := _counts[c]
-		var clears := old == MATCH - 1
 		var nm := mask & ~bit
-		var ns := size - old if clears else size + 1
-		if nm != 0 and ns >= BUFFER_SIZE:
+		var nb := _step(buf, colors[i])
+		if nm != 0 and nb.size() >= BUFFER_SIZE:
 			continue
-		_counts[c] = 0 if clears else old + 1
-		if _eval(nm, ns):
+		if _eval(nm, nb):
 			win = true
-		_counts[c] = old
-	_memo[mask] = win
+	mm[mask] = win
+	_memo_size += 1
 	return win
 
 
@@ -155,7 +173,7 @@ func random_win_rate(runs: int, seed_value: int) -> float:
 	return _playout_rate(runs, seed_value, false)
 
 
-## 貪婪玩家：能湊三消就先消，其次選暫存區已有的顏色，最後才隨機（比較像真人的「直覺玩法」）
+## 貪婪玩家：能湊三消就先消，其次接在暫存區最右邊的同色後面，最後才隨機（比較像真人的「直覺玩法」）
 func greedy_win_rate(runs: int, seed_value: int) -> float:
 	return _playout_rate(runs, seed_value, true)
 
@@ -167,8 +185,7 @@ func _playout_rate(runs: int, seed_value: int, greedy: bool) -> float:
 	var cand := PackedInt32Array()
 	for r in runs:
 		var mask := _full()
-		var size := 0
-		_reset_counts()
+		var buf: Array[int] = []
 		while mask != 0:
 			cand.clear()
 			for i in n:
@@ -180,7 +197,7 @@ func _playout_rate(runs: int, seed_value: int, greedy: bool) -> float:
 				var best := PackedInt32Array()
 				var best_rank := -1
 				for i in cand:
-					var rank := _counts[colors[i]]  # 2 = 會消除，1 = 暫存區已有同色，0 = 新顏色
+					var rank := ABoard.run_of(buf, colors[i], rule)  # 2 = 會消除，1 = 接在同色後面，0 = 其他
 					if rank > best_rank:
 						best_rank = rank
 						best.clear()
@@ -188,15 +205,9 @@ func _playout_rate(runs: int, seed_value: int, greedy: bool) -> float:
 						best.append(i)
 				cand = best
 			var pick := cand[rng.randi_range(0, cand.size() - 1)]
-			var c := colors[pick]
-			if _counts[c] == MATCH - 1:
-				size -= _counts[c]
-				_counts[c] = 0
-			else:
-				_counts[c] += 1
-				size += 1
+			buf = _step(buf, colors[pick])
 			mask &= ~(1 << pick)
-			if mask != 0 and size >= BUFFER_SIZE:
+			if mask != 0 and buf.size() >= BUFFER_SIZE:
 				break
 		if mask == 0:
 			wins += 1

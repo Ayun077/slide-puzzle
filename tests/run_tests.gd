@@ -24,6 +24,7 @@ func _init() -> void:
 	_run("A 規則：多方塊互相阻擋", _test_a_buffer_clear)
 	_run("A 規則：勝敗判定", _test_a_win_lose)
 	_run("A 規則：撤銷（含退回愛心）", _test_a_undo)
+	_run("A 規則：一排式暫存區（連續 3 個同色才消）", _test_a_line_rule)
 	_run("A 解題器：有解/無解判定", _test_a_solver_small)
 	_run("A 生成器：可重現且必定有解", _test_a_generator)
 	_run("A 像素圖：格式合法（每色為 3 的倍數）", _test_a_pictures)
@@ -142,6 +143,40 @@ func _test_a_undo() -> void:
 	check(not b.can_undo(), "重來會清空撤銷紀錄")
 
 
+func _test_a_line_rule() -> void:
+	# 同一欄 6 個往上的方塊，只能由上往下依序滑出：顏色 A B A B A B
+	var col := {"width": 1, "height": 6, "colors": 2, "blocks": [
+		[0, 0, 0, 0], [0, 1, 1, 0], [0, 2, 0, 0], [0, 3, 1, 0], [0, 4, 0, 0], [0, 5, 1, 0]]}
+	var b := ABoard.new()
+	b.load_level(col)
+	for i in 6:
+		b.tap(i)
+	check(b.state == ABoard.State.WON, "舊規則（同色自動聚集）：A B A B A B 可以過關")
+	var lv := col.duplicate(true)
+	lv["buffer_rule"] = "line"
+	b.load_level(lv)
+	for i in 4:
+		b.tap(i)
+	check(b.buffer == [0, 1, 0, 1], "一排式：依進入順序排列，不會自動聚集")
+	b.tap(4)
+	check(b.state == ABoard.State.LOST and b.lose_reason == "buffer", "一排式：A B A B A 塞滿 5 格 → 失敗")
+	var s := ASolver.new()
+	s.setup(col)
+	check(s.solve()["solvable"], "解題器：舊規則判定有解")
+	s.setup(lv)
+	check(not s.solve()["solvable"], "解題器：一排式判定無解")
+	# A B B B → 消掉 BBB 只剩 A；cleared_slots 是最右邊三格
+	var lv2 := {"width": 4, "height": 1, "colors": 2, "buffer_rule": "line", "blocks": [
+		[0, 0, 0, 0], [1, 0, 1, 0], [2, 0, 1, 0], [3, 0, 1, 0]]}
+	b.load_level(lv2)
+	b.tap(0)
+	b.tap(1)
+	b.tap(2)
+	var r := b.tap(3)
+	check(r["cleared"] and r["cleared_slots"] == [1, 2, 3] and b.buffer == [0], "最右邊連續 3 個同色消除，留下前面的 A")
+	check(ABoard.run_of([0, 1, 1] as Array[int], 1, "line") == 2 and ABoard.run_of([1, 0, 1] as Array[int], 1, "line") == 1, "最右邊連續同色數計算正確")
+
+
 func _test_a_pictures() -> void:
 	check(APictures.PICTURES.size() >= 20, "至少 20 張圖")
 	var ids := {}
@@ -167,11 +202,12 @@ func _test_a_picture_gen() -> void:
 		var p: Dictionary = APictures.PICTURES[idx]
 		for k in 3:
 			for mb in [2, 3]:
-				var d := PGen.generate(p, {"tangle": k * 1.5, "max_buffer": mb}, 500 + idx * 10 + k)
+				var rule := "line" if k != 1 else "group"
+				var d := PGen.generate(p, {"tangle": k * 1.5, "max_buffer": mb, "rule": rule}, 500 + idx * 10 + k)
 				if d.is_empty() or not _replay_a(d, d["construct_solution"]) or not _matches_picture(d):
 					all_ok = false
 					bad.append("%s/%d/%d" % [p["id"], k, mb])
-	check(all_ok, "每張圖 × 6 組參數都能生成、預定解可過關、方塊與圖一致 %s" % str(bad))
+	check(all_ok, "每張圖 × 6 組參數（兩種暫存區規則）都能生成、預定解可過關、方塊與圖一致 %s" % str(bad))
 
 
 ## 方塊的位置與顏色是否和關卡附的像素圖完全一致
@@ -264,6 +300,7 @@ func _test_a_levels() -> void:
 		check(_replay_a(lv, r["solution"]), "第 %d 關解題器的解重播過關" % i)
 		check(_replay_a(lv, lv.get("solution", [])), "第 %d 關檔案內附的解重播過關" % i)
 		check(_matches_picture(lv), "第 %d 關方塊與像素圖一致" % i)
+		check(String(lv.get("buffer_rule", "")) == "line", "第 %d 關使用一排式暫存區" % i)
 		check(String(lv["picture"]["id"]) == String(APictures.PICTURES[i - 1]["id"]), "第 %d 關使用第 %d 張圖" % [i, i])
 
 

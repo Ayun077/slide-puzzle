@@ -253,11 +253,7 @@ func _anim_exit(res: Dictionary) -> void:
 	_shown_buffer = res["buffer_before"]
 	_refresh()
 	if res["cleared"]:
-		var c := int(res["color"])
-		_flash_slots = []
-		for k in _shown_buffer.size():
-			if _shown_buffer[k] == c:
-				_flash_slots.append(k)
+		_flash_slots = res["cleared_slots"].duplicate()
 		Ui.vibrate(30)
 		_buffer_ctrl.queue_redraw()
 		await get_tree().create_timer(0.18).timeout
@@ -283,7 +279,8 @@ func _draw_fly() -> void:
 
 func _draw_buffer() -> void:
 	var ci := _buffer_ctrl
-	ci.draw_string(Ui.font(), Vector2(0, 22), "暫存區", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Ui.DIM)
+	var hint := "暫存區　·　由左往右排，連續 3 個同色才消" if board.buffer_rule == "line" else "暫存區"
+	ci.draw_string(Ui.font(), Vector2(0, 22), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Ui.DIM)
 	for k in ABoard.BUFFER_SIZE:
 		var r := Rect2(Vector2(k * (SLOT + SLOT_GAP), 30), Vector2(SLOT, SLOT))
 		var sb := StyleBoxFlat.new()
@@ -327,7 +324,9 @@ func _check_end() -> void:
 			title = "完成「%s」" % level["picture"]["name"]
 		_overlay = Ui.overlay(self, title, "收進圖鑑　·　撞牆 %d 次 · %d 步" % [board.bumps, board.moves], Ui.GOOD, btns, pic)
 	else:
-		var why := "暫存區滿了，湊不出 3 個同色" if board.lose_reason == "buffer" else "愛心用完了"
+		var why := "愛心用完了"
+		if board.lose_reason == "buffer":
+			why = "暫存區滿了，湊不出連續 3 個同色" if board.buffer_rule == "line" else "暫存區滿了，湊不出 3 個同色"
 		var btns := []
 		if board.can_undo():
 			var n := SaveData.item_count("undo")

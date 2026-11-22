@@ -2,7 +2,9 @@ extends RefCounted
 ## 原型 A「箭頭 × 暫存區」的盤面規則（純資料，不依賴 Node）
 ##
 ## - 點一下方塊：路徑淨空 → 滑出盤面進入暫存區；被擋住 → 彈回並扣 1 顆愛心
-## - 暫存區湊到 3 個同色 → 自動消除
+## - 暫存區消除規則（關卡的 buffer_rule）：
+##     "line"  依進入順序排成一排，最右邊連續 3 個同色才消除（主線關卡）
+##     "group" 同色自動排在一起，湊到 3 個就消除（里程碑 1 的舊規則，預設值）
 ## - 勝利：盤面清空；失敗：暫存區滿 5 格、或愛心用完
 
 const DIRS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]  # 上右下左
@@ -16,6 +18,7 @@ enum State { PLAYING, WON, LOST }
 var width := 6
 var height := 8
 var num_colors := 3
+var buffer_rule := "group"
 var pos: Array[Vector2i] = []
 var color := PackedInt32Array()
 var dir := PackedInt32Array()
@@ -35,6 +38,7 @@ func load_level(d: Dictionary) -> void:
 	width = int(d["width"])
 	height = int(d["height"])
 	num_colors = int(d["colors"])
+	buffer_rule = String(d.get("buffer_rule", "group"))
 	pos.clear()
 	color = PackedInt32Array()
 	dir = PackedInt32Array()
@@ -144,19 +148,19 @@ func tap(i: int) -> Dictionary:
 	alive &= ~(1 << i)
 	moves += 1
 	var c := color[i]
-	var slot := _insert_buffer(c)
+	var slot := buffer_push(buffer, c, buffer_rule)
 	var before := buffer.duplicate()
-	var cleared := false
-	if buffer.count(c) >= MATCH:
-		for k in MATCH:
-			buffer.erase(c)
-		cleared = true
+	var cleared_slots: Array[int] = clear_slots(buffer, c, buffer_rule)
+	var cleared := not cleared_slots.is_empty()
+	if cleared:
+		for k in range(cleared_slots.size() - 1, -1, -1):
+			buffer.remove_at(cleared_slots[k])
 	if alive == 0:
 		state = State.WON
 	elif buffer.size() >= BUFFER_SIZE:
 		state = State.LOST
 		lose_reason = "buffer"
-	return {"type": "exit", "block": i, "color": c, "slot": slot, "buffer_before": before, "cleared": cleared}
+	return {"type": "exit", "block": i, "color": c, "slot": slot, "buffer_before": before, "cleared": cleared, "cleared_slots": cleared_slots}
 
 
 func can_undo() -> bool:
@@ -182,15 +186,48 @@ func _snapshot() -> Dictionary:
 	return {"alive": alive, "buffer": buffer.duplicate(), "hearts": hearts, "bumps": bumps, "moves": moves, "state": state, "lose_reason": lose_reason}
 
 
-## 同色排在一起（顯示用），回傳插入位置
-func _insert_buffer(c: int) -> int:
-	var at := buffer.size()
-	for k in range(buffer.size() - 1, -1, -1):
-		if buffer[k] == c:
-			at = k + 1
-			break
-	buffer.insert(at, c)
+## 把顏色 c 放進暫存區，回傳放入的位置。
+## line：放在最右邊；group：排在同色旁邊
+static func buffer_push(buf: Array[int], c: int, rule: String) -> int:
+	var at := buf.size()
+	if rule != "line":
+		for k in range(buf.size() - 1, -1, -1):
+			if buf[k] == c:
+				at = k + 1
+				break
+	buf.insert(at, c)
 	return at
+
+
+## 剛放入顏色 c 之後，哪些格子會被消除（由小到大）；不消除回傳空陣列。
+## line：只有最右邊連續 3 個同色；group：任何 3 個同色（同色本來就排在一起）
+static func clear_slots(buf: Array[int], c: int, rule: String) -> Array[int]:
+	var out: Array[int] = []
+	var n := buf.size()
+	if rule == "line":
+		if n >= MATCH and buf[n - 1] == c and buf[n - 2] == c and buf[n - 3] == c:
+			out = [n - 3, n - 2, n - 1]
+		return out
+	for k in n:
+		if buf[k] == c:
+			out.append(k)
+	if out.size() < MATCH:
+		out.clear()
+	else:
+		out = out.slice(0, MATCH)
+	return out
+
+
+## 暫存區最右邊連續同色 c 的數量（0～2），模擬玩家用來判斷「再一個就消」
+static func run_of(buf: Array[int], c: int, rule: String) -> int:
+	if rule != "line":
+		return buf.count(c)
+	var r := 0
+	for k in range(buf.size() - 1, -1, -1):
+		if buf[k] != c:
+			break
+		r += 1
+	return r
 
 
 func to_level_blocks() -> Array:
