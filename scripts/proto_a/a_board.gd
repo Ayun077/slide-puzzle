@@ -27,6 +27,7 @@ var bumps := 0
 var moves := 0
 var state: int = State.PLAYING
 var lose_reason := ""
+var history: Array = []  # 每一步之前的狀態快照（撤銷用）
 var _grid := PackedInt32Array()
 
 
@@ -59,6 +60,7 @@ func reset() -> void:
 	moves = 0
 	state = State.PLAYING
 	lose_reason = ""
+	history.clear()
 
 
 static func compute_path_masks(w: int, h: int, p: Array[Vector2i], d: PackedInt32Array) -> PackedInt64Array:
@@ -130,6 +132,7 @@ func blocker_of(i: int) -> int:
 func tap(i: int) -> Dictionary:
 	if state != State.PLAYING or not is_alive(i):
 		return {"type": "none"}
+	history.append(_snapshot())
 	var b := blocker_of(i)
 	if b >= 0:
 		hearts -= 1
@@ -154,6 +157,29 @@ func tap(i: int) -> Dictionary:
 		state = State.LOST
 		lose_reason = "buffer"
 	return {"type": "exit", "block": i, "color": c, "slot": slot, "buffer_before": before, "cleared": cleared}
+
+
+func can_undo() -> bool:
+	return not history.is_empty()
+
+
+## 撤銷上一步（包含撞牆扣掉的愛心、以及導致失敗的那一步）
+func undo() -> bool:
+	if history.is_empty():
+		return false
+	var s: Dictionary = history.pop_back()
+	alive = s["alive"]
+	buffer = s["buffer"]
+	hearts = s["hearts"]
+	bumps = s["bumps"]
+	moves = s["moves"]
+	state = s["state"]
+	lose_reason = s["lose_reason"]
+	return true
+
+
+func _snapshot() -> Dictionary:
+	return {"alive": alive, "buffer": buffer.duplicate(), "hearts": hearts, "bumps": bumps, "moves": moves, "state": state, "lose_reason": lose_reason}
 
 
 ## 同色排在一起（顯示用），回傳插入位置

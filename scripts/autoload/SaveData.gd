@@ -26,5 +26,21 @@ func mark_cleared(proto: String, level: int, result: int = 0) -> void:
 	save_data()
 
 
+func item_count(item: String) -> int:
+	return store.item_count(item)
+
+
+func add_item(item: String, n: int = 1) -> void:
+	store.add_item(item, n)
+	save_data()
+
+
+func use_item(item: String) -> bool:
+	var ok := store.use_item(item)
+	if ok:
+		save_data()
+	return ok
+
+
 func vibration_on() -> bool:
 	return bool(store.data["settings"].get("vibration", true))

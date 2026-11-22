@@ -112,7 +112,7 @@ static func background(parent: Control) -> ColorRect:
 
 
 ## 勝利 / 失敗彈窗。buttons: [[文字, Callable, 顏色], ...]
-static func overlay(parent: Control, title: String, body: String, title_color: Color, buttons: Array) -> Control:
+static func overlay(parent: Control, title: String, body: String, title_color: Color, buttons: Array, extra: Control = null) -> Control:
 	var root := ColorRect.new()
 	root.color = Color(0, 0, 0, 0.62)
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -134,6 +134,10 @@ static func overlay(parent: Control, title: String, body: String, title_color: C
 	v.add_theme_constant_override("separation", 22)
 	panel.add_child(v)
 	v.add_child(label(title, 56, title_color))
+	if extra:
+		var cc := CenterContainer.new()
+		cc.add_child(extra)
+		v.add_child(cc)
 	if body != "":
 		var b := label(body, 28, DIM)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

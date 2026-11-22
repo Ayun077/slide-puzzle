@@ -1,0 +1,40 @@
+extends Control
+## 顯示一張像素圖（縮圖、過關展示、圖鑑共用）
+
+const APictures = preload("res://scripts/proto_a/a_pictures.gd")
+const Ui = preload("res://scripts/ui/ui.gd")
+
+var rows: Array = []
+var px := 8.0           # 每格像素
+var silhouette := false # 未解鎖：只畫剪影
+var reveal := 1.0       # 0～1，由上往下逐列顯示（過關演出用）
+
+
+static func make(pic_rows: Array, cell_px: float, sil: bool = false) -> Control:
+	var v: Control = load("res://scripts/ui/picture_view.gd").new()
+	v.rows = pic_rows
+	v.px = cell_px
+	v.silhouette = sil
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if not pic_rows.is_empty():
+		v.custom_minimum_size = Vector2(String(pic_rows[0]).length(), pic_rows.size()) * cell_px
+		v.size = v.custom_minimum_size
+	return v
+
+
+func set_reveal(v: float) -> void:
+	reveal = v
+	queue_redraw()
+
+
+func _draw() -> void:
+	var gap := maxf(1.0, px * 0.08)
+	var shown := ceili(rows.size() * reveal)
+	for y in mini(shown, rows.size()):
+		var row := String(rows[y])
+		for x in row.length():
+			var ch := row[x]
+			if ch == ".":
+				continue
+			var col := Ui.PANEL.lightened(0.15) if silhouette else Color(String(APictures.COLORS.get(ch, "#ff00ff")))
+			draw_rect(Rect2(Vector2(x, y) * px + Vector2(gap, gap) * 0.5, Vector2(px - gap, px - gap)), col)

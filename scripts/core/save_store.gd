@@ -2,6 +2,7 @@ extends RefCounted
 ## 存檔資料（純資料，可在無畫面測試中做讀寫往返）
 
 const VERSION := 1
+const START_UNDO := 3  # 新玩家贈送的撤銷次數
 
 var data := {}
 
@@ -16,6 +17,7 @@ static func defaults() -> Dictionary:
 		"gold": 0,
 		"cleared": {"a": [], "b": []},  # 已過關的關卡編號
 		"best": {"a": {}, "b": {}},      # 關卡編號(字串) -> 最佳成績
+		"items": {"undo": START_UNDO},    # 道具數量
 		"settings": {"sound": true, "vibration": true},
 	}
 
@@ -33,6 +35,22 @@ func mark_cleared(proto: String, level: int, result: int = 0) -> void:
 	var key := str(level)
 	if not best.has(key) or result > int(best[key]):
 		best[key] = result
+
+
+func item_count(item: String) -> int:
+	return int(data["items"].get(item, 0))
+
+
+func add_item(item: String, n: int = 1) -> void:
+	data["items"][item] = item_count(item) + n
+
+
+## 用掉一個道具；沒有就回傳 false
+func use_item(item: String) -> bool:
+	if item_count(item) <= 0:
+		return false
+	data["items"][item] = item_count(item) - 1
+	return true
 
 
 func to_json() -> String:
@@ -54,6 +72,8 @@ func from_json(text: String) -> bool:
 			base["cleared"][p] = []
 		if not base["best"].has(p):
 			base["best"][p] = {}
+	if not base["items"] is Dictionary:
+		base["items"] = {"undo": START_UNDO}
 	data = base
 	return true
 

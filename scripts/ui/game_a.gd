@@ -6,19 +6,24 @@ const Session = preload("res://scripts/core/session.gd")
 const LevelLib = preload("res://scripts/core/level_library.gd")
 const ABoard = preload("res://scripts/proto_a/a_board.gd")
 const ABoardView = preload("res://scripts/ui/a_board_view.gd")
+const PictureView = preload("res://scripts/ui/picture_view.gd")
 
 const SLOT := 112.0
 const SLOT_GAP := 14.0
+const TOOLS_H := 84.0
 
 var board := ABoard.new()
 var level := {}
 var level_no := 1
 var view: ABoardView
 var busy := false
+var palette: Array[Color] = []
 
 var _title: Label
 var _hearts: Label
 var _info: Label
+var _thumb: Control
+var _undo_btn: Button
 var _buffer_ctrl: Control
 var _fly_ctrl: Control
 var _shown_buffer: Array = []
@@ -34,8 +39,19 @@ func _ready() -> void:
 	level_no = Session.level
 	level = LevelLib.load_level("a", level_no)
 	_vp = get_viewport_rect().size
+	palette = _palette_of(level)
 	_build()
 	start()
+
+
+static func _palette_of(d: Dictionary) -> Array[Color]:
+	var out: Array[Color] = []
+	if d.has("palette"):
+		for h in d["palette"]:
+			out.append(Color(String(h)))
+	else:
+		out.assign(Ui.PALETTE)
+	return out
 
 
 func _build() -> void:
@@ -66,9 +82,22 @@ func _build() -> void:
 	_info.size = Vector2(_vp.x, 36)
 	add_child(_info)
 
+	# 左上角縮圖：提示正在拆哪張圖
+	if level.has("picture"):
+		var rows: Array = level["picture"]["rows"]
+		var px := floorf(84.0 / maxf(rows.size(), String(rows[0]).length()))
+		_thumb = PictureView.make(rows, px)
+		_thumb.position = Vector2(30, _top + 100)
+		add_child(_thumb)
+
 	view = ABoardView.new()
 	add_child(view)
 	view.tapped.connect(_on_tap)
+
+	_undo_btn = Ui.button("", Vector2(260, 72))
+	_undo_btn.add_theme_font_size_override("font_size", 28)
+	_undo_btn.pressed.connect(_on_undo_pressed)
+	add_child(_undo_btn)
 
 	_buffer_ctrl = Control.new()
 	_buffer_ctrl.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -85,7 +114,7 @@ func start() -> void:
 	if _overlay:
 		_overlay.queue_free()
 		_overlay = null
-	busy = false
+	_set_busy(false)
 	_fly = {}
 	if level.is_empty():
 		_title.text = "找不到關卡"
@@ -94,22 +123,35 @@ func start() -> void:
 	var ins := Ui.safe_insets(self)
 	var board_top := _top + 200
 	var buf_h := SLOT + 90
-	var avail := Vector2(_vp.x - 60, _vp.y - board_top - buf_h - 40 - ins.y)
-	view.setup(board, avail)
+	var avail := Vector2(_vp.x - 60, _vp.y - board_top - buf_h - TOOLS_H - 40 - ins.y)
+	view.setup(board, avail, palette)
 	view.hidden_block = -1
 	view.position = Vector2((_vp.x - view.size.x) * 0.5, board_top + (avail.y - view.size.y) * 0.5)
 	var buf_w := SLOT * ABoard.BUFFER_SIZE + SLOT_GAP * (ABoard.BUFFER_SIZE - 1)
 	_buffer_ctrl.position = Vector2((_vp.x - buf_w) * 0.5, _vp.y - buf_h - 20 - ins.y)
 	_buffer_ctrl.size = Vector2(buf_w, buf_h)
+	_undo_btn.position = Vector2(_buffer_ctrl.position.x + buf_w - _undo_btn.size.x, _buffer_ctrl.position.y - TOOLS_H + 4)
 	_shown_buffer = []
 	_flash_slots = []
-	_title.text = "第 %d 關" % level_no
+	var pic_name := ""
+	if level.has("picture"):
+		pic_name = "　" + String(level["picture"]["name"])
+	_title.text = "第 %d 關%s" % [level_no, pic_name]
 	_refresh()
+
+
+func _set_busy(v: bool) -> void:
+	busy = v
+	if view:
+		view.input_enabled = not v
 
 
 func _refresh() -> void:
 	_hearts.text = "♥ ".repeat(board.hearts).strip_edges() + ("  " if board.hearts < ABoard.MAX_HEARTS else "") + "♡ ".repeat(ABoard.MAX_HEARTS - board.hearts).strip_edges()
 	_info.text = "剩餘方塊 %d　·　暫存區 %d / %d" % [board.remaining(), _shown_buffer.size(), ABoard.BUFFER_SIZE]
+	var n := SaveData.item_count("undo")
+	_undo_btn.text = ("↶ 撤銷 ×%d" % n) if n > 0 else "↶ 撤銷（看廣告）"
+	_undo_btn.disabled = not board.can_undo() or board.state == ABoard.State.WON
 	view.queue_redraw()
 	_buffer_ctrl.queue_redraw()
 
@@ -127,8 +169,44 @@ func _on_tap(i: int) -> void:
 	_check_end()
 
 
+# ---------- 撤銷（道具：沒有就看廣告換一個） ----------
+
+func _on_undo_pressed() -> void:
+	if busy or not board.can_undo():
+		return
+	if SaveData.item_count("undo") > 0:
+		_do_undo()
+	else:
+		_set_busy(true)
+		AdManager.show_rewarded("item", _on_undo_ad_reward)
+
+
+func _on_undo_ad_reward() -> void:
+	SaveData.add_item("undo")
+	_set_busy(false)
+	_do_undo()
+
+
+func _do_undo() -> void:
+	if not board.can_undo() or not SaveData.use_item("undo"):
+		_refresh()
+		return
+	board.undo()
+	if _overlay:
+		_overlay.queue_free()
+		_overlay = null
+	_shown_buffer = board.buffer.duplicate()
+	_flash_slots = []
+	_fly = {}
+	view.hidden_block = -1
+	_set_busy(false)
+	_refresh()
+
+
+# ---------- 動畫 ----------
+
 func _anim_bump(i: int, blocker: int) -> void:
-	busy = true
+	_set_busy(true)
 	Ui.vibrate(60)
 	var d := Vector2(ABoard.DIRS[board.dir[i]])
 	var dist := (Vector2(board.pos[blocker] - board.pos[i]).length() - 1.0) * view.cell + view.cell * 0.18
@@ -140,7 +218,7 @@ func _anim_bump(i: int, blocker: int) -> void:
 	await tw.finished
 	view.bump_block = -1
 	view.bump_offset = Vector2.ZERO
-	busy = false
+	_set_busy(false)
 
 
 func _set_bump(v: float, d: Vector2) -> void:
@@ -149,7 +227,7 @@ func _set_bump(v: float, d: Vector2) -> void:
 
 
 func _anim_exit(res: Dictionary) -> void:
-	busy = true
+	_set_busy(true)
 	var i := int(res["block"])
 	view.hidden_block = i
 	var start_r := view.cell_rect(board.pos[i]).grow(-view.cell * 0.06)
@@ -185,7 +263,7 @@ func _anim_exit(res: Dictionary) -> void:
 		await get_tree().create_timer(0.18).timeout
 		_flash_slots = []
 		_shown_buffer = board.buffer.duplicate()
-	busy = false
+	_set_busy(false)
 
 
 func _set_fly(a: Rect2, b: Rect2, v: float) -> void:
@@ -193,10 +271,14 @@ func _set_fly(a: Rect2, b: Rect2, v: float) -> void:
 	_fly_ctrl.queue_redraw()
 
 
+func _col(idx: int) -> Color:
+	return palette[idx % palette.size()]
+
+
 func _draw_fly() -> void:
 	if _fly.is_empty():
 		return
-	ABoardView.draw_block(_fly_ctrl, _fly["rect"], int(_fly["color"]), int(_fly["dir"]))
+	ABoardView.draw_block(_fly_ctrl, _fly["rect"], _col(int(_fly["color"])), int(_fly["dir"]))
 
 
 func _draw_buffer() -> void:
@@ -215,10 +297,12 @@ func _draw_buffer() -> void:
 			if k in _flash_slots:
 				pr = r.grow(2)
 			var tile := StyleBoxFlat.new()
-			tile.bg_color = Color.WHITE if k in _flash_slots else Ui.PALETTE[int(_shown_buffer[k]) % Ui.PALETTE.size()]
+			tile.bg_color = Color.WHITE if k in _flash_slots else _col(int(_shown_buffer[k]))
 			tile.set_corner_radius_all(16)
 			ci.draw_style_box(tile, pr)
 
+
+# ---------- 結束 ----------
 
 func _check_end() -> void:
 	if board.state == ABoard.State.PLAYING or _overlay:
@@ -231,10 +315,26 @@ func _check_end() -> void:
 			btns.append(["下一關", _next, Ui.ACCENT])
 		btns.append(["重來", start])
 		btns.append(["選關", _to_menu])
-		_overlay = Ui.overlay(self, "過關！", "撞牆 %d 次 · %d 步" % [board.bumps, board.moves], Ui.GOOD, btns)
+		var pic: Control = null
+		var title := "過關！"
+		if level.has("picture"):
+			var rows: Array = level["picture"]["rows"]
+			var px := floorf(300.0 / maxf(rows.size(), String(rows[0]).length()))
+			pic = PictureView.make(rows, px)
+			pic.reveal = 0.0
+			var tw := pic.create_tween()
+			tw.tween_method(pic.set_reveal, 0.0, 1.0, 0.6).set_delay(0.15)
+			title = "完成「%s」" % level["picture"]["name"]
+		_overlay = Ui.overlay(self, title, "收進圖鑑　·　撞牆 %d 次 · %d 步" % [board.bumps, board.moves], Ui.GOOD, btns, pic)
 	else:
 		var why := "暫存區滿了，湊不出 3 個同色" if board.lose_reason == "buffer" else "愛心用完了"
-		_overlay = Ui.overlay(self, "失敗", why, Ui.DANGER, [["重來", start, Ui.ACCENT], ["選關", _to_menu]])
+		var btns := []
+		if board.can_undo():
+			var n := SaveData.item_count("undo")
+			btns.append([("↶ 撤銷一步（剩 %d）" % n) if n > 0 else "↶ 看廣告撤銷一步", _on_undo_pressed, Ui.ACCENT])
+		btns.append(["重來", start, Ui.PANEL if board.can_undo() else Ui.ACCENT])
+		btns.append(["選關", _to_menu])
+		_overlay = Ui.overlay(self, "失敗", why, Ui.DANGER, btns)
 
 
 func _next() -> void:

@@ -64,22 +64,33 @@ func _run_all() -> void:
 	var sol: Array = g.level["solution"]
 	for k in mini(4, sol.size()):
 		await g._on_tap(int(sol[k]))
-	await _shot("a3_level01_buffer")
+	# 按住（尚未放開）時的浮起＋路線預覽
+	g.view.pressed_block = int(sol[4])
+	g.view.queue_redraw()
+	await _shot("a3_level01_press_preview")
+	g.view.pressed_block = -1
 
-	Session.level = 15
+	Session.level = 17
 	g = await _new_view("res://scenes/game_a.tscn")
 	sol = g.level["solution"]
-	for k in 7:
+	for k in 12:
 		await g._on_tap(int(sol[k]))
-	await _shot("a4_level15_midgame")
+	await _shot("a4_level17_midgame")
 
-	Session.level = 2
+	Session.level = 8
 	g = await _new_view("res://scenes/game_a.tscn")
 	sol = g.level["solution"]
 	for k in sol.size():
 		await g._on_tap(int(sol[k]))
-	await _frames(20)
-	await _shot("a5_level02_clear")
+	await _frames(60)
+	await _shot("a5_level08_clear")
+
+	for i in [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 14, 17]:
+		SaveData.store.mark_cleared("a", i)
+	var menu = await _new_view("res://scenes/main_menu.tscn")
+	menu.show_gallery()
+	await _frames(4)
+	await _shot("a6_gallery")
 
 	# ---------- 原型 B ----------
 	Session.open_select = "b"

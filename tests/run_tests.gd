@@ -6,6 +6,8 @@ extends SceneTree
 const ABoard = preload("res://scripts/proto_a/a_board.gd")
 const ASolver = preload("res://scripts/proto_a/a_solver.gd")
 const AGen = preload("res://scripts/proto_a/a_generator.gd")
+const APictures = preload("res://scripts/proto_a/a_pictures.gd")
+const PGen = preload("res://scripts/proto_a/a_picture_gen.gd")
 const BBoard = preload("res://scripts/proto_b/b_board.gd")
 const BBot = preload("res://scripts/proto_b/b_bot.gd")
 const SaveStore = preload("res://scripts/core/save_store.gd")
@@ -21,9 +23,12 @@ func _init() -> void:
 	_run("A 規則：滑出與撞牆", _test_a_slide_bump)
 	_run("A 規則：多方塊互相阻擋", _test_a_buffer_clear)
 	_run("A 規則：勝敗判定", _test_a_win_lose)
+	_run("A 規則：撤銷（含退回愛心）", _test_a_undo)
 	_run("A 解題器：有解/無解判定", _test_a_solver_small)
 	_run("A 生成器：可重現且必定有解", _test_a_generator)
-	_run("A 主線 20 關：解題器驗證 + 實際重播過關", _test_a_levels)
+	_run("A 像素圖：格式合法（每色為 3 的倍數）", _test_a_pictures)
+	_run("A 像素圖生成器：可重現、每張圖都有解", _test_a_picture_gen)
+	_run("A 主線 20 關：解題器驗證 + 實際重播過關 + 與像素圖一致", _test_a_levels)
 	_run("B 規則：自動分類", _test_b_sort)
 	_run("B 規則：連鎖與 10 片消除", _test_b_chain_clear)
 	_run("B 規則：重力滑動", _test_b_gravity)
@@ -113,6 +118,82 @@ func _test_a_win_lose() -> void:
 	check(b.state == ABoard.State.PLAYING and b.hearts == 3 and b.remaining() == 2, "重來會還原盤面")
 
 
+func _test_a_undo() -> void:
+	var b := _a(3, 3, 2, [[0, 0, 0, 1], [2, 0, 1, 0]])
+	check(not b.can_undo(), "開局不能撤銷")
+	b.tap(0)  # 撞牆
+	check(b.hearts == ABoard.MAX_HEARTS - 1, "撞牆扣愛心")
+	check(b.undo() and b.hearts == ABoard.MAX_HEARTS and b.bumps == 0, "撤銷撞牆會退回愛心")
+	b.tap(1)
+	check(b.undo() and b.is_alive(1) and b.buffer.is_empty() and b.moves == 0, "撤銷滑出：方塊回到盤面、暫存區還原")
+	check(not b.can_undo(), "撤銷到開局後不能再撤銷")
+	# 愛心用完失敗 → 撤銷可以回到遊戲中
+	b = _a(2, 1, 2, [[0, 0, 0, 1], [1, 0, 1, 0]])
+	for i in 3:
+		b.tap(0)
+	check(b.state == ABoard.State.LOST, "撞 3 次失敗")
+	check(b.undo() and b.state == ABoard.State.PLAYING and b.hearts == 1 and b.lose_reason == "", "失敗後撤銷回到遊戲中（剩 1 顆愛心）")
+	# 暫存區滿失敗 → 撤銷
+	b = _a(6, 1, 6, [[0, 0, 0, 0], [1, 0, 1, 0], [2, 0, 2, 0], [3, 0, 3, 0], [4, 0, 4, 0], [5, 0, 5, 0]])
+	for i in 5:
+		b.tap(i)
+	check(b.undo() and b.state == ABoard.State.PLAYING and b.buffer.size() == 4, "暫存區滿失敗後撤銷，暫存區回到 4 格")
+	b.reset()
+	check(not b.can_undo(), "重來會清空撤銷紀錄")
+
+
+func _test_a_pictures() -> void:
+	check(APictures.PICTURES.size() >= 20, "至少 20 張圖")
+	var ids := {}
+	for pic in APictures.PICTURES:
+		var probs := APictures.problems(pic)
+		check(probs.is_empty(), "%s：%s" % [pic["id"], "；".join(probs)])
+		check(not ids.has(pic["id"]), "圖的 id 不重複：%s" % pic["id"])
+		ids[pic["id"]] = true
+		var sz := APictures.size_of(pic)
+		check(sz.x >= 6 and sz.x <= 8 and sz.y >= 8 and sz.y <= 10, "%s 尺寸在 6×8～8×10 內" % pic["id"])
+
+
+func _test_a_picture_gen() -> void:
+	var pic: Dictionary = APictures.PICTURES[7]
+	var d1 := PGen.generate(pic, {"tangle": 1.5, "max_buffer": 3}, 77)
+	var d2 := PGen.generate(pic, {"tangle": 1.5, "max_buffer": 3}, 77)
+	var d3 := PGen.generate(pic, {"tangle": 1.5, "max_buffer": 3}, 78)
+	check(JSON.stringify(d1) == JSON.stringify(d2), "同種子產生完全相同的關卡")
+	check(JSON.stringify(d1["blocks"]) != JSON.stringify(d3["blocks"]), "不同種子產生不同箭頭")
+	var all_ok := true
+	var bad := []
+	for idx in APictures.PICTURES.size():
+		var p: Dictionary = APictures.PICTURES[idx]
+		for k in 3:
+			for mb in [2, 3]:
+				var d := PGen.generate(p, {"tangle": k * 1.5, "max_buffer": mb}, 500 + idx * 10 + k)
+				if d.is_empty() or not _replay_a(d, d["construct_solution"]) or not _matches_picture(d):
+					all_ok = false
+					bad.append("%s/%d/%d" % [p["id"], k, mb])
+	check(all_ok, "每張圖 × 6 組參數都能生成、預定解可過關、方塊與圖一致 %s" % str(bad))
+
+
+## 方塊的位置與顏色是否和關卡附的像素圖完全一致
+func _matches_picture(lv: Dictionary) -> bool:
+	if not lv.has("picture"):
+		return false
+	var rows: Array = lv["picture"]["rows"]
+	var pal: Array = lv["palette"]
+	var seen := 0
+	for b in lv["blocks"]:
+		var ch := String(rows[int(b[1])])[int(b[0])]
+		if ch == "." or APictures.COLORS.get(ch, "") != pal[int(b[2])]:
+			return false
+		seen += 1
+	var cells := 0
+	for r in rows:
+		for ch in String(r):
+			if ch != ".":
+				cells += 1
+	return seen == cells
+
+
 func _test_a_solver_small() -> void:
 	var s := ASolver.new()
 	# 顏色 0,1,2,3,4,4：任何順序在第 5 步暫存區都會滿 → 無解
@@ -182,6 +263,8 @@ func _test_a_levels() -> void:
 		check(r["solvable"], "第 %d 關解題器驗證有解" % i)
 		check(_replay_a(lv, r["solution"]), "第 %d 關解題器的解重播過關" % i)
 		check(_replay_a(lv, lv.get("solution", [])), "第 %d 關檔案內附的解重播過關" % i)
+		check(_matches_picture(lv), "第 %d 關方塊與像素圖一致" % i)
+		check(String(lv["picture"]["id"]) == String(APictures.PICTURES[i - 1]["id"]), "第 %d 關使用第 %d 張圖" % [i, i])
 
 
 # ---------------- 原型 B ----------------
@@ -384,12 +467,21 @@ func _test_save_roundtrip() -> void:
 	s.mark_cleared("a", 1, 3)
 	s.mark_cleared("b", 7, 450)
 	s.data["settings"]["vibration"] = false
+	check(s.item_count("undo") == SaveStore.START_UNDO, "新存檔贈送 %d 次撤銷" % SaveStore.START_UNDO)
+	check(s.use_item("undo") and s.item_count("undo") == SaveStore.START_UNDO - 1, "使用撤銷扣 1")
+	s.add_item("undo", 5)
+	var e := SaveStore.new()
+	e.data["items"]["undo"] = 0
+	check(not e.use_item("undo"), "沒有道具時不能使用")
 	check(s.save_to(path), "寫入存檔")
 	var s2 := SaveStore.new()
 	check(s2.load_from(path), "讀取存檔")
 	check(s2.to_json() == s.to_json(), "讀寫往返內容一致")
 	check(s2.is_cleared("a", 1) and s2.is_cleared("a", 3) and not s2.is_cleared("a", 2), "過關紀錄正確")
 	check(int(s2.data["gold"]) == 1234 and s2.data["settings"]["vibration"] == false, "金幣與設定正確")
+	check(s2.item_count("undo") == SaveStore.START_UNDO + 4, "道具數量正確")
+	var old := SaveStore.new()
+	check(old.from_json('{"version":1,"gold":5}') and old.item_count("undo") == SaveStore.START_UNDO, "舊存檔沒有道具欄位時補上預設值")
 	var s3 := SaveStore.new()
 	check(not s3.from_json("這不是 JSON"), "壞掉的存檔不會讀入")
 	check(s3.to_json() == SaveStore.new().to_json(), "讀取失敗時維持預設值")
