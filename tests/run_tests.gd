@@ -1,0 +1,396 @@
+extends SceneTree
+## 無畫面自動測試
+##   godot --headless --path . --script res://tests/run_tests.gd
+## 全部通過回傳 0，否則回傳 1
+
+const ABoard = preload("res://scripts/proto_a/a_board.gd")
+const ASolver = preload("res://scripts/proto_a/a_solver.gd")
+const AGen = preload("res://scripts/proto_a/a_generator.gd")
+const BBoard = preload("res://scripts/proto_b/b_board.gd")
+const BBot = preload("res://scripts/proto_b/b_bot.gd")
+const SaveStore = preload("res://scripts/core/save_store.gd")
+const LevelLib = preload("res://scripts/core/level_library.gd")
+
+var _count := 0
+var _fails := 0
+var _group := ""
+
+
+func _init() -> void:
+	var t0 := Time.get_ticks_msec()
+	_run("A 規則：滑出與撞牆", _test_a_slide_bump)
+	_run("A 規則：多方塊互相阻擋", _test_a_buffer_clear)
+	_run("A 規則：勝敗判定", _test_a_win_lose)
+	_run("A 解題器：有解/無解判定", _test_a_solver_small)
+	_run("A 生成器：可重現且必定有解", _test_a_generator)
+	_run("A 主線 20 關：解題器驗證 + 實際重播過關", _test_a_levels)
+	_run("B 規則：自動分類", _test_b_sort)
+	_run("B 規則：連鎖與 10 片消除", _test_b_chain_clear)
+	_run("B 規則：重力滑動", _test_b_gravity)
+	_run("B 規則：每 5 手傾斜", _test_b_tilt_every)
+	_run("B 規則：勝敗判定", _test_b_win_lose)
+	_run("B 可重現性：同關同操作 → 同盤面雜湊", _test_b_determinism)
+	_run("B 主線 20 關：機器人重播驗證可過關", _test_b_levels)
+	_run("B 效能：最大盤面一次連鎖 < 5 毫秒", _test_b_perf)
+	_run("存檔讀寫往返", _test_save_roundtrip)
+	print("")
+	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
+	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
+	quit(0 if _fails == 0 else 1)
+
+
+func _run(name: String, f: Callable) -> void:
+	_group = name
+	var before := _fails
+	var t := Time.get_ticks_msec()
+	f.call()
+	print("%s %s（%d ms）" % ["✔" if _fails == before else "✘", name, Time.get_ticks_msec() - t])
+
+
+func check(cond: bool, what: String) -> void:
+	_count += 1
+	if not cond:
+		_fails += 1
+		printerr("    失敗 [%s] %s" % [_group, what])
+
+
+# ---------------- 原型 A ----------------
+
+func _a(w: int, h: int, colors: int, blocks: Array) -> ABoard:
+	var b := ABoard.new()
+	b.load_level({"width": w, "height": h, "colors": colors, "blocks": blocks})
+	return b
+
+
+func _test_a_slide_bump() -> void:
+	# 0 號在 (0,0) 往右，會被 (2,0) 往上的 1 號擋住
+	var b := _a(3, 3, 2, [[0, 0, 0, 1], [2, 0, 1, 0]])
+	check(not b.can_exit(0), "被擋住的方塊不能滑出")
+	check(b.can_exit(1), "往上的方塊可以滑出")
+	var r := b.tap(0)
+	check(r["type"] == "bump" and int(r["blocker"]) == 1, "撞到 1 號")
+	check(b.hearts == ABoard.MAX_HEARTS - 1 and b.is_alive(0), "撞牆扣 1 顆愛心、方塊彈回原位")
+	r = b.tap(1)
+	check(r["type"] == "exit" and b.buffer == [1], "滑出後進入暫存區")
+	check(b.can_exit(0), "擋路的方塊離開後就能滑出")
+	b.tap(0)
+	check(b.remaining() == 0, "盤面清空")
+
+
+func _test_a_buffer_clear() -> void:
+	var b := _a(4, 2, 2, [[0, 1, 0, 0], [1, 1, 1, 0], [2, 1, 0, 0], [3, 1, 0, 0], [0, 0, 1, 2], [3, 0, 1, 2]])
+	# 下排四個往上，但 (0,0)、(3,0) 有往下的方塊擋住 0 號和 3 號
+	check(b.tap(1)["type"] == "exit", "1 號滑出")
+	b.tap(2)
+	check(b.buffer.size() == 2, "暫存區 2 格")
+	var r := b.tap(4)  # (0,0) 往下會被 0 號擋 → 撞牆
+	check(r["type"] == "bump", "往下的方塊被下面擋住")
+	check(not b.can_exit(0), "0 號被 (0,0) 擋住")
+	b.tap(5)  # (3,0) 往下，被 3 號擋
+	check(b.hearts == 1, "撞兩次剩 1 顆愛心")
+
+
+func _test_a_win_lose() -> void:
+	# 三個同色往上 → 三消 → 勝利
+	var b := _a(3, 1, 1, [[0, 0, 0, 0], [1, 0, 0, 0], [2, 0, 0, 0]])
+	b.tap(0)
+	b.tap(1)
+	var r := b.tap(2)
+	check(r["cleared"] and b.buffer.is_empty(), "湊滿 3 個同色自動消除")
+	check(b.state == ABoard.State.WON, "盤面清空 → 勝利")
+	# 6 個方塊：5 種不同顏色先滑出 → 暫存區滿 → 失敗
+	b = _a(6, 1, 6, [[0, 0, 0, 0], [1, 0, 1, 0], [2, 0, 2, 0], [3, 0, 3, 0], [4, 0, 4, 0], [5, 0, 5, 0]])
+	for i in 5:
+		b.tap(i)
+	check(b.state == ABoard.State.LOST and b.lose_reason == "buffer", "暫存區滿 5 格湊不出三消 → 失敗")
+	check(b.tap(5)["type"] == "none", "失敗後不能再操作")
+	# 撞 3 次 → 愛心用完
+	b = _a(2, 1, 2, [[0, 0, 0, 1], [1, 0, 1, 0]])
+	for i in 3:
+		b.tap(0)
+	check(b.state == ABoard.State.LOST and b.lose_reason == "hearts", "愛心用完 → 失敗")
+	b.reset()
+	check(b.state == ABoard.State.PLAYING and b.hearts == 3 and b.remaining() == 2, "重來會還原盤面")
+
+
+func _test_a_solver_small() -> void:
+	var s := ASolver.new()
+	# 顏色 0,1,2,3,4,4：任何順序在第 5 步暫存區都會滿 → 無解
+	s.setup({"width": 6, "height": 1, "colors": 5, "blocks": [[0, 0, 0, 0], [1, 0, 1, 0], [2, 0, 2, 0], [3, 0, 3, 0], [4, 0, 4, 0], [5, 0, 4, 0]]})
+	check(not s.solve()["solvable"], "必敗盤面判定為無解")
+	# 需要先清掉擋路者才有解的盤面
+	var lv := {"width": 3, "height": 3, "colors": 2, "blocks": [
+		[0, 2, 0, 0], [0, 1, 1, 1], [1, 2, 0, 0], [1, 1, 1, 1], [2, 2, 0, 0], [2, 1, 1, 0]]}
+	s.setup(lv)
+	var r := s.solve()
+	check(r["solvable"] and r["solution"].size() == 6, "可解盤面找得到 6 步解")
+	check(_replay_a(lv, r["solution"]), "解題器的解實際重播可以過關")
+	var an := s.analyze()
+	check(an["complete"] and an["winnable"], "完整窮舉並確認可勝")
+
+
+func _replay_a(lv: Dictionary, solution: Array) -> bool:
+	var b := ABoard.new()
+	b.load_level(lv)
+	for i in solution:
+		var r := b.tap(int(i))
+		if r["type"] != "exit":
+			return false
+	return b.state == ABoard.State.WON and b.bumps == 0
+
+
+func _test_a_generator() -> void:
+	var p := {"width": 7, "height": 9, "colors": 4, "count": 27, "max_buffer": 3, "tangle": 1.5}
+	var d1 := AGen.generate(p, 4242)
+	var d2 := AGen.generate(p, 4242)
+	var d3 := AGen.generate(p, 4243)
+	check(not d1.is_empty(), "生成成功")
+	check(JSON.stringify(d1) == JSON.stringify(d2), "同種子產生完全相同的關卡")
+	check(JSON.stringify(d1["blocks"]) != JSON.stringify(d3["blocks"]), "不同種子產生不同關卡")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 99
+	var all_ok := true
+	for k in 40:
+		var q := {
+			"width": rng.randi_range(6, 8), "height": rng.randi_range(8, 10),
+			"colors": rng.randi_range(3, 6), "count": 3 * rng.randi_range(4, 16),
+			"max_buffer": rng.randi_range(2, 4), "tangle": rng.randf_range(0.0, 2.5),
+		}
+		var d := AGen.generate(q, 1000 + k)
+		if d.is_empty():
+			all_ok = false
+			continue
+		var s := ASolver.new()
+		s.setup(d)
+		var r := s.solve()
+		if not r["solvable"] or not _replay_a(d, r["solution"]):
+			all_ok = false
+	check(all_ok, "隨機參數生成 40 關全部有解")
+
+
+func _test_a_levels() -> void:
+	var n := LevelLib.count("a")
+	check(n == 20, "主線有 20 關（實際 %d）" % n)
+	for i in range(1, n + 1):
+		var lv := LevelLib.load_level("a", i)
+		var w := int(lv["width"])
+		var h := int(lv["height"])
+		check(w >= 6 and w <= 8 and h >= 8 and h <= 10, "第 %d 關盤面在 6×8～8×10 內" % i)
+		var s := ASolver.new()
+		s.setup(lv)
+		var r := s.solve(2000000)
+		check(r["solvable"], "第 %d 關解題器驗證有解" % i)
+		check(_replay_a(lv, r["solution"]), "第 %d 關解題器的解重播過關" % i)
+		check(_replay_a(lv, lv.get("solution", [])), "第 %d 關檔案內附的解重播過關" % i)
+
+
+# ---------------- 原型 B ----------------
+
+func _b(radius: int, colors: int = 8, target: int = 999) -> BBoard:
+	var b := BBoard.new()
+	b.load_level({"radius": radius, "colors": colors, "target": target, "seed": 1})
+	return b
+
+
+func _set_offer(b: BBoard, arr: Array) -> void:
+	b.offers[0] = PackedByteArray(arr)
+
+
+func _test_b_sort() -> void:
+	var b := _b(1)
+	var center: int = b.index[Vector2i(0, 0)]
+	var right: int = b.index[Vector2i(1, 0)]
+	var other: int = b.index[Vector2i(-1, 0)]
+	b.stacks[right] = PackedByteArray([3, 1, 1])
+	b.stacks[other] = PackedByteArray([2])
+	_set_offer(b, [0, 1])
+	check(b.place(0, center), "可以放到空格")
+	check(b.stacks[center] == PackedByteArray([0, 1, 1, 1]), "頂端同色的片被吸到放下的疊上")
+	check(b.stacks[right] == PackedByteArray([3]), "鄰疊只移走頂端那一段")
+	check(b.stacks[other] == PackedByteArray([2]), "不同色的鄰疊不動")
+	check(not b.place(1, center), "不能放到有疊的格子")
+
+
+func _test_b_chain_clear() -> void:
+	var b := _b(2)
+	var c0: int = b.index[Vector2i(0, 0)]
+	var a: int = b.index[Vector2i(1, 0)]
+	var far: int = b.index[Vector2i(2, 0)]
+	b.stacks[a] = PackedByteArray([2, 1])
+	b.stacks[far] = PackedByteArray([2, 2])
+	_set_offer(b, [1])
+	b.place(0, c0)
+	check(b.stacks[c0] == PackedByteArray([1, 1]), "放下的疊吸走 1")
+	check(b.stacks[a] == PackedByteArray([2, 2, 2]), "連鎖：露出的 2 再吸走遠處的 2")
+	check(b.stacks[far].is_empty(), "遠處的疊被吸空")
+	# 消除：湊滿 10 片
+	b = _b(1)
+	var c: int = b.index[Vector2i(0, 0)]
+	var n1: int = b.index[Vector2i(0, -1)]
+	var n2: int = b.index[Vector2i(1, -1)]
+	b.stacks[n1] = PackedByteArray([4, 5, 5, 5, 5])
+	b.stacks[n2] = PackedByteArray([5, 5, 5])
+	_set_offer(b, [6, 5, 5, 5])
+	b.place(0, c)
+	check(b.score == 10, "頂端同色達 10 片消除並得 10 分（實際 %d）" % b.score)
+	check(b.stacks[c] == PackedByteArray([6]), "消除後露出下面的片")
+	check(b.stacks[n1] == PackedByteArray([4]) and b.stacks[n2].is_empty(), "被吸走的鄰疊更新正確")
+
+
+func _test_b_gravity() -> void:
+	var b := _b(2)
+	var c: int = b.index[Vector2i(0, 0)]
+	b.stacks[c] = PackedByteArray([1])
+	b.tilt(5)  # 往下 (0, +1)
+	check(b.stacks[b.index[Vector2i(0, 2)]] == PackedByteArray([1]), "往下傾斜滑到邊緣")
+	check(b.stacks[c].is_empty(), "原格清空")
+	b = _b(2)
+	b.stacks[b.index[Vector2i(0, 0)]] = PackedByteArray([1])
+	b.stacks[b.index[Vector2i(0, 2)]] = PackedByteArray([2])
+	b.tilt(5)
+	check(b.stacks[b.index[Vector2i(0, 1)]] == PackedByteArray([1]), "被下方的疊擋住停在前一格")
+	# 滑動後觸發自動分類
+	b = _b(2)
+	b.stacks[b.index[Vector2i(0, -2)]] = PackedByteArray([3])
+	b.stacks[b.index[Vector2i(1, 1)]] = PackedByteArray([3])
+	b.tilt(5)
+	var total := 0
+	for s in b.stacks:
+		total += s.size()
+	var merged := false
+	for s in b.stacks:
+		if s == PackedByteArray([3, 3]):
+			merged = true
+	check(total == 2 and merged, "傾斜後相鄰同色自動合併")
+	# 有洞的盤面：洞會擋住滑動
+	var hb := BBoard.new()
+	hb.load_level({"radius": 2, "colors": 4, "target": 999, "seed": 1, "holes": [[0, 1]]})
+	hb.stacks[hb.index[Vector2i(0, -1)]] = PackedByteArray([1])
+	hb.tilt(5)
+	check(hb.stacks[hb.index[Vector2i(0, 0)]] == PackedByteArray([1]), "洞會擋住滑動")
+
+
+func _test_b_tilt_every() -> void:
+	var b := BBoard.new()
+	b.record = true
+	b.load_level({"radius": 3, "colors": 6, "target": 9999, "seed": 77})
+	var tilts := 0
+	for k in 10:
+		check(b.moves_until_tilt() == BBoard.TILT_EVERY - k % BBoard.TILT_EVERY, "第 %d 手前的倒數正確" % (k + 1))
+		var dir_before := b.next_tilt
+		var oi := 0
+		while b.offers[oi].is_empty():
+			oi += 1
+		b.place(oi, b.empty_cells()[0])
+		var had := false
+		for ev in b.events:
+			if ev["type"] == "tilt":
+				had = true
+				check(int(ev["dir"]) == dir_before, "傾斜方向和預告相同")
+		if had:
+			tilts += 1
+		check(had == ((k + 1) % BBoard.TILT_EVERY == 0), "第 %d 手%s傾斜" % [k + 1, "要" if (k + 1) % 5 == 0 else "不"])
+		if b.state != BBoard.State.PLAYING:
+			break
+	check(tilts == 2, "10 手傾斜 2 次")
+
+
+func _test_b_win_lose() -> void:
+	var b := _b(1, 8, 999)
+	var c: int = b.index[Vector2i(0, 0)]
+	var k := 0
+	for i in b.cells.size():
+		if i != c:
+			b.stacks[i] = PackedByteArray([k])
+			k += 1
+	_set_offer(b, [7])
+	b.place(0, c)
+	check(b.state == BBoard.State.LOST, "盤面放滿 → 失敗")
+	b = _b(1, 8, 10)
+	var n1: int = b.index[Vector2i(1, 0)]
+	b.stacks[n1] = PackedByteArray([2, 2, 2, 2, 2])
+	_set_offer(b, [2, 2, 2, 2, 2])
+	b.place(0, b.index[Vector2i(0, 0)])
+	check(b.state == BBoard.State.WON, "達到目標分數 → 勝利")
+	# 3 疊放完才補新的
+	b = _b(3, 6)
+	b.place(0, b.empty_cells()[0])
+	check(b.offers_left() == 2, "放一疊後剩 2 疊")
+	b.place(1, b.empty_cells()[0])
+	b.place(2, b.empty_cells()[0])
+	check(b.offers_left() == 3, "3 疊放完自動補 3 疊")
+
+
+func _test_b_determinism() -> void:
+	var lv := {"radius": 3, "colors": 6, "target": 99999, "seed": 31337, "prefill": 4, "holes": [[3, 0]]}
+	var hashes := []
+	for run in 2:
+		var b := BBoard.new()
+		b.load_level(lv)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 5
+		for k in 30:
+			var mv := BBot.choose(b, rng, 3.0)
+			if mv.x < 0:
+				break
+			b.place(mv.x, mv.y)
+		hashes.append([b.state_hash(), b.score, b.placed, JSON.stringify(b.offers)])
+	check(hashes[0] == hashes[1], "兩次執行結果相同")
+
+
+func _test_b_levels() -> void:
+	var n := LevelLib.count("b")
+	check(n == 20, "主線有 20 關（實際 %d）" % n)
+	var prev_rate := 2.0
+	for i in range(1, n + 1):
+		var lv := LevelLib.load_level("b", i)
+		var cells: int = 37 - lv["holes"].size()
+		check(cells >= 25 and cells <= 37, "第 %d 關格數 %d 在 25～37 內" % [i, cells])
+		var res := BBot.play(lv, int(lv["proof_seed"]), float(lv["metrics"]["bot_noise"]))
+		check(res["won"], "第 %d 關機器人重播可過關" % i)
+		var rate := float(lv["metrics"]["pass_rate"])
+		check(rate <= prev_rate, "第 %d 關過關率不高於前一關（難度曲線遞增）" % i)
+		prev_rate = rate
+
+
+func _test_b_perf() -> void:
+	var b := _b(3, 3, 999999)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2024
+	var worst := 0
+	for trial in 30:
+		# 每格都放一疊、頂端多半同色 → 盡量製造長連鎖
+		for i in b.cells.size():
+			var s := PackedByteArray()
+			for k in rng.randi_range(3, 9):
+				s.append(rng.randi_range(0, 2))
+			s.append(0)
+			b.stacks[i] = s
+		b.score = 0
+		var t := Time.get_ticks_usec()
+		b.tilt(rng.randi_range(0, 5))
+		worst = maxi(worst, Time.get_ticks_usec() - t)
+	print("    最大盤面（37 格）傾斜 + 連鎖最慢 %.2f 毫秒" % (worst / 1000.0))
+	check(worst < 5000, "最慢一次 %.2f 毫秒 < 5 毫秒" % (worst / 1000.0))
+
+
+# ---------------- 存檔 ----------------
+
+func _test_save_roundtrip() -> void:
+	var path := "user://test_save_roundtrip.json"
+	var s := SaveStore.new()
+	s.data["gold"] = 1234
+	s.mark_cleared("a", 3, 2)
+	s.mark_cleared("a", 1, 3)
+	s.mark_cleared("b", 7, 450)
+	s.data["settings"]["vibration"] = false
+	check(s.save_to(path), "寫入存檔")
+	var s2 := SaveStore.new()
+	check(s2.load_from(path), "讀取存檔")
+	check(s2.to_json() == s.to_json(), "讀寫往返內容一致")
+	check(s2.is_cleared("a", 1) and s2.is_cleared("a", 3) and not s2.is_cleared("a", 2), "過關紀錄正確")
+	check(int(s2.data["gold"]) == 1234 and s2.data["settings"]["vibration"] == false, "金幣與設定正確")
+	var s3 := SaveStore.new()
+	check(not s3.from_json("這不是 JSON"), "壞掉的存檔不會讀入")
+	check(s3.to_json() == SaveStore.new().to_json(), "讀取失敗時維持預設值")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

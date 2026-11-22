@@ -1,0 +1,247 @@
+extends Control
+## 原型 A 遊玩畫面：只負責顯示、動畫與轉送輸入，規則在 ABoard
+
+const Ui = preload("res://scripts/ui/ui.gd")
+const Session = preload("res://scripts/core/session.gd")
+const LevelLib = preload("res://scripts/core/level_library.gd")
+const ABoard = preload("res://scripts/proto_a/a_board.gd")
+const ABoardView = preload("res://scripts/ui/a_board_view.gd")
+
+const SLOT := 112.0
+const SLOT_GAP := 14.0
+
+var board := ABoard.new()
+var level := {}
+var level_no := 1
+var view: ABoardView
+var busy := false
+
+var _title: Label
+var _hearts: Label
+var _info: Label
+var _buffer_ctrl: Control
+var _fly_ctrl: Control
+var _shown_buffer: Array = []
+var _flash_slots: Array = []
+var _fly := {}  # 飛行中的方塊 {rect, color, dir}
+var _overlay: Control
+var _vp := Vector2(720, 1280)
+var _top := 0.0
+
+
+func _ready() -> void:
+	theme = Ui.theme()
+	level_no = Session.level
+	level = LevelLib.load_level("a", level_no)
+	_vp = get_viewport_rect().size
+	_build()
+	start()
+
+
+func _build() -> void:
+	Ui.background(self)
+	var ins := Ui.safe_insets(self)
+	_top = 24.0 + ins.x
+	var bar := HBoxContainer.new()
+	bar.position = Vector2(24, _top)
+	bar.size = Vector2(_vp.x - 48, 84)
+	bar.add_theme_constant_override("separation", 16)
+	add_child(bar)
+	var back := Ui.button("‹ 選關", Vector2(150, 80))
+	back.pressed.connect(_to_menu)
+	bar.add_child(back)
+	_title = Ui.label("", 36)
+	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.add_child(_title)
+	var retry := Ui.button("重來", Vector2(130, 80))
+	retry.pressed.connect(start)
+	bar.add_child(retry)
+
+	_hearts = Ui.label("", 40, Ui.DANGER)
+	_hearts.position = Vector2(0, _top + 96)
+	_hearts.size = Vector2(_vp.x, 56)
+	add_child(_hearts)
+	_info = Ui.label("", 24, Ui.DIM)
+	_info.position = Vector2(0, _top + 148)
+	_info.size = Vector2(_vp.x, 36)
+	add_child(_info)
+
+	view = ABoardView.new()
+	add_child(view)
+	view.tapped.connect(_on_tap)
+
+	_buffer_ctrl = Control.new()
+	_buffer_ctrl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_buffer_ctrl.draw.connect(_draw_buffer)
+	add_child(_buffer_ctrl)
+	_fly_ctrl = Control.new()
+	_fly_ctrl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fly_ctrl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fly_ctrl.draw.connect(_draw_fly)
+	add_child(_fly_ctrl)
+
+
+func start() -> void:
+	if _overlay:
+		_overlay.queue_free()
+		_overlay = null
+	busy = false
+	_fly = {}
+	if level.is_empty():
+		_title.text = "找不到關卡"
+		return
+	board.load_level(level)
+	var ins := Ui.safe_insets(self)
+	var board_top := _top + 200
+	var buf_h := SLOT + 90
+	var avail := Vector2(_vp.x - 60, _vp.y - board_top - buf_h - 40 - ins.y)
+	view.setup(board, avail)
+	view.hidden_block = -1
+	view.position = Vector2((_vp.x - view.size.x) * 0.5, board_top + (avail.y - view.size.y) * 0.5)
+	var buf_w := SLOT * ABoard.BUFFER_SIZE + SLOT_GAP * (ABoard.BUFFER_SIZE - 1)
+	_buffer_ctrl.position = Vector2((_vp.x - buf_w) * 0.5, _vp.y - buf_h - 20 - ins.y)
+	_buffer_ctrl.size = Vector2(buf_w, buf_h)
+	_shown_buffer = []
+	_flash_slots = []
+	_title.text = "第 %d 關" % level_no
+	_refresh()
+
+
+func _refresh() -> void:
+	_hearts.text = "♥ ".repeat(board.hearts).strip_edges() + ("  " if board.hearts < ABoard.MAX_HEARTS else "") + "♡ ".repeat(ABoard.MAX_HEARTS - board.hearts).strip_edges()
+	_info.text = "剩餘方塊 %d　·　暫存區 %d / %d" % [board.remaining(), _shown_buffer.size(), ABoard.BUFFER_SIZE]
+	view.queue_redraw()
+	_buffer_ctrl.queue_redraw()
+
+
+func _on_tap(i: int) -> void:
+	if busy or board.state != ABoard.State.PLAYING:
+		return
+	var res := board.tap(i)
+	match res["type"]:
+		"bump":
+			await _anim_bump(i, int(res["blocker"]))
+		"exit":
+			await _anim_exit(res)
+	_refresh()
+	_check_end()
+
+
+func _anim_bump(i: int, blocker: int) -> void:
+	busy = true
+	Ui.vibrate(60)
+	var d := Vector2(ABoard.DIRS[board.dir[i]])
+	var dist := (Vector2(board.pos[blocker] - board.pos[i]).length() - 1.0) * view.cell + view.cell * 0.18
+	view.bump_block = i
+	var tw := create_tween()
+	tw.tween_method(_set_bump.bind(d), 0.0, dist, 0.08 + dist / 2400.0)
+	tw.tween_method(_set_bump.bind(d), dist, 0.0, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_refresh()
+	await tw.finished
+	view.bump_block = -1
+	view.bump_offset = Vector2.ZERO
+	busy = false
+
+
+func _set_bump(v: float, d: Vector2) -> void:
+	view.bump_offset = d * v
+	view.queue_redraw()
+
+
+func _anim_exit(res: Dictionary) -> void:
+	busy = true
+	var i := int(res["block"])
+	view.hidden_block = i
+	var start_r := view.cell_rect(board.pos[i]).grow(-view.cell * 0.06)
+	start_r.position += view.position
+	var d := Vector2(ABoard.DIRS[board.dir[i]])
+	# 滑到盤面外
+	var out_r := start_r
+	var board_rect := Rect2(view.position, view.size)
+	while board_rect.grow(view.cell * 0.2).intersects(out_r):
+		out_r.position += d * view.cell * 0.5
+	var slot := int(res["slot"])
+	var end_r := Rect2(_buffer_ctrl.position + Vector2(slot * (SLOT + SLOT_GAP), 30) + Vector2(8, 8), Vector2(SLOT - 16, SLOT - 16))
+	_fly = {"rect": start_r, "color": int(res["color"]), "dir": board.dir[i]}
+	var slide_t := 0.06 + start_r.position.distance_to(out_r.position) / 3200.0
+	var tw := create_tween()
+	tw.tween_method(func(v: float): _set_fly(start_r, out_r, v), 0.0, 1.0, slide_t)
+	tw.tween_method(func(v: float): _set_fly(out_r, end_r, v), 0.0, 1.0, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	view.queue_redraw()
+	await tw.finished
+	_fly = {}
+	_fly_ctrl.queue_redraw()
+	view.hidden_block = -1
+	_shown_buffer = res["buffer_before"]
+	_refresh()
+	if res["cleared"]:
+		var c := int(res["color"])
+		_flash_slots = []
+		for k in _shown_buffer.size():
+			if _shown_buffer[k] == c:
+				_flash_slots.append(k)
+		Ui.vibrate(30)
+		_buffer_ctrl.queue_redraw()
+		await get_tree().create_timer(0.18).timeout
+		_flash_slots = []
+		_shown_buffer = board.buffer.duplicate()
+	busy = false
+
+
+func _set_fly(a: Rect2, b: Rect2, v: float) -> void:
+	_fly["rect"] = Rect2(a.position.lerp(b.position, v), a.size.lerp(b.size, v))
+	_fly_ctrl.queue_redraw()
+
+
+func _draw_fly() -> void:
+	if _fly.is_empty():
+		return
+	ABoardView.draw_block(_fly_ctrl, _fly["rect"], int(_fly["color"]), int(_fly["dir"]))
+
+
+func _draw_buffer() -> void:
+	var ci := _buffer_ctrl
+	ci.draw_string(Ui.font(), Vector2(0, 22), "暫存區", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Ui.DIM)
+	for k in ABoard.BUFFER_SIZE:
+		var r := Rect2(Vector2(k * (SLOT + SLOT_GAP), 30), Vector2(SLOT, SLOT))
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Ui.BG2
+		sb.set_corner_radius_all(20)
+		sb.border_color = Ui.DANGER if (_shown_buffer.size() >= ABoard.BUFFER_SIZE - 1 and k == ABoard.BUFFER_SIZE - 1) else Ui.PANEL
+		sb.set_border_width_all(3)
+		ci.draw_style_box(sb, r)
+		if k < _shown_buffer.size():
+			var pr := r.grow(-8)
+			if k in _flash_slots:
+				pr = r.grow(2)
+			var tile := StyleBoxFlat.new()
+			tile.bg_color = Color.WHITE if k in _flash_slots else Ui.PALETTE[int(_shown_buffer[k]) % Ui.PALETTE.size()]
+			tile.set_corner_radius_all(16)
+			ci.draw_style_box(tile, pr)
+
+
+func _check_end() -> void:
+	if board.state == ABoard.State.PLAYING or _overlay:
+		return
+	var total := LevelLib.count("a")
+	if board.state == ABoard.State.WON:
+		SaveData.mark_cleared("a", level_no, ABoard.MAX_HEARTS - board.bumps)
+		var btns := []
+		if level_no < total:
+			btns.append(["下一關", _next, Ui.ACCENT])
+		btns.append(["重來", start])
+		btns.append(["選關", _to_menu])
+		_overlay = Ui.overlay(self, "過關！", "撞牆 %d 次 · %d 步" % [board.bumps, board.moves], Ui.GOOD, btns)
+	else:
+		var why := "暫存區滿了，湊不出 3 個同色" if board.lose_reason == "buffer" else "愛心用完了"
+		_overlay = Ui.overlay(self, "失敗", why, Ui.DANGER, [["重來", start, Ui.ACCENT], ["選關", _to_menu]])
+
+
+func _next() -> void:
+	Session.level = level_no + 1
+	get_tree().reload_current_scene()
+
+
+func _to_menu() -> void:
+	Session.open_select = "a"
+	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
