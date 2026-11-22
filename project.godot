@@ -14,7 +14,11 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
-config/name="Pixel Pop"
+config/name="Slidebit"
+config/name_localized={
+"ja": "スライドビット",
+"zh_TW": "溜溜方塊"
+}
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"

@@ -184,6 +184,7 @@ T = {
     "你還沒有成績": ("No score yet", "まだ記録がありません", "Aún no tienes puntuación"),
     "，完成今天的每日挑戰就會上榜": (" — finish today's Daily to get on the board", "。今日のデイリーをクリアするとランクインします", ": completa el reto diario de hoy para aparecer"),
     "（電腦上的模擬排行榜：其他玩家是假資料）": ("(Mock leaderboard on PC: other players are fake)", "（PC用の仮ランキング：他のプレイヤーはダミーです）", "(Clasificación simulada en PC: los demás jugadores son ficticios)"),
+    "溜溜方塊": ("Slidebit", "スライドビット", "Slidebit"),
     "點一點，把像素圖拆開！": ("Tap, slide, and pop the picture apart!", "タップしてドット絵をバラバラに！", "¡Toca, desliza y desarma el dibujo!"),
     "%d / %d 關　★ %d": ("%d / %d cleared  ★ %d", "%d / %d クリア　★ %d", "%d / %d superados  ★ %d"),
     "自己畫關卡": ("Draw a Level", "ステージを描く", "Dibuja un nivel"),
