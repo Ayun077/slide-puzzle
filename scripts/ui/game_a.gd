@@ -16,6 +16,7 @@ const Scoring = preload("res://scripts/core/scoring.gd")
 const LB = preload("res://scripts/core/leaderboard_service.gd")
 const ABoardView = preload("res://scripts/ui/a_board_view.gd")
 const PictureView = preload("res://scripts/ui/picture_view.gd")
+const FxLayer = preload("res://scripts/ui/fx_layer.gd")
 
 const SLOT_MAX := 112.0
 const SLOT_GAP := 14.0
@@ -50,6 +51,7 @@ var _shown_buffer: Array = []
 var _flash_slots: Array = []
 var _fly := {}  # 飛行中的方塊 {rect, color, dir}
 var _overlay: Control
+var fx: FxLayer
 var _vp := Vector2(720, 1280)
 var _top := 0.0
 var _slot := SLOT_MAX
@@ -150,6 +152,8 @@ func _build() -> void:
 	_fly_ctrl.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_fly_ctrl.draw.connect(_draw_fly)
 	add_child(_fly_ctrl)
+	fx = FxLayer.new()
+	add_child(fx)
 
 
 func _tool_button(w: float, cb: Callable) -> Button:
@@ -445,6 +449,7 @@ func _anim_exit(res: Dictionary) -> void:
 	view.hidden_block = i
 	var start_r := view.cell_rect(board.pos[i]).grow(-view.cell * 0.06)
 	start_r.position += view.position
+	fx.puff(start_r.get_center(), Vector2(ABoard.DIRS[int(res.get("exit_dir", board.dir[i]))]), _col(int(res["color"])))
 	var d := Vector2(ABoard.DIRS[int(res.get("exit_dir", board.dir[i]))])
 	# 滑到盤面外
 	var out_r := start_r
@@ -468,6 +473,8 @@ func _anim_exit(res: Dictionary) -> void:
 	_refresh()
 	if res["cleared"]:
 		_flash_slots = res["cleared_slots"].duplicate()
+		for k in _flash_slots:
+			fx.burst(_buffer_ctrl.position + _slot_rect(int(k)).get_center(), _col(int(res["color"])))
 		Ui.vibrate(30)
 		_buffer_ctrl.queue_redraw()
 		await get_tree().create_timer(0.18).timeout
@@ -593,6 +600,7 @@ func _check_end() -> void:
 		if not is_custom and not is_push:
 			body += tr("・收進圖鑑")
 		_overlay = Ui.overlay(self, title, body, Ui.GOOD, btns, pic)
+		_celebrate()
 	else:
 		var why := tr("步數用完了") if board.lose_reason == "taps" else tr("愛心用完了")
 		if board.lose_reason == "buffer":
@@ -654,6 +662,14 @@ func _daily_win() -> void:
 		pic.framed = true
 	_overlay = Ui.overlay(self, tr("完成每日挑戰！"), "\n".join(lines), Ui.GOOD,
 		[[tr("查看排行榜"), _to_leaderboard, Ui.ACCENT]] + ([[tr("再玩一次（練習，剩 %d 次）") % _daily_left(), request_start]] if _daily_left() > 0 else []) + [[tr("返回"), _to_menu]], pic)
+	_celebrate()
+
+
+## 過關演出：彩帶灑在彈窗上面
+func _celebrate() -> void:
+	move_child(fx, -1)
+	fx.confetti()
+	Ui.vibrate(40)
 
 
 func _to_leaderboard() -> void:

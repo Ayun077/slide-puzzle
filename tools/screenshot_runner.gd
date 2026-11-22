@@ -15,6 +15,7 @@ var _sv: SubViewport
 
 func _ready() -> void:
 	SaveData.enabled = false
+	I18n.set_language("zh", false)  # 截圖預設繁中
 	SaveData.store.data["attempts"] = {"date": "", "used": {}, "bonus": {}}  # 截圖不受每日次數影響
 	AdManager.instant = true
 	Engine.time_scale = 3.0

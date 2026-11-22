@@ -231,6 +231,9 @@ T = {
     "取消": ("Cancel", "キャンセル", "Cancelar"),
     "代碼不正確，請確認有完整貼上": ("Invalid code — make sure you pasted all of it", "コードが正しくありません。全部貼り付けたか確認してください", "Código no válido: asegúrate de pegarlo completo"),
     "已匯入「%s」": ("Imported “%s”", "「%s」を読み込みました", "Importado “%s”"),
+    "已過關 %d / %d　★ %d / %d　%s 分": ("Cleared %d / %d  ★ %d / %d  %s pts", "クリア %d / %d　★ %d / %d　%s点", "Superados %d / %d  ★ %d / %d  %s pts"),
+    "★ 步數 ≤ 標準 3 星、≤ 1.4 倍 2 星": ("★ Moves ≤ par: 3★, ≤ 1.4× par: 2★", "★ 基準手数以内で3つ星、1.4倍以内で2つ星", "★ Movimientos ≤ par: 3★, ≤ 1,4× par: 2★"),
+    "★ 過關時剩幾顆愛心就得幾顆星": ("★ Stars = hearts left when you clear", "★ クリア時の残りハート数＝星の数", "★ Estrellas = corazones restantes al superar"),
     # ---------- 設定 ----------
     "設定": ("Settings", "設定", "Ajustes"),
     "語言": ("Language", "言語", "Idioma"),

@@ -410,68 +410,87 @@ func _tile(title: String, sub: String, color: Color, cb: Callable, icon: String)
 
 func show_select(proto: String) -> void:
 	_clear()
+	_content.add_theme_constant_override("separation", 16)
 	var info: Dictionary = PROTOS[proto]
-	var top := HBoxContainer.new()
-	var back := Ui.button(tr("‹ 返回"), Vector2(150, 76))
-	back.pressed.connect(show_main)
-	top.add_child(back)
-	var t := Ui.label(info["name"], 30)
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(t)
-	_content.add_child(top)
+	_header(tr(String(info["name"])), show_main)
 	var n := LevelLib.count(proto)
 	if n == 0:
 		_content.add_child(Ui.label(tr("找不到關卡檔，請先執行 tools/build_levels.gd"), 26, Ui.DANGER))
 		return
+	var cleared := 0
+	var score_sum := 0
+	for i in range(1, n + 1):
+		if SaveData.is_cleared(proto, i):
+			cleared += 1
+		score_sum += SaveData.store.best_score(proto, i)
+	_content.add_child(Ui.label(tr("已過關 %d / %d　★ %d / %d　%s 分") % [cleared, n, SaveData.total_stars(proto), n * 3, Scoring.comma(score_sum)], 24, Ui.ACCENT))
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_content.add_child(scroll)
 	var grid := GridContainer.new()
 	grid.columns = 4
-	grid.add_theme_constant_override("h_separation", 18)
-	grid.add_theme_constant_override("v_separation", 18)
-	_content.add_child(grid)
-	var cleared := 0
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 14)
+	scroll.add_child(grid)
 	for i in range(1, n + 1):
-		var done := SaveData.is_cleared(proto, i)
-		if done:
-			cleared += 1
-		var label := ("✓ %d" if done else "%d") % i
-		var font_size := 38
-		if proto == "a" or proto == "p":
-			# 星數（撞牆 0／1／2 次 → 3／2／1 星）＋同一關每天只能挑戰 3 次：顯示今天剩幾次
-			var st := SaveData.stars(proto, i)
-			var left := maxi(0, SaveData.attempts_left(proto, i))
-			label = "%d\n%s\n%s" % [i, "★".repeat(st) + "☆".repeat(3 - st) if done else "☆☆☆", (tr("剩 %d 次") % left) if left > 0 else tr("明天再來")]
-			font_size = 23
-		var b := Ui.button(label, Vector2(140, 120), Ui.GOOD if done else Ui.PANEL)
-		b.add_theme_font_size_override("font_size", font_size)
-		b.pressed.connect(_start.bind(proto, i))
-		grid.add_child(b)
-	_content.add_child(Ui.label(tr("已過關 %d / %d　（原型試玩：所有關卡皆可直接選）") % [cleared, n], 24, Ui.DIM))
-	if proto == "a":
-		_content.add_child(Ui.label(tr("★ 共 %d / %d　總分 %s") % [SaveData.total_stars("a"), n * 3, Scoring.comma(SaveData.store.total_score())], 22, Ui.ACCENT))
-		_content.add_child(Ui.label(tr("每關是一張像素圖，拆完就收進圖鑑"), 22, Ui.DIM))
-		_content.add_child(Ui.label(tr("每關每天可挑戰 %d 次，用完可看廣告多一次") % SaveData.DAILY_ATTEMPTS, 22, Ui.DIM))
-		var more := HBoxContainer.new()
-		more.add_theme_constant_override("separation", 16)
-		_content.add_child(more)
-		var gal := Ui.button(tr("圖鑑 %d/%d") % [cleared, n], Vector2(0, 96), Ui.ACCENT)
-		gal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		gal.pressed.connect(show_gallery)
-		more.add_child(gal)
-		var mine := Ui.button(tr("自己畫關卡"), Vector2(0, 96), Ui.PALETTE[1])
-		mine.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		mine.pressed.connect(show_custom)
-		more.add_child(mine)
-		var push := Ui.button(tr("推動模式"), Vector2(0, 96), Ui.PALETTE[3])
-		push.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		push.pressed.connect(show_select.bind("p"))
-		more.add_child(push)
-	elif proto == "p":
-		_content.add_child(Ui.label(tr("★ 共 %d / %d（步數 ≤ 標準 3 星、≤ 1.4 倍 2 星）") % [SaveData.total_stars("p"), n * 3], 22, Ui.ACCENT))
-		var d := Ui.label(PROTOS["p"]["desc"] + tr("\n每關每天可挑戰 %d 次。") % SaveData.DAILY_ATTEMPTS, 22, Ui.DIM)
-		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_content.add_child(d)
+		grid.add_child(_level_card(proto, i))
+	var rule := tr("每關每天可挑戰 %d 次，用完可看廣告多一次") % SaveData.DAILY_ATTEMPTS
+	if proto == "p":
+		rule = tr("★ 步數 ≤ 標準 3 星、≤ 1.4 倍 2 星") + "\n" + rule
 	else:
-		_content.add_child(Ui.label(tr("難度依機器人過關率排序，報告在 docs/reports/"), 22, Ui.DIM))
+		rule = tr("★ 過關時剩幾顆愛心就得幾顆星") + "\n" + rule
+	var rl := Ui.label(rule, 20, Ui.DIM)
+	rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_content.add_child(rl)
+
+
+## 關卡卡片：圖的縮圖（沒過關是剪影）、關卡編號、星數、最佳分數、今天剩幾次
+func _level_card(proto: String, i: int) -> Control:
+	var done := SaveData.is_cleared(proto, i)
+	var d := LevelLib.load_level(proto, i)
+	var face := Color("#eaf5e2") if done else Ui.PANEL
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(149, 232)
+	for st in ["normal", "hover", "pressed", "disabled"]:
+		var sb := Ui._key(face, st)
+		if done:
+			sb.border_color = Ui.GOOD.darkened(0.1)
+		b.add_theme_stylebox_override(st, sb)
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.pressed.connect(_start.bind(proto, i))
+	Ui._add_press_feel(b)
+	var v := VBoxContainer.new()
+	v.set_anchors_preset(Control.PRESET_FULL_RECT)
+	v.offset_top = 10
+	v.offset_bottom = -14
+	v.add_theme_constant_override("separation", 2)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(v)
+	var num := Ui.label(str(i), 24, Ui.TEXT)
+	num.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(num)
+	var cc := CenterContainer.new()
+	cc.custom_minimum_size = Vector2(0, 100)
+	cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if d.has("picture"):
+		var rows: Array = d["picture"]["rows"]
+		var pic := PictureView.make(rows, floorf(92.0 / maxf(rows.size(), String(rows[0]).length())), not done)
+		cc.add_child(pic)
+	v.add_child(cc)
+	var st := SaveData.stars(proto, i)
+	var stars := Ui.label("★".repeat(st) + "☆".repeat(3 - st), 22, Ui.ACCENT if done else Ui.LINE)
+	stars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(stars)
+	var best := SaveData.store.best_score(proto, i)
+	var sc := Ui.label(Scoring.comma(best) if best > 0 else "—", 20, Ui.TEXT if best > 0 else Ui.DIM)
+	sc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(sc)
+	var left := maxi(0, SaveData.attempts_left(proto, i))
+	var tl := Ui.label((tr("剩 %d 次") % left) if left > 0 else tr("明天再來"), 18, Ui.DIM if left > 0 else Ui.DANGER)
+	tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(tl)
+	return b
 
 
 const ITEM_NAMES := {"undo": "撤銷", "hint": "提示", "slot": "暫存 +1"}
@@ -538,7 +557,7 @@ func _series_header(se: Dictionary, got: int, total: int) -> Control:
 	row.add_child(name_l)
 	var parts := []
 	for it in se["reward"]:
-		parts.append("%s ×%d" % [ITEM_NAMES.get(it, it), se["reward"][it]])
+		parts.append("%s ×%d" % [tr(String(ITEM_NAMES.get(it, it))), se["reward"][it]])
 	var reward_txt := tr("、").join(parts)
 	if SaveData.store.series_claimed(se["id"]):
 		row.add_child(Ui.label(tr("已領取"), 22, Ui.GOOD))
