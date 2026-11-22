@@ -306,7 +306,7 @@ func show_main() -> void:
 	var sp := Control.new()
 	sp.custom_minimum_size = Vector2(84, 0)
 	head.add_child(sp)
-	var title := Ui.label("puzzle-proto", 60, Ui.TEXT)
+	var title := _logo()
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
 	var gear := Ui.button("⚙", Vector2(84, 84))
@@ -314,7 +314,7 @@ func show_main() -> void:
 	gear.pressed.connect(show_settings)
 	head.add_child(gear)
 	_content.add_child(head)
-	_content.add_child(Ui.label(tr("拆開一張張像素圖　·　正式名稱待定"), 22, Ui.DIM))
+	_content.add_child(Ui.label(tr("點一點，把像素圖拆開！"), 22, Ui.DIM))
 	_content.add_child(_daily_card())
 	var n := LevelLib.count("a")
 	var cleared := 0
@@ -333,6 +333,36 @@ func show_main() -> void:
 	var lb := Ui.button(tr("排行榜"), Vector2(0, 96))
 	lb.pressed.connect(show_leaderboard.bind(LB.DAILY))
 	_content.add_child(lb)
+
+
+## 遊戲標誌：Pixel Pop，每個字母一個方塊顏色＋深色陰影（RichTextLabel 逐字上色）
+func _logo() -> Control:
+	var cols := ["#e8735a", "#e8b84a", "#4fa89b", "#8e7cc3", "#6baed6", "#e8735a", "#8dbf5a", "#e89ab8", "#e8b84a"]
+	var text := "Pixel Pop"
+	var bb := "[center]"
+	var k := 0
+	for ch in text:
+		if ch == " ":
+			bb += " "
+			continue
+		bb += "[color=%s]%s[/color]" % [cols[k % cols.size()], ch]
+		k += 1
+	bb += "[/center]"
+	var r := RichTextLabel.new()
+	r.bbcode_enabled = true
+	r.fit_content = true
+	r.scroll_active = false
+	r.autowrap_mode = TextServer.AUTOWRAP_OFF
+	r.add_theme_font_size_override("normal_font_size", 68)
+	r.add_theme_constant_override("outline_size", 10)
+	r.add_theme_color_override("font_outline_color", Ui.TEXT)
+	r.add_theme_constant_override("shadow_offset_y", 5)
+	r.add_theme_constant_override("shadow_offset_x", 0)
+	r.add_theme_color_override("font_shadow_color", Color(0.29, 0.2, 0.12, 0.35))
+	r.text = bb
+	r.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
 
 
 ## 每日挑戰大卡片：左邊日曆紙、右邊狀態；整張可以點
