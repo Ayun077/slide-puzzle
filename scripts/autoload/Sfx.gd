@@ -1,7 +1,7 @@
 extends Node
 ## 音效與背景音樂（自動載入）
 ## - 短音效全部用程式即時合成（正弦波、雜訊、包絡），沒有外部素材，授權沒有疑慮
-## - 背景音樂放在 res://audio/music/（由開發者用 Google Flow Music 付費方案產生，來源記錄在 docs/assets/）
+## - 背景音樂放在 res://audio/music/（用開發者的 Google Flow Music 付費方案產生，來源記錄在 docs/assets/MUSIC.md）
 ## - 尊重設定：settings.sound / settings.music
 
 const RATE := 22050
@@ -82,18 +82,25 @@ func play(name: String, pitch: float = 1.0) -> void:
 	p.play()
 
 
-## 播放背景音樂（檔案不存在就安靜略過）；同一首正在播就不重來
-func play_music(path: String) -> void:
-	_music_path = path
-	if not bool(SaveData.store.data["settings"].get("music", true)) or not ResourceLoader.exists(path):
+## 播放背景音樂：name = "menu" / "game" / "daily"，檔案 res://audio/music/<name>.mp3.bin
+## （副檔名 .bin 讓 Godot 不匯入，直接讀原始 MP3；匯出時由 include_filter 帶進去）。
+## 同一首正在播就不重來；檔案不存在或設定關閉時安靜停止。
+func play_music(name: String) -> void:
+	_music_path = name
+	if not bool(SaveData.store.data["settings"].get("music", true)):
 		_music.stop()
 		return
-	if _music.playing and _music.stream and _music.stream.resource_path == path:
+	if _music.playing and _music.get_meta("track", "") == name:
 		return
-	var s = load(path)
-	if s is AudioStreamMP3 or s is AudioStreamOggVorbis:
-		s.loop = true
+	var path := "res://audio/music/%s.mp3.bin" % name
+	if not FileAccess.file_exists(path):
+		_music.stop()
+		return
+	var s := AudioStreamMP3.new()
+	s.data = FileAccess.get_file_as_bytes(path)
+	s.loop = true
 	_music.stream = s
+	_music.set_meta("track", name)
 	_music.play()
 
 

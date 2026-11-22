@@ -29,6 +29,7 @@ func _ready() -> void:
 		return
 	theme = Ui.theme()
 	Ui.background(self)
+	Sfx.play_music("menu")
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var ins := Ui.safe_insets(self)

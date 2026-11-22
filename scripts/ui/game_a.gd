@@ -76,6 +76,7 @@ func _ready() -> void:
 		board = pboard
 	_vp = get_viewport_rect().size
 	palette = _palette_of(level)
+	Sfx.play_music("daily" if is_daily else "game")
 	_build()
 	request_start()
 
