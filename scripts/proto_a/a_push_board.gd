@@ -5,10 +5,11 @@ extends "res://scripts/proto_a/a_board.gd"
 ## - 前方有方塊 B → A 滑到 B 旁邊並「推」：從 B 開始、沿同方向連在一起的那一串方塊整串前進 1 格，A 跟著前進到 B 原本的位置
 ##   - 這一串前方還有空格 → 整串移動，沒有方塊離開
 ##   - 這一串頂到盤面邊緣 → 最前面那塊被推出盤面進暫存區，其餘前進 1 格
-## - 不會撞牆，所以不扣愛心；失敗只有暫存區滿。勝利是盤面清空。
+## - 不會撞牆，所以不扣愛心。每關有步數上限（tap_limit），失敗：暫存區滿、或步數用完。勝利是盤面清空。
 ## 方塊位置會改變，所以 path_mask 在這個模式沒有用。
 
 var taps := 0
+var tap_limit := 0  # 0 = 不限步數
 
 
 func reset() -> void:
@@ -23,6 +24,7 @@ var _orig_pos: Array[Vector2i] = []
 
 func load_level(d: Dictionary) -> void:
 	_orig_pos = []
+	tap_limit = int(d.get("tap_limit", 0))
 	for b in d["blocks"]:
 		_orig_pos.append(Vector2i(int(b[0]), int(b[1])))
 	super.load_level(d)
@@ -143,6 +145,9 @@ func tap(i: int) -> Dictionary:
 	elif buffer.size() >= capacity:
 		state = State.LOST
 		lose_reason = "buffer"
+	elif tap_limit > 0 and taps >= tap_limit:
+		state = State.LOST
+		lose_reason = "taps"
 	return res
 
 
@@ -205,5 +210,6 @@ func clone():
 	o.hearts = hearts
 	o.state = state
 	o.taps = taps
+	o.tap_limit = tap_limit
 	o.moves = moves
 	return o

@@ -108,6 +108,19 @@ func _run_all() -> void:
 	menu.show_custom()
 	await _frames(4)
 	await _shot("a8_my_levels")
+
+	# ---------- 推動模式 ----------
+	Session.open_select = "p"
+	await _new_view("res://scenes/main_menu.tscn")
+	await _shot("p1_level_select")
+	Session.proto = "p"
+	Session.level = 3
+	g = await _new_view("res://scenes/game_a.tscn")
+	sol = g.level["solution"]
+	for k in 8:
+		await g._on_tap(int(sol[k]))
+	await _shot("p2_level03_midgame")
+	Session.proto = "a"
 	# ---------- 原型 B ----------
 	Session.open_select = "b"
 	await _new_view("res://scenes/main_menu.tscn")

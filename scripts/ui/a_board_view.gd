@@ -21,6 +21,7 @@ var bump_block := -1
 var bump_offset := Vector2.ZERO
 var hint_block := -1
 var pressed_block := -1              # 按住中的方塊（顯示路線）
+var offsets := {}                    # 推動動畫：方塊 → 位移（像素）
 var input_enabled := true
 
 
@@ -58,6 +59,8 @@ func _draw() -> void:
 		var r := cell_rect(board.pos[i]).grow(-cell * 0.06)
 		if i == bump_block:
 			r.position += bump_offset
+		if offsets.has(i):
+			r.position += offsets[i]
 		if i == pressed_block:
 			r = r.grow(cell * 0.05)
 			r.position.y -= cell * 0.06

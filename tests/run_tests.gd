@@ -9,6 +9,8 @@ const AGen = preload("res://scripts/proto_a/a_generator.gd")
 const APictures = preload("res://scripts/proto_a/a_pictures.gd")
 const PGen = preload("res://scripts/proto_a/a_picture_gen.gd")
 const ACustom = preload("res://scripts/proto_a/a_custom.gd")
+const PushBoard = preload("res://scripts/proto_a/a_push_board.gd")
+const PSolver = preload("res://scripts/proto_a/a_push_solver.gd")
 const BBoard = preload("res://scripts/proto_b/b_board.gd")
 const BBot = preload("res://scripts/proto_b/b_bot.gd")
 const SaveStore = preload("res://scripts/core/save_store.gd")
@@ -35,6 +37,8 @@ func _init() -> void:
 	_run("A 自己畫關卡：檢查、產生、分享代碼", _test_a_custom)
 	_run("A 像素圖生成器：可重現、每張圖都有解", _test_a_picture_gen)
 	_run("A 主線 20 關：解題器驗證 + 實際重播過關 + 與像素圖一致", _test_a_levels)
+	_run("推動模式規則：自己滑出、推進空格、推出邊緣、步數上限、撤銷", _test_push_rules)
+	_run("推動模式 10 關：標準解重播過關、解題器可解、與像素圖一致", _test_push_levels)
 	_run("B 規則：自動分類", _test_b_sort)
 	_run("B 規則：連鎖與 10 片消除", _test_b_chain_clear)
 	_run("B 規則：重力滑動", _test_b_gravity)
@@ -423,6 +427,69 @@ func _test_a_levels() -> void:
 		check(_matches_picture(lv), "第 %d 關方塊與像素圖一致" % i)
 		check(String(lv.get("buffer_rule", "")) == "line", "第 %d 關使用一排式暫存區" % i)
 		check(String(lv["picture"]["id"]) == String(APictures.PICTURES[i - 1]["id"]), "第 %d 關使用第 %d 張圖" % [i, i])
+
+
+# ---------------- 推動模式 ----------------
+
+func _push(w: int, h: int, blocks: Array, extra: Dictionary = {}) -> PushBoard:
+	var d := {"width": w, "height": h, "colors": 3, "blocks": blocks, "buffer_rule": "line", "mode": "push"}
+	d.merge(extra, true)
+	var b := PushBoard.new()
+	b.load_level(d)
+	return b
+
+
+func _test_push_rules() -> void:
+	# 一列 5 格：0 號在 (0,0) 往右；1 號 (2,0)、2 號 (3,0)；(4,0) 空
+	var b := _push(5, 1, [[0, 0, 0, 1], [2, 0, 1, 0], [3, 0, 2, 0]])
+	check(b.peek_exit(0) == -1, "預覽：前方一串還有空格 → 沒有方塊離開")
+	var r := b.tap(0)
+	check(r["exit"] == -1 and b.pos[1] == Vector2i(3, 0) and b.pos[2] == Vector2i(4, 0) and b.pos[0] == Vector2i(2, 0), "推進空格：整串前進 1 格，推的方塊補上")
+	check(b.hearts == 3 and b.state == ABoard.State.PLAYING, "推動不扣愛心")
+	check(b.peek_exit(0) == 2, "預覽：這次會把最前面的 2 號推出去")
+	r = b.tap(0)
+	check(r["exit"] == 2 and not b.is_alive(2) and b.buffer == [2] and b.pos[1] == Vector2i(4, 0) and b.pos[0] == Vector2i(3, 0), "頂到邊緣：最前面那塊被推出進暫存區，其餘前進")
+	check(b.undo() and b.is_alive(2) and b.pos[2] == Vector2i(4, 0) and b.pos[0] == Vector2i(2, 0) and b.buffer.is_empty() and b.block_at(Vector2i(4, 0)) == 2, "撤銷：位置、暫存區都還原")
+	b.reset()
+	check(b.pos[0] == Vector2i(0, 0) and b.pos[1] == Vector2i(2, 0) and b.taps == 0, "重來回到初始位置")
+	# 前方淨空 → 自己滑出
+	var b2 := _push(3, 2, [[0, 0, 0, 0], [1, 1, 1, 1]])
+	check(b2.tap(0)["exit"] == 0 and not b2.is_alive(0), "前方淨空時自己滑出")
+	# 步數上限
+	var b3 := _push(5, 1, [[0, 0, 0, 1], [2, 0, 1, 0], [3, 0, 2, 0]], {"tap_limit": 1})
+	b3.tap(0)
+	check(b3.state == ABoard.State.LOST and b3.lose_reason == "taps", "步數用完 → 失敗")
+	# 星數
+	var b4 := _push(3, 1, [[0, 0, 0, 0], [1, 0, 0, 0], [2, 0, 0, 0]])
+	for i in 3:
+		b4.tap(i)
+	check(b4.state == ABoard.State.WON and b4.push_stars(3) == 3 and b4.push_stars(2) == 2 and b4.push_stars(1) == 1, "星數依步數與標準步數比較")
+	# 解題器
+	var b5 := _push(5, 1, [[0, 0, 0, 1], [2, 0, 0, 0], [4, 0, 0, 3]])
+	var s := PSolver.new().solve(b5)
+	check(s["solvable"], "解題器找得到解")
+	var ok := true
+	for i in s["solution"]:
+		b5.tap(int(i))
+	check(b5.state == ABoard.State.WON, "解題器的解重播過關")
+
+
+func _test_push_levels() -> void:
+	var n := LevelLib.count("p")
+	check(n == 10, "推動模式有 10 關（實際 %d）" % n)
+	for i in range(1, n + 1):
+		var lv := LevelLib.load_level("p", i)
+		check(lv.get("mode") == "push" and lv.get("buffer_rule") == "line", "第 %d 關是推動模式＋一排式暫存區" % i)
+		var b := PushBoard.new()
+		b.load_level(lv)
+		for k in lv["solution"]:
+			b.tap(int(k))
+		check(b.state == ABoard.State.WON and b.taps <= int(lv["tap_limit"]), "第 %d 關標準解在步數上限內過關" % i)
+		check(int(lv["par"]) == lv["solution"].size() and int(lv["tap_limit"]) > int(lv["par"]), "第 %d 關步數上限比標準解寬鬆" % i)
+		check(_matches_picture(lv), "第 %d 關方塊與像素圖一致" % i)
+		var b2 := PushBoard.new()
+		b2.load_level(lv)
+		check(PSolver.new().solve(b2, 20000)["solvable"], "第 %d 關解題器驗證有解" % i)
 
 
 # ---------------- 原型 B ----------------

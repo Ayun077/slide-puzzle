@@ -10,6 +10,7 @@ const ACustom = preload("res://scripts/proto_a/a_custom.gd")
 
 const PROTOS := {
 	"a": {"name": "原型 A　箭頭 × 暫存區", "desc": "每關是一張像素圖。點方塊讓它沿箭頭滑出，依序排進下方 5 格暫存區；\n連續 3 個同色才消除。把整張圖拆完、收進圖鑑！", "scene": "res://scenes/game_a.tscn"},
+	"p": {"name": "推動模式", "desc": "點方塊往前推，擋路的那一串會被推動，頂到邊緣的方塊被推出盤面。有步數上限。", "scene": "res://scenes/game_a.tscn"},
 	"b": {"name": "原型 B　六角分類 × 重力", "desc": "把疊拖到空格，同色會自動聚集，滿 10 片消除；\n每 5 手盤面會朝預告方向傾斜滑動。", "scene": "res://scenes/game_b.tscn"},
 }
 
@@ -59,6 +60,8 @@ func show_main() -> void:
 	spacer.custom_minimum_size = Vector2(0, 40)
 	_content.add_child(spacer)
 	for key in PROTOS:
+		if key == "p":
+			continue  # 推動模式從原型 A 的選關頁進入
 		var info: Dictionary = PROTOS[key]
 		var btn := Ui.button(info["name"], Vector2(0, 120), Ui.ACCENT if key == "a" else Ui.PALETTE[1])
 		btn.add_theme_font_size_override("font_size", 36)
@@ -77,7 +80,7 @@ func show_select(proto: String) -> void:
 	var info: Dictionary = PROTOS[proto]
 	var top := HBoxContainer.new()
 	var back := Ui.button("‹ 返回", Vector2(150, 76))
-	back.pressed.connect(show_main)
+	back.pressed.connect(show_select.bind("a") if proto == "p" else show_main)
 	top.add_child(back)
 	var t := Ui.label(info["name"], 30)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -99,7 +102,7 @@ func show_select(proto: String) -> void:
 			cleared += 1
 		var label := ("✓ %d" if done else "%d") % i
 		var font_size := 38
-		if proto == "a":
+		if proto == "a" or proto == "p":
 			# 星數（撞牆 0／1／2 次 → 3／2／1 星）＋同一關每天只能挑戰 3 次：顯示今天剩幾次
 			var st := SaveData.stars(proto, i)
 			var left := maxi(0, SaveData.attempts_left(proto, i))
@@ -125,6 +128,15 @@ func show_select(proto: String) -> void:
 		mine.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		mine.pressed.connect(show_custom)
 		more.add_child(mine)
+		var push := Ui.button("推動模式", Vector2(0, 96), Ui.PALETTE[3])
+		push.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		push.pressed.connect(show_select.bind("p"))
+		more.add_child(push)
+	elif proto == "p":
+		_content.add_child(Ui.label("★ 共 %d / %d（步數 ≤ 標準 3 星、≤ 1.4 倍 2 星）" % [SaveData.total_stars("p"), n * 3], 22, Ui.ACCENT))
+		var d := Ui.label(PROTOS["p"]["desc"] + "\n每關每天可挑戰 %d 次。" % SaveData.DAILY_ATTEMPTS, 22, Ui.DIM)
+		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_content.add_child(d)
 	else:
 		_content.add_child(Ui.label("難度依機器人過關率排序，報告在 docs/reports/", 22, Ui.DIM))
 

@@ -1,13 +1,16 @@
 extends Control
 ## 原型 A 遊玩畫面：只負責顯示、動畫與轉送輸入，規則在 ABoard
 ##
-## 兩種來源：主線關卡（Session.level），或玩家自己畫的關卡（Session.custom，不受每日次數限制）
+## 三種來源：主線關卡（proto "a"）、推動模式（proto "p"，盤面換成 PushBoard），
+## 或玩家自己畫的關卡（Session.custom，不受每日次數限制）
 
 const Ui = preload("res://scripts/ui/ui.gd")
 const Session = preload("res://scripts/core/session.gd")
 const LevelLib = preload("res://scripts/core/level_library.gd")
 const ABoard = preload("res://scripts/proto_a/a_board.gd")
 const ASolver = preload("res://scripts/proto_a/a_solver.gd")
+const PushBoard = preload("res://scripts/proto_a/a_push_board.gd")
+const PSolver = preload("res://scripts/proto_a/a_push_solver.gd")
 const ABoardView = preload("res://scripts/ui/a_board_view.gd")
 const PictureView = preload("res://scripts/ui/picture_view.gd")
 
@@ -16,7 +19,10 @@ const SLOT_GAP := 14.0
 const TOOLS_H := 84.0
 const BUF_W := SLOT_MAX * ABoard.BUFFER_SIZE + SLOT_GAP * (ABoard.BUFFER_SIZE - 1)
 
-var board := ABoard.new()
+var board: ABoard = ABoard.new()
+var proto := "a"
+var is_push := false
+var pboard: PushBoard  # 推動模式時與 board 是同一個物件（用來存取推動模式專屬欄位）
 var level := {}
 var level_no := 1
 var is_custom := false
@@ -48,8 +54,13 @@ func _ready() -> void:
 	if is_custom:
 		level = Session.custom["level"]
 	else:
+		proto = Session.proto if Session.proto == "p" else "a"
 		level_no = Session.level
-		level = LevelLib.load_level("a", level_no)
+		level = LevelLib.load_level(proto, level_no)
+	is_push = String(level.get("mode", "")) == "push"
+	if is_push:
+		pboard = PushBoard.new()
+		board = pboard
 	_vp = get_viewport_rect().size
 	palette = _palette_of(level)
 	_build()
@@ -137,7 +148,7 @@ func request_start() -> void:
 	if level.is_empty() or is_custom:
 		start()
 		return
-	if SaveData.use_attempt("a", level_no):
+	if SaveData.use_attempt(proto, level_no):
 		start()
 	else:
 		_show_no_attempts()
@@ -158,7 +169,7 @@ func _on_attempt_ad() -> void:
 
 
 func _on_attempt_reward() -> void:
-	SaveData.add_attempt("a", level_no)
+	SaveData.add_attempt(proto, level_no)
 	request_start()
 
 
@@ -195,7 +206,7 @@ func start() -> void:
 		var pic_name := ""
 		if level.has("picture"):
 			pic_name = "　" + String(level["picture"]["name"])
-		_title.text = "第 %d 關%s" % [level_no, pic_name]
+		_title.text = ("推動 %d%s" if is_push else "第 %d 關%s") % [level_no, pic_name]
 	_refresh()
 
 
@@ -215,10 +226,13 @@ func _set_busy(v: bool) -> void:
 
 
 func _refresh() -> void:
-	_hearts.text = "♥ ".repeat(board.hearts).strip_edges() + ("  " if board.hearts < ABoard.MAX_HEARTS else "") + "♡ ".repeat(ABoard.MAX_HEARTS - board.hearts).strip_edges()
+	if is_push:
+		_hearts.text = "步數 %d / %d" % [pboard.taps, pboard.tap_limit]
+	else:
+		_hearts.text = "♥ ".repeat(board.hearts).strip_edges() + ("  " if board.hearts < ABoard.MAX_HEARTS else "") + "♡ ".repeat(ABoard.MAX_HEARTS - board.hearts).strip_edges()
 	var txt := "剩餘方塊 %d　·　暫存區 %d / %d" % [board.remaining(), _shown_buffer.size(), board.capacity]
 	if not is_custom:
-		txt += "　·　今日剩 %d 次" % maxi(0, SaveData.attempts_left("a", level_no))
+		txt += "　·　今日剩 %d 次" % maxi(0, SaveData.attempts_left(proto, level_no))
 	_info.text = txt
 	var playing := board.state == ABoard.State.PLAYING
 	_undo_btn.text = _item_text("↶ 撤銷", "undo")
@@ -242,6 +256,8 @@ func _on_tap(i: int) -> void:
 	view.hint_block = -1
 	var res := board.tap(i)
 	match res["type"]:
+		"push":
+			await _anim_push(res)
 		"bump":
 			await _anim_bump(i, int(res["blocker"]))
 		"exit":
@@ -295,8 +311,11 @@ func _on_hint_pressed() -> void:
 
 ## 提示：解題器從目前局面找解，亮出下一步該點的方塊。已經無解時建議撤銷（不扣道具）
 func _do_hint() -> void:
-	var s := ASolver.new()
-	var r := s.solve_from(board, 300000)
+	var r: Dictionary
+	if is_push:
+		r = PSolver.new().solve(pboard, 3000)
+	else:
+		r = ASolver.new().solve_from(board, 300000)
 	if r["solvable"]:
 		if not SaveData.use_item("hint"):
 			return
@@ -361,7 +380,7 @@ func _anim_exit(res: Dictionary) -> void:
 	view.hidden_block = i
 	var start_r := view.cell_rect(board.pos[i]).grow(-view.cell * 0.06)
 	start_r.position += view.position
-	var d := Vector2(ABoard.DIRS[board.dir[i]])
+	var d := Vector2(ABoard.DIRS[int(res.get("exit_dir", board.dir[i]))])
 	# 滑到盤面外
 	var out_r := start_r
 	var board_rect := Rect2(view.position, view.size)
@@ -370,6 +389,7 @@ func _anim_exit(res: Dictionary) -> void:
 	var sr := _slot_rect(int(res["slot"]))
 	var end_r := Rect2(_buffer_ctrl.position + sr.position + Vector2(8, 8), sr.size - Vector2(16, 16))
 	_fly = {"rect": start_r, "color": int(res["color"]), "dir": board.dir[i]}
+	view.queue_redraw()
 	var slide_t := 0.06 + start_r.position.distance_to(out_r.position) / 3200.0
 	var tw := create_tween()
 	tw.tween_method(func(v: float): _set_fly(start_r, out_r, v), 0.0, 1.0, slide_t)
@@ -389,6 +409,39 @@ func _anim_exit(res: Dictionary) -> void:
 		_flash_slots = []
 		_shown_buffer = board.buffer.duplicate()
 	_set_busy(false)
+
+
+## 推動模式：被推的方塊從原位滑到新位置；有方塊被推出盤面時接著播滑出動畫
+func _anim_push(res: Dictionary) -> void:
+	_set_busy(true)
+	view.offsets = {}
+	for m in res["moves"]:
+		view.offsets[int(m[0])] = Vector2(Vector2i(m[1]) - Vector2i(m[2])) * view.cell
+	var tw := create_tween()
+	tw.tween_method(_set_push_t, 1.0, 0.0, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if int(res["exit"]) >= 0:
+		var ex := res.duplicate()
+		ex["block"] = res["exit"]
+		await _anim_exit(ex)
+	if tw.is_running():
+		await tw.finished
+	view.offsets = {}
+	view.queue_redraw()
+	_set_busy(false)
+
+
+var _push_base := {}
+
+
+func _set_push_t(v: float) -> void:
+	for b in view.offsets:
+		if not _push_base.has(b):
+			_push_base[b] = view.offsets[b]
+	for b in _push_base:
+		view.offsets[b] = _push_base[b] * v
+	if v <= 0.0:
+		_push_base = {}
+	view.queue_redraw()
 
 
 func _set_fly(a: Rect2, b: Rect2, v: float) -> void:
@@ -435,14 +488,14 @@ func _check_end() -> void:
 	if board.state == ABoard.State.PLAYING or _overlay:
 		return
 	if board.state == ABoard.State.WON:
-		var stars := board.stars()
+		var stars: int = pboard.push_stars(int(level.get("par", 0))) if is_push else board.stars()
 		var btns := []
 		if is_custom:
 			btns.append(["再玩一次", request_start, Ui.ACCENT])
 			btns.append(["返回", _to_menu])
 		else:
-			SaveData.mark_cleared("a", level_no, stars)
-			if level_no < LevelLib.count("a"):
+			SaveData.mark_cleared(proto, level_no, stars)
+			if level_no < LevelLib.count(proto):
 				btns.append(["下一關", _next, Ui.ACCENT])
 			btns.append(["重來", request_start])
 			btns.append(["選關", _to_menu])
@@ -458,11 +511,13 @@ func _check_end() -> void:
 			title = "完成「%s」" % level["picture"]["name"]
 		var star_txt := "★".repeat(stars) + "☆".repeat(ABoard.MAX_HEARTS - stars)
 		var body := "%s\n撞牆 %d 次 · %d 步" % [star_txt, board.bumps, board.moves]
-		if not is_custom:
+		if is_push:
+			body = "%s\n%d 步（標準 %d 步）" % [star_txt, pboard.taps, int(level.get("par", 0))]
+		elif not is_custom:
 			body += "　·　收進圖鑑"
 		_overlay = Ui.overlay(self, title, body, Ui.GOOD, btns, pic)
 	else:
-		var why := "愛心用完了"
+		var why := "步數用完了" if board.lose_reason == "taps" else "愛心用完了"
 		if board.lose_reason == "buffer":
 			why = "暫存區滿了，湊不出連續 3 個同色" if board.buffer_rule == "line" else "暫存區滿了，湊不出 3 個同色"
 		var btns := []
@@ -475,7 +530,7 @@ func _check_end() -> void:
 		if is_custom:
 			btns.append(["重來", request_start])
 		else:
-			var left := SaveData.attempts_left("a", level_no)
+			var left := SaveData.attempts_left(proto, level_no)
 			btns.append([("重來（今日剩 %d 次）" % left) if left > 0 else "重來（看廣告）", request_start])
 		btns.append(["返回" if is_custom else "選關", _to_menu])
 		_overlay = Ui.overlay(self, "失敗", why, Ui.DANGER, btns)
@@ -491,5 +546,5 @@ func _to_menu() -> void:
 		Session.custom = {}
 		Session.open_select = "custom"
 	else:
-		Session.open_select = "a"
+		Session.open_select = proto
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")

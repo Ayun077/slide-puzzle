@@ -2,12 +2,15 @@ extends SceneTree
 ## 產生主線關卡並輸出難度報告
 ##   godot --headless --path . --script res://tools/build_levels.gd -- a
 ##   godot --headless --path . --script res://tools/build_levels.gd -- b
+##   godot --headless --path . --script res://tools/build_levels.gd -- p   （推動模式）
 ## 會覆寫 levels/<a|b>/level_###.json 與 docs/reports/proto_<a|b>_levels.md
 
 const APictures = preload("res://scripts/proto_a/a_pictures.gd")
 const PGen = preload("res://scripts/proto_a/a_picture_gen.gd")
 const ASolver = preload("res://scripts/proto_a/a_solver.gd")
 const BBot = preload("res://scripts/proto_b/b_bot.gd")
+const PushBoard = preload("res://scripts/proto_a/a_push_board.gd")
+const PSolver = preload("res://scripts/proto_a/a_push_solver.gd")
 
 const LEVELS := 20
 const CANDIDATES := 4
@@ -30,6 +33,8 @@ func _init() -> void:
 		_build_a()
 	if "b" in which:
 		_build_b()
+	if "p" in which:
+		_build_p()
 	quit(0)
 
 
@@ -123,6 +128,87 @@ func _build_a() -> void:
 	md += "\n".join(rows) + "\n"
 	_write_text("res://docs/reports/proto_a_levels.md", md)
 	print("原型 A 完成")
+
+# ---------------- 推動模式 ----------------
+
+## 推動模式用的圖（由小到大），與主線同一批圖庫
+const P_PICTURES := ["heart_balloon", "fish", "mushroom", "apple", "ice_cream", "watermelon", "house", "sailboat", "cactus", "hot_air_balloon"]
+const P_CANDIDATES := 8
+const P_NODE_LIMIT := 3000
+
+
+## 推動模式目標（貪婪玩家過關率），同樣套用每 10 關的節奏
+static func p_target(level_no: int) -> float:
+	var base := 0.65 - 0.45 * float(level_no - 1) / 9.0
+	match a_rhythm(level_no):
+		"加難": base -= 0.1
+		"喘息": base += 0.15
+		"困難": base -= 0.12
+	return clampf(base, 0.05, 1.0)
+
+
+func _build_p() -> void:
+	print("== 推動模式：生成 %d 關（每關 %d 個有解候選）==" % [P_PICTURES.size(), P_CANDIDATES])
+	var rows := []
+	for li in P_PICTURES.size():
+		var level_no := li + 1
+		var pic: Dictionary = {}
+		for p in APictures.PICTURES:
+			if p["id"] == P_PICTURES[li]:
+				pic = p
+		var base := PGen.layout(pic)
+		var target := p_target(level_no)
+		var slack := 6 - int(4.0 * li / (P_PICTURES.size() - 1))  # 步數上限 = 標準解 + 寬限（6 → 2）
+		var best := {}
+		var best_diff := 9.0
+		var found := 0
+		var seed_value := 500000 + level_no * 1000
+		while found < P_CANDIDATES and seed_value < 500000 + level_no * 1000 + 400:
+			seed_value += 1
+			var rng := RandomNumberGenerator.new()
+			rng.seed = seed_value
+			var blocks := []
+			for c in base["cells"]:
+				blocks.append([int(c[0]), int(c[1]), int(c[2]), rng.randi_range(0, 3)])
+			var lv := {
+				"mode": "push", "width": base["width"], "height": base["height"], "colors": base["colors"],
+				"palette": base["palette"], "picture": base["picture"], "blocks": blocks, "buffer_rule": "line",
+				"seed": seed_value,
+			}
+			var b := PushBoard.new()
+			b.load_level(lv)
+			var r := PSolver.new().solve(b, P_NODE_LIMIT, base["cells"].size() + 10)
+			if not r["solvable"]:
+				continue
+			found += 1
+			lv["solution"] = r["solution"]
+			lv["par"] = r["solution"].size()
+			lv["tap_limit"] = lv["par"] + slack
+			var g := PSolver.win_rate(lv, 60, seed_value, true)
+			var diff := absf(g - target)
+			if diff < best_diff:
+				best_diff = diff
+				best = lv
+		assert(not best.is_empty(), "推動模式第 %d 關沒有有解的候選" % level_no)
+		best["id"] = level_no
+		best["rhythm"] = a_rhythm(level_no)
+		best["metrics"] = {
+			"target_greedy": snappedf(target, 0.01),
+			"greedy_win_rate": PSolver.win_rate(best, 300, 11, true),
+			"random_win_rate": PSolver.win_rate(best, 300, 12, false),
+		}
+		_write_json("res://levels/p/level_%03d.json" % level_no, best)
+		var m: Dictionary = best["metrics"]
+		print("  %2d %-6s %-4s %d 格 標準 %d 步／上限 %d　目標 %.2f → 貪婪 %.3f 隨機 %.3f" % [level_no, pic["name"], best["rhythm"], base["cells"].size(), best["par"], best["tap_limit"], target, m["greedy_win_rate"], m["random_win_rate"]])
+		rows.append("| %d | %s | %s | %d | %d | %d | %.0f%% | %.1f%% | %.1f%% |" % [level_no, pic["name"], best["rhythm"], base["cells"].size(), best["par"], best["tap_limit"], target * 100.0, float(m["greedy_win_rate"]) * 100.0, float(m["random_win_rate"]) * 100.0])
+	var md := "# 推動模式關卡難度報告\n\n"
+	md += "由 	ools/build_levels.gd -- p 產生。箭頭方向隨機，每關由推動模式解題器找出標準解（步數上限內），\n"
+	md += "從 %d 個有解候選中挑貪婪玩家過關率最接近目標的一個。步數上限 = 標準解步數 + 寬限。\n\n" % P_CANDIDATES
+	md += "| 關 | 圖 | 節奏 | 方塊數 | 標準步數 | 步數上限 | 目標貪婪 | 貪婪過關率 | 隨機過關率 |\n|---|---|---|---|---|---|---|---|---|\n"
+	md += "\n".join(rows) + "\n"
+	_write_text("res://docs/reports/push_levels.md", md)
+	print("推動模式完成")
+
 
 # ---------------- 原型 B ----------------
 
