@@ -6,7 +6,7 @@ extends RefCounted
 ## - 每天難度相同（2026-11-22 開發者決定）：從 10 個候選中挑「貪婪玩家過關率」最接近 TARGET 的一個，
 ##   且必須在 TARGET ± TOLERANCE 內並經解題器驗證有解；不合格就把種子 +1（換圖）重試，最多 50 次
 ##   （所有玩家流程相同，結果仍一致；第 50 次不限範圍，確保一定有關卡）
-## - 每日挑戰不能用道具
+## - 每日挑戰不能用道具，每天 3 次機會（SaveStore.DAILY_TRIES）
 ## - 計分（越大越好）：剩餘愛心 × 100,000 + (99,999 − 用時毫秒 / 100)，時間分最低 0
 ##
 ## 生成器或這裡的演算法改版時要升 VERSION 並保留舊版，否則同一天的關卡會因更新而改變。
@@ -18,10 +18,10 @@ const ABoard = preload("res://scripts/proto_a/a_board.gd")
 const ACustom = preload("res://scripts/proto_a/a_custom.gd")
 
 const VERSION := 1
-const TARGET_GREEDY := 0.35
+const TARGET_GREEDY := 0.15  # 2026-11-22 開發者要求再難一點（原 0.35）
 const MAX_RETRY := 50
 const CANDIDATES := [[0.0, 3], [0.75, 3], [1.5, 3], [2.25, 3], [3.0, 3], [0.0, 4], [0.75, 4], [1.5, 4], [2.25, 4], [3.0, 4]]  # [tangle, max_buffer]
-const TOLERANCE := 0.15  # 過關率離目標超過這個範圍就換下一個種子（換圖），讓每天難度接近
+const TOLERANCE := 0.10  # 過關率離目標超過這個範圍就換下一個種子（換圖），讓每天難度接近
 const MIN_MS_PER_STEP := 300  # 防作弊：每一步至少 0.3 秒
 
 

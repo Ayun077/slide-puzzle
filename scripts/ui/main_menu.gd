@@ -104,16 +104,19 @@ func show_daily() -> void:
 	else:
 		_content.add_child(Ui.label("「%s」　%s 分" % [lv["picture"]["name"], _comma(int(rec["score"]))], 28, Ui.GOOD))
 		_content.add_child(Ui.label(Daily.describe(int(rec["score"])), 22, Ui.DIM))
-	var play := Ui.button("開始挑戰" if rec.is_empty() else "再玩一次（練習）", Vector2(0, 96), Ui.ACCENT)
+	var left := SaveData.store.daily_tries_left(today)
+	var play_txt := ("開始挑戰" if rec.is_empty() else "再玩一次（練習）") + "　剩 %d 次" % left
+	var play := Ui.button(play_txt if left > 0 else "今天的機會用完了，明天再來", Vector2(0, 96), Ui.ACCENT if left > 0 else Ui.PANEL)
+	play.disabled = left <= 0
 	play.pressed.connect(_start_daily)
 	_content.add_child(play)
-	var rules := Ui.label("不能使用道具、可以無限次重來；每天只有第一次完成的成績會上傳排行榜。\n分數 = 剩餘愛心 × 100,000 ＋ 時間分（越快越高）", 21, Ui.DIM)
+	var rules := Ui.label("不能使用道具；每天 3 次機會（進入、重來、練習都算）；只有第一次完成的成績會上傳排行榜。\n分數 = 剩餘愛心 × 100,000 ＋ 時間分（越快越高）", 21, Ui.DIM)
 	rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_content.add_child(rules)
 	var dd: Dictionary = SaveData.store.data["daily"]
 	var streak := SaveData.store.current_streak(today)
-	var left := SaveStore_STREAK_EVERY - streak % SaveStore_STREAK_EVERY
-	_content.add_child(Ui.label("連續 %d 天　最佳 %d 天　再 %d 天領道具" % [streak, int(dd["best_streak"]), left], 24, Ui.ACCENT))
+	var reward_in := SaveStore_STREAK_EVERY - streak % SaveStore_STREAK_EVERY
+	_content.add_child(Ui.label("連續 %d 天　最佳 %d 天　再 %d 天領道具" % [streak, int(dd["best_streak"]), reward_in], 24, Ui.ACCENT))
 	_content.add_child(_calendar(today))
 	var lb := Ui.button("排行榜", Vector2(0, 80))
 	lb.pressed.connect(show_leaderboard.bind(LB.DAILY))
@@ -169,9 +172,8 @@ func show_leaderboard(board_id: String) -> void:
 	_clear()
 	_content.add_theme_constant_override("separation", 16)
 	_header("排行榜", show_main)
-	# 先把本機的總星數、最長連續天數同步上去（只會保留最佳成績）
+	# 先把本機的總星數同步上去（只會保留最佳成績）
 	Leaderboard.submit(LB.STARS, SaveData.total_stars("a") + SaveData.total_stars("p"))
-	Leaderboard.submit(LB.STREAK, int(SaveData.store.data["daily"]["best_streak"]))
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 10)
 	for key in LB.BOARDS:
@@ -182,7 +184,7 @@ func show_leaderboard(board_id: String) -> void:
 		tabs.add_child(b)
 	_content.add_child(tabs)
 	var today := Dates.today_utc()
-	var sub := {LB.DAILY: "今天（%s UTC）" % today, LB.STARS: "全部時間・主線＋推動模式", LB.STREAK: "全部時間・最長連續完成每日挑戰"}
+	var sub := {LB.DAILY: "今天（%s UTC）" % today, LB.STARS: "全部時間・主線＋推動模式"}
 	_content.add_child(Ui.label(sub[board_id], 22, Ui.DIM))
 	var r: Dictionary = await Leaderboard.load_board(board_id, today if board_id == LB.DAILY else "")
 	if not is_inside_tree():
@@ -243,8 +245,6 @@ func _lb_row(e: Dictionary, board_id: String) -> Control:
 	var txt := _comma(s)
 	if board_id == LB.STARS:
 		txt = "★ %d" % s
-	elif board_id == LB.STREAK:
-		txt = "%d 天" % s
 	row.add_child(Ui.label(txt, 24, Ui.TEXT, HORIZONTAL_ALIGNMENT_RIGHT))
 	return p
 
@@ -284,7 +284,7 @@ func show_main() -> void:
 		["推動模式", "★ %d / %d" % [SaveData.total_stars("p"), LevelLib.count("p") * 3], show_select.bind("p"), Ui.PALETTE[3]],
 		["自己畫關卡", "畫一張像素圖，變成保證有解的關卡", show_custom, Ui.PALETTE[1]],
 		["圖鑑", "集滿主題系列可以領道具", show_gallery, Ui.PALETTE[2]],
-		["排行榜", "每日挑戰・總星數・連續天數", show_leaderboard.bind(LB.DAILY), Ui.PANEL],
+		["排行榜", "每日挑戰・總星數", show_leaderboard.bind(LB.DAILY), Ui.PANEL],
 	]
 	for en in entries:
 		var btn := Ui.button(en[0], Vector2(0, 92), en[3])

@@ -541,6 +541,15 @@ func _test_daily_score_streak() -> void:
 	check(st.current_streak("2026-11-29") == 7 and got_reward and st.item_count("hint") == before + 1, "連續 7 天送道具")
 	var st2 := SaveStore.new()
 	check(st2.from_json(st.to_json()) and st2.current_streak("2026-11-29") == 7, "每日紀錄會存檔")
+	# 每天 3 次機會
+	var st3 := SaveStore.new()
+	for k in SaveStore.DAILY_TRIES:
+		check(st3.use_daily_try("2026-11-22"), "每日挑戰第 %d 次可以開始" % (k + 1))
+	check(not st3.use_daily_try("2026-11-22") and st3.daily_tries_left("2026-11-22") == 0, "每日挑戰 3 次用完不能再開始")
+	check(st3.daily_tries_left("2026-11-23") == SaveStore.DAILY_TRIES and st3.use_daily_try("2026-11-23"), "隔天（UTC）恢復 3 次")
+	check(st3.data["daily"]["tries"].size() == 1, "只保留當天的次數紀錄")
+	var old := SaveStore.new()
+	check(old.from_json('{"daily":{"records":{},"streak":0,"best_streak":0,"last_date":""}}') and old.daily_tries_left("2026-11-22") == SaveStore.DAILY_TRIES, "舊存檔沒有次數欄位時補上")
 
 
 func _test_mock_leaderboard() -> void:

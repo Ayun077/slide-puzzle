@@ -9,7 +9,7 @@ const NOUN := ["小貓", "雲朵", "企鵝", "蘑菇", "火箭", "海豚", "燈�
 
 var save_path := "user://mock_leaderboard.json"
 var signed_in := true
-var mine := {}  # {"daily": {"2026-11-22": 分數}, "stars": 分數, "streak": 分數}
+var mine := {}  # {"daily": {"2026-11-22": 分數}, "stars": 分數}
 
 
 func _init(path: String = "") -> void:
@@ -96,7 +96,5 @@ func _fake_scores(board_id: String, date: String) -> Array:
 				s = hearts * 100000 + maxi(0, 99999 - ms / 100)
 			STARS:
 				s = int(round(90.0 * pow(rng.randf(), 1.6)))
-			STREAK:
-				s = 1 + int(60.0 * pow(rng.randf(), 3.0))
 		out.append({"name": name, "score": s, "me": false})
 	return out

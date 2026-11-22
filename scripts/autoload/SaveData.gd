@@ -4,6 +4,7 @@ extends Node
 const SaveStore = preload("res://scripts/core/save_store.gd")
 const PATH := "user://save.json"
 const DAILY_ATTEMPTS := SaveStore.DAILY_ATTEMPTS
+const DAILY_TRIES := SaveStore.DAILY_TRIES
 
 var enabled := true
 var store := SaveStore.new()
@@ -25,6 +26,13 @@ func is_cleared(proto: String, level: int) -> bool:
 func mark_cleared(proto: String, level: int, result: int = 0) -> void:
 	store.mark_cleared(proto, level, result)
 	save_data()
+
+
+func use_daily_try(date: String) -> bool:
+	var ok := store.use_daily_try(date)
+	if ok:
+		save_data()
+	return ok
 
 
 func record_daily(date: String, score: int, hearts: int, ms: int) -> Dictionary:

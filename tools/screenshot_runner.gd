@@ -129,7 +129,7 @@ func _run_all() -> void:
 
 	# ---------- 每日挑戰與排行榜（用 2026-11-22 固定日期，截圖可重現） ----------
 	const Daily = preload("res://scripts/core/daily.gd")
-	SaveData.store.data["daily"] = {"records": {"2026-11-20": {"score": 380000, "hearts": 3, "ms": 1000}, "2026-11-21": {"score": 290000, "hearts": 2, "ms": 1000}}, "streak": 2, "best_streak": 5, "last_date": "2026-11-21"}
+	SaveData.store.data["daily"] = {"records": {"2026-11-20": {"score": 380000, "hearts": 3, "ms": 1000}, "2026-11-21": {"score": 290000, "hearts": 2, "ms": 1000}}, "streak": 2, "best_streak": 5, "last_date": "2026-11-21", "tries": {}}
 	var today := "2026-11-22"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://screenshot_mock_lb.json"))
 	Leaderboard.service = load("res://scripts/core/mock_leaderboard.gd").new("user://screenshot_mock_lb.json")

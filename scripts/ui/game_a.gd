@@ -136,7 +136,7 @@ func _build() -> void:
 	if is_daily:
 		for b in [_undo_btn, _hint_btn, _slot_btn]:
 			b.visible = false
-		_no_items = Ui.label("每日挑戰不能使用道具，可以無限次重來", 24, Ui.DIM)
+		_no_items = Ui.label("每日挑戰不能使用道具・每天 %d 次機會" % SaveData.DAILY_TRIES, 24, Ui.DIM)
 		add_child(_no_items)
 
 	_buffer_ctrl = Control.new()
@@ -160,7 +160,14 @@ func _tool_button(w: float, cb: Callable) -> Button:
 
 ## 開始一次挑戰：主線關卡同一關每天只能挑戰 3 次（進入關卡或重來都算一次），用完可以看廣告多一次
 func request_start() -> void:
-	if level.is_empty() or is_custom or is_daily:
+	if is_daily:
+		if SaveData.use_daily_try(String(Session.daily["date"])):
+			start()
+		else:
+			_close_overlay()
+			_overlay = Ui.overlay(self, "今天的 %d 次機會用完了" % SaveData.DAILY_TRIES, "每日挑戰每天可以挑戰 %d 次，明天（UTC）會換新的一關。" % SaveData.DAILY_TRIES, Ui.ACCENT, [["返回", _to_menu, Ui.ACCENT]])
+		return
+	if level.is_empty() or is_custom:
 		start()
 		return
 	if SaveData.use_attempt(proto, level_no):
@@ -255,6 +262,7 @@ func _refresh() -> void:
 	var txt := "剩餘方塊 %d　·　暫存區 %d / %d" % [board.remaining(), _shown_buffer.size(), board.capacity]
 	if is_daily:
 		txt += "　·　用時 %s" % _fmt_ms(_elapsed())
+		_hearts.text += "　" + "●".repeat(_daily_left()) + "○".repeat(SaveData.DAILY_TRIES - _daily_left())
 	elif not is_custom:
 		txt += "　·　今日剩 %d 次" % maxi(0, SaveData.attempts_left(proto, level_no))
 	_info.text = txt
@@ -267,6 +275,10 @@ func _refresh() -> void:
 	_slot_btn.disabled = board.capacity > ABoard.BUFFER_SIZE or board.state == ABoard.State.WON
 	view.queue_redraw()
 	_buffer_ctrl.queue_redraw()
+
+
+func _daily_left() -> int:
+	return maxi(0, SaveData.store.daily_tries_left(String(Session.daily["date"])))
 
 
 func _elapsed() -> int:
@@ -579,7 +591,13 @@ func _check_end() -> void:
 		if board.can_undo() and not is_daily:
 			var n := SaveData.item_count("undo")
 			btns.append([("↶ 撤銷一步（剩 %d）" % n) if n > 0 else "↶ 看廣告撤銷一步", _on_undo_pressed, Ui.ACCENT if btns.is_empty() else Ui.PANEL])
-		if is_custom or is_daily:
+		if is_daily:
+			if _daily_left() > 0:
+				btns.append(["重來（今天剩 %d 次）" % _daily_left(), request_start, Ui.ACCENT])
+			else:
+				why += "
+今天的 %d 次機會用完了，明天再來！" % SaveData.DAILY_TRIES
+		elif is_custom:
 			btns.append(["重來", request_start, Ui.ACCENT])
 		else:
 			var left := SaveData.attempts_left(proto, level_no)
@@ -600,7 +618,6 @@ func _daily_win() -> void:
 	if rec["first"]:
 		if ok:
 			Leaderboard.submit(LB.DAILY, score, date)
-			Leaderboard.submit(LB.STREAK, int(SaveData.store.data["daily"]["best_streak"]))
 			lines.append("%s 分" % _comma(score))
 		else:
 			lines.append("%s 分（時間不合理，沒有上傳）" % _comma(score))
@@ -622,7 +639,7 @@ func _daily_win() -> void:
 		var rows: Array = level["picture"]["rows"]
 		pic = PictureView.make(rows, floorf(220.0 / maxf(rows.size(), String(rows[0]).length())))
 	_overlay = Ui.overlay(self, "完成每日挑戰！", "\n".join(lines), Ui.GOOD,
-		[["查看排行榜", _to_leaderboard, Ui.ACCENT], ["再玩一次（練習）", request_start], ["返回", _to_menu]], pic)
+		[["查看排行榜", _to_leaderboard, Ui.ACCENT]] + ([["再玩一次（練習，剩 %d 次）" % _daily_left(), request_start]] if _daily_left() > 0 else []) + [["返回", _to_menu]], pic)
 
 
 static func _comma(n: int) -> String:

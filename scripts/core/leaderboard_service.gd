@@ -8,12 +8,11 @@ extends RefCounted
 
 const DAILY := "daily"    # 每日挑戰（PGS 內建「每日」時間範圍）
 const STARS := "stars"    # 總星數（主線＋推動模式，全部時間）
-const STREAK := "streak"  # 最長連續天數（全部時間）
+# 連續天數不做排行榜（2026-11-22 開發者決定），只在遊戲內給玩家自己看
 
 const BOARDS := {
 	DAILY: {"name": "每日挑戰", "unit": "分"},
 	STARS: {"name": "總星數", "unit": "★"},
-	STREAK: {"name": "連續天數", "unit": "天"},
 }
 
 

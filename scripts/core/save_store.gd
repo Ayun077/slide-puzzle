@@ -24,7 +24,7 @@ static func defaults() -> Dictionary:
 		"items": START_ITEMS.duplicate(),  # 道具數量
 		"attempts": {"date": "", "used": {}, "bonus": {}},  # 當天每關的挑戰次數（"a:5" -> 次數），換日歸零
 		"series_claimed": [],                               # 已領過獎勵的圖鑑系列 id
-		"daily": {"records": {}, "streak": 0, "best_streak": 0, "last_date": ""},  # 每日挑戰（日期為 UTC）
+		"daily": {"records": {}, "streak": 0, "best_streak": 0, "last_date": "", "tries": {}},  # 每日挑戰（日期為 UTC）
 		"custom": [],                                       # 玩家自己畫的關卡 [{name, code}]
 		"settings": {"sound": true, "vibration": true},
 	}
@@ -80,6 +80,7 @@ func mark_cleared(proto: String, level: int, result: int = 0) -> void:
 
 # ---------- 每日挑戰：只有每天第一次完成的成績算數；連續完成累積天數，每 7 天送道具 ----------
 
+const DAILY_TRIES := 3  # 每日挑戰每天可以挑戰幾次（進入、重來、練習都算；不能看廣告加次數，維持排行公平）
 const STREAK_REWARD_EVERY := 7
 const STREAK_REWARD := {"hint": 1, "undo": 1, "slot": 1}
 
@@ -105,6 +106,19 @@ func record_daily(date: String, score: int, hearts: int, ms: int) -> Dictionary:
 		for it in STREAK_REWARD:
 			add_item(it, STREAK_REWARD[it])
 	return {"first": true, "streak": int(dd["streak"]), "reward": reward}
+
+
+func daily_tries_left(date: String) -> int:
+	return DAILY_TRIES - int(data["daily"]["tries"].get(date, 0))
+
+
+## 開始一次每日挑戰；今天的次數用完回傳 false。只保留當天的計數
+func use_daily_try(date: String) -> bool:
+	if daily_tries_left(date) <= 0:
+		return false
+	var used := int(data["daily"]["tries"].get(date, 0)) + 1
+	data["daily"]["tries"] = {date: used}
+	return true
 
 
 ## 今天看到的連續天數：昨天或今天有完成才算連續，否則已中斷 = 0
@@ -184,7 +198,9 @@ func from_json(text: String) -> bool:
 			base["items"][it] = START_ITEMS[it]
 	var dly = base["daily"]
 	if not dly is Dictionary or not dly.get("records") is Dictionary:
-		base["daily"] = {"records": {}, "streak": 0, "best_streak": 0, "last_date": ""}
+		base["daily"] = {"records": {}, "streak": 0, "best_streak": 0, "last_date": "", "tries": {}}
+	elif not base["daily"].get("tries") is Dictionary:
+		base["daily"]["tries"] = {}
 	for key in ["series_claimed", "custom"]:
 		if not base[key] is Array:
 			base[key] = []
