@@ -25,7 +25,7 @@ func _ready() -> void:
 	theme = Ui.theme()
 	Ui.background(self)
 	rows = ACustom.empty_canvas()
-	var nm := "我的作品 %d" % (SaveData.store.data["custom"].size() + 1)
+	var nm := tr("我的作品 %d") % (SaveData.store.data["custom"].size() + 1)
 	if Session.edit_index >= 0 and Session.edit_index < SaveData.store.data["custom"].size():
 		var e: Dictionary = SaveData.store.data["custom"][Session.edit_index]
 		var d := ACustom.decode(String(e["code"]))
@@ -58,7 +58,7 @@ func _build(start_name: String) -> void:
 	bar.size = Vector2(vp.x - 48, 76)
 	bar.add_theme_constant_override("separation", 12)
 	add_child(bar)
-	var back := Ui.button("‹ 返回", Vector2(140, 72))
+	var back := Ui.button(tr("‹ 返回"), Vector2(140, 72))
 	back.pressed.connect(_back)
 	bar.add_child(back)
 	_name_edit = LineEdit.new()
@@ -66,9 +66,9 @@ func _build(start_name: String) -> void:
 	_name_edit.max_length = 12
 	_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_name_edit.add_theme_font_size_override("font_size", 28)
-	_name_edit.placeholder_text = "作品名稱"
+	_name_edit.placeholder_text = tr("作品名稱")
 	bar.add_child(_name_edit)
-	var clear := Ui.button("清空", Vector2(110, 72))
+	var clear := Ui.button(tr("清空"), Vector2(110, 72))
 	clear.pressed.connect(_clear_canvas)
 	bar.add_child(clear)
 
@@ -110,7 +110,7 @@ func _build(start_name: String) -> void:
 		b.pressed.connect(_set_difficulty.bind(key))
 		_diff_btns[key] = b
 		row.add_child(b)
-	var go := Ui.button("儲存並試玩", Vector2(0, 80), Ui.ACCENT)
+	var go := Ui.button(tr("儲存並試玩"), Vector2(0, 80), Ui.ACCENT)
 	go.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	go.pressed.connect(_save_and_play)
 	row.add_child(go)
@@ -119,7 +119,7 @@ func _build(start_name: String) -> void:
 func _palette_button(ch: String) -> Button:
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(76, 64)
-	b.text = "擦" if ch == "." else ""
+	b.text = tr("擦") if ch == "." else ""
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Ui.PANEL if ch == "." else Color(String(APictures.COLORS[ch]))
 	sb.set_corner_radius_all(12)
@@ -206,28 +206,28 @@ func _update() -> void:
 		if chk["counts"].has(ch):
 			var n := int(chk["counts"][ch])
 			var m := ACustom.missing(n)
-			var tag := "" if m == 0 else "[color=#%s]（差 %d）[/color]" % [Ui.DANGER.to_html(false), m]
+			var tag := "" if m == 0 else tr("[color=#%s]（差 %d）[/color]") % [Ui.DANGER.to_html(false), m]
 			parts.append("[color=%s]■[/color]%d%s" % [APictures.COLORS[ch], n, tag])
-	var head := "[color=#%s]共 %d 格（%d～%d）　每色要是 3 的倍數%s[/color]" % [
-		(Ui.GOOD if chk["ok"] else Ui.DIM).to_html(false), chk["total"], ACustom.MIN_BLOCKS, ACustom.MAX_BLOCKS, "　✓ 可以做成關卡" if chk["ok"] else ""]
-	_status.text = head + "\n" + ("　".join(parts) if not parts.is_empty() else "[color=#%s]點選顏色後在畫布上塗，按著拖曳可以連續塗；在同色格子上按下會變成擦除[/color]" % Ui.DIM.to_html(false))
+	var head := tr("[color=#%s]共 %d 格（%d～%d）　每色要是 3 的倍數%s[/color]") % [
+		(Ui.GOOD if chk["ok"] else Ui.DIM).to_html(false), chk["total"], ACustom.MIN_BLOCKS, ACustom.MAX_BLOCKS, tr("　✓ 可以做成關卡") if chk["ok"] else ""]
+	_status.text = head + "\n" + (tr("　").join(parts) if not parts.is_empty() else tr("[color=#%s]點選顏色後在畫布上塗，按著拖曳可以連續塗；在同色格子上按下會變成擦除[/color]") % Ui.DIM.to_html(false))
 	_canvas.queue_redraw()
 
 
 func _save_and_play() -> void:
 	var chk := ACustom.check(ACustom.crop(rows))
 	if not chk["ok"]:
-		Ui.toast(self, "；".join(chk["problems"]))
+		Ui.toast(self, tr("；").join(chk["problems"]))
 		return
 	var nm := _name_edit.text.strip_edges()
 	if nm == "":
-		nm = "我的作品"
-	Ui.toast(self, "關卡產生中…", 1.0)
+		nm = tr("我的作品")
+	Ui.toast(self, tr("關卡產生中…"), 1.0)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var level := ACustom.make_level(rows, nm, difficulty)
 	if level.is_empty():
-		Ui.toast(self, "這張圖做不出有解的關卡，換個畫法試試")
+		Ui.toast(self, tr("這張圖做不出有解的關卡，換個畫法試試"))
 		return
 	var code := ACustom.encode(rows, nm, difficulty)
 	var list: Array = SaveData.store.data["custom"]

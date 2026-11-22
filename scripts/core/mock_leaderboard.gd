@@ -9,7 +9,7 @@ const NOUN := ["小貓", "雲朵", "企鵝", "蘑菇", "火箭", "海豚", "燈�
 
 var save_path := "user://mock_leaderboard.json"
 var signed_in := true
-var mine := {}  # {"daily": {"2026-11-22": 分數}, "stars": 分數}
+var mine := {}  # {"daily": {"2026-11-22": 分數}, "total": 分數}
 
 
 func _init(path: String = "") -> void:
@@ -60,7 +60,7 @@ func load_board(board_id: String, date: String = "") -> Dictionary:
 	var rows := _fake_scores(board_id, date)
 	var me := my_score(board_id, date)
 	if me >= 0:
-		rows.append({"name": "你", "score": me, "me": true})
+		rows.append({"name": String(TranslationServer.translate("你")), "score": me, "me": true})
 	rows.sort_custom(func(a, b): return a["score"] > b["score"] or (a["score"] == b["score"] and a["me"] and not b["me"]))
 	var entries := []
 	var mine_row := {}
@@ -84,7 +84,10 @@ func _fake_scores(board_id: String, date: String) -> Array:
 	rng.seed = hash(board_id) ^ (hash(date) if board_id == DAILY else 0)  # 模擬資料用，跨版本不必一致
 	var out := []
 	for k in FAKE_PLAYERS:
-		var name: String = ADJ[rng.randi_range(0, ADJ.size() - 1)] + NOUN[rng.randi_range(0, NOUN.size() - 1)]
+		var adj := String(TranslationServer.translate(ADJ[rng.randi_range(0, ADJ.size() - 1)]))
+		var noun := String(TranslationServer.translate(NOUN[rng.randi_range(0, NOUN.size() - 1)]))
+		var spaced := not (TranslationServer.get_locale().begins_with("zh") or TranslationServer.get_locale().begins_with("ja"))
+		var name: String = adj + (" " if spaced else "") + noun
 		if rng.randf() < 0.5:
 			name += str(rng.randi_range(1, 99))
 		var s := 0
@@ -93,8 +96,8 @@ func _fake_scores(board_id: String, date: String) -> Array:
 				var r := rng.randf()
 				var hearts := 3 if r < 0.55 else (2 if r < 0.85 else 1)
 				var ms := int(rng.randf_range(45.0, 420.0) * 1000.0)
-				s = hearts * 100000 + maxi(0, 99999 - ms / 100)
-			STARS:
-				s = int(round(90.0 * pow(rng.randf(), 1.6)))
+				s = hearts * 1000 + maxi(0, 999 - ms / 1000)
+			TOTAL:
+				s = int(round(110000.0 * pow(rng.randf(), 1.4)))
 		out.append({"name": name, "score": s, "me": false})
 	return out

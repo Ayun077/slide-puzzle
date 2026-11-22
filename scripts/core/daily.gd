@@ -7,7 +7,7 @@ extends RefCounted
 ##   且必須在 TARGET ± TOLERANCE 內並經解題器驗證有解；不合格就把種子 +1（換圖）重試，最多 50 次
 ##   （所有玩家流程相同，結果仍一致；第 50 次不限範圍，確保一定有關卡）
 ## - 每日挑戰不能用道具，每天 3 次機會（SaveStore.DAILY_TRIES）
-## - 計分（越大越好）：剩餘愛心 × 100,000 + (99,999 − 用時毫秒 / 100)，時間分最低 0
+## - 計分（越大越好）：見 scoring.gd，剩餘愛心 × 1000 + (999 − 用時秒數)，時間分最低 0
 ##
 ## 生成器或這裡的演算法改版時要升 VERSION 並保留舊版，否則同一天的關卡會因更新而改變。
 
@@ -16,6 +16,7 @@ const PGen = preload("res://scripts/proto_a/a_picture_gen.gd")
 const ASolver = preload("res://scripts/proto_a/a_solver.gd")
 const ABoard = preload("res://scripts/proto_a/a_board.gd")
 const ACustom = preload("res://scripts/proto_a/a_custom.gd")
+const Scoring = preload("res://scripts/core/scoring.gd")
 
 const VERSION := 1
 const TARGET_GREEDY := 0.15  # 2026-11-22 開發者要求再難一點（原 0.35）
@@ -77,7 +78,7 @@ static func level_hash(level: Dictionary) -> int:
 
 
 static func score(hearts: int, ms: int) -> int:
-	return hearts * 100000 + maxi(0, 99999 - ms / 100)
+	return Scoring.score(hearts, ms)
 
 
 ## 成績合理性：時間不能比「最短步數 × 0.3 秒」還快
@@ -87,6 +88,8 @@ static func plausible(ms: int, steps: int) -> bool:
 
 ## 分數拆回顯示用文字
 static func describe(score_value: int) -> String:
-	var hearts := score_value / 100000
-	var ms := (99999 - score_value % 100000) * 100
-	return "%d 顆愛心 · %d 分 %02d 秒" % [hearts, ms / 60000, (ms / 1000) % 60]
+	var sec := Scoring.seconds_of(score_value)
+	var t: String = String(TranslationServer.translate("超過 999 秒"))
+	if sec >= 0:
+		t = String(TranslationServer.translate("%d 分 %02d 秒")) % [sec / 60, sec % 60]
+	return String(TranslationServer.translate("%d 顆愛心 · %s")) % [Scoring.grade_of(score_value), t]

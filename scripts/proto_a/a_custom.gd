@@ -19,6 +19,11 @@ const DIFFICULTY := {"easy": 0.8, "normal": 0.45, "hard": 0.15}
 const DIFFICULTY_NAMES := {"easy": "簡單", "normal": "普通", "hard": "困難"}
 
 
+## 靜態函式不能呼叫 tr()，改用 TranslationServer
+static func _t(s: String) -> String:
+	return String(TranslationServer.translate(s))
+
+
 static func empty_canvas() -> Array:
 	var out := []
 	for y in MAX_H:
@@ -54,26 +59,26 @@ static func check(rows: Array) -> Dictionary:
 	var total := 0
 	var problems: Array[String] = []
 	if rows.size() > MAX_H:
-		problems.append("高度超過 %d 格" % MAX_H)
+		problems.append(_t("高度超過 %d 格") % MAX_H)
 	for r in rows:
 		if String(r).length() > MAX_W:
-			problems.append("寬度超過 %d 格" % MAX_W)
+			problems.append(_t("寬度超過 %d 格") % MAX_W)
 			break
 		for ch in String(r):
 			if ch == ".":
 				continue
 			if not APictures.COLORS.has(ch):
-				problems.append("有不認得的顏色")
+				problems.append(_t("有不認得的顏色"))
 				continue
 			counts[ch] = int(counts.get(ch, 0)) + 1
 			total += 1
 	if total < MIN_BLOCKS:
-		problems.append("至少要畫 %d 格" % MIN_BLOCKS)
+		problems.append(_t("至少要畫 %d 格") % MIN_BLOCKS)
 	if total > MAX_BLOCKS:
-		problems.append("最多 %d 格（現在 %d 格）" % [MAX_BLOCKS, total])
+		problems.append(_t("最多 %d 格（現在 %d 格）") % [MAX_BLOCKS, total])
 	for ch in counts:
 		if int(counts[ch]) % 3 != 0:
-			problems.append("有顏色的格數不是 3 的倍數")
+			problems.append(_t("有顏色的格數不是 3 的倍數"))
 			break
 	return {"ok": problems.is_empty(), "total": total, "counts": counts, "problems": problems}
 
@@ -148,4 +153,4 @@ static func decode(code: String) -> Dictionary:
 	var diff := String(d.get("d", "normal"))
 	if not DIFFICULTY.has(diff):
 		diff = "normal"
-	return {"name": String(d.get("n", "分享的關卡")).left(12), "difficulty": diff, "rows": rows}
+	return {"name": String(d.get("n", _t("分享的關卡"))).left(12), "difficulty": diff, "rows": rows}

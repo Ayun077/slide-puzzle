@@ -28,6 +28,13 @@ func mark_cleared(proto: String, level: int, result: int = 0) -> void:
 	save_data()
 
 
+func record_score(proto: String, level: int, score: int) -> bool:
+	var ok := store.record_score(proto, level, score)
+	if ok:
+		save_data()
+	return ok
+
+
 func use_daily_try(date: String) -> bool:
 	var ok := store.use_daily_try(date)
 	if ok:

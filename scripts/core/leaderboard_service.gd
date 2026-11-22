@@ -7,12 +7,12 @@ extends RefCounted
 ## 讀取函式在真實實作中是非同步的，呼叫端一律用 await（模擬版會立刻回傳，await 也沒問題）。
 
 const DAILY := "daily"    # 每日挑戰（PGS 內建「每日」時間範圍）
-const STARS := "stars"    # 總星數（主線＋推動模式，全部時間）
+const TOTAL := "total"    # 總分（主線＋推動模式每關最佳分數加總，全部時間）
 # 連續天數不做排行榜（2026-11-22 開發者決定），只在遊戲內給玩家自己看
 
 const BOARDS := {
 	DAILY: {"name": "每日挑戰", "unit": "分"},
-	STARS: {"name": "總星數", "unit": "★"},
+	TOTAL: {"name": "總分", "unit": "分"},
 }
 
 

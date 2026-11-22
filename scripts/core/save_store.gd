@@ -23,10 +23,11 @@ static func defaults() -> Dictionary:
 		"best": {"a": {}, "b": {}, "p": {}},      # 關卡編號(字串) -> 最佳成績（A／推動模式 = 星數）
 		"items": START_ITEMS.duplicate(),  # 道具數量
 		"attempts": {"date": "", "used": {}, "bonus": {}},  # 當天每關的挑戰次數（"a:5" -> 次數），換日歸零
-		"series_claimed": [],                               # 已領過獎勵的圖鑑系列 id
+		"scores": {"a": {}, "p": {}},                       # 每關最佳分數（關卡編號字串 -> 分數），總分排行用
+		"series_claimed": [],                             # 已領過獎勵的圖鑑系列 id
 		"daily": {"records": {}, "streak": 0, "best_streak": 0, "last_date": "", "tries": {}},  # 每日挑戰（日期為 UTC）
 		"custom": [],                                       # 玩家自己畫的關卡 [{name, code}]
-		"settings": {"sound": true, "vibration": true},
+		"settings": {"sound": true, "music": true, "vibration": true, "lang": ""},
 	}
 
 
@@ -144,6 +145,29 @@ func claim_series(id: String, reward: Dictionary) -> bool:
 	return true
 
 
+func best_score(proto: String, level: int) -> int:
+	return int(data["scores"].get(proto, {}).get(str(level), 0))
+
+
+## 記錄一關的分數；比之前高才更新，回傳是否刷新紀錄
+func record_score(proto: String, level: int, score: int) -> bool:
+	if not data["scores"].has(proto):
+		data["scores"][proto] = {}
+	if score <= best_score(proto, level):
+		return false
+	data["scores"][proto][str(level)] = score
+	return true
+
+
+## 總分 = 主線＋推動模式每關最佳分數加總
+func total_score() -> int:
+	var s := 0
+	for p in ["a", "p"]:
+		for k in data["scores"].get(p, {}):
+			s += int(data["scores"][p][k])
+	return s
+
+
 ## 原型 A 的最佳星數（0 = 沒過關）
 func stars(proto: String, level: int) -> int:
 	return int(data["best"][proto].get(str(level), 0)) if is_cleared(proto, level) else 0
@@ -201,6 +225,8 @@ func from_json(text: String) -> bool:
 		base["daily"] = {"records": {}, "streak": 0, "best_streak": 0, "last_date": "", "tries": {}}
 	elif not base["daily"].get("tries") is Dictionary:
 		base["daily"]["tries"] = {}
+	if not base["scores"] is Dictionary:
+		base["scores"] = {"a": {}, "p": {}}
 	for key in ["series_claimed", "custom"]:
 		if not base[key] is Array:
 			base[key] = []

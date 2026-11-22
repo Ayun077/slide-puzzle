@@ -212,14 +212,18 @@ static func overlay(parent: Control, title: String, body: String, title_color: C
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 20)
 	panel.add_child(v)
-	v.add_child(label(title, 52, title_color))
+	var tl := label(title, 46, title_color)
+	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tl.custom_minimum_size = Vector2(508, 0)
+	v.add_child(tl)
 	if extra:
 		var cc := CenterContainer.new()
 		cc.add_child(extra)
 		v.add_child(cc)
 	if body != "":
-		var b := label(body, 27, DIM)
+		var b := label(body, 26, DIM)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.custom_minimum_size = Vector2(508, 0)
 		v.add_child(b)
 	for spec in buttons:
 		var btn := button(String(spec[0]), Vector2(0, 88), spec[2] if spec.size() > 2 else PANEL)

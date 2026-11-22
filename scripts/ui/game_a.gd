@@ -12,6 +12,7 @@ const ASolver = preload("res://scripts/proto_a/a_solver.gd")
 const PushBoard = preload("res://scripts/proto_a/a_push_board.gd")
 const PSolver = preload("res://scripts/proto_a/a_push_solver.gd")
 const Daily = preload("res://scripts/core/daily.gd")
+const Scoring = preload("res://scripts/core/scoring.gd")
 const LB = preload("res://scripts/core/leaderboard_service.gd")
 const ABoardView = preload("res://scripts/ui/a_board_view.gd")
 const PictureView = preload("res://scripts/ui/picture_view.gd")
@@ -96,14 +97,14 @@ func _build() -> void:
 	bar.size = Vector2(_vp.x - 48, 84)
 	bar.add_theme_constant_override("separation", 16)
 	add_child(bar)
-	var back := Ui.button("‹ 返回" if (is_custom or is_daily) else "‹ 選關", Vector2(150, 80))
+	var back := Ui.button(tr("‹ 返回") if (is_custom or is_daily) else tr("‹ 選關"), Vector2(150, 80))
 	back.pressed.connect(_to_menu)
 	bar.add_child(back)
 	_title = Ui.label("", 34)
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_title.clip_text = true
 	bar.add_child(_title)
-	var retry := Ui.button("重來", Vector2(130, 80))
+	var retry := Ui.button(tr("重來"), Vector2(130, 80))
 	retry.pressed.connect(request_start)
 	bar.add_child(retry)
 
@@ -111,9 +112,10 @@ func _build() -> void:
 	_hearts.position = Vector2(0, _top + 96)
 	_hearts.size = Vector2(_vp.x, 56)
 	add_child(_hearts)
-	_info = Ui.label("", 24, Ui.DIM)
-	_info.position = Vector2(0, _top + 148)
-	_info.size = Vector2(_vp.x, 36)
+	_info = Ui.label("", 21, Ui.DIM)
+	_info.position = Vector2(120, _top + 148)
+	_info.size = Vector2(_vp.x - 140, 36)
+	_info.clip_text = true
 	add_child(_info)
 
 	# 左上角縮圖：提示正在拆哪張圖
@@ -136,7 +138,7 @@ func _build() -> void:
 	if is_daily:
 		for b in [_undo_btn, _hint_btn, _slot_btn]:
 			b.visible = false
-		_no_items = Ui.label("每日挑戰不能使用道具・每天 %d 次機會" % SaveData.DAILY_TRIES, 24, Ui.DIM)
+		_no_items = Ui.label(tr("每日挑戰不能使用道具・每天 %d 次機會") % SaveData.DAILY_TRIES, 24, Ui.DIM)
 		add_child(_no_items)
 
 	_buffer_ctrl = Control.new()
@@ -165,7 +167,7 @@ func request_start() -> void:
 			start()
 		else:
 			_close_overlay()
-			_overlay = Ui.overlay(self, "今天的 %d 次機會用完了" % SaveData.DAILY_TRIES, "每日挑戰每天可以挑戰 %d 次，明天（UTC）會換新的一關。" % SaveData.DAILY_TRIES, Ui.ACCENT, [["返回", _to_menu, Ui.ACCENT]])
+			_overlay = Ui.overlay(self, tr("今天的 %d 次機會用完了") % SaveData.DAILY_TRIES, tr("每日挑戰每天可以挑戰 %d 次，明天（UTC）會換新的一關。") % SaveData.DAILY_TRIES, Ui.ACCENT, [[tr("返回"), _to_menu, Ui.ACCENT]])
 		return
 	if level.is_empty() or is_custom:
 		start()
@@ -179,9 +181,9 @@ func request_start() -> void:
 func _show_no_attempts() -> void:
 	if _overlay:
 		_overlay.queue_free()
-	_overlay = Ui.overlay(self, "今天的挑戰次數用完了",
-		"每一關每天可以挑戰 %d 次，明天會恢復。\n也可以看廣告，多挑戰一次。" % SaveData.DAILY_ATTEMPTS,
-		Ui.ACCENT, [["看廣告，再挑戰一次", _on_attempt_ad, Ui.ACCENT], ["選關", _to_menu]])
+	_overlay = Ui.overlay(self, tr("今天的挑戰次數用完了"),
+		tr("每一關每天可以挑戰 %d 次，明天會恢復。\n也可以看廣告，多挑戰一次。") % SaveData.DAILY_ATTEMPTS,
+		Ui.ACCENT, [[tr("看廣告，再挑戰一次"), _on_attempt_ad, Ui.ACCENT], [tr("選關"), _to_menu]])
 
 
 func _on_attempt_ad() -> void:
@@ -202,7 +204,7 @@ func start() -> void:
 	_set_busy(false)
 	_fly = {}
 	if level.is_empty():
-		_title.text = "找不到關卡"
+		_title.text = tr("找不到關卡")
 		return
 	board.load_level(level)
 	var ins := Ui.safe_insets(self)
@@ -228,14 +230,14 @@ func start() -> void:
 	_shown_buffer = []
 	_flash_slots = []
 	if is_daily:
-		_title.text = "每日挑戰　%s" % String(Session.daily["date"]).substr(5).replace("-", "/")
+		_title.text = tr("每日挑戰　%s") % String(Session.daily["date"]).substr(5).replace("-", "/")
 	elif is_custom:
-		_title.text = "我的關卡　%s" % String(Session.custom.get("name", ""))
+		_title.text = tr("我的關卡　%s") % String(Session.custom.get("name", ""))
 	else:
 		var pic_name := ""
 		if level.has("picture"):
-			pic_name = "　" + String(level["picture"]["name"])
-		_title.text = ("推動 %d%s" if is_push else "第 %d 關%s") % [level_no, pic_name]
+			pic_name = "　" + tr(String(level["picture"]["name"]))
+		_title.text = (tr("推動 %d%s") if is_push else tr("第 %d 關%s")) % [level_no, pic_name]
 	_refresh()
 
 
@@ -256,22 +258,18 @@ func _set_busy(v: bool) -> void:
 
 func _refresh() -> void:
 	if is_push:
-		_hearts.text = "步數 %d / %d" % [pboard.taps, pboard.tap_limit]
+		_hearts.text = tr("步數 %d / %d") % [pboard.taps, pboard.tap_limit]
 	else:
 		_hearts.text = "♥ ".repeat(board.hearts).strip_edges() + ("  " if board.hearts < ABoard.MAX_HEARTS else "") + "♡ ".repeat(ABoard.MAX_HEARTS - board.hearts).strip_edges()
-	var txt := "剩餘方塊 %d　·　暫存區 %d / %d" % [board.remaining(), _shown_buffer.size(), board.capacity]
+	_info.text = _info_text()
 	if is_daily:
-		txt += "　·　用時 %s" % _fmt_ms(_elapsed())
-		_hearts.text += "　" + "●".repeat(_daily_left()) + "○".repeat(SaveData.DAILY_TRIES - _daily_left())
-	elif not is_custom:
-		txt += "　·　今日剩 %d 次" % maxi(0, SaveData.attempts_left(proto, level_no))
-	_info.text = txt
+		_hearts.text += tr("　") + "●".repeat(_daily_left()) + "○".repeat(SaveData.DAILY_TRIES - _daily_left())
 	var playing := board.state == ABoard.State.PLAYING
-	_undo_btn.text = _item_text("↶ 撤銷", "undo")
+	_undo_btn.text = _item_text(tr("↶ 撤銷"), "undo")
 	_undo_btn.disabled = not board.can_undo() or board.state == ABoard.State.WON
-	_hint_btn.text = _item_text("提示", "hint")
+	_hint_btn.text = _item_text(tr("提示"), "hint")
 	_hint_btn.disabled = not playing
-	_slot_btn.text = "已 +1 格" if board.capacity > ABoard.BUFFER_SIZE else _item_text("暫存 +1", "slot")
+	_slot_btn.text = tr("已 +1 格") if board.capacity > ABoard.BUFFER_SIZE else _item_text(tr("暫存 +1"), "slot")
 	_slot_btn.disabled = board.capacity > ABoard.BUFFER_SIZE or board.state == ABoard.State.WON
 	view.queue_redraw()
 	_buffer_ctrl.queue_redraw()
@@ -289,8 +287,16 @@ static func _fmt_ms(ms: int) -> String:
 	return "%d:%02d" % [ms / 60000, (ms / 1000) % 60]
 
 
+## 資訊列：剩餘方塊、暫存區、用時（＋主線／推動模式的今日剩餘次數）
+func _info_text() -> String:
+	var txt := tr("剩餘方塊 %d　·　暫存區 %d / %d　·　用時 %s") % [board.remaining(), _shown_buffer.size(), board.capacity, _fmt_ms(_elapsed())]
+	if not is_daily and not is_custom:
+		txt += tr("　·　今日剩 %d 次") % maxi(0, SaveData.attempts_left(proto, level_no))
+	return txt
+
+
 func _process(_d: float) -> void:
-	if is_daily and board.state == ABoard.State.PLAYING and _info:
+	if board.state == ABoard.State.PLAYING and _info and _overlay == null:
 		_refresh_info_only()
 
 
@@ -301,12 +307,12 @@ func _refresh_info_only() -> void:
 	var sec := _elapsed() / 1000
 	if sec != _last_sec:
 		_last_sec = sec
-		_info.text = "剩餘方塊 %d　·　暫存區 %d / %d　·　用時 %s" % [board.remaining(), _shown_buffer.size(), board.capacity, _fmt_ms(_elapsed())]
+		_info.text = _info_text()
 
 
 func _item_text(label_text: String, item: String) -> String:
 	var n := SaveData.item_count(item)
-	return ("%s ×%d" % [label_text, n]) if n > 0 else ("%s（廣告）" % label_text)
+	return ("%s ×%d" % [label_text, n]) if n > 0 else (tr("%s（廣告）") % label_text)
 
 
 func _on_tap(i: int) -> void:
@@ -379,11 +385,11 @@ func _do_hint() -> void:
 		if not SaveData.use_item("hint"):
 			return
 		view.hint_block = int(r["solution"][0])
-		Ui.toast(self, "試試看亮起來的這一塊")
+		Ui.toast(self, tr("試試看亮起來的這一塊"))
 	elif r["aborted"]:
-		Ui.toast(self, "這個局面太複雜，提示算不出來（沒有扣道具）")
+		Ui.toast(self, tr("這個局面太複雜，提示算不出來（沒有扣道具）"))
 	else:
-		Ui.toast(self, "目前的局面已經無解，建議撤銷幾步（沒有扣道具）")
+		Ui.toast(self, tr("目前的局面已經無解，建議撤銷幾步（沒有扣道具）"))
 	_refresh()
 
 
@@ -400,7 +406,7 @@ func _do_slot() -> void:
 	_update_slot_size()
 	_close_overlay()
 	_shown_buffer = board.buffer.duplicate()
-	Ui.toast(self, "這次挑戰暫存區變成 %d 格" % board.capacity)
+	Ui.toast(self, tr("這次挑戰暫存區變成 %d 格") % board.capacity)
 	_refresh()
 
 
@@ -520,7 +526,7 @@ func _draw_fly() -> void:
 
 func _draw_buffer() -> void:
 	var ci := _buffer_ctrl
-	var hint := "暫存區　·　由左往右排，連續 3 個同色才消" if board.buffer_rule == "line" else "暫存區"
+	var hint := tr("暫存區　·　由左往右排，連續 3 個同色才消") if board.buffer_rule == "line" else tr("暫存區")
 	ci.draw_string(Ui.font(), Vector2(0, 22), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Ui.DIM)
 	var cap := board.capacity
 	for k in cap:
@@ -549,20 +555,24 @@ func _check_end() -> void:
 		await _daily_win()
 		return
 	if board.state == ABoard.State.WON:
+		_end_ms = Time.get_ticks_msec()
 		var stars: int = pboard.push_stars(int(level.get("par", 0))) if is_push else board.stars()
+		var score := Scoring.score(stars, _elapsed())
+		var new_best := false
 		var btns := []
 		if is_custom:
-			btns.append(["再玩一次", request_start, Ui.ACCENT])
-			btns.append(["返回", _to_menu])
+			btns.append([tr("再玩一次"), request_start, Ui.ACCENT])
+			btns.append([tr("返回"), _to_menu])
 		else:
 			SaveData.mark_cleared(proto, level_no, stars)
-			Leaderboard.submit(LB.STARS, SaveData.total_stars("a") + SaveData.total_stars("p"))
+			new_best = SaveData.record_score(proto, level_no, score)
+			Leaderboard.submit(LB.TOTAL, SaveData.store.total_score())
 			if level_no < LevelLib.count(proto):
-				btns.append(["下一關", _next, Ui.ACCENT])
-			btns.append(["重來", request_start])
-			btns.append(["選關", _to_menu])
+				btns.append([tr("下一關"), _next, Ui.ACCENT])
+			btns.append([tr("重來"), request_start])
+			btns.append([tr("選關"), _to_menu])
 		var pic: Control = null
-		var title := "過關！"
+		var title := tr("過關！")
 		if level.has("picture"):
 			var rows: Array = level["picture"]["rows"]
 			var px := floorf(280.0 / maxf(rows.size(), String(rows[0]).length()))
@@ -571,38 +581,42 @@ func _check_end() -> void:
 			pic.reveal = 0.0
 			var tw := pic.create_tween()
 			tw.tween_method(pic.set_reveal, 0.0, 1.0, 0.6).set_delay(0.15)
-			title = "完成「%s」" % level["picture"]["name"]
+			title = tr("完成「%s」") % tr(String(level["picture"]["name"]))
 		var star_txt := "★".repeat(stars) + "☆".repeat(ABoard.MAX_HEARTS - stars)
-		var body := "%s\n撞牆 %d 次 · %d 步" % [star_txt, board.bumps, board.moves]
+		var body := tr("%s　%s 分") % [star_txt, Scoring.comma(score)]
+		if not is_custom:
+			body += tr("　") + (tr("新紀錄！") if new_best else tr("最佳 %s") % Scoring.comma(SaveData.store.best_score(proto, level_no)))
 		if is_push:
-			body = "%s\n%d 步（標準 %d 步）" % [star_txt, pboard.taps, int(level.get("par", 0))]
-		elif not is_custom:
-			body += "　·　收進圖鑑"
+			body += "\n" + tr("%d 步（標準 %d 步）・用時 %s") % [pboard.taps, int(level.get("par", 0)), _fmt_ms(_elapsed())]
+		else:
+			body += "\n" + tr("撞牆 %d 次・用時 %s") % [board.bumps, _fmt_ms(_elapsed())]
+		if not is_custom and not is_push:
+			body += tr("・收進圖鑑")
 		_overlay = Ui.overlay(self, title, body, Ui.GOOD, btns, pic)
 	else:
-		var why := "步數用完了" if board.lose_reason == "taps" else "愛心用完了"
+		var why := tr("步數用完了") if board.lose_reason == "taps" else tr("愛心用完了")
 		if board.lose_reason == "buffer":
-			why = "暫存區滿了，湊不出連續 3 個同色" if board.buffer_rule == "line" else "暫存區滿了，湊不出 3 個同色"
+			why = tr("暫存區滿了，湊不出連續 3 個同色") if board.buffer_rule == "line" else tr("暫存區滿了，湊不出 3 個同色")
 		var btns := []
 		if board.lose_reason == "buffer" and board.capacity == ABoard.BUFFER_SIZE and not is_daily:
 			var ns := SaveData.item_count("slot")
-			btns.append([("暫存區 +1 格（剩 %d）" % ns) if ns > 0 else "看廣告，暫存區 +1 格", _on_slot_pressed, Ui.ACCENT])
+			btns.append([(tr("暫存區 +1 格（剩 %d）") % ns) if ns > 0 else tr("看廣告，暫存區 +1 格"), _on_slot_pressed, Ui.ACCENT])
 		if board.can_undo() and not is_daily:
 			var n := SaveData.item_count("undo")
-			btns.append([("↶ 撤銷一步（剩 %d）" % n) if n > 0 else "↶ 看廣告撤銷一步", _on_undo_pressed, Ui.ACCENT if btns.is_empty() else Ui.PANEL])
+			btns.append([(tr("↶ 撤銷一步（剩 %d）") % n) if n > 0 else tr("↶ 看廣告撤銷一步"), _on_undo_pressed, Ui.ACCENT if btns.is_empty() else Ui.PANEL])
 		if is_daily:
 			if _daily_left() > 0:
-				btns.append(["重來（今天剩 %d 次）" % _daily_left(), request_start, Ui.ACCENT])
+				btns.append([tr("重來（今天剩 %d 次）") % _daily_left(), request_start, Ui.ACCENT])
 			else:
 				why += "
 今天的 %d 次機會用完了，明天再來！" % SaveData.DAILY_TRIES
 		elif is_custom:
-			btns.append(["重來", request_start, Ui.ACCENT])
+			btns.append([tr("重來"), request_start, Ui.ACCENT])
 		else:
 			var left := SaveData.attempts_left(proto, level_no)
-			btns.append([("重來（今日剩 %d 次）" % left) if left > 0 else "重來（看廣告）", request_start])
-		btns.append(["返回" if (is_custom or is_daily) else "選關", _to_menu])
-		_overlay = Ui.overlay(self, "失敗", why, Ui.DANGER, btns)
+			btns.append([(tr("重來（今日剩 %d 次）") % left) if left > 0 else tr("重來（看廣告）"), request_start])
+		btns.append([tr("返回") if (is_custom or is_daily) else tr("選關"), _to_menu])
+		_overlay = Ui.overlay(self, tr("失敗"), why, Ui.DANGER, btns)
 
 
 ## 每日挑戰過關：第一次完成的成績記錄並上傳（時間不合理就不上傳），顯示分數、名次、連續天數
@@ -617,38 +631,29 @@ func _daily_win() -> void:
 	if rec["first"]:
 		if ok:
 			Leaderboard.submit(LB.DAILY, score, date)
-			lines.append("%s 分" % _comma(score))
+			lines.append(tr("%s 分") % Scoring.comma(score))
 		else:
-			lines.append("%s 分（時間不合理，沒有上傳）" % _comma(score))
+			lines.append(tr("%s 分（時間不合理，沒有上傳）") % Scoring.comma(score))
 		lines.append(Daily.describe(score))
-		lines.append("連續 %d 天" % rec["streak"])
+		lines.append(tr("連續 %d 天") % rec["streak"])
 		if rec["reward"]:
-			lines.append("連續 %d 天獎勵：撤銷、提示、暫存 +1 各 1 個！" % rec["streak"])
+			lines.append(tr("連續 %d 天獎勵：撤銷、提示、暫存 +1 各 1 個！") % rec["streak"])
 	else:
 		var best := SaveData.store.daily_record(date)
-		lines.append("練習：%s 分（%s）" % [_comma(score), Daily.describe(score)])
-		lines.append("今天上傳的成績：%s 分" % _comma(int(best.get("score", 0))))
+		lines.append(tr("練習：%s 分（%s）") % [Scoring.comma(score), Daily.describe(score)])
+		lines.append(tr("今天上傳的成績：%s 分") % Scoring.comma(int(best.get("score", 0))))
 	var r: Dictionary = await Leaderboard.load_board(LB.DAILY, date)
 	if r["signed_in"] and not r["me"].is_empty():
-		lines.append("今天第 %d 名（共 %d 人）" % [r["me"]["rank"], r["total"]])
+		lines.append(tr("今天第 %d 名（共 %d 人）") % [r["me"]["rank"], r["total"]])
 	elif not r["signed_in"]:
-		lines.append("登入 Google Play 遊戲可以查看排名")
+		lines.append(tr("登入 Google Play 遊戲可以查看排名"))
 	var pic: Control = null
 	if level.has("picture"):
 		var rows: Array = level["picture"]["rows"]
 		pic = PictureView.make(rows, floorf(220.0 / maxf(rows.size(), String(rows[0]).length())))
 		pic.framed = true
-	_overlay = Ui.overlay(self, "完成每日挑戰！", "\n".join(lines), Ui.GOOD,
-		[["查看排行榜", _to_leaderboard, Ui.ACCENT]] + ([["再玩一次（練習，剩 %d 次）" % _daily_left(), request_start]] if _daily_left() > 0 else []) + [["返回", _to_menu]], pic)
-
-
-static func _comma(n: int) -> String:
-	var s := str(n)
-	var out := ""
-	while s.length() > 3:
-		out = "," + s.right(3) + out
-		s = s.left(s.length() - 3)
-	return s + out
+	_overlay = Ui.overlay(self, tr("完成每日挑戰！"), "\n".join(lines), Ui.GOOD,
+		[[tr("查看排行榜"), _to_leaderboard, Ui.ACCENT]] + ([[tr("再玩一次（練習，剩 %d 次）") % _daily_left(), request_start]] if _daily_left() > 0 else []) + [[tr("返回"), _to_menu]], pic)
 
 
 func _to_leaderboard() -> void:

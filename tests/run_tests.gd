@@ -520,10 +520,16 @@ func _test_daily_same() -> void:
 
 
 func _test_daily_score_streak() -> void:
-	check(Daily.score(3, 83000) == 399169, "3 顆愛心 83 秒 → 399,169")
-	check(Daily.score(3, 999999999) == 300000 and Daily.score(2, 0) == 299999, "時間分最低 0；少一顆愛心一定比較低")
+	check(Daily.score(3, 83000) == 3916, "3 顆愛心 83 秒 → 3,916")
+	check(Daily.score(3, 999999999) == 3000 and Daily.score(2, 0) == 2999, "時間分最低 0；少一顆愛心一定比較低")
 	check(Daily.score(3, 60000) > Daily.score(3, 61000), "愛心一樣時越快分數越高")
-	check(Daily.describe(399169).begins_with("3 顆愛心 · 1 分 23 秒"), "分數拆回文字（%s）" % Daily.describe(399169))
+	check(Daily.describe(3916).begins_with("3 顆愛心 · 1 分 23 秒"), "分數拆回文字（%s）" % Daily.describe(3916))
+	var sc := SaveStore.new()
+	check(sc.record_score("a", 1, 3500) and not sc.record_score("a", 1, 3000) and sc.record_score("a", 1, 3800) and sc.best_score("a", 1) == 3800, "每關只保留最佳分數")
+	sc.record_score("p", 2, 2500)
+	check(sc.total_score() == 6300, "總分 = 主線＋推動模式每關最佳加總")
+	var sc2 := SaveStore.new()
+	check(sc2.from_json(sc.to_json()) and sc2.total_score() == 6300, "分數會存檔")
 	check(not Daily.plausible(5000, 30) and Daily.plausible(9000, 30), "30 步至少要 9 秒才合理")
 	var st := SaveStore.new()
 	var r := st.record_daily("2026-11-20", 300000, 3, 1000)
@@ -558,10 +564,10 @@ func _test_mock_leaderboard() -> void:
 	var lb := MockLeaderboard.new(path)
 	var b0 := lb.load_board(MockLeaderboard.DAILY, "2026-11-22")
 	check(b0["signed_in"] and b0["me"].is_empty() and b0["total"] == MockLeaderboard.FAKE_PLAYERS, "還沒上傳時沒有自己的名次")
-	lb.submit_score(MockLeaderboard.DAILY, 399500, "2026-11-22")
-	lb.submit_score(MockLeaderboard.DAILY, 100000, "2026-11-22")
+	lb.submit_score(MockLeaderboard.DAILY, 3995, "2026-11-22")
+	lb.submit_score(MockLeaderboard.DAILY, 1000, "2026-11-22")
 	var b1 := lb.load_board(MockLeaderboard.DAILY, "2026-11-22")
-	check(int(b1["me"]["score"]) == 399500 and int(b1["me"]["rank"]) <= 5, "上傳後有名次、只保留最佳成績（第 %d 名）" % int(b1["me"].get("rank", -1)))
+	check(int(b1["me"]["score"]) == 3995 and int(b1["me"]["rank"]) <= 5, "上傳後有名次、只保留最佳成績（第 %d 名）" % int(b1["me"].get("rank", -1)))
 	check(lb.load_board(MockLeaderboard.DAILY, "2026-11-23")["me"].is_empty(), "每日排行榜按日期分開")
 	var ok := true
 	for k in range(1, b1["entries"].size()):
@@ -569,9 +575,9 @@ func _test_mock_leaderboard() -> void:
 			ok = false
 	check(ok, "排行榜由高到低排序")
 	var lb2 := MockLeaderboard.new(path)
-	check(lb2.my_score(MockLeaderboard.DAILY, "2026-11-22") == 399500, "模擬排行榜的成績會存檔")
+	check(lb2.my_score(MockLeaderboard.DAILY, "2026-11-22") == 3995, "模擬排行榜的成績會存檔")
 	lb2.signed_in = false
-	check(not lb2.load_board(MockLeaderboard.STARS)["signed_in"], "未登入時不回傳排名")
+	check(not lb2.load_board(MockLeaderboard.TOTAL)["signed_in"], "未登入時不回傳排名")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 

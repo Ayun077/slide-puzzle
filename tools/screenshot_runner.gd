@@ -154,6 +154,24 @@ func _run_all() -> void:
 	menu.show_leaderboard("daily")
 	await _frames(6)
 	await _shot("d4_leaderboard")
+	# ---------- 多語言 ----------
+	for code in ["en", "ja", "es"]:
+		I18n.set_language(code, false)
+		Session.open_select = ""
+		await _new_view("res://scenes/main_menu.tscn")
+		await _shot("i18n_%s_main" % code)
+	I18n.set_language("en", false)
+	Session.daily = {}
+	Session.custom = {}
+	Session.proto = "a"
+	Session.level = 3
+	g = await _new_view("res://scenes/game_a.tscn")
+	sol = g.level["solution"]
+	for k in sol.size():
+		await g._on_tap(int(sol[k]))
+	await _frames(40)
+	await _shot("i18n_en_clear")
+	I18n.set_language("zh", false)
 
 
 func _bot_moves(g, rng: RandomNumberGenerator, n: int) -> void:

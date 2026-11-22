@@ -38,7 +38,7 @@ func show_rewarded(placement: String, on_reward: Callable) -> void:
 	if _busy:
 		return
 	_busy = true
-	print("[Ad] 激勵廣告：", placement)
+	print("[Ad] rewarded: ", placement)
 	await _play_rewarded(placement)
 	_busy = false
 	on_reward.call()
@@ -48,7 +48,7 @@ func show_interstitial() -> void:
 	if _busy or instant:
 		return
 	_busy = true
-	print("[Ad] 插頁廣告")
+	print("[Ad] interstitial")
 	await _play_mock("interstitial")
 	_busy = false
 
@@ -61,7 +61,7 @@ func _play_rewarded(placement: String) -> void:
 
 func _play_mock(placement: String) -> void:
 	_ensure_overlay()
-	_label.text = "（測試）廣告播放中…\n%s" % PLACEMENT_NAMES.get(placement, placement)
+	_label.text = tr("（測試）廣告播放中…\n%s") % tr(PLACEMENT_NAMES.get(placement, placement))
 	_layer.visible = true
 	await get_tree().create_timer(MOCK_DURATION).timeout
 	_layer.visible = false
