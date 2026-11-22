@@ -6,6 +6,7 @@ const Session = preload("res://scripts/core/session.gd")
 const LevelLib = preload("res://scripts/core/level_library.gd")
 const PictureView = preload("res://scripts/ui/picture_view.gd")
 const APictures = preload("res://scripts/proto_a/a_pictures.gd")
+const ACustom = preload("res://scripts/proto_a/a_custom.gd")
 
 const PROTOS := {
 	"a": {"name": "原型 A　箭頭 × 暫存區", "desc": "每關是一張像素圖。點方塊讓它沿箭頭滑出，依序排進下方 5 格暫存區；\n連續 3 個同色才消除。把整張圖拆完、收進圖鑑！", "scene": "res://scenes/game_a.tscn"},
@@ -37,7 +38,10 @@ func _ready() -> void:
 	if Session.open_select != "":
 		var p := Session.open_select
 		Session.open_select = ""
-		show_select(p)
+		if p == "custom":
+			show_custom()
+		else:
+			show_select(p)
 	else:
 		show_main()
 
@@ -110,9 +114,17 @@ func show_select(proto: String) -> void:
 		_content.add_child(Ui.label("★ 共 %d / %d（過關時剩幾顆愛心就得幾顆星）" % [SaveData.total_stars("a"), n * 3], 22, Ui.ACCENT))
 		_content.add_child(Ui.label("每關是一張像素圖，拆完就收進圖鑑", 22, Ui.DIM))
 		_content.add_child(Ui.label("每關每天可挑戰 %d 次，用完可看廣告多一次" % SaveData.DAILY_ATTEMPTS, 22, Ui.DIM))
-		var gal := Ui.button("圖鑑　%d / %d" % [cleared, n], Vector2(0, 96), Ui.ACCENT)
+		var more := HBoxContainer.new()
+		more.add_theme_constant_override("separation", 16)
+		_content.add_child(more)
+		var gal := Ui.button("圖鑑 %d/%d" % [cleared, n], Vector2(0, 96), Ui.ACCENT)
+		gal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		gal.pressed.connect(show_gallery)
-		_content.add_child(gal)
+		more.add_child(gal)
+		var mine := Ui.button("自己畫關卡", Vector2(0, 96), Ui.PALETTE[1])
+		mine.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		mine.pressed.connect(show_custom)
+		more.add_child(mine)
 	else:
 		_content.add_child(Ui.label("難度依機器人過關率排序，報告在 docs/reports/", 22, Ui.DIM))
 
@@ -218,6 +230,151 @@ func _gallery_cell(i: int, d: Dictionary) -> Control:
 	cell.add_child(frame)
 	cell.add_child(Ui.label(("%d. %s" % [i, d["picture"]["name"]]) if done else ("%d. ？？？" % i), 20, Ui.TEXT if done else Ui.DIM))
 	return cell
+
+# ---------- 我的關卡（自己畫） ----------
+
+var _import_edit: LineEdit
+var _dialog: Control
+
+
+func show_custom() -> void:
+	_clear()
+	var top := HBoxContainer.new()
+	var back := Ui.button("‹ 返回", Vector2(150, 76))
+	back.pressed.connect(show_select.bind("a"))
+	top.add_child(back)
+	var t := Ui.label("我的關卡", 34)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(t)
+	_content.add_child(top)
+	var draw := Ui.button("＋ 畫新關卡", Vector2(0, 96), Ui.ACCENT)
+	draw.pressed.connect(_open_editor.bind(-1))
+	_content.add_child(draw)
+	var imp := HBoxContainer.new()
+	imp.add_theme_constant_override("separation", 12)
+	_import_edit = LineEdit.new()
+	_import_edit.placeholder_text = "貼上朋友的分享代碼"
+	_import_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_import_edit.custom_minimum_size = Vector2(0, 72)
+	_import_edit.add_theme_font_size_override("font_size", 24)
+	imp.add_child(_import_edit)
+	var ib := Ui.button("匯入", Vector2(120, 72))
+	ib.pressed.connect(_import_code)
+	imp.add_child(ib)
+	_content.add_child(imp)
+	var list: Array = SaveData.store.data["custom"]
+	if list.is_empty():
+		var hint := Ui.label("還沒有作品。畫一張像素圖，就會自動變成保證有解的關卡！\n每種顏色的格數要是 3 的倍數。", 24, Ui.DIM)
+		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_content.add_child(hint)
+		return
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_content.add_child(scroll)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 12)
+	scroll.add_child(v)
+	for i in list.size():
+		v.add_child(_custom_row(i, list[i]))
+
+
+func _custom_row(i: int, e: Dictionary) -> Control:
+	var d := ACustom.decode(String(e["code"]))
+	var panel := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Ui.BG2
+	sb.set_corner_radius_all(16)
+	sb.set_content_margin_all(12)
+	panel.add_theme_stylebox_override("panel", sb)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	panel.add_child(row)
+	var cc := CenterContainer.new()
+	cc.custom_minimum_size = Vector2(90, 100)
+	if not d.is_empty():
+		var rws: Array = d["rows"]
+		cc.add_child(PictureView.make(rws, floorf(88.0 / maxf(rws.size(), String(rws[0]).length()))))
+	row.add_child(cc)
+	var info := VBoxContainer.new()
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.add_child(Ui.label(String(e["name"]), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+	var diff := "" if d.is_empty() else String(ACustom.DIFFICULTY_NAMES.get(d["difficulty"], ""))
+	info.add_child(Ui.label(diff, 22, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT))
+	var btns := HBoxContainer.new()
+	btns.add_theme_constant_override("separation", 8)
+	for spec in [["玩", _play_custom, Ui.ACCENT], ["編輯", _open_editor, Ui.PANEL], ["分享", _share_custom, Ui.PANEL], ["刪除", _ask_delete_custom, Ui.PANEL]]:
+		var b := Ui.button(spec[0], Vector2(88, 60), spec[2])
+		b.add_theme_font_size_override("font_size", 22)
+		b.pressed.connect(spec[1].bind(i))
+		btns.add_child(b)
+	info.add_child(btns)
+	row.add_child(info)
+	return panel
+
+
+func _open_editor(index: int) -> void:
+	Session.edit_index = index
+	get_tree().change_scene_to_file("res://scenes/editor_a.tscn")
+
+
+func _play_custom(i: int) -> void:
+	var e: Dictionary = SaveData.store.data["custom"][i]
+	var d := ACustom.decode(String(e["code"]))
+	Ui.toast(self, "關卡產生中…", 1.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var level := {} if d.is_empty() else ACustom.make_level(d["rows"], d["name"], d["difficulty"])
+	if level.is_empty():
+		Ui.toast(self, "這個作品的代碼壞掉了")
+		return
+	Session.custom = {"name": String(e["name"]), "level": level, "index": i}
+	get_tree().change_scene_to_file("res://scenes/game_a.tscn")
+
+
+func _share_custom(i: int) -> void:
+	var code := String(SaveData.store.data["custom"][i]["code"])
+	DisplayServer.clipboard_set(code)
+	var box := LineEdit.new()
+	box.text = code
+	box.editable = false
+	box.custom_minimum_size = Vector2(480, 64)
+	box.add_theme_font_size_override("font_size", 18)
+	_close_dialog()
+	_dialog = Ui.overlay(self, "分享代碼", "已複製到剪貼簿。朋友在「我的關卡」貼上代碼按匯入，就能玩到同一關。", Ui.ACCENT, [["關閉", _close_dialog]], box)
+
+
+func _ask_delete_custom(i: int) -> void:
+	var e: Dictionary = SaveData.store.data["custom"][i]
+	_close_dialog()
+	_dialog = Ui.overlay(self, "刪除作品？", "「%s」刪除後無法復原。" % e["name"], Ui.DANGER, [
+		["刪除", _delete_custom.bind(i), Ui.DANGER], ["取消", _close_dialog]])
+
+
+func _delete_custom(i: int) -> void:
+	SaveData.store.data["custom"].remove_at(i)
+	SaveData.save_data()
+	_close_dialog()
+	show_custom()
+
+
+func _close_dialog() -> void:
+	if is_instance_valid(_dialog):
+		_dialog.queue_free()
+	_dialog = null
+
+
+func _import_code() -> void:
+	var d := ACustom.decode(_import_edit.text)
+	if d.is_empty():
+		Ui.toast(self, "代碼不正確，請確認有完整貼上")
+		return
+	SaveData.store.data["custom"].append({"name": d["name"], "code": ACustom.encode(d["rows"], d["name"], d["difficulty"])})
+	SaveData.save_data()
+	show_custom()
+	Ui.toast(self, "已匯入「%s」" % d["name"])
+
 
 func _start(proto: String, level: int) -> void:
 	Session.proto = proto

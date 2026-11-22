@@ -8,6 +8,7 @@ const ASolver = preload("res://scripts/proto_a/a_solver.gd")
 const AGen = preload("res://scripts/proto_a/a_generator.gd")
 const APictures = preload("res://scripts/proto_a/a_pictures.gd")
 const PGen = preload("res://scripts/proto_a/a_picture_gen.gd")
+const ACustom = preload("res://scripts/proto_a/a_custom.gd")
 const BBoard = preload("res://scripts/proto_b/b_board.gd")
 const BBot = preload("res://scripts/proto_b/b_bot.gd")
 const SaveStore = preload("res://scripts/core/save_store.gd")
@@ -31,6 +32,7 @@ func _init() -> void:
 	_run("A 生成器：可重現且必定有解", _test_a_generator)
 	_run("A 像素圖：格式合法（每色為 3 的倍數）", _test_a_pictures)
 	_run("A 圖鑑主題系列：每張圖都有系列、獎勵只能領一次", _test_a_series)
+	_run("A 自己畫關卡：檢查、產生、分享代碼", _test_a_custom)
 	_run("A 像素圖生成器：可重現、每張圖都有解", _test_a_picture_gen)
 	_run("A 主線 20 關：解題器驗證 + 實際重播過關 + 與像素圖一致", _test_a_levels)
 	_run("B 規則：自動分類", _test_b_sort)
@@ -273,6 +275,39 @@ func _test_a_series() -> void:
 	check(not s.claim_series("food", {"hint": 2}) and s.item_count("hint") == before + 2, "同一系列不能重複領")
 	var s2 := SaveStore.new()
 	check(s2.from_json(s.to_json()) and s2.series_claimed("food"), "領取紀錄會存檔")
+
+
+func _test_a_custom() -> void:
+	var canvas := ACustom.empty_canvas()
+	check(canvas.size() == 10 and String(canvas[0]).length() == 8, "空白畫布 8×10")
+	check(ACustom.crop(canvas).is_empty(), "空白畫布裁切後是空的")
+	var drawn := ["........", "...RR...", "..RRRR..", "..RRRR..", "...GG...", "...G....", "........", "........", "........", "........"]
+	var c := ACustom.crop(drawn)
+	check(c.size() == 5 and String(c[0]).length() == 4, "裁切後 4×5")
+	var chk := ACustom.check(c)
+	check(chk["total"] == 13 and chk["counts"]["R"] == 10 and chk["counts"]["G"] == 3 and not chk["ok"], "紅 10 格不是 3 的倍數 → 不能做成關卡")
+	check(ACustom.missing(10) == 2 and ACustom.missing(9) == 0 and ACustom.missing(4) == 2 and ACustom.missing(5) == 1, "還差幾格才是 3 的倍數")
+	check(not ACustom.check(["RRR"])["ok"], "太少格不行")
+	# 用主線圖測試產生關卡、可重現、有解、分享代碼往返
+	var all_ok := true
+	for idx in [0, 7, 18]:
+		var rows: Array = APictures.PICTURES[idx]["rows"]
+		for diff in ["easy", "hard"]:
+			var l1 := ACustom.make_level(rows, "測試", diff)
+			var l2 := ACustom.make_level(rows, "測試", diff)
+			if l1.is_empty() or JSON.stringify(l1) != JSON.stringify(l2) or not _replay_a(l1, l1["solution"]) or l1.get("buffer_rule") != "line":
+				all_ok = false
+	check(all_ok, "同一張圖＋難度產生同一關、預定解可過關、使用一排式暫存區")
+	check(ACustom.make_level(APictures.PICTURES[19]["rows"], "太大", "easy").is_empty(), "超過 54 格的圖不能做成自製關卡")
+	var code := ACustom.encode(drawn, "小花🌸", "hard")
+	var d := ACustom.decode(code)
+	check(d.is_empty(), "不合法的畫作（紅 10 格）解碼後被拒絕")
+	var ok_rows := ["RRR", "GGG", "RRR"]
+	code = ACustom.encode(ok_rows, "我的貓貓", "hard")
+	d = ACustom.decode("  " + code + "\n")
+	check(code.begins_with(ACustom.CODE_PREFIX) and d.get("name") == "我的貓貓" and d.get("difficulty") == "hard" and d.get("rows") == ok_rows, "分享代碼往返（含中文名稱、前後空白）")
+	check(ACustom.decode("PX1-亂打的").is_empty() and ACustom.decode("hello").is_empty(), "壞掉的代碼回傳空")
+	check(ACustom.fnv1a("abc") == ACustom.fnv1a("abc") and ACustom.fnv1a("abc") != ACustom.fnv1a("abd"), "穩定雜湊")
 
 
 func _test_a_picture_gen() -> void:

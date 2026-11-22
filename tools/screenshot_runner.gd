@@ -93,6 +93,21 @@ func _run_all() -> void:
 	await _frames(4)
 	await _shot("a6_gallery")
 
+	const APictures = preload("res://scripts/proto_a/a_pictures.gd")
+	const ACustom = preload("res://scripts/proto_a/a_custom.gd")
+	Session.edit_index = -1
+	var ed = await _new_view("res://scenes/editor_a.tscn")
+	ed._paste(APictures.PICTURES[12]["rows"])
+	ed._update()
+	await _shot("a7_editor")
+	SaveData.store.data["custom"] = [
+		{"name": "我的小雞", "code": ACustom.encode(APictures.PICTURES[12]["rows"], "我的小雞", "normal")},
+		{"name": "紅蘋果", "code": ACustom.encode(APictures.PICTURES[0]["rows"], "紅蘋果", "easy")},
+	]
+	menu = await _new_view("res://scenes/main_menu.tscn")
+	menu.show_custom()
+	await _frames(4)
+	await _shot("a8_my_levels")
 	# ---------- 原型 B ----------
 	Session.open_select = "b"
 	await _new_view("res://scenes/main_menu.tscn")
