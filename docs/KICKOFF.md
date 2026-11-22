@@ -176,4 +176,14 @@ godot --headless --path . --script res://tests/run_tests.gd
 ## 進度紀錄
 | 日期 | 里程碑 | 完成內容 | 待開發者處理 |
 |---|---|---|---|
-| | | | |
+| 2026-11-22 | 1 | 原型 A、B 各 20 關可用滑鼠完整遊玩（勝利／失敗／重來）；A：反向生成器（VERSION 1）＋DFS 解題器，20 關全數驗證有解，難度依「貪婪／隨機玩家過關率」排序（貪婪 100%→12.5%）；B：自動遊玩機器人估過關率排序（100%→15%）；無畫面測試 220 項全過（B 最大盤面連鎖最慢約 1.3 ms）；截圖各 5 張；開發環境為 Godot 4.7.2。說明見 `docs/MILESTONE1.md`，報告在 `docs/reports/` | ① 這台電腦沒有 Android SDK、JDK、Godot 匯出範本 → 尚未匯出 debug APK（見下方清單）② 試玩兩個原型並選定一個 |
+
+### 待開發者處理（里程碑 1）
+1. **試玩並選定原型**：用 Godot 4.5.1+ 開啟專案按 F5，或看 `docs/screenshots/`。選定後告訴我進入里程碑 2。
+2. **安裝 Android 匯出環境**（要匯出 APK 才需要）：
+   - Godot 編輯器 → 編輯器 → 管理匯出範本 → 下載 4.7.2 匯出範本
+   - 安裝 JDK 17（例如 Eclipse Temurin 17）
+   - 安裝 Android SDK（Android Studio 或 command-line tools），含 platform-tools、build-tools、platforms;android-36
+   - 在 編輯器設定 → 匯出 → Android 填入 Java SDK 路徑與 Android SDK 路徑（目前設定的 `C:\Users\USER\AppData\Local/Android/Sdk` 不存在）
+   - 完成後告訴我，我會用 `export_presets.cfg` 裡的「Android Debug APK」預設匯出
+3. `export_presets.cfg` 的套件名稱暫定 `com.puzzleproto.game`，正式名稱確定後要改（上架後就不能改）。
