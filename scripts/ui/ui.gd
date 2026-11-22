@@ -141,6 +141,7 @@ static func _add_press_feel(b: Control) -> void:
 	b.resized.connect(func(): b.pivot_offset = b.size * 0.5)
 	if b is BaseButton:
 		b.button_down.connect(func(): b.create_tween().tween_property(b, "scale", Vector2(0.96, 0.96), 0.06))
+		b.pressed.connect(func(): Sfx.play("button"))
 		b.button_up.connect(func(): b.create_tween().tween_property(b, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
 
 
@@ -259,5 +260,5 @@ static func toast(parent: Control, text: String, seconds: float = 2.0) -> void:
 
 
 static func vibrate(ms: int) -> void:
-	if OS.has_feature("mobile"):
+	if OS.has_feature("mobile") and SaveData.vibration_on():
 		Input.vibrate_handheld(ms)

@@ -162,6 +162,7 @@ func _gui_input(e: InputEvent) -> void:
 			pressed_block = block_at_point(e.position, true) if input_enabled else -1
 			if pressed_block >= 0:
 				Ui.vibrate(10)
+				Sfx.play("tap")
 		else:
 			var i := pressed_block
 			pressed_block = -1

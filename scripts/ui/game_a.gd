@@ -326,10 +326,13 @@ func _on_tap(i: int) -> void:
 	var res := board.tap(i)
 	match res["type"]:
 		"push":
+			Sfx.play("slide" if int(res["exit"]) == i else "push")
 			await _anim_push(res)
 		"bump":
+			Sfx.play("bump")
 			await _anim_bump(i, int(res["blocker"]))
 		"exit":
+			Sfx.play("slide", 1.0 + 0.05 * float(_shown_buffer.size()))
 			await _anim_exit(res)
 	_refresh()
 	_check_end()
@@ -473,6 +476,7 @@ func _anim_exit(res: Dictionary) -> void:
 	_refresh()
 	if res["cleared"]:
 		_flash_slots = res["cleared_slots"].duplicate()
+		Sfx.play("clear")
 		for k in _flash_slots:
 			fx.burst(_buffer_ctrl.position + _slot_rect(int(k)).get_center(), _col(int(res["color"])))
 		Ui.vibrate(30)
@@ -625,6 +629,7 @@ func _check_end() -> void:
 			btns.append([(tr("重來（今日剩 %d 次）") % left) if left > 0 else tr("重來（看廣告）"), request_start])
 		btns.append([tr("返回") if (is_custom or is_daily) else tr("選關"), _to_menu])
 		_overlay = Ui.overlay(self, tr("失敗"), why, Ui.DANGER, btns)
+		Sfx.play("lose")
 
 
 ## 每日挑戰過關：第一次完成的成績記錄並上傳（時間不合理就不上傳），顯示分數、名次、連續天數
@@ -667,6 +672,7 @@ func _daily_win() -> void:
 
 ## 過關演出：彩帶灑在彈窗上面
 func _celebrate() -> void:
+	Sfx.play("win")
 	move_child(fx, -1)
 	fx.confetti()
 	Ui.vibrate(40)

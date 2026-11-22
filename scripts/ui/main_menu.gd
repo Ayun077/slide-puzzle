@@ -115,6 +115,7 @@ func _toggle_setting(key: String) -> void:
 	var st: Dictionary = SaveData.store.data["settings"]
 	st[key] = not bool(st.get(key, true))
 	SaveData.save_data()
+	Sfx.refresh_music()
 	show_settings()
 
 

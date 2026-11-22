@@ -25,6 +25,7 @@ AdManager="*res://scripts/autoload/AdManager.gd"
 SaveData="*res://scripts/autoload/SaveData.gd"
 Leaderboard="*res://scripts/autoload/Leaderboard.gd"
 I18n="*res://scripts/autoload/I18n.gd"
+Sfx="*res://scripts/autoload/Sfx.gd"
 
 [display]
 

@@ -1,0 +1,103 @@
+extends Node
+## 音效與背景音樂（自動載入）
+## - 短音效全部用程式即時合成（正弦波、雜訊、包絡），沒有外部素材，授權沒有疑慮
+## - 背景音樂放在 res://audio/music/（由開發者用 Google Flow Music 付費方案產生，來源記錄在 docs/assets/）
+## - 尊重設定：settings.sound / settings.music
+
+const RATE := 22050
+const VOICES := 8
+
+var _streams := {}
+var _players: Array[AudioStreamPlayer] = []
+var _next := 0
+var _music: AudioStreamPlayer
+var _music_path := ""
+var _rng := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	_rng.seed = 7  # 雜訊用固定種子，每次合成出來的聲音都一樣
+	for k in VOICES:
+		var p := AudioStreamPlayer.new()
+		add_child(p)
+		_players.append(p)
+	_music = AudioStreamPlayer.new()
+	_music.volume_db = -8.0
+	add_child(_music)
+	_streams["button"] = _make(0.05, func(t): return _env(t, 0.004, 0.04) * (0.6 * sin(TAU * 620.0 * t) + 0.25 * sin(TAU * 1240.0 * t)))
+	_streams["tap"] = _make(0.06, func(t): return _env(t, 0.002, 0.05) * (0.7 * sin(TAU * 880.0 * t * (1.0 - t * 2.0)) + 0.3 * _noise()))
+	_streams["slide"] = _make(0.16, func(t): return _env(t, 0.01, 0.14) * (0.45 * _noise() * (1.0 - t * 4.0) + 0.35 * sin(TAU * (520.0 + 900.0 * t) * t)))
+	_streams["push"] = _make(0.14, func(t): return _env(t, 0.005, 0.12) * (0.5 * sin(TAU * 180.0 * t) + 0.35 * _noise()))
+	_streams["bump"] = _make(0.18, func(t): return _env(t, 0.003, 0.16) * (0.8 * sin(TAU * (150.0 - 200.0 * t) * t) + 0.25 * _noise()))
+	_streams["clear"] = _make(0.5, func(t): return _chord(t, [1046.5, 1318.5, 1568.0], 0.06))
+	_streams["win"] = _make(1.1, func(t): return _chord(t, [523.25, 659.25, 783.99, 1046.5], 0.11))
+	_streams["lose"] = _make(0.6, func(t): return _env(t, 0.01, 0.55) * 0.5 * sin(TAU * (440.0 - 160.0 * t) * t))
+
+
+func _noise() -> float:
+	return _rng.randf_range(-1.0, 1.0)
+
+
+## 起音 a 秒、之後在 d 秒內指數衰減
+static func _env(t: float, a: float, d: float) -> float:
+	if t < a:
+		return t / a
+	return exp(-(t - a) / maxf(0.001, d) * 3.0)
+
+
+## 琶音：每個音隔 gap 秒進來，帶一點泛音，像木琴／鐘琴
+static func _chord(t: float, freqs: Array, gap: float) -> float:
+	var s := 0.0
+	for k in freqs.size():
+		var tt := t - k * gap
+		if tt <= 0.0:
+			continue
+		var f: float = freqs[k]
+		s += _env(tt, 0.003, 0.35) * (0.5 * sin(TAU * f * tt) + 0.15 * sin(TAU * f * 2.0 * tt))
+	return s * 0.55
+
+
+func _make(length: float, fn: Callable) -> AudioStreamWAV:
+	var n := int(length * RATE)
+	var data := PackedByteArray()
+	data.resize(n * 2)
+	for i in n:
+		var v := clampf(float(fn.call(float(i) / RATE)), -1.0, 1.0)
+		data.encode_s16(i * 2, int(v * 30000.0))
+	var w := AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS
+	w.mix_rate = RATE
+	w.stereo = false
+	w.data = data
+	return w
+
+
+func play(name: String, pitch: float = 1.0) -> void:
+	if not _streams.has(name) or not bool(SaveData.store.data["settings"].get("sound", true)):
+		return
+	var p := _players[_next]
+	_next = (_next + 1) % _players.size()
+	p.stream = _streams[name]
+	p.pitch_scale = pitch
+	p.play()
+
+
+## 播放背景音樂（檔案不存在就安靜略過）；同一首正在播就不重來
+func play_music(path: String) -> void:
+	_music_path = path
+	if not bool(SaveData.store.data["settings"].get("music", true)) or not ResourceLoader.exists(path):
+		_music.stop()
+		return
+	if _music.playing and _music.stream and _music.stream.resource_path == path:
+		return
+	var s = load(path)
+	if s is AudioStreamMP3 or s is AudioStreamOggVorbis:
+		s.loop = true
+	_music.stream = s
+	_music.play()
+
+
+## 設定變更後重新套用（關掉音樂就停、打開就接著播）
+func refresh_music() -> void:
+	if _music_path != "":
+		play_music(_music_path)
