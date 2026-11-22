@@ -13,7 +13,8 @@ const LEVELS := 20
 const CANDIDATES := 4
 const A_RANDOM_RUNS := 1000
 const A_QUICK_RUNS := 300
-const A_TANGLES := [0.0, 0.75, 1.5, 2.25, 3.0]
+const A_TANGLES := [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
+const A_BUFFERS := [3, 4]  # 預定解法的暫存區上限：越高越需要精打細算
 const A_SEEDS := 6
 const B_BOT_RUNS := 40
 
@@ -42,18 +43,24 @@ static func a_rhythm(level_no: int) -> String:
 	return "一般"
 
 
-## 貪婪玩家過關率的目標：整體由 0.97 緩降到 0.42，再依節奏加減
+## 貪婪玩家過關率的目標，再依節奏加減。
+## 2026-11-22 試玩回饋「前十關太簡單」：第 10 關要有舊版第 20 關（約 15%）的難度，
+## 所以第 1～10 關由 0.80 降到 0.30，第 11～20 關由 0.30 降到 0.12。
 static func a_target(level_no: int) -> float:
-	var base := 0.97 - 0.55 * float(level_no - 1) / (LEVELS - 1)
+	var base: float
+	if level_no <= 10:
+		base = 0.80 - 0.50 * float(level_no - 1) / 9.0
+	else:
+		base = 0.30 - 0.18 * float(level_no - 11) / 9.0
 	match a_rhythm(level_no):
-		"加難": base -= 0.15
+		"加難": base -= 0.12
 		"喘息": base += 0.15
-		"困難": base -= 0.22
-	return clampf(base, 0.08, 1.0)
+		"困難": base -= 0.15
+	return clampf(base, 0.05, 1.0)
 
 
 func _build_a() -> void:
-	print("== 原型 A：依像素圖生成 %d 關（每關 %d 個候選）==" % [LEVELS, A_TANGLES.size() * A_SEEDS])
+	print("== 原型 A：依像素圖生成 %d 關（每關 %d 個候選）==" % [LEVELS, A_TANGLES.size() * A_BUFFERS.size() * A_SEEDS])
 	var rows := []
 	for i in LEVELS:
 		var level_no := i + 1
@@ -62,17 +69,18 @@ func _build_a() -> void:
 		var best := {}
 		var best_diff := 9.0
 		for tangle in A_TANGLES:
-			for k in A_SEEDS:
-				var seed_value := 300000 + level_no * 1000 + int(tangle * 10) * 10 + k
-				var d := PGen.generate(pic, {"tangle": tangle, "max_buffer": 3}, seed_value)
-				if d.is_empty():
-					continue
-				var s := ASolver.new()
-				s.setup(d)
-				var diff := absf(s.greedy_win_rate(A_QUICK_RUNS, seed_value) - target)
-				if diff < best_diff:
-					best_diff = diff
-					best = d
+			for mb in A_BUFFERS:
+				for k in A_SEEDS:
+					var seed_value: int = 300000 + level_no * 10000 + int(tangle * 10) * 100 + int(mb) * 10 + k
+					var d := PGen.generate(pic, {"tangle": tangle, "max_buffer": mb}, seed_value)
+					if d.is_empty():
+						continue
+					var s := ASolver.new()
+					s.setup(d)
+					var diff := absf(s.greedy_win_rate(A_QUICK_RUNS, seed_value) - target)
+					if diff < best_diff:
+						best_diff = diff
+						best = d
 		assert(not best.is_empty(), "第 %d 關沒有候選" % level_no)
 		var s := ASolver.new()
 		s.setup(best)
@@ -103,7 +111,7 @@ func _build_a() -> void:
 			m["avg_choices"], "" if m["traps_complete"] else "≥", m["traps"], m["solver_nodes"]])
 	var md := "# 原型 A 主線關卡難度報告\n\n"
 	md += "由 `tools/build_levels.gd` 產生（像素圖生成器版本 %d）。每關的方塊排成一張像素圖，生成器只決定箭頭方向；\n" % PGen.VERSION
-	md += "每關從 %d 個候選中挑「貪婪玩家過關率」最接近目標曲線的一個，全部 %d 關都經解題器驗證有解。\n\n" % [A_TANGLES.size() * A_SEEDS, LEVELS]
+	md += "每關從 %d 個候選中挑「貪婪玩家過關率」最接近目標曲線的一個，全部 %d 關都經解題器驗證有解。\n\n" % [A_TANGLES.size() * A_BUFFERS.size() * A_SEEDS, LEVELS]
 	md += "- **節奏**：每 10 關一組，第 8 關加難、第 9 關喘息、第 10 關困難\n"
 	md += "- **貪婪過關率**：能三消先消、其次選暫存區已有的顏色，玩 %d 次的過關比例（較接近真人直覺玩法）\n" % A_RANDOM_RUNS
 	md += "- **隨機過關率**：每步從能滑出的方塊中隨機選\n"
