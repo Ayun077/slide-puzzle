@@ -11,6 +11,7 @@ extends Node
 ##   continue    失敗時繼續
 ##   item        看廣告獲得 1 個道具
 ##   double_gold 過關金幣 ×2
+##   attempt     同一關今天的 3 次挑戰用完時，多挑戰一次
 ##   插頁廣告：第 15 關以後每 3 關才一次，且永遠不在關卡進行中出現
 
 const MOCK_DURATION := 1.2
@@ -24,6 +25,7 @@ const PLACEMENT_NAMES := {
 	"continue": "失敗時繼續",
 	"item": "獲得道具",
 	"double_gold": "雙倍金幣",
+	"attempt": "多挑戰一次",
 	"interstitial": "插頁廣告",
 }
 

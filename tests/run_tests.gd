@@ -39,6 +39,7 @@ func _init() -> void:
 	_run("B 主線 20 關：機器人重播驗證可過關", _test_b_levels)
 	_run("B 效能：最大盤面一次連鎖 < 5 毫秒", _test_b_perf)
 	_run("存檔讀寫往返", _test_save_roundtrip)
+	_run("每日挑戰次數：同一關一天 3 次、換日恢復、廣告 +1", _test_daily_attempts)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
@@ -523,3 +524,19 @@ func _test_save_roundtrip() -> void:
 	check(not s3.from_json("這不是 JSON"), "壞掉的存檔不會讀入")
 	check(s3.to_json() == SaveStore.new().to_json(), "讀取失敗時維持預設值")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func _test_daily_attempts() -> void:
+	var s := SaveStore.new()
+	var d1 := "2026-11-22"
+	check(s.attempts_left("a", 5, d1) == 3, "一開始有 3 次")
+	for k in 3:
+		check(s.use_attempt("a", 5, d1), "第 %d 次挑戰可以開始" % (k + 1))
+	check(s.attempts_left("a", 5, d1) == 0 and not s.use_attempt("a", 5, d1), "用完 3 次後不能再開始")
+	check(s.attempts_left("a", 6, d1) == 3, "其他關卡次數不受影響")
+	s.add_attempt("a", 5, d1)
+	check(s.use_attempt("a", 5, d1) and not s.use_attempt("a", 5, d1), "看廣告 +1 次，用完又不能開始")
+	var s2 := SaveStore.new()
+	check(s2.from_json(s.to_json()) and s2.attempts_left("a", 5, d1) == 0, "存檔讀寫後今天的次數仍然用完")
+	check(s2.attempts_left("a", 5, "2026-11-23") == 3, "換日後恢復 3 次")
+	check(s2.attempts_left("a", 5, d1) == 3, "日期改變就重新計算（不會保留前一天）")

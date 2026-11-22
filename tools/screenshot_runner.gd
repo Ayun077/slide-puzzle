@@ -14,6 +14,7 @@ var _sv: SubViewport
 
 func _ready() -> void:
 	SaveData.enabled = false
+	SaveData.store.data["attempts"] = {"date": "", "used": {}, "bonus": {}}  # 截圖不受每日次數影響
 	AdManager.instant = true
 	Engine.time_scale = 3.0
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))

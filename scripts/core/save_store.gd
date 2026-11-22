@@ -3,6 +3,7 @@ extends RefCounted
 
 const VERSION := 1
 const START_UNDO := 3  # 新玩家贈送的撤銷次數
+const DAILY_ATTEMPTS := 3  # 同一關每天可挑戰次數
 
 var data := {}
 
@@ -18,8 +19,42 @@ static func defaults() -> Dictionary:
 		"cleared": {"a": [], "b": []},  # 已過關的關卡編號
 		"best": {"a": {}, "b": {}},      # 關卡編號(字串) -> 最佳成績
 		"items": {"undo": START_UNDO},    # 道具數量
+		"attempts": {"date": "", "used": {}, "bonus": {}},  # 當天每關的挑戰次數（"a:5" -> 次數），換日歸零
 		"settings": {"sound": true, "vibration": true},
 	}
+
+
+# ---------- 每日挑戰次數：同一關一天只能挑戰 DAILY_ATTEMPTS 次（看廣告可 +1） ----------
+
+func _attempts_for(today: String) -> Dictionary:
+	var a: Dictionary = data["attempts"]
+	if String(a.get("date", "")) != today:
+		a["date"] = today
+		a["used"] = {}
+		a["bonus"] = {}
+	return a
+
+
+func attempts_left(proto: String, level: int, today: String) -> int:
+	var a := _attempts_for(today)
+	var key := "%s:%d" % [proto, level]
+	return DAILY_ATTEMPTS + int(a["bonus"].get(key, 0)) - int(a["used"].get(key, 0))
+
+
+## 開始一次挑戰（進入關卡或重來）；今天次數用完回傳 false
+func use_attempt(proto: String, level: int, today: String) -> bool:
+	if attempts_left(proto, level, today) <= 0:
+		return false
+	var a := _attempts_for(today)
+	var key := "%s:%d" % [proto, level]
+	a["used"][key] = int(a["used"].get(key, 0)) + 1
+	return true
+
+
+func add_attempt(proto: String, level: int, today: String, n: int = 1) -> void:
+	var a := _attempts_for(today)
+	var key := "%s:%d" % [proto, level]
+	a["bonus"][key] = int(a["bonus"].get(key, 0)) + n
 
 
 func is_cleared(proto: String, level: int) -> bool:
@@ -74,6 +109,9 @@ func from_json(text: String) -> bool:
 			base["best"][p] = {}
 	if not base["items"] is Dictionary:
 		base["items"] = {"undo": START_UNDO}
+	var att = base["attempts"]
+	if not att is Dictionary or not att.get("used") is Dictionary or not att.get("bonus") is Dictionary:
+		base["attempts"] = {"date": "", "used": {}, "bonus": {}}
 	data = base
 	return true
 

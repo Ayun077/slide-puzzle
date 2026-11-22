@@ -41,7 +41,7 @@ func _ready() -> void:
 	_vp = get_viewport_rect().size
 	palette = _palette_of(level)
 	_build()
-	start()
+	request_start()
 
 
 static func _palette_of(d: Dictionary) -> Array[Color]:
@@ -70,7 +70,7 @@ func _build() -> void:
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.add_child(_title)
 	var retry := Ui.button("重來", Vector2(130, 80))
-	retry.pressed.connect(start)
+	retry.pressed.connect(request_start)
 	bar.add_child(retry)
 
 	_hearts = Ui.label("", 40, Ui.DANGER)
@@ -108,6 +108,36 @@ func _build() -> void:
 	_fly_ctrl.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_fly_ctrl.draw.connect(_draw_fly)
 	add_child(_fly_ctrl)
+
+
+## 開始一次挑戰：同一關每天只能挑戰 3 次（進入關卡或重來都算一次），用完可以看廣告多一次
+func request_start() -> void:
+	if level.is_empty():
+		start()
+		return
+	if SaveData.use_attempt("a", level_no):
+		start()
+	else:
+		_show_no_attempts()
+
+
+func _show_no_attempts() -> void:
+	if _overlay:
+		_overlay.queue_free()
+	_overlay = Ui.overlay(self, "今天的挑戰次數用完了",
+		"每一關每天可以挑戰 %d 次，明天會恢復。\n也可以看廣告，多挑戰一次。" % SaveData.DAILY_ATTEMPTS,
+		Ui.ACCENT, [["看廣告，再挑戰一次", _on_attempt_ad, Ui.ACCENT], ["選關", _to_menu]])
+
+
+func _on_attempt_ad() -> void:
+	if AdManager.is_busy():
+		return
+	AdManager.show_rewarded("attempt", _on_attempt_reward)
+
+
+func _on_attempt_reward() -> void:
+	SaveData.add_attempt("a", level_no)
+	request_start()
 
 
 func start() -> void:
@@ -148,7 +178,7 @@ func _set_busy(v: bool) -> void:
 
 func _refresh() -> void:
 	_hearts.text = "♥ ".repeat(board.hearts).strip_edges() + ("  " if board.hearts < ABoard.MAX_HEARTS else "") + "♡ ".repeat(ABoard.MAX_HEARTS - board.hearts).strip_edges()
-	_info.text = "剩餘方塊 %d　·　暫存區 %d / %d" % [board.remaining(), _shown_buffer.size(), ABoard.BUFFER_SIZE]
+	_info.text = "剩餘方塊 %d　·　暫存區 %d / %d　·　今日剩 %d 次" % [board.remaining(), _shown_buffer.size(), ABoard.BUFFER_SIZE, maxi(0, SaveData.attempts_left("a", level_no))]
 	var n := SaveData.item_count("undo")
 	_undo_btn.text = ("↶ 撤銷 ×%d" % n) if n > 0 else "↶ 撤銷（看廣告）"
 	_undo_btn.disabled = not board.can_undo() or board.state == ABoard.State.WON
@@ -310,7 +340,7 @@ func _check_end() -> void:
 		var btns := []
 		if level_no < total:
 			btns.append(["下一關", _next, Ui.ACCENT])
-		btns.append(["重來", start])
+		btns.append(["重來", request_start])
 		btns.append(["選關", _to_menu])
 		var pic: Control = null
 		var title := "過關！"
@@ -331,7 +361,8 @@ func _check_end() -> void:
 		if board.can_undo():
 			var n := SaveData.item_count("undo")
 			btns.append([("↶ 撤銷一步（剩 %d）" % n) if n > 0 else "↶ 看廣告撤銷一步", _on_undo_pressed, Ui.ACCENT])
-		btns.append(["重來", start, Ui.PANEL if board.can_undo() else Ui.ACCENT])
+		var left := SaveData.attempts_left("a", level_no)
+		btns.append([("重來（今日剩 %d 次）" % left) if left > 0 else "重來（看廣告）", request_start, Ui.PANEL if board.can_undo() else Ui.ACCENT])
 		btns.append(["選關", _to_menu])
 		_overlay = Ui.overlay(self, "失敗", why, Ui.DANGER, btns)
 

@@ -3,6 +3,7 @@ extends Node
 
 const SaveStore = preload("res://scripts/core/save_store.gd")
 const PATH := "user://save.json"
+const DAILY_ATTEMPTS := SaveStore.DAILY_ATTEMPTS
 
 var enabled := true
 var store := SaveStore.new()
@@ -40,6 +41,27 @@ func use_item(item: String) -> bool:
 	if ok:
 		save_data()
 	return ok
+
+
+## 每日挑戰次數以玩家本地日期換日
+static func today() -> String:
+	return Time.get_date_string_from_system()
+
+
+func attempts_left(proto: String, level: int) -> int:
+	return store.attempts_left(proto, level, today())
+
+
+func use_attempt(proto: String, level: int) -> bool:
+	var ok := store.use_attempt(proto, level, today())
+	if ok:
+		save_data()
+	return ok
+
+
+func add_attempt(proto: String, level: int) -> void:
+	store.add_attempt(proto, level, today())
+	save_data()
 
 
 func vibration_on() -> bool:
