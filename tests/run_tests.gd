@@ -32,6 +32,7 @@ func _init() -> void:
 	_run("A 規則：撤銷（含退回愛心）", _test_a_undo)
 	_run("A 規則：一排式暫存區（連續 3 個同色才消）", _test_a_line_rule)
 	_run("A 道具：暫存區 +1 格、星數", _test_a_slot_stars)
+	_run("A 新元素：鎖與鑰匙、問號、轉向箭頭、彩虹、從哪邊進暫存區", _test_a_special)
 	_run("A 解題器：有解/無解判定", _test_a_solver_small)
 	_run("A 提示：從遊戲中途找下一步（主線 20 關）", _test_a_hint)
 	_run("A 生成器：可重現且必定有解", _test_a_generator)
@@ -251,6 +252,65 @@ func _test_a_hint() -> void:
 	var b2 := ABoard.new()
 	b2.load_level(lv2)
 	check(not ASolver.new().solve_from(b2)["solvable"], "必敗局面提示回報無解")
+
+
+func _test_a_special() -> void:
+	const K := ABoard.Kind
+	# 鎖與鑰匙：鎖 (1,0) 在鑰匙 (0,0) 滑出前點了不會動、不扣愛心
+	var b := _a(3, 1, 1, [[0, 0, 0, 0, K.KEY, 7], [1, 0, 0, 0, K.LOCK, 7], [2, 0, 0, 0]])
+	check(b.is_locked(1) and not b.can_exit(1), "鑰匙還在時鎖住")
+	check(b.tap(1)["type"] == "locked" and b.hearts == 3 and not b.can_undo(), "點鎖住的方塊：沒反應、不扣愛心、不算一步")
+	b.tap(0)
+	check(not b.is_locked(1) and b.can_exit(1), "鑰匙滑出後解鎖")
+	b.tap(1)
+	b.tap(2)
+	check(b.state == ABoard.State.WON, "鎖與鑰匙關卡可以過關")
+	# 轉向箭頭：每滑出一個方塊順時針轉 90°
+	var r := _a(3, 3, 1, [[0, 0, 0, 0], [2, 0, 0, 0], [1, 1, 0, 0, K.ROTATOR, 0]])
+	check(r.current_dir(2) == 0 and r.has_rotator(), "轉向箭頭起始朝上")
+	r.tap(0)
+	check(r.current_dir(2) == 1, "滑出 1 個後朝右")
+	r.tap(1)
+	check(r.current_dir(2) == 2, "滑出 2 個後朝下")
+	r.undo()
+	check(r.current_dir(2) == 1, "撤銷後方向也還原")
+	# 彩虹：滑出不進暫存區
+	var rb := _a(2, 1, 2, [[0, 0, 0, 0], [1, 0, 1, 0, K.RAINBOW, 0]])
+	rb.tap(0)
+	var res := rb.tap(1)
+	check(res["rainbow"] and rb.buffer == [0], "彩虹方塊滑出後不進暫存區")
+	# 問號：四周都有方塊時看不到顏色，旁邊空出來就翻開
+	var q := _a(3, 3, 1, [[1, 0, 0, 0], [0, 1, 0, 3], [1, 1, 0, 0, K.QUESTION, 0], [2, 1, 0, 1], [1, 2, 0, 2]])
+	check(q.is_hidden(2), "問號四周都被擋住 → 看不到顏色")
+	q.tap(0)
+	check(not q.is_hidden(2), "上面的方塊滑出後翻開")
+	# 從哪邊滑出就從哪邊進：往左滑出的放最左邊、只檢查剛放入那一端
+	var s := _a(4, 1, 2, [[0, 0, 0, 3], [3, 0, 1, 1], [1, 0, 0, 0], [2, 0, 1, 0]], )
+	s.buffer_rule = "side"
+	s.tap(1)  # 顏色 1 往右 → 右邊
+	s.tap(0)  # 顏色 0 往左 → 左邊
+	check(s.buffer == [0, 1], "往左滑出放最左邊、往右放最右邊（%s）" % str(s.buffer))
+	var buf: Array[int] = [1, 1, 0]
+	var at := ABoard.buffer_push(buf, 1, "side", true)
+	var cs := ABoard.clear_slots(buf, 1, "side", true)
+	check(at == 0 and cs == [0, 1, 2], "左邊連續 3 個同色消除")
+	var buf2: Array[int] = [1, 1, 0]
+	ABoard.buffer_push(buf2, 1, "side", false)
+	check(ABoard.clear_slots(buf2, 1, "side", false).is_empty(), "右邊放入時不會消掉左邊的同色")
+	# 解題器：鎖的順序、轉向箭頭、彩虹都能正確處理
+	var lv := {"width": 3, "height": 2, "colors": 1, "buffer_rule": "line", "blocks": [
+		[0, 1, 0, 0, K.LOCK, 1], [2, 1, 0, 0, K.KEY, 1], [0, 0, 0, 1, K.ROTATOR, 0], [2, 0, 0, 0, K.RAINBOW, 0]]}
+	var sv := ASolver.new()
+	sv.setup(lv)
+	var sol := sv.solve()
+	check(sol["solvable"] and sv.replay_ok(sol["solution"]), "解題器處理鎖、轉向、彩虹（%s）" % str(sol["solution"]))
+	var bb := ABoard.new()
+	bb.load_level(lv)
+	var ok := true
+	for i in sol["solution"]:
+		if bb.tap(int(i))["type"] != "exit":
+			ok = false
+	check(ok and bb.state == ABoard.State.WON, "解題器的解在盤面上實際重播過關")
 
 
 func _test_a_pictures() -> void:
