@@ -40,6 +40,7 @@ static func detect() -> String:
 func set_language(code: String, save := true) -> void:
 	current = code
 	TranslationServer.set_locale("zh_TW" if code == "zh" else code)
+	load("res://scripts/ui/ui.gd").reset_font()
 	if save:
 		SaveData.store.data["settings"]["lang"] = code
 		SaveData.save_data()

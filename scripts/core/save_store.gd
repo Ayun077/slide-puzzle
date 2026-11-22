@@ -225,6 +225,12 @@ func from_json(text: String) -> bool:
 		base["daily"] = {"records": {}, "streak": 0, "best_streak": 0, "last_date": "", "tries": {}}
 	elif not base["daily"].get("tries") is Dictionary:
 		base["daily"]["tries"] = {}
+	# 舊版每日挑戰分數（愛心 × 100,000 + 時間分 / 100 毫秒）換成新版（愛心 × 1000 + 999 − 秒數）
+	for date in base["daily"]["records"]:
+		var r: Dictionary = base["daily"]["records"][date]
+		var s := int(r.get("score", 0))
+		if s >= 100000:
+			r["score"] = int(r.get("hearts", s / 100000)) * 1000 + maxi(0, 999 - int(r.get("ms", 0)) / 1000)
 	if not base["scores"] is Dictionary:
 		base["scores"] = {"a": {}, "p": {}}
 	for key in ["series_claimed", "custom"]:

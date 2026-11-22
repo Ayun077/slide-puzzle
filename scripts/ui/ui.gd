@@ -31,16 +31,45 @@ static var _theme: Theme
 static var _font: Font
 
 
+## 字型：內嵌裁切過的 Noto Sans TC／JP（OFL，見 assets/fonts/OFL.txt）。
+## 日文介面用 JP 字型（字形正確），其他語言用 TC；缺字時依序退回另一個內嵌字型、系統字型。
 static func font() -> Font:
 	if _font == null:
-		var f := SystemFont.new()
-		f.font_names = PackedStringArray([
+		var sys := SystemFont.new()
+		sys.font_names = PackedStringArray([
 			"Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", "PingFang TC",
-			"Heiti TC", "Source Han Sans TC", "Droid Sans Fallback", "sans-serif",
+			"Heiti TC", "Source Han Sans TC", "Hiragino Sans", "Droid Sans Fallback", "sans-serif",
 		])
-		f.font_weight = 700
-		_font = f
+		sys.font_weight = 700
+		var ja := TranslationServer.get_locale().begins_with("ja")
+		var main := _embedded("NotoSansJP" if ja else "NotoSansTC")
+		var other := _embedded("NotoSansTC" if ja else "NotoSansJP")
+		if main:
+			var fb: Array[Font] = []
+			if other:
+				fb.append(other)
+			fb.append(sys)
+			main.fallbacks = fb
+			_font = main
+		else:
+			_font = sys
 	return _font
+
+
+static func _embedded(name: String) -> FontFile:
+	var path := "res://assets/fonts/%s-Bold-subset.ttf.bin" % name
+	if not FileAccess.file_exists(path):
+		return null
+	var f := FontFile.new()
+	f.data = FileAccess.get_file_as_bytes(path)
+	return f
+
+
+## 切換語言後重設字型（日文要換 JP 字型）
+static func reset_font() -> void:
+	_font = null
+	if _theme:
+		_theme.default_font = font()
 
 
 ## 按鈕／卡片上的字色：淺色底用深咖啡、深色底用白色
