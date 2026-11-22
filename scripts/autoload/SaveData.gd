@@ -27,6 +27,13 @@ func mark_cleared(proto: String, level: int, result: int = 0) -> void:
 	save_data()
 
 
+func claim_series(id: String, reward: Dictionary) -> bool:
+	var ok := store.claim_series(id, reward)
+	if ok:
+		save_data()
+	return ok
+
+
 func stars(proto: String, level: int) -> int:
 	return store.stars(proto, level)
 

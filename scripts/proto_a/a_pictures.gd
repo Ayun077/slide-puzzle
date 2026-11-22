@@ -21,8 +21,15 @@ const COLORS := {
 	"S": "#a0a8b3",  # 灰
 }
 
-const PICTURES := [
-	{"id": "apple", "name": "蘋果", "rows": [
+## 圖鑑主題系列：集滿一個系列可以領一次獎勵（道具）
+const SERIES := [
+	{"id": "food", "name": "水果甜點", "reward": {"hint": 2, "undo": 2}},
+	{"id": "animal", "name": "可愛動物", "reward": {"hint": 2, "slot": 1}},
+	{"id": "life", "name": "生活小物", "reward": {"undo": 2, "slot": 1}},
+	{"id": "travel", "name": "出發旅行", "reward": {"hint": 3, "slot": 1}},
+]
+
+const PICTURES := [	{"id": "apple", "series": "food", "name": "蘋果", "rows": [
 		"...NG.",
 		"...NGG",
 		".RRNR.",
@@ -32,7 +39,7 @@ const PICTURES := [
 		"..RR..",
 		"......",
 	]},
-	{"id": "heart_balloon", "name": "愛心氣球", "rows": [
+	{"id": "heart_balloon", "series": "life", "name": "愛心氣球", "rows": [
 		"RR.RR.",
 		"RWRRR.",
 		"WWRRR.",
@@ -42,7 +49,7 @@ const PICTURES := [
 		"...S..",
 		"..S...",
 	]},
-	{"id": "mushroom", "name": "蘑菇", "rows": [
+	{"id": "mushroom", "series": "life", "name": "蘑菇", "rows": [
 		"......",
 		"..RR..",
 		".RWRR.",
@@ -52,7 +59,7 @@ const PICTURES := [
 		"..EE..",
 		"..EE..",
 	]},
-	{"id": "ice_cream", "name": "冰淇淋", "rows": [
+	{"id": "ice_cream", "series": "food", "name": "冰淇淋", "rows": [
 		"..PP..",
 		".PPPP.",
 		"PPPPPP",
@@ -62,7 +69,7 @@ const PICTURES := [
 		"..OO..",
 		"..O...",
 	]},
-	{"id": "fish", "name": "小魚", "rows": [
+	{"id": "fish", "series": "animal", "name": "小魚", "rows": [
 		"......",
 		"....B.",
 		".....B",
@@ -72,7 +79,7 @@ const PICTURES := [
 		"Y.OOO.",
 		"......",
 	]},
-	{"id": "watermelon", "name": "西瓜", "rows": [
+	{"id": "watermelon", "series": "food", "name": "西瓜", "rows": [
 		"......",
 		"RKRRKR",
 		"RRRKRR",
@@ -82,7 +89,7 @@ const PICTURES := [
 		"..GG..",
 		"......",
 	]},
-	{"id": "house", "name": "小房子", "rows": [
+	{"id": "house", "series": "life", "name": "小房子", "rows": [
 		".......",
 		".......",
 		"..RRR..",
@@ -93,7 +100,7 @@ const PICTURES := [
 		".EEENE.",
 		".......",
 	]},
-	{"id": "cat", "name": "貓臉", "rows": [
+	{"id": "cat", "series": "animal", "name": "貓臉", "rows": [
 		"O.....O",
 		"OO...OO",
 		"OPOOOPO",
@@ -104,7 +111,7 @@ const PICTURES := [
 		"OWWWWWO",
 		"..OOO..",
 	]},
-	{"id": "cactus", "name": "仙人掌盆栽", "rows": [
+	{"id": "cactus", "series": "life", "name": "仙人掌盆栽", "rows": [
 		"..PPP..",
 		"..GGG..",
 		"G.GGG..",
@@ -115,7 +122,7 @@ const PICTURES := [
 		".OOOOO.",
 		"..OOO..",
 	]},
-	{"id": "cupcake", "name": "杯子蛋糕", "rows": [
+	{"id": "cupcake", "series": "food", "name": "杯子蛋糕", "rows": [
 		"...R...",
 		".PPPPP.",
 		"PPRPVPP",
@@ -126,7 +133,7 @@ const PICTURES := [
 		".ENENE.",
 		"..EEE..",
 	]},
-	{"id": "hot_air_balloon", "name": "熱氣球", "rows": [
+	{"id": "hot_air_balloon", "series": "travel", "name": "熱氣球", "rows": [
 		"..RYR..",
 		".RBYBR.",
 		"RBBYBBR",
@@ -137,7 +144,7 @@ const PICTURES := [
 		"..NNN..",
 		"..NNN..",
 	]},
-	{"id": "sailboat", "name": "帆船", "rows": [
+	{"id": "sailboat", "series": "travel", "name": "帆船", "rows": [
 		"...RRR.",
 		"...W...",
 		"..WW.W.",
@@ -148,7 +155,7 @@ const PICTURES := [
 		"BBB.BBB",
 		".......",
 	]},
-	{"id": "chick", "name": "小雞", "rows": [
+	{"id": "chick", "series": "animal", "name": "小雞", "rows": [
 		".......",
 		"..YYY..",
 		".YYYYY.",
@@ -159,7 +166,7 @@ const PICTURES := [
 		"NNNNNNN",
 		"GGG.GGG",
 	]},
-	{"id": "rocket", "name": "火箭", "rows": [
+	{"id": "rocket", "series": "travel", "name": "火箭", "rows": [
 		"...RR...",
 		"..RRRR..",
 		"..WWWW..",
@@ -171,7 +178,7 @@ const PICTURES := [
 		"..OYYO..",
 		"...OY...",
 	]},
-	{"id": "coffee", "name": "咖啡杯", "rows": [
+	{"id": "coffee", "series": "food", "name": "咖啡杯", "rows": [
 		"..S.S...",
 		"...S.S..",
 		"..S.S...",
@@ -183,7 +190,7 @@ const PICTURES := [
 		".BBBBBB.",
 		"........",
 	]},
-	{"id": "strawberry", "name": "草莓", "rows": [
+	{"id": "strawberry", "series": "food", "name": "草莓", "rows": [
 		"...GG...",
 		"..GGGG..",
 		".RRRRWR.",
@@ -195,7 +202,7 @@ const PICTURES := [
 		"..RRYR..",
 		"...RR...",
 	]},
-	{"id": "penguin", "name": "企鵝", "rows": [
+	{"id": "penguin", "series": "animal", "name": "企鵝", "rows": [
 		"...KK...",
 		".KKKKKK.",
 		".KWKKWK.",
@@ -207,7 +214,7 @@ const PICTURES := [
 		".OO..OO.",
 		".CCCCCC.",
 	]},
-	{"id": "umbrella", "name": "雨傘", "rows": [
+	{"id": "umbrella", "series": "life", "name": "雨傘", "rows": [
 		".C....C.",
 		"...RB...",
 		".RRYYBB.",
@@ -219,7 +226,7 @@ const PICTURES := [
 		"..N.N.C.",
 		"C..N....",
 	]},
-	{"id": "lighthouse", "name": "燈塔", "rows": [
+	{"id": "lighthouse", "series": "travel", "name": "燈塔", "rows": [
 		"...SS...",
 		"..RRRR..",
 		"Y.YYYY.Y",
@@ -231,7 +238,7 @@ const PICTURES := [
 		"SSWWWWSS",
 		".BBBBBB.",
 	]},
-	{"id": "owl", "name": "貓頭鷹", "rows": [
+	{"id": "owl", "series": "animal", "name": "貓頭鷹", "rows": [
 		".N....N.",
 		".NNNNNN.",
 		"NWWNNWWN",

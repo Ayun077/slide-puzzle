@@ -30,6 +30,7 @@ func _init() -> void:
 	_run("A 提示：從遊戲中途找下一步（主線 20 關）", _test_a_hint)
 	_run("A 生成器：可重現且必定有解", _test_a_generator)
 	_run("A 像素圖：格式合法（每色為 3 的倍數）", _test_a_pictures)
+	_run("A 圖鑑主題系列：每張圖都有系列、獎勵只能領一次", _test_a_series)
 	_run("A 像素圖生成器：可重現、每張圖都有解", _test_a_picture_gen)
 	_run("A 主線 20 關：解題器驗證 + 實際重播過關 + 與像素圖一致", _test_a_levels)
 	_run("B 規則：自動分類", _test_b_sort)
@@ -250,6 +251,28 @@ func _test_a_pictures() -> void:
 		ids[pic["id"]] = true
 		var sz := APictures.size_of(pic)
 		check(sz.x >= 6 and sz.x <= 8 and sz.y >= 8 and sz.y <= 10, "%s 尺寸在 6×8～8×10 內" % pic["id"])
+
+
+func _test_a_series() -> void:
+	var ids := {}
+	for se in APictures.SERIES:
+		ids[se["id"]] = 0
+	var ok := true
+	for p in APictures.PICTURES:
+		if not ids.has(p.get("series", "")):
+			ok = false
+			printerr("    %s 沒有合法的系列" % p["id"])
+		else:
+			ids[p["series"]] += 1
+	check(ok, "每張圖都屬於一個系列")
+	for k in ids:
+		check(ids[k] >= 3, "系列 %s 至少 3 張圖（實際 %d）" % [k, ids[k]])
+	var s := SaveStore.new()
+	var before := s.item_count("hint")
+	check(s.claim_series("food", {"hint": 2}) and s.item_count("hint") == before + 2, "領取系列獎勵，道具增加")
+	check(not s.claim_series("food", {"hint": 2}) and s.item_count("hint") == before + 2, "同一系列不能重複領")
+	var s2 := SaveStore.new()
+	check(s2.from_json(s.to_json()) and s2.series_claimed("food"), "領取紀錄會存檔")
 
 
 func _test_a_picture_gen() -> void:

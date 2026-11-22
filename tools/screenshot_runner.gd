@@ -86,7 +86,7 @@ func _run_all() -> void:
 	await _frames(60)
 	await _shot("a5_level08_clear")
 
-	for i in [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 14, 17]:
+	for i in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 15, 16, 17]:
 		SaveData.store.mark_cleared("a", i)
 	var menu = await _new_view("res://scenes/main_menu.tscn")
 	menu.show_gallery()

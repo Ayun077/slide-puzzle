@@ -22,6 +22,8 @@ static func defaults() -> Dictionary:
 		"best": {"a": {}, "b": {}},      # 關卡編號(字串) -> 最佳成績
 		"items": START_ITEMS.duplicate(),  # 道具數量
 		"attempts": {"date": "", "used": {}, "bonus": {}},  # 當天每關的挑戰次數（"a:5" -> 次數），換日歸零
+		"series_claimed": [],                               # 已領過獎勵的圖鑑系列 id
+		"custom": [],                                       # 玩家自己畫的關卡 [{name, code}]
 		"settings": {"sound": true, "vibration": true},
 	}
 
@@ -72,6 +74,20 @@ func mark_cleared(proto: String, level: int, result: int = 0) -> void:
 	var key := str(level)
 	if not best.has(key) or result > int(best[key]):
 		best[key] = result
+
+
+func series_claimed(id: String) -> bool:
+	return id in data["series_claimed"]
+
+
+## 領取圖鑑系列獎勵（每個系列只能領一次）
+func claim_series(id: String, reward: Dictionary) -> bool:
+	if series_claimed(id):
+		return false
+	data["series_claimed"].append(id)
+	for it in reward:
+		add_item(it, int(reward[it]))
+	return true
 
 
 ## 原型 A 的最佳星數（0 = 沒過關）
@@ -126,6 +142,9 @@ func from_json(text: String) -> bool:
 	for it in START_ITEMS:  # 舊存檔沒有的新道具，補上贈送數量
 		if not base["items"].has(it):
 			base["items"][it] = START_ITEMS[it]
+	for key in ["series_claimed", "custom"]:
+		if not base[key] is Array:
+			base[key] = []
 	var att = base["attempts"]
 	if not att is Dictionary or not att.get("used") is Dictionary or not att.get("bonus") is Dictionary:
 		base["attempts"] = {"date": "", "used": {}, "bonus": {}}

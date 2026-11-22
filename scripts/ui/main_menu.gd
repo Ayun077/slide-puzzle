@@ -5,6 +5,7 @@ const Ui = preload("res://scripts/ui/ui.gd")
 const Session = preload("res://scripts/core/session.gd")
 const LevelLib = preload("res://scripts/core/level_library.gd")
 const PictureView = preload("res://scripts/ui/picture_view.gd")
+const APictures = preload("res://scripts/proto_a/a_pictures.gd")
 
 const PROTOS := {
 	"a": {"name": "原型 A　箭頭 × 暫存區", "desc": "每關是一張像素圖。點方塊讓它沿箭頭滑出，依序排進下方 5 格暫存區；\n連續 3 個同色才消除。把整張圖拆完、收進圖鑑！", "scene": "res://scenes/game_a.tscn"},
@@ -116,6 +117,9 @@ func show_select(proto: String) -> void:
 		_content.add_child(Ui.label("難度依機器人過關率排序，報告在 docs/reports/", 22, Ui.DIM))
 
 
+const ITEM_NAMES := {"undo": "撤銷", "hint": "提示", "slot": "暫存 +1"}
+
+
 func show_gallery() -> void:
 	_clear()
 	var top := HBoxContainer.new()
@@ -130,33 +134,90 @@ func show_gallery() -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_content.add_child(scroll)
-	var grid := GridContainer.new()
-	grid.columns = 4
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 12)
-	grid.add_theme_constant_override("v_separation", 18)
-	scroll.add_child(grid)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 14)
+	scroll.add_child(list)
+	# 依主題系列分組：關卡編號 → 圖 id → 系列
+	var by_series := {}
 	for i in range(1, LevelLib.count("a") + 1):
 		var d := LevelLib.load_level("a", i)
 		if not d.has("picture"):
 			continue
-		var done := SaveData.is_cleared("a", i)
-		var cell := VBoxContainer.new()
-		cell.custom_minimum_size = Vector2(146, 0)
-		var frame := PanelContainer.new()
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Ui.BG2
-		sb.set_corner_radius_all(14)
-		sb.set_content_margin_all(8)
-		frame.add_theme_stylebox_override("panel", sb)
-		var cc := CenterContainer.new()
-		cc.custom_minimum_size = Vector2(130, 150)
-		cc.add_child(PictureView.make(d["picture"]["rows"], 14.0, not done))
-		frame.add_child(cc)
-		cell.add_child(frame)
-		cell.add_child(Ui.label(("%d. %s" % [i, d["picture"]["name"]]) if done else ("%d. ？？？" % i), 20, Ui.TEXT if done else Ui.DIM))
-		grid.add_child(cell)
+		var sid := _series_of(String(d["picture"]["id"]))
+		if not by_series.has(sid):
+			by_series[sid] = []
+		by_series[sid].append([i, d])
+	for se in APictures.SERIES:
+		var entries: Array = by_series.get(se["id"], [])
+		if entries.is_empty():
+			continue
+		var got := 0
+		for en in entries:
+			if SaveData.is_cleared("a", int(en[0])):
+				got += 1
+		list.add_child(_series_header(se, got, entries.size()))
+		var grid := GridContainer.new()
+		grid.columns = 4
+		grid.add_theme_constant_override("h_separation", 12)
+		grid.add_theme_constant_override("v_separation", 12)
+		list.add_child(grid)
+		for en in entries:
+			grid.add_child(_gallery_cell(int(en[0]), en[1]))
 
+
+static func _series_of(pic_id: String) -> String:
+	for p in APictures.PICTURES:
+		if p["id"] == pic_id:
+			return String(p.get("series", ""))
+	return ""
+
+
+func _series_header(se: Dictionary, got: int, total: int) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var name_l := Ui.label("%s　%d / %d" % [se["name"], got, total], 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(name_l)
+	var parts := []
+	for it in se["reward"]:
+		parts.append("%s ×%d" % [ITEM_NAMES.get(it, it), se["reward"][it]])
+	var reward_txt := "、".join(parts)
+	if SaveData.store.series_claimed(se["id"]):
+		row.add_child(Ui.label("已領取", 22, Ui.GOOD))
+	elif got >= total:
+		var b := Ui.button("領取：" + reward_txt, Vector2(0, 60), Ui.ACCENT)
+		b.add_theme_font_size_override("font_size", 22)
+		b.pressed.connect(_claim_series.bind(se))
+		row.add_child(b)
+	else:
+		row.add_child(Ui.label("集滿送 " + reward_txt, 20, Ui.DIM))
+	return row
+
+
+func _claim_series(se: Dictionary) -> void:
+	if SaveData.claim_series(se["id"], se["reward"]):
+		show_gallery()
+		Ui.toast(self, "「%s」系列集滿！道具已加入" % se["name"])
+
+
+func _gallery_cell(i: int, d: Dictionary) -> Control:
+	var done := SaveData.is_cleared("a", i)
+	var cell := VBoxContainer.new()
+	cell.custom_minimum_size = Vector2(146, 0)
+	var frame := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Ui.BG2
+	sb.set_corner_radius_all(14)
+	sb.set_content_margin_all(8)
+	frame.add_theme_stylebox_override("panel", sb)
+	var cc := CenterContainer.new()
+	cc.custom_minimum_size = Vector2(130, 150)
+	cc.add_child(PictureView.make(d["picture"]["rows"], 14.0, not done))
+	frame.add_child(cc)
+	cell.add_child(frame)
+	cell.add_child(Ui.label(("%d. %s" % [i, d["picture"]["name"]]) if done else ("%d. ？？？" % i), 20, Ui.TEXT if done else Ui.DIM))
+	return cell
 
 func _start(proto: String, level: int) -> void:
 	Session.proto = proto
