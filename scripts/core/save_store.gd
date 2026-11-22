@@ -2,6 +2,7 @@ extends RefCounted
 ## 存檔資料（純資料，可在無畫面測試中做讀寫往返）
 
 const VERSION := 1
+const Dates = preload("res://scripts/core/dates.gd")
 const START_UNDO := 3  # 新玩家贈送的撤銷次數
 ## 新玩家贈送的道具：撤銷一步、提示、暫存區 +1 格（本次挑戰）
 const START_ITEMS := {"undo": START_UNDO, "hint": 3, "slot": 1}
@@ -23,6 +24,7 @@ static func defaults() -> Dictionary:
 		"items": START_ITEMS.duplicate(),  # 道具數量
 		"attempts": {"date": "", "used": {}, "bonus": {}},  # 當天每關的挑戰次數（"a:5" -> 次數），換日歸零
 		"series_claimed": [],                               # 已領過獎勵的圖鑑系列 id
+		"daily": {"records": {}, "streak": 0, "best_streak": 0, "last_date": ""},  # 每日挑戰（日期為 UTC）
 		"custom": [],                                       # 玩家自己畫的關卡 [{name, code}]
 		"settings": {"sound": true, "vibration": true},
 	}
@@ -74,6 +76,44 @@ func mark_cleared(proto: String, level: int, result: int = 0) -> void:
 	var key := str(level)
 	if not best.has(key) or result > int(best[key]):
 		best[key] = result
+
+
+# ---------- 每日挑戰：只有每天第一次完成的成績算數；連續完成累積天數，每 7 天送道具 ----------
+
+const STREAK_REWARD_EVERY := 7
+const STREAK_REWARD := {"hint": 1, "undo": 1, "slot": 1}
+
+
+func daily_record(date: String) -> Dictionary:
+	return data["daily"]["records"].get(date, {})
+
+
+## 記錄某天的完成成績。回傳 {first, streak, reward}；不是第一次完成時 first = false、什麼都不改
+func record_daily(date: String, score: int, hearts: int, ms: int) -> Dictionary:
+	var dd: Dictionary = data["daily"]
+	if dd["records"].has(date):
+		return {"first": false, "streak": int(dd["streak"]), "reward": false}
+	dd["records"][date] = {"score": score, "hearts": hearts, "ms": ms}
+	if String(dd["last_date"]) == Dates.add_days(date, -1):
+		dd["streak"] = int(dd["streak"]) + 1
+	else:
+		dd["streak"] = 1
+	dd["last_date"] = date
+	dd["best_streak"] = maxi(int(dd["best_streak"]), int(dd["streak"]))
+	var reward := int(dd["streak"]) % STREAK_REWARD_EVERY == 0
+	if reward:
+		for it in STREAK_REWARD:
+			add_item(it, STREAK_REWARD[it])
+	return {"first": true, "streak": int(dd["streak"]), "reward": reward}
+
+
+## 今天看到的連續天數：昨天或今天有完成才算連續，否則已中斷 = 0
+func current_streak(today: String) -> int:
+	var dd: Dictionary = data["daily"]
+	var last := String(dd["last_date"])
+	if last == today or last == Dates.add_days(today, -1):
+		return int(dd["streak"])
+	return 0
 
 
 func series_claimed(id: String) -> bool:
@@ -142,6 +182,9 @@ func from_json(text: String) -> bool:
 	for it in START_ITEMS:  # 舊存檔沒有的新道具，補上贈送數量
 		if not base["items"].has(it):
 			base["items"][it] = START_ITEMS[it]
+	var dly = base["daily"]
+	if not dly is Dictionary or not dly.get("records") is Dictionary:
+		base["daily"] = {"records": {}, "streak": 0, "best_streak": 0, "last_date": ""}
 	for key in ["series_claimed", "custom"]:
 		if not base[key] is Array:
 			base[key] = []

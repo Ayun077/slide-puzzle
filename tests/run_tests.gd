@@ -11,6 +11,9 @@ const PGen = preload("res://scripts/proto_a/a_picture_gen.gd")
 const ACustom = preload("res://scripts/proto_a/a_custom.gd")
 const PushBoard = preload("res://scripts/proto_a/a_push_board.gd")
 const PSolver = preload("res://scripts/proto_a/a_push_solver.gd")
+const Daily = preload("res://scripts/core/daily.gd")
+const Dates = preload("res://scripts/core/dates.gd")
+const MockLeaderboard = preload("res://scripts/core/mock_leaderboard.gd")
 const BBoard = preload("res://scripts/proto_b/b_board.gd")
 const BBot = preload("res://scripts/proto_b/b_bot.gd")
 const SaveStore = preload("res://scripts/core/save_store.gd")
@@ -39,6 +42,9 @@ func _init() -> void:
 	_run("A 主線 20 關：解題器驗證 + 實際重播過關 + 與像素圖一致", _test_a_levels)
 	_run("推動模式規則：自己滑出、推進空格、推出邊緣、步數上限、撤銷", _test_push_rules)
 	_run("推動模式 10 關：標準解重播過關、解題器可解、與像素圖一致", _test_push_levels)
+	_run("每日挑戰：同一天兩次產生的關卡完全相同、有解、不同天不同", _test_daily_same)
+	_run("每日挑戰：計分、合理性、連續天數", _test_daily_score_streak)
+	_run("排行榜：模擬版上傳與排名", _test_mock_leaderboard)
 	_run("B 規則：自動分類", _test_b_sort)
 	_run("B 規則：連鎖與 10 片消除", _test_b_chain_clear)
 	_run("B 規則：重力滑動", _test_b_gravity)
@@ -490,6 +496,74 @@ func _test_push_levels() -> void:
 		var b2 := PushBoard.new()
 		b2.load_level(lv)
 		check(PSolver.new().solve(b2, 20000)["solvable"], "第 %d 關解題器驗證有解" % i)
+
+
+# ---------------- 每日挑戰與排行榜 ----------------
+
+func _test_daily_same() -> void:
+	check(Dates.utc_date(0) == "1970-01-01" and Dates.add_days("2026-12-31", 1) == "2027-01-01" and Dates.add_days("2028-03-01", -1) == "2028-02-29", "UTC 日期計算（跨年、閏年）")
+	var t0 := Time.get_ticks_msec()
+	var a := Daily.make("2026-11-22")
+	var b := Daily.make("2026-11-22")
+	print("    產生一天的每日挑戰約 %d 毫秒" % ((Time.get_ticks_msec() - t0) / 2))
+	check(not a.is_empty() and Daily.level_hash(a) == Daily.level_hash(b) and JSON.stringify(a) == JSON.stringify(b), "同一天連跑兩次，盤面雜湊完全相同")
+	check(a.get("buffer_rule") == "line" and _replay_a(a, a["solution"]) and _matches_picture(a), "每日挑戰有解、一排式暫存區、與像素圖一致")
+	var s := ASolver.new()
+	s.setup(a)
+	check(s.solve()["solvable"], "解題器驗證有解")
+	var hashes := {}
+	for k in 5:
+		var d := Daily.make(Dates.add_days("2026-11-22", k + 1))
+		hashes[Daily.level_hash(d)] = true
+	check(hashes.size() == 5, "連續 5 天的關卡都不同")
+	check(Daily.seed_for("2026-11-22") == Daily.seed_for("2026-11-22") and Daily.seed_for("2026-11-22") != Daily.seed_for("2026-11-23"), "種子只由日期決定")
+
+
+func _test_daily_score_streak() -> void:
+	check(Daily.score(3, 83000) == 399169, "3 顆愛心 83 秒 → 399,169")
+	check(Daily.score(3, 999999999) == 300000 and Daily.score(2, 0) == 299999, "時間分最低 0；少一顆愛心一定比較低")
+	check(Daily.score(3, 60000) > Daily.score(3, 61000), "愛心一樣時越快分數越高")
+	check(Daily.describe(399169).begins_with("3 顆愛心 · 1 分 23 秒"), "分數拆回文字（%s）" % Daily.describe(399169))
+	check(not Daily.plausible(5000, 30) and Daily.plausible(9000, 30), "30 步至少要 9 秒才合理")
+	var st := SaveStore.new()
+	var r := st.record_daily("2026-11-20", 300000, 3, 1000)
+	check(r["first"] and r["streak"] == 1, "第一次完成，連續 1 天")
+	check(not st.record_daily("2026-11-20", 399000, 3, 900)["first"] and int(st.daily_record("2026-11-20")["score"]) == 300000, "同一天第二次完成不算、不改成績")
+	st.record_daily("2026-11-21", 300000, 3, 1000)
+	check(st.current_streak("2026-11-21") == 2 and st.current_streak("2026-11-22") == 2 and st.current_streak("2026-11-23") == 0, "連續 2 天；隔一天沒玩就中斷")
+	st.record_daily("2026-11-23", 300000, 3, 1000)
+	check(st.current_streak("2026-11-23") == 1 and int(st.data["daily"]["best_streak"]) == 2, "中斷後重新從 1 開始，最佳紀錄保留")
+	var before := st.item_count("hint")
+	var got_reward := false
+	for k in range(1, 7):
+		var rr := st.record_daily(Dates.add_days("2026-11-23", k), 300000, 3, 1000)
+		got_reward = got_reward or rr["reward"]
+	check(st.current_streak("2026-11-29") == 7 and got_reward and st.item_count("hint") == before + 1, "連續 7 天送道具")
+	var st2 := SaveStore.new()
+	check(st2.from_json(st.to_json()) and st2.current_streak("2026-11-29") == 7, "每日紀錄會存檔")
+
+
+func _test_mock_leaderboard() -> void:
+	var path := "user://test_mock_leaderboard.json"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var lb := MockLeaderboard.new(path)
+	var b0 := lb.load_board(MockLeaderboard.DAILY, "2026-11-22")
+	check(b0["signed_in"] and b0["me"].is_empty() and b0["total"] == MockLeaderboard.FAKE_PLAYERS, "還沒上傳時沒有自己的名次")
+	lb.submit_score(MockLeaderboard.DAILY, 399500, "2026-11-22")
+	lb.submit_score(MockLeaderboard.DAILY, 100000, "2026-11-22")
+	var b1 := lb.load_board(MockLeaderboard.DAILY, "2026-11-22")
+	check(int(b1["me"]["score"]) == 399500 and int(b1["me"]["rank"]) <= 5, "上傳後有名次、只保留最佳成績（第 %d 名）" % int(b1["me"].get("rank", -1)))
+	check(lb.load_board(MockLeaderboard.DAILY, "2026-11-23")["me"].is_empty(), "每日排行榜按日期分開")
+	var ok := true
+	for k in range(1, b1["entries"].size()):
+		if b1["entries"][k]["score"] > b1["entries"][k - 1]["score"]:
+			ok = false
+	check(ok, "排行榜由高到低排序")
+	var lb2 := MockLeaderboard.new(path)
+	check(lb2.my_score(MockLeaderboard.DAILY, "2026-11-22") == 399500, "模擬排行榜的成績會存檔")
+	lb2.signed_in = false
+	check(not lb2.load_board(MockLeaderboard.STARS)["signed_in"], "未登入時不回傳排名")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
 # ---------------- 原型 B ----------------

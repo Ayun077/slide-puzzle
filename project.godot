@@ -23,6 +23,7 @@ config/icon="res://icon.svg"
 
 AdManager="*res://scripts/autoload/AdManager.gd"
 SaveData="*res://scripts/autoload/SaveData.gd"
+Leaderboard="*res://scripts/autoload/Leaderboard.gd"
 
 [display]
 

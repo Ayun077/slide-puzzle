@@ -6,6 +6,7 @@ extends Node
 const Session = preload("res://scripts/core/session.gd")
 const LevelLib = preload("res://scripts/core/level_library.gd")
 const BBot = preload("res://scripts/proto_b/b_bot.gd")
+const Dates = preload("res://scripts/core/dates.gd")
 const OUT := "res://docs/screenshots/"
 const SIZE := Vector2i(720, 1280)
 
@@ -125,6 +126,34 @@ func _run_all() -> void:
 	Session.open_select = ""
 	await _new_view("res://scenes/main_menu.tscn")
 	await _shot("m0_main_menu")
+
+	# ---------- 每日挑戰與排行榜（用 2026-11-22 固定日期，截圖可重現） ----------
+	const Daily = preload("res://scripts/core/daily.gd")
+	SaveData.store.data["daily"] = {"records": {"2026-11-20": {"score": 380000, "hearts": 3, "ms": 1000}, "2026-11-21": {"score": 290000, "hearts": 2, "ms": 1000}}, "streak": 2, "best_streak": 5, "last_date": "2026-11-21"}
+	var today := "2026-11-22"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://screenshot_mock_lb.json"))
+	Leaderboard.service = load("res://scripts/core/mock_leaderboard.gd").new("user://screenshot_mock_lb.json")
+	Session.daily_cache = {"date": Dates.today_utc(), "level": Daily.make(Dates.today_utc())}
+	menu = await _new_view("res://scenes/main_menu.tscn")
+	menu.show_daily()
+	await _frames(4)
+	await _shot("d1_daily_page")
+	Session.daily = {"date": today, "level": Daily.make(today)}
+	g = await _new_view("res://scenes/game_a.tscn")
+	sol = g.level["solution"]
+	for k in 10:
+		await g._on_tap(int(sol[k]))
+	await _shot("d2_daily_playing")
+	g._start_ms -= 95000  # 自動點太快，模擬正常玩家的用時
+	for k in range(10, sol.size()):
+		await g._on_tap(int(sol[k]))
+	await _frames(30)
+	await _shot("d3_daily_result")
+	Session.daily = {}
+	menu = await _new_view("res://scenes/main_menu.tscn")
+	menu.show_leaderboard("daily")
+	await _frames(6)
+	await _shot("d4_leaderboard")
 
 
 func _bot_moves(g, rng: RandomNumberGenerator, n: int) -> void:

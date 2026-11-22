@@ -8,6 +8,9 @@ const LevelLib = preload("res://scripts/core/level_library.gd")
 const PictureView = preload("res://scripts/ui/picture_view.gd")
 const APictures = preload("res://scripts/proto_a/a_pictures.gd")
 const ACustom = preload("res://scripts/proto_a/a_custom.gd")
+const Daily = preload("res://scripts/core/daily.gd")
+const Dates = preload("res://scripts/core/dates.gd")
+const LB = preload("res://scripts/core/leaderboard_service.gd")
 
 const PROTOS := {
 	"a": {"name": "主線關卡", "desc": "每關是一張像素圖。點方塊讓它沿箭頭滑出，依序排進下方 5 格暫存區；\n連續 3 個同色才消除。把整張圖拆完、收進圖鑑！", "scene": "res://scenes/game_a.tscn"},
@@ -41,13 +44,213 @@ func _ready() -> void:
 		Session.open_select = ""
 		if p == "custom":
 			show_custom()
+		elif p == "daily":
+			show_daily()
+		elif p == "leaderboard":
+			show_leaderboard(LB.DAILY)
 		else:
 			show_select(p)
 	else:
 		show_main()
 
 
+static func _comma(n: int) -> String:
+	var s := str(n)
+	var out := ""
+	while s.length() > 3:
+		out = "," + s.right(3) + out
+		s = s.left(s.length() - 3)
+	return s + out
+
+
+func _header(title: String, back_to: Callable) -> void:
+	var top := HBoxContainer.new()
+	var back := Ui.button("‹ 返回", Vector2(150, 76))
+	back.pressed.connect(back_to)
+	top.add_child(back)
+	var t := Ui.label(title, 34)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(t)
+	_content.add_child(top)
+
+
+# ---------- 每日挑戰 ----------
+
+## 今天的每日挑戰關卡（第一次進入時產生，之後用快取）
+func _today_level() -> Dictionary:
+	var today := Dates.today_utc()
+	if Session.daily_cache.get("date", "") != today:
+		Session.daily_cache = {"date": today, "level": Daily.make(today)}
+	return Session.daily_cache["level"]
+
+
+func show_daily() -> void:
+	_clear()
+	_content.add_theme_constant_override("separation", 18)
+	_header("每日挑戰", show_main)
+	var today := Dates.today_utc()
+	var rec := SaveData.store.daily_record(today)
+	_content.add_child(Ui.label("%s（UTC）　全世界同一關" % today, 24, Ui.DIM))
+	var lv := _today_level()
+	if lv.is_empty():
+		_content.add_child(Ui.label("今天的關卡產生失敗，請稍後再試", 26, Ui.DANGER))
+		return
+	var cc := CenterContainer.new()
+	var rows: Array = lv["picture"]["rows"]
+	cc.add_child(PictureView.make(rows, floorf(200.0 / maxf(rows.size(), String(rows[0]).length())), rec.is_empty()))
+	_content.add_child(cc)
+	if rec.is_empty():
+		_content.add_child(Ui.label("今天的圖是什麼？拆完才知道！", 26, Ui.TEXT))
+	else:
+		_content.add_child(Ui.label("「%s」　%s 分" % [lv["picture"]["name"], _comma(int(rec["score"]))], 28, Ui.GOOD))
+		_content.add_child(Ui.label(Daily.describe(int(rec["score"])), 22, Ui.DIM))
+	var play := Ui.button("開始挑戰" if rec.is_empty() else "再玩一次（練習）", Vector2(0, 96), Ui.ACCENT)
+	play.pressed.connect(_start_daily)
+	_content.add_child(play)
+	var rules := Ui.label("不能使用道具、可以無限次重來；每天只有第一次完成的成績會上傳排行榜。\n分數 = 剩餘愛心 × 100,000 ＋ 時間分（越快越高）", 21, Ui.DIM)
+	rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_content.add_child(rules)
+	var dd: Dictionary = SaveData.store.data["daily"]
+	var streak := SaveData.store.current_streak(today)
+	var left := SaveStore_STREAK_EVERY - streak % SaveStore_STREAK_EVERY
+	_content.add_child(Ui.label("連續 %d 天　最佳 %d 天　再 %d 天領道具" % [streak, int(dd["best_streak"]), left], 24, Ui.ACCENT))
+	_content.add_child(_calendar(today))
+	var lb := Ui.button("排行榜", Vector2(0, 80))
+	lb.pressed.connect(show_leaderboard.bind(LB.DAILY))
+	_content.add_child(lb)
+
+
+const SaveStore_STREAK_EVERY := 7
+
+
+## 本月月曆（UTC），完成的日子打勾
+func _calendar(today: String) -> Control:
+	var grid := GridContainer.new()
+	grid.columns = 7
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	for w in ["日", "一", "二", "三", "四", "五", "六"]:
+		var l := Ui.label(w, 20, Ui.DIM)
+		l.custom_minimum_size = Vector2(86, 28)
+		grid.add_child(l)
+	var first := today.substr(0, 8) + "01"
+	for k in Dates.weekday(first):
+		grid.add_child(Control.new())
+	var d := first
+	while d.substr(0, 7) == today.substr(0, 7):
+		var done := not SaveData.store.daily_record(d).is_empty()
+		var col := Ui.GOOD if done else (Ui.ACCENT if d == today else Ui.PANEL)
+		var p := PanelContainer.new()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = col if (done or d == today) else Ui.BG2
+		sb.set_corner_radius_all(10)
+		p.add_theme_stylebox_override("panel", sb)
+		p.custom_minimum_size = Vector2(86, 46)
+		var l := Ui.label(("✓" if done else str(int(d.substr(8)))), 22, Ui.BG if (done or d == today) else Ui.DIM)
+		p.add_child(l)
+		grid.add_child(p)
+		d = Dates.add_days(d, 1)
+	var cc := CenterContainer.new()
+	cc.add_child(grid)
+	return cc
+
+
+func _start_daily() -> void:
+	var lv := _today_level()
+	if lv.is_empty():
+		return
+	Session.daily = {"date": Dates.today_utc(), "level": lv}
+	get_tree().change_scene_to_file("res://scenes/game_a.tscn")
+
+
+# ---------- 排行榜 ----------
+
+func show_leaderboard(board_id: String) -> void:
+	_clear()
+	_content.add_theme_constant_override("separation", 16)
+	_header("排行榜", show_main)
+	# 先把本機的總星數、最長連續天數同步上去（只會保留最佳成績）
+	Leaderboard.submit(LB.STARS, SaveData.total_stars("a") + SaveData.total_stars("p"))
+	Leaderboard.submit(LB.STREAK, int(SaveData.store.data["daily"]["best_streak"]))
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 10)
+	for key in LB.BOARDS:
+		var b := Ui.button(LB.BOARDS[key]["name"], Vector2(0, 72), Ui.ACCENT if key == board_id else Ui.PANEL)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 26)
+		b.pressed.connect(show_leaderboard.bind(key))
+		tabs.add_child(b)
+	_content.add_child(tabs)
+	var today := Dates.today_utc()
+	var sub := {LB.DAILY: "今天（%s UTC）" % today, LB.STARS: "全部時間・主線＋推動模式", LB.STREAK: "全部時間・最長連續完成每日挑戰"}
+	_content.add_child(Ui.label(sub[board_id], 22, Ui.DIM))
+	var r: Dictionary = await Leaderboard.load_board(board_id, today if board_id == LB.DAILY else "")
+	if not is_inside_tree():
+		return
+	if not r["signed_in"]:
+		_content.add_child(Ui.label("登入 Google Play 遊戲以查看排名", 28, Ui.TEXT))
+		var si := Ui.button("登入", Vector2(0, 88), Ui.ACCENT)
+		si.pressed.connect(_sign_in_and_show.bind(board_id))
+		_content.add_child(si)
+		return
+	if not r["me"].is_empty():
+		_content.add_child(Ui.label("你的名次：第 %d 名（共 %d 人）" % [r["me"]["rank"], r["total"]], 26, Ui.ACCENT))
+	else:
+		_content.add_child(Ui.label("你還沒有成績" + ("，完成今天的每日挑戰就會上榜" if board_id == LB.DAILY else ""), 24, Ui.DIM))
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_content.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 6)
+	scroll.add_child(list)
+	var shown_me := false
+	for e in r["entries"]:
+		list.add_child(_lb_row(e, board_id))
+		shown_me = shown_me or e["me"]
+	if not shown_me and not r["me"].is_empty():
+		list.add_child(Ui.label("⋯", 24, Ui.DIM))
+		list.add_child(_lb_row({"rank": r["me"]["rank"], "name": "你", "score": r["me"]["score"], "me": true}, board_id))
+	if Leaderboard.is_mock():
+		_content.add_child(Ui.label("（電腦上的模擬排行榜：其他玩家是假資料）", 20, Ui.DIM))
+
+
+func _sign_in_and_show(board_id: String) -> void:
+	Leaderboard.sign_in()
+	show_leaderboard(board_id)
+
+
+func _lb_row(e: Dictionary, board_id: String) -> Control:
+	var p := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Ui.ACCENT.darkened(0.55) if e["me"] else Ui.BG2
+	sb.set_corner_radius_all(12)
+	sb.content_margin_left = 16
+	sb.content_margin_right = 16
+	sb.content_margin_top = 6
+	sb.content_margin_bottom = 6
+	p.add_theme_stylebox_override("panel", sb)
+	var row := HBoxContainer.new()
+	p.add_child(row)
+	var rk := Ui.label(str(e["rank"]), 24, Ui.ACCENT if int(e["rank"]) <= 3 else Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
+	rk.custom_minimum_size = Vector2(70, 40)
+	row.add_child(rk)
+	var nm := Ui.label(String(e["name"]), 24, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(nm)
+	var s := int(e["score"])
+	var txt := _comma(s)
+	if board_id == LB.STARS:
+		txt = "★ %d" % s
+	elif board_id == LB.STREAK:
+		txt = "%d 天" % s
+	row.add_child(Ui.label(txt, 24, Ui.TEXT, HORIZONTAL_ALIGNMENT_RIGHT))
+	return p
+
+
 func _clear() -> void:
+	_content.add_theme_constant_override("separation", 26)
 	for c in _content.get_children():
 		c.queue_free()
 
@@ -61,21 +264,31 @@ func show_main() -> void:
 	_content.add_child(how)
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(0, 20)
+	spacer.custom_minimum_size = Vector2(0, 0)
 	_content.add_child(spacer)
+	_content.add_theme_constant_override("separation", 14)
 	var n := LevelLib.count("a")
 	var cleared := 0
 	for i in range(1, n + 1):
 		if SaveData.is_cleared("a", i):
 			cleared += 1
+	var today := Dates.today_utc()
+	var rec := SaveData.store.daily_record(today)
+	var streak := SaveData.store.current_streak(today)
+	var daily_sub := ("今天已完成：%s 分" % _comma(int(rec["score"]))) if not rec.is_empty() else "今天的圖還沒拆！全世界同一關"
+	if streak > 0:
+		daily_sub += "　·　連續 %d 天" % streak
 	var entries := [
+		["每日挑戰" + ("　✓" if not rec.is_empty() else ""), daily_sub, show_daily, Ui.GOOD],
 		["主線關卡", "已過關 %d / %d　★ %d" % [cleared, n, SaveData.total_stars("a")], show_select.bind("a"), Ui.ACCENT],
 		["推動模式", "★ %d / %d" % [SaveData.total_stars("p"), LevelLib.count("p") * 3], show_select.bind("p"), Ui.PALETTE[3]],
 		["自己畫關卡", "畫一張像素圖，變成保證有解的關卡", show_custom, Ui.PALETTE[1]],
 		["圖鑑", "集滿主題系列可以領道具", show_gallery, Ui.PALETTE[2]],
+		["排行榜", "每日挑戰・總星數・連續天數", show_leaderboard.bind(LB.DAILY), Ui.PANEL],
 	]
 	for en in entries:
-		var btn := Ui.button(en[0], Vector2(0, 112), en[3])
-		btn.add_theme_font_size_override("font_size", 36)
+		var btn := Ui.button(en[0], Vector2(0, 92), en[3])
+		btn.add_theme_font_size_override("font_size", 32)
 		btn.pressed.connect(en[2])
 		_content.add_child(btn)
 		_content.add_child(Ui.label(en[1], 22, Ui.DIM))

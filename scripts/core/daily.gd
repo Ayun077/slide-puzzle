@@ -1,0 +1,92 @@
+extends RefCounted
+## 每日挑戰（純資料，不依賴 Node）
+##
+## - 同一天（UTC）全世界拿到完全相同的關卡：
+##   種子 = FNV-1a 64(「daily-v{像素圖生成器版本}-{YYYY-MM-DD}」)，從種子決定今天的圖與箭頭
+## - 每天難度相同（2026-11-22 開發者決定）：從 10 個候選中挑「貪婪玩家過關率」最接近 TARGET 的一個，
+##   且必須在 TARGET ± TOLERANCE 內並經解題器驗證有解；不合格就把種子 +1（換圖）重試，最多 50 次
+##   （所有玩家流程相同，結果仍一致；第 50 次不限範圍，確保一定有關卡）
+## - 每日挑戰不能用道具
+## - 計分（越大越好）：剩餘愛心 × 100,000 + (99,999 − 用時毫秒 / 100)，時間分最低 0
+##
+## 生成器或這裡的演算法改版時要升 VERSION 並保留舊版，否則同一天的關卡會因更新而改變。
+
+const APictures = preload("res://scripts/proto_a/a_pictures.gd")
+const PGen = preload("res://scripts/proto_a/a_picture_gen.gd")
+const ASolver = preload("res://scripts/proto_a/a_solver.gd")
+const ABoard = preload("res://scripts/proto_a/a_board.gd")
+const ACustom = preload("res://scripts/proto_a/a_custom.gd")
+
+const VERSION := 1
+const TARGET_GREEDY := 0.35
+const MAX_RETRY := 50
+const CANDIDATES := [[0.0, 3], [0.75, 3], [1.5, 3], [2.25, 3], [3.0, 3], [0.0, 4], [0.75, 4], [1.5, 4], [2.25, 4], [3.0, 4]]  # [tangle, max_buffer]
+const TOLERANCE := 0.15  # 過關率離目標超過這個範圍就換下一個種子（換圖），讓每天難度接近
+const MIN_MS_PER_STEP := 300  # 防作弊：每一步至少 0.3 秒
+
+
+static func seed_for(date: String) -> int:
+	return absi(ACustom.fnv1a("daily-v%d-%s" % [PGen.VERSION, date])) % 2000000000
+
+
+## 產生某天的每日挑戰；失敗（50 次都不合格）回傳空字典
+static func make(date: String) -> Dictionary:
+	var base_seed := seed_for(date)
+	for retry in MAX_RETRY:
+		var s := base_seed + retry
+		var pic: Dictionary = APictures.PICTURES[s % APictures.PICTURES.size()]
+		# 先依「貪婪過關率離目標多遠」排序候選，再依序用解題器驗證，第一個通過的就是今天的關卡
+		var cands := []
+		for k in CANDIDATES.size():
+			var c: Array = CANDIDATES[k]
+			var d := PGen.generate(pic, {"tangle": c[0], "max_buffer": c[1], "rule": "line"}, s * 8 + k)
+			if d.is_empty():
+				continue
+			var sv := ASolver.new()
+			sv.setup(d)
+			var rate := sv.greedy_win_rate(150, s * 8 + k)
+			cands.append([absf(rate - TARGET_GREEDY), k, rate, d])
+		cands.sort_custom(func(x, y): return x[0] < y[0] or (x[0] == y[0] and x[1] < y[1]))
+		var best := {}
+		var best_rate := 0.0
+		for c in cands:
+			if c[0] > TOLERANCE and retry < MAX_RETRY - 1:
+				break  # 這張圖今天做不到目標難度 → 換下一個種子
+			var sv := ASolver.new()
+			sv.setup(c[3])
+			if sv.solve(200000)["solvable"]:
+				best = c[3]
+				best_rate = c[2]
+				break
+		if not best.is_empty():
+			best["solution"] = best["construct_solution"]
+			best.erase("construct_solution")
+			best["mode"] = "daily"
+			best["date"] = date
+			best["daily_version"] = VERSION
+			best["daily_seed"] = s
+			best["retry"] = retry
+			best["greedy_win_rate"] = best_rate
+			return best
+	return {}
+
+
+## 盤面雜湊：用來比對「同一天產生的關卡完全相同」
+static func level_hash(level: Dictionary) -> int:
+	return ACustom.fnv1a(JSON.stringify([level["width"], level["height"], level["palette"], level["blocks"]]))
+
+
+static func score(hearts: int, ms: int) -> int:
+	return hearts * 100000 + maxi(0, 99999 - ms / 100)
+
+
+## 成績合理性：時間不能比「最短步數 × 0.3 秒」還快
+static func plausible(ms: int, steps: int) -> bool:
+	return ms >= steps * MIN_MS_PER_STEP
+
+
+## 分數拆回顯示用文字
+static func describe(score_value: int) -> String:
+	var hearts := score_value / 100000
+	var ms := (99999 - score_value % 100000) * 100
+	return "%d 顆愛心 · %d 分 %02d 秒" % [hearts, ms / 60000, (ms / 1000) % 60]

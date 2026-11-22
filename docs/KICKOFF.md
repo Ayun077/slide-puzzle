@@ -176,6 +176,8 @@ godot --headless --path . --script res://tests/run_tests.gd
 ## 進度紀錄
 | 日期 | 里程碑 | 完成內容 | 待開發者處理 |
 |---|---|---|---|
+| 2026-11-22 | 2（進行中） | 選定原型 A。像素圖關卡 20 關、一排式暫存區（連續 3 個同色才消）、放開才發射、撤銷／提示／暫存 +1、星級、每關每天 3 次、圖鑑主題系列、自己畫關卡＋分享代碼、推動模式 10 關；主畫面移除原型 B。說明見 docs/MILESTONE2.md | 主線尚未做到 100 關；第 21 關起的「從滑出那側進暫存區」待做 |
+| 2026-11-22 | 3（電腦上完成） | 每日挑戰（UTC 同關、固定難度、不能用道具、分數越大越好）、連續天數與 7 天獎勵、月曆；排行榜介面＋模擬版（每日／總星數／連續天數）；365 天預先生成報告。說明見 docs/MILESTONE3.md | 見下方「待開發者處理（里程碑 3）」 |
 | 2026-11-22 | 1 | 原型 A、B 各 20 關可用滑鼠完整遊玩（勝利／失敗／重來）；A：反向生成器（VERSION 1）＋DFS 解題器，20 關全數驗證有解，難度依「貪婪／隨機玩家過關率」排序（貪婪 100%→12.5%）；B：自動遊玩機器人估過關率排序（100%→15%）；無畫面測試 220 項全過（B 最大盤面連鎖最慢約 1.3 ms）；截圖各 5 張；開發環境為 Godot 4.7.2。說明見 `docs/MILESTONE1.md`，報告在 `docs/reports/` | ① 這台電腦沒有 Android SDK、JDK、Godot 匯出範本 → 尚未匯出 debug APK（見下方清單）② 試玩兩個原型並選定一個 |
 
 ### 待開發者處理（里程碑 1）
@@ -187,3 +189,15 @@ godot --headless --path . --script res://tests/run_tests.gd
    - 在 編輯器設定 → 匯出 → Android 填入 Java SDK 路徑與 Android SDK 路徑（目前設定的 `C:\Users\USER\AppData\Local/Android/Sdk` 不存在）
    - 完成後告訴我，我會用 `export_presets.cfg` 裡的「Android Debug APK」預設匯出
 3. `export_presets.cfg` 的套件名稱暫定 `com.puzzleproto.game`，正式名稱確定後要改（上架後就不能改）。
+
+### 待開發者處理（里程碑 3）
+畫面與規則都在電腦上用模擬排行榜做完了，確定沒問題後再依序處理：
+1. **決定正式名稱與套件名稱**（`com.xxx.xxx`，上架後不能改），我改 `export_presets.cfg`
+2. **Play Console 建立遊戲**，啟用 Play 遊戲服務
+3. **產生上傳金鑰**（keystore），在 Google Cloud 建立 OAuth 用戶端，填入金鑰的 SHA-1 指紋（debug 金鑰和正式金鑰的指紋不同，兩個都要加）
+4. **在 Play Console 建立 3 個排行榜**，排序全部設定為「分數越大越好」，把 ID 填進 `config/leaderboards.cfg`：
+   - `daily` 每日挑戰（分數 = 剩餘愛心 × 100,000 + (99,999 − 用時毫秒 / 100)）
+   - `stars` 總星數（主線＋推動模式）
+   - `streak` 最長連續天數
+5. **把自己加入測試人員**，才能在發布前測試登入
+6. 完成 1～5 後告訴我：我安裝 PGS 外掛、接上 `scripts/core/play_games_leaderboard.gd`，再請你在手機上試一次登入與上傳
