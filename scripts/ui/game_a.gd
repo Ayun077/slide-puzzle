@@ -528,6 +528,7 @@ func _draw_buffer() -> void:
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = Ui.BG2
 		sb.set_corner_radius_all(20)
+		sb.shadow_color = Color(0.3, 0.18, 0.06, 0.0)
 		sb.border_color = Ui.DANGER if (_shown_buffer.size() >= cap - 1 and k == cap - 1) else (Ui.ACCENT if k >= ABoard.BUFFER_SIZE else Ui.PANEL)
 		sb.set_border_width_all(3)
 		ci.draw_style_box(sb, r)
@@ -535,10 +536,7 @@ func _draw_buffer() -> void:
 			var pr := r.grow(-8)
 			if k in _flash_slots:
 				pr = r.grow(2)
-			var tile := StyleBoxFlat.new()
-			tile.bg_color = Color.WHITE if k in _flash_slots else _col(int(_shown_buffer[k]))
-			tile.set_corner_radius_all(16)
-			ci.draw_style_box(tile, pr)
+			ABoardView.draw_block(ci, pr, Color("#fffbe8") if k in _flash_slots else _col(int(_shown_buffer[k])), -1)
 
 
 # ---------- 結束 ----------
@@ -569,6 +567,7 @@ func _check_end() -> void:
 			var rows: Array = level["picture"]["rows"]
 			var px := floorf(280.0 / maxf(rows.size(), String(rows[0]).length()))
 			pic = PictureView.make(rows, px)
+			pic.framed = true
 			pic.reveal = 0.0
 			var tw := pic.create_tween()
 			tw.tween_method(pic.set_reveal, 0.0, 1.0, 0.6).set_delay(0.15)
@@ -638,6 +637,7 @@ func _daily_win() -> void:
 	if level.has("picture"):
 		var rows: Array = level["picture"]["rows"]
 		pic = PictureView.make(rows, floorf(220.0 / maxf(rows.size(), String(rows[0]).length())))
+		pic.framed = true
 	_overlay = Ui.overlay(self, "完成每日挑戰！", "\n".join(lines), Ui.GOOD,
 		[["查看排行榜", _to_leaderboard, Ui.ACCENT]] + ([["再玩一次（練習，剩 %d 次）" % _daily_left(), request_start]] if _daily_left() > 0 else []) + [["返回", _to_menu]], pic)
 

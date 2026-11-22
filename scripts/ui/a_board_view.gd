@@ -47,10 +47,10 @@ func color_of(i: int) -> Color:
 func _draw() -> void:
 	if board == null:
 		return
-	draw_rect(Rect2(Vector2(-12, -12), size + Vector2(24, 24)), Ui.BG2)
+	draw_tray(self, Rect2(Vector2.ZERO, size))
 	for y in board.height:
 		for x in board.width:
-			draw_circle(cell_rect(Vector2i(x, y)).get_center(), cell * 0.06, Ui.PANEL)
+			draw_circle(cell_rect(Vector2i(x, y)).get_center(), cell * 0.07, Ui.WOOD.darkened(0.12))
 	if pressed_block >= 0 and board.is_alive(pressed_block):
 		_draw_path(pressed_block)
 	for i in board.block_count():
@@ -75,7 +75,7 @@ func _draw_path(i: int) -> void:
 	while Rect2(Vector2.ZERO, size).has_point(to + v * cell):
 		to += v * cell
 	to += v * cell * 0.5
-	var col := Color(1, 1, 1, 0.35)
+	var col := Color(1, 0.97, 0.9, 0.7)
 	var dist := from.distance_to(to)
 	var s := cell * 0.5
 	while s < dist:
@@ -83,25 +83,62 @@ func _draw_path(i: int) -> void:
 		s += cell * 0.33
 
 
+## 木頭托盤：深色外框＋淺色內盤＋柔和陰影
+static func draw_tray(ci: CanvasItem, inner: Rect2) -> void:
+	var outer := StyleBoxFlat.new()
+	outer.bg_color = Ui.WOOD
+	outer.set_corner_radius_all(26)
+	outer.border_color = Ui.WOOD_DARK
+	outer.set_border_width_all(4)
+	outer.border_width_bottom = 9
+	outer.shadow_color = Color(0.3, 0.18, 0.06, 0.22)
+	outer.shadow_size = 12
+	outer.shadow_offset = Vector2(0, 6)
+	ci.draw_style_box(outer, inner.grow(18))
+	var bed := StyleBoxFlat.new()
+	bed.bg_color = Ui.WOOD_LIGHT
+	bed.set_corner_radius_all(16)
+	bed.border_color = Ui.WOOD.darkened(0.05)
+	bed.set_border_width_all(2)
+	ci.draw_style_box(bed, inner.grow(6))
+
+
+## 小木塊：底部厚邊（立體感）、上緣一道亮光、柔和陰影。d < 0 時不畫箭頭（暫存區用）
 static func draw_block(ci: CanvasItem, r: Rect2, col: Color, d: int, highlight: bool = false) -> void:
+	var s := r.size.x
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = col
-	sb.set_corner_radius_all(int(r.size.x * 0.2))
-	sb.shadow_color = col.darkened(0.45)
-	sb.shadow_offset = Vector2(0, r.size.y * 0.06)
-	if highlight:
-		sb.border_color = Color.WHITE
-		sb.set_border_width_all(maxi(3, int(r.size.x * 0.05)))
+	sb.set_corner_radius_all(int(s * 0.2))
+	sb.border_color = col.darkened(0.28)
+	sb.set_border_width_all(maxi(1, int(s * 0.02)))
+	sb.border_width_bottom = maxi(3, int(s * 0.09))
+	sb.shadow_color = Color(0.28, 0.16, 0.05, 0.3)
+	sb.shadow_size = maxi(2, int(s * 0.04))
+	sb.shadow_offset = Vector2(0, s * 0.05)
+	sb.anti_aliasing = true
 	ci.draw_style_box(sb, r)
-	# 箭頭：淺色方塊用深色箭頭，深色方塊用白色箭頭
-	var c := r.get_center()
+	# 上緣亮光
+	var hi := StyleBoxFlat.new()
+	hi.bg_color = Color(1, 1, 1, 0.28)
+	hi.set_corner_radius_all(int(s * 0.08))
+	ci.draw_style_box(hi, Rect2(r.position + Vector2(s * 0.14, s * 0.08), Vector2(s * 0.72, s * 0.1)))
+	if highlight:
+		var hl := StyleBoxFlat.new()
+		hl.bg_color = Color(0, 0, 0, 0)
+		hl.border_color = Color("#fff3c8")
+		hl.set_border_width_all(maxi(3, int(s * 0.06)))
+		hl.set_corner_radius_all(int(s * 0.22))
+		ci.draw_style_box(hl, r.grow(s * 0.03))
+	if d < 0:
+		return
+	# 箭頭：淺色方塊用深咖啡箭頭，深色方塊用白色箭頭
+	var c := r.get_center() - Vector2(0, s * 0.02)
 	var v := Vector2(ABoard.DIRS[d])
 	var p := Vector2(-v.y, v.x)
-	var s := r.size.x
 	var tip := c + v * s * 0.3
 	var base := c + v * s * 0.02
 	var tail := c - v * s * 0.28
-	var ink := Color(0.16, 0.18, 0.24, 0.85) if col.get_luminance() > 0.62 else Color(1, 1, 1, 0.95)
+	var ink := Color(0.3, 0.19, 0.08, 0.8) if col.get_luminance() > 0.6 else Color(1, 0.99, 0.96, 0.96)
 	ci.draw_line(tail, base, ink, s * 0.12, true)
 	ci.draw_colored_polygon(PackedVector2Array([tip, base + p * s * 0.22, base - p * s * 0.22]), ink)
 

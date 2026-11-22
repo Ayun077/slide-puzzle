@@ -226,7 +226,7 @@ func _sign_in_and_show(board_id: String) -> void:
 func _lb_row(e: Dictionary, board_id: String) -> Control:
 	var p := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Ui.ACCENT.darkened(0.55) if e["me"] else Ui.BG2
+	sb.bg_color = Ui.ACCENT.lightened(0.55) if e["me"] else Ui.PANEL
 	sb.set_corner_radius_all(12)
 	sb.content_margin_left = 16
 	sb.content_margin_right = 16
@@ -257,41 +257,103 @@ func _clear() -> void:
 
 func show_main() -> void:
 	_clear()
-	_content.add_child(Ui.label("puzzle-proto", 64, Ui.TEXT))
-	_content.add_child(Ui.label("（正式名稱待定）· 里程碑 2", 24, Ui.DIM))
-	var how := Ui.label("點方塊讓它沿箭頭滑出，依序排進下方暫存區，\n連續 3 個同色才消除。把整張像素圖拆完！", 24, Ui.DIM)
-	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_content.add_child(how)
-	var spacer := Control.new()
-	spacer.custom_minimum_size = Vector2(0, 20)
-	spacer.custom_minimum_size = Vector2(0, 0)
-	_content.add_child(spacer)
-	_content.add_theme_constant_override("separation", 14)
+	_content.add_theme_constant_override("separation", 22)
+	_content.add_child(Ui.label("puzzle-proto", 60, Ui.TEXT))
+	_content.add_child(Ui.label("拆開一張張像素圖　·　正式名稱待定", 22, Ui.DIM))
+	_content.add_child(_daily_card())
 	var n := LevelLib.count("a")
 	var cleared := 0
 	for i in range(1, n + 1):
 		if SaveData.is_cleared("a", i):
 			cleared += 1
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 18)
+	grid.add_theme_constant_override("v_separation", 18)
+	grid.add_child(_tile("主線關卡", "%d / %d 關　★ %d" % [cleared, n, SaveData.total_stars("a")], Ui.ACCENT, show_select.bind("a"), "blocks"))
+	grid.add_child(_tile("推動模式", "★ %d / %d" % [SaveData.total_stars("p"), LevelLib.count("p") * 3], Ui.PALETTE[3], show_select.bind("p"), "push"))
+	grid.add_child(_tile("自己畫關卡", "%d 個作品" % SaveData.store.data["custom"].size(), Ui.PALETTE[1], show_custom, "brush"))
+	grid.add_child(_tile("圖鑑", "%d / %d 張" % [cleared, n], Ui.PALETTE[2], show_gallery, "book"))
+	_content.add_child(grid)
+	var lb := Ui.button("排行榜", Vector2(0, 96))
+	lb.pressed.connect(show_leaderboard.bind(LB.DAILY))
+	_content.add_child(lb)
+
+
+## 每日挑戰大卡片：左邊日曆紙、右邊狀態；整張可以點
+func _daily_card() -> Control:
 	var today := Dates.today_utc()
 	var rec := SaveData.store.daily_record(today)
+	var left := SaveData.store.daily_tries_left(today)
 	var streak := SaveData.store.current_streak(today)
-	var daily_sub := ("今天已完成：%s 分" % _comma(int(rec["score"]))) if not rec.is_empty() else "今天的圖還沒拆！全世界同一關"
-	if streak > 0:
-		daily_sub += "　·　連續 %d 天" % streak
-	var entries := [
-		["每日挑戰" + ("　✓" if not rec.is_empty() else ""), daily_sub, show_daily, Ui.GOOD],
-		["主線關卡", "已過關 %d / %d　★ %d" % [cleared, n, SaveData.total_stars("a")], show_select.bind("a"), Ui.ACCENT],
-		["推動模式", "★ %d / %d" % [SaveData.total_stars("p"), LevelLib.count("p") * 3], show_select.bind("p"), Ui.PALETTE[3]],
-		["自己畫關卡", "畫一張像素圖，變成保證有解的關卡", show_custom, Ui.PALETTE[1]],
-		["圖鑑", "集滿主題系列可以領道具", show_gallery, Ui.PALETTE[2]],
-		["排行榜", "每日挑戰・總星數", show_leaderboard.bind(LB.DAILY), Ui.PANEL],
+	var btn := Button.new()
+	btn.custom_minimum_size = Vector2(0, 240)
+	for st in ["normal", "hover", "pressed", "disabled"]:
+		var sb := Ui._key(Color("#fff3dc"), st)
+		sb.border_color = Ui.ACCENT
+		btn.add_theme_stylebox_override(st, sb)
+	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	btn.pressed.connect(show_daily)
+	Ui._add_press_feel(btn)
+	var row := HBoxContainer.new()
+	row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	row.offset_left = 26
+	row.offset_right = -26
+	row.offset_top = 18
+	row.offset_bottom = -22
+	row.add_theme_constant_override("separation", 22)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	btn.add_child(row)
+	var cal: Control = load("res://scripts/ui/icon_view.gd").new()
+	cal.kind = "calendar"
+	cal.text = str(int(today.substr(8)))
+	cal.sub = "%d 月" % int(today.substr(5, 2))
+	cal.custom_minimum_size = Vector2(150, 160)
+	cal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(cal)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 4)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(v)
+	var lines := [
+		[("每日挑戰　✓" if not rec.is_empty() else "每日挑戰"), 36, Ui.TEXT],
+		[("今天 %s 分" % _comma(int(rec["score"]))) if not rec.is_empty() else "全世界同一張圖，今天拆了嗎？", 22, Ui.GOOD if not rec.is_empty() else Ui.DIM],
+		["今天剩 " + "●".repeat(left) + "○".repeat(SaveData.DAILY_TRIES - left), 22, Ui.ACCENT],
+		[("連續 %d 天" % streak) if streak > 0 else "連續完成 7 天送道具", 22, Ui.DIM],
 	]
-	for en in entries:
-		var btn := Ui.button(en[0], Vector2(0, 92), en[3])
-		btn.add_theme_font_size_override("font_size", 32)
-		btn.pressed.connect(en[2])
-		_content.add_child(btn)
-		_content.add_child(Ui.label(en[1], 22, Ui.DIM))
+	for ln in lines:
+		var l := Ui.label(ln[0], ln[1], ln[2], HORIZONTAL_ALIGNMENT_LEFT)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(l)
+	return btn
+
+
+## 入口磚：彩色實體按鍵，上方小圖示、標題、副標
+func _tile(title: String, sub: String, color: Color, cb: Callable, icon: String) -> Control:
+	var b := Ui.button("", Vector2(0, 230), color)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.pressed.connect(cb)
+	var v := VBoxContainer.new()
+	v.set_anchors_preset(Control.PRESET_FULL_RECT)
+	v.offset_top = 14
+	v.offset_bottom = -18
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 2)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(v)
+	var ic: Control = load("res://scripts/ui/icon_view.gd").new()
+	ic.kind = icon
+	ic.custom_minimum_size = Vector2(0, 84)
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(ic)
+	var ink := Ui.ink_for(color)
+	for spec in [[title, 32], [sub, 20]]:
+		var l := Ui.label(spec[0], spec[1], ink if spec[1] > 24 else Color(ink, 0.85))
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(l)
+	return b
 
 func show_select(proto: String) -> void:
 	_clear()

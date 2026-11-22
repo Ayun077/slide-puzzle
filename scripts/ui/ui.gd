@@ -1,24 +1,31 @@
 extends RefCounted
 ## 共用 UI：主題、配色、安全區域、常用元件（全部程式繪製，不使用外部素材）
+##
+## 風格：溫暖手作風（2026-11-22 開發者選定）——奶油色紙張底、木頭托盤、像小木塊的方塊、
+## 按鈕底部有厚邊像實體按鍵，按下會往下沉並微縮。
 
 const PALETTE: Array[Color] = [
-	Color("#ef6f5e"),  # 珊瑚紅
-	Color("#3fb6a8"),  # 青綠
-	Color("#f4c542"),  # 金黃
-	Color("#7d6bd6"),  # 紫
-	Color("#5aa9e6"),  # 天藍
-	Color("#8cc152"),  # 草綠
-	Color("#f08ac0"),  # 粉
-	Color("#b0784a"),  # 棕
+	Color("#e8735a"),  # 珊瑚紅
+	Color("#4fa89b"),  # 青綠
+	Color("#e8b84a"),  # 芥末黃
+	Color("#8e7cc3"),  # 紫
+	Color("#6baed6"),  # 天藍
+	Color("#8dbf5a"),  # 葉綠
+	Color("#e89ab8"),  # 粉
+	Color("#a8754a"),  # 木頭棕
 ]
-const BG := Color("#1c2130")
-const BG2 := Color("#262d40")
-const PANEL := Color("#323a52")
-const TEXT := Color("#f3f4f8")
-const DIM := Color("#9aa3bd")
-const ACCENT := Color("#ffb347")
-const DANGER := Color("#ff5d6c")
-const GOOD := Color("#62d39a")
+const BG := Color("#f4ead5")       # 紙張底色
+const BG2 := Color("#eadbbd")      # 凹下去的區塊（暫存區格子、卡片內底）
+const PANEL := Color("#fff9ee")    # 一般按鈕、卡片
+const TEXT := Color("#4a3420")     # 深咖啡字
+const DIM := Color("#8a7255")      # 次要文字
+const ACCENT := Color("#e8823a")   # 主要按鈕（暖橘）
+const DANGER := Color("#d9534f")
+const GOOD := Color("#5baa5a")
+const LINE := Color("#dcc6a0")     # 卡片邊線
+const WOOD := Color("#c99b67")     # 盤面木頭托盤
+const WOOD_DARK := Color("#9c7044")
+const WOOD_LIGHT := Color("#d9b386")
 
 static var _theme: Theme
 static var _font: Font
@@ -31,9 +38,14 @@ static func font() -> Font:
 			"Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", "PingFang TC",
 			"Heiti TC", "Source Han Sans TC", "Droid Sans Fallback", "sans-serif",
 		])
-		f.font_weight = 600
+		f.font_weight = 700
 		_font = f
 	return _font
+
+
+## 按鈕／卡片上的字色：淺色底用深咖啡、深色底用白色
+static func ink_for(c: Color) -> Color:
+	return TEXT if c.get_luminance() > 0.6 else Color("#fffaf0")
 
 
 static func theme() -> Theme:
@@ -42,15 +54,35 @@ static func theme() -> Theme:
 	var t := Theme.new()
 	t.default_font = font()
 	t.default_font_size = 30
-	t.set_stylebox("normal", "Button", _box(PANEL))
-	t.set_stylebox("hover", "Button", _box(PANEL.lightened(0.12)))
-	t.set_stylebox("pressed", "Button", _box(PANEL.darkened(0.2)))
-	t.set_stylebox("disabled", "Button", _box(PANEL.darkened(0.35)))
+	for st in ["normal", "hover", "pressed", "disabled"]:
+		t.set_stylebox(st, "Button", _key(PANEL, st))
 	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		t.set_color(c, "Button", TEXT)
 	t.set_color("font_disabled_color", "Button", DIM)
 	t.set_color("font_color", "Label", TEXT)
+	# 輸入框：紙片樣式
+	var le := _box(PANEL, 16)
+	le.border_color = LINE
+	le.set_border_width_all(3)
+	t.set_stylebox("normal", "LineEdit", le)
+	t.set_stylebox("focus", "LineEdit", le)
+	t.set_stylebox("read_only", "LineEdit", le)
+	t.set_color("font_color", "LineEdit", TEXT)
+	t.set_color("font_placeholder_color", "LineEdit", DIM)
+	t.set_color("font_uneditable_color", "LineEdit", TEXT)
+	t.set_color("default_color", "RichTextLabel", TEXT)
+	# 捲軸細一點、木頭色
+	var grab := StyleBoxFlat.new()
+	grab.bg_color = WOOD
+	grab.set_corner_radius_all(6)
+	t.set_stylebox("grabber", "VScrollBar", grab)
+	t.set_stylebox("grabber_highlight", "VScrollBar", grab)
+	t.set_stylebox("grabber_pressed", "VScrollBar", grab)
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color(0, 0, 0, 0.05)
+	track.set_corner_radius_all(6)
+	t.set_stylebox("scroll", "VScrollBar", track)
 	_theme = t
 	return t
 
@@ -66,18 +98,50 @@ static func _box(c: Color, radius: int = 18) -> StyleBoxFlat:
 	return sb
 
 
+## 實體按鍵樣式：底部厚邊（較深色），按下時厚邊變薄、內容往下沉
+static func _key(c: Color, state: String) -> StyleBoxFlat:
+	var face := c
+	if state == "hover":
+		face = c.lightened(0.06)
+	elif state == "disabled":
+		face = c.lerp(BG2, 0.6)
+	var sb := _box(face, 22)
+	var edge := c.darkened(0.28) if c.get_luminance() < 0.8 else LINE.darkened(0.12)
+	sb.border_color = edge
+	sb.border_width_left = 2
+	sb.border_width_right = 2
+	sb.border_width_top = 2
+	sb.border_width_bottom = 2 if state == "pressed" else 7
+	if state == "pressed":
+		sb.content_margin_top = 17
+		sb.content_margin_bottom = 7
+	sb.shadow_color = Color(0.35, 0.22, 0.08, 0.10 if state != "pressed" else 0.05)
+	sb.shadow_size = 6
+	sb.shadow_offset = Vector2(0, 4)
+	sb.anti_aliasing = true
+	return sb
+
+
 static func button(text: String, min_size: Vector2 = Vector2(0, 84), color: Color = PANEL) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = min_size
 	if color != PANEL:
-		b.add_theme_stylebox_override("normal", _box(color))
-		b.add_theme_stylebox_override("hover", _box(color.lightened(0.1)))
-		b.add_theme_stylebox_override("pressed", _box(color.darkened(0.2)))
-		b.add_theme_color_override("font_color", BG)
-		b.add_theme_color_override("font_hover_color", BG)
-		b.add_theme_color_override("font_pressed_color", BG)
+		for st in ["normal", "hover", "pressed", "disabled"]:
+			b.add_theme_stylebox_override(st, _key(color, st))
+		var ink := ink_for(color)
+		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			b.add_theme_color_override(c, ink)
+	_add_press_feel(b)
 	return b
+
+
+## 按下微縮、放開彈回
+static func _add_press_feel(b: Control) -> void:
+	b.resized.connect(func(): b.pivot_offset = b.size * 0.5)
+	if b is BaseButton:
+		b.button_down.connect(func(): b.create_tween().tween_property(b, "scale", Vector2(0.96, 0.96), 0.06))
+		b.button_up.connect(func(): b.create_tween().tween_property(b, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
 
 
 static func label(text: String, size: int = 30, color: Color = TEXT, align: int = HORIZONTAL_ALIGNMENT_CENTER) -> Label:
@@ -88,6 +152,21 @@ static func label(text: String, size: int = 30, color: Color = TEXT, align: int 
 	l.horizontal_alignment = align
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return l
+
+
+## 紙卡片（奶油底、細邊線、柔和陰影）
+static func card_style(color: Color = PANEL, radius: int = 24) -> StyleBoxFlat:
+	var sb := _box(color, radius)
+	sb.border_color = LINE
+	sb.set_border_width_all(3)
+	sb.shadow_color = Color(0.35, 0.22, 0.08, 0.12)
+	sb.shadow_size = 10
+	sb.shadow_offset = Vector2(0, 5)
+	sb.content_margin_left = 24
+	sb.content_margin_right = 24
+	sb.content_margin_top = 20
+	sb.content_margin_bottom = 20
+	return sb
 
 
 ## 安全區域（瀏海、底部手勢列），回傳 Vector2(上, 下) 以畫面座標計
@@ -102,9 +181,9 @@ static func safe_insets(ctrl: Control) -> Vector2:
 	return Vector2(maxf(0.0, safe.position.y * scale), maxf(0.0, (win.y - safe.end.y) * scale))
 
 
-static func background(parent: Control) -> ColorRect:
-	var bg := ColorRect.new()
-	bg.color = BG
+## 紙張背景（奶油色＋細小纖維點，固定種子所以每次都一樣）
+static func background(parent: Control) -> Control:
+	var bg: Control = load("res://scripts/ui/paper_bg.gd").new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(bg)
@@ -114,7 +193,7 @@ static func background(parent: Control) -> ColorRect:
 ## 勝利 / 失敗彈窗。buttons: [[文字, Callable, 顏色], ...]
 static func overlay(parent: Control, title: String, body: String, title_color: Color, buttons: Array, extra: Control = null) -> Control:
 	var root := ColorRect.new()
-	root.color = Color(0, 0, 0, 0.62)
+	root.color = Color(0.25, 0.16, 0.06, 0.45)
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_STOP
 	parent.add_child(root)
@@ -122,43 +201,47 @@ static func overlay(parent: Control, title: String, body: String, title_color: C
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(center)
 	var panel := PanelContainer.new()
-	var pb := _box(BG2, 28)
+	var pb := card_style(PANEL, 32)
 	pb.content_margin_left = 36
 	pb.content_margin_right = 36
-	pb.content_margin_top = 36
-	pb.content_margin_bottom = 36
+	pb.content_margin_top = 32
+	pb.content_margin_bottom = 32
 	panel.add_theme_stylebox_override("panel", pb)
-	panel.custom_minimum_size = Vector2(560, 0)
+	panel.custom_minimum_size = Vector2(580, 0)
 	center.add_child(panel)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 22)
+	v.add_theme_constant_override("separation", 20)
 	panel.add_child(v)
-	v.add_child(label(title, 56, title_color))
+	v.add_child(label(title, 52, title_color))
 	if extra:
 		var cc := CenterContainer.new()
 		cc.add_child(extra)
 		v.add_child(cc)
 	if body != "":
-		var b := label(body, 28, DIM)
+		var b := label(body, 27, DIM)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		v.add_child(b)
 	for spec in buttons:
 		var btn := button(String(spec[0]), Vector2(0, 88), spec[2] if spec.size() > 2 else PANEL)
 		btn.pressed.connect(spec[1])
 		v.add_child(btn)
+	# 彈出：淡入＋卡片從小彈到原尺寸
 	root.modulate.a = 0.0
-	var tw := root.create_tween()
-	tw.tween_property(root, "modulate:a", 1.0, 0.2)
+	panel.pivot_offset = Vector2(290, 200)
+	panel.scale = Vector2(0.9, 0.9)
+	var tw := root.create_tween().set_parallel(true)
+	tw.tween_property(root, "modulate:a", 1.0, 0.18)
+	tw.tween_property(panel, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	return root
 
 
 ## 畫面中央偏上短暫顯示一行提示文字
 static func toast(parent: Control, text: String, seconds: float = 2.0) -> void:
 	var panel := PanelContainer.new()
-	var sb := _box(Color(0.08, 0.09, 0.13, 0.92), 20)
+	var sb := _box(Color(0.29, 0.2, 0.12, 0.92), 20)
 	panel.add_theme_stylebox_override("panel", sb)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var l := label(text, 26, TEXT)
+	var l := label(text, 26, Color("#fff6e6"))
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size = Vector2(minf(560.0, parent.size.x - 80), 0)
 	panel.add_child(l)
