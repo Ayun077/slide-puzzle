@@ -494,17 +494,26 @@ func _test_a_levels() -> void:
 		check(_replay_a(lv, r["solution"]), "第 %d 關解題器的解重播過關" % i)
 		check(_replay_a(lv, lv.get("solution", [])), "第 %d 關檔案內附的解重播過關" % i)
 		check(_matches_picture(lv), "第 %d 關方塊與像素圖一致" % i)
-		check(String(lv.get("buffer_rule", "")) == ("line" if i <= 20 else "side"), "第 %d 關的暫存區規則（1～20 一排、21 起從哪邊進）" % i)
+		check(String(lv.get("buffer_rule", "")) == ("line" if i < 25 else "side"), "第 %d 關的暫存區規則（1～24 一排、25 起從哪邊進）" % i)
 		for bl in lv["blocks"]:
 			if bl.size() > 4:
 				kinds_seen[int(bl[4])] = true
-		if i == 23 or i == 30:
+		if i == 5 or i == 30:
 			var locks := 0
 			for bl in lv["blocks"]:
 				if bl.size() > 4 and int(bl[4]) == ABoard.Kind.LOCK:
 					locks += 1
 			check(locks >= 1, "第 %d 關有鎖（%d 個）" % [i, locks])
 		check(String(lv["picture"]["id"]) == String(APictures.PICTURES[i - 1]["id"]), "第 %d 關使用第 %d 張圖" % [i, i])
+	var intro_at := {5: "lock", 10: "question", 15: "rainbow", 20: "rotator", 25: "side"}
+	for lvn in intro_at:
+		check(String(LevelLib.load_level("a", lvn).get("intro", "")) == intro_at[lvn], "第 %d 關登場新規則「%s」" % [lvn, intro_at[lvn]])
+	for lvn in range(1, 5):
+		var plain := true
+		for bl in LevelLib.load_level("a", lvn)["blocks"]:
+			if bl.size() > 4 and int(bl[4]) != 0:
+				plain = false
+		check(plain, "第 %d 關沒有特殊方塊" % lvn)
 	for k in [ABoard.Kind.KEY, ABoard.Kind.LOCK, ABoard.Kind.QUESTION, ABoard.Kind.ROTATOR, ABoard.Kind.RAINBOW]:
 		check(kinds_seen.has(k), "主線裡出現了特殊方塊種類 %d" % k)
 

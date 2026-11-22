@@ -357,8 +357,8 @@
 			6,
 			2,
 			1,
-			1,
-			2
+			0,
+			0
 		],
 		[
 			1,
@@ -405,8 +405,8 @@
 			7,
 			1,
 			2,
-			2,
-			2
+			0,
+			0
 		],
 		[
 			2,
@@ -496,7 +496,7 @@
 		48
 	],
 	"features": {
-		"locks": 2
+		"locks": 1
 	},
 	"id": 26,
 	"rhythm": "一般",
@@ -504,8 +504,8 @@
 	"intro": "",
 	"metrics": {
 		"steps": 51,
-		"target_greedy": 0.31,
-		"greedy_win_rate": 0.232,
+		"target_greedy": 0.29,
+		"greedy_win_rate": 0.251,
 		"random_win_rate": 0.0,
 		"avg_choices": 7.18,
 		"traps": 15906,

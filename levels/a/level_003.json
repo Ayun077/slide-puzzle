@@ -176,8 +176,6 @@
 		"max_buffer": 4,
 		"rule": "line"
 	},
-	"id": 3,
-	"rhythm": "一般",
 	"solution": [
 		20,
 		12,
@@ -204,15 +202,19 @@
 		18,
 		22
 	],
+	"id": 3,
+	"rhythm": "一般",
+	"chapter": 1,
+	"intro": "",
 	"metrics": {
 		"steps": 24,
 		"target_greedy": 0.69,
 		"greedy_win_rate": 0.723,
 		"random_win_rate": 0.0,
 		"avg_choices": 5.38,
-		"traps": 38238,
-		"states": 65124,
-		"traps_complete": true,
+		"traps": 35805,
+		"states": 60006,
+		"traps_complete": false,
 		"solver_nodes": 24
 	}
 }

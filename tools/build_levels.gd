@@ -63,7 +63,7 @@ static func a_target(level_no: int) -> float:
 	elif level_no <= 20:
 		base = 0.30 - 0.18 * float(level_no - 11) / 9.0
 	elif level_no <= 30:
-		base = 0.45 - 0.25 * float(level_no - 21) / 9.0  # 第 3 章：新規則，先放鬆一點再加難
+		base = 0.42 - 0.24 * float(level_no - 21) / 9.0  # 第 3 章（第 25 關起換成從哪邊進）
 	else:
 		base = 0.38 - 0.22 * float(level_no - 31) / 9.0
 	if a_intro(level_no) != "":
@@ -75,38 +75,35 @@ static func a_target(level_no: int) -> float:
 	return clampf(base, 0.05, 1.0)
 
 
-## 第 21 關起每關要加的新元素（章節 3：從哪邊進＋鎖；章節 4：問號、轉向、彩虹）
+## 每關要加的新元素（2026-11-23 開發者要求：從第 5 關開始每 5 關登場一個新規則，之後的關卡繼續混合出現）
+##   5 鎖與鑰匙、10 問號、15 彩虹、20 轉向箭頭、25 從哪邊進暫存區
+const A_FEATURES := {
+	5: {"locks": 1}, 6: {"locks": 1}, 7: {"locks": 1}, 8: {"locks": 2}, 9: {"locks": 1},
+	10: {"questions": 2}, 11: {"questions": 2, "locks": 1}, 12: {"questions": 3}, 13: {"questions": 2, "locks": 1}, 14: {"questions": 3, "locks": 1},
+	15: {"rainbow": true}, 16: {"rainbow": true, "locks": 1}, 17: {"questions": 3, "locks": 2}, 18: {"rainbow": true, "questions": 2, "locks": 2}, 19: {"rainbow": true, "questions": 2},
+	20: {"rotators": 1}, 21: {"rotators": 1, "locks": 1}, 22: {"rotators": 2, "questions": 2}, 23: {"rotators": 2, "rainbow": true}, 24: {"rotators": 2, "locks": 2, "questions": 2},
+	26: {"locks": 1}, 27: {"questions": 2}, 28: {"rotators": 1, "locks": 2}, 29: {"rainbow": true}, 30: {"locks": 2, "rotators": 2, "questions": 2},
+	31: {"questions": 2, "rainbow": true}, 32: {"rotators": 2}, 33: {"locks": 2, "questions": 2}, 34: {"rotators": 2, "rainbow": true}, 35: {"locks": 2, "rotators": 1, "questions": 2},
+	36: {"questions": 3, "rainbow": true}, 37: {"locks": 3, "rotators": 1}, 38: {"locks": 2, "rotators": 2, "questions": 2}, 39: {"rainbow": true, "questions": 2}, 40: {"rainbow": true, "rotators": 2, "questions": 3, "locks": 2},
+}
+const A_SIDE_FROM := 25  # 這一關起暫存區改為「從哪邊滑出就從哪邊進」
+
+
 static func a_features(level_no: int) -> Dictionary:
-	var f := {}
-	match level_no:
-		23, 24, 29: f = {"locks": 1}
-		25, 26, 27: f = {"locks": 2}
-		28, 30: f = {"locks": 3}
-		31: f = {"questions": 2}
-		32: f = {"questions": 3}
-		33: f = {"questions": 3, "locks": 1}
-		34: f = {"rotators": 1}
-		35: f = {"rotators": 2}
-		36: f = {"rotators": 2, "questions": 2}
-		37: f = {"rainbow": true}
-		38: f = {"rainbow": true, "rotators": 2, "locks": 2}
-		39: f = {"rainbow": true, "questions": 2}
-		40: f = {"rainbow": true, "rotators": 2, "questions": 3, "locks": 2}
-	return f
+	return A_FEATURES.get(level_no, {})
 
 
 ## 新元素第一次出現的關卡（遊戲會在開局顯示教學卡）
 static func a_intro(level_no: int) -> String:
 	match level_no:
-		21: return "side"
-		23: return "lock"
-		31: return "question"
-		34: return "rotator"
-		37: return "rainbow"
+		5: return "lock"
+		10: return "question"
+		15: return "rainbow"
+		20: return "rotator"
+		25: return "side"
 	return ""
 
-
-## 第 21 關之後：用一排規則生成 → 換成「從哪邊進」規則讓解題器找解 → 依解加裝新方塊 → 挑難度最接近目標的
+## 有新元素的關卡：用一排規則生成 →（第 25 關起）換成「從哪邊進」規則讓解題器找解 → 依解加裝新方塊 → 挑難度最接近目標的
 func _make_advanced(pic: Dictionary, level_no: int, target: float) -> Dictionary:
 	var best := {}
 	var best_diff := 9.0
@@ -118,14 +115,18 @@ func _make_advanced(pic: Dictionary, level_no: int, target: float) -> Dictionary
 				var d := PGen.generate(pic, {"tangle": tangle, "max_buffer": mb, "rule": "line"}, seed_value)
 				if d.is_empty():
 					continue
-				d["buffer_rule"] = "side"
-				d.erase("construct_solution")
-				var s := ASolver.new()
-				s.setup(d)
-				var sol := s.solve(60000)
-				if not sol["solvable"]:
-					continue
-				d["solution"] = sol["solution"]
+				if level_no >= A_SIDE_FROM:
+					d["buffer_rule"] = "side"
+					d.erase("construct_solution")
+					var s := ASolver.new()
+					s.setup(d)
+					var sol := s.solve(60000)
+					if not sol["solvable"]:
+						continue
+					d["solution"] = sol["solution"]
+				else:
+					d["solution"] = d["construct_solution"]
+					d.erase("construct_solution")
 				if not feats.is_empty():
 					var rng := RandomNumberGenerator.new()
 					rng.seed = seed_value
@@ -149,7 +150,7 @@ func _build_a(from: int, to: int) -> void:
 		var target := a_target(level_no)
 		var best := {}
 		var best_diff := 9.0
-		if level_no > 20:
+		if level_no >= A_SIDE_FROM or not a_features(level_no).is_empty():
 			best = _make_advanced(pic, level_no, target)
 			assert(not best.is_empty(), "第 %d 關沒有候選" % level_no)
 			_finish_a(best, pic, level_no, target)
@@ -218,7 +219,7 @@ func _write_a_report() -> void:
 	var md := "# 原型 A 主線關卡難度報告\n\n"
 	md += "由 `tools/build_levels.gd` 產生（像素圖生成器版本 %d）。每關的方塊排成一張像素圖，生成器只決定箭頭方向；\n" % PGen.VERSION
 	md += "每關從多個候選中挑「貪婪玩家過關率」最接近目標曲線的一個，全部 %d 關都經解題器驗證有解。\n" % A_LEVELS
-	md += "第 21 關起暫存區改為「從哪邊滑出就從哪邊進」（side），並依章節加入鎖與鑰匙、問號、轉向箭頭、彩虹方塊。\n\n"
+	md += "新元素從第 5 關起每 5 關登場一個：5 鎖與鑰匙、10 問號、15 彩虹、20 轉向箭頭、25 從哪邊滑出就從哪邊進（side），之後的關卡繼續混合出現。\n\n"
 	md += "- **節奏**：每 10 關一組，第 8 關加難、第 9 關喘息、第 10 關困難\n"
 	md += "- **暫存區規則**：依進入順序排成一排，最右邊連續 3 個同色才消除\n"
 	md += "- **貪婪過關率**：能三消先消、其次接在暫存區最右邊的同色後面，玩 %d 次的過關比例（較接近真人直覺玩法）\n" % A_RANDOM_RUNS

@@ -61,7 +61,7 @@
 			2,
 			3,
 			1,
-			0,
+			3,
 			0
 		],
 		[
@@ -69,7 +69,7 @@
 			2,
 			1,
 			0,
-			0,
+			3,
 			0
 		],
 		[
@@ -181,7 +181,7 @@
 			4,
 			3,
 			2,
-			5,
+			0,
 			0
 		],
 		[
@@ -229,7 +229,7 @@
 			5,
 			3,
 			2,
-			5,
+			0,
 			0
 		],
 		[
@@ -261,7 +261,7 @@
 			6,
 			3,
 			1,
-			5,
+			0,
 			0
 		]
 	],
@@ -307,9 +307,9 @@
 		21
 	],
 	"features": {
-		"rainbow": true,
+		"locks": 2,
 		"rotators": 2,
-		"locks": 2
+		"questions": 2
 	},
 	"id": 38,
 	"rhythm": "加難",
@@ -321,9 +321,9 @@
 		"greedy_win_rate": 0.123,
 		"random_win_rate": 0.0,
 		"avg_choices": 5.6,
-		"traps": 44489,
-		"states": 60018,
+		"traps": 45174,
+		"states": 60021,
 		"traps_complete": false,
-		"solver_nodes": 814
+		"solver_nodes": 39
 	}
 }

@@ -158,8 +158,6 @@
 		"max_buffer": 3,
 		"rule": "line"
 	},
-	"id": 2,
-	"rhythm": "一般",
 	"solution": [
 		2,
 		13,
@@ -183,6 +181,10 @@
 		14,
 		0
 	],
+	"id": 2,
+	"rhythm": "一般",
+	"chapter": 1,
+	"intro": "",
 	"metrics": {
 		"steps": 21,
 		"target_greedy": 0.74,

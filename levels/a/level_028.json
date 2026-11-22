@@ -118,8 +118,8 @@
 			2,
 			0,
 			0,
-			1,
-			3
+			0,
+			0
 		],
 		[
 			5,
@@ -158,8 +158,8 @@
 			3,
 			0,
 			2,
-			2,
-			3
+			0,
+			0
 		],
 		[
 			2,
@@ -406,7 +406,7 @@
 			7,
 			2,
 			1,
-			0,
+			4,
 			0
 		],
 		[
@@ -497,7 +497,8 @@
 		50
 	],
 	"features": {
-		"locks": 3
+		"rotators": 1,
+		"locks": 2
 	},
 	"id": 28,
 	"rhythm": "加難",
@@ -505,13 +506,13 @@
 	"intro": "",
 	"metrics": {
 		"steps": 51,
-		"target_greedy": 0.14,
-		"greedy_win_rate": 0.092,
+		"target_greedy": 0.11,
+		"greedy_win_rate": 0.08,
 		"random_win_rate": 0.0,
-		"avg_choices": 8.63,
-		"traps": 34446,
-		"states": 60040,
+		"avg_choices": 8.0,
+		"traps": 30572,
+		"states": 60037,
 		"traps_complete": false,
-		"solver_nodes": 153
+		"solver_nodes": 136
 	}
 }

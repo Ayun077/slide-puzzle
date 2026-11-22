@@ -165,7 +165,7 @@ func _run_all() -> void:
 	await _shot("c1_chapter_map")
 	SaveData.store.data["seen_intro"] = []
 	Session.proto = "a"
-	Session.level = 23
+	Session.level = 5
 	g = await _new_view("res://scenes/game_a.tscn")
 	await _frames(10)
 	await _shot("c2_intro_lock")
