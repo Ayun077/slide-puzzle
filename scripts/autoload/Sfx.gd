@@ -26,12 +26,22 @@ func _ready() -> void:
 	add_child(_music)
 	_streams["button"] = _make(0.05, func(t): return _env(t, 0.004, 0.04) * (0.6 * sin(TAU * 620.0 * t) + 0.25 * sin(TAU * 1240.0 * t)))
 	_streams["tap"] = _make(0.06, func(t): return _env(t, 0.002, 0.05) * (0.7 * sin(TAU * 880.0 * t * (1.0 - t * 2.0)) + 0.3 * _noise()))
-	_streams["slide"] = _make(0.16, func(t): return _env(t, 0.01, 0.14) * (0.45 * _noise() * (1.0 - t * 4.0) + 0.35 * sin(TAU * (520.0 + 900.0 * t) * t)))
-	_streams["push"] = _make(0.14, func(t): return _env(t, 0.005, 0.12) * (0.5 * sin(TAU * 180.0 * t) + 0.35 * _noise()))
+	# 方塊溜出：低沉的木頭「咚」＋很輕的低頻滑動聲（2026-11-23 開發者反映原本太吵，改柔和、音量約原本的三分之一）
+	_streams["slide"] = _make(0.14, func(t): return _env(t, 0.004, 0.07) * (0.22 * sin(TAU * 330.0 * t) + 0.08 * sin(TAU * 660.0 * t)) + _env(t, 0.02, 0.08) * 0.10 * _soft_noise())
+	_streams["push"] = _make(0.14, func(t): return _env(t, 0.005, 0.09) * (0.26 * sin(TAU * 200.0 * t) + 0.08 * _soft_noise()))
 	_streams["bump"] = _make(0.18, func(t): return _env(t, 0.003, 0.16) * (0.8 * sin(TAU * (150.0 - 200.0 * t) * t) + 0.25 * _noise()))
 	_streams["clear"] = _make(0.5, func(t): return _chord(t, [1046.5, 1318.5, 1568.0], 0.06))
 	_streams["win"] = _make(1.1, func(t): return _chord(t, [523.25, 659.25, 783.99, 1046.5], 0.11))
 	_streams["lose"] = _make(0.6, func(t): return _env(t, 0.01, 0.55) * 0.5 * sin(TAU * (440.0 - 160.0 * t) * t))
+
+
+var _lp := 0.0
+
+
+## 低通過的雜訊（比白雜訊柔和，像木頭在桌面上滑）
+func _soft_noise() -> float:
+	_lp += (_rng.randf_range(-1.0, 1.0) - _lp) * 0.08
+	return _lp * 4.0
 
 
 func _noise() -> float:

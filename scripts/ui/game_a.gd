@@ -333,7 +333,7 @@ func _on_tap(i: int) -> void:
 			Sfx.play("bump")
 			await _anim_bump(i, int(res["blocker"]))
 		"exit":
-			Sfx.play("slide", 1.0 + 0.05 * float(_shown_buffer.size()))
+			Sfx.play("slide", 1.0 + 0.03 * float(_shown_buffer.size()))
 			await _anim_exit(res)
 	_refresh()
 	_check_end()
