@@ -49,6 +49,26 @@ func record_daily(date: String, score: int, hearts: int, ms: int) -> Dictionary:
 	return r
 
 
+## 檢查成就，回傳新拿到的貼紙 id（有新的就存檔）
+func check_stickers() -> Array:
+	var got: Array = load("res://scripts/core/achievements.gd").check(store, load("res://scripts/core/level_library.gd").count("a"))
+	if not got.is_empty():
+		save_data()
+	return got
+
+
+func add_gold(n: int) -> void:
+	store.add_gold(n)
+	save_data()
+
+
+func buy(item_id: String, price: int) -> bool:
+	var ok := store.buy(item_id, price)
+	if ok:
+		save_data()
+	return ok
+
+
 func claim_series(id: String, reward: Dictionary) -> bool:
 	var ok := store.claim_series(id, reward)
 	if ok:

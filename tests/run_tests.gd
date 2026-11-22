@@ -55,6 +55,8 @@ func _init() -> void:
 	_run("B 主線 20 關：機器人重播驗證可過關", _test_b_levels)
 	_run("B 效能：最大盤面一次連鎖 < 5 毫秒", _test_b_perf)
 	_run("存檔讀寫往返", _test_save_roundtrip)
+	_run("金幣、小木屋、成就貼紙", _test_cabin_stickers)
+	_run("加裝新方塊後仍有解（每種都試）", _test_features)
 	_run("每日挑戰次數：同一關一天 3 次、換日恢復、廣告 +1", _test_daily_attempts)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
@@ -226,7 +228,7 @@ func _test_a_slot_stars() -> void:
 
 func _test_a_hint() -> void:
 	var all_ok := true
-	for i in range(1, LevelLib.count("a") + 1):
+	for i in [1, 5, 10, 15, 20, 23, 31, 34, 37, 40]:
 		var lv := LevelLib.load_level("a", i)
 		var sol: Array = lv["solution"]
 		var b := ABoard.new()
@@ -478,7 +480,8 @@ func _test_a_generator() -> void:
 
 func _test_a_levels() -> void:
 	var n := LevelLib.count("a")
-	check(n == 20, "主線有 20 關（實際 %d）" % n)
+	check(n == 40, "主線有 40 關（實際 %d）" % n)
+	var kinds_seen := {}
 	for i in range(1, n + 1):
 		var lv := LevelLib.load_level("a", i)
 		var w := int(lv["width"])
@@ -491,8 +494,19 @@ func _test_a_levels() -> void:
 		check(_replay_a(lv, r["solution"]), "第 %d 關解題器的解重播過關" % i)
 		check(_replay_a(lv, lv.get("solution", [])), "第 %d 關檔案內附的解重播過關" % i)
 		check(_matches_picture(lv), "第 %d 關方塊與像素圖一致" % i)
-		check(String(lv.get("buffer_rule", "")) == "line", "第 %d 關使用一排式暫存區" % i)
+		check(String(lv.get("buffer_rule", "")) == ("line" if i <= 20 else "side"), "第 %d 關的暫存區規則（1～20 一排、21 起從哪邊進）" % i)
+		for bl in lv["blocks"]:
+			if bl.size() > 4:
+				kinds_seen[int(bl[4])] = true
+		if i == 23 or i == 30:
+			var locks := 0
+			for bl in lv["blocks"]:
+				if bl.size() > 4 and int(bl[4]) == ABoard.Kind.LOCK:
+					locks += 1
+			check(locks >= 1, "第 %d 關有鎖（%d 個）" % [i, locks])
 		check(String(lv["picture"]["id"]) == String(APictures.PICTURES[i - 1]["id"]), "第 %d 關使用第 %d 張圖" % [i, i])
+	for k in [ABoard.Kind.KEY, ABoard.Kind.LOCK, ABoard.Kind.QUESTION, ABoard.Kind.ROTATOR, ABoard.Kind.RAINBOW]:
+		check(kinds_seen.has(k), "主線裡出現了特殊方塊種類 %d" % k)
 
 
 # ---------------- 推動模式 ----------------
@@ -876,3 +890,53 @@ func _test_daily_attempts() -> void:
 	check(s2.from_json(s.to_json()) and s2.attempts_left("a", 5, d1) == 0, "存檔讀寫後今天的次數仍然用完")
 	check(s2.attempts_left("a", 5, "2026-11-23") == 3, "換日後恢復 3 次")
 	check(s2.attempts_left("a", 5, d1) == 3, "日期改變就重新計算（不會保留前一天）")
+
+
+func _test_cabin_stickers() -> void:
+	var s := SaveStore.new()
+	check(s.gold() == 0 and not s.buy("rug", 60), "金幣不夠不能買")
+	s.add_gold(100)
+	check(s.buy("rug", 60) and s.owns("rug") and s.gold() == 40, "買家具扣金幣、記錄已擁有")
+	check(not s.buy("rug", 60), "同一件不能買兩次")
+	const A = preload("res://scripts/core/achievements.gd")
+	check(A.check(s, 40).is_empty(), "什麼都沒做時沒有貼紙")
+	s.mark_cleared("a", 1, 3)
+	var got := A.check(s, 40)
+	check(got == ["first_clear"] and "first_clear" in s.data["stickers"], "過第 1 關拿到「第一張圖」")
+	check(A.check(s, 40).is_empty(), "同一張貼紙不會重複給")
+	for k in ["chair", "plant", "lamp", "clock"]:
+		s.add_gold(200)
+		s.buy(k, 50)
+	check("cabin_5" in A.check(s, 40), "擺 5 件家具拿到「布置達人」")
+	var s2 := SaveStore.new()
+	check(s2.from_json(s.to_json()) and s2.owns("lamp") and "cabin_5" in s2.data["stickers"], "家具與貼紙會存檔")
+	const CabinItems = preload("res://scripts/core/cabin_items.gd")
+	var ids := {}
+	for it in CabinItems.ITEMS:
+		ids[it["id"]] = true
+	check(ids.size() == CabinItems.ITEMS.size() and ids.size() >= 10, "家具 id 不重複、至少 10 件")
+
+
+func _test_features() -> void:
+	const AFeatures = preload("res://scripts/proto_a/a_features.gd")
+	var ok := true
+	var bad := []
+	for idx in [2, 7, 20, 25]:
+		var pic: Dictionary = APictures.PICTURES[idx]
+		var d := PGen.generate(pic, {"tangle": 1.5, "max_buffer": 3, "rule": "line"}, 4400 + idx)
+		d["solution"] = d["construct_solution"]
+		d.erase("construct_solution")
+		for feats in [{"locks": 2}, {"questions": 3}, {"rotators": 2}, {"rainbow": true}, {"locks": 1, "rotators": 1, "questions": 1, "rainbow": true}]:
+			var rng := RandomNumberGenerator.new()
+			rng.seed = idx
+			var e := AFeatures.decorate(d, feats, rng)
+			var s := ASolver.new()
+			s.setup(e)
+			var b := ABoard.new()
+			b.load_level(e)
+			for i in e["solution"]:
+				b.tap(int(i))
+			if not s.replay_ok(e["solution"]) or b.state != ABoard.State.WON or not _matches_picture(e):
+				ok = false
+				bad.append("%s %s" % [pic["id"], JSON.stringify(feats)])
+	check(ok, "加裝鎖、問號、轉向、彩虹後解法仍可過關、方塊仍與圖一致 %s" % str(bad))

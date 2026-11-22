@@ -17,6 +17,7 @@ const LB = preload("res://scripts/core/leaderboard_service.gd")
 const ABoardView = preload("res://scripts/ui/a_board_view.gd")
 const PictureView = preload("res://scripts/ui/picture_view.gd")
 const FxLayer = preload("res://scripts/ui/fx_layer.gd")
+const CabinItems = preload("res://scripts/core/cabin_items.gd")
 
 const SLOT_MAX := 112.0
 const SLOT_GAP := 14.0
@@ -52,6 +53,7 @@ var _flash_slots: Array = []
 var _fly := {}  # 飛行中的方塊 {rect, color, dir}
 var _overlay: Control
 var fx: FxLayer
+var _coins := 0  # 這次過關拿到的金幣（雙倍廣告用）
 var _vp := Vector2(720, 1280)
 var _top := 0.0
 var _slot := SLOT_MAX
@@ -115,9 +117,9 @@ func _build() -> void:
 	_hearts.position = Vector2(0, _top + 96)
 	_hearts.size = Vector2(_vp.x, 56)
 	add_child(_hearts)
-	_info = Ui.label("", 21, Ui.DIM)
-	_info.position = Vector2(120, _top + 148)
-	_info.size = Vector2(_vp.x - 140, 36)
+	_info = Ui.label("", 18, Ui.DIM)
+	_info.position = Vector2(118, _top + 148)
+	_info.size = Vector2(_vp.x - 130, 36)
 	_info.clip_text = true
 	add_child(_info)
 
@@ -234,6 +236,7 @@ func start() -> void:
 	_end_ms = 0
 	_shown_buffer = []
 	_flash_slots = []
+	_show_intro()
 	if is_daily:
 		_title.text = tr("每日挑戰　%s") % String(Session.daily["date"]).substr(5).replace("-", "/")
 	elif is_custom:
@@ -253,6 +256,26 @@ func _update_slot_size() -> void:
 
 func _slot_rect(k: int) -> Rect2:
 	return Rect2(Vector2(k * (_slot + SLOT_GAP), 30 + (SLOT_MAX - _slot) * 0.5), Vector2(_slot, _slot))
+
+
+## 新元素第一次出現：開局顯示一張教學卡（每種只顯示一次）
+const INTROS := {
+	"side": ["新規則：從哪邊滑出就從哪邊進", "往左滑出的方塊會排到暫存區最左邊，其他方向排到最右邊。\n只有剛放進去那一端連續 3 個同色才會消除。"],
+	"lock": ["新方塊：鎖與鑰匙", "帶鎖的方塊點了不會動。\n先讓有鑰匙圖示的同組方塊滑出，鎖就會打開。"],
+	"question": ["新方塊：問號", "四周都被擋住的問號方塊看不到顏色。\n旁邊空出來就會翻開，也可以冒險先點！"],
+	"rotator": ["新方塊：轉向箭頭", "每有一個方塊滑出，帶旋轉標記的方塊就會順時針轉 90°。\n抓準時機再點它！"],
+	"rainbow": ["新方塊：彩虹", "彩虹方塊滑出後直接消失，不佔暫存區。\n是解開僵局的好幫手！"],
+}
+
+
+func _show_intro() -> void:
+	var key := String(level.get("intro", ""))
+	if key == "" or not INTROS.has(key) or key in SaveData.store.data["seen_intro"]:
+		return
+	SaveData.store.data["seen_intro"].append(key)
+	SaveData.save_data()
+	_close_overlay()
+	_overlay = Ui.overlay(self, tr(INTROS[key][0]), tr(INTROS[key][1]), Ui.ACCENT, [[tr("知道了"), _close_overlay, Ui.ACCENT]])
 
 
 func _set_busy(v: bool) -> void:
@@ -329,6 +352,10 @@ func _on_tap(i: int) -> void:
 		"push":
 			Sfx.play("slide" if int(res["exit"]) == i else "push")
 			await _anim_push(res)
+		"locked":
+			Sfx.play("bump", 1.6)
+			Ui.toast(self, tr("先讓同一組的鑰匙方塊滑出，鎖才會打開"), 1.4)
+			await _anim_shake(i)
 		"bump":
 			Sfx.play("bump")
 			await _anim_bump(i, int(res["blocker"]))
@@ -429,13 +456,27 @@ func _close_overlay() -> void:
 func _anim_bump(i: int, blocker: int) -> void:
 	_set_busy(true)
 	Ui.vibrate(60)
-	var d := Vector2(ABoard.DIRS[board.dir[i]])
+	var d := Vector2(ABoard.DIRS[board.current_dir(i)])
 	var dist := (Vector2(board.pos[blocker] - board.pos[i]).length() - 1.0) * view.cell + view.cell * 0.18
 	view.bump_block = i
 	var tw := create_tween()
 	tw.tween_method(_set_bump.bind(d), 0.0, dist, 0.08 + dist / 2400.0)
 	tw.tween_method(_set_bump.bind(d), dist, 0.0, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_refresh()
+	await tw.finished
+	view.bump_block = -1
+	view.bump_offset = Vector2.ZERO
+	_set_busy(false)
+
+
+## 鎖住的方塊：左右抖一下
+func _anim_shake(i: int) -> void:
+	_set_busy(true)
+	view.bump_block = i
+	var tw := create_tween()
+	for k in 4:
+		tw.tween_method(_set_bump.bind(Vector2(1, 0)), 0.0, (6.0 if k % 2 == 0 else -6.0), 0.04)
+	tw.tween_method(_set_bump.bind(Vector2(1, 0)), -6.0, 0.0, 0.04)
 	await tw.finished
 	view.bump_block = -1
 	view.bump_offset = Vector2.ZERO
@@ -453,16 +494,22 @@ func _anim_exit(res: Dictionary) -> void:
 	view.hidden_block = i
 	var start_r := view.cell_rect(board.pos[i]).grow(-view.cell * 0.06)
 	start_r.position += view.position
-	fx.puff(start_r.get_center(), Vector2(ABoard.DIRS[int(res.get("exit_dir", board.dir[i]))]), _col(int(res["color"])))
-	var d := Vector2(ABoard.DIRS[int(res.get("exit_dir", board.dir[i]))])
+	var exit_dir := int(res.get("dir", res.get("exit_dir", board.dir[i])))
+	fx.puff(start_r.get_center(), Vector2(ABoard.DIRS[exit_dir]), _col(int(res["color"])))
+	var d := Vector2(ABoard.DIRS[exit_dir])
 	# 滑到盤面外
 	var out_r := start_r
 	var board_rect := Rect2(view.position, view.size)
 	while board_rect.grow(view.cell * 0.2).intersects(out_r):
 		out_r.position += d * view.cell * 0.5
-	var sr := _slot_rect(int(res["slot"]))
-	var end_r := Rect2(_buffer_ctrl.position + sr.position + Vector2(8, 8), sr.size - Vector2(16, 16))
-	_fly = {"rect": start_r, "color": int(res["color"]), "dir": board.dir[i]}
+	var end_r: Rect2
+	if bool(res.get("rainbow", false)):
+		# 彩虹方塊不進暫存區：飛到畫面上方化成彩色粒子
+		end_r = Rect2(Vector2(out_r.position.x, -view.cell), start_r.size * 0.6)
+	else:
+		var sr := _slot_rect(int(res["slot"]))
+		end_r = Rect2(_buffer_ctrl.position + sr.position + Vector2(8, 8), sr.size - Vector2(16, 16))
+	_fly = {"rect": start_r, "color": int(res["color"]), "dir": exit_dir, "rainbow": bool(res.get("rainbow", false))}
 	view.queue_redraw()
 	var slide_t := 0.06 + start_r.position.distance_to(out_r.position) / 3200.0
 	var tw := create_tween()
@@ -470,6 +517,10 @@ func _anim_exit(res: Dictionary) -> void:
 	tw.tween_method(func(v: float): _set_fly(out_r, end_r, v), 0.0, 1.0, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	view.queue_redraw()
 	await tw.finished
+	if bool(res.get("rainbow", false)):
+		for c in [Color("#e8735a"), Color("#f5c84c"), Color("#8dbf5a"), Color("#6baed6"), Color("#8e7cc3")]:
+			fx.burst(out_r.get_center(), c, 5, 380.0)
+		Sfx.play("clear", 1.3)
 	_fly = {}
 	_fly_ctrl.queue_redraw()
 	view.hidden_block = -1
@@ -533,7 +584,13 @@ func _col(idx: int) -> Color:
 func _draw_fly() -> void:
 	if _fly.is_empty():
 		return
-	ABoardView.draw_block(_fly_ctrl, _fly["rect"], _col(int(_fly["color"])), int(_fly["dir"]))
+	var rb := bool(_fly.get("rainbow", false))
+	ABoardView.draw_block(_fly_ctrl, _fly["rect"], Color("#fffaf0") if rb else _col(int(_fly["color"])), int(_fly["dir"]))
+	if rb:
+		var r: Rect2 = _fly["rect"]
+		var cols := [Color("#e8735a"), Color("#f5c84c"), Color("#8dbf5a"), Color("#6baed6"), Color("#8e7cc3")]
+		for c in cols.size():
+			_fly_ctrl.draw_rect(Rect2(r.position + Vector2(r.size.x * 0.14, r.size.y * (0.62 + c * 0.06)), Vector2(r.size.x * 0.72, r.size.y * 0.05)), cols[c])
 
 
 func _draw_buffer() -> void:
@@ -578,6 +635,9 @@ func _check_end() -> void:
 		else:
 			SaveData.mark_cleared(proto, level_no, stars)
 			new_best = SaveData.record_score(proto, level_no, score)
+			_coins = stars * CabinItems.COINS_PER_STAR
+			SaveData.add_gold(_coins)
+			btns.append([tr("看廣告，金幣 ×2"), _double_coins, Ui.PALETTE[2]])
 			Leaderboard.submit(LB.TOTAL, SaveData.store.total_score())
 			if level_no < LevelLib.count(proto):
 				btns.append([tr("下一關"), _next, Ui.ACCENT])
@@ -604,8 +664,11 @@ func _check_end() -> void:
 			body += "\n" + tr("撞牆 %d 次・用時 %s") % [board.bumps, _fmt_ms(_elapsed())]
 		if not is_custom and not is_push:
 			body += tr("・收進圖鑑")
+		if _coins > 0:
+			body += "\n" + tr("+%d 金幣") % _coins
 		_overlay = Ui.overlay(self, title, body, Ui.GOOD, btns, pic)
 		_celebrate()
+		Ui.announce_stickers(self, SaveData.check_stickers())
 	else:
 		var why := tr("步數用完了") if board.lose_reason == "taps" else tr("愛心用完了")
 		if board.lose_reason == "buffer":
@@ -650,6 +713,8 @@ func _daily_win() -> void:
 			lines.append(tr("%s 分（時間不合理，沒有上傳）") % Scoring.comma(score))
 		lines.append(Daily.describe(score))
 		lines.append(tr("連續 %d 天") % rec["streak"])
+		SaveData.add_gold(CabinItems.DAILY_COINS)
+		lines.append(tr("+%d 金幣") % CabinItems.DAILY_COINS)
 		if rec["reward"]:
 			lines.append(tr("連續 %d 天獎勵：撤銷、提示、暫存 +1 各 1 個！") % rec["streak"])
 	else:
@@ -669,6 +734,16 @@ func _daily_win() -> void:
 	_overlay = Ui.overlay(self, tr("完成每日挑戰！"), "\n".join(lines), Ui.GOOD,
 		[[tr("查看排行榜"), _to_leaderboard, Ui.ACCENT]] + ([[tr("再玩一次（練習，剩 %d 次）") % _daily_left(), request_start]] if _daily_left() > 0 else []) + [[tr("返回"), _to_menu]], pic)
 	_celebrate()
+	Ui.announce_stickers(self, SaveData.check_stickers())
+
+
+## 看廣告：這次過關的金幣再給一次（每次過關只能用一次）
+func _double_coins() -> void:
+	if _coins <= 0 or AdManager.is_busy():
+		return
+	var c := _coins
+	_coins = 0
+	AdManager.show_rewarded("double_gold", func(): SaveData.add_gold(c); Ui.toast(self, tr("金幣 ×2！再得 %d 金幣") % c))
 
 
 ## 過關演出：彩帶灑在彈窗上面

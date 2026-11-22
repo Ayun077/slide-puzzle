@@ -41,7 +41,12 @@ func cell_rect(c: Vector2i) -> Rect2:
 
 
 func color_of(i: int) -> Color:
+	if board.is_hidden(i):
+		return HIDDEN
 	return palette[board.color[i] % palette.size()]
+
+
+const HIDDEN := Color("#b9a88a")  # 問號方塊還沒翻開時的顏色
 
 
 func _draw() -> void:
@@ -64,12 +69,13 @@ func _draw() -> void:
 		if i == pressed_block:
 			r = r.grow(cell * 0.05)
 			r.position.y -= cell * 0.06
-		draw_block(self, r, color_of(i), board.dir[i], i == hint_block or i == pressed_block)
+		draw_block(self, r, color_of(i), board.current_dir(i), i == hint_block or i == pressed_block)
+		draw_badge(self, r, board, i)
 
 
 ## 按住時的滑行路線：從方塊中心沿箭頭畫到盤面邊緣（不透露會不會被擋）
 func _draw_path(i: int) -> void:
-	var v := Vector2(ABoard.DIRS[board.dir[i]])
+	var v := Vector2(ABoard.DIRS[board.current_dir(i)])
 	var from := cell_rect(board.pos[i]).get_center()
 	var to := from
 	while Rect2(Vector2.ZERO, size).has_point(to + v * cell):
@@ -81,6 +87,45 @@ func _draw_path(i: int) -> void:
 	while s < dist:
 		draw_circle(from + v * s, cell * 0.07, col)
 		s += cell * 0.33
+
+
+## 特殊方塊的標記：鎖（鎖住時整塊變暗）、鑰匙、問號、轉向、彩虹條紋
+static func draw_badge(ci: CanvasItem, r: Rect2, b: ABoard, i: int) -> void:
+	var k := b.kind[i]
+	if k == ABoard.Kind.NORMAL:
+		return
+	var s := r.size.x
+	var corner := r.position + Vector2(s * 0.78, s * 0.2)
+	var ink := Color("#4a3420")
+	match k:
+		ABoard.Kind.LOCK:
+			if b.is_locked(i):
+				var dim := StyleBoxFlat.new()
+				dim.bg_color = Color(0.2, 0.13, 0.05, 0.38)
+				dim.set_corner_radius_all(int(s * 0.2))
+				ci.draw_style_box(dim, r)
+			# 小鎖頭：圓弧＋鎖身
+			ci.draw_arc(corner + Vector2(0, -s * 0.02), s * 0.09, PI, TAU, 10, ink, s * 0.045, true)
+			ci.draw_rect(Rect2(corner + Vector2(-s * 0.13, -s * 0.02), Vector2(s * 0.26, s * 0.2)), Color("#f5c84c"))
+			ci.draw_rect(Rect2(corner + Vector2(-s * 0.13, -s * 0.02), Vector2(s * 0.26, s * 0.2)), ink, false, s * 0.03)
+		ABoard.Kind.KEY:
+			ci.draw_circle(corner + Vector2(-s * 0.06, 0), s * 0.08, Color("#f5c84c"))
+			ci.draw_circle(corner + Vector2(-s * 0.06, 0), s * 0.08, ink, false, s * 0.03)
+			ci.draw_line(corner + Vector2(s * 0.02, 0), corner + Vector2(s * 0.16, 0), ink, s * 0.045)
+			ci.draw_line(corner + Vector2(s * 0.12, 0), corner + Vector2(s * 0.12, s * 0.07), ink, s * 0.04)
+		ABoard.Kind.QUESTION:
+			if b.is_hidden(i):
+				ci.draw_string(load("res://scripts/ui/ui.gd").font(), r.position + Vector2(0, s * 0.42), "?", HORIZONTAL_ALIGNMENT_CENTER, s, int(s * 0.36), Color(1, 1, 1, 0.9))
+		ABoard.Kind.ROTATOR:
+			ci.draw_arc(corner, s * 0.1, -PI * 0.2, PI * 1.4, 14, ink, s * 0.04, true)
+			var tip := corner + Vector2(cos(-PI * 0.2), sin(-PI * 0.2)) * s * 0.1
+			ci.draw_colored_polygon(PackedVector2Array([tip + Vector2(-s * 0.07, -s * 0.03), tip + Vector2(s * 0.03, -s * 0.06), tip + Vector2(s * 0.02, s * 0.05)]), ink)
+		ABoard.Kind.RAINBOW:
+			var cols := [Color("#e8735a"), Color("#f5c84c"), Color("#8dbf5a"), Color("#6baed6"), Color("#8e7cc3")]
+			var band := s * 0.08
+			for c in cols.size():
+				var y := r.position.y + s * 0.62 + c * band * 0.75
+				ci.draw_rect(Rect2(Vector2(r.position.x + s * 0.14, y), Vector2(s * 0.72, band * 0.7)), cols[c])
 
 
 ## 木頭托盤：深色外框＋淺色內盤＋柔和陰影

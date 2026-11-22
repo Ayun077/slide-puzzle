@@ -53,6 +53,35 @@ func _draw() -> void:
 				draw_rect(Rect2(Vector2(c.x - w * 0.75 + (k % 2) * px, top + h * 0.35 + (k / 2) * px), Vector2(px, px)), cols[k])
 			for k in 3:
 				draw_line(Vector2(c.x + w * 0.2, top + h * (0.35 + k * 0.15)), Vector2(c.x + w * 0.8, top + h * (0.35 + k * 0.15)), Color(0.4, 0.26, 0.12, 0.35), 3)
+		"house":
+			var s := u * 0.5
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-s, -s * 0.1), c + Vector2(0, -s * 0.9), c + Vector2(s, -s * 0.1)]), Color("#e8735a"))
+			draw_rect(Rect2(c + Vector2(-s * 0.75, -s * 0.1), Vector2(s * 1.5, s * 0.95)), Color("#fff3dc"))
+			draw_rect(Rect2(c + Vector2(-s * 0.2, s * 0.3), Vector2(s * 0.4, s * 0.55)), Color("#8b5a3c"))
+			draw_rect(Rect2(c + Vector2(s * 0.3, s * 0.05), Vector2(s * 0.3, s * 0.3)), Color("#8fd3f4"))
+		"trophy":
+			var s := u * 0.45
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-s * 0.7, -s * 0.9), c + Vector2(s * 0.7, -s * 0.9), c + Vector2(s * 0.45, s * 0.1), c + Vector2(-s * 0.45, s * 0.1)]), Color("#f5c84c"))
+			draw_arc(c + Vector2(-s * 0.7, -s * 0.5), s * 0.3, PI * 0.5, PI * 1.5, 10, Color("#f5c84c"), 5)
+			draw_arc(c + Vector2(s * 0.7, -s * 0.5), s * 0.3, -PI * 0.5, PI * 0.5, 10, Color("#f5c84c"), 5)
+			draw_rect(Rect2(c + Vector2(-s * 0.12, s * 0.1), Vector2(s * 0.24, s * 0.4)), Color("#c9a227"))
+			draw_rect(Rect2(c + Vector2(-s * 0.5, s * 0.5), Vector2(s, s * 0.25)), Color("#8b5a3c"))
+		"coin":
+			draw_circle(c, u * 0.45, Color("#c9a227"))
+			draw_circle(c, u * 0.36, Color("#f5c84c"))
+			draw_rect(Rect2(c + Vector2(-u * 0.06, -u * 0.2), Vector2(u * 0.12, u * 0.4)), Color("#c9a227"))
+		"sticker":
+			# 波浪邊的圓形貼紙＋中間的字
+			var pts := PackedVector2Array()
+			for k in 36:
+				var a := k * TAU / 36
+				var rr := u * (0.44 if k % 2 == 0 else 0.4)
+				pts.append(c + Vector2(cos(a), sin(a)) * rr)
+			draw_colored_polygon(pts, Color("#fffaf0"))
+			draw_circle(c, u * 0.34, color)
+			draw_circle(c, u * 0.34, color.darkened(0.25), false, 3.0)
+			var fs := int(u * (0.36 if text.length() <= 1 else 0.28))
+			draw_string(Ui.font(), Vector2(0, c.y + fs * 0.36), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, fs, Color("#fffaf0"))
 		"heart":
 			_heart(c, u * 0.45, color)
 		"star":

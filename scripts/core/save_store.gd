@@ -24,6 +24,9 @@ static func defaults() -> Dictionary:
 		"items": START_ITEMS.duplicate(),  # 道具數量
 		"attempts": {"date": "", "used": {}, "bonus": {}},  # 當天每關的挑戰次數（"a:5" -> 次數），換日歸零
 		"scores": {"a": {}, "p": {}},                       # 每關最佳分數（關卡編號字串 -> 分數），總分排行用
+		"cabin": [],                                       # 小木屋已買的家具 id
+		"stickers": [],                                    # 已獲得的成就貼紙 id
+		"seen_intro": [],                                  # 看過的新元素教學卡
 		"series_claimed": [],                             # 已領過獎勵的圖鑑系列 id
 		"daily": {"records": {}, "streak": 0, "best_streak": 0, "last_date": "", "tries": {}},  # 每日挑戰（日期為 UTC）
 		"custom": [],                                       # 玩家自己畫的關卡 [{name, code}]
@@ -131,6 +134,29 @@ func current_streak(today: String) -> int:
 	return 0
 
 
+# ---------- 金幣與小木屋 ----------
+
+func gold() -> int:
+	return int(data.get("gold", 0))
+
+
+func add_gold(n: int) -> void:
+	data["gold"] = gold() + n
+
+
+func owns(item_id: String) -> bool:
+	return item_id in data["cabin"]
+
+
+## 買家具：金幣夠而且還沒買過才會成功
+func buy(item_id: String, price: int) -> bool:
+	if owns(item_id) or gold() < price:
+		return false
+	data["gold"] = gold() - price
+	data["cabin"].append(item_id)
+	return true
+
+
 func series_claimed(id: String) -> bool:
 	return id in data["series_claimed"]
 
@@ -233,7 +259,7 @@ func from_json(text: String) -> bool:
 			r["score"] = int(r.get("hearts", s / 100000)) * 1000 + maxi(0, 999 - int(r.get("ms", 0)) / 1000)
 	if not base["scores"] is Dictionary:
 		base["scores"] = {"a": {}, "p": {}}
-	for key in ["series_claimed", "custom"]:
+	for key in ["series_claimed", "custom", "seen_intro", "cabin", "stickers"]:
 		if not base[key] is Array:
 			base[key] = []
 	var att = base["attempts"]

@@ -155,6 +155,40 @@ func _run_all() -> void:
 	menu.show_leaderboard("daily")
 	await _frames(6)
 	await _shot("d4_leaderboard")
+	# ---------- 章節地圖、新方塊、教學卡、小木屋、貼紙簿 ----------
+	Session.daily = {}
+	Session.custom = {}
+	Session.open_select = ""
+	menu = await _new_view("res://scenes/main_menu.tscn")
+	menu.show_map()
+	await _frames(6)
+	await _shot("c1_chapter_map")
+	SaveData.store.data["seen_intro"] = []
+	Session.proto = "a"
+	Session.level = 23
+	g = await _new_view("res://scenes/game_a.tscn")
+	await _frames(10)
+	await _shot("c2_intro_lock")
+	SaveData.store.data["seen_intro"] = ["side", "lock", "question", "rotator", "rainbow"]
+	Session.level = 40
+	g = await _new_view("res://scenes/game_a.tscn")
+	sol = g.level["solution"]
+	for k in 6:
+		await g._on_tap(int(sol[k]))
+	await _shot("c3_level40_special_blocks")
+	SaveData.store.data["cabin"] = ["rug", "plant", "chair", "table", "lamp", "clock", "window", "frame", "bookshelf", "bed", "fireplace", "cat"]
+	SaveData.store.data["gold"] = 260
+	menu = await _new_view("res://scenes/main_menu.tscn")
+	menu.show_cabin()
+	await _frames(6)
+	await _shot("c4_cabin")
+	SaveData.store.data["stickers"] = ["first_clear", "clear_10", "stars_10", "daily_1", "artist", "cabin_5"]
+	menu.show_gallery()
+	await _frames(6)
+	await _shot("c5_gallery_stickers")
+	menu.show_main()
+	await _frames(6)
+	await _shot("c6_main_menu")
 	# ---------- 多語言 ----------
 	for code in ["en", "ja", "es"]:
 		I18n.set_language(code, false)

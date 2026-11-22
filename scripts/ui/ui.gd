@@ -269,6 +269,19 @@ static func overlay(parent: Control, title: String, body: String, title_color: C
 	return root
 
 
+## 新貼紙通知（依序顯示）
+static func announce_stickers(parent: Control, ids: Array) -> void:
+	var A = load("res://scripts/core/achievements.gd")
+	var k := 0
+	for id in ids:
+		var a: Dictionary = A.find(String(id))
+		if a.is_empty():
+			continue
+		var text := String(TranslationServer.translate("獲得貼紙「%s」！")) % String(TranslationServer.translate(a["name"]))
+		parent.get_tree().create_timer(0.3 + k * 1.6).timeout.connect(func(): if is_instance_valid(parent): toast(parent, text, 1.4))
+		k += 1
+
+
 ## 畫面中央偏上短暫顯示一行提示文字
 static func toast(parent: Control, text: String, seconds: float = 2.0) -> void:
 	var panel := PanelContainer.new()

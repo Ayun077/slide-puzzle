@@ -8,6 +8,8 @@ const LevelLib = preload("res://scripts/core/level_library.gd")
 const PictureView = preload("res://scripts/ui/picture_view.gd")
 const APictures = preload("res://scripts/proto_a/a_pictures.gd")
 const ACustom = preload("res://scripts/proto_a/a_custom.gd")
+const CabinItems = preload("res://scripts/core/cabin_items.gd")
+const CabinView = preload("res://scripts/ui/cabin_view.gd")
 const Daily = preload("res://scripts/core/daily.gd")
 const Scoring = preload("res://scripts/core/scoring.gd")
 const Dates = preload("res://scripts/core/dates.gd")
@@ -74,6 +76,103 @@ func _header(title: String, back_to: Callable) -> void:
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(t)
 	_content.add_child(top)
+
+
+## 左上角金幣
+func _coin_badge() -> Control:
+	var box := HBoxContainer.new()
+	box.custom_minimum_size = Vector2(96, 0)
+	box.add_theme_constant_override("separation", 4)
+	var ic: Control = load("res://scripts/ui/icon_view.gd").new()
+	ic.kind = "coin"
+	ic.custom_minimum_size = Vector2(36, 36)
+	box.add_child(ic)
+	box.add_child(Ui.label(Scoring.comma(SaveData.store.gold()), 26, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+	return box
+
+
+# ---------- 小木屋 ----------
+
+func show_cabin() -> void:
+	_clear()
+	_content.add_theme_constant_override("separation", 14)
+	var top := HBoxContainer.new()
+	var back := Ui.button(tr("‹ 返回"), Vector2(150, 76))
+	back.pressed.connect(show_main)
+	top.add_child(back)
+	var t := Ui.label(tr("小木屋"), 34)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(t)
+	top.add_child(_coin_badge())
+	_content.add_child(top)
+	var room: Control = CabinView.new()
+	room.custom_minimum_size = Vector2(0, 400)
+	room.owned = SaveData.store.data["cabin"]
+	room.frame_rows = _latest_picture()
+	var frame := PanelContainer.new()
+	var fs := Ui.card_style(Ui.WOOD_DARK, 20)
+	fs.set_content_margin_all(8)
+	frame.add_theme_stylebox_override("panel", fs)
+	frame.add_child(room)
+	_content.add_child(frame)
+	_content.add_child(Ui.label(tr("過關拿星星換金幣（每顆星 10 金幣），買家具布置小屋"), 20, Ui.DIM))
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_content.add_child(scroll)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
+	scroll.add_child(grid)
+	for it in CabinItems.ITEMS:
+		grid.add_child(_shop_card(it))
+
+
+## 最近收集的像素圖（相框用）：過關編號最大的那張
+func _latest_picture() -> Array:
+	var best := 0
+	for lv in SaveData.store.data["cleared"]["a"]:
+		best = maxi(best, int(lv))
+	if best == 0:
+		return []
+	var d := LevelLib.load_level("a", best)
+	return d.get("picture", {}).get("rows", [])
+
+
+func _shop_card(it: Dictionary) -> Control:
+	var owned := SaveData.store.owns(String(it["id"]))
+	var row := HBoxContainer.new()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var l := Ui.label(tr(String(it["name"])), 22, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.clip_text = true
+	row.add_child(l)
+	var price := int(it["price"])
+	var can := SaveData.store.gold() >= price
+	var b := Ui.button(tr("已擺放") if owned else "%d %s" % [price, tr("金幣")], Vector2(130, 64), Ui.GOOD if owned else (Ui.ACCENT if can else Ui.PANEL))
+	b.add_theme_font_size_override("font_size", 22)
+	b.disabled = owned or not can
+	b.pressed.connect(_buy.bind(it))
+	row.add_child(b)
+	return row
+
+
+func _buy(it: Dictionary) -> void:
+	if SaveData.buy(String(it["id"]), int(it["price"])):
+		Sfx.play("win")
+		show_cabin()
+		Ui.toast(self, tr("「%s」擺進小木屋了！") % tr(String(it["name"])))
+		check_stickers()
+
+
+## 檢查成就並通知新貼紙
+func check_stickers() -> void:
+	var got := SaveData.check_stickers()
+	if not got.is_empty():
+		Sfx.play("win")
+		Ui.announce_stickers(self, got)
 
 
 # ---------- 設定 ----------
@@ -303,9 +402,7 @@ func show_main() -> void:
 	_clear()
 	_content.add_theme_constant_override("separation", 22)
 	var head := HBoxContainer.new()
-	var sp := Control.new()
-	sp.custom_minimum_size = Vector2(84, 0)
-	head.add_child(sp)
+	head.add_child(_coin_badge())
 	var title := _logo()
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
@@ -329,10 +426,9 @@ func show_main() -> void:
 	grid.add_child(_tile(tr("推動模式"), "★ %d / %d" % [SaveData.total_stars("p"), LevelLib.count("p") * 3], Ui.PALETTE[3], show_select.bind("p"), "push"))
 	grid.add_child(_tile(tr("自己畫關卡"), tr("%d 個作品") % SaveData.store.data["custom"].size(), Ui.PALETTE[1], show_custom, "brush"))
 	grid.add_child(_tile(tr("圖鑑"), tr("%d / %d 張") % [cleared, n], Ui.PALETTE[2], show_gallery, "book"))
+	grid.add_child(_tile(tr("小木屋"), tr("%d / %d 件家具") % [SaveData.store.data["cabin"].size(), CabinItems.ITEMS.size()], Ui.PALETTE[7], show_cabin, "house"))
+	grid.add_child(_tile(tr("排行榜"), tr("每日挑戰・總分"), Ui.PANEL, show_leaderboard.bind(LB.DAILY), "trophy"))
 	_content.add_child(grid)
-	var lb := Ui.button(tr("排行榜"), Vector2(0, 96))
-	lb.pressed.connect(show_leaderboard.bind(LB.DAILY))
-	_content.add_child(lb)
 
 
 ## 遊戲標誌：溜溜方塊（英文 Slidebit、日文 スライドビット），每個字一個方塊顏色＋深色外框（RichTextLabel 逐字上色）
@@ -424,7 +520,7 @@ func _daily_card() -> Control:
 
 ## 入口磚：彩色實體按鍵，上方小圖示、標題、副標
 func _tile(title: String, sub: String, color: Color, cb: Callable, icon: String) -> Control:
-	var b := Ui.button("", Vector2(0, 230), color)
+	var b := Ui.button("", Vector2(0, 176), color)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.pressed.connect(cb)
 	var v := VBoxContainer.new()
@@ -437,7 +533,7 @@ func _tile(title: String, sub: String, color: Color, cb: Callable, icon: String)
 	b.add_child(v)
 	var ic: Control = load("res://scripts/ui/icon_view.gd").new()
 	ic.kind = icon
-	ic.custom_minimum_size = Vector2(0, 84)
+	ic.custom_minimum_size = Vector2(0, 64)
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(ic)
 	var ink := Ui.ink_for(color)
@@ -448,6 +544,9 @@ func _tile(title: String, sub: String, color: Color, cb: Callable, icon: String)
 	return b
 
 func show_select(proto: String) -> void:
+	if proto == "a":
+		show_map()
+		return
 	_clear()
 	_content.add_theme_constant_override("separation", 16)
 	var info: Dictionary = PROTOS[proto]
@@ -482,6 +581,163 @@ func show_select(proto: String) -> void:
 	var rl := Ui.label(rule, 20, Ui.DIM)
 	rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_content.add_child(rl)
+
+
+# ---------- 章節地圖（主線） ----------
+
+const CHAPTERS := [
+	{"name": "第 1 章　木工房", "color": "#e8823a"},
+	{"name": "第 2 章　小鎮", "color": "#4fa89b"},
+	{"name": "第 3 章　森林朋友", "color": "#8dbf5a"},
+	{"name": "第 4 章　海邊假期", "color": "#6baed6"},
+]
+const NODE := 116.0
+const ROW_H := 150.0
+const BANNER_H := 120.0
+
+var _map_points: Array[Vector2] = []
+
+
+func show_map() -> void:
+	_clear()
+	_content.add_theme_constant_override("separation", 12)
+	_header(tr("主線關卡"), show_main)
+	var n := LevelLib.count("a")
+	var cleared := 0
+	for i in range(1, n + 1):
+		if SaveData.is_cleared("a", i):
+			cleared += 1
+	_content.add_child(Ui.label(tr("已過關 %d / %d　★ %d / %d　%s 分") % [cleared, n, SaveData.total_stars("a"), n * 3, Scoring.comma(SaveData.store.total_score())], 22, Ui.ACCENT))
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_content.add_child(scroll)
+	var map := Control.new()
+	map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(map)
+	var width := 640.0
+	var y := 10.0
+	var focus_y := 0.0
+	var first_open := -1
+	_map_points = []
+	var chapters := ceili(n / 10.0)
+	for ch in chapters:
+		# 章節橫幅
+		var info: Dictionary = CHAPTERS[ch] if ch < CHAPTERS.size() else {"name": "第 %d 章" % (ch + 1), "color": "#a8754a"}
+		var banner := PanelContainer.new()
+		var sb := Ui.card_style(Color(String(info["color"])), 26)
+		sb.border_color = Color(String(info["color"])).darkened(0.25)
+		sb.border_width_bottom = 8
+		banner.add_theme_stylebox_override("panel", sb)
+		banner.position = Vector2(20, y)
+		banner.size = Vector2(width - 40, BANNER_H - 30)
+		var got := 0
+		for i in range(ch * 10 + 1, mini(n, ch * 10 + 10) + 1):
+			if SaveData.is_cleared("a", i):
+				got += 1
+		var bl := Ui.label("%s　%d / %d" % [tr(String(info["name"])), got, mini(n, ch * 10 + 10) - ch * 10], 30, Ui.ink_for(Color(String(info["color"]))))
+		banner.add_child(bl)
+		map.add_child(banner)
+		y += BANNER_H
+		# 這一章的 10 個關卡節點，沿蜿蜒小路左右擺動
+		for k in 10:
+			var lv := ch * 10 + k + 1
+			if lv > n:
+				break
+			var x := width * 0.5 + sin(float(lv) * 1.15) * width * 0.3
+			var p := Vector2(x, y + ROW_H * 0.5)
+			_map_points.append(p)
+			var node := _map_node(lv)
+			node.position = p - Vector2(NODE, NODE) * 0.5
+			map.add_child(node)
+			if first_open < 0 and not SaveData.is_cleared("a", lv):
+				first_open = lv
+				focus_y = y
+			y += ROW_H
+		y += 20
+	map.custom_minimum_size = Vector2(width, y + 20)
+	# 小路畫在最底層
+	var road := Control.new()
+	road.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	road.size = map.custom_minimum_size
+	road.draw.connect(_draw_road.bind(road))
+	map.add_child(road)
+	map.move_child(road, 0)
+	# 捲到第一個還沒過的關卡
+	await get_tree().process_frame
+	if is_instance_valid(scroll):
+		scroll.scroll_vertical = int(maxf(0.0, focus_y - 300.0))
+
+
+func _draw_road(road: Control) -> void:
+	for k in range(1, _map_points.size()):
+		var a := _map_points[k - 1]
+		var b := _map_points[k]
+		if b.y - a.y > ROW_H * 1.5:
+			continue  # 跨章節不連線
+		var steps := 9
+		for s in steps:
+			var t := (s + 0.5) / steps
+			var p := a.lerp(b, t) + Vector2(sin(t * PI) * 18.0 * (1.0 if k % 2 == 0 else -1.0), 0)
+			road.draw_circle(p, 9.0, Ui.WOOD_LIGHT)
+			road.draw_circle(p, 6.0, Ui.WOOD)
+
+
+## 地圖上的關卡節點：圓形木牌＋圖的縮圖（沒過是剪影）＋星數；新元素第一次出現的關卡標「新！」
+func _map_node(lv: int) -> Control:
+	var done := SaveData.is_cleared("a", lv)
+	var d := LevelLib.load_level("a", lv)
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(NODE, NODE)
+	b.size = Vector2(NODE, NODE)
+	var face := Color("#eaf5e2") if done else Ui.PANEL
+	for st in ["normal", "hover", "pressed", "disabled"]:
+		var sb := Ui._key(face, st)
+		sb.set_corner_radius_all(int(NODE * 0.5))
+		if done:
+			sb.border_color = Ui.GOOD.darkened(0.1)
+		b.add_theme_stylebox_override(st, sb)
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.pressed.connect(_start.bind("a", lv))
+	Ui._add_press_feel(b)
+	var cc := CenterContainer.new()
+	cc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cc.offset_bottom = -6
+	cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(cc)
+	if d.has("picture"):
+		var rows: Array = d["picture"]["rows"]
+		cc.add_child(PictureView.make(rows, floorf(64.0 / maxf(rows.size(), String(rows[0]).length())), not done))
+	# 關卡編號（左下）、星數（上方）
+	var num := Ui.label(str(lv), 22, Ui.TEXT)
+	num.position = Vector2(-10, NODE - 34)
+	num.size = Vector2(44, 30)
+	var nb := StyleBoxFlat.new()
+	nb.bg_color = Ui.PANEL
+	nb.border_color = Ui.LINE
+	nb.set_border_width_all(2)
+	nb.set_corner_radius_all(14)
+	num.add_theme_stylebox_override("normal", nb)
+	num.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(num)
+	var st := SaveData.stars("a", lv)
+	var stars := Ui.label("★".repeat(st) + "☆".repeat(3 - st), 22, Ui.ACCENT if done else Ui.LINE)
+	stars.position = Vector2(0, -26)
+	stars.size = Vector2(NODE, 26)
+	stars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(stars)
+	if String(d.get("intro", "")) != "":
+		var tag := Ui.label(tr("新！"), 18, Color("#fffaf0"))
+		var tb := StyleBoxFlat.new()
+		tb.bg_color = Ui.DANGER
+		tb.set_corner_radius_all(12)
+		tb.content_margin_left = 6
+		tb.content_margin_right = 6
+		tag.add_theme_stylebox_override("normal", tb)
+		tag.position = Vector2(NODE - 34, -4)
+		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(tag)
+	return b
 
 
 ## 關卡卡片：圖的縮圖（沒過關是剪影）、關卡編號、星數、最佳分數、今天剩幾次
@@ -553,6 +809,7 @@ func show_gallery() -> void:
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 14)
 	scroll.add_child(list)
+	list.add_child(_sticker_book())
 	# 依主題系列分組：關卡編號 → 圖 id → 系列
 	var by_series := {}
 	for i in range(1, LevelLib.count("a") + 1):
@@ -579,6 +836,42 @@ func show_gallery() -> void:
 		list.add_child(grid)
 		for en in entries:
 			grid.add_child(_gallery_cell(int(en[0]), en[1]))
+
+
+const Achievements = preload("res://scripts/core/achievements.gd")
+
+
+## 貼紙簿：已拿到的貼紙彩色、沒拿到的灰色；點一下看條件
+func _sticker_book() -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	var have: Array = SaveData.store.data["stickers"]
+	v.add_child(Ui.label(tr("貼紙簿　%d / %d") % [have.size(), Achievements.LIST.size()], 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+	var grid := GridContainer.new()
+	grid.columns = 6
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	for a in Achievements.LIST:
+		var got: bool = a["id"] in have
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(96, 96)
+		b.flat = true
+		b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+		var ic: Control = load("res://scripts/ui/icon_view.gd").new()
+		ic.kind = "sticker"
+		ic.text = String(a["glyph"]) if got else "?"
+		ic.color = Color(String(a["color"])) if got else Color("#cdb791")
+		ic.set_anchors_preset(Control.PRESET_FULL_RECT)
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(ic)
+		b.pressed.connect(_sticker_info.bind(a, got))
+		grid.add_child(b)
+	v.add_child(grid)
+	return v
+
+
+func _sticker_info(a: Dictionary, got: bool) -> void:
+	Ui.toast(self, ("%s：%s" % [tr(String(a["name"])), tr(String(a["desc"]))]) + ("" if got else "（" + tr("還沒拿到") + "）"))
 
 
 static func _series_of(pic_id: String) -> String:
@@ -613,6 +906,7 @@ func _series_header(se: Dictionary, got: int, total: int) -> Control:
 func _claim_series(se: Dictionary) -> void:
 	if SaveData.claim_series(se["id"], se["reward"]):
 		show_gallery()
+		check_stickers()
 		Ui.toast(self, tr("「%s」系列集滿！道具已加入") % tr(String(se["name"])))
 
 

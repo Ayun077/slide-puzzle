@@ -7,12 +7,14 @@ extends SceneTree
 
 const APictures = preload("res://scripts/proto_a/a_pictures.gd")
 const PGen = preload("res://scripts/proto_a/a_picture_gen.gd")
+const AFeatures = preload("res://scripts/proto_a/a_features.gd")
 const ASolver = preload("res://scripts/proto_a/a_solver.gd")
 const BBot = preload("res://scripts/proto_b/b_bot.gd")
 const PushBoard = preload("res://scripts/proto_a/a_push_board.gd")
 const PSolver = preload("res://scripts/proto_a/a_push_solver.gd")
 
-const LEVELS := 20
+const LEVELS := 20       # 原型 B 的關數
+const A_LEVELS := 40     # 主線關數（第 21 關起：從哪邊進暫存區＋新方塊）
 const CANDIDATES := 4
 const A_RANDOM_RUNS := 1000
 const A_QUICK_RUNS := 300
@@ -29,8 +31,10 @@ const RING2 := [[3, 0], [0, 3], [-3, 3], [-3, 0], [0, -3], [3, -3], [3, -1], [-3
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
 	var which := "ab" if args.is_empty() else String(args[0])
-	if "a" in which:
-		_build_a()
+	if "a2" in which:
+		_build_a(21, A_LEVELS)  # 只重做第 21 關之後
+	elif "a" in which:
+		_build_a(1, A_LEVELS)
 	if "b" in which:
 		_build_b()
 	if "p" in which:
@@ -56,8 +60,14 @@ static func a_target(level_no: int) -> float:
 	var base: float
 	if level_no <= 10:
 		base = 0.80 - 0.50 * float(level_no - 1) / 9.0
-	else:
+	elif level_no <= 20:
 		base = 0.30 - 0.18 * float(level_no - 11) / 9.0
+	elif level_no <= 30:
+		base = 0.45 - 0.25 * float(level_no - 21) / 9.0  # 第 3 章：新規則，先放鬆一點再加難
+	else:
+		base = 0.38 - 0.22 * float(level_no - 31) / 9.0
+	if a_intro(level_no) != "":
+		base += 0.12  # 新元素第一次出現的關卡簡單一些
 	match a_rhythm(level_no):
 		"加難": base -= 0.12
 		"喘息": base += 0.15
@@ -65,15 +75,85 @@ static func a_target(level_no: int) -> float:
 	return clampf(base, 0.05, 1.0)
 
 
-func _build_a() -> void:
-	print("== 原型 A：依像素圖生成 %d 關（每關 %d 個候選）==" % [LEVELS, A_TANGLES.size() * A_BUFFERS.size() * A_SEEDS])
-	var rows := []
-	for i in LEVELS:
-		var level_no := i + 1
+## 第 21 關起每關要加的新元素（章節 3：從哪邊進＋鎖；章節 4：問號、轉向、彩虹）
+static func a_features(level_no: int) -> Dictionary:
+	var f := {}
+	match level_no:
+		23, 24, 29: f = {"locks": 1}
+		25, 26, 27: f = {"locks": 2}
+		28, 30: f = {"locks": 3}
+		31: f = {"questions": 2}
+		32: f = {"questions": 3}
+		33: f = {"questions": 3, "locks": 1}
+		34: f = {"rotators": 1}
+		35: f = {"rotators": 2}
+		36: f = {"rotators": 2, "questions": 2}
+		37: f = {"rainbow": true}
+		38: f = {"rainbow": true, "rotators": 2, "locks": 2}
+		39: f = {"rainbow": true, "questions": 2}
+		40: f = {"rainbow": true, "rotators": 2, "questions": 3, "locks": 2}
+	return f
+
+
+## 新元素第一次出現的關卡（遊戲會在開局顯示教學卡）
+static func a_intro(level_no: int) -> String:
+	match level_no:
+		21: return "side"
+		23: return "lock"
+		31: return "question"
+		34: return "rotator"
+		37: return "rainbow"
+	return ""
+
+
+## 第 21 關之後：用一排規則生成 → 換成「從哪邊進」規則讓解題器找解 → 依解加裝新方塊 → 挑難度最接近目標的
+func _make_advanced(pic: Dictionary, level_no: int, target: float) -> Dictionary:
+	var best := {}
+	var best_diff := 9.0
+	var feats := a_features(level_no)
+	for tangle in [0.5, 1.5, 2.5]:
+		for mb in [3, 4]:
+			for k in 2:
+				var seed_value: int = 700000 + level_no * 10000 + int(tangle * 10) * 100 + mb * 10 + k
+				var d := PGen.generate(pic, {"tangle": tangle, "max_buffer": mb, "rule": "line"}, seed_value)
+				if d.is_empty():
+					continue
+				d["buffer_rule"] = "side"
+				d.erase("construct_solution")
+				var s := ASolver.new()
+				s.setup(d)
+				var sol := s.solve(60000)
+				if not sol["solvable"]:
+					continue
+				d["solution"] = sol["solution"]
+				if not feats.is_empty():
+					var rng := RandomNumberGenerator.new()
+					rng.seed = seed_value
+					d = AFeatures.decorate(d, feats, rng)
+				var s2 := ASolver.new()
+				s2.setup(d)
+				if not s2.replay_ok(d["solution"]):
+					continue
+				var diff := absf(s2.greedy_win_rate(A_QUICK_RUNS, seed_value) - target)
+				if diff < best_diff:
+					best_diff = diff
+					best = d
+	return best
+
+
+func _build_a(from: int, to: int) -> void:
+	print("== 原型 A：依像素圖生成第 %d～%d 關 ==" % [from, to])
+	for level_no in range(from, to + 1):
+		var i := level_no - 1
 		var pic: Dictionary = APictures.PICTURES[i]
 		var target := a_target(level_no)
 		var best := {}
 		var best_diff := 9.0
+		if level_no > 20:
+			best = _make_advanced(pic, level_no, target)
+			assert(not best.is_empty(), "第 %d 關沒有候選" % level_no)
+			_finish_a(best, pic, level_no, target)
+			continue
 		for tangle in A_TANGLES:
 			for mb in A_BUFFERS:
 				for k in A_SEEDS:
@@ -88,15 +168,23 @@ func _build_a() -> void:
 						best_diff = diff
 						best = d
 		assert(not best.is_empty(), "第 %d 關沒有候選" % level_no)
+		best["solution"] = best["construct_solution"]
+		best.erase("construct_solution")
+		_finish_a(best, pic, level_no, target)
+	_write_a_report()
+
+
+## 補上關卡資訊與難度指標，寫入關卡檔
+func _finish_a(best: Dictionary, pic: Dictionary, level_no: int, target: float) -> void:
 		var s := ASolver.new()
 		s.setup(best)
 		var sol := s.solve(2000000)
-		assert(sol["solvable"], "第 %d 關解題器沒找到解" % level_no)
-		var an := s.analyze(150000)
+		assert(sol["solvable"] and s.replay_ok(best["solution"]), "第 %d 關解題器驗證失敗" % level_no)
+		var an := s.analyze(60000)
 		best["id"] = level_no
 		best["rhythm"] = a_rhythm(level_no)
-		best["solution"] = best["construct_solution"]
-		best.erase("construct_solution")
+		best["chapter"] = (level_no - 1) / 10 + 1
+		best["intro"] = a_intro(level_no)
 		best["metrics"] = {
 			"steps": best["blocks"].size(),
 			"target_greedy": snappedf(target, 0.01),
@@ -110,21 +198,34 @@ func _build_a() -> void:
 		}
 		_write_json("res://levels/a/level_%03d.json" % level_no, best)
 		var m: Dictionary = best["metrics"]
-		print("  %2d %-6s %-4s 目標 %.2f → 貪婪 %.3f 隨機 %.3f  tangle %.2f" % [level_no, pic["name"], best["rhythm"], target, m["greedy_win_rate"], m["random_win_rate"], best["params"]["tangle"]])
-		rows.append("| %d | %s | %s | %d×%d | %d | %d | %.0f%% | %.1f%% | %.1f%% | %.2f | %s%d | %d |" % [
-			level_no, pic["name"], best["rhythm"], best["width"], best["height"], best["colors"], m["steps"],
-			target * 100.0, float(m["greedy_win_rate"]) * 100.0, float(m["random_win_rate"]) * 100.0,
-			m["avg_choices"], "" if m["traps_complete"] else "≥", m["traps"], m["solver_nodes"]])
+		print("  %2d %-6s %-4s %-5s 目標 %.2f → 貪婪 %.3f 隨機 %.3f  %s" % [level_no, pic["name"], best["rhythm"], best["buffer_rule"], target, m["greedy_win_rate"], m["random_win_rate"], JSON.stringify(best.get("features", {}))])
+
+
+## 依目前所有關卡檔重寫難度報告
+func _write_a_report() -> void:
+	var rows := []
+	for level_no in range(1, A_LEVELS + 1):
+		var best: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://levels/a/level_%03d.json" % level_no))
+		var m: Dictionary = best["metrics"]
+		var pic_name: String = best["picture"]["name"]
+		var feats := []
+		for k in best.get("features", {}):
+			feats.append("%s×%s" % [k, str(best["features"][k])])
+		rows.append("| %d | %s | %s | %s | %s | %d×%d | %d | %d | %.0f%% | %.1f%% | %.1f%% | %.2f | %s%d |" % [
+			level_no, pic_name, best["rhythm"], best["buffer_rule"], " ".join(feats) if not feats.is_empty() else "—", best["width"], best["height"], best["colors"], m["steps"],
+			float(m["target_greedy"]) * 100.0, float(m["greedy_win_rate"]) * 100.0, float(m["random_win_rate"]) * 100.0,
+			m["avg_choices"], "" if m["traps_complete"] else "≥", m["traps"]])
 	var md := "# 原型 A 主線關卡難度報告\n\n"
 	md += "由 `tools/build_levels.gd` 產生（像素圖生成器版本 %d）。每關的方塊排成一張像素圖，生成器只決定箭頭方向；\n" % PGen.VERSION
-	md += "每關從 %d 個候選中挑「貪婪玩家過關率」最接近目標曲線的一個，全部 %d 關都經解題器驗證有解。\n\n" % [A_TANGLES.size() * A_BUFFERS.size() * A_SEEDS, LEVELS]
+	md += "每關從多個候選中挑「貪婪玩家過關率」最接近目標曲線的一個，全部 %d 關都經解題器驗證有解。\n" % A_LEVELS
+	md += "第 21 關起暫存區改為「從哪邊滑出就從哪邊進」（side），並依章節加入鎖與鑰匙、問號、轉向箭頭、彩虹方塊。\n\n"
 	md += "- **節奏**：每 10 關一組，第 8 關加難、第 9 關喘息、第 10 關困難\n"
 	md += "- **暫存區規則**：依進入順序排成一排，最右邊連續 3 個同色才消除\n"
 	md += "- **貪婪過關率**：能三消先消、其次接在暫存區最右邊的同色後面，玩 %d 次的過關比例（較接近真人直覺玩法）\n" % A_RANDOM_RUNS
 	md += "- **隨機過關率**：每步從能滑出的方塊中隨機選\n"
 	md += "- **平均可滑出**：沿著解，每一步有幾個方塊能滑出（越少越難）\n"
 	md += "- **陷阱數**：還沒輸、但已不可能過關的可到達狀態數（≥ 表示超過窮舉上限）\n\n"
-	md += "| 關 | 圖 | 節奏 | 盤面 | 顏色 | 方塊數 | 目標貪婪 | 貪婪過關率 | 隨機過關率 | 平均可滑出 | 陷阱數 | 解題節點 |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n"
+	md += "| 關 | 圖 | 節奏 | 暫存區 | 新元素 | 盤面 | 顏色 | 方塊數 | 目標貪婪 | 貪婪過關率 | 隨機過關率 | 平均可滑出 | 陷阱數 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n"
 	md += "\n".join(rows) + "\n"
 	_write_text("res://docs/reports/proto_a_levels.md", md)
 	print("原型 A 完成")
