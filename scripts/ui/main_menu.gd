@@ -1,5 +1,6 @@
 extends Control
-## 主選單：選原型 → 選關卡
+## 主選單：主線關卡、推動模式、自己畫關卡、圖鑑
+## （原型 B 已在 2026-11-22 從選單移除；程式與測試保留在 scripts/proto_b，需要時可再接回）
 
 const Ui = preload("res://scripts/ui/ui.gd")
 const Session = preload("res://scripts/core/session.gd")
@@ -9,9 +10,8 @@ const APictures = preload("res://scripts/proto_a/a_pictures.gd")
 const ACustom = preload("res://scripts/proto_a/a_custom.gd")
 
 const PROTOS := {
-	"a": {"name": "原型 A　箭頭 × 暫存區", "desc": "每關是一張像素圖。點方塊讓它沿箭頭滑出，依序排進下方 5 格暫存區；\n連續 3 個同色才消除。把整張圖拆完、收進圖鑑！", "scene": "res://scenes/game_a.tscn"},
+	"a": {"name": "主線關卡", "desc": "每關是一張像素圖。點方塊讓它沿箭頭滑出，依序排進下方 5 格暫存區；\n連續 3 個同色才消除。把整張圖拆完、收進圖鑑！", "scene": "res://scenes/game_a.tscn"},
 	"p": {"name": "推動模式", "desc": "點方塊往前推，擋路的那一串會被推動，頂到邊緣的方塊被推出盤面。有步數上限。", "scene": "res://scenes/game_a.tscn"},
-	"b": {"name": "原型 B　六角分類 × 重力", "desc": "把疊拖到空格，同色會自動聚集，滿 10 片消除；\n每 5 手盤面會朝預告方向傾斜滑動。", "scene": "res://scenes/game_b.tscn"},
 }
 
 var _content: VBoxContainer
@@ -54,33 +54,38 @@ func _clear() -> void:
 
 func show_main() -> void:
 	_clear()
-	_content.add_child(Ui.label("益智原型試玩", 64, Ui.TEXT))
-	_content.add_child(Ui.label("puzzle-proto · 里程碑 1", 26, Ui.DIM))
+	_content.add_child(Ui.label("puzzle-proto", 64, Ui.TEXT))
+	_content.add_child(Ui.label("（正式名稱待定）· 里程碑 2", 24, Ui.DIM))
+	var how := Ui.label("點方塊讓它沿箭頭滑出，依序排進下方暫存區，\n連續 3 個同色才消除。把整張像素圖拆完！", 24, Ui.DIM)
+	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_content.add_child(how)
 	var spacer := Control.new()
-	spacer.custom_minimum_size = Vector2(0, 40)
+	spacer.custom_minimum_size = Vector2(0, 20)
 	_content.add_child(spacer)
-	for key in PROTOS:
-		if key == "p":
-			continue  # 推動模式從原型 A 的選關頁進入
-		var info: Dictionary = PROTOS[key]
-		var btn := Ui.button(info["name"], Vector2(0, 120), Ui.ACCENT if key == "a" else Ui.PALETTE[1])
+	var n := LevelLib.count("a")
+	var cleared := 0
+	for i in range(1, n + 1):
+		if SaveData.is_cleared("a", i):
+			cleared += 1
+	var entries := [
+		["主線關卡", "已過關 %d / %d　★ %d" % [cleared, n, SaveData.total_stars("a")], show_select.bind("a"), Ui.ACCENT],
+		["推動模式", "★ %d / %d" % [SaveData.total_stars("p"), LevelLib.count("p") * 3], show_select.bind("p"), Ui.PALETTE[3]],
+		["自己畫關卡", "畫一張像素圖，變成保證有解的關卡", show_custom, Ui.PALETTE[1]],
+		["圖鑑", "集滿主題系列可以領道具", show_gallery, Ui.PALETTE[2]],
+	]
+	for en in entries:
+		var btn := Ui.button(en[0], Vector2(0, 112), en[3])
 		btn.add_theme_font_size_override("font_size", 36)
-		btn.pressed.connect(show_select.bind(key))
+		btn.pressed.connect(en[2])
 		_content.add_child(btn)
-		var d := Ui.label(info["desc"], 24, Ui.DIM)
-		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_content.add_child(d)
-		var gap := Control.new()
-		gap.custom_minimum_size = Vector2(0, 20)
-		_content.add_child(gap)
-
+		_content.add_child(Ui.label(en[1], 22, Ui.DIM))
 
 func show_select(proto: String) -> void:
 	_clear()
 	var info: Dictionary = PROTOS[proto]
 	var top := HBoxContainer.new()
 	var back := Ui.button("‹ 返回", Vector2(150, 76))
-	back.pressed.connect(show_select.bind("a") if proto == "p" else show_main)
+	back.pressed.connect(show_main)
 	top.add_child(back)
 	var t := Ui.label(info["name"], 30)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -148,7 +153,7 @@ func show_gallery() -> void:
 	_clear()
 	var top := HBoxContainer.new()
 	var back := Ui.button("‹ 返回", Vector2(150, 76))
-	back.pressed.connect(show_select.bind("a"))
+	back.pressed.connect(show_main)
 	top.add_child(back)
 	var t := Ui.label("圖鑑", 34)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -253,7 +258,7 @@ func show_custom() -> void:
 	_clear()
 	var top := HBoxContainer.new()
 	var back := Ui.button("‹ 返回", Vector2(150, 76))
-	back.pressed.connect(show_select.bind("a"))
+	back.pressed.connect(show_main)
 	top.add_child(back)
 	var t := Ui.label("我的關卡", 34)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL

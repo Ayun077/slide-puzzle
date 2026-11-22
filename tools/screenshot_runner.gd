@@ -1,5 +1,5 @@
 extends Node
-## 自動截圖：每個原型 5 張，輸出到 docs/screenshots/
+## 自動截圖：輸出到 docs/screenshots/
 ##   godot --path . -- --screenshots
 ## （需要有畫面的模式，無畫面模式不會真的繪圖）
 
@@ -121,30 +121,10 @@ func _run_all() -> void:
 		await g._on_tap(int(sol[k]))
 	await _shot("p2_level03_midgame")
 	Session.proto = "a"
-	# ---------- 原型 B ----------
-	Session.open_select = "b"
+	# ---------- 主畫面（原型 B 已從選單移除，docs/screenshots/b*.png 保留為里程碑 1 紀錄） ----------
+	Session.open_select = ""
 	await _new_view("res://scenes/main_menu.tscn")
-	await _shot("b1_level_select")
-
-	Session.proto = "b"
-	Session.level = 1
-	g = await _new_view("res://scenes/game_b.tscn")
-	await _shot("b2_level01_start")
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 3
-	await _bot_moves(g, rng, 4)
-	await _shot("b3_level01_before_tilt")
-
-	Session.level = 16
-	g = await _new_view("res://scenes/game_b.tscn")
-	await _bot_moves(g, rng, 13)
-	await _shot("b4_level16_midgame")
-
-	Session.level = 2
-	g = await _new_view("res://scenes/game_b.tscn")
-	await _bot_moves(g, rng, 200)
-	await _frames(20)
-	await _shot("b5_level02_result")
+	await _shot("m0_main_menu")
 
 
 func _bot_moves(g, rng: RandomNumberGenerator, n: int) -> void:
