@@ -27,6 +27,14 @@ func mark_cleared(proto: String, level: int, result: int = 0) -> void:
 	save_data()
 
 
+func stars(proto: String, level: int) -> int:
+	return store.stars(proto, level)
+
+
+func total_stars(proto: String) -> int:
+	return store.total_stars(proto)
+
+
 func item_count(item: String) -> int:
 	return store.item_count(item)
 

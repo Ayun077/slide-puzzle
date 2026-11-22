@@ -25,6 +25,7 @@ var dir := PackedInt32Array()
 var path_mask := PackedInt64Array()  # path_mask[i]：位於方塊 i 滑出路徑上的方塊位元
 var alive := 0
 var buffer: Array[int] = []
+var capacity := BUFFER_SIZE       # 暫存區格數（道具「暫存區 +1 格」可以在本次挑戰加 1）
 var hearts := MAX_HEARTS
 var bumps := 0
 var moves := 0
@@ -59,6 +60,7 @@ func load_level(d: Dictionary) -> void:
 func reset() -> void:
 	alive = (1 << pos.size()) - 1
 	buffer.clear()
+	capacity = BUFFER_SIZE
 	hearts = MAX_HEARTS
 	bumps = 0
 	moves = 0
@@ -157,10 +159,26 @@ func tap(i: int) -> Dictionary:
 			buffer.remove_at(cleared_slots[k])
 	if alive == 0:
 		state = State.WON
-	elif buffer.size() >= BUFFER_SIZE:
+	elif buffer.size() >= capacity:
 		state = State.LOST
 		lose_reason = "buffer"
 	return {"type": "exit", "block": i, "color": c, "slot": slot, "buffer_before": before, "cleared": cleared, "cleared_slots": cleared_slots}
+
+
+## 道具「暫存區 +1 格」：每次挑戰限用一次。若剛好因暫存區滿而失敗，會回到遊戲中
+func expand_buffer() -> bool:
+	if capacity > BUFFER_SIZE:
+		return false
+	capacity += 1
+	if state == State.LOST and lose_reason == "buffer" and buffer.size() < capacity:
+		state = State.PLAYING
+		lose_reason = ""
+	return true
+
+
+## 星數：過關時剩幾顆愛心（撞牆 0／1／2 次 → 3／2／1 星）
+func stars() -> int:
+	return hearts if state == State.WON else 0
 
 
 func can_undo() -> bool:

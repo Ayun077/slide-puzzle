@@ -95,16 +95,18 @@ func show_select(proto: String) -> void:
 		var label := ("✓ %d" if done else "%d") % i
 		var font_size := 38
 		if proto == "a":
-			# 同一關每天只能挑戰 3 次：顯示今天剩幾次
+			# 星數（撞牆 0／1／2 次 → 3／2／1 星）＋同一關每天只能挑戰 3 次：顯示今天剩幾次
+			var st := SaveData.stars(proto, i)
 			var left := maxi(0, SaveData.attempts_left(proto, i))
-			label += "\n" + (("剩 %d 次" % left) if left > 0 else "明天再來")
-			font_size = 28
+			label = "%d\n%s\n%s" % [i, "★".repeat(st) + "☆".repeat(3 - st) if done else "☆☆☆", ("剩 %d 次" % left) if left > 0 else "明天再來"]
+			font_size = 23
 		var b := Ui.button(label, Vector2(140, 120), Ui.GOOD if done else Ui.PANEL)
 		b.add_theme_font_size_override("font_size", font_size)
 		b.pressed.connect(_start.bind(proto, i))
 		grid.add_child(b)
 	_content.add_child(Ui.label("已過關 %d / %d　（原型試玩：所有關卡皆可直接選）" % [cleared, n], 24, Ui.DIM))
 	if proto == "a":
+		_content.add_child(Ui.label("★ 共 %d / %d（過關時剩幾顆愛心就得幾顆星）" % [SaveData.total_stars("a"), n * 3], 22, Ui.ACCENT))
 		_content.add_child(Ui.label("每關是一張像素圖，拆完就收進圖鑑", 22, Ui.DIM))
 		_content.add_child(Ui.label("每關每天可挑戰 %d 次，用完可看廣告多一次" % SaveData.DAILY_ATTEMPTS, 22, Ui.DIM))
 		var gal := Ui.button("圖鑑　%d / %d" % [cleared, n], Vector2(0, 96), Ui.ACCENT)

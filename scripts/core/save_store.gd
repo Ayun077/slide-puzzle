@@ -3,6 +3,8 @@ extends RefCounted
 
 const VERSION := 1
 const START_UNDO := 3  # 新玩家贈送的撤銷次數
+## 新玩家贈送的道具：撤銷一步、提示、暫存區 +1 格（本次挑戰）
+const START_ITEMS := {"undo": START_UNDO, "hint": 3, "slot": 1}
 const DAILY_ATTEMPTS := 3  # 同一關每天可挑戰次數
 
 var data := {}
@@ -18,7 +20,7 @@ static func defaults() -> Dictionary:
 		"gold": 0,
 		"cleared": {"a": [], "b": []},  # 已過關的關卡編號
 		"best": {"a": {}, "b": {}},      # 關卡編號(字串) -> 最佳成績
-		"items": {"undo": START_UNDO},    # 道具數量
+		"items": START_ITEMS.duplicate(),  # 道具數量
 		"attempts": {"date": "", "used": {}, "bonus": {}},  # 當天每關的挑戰次數（"a:5" -> 次數），換日歸零
 		"settings": {"sound": true, "vibration": true},
 	}
@@ -72,6 +74,18 @@ func mark_cleared(proto: String, level: int, result: int = 0) -> void:
 		best[key] = result
 
 
+## 原型 A 的最佳星數（0 = 沒過關）
+func stars(proto: String, level: int) -> int:
+	return int(data["best"][proto].get(str(level), 0)) if is_cleared(proto, level) else 0
+
+
+func total_stars(proto: String) -> int:
+	var s := 0
+	for lv in data["cleared"][proto]:
+		s += stars(proto, int(lv))
+	return s
+
+
 func item_count(item: String) -> int:
 	return int(data["items"].get(item, 0))
 
@@ -108,7 +122,10 @@ func from_json(text: String) -> bool:
 		if not base["best"].has(p):
 			base["best"][p] = {}
 	if not base["items"] is Dictionary:
-		base["items"] = {"undo": START_UNDO}
+		base["items"] = START_ITEMS.duplicate()
+	for it in START_ITEMS:  # 舊存檔沒有的新道具，補上贈送數量
+		if not base["items"].has(it):
+			base["items"][it] = START_ITEMS[it]
 	var att = base["attempts"]
 	if not att is Dictionary or not att.get("used") is Dictionary or not att.get("bonus") is Dictionary:
 		base["attempts"] = {"date": "", "used": {}, "bonus": {}}

@@ -25,7 +25,9 @@ func _init() -> void:
 	_run("A 規則：勝敗判定", _test_a_win_lose)
 	_run("A 規則：撤銷（含退回愛心）", _test_a_undo)
 	_run("A 規則：一排式暫存區（連續 3 個同色才消）", _test_a_line_rule)
+	_run("A 道具：暫存區 +1 格、星數", _test_a_slot_stars)
 	_run("A 解題器：有解/無解判定", _test_a_solver_small)
+	_run("A 提示：從遊戲中途找下一步（主線 20 關）", _test_a_hint)
 	_run("A 生成器：可重現且必定有解", _test_a_generator)
 	_run("A 像素圖：格式合法（每色為 3 的倍數）", _test_a_pictures)
 	_run("A 像素圖生成器：可重現、每張圖都有解", _test_a_picture_gen)
@@ -176,6 +178,66 @@ func _test_a_line_rule() -> void:
 	var r := b.tap(3)
 	check(r["cleared"] and r["cleared_slots"] == [1, 2, 3] and b.buffer == [0], "最右邊連續 3 個同色消除，留下前面的 A")
 	check(ABoard.run_of([0, 1, 1] as Array[int], 1, "line") == 2 and ABoard.run_of([1, 0, 1] as Array[int], 1, "line") == 1, "最右邊連續同色數計算正確")
+
+
+func _test_a_slot_stars() -> void:
+	var lv := {"width": 6, "height": 1, "colors": 6, "buffer_rule": "line", "blocks": [
+		[0, 0, 0, 0], [1, 0, 1, 0], [2, 0, 2, 0], [3, 0, 3, 0], [4, 0, 4, 0], [5, 0, 5, 0]]}
+	var b := ABoard.new()
+	b.load_level(lv)
+	for i in 5:
+		b.tap(i)
+	check(b.state == ABoard.State.LOST and b.lose_reason == "buffer", "5 格塞滿失敗")
+	check(b.expand_buffer() and b.capacity == 6 and b.state == ABoard.State.PLAYING, "暫存區 +1 格後回到遊戲中")
+	check(not b.expand_buffer(), "同一次挑戰只能 +1 一次")
+	b.reset()
+	check(b.capacity == ABoard.BUFFER_SIZE, "重來恢復 5 格")
+	# 星數 = 過關時剩幾顆愛心
+	var b2 := _a(3, 3, 2, [[0, 0, 0, 1], [2, 0, 1, 0], [1, 2, 1, 0], [1, 1, 1, 0], [0, 2, 0, 0], [2, 2, 0, 0]])
+	b2.tap(0)  # 撞牆
+	for i in [1, 3, 2, 0, 4, 5]:
+		b2.tap(i)
+	check(b2.state == ABoard.State.WON and b2.stars() == 2, "撞牆 1 次過關 → 2 星（實際 %d）" % b2.stars())
+	var s := SaveStore.new()
+	s.mark_cleared("a", 1, 2)
+	s.mark_cleared("a", 1, 3)
+	s.mark_cleared("a", 1, 1)
+	s.mark_cleared("a", 2, 2)
+	check(s.stars("a", 1) == 3 and s.total_stars("a") == 5 and s.stars("a", 3) == 0, "最佳星數與總星數")
+	check(s.item_count("hint") == 3 and s.item_count("slot") == 1, "新玩家送 3 個提示、1 個暫存 +1")
+	var old := SaveStore.new()
+	old.from_json('{"version":1,"items":{"undo":2}}')
+	check(old.item_count("undo") == 2 and old.item_count("hint") == 3, "舊存檔保留原有道具，補上新道具")
+
+
+func _test_a_hint() -> void:
+	var all_ok := true
+	for i in range(1, LevelLib.count("a") + 1):
+		var lv := LevelLib.load_level("a", i)
+		var sol: Array = lv["solution"]
+		var b := ABoard.new()
+		b.load_level(lv)
+		for k in sol.size() / 2:  # 照預定解走一半，再請提示接手
+			b.tap(int(sol[k]))
+		var guard := 0
+		while b.state == ABoard.State.PLAYING and guard < 100:
+			guard += 1
+			var r := ASolver.new().solve_from(b, 300000)
+			if not r["solvable"]:
+				break
+			var res := b.tap(int(r["solution"][0]))
+			if res["type"] != "exit":
+				break
+		if b.state != ABoard.State.WON:
+			all_ok = false
+			printerr("    第 %d 關提示沒能帶到過關" % i)
+	check(all_ok, "每關走一半後，一路照提示都能過關")
+	# 無解局面：提示要回報無解
+	var lv2 := {"width": 6, "height": 1, "colors": 5, "buffer_rule": "line", "blocks": [
+		[0, 0, 0, 0], [1, 0, 1, 0], [2, 0, 2, 0], [3, 0, 3, 0], [4, 0, 4, 0], [5, 0, 4, 0]]}
+	var b2 := ABoard.new()
+	b2.load_level(lv2)
+	check(not ASolver.new().solve_from(b2)["solvable"], "必敗局面提示回報無解")
 
 
 func _test_a_pictures() -> void:

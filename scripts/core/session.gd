@@ -3,4 +3,5 @@ extends RefCounted
 
 static var proto := "a"
 static var level := 1
-static var open_select := ""  # 回到主選單時要直接打開哪個原型的選關畫面
+static var open_select := ""  # 回到主選單時要直接打開哪個畫面："a" / "b" / "custom" / "gallery"
+static var custom := {}       # 非空 = 正在玩玩家自己畫的關卡 {name, level, index}

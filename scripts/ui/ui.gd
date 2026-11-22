@@ -152,6 +152,25 @@ static func overlay(parent: Control, title: String, body: String, title_color: C
 	return root
 
 
+## 畫面中央偏上短暫顯示一行提示文字
+static func toast(parent: Control, text: String, seconds: float = 2.0) -> void:
+	var panel := PanelContainer.new()
+	var sb := _box(Color(0.08, 0.09, 0.13, 0.92), 20)
+	panel.add_theme_stylebox_override("panel", sb)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := label(text, 26, TEXT)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(minf(560.0, parent.size.x - 80), 0)
+	panel.add_child(l)
+	parent.add_child(panel)
+	panel.reset_size()
+	panel.position = Vector2((parent.size.x - panel.size.x) * 0.5, parent.size.y * 0.32)
+	var tw := panel.create_tween()
+	tw.tween_interval(seconds)
+	tw.tween_property(panel, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(panel.queue_free)
+
+
 static func vibrate(ms: int) -> void:
 	if OS.has_feature("mobile"):
 		Input.vibrate_handheld(ms)

@@ -13,6 +13,7 @@ const MATCH := ABoard.MATCH
 var n := 0
 var num_colors := 0
 var rule := "group"
+var capacity := BUFFER_SIZE  # 暫存區格數（提示時沿用目前盤面的容量）
 var colors := PackedInt32Array()
 var pmask := PackedInt64Array()
 
@@ -31,6 +32,7 @@ func setup(level: Dictionary) -> void:
 	n = b.block_count()
 	num_colors = b.num_colors
 	rule = b.buffer_rule
+	capacity = b.capacity
 	colors = b.color
 	pmask = b.path_mask
 
@@ -96,7 +98,7 @@ func _dfs(mask: int, buf: Array[int]) -> bool:
 				continue
 			var nm := mask & ~bit
 			var nb := _step(buf, c)
-			if nm != 0 and nb.size() >= BUFFER_SIZE:
+			if nm != 0 and nb.size() >= capacity:
 				continue
 			_path.append(i)
 			if _dfs(nm, nb):
@@ -108,6 +110,24 @@ func _dfs(mask: int, buf: Array[int]) -> bool:
 		_dead[code] = {}
 	_dead[code][mask] = true
 	return false
+
+
+## 從目前盤面（剩餘方塊、暫存區、容量）找一組解，給「提示」道具用
+func solve_from(board: ABoard, limit: int = 300000) -> Dictionary:
+	n = board.block_count()
+	num_colors = board.num_colors
+	rule = board.buffer_rule
+	colors = board.color
+	pmask = board.path_mask
+	capacity = board.capacity
+	_limit = limit
+	nodes = 0
+	aborted = false
+	_dead = {}
+	_path = []
+	var buf: Array[int] = board.buffer.duplicate()
+	var ok := _dfs(board.alive, buf)
+	return {"solvable": ok, "aborted": aborted and not ok, "nodes": nodes, "solution": _path.duplicate() if ok else []}
 
 
 ## 窮舉所有可到達狀態，計算陷阱數（還沒輸、但已經不可能贏的狀態）
@@ -145,7 +165,7 @@ func _eval(mask: int, buf: Array[int]) -> bool:
 			continue
 		var nm := mask & ~bit
 		var nb := _step(buf, colors[i])
-		if nm != 0 and nb.size() >= BUFFER_SIZE:
+		if nm != 0 and nb.size() >= capacity:
 			continue
 		if _eval(nm, nb):
 			win = true
@@ -207,7 +227,7 @@ func _playout_rate(runs: int, seed_value: int, greedy: bool) -> float:
 			var pick := cand[rng.randi_range(0, cand.size() - 1)]
 			buf = _step(buf, colors[pick])
 			mask &= ~(1 << pick)
-			if mask != 0 and buf.size() >= BUFFER_SIZE:
+			if mask != 0 and buf.size() >= capacity:
 				break
 		if mask == 0:
 			wins += 1

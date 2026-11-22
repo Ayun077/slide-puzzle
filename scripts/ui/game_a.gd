@@ -1,20 +1,25 @@
 extends Control
 ## 原型 A 遊玩畫面：只負責顯示、動畫與轉送輸入，規則在 ABoard
+##
+## 兩種來源：主線關卡（Session.level），或玩家自己畫的關卡（Session.custom，不受每日次數限制）
 
 const Ui = preload("res://scripts/ui/ui.gd")
 const Session = preload("res://scripts/core/session.gd")
 const LevelLib = preload("res://scripts/core/level_library.gd")
 const ABoard = preload("res://scripts/proto_a/a_board.gd")
+const ASolver = preload("res://scripts/proto_a/a_solver.gd")
 const ABoardView = preload("res://scripts/ui/a_board_view.gd")
 const PictureView = preload("res://scripts/ui/picture_view.gd")
 
-const SLOT := 112.0
+const SLOT_MAX := 112.0
 const SLOT_GAP := 14.0
 const TOOLS_H := 84.0
+const BUF_W := SLOT_MAX * ABoard.BUFFER_SIZE + SLOT_GAP * (ABoard.BUFFER_SIZE - 1)
 
 var board := ABoard.new()
 var level := {}
 var level_no := 1
+var is_custom := false
 var view: ABoardView
 var busy := false
 var palette: Array[Color] = []
@@ -24,6 +29,8 @@ var _hearts: Label
 var _info: Label
 var _thumb: Control
 var _undo_btn: Button
+var _hint_btn: Button
+var _slot_btn: Button
 var _buffer_ctrl: Control
 var _fly_ctrl: Control
 var _shown_buffer: Array = []
@@ -32,12 +39,17 @@ var _fly := {}  # 飛行中的方塊 {rect, color, dir}
 var _overlay: Control
 var _vp := Vector2(720, 1280)
 var _top := 0.0
+var _slot := SLOT_MAX
 
 
 func _ready() -> void:
 	theme = Ui.theme()
-	level_no = Session.level
-	level = LevelLib.load_level("a", level_no)
+	is_custom = not Session.custom.is_empty()
+	if is_custom:
+		level = Session.custom["level"]
+	else:
+		level_no = Session.level
+		level = LevelLib.load_level("a", level_no)
 	_vp = get_viewport_rect().size
 	palette = _palette_of(level)
 	_build()
@@ -63,11 +75,12 @@ func _build() -> void:
 	bar.size = Vector2(_vp.x - 48, 84)
 	bar.add_theme_constant_override("separation", 16)
 	add_child(bar)
-	var back := Ui.button("‹ 選關", Vector2(150, 80))
+	var back := Ui.button("‹ 返回" if is_custom else "‹ 選關", Vector2(150, 80))
 	back.pressed.connect(_to_menu)
 	bar.add_child(back)
-	_title = Ui.label("", 36)
+	_title = Ui.label("", 34)
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_title.clip_text = true
 	bar.add_child(_title)
 	var retry := Ui.button("重來", Vector2(130, 80))
 	retry.pressed.connect(request_start)
@@ -94,10 +107,11 @@ func _build() -> void:
 	add_child(view)
 	view.tapped.connect(_on_tap)
 
-	_undo_btn = Ui.button("", Vector2(260, 72))
-	_undo_btn.add_theme_font_size_override("font_size", 28)
-	_undo_btn.pressed.connect(_on_undo_pressed)
-	add_child(_undo_btn)
+	# 道具列：撤銷一步、提示、暫存區 +1 格（沒有道具時看廣告換一個）
+	var bw := (BUF_W - SLOT_GAP * 2) / 3.0
+	_undo_btn = _tool_button(bw, _on_undo_pressed)
+	_hint_btn = _tool_button(bw, _on_hint_pressed)
+	_slot_btn = _tool_button(bw, _on_slot_pressed)
 
 	_buffer_ctrl = Control.new()
 	_buffer_ctrl.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -110,9 +124,17 @@ func _build() -> void:
 	add_child(_fly_ctrl)
 
 
-## 開始一次挑戰：同一關每天只能挑戰 3 次（進入關卡或重來都算一次），用完可以看廣告多一次
+func _tool_button(w: float, cb: Callable) -> Button:
+	var b := Ui.button("", Vector2(w, 72))
+	b.add_theme_font_size_override("font_size", 25)
+	b.pressed.connect(cb)
+	add_child(b)
+	return b
+
+
+## 開始一次挑戰：主線關卡同一關每天只能挑戰 3 次（進入關卡或重來都算一次），用完可以看廣告多一次
 func request_start() -> void:
-	if level.is_empty():
+	if level.is_empty() or is_custom:
 		start()
 		return
 	if SaveData.use_attempt("a", level_no):
@@ -152,22 +174,38 @@ func start() -> void:
 	board.load_level(level)
 	var ins := Ui.safe_insets(self)
 	var board_top := _top + 200
-	var buf_h := SLOT + 90
+	var buf_h := SLOT_MAX + 90
 	var avail := Vector2(_vp.x - 60, _vp.y - board_top - buf_h - TOOLS_H - 40 - ins.y)
 	view.setup(board, avail, palette)
 	view.hidden_block = -1
+	view.hint_block = -1
 	view.position = Vector2((_vp.x - view.size.x) * 0.5, board_top + (avail.y - view.size.y) * 0.5)
-	var buf_w := SLOT * ABoard.BUFFER_SIZE + SLOT_GAP * (ABoard.BUFFER_SIZE - 1)
-	_buffer_ctrl.position = Vector2((_vp.x - buf_w) * 0.5, _vp.y - buf_h - 20 - ins.y)
-	_buffer_ctrl.size = Vector2(buf_w, buf_h)
-	_undo_btn.position = Vector2(_buffer_ctrl.position.x + buf_w - _undo_btn.size.x, _buffer_ctrl.position.y - TOOLS_H + 4)
+	_buffer_ctrl.position = Vector2((_vp.x - BUF_W) * 0.5, _vp.y - buf_h - 20 - ins.y)
+	_buffer_ctrl.size = Vector2(BUF_W, buf_h)
+	var x := _buffer_ctrl.position.x
+	for b in [_undo_btn, _hint_btn, _slot_btn]:
+		b.position = Vector2(x, _buffer_ctrl.position.y - TOOLS_H + 4)
+		x += b.custom_minimum_size.x + SLOT_GAP
+	_update_slot_size()
 	_shown_buffer = []
 	_flash_slots = []
-	var pic_name := ""
-	if level.has("picture"):
-		pic_name = "　" + String(level["picture"]["name"])
-	_title.text = "第 %d 關%s" % [level_no, pic_name]
+	if is_custom:
+		_title.text = "我的關卡　%s" % String(Session.custom.get("name", ""))
+	else:
+		var pic_name := ""
+		if level.has("picture"):
+			pic_name = "　" + String(level["picture"]["name"])
+		_title.text = "第 %d 關%s" % [level_no, pic_name]
 	_refresh()
+
+
+func _update_slot_size() -> void:
+	var cap := board.capacity
+	_slot = minf(SLOT_MAX, (BUF_W - SLOT_GAP * (cap - 1)) / cap)
+
+
+func _slot_rect(k: int) -> Rect2:
+	return Rect2(Vector2(k * (_slot + SLOT_GAP), 30 + (SLOT_MAX - _slot) * 0.5), Vector2(_slot, _slot))
 
 
 func _set_busy(v: bool) -> void:
@@ -178,17 +216,30 @@ func _set_busy(v: bool) -> void:
 
 func _refresh() -> void:
 	_hearts.text = "♥ ".repeat(board.hearts).strip_edges() + ("  " if board.hearts < ABoard.MAX_HEARTS else "") + "♡ ".repeat(ABoard.MAX_HEARTS - board.hearts).strip_edges()
-	_info.text = "剩餘方塊 %d　·　暫存區 %d / %d　·　今日剩 %d 次" % [board.remaining(), _shown_buffer.size(), ABoard.BUFFER_SIZE, maxi(0, SaveData.attempts_left("a", level_no))]
-	var n := SaveData.item_count("undo")
-	_undo_btn.text = ("↶ 撤銷 ×%d" % n) if n > 0 else "↶ 撤銷（看廣告）"
+	var txt := "剩餘方塊 %d　·　暫存區 %d / %d" % [board.remaining(), _shown_buffer.size(), board.capacity]
+	if not is_custom:
+		txt += "　·　今日剩 %d 次" % maxi(0, SaveData.attempts_left("a", level_no))
+	_info.text = txt
+	var playing := board.state == ABoard.State.PLAYING
+	_undo_btn.text = _item_text("↶ 撤銷", "undo")
 	_undo_btn.disabled = not board.can_undo() or board.state == ABoard.State.WON
+	_hint_btn.text = _item_text("提示", "hint")
+	_hint_btn.disabled = not playing
+	_slot_btn.text = "已 +1 格" if board.capacity > ABoard.BUFFER_SIZE else _item_text("暫存 +1", "slot")
+	_slot_btn.disabled = board.capacity > ABoard.BUFFER_SIZE or board.state == ABoard.State.WON
 	view.queue_redraw()
 	_buffer_ctrl.queue_redraw()
+
+
+func _item_text(label_text: String, item: String) -> String:
+	var n := SaveData.item_count(item)
+	return ("%s ×%d" % [label_text, n]) if n > 0 else ("%s（廣告）" % label_text)
 
 
 func _on_tap(i: int) -> void:
 	if busy or board.state != ABoard.State.PLAYING:
 		return
+	view.hint_block = -1
 	var res := board.tap(i)
 	match res["type"]:
 		"bump":
@@ -199,22 +250,27 @@ func _on_tap(i: int) -> void:
 	_check_end()
 
 
-# ---------- 撤銷（道具：沒有就看廣告換一個） ----------
+# ---------- 道具（沒有就看廣告換一個） ----------
 
-func _on_undo_pressed() -> void:
-	if busy or not board.can_undo():
+func _use_item(item: String, then: Callable) -> void:
+	if busy:
 		return
-	if SaveData.item_count("undo") > 0:
-		_do_undo()
+	if SaveData.item_count(item) > 0:
+		then.call()
 	else:
 		_set_busy(true)
-		AdManager.show_rewarded("item", _on_undo_ad_reward)
+		AdManager.show_rewarded("item", _on_item_ad_reward.bind(item, then))
 
 
-func _on_undo_ad_reward() -> void:
-	SaveData.add_item("undo")
+func _on_item_ad_reward(item: String, then: Callable) -> void:
+	SaveData.add_item(item)
 	_set_busy(false)
-	_do_undo()
+	then.call()
+
+
+func _on_undo_pressed() -> void:
+	if board.can_undo():
+		_use_item("undo", _do_undo)
 
 
 func _do_undo() -> void:
@@ -222,15 +278,58 @@ func _do_undo() -> void:
 		_refresh()
 		return
 	board.undo()
-	if _overlay:
-		_overlay.queue_free()
-		_overlay = null
+	_close_overlay()
+	view.hint_block = -1
 	_shown_buffer = board.buffer.duplicate()
 	_flash_slots = []
 	_fly = {}
 	view.hidden_block = -1
 	_set_busy(false)
 	_refresh()
+
+
+func _on_hint_pressed() -> void:
+	if board.state == ABoard.State.PLAYING:
+		_use_item("hint", _do_hint)
+
+
+## 提示：解題器從目前局面找解，亮出下一步該點的方塊。已經無解時建議撤銷（不扣道具）
+func _do_hint() -> void:
+	var s := ASolver.new()
+	var r := s.solve_from(board, 300000)
+	if r["solvable"]:
+		if not SaveData.use_item("hint"):
+			return
+		view.hint_block = int(r["solution"][0])
+		Ui.toast(self, "試試看亮起來的這一塊")
+	elif r["aborted"]:
+		Ui.toast(self, "這個局面太複雜，提示算不出來（沒有扣道具）")
+	else:
+		Ui.toast(self, "目前的局面已經無解，建議撤銷幾步（沒有扣道具）")
+	_refresh()
+
+
+func _on_slot_pressed() -> void:
+	if board.capacity == ABoard.BUFFER_SIZE and board.state != ABoard.State.WON:
+		_use_item("slot", _do_slot)
+
+
+## 暫存區 +1 格：本次挑戰有效（重來會恢復 5 格）
+func _do_slot() -> void:
+	if board.capacity > ABoard.BUFFER_SIZE or not SaveData.use_item("slot"):
+		return
+	board.expand_buffer()
+	_update_slot_size()
+	_close_overlay()
+	_shown_buffer = board.buffer.duplicate()
+	Ui.toast(self, "這次挑戰暫存區變成 %d 格" % board.capacity)
+	_refresh()
+
+
+func _close_overlay() -> void:
+	if _overlay:
+		_overlay.queue_free()
+		_overlay = null
 
 
 # ---------- 動畫 ----------
@@ -268,8 +367,8 @@ func _anim_exit(res: Dictionary) -> void:
 	var board_rect := Rect2(view.position, view.size)
 	while board_rect.grow(view.cell * 0.2).intersects(out_r):
 		out_r.position += d * view.cell * 0.5
-	var slot := int(res["slot"])
-	var end_r := Rect2(_buffer_ctrl.position + Vector2(slot * (SLOT + SLOT_GAP), 30) + Vector2(8, 8), Vector2(SLOT - 16, SLOT - 16))
+	var sr := _slot_rect(int(res["slot"]))
+	var end_r := Rect2(_buffer_ctrl.position + sr.position + Vector2(8, 8), sr.size - Vector2(16, 16))
 	_fly = {"rect": start_r, "color": int(res["color"]), "dir": board.dir[i]}
 	var slide_t := 0.06 + start_r.position.distance_to(out_r.position) / 3200.0
 	var tw := create_tween()
@@ -311,12 +410,13 @@ func _draw_buffer() -> void:
 	var ci := _buffer_ctrl
 	var hint := "暫存區　·　由左往右排，連續 3 個同色才消" if board.buffer_rule == "line" else "暫存區"
 	ci.draw_string(Ui.font(), Vector2(0, 22), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Ui.DIM)
-	for k in ABoard.BUFFER_SIZE:
-		var r := Rect2(Vector2(k * (SLOT + SLOT_GAP), 30), Vector2(SLOT, SLOT))
+	var cap := board.capacity
+	for k in cap:
+		var r := _slot_rect(k)
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = Ui.BG2
 		sb.set_corner_radius_all(20)
-		sb.border_color = Ui.DANGER if (_shown_buffer.size() >= ABoard.BUFFER_SIZE - 1 and k == ABoard.BUFFER_SIZE - 1) else Ui.PANEL
+		sb.border_color = Ui.DANGER if (_shown_buffer.size() >= cap - 1 and k == cap - 1) else (Ui.ACCENT if k >= ABoard.BUFFER_SIZE else Ui.PANEL)
 		sb.set_border_width_all(3)
 		ci.draw_style_box(sb, r)
 		if k < _shown_buffer.size():
@@ -334,36 +434,50 @@ func _draw_buffer() -> void:
 func _check_end() -> void:
 	if board.state == ABoard.State.PLAYING or _overlay:
 		return
-	var total := LevelLib.count("a")
 	if board.state == ABoard.State.WON:
-		SaveData.mark_cleared("a", level_no, ABoard.MAX_HEARTS - board.bumps)
+		var stars := board.stars()
 		var btns := []
-		if level_no < total:
-			btns.append(["下一關", _next, Ui.ACCENT])
-		btns.append(["重來", request_start])
-		btns.append(["選關", _to_menu])
+		if is_custom:
+			btns.append(["再玩一次", request_start, Ui.ACCENT])
+			btns.append(["返回", _to_menu])
+		else:
+			SaveData.mark_cleared("a", level_no, stars)
+			if level_no < LevelLib.count("a"):
+				btns.append(["下一關", _next, Ui.ACCENT])
+			btns.append(["重來", request_start])
+			btns.append(["選關", _to_menu])
 		var pic: Control = null
 		var title := "過關！"
 		if level.has("picture"):
 			var rows: Array = level["picture"]["rows"]
-			var px := floorf(300.0 / maxf(rows.size(), String(rows[0]).length()))
+			var px := floorf(280.0 / maxf(rows.size(), String(rows[0]).length()))
 			pic = PictureView.make(rows, px)
 			pic.reveal = 0.0
 			var tw := pic.create_tween()
 			tw.tween_method(pic.set_reveal, 0.0, 1.0, 0.6).set_delay(0.15)
 			title = "完成「%s」" % level["picture"]["name"]
-		_overlay = Ui.overlay(self, title, "收進圖鑑　·　撞牆 %d 次 · %d 步" % [board.bumps, board.moves], Ui.GOOD, btns, pic)
+		var star_txt := "★".repeat(stars) + "☆".repeat(ABoard.MAX_HEARTS - stars)
+		var body := "%s\n撞牆 %d 次 · %d 步" % [star_txt, board.bumps, board.moves]
+		if not is_custom:
+			body += "　·　收進圖鑑"
+		_overlay = Ui.overlay(self, title, body, Ui.GOOD, btns, pic)
 	else:
 		var why := "愛心用完了"
 		if board.lose_reason == "buffer":
 			why = "暫存區滿了，湊不出連續 3 個同色" if board.buffer_rule == "line" else "暫存區滿了，湊不出 3 個同色"
 		var btns := []
+		if board.lose_reason == "buffer" and board.capacity == ABoard.BUFFER_SIZE:
+			var ns := SaveData.item_count("slot")
+			btns.append([("暫存區 +1 格（剩 %d）" % ns) if ns > 0 else "看廣告，暫存區 +1 格", _on_slot_pressed, Ui.ACCENT])
 		if board.can_undo():
 			var n := SaveData.item_count("undo")
-			btns.append([("↶ 撤銷一步（剩 %d）" % n) if n > 0 else "↶ 看廣告撤銷一步", _on_undo_pressed, Ui.ACCENT])
-		var left := SaveData.attempts_left("a", level_no)
-		btns.append([("重來（今日剩 %d 次）" % left) if left > 0 else "重來（看廣告）", request_start, Ui.PANEL if board.can_undo() else Ui.ACCENT])
-		btns.append(["選關", _to_menu])
+			btns.append([("↶ 撤銷一步（剩 %d）" % n) if n > 0 else "↶ 看廣告撤銷一步", _on_undo_pressed, Ui.ACCENT if btns.is_empty() else Ui.PANEL])
+		if is_custom:
+			btns.append(["重來", request_start])
+		else:
+			var left := SaveData.attempts_left("a", level_no)
+			btns.append([("重來（今日剩 %d 次）" % left) if left > 0 else "重來（看廣告）", request_start])
+		btns.append(["返回" if is_custom else "選關", _to_menu])
 		_overlay = Ui.overlay(self, "失敗", why, Ui.DANGER, btns)
 
 
@@ -373,5 +487,9 @@ func _next() -> void:
 
 
 func _to_menu() -> void:
-	Session.open_select = "a"
+	if is_custom:
+		Session.custom = {}
+		Session.open_select = "custom"
+	else:
+		Session.open_select = "a"
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
