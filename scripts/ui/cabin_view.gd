@@ -7,6 +7,7 @@ const APictures = preload("res://scripts/proto_a/a_pictures.gd")
 
 var owned: Array = []
 var frame_rows: Array = []   # 相框裡的像素圖
+var solo := ""               # 不是空字串時只畫這一件家具（商店的預覽圖）
 var _t := 0.0
 
 
@@ -17,6 +18,9 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if solo != "":
+		_draw_solo()
+		return
 	var w := size.x
 	var h := size.y
 	var floor_y := h * 0.62
@@ -57,6 +61,27 @@ func _draw() -> void:
 		_cat(Vector2(w * 0.52, floor_y + h * 0.18), h * 0.06)
 	if owned.is_empty():
 		draw_string(Ui.font(), Vector2(0, h * 0.82), TranslationServer.translate("空蕩蕩的小屋，買家具來布置吧！"), HORIZONTAL_ALIGNMENT_CENTER, w, 24, Color("#fff6e6"))
+
+
+## 商店卡片上的單件家具預覽：上半牆、下半地板，家具放大置中
+func _draw_solo() -> void:
+	var w := size.x
+	var h := size.y
+	draw_rect(Rect2(0, 0, w, h * 0.7), Color("#e3c39a"))
+	draw_rect(Rect2(0, h * 0.7, w, h * 0.3), Color("#c9996a"))
+	match solo:
+		"window": _window(Rect2(w * 0.3, h * 0.18, w * 0.4, h * 0.5))
+		"clock": _clock(Vector2(w * 0.5, h * 0.3), h * 0.18)
+		"frame": _frame(Rect2(w * 0.3, h * 0.14, w * 0.4, h * 0.62))
+		"fireplace": _fireplace(Rect2(w * 0.25, h * 0.3, w * 0.5, h * 0.62))
+		"bookshelf": _bookshelf(Rect2(w * 0.3, h * 0.06, w * 0.4, h * 0.88))
+		"bed": _bed(Rect2(w * 0.12, h * 0.56, w * 0.76, h * 0.3))
+		"rug": _rug(Vector2(w * 0.5, h * 0.72), Vector2(w * 0.4, h * 0.2))
+		"table": _table(Rect2(w * 0.2, h * 0.4, w * 0.6, h * 0.48))
+		"lamp": _lamp(Vector2(w * 0.5, h * 0.9), h * 0.78)
+		"chair": _chair(Rect2(w * 0.36, h * 0.12, w * 0.3, h * 0.78))
+		"plant": _plant(Vector2(w * 0.5, h * 0.92), h * 0.4)
+		"cat": _cat(Vector2(w * 0.42, h * 0.66), h * 0.2)
 
 
 func _window(r: Rect2) -> void:

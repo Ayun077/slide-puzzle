@@ -310,6 +310,12 @@
  "音效": "Sound effects",
  "音樂": "Music",
  "震動": "Vibration",
+ "方塊音色（點一下試聽）": "Block sound (tap to preview)",
+ "木琴": "Marimba",
+ "拇指琴": "Kalimba",
+ "泡泡": "Bubble",
+ "木頭（原本）": "Wood (original)",
+ "★ × %d → +%d 金幣": "★ × %d → +%d coins",
  "開": "On",
  "關": "Off"
 }

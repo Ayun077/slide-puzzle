@@ -329,6 +329,12 @@ T = {
     "音效": ("Sound effects", "効果音", "Efectos de sonido"),
     "音樂": ("Music", "音楽", "Música"),
     "震動": ("Vibration", "振動", "Vibración"),
+    "方塊音色（點一下試聽）": ("Block sound (tap to preview)", "ブロックの音色（タップで試聴）", "Sonido de bloques (toca para oír)"),
+    "木琴": ("Marimba", "マリンバ", "Marimba"),
+    "拇指琴": ("Kalimba", "カリンバ", "Kalimba"),
+    "泡泡": ("Bubble", "あわ", "Burbuja"),
+    "木頭（原本）": ("Wood (original)", "木（元の音）", "Madera (original)"),
+    "★ × %d → +%d 金幣": ("★ × %d → +%d coins", "★ × %d → +%d コイン", "★ × %d → +%d monedas"),
     "開": ("On", "オン", "Sí"),
     "關": ("Off", "オフ", "No"),
 }

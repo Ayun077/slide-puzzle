@@ -9,6 +9,7 @@ const PictureView = preload("res://scripts/ui/picture_view.gd")
 const APictures = preload("res://scripts/proto_a/a_pictures.gd")
 const ACustom = preload("res://scripts/proto_a/a_custom.gd")
 const CabinItems = preload("res://scripts/core/cabin_items.gd")
+const StarRow = preload("res://scripts/ui/star_row.gd")
 const CabinView = preload("res://scripts/ui/cabin_view.gd")
 const Daily = preload("res://scripts/core/daily.gd")
 const Scoring = preload("res://scripts/core/scoring.gd")
@@ -78,8 +79,19 @@ func _header(title: String, back_to: Callable) -> void:
 	_content.add_child(top)
 
 
-## 左上角金幣
-func _coin_badge() -> Control:
+## 左上角金幣（主畫面另外在上面顯示總星數）
+func _coin_badge(with_stars: bool = false) -> Control:
+	if with_stars:
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 2)
+		var srow := HBoxContainer.new()
+		srow.add_theme_constant_override("separation", 4)
+		var si: Control = StarRow.make(1, 34.0, 1)
+		srow.add_child(si)
+		srow.add_child(Ui.label(str(SaveData.total_stars("a") + SaveData.total_stars("p")), 26, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+		v.add_child(srow)
+		v.add_child(_coin_badge())
+		return v
 	var box := HBoxContainer.new()
 	box.custom_minimum_size = Vector2(96, 0)
 	box.add_theme_constant_override("separation", 4)
@@ -121,13 +133,14 @@ func show_cabin() -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_content.add_child(scroll)
 	var grid := GridContainer.new()
-	grid.columns = 2
+	grid.columns = 3
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 12)
 	scroll.add_child(grid)
+	var pic := _latest_picture()
 	for it in CabinItems.ITEMS:
-		grid.add_child(_shop_card(it))
+		grid.add_child(_shop_card(it, pic))
 
 
 ## 最近收集的像素圖（相框用）：過關編號最大的那張
@@ -141,22 +154,35 @@ func _latest_picture() -> Array:
 	return d.get("picture", {}).get("rows", [])
 
 
-func _shop_card(it: Dictionary) -> Control:
+## 商店卡片：家具預覽圖＋名稱＋價格按鈕
+func _shop_card(it: Dictionary, pic: Array = []) -> Control:
 	var owned := SaveData.store.owns(String(it["id"]))
-	var row := HBoxContainer.new()
-	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var l := Ui.label(tr(String(it["name"])), 22, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
-	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var card := PanelContainer.new()
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var cs := Ui.card_style(Ui.PANEL, 18)
+	cs.set_content_margin_all(8)
+	card.add_theme_stylebox_override("panel", cs)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	card.add_child(v)
+	var prev: Control = CabinView.new()
+	prev.solo = String(it["id"])
+	prev.owned = [prev.solo]
+	prev.frame_rows = pic if not pic.is_empty() else APictures.PICTURES[0]["rows"]
+	prev.custom_minimum_size = Vector2(0, 120)
+	prev.clip_contents = true
+	v.add_child(prev)
+	var l := Ui.label(tr(String(it["name"])), 20, Ui.TEXT)
 	l.clip_text = true
-	row.add_child(l)
+	v.add_child(l)
 	var price := int(it["price"])
 	var can := SaveData.store.gold() >= price
-	var b := Ui.button(tr("已擺放") if owned else "%d %s" % [price, tr("金幣")], Vector2(130, 64), Ui.GOOD if owned else (Ui.ACCENT if can else Ui.PANEL))
-	b.add_theme_font_size_override("font_size", 22)
+	var b := Ui.button(tr("已擺放") if owned else "%d %s" % [price, tr("金幣")], Vector2(0, 58), Ui.GOOD if owned else (Ui.ACCENT if can else Ui.PANEL))
+	b.add_theme_font_size_override("font_size", 20)
 	b.disabled = owned or not can
 	b.pressed.connect(_buy.bind(it))
-	row.add_child(b)
-	return row
+	v.add_child(b)
+	return card
 
 
 func _buy(it: Dictionary) -> void:
@@ -204,6 +230,25 @@ func show_settings() -> void:
 		b.pressed.connect(_toggle_setting.bind(spec[1]))
 		row.add_child(b)
 		_content.add_child(row)
+	# 方塊音色：點一下就選用並試聽
+	_content.add_child(Ui.label(tr("方塊音色（點一下試聽）"), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+	var sg := GridContainer.new()
+	sg.columns = 2
+	sg.add_theme_constant_override("h_separation", 16)
+	sg.add_theme_constant_override("v_separation", 12)
+	for style in Sfx.SLIDE_STYLES:
+		var sb := Ui.button(tr(Sfx.SLIDE_NAMES[style]), Vector2(0, 76), Ui.ACCENT if style == Sfx.slide_style() else Ui.PANEL)
+		sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sb.pressed.connect(_set_slide_sound.bind(style))
+		sg.add_child(sb)
+	_content.add_child(sg)
+
+
+func _set_slide_sound(style: String) -> void:
+	SaveData.store.data["settings"]["slide_sound"] = style
+	SaveData.save_data()
+	Sfx.preview_slide(style)
+	show_settings()
 
 
 func _set_lang(code: String) -> void:
@@ -402,7 +447,7 @@ func show_main() -> void:
 	_clear()
 	_content.add_theme_constant_override("separation", 22)
 	var head := HBoxContainer.new()
-	head.add_child(_coin_badge())
+	head.add_child(_coin_badge(true))
 	var title := _logo()
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
@@ -721,10 +766,9 @@ func _map_node(lv: int) -> Control:
 	num.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(num)
 	var st := SaveData.stars("a", lv)
-	var stars := Ui.label("★".repeat(st) + "☆".repeat(3 - st), 22, Ui.ACCENT if done else Ui.LINE)
-	stars.position = Vector2(0, -26)
-	stars.size = Vector2(NODE, 26)
-	stars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var stars: Control = StarRow.make(st, 30.0)
+	stars.position = Vector2(0, -24)
+	stars.size = Vector2(NODE, 30)
 	b.add_child(stars)
 	if String(d.get("intro", "")) != "":
 		var tag := Ui.label(tr("新！"), 18, Color("#fffaf0"))
@@ -774,8 +818,7 @@ func _level_card(proto: String, i: int) -> Control:
 		cc.add_child(pic)
 	v.add_child(cc)
 	var st := SaveData.stars(proto, i)
-	var stars := Ui.label("★".repeat(st) + "☆".repeat(3 - st), 22, Ui.ACCENT if done else Ui.LINE)
-	stars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var stars: Control = StarRow.make(st, 28.0)
 	v.add_child(stars)
 	var best := SaveData.store.best_score(proto, i)
 	var sc := Ui.label(Scoring.comma(best) if best > 0 else "—", 20, Ui.TEXT if best > 0 else Ui.DIM)

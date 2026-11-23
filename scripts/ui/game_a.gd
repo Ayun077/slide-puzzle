@@ -15,7 +15,8 @@ const Daily = preload("res://scripts/core/daily.gd")
 const Scoring = preload("res://scripts/core/scoring.gd")
 const LB = preload("res://scripts/core/leaderboard_service.gd")
 const ABoardView = preload("res://scripts/ui/a_board_view.gd")
-const PictureView = preload("res://scripts/ui/picture_view.gd")
+const StarRow = preload("res://scripts/ui/star_row.gd")
+const PictureView =preload("res://scripts/ui/picture_view.gd")
 const FxLayer = preload("res://scripts/ui/fx_layer.gd")
 const CabinItems = preload("res://scripts/core/cabin_items.gd")
 
@@ -360,7 +361,7 @@ func _on_tap(i: int) -> void:
 			Sfx.play("bump")
 			await _anim_bump(i, int(res["blocker"]))
 		"exit":
-			Sfx.play("slide", 1.0 + 0.03 * float(_shown_buffer.size()))
+			Sfx.play("slide", Sfx.note(_shown_buffer.size()))
 			await _anim_exit(res)
 	_refresh()
 	_check_end()
@@ -654,8 +655,16 @@ func _check_end() -> void:
 			var tw := pic.create_tween()
 			tw.tween_method(pic.set_reveal, 0.0, 1.0, 0.6).set_delay(0.15)
 			title = tr("完成「%s」") % tr(String(level["picture"]["name"]))
-		var star_txt := "★".repeat(stars) + "☆".repeat(ABoard.MAX_HEARTS - stars)
-		var body := tr("%s　%s 分") % [star_txt, Scoring.comma(score)]
+		# 星星：大顆金色、一顆顆彈出來（拿到幾顆星＝換幾份金幣）
+		var star_row: Control = StarRow.make(stars, 64.0, ABoard.MAX_HEARTS)
+		var extra := VBoxContainer.new()
+		extra.add_theme_constant_override("separation", 14)
+		if pic:
+			extra.add_child(pic)
+		var sc := CenterContainer.new()
+		sc.add_child(star_row)
+		extra.add_child(sc)
+		var body := tr("%s 分") % Scoring.comma(score)
 		if not is_custom:
 			body += tr("　") + (tr("新紀錄！") if new_best else tr("最佳 %s") % Scoring.comma(SaveData.store.best_score(proto, level_no)))
 		if is_push:
@@ -665,8 +674,9 @@ func _check_end() -> void:
 		if not is_custom and not is_push:
 			body += tr("・收進圖鑑")
 		if _coins > 0:
-			body += "\n" + tr("+%d 金幣") % _coins
-		_overlay = Ui.overlay(self, title, body, Ui.GOOD, btns, pic)
+			body += "\n" + tr("★ × %d → +%d 金幣") % [stars, _coins]
+		_overlay = Ui.overlay(self, title, body, Ui.GOOD, btns, extra)
+		star_row.animate(0.7)
 		_celebrate()
 		Ui.announce_stickers(self, SaveData.check_stickers())
 	else:

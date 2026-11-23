@@ -30,7 +30,7 @@ static func defaults() -> Dictionary:
 		"series_claimed": [],                             # 已領過獎勵的圖鑑系列 id
 		"daily": {"records": {}, "streak": 0, "best_streak": 0, "last_date": "", "tries": {}},  # 每日挑戰（日期為 UTC）
 		"custom": [],                                       # 玩家自己畫的關卡 [{name, code}]
-		"settings": {"sound": true, "music": true, "vibration": true, "lang": ""},
+		"settings": {"sound": true, "music": true, "vibration": true, "lang": "", "slide_sound": "marimba"},
 	}
 
 
