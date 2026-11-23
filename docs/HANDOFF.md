@@ -71,6 +71,13 @@ python tools/build_fonts.py   # 有新字就重建字型子集
 - 截圖 `--items`：主頁、背包・市集、物品圖鑑、森林探險。
 - 原始字型在先前分頁的 scratchpad `fonts_dl/`（會被清掉；不見了就從 google/fonts 重新下載）。
 
+## 匯出 Android APK（給朋友試玩，2026-11-23 設定好）
+
+- 工具：Godot 4.7.2 Android 匯出模板（`%APPDATA%/Godot/export_templates/4.7.2.stable`）、JDK 17（`D:/godot_dl/jdk/jdk-17.0.21.1+2`）、Android SDK（`%LOCALAPPDATA%/Android/Sdk`：platform-tools、build-tools 35、android-35）、除錯金鑰（`%APPDATA%/Godot/keystores/debug.keystore`，密碼 android）。路徑已寫進 Godot 4.7 的編輯器設定。
+- 指令：`$GODOT --headless --path . --export-debug "Android Debug APK" build/slidebit-debug.apk`（約 72 MB，arm64／armv7，Android 7 以上）。
+- 「Android Debug APK」預設不用 Gradle，所以 Target SDK 必須留空（填了會無法匯出）。
+- 除錯 APK 只適合私下試玩；上架要用正式簽署金鑰和 AAB。
+
 ## 需要開發者本人處理
 
 - 真人交易要伺服器（例如 Firebase）；防小號機制（帳號滿 7 天＋主線進度、綁 Google Play 遊戲帳號、每日次數與金額上限、價格上下限、新帳號延遲到帳、同裝置／同網路互相交易偵測、新取得物品冷卻期）都要在伺服器端做。
