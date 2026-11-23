@@ -111,6 +111,17 @@ func _finish(success: bool, why: String) -> void:
 	else:
 		_msg.text = tr("釣到%s！+%d 金幣") % [tr(String(r["name"])), int(r["gold"])]
 	_caught = String(r["id"])
+	# 拿到的東西：帶稀有度邊框的圖示（稀有家具、標本、魚）
+	var got := []
+	if String(r.get("item", "")) != "":
+		got.append([String(r["item"]), 1])
+	else:
+		got.append([String(r["id"]), 1])
+		if String(r.get("specimen", "")) != "":
+			got.append([String(r["specimen"]), 1])
+	var gr: Control = load("res://scripts/ui/item_icon.gd").got_row(got)
+	_msg.get_parent().add_child(gr)
+	_msg.get_parent().move_child(gr, _msg.get_index() + 1)
 
 
 var _caught := ""

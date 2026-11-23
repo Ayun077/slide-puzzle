@@ -1,10 +1,11 @@
 extends RefCounted
-## 森林探險（肉鴿爬塔，純邏輯，2026-11-23）：從山腳爬到山頂共 15 層，每天可以出發一次（地圖用日期當種子）。
+## 森林探險（肉鴿爬塔，純邏輯，2026-11-23）：從山腳爬到山頂共 15 層，每天可以出發 2 次（地圖用日期＋第幾趟當種子）。
 ## 每層選一個岔路：關卡、營地（補生命）、小販（用果子買）、事件、寶箱（遺物三選一）；第 5、10、15 層是頭目關。
 ## 生命 3 條，關卡失敗扣 1，歸零就結束。過關拿果子（這一趟的貨幣）和稀有素材（放進背包，可以交易）。
-## 存檔 data["expedition"] = {date: 今天出發過, week, best: 本週最高層, run: {...}}
+## 存檔 data["expedition"] = {date: 最近出發的日期, count: 那天出發幾趟, week, best: 本週最高層, run: {...}}
 
 const FLOORS := 15
+const RUNS_PER_DAY := 2
 const START_LIVES := 3
 const MAX_LIVES := 5
 
@@ -18,8 +19,6 @@ const RELICS := {
 	"map": {"name": "舊地圖", "desc": "營地多回復 1 條生命"},
 }
 const NODE_NAMES := {"level": "步道", "camp": "營地", "shop": "小販", "event": "事件", "chest": "寶箱", "boss": "頭目"}
-## 稀有素材：依層數（可交易）
-const MATERIALS := {"resin": "松脂", "spruce": "雲杉木", "edelweiss": "雪絨花", "star_sand": "星砂"}
 const SHOP_LIFE := 4
 const SHOP_RELIC := 6
 
@@ -42,9 +41,16 @@ static func state(store) -> Dictionary:
 	return store.data["expedition"]
 
 
-static func can_start(store, date: String) -> bool:
+## 今天還能出發幾次（2026-11-23 改成每天 2 次）
+static func runs_left(store, date: String) -> int:
 	var st := state(store)
-	return String(st.get("date", "")) != date and not active(store)
+	if String(st.get("date", "")) != date:
+		return RUNS_PER_DAY
+	return maxi(0, RUNS_PER_DAY - maxi(1, int(st.get("count", 1))))
+
+
+static func can_start(store, date: String) -> bool:
+	return runs_left(store, date) > 0 and not active(store)
 
 
 static func active(store) -> bool:
@@ -58,8 +64,11 @@ static func start(store, date: String, week: String) -> Dictionary:
 	if String(st.get("week", "")) != week:
 		st["week"] = week
 		st["best"] = 0
+	var n := 1 if String(st.get("date", "")) != date else maxi(1, int(st.get("count", 1))) + 1
 	st["date"] = date
-	st["run"] = {"seed": date, "floor": 0, "lives": START_LIVES, "berries": 0, "relics": [], "choices": [], "over": false, "won": false, "got": {}}
+	st["count"] = n
+	# 第一趟的地圖種子就是日期（和以前一樣），第二趟加上趟數
+	st["run"] = {"seed": date if n == 1 else "%s#%d" % [date, n],"floor": 0, "lives": START_LIVES, "berries": 0, "relics": [], "choices": [], "over": false, "won": false, "got": {}}
 	st["run"]["choices"] = _choices(st["run"], 1)
 	return st["run"]
 

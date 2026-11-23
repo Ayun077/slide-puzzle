@@ -189,14 +189,6 @@ func can_exit(i: int) -> bool:
 	return is_alive(i) and not is_locked(i) and (alive & path4[i * 4 + current_dir(i)]) == 0
 
 
-func exitable() -> Array[int]:
-	var out: Array[int] = []
-	for i in pos.size():
-		if can_exit(i):
-			out.append(i)
-	return out
-
-
 ## 沿目前箭頭方向第一個擋住的方塊；沒有則回傳 -1
 func blocker_of(i: int) -> int:
 	var step: Vector2i = DIRS[current_dir(i)]
@@ -340,10 +332,3 @@ static func run_of(buf: Array[int], c: int, rule: String, left: bool = false) ->
 			break
 		r += 1
 	return r
-
-
-func to_level_blocks() -> Array:
-	var out := []
-	for i in pos.size():
-		out.append([pos[i].x, pos[i].y, color[i], dir[i], kind[i], param[i]])
-	return out

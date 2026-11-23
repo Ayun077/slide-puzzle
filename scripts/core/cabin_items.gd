@@ -1,7 +1,7 @@
 extends RefCounted
 ## 小木屋家具目錄（純資料）。每件家具有固定位置，買了就擺上去。
 ## area：in = 屋內、out = 屋外營地（2026-11-23 開發者要求加屋外）。
-## 價格以金幣計（2026-11-23 統一提高 1.5 倍）：主線／推動模式過關得「星數 × 10」，每日挑戰第一次完成得 30。
+## 價格以金幣計（2026-11-23 統一提高 1.5 倍）；過關拿到的金幣見 scripts/core/scoring.gd 的 level_coins、daily_coins。
 
 const ITEMS := [
 	{"id": "rug", "name": "編織地毯", "price": 90, "area": "in"},
@@ -59,10 +59,6 @@ const EXP_AREAS := {"attic": "exp_attic", "tree": "exp_tree", "boat": "exp_boat"
 ## 章節風景（第 5～7 章全部過關才解鎖，只能參觀）
 const SCENES := {"lake": 5, "peak": 6, "pier": 7}
 
-## 2026-11-23 起主線金幣改依分數給（scripts/core/scoring.gd level_coins），這個常數只留給舊說明
-const COINS_PER_STAR := 10
-## 每日挑戰改依分數給（scoring.gd daily_coins）；30 是 3500 分以下的保底
-const DAILY_COINS := 30
 
 
 static func find(id: String) -> Dictionary:

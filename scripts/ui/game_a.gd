@@ -19,6 +19,7 @@ const StarRow = preload("res://scripts/ui/star_row.gd")
 const PictureView =preload("res://scripts/ui/picture_view.gd")
 const FxLayer = preload("res://scripts/ui/fx_layer.gd")
 const CabinItems = preload("res://scripts/core/cabin_items.gd")
+const AdRules = preload("res://scripts/core/ad_rules.gd")
 
 const SLOT_MAX := 112.0
 const SLOT_GAP := 14.0
@@ -60,6 +61,7 @@ var _items_used := 0  # 這次挑戰用了幾個道具（訪客委託「不用�
 var is_night := false  # 營火夜晚關卡（Session.night）
 var is_tower := false  # 森林探險（Session.tower）
 var is_fest := false   # 季節祭典（Session.festival）
+var _ad_due := false   # 這次過關離開時要播插頁廣告（ad_rules.gd）
 var _free := {}        # 森林探險遺物給的免費道具（這一關）
 var _vp := Vector2(720, 1280)
 var _top := 0.0
@@ -214,6 +216,7 @@ func _set_tool(b: Button, text: String, disabled: bool) -> void:
 
 ## 開始一次挑戰：主線關卡同一關每天只能挑戰 3 次（進入關卡或重來都算一次），用完可以看廣告多一次
 func request_start() -> void:
+	_ad_due = false  # 過關後按「重來」：這次不播插頁廣告，也不會留到關卡中途離開時才播
 	if is_daily:
 		if SaveData.use_daily_try(String(Session.daily["date"])):
 			start()
@@ -399,11 +402,6 @@ func _refresh_info_only() -> void:
 func _item_count_text(item: String) -> String:
 	var n := SaveData.item_count(item)
 	return ("×%d" % n) if n > 0 else tr("廣告")
-
-
-func _item_text(label_text: String, item: String) -> String:
-	var n := SaveData.item_count(item)
-	return ("%s ×%d" % [label_text, n]) if n > 0 else (tr("%s（廣告）") % label_text)
 
 
 func _on_tap(i: int) -> void:
@@ -718,6 +716,8 @@ func _check_end() -> void:
 			if _coins > 0:
 				SaveData.add_gold(_coins)
 			_report = SaveData.report_clear({"proto": proto, "stars": stars, "items_used": _items_used, "series": String(level.get("picture", {}).get("series", ""))})
+			_ad_due = not is_push and not is_tower and not is_fest and AdRules.note_clear(SaveData.store, proto, level_no)
+			SaveData.save_data()
 			if _coins > 0:
 				btns.append([tr("看廣告，金幣 ×2"), _double_coins, Ui.PALETTE[2]])
 			Leaderboard.submit(LB.TOTAL, SaveData.store.total_score())
@@ -778,8 +778,7 @@ func _check_end() -> void:
 			if _daily_left() > 0:
 				btns.append([tr("重來（今天剩 %d 次）") % _daily_left(), request_start, Ui.ACCENT])
 			else:
-				why += "
-今天的 %d 次機會用完了，明天再來！" % SaveData.DAILY_TRIES
+				why += "\n" + tr("今天的 %d 次機會用完了，明天再來！") % SaveData.DAILY_TRIES
 		elif is_custom:
 			btns.append([tr("重來"), request_start, Ui.ACCENT])
 		else:
@@ -861,6 +860,7 @@ func _to_leaderboard() -> void:
 
 
 func _next() -> void:
+	await _maybe_interstitial()
 	Session.level = level_no + 1
 	get_tree().reload_current_scene()
 
@@ -922,6 +922,7 @@ func _event_win() -> void:
 	var stars := mini(3, board.stars())
 	var body := ""
 	var title := tr("過關！")
+	var extra: Control = null
 	if is_tower:
 		var Exp = load("res://scripts/core/expedition.gd")
 		var r: Dictionary = Exp.win(SaveData.store, stars)
@@ -929,8 +930,11 @@ func _event_win() -> void:
 		var Market = load("res://scripts/core/market.gd")
 		title = tr("通過這一層！")
 		body = tr("果子 +%d・%s ×%d 收進背包") % [int(r["berries"]), tr(Market.name_of(String(r["material"]))), int(r["count"])]
+		var got := [[String(r["material"]), int(r["count"])]]
 		if String(r.get("bait", "")) != "":
 			body += "\n" + tr("撿到了%s！") % tr(Market.name_of(String(r["bait"])))
+			got.append([String(r["bait"]), 1])
+		extra = load("res://scripts/ui/item_icon.gd").got_row(got)  # 拿到的東西：帶稀有度邊框
 	else:
 		var F = load("res://scripts/core/festivals.gd")
 		var fest: Dictionary = F.current(SaveData.today())
@@ -942,7 +946,7 @@ func _event_win() -> void:
 		body = (tr("祭典章 +%d") % got) if got > 0 else tr("這一關的祭典章已經拿過了")
 	body += _report_text()
 	SaveData.save_data()
-	_overlay = Ui.overlay(self, title, body, Ui.GOOD, [[tr("繼續"), _to_menu, Ui.ACCENT]])
+	_overlay = Ui.overlay(self, title, body, Ui.GOOD, [[tr("繼續"), _to_menu, Ui.ACCENT]], extra)
 	_celebrate()
 
 
@@ -955,7 +959,15 @@ func _tower_lose() -> void:
 	Sfx.play("lose")
 
 
+## 插頁廣告：只在過關後離開（下一關、選關）時播，播完才換畫面
+func _maybe_interstitial() -> void:
+	if _ad_due:
+		_ad_due = false
+		await AdManager.show_interstitial()
+
+
 func _to_menu() -> void:
+	await _maybe_interstitial()
 	if is_tower:
 		Session.tower = {}
 		Session.open_select = "tower"

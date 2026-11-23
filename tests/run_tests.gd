@@ -1376,6 +1376,50 @@ func _test_expedition_market() -> void:
 	EX.lose(s)
 	var g0 := s.gold()
 	check(bool(EX.lose(s)["over"]) and bool(run["over"]) and s.gold() > g0, "生命歸零結束並結算金幣")
+	check(EX.runs_left(s, d) == 1 and EX.can_start(s, d), "每天可以出發 2 次：第一趟結束後還能再出發")
+	var run_b := EX.start(s, d, EX.week_of(d))
+	check(String(run_b["seed"]) != String(run["seed"]), "第二趟的地圖和第一趟不同")
+	EX._finish(s, run_b, false)
+	check(EX.runs_left(s, d) == 0 and not EX.can_start(s, d), "第二趟結束後今天不能再出發")
+	check(EX.can_start(s, "2026-11-24"), "隔天又能出發")
+	# 物品圖鑑：賣掉之後仍算收集過；兌換碼限定的東西沒拿到時不顯示名稱
+	const COL = preload("res://scripts/core/collection.gd")
+	var sc := SaveStore.new()
+	var p0: Array = COL.progress(sc)
+	check(int(p0[1]) > 50 and int(p0[0]) >= 3, "物品圖鑑列出所有物品（%d 件，預設造型已收集 %d 件）" % [int(p0[1]), int(p0[0])])
+	sc.data["bag"]["resin"] = 1
+	sc.note_found()
+	sc.data["bag"].erase("resin")
+	check(COL.has(sc, "bag", "resin") and int(COL.progress(sc)[0]) == int(p0[0]) + 1, "背包物品用掉後仍算收集過")
+	check(COL.secret(sc, "pet", "pet_medjed") and not COL.secret(sc, "pet", "pet_fox"), "兌換碼限定寵物沒拿到時藏名字")
+	var ids := {}
+	var dup := false
+	for g in COL.groups():
+		for id in g["ids"]:
+			dup = dup or ids.has(id)
+			ids[id] = true
+			check(COL.name_of(String(g["kind"]), String(id)) != "", "物品 %s 有名稱" % id)
+	check(not dup, "物品圖鑑沒有重複的物品")
+	# 插頁廣告：第 15 關以後每 3 關一次；買了移除廣告就不播
+	const AR = preload("res://scripts/core/ad_rules.gd")
+	var sa := SaveStore.new()
+	var shows := 0
+	for k in 6:
+		if AR.note_clear(sa, "a", 3):
+			shows += 1
+	check(shows == 0, "第 15 關以前不播插頁廣告")
+	var seq := []
+	for k in 6:
+		seq.append(AR.note_clear(sa, "a", 20))
+	check(seq == [false, false, true, false, false, true], "第 15 關以後每 3 關播一次")
+	check(not AR.note_clear(sa, "p", 30) and not AR.note_clear(sa, "x", 30), "推動模式、挑戰不播")
+	sa.data["shop"]["no_ads"] = true
+	var any := false
+	for k in 9:
+		any = any or AR.note_clear(sa, "h", 40)
+	check(not any, "買了移除廣告就不播插頁廣告")
+	const MKR = preload("res://scripts/core/market.gd")
+	check(MKR.rarity("resin") == 0 and MKR.rarity("edelweiss") == 1 and MKR.rarity("star_sand") == 2 and MKR.rarity("fest_snowglobe") == 3 and MKR.rarity("bait_gold") == 3, "稀有度分級")
 	var s2 := SaveStore.new()
 	var run2 := EX.start(s2, d, EX.week_of(d))
 	for f in 15:

@@ -58,6 +58,9 @@ func _run_all() -> void:
 	if "--forest" in OS.get_cmdline_user_args():
 		await _run_forest()  # 只截 2026-11-23 新增的森林生活畫面
 		return
+	if "--items" in OS.get_cmdline_user_args():
+		await _run_items()  # 主頁、背包・市集、物品圖鑑、森林探險（2026-11-23）
+		return
 	# ---------- 原型 A ----------
 	Session.open_select = "a"
 	await _new_view("res://scenes/main_menu.tscn")
@@ -468,11 +471,37 @@ func _find_cabin(n: Node) -> Node:
 	return null
 
 
-func _bot_moves(g, rng: RandomNumberGenerator, n: int) -> void:
-	for k in n:
-		if g.board.state != 0:
-			return
-		var mv := BBot.choose(g.board, rng, 1.0)
-		if mv.x < 0:
-			return
-		await g._on_drop(mv.x, mv.y)
+## 物品圖示與物品圖鑑（2026-11-23）
+func _run_items() -> void:
+	var st = SaveData.store
+	for id in ["resin", "spruce", "edelweiss", "star_sand", "specimen_goldfish", "carved_bird", "bait_common", "bait_rare", "bait_gold"]:
+		st.data["bag"][id] = 2
+	st.data["cabin"].append_array(["rug", "lamp", "fest_snow_lantern", "bottle"])
+	st.data["fishing"]["caught"] = {"minnow": 3, "trout": 1, "goldfish": 1}
+	var menu = await _new_view("res://scenes/main_menu.tscn")
+	await _shot("i1_home")
+	menu.adventure.show_bag()
+	await _frames(4)
+	await _shot("i2_bag_market")
+	load("res://scripts/ui/collection_page.gd").new(menu).show()
+	await _frames(4)
+	await _shot("i3_item_book")
+	var sc: ScrollContainer = menu._content.get_child(menu._content.get_child_count() - 1)
+	sc.scroll_vertical = 1500
+	await _frames(4)
+	await _shot("i4_item_book_more")
+	menu.adventure.show_expedition()
+	await _frames(4)
+	await _shot("i5_expedition")
+	menu.show_settings()
+	await _frames(4)
+	var ss: ScrollContainer = menu._content.get_child(menu._content.get_child_count() - 1)
+	ss.scroll_vertical = 5000
+	await _frames(4)
+	await _shot("i6_settings_redeem")
+	# 主頁在祭典期間：祭典入口獨立一行，整頁仍不捲動
+	menu = await _new_view("res://scenes/main_menu.tscn")
+	menu.adventure.date_override = "2026-12-22"
+	menu.show_main()
+	await _frames(4)
+	await _shot("i7_home_festival")

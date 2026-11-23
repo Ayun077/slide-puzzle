@@ -31,6 +31,24 @@ static func name_of(id: String) -> String:
 	return String(load("res://scripts/core/cabin_items.gd").find(id).get("name", id))
 
 
+## 稀有度（2026-11-23）：0 一般、1 稀有、2 珍貴、3 傳說。背包／市集的圖示依稀有度換邊框顏色
+const RARITY_NAMES := ["一般", "稀有", "珍貴", "傳說"]  # 「普通」已經是難度的翻譯（Normal），稀有度用「一般」（Common）
+const BAIT_RARITY := {"bait_common": 0, "bait_rare": 1, "bait_gold": 3}
+
+
+static func rarity(id: String) -> int:
+	if BAIT_RARITY.has(id):
+		return int(BAIT_RARITY[id])
+	var p := base_price(id)  # 祭典家具 600 → 傳說
+	if p >= 500:
+		return 3
+	if p >= 300:
+		return 2
+	if p >= 100:
+		return 1
+	return 0
+
+
 static func base_price(id: String) -> int:
 	return FURNITURE_PRICE if is_furniture(id) else int(ITEMS.get(id, ["", 50])[1])
 

@@ -14,10 +14,11 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
-config/name="Slidebit"
+config/name="Block Forest"
 config/name_localized={
-"ja": "スライドビット",
-"zh_TW": "溜溜方塊"
+"ja": "ブロックの森",
+"zh_CN": "方块森林",
+"zh_TW": "方塊森林"
 }
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")

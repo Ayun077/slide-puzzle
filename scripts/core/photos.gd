@@ -42,7 +42,7 @@ static func export(path: String) -> String:
 	var pics := OS.get_system_dir(OS.SYSTEM_DIR_PICTURES)
 	if pics == "" or OS.has_feature("mobile"):
 		return ""
-	var target := pics.path_join("Slidebit")
+	var target := pics.path_join("BlockForest")
 	DirAccess.make_dir_recursive_absolute(target)
 	var dest := target.path_join(path.get_file())
 	DirAccess.copy_absolute(ProjectSettings.globalize_path(path), dest)

@@ -16,12 +16,6 @@ const APictures = preload("res://scripts/proto_a/a_pictures.gd")
 const Session = preload("res://scripts/core/session.gd")
 const Scoring = preload("res://scripts/core/scoring.gd")
 
-## 主頁依主題換的底色（淡淡一層）
-const THEME_TINT := {
-	"sweets": "#f7c6d9", "halloween": "#6b4fa0", "sakura": "#f7c6d9", "xmas": "#c94a3a", "autumn": "#e0953a", "summer": "#2c4a8a",
-	"picnic": "#e5484d", "farm": "#c9a227", "rainy": "#6f8fb0", "balloon": "#f2994a", "mushroom": "#2f7a6a", "beach": "#4fa8d8",
-}
-
 var m
 var _dlg: Control
 
@@ -139,15 +133,6 @@ func home_banner() -> Control:
 		nb.pressed.connect(start_night)
 		right.add_child(nb)
 	return frame
-
-
-## 主頁背景跟著主題換淡淡的顏色
-static func tint_for(theme_id: String) -> Color:
-	if not THEME_TINT.has(theme_id):
-		return Color(0, 0, 0, 0)
-	var c := Color(String(THEME_TINT[theme_id]))
-	c.a = 0.16
-	return c
 
 
 # ---------- 訪客委託 ----------

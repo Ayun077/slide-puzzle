@@ -11,6 +11,7 @@ const APictures = preload("res://scripts/proto_a/a_pictures.gd")
 const LevelLib = preload("res://scripts/core/level_library.gd")
 const Session = preload("res://scripts/core/session.gd")
 const Scoring = preload("res://scripts/core/scoring.gd")
+const ItemIcon = preload("res://scripts/ui/item_icon.gd")
 
 var m
 var _dlg: Control
@@ -20,8 +21,11 @@ func _init(menu) -> void:
 	m = menu
 
 
+var date_override := ""  # 截圖工具用：假裝是這一天（例如祭典期間）
+
+
 func today() -> String:
-	return SaveData.today()
+	return date_override if date_override != "" else SaveData.today()
 
 
 func _close() -> void:
@@ -60,11 +64,12 @@ func show_expedition() -> void:
 			var msg := tr("登頂成功！") if bool(run.get("won", false)) else tr("這一趟爬到第 %d 層") % int(run["floor"])
 			m._content.add_child(Ui.label(msg, 30, Ui.GOOD if bool(run.get("won", false)) else Ui.ACCENT))
 			m._content.add_child(Ui.label(tr("拿到 %d 金幣・素材：%s") % [int(run.get("gold", 0)), _got_text(run.get("got", {}))], 22, Ui.TEXT))
-		var rules := Ui.label(tr("每天可以出發一次。生命 3 條，關卡失敗扣 1 條；每層選一條岔路：步道、營地、小販、事件、寶箱。第 5、10、15 層是頭目（暫存區少 1 格）。過關拿果子和稀有素材，素材收進背包、可以交易。"), 21, Ui.DIM)
+		var rules := Ui.label(tr("每天可以出發 2 次。生命 3 條，關卡失敗扣 1 條；每層選一條岔路：步道、營地、小販、事件、寶箱。第 5、10、15 層是頭目（暫存區少 1 格）。過關拿果子和稀有素材，素材收進背包、可以交易。"), 21, Ui.DIM)
 		rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		m._content.add_child(rules)
-		var go := Ui.button(tr("出發！") if Exp.can_start(st, today()) else tr("今天已經出發過了，明天再來"), Vector2(0, 100), Ui.ACCENT if Exp.can_start(st, today()) else Ui.PANEL)
-		go.disabled = not Exp.can_start(st, today())
+		var can := Exp.can_start(st, today())
+		var go := Ui.button(tr("出發！（今天還能出發 %d 次）") % Exp.runs_left(st, today()) if can else tr("今天的 2 次都出發過了，明天再來"), Vector2(0, 100), Ui.ACCENT if can else Ui.PANEL)
+		go.disabled = not can
 		go.pressed.connect(_start_run)
 		m._content.add_child(go)
 		return
@@ -177,16 +182,18 @@ func _relic_dialog(offer: Array, is_shop: bool) -> void:
 	var run: Dictionary = SaveData.store.data["expedition"]["run"]
 	if is_shop:
 		var lb := Ui.button(tr("生命 +1　%d 果子") % Exp.SHOP_LIFE, Vector2(480, 70), Ui.GOOD)
-		lb.pressed.connect(_shop.bind("life"))
+		lb.pressed.connect(_shop.bind("life", offer))
 		v.add_child(lb)
 	for id in offer:
+		if id in run["relics"]:
+			continue  # 小販：已經買下的遺物不再列出
 		var r: Dictionary = Exp.RELICS[id]
 		var txt: String = tr(String(r["name"])) + "：" + tr(String(r["desc"]))
 		if is_shop:
 			txt += "　%d " % Exp.SHOP_RELIC + tr("果子")
 		var b := Ui.button(txt, Vector2(480, 76), Ui.PANEL)
 		b.add_theme_font_size_override("font_size", 20)
-		b.pressed.connect(_shop.bind(id) if is_shop else _take.bind(id))
+		b.pressed.connect(_shop.bind(id, offer) if is_shop else _take.bind(id))
 		v.add_child(b)
 	var title := tr("小販") if is_shop else tr("寶箱")
 	var body := tr("果子：%d") % int(run["berries"]) if is_shop else tr("選一個遺物，這一趟都有效")
@@ -202,10 +209,11 @@ func _take(id: String) -> void:
 	show_expedition()
 
 
-func _shop(what: String) -> void:
+func _shop(what: String, offer: Array) -> void:
 	if Exp.shop_buy(SaveData.store, what):
 		SaveData.save_data()
 		Sfx.play("clear")
+		_relic_dialog(offer, true)  # 重畫：更新剩下的果子、拿掉買過的遺物
 		Ui.toast(m, tr("買到了！"))
 	else:
 		Ui.toast(m, tr("果子不夠"))
@@ -220,7 +228,7 @@ func _leave() -> void:
 
 func _ask_giveup() -> void:
 	_close()
-	_dlg = Ui.overlay(m, tr("結束這一趟？"), tr("會依目前的層數結算金幣，今天不能再出發。"), Ui.DANGER,
+	_dlg = Ui.overlay(m, tr("結束這一趟？"), tr("會依目前的層數結算金幣，這一趟就結束了。"), Ui.DANGER,
 		[[tr("結束"), _giveup, Ui.DANGER], [tr("取消"), _close]])
 
 
@@ -239,7 +247,7 @@ func festival_entry() -> Control:
 	if f.is_empty():
 		return null
 	var st := Festivals.state(SaveData.store, f)
-	var b := Ui.button(tr("%s 進行中・到 %s　章 %d") % [tr(String(f["name"])), String(f["end_date"]).substr(5).replace("-", "/"), int(st["tokens"])], Vector2(0, 76), Color(String(f["color"])))
+	var b := Ui.button(tr("%s 進行中・到 %s　章 %d") % [tr(String(f["name"])), String(f["end_date"]).substr(5).replace("-", "/"), int(st["tokens"])], Vector2(0, 64), Color(String(f["color"])))
 	b.add_theme_font_size_override("font_size", 24)
 	b.pressed.connect(show_festival)
 	return b
@@ -328,13 +336,22 @@ func show_bag() -> void:
 	var baits := []
 	for id in st.data["bag"]:
 		if String(id).begins_with("bait_"):
-			baits.append("%s ×%d" % [tr(Market.name_of(id)), int(st.data["bag"][id])])
+			baits.append(String(id))
 			continue
 		mine.append([id, int(st.data["bag"][id])])
 	if not baits.is_empty():
-		var bl := Ui.label(tr("魚餌（不能交易，到池塘釣魚時使用）：%s") % tr("、").join(baits), 20, Ui.ACCENT, HORIZONTAL_ALIGNMENT_LEFT)
+		var bl := Ui.label(tr("魚餌（不能交易，到池塘釣魚時使用）"), 20, Ui.ACCENT, HORIZONTAL_ALIGNMENT_LEFT)
 		bl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		v.add_child(bl)
+		var brow := HFlowContainer.new()
+		brow.add_theme_constant_override("h_separation", 16)
+		for id in baits:
+			var cell := HBoxContainer.new()
+			cell.add_theme_constant_override("separation", 4)
+			cell.add_child(_item_icon(id, 56))
+			cell.add_child(Ui.label("%s ×%d" % [tr(Market.name_of(id)), int(st.data["bag"][id])], 20, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+			brow.add_child(cell)
+		v.add_child(brow)
 	for id in st.data["cabin"]:
 		if Market.is_furniture(String(id)):
 			mine.append([String(id), 1])
@@ -345,9 +362,8 @@ func show_bag() -> void:
 	for e in mine:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
-		var nl := Ui.label("%s ×%d" % [tr(Market.name_of(e[0])), e[1]], 24, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
-		nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(nl)
+		row.add_child(_item_icon(String(e[0])))
+		row.add_child(_name_box("%s ×%d" % [tr(Market.name_of(e[0])), e[1]], String(e[0]), ""))
 		var sb := Ui.button(tr("賣出 %d") % Market.sell_price(e[0]), Vector2(190, 64), Ui.PALETTE[2])
 		sb.add_theme_font_size_override("font_size", 20)
 		sb.pressed.connect(_sell.bind(String(e[0])))
@@ -358,9 +374,8 @@ func show_bag() -> void:
 	for it in Market.listings(d):
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
-		var nl := Ui.label("%s\n%s" % [tr(Market.name_of(it["id"])), tr(String(it["seller"]))], 22, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
-		nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(nl)
+		row.add_child(_item_icon(String(it["id"])))
+		row.add_child(_name_box(tr(Market.name_of(it["id"])), String(it["id"]), tr(String(it["seller"]))))
 		var gone: bool = int(it["k"]) in sold
 		var bb := Ui.button(tr("已售出") if gone else tr("買 %s") % Scoring.comma(int(it["price"])), Vector2(190, 64), Ui.PANEL if gone else Ui.ACCENT)
 		bb.add_theme_font_size_override("font_size", 20)
@@ -373,6 +388,26 @@ func show_bag() -> void:
 	v.add_child(note)
 
 
+## 名稱＋稀有度（顏色同邊框）＋附註（賣家）
+func _name_box(title: String, id: String, note: String) -> Control:
+	var r := Market.rarity(id)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 0)
+	v.add_child(Ui.label(title, 24, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+	var sub := tr(String(Market.RARITY_NAMES[r]))
+	if note != "":
+		sub += "・" + note
+	v.add_child(Ui.label(sub, 18, ItemIcon.RARITY_COL[r].darkened(0.15) if r > 0 else Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT))
+	return v
+
+
+## 物品圖示（背包、市集共用）：邊框顏色＝稀有度（item_icon.gd 的 framed）
+func _item_icon(id: String, px: float = 76) -> Control:
+	return ItemIcon.framed(id, px, Market.rarity(id))
+
+
 func _sell(id: String) -> void:
 	if Market.sell(SaveData.store, today(), id):
 		SaveData.save_data()
@@ -383,6 +418,10 @@ func _sell(id: String) -> void:
 
 
 func _buy(k: int) -> void:
+	var it: Dictionary = Market.listings(today())[k]
+	if Market.is_furniture(String(it["id"])) and SaveData.store.owns(String(it["id"])):
+		Ui.toast(m, tr("已經有這件家具了"))
+		return
 	if Market.buy(SaveData.store, today(), k):
 		SaveData.save_data()
 		Sfx.play("win")

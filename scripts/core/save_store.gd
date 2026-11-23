@@ -42,16 +42,18 @@ static func defaults() -> Dictionary:
 		"redeemed": [],                                                                # 已兌換的兌換碼（雜湊）
 		"avatar": {},                                                                  # 人物外觀（空 = 預設；之後做人物設計）
 		"festival": {"id": "", "cleared": [], "tokens": 0},                            # 季節祭典（這一次的進度）
-		"expedition": {"date": "", "week": "", "best": 0, "run": {}},                  # 森林探險（爬塔）
+		"expedition": {"date": "", "count": 0, "week": "", "best": 0, "run": {}},      # 森林探險（爬塔；每天 2 趟）
 		"bag": {},                                                                     # 稀有物品背包（可交易）：id → 數量
 		"market": {"date": "", "trades": 0},                                           # 交易市集（每天次數）
 		"guestbook": [],                                                               # 留言板（朋友的留言碼）
 		"friends": [],                                                                 # 拜訪過的朋友 [{name, look, date}]（最多 6 位）
+		"ads": {"count": 0},                                                           # 插頁廣告計數（ad_rules.gd）
+		"found": [],                                                                   # 物品圖鑑：拿過的背包物品與家具 id（賣掉仍算收集過）
 	}
 
 
 ## 字典欄位：舊存檔缺少的子欄位補上預設值
-const DICT_KEYS := ["visitors", "fishing", "pass", "night", "settings", "festival", "expedition", "market"]
+const DICT_KEYS := ["visitors", "fishing", "pass", "night", "settings", "festival", "expedition", "market", "ads"]
 
 
 # ---------- 每日挑戰次數：同一關一天只能挑戰 DAILY_ATTEMPTS 次（看廣告可 +1） ----------
@@ -305,7 +307,7 @@ func from_json(text: String) -> bool:
 			base["cabin"].erase(old_id)
 			if base["shop"] is Dictionary and base["shop"].get("pets") is Array and not CI.MOVED_TO_PETS[old_id] in base["shop"]["pets"]:
 				base["shop"]["pets"].append(CI.MOVED_TO_PETS[old_id])
-	for key in ["series_claimed", "custom", "seen_intro", "cabin", "stickers", "redeemed", "friends", "guestbook"]:
+	for key in ["series_claimed", "custom", "seen_intro", "cabin", "stickers", "redeemed", "friends", "guestbook", "found"]:
 		if not base[key] is Array:
 			base[key] = []
 	var shop = base["shop"]
@@ -342,7 +344,19 @@ static func _intify(v: Variant) -> Variant:
 	return v
 
 
+## 物品圖鑑：把目前背包和小木屋裡的東西記成「收集過」（存檔前呼叫，賣掉之後仍保留紀錄）
+func note_found() -> void:
+	var found: Array = data["found"]
+	for id in data["bag"]:
+		if not String(id) in found:
+			found.append(String(id))
+	for id in data["cabin"]:
+		if not String(id) in found:
+			found.append(String(id))
+
+
 func save_to(path: String) -> bool:
+	note_found()
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		return false
