@@ -22,6 +22,8 @@ static func _poly(ci: CanvasItem, pts: PackedVector2Array, col: Color) -> void:
 	if pts.size() < 3:
 		return
 	ci.draw_colored_polygon(pts, col)
+	if col.a < 0.99:
+		return  # 半透明的描邊會疊出一圈較深的顏色
 	var edge := pts.duplicate()
 	edge.append(pts[0])
 	ci.draw_polyline(edge, col, 1.0, true)

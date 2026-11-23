@@ -1,4 +1,5 @@
 extends Control
+const AADraw = preload("res://scripts/ui/aa_draw.gd")
 ## 一排星星（程式繪製）：拿到的是金色實心＋描邊＋亮點，沒拿到的是淡色空心。
 ## animate() 讓星星一顆顆彈出來並播放上升音階（結算畫面用）。
 
@@ -65,7 +66,7 @@ func _draw() -> void:
 				continue
 			_star(c, r * s, GOLD_EDGE)
 			_star(c, r * s * 0.78, GOLD)
-			draw_circle(c + Vector2(-r * 0.18, -r * 0.2) * s, r * 0.13 * s, Color(1, 1, 1, 0.75))
+			draw_circle(c + Vector2(-r * 0.18, -r * 0.2) * s, r * 0.13 * s, Color(1, 1, 1, 0.75), true, -1.0, true)
 		else:
 			_star(c, r * 0.92, EMPTY_EDGE)
 			_star(c, r * 0.92 * 0.74, EMPTY)
@@ -76,4 +77,4 @@ func _star(c: Vector2, r: float, col: Color) -> void:
 	for k in 10:
 		var a := -PI / 2 + k * PI / 5
 		pts.append(c + Vector2(cos(a), sin(a)) * (r if k % 2 == 0 else r * 0.48))
-	draw_colored_polygon(pts, col)
+	AADraw.poly(self,pts, col)
