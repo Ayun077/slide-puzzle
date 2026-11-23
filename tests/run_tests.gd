@@ -350,6 +350,10 @@ func _test_a_series() -> void:
 		check(P.kind_of(th) == "theme", "系列 %s 送的是商店裡的主題（%s）" % [se["id"], th])
 		check(not themes_used.has(th), "每個系列送不同的主題：%s" % th)
 		themes_used[th] = true
+		var th3 := String(se.get("reward3", {}).get("theme", ""))
+		check(P.kind_of(th3) == "theme" and int(P.find(th3).get("tier", 1)) == 2, "系列 %s 全三星送第二套主題（%s）" % [se["id"], th3])
+		check(not themes_used.has(th3), "第二套主題不重複：%s" % th3)
+		themes_used[th3] = true
 	var s := SaveStore.new()
 	check(s.claim_series("food", {"theme": "sweets"}) and P.owns(s, "sweets"), "集滿系列：送對應的小屋主題")
 	check(not s.claim_series("food", {"theme": "sweets"}), "同一系列不能重複領")
@@ -976,8 +980,9 @@ func _test_shop() -> void:
 	check(not P.can_buy(s, "no_ads"), "已免廣告時不再賣移除廣告")
 	check(P.grant(s, "coins_l") and P.grant(s, "coins_l") and s.gold() == 5500, "金幣可以重複買")
 	check(not P.equip(s, "candy"), "沒買的造型不能換上")
-	check(P.buy_with_gold(s, "candy") and s.gold() == 4000 and P.owns(s, "candy"), "用金幣買糖果造型")
-	check(not P.buy_with_gold(s, "candy") and s.gold() == 4000, "同一個造型不能買兩次")
+	var after_candy := 5500 - int(P.find("candy")["price_gold"])
+	check(P.buy_with_gold(s, "candy") and s.gold() == after_candy and P.owns(s, "candy"), "用金幣買糖果造型")
+	check(not P.buy_with_gold(s, "candy") and s.gold() == after_candy, "同一個造型不能買兩次")
 	check(P.equip(s, "candy") and s.data["shop"]["skin"] == "candy", "換上糖果造型")
 	var s2 := SaveStore.new()
 	s2.add_gold(100)

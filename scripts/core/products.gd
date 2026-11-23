@@ -1,5 +1,6 @@
 extends RefCounted
 ## 商店商品目錄與發放邏輯（純資料，可在無畫面測試中驗證）。
+## 2026-11-23 開發者要求：金幣價格統一提高約 1.5 倍（主題 3,000～4,500、造型 2,300～4,500、單項道具 180～240）
 ## 原則（2026-11-23 與開發者討論）：只賣「方便」和「好看」，不賣會讓排行榜分數變高的東西；不做抽獎。
 ## - 儲值商品（price_twd）：模擬版直接成功；之後接 Google Play Billing，價格以 Play 回傳的在地價格為準
 ## - 大額金幣商品（price_gold）：主題、方塊造型，也可以直接用錢買（price_twd）
@@ -19,32 +20,39 @@ const IAP := [
 
 ## 用金幣買單項道具（消耗型，可以一直買）
 const GOLD_ITEMS := [
-	{"id": "g_hint", "name": "提示 ×3", "item": "hint", "count": 3, "price_gold": 150},
-	{"id": "g_undo", "name": "撤銷 ×3", "item": "undo", "count": 3, "price_gold": 120},
-	{"id": "g_slot", "name": "暫存 +1 ×2", "item": "slot", "count": 2, "price_gold": 160},
+	{"id": "g_hint", "name": "提示 ×3", "item": "hint", "count": 3, "price_gold": 230},
+	{"id": "g_undo", "name": "撤銷 ×3", "item": "undo", "count": 3, "price_gold": 180},
+	{"id": "g_slot", "name": "暫存 +1 ×2", "item": "slot", "count": 2, "price_gold": 240},
 ]
 
 ## 小屋主題：換掉屋內牆面與屋外景色，加上應景裝飾（家具照舊擺著）
 const THEMES := [
 	# series：集滿這個圖鑑系列就免費送
-	{"id": "sweets", "name": "甜點派對", "desc": "粉彩壁紙、大蛋糕、氣球與棒棒糖", "price_gold": 2000, "price_twd": 60, "series": "food"},
-	{"id": "halloween", "name": "萬聖節之夜", "desc": "滿月、南瓜田、魔藥鍋、小幽靈與蝙蝠", "price_gold": 2000, "price_twd": 60, "series": "animal"},
-	{"id": "sakura", "name": "櫻花春日", "desc": "粉色壁紙、櫻花樹、飄落的花瓣", "price_gold": 2000, "price_twd": 60, "series": "life"},
-	{"id": "xmas", "name": "聖誕雪夜", "desc": "雪地、雪人、聖誕樹與禮物", "price_gold": 2500, "price_twd": 90, "series": "travel"},
-	{"id": "autumn", "name": "楓葉秋日", "desc": "楓紅大樹、落葉堆、蘋果籃與蘑菇", "price_gold": 2000, "price_twd": 60, "series": "forest"},
-	{"id": "summer", "name": "夏夜螢火", "desc": "銀河星空、螢火蟲、風鈴與西瓜", "price_gold": 2500, "price_twd": 90, "series": "sea"},
+	{"id": "sweets", "name": "甜點派對", "desc": "粉彩壁紙、大蛋糕、氣球與棒棒糖", "price_gold": 3000, "price_twd": 60, "series": "food"},
+	{"id": "halloween", "name": "萬聖節之夜", "desc": "滿月、南瓜田、魔藥鍋、小幽靈與蝙蝠", "price_gold": 3000, "price_twd": 60, "series": "animal"},
+	{"id": "sakura", "name": "櫻花春日", "desc": "粉色壁紙、櫻花樹、飄落的花瓣", "price_gold": 3000, "price_twd": 60, "series": "life"},
+	{"id": "xmas", "name": "聖誕雪夜", "desc": "雪地、雪人、聖誕樹與禮物", "price_gold": 3800, "price_twd": 90, "series": "travel"},
+	{"id": "autumn", "name": "楓葉秋日", "desc": "楓紅大樹、落葉堆、蘋果籃與蘑菇", "price_gold": 3000, "price_twd": 60, "series": "forest"},
+	{"id": "summer", "name": "夏夜螢火", "desc": "銀河星空、螢火蟲、風鈴與西瓜", "price_gold": 3800, "price_twd": 90, "series": "sea"},
+	# 第二套：集滿該系列且每張都 3 星才送（tier 2）
+	{"id": "picnic", "name": "果園野餐", "desc": "紅白格紋、野餐籃、結滿橘子的果樹與蝴蝶", "price_gold": 4500, "price_twd": 90, "series": "food", "tier": 2},
+	{"id": "farm", "name": "小小牧場", "desc": "穀倉木牆、雞蛋籃、綿羊、母雞和小雞", "price_gold": 4500, "price_twd": 90, "series": "animal", "tier": 2},
+	{"id": "rainy", "name": "雨天午後", "desc": "窗外下雨、熱茶、雨靴、水窪與彩虹", "price_gold": 4500, "price_twd": 90, "series": "life", "tier": 2},
+	{"id": "balloon", "name": "熱氣球之旅", "desc": "明信片、行李箱、地球儀，天上飄著熱氣球", "price_gold": 4500, "price_twd": 90, "series": "travel", "tier": 2},
+	{"id": "mushroom", "name": "發光蘑菇森林", "desc": "苔蘚牆、垂藤、會發光的大蘑菇與藍色螢火蟲", "price_gold": 4500, "price_twd": 90, "series": "forest", "tier": 2},
+	{"id": "beach", "name": "海灘假期", "desc": "藍白條紋、救生圈、沙灘、海浪、沙堡與螃蟹", "price_gold": 4500, "price_twd": 90, "series": "sea", "tier": 2},
 ]
 
 ## 方塊造型：只換外觀，顏色與玩法不變
 const SKINS := [
 	{"id": "wood", "name": "木頭積木", "desc": "預設造型", "price_gold": 0, "price_twd": 0},
-	{"id": "candy", "name": "糖果", "desc": "圓潤亮晶晶，帶斜條紋", "price_gold": 1500, "price_twd": 60},
-	{"id": "yarn", "name": "毛線", "desc": "針織紋路，毛茸茸", "price_gold": 1500, "price_twd": 60},
-	{"id": "cookie", "name": "糖霜餅乾", "desc": "烤餅乾加上彩色糖霜與糖珠", "price_gold": 2000, "price_twd": 60},
-	{"id": "gem", "name": "寶石", "desc": "切面寶石，會閃光", "price_gold": 3000, "price_twd": 90},
-	{"id": "jelly", "name": "果凍", "desc": "半透明 QQ 果凍，有小氣泡", "price_gold": 2000, "price_twd": 60},
-	{"id": "pixel", "name": "像素", "desc": "8 位元復古像素風", "price_gold": 1500, "price_twd": 60},
-	{"id": "ice", "name": "冰塊", "desc": "冰凍的方塊，帶霜花和裂紋", "price_gold": 2500, "price_twd": 90},
+	{"id": "candy", "name": "糖果", "desc": "圓潤亮晶晶，帶斜條紋", "price_gold": 2300, "price_twd": 60},
+	{"id": "yarn", "name": "毛線", "desc": "針織紋路，毛茸茸", "price_gold": 2300, "price_twd": 60},
+	{"id": "cookie", "name": "糖霜餅乾", "desc": "烤餅乾加上彩色糖霜與糖珠", "price_gold": 3000, "price_twd": 60},
+	{"id": "gem", "name": "寶石", "desc": "切面寶石，會閃光", "price_gold": 4500, "price_twd": 90},
+	{"id": "jelly", "name": "果凍", "desc": "半透明 QQ 果凍，有小氣泡", "price_gold": 3000, "price_twd": 60},
+	{"id": "pixel", "name": "像素", "desc": "8 位元復古像素風", "price_gold": 2300, "price_twd": 60},
+	{"id": "ice", "name": "冰塊", "desc": "冰凍的方塊，帶霜花和裂紋", "price_gold": 3800, "price_twd": 90},
 ]
 
 

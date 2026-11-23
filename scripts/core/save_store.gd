@@ -8,7 +8,7 @@ const START_UNDO := 3  # 新玩家贈送的撤銷次數
 ## 新玩家贈送的道具：撤銷一步、提示、暫存區 +1 格（本次挑戰）
 const START_ITEMS := {"undo": START_UNDO, "hint": 3, "slot": 1}
 const DAILY_ATTEMPTS := 3
-const SERIES_DUP_GOLD := 1000  # 集滿系列時對應主題已經買過，改送的金幣  # 同一關每天可挑戰次數
+const SERIES_DUP_GOLD := 1500  # 集滿系列時對應主題已經買過，改送的金幣  # 同一關每天可挑戰次數
 
 var data := {}
 

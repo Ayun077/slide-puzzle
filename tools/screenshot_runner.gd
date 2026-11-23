@@ -206,7 +206,7 @@ func _run_all() -> void:
 	sc.scroll_vertical = 2400
 	await _frames(6)
 	await _shot("s3_store_skins")
-	for th in ["halloween", "autumn", "summer", "sweets", "xmas", "sakura"]:
+	for th in ["halloween", "summer", "xmas", "picnic", "farm", "rainy", "balloon", "mushroom", "beach"]:
 		Products.grant(SaveData.store, th)
 		Products.equip(SaveData.store, th)
 		menu.show_cabin("in")

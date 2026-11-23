@@ -23,13 +23,13 @@ const COLORS := {
 
 ## 圖鑑主題系列：集滿一個系列可以領一次獎勵（道具）
 const SERIES := [
-	# 集滿系列送對應的小屋主題（2026-11-23 開發者指定：不送道具）
-	{"id": "food", "name": "水果甜點", "reward": {"theme": "sweets"}},
-	{"id": "animal", "name": "可愛動物", "reward": {"theme": "halloween"}},
-	{"id": "life", "name": "生活小物", "reward": {"theme": "sakura"}},
-	{"id": "travel", "name": "出發旅行", "reward": {"theme": "xmas"}},
-	{"id": "forest", "name": "森林朋友", "reward": {"theme": "autumn"}},
-	{"id": "sea", "name": "海邊假期", "reward": {"theme": "summer"}},
+	# 集滿系列送對應的小屋主題（2026-11-23 開發者指定：不送道具）；reward3 = 整個系列都 3 星再送第二套主題
+	{"id": "food", "name": "水果甜點", "reward": {"theme": "sweets"}, "reward3": {"theme": "picnic"}},
+	{"id": "animal", "name": "可愛動物", "reward": {"theme": "halloween"}, "reward3": {"theme": "farm"}},
+	{"id": "life", "name": "生活小物", "reward": {"theme": "sakura"}, "reward3": {"theme": "rainy"}},
+	{"id": "travel", "name": "出發旅行", "reward": {"theme": "xmas"}, "reward3": {"theme": "balloon"}},
+	{"id": "forest", "name": "森林朋友", "reward": {"theme": "autumn"}, "reward3": {"theme": "mushroom"}},
+	{"id": "sea", "name": "海邊假期", "reward": {"theme": "summer"}, "reward3": {"theme": "beach"}},
 ]
 
 const PICTURES := [	{"id": "apple", "series": "food", "name": "蘋果", "rows": [

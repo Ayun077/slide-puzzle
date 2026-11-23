@@ -945,10 +945,13 @@ func show_gallery() -> void:
 		if entries.is_empty():
 			continue
 		var got := 0
+		var three := 0
 		for en in entries:
 			if SaveData.is_cleared("a", int(en[0])):
 				got += 1
-		list.add_child(_series_header(se, got, entries.size()))
+			if SaveData.stars("a", int(en[0])) >= 3:
+				three += 1
+		list.add_child(_series_header(se, got, entries.size(), three))
 		var grid := GridContainer.new()
 		grid.columns = 4
 		grid.add_theme_constant_override("h_separation", 12)
@@ -1001,28 +1004,46 @@ static func _series_of(pic_id: String) -> String:
 	return ""
 
 
-func _series_header(se: Dictionary, got: int, total: int) -> Control:
+## 系列標題：名稱＋收集進度；第一行是「集滿送主題」，第二行是「全部 3 星再送第二套主題」
+func _series_header(se: Dictionary, got: int, total: int, three: int = 0) -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	var name_l := Ui.label(tr("%s　%d / %d") % [tr(String(se["name"])), got, total], 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
 	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(name_l)
-	var reward_txt := _series_reward_text(se)
-	if SaveData.store.series_claimed(se["id"]):
-		row.add_child(Ui.label(tr("已領取"), 22, Ui.GOOD))
-	elif got >= total:
+	row.add_child(_series_reward_widget(String(se["id"]), se["reward"], got >= total, tr("集滿送 ")))
+	v.add_child(row)
+	if se.has("reward3"):
+		var row3 := HBoxContainer.new()
+		row3.add_theme_constant_override("separation", 12)
+		var l3 := Ui.label(tr("★ 全部 3 星　%d / %d") % [three, total], 22, Ui.ACCENT, HORIZONTAL_ALIGNMENT_LEFT)
+		l3.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row3.add_child(l3)
+		row3.add_child(_series_reward_widget(String(se["id"]) + "_3star", se["reward3"], three >= total, tr("全三星送 ")))
+		v.add_child(row3)
+	return v
+
+
+func _series_reward_widget(key: String, reward: Dictionary, ready: bool, prefix: String) -> Control:
+	var reward_txt := _reward_text(reward)
+	if SaveData.store.series_claimed(key):
+		return Ui.label(tr("已領取"), 22, Ui.GOOD)
+	if ready:
 		var b := Ui.button(tr("領取：") + reward_txt, Vector2(0, 60), Ui.ACCENT)
 		b.add_theme_font_size_override("font_size", 22)
-		b.pressed.connect(_claim_series.bind(se))
-		row.add_child(b)
-	else:
-		row.add_child(Ui.label(tr("集滿送 ") + reward_txt, 20, Ui.DIM))
-	return row
+		b.pressed.connect(_claim_reward.bind(key, reward))
+		return b
+	return Ui.label(prefix + reward_txt, 20, Ui.DIM)
 
 
 ## 系列獎勵的文字：小屋主題「xxx」（舊格式的道具獎勵也能顯示）
 func _series_reward_text(se: Dictionary) -> String:
-	var rw: Dictionary = se["reward"]
+	return _reward_text(se["reward"])
+
+
+func _reward_text(rw: Dictionary) -> String:
 	if rw.has("theme"):
 		return tr("小屋主題「%s」") % tr(String(Products.find(String(rw["theme"])).get("name", "")))
 	var parts := []
@@ -1031,10 +1052,11 @@ func _series_reward_text(se: Dictionary) -> String:
 	return tr("、").join(parts)
 
 
-func _claim_series(se: Dictionary) -> void:
-	var th := String(se["reward"].get("theme", ""))
+## 領取系列獎勵（key：系列 id，或「系列 id_3star」）
+func _claim_reward(key: String, reward: Dictionary) -> void:
+	var th := String(reward.get("theme", ""))
 	var had := th != "" and Products.owns(SaveData.store, th)
-	if SaveData.claim_series(se["id"], se["reward"]):
+	if SaveData.claim_series(key, reward):
 		if th != "" and not had:
 			Products.equip(SaveData.store, th)  # 拿到就直接換上，回小木屋就看得到
 			SaveData.save_data()
@@ -1042,9 +1064,9 @@ func _claim_series(se: Dictionary) -> void:
 		check_stickers()
 		Sfx.play("win")
 		if had:
-			Ui.toast(self, tr("「%s」系列集滿！主題已擁有，改送 %d 金幣") % [tr(String(se["name"])), SaveData.store.SERIES_DUP_GOLD])
+			Ui.toast(self, tr("主題已擁有，改送 %d 金幣") % SaveData.store.SERIES_DUP_GOLD)
 		else:
-			Ui.toast(self, tr("「%s」系列集滿！獲得%s，已換上小木屋") % [tr(String(se["name"])), _series_reward_text(se)])
+			Ui.toast(self, tr("獲得%s，已換上小木屋！") % _reward_text(reward))
 
 
 func _gallery_cell(i: int, d: Dictionary) -> Control:

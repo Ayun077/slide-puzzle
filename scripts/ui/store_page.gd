@@ -284,7 +284,10 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 		var APictures = load("res://scripts/proto_a/a_pictures.gd")
 		for se in APictures.SERIES:
 			if se["id"] == p["series"]:
-				v.add_child(Ui.label(tr("或集滿圖鑑「%s」系列免費獲得") % tr(String(se["name"])), 18, Ui.GOOD, HORIZONTAL_ALIGNMENT_LEFT))
+				var how := tr("或圖鑑「%s」系列全部 3 星免費獲得") if int(p.get("tier", 1)) == 2 else tr("或集滿圖鑑「%s」系列免費獲得")
+				var hl := Ui.label(how % tr(String(se["name"])), 18, Ui.GOOD, HORIZONTAL_ALIGNMENT_LEFT)
+				hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				v.add_child(hl)
 	if owned:
 		var b := Ui.button(tr("使用中") if using else tr("換上"), Vector2(0, 60), Ui.GOOD if using else Ui.ACCENT)
 		b.add_theme_font_size_override("font_size", 22)
