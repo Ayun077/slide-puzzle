@@ -262,9 +262,8 @@ static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float =
 		ci.draw_rect(Rect2(torso.position + Vector2(torso.size.x * (0.2 if face > 0 else 0.6), s * 0.1), Vector2(s * 0.24, s * 0.55)), scarf.darkened(0.1))
 	# 頭
 	var h := b + Vector2(0, -s * 3.05)
-	if outfit == "hoodie":  # 帽 T 的帽子垂在頭後面
-		ci.draw_circle(h + Vector2(-face * s * 0.2, s * 0.5), s * 0.62, INK)
-		ci.draw_circle(h + Vector2(-face * s * 0.2, s * 0.5), s * 0.56, shirt.darkened(0.12))
+	if outfit == "hoodie":  # 帽 T 的帽子攤在肩膀上（不畫外框，避免脖子出現一圈）
+		_ell(ci, h + Vector2(-face * s * 0.18, s * 0.66), Vector2(s * 0.62, s * 0.22), shirt.darkened(0.12), false)
 	_head(ci, h, s, t, c, face, skin, hair, hat, head_style, acc, girl)
 	# 跳舞時飄出音符
 	if dancing:
@@ -347,9 +346,14 @@ static func _head(ci: CanvasItem, h: Vector2, s: float, t: float, c: Vector2, fa
 			_ell(ci, ec + Vector2(0, s * 0.05), Vector2(s * 0.08, s * 0.36), Color("#f7b6cc"), false)
 	if head_style == "witch":  # 巫師帽的帽簷在頭後面也看得到
 		_ell(ci, h + Vector2(0, -s * 0.42), Vector2(s * 1.05, s * 0.2), Color("#5b3f8c"))
-	# 頭髮在臉的後面：後腦勺露出一點，像短髮
-	ci.draw_circle(h + Vector2(-face * s * 0.12, s * 0.08), s * 0.8, INK)
-	ci.draw_circle(h + Vector2(-face * s * 0.12, s * 0.08), s * 0.74, hair)
+	# 頭髮在臉的後面：後腦勺露出一點，像短髮（只到耳朵高度，不會在下巴、脖子露出一圈棕色）
+	var hc := h + Vector2(-face * s * 0.12, s * 0.02)
+	var back := PackedVector2Array()
+	for k in 17:
+		var a := PI * 0.9 + k * (PI * 1.2) / 16.0
+		back.append(hc + Vector2(cos(a), sin(a)) * s * 0.78)
+	ci.draw_colored_polygon(back, hair)
+	ci.draw_polyline(back, INK, maxf(1.5, s * 0.06), true)
 	ci.draw_circle(h + Vector2(face * s * 0.06, 0), s * 0.66, skin)
 	# 眼睛、腮紅、嘴
 	var blink := fmod(t + c.x * 0.01, 3.9) < 0.12
