@@ -39,7 +39,7 @@ static func setup_view(v: Control, cabin: Array, shop: Dictionary, area: String)
 	v.area = area
 	v.owned = cabin
 	v.cabin_theme = String(shop.get("theme", ""))
-	v.pets = shop.get("pets", [])
+	v.pets = Products.active_pets(shop)  # 在家休息的寵物不出來
 	v.sets = shop.get("sets", [])
 	v.frame_style = String(shop.get("frame", "frame_wood"))
 	v.music_on = bool(SaveData.store.data["settings"].get("music", true))
@@ -595,6 +595,7 @@ var _try := {}            # 試穿中（還沒買）的時裝：slot → id
 var _cgrid: GridContainer
 var _cbar: VBoxContainer  # 試穿中的購買列
 var _ctabs: HBoxContainer
+var _cbody: HBoxContainer  # 男生／女生切換
 
 
 func show_character() -> void:
@@ -621,6 +622,9 @@ func show_character() -> void:
 	_cbar = VBoxContainer.new()
 	_cbar.add_theme_constant_override("separation", 6)
 	m._content.add_child(_cbar)
+	_cbody = HBoxContainer.new()
+	_cbody.add_theme_constant_override("separation", 8)
+	m._content.add_child(_cbody)
 	_ctabs = HBoxContainer.new()
 	_ctabs.add_theme_constant_override("separation", 8)
 	m._content.add_child(_ctabs)
@@ -650,20 +654,42 @@ func _char_refresh() -> void:
 	if not is_instance_valid(_cv):
 		return
 	_cv.people = [_char_look()]
+	_cv.pets = Products.active_pets(Products.shop(SaveData.store)) if _ctab == "pets" else []
 	_cv.queue_redraw()
+	# 男生／女生
+	for ch in _cbody.get_children():
+		ch.queue_free()
+	var cur_body := String(SaveData.store.data["avatar"].get("body", ""))
+	for bd in [["", tr("男生")], ["girl", tr("女生")]]:
+		var key: String = bd[0]
+		var bb := Ui.button(bd[1], Vector2(0, 52), Ui.GOOD if key == cur_body else Ui.PANEL)
+		bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bb.add_theme_font_size_override("font_size", 22)
+		bb.pressed.connect(_set_body.bind(key))
+		_cbody.add_child(bb)
 	# 分頁
 	for ch in _ctabs.get_children():
 		ch.queue_free()
-	for tab in [["outfit", tr("服裝")], ["head", tr("頭飾")], ["face", tr("臉飾")]]:
+	for tab in [["outfit", tr("服裝")], ["head", tr("頭飾")], ["face", tr("臉飾")], ["pets", tr("寵物")]]:
 		var key: String = tab[0]
 		var tb := Ui.button(tab[1], Vector2(0, 60), Ui.ACCENT if key == _ctab else Ui.PANEL)
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.add_theme_font_size_override("font_size", 24)
 		tb.pressed.connect(func(): _ctab = key; _char_refresh())
 		_ctabs.add_child(tb)
-	# 時裝格子
+	# 時裝格子（寵物分頁：已擁有的寵物，點一下帶出門／在家休息）
 	for ch in _cgrid.get_children():
 		ch.queue_free()
+	if _ctab == "pets":
+		for ch in _cbar.get_children():
+			ch.queue_free()
+		var owned_pets: Array = Products.shop(SaveData.store).get("pets", [])
+		var ph := Ui.label(tr("點一下切換：帶出門的寵物會在小屋和主頁走動") if not owned_pets.is_empty() else tr("還沒有寵物，商店和兌換碼可以拿到"), 20, Ui.DIM)
+		ph.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_cbar.add_child(ph)
+		for id in owned_pets:
+			_cgrid.add_child(_pet_card(String(id)))
+		return
 	var shown := _char_shown(_ctab)
 	_cgrid.add_child(_cos_card("", shown == ""))
 	for p in Products.COSTUMES:
@@ -753,6 +779,61 @@ func _cos_card(id: String, selected: bool) -> Control:
 	sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(sl)
 	b.pressed.connect(_pick_costume.bind(id))
+	return b
+
+
+func _set_body(key: String) -> void:
+	var av: Dictionary = SaveData.store.data["avatar"]
+	if key == "":
+		av.erase("body")
+	else:
+		av["body"] = key
+	SaveData.save_data()
+	_char_refresh()
+
+
+## 一格寵物：小圖＋名稱＋帶出門／在家休息
+func _pet_card(id: String) -> Control:
+	var on := Products.pet_on(SaveData.store, id)
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(124, 178)
+	b.focus_mode = Control.FOCUS_NONE
+	var st := Ui.card_style(Color("#eef6e8") if on else Color("#e9e2d6"), 16)
+	if on:
+		st.border_color = Ui.GOOD
+		st.set_border_width_all(4)
+	for k in ["normal", "hover", "pressed", "focus"]:
+		b.add_theme_stylebox_override(k, st)
+	var v := VBoxContainer.new()
+	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_theme_constant_override("separation", 0)
+	b.add_child(v)
+	var pv := Control.new()
+	pv.custom_minimum_size = Vector2(0, 112)
+	pv.clip_contents = true
+	pv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pv.modulate = Color(1, 1, 1, 1.0 if on else 0.45)
+	pv.draw.connect(func():
+		var Cr = load("res://scripts/ui/critters.gd")
+		var kind: String = CabinView.PET_KIND.get(id, "")
+		var c := Vector2(pv.size.x * 0.5, pv.size.y * 0.85)
+		if kind in CabinView.EXTRA_KINDS:
+			Cr.draw_extra(pv, kind, c, 30.0, 0.0, 1.0, false)
+		elif kind != "":
+			Cr.draw(pv, kind, c, 30.0, 0.0, 1.0, false))
+	v.add_child(pv)
+	var nl := Ui.label(tr(String(Products.find(id).get("name", id))), 17, Ui.TEXT)
+	nl.clip_text = true
+	nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(nl)
+	var sl := Ui.label(tr("帶出門") if on else tr("在家休息"), 16, Ui.GOOD if on else Ui.DIM)
+	sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(sl)
+	b.pressed.connect(func():
+		Products.toggle_pet(SaveData.store, id)
+		SaveData.save_data()
+		_char_refresh())
 	return b
 
 

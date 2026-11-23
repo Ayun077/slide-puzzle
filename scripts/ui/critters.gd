@@ -211,10 +211,20 @@ static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float =
 	var outfit := String(look.get("outfit", ""))
 	var head_style := String(look.get("head", ""))
 	var acc := String(look.get("acc", ""))
+	var girl := String(look.get("body", "")) == "girl"
+	if girl:  # 女生版沒自訂顏色時：粉紅毛線帽、紅色吊帶裙
+		if not look.has("hat"):
+			hat = Color("#f48fb1")
+		if not look.has("pants"):
+			pants = Color("#d9534f")
+	var legs := pants
 	if OUTFIT_COLORS.has(outfit):
 		var oc: Array = OUTFIT_COLORS[outfit]
 		shirt = Color(String(oc[0]))
 		pants = skin if String(oc[1]) == "skin" else Color(String(oc[1]))
+		legs = pants
+	elif girl:
+		legs = Color("#fffaf0")  # 吊帶裙配白色褲襪
 	_shadow(ci, c, s * 0.9)
 	var wp := phase if phase >= 0.0 else t * 8.0
 	var bob := 0.0
@@ -232,12 +242,17 @@ static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float =
 		var swing := sin(wp) * sgn if moving else (sin(t * 5.2) * sgn * 0.5 if dancing else 0.0)
 		var hip := Vector2(b.x + (k * 0.44 - 0.22) * s, b.y - s * 1.3)
 		var foot := Vector2(hip.x + face * swing * s * 0.4, c.y - s * 0.12 - maxf(0.0, swing) * s * 0.22)
-		ci.draw_line(hip, foot, pants.darkened(0.08 * k), s * 0.34)
+		ci.draw_line(hip, foot, legs.darkened(0.08 * k), s * 0.34)
 		ci.draw_rect(Rect2(Vector2(foot.x - s * 0.2 + face * s * 0.06, foot.y - s * 0.14), Vector2(s * 0.46, s * 0.26)), Color("#5a3b22"))
-	# 身體（吊帶褲；換上服裝時改畫服裝）
+	# 女生版：長頭髮垂在背後（畫在身體前面＝在身體後面）
+	if girl:
+		_long_hair(ci, b + Vector2(0, -s * 3.05), s, face, hair)
+	# 身體（吊帶褲／女生是吊帶裙；換上服裝時改畫服裝）
 	var torso := Rect2(b + Vector2(-s * 0.55, -s * 2.45), Vector2(s * 1.1, s * 1.25))
 	if outfit != "":
 		_outfit_body(ci, outfit, torso, s, face, shirt, pants)
+	elif girl:
+		_pinafore(ci, torso, s, shirt, pants)
 	else:
 		_overalls(ci, torso, s, shirt, pants)
 	_arms(ci, torso, s, t, face, moving, dancing, wp, shirt, skin)
@@ -250,7 +265,7 @@ static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float =
 	if outfit == "hoodie":  # 帽 T 的帽子垂在頭後面
 		ci.draw_circle(h + Vector2(-face * s * 0.2, s * 0.5), s * 0.62, INK)
 		ci.draw_circle(h + Vector2(-face * s * 0.2, s * 0.5), s * 0.56, shirt.darkened(0.12))
-	_head(ci, h, s, t, c, face, skin, hair, hat, head_style, acc)
+	_head(ci, h, s, t, c, face, skin, hair, hat, head_style, acc, girl)
 	# 跳舞時飄出音符
 	if dancing:
 		for k in 2:
@@ -259,6 +274,38 @@ static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float =
 			var col := Color(0.35, 0.23, 0.13, 1.0 - ph)
 			ci.draw_circle(np, s * 0.13, col)
 			ci.draw_line(np + Vector2(s * 0.11, 0), np + Vector2(s * 0.11, -s * 0.42), col, 2)
+
+
+## 女生版的長髮：從頭後面垂到肩膀下面，髮尾微捲
+static func _long_hair(ci: CanvasItem, h: Vector2, s: float, face: float, hair: Color) -> void:
+	var cx := h.x - face * s * 0.08
+	var pts := PackedVector2Array([Vector2(cx - s * 0.78, h.y), Vector2(cx + s * 0.78, h.y),
+		Vector2(cx + s * 0.86, h.y + s * 1.25), Vector2(cx + s * 0.55, h.y + s * 1.45), Vector2(cx, h.y + s * 1.35),
+		Vector2(cx - s * 0.55, h.y + s * 1.45), Vector2(cx - s * 0.86, h.y + s * 1.25)])
+	ci.draw_colored_polygon(pts, hair)
+	pts.append(pts[0])
+	ci.draw_polyline(pts, INK, maxf(1.5, s * 0.06), true)
+
+
+## 女生版的吊帶裙：上衣＋吊帶＋A 字裙
+static func _pinafore(ci: CanvasItem, torso: Rect2, s: float, shirt: Color, skirt: Color) -> void:
+	var x0 := torso.position.x
+	var y0 := torso.position.y
+	var w := torso.size.x
+	var hh := torso.size.y
+	var lw := maxf(1.5, s * 0.08)
+	ci.draw_rect(torso, shirt)
+	ci.draw_rect(torso, INK, false, lw)
+	var sk := PackedVector2Array([Vector2(x0 + w * 0.05, y0 + hh * 0.45), Vector2(x0 + w * 0.95, y0 + hh * 0.45),
+		Vector2(x0 + w + s * 0.28, y0 + hh + s * 0.35), Vector2(x0 - s * 0.28, y0 + hh + s * 0.35)])
+	ci.draw_colored_polygon(sk, skirt)
+	sk.append(sk[0])
+	ci.draw_polyline(sk, INK, lw, true)
+	for k in [0.25, 0.75]:
+		ci.draw_line(Vector2(x0 + w * k, y0), Vector2(x0 + w * k, y0 + hh * 0.48), skirt, s * 0.14)
+		ci.draw_circle(Vector2(x0 + w * k, y0 + hh * 0.46), s * 0.07, Color("#fffaf0"))
+	# 裙擺白色滾邊
+	ci.draw_line(Vector2(x0 - s * 0.24, y0 + hh + s * 0.28), Vector2(x0 + w + s * 0.24, y0 + hh + s * 0.28), Color("#fffaf0"), maxf(1.5, s * 0.08))
 
 
 static func _overalls(ci: CanvasItem, torso: Rect2, s: float, shirt: Color, pants: Color) -> void:
@@ -292,7 +339,7 @@ static func _arms(ci: CanvasItem, torso: Rect2, s: float, t: float, face: float,
 
 
 ## 頭：頭髮、臉、表情、頭飾、臉飾
-static func _head(ci: CanvasItem, h: Vector2, s: float, t: float, c: Vector2, face: float, skin: Color, hair: Color, hat: Color, head_style: String, acc: String) -> void:
+static func _head(ci: CanvasItem, h: Vector2, s: float, t: float, c: Vector2, face: float, skin: Color, hair: Color, hat: Color, head_style: String, acc: String, girl: bool = false) -> void:
 	if head_style == "bunny":  # 兔耳畫在頭後面
 		for k in [-1, 1]:
 			var ec := h + Vector2(k * s * 0.3, -s * 1.15)
@@ -312,7 +359,10 @@ static func _head(ci: CanvasItem, h: Vector2, s: float, t: float, c: Vector2, fa
 			ci.draw_line(e - Vector2(s * 0.07, 0), e + Vector2(s * 0.07, 0), INK, 2)
 		else:
 			ci.draw_circle(e, s * 0.08, INK)
-		ci.draw_circle(e + Vector2(0, s * 0.2), s * 0.1, Color(1.0, 0.55, 0.55, 0.35))
+			if girl:  # 睫毛：眼睛外側往上翹一筆
+				var out := e + Vector2(k * s * 0.07, -s * 0.03)
+				ci.draw_line(out, out + Vector2(k * s * 0.08, -s * 0.07), INK, maxf(1.0, s * 0.04))
+		ci.draw_circle(e + Vector2(0, s * 0.2), s * 0.1, Color(1.0, 0.55, 0.55, 0.35 if not girl else 0.5))
 	ci.draw_arc(h + Vector2(face * s * 0.12, s * 0.24), s * 0.13, 0.3, PI - 0.3, 8, INK, maxf(1.5, s * 0.06))
 	if head_style != "" and head_style != "beanie":
 		_headwear(ci, h, s, t, face, hair, head_style)

@@ -516,7 +516,8 @@ func _run_critters() -> void:
 	# 主頁（跳舞猩猩在左邊）與人物頁（時裝預覽、試穿）
 	var st = SaveData.store
 	st.data["gold"] = 3000
-	st.data["shop"]["pets"].append("pet_gorilla")
+	if not "pet_gorilla" in st.data["shop"]["pets"]:
+		st.data["shop"]["pets"].append("pet_gorilla")
 	st.data["shop"]["costumes"].append_array(["cos_hoodie", "cos_crown"])
 	load("res://scripts/core/products.gd").equip(st, "cos_hoodie")
 	var menu = await _new_view("res://scenes/main_menu.tscn")
@@ -529,6 +530,19 @@ func _run_critters() -> void:
 	menu.forest._pick_costume("cos_witch")
 	await _frames(4)
 	await _shot("c7_character_try_head")
+	menu.forest._set_body("girl")
+	menu.forest._try = {}
+	menu.forest._ctab = "outfit"
+	menu.forest._char_refresh()
+	await _frames(4)
+	await _shot("c8_character_girl")
+	st.data["shop"]["pets"].append_array(["pet_fox", "pet_rabbit", "pet_owl"])
+	load("res://scripts/core/products.gd").toggle_pet(st, "pet_owl")
+	menu.forest._ctab = "pets"
+	menu.forest._char_refresh()
+	await _frames(4)
+	await _shot("c9_character_pets")
+	menu.forest._set_body("")
 	menu = await _new_view("res://scenes/main_menu.tscn")
 	menu._clear()
 	var board := Control.new()

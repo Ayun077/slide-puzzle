@@ -181,7 +181,7 @@ const EQUIP_KEY := {"theme": "theme", "skin": "skin", "frame": "frame", "tray": 
 static func default_shop() -> Dictionary:
 	return {"no_ads": false, "bought": [], "themes": [], "theme": "", "skins": ["wood"], "skin": "wood",
 		"pets": [], "exps": [], "frames": ["frame_wood"], "frame": "frame_wood", "trays": ["tray_wood"], "tray": "tray_wood",
-		"sounds": [], "sets": [], "costumes": [], "costume": "", "unlocks": [], "wear": {"outfit": "", "head": "", "face": ""}}
+		"sounds": [], "sets": [], "costumes": [], "costume": "", "unlocks": [], "wear": {"outfit": "", "head": "", "face": ""}, "pets_off": []}
 
 
 static func find(id: String) -> Dictionary:
@@ -318,6 +318,31 @@ static func equip(store, id: String) -> bool:
 		return false
 	sh[EQUIP_KEY[k]] = id
 	return true
+
+
+## 寵物開關（2026-11-23）：shop["pets_off"] 裡的寵物在家休息，不出現在小屋、主頁、分享碼
+static func active_pets(sh: Dictionary) -> Array:
+	var off: Array = sh.get("pets_off", []) if sh.get("pets_off") is Array else []
+	var out := []
+	for id in sh.get("pets", []):
+		if not id in off:
+			out.append(id)
+	return out
+
+
+static func pet_on(store, id: String) -> bool:
+	return owns(store, id) and id in active_pets(shop(store))
+
+
+static func toggle_pet(store, id: String) -> void:
+	var sh := shop(store)
+	if not sh.get("pets_off") is Array:
+		sh["pets_off"] = []
+	var off: Array = sh["pets_off"]
+	if id in off:
+		off.erase(id)
+	elif owns(store, id):
+		off.append(id)
 
 
 ## 時裝：三欄換上的商品 id（舊存檔的 costume 搬到 face）

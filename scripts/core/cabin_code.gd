@@ -13,7 +13,7 @@ static func _check(body: String) -> String:
 
 static func encode(store, name: String) -> String:
 	var sh := Products.shop(store)
-	var d := {"n": name.left(16), "f": store.data["cabin"], "t": sh["theme"], "p": sh["pets"], "e": sh["exps"],
+	var d := {"n": name.left(16), "f": store.data["cabin"], "t": sh["theme"], "p": Products.active_pets(sh), "e": sh["exps"],
 		"s": sh.get("sets", []), "fr": sh["frame"], "lk": _look(store)}
 	var body := Marshalls.utf8_to_base64(JSON.stringify(d))
 	return PREFIX + body + "-" + _check(body)
@@ -43,6 +43,8 @@ static func decode(code: String) -> Dictionary:
 			if v.begins_with("#") and v.length() == 7 and v.substr(1).is_valid_hex_number():
 				out["look"][k] = v
 		Products.sanitize_wear(lk, out["look"])  # 時裝：只收認得的畫法
+		if String(lk.get("body", "")) == "girl":
+			out["look"]["body"] = "girl"
 	if out["look"].is_empty():
 		out["look"] = load("res://scripts/ui/critters.gd").look_from(body)
 	for id in d.get("f", []):

@@ -50,6 +50,8 @@ static func decode(code: String) -> Dictionary:
 			if v.begins_with("#") and v.length() == 7 and v.substr(1).is_valid_hex_number():
 				look[k] = v
 		load("res://scripts/core/products.gd").sanitize_wear(lk, look)  # 時裝：只收認得的畫法
+		if String(lk.get("body", "")) == "girl":
+			look["body"] = "girl"
 	var date := String(d.get("d", ""))
 	if date.length() != 10:
 		date = ""

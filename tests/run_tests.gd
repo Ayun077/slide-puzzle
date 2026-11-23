@@ -1352,6 +1352,23 @@ func _test_code_pets() -> void:
 		ids[cp["id"]] = true
 		check(cp["slot"] in P.WEAR_SLOTS and String(cp["style"]) != "" and P.kind_of(cp["id"]) == "costume", "時裝 %s 資料完整" % cp["id"])
 	check(ids.size() == P.COSTUMES.size() and ids.size() >= 20, "時裝很多款而且 id 不重複")
+	# 寵物開關（2026-11-23）
+	var ps := SaveStore.new()
+	ps.data["shop"]["pets"] = ["pet_fox", "pet_owl"]
+	P.toggle_pet(ps, "pet_owl")
+	check(P.active_pets(P.shop(ps)) == ["pet_fox"] and not P.pet_on(ps, "pet_owl") and P.pet_on(ps, "pet_fox"), "寵物可以收起來")
+	P.toggle_pet(ps, "pet_owl")
+	P.toggle_pet(ps, "pet_tiger")
+	check(P.active_pets(P.shop(ps)) == ["pet_fox", "pet_owl"] and not "pet_tiger" in P.shop(ps)["pets_off"], "寵物再放出來；沒有的寵物不能切換")
+	check(P.active_pets({"pets": ["pet_fox"]}) == ["pet_fox"], "舊存檔沒有 pets_off 也能用")
+	# 女生版人物：分享碼帶著走
+	const CC = preload("res://scripts/core/cabin_code.gd")
+	var gs := SaveStore.new()
+	gs.data["avatar"]["body"] = "girl"
+	gs.data["shop"]["pets"] = ["pet_fox", "pet_owl"]
+	P.toggle_pet(gs, "pet_owl")
+	var gd := CC.decode(CC.encode(gs, "小花"))
+	check(gd["look"].get("body", "") == "girl" and gd["pets"] == ["pet_fox"], "分享碼帶著女生版外觀、只帶出門的寵物")
 	const CI = preload("res://scripts/core/cabin_items.gd")
 	check(CI.find("cat").is_empty() and CI.find("dog").is_empty(), "橘貓室友、柴犬鄰居從商店移除")
 	var old := SaveStore.new()
