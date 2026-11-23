@@ -401,11 +401,12 @@ static func _head(ci: CanvasItem, h: Vector2, s: float, t: float, c: Vector2, fa
 	if head_style == "witch":  # 巫師帽的帽簷在頭後面也看得到
 		_ell(ci, h + Vector2(0, -s * 0.42), Vector2(s * 1.05, s * 0.2), Color("#5b3f8c"))
 	# 頭髮在臉的後面：後腦勺露出一點，像短髮（只到耳朵高度，不會在下巴、脖子露出一圈棕色）
-	var hc := h + Vector2(-face * s * 0.06, s * 0.02)
+	var hc := h + Vector2(-face * s * 0.06, s * 0.02) if girl else h + Vector2(-face * s * 0.1, -s * 0.04)
 	var back := PackedVector2Array()
+	var span := 1.2 if girl else 1.08
 	for k in 17:
-		var a := PI * 0.9 + k * (PI * 1.2) / 16.0
-		back.append(hc + Vector2(cos(a) * s * 0.76, sin(a) * s * 0.78))
+		var a := PI * (1.5 - span * 0.5) + k * (PI * span) / 16.0
+		back.append(hc + Vector2(cos(a) * s * (0.76 if girl else 0.72), sin(a) * s * (0.78 if girl else 0.76)))
 	ci.draw_colored_polygon(back, hair)
 	ci.draw_polyline(back, INK, maxf(1.5, s * 0.06), true)
 	var fc := h + Vector2(face * s * 0.06, 0)
@@ -426,7 +427,9 @@ static func _head(ci: CanvasItem, h: Vector2, s: float, t: float, c: Vector2, fa
 			if girl:  # 睫毛：眼睛外側往上翹一筆
 				var out := e + Vector2(k * s * 0.07, -s * 0.03)
 				ci.draw_line(out, out + Vector2(k * s * 0.08, -s * 0.07), INK, maxf(1.0, s * 0.04))
-		ci.draw_circle(e + Vector2(0, s * 0.2), s * 0.1, Color(1.0, 0.55, 0.55, 0.35 if not girl else 0.5))
+		if not girl:  # 男生：粗一點的眉毛
+			ci.draw_line(e + Vector2(-s * 0.09, -s * 0.16 - k * face * s * 0.01), e + Vector2(s * 0.09, -s * 0.17 + k * face * s * 0.01), INK, maxf(2.0, s * 0.07))
+		ci.draw_circle(e + Vector2(0, s * 0.2), s * 0.1, Color(1.0, 0.55, 0.55, 0.18 if not girl else 0.5))
 	ci.draw_circle(h + Vector2(face * s * 0.16, s * 0.13), s * 0.04, skin.darkened(0.18))  # 小鼻子
 	ci.draw_arc(h + Vector2(face * s * 0.12, s * 0.24), s * 0.13, 0.3, PI - 0.3, 8, INK, maxf(1.5, s * 0.06))
 	if head_style != "" and head_style != "beanie":
@@ -545,41 +548,59 @@ static func _outfit_body(ci: CanvasItem, style: String, tr_: Rect2, s: float, fa
 ## 前面的頭髮（2026-11-23 重畫）：top = true 畫整個頭頂（沒戴帽子）；false 只畫帽緣下露出的瀏海
 ## 瀏海是一排往下尖的髮束，往臉的方向斜梳、旁分；髮尖停在眉毛上面，不蓋住眼睛
 static func _hair_front(ci: CanvasItem, h: Vector2, s: float, face: float, hair: Color, girl: bool, top: bool) -> void:
+	# 2026-11-24 重畫：男生短髮貼頭、頭頂幾撮翹髮、斜瀏海、鬢角短露出耳朵；女生圓弧齊瀏海、兩側長髮包住臉
 	var lw := maxf(1.5, s * 0.055)
-	var cx := h.x + face * s * 0.04
+	var cx := h.x + face * s * 0.05
 	var pts := PackedVector2Array()
+	var side_y := h.y + (s * 0.02 if girl else -s * 0.2)  # 鬢角下緣：男生在耳朵上面
 	if top:
-		# 頭頂：從左耳上方繞過頭頂到右耳上方
-		for k in 15:
-			var a := PI * 1.02 + k * (PI * 0.96) / 14.0
-			pts.append(Vector2(cx, h.y - s * 0.06) + Vector2(cos(a) * s * 0.76, sin(a) * s * 0.8))
+		var n := 24
+		for k in n + 1:
+			var a := PI + k * PI / n  # 左 → 頭頂 → 右
+			var r := Vector2(s * 0.73, s * 0.8)
+			pts.append(Vector2(cx, h.y - s * 0.08) + Vector2(cos(a) * r.x, sin(a) * r.y))
+		if not girl:
+			# 男生頭頂偏後的三撮翹髮（各自一個小三角，先畫，頭髮主體蓋住底部）
+			for j in 3:
+				var a := PI * (1.36 + j * 0.1) if face > 0 else PI * (1.64 - j * 0.1)
+				var base := Vector2(cx, h.y - s * 0.08) + Vector2(cos(a) * s * 0.66, sin(a) * s * 0.72)
+				var tip := base + Vector2(cos(a) * s * 0.26, sin(a) * s * 0.26) + Vector2(-face * s * 0.1, 0)
+				var side := Vector2(-sin(a), cos(a)) * s * 0.11
+				var tri := PackedVector2Array([base - side, tip, base + side])
+				ci.draw_colored_polygon(tri, hair)
+				ci.draw_polyline(tri, INK, lw, true)
 	else:
-		pts.append(Vector2(cx - s * 0.74, h.y - s * 0.5))
-		pts.append(Vector2(cx + s * 0.74, h.y - s * 0.5))
-	# 右邊鬢角往下，再沿著額頭畫髮尖回到左邊
-	pts.append(Vector2(cx + s * 0.72, h.y + s * 0.05))
-	var n := 5
-	for k in n + 1:
-		var u := 1.0 - float(k) / n  # 1 → 0（右到左）
-		var x := cx + lerpf(-s * 0.62, s * 0.62, u)
-		# 髮尖：往臉的方向斜一點；旁分那一側比較短
-		var tip_y := h.y - s * (0.12 if (u > 0.5) == (face < 0) else 0.2)
-		pts.append(Vector2(x, h.y - s * 0.34))
-		if k < n:
-			var xn := cx + lerpf(-s * 0.62, s * 0.62, u - 1.0 / n)
-			pts.append(Vector2((x + xn) * 0.5 + face * s * 0.07, tip_y))
-	pts.append(Vector2(cx - s * 0.72, h.y + s * 0.05))
+		pts.append(Vector2(cx - s * 0.74, h.y - s * 0.52))
+		pts.append(Vector2(cx + s * 0.74, h.y - s * 0.52))
+	pts.append(Vector2(cx + s * 0.72, side_y))
+	if girl:
+		# 齊瀏海：一排小圓弧，停在眉毛上
+		var m := 5
+		for k in m * 4 + 1:
+			var u := 1.0 - float(k) / (m * 4)
+			var x := cx + lerpf(-s * 0.64, s * 0.64, u)
+			var bump := absf(sin(u * PI * m)) * s * 0.07
+			pts.append(Vector2(x, h.y - s * 0.24 + bump))
+	else:
+		# 斜瀏海：從額頭一側斜梳到另一側，靠臉的方向比較長；兩三個小缺口
+		var m := 14
+		for k in m + 1:
+			var u := 1.0 - float(k) / m  # 1 → 0（右到左）
+			var x := cx + lerpf(-s * 0.6, s * 0.6, u)
+			var toward := u if face > 0 else 1.0 - u  # 0 = 後面、1 = 臉的方向
+			var y := h.y - s * lerpf(0.36, 0.2, toward)
+			if k in [4, 9]:
+				y -= s * 0.08  # 缺口
+			pts.append(Vector2(x, y))
+	pts.append(Vector2(cx - s * 0.72, side_y))
 	ci.draw_colored_polygon(pts, hair)
 	pts.append(pts[0])
 	ci.draw_polyline(pts, INK, lw, true)
-	# 頭頂的光澤
-	if top:
-		ci.draw_arc(Vector2(cx - face * s * 0.18, h.y - s * 0.5), s * 0.2, PI * 1.1, PI * 1.6, 6, hair.lightened(0.25), maxf(1.5, s * 0.06))
-	# 女生：臉兩側垂下的髮絲
-	if girl:
+	if top:  # 頭頂的光澤
+		ci.draw_arc(Vector2(cx - face * s * 0.15, h.y - s * 0.52), s * 0.22, PI * 1.15, PI * 1.55, 6, hair.lightened(0.28), maxf(1.5, s * 0.06))
+	if girl:  # 臉兩側垂下的髮絲
 		for k in [-1, 1]:
-			var lc := Vector2(cx + k * s * 0.66, h.y + s * 0.22)
-			_ell(ci, lc, Vector2(s * 0.13, s * 0.42), hair)
+			_ell(ci, Vector2(cx + k * s * 0.64, h.y + s * 0.24), Vector2(s * 0.14, s * 0.44), hair)
 
 
 static func _headwear(ci: CanvasItem, h: Vector2, s: float, t: float, face: float, hair: Color, style: String, girl: bool = false) -> void:
