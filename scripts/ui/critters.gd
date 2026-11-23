@@ -200,7 +200,8 @@ static func _lc(look: Dictionary, key: String) -> Color:
 
 ## c = 腳底中心，s = 大約頭的半徑（全身高約 s × 4.2）
 ## dancing：跟著音樂跳舞（上下彈、左右搖、雙手揮）
-static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float = 1.0, moving: bool = false, dancing: bool = false, look: Dictionary = {}) -> void:
+## phase：走路相位（弧度，跟著走過的距離）；沒給就用時間
+static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float = 1.0, moving: bool = false, dancing: bool = false, look: Dictionary = {}, phase: float = -1.0) -> void:
 	var skin := _lc(look, "skin")
 	var shirt := _lc(look, "shirt")
 	var pants := _lc(look, "pants")
@@ -208,20 +209,24 @@ static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float =
 	var hat := _lc(look, "hat")
 	var scarf := _lc(look, "scarf")
 	_shadow(ci, c, s * 0.9)
+	var wp := phase if phase >= 0.0 else t * 8.0
 	var bob := 0.0
 	var sway := 0.0
 	if dancing:
-		bob = absf(sin(t * 6.0)) * s * 0.35
-		sway = sin(t * 3.0) * s * 0.25
+		# 跳舞：兩拍一次的上下彈＋左右搖（約 100 BPM）
+		bob = absf(sin(t * 5.2)) * s * 0.3
+		sway = sin(t * 2.6) * s * 0.22
 	elif moving:
-		bob = absf(sin(t * 8.0)) * s * 0.12
+		bob = absf(cos(wp)) * s * 0.1  # 每一步身體上下一次
 	var b := c + Vector2(sway, -bob)
-	# 腳（走路時前後擺）
-	var step := sin(t * 8.0) * s * 0.28 if moving else (sin(t * 6.0) * s * 0.18 if dancing else 0.0)
+	# 腳：前後擺、往前的那隻腳抬起來；站著時併攏
 	for k in 2:
-		var lx := b.x + (k * 0.5 - 0.25) * s + (step if k == 0 else -step)
-		ci.draw_line(Vector2(lx, b.y - s * 1.3), Vector2(lx, b.y - s * 0.2), pants, s * 0.34)
-		ci.draw_rect(Rect2(Vector2(lx - s * 0.2 + face * s * 0.05, b.y - s * 0.28), Vector2(s * 0.46, s * 0.28)), Color("#5a3b22"))
+		var sgn := 1.0 if k == 0 else -1.0
+		var swing := sin(wp) * sgn if moving else (sin(t * 5.2) * sgn * 0.5 if dancing else 0.0)
+		var hip := Vector2(b.x + (k * 0.44 - 0.22) * s, b.y - s * 1.3)
+		var foot := Vector2(hip.x + face * swing * s * 0.4, c.y - s * 0.12 - maxf(0.0, swing) * s * 0.22)
+		ci.draw_line(hip, foot, pants.darkened(0.08 * k), s * 0.34)
+		ci.draw_rect(Rect2(Vector2(foot.x - s * 0.2 + face * s * 0.06, foot.y - s * 0.14), Vector2(s * 0.46, s * 0.26)), Color("#5a3b22"))
 	# 身體（吊帶褲）
 	var torso := Rect2(b + Vector2(-s * 0.55, -s * 2.45), Vector2(s * 1.1, s * 1.25))
 	ci.draw_rect(torso, shirt)
@@ -237,13 +242,14 @@ static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float =
 	var hand_l: Vector2
 	var hand_r: Vector2
 	if dancing:
-		var wave := sin(t * 6.0)
+		var wave := sin(t * 5.2)
 		hand_l = sh_l + Vector2(-s * 0.6, -s * (0.7 + 0.4 * wave))
 		hand_r = sh_r + Vector2(s * 0.6, -s * (0.7 - 0.4 * wave))
 	else:
-		var sw := sin(t * 8.0) * s * 0.3 if moving else 0.0
-		hand_l = sh_l + Vector2(-s * 0.2 + sw, s * 0.9)
-		hand_r = sh_r + Vector2(s * 0.2 - sw, s * 0.9)
+		# 手和腳反向擺（左腳往前時右手往前）
+		var sw := sin(wp) * face * s * 0.32 if moving else 0.0
+		hand_l = sh_l + Vector2(-s * 0.12 - sw, s * 0.85)
+		hand_r = sh_r + Vector2(s * 0.12 + sw, s * 0.85)
 	for pair in [[sh_l, hand_l], [sh_r, hand_r]]:
 		ci.draw_line(pair[0], pair[1], shirt.darkened(0.08), s * 0.3)
 		ci.draw_circle(pair[1], s * 0.17, skin)

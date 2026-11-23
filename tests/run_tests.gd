@@ -1127,6 +1127,24 @@ func _test_fishing_night() -> void:
 	var s := SaveStore.new()
 	var d := "2026-11-23"
 	check(F.left(s, d) == F.PER_DAY, "每天 %d 次" % F.PER_DAY)
+	# 2026-11-23：越稀有綠色區域越窄；拋竿前決定的魚就是釣到的魚
+	var by_w := F.CATCH.duplicate()
+	by_w.sort_custom(func(x, y): return int(x["w"]) > int(y["w"]))
+	check(float(F.CATCH[0]["zone"]) > float(F.CATCH[F.CATCH.size() - 1]["zone"]), "小魚的綠條比稀有家具寬")
+	var narrow_ok := true
+	for c in F.CATCH:
+		if c["id"] in ["goldfish", "rare"]:
+			narrow_ok = narrow_ok and float(c["zone"]) <= 0.1
+	check(narrow_ok, "金魚、稀有家具的綠條很窄（≤ 0.1）")
+	var sp := SaveStore.new()
+	var same := true
+	for k in F.PER_DAY:
+		var want := String(F.pick("2026-12-01", k)["id"])
+		var cp := F.cast_params("2026-12-01", k)
+		same = same and is_equal_approx(float(cp["width"]), float(F.pick("2026-12-01", k)["zone"])) and float(cp["zone"]) + float(cp["width"]) <= 1.0
+		var got := String(F.cast(sp, "2026-12-01", true)["id"])
+		same = same and (got == want or (want == "rare" and got == "goldfish"))
+	check(same, "拋竿前算好的魚與綠條寬度，跟實際釣到的一致")
 	check(F.cast_params(d, 0) == F.cast_params(d, 0), "同一竿的參數一樣")
 	var miss := F.cast(s, d, false)
 	check(miss["id"] == "miss" and F.left(s, d) == F.PER_DAY - 1, "失敗也算一次")

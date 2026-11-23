@@ -57,7 +57,7 @@ func _process(delta: float) -> void:
 			if _t >= float(_params["wait"]):
 				_state = "bite"
 				_bite_t = 0.0
-				_msg.text = tr("咬鉤了！快拉竿！")
+				_msg.text = tr("好重！是大傢伙！快拉竿！") if bool(_params.get("big", false)) else tr("咬鉤了！快拉竿！")
 				_btn.add_theme_color_override("font_color", Ui.DANGER)
 				Sfx.play("bump", 1.4)
 				Ui.vibrate(30)

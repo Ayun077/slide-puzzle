@@ -31,6 +31,7 @@ Leaderboard="*res://scripts/autoload/Leaderboard.gd"
 I18n="*res://scripts/autoload/I18n.gd"
 Sfx="*res://scripts/autoload/Sfx.gd"
 Iap="*res://scripts/autoload/Iap.gd"
+BreakTimer="*res://scripts/autoload/BreakTimer.gd"
 
 [display]
 

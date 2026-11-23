@@ -30,7 +30,7 @@ var people: Array = []           # 在這裡走動的人物外觀（第一個是
 var music_on := true             # 音樂開著時人物會不時跳舞
 var walk_from := 0.06            # 人物走動的範圍（畫面寬度比例）
 var walk_to := 0.94
-var person_scale := 0.9          # 人物大小（人物頁放大）
+var person_scale := 1.4          # 人物大小（2026-11-23 開發者覺得太小，0.9 → 1.4；人物頁再放大）
 var _t := 0.0
 
 
@@ -2402,13 +2402,45 @@ func _draw_people(y0: float, y1: float, s: float) -> void:
 		return
 	var Critters = load("res://scripts/ui/critters.gd")
 	var w := size.x
-	# 大家一起跳：每 14 秒跳 4 秒（音樂開著才跳）
-	var dancing := music_on and fmod(_t + 3.0, 14.0) > 10.0
+	var sz := s * person_scale
+	var dancing := music_on and _in_window(_t + 3.0, DANCE_EVERY, DANCE_FROM, DANCE_LEN)
+	var span := maxf(10.0, w * (walk_to - walk_from))
+	var drawn := []
 	for i in people.size():
-		var ph := _t * (0.22 + i * 0.05) + i * 2.4
-		var span := walk_to - walk_from
-		var x := w * (walk_from + span * (0.5 + 0.5 * sin(ph)))
-		var face := 1.0 if cos(ph) >= 0.0 else -1.0
-		var pause := fmod(_t + i * 5.0, 9.0) > 7.0  # 偶爾停下來站一下
-		var y := lerpf(y0, y1, 0.35 + 0.3 * float(i % 2))
-		Critters.person(self, Vector2(x, y), s * person_scale, _t + i * 0.7, face, not pause and not dancing, dancing, people[i])
+		# 2026-11-23 改：走路速度固定、腳步跟著走過的距離、跳舞和停下來時原地不動（原本會邊跳邊滑）
+		var pause_u := _t + i * 3.0
+		var pausing := _in_window(pause_u, PAUSE_EVERY, PAUSE_FROM, PAUSE_LEN)
+		var moved_t := _t - (_window_total(_t + 3.0, DANCE_EVERY, DANCE_FROM, DANCE_LEN) if music_on else 0.0) - _window_total(pause_u, PAUSE_EVERY, PAUSE_FROM, PAUSE_LEN)
+		var speed := sz * (1.6 + 0.25 * float(i % 3))  # 每秒走幾個頭寬
+		var d := moved_t * speed + i * 137.0
+		var m := fmod(d, span * 2.0)
+		var x := w * walk_from + (m if m < span else span * 2.0 - m)
+		var face := 1.0 if m < span else -1.0
+		var lane := float(i % 3) / 2.0 if people.size() > 1 else 0.5  # 前中後三排
+		var y := lerpf(y0, y1, lane)
+		var stride := sz * 2.4
+		drawn.append([y, x, face, d / stride * PI, i])
+	drawn.sort_custom(func(a, b): return a[0] < b[0])  # 後面的人先畫
+	for e in drawn:
+		var i: int = e[4]
+		var pausing := _in_window(_t + i * 3.0, PAUSE_EVERY, PAUSE_FROM, PAUSE_LEN)
+		Critters.person(self, Vector2(e[1], e[0]), sz, _t + i * 0.37, e[2], not pausing and not dancing, dancing, people[i], e[3])
+
+
+## 每 every 秒中，從 from 秒開始的 len 秒算「在窗內」
+const DANCE_EVERY := 14.0
+const DANCE_FROM := 10.0
+const DANCE_LEN := 4.0
+const PAUSE_EVERY := 9.0
+const PAUSE_FROM := 7.0
+const PAUSE_LEN := 1.6
+
+
+static func _in_window(u: float, every: float, from: float, ln: float) -> bool:
+	var r := fmod(u, every)
+	return r >= from and r < from + ln
+
+
+## 到 u 為止落在窗內的總秒數（拿來把這段時間從走路時間扣掉）
+static func _window_total(u: float, every: float, from: float, ln: float) -> float:
+	return floorf(u / every) * ln + clampf(fmod(u, every) - from, 0.0, ln)

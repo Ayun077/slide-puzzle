@@ -3,6 +3,7 @@ extends RefCounted
 ## draw(ci, series, r, k)：r 是這一關那一列的範圍，k 是序號（讓花紋錯開）
 
 const BG := {
+	"workshop": "#f1e2cc", "town": "#e6efe0",
 	"food": "#fde3e8", "animal": "#fdf0d8", "life": "#e8f2fb", "travel": "#e3f0fa",
 	"forest": "#e3f1d9", "sea": "#dcf1f7", "lake": "#dbeef6", "mountain": "#ebedf2", "pier": "#f3e6d6",
 }
@@ -19,6 +20,30 @@ static func draw(ci: CanvasItem, series: String, r: Rect2, k: int) -> void:
 	var side := left if k % 2 == 0 else right   # 花紋放在節點沒有擋住的那一側
 	var other := right if k % 2 == 0 else left
 	match series:
+		"workshop":  # 第 1 章 木工房：木板牆、鋸子、鎚子、木屑
+			for j in 4:
+				var y := r.position.y + r.size.y * j / 4.0
+				ci.draw_line(Vector2(r.position.x, y), Vector2(r.end.x, y), Color("#e2cba8"), 3)
+			for j in 3:
+				var x := r.position.x + w * (0.2 + j * 0.3) + (k % 2) * 20
+				ci.draw_circle(Vector2(x, r.position.y + 10 + (j % 2) * r.size.y * 0.5), 2.5, Color("#c9a36a"))
+			_saw(ci, side + Vector2(0, -8), 18)
+			_hammer(ci, other + Vector2(0, 10), 16)
+			for j in 5:
+				var p := r.position + Vector2(fmod(j * 97.0 + k * 41.0, w), r.size.y - 8 - (j % 3) * 4)
+				ci.draw_line(p, p + Vector2(6, -2), Color("#d9b886"), 2)
+		"town":  # 第 2 章 小鎮：遠方的小房子和路燈
+			var hx := side + Vector2(-26, 40)
+			for j in 2:
+				var base := hx + Vector2(j * 34, 0)
+				var hh := 34.0 + (j + k) % 2 * 10.0
+				ci.draw_rect(Rect2(base + Vector2(0, -hh), Vector2(28, hh)), [Color("#f4d6b0"), Color("#d8e6f0")][j])
+				ci.draw_colored_polygon(PackedVector2Array([base + Vector2(-4, -hh), base + Vector2(14, -hh - 16), base + Vector2(32, -hh)]), [Color("#e8a090"), Color("#a8b8d8")][j])
+				ci.draw_rect(Rect2(base + Vector2(9, -hh * 0.55), Vector2(10, 10)), Color("#fff3c4"))
+			var lp := other + Vector2(0, 40)
+			ci.draw_line(lp, lp + Vector2(0, -56), Color("#a8a29a"), 3)
+			ci.draw_circle(lp + Vector2(0, -58), 6, Color("#ffe9a8"))
+			ci.draw_line(Vector2(r.position.x, r.end.y - 6), Vector2(r.end.x, r.end.y - 6), Color("#d8d0c0"), 4)
 		"food":  # 水果甜點：草莓、糖果點點
 			for j in 6:
 				var p := r.position + Vector2(fmod(j * 113.0 + k * 37.0, w), fmod(j * 53.0 + k * 19.0, r.size.y))
@@ -133,3 +158,17 @@ static func _anchor(ci: CanvasItem, c: Vector2, s: float) -> void:
 	ci.draw_line(c + Vector2(-s * 0.5, -s * 0.6), c + Vector2(s * 0.5, -s * 0.6), col, 4)
 	ci.draw_arc(c + Vector2(0, s * 0.2), s * 0.8, 0.2, PI - 0.2, 12, col, 4)
 	ci.draw_arc(c + Vector2(0, -s * 1.2), s * 0.25, 0, TAU, 10, col, 3)
+
+
+static func _saw(ci: CanvasItem, c: Vector2, s: float) -> void:
+	var blade := PackedVector2Array([c + Vector2(-s * 1.4, -s * 0.3), c + Vector2(s * 0.6, -s * 0.5), c + Vector2(s * 0.6, s * 0.2), c + Vector2(-s * 1.4, s * 0.05)])
+	ci.draw_colored_polygon(blade, Color("#c9ccd2"))
+	for j in 7:
+		var x := c.x - s * 1.3 + j * s * 0.28
+		ci.draw_colored_polygon(PackedVector2Array([Vector2(x, c.y + s * 0.05), Vector2(x + s * 0.14, c.y + s * 0.2), Vector2(x + s * 0.28, c.y + s * 0.05)]), Color("#c9ccd2"))
+	ci.draw_rect(Rect2(c + Vector2(s * 0.55, -s * 0.55), Vector2(s * 0.6, s * 0.8)), Color("#c98a55"))
+
+
+static func _hammer(ci: CanvasItem, c: Vector2, s: float) -> void:
+	ci.draw_line(c + Vector2(0, -s * 0.6), c + Vector2(0, s), Color("#c98a55"), s * 0.25)
+	ci.draw_rect(Rect2(c + Vector2(-s * 0.6, -s * 0.9), Vector2(s * 1.2, s * 0.45)), Color("#9aa0a8"))

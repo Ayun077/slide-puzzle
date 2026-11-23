@@ -71,12 +71,12 @@ func home_banner() -> Control:
 	setup_view(view, st.data["cabin"], Products.shop(st), "out")
 	view.set_anchors_preset(Control.PRESET_FULL_RECT)
 	view.show_hint = false
-	# 主頁門口：自己＋拜訪過的朋友（最近 2 位）在門前走動
+	# 主頁門口：自己＋拜訪過的朋友（最近 5 位）在門前走動
 	var fr: Array = st.data.get("friends", [])
-	for i in range(maxi(0, fr.size() - 2), fr.size()):
+	for i in range(maxi(0, fr.size() - 5), fr.size()):
 		view.people.append(fr[i].get("look", {}))
 	view.walk_from = 0.04
-	view.walk_to = 0.5
+	view.walk_to = 0.62
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(view)
 	# 訪客（按了打開委託）
@@ -92,8 +92,9 @@ func home_banner() -> Control:
 	box.add_child(vb)
 	var cv: Control = load("res://scripts/ui/critter_view.gd").new()
 	cv.kind = String(t["visitor"])
-	cv.position = Vector2(200, 70)
-	cv.size = Vector2(110, 120)
+	# 動物要比人物小（2026-11-23 開發者：動物比人大很怪）：人物約 80px 高，訪客約 40px
+	cv.position = Vector2(236, 128)
+	cv.size = Vector2(64, 64)
 	cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(cv)
 	var bubble_text := tr("有委託！") if not bool(vs["done"]) else (tr("謝禮準備好了！") if not bool(vs["claimed"]) else tr("謝謝你！"))
@@ -106,7 +107,7 @@ func home_banner() -> Control:
 	bsb.content_margin_left = 12
 	bsb.content_margin_right = 12
 	bubble.add_theme_stylebox_override("normal", bsb)
-	bubble.position = Vector2(220, 14)
+	bubble.position = Vector2(200, 70)
 	bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(bubble)
 	# 右邊：今天的季節天氣＋信箱＋營火之夜

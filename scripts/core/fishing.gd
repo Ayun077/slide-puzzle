@@ -5,13 +5,14 @@ extends RefCounted
 
 const PER_DAY := 5
 
+## zone：時機條綠色區域的寬度（2026-11-23 開發者要求：越稀有越窄）；speed：指針速度
 const CATCH := [
-	{"id": "minnow", "name": "小魚", "gold": 20, "w": 40},
-	{"id": "trout", "name": "鱒魚", "gold": 40, "w": 24},
-	{"id": "carp", "name": "大鯉魚", "gold": 70, "w": 12},
-	{"id": "goldfish", "name": "金魚", "gold": 150, "w": 4},
-	{"id": "boot", "name": "舊長靴", "gold": 5, "w": 12},
-	{"id": "rare", "name": "稀有家具", "gold": 0, "w": 8},
+	{"id": "minnow", "name": "小魚", "gold": 20, "w": 40, "zone": 0.26, "speed": 0.85},
+	{"id": "boot", "name": "舊長靴", "gold": 5, "w": 12, "zone": 0.24, "speed": 0.85},
+	{"id": "trout", "name": "鱒魚", "gold": 40, "w": 24, "zone": 0.19, "speed": 1.0},
+	{"id": "carp", "name": "大鯉魚", "gold": 70, "w": 12, "zone": 0.14, "speed": 1.1},
+	{"id": "goldfish", "name": "金魚", "gold": 150, "w": 4, "zone": 0.09, "speed": 1.25},
+	{"id": "rare", "name": "稀有家具", "gold": 0, "w": 8, "zone": 0.07, "speed": 1.3},
 ]
 const RARE := ["bottle", "anchor", "fish_trophy"]
 const RARE_DUP_GOLD := 200
@@ -35,10 +36,26 @@ static func rng(date: String, n: int) -> RandomNumberGenerator:
 	return r
 
 
-## 這一竿的參數：等多久咬鉤、綠色區域在哪、指針速度（UI 用）
+## 第 n 竿會上鉤的是什麼（日期＋竿數當種子，拋竿前就決定）
+static func pick(date: String, n: int) -> Dictionary:
+	var r := rng(date, n)
+	var total := 0
+	for c in CATCH:
+		total += int(c["w"])
+	var roll := r.randi_range(0, total - 1)
+	for c in CATCH:
+		roll -= int(c["w"])
+		if roll < 0:
+			return c
+	return CATCH[0]
+
+
+## 這一竿的參數：等多久咬鉤、綠色區域在哪、多寬、指針速度（越稀有越窄越快）
 static func cast_params(date: String, n: int) -> Dictionary:
 	var r := rng(date, n * 7 + 3)
-	return {"wait": r.randf_range(1.2, 3.2), "zone": r.randf_range(0.2, 0.7), "width": r.randf_range(0.16, 0.24), "speed": r.randf_range(0.8, 1.3)}
+	var c := pick(date, n)
+	var width := float(c["zone"])
+	return {"wait": r.randf_range(1.2, 3.2), "zone": r.randf_range(0.05, 0.95 - width), "width": width, "speed": float(c["speed"]) * r.randf_range(0.95, 1.05), "big": int(c["w"]) <= 12 and c["id"] != "boot"}
 
 
 ## 拋一竿：用掉一次；success = 玩家有沒有收線成功。回傳 {id, name, gold, item}；沒次數回傳 {}
@@ -50,19 +67,10 @@ static func cast(store, date: String, success: bool) -> Dictionary:
 	f["count"] = n + 1
 	if not success:
 		return {"id": "miss", "name": "", "gold": 0, "item": ""}
-	var r := rng(date, n)
-	var total := 0
-	for c in CATCH:
-		total += int(c["w"])
-	var roll := r.randi_range(0, total - 1)
-	var pick: Dictionary = CATCH[0]
-	for c in CATCH:
-		roll -= int(c["w"])
-		if roll < 0:
-			pick = c
-			break
-	var out := {"id": pick["id"], "name": pick["name"], "gold": int(pick["gold"]), "item": ""}
-	if pick["id"] == "rare":
+	var c := pick(date, n)
+	var r := rng(date, n * 13 + 5)
+	var out := {"id": c["id"], "name": c["name"], "gold": int(c["gold"]), "item": ""}
+	if c["id"] == "rare":
 		var missing := []
 		for id in RARE:
 			if not store.owns(id):

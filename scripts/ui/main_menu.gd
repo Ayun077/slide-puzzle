@@ -449,8 +449,30 @@ func show_settings() -> void:
 	sbtn.pressed.connect(_toggle_setting.bind("seasons"))
 	srow.add_child(sbtn)
 	_content.add_child(srow)
+	# 時間提醒：下班時間不提醒；休息時間每 10 分鐘提醒一次（2026-11-23）
+	var prow := HBoxContainer.new()
+	prow.add_theme_constant_override("separation", 12)
+	var pl := Ui.label(tr("時間提醒"), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+	pl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	prow.add_child(pl)
+	for spec in [["offwork", "下班時間"], ["break", "休息時間"]]:
+		var pb := Ui.button(tr(spec[1]), Vector2(170, 76), Ui.ACCENT if BreakTimer.mode() == spec[0] else Ui.PANEL)
+		pb.add_theme_font_size_override("font_size", 24)
+		pb.pressed.connect(_set_play_mode.bind(spec[0]))
+		prow.add_child(pb)
+	_content.add_child(prow)
+	var pd := Ui.label(tr("下班時間：不提醒　休息時間：每玩 10 分鐘提醒一次"), 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
+	pd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_content.add_child(pd)
 	_content.add_child(Ui.label(tr("兌換碼"), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
 	_content.add_child(forest.redeem_row())
+
+
+func _set_play_mode(m: String) -> void:
+	BreakTimer.set_mode(m)
+	show_settings()
+	if m == "break":
+		Ui.toast(self, tr("好的，每玩 10 分鐘會提醒你休息一下"))
 
 
 ## 放開音量滑桿：存檔，調的是音效就試聽一聲
@@ -1084,7 +1106,13 @@ func show_map(mode: String = "") -> void:
 			var x := width * 0.5 + sin(float(lv) * 1.15) * width * 0.3
 			var p := Vector2(x, y + ROW_H * 0.5)
 			_map_points.append(p)
-			_map_series.append(String(APictures.PICTURES[lv - 1]["series"]) if lv <= APictures.PICTURES.size() else "")
+			# 第 1、2 章的圖混了好幾個系列：整章用同一種背景（木工房、小鎮）；第 3 章起每章就是一個系列
+			if ch == 0:
+				_map_series.append("workshop")
+			elif ch == 1:
+				_map_series.append("town")
+			else:
+				_map_series.append(String(APictures.PICTURES[lv - 1]["series"]) if lv <= APictures.PICTURES.size() else "")
 			var node := _map_node(lv)
 			node.position = p - Vector2(NODE, NODE) * 0.5
 			map.add_child(node)
