@@ -21,19 +21,18 @@ const COLORS := {
 	"S": "#a0a8b3",  # 灰
 }
 
-## 圖鑑主題系列：集滿一個系列可以領一次獎勵（道具）
+## 圖鑑主題系列（2026-11-23 開發者指定：每個系列都在 10 張以內，所以不送「集滿」獎勵，
+## 只有整個系列每張都 3 星才送一件商品；送的是商店裡的東西，已經有就改送金幣）
 const SERIES := [
-	# 集滿系列送對應的小屋主題（2026-11-23 開發者指定：不送道具）；reward3 = 整個系列都 3 星再送第二套主題
-	{"id": "food", "name": "水果甜點", "reward": {"theme": "sweets"}, "reward3": {"theme": "picnic"}},
-	{"id": "animal", "name": "可愛動物", "reward": {"theme": "halloween"}, "reward3": {"theme": "farm"}},
-	{"id": "life", "name": "生活小物", "reward": {"theme": "sakura"}, "reward3": {"theme": "rainy"}},
-	{"id": "travel", "name": "出發旅行", "reward": {"theme": "xmas"}, "reward3": {"theme": "balloon"}},
-	{"id": "forest", "name": "森林朋友", "reward": {"theme": "autumn"}, "reward3": {"theme": "mushroom"}},
-	{"id": "sea", "name": "海邊假期", "reward": {"theme": "summer"}, "reward3": {"theme": "beach"}},
-	# 第 5～7 章（2026-11-23 新地圖區域）：集滿送相框造型、全三星送工具盤造型
-	{"id": "lake", "name": "湖邊", "reward": {"frame": "frame_reed"}, "reward3": {"tray": "tray_lake"}},
-	{"id": "mountain", "name": "山頂", "reward": {"frame": "frame_stone"}, "reward3": {"tray": "tray_snow"}},
-	{"id": "pier", "name": "海邊碼頭", "reward": {"frame": "frame_rope"}, "reward3": {"tray": "tray_deck"}},
+	{"id": "food", "name": "水果甜點", "reward3": {"skin": "cookie"}},
+	{"id": "animal", "name": "可愛動物", "reward3": {"pet": "pet_hedgehog"}},
+	{"id": "life", "name": "生活小物", "reward3": {"tray": "tray_candy"}},
+	{"id": "travel", "name": "出發旅行", "reward3": {"frame": "frame_gold"}},
+	{"id": "forest", "name": "森林朋友", "reward3": {"pet": "pet_fox"}},
+	{"id": "sea", "name": "海邊假期", "reward3": {"skin": "jelly"}},
+	{"id": "lake", "name": "湖邊", "reward3": {"frame": "frame_reed"}},
+	{"id": "mountain", "name": "山頂", "reward3": {"tray": "tray_snow"}},
+	{"id": "pier", "name": "海邊碼頭", "reward3": {"frame": "frame_rope"}},
 ]
 
 const PICTURES := [	{"id": "apple", "series": "food", "name": "蘋果", "rows": [

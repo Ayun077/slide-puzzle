@@ -20,6 +20,7 @@ const Dates = preload("res://scripts/core/dates.gd")
 const LB = preload("res://scripts/core/leaderboard_service.gd")
 const ForestPages = preload("res://scripts/ui/forest_pages.gd")
 const FrameSkin = preload("res://scripts/ui/frame_skin.gd")
+const HomeStyle = preload("res://scripts/ui/home_style.gd")
 
 const PROTOS := {
 	"a": {"name": "主線關卡", "desc": "每關是一張像素圖。點方塊讓它沿箭頭滑出，依序排進下方 5 格暫存區；\n連續 3 個同色才消除。把整張圖拆完、收進圖鑑！", "scene": "res://scenes/game_a.tscn"},
@@ -29,6 +30,7 @@ const PROTOS := {
 var _content: VBoxContainer
 var forest  # ForestPages：訪客、信箱、通行證、音樂盒、釣魚、分享小屋
 var _tint: ColorRect  # 主頁跟著主題換的底色
+var _deco: Control    # 主頁背景飄落的主題裝飾
 
 
 func _ready() -> void:
@@ -47,6 +49,10 @@ func _ready() -> void:
 	_tint.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_tint)
+	_deco = load("res://scripts/ui/home_deco.gd").new()
+	_deco.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_deco.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_deco)
 	Sfx.play_music("menu")
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -599,24 +605,38 @@ func _lb_row(e: Dictionary, board_id: String) -> Control:
 func _clear() -> void:
 	if _tint:
 		_tint.color = Color(0, 0, 0, 0)
+		_deco.set_kind("")
 	_content.add_theme_constant_override("separation", 26)
 	for c in _content.get_children():
 		c.queue_free()
 
 
+## 主頁（2026-11-23 重新排版：一頁放得下不用捲；顏色、卡片、背景裝飾跟著小屋主題換）
 func show_main() -> void:
 	_clear()
-	_tint.color = ForestPages.tint_for(String(Products.shop(SaveData.store)["theme"]))  # 主頁跟著主題換底色
+	var th := String(Products.shop(SaveData.store)["theme"])
+	_tint.color = HomeStyle.tint(th)
+	_deco.set_kind(String(HomeStyle.of(th)["deco"]))
 	_content.add_theme_constant_override("separation", 16)
 	var head := HBoxContainer.new()
-	head.add_child(_coin_badge(true))
+	head.custom_minimum_size = Vector2(0, 100)
+	var badge := _coin_badge(true)
+	badge.custom_minimum_size.x = 150
+	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(badge)
 	var title := _logo()
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(title)
 	var gear := Ui.button("⚙", Vector2(84, 84))
 	gear.add_theme_font_size_override("font_size", 40)
+	gear.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	gear.pressed.connect(show_settings)
-	head.add_child(gear)
+	var gwrap := HBoxContainer.new()  # 和左邊金幣同寬，標題才會置中
+	gwrap.custom_minimum_size.x = 150
+	gwrap.alignment = BoxContainer.ALIGNMENT_END
+	gwrap.add_child(gear)
+	head.add_child(gwrap)
 	_content.add_child(head)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -628,9 +648,7 @@ func show_main() -> void:
 	scroll.add_child(col)
 	# 主題橫幅：屋外景色跟著主題與季節，今天的訪客站在門口
 	col.add_child(forest.home_banner())
-	var daily := _daily_card()
-	daily.custom_minimum_size = Vector2(0, 200)
-	col.add_child(daily)
+	col.add_child(_daily_card(HomeStyle.col(th, "card"), HomeStyle.col(th, "edge")))
 	var n := LevelLib.count("a")
 	var cleared := 0
 	for i in range(1, n + 1):
@@ -640,28 +658,37 @@ func show_main() -> void:
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 16)
 	grid.add_theme_constant_override("v_separation", 16)
-	grid.add_child(_tile(tr("主線關卡"), tr("%d / %d 關　★ %d") % [cleared, n, SaveData.total_stars("a")], Ui.ACCENT, show_select.bind("a"), "blocks"))
-	grid.add_child(_tile(tr("推動模式"), "★ %d / %d" % [SaveData.total_stars("p"), LevelLib.count("p") * 3], Ui.PALETTE[3], show_select.bind("p"), "push"))
-	grid.add_child(_tile(tr("自己畫關卡"), tr("%d 個作品") % SaveData.store.data["custom"].size(), Ui.PALETTE[1], show_custom, "brush"))
-	grid.add_child(_tile(tr("圖鑑"), tr("%d / %d 張") % [cleared, n], Ui.PALETTE[2], show_gallery, "book"))
-	grid.add_child(_tile(tr("小木屋"), tr("%d / %d 件家具") % [SaveData.store.data["cabin"].size(), CabinItems.ITEMS.size()], Ui.PALETTE[7], show_cabin, "house"))
-	grid.add_child(_tile(tr("排行榜"), tr("每日挑戰・總分"), Ui.PANEL, show_leaderboard.bind(LB.DAILY), "trophy"))
-	for t in grid.get_children():
-		t.custom_minimum_size.y = 156
+	var specs := [
+		[tr("主線關卡"), tr("%d / %d 關") % [cleared, n], show_select.bind("a"), "blocks"],
+		[tr("推動模式"), "★ %d / %d" % [SaveData.total_stars("p"), LevelLib.count("p") * 3], show_select.bind("p"), "push"],
+		[tr("自己畫關卡"), tr("%d 個作品") % SaveData.store.data["custom"].size(), show_custom, "brush"],
+		[tr("圖鑑"), tr("%d / %d 張") % [cleared, n], show_gallery, "book"],
+		[tr("小木屋"), tr("%d / %d 件家具") % [SaveData.store.data["cabin"].size(), CabinItems.ITEMS.size()], show_cabin, "house"],
+		[tr("排行榜"), tr("每日挑戰・總分"), show_leaderboard.bind(LB.DAILY), "trophy"],
+	]
+	for k in specs.size():
+		var sp: Array = specs[k]
+		grid.add_child(_tile(sp[0], sp[1], HomeStyle.tile(th, k), sp[2], sp[3]))
 	col.add_child(grid)
 	# 商店＋季節通行證
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
-	row.add_child(_wide_entry(tr("商店"), tr("主題・寵物・造型"), "coin", Color("#fde7cf"), show_store))
+	var card := HomeStyle.col(th, "card")
+	var edge := HomeStyle.col(th, "edge")
+	row.add_child(_wide_entry(tr("商店"), tr("主題・寵物・造型"), "coin", card, show_store, edge))
 	var SP = load("res://scripts/core/season_pass.gd")
 	SP.ensure(SaveData.store, SaveData.today())
-	row.add_child(_wide_entry(tr("通行證"), tr("等級 %d / %d") % [SP.level(SaveData.store), SP.TIERS], "star", Color("#efe4f7"), forest.show_pass))
+	row.add_child(_wide_entry(tr("通行證"), tr("等級 %d / %d") % [SP.level(SaveData.store), SP.TIERS], "star", card, forest.show_pass, edge))
 	col.add_child(row)
 
 
 ## 主頁下方的橫向入口（商店、通行證）
-func _wide_entry(title: String, sub: String, icon: String, color: Color, cb: Callable) -> Control:
-	var b := Ui.button("", Vector2(0, 96), color)
+func _wide_entry(title: String, sub: String, icon: String, color: Color, cb: Callable, edge: Color = Ui.LINE) -> Control:
+	var b := Ui.button("", Vector2(0, 92), color)
+	for st in ["normal", "hover", "pressed"]:
+		var sb: StyleBoxFlat = b.get_theme_stylebox(st).duplicate()
+		sb.border_color = edge
+		b.add_theme_stylebox_override(st, sb)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.pressed.connect(cb)
 	var h := HBoxContainer.new()
@@ -673,6 +700,8 @@ func _wide_entry(title: String, sub: String, icon: String, color: Color, cb: Cal
 	var ic: Control = load("res://scripts/ui/icon_view.gd").new()
 	ic.kind = icon
 	ic.custom_minimum_size = Vector2(46, 46)
+	if icon == "star":
+		ic.color = Color("#f5c84c")  # 淺色卡片上白星星看不到
 	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(ic)
@@ -735,26 +764,26 @@ func _logo() -> Control:
 
 
 ## 每日挑戰大卡片：左邊日曆紙、右邊狀態；整張可以點
-func _daily_card() -> Control:
+func _daily_card(bg: Color = Color("#fff3dc"), edge: Color = Ui.ACCENT) -> Control:
 	var today := Dates.today_utc()
 	var rec := SaveData.store.daily_record(today)
 	var left := SaveData.store.daily_tries_left(today)
 	var streak := SaveData.store.current_streak(today)
 	var btn := Button.new()
-	btn.custom_minimum_size = Vector2(0, 240)
+	btn.custom_minimum_size = Vector2(0, 176)
 	for st in ["normal", "hover", "pressed", "disabled"]:
-		var sb := Ui._key(Color("#fff3dc"), st)
-		sb.border_color = Ui.ACCENT
+		var sb := Ui._key(bg, st)
+		sb.border_color = edge
 		btn.add_theme_stylebox_override(st, sb)
 	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	btn.pressed.connect(show_daily)
 	Ui._add_press_feel(btn)
 	var row := HBoxContainer.new()
 	row.set_anchors_preset(Control.PRESET_FULL_RECT)
-	row.offset_left = 26
-	row.offset_right = -26
-	row.offset_top = 18
-	row.offset_bottom = -22
+	row.offset_left = 22
+	row.offset_right = -22
+	row.offset_top = 12
+	row.offset_bottom = -18
 	row.add_theme_constant_override("separation", 22)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(row)
@@ -762,7 +791,8 @@ func _daily_card() -> Control:
 	cal.kind = "calendar"
 	cal.text = str(int(today.substr(8)))
 	cal.sub = tr("%d 月") % int(today.substr(5, 2))
-	cal.custom_minimum_size = Vector2(150, 160)
+	cal.custom_minimum_size = Vector2(124, 136)
+	cal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	cal.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(cal)
 	var v := VBoxContainer.new()
@@ -772,42 +802,54 @@ func _daily_card() -> Control:
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(v)
 	var lines := [
-		[(tr("每日挑戰　✓") if not rec.is_empty() else tr("每日挑戰")), 36, Ui.TEXT],
+		[(tr("每日挑戰　✓") if not rec.is_empty() else tr("每日挑戰")), 32, Ui.TEXT],
 		[(tr("今天 %s 分") % _comma(int(rec["score"]))) if not rec.is_empty() else tr("全世界同一張圖，今天拆了嗎？"), 22, Ui.GOOD if not rec.is_empty() else Ui.DIM],
 		[tr("今天剩 ") + "●".repeat(left) + "○".repeat(SaveData.DAILY_TRIES - left), 22, Ui.ACCENT],
 		[(tr("連續 %d 天") % streak) if streak > 0 else tr("連續完成 7 天送道具"), 22, Ui.DIM],
 	]
 	for ln in lines:
-		var l := Ui.label(ln[0], ln[1], ln[2], HORIZONTAL_ALIGNMENT_LEFT)
+		var l := Ui.label(ln[0], ln[1] if ln[1] > 30 else 20, ln[2], HORIZONTAL_ALIGNMENT_LEFT)
+		l.clip_text = true
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(l)
 	return btn
 
 
-## 入口磚：彩色實體按鍵，上方小圖示、標題、副標
+## 入口磚：彩色實體按鍵，左邊圖示、右邊標題與副標（2026-11-23 改橫排，文字不再超出方框）
 func _tile(title: String, sub: String, color: Color, cb: Callable, icon: String) -> Control:
-	var b := Ui.button("", Vector2(0, 176), color)
+	var b := Ui.button("", Vector2(0, 132), color)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.pressed.connect(cb)
-	var v := VBoxContainer.new()
-	v.set_anchors_preset(Control.PRESET_FULL_RECT)
-	v.offset_top = 14
-	v.offset_bottom = -18
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_theme_constant_override("separation", 2)
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_child(v)
+	var h := HBoxContainer.new()
+	h.set_anchors_preset(Control.PRESET_FULL_RECT)
+	h.offset_left = 16
+	h.offset_right = -12
+	h.offset_top = 6
+	h.offset_bottom = -14
+	h.add_theme_constant_override("separation", 10)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(h)
 	var ic: Control = load("res://scripts/ui/icon_view.gd").new()
 	ic.kind = icon
-	ic.custom_minimum_size = Vector2(0, 64)
+	ic.custom_minimum_size = Vector2(64, 64)
+	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(ic)
+	h.add_child(ic)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 0)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(v)
 	var ink := Ui.ink_for(color)
-	for spec in [[title, 32], [sub, 20]]:
-		var l := Ui.label(spec[0], spec[1], ink if spec[1] > 24 else Color(ink, 0.85))
+	for spec in [[title, 28], [sub, 18]]:
+		var l := Ui.label(spec[0], spec[1], ink if spec[1] > 24 else Color(ink, 0.85), HORIZONTAL_ALIGNMENT_LEFT)
+		l.clip_text = true
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(l)
 	return b
+
 
 func show_select(proto: String) -> void:
 	if proto == "a":
@@ -1155,24 +1197,19 @@ static func _series_of(pic_id: String) -> String:
 
 
 ## 系列標題：名稱＋收集進度；第一行是「集滿送主題」，第二行是「全部 3 星再送第二套主題」
+## 系列標題：收集進度＋全部 3 星的進度與獎勵（2026-11-23 起只有全三星才送商品）
 func _series_header(se: Dictionary, got: int, total: int, three: int = 0) -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
 	var name_l := Ui.label(tr("%s　%d / %d") % [tr(String(se["name"])), got, total], 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
-	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(name_l)
-	row.add_child(_series_reward_widget(String(se["id"]), se["reward"], got >= total, tr("集滿送 ")))
-	v.add_child(row)
-	if se.has("reward3"):
-		var row3 := HBoxContainer.new()
-		row3.add_theme_constant_override("separation", 12)
-		var l3 := Ui.label(tr("★ 全部 3 星　%d / %d") % [three, total], 22, Ui.ACCENT, HORIZONTAL_ALIGNMENT_LEFT)
-		l3.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row3.add_child(l3)
-		row3.add_child(_series_reward_widget(String(se["id"]) + "_3star", se["reward3"], three >= total, tr("全三星送 ")))
-		v.add_child(row3)
+	v.add_child(name_l)
+	var row3 := HBoxContainer.new()
+	row3.add_theme_constant_override("separation", 12)
+	var l3 := Ui.label(tr("★ 全部 3 星　%d / %d") % [three, total], 22, Ui.ACCENT, HORIZONTAL_ALIGNMENT_LEFT)
+	l3.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row3.add_child(l3)
+	row3.add_child(_series_reward_widget(String(se["id"]) + "_3star", se["reward3"], three >= total, tr("全三星送 ")))
+	v.add_child(row3)
 	return v
 
 
@@ -1190,7 +1227,7 @@ func _series_reward_widget(key: String, reward: Dictionary, ready: bool, prefix:
 
 ## 系列獎勵的文字：小屋主題「xxx」（舊格式的道具獎勵也能顯示）
 func _series_reward_text(se: Dictionary) -> String:
-	return _reward_text(se["reward"])
+	return _reward_text(se["reward3"])
 
 
 const REWARD_KIND := {"theme": "小屋主題", "frame": "相框", "tray": "工具盤", "pet": "寵物", "skin": "方塊造型", "sound": "方塊音色"}

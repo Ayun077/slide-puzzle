@@ -351,18 +351,19 @@ func _test_a_series() -> void:
 	const P = preload("res://scripts/core/products.gd")
 	var used := {}
 	for se in APictures.SERIES:
-		# 2026-11-23：集滿獎勵不一定是主題，可以是任何商品（主題、相框、工具盤…）
-		for key in ["reward", "reward3"]:
-			var rw: Dictionary = se.get(key, {})
-			check(rw.size() == 1, "系列 %s 的 %s 是一件商品" % [se["id"], key])
-			for k in rw:
-				var id := String(rw[k])
-				check(not P.find(id).is_empty() and P.kind_of(id) == k, "系列 %s 送的是商店裡的%s（%s）" % [se["id"], k, id])
-				check(not used.has(id), "每個系列送的東西不重複：%s" % id)
-				used[id] = true
+		# 2026-11-23：每個系列 10 張以內，只有全部 3 星才送一件商品（不再有集滿獎勵、也不送主題）
+		check(not se.has("reward"), "系列 %s 沒有集滿獎勵" % se["id"])
+		var rw: Dictionary = se.get("reward3", {})
+		check(rw.size() == 1, "系列 %s 全三星送一件商品" % se["id"])
+		for k in rw:
+			var id := String(rw[k])
+			check(not P.find(id).is_empty() and P.kind_of(id) == k and k != "theme", "系列 %s 送的是商店裡的商品、不是主題（%s）" % [se["id"], id])
+			check(String(P.find(id).get("series", "")) == String(se["id"]), "商店標示 %s 可以從系列 %s 拿到" % [id, se["id"]])
+			check(not used.has(id), "每個系列送的東西不重複：%s" % id)
+			used[id] = true
+	check(APictures.SERIES.size() == 9, "9 個系列")
 	var s0 := SaveStore.new()
-	check(s0.claim_series("lake", {"frame": "frame_reed"}) and P.owns(s0, "frame_reed"), "集滿新章節系列：送相框造型")
-	check(s0.claim_series("lake_3star", {"tray": "tray_lake"}) and P.owns(s0, "tray_lake"), "新章節全三星：送工具盤造型")
+	check(s0.claim_series("lake_3star", {"frame": "frame_reed"}) and P.owns(s0, "frame_reed"), "全三星：送相框造型")
 	var s := SaveStore.new()
 	check(s.claim_series("food", {"theme": "sweets"}) and P.owns(s, "sweets"), "集滿系列：送對應的小屋主題")
 	check(not s.claim_series("food", {"theme": "sweets"}), "同一系列不能重複領")

@@ -303,6 +303,14 @@ func _run_forest() -> void:
 	menu.show_main()
 	await _frames(10)
 	await _shot("f5_main_theme_xmas")
+	for th in ["", "sweets", "halloween", "sakura", "autumn", "summer", "picnic", "farm", "rainy", "balloon", "mushroom", "beach"]:
+		if th != "":
+			Products.give(st, th)
+		Products.equip(st, th)
+		menu.show_main()
+		await _frames(20)
+		await _shot("h_main_%s" % (th if th != "" else "default"))
+	Products.equip(st, "xmas")
 	Products.give(st, "set_xmas")
 	menu.show_cabin("in")
 	await _frames(20)

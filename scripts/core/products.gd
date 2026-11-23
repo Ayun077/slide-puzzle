@@ -29,19 +29,19 @@ const GOLD_ITEMS := [
 ## 小屋主題：換掉屋內牆面與屋外景色，加上應景裝飾（家具照舊擺著）
 const THEMES := [
 	# series：集滿這個圖鑑系列就免費送
-	{"id": "sweets", "name": "甜點派對", "desc": "粉彩壁紙、大蛋糕、氣球與棒棒糖", "price_gold": 3000, "price_twd": 60, "series": "food"},
-	{"id": "halloween", "name": "萬聖節之夜", "desc": "滿月、南瓜田、魔藥鍋、小幽靈與蝙蝠", "price_gold": 3000, "price_twd": 60, "series": "animal"},
-	{"id": "sakura", "name": "櫻花春日", "desc": "粉色壁紙、櫻花樹、飄落的花瓣", "price_gold": 3000, "price_twd": 60, "series": "life"},
-	{"id": "xmas", "name": "聖誕雪夜", "desc": "雪地、雪人、聖誕樹與禮物", "price_gold": 3800, "price_twd": 90, "series": "travel"},
-	{"id": "autumn", "name": "楓葉秋日", "desc": "楓紅大樹、落葉堆、蘋果籃與蘑菇", "price_gold": 3000, "price_twd": 60, "series": "forest"},
-	{"id": "summer", "name": "夏夜螢火", "desc": "銀河星空、螢火蟲、風鈴與西瓜", "price_gold": 3800, "price_twd": 90, "series": "sea"},
+	{"id": "sweets", "name": "甜點派對", "desc": "粉彩壁紙、大蛋糕、氣球與棒棒糖", "price_gold": 3000, "price_twd": 60},
+	{"id": "halloween", "name": "萬聖節之夜", "desc": "滿月、南瓜田、魔藥鍋、小幽靈與蝙蝠", "price_gold": 3000, "price_twd": 60},
+	{"id": "sakura", "name": "櫻花春日", "desc": "粉色壁紙、櫻花樹、飄落的花瓣", "price_gold": 3000, "price_twd": 60},
+	{"id": "xmas", "name": "聖誕雪夜", "desc": "雪地、雪人、聖誕樹與禮物", "price_gold": 3800, "price_twd": 90},
+	{"id": "autumn", "name": "楓葉秋日", "desc": "楓紅大樹、落葉堆、蘋果籃與蘑菇", "price_gold": 3000, "price_twd": 60},
+	{"id": "summer", "name": "夏夜螢火", "desc": "銀河星空、螢火蟲、風鈴與西瓜", "price_gold": 3800, "price_twd": 90},
 	# 第二套：集滿該系列且每張都 3 星才送（tier 2）
-	{"id": "picnic", "name": "果園野餐", "desc": "紅白格紋、野餐籃、結滿橘子的果樹與蝴蝶", "price_gold": 4500, "price_twd": 90, "series": "food", "tier": 2},
-	{"id": "farm", "name": "小小牧場", "desc": "穀倉木牆、雞蛋籃、綿羊、母雞和小雞", "price_gold": 4500, "price_twd": 90, "series": "animal", "tier": 2},
-	{"id": "rainy", "name": "雨天午後", "desc": "窗外下雨、熱茶、雨靴、水窪與彩虹", "price_gold": 4500, "price_twd": 90, "series": "life", "tier": 2},
-	{"id": "balloon", "name": "熱氣球之旅", "desc": "明信片、行李箱、地球儀，天上飄著熱氣球", "price_gold": 4500, "price_twd": 90, "series": "travel", "tier": 2},
-	{"id": "mushroom", "name": "發光蘑菇森林", "desc": "苔蘚牆、垂藤、會發光的大蘑菇與藍色螢火蟲", "price_gold": 4500, "price_twd": 90, "series": "forest", "tier": 2},
-	{"id": "beach", "name": "海灘假期", "desc": "藍白條紋、救生圈、沙灘、海浪、沙堡與螃蟹", "price_gold": 4500, "price_twd": 90, "series": "sea", "tier": 2},
+	{"id": "picnic", "name": "果園野餐", "desc": "紅白格紋、野餐籃、結滿橘子的果樹與蝴蝶", "price_gold": 4500, "price_twd": 90},
+	{"id": "farm", "name": "小小牧場", "desc": "穀倉木牆、雞蛋籃、綿羊、母雞和小雞", "price_gold": 4500, "price_twd": 90},
+	{"id": "rainy", "name": "雨天午後", "desc": "窗外下雨、熱茶、雨靴、水窪與彩虹", "price_gold": 4500, "price_twd": 90},
+	{"id": "balloon", "name": "熱氣球之旅", "desc": "明信片、行李箱、地球儀，天上飄著熱氣球", "price_gold": 4500, "price_twd": 90},
+	{"id": "mushroom", "name": "發光蘑菇森林", "desc": "苔蘚牆、垂藤、會發光的大蘑菇與藍色螢火蟲", "price_gold": 4500, "price_twd": 90},
+	{"id": "beach", "name": "海灘假期", "desc": "藍白條紋、救生圈、沙灘、海浪、沙堡與螃蟹", "price_gold": 4500, "price_twd": 90},
 ]
 
 ## 方塊造型：只換外觀，顏色與玩法不變
@@ -49,9 +49,9 @@ const SKINS := [
 	{"id": "wood", "name": "木頭積木", "desc": "預設造型", "price_gold": 0, "price_twd": 0},
 	{"id": "candy", "name": "糖果", "desc": "圓潤亮晶晶，帶斜條紋", "price_gold": 2300, "price_twd": 60},
 	{"id": "yarn", "name": "毛線", "desc": "針織紋路，毛茸茸", "price_gold": 2300, "price_twd": 60},
-	{"id": "cookie", "name": "糖霜餅乾", "desc": "烤餅乾加上彩色糖霜與糖珠", "price_gold": 3000, "price_twd": 60},
+	{"id": "cookie", "name": "糖霜餅乾", "desc": "烤餅乾加上彩色糖霜與糖珠", "price_gold": 3000, "price_twd": 60, "series": "food", "tier": 2},
 	{"id": "gem", "name": "寶石", "desc": "切面寶石，會閃光", "price_gold": 4500, "price_twd": 90},
-	{"id": "jelly", "name": "果凍", "desc": "半透明 QQ 果凍，有小氣泡", "price_gold": 3000, "price_twd": 60},
+	{"id": "jelly", "name": "果凍", "desc": "半透明 QQ 果凍，有小氣泡", "price_gold": 3000, "price_twd": 60, "series": "sea", "tier": 2},
 	{"id": "pixel", "name": "像素", "desc": "8 位元復古像素風", "price_gold": 2300, "price_twd": 60},
 	{"id": "ice", "name": "冰塊", "desc": "冰凍的方塊，帶霜花和裂紋", "price_gold": 3800, "price_twd": 90},
 ]
@@ -62,8 +62,8 @@ const SKINS := [
 ## 寵物：會在屋內外走動（大額金幣）
 const PETS := [
 	{"id": "pet_rabbit", "name": "小兔子", "desc": "在草地上蹦蹦跳跳，耳朵會動", "price_gold": 5000},
-	{"id": "pet_hedgehog", "name": "小刺蝟", "desc": "慢慢散步，累了就縮成一顆球", "price_gold": 5500},
-	{"id": "pet_fox", "name": "小狐狸", "desc": "尾巴蓬鬆，喜歡在營火邊打盹", "price_gold": 6000},
+	{"id": "pet_hedgehog", "name": "小刺蝟", "desc": "慢慢散步，累了就縮成一顆球", "price_gold": 5500, "series": "animal", "tier": 2},
+	{"id": "pet_fox", "name": "小狐狸", "desc": "尾巴蓬鬆，喜歡在營火邊打盹", "price_gold": 6000, "series": "forest", "tier": 2},
 	{"id": "pet_owl", "name": "貓頭鷹", "desc": "眨眼睛、偶爾飛一圈，晚上眼睛會發亮", "price_gold": 6500},
 ]
 
@@ -75,14 +75,14 @@ const EXPANSIONS := [
 ]
 
 ## 相框造型：過關展示的像素圖、小屋牆上的相框
-## series：集滿新章節的圖鑑系列免費送；pass：季節通行證付費線限定（不能用金幣買）
+## series：圖鑑該系列全部 3 星免費送；pass：季節通行證付費線限定（不能用金幣買）
 const FRAMES := [
 	{"id": "frame_wood", "name": "原木框", "desc": "預設造型", "price_gold": 0},
-	{"id": "frame_gold", "name": "金色畫框", "desc": "華麗的雕花金框", "price_gold": 2300},
+	{"id": "frame_gold", "name": "金色畫框", "desc": "華麗的雕花金框", "price_gold": 2300, "series": "travel", "tier": 2},
 	{"id": "frame_flower", "name": "花環框", "desc": "四周開滿小花", "price_gold": 2300},
-	{"id": "frame_reed", "name": "湖畔蘆葦框", "desc": "蘆葦、香蒲和小水滴", "price_gold": 3000, "series": "lake"},
-	{"id": "frame_stone", "name": "山岳石框", "desc": "石塊堆成，角落有積雪", "price_gold": 3000, "series": "mountain"},
-	{"id": "frame_rope", "name": "碼頭繩框", "desc": "粗麻繩繞一圈，掛著小船錨", "price_gold": 3000, "series": "pier"},
+	{"id": "frame_reed", "name": "湖畔蘆葦框", "desc": "蘆葦、香蒲和小水滴", "price_gold": 3000, "series": "lake", "tier": 2},
+	{"id": "frame_stone", "name": "山岳石框", "desc": "石塊堆成，角落有積雪", "price_gold": 3000},
+	{"id": "frame_rope", "name": "碼頭繩框", "desc": "粗麻繩繞一圈，掛著小船錨", "price_gold": 3000, "series": "pier", "tier": 2},
 	{"id": "frame_spring", "name": "櫻花框", "desc": "春季通行證限定", "price_gold": 0, "pass": "spring"},
 	{"id": "frame_summer", "name": "貝殼框", "desc": "夏季通行證限定", "price_gold": 0, "pass": "summer"},
 	{"id": "frame_autumn", "name": "楓葉框", "desc": "秋季通行證限定", "price_gold": 0, "pass": "autumn"},
@@ -93,11 +93,11 @@ const FRAMES := [
 const TRAYS := [
 	{"id": "tray_wood", "name": "原木盤", "desc": "預設造型", "price_gold": 0},
 	{"id": "tray_felt", "name": "綠絨布盤", "desc": "像桌遊的綠色絨布", "price_gold": 2300},
-	{"id": "tray_candy", "name": "粉彩盤", "desc": "粉紅與薄荷色的甜點盤", "price_gold": 2300},
+	{"id": "tray_candy", "name": "粉彩盤", "desc": "粉紅與薄荷色的甜點盤", "price_gold": 2300, "series": "life", "tier": 2},
 	{"id": "tray_marble", "name": "大理石盤", "desc": "白色大理石帶灰色紋路", "price_gold": 3000},
-	{"id": "tray_lake", "name": "湖水盤", "desc": "藍色湖水與小漣漪", "price_gold": 3800, "series": "lake", "tier": 2},
+	{"id": "tray_lake", "name": "湖水盤", "desc": "藍色湖水與小漣漪", "price_gold": 3800},
 	{"id": "tray_snow", "name": "雪山盤", "desc": "白雪覆蓋的石盤", "price_gold": 3800, "series": "mountain", "tier": 2},
-	{"id": "tray_deck", "name": "船板盤", "desc": "碼頭的木甲板與銅釘", "price_gold": 3800, "series": "pier", "tier": 2},
+	{"id": "tray_deck", "name": "船板盤", "desc": "碼頭的木甲板與銅釘", "price_gold": 3800},
 ]
 
 ## 方塊音色組（設定裡原本的 4 種免費）
