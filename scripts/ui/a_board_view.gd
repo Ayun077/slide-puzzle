@@ -497,8 +497,7 @@ func _gui_input(e: InputEvent) -> void:
 		if e.pressed:
 			pressed_block = block_at_point(e.position, true) if input_enabled else -1
 			if pressed_block >= 0:
-				Ui.vibrate(10)
-				Sfx.play("tap")
+				Ui.vibrate(10)  # 2026-11-23：按下時的電子「嗶」拿掉，只留滑出的音階
 		else:
 			var i := pressed_block
 			pressed_block = -1

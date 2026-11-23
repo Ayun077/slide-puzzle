@@ -375,6 +375,37 @@ func show_settings() -> void:
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(l)
 		var on := bool(st.get(spec[1], true))
+		var vkey: String = {"sound": "sfx_vol", "music": "music_vol"}.get(spec[1], "")
+		if vkey != "":
+			l.size_flags_horizontal = Control.SIZE_FILL
+			l.custom_minimum_size.x = 90
+			# 音量滑桿（放開時存檔；音效放開時試聽一聲）
+			var sl := HSlider.new()
+			sl.min_value = 0
+			sl.max_value = 100
+			sl.step = 5
+			sl.value = int(st.get(vkey, 100 if vkey == "sfx_vol" else 80))
+			sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			sl.custom_minimum_size = Vector2(0, 48)
+			sl.editable = on
+			var track := StyleBoxFlat.new()
+			track.bg_color = Ui.BG2
+			track.set_corner_radius_all(8)
+			track.content_margin_top = 7
+			track.content_margin_bottom = 7
+			sl.add_theme_stylebox_override("slider", track)
+			var fill := track.duplicate()
+			fill.bg_color = Ui.ACCENT if on else Ui.LINE
+			sl.add_theme_stylebox_override("grabber_area", fill)
+			sl.add_theme_stylebox_override("grabber_area_highlight", fill)
+			sl.value_changed.connect(func(v: float): Sfx.set_volume(vkey, int(v)))
+			sl.drag_ended.connect(_on_volume_set.bind(vkey))
+			row.add_child(sl)
+			var pct := Ui.label("%d" % int(sl.value), 22, Ui.DIM)
+			pct.custom_minimum_size.x = 56
+			sl.value_changed.connect(func(v: float): pct.text = "%d" % int(v))
+			row.add_child(pct)
 		var b := Ui.button(tr("開") if on else tr("關"), Vector2(150, 80), Ui.GOOD if on else Ui.PANEL)
 		b.pressed.connect(_toggle_setting.bind(spec[1]))
 		row.add_child(b)
@@ -407,6 +438,13 @@ func show_settings() -> void:
 	_content.add_child(srow)
 	_content.add_child(Ui.label(tr("兌換碼"), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
 	_content.add_child(forest.redeem_row())
+
+
+## 放開音量滑桿：存檔，調的是音效就試聽一聲
+func _on_volume_set(_changed: bool, vkey: String) -> void:
+	SaveData.save_data()
+	if vkey == "sfx_vol":
+		Sfx.play("star")
 
 
 func _set_slide_sound(style: String) -> void:
@@ -1197,12 +1235,18 @@ static func _series_of(pic_id: String) -> String:
 
 
 ## 系列標題：名稱＋收集進度；第一行是「集滿送主題」，第二行是「全部 3 星再送第二套主題」
-## 系列標題：收集進度＋全部 3 星的進度與獎勵（2026-11-23 起只有全三星才送商品）
+## 系列標題：收集進度（10 張的系列有集滿獎勵）＋全部 3 星的進度與獎勵
 func _series_header(se: Dictionary, got: int, total: int, three: int = 0) -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
 	var name_l := Ui.label(tr("%s　%d / %d") % [tr(String(se["name"])), got, total], 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
-	v.add_child(name_l)
+	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(name_l)
+	if se.has("reward"):  # 10 張的系列才有集滿獎勵
+		row.add_child(_series_reward_widget(String(se["id"]), se["reward"], got >= total, tr("集滿送 ")))
+	v.add_child(row)
 	var row3 := HBoxContainer.new()
 	row3.add_theme_constant_override("separation", 12)
 	var l3 := Ui.label(tr("★ 全部 3 星　%d / %d") % [three, total], 22, Ui.ACCENT, HORIZONTAL_ALIGNMENT_LEFT)

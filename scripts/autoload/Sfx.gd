@@ -34,6 +34,7 @@ func _ready() -> void:
 	_music = AudioStreamPlayer.new()
 	_music.volume_db = -8.0
 	add_child(_music)
+	apply_volume()
 	_streams["button"] = _make(0.05, func(t): return _env(t, 0.004, 0.04) * (0.6 * sin(TAU * 620.0 * t) + 0.25 * sin(TAU * 1240.0 * t)))
 	_streams["tap"] = _make(0.06, func(t): return _env(t, 0.002, 0.05) * (0.7 * sin(TAU * 880.0 * t * (1.0 - t * 2.0)) + 0.3 * _noise()))
 	_ensure_style.call_deferred(slide_style())  # 目前選用的音色先合成好，第一次滑出才不會卡
@@ -284,3 +285,24 @@ func set_track(name: String) -> void:
 	SaveData.save_data()
 	_music.set_meta("track", "")
 	refresh_music()
+
+
+# ---------- 音量（設定頁的滑桿，0～100） ----------
+
+const MUSIC_BASE_DB := -8.0
+
+
+static func vol_db(v: int) -> float:
+	return -80.0 if v <= 0 else linear_to_db(v / 100.0)
+
+
+func apply_volume() -> void:
+	var st: Dictionary = SaveData.store.data["settings"]
+	for p in _players:
+		p.volume_db = vol_db(int(st.get("sfx_vol", 100)))
+	_music.volume_db = MUSIC_BASE_DB + vol_db(int(st.get("music_vol", 80)))
+
+
+func set_volume(key: String, v: int) -> void:
+	SaveData.store.data["settings"][key] = clampi(v, 0, 100)
+	apply_volume()

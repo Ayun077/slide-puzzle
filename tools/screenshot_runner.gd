@@ -348,7 +348,8 @@ func _run_forest() -> void:
 	fg._state = "reel"
 	await _frames(10)
 	await _shot("g2_fishing_reel")
-	# 設定（兌換碼）
+	# 設定（音量滑桿、兌換碼）
+	fg.queue_free()
 	menu.show_settings()
 	await _frames(6)
 	await _shot("g3_settings_redeem")
