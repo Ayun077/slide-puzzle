@@ -42,8 +42,7 @@ static func decode(code: String) -> Dictionary:
 			var v := String(lk.get(k, ""))
 			if v.begins_with("#") and v.length() == 7 and v.substr(1).is_valid_hex_number():
 				out["look"][k] = v
-		if String(lk.get("acc", "")) in ["beard"]:
-			out["look"]["acc"] = String(lk["acc"])
+		Products.sanitize_wear(lk, out["look"])  # 時裝：只收認得的畫法
 	if out["look"].is_empty():
 		out["look"] = load("res://scripts/ui/critters.gd").look_from(body)
 	for id in d.get("f", []):
@@ -64,7 +63,4 @@ static func decode(code: String) -> Dictionary:
 
 static func _look(store) -> Dictionary:
 	var look: Dictionary = store.data.get("avatar", {}).duplicate()
-	var cos := String(Products.shop(store).get("costume", ""))
-	if cos != "":
-		look["acc"] = String(Products.find(cos).get("acc", ""))
-	return look
+	return Products.apply_wear(store, look)

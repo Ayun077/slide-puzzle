@@ -565,6 +565,7 @@ func _draw_outside() -> void:
 	_grass(Rect2(0, gy, w, h - gy))
 	if _is_snowy():
 		_snow_ground(Rect2(0, gy, w, h - gy))
+	_theme_backdrop(w, h, gy)
 	# 小路
 	draw_colored_polygon(PackedVector2Array([Vector2(w * 0.17, gy + h * 0.1), Vector2(w * 0.23, gy + h * 0.1), Vector2(w * 0.42, h), Vector2(w * 0.18, h)]), Color("#e2c28e"))
 	if _has("fence"):
@@ -1172,24 +1173,47 @@ func _theme_inside(w: float, h: float, fy: float) -> void:
 			_fireflies(Rect2(0, 0, w, fy), 6)
 
 
+## 主題的遠景（畫在小屋、帳篷之前）：沙漠的金字塔、駱駝商隊
+func _theme_backdrop(w: float, h: float, gy: float) -> void:
+	if cabin_theme != "desert":
+		return
+	for k in 3:
+		var px := w * (0.5 + k * 0.17)
+		var ph := h * (0.18 - k * 0.04)
+		draw_colored_polygon(PackedVector2Array([Vector2(px - ph * 1.1, gy - 2), Vector2(px, gy - 2 - ph), Vector2(px + ph * 1.1, gy - 2)]), Color("#d9a85a"))
+		draw_colored_polygon(PackedVector2Array([Vector2(px, gy - 2 - ph), Vector2(px + ph * 1.1, gy - 2), Vector2(px + ph * 0.3, gy - 2)]), Color("#c08a45"))
+	# 駱駝商隊：在遠方地平線上慢慢走過（大小跟著畫面高度；走到邊緣就不畫，不會超出畫面）
+	var u := h * 0.03
+	var lead := fmod(_t * u * 0.6, w + u * 20.0) - u * 4.0
+	for k in 3:
+		var x := lead - k * u * 4.2
+		if x < u * 2.5 or x > w - u * 2.5:
+			continue
+		_camel(Vector2(x, gy + u * 0.3), u, _t + k * 0.7)
+
+
+## 側面的駱駝（c = 腳底中心，u = 大小單位，身高約 3.4u，朝右走）
+func _camel(c: Vector2, u: float, t: float) -> void:
+	var col := Color("#c99560")
+	var dark := Color("#a8754a")
+	var step := sin(t * 6.0) * u * 0.35
+	for k in 4:
+		var lx := c.x + (-1.0 + k * 0.62) * u + (step if k % 2 == 0 else -step)
+		draw_line(Vector2(lx, c.y - u * 1.4), Vector2(lx, c.y), dark, maxf(1.5, u * 0.22))
+	draw_line(c + Vector2(-u * 1.3, -u * 1.75), c + Vector2(-u * 1.6, -u * 1.1), dark, maxf(1.0, u * 0.12))  # 尾巴
+	_ellipse(c + Vector2(0, -u * 1.75), Vector2(u * 1.35, u * 0.6), col)  # 身體
+	_ellipse(c + Vector2(-u * 0.15, -u * 2.3), Vector2(u * 0.6, u * 0.55), col)  # 駝峰
+	draw_colored_polygon(PackedVector2Array([c + Vector2(u * 0.9, -u * 2.0), c + Vector2(u * 1.25, -u * 1.65), c + Vector2(u * 1.75, -u * 2.8), c + Vector2(u * 1.45, -u * 3.0)]), col)  # 脖子
+	_ellipse(c + Vector2(u * 1.8, -u * 3.05), Vector2(u * 0.48, u * 0.28), col)  # 頭
+	draw_circle(c + Vector2(u * 1.85, -u * 3.12), maxf(1.0, u * 0.08), Color("#4a3420"))
+	draw_rect(Rect2(c + Vector2(-u * 0.55, -u * 2.25), Vector2(u * 0.8, u * 0.35)), Color("#d9534f"))  # 背上的毯子
+	draw_rect(Rect2(c + Vector2(-u * 0.55, -u * 2.0), Vector2(u * 0.8, u * 0.08)), Color("#f5c84c"))
+
+
 func _theme_outside(w: float, h: float, gy: float) -> void:
 	match cabin_theme:
 		"desert":
-			# 遠方金字塔、沙丘、棕櫚樹、仙人掌、駱駝商隊慢慢走過
-			for k in 3:
-				var px := w * (0.5 + k * 0.17)
-				var ph := h * (0.18 - k * 0.04)
-				draw_colored_polygon(PackedVector2Array([Vector2(px - ph * 1.1, gy - 4), Vector2(px, gy - 4 - ph), Vector2(px + ph * 1.1, gy - 4)]), Color("#d9a85a"))
-				draw_colored_polygon(PackedVector2Array([Vector2(px, gy - 4 - ph), Vector2(px + ph * 1.1, gy - 4), Vector2(px + ph * 0.3, gy - 4)]), Color("#c08a45"))
-			var cx := fmod(_t * 10.0, w + 160.0) - 80.0
-			for k in 2:
-				var c := Vector2(cx - k * 46, gy + 2)
-				_ellipse(c + Vector2(0, -16), Vector2(16, 9), Color("#b5895a"))
-				draw_circle(c + Vector2(-4, -26), 6, Color("#b5895a"))
-				draw_line(c + Vector2(12, -18), c + Vector2(20, -32), Color("#b5895a"), 5)
-				draw_circle(c + Vector2(22, -33), 5, Color("#b5895a"))
-				for j in 4:
-					draw_line(c + Vector2(-10 + j * 6, -10), c + Vector2(-10 + j * 6, 0), Color("#8b6a45"), 2)
+			# 前景：棕櫚樹、仙人掌（金字塔和駱駝商隊在 _theme_backdrop，畫在小屋後面）
 			var tb := Vector2(w * 0.9, h * 0.95)
 			_poly(PackedVector2Array([tb + Vector2(-6, 0), tb + Vector2(-3, -h * 0.35), tb + Vector2(3, -h * 0.35), tb + Vector2(6, 0)]), Color("#a8754a"), 2)
 			for k in 5:
@@ -2169,8 +2193,12 @@ func pet_area(i: int) -> String:
 	return "in" if (slot + i) % 2 == 0 else "out"
 
 
+const PET_SCALE := 1.5  # 動物統一放大（2026-11-23 開發者要求 1.5 倍；人物大小不變）
+
+
 func _draw_pets(where: String, y0: float, y1: float, s: float) -> void:
 	_draw_people(y0, y1, s)
+	s *= PET_SCALE
 	var Critters = load("res://scripts/ui/critters.gd")
 	var w := size.x
 	var glow := cabin_theme in NIGHT_THEMES

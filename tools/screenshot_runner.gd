@@ -58,6 +58,9 @@ func _run_all() -> void:
 	if "--forest" in OS.get_cmdline_user_args():
 		await _run_forest()  # 只截 2026-11-23 新增的森林生活畫面
 		return
+	if "--critters" in OS.get_cmdline_user_args():
+		await _run_critters()  # 動物一覽、沙漠主題屋外、人物時裝（2026-11-23）
+		return
 	if "--items" in OS.get_cmdline_user_args():
 		await _run_items()  # 主頁、背包・市集、物品圖鑑、森林探險（2026-11-23）
 		return
@@ -505,3 +508,67 @@ func _run_items() -> void:
 	menu.show_main()
 	await _frames(4)
 	await _shot("i7_home_festival")
+
+
+## 動物一覽（和人物比大小）、沙漠主題屋外、人物時裝
+func _run_critters() -> void:
+	const CabinView = preload("res://scripts/ui/cabin_view.gd")
+	var menu = await _new_view("res://scenes/main_menu.tscn")
+	menu._clear()
+	var board := Control.new()
+	board.custom_minimum_size = Vector2(640, 1100)
+	board.draw.connect(func():
+		var Cr = load("res://scripts/ui/critters.gd")
+		board.draw_rect(Rect2(Vector2.ZERO, board.size), Color("#cfe8b0"))
+		var kinds := ["fox", "rabbit", "owl", "hedgehog", "cat_orange", "calico", "shiba", "tiger", "bluesheep", "gorilla", "medjed"]
+		var s := 1280.0 * 0.07  # 屋外寵物的大小（h * 0.07，h 約 1280 的小屋頁）
+		for k in kinds.size():
+			var c := Vector2(110 + (k % 3) * 210, 200 + (k / 3) * 250)
+			Cr.person(board, c + Vector2(-60, 0), s * 0.7, 0.0, 1.0, false, false, {})
+			if kinds[k] in ["fox", "rabbit", "owl", "hedgehog"]:
+				Cr.draw(board, kinds[k], c + Vector2(40, 0), s * 0.75, 0.0, 1.0, false)
+			else:
+				Cr.draw_extra(board, kinds[k], c + Vector2(50, 0), s * 0.75, 0.0, 1.0, false)
+			board.draw_string(ThemeDB.fallback_font, c + Vector2(-80, 40), kinds[k], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.BLACK))
+	menu._content.add_child(board)
+	await _frames(4)
+	await _shot("c1_critters")
+	menu._clear()
+	var cv: Control = CabinView.new()
+	cv.area = "out"
+	cv.cabin_theme = "desert"
+	cv.owned = ["tent", "campfire", "fence", "tree", "mailbox"]
+	cv.pets = ["pet_shiba", "pet_tiger", "pet_fox"]
+	cv.custom_minimum_size = Vector2(640, 420)
+	menu._content.add_child(cv)
+	var cv2: Control = CabinView.new()
+	cv2.area = "out"
+	cv2.cabin_theme = "desert"
+	cv2.custom_minimum_size = Vector2(640, 210)
+	menu._content.add_child(cv2)
+	for t in [40.0, 70.0]:
+		cv._t = t
+		cv2._t = t
+		cv.queue_redraw()
+		cv2.queue_redraw()
+		await _frames(2)
+		await _shot("c2_desert_%d" % int(t))
+	# 人物時裝一覽（每欄一排）
+	menu._clear()
+	var gal := Control.new()
+	gal.custom_minimum_size = Vector2(640, 1150)
+	gal.draw.connect(func():
+		var Cr = load("res://scripts/ui/critters.gd")
+		var Pr = load("res://scripts/core/products.gd")
+		gal.draw_rect(Rect2(Vector2.ZERO, gal.size), Color("#cfe8b0"))
+		var n := 0
+		for p in Pr.COSTUMES:
+			var look := {}
+			Pr.apply_costume(look, String(p["id"]))
+			var c := Vector2(70 + (n % 5) * 125, 190 + (n / 5) * 190)
+			Cr.person(gal, c, 34.0, 0.0, 1.0 if n % 2 == 0 else -1.0, false, false, look)
+			gal.draw_string(ThemeDB.fallback_font, c + Vector2(-55, 30), String(p["style"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.BLACK)
+			n += 1)
+	menu._content.add_child(gal)
+	await _frames(4)
+	await _shot("c3_costumes")

@@ -208,6 +208,13 @@ static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float =
 	var hair := _lc(look, "hair")
 	var hat := _lc(look, "hat")
 	var scarf := _lc(look, "scarf")
+	var outfit := String(look.get("outfit", ""))
+	var head_style := String(look.get("head", ""))
+	var acc := String(look.get("acc", ""))
+	if OUTFIT_COLORS.has(outfit):
+		var oc: Array = OUTFIT_COLORS[outfit]
+		shirt = Color(String(oc[0]))
+		pants = skin if String(oc[1]) == "skin" else Color(String(oc[1]))
 	_shadow(ci, c, s * 0.9)
 	var wp := phase if phase >= 0.0 else t * 8.0
 	var bob := 0.0
@@ -227,8 +234,34 @@ static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float =
 		var foot := Vector2(hip.x + face * swing * s * 0.4, c.y - s * 0.12 - maxf(0.0, swing) * s * 0.22)
 		ci.draw_line(hip, foot, pants.darkened(0.08 * k), s * 0.34)
 		ci.draw_rect(Rect2(Vector2(foot.x - s * 0.2 + face * s * 0.06, foot.y - s * 0.14), Vector2(s * 0.46, s * 0.26)), Color("#5a3b22"))
-	# 身體（吊帶褲）
+	# 身體（吊帶褲；換上服裝時改畫服裝）
 	var torso := Rect2(b + Vector2(-s * 0.55, -s * 2.45), Vector2(s * 1.1, s * 1.25))
+	if outfit != "":
+		_outfit_body(ci, outfit, torso, s, face, shirt, pants)
+	else:
+		_overalls(ci, torso, s, shirt, pants)
+	_arms(ci, torso, s, t, face, moving, dancing, wp, shirt, skin)
+	if outfit == "":
+		# 圍巾（原本的樣子才有）
+		ci.draw_rect(Rect2(torso.position + Vector2(-s * 0.08, -s * 0.12), Vector2(torso.size.x + s * 0.16, s * 0.3)), scarf)
+		ci.draw_rect(Rect2(torso.position + Vector2(torso.size.x * (0.2 if face > 0 else 0.6), s * 0.1), Vector2(s * 0.24, s * 0.55)), scarf.darkened(0.1))
+	# 頭
+	var h := b + Vector2(0, -s * 3.05)
+	if outfit == "hoodie":  # 帽 T 的帽子垂在頭後面
+		ci.draw_circle(h + Vector2(-face * s * 0.2, s * 0.5), s * 0.62, INK)
+		ci.draw_circle(h + Vector2(-face * s * 0.2, s * 0.5), s * 0.56, shirt.darkened(0.12))
+	_head(ci, h, s, t, c, face, skin, hair, hat, head_style, acc)
+	# 跳舞時飄出音符
+	if dancing:
+		for k in 2:
+			var ph := fmod(t * 0.8 + k * 0.5, 1.0)
+			var np := h + Vector2(s * (0.9 + ph * 0.5) * (1 if k == 0 else -1), -s * (0.6 + ph * 1.2))
+			var col := Color(0.35, 0.23, 0.13, 1.0 - ph)
+			ci.draw_circle(np, s * 0.13, col)
+			ci.draw_line(np + Vector2(s * 0.11, 0), np + Vector2(s * 0.11, -s * 0.42), col, 2)
+
+
+static func _overalls(ci: CanvasItem, torso: Rect2, s: float, shirt: Color, pants: Color) -> void:
 	ci.draw_rect(torso, shirt)
 	ci.draw_rect(Rect2(torso.position + Vector2(0, torso.size.y * 0.5), Vector2(torso.size.x, torso.size.y * 0.5)), pants)
 	ci.draw_line(torso.position + Vector2(s * 0.25, 0), torso.position + Vector2(s * 0.25, torso.size.y * 0.55), pants, s * 0.14)
@@ -236,7 +269,10 @@ static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float =
 	ci.draw_circle(torso.position + Vector2(s * 0.25, torso.size.y * 0.52), s * 0.07, Color("#f5c84c"))
 	ci.draw_circle(torso.position + Vector2(s * 0.85, torso.size.y * 0.52), s * 0.07, Color("#f5c84c"))
 	ci.draw_rect(torso, INK, false, maxf(1.5, s * 0.08))
-	# 手：走路擺動；跳舞時舉起來揮
+
+
+## 手：走路擺動；跳舞時舉起來揮（袖子顏色＝上衣）
+static func _arms(ci: CanvasItem, torso: Rect2, s: float, t: float, face: float, moving: bool, dancing: bool, wp: float, shirt: Color, skin: Color) -> void:
 	var sh_l := torso.position + Vector2(0, s * 0.15)
 	var sh_r := torso.position + Vector2(torso.size.x, s * 0.15)
 	var hand_l: Vector2
@@ -253,11 +289,17 @@ static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float =
 	for pair in [[sh_l, hand_l], [sh_r, hand_r]]:
 		ci.draw_line(pair[0], pair[1], shirt.darkened(0.08), s * 0.3)
 		ci.draw_circle(pair[1], s * 0.17, skin)
-	# 圍巾
-	ci.draw_rect(Rect2(torso.position + Vector2(-s * 0.08, -s * 0.12), Vector2(torso.size.x + s * 0.16, s * 0.3)), scarf)
-	ci.draw_rect(Rect2(torso.position + Vector2(torso.size.x * (0.2 if face > 0 else 0.6), s * 0.1), Vector2(s * 0.24, s * 0.55)), scarf.darkened(0.1))
-	# 頭
-	var h := b + Vector2(0, -s * 3.05)
+
+
+## 頭：頭髮、臉、表情、頭飾、臉飾
+static func _head(ci: CanvasItem, h: Vector2, s: float, t: float, c: Vector2, face: float, skin: Color, hair: Color, hat: Color, head_style: String, acc: String) -> void:
+	if head_style == "bunny":  # 兔耳畫在頭後面
+		for k in [-1, 1]:
+			var ec := h + Vector2(k * s * 0.3, -s * 1.15)
+			_ell(ci, ec, Vector2(s * 0.17, s * 0.5), Color("#fffaf0"))
+			_ell(ci, ec + Vector2(0, s * 0.05), Vector2(s * 0.08, s * 0.36), Color("#f7b6cc"), false)
+	if head_style == "witch":  # 巫師帽的帽簷在頭後面也看得到
+		_ell(ci, h + Vector2(0, -s * 0.42), Vector2(s * 1.05, s * 0.2), Color("#5b3f8c"))
 	# 頭髮在臉的後面：後腦勺露出一點，像短髮
 	ci.draw_circle(h + Vector2(-face * s * 0.12, s * 0.08), s * 0.8, INK)
 	ci.draw_circle(h + Vector2(-face * s * 0.12, s * 0.08), s * 0.74, hair)
@@ -272,9 +314,11 @@ static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float =
 			ci.draw_circle(e, s * 0.08, INK)
 		ci.draw_circle(e + Vector2(0, s * 0.2), s * 0.1, Color(1.0, 0.55, 0.55, 0.35))
 	ci.draw_arc(h + Vector2(face * s * 0.12, s * 0.24), s * 0.13, 0.3, PI - 0.3, 8, INK, maxf(1.5, s * 0.06))
-	if String(look.get("acc", "")) == "beard":
-		beard(ci, h, s, face)
-	# 毛線帽＋毛球
+	if head_style != "" and head_style != "beanie":
+		_headwear(ci, h, s, t, face, hair, head_style)
+		_face_acc(ci, h, s, face, acc)  # 臉飾畫在瀏海、帽簷之上
+		return
+	# 毛線帽＋毛球（原本的頭飾）
 	var cap := PackedVector2Array()
 	for k in 13:
 		var a := PI + k * PI / 12.0
@@ -288,14 +332,237 @@ static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float =
 	# 瀏海（帽子底下露出來）
 	for k in 3:
 		ci.draw_circle(h + Vector2(face * s * (0.1 + k * 0.17) - s * 0.15, -s * 0.06), s * 0.13, hair)
-	# 跳舞時飄出音符
-	if dancing:
-		for k in 2:
-			var ph := fmod(t * 0.8 + k * 0.5, 1.0)
-			var np := h + Vector2(s * (0.9 + ph * 0.5) * (1 if k == 0 else -1), -s * (0.6 + ph * 1.2))
-			var col := Color(0.35, 0.23, 0.13, 1.0 - ph)
-			ci.draw_circle(np, s * 0.13, col)
-			ci.draw_line(np + Vector2(s * 0.11, 0), np + Vector2(s * 0.11, -s * 0.42), col, 2)
+	_face_acc(ci, h, s, face, acc)
+
+
+# ================= 人物時裝（2026-11-23）：服裝、頭飾、臉飾 =================
+## 服裝的上衣色、褲子色（"skin" = 露出腿，例如洋裝）
+const OUTFIT_COLORS := {
+	"hoodie": ["#8fc1ea", "#59617a"], "dress": ["#f48fb1", "skin"], "sailor": ["#fbfaf2", "#2f4a7a"],
+	"raincoat": ["#f5c84c", "#3b6aa0"], "yukata": ["#6baed6", "#6baed6"], "suit": ["#34466e", "#2a3858"],
+	"chef": ["#fbfaf2", "#59617a"], "knight": ["#c3cad3", "#8f99a6"],
+}
+
+
+static func _outfit_body(ci: CanvasItem, style: String, tr_: Rect2, s: float, face: float, shirt: Color, pants: Color) -> void:
+	var x0 := tr_.position.x
+	var y0 := tr_.position.y
+	var w := tr_.size.x
+	var hh := tr_.size.y
+	var lw := maxf(1.5, s * 0.08)
+	var white := Color("#fffaf0")
+	match style:
+		"hoodie":
+			ci.draw_rect(tr_, shirt)
+			ci.draw_rect(Rect2(x0 + w * 0.18, y0 + hh * 0.58, w * 0.64, hh * 0.26), shirt.darkened(0.1))
+			for k in [0.38, 0.62]:
+				ci.draw_line(Vector2(x0 + w * k, y0), Vector2(x0 + w * k, y0 + hh * 0.32), white, maxf(1.0, s * 0.05))
+			ci.draw_rect(tr_, INK, false, lw)
+		"dress":
+			var skirt := PackedVector2Array([Vector2(x0, y0 + hh * 0.5), Vector2(x0 + w, y0 + hh * 0.5),
+				Vector2(x0 + w + s * 0.35, y0 + hh + s * 0.45), Vector2(x0 - s * 0.35, y0 + hh + s * 0.45)])
+			ci.draw_colored_polygon(skirt, shirt.darkened(0.06))
+			skirt.append(skirt[0])
+			ci.draw_polyline(skirt, INK, lw, true)
+			ci.draw_rect(Rect2(x0, y0, w, hh * 0.55), shirt)
+			ci.draw_rect(Rect2(x0, y0, w, hh * 0.55), INK, false, lw)
+			ci.draw_line(Vector2(x0, y0 + hh * 0.52), Vector2(x0 + w, y0 + hh * 0.52), white, maxf(1.5, s * 0.08))
+			for k in [-1, 1]:
+				ci.draw_circle(Vector2(x0 + w * 0.5 + k * s * 0.14, y0 + s * 0.05), s * 0.14, white)
+		"sailor":
+			ci.draw_rect(tr_, shirt)
+			ci.draw_rect(Rect2(x0, y0 + hh * 0.75, w, hh * 0.25), pants)
+			ci.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x0 + w, y0), Vector2(x0 + w, y0 + hh * 0.22),
+				Vector2(x0 + w * 0.5, y0 + hh * 0.5), Vector2(x0, y0 + hh * 0.22)]), Color("#2f4a7a"))
+			ci.draw_colored_polygon(PackedVector2Array([Vector2(x0 + w * 0.3, y0), Vector2(x0 + w * 0.7, y0), Vector2(x0 + w * 0.5, y0 + hh * 0.32)]), white)
+			_tri(ci, Vector2(x0 + w * 0.36, y0 + hh * 0.42), Vector2(x0 + w * 0.64, y0 + hh * 0.42), Vector2(x0 + w * 0.5, y0 + hh * 0.66), Color("#e5484d"))
+			ci.draw_rect(tr_, INK, false, lw)
+		"raincoat":
+			var coat := Rect2(x0 - s * 0.08, y0, w + s * 0.16, hh + s * 0.5)
+			ci.draw_rect(coat, shirt)
+			ci.draw_line(Vector2(x0 + w * 0.5, y0), Vector2(x0 + w * 0.5, coat.end.y), shirt.darkened(0.2), maxf(1.0, s * 0.05))
+			for k in 3:
+				ci.draw_circle(Vector2(x0 + w * 0.5 + face * s * 0.12, y0 + hh * (0.25 + k * 0.3)), s * 0.06, Color("#3b6aa0"))
+			ci.draw_rect(coat, INK, false, lw)
+		"yukata":
+			var robe := Rect2(x0, y0, w, hh + s * 0.95)
+			ci.draw_rect(robe, shirt)
+			for k in 6:
+				ci.draw_circle(Vector2(x0 + w * (0.2 + 0.3 * (k % 3)), y0 + hh * 0.2 + (k / 3) * s * 1.1 + (k % 2) * s * 0.2), s * 0.06, white)
+			ci.draw_line(Vector2(x0 + w * 0.15, y0), Vector2(x0 + w * 0.6, y0 + hh * 0.48), white, maxf(1.5, s * 0.08))
+			ci.draw_line(Vector2(x0 + w * 0.85, y0), Vector2(x0 + w * 0.45, y0 + hh * 0.4), white, maxf(1.5, s * 0.08))
+			ci.draw_rect(Rect2(x0, y0 + hh * 0.5, w, hh * 0.24), Color("#e8735a"))
+			ci.draw_rect(Rect2(x0 - face * s * 0.1 + (w * 0.1 if face < 0 else w * 0.7), y0 + hh * 0.46, s * 0.3, hh * 0.32), Color("#f5c84c"))
+			ci.draw_rect(robe, INK, false, lw)
+		"suit":
+			ci.draw_rect(tr_, shirt)
+			ci.draw_colored_polygon(PackedVector2Array([Vector2(x0 + w * 0.28, y0), Vector2(x0 + w * 0.72, y0), Vector2(x0 + w * 0.5, y0 + hh * 0.55)]), white)
+			ci.draw_colored_polygon(PackedVector2Array([Vector2(x0 + w * 0.44, y0 + hh * 0.06), Vector2(x0 + w * 0.56, y0 + hh * 0.06),
+				Vector2(x0 + w * 0.58, y0 + hh * 0.42), Vector2(x0 + w * 0.5, y0 + hh * 0.52), Vector2(x0 + w * 0.42, y0 + hh * 0.42)]), Color("#d9443f"))
+			for k in 2:
+				ci.draw_circle(Vector2(x0 + w * 0.5, y0 + hh * (0.66 + k * 0.16)), s * 0.05, Color("#c9a227"))
+			ci.draw_rect(tr_, INK, false, lw)
+		"chef":
+			ci.draw_rect(tr_, shirt)
+			ci.draw_rect(Rect2(x0 + w * 0.2, y0 - s * 0.04, w * 0.6, s * 0.18), shirt.darkened(0.06))
+			for row in 3:
+				for col in 2:
+					ci.draw_circle(Vector2(x0 + w * (0.35 + col * 0.3), y0 + hh * (0.3 + row * 0.22)), s * 0.05, Color("#8a8f99"))
+			ci.draw_rect(tr_, INK, false, lw)
+		"knight":
+			ci.draw_rect(tr_, shirt)
+			for k in 3:
+				ci.draw_line(Vector2(x0, y0 + hh * (0.3 + k * 0.22)), Vector2(x0 + w, y0 + hh * (0.3 + k * 0.22)), shirt.darkened(0.18), maxf(1.0, s * 0.05))
+			var em := Vector2(x0 + w * 0.5, y0 + hh * 0.38)
+			ci.draw_colored_polygon(PackedVector2Array([em + Vector2(-s * 0.2, -s * 0.18), em + Vector2(s * 0.2, -s * 0.18), em + Vector2(s * 0.2, s * 0.05), em + Vector2(0, s * 0.25), em + Vector2(-s * 0.2, s * 0.05)]), Color("#e8b84a"))
+			ci.draw_rect(tr_, INK, false, lw)
+			for k in [0.0, 1.0]:
+				_ell(ci, Vector2(x0 + w * k, y0 + s * 0.12), Vector2(s * 0.24, s * 0.18), shirt.lightened(0.15))
+		_:
+			ci.draw_rect(tr_, shirt)
+			ci.draw_rect(tr_, INK, false, lw)
+
+
+## 頭髮頂（沒戴帽子或頭飾不蓋住頭頂時）＋瀏海
+static func _hair_top(ci: CanvasItem, h: Vector2, s: float, face: float, hair: Color) -> void:
+	var top := PackedVector2Array()
+	for k in 13:
+		var a := PI + k * PI / 12.0
+		top.append(h + Vector2(cos(a) * s * 0.74, sin(a) * s * 0.76 - s * 0.02))
+	ci.draw_colored_polygon(top, hair)
+	top.append(top[0])
+	ci.draw_polyline(top, INK, maxf(1.5, s * 0.06), true)
+	for k in 3:
+		ci.draw_circle(h + Vector2(face * s * (0.1 + k * 0.17) - s * 0.15, -s * 0.12), s * 0.15, hair)
+
+
+static func _bangs(ci: CanvasItem, h: Vector2, s: float, face: float, hair: Color) -> void:
+	for k in 3:
+		ci.draw_circle(h + Vector2(face * s * (0.1 + k * 0.17) - s * 0.15, -s * 0.06), s * 0.13, hair)
+
+
+static func _headwear(ci: CanvasItem, h: Vector2, s: float, t: float, face: float, hair: Color, style: String) -> void:
+	if style in ["bare", "bunny", "cat", "flower", "bow", "crown"]:
+		_hair_top(ci, h, s, face, hair)
+	else:
+		_bangs(ci, h, s, face, hair)
+	match style:
+		"bunny":
+			ci.draw_arc(h, s * 0.7, PI + 0.35, TAU - 0.35, 14, Color("#f7b6cc"), s * 0.13)
+		"cat":
+			for k in [-1, 1]:
+				var ec := h + Vector2(k * s * 0.42, -s * 0.55)
+				_tri(ci, ec + Vector2(-s * 0.2, s * 0.12), ec + Vector2(k * s * 0.08, -s * 0.32), ec + Vector2(s * 0.2, s * 0.12), Color("#3a3030"))
+				ci.draw_colored_polygon(PackedVector2Array([ec + Vector2(-s * 0.1, s * 0.08), ec + Vector2(k * s * 0.05, -s * 0.18), ec + Vector2(s * 0.1, s * 0.08)]), Color("#f7b6cc"))
+		"flower":
+			var cols := [Color("#f48fb1"), Color("#fbfaf2"), Color("#f5c84c"), Color("#9b6bd6"), Color("#6baed6")]
+			for k in 5:
+				var a := PI + 0.45 + k * (PI - 0.9) / 4.0
+				var fc := h + Vector2(cos(a) * s * 0.7, sin(a) * s * 0.7)
+				for j in 5:
+					var pa := j * TAU / 5.0 + t * 0.2
+					ci.draw_circle(fc + Vector2(cos(pa), sin(pa)) * s * 0.1, s * 0.09, cols[k])
+				ci.draw_circle(fc, s * 0.06, Color("#f2b13a"))
+		"bow":
+			var bc := h + Vector2(face * s * 0.38, -s * 0.62)
+			_tri(ci, bc, bc + Vector2(-s * 0.4, -s * 0.25), bc + Vector2(-s * 0.4, s * 0.25), Color("#e5484d"))
+			_tri(ci, bc, bc + Vector2(s * 0.4, -s * 0.25), bc + Vector2(s * 0.4, s * 0.25), Color("#e5484d"))
+			for p in [Vector2(-0.28, -0.05), Vector2(0.26, 0.08), Vector2(0.3, -0.1)]:
+				ci.draw_circle(bc + p * s, s * 0.04, Color("#fffaf0"))
+			_ell(ci, bc, Vector2(s * 0.1, s * 0.12), Color("#c93b3f"))
+		"crown":
+			var base := h.y - s * 0.55
+			var pts := PackedVector2Array([Vector2(h.x - s * 0.45, base), Vector2(h.x - s * 0.45, base - s * 0.4), Vector2(h.x - s * 0.22, base - s * 0.18),
+				Vector2(h.x, base - s * 0.5), Vector2(h.x + s * 0.22, base - s * 0.18), Vector2(h.x + s * 0.45, base - s * 0.4), Vector2(h.x + s * 0.45, base)])
+			ci.draw_colored_polygon(pts, Color("#f2c037"))
+			pts.append(pts[0])
+			ci.draw_polyline(pts, INK, maxf(1.5, s * 0.06), true)
+			ci.draw_circle(Vector2(h.x, base - s * 0.12), s * 0.07, Color("#e5484d"))
+			for k in [-1, 1]:
+				ci.draw_circle(Vector2(h.x + k * s * 0.27, base - s * 0.08), s * 0.05, Color("#4f8fd6"))
+		"straw":
+			_ell(ci, h + Vector2(0, -s * 0.3), Vector2(s * 1.15, s * 0.22), Color("#e8c97a"))
+			var dome := PackedVector2Array()
+			for k in 13:
+				var a := PI + k * PI / 12.0
+				dome.append(h + Vector2(cos(a) * s * 0.6, sin(a) * s * 0.5 - s * 0.32))
+			ci.draw_colored_polygon(dome, Color("#f0d690"))
+			dome.append(dome[0])
+			ci.draw_polyline(dome, INK, maxf(1.5, s * 0.06), true)
+			ci.draw_rect(Rect2(h + Vector2(-s * 0.6, -s * 0.48), Vector2(s * 1.2, s * 0.14)), Color("#e5484d"))
+		"cap":
+			var dome := PackedVector2Array()
+			for k in 13:
+				var a := PI + k * PI / 12.0
+				dome.append(h + Vector2(cos(a) * s * 0.74, sin(a) * s * 0.72 - s * 0.12))
+			ci.draw_colored_polygon(dome, Color("#5f9e48"))
+			dome.append(dome[0])
+			ci.draw_polyline(dome, INK, maxf(1.5, s * 0.06), true)
+			_ell(ci, h + Vector2(face * s * 0.62, -s * 0.14), Vector2(s * 0.42, s * 0.1), Color("#4a8038"))
+			ci.draw_circle(h + Vector2(0, -s * 0.84), s * 0.08, Color("#4a8038"))
+		"chef_hat":
+			for p in [Vector2(-0.34, -0.88), Vector2(0.34, -0.88), Vector2(0, -1.02)]:
+				ci.draw_circle(h + p * s, s * 0.43, INK)
+			for p in [Vector2(-0.34, -0.88), Vector2(0.34, -0.88), Vector2(0, -1.02)]:
+				ci.draw_circle(h + p * s, s * 0.38, Color("#fffaf0"))
+			ci.draw_rect(Rect2(h + Vector2(-s * 0.62, -s * 0.62), Vector2(s * 1.24, s * 0.36)), Color("#fffaf0"))
+			ci.draw_rect(Rect2(h + Vector2(-s * 0.62, -s * 0.62), Vector2(s * 1.24, s * 0.36)), INK, false, maxf(1.5, s * 0.06))
+		"witch":
+			_ell(ci, h + Vector2(0, -s * 0.42), Vector2(s * 1.05, s * 0.2), Color("#5b3f8c"))
+			var tip := h + Vector2(face * s * 0.4, -s * 1.85)
+			_tri(ci, h + Vector2(-s * 0.55, -s * 0.45), tip, h + Vector2(s * 0.55, -s * 0.45), Color("#6a4aa0"))
+			ci.draw_rect(Rect2(h + Vector2(-s * 0.5, -s * 0.66), Vector2(s * 1.0, s * 0.16)), Color("#f2c037"))
+			var sc := h + Vector2(face * s * 0.12, -s * 1.05)
+			ci.draw_colored_polygon(PackedVector2Array([sc + Vector2(0, -s * 0.14), sc + Vector2(s * 0.05, -s * 0.04), sc + Vector2(s * 0.14, 0), sc + Vector2(s * 0.05, s * 0.04),
+				sc + Vector2(0, s * 0.14), sc + Vector2(-s * 0.05, s * 0.04), sc + Vector2(-s * 0.14, 0), sc + Vector2(-s * 0.05, -s * 0.04)]), Color("#f5d76e"))
+
+
+static func _face_acc(ci: CanvasItem, h: Vector2, s: float, face: float, acc: String) -> void:
+	var eyes := [h + Vector2(face * s * 0.12 - s * 0.24, s * 0.02), h + Vector2(face * s * 0.12 + s * 0.24, s * 0.02)]
+	var mouth := h + Vector2(face * s * 0.12, s * 0.24)
+	match acc:
+		"beard":
+			beard(ci, h, s, face)
+		"glasses":
+			for e in eyes:
+				ci.draw_arc(e, s * 0.16, 0, TAU, 16, INK, maxf(1.5, s * 0.05))
+			ci.draw_line(eyes[0] + Vector2(s * 0.16, 0), eyes[1] - Vector2(s * 0.16, 0), INK, maxf(1.5, s * 0.05))
+		"sunglasses":
+			for e in eyes:
+				_ell(ci, e, Vector2(s * 0.19, s * 0.13), Color("#2a2a33"))
+				ci.draw_line(e + Vector2(-s * 0.1, -s * 0.04), e + Vector2(-s * 0.03, -s * 0.08), Color(1, 1, 1, 0.6), maxf(1.0, s * 0.03))
+			ci.draw_line(eyes[0] + Vector2(s * 0.18, -s * 0.03), eyes[1] - Vector2(s * 0.18, s * 0.03), INK, maxf(1.5, s * 0.05))
+		"freckles":
+			for e in eyes:
+				for p in [Vector2(-0.08, 0.2), Vector2(0.04, 0.24), Vector2(0.1, 0.18)]:
+					ci.draw_circle(e + p * s, s * 0.025, Color("#b07a50"))
+		"mustache":
+			for k in [-1, 1]:
+				var mc := mouth + Vector2(k * s * 0.15, -s * 0.09)
+				_ell(ci, mc, Vector2(s * 0.17, s * 0.08), Color("#3a2414"), false)
+				ci.draw_circle(mc + Vector2(k * s * 0.16, -s * 0.05), s * 0.055, Color("#3a2414"))
+		"star":
+			var sc: Vector2 = eyes[1 if face > 0 else 0] + Vector2(face * s * 0.05, s * 0.24)
+			var pts := PackedVector2Array()
+			for k in 10:
+				var a := -PI / 2 + k * PI / 5.0
+				pts.append(sc + Vector2(cos(a), sin(a)) * s * (0.13 if k % 2 == 0 else 0.055))
+			ci.draw_colored_polygon(pts, Color("#f5c84c"))
+		"bandage":
+			var bc: Vector2 = eyes[0 if face > 0 else 1] + Vector2(0, s * 0.24)
+			var d := Vector2(s * 0.22, -s * 0.09)
+			var n := Vector2(s * 0.045, s * 0.1)
+			ci.draw_colored_polygon(PackedVector2Array([bc - d - n, bc + d - n, bc + d + n, bc - d + n]), Color("#e8b07a"))
+			ci.draw_polyline(PackedVector2Array([bc - d - n, bc + d - n, bc + d + n, bc - d + n, bc - d - n]), INK, maxf(1.0, s * 0.03))
+			ci.draw_circle(bc, s * 0.04, Color("#c08a5a"))
+		"mask":
+			var r := Rect2(mouth + Vector2(-s * 0.3, -s * 0.13), Vector2(s * 0.6, s * 0.3))
+			ci.draw_line(r.position + Vector2(0, s * 0.05), h + Vector2(-s * 0.62, -s * 0.02), Color("#e6e6e6"), maxf(1.0, s * 0.03))
+			ci.draw_line(r.position + Vector2(r.size.x, s * 0.05), h + Vector2(s * 0.68, -s * 0.02), Color("#e6e6e6"), maxf(1.0, s * 0.03))
+			ci.draw_rect(r, Color("#fbfbf8"))
+			ci.draw_rect(r, Color(0.35, 0.23, 0.13, 0.5), false, maxf(1.0, s * 0.03))
+			for k in 2:
+				ci.draw_line(r.position + Vector2(s * 0.06, r.size.y * (0.35 + k * 0.3)), r.position + Vector2(r.size.x - s * 0.06, r.size.y * (0.35 + k * 0.3)), Color(0.35, 0.23, 0.13, 0.25), 1.0)
 
 
 # ================= 兌換碼夥伴（2026-11-23） =================
@@ -368,15 +635,114 @@ static func draw_extra(ci: CanvasItem, kind: String, c: Vector2, s: float, t: fl
 		"calico":
 			_quad(ci, b, s, t, face, moving, Color("#fbf6ee"), Color("#ffffff"), "calico", false, false)
 		"shiba":
-			_quad(ci, b, s * 1.05, t, face, moving, Color("#e0a060"), Color("#fff6e6"), "", false, true)
+			_shiba(ci, b, s * 1.05, t, face, moving)
 		"tiger":
-			_quad(ci, b, s * 0.95, t, face, moving, Color("#f2994a"), Color("#fffaf0"), "stripes", true, false)
+			_tiger(ci, b, s, t, face, moving)
 		"bluesheep":
 			_sheep(ci, b, s, t, face, moving)
 		"gorilla":
 			_gorilla(ci, c, s, t)
 		"medjed":
 			_medjed(ci, c, s, t, face)
+
+
+## 柴犬（2026-11-23 重畫）：圓滾滾的身體、立耳（內側奶油色）、白色臉頰與嘴邊（裏白）、
+## 捲在背上的尾巴（下面是白的）、短短的鼻子往前凸
+static func _shiba(ci: CanvasItem, c: Vector2, s: float, t: float, f: float, moving: bool) -> void:
+	var fur := Color("#d9893f")
+	var cream := Color("#fff3df")
+	var step := sin(t * 10.0) * s * 0.09 if moving else 0.0
+	# 後腳、前腳（短短的，腳尖白色）
+	for k in 4:
+		var lx := c.x + (-0.36 + k * 0.24) * s * f + (step if k % 2 == 0 else -step)
+		ci.draw_line(Vector2(lx, c.y - s * 0.36), Vector2(lx, c.y - s * 0.05), INK, s * 0.2)
+		ci.draw_line(Vector2(lx, c.y - s * 0.36), Vector2(lx, c.y - s * 0.07), fur, s * 0.14)
+		ci.draw_circle(Vector2(lx, c.y - s * 0.07), s * 0.07, cream)
+	# 身體＋白肚子
+	_ell(ci, c + Vector2(0, -s * 0.52), Vector2(s * 0.56, s * 0.3), fur)
+	_ell(ci, c + Vector2(f * s * 0.12, -s * 0.38), Vector2(s * 0.32, s * 0.13), cream, false)
+	# 捲尾巴：在背上捲一圈，內側白色
+	var tc := c + Vector2(-f * s * 0.38, -s * 0.92)
+	var wag := sin(t * 5.0) * 0.15
+	ci.draw_arc(tc, s * 0.17, wag, wag + TAU * 0.85, 14, INK, s * 0.2)
+	ci.draw_arc(tc, s * 0.17, wag, wag + TAU * 0.85, 14, fur, s * 0.14)
+	ci.draw_arc(tc, s * 0.12, wag + 0.6, wag + TAU * 0.55, 10, cream, s * 0.05)
+	# 頭：圓臉、尖立耳
+	var h := c + Vector2(f * s * 0.5, -s * 0.88)
+	for k in [-1, 1]:
+		var ex := h + Vector2(k * s * 0.17, -s * 0.2)
+		_tri(ci, ex + Vector2(-s * 0.12, s * 0.02), ex + Vector2(k * s * 0.03, -s * 0.26), ex + Vector2(s * 0.12, s * 0.02), fur)
+		ci.draw_colored_polygon(PackedVector2Array([ex + Vector2(-s * 0.06, 0), ex + Vector2(k * s * 0.02, -s * 0.16), ex + Vector2(s * 0.06, 0)]), Color("#f7c9a0"))
+	_ell(ci, h, Vector2(s * 0.32, s * 0.27), fur)
+	# 裏白：臉頰和嘴邊的白毛＋眉毛上的白點
+	_ell(ci, h + Vector2(f * s * 0.04, s * 0.1), Vector2(s * 0.25, s * 0.15), cream, false)
+	_ell(ci, h + Vector2(f * s * 0.2, s * 0.06), Vector2(s * 0.16, s * 0.11), cream, false)
+	for k in [-1, 1]:
+		ci.draw_circle(h + Vector2(f * s * 0.06 + k * s * 0.12, -s * 0.13), s * 0.035, cream)
+		_eye(ci, h + Vector2(f * s * 0.06 + k * s * 0.12, -s * 0.03), s * 0.045, t)
+	ci.draw_circle(h + Vector2(f * s * 0.3, s * 0.04), s * 0.045, INK)  # 鼻子
+	ci.draw_arc(h + Vector2(f * s * 0.22, s * 0.1), s * 0.06, 0.2, PI - 0.2, 8, INK, maxf(1.5, s * 0.03))
+	ci.draw_circle(h + Vector2(-f * s * 0.1, s * 0.1), s * 0.04, Color(1.0, 0.55, 0.5, 0.45))  # 腮紅
+
+
+## 小老虎（2026-11-23 重畫）：大頭小身體的幼虎、圓耳朵（背面白點）、額頭「王」字紋、
+## 白色嘴邊和鬍鬚點、身上粗黑條紋、尾巴一圈圈條紋、尾巴尖是黑的
+static func _tiger(ci: CanvasItem, c: Vector2, s: float, t: float, f: float, moving: bool) -> void:
+	var fur := Color("#f28a2e")
+	var white := Color("#fffaf0")
+	var stripe := Color("#3b2a20")
+	var step := sin(t * 10.0) * s * 0.09 if moving else 0.0
+	# 尾巴：往上翹、有條紋、黑尾尖
+	var tb := c + Vector2(-f * s * 0.5, -s * 0.6)
+	var wag := sin(t * 3.5) * 0.25
+	var pts := PackedVector2Array()
+	for k in 9:
+		var u := k / 8.0
+		pts.append(tb + Vector2(-f * s * 0.42 * u, -s * (0.5 + wag) * u * u))
+	ci.draw_polyline(pts, INK, s * 0.2, true)
+	ci.draw_polyline(pts, fur, s * 0.13, true)
+	for k in [3, 5]:
+		ci.draw_circle(pts[k], s * 0.075, stripe)
+	ci.draw_circle(pts[8], s * 0.09, stripe)
+	# 粗短的腳（大腳掌）
+	for k in 4:
+		var lx := c.x + (-0.36 + k * 0.24) * s * f + (step if k % 2 == 0 else -step)
+		ci.draw_line(Vector2(lx, c.y - s * 0.36), Vector2(lx, c.y - s * 0.06), INK, s * 0.22)
+		ci.draw_line(Vector2(lx, c.y - s * 0.36), Vector2(lx, c.y - s * 0.08), fur, s * 0.16)
+		_ell(ci, Vector2(lx + f * s * 0.02, c.y - s * 0.06), Vector2(s * 0.1, s * 0.06), white)
+	# 身體＋白肚子＋粗條紋
+	_ell(ci, c + Vector2(0, -s * 0.52), Vector2(s * 0.56, s * 0.29), fur)
+	_ell(ci, c + Vector2(f * s * 0.05, -s * 0.37), Vector2(s * 0.34, s * 0.12), white, false)
+	for k in 3:
+		var x := c.x + (-0.34 + k * 0.2) * s * f
+		ci.draw_colored_polygon(PackedVector2Array([Vector2(x - s * 0.05, c.y - s * 0.8), Vector2(x + s * 0.05, c.y - s * 0.8), Vector2(x + f * s * 0.02, c.y - s * 0.56)]), stripe)
+	# 頭：大大的圓頭
+	var h := c + Vector2(f * s * 0.48, -s * 0.9)
+	for k in [-1, 1]:
+		var ex := h + Vector2(k * s * 0.25, -s * 0.24)
+		ci.draw_circle(ex, s * 0.12, INK)
+		ci.draw_circle(ex, s * 0.095, fur)
+		ci.draw_circle(ex, s * 0.05, stripe)
+		ci.draw_circle(ex + Vector2(0, s * 0.01), s * 0.025, white)
+	_ell(ci, h, Vector2(s * 0.37, s * 0.32), fur)
+	# 臉頰兩側的條紋
+	for k in [-1, 1]:
+		for j in 2:
+			var y: float = h.y + s * (0.0 + j * 0.1)
+			var x0: float = h.x + k * s * 0.37
+			ci.draw_line(Vector2(x0, y), Vector2(x0 - k * s * 0.12, y + s * 0.02), stripe, s * 0.045)
+	# 額頭「王」字紋
+	var fh := h + Vector2(f * s * 0.04, -s * 0.2)
+	for j in 3:
+		ci.draw_line(fh + Vector2(-s * 0.07, j * s * 0.05), fh + Vector2(s * 0.07, j * s * 0.05), stripe, s * 0.03)
+	ci.draw_line(fh, fh + Vector2(0, s * 0.1), stripe, s * 0.03)
+	# 白色嘴邊、鬍鬚點、鼻子
+	_ell(ci, h + Vector2(f * s * 0.06, s * 0.13), Vector2(s * 0.22, s * 0.13), white, false)
+	for k in [-1, 1]:
+		_eye(ci, h + Vector2(f * s * 0.06 + k * s * 0.14, -s * 0.03), s * 0.05, t)
+		for j in 2:
+			ci.draw_circle(h + Vector2(f * s * 0.06 + k * s * 0.1, s * (0.12 + j * 0.05)), s * 0.015, stripe)
+	_tri(ci, h + Vector2(f * s * 0.06 - s * 0.05, s * 0.06), h + Vector2(f * s * 0.06 + s * 0.05, s * 0.06), h + Vector2(f * s * 0.06, s * 0.11), Color("#e87a8a"))
 
 
 static func _sheep(ci: CanvasItem, c: Vector2, s: float, t: float, f: float, moving: bool) -> void:

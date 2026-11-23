@@ -119,10 +119,9 @@ func _preview(kind: String, id: String) -> Control:
 			c = cc
 		"costume":
 			var pc := Control.new()
-			var acc := String(load("res://scripts/core/products.gd").find(id).get("acc", ""))
 			pc.draw.connect(func():
 				var look: Dictionary = load("res://scripts/ui/forest_pages.gd").my_look()
-				look["acc"] = acc
+				load("res://scripts/core/products.gd").apply_costume(look, id)
 				load("res://scripts/ui/critters.gd").person(pc, Vector2(pc.size.x * 0.5, pc.size.y * 0.92), 24.0, 0.0, 1.0, false, false, look))
 			c = pc
 		_:

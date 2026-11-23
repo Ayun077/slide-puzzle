@@ -76,10 +76,42 @@ const PETS := [
 	{"id": "pet_medjed", "name": "Q 版梅傑德", "desc": "古埃及神話裡罩著白布的神，飄來飄去", "price_gold": 0, "code": true},
 ]
 
-## 人物時裝（兌換碼限定；之後人物設計會有更多）
+## 人物時裝（2026-11-23 擴充）：三個欄位各自換上——slot：outfit 服裝、head 頭飾、face 臉飾；style：critters.gd 的畫法
+## 存檔 shop["wear"] = {outfit, head, face}（商品 id，空字串 = 原本的樣子）；舊存檔的 shop["costume"]（小白鬍子）會搬到 face
 const COSTUMES := [
-	{"id": "cos_beard", "name": "小白鬍子", "desc": "蓬蓬的白鬍子", "price_gold": 0, "code": true, "acc": "beard"},
+	# 服裝
+	{"id": "cos_hoodie", "name": "連帽衫", "desc": "軟綿綿的天藍色帽 T", "price_gold": 1500, "slot": "outfit", "style": "hoodie"},
+	{"id": "cos_dress", "name": "小洋裝", "desc": "粉紅色蓬蓬裙、白色小圓領", "price_gold": 1800, "slot": "outfit", "style": "dress"},
+	{"id": "cos_sailor", "name": "水手服", "desc": "海軍領與紅色領巾", "price_gold": 1800, "slot": "outfit", "style": "sailor"},
+	{"id": "cos_raincoat", "name": "黃色雨衣", "desc": "下雨天也要出門散步", "price_gold": 2000, "slot": "outfit", "style": "raincoat"},
+	{"id": "cos_yukata", "name": "浴衣", "desc": "藍底白點，繫上橘色腰帶", "price_gold": 2600, "slot": "outfit", "style": "yukata"},
+	{"id": "cos_suit", "name": "小西裝", "desc": "深藍外套配紅領帶", "price_gold": 2600, "slot": "outfit", "style": "suit"},
+	{"id": "cos_chef", "name": "廚師服", "desc": "雙排扣白色廚師服", "price_gold": 2200, "slot": "outfit", "style": "chef"},
+	{"id": "cos_knight", "name": "騎士盔甲", "desc": "銀色盔甲，胸口有金色徽章", "price_gold": 5000, "slot": "outfit", "style": "knight"},
+	# 頭飾
+	{"id": "cos_bare", "name": "不戴帽子", "desc": "露出頭髮", "price_gold": 300, "slot": "head", "style": "bare"},
+	{"id": "cos_straw", "name": "草帽", "desc": "寬帽簷、紅色緞帶", "price_gold": 1200, "slot": "head", "style": "straw"},
+	{"id": "cos_cap", "name": "棒球帽", "desc": "綠色帽子、帽簷朝前", "price_gold": 1000, "slot": "head", "style": "cap"},
+	{"id": "cos_bunny", "name": "兔耳髮箍", "desc": "長長的兔耳朵", "price_gold": 1500, "slot": "head", "style": "bunny"},
+	{"id": "cos_catears", "name": "貓耳髮箍", "desc": "尖尖的貓耳朵", "price_gold": 1500, "slot": "head", "style": "cat"},
+	{"id": "cos_bow", "name": "大蝴蝶結", "desc": "紅色圓點蝴蝶結", "price_gold": 1200, "slot": "head", "style": "bow"},
+	{"id": "cos_flower", "name": "花冠", "desc": "春天的小花編成一圈", "price_gold": 1800, "slot": "head", "style": "flower"},
+	{"id": "cos_chefhat", "name": "廚師帽", "desc": "高高蓬蓬的白帽子", "price_gold": 1500, "slot": "head", "style": "chef_hat"},
+	{"id": "cos_witch", "name": "巫師帽", "desc": "紫色尖帽，帽上有星星", "price_gold": 2600, "slot": "head", "style": "witch"},
+	{"id": "cos_crown", "name": "小皇冠", "desc": "金色皇冠鑲著寶石", "price_gold": 5000, "slot": "head", "style": "crown"},
+	# 臉飾
+	{"id": "cos_glasses", "name": "圓框眼鏡", "desc": "斯文的圓眼鏡", "price_gold": 1000, "slot": "face", "style": "glasses"},
+	{"id": "cos_sunglasses", "name": "墨鏡", "desc": "酷酷的黑色墨鏡", "price_gold": 1500, "slot": "face", "style": "sunglasses"},
+	{"id": "cos_freckles", "name": "雀斑", "desc": "臉頰上的小雀斑", "price_gold": 600, "slot": "face", "style": "freckles"},
+	{"id": "cos_mustache", "name": "八字鬍", "desc": "翹翹的紳士鬍子", "price_gold": 1200, "slot": "face", "style": "mustache"},
+	{"id": "cos_star", "name": "星星貼紙", "desc": "臉頰貼一顆星星", "price_gold": 800, "slot": "face", "style": "star"},
+	{"id": "cos_bandage", "name": "OK 繃", "desc": "冒險留下的小傷口", "price_gold": 600, "slot": "face", "style": "bandage"},
+	{"id": "cos_mask", "name": "口罩", "desc": "白色口罩", "price_gold": 800, "slot": "face", "style": "mask"},
+	{"id": "cos_beard", "name": "小白鬍子", "desc": "蓬蓬的白鬍子", "price_gold": 0, "code": true, "slot": "face", "style": "beard", "acc": "beard"},
 ]
+const WEAR_SLOTS := ["outfit", "head", "face"]
+## 外觀字典裡對應的鍵（face 沿用舊的 "acc"）
+const WEAR_LOOK_KEY := {"outfit": "outfit", "head": "head", "face": "acc"}
 
 ## 功能解鎖（兌換碼限定）
 const UNLOCKS := [
@@ -143,13 +175,13 @@ static func theme_sets() -> Array:
 ## 存檔欄位對應（kind → data["shop"] 裡的陣列）
 const OWN_KEY := {"theme": "themes", "skin": "skins", "pet": "pets", "expansion": "exps", "frame": "frames", "tray": "trays", "sound": "sounds", "set": "sets", "costume": "costumes", "unlock": "unlocks"}
 ## 可以「換上」的種類 → 使用中欄位
-const EQUIP_KEY := {"theme": "theme", "skin": "skin", "frame": "frame", "tray": "tray", "costume": "costume"}
+const EQUIP_KEY := {"theme": "theme", "skin": "skin", "frame": "frame", "tray": "tray"}  # 時裝分三欄另外處理（wear）
 
 
 static func default_shop() -> Dictionary:
 	return {"no_ads": false, "bought": [], "themes": [], "theme": "", "skins": ["wood"], "skin": "wood",
 		"pets": [], "exps": [], "frames": ["frame_wood"], "frame": "frame_wood", "trays": ["tray_wood"], "tray": "tray_wood",
-		"sounds": [], "sets": [], "costumes": [], "costume": "", "unlocks": []}
+		"sounds": [], "sets": [], "costumes": [], "costume": "", "unlocks": [], "wear": {"outfit": "", "head": "", "face": ""}}
 
 
 static func find(id: String) -> Dictionary:
@@ -267,12 +299,18 @@ static func equip(store, id: String) -> bool:
 	if id == "":
 		sh["theme"] = ""
 		return true
-	if id == "cos_none":
-		sh["costume"] = ""
+	if id.begins_with("cos_none"):  # "cos_none:head" 脫掉那一欄；只有 "cos_none" 就全部脫掉
+		var slot := id.substr(9)
+		for sl in WEAR_SLOTS:
+			if slot == "" or slot == sl:
+				wear(store)[sl] = ""
 		return true
 	if not owns(store, id):
 		return false
 	var k := kind_of(id)
+	if k == "costume":
+		wear(store)[String(find(id).get("slot", "face"))] = id
+		return true
 	if k == "sound":
 		store.data["settings"]["slide_sound"] = String(find(id)["style"])
 		return true
@@ -280,6 +318,52 @@ static func equip(store, id: String) -> bool:
 		return false
 	sh[EQUIP_KEY[k]] = id
 	return true
+
+
+## 時裝：三欄換上的商品 id（舊存檔的 costume 搬到 face）
+static func wear(store) -> Dictionary:
+	var sh := shop(store)
+	if not sh.get("wear") is Dictionary:
+		sh["wear"] = {"outfit": "", "head": "", "face": ""}
+	var w: Dictionary = sh["wear"]
+	for sl in WEAR_SLOTS:
+		if not w.has(sl):
+			w[sl] = ""
+	if String(sh.get("costume", "")) != "":
+		if String(w["face"]) == "":
+			w["face"] = String(sh["costume"])
+		sh["costume"] = ""
+	return w
+
+
+## 這件時裝現在有沒有穿著
+static func wearing(store, id: String) -> bool:
+	return String(wear(store).get(String(find(id).get("slot", "")), "")) == id
+
+
+## 把時裝套到外觀字典上（look 的 outfit／head／acc）
+static func apply_costume(look: Dictionary, id: String) -> void:
+	var p := find(id)
+	if p.is_empty() or kind_of(id) != "costume":
+		return
+	look[WEAR_LOOK_KEY[String(p.get("slot", "face"))]] = String(p.get("style", ""))
+
+
+## 玩家穿著的時裝套到外觀上
+static func apply_wear(store, look: Dictionary) -> Dictionary:
+	var w := wear(store)
+	for sl in WEAR_SLOTS:
+		if String(w[sl]) != "":
+			apply_costume(look, String(w[sl]))
+	return look
+
+
+## 分享碼／留言碼讀進來的外觀：只收認得的時裝畫法（避免亂碼）
+static func sanitize_wear(src: Dictionary, dst: Dictionary) -> void:
+	for p in COSTUMES:
+		var key: String = WEAR_LOOK_KEY[String(p["slot"])]
+		if String(src.get(key, "")) == String(p["style"]):
+			dst[key] = String(p["style"])
 
 
 ## 直接送（系列獎勵、通行證、釣魚）：已經有就回傳 false

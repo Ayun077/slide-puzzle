@@ -87,8 +87,9 @@ func home_banner() -> Control:
 	var cv: Control = load("res://scripts/ui/critter_view.gd").new()
 	cv.kind = String(t["visitor"])
 	# 動物要比人物小（2026-11-23 開發者：動物比人大很怪）：人物約 80px 高，訪客約 40px
-	cv.position = Vector2(236, 128)
-	cv.size = Vector2(64, 64)
+	# 2026-11-23 動物統一放大 1.5 倍：64 → 96，腳底位置不變
+	cv.position = Vector2(220, 96)
+	cv.size = Vector2(96, 96)
 	cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(cv)
 	var bubble_text := tr("有委託！") if not bool(vs["done"]) else (tr("謝禮準備好了！") if not bool(vs["claimed"]) else tr("謝謝你！"))
@@ -611,20 +612,32 @@ func show_character() -> void:
 	var t := Ui.label(tr("小木屋的主人。會在主頁門口和小木屋各處走動，音樂開著時不時跟著跳舞。"), 22, Ui.TEXT)
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	m._content.add_child(t)
-	var cos: Array = Products.shop(SaveData.store).get("costumes", [])
-	if not cos.is_empty():
+	# 換裝：服裝、頭飾、臉飾三欄，各自換上或換回原本的樣子
+	var owned_cos: Array = Products.shop(SaveData.store).get("costumes", [])
+	var w := Products.wear(SaveData.store)
+	for slot in [["outfit", tr("服裝")], ["head", tr("頭飾")], ["face", tr("臉飾")]]:
+		var sl: String = slot[0]
+		m._content.add_child(Ui.label(slot[1], 24, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+		var sc := ScrollContainer.new()
+		sc.custom_minimum_size = Vector2(0, 76)
+		sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
-		var cur := String(Products.shop(SaveData.store).get("costume", ""))
-		for cid in ["cos_none"] + cos:
-			var nm := tr("不穿") if cid == "cos_none" else tr(String(Products.find(cid)["name"]))
-			var on: bool = (cid == "cos_none" and cur == "") or cid == cur
+		sc.add_child(row)
+		var ids := ["cos_none:" + sl]
+		for p in Products.COSTUMES:
+			if String(p["slot"]) == sl and String(p["id"]) in owned_cos:
+				ids.append(String(p["id"]))
+		for cid in ids:
+			var none: bool = cid.begins_with("cos_none")
+			var nm := tr("原本的樣子") if none else tr(String(Products.find(cid)["name"]))
+			var on: bool = (none and String(w[sl]) == "") or cid == String(w[sl])
 			var cb := Ui.button(nm, Vector2(0, 64), Ui.ACCENT if on else Ui.PANEL)
-			cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			cb.add_theme_font_size_override("font_size", 22)
 			cb.pressed.connect(func(): Products.equip(SaveData.store, cid); SaveData.save_data(); show_character())
 			row.add_child(cb)
-		m._content.add_child(row)
-	m._content.add_child(Ui.label(tr("人物設計（髮型、帽子、衣服顏色）之後推出"), 22, Ui.DIM))
+		m._content.add_child(sc)
+	m._content.add_child(Ui.label(tr("到商店買更多時裝"), 20, Ui.DIM))
 	var fr: Array = SaveData.store.data.get("friends", [])
 	if fr.is_empty():
 		var h := Ui.label(tr("在小木屋按「拜訪朋友」貼上朋友的代碼，朋友就會到你的主頁門口走走。"), 20, Ui.DIM)
@@ -642,10 +655,7 @@ func show_character() -> void:
 ## 玩家的外觀：人物設定＋換上的時裝
 static func my_look() -> Dictionary:
 	var look: Dictionary = SaveData.store.data.get("avatar", {}).duplicate()
-	var cos := String(Products.shop(SaveData.store).get("costume", ""))
-	if cos != "":
-		look["acc"] = String(Products.find(cos).get("acc", ""))
-	return look
+	return Products.apply_wear(SaveData.store, look)
 
 
 # ---------- 相簿（2026-11-23） ----------

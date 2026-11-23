@@ -1323,7 +1323,35 @@ func _test_code_pets() -> void:
 			check(P.owns(s, id), "兌換碼 %s 送 %s" % [code, id])
 	check(F.has_salmon(s), "兌換 Sake 後池塘有鮭魚")
 	check(not P.can_buy(s, "pet_tiger") and not P.buy_with_gold(SaveStore.new(), "pet_shiba"), "兌換碼限定的不能用金幣買")
-	check(P.equip(s, "cos_beard") and s.data["shop"]["costume"] == "cos_beard" and P.equip(s, "cos_none") and s.data["shop"]["costume"] == "", "時裝可以穿脫")
+	check(P.equip(s, "cos_beard") and P.wear(s)["face"] == "cos_beard" and P.equip(s, "cos_none") and P.wear(s)["face"] == "", "時裝可以穿脫")
+	# 時裝三欄（2026-11-23）
+	var buyer := SaveStore.new()
+	buyer.data["gold"] = 99999
+	check(P.buy_with_gold(buyer, "cos_hoodie") and P.buy_with_gold(buyer, "cos_crown") and P.buy_with_gold(buyer, "cos_glasses"), "時裝可以用金幣買")
+	check(not P.equip(buyer, "cos_dress") and not P.buy_with_gold(buyer, "cos_beard"), "沒買的時裝不能穿、兌換碼限定的不能買")
+	for id in ["cos_hoodie", "cos_crown", "cos_glasses"]:
+		P.equip(buyer, id)
+	check(P.wear(buyer) == {"outfit": "cos_hoodie", "head": "cos_crown", "face": "cos_glasses"} and P.wearing(buyer, "cos_crown"), "服裝、頭飾、臉飾可以同時穿")
+	var lk := P.apply_wear(buyer, {})
+	check(lk == {"outfit": "hoodie", "head": "crown", "acc": "glasses"}, "穿著的時裝套到外觀")
+	P.equip(buyer, "cos_none:head")
+	check(P.wear(buyer)["head"] == "" and P.wear(buyer)["outfit"] == "cos_hoodie", "只脫掉頭飾")
+	var rt := SaveStore.new()
+	check(rt.from_json(buyer.to_json()) and P.wear(rt)["outfit"] == "cos_hoodie" and P.owns(rt, "cos_crown"), "時裝存檔往返一致")
+	var olds := SaveStore.new()
+	olds.data["shop"]["costumes"] = ["cos_beard"]
+	olds.data["shop"]["costume"] = "cos_beard"
+	olds.data["shop"].erase("wear")
+	var olds2 := SaveStore.new()
+	check(olds2.from_json(olds.to_json()) and P.wear(olds2)["face"] == "cos_beard" and String(olds2.data["shop"]["costume"]) == "", "舊存檔的小白鬍子搬到臉飾")
+	var clean := {}
+	P.sanitize_wear({"outfit": "knight", "head": "<script>", "acc": "mask", "x": "y"}, clean)
+	check(clean == {"outfit": "knight", "acc": "mask"}, "分享碼只收認得的時裝")
+	var ids := {}
+	for cp in P.COSTUMES:
+		ids[cp["id"]] = true
+		check(cp["slot"] in P.WEAR_SLOTS and String(cp["style"]) != "" and P.kind_of(cp["id"]) == "costume", "時裝 %s 資料完整" % cp["id"])
+	check(ids.size() == P.COSTUMES.size() and ids.size() >= 20, "時裝很多款而且 id 不重複")
 	const CI = preload("res://scripts/core/cabin_items.gd")
 	check(CI.find("cat").is_empty() and CI.find("dog").is_empty(), "橘貓室友、柴犬鄰居從商店移除")
 	var old := SaveStore.new()
@@ -1407,11 +1435,11 @@ func _test_expedition_market() -> void:
 	for k in 6:
 		if AR.note_clear(sa, "a", 3):
 			shows += 1
-	check(shows == 0, "第 15 關以前不播插頁廣告")
+	check(shows == 0, "第 10 關以前不播插頁廣告")
 	var seq := []
 	for k in 6:
 		seq.append(AR.note_clear(sa, "a", 20))
-	check(seq == [false, false, true, false, false, true], "第 15 關以後每 3 關播一次")
+	check(seq == [false, false, true, false, false, true], "第 10 關以後每 3 關播一次")
 	check(not AR.note_clear(sa, "p", 30) and not AR.note_clear(sa, "x", 30), "推動模式、挑戰不播")
 	sa.data["shop"]["no_ads"] = true
 	var any := false

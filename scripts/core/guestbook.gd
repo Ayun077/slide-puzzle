@@ -49,8 +49,7 @@ static func decode(code: String) -> Dictionary:
 			var v := String(lk.get(k, ""))
 			if v.begins_with("#") and v.length() == 7 and v.substr(1).is_valid_hex_number():
 				look[k] = v
-		if String(lk.get("acc", "")) == "beard":
-			look["acc"] = "beard"
+		load("res://scripts/core/products.gd").sanitize_wear(lk, look)  # 時裝：只收認得的畫法
 	var date := String(d.get("d", ""))
 	if date.length() != 10:
 		date = ""
