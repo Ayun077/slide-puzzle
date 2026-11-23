@@ -1,0 +1,66 @@
+# 交接檔（2026-11-23）
+
+> 給下一個 Claude Code 分頁：先讀這份，再讀 `docs/KICKOFF.md`（規格與進度紀錄）。回覆一律用繁體中文。
+
+## 目前狀態
+
+- 最新 commit：`e73e778`（森林探險、祭典、相簿、留言板、背包市集、魚餌、兌換碼夥伴、沙漠主題）。工作區乾淨。
+- `check_scripts` 錯誤 0，測試 1375 項全過。
+- 沒有未完成的程式工作。
+
+## 常用指令（在 `D:/小遊戲` 執行）
+
+```
+GODOT="D:/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe"
+$GODOT --headless --path . res://tools/check_scripts.tscn          # 編譯檢查，要印出「檢查完成，錯誤 0」
+$GODOT --headless --path . --script res://tests/run_tests.gd       # 測試，約 70 秒
+$GODOT --path . -- --screenshots --forest                          # 截圖（tools/screenshot_runner.gd）
+$GODOT --headless --path . --script res://tools/build_levels.gd -- a3|h|h70|x   # 產生關卡
+python tools/i18n_source.py   # 改翻譯後重產 en/ja/es/cn
+python tools/build_fonts.py   # 有新字就重建字型子集
+```
+
+開遊戲視窗用同資料夾的 GUI 版 `Godot_v4.7.2-stable_win64.exe --path .`。
+
+## 架構慣例
+
+- Godot 4.7.2、GDScript、720×1280 直式，美術全用程式畫（`draw_*`）。
+- 純邏輯模組放 `scripts/core/`，接受 `store`（SaveStore）和 `date`；隨機一律 `hash(date + 鹽)` 當種子，禁止全域 `randi()`。
+- 存檔新欄位：加進 `save_store.gd` 的 `defaults()`，`from_json` 會補齊；字典型子欄位放 `DICT_KEYS`。
+- 商品（`products.gd`）用 id 前綴分類：`pet_ exp_ frame_ tray_ snd_ set_ cos_ unl_`，經 `OWN_KEY`／`EQUIP_KEY` 對到存檔清單。`code: true` 是兌換碼限定（商店隱藏到擁有為止），`pass` 是通行證限定。
+- 兌換碼：`redeem.gd` 存 `slidebit|<大寫碼>` 的 SHA-256，不存明碼。碼的清單寫在 KICKOFF。
+- 翻譯：原文在 `tools/i18n_source.py`（tuple 為 en, ja, es），簡中由 OpenCC tw2sp 產生；簡中翻譯只在選簡中時註冊。
+- 警告視為錯誤：從未型別化的變數或字典／陣列取值時，要明確寫型別。
+- 換行：部分檔案是 CRLF，改檔要對照 `git show HEAD:<檔案>` 保持原樣（Python 用 bytes 讀寫）。
+- 寫 Python 修改腳本請放 scratchpad，用 Write 寫，不要用 bash heredoc（反斜線、引號會壞）。
+
+## 主要模組（這幾批新增）
+
+| 功能 | 邏輯 | 畫面 |
+|---|---|---|
+| 森林探險（15 層爬塔） | `core/expedition.gd` | `ui/adventure_pages.gd`、`ui/game_a.gd`（`Session.tower`） |
+| 季節祭典 | `core/festivals.gd` | `ui/adventure_pages.gd`（`Session.festival`） |
+| 背包・模擬市集 | `core/market.gd` | `ui/adventure_pages.gd` 的 `show_bag` |
+| 釣魚、魚餌 | `core/fishing.gd` | `ui/fishing_game.gd`、`ui/forest_pages.gd` |
+| 留言板（留言碼） | `core/guestbook.gd` | `ui/forest_pages.gd` |
+| 相簿 | `core/photos.gd` | `ui/forest_pages.gd` |
+| 人物、寵物繪圖 | — | `ui/critters.gd`、`ui/person_view.gd`、`ui/cabin_view.gd` |
+| 主頁主題樣式 | — | `ui/home_style.gd`、`ui/home_deco.gd`、`ui/main_menu.gd` |
+| 下班／休息時間提醒 | — | `autoload/BreakTimer.gd` |
+
+## 使用者的偏好與決定
+
+- 機械性工作（翻譯、字型、跑測試、截圖）交給 Haiku 子代理，設計與程式由 Opus 做；要省 token。
+- 「挑戰難度」先不做；「人物」設計之後再談（目前主頁有「人物」入口與基本換裝）。
+- 「自己畫關卡」入口已換成「森林探險」，程式和作品都保留。
+- 圖鑑系列只有全三星才送獎勵；主線金幣只在第一次過關給。
+- 動物要比人物小；主頁門口走最近 5 位朋友。
+- 問號方塊：顏色本來就藏住，規則不改；只另外藏住箭頭和按住時的路線。
+- 釣魚每天免費 5 次；魚餌只從森林探險掉落，不能交易。
+
+## 需要開發者本人處理
+
+- 真人交易要伺服器（例如 Firebase）；防小號機制（帳號滿 7 天＋主線進度、綁 Google Play 遊戲帳號、每日次數與金額上限、價格上下限、新帳號延遲到帳、同裝置／同網路互相交易偵測、新取得物品冷卻期）都要在伺服器端做。
+- 新兌換碼很短容易被猜，要當活動獎勵建議改長或加截止日。
+- 手機版相簿分享要接外掛。
+- KICKOFF 裡原本的待辦：Play Console、Billing、商家帳號、簽署金鑰、真機試玩。
