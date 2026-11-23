@@ -206,6 +206,7 @@ func _on_attempt_reward() -> void:
 
 
 func start() -> void:
+	Sfx.reset_climb()
 	if _overlay:
 		_overlay.queue_free()
 		_overlay = null
@@ -351,7 +352,10 @@ func _on_tap(i: int) -> void:
 	var res := board.tap(i)
 	match res["type"]:
 		"push":
-			Sfx.play("slide" if int(res["exit"]) == i else "push")
+			if int(res["exit"]) == i:
+				Sfx.play_slide()
+			else:
+				Sfx.play("push")
 			await _anim_push(res)
 		"locked":
 			Sfx.play("bump", 1.6)
@@ -361,7 +365,7 @@ func _on_tap(i: int) -> void:
 			Sfx.play("bump")
 			await _anim_bump(i, int(res["blocker"]))
 		"exit":
-			Sfx.play("slide", Sfx.note(_shown_buffer.size()))
+			Sfx.play_slide()
 			await _anim_exit(res)
 	_refresh()
 	_check_end()

@@ -105,7 +105,12 @@ func _coin_badge(with_stars: bool = false) -> Control:
 
 # ---------- 小木屋 ----------
 
-func show_cabin() -> void:
+var _cabin_area := "in"
+
+
+func show_cabin(area: String = "") -> void:
+	if area != "":
+		_cabin_area = area
 	_clear()
 	_content.add_theme_constant_override("separation", 14)
 	var top := HBoxContainer.new()
@@ -117,8 +122,19 @@ func show_cabin() -> void:
 	top.add_child(t)
 	top.add_child(_coin_badge())
 	_content.add_child(top)
+	# 屋內／屋外切換
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 12)
+	for spec in [["in", "屋內"], ["out", "屋外營地"]]:
+		var tb := Ui.button(tr(spec[1]), Vector2(0, 64), Ui.ACCENT if _cabin_area == spec[0] else Ui.PANEL)
+		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tb.add_theme_font_size_override("font_size", 24)
+		tb.pressed.connect(show_cabin.bind(spec[0]))
+		tabs.add_child(tb)
+	_content.add_child(tabs)
 	var room: Control = CabinView.new()
-	room.custom_minimum_size = Vector2(0, 400)
+	room.custom_minimum_size = Vector2(0, 380)
+	room.area = _cabin_area
 	room.owned = SaveData.store.data["cabin"]
 	room.frame_rows = _latest_picture()
 	var frame := PanelContainer.new()
@@ -139,7 +155,7 @@ func show_cabin() -> void:
 	grid.add_theme_constant_override("v_separation", 12)
 	scroll.add_child(grid)
 	var pic := _latest_picture()
-	for it in CabinItems.ITEMS:
+	for it in CabinItems.in_area(_cabin_area):
 		grid.add_child(_shop_card(it, pic))
 
 
@@ -169,7 +185,7 @@ func _shop_card(it: Dictionary, pic: Array = []) -> Control:
 	prev.solo = String(it["id"])
 	prev.owned = [prev.solo]
 	prev.frame_rows = pic if not pic.is_empty() else APictures.PICTURES[0]["rows"]
-	prev.custom_minimum_size = Vector2(0, 120)
+	prev.custom_minimum_size = Vector2(0, 130)
 	prev.clip_contents = true
 	v.add_child(prev)
 	var l := Ui.label(tr(String(it["name"])), 20, Ui.TEXT)
@@ -188,7 +204,7 @@ func _shop_card(it: Dictionary, pic: Array = []) -> Control:
 func _buy(it: Dictionary) -> void:
 	if SaveData.buy(String(it["id"]), int(it["price"])):
 		Sfx.play("win")
-		show_cabin()
+		show_cabin(_cabin_area)
 		Ui.toast(self, tr("「%s」擺進小木屋了！") % tr(String(it["name"])))
 		check_stickers()
 

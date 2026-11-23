@@ -9,8 +9,11 @@ const VOICES := 8
 ## 方塊溜出的音色（設定裡可選）。2026-11-23 開發者覺得原本的木頭聲不夠悅耳，做四種讓他試聽。
 const SLIDE_STYLES := ["marimba", "kalimba", "bubble", "wood"]
 const SLIDE_NAMES := {"marimba": "木琴", "kalimba": "拇指琴", "bubble": "泡泡", "wood": "木頭（原本）"}
-## 五聲音階（do re mi sol la do）：連續滑出時一格一格往上爬，怎麼點都和諧
-const PENTA := [1.0, 1.125, 1.25, 1.5, 1.6667, 2.0]
+## 大調音階 Do Re Mi Fa Sol La Si（純律比例）：每滑出一個方塊往上一個音，
+## 到 Si 之後回到 Do 重新循環（2026-11-23 開發者指定）。每關開始從 Do 起。
+const SCALE := [1.0, 1.125, 1.25, 1.3333, 1.5, 1.6667, 1.875]
+
+var _climb := 0  # 這一關目前爬到第幾個音
 
 var _streams := {}
 var _players: Array[AudioStreamPlayer] = []
@@ -31,14 +34,7 @@ func _ready() -> void:
 	add_child(_music)
 	_streams["button"] = _make(0.05, func(t): return _env(t, 0.004, 0.04) * (0.6 * sin(TAU * 620.0 * t) + 0.25 * sin(TAU * 1240.0 * t)))
 	_streams["tap"] = _make(0.06, func(t): return _env(t, 0.002, 0.05) * (0.7 * sin(TAU * 880.0 * t * (1.0 - t * 2.0)) + 0.3 * _noise()))
-	# 方塊溜出：低沉的木頭「咚」＋很輕的低頻滑動聲（2026-11-23 開發者反映原本太吵，改柔和、音量約原本的三分之一）
-	_streams["slide_wood"] = _make(0.14, func(t): return _env(t, 0.004, 0.07) * (0.22 * sin(TAU * 330.0 * t) + 0.08 * sin(TAU * 660.0 * t)) + _env(t, 0.02, 0.08) * 0.10 * _soft_noise())
-	# 木琴：基音＋很快消失的 4 倍泛音（敲擊感），尾音圓潤
-	_streams["slide_marimba"] = _make(0.4, func(t): return _env(t, 0.002, 0.22) * 0.34 * sin(TAU * 523.25 * t) + _env(t, 0.001, 0.03) * 0.12 * sin(TAU * 2093.0 * t))
-	# 拇指琴：清脆的高音＋不和諧泛音，餘韻較長
-	_streams["slide_kalimba"] = _make(0.6, func(t): return _env(t, 0.002, 0.4) * (0.28 * sin(TAU * 659.25 * t) + 0.05 * sin(TAU * 659.25 * 2.76 * t)) + _env(t, 0.001, 0.02) * 0.06 * sin(TAU * 659.25 * 5.4 * t))
-	# 泡泡：音高快速往上滑的「啵」
-	_streams["slide_bubble"] = _make(0.14, func(t): return _env(t, 0.004, 0.07) * 0.32 * sin(TAU * (380.0 * t + 2600.0 * t * t)))
+	_ensure_style.call_deferred(slide_style())  # 目前選用的音色先合成好，第一次滑出才不會卡
 	# 星星彈出：明亮的叮
 	_streams["star"] = _make(0.5, func(t): return _env(t, 0.002, 0.3) * (0.3 * sin(TAU * 1046.5 * t) + 0.1 * sin(TAU * 2093.0 * t)))
 	_streams["push"] = _make(0.14, func(t): return _env(t, 0.005, 0.09) * (0.26 * sin(TAU * 200.0 * t) + 0.08 * _soft_noise()))
@@ -95,9 +91,44 @@ func _make(length: float, fn: Callable) -> AudioStreamWAV:
 	return w
 
 
-## 第 k 個音（五聲音階往上爬，超過一個八度就停在最高）
-static func note(k: int) -> float:
-	return PENTA[clampi(k, 0, PENTA.size() - 1)]
+## 各音色的單音（f = 頻率）。木頭聲音量約原本設計的三分之一（2026-11-23 開發者反映太吵）。
+func _voice(style: String, t: float, f: float) -> float:
+	match style:
+		"marimba":  # 木琴：基音＋很快消失的 4 倍泛音（敲擊感），尾音圓潤
+			return _env(t, 0.002, 0.22) * 0.34 * sin(TAU * f * t) + _env(t, 0.001, 0.03) * 0.12 * sin(TAU * 4.0 * f * t)
+		"kalimba":  # 拇指琴：清脆＋不和諧泛音，餘韻較長
+			return _env(t, 0.002, 0.4) * (0.28 * sin(TAU * f * t) + 0.05 * sin(TAU * f * 2.76 * t)) + _env(t, 0.001, 0.02) * 0.06 * sin(TAU * f * 5.4 * t)
+		"bubble":  # 泡泡：音高快速往上滑的「啵」
+			var k := f / 523.25
+			return _env(t, 0.004, 0.07) * 0.32 * sin(TAU * k * (380.0 * t + 2600.0 * t * t))
+		_:  # 木頭：低沉的「咚」
+			var k := f / 523.25
+			return _env(t, 0.004, 0.07) * (0.22 * sin(TAU * 330.0 * k * t) + 0.08 * sin(TAU * 660.0 * k * t))
+	return 0.0
+
+
+const _LEN := {"marimba": 0.4, "kalimba": 0.6, "bubble": 0.14, "wood": 0.14}
+
+
+## 第一次用到某種音色時才合成（只合成 Do，其他音用 pitch_scale 變調）
+func _ensure_style(style: String) -> void:
+	var key := "slide_" + style
+	if _streams.has(key):
+		return
+	_streams[key] = _make(float(_LEN[style]), func(t: float) -> float: return _voice(style, t, 523.25))
+
+
+## 新的一關：從 do 開始爬
+func reset_climb() -> void:
+	_climb = 0
+
+
+## 方塊溜出：播下一個音（Do→Si 循環）
+func play_slide() -> void:
+	var style := slide_style()
+	_ensure_style(style)
+	play("slide_" + style, SCALE[_climb % SCALE.size()])
+	_climb += 1
 
 
 func slide_style() -> String:
@@ -105,10 +136,11 @@ func slide_style() -> String:
 	return st if st in SLIDE_STYLES else SLIDE_STYLES[0]
 
 
-## 試聽某種音色：do mi sol do 往上爬
+## 試聽某種音色：Do Re Mi Fa Sol La Si 再回到 Do
 func preview_slide(style: String) -> void:
-	for k in [0, 2, 3, 5]:
-		get_tree().create_timer(0.16 * [0, 2, 3, 5].find(k)).timeout.connect(_play_raw.bind("slide_" + style, note(k)))
+	_ensure_style(style)
+	for k in 8:
+		get_tree().create_timer(0.14 * k).timeout.connect(_play_raw.bind("slide_" + style, SCALE[k % SCALE.size()]))
 
 
 func _play_raw(name: String, pitch: float) -> void:
@@ -120,8 +152,6 @@ func _play_raw(name: String, pitch: float) -> void:
 
 
 func play(name: String, pitch: float = 1.0) -> void:
-	if name == "slide":
-		name = "slide_" + slide_style()
 	if not _streams.has(name) or not bool(SaveData.store.data["settings"].get("sound", true)):
 		return
 	var p := _players[_next]

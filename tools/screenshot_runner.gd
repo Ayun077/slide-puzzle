@@ -182,6 +182,11 @@ func _run_all() -> void:
 	menu.show_cabin()
 	await _frames(6)
 	await _shot("c4_cabin")
+	SaveData.store.data["cabin"] += ["flowers", "fence", "mailbox", "logs", "tree", "lanterns", "campfire", "pond", "tent", "dog"]
+	menu.show_cabin("out")
+	await _frames(6)
+	await _shot("c4b_campsite")
+	menu.show_cabin("in")
 	SaveData.store.data["stickers"] = ["first_clear", "clear_10", "stars_10", "daily_1", "artist", "cabin_5"]
 	menu.show_gallery()
 	await _frames(6)
