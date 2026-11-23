@@ -343,10 +343,21 @@ func _test_a_series() -> void:
 	check(ok, "每張圖都屬於一個系列")
 	for k in ids:
 		check(ids[k] >= 3, "系列 %s 至少 3 張圖（實際 %d）" % [k, ids[k]])
+	const P = preload("res://scripts/core/products.gd")
+	var themes_used := {}
+	for se in APictures.SERIES:
+		var th := String(se["reward"].get("theme", ""))
+		check(P.kind_of(th) == "theme", "系列 %s 送的是商店裡的主題（%s）" % [se["id"], th])
+		check(not themes_used.has(th), "每個系列送不同的主題：%s" % th)
+		themes_used[th] = true
 	var s := SaveStore.new()
+	check(s.claim_series("food", {"theme": "sweets"}) and P.owns(s, "sweets"), "集滿系列：送對應的小屋主題")
+	check(not s.claim_series("food", {"theme": "sweets"}), "同一系列不能重複領")
+	P.grant(s, "xmas")
+	var g0 := s.gold()
+	check(s.claim_series("travel", {"theme": "xmas"}) and s.gold() == g0 + SaveStore.SERIES_DUP_GOLD, "主題已經買過：改送金幣")
 	var before := s.item_count("hint")
-	check(s.claim_series("food", {"hint": 2}) and s.item_count("hint") == before + 2, "領取系列獎勵，道具增加")
-	check(not s.claim_series("food", {"hint": 2}) and s.item_count("hint") == before + 2, "同一系列不能重複領")
+	check(s.claim_series("old", {"hint": 2}) and s.item_count("hint") == before + 2, "舊格式的道具獎勵仍可領")
 	var s2 := SaveStore.new()
 	check(s2.from_json(s.to_json()) and s2.series_claimed("food"), "領取紀錄會存檔")
 
@@ -991,16 +1002,20 @@ func _test_shop() -> void:
 func _test_scale() -> void:
 	var NS = preload("res://scripts/core/note_scale.gd")
 	var seq := []
-	for k in 28:
+	for k in 56:
 		seq.append(NS.note(k))
-	check(is_equal_approx(seq[0], 1.0) and is_equal_approx(seq[7], 2.0), "第 1 個是 Do、第 8 個是高音 Do")
-	check(is_equal_approx(seq[13], 1.875 * 2.0), "第 14 個是高音 Si（最高）")
+	check(is_equal_approx(seq[0], 1.0) and is_equal_approx(seq[7], 2.0) and is_equal_approx(seq[21], 8.0), "Do、第二個八度的 Do、第四個八度的 Do")
+	check(is_equal_approx(seq[27], 1.875 * 8.0) and NS.octave(27) == 3, "第 28 個是第四個八度的 Si（最高）")
 	var up := true
-	for k in 13:
+	for k in 27:
 		up = up and seq[k + 1] > seq[k]
-	check(up, "前 14 個一路往上")
+	check(up, "前 28 個一路往上")
 	var down := true
-	for k in range(13, 25):
+	for k in range(27, 53):
 		down = down and seq[k + 1] < seq[k]
-	check(down, "從高音 Si 一路往下")
-	check(is_equal_approx(seq[26], 1.0) and seq[27] > seq[26], "回到 Do 後重新往上")
+	check(down, "從最高的 Si 一路往下")
+	check(is_equal_approx(seq[54], 1.0) and seq[55] > seq[54], "回到最低的 Do 後重新往上")
+	var inside := true
+	for k in 56:
+		inside = inside and NS.ratio(k) >= 1.0 and NS.ratio(k) < 2.0 and NS.octave(k) >= 0 and NS.octave(k) < NS.OCTAVES
+	check(inside, "播放時八度內的變調倍率都在 1～2 之間")

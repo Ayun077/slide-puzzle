@@ -17,11 +17,22 @@ const IAP := [
 	{"id": "items_pack", "name": "道具包", "price_twd": 60, "tag": "", "grant": {"items": {"hint": 10, "undo": 10, "slot": 10}}},
 ]
 
+## 用金幣買單項道具（消耗型，可以一直買）
+const GOLD_ITEMS := [
+	{"id": "g_hint", "name": "提示 ×3", "item": "hint", "count": 3, "price_gold": 150},
+	{"id": "g_undo", "name": "撤銷 ×3", "item": "undo", "count": 3, "price_gold": 120},
+	{"id": "g_slot", "name": "暫存 +1 ×2", "item": "slot", "count": 2, "price_gold": 160},
+]
+
 ## 小屋主題：換掉屋內牆面與屋外景色，加上應景裝飾（家具照舊擺著）
 const THEMES := [
-	{"id": "xmas", "name": "聖誕雪夜", "desc": "雪地、雪人、聖誕樹與禮物", "price_gold": 2500, "price_twd": 90},
-	{"id": "sakura", "name": "櫻花春日", "desc": "粉色壁紙、櫻花樹、飄落的花瓣", "price_gold": 2000, "price_twd": 60},
-	{"id": "halloween", "name": "萬聖節之夜", "desc": "南瓜燈、蝙蝠、飄來飄去的小幽靈", "price_gold": 2000, "price_twd": 60},
+	# series：集滿這個圖鑑系列就免費送
+	{"id": "sweets", "name": "甜點派對", "desc": "粉彩壁紙、大蛋糕、氣球與棒棒糖", "price_gold": 2000, "price_twd": 60, "series": "food"},
+	{"id": "halloween", "name": "萬聖節之夜", "desc": "滿月、南瓜田、魔藥鍋、小幽靈與蝙蝠", "price_gold": 2000, "price_twd": 60, "series": "animal"},
+	{"id": "sakura", "name": "櫻花春日", "desc": "粉色壁紙、櫻花樹、飄落的花瓣", "price_gold": 2000, "price_twd": 60, "series": "life"},
+	{"id": "xmas", "name": "聖誕雪夜", "desc": "雪地、雪人、聖誕樹與禮物", "price_gold": 2500, "price_twd": 90, "series": "travel"},
+	{"id": "autumn", "name": "楓葉秋日", "desc": "楓紅大樹、落葉堆、蘋果籃與蘑菇", "price_gold": 2000, "price_twd": 60, "series": "forest"},
+	{"id": "summer", "name": "夏夜螢火", "desc": "銀河星空、螢火蟲、風鈴與西瓜", "price_gold": 2500, "price_twd": 90, "series": "sea"},
 ]
 
 ## 方塊造型：只換外觀，顏色與玩法不變
@@ -31,6 +42,9 @@ const SKINS := [
 	{"id": "yarn", "name": "毛線", "desc": "針織紋路，毛茸茸", "price_gold": 1500, "price_twd": 60},
 	{"id": "cookie", "name": "糖霜餅乾", "desc": "烤餅乾加上彩色糖霜與糖珠", "price_gold": 2000, "price_twd": 60},
 	{"id": "gem", "name": "寶石", "desc": "切面寶石，會閃光", "price_gold": 3000, "price_twd": 90},
+	{"id": "jelly", "name": "果凍", "desc": "半透明 QQ 果凍，有小氣泡", "price_gold": 2000, "price_twd": 60},
+	{"id": "pixel", "name": "像素", "desc": "8 位元復古像素風", "price_gold": 1500, "price_twd": 60},
+	{"id": "ice", "name": "冰塊", "desc": "冰凍的方塊，帶霜花和裂紋", "price_gold": 2500, "price_twd": 90},
 ]
 
 
@@ -39,7 +53,7 @@ static func default_shop() -> Dictionary:
 
 
 static func find(id: String) -> Dictionary:
-	for list in [IAP, THEMES, SKINS]:
+	for list in [IAP, GOLD_ITEMS, THEMES, SKINS]:
 		for p in list:
 			if p["id"] == id:
 				return p
@@ -47,6 +61,9 @@ static func find(id: String) -> Dictionary:
 
 
 static func kind_of(id: String) -> String:
+	for p in GOLD_ITEMS:
+		if p["id"] == id:
+			return "gold_item"
 	for p in THEMES:
 		if p["id"] == id:
 			return "theme"
@@ -77,6 +94,8 @@ static func can_buy(store, id: String) -> bool:
 	var p := find(id)
 	if p.is_empty():
 		return false
+	if kind_of(id) == "gold_item":
+		return true
 	if kind_of(id) != "iap":
 		return not owns(store, id)
 	if bool(p.get("once", false)) and owns(store, id):
@@ -121,6 +140,9 @@ static func buy_with_gold(store, id: String) -> bool:
 	if store.gold() < price:
 		return false
 	store.data["gold"] = store.gold() - price
+	if kind_of(id) == "gold_item":
+		store.add_item(String(p["item"]), int(p["count"]))
+		return true
 	return grant(store, id)
 
 

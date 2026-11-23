@@ -86,6 +86,98 @@ func _draw() -> void:
 			_heart(c, u * 0.45, color)
 		"star":
 			_star(c, u * 0.45, color)
+		"bulb":
+			_bulb(c, u)
+		"undo":
+			_undo(c, u)
+		"slot":
+			_slot(c, u)
+		"noads":
+			_noads(c, u)
+		"bag":
+			_bag(c, u)
+
+
+const INK := Color("#5a3b22")
+
+
+## 提示：發光的燈泡
+func _bulb(c: Vector2, u: float) -> void:
+	var g := c + Vector2(0, -u * 0.08)
+	for k in 4:
+		draw_circle(g, u * (0.46 - k * 0.04), Color(1, 0.9, 0.4, 0.08 + k * 0.03))
+	for k in 7:
+		var a := -PI + k * PI / 6
+		draw_line(g + Vector2(cos(a), sin(a)) * u * 0.36, g + Vector2(cos(a), sin(a)) * u * 0.46, Color("#f5c84c"), maxf(2.0, u * 0.04), true)
+	draw_circle(g, u * 0.27, INK)
+	draw_circle(g, u * 0.235, Color("#ffe36e"))
+	draw_circle(g + Vector2(-u * 0.08, -u * 0.08), u * 0.07, Color(1, 1, 1, 0.8))
+	# 燈絲
+	draw_polyline(PackedVector2Array([g + Vector2(-u * 0.07, u * 0.08), g + Vector2(-u * 0.03, -u * 0.02), g + Vector2(0, u * 0.06), g + Vector2(u * 0.03, -u * 0.02), g + Vector2(u * 0.07, u * 0.08)]), Color("#e8823a"), maxf(1.5, u * 0.03), true)
+	# 燈座
+	var base := Rect2(g + Vector2(-u * 0.13, u * 0.2), Vector2(u * 0.26, u * 0.2))
+	draw_rect(base, Color("#a6adb6"))
+	for k in 3:
+		draw_line(Vector2(base.position.x, base.position.y + (k + 1) * base.size.y / 4), Vector2(base.end.x, base.position.y + (k + 1) * base.size.y / 4), Color("#7d848d"), maxf(1.5, u * 0.025))
+	draw_rect(base, INK, false, maxf(1.5, u * 0.03))
+
+
+## 撤銷：往回彎的箭頭
+func _undo(c: Vector2, u: float) -> void:
+	var r := u * 0.26
+	var cc := c + Vector2(u * 0.04, u * 0.04)
+	var w := maxf(4.0, u * 0.13)
+	draw_arc(cc, r, -PI * 0.95, PI * 0.55, 24, INK, w + maxf(3.0, u * 0.05), true)
+	draw_arc(cc, r, -PI * 0.95, PI * 0.55, 24, Color("#6baed6"), w, true)
+	# 箭頭頭（在弧的起點，朝左下）
+	var p := cc + Vector2(cos(-PI * 0.95), sin(-PI * 0.95)) * r
+	var tri := PackedVector2Array([p + Vector2(-u * 0.2, -u * 0.02), p + Vector2(u * 0.1, -u * 0.16), p + Vector2(u * 0.06, u * 0.18)])
+	var o := tri.duplicate()
+	o.append(tri[0])
+	draw_colored_polygon(tri, Color("#6baed6"))
+	draw_polyline(o, INK, maxf(2.0, u * 0.04), true)
+
+
+## 暫存區 +1：一排格子＋綠色 +1 徽章
+func _slot(c: Vector2, u: float) -> void:
+	var cw := u * 0.2
+	var y := c.y - u * 0.02
+	for k in 3:
+		var r := Rect2(Vector2(c.x - u * 0.38 + k * (cw + u * 0.04), y), Vector2(cw, cw))
+		draw_rect(r, Color("#f3e6cf") if k < 2 else Color("#e8735a"))
+		draw_rect(r, INK, false, maxf(1.5, u * 0.03))
+	var b := c + Vector2(u * 0.22, -u * 0.2)
+	draw_circle(b, u * 0.2, INK)
+	draw_circle(b, u * 0.17, Color("#5baa5a"))
+	draw_line(b + Vector2(-u * 0.09, 0), b + Vector2(u * 0.09, 0), Color.WHITE, maxf(2.0, u * 0.05))
+	draw_line(b + Vector2(0, -u * 0.09), b + Vector2(0, u * 0.09), Color.WHITE, maxf(2.0, u * 0.05))
+
+
+## 移除廣告：小電視＋紅色禁止符號
+func _noads(c: Vector2, u: float) -> void:
+	var tv := Rect2(c + Vector2(-u * 0.3, -u * 0.2), Vector2(u * 0.6, u * 0.44))
+	draw_line(c + Vector2(-u * 0.12, -u * 0.36), c + Vector2(0, -u * 0.2), INK, maxf(2.0, u * 0.03))
+	draw_line(c + Vector2(u * 0.12, -u * 0.36), c + Vector2(0, -u * 0.2), INK, maxf(2.0, u * 0.03))
+	draw_rect(tv, Color("#8e7cc3"))
+	draw_rect(tv.grow(-u * 0.06), Color("#cfe6f5"))
+	draw_rect(tv, INK, false, maxf(2.0, u * 0.035))
+	draw_string(Ui.font(), Vector2(tv.position.x, tv.get_center().y + u * 0.07), "AD", HORIZONTAL_ALIGNMENT_CENTER, tv.size.x, int(u * 0.2), INK)
+	draw_arc(c, u * 0.42, 0, TAU, 32, Color("#d9534f"), maxf(3.0, u * 0.08), true)
+	draw_line(c + Vector2(-u * 0.3, -u * 0.3), c + Vector2(u * 0.3, u * 0.3), Color("#d9534f"), maxf(3.0, u * 0.08), true)
+
+
+## 道具包：綁著蝴蝶結的小禮物袋
+func _bag(c: Vector2, u: float) -> void:
+	var body := PackedVector2Array([c + Vector2(-u * 0.32, -u * 0.12), c + Vector2(u * 0.32, -u * 0.12), c + Vector2(u * 0.38, u * 0.4), c + Vector2(-u * 0.38, u * 0.4)])
+	draw_colored_polygon(body, Color("#5baa5a"))
+	var o := body.duplicate()
+	o.append(body[0])
+	draw_polyline(o, INK, maxf(2.0, u * 0.035), true)
+	draw_arc(c + Vector2(0, -u * 0.12), u * 0.16, PI, TAU, 12, INK, maxf(3.0, u * 0.05), true)
+	draw_rect(Rect2(c + Vector2(-u * 0.36, u * 0.04), Vector2(u * 0.72, u * 0.1)), Color("#f5c84c"))
+	draw_circle(c + Vector2(-u * 0.08, u * 0.09), u * 0.07, Color("#e8735a"))
+	draw_circle(c + Vector2(u * 0.08, u * 0.09), u * 0.07, Color("#e8735a"))
+	draw_circle(c + Vector2(0, u * 0.09), u * 0.045, Color("#c95a44"))
 
 
 func _calendar(u: float) -> void:

@@ -206,7 +206,7 @@ func _run_all() -> void:
 	sc.scroll_vertical = 2400
 	await _frames(6)
 	await _shot("s3_store_skins")
-	for th in ["xmas", "sakura", "halloween"]:
+	for th in ["halloween", "autumn", "summer", "sweets", "xmas", "sakura"]:
 		Products.grant(SaveData.store, th)
 		Products.equip(SaveData.store, th)
 		menu.show_cabin("in")
@@ -215,7 +215,7 @@ func _run_all() -> void:
 		menu.show_cabin("out")
 		await _frames(30)
 		await _shot("s4_theme_%s_out" % th)
-	for sk in ["candy", "yarn", "cookie", "gem"]:
+	for sk in ["candy", "yarn", "cookie", "gem", "jelly", "pixel", "ice"]:
 		Products.grant(SaveData.store, sk)
 		Products.equip(SaveData.store, sk)
 		Session.proto = "a"

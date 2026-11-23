@@ -9,7 +9,7 @@ const VOICES := 8
 ## 方塊溜出的音色（設定裡可選）。2026-11-23 開發者覺得原本的木頭聲不夠悅耳，做四種讓他試聽。
 const SLIDE_STYLES := ["marimba", "kalimba", "bubble", "wood"]
 const SLIDE_NAMES := {"marimba": "木琴", "kalimba": "拇指琴", "bubble": "泡泡", "wood": "木頭（原本）"}
-const NoteScale = preload("res://scripts/core/note_scale.gd")  # Do～Si 兩個八度來回
+const NoteScale = preload("res://scripts/core/note_scale.gd")  # Do～Si 四個八度來回
 
 var _climb := 0  # 這一關目前爬到第幾個音
 
@@ -108,12 +108,18 @@ func _voice(style: String, t: float, f: float) -> float:
 const _LEN := {"marimba": 0.4, "kalimba": 0.6, "bubble": 0.14, "wood": 0.14}
 
 
-## 第一次用到某種音色時才合成（只合成 Do，其他音用 pitch_scale 變調）
+## 第一次用到某種音色時才合成：每個八度合成一段 Do（slide_<音色>_<八度>），八度內用 pitch_scale 變調
 func _ensure_style(style: String) -> void:
-	var key := "slide_" + style
-	if _streams.has(key):
+	if _streams.has("slide_%s_0" % style):
 		return
-	_streams[key] = _make(float(_LEN[style]), func(t: float) -> float: return _voice(style, t, 523.25))
+	for o in NoteScale.OCTAVES:
+		var f := NoteScale.BASE_HZ * pow(2.0, o)
+		var gain := 1.25 if o == 0 else 1.0  # 最低的八度手機喇叭比較小聲，稍微補一點
+		_streams["slide_%s_%d" % [style, o]] = _make(float(_LEN[style]), func(t: float) -> float: return gain * (_voice(style, t, f) + (0.25 * _voice(style, t, f * 2.0) if o == 0 else 0.0)))
+
+
+func _slide_key(style: String, k: int) -> String:
+	return "slide_%s_%d" % [style, NoteScale.octave(k)]
 
 
 ## 新的一關：從 do 開始爬
@@ -121,11 +127,11 @@ func reset_climb() -> void:
 	_climb = 0
 
 
-## 方塊溜出：播下一個音（Do→Si 循環）
+## 方塊溜出：播下一個音（四個八度來回）
 func play_slide() -> void:
 	var style := slide_style()
 	_ensure_style(style)
-	play("slide_" + style, NoteScale.note(_climb))
+	play(_slide_key(style, _climb), NoteScale.ratio(_climb))
 	_climb += 1
 
 
@@ -134,11 +140,11 @@ func slide_style() -> String:
 	return st if st in SLIDE_STYLES else SLIDE_STYLES[0]
 
 
-## 試聽某種音色：完整來回一趟（上兩個八度再下來）
+## 試聽某種音色：完整來回一趟（上四個八度再下來）
 func preview_slide(style: String) -> void:
 	_ensure_style(style)
 	for k in NoteScale.round_trip() + 1:
-		get_tree().create_timer(0.11 * k).timeout.connect(_play_raw.bind("slide_" + style, NoteScale.note(k)))
+		get_tree().create_timer(0.08 * k).timeout.connect(_play_raw.bind(_slide_key(style, k), NoteScale.ratio(k)))
 
 
 func _play_raw(name: String, pitch: float) -> void:

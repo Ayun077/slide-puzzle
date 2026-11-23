@@ -152,8 +152,10 @@ func show_cabin(area: String = "") -> void:
 	# 已買的小屋主題可以在這裡切換（主題在商店買）
 	var owned_themes: Array = Products.shop(SaveData.store)["themes"]
 	if not owned_themes.is_empty():
-		var trow := HBoxContainer.new()
-		trow.add_theme_constant_override("separation", 10)
+		var trow := GridContainer.new()  # 主題多了會換行，不會撐破畫面
+		trow.columns = 4
+		trow.add_theme_constant_override("h_separation", 10)
+		trow.add_theme_constant_override("v_separation", 10)
 		var cur := String(Products.shop(SaveData.store)["theme"])
 		for tid in [""] + owned_themes:
 			var nm := tr("原本") if tid == "" else tr(String(Products.find(tid)["name"]))
@@ -664,6 +666,9 @@ func show_select(proto: String) -> void:
 	if proto == "a":
 		show_map()
 		return
+	if proto == "p":
+		_show_push_select()
+		return
 	_clear()
 	_content.add_theme_constant_override("separation", 16)
 	var info: Dictionary = PROTOS[proto]
@@ -1002,10 +1007,7 @@ func _series_header(se: Dictionary, got: int, total: int) -> Control:
 	var name_l := Ui.label(tr("%s　%d / %d") % [tr(String(se["name"])), got, total], 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
 	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(name_l)
-	var parts := []
-	for it in se["reward"]:
-		parts.append("%s ×%d" % [tr(String(ITEM_NAMES.get(it, it))), se["reward"][it]])
-	var reward_txt := tr("、").join(parts)
+	var reward_txt := _series_reward_text(se)
 	if SaveData.store.series_claimed(se["id"]):
 		row.add_child(Ui.label(tr("已領取"), 22, Ui.GOOD))
 	elif got >= total:
@@ -1018,11 +1020,31 @@ func _series_header(se: Dictionary, got: int, total: int) -> Control:
 	return row
 
 
+## 系列獎勵的文字：小屋主題「xxx」（舊格式的道具獎勵也能顯示）
+func _series_reward_text(se: Dictionary) -> String:
+	var rw: Dictionary = se["reward"]
+	if rw.has("theme"):
+		return tr("小屋主題「%s」") % tr(String(Products.find(String(rw["theme"])).get("name", "")))
+	var parts := []
+	for it in rw:
+		parts.append("%s ×%d" % [tr(String(ITEM_NAMES.get(it, it))), rw[it]])
+	return tr("、").join(parts)
+
+
 func _claim_series(se: Dictionary) -> void:
+	var th := String(se["reward"].get("theme", ""))
+	var had := th != "" and Products.owns(SaveData.store, th)
 	if SaveData.claim_series(se["id"], se["reward"]):
+		if th != "" and not had:
+			Products.equip(SaveData.store, th)  # 拿到就直接換上，回小木屋就看得到
+			SaveData.save_data()
 		show_gallery()
 		check_stickers()
-		Ui.toast(self, tr("「%s」系列集滿！道具已加入") % tr(String(se["name"])))
+		Sfx.play("win")
+		if had:
+			Ui.toast(self, tr("「%s」系列集滿！主題已擁有，改送 %d 金幣") % [tr(String(se["name"])), SaveData.store.SERIES_DUP_GOLD])
+		else:
+			Ui.toast(self, tr("「%s」系列集滿！獲得%s，已換上小木屋") % [tr(String(se["name"])), _series_reward_text(se)])
 
 
 func _gallery_cell(i: int, d: Dictionary) -> Control:
@@ -1192,3 +1214,175 @@ func _start(proto: String, level: int) -> void:
 	Session.proto = proto
 	Session.level = level
 	get_tree().change_scene_to_file(PROTOS[proto]["scene"])
+
+
+# ---------- 推動模式選關（2026-11-23 重新設計：紫色主題、大卡片、進度條） ----------
+
+const PUSH_COLOR := Color("#8e7cc3")
+
+
+func _show_push_select() -> void:
+	_clear()
+	_content.add_theme_constant_override("separation", 14)
+	_header(tr("推動模式"), show_main)
+	var n := LevelLib.count("p")
+	if n == 0:
+		_content.add_child(Ui.label(tr("找不到關卡檔，請先執行 tools/build_levels.gd"), 26, Ui.DANGER))
+		return
+	var cleared := 0
+	var score_sum := 0
+	var next := 0
+	for i in range(1, n + 1):
+		if SaveData.is_cleared("p", i):
+			cleared += 1
+		elif next == 0:
+			next = i
+		score_sum += SaveData.store.best_score("p", i)
+	_content.add_child(_push_banner(cleared, n, SaveData.total_stars("p"), score_sum))
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_content.add_child(scroll)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 16)
+	grid.add_theme_constant_override("v_separation", 16)
+	scroll.add_child(grid)
+	for i in range(1, n + 1):
+		grid.add_child(_push_card(i, i == next))
+
+
+## 上方紫色說明卡：圖示＋玩法一句話＋過關／星星進度條＋總分
+func _push_banner(cleared: int, n: int, stars: int, score_sum: int) -> Control:
+	var card := PanelContainer.new()
+	var cs := Ui.card_style(PUSH_COLOR, 24)
+	cs.set_content_margin_all(18)
+	card.add_theme_stylebox_override("panel", cs)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 16)
+	card.add_child(h)
+	var ic: Control = load("res://scripts/ui/icon_view.gd").new()
+	ic.kind = "push"
+	ic.custom_minimum_size = Vector2(130, 96)
+	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(ic)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 6)
+	h.add_child(v)
+	var tip := Ui.label(tr("方塊滑出去時，會把擋路的方塊一起推走。步數越少，星星越多！"), 20, Color("#fffaf0"), HORIZONTAL_ALIGNMENT_LEFT)
+	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(tip)
+	v.add_child(_progress_row(tr("過關"), cleared, n))
+	v.add_child(_progress_row("★", stars, n * 3))
+	v.add_child(Ui.label(tr("總分 %s") % Scoring.comma(score_sum), 20, Color("#fff1c9"), HORIZONTAL_ALIGNMENT_LEFT))
+	return card
+
+
+func _progress_row(label: String, got: int, total: int) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	var l := Ui.label(label, 18, Color("#fffaf0"), HORIZONTAL_ALIGNMENT_LEFT)
+	l.custom_minimum_size = Vector2(44, 0)
+	row.add_child(l)
+	var bar := ProgressBar.new()
+	bar.max_value = maxi(1, total)
+	bar.value = got
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(0, 16)
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(1, 1, 1, 0.25)
+	bg.set_corner_radius_all(8)
+	var fg := StyleBoxFlat.new()
+	fg.bg_color = Color("#f5c84c")
+	fg.set_corner_radius_all(8)
+	bar.add_theme_stylebox_override("background", bg)
+	bar.add_theme_stylebox_override("fill", fg)
+	row.add_child(bar)
+	row.add_child(Ui.label("%d / %d" % [got, total], 18, Color("#fffaf0")))
+	return row
+
+
+## 關卡大卡片：紫色頂條（關卡編號＋名稱）、木框縮圖、星星、標準步數、今天剩餘次數（圓點）
+func _push_card(i: int, is_next: bool) -> Control:
+	var done := SaveData.is_cleared("p", i)
+	var d := LevelLib.load_level("p", i)
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(0, 296)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var face := Color("#f3effb") if done else Ui.PANEL
+	for st in ["normal", "hover", "pressed", "disabled"]:
+		var sb := Ui._key(face, st)
+		sb.set_corner_radius_all(22)
+		if is_next:
+			sb.border_color = Color("#f5c84c")
+			sb.set_border_width_all(4)
+			sb.border_width_bottom = 8
+		b.add_theme_stylebox_override(st, sb)
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.pressed.connect(_start.bind("p", i))
+	Ui._add_press_feel(b)
+	var v := VBoxContainer.new()
+	v.set_anchors_preset(Control.PRESET_FULL_RECT)
+	v.offset_left = 10
+	v.offset_right = -10
+	v.offset_top = 10
+	v.offset_bottom = -16
+	v.add_theme_constant_override("separation", 8)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(v)
+	# 頂條
+	var top := PanelContainer.new()
+	var ts := StyleBoxFlat.new()
+	ts.bg_color = PUSH_COLOR if done or is_next else PUSH_COLOR.lerp(Ui.PANEL, 0.45)
+	ts.set_corner_radius_all(14)
+	ts.content_margin_left = 12
+	ts.content_margin_right = 12
+	ts.content_margin_top = 4
+	ts.content_margin_bottom = 4
+	top.add_theme_stylebox_override("panel", ts)
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var th := HBoxContainer.new()
+	th.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(th)
+	var num := Ui.label(tr("第 %d 關") % i, 22, Color("#fffaf0"), HORIZONTAL_ALIGNMENT_LEFT)
+	num.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	th.add_child(num)
+	var nm := "？？？"
+	if done and d.has("picture"):
+		nm = tr(String(d["picture"]["name"]))
+	elif is_next:
+		nm = tr("挑戰中")
+	th.add_child(Ui.label(nm, 20, Color("#fffaf0")))
+	v.add_child(top)
+	# 縮圖（木框）
+	var cc := CenterContainer.new()
+	cc.custom_minimum_size = Vector2(0, 130)
+	cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if d.has("picture"):
+		var rows: Array = d["picture"]["rows"]
+		var pic := PictureView.make(rows, floorf(112.0 / maxf(rows.size(), String(rows[0]).length())), not done)
+		pic.framed = done  # 沒過關是剪影，放在奶油色卡片上才看得清楚
+		cc.add_child(pic)
+	v.add_child(cc)
+	# 星星
+	var sc := CenterContainer.new()
+	sc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sc.add_child(StarRow.make(SaveData.stars("p", i), 34.0))
+	v.add_child(sc)
+	# 標準步數＋今天剩幾次（圓點）
+	var info := HBoxContainer.new()
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	info.add_theme_constant_override("separation", 14)
+	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	info.add_child(Ui.label(tr("標準 %d 步") % int(d.get("par", 0)), 18, Ui.DIM))
+	var left := maxi(0, SaveData.attempts_left("p", i))
+	if left > 0:
+		info.add_child(Ui.label("●".repeat(mini(left, 3)) + "○".repeat(maxi(0, 3 - left)), 18, PUSH_COLOR))
+	else:
+		info.add_child(Ui.label(tr("明天再來"), 18, Ui.DANGER))
+	v.add_child(info)
+	return b

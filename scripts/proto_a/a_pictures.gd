@@ -23,12 +23,13 @@ const COLORS := {
 
 ## 圖鑑主題系列：集滿一個系列可以領一次獎勵（道具）
 const SERIES := [
-	{"id": "food", "name": "水果甜點", "reward": {"hint": 2, "undo": 2}},
-	{"id": "animal", "name": "可愛動物", "reward": {"hint": 2, "slot": 1}},
-	{"id": "life", "name": "生活小物", "reward": {"undo": 2, "slot": 1}},
-	{"id": "travel", "name": "出發旅行", "reward": {"hint": 3, "slot": 1}},
-	{"id": "forest", "name": "森林朋友", "reward": {"hint": 2, "undo": 2, "slot": 1}},
-	{"id": "sea", "name": "海邊假期", "reward": {"hint": 3, "undo": 2, "slot": 1}},
+	# 集滿系列送對應的小屋主題（2026-11-23 開發者指定：不送道具）
+	{"id": "food", "name": "水果甜點", "reward": {"theme": "sweets"}},
+	{"id": "animal", "name": "可愛動物", "reward": {"theme": "halloween"}},
+	{"id": "life", "name": "生活小物", "reward": {"theme": "sakura"}},
+	{"id": "travel", "name": "出發旅行", "reward": {"theme": "xmas"}},
+	{"id": "forest", "name": "森林朋友", "reward": {"theme": "autumn"}},
+	{"id": "sea", "name": "海邊假期", "reward": {"theme": "summer"}},
 ]
 
 const PICTURES := [	{"id": "apple", "series": "food", "name": "蘋果", "rows": [

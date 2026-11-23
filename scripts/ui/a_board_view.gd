@@ -273,6 +273,65 @@ static func _draw_skin(ci: CanvasItem, r: Rect2, col: Color, style: String) -> v
 			for k in spots.size():
 				var p: Vector2 = r.position + spots[k] * s
 				ci.draw_line(p, p + Vector2(s * 0.06, s * 0.03 * (1 if k % 2 == 0 else -1)), sprinkles[k % sprinkles.size()], s * 0.04, true)
+		"jelly":
+			# 果凍：半透明、底部顏色較深、上半有大片反光和小氣泡
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(col.r, col.g, col.b, 0.72)
+			sb.set_corner_radius_all(int(s * 0.3))
+			sb.border_color = col.darkened(0.15)
+			sb.set_border_width_all(maxi(1, int(s * 0.03)))
+			sb.shadow_color = Color(col.r * 0.6, col.g * 0.6, col.b * 0.6, 0.35)
+			sb.shadow_size = maxi(2, int(s * 0.06))
+			sb.shadow_offset = Vector2(0, s * 0.06)
+			sb.anti_aliasing = true
+			ci.draw_style_box(sb, r)
+			var low := StyleBoxFlat.new()
+			low.bg_color = Color(col.darkened(0.2).r, col.darkened(0.2).g, col.darkened(0.2).b, 0.5)
+			low.set_corner_radius_all(int(s * 0.26))
+			ci.draw_style_box(low, Rect2(r.position + Vector2(s * 0.08, s * 0.55), Vector2(s * 0.84, s * 0.38)))
+			var gloss := StyleBoxFlat.new()
+			gloss.bg_color = Color(1, 1, 1, 0.45)
+			gloss.set_corner_radius_all(int(s * 0.2))
+			ci.draw_style_box(gloss, Rect2(r.position + Vector2(s * 0.14, s * 0.1), Vector2(s * 0.5, s * 0.2)))
+			for b in [Vector2(0.75, 0.3), Vector2(0.8, 0.45), Vector2(0.25, 0.72)]:
+				ci.draw_circle(r.position + b * s, s * 0.04, Color(1, 1, 1, 0.65))
+		"pixel":
+			# 像素：方塊切成 8×8 格，左上亮邊、右下暗邊、四角缺一格
+			var n := 8
+			var px := s / n
+			for y in n:
+				for x in n:
+					if (x == 0 or x == n - 1) and (y == 0 or y == n - 1):
+						continue
+					var c2 := col
+					if x == 0 or y == 0 or (x == 1 and y == 1):
+						c2 = col.lightened(0.3)
+					elif x == n - 1 or y == n - 1:
+						c2 = col.darkened(0.3)
+					ci.draw_rect(Rect2(r.position + Vector2(x, y) * px, Vector2(px + 0.5, px + 0.5)), c2)
+			ci.draw_rect(Rect2(r.position + Vector2(2, 2) * px, Vector2(px, px)), Color(1, 1, 1, 0.6))
+		"ice":
+			# 冰塊：淡色外殼裡凍著原本顏色的方塊，加上霜邊、裂紋和閃光
+			var shell := StyleBoxFlat.new()
+			shell.bg_color = col.lerp(Color("#eaf6ff"), 0.55)
+			shell.set_corner_radius_all(int(s * 0.14))
+			shell.border_color = Color("#9cc8e8")
+			shell.set_border_width_all(maxi(1, int(s * 0.03)))
+			shell.border_width_bottom = maxi(3, int(s * 0.07))
+			shell.shadow_color = Color(0.2, 0.35, 0.5, 0.25)
+			shell.shadow_size = maxi(2, int(s * 0.04))
+			shell.shadow_offset = Vector2(0, s * 0.05)
+			shell.anti_aliasing = true
+			ci.draw_style_box(shell, r)
+			var core := StyleBoxFlat.new()
+			core.bg_color = col
+			core.set_corner_radius_all(int(s * 0.1))
+			core.anti_aliasing = true
+			ci.draw_style_box(core, r.grow(-s * 0.16))
+			ci.draw_colored_polygon(PackedVector2Array([r.position + Vector2(s * 0.08, s * 0.08), r.position + Vector2(s * 0.5, s * 0.08), r.position + Vector2(s * 0.08, s * 0.5)]), Color(1, 1, 1, 0.3))
+			ci.draw_polyline(PackedVector2Array([r.position + Vector2(s * 0.62, s * 0.18), r.position + Vector2(s * 0.7, s * 0.34), r.position + Vector2(s * 0.62, s * 0.44), r.position + Vector2(s * 0.74, s * 0.58)]), Color(1, 1, 1, 0.75), maxf(1.0, s * 0.02), true)
+			for k in 6:
+				ci.draw_circle(r.position + Vector2(s * (0.12 + k * 0.15), s * 0.94), s * 0.035, Color(1, 1, 1, 0.8))
 		"gem":
 			# 八角切面寶石：外圈深、內桌面亮，四條切面線，右上角一顆閃光
 			var o := s * 0.5

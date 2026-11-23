@@ -7,7 +7,8 @@ const Products = preload("res://scripts/core/products.gd")
 const START_UNDO := 3  # 新玩家贈送的撤銷次數
 ## 新玩家贈送的道具：撤銷一步、提示、暫存區 +1 格（本次挑戰）
 const START_ITEMS := {"undo": START_UNDO, "hint": 3, "slot": 1}
-const DAILY_ATTEMPTS := 3  # 同一關每天可挑戰次數
+const DAILY_ATTEMPTS := 3
+const SERIES_DUP_GOLD := 1000  # 集滿系列時對應主題已經買過，改送的金幣  # 同一關每天可挑戰次數
 
 var data := {}
 
@@ -169,7 +170,17 @@ func claim_series(id: String, reward: Dictionary) -> bool:
 		return false
 	data["series_claimed"].append(id)
 	for it in reward:
-		add_item(it, int(reward[it]))
+		if it == "theme":
+			# 送小屋主題；已經買過的話改送金幣補償
+			var th := String(reward[it])
+			if Products.owns(self, th):
+				add_gold(SERIES_DUP_GOLD)
+			else:
+				Products.shop(self)["themes"].append(th)
+		elif it == "gold":
+			add_gold(int(reward[it]))
+		else:
+			add_item(it, int(reward[it]))
 	return true
 
 

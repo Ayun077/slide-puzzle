@@ -138,9 +138,9 @@ func _build() -> void:
 
 	# 道具列：撤銷一步、提示、暫存區 +1 格（沒有道具時看廣告換一個）
 	var bw := (BUF_W - SLOT_GAP * 2) / 3.0
-	_undo_btn = _tool_button(bw, _on_undo_pressed)
-	_hint_btn = _tool_button(bw, _on_hint_pressed)
-	_slot_btn = _tool_button(bw, _on_slot_pressed)
+	_undo_btn = _tool_button(bw, _on_undo_pressed, "undo")
+	_hint_btn = _tool_button(bw, _on_hint_pressed, "bulb")
+	_slot_btn = _tool_button(bw, _on_slot_pressed, "slot")
 	if is_daily:
 		for b in [_undo_btn, _hint_btn, _slot_btn]:
 			b.visible = false
@@ -160,12 +160,38 @@ func _build() -> void:
 	add_child(fx)
 
 
-func _tool_button(w: float, cb: Callable) -> Button:
+## 道具按鈕：左邊圖示＋右邊數量（×3／廣告），文字放在 meta "lbl" 的 Label 裡
+func _tool_button(w: float, cb: Callable, icon: String = "") -> Button:
 	var b := Ui.button("", Vector2(w, 72))
 	b.add_theme_font_size_override("font_size", 25)
 	b.pressed.connect(cb)
+	var h := HBoxContainer.new()
+	h.set_anchors_preset(Control.PRESET_FULL_RECT)
+	h.offset_bottom = -6
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override("separation", 6)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ic: Control = load("res://scripts/ui/icon_view.gd").new()
+	ic.kind = icon
+	ic.custom_minimum_size = Vector2(50, 50)
+	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(ic)
+	var l := Ui.label("", 26, Ui.TEXT)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(l)
+	b.add_child(h)
+	b.set_meta("lbl", l)
+	b.set_meta("box", h)
 	add_child(b)
 	return b
+
+
+## 更新道具按鈕：有道具顯示 ×N，沒有顯示「廣告」；停用時整排變淡
+func _set_tool(b: Button, text: String, disabled: bool) -> void:
+	(b.get_meta("lbl") as Label).text = text
+	b.disabled = disabled
+	(b.get_meta("box") as Control).modulate.a = 0.4 if disabled else 1.0
 
 
 ## 開始一次挑戰：主線關卡同一關每天只能挑戰 3 次（進入關卡或重來都算一次），用完可以看廣告多一次
@@ -296,12 +322,9 @@ func _refresh() -> void:
 	if is_daily:
 		_hearts.text += tr("　") + "●".repeat(_daily_left()) + "○".repeat(SaveData.DAILY_TRIES - _daily_left())
 	var playing := board.state == ABoard.State.PLAYING
-	_undo_btn.text = _item_text(tr("↶ 撤銷"), "undo")
-	_undo_btn.disabled = not board.can_undo() or board.state == ABoard.State.WON
-	_hint_btn.text = _item_text(tr("提示"), "hint")
-	_hint_btn.disabled = not playing
-	_slot_btn.text = tr("已 +1 格") if board.capacity > ABoard.BUFFER_SIZE else _item_text(tr("暫存 +1"), "slot")
-	_slot_btn.disabled = board.capacity > ABoard.BUFFER_SIZE or board.state == ABoard.State.WON
+	_set_tool(_undo_btn, _item_count_text("undo"), not board.can_undo() or board.state == ABoard.State.WON)
+	_set_tool(_hint_btn, _item_count_text("hint"), not playing)
+	_set_tool(_slot_btn, tr("已用") if board.capacity > ABoard.BUFFER_SIZE else _item_count_text("slot"), board.capacity > ABoard.BUFFER_SIZE or board.state == ABoard.State.WON)
 	view.queue_redraw()
 	_buffer_ctrl.queue_redraw()
 
@@ -339,6 +362,11 @@ func _refresh_info_only() -> void:
 	if sec != _last_sec:
 		_last_sec = sec
 		_info.text = _info_text()
+
+
+func _item_count_text(item: String) -> String:
+	var n := SaveData.item_count(item)
+	return ("×%d" % n) if n > 0 else tr("廣告")
 
 
 func _item_text(label_text: String, item: String) -> String:

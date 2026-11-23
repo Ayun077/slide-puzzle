@@ -51,6 +51,12 @@ func show() -> void:
 	for id in ["coins_s", "coins_m", "coins_l"]:
 		coins.add_child(_coin_card(id))
 	_list.add_child(coins)
+	_section(tr("道具"), tr("用金幣買，或買整包"))
+	var items := HBoxContainer.new()
+	items.add_theme_constant_override("separation", 12)
+	for p in Products.GOLD_ITEMS:
+		items.add_child(_gold_item_card(p))
+	_list.add_child(items)
 	_list.add_child(_wide_card("items_pack", tr("提示、撤銷、暫存 +1 各 10 個"), "items"))
 	_section(tr("小屋主題"), tr("大額金幣也能買"))
 	for p in Products.THEMES:
@@ -132,32 +138,10 @@ func _starter_card() -> Control:
 
 
 func _mini_icon(kind: String) -> Control:
+	# 全部用程式繪製的圖示（icon_view.gd）：coin / bulb / undo / slot / noads / bag
 	var cc := CenterContainer.new()
-	cc.custom_minimum_size = Vector2(64, 52)
-	if kind == "coin":
-		cc.add_child(_icon("coin", 48))
-		return cc
-	# 其他用圓形小徽章＋短字
-	var text: String = {"bulb": tr("提示"), "undo": tr("撤銷"), "slot": "+1", "noads": "AD", "items": tr("道具")}[kind]
-	var col: Color = {"bulb": Ui.PALETTE[2], "undo": Ui.PALETTE[4], "slot": Ui.PALETTE[3], "noads": Ui.DANGER, "items": Ui.GOOD}[kind]
-	var l := Ui.label(text, 18, Color("#fffaf0"))
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = col
-	sb.set_corner_radius_all(24)
-	sb.border_color = col.darkened(0.25)
-	sb.set_border_width_all(2)
-	l.add_theme_stylebox_override("normal", sb)
-	l.custom_minimum_size = Vector2(50, 50)
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	if kind == "noads":
-		var slash := ColorRect.new()
-		slash.color = Color("#fffaf0")
-		slash.size = Vector2(46, 4)
-		slash.position = Vector2(2, 23)
-		slash.rotation = -0.7
-		slash.pivot_offset = Vector2(23, 2)
-		l.add_child(slash)
-	cc.add_child(l)
+	cc.custom_minimum_size = Vector2(64, 60)
+	cc.add_child(_icon("bag" if kind == "items" else kind, 58))
 	return cc
 
 
@@ -173,6 +157,39 @@ func _tag(text: String, col: Color) -> Control:
 	l.add_theme_stylebox_override("normal", sb)
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return l
+
+
+# ---------- 金幣買單項道具 ----------
+
+func _gold_item_card(p: Dictionary) -> Control:
+	var c := _card()
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	c.add_child(v)
+	var ic := CenterContainer.new()
+	ic.add_child(_icon({"hint": "bulb", "undo": "undo", "slot": "slot"}[String(p["item"])], 72))
+	v.add_child(ic)
+	v.add_child(Ui.label(tr(p["name"]), 22, Ui.TEXT))
+	v.add_child(Ui.label(tr("目前 %d 個") % SaveData.item_count(String(p["item"])), 18, Ui.DIM))
+	var price := int(p["price_gold"])
+	var b := Ui.button("%d %s" % [price, tr("金幣")], Vector2(0, 60), Ui.PALETTE[2] if SaveData.store.gold() >= price else Ui.PANEL)
+	b.add_theme_font_size_override("font_size", 20)
+	b.pressed.connect(_buy_gold_item.bind(String(p["id"])))
+	v.add_child(b)
+	return c
+
+
+## 單項道具便宜又常買，不跳確認視窗，直接扣金幣
+func _buy_gold_item(id: String) -> void:
+	var p := Products.find(id)
+	if SaveData.store.gold() < int(p["price_gold"]):
+		Ui.toast(m, tr("金幣不夠，還差 %s") % Scoring.comma(int(p["price_gold"]) - SaveData.store.gold()))
+		return
+	if Products.buy_with_gold(SaveData.store, id):
+		SaveData.save_data()
+		Sfx.play("clear")
+		show()
+		Ui.toast(m, tr("買到了：%s") % tr(p["name"]), 1.2)
 
 
 # ---------- 橫向卡片：移除廣告、道具包 ----------
@@ -263,6 +280,11 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 	var d := Ui.label(tr(p["desc"]), 18, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(d)
+	if kind == "theme" and p.has("series") and not owned:
+		var APictures = load("res://scripts/proto_a/a_pictures.gd")
+		for se in APictures.SERIES:
+			if se["id"] == p["series"]:
+				v.add_child(Ui.label(tr("或集滿圖鑑「%s」系列免費獲得") % tr(String(se["name"])), 18, Ui.GOOD, HORIZONTAL_ALIGNMENT_LEFT))
 	if owned:
 		var b := Ui.button(tr("使用中") if using else tr("換上"), Vector2(0, 60), Ui.GOOD if using else Ui.ACCENT)
 		b.add_theme_font_size_override("font_size", 22)
