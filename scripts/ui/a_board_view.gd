@@ -11,6 +11,9 @@ const ABoard = preload("res://scripts/proto_a/a_board.gd")
 
 const EDGE := 0.1  # 每格外圈多少比例算交界死區
 
+## 目前使用的方塊造型（商店買的，進遊戲時由存檔設定）：wood / candy / yarn / cookie / gem
+static var skin := "wood"
+
 signal tapped(block: int)
 
 var board: ABoard
@@ -149,8 +152,14 @@ static func draw_tray(ci: CanvasItem, inner: Rect2) -> void:
 
 
 ## 小木塊：底部厚邊（立體感）、上緣一道亮光、柔和陰影。d < 0 時不畫箭頭（暫存區用）
-static func draw_block(ci: CanvasItem, r: Rect2, col: Color, d: int, highlight: bool = false) -> void:
+static func draw_block(ci: CanvasItem, r: Rect2, col: Color, d: int, highlight: bool = false, style: String = "") -> void:
 	var s := r.size.x
+	if style == "":
+		style = skin
+	if style != "wood":
+		_draw_skin(ci, r, col, style)
+		_draw_highlight_and_arrow(ci, r, col, d, highlight)
+		return
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = col
 	sb.set_corner_radius_all(int(s * 0.2))
@@ -167,6 +176,11 @@ static func draw_block(ci: CanvasItem, r: Rect2, col: Color, d: int, highlight: 
 	hi.bg_color = Color(1, 1, 1, 0.28)
 	hi.set_corner_radius_all(int(s * 0.08))
 	ci.draw_style_box(hi, Rect2(r.position + Vector2(s * 0.14, s * 0.08), Vector2(s * 0.72, s * 0.1)))
+	_draw_highlight_and_arrow(ci, r, col, d, highlight)
+
+
+static func _draw_highlight_and_arrow(ci: CanvasItem, r: Rect2, col: Color, d: int, highlight: bool) -> void:
+	var s := r.size.x
 	if highlight:
 		var hl := StyleBoxFlat.new()
 		hl.bg_color = Color(0, 0, 0, 0)
@@ -186,6 +200,102 @@ static func draw_block(ci: CanvasItem, r: Rect2, col: Color, d: int, highlight: 
 	var ink := Color(0.3, 0.19, 0.08, 0.8) if col.get_luminance() > 0.6 else Color(1, 0.99, 0.96, 0.96)
 	ci.draw_line(tail, base, ink, s * 0.12, true)
 	ci.draw_colored_polygon(PackedVector2Array([tip, base + p * s * 0.22, base - p * s * 0.22]), ink)
+
+
+## 方塊造型的本體（箭頭與高亮另外畫在上面）
+static func _draw_skin(ci: CanvasItem, r: Rect2, col: Color, style: String) -> void:
+	var s := r.size.x
+	var c := r.get_center()
+	match style:
+		"candy":
+			# 圓潤的糖果：飽和色＋斜條紋＋大片反光
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = col.lightened(0.05)
+			sb.set_corner_radius_all(int(s * 0.34))
+			sb.border_color = col.darkened(0.25)
+			sb.set_border_width_all(maxi(1, int(s * 0.03)))
+			sb.border_width_bottom = maxi(3, int(s * 0.08))
+			sb.shadow_color = Color(0.28, 0.16, 0.05, 0.25)
+			sb.shadow_size = maxi(2, int(s * 0.04))
+			sb.shadow_offset = Vector2(0, s * 0.05)
+			sb.anti_aliasing = true
+			ci.draw_style_box(sb, r)
+			var stripe := col.lightened(0.32)
+			stripe.a = 0.8
+			for k in 3:
+				var o := (k - 1) * s * 0.3
+				ci.draw_line(c + Vector2(o - s * 0.2, s * 0.2), c + Vector2(o + s * 0.2, -s * 0.2), stripe, s * 0.09, true)
+			ci.draw_circle(r.position + Vector2(s * 0.3, s * 0.27), s * 0.11, Color(1, 1, 1, 0.75))
+			ci.draw_circle(r.position + Vector2(s * 0.46, s * 0.2), s * 0.05, Color(1, 1, 1, 0.6))
+		"yarn":
+			# 毛線：圓角底＋一排排 V 字針目＋毛邊
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = col
+			sb.set_corner_radius_all(int(s * 0.22))
+			sb.shadow_color = Color(0.28, 0.16, 0.05, 0.25)
+			sb.shadow_size = maxi(2, int(s * 0.04))
+			sb.shadow_offset = Vector2(0, s * 0.04)
+			sb.anti_aliasing = true
+			ci.draw_style_box(sb, r)
+			var dark := col.darkened(0.22)
+			var lite := col.lightened(0.15)
+			var rows := 4
+			for row in rows:
+				var y := r.position.y + s * 0.16 + row * s * 0.19
+				for k in 4:
+					var x := r.position.x + s * 0.14 + k * s * 0.19
+					ci.draw_line(Vector2(x, y), Vector2(x + s * 0.09, y + s * 0.12), dark, maxf(1.5, s * 0.035), true)
+					ci.draw_line(Vector2(x + s * 0.18, y), Vector2(x + s * 0.09, y + s * 0.12), lite, maxf(1.5, s * 0.035), true)
+			for k in 10:
+				var a := k * TAU / 10
+				ci.draw_circle(c + Vector2(cos(a), sin(a)) * s * 0.47, s * 0.03, lite)
+		"cookie":
+			# 烤餅乾當底，中間是彩色糖霜（顏色辨識靠糖霜），撒上糖珠
+			var base := StyleBoxFlat.new()
+			base.bg_color = Color("#d9a066")
+			base.set_corner_radius_all(int(s * 0.26))
+			base.border_color = Color("#a8703a")
+			base.set_border_width_all(maxi(1, int(s * 0.03)))
+			base.border_width_bottom = maxi(3, int(s * 0.07))
+			base.shadow_color = Color(0.28, 0.16, 0.05, 0.25)
+			base.shadow_size = maxi(2, int(s * 0.04))
+			base.shadow_offset = Vector2(0, s * 0.05)
+			base.anti_aliasing = true
+			ci.draw_style_box(base, r)
+			var icing := StyleBoxFlat.new()
+			icing.bg_color = col
+			icing.set_corner_radius_all(int(s * 0.2))
+			icing.anti_aliasing = true
+			ci.draw_style_box(icing, r.grow(-s * 0.1))
+			ci.draw_line(r.position + Vector2(s * 0.2, s * 0.18), r.position + Vector2(s * 0.5, s * 0.18), Color(1, 1, 1, 0.45), s * 0.05, true)
+			var sprinkles := [Color("#fffaf0"), Color("#f5c84c"), Color("#e89ab8"), Color("#6baed6")]
+			var spots := [Vector2(0.25, 0.7), Vector2(0.72, 0.3), Vector2(0.78, 0.72), Vector2(0.3, 0.38), Vector2(0.6, 0.8)]
+			for k in spots.size():
+				var p: Vector2 = r.position + spots[k] * s
+				ci.draw_line(p, p + Vector2(s * 0.06, s * 0.03 * (1 if k % 2 == 0 else -1)), sprinkles[k % sprinkles.size()], s * 0.04, true)
+		"gem":
+			# 八角切面寶石：外圈深、內桌面亮，四條切面線，右上角一顆閃光
+			var o := s * 0.5
+			var cut := s * 0.16
+			var outer := PackedVector2Array([c + Vector2(-o + cut, -o), c + Vector2(o - cut, -o), c + Vector2(o, -o + cut), c + Vector2(o, o - cut), c + Vector2(o - cut, o), c + Vector2(-o + cut, o), c + Vector2(-o, o - cut), c + Vector2(-o, -o + cut)])
+			ci.draw_colored_polygon(PackedVector2Array(Array(outer).map(func(v): return v + Vector2(0, s * 0.05))), Color(0.28, 0.16, 0.05, 0.25))
+			ci.draw_colored_polygon(outer, col.darkened(0.25))
+			var i2 := s * 0.27
+			var icut := s * 0.09
+			var inner := PackedVector2Array([c + Vector2(-i2 + icut, -i2), c + Vector2(i2 - icut, -i2), c + Vector2(i2, -i2 + icut), c + Vector2(i2, i2 - icut), c + Vector2(i2 - icut, i2), c + Vector2(-i2 + icut, i2), c + Vector2(-i2, i2 - icut), c + Vector2(-i2, -i2 + icut)])
+			# 上半切面亮、下半切面暗
+			for k in 8:
+				var tone := col.lightened(0.2) if k < 2 or k == 7 else (col if k < 4 else col.darkened(0.12))
+				ci.draw_colored_polygon(PackedVector2Array([outer[k], outer[(k + 1) % 8], inner[(k + 1) % 8], inner[k]]), tone)
+			ci.draw_colored_polygon(inner, col.lightened(0.12))
+			var edge := col.darkened(0.4)
+			var ring := outer.duplicate()
+			ring.append(outer[0])
+			ci.draw_polyline(ring, edge, maxf(1.0, s * 0.025), true)
+			var tw := 0.6 + 0.4 * sin(Time.get_ticks_msec() * 0.004 + c.x * 0.05)
+			var sp := r.position + Vector2(s * 0.76, s * 0.22)
+			ci.draw_line(sp - Vector2(s * 0.08, 0) * tw, sp + Vector2(s * 0.08, 0) * tw, Color(1, 1, 1, 0.9), maxf(1.5, s * 0.025))
+			ci.draw_line(sp - Vector2(0, s * 0.08) * tw, sp + Vector2(0, s * 0.08) * tw, Color(1, 1, 1, 0.9), maxf(1.5, s * 0.025))
 
 
 ## 座標 → 方塊；落在格子交界死區或空格回傳 -1

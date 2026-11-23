@@ -3,6 +3,7 @@ extends RefCounted
 
 const VERSION := 1
 const Dates = preload("res://scripts/core/dates.gd")
+const Products = preload("res://scripts/core/products.gd")
 const START_UNDO := 3  # 新玩家贈送的撤銷次數
 ## 新玩家贈送的道具：撤銷一步、提示、暫存區 +1 格（本次挑戰）
 const START_ITEMS := {"undo": START_UNDO, "hint": 3, "slot": 1}
@@ -30,6 +31,7 @@ static func defaults() -> Dictionary:
 		"series_claimed": [],                             # 已領過獎勵的圖鑑系列 id
 		"daily": {"records": {}, "streak": 0, "best_streak": 0, "last_date": "", "tries": {}},  # 每日挑戰（日期為 UTC）
 		"custom": [],                                       # 玩家自己畫的關卡 [{name, code}]
+		"shop": Products.default_shop(),                   # 商店：移除廣告、主題、方塊造型
 		"settings": {"sound": true, "music": true, "vibration": true, "lang": "", "slide_sound": "marimba"},
 	}
 
@@ -262,6 +264,16 @@ func from_json(text: String) -> bool:
 	for key in ["series_claimed", "custom", "seen_intro", "cabin", "stickers"]:
 		if not base[key] is Array:
 			base[key] = []
+	var shop = base["shop"]
+	if not shop is Dictionary:
+		base["shop"] = Products.default_shop()
+	else:
+		var ds := Products.default_shop()
+		for k in ds:
+			if not shop.has(k) or typeof(shop[k]) != typeof(ds[k]):
+				shop[k] = ds[k]
+		if not "wood" in shop["skins"]:
+			shop["skins"].append("wood")
 	var att = base["attempts"]
 	if not att is Dictionary or not att.get("used") is Dictionary or not att.get("bonus") is Dictionary:
 		base["attempts"] = {"date": "", "used": {}, "bonus": {}}

@@ -10,6 +10,9 @@ const APictures = preload("res://scripts/proto_a/a_pictures.gd")
 const ACustom = preload("res://scripts/proto_a/a_custom.gd")
 const CabinItems = preload("res://scripts/core/cabin_items.gd")
 const StarRow = preload("res://scripts/ui/star_row.gd")
+const StorePage = preload("res://scripts/ui/store_page.gd")
+const Products = preload("res://scripts/core/products.gd")
+const ABoardView = preload("res://scripts/ui/a_board_view.gd")
 const CabinView = preload("res://scripts/ui/cabin_view.gd")
 const Daily = preload("res://scripts/core/daily.gd")
 const Scoring = preload("res://scripts/core/scoring.gd")
@@ -31,6 +34,7 @@ func _ready() -> void:
 		queue_free()
 		return
 	theme = Ui.theme()
+	ABoardView.skin = String(Products.shop(SaveData.store)["skin"])  # 商店買的方塊造型
 	Ui.background(self)
 	Sfx.play_music("menu")
 	var margin := MarginContainer.new()
@@ -134,15 +138,31 @@ func show_cabin(area: String = "") -> void:
 	_content.add_child(tabs)
 	var room: Control = CabinView.new()
 	room.custom_minimum_size = Vector2(0, 380)
+	room.clip_contents = true
 	room.area = _cabin_area
 	room.owned = SaveData.store.data["cabin"]
 	room.frame_rows = _latest_picture()
+	room.cabin_theme = String(Products.shop(SaveData.store)["theme"])
 	var frame := PanelContainer.new()
 	var fs := Ui.card_style(Ui.WOOD_DARK, 20)
 	fs.set_content_margin_all(8)
 	frame.add_theme_stylebox_override("panel", fs)
 	frame.add_child(room)
 	_content.add_child(frame)
+	# 已買的小屋主題可以在這裡切換（主題在商店買）
+	var owned_themes: Array = Products.shop(SaveData.store)["themes"]
+	if not owned_themes.is_empty():
+		var trow := HBoxContainer.new()
+		trow.add_theme_constant_override("separation", 10)
+		var cur := String(Products.shop(SaveData.store)["theme"])
+		for tid in [""] + owned_themes:
+			var nm := tr("原本") if tid == "" else tr(String(Products.find(tid)["name"]))
+			var tb := Ui.button(nm, Vector2(0, 56), Ui.ACCENT if tid == cur else Ui.PANEL)
+			tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			tb.add_theme_font_size_override("font_size", 20)
+			tb.pressed.connect(_set_cabin_theme.bind(tid))
+			trow.add_child(tb)
+		_content.add_child(trow)
 	_content.add_child(Ui.label(tr("過關拿星星換金幣（每顆星 10 金幣），買家具布置小屋"), 20, Ui.DIM))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -157,6 +177,12 @@ func show_cabin(area: String = "") -> void:
 	var pic := _latest_picture()
 	for it in CabinItems.in_area(_cabin_area):
 		grid.add_child(_shop_card(it, pic))
+
+
+func _set_cabin_theme(tid: String) -> void:
+	Products.equip(SaveData.store, tid)
+	SaveData.save_data()
+	show_cabin(_cabin_area)
 
 
 ## 最近收集的像素圖（相框用）：過關編號最大的那張
@@ -490,6 +516,36 @@ func show_main() -> void:
 	grid.add_child(_tile(tr("小木屋"), tr("%d / %d 件家具") % [SaveData.store.data["cabin"].size(), CabinItems.ITEMS.size()], Ui.PALETTE[7], show_cabin, "house"))
 	grid.add_child(_tile(tr("排行榜"), tr("每日挑戰・總分"), Ui.PANEL, show_leaderboard.bind(LB.DAILY), "trophy"))
 	_content.add_child(grid)
+	# 商店入口（整排橫條）
+	var shop := Ui.button("", Vector2(0, 92), Color("#fde7cf"))
+	shop.pressed.connect(show_store)
+	var sh := HBoxContainer.new()
+	sh.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sh.alignment = BoxContainer.ALIGNMENT_CENTER
+	sh.add_theme_constant_override("separation", 12)
+	sh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ic: Control = load("res://scripts/ui/icon_view.gd").new()
+	ic.kind = "coin"
+	ic.custom_minimum_size = Vector2(44, 44)
+	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sh.add_child(ic)
+	var st := Ui.label(tr("商店"), 32, Ui.TEXT)
+	st.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sh.add_child(st)
+	var ss := Ui.label(tr("主題・方塊造型・金幣"), 20, Ui.DIM)
+	ss.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sh.add_child(ss)
+	shop.add_child(sh)
+	_content.add_child(shop)
+
+
+var _store_page
+
+
+func show_store() -> void:
+	_store_page = StorePage.new(self)
+	_store_page.show()
 
 
 ## 遊戲標誌：溜溜方塊（英文 Slidebit、日文 スライドビット），每個字一個方塊顏色＋深色外框（RichTextLabel 逐字上色）

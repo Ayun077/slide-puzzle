@@ -58,6 +58,8 @@ func _init() -> void:
 	_run("金幣、小木屋、成就貼紙", _test_cabin_stickers)
 	_run("加裝新方塊後仍有解（每種都試）", _test_features)
 	_run("每日挑戰次數：同一關一天 3 次、換日恢復、廣告 +1", _test_daily_attempts)
+	_run("商店：儲值發放、金幣買主題／造型、換上、存檔往返", _test_shop)
+	_run("方塊音階：Do～Si 兩個八度來回", _test_scale)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
@@ -949,3 +951,56 @@ func _test_features() -> void:
 				ok = false
 				bad.append("%s %s" % [pic["id"], JSON.stringify(feats)])
 	check(ok, "加裝鎖、問號、轉向、彩虹後解法仍可過關、方塊仍與圖一致 %s" % str(bad))
+
+
+func _test_shop() -> void:
+	const P = preload("res://scripts/core/products.gd")
+	var s := SaveStore.new()
+	check(not bool(s.data["shop"]["no_ads"]) and s.data["shop"]["skin"] == "wood", "新存檔：有廣告、木頭造型")
+	check(P.owns(s, "wood") and not P.owns(s, "candy"), "預設只擁有木頭造型")
+	var hint0 := s.item_count("hint")
+	check(P.grant(s, "starter"), "新手禮包可以買")
+	check(bool(s.data["shop"]["no_ads"]) and s.gold() == 500 and s.item_count("hint") == hint0 + 5, "新手禮包：免廣告＋500 金幣＋道具")
+	check(not P.can_buy(s, "starter") and not P.grant(s, "starter"), "新手禮包只能買一次")
+	check(not P.can_buy(s, "no_ads"), "已免廣告時不再賣移除廣告")
+	check(P.grant(s, "coins_l") and P.grant(s, "coins_l") and s.gold() == 5500, "金幣可以重複買")
+	check(not P.equip(s, "candy"), "沒買的造型不能換上")
+	check(P.buy_with_gold(s, "candy") and s.gold() == 4000 and P.owns(s, "candy"), "用金幣買糖果造型")
+	check(not P.buy_with_gold(s, "candy") and s.gold() == 4000, "同一個造型不能買兩次")
+	check(P.equip(s, "candy") and s.data["shop"]["skin"] == "candy", "換上糖果造型")
+	var s2 := SaveStore.new()
+	s2.add_gold(100)
+	check(not P.buy_with_gold(s2, "gem") and s2.gold() == 100 and not P.owns(s2, "gem"), "金幣不夠買不了，也不扣錢")
+	check(P.grant(s, "xmas") and P.equip(s, "xmas") and s.data["shop"]["theme"] == "xmas", "直接付費買主題並換上")
+	check(P.equip(s, "") and s.data["shop"]["theme"] == "", "主題可以換回原本")
+	var back := SaveStore.new()
+	check(back.from_json(s.to_json()), "存檔讀回")
+	check(P.owns(back, "candy") and P.owns(back, "xmas") and bool(back.data["shop"]["no_ads"]) and back.data["shop"]["skin"] == "candy", "商店資料存檔往返一致")
+	var old := SaveStore.new()
+	old.data.erase("shop")
+	var old_back := SaveStore.new()
+	check(old_back.from_json(old.to_json()) and old_back.data["shop"]["skin"] == "wood" and P.owns(old_back, "wood"), "舊存檔沒有商店欄位會補上預設")
+	for list in [P.IAP, P.THEMES, P.SKINS]:
+		for it in list:
+			check(int(it.get("price_twd", 0)) >= 0 and String(it["name"]) != "", "商品資料完整：%s" % it["id"])
+	for it in P.THEMES + P.SKINS:
+		if it["id"] != "wood":
+			check(int(it["price_gold"]) >= 1500, "主題／造型是大額金幣商品：%s" % it["id"])
+
+
+func _test_scale() -> void:
+	var NS = preload("res://scripts/core/note_scale.gd")
+	var seq := []
+	for k in 28:
+		seq.append(NS.note(k))
+	check(is_equal_approx(seq[0], 1.0) and is_equal_approx(seq[7], 2.0), "第 1 個是 Do、第 8 個是高音 Do")
+	check(is_equal_approx(seq[13], 1.875 * 2.0), "第 14 個是高音 Si（最高）")
+	var up := true
+	for k in 13:
+		up = up and seq[k + 1] > seq[k]
+	check(up, "前 14 個一路往上")
+	var down := true
+	for k in range(13, 25):
+		down = down and seq[k + 1] < seq[k]
+	check(down, "從高音 Si 一路往下")
+	check(is_equal_approx(seq[26], 1.0) and seq[27] > seq[26], "回到 Do 後重新往上")

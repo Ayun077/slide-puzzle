@@ -196,7 +196,15 @@ godot --headless --path . --script res://tests/run_tests.gd
 2. **Play Console 建立遊戲**，啟用 Play 遊戲服務
 3. **產生上傳金鑰**（keystore），在 Google Cloud 建立 OAuth 用戶端，填入金鑰的 SHA-1 指紋（debug 金鑰和正式金鑰的指紋不同，兩個都要加）
 4. **在 Play Console 建立 2 個排行榜**，排序都設定為「分數越大越好」，把 ID 填進 `config/leaderboards.cfg`：
-   - `daily` 每日挑戰（分數 = 剩餘愛心 × 100,000 + (99,999 − 用時毫秒 / 100)）
-   - `stars` 總星數（主線＋推動模式）
+   - `daily` 每日挑戰（分數 = 剩餘愛心 × 1000 + (999 − 用時秒數)）
+   - `total` 總分（主線＋推動模式每關最佳分數加總）
 5. **把自己加入測試人員**，才能在發布前測試登入
 6. 完成 1～5 後告訴我：我安裝 PGS 外掛、接上 `scripts/core/play_games_leaderboard.gd`，再請你在手機上試一次登入與上傳
+
+### 待開發者處理（商店／儲值，2026-11-23 起）
+目前商店是模擬版（`scripts/autoload/Iap.gd`，按購買直接成功、不扣款）。商品與價格在 `scripts/core/products.gd`。要接真的付款：
+1. **Play Console 設定商家帳戶**（付款資料、銀行帳戶、稅務資料）
+2. **建立應用程式內商品**，商品 ID 用 `products.gd` 裡的 id：`starter`、`no_ads`（非消耗型）；`coins_s`、`coins_m`、`coins_l`、`items_pack`（消耗型）；`xmas`、`sakura`、`halloween`、`candy`、`yarn`、`cookie`、`gem`（非消耗型）
+3. **定好最終價格**（目前是台幣暫定價）；正式版會顯示 Google Play 回傳的在地價格
+4. **隱私權政策補上付款相關說明**
+5. 完成後告訴我：我安裝 Google Play Billing 外掛，替換 `Iap.gd` 的 `purchase()`／`restore()`

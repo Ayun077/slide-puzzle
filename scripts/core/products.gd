@@ -1,0 +1,148 @@
+extends RefCounted
+## 商店商品目錄與發放邏輯（純資料，可在無畫面測試中驗證）。
+## 原則（2026-11-23 與開發者討論）：只賣「方便」和「好看」，不賣會讓排行榜分數變高的東西；不做抽獎。
+## - 儲值商品（price_twd）：模擬版直接成功；之後接 Google Play Billing，價格以 Play 回傳的在地價格為準
+## - 大額金幣商品（price_gold）：主題、方塊造型，也可以直接用錢買（price_twd）
+## 存檔欄位 data["shop"]：no_ads、bought（一次性商品）、themes、theme（使用中）、skins、skin（使用中）
+
+## 儲值（花真錢）
+const IAP := [
+	{"id": "starter", "name": "新手禮包", "price_twd": 90, "once": true, "tag": "只能買一次・省 60%",
+		"grant": {"no_ads": true, "gold": 500, "items": {"hint": 5, "undo": 5, "slot": 5}}},
+	{"id": "no_ads", "name": "移除廣告", "price_twd": 150, "once": true, "tag": "",
+		"grant": {"no_ads": true}},
+	{"id": "coins_s", "name": "一小袋金幣", "price_twd": 30, "tag": "", "grant": {"gold": 300}},
+	{"id": "coins_m", "name": "一大袋金幣", "price_twd": 90, "tag": "", "grant": {"gold": 1000}},
+	{"id": "coins_l", "name": "一箱金幣", "price_twd": 190, "tag": "最划算", "grant": {"gold": 2500}},
+	{"id": "items_pack", "name": "道具包", "price_twd": 60, "tag": "", "grant": {"items": {"hint": 10, "undo": 10, "slot": 10}}},
+]
+
+## 小屋主題：換掉屋內牆面與屋外景色，加上應景裝飾（家具照舊擺著）
+const THEMES := [
+	{"id": "xmas", "name": "聖誕雪夜", "desc": "雪地、雪人、聖誕樹與禮物", "price_gold": 2500, "price_twd": 90},
+	{"id": "sakura", "name": "櫻花春日", "desc": "粉色壁紙、櫻花樹、飄落的花瓣", "price_gold": 2000, "price_twd": 60},
+	{"id": "halloween", "name": "萬聖節之夜", "desc": "南瓜燈、蝙蝠、飄來飄去的小幽靈", "price_gold": 2000, "price_twd": 60},
+]
+
+## 方塊造型：只換外觀，顏色與玩法不變
+const SKINS := [
+	{"id": "wood", "name": "木頭積木", "desc": "預設造型", "price_gold": 0, "price_twd": 0},
+	{"id": "candy", "name": "糖果", "desc": "圓潤亮晶晶，帶斜條紋", "price_gold": 1500, "price_twd": 60},
+	{"id": "yarn", "name": "毛線", "desc": "針織紋路，毛茸茸", "price_gold": 1500, "price_twd": 60},
+	{"id": "cookie", "name": "糖霜餅乾", "desc": "烤餅乾加上彩色糖霜與糖珠", "price_gold": 2000, "price_twd": 60},
+	{"id": "gem", "name": "寶石", "desc": "切面寶石，會閃光", "price_gold": 3000, "price_twd": 90},
+]
+
+
+static func default_shop() -> Dictionary:
+	return {"no_ads": false, "bought": [], "themes": [], "theme": "", "skins": ["wood"], "skin": "wood"}
+
+
+static func find(id: String) -> Dictionary:
+	for list in [IAP, THEMES, SKINS]:
+		for p in list:
+			if p["id"] == id:
+				return p
+	return {}
+
+
+static func kind_of(id: String) -> String:
+	for p in THEMES:
+		if p["id"] == id:
+			return "theme"
+	for p in SKINS:
+		if p["id"] == id:
+			return "skin"
+	return "iap"
+
+
+static func shop(store) -> Dictionary:
+	if not store.data.get("shop") is Dictionary:
+		store.data["shop"] = default_shop()
+	return store.data["shop"]
+
+
+static func owns(store, id: String) -> bool:
+	var sh := shop(store)
+	match kind_of(id):
+		"theme":
+			return id in sh["themes"]
+		"skin":
+			return id in sh["skins"]
+	return id in sh["bought"]
+
+
+## 這個商品現在還能買嗎（一次性商品買過就不行；移除廣告已生效時新手禮包仍可買）
+static func can_buy(store, id: String) -> bool:
+	var p := find(id)
+	if p.is_empty():
+		return false
+	if kind_of(id) != "iap":
+		return not owns(store, id)
+	if bool(p.get("once", false)) and owns(store, id):
+		return false
+	if id == "no_ads" and bool(shop(store)["no_ads"]):
+		return false
+	return true
+
+
+## 付款成功後發放（儲值或用錢買主題／造型都走這裡）
+static func grant(store, id: String) -> bool:
+	if not can_buy(store, id):
+		return false
+	var sh := shop(store)
+	match kind_of(id):
+		"theme":
+			sh["themes"].append(id)
+			return true
+		"skin":
+			sh["skins"].append(id)
+			return true
+	var p := find(id)
+	var g: Dictionary = p["grant"]
+	if bool(g.get("no_ads", false)):
+		sh["no_ads"] = true
+	if g.has("gold"):
+		store.add_gold(int(g["gold"]))
+	var items: Dictionary = g.get("items", {})
+	for it in items:
+		store.add_item(it, int(items[it]))
+	if bool(p.get("once", false)):
+		sh["bought"].append(id)
+	return true
+
+
+## 用金幣買主題／造型
+static func buy_with_gold(store, id: String) -> bool:
+	var p := find(id)
+	if p.is_empty() or kind_of(id) == "iap" or owns(store, id):
+		return false
+	var price := int(p["price_gold"])
+	if store.gold() < price:
+		return false
+	store.data["gold"] = store.gold() - price
+	return grant(store, id)
+
+
+## 換上主題／造型（必須已擁有；主題傳 "" 代表原本的樣子）
+static func equip(store, id: String) -> bool:
+	var sh := shop(store)
+	if id == "":
+		sh["theme"] = ""
+		return true
+	if not owns(store, id):
+		return false
+	match kind_of(id):
+		"theme":
+			sh["theme"] = id
+		"skin":
+			sh["skin"] = id
+		_:
+			return false
+	return true
+
+
+## 恢復購買：模擬版沒有伺服器，回傳已擁有的永久商品數
+static func restore(store) -> int:
+	var sh := shop(store)
+	return sh["bought"].size() + sh["themes"].size() + sh["skins"].size() - 1

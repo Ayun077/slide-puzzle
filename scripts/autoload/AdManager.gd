@@ -45,8 +45,8 @@ func show_rewarded(placement: String, on_reward: Callable) -> void:
 
 
 func show_interstitial() -> void:
-	if _busy or instant:
-		return
+	if _busy or instant or bool(SaveData.store.data["shop"].get("no_ads", false)):
+		return  # 買了「移除廣告」就不播插頁廣告（看廣告換獎勵仍可自己選）
 	_busy = true
 	print("[Ad] interstitial")
 	await _play_mock("interstitial")

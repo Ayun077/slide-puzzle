@@ -187,6 +187,46 @@ func _run_all() -> void:
 	await _frames(6)
 	await _shot("c4b_campsite")
 	menu.show_cabin("in")
+	# 商店與主題、方塊造型
+	const Products = preload("res://scripts/core/products.gd")
+	SaveData.store.data["shop"] = Products.default_shop()
+	SaveData.store.data["gold"] = 2600
+	menu.show_store()
+	await _frames(6)
+	await _shot("s1_store_top")
+	Products.grant(SaveData.store, "xmas")
+	Products.grant(SaveData.store, "candy")
+	Products.equip(SaveData.store, "candy")
+	menu.show_store()
+	await _frames(4)
+	var sc: ScrollContainer = menu._content.get_child(menu._content.get_child_count() - 1)
+	sc.scroll_vertical = 1250
+	await _frames(6)
+	await _shot("s2_store_goods")
+	sc.scroll_vertical = 2400
+	await _frames(6)
+	await _shot("s3_store_skins")
+	for th in ["xmas", "sakura", "halloween"]:
+		Products.grant(SaveData.store, th)
+		Products.equip(SaveData.store, th)
+		menu.show_cabin("in")
+		await _frames(30)
+		await _shot("s4_theme_%s_in" % th)
+		menu.show_cabin("out")
+		await _frames(30)
+		await _shot("s4_theme_%s_out" % th)
+	for sk in ["candy", "yarn", "cookie", "gem"]:
+		Products.grant(SaveData.store, sk)
+		Products.equip(SaveData.store, sk)
+		Session.proto = "a"
+		Session.level = 12
+		SaveData.store.data["attempts"] = {"date": "", "used": {}, "bonus": {}}
+		var gs = await _new_view("res://scenes/game_a.tscn")
+		await _frames(6)
+		await _shot("s5_skin_%s" % sk)
+	SaveData.store.data["shop"] = Products.default_shop()
+	menu = await _new_view("res://scenes/main_menu.tscn")
+	menu.show_cabin("in")
 	SaveData.store.data["stickers"] = ["first_clear", "clear_10", "stars_10", "daily_1", "artist", "cabin_5"]
 	menu.show_gallery()
 	await _frames(6)

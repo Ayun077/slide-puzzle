@@ -207,6 +207,7 @@ func _on_attempt_reward() -> void:
 
 func start() -> void:
 	Sfx.reset_climb()
+	ABoardView.skin = String(SaveData.store.data["shop"].get("skin", "wood"))
 	if _overlay:
 		_overlay.queue_free()
 		_overlay = null

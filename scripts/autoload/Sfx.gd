@@ -9,9 +9,7 @@ const VOICES := 8
 ## 方塊溜出的音色（設定裡可選）。2026-11-23 開發者覺得原本的木頭聲不夠悅耳，做四種讓他試聽。
 const SLIDE_STYLES := ["marimba", "kalimba", "bubble", "wood"]
 const SLIDE_NAMES := {"marimba": "木琴", "kalimba": "拇指琴", "bubble": "泡泡", "wood": "木頭（原本）"}
-## 大調音階 Do Re Mi Fa Sol La Si（純律比例）：每滑出一個方塊往上一個音，
-## 到 Si 之後回到 Do 重新循環（2026-11-23 開發者指定）。每關開始從 Do 起。
-const SCALE := [1.0, 1.125, 1.25, 1.3333, 1.5, 1.6667, 1.875]
+const NoteScale = preload("res://scripts/core/note_scale.gd")  # Do～Si 兩個八度來回
 
 var _climb := 0  # 這一關目前爬到第幾個音
 
@@ -127,7 +125,7 @@ func reset_climb() -> void:
 func play_slide() -> void:
 	var style := slide_style()
 	_ensure_style(style)
-	play("slide_" + style, SCALE[_climb % SCALE.size()])
+	play("slide_" + style, NoteScale.note(_climb))
 	_climb += 1
 
 
@@ -136,11 +134,11 @@ func slide_style() -> String:
 	return st if st in SLIDE_STYLES else SLIDE_STYLES[0]
 
 
-## 試聽某種音色：Do Re Mi Fa Sol La Si 再回到 Do
+## 試聽某種音色：完整來回一趟（上兩個八度再下來）
 func preview_slide(style: String) -> void:
 	_ensure_style(style)
-	for k in 8:
-		get_tree().create_timer(0.14 * k).timeout.connect(_play_raw.bind("slide_" + style, SCALE[k % SCALE.size()]))
+	for k in NoteScale.round_trip() + 1:
+		get_tree().create_timer(0.11 * k).timeout.connect(_play_raw.bind("slide_" + style, NoteScale.note(k)))
 
 
 func _play_raw(name: String, pitch: float) -> void:

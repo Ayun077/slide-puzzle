@@ -1,0 +1,367 @@
+extends RefCounted
+## 商店頁（模擬版儲值）。由主選單建立：StorePage.new(menu).show()
+## 版面：新手禮包 → 移除廣告 → 金幣 → 道具包 → 小屋主題 → 方塊造型 → 恢復購買／說明
+
+const Ui = preload("res://scripts/ui/ui.gd")
+const Products = preload("res://scripts/core/products.gd")
+const Scoring = preload("res://scripts/core/scoring.gd")
+const CabinView = preload("res://scripts/ui/cabin_view.gd")
+const SkinPreview = preload("res://scripts/ui/skin_preview.gd")
+const ABoardView = preload("res://scripts/ui/a_board_view.gd")
+
+var m  # 主選單
+var _list: VBoxContainer
+var _scroll_y := 0
+
+
+func _init(menu) -> void:
+	m = menu
+
+
+func show() -> void:
+	var keep := _scroll_y
+	m._clear()
+	m._content.add_theme_constant_override("separation", 14)
+	var top := HBoxContainer.new()
+	var back := Ui.button(tr("‹ 返回"), Vector2(150, 76))
+	back.pressed.connect(m.show_main)
+	top.add_child(back)
+	var t := Ui.label(tr("商店"), 34)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(t)
+	top.add_child(m._coin_badge())
+	m._content.add_child(top)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.get_v_scroll_bar().value_changed.connect(func(v: float): _scroll_y = int(v))
+	m._content.add_child(scroll)
+	_list = VBoxContainer.new()
+	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_list.add_theme_constant_override("separation", 16)
+	scroll.add_child(_list)
+	var st = SaveData.store
+	if Products.can_buy(st, "starter"):
+		_list.add_child(_starter_card())
+	if Products.can_buy(st, "no_ads"):
+		_list.add_child(_wide_card("no_ads", tr("拿掉關卡之間的插頁廣告；想要獎勵時仍可自己選擇看廣告"), "noads"))
+	_section(tr("金幣"))
+	var coins := HBoxContainer.new()
+	coins.add_theme_constant_override("separation", 12)
+	for id in ["coins_s", "coins_m", "coins_l"]:
+		coins.add_child(_coin_card(id))
+	_list.add_child(coins)
+	_list.add_child(_wide_card("items_pack", tr("提示、撤銷、暫存 +1 各 10 個"), "items"))
+	_section(tr("小屋主題"), tr("大額金幣也能買"))
+	for p in Products.THEMES:
+		_list.add_child(_goods_card(p, "theme"))
+	_section(tr("方塊造型"), tr("只換外觀，玩法不變"))
+	for p in Products.SKINS:
+		_list.add_child(_goods_card(p, "skin"))
+	var restore := Ui.button(tr("恢復購買"), Vector2(0, 70))
+	restore.pressed.connect(_restore)
+	_list.add_child(restore)
+	var note := Ui.label(tr("測試版：付款是模擬的，不會真的扣款。\n正式版透過 Google Play 付款，數位商品購買後無法退款。"), 18, Ui.DIM)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_list.add_child(note)
+	if keep > 0:
+		(func(): scroll.scroll_vertical = keep).call_deferred()
+
+
+func _section(title: String, sub: String = "") -> void:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	h.add_child(Ui.label(title, 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+	if sub != "":
+		var s := Ui.label(sub, 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
+		s.size_flags_vertical = Control.SIZE_SHRINK_END
+		h.add_child(s)
+	_list.add_child(h)
+
+
+func _card(color: Color = Ui.PANEL) -> PanelContainer:
+	var c := PanelContainer.new()
+	var cs := Ui.card_style(color, 22)
+	cs.set_content_margin_all(16)
+	c.add_theme_stylebox_override("panel", cs)
+	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return c
+
+
+func _icon(kind: String, px: float) -> Control:
+	var ic: Control = load("res://scripts/ui/icon_view.gd").new()
+	ic.kind = kind
+	ic.custom_minimum_size = Vector2(px, px)
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return ic
+
+
+func _price_btn(id: String, wide: bool = true) -> Button:
+	var b := Ui.button(Iap.price_label(id), Vector2(0 if wide else 150, 64), Ui.ACCENT)
+	b.add_theme_font_size_override("font_size", 24)
+	b.pressed.connect(_confirm_money.bind(id))
+	return b
+
+
+# ---------- 新手禮包（主打） ----------
+
+func _starter_card() -> Control:
+	var p := Products.find("starter")
+	var c := _card(Color("#fde7cf"))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	c.add_child(v)
+	var h := HBoxContainer.new()
+	var t := Ui.label(tr(p["name"]), 32, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(t)
+	h.add_child(_tag(tr(p["tag"]), Ui.DANGER))
+	v.add_child(h)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 18)
+	for spec in [["noads", tr("免插頁廣告")], ["coin", "500"], ["bulb", "×5"], ["undo", "×5"], ["slot", "×5"]]:
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 2)
+		col.add_child(_mini_icon(spec[0]))
+		col.add_child(Ui.label(spec[1], 18, Ui.TEXT))
+		row.add_child(col)
+	v.add_child(row)
+	v.add_child(_price_btn("starter"))
+	return c
+
+
+func _mini_icon(kind: String) -> Control:
+	var cc := CenterContainer.new()
+	cc.custom_minimum_size = Vector2(64, 52)
+	if kind == "coin":
+		cc.add_child(_icon("coin", 48))
+		return cc
+	# 其他用圓形小徽章＋短字
+	var text: String = {"bulb": tr("提示"), "undo": tr("撤銷"), "slot": "+1", "noads": "AD", "items": tr("道具")}[kind]
+	var col: Color = {"bulb": Ui.PALETTE[2], "undo": Ui.PALETTE[4], "slot": Ui.PALETTE[3], "noads": Ui.DANGER, "items": Ui.GOOD}[kind]
+	var l := Ui.label(text, 18, Color("#fffaf0"))
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = col
+	sb.set_corner_radius_all(24)
+	sb.border_color = col.darkened(0.25)
+	sb.set_border_width_all(2)
+	l.add_theme_stylebox_override("normal", sb)
+	l.custom_minimum_size = Vector2(50, 50)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if kind == "noads":
+		var slash := ColorRect.new()
+		slash.color = Color("#fffaf0")
+		slash.size = Vector2(46, 4)
+		slash.position = Vector2(2, 23)
+		slash.rotation = -0.7
+		slash.pivot_offset = Vector2(23, 2)
+		l.add_child(slash)
+	cc.add_child(l)
+	return cc
+
+
+func _tag(text: String, col: Color) -> Control:
+	var l := Ui.label(text, 18, Color("#fffaf0"))
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = col
+	sb.set_corner_radius_all(14)
+	sb.content_margin_left = 10
+	sb.content_margin_right = 10
+	sb.content_margin_top = 2
+	sb.content_margin_bottom = 2
+	l.add_theme_stylebox_override("normal", sb)
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return l
+
+
+# ---------- 橫向卡片：移除廣告、道具包 ----------
+
+func _wide_card(id: String, desc: String, icon: String) -> Control:
+	var p := Products.find(id)
+	var c := _card()
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 14)
+	c.add_child(h)
+	h.add_child(_mini_icon(icon))
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_child(Ui.label(tr(p["name"]), 26, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+	var d := Ui.label(desc, 18, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(d)
+	h.add_child(v)
+	var b := _price_btn(id, false)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(b)
+	return c
+
+
+# ---------- 金幣三張 ----------
+
+func _coin_card(id: String) -> Control:
+	var p := Products.find(id)
+	var c := _card(Color("#fff3d6") if id == "coins_l" else Ui.PANEL)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	c.add_child(v)
+	var tag := String(p.get("tag", ""))
+	v.add_child(_tag(tr(tag), Ui.GOOD) if tag != "" else Ui.label(" ", 18))
+	var pile := CenterContainer.new()
+	pile.custom_minimum_size = Vector2(0, 70)
+	var stack := Control.new()
+	var n: int = {"coins_s": 1, "coins_m": 2, "coins_l": 3}[id]
+	stack.custom_minimum_size = Vector2(44 + (n - 1) * 22, 60)
+	for k in n:
+		var ic := _icon("coin", 44)
+		ic.position = Vector2(k * 22, 14 - (k % 2) * 12)
+		stack.add_child(ic)
+	pile.add_child(stack)
+	v.add_child(pile)
+	v.add_child(Ui.label(Scoring.comma(int(p["grant"]["gold"])), 28, Ui.TEXT))
+	v.add_child(Ui.label(tr(p["name"]), 18, Ui.DIM))
+	v.add_child(_price_btn(id))
+	return c
+
+
+# ---------- 主題／造型 ----------
+
+func _goods_card(p: Dictionary, kind: String) -> Control:
+	var id := String(p["id"])
+	var st = SaveData.store
+	var owned := Products.owns(st, id)
+	var sh := Products.shop(st)
+	var using: bool = (sh["theme"] == id) if kind == "theme" else (sh["skin"] == id)
+	var c := _card(Color("#eef6e8") if using else Ui.PANEL)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 14)
+	c.add_child(h)
+	var frame := PanelContainer.new()
+	var fs := Ui.card_style(Ui.WOOD_DARK if kind == "theme" else Color("#f3e6cf"), 14)
+	fs.set_content_margin_all(4)
+	frame.add_theme_stylebox_override("panel", fs)
+	if kind == "theme":
+		var prev: Control = CabinView.new()
+		prev.area = "out"
+		prev.cabin_theme = id
+		prev.owned = ["tent", "campfire", "fence"]
+		prev.custom_minimum_size = Vector2(230, 140)
+		prev.clip_contents = true
+		frame.add_child(prev)
+	else:
+		var sp: Control = SkinPreview.new()
+		sp.skin = id
+		sp.custom_minimum_size = Vector2(230, 110)
+		frame.add_child(sp)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(frame)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 6)
+	h.add_child(v)
+	v.add_child(Ui.label(tr(p["name"]), 26, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+	var d := Ui.label(tr(p["desc"]), 18, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(d)
+	if owned:
+		var b := Ui.button(tr("使用中") if using else tr("換上"), Vector2(0, 60), Ui.GOOD if using else Ui.ACCENT)
+		b.add_theme_font_size_override("font_size", 22)
+		b.disabled = using
+		b.pressed.connect(_equip.bind(id))
+		v.add_child(b)
+		if kind == "theme" and using:
+			var off := Ui.button(tr("換回原本的樣子"), Vector2(0, 52))
+			off.add_theme_font_size_override("font_size", 20)
+			off.pressed.connect(_equip.bind(""))
+			v.add_child(off)
+	else:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		var price := int(p["price_gold"])
+		var gb := Ui.button("%s %s" % [Scoring.comma(price), tr("金幣")], Vector2(0, 60), Ui.PALETTE[2] if st.gold() >= price else Ui.PANEL)
+		gb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		gb.add_theme_font_size_override("font_size", 20)
+		gb.pressed.connect(_confirm_gold.bind(id))
+		row.add_child(gb)
+		var mb := Ui.button(Iap.price_label(id), Vector2(0, 60), Ui.ACCENT)
+		mb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		mb.add_theme_font_size_override("font_size", 20)
+		mb.pressed.connect(_confirm_money.bind(id))
+		row.add_child(mb)
+		v.add_child(row)
+	return c
+
+
+# ---------- 動作 ----------
+
+var _dlg: Control
+
+
+func _close_dialog() -> void:
+	if is_instance_valid(_dlg):
+		_dlg.queue_free()
+	_dlg = null
+
+
+func _confirm_money(id: String) -> void:
+	var p := Products.find(id)
+	_close_dialog()
+	_dlg = Ui.overlay(m, tr("確認購買"), tr("「%s」　%s\n（測試版：模擬付款，不會扣款）") % [tr(p["name"]), Iap.price_label(id)], Ui.TEXT,
+		[[tr("購買"), _do_money.bind(id), Ui.ACCENT], [tr("取消"), _close_dialog]])
+
+
+func _do_money(id: String) -> void:
+	_close_dialog()
+	Iap.purchase(id, _after_buy.bind(id))
+
+
+func _confirm_gold(id: String) -> void:
+	var p := Products.find(id)
+	var price := int(p["price_gold"])
+	_close_dialog()
+	if SaveData.store.gold() < price:
+		Ui.toast(m, tr("金幣不夠，還差 %s") % Scoring.comma(price - SaveData.store.gold()))
+		return
+	_dlg = Ui.overlay(m, tr("用金幣購買"), tr("花 %s 金幣買「%s」？") % [Scoring.comma(price), tr(p["name"])], Ui.TEXT,
+		[[tr("購買"), _do_gold.bind(id), Ui.PALETTE[2]], [tr("取消"), _close_dialog]])
+
+
+func _do_gold(id: String) -> void:
+	_close_dialog()
+	var ok := Products.buy_with_gold(SaveData.store, id)
+	if ok:
+		SaveData.save_data()
+	_after_buy(ok, id)
+
+
+func _after_buy(ok: bool, id: String) -> void:
+	if not is_instance_valid(m):
+		return
+	if not ok:
+		Ui.toast(m, tr("購買沒有完成"))
+		return
+	Sfx.play("win")
+	var kind := Products.kind_of(id)
+	if kind != "iap":
+		Products.equip(SaveData.store, id)  # 買了就直接換上
+		_apply_skin()
+		SaveData.save_data()
+	show()
+	Ui.toast(m, tr("購買完成：「%s」") % tr(Products.find(id)["name"]))
+	m.check_stickers()
+
+
+func _equip(id: String) -> void:
+	Products.equip(SaveData.store, id)
+	_apply_skin()
+	SaveData.save_data()
+	show()
+
+
+func _apply_skin() -> void:
+	ABoardView.skin = String(Products.shop(SaveData.store)["skin"])
+
+
+func _restore() -> void:
+	var n := Iap.restore()
+	Ui.toast(m, tr("已恢復 %d 項購買") % maxi(0, n))
