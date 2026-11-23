@@ -242,8 +242,13 @@ static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float =
 		var swing := sin(wp) * sgn if moving else (sin(t * 5.2) * sgn * 0.5 if dancing else 0.0)
 		var hip := Vector2(b.x + (k * 0.44 - 0.22) * s, b.y - s * 1.3)
 		var foot := Vector2(hip.x + face * swing * s * 0.4, c.y - s * 0.12 - maxf(0.0, swing) * s * 0.22)
-		ci.draw_line(hip, foot, legs.darkened(0.08 * k), s * 0.34)
-		ci.draw_rect(Rect2(Vector2(foot.x - s * 0.2 + face * s * 0.06, foot.y - s * 0.14), Vector2(s * 0.46, s * 0.26)), Color("#5a3b22"))
+		var lc := legs.darkened(0.08 * k)
+		ci.draw_line(hip, foot, INK, s * 0.42)
+		ci.draw_line(hip, foot, lc, s * 0.3)
+		ci.draw_circle(foot, s * 0.15, lc)
+		var shoe := foot + Vector2(face * s * 0.08, s * 0.02)
+		_ell(ci, shoe, Vector2(s * 0.27, s * 0.15), Color("#6b4428") if k == 0 else Color("#5a3820"))
+		ci.draw_line(shoe + Vector2(-s * 0.14, -s * 0.06), shoe + Vector2(s * 0.12, -s * 0.06), Color(1, 1, 1, 0.25), maxf(1.0, s * 0.04))
 	# 女生版：長頭髮垂在背後（畫在身體前面＝在身體後面）
 	if girl:
 		_long_hair(ci, b + Vector2(0, -s * 3.05), s, face, hair)
@@ -258,8 +263,12 @@ static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float =
 	_arms(ci, torso, s, t, face, moving, dancing, wp, shirt, skin)
 	if outfit == "":
 		# 圍巾（原本的樣子才有）
-		ci.draw_rect(Rect2(torso.position + Vector2(-s * 0.08, -s * 0.12), Vector2(torso.size.x + s * 0.16, s * 0.3)), scarf)
-		ci.draw_rect(Rect2(torso.position + Vector2(torso.size.x * (0.2 if face > 0 else 0.6), s * 0.1), Vector2(s * 0.24, s * 0.55)), scarf.darkened(0.1))
+		var tail := Rect2(torso.position + Vector2(torso.size.x * (0.22 if face > 0 else 0.56), s * 0.08), Vector2(s * 0.24, s * 0.55))
+		ci.draw_rect(tail, scarf.darkened(0.1))
+		ci.draw_rect(tail, INK, false, maxf(1.0, s * 0.05))
+		for k in 2:
+			ci.draw_line(Vector2(tail.position.x + s * 0.05 + k * s * 0.12, tail.end.y), Vector2(tail.position.x + s * 0.05 + k * s * 0.12, tail.end.y + s * 0.1), scarf.darkened(0.1), maxf(1.5, s * 0.06))
+		_ell(ci, torso.position + Vector2(torso.size.x * 0.5, s * 0.02), Vector2(torso.size.x * 0.5 + s * 0.06, s * 0.17), scarf)
 	# 頭
 	var h := b + Vector2(0, -s * 3.05)
 	if outfit == "hoodie":  # 帽 T 的帽子攤在肩膀上（不畫外框，避免脖子出現一圈）
@@ -293,8 +302,8 @@ static func _pinafore(ci: CanvasItem, torso: Rect2, s: float, shirt: Color, skir
 	var w := torso.size.x
 	var hh := torso.size.y
 	var lw := maxf(1.5, s * 0.08)
-	ci.draw_rect(torso, shirt)
-	ci.draw_rect(torso, INK, false, lw)
+	_body_fill(ci, torso, s, shirt)
+	_body_line(ci, torso, s)
 	var sk := PackedVector2Array([Vector2(x0 + w * 0.05, y0 + hh * 0.45), Vector2(x0 + w * 0.95, y0 + hh * 0.45),
 		Vector2(x0 + w + s * 0.28, y0 + hh + s * 0.35), Vector2(x0 - s * 0.28, y0 + hh + s * 0.35)])
 	ci.draw_colored_polygon(sk, skirt)
@@ -308,19 +317,57 @@ static func _pinafore(ci: CanvasItem, torso: Rect2, s: float, shirt: Color, skir
 
 
 static func _overalls(ci: CanvasItem, torso: Rect2, s: float, shirt: Color, pants: Color) -> void:
-	ci.draw_rect(torso, shirt)
-	ci.draw_rect(Rect2(torso.position + Vector2(0, torso.size.y * 0.5), Vector2(torso.size.x, torso.size.y * 0.5)), pants)
+	_body_fill(ci, torso, s, shirt)
+	# 下半身（褲子）：跟著身體輪廓往下收
+	var x0 := torso.position.x
+	var x1 := torso.end.x
+	var ym := torso.position.y + torso.size.y * 0.5
+	ci.draw_colored_polygon(PackedVector2Array([Vector2(x0 + s * 0.02, ym), Vector2(x1 - s * 0.02, ym),
+		Vector2(x1 - s * 0.05, torso.end.y), Vector2(x0 + s * 0.05, torso.end.y)]), pants)
+	ci.draw_rect(Rect2(Vector2(x0 + torso.size.x * 0.3, ym - s * 0.22), Vector2(torso.size.x * 0.4, s * 0.26)), pants)  # 胸前口袋布
+	ci.draw_rect(Rect2(Vector2(x0 + torso.size.x * 0.38, ym - s * 0.14), Vector2(torso.size.x * 0.24, s * 0.14)), pants.darkened(0.12))
 	ci.draw_line(torso.position + Vector2(s * 0.25, 0), torso.position + Vector2(s * 0.25, torso.size.y * 0.55), pants, s * 0.14)
 	ci.draw_line(torso.position + Vector2(s * 0.85, 0), torso.position + Vector2(s * 0.85, torso.size.y * 0.55), pants, s * 0.14)
 	ci.draw_circle(torso.position + Vector2(s * 0.25, torso.size.y * 0.52), s * 0.07, Color("#f5c84c"))
 	ci.draw_circle(torso.position + Vector2(s * 0.85, torso.size.y * 0.52), s * 0.07, Color("#f5c84c"))
-	ci.draw_rect(torso, INK, false, maxf(1.5, s * 0.08))
+	_body_line(ci, torso, s)
+
+
+## 身體輪廓：圓肩、腰部稍微收（2026-11-24 取代原本的方塊）
+static func _body_poly(torso: Rect2, s: float) -> PackedVector2Array:
+	var r := s * 0.3
+	var x0 := torso.position.x
+	var x1 := torso.end.x
+	var y0 := torso.position.y
+	var y1 := torso.end.y
+	var pts := PackedVector2Array()
+	for k in 7:  # 左肩
+		var a := PI + k * (PI * 0.5) / 6.0
+		pts.append(Vector2(x0 + r, y0 + r) + Vector2(cos(a), sin(a)) * r)
+	for k in 7:  # 右肩
+		var a := PI * 1.5 + k * (PI * 0.5) / 6.0
+		pts.append(Vector2(x1 - r, y0 + r) + Vector2(cos(a), sin(a)) * r)
+	pts.append(Vector2(x1 - s * 0.05, y1))
+	pts.append(Vector2(x0 + s * 0.05, y1))
+	return pts
+
+
+static func _body_fill(ci: CanvasItem, torso: Rect2, s: float, col: Color) -> void:
+	ci.draw_colored_polygon(_body_poly(torso, s), col)
+	# 背光那一側淡淡的陰影
+	ci.draw_rect(Rect2(torso.end.x - s * 0.2, torso.position.y + s * 0.3, s * 0.15, torso.size.y - s * 0.3), Color(0, 0, 0, 0.06))
+
+
+static func _body_line(ci: CanvasItem, torso: Rect2, s: float) -> void:
+	var pts := _body_poly(torso, s)
+	pts.append(pts[0])
+	ci.draw_polyline(pts, INK, maxf(1.5, s * 0.08), true)
 
 
 ## 手：走路擺動；跳舞時舉起來揮（袖子顏色＝上衣）
 static func _arms(ci: CanvasItem, torso: Rect2, s: float, t: float, face: float, moving: bool, dancing: bool, wp: float, shirt: Color, skin: Color) -> void:
-	var sh_l := torso.position + Vector2(0, s * 0.15)
-	var sh_r := torso.position + Vector2(torso.size.x, s * 0.15)
+	var sh_l := torso.position + Vector2(s * 0.08, s * 0.26)
+	var sh_r := torso.position + Vector2(torso.size.x - s * 0.08, s * 0.26)
 	var hand_l: Vector2
 	var hand_r: Vector2
 	if dancing:
@@ -333,8 +380,15 @@ static func _arms(ci: CanvasItem, torso: Rect2, s: float, t: float, face: float,
 		hand_l = sh_l + Vector2(-s * 0.12 - sw, s * 0.85)
 		hand_r = sh_r + Vector2(s * 0.12 + sw, s * 0.85)
 	for pair in [[sh_l, hand_l], [sh_r, hand_r]]:
-		ci.draw_line(pair[0], pair[1], shirt.darkened(0.08), s * 0.3)
-		ci.draw_circle(pair[1], s * 0.17, skin)
+		var a: Vector2 = pair[0]
+		var hnd: Vector2 = pair[1]
+		var cuff := a.lerp(hnd, 0.82)
+		ci.draw_line(a, cuff, INK, s * 0.38)
+		ci.draw_circle(a, s * 0.19, INK)
+		ci.draw_line(a, cuff, shirt.darkened(0.06), s * 0.28)
+		ci.draw_circle(a, s * 0.14, shirt.darkened(0.06))
+		ci.draw_circle(hnd, s * 0.17, INK)
+		ci.draw_circle(hnd, s * 0.13, skin)
 
 
 ## 頭：頭髮、臉、表情、頭飾、臉飾
@@ -354,7 +408,12 @@ static func _head(ci: CanvasItem, h: Vector2, s: float, t: float, c: Vector2, fa
 		back.append(hc + Vector2(cos(a) * s * 0.76, sin(a) * s * 0.78))
 	ci.draw_colored_polygon(back, hair)
 	ci.draw_polyline(back, INK, maxf(1.5, s * 0.06), true)
-	ci.draw_circle(h + Vector2(face * s * 0.06, 0), s * 0.66, skin)
+	var fc := h + Vector2(face * s * 0.06, 0)
+	for k in [-1, 1]:  # 耳朵
+		ci.draw_circle(fc + Vector2(k * s * 0.64, s * 0.08), s * 0.16, INK)
+		ci.draw_circle(fc + Vector2(k * s * 0.64, s * 0.08), s * 0.11, skin.darkened(0.05))
+	ci.draw_circle(fc, s * 0.7, INK)
+	ci.draw_circle(fc, s * 0.65, skin)
 	# 眼睛、腮紅、嘴
 	var blink := fmod(t + c.x * 0.01, 3.9) < 0.12
 	for k in [-1, 1]:
@@ -362,11 +421,13 @@ static func _head(ci: CanvasItem, h: Vector2, s: float, t: float, c: Vector2, fa
 		if blink:
 			ci.draw_line(e - Vector2(s * 0.07, 0), e + Vector2(s * 0.07, 0), INK, 2)
 		else:
-			ci.draw_circle(e, s * 0.08, INK)
+			ci.draw_circle(e, s * 0.09, INK)
+			ci.draw_circle(e + Vector2(s * 0.03, -s * 0.03), s * 0.03, Color("#fffaf0"))  # 眼睛亮點
 			if girl:  # 睫毛：眼睛外側往上翹一筆
 				var out := e + Vector2(k * s * 0.07, -s * 0.03)
 				ci.draw_line(out, out + Vector2(k * s * 0.08, -s * 0.07), INK, maxf(1.0, s * 0.04))
 		ci.draw_circle(e + Vector2(0, s * 0.2), s * 0.1, Color(1.0, 0.55, 0.55, 0.35 if not girl else 0.5))
+	ci.draw_circle(h + Vector2(face * s * 0.16, s * 0.13), s * 0.04, skin.darkened(0.18))  # 小鼻子
 	ci.draw_arc(h + Vector2(face * s * 0.12, s * 0.24), s * 0.13, 0.3, PI - 0.3, 8, INK, maxf(1.5, s * 0.06))
 	if head_style != "" and head_style != "beanie":
 		_headwear(ci, h, s, t, face, hair, head_style, girl)
@@ -410,11 +471,11 @@ static func _outfit_body(ci: CanvasItem, style: String, tr_: Rect2, s: float, fa
 	var white := Color("#fffaf0")
 	match style:
 		"hoodie":
-			ci.draw_rect(tr_, shirt)
+			_body_fill(ci, tr_, s, shirt)
 			ci.draw_rect(Rect2(x0 + w * 0.18, y0 + hh * 0.58, w * 0.64, hh * 0.26), shirt.darkened(0.1))
 			for k in [0.38, 0.62]:
 				ci.draw_line(Vector2(x0 + w * k, y0), Vector2(x0 + w * k, y0 + hh * 0.32), white, maxf(1.0, s * 0.05))
-			ci.draw_rect(tr_, INK, false, lw)
+			_body_line(ci, tr_, s)
 		"dress":
 			var skirt := PackedVector2Array([Vector2(x0, y0 + hh * 0.5), Vector2(x0 + w, y0 + hh * 0.5),
 				Vector2(x0 + w + s * 0.35, y0 + hh + s * 0.45), Vector2(x0 - s * 0.35, y0 + hh + s * 0.45)])
@@ -427,13 +488,13 @@ static func _outfit_body(ci: CanvasItem, style: String, tr_: Rect2, s: float, fa
 			for k in [-1, 1]:
 				ci.draw_circle(Vector2(x0 + w * 0.5 + k * s * 0.14, y0 + s * 0.05), s * 0.14, white)
 		"sailor":
-			ci.draw_rect(tr_, shirt)
+			_body_fill(ci, tr_, s, shirt)
 			ci.draw_rect(Rect2(x0, y0 + hh * 0.75, w, hh * 0.25), pants)
 			ci.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x0 + w, y0), Vector2(x0 + w, y0 + hh * 0.22),
 				Vector2(x0 + w * 0.5, y0 + hh * 0.5), Vector2(x0, y0 + hh * 0.22)]), Color("#2f4a7a"))
 			ci.draw_colored_polygon(PackedVector2Array([Vector2(x0 + w * 0.3, y0), Vector2(x0 + w * 0.7, y0), Vector2(x0 + w * 0.5, y0 + hh * 0.32)]), white)
 			_tri(ci, Vector2(x0 + w * 0.36, y0 + hh * 0.42), Vector2(x0 + w * 0.64, y0 + hh * 0.42), Vector2(x0 + w * 0.5, y0 + hh * 0.66), Color("#e5484d"))
-			ci.draw_rect(tr_, INK, false, lw)
+			_body_line(ci, tr_, s)
 		"raincoat":
 			var coat := Rect2(x0 - s * 0.08, y0, w + s * 0.16, hh + s * 0.5)
 			ci.draw_rect(coat, shirt)
@@ -452,32 +513,32 @@ static func _outfit_body(ci: CanvasItem, style: String, tr_: Rect2, s: float, fa
 			ci.draw_rect(Rect2(x0 - face * s * 0.1 + (w * 0.1 if face < 0 else w * 0.7), y0 + hh * 0.46, s * 0.3, hh * 0.32), Color("#f5c84c"))
 			ci.draw_rect(robe, INK, false, lw)
 		"suit":
-			ci.draw_rect(tr_, shirt)
+			_body_fill(ci, tr_, s, shirt)
 			ci.draw_colored_polygon(PackedVector2Array([Vector2(x0 + w * 0.28, y0), Vector2(x0 + w * 0.72, y0), Vector2(x0 + w * 0.5, y0 + hh * 0.55)]), white)
 			ci.draw_colored_polygon(PackedVector2Array([Vector2(x0 + w * 0.44, y0 + hh * 0.06), Vector2(x0 + w * 0.56, y0 + hh * 0.06),
 				Vector2(x0 + w * 0.58, y0 + hh * 0.42), Vector2(x0 + w * 0.5, y0 + hh * 0.52), Vector2(x0 + w * 0.42, y0 + hh * 0.42)]), Color("#d9443f"))
 			for k in 2:
 				ci.draw_circle(Vector2(x0 + w * 0.5, y0 + hh * (0.66 + k * 0.16)), s * 0.05, Color("#c9a227"))
-			ci.draw_rect(tr_, INK, false, lw)
+			_body_line(ci, tr_, s)
 		"chef":
-			ci.draw_rect(tr_, shirt)
+			_body_fill(ci, tr_, s, shirt)
 			ci.draw_rect(Rect2(x0 + w * 0.2, y0 - s * 0.04, w * 0.6, s * 0.18), shirt.darkened(0.06))
 			for row in 3:
 				for col in 2:
 					ci.draw_circle(Vector2(x0 + w * (0.35 + col * 0.3), y0 + hh * (0.3 + row * 0.22)), s * 0.05, Color("#8a8f99"))
-			ci.draw_rect(tr_, INK, false, lw)
+			_body_line(ci, tr_, s)
 		"knight":
-			ci.draw_rect(tr_, shirt)
+			_body_fill(ci, tr_, s, shirt)
 			for k in 3:
 				ci.draw_line(Vector2(x0, y0 + hh * (0.3 + k * 0.22)), Vector2(x0 + w, y0 + hh * (0.3 + k * 0.22)), shirt.darkened(0.18), maxf(1.0, s * 0.05))
 			var em := Vector2(x0 + w * 0.5, y0 + hh * 0.38)
 			ci.draw_colored_polygon(PackedVector2Array([em + Vector2(-s * 0.2, -s * 0.18), em + Vector2(s * 0.2, -s * 0.18), em + Vector2(s * 0.2, s * 0.05), em + Vector2(0, s * 0.25), em + Vector2(-s * 0.2, s * 0.05)]), Color("#e8b84a"))
-			ci.draw_rect(tr_, INK, false, lw)
+			_body_line(ci, tr_, s)
 			for k in [0.0, 1.0]:
 				_ell(ci, Vector2(x0 + w * k, y0 + s * 0.12), Vector2(s * 0.24, s * 0.18), shirt.lightened(0.15))
 		_:
-			ci.draw_rect(tr_, shirt)
-			ci.draw_rect(tr_, INK, false, lw)
+			_body_fill(ci, tr_, s, shirt)
+			_body_line(ci, tr_, s)
 
 
 ## 頭髮頂（沒戴帽子或頭飾不蓋住頭頂時）＋瀏海
