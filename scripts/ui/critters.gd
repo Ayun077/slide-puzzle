@@ -347,11 +347,11 @@ static func _head(ci: CanvasItem, h: Vector2, s: float, t: float, c: Vector2, fa
 	if head_style == "witch":  # 巫師帽的帽簷在頭後面也看得到
 		_ell(ci, h + Vector2(0, -s * 0.42), Vector2(s * 1.05, s * 0.2), Color("#5b3f8c"))
 	# 頭髮在臉的後面：後腦勺露出一點，像短髮（只到耳朵高度，不會在下巴、脖子露出一圈棕色）
-	var hc := h + Vector2(-face * s * 0.12, s * 0.02)
+	var hc := h + Vector2(-face * s * 0.06, s * 0.02)
 	var back := PackedVector2Array()
 	for k in 17:
 		var a := PI * 0.9 + k * (PI * 1.2) / 16.0
-		back.append(hc + Vector2(cos(a), sin(a)) * s * 0.78)
+		back.append(hc + Vector2(cos(a) * s * 0.76, sin(a) * s * 0.78))
 	ci.draw_colored_polygon(back, hair)
 	ci.draw_polyline(back, INK, maxf(1.5, s * 0.06), true)
 	ci.draw_circle(h + Vector2(face * s * 0.06, 0), s * 0.66, skin)
@@ -369,23 +369,26 @@ static func _head(ci: CanvasItem, h: Vector2, s: float, t: float, c: Vector2, fa
 		ci.draw_circle(e + Vector2(0, s * 0.2), s * 0.1, Color(1.0, 0.55, 0.55, 0.35 if not girl else 0.5))
 	ci.draw_arc(h + Vector2(face * s * 0.12, s * 0.24), s * 0.13, 0.3, PI - 0.3, 8, INK, maxf(1.5, s * 0.06))
 	if head_style != "" and head_style != "beanie":
-		_headwear(ci, h, s, t, face, hair, head_style)
+		_headwear(ci, h, s, t, face, hair, head_style, girl)
 		_face_acc(ci, h, s, face, acc)  # 臉飾畫在瀏海、帽簷之上
 		return
 	# 毛線帽＋毛球（原本的頭飾）
+	# 瀏海先畫，帽子蓋在上面，只露出帽緣下的髮尾（2026-11-23 改：原本瀏海是幾顆圓蓋住眼睛）
+	_hair_front(ci, h, s, face, hair, girl, false)
 	var cap := PackedVector2Array()
 	for k in 13:
 		var a := PI + k * PI / 12.0
-		cap.append(h + Vector2(cos(a) * s * 0.72, sin(a) * s * 0.78 - s * 0.12))
+		cap.append(h + Vector2(cos(a) * s * 0.72, sin(a) * s * 0.7 - s * 0.36))
 	ci.draw_colored_polygon(cap, hat)
-	ci.draw_rect(Rect2(h + Vector2(-s * 0.74, -s * 0.28), Vector2(s * 1.48, s * 0.26)), hat.darkened(0.15))
-	for k in 5:
-		var x := h.x - s * 0.6 + k * s * 0.3
-		ci.draw_line(Vector2(x, h.y - s * 0.26), Vector2(x, h.y - s * 0.04), hat.darkened(0.3), 1.5)
-	ci.draw_circle(h + Vector2(0, -s * 0.95), s * 0.2, Color("#fffaf0"))
-	# 瀏海（帽子底下露出來）
-	for k in 3:
-		ci.draw_circle(h + Vector2(face * s * (0.1 + k * 0.17) - s * 0.15, -s * 0.06), s * 0.13, hair)
+	cap.append(cap[0])
+	ci.draw_polyline(cap, INK, maxf(1.5, s * 0.05), true)
+	var band := Rect2(h + Vector2(-s * 0.76, -s * 0.46), Vector2(s * 1.52, s * 0.24))
+	ci.draw_rect(band, hat.darkened(0.15))
+	for k in 6:
+		var x := band.position.x + s * 0.13 + k * s * 0.25
+		ci.draw_line(Vector2(x, band.position.y + 2), Vector2(x, band.end.y - 2), hat.darkened(0.3), 1.5)
+	ci.draw_rect(band, INK, false, maxf(1.5, s * 0.05))
+	ci.draw_circle(h + Vector2(0, -s * 1.08), s * 0.2, Color("#fffaf0"))
 	_face_acc(ci, h, s, face, acc)
 
 
@@ -478,28 +481,48 @@ static func _outfit_body(ci: CanvasItem, style: String, tr_: Rect2, s: float, fa
 
 
 ## 頭髮頂（沒戴帽子或頭飾不蓋住頭頂時）＋瀏海
-static func _hair_top(ci: CanvasItem, h: Vector2, s: float, face: float, hair: Color) -> void:
-	var top := PackedVector2Array()
-	for k in 13:
-		var a := PI + k * PI / 12.0
-		top.append(h + Vector2(cos(a) * s * 0.74, sin(a) * s * 0.76 - s * 0.02))
-	ci.draw_colored_polygon(top, hair)
-	top.append(top[0])
-	ci.draw_polyline(top, INK, maxf(1.5, s * 0.06), true)
-	for k in 3:
-		ci.draw_circle(h + Vector2(face * s * (0.1 + k * 0.17) - s * 0.15, -s * 0.12), s * 0.15, hair)
-
-
-static func _bangs(ci: CanvasItem, h: Vector2, s: float, face: float, hair: Color) -> void:
-	for k in 3:
-		ci.draw_circle(h + Vector2(face * s * (0.1 + k * 0.17) - s * 0.15, -s * 0.06), s * 0.13, hair)
-
-
-static func _headwear(ci: CanvasItem, h: Vector2, s: float, t: float, face: float, hair: Color, style: String) -> void:
-	if style in ["bare", "bunny", "cat", "flower", "bow", "crown"]:
-		_hair_top(ci, h, s, face, hair)
+## 前面的頭髮（2026-11-23 重畫）：top = true 畫整個頭頂（沒戴帽子）；false 只畫帽緣下露出的瀏海
+## 瀏海是一排往下尖的髮束，往臉的方向斜梳、旁分；髮尖停在眉毛上面，不蓋住眼睛
+static func _hair_front(ci: CanvasItem, h: Vector2, s: float, face: float, hair: Color, girl: bool, top: bool) -> void:
+	var lw := maxf(1.5, s * 0.055)
+	var cx := h.x + face * s * 0.04
+	var pts := PackedVector2Array()
+	if top:
+		# 頭頂：從左耳上方繞過頭頂到右耳上方
+		for k in 15:
+			var a := PI * 1.02 + k * (PI * 0.96) / 14.0
+			pts.append(Vector2(cx, h.y - s * 0.06) + Vector2(cos(a) * s * 0.76, sin(a) * s * 0.8))
 	else:
-		_bangs(ci, h, s, face, hair)
+		pts.append(Vector2(cx - s * 0.74, h.y - s * 0.5))
+		pts.append(Vector2(cx + s * 0.74, h.y - s * 0.5))
+	# 右邊鬢角往下，再沿著額頭畫髮尖回到左邊
+	pts.append(Vector2(cx + s * 0.72, h.y + s * 0.05))
+	var n := 5
+	for k in n + 1:
+		var u := 1.0 - float(k) / n  # 1 → 0（右到左）
+		var x := cx + lerpf(-s * 0.62, s * 0.62, u)
+		# 髮尖：往臉的方向斜一點；旁分那一側比較短
+		var tip_y := h.y - s * (0.12 if (u > 0.5) == (face < 0) else 0.2)
+		pts.append(Vector2(x, h.y - s * 0.34))
+		if k < n:
+			var xn := cx + lerpf(-s * 0.62, s * 0.62, u - 1.0 / n)
+			pts.append(Vector2((x + xn) * 0.5 + face * s * 0.07, tip_y))
+	pts.append(Vector2(cx - s * 0.72, h.y + s * 0.05))
+	ci.draw_colored_polygon(pts, hair)
+	pts.append(pts[0])
+	ci.draw_polyline(pts, INK, lw, true)
+	# 頭頂的光澤
+	if top:
+		ci.draw_arc(Vector2(cx - face * s * 0.18, h.y - s * 0.5), s * 0.2, PI * 1.1, PI * 1.6, 6, hair.lightened(0.25), maxf(1.5, s * 0.06))
+	# 女生：臉兩側垂下的髮絲
+	if girl:
+		for k in [-1, 1]:
+			var lc := Vector2(cx + k * s * 0.66, h.y + s * 0.22)
+			_ell(ci, lc, Vector2(s * 0.13, s * 0.42), hair)
+
+
+static func _headwear(ci: CanvasItem, h: Vector2, s: float, t: float, face: float, hair: Color, style: String, girl: bool = false) -> void:
+	_hair_front(ci, h, s, face, hair, girl, style in ["bare", "bunny", "cat", "flower", "bow", "crown"])
 	match style:
 		"bunny":
 			ci.draw_arc(h, s * 0.7, PI + 0.35, TAU - 0.35, 14, Color("#f7b6cc"), s * 0.13)

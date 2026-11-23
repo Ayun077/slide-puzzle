@@ -602,3 +602,21 @@ func _run_critters() -> void:
 	menu._content.add_child(gal)
 	await _frames(4)
 	await _shot("c3_costumes")
+	# 頭髮放大對照：男生／女生 × 毛線帽、不戴帽子、皇冠、草帽、棒球帽
+	menu._clear()
+	var hb := Control.new()
+	hb.custom_minimum_size = Vector2(640, 1100)
+	hb.draw.connect(func():
+		var Cr = load("res://scripts/ui/critters.gd")
+		hb.draw_rect(Rect2(Vector2.ZERO, hb.size), Color("#cfe8b0"))
+		var heads := ["", "bare", "crown", "straw", "cap"]
+		for row in 2:
+			for k in heads.size():
+				var look := {"head": heads[k]}
+				if row == 1:
+					look["body"] = "girl"
+				var c := Vector2(70 + k * 125, 330 + row * 500)
+				Cr.person(hb, c, 42.0, 0.5, 1.0 if k % 2 == 0 else -1.0, false, false, look))
+	menu._content.add_child(hb)
+	await _frames(4)
+	await _shot("c3b_hair")
