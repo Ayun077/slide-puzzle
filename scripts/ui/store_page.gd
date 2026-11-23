@@ -83,9 +83,6 @@ func show() -> void:
 	_section(tr("方塊音色"), tr("方塊溜出去的聲音"))
 	for p in Products.SOUNDS:
 		_list.add_child(_goods_card(p, "sound"))
-	_section(tr("人物時裝"), tr("服裝、頭飾、臉飾可以自由搭配"))
-	for p in Products.COSTUMES:
-		_list.add_child(_goods_card(p, "costume"))
 	var restore := Ui.button(tr("恢復購買"), Vector2(0, 70))
 	restore.pressed.connect(_restore)
 	_list.add_child(restore)
@@ -277,8 +274,6 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 		using = sh[Products.EQUIP_KEY[kind]] == id
 	elif kind == "sound":
 		using = String(st.data["settings"].get("slide_sound", "")) == String(p["style"])
-	elif kind == "costume":
-		using = Products.wearing(st, id)
 	var c := _card(Color("#eef6e8") if using else Ui.PANEL)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 14)
@@ -321,14 +316,6 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 		tp.style = id
 		tp.custom_minimum_size = Vector2(230, 120)
 		frame.add_child(tp)
-	elif kind == "costume":
-		var pc := Control.new()
-		pc.custom_minimum_size = Vector2(230, 140)
-		pc.draw.connect(func():
-			var look: Dictionary = load("res://scripts/ui/forest_pages.gd").my_look()
-			Products.apply_costume(look, id)
-			load("res://scripts/ui/critters.gd").person(pc, Vector2(pc.size.x * 0.5, pc.size.y * 0.94), 24.0, 0.0, 1.0, false, false, look))
-		frame.add_child(pc)
 	elif kind == "sound":
 		var sb := Ui.button(tr("▶ 試聽"), Vector2(230, 100), Color("#fbe0ea"))
 		sb.pressed.connect(func(): Sfx.preview_slide(String(p["style"])))
@@ -371,11 +358,6 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 		b.disabled = using
 		b.pressed.connect(_equip.bind(id))
 		v.add_child(b)
-		if kind == "costume" and using:
-			var off := Ui.button(tr("脫下"), Vector2(0, 52))
-			off.add_theme_font_size_override("font_size", 20)
-			off.pressed.connect(_equip.bind("cos_none:" + String(p["slot"])))
-			v.add_child(off)
 		if kind == "theme" and using:
 			var off := Ui.button(tr("換回原本的樣子"), Vector2(0, 52))
 			off.add_theme_font_size_override("font_size", 20)

@@ -2234,8 +2234,8 @@ func _draw_pets(where: String, y0: float, y1: float, s: float) -> void:
 				Critters.draw(self, "owl", perch, s * 0.8, _t, 1.0, false, glow)
 			continue
 		if kind == "gorilla":
-			# 猩猩不走路：在門口附近原地轉圈跳舞
-			Critters.draw_extra(self, kind, Vector2(w * (0.3 + 0.08 * float(i % 3)), y), s * 1.1, _t, face, false)
+			# 猩猩不走路：在畫面左邊原地轉圈跳舞
+			Critters.draw_extra(self, kind, Vector2(w * (0.1 + 0.04 * float(i % 3)), y), s * 1.1, _t, face, false)  # 2026-11-23 開發者要求移到左邊
 			continue
 		if kind in EXTRA_KINDS:
 			Critters.draw_extra(self, kind, Vector2(x, y), s, _t, face, moving)

@@ -59,7 +59,9 @@ python tools/build_fonts.py   # 有新字就重建字型子集
 - 遊戲名稱：方塊森林／Block Forest（日文 ブロックの森）。兌換碼雜湊的鹽 `slidebit|` 保持不變。
 - 主頁不捲動，所有入口要放在同一頁（商店、通行證、背包同一排三格）；稀有度邊框（普通／稀有／珍貴／傳說）用 `item_icon.gd` 的 `framed`／`got_row`，分級在 `market.gd` 與 `collection.gd` 的 `rarity`。
 - 插頁廣告：`core/ad_rules.gd`（主線第 10 關後每 3 關，過關離開時播；no_ads 不播）。
-- 人物時裝（`Products.COSTUMES`，26 款）：分服裝／頭飾／臉飾三欄各自換上（存檔 `shop.wear`，舊的 `shop.costume` 自動搬到臉飾）；畫法在 `critters.gd` 的 `_outfit_body`／`_headwear`／`_face_acc`。人物頁三欄換裝，商店「人物時裝」區買；分享碼、留言碼用 `sanitize_wear` 只收認得的畫法。截圖 `--critters` 的 `c3_costumes` 是全部時裝一覽。
+- 人物時裝（`Products.COSTUMES`，26 款）：分服裝／頭飾／臉飾三欄各自換上（存檔 `shop.wear`，舊的 `shop.costume` 自動搬到臉飾）；畫法在 `critters.gd` 的 `_outfit_body`／`_headwear`／`_face_acc`。人物頁上方是預覽，下方分頁（服裝／頭飾／臉飾）列出全部時裝，點一下試穿、已擁有的直接換上、沒有的就在人物頁用金幣買（商店不賣時裝）；分享碼、留言碼用 `sanitize_wear` 只收認得的畫法。截圖 `--critters` 的 `c3_costumes` 是全部時裝一覽。
+- 主頁卡片裡的「圖示＋文字」整組置中（`Ui.center_group`；卡片太窄放不下時才退回靠左裁切）。截圖加 `--wide` 可看寬螢幕（1100×1280）。
+- 跳舞猩猩固定在主頁橫幅／屋外的左邊。
 - 寵物在小屋裡統一放大 1.5 倍（`cabin_view.gd` 的 `PET_SCALE`），仍比人物小；柴犬、小老虎 2026-11-23 改過外觀。
 - 釣魚每天免費 5 次；魚餌只從森林探險掉落，不能交易。
 - 森林探險每天 2 趟（第二趟地圖種子是「日期#2」）；季節祭典只在祭典期間出現在主頁、獨立一行。

@@ -31,7 +31,7 @@ func _new_view(scene_path: String) -> Node:
 		_sv.queue_free()
 		await get_tree().process_frame
 	_sv = SubViewport.new()
-	_sv.size = SIZE
+	_sv.size = Vector2i(1100, 1280) if "--wide" in OS.get_cmdline_user_args() else SIZE  # --wide：寬螢幕（平板、電腦視窗）
 	_sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_sv.transparent_bg = false
 	add_child(_sv)
@@ -513,7 +513,23 @@ func _run_items() -> void:
 ## 動物一覽（和人物比大小）、沙漠主題屋外、人物時裝
 func _run_critters() -> void:
 	const CabinView = preload("res://scripts/ui/cabin_view.gd")
+	# 主頁（跳舞猩猩在左邊）與人物頁（時裝預覽、試穿）
+	var st = SaveData.store
+	st.data["gold"] = 3000
+	st.data["shop"]["pets"].append("pet_gorilla")
+	st.data["shop"]["costumes"].append_array(["cos_hoodie", "cos_crown"])
+	load("res://scripts/core/products.gd").equip(st, "cos_hoodie")
 	var menu = await _new_view("res://scenes/main_menu.tscn")
+	await _frames(4)
+	await _shot("c0_home_gorilla")
+	menu.forest.show_character()
+	await _frames(4)
+	await _shot("c6_character_outfit")
+	menu.forest._ctab = "head"
+	menu.forest._pick_costume("cos_witch")
+	await _frames(4)
+	await _shot("c7_character_try_head")
+	menu = await _new_view("res://scenes/main_menu.tscn")
 	menu._clear()
 	var board := Control.new()
 	board.custom_minimum_size = Vector2(640, 1100)

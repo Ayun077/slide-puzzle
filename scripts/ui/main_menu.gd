@@ -868,6 +868,7 @@ func _wide_entry(title: String, sub: String, icon: String, color: Color, cb: Cal
 		v.add_child(l)
 	h.add_child(v)
 	b.add_child(h)
+	Ui.center_group(b, h, v)
 	return b
 
 
@@ -966,6 +967,7 @@ func _daily_card(bg: Color = Color("#fff3dc"), edge: Color = Ui.ACCENT) -> Contr
 		l.clip_text = true
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(l)
+	Ui.center_group(btn, row, v)
 	return btn
 
 
@@ -1002,6 +1004,7 @@ func _tile(title: String, sub: String, color: Color, cb: Callable, icon: String)
 		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(l)
+	Ui.center_group(b, h, v)
 	return b
 
 

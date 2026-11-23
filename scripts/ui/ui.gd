@@ -190,6 +190,37 @@ static func label(text: String, size: int = 30, color: Color = TEXT, align: int 
 	return l
 
 
+## 卡片裡「圖示＋文字」整組置中（2026-11-23 開發者要求主頁元素置中）；
+## 卡片太窄、文字放不下時退回文字填滿右邊並裁切，不會超出卡片
+static func center_group(box: Control, row: HBoxContainer, text_col: VBoxContainer) -> void:
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	text_col.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	for l in text_col.get_children():
+		if l is Label:
+			l.clip_text = false
+	box.resized.connect(func():
+		var room := box.size.x - row.offset_left + row.offset_right
+		if room < 1.0:
+			return  # 還沒排版
+		# 量文字原本的寬度（不受裁切影響），加上其他圖示與間距
+		var text_w := 0.0
+		for l in text_col.get_children():
+			if l is Label:
+				var f: Font = l.get_theme_font("font")
+				text_w = maxf(text_w, ceilf(f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x) + 2.0)
+		var need := text_w
+		var sep := row.get_theme_constant("separation")
+		for ch in row.get_children():
+			if ch != text_col and ch is Control and ch.visible:
+				need += ch.get_combined_minimum_size().x + sep
+		var fits := need <= room
+		text_col.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if fits else Control.SIZE_EXPAND_FILL
+		text_col.custom_minimum_size.x = text_w if fits else 0.0  # 有些標籤設了省略號，最小寬度是 0，要明確給寬度
+		for l in text_col.get_children():
+			if l is Label:
+				l.clip_text = not fits)
+
+
 ## 紙卡片（奶油底、細邊線、柔和陰影）
 static func card_style(color: Color = PANEL, radius: int = 24) -> StyleBoxFlat:
 	var sb := _box(color, radius)

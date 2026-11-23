@@ -587,57 +587,205 @@ func _do_redeem() -> void:
 	Ui.toast(m, tr("兌換成功：%s") % tr("、").join(parts), 2.5)
 
 
-# ---------- 人物（2026-11-23：先讓開發者看看人物的樣子，人物設計之後再做） ----------
+# ---------- 人物（2026-11-23）：上方預覽，下方分頁挑時裝；點一下就試穿，已擁有的直接換上，沒有的可以在這裡買 ----------
+
+var _cv: Control          # 人物預覽
+var _ctab := "outfit"     # 目前的分頁
+var _try := {}            # 試穿中（還沒買）的時裝：slot → id
+var _cgrid: GridContainer
+var _cbar: VBoxContainer  # 試穿中的購買列
+var _ctabs: HBoxContainer
+
 
 func show_character() -> void:
 	_close()
+	_try = {}
 	m._clear()
-	m._content.add_theme_constant_override("separation", 14)
+	m._content.add_theme_constant_override("separation", 12)
 	m._header(tr("人物"), m.show_main)
 	var frame := PanelContainer.new()
 	var fs := Ui.card_style(Ui.WOOD_DARK, 22)
 	fs.set_content_margin_all(6)
 	frame.add_theme_stylebox_override("panel", fs)
-	var view: Control = CabinView.new()
-	view.custom_minimum_size = Vector2(0, 520)
-	view.clip_contents = true
-	setup_view(view, SaveData.store.data["cabin"], Products.shop(SaveData.store), "out")
-	view.show_hint = false
-	view.walk_from = 0.3
-	view.walk_to = 0.7
-	view.pets = []
-	view.person_scale = 2.0
-	frame.add_child(view)
+	_cv = CabinView.new()
+	_cv.custom_minimum_size = Vector2(0, 360)
+	_cv.clip_contents = true
+	setup_view(_cv, SaveData.store.data["cabin"], Products.shop(SaveData.store), "out")
+	_cv.show_hint = false
+	_cv.walk_from = 0.4
+	_cv.walk_to = 0.6
+	_cv.pets = []
+	_cv.person_scale = 2.2
+	frame.add_child(_cv)
 	m._content.add_child(frame)
-	var t := Ui.label(tr("小木屋的主人。會在主頁門口和小木屋各處走動，音樂開著時不時跟著跳舞。"), 22, Ui.TEXT)
-	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	m._content.add_child(t)
-	# 換裝：服裝、頭飾、臉飾三欄，各自換上或換回原本的樣子
-	var owned_cos: Array = Products.shop(SaveData.store).get("costumes", [])
-	var w := Products.wear(SaveData.store)
-	for slot in [["outfit", tr("服裝")], ["head", tr("頭飾")], ["face", tr("臉飾")]]:
-		var sl: String = slot[0]
-		m._content.add_child(Ui.label(slot[1], 24, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
-		var sc := ScrollContainer.new()
-		sc.custom_minimum_size = Vector2(0, 76)
-		sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_cbar = VBoxContainer.new()
+	_cbar.add_theme_constant_override("separation", 6)
+	m._content.add_child(_cbar)
+	_ctabs = HBoxContainer.new()
+	_ctabs.add_theme_constant_override("separation", 8)
+	m._content.add_child(_ctabs)
+	_cgrid = GridContainer.new()
+	_cgrid.columns = 5
+	_cgrid.add_theme_constant_override("h_separation", 8)
+	_cgrid.add_theme_constant_override("v_separation", 8)
+	m._content.add_child(_cgrid)
+	_char_refresh()
+	_character_friends()
+
+
+## 預覽的外觀：身上穿的＋試穿中的
+func _char_look() -> Dictionary:
+	var look := my_look()
+	for sl in _try:
+		Products.apply_costume(look, String(_try[sl]))
+	return look
+
+
+## 這一欄現在看起來是哪一件（試穿中優先；"" = 原本的樣子）
+func _char_shown(sl: String) -> String:
+	return String(_try.get(sl, Products.wear(SaveData.store)[sl]))
+
+
+func _char_refresh() -> void:
+	if not is_instance_valid(_cv):
+		return
+	_cv.people = [_char_look()]
+	_cv.queue_redraw()
+	# 分頁
+	for ch in _ctabs.get_children():
+		ch.queue_free()
+	for tab in [["outfit", tr("服裝")], ["head", tr("頭飾")], ["face", tr("臉飾")]]:
+		var key: String = tab[0]
+		var tb := Ui.button(tab[1], Vector2(0, 60), Ui.ACCENT if key == _ctab else Ui.PANEL)
+		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tb.add_theme_font_size_override("font_size", 24)
+		tb.pressed.connect(func(): _ctab = key; _char_refresh())
+		_ctabs.add_child(tb)
+	# 時裝格子
+	for ch in _cgrid.get_children():
+		ch.queue_free()
+	var shown := _char_shown(_ctab)
+	_cgrid.add_child(_cos_card("", shown == ""))
+	for p in Products.COSTUMES:
+		var id := String(p["id"])
+		if String(p["slot"]) != _ctab:
+			continue
+		if bool(p.get("code", false)) and not Products.owns(SaveData.store, id):
+			continue  # 兌換碼限定：兌換之前不出現
+		_cgrid.add_child(_cos_card(id, shown == id))
+	# 試穿中的購買列
+	for ch in _cbar.get_children():
+		ch.queue_free()
+	if _try.is_empty():
+		var hint := Ui.label(tr("點一下就能試穿；已擁有的直接換上"), 20, Ui.DIM)
+		_cbar.add_child(hint)
+		return
+	for sl in Products.WEAR_SLOTS:
+		if not _try.has(sl):
+			continue
+		var id := String(_try[sl])
+		var p := Products.find(id)
+		var price := int(p["price_gold"])
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 10)
-		sc.add_child(row)
-		var ids := ["cos_none:" + sl]
-		for p in Products.COSTUMES:
-			if String(p["slot"]) == sl and String(p["id"]) in owned_cos:
-				ids.append(String(p["id"]))
-		for cid in ids:
-			var none: bool = cid.begins_with("cos_none")
-			var nm := tr("原本的樣子") if none else tr(String(Products.find(cid)["name"]))
-			var on: bool = (none and String(w[sl]) == "") or cid == String(w[sl])
-			var cb := Ui.button(nm, Vector2(0, 64), Ui.ACCENT if on else Ui.PANEL)
-			cb.add_theme_font_size_override("font_size", 22)
-			cb.pressed.connect(func(): Products.equip(SaveData.store, cid); SaveData.save_data(); show_character())
-			row.add_child(cb)
-		m._content.add_child(sc)
-	m._content.add_child(Ui.label(tr("到商店買更多時裝"), 20, Ui.DIM))
+		row.add_theme_constant_override("separation", 8)
+		var nl := Ui.label(tr("試穿：%s") % tr(String(p["name"])), 22, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+		nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(nl)
+		var enough: bool = SaveData.store.gold() >= price
+		var bb := Ui.button("%s %s" % [Scoring.comma(price), tr("金幣")], Vector2(200, 56), Ui.PALETTE[2] if enough else Ui.PANEL)
+		bb.add_theme_font_size_override("font_size", 20)
+		bb.pressed.connect(_buy_costume.bind(id))
+		row.add_child(bb)
+		_cbar.add_child(row)
+	var off := Ui.button(tr("取消試穿"), Vector2(0, 50))
+	off.add_theme_font_size_override("font_size", 20)
+	off.pressed.connect(func(): _try = {}; _char_refresh())
+	_cbar.add_child(off)
+
+
+## 一格時裝：小預覽＋名稱＋價格／已擁有（id 為 "" 是「原本的樣子」）
+func _cos_card(id: String, selected: bool) -> Control:
+	var owned := id == "" or Products.owns(SaveData.store, id)
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(124, 178)
+	b.focus_mode = Control.FOCUS_NONE
+	var st := Ui.card_style(Color("#fde7c8") if selected else (Ui.PANEL if owned else Color("#efe6d6")), 16)
+	if selected:
+		st.border_color = Ui.ACCENT
+		st.set_border_width_all(4)
+	for k in ["normal", "hover", "pressed", "focus"]:
+		b.add_theme_stylebox_override(k, st)
+	var v := VBoxContainer.new()
+	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_theme_constant_override("separation", 0)
+	b.add_child(v)
+	var pv := Control.new()
+	pv.custom_minimum_size = Vector2(0, 112)
+	pv.clip_contents = true
+	pv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var slot := _ctab
+	pv.draw.connect(func():
+		var look: Dictionary = SaveData.store.data.get("avatar", {}).duplicate()
+		if id != "":
+			Products.apply_costume(look, id)
+		# 頭飾、臉飾放大看頭；服裝看全身
+		var sz := 19.0
+		var foot := Vector2(pv.size.x * 0.5, pv.size.y * 0.97)
+		if slot != "outfit":  # 頭中心在人物腳底上方 3.05 個 s
+			sz = 26.0 if slot == "head" else 32.0
+			foot.y = pv.size.y * (0.66 if slot == "head" else 0.52) + sz * 3.05
+		load("res://scripts/ui/critters.gd").person(pv, foot, sz, 0.0, 1.0, false, false, look))
+	v.add_child(pv)
+	var nm := tr("原本的樣子") if id == "" else tr(String(Products.find(id)["name"]))
+	var nl := Ui.label(nm, 17, Ui.TEXT)
+	nl.clip_text = true
+	nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(nl)
+	var sub := ""
+	var col := Ui.GOOD
+	if id != "" and not owned:
+		sub = "%s %s" % [Scoring.comma(int(Products.find(id)["price_gold"])), tr("金幣")]
+		col = Ui.DIM
+	elif selected and not _try.has(slot):
+		sub = tr("穿著中")
+	var sl := Ui.label(sub, 16, col)
+	sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(sl)
+	b.pressed.connect(_pick_costume.bind(id))
+	return b
+
+
+func _pick_costume(id: String) -> void:
+	var slot := _ctab
+	if id == "" or Products.owns(SaveData.store, id):
+		_try.erase(slot)
+		Products.equip(SaveData.store, id if id != "" else "cos_none:" + slot)
+		SaveData.save_data()
+	else:
+		_try[slot] = id
+	_char_refresh()
+
+
+func _buy_costume(id: String) -> void:
+	var p := Products.find(id)
+	var price := int(p["price_gold"])
+	if SaveData.store.gold() < price:
+		Ui.toast(m, tr("金幣不夠，還差 %s") % Scoring.comma(price - SaveData.store.gold()))
+		return
+	_close()
+	_dlg = Ui.overlay(m, tr("用金幣購買"), tr("花 %s 金幣買「%s」？") % [Scoring.comma(price), tr(p["name"])], Ui.TEXT,
+		[[tr("購買"), func():
+			_close()
+			if Products.buy_with_gold(SaveData.store, id):
+				Products.equip(SaveData.store, id)
+				_try.erase(String(p["slot"]))
+				SaveData.save_data()
+				Ui.toast(m, tr("買好了，已經換上「%s」") % tr(String(p["name"])))
+			_char_refresh(), Ui.PALETTE[2]], [tr("取消"), _close]])
+
+
+func _character_friends() -> void:
 	var fr: Array = SaveData.store.data.get("friends", [])
 	if fr.is_empty():
 		var h := Ui.label(tr("在小木屋按「拜訪朋友」貼上朋友的代碼，朋友就會到你的主頁門口走走。"), 20, Ui.DIM)
