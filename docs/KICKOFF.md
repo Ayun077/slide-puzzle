@@ -20,7 +20,7 @@
 | 渲染 | `gl_compatibility`（支援最多 Android 機型） |
 | 輸出 | Android **AAB**，**Target SDK 36**，使用 Gradle Build |
 | 美術 | 先用程式繪圖（`_draw()`、StyleBoxFlat）或簡單 SVG；不得使用任何來路不明的素材 |
-| 字型 | 繁體中文，使用 SystemFont 或內嵌 Noto Sans TC（OFL 授權） |
+| 字型 | 內嵌裁切過的 Noto Sans TC／JP／SC（OFL 授權）；2026-11-23 加簡體中文（SC）。簡體翻譯用 OpenCC（Apache 2.0，只是開發工具，不包進遊戲）從繁中自動轉換，`tools/i18n_source.py` 的 `fix` 表可手動修正用詞 |
 | 隨機 | **只能用帶種子的 `RandomNumberGenerator`**，禁止用全域 `randi()` / `randf()` / `shuffle()` 影響遊戲邏輯（每日挑戰依賴可重現性） |
 
 ## 2. 工作方式

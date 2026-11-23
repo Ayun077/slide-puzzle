@@ -55,6 +55,7 @@ var _fly := {}  # 飛行中的方塊 {rect, color, dir}
 var _overlay: Control
 var fx: FxLayer
 var _coins := 0  # 這次過關拿到的金幣（雙倍廣告用）
+var _repeat_clear := false  # 這關之前過過（不再給金幣）
 var _items_used := 0  # 這次挑戰用了幾個道具（訪客委託「不用道具過關」）
 var is_night := false  # 營火夜晚關卡（Session.night）
 var _vp := Vector2(720, 1280)
@@ -76,7 +77,7 @@ func _ready() -> void:
 	elif is_custom:
 		level = Session.custom["level"]
 	else:
-		proto = Session.proto if Session.proto == "p" else "a"
+		proto = Session.proto if Session.proto in ["p", "h", "x"] else "a"  # h = 困難、x = 挑戰
 		level_no = Session.level
 		level = LevelLib.load_level(proto, level_no)
 	is_push = String(level.get("mode", "")) == "push"
@@ -288,6 +289,8 @@ func start() -> void:
 		if level.has("picture"):
 			pic_name = "　" + tr(String(level["picture"]["name"]))
 		_title.text = (tr("推動 %d%s") if is_push else tr("第 %d 關%s")) % [level_no, pic_name]
+		if proto in ["h", "x"]:
+			_title.text = (tr("困難") if proto == "h" else tr("挑戰")) + "　" + _title.text
 	_refresh()
 
 
@@ -683,12 +686,17 @@ func _check_end() -> void:
 			btns.append([tr("再玩一次"), request_start, Ui.ACCENT])
 			btns.append([tr("返回"), _to_menu])
 		else:
+			var first_clear := not SaveData.is_cleared(proto, level_no)
 			SaveData.mark_cleared(proto, level_no, stars)
 			new_best = SaveData.record_score(proto, level_no, score)
-			_coins = stars * CabinItems.COINS_PER_STAR
-			SaveData.add_gold(_coins)
+			# 金幣依分數給，而且每關（每個難度）只有第一次過關才給（2026-11-23 修正重來會重複拿金幣）
+			_coins = Scoring.level_coins(score) if first_clear else 0
+			_repeat_clear = not first_clear
+			if _coins > 0:
+				SaveData.add_gold(_coins)
 			_report = SaveData.report_clear({"proto": proto, "stars": stars, "items_used": _items_used, "series": String(level.get("picture", {}).get("series", ""))})
-			btns.append([tr("看廣告，金幣 ×2"), _double_coins, Ui.PALETTE[2]])
+			if _coins > 0:
+				btns.append([tr("看廣告，金幣 ×2"), _double_coins, Ui.PALETTE[2]])
 			Leaderboard.submit(LB.TOTAL, SaveData.store.total_score())
 			if level_no < LevelLib.count(proto):
 				btns.append([tr("下一關"), _next, Ui.ACCENT])
@@ -724,7 +732,9 @@ func _check_end() -> void:
 		if not is_custom and not is_push:
 			body += tr("・收進圖鑑")
 		if _coins > 0:
-			body += "\n" + tr("★ × %d → +%d 金幣") % [stars, _coins]
+			body += "\n" + tr("+%d 金幣") % _coins
+		elif _repeat_clear:
+			body += "\n" + tr("這關的金幣已經領過了")
 		body += _report_text()
 		_overlay = Ui.overlay(self, title, body, Ui.GOOD, btns, extra)
 		star_row.animate(0.7)
@@ -774,8 +784,9 @@ func _daily_win() -> void:
 			lines.append(tr("%s 分（時間不合理，沒有上傳）") % Scoring.comma(score))
 		lines.append(Daily.describe(score))
 		lines.append(tr("連續 %d 天") % rec["streak"])
-		SaveData.add_gold(CabinItems.DAILY_COINS)
-		lines.append(tr("+%d 金幣") % CabinItems.DAILY_COINS)
+		var dc := Scoring.daily_coins(score)
+		SaveData.add_gold(dc)
+		lines.append(tr("+%d 金幣") % dc)
 		if rec["reward"]:
 			lines.append(tr("連續 %d 天獎勵：撤銷、提示、暫存 +1 各 1 個！") % rec["streak"])
 	else:

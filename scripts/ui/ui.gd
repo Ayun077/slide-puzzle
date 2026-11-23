@@ -32,7 +32,7 @@ static var _font: Font
 
 
 ## 字型：內嵌裁切過的 Noto Sans TC／JP（OFL，見 assets/fonts/OFL.txt）。
-## 日文介面用 JP 字型（字形正確），其他語言用 TC；缺字時依序退回另一個內嵌字型、系統字型。
+## 日文介面用 JP 字型、簡體中文用 SC 字型（字形正確），其他語言用 TC；缺字時依序退回其他內嵌字型、系統字型。
 static func font() -> Font:
 	if _font == null:
 		var sys := SystemFont.new()
@@ -41,13 +41,19 @@ static func font() -> Font:
 			"Heiti TC", "Source Han Sans TC", "Hiragino Sans", "Droid Sans Fallback", "sans-serif",
 		])
 		sys.font_weight = 700
-		var ja := TranslationServer.get_locale().begins_with("ja")
-		var main := _embedded("NotoSansJP" if ja else "NotoSansTC")
-		var other := _embedded("NotoSansTC" if ja else "NotoSansJP")
+		var loc := TranslationServer.get_locale()
+		var order := ["NotoSansTC", "NotoSansJP", "NotoSansSC"]
+		if loc.begins_with("ja"):
+			order = ["NotoSansJP", "NotoSansTC", "NotoSansSC"]
+		elif loc == "zh_CN":
+			order = ["NotoSansSC", "NotoSansTC", "NotoSansJP"]  # 簡體中文（字形依大陸規範）
+		var main := _embedded(order[0])
 		if main:
 			var fb: Array[Font] = []
-			if other:
-				fb.append(other)
+			for nm in order.slice(1):
+				var f := _embedded(nm)
+				if f:
+					fb.append(f)
 			fb.append(sys)
 			main.fallbacks = fb
 			_font = main

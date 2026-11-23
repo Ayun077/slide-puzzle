@@ -14,7 +14,7 @@ static func _check(body: String) -> String:
 static func encode(store, name: String) -> String:
 	var sh := Products.shop(store)
 	var d := {"n": name.left(16), "f": store.data["cabin"], "t": sh["theme"], "p": sh["pets"], "e": sh["exps"],
-		"s": sh.get("sets", []), "fr": sh["frame"]}
+		"s": sh.get("sets", []), "fr": sh["frame"], "lk": store.data.get("avatar", {})}
 	var body := Marshalls.utf8_to_base64(JSON.stringify(d))
 	return PREFIX + body + "-" + _check(body)
 
@@ -34,7 +34,16 @@ static func decode(code: String) -> Dictionary:
 	var d = JSON.parse_string(Marshalls.base64_to_utf8(body))
 	if not d is Dictionary:
 		return {}
-	var out := {"name": String(d.get("n", "")).left(16), "cabin": [], "theme": "", "pets": [], "exps": [], "sets": [], "frame": "frame_wood"}
+	var out := {"name": String(d.get("n", "")).left(16), "cabin": [], "theme": "", "pets": [], "exps": [], "sets": [], "frame": "frame_wood", "look": {}}
+	# 人物外觀：只收顏色字串
+	var lk = d.get("lk", {})
+	if lk is Dictionary:
+		for k in ["hat", "shirt", "pants", "hair", "skin", "scarf"]:
+			var v := String(lk.get(k, ""))
+			if v.begins_with("#") and v.length() == 7 and v.substr(1).is_valid_hex_number():
+				out["look"][k] = v
+	if out["look"].is_empty():
+		out["look"] = load("res://scripts/ui/critters.gd").look_from(body)
 	for id in d.get("f", []):
 		if not CabinItems.find(String(id)).is_empty() and not String(id) in out["cabin"]:
 			out["cabin"].append(String(id))

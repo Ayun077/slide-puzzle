@@ -1,7 +1,7 @@
-"""把 Noto Sans TC／JP（OFL）裁成只含遊戲用到的字，輸出到 assets/fonts/（*.ttf.bin）。
+"""把 Noto Sans TC／JP／SC（OFL）裁成只含遊戲用到的字，輸出到 assets/fonts/（*.ttf.bin）。
 用法：python tools/build_fonts.py <原始字型資料夾>
-  原始字型：github.com/google/fonts 的 ofl/notosanstc/NotoSansTC[wght].ttf、ofl/notosansjp/NotoSansJP[wght].ttf
-  （下載後改名為 NotoSansTC.ttf、NotoSansJP.ttf 放在同一個資料夾）
+  原始字型：github.com/google/fonts 的 ofl/notosanstc/NotoSansTC[wght].ttf、ofl/notosansjp/NotoSansJP[wght].ttf、ofl/notosanssc/NotoSansSC[wght].ttf
+  （下載後改名為 NotoSansTC.ttf、NotoSansJP.ttf、NotoSansSC.ttf 放在同一個資料夾）
 保留：程式與翻譯檔裡出現的所有字、平假名／片假名、ASCII、西班牙文字母、常用標點與符號。
 可變字型先固定成粗體（wght=700）再裁切，檔案比較小。
 沒收錄的字（例如玩家自訂名稱裡的罕見字）由遊戲裡的系統字型備援顯示。
@@ -39,7 +39,7 @@ text = "".join(sorted(chars))
 print(f"保留 {len(text)} 個字")
 
 OUT.mkdir(parents=True, exist_ok=True)
-for name in ("NotoSansTC", "NotoSansJP"):
+for name in ("NotoSansTC", "NotoSansJP", "NotoSansSC"):  # SC = 簡體中文（2026-11-23）
     font = TTFont(SRC / f"{name}.ttf")
     if "fvar" in font:
         font = instancer.instantiateVariableFont(font, {"wght": 700})

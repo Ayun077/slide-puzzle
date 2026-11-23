@@ -168,3 +168,123 @@ static func _squirrel(ci: CanvasItem, c: Vector2, s: float, t: float, f: float) 
 	var a := c + Vector2(f * s * 0.2, -s * 0.5)
 	ci.draw_circle(a, s * 0.1, Color("#c98a45"))
 	ci.draw_rect(Rect2(a + Vector2(-s * 0.1, -s * 0.14), Vector2(s * 0.2, s * 0.07)), Color("#6e4529"))
+
+
+# ================= 人物：小木屋的主人（2026-11-23，之後會做人物設計：換髮型、帽子、衣服顏色） =================
+
+const DEFAULT_LOOK := {"hat": "#e5484d", "shirt": "#f5c84c", "pants": "#3b6aa0", "hair": "#5a3b22", "skin": "#f6d3b3", "scarf": "#4fa89b"}
+const LOOK_POOL := {
+	"hat": ["#e5484d", "#3b7ddd", "#8dbf5a", "#9b6bd6", "#f2994a", "#4fa89b"],
+	"shirt": ["#f5c84c", "#f4f1ea", "#f48fb1", "#8fd3f4", "#a6d96a", "#ecd3a4"],
+	"pants": ["#3b6aa0", "#6e4529", "#59617a", "#3f7a54", "#8e5a3a"],
+	"hair": ["#5a3b22", "#2a2a2a", "#a8754a", "#e8c070", "#8b3a2a"],
+	"skin": ["#f6d3b3", "#e8b894", "#c98f68", "#f9e0c8", "#a8704e"],
+	"scarf": ["#4fa89b", "#e8735a", "#f5c84c", "#6baed6", "#e89ab8"],
+}
+
+
+## 用一個字串（朋友的名字、代碼）決定外觀：同一個朋友每次都長一樣
+static func look_from(key: String) -> Dictionary:
+	var r := RandomNumberGenerator.new()
+	r.seed = hash(key + "|look")
+	var out := {}
+	for k in LOOK_POOL:
+		var arr: Array = LOOK_POOL[k]
+		out[k] = arr[r.randi_range(0, arr.size() - 1)]
+	return out
+
+
+static func _lc(look: Dictionary, key: String) -> Color:
+	return Color(String(look.get(key, DEFAULT_LOOK[key])))
+
+
+## c = 腳底中心，s = 大約頭的半徑（全身高約 s × 4.2）
+## dancing：跟著音樂跳舞（上下彈、左右搖、雙手揮）
+static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float = 1.0, moving: bool = false, dancing: bool = false, look: Dictionary = {}) -> void:
+	var skin := _lc(look, "skin")
+	var shirt := _lc(look, "shirt")
+	var pants := _lc(look, "pants")
+	var hair := _lc(look, "hair")
+	var hat := _lc(look, "hat")
+	var scarf := _lc(look, "scarf")
+	_shadow(ci, c, s * 0.9)
+	var bob := 0.0
+	var sway := 0.0
+	if dancing:
+		bob = absf(sin(t * 6.0)) * s * 0.35
+		sway = sin(t * 3.0) * s * 0.25
+	elif moving:
+		bob = absf(sin(t * 8.0)) * s * 0.12
+	var b := c + Vector2(sway, -bob)
+	# 腳（走路時前後擺）
+	var step := sin(t * 8.0) * s * 0.28 if moving else (sin(t * 6.0) * s * 0.18 if dancing else 0.0)
+	for k in 2:
+		var lx := b.x + (k * 0.5 - 0.25) * s + (step if k == 0 else -step)
+		ci.draw_line(Vector2(lx, b.y - s * 1.3), Vector2(lx, b.y - s * 0.2), pants, s * 0.34)
+		ci.draw_rect(Rect2(Vector2(lx - s * 0.2 + face * s * 0.05, b.y - s * 0.28), Vector2(s * 0.46, s * 0.28)), Color("#5a3b22"))
+	# 身體（吊帶褲）
+	var torso := Rect2(b + Vector2(-s * 0.55, -s * 2.45), Vector2(s * 1.1, s * 1.25))
+	ci.draw_rect(torso, shirt)
+	ci.draw_rect(Rect2(torso.position + Vector2(0, torso.size.y * 0.5), Vector2(torso.size.x, torso.size.y * 0.5)), pants)
+	ci.draw_line(torso.position + Vector2(s * 0.25, 0), torso.position + Vector2(s * 0.25, torso.size.y * 0.55), pants, s * 0.14)
+	ci.draw_line(torso.position + Vector2(s * 0.85, 0), torso.position + Vector2(s * 0.85, torso.size.y * 0.55), pants, s * 0.14)
+	ci.draw_circle(torso.position + Vector2(s * 0.25, torso.size.y * 0.52), s * 0.07, Color("#f5c84c"))
+	ci.draw_circle(torso.position + Vector2(s * 0.85, torso.size.y * 0.52), s * 0.07, Color("#f5c84c"))
+	ci.draw_rect(torso, INK, false, maxf(1.5, s * 0.08))
+	# 手：走路擺動；跳舞時舉起來揮
+	var sh_l := torso.position + Vector2(0, s * 0.15)
+	var sh_r := torso.position + Vector2(torso.size.x, s * 0.15)
+	var hand_l: Vector2
+	var hand_r: Vector2
+	if dancing:
+		var wave := sin(t * 6.0)
+		hand_l = sh_l + Vector2(-s * 0.6, -s * (0.7 + 0.4 * wave))
+		hand_r = sh_r + Vector2(s * 0.6, -s * (0.7 - 0.4 * wave))
+	else:
+		var sw := sin(t * 8.0) * s * 0.3 if moving else 0.0
+		hand_l = sh_l + Vector2(-s * 0.2 + sw, s * 0.9)
+		hand_r = sh_r + Vector2(s * 0.2 - sw, s * 0.9)
+	for pair in [[sh_l, hand_l], [sh_r, hand_r]]:
+		ci.draw_line(pair[0], pair[1], shirt.darkened(0.08), s * 0.3)
+		ci.draw_circle(pair[1], s * 0.17, skin)
+	# 圍巾
+	ci.draw_rect(Rect2(torso.position + Vector2(-s * 0.08, -s * 0.12), Vector2(torso.size.x + s * 0.16, s * 0.3)), scarf)
+	ci.draw_rect(Rect2(torso.position + Vector2(torso.size.x * (0.2 if face > 0 else 0.6), s * 0.1), Vector2(s * 0.24, s * 0.55)), scarf.darkened(0.1))
+	# 頭
+	var h := b + Vector2(0, -s * 3.05)
+	# 頭髮在臉的後面：後腦勺露出一點，像短髮
+	ci.draw_circle(h + Vector2(-face * s * 0.12, s * 0.08), s * 0.8, INK)
+	ci.draw_circle(h + Vector2(-face * s * 0.12, s * 0.08), s * 0.74, hair)
+	ci.draw_circle(h + Vector2(face * s * 0.06, 0), s * 0.66, skin)
+	# 眼睛、腮紅、嘴
+	var blink := fmod(t + c.x * 0.01, 3.9) < 0.12
+	for k in [-1, 1]:
+		var e := h + Vector2(face * s * 0.12 + k * s * 0.24, s * 0.02)
+		if blink:
+			ci.draw_line(e - Vector2(s * 0.07, 0), e + Vector2(s * 0.07, 0), INK, 2)
+		else:
+			ci.draw_circle(e, s * 0.08, INK)
+		ci.draw_circle(e + Vector2(0, s * 0.2), s * 0.1, Color(1.0, 0.55, 0.55, 0.35))
+	ci.draw_arc(h + Vector2(face * s * 0.12, s * 0.24), s * 0.13, 0.3, PI - 0.3, 8, INK, maxf(1.5, s * 0.06))
+	# 毛線帽＋毛球
+	var cap := PackedVector2Array()
+	for k in 13:
+		var a := PI + k * PI / 12.0
+		cap.append(h + Vector2(cos(a) * s * 0.72, sin(a) * s * 0.78 - s * 0.12))
+	ci.draw_colored_polygon(cap, hat)
+	ci.draw_rect(Rect2(h + Vector2(-s * 0.74, -s * 0.28), Vector2(s * 1.48, s * 0.26)), hat.darkened(0.15))
+	for k in 5:
+		var x := h.x - s * 0.6 + k * s * 0.3
+		ci.draw_line(Vector2(x, h.y - s * 0.26), Vector2(x, h.y - s * 0.04), hat.darkened(0.3), 1.5)
+	ci.draw_circle(h + Vector2(0, -s * 0.95), s * 0.2, Color("#fffaf0"))
+	# 瀏海（帽子底下露出來）
+	for k in 3:
+		ci.draw_circle(h + Vector2(face * s * (0.1 + k * 0.17) - s * 0.15, -s * 0.06), s * 0.13, hair)
+	# 跳舞時飄出音符
+	if dancing:
+		for k in 2:
+			var ph := fmod(t * 0.8 + k * 0.5, 1.0)
+			var np := h + Vector2(s * (0.9 + ph * 0.5) * (1 if k == 0 else -1), -s * (0.6 + ph * 1.2))
+			var col := Color(0.35, 0.23, 0.13, 1.0 - ph)
+			ci.draw_circle(np, s * 0.13, col)
+			ci.draw_line(np + Vector2(s * 0.11, 0), np + Vector2(s * 0.11, -s * 0.42), col, 2)

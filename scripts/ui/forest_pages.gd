@@ -48,6 +48,8 @@ static func setup_view(v: Control, cabin: Array, shop: Dictionary, area: String)
 	v.pets = shop.get("pets", [])
 	v.sets = shop.get("sets", [])
 	v.frame_style = String(shop.get("frame", "frame_wood"))
+	v.music_on = bool(SaveData.store.data["settings"].get("music", true))
+	v.people = [SaveData.store.data.get("avatar", {})]  # 玩家自己
 	if bool(SaveData.store.data["settings"].get("seasons", true)):
 		v.season = Seasons.season_of(SaveData.today())
 		v.weather = Seasons.weather_of(SaveData.today())
@@ -69,6 +71,12 @@ func home_banner() -> Control:
 	setup_view(view, st.data["cabin"], Products.shop(st), "out")
 	view.set_anchors_preset(Control.PRESET_FULL_RECT)
 	view.show_hint = false
+	# 主頁門口：自己＋拜訪過的朋友（最近 2 位）在門前走動
+	var fr: Array = st.data.get("friends", [])
+	for i in range(maxi(0, fr.size() - 2), fr.size()):
+		view.people.append(fr[i].get("look", {}))
+	view.walk_from = 0.04
+	view.walk_to = 0.5
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(view)
 	# 訪客（按了打開委託）
@@ -174,7 +182,7 @@ func show_visitor() -> void:
 	cv.kind = String(t["visitor"])
 	cv.custom_minimum_size = Vector2(300, 170)
 	extra.add_child(cv)
-	var body := tr("「可以幫我一個忙嗎？」") + "\n" + task_text(t)
+	var body := tr("「你知道嗎？」") + tr(Visitors.fact_text(int(t["fact"]))) + "\n\n" + tr("「可以幫我一個忙嗎？」") + "\n" + task_text(t)
 	body += "\n" + tr("進度 %d / %d") % [mini(int(vs["progress"]), int(t["need"])), int(t["need"])]
 	body += "\n" + tr("謝禮：%d 金幣＋一封信＋通行證經驗 %d") % [Visitors.REWARD_GOLD, SeasonPass.XP_VISITOR]
 	var btns := []
@@ -203,7 +211,10 @@ func _show_letter(letter: Dictionary, fresh: bool) -> void:
 	var extra: Control = load("res://scripts/ui/critter_view.gd").new()
 	extra.kind = String(letter["v"])
 	extra.custom_minimum_size = Vector2(300, 150)
-	var body := tr(Visitors.letter_text(letter)) + "\n\n" + tr("—— %s　%s") % [tr(Visitors.visitor_name(String(letter["v"]))), String(letter["date"])]
+	var fact := ""
+	if letter.has("f"):
+		fact = "\n\n" + tr("附記：") + tr(Visitors.fact_text(int(letter["f"])))
+	var body := tr(Visitors.letter_text(letter)) + fact + "\n\n" + tr("—— %s　%s") % [tr(Visitors.visitor_name(String(letter["v"]))), String(letter["date"])]
 	if fresh:
 		body += "\n" + tr("+%d 金幣") % Visitors.REWARD_GOLD
 	_close()
@@ -460,6 +471,10 @@ func _do_visit() -> void:
 	if d.is_empty():
 		Ui.toast(m, tr("代碼不正確，請確認有完整貼上"))
 		return
+	# 記下這位朋友：之後會到你的主頁門口走走
+	var nm := String(d["name"]) if String(d["name"]) != "" else tr("朋友")
+	SaveData.store.add_friend(nm, d["look"], today())
+	SaveData.save_data()
 	_close()
 	show_visit(d, "in")
 
@@ -487,6 +502,7 @@ func show_visit(d: Dictionary, area: String) -> void:
 	room.custom_minimum_size = Vector2(0, 560)
 	room.clip_contents = true
 	setup_view(room, d["cabin"], {"theme": d["theme"], "pets": d["pets"], "sets": d["sets"], "frame": d["frame"]}, area)
+	room.people = [d.get("look", {})]  # 朋友的小屋裡走動的是朋友
 	room.frame_rows = APictures.PICTURES[0]["rows"]
 	var frame := PanelContainer.new()
 	var fs := Ui.card_style(Ui.WOOD_DARK, 20)
@@ -537,3 +553,43 @@ func _do_redeem() -> void:
 				parts.append(tr(String(Products.find(String(rw[k])).get("name", ""))))
 	_redeem_edit.text = ""
 	Ui.toast(m, tr("兌換成功：%s") % tr("、").join(parts), 2.5)
+
+
+# ---------- 人物（2026-11-23：先讓開發者看看人物的樣子，人物設計之後再做） ----------
+
+func show_character() -> void:
+	_close()
+	m._clear()
+	m._content.add_theme_constant_override("separation", 14)
+	m._header(tr("人物"), m.show_main)
+	var frame := PanelContainer.new()
+	var fs := Ui.card_style(Ui.WOOD_DARK, 22)
+	fs.set_content_margin_all(6)
+	frame.add_theme_stylebox_override("panel", fs)
+	var view: Control = CabinView.new()
+	view.custom_minimum_size = Vector2(0, 520)
+	view.clip_contents = true
+	setup_view(view, SaveData.store.data["cabin"], Products.shop(SaveData.store), "out")
+	view.show_hint = false
+	view.walk_from = 0.3
+	view.walk_to = 0.7
+	view.pets = []
+	view.person_scale = 2.0
+	frame.add_child(view)
+	m._content.add_child(frame)
+	var t := Ui.label(tr("小木屋的主人。會在主頁門口和小木屋各處走動，音樂開著時不時跟著跳舞。"), 22, Ui.TEXT)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	m._content.add_child(t)
+	m._content.add_child(Ui.label(tr("人物設計（髮型、帽子、衣服顏色）之後推出"), 22, Ui.DIM))
+	var fr: Array = SaveData.store.data.get("friends", [])
+	if fr.is_empty():
+		var h := Ui.label(tr("在小木屋按「拜訪朋友」貼上朋友的代碼，朋友就會到你的主頁門口走走。"), 20, Ui.DIM)
+		h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		m._content.add_child(h)
+	else:
+		var names := []
+		for f in fr:
+			names.append(String(f.get("name", "")))
+		var h := Ui.label(tr("拜訪過的朋友：%s") % tr("、").join(names), 20, Ui.DIM)
+		h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		m._content.add_child(h)

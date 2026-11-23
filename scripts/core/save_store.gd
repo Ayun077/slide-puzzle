@@ -21,11 +21,11 @@ static func defaults() -> Dictionary:
 	return {
 		"version": VERSION,
 		"gold": 0,
-		"cleared": {"a": [], "b": [], "p": []},  # 已過關的關卡編號（p = 推動模式）
-		"best": {"a": {}, "b": {}, "p": {}},      # 關卡編號(字串) -> 最佳成績（A／推動模式 = 星數）
+		"cleared": {"a": [], "b": [], "p": [], "h": [], "x": []},  # 已過關的關卡編號（p = 推動模式、h = 困難、x = 挑戰）
+		"best": {"a": {}, "b": {}, "p": {}, "h": {}, "x": {}},      # 關卡編號(字串) -> 最佳成績（A／推動模式 = 星數）
 		"items": START_ITEMS.duplicate(),  # 道具數量
 		"attempts": {"date": "", "used": {}, "bonus": {}},  # 當天每關的挑戰次數（"a:5" -> 次數），換日歸零
-		"scores": {"a": {}, "p": {}},                       # 每關最佳分數（關卡編號字串 -> 分數），總分排行用
+		"scores": {"a": {}, "p": {}, "h": {}, "x": {}},                       # 每關最佳分數（關卡編號字串 -> 分數），總分排行用
 		"cabin": [],                                       # 小木屋已買的家具 id
 		"stickers": [],                                    # 已獲得的成就貼紙 id
 		"seen_intro": [],                                  # 看過的新元素教學卡
@@ -40,6 +40,8 @@ static func defaults() -> Dictionary:
 		"pass": {"season": "", "xp": 0, "premium": false, "free": [], "paid": []},    # 季節通行證
 		"night": {"done": ""},                                                         # 營火夜晚關卡（已完成的夜晚）
 		"redeemed": [],                                                                # 已兌換的兌換碼（雜湊）
+		"avatar": {},                                                                  # 人物外觀（空 = 預設；之後做人物設計）
+		"friends": [],                                                                 # 拜訪過的朋友 [{name, look, date}]（最多 6 位）
 	}
 
 
@@ -208,7 +210,7 @@ func record_score(proto: String, level: int, score: int) -> bool:
 ## 總分 = 主線＋推動模式每關最佳分數加總
 func total_score() -> int:
 	var s := 0
-	for p in ["a", "p"]:
+	for p in ["a", "p", "h", "x"]:
 		for k in data["scores"].get(p, {}):
 			s += int(data["scores"][p][k])
 	return s
@@ -256,7 +258,7 @@ func from_json(text: String) -> bool:
 			base[k] = d[k]
 	# JSON 讀回來的數字都是 float，整數值轉回 int
 	base = _intify(base)
-	for p in ["a", "b", "p"]:
+	for p in ["a", "b", "p", "h", "x"]:
 		if not base["cleared"].has(p):
 			base["cleared"][p] = []
 		if not base["best"].has(p):
@@ -287,7 +289,9 @@ func from_json(text: String) -> bool:
 			for k in dd[key]:
 				if not base[key].has(k) or typeof(base[key][k]) != typeof(dd[key][k]):
 					base[key][k] = dd[key][k]
-	for key in ["series_claimed", "custom", "seen_intro", "cabin", "stickers", "redeemed"]:
+	if not base["avatar"] is Dictionary:
+		base["avatar"] = {}
+	for key in ["series_claimed", "custom", "seen_intro", "cabin", "stickers", "redeemed", "friends"]:
 		if not base[key] is Array:
 			base[key] = []
 	var shop = base["shop"]
@@ -337,3 +341,27 @@ func load_from(path: String) -> bool:
 	if not FileAccess.file_exists(path):
 		return false
 	return from_json(FileAccess.get_file_as_string(path))
+
+
+## 拜訪了朋友的小屋：記下來（同一位朋友更新日期），最多留 6 位，之後他們會在主頁門口走動
+const FRIENDS_MAX := 6
+
+
+func add_friend(name: String, look: Dictionary, date: String) -> void:
+	var list: Array = data["friends"]
+	for i in range(list.size() - 1, -1, -1):
+		if list[i].get("look", {}) == look:  # 同一位朋友（外觀一樣）只留最新一次
+			list.remove_at(i)
+	list.append({"name": name, "look": look, "date": date})
+	while list.size() > FRIENDS_MAX:
+		list.remove_at(0)
+
+
+## 難度解鎖（2026-11-23）：簡單 70 關全部過關 → 困難；困難全部過關 → 挑戰
+func mode_unlocked(mode: String, total: int) -> bool:
+	match mode:
+		"h":
+			return total > 0 and data["cleared"]["a"].size() >= total
+		"x":
+			return total > 0 and data["cleared"]["h"].size() >= total
+	return true

@@ -37,6 +37,14 @@ func _init() -> void:
 		_build_a(21, A_LEVELS)  # 只重做第 21 關之後
 	elif "a" in which:
 		_build_a(1, A_LEVELS)
+	# 2026-11-23：主線 70 關全部過關後解鎖困難（h），困難全過再解鎖挑戰（x）。同一張圖、更難的關卡
+	# 2026-11-23 開發者：挑戰難度先不做（x 的設定保留，之後要做再跑 -- x）
+	if which.begins_with("h70"):
+		_build_diff("h", 70)  # 只補第 70 關
+	elif "h" in which:
+		_build_diff("h")
+	if "x" in which:
+		_build_diff("x")
 	if "b" in which:
 		_build_b()
 	if "p" in which:
@@ -408,3 +416,75 @@ func _write_text(path: String, text: String) -> void:
 	assert(f != null, "無法寫入 " + path)
 	f.store_string(text)
 	f.close()
+
+
+# ---------------- 困難／挑戰難度（2026-11-23） ----------------
+
+## 難度設定：目標貪婪過關率乘上倍率、加更多特殊方塊、預定解法的暫存區上限
+const DIFF := {
+	"h": {"name": "困難", "target": 0.55, "add": {"locks": 1, "questions": 1}, "buffers": [3, 4], "seed": 900000},
+	"x": {"name": "挑戰", "target": 0.3, "add": {"locks": 2, "questions": 2, "rotators": 1}, "buffers": [3], "seed": 950000},
+}
+
+
+static func diff_features(mode: String, level_no: int) -> Dictionary:
+	var f := a_features(level_no).duplicate()
+	var add: Dictionary = DIFF[mode]["add"]
+	for k in add:
+		f[k] = int(f.get(k, 0)) + int(add[k])
+	if mode == "x":
+		f.erase("rainbow")  # 彩虹方塊是幫手，挑戰難度不給
+	return f
+
+
+func _build_diff(mode: String, from: int = 1) -> void:
+	var cfg: Dictionary = DIFF[mode]
+	print("== %s難度：第 %d～%d 關 ==" % [cfg["name"], from, A_LEVELS])
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://levels/%s" % mode))
+	for level_no in range(from, A_LEVELS + 1):
+		var pic: Dictionary = APictures.PICTURES[level_no - 1]
+		var target := clampf(a_target(level_no) * float(cfg["target"]), 0.02, 1.0)
+		var feats := diff_features(mode, level_no)
+		var best := {}
+		var best_diff := 9.0
+		for tangle in [1.5, 2.5, 3.0]:
+			for mb in cfg["buffers"]:
+				for k in 2:
+					var seed_value: int = int(cfg["seed"]) + level_no * 1000 + int(tangle * 10) * 10 + mb + k * 5
+					var d := PGen.generate(pic, {"tangle": tangle, "max_buffer": mb, "rule": "line"}, seed_value)
+					if d.is_empty():
+						continue
+					if level_no >= A_SIDE_FROM:
+						d["buffer_rule"] = "side"
+						d.erase("construct_solution")
+						var s := ASolver.new()
+						s.setup(d)
+						var sol := s.solve(60000)
+						if not sol["solvable"]:
+							continue
+						d["solution"] = sol["solution"]
+					else:
+						d["solution"] = d["construct_solution"]
+						d.erase("construct_solution")
+					var rng := RandomNumberGenerator.new()
+					rng.seed = seed_value
+					d = AFeatures.decorate(d, feats, rng)
+					var s2 := ASolver.new()
+					s2.setup(d)
+					if not s2.replay_ok(d["solution"]):
+						continue
+					var diff := absf(s2.greedy_win_rate(A_QUICK_RUNS, seed_value) - target)
+					if diff < best_diff:
+						best_diff = diff
+						best = d
+		assert(not best.is_empty(), "%s 第 %d 關沒有候選" % [mode, level_no])
+		var s3 := ASolver.new()
+		s3.setup(best)
+		var rate := s3.greedy_win_rate(A_RANDOM_RUNS, 11)
+		best["id"] = level_no
+		best["difficulty"] = mode
+		best["chapter"] = (level_no - 1) / 10 + 1
+		best["intro"] = ""
+		best["metrics"] = {"steps": best["blocks"].size(), "target_greedy": snappedf(target, 0.01), "greedy_win_rate": rate}
+		_write_json("res://levels/%s/level_%03d.json" % [mode, level_no], best)
+		print("  %s %2d %-6s 目標 %.2f → 貪婪 %.3f  %s" % [mode, level_no, pic["name"], target, rate, JSON.stringify(feats)])

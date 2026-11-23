@@ -1,4 +1,4 @@
-"""多語言翻譯原始檔：繁體中文原文（同時也是 key）→ 英文、日文、西班牙文。
+"""多語言翻譯原始檔：繁體中文原文（同時也是 key）→ 英文、日文、西班牙文；簡體中文由 OpenCC 自動轉換。
 修改後執行：python tools/i18n_source.py   → 產生 i18n/en.json、i18n/ja.json、i18n/es.json
 新增畫面文字時，把中文原文加進下面的表格。沒有翻譯的字串會直接顯示中文。
 """
@@ -680,6 +680,47 @@ T = {
     "我的刺不會扎人喔，只是看起來凶。就像難的關卡，靜下心來就拆得開。": ("My spines don't really prick. They only look fierce. Like hard levels: stay calm and you can take them apart.", "ぼくのトゲは刺さらないよ、見た目がこわいだけ。難しいステージも同じ、落ち着けばちゃんと解けるよ。", "Mis púas no pinchan, solo parecen feroces. Como los niveles difíciles: con calma se resuelven."),
     "%d / %d 關": ("%d / %d levels", "%d / %d ステージ", "%d / %d niveles"),
     "今天的關卡準備中…": ("Preparing today's level...", "今日のステージを準備中…", "Preparando el nivel de hoy..."),
+    # ---------- 2026-11-23 人物、難度、小知識 ----------
+    "「你知道嗎？」": ("\"Did you know?\" ", "「知ってる？」", "\"¿Sabías que...?\" "),
+    "人物": ("Character", "キャラクター", "Personaje"),
+    "人物設計（髮型、帽子、衣服顏色）之後推出": ("Character design (hair, hats, outfit colors) is coming later", "キャラクターデザイン（髪型・帽子・服の色）は近日公開", "El diseño de personaje (pelo, gorros, colores de ropa) llegará más adelante"),
+    "困難的 %d 關全部過關後解鎖挑戰": ("Clear all %d Hard levels to unlock Challenge", "むずかしいの %d ステージを全部クリアでチャレンジ解放", "Supera los %d niveles Difícil para desbloquear Desafío"),
+    "在小木屋按「拜訪朋友」貼上朋友的代碼，朋友就會到你的主頁門口走走。": ("Paste a friend's code under \"Visit a friend\" in the cabin, and they'll come stroll by your front door.", "小屋の「友だちを訪ねる」でコードを貼ると、友だちがホームの玄関前に遊びに来ます。", "Pega el código de un amigo en \"Visitar\" en la cabaña y vendrá a pasear frente a tu puerta."),
+    "小木屋的主人": ("The cabin keeper", "小屋の主", "El dueño de la cabaña"),
+    "小木屋的主人。會在主頁門口和小木屋各處走動，音樂開著時不時跟著跳舞。": ("The cabin keeper. They wander by your front door and around the cabin, and dance now and then when music is on.", "小屋の主。ホームの玄関前や小屋のあちこちを歩き、音楽が流れているとときどき踊ります。", "El dueño de la cabaña. Pasea frente a tu puerta y por la cabaña, y baila de vez en cuando si hay música."),
+    "小池塘擺好了！在「屋外營地」按下方的「釣魚」就能釣魚（每天 5 次）": ("Pond placed! Open \"Campsite\" and tap \"Fish\" below to go fishing (5 times a day)", "池を置きました！「キャンプ場」で下の「釣り」を押すと釣りができます（1日5回）", "¡Estanque listo! En \"Exterior\" toca \"Pescar\" abajo para pescar (5 veces al día)"),
+    "拜訪過的朋友：%s": ("Friends you've visited: %s", "訪ねた友だち：%s", "Amigos visitados: %s"),
+    "挑戰": ("Challenge", "チャレンジ", "Desafío"),
+    "朋友": ("Friend", "友だち", "Amigo"),
+    "每關第一次過關依分數拿金幣（10～100），買家具布置小屋": ("Earn 10–100 coins by score the first time you clear each level, then decorate your cabin", "各ステージ初クリアでスコアに応じて10〜100コイン。家具で小屋を飾ろう", "Gana de 10 a 100 monedas según tu puntuación la primera vez que superas cada nivel, y decora tu cabaña"),
+    "第一次完成的金幣：3900 分以上 300、3800 分以上 200、3500 分以上 100": ("First clear coins: 3900+ pts = 300, 3800+ = 200, 3500+ = 100", "初回クリアのコイン：3900点以上300・3800点以上200・3500点以上100", "Monedas al completarlo por primera vez: 3900+ = 300, 3800+ = 200, 3500+ = 100"),
+    "簡單的 %d 關全部過關後解鎖困難": ("Clear all %d Easy levels to unlock Hard", "かんたんの %d ステージを全部クリアでむずかしい解放", "Supera los %d niveles Fácil para desbloquear Difícil"),
+    "這關的金幣已經領過了": ("You already got this level's coins", "このステージのコインは受け取り済み", "Ya recibiste las monedas de este nivel"),
+    "附記：": ("P.S. ", "追伸：", "P. D.: "),
+    "松鼠埋起來的橡實常常忘了挖回來，有些就長成了新的橡樹。": ("Squirrels often forget the acorns they bury, and some of them grow into new oak trees.", "リスが埋めたドングリは掘り出し忘れることが多く、そこから新しいカシの木が育つことも。", "Las ardillas suelen olvidar las bellotas que entierran, y algunas se convierten en robles nuevos."),
+    "數樹幹的年輪可以知道樹的年紀，一圈大約代表一年。": ("You can tell a tree's age by counting its rings. Each ring is about one year.", "年輪を数えると木の年齢がわかります。1本がだいたい1年分です。", "Contando los anillos del tronco sabes la edad del árbol: cada anillo es más o menos un año."),
+    "苔蘚喜歡潮濕、曬不到太陽的地方，所以「苔蘚長在北邊」不是可靠的認方向方法。": ("Moss likes damp, shady spots, so \"moss grows on the north side\" isn't a reliable way to find direction.", "コケは湿った日陰が好き。だから「コケは北側に生える」は方角を知る方法としては当てになりません。", "El musgo prefiere sitios húmedos y sombríos, así que \"el musgo crece al norte\" no es una forma fiable de orientarse."),
+    "生營火前要先清出一圈沒有落葉的空地；離開前用水澆熄、摸起來不燙才算真的熄了。": ("Clear a ring free of dry leaves before lighting a campfire. Before leaving, douse it with water until it's cool to the touch.", "たき火の前は落ち葉のない場所を作ろう。帰る前は水をかけて、触っても熱くなくなるまで消すこと。", "Antes de encender una fogata, despeja un círculo sin hojas secas. Antes de irte, apágala con agua hasta que no queme al tocarla."),
+    "貓頭鷹的眼睛幾乎不能轉動，所以牠的脖子可以轉大約 270 度。": ("Owls can barely move their eyes, so they can turn their heads about 270 degrees.", "フクロウは目をほとんど動かせないので、首を約270度回せます。", "Los búhos casi no pueden mover los ojos, así que giran la cabeza unos 270 grados."),
+    "刺蝟遇到危險會縮成一顆球，用背上的刺保護自己。": ("When in danger, a hedgehog curls into a ball and lets its spines protect it.", "ハリネズミは危ないと丸くなって、背中のトゲで身を守ります。", "Ante el peligro, el erizo se hace una bola y se protege con sus púas."),
+    "爬山時，海拔每升高約 100 公尺，氣溫大約下降 0.6 度。": ("When hiking, the temperature drops about 0.6 °C for every 100 m you climb.", "山では標高が100m上がるごとに気温がおよそ0.6度下がります。", "Al subir una montaña, la temperatura baja unos 0,6 °C por cada 100 m de altura."),
+    "「無痕山林」：帶上山的垃圾，全部都要帶下山。": ("\"Leave No Trace\": whatever you carry up the mountain, carry all of it back down.", "「ノートレース」：山に持って行ったゴミは全部持ち帰ろう。", "\"No dejar rastro\": toda la basura que subas a la montaña, bájala contigo."),
+    "帳篷要搭在稍微高一點的平地上，下雨時才不會積水。": ("Pitch your tent on flat, slightly higher ground so rain won't pool underneath.", "テントは少し高い平らな場所に張ると、雨のとき水がたまりません。", "Monta la tienda en un terreno plano y un poco elevado para que no se encharque si llueve."),
+    "螢火蟲的光幾乎不會發熱，所以被叫作「冷光」。": ("A firefly's glow gives off almost no heat, which is why it's called \"cold light\".", "ホタルの光はほとんど熱を出さないので「冷光」と呼ばれます。", "La luz de las luciérnagas casi no da calor; por eso se llama \"luz fría\"."),
+    "狐狸冬天睡覺時，會把蓬鬆的尾巴捲起來蓋住鼻子保暖。": ("In winter, foxes sleep with their fluffy tails wrapped over their noses to stay warm.", "キツネは冬、ふさふさのしっぽで鼻をおおって暖かく眠ります。", "En invierno, los zorros duermen tapándose el hocico con su cola esponjosa para no pasar frío."),
+    "兔子的門牙一輩子都在長，所以要一直啃東西磨牙。": ("A rabbit's front teeth never stop growing, so they keep gnawing to wear them down.", "ウサギの前歯は一生伸び続けるので、いつもかじって削っています。", "Los dientes delanteros del conejo crecen toda la vida, por eso siempre está royendo."),
+    "在山上迷路時，留在原地等待救援，通常比到處亂走更安全。": ("If you get lost in the mountains, staying put and waiting for help is usually safer than wandering.", "山で道に迷ったら、むやみに歩くより、その場で救助を待つ方がたいてい安全です。", "Si te pierdes en la montaña, quedarte quieto esperando ayuda suele ser más seguro que caminar sin rumbo."),
+    "秋天葉子變黃，是因為綠色的葉綠素分解了，原本被蓋住的黃色素就露出來了。": ("Leaves turn yellow in autumn because green chlorophyll breaks down, revealing the yellow pigments that were there all along.", "秋に葉が黄色くなるのは、緑の葉緑素が分解されて、隠れていた黄色い色素が見えてくるからです。", "Las hojas amarillean en otoño porque la clorofila verde se descompone y deja ver los pigmentos amarillos que ya estaban."),
+    "打雷時不要躲在孤立的大樹下，高的東西比較容易被雷打到。": ("Don't shelter under a lone tall tree in a thunderstorm. Tall things are more likely to be struck by lightning.", "雷のときは一本だけ立つ大きな木の下に隠れないで。高いものほど雷が落ちやすいのです。", "No te refugies bajo un árbol solitario durante una tormenta: lo alto atrae más los rayos."),
+    "竹子其實是禾本科的植物，跟稻子、小麥是親戚，不是樹。": ("Bamboo is actually a grass, related to rice and wheat, not a tree.", "竹は木ではなくイネ科の植物で、イネや小麦の仲間です。", "El bambú es en realidad una gramínea, pariente del arroz y del trigo, no un árbol."),
+    "登山時多穿幾層薄衣服（洋蔥式穿法），熱了脫、冷了穿，比一件厚外套好調整。": ("Wear several thin layers when hiking. Take one off when warm, add one when cold. It's easier than one thick coat.", "登山では薄い服を重ね着（レイヤリング）。暑ければ脱ぎ、寒ければ着る方が厚手の上着1枚より調整しやすい。", "En la montaña usa varias capas finas: quítate una con calor, ponte otra con frío. Es más práctico que un abrigo grueso."),
+    "蜜蜂會跳「搖擺舞」，告訴同伴花在哪個方向、有多遠。": ("Honeybees do a \"waggle dance\" to tell their hivemates which way the flowers are and how far.", "ミツバチは「8の字ダンス」で、花のある方向と距離を仲間に伝えます。", "Las abejas hacen una \"danza del meneo\" para indicar a sus compañeras dónde están las flores y a qué distancia."),
+    "露營時食物要收好密封，不然夜裡容易引來小動物。": ("Keep food sealed and stored when camping, or it may attract animals at night.", "キャンプでは食べ物を密閉してしまおう。夜に動物が寄ってきます。", "Al acampar, guarda la comida bien cerrada o atraerá animales por la noche."),
+    "河狸會用樹枝和泥巴蓋水壩，把小溪擋成一個池塘。": ("Beavers build dams from branches and mud, turning a stream into a pond.", "ビーバーは枝と泥でダムを作り、小川をせき止めて池にします。", "Los castores construyen presas con ramas y barro y convierten un arroyo en un estanque."),
+    "北半球白天可以用指針手錶找方向：時針對準太陽，時針和 12 點中間大約就是南方。": ("In the Northern Hemisphere, point an analog watch's hour hand at the sun. South is roughly halfway between it and 12.", "北半球の昼間は、アナログ時計の短針を太陽に向けると、短針と12時の真ん中がだいたい南です。", "En el hemisferio norte, apunta la aguja de las horas al sol: el sur queda más o menos a mitad de camino hacia las 12."),
+    "一棵大樹的根在地底下伸展的範圍，常常比頭上的樹冠還要寬。": ("A big tree's roots often spread wider underground than its branches do overhead.", "大きな木の根は、地下で枝葉より広く広がっていることがよくあります。", "Las raíces de un árbol grande suelen extenderse bajo tierra más que su copa."),
+    "雲從山谷往山頂爬升時，常常代表天氣要變了，登山客要注意。": ("When clouds climb from the valley toward the peaks, the weather often turns. Hikers, take note!", "雲が谷から山頂へ上がってくるときは天気が変わる合図。登山者は気をつけて。", "Cuando las nubes suben del valle hacia la cima, suele cambiar el tiempo. ¡Atención, excursionistas!"),
+    "啄木鳥的舌頭很長，平常會繞在頭骨裡面收起來。": ("A woodpecker's tongue is so long that it wraps around inside its skull when not in use.", "キツツキの舌はとても長く、ふだんは頭の骨の中にぐるりと収まっています。", "La lengua del pájaro carpintero es tan larga que se enrolla dentro del cráneo cuando no la usa."),
     # ---------- 設定 ----------
     "設定": ("Settings", "設定", "Ajustes"),
     "語言": ("Language", "言語", "Idioma"),
@@ -718,3 +759,15 @@ if __name__ == "__main__":
         data = {k: v[idx] for k, v in T.items()}
         (out / f"{code}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"已產生 {len(T)} 個字串 × {len(LANGS)} 種語言 → {out}")
+    # 簡體中文（2026-11-23）：用 OpenCC 從繁中原文自動轉換（台灣用語 → 大陸用語）
+    #   需要：pip install opencc-python-reimplemented（Apache 2.0）
+    try:
+        from opencc import OpenCC
+    except ImportError:
+        print("沒有安裝 OpenCC，略過簡體中文（i18n/cn.json 維持原樣）")
+    else:
+        cc = OpenCC("tw2sp")
+        fix = {}  # 自動轉換不理想的詞可以在這裡手動指定：繁中原文 → 簡中
+        data = {k: fix.get(k, cc.convert(k)) for k in T}
+        (out / "cn.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"已產生簡體中文 {len(data)} 個字串")

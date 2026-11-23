@@ -48,6 +48,34 @@ const LETTERS := {
 	],
 }
 
+## 2026-11-23：每位訪客都會帶來一則森林、露營或登山的小知識（依日期決定）
+const FACTS := [
+	"松鼠埋起來的橡實常常忘了挖回來，有些就長成了新的橡樹。",
+	"數樹幹的年輪可以知道樹的年紀，一圈大約代表一年。",
+	"苔蘚喜歡潮濕、曬不到太陽的地方，所以「苔蘚長在北邊」不是可靠的認方向方法。",
+	"生營火前要先清出一圈沒有落葉的空地；離開前用水澆熄、摸起來不燙才算真的熄了。",
+	"貓頭鷹的眼睛幾乎不能轉動，所以牠的脖子可以轉大約 270 度。",
+	"刺蝟遇到危險會縮成一顆球，用背上的刺保護自己。",
+	"爬山時，海拔每升高約 100 公尺，氣溫大約下降 0.6 度。",
+	"「無痕山林」：帶上山的垃圾，全部都要帶下山。",
+	"帳篷要搭在稍微高一點的平地上，下雨時才不會積水。",
+	"螢火蟲的光幾乎不會發熱，所以被叫作「冷光」。",
+	"狐狸冬天睡覺時，會把蓬鬆的尾巴捲起來蓋住鼻子保暖。",
+	"兔子的門牙一輩子都在長，所以要一直啃東西磨牙。",
+	"在山上迷路時，留在原地等待救援，通常比到處亂走更安全。",
+	"秋天葉子變黃，是因為綠色的葉綠素分解了，原本被蓋住的黃色素就露出來了。",
+	"打雷時不要躲在孤立的大樹下，高的東西比較容易被雷打到。",
+	"竹子其實是禾本科的植物，跟稻子、小麥是親戚，不是樹。",
+	"登山時多穿幾層薄衣服（洋蔥式穿法），熱了脫、冷了穿，比一件厚外套好調整。",
+	"蜜蜂會跳「搖擺舞」，告訴同伴花在哪個方向、有多遠。",
+	"露營時食物要收好密封，不然夜裡容易引來小動物。",
+	"河狸會用樹枝和泥巴蓋水壩，把小溪擋成一個池塘。",
+	"北半球白天可以用指針手錶找方向：時針對準太陽，時針和 12 點中間大約就是南方。",
+	"一棵大樹的根在地底下伸展的範圍，常常比頭上的樹冠還要寬。",
+	"雲從山谷往山頂爬升時，常常代表天氣要變了，登山客要注意。",
+	"啄木鳥的舌頭很長，平常會繞在頭骨裡面收起來。",
+]
+
 
 static func _rng(date: String) -> RandomNumberGenerator:
 	var r := RandomNumberGenerator.new()
@@ -79,7 +107,10 @@ static func today(store, date: String) -> Dictionary:
 		arg = String(ser[r.randi_range(0, ser.size() - 1)])
 	if task == "push" and store.data["cleared"]["a"].size() < 3:
 		task = "levels"  # 新玩家還沒什麼關可選，改成一般委託
-	return {"visitor": v["id"], "name": v["name"], "task": task, "arg": arg, "need": int(NEED.get(task, 1))}
+	var fr := RandomNumberGenerator.new()
+	fr.seed = hash(date + "|fact")  # 另外的種子：加了小知識不會改變原本的訪客與委託
+	var fact := fr.randi_range(0, FACTS.size() - 1)
+	return {"visitor": v["id"], "name": v["name"], "task": task, "arg": arg, "need": int(NEED.get(task, 1)), "fact": fact}
 
 
 static func state(store, date: String) -> Dictionary:
@@ -105,11 +136,11 @@ static func report(store, date: String, ev: Dictionary) -> bool:
 		"series":
 			hit = String(ev.get("series", "")) == String(t["arg"])
 		"three_star":
-			hit = proto in ["a", "p"] and int(ev.get("stars", 0)) >= 3
+			hit = proto in ["a", "p", "h", "x"] and int(ev.get("stars", 0)) >= 3
 		"no_items":
 			hit = int(ev.get("items_used", 0)) == 0
 		"levels":
-			hit = proto in ["a", "p", "night"]
+			hit = proto in ["a", "p", "h", "x", "night"]
 		"push":
 			hit = proto == "p"
 		"daily":
@@ -134,7 +165,7 @@ static func claim(store, date: String) -> Dictionary:
 	for l in st["letters"]:
 		if String(l["v"]) == v:
 			k += 1
-	var letter := {"v": v, "k": k % 3, "date": date}
+	var letter := {"v": v, "k": k % 3, "date": date, "f": int(today(store, date)["fact"])}
 	st["letters"].append(letter)
 	st["unread"] = int(st["unread"]) + 1
 	store.add_gold(REWARD_GOLD)
@@ -150,3 +181,7 @@ static func visitor_name(id: String) -> String:
 		if v["id"] == id:
 			return String(v["name"])
 	return ""
+
+
+static func fact_text(i: int) -> String:
+	return String(FACTS[clampi(i, 0, FACTS.size() - 1)])

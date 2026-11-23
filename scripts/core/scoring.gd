@@ -29,3 +29,27 @@ static func comma(n: int) -> String:
 		out = "," + s.right(3) + out
 		s = s.left(s.length() - 3)
 	return ("-" if n < 0 else "") + s + out
+
+
+## 主線過關的金幣（2026-11-23 開發者指定；每關每個難度只有第一次過關給）
+##   3950 以上 100、3900 以上 50、2900 以上 20、其他 10
+static func level_coins(score_value: int) -> int:
+	if score_value >= 3950:
+		return 100
+	if score_value >= 3900:
+		return 50
+	if score_value >= 2900:
+		return 20
+	return 10
+
+
+## 每日挑戰第一次完成的金幣（2026-11-23 開發者指定）
+##   3900 以上 300、3800 以上 200、3500 以上 100；更低維持原本的 30
+static func daily_coins(score_value: int) -> int:
+	if score_value >= 3900:
+		return 300
+	if score_value >= 3800:
+		return 200
+	if score_value >= 3500:
+		return 100
+	return 30

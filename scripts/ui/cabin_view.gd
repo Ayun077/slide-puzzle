@@ -26,12 +26,17 @@ var season := ""                 # 季節（spring/summer/autumn/winter），空
 var weather := ""                # 天氣（sun/rain/snow）
 var frame_style := ""            # 牆上相框的造型
 var show_hint := true            # 空蕩蕩時的提示文字（主頁橫幅不顯示）
+var people: Array = []           # 在這裡走動的人物外觀（第一個是玩家，其他是拜訪過的朋友）
+var music_on := true             # 音樂開著時人物會不時跳舞
+var walk_from := 0.06            # 人物走動的範圍（畫面寬度比例）
+var walk_to := 0.94
+var person_scale := 0.9          # 人物大小（人物頁放大）
 var _t := 0.0
 
 
 func _process(delta: float) -> void:
 	_t += delta
-	if cabin_theme != "" or (area != "in" and solo == "") or not pets.is_empty() or weather in ["rain", "snow"] or solo.begins_with("pet_"):
+	if cabin_theme != "" or (area != "in" and solo == "") or not pets.is_empty() or not people.is_empty() or weather in ["rain", "snow"] or solo.begins_with("pet_"):
 		queue_redraw()  # 煙囪的煙一直在飄
 		return
 	for id in ANIMATED:
@@ -2080,6 +2085,7 @@ func pet_area(i: int) -> String:
 
 
 func _draw_pets(where: String, y0: float, y1: float, s: float) -> void:
+	_draw_people(y0, y1, s)
 	var Critters = load("res://scripts/ui/critters.gd")
 	var w := size.x
 	var glow := cabin_theme in NIGHT_THEMES
@@ -2387,3 +2393,22 @@ func _draw_scene(a: String) -> void:
 			_seagulls(w, h)
 	_weather_fx(Rect2(0, 0, w, h), 30)
 	_draw_pets(a, h * 0.9, h * 0.95, h * 0.07)
+
+
+# ================= 人物（2026-11-23）：小木屋的主人與拜訪過的朋友在這裡走動，不時隨音樂起舞 =================
+
+func _draw_people(y0: float, y1: float, s: float) -> void:
+	if people.is_empty():
+		return
+	var Critters = load("res://scripts/ui/critters.gd")
+	var w := size.x
+	# 大家一起跳：每 14 秒跳 4 秒（音樂開著才跳）
+	var dancing := music_on and fmod(_t + 3.0, 14.0) > 10.0
+	for i in people.size():
+		var ph := _t * (0.22 + i * 0.05) + i * 2.4
+		var span := walk_to - walk_from
+		var x := w * (walk_from + span * (0.5 + 0.5 * sin(ph)))
+		var face := 1.0 if cos(ph) >= 0.0 else -1.0
+		var pause := fmod(_t + i * 5.0, 9.0) > 7.0  # 偶爾停下來站一下
+		var y := lerpf(y0, y1, 0.35 + 0.3 * float(i % 2))
+		Critters.person(self, Vector2(x, y), s * person_scale, _t + i * 0.7, face, not pause and not dancing, dancing, people[i])

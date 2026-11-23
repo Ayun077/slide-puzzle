@@ -1,0 +1,135 @@
+extends RefCounted
+## 主線地圖每一關後面的系列背景（2026-11-23 開發者要求：關卡在對應系列的背景上）
+## draw(ci, series, r, k)：r 是這一關那一列的範圍，k 是序號（讓花紋錯開）
+
+const BG := {
+	"food": "#fde3e8", "animal": "#fdf0d8", "life": "#e8f2fb", "travel": "#e3f0fa",
+	"forest": "#e3f1d9", "sea": "#dcf1f7", "lake": "#dbeef6", "mountain": "#ebedf2", "pier": "#f3e6d6",
+}
+
+
+static func draw(ci: CanvasItem, series: String, r: Rect2, k: int) -> void:
+	if not BG.has(series):
+		return
+	var w := r.size.x
+	ci.draw_rect(r, Color(BG[series]))
+	var c := r.get_center()
+	var left := r.position + Vector2(w * 0.08, r.size.y * 0.5)
+	var right := r.position + Vector2(w * 0.92, r.size.y * 0.5)
+	var side := left if k % 2 == 0 else right   # 花紋放在節點沒有擋住的那一側
+	var other := right if k % 2 == 0 else left
+	match series:
+		"food":  # 水果甜點：草莓、糖果點點
+			for j in 6:
+				var p := r.position + Vector2(fmod(j * 113.0 + k * 37.0, w), fmod(j * 53.0 + k * 19.0, r.size.y))
+				ci.draw_circle(p, 4, [Color("#f48fb1"), Color("#ffd180"), Color("#80cbc4")][j % 3])
+			_strawberry(ci, side, 16)
+			_cupcake(ci, other, 14)
+		"animal":  # 可愛動物：腳印
+			for j in 4:
+				var p := side + Vector2(0, -36 + j * 24) + Vector2((j % 2) * 14, 0)
+				_paw(ci, p, 7, Color("#d9b886"))
+			for j in 3:
+				_paw(ci, other + Vector2((j % 2) * 12, -24 + j * 24), 6, Color("#e8cfa0"))
+		"life":  # 生活小物：愛心、星星
+			_heart(ci, side, 14, Color("#f7b6cc"))
+			_star(ci, other + Vector2(0, -20), 10, Color("#ffd27a"))
+			_star(ci, other + Vector2(-10, 26), 7, Color("#bcd9f0"))
+		"travel":  # 出發旅行：雲、紙飛機虛線
+			_cloud(ci, side, 14)
+			_cloud(ci, other + Vector2(0, -26), 10)
+			for j in 8:
+				var p := c + Vector2(-w * 0.35 + j * w * 0.1, sin(j * 0.8 + k) * 12)
+				ci.draw_line(p, p + Vector2(w * 0.04, 0), Color("#9fc3e0"), 2)
+		"forest":  # 森林朋友：小松樹、草叢
+			for j in 3:
+				var p := side + Vector2((j - 1) * 22, 30 - (j % 2) * 14)
+				ci.draw_colored_polygon(PackedVector2Array([p + Vector2(-14, 0), p + Vector2(0, -38), p + Vector2(14, 0)]), Color("#9cc98a"))
+				ci.draw_rect(Rect2(p + Vector2(-3, 0), Vector2(6, 8)), Color("#a8754a"))
+			for j in 5:
+				var p := other + Vector2(-20 + j * 10, 40)
+				ci.draw_line(p, p + Vector2(-3, -10), Color("#8dbf5a"), 2)
+				ci.draw_line(p, p + Vector2(3, -12), Color("#8dbf5a"), 2)
+		"sea":  # 海邊假期：波浪、貝殼
+			for j in 3:
+				var y := r.position.y + r.size.y * (0.25 + j * 0.25)
+				var pts := PackedVector2Array()
+				for i in 13:
+					pts.append(Vector2(r.position.x + w * i / 12.0, y + sin(i * 1.2 + k + j) * 5))
+				ci.draw_polyline(pts, Color("#a8d8ea"), 3, true)
+			_shell(ci, side + Vector2(0, 26), 12)
+		"lake":  # 湖邊：蘆葦、漣漪
+			for j in 4:
+				var p := side + Vector2(-15 + j * 10, 46)
+				ci.draw_line(p, p + Vector2(sin(j) * 4, -50 + j * 6), Color("#7fae6a"), 3)
+				if j % 2 == 0:
+					ci.draw_rect(Rect2(p + Vector2(-3 + sin(j) * 4, -50 + j * 6), Vector2(6, 14)), Color("#a8754a"))
+			for j in 3:
+				ci.draw_arc(other, 12 + j * 10, PI * 1.1, PI * 1.9, 12, Color(0.35, 0.6, 0.8, 0.45 - j * 0.1), 2)
+		"mountain":  # 山頂：雪山
+			for j in 2:
+				var p := side + Vector2((j * 2 - 1) * 18, 46)
+				var hgt := 56.0 - j * 14.0
+				ci.draw_colored_polygon(PackedVector2Array([p + Vector2(-30, 0), p + Vector2(0, -hgt), p + Vector2(30, 0)]), Color("#b9c0cc"))
+				ci.draw_colored_polygon(PackedVector2Array([p + Vector2(-10, -hgt + 20), p + Vector2(0, -hgt), p + Vector2(10, -hgt + 20)]), Color("#ffffff"))
+			_cloud(ci, other, 10)
+		"pier":  # 海邊碼頭：木板、船錨
+			for j in 4:
+				var y := r.position.y + r.size.y * j / 4.0
+				ci.draw_line(Vector2(r.position.x, y), Vector2(r.end.x, y), Color("#e8d4b8"), 2)
+			_anchor(ci, side, 16)
+			for j in 3:
+				ci.draw_circle(other + Vector2(-12 + j * 12, 30), 3, Color("#c9a36a"))
+
+
+static func _strawberry(ci: CanvasItem, c: Vector2, s: float) -> void:
+	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-s, -s * 0.3), c + Vector2(s, -s * 0.3), c + Vector2(0, s * 1.1)]), Color("#f4a0a8"))
+	ci.draw_circle(c + Vector2(0, -s * 0.3), s, Color("#f4a0a8"))
+	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-s * 0.6, -s * 1.0), c + Vector2(0, -s * 1.5), c + Vector2(s * 0.6, -s * 1.0)]), Color("#a8d48a"))
+
+
+static func _cupcake(ci: CanvasItem, c: Vector2, s: float) -> void:
+	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-s, 0), c + Vector2(s, 0), c + Vector2(s * 0.7, s), c + Vector2(-s * 0.7, s)]), Color("#e8c9a0"))
+	ci.draw_circle(c + Vector2(0, -s * 0.2), s * 0.9, Color("#fbd3e0"))
+	ci.draw_circle(c + Vector2(0, -s * 1.0), s * 0.25, Color("#f4a0a8"))
+
+
+static func _paw(ci: CanvasItem, c: Vector2, s: float, col: Color) -> void:
+	ci.draw_circle(c, s, col)
+	for j in 3:
+		ci.draw_circle(c + Vector2((j - 1) * s * 0.9, -s * 1.2), s * 0.42, col)
+
+
+static func _heart(ci: CanvasItem, c: Vector2, s: float, col: Color) -> void:
+	ci.draw_circle(c + Vector2(-s * 0.5, -s * 0.2), s * 0.55, col)
+	ci.draw_circle(c + Vector2(s * 0.5, -s * 0.2), s * 0.55, col)
+	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-s * 1.0, 0), c + Vector2(s * 1.0, 0), c + Vector2(0, s * 1.0)]), col)
+
+
+static func _star(ci: CanvasItem, c: Vector2, s: float, col: Color) -> void:
+	var pts := PackedVector2Array()
+	for j in 10:
+		var a := -PI / 2 + j * TAU / 10.0
+		pts.append(c + Vector2(cos(a), sin(a)) * (s if j % 2 == 0 else s * 0.45))
+	ci.draw_colored_polygon(pts, col)
+
+
+static func _cloud(ci: CanvasItem, c: Vector2, s: float) -> void:
+	var col := Color(1, 1, 1, 0.9)
+	ci.draw_circle(c, s, col)
+	ci.draw_circle(c + Vector2(s * 0.9, s * 0.2), s * 0.75, col)
+	ci.draw_circle(c + Vector2(-s * 0.9, s * 0.25), s * 0.65, col)
+
+
+static func _shell(ci: CanvasItem, c: Vector2, s: float) -> void:
+	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-s, 0), c + Vector2(-s * 0.7, -s * 0.9), c + Vector2(0, -s * 1.2), c + Vector2(s * 0.7, -s * 0.9), c + Vector2(s, 0), c + Vector2(0, s * 0.3)]), Color("#f7c6b0"))
+	for j in 3:
+		ci.draw_line(c + Vector2(0, s * 0.2), c + Vector2((j - 1) * s * 0.6, -s * 0.9), Color("#e8a88a"), 1.5)
+
+
+static func _anchor(ci: CanvasItem, c: Vector2, s: float) -> void:
+	var col := Color("#b9b2a6")
+	ci.draw_line(c + Vector2(0, -s), c + Vector2(0, s), col, 4)
+	ci.draw_line(c + Vector2(-s * 0.5, -s * 0.6), c + Vector2(s * 0.5, -s * 0.6), col, 4)
+	ci.draw_arc(c + Vector2(0, s * 0.2), s * 0.8, 0.2, PI - 0.2, 12, col, 4)
+	ci.draw_arc(c + Vector2(0, -s * 1.2), s * 0.25, 0, TAU, 10, col, 3)

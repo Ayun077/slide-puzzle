@@ -24,6 +24,8 @@ const HomeStyle = preload("res://scripts/ui/home_style.gd")
 
 const PROTOS := {
 	"a": {"name": "主線關卡", "desc": "每關是一張像素圖。點方塊讓它沿箭頭滑出，依序排進下方 5 格暫存區；\n連續 3 個同色才消除。把整張圖拆完、收進圖鑑！", "scene": "res://scenes/game_a.tscn"},
+	"h": {"name": "困難", "desc": "", "scene": "res://scenes/game_a.tscn"},
+	"x": {"name": "挑戰", "desc": "", "scene": "res://scenes/game_a.tscn"},
 	"p": {"name": "推動模式", "desc": "點方塊往前推，擋路的那一串會被推動，頂到邊緣的方塊被推出盤面。有步數上限。", "scene": "res://scenes/game_a.tscn"},
 }
 
@@ -229,7 +231,7 @@ func show_cabin(area: String = "") -> void:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_content.add_child(l)
 		return
-	_content.add_child(Ui.label(tr("過關拿星星換金幣（每顆星 10 金幣），買家具布置小屋"), 20, Ui.DIM))
+	_content.add_child(Ui.label(tr("每關第一次過關依分數拿金幣（10～100），買家具布置小屋"), 20, Ui.DIM))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -345,7 +347,11 @@ func _buy(it: Dictionary) -> void:
 	if SaveData.buy(String(it["id"]), int(it["price"])):
 		Sfx.play("win")
 		show_cabin(_cabin_area)
-		Ui.toast(self, tr("「%s」擺進小木屋了！") % tr(String(it["name"])))
+		if String(it["id"]) == "pond":
+			# 2026-11-23 開發者問買了池塘要怎麼釣魚：直接提示
+			Ui.toast(self, tr("小池塘擺好了！在「屋外營地」按下方的「釣魚」就能釣魚（每天 5 次）"), 3.5)
+		else:
+			Ui.toast(self, tr("「%s」擺進小木屋了！") % tr(String(it["name"])))
 		check_stickers()
 
 
@@ -548,6 +554,7 @@ func show_daily() -> void:
 	play.disabled = left <= 0
 	play.pressed.connect(_start_daily)
 	_content.add_child(play)
+	_content.add_child(Ui.label(tr("第一次完成的金幣：3900 分以上 300、3800 分以上 200、3500 分以上 100"), 21, Ui.GOOD))
 	var rules := Ui.label(tr("不能使用道具；每天 3 次機會（進入、重來、練習都算）；只有第一次完成的成績會上傳排行榜。\n分數 = 剩餘愛心 × 1000 ＋ 時間分（999 − 秒數）"), 21, Ui.DIM)
 	rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_content.add_child(rules)
@@ -746,7 +753,7 @@ func show_main() -> void:
 	grid.add_theme_constant_override("v_separation", 16)
 	var specs := [
 		[tr("主線關卡"), tr("%d / %d 關") % [cleared, n], show_select.bind("a"), "blocks"],
-		[tr("推動模式"), "★ %d / %d" % [SaveData.total_stars("p"), LevelLib.count("p") * 3], show_select.bind("p"), "push"],
+		[tr("人物"), tr("小木屋的主人"), forest.show_character, "person"],  # 2026-11-23：推動模式入口移除
 		[tr("自己畫關卡"), tr("%d 個作品") % SaveData.store.data["custom"].size(), show_custom, "brush"],
 		[tr("圖鑑"), tr("%d / %d 張") % [cleared, n], show_gallery, "book"],
 		[tr("小木屋"), tr("%d / %d 件家具") % [SaveData.store.data["cabin"].size(), CabinItems.ITEMS.size()], show_cabin, "house"],
@@ -836,7 +843,8 @@ func _logo() -> Control:
 	var wide := 0.0
 	for ch in text:
 		wide += 1.0 if ch.unicode_at(0) > 0x2E80 else 0.55
-	r.add_theme_font_size_override("normal_font_size", int(clampf(400.0 / maxf(wide, 1.0), 44.0, 72.0)))
+	# 標誌兩邊各留 150（金幣、設定），中間約 330 寬：日文 7 個字也放得下（2026-11-23 修日文主頁沒對齊）
+	r.add_theme_font_size_override("normal_font_size", int(clampf(320.0 / maxf(wide, 1.0), 34.0, 72.0)))
 	r.add_theme_constant_override("outline_size", 10)
 	r.add_theme_color_override("font_outline_color", Ui.TEXT)
 	r.add_theme_constant_override("shadow_offset_y", 5)
@@ -940,8 +948,8 @@ func _tile(title: String, sub: String, color: Color, cb: Callable, icon: String)
 
 
 func show_select(proto: String) -> void:
-	if proto == "a":
-		show_map()
+	if proto in ["a", "h", "x"]:
+		show_map(proto)
 		return
 	if proto == "p":
 		_show_push_select()
@@ -1000,16 +1008,42 @@ const BANNER_H := 120.0
 var _map_points: Array[Vector2] = []
 
 
-func show_map() -> void:
+const MODES := [["a", "簡單"], ["h", "困難"]]  # 2026-11-23 開發者：挑戰難度先不做
+var _map_mode := "a"
+var _map_series: Array = []  # 每個節點所屬的系列（畫背景用）
+
+
+func show_map(mode: String = "") -> void:
+	if mode != "":
+		_map_mode = mode
+	var total := LevelLib.count("a")
+	if not SaveData.store.mode_unlocked(_map_mode, total) or LevelLib.count(_map_mode) == 0:
+		_map_mode = "a"
+	var mm := _map_mode
 	_clear()
 	_content.add_theme_constant_override("separation", 12)
 	_header(tr("主線關卡"), show_main)
-	var n := LevelLib.count("a")
+	# 難度：簡單全部過關 → 困難；困難全部過關 → 挑戰
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 10)
+	for spec in MODES:
+		var open: bool = SaveData.store.mode_unlocked(spec[0], total) and LevelLib.count(spec[0]) > 0
+		var label: String = tr(spec[1]) if open else "🔒 " + tr(spec[1])
+		var col := Ui.ACCENT if spec[0] == mm else (Ui.PANEL if open else Ui.BG2)
+		if spec[0] == mm and spec[0] != "a":
+			col = Color("#8e3a2a") if spec[0] == "x" else Color("#c0563f")
+		var tb := Ui.button(label, Vector2(0, 60), col)
+		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tb.add_theme_font_size_override("font_size", 22)
+		tb.pressed.connect(_map_tab.bind(spec[0]))
+		tabs.add_child(tb)
+	_content.add_child(tabs)
+	var n := LevelLib.count(mm)
 	var cleared := 0
 	for i in range(1, n + 1):
-		if SaveData.is_cleared("a", i):
+		if SaveData.is_cleared(mm, i):
 			cleared += 1
-	_content.add_child(Ui.label(tr("已過關 %d / %d　★ %d / %d　%s 分") % [cleared, n, SaveData.total_stars("a"), n * 3, Scoring.comma(SaveData.store.total_score())], 22, Ui.ACCENT))
+	_content.add_child(Ui.label(tr("已過關 %d / %d　★ %d / %d　%s 分") % [cleared, n, SaveData.total_stars(mm), n * 3, Scoring.comma(SaveData.store.total_score())], 22, Ui.ACCENT))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -1022,6 +1056,7 @@ func show_map() -> void:
 	var focus_y := 0.0
 	var first_open := -1
 	_map_points = []
+	_map_series = []
 	var chapters := ceili(n / 10.0)
 	for ch in chapters:
 		# 章節橫幅
@@ -1035,7 +1070,7 @@ func show_map() -> void:
 		banner.size = Vector2(width - 40, BANNER_H - 30)
 		var got := 0
 		for i in range(ch * 10 + 1, mini(n, ch * 10 + 10) + 1):
-			if SaveData.is_cleared("a", i):
+			if SaveData.is_cleared(mm, i):
 				got += 1
 		var bl := Ui.label("%s　%d / %d" % [tr(String(info["name"])), got, mini(n, ch * 10 + 10) - ch * 10], 30, Ui.ink_for(Color(String(info["color"]))))
 		banner.add_child(bl)
@@ -1049,16 +1084,17 @@ func show_map() -> void:
 			var x := width * 0.5 + sin(float(lv) * 1.15) * width * 0.3
 			var p := Vector2(x, y + ROW_H * 0.5)
 			_map_points.append(p)
+			_map_series.append(String(APictures.PICTURES[lv - 1]["series"]) if lv <= APictures.PICTURES.size() else "")
 			var node := _map_node(lv)
 			node.position = p - Vector2(NODE, NODE) * 0.5
 			map.add_child(node)
-			if first_open < 0 and not SaveData.is_cleared("a", lv):
+			if first_open < 0 and not SaveData.is_cleared(mm, lv):
 				first_open = lv
 				focus_y = y
 			y += ROW_H
 		y += 20
 	map.custom_minimum_size = Vector2(width, y + 20)
-	# 小路畫在最底層
+	# 系列背景與小路畫在最底層
 	var road := Control.new()
 	road.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	road.size = map.custom_minimum_size
@@ -1071,7 +1107,21 @@ func show_map() -> void:
 		scroll.scroll_vertical = int(maxf(0.0, focus_y - 300.0))
 
 
+func _map_tab(mode: String) -> void:
+	var total := LevelLib.count("a")
+	if SaveData.store.mode_unlocked(mode, total) and LevelLib.count(mode) > 0:
+		show_map(mode)
+	elif mode == "h":
+		Ui.toast(self, tr("簡單的 %d 關全部過關後解鎖困難") % total, 2.0)
+	else:
+		Ui.toast(self, tr("困難的 %d 關全部過關後解鎖挑戰") % total, 2.0)
+
+
 func _draw_road(road: Control) -> void:
+	# 每一關後面先畫它所屬系列的背景（2026-11-23）
+	var MapBg = load("res://scripts/ui/map_backdrop.gd")
+	for k in _map_points.size():
+		MapBg.draw(road, _map_series[k] if k < _map_series.size() else "", Rect2(0, _map_points[k].y - ROW_H * 0.5, road.size.x, ROW_H), k)
 	for k in range(1, _map_points.size()):
 		var a := _map_points[k - 1]
 		var b := _map_points[k]
@@ -1087,8 +1137,8 @@ func _draw_road(road: Control) -> void:
 
 ## 地圖上的關卡節點：圓形木牌＋圖的縮圖（沒過是剪影）＋星數；新元素第一次出現的關卡標「新！」
 func _map_node(lv: int) -> Control:
-	var done := SaveData.is_cleared("a", lv)
-	var d := LevelLib.load_level("a", lv)
+	var done := SaveData.is_cleared(_map_mode, lv)
+	var d := LevelLib.load_level(_map_mode, lv)
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(NODE, NODE)
 	b.size = Vector2(NODE, NODE)
@@ -1100,7 +1150,7 @@ func _map_node(lv: int) -> Control:
 			sb.border_color = Ui.GOOD.darkened(0.1)
 		b.add_theme_stylebox_override(st, sb)
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	b.pressed.connect(_start.bind("a", lv))
+	b.pressed.connect(_start.bind(_map_mode, lv))
 	Ui._add_press_feel(b)
 	var cc := CenterContainer.new()
 	cc.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -1122,7 +1172,7 @@ func _map_node(lv: int) -> Control:
 	num.add_theme_stylebox_override("normal", nb)
 	num.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(num)
-	var st := SaveData.stars("a", lv)
+	var st := SaveData.stars(_map_mode, lv)
 	var stars: Control = StarRow.make(st, 30.0)
 	stars.position = Vector2(0, -24)
 	stars.size = Vector2(NODE, 30)

@@ -63,6 +63,9 @@ func _init() -> void:
 	_run("釣魚、營火夜晚關卡", _test_fishing_night)
 	_run("兌換碼、小屋分享代碼", _test_redeem_cabin_code)
 	_run("新商品：寵物、擴建、相框、工具盤、音色、家具套組", _test_new_goods)
+	_run("金幣規則：主線依分數、每日挑戰依分數", _test_coin_rules)
+	_run("困難／挑戰難度：解鎖、關卡可解", _test_difficulty)
+	_run("人物與朋友、訪客小知識", _test_people_facts)
 	_run("商店：儲值發放、金幣買主題／造型、換上、存檔往返", _test_shop)
 	_run("方塊音階：Do～Si 兩個八度來回", _test_scale)
 	print("")
@@ -1217,3 +1220,67 @@ func _test_new_goods() -> void:
 	old.data["settings"].erase("seasons")
 	var ob := SaveStore.new()
 	check(ob.from_json(old.to_json()) and ob.data["visitors"].has("letters") and P.owns(ob, "frame_wood") and ob.data["settings"].has("seasons"), "舊存檔補上新欄位")
+
+
+func _test_coin_rules() -> void:
+	const SC = preload("res://scripts/core/scoring.gd")
+	check(SC.level_coins(3999) == 100 and SC.level_coins(3950) == 100, "3950 分以上 100 金幣")
+	check(SC.level_coins(3949) == 50 and SC.level_coins(3900) == 50, "3900 分以上 50 金幣")
+	check(SC.level_coins(3899) == 20 and SC.level_coins(2900) == 20, "2900 分以上 20 金幣")
+	check(SC.level_coins(2899) == 10 and SC.level_coins(1000) == 10, "其他 10 金幣")
+	check(SC.daily_coins(3950) == 300 and SC.daily_coins(3900) == 300, "每日挑戰 3900 分以上 300")
+	check(SC.daily_coins(3899) == 200 and SC.daily_coins(3800) == 200, "每日挑戰 3800 分以上 200")
+	check(SC.daily_coins(3799) == 100 and SC.daily_coins(3500) == 100, "每日挑戰 3500 分以上 100")
+	check(SC.daily_coins(3499) == 30, "每日挑戰 3500 分以下保底 30")
+
+
+func _test_difficulty() -> void:
+	var s := SaveStore.new()
+	var n := LevelLib.count("a")
+	check(not s.mode_unlocked("h", n) and not s.mode_unlocked("x", n) and s.mode_unlocked("a", n), "一開始只有簡單")
+	for i in range(1, n):
+		s.mark_cleared("a", i, 3)
+	check(not s.mode_unlocked("h", n), "差一關還不能玩困難")
+	s.mark_cleared("a", n, 1)
+	check(s.mode_unlocked("h", n) and not s.mode_unlocked("x", n), "簡單全過 → 困難解鎖")
+	for i in range(1, n + 1):
+		s.mark_cleared("h", i, 1)
+	check(s.mode_unlocked("x", n), "困難全過 → 挑戰解鎖")
+	s.record_score("h", 1, 3500)
+	var back := SaveStore.new()
+	check(back.from_json(s.to_json()) and back.is_cleared("h", 3) and back.best_score("h", 1) == 3500, "困難的進度會存檔")
+	for mode in ["h"]:  # 挑戰難度（x）先不做
+		var m := LevelLib.count(mode)
+		check(m == n, "%s 難度有 %d 關（實際 %d）" % [mode, n, m])
+		var ok := true
+		var harder := 0
+		for i in range(1, m + 1):
+			var lv := LevelLib.load_level(mode, i)
+			var easy := LevelLib.load_level("a", i)
+			ok = ok and _replay_a(lv, lv.get("solution", [])) and String(lv["picture"]["id"]) == String(easy["picture"]["id"])
+			if float(lv["metrics"]["greedy_win_rate"]) <= float(easy["metrics"]["greedy_win_rate"]) + 0.05:
+				harder += 1
+		check(ok, "%s 難度每關的解都能重播過關、圖和簡單一樣" % mode)
+		check(harder >= m * 0.8, "%s 難度大多比簡單難（%d / %d 關貪婪過關率不高於簡單）" % [mode, harder, m])
+
+
+func _test_people_facts() -> void:
+	const V = preload("res://scripts/core/visitors.gd")
+	const CC = preload("res://scripts/core/cabin_code.gd")
+	const CR = preload("res://scripts/ui/critters.gd")
+	var s := SaveStore.new()
+	var t := V.today(s, "2026-11-23")
+	check(int(t["fact"]) >= 0 and int(t["fact"]) < V.FACTS.size() and V.fact_text(int(t["fact"])) != "", "訪客帶來一則小知識")
+	var seen := {}
+	for k in 60:
+		seen[int(V.today(s, "2027-%02d-%02d" % [k / 28 + 1, k % 28 + 1])["fact"])] = true
+	check(seen.size() >= 15, "小知識每天會換（60 天出現 %d 則）" % seen.size())
+	check(CR.look_from("abc") == CR.look_from("abc") and CR.look_from("abc") != CR.look_from("xyz"), "朋友外觀固定、不同朋友不一樣")
+	s.data["avatar"] = {"hat": "#3b7ddd"}
+	var d := CC.decode(CC.encode(s, "小屋"))
+	check(String(d["look"].get("hat", "")) == "#3b7ddd", "小屋代碼帶著人物外觀")
+	for k in 8:
+		s.add_friend("朋友", CR.look_from(str(k)), "2026-11-23")
+	check(s.data["friends"].size() == s.FRIENDS_MAX, "朋友最多記 %d 位" % s.FRIENDS_MAX)
+	s.add_friend("朋友", CR.look_from("7"), "2026-11-24")
+	check(s.data["friends"].size() == s.FRIENDS_MAX and String(s.data["friends"][-1]["date"]) == "2026-11-24", "同一位朋友再拜訪只更新")

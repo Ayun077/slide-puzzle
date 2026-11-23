@@ -1,11 +1,15 @@
 extends Node
-## 多語言（自動載入）：繁體中文原文就是翻譯的 key，英文／日文／西班牙文放在 i18n/<語言>.json
-## （由 tools/i18n_source.py 產生）。第一次啟動依手機語言決定，之後用存檔裡的設定。
+## 多語言（自動載入）：繁體中文原文就是翻譯的 key，簡體中文／英文／日文／西班牙文放在 i18n/<語言>.json
+## （由 tools/i18n_source.py 產生；簡體中文用 OpenCC 從繁中自動轉換）。第一次啟動依手機語言決定，之後用存檔裡的設定。
+## 2026-11-23 加簡體中文（給新加坡、馬來西亞的玩家）：代碼 "cn"、地區設定 zh_CN。
+## 注意：Godot 會把 zh_CN 的翻譯也套到 zh_TW（同一種語言），所以簡體翻譯只有選簡體時才登記。
 
-const LANGS := ["zh", "en", "ja", "es"]
-const NAMES := {"zh": "繁體中文", "en": "English", "ja": "日本語", "es": "Español"}
+const LANGS := ["zh", "cn", "en", "ja", "es"]
+const NAMES := {"zh": "繁體中文", "cn": "简体中文", "en": "English", "ja": "日本語", "es": "Español"}
+const LOCALE := {"zh": "zh_TW", "cn": "zh_CN"}
 
 var current := "zh"
+var _cn: Translation  # 簡體中文翻譯（選簡體時才加進 TranslationServer）
 
 
 func _ready() -> void:
@@ -19,18 +23,25 @@ func _ready() -> void:
 		if not d is Dictionary:
 			continue
 		var t := Translation.new()
-		t.locale = code
+		t.locale = String(LOCALE.get(code, code))
 		for k in d:
 			t.add_message(k, String(d[k]))
-		TranslationServer.add_translation(t)
+		if code == "cn":
+			_cn = t
+		else:
+			TranslationServer.add_translation(t)
 	var saved := String(SaveData.store.data["settings"].get("lang", ""))
 	set_language(saved if saved in LANGS else detect(), false)
 
 
-## 依系統語言猜：中文 → 繁中、日文、西班牙文，其他都用英文
+## 依系統語言猜：中文 → 中國、新加坡、馬來西亞或簡體字用簡中，其他中文用繁中；日文、西班牙文；其他都用英文
 static func detect() -> String:
 	var l := OS.get_locale_language()
 	if l == "zh":
+		var full := OS.get_locale()
+		for tag in ["CN", "SG", "MY", "Hans"]:
+			if tag in full:
+				return "cn"
 		return "zh"
 	if l in ["ja", "es"]:
 		return l
@@ -39,7 +50,11 @@ static func detect() -> String:
 
 func set_language(code: String, save := true) -> void:
 	current = code
-	TranslationServer.set_locale("zh_TW" if code == "zh" else code)
+	if _cn:
+		TranslationServer.remove_translation(_cn)  # 沒加過也沒關係
+		if code == "cn":
+			TranslationServer.add_translation(_cn)
+	TranslationServer.set_locale(String(LOCALE.get(code, code)))
 	load("res://scripts/ui/ui.gd").reset_font()
 	if save:
 		SaveData.store.data["settings"]["lang"] = code
