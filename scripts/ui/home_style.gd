@@ -16,6 +16,7 @@ const STYLES := {
 	"rainy": {"tiles": ["#5f7f9f", "#7f8ca0", "#5f8f72", "#e0b13a", "#4f6a8a", "#f2f5f9"], "card": "#f2f5f9", "edge": "#5f7f9f", "tint": "#a9bdd1", "deco": "rain"},
 	"balloon": {"tiles": ["#f2994a", "#e5484d", "#3b7ddd", "#3fa34d", "#9b6bd6", "#fffaf0"], "card": "#fff6e8", "edge": "#f2994a", "tint": "#fde0c4", "deco": "balloons"},
 	"mushroom": {"tiles": ["#2f7a6a", "#3f5a8a", "#5fa890", "#d9534f", "#264d40", "#eef7f3"], "card": "#eef7f3", "edge": "#2f7a6a", "tint": "#2f5a4c", "deco": "glow"},
+	"desert": {"tiles": ["#d9a85a", "#3f7fb8", "#c9703f", "#e8b84a", "#8b6a45", "#fff6e0"], "card": "#fff3dc", "edge": "#c9703f", "tint": "#f2c98a", "deco": "sand"},
 	"beach": {"tiles": ["#3f9fd8", "#2f7aa8", "#f2994a", "#e8b84a", "#e57373", "#fffaf0"], "card": "#f0f9ff", "edge": "#3f9fd8", "tint": "#bfe6f7", "deco": "bubbles"},
 }
 

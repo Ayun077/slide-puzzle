@@ -66,6 +66,18 @@ func _draw() -> void:
 			draw_arc(c + Vector2(s * 0.7, -s * 0.5), s * 0.3, -PI * 0.5, PI * 0.5, 10, Color("#f5c84c"), 5)
 			draw_rect(Rect2(c + Vector2(-s * 0.12, s * 0.1), Vector2(s * 0.24, s * 0.4)), Color("#c9a227"))
 			draw_rect(Rect2(c + Vector2(-s * 0.5, s * 0.5), Vector2(s, s * 0.25)), Color("#8b5a3c"))
+		"tower":
+			# 山與小旗子
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-u * 0.45, u * 0.35), c + Vector2(-u * 0.05, -u * 0.3), c + Vector2(u * 0.45, u * 0.35)]), Color("#8a929e"))
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-u * 0.17, -u * 0.12), c + Vector2(-u * 0.05, -u * 0.3), c + Vector2(u * 0.08, -u * 0.12)]), Color("#ffffff"))
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-u * 0.5, u * 0.35), c + Vector2(-u * 0.3, u * 0.05), c + Vector2(-u * 0.1, u * 0.35)]), Color("#5f9e48"))
+			draw_line(c + Vector2(-u * 0.05, -u * 0.3), c + Vector2(-u * 0.05, -u * 0.52), Color("#5a3b22"), 2)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-u * 0.05, -u * 0.52), c + Vector2(u * 0.2, -u * 0.45), c + Vector2(-u * 0.05, -u * 0.38)]), Color("#e5484d"))
+		"calendar_s":
+			draw_rect(Rect2(c + Vector2(-u * 0.35, -u * 0.3), Vector2(u * 0.7, u * 0.65)), Color("#fffaf0"))
+			draw_rect(Rect2(c + Vector2(-u * 0.35, -u * 0.3), Vector2(u * 0.7, u * 0.2)), Color("#e5484d"))
+			for k in 3:
+				draw_circle(c + Vector2(-u * 0.18 + k * u * 0.18, u * 0.12), u * 0.06, [Color("#f2a7c3"), Color("#e0953a"), Color("#6f9fd0")][k])
 		"person":
 			load("res://scripts/ui/critters.gd").person(self, c + Vector2(0, u * 0.48), u * 0.21, 0.0, 1.0)
 		"coin":

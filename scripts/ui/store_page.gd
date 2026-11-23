@@ -265,6 +265,8 @@ func _coin_card(id: String) -> Control:
 func _goods_card(p: Dictionary, kind: String) -> Control:
 	var id := String(p["id"])
 	var st = SaveData.store
+	if bool(p.get("code", false)) and not Products.owns(st, id):
+		return Control.new()  # 兌換碼限定：兌換之前不出現在商店
 	var owned := Products.owns(st, id)
 	var sh := Products.shop(st)
 	var using := false

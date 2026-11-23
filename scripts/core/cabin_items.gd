@@ -15,7 +15,6 @@ const ITEMS := [
 	{"id": "bookshelf", "name": "書櫃", "price": 180, "area": "in"},
 	{"id": "bed", "name": "小床", "price": 220, "area": "in"},
 	{"id": "fireplace", "name": "壁爐", "price": 270, "area": "in"},
-	{"id": "cat", "name": "橘貓室友", "price": 300, "area": "in"},
 	{"id": "flowers", "name": "小花圃", "price": 90, "area": "out"},
 	{"id": "fence", "name": "木籬笆", "price": 90, "area": "out"},
 	{"id": "mailbox", "name": "紅色信箱", "price": 100, "area": "out"},
@@ -25,7 +24,6 @@ const ITEMS := [
 	{"id": "campfire", "name": "營火", "price": 180, "area": "out"},
 	{"id": "pond", "name": "小池塘", "price": 210, "area": "out"},
 	{"id": "tent", "name": "露營帳篷", "price": 240, "area": "out"},
-	{"id": "dog", "name": "柴犬鄰居", "price": 300, "area": "out"},
 	# 2026-11-23：音樂盒（擁有後可以換背景音樂）
 	{"id": "musicbox", "name": "音樂盒", "price": 400, "area": "in"},
 	# 小屋擴建的空間（要先在商店買擴建）
@@ -42,7 +40,19 @@ const ITEMS := [
 	{"id": "bottle", "name": "瓶中信", "price": 0, "area": "in", "fish": true},
 	{"id": "fish_trophy", "name": "金魚擺飾", "price": 0, "area": "in", "fish": true},
 	{"id": "anchor", "name": "古董船錨", "price": 0, "area": "out", "fish": true},
+	# 季節祭典限定（fest = true，用祭典章換；過了就拿不到，可以交易）
+	{"id": "fest_sakura_lantern", "name": "櫻花燈籠", "price": 0, "area": "out", "fest": "sakura"},
+	{"id": "fest_sakura_bonsai", "name": "櫻花盆景", "price": 0, "area": "in", "fest": "sakura"},
+	{"id": "fest_goldfish_lantern", "name": "金魚燈籠", "price": 0, "area": "out", "fest": "summer"},
+	{"id": "fest_summer_fan", "name": "夏日團扇", "price": 0, "area": "in", "fest": "summer"},
+	{"id": "fest_scarecrow", "name": "稻草人", "price": 0, "area": "out", "fest": "harvest"},
+	{"id": "fest_harvest_basket", "name": "豐收籃", "price": 0, "area": "in", "fest": "harvest"},
+	{"id": "fest_snow_lantern", "name": "雪燈籠", "price": 0, "area": "out", "fest": "snow"},
+	{"id": "fest_snowglobe", "name": "雪花水晶球", "price": 0, "area": "in", "fest": "snow"},
 ]
+
+## 2026-11-23：橘貓室友、柴犬鄰居從商店移除，改成兌換碼的寵物（會走動）；舊存檔買過的自動換成寵物
+const MOVED_TO_PETS := {"cat": "pet_orangecat", "dog": "pet_shiba"}
 
 ## 擴建空間 → 需要的擴建商品
 const EXP_AREAS := {"attic": "exp_attic", "tree": "exp_tree", "boat": "exp_boat"}

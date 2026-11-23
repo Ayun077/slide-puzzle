@@ -1,0 +1,88 @@
+extends RefCounted
+## 季節祭典（純邏輯，2026-11-23）：每年四次、每次一週。祭典期間有 5 張祭典關卡（從已有的圖挑），
+## 每張第一次過關得 3 枚祭典章，章可以換這個祭典的限定家具（過了就拿不到，可以交易）。
+## 和季節通行證接在一起：祭典關卡的通行證經驗是一般的兩倍（XP_FESTIVAL）。
+## 存檔 data["festival"] = {id: "sakura-2027", cleared: [第幾張], tokens: 0}
+
+const LEVELS := 5
+const TOKENS_PER := 3
+const XP_FESTIVAL := 40
+
+## start / end：月-日（含）
+const FESTIVALS := [
+	{"id": "sakura", "name": "賞花祭", "start": "03-28", "end": "04-03", "series": ["life", "food", "forest"], "color": "#f2a7c3",
+		"items": [{"id": "fest_sakura_lantern", "cost": 6}, {"id": "fest_sakura_bonsai", "cost": 9}]},
+	{"id": "summer", "name": "夏日祭", "start": "07-20", "end": "07-26", "series": ["sea", "lake", "pier"], "color": "#3f7fb8",
+		"items": [{"id": "fest_goldfish_lantern", "cost": 6}, {"id": "fest_summer_fan", "cost": 9}]},
+	{"id": "harvest", "name": "豐收祭", "start": "10-08", "end": "10-14", "series": ["food", "forest", "animal"], "color": "#e0953a",
+		"items": [{"id": "fest_scarecrow", "cost": 6}, {"id": "fest_harvest_basket", "cost": 9}]},
+	{"id": "snow", "name": "雪燈祭", "start": "12-20", "end": "12-26", "series": ["mountain", "travel", "life"], "color": "#6f9fd0",
+		"items": [{"id": "fest_snow_lantern", "cost": 6}, {"id": "fest_snowglobe", "cost": 9}]},
+]
+
+
+## 這一天有沒有祭典：回傳祭典資料（多一個 key = "sakura-2027"、end_date），沒有回傳 {}
+static func current(date: String) -> Dictionary:
+	var md := date.substr(5)
+	for f in FESTIVALS:
+		if md >= String(f["start"]) and md <= String(f["end"]):
+			var out: Dictionary = f.duplicate(true)
+			out["key"] = "%s-%s" % [f["id"], date.substr(0, 4)]
+			out["end_date"] = "%s-%s" % [date.substr(0, 4), f["end"]]
+			return out
+	return {}
+
+
+static func find(id: String) -> Dictionary:
+	for f in FESTIVALS:
+		if f["id"] == id:
+			return f
+	return {}
+
+
+## 祭典的 5 張關卡（主線簡單難度的關卡編號），依祭典代號當種子挑，優先挑祭典系列的圖
+static func levels(fest: Dictionary, pictures: Array, max_level: int) -> Array:
+	var pool := []
+	for i in mini(pictures.size(), max_level):
+		if String(pictures[i]["series"]) in fest["series"]:
+			pool.append(i + 1)
+	if pool.size() < LEVELS:
+		pool = range(1, max_level + 1)
+	var r := RandomNumberGenerator.new()
+	r.seed = hash(String(fest["key"]) + "|festival")
+	var out := []
+	while out.size() < LEVELS and not pool.is_empty():
+		out.append(pool.pop_at(r.randi_range(0, pool.size() - 1)))
+	return out
+
+
+static func state(store, fest: Dictionary) -> Dictionary:
+	var st: Dictionary = store.data["festival"]
+	if String(st.get("id", "")) != String(fest["key"]):
+		st["id"] = fest["key"]
+		st["cleared"] = []
+		st["tokens"] = 0
+	return st
+
+
+## 過了第 k 張祭典關卡：第一次給祭典章，回傳拿到幾枚
+static func clear(store, fest: Dictionary, k: int) -> int:
+	var st := state(store, fest)
+	if k in st["cleared"]:
+		return 0
+	st["cleared"].append(k)
+	st["tokens"] = int(st["tokens"]) + TOKENS_PER
+	return TOKENS_PER
+
+
+## 用祭典章換限定家具
+static func redeem_item(store, fest: Dictionary, item_id: String) -> bool:
+	var st := state(store, fest)
+	for it in fest["items"]:
+		if it["id"] == item_id:
+			if store.owns(item_id) or int(st["tokens"]) < int(it["cost"]):
+				return false
+			st["tokens"] = int(st["tokens"]) - int(it["cost"])
+			store.data["cabin"].append(item_id)
+			return true
+	return false

@@ -106,8 +106,8 @@ func _draw() -> void:
 			draw_circle(cell_rect(Vector2i(x, y)).get_center(), cell * 0.07, tray_dot())
 	if night:
 		_draw_night_light()
-	if pressed_block >= 0 and board.is_alive(pressed_block):
-		_draw_path(pressed_block)
+	if pressed_block >= 0 and board.is_alive(pressed_block) and not board.is_hidden(pressed_block):
+		_draw_path(pressed_block)  # 還沒翻開的問號不顯示路線
 	for i in board.block_count():
 		if not board.is_alive(i) or i == hidden_block:
 			continue
@@ -120,9 +120,10 @@ func _draw() -> void:
 			r = r.grow(cell * 0.05)
 			r.position.y -= cell * 0.06
 		if night and not is_lit(Vector2(board.pos[i])):
-			draw_block(self, r, Color("#3a3f5c"), board.current_dir(i), i == hint_block or i == pressed_block, "wood")  # 暗處只看得到形狀和箭頭
+			draw_block(self, r, Color("#3a3f5c"), -1 if board.is_hidden(i) else board.current_dir(i), i == hint_block or i == pressed_block, "wood")  # 暗處只看得到形狀和箭頭
 			continue
-		draw_block(self, r, color_of(i), board.current_dir(i), i == hint_block or i == pressed_block)
+		var dir := -1 if board.is_hidden(i) else board.current_dir(i)  # 問號還沒翻開：箭頭也藏起來
+		draw_block(self, r, color_of(i), dir, i == hint_block or i == pressed_block)
 		draw_badge(self, r, board, i)
 
 

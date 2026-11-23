@@ -41,12 +41,17 @@ static func defaults() -> Dictionary:
 		"night": {"done": ""},                                                         # 營火夜晚關卡（已完成的夜晚）
 		"redeemed": [],                                                                # 已兌換的兌換碼（雜湊）
 		"avatar": {},                                                                  # 人物外觀（空 = 預設；之後做人物設計）
+		"festival": {"id": "", "cleared": [], "tokens": 0},                            # 季節祭典（這一次的進度）
+		"expedition": {"date": "", "week": "", "best": 0, "run": {}},                  # 森林探險（爬塔）
+		"bag": {},                                                                     # 稀有物品背包（可交易）：id → 數量
+		"market": {"date": "", "trades": 0},                                           # 交易市集（每天次數）
+		"guestbook": [],                                                               # 留言板（朋友的留言碼）
 		"friends": [],                                                                 # 拜訪過的朋友 [{name, look, date}]（最多 6 位）
 	}
 
 
 ## 字典欄位：舊存檔缺少的子欄位補上預設值
-const DICT_KEYS := ["visitors", "fishing", "pass", "night", "settings"]
+const DICT_KEYS := ["visitors", "fishing", "pass", "night", "settings", "festival", "expedition", "market"]
 
 
 # ---------- 每日挑戰次數：同一關一天只能挑戰 DAILY_ATTEMPTS 次（看廣告可 +1） ----------
@@ -291,7 +296,16 @@ func from_json(text: String) -> bool:
 					base[key][k] = dd[key][k]
 	if not base["avatar"] is Dictionary:
 		base["avatar"] = {}
-	for key in ["series_claimed", "custom", "seen_intro", "cabin", "stickers", "redeemed", "friends"]:
+	if not base["bag"] is Dictionary:
+		base["bag"] = {}
+	# 買過橘貓室友、柴犬鄰居的舊存檔：換成會走動的寵物（2026-11-23）
+	var CI = load("res://scripts/core/cabin_items.gd")
+	for old_id in CI.MOVED_TO_PETS:
+		if old_id in base["cabin"]:
+			base["cabin"].erase(old_id)
+			if base["shop"] is Dictionary and base["shop"].get("pets") is Array and not CI.MOVED_TO_PETS[old_id] in base["shop"]["pets"]:
+				base["shop"]["pets"].append(CI.MOVED_TO_PETS[old_id])
+	for key in ["series_claimed", "custom", "seen_intro", "cabin", "stickers", "redeemed", "friends", "guestbook"]:
 		if not base[key] is Array:
 			base[key] = []
 	var shop = base["shop"]

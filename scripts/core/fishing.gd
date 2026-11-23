@@ -14,6 +14,17 @@ const CATCH := [
 	{"id": "goldfish", "name": "金魚", "gold": 150, "w": 4, "zone": 0.09, "speed": 1.25},
 	{"id": "rare", "name": "稀有家具", "gold": 0, "w": 8, "zone": 0.07, "speed": 1.3},
 ]
+## 魚餌（2026-11-23）：森林探險過關有機率掉落，放在背包。每天免費 5 次用完後也能用魚餌多釣一竿；
+## 越稀有的魚餌，越容易釣到稀有的東西（rare_mul 乘在大鯉魚、金魚、鮭魚、稀有家具的機率上；no_junk = 不會釣到小魚、舊長靴）
+const BAITS := {
+	"bait_common": {"name": "蚯蚓魚餌", "rare_mul": 1.0, "no_junk": false},
+	"bait_rare": {"name": "高級魚餌", "rare_mul": 2.5, "no_junk": false},
+	"bait_gold": {"name": "黃金魚餌", "rare_mul": 5.0, "no_junk": true},
+}
+const RARE_IDS := ["carp", "goldfish", "salmon", "rare"]
+
+## 兌換碼 Sake 解鎖：池塘多了鮭魚
+const SALMON := {"id": "salmon", "name": "鮭魚", "gold": 100, "w": 10, "zone": 0.12, "speed": 1.15}
 const RARE := ["bottle", "anchor", "fish_trophy"]
 const RARE_DUP_GOLD := 200
 
@@ -23,6 +34,7 @@ static func state(store, date: String) -> Dictionary:
 	if String(f.get("date", "")) != date:
 		f["date"] = date
 		f["count"] = 0
+		f["bait_used"] = 0
 	return f
 
 
@@ -37,37 +49,72 @@ static func rng(date: String, n: int) -> RandomNumberGenerator:
 
 
 ## 第 n 竿會上鉤的是什麼（日期＋竿數當種子，拋竿前就決定）
-static func pick(date: String, n: int) -> Dictionary:
+static func pick(date: String, n: int, salmon: bool = false, bait: String = "") -> Dictionary:
+	var pool := CATCH.duplicate()
+	if salmon:
+		pool.append(SALMON)
+	var b: Dictionary = BAITS.get(bait, {})
 	var r := rng(date, n)
+	var weights := []
 	var total := 0
-	for c in CATCH:
-		total += int(c["w"])
+	for c in pool:
+		var w := int(c["w"])
+		if not b.is_empty():
+			if bool(b["no_junk"]) and c["id"] in ["minnow", "boot"]:
+				w = 0
+			elif c["id"] in RARE_IDS:
+				w = int(round(w * float(b["rare_mul"])))
+		weights.append(w)
+		total += w
 	var roll := r.randi_range(0, total - 1)
-	for c in CATCH:
-		roll -= int(c["w"])
+	for k in pool.size():
+		roll -= int(weights[k])
 		if roll < 0:
-			return c
-	return CATCH[0]
+			return pool[k]
+	return pool[0]
+
+
+static func bait_count(store, bait: String) -> int:
+	return int(store.data["bag"].get(bait, 0))
+
+
+## 用魚餌釣的那一竿用另一組種子（免費 5 次之外）
+static func bait_index(store, date: String) -> int:
+	return 100 + int(state(store, date).get("bait_used", 0))
+
+
+static func has_salmon(store) -> bool:
+	return "unl_salmon" in store.data["shop"].get("unlocks", [])
 
 
 ## 這一竿的參數：等多久咬鉤、綠色區域在哪、多寬、指針速度（越稀有越窄越快）
-static func cast_params(date: String, n: int) -> Dictionary:
+static func cast_params(date: String, n: int, salmon: bool = false, bait: String = "") -> Dictionary:
 	var r := rng(date, n * 7 + 3)
-	var c := pick(date, n)
+	var c := pick(date, n, salmon, bait)
 	var width := float(c["zone"])
 	return {"wait": r.randf_range(1.2, 3.2), "zone": r.randf_range(0.05, 0.95 - width), "width": width, "speed": float(c["speed"]) * r.randf_range(0.95, 1.05), "big": int(c["w"]) <= 12 and c["id"] != "boot"}
 
 
 ## 拋一竿：用掉一次；success = 玩家有沒有收線成功。回傳 {id, name, gold, item}；沒次數回傳 {}
-static func cast(store, date: String, success: bool) -> Dictionary:
+## bait = "" 用今天的免費次數；給魚餌 id 就消耗一個魚餌
+static func cast(store, date: String, success: bool, bait: String = "") -> Dictionary:
 	var f := state(store, date)
 	var n := int(f["count"])
-	if n >= PER_DAY:
-		return {}
-	f["count"] = n + 1
+	if bait != "":
+		if not BAITS.has(bait) or bait_count(store, bait) <= 0:
+			return {}
+		n = bait_index(store, date)
+		f["bait_used"] = int(f.get("bait_used", 0)) + 1
+		store.data["bag"][bait] = bait_count(store, bait) - 1
+		if int(store.data["bag"][bait]) <= 0:
+			store.data["bag"].erase(bait)
+	else:
+		if n >= PER_DAY:
+			return {}
+		f["count"] = n + 1
 	if not success:
 		return {"id": "miss", "name": "", "gold": 0, "item": ""}
-	var c := pick(date, n)
+	var c := pick(date, n, has_salmon(store), bait)
 	var r := rng(date, n * 13 + 5)
 	var out := {"id": c["id"], "name": c["name"], "gold": int(c["gold"]), "item": ""}
 	if c["id"] == "rare":
@@ -82,6 +129,11 @@ static func cast(store, date: String, success: bool) -> Dictionary:
 			out["item"] = missing[r.randi_range(0, missing.size() - 1)]
 			store.data["cabin"].append(out["item"])
 	f["caught"][out["id"]] = int(f["caught"].get(out["id"], 0)) + 1
+	# 金魚、鮭魚做成標本放進背包（可交易）
+	if out["id"] in ["goldfish", "salmon"] and String(out.get("item", "")) == "":
+		var sid := "specimen_" + String(out["id"])
+		store.data["bag"][sid] = int(store.data["bag"].get(sid, 0)) + 1
+		out["specimen"] = sid
 	if int(out["gold"]) > 0:
 		store.add_gold(int(out["gold"]))
 	return out

@@ -330,6 +330,45 @@ func _run_forest() -> void:
 	I18n.set_language("zh", false)
 	menu = await _new_view("res://scenes/main_menu.tscn")
 	Products.equip(st, "xmas")
+	# 新增：寵物、沙漠主題、白鬍子、森林探險與其他新畫面
+	for pid in ["pet_orangecat", "pet_calico", "pet_shiba", "pet_tiger", "pet_bluesheep", "pet_gorilla", "pet_medjed"]:
+		Products.give(st, pid)
+	Products.give(st, "desert")
+	Products.equip(st, "desert")
+	Products.give(st, "cos_beard")
+	Products.equip(st, "cos_beard")
+	menu.show_main()
+	await _frames(20)
+	await _shot("n1_main_desert")
+	menu.show_cabin("out")
+	await _frames(20)
+	await _shot("n2_cabin_pets")
+	menu.adventure.show_expedition()
+	await _frames(6)
+	await _shot("n3_expedition_start")
+	const EX = preload("res://scripts/core/expedition.gd")
+	st.data["expedition"] = {"date": "", "week": "", "best": 0, "run": {}}
+	EX.start(st, "2026-11-23", EX.week_of("2026-11-23"))
+	EX.win(st, 3)
+	EX.win(st, 2)
+	menu.adventure.show_expedition()
+	await _frames(6)
+	await _shot("n4_expedition_run")
+	st.data["bag"] = {"resin": 3, "spruce": 1, "specimen_goldfish": 1}
+	menu.adventure.show_bag()
+	await _frames(6)
+	await _shot("n5_bag_market")
+	menu.adventure.show_festival()
+	await _frames(6)
+	await _shot("n6_festival")
+	menu.forest.show_guestbook()
+	await _frames(6)
+	await _shot("n7_guestbook")
+	menu.forest.show_character()
+	await _frames(20)
+	await _shot("n8_character_beard")
+	Products.equip(st, "")
+	Products.equip(st, "cos_none")
 	menu.show_main()
 	await _frames(10)
 	await _shot("f5_main_theme_xmas")
@@ -374,7 +413,10 @@ func _run_forest() -> void:
 	menu.forest.start_fishing()
 	await _frames(6)
 	await _shot("g1_fishing_wait")
-	var fg = menu.get_child(menu.get_child_count() - 1)
+	var fg: Node = null
+	for ch in menu.get_children():
+		if ch.get_script() == preload("res://scripts/ui/fishing_game.gd"):
+			fg = ch
 	fg._state = "reel"
 	await _frames(10)
 	await _shot("g2_fishing_reel")

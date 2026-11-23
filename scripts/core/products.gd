@@ -41,6 +41,7 @@ const THEMES := [
 	{"id": "rainy", "name": "雨天午後", "desc": "窗外下雨、熱茶、雨靴、水窪與彩虹", "price_gold": 4500, "price_twd": 90},
 	{"id": "balloon", "name": "熱氣球之旅", "desc": "明信片、行李箱、地球儀，天上飄著熱氣球", "price_gold": 4500, "price_twd": 90},
 	{"id": "mushroom", "name": "發光蘑菇森林", "desc": "苔蘚牆、垂藤、會發光的大蘑菇與藍色螢火蟲", "price_gold": 4500, "price_twd": 90, "series": "forest", "tier": 2},
+	{"id": "desert", "name": "沙漠金字塔", "desc": "金色沙丘、金字塔、仙人掌與駱駝商隊", "price_gold": 0, "code": true},
 	{"id": "beach", "name": "海灘假期", "desc": "藍白條紋、救生圈、沙灘、海浪、沙堡與螃蟹", "price_gold": 4500, "price_twd": 90, "series": "sea", "tier": 2},
 ]
 
@@ -65,6 +66,24 @@ const PETS := [
 	{"id": "pet_hedgehog", "name": "小刺蝟", "desc": "慢慢散步，累了就縮成一顆球", "price_gold": 5500, "series": "animal", "tier": 2},
 	{"id": "pet_fox", "name": "小狐狸", "desc": "尾巴蓬鬆，喜歡在營火邊打盹", "price_gold": 6000},
 	{"id": "pet_owl", "name": "貓頭鷹", "desc": "眨眼睛、偶爾飛一圈，晚上眼睛會發亮", "price_gold": 6500},
+	# 2026-11-23：兌換碼限定（code = true：商店不賣、也不顯示，兌換後才出現）
+	{"id": "pet_orangecat", "name": "小橘貓", "desc": "原本的橘貓室友，現在會到處散步了", "price_gold": 0, "code": true},
+	{"id": "pet_calico", "name": "三花貓", "desc": "白底配橘色和黑色的花紋", "price_gold": 0, "code": true},
+	{"id": "pet_shiba", "name": "柴犬", "desc": "原本的柴犬鄰居，搬來一起住了", "price_gold": 0, "code": true},
+	{"id": "pet_tiger", "name": "小老虎", "desc": "還很小的老虎，圓耳朵、條紋尾巴", "price_gold": 0, "code": true},
+	{"id": "pet_bluesheep", "name": "淺藍綿羊", "desc": "毛是淺藍色的綿羊，眼睛會發亮", "price_gold": 0, "code": true},
+	{"id": "pet_gorilla", "name": "跳舞猩猩", "desc": "在主頁門口原地轉圈跳舞", "price_gold": 0, "code": true},
+	{"id": "pet_medjed", "name": "Q 版梅傑德", "desc": "古埃及神話裡罩著白布的神，飄來飄去", "price_gold": 0, "code": true},
+]
+
+## 人物時裝（兌換碼限定；之後人物設計會有更多）
+const COSTUMES := [
+	{"id": "cos_beard", "name": "小白鬍子", "desc": "蓬蓬的白鬍子", "price_gold": 0, "code": true, "acc": "beard"},
+]
+
+## 功能解鎖（兌換碼限定）
+const UNLOCKS := [
+	{"id": "unl_salmon", "name": "池塘鮭魚", "desc": "池塘多了鮭魚可以釣", "price_gold": 0, "code": true},
 ]
 
 ## 小屋擴建：每個多一個可以布置的空間（裡面的家具另外買）
@@ -122,19 +141,19 @@ static func theme_sets() -> Array:
 
 
 ## 存檔欄位對應（kind → data["shop"] 裡的陣列）
-const OWN_KEY := {"theme": "themes", "skin": "skins", "pet": "pets", "expansion": "exps", "frame": "frames", "tray": "trays", "sound": "sounds", "set": "sets"}
+const OWN_KEY := {"theme": "themes", "skin": "skins", "pet": "pets", "expansion": "exps", "frame": "frames", "tray": "trays", "sound": "sounds", "set": "sets", "costume": "costumes", "unlock": "unlocks"}
 ## 可以「換上」的種類 → 使用中欄位
-const EQUIP_KEY := {"theme": "theme", "skin": "skin", "frame": "frame", "tray": "tray"}
+const EQUIP_KEY := {"theme": "theme", "skin": "skin", "frame": "frame", "tray": "tray", "costume": "costume"}
 
 
 static func default_shop() -> Dictionary:
 	return {"no_ads": false, "bought": [], "themes": [], "theme": "", "skins": ["wood"], "skin": "wood",
 		"pets": [], "exps": [], "frames": ["frame_wood"], "frame": "frame_wood", "trays": ["tray_wood"], "tray": "tray_wood",
-		"sounds": [], "sets": []}
+		"sounds": [], "sets": [], "costumes": [], "costume": "", "unlocks": []}
 
 
 static func find(id: String) -> Dictionary:
-	for list in [IAP, GOLD_ITEMS, THEMES, SKINS, PETS, EXPANSIONS, FRAMES, TRAYS, SOUNDS]:
+	for list in [IAP, GOLD_ITEMS, THEMES, SKINS, PETS, EXPANSIONS, FRAMES, TRAYS, SOUNDS, COSTUMES, UNLOCKS]:
 		for p in list:
 			if p["id"] == id:
 				return p
@@ -155,7 +174,7 @@ static func kind_of(id: String) -> String:
 	for p in SKINS:
 		if p["id"] == id:
 			return "skin"
-	for pre in [["pet_", "pet"], ["exp_", "expansion"], ["frame_", "frame"], ["tray_", "tray"], ["snd_", "sound"], ["set_", "set"]]:
+	for pre in [["pet_", "pet"], ["exp_", "expansion"], ["frame_", "frame"], ["tray_", "tray"], ["snd_", "sound"], ["set_", "set"], ["cos_", "costume"], ["unl_", "unlock"]]:
 		if id.begins_with(pre[0]):
 			return pre[1]
 	return "iap"
@@ -177,7 +196,8 @@ static func owns(store, id: String) -> bool:
 
 ## 這個商品只能用其他方式拿到（通行證限定），不能用金幣或錢買
 static func reward_only(id: String) -> bool:
-	return find(id).has("pass")
+	var p := find(id)
+	return p.has("pass") or bool(p.get("code", false))
 
 
 ## 這個商品現在還能買嗎（一次性商品買過就不行；移除廣告已生效時新手禮包仍可買）
@@ -246,6 +266,9 @@ static func equip(store, id: String) -> bool:
 	var sh := shop(store)
 	if id == "":
 		sh["theme"] = ""
+		return true
+	if id == "cos_none":
+		sh["costume"] = ""
 		return true
 	if not owns(store, id):
 		return false

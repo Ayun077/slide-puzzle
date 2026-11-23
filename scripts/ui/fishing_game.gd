@@ -9,6 +9,7 @@ const Fishing = preload("res://scripts/core/fishing.gd")
 signal finished
 
 var date := ""
+var bait := ""  # 空字串 = 用今天的免費次數
 var _params := {}
 var _state := "wait"    # wait / bite / reel / done
 var _t := 0.0
@@ -47,7 +48,8 @@ func _ready() -> void:
 	_btn = Ui.button(tr("拉竿！"), Vector2(0, 96), Ui.PANEL)
 	_btn.pressed.connect(_on_press)
 	v.add_child(_btn)
-	_params = Fishing.cast_params(date, int(Fishing.state(SaveData.store, date)["count"]))
+	var n := Fishing.bait_index(SaveData.store, date) if bait != "" else int(Fishing.state(SaveData.store, date)["count"])
+	_params = Fishing.cast_params(date, n, Fishing.has_salmon(SaveData.store), bait)
 
 
 func _process(delta: float) -> void:
@@ -94,7 +96,7 @@ func _on_press() -> void:
 
 func _finish(success: bool, why: String) -> void:
 	_state = "done"
-	var r := Fishing.cast(SaveData.store, date, success)
+	var r := Fishing.cast(SaveData.store, date, success, bait)
 	SaveData.save_data()
 	_btn.text = tr("好")
 	_btn.remove_theme_color_override("font_color")
@@ -151,7 +153,7 @@ func _draw_scene() -> void:
 	# 釣到的東西
 	if _state == "done" and _caught != "":
 		var fc := Vector2(w * 0.5, h * 0.55)
-		var col: Color = {"minnow": Color("#a0a8b3"), "trout": Color("#8dbf5a"), "carp": Color("#c98a45"), "goldfish": Color("#f2b13a"), "boot": Color("#6e4529"), "rare": Color("#9b6bd6")}.get(_caught, Color("#a0a8b3"))
+		var col: Color = {"minnow": Color("#a0a8b3"), "salmon": Color("#f08a6a"), "trout": Color("#8dbf5a"), "carp": Color("#c98a45"), "goldfish": Color("#f2b13a"), "boot": Color("#6e4529"), "rare": Color("#9b6bd6")}.get(_caught, Color("#a0a8b3"))
 		if _caught == "boot":
 			c.draw_rect(Rect2(fc + Vector2(-20, -50), Vector2(40, 60)), col)
 			c.draw_rect(Rect2(fc + Vector2(-20, 0), Vector2(70, 26)), col)

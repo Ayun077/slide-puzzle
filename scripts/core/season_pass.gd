@@ -13,6 +13,8 @@ const XP_STAR := 5        # 主線／推動模式過關：每顆星
 const XP_DAILY := 20      # 每日挑戰（每天第一次）
 const XP_NIGHT := 30      # 營火夜晚關卡
 const XP_VISITOR := 60    # 完成訪客委託
+const XP_FESTIVAL := 40   # 季節祭典關卡（一般關卡的兩倍左右）
+const XP_TOWER := 15      # 森林探險：每爬一層
 
 const FREE := [
 	{"gold": 100}, {"hint": 1}, {"gold": 150}, {"undo": 1}, {"gold": 200},

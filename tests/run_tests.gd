@@ -66,6 +66,9 @@ func _init() -> void:
 	_run("金幣規則：主線依分數、每日挑戰依分數", _test_coin_rules)
 	_run("困難／挑戰難度：解鎖、關卡可解", _test_difficulty)
 	_run("人物與朋友、訪客小知識", _test_people_facts)
+	_run("兌換碼夥伴、舊家具換寵物", _test_code_pets)
+	_run("留言板、季節祭典", _test_guestbook_festival)
+	_run("森林探險、背包與市集", _test_expedition_market)
 	_run("商店：儲值發放、金幣買主題／造型、換上、存檔往返", _test_shop)
 	_run("方塊音階：Do～Si 兩個八度來回", _test_scale)
 	print("")
@@ -1016,7 +1019,7 @@ func _test_shop() -> void:
 		for it in list:
 			check(int(it.get("price_twd", 0)) >= 0 and String(it["name"]) != "", "商品資料完整：%s" % it["id"])
 	for it in P.THEMES + P.SKINS:
-		if it["id"] != "wood":
+		if it["id"] != "wood" and not bool(it.get("code", false)):
 			check(int(it["price_gold"]) >= 1500, "主題／造型是大額金幣商品：%s" % it["id"])
 
 
@@ -1228,7 +1231,8 @@ func _test_new_goods() -> void:
 		check(CI.in_area(String(e["area"])).size() >= 3, "擴建「%s」至少有 3 件家具" % e["name"])
 		check(int(e["price_gold"]) >= 6000, "擴建是大額金幣商品")
 	for pt in P.PETS:
-		check(int(pt["price_gold"]) >= 5000, "寵物是大額金幣商品")
+		if not bool(pt.get("code", false)):
+			check(int(pt["price_gold"]) >= 5000, "寵物是大額金幣商品")
 	check(not s.buy("bottle", 0), "只能釣到的家具不能用金幣買")
 	var back := SaveStore.new()
 	check(back.from_json(s.to_json()) and P.owns(back, "pet_fox") and back.data["shop"]["tray"] == "tray_marble", "新商品存檔往返")
@@ -1302,3 +1306,116 @@ func _test_people_facts() -> void:
 	check(s.data["friends"].size() == s.FRIENDS_MAX, "朋友最多記 %d 位" % s.FRIENDS_MAX)
 	s.add_friend("朋友", CR.look_from("7"), "2026-11-24")
 	check(s.data["friends"].size() == s.FRIENDS_MAX and String(s.data["friends"][-1]["date"]) == "2026-11-24", "同一位朋友再拜訪只更新")
+
+
+
+func _test_code_pets() -> void:
+	const R = preload("res://scripts/core/redeem.gd")
+	const P = preload("res://scripts/core/products.gd")
+	const F = preload("res://scripts/core/fishing.gd")
+	var s := SaveStore.new()
+	var d := "2026-11-23"
+	var want := {"Medjed": ["desert", "pet_medjed"], "Andy": ["cos_beard"], "Tora": ["pet_tiger"], "Sake": ["unl_salmon"], "Bliznetsy": ["pet_bluesheep"],
+		"Autumn": ["pet_orangecat"], "Moon": ["pet_calico"], "NaiNai": ["pet_gorilla"], "Shiba": ["pet_shiba"]}
+	for code in want:
+		check(R.redeem(s, code, d)["ok"], "兌換碼 %s 可以用" % code)
+		for id in want[code]:
+			check(P.owns(s, id), "兌換碼 %s 送 %s" % [code, id])
+	check(F.has_salmon(s), "兌換 Sake 後池塘有鮭魚")
+	check(not P.can_buy(s, "pet_tiger") and not P.buy_with_gold(SaveStore.new(), "pet_shiba"), "兌換碼限定的不能用金幣買")
+	check(P.equip(s, "cos_beard") and s.data["shop"]["costume"] == "cos_beard" and P.equip(s, "cos_none") and s.data["shop"]["costume"] == "", "時裝可以穿脫")
+	const CI = preload("res://scripts/core/cabin_items.gd")
+	check(CI.find("cat").is_empty() and CI.find("dog").is_empty(), "橘貓室友、柴犬鄰居從商店移除")
+	var old := SaveStore.new()
+	old.data["cabin"] = ["rug", "cat", "dog"]
+	var back := SaveStore.new()
+	check(back.from_json(old.to_json()) and back.data["cabin"] == ["rug"] and P.owns(back, "pet_orangecat") and P.owns(back, "pet_shiba"), "舊存檔的橘貓、柴犬換成寵物")
+
+
+func _test_guestbook_festival() -> void:
+	const G = preload("res://scripts/core/guestbook.gd")
+	const FE = preload("res://scripts/core/festivals.gd")
+	var s := SaveStore.new()
+	var code := G.encode("小明", 2, 3, {"hat": "#3b7ddd", "acc": "beard"}, "2026-11-23")
+	var e := G.decode(code)
+	check(e["name"] == "小明" and e["sticker"] == 2 and e["message"] == 3 and e["look"]["hat"] == "#3b7ddd", "留言碼往返一致")
+	check(G.decode(code + "x").is_empty() and G.decode("NOTE1-abc-0000").is_empty(), "壞掉的留言碼拒絕")
+	check(G.add(s, e) and not G.add(s, e) and s.data["guestbook"].size() == 1, "同一則留言不重複")
+	check(FE.current("2026-11-23").is_empty(), "平常沒有祭典")
+	var f := FE.current("2027-04-01")
+	check(f["id"] == "sakura" and f["key"] == "sakura-2027", "四月初是賞花祭")
+	check(FE.current("2026-10-08")["id"] == "harvest" and FE.current("2026-12-26")["id"] == "snow" and FE.current("2026-07-20")["id"] == "summer", "豐收祭、雪燈祭、夏日祭的日期")
+	var lv := FE.levels(f, APictures.PICTURES, 70)
+	check(lv.size() == FE.LEVELS and lv == FE.levels(f, APictures.PICTURES, 70), "祭典有 5 張關卡、每次一樣")
+	check(FE.clear(s, f, 0) == FE.TOKENS_PER and FE.clear(s, f, 0) == 0, "祭典關卡第一次給章")
+	FE.clear(s, f, 1)
+	check(FE.redeem_item(s, f, "fest_sakura_lantern") and s.owns("fest_sakura_lantern") and not FE.redeem_item(s, f, "fest_sakura_bonsai"), "用章換限定家具，不夠就不能換")
+
+
+func _test_expedition_market() -> void:
+	const EX = preload("res://scripts/core/expedition.gd")
+	const MK = preload("res://scripts/core/market.gd")
+	var s := SaveStore.new()
+	var d := "2026-11-23"
+	check(EX.week_of("2026-11-23") == "2026-11-23" and EX.week_of("2026-11-29") == "2026-11-23", "週代號是星期一")
+	check(EX.can_start(s, d), "今天可以出發")
+	var run := EX.start(s, d, EX.week_of(d))
+	check(not EX.can_start(s, d) and EX.active(s), "出發後今天不能再出發")
+	var ok := true
+	for f in range(1, 16):
+		var ch: Array = EX._choices(run, f)
+		ok = ok and not ch.is_empty() and (f % 5 != 0 or ch[0]["type"] == "boss")
+		ok = ok and (f % 5 == 0 or ch[0]["type"] == "level")
+	check(ok, "每層都有岔路、第 5／10／15 層是頭目")
+	var r := EX.win(s, 3)
+	check(int(run["floor"]) == 1 and int(r["berries"]) == 4 and int(s.data["bag"].get("resin", 0)) == 1, "過關：上一層、果子、松脂進背包")
+	EX.lose(s)
+	check(int(run["lives"]) == 2, "失敗扣一條生命")
+	run["relics"].append("thermos")
+	check(bool(EX.lose(s).get("saved", false)) and int(run["lives"]) == 2 and not "thermos" in run["relics"], "保溫瓶擋一次")
+	EX.lose(s)
+	var g0 := s.gold()
+	check(bool(EX.lose(s)["over"]) and bool(run["over"]) and s.gold() > g0, "生命歸零結束並結算金幣")
+	var s2 := SaveStore.new()
+	var run2 := EX.start(s2, d, EX.week_of(d))
+	for f in 15:
+		EX.win(s2, 3)
+	check(bool(run2["won"]) and int(s2.data["bag"].get("star_sand", 0)) >= 2, "爬完 15 層登頂、拿到星砂")
+	check(MK.listings(d) == MK.listings(d) and MK.listings(d).size() == MK.LISTINGS, "市集每天的掛賣固定")
+	var s3 := SaveStore.new()
+	s3.add_gold(100000)
+	check(MK.buy(s3, d, 0) and not MK.buy(s3, d, 0), "買下掛賣、同一筆不能買兩次")
+	s3.data["bag"]["resin"] = 1
+	var g1 := s3.gold()
+	check(MK.sell(s3, d, "resin") and s3.gold() == g1 + MK.sell_price("resin") and not s3.data["bag"].has("resin"), "賣給收購商（扣手續費）")
+	for k in 10:
+		MK.buy(s3, d, k % MK.LISTINGS)
+	check(MK.trades_left(s3, d) == 0 and not MK.sell(s3, d, "spruce"), "每天交易次數有上限")
+	# 魚餌：免費 5 次用完後還能用魚餌；稀有魚餌比較容易釣到好東西
+	const F = preload("res://scripts/core/fishing.gd")
+	var s4 := SaveStore.new()
+	for k in F.PER_DAY:
+		F.cast(s4, d, true)
+	check(F.cast(s4, d, true).is_empty(), "免費次數用完")
+	s4.data["bag"]["bait_gold"] = 1
+	var got := F.cast(s4, d, true, "bait_gold")
+	check(not got.is_empty() and F.bait_count(s4, "bait_gold") == 0, "用黃金魚餌多釣一竿、魚餌用掉")
+	check(not got["id"] in ["minnow", "boot"], "黃金魚餌不會釣到小魚和舊長靴")
+	check(not MK.sell(s4, d, "bait_common"), "魚餌不能賣")
+	var rare_plain := 0
+	var rare_gold := 0
+	for k in 400:
+		if F.pick("2027-01-01", 1000 + k)["id"] in F.RARE_IDS:
+			rare_plain += 1
+		if F.pick("2027-01-01", 1000 + k, false, "bait_gold")["id"] in F.RARE_IDS:
+			rare_gold += 1
+	check(rare_gold > rare_plain * 2, "黃金魚餌釣到稀有東西的機率高很多（%d vs %d / 400）" % [rare_gold, rare_plain])
+	var s5 := SaveStore.new()
+	var drops := 0
+	for day in 20:
+		s5.data["expedition"]["date"] = ""
+		EX.start(s5, "2027-02-%02d" % (day + 1), "w")
+		for f in 5:
+			if String(EX.win(s5, 3).get("bait", "")) != "":
+				drops += 1
+	check(drops > 10 and drops < 90, "森林探險會掉魚餌（100 層掉了 %d 次）" % drops)

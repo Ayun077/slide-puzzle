@@ -169,7 +169,12 @@ static func claim(store, date: String) -> Dictionary:
 	st["letters"].append(letter)
 	st["unread"] = int(st["unread"]) + 1
 	store.add_gold(REWARD_GOLD)
-	return {"gold": REWARD_GOLD, "letter": letter}
+	# 每完成 7 次委託，訪客送一件手作禮物（稀有物品，可交易）
+	var gift := ""
+	if st["letters"].size() % 7 == 0:
+		gift = "carved_bird"
+		store.data["bag"][gift] = int(store.data["bag"].get(gift, 0)) + 1
+	return {"gold": REWARD_GOLD, "letter": letter, "gift": gift}
 
 
 static func letter_text(letter: Dictionary) -> String:

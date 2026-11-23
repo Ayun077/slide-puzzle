@@ -58,6 +58,9 @@ var _coins := 0  # 這次過關拿到的金幣（雙倍廣告用）
 var _repeat_clear := false  # 這關之前過過（不再給金幣）
 var _items_used := 0  # 這次挑戰用了幾個道具（訪客委託「不用道具過關」）
 var is_night := false  # 營火夜晚關卡（Session.night）
+var is_tower := false  # 森林探險（Session.tower）
+var is_fest := false   # 季節祭典（Session.festival）
+var _free := {}        # 森林探險遺物給的免費道具（這一關）
 var _vp := Vector2(720, 1280)
 var _top := 0.0
 var _slot := SLOT_MAX
@@ -68,7 +71,15 @@ func _ready() -> void:
 	is_custom = not Session.custom.is_empty()
 	is_daily = not Session.daily.is_empty()
 	is_night = not Session.night.is_empty()
-	if is_night:
+	is_tower = not Session.tower.is_empty()
+	is_fest = not Session.festival.is_empty()
+	if is_tower:
+		level_no = int(Session.tower["no"])
+		level = LevelLib.load_level(String(Session.tower["mode"]), level_no)
+	elif is_fest:
+		level_no = int(Session.festival["level"])
+		level = LevelLib.load_level("a", level_no)
+	elif is_night:
 		level_no = int(Session.night["level"])
 		level = LevelLib.load_level("a", level_no)
 	elif is_daily:
@@ -210,7 +221,7 @@ func request_start() -> void:
 			_close_overlay()
 			_overlay = Ui.overlay(self, tr("今天的 %d 次機會用完了") % SaveData.DAILY_TRIES, tr("每日挑戰每天可以挑戰 %d 次，明天（UTC）會換新的一關。") % SaveData.DAILY_TRIES, Ui.ACCENT, [[tr("返回"), _to_menu, Ui.ACCENT]])
 		return
-	if level.is_empty() or is_custom or is_night:
+	if level.is_empty() or is_custom or is_night or is_tower or is_fest:
 		start()
 		return
 	if SaveData.use_attempt(proto, level_no):
@@ -278,7 +289,12 @@ func start() -> void:
 	_shown_buffer = []
 	_flash_slots = []
 	_show_intro()
-	if is_night:
+	if is_tower:
+		_apply_relics()
+		_title.text = (tr("頭目　") if bool(Session.tower.get("boss", false)) else tr("森林探險　")) + tr(String(level.get("picture", {}).get("name", "")))
+	elif is_fest:
+		_title.text = tr("祭典關卡 %d") % (int(Session.festival["idx"]) + 1)
+	elif is_night:
 		_title.text = tr("營火之夜　%s") % tr(String(level.get("picture", {}).get("name", "")))
 	elif is_daily:
 		_title.text = tr("每日挑戰　%s") % String(Session.daily["date"]).substr(5).replace("-", "/")
@@ -307,7 +323,7 @@ func _slot_rect(k: int) -> Rect2:
 const INTROS := {
 	"side": ["新規則：從哪邊滑出就從哪邊進", "往左滑出的方塊會排到暫存區最左邊，其他方向排到最右邊。\n只有剛放進去那一端連續 3 個同色才會消除。"],
 	"lock": ["新方塊：鎖與鑰匙", "帶鎖的方塊點了不會動。\n先讓有鑰匙圖示的同組方塊滑出，鎖就會打開。"],
-	"question": ["新方塊：問號", "四周都被擋住的問號方塊看不到顏色。\n旁邊空出來就會翻開，也可以冒險先點！"],
+	"question": ["新方塊：問號", "四周都被擋住的問號方塊看不到顏色和方向。\n旁邊空出來就會翻開，也可以冒險先點！"],
 	"rotator": ["新方塊：轉向箭頭", "每有一個方塊滑出，帶旋轉標記的方塊就會順時針轉 90°。\n抓準時機再點它！"],
 	"rainbow": ["新方塊：彩虹", "彩虹方塊滑出後直接消失，不佔暫存區。\n是解開僵局的好幫手！"],
 }
@@ -360,7 +376,7 @@ static func _fmt_ms(ms: int) -> String:
 ## 資訊列：剩餘方塊、暫存區、用時（＋主線／推動模式的今日剩餘次數）
 func _info_text() -> String:
 	var txt := tr("剩餘方塊 %d　·　暫存區 %d / %d　·　用時 %s") % [board.remaining(), _shown_buffer.size(), board.capacity, _fmt_ms(_elapsed())]
-	if not is_daily and not is_custom and not is_night:
+	if not is_daily and not is_custom and not is_night and not is_tower and not is_fest:
 		txt += tr("　·　今日剩 %d 次") % maxi(0, SaveData.attempts_left(proto, level_no))
 	return txt
 
@@ -423,7 +439,7 @@ func _on_tap(i: int) -> void:
 func _use_item(item: String, then: Callable) -> void:
 	if busy or is_daily:
 		return
-	if SaveData.item_count(item) > 0:
+	if SaveData.item_count(item) > 0 or int(_free.get(item, 0)) > 0:
 		then.call()
 	else:
 		_set_busy(true)
@@ -442,7 +458,7 @@ func _on_undo_pressed() -> void:
 
 
 func _do_undo() -> void:
-	if not board.can_undo() or not SaveData.use_item("undo"):
+	if not board.can_undo() or not _spend("undo"):
 		_refresh()
 		return
 	board.undo()
@@ -470,7 +486,7 @@ func _do_hint() -> void:
 	else:
 		r = ASolver.new().solve_from(board, 300000)
 	if r["solvable"]:
-		if not SaveData.use_item("hint"):
+		if not _spend("hint"):
 			return
 		_items_used += 1
 		view.hint_block = int(r["solution"][0])
@@ -667,6 +683,13 @@ func _draw_buffer() -> void:
 
 func _check_end() -> void:
 	if board.state == ABoard.State.PLAYING or _overlay:
+		return
+	if board.state == ABoard.State.WON and (is_tower or is_fest):
+		_end_ms = Time.get_ticks_msec()
+		_event_win()
+		return
+	if board.state != ABoard.State.WON and is_tower:
+		_tower_lose()
 		return
 	if board.state == ABoard.State.WON and is_night:
 		_end_ms = Time.get_ticks_msec()
@@ -872,8 +895,74 @@ func _night_win() -> void:
 	_celebrate()
 
 
+## 先用森林探險遺物給的免費道具，再用自己的
+func _spend(item: String) -> bool:
+	if int(_free.get(item, 0)) > 0:
+		_free[item] = int(_free[item]) - 1
+		return true
+	return SaveData.use_item(item)
+
+
+## 森林探險：套用遺物、頭目關暫存區少 1 格
+func _apply_relics() -> void:
+	var rel: Array = Session.tower.get("relics", [])
+	_free = {"hint": 1 if "compass" in rel else 0, "undo": 2 if "rope" in rel else 0}
+	if bool(Session.tower.get("boss", false)):
+		board.capacity = ABoard.BUFFER_SIZE - 1
+	if "stick" in rel:
+		board.capacity += 1
+	if "clover" in rel:
+		board.hearts += 1
+	_update_slot_size()
+	_shown_buffer = board.buffer.duplicate()
+
+
+## 森林探險、季節祭典過關
+func _event_win() -> void:
+	var stars := mini(3, board.stars())
+	var body := ""
+	var title := tr("過關！")
+	if is_tower:
+		var Exp = load("res://scripts/core/expedition.gd")
+		var r: Dictionary = Exp.win(SaveData.store, stars)
+		_report = SaveData.report_clear({"proto": "tower", "stars": stars, "items_used": _items_used, "series": String(level.get("picture", {}).get("series", ""))})
+		var Market = load("res://scripts/core/market.gd")
+		title = tr("通過這一層！")
+		body = tr("果子 +%d・%s ×%d 收進背包") % [int(r["berries"]), tr(Market.name_of(String(r["material"]))), int(r["count"])]
+		if String(r.get("bait", "")) != "":
+			body += "\n" + tr("撿到了%s！") % tr(Market.name_of(String(r["bait"])))
+	else:
+		var F = load("res://scripts/core/festivals.gd")
+		var fest: Dictionary = F.current(SaveData.today())
+		var got := 0
+		if not fest.is_empty() and String(fest["key"]) == String(Session.festival["key"]):
+			got = F.clear(SaveData.store, fest, int(Session.festival["idx"]))
+		_report = SaveData.report_clear({"proto": "festival", "stars": stars, "items_used": _items_used, "series": String(level.get("picture", {}).get("series", ""))})
+		title = tr("祭典關卡完成！")
+		body = (tr("祭典章 +%d") % got) if got > 0 else tr("這一關的祭典章已經拿過了")
+	body += _report_text()
+	SaveData.save_data()
+	_overlay = Ui.overlay(self, title, body, Ui.GOOD, [[tr("繼續"), _to_menu, Ui.ACCENT]])
+	_celebrate()
+
+
+func _tower_lose() -> void:
+	var Exp = load("res://scripts/core/expedition.gd")
+	var r: Dictionary = Exp.lose(SaveData.store)
+	SaveData.save_data()
+	var body := tr("保溫瓶救了你一次，生命沒有減少") if bool(r.get("saved", false)) else (tr("生命用完了，這一趟結束") if bool(r["over"]) else tr("生命 -1，換條路再試試"))
+	_overlay = Ui.overlay(self, tr("失敗"), body, Ui.DANGER, [[tr("返回探險"), _to_menu, Ui.ACCENT]])
+	Sfx.play("lose")
+
+
 func _to_menu() -> void:
-	if is_night:
+	if is_tower:
+		Session.tower = {}
+		Session.open_select = "tower"
+	elif is_fest:
+		Session.festival = {}
+		Session.open_select = "festival"
+	elif is_night:
 		Session.night = {}
 		Session.open_select = ""
 	elif is_daily:

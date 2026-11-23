@@ -134,6 +134,10 @@ func report_clear(ev: Dictionary) -> Dictionary:
 			xp = SP.XP_DAILY
 		"night":
 			xp = SP.XP_NIGHT
+		"festival":
+			xp = SP.XP_FESTIVAL
+		"tower":
+			xp = SP.XP_TOWER
 		_:
 			xp = SP.XP_STAR * int(ev.get("stars", 0))
 	if vdone:

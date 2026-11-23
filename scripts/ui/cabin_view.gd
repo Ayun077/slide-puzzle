@@ -168,6 +168,14 @@ func _draw_inside() -> void:
 		_bottle(Vector2(w * 0.63, fy + h * 0.35), h * 0.06)
 	if _has("fish_trophy"):
 		_fish_trophy(Vector2(w * 0.49, h * 0.16), h * 0.05)
+	if _has("fest_summer_fan"):
+		_summer_fan(Vector2(w * 0.86, h * 0.36), h * 0.07)
+	if _has("fest_sakura_bonsai"):
+		_bonsai(Vector2(w * 0.3, fy + h * 0.35), h * 0.08)
+	if _has("fest_harvest_basket"):
+		_harvest_basket(Vector2(w * 0.4, fy + h * 0.36), h * 0.07)
+	if _has("fest_snowglobe"):
+		_snowglobe(Vector2(w * 0.85, fy + h * 0.35), h * 0.06)
 	_theme_inside(w, h, fy)
 	_draw_pets("in", fy + h * 0.24, fy + h * 0.34, h * 0.07)
 	if _count_area("in") == 0 and cabin_theme == "":
@@ -586,6 +594,14 @@ func _draw_outside() -> void:
 		_campfire(Vector2(w * 0.56, h * 0.88), h * 0.07)
 	if _has("anchor"):
 		_anchor_deco(Vector2(w * 0.1, h * 0.95), h * 0.07)
+	if _has("fest_scarecrow"):
+		_scarecrow(Vector2(w * 0.22, gy + h * 0.16), h * 0.1)
+	if _has("fest_sakura_lantern"):
+		_stone_lantern(Vector2(w * 0.66, gy + h * 0.2), h * 0.08, Color("#f7b6cc"))
+	if _has("fest_goldfish_lantern"):
+		_goldfish_lantern(Vector2(w * 0.74, gy + h * 0.06), h * 0.06)
+	if _has("fest_snow_lantern"):
+		_snow_lantern(Vector2(w * 0.47, h * 0.98), h * 0.06)
 	_theme_outside(w, h, gy)
 	_weather_fx(Rect2(0, 0, w, h), 40)
 	_draw_pets("out", gy + h * 0.3, h * 0.97, h * 0.07)
@@ -607,6 +623,8 @@ func _pal() -> Dictionary:
 
 func _pal_base() -> Dictionary:
 	match _look():
+		"desert":
+			return {"top": Color("#f2a65a"), "bottom": Color("#fde7b0"), "hill1": Color("#e8c07a"), "hill2": Color("#dcb06a"), "pine": Color("#c9954a"), "grass": Color("#ecd08e"), "grass2": Color("#e2c480"), "tuft": Color("#c9a060")}
 		"winter_s":
 			return {"top": Color("#9fc0e0"), "bottom": Color("#eef4fa"), "hill1": Color("#dfe8f0"), "hill2": Color("#eef3f8"), "pine": Color("#5f8a6a"), "grass": Color("#f2f6fa"), "grass2": Color("#e6edf4"), "tuft": Color("#c9d6e4")}
 		"autumn_s":
@@ -924,6 +942,21 @@ func _theme_wall(r: Rect2) -> void:
 	var inner := Rect2(r.position, Vector2(r.size.x, r.size.y - 12))
 	var pw := r.size.x / 9
 	match cabin_theme:
+		"desert":
+			# 砂岩磚牆＋上緣一條幾何紋飾帶（原創紋樣）
+			draw_rect(inner, Color("#e8c890"))
+			var bh := inner.size.y / 7.0
+			for row in 7:
+				var off := 0.0 if row % 2 == 0 else pw * 0.5
+				draw_line(Vector2(0, row * bh), Vector2(r.size.x, row * bh), Color("#d4ad6e"), 2)
+				var x := -off
+				while x < r.size.x:
+					draw_line(Vector2(x, row * bh), Vector2(x, row * bh + bh), Color("#d4ad6e"), 2)
+					x += pw
+			draw_rect(Rect2(0, 8, r.size.x, 22), Color("#3f7fb8"))
+			for k in 18:
+				var x := k * r.size.x / 18.0
+				draw_colored_polygon(PackedVector2Array([Vector2(x, 30), Vector2(x + r.size.x / 36.0, 12), Vector2(x + r.size.x / 18.0, 30)]), Color("#e8b84a"))
 		"sakura":
 			# 粉色壁紙＋小花點點
 			draw_rect(inner, Color("#f6d5d5"))
@@ -1027,6 +1060,17 @@ func _theme_wall(r: Rect2) -> void:
 
 func _theme_inside(w: float, h: float, fy: float) -> void:
 	match cabin_theme:
+		"desert":
+			# 陶罐、盆栽仙人掌、小地毯上的貓咪雕像
+			for k in 2:
+				var b := Vector2(w * (0.62 + k * 0.08), fy + h * 0.3)
+				_ellipse(b + Vector2(0, -h * 0.06), Vector2(h * 0.05, h * 0.065), Color("#c9703f") if k == 0 else Color("#3f7fb8"), 2)
+				_box(Rect2(b + Vector2(-h * 0.025, -h * 0.14), Vector2(h * 0.05, h * 0.03)), Color("#c9703f") if k == 0 else Color("#3f7fb8"), 2)
+			var cb := Vector2(w * 0.94, fy + h * 0.1)
+			_box(Rect2(cb + Vector2(-h * 0.04, -h * 0.05), Vector2(h * 0.08, h * 0.05)), Color("#c9703f"), 2)
+			_poly(PackedVector2Array([cb + Vector2(-h * 0.02, -h * 0.05), cb + Vector2(-h * 0.02, -h * 0.17), cb + Vector2(h * 0.02, -h * 0.17), cb + Vector2(h * 0.02, -h * 0.05)]), Color("#5f9e48"), 2)
+			draw_line(cb + Vector2(h * 0.02, -h * 0.11), cb + Vector2(h * 0.05, -h * 0.11), Color("#5f9e48"), 5)
+			draw_line(cb + Vector2(h * 0.05, -h * 0.11), cb + Vector2(h * 0.05, -h * 0.15), Color("#5f9e48"), 5)
 		"picnic":
 			_bunting(Vector2(w * 0.2, 10), Vector2(w * 0.98, 10), [Color("#d9534f"), Color("#fffaf0"), Color("#8dbf5a")])
 			_picnic_basket(Vector2(w * 0.31, fy + h * 0.03), h * 0.07)
@@ -1130,6 +1174,32 @@ func _theme_inside(w: float, h: float, fy: float) -> void:
 
 func _theme_outside(w: float, h: float, gy: float) -> void:
 	match cabin_theme:
+		"desert":
+			# 遠方金字塔、沙丘、棕櫚樹、仙人掌、駱駝商隊慢慢走過
+			for k in 3:
+				var px := w * (0.5 + k * 0.17)
+				var ph := h * (0.18 - k * 0.04)
+				draw_colored_polygon(PackedVector2Array([Vector2(px - ph * 1.1, gy - 4), Vector2(px, gy - 4 - ph), Vector2(px + ph * 1.1, gy - 4)]), Color("#d9a85a"))
+				draw_colored_polygon(PackedVector2Array([Vector2(px, gy - 4 - ph), Vector2(px + ph * 1.1, gy - 4), Vector2(px + ph * 0.3, gy - 4)]), Color("#c08a45"))
+			var cx := fmod(_t * 10.0, w + 160.0) - 80.0
+			for k in 2:
+				var c := Vector2(cx - k * 46, gy + 2)
+				_ellipse(c + Vector2(0, -16), Vector2(16, 9), Color("#b5895a"))
+				draw_circle(c + Vector2(-4, -26), 6, Color("#b5895a"))
+				draw_line(c + Vector2(12, -18), c + Vector2(20, -32), Color("#b5895a"), 5)
+				draw_circle(c + Vector2(22, -33), 5, Color("#b5895a"))
+				for j in 4:
+					draw_line(c + Vector2(-10 + j * 6, -10), c + Vector2(-10 + j * 6, 0), Color("#8b6a45"), 2)
+			var tb := Vector2(w * 0.9, h * 0.95)
+			_poly(PackedVector2Array([tb + Vector2(-6, 0), tb + Vector2(-3, -h * 0.35), tb + Vector2(3, -h * 0.35), tb + Vector2(6, 0)]), Color("#a8754a"), 2)
+			for k in 5:
+				var a := -PI * 0.9 + k * PI * 0.2
+				var tip := tb + Vector2(0, -h * 0.35) + Vector2(cos(a), sin(a) * 0.5 + 0.2) * h * 0.16
+				draw_line(tb + Vector2(0, -h * 0.35), tip, Color("#5f9e48"), 7)
+			var cc := Vector2(w * 0.47, h * 0.93)
+			_poly(PackedVector2Array([cc + Vector2(-7, 0), cc + Vector2(-7, -h * 0.16), cc + Vector2(7, -h * 0.16), cc + Vector2(7, 0)]), Color("#5f9e48"), 2)
+			draw_line(cc + Vector2(7, -h * 0.09), cc + Vector2(15, -h * 0.09), Color("#5f9e48"), 6)
+			draw_line(cc + Vector2(15, -h * 0.09), cc + Vector2(15, -h * 0.13), Color("#5f9e48"), 6)
 		"picnic":
 			_fruit_tree(Vector2(w * 0.42, gy + h * 0.04), h * 0.4)
 			_picnic_blanket(Vector2(w * 0.46, h * 0.8), h * 0.08)
@@ -1881,6 +1951,9 @@ func _draw_solo() -> void:
 		_grass(Rect2(0, h * 0.6, w, h * 0.4))
 		var Critters = load("res://scripts/ui/critters.gd")
 		var kind: String = PET_KIND.get(solo, "fox")
+		if kind in EXTRA_KINDS:
+			Critters.draw_extra(self, kind, Vector2(w * 0.5, h * 0.9), h * 0.3, _t, 1.0, kind != "gorilla")
+			return
 		Critters.draw(self, kind, Vector2(w * 0.5 + sin(_t * 0.6) * w * 0.15, h * 0.9), h * 0.3, _t, 1.0 if cos(_t * 0.6) > 0 else -1.0, true)
 		return
 	var ar := String(CabinItems.find(solo).get("area", "in"))
@@ -1923,6 +1996,14 @@ func _draw_solo() -> void:
 		"bottle": _bottle(Vector2(w * 0.45, h * 0.85), h * 0.22)
 		"fish_trophy": _fish_trophy(Vector2(w * 0.5, h * 0.4), h * 0.16)
 		"anchor": _anchor_deco(Vector2(w * 0.5, h * 0.95), h * 0.25)
+		"fest_sakura_lantern": _stone_lantern(Vector2(w * 0.5, h * 0.95), h * 0.28, Color("#f7b6cc"))
+		"fest_sakura_bonsai": _bonsai(Vector2(w * 0.5, h * 0.92), h * 0.3)
+		"fest_goldfish_lantern": _goldfish_lantern(Vector2(w * 0.5, h * 0.3), h * 0.2)
+		"fest_summer_fan": _summer_fan(Vector2(w * 0.5, h * 0.42), h * 0.24)
+		"fest_scarecrow": _scarecrow(Vector2(w * 0.5, h * 0.95), h * 0.3)
+		"fest_harvest_basket": _harvest_basket(Vector2(w * 0.5, h * 0.9), h * 0.25)
+		"fest_snow_lantern": _snow_lantern(Vector2(w * 0.5, h * 0.92), h * 0.24)
+		"fest_snowglobe": _snowglobe(Vector2(w * 0.5, h * 0.9), h * 0.22)
 
 
 # ================= 2026-11-23：季節與天氣（原本樣子的小屋才套用） =================
@@ -2075,7 +2156,11 @@ func _anchor_deco(base: Vector2, s: float) -> void:
 # ================= 寵物：在屋內外走動 =================
 
 ## 寵物 id → 畫哪種動物
-const PET_KIND := {"pet_fox": "fox", "pet_rabbit": "rabbit", "pet_owl": "owl", "pet_hedgehog": "hedgehog"}
+const PET_KIND := {"pet_fox": "fox", "pet_rabbit": "rabbit", "pet_owl": "owl", "pet_hedgehog": "hedgehog",
+	"pet_orangecat": "cat_orange", "pet_calico": "calico", "pet_shiba": "shiba", "pet_tiger": "tiger",
+	"pet_bluesheep": "bluesheep", "pet_gorilla": "gorilla", "pet_medjed": "medjed"}
+## 用 draw_extra 畫的（兌換碼夥伴）
+const EXTRA_KINDS := ["cat_orange", "calico", "shiba", "tiger", "bluesheep", "gorilla", "medjed"]
 
 
 ## 這隻寵物現在在屋內還是屋外（每 90 秒換一次，每隻錯開）
@@ -2093,9 +2178,12 @@ func _draw_pets(where: String, y0: float, y1: float, s: float) -> void:
 		var id := String(pets[i])
 		if not PET_KIND.has(id):
 			continue
-		if where in ["in", "out"] and pet_area(i) != where:
-			continue
 		var kind: String = PET_KIND[id]
+		if kind == "gorilla":
+			if where == "in":
+				continue  # 跳舞猩猩一直待在門口（主頁、屋外）
+		elif where in ["in", "out"] and pet_area(i) != where:
+			continue
 		var sp := 0.25 + i * 0.07
 		var ph := _t * sp + i * 1.9
 		var x := w * (0.5 + 0.38 * sin(ph))
@@ -2116,6 +2204,13 @@ func _draw_pets(where: String, y0: float, y1: float, s: float) -> void:
 				Critters.draw(self, "owl", perch + Vector2(sin(a) * w * 0.2, -absf(sin(a * 0.5)) * size.y * 0.15), s * 0.8, _t, 1.0, false, glow)
 			else:
 				Critters.draw(self, "owl", perch, s * 0.8, _t, 1.0, false, glow)
+			continue
+		if kind == "gorilla":
+			# 猩猩不走路：在門口附近原地轉圈跳舞
+			Critters.draw_extra(self, kind, Vector2(w * (0.3 + 0.08 * float(i % 3)), y), s * 1.1, _t, face, false)
+			continue
+		if kind in EXTRA_KINDS:
+			Critters.draw_extra(self, kind, Vector2(x, y), s, _t, face, moving)
 			continue
 		Critters.draw(self, kind, Vector2(x, y), s, _t, face, moving, glow)
 
@@ -2444,3 +2539,95 @@ static func _in_window(u: float, every: float, from: float, ln: float) -> bool:
 ## 到 u 為止落在窗內的總秒數（拿來把這段時間從走路時間扣掉）
 static func _window_total(u: float, every: float, from: float, ln: float) -> float:
 	return floorf(u / every) * ln + clampf(fmod(u, every) - from, 0.0, ln)
+
+
+# ================= 季節祭典限定家具（2026-11-23） =================
+
+func _stone_lantern(base: Vector2, s: float, glow_col: Color) -> void:
+	_shadow(base, s * 0.7, 5)
+	var stone := Color("#b9b2a6")
+	_box(Rect2(base + Vector2(-s * 0.5, -s * 0.25), Vector2(s, s * 0.25)), stone, 2)
+	_box(Rect2(base + Vector2(-s * 0.15, -s * 1.0), Vector2(s * 0.3, s * 0.75)), stone, 2)
+	_box(Rect2(base + Vector2(-s * 0.45, -s * 1.45), Vector2(s * 0.9, s * 0.45)), stone, 2)
+	_glow(base + Vector2(0, -s * 1.22), s * 0.7, glow_col)
+	draw_rect(Rect2(base + Vector2(-s * 0.2, -s * 1.36), Vector2(s * 0.4, s * 0.26)), Color("#ffe9b0"))
+	_poly(PackedVector2Array([base + Vector2(-s * 0.7, -s * 1.45), base + Vector2(0, -s * 1.85), base + Vector2(s * 0.7, -s * 1.45)]), stone, 2)
+	for k in 3:
+		draw_circle(base + Vector2(-s * 0.5 + k * s * 0.5, -s * 1.85 + (k % 2) * s * 0.3), s * 0.12, glow_col)
+
+
+func _bonsai(base: Vector2, s: float) -> void:
+	_shadow(base, s * 0.8, 5)
+	_poly(PackedVector2Array([base + Vector2(-s * 0.8, -s * 0.35), base + Vector2(s * 0.8, -s * 0.35), base + Vector2(s * 0.6, 0), base + Vector2(-s * 0.6, 0)]), Color("#3f7fb8"), 2)
+	draw_line(base + Vector2(0, -s * 0.35), base + Vector2(-s * 0.25, -s * 0.9), WOOD_D, s * 0.16)
+	draw_line(base + Vector2(-s * 0.25, -s * 0.9), base + Vector2(s * 0.3, -s * 1.3), WOOD_D, s * 0.12)
+	for c in [Vector2(-0.5, -1.1), Vector2(0.1, -1.45), Vector2(0.55, -1.2), Vector2(-0.1, -1.0)]:
+		draw_circle(base + c * s, s * 0.32, Color("#f7b6cc"))
+		draw_circle(base + c * s + Vector2(-s * 0.08, -s * 0.08), s * 0.14, Color("#fbd3e0"))
+
+
+func _goldfish_lantern(c: Vector2, s: float) -> void:
+	draw_line(c + Vector2(0, -s * 2.0), c + Vector2(0, -s * 0.6), INK, 2)
+	var sway := sin(_t * 1.5) * 0.15
+	var body := c + Vector2(sin(sway) * s * 0.3, 0)
+	_glow(body, s * 1.2, Color("#ffb36a"))
+	_ellipse(body, Vector2(s * 0.8, s * 0.55), Color("#e5484d"), 2)
+	_poly(PackedVector2Array([body + Vector2(s * 0.7, 0), body + Vector2(s * 1.3, -s * 0.45), body + Vector2(s * 1.15, 0), body + Vector2(s * 1.3, s * 0.45)]), Color("#e5484d"), 2)
+	draw_circle(body + Vector2(-s * 0.45, -s * 0.1), s * 0.1, Color("#fffaf0"))
+	draw_circle(body + Vector2(-s * 0.45, -s * 0.1), s * 0.05, INK)
+	draw_arc(body + Vector2(-s * 0.1, 0), s * 0.3, -0.8, 0.8, 6, Color("#ffd27a"), 2)
+
+
+func _summer_fan(c: Vector2, s: float) -> void:
+	draw_line(c + Vector2(0, s * 0.3), c + Vector2(0, s * 1.4), WOOD_D, s * 0.14)
+	_ellipse(c, Vector2(s * 0.9, s * 0.8), Color("#fffaf0"), 2)
+	for k in 3:
+		var a := -0.6 + k * 0.6
+		draw_line(c + Vector2(0, s * 0.3), c + Vector2(sin(a), -cos(a)) * s * 0.75, Color(0.8, 0.75, 0.65), 1.5)
+	_watermelon(c + Vector2(0, -s * 0.05), s * 0.45)
+
+
+func _scarecrow(base: Vector2, s: float) -> void:
+	_shadow(base, s * 0.6, 5)
+	draw_line(base, base + Vector2(0, -s * 2.2), WOOD_D, s * 0.14)
+	draw_line(base + Vector2(-s * 1.0, -s * 1.55), base + Vector2(s * 1.0, -s * 1.55), WOOD_D, s * 0.12)
+	_poly(PackedVector2Array([base + Vector2(-s * 0.45, -s * 1.7), base + Vector2(s * 0.45, -s * 1.7), base + Vector2(s * 0.55, -s * 0.7), base + Vector2(-s * 0.55, -s * 0.7)]), Color("#6f9fd0"), 2)
+	for k in [-1, 1]:
+		for j in 3:
+			draw_line(base + Vector2(k * s * 1.0, -s * 1.55), base + Vector2(k * s * (1.15 + j * 0.06), -s * (1.45 - j * 0.1)), Color("#e8c14a"), 2)
+	draw_circle(base + Vector2(0, -s * 2.0), s * 0.32, Color("#f0d9a0"))
+	draw_arc(base + Vector2(0, -s * 2.0), s * 0.32, 0, TAU, 14, INK, 2)
+	_poly(PackedVector2Array([base + Vector2(-s * 0.55, -s * 2.2), base + Vector2(s * 0.55, -s * 2.2), base + Vector2(s * 0.2, -s * 2.6), base + Vector2(-s * 0.2, -s * 2.6)]), Color("#c9703f"), 2)
+	draw_circle(base + Vector2(-s * 0.1, -s * 2.02), s * 0.04, INK)
+	draw_circle(base + Vector2(s * 0.1, -s * 2.02), s * 0.04, INK)
+
+
+func _harvest_basket(base: Vector2, s: float) -> void:
+	_shadow(base, s * 0.9, 5)
+	for c in [Vector2(-0.4, -0.75), Vector2(0.1, -0.85), Vector2(0.5, -0.7)]:
+		draw_circle(base + c * s, s * 0.3, [Color("#e5484d"), Color("#f2994a"), Color("#e8c14a")][int(c.x * 10) % 3])
+	_poly(PackedVector2Array([base + Vector2(-s * 0.85, -s * 0.65), base + Vector2(s * 0.85, -s * 0.65), base + Vector2(s * 0.65, 0), base + Vector2(-s * 0.65, 0)]), Color("#c9954a"), 2)
+	for k in 3:
+		draw_line(base + Vector2(-s * 0.8 + k * 0.05 * s, -s * (0.5 - k * 0.17)), base + Vector2(s * 0.8 - k * 0.05 * s, -s * (0.5 - k * 0.17)), Color("#a8754a"), 2)
+	draw_line(base + Vector2(-s * 0.2, -s * 0.9), base + Vector2(-s * 0.05, -s * 1.15), Color("#5f9e48"), 3)
+
+
+func _snow_lantern(base: Vector2, s: float) -> void:
+	_shadow(base, s * 0.7, 4)
+	_ellipse(base + Vector2(0, -s * 0.3), Vector2(s * 0.8, s * 0.35), Color("#f4f8fc"), 2)
+	_ellipse(base + Vector2(0, -s * 0.85), Vector2(s * 0.6, s * 0.4), Color("#f4f8fc"), 2)
+	_glow(base + Vector2(0, -s * 0.85), s * 0.9, Color("#ffd27a"))
+	draw_rect(Rect2(base + Vector2(-s * 0.18, -s * 0.98), Vector2(s * 0.36, s * 0.26)), Color("#ffe08a"))
+	_ellipse(base + Vector2(0, -s * 1.3), Vector2(s * 0.45, s * 0.22), Color("#f4f8fc"), 2)
+
+
+func _snowglobe(base: Vector2, s: float) -> void:
+	_shadow(base, s * 0.8, 4)
+	_box(Rect2(base + Vector2(-s * 0.7, -s * 0.35), Vector2(s * 1.4, s * 0.35)), WOOD_D, 2)
+	draw_circle(base + Vector2(0, -s * 1.05), s * 0.8, INK)
+	draw_circle(base + Vector2(0, -s * 1.05), s * 0.75, Color("#d8ecfa"))
+	_poly(PackedVector2Array([base + Vector2(-s * 0.3, -s * 0.6), base + Vector2(0, -s * 1.3), base + Vector2(s * 0.3, -s * 0.6)]), Color("#3f8a5c"), 0)
+	for k in 6:
+		var p := base + Vector2(sin(_t + k * 1.7) * s * 0.5, -s * 1.05 + fmod(k * 0.27 + _t * 0.3, 1.0) * s * 0.7 - s * 0.35)
+		draw_circle(p, s * 0.05, Color.WHITE)
+	draw_arc(base + Vector2(-s * 0.25, -s * 1.35), s * 0.25, PI, PI * 1.5, 6, Color(1, 1, 1, 0.8), 2)

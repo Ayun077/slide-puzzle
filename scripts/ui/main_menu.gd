@@ -19,6 +19,7 @@ const Scoring = preload("res://scripts/core/scoring.gd")
 const Dates = preload("res://scripts/core/dates.gd")
 const LB = preload("res://scripts/core/leaderboard_service.gd")
 const ForestPages = preload("res://scripts/ui/forest_pages.gd")
+const AdventurePages = preload("res://scripts/ui/adventure_pages.gd")
 const FrameSkin = preload("res://scripts/ui/frame_skin.gd")
 const HomeStyle = preload("res://scripts/ui/home_style.gd")
 
@@ -31,6 +32,7 @@ const PROTOS := {
 
 var _content: VBoxContainer
 var forest  # ForestPages：訪客、信箱、通行證、音樂盒、釣魚、分享小屋
+var adventure  # AdventurePages：森林探險、季節祭典、背包與市集
 var _tint: ColorRect  # 主頁跟著主題換的底色
 var _deco: Control    # 主頁背景的主題景物（內容後面）
 var _deco_front: Control  # 主頁飄落的主題粒子（內容前面，不擋點擊）
@@ -47,6 +49,7 @@ func _ready() -> void:
 	ABoardView.tray = String(Products.shop(SaveData.store)["tray"])
 	FrameSkin.current = String(Products.shop(SaveData.store)["frame"])
 	forest = ForestPages.new(self)
+	adventure = AdventurePages.new(self)
 	Ui.background(self)
 	_tint = ColorRect.new()
 	_tint.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -77,7 +80,11 @@ func _ready() -> void:
 	if Session.open_select != "":
 		var p := Session.open_select
 		Session.open_select = ""
-		if p == "custom":
+		if p == "tower":
+			adventure.show_expedition()
+		elif p == "festival":
+			adventure.show_festival()
+		elif p == "custom":
 			show_custom()
 		elif p == "daily":
 			show_daily()
@@ -136,6 +143,7 @@ func _coin_badge(with_stars: bool = false) -> Control:
 # ---------- 小木屋 ----------
 
 var _cabin_area := "in"
+var _room: Control  # 目前小木屋畫面（拍照用）
 
 
 func show_cabin(area: String = "") -> void:
@@ -171,6 +179,7 @@ func show_cabin(area: String = "") -> void:
 		tabs.add_child(tb)
 	_content.add_child(tabs)
 	var room: Control = CabinView.new()
+	_room = room
 	room.custom_minimum_size = Vector2(0, 360)
 	room.clip_contents = true
 	ForestPages.setup_view(room, st.data["cabin"], sh, _cabin_area)
@@ -190,6 +199,8 @@ func show_cabin(area: String = "") -> void:
 		act_specs.append([tr("釣魚 %d") % Fishing.left(st, SaveData.today()), forest.start_fishing, Color("#cfe8f5")])
 	if st.owns("musicbox"):
 		act_specs.append([tr("音樂盒"), forest.show_music, Color("#fbe0ea")])
+	act_specs.append([tr("拍照"), func(): forest.take_photo(_room), Color("#fff3c4")])
+	act_specs.append([tr("相簿"), forest.show_album, Ui.PANEL])
 	act_specs.append([tr("分享小屋"), forest.share_cabin, Ui.PANEL])
 	act_specs.append([tr("拜訪朋友"), forest.ask_visit, Ui.PANEL])
 	for spec in act_specs:
@@ -556,38 +567,49 @@ func show_daily() -> void:
 			show_daily()
 		return
 	var rec := SaveData.store.daily_record(today)
-	_content.add_child(Ui.label(tr("%s（UTC）　全世界同一關") % today, 24, Ui.DIM))
+	# 內容放進可以捲動的區塊，螢幕矮或字多時不會擠爆
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_content.add_child(scroll)
+	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 16)
+	scroll.add_child(box)
+	box.add_child(Ui.label(tr("%s（UTC）　全世界同一關") % today, 24, Ui.DIM))
 	var lv := _today_level()
 	if lv.is_empty():
-		_content.add_child(Ui.label(tr("今天的關卡產生失敗，請稍後再試"), 26, Ui.DANGER))
+		box.add_child(Ui.label(tr("今天的關卡產生失敗，請稍後再試"), 26, Ui.DANGER))
 		return
 	var cc := CenterContainer.new()
 	var rows: Array = lv["picture"]["rows"]
 	cc.add_child(PictureView.make(rows, floorf(200.0 / maxf(rows.size(), String(rows[0]).length())), rec.is_empty()))
-	_content.add_child(cc)
+	box.add_child(cc)
 	if rec.is_empty():
-		_content.add_child(Ui.label(tr("今天的圖是什麼？拆完才知道！"), 26, Ui.TEXT))
+		box.add_child(Ui.label(tr("今天的圖是什麼？拆完才知道！"), 26, Ui.TEXT))
 	else:
-		_content.add_child(Ui.label(tr("「%s」　%s 分") % [tr(String(lv["picture"]["name"])), _comma(int(rec["score"]))], 28, Ui.GOOD))
-		_content.add_child(Ui.label(Daily.describe(int(rec["score"])), 22, Ui.DIM))
+		box.add_child(Ui.label(tr("「%s」　%s 分") % [tr(String(lv["picture"]["name"])), _comma(int(rec["score"]))], 28, Ui.GOOD))
+		box.add_child(Ui.label(Daily.describe(int(rec["score"])), 22, Ui.DIM))
 	var left := SaveData.store.daily_tries_left(today)
 	var play_txt := (tr("開始挑戰") if rec.is_empty() else tr("再玩一次（練習）")) + tr("　剩 %d 次") % left
 	var play := Ui.button(play_txt if left > 0 else tr("今天的機會用完了，明天再來"), Vector2(0, 96), Ui.ACCENT if left > 0 else Ui.PANEL)
 	play.disabled = left <= 0
 	play.pressed.connect(_start_daily)
-	_content.add_child(play)
-	_content.add_child(Ui.label(tr("第一次完成的金幣：3900 分以上 300、3800 分以上 200、3500 分以上 100"), 21, Ui.GOOD))
+	box.add_child(play)
+	var coin_l := Ui.label(tr("第一次完成的金幣：3900 分以上 300、3800 分以上 200、3500 分以上 100"), 21, Ui.GOOD)
+	coin_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # 沒換行會把整頁撐寬（2026-11-23 破圖）
+	box.add_child(coin_l)
 	var rules := Ui.label(tr("不能使用道具；每天 3 次機會（進入、重來、練習都算）；只有第一次完成的成績會上傳排行榜。\n分數 = 剩餘愛心 × 1000 ＋ 時間分（999 − 秒數）"), 21, Ui.DIM)
 	rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_content.add_child(rules)
+	box.add_child(rules)
 	var dd: Dictionary = SaveData.store.data["daily"]
 	var streak := SaveData.store.current_streak(today)
 	var reward_in := SaveStore_STREAK_EVERY - streak % SaveStore_STREAK_EVERY
-	_content.add_child(Ui.label(tr("連續 %d 天　最佳 %d 天　再 %d 天領道具") % [streak, int(dd["best_streak"]), reward_in], 24, Ui.ACCENT))
-	_content.add_child(_calendar(today))
+	box.add_child(Ui.label(tr("連續 %d 天　最佳 %d 天　再 %d 天領道具") % [streak, int(dd["best_streak"]), reward_in], 24, Ui.ACCENT))
+	box.add_child(_calendar(today))
 	var lb := Ui.button(tr("排行榜"), Vector2(0, 80))
 	lb.pressed.connect(show_leaderboard.bind(LB.DAILY))
-	_content.add_child(lb)
+	box.add_child(lb)
 
 
 const SaveStore_STREAK_EVERY := 7
@@ -763,6 +785,9 @@ func show_main() -> void:
 	scroll.add_child(col)
 	# 主題橫幅：屋外景色跟著主題與季節，今天的訪客站在門口
 	col.add_child(forest.home_banner())
+	var fe: Control = adventure.festival_entry()
+	if fe:
+		col.add_child(fe)
 	col.add_child(_daily_card(HomeStyle.col(th, "card"), HomeStyle.col(th, "edge")))
 	var n := LevelLib.count("a")
 	var cleared := 0
@@ -776,7 +801,7 @@ func show_main() -> void:
 	var specs := [
 		[tr("主線關卡"), tr("%d / %d 關") % [cleared, n], show_select.bind("a"), "blocks"],
 		[tr("人物"), tr("小木屋的主人"), forest.show_character, "person"],  # 2026-11-23：推動模式入口移除
-		[tr("自己畫關卡"), tr("%d 個作品") % SaveData.store.data["custom"].size(), show_custom, "brush"],
+		[tr("森林探險"), tr("爬上山頂的冒險"), adventure.show_expedition, "tower"],  # 2026-11-23：自己畫關卡入口移除
 		[tr("圖鑑"), tr("%d / %d 張") % [cleared, n], show_gallery, "book"],
 		[tr("小木屋"), tr("%d / %d 件家具") % [SaveData.store.data["cabin"].size(), CabinItems.ITEMS.size()], show_cabin, "house"],
 		[tr("排行榜"), tr("每日挑戰・總分"), show_leaderboard.bind(LB.DAILY), "trophy"],
@@ -795,6 +820,11 @@ func show_main() -> void:
 	SP.ensure(SaveData.store, SaveData.today())
 	row.add_child(_wide_entry(tr("通行證"), tr("等級 %d / %d") % [SP.level(SaveData.store), SP.TIERS], "star", card, forest.show_pass, edge))
 	col.add_child(row)
+	var row2 := HBoxContainer.new()
+	row2.add_theme_constant_override("separation", 16)
+	row2.add_child(_wide_entry(tr("背包・市集"), tr("稀有物品交易"), "bag", card, adventure.show_bag, edge))
+	row2.add_child(_wide_entry(tr("季節祭典"), tr("一年四次"), "calendar_s", card, adventure.show_festival, edge))
+	col.add_child(row2)
 
 
 ## 主頁下方的橫向入口（商店、通行證）

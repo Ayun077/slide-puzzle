@@ -49,7 +49,7 @@ static func setup_view(v: Control, cabin: Array, shop: Dictionary, area: String)
 	v.sets = shop.get("sets", [])
 	v.frame_style = String(shop.get("frame", "frame_wood"))
 	v.music_on = bool(SaveData.store.data["settings"].get("music", true))
-	v.people = [SaveData.store.data.get("avatar", {})]  # 玩家自己
+	v.people = [my_look()]  # 玩家自己
 	if bool(SaveData.store.data["settings"].get("seasons", true)):
 		v.season = Seasons.season_of(SaveData.today())
 		v.weather = Seasons.weather_of(SaveData.today())
@@ -230,6 +230,14 @@ func show_mailbox() -> void:
 	m._clear()
 	m._content.add_theme_constant_override("separation", 14)
 	m._header(tr("信箱"), m.show_main)
+	var gb := HBoxContainer.new()
+	gb.add_theme_constant_override("separation", 10)
+	var gb_b := Ui.button(tr("留言板（%d）") % st.data["guestbook"].size(), Vector2(0, 64), Color("#fde7cf"))
+	gb_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gb_b.add_theme_font_size_override("font_size", 22)
+	gb_b.pressed.connect(show_guestbook)
+	gb.add_child(gb_b)
+	m._content.add_child(gb)
 	var letters: Array = st.data["visitors"]["letters"]
 	var hint := tr("訪客的信都收在這裡。") + ("" if st.owns("mailbox") else tr("在小木屋屋外買「紅色信箱」，信件會插在信箱上。"))
 	var hl := Ui.label(hint, 20, Ui.DIM)
@@ -432,10 +440,44 @@ func show_music() -> void:
 
 func start_fishing() -> void:
 	var Fishing = load("res://scripts/core/fishing.gd")
-	if Fishing.left(SaveData.store, today()) <= 0:
-		Ui.toast(m, tr("今天的 %d 次釣魚用完了，明天再來") % Fishing.PER_DAY)
+	var has_bait := false
+	for b in Fishing.BAITS:
+		has_bait = has_bait or Fishing.bait_count(SaveData.store, b) > 0
+	if has_bait:
+		_bait_dialog()
 		return
+	if Fishing.left(SaveData.store, today()) <= 0:
+		Ui.toast(m, tr("今天的 %d 次釣魚用完了，明天再來（森林探險有機會撿到魚餌）") % Fishing.PER_DAY, 2.5)
+		return
+	_cast_with("")
+
+
+## 有魚餌時先選：用免費次數，或用哪一種魚餌（越稀有越容易釣到好東西）
+func _bait_dialog() -> void:
+	var Fishing = load("res://scripts/core/fishing.gd")
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	var left: int = Fishing.left(SaveData.store, today())
+	var fb := Ui.button(tr("不用魚餌（今天剩 %d 次）") % left, Vector2(480, 70), Ui.PANEL)
+	fb.disabled = left <= 0
+	fb.pressed.connect(_cast_with.bind(""))
+	v.add_child(fb)
+	for b in Fishing.BAITS:
+		var n: int = Fishing.bait_count(SaveData.store, b)
+		if n <= 0:
+			continue
+		var col: Color = {"bait_common": Color("#e8d4b0"), "bait_rare": Color("#bcd9f0"), "bait_gold": Color("#f5c84c")}[b]
+		var bb := Ui.button(tr("%s ×%d") % [tr(String(Fishing.BAITS[b]["name"])), n], Vector2(480, 70), col)
+		bb.pressed.connect(_cast_with.bind(String(b)))
+		v.add_child(bb)
+	_close()
+	_dlg = Ui.overlay(m, tr("要用魚餌嗎？"), tr("越稀有的魚餌，越容易釣到大魚和稀有家具"), Ui.ACCENT, [[tr("取消"), _close]], v)
+
+
+func _cast_with(bait: String) -> void:
+	_close()
 	var g: Control = load("res://scripts/ui/fishing_game.gd").new()
+	g.bait = bait
 	g.date = today()
 	g.finished.connect(func(): m.show_cabin())
 	m.add_child(g)
@@ -512,6 +554,9 @@ func show_visit(d: Dictionary, area: String) -> void:
 	frame.add_child(room)
 	m._content.add_child(frame)
 	m._content.add_child(Ui.label(tr("%d 件家具・%d 隻寵物") % [d["cabin"].size(), d["pets"].size()], 22, Ui.DIM))
+	var nb := Ui.button(tr("在留言板留言"), Vector2(0, 76), Ui.ACCENT)
+	nb.pressed.connect(ask_note)
+	m._content.add_child(nb)
 
 
 # ---------- 兌換碼 ----------
@@ -581,6 +626,19 @@ func show_character() -> void:
 	var t := Ui.label(tr("小木屋的主人。會在主頁門口和小木屋各處走動，音樂開著時不時跟著跳舞。"), 22, Ui.TEXT)
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	m._content.add_child(t)
+	var cos: Array = Products.shop(SaveData.store).get("costumes", [])
+	if not cos.is_empty():
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		var cur := String(Products.shop(SaveData.store).get("costume", ""))
+		for cid in ["cos_none"] + cos:
+			var nm := tr("不穿") if cid == "cos_none" else tr(String(Products.find(cid)["name"]))
+			var on: bool = (cid == "cos_none" and cur == "") or cid == cur
+			var cb := Ui.button(nm, Vector2(0, 64), Ui.ACCENT if on else Ui.PANEL)
+			cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			cb.pressed.connect(func(): Products.equip(SaveData.store, cid); SaveData.save_data(); show_character())
+			row.add_child(cb)
+		m._content.add_child(row)
 	m._content.add_child(Ui.label(tr("人物設計（髮型、帽子、衣服顏色）之後推出"), 22, Ui.DIM))
 	var fr: Array = SaveData.store.data.get("friends", [])
 	if fr.is_empty():
@@ -594,3 +652,261 @@ func show_character() -> void:
 		var h := Ui.label(tr("拜訪過的朋友：%s") % tr("、").join(names), 20, Ui.DIM)
 		h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		m._content.add_child(h)
+
+
+## 玩家的外觀：人物設定＋換上的時裝
+static func my_look() -> Dictionary:
+	var look: Dictionary = SaveData.store.data.get("avatar", {}).duplicate()
+	var cos := String(Products.shop(SaveData.store).get("costume", ""))
+	if cos != "":
+		look["acc"] = String(Products.find(cos).get("acc", ""))
+	return look
+
+
+# ---------- 相簿（2026-11-23） ----------
+
+func take_photo(view: Control) -> void:
+	if not is_instance_valid(view):
+		return
+	var Photos = load("res://scripts/core/photos.gd")
+	Sfx.play("star", 0.8)
+	# 快門閃一下
+	var flash := ColorRect.new()
+	flash.color = Color(1, 1, 1, 0.9)
+	flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	await m.get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	if not is_instance_valid(view):
+		return
+	var img: Image = m.get_viewport().get_texture().get_image()
+	var r := view.get_global_rect()
+	var vis: Vector2 = m.get_viewport().get_visible_rect().size
+	var scale := Vector2(img.get_width(), img.get_height()) / vis
+	var rect := Rect2i(Vector2i(r.position * scale), Vector2i(r.size * scale)).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
+	var shot: Image = img.get_region(rect)
+	var stamp := Time.get_datetime_string_from_system().replace(":", "").replace("-", "").replace("T", "_")
+	Photos.save(shot, stamp)
+	m.add_child(flash)
+	var tw := flash.create_tween()
+	tw.tween_property(flash, "color:a", 0.0, 0.35)
+	tw.tween_callback(flash.queue_free)
+	Ui.toast(m, tr("拍好了！照片收進相簿"), 1.5)
+
+
+func show_album() -> void:
+	_close()
+	var Photos = load("res://scripts/core/photos.gd")
+	m._clear()
+	m._content.add_theme_constant_override("separation", 14)
+	m._header(tr("相簿"), m.show_cabin)
+	var list: Array = Photos.list()
+	if list.is_empty():
+		var l := Ui.label(tr("還沒有照片。在小木屋任何地方按「拍照」，人物、寵物、朋友都會入鏡！"), 22, Ui.DIM)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		m._content.add_child(l)
+		return
+	m._content.add_child(Ui.label(tr("%d 張照片（最多留 %d 張）") % [list.size(), Photos.MAX_KEEP], 22, Ui.DIM))
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	m._content.add_child(scroll)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
+	scroll.add_child(grid)
+	for path in list:
+		var tex := ImageTexture.create_from_image(Image.load_from_file(String(path)))
+		var b := TextureButton.new()
+		b.texture_normal = tex
+		b.ignore_texture_size = true
+		b.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+		b.custom_minimum_size = Vector2(310, 190)
+		b.pressed.connect(_show_photo.bind(String(path)))
+		grid.add_child(b)
+
+
+func _show_photo(path: String) -> void:
+	var tr_ := TextureRect.new()
+	tr_.texture = ImageTexture.create_from_image(Image.load_from_file(path))
+	tr_.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr_.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr_.custom_minimum_size = Vector2(560, 360)
+	_close()
+	_dlg = Ui.overlay(m, tr("照片"), path.get_file().get_basename(), Ui.TEXT,
+		[[tr("存到裝置"), _export_photo.bind(path), Ui.ACCENT], [tr("刪除"), _delete_photo.bind(path), Ui.DANGER], [tr("關閉"), _close]], tr_)
+
+
+func _export_photo(path: String) -> void:
+	var dest: String = load("res://scripts/core/photos.gd").export(path)
+	if dest == "":
+		Ui.toast(m, tr("手機版的分享功能之後推出，照片先存在遊戲裡"), 2.2)
+	else:
+		Ui.toast(m, tr("已存到 %s") % dest, 2.5)
+
+
+func _delete_photo(path: String) -> void:
+	load("res://scripts/core/photos.gd").remove(path)
+	_close()
+	show_album()
+
+
+# ---------- 留言板（2026-11-23） ----------
+
+var _note_name: LineEdit
+var _note_sticker := 0
+var _note_msg := 0
+
+
+func ask_note() -> void:
+	var Guestbook = load("res://scripts/core/guestbook.gd")
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	_note_name = LineEdit.new()
+	_note_name.placeholder_text = tr("你的名字（最多 10 個字）")
+	_note_name.max_length = 10
+	_note_name.custom_minimum_size = Vector2(480, 64)
+	_note_name.add_theme_font_size_override("font_size", 22)
+	v.add_child(_note_name)
+	var srow := HBoxContainer.new()
+	srow.add_theme_constant_override("separation", 8)
+	for k in Guestbook.STICKERS.size():
+		var b := Button.new()
+		b.toggle_mode = true
+		b.button_pressed = k == _note_sticker
+		b.custom_minimum_size = Vector2(72, 72)
+		var sv: Control = load("res://scripts/ui/sticker_view.gd").new()
+		sv.kind = Guestbook.STICKERS[k]
+		sv.set_anchors_preset(Control.PRESET_FULL_RECT)
+		sv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(sv)
+		b.pressed.connect(func(): _note_sticker = k; _refresh_toggles(srow, k))
+		srow.add_child(b)
+	v.add_child(srow)
+	var mg := GridContainer.new()
+	mg.columns = 2
+	mg.add_theme_constant_override("h_separation", 8)
+	mg.add_theme_constant_override("v_separation", 8)
+	for k in Guestbook.MESSAGES.size():
+		var b := Ui.button(tr(Guestbook.MESSAGES[k]), Vector2(240, 60), Ui.ACCENT if k == _note_msg else Ui.PANEL)
+		b.add_theme_font_size_override("font_size", 18)
+		b.clip_text = true
+		b.pressed.connect(func(): _note_msg = k; _recolor(mg, k))
+		mg.add_child(b)
+	v.add_child(mg)
+	_close()
+	_dlg = Ui.overlay(m, tr("在留言板留言"), tr("選一張貼紙和一句話，會產生留言碼，傳給朋友貼到他的信箱。"), Ui.ACCENT,
+		[[tr("產生留言碼"), _make_note, Ui.ACCENT], [tr("取消"), _close]], v)
+
+
+func _refresh_toggles(row: Control, k: int) -> void:
+	for i in row.get_child_count():
+		(row.get_child(i) as Button).button_pressed = i == k
+
+
+func _recolor(grid: Control, k: int) -> void:
+	for i in grid.get_child_count():
+		var b := grid.get_child(i) as Button
+		for st in ["normal", "hover"]:
+			var sb := Ui._key(Ui.ACCENT if i == k else Ui.PANEL, st)
+			b.add_theme_stylebox_override(st, sb)
+
+
+func _make_note() -> void:
+	var Guestbook = load("res://scripts/core/guestbook.gd")
+	var nm := _note_name.text.strip_edges() if is_instance_valid(_note_name) else ""
+	if nm == "":
+		nm = tr("朋友")
+	var code: String = Guestbook.encode(nm, _note_sticker, _note_msg, my_look(), today())
+	DisplayServer.clipboard_set(code)
+	var box := LineEdit.new()
+	box.text = code
+	box.editable = false
+	box.custom_minimum_size = Vector2(480, 64)
+	box.add_theme_font_size_override("font_size", 16)
+	_close()
+	_dlg = Ui.overlay(m, tr("留言碼"), tr("已複製。傳給朋友，請他在「信箱 → 留言板」貼上。"), Ui.ACCENT, [[tr("關閉"), _close]], box)
+
+
+var _gb_edit: LineEdit
+
+
+func show_guestbook() -> void:
+	_close()
+	var Guestbook = load("res://scripts/core/guestbook.gd")
+	var st = SaveData.store
+	m._clear()
+	m._content.add_theme_constant_override("separation", 12)
+	m._header(tr("留言板"), show_mailbox)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	_gb_edit = LineEdit.new()
+	_gb_edit.placeholder_text = tr("貼上朋友的留言碼")
+	_gb_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_gb_edit.custom_minimum_size = Vector2(0, 70)
+	_gb_edit.add_theme_font_size_override("font_size", 22)
+	h.add_child(_gb_edit)
+	var ib := Ui.button(tr("貼上"), Vector2(120, 70), Ui.ACCENT)
+	ib.pressed.connect(_import_note)
+	h.add_child(ib)
+	m._content.add_child(h)
+	var list: Array = st.data["guestbook"]
+	if list.is_empty():
+		var l := Ui.label(tr("還沒有留言。朋友參觀你的小屋後按「在留言板留言」，把留言碼傳給你，貼在這裡就會出現。"), 20, Ui.DIM)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		m._content.add_child(l)
+		return
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	m._content.add_child(scroll)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 10)
+	scroll.add_child(v)
+	for i in range(list.size() - 1, -1, -1):
+		var e: Dictionary = list[i]
+		var card := PanelContainer.new()
+		var cs := Ui.card_style(Color("#fffaf0"), 18)
+		cs.set_content_margin_all(10)
+		card.add_theme_stylebox_override("panel", cs)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		card.add_child(row)
+		var pv: Control = load("res://scripts/ui/person_view.gd").new()
+		pv.look = e.get("look", {})
+		pv.custom_minimum_size = Vector2(70, 100)
+		row.add_child(pv)
+		var tv := VBoxContainer.new()
+		tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tv.alignment = BoxContainer.ALIGNMENT_CENTER
+		tv.add_child(Ui.label("%s　%s" % [String(e.get("name", "")), String(e.get("date", ""))], 22, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+		var ml := Ui.label(tr(Guestbook.MESSAGES[int(e.get("message", 0))]), 22, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
+		ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		tv.add_child(ml)
+		row.add_child(tv)
+		var sv: Control = load("res://scripts/ui/sticker_view.gd").new()
+		sv.kind = Guestbook.STICKERS[int(e.get("sticker", 0))]
+		sv.custom_minimum_size = Vector2(80, 80)
+		row.add_child(sv)
+		v.add_child(card)
+
+
+func _import_note() -> void:
+	var Guestbook = load("res://scripts/core/guestbook.gd")
+	var e: Dictionary = Guestbook.decode(_gb_edit.text)
+	if e.is_empty():
+		Ui.toast(m, tr("留言碼不正確，請確認有完整貼上"))
+		return
+	if e["date"] == "":
+		e["date"] = today()
+	if not Guestbook.add(SaveData.store, e):
+		Ui.toast(m, tr("這則留言已經貼過了"))
+		return
+	SaveData.store.add_friend(String(e["name"]), e["look"], today())  # 留言的人也會到主頁門口走走
+	SaveData.save_data()
+	Sfx.play("win")
+	show_guestbook()
+	Ui.toast(m, tr("收到 %s 的留言！") % String(e["name"]))

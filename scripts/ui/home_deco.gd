@@ -259,6 +259,13 @@ func _draw_back() -> void:
 				draw_rect(Rect2(c + Vector2(-4, -20), Vector2(8, 20)), Color("#f4f1ea"))
 				_ell(c + Vector2(0, -22), Vector2(18, 11), 0.0, col)
 				draw_circle(c + Vector2(-6, -26), 3, Color(1, 1, 1, 0.8))
+		"sand":  # 沙漠：大太陽、遠方金字塔、下緣沙丘
+			draw_circle(Vector2(w - 64, 54), 36, Color("#ffd27a"))
+			for k in 2:
+				var px := 60.0 + k * 90.0
+				var ph := 60.0 - k * 18.0
+				draw_colored_polygon(PackedVector2Array([Vector2(px - ph, hgt - 18), Vector2(px, hgt - 18 - ph), Vector2(px + ph, hgt - 18)]), Color("#e0b06a", 0.75))
+			_ground(18, Color("#ecd08e"), 10)
 		"bubbles":  # 海灘：右上太陽、下緣浪花與沙灘
 			draw_circle(Vector2(w - 60, 52), 34, Color("#ffe08a"))
 			for k in 10:
@@ -349,6 +356,11 @@ func _draw_front() -> void:
 				_ell(p + Vector2(-5 * f - 2, 6), Vector2(5 * f + 1, 5), 0.0, c)
 				_ell(p + Vector2(5 * f + 2, 6), Vector2(5 * f + 1, 5), 0.0, c)
 				draw_line(p + Vector2(0, -6), p + Vector2(0, 8), Color(0.3, 0.2, 0.1, 0.8), 2)
+		"sand":
+			for k in 30:
+				var p := _pos(k, 60.0, 1, 0.0)
+				var q := Vector2(p.y * 0.8 + k * 23.0, p.x)  # 沙子往右吹
+				draw_circle(Vector2(fmod(q.x, size.x), fmod(q.y + k * 37.0, size.y)), 1.8, Color("#d9a85a", 0.55))
 		"hay":
 			for k in 22:
 				var p := _pos(k, 30.0, 1, 30.0)
