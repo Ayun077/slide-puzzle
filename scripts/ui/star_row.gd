@@ -28,7 +28,7 @@ static func make(n_got: int, size_px: float, n_total: int = 3) -> Control:
 	return s
 
 
-## 拿到的星星依序從 0 彈到 1.25 再回 1，每顆配一個上升的音
+## 拿到的星星依序從 0 彈到 1.25 再回 1，每顆配一個上升的音，最後再一個高音收尾（共四聲）
 func animate(delay: float = 0.5) -> void:
 	for k in got:
 		_scale[k] = 0.0
@@ -39,6 +39,11 @@ func animate(delay: float = 0.5) -> void:
 		tw.tween_callback(Sfx.play.bind("star", [1.0, 1.25, 1.5][k % 3]))
 		tw.tween_method(_set_scale.bind(k), 0.0, 1.25, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		tw.tween_method(_set_scale.bind(k), 1.25, 1.0, 0.12)
+	# 2026-11-23 開發者要求完成音效四聲：星星的 Do、Mi、Sol 之後再補一個高八度的 Do 收尾
+	if got > 0:
+		var fin := create_tween()
+		fin.tween_interval(delay + got * 0.28 + 0.06)
+		fin.tween_callback(Sfx.play.bind("star", 2.0))
 
 
 func _set_scale(v: float, k: int) -> void:

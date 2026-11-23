@@ -351,12 +351,8 @@ func _test_a_series() -> void:
 	const P = preload("res://scripts/core/products.gd")
 	var used := {}
 	for se in APictures.SERIES:
-		# 2026-11-23：9 張以下只有全三星送一件商品；10 張的系列集滿也送一件
-		var cnt := 0
-		for pic in APictures.PICTURES:
-			if pic["series"] == se["id"]:
-				cnt += 1
-		check(se.has("reward") == (cnt > APictures.SINGLE_MAX), "系列 %s（%d 張）%s集滿獎勵" % [se["id"], cnt, "有" if cnt > APictures.SINGLE_MAX else "沒有"])
+		# 2026-11-23：所有系列都沒有集滿獎勵，只有全部 3 星送一件商品
+		check(not se.has("reward"), "系列 %s 沒有集滿獎勵" % se["id"])
 		for key in ["reward", "reward3"]:
 			var rw: Dictionary = se.get(key, {})
 			if key == "reward" and rw.is_empty():

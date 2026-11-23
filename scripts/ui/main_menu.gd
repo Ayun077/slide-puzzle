@@ -30,7 +30,8 @@ const PROTOS := {
 var _content: VBoxContainer
 var forest  # ForestPages：訪客、信箱、通行證、音樂盒、釣魚、分享小屋
 var _tint: ColorRect  # 主頁跟著主題換的底色
-var _deco: Control    # 主頁背景飄落的主題裝飾
+var _deco: Control    # 主頁背景的主題景物（內容後面）
+var _deco_front: Control  # 主頁飄落的主題粒子（內容前面，不擋點擊）
 
 
 func _ready() -> void:
@@ -65,6 +66,12 @@ func _ready() -> void:
 	_content = VBoxContainer.new()
 	_content.add_theme_constant_override("separation", 26)
 	margin.add_child(_content)
+	_deco_front = load("res://scripts/ui/home_deco.gd").new()
+	_deco_front.layer = "front"
+	_deco_front.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_deco_front.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_deco_front)
+	_prewarm_daily()  # 每日挑戰關卡先在背景產生，點進去才不會卡
 	if Session.open_select != "":
 		var p := Session.open_select
 		Session.open_select = ""
@@ -477,11 +484,49 @@ func _today_level() -> Dictionary:
 	return Session.daily_cache["level"]
 
 
+## 每日挑戰的關卡要跑生成器＋解題器，在主執行緒算會卡住畫面（2026-11-23 開發者反映點了會卡）。
+## 進主選單就在背景執行緒先算好；點進去時還沒好就顯示「準備中」，算完自動顯示。
+static var _daily_task := -1
+static var _daily_box := {}
+
+
+func _prewarm_daily() -> void:
+	var today := Dates.today_utc()
+	if Session.daily_cache.get("date", "") == today or _daily_task >= 0:
+		return
+	var box := {"date": today}
+	_daily_box = box
+	_daily_task = WorkerThreadPool.add_task(func(): box["level"] = Daily.make(today))
+
+
+## 等背景算完（每一幀檢查一次），把結果放進快取
+func _await_daily() -> void:
+	_prewarm_daily()
+	while _daily_task >= 0 and not WorkerThreadPool.is_task_completed(_daily_task):
+		await get_tree().process_frame
+	if _daily_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_daily_task)
+		_daily_task = -1
+		if _daily_box.has("level"):
+			Session.daily_cache = {"date": _daily_box["date"], "level": _daily_box["level"]}
+
+
+var _on_daily_page := false
+
+
 func show_daily() -> void:
 	_clear()
 	_content.add_theme_constant_override("separation", 18)
 	_header(tr("每日挑戰"), show_main)
 	var today := Dates.today_utc()
+	if Session.daily_cache.get("date", "") != today:
+		# 關卡還在背景產生：先顯示準備中，好了自動換成正式畫面
+		_content.add_child(Ui.label(tr("今天的關卡準備中…"), 26, Ui.DIM))
+		_on_daily_page = true
+		await _await_daily()
+		if _on_daily_page and is_inside_tree():
+			show_daily()
+		return
 	var rec := SaveData.store.daily_record(today)
 	_content.add_child(Ui.label(tr("%s（UTC）　全世界同一關") % today, 24, Ui.DIM))
 	var lv := _today_level()
@@ -641,9 +686,11 @@ func _lb_row(e: Dictionary, board_id: String) -> Control:
 
 
 func _clear() -> void:
+	_on_daily_page = false
 	if _tint:
 		_tint.color = Color(0, 0, 0, 0)
 		_deco.set_kind("")
+		_deco_front.set_kind("")
 	_content.add_theme_constant_override("separation", 26)
 	for c in _content.get_children():
 		c.queue_free()
@@ -655,6 +702,7 @@ func show_main() -> void:
 	var th := String(Products.shop(SaveData.store)["theme"])
 	_tint.color = HomeStyle.tint(th)
 	_deco.set_kind(String(HomeStyle.of(th)["deco"]))
+	_deco_front.set_kind(String(HomeStyle.of(th)["deco"]))
 	_content.add_theme_constant_override("separation", 16)
 	var head := HBoxContainer.new()
 	head.custom_minimum_size = Vector2(0, 100)
@@ -731,19 +779,21 @@ func _wide_entry(title: String, sub: String, icon: String, color: Color, cb: Cal
 	b.pressed.connect(cb)
 	var h := HBoxContainer.new()
 	h.set_anchors_preset(Control.PRESET_FULL_RECT)
+	h.offset_left = 16
+	h.offset_right = -12
 	h.offset_bottom = -6
-	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	h.add_theme_constant_override("separation", 10)
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var ic: Control = load("res://scripts/ui/icon_view.gd").new()
 	ic.kind = icon
-	ic.custom_minimum_size = Vector2(46, 46)
+	ic.custom_minimum_size = Vector2(84, 48)  # 和上面方塊的圖示欄同寬，文字對齊同一條線
 	if icon == "star":
 		ic.color = Color("#f5c84c")  # 淺色卡片上白星星看不到
 	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(ic)
 	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_theme_constant_override("separation", 0)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -869,7 +919,7 @@ func _tile(title: String, sub: String, color: Color, cb: Callable, icon: String)
 	b.add_child(h)
 	var ic: Control = load("res://scripts/ui/icon_view.gd").new()
 	ic.kind = icon
-	ic.custom_minimum_size = Vector2(64, 64)
+	ic.custom_minimum_size = Vector2(84, 64)  # 固定寬度：每個方塊的文字從同一條線開始
 	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(ic)

@@ -679,6 +679,7 @@ T = {
     "秋天的落葉好軟，我在你的院子裡睡了一個午覺，希望你不介意。": ("Autumn leaves are so soft. I took a nap in your yard. I hope you don't mind.", "秋の落ち葉はふかふかだね。きみの庭でお昼寝しちゃった。気にしないでね。", "Las hojas de otoño son muy suaves. Dormí la siesta en tu jardín, espero que no te moleste."),
     "我的刺不會扎人喔，只是看起來凶。就像難的關卡，靜下心來就拆得開。": ("My spines don't really prick. They only look fierce. Like hard levels: stay calm and you can take them apart.", "ぼくのトゲは刺さらないよ、見た目がこわいだけ。難しいステージも同じ、落ち着けばちゃんと解けるよ。", "Mis púas no pinchan, solo parecen feroces. Como los niveles difíciles: con calma se resuelven."),
     "%d / %d 關": ("%d / %d levels", "%d / %d ステージ", "%d / %d niveles"),
+    "今天的關卡準備中…": ("Preparing today's level...", "今日のステージを準備中…", "Preparando el nivel de hoy..."),
     # ---------- 設定 ----------
     "設定": ("Settings", "設定", "Ajustes"),
     "語言": ("Language", "言語", "Idioma"),

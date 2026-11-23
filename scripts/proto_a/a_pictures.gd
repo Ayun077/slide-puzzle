@@ -21,21 +21,18 @@ const COLORS := {
 	"S": "#a0a8b3",  # 灰
 }
 
-## 圖鑑主題系列（2026-11-23 開發者指定）：
-## - 9 張以下的系列：沒有集滿獎勵，整個系列每張都 3 星才送一件商品
-## - 10 張的系列：集滿送一件（reward），全部 3 星再送一件（reward3）
-## 送的都是商店裡的東西，已經有就改送金幣
-const SINGLE_MAX := 9
+## 圖鑑主題系列（2026-11-23 開發者指定）：所有系列（都在 10 張以內）都沒有集滿獎勵，
+## 整個系列每張都 3 星才送一件商品（reward3）；送的都是商店裡的東西，已經有就改送金幣
 const SERIES := [
 	{"id": "food", "name": "水果甜點", "reward3": {"skin": "cookie"}},
 	{"id": "animal", "name": "可愛動物", "reward3": {"pet": "pet_hedgehog"}},
 	{"id": "life", "name": "生活小物", "reward3": {"tray": "tray_candy"}},
 	{"id": "travel", "name": "出發旅行", "reward3": {"frame": "frame_gold"}},
-	{"id": "forest", "name": "森林朋友", "reward": {"theme": "autumn"}, "reward3": {"theme": "mushroom"}},
-	{"id": "sea", "name": "海邊假期", "reward": {"theme": "summer"}, "reward3": {"theme": "beach"}},
-	{"id": "lake", "name": "湖邊", "reward": {"frame": "frame_reed"}, "reward3": {"tray": "tray_lake"}},
-	{"id": "mountain", "name": "山頂", "reward": {"frame": "frame_stone"}, "reward3": {"tray": "tray_snow"}},
-	{"id": "pier", "name": "海邊碼頭", "reward": {"frame": "frame_rope"}, "reward3": {"tray": "tray_deck"}},
+	{"id": "forest", "name": "森林朋友", "reward3": {"theme": "mushroom"}},
+	{"id": "sea", "name": "海邊假期", "reward3": {"theme": "beach"}},
+	{"id": "lake", "name": "湖邊", "reward3": {"tray": "tray_lake"}},
+	{"id": "mountain", "name": "山頂", "reward3": {"tray": "tray_snow"}},
+	{"id": "pier", "name": "海邊碼頭", "reward3": {"tray": "tray_deck"}},
 ]
 
 const PICTURES := [	{"id": "apple", "series": "food", "name": "蘋果", "rows": [
