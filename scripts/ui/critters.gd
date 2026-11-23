@@ -251,7 +251,7 @@ static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float =
 		ci.draw_line(shoe + Vector2(-s * 0.14, -s * 0.06), shoe + Vector2(s * 0.12, -s * 0.06), Color(1, 1, 1, 0.25), maxf(1.0, s * 0.04))
 	# 女生版：長頭髮垂在背後（畫在身體前面＝在身體後面）
 	if girl:
-		_long_hair(ci, b + Vector2(0, -s * 3.05), s, face, hair)
+		_long_hair(ci, b + Vector2(0, -s * 3.05), s, face, hair, t)
 	# 身體（吊帶褲／女生是吊帶裙；換上服裝時改畫服裝）
 	var torso := Rect2(b + Vector2(-s * 0.55, -s * 2.45), Vector2(s * 1.1, s * 1.25))
 	if outfit != "":
@@ -285,14 +285,40 @@ static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float =
 
 
 ## 女生版的長髮：從頭後面垂到肩膀下面，髮尾微捲
-static func _long_hair(ci: CanvasItem, h: Vector2, s: float, face: float, hair: Color) -> void:
-	var cx := h.x - face * s * 0.08
-	var pts := PackedVector2Array([Vector2(cx - s * 0.78, h.y), Vector2(cx + s * 0.78, h.y),
-		Vector2(cx + s * 0.86, h.y + s * 1.25), Vector2(cx + s * 0.55, h.y + s * 1.45), Vector2(cx, h.y + s * 1.35),
-		Vector2(cx - s * 0.55, h.y + s * 1.45), Vector2(cx - s * 0.86, h.y + s * 1.25)])
-	ci.draw_colored_polygon(pts, hair)
-	pts.append(pts[0])
-	ci.draw_polyline(pts, INK, maxf(1.5, s * 0.06), true)
+## 女生版：雙馬尾（2026-11-24 取代原本垂在背後的一整片長髮），耳朵後面綁紅色蝴蝶結，髮尾往外翹、走路時輕輕晃
+static func _long_hair(ci: CanvasItem, h: Vector2, s: float, face: float, hair: Color, t: float = 0.0) -> void:
+	var lw := maxf(1.5, s * 0.06)
+	var cx := h.x + face * s * 0.05
+	var shape := [Vector2(0.56, -0.12), Vector2(0.84, -0.06), Vector2(1.0, 0.16), Vector2(1.05, 0.46), Vector2(0.98, 0.78),
+		Vector2(0.86, 1.02), Vector2(0.7, 1.16), Vector2(0.74, 0.98), Vector2(0.78, 0.74), Vector2(0.74, 0.44), Vector2(0.62, 0.2)]
+	for k in [-1, 1]:
+		var sway := sin(t * 3.0 + k) * 0.04
+		var pts := PackedVector2Array()
+		for i in shape.size():
+			var v: Vector2 = shape[i]
+			var down := clampf(v.y, 0.0, 1.2)
+			pts.append(Vector2(cx + k * s * (v.x + sway * down), h.y + s * v.y))
+		ci.draw_colored_polygon(pts, hair)
+		pts.append(pts[0])
+		ci.draw_polyline(pts, INK, lw, true)
+		# 髮束的線條
+		ci.draw_line(Vector2(cx + k * s * 0.8, h.y + s * 0.15), Vector2(cx + k * s * (0.86 + sway), h.y + s * 0.85), hair.darkened(0.25), maxf(1.0, s * 0.04))
+
+
+## 雙馬尾的紅色蝴蝶結：畫在頭的前面（綁在耳朵上方兩側）
+static func _ribbons(ci: CanvasItem, h: Vector2, s: float, face: float) -> void:
+	var cx := h.x + face * s * 0.05
+	var rc := Color("#e5484d")
+	for k in [-1, 1]:
+		var rb := Vector2(cx + k * s * 0.74, h.y + s * 0.02)
+		var l := PackedVector2Array([rb, rb + Vector2(-s * 0.2, -s * 0.14), rb + Vector2(-s * 0.2, s * 0.14)])
+		var r := PackedVector2Array([rb, rb + Vector2(s * 0.2, -s * 0.14), rb + Vector2(s * 0.2, s * 0.14)])
+		for tri in [l, r]:
+			ci.draw_colored_polygon(tri, rc)
+			var o: PackedVector2Array = tri.duplicate()
+			o.append(o[0])
+			ci.draw_polyline(o, INK, maxf(1.0, s * 0.04), true)
+		ci.draw_circle(rb, s * 0.07, rc.darkened(0.2))
 
 
 ## 女生版的吊帶裙：上衣＋吊帶＋A 字裙
@@ -434,6 +460,8 @@ static func _head(ci: CanvasItem, h: Vector2, s: float, t: float, c: Vector2, fa
 	ci.draw_arc(h + Vector2(face * s * 0.12, s * 0.24), s * 0.13, 0.3, PI - 0.3, 8, INK, maxf(1.5, s * 0.06))
 	if head_style != "" and head_style != "beanie":
 		_headwear(ci, h, s, t, face, hair, head_style, girl)
+		if girl:
+			_ribbons(ci, h, s, face)
 		_face_acc(ci, h, s, face, acc)  # 臉飾畫在瀏海、帽簷之上
 		return
 	# 毛線帽＋毛球（原本的頭飾）
@@ -453,6 +481,8 @@ static func _head(ci: CanvasItem, h: Vector2, s: float, t: float, c: Vector2, fa
 		ci.draw_line(Vector2(x, band.position.y + 2), Vector2(x, band.end.y - 2), hat.darkened(0.3), 1.5)
 	ci.draw_rect(band, INK, false, maxf(1.5, s * 0.05))
 	ci.draw_circle(h + Vector2(0, -s * 1.08), s * 0.2, Color("#fffaf0"))
+	if girl:
+		_ribbons(ci, h, s, face)
 	_face_acc(ci, h, s, face, acc)
 
 
@@ -598,9 +628,6 @@ static func _hair_front(ci: CanvasItem, h: Vector2, s: float, face: float, hair:
 	ci.draw_polyline(pts, INK, lw, true)
 	if top:  # 頭頂的光澤
 		ci.draw_arc(Vector2(cx - face * s * 0.15, h.y - s * 0.52), s * 0.22, PI * 1.15, PI * 1.55, 6, hair.lightened(0.28), maxf(1.5, s * 0.06))
-	if girl:  # 臉兩側垂下的髮絲
-		for k in [-1, 1]:
-			_ell(ci, Vector2(cx + k * s * 0.64, h.y + s * 0.24), Vector2(s * 0.14, s * 0.44), hair)
 
 
 static func _headwear(ci: CanvasItem, h: Vector2, s: float, t: float, face: float, hair: Color, style: String, girl: bool = false) -> void:
