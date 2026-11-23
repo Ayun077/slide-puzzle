@@ -13,6 +13,8 @@ const EDGE := 0.1  # 每格外圈多少比例算交界死區
 
 ## 目前使用的方塊造型（商店買的，進遊戲時由存檔設定）：wood / candy / yarn / cookie / gem
 static var skin := "wood"
+## 工具盤造型（關卡木盤＋暫存區格子）：tray_wood / tray_felt / tray_candy / tray_marble / tray_lake / tray_snow / tray_deck
+static var tray := "tray_wood"
 
 signal tapped(block: int)
 
@@ -26,6 +28,49 @@ var hint_block := -1
 var pressed_block := -1              # 按住中的方塊（顯示路線）
 var offsets := {}                    # 推動動畫：方塊 → 位移（像素）
 var input_enabled := true
+var night := false                   # 營火夜晚關卡：盤面變暗，只看得到亮光範圍內方塊的顏色
+var lights: Array = []               # 提燈位置（格座標）
+var _t := 0.0
+
+
+func _process(delta: float) -> void:
+	if night:
+		_t += delta
+		queue_redraw()  # 火光閃爍
+
+
+## 這一格有沒有被照亮：營火在盤面最下方中間、提燈跟著最後點的方塊
+func is_lit(c: Vector2) -> bool:
+	if not night:
+		return true
+	var Night = load("res://scripts/core/night.gd")
+	var fire := Vector2((board.width - 1) * 0.5, board.height - 0.2)
+	if c.distance_to(fire) <= Night.FIRE:
+		return true
+	for l in lights:
+		if c.distance_to(l) <= Night.LIGHT:
+			return true
+	return false
+
+
+func _draw_night_light() -> void:
+	var Night = load("res://scripts/core/night.gd")
+	draw_rect(Rect2(Vector2.ZERO, size).grow(20), Color(0.05, 0.06, 0.16, 0.72))
+	var flick := 1.0 + 0.04 * sin(_t * 9.0) + 0.03 * sin(_t * 23.0)
+	var fire := (Vector2((board.width - 1) * 0.5, board.height - 0.2) + Vector2(0.5, 0.5)) * cell
+	for k in 6:
+		draw_circle(fire, cell * Night.FIRE * flick * (1.0 - k * 0.14), Color(1.0, 0.62, 0.25, 0.07))
+	for l in lights:
+		var c: Vector2 = (l + Vector2(0.5, 0.5)) * cell
+		for k in 5:
+			draw_circle(c, cell * Night.LIGHT * (1.0 - k * 0.16), Color(1.0, 0.85, 0.45, 0.06))
+	# 營火本體
+	var b := fire + Vector2(0, cell * 0.55)
+	draw_line(b + Vector2(-cell * 0.3, 0), b + Vector2(cell * 0.3, -cell * 0.1), Color("#6e4529"), cell * 0.12)
+	draw_line(b + Vector2(-cell * 0.3, -cell * 0.1), b + Vector2(cell * 0.3, 0), Color("#8b5a3c"), cell * 0.12)
+	var fh := cell * (0.45 + 0.06 * sin(_t * 11.0))
+	draw_colored_polygon(PackedVector2Array([b + Vector2(-cell * 0.2, -cell * 0.05), b + Vector2(0, -cell * 0.05 - fh), b + Vector2(cell * 0.2, -cell * 0.05)]), Color("#ff9a3c"))
+	draw_colored_polygon(PackedVector2Array([b + Vector2(-cell * 0.1, -cell * 0.05), b + Vector2(0, -cell * 0.05 - fh * 0.6), b + Vector2(cell * 0.1, -cell * 0.05)]), Color("#ffe08a"))
 
 
 func setup(b: ABoard, max_size: Vector2, pal: Array[Color]) -> void:
@@ -58,7 +103,9 @@ func _draw() -> void:
 	draw_tray(self, Rect2(Vector2.ZERO, size))
 	for y in board.height:
 		for x in board.width:
-			draw_circle(cell_rect(Vector2i(x, y)).get_center(), cell * 0.07, Ui.WOOD.darkened(0.12))
+			draw_circle(cell_rect(Vector2i(x, y)).get_center(), cell * 0.07, tray_dot())
+	if night:
+		_draw_night_light()
 	if pressed_block >= 0 and board.is_alive(pressed_block):
 		_draw_path(pressed_block)
 	for i in board.block_count():
@@ -72,6 +119,9 @@ func _draw() -> void:
 		if i == pressed_block:
 			r = r.grow(cell * 0.05)
 			r.position.y -= cell * 0.06
+		if night and not is_lit(Vector2(board.pos[i])):
+			draw_block(self, r, Color("#3a3f5c"), board.current_dir(i), i == hint_block or i == pressed_block, "wood")  # 暗處只看得到形狀和箭頭
+			continue
 		draw_block(self, r, color_of(i), board.current_dir(i), i == hint_block or i == pressed_block)
 		draw_badge(self, r, board, i)
 
@@ -131,12 +181,39 @@ static func draw_badge(ci: CanvasItem, r: Rect2, b: ABoard, i: int) -> void:
 				ci.draw_rect(Rect2(Vector2(r.position.x + s * 0.14, y), Vector2(s * 0.72, band * 0.7)), cols[c])
 
 
-## 木頭托盤：深色外框＋淺色內盤＋柔和陰影
-static func draw_tray(ci: CanvasItem, inner: Rect2) -> void:
+## 工具盤配色：[外框, 外框邊, 內盤, 內盤邊, 格點]
+static func tray_colors(style: String = "") -> Array:
+	if style == "":
+		style = tray
+	match style:
+		"tray_felt":
+			return [Color("#6e4529"), Color("#4f311c"), Color("#3f8a5c"), Color("#2f6e48"), Color("#2f6e48")]
+		"tray_candy":
+			return [Color("#f4a7c3"), Color("#d9789c"), Color("#d8f3e6"), Color("#a8dcc4"), Color("#f4a7c3")]
+		"tray_marble":
+			return [Color("#b9bcc4"), Color("#8a8e99"), Color("#f2f1ee"), Color("#d4d2cc"), Color("#c9c6bf")]
+		"tray_lake":
+			return [Color("#5a8a6a"), Color("#3f6a4f"), Color("#8fc9e8"), Color("#5fa8d0"), Color("#5fa8d0")]
+		"tray_snow":
+			return [Color("#8a929e"), Color("#5f6672"), Color("#f4f7fb"), Color("#c9d6e4"), Color("#b4c4d6")]
+		"tray_deck":
+			return [Color("#5f4a3a"), Color("#3f3026"), Color("#b98c5e"), Color("#8b6640"), Color("#c9a227")]
+	return [Ui.WOOD, Ui.WOOD_DARK, Ui.WOOD_LIGHT, Ui.WOOD.darkened(0.05), Ui.WOOD.darkened(0.12)]
+
+
+static func tray_dot() -> Color:
+	return tray_colors()[4]
+
+
+## 工具盤：深色外框＋淺色內盤＋柔和陰影（顏色與花紋依工具盤造型）
+static func draw_tray(ci: CanvasItem, inner: Rect2, style: String = "") -> void:
+	if style == "":
+		style = tray
+	var tc := tray_colors(style)
 	var outer := StyleBoxFlat.new()
-	outer.bg_color = Ui.WOOD
+	outer.bg_color = tc[0]
 	outer.set_corner_radius_all(26)
-	outer.border_color = Ui.WOOD_DARK
+	outer.border_color = tc[1]
 	outer.set_border_width_all(4)
 	outer.border_width_bottom = 9
 	outer.shadow_color = Color(0.3, 0.18, 0.06, 0.22)
@@ -144,11 +221,56 @@ static func draw_tray(ci: CanvasItem, inner: Rect2) -> void:
 	outer.shadow_offset = Vector2(0, 6)
 	ci.draw_style_box(outer, inner.grow(18))
 	var bed := StyleBoxFlat.new()
-	bed.bg_color = Ui.WOOD_LIGHT
+	bed.bg_color = tc[2]
 	bed.set_corner_radius_all(16)
-	bed.border_color = Ui.WOOD.darkened(0.05)
+	bed.border_color = tc[3]
 	bed.set_border_width_all(2)
 	ci.draw_style_box(bed, inner.grow(6))
+	_tray_pattern(ci, inner.grow(6), style)
+
+
+## 工具盤花紋
+static func _tray_pattern(ci: CanvasItem, r: Rect2, style: String) -> void:
+	match style:
+		"tray_marble":
+			for k in 5:
+				var y := r.position.y + r.size.y * (0.15 + k * 0.18)
+				var pts := PackedVector2Array()
+				for j in 9:
+					pts.append(Vector2(r.position.x + r.size.x * j / 8.0, y + sin(j * 1.3 + k) * r.size.y * 0.04))
+				ci.draw_polyline(pts, Color(0.55, 0.56, 0.6, 0.25), 2.0, true)
+		"tray_lake":
+			for k in 7:
+				var c := r.position + Vector2(fmod(k * 137.0, r.size.x), fmod(k * 89.0, r.size.y))
+				ci.draw_arc(c, 14, PI * 1.1, PI * 1.9, 8, Color(1, 1, 1, 0.35), 2)
+				ci.draw_arc(c + Vector2(0, 6), 22, PI * 1.15, PI * 1.85, 8, Color(1, 1, 1, 0.2), 2)
+		"tray_snow":
+			for k in 14:
+				var c := r.position + Vector2(fmod(k * 113.0, r.size.x), fmod(k * 71.0, r.size.y))
+				ci.draw_circle(c, 2.5, Color(1, 1, 1, 0.9))
+			ci.draw_rect(Rect2(r.position + Vector2(-12, -14), Vector2(r.size.x + 24, 10)), Color("#ffffff"))
+		"tray_deck":
+			var n := 6
+			for k in range(1, n):
+				var y := r.position.y + r.size.y * k / n
+				ci.draw_line(Vector2(r.position.x, y), Vector2(r.end.x, y), Color("#7a5634"), 2)
+				ci.draw_circle(Vector2(r.position.x + 10, y - r.size.y / n * 0.5), 2.5, Color("#c9a227"))
+				ci.draw_circle(Vector2(r.end.x - 10, y - r.size.y / n * 0.5), 2.5, Color("#c9a227"))
+		"tray_candy":
+			for k in 10:
+				var x := r.position.x + r.size.x * k / 10.0
+				ci.draw_line(Vector2(x, r.position.y), Vector2(x + r.size.y * 0.3, r.end.y), Color(1, 1, 1, 0.25), 6)
+
+
+## 暫存區的一格（跟著工具盤造型）
+static func draw_slot(ci: CanvasItem, r: Rect2, border: Color) -> void:
+	var tc := tray_colors()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = tc[2] if tray != "tray_wood" else Ui.BG2
+	sb.set_corner_radius_all(20)
+	sb.border_color = border if border != Ui.PANEL else tc[3]
+	sb.set_border_width_all(3)
+	ci.draw_style_box(sb, r)
 
 
 ## 小木塊：底部厚邊（立體感）、上緣一道亮光、柔和陰影。d < 0 時不畫箭頭（暫存區用）

@@ -1,6 +1,7 @@
 extends RefCounted
 ## 商店頁（模擬版儲值）。由主選單建立：StorePage.new(menu).show()
-## 版面：新手禮包 → 移除廣告 → 金幣 → 道具包 → 小屋主題 → 方塊造型 → 恢復購買／說明
+## 版面：新手禮包 → 移除廣告 → 季節通行證 → 金幣 → 道具包 → 寵物 → 小屋擴建 → 小屋主題 → 方塊造型
+## → 相框造型 → 工具盤造型 → 方塊音色 → 恢復購買／說明
 
 const Ui = preload("res://scripts/ui/ui.gd")
 const Products = preload("res://scripts/core/products.gd")
@@ -45,6 +46,9 @@ func show() -> void:
 		_list.add_child(_starter_card())
 	if Products.can_buy(st, "no_ads"):
 		_list.add_child(_wide_card("no_ads", tr("拿掉關卡之間的插頁廣告；想要獎勵時仍可自己選擇看廣告"), "noads"))
+	if Products.can_buy(st, "pass"):
+		var pc := _wide_card("pass", tr("這一季多一條獎勵線：更多金幣、道具，第 10 級送限定相框"), "star")
+		_list.add_child(pc)
 	_section(tr("金幣"))
 	var coins := HBoxContainer.new()
 	coins.add_theme_constant_override("separation", 12)
@@ -58,12 +62,27 @@ func show() -> void:
 		items.add_child(_gold_item_card(p))
 	_list.add_child(items)
 	_list.add_child(_wide_card("items_pack", tr("提示、撤銷、暫存 +1 各 10 個"), "items"))
+	_section(tr("寵物"), tr("會在小屋屋內外走來走去"))
+	for p in Products.PETS:
+		_list.add_child(_goods_card(p, "pet"))
+	_section(tr("小屋擴建"), tr("多一個可以布置的空間"))
+	for p in Products.EXPANSIONS:
+		_list.add_child(_goods_card(p, "expansion"))
 	_section(tr("小屋主題"), tr("大額金幣也能買"))
 	for p in Products.THEMES:
 		_list.add_child(_goods_card(p, "theme"))
 	_section(tr("方塊造型"), tr("只換外觀，玩法不變"))
 	for p in Products.SKINS:
 		_list.add_child(_goods_card(p, "skin"))
+	_section(tr("相框造型"), tr("過關展示與牆上的相框"))
+	for p in Products.FRAMES:
+		_list.add_child(_goods_card(p, "frame"))
+	_section(tr("工具盤造型"), tr("關卡的盤子與暫存區"))
+	for p in Products.TRAYS:
+		_list.add_child(_goods_card(p, "tray"))
+	_section(tr("方塊音色"), tr("方塊溜出去的聲音"))
+	for p in Products.SOUNDS:
+		_list.add_child(_goods_card(p, "sound"))
 	var restore := Ui.button(tr("恢復購買"), Vector2(0, 70))
 	restore.pressed.connect(_restore)
 	_list.add_child(restore)
@@ -126,7 +145,7 @@ func _starter_card() -> Control:
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 18)
-	for spec in [["noads", tr("免插頁廣告")], ["coin", "500"], ["bulb", "×5"], ["undo", "×5"], ["slot", "×5"]]:
+	for spec in [["noads", tr("免插頁廣告")], ["coin", "1,000"], ["bulb", "×5"], ["undo", "×5"], ["slot", "×5"]]:
 		var col := VBoxContainer.new()
 		col.add_theme_constant_override("separation", 2)
 		col.add_child(_mini_icon(spec[0]))
@@ -248,7 +267,11 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 	var st = SaveData.store
 	var owned := Products.owns(st, id)
 	var sh := Products.shop(st)
-	var using: bool = (sh["theme"] == id) if kind == "theme" else (sh["skin"] == id)
+	var using := false
+	if Products.EQUIP_KEY.has(kind):
+		using = sh[Products.EQUIP_KEY[kind]] == id
+	elif kind == "sound":
+		using = String(st.data["settings"].get("slide_sound", "")) == String(p["style"])
 	var c := _card(Color("#eef6e8") if using else Ui.PANEL)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 14)
@@ -265,12 +288,43 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 		prev.custom_minimum_size = Vector2(230, 140)
 		prev.clip_contents = true
 		frame.add_child(prev)
+	elif kind in ["pet", "expansion"]:
+		var prev: Control = CabinView.new()
+		if kind == "pet":
+			prev.solo = id
+		else:
+			prev.area = String(p["area"])
+			var CI = load("res://scripts/core/cabin_items.gd")
+			for it in CI.in_area(prev.area):
+				prev.owned.append(it["id"])
+		prev.custom_minimum_size = Vector2(230, 140)
+		prev.clip_contents = true
+		frame.add_child(prev)
+	elif kind == "frame":
+		var APictures = load("res://scripts/proto_a/a_pictures.gd")
+		var cc := CenterContainer.new()
+		cc.custom_minimum_size = Vector2(230, 140)
+		var pv: Control = load("res://scripts/ui/picture_view.gd").make(APictures.PICTURES[26]["rows"], 11.0)
+		pv.framed = true
+		pv.frame_style = id
+		cc.add_child(pv)
+		frame.add_child(cc)
+	elif kind == "tray":
+		var tp: Control = load("res://scripts/ui/tray_preview.gd").new()
+		tp.style = id
+		tp.custom_minimum_size = Vector2(230, 120)
+		frame.add_child(tp)
+	elif kind == "sound":
+		var sb := Ui.button(tr("▶ 試聽"), Vector2(230, 100), Color("#fbe0ea"))
+		sb.pressed.connect(func(): Sfx.preview_slide(String(p["style"])))
+		frame.add_child(sb)
 	else:
 		var sp: Control = SkinPreview.new()
 		sp.skin = id
 		sp.custom_minimum_size = Vector2(230, 110)
 		frame.add_child(sp)
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if kind != "sound":
+		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(frame)
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -280,7 +334,7 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 	var d := Ui.label(tr(p["desc"]), 18, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(d)
-	if kind == "theme" and p.has("series") and not owned:
+	if p.has("series") and not owned:
 		var APictures = load("res://scripts/proto_a/a_pictures.gd")
 		for se in APictures.SERIES:
 			if se["id"] == p["series"]:
@@ -288,6 +342,14 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 				var hl := Ui.label(how % tr(String(se["name"])), 18, Ui.GOOD, HORIZONTAL_ALIGNMENT_LEFT)
 				hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				v.add_child(hl)
+	if Products.reward_only(id) and not owned:
+		var rl := Ui.label(tr("季節通行證付費線第 10 級獎勵"), 18, Ui.ACCENT, HORIZONTAL_ALIGNMENT_LEFT)
+		rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(rl)
+		return c
+	if owned and kind in ["pet", "expansion"]:
+		v.add_child(Ui.label(tr("已擁有"), 22, Ui.GOOD, HORIZONTAL_ALIGNMENT_LEFT))
+		return c
 	if owned:
 		var b := Ui.button(tr("使用中") if using else tr("換上"), Vector2(0, 60), Ui.GOOD if using else Ui.ACCENT)
 		b.add_theme_font_size_override("font_size", 22)
@@ -308,11 +370,12 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 		gb.add_theme_font_size_override("font_size", 20)
 		gb.pressed.connect(_confirm_gold.bind(id))
 		row.add_child(gb)
-		var mb := Ui.button(Iap.price_label(id), Vector2(0, 60), Ui.ACCENT)
-		mb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		mb.add_theme_font_size_override("font_size", 20)
-		mb.pressed.connect(_confirm_money.bind(id))
-		row.add_child(mb)
+		if p.has("price_twd"):
+			var mb := Ui.button(Iap.price_label(id), Vector2(0, 60), Ui.ACCENT)
+			mb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			mb.add_theme_font_size_override("font_size", 20)
+			mb.pressed.connect(_confirm_money.bind(id))
+			row.add_child(mb)
 		v.add_child(row)
 	return c
 
@@ -367,7 +430,7 @@ func _after_buy(ok: bool, id: String) -> void:
 		return
 	Sfx.play("win")
 	var kind := Products.kind_of(id)
-	if kind != "iap":
+	if kind != "iap" and kind != "set":
 		Products.equip(SaveData.store, id)  # 買了就直接換上
 		_apply_skin()
 		SaveData.save_data()
@@ -385,6 +448,8 @@ func _equip(id: String) -> void:
 
 func _apply_skin() -> void:
 	ABoardView.skin = String(Products.shop(SaveData.store)["skin"])
+	ABoardView.tray = String(Products.shop(SaveData.store)["tray"])
+	load("res://scripts/ui/frame_skin.gd").current = String(Products.shop(SaveData.store)["frame"])
 
 
 func _restore() -> void:

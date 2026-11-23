@@ -1,0 +1,172 @@
+extends Control
+## 釣魚小遊戲（全螢幕遮罩）：
+## 1. 拋竿後等浮標下沉（咬鉤）→ 2. 時機條上的指針來回跑，停在綠色區域時按「收線」→ 3. 看釣到什麼。
+## 咬鉤後 1.2 秒內沒按就跑掉；釣到什麼由 Fishing.cast（日期＋第幾竿當種子）決定。
+
+const Ui = preload("res://scripts/ui/ui.gd")
+const Fishing = preload("res://scripts/core/fishing.gd")
+
+signal finished
+
+var date := ""
+var _params := {}
+var _state := "wait"    # wait / bite / reel / done
+var _t := 0.0
+var _bite_t := 0.0
+var _marker := 0.0
+var _btn: Button
+var _msg: Label
+var _scene: Control
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var dim := ColorRect.new()
+	dim.color = Color(0.1, 0.08, 0.05, 0.6)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(dim)
+	var panel := PanelContainer.new()
+	var sb := Ui.card_style(Ui.PANEL, 28)
+	sb.set_content_margin_all(24)
+	panel.add_theme_stylebox_override("panel", sb)
+	panel.position = Vector2(40, 220)
+	panel.size = Vector2(get_viewport_rect().size.x - 80, 760)
+	add_child(panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 16)
+	panel.add_child(v)
+	v.add_child(Ui.label(tr("釣魚　今天還剩 %d 次") % Fishing.left(SaveData.store, date), 32))
+	_scene = Control.new()
+	_scene.custom_minimum_size = Vector2(0, 420)
+	_scene.draw.connect(_draw_scene)
+	v.add_child(_scene)
+	_msg = Ui.label(tr("等浮標沉下去……"), 28, Ui.DIM)
+	_msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(_msg)
+	_btn = Ui.button(tr("拉竿！"), Vector2(0, 96), Ui.PANEL)
+	_btn.pressed.connect(_on_press)
+	v.add_child(_btn)
+	_params = Fishing.cast_params(date, int(Fishing.state(SaveData.store, date)["count"]))
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	match _state:
+		"wait":
+			if _t >= float(_params["wait"]):
+				_state = "bite"
+				_bite_t = 0.0
+				_msg.text = tr("咬鉤了！快拉竿！")
+				_btn.add_theme_color_override("font_color", Ui.DANGER)
+				Sfx.play("bump", 1.4)
+				Ui.vibrate(30)
+		"bite":
+			_bite_t += delta
+			if _bite_t > 1.2:
+				_finish(false, tr("魚跑掉了……"))
+		"reel":
+			_marker = 0.5 + 0.5 * sin(_t * TAU * 0.55 * float(_params["speed"]))
+	_scene.queue_redraw()
+
+
+func _on_press() -> void:
+	match _state:
+		"wait":
+			_finish(false, tr("太早拉竿，魚被嚇跑了"))
+		"bite":
+			_state = "reel"
+			_t = 0.0
+			_msg.text = tr("指針停在綠色區域時按「收線」")
+			_btn.text = tr("收線！")
+			Sfx.play("tap")
+		"reel":
+			var z := float(_params["zone"])
+			var ok := _marker >= z and _marker <= z + float(_params["width"])
+			if ok:
+				_finish(true, "")
+			else:
+				_finish(false, tr("線鬆掉了，魚跑掉了"))
+		"done":
+			finished.emit()
+			queue_free()
+
+
+func _finish(success: bool, why: String) -> void:
+	_state = "done"
+	var r := Fishing.cast(SaveData.store, date, success)
+	SaveData.save_data()
+	_btn.text = tr("好")
+	_btn.remove_theme_color_override("font_color")
+	if not success:
+		_msg.text = why
+		Sfx.play("lose")
+		return
+	Sfx.play("win")
+	if String(r.get("item", "")) != "":
+		var CabinItems = load("res://scripts/core/cabin_items.gd")
+		_msg.text = tr("釣到稀有家具「%s」！已經擺進小木屋") % tr(String(CabinItems.find(String(r["item"]))["name"]))
+	else:
+		_msg.text = tr("釣到%s！+%d 金幣") % [tr(String(r["name"])), int(r["gold"])]
+	_caught = String(r["id"])
+
+
+var _caught := ""
+
+
+func _draw_scene() -> void:
+	var c := _scene
+	var w := c.size.x
+	var h := c.size.y
+	var wy := h * 0.35
+	c.draw_rect(Rect2(0, 0, w, wy), Color("#bfe3f5"))
+	c.draw_rect(Rect2(0, wy, w, h - wy), Color("#4f9fcf"))
+	for k in 10:
+		var x := fmod(k * 97.0 + _t * 12.0, w)
+		c.draw_line(Vector2(x, wy + 30 + (k % 4) * 50), Vector2(x + 24, wy + 30 + (k % 4) * 50), Color(1, 1, 1, 0.3), 2)
+	# 釣竿與線
+	var tip := Vector2(w * 0.25, h * 0.08)
+	c.draw_line(Vector2(0, h * 0.45), tip, Color("#6e4529"), 8)
+	var bob := Vector2(w * 0.6, wy + 40)
+	if _state == "wait":
+		bob.y += sin(_t * 3.0) * 4.0
+	elif _state == "bite":
+		bob.y += 18 + sin(_bite_t * 30.0) * 6.0
+	c.draw_line(tip, bob, Color(1, 1, 1, 0.8), 2)
+	if _state != "done" or _caught == "":
+		c.draw_circle(bob, 13, Color("#e5484d"))
+		c.draw_circle(bob + Vector2(0, -6), 7, Color("#fffaf0"))
+	if _state == "bite":
+		for k in 3:
+			c.draw_arc(bob + Vector2(0, 10), 20 + k * 12 + fmod(_bite_t * 40.0, 12.0), PI * 1.1, PI * 1.9, 10, Color(1, 1, 1, 0.6), 2)
+	# 時機條
+	if _state == "reel":
+		var bar := Rect2(w * 0.08, h - 70, w * 0.84, 34)
+		c.draw_rect(bar, Ui.BG2)
+		var z := float(_params["zone"])
+		c.draw_rect(Rect2(bar.position.x + bar.size.x * z, bar.position.y, bar.size.x * float(_params["width"]), bar.size.y), Ui.GOOD)
+		c.draw_rect(bar, Ui.TEXT, false, 3)
+		var mx := bar.position.x + bar.size.x * _marker
+		c.draw_line(Vector2(mx, bar.position.y - 10), Vector2(mx, bar.end.y + 10), Ui.DANGER, 6)
+	# 釣到的東西
+	if _state == "done" and _caught != "":
+		var fc := Vector2(w * 0.5, h * 0.55)
+		var col: Color = {"minnow": Color("#a0a8b3"), "trout": Color("#8dbf5a"), "carp": Color("#c98a45"), "goldfish": Color("#f2b13a"), "boot": Color("#6e4529"), "rare": Color("#9b6bd6")}.get(_caught, Color("#a0a8b3"))
+		if _caught == "boot":
+			c.draw_rect(Rect2(fc + Vector2(-20, -50), Vector2(40, 60)), col)
+			c.draw_rect(Rect2(fc + Vector2(-20, 0), Vector2(70, 26)), col)
+		elif _caught == "rare":
+			c.draw_rect(Rect2(fc + Vector2(-50, -36), Vector2(100, 72)), Color("#8b5a3c"))
+			c.draw_rect(Rect2(fc + Vector2(-50, -36), Vector2(100, 20)), Color("#a8754a"))
+			c.draw_rect(Rect2(fc + Vector2(-8, -20), Vector2(16, 20)), Color("#f5c84c"))
+			for k in 6:
+				var a := _t * 2.0 + k
+				c.draw_circle(fc + Vector2(cos(a), sin(a)) * 80, 4, Color("#fff1a8"))
+		else:
+			var pts := PackedVector2Array()
+			for k in 24:
+				var a := k * TAU / 24.0
+				pts.append(fc + Vector2(cos(a) * 70, sin(a) * 34))
+			c.draw_colored_polygon(pts, col)
+			c.draw_colored_polygon(PackedVector2Array([fc + Vector2(60, 0), fc + Vector2(100, -32), fc + Vector2(100, 32)]), col)
+			c.draw_circle(fc + Vector2(-42, -8), 7, Color("#3a2a1a"))

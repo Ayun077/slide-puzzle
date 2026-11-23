@@ -14,7 +14,7 @@ const PushBoard = preload("res://scripts/proto_a/a_push_board.gd")
 const PSolver = preload("res://scripts/proto_a/a_push_solver.gd")
 
 const LEVELS := 20       # 原型 B 的關數
-const A_LEVELS := 40     # 主線關數（第 21 關起：從哪邊進暫存區＋新方塊）
+const A_LEVELS := 70     # 主線關數（第 21 關起：從哪邊進暫存區＋新方塊；第 41～70 關 = 湖邊、山頂、碼頭三章）
 const CANDIDATES := 4
 const A_RANDOM_RUNS := 1000
 const A_QUICK_RUNS := 300
@@ -31,7 +31,9 @@ const RING2 := [[3, 0], [0, 3], [-3, 3], [-3, 0], [0, -3], [3, -3], [3, -1], [-3
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
 	var which := "ab" if args.is_empty() else String(args[0])
-	if "a2" in which:
+	if "a3" in which:
+		_build_a(41, A_LEVELS)  # 只做第 41 關之後（新地圖區域）
+	elif "a2" in which:
 		_build_a(21, A_LEVELS)  # 只重做第 21 關之後
 	elif "a" in which:
 		_build_a(1, A_LEVELS)
@@ -64,8 +66,11 @@ static func a_target(level_no: int) -> float:
 		base = 0.30 - 0.18 * float(level_no - 11) / 9.0
 	elif level_no <= 30:
 		base = 0.42 - 0.24 * float(level_no - 21) / 9.0  # 第 3 章（第 25 關起換成從哪邊進）
-	else:
+	elif level_no <= 40:
 		base = 0.38 - 0.22 * float(level_no - 31) / 9.0
+	else:
+		# 第 5～7 章：每章開頭先放鬆一點，章內漸難
+		base = 0.36 - 0.2 * float((level_no - 41) % 10) / 9.0 - 0.03 * float((level_no - 41) / 10)
 	if a_intro(level_no) != "":
 		base += 0.12  # 新元素第一次出現的關卡簡單一些
 	match a_rhythm(level_no):
@@ -85,6 +90,15 @@ const A_FEATURES := {
 	26: {"locks": 1}, 27: {"questions": 2}, 28: {"rotators": 1, "locks": 2}, 29: {"rainbow": true}, 30: {"locks": 2, "rotators": 2, "questions": 2},
 	31: {"questions": 2, "rainbow": true}, 32: {"rotators": 2}, 33: {"locks": 2, "questions": 2}, 34: {"rotators": 2, "rainbow": true}, 35: {"locks": 2, "rotators": 1, "questions": 2},
 	36: {"questions": 3, "rainbow": true}, 37: {"locks": 3, "rotators": 1}, 38: {"locks": 2, "rotators": 2, "questions": 2}, 39: {"rainbow": true, "questions": 2}, 40: {"rainbow": true, "rotators": 2, "questions": 3, "locks": 2},
+	# 第 5 章 湖邊
+	41: {"locks": 1}, 42: {"questions": 2}, 43: {"rainbow": true}, 44: {"rotators": 1}, 45: {"locks": 2, "questions": 2},
+	46: {"rotators": 2}, 47: {"rainbow": true, "locks": 1}, 48: {"questions": 3, "rotators": 1}, 49: {"rainbow": true}, 50: {"locks": 2, "rotators": 2, "questions": 2},
+	# 第 6 章 山頂
+	51: {"questions": 2}, 52: {"locks": 2}, 53: {"rotators": 2}, 54: {"rainbow": true, "questions": 2}, 55: {"locks": 2, "rotators": 1},
+	56: {"questions": 3, "rainbow": true}, 57: {"locks": 3}, 58: {"rotators": 2, "questions": 2, "locks": 1}, 59: {"rainbow": true, "rotators": 1}, 60: {"locks": 2, "rotators": 2, "questions": 3},
+	# 第 7 章 海邊碼頭
+	61: {"rotators": 1, "questions": 2}, 62: {"locks": 2, "rainbow": true}, 63: {"questions": 3}, 64: {"rotators": 2, "locks": 1}, 65: {"rainbow": true, "questions": 2, "locks": 1},
+	66: {"rotators": 2, "questions": 2}, 67: {"locks": 3, "rainbow": true}, 68: {"rotators": 2, "locks": 2, "questions": 2}, 69: {"rainbow": true, "questions": 2}, 70: {"rainbow": true, "rotators": 2, "questions": 3, "locks": 2},
 }
 const A_SIDE_FROM := 25  # 這一關起暫存區改為「從哪邊滑出就從哪邊進」
 

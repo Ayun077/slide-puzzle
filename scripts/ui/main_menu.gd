@@ -18,6 +18,8 @@ const Daily = preload("res://scripts/core/daily.gd")
 const Scoring = preload("res://scripts/core/scoring.gd")
 const Dates = preload("res://scripts/core/dates.gd")
 const LB = preload("res://scripts/core/leaderboard_service.gd")
+const ForestPages = preload("res://scripts/ui/forest_pages.gd")
+const FrameSkin = preload("res://scripts/ui/frame_skin.gd")
 
 const PROTOS := {
 	"a": {"name": "主線關卡", "desc": "每關是一張像素圖。點方塊讓它沿箭頭滑出，依序排進下方 5 格暫存區；\n連續 3 個同色才消除。把整張圖拆完、收進圖鑑！", "scene": "res://scenes/game_a.tscn"},
@@ -25,6 +27,8 @@ const PROTOS := {
 }
 
 var _content: VBoxContainer
+var forest  # ForestPages：訪客、信箱、通行證、音樂盒、釣魚、分享小屋
+var _tint: ColorRect  # 主頁跟著主題換的底色
 
 
 func _ready() -> void:
@@ -35,7 +39,14 @@ func _ready() -> void:
 		return
 	theme = Ui.theme()
 	ABoardView.skin = String(Products.shop(SaveData.store)["skin"])  # 商店買的方塊造型
+	ABoardView.tray = String(Products.shop(SaveData.store)["tray"])
+	FrameSkin.current = String(Products.shop(SaveData.store)["frame"])
+	forest = ForestPages.new(self)
 	Ui.background(self)
+	_tint = ColorRect.new()
+	_tint.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_tint)
 	Sfx.play_music("menu")
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -115,8 +126,12 @@ var _cabin_area := "in"
 func show_cabin(area: String = "") -> void:
 	if area != "":
 		_cabin_area = area
+	var st = SaveData.store
+	var sh := Products.shop(st)
+	if not _area_open(_cabin_area):
+		_cabin_area = "in"
 	_clear()
-	_content.add_theme_constant_override("separation", 14)
+	_content.add_theme_constant_override("separation", 12)
 	var top := HBoxContainer.new()
 	var back := Ui.button(tr("‹ 返回"), Vector2(150, 76))
 	back.pressed.connect(show_main)
@@ -126,45 +141,81 @@ func show_cabin(area: String = "") -> void:
 	top.add_child(t)
 	top.add_child(_coin_badge())
 	_content.add_child(top)
-	# 屋內／屋外切換
-	var tabs := HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 12)
-	for spec in [["in", "屋內"], ["out", "屋外營地"]]:
-		var tb := Ui.button(tr(spec[1]), Vector2(0, 64), Ui.ACCENT if _cabin_area == spec[0] else Ui.PANEL)
+	# 空間切換：屋內、屋外、擴建（閣樓／樹屋／船屋）、章節風景（湖邊／山頂／碼頭）
+	var tabs := GridContainer.new()
+	tabs.columns = 4
+	tabs.add_theme_constant_override("h_separation", 8)
+	tabs.add_theme_constant_override("v_separation", 8)
+	for spec in _cabin_areas():
+		var open := _area_open(spec[0])
+		var label: String = tr(spec[1]) if open else "🔒 " + tr(spec[1])
+		var tb := Ui.button(label, Vector2(0, 54), Ui.ACCENT if _cabin_area == spec[0] else (Ui.PANEL if open else Ui.BG2))
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tb.add_theme_font_size_override("font_size", 24)
-		tb.pressed.connect(show_cabin.bind(spec[0]))
+		tb.add_theme_font_size_override("font_size", 19)
+		tb.pressed.connect(_cabin_tab.bind(spec[0]))
 		tabs.add_child(tb)
 	_content.add_child(tabs)
 	var room: Control = CabinView.new()
-	room.custom_minimum_size = Vector2(0, 380)
+	room.custom_minimum_size = Vector2(0, 360)
 	room.clip_contents = true
-	room.area = _cabin_area
-	room.owned = SaveData.store.data["cabin"]
+	ForestPages.setup_view(room, st.data["cabin"], sh, _cabin_area)
 	room.frame_rows = _latest_picture()
-	room.cabin_theme = String(Products.shop(SaveData.store)["theme"])
 	var frame := PanelContainer.new()
 	var fs := Ui.card_style(Ui.WOOD_DARK, 20)
 	fs.set_content_margin_all(8)
 	frame.add_theme_stylebox_override("panel", fs)
 	frame.add_child(room)
 	_content.add_child(frame)
+	# 動作列：釣魚、音樂盒、分享、拜訪朋友
+	var acts := HBoxContainer.new()
+	acts.add_theme_constant_override("separation", 8)
+	var act_specs := []
+	if _cabin_area in ["out", "boat", "lake"] and (st.owns("pond") or _cabin_area != "out"):
+		var Fishing = load("res://scripts/core/fishing.gd")
+		act_specs.append([tr("釣魚 %d") % Fishing.left(st, SaveData.today()), forest.start_fishing, Color("#cfe8f5")])
+	if st.owns("musicbox"):
+		act_specs.append([tr("音樂盒"), forest.show_music, Color("#fbe0ea")])
+	act_specs.append([tr("分享小屋"), forest.share_cabin, Ui.PANEL])
+	act_specs.append([tr("拜訪朋友"), forest.ask_visit, Ui.PANEL])
+	for spec in act_specs:
+		var ab := Ui.button(spec[0], Vector2(0, 58), spec[2])
+		ab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ab.add_theme_font_size_override("font_size", 19)
+		ab.pressed.connect(spec[1])
+		acts.add_child(ab)
+	_content.add_child(acts)
 	# 已買的小屋主題可以在這裡切換（主題在商店買）
-	var owned_themes: Array = Products.shop(SaveData.store)["themes"]
-	if not owned_themes.is_empty():
+	var owned_themes: Array = sh["themes"]
+	if not owned_themes.is_empty() and _cabin_area in ["in", "out"]:
 		var trow := GridContainer.new()  # 主題多了會換行，不會撐破畫面
-		trow.columns = 4
-		trow.add_theme_constant_override("h_separation", 10)
-		trow.add_theme_constant_override("v_separation", 10)
-		var cur := String(Products.shop(SaveData.store)["theme"])
+		trow.columns = 5
+		trow.add_theme_constant_override("h_separation", 8)
+		trow.add_theme_constant_override("v_separation", 8)
+		var cur := String(sh["theme"])
 		for tid in [""] + owned_themes:
 			var nm := tr("原本") if tid == "" else tr(String(Products.find(tid)["name"]))
-			var tb := Ui.button(nm, Vector2(0, 56), Ui.ACCENT if tid == cur else Ui.PANEL)
+			var tb := Ui.button(nm, Vector2(0, 50), Ui.ACCENT if tid == cur else Ui.PANEL)
 			tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			tb.add_theme_font_size_override("font_size", 20)
+			tb.add_theme_font_size_override("font_size", 17)
+			tb.clip_text = true
 			tb.pressed.connect(_set_cabin_theme.bind(tid))
 			trow.add_child(tb)
 		_content.add_child(trow)
+		# 主題家具套組：床單、地毯、椅墊、窗簾跟著主題換
+		if cur != "":
+			var sid := Products.set_id(cur)
+			if Products.owns(st, sid):
+				_content.add_child(Ui.label(tr("已套用「%s」家具套組") % tr(String(Products.find(cur)["name"])), 20, Ui.GOOD))
+			else:
+				var sb := Ui.button(tr("買「%s」家具套組　%s 金幣") % [tr(String(Products.find(cur)["name"])), Scoring.comma(Products.SET_PRICE)], Vector2(0, 56), Ui.PALETTE[2] if st.gold() >= Products.SET_PRICE else Ui.PANEL)
+				sb.add_theme_font_size_override("font_size", 20)
+				sb.pressed.connect(_buy_set.bind(sid))
+				_content.add_child(sb)
+	if _cabin_area in CabinItems.SCENES:
+		var l := Ui.label(tr("第 %d 章全部過關解鎖的風景。寵物也會來這裡散步！") % CabinItems.SCENES[_cabin_area], 20, Ui.DIM)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_content.add_child(l)
+		return
 	_content.add_child(Ui.label(tr("過關拿星星換金幣（每顆星 10 金幣），買家具布置小屋"), 20, Ui.DIM))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -179,6 +230,52 @@ func show_cabin(area: String = "") -> void:
 	var pic := _latest_picture()
 	for it in CabinItems.in_area(_cabin_area):
 		grid.add_child(_shop_card(it, pic))
+
+
+## 小木屋的所有空間：[id, 名稱]
+func _cabin_areas() -> Array:
+	var out := [["in", "屋內"], ["out", "屋外營地"]]
+	for e in Products.EXPANSIONS:
+		out.append([e["area"], e["name"]])
+	out.append_array([["lake", "湖邊"], ["peak", "山頂"], ["pier", "碼頭"]])
+	return out
+
+
+func _area_open(a: String) -> bool:
+	if CabinItems.EXP_AREAS.has(a):
+		return Products.owns(SaveData.store, CabinItems.EXP_AREAS[a])
+	if CabinItems.SCENES.has(a):
+		return _chapter_done(int(CabinItems.SCENES[a]))
+	return true
+
+
+## 某一章 10 關都過關了嗎
+func _chapter_done(ch: int) -> bool:
+	for lv in range((ch - 1) * 10 + 1, ch * 10 + 1):
+		if not SaveData.is_cleared("a", lv):
+			return false
+	return LevelLib.count("a") >= ch * 10
+
+
+func _cabin_tab(a: String) -> void:
+	if _area_open(a):
+		show_cabin(a)
+		return
+	if CabinItems.EXP_AREAS.has(a):
+		var e := Products.find(CabinItems.EXP_AREAS[a])
+		Ui.toast(self, tr("「%s」要先在商店買小屋擴建（%s 金幣）") % [tr(String(e["name"])), Scoring.comma(int(e["price_gold"]))], 2.2)
+	else:
+		Ui.toast(self, tr("主線第 %d 章全部過關後解鎖") % CabinItems.SCENES[a], 2.0)
+
+
+func _buy_set(sid: String) -> void:
+	if Products.buy_with_gold(SaveData.store, sid):
+		SaveData.save_data()
+		Sfx.play("win")
+		show_cabin(_cabin_area)
+		Ui.toast(self, tr("家具換上主題花色了！"))
+	else:
+		Ui.toast(self, tr("金幣不夠，還差 %s") % Scoring.comma(Products.SET_PRICE - SaveData.store.gold()))
 
 
 func _set_cabin_theme(tid: String) -> void:
@@ -221,9 +318,11 @@ func _shop_card(it: Dictionary, pic: Array = []) -> Control:
 	v.add_child(l)
 	var price := int(it["price"])
 	var can := SaveData.store.gold() >= price
-	var b := Ui.button(tr("已擺放") if owned else "%d %s" % [price, tr("金幣")], Vector2(0, 58), Ui.GOOD if owned else (Ui.ACCENT if can else Ui.PANEL))
-	b.add_theme_font_size_override("font_size", 20)
-	b.disabled = owned or not can
+	var fish_only := bool(it.get("fish", false))
+	var btxt := tr("已擺放") if owned else ((tr("釣魚才拿得到") if fish_only else "%d %s" % [price, tr("金幣")]))
+	var b := Ui.button(btxt, Vector2(0, 58), Ui.GOOD if owned else (Ui.ACCENT if can and not fish_only else Ui.PANEL))
+	b.add_theme_font_size_override("font_size", 18 if fish_only else 20)
+	b.disabled = owned or not can or fish_only
 	b.pressed.connect(_buy.bind(it))
 	v.add_child(b)
 	return card
@@ -280,12 +379,28 @@ func show_settings() -> void:
 	sg.columns = 2
 	sg.add_theme_constant_override("h_separation", 16)
 	sg.add_theme_constant_override("v_separation", 12)
-	for style in Sfx.SLIDE_STYLES:
+	var styles: Array = Sfx.FREE_STYLES.duplicate()
+	for sp in Products.SOUNDS:
+		if Products.owns(SaveData.store, String(sp["id"])):
+			styles.append(String(sp["style"]))  # 商店買的方塊音色組
+	for style in styles:
 		var sb := Ui.button(tr(Sfx.SLIDE_NAMES[style]), Vector2(0, 76), Ui.ACCENT if style == Sfx.slide_style() else Ui.PANEL)
 		sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		sb.pressed.connect(_set_slide_sound.bind(style))
 		sg.add_child(sb)
 	_content.add_child(sg)
+	# 季節與天氣自動變化（原本樣子的小屋才看得到）
+	var srow := HBoxContainer.new()
+	var sl := Ui.label(tr("季節與天氣"), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+	sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	srow.add_child(sl)
+	var son := bool(st.get("seasons", true))
+	var sbtn := Ui.button(tr("開") if son else tr("關"), Vector2(150, 76), Ui.GOOD if son else Ui.PANEL)
+	sbtn.pressed.connect(_toggle_setting.bind("seasons"))
+	srow.add_child(sbtn)
+	_content.add_child(srow)
+	_content.add_child(Ui.label(tr("兌換碼"), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+	_content.add_child(forest.redeem_row())
 
 
 func _set_slide_sound(style: String) -> void:
@@ -482,6 +597,8 @@ func _lb_row(e: Dictionary, board_id: String) -> Control:
 
 
 func _clear() -> void:
+	if _tint:
+		_tint.color = Color(0, 0, 0, 0)
 	_content.add_theme_constant_override("separation", 26)
 	for c in _content.get_children():
 		c.queue_free()
@@ -489,7 +606,8 @@ func _clear() -> void:
 
 func show_main() -> void:
 	_clear()
-	_content.add_theme_constant_override("separation", 22)
+	_tint.color = ForestPages.tint_for(String(Products.shop(SaveData.store)["theme"]))  # 主頁跟著主題換底色
+	_content.add_theme_constant_override("separation", 16)
 	var head := HBoxContainer.new()
 	head.add_child(_coin_badge(true))
 	var title := _logo()
@@ -500,8 +618,19 @@ func show_main() -> void:
 	gear.pressed.connect(show_settings)
 	head.add_child(gear)
 	_content.add_child(head)
-	_content.add_child(Ui.label(tr("點一點，把像素圖拆開！"), 22, Ui.DIM))
-	_content.add_child(_daily_card())
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_content.add_child(scroll)
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 16)
+	scroll.add_child(col)
+	# 主題橫幅：屋外景色跟著主題與季節，今天的訪客站在門口
+	col.add_child(forest.home_banner())
+	var daily := _daily_card()
+	daily.custom_minimum_size = Vector2(0, 200)
+	col.add_child(daily)
 	var n := LevelLib.count("a")
 	var cleared := 0
 	for i in range(1, n + 1):
@@ -509,37 +638,55 @@ func show_main() -> void:
 			cleared += 1
 	var grid := GridContainer.new()
 	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 18)
-	grid.add_theme_constant_override("v_separation", 18)
+	grid.add_theme_constant_override("h_separation", 16)
+	grid.add_theme_constant_override("v_separation", 16)
 	grid.add_child(_tile(tr("主線關卡"), tr("%d / %d 關　★ %d") % [cleared, n, SaveData.total_stars("a")], Ui.ACCENT, show_select.bind("a"), "blocks"))
 	grid.add_child(_tile(tr("推動模式"), "★ %d / %d" % [SaveData.total_stars("p"), LevelLib.count("p") * 3], Ui.PALETTE[3], show_select.bind("p"), "push"))
 	grid.add_child(_tile(tr("自己畫關卡"), tr("%d 個作品") % SaveData.store.data["custom"].size(), Ui.PALETTE[1], show_custom, "brush"))
 	grid.add_child(_tile(tr("圖鑑"), tr("%d / %d 張") % [cleared, n], Ui.PALETTE[2], show_gallery, "book"))
 	grid.add_child(_tile(tr("小木屋"), tr("%d / %d 件家具") % [SaveData.store.data["cabin"].size(), CabinItems.ITEMS.size()], Ui.PALETTE[7], show_cabin, "house"))
 	grid.add_child(_tile(tr("排行榜"), tr("每日挑戰・總分"), Ui.PANEL, show_leaderboard.bind(LB.DAILY), "trophy"))
-	_content.add_child(grid)
-	# 商店入口（整排橫條）
-	var shop := Ui.button("", Vector2(0, 92), Color("#fde7cf"))
-	shop.pressed.connect(show_store)
-	var sh := HBoxContainer.new()
-	sh.set_anchors_preset(Control.PRESET_FULL_RECT)
-	sh.alignment = BoxContainer.ALIGNMENT_CENTER
-	sh.add_theme_constant_override("separation", 12)
-	sh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for t in grid.get_children():
+		t.custom_minimum_size.y = 156
+	col.add_child(grid)
+	# 商店＋季節通行證
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	row.add_child(_wide_entry(tr("商店"), tr("主題・寵物・造型"), "coin", Color("#fde7cf"), show_store))
+	var SP = load("res://scripts/core/season_pass.gd")
+	SP.ensure(SaveData.store, SaveData.today())
+	row.add_child(_wide_entry(tr("通行證"), tr("等級 %d / %d") % [SP.level(SaveData.store), SP.TIERS], "star", Color("#efe4f7"), forest.show_pass))
+	col.add_child(row)
+
+
+## 主頁下方的橫向入口（商店、通行證）
+func _wide_entry(title: String, sub: String, icon: String, color: Color, cb: Callable) -> Control:
+	var b := Ui.button("", Vector2(0, 96), color)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.pressed.connect(cb)
+	var h := HBoxContainer.new()
+	h.set_anchors_preset(Control.PRESET_FULL_RECT)
+	h.offset_bottom = -6
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override("separation", 10)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var ic: Control = load("res://scripts/ui/icon_view.gd").new()
-	ic.kind = "coin"
-	ic.custom_minimum_size = Vector2(44, 44)
+	ic.kind = icon
+	ic.custom_minimum_size = Vector2(46, 46)
 	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sh.add_child(ic)
-	var st := Ui.label(tr("商店"), 32, Ui.TEXT)
-	st.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sh.add_child(st)
-	var ss := Ui.label(tr("主題・方塊造型・金幣"), 20, Ui.DIM)
-	ss.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sh.add_child(ss)
-	shop.add_child(sh)
-	_content.add_child(shop)
+	h.add_child(ic)
+	var v := VBoxContainer.new()
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 0)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for spec in [[title, 28, Ui.TEXT], [sub, 18, Ui.DIM]]:
+		var l := Ui.label(spec[0], spec[1], spec[2], HORIZONTAL_ALIGNMENT_LEFT)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(l)
+	h.add_child(v)
+	b.add_child(h)
+	return b
 
 
 var _store_page
@@ -712,6 +859,9 @@ const CHAPTERS := [
 	{"name": "第 2 章　小鎮", "color": "#4fa89b"},
 	{"name": "第 3 章　森林朋友", "color": "#8dbf5a"},
 	{"name": "第 4 章　海邊假期", "color": "#6baed6"},
+	{"name": "第 5 章　湖邊", "color": "#4f9fcf"},
+	{"name": "第 6 章　山頂", "color": "#8a929e"},
+	{"name": "第 7 章　海邊碼頭", "color": "#c0563f"},
 ]
 const NODE := 116.0
 const ROW_H := 150.0
@@ -1043,9 +1193,13 @@ func _series_reward_text(se: Dictionary) -> String:
 	return _reward_text(se["reward"])
 
 
+const REWARD_KIND := {"theme": "小屋主題", "frame": "相框", "tray": "工具盤", "pet": "寵物", "skin": "方塊造型", "sound": "方塊音色"}
+
+
 func _reward_text(rw: Dictionary) -> String:
-	if rw.has("theme"):
-		return tr("小屋主題「%s」") % tr(String(Products.find(String(rw["theme"])).get("name", "")))
+	for k in REWARD_KIND:
+		if rw.has(k):
+			return tr(REWARD_KIND[k]) + tr("「%s」") % tr(String(Products.find(String(rw[k])).get("name", "")))
 	var parts := []
 	for it in rw:
 		parts.append("%s ×%d" % [tr(String(ITEM_NAMES.get(it, it))), rw[it]])
@@ -1054,19 +1208,24 @@ func _reward_text(rw: Dictionary) -> String:
 
 ## 領取系列獎勵（key：系列 id，或「系列 id_3star」）
 func _claim_reward(key: String, reward: Dictionary) -> void:
-	var th := String(reward.get("theme", ""))
+	var th := ""
+	for k in REWARD_KIND:
+		if reward.has(k):
+			th = String(reward[k])
 	var had := th != "" and Products.owns(SaveData.store, th)
 	if SaveData.claim_series(key, reward):
 		if th != "" and not had:
-			Products.equip(SaveData.store, th)  # 拿到就直接換上，回小木屋就看得到
+			Products.equip(SaveData.store, th)  # 拿到就直接換上
+			ABoardView.tray = String(Products.shop(SaveData.store)["tray"])
+			FrameSkin.current = String(Products.shop(SaveData.store)["frame"])
 			SaveData.save_data()
 		show_gallery()
 		check_stickers()
 		Sfx.play("win")
 		if had:
-			Ui.toast(self, tr("主題已擁有，改送 %d 金幣") % SaveData.store.SERIES_DUP_GOLD)
+			Ui.toast(self, tr("已經擁有，改送 %d 金幣") % SaveData.store.SERIES_DUP_GOLD)
 		else:
-			Ui.toast(self, tr("獲得%s，已換上小木屋！") % _reward_text(reward))
+			Ui.toast(self, tr("獲得%s，已經換上！") % _reward_text(reward))
 
 
 func _gallery_cell(i: int, d: Dictionary) -> Control:

@@ -58,6 +58,11 @@ func _init() -> void:
 	_run("金幣、小木屋、成就貼紙", _test_cabin_stickers)
 	_run("加裝新方塊後仍有解（每種都試）", _test_features)
 	_run("每日挑戰次數：同一關一天 3 次、換日恢復、廣告 +1", _test_daily_attempts)
+	_run("森林訪客委託：每天固定、完成、領信、換日", _test_visitors)
+	_run("季節與天氣、季節通行證", _test_seasons_pass)
+	_run("釣魚、營火夜晚關卡", _test_fishing_night)
+	_run("兌換碼、小屋分享代碼", _test_redeem_cabin_code)
+	_run("新商品：寵物、擴建、相框、工具盤、音色、家具套組", _test_new_goods)
 	_run("商店：儲值發放、金幣買主題／造型、換上、存檔往返", _test_shop)
 	_run("方塊音階：Do～Si 兩個八度來回", _test_scale)
 	print("")
@@ -344,16 +349,20 @@ func _test_a_series() -> void:
 	for k in ids:
 		check(ids[k] >= 3, "系列 %s 至少 3 張圖（實際 %d）" % [k, ids[k]])
 	const P = preload("res://scripts/core/products.gd")
-	var themes_used := {}
+	var used := {}
 	for se in APictures.SERIES:
-		var th := String(se["reward"].get("theme", ""))
-		check(P.kind_of(th) == "theme", "系列 %s 送的是商店裡的主題（%s）" % [se["id"], th])
-		check(not themes_used.has(th), "每個系列送不同的主題：%s" % th)
-		themes_used[th] = true
-		var th3 := String(se.get("reward3", {}).get("theme", ""))
-		check(P.kind_of(th3) == "theme" and int(P.find(th3).get("tier", 1)) == 2, "系列 %s 全三星送第二套主題（%s）" % [se["id"], th3])
-		check(not themes_used.has(th3), "第二套主題不重複：%s" % th3)
-		themes_used[th3] = true
+		# 2026-11-23：集滿獎勵不一定是主題，可以是任何商品（主題、相框、工具盤…）
+		for key in ["reward", "reward3"]:
+			var rw: Dictionary = se.get(key, {})
+			check(rw.size() == 1, "系列 %s 的 %s 是一件商品" % [se["id"], key])
+			for k in rw:
+				var id := String(rw[k])
+				check(not P.find(id).is_empty() and P.kind_of(id) == k, "系列 %s 送的是商店裡的%s（%s）" % [se["id"], k, id])
+				check(not used.has(id), "每個系列送的東西不重複：%s" % id)
+				used[id] = true
+	var s0 := SaveStore.new()
+	check(s0.claim_series("lake", {"frame": "frame_reed"}) and P.owns(s0, "frame_reed"), "集滿新章節系列：送相框造型")
+	check(s0.claim_series("lake_3star", {"tray": "tray_lake"}) and P.owns(s0, "tray_lake"), "新章節全三星：送工具盤造型")
 	var s := SaveStore.new()
 	check(s.claim_series("food", {"theme": "sweets"}) and P.owns(s, "sweets"), "集滿系列：送對應的小屋主題")
 	check(not s.claim_series("food", {"theme": "sweets"}), "同一系列不能重複領")
@@ -497,7 +506,7 @@ func _test_a_generator() -> void:
 
 func _test_a_levels() -> void:
 	var n := LevelLib.count("a")
-	check(n == 40, "主線有 40 關（實際 %d）" % n)
+	check(n == 70, "主線有 70 關（實際 %d）" % n)
 	var kinds_seen := {}
 	for i in range(1, n + 1):
 		var lv := LevelLib.load_level("a", i)
@@ -975,12 +984,12 @@ func _test_shop() -> void:
 	check(P.owns(s, "wood") and not P.owns(s, "candy"), "預設只擁有木頭造型")
 	var hint0 := s.item_count("hint")
 	check(P.grant(s, "starter"), "新手禮包可以買")
-	check(bool(s.data["shop"]["no_ads"]) and s.gold() == 500 and s.item_count("hint") == hint0 + 5, "新手禮包：免廣告＋500 金幣＋道具")
+	check(bool(s.data["shop"]["no_ads"]) and s.gold() == 1000 and s.item_count("hint") == hint0 + 5, "新手禮包：免廣告＋1000 金幣＋道具")
 	check(not P.can_buy(s, "starter") and not P.grant(s, "starter"), "新手禮包只能買一次")
 	check(not P.can_buy(s, "no_ads"), "已免廣告時不再賣移除廣告")
-	check(P.grant(s, "coins_l") and P.grant(s, "coins_l") and s.gold() == 5500, "金幣可以重複買")
+	check(P.grant(s, "coins_l") and P.grant(s, "coins_l") and s.gold() == 6000, "金幣可以重複買")
 	check(not P.equip(s, "candy"), "沒買的造型不能換上")
-	var after_candy := 5500 - int(P.find("candy")["price_gold"])
+	var after_candy := 6000 - int(P.find("candy")["price_gold"])
 	check(P.buy_with_gold(s, "candy") and s.gold() == after_candy and P.owns(s, "candy"), "用金幣買糖果造型")
 	check(not P.buy_with_gold(s, "candy") and s.gold() == after_candy, "同一個造型不能買兩次")
 	check(P.equip(s, "candy") and s.data["shop"]["skin"] == "candy", "換上糖果造型")
@@ -1024,3 +1033,183 @@ func _test_scale() -> void:
 	for k in 56:
 		inside = inside and NS.ratio(k) >= 1.0 and NS.ratio(k) < 2.0 and NS.octave(k) >= 0 and NS.octave(k) < NS.OCTAVES
 	check(inside, "播放時八度內的變調倍率都在 1～2 之間")
+
+
+func _test_visitors() -> void:
+	const V = preload("res://scripts/core/visitors.gd")
+	var s := SaveStore.new()
+	var d := "2026-11-23"
+	var a := V.today(s, d)
+	check(a == V.today(s, d), "同一天的訪客與委託都一樣")
+	var diff := false
+	for k in range(1, 10):
+		if V.today(s, "2026-12-%02d" % k) != a:
+			diff = true
+	check(diff, "不同天會換訪客或委託")
+	for k in 40:
+		var t := V.today(s, "2027-01-%02d" % (k % 28 + 1))
+		check(String(t["task"]) in V.TASKS and V.LETTERS.has(String(t["visitor"])), "委託與訪客都在名單裡")
+	# 依委託種類做出符合的事件
+	var t := V.today(s, d)
+	var ev := {"proto": "a", "stars": 3, "items_used": 0, "series": String(t["arg"])}
+	match String(t["task"]):
+		"push":
+			ev["proto"] = "p"
+		"daily":
+			ev["proto"] = "daily"
+	check(not bool(V.state(s, d)["done"]), "一開始還沒完成")
+	var done := false
+	for k in int(t["need"]):
+		done = V.report(s, d, ev)
+	check(done and bool(V.state(s, d)["done"]), "完成委託（%s）" % t["task"])
+	check(not V.report(s, d, ev), "完成後不會再完成一次")
+	var g0 := s.gold()
+	var r := V.claim(s, d)
+	check(not r.is_empty() and s.gold() == g0 + V.REWARD_GOLD, "領謝禮：金幣")
+	check(s.data["visitors"]["letters"].size() == 1 and int(s.data["visitors"]["unread"]) == 1, "收到一封信、未讀 +1")
+	check(V.letter_text(r["letter"]) != "", "信有內容")
+	check(V.claim(s, d).is_empty(), "同一天只能領一次")
+	check(not bool(V.state(s, "2026-11-24")["done"]), "換日後是新的委託")
+	var bad := SaveStore.new()
+	check(not V.report(bad, d, {"proto": "custom", "stars": 0, "items_used": 5, "series": "zzz"}) or String(V.today(bad, d)["task"]) == "levels", "不符合的事件不算")
+	var s2 := SaveStore.new()
+	check(s2.from_json(s.to_json()) and s2.data["visitors"]["letters"].size() == 1, "信件會存檔")
+
+
+func _test_seasons_pass() -> void:
+	const SE = preload("res://scripts/core/seasons.gd")
+	const SP = preload("res://scripts/core/season_pass.gd")
+	check(SE.season_of("2026-03-01") == "spring" and SE.season_of("2026-07-15") == "summer" and SE.season_of("2026-11-23") == "autumn" and SE.season_of("2027-01-05") == "winter", "依月份換季")
+	check(SE.season_id("2026-12-10") == "2026-winter" and SE.season_id("2027-02-20") == "2026-winter", "冬天跨年算同一季")
+	check(SE.season_end("2027-01-10") == "2027-02-28" and SE.season_end("2028-02-01") == "2028-02-29", "冬季結束日（含閏年）")
+	check(SE.weather_of("2026-11-23") == SE.weather_of("2026-11-23"), "同一天天氣一樣")
+	var snow := false
+	var summer_snow := false
+	for k in 28:
+		if SE.weather_of("2027-01-%02d" % (k + 1)) == "snow":
+			snow = true
+		if SE.weather_of("2026-07-%02d" % (k + 1)) == "snow":
+			summer_snow = true
+	check(snow and not summer_snow, "冬天會下雪、夏天不會")
+	var s := SaveStore.new()
+	var d := "2026-11-23"
+	SP.ensure(s, d)
+	check(SP.level(s) == 0 and not SP.can_claim(s, d, "free", 0), "一開始 0 級，不能領")
+	SP.add_xp(s, d, 250)
+	check(SP.level(s) == 2, "250 經驗 = 2 級")
+	var g0 := s.gold()
+	check(not SP.claim(s, d, "free", 0).is_empty() and s.gold() == g0 + 100, "領免費線第 1 級")
+	check(SP.claim(s, d, "free", 0).is_empty(), "同一級不能領兩次")
+	check(not SP.can_claim(s, d, "paid", 0), "沒買通行證不能領付費線")
+	check(P_grant(s, "pass") and SP.can_claim(s, d, "paid", 0), "買了通行證可以領付費線")
+	SP.add_xp(s, d, 99999)
+	check(SP.level(s) == SP.TIERS, "經驗有上限，最多 10 級")
+	var r := SP.claim(s, d, "paid", SP.TIERS - 1)
+	check(String(r.get("frame", "")) == "frame_autumn" and preload("res://scripts/core/products.gd").owns(s, "frame_autumn"), "秋季付費線第 10 級送楓葉框")
+	SP.ensure(s, "2026-12-01")
+	check(int(s.data["pass"]["xp"]) == 0 and not bool(s.data["pass"]["premium"]), "換季後通行證重來")
+
+
+func P_grant(s, id: String) -> bool:
+	return preload("res://scripts/core/products.gd").grant(s, id)
+
+
+func _test_fishing_night() -> void:
+	const F = preload("res://scripts/core/fishing.gd")
+	const N = preload("res://scripts/core/night.gd")
+	var s := SaveStore.new()
+	var d := "2026-11-23"
+	check(F.left(s, d) == F.PER_DAY, "每天 %d 次" % F.PER_DAY)
+	check(F.cast_params(d, 0) == F.cast_params(d, 0), "同一竿的參數一樣")
+	var miss := F.cast(s, d, false)
+	check(miss["id"] == "miss" and F.left(s, d) == F.PER_DAY - 1, "失敗也算一次")
+	var total := 0
+	while F.left(s, d) > 0:
+		var r := F.cast(s, d, true)
+		total += int(r["gold"])
+	check(F.cast(s, d, true).is_empty(), "次數用完就不能釣")
+	check(F.left(s, "2026-11-24") == F.PER_DAY, "換日恢復")
+	# 稀有家具：釣很多天一定會釣到，而且不重複
+	var s2 := SaveStore.new()
+	for day in 200:
+		var dd := "2027-%02d-%02d" % [day / 28 % 12 + 1, day % 28 + 1]
+		while F.left(s2, dd) > 0:
+			F.cast(s2, dd, true)
+	var rare := 0
+	for id in F.RARE:
+		if s2.owns(id):
+			rare += 1
+	check(rare == F.RARE.size(), "釣很多次會把稀有家具都釣到（%d/%d）" % [rare, F.RARE.size()])
+	var uniq := {}
+	for id in s2.data["cabin"]:
+		uniq[id] = true
+	check(uniq.size() == s2.data["cabin"].size(), "稀有家具不會重複")
+	check(N.is_night(18) and N.is_night(2) and not N.is_night(12) and not N.is_night(6), "晚上 6 點～早上 6 點開放")
+	check(N.night_key("2026-11-24", 2) == "2026-11-23" and N.night_key("2026-11-23", 20) == "2026-11-23", "凌晨算前一晚")
+	check(N.pick_level("2026-11-23", []) == 0 and N.pick_level("2026-11-23", [3, 1, 2]) == N.pick_level("2026-11-23", [1, 2, 3]), "從已過關卡挑，順序不影響")
+	check(N.pick_level("x", [7]) == 7, "只過一關就挑那一關")
+	var g0 := s.gold()
+	check(N.finish(s, "2026-11-23") and s.gold() == g0 + N.COINS, "第一次完成有金幣")
+	check(not N.finish(s, "2026-11-23") and s.gold() == g0 + N.COINS, "同一晚第二次沒有")
+
+
+func _test_redeem_cabin_code() -> void:
+	const R = preload("res://scripts/core/redeem.gd")
+	const CC = preload("res://scripts/core/cabin_code.gd")
+	const P = preload("res://scripts/core/products.gd")
+	var s := SaveStore.new()
+	check(not R.redeem(s, "NOPE", "2026-11-23")["ok"], "錯的碼不能兌換")
+	var g0 := s.gold()
+	check(R.redeem(s, " slidebit-2026 ", "2026-11-23")["ok"] and s.gold() == g0 + 500, "大小寫、空白、連字號不影響")
+	check(R.redeem(s, "SLIDEBIT2026", "2026-11-23")["reason"] == "used", "同一個碼只能用一次")
+	var s2 := SaveStore.new()
+	check(R.redeem(s2, "SLIDEBIT2026", "2028-01-01")["reason"] == "expired", "過了截止日不能用")
+	check(R.redeem(s, "FORESTFRIENDS", "2026-11-23")["ok"] and P.owns(s, "frame_flower"), "兌換碼可以送相框")
+	for k in R.CODES:
+		check(String(k).length() == 64, "只存雜湊，不存原文")
+	s.data["cabin"] = ["rug", "lamp", "tent"]
+	P.give(s, "pet_fox")
+	P.give(s, "exp_attic")
+	var code := CC.encode(s, "小屋")
+	var d := CC.decode(code)
+	check(d["cabin"] == ["rug", "lamp", "tent"] and d["pets"] == ["pet_fox"] and d["exps"] == ["exp_attic"], "分享代碼往返一致")
+	check(CC.decode(code.substr(0, code.length() - 1) + ("A" if not code.ends_with("A") else "B")).is_empty(), "檢查碼不對就拒絕")
+	check(CC.decode("hello").is_empty(), "亂打的代碼拒絕")
+	var fake := {"n": "x", "f": ["rug", "rocket_ship"], "t": "candy", "p": ["pet_dragon", "pet_owl"], "e": [], "s": [], "fr": "frame_gold"}
+	var body := Marshalls.utf8_to_base64(JSON.stringify(fake))
+	var fd := CC.decode(CC.PREFIX + body + "-" + body.sha256_text().substr(0, 4).to_upper())
+	check(fd["cabin"] == ["rug"] and fd["pets"] == ["pet_owl"] and fd["theme"] == "", "代碼裡不存在的東西會被濾掉")
+
+
+func _test_new_goods() -> void:
+	const P = preload("res://scripts/core/products.gd")
+	const CI = preload("res://scripts/core/cabin_items.gd")
+	var s := SaveStore.new()
+	check(P.owns(s, "frame_wood") and P.owns(s, "tray_wood") and not P.owns(s, "pet_fox"), "預設有原木框、原木盤")
+	check(P.find("starter")["price_twd"] > P.find("no_ads")["price_twd"], "新手禮包比移除廣告貴")
+	s.add_gold(100000)
+	for id in ["pet_fox", "exp_boat", "frame_gold", "tray_marble", "snd_bell"]:
+		var g0 := s.gold()
+		check(P.buy_with_gold(s, id) and P.owns(s, id) and s.gold() == g0 - int(P.find(id)["price_gold"]), "用金幣買 %s" % id)
+		check(not P.buy_with_gold(s, id), "%s 不能重複買" % id)
+	check(not P.buy_with_gold(s, "frame_winter") and not P.owns(s, "frame_winter"), "通行證限定相框不能用金幣買")
+	check(P.equip(s, "tray_marble") and s.data["shop"]["tray"] == "tray_marble", "換上工具盤")
+	check(P.equip(s, "frame_gold") and s.data["shop"]["frame"] == "frame_gold", "換上相框")
+	check(P.equip(s, "snd_bell") and s.data["settings"]["slide_sound"] == "bell", "換上方塊音色")
+	check(not P.buy_with_gold(s, "set_xmas"), "沒有主題不能買家具套組")
+	P.give(s, "xmas")
+	check(P.buy_with_gold(s, "set_xmas") and P.owns(s, "set_xmas"), "有主題才能買家具套組")
+	for e in P.EXPANSIONS:
+		check(CI.in_area(String(e["area"])).size() >= 3, "擴建「%s」至少有 3 件家具" % e["name"])
+		check(int(e["price_gold"]) >= 6000, "擴建是大額金幣商品")
+	for pt in P.PETS:
+		check(int(pt["price_gold"]) >= 5000, "寵物是大額金幣商品")
+	check(not s.buy("bottle", 0), "只能釣到的家具不能用金幣買")
+	var back := SaveStore.new()
+	check(back.from_json(s.to_json()) and P.owns(back, "pet_fox") and back.data["shop"]["tray"] == "tray_marble", "新商品存檔往返")
+	var old := SaveStore.new()
+	old.data.erase("visitors")
+	old.data["shop"].erase("frames")
+	old.data["settings"].erase("seasons")
+	var ob := SaveStore.new()
+	check(ob.from_json(old.to_json()) and ob.data["visitors"].has("letters") and P.owns(ob, "frame_wood") and ob.data["settings"].has("seasons"), "舊存檔補上新欄位")

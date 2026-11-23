@@ -55,6 +55,9 @@ func _shot(name: String) -> void:
 
 
 func _run_all() -> void:
+	if "--forest" in OS.get_cmdline_user_args():
+		await _run_forest()  # 只截 2026-11-23 新增的森林生活畫面
+		return
 	# ---------- 原型 A ----------
 	Session.open_select = "a"
 	await _new_view("res://scenes/main_menu.tscn")
@@ -252,6 +255,136 @@ func _run_all() -> void:
 	await _frames(40)
 	await _shot("i18n_en_clear")
 	I18n.set_language("zh", false)
+	await _run_forest()
+
+
+## 2026-11-23：訪客委託、信箱、通行證、寵物、擴建、章節風景、季節、釣魚、營火之夜、相框與工具盤
+func _run_forest() -> void:
+	const Products = preload("res://scripts/core/products.gd")
+	const CabinItems = preload("res://scripts/core/cabin_items.gd")
+	const Visitors = preload("res://scripts/core/visitors.gd")
+	const SP = preload("res://scripts/core/season_pass.gd")
+	var st = SaveData.store
+	st.data["shop"] = Products.default_shop()
+	for i in range(1, 71):
+		st.mark_cleared("a", i, 3)
+	st.data["gold"] = 26000
+	st.data["cabin"] = []
+	for it in CabinItems.ITEMS:
+		st.data["cabin"].append(it["id"])
+	for pt in Products.PETS + Products.EXPANSIONS:
+		Products.give(st, String(pt["id"]))
+	# 委託完成、收到幾封信
+	var d := SaveData.today()
+	Visitors.state(st, d)
+	st.data["visitors"]["done"] = true
+	st.data["visitors"]["letters"] = [{"v": "fox", "k": 0, "date": "2026-11-20"}, {"v": "owl", "k": 2, "date": "2026-11-21"}, {"v": "hedgehog", "k": 1, "date": "2026-11-22"}]
+	st.data["visitors"]["unread"] = 1
+	SP.ensure(st, d)
+	SP.add_xp(st, d, 430)
+	SP.claim(st, d, "free", 0)
+	Session.open_select = ""
+	var menu = await _new_view("res://scenes/main_menu.tscn")
+	await _frames(10)
+	await _shot("f1_main_visitor")
+	menu.forest.show_visitor()
+	await _frames(10)
+	await _shot("f2_visitor_dialog")
+	menu.forest._close()
+	menu.forest.show_mailbox()
+	await _frames(6)
+	await _shot("f3_mailbox")
+	menu.forest.show_pass()
+	await _frames(6)
+	await _shot("f4_season_pass")
+	# 主題主頁
+	Products.give(st, "xmas")
+	Products.equip(st, "xmas")
+	menu.show_main()
+	await _frames(10)
+	await _shot("f5_main_theme_xmas")
+	Products.give(st, "set_xmas")
+	menu.show_cabin("in")
+	await _frames(20)
+	await _shot("f6_cabin_xmas_set_pets")
+	Products.equip(st, "")
+	for a in ["out", "attic", "tree", "boat", "lake", "peak", "pier"]:
+		menu.show_cabin(a)
+		await _frames(20)
+		await _shot("f7_area_%s" % a)
+	# 季節
+	for se in [["2026-04-10", "spring"], ["2026-10-10", "autumn"], ["2027-01-10", "winter"]]:
+		menu.show_cabin("out")
+		await _frames(2)
+		var room = _find_cabin(menu)
+		if room:
+			room.season = se[1]
+			room.weather = "snow" if se[1] == "winter" else ("rain" if se[1] == "spring" else "sun")
+		await _frames(20)
+		await _shot("f8_season_%s" % se[1])
+	# 商店新區塊
+	menu.show_store()
+	await _frames(4)
+	var sc: ScrollContainer = menu._content.get_child(menu._content.get_child_count() - 1)
+	for y in [1500, 2700, 5600, 6900, 8000]:
+		sc.scroll_vertical = y
+		await _frames(6)
+		await _shot("f9_store_%d" % y)
+	# 釣魚
+	menu.show_cabin("out")
+	await _frames(4)
+	menu.forest.start_fishing()
+	await _frames(6)
+	await _shot("g1_fishing_wait")
+	var fg = menu.get_child(menu.get_child_count() - 1)
+	fg._state = "reel"
+	await _frames(10)
+	await _shot("g2_fishing_reel")
+	# 設定（兌換碼）
+	menu.show_settings()
+	await _frames(6)
+	await _shot("g3_settings_redeem")
+	# 參觀朋友
+	const CC = preload("res://scripts/core/cabin_code.gd")
+	menu.forest.show_visit(CC.decode(CC.encode(st, "朋友")), "attic")
+	await _frames(10)
+	await _shot("g4_visit_friend")
+	# 營火之夜＋相框與工具盤
+	Products.give(st, "tray_lake")
+	Products.equip(st, "tray_lake")
+	Products.give(st, "frame_rope")
+	Products.equip(st, "frame_rope")
+	Session.night = {"key": "2026-11-23", "level": 12}
+	var g = await _new_view("res://scenes/game_a.tscn")
+	var sol: Array = g.level["solution"]
+	for k in 5:
+		await g._on_tap(int(sol[k]))
+	await _frames(6)
+	await _shot("g5_night_level")
+	Session.night = {}
+	Session.proto = "a"
+	Session.level = 45
+	st.data["attempts"] = {"date": "", "used": {}, "bonus": {}}
+	g = await _new_view("res://scenes/game_a.tscn")
+	await _frames(6)
+	await _shot("g6_level45_lake_tray")
+	sol = g.level["solution"]
+	for k in sol.size():
+		await g._on_tap(int(sol[k]))
+	await _frames(40)
+	await _shot("g7_clear_rope_frame")
+	Products.equip(st, "tray_wood")
+	Products.equip(st, "frame_wood")
+
+
+func _find_cabin(n: Node) -> Node:
+	for c in n.get_children():
+		if c.get_script() == preload("res://scripts/ui/cabin_view.gd"):
+			return c
+		var f := _find_cabin(c)
+		if f:
+			return f
+	return null
 
 
 func _bot_moves(g, rng: RandomNumberGenerator, n: int) -> void:

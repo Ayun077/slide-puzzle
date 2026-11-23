@@ -55,6 +55,8 @@ var _fly := {}  # 飛行中的方塊 {rect, color, dir}
 var _overlay: Control
 var fx: FxLayer
 var _coins := 0  # 這次過關拿到的金幣（雙倍廣告用）
+var _items_used := 0  # 這次挑戰用了幾個道具（訪客委託「不用道具過關」）
+var is_night := false  # 營火夜晚關卡（Session.night）
 var _vp := Vector2(720, 1280)
 var _top := 0.0
 var _slot := SLOT_MAX
@@ -64,7 +66,11 @@ func _ready() -> void:
 	theme = Ui.theme()
 	is_custom = not Session.custom.is_empty()
 	is_daily = not Session.daily.is_empty()
-	if is_daily:
+	is_night = not Session.night.is_empty()
+	if is_night:
+		level_no = int(Session.night["level"])
+		level = LevelLib.load_level("a", level_no)
+	elif is_daily:
 		level = Session.daily["level"]
 		proto = "daily"
 	elif is_custom:
@@ -203,7 +209,7 @@ func request_start() -> void:
 			_close_overlay()
 			_overlay = Ui.overlay(self, tr("今天的 %d 次機會用完了") % SaveData.DAILY_TRIES, tr("每日挑戰每天可以挑戰 %d 次，明天（UTC）會換新的一關。") % SaveData.DAILY_TRIES, Ui.ACCENT, [[tr("返回"), _to_menu, Ui.ACCENT]])
 		return
-	if level.is_empty() or is_custom:
+	if level.is_empty() or is_custom or is_night:
 		start()
 		return
 	if SaveData.use_attempt(proto, level_no):
@@ -233,7 +239,10 @@ func _on_attempt_reward() -> void:
 
 func start() -> void:
 	Sfx.reset_climb()
+	_items_used = 0
 	ABoardView.skin = String(SaveData.store.data["shop"].get("skin", "wood"))
+	ABoardView.tray = String(SaveData.store.data["shop"].get("tray", "tray_wood"))
+	load("res://scripts/ui/frame_skin.gd").current = String(SaveData.store.data["shop"].get("frame", "frame_wood"))
 	if _overlay:
 		_overlay.queue_free()
 		_overlay = null
@@ -250,6 +259,8 @@ func start() -> void:
 	view.setup(board, avail, palette)
 	view.hidden_block = -1
 	view.hint_block = -1
+	view.night = is_night
+	view.lights = []
 	view.position = Vector2((_vp.x - view.size.x) * 0.5, board_top + (avail.y - view.size.y) * 0.5)
 	_buffer_ctrl.position = Vector2((_vp.x - BUF_W) * 0.5, _vp.y - buf_h - 20 - ins.y)
 	_buffer_ctrl.size = Vector2(BUF_W, buf_h)
@@ -266,7 +277,9 @@ func start() -> void:
 	_shown_buffer = []
 	_flash_slots = []
 	_show_intro()
-	if is_daily:
+	if is_night:
+		_title.text = tr("營火之夜　%s") % tr(String(level.get("picture", {}).get("name", "")))
+	elif is_daily:
 		_title.text = tr("每日挑戰　%s") % String(Session.daily["date"]).substr(5).replace("-", "/")
 	elif is_custom:
 		_title.text = tr("我的關卡　%s") % String(Session.custom.get("name", ""))
@@ -344,7 +357,7 @@ static func _fmt_ms(ms: int) -> String:
 ## 資訊列：剩餘方塊、暫存區、用時（＋主線／推動模式的今日剩餘次數）
 func _info_text() -> String:
 	var txt := tr("剩餘方塊 %d　·　暫存區 %d / %d　·　用時 %s") % [board.remaining(), _shown_buffer.size(), board.capacity, _fmt_ms(_elapsed())]
-	if not is_daily and not is_custom:
+	if not is_daily and not is_custom and not is_night:
 		txt += tr("　·　今日剩 %d 次") % maxi(0, SaveData.attempts_left(proto, level_no))
 	return txt
 
@@ -378,6 +391,8 @@ func _on_tap(i: int) -> void:
 	if busy or board.state != ABoard.State.PLAYING:
 		return
 	view.hint_block = -1
+	if is_night:
+		view.lights = [Vector2(board.pos[i])]  # 提燈跟著最後點的方塊
 	var res := board.tap(i)
 	match res["type"]:
 		"push":
@@ -428,6 +443,7 @@ func _do_undo() -> void:
 		_refresh()
 		return
 	board.undo()
+	_items_used += 1
 	_close_overlay()
 	view.hint_block = -1
 	_shown_buffer = board.buffer.duplicate()
@@ -453,6 +469,7 @@ func _do_hint() -> void:
 	if r["solvable"]:
 		if not SaveData.use_item("hint"):
 			return
+		_items_used += 1
 		view.hint_block = int(r["solution"][0])
 		Ui.toast(self, tr("試試看亮起來的這一塊"))
 	elif r["aborted"]:
@@ -472,6 +489,7 @@ func _do_slot() -> void:
 	if board.capacity > ABoard.BUFFER_SIZE or not SaveData.use_item("slot"):
 		return
 	board.expand_buffer()
+	_items_used += 1
 	_update_slot_size()
 	_close_overlay()
 	_shown_buffer = board.buffer.duplicate()
@@ -634,13 +652,7 @@ func _draw_buffer() -> void:
 	var cap := board.capacity
 	for k in cap:
 		var r := _slot_rect(k)
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Ui.BG2
-		sb.set_corner_radius_all(20)
-		sb.shadow_color = Color(0.3, 0.18, 0.06, 0.0)
-		sb.border_color = Ui.DANGER if (_shown_buffer.size() >= cap - 1 and k == cap - 1) else (Ui.ACCENT if k >= ABoard.BUFFER_SIZE else Ui.PANEL)
-		sb.set_border_width_all(3)
-		ci.draw_style_box(sb, r)
+		ABoardView.draw_slot(ci, r, Ui.DANGER if (_shown_buffer.size() >= cap - 1 and k == cap - 1) else (Ui.ACCENT if k >= ABoard.BUFFER_SIZE else Ui.PANEL))
 		if k < _shown_buffer.size():
 			var pr := r.grow(-8)
 			if k in _flash_slots:
@@ -652,6 +664,10 @@ func _draw_buffer() -> void:
 
 func _check_end() -> void:
 	if board.state == ABoard.State.PLAYING or _overlay:
+		return
+	if board.state == ABoard.State.WON and is_night:
+		_end_ms = Time.get_ticks_msec()
+		_night_win()
 		return
 	if board.state == ABoard.State.WON and is_daily:
 		_end_ms = Time.get_ticks_msec()
@@ -671,6 +687,7 @@ func _check_end() -> void:
 			new_best = SaveData.record_score(proto, level_no, score)
 			_coins = stars * CabinItems.COINS_PER_STAR
 			SaveData.add_gold(_coins)
+			_report = SaveData.report_clear({"proto": proto, "stars": stars, "items_used": _items_used, "series": String(level.get("picture", {}).get("series", ""))})
 			btns.append([tr("看廣告，金幣 ×2"), _double_coins, Ui.PALETTE[2]])
 			Leaderboard.submit(LB.TOTAL, SaveData.store.total_score())
 			if level_no < LevelLib.count(proto):
@@ -708,6 +725,7 @@ func _check_end() -> void:
 			body += tr("・收進圖鑑")
 		if _coins > 0:
 			body += "\n" + tr("★ × %d → +%d 金幣") % [stars, _coins]
+		body += _report_text()
 		_overlay = Ui.overlay(self, title, body, Ui.GOOD, btns, extra)
 		star_row.animate(0.7)
 		_celebrate()
@@ -774,6 +792,11 @@ func _daily_win() -> void:
 		var rows: Array = level["picture"]["rows"]
 		pic = PictureView.make(rows, floorf(220.0 / maxf(rows.size(), String(rows[0]).length())))
 		pic.framed = true
+	if rec["first"]:
+		_report = SaveData.report_clear({"proto": "daily", "stars": 3, "items_used": 0, "series": String(level.get("picture", {}).get("series", ""))})
+		var rt := _report_text()
+		if rt != "":
+			lines.append(rt.strip_edges())
 	_overlay = Ui.overlay(self, tr("完成每日挑戰！"), "\n".join(lines), Ui.GOOD,
 		[[tr("查看排行榜"), _to_leaderboard, Ui.ACCENT]] + ([[tr("再玩一次（練習，剩 %d 次）") % _daily_left(), request_start]] if _daily_left() > 0 else []) + [[tr("返回"), _to_menu]], pic)
 	_celebrate()
@@ -808,8 +831,41 @@ func _next() -> void:
 	get_tree().reload_current_scene()
 
 
+var _report := {}
+
+
+## 過關後的委託／通行證訊息
+func _report_text() -> String:
+	var out := ""
+	if bool(_report.get("visitor_done", false)):
+		out += "\n" + tr("訪客的委託完成了！回小屋領謝禮")
+	if int(_report.get("xp", 0)) > 0:
+		out += "\n" + tr("通行證經驗 +%d") % int(_report["xp"])
+	return out
+
+
+## 營火夜晚關卡過關：每晚第一次有金幣
+func _night_win() -> void:
+	var Night = load("res://scripts/core/night.gd")
+	var first: bool = Night.finish(SaveData.store, String(Session.night["key"]))
+	_report = SaveData.report_clear({"proto": "night", "stars": board.stars(), "items_used": _items_used, "series": String(level.get("picture", {}).get("series", ""))})
+	var body := tr("在營火的光裡拆完了「%s」") % tr(String(level.get("picture", {}).get("name", "")))
+	body += "\n" + ((tr("今晚的獎勵：+%d 金幣") % Night.COINS) if first else tr("今晚的獎勵已經領過了"))
+	body += _report_text()
+	var pic: Control = null
+	if level.has("picture"):
+		var rows: Array = level["picture"]["rows"]
+		pic = PictureView.make(rows, floorf(240.0 / maxf(rows.size(), String(rows[0]).length())))
+		pic.framed = true
+	_overlay = Ui.overlay(self, tr("營火之夜完成！"), body, Ui.GOOD, [[tr("返回"), _to_menu, Ui.ACCENT]], pic)
+	_celebrate()
+
+
 func _to_menu() -> void:
-	if is_daily:
+	if is_night:
+		Session.night = {}
+		Session.open_select = ""
+	elif is_daily:
 		Session.daily = {}
 		Session.open_select = "daily"
 	elif is_custom:

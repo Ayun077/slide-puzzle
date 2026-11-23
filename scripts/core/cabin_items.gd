@@ -26,7 +26,28 @@ const ITEMS := [
 	{"id": "pond", "name": "小池塘", "price": 210, "area": "out"},
 	{"id": "tent", "name": "露營帳篷", "price": 240, "area": "out"},
 	{"id": "dog", "name": "柴犬鄰居", "price": 300, "area": "out"},
+	# 2026-11-23：音樂盒（擁有後可以換背景音樂）
+	{"id": "musicbox", "name": "音樂盒", "price": 400, "area": "in"},
+	# 小屋擴建的空間（要先在商店買擴建）
+	{"id": "telescope", "name": "天文望遠鏡", "price": 600, "area": "attic"},
+	{"id": "trunk", "name": "舊皮箱", "price": 450, "area": "attic"},
+	{"id": "rocking", "name": "搖椅", "price": 500, "area": "attic"},
+	{"id": "hammock", "name": "吊床", "price": 500, "area": "tree"},
+	{"id": "birdhouse", "name": "小鳥屋", "price": 400, "area": "tree"},
+	{"id": "flag", "name": "秘密基地旗", "price": 350, "area": "tree"},
+	{"id": "rowboat", "name": "小木船", "price": 700, "area": "boat"},
+	{"id": "rodrack", "name": "釣竿架", "price": 450, "area": "boat"},
+	{"id": "boatlamp", "name": "船燈", "price": 400, "area": "boat"},
+	# 只能釣到的稀有家具（fish = true，不能用金幣買）
+	{"id": "bottle", "name": "瓶中信", "price": 0, "area": "in", "fish": true},
+	{"id": "fish_trophy", "name": "金魚擺飾", "price": 0, "area": "in", "fish": true},
+	{"id": "anchor", "name": "古董船錨", "price": 0, "area": "out", "fish": true},
 ]
+
+## 擴建空間 → 需要的擴建商品
+const EXP_AREAS := {"attic": "exp_attic", "tree": "exp_tree", "boat": "exp_boat"}
+## 章節風景（第 5～7 章全部過關才解鎖，只能參觀）
+const SCENES := {"lake": 5, "peak": 6, "pier": 7}
 
 const COINS_PER_STAR := 10
 const DAILY_COINS := 30

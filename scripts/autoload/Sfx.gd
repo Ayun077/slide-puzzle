@@ -7,8 +7,12 @@ extends Node
 const RATE := 22050
 const VOICES := 8
 ## 方塊溜出的音色（設定裡可選）。2026-11-23 開發者覺得原本的木頭聲不夠悅耳，做四種讓他試聽。
-const SLIDE_STYLES := ["marimba", "kalimba", "bubble", "wood"]
-const SLIDE_NAMES := {"marimba": "木琴", "kalimba": "拇指琴", "bubble": "泡泡", "wood": "木頭（原本）"}
+const SLIDE_STYLES := ["marimba", "kalimba", "bubble", "wood", "musicbox", "bell"]
+const FREE_STYLES := ["marimba", "kalimba", "bubble", "wood"]  # musicbox、bell 是商店的方塊音色組
+const SLIDE_NAMES := {"marimba": "木琴", "kalimba": "拇指琴", "bubble": "泡泡", "wood": "木頭（原本）", "musicbox": "音樂盒", "bell": "手搖鈴"}
+## 音樂盒（小屋家具）可以選的背景音樂：mp3 三首＋程式合成的三首小曲（原創旋律）
+const TRACKS := ["", "menu", "game", "daily", "lullaby", "campfire", "raindrop"]
+const TRACK_NAMES := {"": "跟著畫面（原本）", "menu": "小木屋的早晨", "game": "專心拆圖", "daily": "今日挑戰", "lullaby": "木屋搖籃曲", "campfire": "營火之歌", "raindrop": "雨滴"}
 const NoteScale = preload("res://scripts/core/note_scale.gd")  # Do～Si 四個八度來回
 
 var _climb := 0  # 這一關目前爬到第幾個音
@@ -99,13 +103,17 @@ func _voice(style: String, t: float, f: float) -> float:
 		"bubble":  # 泡泡：音高快速往上滑的「啵」
 			var k := f / 523.25
 			return _env(t, 0.004, 0.07) * 0.32 * sin(TAU * k * (380.0 * t + 2600.0 * t * t))
+		"musicbox":  # 八音盒：很高的清脆音梳＋長餘韻
+			return _env(t, 0.001, 0.5) * (0.22 * sin(TAU * f * 2.0 * t) + 0.06 * sin(TAU * f * 6.0 * t)) + _env(t, 0.001, 0.015) * 0.05 * sin(TAU * f * 9.0 * t)
+		"bell":  # 手搖鈴：鐘的不和諧泛音
+			return _env(t, 0.002, 0.6) * (0.24 * sin(TAU * f * t) + 0.1 * sin(TAU * f * 2.4 * t) + 0.05 * sin(TAU * f * 4.1 * t))
 		_:  # 木頭：低沉的「咚」
 			var k := f / 523.25
 			return _env(t, 0.004, 0.07) * (0.22 * sin(TAU * 330.0 * k * t) + 0.08 * sin(TAU * 660.0 * k * t))
 	return 0.0
 
 
-const _LEN := {"marimba": 0.4, "kalimba": 0.6, "bubble": 0.14, "wood": 0.14}
+const _LEN := {"marimba": 0.4, "kalimba": 0.6, "bubble": 0.14, "wood": 0.14, "musicbox": 0.7, "bell": 0.8}
 
 
 ## 第一次用到某種音色時才合成：每個八度合成一段 Do（slide_<音色>_<八度>），八度內用 pitch_scale 變調
@@ -173,7 +181,16 @@ func play_music(name: String) -> void:
 	if not bool(SaveData.store.data["settings"].get("music", true)):
 		_music.stop()
 		return
+	# 音樂盒選了固定曲目：所有畫面都播那首
+	var pick := String(SaveData.store.data["settings"].get("music_track", ""))
+	if pick != "" and pick in TRACKS:
+		name = pick
 	if _music.playing and _music.get_meta("track", "") == name:
+		return
+	if name in TUNES:
+		_music.stream = _tune(name)
+		_music.set_meta("track", name)
+		_music.play()
 		return
 	var path := "res://audio/music/%s.mp3.bin" % name
 	if not FileAccess.file_exists(path):
@@ -191,3 +208,79 @@ func play_music(name: String) -> void:
 func refresh_music() -> void:
 	if _music_path != "":
 		play_music(_music_path)
+
+
+# ---------- 音樂盒小曲（程式合成，原創旋律） ----------
+
+## 每首：bpm、音色、旋律（音階級數：0 = Do，負數往下，-99 = 休止），每個音一拍
+const TUNES := {
+	"lullaby": {"bpm": 84, "voice": "musicbox", "notes": [4, 2, 0, 2, 4, 4, 4, -99, 3, 1, -1, 1, 3, 3, 3, -99, 4, 5, 7, 5, 4, 2, 0, 2, 1, -1, 0, -99, 0, -99, -99, -99]},
+	"campfire": {"bpm": 104, "voice": "kalimba", "notes": [0, 2, 4, 2, 5, 4, 2, -99, 0, 2, 4, 7, 5, -99, 4, -99, 3, 2, 1, 2, 3, 4, 2, 0, -1, 0, 2, 1, 0, -99, -99, -99]},
+	"raindrop": {"bpm": 72, "voice": "bell", "notes": [7, -99, 4, 5, 7, -99, 9, 7, 5, -99, 4, 2, 4, -99, -99, -99, 7, -99, 4, 5, 7, -99, 11, 9, 7, -99, 5, 4, 2, -99, -99, -99]},
+}
+const _MAJOR := [0, 2, 4, 5, 7, 9, 11]
+var _tune_cache := {}
+
+
+static func degree_hz(d: int) -> float:
+	var o := floori(d / 7.0)
+	var k := d - o * 7
+	return 261.63 * pow(2.0, o + _MAJOR[k] / 12.0)
+
+
+## 合成一首小曲（第一次播放時算，之後快取）：旋律＋低八度的根音，循環播放
+func _tune(name: String) -> AudioStreamWAV:
+	if _tune_cache.has(name):
+		return _tune_cache[name]
+	var t: Dictionary = TUNES[name]
+	var beat := 60.0 / float(t["bpm"])
+	var notes: Array = t["notes"]
+	var rate := 16000
+	var n := int(beat * notes.size() * rate)
+	var buf := PackedFloat32Array()
+	buf.resize(n)
+	var cache := {}
+	var voice := String(t["voice"])
+	for i in notes.size():
+		var d := int(notes[i])
+		var parts := []
+		if d > -50:
+			parts.append(d)
+		if i % 4 == 0:
+			parts.append(-7 + (0 if (i / 8) % 2 == 0 else 3))  # 低音：每四拍一個根音
+		for dd in parts:
+			if not cache.has(dd):
+				var f := degree_hz(dd)
+				var ln := int(minf(beat * 2.0, 1.2) * rate)
+				var wav := PackedFloat32Array()
+				wav.resize(ln)
+				for j in ln:
+					wav[j] = _voice(voice, float(j) / rate, f) * (0.6 if dd < -3 else 1.0)
+				cache[dd] = wav
+			var w: PackedFloat32Array = cache[dd]
+			var start := int(i * beat * rate)
+			for j in w.size():
+				var at := (start + j) % n  # 尾音繞回開頭，循環時不會斷
+				buf[at] += w[j]
+	var data := PackedByteArray()
+	data.resize(n * 2)
+	for i in n:
+		data.encode_s16(i * 2, int(clampf(buf[i] * 0.8, -1.0, 1.0) * 30000.0))
+	var s := AudioStreamWAV.new()
+	s.format = AudioStreamWAV.FORMAT_16_BITS
+	s.mix_rate = rate
+	s.stereo = false
+	s.data = data
+	s.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	s.loop_begin = 0
+	s.loop_end = n
+	_tune_cache[name] = s
+	return s
+
+
+## 換音樂盒曲目（"" = 跟著畫面）
+func set_track(name: String) -> void:
+	SaveData.store.data["settings"]["music_track"] = name
+	SaveData.save_data()
+	_music.set_meta("track", "")
+	refresh_music()

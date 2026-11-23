@@ -33,8 +33,18 @@ static func defaults() -> Dictionary:
 		"daily": {"records": {}, "streak": 0, "best_streak": 0, "last_date": "", "tries": {}},  # 每日挑戰（日期為 UTC）
 		"custom": [],                                       # 玩家自己畫的關卡 [{name, code}]
 		"shop": Products.default_shop(),                   # 商店：移除廣告、主題、方塊造型
-		"settings": {"sound": true, "music": true, "vibration": true, "lang": "", "slide_sound": "marimba"},
+		"settings": {"sound": true, "music": true, "vibration": true, "lang": "", "slide_sound": "marimba", "seasons": true, "music_track": ""},
+		# 2026-11-23 新增
+		"visitors": {"date": "", "progress": 0, "done": false, "claimed": false, "letters": [], "unread": 0},  # 森林訪客委託
+		"fishing": {"date": "", "count": 0, "caught": {}},                            # 釣魚（每天次數、釣過的種類）
+		"pass": {"season": "", "xp": 0, "premium": false, "free": [], "paid": []},    # 季節通行證
+		"night": {"done": ""},                                                         # 營火夜晚關卡（已完成的夜晚）
+		"redeemed": [],                                                                # 已兌換的兌換碼（雜湊）
 	}
+
+
+## 字典欄位：舊存檔缺少的子欄位補上預設值
+const DICT_KEYS := ["visitors", "fishing", "pass", "night", "settings"]
 
 
 # ---------- 每日挑戰次數：同一關一天只能挑戰 DAILY_ATTEMPTS 次（看廣告可 +1） ----------
@@ -153,7 +163,7 @@ func owns(item_id: String) -> bool:
 
 ## 買家具：金幣夠而且還沒買過才會成功
 func buy(item_id: String, price: int) -> bool:
-	if owns(item_id) or gold() < price:
+	if owns(item_id) or gold() < price or price <= 0:
 		return false
 	data["gold"] = gold() - price
 	data["cabin"].append(item_id)
@@ -170,13 +180,10 @@ func claim_series(id: String, reward: Dictionary) -> bool:
 		return false
 	data["series_claimed"].append(id)
 	for it in reward:
-		if it == "theme":
-			# 送小屋主題；已經買過的話改送金幣補償
-			var th := String(reward[it])
-			if Products.owns(self, th):
+		if it in ["theme", "frame", "tray", "pet", "skin", "sound"]:
+			# 送商品（主題、相框、工具盤、寵物…）；已經有的話改送金幣補償
+			if not Products.give(self, String(reward[it])):
 				add_gold(SERIES_DUP_GOLD)
-			else:
-				Products.shop(self)["themes"].append(th)
 		elif it == "gold":
 			add_gold(int(reward[it]))
 		else:
@@ -272,7 +279,15 @@ func from_json(text: String) -> bool:
 			r["score"] = int(r.get("hearts", s / 100000)) * 1000 + maxi(0, 999 - int(r.get("ms", 0)) / 1000)
 	if not base["scores"] is Dictionary:
 		base["scores"] = {"a": {}, "p": {}}
-	for key in ["series_claimed", "custom", "seen_intro", "cabin", "stickers"]:
+	var dd := defaults()
+	for key in DICT_KEYS:
+		if not base[key] is Dictionary:
+			base[key] = dd[key]
+		else:
+			for k in dd[key]:
+				if not base[key].has(k) or typeof(base[key][k]) != typeof(dd[key][k]):
+					base[key][k] = dd[key][k]
+	for key in ["series_claimed", "custom", "seen_intro", "cabin", "stickers", "redeemed"]:
 		if not base[key] is Array:
 			base[key] = []
 	var shop = base["shop"]
@@ -283,8 +298,9 @@ func from_json(text: String) -> bool:
 		for k in ds:
 			if not shop.has(k) or typeof(shop[k]) != typeof(ds[k]):
 				shop[k] = ds[k]
-		if not "wood" in shop["skins"]:
-			shop["skins"].append("wood")
+		for pair in [["skins", "wood"], ["frames", "frame_wood"], ["trays", "tray_wood"]]:
+			if not pair[1] in shop[pair[0]]:
+				shop[pair[0]].append(pair[1])
 	var att = base["attempts"]
 	if not att is Dictionary or not att.get("used") is Dictionary or not att.get("bonus") is Dictionary:
 		base["attempts"] = {"date": "", "used": {}, "bonus": {}}
