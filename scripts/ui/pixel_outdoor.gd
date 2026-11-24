@@ -46,6 +46,8 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 		_sun(int(w * 0.62), int(hz * 0.42), maxi(4, int(h * 0.075)))
 		PS.blit(img, "cloud", int(w * 0.3), int(hz * 0.16))
 		PS.blit(img, "cloud", int(w * 0.76), int(hz * 0.06), true)
+	if theme == "rainy":
+		_rainbow(int(w * 0.7), hz, int(h * 0.36))
 	if theme == "desert":
 		_pyramid(int(w * 0.52), hz, int(h * 0.28), int(h * 0.22), Color("#eab67a"), Color("#d49763"))
 		_pyramid(int(w * 0.9), hz, int(h * 0.2), int(h * 0.16), Color("#eab67a"), Color("#d49763"))
@@ -57,6 +59,13 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 	_ground(pal)
 	if _has("fence"):
 		_fence(int(w * 0.34), w, hz + int(h * 0.06))
+	match theme:
+		"sakura":
+			PS.put(img, "tree", int(w * 0.42), hz + int(h * 0.06), false, INK, {"G": Color("#f7c6d9"), "g": Color("#e89ab8"), "H": Color("#fde4ee"), "R": Color("#e89ab8")})
+		"picnic":
+			PS.put(img, "tree", int(w * 0.42), hz + int(h * 0.06), false, INK)
+		"mushroom":
+			_glow_mushroom(int(w * 0.42), hz + int(h * 0.06), maxi(8, int(h * 0.2)), Color("#7fd6e8"))
 	if _has("tree"):
 		_tree(int(w * 0.87), hz + int(h * 0.12))
 	_house(maxi(3, int(w * 0.03) + 2), int(h * 0.62))
@@ -86,6 +95,8 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 		PS.blit(img, "cactus", int(w * 0.47) - (cs.x >> 1), int(h * 0.93) - cs.y, false, Color("#2f5a2a"))
 		var ps := PS.size_of("palm")
 		PS.blit(img, "palm", int(w * 0.9) - (ps.x >> 1), int(h * 0.95) - ps.y, false, Color("#2f4a24"))
+	_theme_outside(theme)
+	_festival()
 	anchors["hz"] = hz
 	return anchors
 
@@ -459,3 +470,169 @@ func _pond(cx: int, cy: int, rx: int, ry: int) -> void:
 		_pp(cx - int(rx / 3.0) + d.x, cy + d.y, Color("#5f9e48"))
 	_pp(cx - int(rx / 3.0), cy - 1, Color("#f48fb1"))
 	anchors["pond"] = Vector2i(cx, cy)
+
+
+func _glow(cx: int, cy: int, r: int, col: Color, strength: float = 0.4) -> void:
+	for yy in range(-r, r + 1):
+		for xx in range(-r, r + 1):
+			var d := Vector2(xx, yy).length() / float(r)
+			if d > 1.0 or cx + xx < 0 or cy + yy < 0 or cx + xx >= w or cy + yy >= h:
+				continue
+			var a := (1.0 - d) * strength
+			var lv := floorf(a * 4.0) / 4.0
+			if a * 4.0 - floorf(a * 4.0) > _bayer(cx + xx + 64, cy + yy + 64):
+				lv += 0.25
+			if lv > 0.0:
+				_pp(cx + xx, cy + yy, img.get_pixel(cx + xx, cy + yy).lerp(col, minf(lv, 0.8)))
+
+
+## 發光蘑菇：半圓菇傘、白點、白菇柄、網點光暈
+func _glow_mushroom(bx: int, by: int, s: int, col: Color) -> void:
+	var cap := maxi(3, int(s * 0.6))
+	var stem_h := maxi(2, int(s * 0.45))
+	_glow(bx, by - stem_h - (cap >> 1), cap + 4, col, 0.35)
+	var sw := maxi(3, (cap >> 1) | 1)
+	for y in range(by - stem_h, by):
+		for x in range(bx - (sw >> 1), bx + (sw >> 1) + 1):
+			_pp(x, y, INK if (x == bx - (sw >> 1) or x == bx + (sw >> 1)) else Color("#f4efe2"))
+	for y in range(-(cap >> 1) - 2, 1):
+		for x in range(-cap - 1, cap + 2):
+			var d := Vector2(float(x) / (cap + 0.5), float(y) / ((cap >> 1) + 1.5)).length()
+			if d > 1.15:
+				continue
+			var c := col
+			if d > 1.0:
+				c = INK
+			elif y == 0:
+				c = col.darkened(0.25)
+			elif (x + 40) % 4 == 0 and (y + 40) % 2 == 1:
+				c = Color("#fffaf0")
+			_pp(bx + x, by - stem_h + y, c)
+
+
+## 彩虹：地平線上的七色半圓（跟天空混一點，不要太搶）
+func _rainbow(cx: int, base: int, r: int) -> void:
+	var cols := ["#e5484d", "#f2994a", "#f5c84c", "#8dbf5a", "#6baed6", "#5a6fc8", "#9b6bd6"]
+	for y in range(maxi(0, base - r - 1), base):
+		for x in range(maxi(0, cx - r - 1), mini(w, cx + r + 2)):
+			var d := Vector2(x - cx, y - base).length()
+			var i := int(r - d)
+			if i < 0 or i >= cols.size():
+				continue
+			_pp(x, y, img.get_pixel(x, y).lerp(Color(String(cols[i])), 0.55))
+
+
+func _theme_outside(theme: String) -> void:
+	match theme:
+		"picnic":
+			# 紅白格子野餐墊（斜一點的平行四邊形）
+			var cx := int(w * 0.46)
+			var cy := int(h * 0.8)
+			var bw := maxi(10, int(h * 0.16))
+			var bh := maxi(4, int(h * 0.05))
+			for y in range(-bh, bh + 1):
+				var sx := cx - bw + int((y + bh) * 0.6)
+				for x in range(sx, sx + bw * 2):
+					var c := Color("#e5484d") if (int((x - sx) / 3.0) + int((y + bh) / 2.0)) % 2 == 0 else Color("#fffaf0")
+					if y == -bh or y == bh or x == sx or x == sx + bw * 2 - 1:
+						c = INK
+					_pp(x, y + cy, c)
+		"farm":
+			PS.put(img, "hay", int(w * 0.46), int(h * 0.75), false, INK)
+			PS.put(img, "sheep", int(w * 0.12), int(h * 0.88), false, INK)
+			PS.put(img, "sheep", int(w * 0.25), int(h * 0.96), true, INK)
+		"rainy":
+			for k in 3:
+				var pc := Vector2i(int(w * (0.1 + k * 0.3)), int(h * (0.8 + 0.06 * (k % 2))))
+				for y in range(-2, 3):
+					for x in range(-12, 13):
+						if Vector2(x / 12.5, y / 2.5).length() <= 1.0:
+							_pp(pc.x + x, pc.y + y, img.get_pixel(clampi(pc.x + x, 0, w - 1), clampi(pc.y + y, 0, h - 1)).lerp(Color("#8fb0d0"), 0.65))
+				_pp(pc.x - 5, pc.y - 1, Color("#e8f2fb"))
+				_pp(pc.x - 4, pc.y - 1, Color("#e8f2fb"))
+			PS.put(img, "umbrella", int(w * 0.12), int(h * 0.92), false, INK)
+		"balloon":
+			PS.put(img, "signpost", int(w * 0.45), int(h * 0.8), false, INK)
+		"mushroom":
+			_glow_mushroom(int(w * 0.1), int(h * 0.95), maxi(6, int(h * 0.1)), Color("#c9a0f0"))
+			_glow_mushroom(int(w * 0.47), int(h * 0.79), maxi(5, int(h * 0.06)), Color("#f0a0c0"))
+		"beach":
+			PS.put(img, "sandcastle", int(w * 0.1), int(h * 0.94), false, INK)
+			_beach_umbrella(int(w * 0.46), int(h * 0.82), maxi(10, int(h * 0.18)))
+			var ss := PS.size_of("starfish")
+			PS.blit(img, "starfish", int(w * 0.4) - (ss.x >> 1), int(h * 0.95) - (ss.y >> 1), false, INK)
+		"xmas":
+			PS.put(img, "snowman", int(w * 0.1), int(h * 0.95), false, INK)
+		"halloween":
+			for k in 16:
+				_pp(int(w * 0.02) + k, int(h * 0.93) - int(sin(k * 0.9) * 2.0), Color("#3f6a32"))
+			PS.put(img, "pumpkin", int(w * 0.06), int(h * 0.96), false, INK)
+			PS.put(img, "pumpkin_lit", int(w * 0.14), int(h * 0.94), false, INK)
+			PS.put(img, "pumpkin_lit", int(w * 0.47), int(h * 0.78), false, INK)
+			PS.put(img, "boo_sign", int(w * 0.27), hz + int(h * 0.26), false, INK)
+		"autumn":
+			var lc := [Color("#e0863a"), Color("#c9522f"), Color("#f2b45a")]
+			for k in 6:
+				var p := Vector2i(int(w * (0.08 + k * 0.16)), int(h * (0.88 + 0.05 * (k % 2))))
+				for j in 7:
+					var dx := (j - 3) * 2
+					var dy := -3 + int(absi(j - 3) / 2.0) - (1 if j % 2 == 0 else 0)
+					PS.blit(img, "maple", p.x + dx - 1, p.y + dy, false, Color(0, 0, 0, 0), {"L": lc[(k + j) % 3]})
+			PS.put(img, "hay", int(w * 0.46), int(h * 0.75), false, INK)
+			for k in 3:
+				PS.put(img, "mushroom_small", int(w * (0.1 + k * 0.05)), int(h * (0.82 + 0.02 * k)), false, INK)
+		"sweets":
+			var lp := [Color("#f2a7c3"), Color("#c9b8f0"), Color("#bfe6d4")]
+			for k in 3:
+				PS.put(img, "lollipop", int(w * (0.06 + k * 0.06)), int(h * 0.98) - (k % 2) * 2, false, INK, {"P": lp[k]})
+			PS.put(img, "balloons", int(w * 0.45), int(h * 0.74), false, INK)
+			for k in 2:
+				PS.put(img, "candy_cane", int(w * (0.42 + k * 0.05)), int(h * 0.98), k == 1, INK)
+		"summer":
+			for k in 6:
+				var x := int(w * (0.02 + k * 0.025))
+				var top := int(h * 0.74) + (k % 3) * 2
+				for y in range(top, h):
+					_pp(x, y, Color("#2c5a3c"))
+				for y in range(top - 4, top):
+					_pp(x, y, Color("#8b5a3c"))
+					_pp(x + 1, y, Color("#6e4529"))
+				_pp(x, top - 5, Color("#2c5a3c"))
+			PS.put(img, "watermelon", int(w * 0.46), int(h * 0.77), false, INK)
+			var wc := PS.size_of("wind_chime")
+			PS.blit(img, "wind_chime", int(w * 0.29) - (wc.x >> 1), int(h * 0.3), false, INK)
+
+
+## 海灘陽傘：紅白相間的半圓傘面，插在沙裡
+func _beach_umbrella(bx: int, by: int, hh: int) -> void:
+	var r := maxi(6, int(hh * 0.55))
+	var top := by - hh
+	for y in range(top + r + 1, by):
+		_pp(bx, y, Color("#8b5a34"))
+	for y in range(-r - 1, 1):
+		for x in range(-r - 1, r + 2):
+			var d := Vector2(x, y * 1.6).length()
+			if d > r + 1:
+				continue
+			var c := INK
+			if d <= r:
+				var a := atan2(float(-y), float(x))
+				c = Color("#e5484d") if int(a / PI * 6.0) % 2 == 0 else Color("#fffaf0")
+				if y == 0:
+					c = c.darkened(0.2)
+			_pp(bx + x, top + r + y, c)
+
+
+## 節慶家具（屋外）
+func _festival() -> void:
+	if _has("anchor"):
+		PS.put(img, "anchor", int(w * 0.1), int(h * 0.97), false, Color("#e8eef4"))
+	if _has("fest_scarecrow"):
+		PS.put(img, "scarecrow", int(w * 0.22), hz + int(h * 0.17), false, INK)
+	if _has("fest_sakura_lantern"):
+		PS.put(img, "stone_lantern", int(w * 0.66), hz + int(h * 0.2), false, INK, {"L": Color("#f7b6cc")})
+	if _has("fest_goldfish_lantern"):
+		var gs := PS.size_of("goldfish_lantern")
+		PS.blit(img, "goldfish_lantern", int(w * 0.74) - (gs.x >> 1), hz + int(h * 0.06) - gs.y, false, INK)
+	if _has("fest_snow_lantern"):
+		PS.put(img, "snow_lantern", int(w * 0.47), int(h * 0.99), false, INK)

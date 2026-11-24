@@ -202,8 +202,9 @@ static var force_px := 0.0
 static var _cache := {}
 
 
+## 梅傑德保留原本的畫法（2026-11-24 使用者決定），像素圖留著備用
 static func has(kind: String) -> bool:
-	return KINDS.has(kind)
+	return KINDS.has(kind) and kind != "medjed"
 
 
 ## 疊出一格動畫並描外框，轉成同色連續段：[x, y, 長度, 代號]；回傳 [寬, 高, 連續段]

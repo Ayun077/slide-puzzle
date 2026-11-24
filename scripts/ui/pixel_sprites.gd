@@ -157,8 +157,13 @@ const SPRITES := {"cloud": CLOUD, "cactus": CACTUS, "palm": PALM, "tree": TREE, 
 	"mailbox": MAILBOX, "logs": LOGS, "campfire": CAMPFIRE, "flame": FLAME}
 
 
+const Deco = preload("res://scripts/ui/pixel_deco.gd")
+
+
 static func rows(name: String) -> Array:
-	return SPRITES[name]
+	if SPRITES.has(name):
+		return SPRITES[name]
+	return Deco.rows(name)
 
 
 static func size_of(name: String) -> Vector2i:
@@ -166,11 +171,22 @@ static func size_of(name: String) -> Vector2i:
 	return Vector2i(String(rs[0]).length(), rs.size())
 
 
+## 代號 → 顏色：先看換色、再看這張圖自己的調色盤、最後用共用的 PALETTE
+static func color_of(name: String, ch: String, recolor: Dictionary = {}) -> Color:
+	if recolor.has(ch):
+		return recolor[ch]
+	var dp := Deco.pal(name)
+	if dp.has(ch):
+		return Color(String(dp[ch]))
+	return Color(String(PALETTE.get(ch, "#ff00ff")))
+
+
 ## 貼到 Image 上（左上角 x, y）；outline 不透明時圖案外圍自動描一圈；recolor 可以把某個代號換成別的顏色
 static func blit(img: Image, name: String, x: int, y: int, flip: bool = false, outline: Color = Color(0, 0, 0, 0), recolor: Dictionary = {}) -> void:
 	var rs := rows(name)
 	var h := rs.size()
 	var w := String(rs[0]).length()
+	var cols := {}
 	var solid := func(cx: int, cy: int) -> bool:
 		if cx < 0 or cy < 0 or cx >= w or cy >= h:
 			return false
@@ -183,20 +199,53 @@ static func blit(img: Image, name: String, x: int, y: int, flip: bool = false, o
 				continue
 			if solid.call(cx, cy):
 				var ch := String(rs[cy])[w - 1 - cx if flip else cx]
-				var col: Color = recolor[ch] if recolor.has(ch) else Color(String(PALETTE[ch]))
+				if not cols.has(ch):
+					cols[ch] = color_of(name, ch, recolor)
+				var col: Color = cols[ch]
+				if col.a < 1.0:
+					col = img.get_pixel(px, py).lerp(Color(col, 1.0), col.a)
 				img.set_pixel(px, py, col)
 			elif outline.a > 0.0 and (solid.call(cx - 1, cy) or solid.call(cx + 1, cy) or solid.call(cx, cy - 1) or solid.call(cx, cy + 1)):
 				img.set_pixel(px, py, outline)
 
 
-## 直接畫在畫布上（會動的東西，例如火焰）：左上角 pos、一顆像素 px
-static func draw(ci: CanvasItem, name: String, pos: Vector2, px: float, flip: bool = false) -> void:
+## 以「腳底中間」(fx, fy) 貼上去（fy 是圖最下面一排的下一格）
+static func put(img: Image, name: String, fx: int, fy: int, flip: bool = false, outline: Color = Color(0, 0, 0, 0), recolor: Dictionary = {}) -> void:
+	var sz := size_of(name)
+	blit(img, name, fx - (sz.x >> 1), fy - sz.y, flip, outline, recolor)
+
+
+## 直接畫在畫布上（會動的東西）：左上角 pos、一顆像素 px；outline 不透明時描外框
+static func draw(ci: CanvasItem, name: String, pos: Vector2, px: float, flip: bool = false, recolor: Dictionary = {}, outline: Color = Color(0, 0, 0, 0)) -> void:
 	var rs := rows(name)
 	var w := String(rs[0]).length()
-	for y in rs.size():
+	var h := rs.size()
+	var cols := {}
+	if outline.a > 0.0:
+		for y in h:
+			var row := String(rs[y])
+			for x in w:
+				if row[w - 1 - x if flip else x] == ".":
+					continue
+				for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var nx := x + d.x
+					var ny := y + d.y
+					if nx < 0 or ny < 0 or nx >= w or ny >= h or String(rs[ny])[w - 1 - nx if flip else nx] == ".":
+						ci.draw_rect(Rect2(pos.x + nx * px, pos.y + ny * px, px, px), outline)
+	for y in h:
 		var row := String(rs[y])
 		for x in w:
 			var ch := row[w - 1 - x if flip else x]
 			if ch == ".":
 				continue
-			ci.draw_rect(Rect2(pos.x + x * px, pos.y + y * px, px, px), Color(String(PALETTE[ch])))
+			if not cols.has(ch):
+				cols[ch] = color_of(name, ch, recolor)
+			ci.draw_rect(Rect2(pos.x + x * px, pos.y + y * px, px, px), cols[ch])
+
+
+## 以「腳底中間」畫在畫布上（世界座標 foot），會對齊像素格子
+static func draw_at(ci: CanvasItem, name: String, foot: Vector2, px: float, flip: bool = false, recolor: Dictionary = {}, outline: Color = Color(0, 0, 0, 0)) -> void:
+	var sz := size_of(name)
+	var gx := roundi(foot.x / px) - (sz.x >> 1)
+	var gy := roundi(foot.y / px) - sz.y
+	draw(ci, name, Vector2(gx * px, gy * px), px, flip, recolor, outline)

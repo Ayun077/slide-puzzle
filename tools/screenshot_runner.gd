@@ -632,7 +632,7 @@ func _run_pixel_sample() -> void:
 	var st = SaveData.store
 	PixelPerson.enabled = true
 	Products.equip(st, "")
-	SaveData.store.data["cabin"] = ["rug", "plant", "chair", "table", "lamp", "bed", "fireplace", "cat"]
+	SaveData.store.data["cabin"] = ["rug", "plant", "chair", "table", "lamp", "clock", "window", "frame", "bookshelf", "bed", "fireplace", "cat"]
 	var menu = await _new_view("res://scenes/main_menu.tscn")
 	await _frames(10)
 	await _shot("px7_home")
@@ -665,16 +665,22 @@ func _run_pixel_sample() -> void:
 			room.weather = se[1]
 		await _frames(20)
 		await _shot("px11_out_%s" % se[0])
-	# 主題：屋外＋主頁
-	for th in ["desert", "beach", "halloween", "sakura"]:
-		Products.give(st, th)
+	# 主題：屋內＋屋外（主頁只截幾個）
+	for th in ["", "desert", "beach", "halloween", "sakura", "xmas", "autumn", "sweets", "summer", "picnic", "farm", "rainy", "balloon", "mushroom"]:
+		if th != "":
+			Products.give(st, th)
 		Products.equip(st, th)
-		menu.show_cabin("out")
+		menu.show_cabin("in")
 		await _frames(20)
-		await _shot("px12_out_%s" % th)
-		menu.show_main()
-		await _frames(10)
-		await _shot("px13_home_%s" % th)
+		await _shot("px15_in_%s" % (th if th != "" else "default"))
+		if th != "":
+			menu.show_cabin("out")
+			await _frames(20)
+			await _shot("px12_out_%s" % th)
+		if th in ["desert", "halloween", "xmas"]:
+			menu.show_main()
+			await _frames(10)
+			await _shot("px13_home_%s" % th)
 	Products.equip(st, "")
 	# 寵物一覽（放大）
 	menu._clear()

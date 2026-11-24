@@ -1,0 +1,817 @@
+extends RefCounted
+## 屋內的像素背景（2026-11-24，--pixel 時 CabinView 的屋內改用這個）。
+## 牆（照主題換壁紙）、地板、窗、家具、主題小物都畫在低解析度 Image 上；
+## 會動的東西（火、鐘擺、熱氣、貓的 z、窗外天氣、主題粒子、人物、寵物）由 CabinView 每格另外畫，這裡只回傳位置。
+
+const PS = preload("res://scripts/ui/pixel_sprites.gd")
+const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
+const INK := Color("#3a2414")
+const WOOD := Color("#b07a4a")
+const WOOD_D := Color("#8b5a3c")
+const WOOD_L := Color("#d39a63")
+const NIGHT_TINT := Color("#1a1446")
+
+var img: Image
+var w := 0
+var h := 0
+var fy := 0
+var o := {}
+var anchors := {}
+var theme := ""
+
+
+## opts：theme、owned、night、season、weather、sky（[上, 下]）、frame_rows、pic_colors、
+##       curtain、quilt、rug、cushion（主題家具套組的花色）
+func paint(target: Image, opts: Dictionary) -> Dictionary:
+	img = target
+	w = img.get_width()
+	h = img.get_height()
+	o = opts
+	theme = String(o.get("theme", ""))
+	fy = int(h * 0.62)
+	anchors = {"fy": fy, "candles": []}
+	_wall()
+	_floor()
+	if _has("window"):
+		_window(Rect2i(int(w * 0.08), int(h * 0.08), int(w * 0.26), int(h * 0.3)))
+	if _has("clock"):
+		_clock(int(w * 0.89), int(h * 0.17), maxi(5, int(h * 0.065)))
+	if _has("frame"):
+		_frame(Rect2i(int(w * 0.62), int(h * 0.1), int(w * 0.15), int(h * 0.22)))
+	if _has("fireplace"):
+		_fireplace(Rect2i(int(w * 0.38), fy - int(h * 0.3), int(w * 0.22), int(h * 0.31)))
+	if _has("fish_trophy"):
+		_center("fish_trophy", int(w * 0.49), int(h * 0.16))
+	if _has("bookshelf"):
+		_bookshelf(Rect2i(int(w * 0.02), fy - int(h * 0.4), int(w * 0.16), int(h * 0.47)))
+	if _has("bed"):
+		_bed(Rect2i(int(w * 0.68), fy - int(h * 0.04), int(w * 0.3), int(h * 0.2)))
+	if _has("rug"):
+		_rug(int(w * 0.5), fy + int(h * 0.21), int(w * 0.24), maxi(3, int(h * 0.09)))
+	var table_top := fy + int(h * 0.03)
+	if _has("table"):
+		_table(Rect2i(int(w * 0.2), table_top, int(w * 0.19), int(h * 0.15)))
+	if _has("lamp"):
+		_lamp(int(w * 0.255), table_top, maxi(6, int(h * 0.11)))
+	if _has("chair"):
+		_chair(Rect2i(int(w * 0.07), fy + int(h * 0.02), maxi(6, int(w * 0.09)), int(h * 0.22)))
+	if _has("plant"):
+		PS.put(img, "plant", int(w * 0.92), fy + int(h * 0.32), false, INK)
+	if _has("cat"):
+		_shade_ellipse(int(w * 0.5) + 1, fy + int(h * 0.2) + 4, 9, 1, 0.18)
+		PS.put(img, "cat_sleep", int(w * 0.5), fy + int(h * 0.2) + 4, false, INK)
+		anchors["cat"] = Vector2i(int(w * 0.5) + 6, fy + int(h * 0.2) - 6)
+	# 新家具、節慶家具
+	if _has("musicbox"):
+		PS.put(img, "musicbox", int(w * 0.77), fy + int(h * 0.33), false, INK)
+	if _has("bottle"):
+		PS.put(img, "bottle", int(w * 0.63), fy + int(h * 0.35), false, INK)
+	if _has("fest_summer_fan"):
+		_center("summer_fan", int(w * 0.86), int(h * 0.36))
+	if _has("fest_sakura_bonsai"):
+		PS.put(img, "bonsai", int(w * 0.3), fy + int(h * 0.35), false, INK)
+	if _has("fest_harvest_basket"):
+		PS.put(img, "harvest_basket", int(w * 0.4), fy + int(h * 0.36), false, INK)
+	if _has("fest_snowglobe"):
+		PS.put(img, "snowglobe", int(w * 0.85), fy + int(h * 0.35), false, INK)
+	_theme_inside(table_top)
+	if bool(o.get("night", false)):
+		_night()
+	return anchors
+
+
+func _has(id: String) -> bool:
+	var owned: Array = o.get("owned", [])
+	return id in owned
+
+
+func _pp(x: int, y: int, c: Color) -> void:
+	if x >= 0 and y >= 0 and x < w and y < h:
+		img.set_pixel(x, y, c)
+
+
+func _px_at(x: int, y: int) -> Color:
+	return img.get_pixel(clampi(x, 0, w - 1), clampi(y, 0, h - 1))
+
+
+func _bayer(x: int, y: int) -> float:
+	return (float(BAYER[(absi(x) % 4) + (absi(y) % 4) * 4]) + 0.5) / 16.0
+
+
+func _rect(x: int, y: int, rw: int, rh: int, c: Color) -> void:
+	for yy in range(y, y + rh):
+		for xx in range(x, x + rw):
+			_pp(xx, yy, c)
+
+
+## 實心方塊加一圈深色外框
+func _box(x: int, y: int, rw: int, rh: int, c: Color, edge: Color = INK) -> void:
+	for yy in range(y, y + rh):
+		for xx in range(x, x + rw):
+			_pp(xx, yy, edge if (xx == x or yy == y or xx == x + rw - 1 or yy == y + rh - 1) else c)
+
+
+func _ellipse(cx: int, cy: int, rx: int, ry: int, c: Color) -> void:
+	for yy in range(-ry, ry + 1):
+		for xx in range(-rx, rx + 1):
+			if Vector2(float(xx) / maxf(0.5, rx + 0.5), float(yy) / maxf(0.5, ry + 0.5)).length() <= 1.0:
+				_pp(cx + xx, cy + yy, c)
+
+
+## 影子：把底下的顏色調暗
+func _shade_ellipse(cx: int, cy: int, rx: int, ry: int, amt: float) -> void:
+	for yy in range(-ry, ry + 1):
+		for xx in range(-rx, rx + 1):
+			if Vector2(float(xx) / (rx + 0.5), float(yy) / (ry + 0.5)).length() <= 1.0:
+				_pp(cx + xx, cy + yy, _px_at(cx + xx, cy + yy).darkened(amt))
+
+
+## 光暈：越靠中心越亮，用網點過渡（不畫半透明，維持像素感）
+func _glow(cx: int, cy: int, r: int, col: Color, strength: float = 0.45) -> void:
+	for yy in range(-r, r + 1):
+		for xx in range(-r, r + 1):
+			var d := Vector2(xx, yy).length() / float(r)
+			if d > 1.0:
+				continue
+			var a := (1.0 - d) * strength
+			var lv := floorf(a * 4.0) / 4.0
+			if a * 4.0 - floorf(a * 4.0) > _bayer(cx + xx, cy + yy):
+				lv += 0.25
+			if lv <= 0.0:
+				continue
+			_pp(cx + xx, cy + yy, _px_at(cx + xx, cy + yy).lerp(col, minf(lv, 0.8)))
+
+
+## 以中心點貼精靈
+func _center(name: String, cx: int, cy: int, rc: Dictionary = {}) -> void:
+	var sz := PS.size_of(name)
+	PS.blit(img, name, cx - (sz.x >> 1), cy - (sz.y >> 1), false, INK, rc)
+
+
+# ================= 牆、地板 =================
+
+func _wall() -> void:
+	var wall_h := fy - 3
+	var pw := w / 9.0
+	var r := RandomNumberGenerator.new()
+	r.seed = 515
+	match theme:
+		"desert":
+			for y in wall_h:
+				for x in w:
+					_pp(x, y, Color("#e8c890"))
+			var bh := maxi(3, int(wall_h / 7.0))
+			for row in range(0, wall_h, bh):
+				var off := 0.0 if int(row / float(bh)) % 2 == 0 else pw * 0.5
+				for x in w:
+					_pp(x, row, Color("#d4ad6e"))
+				var xx := -off
+				while xx < w:
+					for y in range(row, mini(row + bh, wall_h)):
+						_pp(int(xx), y, Color("#d4ad6e"))
+					xx += pw
+			# 上緣藍底金三角紋飾
+			var tw := maxi(4, int(w / 18.0))
+			for y in range(2, 8):
+				for x in w:
+					var i := y - 2
+					var m := x % tw
+					var c := Color("#3f7fb8")
+					if absi(m - (tw >> 1)) <= int((5 - i) * tw / 10.0):
+						c = Color("#e8b84a")
+					_pp(x, y, c)
+		"sakura":
+			_fill_wall(Color("#f6d5d5"))
+			for _k in int(w * wall_h / 70.0):
+				var x := r.randi_range(1, w - 2)
+				var y := r.randi_range(3, wall_h - 3)
+				for d: Vector2i in [Vector2i(0, -1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, 1)]:
+					_pp(x + d.x, y + d.y, Color("#fbe9ea"))
+				_pp(x, y, Color("#f0a7b5"))
+		"halloween":
+			for y in wall_h:
+				var f := float(y) / maxf(1.0, wall_h - 1) * 5.0
+				for x in w:
+					var k := mini(int(f) + (1 if f - floorf(f) > _bayer(x, y) else 0), 5)
+					var c := Color("#3d2f5a").lerp(Color("#5e4a82"), k / 5.0)
+					if int(x / pw * 10.0) % 10 == 5:
+						c = c.lightened(0.05)
+					_pp(x, y, c)
+			for k in 14:
+				var x := r.randi_range(3, w - 4)
+				var y := r.randi_range(10, wall_h - 6)
+				if k % 3 == 0:  # 小月亮
+					for d: Vector2i in [Vector2i(0, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 2), Vector2i(-1, -1)]:
+						_pp(x + d.x, y + d.y, Color("#f5d98a"))
+				else:
+					_pp(x, y, Color("#d9c890"))
+			# 左上角蜘蛛網
+			var web := Color("#b8b0cc")
+			for a: float in [0.12, 0.55, 1.0, 1.42]:
+				for t in 22:
+					_pp(int(cos(a) * t), int(sin(a) * t), web)
+			for rr: int in [6, 11, 16, 21]:
+				for k in 24:
+					var a := k * PI * 0.5 / 23.0
+					_pp(int(cos(a) * rr), int(sin(a) * rr), web)
+			for y in range(7, 17):
+				_pp(12, y, web)
+			for d: Vector2i in [Vector2i(0, 0), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 1), Vector2i(1, 1), Vector2i(-2, -1), Vector2i(2, -1), Vector2i(-2, 2), Vector2i(2, 2)]:
+				_pp(12 + d.x, 17 + d.y, Color("#2a2038"))
+		"autumn":
+			for y in wall_h:
+				for x in w:
+					_pp(x, y, Color("#f0d2a2") if int(x / pw * 2.0) % 2 == 0 else Color("#ebc996"))
+			for _k in int(w * wall_h / 200.0):
+				var x := r.randi_range(1, w - 2)
+				var y := r.randi_range(6, wall_h - 3)
+				var c := Color("#e0a878")
+				for d: Vector2i in [Vector2i(0, -1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, 0), Vector2i(0, 1)]:
+					_pp(x + d.x, y + d.y, c)
+		"sweets":
+			for y in wall_h:
+				for x in w:
+					_pp(x, y, Color("#fbd9e5") if int(x / pw * 2.0) % 2 == 0 else Color("#fdeef3"))
+			var dots := [Color("#bfe6d4"), Color("#fff1a8"), Color("#c9b8f0")]
+			for k in int(w * wall_h / 120.0):
+				var x := r.randi_range(1, w - 2)
+				var y := r.randi_range(4, wall_h - 3)
+				var c: Color = dots[k % 3]
+				_pp(x, y, c)
+				_pp(x + 1, y, c)
+				_pp(x, y + 1, c)
+				_pp(x + 1, y + 1, c)
+		"summer":
+			for y in wall_h:
+				for x in w:
+					_pp(x, y, Color("#c8e2dc") if int(x / pw * 2.0 * 4.0) % 8 == 0 else Color("#d6ece6"))
+		"picnic":
+			_fill_wall(Color("#fbf1dc"))
+			for y in range(wall_h - 12, wall_h):
+				for x in w:
+					if (int(x / 3.0) + int((wall_h - y) / 3.0)) % 2 == 0:
+						_pp(x, y, Color("#ecbfa8"))
+		"farm":
+			_fill_wall(Color("#f7efe0"))
+			var half := int(wall_h * 0.55)
+			for y in range(half, wall_h):
+				for x in w:
+					_pp(x, y, Color("#a8473a") if x % int(maxf(4.0, w / 18.0)) == 0 else Color("#c0563f"))
+			for x in w:
+				_pp(x, half - 2, Color("#fffaf0"))
+				_pp(x, half - 1, Color("#d9cfbf"))
+		"rainy":
+			_fill_wall(Color("#dfe6ec"))
+			for _k in int(w * wall_h / 90.0):
+				var x := r.randi_range(1, w - 2)
+				var y := r.randi_range(3, wall_h - 3)
+				_pp(x, y, Color("#b5c3d3"))
+				_pp(x, y + 1, Color("#c8d3df"))
+		"balloon":
+			_fill_wall(Color("#f6ead0"))
+			for y in wall_h:
+				for x in w:
+					if y % int(maxf(4.0, wall_h / 8.0)) == 0 or x % int(maxf(4.0, w / 12.0)) == 0:
+						_pp(x, y, Color("#e8d8b6"))
+		"mushroom":
+			_fill_wall(Color("#a9c99a"))
+			for k in 9:
+				var x := int(6 + k * w / 9.0)
+				var vl := 10 + (k * 7) % 12
+				for y in vl:
+					_pp(x + int(sin(y * 0.5 + k) * 1.2), y, Color("#4f8a4a"))
+					if y % 4 == 2:
+						var sx := 1 if int(y / 4.0) % 2 == 0 else -1
+						_pp(x + sx, y, Color("#5baa5a"))
+						_pp(x + sx * 2, y, Color("#5baa5a"))
+						_pp(x + sx, y + 1, Color("#5baa5a"))
+		"beach":
+			var sh := maxf(3.0, wall_h / 10.0)
+			for y in wall_h:
+				for x in w:
+					_pp(x, y, Color("#e8f4fb") if int(y / sh) % 2 == 0 else Color("#bfe0f2"))
+		"xmas":
+			for y in wall_h:
+				for x in w:
+					var m := fmod(x, pw) / pw
+					_pp(x, y, Color("#d7a98c") if m > 0.42 and m < 0.58 else Color("#e3d3b0"))
+		_:
+			for y in wall_h:
+				for x in w:
+					var k := int(x / pw)
+					var c := Color("#dcb98d") if k % 2 == 0 else Color("#d6b285")
+					if x == int(k * pw):
+						c = Color("#c09468")
+					_pp(x, y, c)
+			for k in 9:
+				var x := int(k * pw) + 2
+				_pp(x, 3, Color("#a27a52"))
+				_pp(x, wall_h - 4, Color("#a27a52"))
+	# 踢腳板
+	for x in w:
+		_pp(x, fy - 3, Color("#a8754a"))
+		_pp(x, fy - 2, WOOD_D)
+		_pp(x, fy - 1, WOOD_D.darkened(0.15))
+
+
+func _fill_wall(c: Color) -> void:
+	for y in fy - 3:
+		for x in w:
+			_pp(x, y, c)
+
+
+func _floor() -> void:
+	var rows := 5
+	var rh := maxf(2.0, (h - fy) / float(rows))
+	for y in range(fy, h):
+		var k := int((y - fy) / rh)
+		var top := int(fy + k * rh)
+		var off := 0.0 if k % 2 == 0 else w / 8.0
+		for x in w:
+			var c := Color("#bb8b58") if k % 2 == 0 else Color("#b48452")
+			if y == top:
+				c = Color("#9c6d40")
+			elif int(fmod(x - off + w, w / 4.0)) == 0:
+				c = Color("#9c6d40")
+			elif y == top + 1:
+				c = c.lightened(0.06)
+			_pp(x, y, c)
+
+
+# ================= 窗 =================
+
+func _window(r: Rect2i) -> void:
+	var night := bool(o.get("night", false))
+	var weather := String(o.get("weather", ""))
+	var season := String(o.get("season", ""))
+	# 窗外透進來的光（棋盤網點）
+	var beam := Color("#c8d4ff") if night else (Color("#e8eef6") if theme == "rainy" else Color("#fff2c0"))
+	var x0 := float(r.position.x)
+	var x1 := float(r.end.x)
+	for y in range(r.end.y, h):
+		var f := float(y - r.end.y) / float(maxi(1, h - r.end.y))
+		var l := int(lerpf(x0, x0 + w * 0.1, f))
+		var rr := int(lerpf(x1, x1 + w * 0.14, f))
+		for x in range(l, rr):
+			if (x + y) % 2 == 0:
+				_pp(x, y, _px_at(x, y).lerp(beam, 0.18))
+	# 窗框
+	_box(r.position.x - 3, r.position.y - 3, r.size.x + 6, r.size.y + 6, WOOD_D)
+	_rect(r.position.x - 2, r.position.y - 2, r.size.x + 4, 1, WOOD_L)
+	# 天空
+	var sky: Array = o.get("sky", [Color("#9fd3f0"), Color("#e6f6fb")])
+	var ta: Color = sky[0]
+	var tb: Color = sky[1]
+	for y in r.size.y:
+		var f := float(y) / float(maxi(1, r.size.y - 1)) * 4.0
+		for x in r.size.x:
+			var k := mini(int(f) + (1 if f - floorf(f) > _bayer(x, y) else 0), 4)
+			_pp(r.position.x + x, r.position.y + y, ta.lerp(tb, k / 4.0))
+	var sun := Vector2i(r.position.x + int(r.size.x * 0.74), r.position.y + int(r.size.y * 0.3))
+	var rr_sun := maxi(2, int(r.size.y * (0.16 if night else 0.12)))
+	if not theme in ["rainy", "xmas"] and not weather in ["rain", "snow"]:
+		_ellipse(sun.x, sun.y, rr_sun, rr_sun, Color("#fff1c9") if night else Color("#fff1a8"))
+		if night:
+			_ellipse(sun.x + 1, sun.y - 1, rr_sun - 1, rr_sun - 1, ta)
+	if night:
+		for k in 7:
+			_pp(r.position.x + (k * 37) % r.size.x, r.position.y + (k * 23) % maxi(1, int(r.size.y * 0.6)), Color("#fff6c8"))
+	else:
+		for cc: Vector2 in [Vector2(0.18, 0.3), Vector2(0.42, 0.66)]:
+			var p := r.position + Vector2i(int(r.size.x * cc.x), int(r.size.y * cc.y))
+			_rect(p.x, p.y, 6, 2, Color.WHITE)
+			_rect(p.x + 1, p.y - 1, 3, 1, Color.WHITE)
+			_rect(p.x, p.y + 2, 6, 1, Color("#dfe9f2"))
+	# 窗外主題景色
+	var ground := 0.0
+	if theme == "xmas":
+		ground = 0.22
+	elif theme == "" and season == "winter":
+		ground = 0.2
+	if ground > 0.0:
+		_rect(r.position.x, r.end.y - int(r.size.y * ground), r.size.x, int(r.size.y * ground) + 1, Color("#f4f8fc"))
+	if theme == "beach":
+		var sy := r.position.y + int(r.size.y * 0.55)
+		for y in range(sy, r.end.y):
+			for x in range(r.position.x, r.end.x):
+				_pp(x, y, Color("#e8f6ff") if ((y - sy) % 3 == 1 and (x + y * 3) % 7 < 2) else Color("#4fa8d8"))
+	anchors["window"] = r
+	# 窗格＋反光
+	var mx := r.position.x + (r.size.x >> 1)
+	var my := r.position.y + (r.size.y >> 1)
+	for y in range(r.position.y, r.end.y):
+		_pp(mx, y, WOOD_D)
+		_pp(mx - 1, y, WOOD_D)
+	for x in range(r.position.x, r.end.x):
+		_pp(x, my, WOOD_D)
+		_pp(x, my - 1, WOOD_D)
+	for k in 4:
+		_pp(r.position.x + 2 + k, r.position.y + 2 + k, Color(1, 1, 1).lerp(_px_at(r.position.x + 2 + k, r.position.y + 2 + k), 0.4))
+	# 窗台
+	_box(r.position.x - 5, r.end.y + 3, r.size.x + 10, 3, WOOD_L)
+	if theme == "xmas":
+		_rect(r.position.x - 3, r.end.y + 2, r.size.x + 6, 1, Color("#f7fbff"))
+	# 窗簾桿＋窗簾（皺摺、綁帶）
+	var rod := r.position.y - 6
+	for x in range(r.position.x - 9, r.end.x + 9):
+		_pp(x, rod, INK)
+	var cur: Color = o.get("curtain", Color("#e8735a"))
+	var cw := 8
+	var tie := r.position.y + int(r.size.y * 0.55)
+	for side in 2:
+		for y in range(rod + 1, r.end.y + 5):
+			var narrow := 0
+			if y > tie - 3 and y < tie + 3:
+				narrow = 3 - absi(y - tie)
+			var xa := r.position.x - 7 if side == 0 else r.end.x - 1 + narrow
+			var xb := r.position.x - 7 + cw - narrow if side == 0 else r.end.x - 1 + cw
+			for x in range(xa, xb):
+				var c := cur
+				if x == xa or x == xb - 1 or y == r.end.y + 4:
+					c = INK
+				elif (x - xa) % 3 == 1:
+					c = cur.darkened(0.15)
+				_pp(x, y, c)
+			if y == tie:
+				for x in range(xa + 1, xb - 1):
+					_pp(x, y, Color("#f5c84c"))
+
+
+# ================= 牆上的東西 =================
+
+## 咕咕鐘：小木屋形外殼、圓鐘面；擺錘由 CabinView 畫
+func _clock(cx: int, cy: int, r: int) -> void:
+	var bw := int(r * 2.5)
+	var bh := int(r * 2.6)
+	var bx := cx - (bw >> 1)
+	var by := cy - int(r * 1.2)
+	# 屋頂
+	for i in r + 1:
+		var y := by - r + i
+		var hw := int(float(i) / r * (bw / 2.0 + 2))
+		for x in range(cx - hw, cx + hw + 1):
+			_pp(x, y, INK if (x == cx - hw or x == cx + hw or i == r) else Color("#6e4529"))
+	_box(bx, by, bw, bh, WOOD)
+	_ellipse(cx, by + 2, 1, 1, Color("#3a2a20"))
+	var fc := Vector2i(cx, cy + int(r * 0.25))
+	var fr := int(r * 0.85)
+	_ellipse(fc.x, fc.y, fr, fr, INK)
+	_ellipse(fc.x, fc.y, fr - 1, fr - 1, Color("#fffaf0"))
+	for d: Vector2i in [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]:
+		_pp(fc.x + d.x * (fr - 2), fc.y + d.y * (fr - 2), INK)
+	for k in range(1, fr - 1):
+		_pp(fc.x, fc.y - k, INK)
+	for k in range(1, maxi(2, fr - 2)):
+		_pp(fc.x + k, fc.y + (k >> 1), INK)
+	# 松果錘
+	for dx: int in [-int(r * 0.6), int(r * 0.6)]:
+		for y in range(by + bh, by + bh + r):
+			_pp(cx + dx, y, INK)
+		_box(cx + dx - 1, by + bh + r - 1, 3, 4, WOOD_D)
+	anchors["pend"] = Vector2i(cx, by + bh)
+	anchors["pend_len"] = int(r * 1.3)
+
+
+func _frame(r: Rect2i) -> void:
+	_box(r.position.x - 3, r.position.y - 3, r.size.x + 6, r.size.y + 6, Color("#c9a227"))
+	_rect(r.position.x - 2, r.position.y - 2, r.size.x + 4, 1, Color("#e2c25a"))
+	_rect(r.position.x - 2, r.position.y - 2, 1, r.size.y + 4, Color("#e2c25a"))
+	_rect(r.position.x - 1, r.position.y - 1, r.size.x + 2, r.size.y + 2, INK)
+	_rect(r.position.x, r.position.y, r.size.x, r.size.y, Color("#fffaf0"))
+	var rows: Array = o.get("frame_rows", [])
+	if rows.is_empty():
+		return
+	var pc: Dictionary = o.get("pic_colors", {})
+	var cols := String(rows[0]).length()
+	var s := maxi(1, mini(int((r.size.x - 2) / float(cols)), int((r.size.y - 2) / float(rows.size()))))
+	var ox := r.position.x + ((r.size.x - cols * s) >> 1)
+	var oy := r.position.y + ((r.size.y - rows.size() * s) >> 1)
+	for y in rows.size():
+		var row := String(rows[y])
+		for x in row.length():
+			if row[x] == ".":
+				continue
+			var c := Color(String(pc.get(row[x], "#ff00ff")))
+			_rect(ox + x * s, oy + y * s, s, s, c)
+
+
+# ================= 家具 =================
+
+func _fireplace(r: Rect2i) -> void:
+	_shade_ellipse(r.position.x + (r.size.x >> 1), r.end.y, int(r.size.x * 0.6), 1, 0.2)
+	var bh := maxi(3, int(r.size.y / 6.0))
+	var bw := maxi(4, int(r.size.x / 4.0))
+	var tones := [Color("#b8bfc8"), Color("#9aa2ac"), Color("#aab1ba")]
+	for y in range(r.position.y, r.end.y):
+		var row := int((y - r.position.y) / float(bh))
+		var off := 0 if row % 2 == 0 else bw >> 1
+		for x in range(r.position.x, r.end.x):
+			var col := int((x - r.position.x + off) / float(bw))
+			var c: Color = tones[(row + col) % 3]
+			if (y - r.position.y) % bh == 0 or (x - r.position.x + off) % bw == 0:
+				c = Color("#868d97")
+			_pp(x, y, c)
+	for x in range(r.position.x, r.end.x):
+		_pp(x, r.position.y, INK)
+		_pp(x, r.end.y - 1, INK)
+	for y in range(r.position.y, r.end.y):
+		_pp(r.position.x, y, INK)
+		_pp(r.end.x - 1, y, INK)
+	# 爐口（上緣圓拱）
+	var hx := r.position.x + int(r.size.x * 0.18)
+	var hy := r.position.y + int(r.size.y * 0.36)
+	var hw := int(r.size.x * 0.64)
+	var hh := r.end.y - 1 - hy
+	var arch := maxi(2, int(hh * 0.4))
+	for y in range(hy, hy + hh):
+		for x in range(hx, hx + hw):
+			var dy := y - hy
+			if dy < arch:
+				var nx := (x - hx - hw / 2.0 + 0.5) / (hw / 2.0)
+				var ny := 1.0 - float(dy) / arch
+				if nx * nx + ny * ny > 1.0:
+					continue
+			_pp(x, y, Color("#2e2018"))
+	# 木柴
+	var base := Vector2i(hx + (hw >> 1), hy + hh - 1)
+	for x in range(base.x - int(hw * 0.35), base.x + int(hw * 0.35)):
+		_pp(x, base.y, Color("#6e4529"))
+		_pp(x, base.y - 1, WOOD_D if x % 5 != 0 else Color("#ecc48e"))
+	anchors["fire"] = Vector2i(base.x, base.y - 1)
+	_glow(base.x, base.y - (hh >> 1), int(hw * 0.9), Color("#ffb347"), 0.35)
+	# 壁爐台＋蠟燭
+	_box(r.position.x - 3, r.position.y - 3, r.size.x + 6, 4, WOOD_D)
+	PS.put(img, "candle", r.position.x + 3, r.position.y - 3, false, INK)
+	var cl: Array = anchors["candles"]
+	cl.append(Vector2i(r.position.x + 3, r.position.y - 11))
+	anchors["mantel"] = Vector2i(r.position.x, r.position.y - 3)
+
+
+func _bookshelf(r: Rect2i) -> void:
+	_shade_ellipse(r.position.x + (r.size.x >> 1), r.end.y, int(r.size.x * 0.6), 1, 0.2)
+	_box(r.position.x, r.position.y, r.size.x, r.size.y, WOOD_D)
+	_rect(r.position.x + 2, r.position.y + 2, r.size.x - 4, r.size.y - 4, Color("#5e3a22"))
+	var cols := [Color("#e8735a"), Color("#4fa89b"), Color("#f5c84c"), Color("#8e7cc3"), Color("#6baed6"), Color("#e89ab8")]
+	var shelves := 3
+	var sh := (r.size.y - 4) / float(shelves)
+	for s in shelves:
+		var floor_y := r.position.y + 2 + int((s + 1) * sh) - 2
+		var x := r.position.x + 3
+		var k := s * 2
+		while x < r.end.x - 4:
+			var bw := 2 + (1 if k % 3 == 0 else 0)
+			var bh := int(sh) - 4 - (k % 2) * 2
+			var c: Color = cols[k % cols.size()]
+			for yy in range(floor_y - bh, floor_y):
+				for xx in range(x, mini(x + bw, r.end.x - 3)):
+					var cc := c
+					if yy == floor_y - bh + 1:
+						cc = c.lightened(0.3)
+					elif xx == x + bw - 1 and bw > 2:
+						cc = c.darkened(0.2)
+					_pp(xx, yy, cc)
+			x += bw + (1 if k % 4 == 3 else 0)
+			k += 1
+		for xx in range(r.position.x + 1, r.end.x - 1):
+			_pp(xx, floor_y, WOOD)
+			_pp(xx, floor_y + 1, WOOD_D)
+	# 頂上小盆栽
+	var tx := r.position.x + int(r.size.x * 0.68)
+	_box(tx - 2, r.position.y - 3, 5, 3, Color("#e8735a"))
+	for d: Vector2i in [Vector2i(-1, -4), Vector2i(0, -5), Vector2i(1, -4), Vector2i(0, -4), Vector2i(-2, -5), Vector2i(2, -5), Vector2i(0, -6)]:
+		_pp(tx + d.x, r.position.y + d.y + 1, Color("#5baa5a") if d.y != -5 else Color("#3f8f48"))
+
+
+func _bed(r: Rect2i) -> void:
+	_shade_ellipse(r.position.x + (r.size.x >> 1), r.end.y, int(r.size.x * 0.55), 1, 0.2)
+	# 床頭板（圓頂）
+	var hb_h := int(r.size.y * 1.65)
+	var hb_y := r.end.y - hb_h
+	_box(r.position.x, hb_y, 4, hb_h, WOOD_D)
+	_ellipse(r.position.x + 1, hb_y, 2, 2, INK)
+	_ellipse(r.position.x + 1, hb_y, 1, 1, WOOD_D)
+	# 床架
+	var fr_y := r.position.y + int(r.size.y * 0.45)
+	_box(r.position.x, fr_y, r.size.x, r.end.y - fr_y, WOOD)
+	# 床墊
+	_box(r.position.x + 3, r.position.y - 2, r.size.x - 5, int(r.size.y * 0.5) + 2, Color("#fffaf0"))
+	# 拼布被
+	var qc: Array = o.get("quilt", [Color("#6baed6"), Color("#8fc4e4"), Color("#f5c84c"), Color("#e89ab8")])
+	var qx := r.position.x + int(r.size.x * 0.34)
+	var qy := r.position.y - 3
+	var qw := r.end.x - 1 - qx
+	var qh := int(r.size.y * 0.62)
+	for y in range(qy, qy + qh):
+		for x in range(qx, qx + qw):
+			var i := int((x - qx) * 4 / float(qw))
+			var j := int((y - qy) * 2 / float(qh))
+			var c: Color = qc[(i + j * 2) % qc.size()]
+			if x == qx or y == qy or x == qx + qw - 1 or y == qy + qh - 1:
+				c = INK
+			_pp(x, y, c)
+	# 枕頭
+	_box(r.position.x + 5, r.position.y - 5, maxi(5, int(r.size.x * 0.22)), 4, Color.WHITE)
+	# 床尾板
+	_box(r.end.x - 3, r.position.y - int(r.size.y * 0.15), 4, r.end.y - r.position.y + int(r.size.y * 0.15), WOOD_D)
+
+
+func _rug(cx: int, cy: int, rx: int, ry: int) -> void:
+	var rc: Array = o.get("rug", [Color("#e8735a"), Color("#f5c84c"), Color("#4fa89b"), Color("#f5e6c8")])
+	# 流蘇
+	for y in range(cy - (ry >> 1), cy + (ry >> 1) + 1):
+		if y % 2 == 0:
+			for k in 3:
+				_pp(cx - rx - 1 - k, y, Color("#f5e6c8"))
+				_pp(cx + rx + 1 + k, y, Color("#f5e6c8"))
+	_ellipse(cx, cy, rx + 1, ry + 1, INK)
+	for i in 4:
+		var f := 1.0 - i * 0.2
+		_ellipse(cx, cy, int(rx * f), maxi(0, int(ry * f)), rc[i])
+	# 鋸齒花紋
+	for k in 48:
+		var a := k * TAU / 48.0
+		var rr := 0.71 if k % 2 == 0 else 0.66
+		_pp(cx + int(cos(a) * rx * rr), cy + int(sin(a) * ry * rr), Color("#fffaf0"))
+
+
+func _table(r: Rect2i) -> void:
+	_shade_ellipse(r.position.x + (r.size.x >> 1), r.end.y, int(r.size.x * 0.55), 1, 0.2)
+	_box(r.position.x + 2, r.position.y + 3, 3, r.size.y - 3, Color("#6e4529"))
+	_box(r.end.x - 5, r.position.y + 3, 3, r.size.y - 3, Color("#6e4529"))
+	_box(r.position.x - 1, r.position.y, r.size.x + 2, 4, WOOD)
+	_rect(r.position.x, r.position.y + 1, r.size.x, 1, WOOD_L)
+	var mx := r.position.x + int(r.size.x * 0.72)
+	PS.put(img, "mug", mx, r.position.y, false, INK)
+	anchors["steam"] = Vector2i(mx - 1, r.position.y - 6)
+
+
+func _lamp(bx: int, by: int, hgt: int) -> void:
+	_glow(bx, by - int(hgt * 0.75), int(hgt * 1.1), Color("#ffe28a"), 0.3)
+	_box(bx - 2, by - 2, 5, 2, Color("#6e4529"))
+	for y in range(by - int(hgt * 0.6), by - 1):
+		_pp(bx, y, INK)
+	var top := by - hgt
+	var bot := by - int(hgt * 0.58)
+	for y in range(top, bot + 1):
+		var f := float(y - top) / float(maxi(1, bot - top))
+		var hw := int(lerpf(hgt * 0.18, hgt * 0.34, f))
+		for x in range(bx - hw, bx + hw + 1):
+			var c := Color("#f5c84c")
+			if x == bx - hw or x == bx + hw or y == top or y == bot:
+				c = INK
+			elif y == top + int((bot - top) * 0.45):
+				c = Color("#e8735a")
+			elif x < bx - hw + 2:
+				c = Color("#fde08a")
+			_pp(x, y, c)
+	anchors["lamp"] = Vector2i(bx, top + ((bot - top) >> 1))
+
+
+func _chair(r: Rect2i) -> void:
+	_shade_ellipse(r.position.x + (r.size.x >> 1), r.end.y, int(r.size.x * 0.7), 1, 0.2)
+	var seat := r.position.y + int(r.size.y * 0.52)
+	_box(r.position.x, r.position.y, 3, r.size.y, WOOD_D)
+	_box(r.position.x + int(r.size.x * 0.55), r.position.y + 2, 3, seat - r.position.y - 1, WOOD_D)
+	for k in 3:
+		_box(r.position.x, r.position.y + 2 + int(k * (seat - r.position.y - 4) / 3.0), int(r.size.x * 0.55) + 3, 2, WOOD)
+	_box(r.end.x - 3, seat + 2, 3, r.end.y - seat - 2, Color("#6e4529"))
+	_box(r.position.x, seat + 2, 3, r.end.y - seat - 2, Color("#6e4529"))
+	_box(r.position.x - 1, seat, r.size.x + 2, 3, WOOD_L)
+	var cu: Color = o.get("cushion", Color("#e89ab8"))
+	_box(r.position.x + 2, seat - 2, r.size.x - 2, 3, cu)
+
+
+# ================= 主題小物 =================
+
+func _bunting(x0: int, x1: int, y0: int, sag: int, cols: Array) -> void:
+	var n := maxi(1, x1 - x0)
+	var k := 0
+	for i in n + 1:
+		var f := float(i) / float(n)
+		var y := y0 + int(sin(f * PI) * sag)
+		_pp(x0 + i, y, INK)
+		if i % 7 == 2 and i + 5 <= n:
+			var c: Color = cols[k % cols.size()]
+			for row in 4:
+				for dx in range(row, 5 - row):
+					_pp(x0 + i + dx, y + 1 + row, c)
+			k += 1
+
+
+func _garland(col: Color, thick: int) -> Array:
+	var pts := []
+	for x in w:
+		var y := 2 + int(absf(sin(x * PI / (w / 8.0))) * maxf(3.0, h * 0.05))
+		for t in thick:
+			_pp(x, y + t, col if t == 0 else col.darkened(0.15))
+		pts.append(Vector2i(x, y))
+	return pts
+
+
+## 發光蘑菇：半圓菇傘、亮點、白色菇柄，外面一圈網點光暈
+func _glow_mushroom(bx: int, by: int, s: int, col: Color) -> void:
+	var cap := maxi(3, int(s * 0.6))
+	var stem_h := maxi(2, int(s * 0.45))
+	_glow(bx, by - stem_h - (cap >> 1), cap + 4, col, 0.35)
+	_box(bx - maxi(1, cap >> 2), by - stem_h, maxi(3, (cap >> 1) | 1), stem_h, Color("#f4efe2"))
+	for y in range(-(cap >> 1) - 1, 1):
+		for x in range(-cap, cap + 1):
+			if Vector2(float(x) / (cap + 0.5), float(y) / ((cap >> 1) + 1.5)).length() > 1.0:
+				continue
+			var c := col
+			if y == 0:
+				c = col.darkened(0.25)
+			elif (x + 9) % 4 == 0 and y % 2 == -1:
+				c = Color("#fffaf0")
+			_pp(bx + x, by - stem_h + y, c)
+
+
+func _theme_inside(table_top: int) -> void:
+	var tx := int(w * 0.31)
+	match theme:
+		"desert":
+			PS.put(img, "pot", int(w * 0.62), fy + int(h * 0.3), false, INK)
+			PS.put(img, "pot", int(w * 0.7), fy + int(h * 0.3), false, INK, {"P": Color("#3f7fb8"), "p": Color("#2c5a8a")})
+			PS.put(img, "cactus_pot", int(w * 0.94), fy + int(h * 0.1), false, INK)
+		"picnic":
+			_bunting(int(w * 0.2), int(w * 0.98), 2, maxi(3, int(h * 0.05)), [Color("#d9534f"), Color("#fffaf0"), Color("#8dbf5a")])
+			PS.put(img, "picnic_basket", tx, table_top, false, INK)
+		"farm":
+			_center("horseshoe", int(w * 0.85), int(h * 0.42))
+			PS.put(img, "egg_basket", tx, table_top, false, INK)
+			PS.put(img, "chick", int(w * 0.37), table_top, false, INK)
+		"rainy":
+			PS.put(img, "tea_set", tx, table_top, false, INK)
+			PS.put(img, "rain_boots", int(w * 0.95), fy + int(h * 0.16), false, INK)
+		"balloon":
+			var pcs := [Color("#6baed6"), Color("#f5c84c"), Color("#8dbf5a"), Color("#e89ab8")]
+			for k in 4:
+				_center("postcard", int(w * (0.26 + k * 0.08)), int(h * (0.07 + 0.027 * (k % 2))), {"A": pcs[k]})
+			PS.put(img, "suitcase", tx, table_top, false, INK)
+			PS.put(img, "globe", int(w * 0.95), fy + int(h * 0.16), false, INK)
+		"mushroom":
+			_glow_mushroom(tx, table_top, maxi(5, int(h * 0.1)), Color("#7fd6e8"))
+			_glow_mushroom(int(w * 0.95), fy + int(h * 0.17), maxi(4, int(h * 0.06)), Color("#c9a0f0"))
+		"beach":
+			_center("life_ring", int(w * 0.86), int(h * 0.45))
+			PS.put(img, "shell_jar", tx, table_top, false, INK)
+			_center("starfish", int(w * 0.95), fy + int(h * 0.17))
+		"xmas":
+			var pts := _garland(Color("#3f8f48"), 2)
+			var balls := [Color("#d9534f"), Color("#f5c84c"), Color("#6baed6")]
+			for k in 8:
+				var p: Vector2i = pts[int((k + 0.5) * w / 8.0)]
+				_ellipse(p.x, p.y + 3, 1, 1, balls[k % 3])
+			PS.put(img, "xmas_tree", tx, fy + int(h * 0.02), false, INK)
+			if _has("fireplace"):
+				var m: Vector2i = anchors.get("mantel", Vector2i(int(w * 0.38), fy - int(h * 0.3)))
+				var socks := [Color("#d9534f"), Color("#3f8f48"), Color("#d9534f")]
+				for k in 3:
+					PS.blit(img, "stocking", m.x + 4 + k * int(w * 0.065), m.y + 4, false, INK, {"S": socks[k]})
+		"sakura":
+			PS.put(img, "vase_branch", tx, fy + int(h * 0.02), false, INK)
+		"halloween":
+			_bunting(int(w * 0.2), int(w * 0.98), 2, maxi(3, int(h * 0.08)), [Color("#f2994a"), Color("#8e6cc8"), Color("#2a2038")])
+			if _has("cat"):
+				PS.put(img, "witch_hat", int(w * 0.5) + 6, fy + int(h * 0.2) - 4, false, INK)
+			PS.put(img, "broom", int(w * 0.37), fy + int(h * 0.02), false, INK)
+			PS.put(img, "cauldron", int(w * 0.3), table_top, false, INK)
+			PS.put(img, "pumpkin_lit", int(w * 0.95), fy + int(h * 0.16), false, INK)
+			PS.put(img, "pumpkin", int(w * 0.86), fy + int(h * 0.18), false, INK)
+			if _has("fireplace"):
+				var m: Vector2i = anchors.get("mantel", Vector2i(int(w * 0.38), fy - int(h * 0.3)))
+				var cl: Array = anchors["candles"]
+				for k in 3:
+					var cx := int(w * 0.45 + k * w * 0.05)
+					PS.put(img, "candle", cx, m.y, false, INK)
+					cl.append(Vector2i(cx, m.y - 8))
+		"autumn":
+			var pts := _garland(Color("#8b5a3c"), 1)
+			var lc := [Color("#e0863a"), Color("#c9522f"), Color("#f2b45a")]
+			for k in 8:
+				var p: Vector2i = pts[int((k + 0.5) * w / 8.0)]
+				PS.blit(img, "maple", p.x - 1, p.y + 1, false, Color(0, 0, 0, 0), {"L": lc[k % 3]})
+			PS.put(img, "apple_basket", tx, table_top, false, INK)
+		"sweets":
+			_bunting(int(w * 0.2), int(w * 0.98), 2, maxi(3, int(h * 0.07)), [Color("#f2a7c3"), Color("#bfe6d4"), Color("#fff1a8"), Color("#c9b8f0")])
+			PS.put(img, "balloons", int(w * 0.62), fy - int(h * 0.02), false, INK)
+			PS.put(img, "cake", tx, table_top, false, INK)
+		"summer":
+			PS.blit(img, "wind_chime", int(w * 0.5) - 3, 0, false, INK)
+			PS.put(img, "watermelon_plate", tx, table_top, false, INK)
+
+
+## 夜晚主題：整片調暗偏紫，燈和壁爐附近再亮回來
+func _night() -> void:
+	for y in h:
+		for x in w:
+			img.set_pixel(x, y, img.get_pixel(x, y).lerp(NIGHT_TINT, 0.26))
+	if anchors.has("lamp"):
+		var l: Vector2i = anchors["lamp"]
+		_glow(l.x, l.y, int(h * 0.16), Color("#ffd27a"), 0.4)
+	if anchors.has("fire"):
+		var f: Vector2i = anchors["fire"]
+		_glow(f.x, f.y - 4, int(h * 0.2), Color("#ffb347"), 0.4)
+	var cl: Array = anchors["candles"]
+	for c: Vector2i in cl:
+		_glow(c.x, c.y, 5, Color("#ffd27a"), 0.35)

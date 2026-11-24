@@ -3,6 +3,7 @@ const AADraw = preload("res://scripts/ui/aa_draw.gd")
 const PixelPerson = preload("res://scripts/ui/pixel_person.gd")
 const PixelPets = preload("res://scripts/ui/pixel_pets.gd")
 const PixelOutdoor = preload("res://scripts/ui/pixel_outdoor.gd")
+const PixelIndoor = preload("res://scripts/ui/pixel_indoor.gd")
 const PixelSprites = preload("res://scripts/ui/pixel_sprites.gd")
 ## 小木屋（全部程式繪製，手作繪本風：每樣東西有深色描邊、亮面、地上陰影）。
 ## area = "in" 畫屋內房間，"out" 畫屋外營地；已買的家具畫在固定位置。
@@ -40,6 +41,9 @@ var _t := 0.0
 var _ptex: ImageTexture      # 像素模式：屋外背景（快取，主題／季節／天氣／家具／大小變了才重畫）
 var _pkey := ""
 var _panch := {}
+var _itex: ImageTexture      # 像素模式：屋內（快取）
+var _ikey := ""
+var _ianch := {}
 
 
 func _ready() -> void:
@@ -135,6 +139,9 @@ func _hint(text: String) -> void:
 # ================= 屋內 =================
 
 func _draw_inside() -> void:
+	if PixelPerson.enabled:
+		_draw_inside_pixel()
+		return
 	var w := size.x
 	var h := size.y
 	var fy := h * 0.62
@@ -665,17 +672,7 @@ func _draw_outside_pixel() -> void:
 		PixelSprites.draw(self, "flame", Vector2((f.x - 4) * px, (f.y - 6 - (1 if k == 0 else 0)) * px), px, k == 2)
 	if _has("dog"):
 		PixelPets.draw(self, "dog", Vector2(w * 0.72, gy + h * 0.23), px, _t, 1.0, false)
-	# 還沒有像素版的節慶裝飾：先用原本的畫法
-	if _has("anchor"):
-		_anchor_deco(Vector2(w * 0.1, h * 0.95), h * 0.07)
-	if _has("fest_scarecrow"):
-		_scarecrow(Vector2(w * 0.22, gy + h * 0.16), h * 0.1)
-	if _has("fest_sakura_lantern"):
-		_stone_lantern(Vector2(w * 0.66, gy + h * 0.2), h * 0.08, Color("#f7b6cc"))
-	if _has("fest_goldfish_lantern"):
-		_goldfish_lantern(Vector2(w * 0.74, gy + h * 0.06), h * 0.06)
-	if _has("fest_snow_lantern"):
-		_snow_lantern(Vector2(w * 0.47, h * 0.98), h * 0.06)
+	_pixel_theme_fx("out", px, gw, gh)
 	_pixel_weather(px, gw, gh)
 	PixelPerson.force_px = px
 	PixelPets.force_px = px
@@ -704,7 +701,12 @@ func _pixel_smoke(chim: Vector2i, px: int) -> void:
 
 ## 雨：一格寬、三格長的線；雪：一格的白點左右飄
 func _pixel_weather(px: int, gw: int, gh: int) -> void:
-	match _weather():
+	var mode := _weather()
+	if cabin_theme == "xmas":
+		mode = "snow"
+	elif cabin_theme == "rainy":
+		mode = "rain"
+	match mode:
 		"rain":
 			for k in 46:
 				var x := int(fmod(k * 37.0 + _t * 6.0, float(gw)))
@@ -715,6 +717,202 @@ func _pixel_weather(px: int, gw: int, gh: int) -> void:
 				var x := int(fmod(k * 29.0 + sin(_t + k) * 2.0 + gw, float(gw)))
 				var y := int(fmod(k * 17.0 + _t * (5.0 + (k % 4)), float(gh)))
 				draw_rect(Rect2(x * px, y * px, px, px), Color.WHITE)
+
+
+# ================= 像素風（--pixel，2026-11-24）：屋內 =================
+
+func _draw_inside_pixel() -> void:
+	var px := _px_unit()
+	var gw := int(ceil(size.x / px))
+	var gh := int(ceil(size.y / px))
+	var h := size.y
+	var fy := h * 0.62
+	var ids := PackedStringArray()
+	for id: Variant in owned:
+		ids.append(str(id))
+	var key := "%d|%d|%d|%s|%s|%s|%s|%s|%s|%d" % [px, gw, gh, cabin_theme, season, weather, ",".join(ids), str(sets), frame_style, frame_rows.hash()]
+	if key != _ikey or _itex == null:
+		_ikey = key
+		var sky := [Color("#9fd3f0"), Color("#e6f6fb")]
+		var pal := _pal()
+		if cabin_theme in ["halloween", "summer", "mushroom", "rainy", "balloon"] or _weather() != "":
+			sky = [pal["top"], pal["bottom"]]
+		if cabin_theme == "xmas":
+			sky = [Color("#9fb8d6"), Color("#e8eef6")]
+		var img := Image.create(gw, gh, false, Image.FORMAT_RGBA8)
+		_ianch = PixelIndoor.new().paint(img, {"theme": cabin_theme, "owned": owned, "night": cabin_theme in NIGHT_THEMES,
+			"season": season, "weather": _weather(), "sky": sky, "frame_rows": frame_rows, "pic_colors": APictures.COLORS,
+			"curtain": _fs_col("curtain", Color("#e8735a")),
+			"quilt": _fs_cols("quilt", [Color("#6baed6"), Color("#8fc4e4"), Color("#f5c84c"), Color("#e89ab8")]),
+			"rug": _fs_cols("rug", [Color("#e8735a"), Color("#f5c84c"), Color("#4fa89b"), Color("#f5e6c8")]),
+			"cushion": _fs_col("cushion", Color("#e89ab8"))})
+		_itex = ImageTexture.create_from_image(img)
+	draw_texture_rect(_itex, Rect2(0, 0, gw * px, gh * px), false)
+	var a := _ianch
+	if a.has("fire"):
+		var f: Vector2i = a["fire"]
+		var k := int(_t * 7.0) % 3
+		PixelSprites.draw(self, "fire", Vector2((f.x - 6) * px, (f.y - 10 - (1 if k == 0 else 0)) * px), px, k == 2)
+	if a.has("steam"):
+		var sp: Vector2i = a["steam"]
+		for k in 2:
+			var ph := fmod(_t * 0.8 + k * 0.5, 1.0)
+			var yy := sp.y + 4 - int(ph * 6.0)
+			var xx := sp.x + k * 2 + (1 if int(ph * 6.0) % 2 == 0 else 0)
+			draw_rect(Rect2(xx * px, yy * px, px, px), Color(1, 1, 1, 0.8 * (1.0 - ph)))
+	if a.has("pend"):
+		var pp: Vector2i = a["pend"]
+		var ln := int(a["pend_len"])
+		var sw := sin(_t * 3.0) * ln * 0.35
+		for i in ln:
+			draw_rect(Rect2((pp.x + roundi(sw * i / float(ln))) * px, (pp.y + i) * px, px, px), Color("#c9a227"))
+		draw_rect(Rect2((pp.x + roundi(sw) - 1) * px, (pp.y + ln) * px, px * 3, px * 2), Color("#c9a227"))
+		draw_rect(Rect2((pp.x + roundi(sw) - 1) * px, (pp.y + ln + 1) * px, px * 3, px), Color("#a8841f"))
+	if a.has("cat"):
+		var cp: Vector2i = a["cat"]
+		var ph := fmod(_t * 0.5, 1.0)
+		PixelSprites.draw(self, "zz", Vector2((cp.x + int(ph * 3.0)) * px, (cp.y - int(ph * 6.0)) * px), px, false, {"W": Color(1, 1, 1, 0.9 * (1.0 - ph * 0.6))})
+	var cl: Array = a.get("candles", [])
+	for c: Vector2i in cl:
+		if sin(_t * 9.0 + c.x) > -0.7:
+			PixelSprites.draw(self, "candle_flame", Vector2((c.x - 1) * px, (c.y + (0 if sin(_t * 7.0 + c.x) > 0.0 else 1)) * px), px)
+	if a.has("window"):
+		_pixel_window_fx(a["window"], px)
+	_pixel_theme_fx("in", px, gw, gh)
+	PixelPerson.force_px = px
+	PixelPets.force_px = px
+	_draw_pets("in", fy + h * 0.24, fy + h * 0.34, h * 0.07)
+	PixelPerson.force_px = 0.0
+	PixelPets.force_px = 0.0
+	if _count_area("in") == 0 and cabin_theme == "":
+		_hint(TranslationServer.translate("空蕩蕩的小屋，買家具來布置吧！"))
+
+
+## 窗外會動的東西：雨、雪、落葉、熱氣球、螢火蟲（只畫在窗框裡）
+func _pixel_window_fx(r: Rect2i, px: int) -> void:
+	var mode := _weather()
+	if cabin_theme == "xmas":
+		mode = "snow"
+	elif cabin_theme == "rainy":
+		mode = "rain"
+	var rw := float(maxi(1, r.size.x))
+	var rh := float(maxi(3, r.size.y - 2))
+	match mode:
+		"rain":
+			for k in 14:
+				var x := r.position.x + int(fmod(k * 23.0 + _t * 5.0, rw))
+				var y := r.position.y + int(fmod(k * 41.0 + _t * 50.0, rh))
+				draw_rect(Rect2(x * px, y * px, px, px * 2), Color(1, 1, 1, 0.7))
+		"snow":
+			for k in 14:
+				var x := r.position.x + int(fmod(k * 29.0 + sin(_t + k) * 1.5 + rw, rw))
+				var y := r.position.y + int(fmod(k * 17.0 + _t * (4.0 + (k % 3)), rh + 1.0))
+				draw_rect(Rect2(x * px, y * px, px, px), Color.WHITE)
+	if cabin_theme == "" and season == "autumn":
+		var lc := [Color("#c9622f"), Color("#e0953a"), Color("#e8c14a")]
+		for k in 3:
+			var x := r.position.x + int(fmod(k * 13.0 + sin(_t + k) * 2.0 + rw, rw - 2.0))
+			var y := r.position.y + int(fmod(k * 9.0 + _t * 3.0, rh - 2.0))
+			PixelSprites.draw(self, "maple", Vector2(x * px, y * px), px, false, {"L": lc[k]})
+	if cabin_theme == "balloon":
+		var bx := r.position.x + 3 + int(fmod(_t * 1.5, rw + 4.0)) - 6
+		if bx > r.position.x - 1 and bx < r.end.x - 11:
+			PixelSprites.draw(self, "air_balloon", Vector2(bx * px, (r.position.y + 4 + roundi(sin(_t) * 1.0)) * px), px)
+	if cabin_theme == "mushroom":
+		for k in 5:
+			if sin(_t * 3.0 + k * 1.7) > 0.0:
+				var x := r.position.x + int(fmod(k * 11.0 + sin(_t * 0.5 + k) * 3.0 + rw, rw))
+				var y := r.position.y + int(fmod(k * 7.0 + cos(_t * 0.4 + k) * 2.0 + rh, rh))
+				draw_rect(Rect2(x * px, y * px, px, px), Color("#8ce8ff"))
+
+
+## 主題粒子：花瓣、落葉、雪、雨、螢火蟲、蝙蝠、幽靈、蝴蝶、熱氣球、海鷗、螃蟹、母雞、駱駝、糖屑
+func _pixel_theme_fx(where: String, px: int, gw: int, gh: int) -> void:
+	var out := where == "out"
+	var w := size.x
+	var h := size.y
+	var wall := int(gh * 0.62)
+	match cabin_theme:
+		"sakura":
+			for k in (24 if out else 14):
+				var x := int(fmod(k * 53.0 + _t * (3.0 + k % 3) + sin(_t * 1.3 + k) * 2.0 + gw, float(gw)))
+				var y := int(fmod(k * 31.0 + _t * (5.0 + k % 4), float(gh)))
+				draw_rect(Rect2(x * px, y * px, px * 2, px), Color("#f7c6d9"))
+				draw_rect(Rect2(x * px, y * px, px, px), Color("#fbe0ea"))
+		"autumn":
+			var lc := [Color("#e0863a"), Color("#c9522f"), Color("#f2b45a")]
+			for k in (16 if out else 8):
+				var x := int(fmod(k * 47.0 + sin(_t * 0.9 + k) * 4.0 + _t * 2.0 + gw, float(gw)))
+				var y := int(fmod(k * 29.0 + _t * (4.0 + k % 3), float(gh)))
+				PixelSprites.draw(self, "maple", Vector2(x * px, y * px), px, false, {"L": lc[k % 3]})
+		"halloween":
+			for k in (4 if out else 3):
+				var x := int(fmod(k * 67.0 + _t * (8.0 + k * 3.0), gw + 20.0)) - 10
+				var y := int((gh * 0.08 if out else gh * 0.12) + k * 5 + sin(_t * 3.0 + k) * 2.0)
+				PixelSprites.draw(self, "bat%d" % (int(_t * 8.0 + k) % 2), Vector2(x * px, y * px), px)
+			if out:
+				PixelSprites.draw_at(self, "ghost", Vector2(w * 0.68 + sin(_t * 0.7) * 30.0, h * 0.24 + sin(_t * 2.0) * 8.0), px, sin(_t * 0.7 + 1.5) < 0.0, {}, Color("#3a2414"))
+				PixelSprites.draw_at(self, "ghost", Vector2(w * 0.42 + sin(_t * 0.5 + 2.0) * 20.0, h * 0.38 + sin(_t * 1.6 + 1.0) * 6.0), px, false, {}, Color("#3a2414"))
+		"picnic":
+			var bc := [Color("#f7b6cc"), Color("#fff1a8"), Color("#bfe0f5"), Color("#fffaf0")]
+			for k in (4 if out else 3):
+				var x := int(gw * (0.1 + 0.22 * k) + sin(_t * 0.9 + k) * 10.0)
+				var y := int((gh * 0.6 if out else gh * 0.3) + sin(_t * 1.7 + k * 2.0) * 6.0)
+				PixelSprites.draw(self, "butterfly%d" % (int(_t * 6.0 + k) % 2), Vector2(x * px, y * px), px, false, {"P": bc[k % 4]})
+		"farm":
+			if out:
+				var hx := w * 0.5 + sin(_t * 0.4) * 20.0
+				PixelSprites.draw_at(self, "hen", Vector2(hx, h * 0.97), px, cos(_t * 0.4) < 0.0, {}, Color("#3a2414"))
+				PixelSprites.draw_at(self, "chick", Vector2(hx + w * 0.05, h * 0.98), px, cos(_t * 0.4) < 0.0, {}, Color("#3a2414"))
+		"balloon":
+			if out:
+				var bcol := [[Color("#e5484d"), Color("#f5c84c")], [Color("#3b7ddd"), Color("#fffaf0")], [Color("#3fa34d"), Color("#f5c84c")], [Color("#f2a7c3"), Color("#fffaf0")]]
+				for k in 4:
+					var bx := fmod(k * 197.0 + _t * (6.0 + k * 2.0), w + 120.0) - 60.0
+					var by := h * (0.18 + 0.08 * (k % 3)) + sin(_t * 0.8 + k) * 6.0
+					var pc: Array = bcol[k]
+					var ca: Color = pc[0]
+					PixelSprites.draw_at(self, "air_balloon", Vector2(bx, by), px, false, {"A": ca, "a": ca.lightened(0.3), "B": pc[1]}, Color("#3a2414"))
+		"mushroom", "summer":
+			var fc := Color("#8ce8ff") if cabin_theme == "mushroom" else Color("#e8ff8c")
+			var n := (20 if cabin_theme == "mushroom" else 18) if out else (5 if cabin_theme == "mushroom" else 6)
+			var y0 := int(gh * 0.2) if out else 2
+			var y1 := gh if out else wall
+			for k in n:
+				var b := sin(_t * 3.0 + k * 1.7)
+				if b < -0.2:
+					continue
+				var x := int(fmod(k * 71.0 + sin(_t * 0.5 + k) * 6.0 + gw, float(gw)))
+				var y := y0 + int(fmod(k * 37.0 + cos(_t * 0.4 + k) * 4.0 + (y1 - y0), float(maxi(1, y1 - y0))))
+				draw_rect(Rect2(x * px, y * px, px, px), fc)
+				if b > 0.6:
+					var g := Color(fc, 0.35)
+					draw_rect(Rect2((x - 1) * px, y * px, px, px), g)
+					draw_rect(Rect2((x + 1) * px, y * px, px, px), g)
+					draw_rect(Rect2(x * px, (y - 1) * px, px, px), g)
+					draw_rect(Rect2(x * px, (y + 1) * px, px, px), g)
+		"beach":
+			if out:
+				PixelSprites.draw_at(self, "crab", Vector2(w * 0.25 + sin(_t * 0.6) * 30.0, h * 0.97), px, false, {}, Color("#3a2414"))
+				for k in 3:
+					var x := fmod(k * 170.0 + _t * (14.0 + k * 4.0), w + 60.0) - 30.0
+					PixelSprites.draw_at(self, "seagull%d" % (int(_t * 4.0 + k) % 2), Vector2(x, h * (0.12 + 0.05 * k)), px)
+		"desert":
+			if out:
+				var hz := int(_panch.get("hz", int(gh * 0.52)))
+				var lead := fmod(_t * 1.5, gw + 60.0) - 10.0
+				for k in 3:
+					var x := int(lead) - k * 17
+					if x < int(gw * 0.42) or x > gw - 18:
+						continue
+					PixelSprites.draw(self, "camel%d" % (int(_t * 4.0 + k) % 2), Vector2(x * px, (hz - 10) * px), px, false, {}, Color("#3a2414"))
+		"sweets":
+			if out:
+				var sc := [Color("#f2a7c3"), Color("#bfe6d4"), Color("#fff1a8"), Color("#c9b8f0"), Color("#6baed6")]
+				for k in 24:
+					var x := int(fmod(k * 97.0 / px + _t * 2.5 + gw, float(gw)))
+					var y := int(fmod(k * 53.0 / px + _t * (5.0 + k % 4), float(gh)))
+					draw_rect(Rect2(x * px, y * px, px * 2, px), sc[k % sc.size()])
 
 
 ## 屋外配色：依主題換天空、山丘、草地顏色
