@@ -217,12 +217,21 @@ static func mountain(floor_done: int, total: int, look: Dictionary) -> Control:
 static func _trail_points(gw: int, gh: int, total: int) -> Array:
 	var out := []
 	var peak := Vector2(gw * 0.5, gh * 0.2)
+	# 2026-11-25：改成三段之字形山路（每段 5 層、段尾是頭目），原本的正弦線點太擠、看不出路
+	var legs := 3
+	var per := ceili(total / float(legs))
 	for k in total:
-		var t := float(k) / float(maxi(1, total - 1))
-		var y := lerpf(gh * 0.9, peak.y + 4, t)
-		var half := lerpf(gw * 0.42, 2.0, t)  # 越往上山越窄
-		var zig := sin(t * PI * 4.5) * half
-		out.append(Vector2(peak.x + zig, y).round())
+		if k == total - 1:
+			out.append(Vector2(peak.x, peak.y + 3).round())
+			continue
+		var leg := floori(k / float(per))
+		var i := k - leg * per
+		var tl := float(i) / float(maxi(1, per - 1))
+		var ty := (leg + tl * 0.8) / float(legs)
+		var y := lerpf(gh * 0.9, peak.y + 3, ty)
+		var half := lerpf(gw * 0.36, 4.0, ty)  # 越往上山越窄
+		var side := 1.0 if leg % 2 == 0 else -1.0
+		out.append(Vector2(peak.x + side * lerpf(-half, half, tl), y).round())
 	return out
 
 
@@ -269,3 +278,111 @@ static func _mountain_img(w: int, h: int) -> Image:
 				if px >= 0 and px < w and py >= 0 and py < h:
 					img.set_pixel(px, py, Color("#3f7a4a") if dx <= 0 else Color("#2f5f3a"))
 	return img
+
+
+## 森林探險岔路的小圖示（10 格寬的像素畫）
+const NODE_ICONS := {
+	"level": {"pal": {"W": "#c98a45", "K": "#6e4529", "G": "#6fae5a"}, "rows": [
+		"....KK....", ".WWWWWWW..", ".WWWWWWWW.", ".WWWWWWW..", "....KK....",
+		"..WWWWWWW.", ".WWWWWWWW.", "..WWWWWWW.", "....KK....", "..GGKKGG..",
+	]},
+	"boss": {"pal": {"W": "#f4ede0", "K": "#3a2414", "R": "#d9534f"}, "rows": [
+		"R........R", "RR.WWWW.RR", ".WWWWWWWW.", "WWKKWWKKWW", "WWKKWWKKWW",
+		"WWWWKKWWWW", ".WWWWWWWW.", "..WKWKWK..", "..WWWWWW..", "..........",
+	]},
+	"camp": {"pal": {"R": "#e5484d", "Y": "#f5c84c", "B": "#8b5a3c"}, "rows": [
+		"....R.....", "...RR.R...", "..RYYRR...", "..RYYYRR..", "..RYYYYR..",
+		"...RYYR...", ".BB....BB.", "..BBBBBB..", ".BB....BB.", "..........",
+	]},
+	"shop": {"pal": {"Y": "#e8b84a", "K": "#8b5a1a"}, "rows": [
+		"...KKKK...", "....KK....", "..YYYYYY..", ".YYYYYYYY.", ".YYYKKYYY.",
+		".YYKYYYYY.", ".YYYKKYYY.", ".YYYYYKYY.", ".YYYKKYYY.", "..YYYYYY..",
+	]},
+	"event": {"pal": {"P": "#8f6ad6"}, "rows": [
+		"..PPPPPP..", ".PP....PP.", ".......PP.", "......PP..", ".....PP...",
+		"....PP....", "....PP....", "..........", "....PP....", "....PP....",
+	]},
+	"chest": {"pal": {"B": "#c98a45", "K": "#6e4529", "Y": "#f5c84c"}, "rows": [
+		"..........", ".KKKKKKKK.", "KBBBBBBBBK", "KBBBBBBBBK", "KKKKYYKKKK",
+		"KBBBYYBBBK", "KBBBBBBBBK", "KBBBBBBBBK", ".KKKKKKKK.", "..........",
+	]},
+	"game": {"pal": {"B": "#5b8fd6", "T": "#3b6fb6", "K": "#1a1a1a"}, "rows": [
+		"..........", "..........", "...BBBB...", "T.BBBBBBB.", "TTBBBBBKBB",
+		"TTBBBBBBBB", "T.BBBBBBB.", "...BBBB...", "..........", "..........",
+	]},
+}
+
+
+## 畫一個岔路小圖示
+static func node_icon(kind: String, px: float = 56.0) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(px, px)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var spec: Dictionary = NODE_ICONS.get(kind, NODE_ICONS["event"])
+	c.draw.connect(func():
+		var u := floorf(c.size.x / 12.0)
+		var o := ((c.size - Vector2(10, 10) * u) * 0.5).floor()
+		var rows: Array = spec["rows"]
+		for y in rows.size():
+			var line := String(rows[y])
+			for x in line.length():
+				var ch := line[x]
+				if ch == ".":
+					continue
+				c.draw_rect(Rect2(o + Vector2(x, y) * u, Vector2(u, u)), Color(String(spec["pal"][ch]))))
+	return c
+
+
+## 岔路卡片：左邊圖示框、右邊標題＋說明（說明會換行），整張可以按
+static func node_card(kind: String, title: String, desc: String, color: Color, on_press: Callable) -> Button:
+	var b := Ui.button("", Vector2(0, 124), color)
+	b.pressed.connect(on_press)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 14)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	h.offset_left = 14
+	h.offset_right = -14
+	h.offset_top = 8
+	h.offset_bottom = -12
+	b.add_child(h)
+	var frame := PanelContainer.new()
+	var fs := StyleBoxFlat.new()
+	fs.bg_color = Color(1, 1, 1, 0.55)
+	fs.set_corner_radius_all(4)
+	fs.set_border_width_all(3)
+	fs.border_color = Color(0, 0, 0, 0.25)
+	frame.add_theme_stylebox_override("panel", fs)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	frame.add_child(node_icon(kind, 60))
+	h.add_child(frame)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_theme_constant_override("separation", 2)
+	h.add_child(v)
+	var ink := Ui.ink_for(color)
+	var t := Ui.label(title, 26, ink, HORIZONTAL_ALIGNMENT_LEFT)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(t)
+	if desc != "":
+		var d := Ui.label(desc, 19, ink.lerp(color, 0.25), HORIZONTAL_ALIGNMENT_LEFT)
+		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(d)
+	return b
+
+
+## 一行小標籤（圖示＋文字），用在狀態列
+static func chip(icon: String, text: String, face: Color = PixelUi.PAPER) -> Control:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 6)
+	if icon != "":
+		h.add_child(_icon(icon, 34))
+	var l := Ui.label(text, 24, PixelUi.INK, HORIZONTAL_ALIGNMENT_LEFT)
+	h.add_child(l)
+	var p := paper(h, face)
+	return p

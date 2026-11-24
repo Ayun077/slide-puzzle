@@ -2,6 +2,7 @@ extends RefCounted
 ## 森林生活相關的畫面（2026-11-23）：主頁的主題橫幅與訪客、委託、信箱、季節通行證、音樂盒、
 ## 釣魚、營火夜晚關卡、小屋分享與參觀、兌換碼。由主選單建立：ForestPages.new(menu)
 
+const PageDeco = preload("res://scripts/ui/page_deco.gd")
 const Ui = preload("res://scripts/ui/ui.gd")
 const Products = preload("res://scripts/core/products.gd")
 const CabinItems = preload("res://scripts/core/cabin_items.gd")
@@ -169,6 +170,7 @@ func home_actions() -> Control:
 		PxUi.key(mail, Ui.DANGER if unread > 0 else PxUi.PAPER)
 		mail.add_theme_font_size_override("font_size", 24)
 	mail.pressed.connect(show_mailbox)
+	_fit_button(mail)
 	btns.add_child(mail)
 	var hour := Time.get_datetime_dict_from_system()["hour"] as int
 	if Night.is_night(hour) and not st.data["cleared"]["a"].is_empty():
@@ -179,8 +181,32 @@ func home_actions() -> Control:
 			PxUi.key(nb, Color("#3b2f52"), "plain")
 			nb.add_theme_font_size_override("font_size", 24)
 		nb.pressed.connect(start_night)
+		_fit_button(nb)
 		btns.add_child(nb)
 	return right
+
+
+## 主頁上方的小按鈕：英文、西班牙文字比較長，字太長就縮小字級、還是放不下就截斷，不要把整頁撐寬（2026-11-25 跑版）
+func _fit_button(b: Button) -> void:
+	b.clip_text = true
+	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	# 排版完才知道真正的寬度、字型、字級和按鈕內距（之前量到的是預設值，中文反而被截斷）
+	b.resized.connect(_fit_now.bind(b))
+
+
+func _fit_now(b: Button) -> void:
+	if b.size.x < 1.0:
+		return
+	if not b.has_meta("base_fs"):
+		b.set_meta("base_fs", b.get_theme_font_size("font_size"))
+	var sb := b.get_theme_stylebox("normal")
+	var room := b.size.x - sb.get_margin(SIDE_LEFT) - sb.get_margin(SIDE_RIGHT) - 4.0
+	var f := b.get_theme_font("font")
+	var fs: int = int(b.get_meta("base_fs"))
+	while fs > 14 and f.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
+		fs -= 2
+	if fs != b.get_theme_font_size("font_size"):
+		b.add_theme_font_size_override("font_size", fs)
 
 
 # ---------- 訪客委託 ----------
@@ -368,6 +394,9 @@ func show_pass() -> void:
 	var lvl := SeasonPass.level(st)
 	var xp := int(p["xp"])
 	var season_nm := tr(Seasons.NAMES[Seasons.season_of(d)])
+	if PageDeco.PixelUi.on():
+		_pass_pixel(p, lvl, xp, season_nm)
+		return
 	m._content.add_child(Ui.label(tr("%s通行證　到 %s 為止") % [season_nm, Seasons.season_end(d)], 24, Ui.DIM))
 	m._content.add_child(Ui.label(tr("等級 %d / %d　經驗 %d") % [lvl, SeasonPass.TIERS, xp], 30, Ui.ACCENT))
 	var bar := ProgressBar.new()
@@ -409,6 +438,151 @@ func show_pass() -> void:
 		for track in ["free", "paid"]:
 			row.add_child(_pass_cell(track, k, lvl, p))
 		v.add_child(row)
+
+
+## 像素介面的通行證（2026-11-25 改版）：季節招牌、等級徽章＋分格經驗條、一條往下的獎勵路線
+## （左邊是等級節點和連線，右邊免費／付費兩張獎勵卡；能領的亮橘色、領過的蓋章、付費沒開通的上鎖）
+func _pass_pixel(p: Dictionary, lvl: int, xp: int, season_nm: String) -> void:
+	var d := today()
+	m._content.add_child(PageDeco.banner(tr("%s通行證") % season_nm, "star", tr("到 %s 為止") % Seasons.season_end(d)))
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 14)
+	var badge := Control.new()
+	badge.custom_minimum_size = Vector2(96, 96)
+	badge.draw.connect(func():
+		var c := badge.size * 0.5
+		badge.draw_circle(c, 46, PageDeco.PixelUi.INK)
+		badge.draw_circle(c, 42, Color("#f5c84c"))
+		badge.draw_circle(c, 34, Color("#ffe08a"))
+		var fs := 40
+		badge.draw_string(Ui.font(), Vector2(0, c.y + fs * 0.36), str(lvl), HORIZONTAL_ALIGNMENT_CENTER, badge.size.x, fs, PageDeco.PixelUi.INK))
+	top.add_child(badge)
+	var tv := VBoxContainer.new()
+	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tv.alignment = BoxContainer.ALIGNMENT_CENTER
+	top.add_child(tv)
+	var maxed := lvl >= SeasonPass.TIERS
+	var into := SeasonPass.XP_PER_TIER if maxed else xp % SeasonPass.XP_PER_TIER
+	tv.add_child(Ui.label(tr("等級 %d / %d") % [lvl, SeasonPass.TIERS], 28, Ui.ACCENT, HORIZONTAL_ALIGNMENT_LEFT))
+	var bar := Control.new()
+	bar.custom_minimum_size = Vector2(0, 30)
+	bar.draw.connect(func():
+		var n := 10
+		var gap := 4.0
+		var w := (bar.size.x - gap * (n - 1)) / n
+		var fill := float(into) / float(SeasonPass.XP_PER_TIER) * n
+		for k in n:
+			var r := Rect2(k * (w + gap), 0, w, bar.size.y)
+			bar.draw_rect(r, PageDeco.PixelUi.INK)
+			var inner := r.grow(-3)
+			bar.draw_rect(inner, Color("#efe2c8"))
+			var f := clampf(fill - k, 0.0, 1.0)
+			if f > 0.0:
+				bar.draw_rect(Rect2(inner.position, Vector2(inner.size.x * f, inner.size.y)), Color("#7cc26a"))
+				bar.draw_rect(Rect2(inner.position, Vector2(inner.size.x * f, 4)), Color("#a6e08f")))
+	tv.add_child(bar)
+	tv.add_child(Ui.label(tr("已滿級！") if maxed else tr("再 %d 經驗升到 %d 級") % [SeasonPass.XP_PER_TIER - into, lvl + 1], 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT))
+	m._content.add_child(PageDeco.paper(top))
+	var how := Ui.label(tr("過關每顆星 +%d、每日挑戰 +%d、營火之夜 +%d、訪客委託 +%d") % [SeasonPass.XP_STAR, SeasonPass.XP_DAILY, SeasonPass.XP_NIGHT, SeasonPass.XP_VISITOR], 18, Ui.DIM)
+	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	m._content.add_child(how)
+	if not bool(p["premium"]):
+		var buy := Ui.button(tr("開通付費線　%s（這一季的限定相框）") % Iap.price_label("pass"), Vector2(0, 76), Ui.ACCENT)
+		buy.add_theme_font_size_override("font_size", 22)
+		buy.pressed.connect(_buy_pass)
+		m._content.add_child(buy)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	m._content.add_child(scroll)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 0)
+	scroll.add_child(v)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 8)
+	var sp := Control.new()
+	sp.custom_minimum_size = Vector2(84, 0)
+	head.add_child(sp)
+	for t in [[tr("免費"), Ui.GOOD], [tr("付費"), Color("#8f6ad6")]]:
+		var hl := Ui.label(String(t[0]), 22, t[1])
+		hl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		head.add_child(hl)
+	v.add_child(head)
+	var first_claim := -1
+	for k in SeasonPass.TIERS:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		var reached := k < lvl
+		var node := Control.new()
+		node.custom_minimum_size = Vector2(84, 104)
+		var last := k == SeasonPass.TIERS - 1
+		node.draw.connect(func():
+			var cx := node.size.x * 0.5
+			var line := Color("#7cc26a") if reached else Color("#d8c8a8")
+			if k > 0:
+				node.draw_rect(Rect2(cx - 4, 0, 8, node.size.y * 0.5), line)
+			if not last:
+				node.draw_rect(Rect2(cx - 4, node.size.y * 0.5, 8, node.size.y * 0.5), Color("#7cc26a") if k + 1 < lvl else Color("#d8c8a8"))
+			var c := Vector2(cx, node.size.y * 0.5)
+			node.draw_rect(Rect2(c - Vector2(24, 24), Vector2(48, 48)), PageDeco.PixelUi.INK)
+			node.draw_rect(Rect2(c - Vector2(20, 20), Vector2(40, 40)), Color("#7cc26a") if reached else Color("#fff4dc"))
+			var fs := 24
+			node.draw_string(Ui.font(), Vector2(c.x - 20, c.y + fs * 0.36), str(k + 1), HORIZONTAL_ALIGNMENT_CENTER, 40, fs, Color.WHITE if reached else PageDeco.PixelUi.INK))
+		row.add_child(node)
+		for track in ["free", "paid"]:
+			row.add_child(_pass_card(track, k, p))
+			if first_claim < 0 and SeasonPass.can_claim(SaveData.store, d, track, k):
+				first_claim = k
+		v.add_child(row)
+	# 打開時捲到第一個能領的獎勵（沒有就捲到目前等級）
+	var target := first_claim if first_claim >= 0 else maxi(0, lvl - 1)
+	scroll.ready.connect(func(): scroll.set_deferred("scroll_vertical", maxi(0, target - 1) * 104))
+
+
+## 一張獎勵卡（像素介面的通行證）
+func _pass_card(track: String, k: int, p: Dictionary) -> Control:
+	var r := SeasonPass.reward(track, k, today())
+	var got: bool = k in p[track]
+	var can := SeasonPass.can_claim(SaveData.store, today(), track, k)
+	var locked := track == "paid" and not bool(p["premium"])
+	var face := Color("#f6d38a") if can else (Color("#e6f2d2") if got else (Color("#ece4f5") if track == "paid" else PageDeco.PixelUi.PAPER))
+	var b := Ui.button("", Vector2(0, 96), face)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.disabled = not can
+	b.pressed.connect(_claim_pass.bind(track, k))
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	h.offset_left = 10
+	h.offset_right = -8
+	h.offset_bottom = -6
+	b.add_child(h)
+	var kind := "coin"
+	if r.has("frame"):
+		kind = "star"
+	elif r.has("hint") or r.has("undo") or r.has("slot"):
+		kind = "bag"
+	var ic: Control = PageDeco._icon(kind, 44)
+	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ic.modulate = Color(1, 1, 1, 0.45) if (locked or got) else Color.WHITE
+	h.add_child(ic)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(v)
+	var tl := Ui.label(_reward_label(r), 18, PageDeco.PixelUi.INK, HORIZONTAL_ALIGNMENT_LEFT)
+	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(tl)
+	var state := tr("點一下領取！") if can else (tr("✓ 已領取") if got else (tr("開通付費線才能領") if locked else tr("升到第 %d 級") % (k + 1)))
+	var sl := Ui.label(state, 16, Ui.ACCENT if can else (Ui.GOOD if got else Ui.DIM), HORIZONTAL_ALIGNMENT_LEFT)
+	sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(sl)
+	return b
 
 
 func _pass_cell(track: String, k: int, lvl: int, p: Dictionary) -> Control:

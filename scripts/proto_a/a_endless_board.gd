@@ -11,11 +11,31 @@ extends "res://scripts/proto_a/a_board.gd"
 ## - 越後面顏色越多、掉得越快，並開始出現炸彈、變色龍（偶爾有彩虹救命）
 ## - 方塊編號只能到 60（位元集合），所以每次掉新方塊時把盤面重新編號（變色龍、炸彈、轉向的狀態換算成新的起始值）
 ## 計分：每滑出一塊 1 分、每消一組 10 分、盤面清空 50 分。
+##
+## 2026-11-25 加趣味（開發者：無限模式還不夠有趣）：
+## - 連擊：上一次消除之後 COMBO_GAP 次滑出內又消一組 → 連擊 +1，這一組的分數 × 連擊數（最多 × 5）
+## - 狂熱：連擊到 fever_at() → 接下來 FEVER_LEN 次滑出不掉新排、分數加倍（喘口氣、衝分數）
+## - 波次：每掉 WAVE_ROWS 排進入下一波，撐過一波 +WAVE_BONUS 分，畫面會宣告
+## - 本週玩法：每週輪一種變化（彩虹週、順風週、爆竹週、狂熱週），同一週所有人一樣，排行榜照樣公平
 
 const W := 6
 const H := 9
 const START_ROWS := 3
 const CAPACITY := 6
+const COMBO_GAP := 3
+const COMBO_MAX := 5
+const FEVER_AT := 4
+const FEVER_LEN := 8
+const WAVE_ROWS := 10
+const WAVE_BONUS := 100
+const DEFUSE_BONUS := 30  # 爆竹週：炸彈平安滑出加分
+## 本週玩法（依週代號輪）：name、desc 給畫面用
+const TWISTS := [
+	{"id": "rainbow", "name": "彩虹週", "desc": "彩虹方塊比較常出現，可以救命"},
+	{"id": "wind", "name": "順風週", "desc": "掉下來的方塊大多朝上，比較好滑出去"},
+	{"id": "bomb", "name": "爆竹週", "desc": "炸彈很早就出現，但每顆平安滑出加 30 分"},
+	{"id": "fever", "name": "狂熱週", "desc": "連擊 3 次就進入狂熱時間"},
+]
 
 var week := ""
 var rows := 0          # 已經掉了幾排（決定難度和亂數）
@@ -25,6 +45,27 @@ var triples := 0
 var exits := 0
 var _bag: Array[int] = []
 var _bag_colors := 0
+var combo := 0         # 目前連擊數
+var best_combo := 0
+var fever := 0         # 狂熱時間還剩幾次滑出（0 = 沒有）
+var _gap := 99         # 上次消除之後滑出了幾次
+var wave_up := false   # 剛剛進入下一波（畫面宣告後清掉）
+var twist := {}
+
+
+## 這一週的玩法變化
+static func twist_of(week_id: String) -> Dictionary:
+	return TWISTS[absi(hash("twist|" + week_id)) % TWISTS.size()]
+
+
+## 第幾波（從 1 開始）
+func wave() -> int:
+	return 1 + floori(rows / float(WAVE_ROWS))
+
+
+## 連擊到幾次進入狂熱
+func fever_at() -> int:
+	return 3 if twist.get("id", "") == "fever" else FEVER_AT
 
 
 ## 開新的一局
@@ -37,10 +78,17 @@ func start_game(week_id: String) -> void:
 	exits = 0
 	_bag = []
 	_bag_colors = 0
+	combo = 0
+	best_combo = 0
+	fever = 0
+	_gap = 99
+	wave_up = false
+	twist = twist_of(week_id)
 	load_level({"width": W, "height": H, "colors": 3, "blocks": [], "gravity": true, "buffer_rule": "group"})
 	capacity = CAPACITY
 	for k in START_ROWS:
 		spawn_row()
+	wave_up = false
 
 
 ## 這一排之後要再滑出幾次才掉下一排
@@ -78,23 +126,44 @@ func tap(i: int) -> Dictionary:
 	var res := super.tap(i)
 	if res["type"] != "exit":
 		return res
-	since += 1
+	var mul := 2 if fever > 0 else 1  # 狂熱時間分數加倍
+	if fever > 0:
+		fever -= 1  # 狂熱時間不掉新排
+		if fever == 0:
+			res["fever_end"] = true
+	else:
+		since += 1
 	for e: Dictionary in [res, res.get("pair", {})]:
 		if e.is_empty():
 			continue
 		exits += 1
-		score += 1
+		score += mul
+		if twist.get("id", "") == "bomb" and kind[int(e["block"])] == Kind.BOMB:
+			score += DEFUSE_BONUS * mul
+			res["defused"] = true
 		if bool(e["cleared"]):
 			triples += 1
-			score += 10
+			combo = combo + 1 if _gap <= COMBO_GAP else 1
+			_gap = 0
+			best_combo = maxi(best_combo, combo)
+			score += 10 * mini(combo, COMBO_MAX) * mul
+			res["combo"] = combo
+			if combo >= fever_at() and fever == 0:
+				fever = FEVER_LEN
+				res["fever"] = true
+		else:
+			_gap += 1
+			if _gap > COMBO_GAP:
+				combo = 0
 	if state == State.WON:
 		state = State.PLAYING  # 清空不算結束：獎勵分數，馬上再掉一排
-		score += 50
+		score += 50 * mul
 		res["board_clear"] = true
 		since = interval()
 	elif state == State.LOST and lose_reason == "leftover":
 		state = State.PLAYING  # 盤面空了但暫存區還有方塊：不加分，馬上再掉一排接著玩
 		lose_reason = ""
+		res["refill"] = true  # 盤面空了一定要補，狂熱時間也一樣
 		since = interval()
 	history.clear()  # 不能撤銷，不用留
 	if not spawn_due():
@@ -160,28 +229,33 @@ func spawn_row() -> Array[int]:
 		if height_of[x] >= H:
 			full = true
 			continue
-		var d := 0  # 朝上 55%、左右各 17%、朝下 11%
+		var d := 0  # 朝上 55%、左右各 17%、朝下 11%（順風週：朝上 76%）
 		var roll := r.randf()
-		if roll < 0.17:
+		var sh := 0.6 if twist.get("id", "") == "wind" else 1.0
+		if roll < 0.17 * sh:
 			d = 1
-		elif roll < 0.34:
+		elif roll < 0.34 * sh:
 			d = 3
-		elif roll < 0.45:
+		elif roll < 0.45 * sh:
 			d = 2
 		var kd := Kind.NORMAL
 		var pr := 0
 		var sp := r.randf()
-		if rows >= 6 and sp < 0.08:
+		var tw := String(twist.get("id", ""))
+		if rows >= (3 if tw == "bomb" else 6) and sp < (0.12 if tw == "bomb" else 0.08):
 			kd = Kind.BOMB
 			pr = 6 + r.randi_range(0, 3)
 		elif rows >= 12 and sp < 0.2:
 			kd = Kind.CHAMELEON
-		elif sp > 0.97:
+		elif sp > (0.93 if tw == "rainbow" else 0.97):
 			kd = Kind.RAINBOW
 		blocks.append([x, H - 1 - height_of[x], _draw_color(r, k), d, kd, pr])
 		height_of[x] += 1
 	rows += 1
 	since = 0
+	if rows % WAVE_ROWS == 0:
+		wave_up = true  # 撐過一波
+		score += WAVE_BONUS
 	var keep_buf := buffer.duplicate()
 	var keep := [hearts, bumps, moves, capacity]
 	load_level({"width": W, "height": H, "colors": maxi(k, num_colors), "blocks": blocks, "gravity": true, "buffer_rule": "group"})

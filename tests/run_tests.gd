@@ -78,6 +78,7 @@ func _init() -> void:
 	_run("無限模式：同一週方塊相同、掉落、堆滿結束", _test_endless)
 	_run("過關要清空暫存區、每日今日規則、家具套組花色、關卡快取", _test_rules_1125)
 	_run("雲端存檔與 Google 帳號（模擬）", _test_cloud_1125)
+	_run("每日挑戰的今日好運與月曆集章、無限模式的連擊狂熱波次", _test_daily_endless_1125)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
@@ -1943,3 +1944,69 @@ func _test_cloud_1125() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
 	var src := FileAccess.get_file_as_string("res://project.godot")
 	check(src.contains('Account="*res://scripts/autoload/Account.gd"'), "Account 有登記成自動載入")
+
+
+## 2026-11-25：每日挑戰的好處（今日好運、月曆集章）；無限模式的連擊、狂熱、波次、本週玩法
+func _test_daily_endless_1125() -> void:
+	var DB = load("res://scripts/core/daily_bonus.gd")
+	var Ex = load("res://scripts/core/expedition.gd")
+	var Fi = load("res://scripts/core/fishing.gd")
+	var s := SaveStore.new()
+	var base_exp: int = Ex.runs_left(s, "2026-11-25")
+	var base_fish: int = Fi.left(s, "2026-11-25")
+	check(not DB.lucky(s, "2026-11-25"), "還沒完成每日挑戰：沒有今日好運")
+	for k in 4:
+		s.record_daily("2026-11-%02d" % (k + 1), 3000, 3, 60000)
+	check(DB.claim(s, "2026-11-04").is_empty() and DB.stamps(s, "2026-11-04") == 4, "集 4 個章還沒有獎勵")
+	s.record_daily("2026-11-25", 3000, 3, 60000)
+	var g0 := s.gold()
+	var got: Array = DB.on_complete(s, "2026-11-25", "2026-11-25")
+	check(got.size() == 1 and int(got[0][0]) == 5 and s.gold() == g0 + 300, "集滿 5 個章領 300 金幣")
+	check(DB.claim(s, "2026-11-25").is_empty(), "同一個門檻不會重複領")
+	check(DB.lucky(s, "2026-11-25") and Ex.runs_left(s, "2026-11-25") == base_exp + DB.LUCK_EXP and Fi.left(s, "2026-11-25") == base_fish + DB.LUCK_FISH, "今日好運：森林探險多 1 次、釣魚多 2 竿")
+	check(not DB.lucky(s, "2026-11-26") and Ex.runs_left(s, "2026-11-26") == base_exp, "隔天好運就沒了")
+	for k in range(5, 20):
+		s.record_daily("2026-11-%02d" % (k + 1), 3000, 3, 60000)
+	var got2: Array = DB.claim(s, "2026-11-20")
+	check(got2.size() == 3 and int(s.data["bag"].get("star_sand", 0)) == 1 and int(s.data["bag"].get("carved_bird", 0)) == 1 and int(s.data["bag"].get("bait_gold", 0)) == 1, "集到 20 個章：10／15／20 的獎勵一次補發")
+	check(DB.next_goal(s, "2026-11-20").is_empty() and DB.stamps(s, "2026-12-01") == 0 and not DB.next_goal(s, "2026-12-01").is_empty(), "下個月重新集章")
+	var s2 := SaveStore.new()
+	check(s2.from_json(s.to_json()) and DB.claimed(s2, "2026-11-20").size() == 4 and DB.claim(s2, "2026-11-20").is_empty(), "存檔讀回：領過的集章獎勵不會再領")
+	# 無限模式：本週玩法固定、連擊與狂熱
+	const EB = preload("res://scripts/proto_a/a_endless_board.gd")
+	check(EB.twist_of("2026-11-23") == EB.twist_of("2026-11-23") and EB.TWISTS.has(EB.twist_of("2026-11-30")), "本週玩法：同一週固定")
+	var names := {}
+	for w in 20:
+		names[String(EB.twist_of("2027-W%02d" % w)["id"])] = true
+	check(names.size() >= 3, "本週玩法會輪換（20 週出現 %d 種）" % names.size())
+	var a := EB.new()
+	a.start_game("2026-11-23")
+	var max_combo := 0
+	var fevered := false
+	var taps := 0
+	var waves_ok := true
+	while a.state == ABoard.State.PLAYING and taps < 400:
+		var pick := -1
+		var best := -1
+		for i in a.block_count():
+			if a.can_exit(i):
+				var rank := ABoard.run_of(a.buffer, a.current_color(i), "group") + (3 if a.kind[i] == ABoard.Kind.RAINBOW else 0)
+				if rank > best:
+					best = rank
+					pick = i
+		if pick < 0:
+			break
+		var since_before := a.since
+		var fever_before := a.fever
+		var res: Dictionary = a.tap(pick)
+		taps += 1
+		max_combo = maxi(max_combo, int(res.get("combo", 0)))
+		fevered = fevered or bool(res.get("fever", false))
+		if fever_before > 0 and res["type"] == "exit" and not res.has("board_clear") and not res.has("refill") and a.since != since_before and a.state == ABoard.State.PLAYING:
+			waves_ok = false  # 狂熱時間不該累積掉落步數
+		while a.spawn_due():
+			a.spawn_row()
+	check(max_combo >= 2 and a.best_combo == max_combo, "無限模式：連續消除會連擊（最高 %d）" % max_combo)
+	check(fevered, "無限模式：連擊夠多會進入狂熱時間")
+	check(waves_ok, "狂熱時間不掉新排")
+	check(a.wave() == 1 + floori(a.rows / 10.0), "波次 = 每 10 排一波（第 %d 波）" % a.wave())

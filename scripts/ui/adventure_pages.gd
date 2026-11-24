@@ -1,6 +1,7 @@
 extends RefCounted
 ## 森林探險（爬塔）、季節祭典、背包與交易市集的畫面（2026-11-23）。由主選單建立：AdventurePages.new(menu)
 
+const EndlessBoard = preload("res://scripts/proto_a/a_endless_board.gd")
 const Ui = preload("res://scripts/ui/ui.gd")
 const Exp = preload("res://scripts/core/expedition.gd")
 const Festivals = preload("res://scripts/core/festivals.gd")
@@ -58,14 +59,18 @@ func show_expedition() -> void:
 	m._header(tr("森林探險"), m.show_main)
 	var week := Exp.week_of(today())
 	var best := int(ex.get("best", 0)) if String(ex.get("week", "")) == week else 0
+	var run: Dictionary = ex.get("run", {})
+	var idle := run.is_empty() or bool(run.get("over", false))
+	if idle and PageDeco.PixelUi.on():
+		_expedition_home(best, run)
+		return
 	m._content.add_child(Ui.label(tr("從山腳爬到山頂共 %d 層・本週最高第 %d 層") % [Exp.FLOORS, best], 22, Ui.DIM))
 	# 無限模式入口（2026-11-24）
 	var eb := Ui.button(tr("無限模式　方塊一直掉下來・本週最佳 %s 分") % Scoring.comma(_endless_week_best()), Vector2(0, 76), Ui.PALETTE[3])
 	eb.add_theme_font_size_override("font_size", 22)
 	eb.pressed.connect(show_endless)
 	m._content.add_child(eb)
-	var run: Dictionary = ex.get("run", {})
-	if run.is_empty() or bool(run.get("over", false)):
+	if idle:
 		if not run.is_empty():
 			var msg := tr("登頂成功！") if bool(run.get("won", false)) else tr("這一趟爬到第 %d 層") % int(run["floor"])
 			m._content.add_child(Ui.label(msg, 30, Ui.GOOD if bool(run.get("won", false)) else Ui.ACCENT))
@@ -74,14 +79,23 @@ func show_expedition() -> void:
 		rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		m._content.add_child(rules)
 		var can := Exp.can_start(st, today())
-		var go := Ui.button(tr("出發！（今天還能出發 %d 次）") % Exp.runs_left(st, today()) if can else tr("今天的 2 次都出發過了，明天再來"), Vector2(0, 100), Ui.ACCENT if can else Ui.PANEL)
+		var go := Ui.button(tr("出發！（今天還能出發 %d 次）") % Exp.runs_left(st, today()) if can else tr("今天的出發次數用完了，明天再來"), Vector2(0, 100), Ui.ACCENT if can else Ui.PANEL)
 		go.disabled = not can
 		go.pressed.connect(_start_run)
 		m._content.add_child(go)
 		return
 	# 進行中：狀態列＋這一層的岔路
-	var bar := Ui.label(tr("第 %d / %d 層　❤ %d　果子 %d") % [int(run["floor"]) + 1, Exp.FLOORS, int(run["lives"]), int(run["berries"])], 28, Ui.TEXT)
-	m._content.add_child(bar)
+	if PageDeco.PixelUi.on():
+		var chips := HBoxContainer.new()
+		chips.alignment = BoxContainer.ALIGNMENT_CENTER
+		chips.add_theme_constant_override("separation", 10)
+		chips.add_child(PageDeco.chip("tower", tr("第 %d / %d 層") % [int(run["floor"]) + 1, Exp.FLOORS]))
+		chips.add_child(PageDeco.chip("", "❤ %d" % int(run["lives"]), Color("#fbd9d5")))
+		chips.add_child(PageDeco.chip("", tr("果子 %d") % int(run["berries"]), Color("#e6f2d2")))
+		m._content.add_child(chips)
+	else:
+		var bar := Ui.label(tr("第 %d / %d 層　❤ %d　果子 %d") % [int(run["floor"]) + 1, Exp.FLOORS, int(run["lives"]), int(run["berries"])], 28, Ui.TEXT)
+		m._content.add_child(bar)
 	var mods_txt := _mods_text(run.get("mods", {}))
 	if mods_txt != "":
 		var ml := Ui.label(tr("下一關：%s") % mods_txt, 20, Ui.DANGER)
@@ -110,6 +124,47 @@ func show_expedition() -> void:
 	m._content.add_child(giveup)
 
 
+## 森林探險首頁（像素介面，2026-11-25 改版）：山的全景、這週紀錄、出發、玩法重點、無限模式入口
+func _expedition_home(best: int, run: Dictionary) -> void:
+	var st = SaveData.store
+	var list := _scroll_list()
+	list.add_child(PageDeco.mountain(best, Exp.FLOORS, load("res://scripts/ui/forest_pages.gd").my_look()))
+	if not run.is_empty():
+		var won := bool(run.get("won", false))
+		var msg := tr("登頂成功！") if won else tr("上一趟爬到第 %d 層") % int(run["floor"])
+		var rv := VBoxContainer.new()
+		rv.add_child(Ui.label(msg, 28, Ui.GOOD if won else Ui.ACCENT, HORIZONTAL_ALIGNMENT_LEFT))
+		var gl := Ui.label(tr("拿到 %d 金幣・素材：%s") % [int(run.get("gold", 0)), _got_text(run.get("got", {}))], 20, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+		gl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		rv.add_child(gl)
+		list.add_child(PageDeco.paper(rv))
+	var chips := HBoxContainer.new()
+	chips.alignment = BoxContainer.ALIGNMENT_CENTER
+	chips.add_theme_constant_override("separation", 10)
+	chips.add_child(PageDeco.chip("trophy", tr("本週最高 第 %d / %d 層") % [best, Exp.FLOORS]))
+	chips.add_child(PageDeco.chip("", tr("今天還能出發 %d 次") % Exp.runs_left(st, today()), Color("#e6f2d2")))
+	list.add_child(chips)
+	var lucky: bool = load("res://scripts/core/daily_bonus.gd").lucky(st, today())
+	var ll := Ui.label(tr("今日好運生效中：多出發 1 次！") if lucky else tr("完成今天的每日挑戰，可以多出發 1 次"), 20, Ui.GOOD if lucky else Ui.DIM)
+	list.add_child(ll)
+	var can := Exp.can_start(st, today())
+	var go := Ui.button(tr("出發！") if can else tr("今天的出發次數用完了，明天再來"), Vector2(0, 104), Ui.ACCENT if can else Ui.PANEL)
+	go.add_theme_font_size_override("font_size", 34 if can else 24)
+	go.disabled = not can
+	go.pressed.connect(_start_run)
+	list.add_child(go)
+	var tips := VBoxContainer.new()
+	tips.add_theme_constant_override("separation", 4)
+	for line in [tr("每層選一條路：步道、營地、小販、事件、寶箱、小遊戲"), tr("生命 3 條，解謎失敗扣 1 條；不想解謎可以繞開"), tr("第 5、10 層有頭目，第 15 層是山神"), tr("過關拿果子和稀有素材，素材放進背包、可以交易")]:
+		var tl := Ui.label("・" + String(line), 20, PageDeco.PixelUi.INK, HORIZONTAL_ALIGNMENT_LEFT)
+		tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		tips.add_child(tl)
+	list.add_child(PageDeco.banner(tr("怎麼玩"), "book"))
+	list.add_child(PageDeco.paper(tips))
+	list.add_child(PageDeco.banner(tr("無限模式"), "blocks", tr("本週：%s") % tr(String(EndlessBoard.twist_of(endless_week())["name"]))))
+	list.add_child(PageDeco.node_card("game", tr("方塊一直掉下來，撐越久分數越高"), tr("本週最佳 %s 分・連擊、狂熱時間、每週不同玩法") % Scoring.comma(_endless_week_best()), Ui.PALETTE[3], show_endless))
+
+
 ## 無限模式用的週代號（UTC 日期的那一週，全世界同一週拿到同樣的方塊）
 func endless_week() -> String:
 	return Exp.week_of(load("res://scripts/core/dates.gd").today_utc())
@@ -129,6 +184,17 @@ func show_endless() -> void:
 	var e: Dictionary = SaveData.store.data["endless"]
 	m._content.add_child(Ui.label(tr("本週最佳 %s 分") % Scoring.comma(_endless_week_best()), 34, Ui.ACCENT))
 	m._content.add_child(Ui.label(tr("歷史最佳 %s 分・玩了 %d 局") % [Scoring.comma(int(e.get("best", 0))), int(e.get("games", 0))], 24, Ui.DIM))
+	# 2026-11-25：本週玩法＋連擊、狂熱、波次的說明
+	var tw: Dictionary = EndlessBoard.twist_of(endless_week())
+	var tv := VBoxContainer.new()
+	tv.add_child(Ui.label(tr("本週玩法：%s") % tr(String(tw["name"])), 28, Ui.ACCENT, HORIZONTAL_ALIGNMENT_LEFT))
+	var td := Ui.label(tr(String(tw["desc"])), 20, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+	td.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tv.add_child(td)
+	m._content.add_child(PageDeco.paper(tv, Color("#fde7cf")))
+	var fun := Ui.label(tr("連擊：連續消除分數一路翻倍（最多 ×5）\n狂熱時間：連擊 %d 次後，%d 步不掉新排、分數 ×2\n波次：每撐過 %d 排 +%d 分") % [3 if tw["id"] == "fever" else EndlessBoard.FEVER_AT, EndlessBoard.FEVER_LEN, EndlessBoard.WAVE_ROWS, EndlessBoard.WAVE_BONUS], 20, Ui.GOOD)
+	fun.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	m._content.add_child(fun)
 	var rules := Ui.label(tr("方塊會一直從上面掉下來：每滑出幾塊就掉一排，越後面掉得越快、顏色越多，還會出現炸彈和變色龍。有一列堆滿、暫存區滿了、或愛心用完就結束。\n滑出一塊 1 分、消一組 10 分、盤面和暫存區都清空 50 分。同一週所有人遇到的方塊都一樣，看誰撐得最久！"), 22, Ui.TEXT)
 	rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	m._content.add_child(rules)
@@ -221,6 +287,8 @@ func _node_button(node: Dictionary) -> Control:
 			var g: Dictionary = Exp.GAMES[String(node.get("game", "fish"))]
 			desc = tr(String(g["name"])) + "・" + tr(String(g["desc"]))
 	var col: Color = {"level": Ui.PALETTE[2], "boss": Ui.DANGER, "camp": Ui.GOOD, "shop": Color("#e8b84a"), "event": Ui.PALETTE[3], "chest": Color("#c9a227"), "game": Ui.PALETTE[4 % Ui.PALETTE.size()]}.get(t, Ui.PANEL)
+	if PageDeco.PixelUi.on():  # 2026-11-25：像素介面的岔路是卡片（圖示＋名稱＋說明）
+		return PageDeco.node_card(t, tr(String(Exp.NODE_NAMES[t])), desc, col, _pick_node.bind(node))
 	var b := Ui.button("%s　%s" % [tr(String(Exp.NODE_NAMES[t])), desc], Vector2(0, 90), col)
 	b.add_theme_font_size_override("font_size", 24)
 	b.pressed.connect(_pick_node.bind(node))

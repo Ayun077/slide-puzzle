@@ -14,6 +14,7 @@ const EndlessBoard = preload("res://scripts/proto_a/a_endless_board.gd")
 const PSolver = preload("res://scripts/proto_a/a_push_solver.gd")
 const Daily = preload("res://scripts/core/daily.gd")
 const Scoring = preload("res://scripts/core/scoring.gd")
+const DailyBonus = preload("res://scripts/core/daily_bonus.gd")
 const LB = preload("res://scripts/core/leaderboard_service.gd")
 const ABoardView = preload("res://scripts/ui/a_board_view.gd")
 const StarRow = preload("res://scripts/ui/star_row.gd")
@@ -314,7 +315,7 @@ func start() -> void:
 	_flash_slots = []
 	_show_intro()
 	if is_endless:
-		_title.text = tr("無限模式")
+		_title.text = tr("無限模式") + "・" + tr(String(eboard.twist.get("name", "")))
 	elif is_tower:
 		_apply_relics()
 		if Session.tower.has("data"):
@@ -433,7 +434,9 @@ static func _fmt_ms(ms: int) -> String:
 ## 資訊列：剩餘方塊、暫存區、用時（＋主線／推動模式的今日剩餘次數）
 func _info_text() -> String:
 	if is_endless:
-		return tr("分數 %d　·　消了 %d 組　·　再 %d 步掉下一排　·　最高 %d / %d") % [eboard.score, eboard.triples, maxi(0, eboard.interval() - eboard.since), eboard.tallest(), EndlessBoard.H]
+		if eboard.fever > 0:
+			return tr("分數 %d　·　狂熱中！再 %d 步・分數 ×2　·　最高 %d / %d") % [eboard.score, eboard.fever, eboard.tallest(), EndlessBoard.H]
+		return tr("分數 %d　·　第 %d 波　·　連擊 %d　·　再 %d 步掉下一排　·　最高 %d / %d") % [eboard.score, eboard.wave(), eboard.combo, maxi(0, eboard.interval() - eboard.since), eboard.tallest(), EndlessBoard.H]
 	var txt := tr("剩餘方塊 %d　·　暫存區 %d / %d　·　用時 %s") % [board.remaining(), _shown_buffer.size(), board.capacity, _fmt_ms(_elapsed())]
 	if not is_daily and not is_custom and not is_night and not is_tower and not is_fest:
 		txt += tr("　·　今日剩 %d 次") % maxi(0, SaveData.attempts_left(proto, level_no))
@@ -506,8 +509,22 @@ func _on_tap(i: int) -> void:
 					Ui.toast(self, tr("清空盤面！+50 分"), 1.4)
 				if int(res.get("unstuck", -1)) >= 0:
 					Ui.toast(self, tr("沒有路可走了，最上面的方塊轉成朝上"), 1.6)
+				# 2026-11-25：連擊、狂熱、拆炸彈、波次都跳出大字
+				if bool(res.get("fever", false)):
+					_pop(tr("狂熱時間！%d 步不掉新排、分數 ×2") % EndlessBoard.FEVER_LEN, Color("#ff7a59"))
+					Sfx.play("star")
+				elif int(res.get("combo", 0)) >= 2:
+					_pop(tr("連擊 ×%d！") % int(res["combo"]), Color("#ffd24a"))
+					Sfx.play("star", 1.0 + 0.08 * mini(int(res["combo"]), 6))
+				if bool(res.get("defused", false)):
+					_pop(tr("拆掉炸彈 +%d") % EndlessBoard.DEFUSE_BONUS, Color("#9ad16b"))
+				if bool(res.get("fever_end", false)):
+					_pop(tr("狂熱結束"), Color("#e8e0d0"))
 				while eboard.spawn_due():
 					await _anim_drop(eboard.spawn_row())
+					if eboard.wave_up:
+						eboard.wave_up = false
+						_pop(tr("第 %d 波！撐過一波 +%d 分") % [eboard.wave(), EndlessBoard.WAVE_BONUS], Color("#7fd3ff"))
 	_refresh()
 	_check_end()
 
@@ -943,6 +960,13 @@ func _daily_win() -> void:
 		lines.append(tr("+%d 金幣") % dc)
 		if rec["reward"]:
 			lines.append(tr("連續 %d 天獎勵：撤銷、提示、暫存 +1 各 1 個！") % rec["streak"])
+		# 2026-11-25：今日好運＋月曆集章（讓每日挑戰有非玩不可的理由）
+		var got_stamps: Array = DailyBonus.on_complete(SaveData.store, date, SaveData.today())
+		SaveData.save_data()
+		lines.append(tr("今日好運：森林探險多出發 %d 次、釣魚多 %d 竿") % [DailyBonus.LUCK_EXP, DailyBonus.LUCK_FISH])
+		lines.append(tr("本月集章 %d 個") % DailyBonus.stamps(SaveData.store, date))
+		for gs in got_stamps:
+			lines.append(tr("集滿 %d 個章：%s") % [int(gs[0]), DailyBonus.reward_text(gs[1])])
 	else:
 		var best := SaveData.store.daily_record(date)
 		lines.append(tr("練習：%s 分（%s）") % [Scoring.comma(score), Daily.describe(score)])
@@ -1130,6 +1154,7 @@ func _endless_over() -> void:
 	Leaderboard.submit(LB.ENDLESS, eboard.score, week)
 	var why: String = {"full": tr("有一列堆滿了"), "buffer": tr("暫存區滿了"), "hearts": tr("愛心用完了"), "bomb": tr("炸彈爆炸了"), "leftover": tr("暫存區還有方塊沒消掉")}.get(board.lose_reason, "")
 	var body := tr("%s 分（消了 %d 組、撐過 %d 排）") % [Scoring.comma(eboard.score), eboard.triples, eboard.rows]
+	body += "\n" + tr("到第 %d 波・最高連擊 %d") % [eboard.wave(), eboard.best_combo]
 	body += "\n" + (tr("本週新紀錄！") if new_best else tr("本週最佳 %s 分") % Scoring.comma(int(e["week_best"])))
 	body += tr("・歷史最佳 %s 分") % Scoring.comma(int(e["best"]))
 	if gold > 0:
@@ -1164,3 +1189,30 @@ func _to_menu() -> void:
 	else:
 		Session.open_select = proto
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+
+
+var _pops := 0  # 畫面上同時有幾個大字（往下錯開）
+
+
+## 畫面中間跳出大字（彈出放大 → 往上飄、淡出）
+func _pop(text: String, col: Color) -> void:
+	var l := Ui.label(text, 46, col)
+	l.add_theme_color_override("font_outline_color", Color("#3a2414"))
+	l.add_theme_constant_override("outline_size", 12)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.z_index = 50
+	add_child(l)
+	var ms := l.get_combined_minimum_size()
+	l.size = ms
+	l.position = Vector2((size.x - ms.x) * 0.5, size.y * 0.32 + _pops * 64.0)
+	l.pivot_offset = ms * 0.5
+	l.scale = Vector2(0.3, 0.3)
+	_pops += 1
+	var tw := l.create_tween()
+	tw.tween_property(l, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(0.55)
+	tw.tween_property(l, "position:y", l.position.y - 70.0, 0.45)
+	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.45)
+	tw.tween_callback(func():
+		_pops = maxi(0, _pops - 1)
+		l.queue_free())

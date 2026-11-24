@@ -773,6 +773,7 @@ func show_daily() -> void:
 	play.disabled = left <= 0
 	play.pressed.connect(_start_daily)
 	box.add_child(play)
+	box.add_child(_daily_perks(today))
 	var coin_l := Ui.label(tr("獎牌（看第一次完成的成績）：金牌 3900 分以上 300 金幣・銀牌 3800 分以上 200 金幣・銅牌 3500 分以上 100 金幣，月曆上會蓋上獎牌"), 21, Ui.GOOD)
 	coin_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # 沒換行會把整頁撐寬（2026-11-23 破圖）
 	box.add_child(coin_l)
@@ -790,6 +791,49 @@ func show_daily() -> void:
 
 
 const SaveStore_STREAK_EVERY := 7
+const DailyBonus = preload("res://scripts/core/daily_bonus.gd")
+
+
+## 每日挑戰的好處卡片（2026-11-25）：今日好運＋本月集章卡（20 格，5／10／15／20 格有獎勵）
+func _daily_perks(today: String) -> Control:
+	var st = SaveData.store
+	var done := not st.daily_record(today).is_empty()
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	var head := tr("今日好運已生效！") if done else tr("完成今天的挑戰（成績不限）就能拿到：")
+	v.add_child(Ui.label(head, 26, Ui.GOOD if done else Ui.ACCENT, HORIZONTAL_ALIGNMENT_LEFT))
+	var luck := Ui.label(tr("今日好運：森林探險多出發 %d 次、釣魚多 %d 竿") % [DailyBonus.LUCK_EXP, DailyBonus.LUCK_FISH], 21, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+	luck.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(luck)
+	var n := DailyBonus.stamps(st, today)
+	var claimed: Array = DailyBonus.claimed(st, today)
+	v.add_child(Ui.label(tr("本月集章 %d / %d") % [mini(n, 20), 20], 24, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+	# 集章卡：兩排各 10 格，蓋過的是紅色印章，有獎勵的格子是金框
+	var card := Control.new()
+	card.custom_minimum_size = Vector2(0, 116)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.draw.connect(func():
+		var gap := 6.0
+		var cw := (card.size.x - gap * 9.0) / 10.0
+		var sz := minf(cw, 52.0)
+		var ox := (card.size.x - (sz * 10.0 + gap * 9.0)) * 0.5
+		for k in 20:
+			var r := Rect2(ox + (k % 10) * (sz + gap), floorf(k / 10.0) * (sz + gap), sz, sz)
+			var milestone := (k + 1) % 5 == 0
+			card.draw_rect(r, Color("#fff8ec"))
+			card.draw_rect(r, Color("#e0b050") if milestone else Color("#d8c8a8"), false, 4.0 if milestone else 2.0)
+			if k < n:
+				card.draw_circle(r.get_center(), sz * 0.36, Color("#d9534f"))
+				card.draw_circle(r.get_center(), sz * 0.26, Color("#e87470"))
+			if milestone:
+				var fs := int(sz * 0.42)
+				card.draw_string(Ui.font(), Vector2(r.position.x, r.get_center().y + fs * 0.36), str(k + 1), HORIZONTAL_ALIGNMENT_CENTER, sz, fs, Color.WHITE if k < n else Color("#b08a3a")))
+	v.add_child(card)
+	for s in DailyBonus.STAMPS:
+		var got := int(s[0]) in claimed
+		var txt := ("✓ " if got else "") + tr("集滿 %d 個章：%s") % [int(s[0]), DailyBonus.reward_text(s[1])]
+		v.add_child(Ui.label(txt, 20, Ui.GOOD if got else Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT))
+	return load("res://scripts/ui/page_deco.gd").paper(v, Color("#fdf3e0"))
 
 
 ## 本月月曆（UTC），完成的日子打勾
@@ -1185,11 +1229,12 @@ func _daily_card(bg: Color = Color("#fff3dc"), edge: Color = Ui.ACCENT) -> Contr
 		# 像素介面：拿掉口號，只留標題、分數、剩幾次、連續天數
 		lines = [[lines[0][0], 36, Ui.TEXT]]
 		lines.append([tr("今日規則：%s") % tr(String(Daily.rule_of(Dates.today_utc())["name"])), 22, Ui.ACCENT])
+		# 最多 4 行（含標題），不然會超出方塊（2026-11-25 完成後跑版）
 		if not rec.is_empty():
-			lines.append([tr("今天 %s 分") % _comma(int(rec["score"])), 22, Ui.GOOD])
-		lines.append([tr("今天剩 ") + "●".repeat(left) + "○".repeat(SaveData.DAILY_TRIES - left), 22, Ui.ACCENT])
-		if streak > 0:
-			lines.append([tr("連續 %d 天") % streak, 22, Ui.DIM])
+			lines.append([tr("今天 %s 分・連續 %d 天") % [_comma(int(rec["score"])), maxi(1, streak)], 22, Ui.GOOD])
+		else:
+			lines.append([tr("完成送今日好運：探險 +1、釣魚 +2"), 20, Ui.GOOD])
+			lines.append([tr("今天剩 ") + "●".repeat(left) + "○".repeat(SaveData.DAILY_TRIES - left), 22, Ui.ACCENT])
 	for ln in lines:
 		var l := Ui.label(ln[0], ln[1] if ln[1] > 30 else 20, ln[2], HORIZONTAL_ALIGNMENT_LEFT)
 		l.clip_text = true

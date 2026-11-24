@@ -40,7 +40,9 @@ static func state(store, date: String) -> Dictionary:
 
 
 static func left(store, date: String) -> int:
-	return PER_DAY - int(state(store, date)["count"])
+	var DB = load("res://scripts/core/daily_bonus.gd")
+	var per: int = PER_DAY + (int(DB.LUCK_FISH) if DB.lucky(store, date) else 0)  # 完成每日挑戰：今日好運多 2 竿（2026-11-25）
+	return per - int(state(store, date)["count"])
 
 
 static func rng(date: String, n: int) -> RandomNumberGenerator:

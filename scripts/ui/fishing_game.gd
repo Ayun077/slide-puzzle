@@ -47,6 +47,7 @@ func _ready() -> void:
 	_scene = Control.new()
 	_scene.custom_minimum_size = Vector2(0, 420)
 	_scene.draw.connect(_draw_scene)
+	_scene.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST  # 釣到的魚用像素圖
 	v.add_child(_scene)
 	_msg = Ui.label(tr("等浮標沉下去……"), 28, Ui.DIM)
 	_msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -170,8 +171,11 @@ func _draw_scene() -> void:
 		bob.y += sin(_t * 3.0) * 4.0
 	elif _state == "bite":
 		bob.y += 18 + sin(_bite_t * 30.0) * 6.0
+	var hooked := _state == "done" and _caught != ""
+	if hooked:
+		bob = _hook_point(Vector2(w * 0.5, h * 0.55 + sin(_t * 4.0) * 4.0))  # 釣到了：線接在魚嘴（靴子、寶箱接在上緣）
 	c.draw_line(tip, bob, Color(1, 1, 1, 0.8), 2, true)
-	if _state != "done" or _caught == "":
+	if not hooked:
 		c.draw_circle(bob, 13, Color("#e5484d"), true, -1.0, true)
 		c.draw_circle(bob + Vector2(0, -6), 7, Color("#fffaf0"), true, -1.0, true)
 	if _state == "bite":
@@ -188,7 +192,14 @@ func _draw_scene() -> void:
 		c.draw_line(Vector2(mx, bar.position.y - 10), Vector2(mx, bar.end.y + 10), Ui.DANGER, 6, true)
 	# 釣到的東西
 	if _state == "done" and _caught != "":
-		var fc := Vector2(w * 0.5, h * 0.55)
+		var fc := Vector2(w * 0.5, h * 0.55 + sin(_t * 4.0) * 4.0)
+		if PixelItems.has(_caught):
+			# 2026-11-25：釣到的魚改成像素圖（和背包的小圖同一張），魚頭朝左、咬著釣線
+			var flip := _caught != "boot"
+			c.draw_set_transform(fc, 0.0, Vector2(-1, 1) if flip else Vector2.ONE)
+			c.draw_texture_rect(PixelItems.texture(_caught, false), Rect2(-Vector2(18, 18) * CATCH_PX * 0.5, Vector2(18, 18) * CATCH_PX), false)
+			c.draw_set_transform(Vector2.ZERO)
+			return
 		var col: Color = {"minnow": Color("#a0a8b3"), "salmon": Color("#f08a6a"), "trout": Color("#8dbf5a"), "carp": Color("#c98a45"), "goldfish": Color("#f2b13a"), "boot": Color("#6e4529"), "rare": Color("#9b6bd6")}.get(_caught, Color("#a0a8b3"))
 		if _caught == "boot":
 			c.draw_rect(Rect2(fc + Vector2(-20, -50), Vector2(40, 60)), col)
@@ -208,3 +219,30 @@ func _draw_scene() -> void:
 			AADraw.poly(c,pts, col)
 			AADraw.poly(c,PackedVector2Array([fc + Vector2(60, 0), fc + Vector2(100, -32), fc + Vector2(100, 32)]), col)
 			c.draw_circle(fc + Vector2(-42, -8), 7, Color("#3a2a1a"), true, -1.0, true)
+
+
+const PixelItems = preload("res://scripts/ui/pixel_items.gd")
+const CATCH_PX := 11.0  # 釣到的東西放大倍數（18 格 × 11 ≈ 200 像素）
+
+
+## 釣線要接的位置：魚 = 嘴巴（像素圖最右邊那一格，畫的時候左右翻轉所以在左邊）；靴子、寶箱 = 上緣中間
+func _hook_point(fc: Vector2) -> Vector2:
+	if not PixelItems.has(_caught):
+		return fc + Vector2(0, -36)
+	var img: Image = PixelItems.texture(_caught, false).get_image()
+	var half := 18.0 * CATCH_PX * 0.5
+	if _caught == "boot":
+		for y in 18:
+			for x in 18:
+				if img.get_pixel(x, y).a > 0.5:
+					return fc + Vector2(-half + (x + 0.5) * CATCH_PX, -half + y * CATCH_PX)
+		return fc
+	for x in range(17, -1, -1):
+		var ys := []
+		for y in 18:
+			if img.get_pixel(x, y).a > 0.5:
+				ys.append(y)
+		if not ys.is_empty():
+			var my := float(ys[floori(ys.size() / 2.0)]) + 0.5
+			return fc + Vector2(half - (x + 1) * CATCH_PX, -half + my * CATCH_PX)
+	return fc

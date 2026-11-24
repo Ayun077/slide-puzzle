@@ -43,7 +43,15 @@ func show() -> void:
 	top.add_child(t)
 	top.add_child(m._coin_badge())
 	m._content.add_child(top)
-	m._content.add_child(_tab_bar())
+	if PixelUi.on():  # 2026-11-25：像素介面像一間店：紅白遮雨棚＋木頭貨架上的分類牌
+		m._content.add_child(load("res://scripts/ui/page_deco.gd").awning(56))
+		var shelf := PanelContainer.new()
+		shelf.add_theme_stylebox_override("panel", PixelUi.box(PixelUi.WOOD, "wood", 1))
+		shelf.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		shelf.add_child(_tab_bar())
+		m._content.add_child(shelf)
+	else:
+		m._content.add_child(_tab_bar())
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -153,9 +161,13 @@ func _section(title: String, sub: String = "") -> void:
 
 func _card(color: Color = Ui.PANEL) -> PanelContainer:
 	var c := PanelContainer.new()
-	var cs := Ui.card_style(color, 22)
-	cs.set_content_margin_all(16)
-	c.add_theme_stylebox_override("panel", cs)
+	if PixelUi.on():  # 像素介面：紙卡片（顏色跟著商品）
+		c.add_theme_stylebox_override("panel", PixelUi.box(PixelUi.PAPER if color == Ui.PANEL else color.lerp(PixelUi.PAPER, 0.35), "paper"))
+		c.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	else:
+		var cs := Ui.card_style(color, 22)
+		cs.set_content_margin_all(16)
+		c.add_theme_stylebox_override("panel", cs)
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return c
 

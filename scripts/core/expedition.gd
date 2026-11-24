@@ -101,9 +101,11 @@ static func state(store) -> Dictionary:
 ## 今天還能出發幾次（2026-11-23 改成每天 2 次）
 static func runs_left(store, date: String) -> int:
 	var st := state(store)
+	var DB = load("res://scripts/core/daily_bonus.gd")
+	var per: int = RUNS_PER_DAY + (int(DB.LUCK_EXP) if DB.lucky(store, date) else 0)  # 完成每日挑戰：今日好運多 1 次（2026-11-25）
 	if String(st.get("date", "")) != date:
-		return RUNS_PER_DAY
-	return maxi(0, RUNS_PER_DAY - maxi(1, int(st.get("count", 1))))
+		return per
+	return maxi(0, per - maxi(1, int(st.get("count", 1))))
 
 
 static func can_start(store, date: String) -> bool:

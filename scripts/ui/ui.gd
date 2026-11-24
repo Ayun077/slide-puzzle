@@ -227,23 +227,43 @@ static func center_group(box: Control, row: HBoxContainer, text_col: VBoxContain
 		var room := box.size.x - row.offset_left + row.offset_right
 		if room < 1.0:
 			return  # 還沒排版
-		# 量文字原本的寬度（不受裁切影響），加上其他圖示與間距
-		var text_w := 0.0
-		for l in text_col.get_children():
-			if l is Label:
-				var f: Font = l.get_theme_font("font")
-				text_w = maxf(text_w, ceilf(f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x) + 2.0)
-		var need := text_w
+		# 其他圖示與間距
+		var others := 0.0
 		var sep := row.get_theme_constant("separation")
 		for ch in row.get_children():
 			if ch != text_col and ch is Control and ch.visible:
-				need += ch.get_combined_minimum_size().x + sep
-		var fits := need <= room
+				others += ch.get_combined_minimum_size().x + sep
+		# 文字放不下時先縮小字級（最多小 FIT_SHRINK），還是放不下才裁切（2026-11-25 英文、西班牙文標題太長）
+		var shrink := 0
+		var text_w := _group_text_width(text_col, shrink)
+		while others + text_w > room and shrink < FIT_SHRINK:
+			shrink += 2
+			text_w = _group_text_width(text_col, shrink)
+		for l in text_col.get_children():
+			if l is Label:
+				l.add_theme_font_size_override("font_size", int(l.get_meta("base_fs")) - shrink)
+		var fits := others + text_w <= room
 		text_col.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if fits else Control.SIZE_EXPAND_FILL
 		text_col.custom_minimum_size.x = text_w if fits else 0.0  # 有些標籤設了省略號，最小寬度是 0，要明確給寬度
 		for l in text_col.get_children():
 			if l is Label:
 				l.clip_text = not fits)
+
+
+const FIT_SHRINK := 8
+
+
+## 一組標籤裡最寬的那行（字級各自縮小 shrink），量原本文字不受裁切影響
+static func _group_text_width(text_col: VBoxContainer, shrink: int) -> float:
+	var w := 0.0
+	for l in text_col.get_children():
+		if l is Label:
+			if not l.has_meta("base_fs"):
+				l.set_meta("base_fs", l.get_theme_font_size("font_size"))
+			var f: Font = l.get_theme_font("font")
+			var fs: int = int(l.get_meta("base_fs")) - shrink
+			w = maxf(w, ceilf(f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x) + 2.0)
+	return w
 
 
 ## 紙卡片（奶油底、細邊線、柔和陰影）
