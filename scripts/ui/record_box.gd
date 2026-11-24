@@ -23,15 +23,41 @@ func open() -> Control:
 	var cur := Records.current(st)
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 8)
-	list.add_child(_row("", cur == ""))
+	var playing_card: Control = _row("", cur == "")
+	list.add_child(playing_card)
 	for r in Records.all():
-		list.add_child(_row(String(r["id"]), cur == String(r["id"])))
+		var card := _row(String(r["id"]), cur == String(r["id"]))
+		if cur == String(r["id"]):
+			playing_card = card
+		list.add_child(card)
+	# 唱片一多整個視窗會比螢幕高、「關閉」被擠到畫面外（2026-11-25）：清單改成可以捲動的固定高度
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var vh := _parent.get_viewport_rect().size.y
+	scroll.custom_minimum_size = Vector2(580, maxf(360.0, vh - 560.0))
+	scroll.add_child(list)
 	var got: Array = Records.owned(st)
 	_root = Ui.overlay(_parent, tr("音樂盒"), tr("已收集 %d / %d 張唱片。選一張，主頁和小木屋就會播這首") % [got.size(), Records.all().size()],
-		Ui.ACCENT, [[tr("關閉"), close]], list)
+		Ui.ACCENT, [[tr("關閉"), close]], scroll)
 	_root.set_meta("record_box", self)  # 視窗還在時留住這個物件（按鈕連到這裡的方法）
+	# 點視窗外面（暗色背景）也能關
+	var center := _root.get_child(0) as Control
+	center.mouse_filter = Control.MOUSE_FILTER_PASS
+	(center.get_child(0) as Control).mouse_filter = Control.MOUSE_FILTER_STOP  # 卡片本身擋住，點卡片上的空白不會關
+	_root.gui_input.connect(_on_backdrop_input)
+	# 捲到正在播的那張（等排版好）
+	_root.get_tree().create_timer(0.05).timeout.connect(func():
+		if is_instance_valid(scroll) and is_instance_valid(playing_card):
+			scroll.ensure_control_visible(playing_card))
 	Records.clear_new(st)
 	return _root
+
+
+func _on_backdrop_input(ev: InputEvent) -> void:
+	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+		close()
+	elif ev is InputEventScreenTouch and ev.pressed:
+		close()
 
 
 func close() -> void:
