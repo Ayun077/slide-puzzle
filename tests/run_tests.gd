@@ -77,6 +77,7 @@ func _init() -> void:
 	_run("森林探險改版：岔路、頭目規則、生成關卡、事件取捨、小遊戲", _test_expedition_v2)
 	_run("無限模式：同一週方塊相同、掉落、堆滿結束", _test_endless)
 	_run("過關要清空暫存區、每日今日規則、家具套組花色、關卡快取", _test_rules_1125)
+	_run("雲端存檔與 Google 帳號（模擬）", _test_cloud_1125)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
@@ -1526,23 +1527,28 @@ func _test_records() -> void:
 	const FE = preload("res://scripts/core/festivals.gd")
 	const F = preload("res://scripts/core/fishing.gd")
 	var s := SaveStore.new()
-	# 目錄：5 張、各有曲子與稀有度，取得管道涵蓋預設／商店／釣魚／探險／祭典
+	# 目錄：15 張（2026-11-25 從 5 張加到 15 張）、各有曲子與稀有度，取得管道涵蓋預設／商店／釣魚／探險／祭典／山頂／貼紙
 	var srcs := {}
 	var tunes := {}
-	var ok := REC.all().size() == 5
+	var ok := REC.all().size() == 15
 	for r in REC.all():
 		var id := String(r["id"])
 		srcs[String(r["src"])] = true
 		tunes[String(r["tune"])] = true
 		ok = ok and P.kind_of(id) == "record" and int(r["rarity"]) >= 0 and int(r["rarity"]) < MK.RARITY_NAMES.size()
 		ok = ok and COL.rarity("record", id) == int(r["rarity"]) and COL.kind_of(id) == "record" and REC.source_of(id) != ""
-	check(ok and tunes.size() == 5, "5 張唱片、5 首不同的曲子，稀有度沿用市集分級")
-	check(srcs.size() == 5 and srcs.has("default") and srcs.has("shop") and srcs.has("fish") and srcs.has("expedition") and srcs.has("festival"), "取得管道：預設、商店、釣魚、森林探險、祭典")
+	check(ok and REC.all().size() == 15 and tunes.size() == 15, "15 張唱片、15 首不同的曲子，稀有度沿用市集分級")
+	check(srcs.size() == 7 and srcs.has("default") and srcs.has("shop") and srcs.has("fish") and srcs.has("expedition") and srcs.has("festival") and srcs.has("summit") and srcs.has("stickers"), "取得管道：預設、商店、釣魚、森林探險、祭典、山頂、集滿貼紙")
+	var tunes_ok := true
+	var sfx_src := FileAccess.get_file_as_string("res://scripts/autoload/Sfx.gd")  # 測試裡沒有 autoload，讀原始碼檢查
+	for tn in tunes:
+		tunes_ok = tunes_ok and sfx_src.contains('"%s": {"bpm"' % tn)
+	check(tunes_ok, "每張唱片的合成小曲都寫在 Sfx.TUNES")
 	check(REC.owned(s) == ["rec_lullaby"] and REC.current(s) == "", "新存檔送一張搖籃曲，預設播原本的音樂")
 	var in_col := false
 	for g in COL.groups():
 		if String(g["kind"]) == "record":
-			in_col = g["ids"].size() == 5
+			in_col = g["ids"].size() == REC.all().size()
 	check(in_col and COL.has(s, "record", "rec_lullaby") and not COL.has(s, "record", "rec_festival"), "唱片列進物品圖鑑")
 	check(P.restore(s) == 0, "預設唱片不算恢復購買的項目")
 	# 商店：只有商店唱片能用金幣買；其他只能用各自的方式拿到
@@ -1570,6 +1576,17 @@ func _test_records() -> void:
 	var path := "user://test_records.json"
 	s.save_to(path)
 	check(REC.has(s, "rec_summit") and REC.sync(s).is_empty(), "探險爬到第 10 層，存檔時送「山頂的風」（只送一次）")
+	check(not REC.has(s, "rec_peak"), "還沒爬到山頂不送「雲上的山頂」")
+	s.data["expedition"]["best"] = REC.SUMMIT_FLOOR
+	check(REC.sync(s) == ["rec_peak"], "爬到第 15 層山頂送「雲上的山頂」")
+	s.data["stickers"] = []
+	var ach_list: Array = load("res://scripts/core/achievements.gd").LIST
+	for k in ach_list.size() - 1:
+		s.data["stickers"].append(String(ach_list[k]["id"]))
+	check(REC.sync(s).is_empty() and not REC.has(s, "rec_aurora"), "貼紙差一張沒集滿不送「極光」")
+	s.data["stickers"].append(String(ach_list[ach_list.size() - 1]["id"]))
+	check(REC.sync(s) == ["rec_aurora"], "集滿全部貼紙送傳說唱片「極光」")
+	s.save_to(path)  # 下面的存檔往返要比對最新的收藏
 	# 釣魚：稀有獎勵裡抽得到「雨滴」，不會擺進家具
 	var s2 := SaveStore.new()
 	var fished := false
@@ -1578,7 +1595,8 @@ func _test_records() -> void:
 		while F.left(s2, dd) > 0:
 			var got := F.cast(s2, dd, true)
 			fished = fished or String(got.get("record", "")) == "rec_raindrop"
-	check(fished and REC.has(s2, "rec_raindrop") and not "rec_raindrop" in s2.data["cabin"] and REC.fish_pool(s2).is_empty(), "釣魚釣得到「雨滴」唱片，釣到後不再出現")
+	var fish_recs := REC.has(s2, "rec_raindrop") and REC.has(s2, "rec_firefly") and REC.has(s2, "rec_starry")
+	check(fished and fish_recs and not "rec_raindrop" in s2.data["cabin"] and REC.fish_pool(s2).is_empty(), "釣魚釣得到「雨滴」「螢火蟲」「星空下」唱片，釣到後不再出現")
 	# 存檔往返：唱片與選擇都保留
 	var s3 := SaveStore.new()
 	check(s3.load_from(path) and REC.owned(s3) == REC.owned(s) and REC.current(s3) == "rec_lullaby", "存檔讀回來：唱片收藏與音樂盒的選擇都在")
@@ -1890,3 +1908,38 @@ func _test_rules_1125() -> void:
 	var l1 := LevelLib.load_level("a", 1)
 	l1["blocks"] = []
 	check(not LevelLib.load_level("a", 1)["blocks"].is_empty(), "關卡快取回傳複本，呼叫端改了不會弄壞快取")
+
+
+## 2026-11-25：綁定 Google 帳號、雲端存檔（電腦上用模擬帳號）
+func _test_cloud_1125() -> void:
+	var CS = load("res://scripts/core/cloud_save.gd")
+	var MA = load("res://scripts/core/mock_account.gd")
+	var a := SaveStore.new()
+	a.mark_cleared("a", 1, 3)
+	a.mark_cleared("a", 2, 3)
+	a.record_score("a", 1, 900)
+	a.add_gold(1234)
+	var text: String = CS.pack(a, 1700000000)
+	var u: Dictionary = CS.unpack(text)
+	check(u["ok"] and int(u["summary"]["cleared"]) == 2 and int(u["summary"]["score"]) == 900 and int(u["summary"]["gold"]) == a.gold() and int(u["summary"]["saved_at"]) == 1700000000, "打包雲端存檔：摘要記下過關數、總分、金幣、時間")
+	check(not CS.unpack("")["ok"] and not CS.unpack("亂碼")["ok"] and not CS.unpack("{}")["ok"], "壞掉或空的雲端存檔不能讀")
+	var b := SaveStore.new()
+	check(CS.ahead(CS.summary(b), u["summary"]) == "cloud" and CS.ahead(u["summary"], CS.summary(b)) == "local" and CS.ahead(u["summary"], u["summary"]) == "same", "比較進度：過關多的那邊比較新")
+	check(CS.restore(b, text) and b.is_cleared("a", 2) and b.gold() == a.gold(), "讀回雲端存檔：進度和金幣都回來")
+	var before := b.to_json()
+	check(not CS.restore(b, "壞掉") and b.to_json() == before, "讀回失敗時本機存檔不變")
+	var st := "user://test_mock_account.cfg"
+	var cl := "user://test_mock_cloud.json"
+	for f in [st, cl]:
+		if FileAccess.file_exists(f):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+	var acc = MA.new(st, cl)
+	check(acc.is_available() and not acc.is_signed_in() and not acc.save_cloud(text) and acc.load_cloud() == "", "沒綁定前不能上傳、讀不到雲端")
+	check(acc.sign_in() and acc.is_signed_in() and acc.player_name() != "", "模擬帳號綁定成功")
+	check(acc.load_cloud() == "" and acc.save_cloud(text) and acc.load_cloud() == text, "綁定後上傳、讀回同一份")
+	var acc2 = MA.new(st, cl)
+	check(acc2.is_signed_in() and acc2.load_cloud() == text, "重開遊戲：綁定狀態和雲端存檔都還在")
+	for f in [st, cl]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+	var src := FileAccess.get_file_as_string("res://project.godot")
+	check(src.contains('Account="*res://scripts/autoload/Account.gd"'), "Account 有登記成自動載入")

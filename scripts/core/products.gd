@@ -157,16 +157,29 @@ const SOUNDS := [
 	{"id": "snd_bell", "name": "手搖鈴音色", "desc": "圓潤的鐘聲", "price_gold": 1500, "style": "bell"},
 ]
 
-## 唱片（2026-11-24）：小木屋的音樂盒播放的背景音樂，五首都是程式合成的原創小曲（tune → Sfx.TUNES）。
+## 唱片（2026-11-24；2026-11-25 從 5 張加到 15 張）：小木屋的音樂盒播放的背景音樂。
+## 有 Flow Music 音樂檔（audio/music/<id>.ogg.bin）就播檔案，沒有就播程式合成的原創小曲（tune → Sfx.TUNES）。
 ## rarity 沿用 market.gd 的稀有度分級（0 一般、1 稀有、2 珍貴、3 傳說）；col = 唱片中間標籤的顏色。
 ## src 取得方式：default 一開始就有、shop 商店用金幣買、fish 釣魚的稀有獎勵、
-## expedition 森林探險爬到第 Records.EXP_FLOOR 層、festival 完成一次季節祭典的全部關卡（規則在 scripts/core/records.gd）
+## expedition 森林探險爬到第 Records.EXP_FLOOR 層、festival 完成一次季節祭典的全部關卡、
+## summit 森林探險爬到山頂、stickers 集滿貼紙（規則在 scripts/core/records.gd）
 const RECORDS := [
 	{"id": "rec_lullaby", "name": "木屋搖籃曲", "desc": "八音盒輕輕哼的晚安曲", "price_gold": 0, "rarity": 0, "src": "default", "tune": "lullaby", "col": "#f2a7c3"},
 	{"id": "rec_campfire", "name": "營火之歌", "desc": "拇指琴彈的營火邊小調", "price_gold": 2000, "rarity": 1, "src": "shop", "tune": "campfire", "col": "#e8823a"},
 	{"id": "rec_raindrop", "name": "雨滴", "desc": "手搖鈴敲出窗外的雨聲", "price_gold": 0, "rarity": 1, "src": "fish", "tune": "raindrop", "col": "#5b8fd6"},
 	{"id": "rec_summit", "name": "山頂的風", "desc": "木琴吹過山頂的風，探險家的歌", "price_gold": 0, "rarity": 2, "src": "expedition", "tune": "summit", "col": "#6fae5a"},
 	{"id": "rec_festival", "name": "祭典之夜", "desc": "燈籠、煙火和熱鬧的小鼓", "price_gold": 0, "rarity": 3, "src": "festival", "tune": "festival", "col": "#f5c84c"},
+	# 2026-11-25 再加十張（商店六張、釣魚兩張、爬到山頂一張、集滿貼紙一張）
+	{"id": "rec_dawn", "name": "森林的早晨", "desc": "木琴敲醒森林的第一道陽光", "price_gold": 600, "rarity": 0, "src": "shop", "tune": "dawn", "col": "#f7d774"},
+	{"id": "rec_brook", "name": "小溪散步", "desc": "拇指琴沿著小溪蹦蹦跳跳", "price_gold": 900, "rarity": 0, "src": "shop", "tune": "brook", "col": "#7cc7d9"},
+	{"id": "rec_picnic", "name": "野餐日", "desc": "格子布、三明治和輕快的木琴", "price_gold": 1800, "rarity": 1, "src": "shop", "tune": "picnic", "col": "#e5484d"},
+	{"id": "rec_snow", "name": "初雪", "desc": "八音盒數著一片一片落下的雪", "price_gold": 2500, "rarity": 1, "src": "shop", "tune": "snow", "col": "#dfe9f5"},
+	{"id": "rec_teatime", "name": "午後茶會", "desc": "拇指琴配著熱紅茶和餅乾", "price_gold": 3000, "rarity": 1, "src": "shop", "tune": "teatime", "col": "#c98b5a"},
+	{"id": "rec_firefly", "name": "螢火蟲", "desc": "池塘邊一閃一閃的手搖鈴", "price_gold": 0, "rarity": 1, "src": "fish", "tune": "firefly", "col": "#c8e65a"},
+	{"id": "rec_starry", "name": "星空下", "desc": "躺在草地上數星星的慢歌", "price_gold": 0, "rarity": 2, "src": "fish", "tune": "starry", "col": "#3b4f9e"},
+	{"id": "rec_harvest", "name": "豐收舞曲", "desc": "秋天的麥田裡大家一起跳舞", "price_gold": 6000, "rarity": 2, "src": "shop", "tune": "harvest", "col": "#e8a23a"},
+	{"id": "rec_peak", "name": "雲上的山頂", "desc": "爬到最高處，腳下是一片雲海", "price_gold": 0, "rarity": 2, "src": "summit", "tune": "peak", "col": "#9fd4f0"},
+	{"id": "rec_aurora", "name": "極光", "desc": "夜空裡慢慢流動的綠色光帶", "price_gold": 0, "rarity": 3, "src": "stickers", "tune": "aurora", "col": "#5fe0b0"},
 ]
 
 ## 主題家具套組：已擁有的主題才能買；套用後床、地毯、椅子、窗簾跟著主題換花色

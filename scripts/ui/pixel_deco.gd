@@ -544,12 +544,13 @@ const SPR := {
 	]},
 	# 綿羊（2026-11-25 重畫）：圓滾滾、邊緣一球一球的羊毛＋頭頂一撮毛＋黑臉、往後的耳朵、白眼睛，
 	# 羊毛的陰影點散開（不排成一條條，避免看起來像一節一節的蟲）
-	"sheep": {"pal": {"W": "#fbfaf4", "w": "#dcd6c8", "K": "#3a3530", "k": "#5a504a", "E": "#ffffff"}, "rows": [
+	# 2026-11-25：加上捲捲的羊角（使用者：羊記得加上角）
+	"sheep": {"pal": {"W": "#fbfaf4", "w": "#dcd6c8", "K": "#3a3530", "k": "#5a504a", "E": "#ffffff", "H": "#d9b77a", "h": "#a8834a"}, "rows": [
 		"..WW..WWW.WW....",
-		".WWWWWWWWWWWW...",
-		"WWwWWWWWwWWWWWW.",
-		"WWWWWwWWWWWkKKKK",
-		"WWWWWWWWWWWWKEKK",
+		".WWWWWWWWWHHH...",
+		"WWwWWWWWwWHhhH..",
+		"WWWWWwWWWWHhKKKK",
+		"WWWWWWWWWWWHKEKK",
 		"WwWWWWWWwWWWKKKK",
 		".WWWWWwWWWWWKKK.",
 		"..wWWWWWWWww....",

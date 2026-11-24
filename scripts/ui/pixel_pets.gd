@@ -112,13 +112,13 @@ const SQUIRREL := [
 ]
 ## 綿羊（2026-11-25 重畫：舊版又長又扁、淺色臉，看起來像蟲）：大頭＋頭頂一撮毛、深色臉＋兩邊耳朵、
 ## 圓圓一球一球的身體，陰影點散開
-const SHEEP := [
+const SHEEP := [  # 2026-11-25：頭兩側加上捲捲的羊角
 	"...........UUU....",
 	"..........UUUUU...",
 	"..U.UU.U.UUUUUUU..",
-	".UUUUUUUUUUDDDDDU.",
-	"UUuUUUUuUUDDEDEDDD",
-	"UUUUUuUUUUUDDDDD..",
+	".UUUUUUUUHHDDDDDHH",
+	"UUuUUUUuUHDDEDEDDH",
+	"UUUUUuUUUUhDDDDDh.",
 	"UUUUUUUUuUUUDPD...",
 	"UuUUUUUUUUUUUU....",
 	".UUUUuUUUUuUUU....",
@@ -196,7 +196,7 @@ const KINDS := {
 	"dog": {"rows": DOG, "step": CAT_STEP, "pal": {"B": "#a0703f", "b": "#7d5530", "L": "#f3e3c8", "P": "#2b1a10"}},
 	"tiger": {"rows": CAT, "step": CAT_STEP, "pal": {"B": "#f2a03a", "b": "#d07e25", "L": "#fff6ea", "P": "#f29a9a", "M": "#3a2414"},
 		"marks": [0, ["..........BB...BB.", "", "M.................", "BM.........M.M.M..", "", "", ".M..M..M..M.......", "....M..M..M.......", ".....M..M..M......"]]},
-	"bluesheep": {"rows": SHEEP, "step": SHEEP_STEP, "pal": {"U": "#c4e4f5", "u": "#9ccbe6", "L": "#f6efe6", "D": "#5a6a7a", "E": "#4fd8f0", "P": "#f29a9a"}},
+	"bluesheep": {"rows": SHEEP, "step": SHEEP_STEP, "pal": {"U": "#c4e4f5", "u": "#9ccbe6", "L": "#f6efe6", "D": "#5a6a7a", "E": "#4fd8f0", "P": "#f29a9a", "H": "#e8c98a", "h": "#b8925a"}},
 	"gorilla": {"rows": GORILLA, "pal": {"M": "#4a4a52", "m": "#2e2e34", "Q": "#b5a493"}},
 	"medjed": {"rows": MEDJED, "pal": {}},
 }

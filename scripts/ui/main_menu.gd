@@ -23,6 +23,7 @@ const AdventurePages = preload("res://scripts/ui/adventure_pages.gd")
 const FrameSkin = preload("res://scripts/ui/frame_skin.gd")
 const HomeStyle = preload("res://scripts/ui/home_style.gd")
 const PixelUi = preload("res://scripts/ui/pixel_ui.gd")
+const CloudSave = preload("res://scripts/core/cloud_save.gd")
 
 const PROTOS := {
 	"a": {"name": "主線關卡", "desc": "每關是一張像素圖。點方塊讓它沿箭頭滑出，依序排進下方 5 格暫存區；\n連續 3 個同色才消除。把整張圖拆完、收進圖鑑！", "scene": "res://scenes/game_a.tscn"},
@@ -553,8 +554,89 @@ func show_settings() -> void:
 	var pd := Ui.label(tr("下班時間：不提醒　休息時間：每玩 10 分鐘提醒一次"), 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
 	pd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(pd)
+	box.add_child(_account_box())
 	box.add_child(Ui.label(tr("兌換碼"), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
 	box.add_child(forest.redeem_row())
+
+
+## 設定頁的 Google 帳號區塊（2026-11-25）：綁定後存檔會自動備份到雲端，換手機登入同一個帳號就能讀回
+func _account_box() -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	v.add_child(Ui.label(tr("Google 帳號"), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+	var desc := ""
+	if not Account.is_available():
+		desc = tr("即將推出：綁定 Google 帳號後，存檔會備份到雲端，換手機也能接著玩")
+	elif not Account.is_signed_in():
+		desc = tr("綁定 Google 帳號後，存檔會自動備份到雲端，換手機或重灌時登入同一個帳號就能讀回")
+		var b := Ui.button(tr("綁定 Google 帳號"), Vector2(0, 84), Ui.ACCENT)
+		b.pressed.connect(_bind_google)
+		v.add_child(b)
+	else:
+		desc = tr("已綁定：%s・離開遊戲時會自動備份存檔") % Account.player_name()
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		for spec in [["備份到雲端", _cloud_upload, Ui.ACCENT], ["從雲端讀回", _cloud_fetch, Ui.PANEL]]:
+			var cb := Ui.button(tr(String(spec[0])), Vector2(0, 76), spec[2])
+			cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			cb.add_theme_font_size_override("font_size", 24)
+			cb.pressed.connect(spec[1])
+			row.add_child(cb)
+		v.add_child(row)
+	if Account.is_mock():
+		desc += "\n" + tr("（電腦上是模擬帳號，雲端存檔放在本機）")
+	var dl := Ui.label(desc, 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
+	dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(dl)
+	return v
+
+
+func _bind_google() -> void:
+	if not await Account.sign_in():
+		Ui.toast(self, tr("沒有綁定成功，請稍後再試"))
+		return
+	show_settings()
+	var cloud: Dictionary = await Account.fetch()
+	if cloud["ok"] and CloudSave.ahead(CloudSave.summary(SaveData.store), cloud["summary"]) == "cloud":
+		_confirm_restore(cloud)  # 雲端的進度比較多（換手機的情況）：問要不要讀回
+	else:
+		await Account.upload()
+		Ui.toast(self, tr("綁定好了！存檔已經備份到雲端"))
+
+
+func _cloud_upload() -> void:
+	var ok: bool = await Account.upload()
+	Ui.toast(self, tr("存檔已經備份到雲端") if ok else tr("備份失敗，請稍後再試"))
+
+
+func _cloud_fetch() -> void:
+	var cloud: Dictionary = await Account.fetch()
+	if not cloud["ok"]:
+		Ui.toast(self, tr("雲端還沒有存檔"))
+		return
+	_confirm_restore(cloud)
+
+
+## 讀回前讓玩家比較兩邊的進度再決定
+func _confirm_restore(cloud: Dictionary) -> void:
+	var here := CloudSave.summary(SaveData.store)
+	var there: Dictionary = cloud["summary"]
+	var fmt := tr("過了 %d 關・總分 %s・金幣 %s")
+	var when := Time.get_datetime_string_from_unix_time(int(there["saved_at"]) + int(Time.get_time_zone_from_system()["bias"]) * 60, true).substr(0, 16)
+	var body := tr("雲端存檔（%s）：") % when + "\n" + fmt % [int(there["cleared"]), _comma(int(there["score"])), _comma(int(there["gold"]))]
+	body += "\n\n" + tr("這支手機：") + "\n" + fmt % [int(here["cleared"]), _comma(int(here["score"])), _comma(int(here["gold"]))]
+	body += "\n\n" + tr("讀回後，這支手機的進度會被雲端存檔取代。")
+	_close_dialog()
+	_dialog = Ui.overlay(self, tr("從雲端讀回存檔？"), body, Ui.ACCENT, [[tr("讀回"), _do_restore.bind(cloud)], [tr("取消"), _close_dialog]])
+
+
+func _do_restore(cloud: Dictionary) -> void:
+	_close_dialog()
+	if Account.restore(cloud):
+		Ui.toast(self, tr("已經讀回雲端存檔"))
+		show_main()
+	else:
+		Ui.toast(self, tr("讀回失敗，存檔沒有變動"))
 
 
 func _set_play_mode(m: String) -> void:

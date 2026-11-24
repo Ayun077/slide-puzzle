@@ -7,10 +7,13 @@ extends RefCounted
 ##   fish        釣魚釣到「稀有家具」那一格時，和稀有家具一起抽（fishing.gd）
 ##   expedition  森林探險本週最高爬到第 EXP_FLOOR 層（存檔時 sync 檢查）
 ##   festival    完成一次季節祭典的全部關卡（festivals.gd 的 clear）
+##   summit      森林探險爬到山頂（第 SUMMIT_FLOOR 層，存檔時 sync 檢查；2026-11-25）
+##   stickers    集滿貼紙簿的全部貼紙（存檔時 sync 檢查；2026-11-25）
 
 const Products = preload("res://scripts/core/products.gd")
 
 const EXP_FLOOR := 10  # 第二個頭目
+const SUMMIT_FLOOR := 15  # 山頂（最後一個頭目）
 const FESTIVAL_RECORD := "rec_festival"
 ## 唱片的正式音樂（2026-11-24：開發者用 Google Flow Music 產生，提示詞見 docs/music_prompts.md）。
 ## 放在 res://audio/music/<唱片 id>.mp3.bin（或 .ogg.bin）；檔案還沒放進來時播程式合成的小曲（tune）。
@@ -26,6 +29,8 @@ const SOURCE_TEXT := {
 	"fish": "釣魚偶爾會釣到（稀有獎勵）",
 	"expedition": "森林探險爬到第 10 層",
 	"festival": "完成一次季節祭典的全部關卡",
+	"summit": "森林探險爬到山頂（第 15 層）",
+	"stickers": "集滿貼紙簿的全部貼紙",
 }
 
 
@@ -128,14 +133,18 @@ static func fish_pool(store) -> Array:
 	return out
 
 
-## 檢查達成條件就送的唱片（目前是森林探險的層數）。回傳這次新送的 id
+## 檢查達成條件就送的唱片（森林探險的層數、集滿貼紙）。回傳這次新送的 id
 static func sync(store) -> Array:
 	var got := []
 	var ex = store.data.get("expedition", {})
-	if ex is Dictionary and int(ex.get("best", 0)) >= EXP_FLOOR:
-		for r in Products.RECORDS:
-			if String(r["src"]) == "expedition" and give(store, String(r["id"])):
-				got.append(String(r["id"]))
+	var best: int = int(ex.get("best", 0)) if ex is Dictionary else 0
+	var st = store.data.get("stickers", [])
+	var all_stickers: bool = st is Array and st.size() >= load("res://scripts/core/achievements.gd").LIST.size()
+	for r in Products.RECORDS:
+		var src := String(r["src"])
+		var ok := (src == "expedition" and best >= EXP_FLOOR) or (src == "summit" and best >= SUMMIT_FLOOR) or (src == "stickers" and all_stickers)
+		if ok and give(store, String(r["id"])):
+			got.append(String(r["id"]))
 	return got
 
 
