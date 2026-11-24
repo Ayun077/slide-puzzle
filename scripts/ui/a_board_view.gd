@@ -91,7 +91,7 @@ func cell_rect(c: Vector2i) -> Rect2:
 func color_of(i: int) -> Color:
 	if board.is_hidden(i):
 		return HIDDEN
-	return palette[board.color[i] % palette.size()]
+	return palette[board.current_color(i) % palette.size()]
 
 
 const HIDDEN := Color("#b9a88a")  # 問號方塊還沒翻開時的顏色
@@ -124,7 +124,53 @@ func _draw() -> void:
 			continue
 		var dir := -1 if board.is_hidden(i) else board.current_dir(i)  # 問號還沒翻開：箭頭也藏起來
 		draw_block(self, r, color_of(i), dir, i == hint_block or i == pressed_block)
-		draw_badge(self, r, board, i)
+		draw_badge(self, r, board, i, palette)
+	_draw_ties()
+	if board.gravity:
+		_draw_gravity_marks()
+
+
+## 方塊畫面上的位置（含動畫位移）
+func _block_rect(i: int) -> Rect2:
+	var r := cell_rect(board.pos[i]).grow(-cell * 0.06)
+	if i == bump_block:
+		r.position += bump_offset
+	if offsets.has(i):
+		r.position += offsets[i]
+	return r
+
+
+## 綁定方塊：兩塊之間畫一段麻繩和繩結（2026-11-24）
+func _draw_ties() -> void:
+	for i in board.block_count():
+		var j: int = board.partner[i]
+		if j < i or not board.is_alive(i) or not board.is_alive(j) or i == hidden_block or j == hidden_block:
+			continue
+		var ca := _block_rect(i).get_center()
+		var cb := _block_rect(j).get_center()
+		var v := (cb - ca).normalized()
+		var p := Vector2(-v.y, v.x)
+		# 繩子只畫在兩塊之間的縫（不蓋到箭頭），兩條並排、中間打結
+		var a := ca + v * cell * 0.3
+		var b := cb - v * cell * 0.3
+		var rope := Color("#c9a26a")
+		var dark := Color("#6e4529")
+		for side in [-1.0, 1.0]:
+			var o: Vector2 = p * cell * 0.17 * side
+			draw_line(a + o, b + o, dark, cell * 0.11, true)
+			draw_line(a + o, b + o, rope, cell * 0.06, true)
+		var m := ca.lerp(cb, 0.5)
+		draw_rect(Rect2(m - Vector2(cell, cell) * 0.07, Vector2(cell, cell) * 0.14), dark)
+		draw_rect(Rect2(m - Vector2(cell, cell) * 0.045, Vector2(cell, cell) * 0.09), rope)
+
+
+## 重力關：盤面底下畫一排往下的小箭頭
+func _draw_gravity_marks() -> void:
+	var col := tray_dot()
+	col.a = 0.9
+	for x in board.width:
+		var c := Vector2((x + 0.5) * cell, size.y + 10)
+		draw_colored_polygon(PackedVector2Array([c + Vector2(-7, -4), c + Vector2(7, -4), c + Vector2(0, 4)]), col)
 
 
 ## 按住時的滑行路線：從方塊中心沿箭頭畫到盤面邊緣（不透露會不會被擋）
@@ -143,8 +189,8 @@ func _draw_path(i: int) -> void:
 		s += cell * 0.33
 
 
-## 特殊方塊的標記：鎖（鎖住時整塊變暗）、鑰匙、問號、轉向、彩虹條紋
-static func draw_badge(ci: CanvasItem, r: Rect2, b: ABoard, i: int) -> void:
+## 特殊方塊的標記：鎖（鎖住時整塊變暗）、鑰匙、問號、轉向、彩虹條紋、炸彈引信、變色龍下一個顏色
+static func draw_badge(ci: CanvasItem, r: Rect2, b: ABoard, i: int, pal: Array[Color] = []) -> void:
 	var k := b.kind[i]
 	if k == ABoard.Kind.NORMAL:
 		return
@@ -180,6 +226,27 @@ static func draw_badge(ci: CanvasItem, r: Rect2, b: ABoard, i: int) -> void:
 			for c in cols.size():
 				var y := r.position.y + s * 0.62 + c * band * 0.75
 				ci.draw_rect(Rect2(Vector2(r.position.x + s * 0.14, y), Vector2(s * 0.72, band * 0.7)), cols[c])
+		ABoard.Kind.BOMB:
+			# 左上角黑色小炸彈＋引信火花，裡面寫還剩幾步（剩 2 步以內變紅）
+			var left := b.fuse_left(i)
+			var bc := r.position + Vector2(s * 0.24, s * 0.26)
+			var rad := s * 0.2
+			ci.draw_line(bc + Vector2(rad * 0.5, -rad * 0.7), bc + Vector2(rad * 0.95, -rad * 1.2), ink, s * 0.04, true)
+			ci.draw_circle(bc + Vector2(rad * 1.0, -rad * 1.25), s * 0.05, Color("#ffcf4a"))
+			ci.draw_circle(bc, rad, Color("#c8402e") if left <= 2 else Color("#2e2620"))
+			ci.draw_circle(bc + Vector2(-rad * 0.35, -rad * 0.35), rad * 0.22, Color(1, 1, 1, 0.35))
+			var f: Font = load("res://scripts/ui/ui.gd").font()
+			var txt := str(maxi(0, left))
+			ci.draw_string(f, bc + Vector2(-rad, rad * 0.45), txt, HORIZONTAL_ALIGNMENT_CENTER, rad * 2.0, int(s * (0.26 if txt.length() < 2 else 0.19)), Color(1, 1, 1))
+		ABoard.Kind.CHAMELEON:
+			# 右上角小水滴：下一個顏色（每滑出一塊換一次）
+			var nxt := (b.current_color(i) + 1) % b.num_colors
+			var dc := corner + Vector2(0, s * 0.02)
+			var col2: Color = pal[nxt % pal.size()] if not pal.is_empty() else Color.WHITE
+			ci.draw_colored_polygon(PackedVector2Array([dc + Vector2(0, -s * 0.15), dc + Vector2(s * 0.09, -s * 0.01), dc + Vector2(-s * 0.09, -s * 0.01)]), ink)
+			ci.draw_circle(dc + Vector2(0, s * 0.02), s * 0.1, ink)
+			ci.draw_colored_polygon(PackedVector2Array([dc + Vector2(0, -s * 0.11), dc + Vector2(s * 0.065, -s * 0.01), dc + Vector2(-s * 0.065, -s * 0.01)]), col2)
+			ci.draw_circle(dc + Vector2(0, s * 0.02), s * 0.075, col2)
 
 
 ## 工具盤配色：[外框, 外框邊, 內盤, 內盤邊, 格點]

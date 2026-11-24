@@ -16,6 +16,13 @@ extends RefCounted
 ##   ROTATOR  轉向箭頭：每有一個方塊滑出，就順時針轉 90°。
 ##            目前方向 = (起始方向 + 已滑出的方塊數) mod 4，所以只由「哪些方塊還在」決定
 ##   RAINBOW  彩虹：滑出後直接消失，不進暫存區（救命用）
+## 2026-11-24 新增（森林探險頭目、無限模式）：
+##   TIED      綁定：同一組（param）的兩塊綁在一起，點任一塊兩塊一起滑出（兩塊的路都要通，彼此不算擋路）；
+##             點的那塊先進暫存區、另一塊接著進
+##   BOMB      炸彈：param = 引信。已滑出的方塊數到達引信時它還在盤面上 → 爆炸失敗（畫面顯示「剩幾步」）
+##   CHAMELEON 變色龍：每有一個方塊滑出就換下一個顏色，目前顏色 = (起始顏色 + 已滑出數) mod 顏色數
+## 關卡旗標 gravity（重力）：每次滑出後，同一列上方的方塊往下掉，盤面始終往下堆緊。
+##   位置只由「哪些方塊還在」決定（每列依原本的上下順序往下疊），所以解題器的狀態不用變
 
 const DIRS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]  # 上右下左
 const BUFFER_SIZE := 5
@@ -24,7 +31,7 @@ const MAX_HEARTS := 3
 const MAX_BLOCKS := 60  # 位元集合用 64 位元整數，保留餘裕
 
 enum State { PLAYING, WON, LOST }
-enum Kind { NORMAL, KEY, LOCK, QUESTION, ROTATOR, RAINBOW }
+enum Kind { NORMAL, KEY, LOCK, QUESTION, ROTATOR, RAINBOW, TIED, BOMB, CHAMELEON }
 
 var width := 6
 var height := 8
@@ -38,6 +45,9 @@ var param := PackedInt32Array()
 var path_mask := PackedInt64Array()    # path_mask[i]：位於方塊 i（起始方向）滑出路徑上的方塊位元
 var path4 := PackedInt64Array()        # path4[i*4+d]：方塊 i 朝方向 d 的路徑位元（轉向箭頭用）
 var lock_need := PackedInt64Array()    # lock_need[i]：鎖 i 需要先滑出的鑰匙位元
+var partner := PackedInt32Array()      # partner[i]：綁定方塊的另一塊（沒有綁定 = -1）
+var gravity := false
+var home: Array[Vector2i] = []         # 關卡資料裡的原始位置（重力關用來決定每列的上下順序）
 var alive := 0
 var buffer: Array[int] = []
 var capacity := BUFFER_SIZE       # 暫存區格數（道具「暫存區 +1 格」可以在本次挑戰加 1）
@@ -68,6 +78,8 @@ func load_level(d: Dictionary) -> void:
 		kind.append(int(b[4]) if b.size() > 4 else Kind.NORMAL)
 		param.append(int(b[5]) if b.size() > 5 else 0)
 	assert(pos.size() <= MAX_BLOCKS)
+	gravity = bool(d.get("gravity", false))
+	home = pos.duplicate()
 	_grid = PackedInt32Array()
 	_grid.resize(width * height)
 	_grid.fill(-1)
@@ -85,8 +97,15 @@ func load_level(d: Dictionary) -> void:
 			path4[i * 4 + k] = pm[i]
 	lock_need = PackedInt64Array()
 	lock_need.resize(pos.size())
+	partner = PackedInt32Array()
+	partner.resize(pos.size())
+	partner.fill(-1)
 	_has_rotator = false
 	for i in pos.size():
+		if kind[i] == Kind.TIED:
+			for j in pos.size():
+				if j != i and kind[j] == Kind.TIED and param[j] == param[i]:
+					partner[i] = j
 		if kind[i] == Kind.ROTATOR:
 			_has_rotator = true
 		if kind[i] == Kind.LOCK:
@@ -98,6 +117,8 @@ func load_level(d: Dictionary) -> void:
 
 func reset() -> void:
 	alive = (1 << pos.size()) - 1
+	if gravity:
+		settle()
 	buffer.clear()
 	capacity = BUFFER_SIZE
 	hearts = MAX_HEARTS
@@ -146,6 +167,60 @@ func has_rotator() -> bool:
 	return _has_rotator
 
 
+## 已經滑出幾塊
+func removed() -> int:
+	return pos.size() - popcount(alive)
+
+
+## 重力：依 alive 重新排出每個方塊的位置（每列依原本的上下順序，從最底下往上疊）
+func settle() -> void:
+	var cols := gravity_columns(width, home)
+	_grid.fill(-1)
+	for x in width:
+		var y := height - 1
+		for i: int in cols[x]:
+			if is_alive(i):
+				pos[i] = Vector2i(x, y)
+				_grid[y * width + x] = i
+				y -= 1
+
+
+## 每一列的方塊，由下往上排（重力關用；解題器也用同一個順序）
+static func gravity_columns(w: int, p: Array[Vector2i]) -> Array:
+	var cols := []
+	for x in w:
+		cols.append([])
+	for i in p.size():
+		cols[p[i].x].append(i)
+	for x in w:
+		cols[x].sort_custom(func(a: int, b: int) -> bool: return p[a].y > p[b].y or (p[a].y == p[b].y and a < b))
+	return cols
+
+
+## 某個盤面狀態下方塊 i 的顏色（變色龍會隨滑出數變色）
+func color_at(i: int, mask: int) -> int:
+	if kind[i] == Kind.CHAMELEON:
+		return (color[i] + pos.size() - popcount(mask)) % num_colors
+	return color[i]
+
+
+func current_color(i: int) -> int:
+	return color_at(i, alive)
+
+
+## 炸彈還剩幾步（再滑出這麼多塊它還在就爆炸）
+func fuse_left(i: int) -> int:
+	return param[i] - removed()
+
+
+## 引信已經到了、還在盤面上的炸彈；沒有回傳 -1
+func exploded() -> int:
+	for k in pos.size():
+		if kind[k] == Kind.BOMB and is_alive(k) and fuse_left(k) <= 0:
+			return k
+	return -1
+
+
 func is_alive(i: int) -> bool:
 	return i >= 0 and i < pos.size() and (alive & (1 << i)) != 0
 
@@ -186,16 +261,20 @@ func is_hidden(i: int) -> bool:
 
 
 func can_exit(i: int) -> bool:
-	return is_alive(i) and not is_locked(i) and (alive & path4[i * 4 + current_dir(i)]) == 0
+	if not is_alive(i) or is_locked(i):
+		return false
+	if gravity or partner[i] >= 0:
+		return blocker_of(i) < 0 and (partner[i] < 0 or blocker_of(partner[i]) < 0)
+	return (alive & path4[i * 4 + current_dir(i)]) == 0
 
 
-## 沿目前箭頭方向第一個擋住的方塊；沒有則回傳 -1
+## 沿目前箭頭方向第一個擋住的方塊；沒有則回傳 -1（綁定的另一塊不算擋路）
 func blocker_of(i: int) -> int:
 	var step: Vector2i = DIRS[current_dir(i)]
 	var c: Vector2i = pos[i] + step
 	while c.x >= 0 and c.y >= 0 and c.x < width and c.y < height:
 		var j := block_at(c)
-		if j >= 0:
+		if j >= 0 and j != partner[i]:
 			return j
 		c += step
 	return -1
@@ -207,18 +286,56 @@ func tap(i: int) -> Dictionary:
 	if is_locked(i):
 		return {"type": "locked", "block": i}
 	history.append(_snapshot())
+	var who := i
 	var b := blocker_of(i)
+	if b < 0 and partner[i] >= 0:
+		who = partner[i]
+		b = blocker_of(who)
 	if b >= 0:
 		hearts -= 1
 		bumps += 1
 		if hearts <= 0:
 			state = State.LOST
 			lose_reason = "hearts"
-		return {"type": "bump", "block": i, "blocker": b, "dir": current_dir(i)}
-	var exit_dir := current_dir(i)
+		return {"type": "bump", "block": who, "blocker": b, "dir": current_dir(who)}
+	# 綁定的兩塊同時滑出：方向、顏色都用滑出前的狀態
+	var j := partner[i]
+	var dj := current_dir(j) if j >= 0 else 0
+	var cj := current_color(j) if j >= 0 else 0
+	var old_pos := pos.duplicate()
+	var res := _exit_one(i, current_dir(i), current_color(i))
+	if j >= 0:
+		if buffer.size() >= capacity:
+			alive &= ~(1 << j)  # 第一塊就把暫存區塞滿了，第二塊進不去
+			state = State.LOST
+			lose_reason = "buffer"
+			return res
+		res["pair"] = _exit_one(j, dj, cj)
+	if gravity:
+		settle()
+		var falls := []
+		for k in pos.size():
+			if is_alive(k) and pos[k] != old_pos[k]:
+				falls.append([k, old_pos[k], pos[k]])
+		res["falls"] = falls
+	if alive == 0:
+		state = State.WON
+		return res
+	var bomb := exploded()
+	if bomb >= 0:
+		state = State.LOST
+		lose_reason = "bomb"
+		res["bomb"] = bomb
+	elif buffer.size() >= capacity:
+		state = State.LOST
+		lose_reason = "buffer"
+	return res
+
+
+## 一塊滑出：移出盤面、放進暫存區、檢查消除（buffer_before = 放進去之後、消除之前）
+func _exit_one(i: int, exit_dir: int, c: int) -> Dictionary:
 	alive &= ~(1 << i)
 	moves += 1
-	var c := color[i]
 	var res := {"type": "exit", "block": i, "color": c, "dir": exit_dir, "slot": -1, "buffer_before": buffer.duplicate(),
 		"cleared": false, "cleared_slots": [], "rainbow": kind[i] == Kind.RAINBOW, "rotated": _has_rotator}
 	if kind[i] != Kind.RAINBOW:
@@ -230,11 +347,7 @@ func tap(i: int) -> Dictionary:
 		res["cleared"] = not cleared_slots.is_empty()
 		for k in range(cleared_slots.size() - 1, -1, -1):
 			buffer.remove_at(cleared_slots[k])
-	if alive == 0:
-		state = State.WON
-	elif buffer.size() >= capacity:
-		state = State.LOST
-		lose_reason = "buffer"
+	res["buffer_after"] = buffer.duplicate()
 	return res
 
 
@@ -270,6 +383,8 @@ func undo() -> bool:
 	moves = s["moves"]
 	state = s["state"]
 	lose_reason = s["lose_reason"]
+	if gravity:
+		settle()
 	return true
 
 

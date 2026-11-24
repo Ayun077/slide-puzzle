@@ -10,5 +10,6 @@ static var daily := {}        # 非空 = 正在玩每日挑戰 {date, level}
 static var daily_cache := {}  # 今天已產生的每日挑戰 {date, level}（避免每次進畫面重算）
 static var tower := {}        # 非空 = 森林探險的一關 {mode, no, boss, relics}
 static var festival := {}     # 非空 = 季節祭典關卡 {key, idx, level}
+static var endless := {}      # 非空 = 正在玩無限模式 {week}
 static var night := {}        # 非空 = 正在玩營火夜晚關卡 {key, level}
 static var visit := {}        # 非空 = 正在參觀朋友的小木屋（分享代碼解出來的內容）

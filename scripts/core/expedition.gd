@@ -1,8 +1,19 @@
 extends RefCounted
 ## 森林探險（肉鴿爬塔，純邏輯，2026-11-23）：從山腳爬到山頂共 15 層，每天可以出發 2 次（地圖用日期＋第幾趟當種子）。
-## 每層選一個岔路：關卡、營地（補生命）、小販（用果子買）、事件、寶箱（遺物三選一）；第 5、10、15 層是頭目關。
+## 每層選一個岔路：步道（關卡）、營地（補生命）、小販（用果子買）、事件、寶箱（遺物三選一）、小遊戲；第 5、10、15 層是頭目關。
 ## 生命 3 條，關卡失敗扣 1，歸零就結束。過關拿果子（這一趟的貨幣）和稀有素材（放進背包，可以交易）。
 ## 存檔 data["expedition"] = {date: 最近出發的日期, count: 那天出發幾趟, week, best: 本週最高層, run: {...}}
+##
+## 2026-11-24 改版（開發者：內容太少、拼圖關太多）：
+## 1. 每層只有一條步道，其他岔路都不是解謎（營地、小販、事件、寶箱、小遊戲），不想解謎可以繞開
+## 2. 步道不再借用主線關卡，改用 a_quick_gen.gd 依地圖種子生成的小盤面（約 30 秒一關），越高層越大、特殊方塊越多
+## 3. 事件改成二選一的取捨（EVENTS），有的會影響下一關（run["mods"]）
+## 4. 小遊戲岔路：溪邊釣魚、採蘑菇，表現好拿果子
+## 5. 新遺物會改變關卡規則（稜鏡、沙漏、望遠鏡、蜂蜜罐、彈弓）
+## 6. 頭目各有一條特殊規則（BOSSES）：綁定、炸彈、重力、變色龍；山頂的山神同時用剩下的兩條
+## 舊存檔進行中的一趟（岔路裡是主線關卡 {mode, no}）照舊能玩完。
+
+const QuickGen = preload("res://scripts/proto_a/a_quick_gen.gd")
 
 const FLOORS := 15
 const RUNS_PER_DAY := 2
@@ -17,10 +28,56 @@ const RELICS := {
 	"pouch": {"name": "松鼠袋", "desc": "過關果子 +2"},
 	"rope": {"name": "登山繩", "desc": "每關兩次免費撤銷"},
 	"map": {"name": "舊地圖", "desc": "營地多回復 1 條生命"},
+	"prism": {"name": "稜鏡", "desc": "每關多一組彩虹方塊"},
+	"hourglass": {"name": "沙漏", "desc": "炸彈的引信多 3 步"},
+	"scope": {"name": "望遠鏡", "desc": "問號方塊一開始就翻開"},
+	"jar": {"name": "蜂蜜罐", "desc": "每消一組回 1 顆愛心"},
+	"slingshot": {"name": "彈弓", "desc": "每關第一次撞牆不扣愛心"},
 }
-const NODE_NAMES := {"level": "步道", "camp": "營地", "shop": "小販", "event": "事件", "chest": "寶箱", "boss": "頭目"}
+const NODE_NAMES := {"level": "步道", "camp": "營地", "shop": "小販", "event": "事件", "chest": "寶箱", "boss": "頭目", "game": "小遊戲"}
 const SHOP_LIFE := 4
 const SHOP_RELIC := 6
+
+## 頭目：每趟從四個裡排出第 5、10 層的頭目，剩下兩條規則給第 15 層的山神
+const BOSSES := {
+	"tie": {"name": "綁繩松鼠", "desc": "把方塊兩兩綁在一起"},
+	"bomb": {"name": "爆竹狸貓", "desc": "在方塊上點了引信"},
+	"gravity": {"name": "滾石山豬", "desc": "方塊會往下掉"},
+	"chameleon": {"name": "變色蜥蜴", "desc": "方塊會一直變色"},
+}
+const FINAL_BOSS := "山神"
+
+## 小遊戲岔路
+const GAMES := {"fish": {"name": "溪邊釣魚", "desc": "釣到的東西換果子"}, "memory": {"name": "採蘑菇", "desc": "記住蘑菇的位置"}}
+
+## 事件：二選一。eff：lives、berries（負數 = 要花，不夠就不能選）、relic（隨機拿一個遺物）、mod（影響下一關）
+## mod：buffer（暫存區格數 ±）、hearts（愛心 ±）、hint（免費提示次數）、double（獎勵加倍）、feats（多加特殊方塊）
+const EVENTS := {
+	"spring": {"title": "山泉", "text": "路邊有一口清涼的山泉。", "opts": [
+		{"label": "喝個痛快（生命 +1）", "eff": {"lives": 1}},
+		{"label": "裝滿水壺賣錢（果子 +3）", "eff": {"berries": 3}}]},
+	"mushroom": {"title": "毒菇林", "text": "前面是一片紫色的蘑菇林，聽說深處藏著寶物。", "opts": [
+		{"label": "穿過去（生命 −1，拿一個遺物）", "eff": {"lives": -1, "relic": 1}},
+		{"label": "繞路", "eff": {}}]},
+	"squirrel": {"title": "松鼠搬家", "text": "一群松鼠正忙著搬家，累得滿頭大汗。", "opts": [
+		{"label": "幫忙搬（果子 +5，下一關暫存區少 1 格）", "eff": {"berries": 5, "mod": {"buffer": -1}}},
+		{"label": "分一點橡實給牠們（果子 +1）", "eff": {"berries": 1}}]},
+	"fox": {"title": "迷路的狐狸", "text": "一隻小狐狸找不到回家的路。", "opts": [
+		{"label": "買張地圖給牠（果子 −3，拿一個遺物）", "eff": {"berries": -3, "relic": 1}},
+		{"label": "指個方向就走", "eff": {}}]},
+	"rockfall": {"title": "落石", "text": "山壁上滾下一堆石頭，擋住了路。", "opts": [
+		{"label": "硬闖（下一關少 1 顆愛心）", "eff": {"mod": {"hearts": -1}}},
+		{"label": "繞遠路（果子 −2）", "eff": {"berries": -2}}]},
+	"owl": {"title": "貓頭鷹老師", "text": "樹上的貓頭鷹說可以指點你。", "opts": [
+		{"label": "請教（果子 −2，下一關免費提示 2 次）", "eff": {"berries": -2, "mod": {"hint": 2}}},
+		{"label": "謝謝，不用了", "eff": {}}]},
+	"altar": {"title": "古老石碑", "text": "石碑上刻著：「勇者的路更難，獎賞也更多。」", "opts": [
+		{"label": "摸摸石碑（下一關加一顆炸彈，獎勵加倍）", "eff": {"mod": {"feats": {"bombs": 1}, "double": true}}},
+		{"label": "離開", "eff": {}}]},
+	"bush": {"title": "果子樹叢", "text": "一大片長滿果子的樹叢，可是有刺。", "opts": [
+		{"label": "伸手去摘（生命 −1，果子 +6）", "eff": {"lives": -1, "berries": 6}},
+		{"label": "撿地上的就好（果子 +2）", "eff": {"berries": 2}}]},
+}
 
 
 static func material_for(floor_no: int) -> String:
@@ -68,35 +125,130 @@ static func start(store, date: String, week: String) -> Dictionary:
 	st["date"] = date
 	st["count"] = n
 	# 第一趟的地圖種子就是日期（和以前一樣），第二趟加上趟數
-	st["run"] = {"seed": date if n == 1 else "%s#%d" % [date, n],"floor": 0, "lives": START_LIVES, "berries": 0, "relics": [], "choices": [], "over": false, "won": false, "got": {}}
+	st["run"] = {"seed": date if n == 1 else "%s#%d" % [date, n], "floor": 0, "lives": START_LIVES, "berries": 0, "relics": [], "choices": [], "over": false, "won": false, "got": {}, "mods": {}}
+	st["run"]["bosses"] = boss_order(st["run"])
 	st["run"]["choices"] = _choices(st["run"], 1)
 	return st["run"]
 
 
-## 第 f 層的岔路（2～3 個），第 5、10、15 層只有頭目
+## 這一趟的頭目順序：[第 5 層, 第 10 層, [第 15 層的兩條規則]]。重力和綁定不同時出現在山神身上
+static func boss_order(run: Dictionary) -> Array:
+	var r := _rng(run, "bosses")
+	var rules := BOSSES.keys()
+	for k in range(rules.size() - 1, 0, -1):
+		var j := r.randi_range(0, k)
+		var tmp = rules[k]
+		rules[k] = rules[j]
+		rules[j] = tmp
+	if "gravity" in rules.slice(2) and "tie" in rules.slice(2):
+		var tmp = rules[1]
+		rules[1] = rules[2]
+		rules[2] = tmp
+	return [rules[0], rules[1], [rules[2], rules[3]]]
+
+
+## 第 f 層頭目的規則（陣列）
+static func boss_rules(run: Dictionary, f: int) -> Array:
+	var order: Array = run.get("bosses", [])
+	if order.is_empty():
+		order = boss_order(run)
+	if f == 5:
+		return [order[0]]
+	if f == 10:
+		return [order[1]]
+	return order[2]
+
+
+static func boss_name(run: Dictionary, f: int) -> String:
+	var rules := boss_rules(run, f)
+	return FINAL_BOSS if rules.size() > 1 else String(BOSSES[rules[0]]["name"])
+
+
+## 第 f 層的岔路（2～3 個，其中只有一條步道），第 5、10、15 層只有頭目
 static func _choices(run: Dictionary, f: int) -> Array:
 	if f % 5 == 0:
-		return [{"type": "boss", "level": _pick_level(run, f, 0)}]
+		return [{"type": "boss", "level": {"f": f, "k": 0}}]
 	var r := _rng(run, "floor%d" % f)
 	var n := 2 + r.randi_range(0, 1)
-	var out := [{"type": "level", "level": _pick_level(run, f, 0)}]
-	var pool := ["level", "level", "camp", "shop", "event", "chest"]
-	for k in n - 1:
+	var out := [{"type": "level", "level": {"f": f, "k": 0}}]
+	var pool := ["camp", "shop", "event", "event", "chest", "game"]
+	if f == 1:
+		pool.erase("camp")  # 剛出發不用休息
+	while out.size() < n and not pool.is_empty():
 		var t: String = pool[r.randi_range(0, pool.size() - 1)]
+		while t in pool:
+			pool.erase(t)
 		var node := {"type": t}
-		if t == "level":
-			node["level"] = _pick_level(run, f, k + 1)
+		if t == "event":
+			var ids := EVENTS.keys()
+			node["event"] = ids[r.randi_range(0, ids.size() - 1)]
+		elif t == "game":
+			node["game"] = "fish" if r.randf() < 0.5 else "memory"
 		out.append(node)
 	return out
 
 
-## 前 7 層用簡單關卡、之後用困難關卡；頭目用困難關卡並把暫存區少 1 格
-static func _pick_level(run: Dictionary, f: int, k: int) -> Dictionary:
-	var r := _rng(run, "lv%d_%d" % [f, k])
-	return {"mode": "a" if f <= 7 else "h", "no": r.randi_range(1, 70), "boss": f % 5 == 0}
+## 步道／頭目關的生成參數（越高層盤面越大、顏色越多、特殊方塊越多）
+static func level_spec(run: Dictionary, f: int, boss: bool) -> Dictionary:
+	var r := _rng(run, "spec%d" % f)
+	var spec := {"w": 4, "h": 5, "colors": 3, "count": 9, "max_buffer": 3, "tangle": 1.0}
+	var feats := {}
+	if f >= 3:
+		spec.merge({"w": 5, "h": 5, "count": 12}, true)
+	if f >= 6:
+		spec.merge({"w": 5, "h": 6, "count": 12 + 3 * r.randi_range(0, 1), "tangle": 1.5}, true)
+		feats[["questions", "rotators", "locks"][r.randi_range(0, 2)]] = 1
+	if f >= 11:
+		spec.merge({"w": 6, "h": 6, "colors": 4, "count": 15 + 3 * r.randi_range(0, 1), "tangle": 2.0}, true)
+		feats[["questions", "rotators", "locks"][r.randi_range(0, 2)]] = 1
+		feats[["chameleons", "bombs"][r.randi_range(0, 1)]] = 1
+	if boss:
+		spec.merge({"w": 5, "h": 6, "count": 15, "tangle": 1.5} if f <= 5 else {"w": 6, "h": 7, "colors": 4 if f >= 15 else 3, "count": 18 if f <= 10 else 21, "tangle": 1.5}, true)
+		feats = {}
+		for rule in boss_rules(run, f):
+			match String(rule):
+				"tie":
+					feats["ties"] = 3
+				"bomb":
+					feats["bombs"] = 2
+				"chameleon":
+					feats["chameleons"] = 3
+				"gravity":
+					spec["gravity"] = true
+	if "prism" in run["relics"]:
+		feats["rainbow"] = true
+	var mods: Dictionary = run.get("mods", {})
+	for key in mods.get("feats", {}):
+		feats[key] = int(feats.get(key, 0)) + int(mods["feats"][key])
+	spec["feats"] = feats
+	return spec
 
 
-## 選了一個非關卡的岔路（營地、小販、事件、寶箱）：回傳要顯示的結果；關卡由遊戲畫面處理
+## 產生這個岔路的關卡（同一趟同一層一定相同）。舊存檔的主線關卡岔路回傳 {}
+static func level_for(run: Dictionary, node: Dictionary) -> Dictionary:
+	var lv: Dictionary = node.get("level", {})
+	if lv.has("mode"):
+		return {}
+	var f := int(lv.get("f", int(run["floor"]) + 1))
+	var boss := String(node["type"]) == "boss"
+	var spec := level_spec(run, f, boss)
+	var d := QuickGen.make(spec, hash("%s|lv%d_%d" % [run["seed"], f, int(lv.get("k", 0))]))
+	if not d.is_empty():
+		var rules := boss_rules(run, f) if boss else []
+		d["intro"] = _intro_of(rules[0]) if rules.size() == 1 else ""
+		if "hourglass" in run["relics"]:
+			for b in d["blocks"]:
+				if b.size() > 5 and int(b[4]) == 7:  # ABoard.Kind.BOMB
+					b[5] = int(b[5]) + 3
+	return d
+
+
+static func _intro_of(rule: String) -> String:
+	return {"tie": "tie", "bomb": "bomb", "gravity": "gravity", "chameleon": "chameleon"}.get(rule, "")
+
+
+## 選了一個非關卡的岔路（營地、小販、事件、寶箱、小遊戲）：回傳要顯示的結果；關卡由遊戲畫面處理。
+## 事件和小遊戲要等玩家選完／玩完才往上走（choose_event、game_done）
 static func visit(store, node: Dictionary) -> Dictionary:
 	var run: Dictionary = state(store)["run"]
 	var f := int(run["floor"]) + 1
@@ -109,24 +261,77 @@ static func visit(store, node: Dictionary) -> Dictionary:
 			res["heal"] = heal
 			_advance(store, run)
 		"event":
-			var ev: String = ["spring", "mushroom", "squirrel"][r.randi_range(0, 2)]
-			res["event"] = ev
-			match ev:
-				"spring":
-					run["lives"] = mini(MAX_LIVES, int(run["lives"]) + 1)
-				"mushroom":
-					if r.randf() < 0.5:
-						run["lives"] = mini(MAX_LIVES, int(run["lives"]) + 1)
-						res["good"] = true
-					else:
-						run["lives"] = maxi(1, int(run["lives"]) - 1)
-						res["good"] = false
-				"squirrel":
-					run["berries"] = int(run["berries"]) + 3
-			_advance(store, run)
+			res["event"] = String(node.get("event", "spring"))
+		"game":
+			res["game"] = String(node.get("game", "fish"))
+			res["seed"] = "%s|game%d" % [run["seed"], f]
 		"chest", "shop":
 			res["offer"] = relic_offer(run, r)
 	return res
+
+
+## 事件的選項能不能選（果子夠不夠）
+static func can_choose(run: Dictionary, ev: String, opt: int) -> bool:
+	var eff: Dictionary = EVENTS[ev]["opts"][opt]["eff"]
+	return int(run["berries"]) + int(eff.get("berries", 0)) >= 0
+
+
+## 事件選了第 opt 個選項：套用效果並往上走。回傳 {relic: 拿到的遺物 id（沒有為 ""）}
+static func choose_event(store, ev: String, opt: int) -> Dictionary:
+	var run: Dictionary = state(store)["run"]
+	var out := {"relic": ""}
+	if not EVENTS.has(ev) or opt < 0 or opt >= EVENTS[ev]["opts"].size() or not can_choose(run, ev, opt):
+		return out
+	var eff: Dictionary = EVENTS[ev]["opts"][opt]["eff"]
+	run["lives"] = clampi(int(run["lives"]) + int(eff.get("lives", 0)), 1, MAX_LIVES)  # 事件不會讓這一趟直接結束
+	run["berries"] = int(run["berries"]) + int(eff.get("berries", 0))
+	if int(eff.get("relic", 0)) > 0:
+		var off := relic_offer(run, _rng(run, "evrelic%d" % (int(run["floor"]) + 1)))
+		if not off.is_empty():
+			run["relics"].append(off[0])
+			out["relic"] = off[0]
+	if eff.has("mod"):
+		var mods: Dictionary = run.get("mods", {})
+		for key in eff["mod"]:
+			if key == "feats":
+				var fe: Dictionary = mods.get("feats", {})
+				for fk in eff["mod"]["feats"]:
+					fe[fk] = int(fe.get(fk, 0)) + int(eff["mod"]["feats"][fk])
+				mods["feats"] = fe
+			elif key == "double":
+				mods["double"] = true
+			else:
+				mods[key] = int(mods.get(key, 0)) + int(eff["mod"][key])
+		run["mods"] = mods
+	_advance(store, run)
+	return out
+
+
+## 小遊戲結束：拿到果子並往上走
+static func game_done(store, berries: int) -> void:
+	var run: Dictionary = state(store)["run"]
+	run["berries"] = int(run["berries"]) + maxi(0, berries)
+	_advance(store, run)
+
+
+## 採蘑菇：哪幾格有蘑菇（格子編號 0～cells−1，同一個種子文字一定相同）
+static func memory_spots(text: String, n: int, cells: int) -> Array[int]:
+	var r := RandomNumberGenerator.new()
+	r.seed = hash(text + "|memory")
+	var all: Array[int] = []
+	for k in cells:
+		all.append(k)
+	for k in range(all.size() - 1, 0, -1):
+		var j := r.randi_range(0, k)
+		var tmp := all[k]
+		all[k] = all[j]
+		all[j] = tmp
+	return all.slice(0, mini(n, all.size()))
+
+
+## 採蘑菇：採到幾朵 → 幾顆果子（全部採到多 2 顆）
+static func memory_berries(found: int, n: int) -> int:
+	return found + (2 if found >= n else 0)
 
 
 ## 寶箱／小販提供的遺物（沒有的裡面挑三個）
@@ -169,21 +374,25 @@ static func leave(store) -> void:
 	_advance(store, state(store)["run"])
 
 
-## 關卡過關：果子、素材（進背包）、往上一層。回傳 {berries, material}
+## 關卡過關：果子、素材（進背包）、往上一層。回傳 {berries, material, count, bait, relic}
 static func win(store, stars: int) -> Dictionary:
 	var run: Dictionary = state(store)["run"]
 	var f := int(run["floor"]) + 1
-	var b := 1 + clampi(stars, 0, 3) + (2 if "pouch" in run["relics"] else 0)
+	var mul := 2 if bool(run.get("mods", {}).get("double", false)) else 1
+	run["mods"] = {}
+	var b := (1 + clampi(stars, 0, 3) + (2 if "pouch" in run["relics"] else 0)) * mul
 	run["berries"] = int(run["berries"]) + b
 	var mat := "star_sand" if f == FLOORS else material_for(f)
-	var n := 2 if f % 5 == 0 else 1
+	var n := (2 if f % 5 == 0 else 1) * mul
 	store.data["bag"][mat] = int(store.data["bag"].get(mat, 0)) + n
 	run["got"][mat] = int(run["got"].get(mat, 0)) + n
+	var relic := ""
 	if f % 5 == 0:
 		var r := _rng(run, "bossrelic%d" % f)
 		var off := relic_offer(run, r)
 		if not off.is_empty():
-			run["relics"].append(off[0])  # 頭目掉一個遺物
+			relic = off[0]
+			run["relics"].append(relic)  # 頭目掉一個遺物
 	# 魚餌掉落（2026-11-23）：黃金 4%、高級 12%、蚯蚓 35%（頭目關機率加倍）
 	var r2 := _rng(run, "bait%d" % f)
 	var roll := r2.randf() / (2.0 if f % 5 == 0 else 1.0)
@@ -198,12 +407,13 @@ static func win(store, stars: int) -> Dictionary:
 		store.data["bag"][bait] = int(store.data["bag"].get(bait, 0)) + 1
 		run["got"][bait] = int(run["got"].get(bait, 0)) + 1
 	_advance(store, run)
-	return {"berries": b, "material": mat, "count": n, "bait": bait}
+	return {"berries": b, "material": mat, "count": n, "bait": bait, "relic": relic}
 
 
 ## 關卡失敗：扣生命（保溫瓶擋一次）。回傳 {lost, over}
 static func lose(store) -> Dictionary:
 	var run: Dictionary = state(store)["run"]
+	run["mods"] = {}
 	if "thermos" in run["relics"]:
 		run["relics"].erase("thermos")
 		return {"lost": 0, "over": false, "saved": true}

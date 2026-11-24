@@ -58,13 +58,18 @@ func show_expedition() -> void:
 	var week := Exp.week_of(today())
 	var best := int(ex.get("best", 0)) if String(ex.get("week", "")) == week else 0
 	m._content.add_child(Ui.label(tr("從山腳爬到山頂共 %d 層・本週最高第 %d 層") % [Exp.FLOORS, best], 22, Ui.DIM))
+	# 無限模式入口（2026-11-24）
+	var eb := Ui.button(tr("無限模式　方塊一直掉下來・本週最佳 %s 分") % Scoring.comma(_endless_week_best()), Vector2(0, 76), Ui.PALETTE[3])
+	eb.add_theme_font_size_override("font_size", 22)
+	eb.pressed.connect(show_endless)
+	m._content.add_child(eb)
 	var run: Dictionary = ex.get("run", {})
 	if run.is_empty() or bool(run.get("over", false)):
 		if not run.is_empty():
 			var msg := tr("登頂成功！") if bool(run.get("won", false)) else tr("這一趟爬到第 %d 層") % int(run["floor"])
 			m._content.add_child(Ui.label(msg, 30, Ui.GOOD if bool(run.get("won", false)) else Ui.ACCENT))
 			m._content.add_child(Ui.label(tr("拿到 %d 金幣・素材：%s") % [int(run.get("gold", 0)), _got_text(run.get("got", {}))], 22, Ui.TEXT))
-		var rules := Ui.label(tr("每天可以出發 2 次。生命 3 條，關卡失敗扣 1 條；每層選一條岔路：步道、營地、小販、事件、寶箱。第 5、10、15 層是頭目（暫存區少 1 格）。過關拿果子和稀有素材，素材收進背包、可以交易。"), 21, Ui.DIM)
+		var rules := Ui.label(tr("每天可以出發 2 次。生命 3 條，關卡失敗扣 1 條；每層選一條岔路：步道（小盤面解謎）、營地、小販、事件、寶箱、小遊戲，不想解謎可以繞開。第 5、10 層的頭目各有一條特殊規則，第 15 層的山神兩條一起來。過關拿果子和稀有素材，素材收進背包、可以交易。"), 21, Ui.DIM)
 		rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		m._content.add_child(rules)
 		var can := Exp.can_start(st, today())
@@ -76,6 +81,11 @@ func show_expedition() -> void:
 	# 進行中：狀態列＋這一層的岔路
 	var bar := Ui.label(tr("第 %d / %d 層　❤ %d　果子 %d") % [int(run["floor"]) + 1, Exp.FLOORS, int(run["lives"]), int(run["berries"])], 28, Ui.TEXT)
 	m._content.add_child(bar)
+	var mods_txt := _mods_text(run.get("mods", {}))
+	if mods_txt != "":
+		var ml := Ui.label(tr("下一關：%s") % mods_txt, 20, Ui.DANGER)
+		ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		m._content.add_child(ml)
 	if not run["relics"].is_empty():
 		var names := []
 		for id in run["relics"]:
@@ -93,6 +103,38 @@ func show_expedition() -> void:
 	var giveup := Ui.button(tr("結束這一趟"), Vector2(0, 60))
 	giveup.pressed.connect(_ask_giveup)
 	m._content.add_child(giveup)
+
+
+## 無限模式用的週代號（UTC 日期的那一週，全世界同一週拿到同樣的方塊）
+func endless_week() -> String:
+	return Exp.week_of(load("res://scripts/core/dates.gd").today_utc())
+
+
+func _endless_week_best() -> int:
+	var e: Dictionary = SaveData.store.data["endless"]
+	return int(e.get("week_best", 0)) if String(e.get("week", "")) == endless_week() else 0
+
+
+## 無限模式頁：規則、本週最佳、歷史最佳、開始、排行榜
+func show_endless() -> void:
+	_close()
+	m._clear()
+	m._content.add_theme_constant_override("separation", 16)
+	m._header(tr("無限模式"), show_expedition)
+	var e: Dictionary = SaveData.store.data["endless"]
+	m._content.add_child(Ui.label(tr("本週最佳 %s 分") % Scoring.comma(_endless_week_best()), 34, Ui.ACCENT))
+	m._content.add_child(Ui.label(tr("歷史最佳 %s 分・玩了 %d 局") % [Scoring.comma(int(e.get("best", 0))), int(e.get("games", 0))], 24, Ui.DIM))
+	var rules := Ui.label(tr("方塊會一直從上面掉下來：每滑出幾塊就掉一排，越後面掉得越快、顏色越多，還會出現炸彈和變色龍。有一列堆滿、暫存區滿了、或愛心用完就結束。\n滑出一塊 1 分、消一組 10 分、清空盤面 50 分。同一週所有人遇到的方塊都一樣，看誰撐得最久！"), 22, Ui.TEXT)
+	rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	m._content.add_child(rules)
+	var go := Ui.button(tr("開始！"), Vector2(0, 110), Ui.ACCENT)
+	go.pressed.connect(func() -> void:
+		Session.endless = {"week": endless_week()}
+		m.get_tree().change_scene_to_file("res://scenes/game_a.tscn"))
+	m._content.add_child(go)
+	var lb := Ui.button(tr("本週排行榜"), Vector2(0, 80))
+	lb.pressed.connect(func() -> void: m.show_leaderboard(load("res://scripts/core/leaderboard_service.gd").ENDLESS))
+	m._content.add_child(lb)
 
 
 func _got_text(got: Dictionary) -> String:
@@ -119,25 +161,61 @@ func _draw_trail(c: Control, floor_done: int) -> void:
 			load("res://scripts/ui/critters.gd").person(c, Vector2(x, y - 14), 9.0, 0.0, 1.0, false, false, load("res://scripts/ui/forest_pages.gd").my_look())
 
 
+const FEAT_NAMES := {"questions": "問號", "rotators": "轉向", "locks": "鎖", "chameleons": "變色龍", "bombs": "炸彈", "ties": "綁定", "rainbow": "彩虹"}
+
+
+## 下一關的影響（事件造成的）
+func _mods_text(mods: Dictionary) -> String:
+	var parts := []
+	if int(mods.get("buffer", 0)) != 0:
+		parts.append(tr("暫存區 %+d 格") % int(mods["buffer"]))
+	if int(mods.get("hearts", 0)) != 0:
+		parts.append(tr("愛心 %+d") % int(mods["hearts"]))
+	if int(mods.get("hint", 0)) > 0:
+		parts.append(tr("免費提示 %d 次") % int(mods["hint"]))
+	for k in mods.get("feats", {}):
+		parts.append(tr("多 %d 個%s") % [int(mods["feats"][k]), tr(String(FEAT_NAMES.get(k, k)))])
+	if bool(mods.get("double", false)):
+		parts.append(tr("獎勵加倍"))
+	return tr("、").join(parts)
+
+
 func _node_button(node: Dictionary) -> Control:
 	var t := String(node["type"])
 	var desc := ""
+	var run: Dictionary = SaveData.store.data["expedition"]["run"]
 	match t:
 		"level", "boss":
-			var lv := LevelLib.load_level(String(node["level"]["mode"]), int(node["level"]["no"]))
-			var pic := tr(String(lv.get("picture", {}).get("name", "")))
-			desc = (tr("困難") if node["level"]["mode"] == "h" else tr("簡單")) + "・" + pic
-			if t == "boss":
-				desc += tr("・暫存區少 1 格")
+			if node["level"].has("mode"):  # 舊存檔：主線關卡
+				var lv := LevelLib.load_level(String(node["level"]["mode"]), int(node["level"]["no"]))
+				desc = (tr("困難") if node["level"]["mode"] == "h" else tr("簡單")) + "・" + tr(String(lv.get("picture", {}).get("name", "")))
+			else:
+				var f := int(node["level"]["f"])
+				var spec := Exp.level_spec(run, f, t == "boss")
+				if t == "boss":
+					var rules := []
+					for rule in Exp.boss_rules(run, f):
+						rules.append(tr(String(Exp.BOSSES[rule]["desc"])))
+					desc = tr(Exp.boss_name(run, f)) + "：" + tr("，").join(rules)
+				else:
+					desc = tr("%d 塊・%d 色") % [int(spec["count"]), int(spec["colors"])]
+					var fs := []
+					for k in spec["feats"]:
+						fs.append(tr(String(FEAT_NAMES.get(k, k))))
+					if not fs.is_empty():
+						desc += "・" + tr("、").join(fs)
 		"camp":
 			desc = tr("休息一下，回復生命")
 		"shop":
 			desc = tr("用果子買生命或遺物")
 		"event":
-			desc = tr("會發生什麼事呢？")
+			desc = tr(String(Exp.EVENTS[node["event"]]["title"])) if node.has("event") else tr("會發生什麼事呢？")
 		"chest":
 			desc = tr("從三個遺物挑一個")
-	var col: Color = {"level": Ui.PALETTE[2], "boss": Ui.DANGER, "camp": Ui.GOOD, "shop": Color("#e8b84a"), "event": Ui.PALETTE[3], "chest": Color("#c9a227")}.get(t, Ui.PANEL)
+		"game":
+			var g: Dictionary = Exp.GAMES[String(node.get("game", "fish"))]
+			desc = tr(String(g["name"])) + "・" + tr(String(g["desc"]))
+	var col: Color = {"level": Ui.PALETTE[2], "boss": Ui.DANGER, "camp": Ui.GOOD, "shop": Color("#e8b84a"), "event": Ui.PALETTE[3], "chest": Color("#c9a227"), "game": Ui.PALETTE[4 % Ui.PALETTE.size()]}.get(t, Ui.PANEL)
 	var b := Ui.button("%s　%s" % [tr(String(Exp.NODE_NAMES[t])), desc], Vector2(0, 90), col)
 	b.add_theme_font_size_override("font_size", 24)
 	b.pressed.connect(_pick_node.bind(node))
@@ -153,9 +231,18 @@ func _start_run() -> void:
 
 func _pick_node(node: Dictionary) -> void:
 	var t := String(node["type"])
+	var run: Dictionary = SaveData.store.data["expedition"]["run"]
 	if t in ["level", "boss"]:
-		Session.tower = node["level"].duplicate()
-		Session.tower["relics"] = SaveData.store.data["expedition"]["run"]["relics"].duplicate()
+		if node["level"].has("mode"):  # 舊存檔：主線關卡
+			Session.tower = node["level"].duplicate()
+		else:
+			var f := int(node["level"]["f"])
+			var data := Exp.level_for(run, node)
+			if data.is_empty():
+				Ui.toast(m, tr("這條路走不通，換一條試試"))
+				return
+			Session.tower = {"data": data, "boss": t == "boss", "boss_name": Exp.boss_name(run, f) if t == "boss" else "", "floor": f, "mods": run.get("mods", {}).duplicate(true)}
+		Session.tower["relics"] = run["relics"].duplicate()
 		m.get_tree().change_scene_to_file("res://scenes/game_a.tscn")
 		return
 	var res := Exp.visit(SaveData.store, node)
@@ -166,14 +253,60 @@ func _pick_node(node: Dictionary) -> void:
 			show_expedition()
 			Ui.toast(m, tr("在營火邊休息，回復 %d 條生命") % int(res["heal"]))
 		"event":
-			show_expedition()
-			var txt: Dictionary = {"spring": tr("找到一口山泉，喝了精神百倍：生命 +1"), "squirrel": tr("幫松鼠找到橡實，牠送你 3 顆果子"),
-				"mushroom": tr("吃了路邊的蘑菇……") + (tr("好好吃！生命 +1") if bool(res.get("good", false)) else tr("肚子痛！生命 -1"))}
-			Ui.toast(m, String(txt.get(res["event"], "")), 2.5)
+			_event_dialog(String(res["event"]))
+		"game":
+			_play_game(String(res["game"]), String(res["seed"]))
 		"chest":
 			_relic_dialog(res["offer"], false)
 		"shop":
 			_relic_dialog(res["offer"], true)
+
+
+## 事件：二選一（果子不夠的選項不能按）
+func _event_dialog(ev: String) -> void:
+	var e: Dictionary = Exp.EVENTS[ev]
+	var run: Dictionary = SaveData.store.data["expedition"]["run"]
+	var btns := []
+	for k in e["opts"].size():
+		var ok := Exp.can_choose(run, ev, k)
+		# 「動作（效果）」排成兩行，按鈕才放得下
+		var label := tr(String(e["opts"][k]["label"])).replace("（", "
+").replace("）", "") + ("" if ok else tr("・果子不夠"))
+		var cb: Callable = _choose_event.bind(ev, k) if ok else func() -> void: Ui.toast(m, tr("果子不夠"))
+		btns.append([label, cb, Ui.ACCENT if k == 0 else Ui.PANEL])
+	_close()
+	_dlg = Ui.overlay(m, tr(String(e["title"])), tr(String(e["text"])) + "\n" + tr("果子：%d・生命：%d") % [int(run["berries"]), int(run["lives"])], Ui.PALETTE[3], btns)
+
+
+func _choose_event(ev: String, k: int) -> void:
+	var r := Exp.choose_event(SaveData.store, ev, k)
+	SaveData.save_data()
+	_close()
+	Sfx.play("clear")
+	show_expedition()
+	if String(r["relic"]) != "":
+		Ui.toast(m, tr("拿到遺物「%s」！") % tr(String(Exp.RELICS[r["relic"]]["name"])), 2.2)
+
+
+## 小遊戲：玩完拿果子、往上一層
+func _play_game(game: String, seed_text: String) -> void:
+	var g: Control
+	if game == "memory":
+		g = load("res://scripts/ui/memory_game.gd").new()
+		g.seed_text = seed_text
+		var run: Dictionary = SaveData.store.data["expedition"]["run"]
+		g.count = 3 + mini(2, floori(int(run["floor"]) / 5.0))
+	else:
+		g = load("res://scripts/ui/fishing_game.gd").new()
+		g.expedition = true
+		g.date = seed_text
+	g.finished.connect(func() -> void:
+		var got := int(g.reward)
+		Exp.game_done(SaveData.store, got)
+		SaveData.save_data()
+		show_expedition()
+		Ui.toast(m, tr("果子 +%d") % got if got > 0 else tr("這次什麼也沒拿到")))
+	m.add_child(g)
 
 
 func _relic_dialog(offer: Array, is_shop: bool) -> void:

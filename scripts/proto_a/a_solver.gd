@@ -9,7 +9,11 @@ extends RefCounted
 ## - 轉向箭頭：方向 = (起始方向 + 已滑出數) mod 4，已滑出數 = n − popcount(位元集合)
 ## - 彩虹：滑出後不進暫存區
 ## - 問號：只影響玩家看不看得到顏色，解題器照常
-## 每一步一定移除一個方塊，所以任何解的步數都等於方塊數（也就是最短解）。
+## - 綁定（2026-11-24）：一步移除兩塊（點的那塊先進暫存區）；第一塊就塞滿暫存區算失敗
+## - 炸彈：滑出後若有炸彈的引信 ≤ 已滑出數還在盤面 → 這步不合法
+## - 變色龍：顏色 = (起始顏色 + 已滑出數) mod 顏色數
+## - 重力：位置由位元集合決定（每列依原本上下順序往下疊），每個狀態算一次盤面
+## 沒有綁定時每一步移除一個方塊，所以任何解的步數都等於方塊數（也就是最短解）。
 
 const ABoard = preload("res://scripts/proto_a/a_board.gd")
 const BUFFER_SIZE := ABoard.BUFFER_SIZE
@@ -25,6 +29,16 @@ var dirs := PackedInt32Array()
 var kinds := PackedInt32Array()
 var path4 := PackedInt64Array()
 var lock_need := PackedInt64Array()
+var params := PackedInt32Array()
+var partner := PackedInt32Array()
+var bombs: Array[int] = []
+var gravity := false
+var width := 0
+var height := 0
+var _cols := []                   # 重力：每列由下往上的方塊
+var _g_mask := -1                 # 重力：_g_grid 對應的位元集合
+var _g_grid := PackedInt32Array()
+var _g_pos: Array[Vector2i] = []
 
 var nodes := 0
 var aborted := false
@@ -52,6 +66,20 @@ func _copy(b: ABoard) -> void:
 	kinds = b.kind
 	path4 = b.path4
 	lock_need = b.lock_need
+	params = b.param
+	partner = b.partner
+	bombs = []
+	for i in n:
+		if kinds[i] == ABoard.Kind.BOMB:
+			bombs.append(i)
+	gravity = b.gravity
+	width = b.width
+	height = b.height
+	_g_mask = -1
+	if gravity:
+		_cols = ABoard.gravity_columns(width, b.home)
+		_g_grid.resize(width * height)
+		_g_pos.resize(n)
 
 
 func _full() -> int:
@@ -72,12 +100,75 @@ func _dir(i: int, removed: int) -> int:
 	return dirs[i]
 
 
-## 方塊 i 在這個狀態能不能滑出
+func _color(i: int, removed: int) -> int:
+	if kinds[i] == ABoard.Kind.CHAMELEON:
+		return (colors[i] + removed) % num_colors
+	return colors[i]
+
+
+## 方塊 i 在這個狀態能不能滑出（綁定：兩塊的路都要通）
 func can_go(i: int, mask: int, removed: int) -> bool:
 	var bit := 1 << i
 	if (mask & bit) == 0 or (mask & lock_need[i]) != 0:
 		return false
-	return (mask & path4[i * 4 + _dir(i, removed)]) == 0
+	var j := partner[i]
+	if gravity:
+		_settle(mask)
+		return _g_clear(i, j) and (j < 0 or _g_clear(j, i))
+	if j < 0:
+		return (mask & path4[i * 4 + _dir(i, removed)]) == 0
+	var others := mask & ~(bit | (1 << j))
+	return (others & path4[i * 4 + _dir(i, removed)]) == 0 and (others & path4[j * 4 + _dir(j, removed)]) == 0 and (mask & lock_need[j]) == 0
+
+
+## 重力：算出這個狀態的盤面（同一個狀態只算一次）
+func _settle(mask: int) -> void:
+	if mask == _g_mask:
+		return
+	_g_mask = mask
+	_g_grid.fill(-1)
+	for x in width:
+		var y := height - 1
+		for i: int in _cols[x]:
+			if (mask & (1 << i)) != 0:
+				_g_pos[i] = Vector2i(x, y)
+				_g_grid[y * width + x] = i
+				y -= 1
+
+
+## 重力盤面上方塊 i 沿箭頭的路是否淨空（skip = 綁定的另一塊）
+func _g_clear(i: int, skip: int) -> bool:
+	var step: Vector2i = ABoard.DIRS[_dir(i, n - ABoard.popcount(_g_mask))]
+	var c: Vector2i = _g_pos[i] + step
+	while c.x >= 0 and c.y >= 0 and c.x < width and c.y < height:
+		var k := _g_grid[c.y * width + c.x]
+		if k >= 0 and k != skip:
+			return false
+		c += step
+	return true
+
+
+## 點方塊 i 之後的 [位元集合, 暫存區]；不合法（擋住、暫存區滿、炸彈爆炸）回傳空陣列
+func _move(i: int, mask: int, buf: Array[int]) -> Array:
+	var removed := n - ABoard.popcount(mask)
+	if not can_go(i, mask, removed):
+		return []
+	var nm := mask & ~(1 << i)
+	var nb := _step_block(buf, i, removed)
+	var j := partner[i]
+	if j >= 0:
+		if nb.size() >= capacity:
+			return []
+		nm &= ~(1 << j)
+		nb = _step_block(nb, j, removed)
+	if nm != 0:
+		if nb.size() >= capacity:
+			return []
+		var after := n - ABoard.popcount(nm)
+		for k in bombs:
+			if (nm & (1 << k)) != 0 and params[k] <= after:
+				return []
+	return [nm, nb]
 
 
 func _left(i: int, removed: int) -> bool:
@@ -89,7 +180,7 @@ func _step_block(buf: Array[int], i: int, removed: int) -> Array[int]:
 	var nb: Array[int] = buf.duplicate()
 	if kinds[i] == ABoard.Kind.RAINBOW:
 		return nb
-	var c := colors[i]
+	var c := _color(i, removed)
 	var left := _left(i, removed)
 	ABoard.buffer_push(nb, c, rule, left)
 	var cs := ABoard.clear_slots(nb, c, rule, left)
@@ -102,7 +193,7 @@ func _step_block(buf: Array[int], i: int, removed: int) -> Array[int]:
 func _rank(buf: Array[int], i: int, removed: int) -> int:
 	if kinds[i] == ABoard.Kind.RAINBOW:
 		return 2
-	return ABoard.run_of(buf, colors[i], rule, _left(i, removed))
+	return ABoard.run_of(buf, _color(i, removed), rule, _left(i, removed))
 
 
 ## 找一組解；超過節點上限視為「太難」
@@ -142,10 +233,11 @@ func _dfs(mask: int, buf: Array[int]) -> bool:
 			var good := _rank(buf, i, removed) == MATCH - 1
 			if (pass_i == 0) != good:
 				continue
-			var nm := mask & ~(1 << i)
-			var nb := _step_block(buf, i, removed)
-			if nm != 0 and nb.size() >= capacity:
+			var mv := _move(i, mask, buf)
+			if mv.is_empty():
 				continue
+			var nm: int = mv[0]
+			var nb: Array[int] = mv[1]
 			_path.append(i)
 			if _dfs(nm, nb):
 				return true
@@ -200,15 +292,11 @@ func _eval(mask: int, buf: Array[int]) -> bool:
 		aborted = true
 		return true
 	var win := false
-	var removed := n - ABoard.popcount(mask)
 	for i in n:
-		if not can_go(i, mask, removed):
+		var mv := _move(i, mask, buf)
+		if mv.is_empty():
 			continue
-		var nm := mask & ~(1 << i)
-		var nb := _step_block(buf, i, removed)
-		if nm != 0 and nb.size() >= capacity:
-			continue
-		if _eval(nm, nb):
+		if _eval(mv[0], mv[1]):
 			win = true
 	mm[mask] = win
 	_memo_size += 1
@@ -220,13 +308,11 @@ func replay_ok(solution: Array) -> bool:
 	var mask := _full()
 	var buf: Array[int] = []
 	for i in solution:
-		var removed := n - ABoard.popcount(mask)
-		if not can_go(int(i), mask, removed):
+		var mv := _move(int(i), mask, buf)
+		if mv.is_empty():
 			return false
-		buf = _step_block(buf, int(i), removed)
-		mask &= ~(1 << int(i))
-		if mask != 0 and buf.size() >= capacity:
-			return false
+		mask = mv[0]
+		buf = mv[1]
 	return mask == 0 and buf.is_empty()
 
 
@@ -242,6 +328,8 @@ func avg_choices(solution: Array) -> float:
 			if can_go(j, mask, removed):
 				total += 1
 		mask &= ~(1 << int(i))
+		if partner[int(i)] >= 0:
+			mask &= ~(1 << partner[int(i)])
 	return float(total) / solution.size()
 
 
@@ -283,10 +371,11 @@ func _playout_rate(runs: int, seed_value: int, greedy: bool) -> float:
 						best.append(i)
 				cand = best
 			var pick := cand[rng.randi_range(0, cand.size() - 1)]
-			buf = _step_block(buf, pick, removed)
-			mask &= ~(1 << pick)
-			if mask != 0 and buf.size() >= capacity:
+			var mv := _move(pick, mask, buf)
+			if mv.is_empty():
 				break
+			mask = mv[0]
+			buf = mv[1]
 		if mask == 0:
 			wins += 1
 	return float(wins) / runs

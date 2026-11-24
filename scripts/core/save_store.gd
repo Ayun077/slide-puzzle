@@ -44,6 +44,7 @@ static func defaults() -> Dictionary:
 		"avatar": {},                                                                  # 人物外觀（空 = 預設；之後做人物設計）
 		"festival": {"id": "", "cleared": [], "tokens": 0},                            # 季節祭典（這一次的進度）
 		"expedition": {"date": "", "count": 0, "week": "", "best": 0, "run": {}},      # 森林探險（爬塔；每天 2 趟）
+		"endless": {"week": "", "week_best": 0, "best": 0, "games": 0},             # 無限模式（本週最佳、歷史最佳）
 		"bag": {},                                                                     # 稀有物品背包（可交易）：id → 數量
 		"market": {"date": "", "trades": 0},                                           # 交易市集（每天次數）
 		"guestbook": [],                                                               # 留言板（朋友的留言碼）
@@ -54,7 +55,7 @@ static func defaults() -> Dictionary:
 
 
 ## 字典欄位：舊存檔缺少的子欄位補上預設值
-const DICT_KEYS := ["visitors", "fishing", "pass", "night", "settings", "festival", "expedition", "market", "ads"]
+const DICT_KEYS := ["visitors", "fishing", "pass", "night", "settings", "festival", "expedition", "market", "ads", "endless"]
 
 
 # ---------- 每日挑戰次數：同一關一天只能挑戰 DAILY_ATTEMPTS 次（看廣告可 +1） ----------

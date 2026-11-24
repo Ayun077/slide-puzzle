@@ -105,6 +105,10 @@ func _ready() -> void:
 			show_daily()
 		elif p == "leaderboard":
 			show_leaderboard(LB.DAILY)
+		elif p == "leaderboard_endless":
+			show_leaderboard(LB.ENDLESS)
+		elif p == "endless":
+			adventure.show_endless()
 		else:
 			show_select(p)
 	else:
@@ -732,9 +736,10 @@ func show_leaderboard(board_id: String) -> void:
 		tabs.add_child(b)
 	_content.add_child(tabs)
 	var today := Dates.today_utc()
-	var sub := {LB.DAILY: tr("今天（%s UTC）") % today, LB.TOTAL: tr("全部時間・主線＋推動模式每關最佳分數加總")}
-	_content.add_child(Ui.label(sub[board_id], 22, Ui.DIM))
-	var r: Dictionary = await Leaderboard.load_board(board_id, today if board_id == LB.DAILY else "")
+	var week: String = load("res://scripts/core/expedition.gd").week_of(today)
+	var sub := {LB.DAILY: tr("今天（%s UTC）") % today, LB.TOTAL: tr("全部時間・主線＋推動模式每關最佳分數加總"), LB.ENDLESS: tr("本週（%s 起）・無限模式最高分") % week}
+	_content.add_child(Ui.label(String(sub.get(board_id, "")), 22, Ui.DIM))
+	var r: Dictionary = await Leaderboard.load_board(board_id, today if board_id == LB.DAILY else (week if board_id == LB.ENDLESS else ""))
 	if not is_inside_tree():
 		return
 	if not r["signed_in"]:
@@ -871,7 +876,7 @@ func show_main() -> void:
 	var specs := [
 		[tr("主線關卡"), tr("%d / %d 關") % [cleared, n], show_select.bind("a"), "blocks"],
 		[tr("人物"), "" if pxu else tr("小木屋的主人"), forest.show_character, "person"],  # 2026-11-23：推動模式入口移除
-		[tr("森林探險"), "" if pxu else tr("爬上山頂的冒險"), adventure.show_expedition, "tower"],  # 2026-11-23：自己畫關卡入口移除
+		[tr("森林探險"), "" if pxu else tr("爬塔・無限模式"), adventure.show_expedition, "tower"],  # 2026-11-23：自己畫關卡入口移除
 		[tr("圖鑑"), tr("%d / %d 張") % [cleared, n], show_gallery, "book"],
 		[tr("小木屋"), tr("%d / %d 件家具") % [SaveData.store.data["cabin"].size(), CabinItems.ITEMS.size()], show_cabin, "house"],
 		[tr("排行榜"), "" if pxu else tr("每日挑戰・總分"), show_leaderboard.bind(LB.DAILY), "trophy"],

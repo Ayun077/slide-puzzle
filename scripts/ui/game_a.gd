@@ -10,6 +10,7 @@ const LevelLib = preload("res://scripts/core/level_library.gd")
 const ABoard = preload("res://scripts/proto_a/a_board.gd")
 const ASolver = preload("res://scripts/proto_a/a_solver.gd")
 const PushBoard = preload("res://scripts/proto_a/a_push_board.gd")
+const EndlessBoard = preload("res://scripts/proto_a/a_endless_board.gd")
 const PSolver = preload("res://scripts/proto_a/a_push_solver.gd")
 const Daily = preload("res://scripts/core/daily.gd")
 const Scoring = preload("res://scripts/core/scoring.gd")
@@ -61,6 +62,11 @@ var _items_used := 0  # 這次挑戰用了幾個道具（訪客委託「不用�
 var is_night := false  # 營火夜晚關卡（Session.night）
 var is_tower := false  # 森林探險（Session.tower）
 var is_fest := false   # 季節祭典（Session.festival）
+var is_endless := false  # 無限模式（Session.endless，2026-11-24）
+var eboard: EndlessBoard
+var _slingshot := false  # 森林探險遺物「彈弓」：這一關第一次撞牆不扣愛心（還沒用掉）
+var _jar := false        # 森林探險遺物「蜂蜜罐」：每消一組回 1 顆愛心
+var _max_hearts := ABoard.MAX_HEARTS
 var _ad_due := false   # 這次過關離開時要播插頁廣告（ad_rules.gd）
 var _free := {}        # 森林探險遺物給的免費道具（這一關）
 var _vp := Vector2(720, 1280)
@@ -75,9 +81,18 @@ func _ready() -> void:
 	is_night = not Session.night.is_empty()
 	is_tower = not Session.tower.is_empty()
 	is_fest = not Session.festival.is_empty()
+	is_endless = not Session.endless.is_empty()
 	if is_tower:
-		level_no = int(Session.tower["no"])
-		level = LevelLib.load_level(String(Session.tower["mode"]), level_no)
+		if Session.tower.has("data"):  # 2026-11-24 起：探險專用的生成小盤面
+			level = Session.tower["data"]
+		else:
+			level_no = int(Session.tower["no"])
+			level = LevelLib.load_level(String(Session.tower["mode"]), level_no)
+	elif is_endless:
+		proto = "endless"
+		level = {"endless": true}
+		eboard = EndlessBoard.new()
+		board = eboard
 	elif is_fest:
 		level_no = int(Session.festival["level"])
 		level = LevelLib.load_level("a", level_no)
@@ -123,7 +138,7 @@ func _build() -> void:
 	bar.size = Vector2(_vp.x - 48, 84)
 	bar.add_theme_constant_override("separation", 16)
 	add_child(bar)
-	var back := Ui.button(tr("‹ 返回") if (is_custom or is_daily) else tr("‹ 選關"), Vector2(150, 80))
+	var back := Ui.button(tr("‹ 返回") if (is_custom or is_daily or is_endless) else tr("‹ 選關"), Vector2(150, 80))
 	back.pressed.connect(_to_menu)
 	bar.add_child(back)
 	_title = Ui.label("", 34)
@@ -161,10 +176,10 @@ func _build() -> void:
 	_undo_btn = _tool_button(bw, _on_undo_pressed, "undo")
 	_hint_btn = _tool_button(bw, _on_hint_pressed, "bulb")
 	_slot_btn = _tool_button(bw, _on_slot_pressed, "slot")
-	if is_daily:
+	if is_daily or is_endless:
 		for b in [_undo_btn, _hint_btn, _slot_btn]:
 			b.visible = false
-		_no_items = Ui.label(tr("每日挑戰不能使用道具・每天 %d 次機會") % SaveData.DAILY_TRIES, 24, Ui.DIM)
+		_no_items = Ui.label(tr("無限模式不能使用道具・方塊會一直掉下來") if is_endless else tr("每日挑戰不能使用道具・每天 %d 次機會") % SaveData.DAILY_TRIES, 24, Ui.DIM)
 		add_child(_no_items)
 
 	_buffer_ctrl = Control.new()
@@ -224,7 +239,7 @@ func request_start() -> void:
 			_close_overlay()
 			_overlay = Ui.overlay(self, tr("今天的 %d 次機會用完了") % SaveData.DAILY_TRIES, tr("每日挑戰每天可以挑戰 %d 次，明天（UTC）會換新的一關。") % SaveData.DAILY_TRIES, Ui.ACCENT, [[tr("返回"), _to_menu, Ui.ACCENT]])
 		return
-	if level.is_empty() or is_custom or is_night or is_tower or is_fest:
+	if level.is_empty() or is_custom or is_night or is_tower or is_fest or is_endless:
 		start()
 		return
 	if SaveData.use_attempt(proto, level_no):
@@ -266,7 +281,11 @@ func start() -> void:
 	if level.is_empty():
 		_title.text = tr("找不到關卡")
 		return
-	board.load_level(level)
+	if is_endless:
+		eboard.start_game(String(Session.endless["week"]))
+	else:
+		board.load_level(level)
+	_max_hearts = ABoard.MAX_HEARTS
 	var ins := Ui.safe_insets(self)
 	var board_top := _top + 200
 	var buf_h := SLOT_MAX + 90
@@ -292,9 +311,14 @@ func start() -> void:
 	_shown_buffer = []
 	_flash_slots = []
 	_show_intro()
-	if is_tower:
+	if is_endless:
+		_title.text = tr("無限模式")
+	elif is_tower:
 		_apply_relics()
-		_title.text = (tr("頭目　") if bool(Session.tower.get("boss", false)) else tr("森林探險　")) + tr(String(level.get("picture", {}).get("name", "")))
+		if Session.tower.has("data"):
+			_title.text = (tr("頭目　") + tr(String(Session.tower.get("boss_name", "")))) if bool(Session.tower.get("boss", false)) else tr("森林探險　第 %d 層") % int(Session.tower.get("floor", 1))
+		else:
+			_title.text = (tr("頭目　") if bool(Session.tower.get("boss", false)) else tr("森林探險　")) + tr(String(level.get("picture", {}).get("name", "")))
 	elif is_fest:
 		_title.text = tr("祭典關卡 %d") % (int(Session.festival["idx"]) + 1)
 	elif is_night:
@@ -329,11 +353,39 @@ const INTROS := {
 	"question": ["新方塊：問號", "四周都被擋住的問號方塊看不到顏色和方向。\n旁邊空出來就會翻開，也可以冒險先點！"],
 	"rotator": ["新方塊：轉向箭頭", "每有一個方塊滑出，帶旋轉標記的方塊就會順時針轉 90°。\n抓準時機再點它！"],
 	"rainbow": ["新方塊：彩虹", "彩虹方塊滑出後直接消失，不佔暫存區。\n是解開僵局的好幫手！"],
+	"tie": ["新方塊：綁定", "用繩子綁在一起的兩塊會一起滑出。\n兩塊的路都要通才走得了，點的那塊先進暫存區。"],
+	"bomb": ["新方塊：炸彈", "炸彈上的數字是還剩幾步。\n數字歸零時它還在盤面上，就會爆炸失敗！"],
+	"chameleon": ["新方塊：變色龍", "每有一個方塊滑出，變色龍就換成下一個顏色。\n右上角的小水滴是它下一個顏色。"],
+	"gravity": ["新規則：重力", "方塊滑出後，同一列上面的方塊會往下掉。\n往下的箭頭只有在最底下才走得了。"],
+	"endless": ["無限模式", "方塊會一直從上面掉下來。\n每滑出幾塊就掉一排，某一列堆滿了就結束。看你能撐多久！"],
 }
+
+
+## 這一關第一次出現、還沒介紹過的新元素（關卡沒有指定 intro 時自動判斷）
+func _auto_intro() -> String:
+	if is_endless:
+		return "endless"
+	if board.gravity:
+		return "gravity"
+	var found := []
+	for i in board.block_count():
+		match board.kind[i]:
+			ABoard.Kind.TIED:
+				found.append("tie")
+			ABoard.Kind.BOMB:
+				found.append("bomb")
+			ABoard.Kind.CHAMELEON:
+				found.append("chameleon")
+	for k in ["tie", "bomb", "chameleon"]:
+		if k in found and not k in SaveData.store.data["seen_intro"]:
+			return k
+	return ""
 
 
 func _show_intro() -> void:
 	var key := String(level.get("intro", ""))
+	if key == "" or key in SaveData.store.data["seen_intro"]:
+		key = _auto_intro()
 	if key == "" or not INTROS.has(key) or key in SaveData.store.data["seen_intro"]:
 		return
 	SaveData.store.data["seen_intro"].append(key)
@@ -352,7 +404,7 @@ func _refresh() -> void:
 	if is_push:
 		_hearts.text = tr("步數 %d / %d") % [pboard.taps, pboard.tap_limit]
 	else:
-		_hearts.text = "♥ ".repeat(board.hearts).strip_edges() + ("  " if board.hearts < ABoard.MAX_HEARTS else "") + "♡ ".repeat(ABoard.MAX_HEARTS - board.hearts).strip_edges()
+		_hearts.text = "♥ ".repeat(maxi(0, board.hearts)).strip_edges() + ("  " if board.hearts < _max_hearts else "") + "♡ ".repeat(maxi(0, _max_hearts - board.hearts)).strip_edges()
 	_info.text = _info_text()
 	if is_daily:
 		_hearts.text += tr("　") + "●".repeat(_daily_left()) + "○".repeat(SaveData.DAILY_TRIES - _daily_left())
@@ -378,6 +430,8 @@ static func _fmt_ms(ms: int) -> String:
 
 ## 資訊列：剩餘方塊、暫存區、用時（＋主線／推動模式的今日剩餘次數）
 func _info_text() -> String:
+	if is_endless:
+		return tr("分數 %d　·　消了 %d 組　·　再 %d 步掉下一排　·　最高 %d / %d") % [eboard.score, eboard.triples, maxi(0, eboard.interval() - eboard.since), eboard.tallest(), EndlessBoard.H]
 	var txt := tr("剩餘方塊 %d　·　暫存區 %d / %d　·　用時 %s") % [board.remaining(), _shown_buffer.size(), board.capacity, _fmt_ms(_elapsed())]
 	if not is_daily and not is_custom and not is_night and not is_tower and not is_fest:
 		txt += tr("　·　今日剩 %d 次") % maxi(0, SaveData.attempts_left(proto, level_no))
@@ -424,12 +478,81 @@ func _on_tap(i: int) -> void:
 			await _anim_shake(i)
 		"bump":
 			Sfx.play("bump")
-			await _anim_bump(i, int(res["blocker"]))
+			if _slingshot:
+				_slingshot = false
+				board.hearts += 1
+				if board.state == ABoard.State.LOST and board.lose_reason == "hearts":
+					board.state = ABoard.State.PLAYING
+					board.lose_reason = ""
+				Ui.toast(self, tr("彈弓擋下了這一下，愛心沒有少"), 1.4)
+			await _anim_bump(int(res["block"]), int(res["blocker"]))
 		"exit":
 			Sfx.play_slide()
+			_hold_falls(res.get("falls", []))
 			await _anim_exit(res)
+			if res.has("pair"):
+				Sfx.play_slide()
+				await _anim_exit(res["pair"])
+			await _anim_falls()
+			if res.has("bomb"):
+				_explode(int(res["bomb"]))
+			if _jar and (bool(res["cleared"]) or bool(res.get("pair", {}).get("cleared", false))) and board.hearts < _max_hearts:
+				board.hearts += 1
+				Ui.toast(self, tr("蜂蜜罐：愛心 +1"), 1.0)
+			if is_endless:
+				if bool(res.get("board_clear", false)):
+					Ui.toast(self, tr("清空盤面！+50 分"), 1.4)
+				if int(res.get("unstuck", -1)) >= 0:
+					Ui.toast(self, tr("沒有路可走了，最上面的方塊轉成朝上"), 1.6)
+				while eboard.spawn_due():
+					await _anim_drop(eboard.spawn_row())
 	_refresh()
 	_check_end()
+
+
+## 重力：滑出前先把會掉下來的方塊留在原位（之後再播掉落）
+func _hold_falls(falls: Array) -> void:
+	view.offsets = {}
+	for f in falls:
+		view.offsets[int(f[0])] = Vector2(Vector2i(f[1]) - Vector2i(f[2])) * view.cell
+
+
+func _anim_falls() -> void:
+	if view.offsets.is_empty():
+		return
+	_set_busy(true)
+	var tw := create_tween()
+	tw.tween_method(_set_push_t, 1.0, 0.0, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await tw.finished
+	view.offsets = {}
+	view.queue_redraw()
+	_set_busy(false)
+
+
+## 無限模式：新的一排從盤面上方掉下來
+func _anim_drop(ids: Array[int]) -> void:
+	if ids.is_empty():
+		return
+	_set_busy(true)
+	view.offsets = {}
+	for i in ids:
+		view.offsets[i] = Vector2(0, -(board.pos[i].y + 1.2) * view.cell)
+	Sfx.play("push")
+	var tw := create_tween()
+	tw.tween_method(_set_push_t, 1.0, 0.0, 0.32).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	await tw.finished
+	view.offsets = {}
+	view.queue_redraw()
+	_set_busy(false)
+
+
+## 炸彈爆炸：火花＋震動
+func _explode(b: int) -> void:
+	var c := view.position + view.cell_rect(board.pos[b]).get_center()
+	for col in [Color("#ff9a3c"), Color("#ffe08a"), Color("#c8402e"), Color("#3a2414")]:
+		fx.burst(c, col, 8, 520.0)
+	Sfx.play("bump", 0.6)
+	Ui.vibrate(160)
 
 
 # ---------- 道具（沒有就看廣告換一個） ----------
@@ -604,7 +727,7 @@ func _anim_exit(res: Dictionary) -> void:
 		_buffer_ctrl.queue_redraw()
 		await get_tree().create_timer(0.18).timeout
 		_flash_slots = []
-		_shown_buffer = board.buffer.duplicate()
+		_shown_buffer = (res["buffer_after"] as Array).duplicate() if res.has("buffer_after") else board.buffer.duplicate()
 	_set_busy(false)
 
 
@@ -664,7 +787,7 @@ func _draw_fly() -> void:
 
 func _draw_buffer() -> void:
 	var ci := _buffer_ctrl
-	var hint := tr("暫存區　·　由左往右排，連續 3 個同色才消") if board.buffer_rule == "line" else tr("暫存區")
+	var hint := tr("暫存區　·　由左往右排，連續 3 個同色才消") if board.buffer_rule == "line" else (tr("暫存區　·　同色會自動排在一起，湊 3 個就消") if board.buffer_rule == "group" else tr("暫存區"))
 	ci.draw_string(Ui.font(), Vector2(0, 22), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Ui.DIM)
 	var cap := board.capacity
 	for k in cap:
@@ -681,6 +804,9 @@ func _draw_buffer() -> void:
 
 func _check_end() -> void:
 	if board.state == ABoard.State.PLAYING or _overlay:
+		return
+	if is_endless:
+		_endless_over()
 		return
 	if board.state == ABoard.State.WON and (is_tower or is_fest):
 		_end_ms = Time.get_ticks_msec()
@@ -765,6 +891,8 @@ func _check_end() -> void:
 		Ui.announce_stickers(self, SaveData.check_stickers())
 	else:
 		var why := tr("步數用完了") if board.lose_reason == "taps" else tr("愛心用完了")
+		if board.lose_reason == "bomb":
+			why = tr("炸彈爆炸了！")
 		if board.lose_reason == "buffer":
 			why = tr("暫存區滿了，湊不出連續 3 個同色") if board.buffer_rule == "line" else tr("暫存區滿了，湊不出 3 個同色")
 		var btns := []
@@ -855,7 +983,8 @@ func _celebrate() -> void:
 
 func _to_leaderboard() -> void:
 	Session.daily = {}
-	Session.open_select = "leaderboard"
+	Session.open_select = "leaderboard_endless" if is_endless else "leaderboard"
+	Session.endless = {}
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 
 
@@ -903,16 +1032,26 @@ func _spend(item: String) -> bool:
 	return SaveData.use_item(item)
 
 
-## 森林探險：套用遺物、頭目關暫存區少 1 格
+## 森林探險：套用遺物和事件留下的影響（舊存檔的頭目關暫存區少 1 格；2026-11-24 起頭目改成特殊規則）
 func _apply_relics() -> void:
 	var rel: Array = Session.tower.get("relics", [])
-	_free = {"hint": 1 if "compass" in rel else 0, "undo": 2 if "rope" in rel else 0}
-	if bool(Session.tower.get("boss", false)):
+	var mods: Dictionary = Session.tower.get("mods", {})
+	_free = {"hint": (1 if "compass" in rel else 0) + int(mods.get("hint", 0)), "undo": 2 if "rope" in rel else 0}
+	if bool(Session.tower.get("boss", false)) and not Session.tower.has("data"):
 		board.capacity = ABoard.BUFFER_SIZE - 1
 	if "stick" in rel:
 		board.capacity += 1
+	board.capacity = maxi(3, board.capacity + int(mods.get("buffer", 0)))
 	if "clover" in rel:
 		board.hearts += 1
+	board.hearts = maxi(1, board.hearts + int(mods.get("hearts", 0)))
+	_max_hearts = maxi(ABoard.MAX_HEARTS, board.hearts)
+	if "scope" in rel:
+		for i in board.block_count():
+			if board.kind[i] == ABoard.Kind.QUESTION:
+				board.kind[i] = ABoard.Kind.NORMAL
+	_slingshot = "slingshot" in rel
+	_jar = "jar" in rel
 	_update_slot_size()
 	_shown_buffer = board.buffer.duplicate()
 
@@ -928,8 +1067,10 @@ func _event_win() -> void:
 		var r: Dictionary = Exp.win(SaveData.store, stars)
 		_report = SaveData.report_clear({"proto": "tower", "stars": stars, "items_used": _items_used, "series": String(level.get("picture", {}).get("series", ""))})
 		var Market = load("res://scripts/core/market.gd")
-		title = tr("通過這一層！")
+		title = (tr("打倒了%s！") % tr(String(Session.tower.get("boss_name", "")))) if bool(Session.tower.get("boss", false)) and Session.tower.has("data") else tr("通過這一層！")
 		body = tr("果子 +%d・%s ×%d 收進背包") % [int(r["berries"]), tr(Market.name_of(String(r["material"]))), int(r["count"])]
+		if String(r.get("relic", "")) != "":
+			body += "\n" + tr("頭目掉了遺物「%s」！") % tr(String(Exp.RELICS[r["relic"]]["name"]))
 		var got := [[String(r["material"]), int(r["count"])]]
 		if String(r.get("bait", "")) != "":
 			body += "\n" + tr("撿到了%s！") % tr(Market.name_of(String(r["bait"])))
@@ -966,9 +1107,42 @@ func _maybe_interstitial() -> void:
 		await AdManager.show_interstitial()
 
 
+## 無限模式結束：分數、本週最佳、歷史最佳，上傳本週排行榜，給一點金幣
+func _endless_over() -> void:
+	_end_ms = Time.get_ticks_msec()
+	var week := String(Session.endless["week"])
+	var e: Dictionary = SaveData.store.data["endless"]
+	if String(e.get("week", "")) != week:
+		e["week"] = week
+		e["week_best"] = 0
+	var new_best := eboard.score > int(e.get("week_best", 0))
+	e["week_best"] = maxi(int(e.get("week_best", 0)), eboard.score)
+	e["best"] = maxi(int(e.get("best", 0)), eboard.score)
+	e["games"] = int(e.get("games", 0)) + 1
+	var gold := mini(150, floori(eboard.score / 10.0))
+	if gold > 0:
+		SaveData.add_gold(gold)
+	SaveData.save_data()
+	Leaderboard.submit(LB.ENDLESS, eboard.score, week)
+	var why: String = {"full": tr("有一列堆滿了"), "buffer": tr("暫存區滿了"), "hearts": tr("愛心用完了"), "bomb": tr("炸彈爆炸了")}.get(board.lose_reason, "")
+	var body := tr("%s 分（消了 %d 組、撐過 %d 排）") % [Scoring.comma(eboard.score), eboard.triples, eboard.rows]
+	body += "\n" + (tr("本週新紀錄！") if new_best else tr("本週最佳 %s 分") % Scoring.comma(int(e["week_best"])))
+	body += tr("・歷史最佳 %s 分") % Scoring.comma(int(e["best"]))
+	if gold > 0:
+		body += "\n" + tr("+%d 金幣") % gold
+	_overlay = Ui.overlay(self, String(why), body, Ui.ACCENT, [[tr("再玩一次"), request_start, Ui.ACCENT], [tr("查看排行榜"), _to_leaderboard], [tr("返回"), _to_menu]])
+	if new_best:
+		_celebrate()
+	else:
+		Sfx.play("lose")
+
+
 func _to_menu() -> void:
 	await _maybe_interstitial()
-	if is_tower:
+	if is_endless:
+		Session.endless = {}
+		Session.open_select = "endless"
+	elif is_tower:
 		Session.tower = {}
 		Session.open_select = "tower"
 	elif is_fest:

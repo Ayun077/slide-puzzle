@@ -8,11 +8,13 @@ extends RefCounted
 
 const DAILY := "daily"    # 每日挑戰（PGS 內建「每日」時間範圍）
 const TOTAL := "total"    # 總分（主線＋推動模式每關最佳分數加總，全部時間）
+const ENDLESS := "endless"  # 無限模式（每週；date 參數傳週代號）
 # 連續天數不做排行榜（2026-11-22 開發者決定），只在遊戲內給玩家自己看
 
 const BOARDS := {
 	DAILY: {"name": "每日挑戰", "unit": "分"},
 	TOTAL: {"name": "總分", "unit": "分"},
+	ENDLESS: {"name": "無限模式", "unit": "分"},
 }
 
 

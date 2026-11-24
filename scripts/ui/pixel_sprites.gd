@@ -20,6 +20,11 @@ const PALETTE := {
 	"O": "#e8803a",  # 帳篷
 	"o": "#c0612a",
 	"d": "#5a3b22",
+	"P": "#f39a4c",  # 帳篷亮面
+	"Q": "#fde2a6",  # 帳篷滾邊、條紋、門簾
+	"q": "#e0a36a",
+	"K": "#3a2414",  # 帳篷裡面
+	"B": "#e8dcc0",  # 營繩
 	"X": "#e5484d",  # 信箱
 	"x": "#b8363b",
 	"Z": "#f5c84c",
@@ -102,18 +107,23 @@ const TREE := [
 	"......TTTtt.......",
 ]
 
+## 帳篷（2026-11-24 重畫：左亮右暗兩面、門口捲起的門簾、條紋、營繩和營釘、頂上小旗）
 const TENT := [
-	"..........T.........",
-	".........OOo........",
-	"........OOOoo.......",
-	".......OOOOdoo......",
-	"......OOOOddooo.....",
-	".....OOOOddddooo....",
-	"....OOOOOddddoooo...",
-	"...OOOOOOdddddooooo.",
-	"..OOOOOOOdddddoooooo",
-	".OOOOOOOOddddddooooo",
-	"T..................T",
+	"...........tRRR........",
+	"...........tRR.........",
+	"...........t...........",
+	"...........Q...........",
+	"..........QOd..........",
+	".........QPOod.........",
+	"........QPPOood........",
+	".......QPPPKoood.......",
+	"......QPPPPKQoood......",
+	"....BQPPPPKKKQqoodB....",
+	"...BQQQQQQKKKQqqqqdB...",
+	"..BQPPPPPKKKKKQqooodB..",
+	".BQPPPPPPKKKKKQqoooodB.",
+	"BQPPPPPPKKKKKKKQqoooodB",
+	"T.....................T",
 ]
 
 const MAILBOX := [

@@ -11,6 +11,11 @@ signal finished
 
 var date := ""
 var bait := ""  # 空字串 = 用今天的免費次數
+## 森林探險的「溪邊」小遊戲（2026-11-24）：不用今天的次數、不給金幣和魚，改成依釣到的東西給果子（reward）。
+## 此時 date 放的是這一趟地圖的種子＋層數
+var expedition := false
+var reward := 0
+const EXP_BERRIES := {"minnow": 2, "boot": 1, "trout": 3, "carp": 4, "goldfish": 6, "rare": 5, "salmon": 5}
 var _params := {}
 var _state := "wait"    # wait / bite / reel / done
 var _t := 0.0
@@ -38,7 +43,7 @@ func _ready() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 16)
 	panel.add_child(v)
-	v.add_child(Ui.label(tr("釣魚　今天還剩 %d 次") % Fishing.left(SaveData.store, date), 32))
+	v.add_child(Ui.label(tr("溪邊釣魚　釣到的東西換果子") if expedition else tr("釣魚　今天還剩 %d 次") % Fishing.left(SaveData.store, date), 32))
 	_scene = Control.new()
 	_scene.custom_minimum_size = Vector2(0, 420)
 	_scene.draw.connect(_draw_scene)
@@ -49,6 +54,9 @@ func _ready() -> void:
 	_btn = Ui.button(tr("拉竿！"), Vector2(0, 96), Ui.PANEL)
 	_btn.pressed.connect(_on_press)
 	v.add_child(_btn)
+	if expedition:
+		_params = Fishing.cast_params(date, 0)
+		return
 	var n := Fishing.bait_index(SaveData.store, date) if bait != "" else int(Fishing.state(SaveData.store, date)["count"])
 	_params = Fishing.cast_params(date, n, Fishing.has_salmon(SaveData.store), bait)
 
@@ -97,6 +105,18 @@ func _on_press() -> void:
 
 func _finish(success: bool, why: String) -> void:
 	_state = "done"
+	if expedition:
+		_btn.text = tr("好")
+		_btn.remove_theme_color_override("font_color")
+		if not success:
+			_msg.text = why
+			Sfx.play("lose")
+			return
+		var c := Fishing.pick(date, 0)
+		reward = int(EXP_BERRIES.get(String(c["id"]), 2))
+		_msg.text = tr("釣到%s！換到 %d 顆果子") % [tr(String(c["name"])), reward]
+		Sfx.play("win")
+		return
 	var r := Fishing.cast(SaveData.store, date, success, bait)
 	SaveData.save_data()
 	_btn.text = tr("好")

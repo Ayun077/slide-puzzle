@@ -72,6 +72,10 @@ func _init() -> void:
 	_run("商店：儲值發放、金幣買主題／造型、換上、存檔往返", _test_shop)
 	_run("方塊音階：Do～Si 兩個八度來回", _test_scale)
 	_run("唱片：收集、稀有度、取得管道、音樂盒選擇與存檔", _test_records)
+	_run("A 新元素：綁定、炸彈、變色龍、重力", _test_new_kinds)
+	_run("小盤面生成：可重現、加裝新方塊後仍有解（含重力）", _test_quick_gen)
+	_run("森林探險改版：岔路、頭目規則、生成關卡、事件取捨、小遊戲", _test_expedition_v2)
+	_run("無限模式：同一週方塊相同、掉落、堆滿結束", _test_endless)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
@@ -1595,3 +1599,226 @@ func _test_records() -> void:
 		files_ok = files_ok and paths.size() == 2 and String(paths[0]) == "res://audio/music/%s.mp3.bin" % rid
 		files_ok = files_ok and (mf == "" or (mf in paths and FileAccess.file_exists(mf)))
 	check(files_ok and REC.music_file("rec_nothing") == "", "唱片音樂檔路徑：audio/music/<唱片id>.mp3.bin（沒放檔案就用合成小曲）")
+
+
+# ---------------- 2026-11-24：新方塊、小盤面、森林探險改版、無限模式 ----------------
+
+func _test_new_kinds() -> void:
+	var K := ABoard.Kind
+	# 綁定：A(0,1)←、B(1,1)↑ 綁在一起，X(1,0)↑ 擋住 B
+	var b := _a(3, 3, 3, [[0, 1, 0, 3, K.TIED, 1], [1, 1, 1, 0, K.TIED, 1], [1, 0, 2, 0]])
+	check(b.partner[0] == 1 and b.partner[1] == 0 and b.partner[2] == -1, "綁定：同一組的兩塊互為搭檔")
+	var r := b.tap(0)
+	check(r["type"] == "bump" and int(r["block"]) == 1 and int(r["blocker"]) == 2 and b.is_alive(0), "綁定：另一塊被擋住時兩塊都走不了")
+	b.tap(2)
+	r = b.tap(0)
+	check(r["type"] == "exit" and r.has("pair") and not b.is_alive(0) and not b.is_alive(1) and b.state == ABoard.State.WON, "綁定：兩塊一起滑出")
+	check(int(r["slot"]) >= 0 and int(r["pair"]["block"]) == 1, "綁定：點的那塊先進暫存區、搭檔接著進")
+	var b2 := _a(3, 1, 3, [[1, 0, 0, 3, K.TIED, 1], [2, 0, 1, 3, K.TIED, 1]])
+	check(b2.can_exit(1) and b2.blocker_of(1) == -1, "綁定：搭檔擋在前面不算擋路")
+	# 炸彈：引信 2，先滑出兩塊別的 → 爆炸
+	var bb := _a(3, 1, 3, [[0, 0, 0, 0, K.BOMB, 2], [1, 0, 1, 0], [2, 0, 2, 0]])
+	check(bb.fuse_left(0) == 2, "炸彈：一開始剩 2 步")
+	bb.tap(1)
+	check(bb.state == ABoard.State.PLAYING and bb.fuse_left(0) == 1, "炸彈：滑出一塊後剩 1 步")
+	r = bb.tap(2)
+	check(bb.state == ABoard.State.LOST and bb.lose_reason == "bomb" and int(r.get("bomb", -1)) == 0, "炸彈：引信到了還在盤面上 → 爆炸失敗")
+	bb.undo()
+	r = bb.tap(0)
+	check(r["type"] == "exit" and bb.state == ABoard.State.PLAYING, "炸彈：在引信到之前滑出就安全")
+	# 變色龍：每滑出一塊換下一個顏色
+	var cb := _a(2, 1, 3, [[0, 0, 0, 0, K.CHAMELEON, 0], [1, 0, 1, 0]])
+	check(cb.current_color(0) == 0, "變色龍：起始顏色")
+	cb.tap(1)
+	check(cb.current_color(0) == 1, "變色龍：滑出一塊後換成下一個顏色")
+	r = cb.tap(0)
+	check(int(r["color"]) == 1 and cb.buffer == [1, 1], "變色龍：以滑出當下的顏色進暫存區")
+	# 重力：同一列由下往上 2(←)、1(↑)、0(↑)
+	var g := ABoard.new()
+	g.load_level({"width": 2, "height": 3, "colors": 3, "gravity": true, "blocks": [[0, 0, 0, 0], [0, 1, 1, 0], [0, 2, 2, 3]]})
+	check(not g.can_exit(1) and g.can_exit(0) and g.can_exit(2), "重力：上面有方塊時往上的走不了")
+	r = g.tap(2)
+	check(g.pos[1] == Vector2i(0, 2) and g.pos[0] == Vector2i(0, 1) and (r["falls"] as Array).size() == 2, "重力：滑出後上面的方塊往下掉")
+	g.undo()
+	check(g.pos[2] == Vector2i(0, 2) and g.pos[1] == Vector2i(0, 1) and g.pos[0] == Vector2i(0, 0), "重力：撤銷後位置還原")
+	var gd := ABoard.new()
+	gd.load_level({"width": 1, "height": 2, "colors": 3, "gravity": true, "blocks": [[0, 0, 0, 2], [0, 1, 1, 2]]})
+	check(gd.can_exit(1) and not gd.can_exit(0), "重力：往下的只有最底下那塊走得了")
+	# 解題器也懂這些規則
+	var s := ASolver.new()
+	s.setup({"width": 3, "height": 1, "colors": 3, "blocks": [[0, 0, 0, 0, K.BOMB, 1], [1, 0, 1, 0], [2, 0, 2, 0]]})
+	var sol: Array = s.solve()["solution"]
+	check(not sol.is_empty() and int(sol[0]) == 0, "解題器：炸彈要先處理")
+
+
+func _test_quick_gen() -> void:
+	const QG = preload("res://scripts/proto_a/a_quick_gen.gd")
+	const AFeatures = preload("res://scripts/proto_a/a_features.gd")
+	var specs := [
+		{"w": 4, "h": 5, "colors": 3, "count": 9},
+		{"w": 5, "h": 6, "colors": 3, "count": 15, "tangle": 1.5, "feats": {"ties": 2, "questions": 1}},
+		{"w": 5, "h": 6, "colors": 4, "count": 15, "tangle": 1.5, "feats": {"bombs": 2, "rotators": 1}},
+		{"w": 5, "h": 6, "colors": 3, "count": 15, "tangle": 1.5, "feats": {"chameleons": 3, "locks": 1, "rainbow": true}},
+		{"w": 6, "h": 7, "colors": 4, "count": 21, "tangle": 1.5, "gravity": true, "feats": {"bombs": 1, "chameleons": 2}},
+	]
+	var ok := true
+	var bad := []
+	for sp in specs:
+		for sd in 3:
+			var d := QG.make(sp, 500 + sd)
+			var again := QG.make(sp, 500 + sd)
+			var b := ABoard.new()
+			b.load_level(d)
+			for i in d.get("solution", []):
+				b.tap(int(i))
+			var sv := ASolver.new()
+			sv.setup(d)
+			if d.is_empty() or JSON.stringify(d["blocks"]) != JSON.stringify(again["blocks"]) or b.state != ABoard.State.WON or not sv.replay_ok(d["solution"]):
+				ok = false
+				bad.append("%s#%d" % [JSON.stringify(sp), sd])
+	check(ok, "小盤面：同種子同關卡、照解法玩一定過關（含綁定／炸彈／變色龍／重力）%s" % str(bad))
+	# 像素圖關卡（line 規則）加裝新方塊也仍然有解
+	var ok2 := true
+	var bad2 := []
+	for idx in [2, 7, 20]:
+		var pic: Dictionary = APictures.PICTURES[idx]
+		var d := PGen.generate(pic, {"tangle": 1.5, "max_buffer": 3, "rule": "line"}, 4400 + idx)
+		d["solution"] = d["construct_solution"]
+		d.erase("construct_solution")
+		for feats in [{"ties": 2}, {"bombs": 2}, {"chameleons": 2}, {"ties": 1, "bombs": 1, "chameleons": 1, "rotators": 1}]:
+			var rng := RandomNumberGenerator.new()
+			rng.seed = idx
+			var e := AFeatures.decorate(d, feats, rng)
+			var b := ABoard.new()
+			b.load_level(e)
+			for i in e["solution"]:
+				b.tap(int(i))
+			var sv := ASolver.new()
+			sv.setup(e)
+			if b.state != ABoard.State.WON or not sv.replay_ok(e["solution"]):
+				ok2 = false
+				bad2.append("%s %s" % [pic["id"], JSON.stringify(feats)])
+	check(ok2, "像素圖關卡加裝綁定、炸彈、變色龍後解法仍可過關 %s" % str(bad2))
+
+
+func _test_expedition_v2() -> void:
+	const EX = preload("res://scripts/core/expedition.gd")
+	var s := SaveStore.new()
+	var d := "2026-11-24"
+	var run := EX.start(s, d, EX.week_of(d))
+	var ok := true
+	for f in range(1, 15):
+		if f % 5 == 0:
+			continue
+		var ch: Array = EX._choices(run, f)
+		var levels := 0
+		var types := {}
+		for node in ch:
+			if node["type"] == "level":
+				levels += 1
+			ok = ok and not types.has(node["type"])
+			types[node["type"]] = true
+			ok = ok and (node["type"] != "event" or EX.EVENTS.has(node["event"])) and (node["type"] != "game" or EX.GAMES.has(node["game"]))
+		ok = ok and levels == 1 and ch.size() >= 2
+	check(ok, "每層只有一條步道、岔路不重複、事件和小遊戲都有內容")
+	var all := {}
+	for f in [5, 10, 15]:
+		for rule in EX.boss_rules(run, f):
+			all[rule] = true
+	var last := EX.boss_rules(run, 15)
+	check(all.size() == 4 and EX.boss_rules(run, 5).size() == 1 and last.size() == 2 and not ("gravity" in last and "tie" in last), "頭目：四條規則各出現一次，山神兩條且不是重力＋綁定")
+	check(EX.boss_name(run, 15) == EX.FINAL_BOSS and EX.boss_name(run, 5) == String(EX.BOSSES[EX.boss_rules(run, 5)[0]]["name"]), "頭目名字")
+	# 生成的關卡：同一趟同一層相同、照解法玩會過關、頭目關有對應的規則
+	var gen_ok := true
+	for f in [1, 7, 12, 5, 10, 15]:
+		var node := {"type": "boss" if f % 5 == 0 else "level", "level": {"f": f, "k": 0}}
+		var lv := EX.level_for(run, node)
+		var lv2 := EX.level_for(run, node)
+		var b := ABoard.new()
+		b.load_level(lv)
+		for i in lv.get("solution", []):
+			b.tap(int(i))
+		gen_ok = gen_ok and not lv.is_empty() and JSON.stringify(lv["blocks"]) == JSON.stringify(lv2["blocks"]) and b.state == ABoard.State.WON
+		if f % 5 == 0:
+			for rule in EX.boss_rules(run, f):
+				var want := {"tie": ABoard.Kind.TIED, "bomb": ABoard.Kind.BOMB, "chameleon": ABoard.Kind.CHAMELEON}
+				if rule == "gravity":
+					gen_ok = gen_ok and bool(lv.get("gravity", false))
+				else:
+					var has := false
+					for blk in lv["blocks"]:
+						has = has or (blk.size() > 4 and int(blk[4]) == int(want[rule]))
+					gen_ok = gen_ok and has
+	check(gen_ok, "探險關卡：可重現、有解、頭目關套用自己的規則")
+	check(EX.level_for(run, {"type": "level", "level": {"mode": "a", "no": 3, "boss": false}}).is_empty(), "舊存檔的主線關卡岔路照舊走舊流程")
+	# 事件：果子不夠不能選；選了會套用效果、往上走、影響下一關
+	run["berries"] = 0
+	check(not EX.can_choose(run, "fox", 0) and EX.can_choose(run, "fox", 1), "事件：果子不夠的選項不能選")
+	var f0 := int(run["floor"])
+	EX.choose_event(s, "squirrel", 0)
+	check(int(run["berries"]) == 5 and int(run["mods"]["buffer"]) == -1 and int(run["floor"]) == f0 + 1, "事件：幫松鼠搬家 → 果子 +5、下一關暫存區 −1、往上一層")
+	run["lives"] = 1
+	EX.choose_event(s, "bush", 0)
+	check(int(run["lives"]) == 1 and int(run["berries"]) == 11, "事件：生命不會因事件歸零")
+	EX.choose_event(s, "altar", 0)
+	check(bool(run["mods"]["double"]) and int(run["mods"]["feats"]["bombs"]) == 1, "事件：石碑 → 下一關多炸彈、獎勵加倍")
+	var spec := EX.level_spec(run, int(run["floor"]) + 1, false)
+	check(int(spec["feats"].get("bombs", 0)) >= 1, "事件的影響會加進下一關的生成參數")
+	var bag0 := int(s.data["bag"].get(EX.material_for(int(run["floor"]) + 1), 0))
+	var w := EX.win(s, 3)
+	check(int(w["berries"]) == 8 and int(w["count"]) == 2 and run["mods"].is_empty() and int(s.data["bag"].get(w["material"], 0)) == bag0 + 2, "獎勵加倍：果子、素材都 ×2，用完就清掉")
+	var f1 := int(run["floor"])
+	var b0 := int(run["berries"])
+	EX.game_done(s, 4)
+	check(int(run["berries"]) == b0 + 4 and int(run["floor"]) == f1 + 1, "小遊戲：拿到果子、往上一層")
+	check(EX.memory_spots("x|1", 4, 12) == EX.memory_spots("x|1", 4, 12) and EX.memory_spots("x|1", 4, 12).size() == 4 and EX.memory_berries(4, 4) == 6 and EX.memory_berries(2, 4) == 2, "採蘑菇：位置可重現、全部採到多 2 顆")
+	run["relics"].append("prism")
+	check(bool(EX.level_spec(run, 3, false)["feats"].get("rainbow", false)), "遺物稜鏡：每關多一組彩虹")
+
+
+func _test_endless() -> void:
+	const EB = preload("res://scripts/proto_a/a_endless_board.gd")
+	var a := EB.new()
+	a.start_game("2026-11-23")
+	var b := EB.new()
+	b.start_game("2026-11-23")
+	var c := EB.new()
+	c.start_game("2026-11-30")
+	var sig := func(x) -> String:
+		var parts := []
+		for i in x.block_count():
+			parts.append("%s,%d,%d,%d" % [x.pos[i], x.color[i], x.dir[i], x.kind[i]])
+		return ";".join(parts)
+	check(a.remaining() == 12 and a.rows == 3, "無限模式：一開始掉 3 排共 12 塊")
+	check(sig.call(a) == sig.call(b) and sig.call(a) != sig.call(c), "無限模式：同一週方塊相同、不同週不同")
+	# 貪婪玩家（能湊三消先消、其次接同色）一直玩下去，掉落、計分都要正常；盤面最多 54 塊
+	var ok := true
+	var taps := 0
+	while a.state == ABoard.State.PLAYING and taps < 300:
+		var pick := -1
+		var best := -1
+		for i in a.block_count():
+			if a.can_exit(i):
+				var rank := ABoard.run_of(a.buffer, a.current_color(i), "group") + (3 if a.kind[i] == ABoard.Kind.RAINBOW else 0)
+				if rank > best:
+					best = rank
+					pick = i
+		if pick < 0:
+			break
+		a.tap(pick)
+		taps += 1
+		while a.spawn_due():
+			a.spawn_row()
+		ok = ok and a.remaining() <= EB.W * EB.H and a.block_count() <= ABoard.MAX_BLOCKS
+	check(ok and a.rows > 3 and a.score > 0 and a.exits > 0, "無限模式：邊玩邊掉新的一排、分數增加（%d 步、%d 排、%d 分）" % [taps, a.rows, a.score])
+	check(not a.can_undo(), "無限模式：不能撤銷")
+	# 一直掉不滑出 → 有一列堆滿就結束
+	var f := EB.new()
+	f.start_game("2026-11-23")
+	var n := 0
+	while f.state == ABoard.State.PLAYING and n < 40:
+		f.spawn_row()
+		n += 1
+	check(f.state == ABoard.State.LOST and f.lose_reason == "full" and f.tallest() == EB.H, "無限模式：某一列堆滿就結束")
+	var s := SaveStore.new()
+	check(s.data.has("endless") and int(s.data["endless"]["best"]) == 0, "存檔有無限模式的紀錄欄位")

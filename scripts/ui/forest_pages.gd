@@ -52,6 +52,11 @@ static func setup_view(v: Control, cabin: Array, shop: Dictionary, area: String)
 
 # ---------- 主頁的主題橫幅：屋外景色（跟著主題與季節）＋今天的訪客站在門口 ----------
 
+## 剛領完謝禮：主頁的訪客等信關掉後揮手走出畫面（2026-11-24 開發者：完成委託後讓動物離開）
+var _visitor_leaving := false
+var _leave_anim: Callable = Callable()
+
+
 func home_banner() -> Control:
 	var st = SaveData.store
 	var frame := PanelContainer.new()
@@ -84,6 +89,10 @@ func home_banner() -> Control:
 	# 訪客（按了打開委託）
 	var t := Visitors.today(st, today())
 	var vs := Visitors.state(st, today())
+	var leaving := _visitor_leaving
+	_visitor_leaving = false
+	if bool(vs["claimed"]) and not leaving:
+		return frame  # 委託完成、謝禮也領了：訪客已經回家，明天會有新的訪客
 	var vb := Button.new()
 	vb.flat = true
 	vb.position = Vector2(0, 0)
@@ -122,6 +131,18 @@ func home_banner() -> Control:
 	bubble.position = Vector2(200, 70)
 	bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(bubble)
+	if leaving:
+		bubble.text = tr("謝謝你！再見～")
+		vb.disabled = true
+		_leave_anim = func() -> void:
+			if not is_instance_valid(cv):
+				return
+			cv.walk = true
+			var tw := cv.create_tween()
+			tw.tween_interval(0.5)
+			tw.tween_property(bubble, "modulate:a", 0.0, 0.5)
+			tw.parallel().tween_property(cv, "position:x", 900.0, 2.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+			tw.tween_callback(vb.queue_free)
 	return frame
 
 
@@ -216,11 +237,16 @@ func _claim_visitor() -> void:
 	if r.is_empty():
 		return
 	Sfx.play("win")
-	_show_letter(r["letter"], true)
+	_visitor_leaving = true
 	m.show_main()
+	# 信關掉之後，主頁的訪客走出畫面
+	_show_letter(r["letter"], true, func() -> void:
+		if _leave_anim.is_valid():
+			_leave_anim.call()
+		_leave_anim = Callable())
 
 
-func _show_letter(letter: Dictionary, fresh: bool) -> void:
+func _show_letter(letter: Dictionary, fresh: bool, on_close: Callable = Callable()) -> void:
 	var extra: Control = load("res://scripts/ui/critter_view.gd").new()
 	extra.kind = String(letter["v"])
 	extra.custom_minimum_size = Vector2(300, 150)
@@ -231,7 +257,11 @@ func _show_letter(letter: Dictionary, fresh: bool) -> void:
 	if fresh:
 		body += "\n" + tr("+%d 金幣") % Visitors.REWARD_GOLD
 	_close()
-	_dlg = Ui.overlay(m, tr("收到一封信"), body, Ui.TEXT, [[tr("收進信箱"), _close, Ui.ACCENT]], extra)
+	var close_cb := func() -> void:
+		_close()
+		if on_close.is_valid():
+			on_close.call()
+	_dlg = Ui.overlay(m, tr("收到一封信"), body, Ui.TEXT, [[tr("收進信箱"), close_cb, Ui.ACCENT]], extra)
 
 
 func show_mailbox() -> void:
