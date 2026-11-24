@@ -57,6 +57,13 @@ func home_banner() -> Control:
 	var fs := Ui.card_style(Ui.WOOD_DARK, 22)
 	fs.set_content_margin_all(6)
 	frame.add_theme_stylebox_override("panel", fs)
+	var pxu: bool = load("res://scripts/ui/pixel_ui.gd").on()
+	var PxUi = load("res://scripts/ui/pixel_ui.gd")
+	if pxu:
+		var pfs: StyleBoxTexture = PxUi.box(PxUi.WOOD_DARK, "wood")
+		pfs.set_content_margin_all(12)
+		frame.add_theme_stylebox_override("panel", pfs)
+		frame.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var box := Control.new()
 	box.custom_minimum_size = Vector2(0, 200)
 	box.clip_contents = true
@@ -102,6 +109,14 @@ func home_banner() -> Control:
 	bsb.content_margin_left = 12
 	bsb.content_margin_right = 12
 	bubble.add_theme_stylebox_override("normal", bsb)
+	if pxu:
+		var pb: StyleBoxTexture = PxUi.box(Color("#fff0c8") if bool(vs["done"]) and not bool(vs["claimed"]) else Color("#fffaf0"), "plain")
+		pb.content_margin_left = 14
+		pb.content_margin_right = 14
+		pb.content_margin_top = 4
+		pb.content_margin_bottom = 6
+		bubble.add_theme_stylebox_override("normal", pb)
+		bubble.add_theme_color_override("font_color", PxUi.INK)
 	bubble.position = Vector2(200, 70)
 	bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(bubble)
@@ -120,10 +135,18 @@ func home_banner() -> Control:
 		ssb.bg_color = Color(0.2, 0.14, 0.08, 0.45)
 		ssb.set_corner_radius_all(12)
 		sw.add_theme_stylebox_override("normal", ssb)
+		if pxu:
+			var psb: StyleBoxTexture = PxUi.box(Color("#4a3424"), "plain")
+			psb.content_margin_top = 4
+			psb.content_margin_bottom = 6
+			sw.add_theme_stylebox_override("normal", psb)
+			PxUi.style_label(sw, true, true)
 		right.add_child(sw)
 	var unread := int(st.data["visitors"]["unread"])
 	var mail := Ui.button(tr("信箱") + (" (%d)" % unread if unread > 0 else ""), Vector2(0, 52), Ui.DANGER if unread > 0 else Ui.PANEL)
 	mail.add_theme_font_size_override("font_size", 20)
+	if pxu:
+		PxUi.key(mail, Ui.DANGER if unread > 0 else PxUi.PAPER)
 	mail.pressed.connect(show_mailbox)
 	right.add_child(mail)
 	var hour := Time.get_datetime_dict_from_system()["hour"] as int
@@ -131,6 +154,8 @@ func home_banner() -> Control:
 		var key := Night.night_key(today(), hour)
 		var nb := Ui.button(tr("營火之夜 ✓") if Night.done(st, key) else tr("營火之夜"), Vector2(0, 52), Color("#3b2f52"))
 		nb.add_theme_font_size_override("font_size", 20)
+		if pxu:
+			PxUi.key(nb, Color("#3b2f52"), "plain")
 		nb.pressed.connect(start_night)
 		right.add_child(nb)
 	return frame

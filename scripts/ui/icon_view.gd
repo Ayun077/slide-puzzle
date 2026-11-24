@@ -4,6 +4,7 @@ const AADraw = preload("res://scripts/ui/aa_draw.gd")
 
 const Ui = preload("res://scripts/ui/ui.gd")
 const ABoardView = preload("res://scripts/ui/a_board_view.gd")
+const PixelUi = preload("res://scripts/ui/pixel_ui.gd")
 
 var kind := "blocks"
 var text := ""   # calendar：日期數字
@@ -13,9 +14,19 @@ var color := Color("#fffaf0")
 
 func _ready() -> void:
 	resized.connect(queue_redraw)
+	if PixelUi.on():
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 func _draw() -> void:
+	if PixelUi.on():
+		# 像素介面（--pixel）：日曆紙和主頁用到的圖示改畫像素版
+		if kind == "calendar":
+			PixelUi.draw_calendar(self, Rect2(Vector2.ZERO, size), sub, text)
+			return
+		if PixelUi.has_icon(kind):
+			PixelUi.draw_icon(self, kind, Rect2(Vector2.ZERO, size))
+			return
 	var c := size * 0.5
 	var u := minf(size.x, size.y)
 	match kind:

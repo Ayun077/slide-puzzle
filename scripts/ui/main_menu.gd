@@ -22,6 +22,7 @@ const ForestPages = preload("res://scripts/ui/forest_pages.gd")
 const AdventurePages = preload("res://scripts/ui/adventure_pages.gd")
 const FrameSkin = preload("res://scripts/ui/frame_skin.gd")
 const HomeStyle = preload("res://scripts/ui/home_style.gd")
+const PixelUi = preload("res://scripts/ui/pixel_ui.gd")
 
 const PROTOS := {
 	"a": {"name": "主線關卡", "desc": "每關是一張像素圖。點方塊讓它沿箭頭滑出，依序排進下方 5 格暫存區；\n連續 3 個同色才消除。把整張圖拆完、收進圖鑑！", "scene": "res://scenes/game_a.tscn"},
@@ -44,6 +45,13 @@ func _ready() -> void:
 		get_tree().root.add_child.call_deferred(load("res://tools/screenshot_runner.gd").new())
 		queue_free()
 		return
+	if "--home-shot" in OS.get_cmdline_user_args() and get_parent() == get_tree().root:
+		# 只截主頁（像素介面樣本用）
+		get_tree().root.add_child.call_deferred(load("res://tools/home_shot.gd").new())
+		queue_free()
+		return
+	if PixelUi.on():
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	theme = Ui.theme()
 	ABoardView.skin = String(Products.shop(SaveData.store)["skin"])  # 商店買的方塊造型
 	ABoardView.tray = String(Products.shop(SaveData.store)["tray"])
@@ -124,6 +132,10 @@ func _coin_badge(with_stars: bool = false) -> Control:
 		var srow := HBoxContainer.new()
 		srow.add_theme_constant_override("separation", 4)
 		var si: Control = StarRow.make(1, 34.0, 1)
+		if PixelUi.on():
+			si = load("res://scripts/ui/icon_view.gd").new()
+			si.kind = "star"
+			si.custom_minimum_size = Vector2(34, 34)
 		srow.add_child(si)
 		srow.add_child(Ui.label(str(SaveData.total_stars("a") + SaveData.total_stars("p")), 26, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
 		v.add_child(srow)
@@ -774,8 +786,19 @@ func show_main() -> void:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(title)
-	var gear := Ui.button("⚙", Vector2(84, 84))
+	var gear := Ui.button("" if PixelUi.on() else "⚙", Vector2(84, 84))
 	gear.add_theme_font_size_override("font_size", 40)
+	if PixelUi.on():
+		PixelUi.key(gear, PixelUi.PAPER)
+		var gi: Control = load("res://scripts/ui/icon_view.gd").new()
+		gi.kind = "gear"
+		gi.set_anchors_preset(Control.PRESET_FULL_RECT)
+		gi.offset_left = 18
+		gi.offset_right = -18
+		gi.offset_top = 12
+		gi.offset_bottom = -18
+		gi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		gear.add_child(gi)
 	gear.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	gear.pressed.connect(show_settings)
 	var gwrap := HBoxContainer.new()  # 和左邊金幣同寬，標題才會置中
@@ -788,7 +811,7 @@ func show_main() -> void:
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	col.add_theme_constant_override("separation", 14)
+	col.add_theme_constant_override("separation", 18 if PixelUi.on() else 14)
 	_content.add_child(col)
 	# 主題橫幅：屋外景色跟著主題與季節，今天的訪客站在門口
 	col.add_child(forest.home_banner())
@@ -805,13 +828,14 @@ func show_main() -> void:
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 14)
 	grid.add_theme_constant_override("v_separation", 12)
+	var pxu := PixelUi.on()  # 像素介面：拿掉說明用的副標，只留數字
 	var specs := [
 		[tr("主線關卡"), tr("%d / %d 關") % [cleared, n], show_select.bind("a"), "blocks"],
-		[tr("人物"), tr("小木屋的主人"), forest.show_character, "person"],  # 2026-11-23：推動模式入口移除
-		[tr("森林探險"), tr("爬上山頂的冒險"), adventure.show_expedition, "tower"],  # 2026-11-23：自己畫關卡入口移除
+		[tr("人物"), "" if pxu else tr("小木屋的主人"), forest.show_character, "person"],  # 2026-11-23：推動模式入口移除
+		[tr("森林探險"), "" if pxu else tr("爬上山頂的冒險"), adventure.show_expedition, "tower"],  # 2026-11-23：自己畫關卡入口移除
 		[tr("圖鑑"), tr("%d / %d 張") % [cleared, n], show_gallery, "book"],
 		[tr("小木屋"), tr("%d / %d 件家具") % [SaveData.store.data["cabin"].size(), CabinItems.ITEMS.size()], show_cabin, "house"],
-		[tr("排行榜"), tr("每日挑戰・總分"), show_leaderboard.bind(LB.DAILY), "trophy"],
+		[tr("排行榜"), "" if pxu else tr("每日挑戰・總分"), show_leaderboard.bind(LB.DAILY), "trophy"],
 	]
 	for k in specs.size():
 		var sp: Array = specs[k]
@@ -822,23 +846,27 @@ func show_main() -> void:
 	row.add_theme_constant_override("separation", 12)
 	var card := HomeStyle.col(th, "card")
 	var edge := HomeStyle.col(th, "edge")
-	row.add_child(_wide_entry(tr("商店"), tr("主題・寵物"), "coin", card, show_store, edge))
+	row.add_child(_wide_entry(tr("商店"), "" if pxu else tr("主題・寵物"), "coin", card, show_store, edge))
 	var SP = load("res://scripts/core/season_pass.gd")
 	SP.ensure(SaveData.store, SaveData.today())
 	row.add_child(_wide_entry(tr("通行證"), tr("等級 %d / %d") % [SP.level(SaveData.store), SP.TIERS], "star", card, forest.show_pass, edge))
-	row.add_child(_wide_entry(tr("背包・市集"), tr("稀有物品"), "bag", card, adventure.show_bag, edge))
+	row.add_child(_wide_entry(tr("背包・市集"), "" if pxu else tr("稀有物品"), "bag", card, adventure.show_bag, edge))
 	col.add_child(row)
 	# 季節祭典只在祭典期間出現（主頁上方獨立一行，見 adventure.festival_entry）
 
 
 ## 主頁下方的橫向入口（商店、通行證）
 func _wide_entry(title: String, sub: String, icon: String, color: Color, cb: Callable, edge: Color = Ui.LINE) -> Control:
-	var b := Ui.button("", Vector2(0, 84), color)
+	var pxu := PixelUi.on()
+	var b := Ui.button("", Vector2(0, 104 if pxu else 84), color)
 	b.clip_contents = true
-	for st in ["normal", "hover", "pressed"]:
-		var sb: StyleBoxFlat = b.get_theme_stylebox(st).duplicate()
-		sb.border_color = edge
-		b.add_theme_stylebox_override(st, sb)
+	if pxu:
+		PixelUi.key(b, color.lerp(PixelUi.PAPER, 0.5))
+	else:
+		for st in ["normal", "hover", "pressed"]:
+			var sb: StyleBoxFlat = b.get_theme_stylebox(st).duplicate()
+			sb.border_color = edge
+			b.add_theme_stylebox_override(st, sb)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.pressed.connect(cb)
 	var h := HBoxContainer.new()
@@ -850,7 +878,7 @@ func _wide_entry(title: String, sub: String, icon: String, color: Color, cb: Cal
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var ic: Control = load("res://scripts/ui/icon_view.gd").new()
 	ic.kind = icon
-	ic.custom_minimum_size = Vector2(46, 46)
+	ic.custom_minimum_size = Vector2(48, 48) if pxu else Vector2(46, 46)
 	if icon == "star":
 		ic.color = Color("#f5c84c")  # 淺色卡片上白星星看不到
 	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -862,9 +890,13 @@ func _wide_entry(title: String, sub: String, icon: String, color: Color, cb: Cal
 	v.add_theme_constant_override("separation", 0)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for spec in [[title, 24, Ui.TEXT], [sub, 16, Ui.DIM]]:
+		if pxu and String(spec[0]) == "":
+			continue
 		var l := Ui.label(spec[0], spec[1], spec[2], HORIZONTAL_ALIGNMENT_LEFT)
 		l.clip_text = true
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if pxu:
+			PixelUi.style_label(l, false, spec[1] < 20)
 		v.add_child(l)
 	h.add_child(v)
 	b.add_child(h)
@@ -884,6 +916,10 @@ func show_store() -> void:
 func _logo() -> Control:
 	var cols := ["#e8735a", "#e8b84a", "#4fa89b", "#8e7cc3", "#6baed6", "#e8735a", "#8dbf5a", "#e89ab8", "#e8b84a"]
 	var text := tr("方塊森林")
+	if PixelUi.on():
+		var pl: Control = PixelUi.logo(text)  # 像素介面：每個字一顆像素方塊
+		if pl:
+			return pl
 	var bb := "[center]"
 	var k := 0
 	for ch in text:
@@ -926,10 +962,13 @@ func _daily_card(bg: Color = Color("#fff3dc"), edge: Color = Ui.ACCENT) -> Contr
 	var streak := SaveData.store.current_streak(today)
 	var btn := Button.new()
 	btn.custom_minimum_size = Vector2(0, 172)
-	for st in ["normal", "hover", "pressed", "disabled"]:
-		var sb := Ui._key(bg, st)
-		sb.border_color = edge
-		btn.add_theme_stylebox_override(st, sb)
+	if PixelUi.on():
+		PixelUi.key(btn, bg)
+	else:
+		for st in ["normal", "hover", "pressed", "disabled"]:
+			var sb := Ui._key(bg, st)
+			sb.border_color = edge
+			btn.add_theme_stylebox_override(st, sb)
 	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	btn.pressed.connect(show_daily)
 	Ui._add_press_feel(btn)
@@ -962,6 +1001,14 @@ func _daily_card(bg: Color = Color("#fff3dc"), edge: Color = Ui.ACCENT) -> Contr
 		[tr("今天剩 ") + "●".repeat(left) + "○".repeat(SaveData.DAILY_TRIES - left), 22, Ui.ACCENT],
 		[(tr("連續 %d 天") % streak) if streak > 0 else tr("連續完成 7 天送道具"), 22, Ui.DIM],
 	]
+	if PixelUi.on():
+		# 像素介面：拿掉口號，只留標題、分數、剩幾次、連續天數
+		lines = [lines[0]]
+		if not rec.is_empty():
+			lines.append([tr("今天 %s 分") % _comma(int(rec["score"])), 22, Ui.GOOD])
+		lines.append([tr("今天剩 ") + "●".repeat(left) + "○".repeat(SaveData.DAILY_TRIES - left), 22, Ui.ACCENT])
+		if streak > 0:
+			lines.append([tr("連續 %d 天") % streak, 22, Ui.DIM])
 	for ln in lines:
 		var l := Ui.label(ln[0], ln[1] if ln[1] > 30 else 20, ln[2], HORIZONTAL_ALIGNMENT_LEFT)
 		l.clip_text = true
@@ -973,7 +1020,10 @@ func _daily_card(bg: Color = Color("#fff3dc"), edge: Color = Ui.ACCENT) -> Contr
 
 ## 入口磚：彩色實體按鍵，左邊圖示、右邊標題與副標（2026-11-23 改橫排，文字不再超出方框）
 func _tile(title: String, sub: String, color: Color, cb: Callable, icon: String) -> Control:
-	var b := Ui.button("", Vector2(0, 118), color)
+	var pxu := PixelUi.on()
+	var b := Ui.button("", Vector2(0, 150 if pxu else 118), color)
+	if pxu:
+		PixelUi.key(b, PixelUi.WOOD, "wood")  # 像素介面：六塊入口都是木板，顏色交給圖示
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.pressed.connect(cb)
 	var h := HBoxContainer.new()
@@ -999,10 +1049,14 @@ func _tile(title: String, sub: String, color: Color, cb: Callable, icon: String)
 	h.add_child(v)
 	var ink := Ui.ink_for(color)
 	for spec in [[title, 28], [sub, 18]]:
+		if pxu and String(spec[0]) == "":
+			continue
 		var l := Ui.label(spec[0], spec[1], ink if spec[1] > 24 else Color(ink, 0.85), HORIZONTAL_ALIGNMENT_LEFT)
 		l.clip_text = true
 		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if pxu:
+			PixelUi.style_label(l, true, spec[1] < 24)
 		v.add_child(l)
 	Ui.center_group(b, h, v)
 	return b
