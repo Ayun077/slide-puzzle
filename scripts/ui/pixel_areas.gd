@@ -1,0 +1,720 @@
+extends "res://scripts/ui/pixel_outdoor.gd"
+## 擴建空間與章節風景的像素背景（2026-11-24，--pixel）：閣樓、樹屋、湖邊船屋、湖邊、山頂、海邊碼頭。
+## 沿用屋外的天空、太陽、月亮、星星、雲；會動的東西（星星閃、搖椅、吊床、小鳥、旗子、小船、鴨子、
+## 燈塔的光、雲海、水波、海鷗）由 CabinView 每格另外畫，這裡只回傳它們的位置。
+
+const WOOD_L := Color("#d9a066")
+const WOOD := Color("#b87c48")
+const WOOD_D := Color("#8b5a34")
+const NIGHT_TINT := Color("#1c2340")
+
+
+## area：attic / tree / boat / lake / peak / pier；opts 跟屋外一樣（pal、theme、look、night、snowy、weather、season、owned）
+func paint_area(target: Image, area: String, opts: Dictionary) -> Dictionary:
+	img = target
+	w = img.get_width()
+	h = img.get_height()
+	o = opts
+	anchors = {}
+	match area:
+		"attic":
+			_attic()
+		"tree":
+			_treehouse()
+		"boat":
+			_boathouse()
+		"lake":
+			_lake()
+		"peak":
+			_peak()
+		"pier":
+			_pier()
+	return anchors
+
+
+# ================= 小工具 =================
+
+func _at(x: int, y: int) -> Color:
+	return img.get_pixel(clampi(x, 0, w - 1), clampi(y, 0, h - 1))
+
+
+func _bay(x: int, y: int) -> float:
+	return (float(BAYER[(absi(x) % 4) + (absi(y) % 4) * 4]) + 0.5) / 16.0
+
+
+## c0 → c1 分 steps 階，相鄰兩階用網點混
+func _ramp(c0: Color, c1: Color, f: float, x: int, y: int, steps: int = 4) -> Color:
+	var v := clampf(f, 0.0, 1.0) * float(steps - 1)
+	var b := int(v)
+	var k := mini(b + (1 if v - float(b) > _bay(x, y) else 0), steps - 1)
+	return c0.lerp(c1, float(k) / float(steps - 1))
+
+
+func _rect(x: int, y: int, rw: int, rh: int, c: Color) -> void:
+	for yy in range(y, y + rh):
+		for xx in range(x, x + rw):
+			_pp(xx, yy, c)
+
+
+## 實心方塊：一圈深色外框、最上面一排亮一點
+func _box(x: int, y: int, rw: int, rh: int, c: Color) -> void:
+	for yy in range(y, y + rh):
+		for xx in range(x, x + rw):
+			var edge := xx == x or yy == y or xx == x + rw - 1 or yy == y + rh - 1
+			_pp(xx, yy, INK if edge else (c.lightened(0.15) if yy == y + 1 else c))
+
+
+func _line(a: Vector2i, b: Vector2i, c: Color, thick: int = 1) -> void:
+	var n := maxi(absi(b.x - a.x), absi(b.y - a.y))
+	for i in n + 1:
+		var p := Vector2(a).lerp(Vector2(b), float(i) / float(maxi(1, n)))
+		for t in thick:
+			_pp(roundi(p.x), roundi(p.y) + t, c)
+
+
+## 影子：把底下調暗
+func _shade(cx: int, cy: int, rx: int, ry: int, amt: float) -> void:
+	for yy in range(-ry, ry + 1):
+		for xx in range(-rx, rx + 1):
+			if Vector2(float(xx) / (rx + 0.5), float(yy) / (ry + 0.5)).length() <= 1.0:
+				_pp(cx + xx, cy + yy, _at(cx + xx, cy + yy).darkened(amt))
+
+
+## 多邊形填色。col 是 Color，或 func(x, y) -> Color；edge 不透明時描一圈外框（貼到畫面邊緣的那邊不描）
+func _fill_poly(pts: PackedVector2Array, col: Variant, edge: Color = Color(0, 0, 0, 0)) -> void:
+	var bb := Rect2(pts[0], Vector2.ZERO)
+	for p in pts:
+		bb = bb.expand(p)
+	var x0 := maxi(0, int(bb.position.x) - 1)
+	var y0 := maxi(0, int(bb.position.y) - 1)
+	var x1 := mini(w, int(bb.end.x) + 2)
+	var y1 := mini(h, int(bb.end.y) + 2)
+	var bw := x1 - x0
+	if bw <= 0 or y1 <= y0:
+		return
+	var m := PackedByteArray()
+	m.resize(bw * (y1 - y0))
+	for y in range(y0, y1):
+		for x in range(x0, x1):
+			if Geometry2D.is_point_in_polygon(Vector2(x + 0.5, y + 0.5), pts):
+				m[(y - y0) * bw + x - x0] = 1
+	var fn := Callable()
+	if col is Callable:
+		fn = col
+	for y in range(y0, y1):
+		for x in range(x0, x1):
+			var i := (y - y0) * bw + x - x0
+			if m[i] == 0:
+				continue
+			var bd := false
+			if edge.a > 0.0:
+				bd = (y > y0 and m[i - bw] == 0) or (y < y1 - 1 and m[i + bw] == 0) or (x > x0 and m[i - 1] == 0) or (x < x1 - 1 and m[i + 1] == 0)
+			if bd:
+				_pp(x, y, edge)
+			elif fn.is_valid():
+				_pp(x, y, fn.call(x, y))
+			else:
+				_pp(x, y, col)
+
+
+## 天空＋太陽／月亮／雲（跟屋外一樣看主題、天氣）
+func _open_sky(horizon: int, sun: Vector2i) -> void:
+	hz = horizon
+	var pal: Dictionary = o["pal"]
+	_sky(pal["top"], pal["bottom"])
+	if bool(o.get("night", false)):
+		_stars()
+		_moon(sun.x, sun.y, maxi(3, int(h * 0.05)), pal["top"])
+	elif String(o.get("weather", "")) in ["rain", "snow"] or String(o.get("theme", "")) == "rainy":
+		_gray_clouds()
+	else:
+		_sun(sun.x, sun.y, maxi(3, int(h * 0.06)))
+		PS.blit(img, "cloud", int(w * 0.38), int(hz * 0.12))
+		PS.blit(img, "cloud", int(w * 0.7), int(hz * 0.04), true)
+
+
+## 水面：上淺下深的網點漸層＋零星亮線，岸邊一排亮色
+func _water(top: int, c0: Color, c1: Color) -> void:
+	for y in range(top, h):
+		var f := float(y - top) / float(maxi(1, h - top))
+		for x in w:
+			_pp(x, y, _ramp(c0, c1, f, x, y, 4))
+	var r := RandomNumberGenerator.new()
+	r.seed = 91
+	for k in int(w * (h - top) / 70.0):
+		var x := r.randi_range(0, w - 4)
+		var y := r.randi_range(top + 2, h - 1)
+		for i in r.randi_range(2, 4):
+			_pp(x + i, y, _at(x + i, y).lightened(0.22))
+		if k % 5 == 0:
+			_pp(x + 1, y + 1, _at(x + 1, y + 1).darkened(0.1))
+	for x in w:
+		_pp(x, top, c0.lightened(0.3))
+
+
+## 倒影：把水面上方 depth 排上下翻過來，跟水色混，每隔幾格斷開像水波
+func _reflect(top: int, depth: int, mix: float) -> void:
+	for y in range(top + 1, mini(h, top + 1 + depth)):
+		var src := top - (y - top)
+		if src < 0:
+			break
+		var fade := mix + (1.0 - mix) * float(y - top) / float(maxi(1, depth))
+		for x in w:
+			if (x + (y >> 1) * 3) % 7 == 0:
+				continue
+			_pp(x, y, _at(x, src).lerp(_at(x, y), clampf(fade, 0.0, 1.0)))
+
+
+## 夜晚主題：整片調暗偏藍（燈光之後再用網點打亮）
+func _night_pass() -> void:
+	if not bool(o.get("night", false)):
+		return
+	for y in h:
+		for x in w:
+			_pp(x, y, img.get_pixel(x, y).lerp(NIGHT_TINT, 0.38))
+
+
+## 一團樹冠：邊緣有鋸齒，左上亮、右下暗，中間用網點過渡
+func _leaf_blob(cx: int, cy: int, rx: int, ry: int, cols: Array) -> void:
+	var hi: Color = cols[0]
+	var mid: Color = cols[1]
+	var dk: Color = cols[2]
+	var rim := dk.darkened(0.3)
+	for y in range(-ry - 2, ry + 3):
+		for x in range(-rx - 2, rx + 3):
+			var a := atan2(float(y), float(x))
+			var d := Vector2(float(x) / float(rx), float(y) / float(ry)).length()
+			var lim := 1.0 + 0.08 * sin(a * 9.0 + float(cx))
+			if d > lim:
+				continue
+			var gx := cx + x
+			var gy := cy + y
+			if d > lim - 1.3 / float(mini(rx, ry)):
+				_pp(gx, gy, rim)
+				continue
+			var lit := (-float(x) / float(rx) - float(y) / float(ry)) * 0.5 + 0.15
+			var j := (_bay(gx, gy) - 0.5) * 0.35
+			var c := mid
+			if lit > 0.3 + j:
+				c = hi
+			elif lit < -0.3 + j:
+				c = dk
+			elif (gx * 3 + gy * 5) % 11 == 0:
+				c = dk  # 葉子的小陰影
+			_pp(gx, gy, c)
+
+
+func _leaf_cols() -> Array:
+	var theme := String(o.get("theme", ""))
+	var look := String(o.get("look", ""))
+	var cols := [Color("#86c96e"), Color("#5f9e48"), Color("#3f7a3a")]
+	if look in ["autumn", "autumn_s"]:
+		cols = [Color("#f2b45a"), Color("#e0863a"), Color("#b8632a")]
+	elif theme == "sakura":
+		cols = [Color("#fde4ee"), Color("#f7c6d9"), Color("#e89ab8")]
+	elif theme == "halloween":
+		cols = [Color("#66855a"), Color("#4f6e48"), Color("#3a5236")]
+	elif theme in ["summer", "mushroom"]:
+		cols = [Color("#56a06a"), Color("#3f8a52"), Color("#2c6a3e")]
+	if bool(o.get("snowy", false)):
+		cols[0] = SNOW
+	return cols
+
+
+## 木板地：一排排錯開的木板
+func _planks(top: int) -> void:
+	var rows := 4
+	var rh := maxf(2.0, float(h - top) / float(rows))
+	for y in range(top, h):
+		var k := int(float(y - top) / rh)
+		var t0 := int(top + k * rh)
+		var off := 0.0 if k % 2 == 0 else w / 8.0
+		for x in w:
+			var c := Color("#bb8b58") if k % 2 == 0 else Color("#b48452")
+			if y == t0:
+				c = Color("#9c6d40")
+			elif int(fmod(x - off + w, w / 4.0)) == 0:
+				c = Color("#9c6d40")
+			elif y == t0 + 1:
+				c = c.lightened(0.06)
+			_pp(x, y, c)
+
+
+## 木樁：插進水裡，越往下越跟水混
+func _piling(x: int, top: int, bottom: int, water: int) -> void:
+	for y in range(top, bottom):
+		var cols := [INK, WOOD_D, WOOD, INK]
+		for i in 4:
+			var c: Color = cols[i]
+			if y > water:
+				c = c.lerp(_at(x + i, y), clampf(float(y - water) / float(maxi(1, bottom - water)), 0.0, 0.85))
+			_pp(x + i, y, c)
+
+
+# ================= 閣樓 =================
+
+func _attic() -> void:
+	var fy := int(h * 0.7)
+	var eave := int(h * 0.35)
+	var cx := w >> 1
+	var bw := w / 8.0
+	_rect(0, 0, w, h, Color("#4a2f1b"))
+	# 斜屋頂下的牆：一片片直木板往屋脊收
+	var board := func(x: int, y: int) -> Color:
+		var s := lerpf(0.15, 1.0, float(y) / float(fy))
+		var u0 := floorf((cx + (x - cx) / s) / bw)
+		var u1 := floorf((cx + (x + 1 - cx) / s) / bw)
+		if u0 != u1:
+			return Color("#b08660")
+		return Color("#d6b285") if int(u0) % 2 == 0 else Color("#cfa97b")
+	_fill_poly(PackedVector2Array([Vector2(0, fy), Vector2(0, eave), Vector2(cx, 0), Vector2(w, eave), Vector2(w, fy)]), board)
+	# 屋頂斜樑
+	for t in 3:
+		var c := INK if t == 2 else (WOOD if t == 0 else WOOD_D)
+		_line(Vector2i(0, eave + t - 1), Vector2i(cx, t - 1), c)
+		_line(Vector2i(w - 1, eave + t - 1), Vector2i(cx, t - 1), c)
+	# 天窗：深藍夜空＋星星（閃爍由 CabinView 畫）
+	var sk := Rect2i(int(w * 0.4), int(h * 0.1), int(w * 0.2), int(h * 0.2))
+	for y in range(sk.position.y, sk.end.y):
+		for x in range(sk.position.x, sk.end.x):
+			_pp(x, y, _ramp(Color("#1f2a55"), Color("#34487e"), float(y - sk.position.y) / float(sk.size.y), x, y, 3))
+	var stars := []
+	var r := RandomNumberGenerator.new()
+	r.seed = 23
+	for k in 9:
+		var s := Vector2i(r.randi_range(sk.position.x + 1, sk.end.x - 2), r.randi_range(sk.position.y + 1, sk.end.y - 2))
+		stars.append(s)
+		_pp(s.x, s.y, Color("#8e9ac8"))
+	anchors["stars"] = stars
+	anchors["sky"] = sk
+	# 天窗灑下來的光（網點）
+	var beam := PackedVector2Array([Vector2(sk.position.x, sk.end.y), Vector2(sk.end.x, sk.end.y), Vector2(sk.end.x + w * 0.08, fy + h * 0.12), Vector2(sk.position.x - w * 0.08, fy + h * 0.12)])
+	_planks(fy)
+	var bb := Rect2(beam[0], Vector2.ZERO)
+	for p in beam:
+		bb = bb.expand(p)
+	for y in range(int(bb.position.y), mini(h, int(bb.end.y))):
+		for x in range(maxi(0, int(bb.position.x)), mini(w, int(bb.end.x) + 1)):
+			if _bay(x, y) < 0.3 and Geometry2D.is_point_in_polygon(Vector2(x + 0.5, y + 0.5), beam):
+				_pp(x, y, _at(x, y).lerp(Color("#e6ecff"), 0.28))
+	# 窗框＋中間的直條
+	for y in range(sk.position.y - 2, sk.end.y + 2):
+		for x in range(sk.position.x - 2, sk.end.x + 2):
+			if sk.has_point(Vector2i(x, y)):
+				continue
+			var outer := x == sk.position.x - 2 or y == sk.position.y - 2 or x == sk.end.x + 1 or y == sk.end.y + 1
+			_pp(x, y, INK if outer else WOOD_D)
+	for y in range(sk.position.y, sk.end.y):
+		_pp(sk.position.x + (sk.size.x >> 1), y, WOOD_D)
+	# 踢腳板
+	for x in w:
+		_pp(x, fy - 1, Color("#6e4529"))
+		_pp(x, fy - 2, WOOD_D)
+	# 吊燈泡：電線＋網點光暈
+	var lx := int(w * 0.25)
+	var ly := int(h * 0.36)
+	_glow(lx, ly + 1, maxi(6, int(h * 0.14)), Color("#ffe08a"), 0.45)
+	for y in range(int(eave * 0.5) + 1, ly - 1):
+		_pp(lx, y, INK)
+	_rect(lx - 1, ly - 1, 3, 1, Color("#9aa2ac"))
+	_rect(lx - 1, ly, 3, 3, Color("#ffe08a"))
+	_pp(lx - 1, ly, Color("#fff6c8"))
+	_pp(lx, ly + 3, Color("#f5c84c"))
+	if _has("trunk"):
+		_shade(int(w * 0.17), int(fy + h * 0.12), 11, 1, 0.2)
+		PS.put(img, "trunk", int(w * 0.17), int(fy + h * 0.12), false, INK)
+	if _has("telescope"):
+		_shade(cx, int(fy + h * 0.06), 6, 1, 0.2)
+		PS.put(img, "telescope", cx, int(fy + h * 0.06), false, INK)
+	if _has("rocking"):
+		_shade(int(w * 0.78), int(fy + h * 0.12), 9, 1, 0.2)
+		anchors["rock"] = Vector2i(int(w * 0.78), int(fy + h * 0.12))
+
+
+# ================= 樹屋 =================
+
+func _treehouse() -> void:
+	_open_sky(h, Vector2i(int(w * 0.66), int(h * 0.3)))
+	var py := int(h * 0.62)
+	# 樹下的草地＋兩叢矮樹
+	var gy := int(h * 0.9)
+	var pal: Dictionary = o["pal"]
+	var g1: Color = pal["grass"]
+	var g2: Color = pal["grass2"]
+	var tuft: Color = pal["tuft"]
+	for y in range(gy, h):
+		for x in w:
+			var c := g1 if (x * 3 + y * 5) % 7 != 0 else g2
+			if y == gy:
+				c = g1.lightened(0.12)
+			_pp(x, y, c)
+	for k in int(w / 5.0):
+		var tx := k * 5 + (k * 7) % 3
+		_pp(tx, gy - 1, tuft)
+		_pp(tx + 1, gy, tuft)
+	var bush := [g1.lightened(0.15), g1.darkened(0.1), g1.darkened(0.3)]
+	_leaf_blob(int(w * 0.06), gy, maxi(4, int(w * 0.07)), maxi(3, int(h * 0.06)), bush)
+	_leaf_blob(int(w * 0.95), gy + 1, maxi(4, int(w * 0.08)), maxi(3, int(h * 0.07)), bush)
+	# 大樹幹（樹皮直紋）
+	var bark := func(x: int, y: int) -> Color:
+		if (x * 3 + (y >> 2)) % 7 == 0:
+			return Color("#6e4529")
+		if (x + (y >> 1)) % 11 == 0:
+			return Color("#a8703f")
+		return WOOD_D
+	_fill_poly(PackedVector2Array([Vector2(w * 0.42, h), Vector2(w * 0.46, h * 0.2), Vector2(w * 0.56, h * 0.2), Vector2(w * 0.6, h)]), bark, INK)
+	_line(Vector2i(int(w * 0.47), int(h * 0.4)), Vector2i(int(w * 0.24), int(h * 0.3)), WOOD_D, 2)
+	_line(Vector2i(int(w * 0.55), int(h * 0.36)), Vector2i(int(w * 0.8), int(h * 0.26)), WOOD_D, 2)
+	# 樹冠
+	var cols := _leaf_cols()
+	var rx := maxi(6, int(w * 0.2))
+	var ry := maxi(4, int(h * 0.17))
+	for c: Vector2 in [Vector2(0.5, 0.1), Vector2(0.2, 0.2), Vector2(0.82, 0.22), Vector2(0.1, 0.45), Vector2(0.9, 0.5)]:
+		_leaf_blob(int(w * c.x), int(h * c.y), rx, ry, cols)
+	# 樹枝伸到右邊（掛鳥屋）
+	var bh := Vector2i(int(w * 0.86), int(h * 0.42))
+	if _has("birdhouse"):
+		_line(Vector2i(int(w * 0.57), bh.y), Vector2i(w - 1, bh.y - 2), WOOD_D, 2)
+		_line(Vector2i(int(w * 0.57), bh.y + 2), Vector2i(w - 1, bh.y), INK)
+		PS.put(img, "birdhouse", bh.x, bh.y, false, INK)
+		anchors["bird"] = Vector2i(bh.x - 9, bh.y)
+	# 平台下的斜撐
+	_line(Vector2i(int(w * 0.2), py + 3), Vector2i(int(w * 0.44), py + int(h * 0.16)), WOOD_D, 2)
+	_line(Vector2i(int(w * 0.8), py + 3), Vector2i(int(w * 0.58), py + int(h * 0.16)), WOOD_D, 2)
+	# 小屋
+	var hx := int(w * 0.32)
+	var hw := int(w * 0.36)
+	var ht := py - int(h * 0.3)
+	for y in range(ht, py):
+		for x in range(hx, hx + hw):
+			var c := LOG_L
+			if (y - ht) % 4 == 3:
+				c = WOOD
+			elif (y - ht) % 4 == 0:
+				c = LOG_L.lightened(0.1)
+			if x == hx or x == hx + hw - 1:
+				c = INK
+			_pp(x, y, c)
+	# 屋頂（茅草：一排排深淺）
+	var roof_c := Color("#5f9e48") if String(o.get("theme", "")) != "halloween" else Color("#6b4a7a")
+	var thatch := func(x: int, y: int) -> Color:
+		if (y % 3 == 0) and ((x + y) % 4 != 0):
+			return roof_c.darkened(0.2)
+		return roof_c
+	_fill_poly(PackedVector2Array([Vector2(hx - 4, ht + 1), Vector2(hx + (hw >> 1), ht - int(h * 0.14)), Vector2(hx + hw + 4, ht + 1)]), thatch, INK)
+	if bool(o.get("snowy", false)):
+		for x in range(hx - 3, hx + hw + 4):
+			var top := ht - int(h * 0.14) + int(absf(x - (hx + (hw >> 1))) * float(int(h * 0.14)) / float((hw >> 1) + 4))
+			_pp(x, top + 1, SNOW)
+			_pp(x, top + 2, SNOW_D)
+	# 門＋窗
+	var dw := maxi(5, int(w * 0.045))
+	var dh := maxi(6, int(h * 0.18))
+	var dx := hx + (hw >> 1) - (dw >> 1)
+	_box(dx, py - dh, dw, dh, Color("#6e4529"))
+	_pp(dx + dw - 2, py - (dh >> 1), Color("#f5c84c"))
+	var win := Rect2i(hx + 3, ht + 3, maxi(5, int(w * 0.04)), maxi(4, int(h * 0.06)))
+	_box(win.position.x, win.position.y, win.size.x, win.size.y, Color("#bfe3f5"))
+	_pp(win.position.x + (win.size.x >> 1), win.position.y + (win.size.y >> 1), INK)
+	# 平台
+	var x0 := int(w * 0.12)
+	var x1 := int(w * 0.88)
+	for x in range(x0, x1):
+		var seam := (x - x0) % 6 == 5
+		_pp(x, py, INK)
+		_pp(x, py + 1, WOOD_L if not seam else WOOD_D)
+		_pp(x, py + 2, WOOD if not seam else WOOD_D)
+		_pp(x, py + 3, INK)
+	# 欄杆
+	for k in 10:
+		var x := x0 + 1 + int(k * w * 0.083)
+		if x >= x1:
+			break
+		for y in range(py - 5, py):
+			_pp(x, y, WOOD_D)
+	for x in range(x0, x1):
+		_pp(x, py - 5, WOOD_D)
+		_pp(x, py - 6, INK)
+	# 繩梯
+	var lx0 := int(w * 0.7)
+	var lx1 := int(w * 0.78)
+	for y in range(py + 4, h):
+		_pp(lx0, y, Color("#d8b884") if y % 2 == 0 else Color("#b89464"))
+		_pp(lx1, y, Color("#d8b884") if y % 2 == 0 else Color("#b89464"))
+	for k in 6:
+		var y := py + 6 + int(k * (h - py) / 6.0)
+		for x in range(lx0 + 1, lx1):
+			_pp(x, y, WOOD_L)
+			_pp(x, y + 1, INK)
+	# 旗桿（旗子由 CabinView 畫）
+	if _has("flag"):
+		var fx := hx + hw - 5
+		var rh := int(h * 0.14)
+		var base := ht - rh + int(float(fx - hx - (hw >> 1)) * float(rh + 1) / float((hw >> 1) + 4))
+		var top := base - int(h * 0.16)
+		for y in range(top, base + 1):
+			_pp(fx, y, INK)
+		_pp(fx, top - 1, Color("#f5c84c"))
+		anchors["flag"] = Vector2i(fx + 1, top)
+	_night_pass()
+	if bool(o.get("night", false)):
+		_glow(win.position.x + (win.size.x >> 1), win.position.y + (win.size.y >> 1), maxi(5, int(h * 0.1)), Color("#ffd27a"), 0.4)
+		_rect(win.position.x + 1, win.position.y + 1, win.size.x - 2, win.size.y - 2, Color("#ffe08a"))
+	if _has("hammock"):
+		anchors["ham_a"] = Vector2i(int(w * 0.06), py - int(h * 0.2))
+		anchors["ham_b"] = Vector2i(int(w * 0.3), py - int(h * 0.22))
+
+
+# ================= 湖邊船屋 =================
+
+func _boathouse() -> void:
+	var wy := int(h * 0.62)
+	_open_sky(wy, Vector2i(int(w * 0.22), int(h * 0.16)))
+	var top := wy - int(h * 0.25)
+	var hill := func(x: int, y: int) -> Color:
+		return _ramp(Color("#a3d184"), Color("#6f9f5a"), float(y - top) / float(maxi(1, wy - top)), x, y, 3)
+	_fill_poly(PackedVector2Array([Vector2(0, wy), Vector2(w * 0.2, wy - h * 0.2), Vector2(w * 0.38, wy - h * 0.08), Vector2(w * 0.6, top), Vector2(w, wy - h * 0.05), Vector2(w, wy)]), hill)
+	_water(wy, Color("#6fb6de"), Color("#3a7fb0"))
+	# 船屋：牆（橫木板）＋藍屋頂＋大門
+	var bx := int(w * 0.5)
+	var by := int(h * 0.18)
+	var bw := int(w * 0.46)
+	var bhh := wy - by
+	for y in range(by, wy):
+		for x in range(bx, bx + bw):
+			var c := Color("#c98a55")
+			var k := int(float(y - by) / float(bhh) * 5.0)
+			if y == by + int(k * bhh / 5.0) and k > 0:
+				c = WOOD
+			elif (x - bx + k * 3) % 9 == 0:
+				c = Color("#b87a48")
+			if x == bx or x == bx + bw - 1 or y == wy - 1:
+				c = INK
+			_pp(x, y, c)
+	var roof := Color("#4f7a9a")
+	var shingle := func(x: int, y: int) -> Color:
+		if y % 2 == 0 and (x + (y >> 1) * 2) % 4 == 0:
+			return roof.darkened(0.25)
+		if y % 2 == 1:
+			return roof.lightened(0.06)
+		return roof
+	_fill_poly(PackedVector2Array([Vector2(bx - 4, by + 1), Vector2(bx + (bw >> 1), by - int(h * 0.15)), Vector2(bx + bw + 4, by + 1)]), shingle, INK)
+	var gx := bx + (bw >> 1)
+	_box(gx - 2, by - int(h * 0.07), 5, 4, Color("#ffe9b0"))
+	var dr := Rect2i(bx + int(bw * 0.2), by + int(bhh * 0.3), int(bw * 0.6), bhh - int(bhh * 0.3))
+	for y in range(dr.position.y, dr.end.y):
+		for x in range(dr.position.x, dr.end.x):
+			var c := Color("#3f2a1a")
+			if y > dr.end.y - 4 and (x + y) % 5 == 0:
+				c = Color("#5a7f9a")
+			if x == dr.position.x or x == dr.end.x - 1 or y == dr.position.y:
+				c = INK
+			_pp(x, y, c)
+	_reflect(wy, int(h * 0.16), 0.55)
+	# 木樁
+	for k in 4:
+		_piling(int(bx + 2 + k * (bw - 8) / 3.0), wy, wy + int(h * 0.12), wy + 1)
+	# 棧板
+	var dx0 := int(w * 0.04)
+	var dx1 := int(w * 0.54)
+	for k in 3:
+		_piling(int(dx0 + 4 + k * (dx1 - dx0 - 10) / 2.0), wy, wy + int(h * 0.07), wy + 1)
+	for x in range(dx0, dx1):
+		var seam := (x - dx0) % 5 == 4
+		_pp(x, wy - 3, INK)
+		_pp(x, wy - 2, WOOD_L if not seam else WOOD)
+		_pp(x, wy - 1, WOOD if not seam else WOOD_D)
+		_pp(x, wy, INK)
+	if _has("rodrack"):
+		PS.put(img, "rodrack", int(w * 0.15), wy - 3, false, INK)
+	var lamp := Vector2i(-1, -1)
+	if _has("boatlamp"):
+		var lx := int(w * 0.52)
+		var lt := wy - 3 - int(h * 0.2)
+		for y in range(lt, wy - 3):
+			_pp(lx, y, INK)
+		_pp(lx + 1, lt, INK)
+		_pp(lx + 2, lt, INK)
+		lamp = Vector2i(lx + 3, lt + 4)
+	_night_pass()
+	if lamp.x >= 0:
+		_glow(lamp.x, lamp.y, maxi(6, int(h * 0.12)), Color("#ffd27a"), 0.55 if bool(o.get("night", false)) else 0.35)
+		_box(lamp.x - 2, lamp.y - 3, 5, 6, Color("#ffe08a"))
+		_pp(lamp.x, lamp.y - 1, Color("#fff6c8"))
+		_rect(lamp.x - 1, lamp.y - 4, 3, 1, INK)
+	if _has("rowboat"):
+		anchors["rowboat"] = Vector2i(int(w * 0.25), wy + int(h * 0.2))
+	anchors["water"] = Vector2i(wy, h)
+
+
+# ================= 湖邊 =================
+
+func _lake() -> void:
+	var wy := int(h * 0.5)
+	_open_sky(wy, Vector2i(int(w * 0.78), int(h * 0.16)))
+	var top := wy - int(h * 0.3)
+	var snow_y := wy - int(h * 0.21)
+	var mtn := func(x: int, y: int) -> Color:
+		if y < snow_y + (x * 5) % 3:
+			return SNOW if (x + y) % 5 != 0 else SNOW_D
+		return _ramp(Color("#93b0c4"), Color("#6a8aa3"), float(y - top) / float(maxi(1, wy - top)), x, y, 3)
+	_fill_poly(PackedVector2Array([Vector2(0, wy), Vector2(w * 0.15, wy - h * 0.22), Vector2(w * 0.32, wy - h * 0.1), Vector2(w * 0.55, top), Vector2(w * 0.8, wy - h * 0.12), Vector2(w, wy - h * 0.2), Vector2(w, wy)]), mtn)
+	# 對岸的一排小松樹
+	var r := RandomNumberGenerator.new()
+	r.seed = 52
+	var tx := 0
+	while tx < w:
+		var th := r.randi_range(2, 5)
+		for i in th:
+			for j in range(-(i >> 1), (i >> 1) + 1):
+				_pp(tx + j, wy - th + i, Color("#4f7a48") if j <= 0 else Color("#3f6a3a"))
+		tx += r.randi_range(2, 5)
+	_water(wy, Color("#7cc0e0"), Color("#3f88b8"))
+	_reflect(wy, int(h * 0.2), 0.5)
+	# 小碼頭
+	var dy := int(h * 0.72)
+	for k in 3:
+		_piling(int(w * (0.66 + k * 0.11)), dy + 2, int(h * 0.86), dy + 3)
+	for xx in range(int(w * 0.62), w):
+		var seam := (xx - int(w * 0.62)) % 5 == 4
+		_pp(xx, dy - 1, INK)
+		_pp(xx, dy, WOOD_L if not seam else WOOD)
+		_pp(xx, dy + 1, WOOD if not seam else WOOD_D)
+		_pp(xx, dy + 2, INK)
+	# 睡蓮
+	for k in 3:
+		var lp := Vector2i(int(w * (0.3 + k * 0.1)), int(h * (0.8 + 0.06 * (k % 2))))
+		for xx in range(-2, 3):
+			_pp(lp.x + xx, lp.y, Color("#5f9e48"))
+		_pp(lp.x - 1, lp.y - 1, Color("#7fbf5a"))
+		_pp(lp.x, lp.y - 1, Color("#7fbf5a"))
+		_pp(lp.x + 2, lp.y, _at(lp.x + 2, lp.y + 1))
+		if k == 1:
+			_pp(lp.x, lp.y - 2, Color("#f48fb1"))
+	# 蘆葦（左下角）
+	for k in 9:
+		var rx := int(w * 0.02) + k * 2
+		var rt := int(h * 0.72) - (k % 3) * 3
+		for y in range(rt, h):
+			_pp(rx, y, Color("#5f8f48") if (y + k) % 4 != 0 else Color("#4a7a3a"))
+		_pp(rx + 1, rt + 5 + (k % 2), Color("#5f8f48"))
+		if k % 3 == 0:
+			_rect(rx - 1, rt - 1, 2, 4, Color("#8b5a3c"))
+			_pp(rx - 1, rt - 1, Color("#a8703f"))
+	_night_pass()
+	anchors["water"] = Vector2i(wy, h)
+
+
+# ================= 山頂 =================
+
+func _peak() -> void:
+	hz = int(h * 0.62)
+	_sky(Color("#6b7fc3"), Color("#f6b48a"))
+	_rect(0, hz, w, h - hz, Color("#fde4b8"))
+	var r := RandomNumberGenerator.new()
+	r.seed = 61
+	for k in 14:
+		_pp(r.randi_range(0, w - 1), r.randi_range(0, int(h * 0.15)), Color("#e8ecff"))
+	# 大太陽（被山擋一半）
+	var sr := maxi(5, int(h * 0.1))
+	var sc := Vector2i(int(w * 0.78), int(h * 0.42))
+	for y in range(-sr, sr + 1):
+		for x in range(-sr, sr + 1):
+			var d := Vector2(x, y).length()
+			if d <= sr - 1:
+				_pp(sc.x + x, sc.y + y, Color("#fff1c9"))
+			elif d <= sr:
+				_pp(sc.x + x, sc.y + y, Color("#ffe0a0"))
+	# 遠方雪峰：左亮右暗、山頂積雪
+	for k in 4:
+		var bx := int(w * (0.1 + k * 0.28))
+		var pk := int(h * (0.26 + (k % 2) * 0.08))
+		var cap := int(h * (0.4 + (k % 2) * 0.06))
+		var rock := func(x: int, y: int) -> Color:
+			var left := x < bx
+			if y < cap - ((x * 7) % 3) - (2 if absi(x - bx) < 2 else 0):
+				return SNOW if left else Color("#dfe6f0")
+			return Color("#9aa2ae") if left else Color("#7a828e")
+		_fill_poly(PackedVector2Array([Vector2(bx - w * 0.18, h * 0.62), Vector2(bx, pk), Vector2(bx + w * 0.18, h * 0.62)]), rock, Color("#626a78"))
+	# 雲海（底下那層不動，上面再飄幾朵）
+	for x in w:
+		var ct := int(h * 0.62 + sin(x * 0.25) * 1.5 + sin(x * 0.09) * 2.0)
+		for y in range(ct, h):
+			var c := Color("#ffffff")
+			if y == ct:
+				c = Color("#fff6ee")
+			elif y > ct + 2 and (x + y) % 6 == 0:
+				c = Color("#f6e4ee")
+			_pp(x, y, c)
+	anchors["clouds"] = int(h * 0.6)
+	# 腳下的岩石
+	var stone := func(x: int, y: int) -> Color:
+		if (x * 7 + y * 13) % 17 == 0:
+			return Color("#666d7a")
+		if (x * 5 + y * 3) % 23 == 0:
+			return Color("#9098a5")
+		return Color("#7a8290")
+	_fill_poly(PackedVector2Array([Vector2(0, h), Vector2(0, h * 0.8), Vector2(w * 0.3, h * 0.7), Vector2(w * 0.55, h * 0.74), Vector2(w * 0.8, h * 0.82), Vector2(w, h * 0.78), Vector2(w, h)]), stone, INK)
+	var snx := int(w * 0.3)
+	var sny := int(h * 0.71)
+	for x in range(-int(w * 0.1), int(w * 0.1)):
+		var yy := sny + int(absf(x) * 0.08)
+		_pp(snx + x, yy, SNOW)
+		if absi(x) < int(w * 0.07):
+			_pp(snx + x, yy + 1, SNOW_D)
+	# 旗桿（旗子由 CabinView 畫）＋石堆
+	var fp := Vector2i(int(w * 0.32), int(h * 0.72))
+	var ftop := fp.y - int(h * 0.28)
+	for y in range(ftop, fp.y):
+		_pp(fp.x, y, INK)
+	_pp(fp.x, ftop - 1, Color("#f5c84c"))
+	for d: Vector2i in [Vector2i(-2, 0), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(-1, -1), Vector2i(1, -1)]:
+		_pp(fp.x + d.x, fp.y + d.y, Color("#9aa2ac"))
+	anchors["flag"] = Vector2i(fp.x + 1, ftop)
+
+
+# ================= 海邊碼頭 =================
+
+func _pier() -> void:
+	var wy := int(h * 0.48)
+	_open_sky(wy, Vector2i(int(w * 0.24), int(h * 0.18)))
+	_water(wy, Color("#5fa8d8"), Color("#2f78b0"))
+	# 遠方燈塔：紅白相間、上面金色燈室
+	var lx := int(w * 0.82)
+	var lh := int(h * 0.26)
+	var lt := wy - lh
+	for y in range(lt, wy):
+		var f := float(y - lt) / float(lh)
+		var half := int(lerpf(3.0, 5.0, f))
+		var band := int(f * 7.0)
+		for x in range(-half, half + 1):
+			var c := Color("#fffaf0") if band % 2 == 0 else Color("#e5484d")
+			if x > (half >> 1):
+				c = c.darkened(0.12)
+			if absi(x) == half:
+				c = INK
+			_pp(lx + x, y, c)
+	_box(lx - 3, lt - 5, 7, 5, Color("#f5c84c"))
+	_pp(lx, lt - 3, Color("#fff6c8"))
+	for i in 3:
+		for x in range(-3 + i, 4 - i):
+			_pp(lx + x, lt - 6 - i, INK if absi(x) == 3 - i else Color("#e5484d"))
+	for x in range(-7, 8):
+		_pp(lx + x, wy, Color("#9aa2ac") if (x & 1) == 0 else Color("#7c828c"))
+		if absi(x) < 5:
+			_pp(lx + x, wy - 1, Color("#9aa2ac"))
+	anchors["beam"] = Vector2i(lx, lt - 3)
+	_reflect(wy, int(h * 0.12), 0.6)
+	# 木樁＋木棧道
+	for k in 5:
+		var px0 := int(w * (0.05 + k * 0.13))
+		var pt := int(h * (0.7 - k * 0.012))
+		_piling(px0, pt, mini(h, pt + int(h * 0.2)), pt + 2)
+	var deck := func(x: int, _y: int) -> Color:
+		return WOOD if x % 5 == 0 else WOOD_L
+	_fill_poly(PackedVector2Array([Vector2(0, h * 0.68), Vector2(w * 0.6, h * 0.62), Vector2(w * 0.62, h * 0.67), Vector2(0, h * 0.76)]), deck, INK)
+	_fill_poly(PackedVector2Array([Vector2(0, h * 0.76), Vector2(w * 0.62, h * 0.67), Vector2(w * 0.62, h * 0.67 + 3), Vector2(0, h * 0.76 + 3)]), WOOD_D, INK)
+	_night_pass()
+	_glow(lx, lt - 3, maxi(5, int(h * 0.1)), Color("#fff1a8"), 0.5 if bool(o.get("night", false)) else 0.25)
+	anchors["fboat"] = Vector2i(int(w * 0.45), int(h * 0.86))
+	anchors["water"] = Vector2i(wy, h)

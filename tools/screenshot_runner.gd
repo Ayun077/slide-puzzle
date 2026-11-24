@@ -697,4 +697,21 @@ func _run_pixel_sample() -> void:
 	menu._content.add_child(pb)
 	await _frames(4)
 	await _shot("px14_pets")
+	# 擴建空間與章節風景（全部家具）；萬聖節主題看夜晚
+	SaveData.store.data["cabin"] += ["telescope", "trunk", "rocking", "hammock", "birdhouse", "flag", "rowboat", "rodrack", "boatlamp"]
+	for th in ["", "halloween"]:
+		Products.equip(st, th)
+		for ar in ["attic", "tree", "boat", "lake", "peak", "pier"]:
+			if th != "" and not ar in ["tree", "boat", "pier"]:
+				continue
+			menu.show_cabin("in")
+			await _frames(2)
+			var room = _find_cabin(menu)
+			if room:
+				room.area = ar
+				room.owned = Array(SaveData.store.data["cabin"])
+				room.queue_redraw()
+			await _frames(20)
+			await _shot("px16_area_%s%s" % [ar, "_night" if th != "" else ""])
+	Products.equip(st, "")
 	PixelPerson.enabled = false

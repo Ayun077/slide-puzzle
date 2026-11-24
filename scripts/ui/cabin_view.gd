@@ -4,6 +4,7 @@ const PixelPerson = preload("res://scripts/ui/pixel_person.gd")
 const PixelPets = preload("res://scripts/ui/pixel_pets.gd")
 const PixelOutdoor = preload("res://scripts/ui/pixel_outdoor.gd")
 const PixelIndoor = preload("res://scripts/ui/pixel_indoor.gd")
+const PixelAreas = preload("res://scripts/ui/pixel_areas.gd")
 const PixelSprites = preload("res://scripts/ui/pixel_sprites.gd")
 ## 小木屋（全部程式繪製，手作繪本風：每樣東西有深色描邊、亮面、地上陰影）。
 ## area = "in" 畫屋內房間，"out" 畫屋外營地；已買的家具畫在固定位置。
@@ -13,6 +14,7 @@ const Ui = preload("res://scripts/ui/ui.gd")
 const APictures = preload("res://scripts/proto_a/a_pictures.gd")
 const CabinItems = preload("res://scripts/core/cabin_items.gd")
 
+const PX_INK := Color("#3a2414")      # 像素模式的描邊
 const INK := Color("#5a3b22")          # 描邊
 const WOOD := Color("#b07a4a")
 const WOOD_D := Color("#8b5a3c")
@@ -44,6 +46,9 @@ var _panch := {}
 var _itex: ImageTexture      # 像素模式：屋內（快取）
 var _ikey := ""
 var _ianch := {}
+var _atex: ImageTexture      # 像素模式：擴建空間／章節風景（快取）
+var _akey := ""
+var _aanch := {}
 
 
 func _ready() -> void:
@@ -65,6 +70,8 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if solo != "":
 		_draw_solo()
+	elif PixelPerson.enabled and area in ["attic", "tree", "boat", "lake", "peak", "pier"]:
+		_draw_area_pixel(area)
 	elif area in ["attic", "tree", "boat"]:
 		_draw_exp(area)
 	elif area in ["lake", "peak", "pier"]:
@@ -913,6 +920,149 @@ func _pixel_theme_fx(where: String, px: int, gw: int, gh: int) -> void:
 					var x := int(fmod(k * 97.0 / px + _t * 2.5 + gw, float(gw)))
 					var y := int(fmod(k * 53.0 / px + _t * (5.0 + k % 4), float(gh)))
 					draw_rect(Rect2(x * px, y * px, px * 2, px), sc[k % sc.size()])
+
+
+# ================= 像素風（--pixel，2026-11-24）：擴建空間與章節風景 =================
+
+func _draw_area_pixel(a: String) -> void:
+	var px := _px_unit()
+	var gw := int(ceil(size.x / px))
+	var gh := int(ceil(size.y / px))
+	var h := size.y
+	var ids := PackedStringArray()
+	for id: Variant in owned:
+		ids.append(str(id))
+	var key := "%s|%d|%d|%d|%s|%s|%s|%s" % [a, px, gw, gh, cabin_theme, season, weather, ",".join(ids)]
+	if key != _akey or _atex == null:
+		_akey = key
+		var img := Image.create(gw, gh, false, Image.FORMAT_RGBA8)
+		_aanch = PixelAreas.new().paint_area(img, a, {"pal": _pal(), "theme": cabin_theme, "look": _look(), "snowy": _is_snowy(),
+			"night": cabin_theme in NIGHT_THEMES, "weather": _weather(), "season": season, "owned": owned})
+		_atex = ImageTexture.create_from_image(img)
+	draw_texture_rect(_atex, Rect2(0, 0, gw * px, gh * px), false)
+	var an := _aanch
+	var fp := float(px)
+	if an.has("water"):
+		var wv: Vector2i = an["water"]
+		_pixel_ripples(wv.x, wv.y, gw, 16 if a == "lake" else 20, 3.0 if a == "pier" else 1.5, fp)
+	match a:
+		"attic":
+			var st: Array = an.get("stars", [])
+			for i in st.size():
+				var s: Vector2i = st[i]
+				var b := 0.55 + 0.45 * sin(_t * 2.0 + i * 1.7)
+				draw_rect(Rect2(s.x * fp, s.y * fp, fp, fp), Color(1, 1, 0.85, b))
+				if b > 0.9 and i % 3 == 0:
+					for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+						draw_rect(Rect2((s.x + d.x) * fp, (s.y + d.y) * fp, fp, fp), Color(1, 1, 0.85, 0.5))
+			_pixel_window_fx(an["sky"], px)
+			if an.has("rock"):
+				var rp: Vector2i = an["rock"]
+				PixelSprites.draw_at(self, "rocking_chair", Vector2((rp.x + roundi(sin(_t * 1.6) * 1.2)) * fp, rp.y * fp), fp, false, {}, PX_INK)
+		"tree":
+			if an.has("ham_a"):
+				_pixel_hammock(an["ham_a"], an["ham_b"], gh, fp)
+			if an.has("bird"):
+				var bp: Vector2i = an["bird"]
+				var hop := 1 if fmod(_t, 3.0) < 0.3 else 0
+				PixelSprites.draw_at(self, "bird", Vector2(bp.x * fp, (bp.y - hop) * fp), fp, fmod(_t, 7.0) > 5.0, {}, PX_INK)
+			if an.has("flag"):
+				_pixel_flag(an["flag"], fp, 8, 5, true)
+		"boat":
+			if an.has("rowboat"):
+				var rb: Vector2i = an["rowboat"]
+				PixelSprites.draw_at(self, "rowboat", Vector2(rb.x * fp, (rb.y + roundi(sin(_t * 1.5))) * fp), fp, false, {}, PX_INK)
+		"lake":
+			for k in 3:
+				var dx := roundi(fmod(_t * 2.5 * (1.0 + k * 0.2) + k * 45.0, float(gw + 24))) - 12
+				var dy := int(gh * (0.62 + k * 0.05))
+				draw_rect(Rect2((dx - 8) * fp, dy * fp, 3 * fp, fp), Color(1, 1, 1, 0.5))
+				PixelSprites.draw_at(self, "duck", Vector2(dx * fp, dy * fp), fp, false, {}, PX_INK)
+		"peak":
+			var cy: int = an.get("clouds", int(gh * 0.6))
+			for k in 7:
+				var cx := roundi(fmod(k * 31.0 + _t * (1.0 + (k % 3) * 0.3), float(gw + 24))) - 20
+				PixelSprites.draw(self, "cloud", Vector2(cx * fp, (cy + (k % 3) * 2 - 1) * fp), fp, k % 2 == 1)
+			if an.has("flag"):
+				_pixel_flag(an["flag"], fp, 9, 6, false)
+		"pier":
+			_pixel_beam(an["beam"], gw, fp)
+			var fb: Vector2i = an["fboat"]
+			PixelSprites.draw_at(self, "fishing_boat", Vector2(fb.x * fp, (fb.y + roundi(sin(_t * 1.8))) * fp), fp, false, {}, PX_INK)
+			for k in 3:
+				var x := fmod(k * 230.0 + _t * (18.0 + k * 5.0), size.x + 60.0) - 30.0
+				PixelSprites.draw_at(self, "seagull%d" % (int(_t * 4.0 + k) % 2), Vector2(x, h * (0.12 + 0.07 * k)), fp)
+	if a != "attic":
+		_pixel_weather(px, gw, gh)
+	PixelPerson.force_px = px
+	PixelPets.force_px = px
+	match a:
+		"attic":
+			_draw_pets(a, h * 0.85, h * 0.95, h * 0.08)
+		"tree":
+			_draw_pets(a, h * 0.62 - 4, h * 0.62 - 4, h * 0.07)
+		"boat":
+			_draw_pets(a, h * 0.62 - 10, h * 0.62 - 10, h * 0.07)
+		_:
+			_draw_pets(a, h * 0.9, h * 0.95, h * 0.07)
+	PixelPerson.force_px = 0.0
+	PixelPets.force_px = 0.0
+	if a in ["attic", "tree", "boat"] and _count_area(a) == 0:
+		_hint(TranslationServer.translate("新的空間，買家具來布置吧！"))
+
+
+## 水面的亮線：一段段白線慢慢往右漂、忽明忽暗
+func _pixel_ripples(y0: int, y1: int, gw: int, n: int, speed: float, fp: float) -> void:
+	for k in n:
+		var x := int(fmod(k * 37.0 + _t * speed * (1.0 + (k % 3) * 0.3), float(gw + 6))) - 3
+		var y := y0 + 2 + int(fmod(k * 13.0, float(maxi(1, y1 - y0 - 3))))
+		var a := 0.3 + 0.3 * sin(_t * 2.0 + k)
+		if a > 0.05:
+			draw_rect(Rect2(x * fp, y * fp, (2 + k % 3) * fp, fp), Color(1, 1, 1, a))
+
+
+## 吊床：兩端綁在樹上，中間垂下來輕輕晃，紅黃條紋
+func _pixel_hammock(ha: Vector2i, hb: Vector2i, gh: int, fp: float) -> void:
+	var n := maxi(1, hb.x - ha.x)
+	var sw := sin(_t * 1.4) * 1.5
+	var sag := gh * 0.09
+	for i in n + 1:
+		var f := float(i) / float(n)
+		var x := ha.x + i + roundi(sw * sin(f * PI))
+		var y := roundi(lerpf(ha.y, hb.y, f) + sin(f * PI) * sag)
+		var thick := 2 if (i > 2 and i < n - 2) else 1
+		var c := Color("#f5c84c") if (i >> 2) % 2 == 1 else Color("#e8735a")
+		draw_rect(Rect2(x * fp, (y - 1) * fp, fp, fp), PX_INK)
+		draw_rect(Rect2(x * fp, y * fp, fp, thick * fp), c)
+		draw_rect(Rect2(x * fp, (y + thick) * fp, fp, fp), PX_INK)
+
+
+## 旗子：桿子右邊一面紅旗，越往外飄得越大
+func _pixel_flag(top: Vector2i, fp: float, fw: int, fh: int, dot: bool) -> void:
+	for c in fw:
+		var dy := roundi(sin(_t * 5.0 - c * 0.7) * (c / float(fw)) * 1.5)
+		for r in fh:
+			var col := Color("#e5484d") if r > 0 else Color("#f07a7e")
+			if c == fw - 1 or r == fh - 1:
+				col = Color("#b8363b")
+			var plus := (absi(c - (fw >> 1)) <= 1 and r == (fh >> 1)) or (c == (fw >> 1) and absi(r - (fh >> 1)) <= 1)
+			if dot and plus:
+				col = Color("#fffaf0")
+			draw_rect(Rect2((top.x + c) * fp, (top.y + r + dy) * fp, fp, fp), col)
+
+
+## 燈塔的光：左右掃過去的網點光束
+func _pixel_beam(bm: Vector2i, gw: int, fp: float) -> void:
+	var s := sin(_t * 1.5)
+	var ln := int(absf(s) * gw * 0.3)
+	var dir := 1 if s >= 0.0 else -1
+	for i in range(2, ln):
+		var half := int(i * 0.2)
+		for j in range(-half, half + 1):
+			if (i + j) % 2 == 0:
+				draw_rect(Rect2((bm.x + dir * i) * fp, (bm.y + j) * fp, fp, fp), Color(1, 0.95, 0.6, 0.4 * (1.0 - float(i) / float(ln))))
+	if sin(_t * 6.0) > -0.5:
+		draw_rect(Rect2((bm.x - 1) * fp, bm.y * fp, 3 * fp, fp), Color("#fffbe0"))
 
 
 ## 屋外配色：依主題換天空、山丘、草地顏色
