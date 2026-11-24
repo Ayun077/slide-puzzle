@@ -76,6 +76,8 @@ var _slot := SLOT_MAX
 
 func _ready() -> void:
 	theme = Ui.theme()
+	if scene_file_path != "" and not Session.kept_scenes.has(scene_file_path):
+		Session.kept_scenes[scene_file_path] = load(scene_file_path)  # 留著，下次進關卡不用重新載入（2026-11-25）
 	is_custom = not Session.custom.is_empty()
 	is_daily = not Session.daily.is_empty()
 	is_night = not Session.night.is_empty()
@@ -893,6 +895,8 @@ func _check_end() -> void:
 		var why := tr("步數用完了") if board.lose_reason == "taps" else tr("愛心用完了")
 		if board.lose_reason == "bomb":
 			why = tr("炸彈爆炸了！")
+		if board.lose_reason == "leftover":
+			why = tr("方塊都滑出去了，但暫存區還有方塊沒消掉")
 		if board.lose_reason == "buffer":
 			why = tr("暫存區滿了，湊不出連續 3 個同色") if board.buffer_rule == "line" else tr("暫存區滿了，湊不出 3 個同色")
 		var btns := []
@@ -1124,7 +1128,7 @@ func _endless_over() -> void:
 		SaveData.add_gold(gold)
 	SaveData.save_data()
 	Leaderboard.submit(LB.ENDLESS, eboard.score, week)
-	var why: String = {"full": tr("有一列堆滿了"), "buffer": tr("暫存區滿了"), "hearts": tr("愛心用完了"), "bomb": tr("炸彈爆炸了")}.get(board.lose_reason, "")
+	var why: String = {"full": tr("有一列堆滿了"), "buffer": tr("暫存區滿了"), "hearts": tr("愛心用完了"), "bomb": tr("炸彈爆炸了"), "leftover": tr("暫存區還有方塊沒消掉")}.get(board.lose_reason, "")
 	var body := tr("%s 分（消了 %d 組、撐過 %d 排）") % [Scoring.comma(eboard.score), eboard.triples, eboard.rows]
 	body += "\n" + (tr("本週新紀錄！") if new_best else tr("本週最佳 %s 分") % Scoring.comma(int(e["week_best"])))
 	body += tr("・歷史最佳 %s 分") % Scoring.comma(int(e["best"]))

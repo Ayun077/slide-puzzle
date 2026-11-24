@@ -92,6 +92,10 @@ func tap(i: int) -> Dictionary:
 		score += 50
 		res["board_clear"] = true
 		since = interval()
+	elif state == State.LOST and lose_reason == "leftover":
+		state = State.PLAYING  # 盤面空了但暫存區還有方塊：不加分，馬上再掉一排接著玩
+		lose_reason = ""
+		since = interval()
 	history.clear()  # 不能撤銷，不用留
 	if not spawn_due():
 		res["unstuck"] = ensure_move()

@@ -88,6 +88,8 @@ static func make(item_id: String, px: float, is_locked: bool = false) -> Control
 
 func _ready() -> void:
 	resized.connect(queue_redraw)
+	if load("res://scripts/ui/pixel_ui.gd").on():
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 func _col(hex: String) -> Color:
@@ -95,6 +97,11 @@ func _col(hex: String) -> Color:
 
 
 func _draw() -> void:
+	# 像素介面（--pixel，2026-11-25）：改畫手點的像素小圖
+	var PixelItems = load("res://scripts/ui/pixel_items.gd")
+	if load("res://scripts/ui/pixel_ui.gd").on() and PixelItems.has(id):
+		PixelItems.draw(self, id, Rect2(Vector2.ZERO, size), locked)
+		return
 	var c := size * 0.5
 	var u := minf(size.x, size.y)
 	var line := Color(0.29, 0.2, 0.13, 0.35 if locked else 0.85)

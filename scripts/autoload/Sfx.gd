@@ -195,9 +195,11 @@ func play_music(name: String) -> void:
 		_music.play()
 		return
 	if name in TUNES:
-		_music.stream = _tune(name)
 		_music.set_meta("track", name)
-		_music.play()
+		_with_tune(name, func(s: AudioStreamWAV) -> void:
+			if _music.get_meta("track", "") == name:  # 合成好的時候還是要播這首（沒有被換掉）
+				_music.stream = s
+				_music.play())
 		return
 	var path := "res://audio/music/%s.mp3.bin" % name
 	if not FileAccess.file_exists(path):
@@ -254,8 +256,39 @@ static func degree_hz(d: int) -> float:
 
 ## 合成一首小曲（第一次播放時算，之後快取）：旋律＋低八度的根音，循環播放
 func _tune(name: String) -> AudioStreamWAV:
+	if not _tune_cache.has(name):
+		_tune_cache[name] = _synth(name)
+	return _tune_cache[name]
+
+
+var _tune_jobs := {}  # 正在背景合成的小曲 → 合成好之後要呼叫的 Callable 清單
+
+
+## 2026-11-25：合成一首要 0.5 秒，放到背景執行緒算（原本在主執行緒算，換唱片、試聽時畫面會卡住）。
+## 已經有就馬上 cb.call(stream)，沒有就合成好之後在主執行緒呼叫
+func _with_tune(name: String, cb: Callable) -> void:
 	if _tune_cache.has(name):
-		return _tune_cache[name]
+		cb.call(_tune_cache[name])
+		return
+	if _tune_jobs.has(name):
+		_tune_jobs[name].append(cb)
+		return
+	_tune_jobs[name] = [cb]
+	WorkerThreadPool.add_task(func() -> void:
+		var s := _synth(name)
+		_tune_done.call_deferred(name, s))
+
+
+func _tune_done(name: String, s: AudioStreamWAV) -> void:
+	_tune_cache[name] = s
+	var cbs: Array = _tune_jobs.get(name, [])
+	_tune_jobs.erase(name)
+	for cb: Callable in cbs:
+		cb.call(s)
+
+
+## 真正的合成（不碰快取，可以在背景執行緒跑）
+func _synth(name: String) -> AudioStreamWAV:
 	var t: Dictionary = TUNES[name]
 	var beat := 60.0 / float(t["bpm"])
 	var notes: Array = t["notes"]
@@ -299,7 +332,6 @@ func _tune(name: String) -> AudioStreamWAV:
 	s.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	s.loop_begin = 0
 	s.loop_end = n
-	_tune_cache[name] = s
 	return s
 
 
@@ -329,12 +361,19 @@ func preview_record(id: String, secs: float = 12.0) -> void:
 		return
 	_preview_id += 1
 	var my := _preview_id
-	_music.stream = _file_stream(file) if file != "" else _tune(tune)
-	_music.set_meta("track", "preview")
-	_music.play()
-	get_tree().create_timer(secs).timeout.connect(func():
-		if my == _preview_id:
-			restart_music())
+	var start := func(s: AudioStream) -> void:
+		if my != _preview_id:
+			return  # 合成好之前又按了別的
+		_music.stream = s
+		_music.set_meta("track", "preview")
+		_music.play()
+		get_tree().create_timer(secs).timeout.connect(func():
+			if my == _preview_id:
+				restart_music())
+	if file != "":
+		start.call(_file_stream(file))
+	else:
+		_with_tune(tune, start)
 
 
 # ---------- 音量（設定頁的滑桿，0～100） ----------

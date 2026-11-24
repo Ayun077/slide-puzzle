@@ -18,7 +18,26 @@ const ABoard = preload("res://scripts/proto_a/a_board.gd")
 const ACustom = preload("res://scripts/proto_a/a_custom.gd")
 const Scoring = preload("res://scripts/core/scoring.gd")
 
-const VERSION := 1
+const AFeatures = preload("res://scripts/proto_a/a_features.gd")
+const Dates = preload("res://scripts/core/dates.gd")
+
+## 2026-11-25（VERSION 2）：「今日規則」——每天（UTC 星期幾）主打一種特殊方塊，讓每日挑戰和主線不一樣；
+## 星期日三種混在一起。特殊方塊用 AFeatures 依關卡的解加裝（加完仍有解）
+const VERSION := 2
+const RULES := [
+	{"name": "大雜燴日", "desc": "炸彈、綁定、轉向箭頭各一些，全部混在一起", "feats": {"bombs": 1, "ties": 1, "rotators": 2}},
+	{"name": "綁繩日", "desc": "綁在一起的兩塊會一起滑出，兩塊的路都要通", "feats": {"ties": 2}},
+	{"name": "炸彈日", "desc": "炸彈上的數字歸零前，要讓它滑出去", "feats": {"bombs": 2}},
+	{"name": "變色日", "desc": "變色龍每滑出一塊就換一次顏色，看準時機再點", "feats": {"chameleons": 3}},
+	{"name": "轉向日", "desc": "轉向箭頭每滑出一塊就轉 90 度", "feats": {"rotators": 3}},
+	{"name": "問號日", "desc": "被包圍的問號方塊看不到顏色，旁邊空出來才會揭曉", "feats": {"questions": 3}},
+	{"name": "鑰匙日", "desc": "先讓鑰匙滑出，鎖才會打開", "feats": {"locks": 2}},
+]
+
+
+## 某天（UTC）的今日規則 {name, desc, feats}
+static func rule_of(date: String) -> Dictionary:
+	return RULES[Dates.weekday(date) % RULES.size()]
 const TARGET_GREEDY := 0.15  # 2026-11-22 開發者要求再難一點（原 0.35）
 const MAX_RETRY := 50
 const CANDIDATES := [[0.0, 3], [0.75, 3], [1.5, 3], [2.25, 3], [3.0, 3], [0.0, 4], [0.75, 4], [1.5, 4], [2.25, 4], [3.0, 4]]  # [tangle, max_buffer]
@@ -62,6 +81,11 @@ static func make(date: String) -> Dictionary:
 		if not best.is_empty():
 			best["solution"] = best["construct_solution"]
 			best.erase("construct_solution")
+			var rule := rule_of(date)
+			var rr := RandomNumberGenerator.new()
+			rr.seed = s
+			best = AFeatures.decorate(best, rule["feats"], rr)
+			best["daily_rule"] = String(rule["name"])
 			best["mode"] = "daily"
 			best["date"] = date
 			best["daily_version"] = VERSION

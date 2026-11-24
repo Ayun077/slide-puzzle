@@ -340,8 +340,37 @@ static func announce_stickers(parent: Control, ids: Array) -> void:
 		if a.is_empty():
 			continue
 		var text := String(TranslationServer.translate("獲得貼紙「%s」！")) % String(TranslationServer.translate(a["name"]))
-		parent.get_tree().create_timer(0.3 + k * 1.6).timeout.connect(func(): if is_instance_valid(parent): toast(parent, text, 1.4))
+		var sid := String(id)
+		parent.get_tree().create_timer(0.3 + k * 1.8).timeout.connect(func(): if is_instance_valid(parent): _sticker_toast(parent, sid, text))
 		k += 1
+
+
+## 拿到貼紙：貼紙圖從小彈大、下面一行字（2026-11-25，原本只有文字）
+static func _sticker_toast(parent: Control, id: String, text: String) -> void:
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", _box(Color(0.29, 0.2, 0.12, 0.92), 24))
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	panel.add_child(v)
+	var art := Control.new()
+	art.custom_minimum_size = Vector2(160, 150)
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art.draw.connect(func(): load("res://scripts/ui/pixel_stickers.gd").draw(art, id, Rect2(Vector2.ZERO, art.size), false, -6.0))
+	v.add_child(art)
+	var l := label(text, 26, Color("#fff6e6"))
+	v.add_child(l)
+	parent.add_child(panel)
+	panel.reset_size()
+	panel.position = Vector2((parent.size.x - panel.size.x) * 0.5, parent.size.y * 0.28)
+	panel.pivot_offset = panel.size * 0.5
+	panel.scale = Vector2(0.4, 0.4)
+	var tw := panel.create_tween()
+	tw.tween_property(panel, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(1.3)
+	tw.tween_property(panel, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(panel.queue_free)
 
 
 ## 畫面中央偏上短暫顯示一行提示文字

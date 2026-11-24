@@ -14,6 +14,7 @@ const Scoring = preload("res://scripts/core/scoring.gd")
 const CabinView = preload("res://scripts/ui/cabin_view.gd")
 const SkinPreview = preload("res://scripts/ui/skin_preview.gd")
 const ABoardView = preload("res://scripts/ui/a_board_view.gd")
+const PixelUi = preload("res://scripts/ui/pixel_ui.gd")
 
 ## 分類：[代號, 按鈕文字]
 const TABS := [["featured", "推薦"], ["items", "道具"], ["pets", "寵物"], ["cabin", "小屋"], ["looks", "造型"], ["music", "音樂"]]
@@ -137,6 +138,9 @@ func _switch_tab(id: String) -> void:
 
 
 func _section(title: String, sub: String = "") -> void:
+	if PixelUi.on():  # 2026-11-25：像素介面的分類標題是木頭招牌
+		_list.add_child(load("res://scripts/ui/page_deco.gd").banner(title, "coin", sub))
+		return
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 12)
 	h.add_child(Ui.label(title, 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))

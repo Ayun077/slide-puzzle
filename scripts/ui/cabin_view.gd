@@ -51,6 +51,14 @@ var _ianch := {}
 var _atex: ImageTexture      # 像素模式：擴建空間／章節風景（快取）
 var _akey := ""
 var _aanch := {}
+## 2026-11-25：像素背景也在所有 CabinView 之間共用（換頁再回來不用重畫；一張要畫一兩秒會卡頓）。最多留 16 張
+static var _bg_cache := {}
+
+
+static func _cache_bg(key: String, tex: ImageTexture, anch: Dictionary) -> void:
+	if _bg_cache.size() >= 16:
+		_bg_cache.erase(_bg_cache.keys()[0])
+	_bg_cache[key] = [tex, anch]
 
 
 func _ready() -> void:
@@ -689,6 +697,10 @@ func _draw_outside_pixel() -> void:
 	for id: Variant in owned:
 		ids.append(str(id))
 	var key := "%d|%d|%d|%s|%s|%s|%s" % [px, gw, gh, cabin_theme, season, weather, ",".join(ids)]
+	if (key != _pkey or _ptex == null) and _bg_cache.has("out|" + key):
+		_pkey = key
+		_ptex = _bg_cache["out|" + key][0]
+		_panch = _bg_cache["out|" + key][1]
 	if key != _pkey or _ptex == null:
 		_pkey = key
 		var pal := _pal()
@@ -699,6 +711,7 @@ func _draw_outside_pixel() -> void:
 		_panch = PixelOutdoor.new().paint(img, {"pal": pal, "theme": cabin_theme, "look": _look(), "snowy": _is_snowy(),
 			"night": evening or cabin_theme in NIGHT_THEMES, "weather": _weather(), "season": season, "owned": owned})
 		_ptex = ImageTexture.create_from_image(img)
+		_cache_bg("out|" + key, _ptex, _panch)
 	draw_texture_rect(_ptex, Rect2(0, 0, gw * px, gh * px), false)
 	if _panch.has("chim"):
 		var chim: Vector2i = _panch["chim"]
@@ -765,9 +778,13 @@ func _draw_inside_pixel() -> void:
 	for id: Variant in owned:
 		ids.append(str(id))
 	var key := "%d|%d|%d|%s|%s|%s|%s|%s|%s|%d" % [px, gw, gh, cabin_theme, season, weather, ",".join(ids), str(sets), frame_style, frame_rows.hash()]
+	if (key != _ikey or _itex == null) and _bg_cache.has("in|" + key):
+		_ikey = key
+		_itex = _bg_cache["in|" + key][0]
+		_ianch = _bg_cache["in|" + key][1]
 	if key != _ikey or _itex == null:
 		_ikey = key
-		var sky := [Color("#9fd3f0"), Color("#e6f6fb")]
+		var sky :=[Color("#9fd3f0"), Color("#e6f6fb")]
 		var pal := _pal()
 		if cabin_theme in ["halloween", "summer", "mushroom", "rainy", "balloon"] or _weather() != "":
 			sky = [pal["top"], pal["bottom"]]
@@ -781,6 +798,7 @@ func _draw_inside_pixel() -> void:
 			"rug": _fs_cols("rug", [Color("#e8735a"), Color("#f5c84c"), Color("#4fa89b"), Color("#f5e6c8")]),
 			"cushion": _fs_col("cushion", Color("#e89ab8"))})
 		_itex = ImageTexture.create_from_image(img)
+		_cache_bg("in|" + key, _itex, _ianch)
 	draw_texture_rect(_itex, Rect2(0, 0, gw * px, gh * px), false)
 	_pixel_in_dyn(_ianch, px)
 	_pixel_theme_fx("in", px, gw, gh)
@@ -931,12 +949,17 @@ func _draw_area_pixel(a: String) -> void:
 	for id: Variant in owned:
 		ids.append(str(id))
 	var key := "%s|%d|%d|%d|%s|%s|%s|%s" % [a, px, gw, gh, cabin_theme, season, weather, ",".join(ids)]
+	if (key != _akey or _atex == null) and _bg_cache.has("area|" + key):
+		_akey = key
+		_atex = _bg_cache["area|" + key][0]
+		_aanch = _bg_cache["area|" + key][1]
 	if key != _akey or _atex == null:
 		_akey = key
 		var img := Image.create(gw, gh, false, Image.FORMAT_RGBA8)
 		_aanch = PixelAreas.new().paint_area(img, a, {"pal": _pal(), "theme": cabin_theme, "look": _look(), "snowy": _is_snowy(),
 			"night": cabin_theme in NIGHT_THEMES, "weather": _weather(), "season": season, "owned": owned})
 		_atex = ImageTexture.create_from_image(img)
+		_cache_bg("area|" + key, _atex, _aanch)
 	draw_texture_rect(_atex, Rect2(0, 0, gw * px, gh * px), false)
 	var an := _aanch
 	var fp := float(px)
@@ -1064,6 +1087,8 @@ func _pixel_area_dyn(a: String, an: Dictionary, px: int, gw: int, gh: int) -> vo
 const SOLO_W := 240
 const SOLO_H := 135
 static var _solo_cache := {}
+static var _solo_frame := -1
+static var _solo_painted := 0
 
 
 func _solo_paint(ar: String, items: Array) -> Array:
@@ -1089,7 +1114,19 @@ func _solo_data(ar: String) -> Dictionary:
 	var key := "%s|%s|%s|%s|%d" % [solo, ar, season, frame_style, frame_rows.hash()]
 	if _solo_cache.has(key):
 		return _solo_cache[key]
-	var base := _solo_paint(ar, [])
+	# 2026-11-25：一格畫面最多新畫一張小圖（一張 50～90ms），其他卡片下一格再畫，打開清單時不會一次卡一兩秒
+	var f := Engine.get_process_frames()
+	if f != _solo_frame:
+		_solo_frame = f
+		_solo_painted = 0
+	if _solo_painted >= 1:
+		return {}
+	_solo_painted += 1
+	# 「什麼都沒有」的那張每件家具都一樣，也快取起來（2026-11-25：原本每張卡片都重畫一次，開小木屋頁會卡）
+	var bkey := "base|%s|%s|%s|%d" % [ar, season, frame_style, frame_rows.hash()]
+	if not _solo_cache.has(bkey):
+		_solo_cache[bkey] = _solo_paint(ar, [])
+	var base: Array = _solo_cache[bkey]
 	var with := _solo_paint(ar, [solo])
 	var bi: Image = base[0]
 	var wi: Image = with[0]
@@ -1158,6 +1195,9 @@ func _draw_solo_pixel() -> bool:
 		return true
 	var ar := String(CabinItems.find(solo).get("area", "in"))
 	var d := _solo_data(ar)
+	if d.is_empty():
+		queue_redraw()  # 這一格輪不到，下一格再畫
+		return true
 	if bool(d["empty"]):
 		return false
 	var box: Rect2i = d["box"]
@@ -2736,6 +2776,8 @@ const FSETS := {
 	"rainy": {"quilt": ["#6f8fb0", "#a9bdd1", "#f5c84c", "#dbe4ee"], "rug": ["#6f8fb0", "#dbe4ee", "#a9bdd1", "#f5c84c"], "curtain": "#6f8fb0", "cushion": "#f5c84c"},
 	"balloon": {"quilt": ["#e5484d", "#f5c84c", "#3b7ddd", "#3fa34d"], "rug": ["#e5484d", "#f5c84c", "#3b7ddd", "#fffaf0"], "curtain": "#f2994a", "cushion": "#3b7ddd"},
 	"mushroom": {"quilt": ["#2f7a6a", "#5fb8a0", "#e5484d", "#f4f1ea"], "rug": ["#264d40", "#5fb8a0", "#e5484d", "#f4f1ea"], "curtain": "#2f5a4c", "cushion": "#e5484d"},
+	# 2026-11-25 補上：原本沒有沙漠的花色，買了套組卻什麼都沒變
+	"desert": {"quilt": ["#d9824a", "#f2d49b", "#3fa3a0", "#e8b04a"], "rug": ["#b5523b", "#f2d49b", "#3fa3a0", "#e8b04a"], "curtain": "#d9824a", "cushion": "#3fa3a0"},
 	"beach": {"quilt": ["#3b7ddd", "#fffaf0", "#3b7ddd", "#fffaf0"], "rug": ["#4fa8d8", "#f2dca8", "#fffaf0", "#f2994a"], "curtain": "#4fa8d8", "cushion": "#f2dca8"},
 }
 

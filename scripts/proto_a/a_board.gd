@@ -319,7 +319,12 @@ func tap(i: int) -> Dictionary:
 				falls.append([k, old_pos[k], pos[k]])
 		res["falls"] = falls
 	if alive == 0:
-		state = State.WON
+		# 2026-11-25：盤面清空、暫存區也要消光才算過關；暫存區還剩方塊就沒有下一步了 → 失敗
+		if buffer.is_empty():
+			state = State.WON
+		else:
+			state = State.LOST
+			lose_reason = "leftover"
 		return res
 	var bomb := exploded()
 	if bomb >= 0:

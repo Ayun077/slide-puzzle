@@ -110,21 +110,25 @@ const SQUIRREL := [
 	".....BBBBBLLLB..",
 	"......BB...BB...",
 ]
+## 綿羊（2026-11-25 重畫：舊版又長又扁、淺色臉，看起來像蟲）：大頭＋頭頂一撮毛、深色臉＋兩邊耳朵、
+## 圓圓一球一球的身體，陰影點散開
 const SHEEP := [
-	"...U.U.U.U........",
-	"..UUUUUUUUUU.UUU..",
-	".UUuUUUUuUUUULLLL.",
-	"UUUUUUUUUUUULELLL.",
-	"UUuUUUUuUUUUULLLP.",
-	"UUUUUUUUUUUUU.LL..",
-	".UUuUUUuUUUUU.....",
-	"..UUUUUUUUUU......",
-	"..DD.DD..DD.DD....",
-	"..DD.DD..DD.DD....",
+	"...........UUU....",
+	"..........UUUUU...",
+	"..U.UU.U.UUUUUUU..",
+	".UUUUUUUUUUDDDDDU.",
+	"UUuUUUUuUUDDEDEDDD",
+	"UUUUUuUUUUUDDDDD..",
+	"UUUUUUUUuUUUDPD...",
+	"UuUUUUUUUUUUUU....",
+	".UUUUuUUUUuUUU....",
+	"..UUUUUUUUUUU.....",
+	"..D..D....D..D....",
+	"..D..D....D..D....",
 ]
 const SHEEP_STEP := [
-	".DD..DD..DD..DD...",
-	".DD...DD.DD...DD..",
+	"...D.D.....D.D....",
+	"..D...D...D...D...",
 ]
 const GORILLA := [
 	"......MMMMMM......",

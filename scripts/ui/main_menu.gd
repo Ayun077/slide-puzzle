@@ -39,6 +39,16 @@ var _deco: Control    # 主頁背景的主題景物（內容後面）
 var _deco_front: Control  # 主頁飄落的主題粒子（內容前面，不擋點擊）
 
 
+## 2026-11-25：主選單留著不釋放；關卡畫面在背景先載入好，點關卡時就不會卡一下
+func _warm_scenes() -> void:
+	if scene_file_path != "" and not Session.kept_scenes.has(scene_file_path):
+		Session.kept_scenes[scene_file_path] = load(scene_file_path)
+	# 背景載入；還沒載完就點關卡的話，換場景時會等它載完（不會重複載入）。關卡畫面打開後自己存進 kept_scenes
+	var game := "res://scenes/game_a.tscn"
+	if not Session.kept_scenes.has(game) and ResourceLoader.load_threaded_get_status(game) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+		ResourceLoader.load_threaded_request(game)
+
+
 func _ready() -> void:
 	if "--screenshots" in OS.get_cmdline_user_args() and get_parent() == get_tree().root:
 		# 自動截圖模式：交給截圖工具，不顯示主選單
@@ -59,6 +69,7 @@ func _ready() -> void:
 	if PixelUi.on():
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	theme = Ui.theme()
+	_warm_scenes()
 	get_tree().node_added.connect(_touch_scroll)  # 手機上手指按在按鈕上也能拖動捲動（見 _touch_scroll）
 	ABoardView.skin = String(Products.shop(SaveData.store)["skin"])  # 商店買的方塊造型
 	ABoardView.tray = String(Products.shop(SaveData.store)["tray"])
@@ -291,6 +302,10 @@ func show_cabin(area: String = "") -> void:
 				sb.add_theme_font_size_override("font_size", 20)
 				sb.pressed.connect(_buy_set.bind(sid))
 				_content.add_child(sb)
+				# 2026-11-25：說明套組是什麼（玩家看不懂「家具套組」會換什麼）
+				var sl := Ui.label(tr("家具套組：屋內的床單、地毯、椅墊、窗簾換成這個主題的花色（家具本身不變）"), 18, Ui.DIM)
+				sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				_content.add_child(sl)
 	if _cabin_area in CabinItems.SCENES:
 		var l := Ui.label(tr("第 %d 章全部過關解鎖的風景。寵物也會來這裡散步！") % CabinItems.SCENES[_cabin_area], 20, Ui.DIM)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -639,11 +654,28 @@ func show_daily() -> void:
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 16)
 	scroll.add_child(box)
-	box.add_child(Ui.label(tr("%s（UTC）　全世界同一關") % today, 24, Ui.DIM))
+	box.add_child(Ui.label(tr("%s（UTC）　全世界同一關，比誰拆得又快又穩") % today, 22, Ui.DIM))
 	var lv := _today_level()
 	if lv.is_empty():
 		box.add_child(Ui.label(tr("今天的關卡產生失敗，請稍後再試"), 26, Ui.DANGER))
 		return
+	# 2026-11-25：今日規則（每天主打一種特殊方塊）＋獎牌目標，讓每日挑戰有自己的玩法和目標
+	var rule := Daily.rule_of(today)
+	var rc := PanelContainer.new()
+	var rsb := Ui.card_style(Color("#fde7cf"), 22)
+	rsb.set_content_margin_all(16)
+	rc.add_theme_stylebox_override("panel", rsb)
+	var rv := VBoxContainer.new()
+	rv.add_theme_constant_override("separation", 4)
+	rc.add_child(rv)
+	rv.add_child(Ui.label(tr("今日規則：%s") % tr(String(rule["name"])), 30, Ui.ACCENT))
+	var rd := Ui.label(tr(String(rule["desc"])), 20, Ui.TEXT)
+	rd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rv.add_child(rd)
+	var wk := Ui.label(tr("一 綁繩・二 炸彈・三 變色・四 轉向・五 問號・六 鑰匙・日 大雜燴"), 18, Ui.DIM)
+	wk.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rv.add_child(wk)
+	box.add_child(rc)
 	var cc := CenterContainer.new()
 	var rows: Array = lv["picture"]["rows"]
 	cc.add_child(PictureView.make(rows, floorf(200.0 / maxf(rows.size(), String(rows[0]).length())), rec.is_empty()))
@@ -659,7 +691,7 @@ func show_daily() -> void:
 	play.disabled = left <= 0
 	play.pressed.connect(_start_daily)
 	box.add_child(play)
-	var coin_l := Ui.label(tr("第一次完成的金幣：3900 分以上 300、3800 分以上 200、3500 分以上 100"), 21, Ui.GOOD)
+	var coin_l := Ui.label(tr("獎牌（看第一次完成的成績）：金牌 3900 分以上 300 金幣・銀牌 3800 分以上 200 金幣・銅牌 3500 分以上 100 金幣，月曆上會蓋上獎牌"), 21, Ui.GOOD)
 	coin_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # 沒換行會把整頁撐寬（2026-11-23 破圖）
 	box.add_child(coin_l)
 	var rules := Ui.label(tr("不能使用道具；每天 3 次機會（進入、重來、練習都算）；只有第一次完成的成績會上傳排行榜。\n分數 = 剩餘愛心 × 1000 ＋ 時間分（999 − 秒數）"), 21, Ui.DIM)
@@ -693,15 +725,28 @@ func _calendar(today: String) -> Control:
 		grid.add_child(Control.new())
 	var d := first
 	while d.substr(0, 7) == today.substr(0, 7):
-		var done := not SaveData.store.daily_record(d).is_empty()
+		var drec: Dictionary = SaveData.store.daily_record(d)
+		var done := not drec.is_empty()
 		var col := Ui.GOOD if done else (Ui.ACCENT if d == today else Ui.PANEL)
+		var mark := "✓"
+		if done:  # 獎牌：金、銀、銅（2026-11-25）
+			var sc := int(drec.get("score", 0))
+			if sc >= 3900:
+				col = Color("#e0a82e")
+				mark = tr("金")
+			elif sc >= 3800:
+				col = Color("#9aa8b4")
+				mark = tr("銀")
+			elif sc >= 3500:
+				col = Color("#c07a45")
+				mark = tr("銅")
 		var p := PanelContainer.new()
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = col if (done or d == today) else Ui.BG2
 		sb.set_corner_radius_all(10)
 		p.add_theme_stylebox_override("panel", sb)
 		p.custom_minimum_size = Vector2(86, 46)
-		var l := Ui.label(("✓" if done else str(int(d.substr(8)))), 22, Ui.BG if (done or d == today) else Ui.DIM)
+		var l := Ui.label((mark if done else str(int(d.substr(8)))), 22, Ui.BG if (done or d == today) else Ui.DIM)
 		p.add_child(l)
 		grid.add_child(p)
 		d = Dates.add_days(d, 1)
@@ -761,8 +806,15 @@ func show_leaderboard(board_id: String) -> void:
 	list.add_theme_constant_override("separation", 6)
 	scroll.add_child(list)
 	var shown_me := false
-	for e in r["entries"]:
-		list.add_child(_lb_row(e, board_id))
+	# 2026-11-25：前三名站上頒獎台（金銀銅獎牌），之後一列一列
+	var entries: Array = r["entries"]
+	var PageDeco = load("res://scripts/ui/page_deco.gd")
+	if entries.size() >= 3:
+		list.add_child(PageDeco.podium(entries.slice(0, 3), _comma))
+	for k in entries.size():
+		var e: Dictionary = entries[k]
+		if k >= 3 or entries.size() < 3:
+			list.add_child(_lb_row(e, board_id))
 		shown_me = shown_me or e["me"]
 	if not shown_me and not r["me"].is_empty():
 		list.add_child(Ui.label("⋯", 24, Ui.DIM))
@@ -786,11 +838,13 @@ func _lb_row(e: Dictionary, board_id: String) -> Control:
 	sb.content_margin_top = 6
 	sb.content_margin_bottom = 6
 	p.add_theme_stylebox_override("panel", sb)
+	if PixelUi.on():  # 像素介面：紙卡片，自己那一列用橘色
+		p.add_theme_stylebox_override("panel", PixelUi.box(Color("#fbd9b5") if e["me"] else PixelUi.PAPER, "paper"))
+		p.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
 	p.add_child(row)
-	var rk := Ui.label(str(e["rank"]), 24, Ui.ACCENT if int(e["rank"]) <= 3 else Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
-	rk.custom_minimum_size = Vector2(70, 40)
-	row.add_child(rk)
+	row.add_child(load("res://scripts/ui/page_deco.gd").medal(int(e["rank"]), 44))
 	var nm := Ui.label(String(e["name"]), 24, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(nm)
@@ -1048,6 +1102,7 @@ func _daily_card(bg: Color = Color("#fff3dc"), edge: Color = Ui.ACCENT) -> Contr
 	if PixelUi.on():
 		# 像素介面：拿掉口號，只留標題、分數、剩幾次、連續天數
 		lines = [[lines[0][0], 36, Ui.TEXT]]
+		lines.append([tr("今日規則：%s") % tr(String(Daily.rule_of(Dates.today_utc())["name"])), 22, Ui.ACCENT])
 		if not rec.is_empty():
 			lines.append([tr("今天 %s 分") % _comma(int(rec["score"])), 22, Ui.GOOD])
 		lines.append([tr("今天剩 ") + "●".repeat(left) + "○".repeat(SaveData.DAILY_TRIES - left), 22, Ui.ACCENT])
@@ -1259,13 +1314,16 @@ func show_map(mode: String = "") -> void:
 			y += ROW_H
 		y += 20
 	map.custom_minimum_size = Vector2(width, y + 20)
-	# 系列背景與小路畫在最底層
-	var road := Control.new()
-	road.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	road.size = map.custom_minimum_size
-	road.draw.connect(_draw_road.bind(road))
-	map.add_child(road)
-	map.move_child(road, 0)
+	# 系列背景與小路畫在最底層。2026-11-25：每一關一小塊（原本整張地圖一個節點，幾千個繪圖指令每格都要處理，
+	# 捲動時會卡）；切成小塊後畫面外的會被略過
+	for k in _map_points.size():
+		var row := Control.new()
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.position = Vector2(0, _map_points[k].y - ROW_H * (1.0 if k > 0 else 0.5))
+		row.size = Vector2(width, ROW_H * (1.5 if k > 0 else 1.0))
+		row.draw.connect(_draw_road.bind(row, k))
+		map.add_child(row)
+		map.move_child(row, k)
 	# 捲到第一個還沒過的關卡
 	await get_tree().process_frame
 	if is_instance_valid(scroll):
@@ -1282,22 +1340,23 @@ func _map_tab(mode: String) -> void:
 		Ui.toast(self, tr("困難的 %d 關全部過關後解鎖挑戰") % total, 2.0)
 
 
-func _draw_road(road: Control) -> void:
-	# 每一關後面先畫它所屬系列的背景（2026-11-23）
+## 第 k 關那一塊：這一關的系列背景（2026-11-23）＋從上一關走過來的小路。row 從上一關的中間開始
+func _draw_road(row: Control, k: int) -> void:
 	var MapBg = load("res://scripts/ui/map_backdrop.gd")
-	for k in _map_points.size():
-		MapBg.draw(road, _map_series[k] if k < _map_series.size() else "", Rect2(0, _map_points[k].y - ROW_H * 0.5, road.size.x, ROW_H), k)
-	for k in range(1, _map_points.size()):
-		var a := _map_points[k - 1]
-		var b := _map_points[k]
-		if b.y - a.y > ROW_H * 1.5:
-			continue  # 跨章節不連線
-		var steps := 9
-		for s in steps:
-			var t := (s + 0.5) / steps
-			var p := a.lerp(b, t) + Vector2(sin(t * PI) * 18.0 * (1.0 if k % 2 == 0 else -1.0), 0)
-			road.draw_circle(p, 9.0, Ui.WOOD_LIGHT)
-			road.draw_circle(p, 6.0, Ui.WOOD)
+	var off := Vector2(0, -row.position.y)
+	MapBg.draw(row, _map_series[k] if k < _map_series.size() else "", Rect2(0, _map_points[k].y - ROW_H * 0.5 + off.y, row.size.x, ROW_H), k)
+	if k == 0:
+		return
+	var a := _map_points[k - 1]
+	var b := _map_points[k]
+	if b.y - a.y > ROW_H * 1.5:
+		return  # 跨章節不連線
+	var steps := 9
+	for s in steps:
+		var t := (s + 0.5) / steps
+		var p := a.lerp(b, t) + Vector2(sin(t * PI) * 18.0 * (1.0 if k % 2 == 0 else -1.0), 0) + off
+		row.draw_circle(p, 9.0, Ui.WOOD_LIGHT)
+		row.draw_circle(p, 6.0, Ui.WOOD)
 
 
 ## 地圖上的關卡節點：圓形木牌＋圖的縮圖（沒過是剪影）＋星數；新元素第一次出現的關卡標「新！」
@@ -1470,27 +1529,52 @@ func _sticker_book() -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
 	var have: Array = SaveData.store.data["stickers"]
-	v.add_child(Ui.label(tr("貼紙簿　%d / %d") % [have.size(), Achievements.LIST.size()], 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+	if PixelUi.on():
+		v.add_child(load("res://scripts/ui/page_deco.gd").banner(tr("貼紙簿"), "star", "%d / %d" % [have.size(), Achievements.LIST.size()]))
+	else:
+		v.add_child(Ui.label(tr("貼紙簿　%d / %d") % [have.size(), Achievements.LIST.size()], 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+	# 2026-11-25：貼紙簿改成一頁方格紙，每張貼紙是手點的像素畫（白色割線邊、陰影、微微歪著貼），下面寫名字
+	var page := PanelContainer.new()
+	var psb := Ui.card_style(Color("#fbf3e2"), 22)
+	psb.set_content_margin_all(14)
+	page.add_theme_stylebox_override("panel", psb)
 	var grid := GridContainer.new()
-	grid.columns = 6
-	grid.add_theme_constant_override("h_separation", 10)
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 10)
-	for a in Achievements.LIST:
+	page.add_child(grid)
+	var PixelStickers = load("res://scripts/ui/pixel_stickers.gd")
+	for k in Achievements.LIST.size():
+		var a: Dictionary = Achievements.LIST[k]
 		var got: bool = a["id"] in have
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(96, 96)
+		b.custom_minimum_size = Vector2(150, 168)
 		b.flat = true
 		b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-		var ic: Control = load("res://scripts/ui/icon_view.gd").new()
-		ic.kind = "sticker"
-		ic.text = String(a["glyph"]) if got else "?"
-		ic.color = Color(String(a["color"])) if got else Color("#cdb791")
-		ic.set_anchors_preset(Control.PRESET_FULL_RECT)
-		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.add_child(ic)
+		var art := Control.new()
+		art.set_anchors_preset(Control.PRESET_FULL_RECT)
+		art.offset_bottom = -34
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		var id := String(a["id"])
+		var tilt := float((k * 7) % 11 - 5)
+		art.draw.connect(func():
+			# 方格紙底
+			for gx in range(0, int(art.size.x), 16):
+				art.draw_line(Vector2(gx, 0), Vector2(gx, art.size.y), Color(0.6, 0.45, 0.25, 0.08), 1.0)
+			for gy in range(0, int(art.size.y), 16):
+				art.draw_line(Vector2(0, gy), Vector2(art.size.x, gy), Color(0.6, 0.45, 0.25, 0.08), 1.0)
+			PixelStickers.draw(art, id, Rect2(Vector2.ZERO, art.size), not got, tilt if got else 0.0))
+		b.add_child(art)
+		var nm := Ui.label(tr(String(a["name"])) if got else "？？？", 18, Ui.TEXT if got else Ui.DIM)
+		nm.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		nm.offset_top = -32
+		nm.clip_text = true
+		nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(nm)
 		b.pressed.connect(_sticker_info.bind(a, got))
 		grid.add_child(b)
-	v.add_child(grid)
+	v.add_child(page)
 	return v
 
 
@@ -1511,9 +1595,15 @@ func _series_header(se: Dictionary, got: int, total: int, three: int = 0) -> Con
 	v.add_theme_constant_override("separation", 6)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
-	var name_l := Ui.label(tr("%s　%d / %d") % [tr(String(se["name"])), got, total], 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
-	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(name_l)
+	if PixelUi.on():  # 2026-11-25：像素介面的系列標題是木頭招牌
+		v.add_child(load("res://scripts/ui/page_deco.gd").banner(tr(String(se["name"])), "book", "%d / %d" % [got, total]))
+		var spacer := Control.new()
+		spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(spacer)
+	else:
+		var name_l := Ui.label(tr("%s　%d / %d") % [tr(String(se["name"])), got, total], 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+		name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(name_l)
 	if se.has("reward"):  # 10 張的系列才有集滿獎勵
 		row.add_child(_series_reward_widget(String(se["id"]), se["reward"], got >= total, tr("集滿送 ")))
 	v.add_child(row)

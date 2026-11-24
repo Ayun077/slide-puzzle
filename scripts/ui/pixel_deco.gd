@@ -542,16 +542,19 @@ const SPR := {
 		".YYyYYYyYYY.",
 		"..yyyyyyyy..",
 	]},
-	"sheep": {"pal": {"W": "#fbfaf4", "w": "#e0ddd2", "K": "#3a3530"}, "rows": [
-		"...WWWWWW.....",
-		".WWWWWWWWWW...",
-		"WWWWWWWWWWWKK.",
-		"WWWWWWWWWWKKKK",
-		"WwWWwWWwWWKWKK",
-		"WWWWWWWWWWWKK.",
-		".WWwWWWwWWW...",
-		".K.K....K.K...",
-		".K.K....K.K...",
+	# 綿羊（2026-11-25 重畫）：圓滾滾、邊緣一球一球的羊毛＋頭頂一撮毛＋黑臉、往後的耳朵、白眼睛，
+	# 羊毛的陰影點散開（不排成一條條，避免看起來像一節一節的蟲）
+	"sheep": {"pal": {"W": "#fbfaf4", "w": "#dcd6c8", "K": "#3a3530", "k": "#5a504a", "E": "#ffffff"}, "rows": [
+		"..WW..WWW.WW....",
+		".WWWWWWWWWWWW...",
+		"WWwWWWWWwWWWWWW.",
+		"WWWWWwWWWWWkKKKK",
+		"WWWWWWWWWWWWKEKK",
+		"WwWWWWWWwWWWKKKK",
+		".WWWWWwWWWWWKKK.",
+		"..wWWWWWWWww....",
+		"..K.K.....K.K...",
+		"..K.K.....K.K...",
 	]},
 	"hen": {"pal": {"W": "#fffaf0", "w": "#d9d2c2", "R": "#e5484d", "O": "#f2994a", "K": "#3a2414"}, "rows": [
 		"......R..",

@@ -76,6 +76,7 @@ func _init() -> void:
 	_run("小盤面生成：可重現、加裝新方塊後仍有解（含重力）", _test_quick_gen)
 	_run("森林探險改版：岔路、頭目規則、生成關卡、事件取捨、小遊戲", _test_expedition_v2)
 	_run("無限模式：同一週方塊相同、掉落、堆滿結束", _test_endless)
+	_run("過關要清空暫存區、每日今日規則、家具套組花色、關卡快取", _test_rules_1125)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
@@ -1617,7 +1618,7 @@ func _test_records() -> void:
 func _test_new_kinds() -> void:
 	var K := ABoard.Kind
 	# 綁定：A(0,1)←、B(1,1)↑ 綁在一起，X(1,0)↑ 擋住 B
-	var b := _a(3, 3, 3, [[0, 1, 0, 3, K.TIED, 1], [1, 1, 1, 0, K.TIED, 1], [1, 0, 2, 0]])
+	var b := _a(3, 3, 3, [[0, 1, 0, 3, K.TIED, 1], [1, 1, 0, 0, K.TIED, 1], [1, 0, 0, 0]])  # 同色：滑完暫存區剛好消光（2026-11-25 起要清空暫存區才過關）
 	check(b.partner[0] == 1 and b.partner[1] == 0 and b.partner[2] == -1, "綁定：同一組的兩塊互為搭檔")
 	var r := b.tap(0)
 	check(r["type"] == "bump" and int(r["block"]) == 1 and int(r["blocker"]) == 2 and b.is_alive(0), "綁定：另一塊被擋住時兩塊都走不了")
@@ -1657,7 +1658,7 @@ func _test_new_kinds() -> void:
 	check(gd.can_exit(1) and not gd.can_exit(0), "重力：往下的只有最底下那塊走得了")
 	# 解題器也懂這些規則
 	var s := ASolver.new()
-	s.setup({"width": 3, "height": 1, "colors": 3, "blocks": [[0, 0, 0, 0, K.BOMB, 1], [1, 0, 1, 0], [2, 0, 2, 0]]})
+	s.setup({"width": 3, "height": 1, "colors": 3, "blocks": [[0, 0, 0, 0, K.BOMB, 1], [1, 0, 0, 0], [2, 0, 0, 0]]})
 	var sol: Array = s.solve()["solution"]
 	check(not sol.is_empty() and int(sol[0]) == 0, "解題器：炸彈要先處理")
 
@@ -1833,3 +1834,59 @@ func _test_endless() -> void:
 	check(f.state == ABoard.State.LOST and f.lose_reason == "full" and f.tallest() == EB.H, "無限模式：某一列堆滿就結束")
 	var s := SaveStore.new()
 	check(s.data.has("endless") and int(s.data["endless"]["best"]) == 0, "存檔有無限模式的紀錄欄位")
+
+
+func _test_rules_1125() -> void:
+	# 盤面清空但暫存區還有方塊 → 失敗（leftover）；兩邊都空才過關
+	var a := ABoard.new()
+	a.load_level({"width": 3, "height": 1, "colors": 2, "blocks": [[0, 0, 0, 3], [1, 0, 1, 0], [2, 0, 0, 1]]})
+	a.tap(0)
+	a.tap(1)
+	a.tap(2)
+	check(a.alive == 0 and a.state == ABoard.State.LOST and a.lose_reason == "leftover", "方塊都滑出去但暫存區還有方塊 → 失敗")
+	var w := ABoard.new()
+	w.load_level({"width": 3, "height": 1, "colors": 1, "blocks": [[0, 0, 0, 3], [1, 0, 0, 0], [2, 0, 0, 1]]})
+	w.tap(0)
+	w.tap(1)
+	w.tap(2)
+	check(w.state == ABoard.State.WON and w.buffer.is_empty(), "方塊和暫存區都清空才過關")
+	var sv := ASolver.new()
+	sv.setup({"width": 3, "height": 1, "colors": 2, "blocks": [[0, 0, 0, 3], [1, 0, 1, 0], [2, 0, 0, 1]]})
+	check(not sv.solve(10000)["solvable"], "解題器：暫存區消不完的關卡判定無解")
+	# 主線關卡在新規則下都還有解（照存好的解重播）
+	var bad := []
+	for mode in ["a", "h", "x"]:
+		for i in range(1, LevelLib.count(mode) + 1):
+			var d := LevelLib.load_level(mode, i)
+			if d.is_empty() or not d.has("solution") or String(d.get("mode", "")) == "push":
+				continue
+			var rs := ASolver.new()
+			rs.setup(d)
+			if not rs.replay_ok(d["solution"]):
+				bad.append("%s%d" % [mode, i])
+	check(bad.is_empty(), "主線關卡的解在新規則下仍然過關（不行的：%s）" % [bad])
+	# 每日挑戰：今日規則照星期幾，關卡裡真的有那種方塊
+	var tue := "2026-11-24"
+	check(Daily.rule_of(tue)["name"] == "炸彈日" and Daily.rule_of("2026-11-29")["name"] == "大雜燴日", "今日規則依星期幾（週二炸彈日、週日大雜燴日）")
+	var dl := Daily.make(tue)
+	var bombs := 0
+	for bk in dl.get("blocks", []):
+		if bk.size() > 4 and int(bk[4]) == ABoard.Kind.BOMB:
+			bombs += 1
+	var ds := ASolver.new()
+	ds.setup(dl)
+	check(bombs > 0 and ds.replay_ok(dl["solution"]) and String(dl.get("daily_rule", "")) == "炸彈日", "炸彈日的每日關卡有炸彈而且仍然有解（%d 顆）" % bombs)
+	check(Daily.level_hash(Daily.make(tue)) == Daily.level_hash(dl), "加了今日規則，同一天的關卡仍然完全相同")
+	# 每個小屋主題都有家具套組花色
+	var cv_src := FileAccess.get_file_as_string("res://scripts/ui/cabin_view.gd")  # cabin_view 用到 Sfx，測試裡不能載入，改查原始碼
+	var fsets := cv_src.substr(cv_src.find("const FSETS"), 6000)
+	var Products = load("res://scripts/core/products.gd")
+	var miss := []
+	for t in Products.THEMES:
+		if fsets.find('"%s": {"quilt"' % String(t["id"])) < 0:
+			miss.append(t["id"])
+	check(miss.is_empty(), "每個小屋主題都有家具套組花色（缺：%s）" % [miss])
+	# 關卡快取：回傳複本，改了不影響下次讀取
+	var l1 := LevelLib.load_level("a", 1)
+	l1["blocks"] = []
+	check(not LevelLib.load_level("a", 1)["blocks"].is_empty(), "關卡快取回傳複本，呼叫端改了不會弄壞快取")

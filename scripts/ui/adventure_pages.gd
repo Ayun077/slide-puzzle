@@ -11,6 +11,7 @@ const APictures = preload("res://scripts/proto_a/a_pictures.gd")
 const LevelLib = preload("res://scripts/core/level_library.gd")
 const Session = preload("res://scripts/core/session.gd")
 const Scoring = preload("res://scripts/core/scoring.gd")
+const PageDeco = preload("res://scripts/ui/page_deco.gd")
 const ItemIcon = preload("res://scripts/ui/item_icon.gd")
 
 var m
@@ -93,11 +94,15 @@ func show_expedition() -> void:
 		var rl := Ui.label(tr("遺物：%s") % tr("、").join(names), 20, Ui.ACCENT)
 		rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		m._content.add_child(rl)
-	var trail := Control.new()
-	trail.custom_minimum_size = Vector2(0, 120)
-	trail.draw.connect(_draw_trail.bind(trail, int(run["floor"])))
-	m._content.add_child(trail)
-	m._content.add_child(Ui.label(tr("選一條路："), 24, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+	# 2026-11-25：原本一排小圓點，改成一座像素山（之字形步道、頭目旗、山頂、自己的小人）
+	if PageDeco.PixelUi.on():
+		m._content.add_child(PageDeco.mountain(int(run["floor"]), Exp.FLOORS, load("res://scripts/ui/forest_pages.gd").my_look()))
+	else:
+		var trail := Control.new()
+		trail.custom_minimum_size = Vector2(0, 120)
+		trail.draw.connect(_draw_trail.bind(trail, int(run["floor"])))
+		m._content.add_child(trail)
+	m._content.add_child(PageDeco.banner(tr("選一條路"), "tower", tr("第 %d 層") % (int(run["floor"]) + 1)))
 	for node in run["choices"]:
 		m._content.add_child(_node_button(node))
 	var giveup := Ui.button(tr("結束這一趟"), Vector2(0, 60))
@@ -124,7 +129,7 @@ func show_endless() -> void:
 	var e: Dictionary = SaveData.store.data["endless"]
 	m._content.add_child(Ui.label(tr("本週最佳 %s 分") % Scoring.comma(_endless_week_best()), 34, Ui.ACCENT))
 	m._content.add_child(Ui.label(tr("歷史最佳 %s 分・玩了 %d 局") % [Scoring.comma(int(e.get("best", 0))), int(e.get("games", 0))], 24, Ui.DIM))
-	var rules := Ui.label(tr("方塊會一直從上面掉下來：每滑出幾塊就掉一排，越後面掉得越快、顏色越多，還會出現炸彈和變色龍。有一列堆滿、暫存區滿了、或愛心用完就結束。\n滑出一塊 1 分、消一組 10 分、清空盤面 50 分。同一週所有人遇到的方塊都一樣，看誰撐得最久！"), 22, Ui.TEXT)
+	var rules := Ui.label(tr("方塊會一直從上面掉下來：每滑出幾塊就掉一排，越後面掉得越快、顏色越多，還會出現炸彈和變色龍。有一列堆滿、暫存區滿了、或愛心用完就結束。\n滑出一塊 1 分、消一組 10 分、盤面和暫存區都清空 50 分。同一週所有人遇到的方塊都一樣，看誰撐得最久！"), 22, Ui.TEXT)
 	rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	m._content.add_child(rules)
 	var go := Ui.button(tr("開始！"), Vector2(0, 110), Ui.ACCENT)
@@ -464,7 +469,7 @@ func show_bag() -> void:
 	m._header(tr("背包・市集"), m.show_main)
 	m._content.add_child(Ui.label(tr("今天還能交易 %d 次・成交收 %d%% 手續費") % [Market.trades_left(st, d), int(Market.FEE * 100)], 22, Ui.DIM))
 	var v := _scroll_list()
-	v.add_child(Ui.label(tr("我的稀有物品"), 26, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+	v.add_child(PageDeco.banner(tr("我的稀有物品"), "bag"))
 	var mine := []
 	var baits := []
 	for id in st.data["bag"]:
@@ -499,10 +504,16 @@ func show_bag() -> void:
 		row.add_child(_name_box("%s ×%d" % [tr(Market.name_of(e[0])), e[1]], String(e[0]), ""))
 		var sb := Ui.button(tr("賣出 %d") % Market.sell_price(e[0]), Vector2(190, 64), Ui.PALETTE[2])
 		sb.add_theme_font_size_override("font_size", 20)
+		sb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		sb.pressed.connect(_sell.bind(String(e[0])))
 		row.add_child(sb)
-		v.add_child(row)
-	v.add_child(Ui.label(tr("今天的市集"), 26, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+		v.add_child(PageDeco.paper(row))
+	# 2026-11-25：市集加上攤位的遮雨棚＋招牌
+	var stall := VBoxContainer.new()
+	stall.add_theme_constant_override("separation", 0)
+	stall.add_child(PageDeco.awning())
+	stall.add_child(PageDeco.banner(tr("今天的市集"), "coin", tr("森林商人的攤位")))
+	v.add_child(stall)
 	var sold: Array = Market.state(st, d)["sold_out"]
 	for it in Market.listings(d):
 		var row := HBoxContainer.new()
@@ -513,9 +524,10 @@ func show_bag() -> void:
 		var bb := Ui.button(tr("已售出") if gone else tr("買 %s") % Scoring.comma(int(it["price"])), Vector2(190, 64), Ui.PANEL if gone else Ui.ACCENT)
 		bb.add_theme_font_size_override("font_size", 20)
 		bb.disabled = gone
+		bb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		bb.pressed.connect(_buy.bind(int(it["k"])))
 		row.add_child(bb)
-		v.add_child(row)
+		v.add_child(PageDeco.paper(row))
 	var note := Ui.label(tr("測試版：市集的掛賣是模擬的森林商人。正式版會和其他玩家交易（需要伺服器）。"), 18, Ui.DIM)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(note)

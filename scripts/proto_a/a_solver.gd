@@ -215,7 +215,7 @@ func solve(limit: int = 2000000) -> Dictionary:
 
 func _dfs(mask: int, buf: Array[int]) -> bool:
 	if mask == 0:
-		return true
+		return buf.is_empty()  # 暫存區也要消光才算過關
 	var code := _code(buf)
 	var dd: Dictionary = _dead.get(code, {})
 	if dd.has(mask):
@@ -281,7 +281,7 @@ func analyze(limit: int = 200000) -> Dictionary:
 
 func _eval(mask: int, buf: Array[int]) -> bool:
 	if mask == 0:
-		return true
+		return buf.is_empty()
 	var code := _code(buf)
 	if not _memo.has(code):
 		_memo[code] = {}
@@ -376,6 +376,6 @@ func _playout_rate(runs: int, seed_value: int, greedy: bool) -> float:
 				break
 			mask = mv[0]
 			buf = mv[1]
-		if mask == 0:
+		if mask == 0 and buf.is_empty():
 			wins += 1
 	return float(wins) / runs
