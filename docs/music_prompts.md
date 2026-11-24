@@ -3,6 +3,9 @@
 小木屋音樂盒的 5 張唱片（`scripts/core/products.gd` 的 `RECORDS`）要換成用 Google Flow Music 產生的正式音樂。
 **請用開發者自己的 Google 帳號在 Flow Music 操作、下載**（https://www.flowmusic.app/）。
 
+**2026-11-24 已產生並放進專案**（五首都是 `audio/music/<唱片 id>.ogg.bin`，來源與處理方式記在 `docs/assets/MUSIC.md`）。
+之後想重做某一首，照下面的步驟換檔即可。
+
 遊戲會優先播 `audio/music/<唱片 id>.mp3.bin`（或 `.ogg.bin`）；檔案還沒放進來時，自動改播 `scripts/autoload/Sfx.gd` 的程式合成小曲，
 所以可以一張一張慢慢補，不會壞掉。
 

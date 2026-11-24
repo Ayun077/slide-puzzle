@@ -1599,6 +1599,17 @@ func _test_records() -> void:
 		files_ok = files_ok and paths.size() == 2 and String(paths[0]) == "res://audio/music/%s.mp3.bin" % rid
 		files_ok = files_ok and (mf == "" or (mf in paths and FileAccess.file_exists(mf)))
 	check(files_ok and REC.music_file("rec_nothing") == "", "唱片音樂檔路徑：audio/music/<唱片id>.mp3.bin（沒放檔案就用合成小曲）")
+	var loaded := true
+	for r in REC.all():
+		var mf2 := REC.music_file(String(r["id"]))
+		if mf2.ends_with(".ogg.bin"):
+			var og := AudioStreamOggVorbis.load_from_buffer(FileAccess.get_file_as_bytes(mf2))
+			loaded = loaded and og != null and og.get_length() > 60.0
+		elif mf2 != "":
+			var mp := AudioStreamMP3.new()
+			mp.data = FileAccess.get_file_as_bytes(mf2)
+			loaded = loaded and mp.get_length() > 60.0
+	check(loaded, "放進來的唱片音樂檔讀得進來、長度超過 1 分鐘")
 
 
 # ---------------- 2026-11-24：新方塊、小盤面、森林探險改版、無限模式 ----------------

@@ -22,8 +22,20 @@
 
 ## 唱片（小木屋音樂盒，2026-11-24）
 
-五張唱片的正式音樂預計也用 Flow Music 產生，提示詞、檔名對照與匯入步驟見 `docs/music_prompts.md`。
-還沒放檔案的唱片播 `scripts/autoload/Sfx.gd` 程式合成的原創小曲。放進檔案後，請在上面的表格補上來源紀錄。
+| 檔案 | 唱片 | Flow Music 曲名 | 原始下載 |
+|---|---|---|---|
+| `audio/music/rec_lullaby.ogg.bin` | 木屋搖籃曲 | Cozy Cabin Lullaby（/song/fb1e6381-4283-42e7-99e3-9b6fe8357370） | MP3，2:58 |
+| `audio/music/rec_campfire.ogg.bin` | 營火之歌 | Dusk Campfire Gathering（/song/d4ac5ba8-f441-4a30-a352-af195d8884ee） | MP3，2:53 |
+| `audio/music/rec_raindrop.ogg.bin` | 雨滴 | Rainy Window Tea Time（/song/52ef6985-920b-49df-a264-f01f54df1b2b） | MP3，2:58 |
+| `audio/music/rec_summit.ogg.bin` | 山頂的風 | Windy Summit Horizon（/song/33f6766d-9971-43ad-a8b4-35c08ed627c5） | MP3，3:00 |
+| `audio/music/rec_festival.ogg.bin` | 祭典之夜 | Lantern Festival Celebration（/song/29578481-932c-439e-b0ce-2ec30f80f346） | MP3，2:56 |
+
+- **產生**：2026-11-24（UTC+8 約 20:54～21:03），開發者的 Google 帳號（PLUS 方案），由 Claude 在內建瀏覽器依 `docs/music_prompts.md` 的提示詞操作；
+  同一個 session「Cozy Music Box Lullaby」（https://www.flowmusic.app/session/acb24cbc-0ca4-416d-a925-7566ecd300b1）
+- **下載**：Download → MP3，2026-11-24 21:08，原始檔留在開發者的下載資料夾（`D:/Downloads/<曲名>.mp3`）
+- **處理**（ffmpeg）：五首結尾都有 5～8 秒淡出，在淡出前裁掉，結尾 3 秒和開頭 3 秒交叉淡化（從第 3 秒開始存），
+  讓循環接得上；輸出 OGG Vorbis q5（Vorbis 循環沒有 MP3 編碼補白造成的小空隙），每首約 2:45、3 MB
+- 輸出音訊帶有 Google SynthID 浮水印
 
 ## 其他音效
 
