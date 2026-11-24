@@ -7,7 +7,25 @@ const MapBg = preload("res://scripts/ui/map_backdrop.gd")
 var kind := "heart"
 
 
+func _ready() -> void:
+	if load("res://scripts/ui/pixel_ui.gd").on():
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+
 func _draw() -> void:
+	var PixelUi = load("res://scripts/ui/pixel_ui.gd")
+	if PixelUi.on() and PixelUi.has_icon(kind):
+		# 像素介面（2026-11-25）：奶油色的圓貼紙底（一格一格疊出來）＋像素圖示
+		var px := maxf(1.0, floorf(minf(size.x, size.y) / 20.0))
+		var ctr := (size * 0.5 / px).floor()
+		for y in range(-9, 10):
+			var hw := floori(sqrt(maxf(0.0, 90.25 - y * y)))
+			draw_rect(Rect2((ctr + Vector2(-hw - 1, y)) * px, Vector2(hw * 2 + 3, 1) * px), Color("#e8cfa0"))
+		for y in range(-8, 9):
+			var hw := floori(sqrt(maxf(0.0, 72.25 - y * y)))
+			draw_rect(Rect2((ctr + Vector2(-hw, y)) * px, Vector2(hw * 2 + 1, 1) * px), Color("#fffaf0"))
+		PixelUi.draw_icon(self, kind, Rect2((ctr - Vector2(8, 8)) * px, Vector2(16, 16) * px))
+		return
 	var c := size * 0.5
 	var s := minf(size.x, size.y) * 0.36
 	draw_circle(c, s * 1.3, Color("#fffaf0"), true, -1.0, true)

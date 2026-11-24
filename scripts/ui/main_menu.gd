@@ -405,6 +405,7 @@ func _shop_card(it: Dictionary, pic: Array = []) -> Control:
 	card.add_child(v)
 	var prev: Control = CabinView.new()
 	prev.solo = String(it["id"])
+	prev.solo_icon = true  # 像素模式：只畫家具本身（2026-11-25）
 	prev.owned = [prev.solo]
 	prev.frame_rows = pic if not pic.is_empty() else APictures.PICTURES[0]["rows"]
 	prev.custom_minimum_size = Vector2(0, 130)

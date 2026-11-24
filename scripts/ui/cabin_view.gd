@@ -27,6 +27,7 @@ var area := "in"
 var owned: Array = []
 var frame_rows: Array = []   # 相框裡的像素圖
 var solo := ""
+var solo_icon := false           # 像素模式的單件家具：只畫家具本身（去背），不畫房間（家具清單、物品圖鑑用）
 var cabin_theme := ""            # 小屋主題：xmas / sakura / halloween（商店買的），空字串 = 原本的樣子
 var pets: Array = []             # 擁有的寵物 id（pet_fox…）
 var sets: Array = []             # 擁有的主題家具套組 id（set_xmas…）
@@ -1096,16 +1097,16 @@ func _solo_paint(ar: String, items: Array) -> Array:
 	var an: Dictionary
 	match ar:
 		"in":
-			an = PixelIndoor.new().paint(img, {"theme": "", "owned": items, "night": false, "season": season, "weather": "",
+			an = PixelIndoor.new().paint(img, {"theme": "", "owned": items, "night": false, "season": season, "weather": "", "no_fx": true,
 				"sky": [Color("#9fd3f0"), Color("#e6f6fb")], "frame_rows": frame_rows, "pic_colors": APictures.COLORS, "frame_style": frame_style,
 				"curtain": Color("#e8735a"), "quilt": [Color("#6baed6"), Color("#8fc4e4"), Color("#f5c84c"), Color("#e89ab8")],
 				"rug": [Color("#e8735a"), Color("#f5c84c"), Color("#4fa89b"), Color("#f5e6c8")], "cushion": Color("#e89ab8")})
 		"out":
 			an = PixelOutdoor.new().paint(img, {"pal": _pal(), "theme": "", "look": _look(), "snowy": _is_snowy(), "night": false,
-				"weather": "", "season": season, "owned": items})
+				"weather": "", "season": season, "owned": items, "no_fx": true})
 		_:
 			an = PixelAreas.new().paint_area(img, ar, {"pal": _pal(), "theme": "", "look": _look(), "snowy": _is_snowy(), "night": false,
-				"weather": "", "season": season, "owned": items})
+				"weather": "", "season": season, "owned": items, "no_fx": true})
 	return [img, an]
 
 
@@ -1151,6 +1152,7 @@ func _solo_data(ar: String) -> Dictionary:
 	var box := Rect2i()
 	if x1 >= 0:
 		box = Rect2i(x0, y0, x1 - x0 + 1, y1 - y0 + 1)
+	var icon := _solo_icon(a, b, box)
 	# 會動的部分（搖椅、小鳥、旗子、吊床、划艇、火、鐘擺…）不在圖裡，用新多出來的錨點補
 	var ba: Dictionary = base[1]
 	var wa: Dictionary = with[1]
@@ -1167,8 +1169,51 @@ func _solo_data(ar: String) -> Dictionary:
 		d["box"] = box.grow(3).intersection(Rect2i(0, 0, SOLO_W, SOLO_H))
 		d["tex"] = ImageTexture.create_from_image(wi)
 		d["anch"] = wa
+		if int(icon.get("n", 0)) >= ICON_MIN:
+			d["icon"] = icon
 	_solo_cache[key] = d
 	return d
+
+
+## 去背的家具小圖（2026-11-25 開發者：家具清單和物品圖鑑「很多家具都沒有」像素化——原本裁的是整個房間，
+## 牆和地板佔了大半、小家具只剩一點點）：只留下和空房間顏色差很多的格子（燈光、陰影這種淡淡的變化不算），描一圈深色外框
+const ICON_DIFF := 90     # 三個顏色通道差的總和超過這個才算家具本身
+const ICON_MIN := 24      # 家具本身的格子太少（主要是會動的部分，例如搖椅、小鳥）就還是用房間裁切
+const ICON_LINE := Color("#3a2414")
+
+
+func _solo_icon(a: PackedByteArray, b: PackedByteArray, box: Rect2i) -> Dictionary:
+	if box.size == Vector2i.ZERO:
+		return {}
+	var bw := box.size.x + 2
+	var bh := box.size.y + 2
+	var img := Image.create(bw, bh, false, Image.FORMAT_RGBA8)
+	var n := 0
+	for y in box.size.y:
+		for x in box.size.x:
+			var i := ((box.position.y + y) * SOLO_W + box.position.x + x) * 4
+			var diff := absi(a[i] - b[i]) + absi(a[i + 1] - b[i + 1]) + absi(a[i + 2] - b[i + 2])
+			if diff > ICON_DIFF:
+				img.set_pixel(x + 1, y + 1, Color8(b[i], b[i + 1], b[i + 2]))
+				n += 1
+	if n < ICON_MIN:
+		return {"n": n}
+	# 裁到只剩家具，外圍留 1 格描邊
+	var used := img.get_used_rect()
+	var tight := Image.create(used.size.x + 2, used.size.y + 2, false, Image.FORMAT_RGBA8)
+	tight.blit_rect(img, used, Vector2i(1, 1))
+	var out := tight.duplicate() as Image
+	for y in tight.get_height():
+		for x in tight.get_width():
+			if tight.get_pixel(x, y).a > 0.5:
+				continue
+			for dv: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var nx := x + dv.x
+				var ny := y + dv.y
+				if nx >= 0 and ny >= 0 and nx < tight.get_width() and ny < tight.get_height() and tight.get_pixel(nx, ny).a > 0.5:
+					out.set_pixel(x, y, ICON_LINE)
+					break
+	return {"n": n, "tex": ImageTexture.create_from_image(out), "size": out.get_size()}
 
 
 ## 卡片的放大倍率：家具塞得下的最大整數倍（2～6；圍籬、燈串這種很寬的只露中間一段），裁切範圍不能比畫布大
@@ -1200,6 +1245,13 @@ func _draw_solo_pixel() -> bool:
 		return true
 	if bool(d["empty"]):
 		return false
+	if solo_icon and d.has("icon"):
+		var ic: Dictionary = d["icon"]
+		var isz: Vector2i = ic["size"]
+		var k := clampi(floori(minf(size.x * 0.92 / isz.x, size.y * 0.92 / isz.y)), 1, 8)
+		var dsz := Vector2(isz * k)
+		draw_texture_rect(ic["tex"], Rect2(((size - dsz) * 0.5).floor(), dsz), false)
+		return true
 	var box: Rect2i = d["box"]
 	var s := _solo_scale(box.size)
 	var crop := _solo_crop(box.get_center(), s, 0.5)

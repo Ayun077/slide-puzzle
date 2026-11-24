@@ -74,6 +74,8 @@ func _line(a: Vector2i, b: Vector2i, c: Color, thick: int = 1) -> void:
 
 ## 影子：把底下調暗
 func _shade(cx: int, cy: int, rx: int, ry: int, amt: float) -> void:
+	if o.get("no_fx", false):
+		return  # 去背的家具小圖不要影子
 	for yy in range(-ry, ry + 1):
 		for xx in range(-rx, rx + 1):
 			if Vector2(float(xx) / (rx + 0.5), float(yy) / (ry + 0.5)).length() <= 1.0:

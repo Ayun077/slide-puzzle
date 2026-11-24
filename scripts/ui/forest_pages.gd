@@ -564,7 +564,9 @@ func _pass_card(track: String, k: int, p: Dictionary) -> Control:
 	if r.has("frame"):
 		kind = "star"
 	elif r.has("hint") or r.has("undo") or r.has("slot"):
-		kind = "bag"
+		kind = "bag"  # 好幾種道具一起送：道具包
+		if r.size() == 1:  # 只有一種：直接畫那個道具（2026-11-25 像素圖示）
+			kind = {"hint": "bulb", "undo": "undo", "slot": "slot"}[String(r.keys()[0])]
 	var ic: Control = PageDeco._icon(kind, 44)
 	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ic.modulate = Color(1, 1, 1, 0.45) if (locked or got) else Color.WHITE

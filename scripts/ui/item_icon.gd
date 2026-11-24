@@ -76,6 +76,7 @@ static func make(item_id: String, px: float, is_locked: bool = false) -> Control
 	else:
 		var cv: Control = load("res://scripts/ui/cabin_view.gd").new()
 		cv.solo = item_id
+		cv.solo_icon = true  # 像素模式：只畫家具本身（2026-11-25）
 		cv.owned = [item_id]
 		cv.clip_contents = true
 		if is_locked:

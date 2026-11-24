@@ -15,6 +15,227 @@ const CREAM := Color("#fff4dc")
 const LOGO_COLS := ["#e8735a", "#f5c84c", "#4fa89b", "#8e7cc3", "#6baed6", "#e8735a", "#8dbf5a"]
 const LOGO_JIT := [0, -1, 1, 0]
 const ICONS := ["coin", "star", "gear", "blocks", "tower", "book", "house", "trophy", "bag"]
+## 2026-11-25：手點的 16×16 圖示（開發者：「有些物品還是沒有像素化」）——道具（提示燈泡、撤銷、暫存 +1）、免廣告、
+## 愛心、推動、鉛筆、小日曆、留言板貼紙（花、葉子、腳印、杯子）。字元對應 pal 的顏色，外框在 icon() 自動描
+const GRID_ICONS := {
+	"bulb": {"pal": {"L": "#ffe680", "l": "#f2c14e", "W": "#fffbe6", "F": "#e8823a", "S": "#c4c4cc", "s": "#8a8a96"}, "rows": [
+		"................",
+		"......LLLL......",
+		"....LLLLLLLL....",
+		"...LWWLLLLLLL...",
+		"...LWLLLLLLLl...",
+		"...LLLFLLFLLl...",
+		"...LLLLFFLLLl...",
+		"...LLLLFFLLll...",
+		"....LLLFFLLl....",
+		".....LLFFLl.....",
+		"......SSSS......",
+		"......ssss......",
+		"......SSSS......",
+		".......ss.......",
+		"................",
+		"................",
+	]},
+	"undo": {"pal": {"B": "#6baed6", "b": "#4a8bb8", "W": "#bfe0f2"}, "rows": [
+		"................",
+		"................",
+		"....B...........",
+		"...BB...........",
+		"..BBBWWWWWWB....",
+		".BBBBBBBBBBBB...",
+		"..BBB......bBB..",
+		"...BB.......bBB.",
+		"....B.......bBB.",
+		"............bBB.",
+		"...........bBB..",
+		"....BBBBBBBBBB..",
+		"....bbbbbbbbb...",
+		"................",
+		"................",
+		"................",
+	]},
+	"slot": {"pal": {"G": "#5baa5a", "g": "#3f8a42", "W": "#ffffff", "C": "#fff3dc", "c": "#e8d8b8", "R": "#e8735a", "r": "#c0563f"}, "rows": [
+		"................",
+		"..........GGG...",
+		".........GGWGG..",
+		"........GGGWGGG.",
+		"........GWWWWWG.",
+		"........GGGWGGg.",
+		".........GGWGg..",
+		"..........ggg...",
+		"................",
+		"................",
+		".CCC..CCC..RRR..",
+		".CcC..CcC..RrR..",
+		".Ccc..Ccc..Rrr..",
+		"................",
+		"................",
+		"................",
+	]},
+	"heart": {"pal": {"H": "#e5484d", "h": "#b8323a", "W": "#ffc2c2"}, "rows": [
+		"....H......H....",
+		"..HHHHHHHHHHHH..",
+		".HHHHHHHHHHHHHH.",
+		".HHHHHHHHHHHHHH.",
+		".HHHWWHHHHHHHHH.",
+		".HHHWHHHHHHHHHH.",
+		".HHHHHHHHHHHHHh.",
+		".HHHHHHHHHHHHhh.",
+		".HHHHHHHHHHHhhh.",
+		"..HHHHHHHHHhhh..",
+		"...HHHHHHHhhh...",
+		"...HHHHHHhhhh...",
+		".....HHHhhh.....",
+		"......Hhhh......",
+		".......hh.......",
+		"................",
+	]},
+	"noads": {"pal": {"T": "#8b5a3c", "S": "#9fd0f0", "s": "#e6f5fe", "R": "#e5484d"}, "rows": [
+		".......RR.......",
+		"....RRRRRRRR....",
+		"...RRR....RRR...",
+		"..RR.T....T.RR..",
+		".RR...T..T.R.RR.",
+		".RRTTTTTTTRTTRR.",
+		".R.TSSSSSRSST.R.",
+		"RR.TSssSRSSST.RR",
+		"RR.TSSSRSSSST.RR",
+		".R.TSSRSSSSST.R.",
+		".RRTSRSSSSSSTRR.",
+		".RRTRSSSSSSSTRR.",
+		"..RRTTTTTTTTRR..",
+		"...RRR....RRR...",
+		"....RRRRRRRR....",
+		".......RR.......",
+	]},
+	"push": {"pal": {"C": "#fff3dc", "R": "#e8735a", "B": "#6baed6", "c": "#e8d8b8", "r": "#c0563f", "b": "#4a8bb8", "K": "#4a3420"}, "rows": [
+		"................",
+		"................",
+		"................",
+		"................",
+		"................",
+		"CCCC.RRRR.BBBB..",
+		"CCCc.RRRr.BBBb..",
+		"CCCc.RRRr.BBBb..",
+		"Cccc.Rrrr.Bbbb..",
+		"................",
+		"................",
+		"..KKKKKKKKKKK...",
+		".........KK.....",
+		"................",
+		"................",
+		"................",
+	]},
+	"brush": {"pal": {"Y": "#f5c84c", "y": "#d9a33a", "P": "#e89ab8", "T": "#ecd3a4", "K": "#4a3420", "R": "#e8735a", "G": "#3fa34d", "B": "#6baed6"}, "rows": [
+		"................",
+		"............PP..",
+		"...........PPPP.",
+		"..........YYPP..",
+		".........YYYy...",
+		"........YYYy....",
+		".......YYYy.....",
+		"......YYYy......",
+		".....YYYy.......",
+		"....TYYy........",
+		"...TTTy.........",
+		"...KTT..........",
+		"................",
+		".......RR.GG.BB.",
+		".......RR.GG.BB.",
+		"................",
+	]},
+	"calendar_s": {"pal": {"R": "#e5484d", "r": "#b8323a", "W": "#fffaf0", "w": "#e8d8b8", "K": "#4a3420", "D": "#c9b593"}, "rows": [
+		"................",
+		"....K.....K.....",
+		"..RRKRRRRRKRRR..",
+		"..RRRRRRRRRRRR..",
+		"..rrrrrrrrrrrr..",
+		"..WWWWWWWWWWWW..",
+		"..WDWDWDWDWDWW..",
+		"..WWWWWWWWWWWW..",
+		"..WDWDWDWKKWWW..",
+		"..WWWWWWWKKWWW..",
+		"..WDWDWDWDWDWW..",
+		"..WWWWWWWWWWWW..",
+		"..wwwwwwwwwwww..",
+		"................",
+		"................",
+		"................",
+	]},
+	"flower": {"pal": {"P": "#f48fb1", "p": "#d96a92", "Y": "#f5c84c", "y": "#d9a33a"}, "rows": [
+		"................",
+		"......PPP.......",
+		".....PPPPP......",
+		"..PP.PPPPP.PP...",
+		".PPPP.PPP.PPPP..",
+		".PPPPP...PPPPP..",
+		"..PPPP.YY.PPP...",
+		"......YYYy......",
+		"......YYyy......",
+		"..PPPP.yy.PPPP..",
+		".PPPPP...PPPPP..",
+		".PPPp.PPP.pPPp..",
+		"..pp.PPPPP.pp...",
+		".....PPPPp......",
+		"......ppp.......",
+		"................",
+	]},
+	"leaf": {"pal": {"L": "#7bb04a", "l": "#5c8f36", "V": "#4f7f32", "W": "#a8d27a"}, "rows": [
+		"................",
+		"..........LLLL..",
+		"........LLLLLL..",
+		"......LLWLLLLL..",
+		".....LLWLLLLVL..",
+		"....LLWLLLLVLL..",
+		"....LLLLLLVLLl..",
+		"...LLLLLLVLLLl..",
+		"...LLLLLVLLLl...",
+		"...LLLLVLLLll...",
+		"...LLLVLLLll....",
+		"....LVLLlll.....",
+		"....VLlll.......",
+		"...V............",
+		"..V.............",
+		"................",
+	]},
+	"paw": {"pal": {"P": "#a8754a", "p": "#865a36", "W": "#c99b67"}, "rows": [
+		"................",
+		"................",
+		"....PP....PP....",
+		"...PPPP..PPPP...",
+		"...PPPp..PPPp...",
+		".PP.pp....pp.PP.",
+		"PPPP........PPPP",
+		"PPPp..PPPP..PPPp",
+		".pp..PPWPPP..pp.",
+		"....PPWPPPPP....",
+		"...PPPPPPPPPP...",
+		"...PPPPPPPPPp...",
+		"....PPPPPPpp....",
+		".....pppppp.....",
+		"................",
+		"................",
+	]},
+	"cup": {"pal": {"T": "#4fa89b", "t": "#3a8278", "W": "#8fd3c8", "S": "#c9c4bc", "C": "#6e4529"}, "rows": [
+		"................",
+		"......S...S.....",
+		".....S...S......",
+		"......S...S.....",
+		".....S...S......",
+		"................",
+		"..TTTTTTTTTT....",
+		"..TCCCCCCCCTTT..",
+		"..TWTTTTTTTT.TT.",
+		"..TWTTTTTTTT.TT.",
+		"..TWTTTTTTTTTT..",
+		"..TTTTTTTTTTT...",
+		"...TTTTTTTTt....",
+		"....tttttttt....",
+		"................",
+		"................",
+	]},
+}
+const ICON_ALIAS := {"sticker": "heart"}
 
 static var _boxes := {}
 static var _icons := {}
@@ -138,7 +359,7 @@ static func _grain(kind: String, face: Color, x: int, y: int) -> Color:
 # ================= 圖示（16×16 格） =================
 
 static func has_icon(kind: String) -> bool:
-	return kind in ICONS
+	return kind in ICONS or GRID_ICONS.has(kind) or ICON_ALIAS.has(kind)
 
 
 static func draw_icon(ci: CanvasItem, kind: String, r: Rect2) -> void:
@@ -154,6 +375,16 @@ static func icon(kind: String) -> ImageTexture:
 	var gold := Color("#f5c84c")
 	var gold_d := Color("#c9a227")
 	var gold_l := Color("#fff1a8")
+	var gk := String(ICON_ALIAS.get(kind, kind))
+	if GRID_ICONS.has(gk):
+		var spec: Dictionary = GRID_ICONS[gk]
+		var pal: Dictionary = spec["pal"]
+		var rows: Array = spec["rows"]
+		for y in rows.size():
+			var row := String(rows[y])
+			for x in row.length():
+				if row[x] != ".":
+					img.set_pixel(x, y, Color(String(pal[row[x]])))
 	match kind:
 		"coin":
 			_disc(img, 8, 8, 6.6, gold_d)

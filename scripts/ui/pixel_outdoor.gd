@@ -473,6 +473,8 @@ func _pond(cx: int, cy: int, rx: int, ry: int) -> void:
 
 
 func _glow(cx: int, cy: int, r: int, col: Color, strength: float = 0.4) -> void:
+	if o.get("no_fx", false):
+		return  # 去背的家具小圖不要光暈
 	for yy in range(-r, r + 1):
 		for xx in range(-r, r + 1):
 			var d := Vector2(xx, yy).length() / float(r)

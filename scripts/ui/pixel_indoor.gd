@@ -121,6 +121,8 @@ func _ellipse(cx: int, cy: int, rx: int, ry: int, c: Color) -> void:
 
 ## 影子：把底下的顏色調暗
 func _shade_ellipse(cx: int, cy: int, rx: int, ry: int, amt: float) -> void:
+	if o.get("no_fx", false):
+		return  # 去背的家具小圖不要影子
 	for yy in range(-ry, ry + 1):
 		for xx in range(-rx, rx + 1):
 			if Vector2(float(xx) / (rx + 0.5), float(yy) / (ry + 0.5)).length() <= 1.0:
@@ -129,6 +131,8 @@ func _shade_ellipse(cx: int, cy: int, rx: int, ry: int, amt: float) -> void:
 
 ## 光暈：越靠中心越亮，用網點過渡（不畫半透明，維持像素感）
 func _glow(cx: int, cy: int, r: int, col: Color, strength: float = 0.45) -> void:
+	if o.get("no_fx", false):
+		return  # 去背的家具小圖不要光暈
 	for yy in range(-r, r + 1):
 		for xx in range(-r, r + 1):
 			var d := Vector2(xx, yy).length() / float(r)
