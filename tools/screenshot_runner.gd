@@ -625,13 +625,65 @@ func _run_critters() -> void:
 	await _shot("c3b_hair")
 
 
-## 像素風樣本（2026-11-24）：人物頁上方的場景，原本的畫法與手點像素場景前後對照
+## 像素風樣本（2026-11-24）：人物頁場景前後對照；像素人物的時裝一覽、頭飾放大對照、主頁
 func _run_pixel_sample() -> void:
-	const PixelScene = preload("res://scripts/ui/pixel_scene.gd")
+	const PixelPerson = preload("res://scripts/ui/pixel_person.gd")
+	var st = SaveData.store
 	for on in [false, true]:
-		PixelScene.enabled = on
+		PixelPerson.enabled = on
 		var menu = await _new_view("res://scenes/main_menu.tscn")
 		menu.forest.show_character()
 		await _frames(20)
 		await _shot("px2_character_" + ("after" if on else "before"))
-	PixelScene.enabled = false
+	PixelPerson.enabled = true
+	var menu = await _new_view("res://scenes/main_menu.tscn")
+	await _frames(10)
+	await _shot("px7_home")
+	menu.forest.show_character()
+	menu.forest._set_body("girl")
+	menu.forest._char_refresh()
+	await _frames(20)
+	await _shot("px8_character_girl")
+	menu.forest._set_body("")
+	# 全部時裝（男生一排、女生一排交錯）
+	menu._clear()
+	var gal := Control.new()
+	gal.custom_minimum_size = Vector2(640, 1150)
+	gal.draw.connect(func():
+		var Cr = load("res://scripts/ui/critters.gd")
+		var Pr = load("res://scripts/core/products.gd")
+		gal.draw_rect(Rect2(Vector2.ZERO, gal.size), Color("#cfe8b0"))
+		var n := 0
+		for p in Pr.COSTUMES:
+			var look := {}
+			Pr.apply_costume(look, String(p["id"]))
+			if n % 2 == 1:
+				look["body"] = "girl"
+			var c := Vector2(70 + (n % 5) * 125, 170 + (n / 5) * 190)
+			Cr.person(gal, c, 3.0 / 0.14, 0.0, 1.0, false, false, look)
+			gal.draw_string(ThemeDB.fallback_font, c + Vector2(-55, 30), String(p["style"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.BLACK)
+			n += 1)
+	menu._content.add_child(gal)
+	await _frames(4)
+	await _shot("px5_costumes")
+	# 頭飾放大對照：男生／女生 × 全部頭飾
+	menu._clear()
+	var hb := Control.new()
+	hb.custom_minimum_size = Vector2(640, 1150)
+	hb.draw.connect(func():
+		var Cr = load("res://scripts/ui/critters.gd")
+		hb.draw_rect(Rect2(Vector2.ZERO, hb.size), Color("#cfe8b0"))
+		var heads := ["", "bare", "straw", "cap", "bunny", "cat", "bow", "flower", "chef_hat", "witch", "crown"]
+		for row in 4:
+			for k in 6:
+				var i := (row / 2) * 6 + k
+				if i >= heads.size():
+					continue
+				var look := {"head": heads[i]}
+				if row % 2 == 1:
+					look["body"] = "girl"
+				Cr.person(hb, Vector2(55 + k * 106, 270 + row * 285), 4.0 / 0.14, 0.0, 1.0, false, false, look))
+	menu._content.add_child(hb)
+	await _frames(4)
+	await _shot("px6_heads")
+	PixelPerson.enabled = false

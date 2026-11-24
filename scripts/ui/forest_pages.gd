@@ -7,6 +7,7 @@ const Products = preload("res://scripts/core/products.gd")
 const CabinItems = preload("res://scripts/core/cabin_items.gd")
 const CabinView = preload("res://scripts/ui/cabin_view.gd")
 const PixelScene = preload("res://scripts/ui/pixel_scene.gd")
+const PixelPerson = preload("res://scripts/ui/pixel_person.gd")
 const Visitors = preload("res://scripts/core/visitors.gd")
 const Seasons = preload("res://scripts/core/seasons.gd")
 const SeasonPass = preload("res://scripts/core/season_pass.gd")
@@ -619,7 +620,7 @@ func show_character() -> void:
 	_cv.pets = []
 	_cv.person_scale = 2.2
 	frame.add_child(_cv)
-	if PixelScene.enabled:  # 像素風樣本：蓋在原本的場景上面
+	if PixelPerson.enabled:  # 像素風樣本：蓋在原本的場景上面
 		var ps: Control = PixelScene.new()
 		ps.set_anchors_preset(Control.PRESET_FULL_RECT)
 		_cv.add_child(ps)

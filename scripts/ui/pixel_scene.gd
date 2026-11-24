@@ -4,9 +4,8 @@ extends Control
 ## 木屋每根圓木三階明暗；放大時用最近點取樣、整數倍，像素邊緣不糊。人物每格動畫另外畫在上面。
 
 const PS = preload("res://scripts/ui/pixel_sprites.gd")
+const Critters = preload("res://scripts/ui/critters.gd")
 const PX := 4  # 一顆像素 = 4 個設計單位
-
-static var enabled: bool = "--pixel" in OS.get_cmdline_user_args()
 
 const SKY := ["#e2683c", "#ea7d44", "#f0944c", "#f4ab57", "#f7c165", "#f9d47a", "#fbe29a"]
 const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
@@ -71,10 +70,13 @@ func _draw() -> void:
 	var face := 1.0 if d < span else -1.0
 	var foot_y := _h - 9
 	var fx := floorf(x)
-	for k in range(-8, 8):  # 腳下的影子（兩階）
-		var c := SAND_DD if absi(k) < 6 else SAND_D
-		draw_rect(Rect2((fx + k) * PX, (foot_y + 1) * PX, PX, PX), c)
-	PS.draw(self, "boy", Vector2(fx * PX, foot_y * PX + PX), PX, face, int(fx / 3.0) % 2 == 1)
+	var look: Dictionary = {}
+	var par := get_parent()
+	if par != null and par.get("people") is Array:
+		var ppl: Array = par.get("people")
+		if not ppl.is_empty():
+			look = ppl[0]
+	Critters.person(self, Vector2(fx * PX, (foot_y + 1) * PX), PX / 0.14, _t, face, true, false, look, fx / 3.0 * PI)
 
 
 ## 煙囪的煙：三團用棋盤格半透明的圓，慢慢往上飄

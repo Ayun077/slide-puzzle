@@ -32,47 +32,6 @@ const PALETTE := {
 	"D": "#3f7a3a",
 }
 
-## 男生：站姿（走路時和 BOY_STEP 交替）
-const BOY := [
-	"........KKKK........",
-	".......KWWWWK.......",
-	".......KWWWWK.......",
-	".....KKKRRRRKKK.....",
-	"....KRQQRRRRRRrK....",
-	"...KRQRRRRRRRRRrK...",
-	"..KRQRRRRRRRRRRRrK..",
-	"..KrRrRrRrRrRrRrrK..",
-	"..KrrrrrrrrrrrrrrK..",
-	"..KHHHHSHSSSSSSHHK..",
-	".KHHSSSSSSSSSSSSHHK.",
-	".KHSSKKSSSSSSKKSSHK.",
-	".KSSSEwSSSSSSEwSSsK.",
-	".KSSSEESSSSSSEESSsK.",
-	".KSSPPSSSSSSSSPPSsK.",
-	".KSSSSSSSKKSSSSSSsK.",
-	"..KSSSSSSSSSSSSSsK..",
-	"...KKSSSSSSSSSSKK...",
-	"...KGGGGGGGGGGGgK...",
-	"..KYYGGGGGGGGGGYYK..",
-	".KYyKYBYYYYYYBYKyYK.",
-	".KYyKYBBBBBBBbYKyYK.",
-	".KYyKYBBUBBUBbYKyYK.",
-	".KSSKBBBBBBBBBbKSSK.",
-	"..KKKBBBbBBbBBBKKK..",
-	"....KBBBBBBBBBbK....",
-	"....KBBBBKKBBBbK....",
-	"....KBBBBKKBBBbK....",
-	"...KOOOOOKKOOOOOK...",
-	"...KKKKKK..KKKKKK...",
-]
-
-const BOY_STEP_LEGS := [
-	"....KBBBBKKBBBbK....",
-	"...KBBBBK..KBBBbK...",
-	"..KOOOOOK..KOOOOOK..",
-	"..KKKKKKK..KKKKKKK..",
-]
-
 const CLOUD := [
 	"......WWWW........",
 	"....WWWWWWW.WWW...",
@@ -124,30 +83,11 @@ const PALM := [
 	".......Tt........",
 ]
 
-const SPRITES := {"boy": BOY, "cloud": CLOUD, "cactus": CACTUS, "palm": PALM}
+const SPRITES := {"cloud": CLOUD, "cactus": CACTUS, "palm": PALM}
 
 
-static func rows(name: String, step: bool = false) -> Array:
-	var r: Array = SPRITES[name]
-	if name == "boy" and step:
-		r = r.slice(0, r.size() - BOY_STEP_LEGS.size()) + BOY_STEP_LEGS
-	return r
-
-
-## 畫在畫布上：foot = 腳底中心，px = 一顆像素的大小，face = 1 朝右 / -1 朝左（左右翻轉）
-static func draw(ci: CanvasItem, name: String, foot: Vector2, px: float, face: float = 1.0, step: bool = false) -> void:
-	var rs := rows(name, step)
-	var h := rs.size()
-	var w := String(rs[0]).length()
-	var x0 := foot.x - w * px * 0.5
-	var y0 := foot.y - h * px
-	for y in h:
-		var row := String(rs[y])
-		for x in w:
-			var ch := row[x if face > 0 else w - 1 - x]
-			if ch == ".":
-				continue
-			ci.draw_rect(Rect2(x0 + x * px, y0 + y * px, px, px), Color(String(PALETTE[ch])))
+static func rows(name: String) -> Array:
+	return SPRITES[name]
 
 
 ## 貼到 Image 上（左上角 x, y）；outline 不透明時，圖案外圍自動描一圈

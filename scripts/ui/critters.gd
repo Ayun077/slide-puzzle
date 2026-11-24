@@ -2,6 +2,7 @@ extends RefCounted
 ## 森林動物（全部程式繪製）：寵物在小屋走動、訪客頭像共用。
 ## draw(ci, kind, c, s, t, face, moving)：c = 腳底中心，s = 身高約 s*2，face = 1 朝右 / -1 朝左
 
+const PixelPerson = preload("res://scripts/ui/pixel_person.gd")
 const INK := Color("#5a3b22")
 
 
@@ -237,6 +238,13 @@ static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float =
 		legs = pants
 	elif girl:
 		legs = Color("#fffaf0")  # 吊帶裙配白色褲襪
+	if PixelPerson.enabled:  # 像素風（--pixel）：改畫手點的像素人物
+		var wp0 := phase if phase >= 0.0 else t * 8.0
+		var step := fmod(wp0, TAU) < PI if moving else (sin(t * 5.2) > 0.0 if dancing else false)
+		var hop := 1 if dancing and absf(sin(t * 5.2)) > 0.5 else 0
+		PixelPerson.draw(ci, c, maxf(1.0, roundf(s * 0.14)), face, step, hop, girl, outfit, head_style, acc,
+			{"skin": skin, "hair": hair, "hat": hat, "shirt": shirt, "pants": pants, "scarf": scarf})
+		return
 	_shadow(ci, c, s * 0.9)
 	var wp := phase if phase >= 0.0 else t * 8.0
 	var bob := 0.0
