@@ -48,6 +48,11 @@ static func font() -> Font:
 		elif loc == "zh_CN":
 			order = ["NotoSansSC", "NotoSansTC", "NotoSansJP"]  # 簡體中文（字形依大陸規範）
 		var main := _embedded(order[0])
+		var pixel := _pixel_font()
+		if pixel and main:
+			# 像素模式（--pixel）：像素字型「俐方體11號」當主要字型，沒收錄的字退回 Noto Sans
+			order.push_front(order[0])
+			main = pixel
 		if main:
 			var fb: Array[Font] = []
 			for nm in order.slice(1):
@@ -60,6 +65,23 @@ static func font() -> Font:
 		else:
 			_font = sys
 	return _font
+
+
+## 像素字型（tools/build_pixel_font.py 產生；授權見 assets/fonts/OFL-Cubic11.txt）。
+## 字形是 12 格的點陣：關掉反鋸齒和 hinting，字才會是方方正正的像素。
+static func _pixel_font() -> FontFile:
+	if not load("res://scripts/ui/pixel_person.gd").enabled:
+		return null
+	var path := "res://assets/fonts/Cubic11-subset.ttf.bin"
+	if not FileAccess.file_exists(path):
+		return null
+	var f := FontFile.new()
+	f.data = FileAccess.get_file_as_bytes(path)
+	f.antialiasing = TextServer.FONT_ANTIALIASING_NONE
+	f.hinting = TextServer.HINTING_NONE
+	f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+	f.generate_mipmaps = false
+	return f
 
 
 static func _embedded(name: String) -> FontFile:

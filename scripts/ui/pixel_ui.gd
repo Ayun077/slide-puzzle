@@ -341,7 +341,7 @@ static func draw_calendar(ci: CanvasItem, r: Rect2, month: String, day: String) 
 	ci.draw_texture_rect(_cal, Rect2(p, sz), false)
 	var f := Ui.font()
 	ci.draw_string(f, Vector2(p.x, p.y + 7.4 * s), month, HORIZONTAL_ALIGNMENT_CENTER, sz.x, int(s * 4.6), CREAM)
-	ci.draw_string(f, Vector2(p.x, p.y + 22.5 * s), day, HORIZONTAL_ALIGNMENT_CENTER, sz.x, int(s * 11.0), INK)
+	ci.draw_string(f, Vector2(p.x, p.y + 22.5 * s), day, HORIZONTAL_ALIGNMENT_CENTER, sz.x, maxi(12, roundi(s * 11.0 / 12.0) * 12), INK)
 
 
 # ================= 標誌：每個字一顆像素方塊 =================
@@ -375,7 +375,7 @@ static func _draw_logo(c: Control, chars: Array[String]) -> void:
 	var x0 := floorf((c.size.x - total) * 0.5 / s) * s
 	var y0 := floorf((c.size.y - bw) * 0.5 / s) * s
 	var f := Ui.font()
-	var fs := int(bw * 0.56)
+	var fs := maxi(12, int(bw * 0.56 / 12.0) * 12)  # 像素字型 12 的倍數最清楚
 	for i in n:
 		var col := Color(String(LOGO_COLS[i % LOGO_COLS.size()]))
 		var p := Vector2(x0 + i * (bw + gap), y0 + int(LOGO_JIT[i % LOGO_JIT.size()]) * s)

@@ -1003,7 +1003,7 @@ func _daily_card(bg: Color = Color("#fff3dc"), edge: Color = Ui.ACCENT) -> Contr
 	]
 	if PixelUi.on():
 		# 像素介面：拿掉口號，只留標題、分數、剩幾次、連續天數
-		lines = [lines[0]]
+		lines = [[lines[0][0], 36, Ui.TEXT]]
 		if not rec.is_empty():
 			lines.append([tr("今天 %s 分") % _comma(int(rec["score"])), 22, Ui.GOOD])
 		lines.append([tr("今天剩 ") + "●".repeat(left) + "○".repeat(SaveData.DAILY_TRIES - left), 22, Ui.ACCENT])
@@ -1048,7 +1048,7 @@ func _tile(title: String, sub: String, color: Color, cb: Callable, icon: String)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(v)
 	var ink := Ui.ink_for(color)
-	for spec in [[title, 28], [sub, 18]]:
+	for spec in [[title, 24 if pxu else 28], [sub, 18]]:  # 像素字型 12 的倍數最清楚
 		if pxu and String(spec[0]) == "":
 			continue
 		var l := Ui.label(spec[0], spec[1], ink if spec[1] > 24 else Color(ink, 0.85), HORIZONTAL_ALIGNMENT_LEFT)

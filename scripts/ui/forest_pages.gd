@@ -117,6 +117,7 @@ func home_banner() -> Control:
 		pb.content_margin_bottom = 6
 		bubble.add_theme_stylebox_override("normal", pb)
 		bubble.add_theme_color_override("font_color", PxUi.INK)
+		bubble.add_theme_font_size_override("font_size", 24)
 	bubble.position = Vector2(200, 70)
 	bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(bubble)
@@ -141,12 +142,14 @@ func home_banner() -> Control:
 			psb.content_margin_bottom = 6
 			sw.add_theme_stylebox_override("normal", psb)
 			PxUi.style_label(sw, true, true)
+			sw.add_theme_font_size_override("font_size", 24)
 		right.add_child(sw)
 	var unread := int(st.data["visitors"]["unread"])
 	var mail := Ui.button(tr("信箱") + (" (%d)" % unread if unread > 0 else ""), Vector2(0, 52), Ui.DANGER if unread > 0 else Ui.PANEL)
 	mail.add_theme_font_size_override("font_size", 20)
 	if pxu:
 		PxUi.key(mail, Ui.DANGER if unread > 0 else PxUi.PAPER)
+		mail.add_theme_font_size_override("font_size", 24)
 	mail.pressed.connect(show_mailbox)
 	right.add_child(mail)
 	var hour := Time.get_datetime_dict_from_system()["hour"] as int
@@ -156,6 +159,7 @@ func home_banner() -> Control:
 		nb.add_theme_font_size_override("font_size", 20)
 		if pxu:
 			PxUi.key(nb, Color("#3b2f52"), "plain")
+			nb.add_theme_font_size_override("font_size", 24)
 		nb.pressed.connect(start_night)
 		right.add_child(nb)
 	return frame
