@@ -628,6 +628,7 @@ func _run_critters() -> void:
 ## 像素風樣本（2026-11-24）：人物頁場景前後對照；像素人物的時裝一覽、頭飾放大對照、主頁
 func _run_pixel_sample() -> void:
 	const PixelPerson = preload("res://scripts/ui/pixel_person.gd")
+	const CabinView = preload("res://scripts/ui/cabin_view.gd")
 	const Products = preload("res://scripts/core/products.gd")
 	var st = SaveData.store
 	PixelPerson.enabled = true
@@ -714,4 +715,64 @@ func _run_pixel_sample() -> void:
 			await _frames(20)
 			await _shot("px16_area_%s%s" % [ar, "_night" if th != "" else ""])
 	Products.equip(st, "")
+	# 相框造型一覽（像素版）＋牆上相框的小圖
+	var APic = load("res://scripts/proto_a/a_pictures.gd")
+	var PV = load("res://scripts/ui/picture_view.gd")
+	menu._clear()
+	var fg := GridContainer.new()
+	fg.columns = 3
+	fg.add_theme_constant_override("h_separation", 40)
+	fg.add_theme_constant_override("v_separation", 44)
+	for fid in ["frame_wood", "frame_gold", "frame_flower", "frame_reed", "frame_stone", "frame_rope", "frame_spring", "frame_summer", "frame_autumn", "frame_winter"]:
+		var cc := CenterContainer.new()
+		cc.custom_minimum_size = Vector2(190, 170)
+		var pv: Control = PV.make(APic.PICTURES[26]["rows"], 8.0)
+		pv.framed = true
+		pv.frame_style = fid
+		cc.add_child(pv)
+		fg.add_child(cc)
+	for fid in ["frame_flower", "frame_stone"]:
+		var fcv: Control = CabinView.new()
+		fcv.solo = "frame"
+		fcv.owned = ["frame"]
+		fcv.frame_style = fid
+		fcv.frame_rows = APic.PICTURES[26]["rows"]
+		fcv.custom_minimum_size = Vector2(190, 130)
+		fcv.clip_contents = true
+		fg.add_child(fcv)
+	menu._content.add_child(fg)
+	await _frames(6)
+	await _shot("px17_frames")
+	# 商店／背包的家具小圖（全部家具＋幾隻寵物）
+	var CItems = load("res://scripts/core/cabin_items.gd")
+	var sids: Array = []
+	for it in CItems.ITEMS:
+		sids.append(String(it["id"]))
+	sids += ["pet_fox", "pet_owl", "pet_shiba", "pet_medjed"]
+	var page := 0
+	while page * 24 < sids.size():
+		menu._clear()
+		var sg := GridContainer.new()
+		sg.columns = 3
+		sg.add_theme_constant_override("h_separation", 12)
+		sg.add_theme_constant_override("v_separation", 6)
+		for i in range(page * 24, mini(sids.size(), page * 24 + 24)):
+			var vb := VBoxContainer.new()
+			var scv: Control = CabinView.new()
+			scv.solo = sids[i]
+			scv.owned = [sids[i]]
+			scv.frame_rows = APic.PICTURES[0]["rows"]
+			scv.custom_minimum_size = Vector2(205, 118)
+			scv.clip_contents = true
+			vb.add_child(scv)
+			var lb := Label.new()
+			lb.text = String(sids[i])
+			lb.add_theme_font_size_override("font_size", 14)
+			lb.add_theme_color_override("font_color", Color.BLACK)
+			vb.add_child(lb)
+			sg.add_child(vb)
+		menu._content.add_child(sg)
+		await _frames(6)
+		await _shot("px17_solo_%d" % page)
+		page += 1
 	PixelPerson.enabled = false

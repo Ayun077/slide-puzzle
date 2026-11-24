@@ -58,7 +58,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if cabin_theme != "" or (area != "in" and solo == "") or not pets.is_empty() or not people.is_empty() or weather in ["rain", "snow"] or solo.begins_with("pet_"):
+	if cabin_theme != "" or (area != "in" and solo == "") or not pets.is_empty() or not people.is_empty() or weather in ["rain", "snow"] or solo.begins_with("pet_") or (solo != "" and PixelPerson.enabled):
 		queue_redraw()  # 煙囪的煙一直在飄
 		return
 	for id in ANIMATED:
@@ -69,7 +69,8 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	if solo != "":
-		_draw_solo()
+		if not (PixelPerson.enabled and _draw_solo_pixel()):
+			_draw_solo()
 	elif PixelPerson.enabled and area in ["attic", "tree", "boat", "lake", "peak", "pier"]:
 		_draw_area_pixel(area)
 	elif area in ["attic", "tree", "boat"]:
@@ -673,10 +674,7 @@ func _draw_outside_pixel() -> void:
 	if _panch.has("chim"):
 		var chim: Vector2i = _panch["chim"]
 		_pixel_smoke(chim, px)
-	if _panch.has("fire"):
-		var f: Vector2i = _panch["fire"]
-		var k := int(_t * 7.0) % 3
-		PixelSprites.draw(self, "flame", Vector2((f.x - 4) * px, (f.y - 6 - (1 if k == 0 else 0)) * px), px, k == 2)
+	_pixel_out_dyn(_panch, px)
 	if _has("dog"):
 		PixelPets.draw(self, "dog", Vector2(w * 0.72, gy + h * 0.23), px, _t, 1.0, false)
 	_pixel_theme_fx("out", px, gw, gh)
@@ -748,43 +746,14 @@ func _draw_inside_pixel() -> void:
 			sky = [Color("#9fb8d6"), Color("#e8eef6")]
 		var img := Image.create(gw, gh, false, Image.FORMAT_RGBA8)
 		_ianch = PixelIndoor.new().paint(img, {"theme": cabin_theme, "owned": owned, "night": cabin_theme in NIGHT_THEMES,
-			"season": season, "weather": _weather(), "sky": sky, "frame_rows": frame_rows, "pic_colors": APictures.COLORS,
+			"season": season, "weather": _weather(), "sky": sky, "frame_rows": frame_rows, "pic_colors": APictures.COLORS, "frame_style": frame_style,
 			"curtain": _fs_col("curtain", Color("#e8735a")),
 			"quilt": _fs_cols("quilt", [Color("#6baed6"), Color("#8fc4e4"), Color("#f5c84c"), Color("#e89ab8")]),
 			"rug": _fs_cols("rug", [Color("#e8735a"), Color("#f5c84c"), Color("#4fa89b"), Color("#f5e6c8")]),
 			"cushion": _fs_col("cushion", Color("#e89ab8"))})
 		_itex = ImageTexture.create_from_image(img)
 	draw_texture_rect(_itex, Rect2(0, 0, gw * px, gh * px), false)
-	var a := _ianch
-	if a.has("fire"):
-		var f: Vector2i = a["fire"]
-		var k := int(_t * 7.0) % 3
-		PixelSprites.draw(self, "fire", Vector2((f.x - 6) * px, (f.y - 10 - (1 if k == 0 else 0)) * px), px, k == 2)
-	if a.has("steam"):
-		var sp: Vector2i = a["steam"]
-		for k in 2:
-			var ph := fmod(_t * 0.8 + k * 0.5, 1.0)
-			var yy := sp.y + 4 - int(ph * 6.0)
-			var xx := sp.x + k * 2 + (1 if int(ph * 6.0) % 2 == 0 else 0)
-			draw_rect(Rect2(xx * px, yy * px, px, px), Color(1, 1, 1, 0.8 * (1.0 - ph)))
-	if a.has("pend"):
-		var pp: Vector2i = a["pend"]
-		var ln := int(a["pend_len"])
-		var sw := sin(_t * 3.0) * ln * 0.35
-		for i in ln:
-			draw_rect(Rect2((pp.x + roundi(sw * i / float(ln))) * px, (pp.y + i) * px, px, px), Color("#c9a227"))
-		draw_rect(Rect2((pp.x + roundi(sw) - 1) * px, (pp.y + ln) * px, px * 3, px * 2), Color("#c9a227"))
-		draw_rect(Rect2((pp.x + roundi(sw) - 1) * px, (pp.y + ln + 1) * px, px * 3, px), Color("#a8841f"))
-	if a.has("cat"):
-		var cp: Vector2i = a["cat"]
-		var ph := fmod(_t * 0.5, 1.0)
-		PixelSprites.draw(self, "zz", Vector2((cp.x + int(ph * 3.0)) * px, (cp.y - int(ph * 6.0)) * px), px, false, {"W": Color(1, 1, 1, 0.9 * (1.0 - ph * 0.6))})
-	var cl: Array = a.get("candles", [])
-	for c: Vector2i in cl:
-		if sin(_t * 9.0 + c.x) > -0.7:
-			PixelSprites.draw(self, "candle_flame", Vector2((c.x - 1) * px, (c.y + (0 if sin(_t * 7.0 + c.x) > 0.0 else 1)) * px), px)
-	if a.has("window"):
-		_pixel_window_fx(a["window"], px)
+	_pixel_in_dyn(_ianch, px)
 	_pixel_theme_fx("in", px, gw, gh)
 	PixelPerson.force_px = px
 	PixelPets.force_px = px
@@ -945,6 +914,71 @@ func _draw_area_pixel(a: String) -> void:
 	if an.has("water"):
 		var wv: Vector2i = an["water"]
 		_pixel_ripples(wv.x, wv.y, gw, 16 if a == "lake" else 20, 3.0 if a == "pier" else 1.5, fp)
+	_pixel_area_dyn(a, an, px, gw, gh)
+	if a != "attic":
+		_pixel_weather(px, gw, gh)
+	PixelPerson.force_px = px
+	PixelPets.force_px = px
+	match a:
+		"attic":
+			_draw_pets(a, h * 0.85, h * 0.95, h * 0.08)
+		"tree":
+			_draw_pets(a, h * 0.62 - 4, h * 0.62 - 4, h * 0.07)
+		"boat":
+			_draw_pets(a, h * 0.62 - 10, h * 0.62 - 10, h * 0.07)
+		_:
+			_draw_pets(a, h * 0.9, h * 0.95, h * 0.07)
+	PixelPerson.force_px = 0.0
+	PixelPets.force_px = 0.0
+	if a in ["attic", "tree", "boat"] and _count_area(a) == 0:
+		_hint(TranslationServer.translate("新的空間，買家具來布置吧！"))
+
+
+## 屋內會動的部分：火、熱氣、鐘擺、貓的 z、蠟燭、窗外（商店小圖也用）
+func _pixel_in_dyn(a: Dictionary, px: int) -> void:
+	if a.has("fire"):
+		var f: Vector2i = a["fire"]
+		var k := int(_t * 7.0) % 3
+		PixelSprites.draw(self, "fire", Vector2((f.x - 6) * px, (f.y - 10 - (1 if k == 0 else 0)) * px), px, k == 2)
+	if a.has("steam"):
+		var sp: Vector2i = a["steam"]
+		for k in 2:
+			var ph := fmod(_t * 0.8 + k * 0.5, 1.0)
+			var yy := sp.y + 4 - int(ph * 6.0)
+			var xx := sp.x + k * 2 + (1 if int(ph * 6.0) % 2 == 0 else 0)
+			draw_rect(Rect2(xx * px, yy * px, px, px), Color(1, 1, 1, 0.8 * (1.0 - ph)))
+	if a.has("pend"):
+		var pp: Vector2i = a["pend"]
+		var ln := int(a["pend_len"])
+		var sw := sin(_t * 3.0) * ln * 0.35
+		for i in ln:
+			draw_rect(Rect2((pp.x + roundi(sw * i / float(ln))) * px, (pp.y + i) * px, px, px), Color("#c9a227"))
+		draw_rect(Rect2((pp.x + roundi(sw) - 1) * px, (pp.y + ln) * px, px * 3, px * 2), Color("#c9a227"))
+		draw_rect(Rect2((pp.x + roundi(sw) - 1) * px, (pp.y + ln + 1) * px, px * 3, px), Color("#a8841f"))
+	if a.has("cat"):
+		var cp: Vector2i = a["cat"]
+		var ph := fmod(_t * 0.5, 1.0)
+		PixelSprites.draw(self, "zz", Vector2((cp.x + int(ph * 3.0)) * px, (cp.y - int(ph * 6.0)) * px), px, false, {"W": Color(1, 1, 1, 0.9 * (1.0 - ph * 0.6))})
+	var cl: Array = a.get("candles", [])
+	for c: Vector2i in cl:
+		if sin(_t * 9.0 + c.x) > -0.7:
+			PixelSprites.draw(self, "candle_flame", Vector2((c.x - 1) * px, (c.y + (0 if sin(_t * 7.0 + c.x) > 0.0 else 1)) * px), px)
+	if a.has("window"):
+		_pixel_window_fx(a["window"], px)
+
+
+## 屋外會動的部分：營火（商店小圖也用）
+func _pixel_out_dyn(a: Dictionary, px: int) -> void:
+	if a.has("fire"):
+		var f: Vector2i = a["fire"]
+		var k := int(_t * 7.0) % 3
+		PixelSprites.draw(self, "flame", Vector2((f.x - 4) * px, (f.y - 6 - (1 if k == 0 else 0)) * px), px, k == 2)
+
+
+## 擴建空間與章節風景會動的部分（商店小圖也用）
+func _pixel_area_dyn(a: String, an: Dictionary, px: int, gw: int, gh: int) -> void:
+	var fp := float(px)
+	var h := size.y
 	match a:
 		"attic":
 			var st: Array = an.get("stars", [])
@@ -992,24 +1026,151 @@ func _draw_area_pixel(a: String) -> void:
 			for k in 3:
 				var x := fmod(k * 230.0 + _t * (18.0 + k * 5.0), size.x + 60.0) - 30.0
 				PixelSprites.draw_at(self, "seagull%d" % (int(_t * 4.0 + k) % 2), Vector2(x, h * (0.12 + 0.07 * k)), fp)
-	if a != "attic":
-		_pixel_weather(px, gw, gh)
-	PixelPerson.force_px = px
-	PixelPets.force_px = px
-	match a:
-		"attic":
-			_draw_pets(a, h * 0.85, h * 0.95, h * 0.08)
-		"tree":
-			_draw_pets(a, h * 0.62 - 4, h * 0.62 - 4, h * 0.07)
-		"boat":
-			_draw_pets(a, h * 0.62 - 10, h * 0.62 - 10, h * 0.07)
-		_:
-			_draw_pets(a, h * 0.9, h * 0.95, h * 0.07)
-	PixelPerson.force_px = 0.0
-	PixelPets.force_px = 0.0
-	if a in ["attic", "tree", "boat"] and _count_area(a) == 0:
-		_hint(TranslationServer.translate("新的空間，買家具來布置吧！"))
 
+
+# ================= 像素風（--pixel，2026-11-24）：商店／背包的家具小圖 =================
+## 在虛擬畫布上用對應的像素 painter 各畫一次「什麼都沒有」和「只有這件」，
+## 比對不同的格子框出家具（再加上會動的部分的錨點），依卡片大小整數倍放大、裁切貼上。
+
+const SOLO_W := 240
+const SOLO_H := 135
+static var _solo_cache := {}
+
+
+func _solo_paint(ar: String, items: Array) -> Array:
+	var img := Image.create(SOLO_W, SOLO_H, false, Image.FORMAT_RGBA8)
+	var an: Dictionary
+	match ar:
+		"in":
+			an = PixelIndoor.new().paint(img, {"theme": "", "owned": items, "night": false, "season": season, "weather": "",
+				"sky": [Color("#9fd3f0"), Color("#e6f6fb")], "frame_rows": frame_rows, "pic_colors": APictures.COLORS, "frame_style": frame_style,
+				"curtain": Color("#e8735a"), "quilt": [Color("#6baed6"), Color("#8fc4e4"), Color("#f5c84c"), Color("#e89ab8")],
+				"rug": [Color("#e8735a"), Color("#f5c84c"), Color("#4fa89b"), Color("#f5e6c8")], "cushion": Color("#e89ab8")})
+		"out":
+			an = PixelOutdoor.new().paint(img, {"pal": _pal(), "theme": "", "look": _look(), "snowy": _is_snowy(), "night": false,
+				"weather": "", "season": season, "owned": items})
+		_:
+			an = PixelAreas.new().paint_area(img, ar, {"pal": _pal(), "theme": "", "look": _look(), "snowy": _is_snowy(), "night": false,
+				"weather": "", "season": season, "owned": items})
+	return [img, an]
+
+
+## 這件家具的小圖資料（所有卡片共用快取）：empty、tex、box（家具所在的格子範圍）、anch
+func _solo_data(ar: String) -> Dictionary:
+	var key := "%s|%s|%s|%s|%d" % [solo, ar, season, frame_style, frame_rows.hash()]
+	if _solo_cache.has(key):
+		return _solo_cache[key]
+	var base := _solo_paint(ar, [])
+	var with := _solo_paint(ar, [solo])
+	var bi: Image = base[0]
+	var wi: Image = with[0]
+	var a := bi.get_data()
+	var b := wi.get_data()
+	var x0 := SOLO_W
+	var y0 := SOLO_H
+	var x1 := -1
+	var y1 := -1
+	var stride := SOLO_W * 4
+	for y in SOLO_H:
+		var r0 := y * stride
+		if a.slice(r0, r0 + stride) == b.slice(r0, r0 + stride):
+			continue
+		for x in SOLO_W:
+			var i := r0 + x * 4
+			if a[i] != b[i] or a[i + 1] != b[i + 1] or a[i + 2] != b[i + 2] or a[i + 3] != b[i + 3]:
+				x0 = mini(x0, x)
+				x1 = maxi(x1, x)
+				y0 = mini(y0, y)
+				y1 = maxi(y1, y)
+	var box := Rect2i()
+	if x1 >= 0:
+		box = Rect2i(x0, y0, x1 - x0 + 1, y1 - y0 + 1)
+	# 會動的部分（搖椅、小鳥、旗子、吊床、划艇、火、鐘擺…）不在圖裡，用新多出來的錨點補
+	var ba: Dictionary = base[1]
+	var wa: Dictionary = with[1]
+	for k: Variant in wa:
+		if ba.has(k) or not wa[k] is Vector2i:
+			continue
+		var p: Vector2i = wa[k]
+		var ab := Rect2i(p.x - 12, p.y - 14, 24, 22)
+		box = ab if box.size == Vector2i.ZERO else box.merge(ab)
+	if solo == "dog":  # 狗是每格另外畫的
+		box = Rect2i(int(SOLO_W * 0.72) - 14, int(SOLO_H * 0.75) - 18, 28, 20)
+	var d := {"empty": box.size == Vector2i.ZERO}
+	if not bool(d["empty"]):
+		d["box"] = box.grow(3).intersection(Rect2i(0, 0, SOLO_W, SOLO_H))
+		d["tex"] = ImageTexture.create_from_image(wi)
+		d["anch"] = wa
+	_solo_cache[key] = d
+	return d
+
+
+## 卡片的放大倍率：家具塞得下的最大整數倍（2～6；圍籬、燈串這種很寬的只露中間一段），裁切範圍不能比畫布大
+func _solo_scale(bs: Vector2i) -> int:
+	var fit := floori(minf(size.x / float(maxi(1, bs.x)), size.y / float(maxi(1, bs.y))))
+	var need := ceili(maxf(size.x / float(SOLO_W), size.y / float(SOLO_H)))
+	return maxi(clampi(fit, 2, 6), need)
+
+
+func _solo_crop(center: Vector2i, s: int, fy: float) -> Rect2i:
+	var cw := mini(ceili(size.x / float(s)), SOLO_W)
+	var ch := mini(ceili(size.y / float(s)), SOLO_H)
+	var x := clampi(center.x - (cw >> 1), 0, SOLO_W - cw)
+	var y := clampi(center.y - int(ch * fy), 0, SOLO_H - ch)
+	return Rect2i(x, y, cw, ch)
+
+
+## 回傳 false = 像素版畫不出來（改用原本的畫法）
+func _draw_solo_pixel() -> bool:
+	if size.x < 4.0 or size.y < 4.0:
+		return true
+	if solo.begins_with("pet_"):
+		_draw_solo_pet_pixel()
+		return true
+	var ar := String(CabinItems.find(solo).get("area", "in"))
+	var d := _solo_data(ar)
+	if bool(d["empty"]):
+		return false
+	var box: Rect2i = d["box"]
+	var s := _solo_scale(box.size)
+	var crop := _solo_crop(box.get_center(), s, 0.5)
+	var tex: ImageTexture = d["tex"]
+	draw_texture_rect_region(tex, Rect2(Vector2.ZERO, Vector2(crop.size * s)), Rect2(crop))
+	draw_set_transform(Vector2(-crop.position * s))
+	var an: Dictionary = d["anch"]
+	match ar:
+		"in":
+			_pixel_in_dyn(an, s)
+		"out":
+			_pixel_out_dyn(an, s)
+			if solo == "dog":
+				PixelPets.draw(self, "dog", Vector2(SOLO_W * 0.72, SOLO_H * 0.75) * s, s, _t, 1.0, false)
+		_:
+			_pixel_area_dyn(ar, an, s, SOLO_W, SOLO_H)
+	draw_set_transform(Vector2.ZERO)
+	return true
+
+
+## 寵物卡片：屋外右邊沒有小屋的那塊草地，寵物用像素版
+func _draw_solo_pet_pixel() -> void:
+	var key := "pet_bg|%s" % season
+	if not _solo_cache.has(key):
+		var p := _solo_paint("out", [])
+		_solo_cache[key] = {"tex": ImageTexture.create_from_image(p[0])}
+	var tex: ImageTexture = _solo_cache[key]["tex"]
+	var w := size.x
+	var h := size.y
+	var s := maxi(clampi(roundi(h * 0.025), 2, 5), ceili(maxf(w / float(SOLO_W), h / float(SOLO_H))))
+	var crop := _solo_crop(Vector2i(int(SOLO_W * 0.72), int(SOLO_H * 0.52)), s, 0.55)
+	draw_texture_rect_region(tex, Rect2(Vector2.ZERO, Vector2(crop.size * s)), Rect2(crop))
+	var Critters = load("res://scripts/ui/critters.gd")
+	var kind: String = PET_KIND.get(solo, "fox")
+	PixelPets.force_px = s
+	if kind in EXTRA_KINDS:
+		Critters.draw_extra(self, kind, Vector2(w * 0.5, h * 0.9), h * 0.3, _t, 1.0, kind != "gorilla")
+	else:
+		Critters.draw(self, kind, Vector2(w * 0.5 + sin(_t * 0.6) * w * 0.15, h * 0.9), h * 0.3, _t, 1.0 if cos(_t * 0.6) > 0 else -1.0, true)
+	PixelPets.force_px = 0.0
 
 ## 水面的亮線：一段段白線慢慢往右漂、忽明忽暗
 func _pixel_ripples(y0: int, y1: int, gw: int, n: int, speed: float, fp: float) -> void:

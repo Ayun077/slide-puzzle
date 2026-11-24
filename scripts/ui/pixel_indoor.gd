@@ -4,6 +4,7 @@ extends RefCounted
 ## 會動的東西（火、鐘擺、熱氣、貓的 z、窗外天氣、主題粒子、人物、寵物）由 CabinView 每格另外畫，這裡只回傳位置。
 
 const PS = preload("res://scripts/ui/pixel_sprites.gd")
+const FrameSkin = preload("res://scripts/ui/frame_skin.gd")
 const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 const INK := Color("#3a2414")
 const WOOD := Color("#b07a4a")
@@ -472,12 +473,15 @@ func _clock(cx: int, cy: int, r: int) -> void:
 	anchors["pend_len"] = int(r * 1.3)
 
 
+## 牆上的相框：照玩家選的相框造型畫（frame_skin 的像素版），框寬 4 格
 func _frame(r: Rect2i) -> void:
-	_box(r.position.x - 3, r.position.y - 3, r.size.x + 6, r.size.y + 6, Color("#c9a227"))
-	_rect(r.position.x - 2, r.position.y - 2, r.size.x + 4, 1, Color("#e2c25a"))
-	_rect(r.position.x - 2, r.position.y - 2, 1, r.size.y + 4, Color("#e2c25a"))
-	_rect(r.position.x - 1, r.position.y - 1, r.size.x + 2, r.size.y + 2, INK)
-	_rect(r.position.x, r.position.y, r.size.x, r.size.y, Color("#fffaf0"))
+	var st := String(o.get("frame_style", ""))
+	FrameSkin.paint_back_px(img, r, st, 4)
+	_frame_pic(r)
+	FrameSkin.paint_front_px(img, r, st, 4)
+
+
+func _frame_pic(r: Rect2i) -> void:
 	var rows: Array = o.get("frame_rows", [])
 	if rows.is_empty():
 		return
