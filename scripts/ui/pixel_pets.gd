@@ -1,0 +1,322 @@
+extends RefCounted
+## 像素寵物（2026-11-24，--pixel 時 Critters.draw／draw_extra 改用這個；外觀重新設計，不照原本的向量版）。
+## 側面朝右的 Q 版小動物，只點填色，外框在快取時自動描一圈（腳與腳之間、身體底部也有輪廓）。
+## rows：站姿；step：走路時換掉最後幾列；marks：花紋疊在上面；pal：代號對應顏色。
+
+const OUTLINE := "#3a2414"
+const COMMON := {"E": "#2b1a10", "W": "#fffaf0", "n": "#e3d7c3", "A": "#f2b33d", "T": "#e9c9a0", "D": "#4e301c"}
+
+const CAT := [
+	"...........B...B..",
+	"..........BPB.BPB.",
+	"B.........BBBBBBB.",
+	"BB.......BBBBBBBBB",
+	".B.......BBEBBBEBB",
+	".B.......BLBBPBBLB",
+	".BB.BBBBBBBBBBBBB.",
+	"..BBBBBBBBBBBBBBb.",
+	"..BBBBBBBBBBBBBBb.",
+	"...BBLLLLLLLLBBb..",
+	"...BB.BB...BB.BB..",
+	"...BB.BB...BB.BB..",
+]
+const CAT_STEP := [
+	"..BB..BB..BB..BB..",
+	".BB....BB.BB....BB",
+]
+const DOG := [
+	"..........B...B...",
+	"..........BB.BBB..",
+	".BBB......BBBBBBB.",
+	"B..BB....BBBBBBBBB",
+	"BL.BB....BBEBBBEBB",
+	".BBB.....BBLLLLLLP",
+	"...BBBBBBBBBLLLLB.",
+	"..BBBBBBBBBBBLLBb.",
+	"..BBBBBBBBBBBBBBb.",
+	"...BBLLLLLLLLBBb..",
+	"...BB.BB...BB.BB..",
+	"...BB.BB...BB.BB..",
+]
+const FOX := [
+	"..........B...B...",
+	"..........BP.PB...",
+	"BB........BBBBBBB.",
+	"BBBB.....BBBBBBBBB",
+	"BBBBB....BBEBBBEBB",
+	"LBBBBB...BBLLLLLLE",
+	"LLBBBBBBBBBBLLLLB.",
+	".LLBBBBBBBBBBBLBb.",
+	"...BBBBBBBBBBBBBb.",
+	"...BBLLLLLLLLBBb..",
+	"...DD.DD...DD.DD..",
+	"...DD.DD...DD.DD..",
+]
+const FOX_STEP := [
+	"..DD..DD..DD..DD..",
+	".DD....DD.DD....DD",
+]
+const RABBIT := [
+	".......BB.BB..",
+	".......BP.BP..",
+	".......BP.BP..",
+	".......BP.BP..",
+	"......BBBBBBB.",
+	".....BBBEBBBEB",
+	".....BLBBBPBLB",
+	".LL.BBBLLLLBB.",
+	"LLLBBBBBBBBBB.",
+	".LBBBBBBBBBBb.",
+	"..BBBBLLLLBBb.",
+	"..BBB....BBB..",
+]
+const OWL := [
+	".B........B.",
+	".BB......BB.",
+	".BBBBBBBBBB.",
+	"BBWWWBBWWWBB",
+	"BWEEWBBWEEWB",
+	"BWWWWAAWWWWB",
+	"BBBBBAABBBBB",
+	"BBYYYYYYYYBB",
+	"BBYYyYYyYYBB",
+	"BBYyYYyYYyBB",
+	".BBYYYYYYBB.",
+	"..BBBBBBBB..",
+	"...AA..AA...",
+]
+const HEDGEHOG := [
+	"...H.H.H.H......",
+	"..HHHHHHHHH.....",
+	".HHhHHhHHhHH....",
+	"HHHHHHHHHHHHLL..",
+	"HhHHhHHhHHLLELL.",
+	"HHHHHHHHHHLLLLLP",
+	".HHhHHHhHHHLLLL.",
+	"..LLLLLLLLLLLL..",
+	"..LL..LL...LL...",
+]
+const HEDGEHOG_STEP := ["...LL..LL..LL..."]
+const SQUIRREL := [
+	".BBB............",
+	"BBBBB.....B.B...",
+	"BBLBBB....BBBB..",
+	"BBLLBB...BBBBBB.",
+	".BBLBB...BBEBBB.",
+	"..BBBB...BLLBBP.",
+	"...BBBB.BBBLLB..",
+	"....BBBBBBLLLB..",
+	".....BBBBBLLLBB.",
+	".....BBBBBLLLB..",
+	"......BB...BB...",
+]
+const SHEEP := [
+	"...U.U.U.U........",
+	"..UUUUUUUUUU.UUU..",
+	".UUuUUUUuUUUULLLL.",
+	"UUUUUUUUUUUULELLL.",
+	"UUuUUUUuUUUUULLLP.",
+	"UUUUUUUUUUUUU.LL..",
+	".UUuUUUuUUUUU.....",
+	"..UUUUUUUUUU......",
+	"..DD.DD..DD.DD....",
+	"..DD.DD..DD.DD....",
+]
+const SHEEP_STEP := [
+	".DD..DD..DD..DD...",
+	".DD...DD.DD...DD..",
+]
+const GORILLA := [
+	"......MMMMMM......",
+	".....MMMMMMMM.....",
+	"....MMQQQQQQMM....",
+	"....MQEQQQQEQM....",
+	"....MQQQmmQQQM....",
+	"....MMQQQQQQMM....",
+	"..MMMMMMMMMMMMMM..",
+	".MMMMMQQQQQQMMMMM.",
+	"MMM.MQQQQQQQQM.MMM",
+	"MMM.MQQQQQQQQM.MMM",
+	"MM..MMQQQQQQMM..MM",
+	"QQ..MMMMMMMMMM..QQ",
+	"....MMMM..MMMM....",
+	"....MMM....MMM....",
+	"...MMMM....MMMM...",
+]
+## 跳舞：雙手舉高（換掉 r2～r11）
+const GORILLA_UP := [
+	"......MMMMMM......",
+	".....MMMMMMMM.....",
+	"QQ..MMQQQQQQMM..QQ",
+	"MM..MQEQQQQEQM..MM",
+	"MM..MQQQmmQQQM..MM",
+	"MMM.MMQQQQQQMM.MMM",
+	".MMMMMMMMMMMMMMMM.",
+	"..MMMMQQQQQQMMMM..",
+	"....MQQQQQQQQM....",
+	"....MQQQQQQQQM....",
+	"....MMQQQQQQMM....",
+	"....MMMMMMMMMM....",
+	"....MMMM..MMMM....",
+	"....MMM....MMM....",
+	"...MMMM....MMMM...",
+]
+const MEDJED := [
+	"....WWWW....",
+	"...WWWWWW...",
+	"..WWWWWWWW..",
+	"..WWWWWWWW..",
+	".WWWWWWWWWW.",
+	".WWEEWWEEWW.",
+	".WWWWWWWWWW.",
+	"WWWWWWWWWWWW",
+	"WWWWWnWWWWWW",
+	"WWWnWWWWnWWW",
+	"WWWWWWWWWWWW",
+	"W.WWW.WWW.WW",
+	"...TT..TT...",
+	"...TT..TT...",
+]
+
+const KINDS := {
+	"fox": {"rows": FOX, "step": FOX_STEP, "pal": {"B": "#ec8a3f", "b": "#c66a2c", "L": "#fff6ea", "P": "#f29a9a"}},
+	"rabbit": {"rows": RABBIT, "pal": {"B": "#f3ece0", "b": "#d9cfc0", "L": "#ffffff", "P": "#f4a6b8"}, "hop": true},
+	"owl": {"rows": OWL, "pal": {"B": "#a5774a", "Y": "#ecd3a4", "y": "#c9a774"}},
+	"hedgehog": {"rows": HEDGEHOG, "step": HEDGEHOG_STEP, "pal": {"H": "#7a5a3e", "h": "#5a4030", "L": "#e9c9a0", "P": "#4e301c"}},
+	"squirrel": {"rows": SQUIRREL, "pal": {"B": "#c0773e", "b": "#9a5a2c", "L": "#f6dcb5", "P": "#4e301c"}, "hop": true},
+	"cat_orange": {"rows": CAT, "step": CAT_STEP, "pal": {"B": "#f2a35a", "b": "#d9823a", "L": "#fff3e0", "P": "#f29a9a"},
+		"marks": [3, ["...........b.b....", "", "", "", ".....b.b.b........", ".....b.b.b........"]]},
+	"calico": {"rows": CAT, "step": CAT_STEP, "pal": {"B": "#fbf6ee", "b": "#e0d9cc", "L": "#ffffff", "P": "#f29a9a", "Z": "#f0a050", "X": "#3b3b3b"},
+		"marks": [1, ["..........X.......", "Z.........XX......", "ZZ.......XXX......", "", "", ".ZZ.....XX........", "..ZZZ...XXX....ZZ.", "...ZZ...XX....ZZZ."]]},
+	"shiba": {"rows": DOG, "step": CAT_STEP, "pal": {"B": "#e39b4f", "b": "#c27a35", "L": "#fff6ea", "P": "#2b1a10"}},
+	"dog": {"rows": DOG, "step": CAT_STEP, "pal": {"B": "#a0703f", "b": "#7d5530", "L": "#f3e3c8", "P": "#2b1a10"}},
+	"tiger": {"rows": CAT, "step": CAT_STEP, "pal": {"B": "#f2a03a", "b": "#d07e25", "L": "#fff6ea", "P": "#f29a9a", "M": "#3a2414"},
+		"marks": [0, ["..........BB...BB.", "", "M.................", "BM.........M.M.M..", "", "", ".M..M..M..M.......", "....M..M..M.......", ".....M..M..M......"]]},
+	"bluesheep": {"rows": SHEEP, "step": SHEEP_STEP, "pal": {"U": "#c4e4f5", "u": "#9ccbe6", "L": "#f6efe6", "D": "#5a6a7a", "E": "#4fd8f0", "P": "#f29a9a"}},
+	"gorilla": {"rows": GORILLA, "pal": {"M": "#4a4a52", "m": "#2e2e34", "Q": "#b5a493"}},
+	"medjed": {"rows": MEDJED, "pal": {}},
+}
+
+## 小屋畫面設定的像素大小（跟背景同一個格子）；0 = 用呼叫時給的大小
+static var force_px := 0.0
+static var _cache := {}
+
+
+static func has(kind: String) -> bool:
+	return KINDS.has(kind)
+
+
+## 疊出一格動畫並描外框，轉成同色連續段：[x, y, 長度, 代號]；回傳 [寬, 高, 連續段]
+static func _frame(kind: String, step: bool, alt: bool) -> Array:
+	var key := "%s|%s|%s" % [kind, step, alt]
+	if _cache.has(key):
+		return _cache[key]
+	var spec: Dictionary = KINDS[kind]
+	var src: Array = spec["rows"]
+	if kind == "gorilla" and alt:
+		src = GORILLA_UP
+	var rows: Array = src.duplicate()
+	if step and spec.has("step"):
+		var st: Array = spec["step"]
+		for i in st.size():
+			rows[rows.size() - st.size() + i] = st[i]
+	var w := String(rows[0]).length()
+	var h := rows.size()
+	var gw := w + 2
+	var gh := h + 2
+	var buf := PackedByteArray()
+	buf.resize(gw * gh)
+	buf.fill(46)
+	for y in h:
+		var row := String(rows[y])
+		for x in w:
+			buf[(y + 1) * gw + x + 1] = row.unicode_at(x)
+	if spec.has("marks"):
+		var mk: Array = spec["marks"]
+		var r0: int = mk[0]
+		var mrows: Array = mk[1]
+		for i in mrows.size():
+			var row := String(mrows[i])
+			for x in mini(w, row.length()):
+				var ch := row.unicode_at(x)
+				var at := (r0 + i + 1) * gw + x + 1
+				if ch != 46 and buf[at] != 46:
+					buf[at] = ch
+				elif ch != 46 and buf[at] == 46 and r0 + i < 2:
+					buf[at] = ch  # 改耳朵形狀（例如老虎的圓耳朵）
+	var out := buf.duplicate()
+	for y in gh:
+		for x in gw:
+			if buf[y * gw + x] != 46:
+				continue
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var nx := x + d.x
+				var ny := y + d.y
+				if nx >= 0 and ny >= 0 and nx < gw and ny < gh and buf[ny * gw + nx] != 46:
+					out[y * gw + x] = 75  # "K"
+					break
+	var runs := []
+	for y in gh:
+		var x := 0
+		while x < gw:
+			var ch := out[y * gw + x]
+			if ch == 46:
+				x += 1
+				continue
+			var n := 1
+			while x + n < gw and out[y * gw + x + n] == ch:
+				n += 1
+			runs.append([x, y, n, String.chr(ch)])
+			x += n
+	var res := [gw, gh, runs]
+	_cache[key] = res
+	return res
+
+
+## c = 腳底中心、px = 一顆像素多大、face = 1 朝右 / -1 朝左；glow = 晚上眼睛發亮
+static func draw(ci: CanvasItem, kind: String, c: Vector2, px: float, t: float, face: float = 1.0, moving: bool = false, glow: bool = false) -> void:
+	if not KINDS.has(kind):
+		return
+	if force_px > 0.0:
+		px = force_px
+	c = (c / px).round() * px  # 對齊像素格子
+	var spec: Dictionary = KINDS[kind]
+	var step := moving and fmod(t * 8.0, TAU) < PI
+	var alt := false
+	var bob := 0
+	match kind:
+		"gorilla":
+			alt = int(t * 2.6) % 2 == 1
+			face = 1.0 if sin(t * 1.3) >= 0.0 else -1.0
+			bob = 1 if alt else 0
+		"medjed":
+			bob = int(roundf(1.5 + sin(t * 2.0) * 1.5))
+		"rabbit", "squirrel":
+			if moving:
+				bob = 2 if absf(sin(t * 7.0)) > 0.5 else 0
+	var fr := _frame(kind, step, alt)
+	var gw: int = fr[0]
+	var gh: int = fr[1]
+	var pal := {"K": Color(OUTLINE)}
+	for k in COMMON:
+		pal[k] = Color(String(COMMON[k]))
+	var sp: Dictionary = spec["pal"]
+	for k in sp:
+		pal[k] = Color(String(sp[k]))
+	if kind == "owl":
+		if glow:
+			pal["E"] = Color("#ffe066")
+		elif fmod(t, 3.7) < 0.12:
+			pal["E"] = pal["B"]  # 眨眼
+	var x0 := roundf(c.x) - roundf(gw * 0.5) * px
+	var y0 := roundf(c.y) - gh * px - bob * px
+	var sc := Color(0.2, 0.12, 0.05, 0.22)
+	ci.draw_rect(Rect2(x0 + 2 * px, roundf(c.y) - px, (gw - 4) * px, px), sc)
+	ci.draw_rect(Rect2(x0 + 3 * px, roundf(c.y), (gw - 6) * px, px), sc)
+	for r in fr[2]:
+		var rx: int = r[0]
+		var ry: int = r[1]
+		var n: int = r[2]
+		var col: Color = pal.get(r[3], Color.MAGENTA)
+		var fx := rx if face > 0 else gw - rx - n
+		ci.draw_rect(Rect2(x0 + fx * px, y0 + ry * px, n * px, px), col)

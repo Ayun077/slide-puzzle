@@ -401,6 +401,8 @@ const ACC := {
 	]],
 }
 
+## 小屋畫面設定的像素大小（跟背景同一個格子）；0 = 用呼叫時給的大小
+static var force_px := 0.0
 static var _cache := {}
 
 
@@ -466,6 +468,9 @@ static func _layer(buf: PackedByteArray, spec: Array) -> void:
 
 ## c = 腳底中心、px = 一顆像素多大；col 是已經決定好的顏色（skin、hair、hat、shirt、pants、legs、scarf）
 static func draw(ci: CanvasItem, c: Vector2, px: float, face: float, step: bool, bob: int, girl: bool, outfit: String, head: String, acc: String, col: Dictionary, shadow: bool = true) -> void:
+	if force_px > 0.0:
+		px = force_px
+	c = (c / px).round() * px  # 對齊像素格子
 	var pal := {}
 	for k in FIXED:
 		pal[k] = Color(String(FIXED[k]))

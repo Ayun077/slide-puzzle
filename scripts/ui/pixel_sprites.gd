@@ -1,35 +1,34 @@
 extends RefCounted
-## 手點的像素圖（2026-11-24 像素風樣本）：每個字元是一顆像素，"." 是透明。
+## 場景用的手點像素圖（2026-11-24）：每個字元是一顆像素，"." 是透明。
+## blit 貼到 Image 上時可以換色（recolor）、自動描外框（outline）。
 
 const PALETTE := {
-	"K": "#3a2414",  # 人物外框
-	"W": "#fffaf0",  # 毛球、眼睛亮點、雲
-	"w": "#fffaf0",
-	"n": "#f6d9bf",  # 雲的暗面
-	"R": "#e5484d",  # 毛線帽
-	"r": "#b8363b",
-	"Q": "#f58a83",
-	"H": "#6b4428",  # 頭髮
-	"S": "#f6d3b3",  # 皮膚
-	"s": "#e2b48f",
-	"P": "#f2a0a0",  # 腮紅
-	"E": "#2b1a10",  # 眼睛
-	"Y": "#f5c84c",  # 上衣
-	"y": "#d9a92f",
-	"B": "#3b6aa0",  # 吊帶褲
-	"b": "#2c5080",
-	"U": "#ffe27a",  # 釦子
-	"G": "#4fa89b",  # 圍巾
-	"g": "#3a8277",
-	"O": "#6b4428",  # 鞋子
+	"W": "#fffaf0",  # 雲
+	"n": "#f6d9bf",
 	"L": "#7cbc4e",  # 棕櫚葉
 	"l": "#4e8c38",
-	"T": "#a8763f",  # 樹幹
+	"T": "#a8763f",  # 樹幹、木頭
 	"t": "#7d5530",
 	"N": "#6e4529",  # 椰子
 	"C": "#6aa84f",  # 仙人掌
 	"c": "#9ad26f",
 	"D": "#3f7a3a",
+	"G": "#5baa5a",  # 樹葉（跟著主題換色）
+	"g": "#3f8a44",
+	"H": "#86c96e",
+	"R": "#e5484d",  # 蘋果、火焰紅
+	"O": "#e8803a",  # 帳篷
+	"o": "#c0612a",
+	"d": "#5a3b22",
+	"X": "#e5484d",  # 信箱
+	"x": "#b8363b",
+	"Z": "#f5c84c",
+	"E": "#ecc48e",  # 木頭切面
+	"e": "#c99a5c",
+	"S": "#a3a9b3",  # 石頭
+	"s": "#7c828c",
+	"Y": "#ffe066",  # 火焰
+	"F": "#f5a03a",
 }
 
 const CLOUD := [
@@ -83,15 +82,92 @@ const PALM := [
 	".......Tt........",
 ]
 
-const SPRITES := {"cloud": CLOUD, "cactus": CACTUS, "palm": PALM}
+const TREE := [
+	"......GGGGG.......",
+	"....GGHHGGGGG.....",
+	"...GHHHGGGGGGG....",
+	"..GGHHGGGGRGGGG...",
+	"..GGGGGGGGGGGGGg..",
+	".GGGRGGGGGGGGGGgg.",
+	".GGGGGGGGGGGRGGgg.",
+	".gGGGGGGGGGGGGggg.",
+	"..gGGGGRGGGGGgggg.",
+	"..ggGGGGGGGGgggg..",
+	"...gggGGGGggggg...",
+	"....ggggTTgggg....",
+	"........Tt........",
+	"........Tt........",
+	".......TTt........",
+	".......TTtt.......",
+	"......TTTtt.......",
+]
+
+const TENT := [
+	"..........T.........",
+	".........OOo........",
+	"........OOOoo.......",
+	".......OOOOdoo......",
+	"......OOOOddooo.....",
+	".....OOOOddddooo....",
+	"....OOOOOddddoooo...",
+	"...OOOOOOdddddooooo.",
+	"..OOOOOOOdddddoooooo",
+	".OOOOOOOOddddddooooo",
+	"T..................T",
+]
+
+const MAILBOX := [
+	".XXXX..",
+	"XXXXXX.",
+	"XxxxXXZ",
+	"XXXXXXZ",
+	"XXXXXXZ",
+	"xxxxxx.",
+	"..TT...",
+	"..TT...",
+	"..Tt...",
+	"..Tt...",
+	".TTtt..",
+]
+
+const LOGS := [
+	"....TTTTTTTTEe..",
+	"....ttttttttEe..",
+	"TTTTTTEeTTTTTTEe",
+	"ttttttEettttttEe",
+]
+
+const CAMPFIRE := [
+	"...T....T...",
+	"....TTTT....",
+	".SS.TttT.SS.",
+	"SSsSSSSSSsSS",
+]
+
+const FLAME := [
+	"...Y....",
+	"..YFY...",
+	"..YFFY..",
+	".YFRFY..",
+	".YFRRFY.",
+	"YFRRRFY.",
+]
+
+const SPRITES := {"cloud": CLOUD, "cactus": CACTUS, "palm": PALM, "tree": TREE, "tent": TENT,
+	"mailbox": MAILBOX, "logs": LOGS, "campfire": CAMPFIRE, "flame": FLAME}
 
 
 static func rows(name: String) -> Array:
 	return SPRITES[name]
 
 
-## 貼到 Image 上（左上角 x, y）；outline 不透明時，圖案外圍自動描一圈
-static func blit(img: Image, name: String, x: int, y: int, flip: bool = false, outline: Color = Color(0, 0, 0, 0)) -> void:
+static func size_of(name: String) -> Vector2i:
+	var rs := rows(name)
+	return Vector2i(String(rs[0]).length(), rs.size())
+
+
+## 貼到 Image 上（左上角 x, y）；outline 不透明時圖案外圍自動描一圈；recolor 可以把某個代號換成別的顏色
+static func blit(img: Image, name: String, x: int, y: int, flip: bool = false, outline: Color = Color(0, 0, 0, 0), recolor: Dictionary = {}) -> void:
 	var rs := rows(name)
 	var h := rs.size()
 	var w := String(rs[0]).length()
@@ -107,6 +183,20 @@ static func blit(img: Image, name: String, x: int, y: int, flip: bool = false, o
 				continue
 			if solid.call(cx, cy):
 				var ch := String(rs[cy])[w - 1 - cx if flip else cx]
-				img.set_pixel(px, py, Color(String(PALETTE[ch])))
+				var col: Color = recolor[ch] if recolor.has(ch) else Color(String(PALETTE[ch]))
+				img.set_pixel(px, py, col)
 			elif outline.a > 0.0 and (solid.call(cx - 1, cy) or solid.call(cx + 1, cy) or solid.call(cx, cy - 1) or solid.call(cx, cy + 1)):
 				img.set_pixel(px, py, outline)
+
+
+## 直接畫在畫布上（會動的東西，例如火焰）：左上角 pos、一顆像素 px
+static func draw(ci: CanvasItem, name: String, pos: Vector2, px: float, flip: bool = false) -> void:
+	var rs := rows(name)
+	var w := String(rs[0]).length()
+	for y in rs.size():
+		var row := String(rs[y])
+		for x in w:
+			var ch := row[w - 1 - x if flip else x]
+			if ch == ".":
+				continue
+			ci.draw_rect(Rect2(pos.x + x * px, pos.y + y * px, px, px), Color(String(PALETTE[ch])))

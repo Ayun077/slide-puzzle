@@ -628,62 +628,67 @@ func _run_critters() -> void:
 ## 像素風樣本（2026-11-24）：人物頁場景前後對照；像素人物的時裝一覽、頭飾放大對照、主頁
 func _run_pixel_sample() -> void:
 	const PixelPerson = preload("res://scripts/ui/pixel_person.gd")
+	const Products = preload("res://scripts/core/products.gd")
 	var st = SaveData.store
-	for on in [false, true]:
-		PixelPerson.enabled = on
-		var menu = await _new_view("res://scenes/main_menu.tscn")
-		menu.forest.show_character()
-		await _frames(20)
-		await _shot("px2_character_" + ("after" if on else "before"))
 	PixelPerson.enabled = true
+	Products.equip(st, "")
+	SaveData.store.data["cabin"] = ["rug", "plant", "chair", "table", "lamp", "bed", "fireplace", "cat"]
 	var menu = await _new_view("res://scenes/main_menu.tscn")
 	await _frames(10)
 	await _shot("px7_home")
 	menu.forest.show_character()
+	await _frames(20)
+	await _shot("px2_character_after")
 	menu.forest._set_body("girl")
 	menu.forest._char_refresh()
 	await _frames(20)
 	await _shot("px8_character_girl")
 	menu.forest._set_body("")
-	# 全部時裝（男生一排、女生一排交錯）
+	# 屋外：空地、全部家具＋寵物
+	menu.show_cabin("out")
+	await _frames(20)
+	await _shot("px9_out_empty")
+	SaveData.store.data["cabin"] += ["flowers", "fence", "mailbox", "logs", "tree", "lanterns", "campfire", "pond", "tent", "dog"]
+	for pet in ["pet_fox", "pet_rabbit", "pet_owl", "pet_shiba", "pet_gorilla"]:
+		Products.give(st, pet)
+	menu.show_cabin("out")
+	await _frames(20)
+	await _shot("px10_out_full")
+	# 季節／天氣
+	Products.equip(st, "")
+	for se in [["spring", "rain"], ["autumn", "sun"], ["winter", "snow"]]:
+		menu.show_cabin("out")
+		await _frames(2)
+		var room = _find_cabin(menu)
+		if room:
+			room.season = se[0]
+			room.weather = se[1]
+		await _frames(20)
+		await _shot("px11_out_%s" % se[0])
+	# 主題：屋外＋主頁
+	for th in ["desert", "beach", "halloween", "sakura"]:
+		Products.give(st, th)
+		Products.equip(st, th)
+		menu.show_cabin("out")
+		await _frames(20)
+		await _shot("px12_out_%s" % th)
+		menu.show_main()
+		await _frames(10)
+		await _shot("px13_home_%s" % th)
+	Products.equip(st, "")
+	# 寵物一覽（放大）
 	menu._clear()
-	var gal := Control.new()
-	gal.custom_minimum_size = Vector2(640, 1150)
-	gal.draw.connect(func():
-		var Cr = load("res://scripts/ui/critters.gd")
-		var Pr = load("res://scripts/core/products.gd")
-		gal.draw_rect(Rect2(Vector2.ZERO, gal.size), Color("#cfe8b0"))
-		var n := 0
-		for p in Pr.COSTUMES:
-			var look := {}
-			Pr.apply_costume(look, String(p["id"]))
-			if n % 2 == 1:
-				look["body"] = "girl"
-			var c := Vector2(70 + (n % 5) * 125, 170 + (n / 5) * 190)
-			Cr.person(gal, c, 3.0 / 0.14, 0.0, 1.0, false, false, look)
-			gal.draw_string(ThemeDB.fallback_font, c + Vector2(-55, 30), String(p["style"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.BLACK)
-			n += 1)
-	menu._content.add_child(gal)
+	var pb := Control.new()
+	pb.custom_minimum_size = Vector2(640, 1150)
+	pb.draw.connect(func():
+		var Pp = load("res://scripts/ui/pixel_pets.gd")
+		pb.draw_rect(Rect2(Vector2.ZERO, pb.size), Color("#cfe8b0"))
+		var kinds := ["fox", "rabbit", "owl", "hedgehog", "squirrel", "cat_orange", "calico", "shiba", "dog", "tiger", "bluesheep", "gorilla", "medjed"]
+		for i in kinds.size():
+			var c := Vector2(110 + (i % 3) * 210, 200 + (i / 3) * 210)
+			Pp.draw(pb, String(kinds[i]), c, 6.0, 0.3, 1.0, false)
+			pb.draw_string(ThemeDB.fallback_font, c + Vector2(-50, 36), String(kinds[i]), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.BLACK))
+	menu._content.add_child(pb)
 	await _frames(4)
-	await _shot("px5_costumes")
-	# 頭飾放大對照：男生／女生 × 全部頭飾
-	menu._clear()
-	var hb := Control.new()
-	hb.custom_minimum_size = Vector2(640, 1150)
-	hb.draw.connect(func():
-		var Cr = load("res://scripts/ui/critters.gd")
-		hb.draw_rect(Rect2(Vector2.ZERO, hb.size), Color("#cfe8b0"))
-		var heads := ["", "bare", "straw", "cap", "bunny", "cat", "bow", "flower", "chef_hat", "witch", "crown"]
-		for row in 4:
-			for k in 6:
-				var i := (row / 2) * 6 + k
-				if i >= heads.size():
-					continue
-				var look := {"head": heads[i]}
-				if row % 2 == 1:
-					look["body"] = "girl"
-				Cr.person(hb, Vector2(55 + k * 106, 270 + row * 285), 4.0 / 0.14, 0.0, 1.0, false, false, look))
-	menu._content.add_child(hb)
-	await _frames(4)
-	await _shot("px6_heads")
+	await _shot("px14_pets")
 	PixelPerson.enabled = false

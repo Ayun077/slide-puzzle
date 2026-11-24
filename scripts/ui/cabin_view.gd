@@ -1,5 +1,9 @@
 extends Control
 const AADraw = preload("res://scripts/ui/aa_draw.gd")
+const PixelPerson = preload("res://scripts/ui/pixel_person.gd")
+const PixelPets = preload("res://scripts/ui/pixel_pets.gd")
+const PixelOutdoor = preload("res://scripts/ui/pixel_outdoor.gd")
+const PixelSprites = preload("res://scripts/ui/pixel_sprites.gd")
 ## 小木屋（全部程式繪製，手作繪本風：每樣東西有深色描邊、亮面、地上陰影）。
 ## area = "in" 畫屋內房間，"out" 畫屋外營地；已買的家具畫在固定位置。
 ## solo 不是空字串時只畫那一件（商店卡片的預覽圖）。
@@ -33,6 +37,14 @@ var walk_from := 0.06            # 人物走動的範圍（畫面寬度比例）
 var walk_to := 0.94
 var person_scale := 1.4          # 人物大小（2026-11-23 開發者覺得太小，0.9 → 1.4；人物頁再放大）
 var _t := 0.0
+var _ptex: ImageTexture      # 像素模式：屋外背景（快取，主題／季節／天氣／家具／大小變了才重畫）
+var _pkey := ""
+var _panch := {}
+
+
+func _ready() -> void:
+	if PixelPerson.enabled:
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 func _process(delta: float) -> void:
@@ -558,6 +570,9 @@ func _cat(c: Vector2, s: float) -> void:
 # ================= 屋外營地 =================
 
 func _draw_outside() -> void:
+	if PixelPerson.enabled:
+		_draw_outside_pixel()
+		return
 	var w := size.x
 	var h := size.y
 	var gy := h * 0.52
@@ -609,6 +624,97 @@ func _draw_outside() -> void:
 	_draw_pets("out", gy + h * 0.3, h * 0.97, h * 0.07)
 	if _count_area("out") == 0 and cabin_theme == "":
 		_hint(TranslationServer.translate("屋外空地，買點東西來露營吧！"))
+
+
+# ================= 像素風（--pixel，2026-11-24）：屋外 =================
+
+## 一顆像素多大：主頁橫幅 3、小屋頁和人物頁 4
+func _px_unit() -> int:
+	return clampi(roundi(size.y * 0.07 * 1.4 * 0.14), 2, 4)
+
+
+func _draw_outside_pixel() -> void:
+	var px := _px_unit()
+	var gw := int(ceil(size.x / px))
+	var gh := int(ceil(size.y / px))
+	var w := size.x
+	var h := size.y
+	var gy := h * 0.52
+	var evening := _has("lanterns") and cabin_theme == "" and not (_weather() in ["rain", "snow"])
+	var ids := PackedStringArray()
+	for id: Variant in owned:
+		ids.append(str(id))
+	var key := "%d|%d|%d|%s|%s|%s|%s" % [px, gw, gh, cabin_theme, season, weather, ",".join(ids)]
+	if key != _pkey or _ptex == null:
+		_pkey = key
+		var pal := _pal()
+		if evening:
+			pal["top"] = Color("#6b6fb3")
+			pal["bottom"] = Color("#f6b48a")
+		var img := Image.create(gw, gh, false, Image.FORMAT_RGBA8)
+		_panch = PixelOutdoor.new().paint(img, {"pal": pal, "theme": cabin_theme, "look": _look(), "snowy": _is_snowy(),
+			"night": evening or cabin_theme in NIGHT_THEMES, "weather": _weather(), "season": season, "owned": owned})
+		_ptex = ImageTexture.create_from_image(img)
+	draw_texture_rect(_ptex, Rect2(0, 0, gw * px, gh * px), false)
+	if _panch.has("chim"):
+		var chim: Vector2i = _panch["chim"]
+		_pixel_smoke(chim, px)
+	if _panch.has("fire"):
+		var f: Vector2i = _panch["fire"]
+		var k := int(_t * 7.0) % 3
+		PixelSprites.draw(self, "flame", Vector2((f.x - 4) * px, (f.y - 6 - (1 if k == 0 else 0)) * px), px, k == 2)
+	if _has("dog"):
+		PixelPets.draw(self, "dog", Vector2(w * 0.72, gy + h * 0.23), px, _t, 1.0, false)
+	# 還沒有像素版的節慶裝飾：先用原本的畫法
+	if _has("anchor"):
+		_anchor_deco(Vector2(w * 0.1, h * 0.95), h * 0.07)
+	if _has("fest_scarecrow"):
+		_scarecrow(Vector2(w * 0.22, gy + h * 0.16), h * 0.1)
+	if _has("fest_sakura_lantern"):
+		_stone_lantern(Vector2(w * 0.66, gy + h * 0.2), h * 0.08, Color("#f7b6cc"))
+	if _has("fest_goldfish_lantern"):
+		_goldfish_lantern(Vector2(w * 0.74, gy + h * 0.06), h * 0.06)
+	if _has("fest_snow_lantern"):
+		_snow_lantern(Vector2(w * 0.47, h * 0.98), h * 0.06)
+	_pixel_weather(px, gw, gh)
+	PixelPerson.force_px = px
+	PixelPets.force_px = px
+	_draw_pets("out", gy + h * 0.3, h * 0.97, h * 0.07)
+	PixelPerson.force_px = 0.0
+	PixelPets.force_px = 0.0
+	if _count_area("out") == 0 and cabin_theme == "":
+		_hint(TranslationServer.translate("屋外空地，買點東西來露營吧！"))
+
+
+## 煙囪的煙：三團慢慢往上飄，快散掉時變成網點
+func _pixel_smoke(chim: Vector2i, px: int) -> void:
+	for k in 3:
+		var ph := fmod(_t * 0.25 + k / 3.0, 1.0)
+		var cx := chim.x + int(ph * 4.0)
+		var cy := chim.y + 1 - int(ph * 12.0)
+		var r := 1.5 + ph * 2.0
+		for yy in range(-3, 4):
+			for xx in range(-3, 4):
+				if Vector2(xx, yy).length() > r:
+					continue
+				if ph > 0.7 and absi(cx + xx + cy + yy) % 2 == 1:
+					continue
+				draw_rect(Rect2((cx + xx) * px, (cy + yy) * px, px, px), Color("#f2e4d4"))
+
+
+## 雨：一格寬、三格長的線；雪：一格的白點左右飄
+func _pixel_weather(px: int, gw: int, gh: int) -> void:
+	match _weather():
+		"rain":
+			for k in 46:
+				var x := int(fmod(k * 37.0 + _t * 6.0, float(gw)))
+				var y := int(fmod(k * 53.0 + _t * 70.0, float(gh)))
+				draw_rect(Rect2(x * px, y * px, px, px * 3), Color(0.85, 0.92, 1.0, 0.7))
+		"snow":
+			for k in 50:
+				var x := int(fmod(k * 29.0 + sin(_t + k) * 2.0 + gw, float(gw)))
+				var y := int(fmod(k * 17.0 + _t * (5.0 + (k % 4)), float(gh)))
+				draw_rect(Rect2(x * px, y * px, px, px), Color.WHITE)
 
 
 ## 屋外配色：依主題換天空、山丘、草地顏色

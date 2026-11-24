@@ -3,6 +3,7 @@ extends RefCounted
 ## draw(ci, kind, c, s, t, face, moving)：c = 腳底中心，s = 身高約 s*2，face = 1 朝右 / -1 朝左
 
 const PixelPerson = preload("res://scripts/ui/pixel_person.gd")
+const PixelPets = preload("res://scripts/ui/pixel_pets.gd")
 const INK := Color("#5a3b22")
 
 
@@ -53,6 +54,9 @@ static func _shadow(ci: CanvasItem, c: Vector2, rx: float) -> void:
 
 
 static func draw(ci: CanvasItem, kind: String, c: Vector2, s: float, t: float, face: float = 1.0, moving: bool = false, glow: bool = false) -> void:
+	if PixelPerson.enabled and PixelPets.has(kind):  # 像素風（--pixel）
+		PixelPets.draw(ci, kind, c, maxf(1.0, roundf(s * 0.1)), t, face, moving, glow)
+		return
 	var hop := absf(sin(t * 7.0)) * s * 0.25 if moving else 0.0
 	_shadow(ci, c, s * 0.7)
 	match kind:
@@ -862,6 +866,9 @@ static func _quad(ci: CanvasItem, c: Vector2, s: float, t: float, f: float, movi
 
 
 static func draw_extra(ci: CanvasItem, kind: String, c: Vector2, s: float, t: float, face: float = 1.0, moving: bool = false) -> void:
+	if PixelPerson.enabled and PixelPets.has(kind):  # 像素風（--pixel）
+		PixelPets.draw(ci, kind, c, maxf(1.0, roundf(s * 0.1)), t, face, moving)
+		return
 	_shadow(ci, c, s * 0.7)
 	var hop := absf(sin(t * 7.0)) * s * 0.1 if moving else 0.0
 	var b := c - Vector2(0, hop)
