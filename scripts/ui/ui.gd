@@ -73,6 +73,9 @@ static func _pixel_font() -> FontFile:
 	if not load("res://scripts/ui/pixel_person.gd").enabled:
 		return null
 	var path := "res://assets/fonts/Cubic11-subset.ttf.bin"
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--pixel-font="):
+			path = arg.substr(13)  # 比較其他像素字型用：--pixel-font=<字型檔路徑>
 	if not FileAccess.file_exists(path):
 		return null
 	var f := FontFile.new()
