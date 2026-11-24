@@ -1,4 +1,5 @@
 extends Control
+const PixelFx = preload("res://scripts/ui/pixel_fx.gd")
 ## 動物頭像（訪客卡片、信件）：會眨眼、晃尾巴
 
 const Critters = preload("res://scripts/ui/critters.gd")
@@ -6,6 +7,10 @@ const Critters = preload("res://scripts/ui/critters.gd")
 var kind := "fox"
 var walk := false
 var _t := 0.0
+
+
+func _ready() -> void:
+	PixelFx.attach(self)
 
 
 func _process(delta: float) -> void:

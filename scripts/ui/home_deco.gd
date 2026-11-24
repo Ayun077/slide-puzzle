@@ -1,4 +1,5 @@
 extends Control
+const PixelFx = preload("res://scripts/ui/pixel_fx.gd")
 const AADraw = preload("res://scripts/ui/aa_draw.gd")
 ## 主頁的主題裝飾（2026-11-23 開發者要求主題主頁多加背景元素）
 ## layer = "back"：畫在內容後面的固定景物（上緣的樹枝／彩旗／燈串、下緣的雪堆／草地／浪花、角落的月亮太陽）
@@ -8,6 +9,11 @@ const AADraw = preload("res://scripts/ui/aa_draw.gd")
 var kind := ""
 var layer := "back"
 var _t := 0.0
+
+
+func _ready() -> void:
+	if layer == "back":
+		PixelFx.attach(self)
 
 
 func set_kind(k: String) -> void:

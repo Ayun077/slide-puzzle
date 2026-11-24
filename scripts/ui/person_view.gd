@@ -1,10 +1,15 @@
 extends Control
+const PixelFx = preload("res://scripts/ui/pixel_fx.gd")
 ## 小張的人物頭像（留言板、朋友列表）
 
 const Critters = preload("res://scripts/ui/critters.gd")
 
 var look := {}
 var _t := 0.0
+
+
+func _ready() -> void:
+	PixelFx.attach(self)
 
 
 func _process(delta: float) -> void:

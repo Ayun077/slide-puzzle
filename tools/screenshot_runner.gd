@@ -61,6 +61,9 @@ func _run_all() -> void:
 	if "--critters" in OS.get_cmdline_user_args():
 		await _run_critters()  # 動物一覽、沙漠主題屋外、人物時裝（2026-11-23）
 		return
+	if "--pixel-sample" in OS.get_cmdline_user_args():
+		await _run_pixel_sample()  # 像素風樣本：前後對照（2026-11-24）
+		return
 	if "--items" in OS.get_cmdline_user_args():
 		await _run_items()  # 主頁、背包・市集、物品圖鑑、森林探險（2026-11-23）
 		return
@@ -620,3 +623,57 @@ func _run_critters() -> void:
 	menu._content.add_child(hb)
 	await _frames(4)
 	await _shot("c3b_hair")
+
+
+## 像素風樣本（2026-11-24）：人物三種畫法對照、主頁與人物頁的前後對照
+func _run_pixel_sample() -> void:
+	const PixelFx = preload("res://scripts/ui/pixel_fx.gd")
+	PixelFx.enabled = false
+	var menu = await _new_view("res://scenes/main_menu.tscn")
+	menu._clear()
+	var board := Control.new()
+	board.custom_minimum_size = Vector2(640, 1100)
+	board.draw.connect(func(): board.draw_rect(Rect2(Vector2.ZERO, board.size), Color("#cfe8b0")))
+	menu._content.add_child(board)
+	var titles: Array[String] = ["現在（程式畫）", "低解析度放大", "手點像素人物"]
+	for col in 3:
+		var cell := Control.new()
+		cell.position = Vector2(col * 213, 0)
+		cell.size = Vector2(213, 1100)
+		var c := col
+		cell.draw.connect(func():
+			var Cr = load("res://scripts/ui/critters.gd")
+			var Ps = load("res://scripts/ui/pixel_sprites.gd")
+			for row in 2:
+				var foot := Vector2(106, 520 if row == 0 else 900)
+				if c == 2:
+					Ps.draw(cell, "boy", foot, 8.0 if row == 0 else 4.0)
+				else:
+					Cr.person(cell, foot, 62.0 if row == 0 else 31.0, 0.5, 1.0, false, false, {}))
+		board.add_child(cell)
+		if col == 1:
+			PixelFx.attach(cell, true)
+		var lb := Label.new()
+		lb.text = titles[col]
+		lb.position = Vector2(col * 213, 560)
+		lb.size = Vector2(213, 40)
+		lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lb.add_theme_color_override("font_color", Color("#3a2414"))
+		lb.add_theme_font_size_override("font_size", 24)
+		board.add_child(lb)
+	await _frames(4)
+	await _shot("px0_compare")
+	# 主頁、人物頁：先截原本的，再開像素模式截一次
+	for on in [false, true]:
+		PixelFx.enabled = on
+		var tag := "after" if on else "before"
+		menu = await _new_view("res://scenes/main_menu.tscn")
+		await _frames(10)
+		await _shot("px1_home_" + tag)
+		menu.forest.show_character()
+		await _frames(10)
+		await _shot("px2_character_" + tag)
+		menu.show_cabin("out")
+		await _frames(10)
+		await _shot("px3_cabin_" + tag)
+	PixelFx.enabled = false
