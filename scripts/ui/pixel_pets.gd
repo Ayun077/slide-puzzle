@@ -110,25 +110,30 @@ const SQUIRREL := [
 	".....BBBBBLLLB..",
 	"......BB...BB...",
 ]
-## 綿羊（2026-11-25 重畫：舊版又長又扁、淺色臉，看起來像蟲）：大頭＋頭頂一撮毛、深色臉＋兩邊耳朵、
-## 圓圓一球一球的身體，陰影點散開
-const SHEEP := [  # 2026-11-25：頭兩側加上捲捲的羊角；藍色綿羊改成暗紅羊角、脖子上的金鈴鐺（R 紅繩）、深色的腿、紫色眼睛
-	"...........UUU....",
-	"..........UUUUU...",
-	"..U.UU.U.UUUUUUU..",
-	".UUUUUUUUHHDDDDDHH",
-	"UUuUUUUuUHDDEDEDDH",
-	"UUUUUuUUUUhDDDDDh.",
-	"UUUUUUUUuUUUDPD...",
-	"UuUUUUUUUURGGU....",
-	".UUUUuUUUUuUUU....",
-	"..UUUUUUUUUUU.....",
-	"..K..K....K..K....",
-	"..K..K....K..K....",
+## 淺藍綿羊（2026-11-25 第三版，開發者：「狠狠的翻新」「是淺藍色的羊」）：整隻都是淺藍色——
+## 一團上下都圓凸的雲朵身體、頭頂一撮蓬毛、淡藍白的大臉、側邊一大圈暗紅捲角、紫色大眼睛（亮點＋下半淺紫）、
+## 粉紅腮紅、紅項圈掛金鈴鐺、淺藍灰的短腿；外框用柔和的藍色，不用接近黑的深色
+const SHEEP := [
+	"..............UVVU....",
+	"...UVU.UVU...UVVVVU...",
+	".UVVVUVVVUUVUVVUUVVU..",
+	"UVVUUUUVUUUHHHHUUUUUU.",
+	"VUUUUUUUUUHhUUHFFFFFF.",
+	"UUuUUUUUuUHUHhHFFFEWFF",
+	"UUUUUuUUUUHUhHFFFFeeFF",
+	"UUUUUUUUUUuhHfFFFFeeFF",
+	"UuUUUUuUUUUUUUFFFFPFFd",
+	"UUUUUUUUUUUuUUUfFFFFf.",
+	"uUUUuUUUUUUUUURRRRR...",
+	".uUUUUUuUUUUuUu.GG....",
+	".uuUuuuUuuUuuu..Gg....",
+	"...kk.kk..kk.kk.......",
+	"...kk.kk..kk.kk.......",
+	"...dd.dd..dd.dd.......",
 ]
 const SHEEP_STEP := [
-	"...K.K.....K.K....",
-	"..K...K...K...K...",
+	"..kk.kk...kk.kk.......",
+	".dd...dd.dd...dd......",
 ]
 const GORILLA := [
 	"......MMMMMM......",
@@ -196,7 +201,9 @@ const KINDS := {
 	"dog": {"rows": DOG, "step": CAT_STEP, "pal": {"B": "#a0703f", "b": "#7d5530", "L": "#f3e3c8", "P": "#2b1a10"}},
 	"tiger": {"rows": CAT, "step": CAT_STEP, "pal": {"B": "#f2a03a", "b": "#d07e25", "L": "#fff6ea", "P": "#f29a9a", "M": "#3a2414"},
 		"marks": [0, ["..........BB...BB.", "", "M.................", "BM.........M.M.M..", "", "", ".M..M..M..M.......", "....M..M..M.......", ".....M..M..M......"]]},
-	"bluesheep": {"rows": SHEEP, "step": SHEEP_STEP, "pal": {"U": "#a8d2f0", "u": "#78aee0", "L": "#f6efe6", "D": "#4e5a74", "E": "#b88ae8", "P": "#f29a9a", "H": "#9a2c34", "h": "#661a22", "G": "#f2c14e", "R": "#d9434e", "K": "#2e2a3a"}},
+	"bluesheep": {"rows": SHEEP, "step": SHEEP_STEP, "pal": {"U": "#bfe2fa", "u": "#8fc6ee", "V": "#e6f5fe", "F": "#e4f3fd", "f": "#bcdcf2",
+		"E": "#3c2a5a", "e": "#9c6ae0", "W": "#ffffff", "P": "#f5a9b8", "d": "#4f6f96", "k": "#86a9d0",
+		"H": "#9a2c34", "h": "#661a22", "G": "#f2c14e", "g": "#c8902a", "R": "#d9434e", "K": "#3f6690"}},
 	"gorilla": {"rows": GORILLA, "pal": {"M": "#4a4a52", "m": "#2e2e34", "Q": "#b5a493"}},
 	"medjed": {"rows": MEDJED, "pal": {}},
 }
@@ -313,6 +320,13 @@ static func draw(ci: CanvasItem, kind: String, c: Vector2, px: float, t: float, 
 			pal["E"] = Color("#ffe066")
 		elif fmod(t, 3.7) < 0.12:
 			pal["E"] = pal["B"]  # 眨眼
+	elif kind == "bluesheep":
+		if fmod(t + 1.3, 4.1) < 0.14:
+			for k in ["E", "W", "e"]:
+				pal[k] = pal["F"]  # 眨眼
+			pal["e"] = pal["f"]  # 閉起來的眼睛：一條淡淡的線
+		elif glow:
+			pal["e"] = Color("#d9b8ff")  # 晚上眼睛發亮
 	var x0 := roundf(c.x) - roundf(gw * 0.5) * px
 	var y0 := roundf(c.y) - gh * px - bob * px
 	var sc := Color(0.2, 0.12, 0.05, 0.22)
