@@ -1,5 +1,7 @@
 extends Control
 const AADraw = preload("res://scripts/ui/aa_draw.gd")
+const PixelUi = preload("res://scripts/ui/pixel_ui.gd")
+const PixelHomeDeco = preload("res://scripts/ui/pixel_home_deco.gd")
 ## 主頁的主題裝飾（2026-11-23 開發者要求主題主頁多加背景元素）
 ## layer = "back"：畫在內容後面的固定景物（上緣的樹枝／彩旗／燈串、下緣的雪堆／草地／浪花、角落的月亮太陽）
 ## layer = "front"：畫在內容前面、慢慢飄的粒子（櫻花瓣、雪花、落葉、蝙蝠、螢火蟲、雨、氣球、泡泡…），
@@ -12,6 +14,10 @@ var _t := 0.0
 
 func set_kind(k: String) -> void:
 	kind = k
+	if PixelUi.on():
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		if layer == "front":
+			modulate.a = 0.8  # 前景粒子半透明，不搶按鈕上的字
 	visible = k != ""
 	queue_redraw()
 
@@ -25,6 +31,13 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	if kind == "":
+		return
+	if PixelUi.on():
+		# 像素介面（--pixel）：主題裝飾改畫像素版
+		if layer == "back":
+			PixelHomeDeco.draw_back(self, kind, _t)
+		else:
+			PixelHomeDeco.draw_front(self, kind, _t)
 		return
 	if layer == "back":
 		_draw_back()

@@ -18,7 +18,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	var st = SaveData.store
 	SaveData.store.data["cabin"] = ["rug", "plant", "chair", "table", "lamp", "clock", "window", "frame", "bookshelf", "bed", "fireplace", "cat"]
-	for th in ["", "halloween", "xmas", "desert"]:
+	for th in ["", "halloween", "xmas", "desert", "sakura", "autumn", "sweets", "summer", "picnic", "farm", "rainy", "balloon", "mushroom", "beach"]:
 		if th != "":
 			Products.give(st, th)
 		Products.equip(st, th)
