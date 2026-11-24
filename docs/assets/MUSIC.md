@@ -37,6 +37,29 @@
   讓循環接得上；輸出 OGG Vorbis q5（Vorbis 循環沒有 MP3 編碼補白造成的小空隙），每首約 2:45、3 MB
 - 輸出音訊帶有 Google SynthID 浮水印
 
+## 唱片第二批（2026-11-25 新增的十張）
+
+| 檔案 | 唱片 | Flow Music 曲名 | 原始下載 | 循環長度 |
+|---|---|---|---|---|
+| `audio/music/rec_dawn.ogg.bin` | 森林的早晨 | Quiet Forest Sunrise（/song/a9947f89-cb64-43eb-a65a-0f38db99cf97） | MP3，2:45 | 2:32 |
+| `audio/music/rec_brook.ogg.bin` | 小溪散步 | Sparkling Brook Stroll（/song/377d48d4-0b35-44ba-8925-7cf462a589c5） | MP3，3:01 | 2:52 |
+| `audio/music/rec_picnic.ogg.bin` | 野餐日 | Sunny Meadow Picnic（/song/f1012e64-3536-4fb2-95a9-dd47690778fa） | MP3，3:00 | 2:53 |
+| `audio/music/rec_snow.ogg.bin` | 初雪 | First Snowfall Magic（/song/5eba511e-ebce-4f7c-a8b7-3af04bae15bb） | MP3，2:59 | 2:47 |
+| `audio/music/rec_teatime.ogg.bin` | 午後茶會 | Tea & Cookie Afternoon（/song/5709f238-8dc3-4f25-ae6c-357e09323efe） | MP3，2:59 | 2:49 |
+| `audio/music/rec_firefly.ogg.bin` | 螢火蟲 | Summer Night Fireflies（/song/2bd07d53-afb7-4b8a-9f01-36ef6249e7b1） | MP3，2:54 | 2:41 |
+| `audio/music/rec_starry.ogg.bin` | 星空下 | Stargazing Meadow（/song/8a5422f2-0336-4dd6-8498-7938ca36b70d） | MP3，2:57 | 2:48 |
+| `audio/music/rec_harvest.ogg.bin` | 豐收舞曲 | Golden Harvest Dance（/song/adb96e42-7b7b-4d95-b8d9-74882c3e0bcf） | MP3，2:36 | 2:30 |
+| `audio/music/rec_peak.ogg.bin` | 雲上的山頂 | Above the Cloudline（/song/0e6829e6-b8f1-4589-9d71-75cd81197ee9） | MP3，2:53 | 2:43 |
+| `audio/music/rec_aurora.ogg.bin` | 極光 | Aurora Night Sky（/song/3161c0f3-8df1-4196-9b2b-cfcaeb16600e） | MP3，2:43 | 2:36 |
+
+- **產生**：2026-11-25（UTC+8 約 02:14～02:27），開發者的 Google 帳號（PLUS 方案），由 Claude 在內建瀏覽器依 `docs/music_prompts.md` 的提示詞 6～15 操作；
+  和第一批同一個 session「Cozy Music Box Lullaby」（https://www.flowmusic.app/session/acb24cbc-0ca4-416d-a925-7566ecd300b1），每首各一個版本
+- **下載**：開發者同意後由 Claude 點 Download → MP3，2026-11-25 02:29～02:33，原始檔留在開發者的下載資料夾（`D:/Downloads/<曲名>.mp3`）
+- **處理**（ffmpeg＋numpy，和第一批相同）：用每秒音量找結尾淡出開始的位置
+  （倒數 30～8 秒音量中位數的 60% 以下算淡出；有些曲子最後一段本來就比較輕，不能拿整首當基準），在那之前裁掉；
+  結尾 3 秒和開頭 3 秒等功率交叉淡化（從第 3 秒開始存），輸出 OGG Vorbis q5，每首約 2.7～3.3 MB
+- 輸出音訊帶有 Google SynthID 浮水印
+
 ## 其他音效
 
 按鈕、點擊、滑出、推動、撞牆、三消、過關、失敗音效全部由 `scripts/autoload/Sfx.gd` 程式即時合成，沒有外部素材。

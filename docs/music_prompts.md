@@ -29,7 +29,8 @@
 | 雲上的山頂 | `rec_peak` | 珍貴 | 森林探險爬到山頂（第 15 層） | `audio/music/rec_peak.mp3.bin` | peak（木琴，100 BPM） |
 | 極光 | `rec_aurora` | 傳說 | 集滿貼紙簿的全部貼紙 | `audio/music/rec_aurora.mp3.bin` | aurora（八音盒，70 BPM） |
 
-2026-11-25 加的十張（`rec_dawn`～`rec_aurora`）還沒有 Flow Music 檔案，目前播合成小曲；提示詞在下面 6～15。
+2026-11-25 加的十張（`rec_dawn`～`rec_aurora`）也已經用下面的提示詞 6～15 產生並放進專案（都是 `.ogg.bin`，來源記在 `docs/assets/MUSIC.md` 的「唱片第二批」）。
+表格裡「目前的合成小曲」只在檔案不見時才會播。
 
 ## 共同要求（每首提示詞都已經寫進去）
 
