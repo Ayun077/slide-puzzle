@@ -70,6 +70,7 @@ func _ready() -> void:
 	if PixelUi.on():
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	theme = Ui.theme()
+	Ui.install_text_fonts(get_tree())  # 像素模式：小字改用平滑的內文字型（2026-11-25）
 	_warm_scenes()
 	get_tree().node_added.connect(_touch_scroll)  # 手機上手指按在按鈕上也能拖動捲動（見 _touch_scroll）
 	ABoardView.skin = String(Products.shop(SaveData.store)["skin"])  # 商店買的方塊造型

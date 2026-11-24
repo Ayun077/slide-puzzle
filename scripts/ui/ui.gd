@@ -96,9 +96,58 @@ static func _embedded(name: String) -> FontFile:
 	return f
 
 
+## 像素模式的內文字型（2026-11-25 開發者：「目前的字體看久了不太好閱讀」，選了「標題像素字＋內文黑體」）：
+## 像素字「俐方體11號」是 12 格點陣，只有 24、36… 這種整數倍才方正；16～22 號的小字筆畫粗細不均，看久了很累。
+## 所以字級小於 PIXEL_MIN 的文字改用 Noto Sans（平滑），標題、大按鈕維持像素字。
+const PIXEL_MIN := 24
+static var _body_font: Font
+static var _tree_hooked := false
+
+
+static func body_font() -> Font:
+	if _body_font == null:
+		var keep := _font
+		_font = null
+		var pp: GDScript = load("res://scripts/ui/pixel_person.gd")
+		var was: bool = pp.enabled
+		pp.enabled = false
+		_body_font = font()  # 不含像素字的同一套字型（語言對應的 Noto Sans＋備用字型）
+		pp.enabled = was
+		_font = keep
+	return _body_font
+
+
+## 像素模式：之後加進畫面樹的文字元件，依字級自動選像素字或內文字型（字級之後改了也會跟著換）
+static func install_text_fonts(tree: SceneTree) -> void:
+	if _tree_hooked or not load("res://scripts/ui/pixel_person.gd").enabled:
+		return
+	_tree_hooked = true
+	tree.node_added.connect(func(n: Node):
+		if n is Label or n is Button or n is LineEdit or n is RichTextLabel:
+			var c: Control = n
+			c.theme_changed.connect(_pick_text_font.bind(c))
+			_pick_text_font.call_deferred(c))
+
+
+static func _pick_text_font(c: Control) -> void:
+	if not is_instance_valid(c) or not c.is_inside_tree():
+		return
+	var rich := c is RichTextLabel
+	var size_key := "normal_font_size" if rich else "font_size"
+	var small := c.get_theme_font_size(size_key) < PIXEL_MIN
+	var keys: Array = ["normal_font", "bold_font"] if rich else ["font"]
+	for k in keys:
+		var has := c.has_theme_font_override(k) and c.get_theme_font(k) == body_font()
+		if small and not has and not c.has_theme_font_override(k):
+			c.add_theme_font_override(k, body_font())
+		elif not small and has:
+			c.remove_theme_font_override(k)
+
+
 ## 切換語言後重設字型（日文要換 JP 字型）
 static func reset_font() -> void:
 	_font = null
+	_body_font = null
 	if _theme:
 		_theme.default_font = font()
 
