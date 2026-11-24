@@ -1,5 +1,4 @@
 extends Control
-const PixelFx = preload("res://scripts/ui/pixel_fx.gd")
 const AADraw = preload("res://scripts/ui/aa_draw.gd")
 ## 小木屋（全部程式繪製，手作繪本風：每樣東西有深色描邊、亮面、地上陰影）。
 ## area = "in" 畫屋內房間，"out" 畫屋外營地；已買的家具畫在固定位置。
@@ -34,10 +33,6 @@ var walk_from := 0.06            # 人物走動的範圍（畫面寬度比例）
 var walk_to := 0.94
 var person_scale := 1.4          # 人物大小（2026-11-23 開發者覺得太小，0.9 → 1.4；人物頁再放大）
 var _t := 0.0
-
-
-func _ready() -> void:
-	PixelFx.attach(self)
 
 
 func _process(delta: float) -> void:
