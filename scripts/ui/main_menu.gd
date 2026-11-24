@@ -50,9 +50,16 @@ func _ready() -> void:
 		get_tree().root.add_child.call_deferred(load("res://tools/home_shot.gd").new())
 		queue_free()
 		return
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--tool=") and get_parent() == get_tree().root:
+			# 開發用小工具（tools/<名稱>.gd），例如 --tool=scroll_check
+			get_tree().root.add_child.call_deferred(load("res://tools/%s.gd" % arg.substr(7)).new())
+			queue_free()
+			return
 	if PixelUi.on():
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	theme = Ui.theme()
+	get_tree().node_added.connect(_touch_scroll)  # 手機上手指按在按鈕上也能拖動捲動（見 _touch_scroll）
 	ABoardView.skin = String(Products.shop(SaveData.store)["skin"])  # 商店買的方塊造型
 	ABoardView.tray = String(Products.shop(SaveData.store)["tray"])
 	FrameSkin.current = String(Products.shop(SaveData.store)["frame"])
@@ -102,6 +109,37 @@ func _ready() -> void:
 			show_select(p)
 	else:
 		show_main()
+
+
+## 手機拖動捲動（2026-11-24 開發者反映 APK 很難滑）：
+## Godot 的 ScrollContainer 只收得到「沒被攔下」的觸控；按鈕、卡片預設 MOUSE_FILTER_STOP 會把觸控攔下，
+## 手指按在按鈕上就拖不動，只有按在空隙才滑得動。捲動區裡的這些節點改成 PASS：點一下照樣是按鈕，
+## 拖超過 scroll_deadzone（16px）才開始捲動，同時取消那次按下（拉桿、輸入框不改）。
+func _touch_scroll(n: Node) -> void:
+	if n is ScrollContainer:
+		var sc := n as ScrollContainer
+		sc.scroll_deadzone = 16
+		sc.scroll_started.connect(func() -> void: _unpress(sc))
+		return
+	if not n is Control:
+		return
+	var c := n as Control
+	if c.mouse_filter != Control.MOUSE_FILTER_STOP or c is Range or c is LineEdit or c is TextEdit:
+		return
+	var p := c.get_parent()
+	while p:
+		if p is ScrollContainer:
+			c.mouse_filter = Control.MOUSE_FILTER_PASS
+			return
+		p = p.get_parent()
+
+
+## 開始捲動時，把按下去微縮的按鈕彈回原大小
+func _unpress(root: Node) -> void:
+	for ch in root.get_children():
+		if ch is Control and (ch as Control).scale != Vector2.ONE:
+			(ch as Control).scale = Vector2.ONE
+		_unpress(ch)
 
 
 static func _comma(n: int) -> String:
@@ -782,10 +820,11 @@ func show_main() -> void:
 	badge.custom_minimum_size.x = 150
 	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(badge)
-	var title := _logo()
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	head.add_child(title)
+	# 2026-11-24 開發者：主頁不用顯示「方塊森林」標誌；中間改放季節天氣、信箱、營火之夜（原本擠在橫幅右邊）
+	var mid: Control = forest.home_actions()
+	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mid.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(mid)
 	var gear := Ui.button("" if PixelUi.on() else "⚙", Vector2(84, 84))
 	gear.add_theme_font_size_override("font_size", 40)
 	if PixelUi.on():

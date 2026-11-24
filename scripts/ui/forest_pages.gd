@@ -121,48 +121,44 @@ func home_banner() -> Control:
 	bubble.position = Vector2(200, 70)
 	bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(bubble)
-	# 右邊：今天的季節天氣＋信箱＋營火之夜
+	return frame
+
+
+## 主頁上方中間（原本放標誌的地方）：今天的季節天氣＋信箱＋營火之夜
+## （2026-11-24 開發者：橫幅右邊太擠，從橫幅裡移出來）
+func home_actions() -> Control:
+	var st = SaveData.store
+	var pxu: bool = load("res://scripts/ui/pixel_ui.gd").on()
+	var PxUi = load("res://scripts/ui/pixel_ui.gd")
 	var right := VBoxContainer.new()
-	right.anchor_left = 1.0
-	right.anchor_right = 1.0
-	right.offset_left = -230
-	right.offset_right = -10
-	right.offset_top = 10
-	right.add_theme_constant_override("separation", 8)
-	box.add_child(right)
+	right.alignment = BoxContainer.ALIGNMENT_CENTER
+	right.add_theme_constant_override("separation", 6)
+	var btns := HBoxContainer.new()
+	btns.alignment = BoxContainer.ALIGNMENT_CENTER
+	btns.add_theme_constant_override("separation", 10)
 	if bool(st.data["settings"].get("seasons", true)):
-		var sw := Ui.label("%s・%s" % [tr(Seasons.NAMES[Seasons.season_of(today())]), tr(Seasons.WEATHER_NAMES[Seasons.weather_of(today())])], 20, Color("#fffaf0"))
-		var ssb := StyleBoxFlat.new()
-		ssb.bg_color = Color(0.2, 0.14, 0.08, 0.45)
-		ssb.set_corner_radius_all(12)
-		sw.add_theme_stylebox_override("normal", ssb)
-		if pxu:
-			var psb: StyleBoxTexture = PxUi.box(Color("#4a3424"), "plain")
-			psb.content_margin_top = 4
-			psb.content_margin_bottom = 6
-			sw.add_theme_stylebox_override("normal", psb)
-			PxUi.style_label(sw, true, true)
-			sw.add_theme_font_size_override("font_size", 24)
+		var sw := Ui.label("%s・%s" % [tr(Seasons.NAMES[Seasons.season_of(today())]), tr(Seasons.WEATHER_NAMES[Seasons.weather_of(today())])], 24 if pxu else 20, Ui.DIM)
 		right.add_child(sw)
+	right.add_child(btns)
 	var unread := int(st.data["visitors"]["unread"])
-	var mail := Ui.button(tr("信箱") + (" (%d)" % unread if unread > 0 else ""), Vector2(0, 52), Ui.DANGER if unread > 0 else Ui.PANEL)
+	var mail := Ui.button(tr("信箱") + (" (%d)" % unread if unread > 0 else ""), Vector2(150, 52), Ui.DANGER if unread > 0 else Ui.PANEL)
 	mail.add_theme_font_size_override("font_size", 20)
 	if pxu:
 		PxUi.key(mail, Ui.DANGER if unread > 0 else PxUi.PAPER)
 		mail.add_theme_font_size_override("font_size", 24)
 	mail.pressed.connect(show_mailbox)
-	right.add_child(mail)
+	btns.add_child(mail)
 	var hour := Time.get_datetime_dict_from_system()["hour"] as int
 	if Night.is_night(hour) and not st.data["cleared"]["a"].is_empty():
 		var key := Night.night_key(today(), hour)
-		var nb := Ui.button(tr("營火之夜 ✓") if Night.done(st, key) else tr("營火之夜"), Vector2(0, 52), Color("#3b2f52"))
+		var nb := Ui.button(tr("營火之夜 ✓") if Night.done(st, key) else tr("營火之夜"), Vector2(150, 52), Color("#3b2f52"))
 		nb.add_theme_font_size_override("font_size", 20)
 		if pxu:
 			PxUi.key(nb, Color("#3b2f52"), "plain")
 			nb.add_theme_font_size_override("font_size", 24)
 		nb.pressed.connect(start_night)
-		right.add_child(nb)
-	return frame
+		btns.add_child(nb)
+	return right
 
 
 # ---------- 訪客委託 ----------
