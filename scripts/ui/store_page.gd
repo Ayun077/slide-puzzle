@@ -1,7 +1,12 @@
 extends RefCounted
 ## 商店頁（模擬版儲值）。由主選單建立：StorePage.new(menu).show()
-## 版面：新手禮包 → 移除廣告 → 季節通行證 → 金幣 → 道具包 → 寵物 → 小屋擴建 → 小屋主題 → 方塊造型
-## → 相框造型 → 工具盤造型 → 方塊音色 → 唱片 → 恢復購買／說明
+## 版面（2026-11-24 起分頁，不用一路往下滑）：上方一排分類按鈕，只列出目前分類的商品
+## - 推薦：新手禮包、移除廣告、季節通行證、金幣、恢復購買／說明
+## - 道具：單項道具、道具包
+## - 寵物
+## - 小屋：小屋擴建、小屋主題
+## - 造型：方塊造型、相框造型、工具盤造型
+## - 音樂：方塊音色、唱片
 
 const Ui = preload("res://scripts/ui/ui.gd")
 const Products = preload("res://scripts/core/products.gd")
@@ -9,6 +14,11 @@ const Scoring = preload("res://scripts/core/scoring.gd")
 const CabinView = preload("res://scripts/ui/cabin_view.gd")
 const SkinPreview = preload("res://scripts/ui/skin_preview.gd")
 const ABoardView = preload("res://scripts/ui/a_board_view.gd")
+
+## 分類：[代號, 按鈕文字]
+const TABS := [["featured", "推薦"], ["items", "道具"], ["pets", "寵物"], ["cabin", "小屋"], ["looks", "造型"], ["music", "音樂"]]
+
+static var tab := "featured"  # 目前的分類（離開商店再回來仍停在上次的分類）
 
 var m  # 主選單
 var _list: VBoxContainer
@@ -32,6 +42,7 @@ func show() -> void:
 	top.add_child(t)
 	top.add_child(m._coin_badge())
 	m._content.add_child(top)
+	m._content.add_child(_tab_bar())
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -42,58 +53,87 @@ func show() -> void:
 	_list.add_theme_constant_override("separation", 16)
 	scroll.add_child(_list)
 	var st = SaveData.store
-	if Products.can_buy(st, "starter"):
-		_list.add_child(_starter_card())
-	if Products.can_buy(st, "no_ads"):
-		_list.add_child(_wide_card("no_ads", tr("拿掉關卡之間的插頁廣告；想要獎勵時仍可自己選擇看廣告"), "noads"))
-	if Products.can_buy(st, "pass"):
-		var pc := _wide_card("pass", tr("這一季多一條獎勵線：更多金幣、道具，第 10 級送限定相框"), "star")
-		_list.add_child(pc)
-	_section(tr("金幣"))
-	var coins := HBoxContainer.new()
-	coins.add_theme_constant_override("separation", 12)
-	for id in ["coins_s", "coins_m", "coins_l"]:
-		coins.add_child(_coin_card(id))
-	_list.add_child(coins)
-	_section(tr("道具"), tr("用金幣買，或買整包"))
-	var items := HBoxContainer.new()
-	items.add_theme_constant_override("separation", 12)
-	for p in Products.GOLD_ITEMS:
-		items.add_child(_gold_item_card(p))
-	_list.add_child(items)
-	_list.add_child(_wide_card("items_pack", tr("提示、撤銷、暫存 +1 各 10 個"), "items"))
-	_section(tr("寵物"), tr("會在小屋屋內外走來走去"))
-	for p in Products.PETS:
-		_list.add_child(_goods_card(p, "pet"))
-	_section(tr("小屋擴建"), tr("多一個可以布置的空間"))
-	for p in Products.EXPANSIONS:
-		_list.add_child(_goods_card(p, "expansion"))
-	_section(tr("小屋主題"), tr("大額金幣也能買"))
-	for p in Products.THEMES:
-		_list.add_child(_goods_card(p, "theme"))
-	_section(tr("方塊造型"), tr("只換外觀，玩法不變"))
-	for p in Products.SKINS:
-		_list.add_child(_goods_card(p, "skin"))
-	_section(tr("相框造型"), tr("過關展示與牆上的相框"))
-	for p in Products.FRAMES:
-		_list.add_child(_goods_card(p, "frame"))
-	_section(tr("工具盤造型"), tr("關卡的盤子與暫存區"))
-	for p in Products.TRAYS:
-		_list.add_child(_goods_card(p, "tray"))
-	_section(tr("方塊音色"), tr("方塊溜出去的聲音"))
-	for p in Products.SOUNDS:
-		_list.add_child(_goods_card(p, "sound"))
-	_section(tr("唱片"), tr("小木屋的音樂盒播放的背景音樂"))
-	for p in Products.RECORDS:
-		_list.add_child(_goods_card(p, "record"))
-	var restore := Ui.button(tr("恢復購買"), Vector2(0, 70))
-	restore.pressed.connect(_restore)
-	_list.add_child(restore)
-	var note := Ui.label(tr("測試版：付款是模擬的，不會真的扣款。\n正式版透過 Google Play 付款，數位商品購買後無法退款。"), 18, Ui.DIM)
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_list.add_child(note)
+	match tab:
+		"items":
+			_section(tr("道具"), tr("用金幣買，或買整包"))
+			var items := HBoxContainer.new()
+			items.add_theme_constant_override("separation", 12)
+			for p in Products.GOLD_ITEMS:
+				items.add_child(_gold_item_card(p))
+			_list.add_child(items)
+			_list.add_child(_wide_card("items_pack", tr("提示、撤銷、暫存 +1 各 10 個"), "items"))
+		"pets":
+			_section(tr("寵物"), tr("會在小屋屋內外走來走去"))
+			for p in Products.PETS:
+				_list.add_child(_goods_card(p, "pet"))
+		"cabin":
+			_section(tr("小屋擴建"), tr("多一個可以布置的空間"))
+			for p in Products.EXPANSIONS:
+				_list.add_child(_goods_card(p, "expansion"))
+			_section(tr("小屋主題"), tr("大額金幣也能買"))
+			for p in Products.THEMES:
+				_list.add_child(_goods_card(p, "theme"))
+		"looks":
+			_section(tr("方塊造型"), tr("只換外觀，玩法不變"))
+			for p in Products.SKINS:
+				_list.add_child(_goods_card(p, "skin"))
+			_section(tr("相框造型"), tr("過關展示與牆上的相框"))
+			for p in Products.FRAMES:
+				_list.add_child(_goods_card(p, "frame"))
+			_section(tr("工具盤造型"), tr("關卡的盤子與暫存區"))
+			for p in Products.TRAYS:
+				_list.add_child(_goods_card(p, "tray"))
+		"music":
+			_section(tr("唱片"), tr("小木屋的音樂盒播放的背景音樂"))
+			for p in Products.RECORDS:
+				_list.add_child(_goods_card(p, "record"))
+			_section(tr("方塊音色"), tr("方塊溜出去的聲音"))
+			for p in Products.SOUNDS:
+				_list.add_child(_goods_card(p, "sound"))
+		_:
+			if Products.can_buy(st, "starter"):
+				_list.add_child(_starter_card())
+			if Products.can_buy(st, "no_ads"):
+				_list.add_child(_wide_card("no_ads", tr("拿掉關卡之間的插頁廣告；想要獎勵時仍可自己選擇看廣告"), "noads"))
+			if Products.can_buy(st, "pass"):
+				_list.add_child(_wide_card("pass", tr("這一季多一條獎勵線：更多金幣、道具，第 10 級送限定相框"), "star"))
+			_section(tr("金幣"))
+			var coins := HBoxContainer.new()
+			coins.add_theme_constant_override("separation", 12)
+			for id in ["coins_s", "coins_m", "coins_l"]:
+				coins.add_child(_coin_card(id))
+			_list.add_child(coins)
+			var restore := Ui.button(tr("恢復購買"), Vector2(0, 70))
+			restore.pressed.connect(_restore)
+			_list.add_child(restore)
+			var note := Ui.label(tr("測試版：付款是模擬的，不會真的扣款。\n正式版透過 Google Play 付款，數位商品購買後無法退款。"), 18, Ui.DIM)
+			note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			_list.add_child(note)
 	if keep > 0:
 		(func(): scroll.scroll_vertical = keep).call_deferred()
+
+
+## 上方的分類按鈕：目前的分類用醒目色，其他用一般底色
+func _tab_bar() -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	for t in TABS:
+		var id := String(t[0])
+		var b := Ui.button(tr(String(t[1])), Vector2(0, 64), Ui.ACCENT if id == tab else Ui.PANEL)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 22)
+		b.pressed.connect(_switch_tab.bind(id))
+		row.add_child(b)
+	return row
+
+
+func _switch_tab(id: String) -> void:
+	if id == tab:
+		return
+	tab = id
+	_scroll_y = 0  # 換分類從最上面看起
+	Sfx.play("tap")
+	show()
 
 
 func _section(title: String, sub: String = "") -> void:
