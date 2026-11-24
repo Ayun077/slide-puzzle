@@ -36,6 +36,8 @@ var frame_style := ""            # 牆上相框的造型
 var show_hint := true            # 空蕩蕩時的提示文字（主頁橫幅不顯示）
 var people: Array = []           # 在這裡走動的人物外觀（第一個是玩家，其他是拜訪過的朋友）
 var music_on := true             # 音樂開著時人物會不時跳舞
+var musicbox_tap := false        # 點屋內的音樂盒開選唱片視窗（2026-11-24；ForestPages.setup_view 只在自己的屋內打開）
+var _press_at := Vector2(-1, -1)
 var walk_from := 0.06            # 人物走動的範圍（畫面寬度比例）
 var walk_to := 0.94
 var person_scale := 1.4          # 人物大小（2026-11-23 開發者覺得太小，0.9 → 1.4；人物頁再放大）
@@ -54,6 +56,33 @@ var _aanch := {}
 func _ready() -> void:
 	if PixelPerson.enabled:
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+
+## 音樂盒在畫面上的範圍（和 _draw_inside、PixelIndoor 擺的位置一樣：w × 0.77、地板線 + h × 0.33）
+func musicbox_rect() -> Rect2:
+	var s := size.y * 0.07
+	var base := Vector2(size.x * 0.77, size.y * 0.62 + size.y * 0.33)
+	return Rect2(base + Vector2(-s * 1.3, -s * 1.9), Vector2(s * 2.9, s * 2.2))
+
+
+## 點音樂盒 → 選唱片。按下和放開在同一個地方才算（手機上拖動畫面不會誤開）
+func _gui_input(event: InputEvent) -> void:
+	if not musicbox_tap or solo != "" or area != "in" or not _has("musicbox"):
+		return
+	var mb := event as InputEventMouseButton
+	if mb == null or mb.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if mb.pressed:
+		_press_at = mb.position
+		return
+	var tapped := _press_at.distance_to(mb.position) < 24.0 and musicbox_rect().grow(8.0).has_point(mb.position)
+	_press_at = Vector2(-1, -1)
+	if tapped:
+		accept_event()
+		var top: Control = self  # 視窗蓋在最外層的畫面上（主選單），不會被小木屋的框裁掉
+		while top.get_parent() is Control:
+			top = top.get_parent() as Control
+		load("res://scripts/ui/record_box.gd").new(top).open()
 
 
 func _process(delta: float) -> void:

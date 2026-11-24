@@ -1,7 +1,7 @@
 extends RefCounted
 ## 商店頁（模擬版儲值）。由主選單建立：StorePage.new(menu).show()
 ## 版面：新手禮包 → 移除廣告 → 季節通行證 → 金幣 → 道具包 → 寵物 → 小屋擴建 → 小屋主題 → 方塊造型
-## → 相框造型 → 工具盤造型 → 方塊音色 → 恢復購買／說明
+## → 相框造型 → 工具盤造型 → 方塊音色 → 唱片 → 恢復購買／說明
 
 const Ui = preload("res://scripts/ui/ui.gd")
 const Products = preload("res://scripts/core/products.gd")
@@ -83,6 +83,9 @@ func show() -> void:
 	_section(tr("方塊音色"), tr("方塊溜出去的聲音"))
 	for p in Products.SOUNDS:
 		_list.add_child(_goods_card(p, "sound"))
+	_section(tr("唱片"), tr("小木屋的音樂盒播放的背景音樂"))
+	for p in Products.RECORDS:
+		_list.add_child(_goods_card(p, "record"))
 	var restore := Ui.button(tr("恢復購買"), Vector2(0, 70))
 	restore.pressed.connect(_restore)
 	_list.add_child(restore)
@@ -274,6 +277,8 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 		using = sh[Products.EQUIP_KEY[kind]] == id
 	elif kind == "sound":
 		using = String(st.data["settings"].get("slide_sound", "")) == String(p["style"])
+	elif kind == "record":
+		using = load("res://scripts/core/records.gd").current(st) == id
 	var c := _card(Color("#eef6e8") if using else Ui.PANEL)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 14)
@@ -320,12 +325,23 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 		var sb := Ui.button(tr("▶ 試聽"), Vector2(230, 100), Color("#fbe0ea"))
 		sb.pressed.connect(func(): Sfx.preview_slide(String(p["style"])))
 		frame.add_child(sb)
+	elif kind == "record":  # 唱片：稀有度邊框的圖示＋試聽
+		var ItemIcon = load("res://scripts/ui/item_icon.gd")
+		var rv := HBoxContainer.new()
+		rv.custom_minimum_size = Vector2(230, 110)
+		rv.add_theme_constant_override("separation", 8)
+		rv.add_child(ItemIcon.framed(id, 84, int(p["rarity"])))
+		var sb := Ui.button(tr("▶ 試聽"), Vector2(120, 90), Color("#fbe0ea"))
+		sb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		sb.pressed.connect(func(): Sfx.preview_tune(String(p["tune"])))
+		rv.add_child(sb)
+		frame.add_child(rv)
 	else:
 		var sp: Control = SkinPreview.new()
 		sp.skin = id
 		sp.custom_minimum_size = Vector2(230, 110)
 		frame.add_child(sp)
-	if kind != "sound":
+	if not kind in ["sound", "record"]:
 		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(frame)
 	var v := VBoxContainer.new()
@@ -345,7 +361,10 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 				hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				v.add_child(hl)
 	if Products.reward_only(id) and not owned:
-		var rl := Ui.label(tr("季節通行證付費線第 10 級獎勵"), 18, Ui.ACCENT, HORIZONTAL_ALIGNMENT_LEFT)
+		var how := tr("季節通行證付費線第 10 級獎勵")
+		if kind == "record":
+			how = tr(load("res://scripts/core/records.gd").source_of(id))
+		var rl := Ui.label(how, 18, Ui.ACCENT, HORIZONTAL_ALIGNMENT_LEFT)
 		rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		v.add_child(rl)
 		return c
@@ -354,6 +373,8 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 		return c
 	if owned:
 		var b := Ui.button(tr("使用中") if using else tr("換上"), Vector2(0, 60), Ui.GOOD if using else Ui.ACCENT)
+		if kind == "record":
+			b.text = tr("播放中") if using else tr("放這張")
 		b.add_theme_font_size_override("font_size", 22)
 		b.disabled = using
 		b.pressed.connect(_equip.bind(id))
@@ -436,6 +457,8 @@ func _after_buy(ok: bool, id: String) -> void:
 		Products.equip(SaveData.store, id)  # 買了就直接換上
 		_apply_skin()
 		SaveData.save_data()
+		if kind == "record":
+			Sfx.restart_music()  # 唱片：主頁背景音樂馬上換
 	show()
 	Ui.toast(m, tr("購買完成：「%s」") % tr(Products.find(id)["name"]))
 	m.check_stickers()
@@ -445,6 +468,8 @@ func _equip(id: String) -> void:
 	Products.equip(SaveData.store, id)
 	_apply_skin()
 	SaveData.save_data()
+	if Products.kind_of(id) == "record":
+		Sfx.restart_music()
 	show()
 
 

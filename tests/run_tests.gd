@@ -71,6 +71,7 @@ func _init() -> void:
 	_run("森林探險、背包與市集", _test_expedition_market)
 	_run("商店：儲值發放、金幣買主題／造型、換上、存檔往返", _test_shop)
 	_run("方塊音階：Do～Si 兩個八度來回", _test_scale)
+	_run("唱片：收集、稀有度、取得管道、音樂盒選擇與存檔", _test_records)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
@@ -1508,3 +1509,80 @@ func _test_expedition_market() -> void:
 			if String(EX.win(s5, 3).get("bait", "")) != "":
 				drops += 1
 	check(drops > 10 and drops < 90, "森林探險會掉魚餌（100 層掉了 %d 次）" % drops)
+
+
+# ---------------- 唱片（音樂盒，2026-11-24） ----------------
+
+func _test_records() -> void:
+	const P = preload("res://scripts/core/products.gd")
+	const REC = preload("res://scripts/core/records.gd")
+	const COL = preload("res://scripts/core/collection.gd")
+	const MK = preload("res://scripts/core/market.gd")
+	const FE = preload("res://scripts/core/festivals.gd")
+	const F = preload("res://scripts/core/fishing.gd")
+	var s := SaveStore.new()
+	# 目錄：5 張、各有曲子與稀有度，取得管道涵蓋預設／商店／釣魚／探險／祭典
+	var srcs := {}
+	var tunes := {}
+	var ok := REC.all().size() == 5
+	for r in REC.all():
+		var id := String(r["id"])
+		srcs[String(r["src"])] = true
+		tunes[String(r["tune"])] = true
+		ok = ok and P.kind_of(id) == "record" and int(r["rarity"]) >= 0 and int(r["rarity"]) < MK.RARITY_NAMES.size()
+		ok = ok and COL.rarity("record", id) == int(r["rarity"]) and COL.kind_of(id) == "record" and REC.source_of(id) != ""
+	check(ok and tunes.size() == 5, "5 張唱片、5 首不同的曲子，稀有度沿用市集分級")
+	check(srcs.size() == 5 and srcs.has("default") and srcs.has("shop") and srcs.has("fish") and srcs.has("expedition") and srcs.has("festival"), "取得管道：預設、商店、釣魚、森林探險、祭典")
+	check(REC.owned(s) == ["rec_lullaby"] and REC.current(s) == "", "新存檔送一張搖籃曲，預設播原本的音樂")
+	var in_col := false
+	for g in COL.groups():
+		if String(g["kind"]) == "record":
+			in_col = g["ids"].size() == 5
+	check(in_col and COL.has(s, "record", "rec_lullaby") and not COL.has(s, "record", "rec_festival"), "唱片列進物品圖鑑")
+	check(P.restore(s) == 0, "預設唱片不算恢復購買的項目")
+	# 商店：只有商店唱片能用金幣買；其他只能用各自的方式拿到
+	check(not P.can_buy(s, "rec_raindrop") and not P.can_buy(s, "rec_summit") and not P.can_buy(s, "rec_festival") and not P.can_buy(s, "rec_lullaby"), "釣魚／探險／祭典／預設的唱片不能買")
+	check(not P.buy_with_gold(s, "rec_campfire"), "金幣不夠不能買")
+	s.add_gold(5000)
+	check(P.buy_with_gold(s, "rec_campfire") and REC.has(s, "rec_campfire") and s.gold() == 5000 - int(P.find("rec_campfire")["price_gold"]), "商店用金幣買營火之歌")
+	# 選擇：沒有的不能選；選了存在設定裡
+	check(not REC.select(s, "rec_festival") and REC.current(s) == "", "沒有的唱片不能放")
+	check(REC.select(s, "rec_campfire") and REC.current(s) == "rec_campfire" and String(s.data["settings"]["music_track"]) == "rec_campfire", "音樂盒放營火之歌")
+	check(P.equip(s, "rec_lullaby") and REC.current(s) == "rec_lullaby", "商店的「放這張」也會換唱片")
+	# 祭典：全部關卡都過了送傳說唱片，只送一次
+	var f := FE.current("2027-04-01")
+	for k in FE.LEVELS - 1:
+		FE.clear(s, f, k)
+	check(not REC.has(s, "rec_festival"), "祭典關卡還沒全部過不送")
+	FE.clear(s, f, FE.LEVELS - 1)
+	check(REC.has(s, "rec_festival") and REC.is_new(s, "rec_festival"), "祭典全部過關送「祭典之夜」，標成新唱片")
+	REC.clear_new(s)
+	check(not REC.is_new(s, "rec_festival") and not REC.give(s, "rec_festival"), "看過就不是新的；同一張不會重複送")
+	# 森林探險：最高爬到第 10 層，存檔時送
+	s.data["expedition"]["best"] = REC.EXP_FLOOR - 1
+	check(REC.sync(s).is_empty() and not REC.has(s, "rec_summit"), "探險還沒到第 10 層不送")
+	s.data["expedition"]["best"] = REC.EXP_FLOOR
+	var path := "user://test_records.json"
+	s.save_to(path)
+	check(REC.has(s, "rec_summit") and REC.sync(s).is_empty(), "探險爬到第 10 層，存檔時送「山頂的風」（只送一次）")
+	# 釣魚：稀有獎勵裡抽得到「雨滴」，不會擺進家具
+	var s2 := SaveStore.new()
+	var fished := false
+	for day in 200:
+		var dd := "2027-%02d-%02d" % [floori(day / 28.0) % 12 + 1, day % 28 + 1]
+		while F.left(s2, dd) > 0:
+			var got := F.cast(s2, dd, true)
+			fished = fished or String(got.get("record", "")) == "rec_raindrop"
+	check(fished and REC.has(s2, "rec_raindrop") and not "rec_raindrop" in s2.data["cabin"] and REC.fish_pool(s2).is_empty(), "釣魚釣得到「雨滴」唱片，釣到後不再出現")
+	# 存檔往返：唱片與選擇都保留
+	var s3 := SaveStore.new()
+	check(s3.load_from(path) and REC.owned(s3) == REC.owned(s) and REC.current(s3) == "rec_lullaby", "存檔讀回來：唱片收藏與音樂盒的選擇都在")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	# 舊存檔：沒有唱片欄位 → 補上預設唱片；舊音樂盒選的合成小曲換成唱片，選 mp3 的回到原本
+	var old := SaveStore.defaults()
+	old["shop"].erase("records")
+	old["settings"]["music_track"] = "campfire"
+	var s4 := SaveStore.new()
+	check(s4.from_json(JSON.stringify(old)) and REC.has(s4, "rec_lullaby") and REC.has(s4, "rec_campfire") and REC.current(s4) == "rec_campfire", "舊存檔選的營火之歌換成唱片")
+	old["settings"]["music_track"] = "game"
+	check(s4.from_json(JSON.stringify(old)) and REC.current(s4) == "" and String(s4.data["settings"]["music_track"]) == "", "舊存檔選 mp3 曲目的回到原本的音樂")

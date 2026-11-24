@@ -10,9 +10,8 @@ const VOICES := 8
 const SLIDE_STYLES := ["marimba", "kalimba", "bubble", "wood", "musicbox", "bell"]
 const FREE_STYLES := ["marimba", "kalimba", "bubble", "wood"]  # musicbox、bell 是商店的方塊音色組
 const SLIDE_NAMES := {"marimba": "木琴", "kalimba": "拇指琴", "bubble": "泡泡", "wood": "木頭（原本）", "musicbox": "音樂盒", "bell": "手搖鈴"}
-## 音樂盒（小屋家具）可以選的背景音樂：mp3 三首＋程式合成的三首小曲（原創旋律）
-const TRACKS := ["", "menu", "game", "daily", "lullaby", "campfire", "raindrop"]
-const TRACK_NAMES := {"": "跟著畫面（原本）", "menu": "小木屋的早晨", "game": "專心拆圖", "daily": "今日挑戰", "lullaby": "木屋搖籃曲", "campfire": "營火之歌", "raindrop": "雨滴"}
+## 音樂盒（小屋家具）放的唱片：程式合成的五首小曲（原創旋律，見下面 TUNES），唱片目錄與收集規則在 scripts/core/records.gd
+const Records = preload("res://scripts/core/records.gd")
 const NoteScale = preload("res://scripts/core/note_scale.gd")  # Do～Si 四個八度來回
 
 var _climb := 0  # 這一關目前爬到第幾個音
@@ -182,10 +181,12 @@ func play_music(name: String) -> void:
 	if not bool(SaveData.store.data["settings"].get("music", true)):
 		_music.stop()
 		return
-	# 音樂盒選了固定曲目：所有畫面都播那首
-	var pick := String(SaveData.store.data["settings"].get("music_track", ""))
-	if pick != "" and pick in TRACKS:
-		name = pick
+	# 音樂盒放了唱片：主頁與小木屋（主選單的 "menu"）改播那張；關卡裡照舊（2026-11-24）
+	if name == "menu":
+		var tune := Records.tune_of(Records.current(SaveData.store))
+		if tune != "":
+			name = tune
+	_preview_id += 1
 	if _music.playing and _music.get_meta("track", "") == name:
 		return
 	if name in TUNES:
@@ -214,10 +215,16 @@ func refresh_music() -> void:
 # ---------- 音樂盒小曲（程式合成，原創旋律） ----------
 
 ## 每首：bpm、音色、旋律（音階級數：0 = Do，負數往下，-99 = 休止），每個音一拍
+## roots（可省略）：每四拍一個低音的級數；沒寫就是 Do／Fa 每兩小節交替
 const TUNES := {
 	"lullaby": {"bpm": 84, "voice": "musicbox", "notes": [4, 2, 0, 2, 4, 4, 4, -99, 3, 1, -1, 1, 3, 3, 3, -99, 4, 5, 7, 5, 4, 2, 0, 2, 1, -1, 0, -99, 0, -99, -99, -99]},
 	"campfire": {"bpm": 104, "voice": "kalimba", "notes": [0, 2, 4, 2, 5, 4, 2, -99, 0, 2, 4, 7, 5, -99, 4, -99, 3, 2, 1, 2, 3, 4, 2, 0, -1, 0, 2, 1, 0, -99, -99, -99]},
 	"raindrop": {"bpm": 72, "voice": "bell", "notes": [7, -99, 4, 5, 7, -99, 9, 7, 5, -99, 4, 2, 4, -99, -99, -99, 7, -99, 4, 5, 7, -99, 11, 9, 7, -99, 5, 4, 2, -99, -99, -99]},
+	# 2026-11-24 新增兩首（唱片「山頂的風」「祭典之夜」）
+	"summit": {"bpm": 96, "voice": "marimba", "roots": [-7, -9, -10, -3, -7, -9, -10, -3],
+		"notes": [0, 4, 7, 9, 7, -99, 4, 5, 4, 2, 0, -99, 2, 4, 5, -99, 4, 7, 9, 11, 12, -99, 11, 9, 7, 5, 4, 2, 4, -99, -99, -99]},
+	"festival": {"bpm": 132, "voice": "kalimba", "roots": [-7, -7, -10, -3, -7, -7, -10, -3],
+		"notes": [0, 0, 4, -99, 5, 4, 2, -99, 0, 2, 4, 7, 4, -99, 2, -99, 5, 5, 7, -99, 9, 7, 5, -99, 4, 2, 1, 2, 0, -99, -99, -99]},
 }
 const _MAJOR := [0, 2, 4, 5, 7, 9, 11]
 var _tune_cache := {}
@@ -247,8 +254,9 @@ func _tune(name: String) -> AudioStreamWAV:
 		var parts := []
 		if d > -50:
 			parts.append(d)
-		if i % 4 == 0:
-			parts.append(-7 + (0 if (i / 8) % 2 == 0 else 3))  # 低音：每四拍一個根音
+		if i % 4 == 0:  # 低音：每四拍一個根音
+			var roots: Array = t.get("roots", [])
+			parts.append(int(roots[floori(i / 4.0) % roots.size()]) if not roots.is_empty() else -7 + (0 if (i / 8) % 2 == 0 else 3))
 		for dd in parts:
 			if not cache.has(dd):
 				var f := degree_hz(dd)
@@ -279,12 +287,36 @@ func _tune(name: String) -> AudioStreamWAV:
 	return s
 
 
-## 換音樂盒曲目（"" = 跟著畫面）
-func set_track(name: String) -> void:
-	SaveData.store.data["settings"]["music_track"] = name
+## 音樂盒換唱片（"" = 原本的音樂）：存檔並馬上換掉正在播的背景音樂。沒擁有的唱片回傳 false
+func set_record(id: String) -> bool:
+	if not Records.select(SaveData.store, id):
+		return false
 	SaveData.save_data()
+	restart_music()
+	return true
+
+
+## 重新開始播目前畫面該播的音樂（商店換上唱片後用）
+func restart_music() -> void:
 	_music.set_meta("track", "")
 	refresh_music()
+
+
+var _preview_id := 0
+
+
+## 試聽一首小曲（商店、音樂盒還沒拿到的唱片）：先播 secs 秒，之後換回原本該播的音樂
+func preview_tune(tune: String, secs: float = 12.0) -> void:
+	if not TUNES.has(tune):
+		return
+	_preview_id += 1
+	var my := _preview_id
+	_music.stream = _tune(tune)
+	_music.set_meta("track", "preview")
+	_music.play()
+	get_tree().create_timer(secs).timeout.connect(func():
+		if my == _preview_id:
+			restart_music())
 
 
 # ---------- 音量（設定頁的滑桿，0～100） ----------

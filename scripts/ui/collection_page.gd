@@ -83,7 +83,7 @@ func _cell(st, kind: String, id: String) -> Control:
 func _preview(kind: String, id: String) -> Control:
 	var c: Control
 	match kind:
-		"bag", "fish", "furniture", "pet":
+		"bag", "fish", "furniture", "pet", "record":
 			return ItemIcon.make(id, 108)
 		"sound":
 			return ItemIcon.make("sound", 108)

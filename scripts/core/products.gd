@@ -157,6 +157,18 @@ const SOUNDS := [
 	{"id": "snd_bell", "name": "手搖鈴音色", "desc": "圓潤的鐘聲", "price_gold": 1500, "style": "bell"},
 ]
 
+## 唱片（2026-11-24）：小木屋的音樂盒播放的背景音樂，五首都是程式合成的原創小曲（tune → Sfx.TUNES）。
+## rarity 沿用 market.gd 的稀有度分級（0 一般、1 稀有、2 珍貴、3 傳說）；col = 唱片中間標籤的顏色。
+## src 取得方式：default 一開始就有、shop 商店用金幣買、fish 釣魚的稀有獎勵、
+## expedition 森林探險爬到第 Records.EXP_FLOOR 層、festival 完成一次季節祭典的全部關卡（規則在 scripts/core/records.gd）
+const RECORDS := [
+	{"id": "rec_lullaby", "name": "木屋搖籃曲", "desc": "八音盒輕輕哼的晚安曲", "price_gold": 0, "rarity": 0, "src": "default", "tune": "lullaby", "col": "#f2a7c3"},
+	{"id": "rec_campfire", "name": "營火之歌", "desc": "拇指琴彈的營火邊小調", "price_gold": 2000, "rarity": 1, "src": "shop", "tune": "campfire", "col": "#e8823a"},
+	{"id": "rec_raindrop", "name": "雨滴", "desc": "手搖鈴敲出窗外的雨聲", "price_gold": 0, "rarity": 1, "src": "fish", "tune": "raindrop", "col": "#5b8fd6"},
+	{"id": "rec_summit", "name": "山頂的風", "desc": "木琴吹過山頂的風，探險家的歌", "price_gold": 0, "rarity": 2, "src": "expedition", "tune": "summit", "col": "#6fae5a"},
+	{"id": "rec_festival", "name": "祭典之夜", "desc": "燈籠、煙火和熱鬧的小鼓", "price_gold": 0, "rarity": 3, "src": "festival", "tune": "festival", "col": "#f5c84c"},
+]
+
 ## 主題家具套組：已擁有的主題才能買；套用後床、地毯、椅子、窗簾跟著主題換花色
 const SET_PRICE := 1500
 
@@ -173,7 +185,7 @@ static func theme_sets() -> Array:
 
 
 ## 存檔欄位對應（kind → data["shop"] 裡的陣列）
-const OWN_KEY := {"theme": "themes", "skin": "skins", "pet": "pets", "expansion": "exps", "frame": "frames", "tray": "trays", "sound": "sounds", "set": "sets", "costume": "costumes", "unlock": "unlocks"}
+const OWN_KEY := {"theme": "themes", "skin": "skins", "pet": "pets", "expansion": "exps", "frame": "frames", "tray": "trays", "sound": "sounds", "set": "sets", "costume": "costumes", "unlock": "unlocks", "record": "records"}
 ## 可以「換上」的種類 → 使用中欄位
 const EQUIP_KEY := {"theme": "theme", "skin": "skin", "frame": "frame", "tray": "tray"}  # 時裝分三欄另外處理（wear）
 
@@ -181,11 +193,12 @@ const EQUIP_KEY := {"theme": "theme", "skin": "skin", "frame": "frame", "tray": 
 static func default_shop() -> Dictionary:
 	return {"no_ads": false, "bought": [], "themes": [], "theme": "", "skins": ["wood"], "skin": "wood",
 		"pets": [], "exps": [], "frames": ["frame_wood"], "frame": "frame_wood", "trays": ["tray_wood"], "tray": "tray_wood",
-		"sounds": [], "sets": [], "costumes": [], "costume": "", "unlocks": [], "wear": {"outfit": "", "head": "", "face": ""}, "pets_off": []}
+		"sounds": [], "sets": [], "costumes": [], "costume": "", "unlocks": [], "wear": {"outfit": "", "head": "", "face": ""}, "pets_off": [],
+		"records": ["rec_lullaby"], "records_new": []}  # 唱片：預設送搖籃曲；records_new = 還沒在音樂盒看過的新唱片
 
 
 static func find(id: String) -> Dictionary:
-	for list in [IAP, GOLD_ITEMS, THEMES, SKINS, PETS, EXPANSIONS, FRAMES, TRAYS, SOUNDS, COSTUMES, UNLOCKS]:
+	for list in [IAP, GOLD_ITEMS, THEMES, SKINS, PETS, EXPANSIONS, FRAMES, TRAYS, SOUNDS, COSTUMES, UNLOCKS, RECORDS]:
 		for p in list:
 			if p["id"] == id:
 				return p
@@ -206,7 +219,7 @@ static func kind_of(id: String) -> String:
 	for p in SKINS:
 		if p["id"] == id:
 			return "skin"
-	for pre in [["pet_", "pet"], ["exp_", "expansion"], ["frame_", "frame"], ["tray_", "tray"], ["snd_", "sound"], ["set_", "set"], ["cos_", "costume"], ["unl_", "unlock"]]:
+	for pre in [["pet_", "pet"], ["exp_", "expansion"], ["frame_", "frame"], ["tray_", "tray"], ["snd_", "sound"], ["set_", "set"], ["cos_", "costume"], ["unl_", "unlock"], ["rec_", "record"]]:
 		if id.begins_with(pre[0]):
 			return pre[1]
 	return "iap"
@@ -226,10 +239,10 @@ static func owns(store, id: String) -> bool:
 	return id in sh["bought"]
 
 
-## 這個商品只能用其他方式拿到（通行證限定），不能用金幣或錢買
+## 這個商品只能用其他方式拿到（通行證限定、商店不賣的唱片），不能用金幣或錢買
 static func reward_only(id: String) -> bool:
 	var p := find(id)
-	return p.has("pass") or bool(p.get("code", false))
+	return p.has("pass") or bool(p.get("code", false)) or (p.has("src") and String(p["src"]) != "shop")
 
 
 ## 這個商品現在還能買嗎（一次性商品買過就不行；移除廣告已生效時新手禮包仍可買）
@@ -313,6 +326,9 @@ static func equip(store, id: String) -> bool:
 		return true
 	if k == "sound":
 		store.data["settings"]["slide_sound"] = String(find(id)["style"])
+		return true
+	if k == "record":  # 唱片：音樂盒放這張（主頁與小木屋的背景音樂）
+		store.data["settings"]["music_track"] = id
 		return true
 	if not EQUIP_KEY.has(k):
 		return false
@@ -403,7 +419,7 @@ static func give(store, id: String) -> bool:
 ## 恢復購買：模擬版沒有伺服器，回傳已擁有的永久商品數
 static func restore(store) -> int:
 	var sh := shop(store)
-	var n: int = sh["bought"].size() - 3  # 預設的方塊、相框、工具盤不算
+	var n: int = sh["bought"].size() - 4  # 預設的方塊、相框、工具盤、唱片不算
 	for k in OWN_KEY.values():
 		n += sh.get(k, []).size()
 	return n

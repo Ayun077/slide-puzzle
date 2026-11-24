@@ -109,6 +109,8 @@ func _finish(success: bool, why: String) -> void:
 	if String(r.get("item", "")) != "":
 		var CabinItems = load("res://scripts/core/cabin_items.gd")
 		_msg.text = tr("釣到稀有家具「%s」！已經擺進小木屋") % tr(String(CabinItems.find(String(r["item"]))["name"]))
+	elif String(r.get("record", "")) != "":  # 2026-11-24：只能釣到的唱片
+		_msg.text = tr("釣到唱片「%s」！可以在小木屋的音樂盒播放") % tr(String(load("res://scripts/core/records.gd").find(String(r["record"]))["name"]))
 	else:
 		_msg.text = tr("釣到%s！+%d 金幣") % [tr(String(r["name"])), int(r["gold"])]
 	_caught = String(r["id"])
@@ -116,6 +118,8 @@ func _finish(success: bool, why: String) -> void:
 	var got := []
 	if String(r.get("item", "")) != "":
 		got.append([String(r["item"]), 1])
+	elif String(r.get("record", "")) != "":
+		got.append([String(r["record"]), 1])
 	else:
 		got.append([String(r["id"]), 1])
 		if String(r.get("specimen", "")) != "":

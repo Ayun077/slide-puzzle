@@ -4,6 +4,7 @@ extends RefCounted
 const VERSION := 1
 const Dates = preload("res://scripts/core/dates.gd")
 const Products = preload("res://scripts/core/products.gd")
+const Records = preload("res://scripts/core/records.gd")
 const START_UNDO := 3  # 新玩家贈送的撤銷次數
 ## 新玩家贈送的道具：撤銷一步、提示、暫存區 +1 格（本次挑戰）
 const START_ITEMS := {"undo": START_UNDO, "hint": 3, "slot": 1}
@@ -318,13 +319,14 @@ func from_json(text: String) -> bool:
 		for k in ds:
 			if not shop.has(k) or typeof(shop[k]) != typeof(ds[k]):
 				shop[k] = ds[k]
-		for pair in [["skins", "wood"], ["frames", "frame_wood"], ["trays", "tray_wood"]]:
+		for pair in [["skins", "wood"], ["frames", "frame_wood"], ["trays", "tray_wood"], ["records", "rec_lullaby"]]:
 			if not pair[1] in shop[pair[0]]:
 				shop[pair[0]].append(pair[1])
 	var att = base["attempts"]
 	if not att is Dictionary or not att.get("used") is Dictionary or not att.get("bonus") is Dictionary:
 		base["attempts"] = {"date": "", "used": {}, "bonus": {}}
 	data = base
+	Records.migrate(self)  # 舊版音樂盒的選曲換成唱片（2026-11-24）
 	return true
 
 
@@ -356,6 +358,7 @@ func note_found() -> void:
 
 
 func save_to(path: String) -> bool:
+	Records.sync(self)  # 達成條件就送的唱片（森林探險層數）
 	note_found()
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:

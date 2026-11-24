@@ -4,6 +4,7 @@ extends RefCounted
 ## 稀有家具只能釣到（瓶中信、古董船錨、金魚擺飾），全部釣到後改成金幣。
 
 const PER_DAY := 5
+const Records = preload("res://scripts/core/records.gd")
 
 ## zone：時機條綠色區域的寬度（2026-11-23 開發者要求：越稀有越窄）；speed：指針速度
 const CATCH := [
@@ -95,7 +96,7 @@ static func cast_params(date: String, n: int, salmon: bool = false, bait: String
 	return {"wait": r.randf_range(1.2, 3.2), "zone": r.randf_range(0.05, 0.95 - width), "width": width, "speed": float(c["speed"]) * r.randf_range(0.95, 1.05), "big": int(c["w"]) <= 12 and c["id"] != "boot"}
 
 
-## 拋一竿：用掉一次；success = 玩家有沒有收線成功。回傳 {id, name, gold, item}；沒次數回傳 {}
+## 拋一竿：用掉一次；success = 玩家有沒有收線成功。回傳 {id, name, gold, item}（釣到唱片時多一個 record）；沒次數回傳 {}
 ## bait = "" 用今天的免費次數；給魚餌 id 就消耗一個魚餌
 static func cast(store, date: String, success: bool, bait: String = "") -> Dictionary:
 	var f := state(store, date)
@@ -122,12 +123,19 @@ static func cast(store, date: String, success: bool, bait: String = "") -> Dicti
 		for id in RARE:
 			if not store.owns(id):
 				missing.append(id)
+		var recs: Array = Records.fish_pool(store)  # 只能釣到的唱片（2026-11-24）也在稀有獎勵裡
+		missing.append_array(recs)
 		if missing.is_empty():
 			out["gold"] = RARE_DUP_GOLD
 			out["id"] = "goldfish"
 		else:
-			out["item"] = missing[r.randi_range(0, missing.size() - 1)]
-			store.data["cabin"].append(out["item"])
+			var got := String(missing[r.randi_range(0, missing.size() - 1)])
+			if got in recs:
+				Records.give(store, got)
+				out["record"] = got
+			else:
+				out["item"] = got
+				store.data["cabin"].append(got)
 	f["caught"][out["id"]] = int(f["caught"].get(out["id"], 0)) + 1
 	# 金魚、鮭魚做成標本放進背包（可交易）
 	if out["id"] in ["goldfish", "salmon"] and String(out.get("item", "")) == "":

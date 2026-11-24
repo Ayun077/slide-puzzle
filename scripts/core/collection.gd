@@ -26,7 +26,7 @@ static func groups() -> Array:
 	]
 	for spec in [["寵物", "pet", Products.PETS], ["小屋主題", "theme", Products.THEMES], ["小屋擴建", "expansion", Products.EXPANSIONS],
 			["方塊造型", "skin", Products.SKINS], ["相框", "frame", Products.FRAMES], ["工具盤", "tray", Products.TRAYS],
-			["方塊音色", "sound", Products.SOUNDS], ["人物時裝", "costume", Products.COSTUMES]]:
+			["方塊音色", "sound", Products.SOUNDS], ["人物時裝", "costume", Products.COSTUMES], ["唱片", "record", Products.RECORDS]]:
 		var ids := []
 		for p in spec[2]:
 			ids.append(String(p["id"]))
@@ -86,6 +86,8 @@ static func rarity(kind: String, id: String) -> int:
 			var p := int(it.get("price", 0))
 			return 2 if p >= 400 else (1 if p >= 180 else 0)
 	var pr := Products.find(id)
+	if pr.has("rarity"):  # 唱片：目錄裡寫好的稀有度
+		return int(pr["rarity"])
 	if bool(pr.get("code", false)) or pr.has("pass"):
 		return 3  # 兌換碼、通行證限定
 	var pg := int(pr.get("price_gold", 0))

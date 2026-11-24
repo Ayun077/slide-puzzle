@@ -1,0 +1,128 @@
+extends RefCounted
+## 唱片（純邏輯，2026-11-24）：小木屋的音樂盒播放的背景音樂，以唱片的形式收集。
+## 目錄在 products.gd 的 RECORDS（商品種類 record，存檔 shop["records"]，預設送「木屋搖籃曲」）。
+## 選的唱片存在 settings["music_track"]（"" = 原本的音樂）；只換主頁與小木屋的背景音樂，關卡裡照舊（Sfx.play_music）。
+## 取得方式（src）：
+##   shop        商店用金幣買
+##   fish        釣魚釣到「稀有家具」那一格時，和稀有家具一起抽（fishing.gd）
+##   expedition  森林探險本週最高爬到第 EXP_FLOOR 層（存檔時 sync 檢查）
+##   festival    完成一次季節祭典的全部關卡（festivals.gd 的 clear）
+
+const Products = preload("res://scripts/core/products.gd")
+
+const EXP_FLOOR := 10  # 第二個頭目
+const FESTIVAL_RECORD := "rec_festival"
+## 舊版音樂盒直接選的合成小曲 → 對應的唱片（讀舊存檔時送給玩家、沿用選擇）
+const OLD_TUNES := {"lullaby": "rec_lullaby", "campfire": "rec_campfire", "raindrop": "rec_raindrop"}
+## 取得方式的說明（畫面用 tr 翻譯）
+const SOURCE_TEXT := {
+	"default": "一開始就有",
+	"shop": "在商店用金幣買",
+	"fish": "釣魚偶爾會釣到（稀有獎勵）",
+	"expedition": "森林探險爬到第 10 層",
+	"festival": "完成一次季節祭典的全部關卡",
+}
+
+
+static func all() -> Array:
+	return Products.RECORDS
+
+
+static func find(id: String) -> Dictionary:
+	for r in Products.RECORDS:
+		if String(r["id"]) == id:
+			return r
+	return {}
+
+
+static func has(store, id: String) -> bool:
+	return not find(id).is_empty() and Products.owns(store, id)
+
+
+## 擁有的唱片（依目錄順序）
+static func owned(store) -> Array:
+	var out := []
+	for r in Products.RECORDS:
+		if Products.owns(store, String(r["id"])):
+			out.append(String(r["id"]))
+	return out
+
+
+static func rarity(id: String) -> int:
+	return int(find(id).get("rarity", 0))
+
+
+static func tune_of(id: String) -> String:
+	return String(find(id).get("tune", ""))
+
+
+static func source_of(id: String) -> String:
+	return String(SOURCE_TEXT.get(String(find(id).get("src", "")), ""))
+
+
+## 送一張唱片（釣魚、探險、祭典）；已經有就回傳 false。新拿到的記進 records_new，音樂盒裡會標「新」
+static func give(store, id: String) -> bool:
+	if find(id).is_empty() or not Products.give(store, id):
+		return false
+	var sh: Dictionary = Products.shop(store)
+	if not sh.get("records_new") is Array:
+		sh["records_new"] = []
+	if not id in sh["records_new"]:
+		sh["records_new"].append(id)
+	return true
+
+
+static func is_new(store, id: String) -> bool:
+	var nl = Products.shop(store).get("records_new", [])
+	return nl is Array and id in nl
+
+
+## 音樂盒看過了：清掉「新」標記
+static func clear_new(store) -> void:
+	Products.shop(store)["records_new"] = []
+
+
+## 目前音樂盒放的唱片（沒選或不再擁有 → ""）
+static func current(store) -> String:
+	var id := String(store.data["settings"].get("music_track", ""))
+	return id if has(store, id) else ""
+
+
+## 選唱片（"" = 原本的音樂）；沒擁有的不能選
+static func select(store, id: String) -> bool:
+	if id != "" and not has(store, id):
+		return false
+	store.data["settings"]["music_track"] = id
+	return true
+
+
+## 釣魚的稀有獎勵裡還能抽到的唱片
+static func fish_pool(store) -> Array:
+	var out := []
+	for r in Products.RECORDS:
+		if String(r["src"]) == "fish" and not Products.owns(store, String(r["id"])):
+			out.append(String(r["id"]))
+	return out
+
+
+## 檢查達成條件就送的唱片（目前是森林探險的層數）。回傳這次新送的 id
+static func sync(store) -> Array:
+	var got := []
+	var ex = store.data.get("expedition", {})
+	if ex is Dictionary and int(ex.get("best", 0)) >= EXP_FLOOR:
+		for r in Products.RECORDS:
+			if String(r["src"]) == "expedition" and give(store, String(r["id"])):
+				got.append(String(r["id"]))
+	return got
+
+
+## 讀舊存檔：舊版音樂盒選的是 mp3（menu/game/daily）→ 回到原本的音樂；選的是合成小曲 → 送那張唱片並沿用
+static func migrate(store) -> void:
+	var t := String(store.data["settings"].get("music_track", ""))
+	if t == "" or not find(t).is_empty():
+		return
+	if OLD_TUNES.has(t):
+		Products.give(store, String(OLD_TUNES[t]))
+		store.data["settings"]["music_track"] = String(OLD_TUNES[t])
+	else:
+		store.data["settings"]["music_track"] = ""

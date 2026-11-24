@@ -1,6 +1,6 @@
 extends Control
 const AADraw = preload("res://scripts/ui/aa_draw.gd")
-## 物品小圖示（2026-11-23，程式繪製）：背包素材、標本、手作禮物、魚餌、釣到的魚、音色。
+## 物品小圖示（2026-11-23，程式繪製）：背包素材、標本、手作禮物、魚餌、釣到的魚、音色、唱片（rec_*，2026-11-24）。
 ## 家具和寵物用 CabinView 的單件預覽；make() 會自動挑對的畫法。locked = true 時畫成灰色剪影（圖鑑裡還沒拿到）。
 
 const Ui = preload("res://scripts/ui/ui.gd")
@@ -68,7 +68,7 @@ static func got_row(ids: Array) -> Control:
 ## 回傳一個畫好這件物品的 Control（px = 邊長）
 static func make(item_id: String, px: float, is_locked: bool = false) -> Control:
 	var c: Control
-	if item_id in DRAWN:
+	if item_id in DRAWN or item_id.begins_with("rec_"):
 		var ic: Control = load("res://scripts/ui/item_icon.gd").new()
 		ic.id = item_id
 		ic.locked = is_locked
@@ -98,6 +98,9 @@ func _draw() -> void:
 	var c := size * 0.5
 	var u := minf(size.x, size.y)
 	var line := Color(0.29, 0.2, 0.13, 0.35 if locked else 0.85)
+	if id.begins_with("rec_"):
+		_record(c, u, line)
+		return
 	match id:
 		"resin":  # 琥珀色的松脂滴
 			# 下半圓＋往上收尖的水滴
@@ -184,6 +187,23 @@ func _draw() -> void:
 			draw_line(c + Vector2(-u * 0.08, -u * 0.3), c + Vector2(u * 0.22, -u * 0.36), col, u * 0.1, true)
 			draw_circle(c + Vector2(-u * 0.16, u * 0.22), u * 0.1, col, true, -1.0, true)
 			draw_circle(c + Vector2(u * 0.14, u * 0.14), u * 0.1, col, true, -1.0, true)
+
+
+## 唱片：黑膠＋溝紋＋中間的彩色標籤（顏色在 products.gd 的 RECORDS）、反光
+func _record(c: Vector2, u: float, line: Color) -> void:
+	var p: Dictionary = load("res://scripts/core/products.gd").find(id)
+	var r := u * 0.42
+	draw_circle(c, r, Color("#b9ad9a") if locked else Color("#2e2a2b"), true, -1.0, true)
+	for k in 3:
+		draw_arc(c, r * (0.55 + k * 0.13), 0, TAU, 32, Color(1, 1, 1, 0.08 if locked else 0.13), 1.5, true)
+	draw_arc(c, r * 0.9, -2.4, -1.5, 12, Color(1, 1, 1, 0.25 if locked else 0.4), u * 0.035, true)  # 反光
+	draw_arc(c, r * 0.9, 0.7, 1.6, 12, Color(1, 1, 1, 0.12 if locked else 0.22), u * 0.03, true)
+	draw_circle(c, r * 0.4, _col(String(p.get("col", "#e07ba0"))), true, -1.0, true)
+	draw_arc(c, r * 0.4, 0, TAU, 24, Color(0, 0, 0, 0.25), 1.5, true)
+	draw_circle(c, r * 0.08, Ui.BG2 if locked else Color("#f3e6cf"), true, -1.0, true)
+	draw_arc(c, r, 0, TAU, 40, line, 2.0, true)
+	if not locked and int(p.get("rarity", 0)) >= 2:  # 珍貴、傳說：標籤上的小星星
+		_star4(c + Vector2(r * 0.72, -r * 0.72), u * 0.08, Color("#fff3b0"))
 
 
 ## 側面的魚（w = 全長）

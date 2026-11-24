@@ -43,6 +43,7 @@ static func setup_view(v: Control, cabin: Array, shop: Dictionary, area: String)
 	v.sets = shop.get("sets", [])
 	v.frame_style = String(shop.get("frame", "frame_wood"))
 	v.music_on = bool(SaveData.store.data["settings"].get("music", true))
+	v.musicbox_tap = area == "in"  # 自己的屋內：點音樂盒選唱片（朋友的小屋另外關掉）
 	v.people = [my_look()]  # 玩家自己
 	if bool(SaveData.store.data["settings"].get("seasons", true)):
 		v.season = Seasons.season_of(SaveData.today())
@@ -432,19 +433,10 @@ func _after_pass(ok: bool) -> void:
 
 # ---------- 音樂盒 ----------
 
+## 2026-11-24：改成選唱片（scripts/ui/record_box.gd）；小木屋裡直接點音樂盒也會開
 func show_music() -> void:
 	_close()
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
-	var cur := String(SaveData.store.data["settings"].get("music_track", ""))
-	for tid in Sfx.TRACKS:
-		var b := Ui.button(tr(Sfx.TRACK_NAMES[tid]), Vector2(250, 70), Ui.ACCENT if tid == cur else Ui.PANEL)
-		b.add_theme_font_size_override("font_size", 20)
-		b.pressed.connect(func(): Sfx.set_track(tid); show_music())
-		grid.add_child(b)
-	_dlg = Ui.overlay(m, tr("音樂盒"), tr("選一首當背景音樂（每個畫面都播這首）"), Ui.ACCENT, [[tr("關閉"), _close]], grid)
+	load("res://scripts/ui/record_box.gd").new(m).open()
 
 
 # ---------- 釣魚 ----------
@@ -557,6 +549,7 @@ func show_visit(d: Dictionary, area: String) -> void:
 	room.clip_contents = true
 	setup_view(room, d["cabin"], {"theme": d["theme"], "pets": d["pets"], "sets": d["sets"], "frame": d["frame"]}, area)
 	room.people = [d.get("look", {})]  # 朋友的小屋裡走動的是朋友
+	room.musicbox_tap = false  # 朋友的音樂盒不能換自己的唱片
 	room.frame_rows = APictures.PICTURES[0]["rows"]
 	var frame := PanelContainer.new()
 	var fs := Ui.card_style(Ui.WOOD_DARK, 20)

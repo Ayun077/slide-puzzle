@@ -7,6 +7,7 @@ extends RefCounted
 const LEVELS := 5
 const TOKENS_PER := 3
 const XP_FESTIVAL := 40
+const Records = preload("res://scripts/core/records.gd")
 
 ## start / end：月-日（含）
 const FESTIVALS := [
@@ -65,13 +66,15 @@ static func state(store, fest: Dictionary) -> Dictionary:
 	return st
 
 
-## 過了第 k 張祭典關卡：第一次給祭典章，回傳拿到幾枚
+## 過了第 k 張祭典關卡：第一次給祭典章，回傳拿到幾枚。全部關卡都過了送傳說唱片「祭典之夜」（2026-11-24，已經有就不送）
 static func clear(store, fest: Dictionary, k: int) -> int:
 	var st := state(store, fest)
 	if k in st["cleared"]:
 		return 0
 	st["cleared"].append(k)
 	st["tokens"] = int(st["tokens"]) + TOKENS_PER
+	if st["cleared"].size() >= LEVELS:
+		Records.give(store, Records.FESTIVAL_RECORD)
 	return TOKENS_PER
 
 
