@@ -182,12 +182,17 @@ func play_music(name: String) -> void:
 		_music.stop()
 		return
 	# 音樂盒放了唱片：主頁與小木屋（主選單的 "menu"）改播那張；關卡裡照舊（2026-11-24）
-	if name == "menu":
-		var tune := Records.tune_of(Records.current(SaveData.store))
-		if tune != "":
-			name = tune
+	# 唱片有正式音樂檔就播檔案，還沒有就播合成小曲
+	var rec := Records.current(SaveData.store) if name == "menu" else ""
+	if rec != "":
+		name = rec if Records.music_file(rec) != "" else Records.tune_of(rec)
 	_preview_id += 1
 	if _music.playing and _music.get_meta("track", "") == name:
+		return
+	if rec != "" and name == rec:
+		_music.stream = _file_stream(Records.music_file(rec))
+		_music.set_meta("track", name)
+		_music.play()
 		return
 	if name in TUNES:
 		_music.stream = _tune(name)
@@ -198,12 +203,23 @@ func play_music(name: String) -> void:
 	if not FileAccess.file_exists(path):
 		_music.stop()
 		return
-	var s := AudioStreamMP3.new()
-	s.data = FileAccess.get_file_as_bytes(path)
-	s.loop = true
-	_music.stream = s
+	_music.stream = _file_stream(path)
 	_music.set_meta("track", name)
 	_music.play()
+
+
+## 讀原始音樂檔（.mp3.bin / .ogg.bin），設成循環播放
+func _file_stream(path: String) -> AudioStream:
+	var bytes := FileAccess.get_file_as_bytes(path)
+	if path.ends_with(".ogg.bin"):
+		var o := AudioStreamOggVorbis.load_from_buffer(bytes)
+		if o:
+			o.loop = true
+		return o
+	var s := AudioStreamMP3.new()
+	s.data = bytes
+	s.loop = true
+	return s
 
 
 ## 設定變更後重新套用（關掉音樂就停、打開就接著播）
@@ -305,13 +321,15 @@ func restart_music() -> void:
 var _preview_id := 0
 
 
-## 試聽一首小曲（商店、音樂盒還沒拿到的唱片）：先播 secs 秒，之後換回原本該播的音樂
-func preview_tune(tune: String, secs: float = 12.0) -> void:
-	if not TUNES.has(tune):
+## 試聽唱片（商店、音樂盒還沒拿到的唱片）：有音樂檔播檔案、沒有播合成小曲；先播 secs 秒，之後換回原本該播的音樂
+func preview_record(id: String, secs: float = 12.0) -> void:
+	var file := Records.music_file(id)
+	var tune := Records.tune_of(id)
+	if file == "" and not TUNES.has(tune):
 		return
 	_preview_id += 1
 	var my := _preview_id
-	_music.stream = _tune(tune)
+	_music.stream = _file_stream(file) if file != "" else _tune(tune)
 	_music.set_meta("track", "preview")
 	_music.play()
 	get_tree().create_timer(secs).timeout.connect(func():

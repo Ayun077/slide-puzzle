@@ -333,7 +333,7 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 		rv.add_child(ItemIcon.framed(id, 84, int(p["rarity"])))
 		var sb := Ui.button(tr("▶ 試聽"), Vector2(120, 90), Color("#fbe0ea"))
 		sb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		sb.pressed.connect(func(): Sfx.preview_tune(String(p["tune"])))
+		sb.pressed.connect(func(): Sfx.preview_record(id))
 		rv.add_child(sb)
 		frame.add_child(rv)
 	else:

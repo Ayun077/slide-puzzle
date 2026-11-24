@@ -1,0 +1,61 @@
+# 唱片音樂：Google Flow Music 生成提示詞與匯入步驟
+
+小木屋音樂盒的 5 張唱片（`scripts/core/products.gd` 的 `RECORDS`）要換成用 Google Flow Music 產生的正式音樂。
+**請用開發者自己的 Google 帳號在 Flow Music 操作、下載**（https://www.flowmusic.app/）。
+
+遊戲會優先播 `audio/music/<唱片 id>.mp3.bin`（或 `.ogg.bin`）；檔案還沒放進來時，自動改播 `scripts/autoload/Sfx.gd` 的程式合成小曲，
+所以可以一張一張慢慢補，不會壞掉。
+
+## 檔名對照表
+
+| 唱片 | id | 稀有度 | 取得方式 | 放這個檔名 | 目前的合成小曲 |
+|---|---|---|---|---|---|
+| 木屋搖籃曲 | `rec_lullaby` | 一般 | 一開始就有 | `audio/music/rec_lullaby.mp3.bin` | lullaby（八音盒，84 BPM） |
+| 營火之歌 | `rec_campfire` | 稀有 | 商店 2,000 金幣 | `audio/music/rec_campfire.mp3.bin` | campfire（拇指琴，104 BPM） |
+| 雨滴 | `rec_raindrop` | 稀有 | 釣魚的稀有獎勵 | `audio/music/rec_raindrop.mp3.bin` | raindrop（手搖鈴，72 BPM） |
+| 山頂的風 | `rec_summit` | 珍貴 | 森林探險爬到第 10 層 | `audio/music/rec_summit.mp3.bin` | summit（木琴，96 BPM） |
+| 祭典之夜 | `rec_festival` | 傳說 | 完成一次季節祭典的全部關卡 | `audio/music/rec_festival.mp3.bin` | festival（拇指琴，132 BPM） |
+
+## 共同要求（每首提示詞都已經寫進去）
+
+- 純演奏、沒有人聲；和現有主畫面音樂同一套「溫暖手作木頭玩具」的音色，放在一起不突兀
+- 長度約 60～90 秒，**可以無縫循環**：開頭沒有前奏、結尾不要淡出或收尾和弦，頭尾的能量一致
+- 大調、輕鬆、手機喇叭小聲播也聽得清楚；稀有度越高，編曲越豐富、越有記憶點
+- 原創旋律，不要模仿任何現有歌曲
+
+## 提示詞
+
+可以開一個新的 session（例如「Cabin Music Box Records」），依序貼上。每首可以多產生幾個版本，挑最好聽、頭尾接得最順的那個。
+
+1. **木屋搖籃曲 `rec_lullaby`（一般）**
+
+   > Create an instrumental lullaby for a music box in a cozy wooden cabin, for a casual puzzle mobile game. A tiny wind-up music box (celesta-like comb) playing a simple, gentle original melody, with soft felt piano and a warm pad underneath. Sleepy, tender and calm, 84 BPM, major key, about 60–75 seconds, no vocals, no drums. Designed to loop seamlessly: same soft energy at the start and the end, no intro, no fade-out, no final cadence.
+
+2. **營火之歌 `rec_campfire`（稀有）**
+
+   > Create an instrumental campfire song for a cozy casual puzzle mobile game: friends sitting around a campfire outside a wooden cabin at dusk. Kalimba carrying an original folk-like melody, warm acoustic guitar strumming, soft upright bass, light shaker and gentle hand claps, a hint of crackling-fire warmth. Friendly and relaxed, 104 BPM, major key, about 75–90 seconds, no vocals. Designed to loop seamlessly: no intro, no fade-out, same energy at the start and end.
+
+3. **雨滴 `rec_raindrop`（稀有）**
+
+   > Create an instrumental rainy-afternoon track for a cozy casual puzzle mobile game: listening to raindrops on the window of a wooden cabin with a cup of tea. Handbells and glockenspiel playing a sparse, dripping original melody like raindrops, soft felt piano chords, warm low pad, very light brushed percussion. Peaceful, slightly dreamy but still bright, 72 BPM, major key, about 75–90 seconds, no vocals, no rain sound effects. Designed to loop seamlessly: no intro, no fade-out, same energy at the start and end.
+
+4. **山頂的風 `rec_summit`（珍貴）**
+
+   > Create an instrumental adventure track for a cozy casual puzzle mobile game: reaching the windy summit after climbing a forest mountain. Marimba and plucked strings playing an uplifting original melody, wooden flute or recorder answering it, acoustic guitar, warm strings swelling gently, soft taiko-like low drum and shaker. Hopeful and open, a little epic but still cozy and handmade, 96 BPM, major key, about 75–90 seconds, no vocals. Designed to loop seamlessly: no intro, no fade-out, same energy at the start and end.
+
+5. **祭典之夜 `rec_festival`（傳說）**
+
+   > Create an instrumental festival-night track for a cozy casual puzzle mobile game: a lively seasonal village festival with paper lanterns, food stalls and small fireworks. Kalimba and marimba playing a catchy, bouncy original melody, accordion or melodica, plucked ukulele, festive small hand drums, woodblock, tambourine and claps, bright bells on the accents. Joyful and celebratory, the most special and memorable track of the set, 132 BPM, major key, about 75–90 seconds, no vocals. Designed to loop seamlessly: no intro, no fade-out, same energy at the start and end.
+
+## 匯入步驟
+
+1. 在 Flow Music 點 Download → **MP3**（和現有三首一樣；不需要轉檔）。
+2. 依上面的對照表改檔名，**副檔名要加 `.bin`**，例如 `rec_campfire.mp3.bin`，放進 `audio/music/`。
+   - 加 `.bin` 是為了讓 Godot 不匯入、遊戲直接讀原始 MP3；不加的話 Godot 會把它匯入成資源，遊戲讀不到。
+   - 如果拿到的是 OGG，就改成 `rec_campfire.ogg.bin`，一樣可以。同一張唱片兩種都放時，MP3 優先。
+3. **循環設定不用調**：程式讀檔時會自動設成循環播放（`Sfx._file_stream`）。
+   如果聽起來頭尾接得不順（例如結尾有淡出或一段靜音），請回 Flow Music 重新產生，或用 Audacity 等工具把頭尾的靜音、淡出剪掉再匯出 MP3。
+4. **匯出設定不用調**：`export_presets.cfg` 的 `include_filter` 已經包含 `audio/music/*.bin`，APK 會自動帶進去。
+   每首 MP3 約 2～3.5 MB，五首大約讓 APK 多 10～15 MB；想省空間可以在剪輯工具裡用 128 kbps 重新匯出。
+5. 在 `docs/assets/MUSIC.md` 的表格補上每首的檔名、Flow Music 曲名、session 連結和下載日期（來源紀錄）。
+6. 打開遊戲 → 小木屋 → 點音樂盒 → 放這張唱片，確認主頁和小木屋播的是新音樂；商店的「試聽」也會播檔案。

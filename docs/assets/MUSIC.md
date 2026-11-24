@@ -20,6 +20,11 @@
 2. 遊戲中：Next, please create a second instrumental track for the in-game puzzle screen: calm and unobtrusive so players can concentrate. Same warm handmade wooden-toy palette (soft felt piano, kalimba, light marimba, warm pad, very soft brushed percussion), 80 BPM, major key, about 2 minutes, no vocals, seamless loop with no intro or ending.
 3. 每日挑戰：Now a third instrumental track for the Daily Challenge screen: a bit more upbeat and focused, playful and lightly adventurous, same warm handmade wooden-toy palette (marimba, felt piano, plucked ukulele, woodblock and soft kick), 110 BPM, major key, about 90 seconds, no vocals, seamless loop with no intro or ending.
 
+## 唱片（小木屋音樂盒，2026-11-24）
+
+五張唱片的正式音樂預計也用 Flow Music 產生，提示詞、檔名對照與匯入步驟見 `docs/music_prompts.md`。
+還沒放檔案的唱片播 `scripts/autoload/Sfx.gd` 程式合成的原創小曲。放進檔案後，請在上面的表格補上來源紀錄。
+
 ## 其他音效
 
 按鈕、點擊、滑出、推動、撞牆、三消、過關、失敗音效全部由 `scripts/autoload/Sfx.gd` 程式即時合成，沒有外部素材。

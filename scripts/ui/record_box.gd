@@ -102,7 +102,7 @@ func _row(id: String, playing: bool) -> Control:
 		b.pressed.connect(_pick.bind(id))
 	else:
 		b = Ui.button(tr("試聽"), Vector2(130, 60), Ui.PANEL)
-		b.pressed.connect(func(): Sfx.preview_tune(Records.tune_of(id)))
+		b.pressed.connect(func(): Sfx.preview_record(id))
 	b.add_theme_font_size_override("font_size", 20)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(b)

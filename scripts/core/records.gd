@@ -12,6 +12,11 @@ const Products = preload("res://scripts/core/products.gd")
 
 const EXP_FLOOR := 10  # 第二個頭目
 const FESTIVAL_RECORD := "rec_festival"
+## 唱片的正式音樂（2026-11-24：開發者用 Google Flow Music 產生，提示詞見 docs/music_prompts.md）。
+## 放在 res://audio/music/<唱片 id>.mp3.bin（或 .ogg.bin）；檔案還沒放進來時播程式合成的小曲（tune）。
+## 副檔名 .bin 讓 Godot 不匯入、直接讀原始檔，匯出設定的 include_filter 已經包含 audio/music/*.bin。
+const MUSIC_DIR := "res://audio/music/"
+const MUSIC_EXTS := [".mp3.bin", ".ogg.bin"]
 ## 舊版音樂盒直接選的合成小曲 → 對應的唱片（讀舊存檔時送給玩家、沿用選擇）
 const OLD_TUNES := {"lullaby": "rec_lullaby", "campfire": "rec_campfire", "raindrop": "rec_raindrop"}
 ## 取得方式的說明（畫面用 tr 翻譯）
@@ -54,6 +59,24 @@ static func rarity(id: String) -> int:
 
 static func tune_of(id: String) -> String:
 	return String(find(id).get("tune", ""))
+
+
+## 這張唱片可以放音樂檔的路徑（依優先順序）
+static func music_paths(id: String) -> Array:
+	var out := []
+	for ext in MUSIC_EXTS:
+		out.append(MUSIC_DIR + id + String(ext))
+	return out
+
+
+## 已經放進專案的音樂檔（沒有 → ""，改播合成小曲）
+static func music_file(id: String) -> String:
+	if find(id).is_empty():
+		return ""
+	for p in music_paths(id):
+		if FileAccess.file_exists(String(p)):
+			return String(p)
+	return ""
 
 
 static func source_of(id: String) -> String:

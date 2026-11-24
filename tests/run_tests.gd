@@ -1586,3 +1586,12 @@ func _test_records() -> void:
 	check(s4.from_json(JSON.stringify(old)) and REC.has(s4, "rec_lullaby") and REC.has(s4, "rec_campfire") and REC.current(s4) == "rec_campfire", "舊存檔選的營火之歌換成唱片")
 	old["settings"]["music_track"] = "game"
 	check(s4.from_json(JSON.stringify(old)) and REC.current(s4) == "" and String(s4.data["settings"]["music_track"]) == "", "舊存檔選 mp3 曲目的回到原本的音樂")
+	# 正式音樂檔（Flow Music）：有檔案播檔案，沒有就播合成小曲
+	var files_ok := true
+	for r in REC.all():
+		var rid := String(r["id"])
+		var paths: Array = REC.music_paths(rid)
+		var mf := REC.music_file(rid)
+		files_ok = files_ok and paths.size() == 2 and String(paths[0]) == "res://audio/music/%s.mp3.bin" % rid
+		files_ok = files_ok and (mf == "" or (mf in paths and FileAccess.file_exists(mf)))
+	check(files_ok and REC.music_file("rec_nothing") == "", "唱片音樂檔路徑：audio/music/<唱片id>.mp3.bin（沒放檔案就用合成小曲）")
