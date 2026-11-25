@@ -12,8 +12,6 @@ const WOOD := Color("#a8703f")
 const WOOD_DARK := Color("#7a4f2e")
 const PAPER := Color("#f6e7c8")
 const CREAM := Color("#fff4dc")
-const LOGO_COLS := ["#e8735a", "#f5c84c", "#4fa89b", "#8e7cc3", "#6baed6", "#e8735a", "#8dbf5a"]
-const LOGO_JIT := [0, -1, 1, 0]
 const ICONS := ["coin", "star", "gear", "blocks", "tower", "book", "house", "trophy", "bag"]
 ## 2026-11-25：手點的 16×16 圖示（開發者：「有些物品還是沒有像素化」）——道具（提示燈泡、撤銷、暫存 +1）、免廣告、
 ## 愛心、推動、鉛筆、小日曆、留言板貼紙（花、葉子、腳印、杯子）。字元對應 pal 的顏色，外框在 icon() 自動描
@@ -573,69 +571,3 @@ static func draw_calendar(ci: CanvasItem, r: Rect2, month: String, day: String) 
 	var f := Ui.font()
 	ci.draw_string(f, Vector2(p.x, p.y + 7.4 * s), month, HORIZONTAL_ALIGNMENT_CENTER, sz.x, int(s * 4.6), CREAM)
 	ci.draw_string(f, Vector2(p.x, p.y + 22.5 * s), day, HORIZONTAL_ALIGNMENT_CENTER, sz.x, maxi(12, roundi(s * 11.0 / 12.0) * 12), INK)
-
-
-# ================= 標誌：每個字一顆像素方塊 =================
-
-## 中文、日文才用方塊標誌（每個字一顆）；英文字太多放不下，回傳 null 用原本的標誌
-static func logo(text: String) -> Control:
-	var chars: Array[String] = []
-	for ch in text:
-		if ch == " ":
-			continue
-		if ch.unicode_at(0) < 0x2E80:
-			return null
-		chars.append(ch)
-	var c := Control.new()
-	c.custom_minimum_size = Vector2(0, 104)
-	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	c.draw.connect(func() -> void: _draw_logo(c, chars))
-	c.resized.connect(c.queue_redraw)
-	return c
-
-
-static func _draw_logo(c: Control, chars: Array[String]) -> void:
-	var n := chars.size()
-	if n == 0:
-		return
-	var cells := 18
-	var s := clampi(int(floorf(c.size.x / float(n * (cells + 1)))), 2, 4)
-	var bw := float(cells * s)
-	var gap := float(s)
-	var total := n * bw + (n - 1) * gap
-	var x0 := floorf((c.size.x - total) * 0.5 / s) * s
-	var y0 := floorf((c.size.y - bw) * 0.5 / s) * s
-	var f := Ui.font()
-	var fs := maxi(12, int(bw * 0.56 / 12.0) * 12)  # 像素字型 12 的倍數最清楚
-	for i in n:
-		var col := Color(String(LOGO_COLS[i % LOGO_COLS.size()]))
-		var p := Vector2(x0 + i * (bw + gap), y0 + int(LOGO_JIT[i % LOGO_JIT.size()]) * s)
-		_draw_block(c, p, cells, s, col)
-		var face_h := float((cells - 3) * s)
-		var base := Vector2(p.x, p.y + face_h * 0.5 + fs * 0.36)
-		c.draw_string_outline(f, base, chars[i], HORIZONTAL_ALIGNMENT_CENTER, bw, fs, s * 2, INK)
-		c.draw_string(f, base, chars[i], HORIZONTAL_ALIGNMENT_CENTER, bw, fs, CREAM)
-
-
-static func _draw_block(ci: CanvasItem, p: Vector2, cells: int, s: int, col: Color) -> void:
-	var depth := 3
-	var light := col.lightened(0.25)
-	var dark := col.darkened(0.15)
-	var side := col.darkened(0.38)
-	for y in cells:
-		for x in cells:
-			if not _inside(x, y, cells, cells):
-				continue
-			var cc := col
-			var edge := not _inside(x - 1, y, cells, cells) or not _inside(x + 1, y, cells, cells) or not _inside(x, y - 1, cells, cells) or not _inside(x, y + 1, cells, cells)
-			if edge:
-				cc = INK
-			elif y >= cells - 1 - depth:
-				cc = side
-			elif (x == 2 and y <= 4 and y >= 2) or (y == 2 and x <= 4 and x >= 2):
-				cc = Color("#fffaf0")
-			elif y == 1 or x == 1:
-				cc = light
-			elif x == cells - 2 or y == cells - 2 - depth:
-				cc = dark
-			ci.draw_rect(Rect2(p.x + x * s, p.y + y * s, s, s), cc)

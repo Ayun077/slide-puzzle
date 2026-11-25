@@ -201,9 +201,8 @@ func _fit_now(b: Button) -> void:
 		b.set_meta("base_fs", b.get_theme_font_size("font_size"))
 	var sb := b.get_theme_stylebox("normal")
 	var room := b.size.x - sb.get_margin(SIDE_LEFT) - sb.get_margin(SIDE_RIGHT) - 4.0
-	var f := b.get_theme_font("font")
 	var fs: int = int(b.get_meta("base_fs"))
-	while fs > 14 and f.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
+	while fs > 14 and Ui.font_at(b, fs).get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
 		fs -= 2
 	if fs != b.get_theme_font_size("font_size"):
 		b.add_theme_font_size_override("font_size", fs)

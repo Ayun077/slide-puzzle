@@ -884,6 +884,10 @@ func _calendar(today: String) -> Control:
 
 
 func _start_daily() -> void:
+	# 停在每日頁面時跨過 UTC 午夜（台灣早上 8 點）：快取是昨天的，改回頁面走背景產生，不在主執行緒卡住
+	if Session.daily_cache.get("date", "") != Dates.today_utc():
+		show_daily()
+		return
 	var lv := _today_level()
 	if lv.is_empty():
 		return
@@ -1136,48 +1140,6 @@ var _store_page
 func show_store() -> void:
 	_store_page = StorePage.new(self)
 	_store_page.show()
-
-
-## 遊戲標誌：方塊森林（英文 Block Forest、日文 ブロックの森；2026-11-23 由「溜溜方塊／Slidebit」改名），每個字一個方塊顏色＋深色外框（RichTextLabel 逐字上色）
-func _logo() -> Control:
-	var cols := ["#e8735a", "#e8b84a", "#4fa89b", "#8e7cc3", "#6baed6", "#e8735a", "#8dbf5a", "#e89ab8", "#e8b84a"]
-	var text := tr("方塊森林")
-	if PixelUi.on():
-		var pl: Control = PixelUi.logo(text)  # 像素介面：每個字一顆像素方塊
-		if pl:
-			return pl
-	var bb := "[center]"
-	var k := 0
-	for ch in text:
-		if ch == " ":
-			bb += " "
-			continue
-		bb += "[color=%s]%s[/color]" % [cols[k % cols.size()], ch]
-		k += 1
-	bb += "[/center]"
-	var r := RichTextLabel.new()
-	r.bbcode_enabled = true
-	r.fit_content = true
-	r.scroll_active = false
-	r.autowrap_mode = TextServer.AUTOWRAP_OFF
-	# 字數多（日文 7 個字）時縮小，避免把設定按鈕擠出畫面
-	var wide := 0.0
-	for ch in text:
-		wide += 1.0 if ch.unicode_at(0) > 0x2E80 else 0.55
-	# 標誌兩邊各留 150（金幣、設定），中間約 330 寬：日文 7 個字也放得下（2026-11-23 修日文主頁沒對齊）
-	r.add_theme_font_size_override("normal_font_size", int(clampf(320.0 / maxf(wide, 1.0), 34.0, 72.0)))
-	r.add_theme_constant_override("outline_size", 10)
-	r.add_theme_color_override("font_outline_color", Ui.TEXT)
-	r.add_theme_constant_override("shadow_offset_y", 5)
-	r.add_theme_constant_override("shadow_offset_x", 0)
-	r.add_theme_color_override("font_shadow_color", Color(0.29, 0.2, 0.12, 0.35))
-	# 中文、日文介面在標誌下方加上英文名 Block Forest
-	if text != "Block Forest":
-		bb += "\n[center][font_size=26][color=#8a7255]Block Forest[/color][/font_size][/center]"
-	r.text = bb
-	r.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return r
 
 
 ## 每日挑戰大卡片：左邊日曆紙、右邊狀態；整張可以點

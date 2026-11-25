@@ -136,16 +136,36 @@ static func _pick_text_font(c: Control) -> void:
 	var size_key := "normal_font_size" if rich else "font_size"
 	var small := c.get_theme_font_size(size_key) < PIXEL_MIN
 	var keys: Array = ["normal_font", "bold_font"] if rich else ["font"]
-	for k in keys:
-		var has := c.has_theme_font_override(k) and c.get_theme_font(k) == body_font()
-		if small and not has and not c.has_theme_font_override(k):
-			c.add_theme_font_override(k, body_font())
-		elif not small and has:
+	# 用 meta 記住「這個覆寫是我們加的」：換語言後 body_font() 是新的字型物件，舊的覆寫也要換掉
+	# （2026-11-25 修：原本比對 == body_font()，換語言後認不出舊覆寫，小字一直留著前一個語言的字型）
+	var mine: bool = c.get_meta("_body_font", false)
+	if small and (mine or not c.has_theme_font_override(keys[0])):
+		for k in keys:
+			if not c.has_theme_font_override(k) or c.get_theme_font(k) != body_font():
+				c.add_theme_font_override(k, body_font())
+		c.set_meta("_body_font", true)
+	elif mine:
+		for k in keys:
 			c.remove_theme_font_override(k)
+		c.set_meta("_body_font", false)
+
+
+## 這個字級實際會用的字型：像素模式下小於 PIXEL_MIN 會換成內文字型（比像素字寬），量文字寬度要用這個
+static func font_at(c: Control, fs: int) -> Font:
+	if _tree_hooked and not (c.has_theme_font_override("font") and not c.get_meta("_body_font", false)):
+		return body_font() if fs < PIXEL_MIN else font()
+	return c.get_theme_font("font")
+
+
+static var _retired: Array[Font] = []
 
 
 ## 切換語言後重設字型（日文要換 JP 字型）
 static func reset_font() -> void:
+	# 舊字型先留著不釋放：畫面上還有文字排版快取指著舊字型，馬上釋放會噴 "fd is null"（換語言只會發生幾次，留著不占多少記憶體）
+	for f in [_font, _body_font]:
+		if f:
+			_retired.append(f)
 	_font = null
 	_body_font = null
 	if _theme:
@@ -299,7 +319,7 @@ static func center_group(box: Control, row: HBoxContainer, text_col: VBoxContain
 				l.clip_text = not fits)
 
 
-const FIT_SHRINK := 8
+const FIT_SHRINK := 10
 
 
 ## 一組標籤裡最寬的那行（字級各自縮小 shrink），量原本文字不受裁切影響
@@ -309,8 +329,8 @@ static func _group_text_width(text_col: VBoxContainer, shrink: int) -> float:
 		if l is Label:
 			if not l.has_meta("base_fs"):
 				l.set_meta("base_fs", l.get_theme_font_size("font_size"))
-			var f: Font = l.get_theme_font("font")
 			var fs: int = int(l.get_meta("base_fs")) - shrink
+			var f: Font = font_at(l, fs)
 			w = maxf(w, ceilf(f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x) + 2.0)
 	return w
 

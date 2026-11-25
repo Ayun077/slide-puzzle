@@ -270,13 +270,6 @@ static func degree_hz(d: int) -> float:
 	return 261.63 * pow(2.0, o + _MAJOR[k] / 12.0)
 
 
-## 合成一首小曲（第一次播放時算，之後快取）：旋律＋低八度的根音，循環播放
-func _tune(name: String) -> AudioStreamWAV:
-	if not _tune_cache.has(name):
-		_tune_cache[name] = _synth(name)
-	return _tune_cache[name]
-
-
 var _tune_jobs := {}  # 正在背景合成的小曲 → 合成好之後要呼叫的 Callable 清單
 
 

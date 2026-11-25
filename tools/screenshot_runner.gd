@@ -419,7 +419,7 @@ func _run_forest() -> void:
 	# 釣魚
 	menu.show_cabin("out")
 	await _frames(4)
-	menu.forest.start_fishing()
+	menu.forest._cast_with("")  # 直接拋竿（存檔有魚餌時 start_fishing 會先跳出選魚餌視窗）
 	await _frames(6)
 	await _shot("g1_fishing_wait")
 	var fg: Node = null
