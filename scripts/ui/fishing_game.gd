@@ -319,10 +319,10 @@ func _draw_scene() -> void:
 	c.draw_rect(Rect2(0, wy, w, h - wy), Color("#4f9fcf"))
 	for k in 10:
 		var x := fmod(k * 97.0 + _t * 12.0, w)
-		c.draw_line(Vector2(x, wy + 30 + (k % 4) * 50), Vector2(x + 24, wy + 30 + (k % 4) * 50), Color(1, 1, 1, 0.3), 2, true)
+		c.draw_line(Vector2(x, wy + 30 + (k % 4) * 50), Vector2(x + 24, wy + 30 + (k % 4) * 50), Color(1, 1, 1, 0.3), 2, false)
 	# 釣竿與線
 	var tip := Vector2(w * 0.25, h * 0.08)
-	c.draw_line(Vector2(0, h * 0.45), tip, Color("#6e4529"), 8, true)
+	c.draw_line(Vector2(0, h * 0.45), tip, Color("#6e4529"), 8, false)
 	var bob := Vector2(w * 0.6, wy + 40)
 	if _state == "wait":
 		bob.y += sin(_t * 3.0) * 4.0
@@ -331,13 +331,13 @@ func _draw_scene() -> void:
 	var hooked := _state == "done" and _caught != ""
 	if hooked:
 		bob = _hook_point(Vector2(w * 0.5, h * 0.55 + sin(_t * 4.0) * 4.0))  # 釣到了：線接在魚嘴（靴子、寶箱接在上緣）
-	c.draw_line(tip, bob, Color(1, 1, 1, 0.8), 2, true)
+	c.draw_line(tip, bob, Color(1, 1, 1, 0.8), 2, false)
 	if not hooked:
-		c.draw_circle(bob, 13, Color("#e5484d"), true, -1.0, true)
-		c.draw_circle(bob + Vector2(0, -6), 7, Color("#fffaf0"), true, -1.0, true)
+		c.draw_circle(bob, 13, Color("#e5484d"), true, -1.0, false)
+		c.draw_circle(bob + Vector2(0, -6), 7, Color("#fffaf0"), true, -1.0, false)
 	if _state == "bite":
 		for k in 3:
-			c.draw_arc(bob + Vector2(0, 10), 20 + k * 12 + fmod(_bite_t * 40.0, 12.0), PI * 1.1, PI * 1.9, 10, Color(1, 1, 1, 0.6), 2, true)
+			c.draw_arc(bob + Vector2(0, 10), 20 + k * 12 + fmod(_bite_t * 40.0, 12.0), PI * 1.1, PI * 1.9, 10, Color(1, 1, 1, 0.6), 2, false)
 	# 時機條
 	if _state == "reel":
 		var bar := Rect2(w * 0.08, h - 70, w * 0.84, 34)
@@ -346,7 +346,7 @@ func _draw_scene() -> void:
 		c.draw_rect(Rect2(bar.position.x + bar.size.x * z, bar.position.y, bar.size.x * float(_params["width"]), bar.size.y), Ui.GOOD)
 		c.draw_rect(bar, Ui.TEXT, false, 3)
 		var mx := bar.position.x + bar.size.x * _marker
-		c.draw_line(Vector2(mx, bar.position.y - 10), Vector2(mx, bar.end.y + 10), Ui.DANGER, 6, true)
+		c.draw_line(Vector2(mx, bar.position.y - 10), Vector2(mx, bar.end.y + 10), Ui.DANGER, 6, false)
 	# 釣到的東西
 	if _state == "done" and _caught != "":
 		_draw_catch(c, w, h)
@@ -371,7 +371,7 @@ func _draw_catch(c: Control, w: float, h: float) -> void:
 			c.draw_rect(Rect2(fc + Vector2(-8, -20), Vector2(16, 20)), Color("#f5c84c"))
 			for k in 6:
 				var a := _t * 2.0 + k
-				c.draw_circle(fc + Vector2(cos(a), sin(a)) * 80, 4, Color("#fff1a8"), true, -1.0, true)
+				c.draw_circle(fc + Vector2(cos(a), sin(a)) * 80, 4, Color("#fff1a8"), true, -1.0, false)
 		else:
 			var pts := PackedVector2Array()
 			for k in 24:
@@ -379,7 +379,7 @@ func _draw_catch(c: Control, w: float, h: float) -> void:
 				pts.append(fc + Vector2(cos(a) * 70, sin(a) * 34))
 			AADraw.poly(c,pts, col)
 			AADraw.poly(c,PackedVector2Array([fc + Vector2(60, 0), fc + Vector2(100, -32), fc + Vector2(100, 32)]), col)
-			c.draw_circle(fc + Vector2(-42, -8), 7, Color("#3a2a1a"), true, -1.0, true)
+			c.draw_circle(fc + Vector2(-42, -8), 7, Color("#3a2a1a"), true, -1.0, false)
 
 
 const PixelItems = preload("res://scripts/ui/pixel_items.gd")

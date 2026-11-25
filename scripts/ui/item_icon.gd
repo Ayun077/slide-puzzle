@@ -26,6 +26,7 @@ var locked := false
 ## 稀有度邊框的底框樣式（背包、市集、圖鑑、取得物品的畫面共用）
 static func rarity_style(r: int, locked: bool = false) -> StyleBoxFlat:
 	var fs := StyleBoxFlat.new()
+	fs.anti_aliasing = false  # 像素風：不要平滑邊緣
 	fs.bg_color = Ui.BG2 if locked else (Color("#fff4d6") if r >= 3 else Color("#f3e6cf"))
 	fs.set_corner_radius_all(14)
 	fs.set_border_width_all(3 + r)
@@ -127,25 +128,25 @@ func _draw() -> void:
 				pts.append(ctr + Vector2(cos(a), sin(a)) * r)
 			AADraw.poly(self,pts, _col("#e09a2c"))
 			pts.append(pts[0])
-			draw_polyline(pts, line, 2.0, true)
-			draw_circle(c + Vector2(-u * 0.09, 0), u * 0.06, Color(1, 1, 1, 0.5), true, -1.0, true)
+			draw_polyline(pts, line, 2.0, false)
+			draw_circle(c + Vector2(-u * 0.09, 0), u * 0.06, Color(1, 1, 1, 0.5), true, -1.0, false)
 		"spruce":  # 橫放的木頭，切面有年輪
 			draw_rect(Rect2(c + Vector2(-u * 0.36, -u * 0.17), Vector2(u * 0.56, u * 0.34)), _col("#a06a3c"))
 			draw_rect(Rect2(c + Vector2(-u * 0.36, -u * 0.17), Vector2(u * 0.56, u * 0.34)), line, false, 2.0)
-			draw_circle(c + Vector2(u * 0.2, 0), u * 0.19, _col("#e6c48e"), true, -1.0, true)
-			draw_arc(c + Vector2(u * 0.2, 0), u * 0.19, 0, TAU, 24, line, 2.0, true)
-			draw_arc(c + Vector2(u * 0.2, 0), u * 0.11, 0, TAU, 18, _col("#b9864f"), 2.0, true)
-			draw_circle(c + Vector2(u * 0.2, 0), u * 0.03, _col("#b9864f"), true, -1.0, true)
+			draw_circle(c + Vector2(u * 0.2, 0), u * 0.19, _col("#e6c48e"), true, -1.0, false)
+			draw_arc(c + Vector2(u * 0.2, 0), u * 0.19, 0, TAU, 24, line, 2.0, false)
+			draw_arc(c + Vector2(u * 0.2, 0), u * 0.11, 0, TAU, 18, _col("#b9864f"), 2.0, false)
+			draw_circle(c + Vector2(u * 0.2, 0), u * 0.03, _col("#b9864f"), true, -1.0, false)
 		"edelweiss":  # 白色星形小花＋黃色花心
-			draw_line(c + Vector2(0, u * 0.1), c + Vector2(0, u * 0.42), _col("#6f9a4a"), u * 0.05, true)
+			draw_line(c + Vector2(0, u * 0.1), c + Vector2(0, u * 0.42), _col("#6f9a4a"), u * 0.05, false)
 			for k in 6:
 				var a := TAU * k / 6.0 - PI / 2
 				var tip := c + Vector2(cos(a), sin(a)) * u * 0.32
 				var l := c + Vector2(cos(a - 0.5), sin(a - 0.5)) * u * 0.12
 				var r := c + Vector2(cos(a + 0.5), sin(a + 0.5)) * u * 0.12
 				AADraw.poly(self,PackedVector2Array([l, tip, r, c]), _col("#fbfaf2"))
-				draw_polyline(PackedVector2Array([l, tip, r]), line, 1.5, true)
-			draw_circle(c, u * 0.09, _col("#f2c94c"), true, -1.0, true)
+				draw_polyline(PackedVector2Array([l, tip, r]), line, 1.5, false)
+			draw_circle(c, u * 0.09, _col("#f2c94c"), true, -1.0, false)
 		"star_sand":  # 小玻璃瓶裝星砂
 			var body := Rect2(c + Vector2(-u * 0.2, -u * 0.12), Vector2(u * 0.4, u * 0.46))
 			draw_rect(body, _col("#dff0fb"))
@@ -164,24 +165,24 @@ func _draw() -> void:
 			_fish(c, u * 0.62, FISH_COL["goldfish" if id == "specimen_goldfish" else "salmon"], line)
 		"carved_bird":  # 木雕小鳥
 			draw_rect(Rect2(c + Vector2(-u * 0.3, u * 0.22), Vector2(u * 0.6, u * 0.1)), _col("#8b5a3c"))
-			draw_circle(c + Vector2(-u * 0.02, u * 0.04), u * 0.2, _col("#d9a56b"), true, -1.0, true)
-			draw_circle(c + Vector2(u * 0.16, -u * 0.14), u * 0.12, _col("#d9a56b"), true, -1.0, true)
+			draw_circle(c + Vector2(-u * 0.02, u * 0.04), u * 0.2, _col("#d9a56b"), true, -1.0, false)
+			draw_circle(c + Vector2(u * 0.16, -u * 0.14), u * 0.12, _col("#d9a56b"), true, -1.0, false)
 			AADraw.poly(self,PackedVector2Array([c + Vector2(-u * 0.18, -u * 0.02), c + Vector2(-u * 0.4, -u * 0.16), c + Vector2(-u * 0.22, u * 0.12)]), _col("#c48d55"))
 			AADraw.poly(self,PackedVector2Array([c + Vector2(u * 0.26, -u * 0.17), c + Vector2(u * 0.38, -u * 0.12), c + Vector2(u * 0.26, -u * 0.08)]), _col("#e8823a"))
-			draw_arc(c + Vector2(-u * 0.02, u * 0.04), u * 0.11, 0.3, 2.6, 10, _col("#a06a3c"), 2.0, true)
-			draw_circle(c + Vector2(u * 0.19, -u * 0.16), u * 0.025, line, true, -1.0, true)
+			draw_arc(c + Vector2(-u * 0.02, u * 0.04), u * 0.11, 0.3, 2.6, 10, _col("#a06a3c"), 2.0, false)
+			draw_circle(c + Vector2(u * 0.19, -u * 0.16), u * 0.025, line, true, -1.0, false)
 		"bait_common":  # 粉紅色蚯蚓
 			var pts := PackedVector2Array()
 			for k in 13:
 				var t := k / 12.0
 				pts.append(c + Vector2((t - 0.5) * u * 0.7, sin(t * TAU * 1.2) * u * 0.12))
-			draw_polyline(pts, _col("#d97a8a"), u * 0.13, true)
-			draw_circle(pts[12], u * 0.065, _col("#d97a8a"), true, -1.0, true)
-			draw_circle(pts[12] + Vector2(u * 0.015, -u * 0.02), u * 0.018, line, true, -1.0, true)
+			draw_polyline(pts, _col("#d97a8a"), u * 0.13, false)
+			draw_circle(pts[12], u * 0.065, _col("#d97a8a"), true, -1.0, false)
+			draw_circle(pts[12] + Vector2(u * 0.015, -u * 0.02), u * 0.018, line, true, -1.0, false)
 		"bait_rare", "bait_gold":  # 擬餌：魚形＋魚鉤
 			var col := "#5b8fd6" if id == "bait_rare" else "#f2b13a"
-			draw_arc(c + Vector2(u * 0.24, u * 0.12), u * 0.1, 0, PI, 12, line, 2.5, true)
-			draw_line(c + Vector2(u * 0.14, u * 0.12), c + Vector2(u * 0.14, -u * 0.02), line, 2.5, true)
+			draw_arc(c + Vector2(u * 0.24, u * 0.12), u * 0.1, 0, PI, 12, line, 2.5, false)
+			draw_line(c + Vector2(u * 0.14, u * 0.12), c + Vector2(u * 0.14, -u * 0.02), line, 2.5, false)
 			_fish(c + Vector2(-u * 0.06, -u * 0.04), u * 0.52, col, line)
 			if id == "bait_gold":
 				_star4(c + Vector2(-u * 0.3, -u * 0.28), u * 0.08, _col("#fff3b0"))
@@ -193,40 +194,40 @@ func _draw() -> void:
 				c + Vector2(u * 0.34, u * 0.16), c + Vector2(u * 0.34, u * 0.32), c + Vector2(-u * 0.14, u * 0.32)])
 			AADraw.poly(self,pts, _col("#6e4529"))
 			pts.append(pts[0])
-			draw_polyline(pts, line, 2.0, true)
-			draw_line(c + Vector2(-u * 0.14, -u * 0.26), c + Vector2(u * 0.1, -u * 0.26), _col("#8f6240"), u * 0.05, true)
+			draw_polyline(pts, line, 2.0, false)
+			draw_line(c + Vector2(-u * 0.14, -u * 0.26), c + Vector2(u * 0.1, -u * 0.26), _col("#8f6240"), u * 0.05, false)
 		"dish_skewer":  # 烤魚串：竹籤串兩條魚
-			draw_line(c + Vector2(0, -u * 0.42), c + Vector2(0, u * 0.42), _col("#c9a46b"), u * 0.05, true)
+			draw_line(c + Vector2(0, -u * 0.42), c + Vector2(0, u * 0.42), _col("#c9a46b"), u * 0.05, false)
 			_fish(c + Vector2(0, -u * 0.16), u * 0.5, "#d9a05a", line)
 			_fish(c + Vector2(u * 0.04, u * 0.16), u * 0.5, "#d9a05a", line)
 		"dish_smoked":  # 松脂燻魚：木板上的琥珀色魚＋一縷煙
 			draw_rect(Rect2(c + Vector2(-u * 0.42, u * 0.12), Vector2(u * 0.84, u * 0.16)), _col("#b07a45"))
 			_fish(c + Vector2(0, -u * 0.02), u * 0.62, "#d98a2c", line)
-			draw_arc(c + Vector2(u * 0.12, -u * 0.3), u * 0.08, PI * 0.5, PI * 1.5, 8, Color(0.85, 0.83, 0.8, 0.9), 2.0, true)
+			draw_arc(c + Vector2(u * 0.12, -u * 0.3), u * 0.08, PI * 0.5, PI * 1.5, 8, Color(0.85, 0.83, 0.8, 0.9), 2.0, false)
 		"dish_soup":  # 雪絨花魚湯：碗＋湯＋小白花
 			var bowl := PackedVector2Array()
 			for k in 13:
 				var a := PI * k / 12.0
 				bowl.append(c + Vector2(cos(a) * u * 0.38, sin(a) * u * 0.32))
 			AADraw.poly(self, bowl, _col("#e9dcc4"))
-			draw_line(c + Vector2(-u * 0.36, 0), c + Vector2(u * 0.36, 0), _col("#f2c46a"), u * 0.06, true)
+			draw_line(c + Vector2(-u * 0.36, 0), c + Vector2(u * 0.36, 0), _col("#f2c46a"), u * 0.06, false)
 			for k in 6:
 				var a := TAU * k / 6.0
-				draw_circle(c + Vector2(cos(a), sin(a)) * u * 0.08 + Vector2(0, -u * 0.12), u * 0.05, _col("#fbfaf2"), true, -1.0, true)
-			draw_circle(c + Vector2(0, -u * 0.12), u * 0.04, _col("#f2c94c"), true, -1.0, true)
+				draw_circle(c + Vector2(cos(a), sin(a)) * u * 0.08 + Vector2(0, -u * 0.12), u * 0.05, _col("#fbfaf2"), true, -1.0, false)
+			draw_circle(c + Vector2(0, -u * 0.12), u * 0.04, _col("#f2c94c"), true, -1.0, false)
 		"dish_pie":  # 柴烤魚派：格子派皮
-			draw_circle(c + Vector2(0, u * 0.05), u * 0.38, _col("#b8782e"), true, -1.0, true)
-			draw_circle(c + Vector2(0, u * 0.05), u * 0.3, _col("#f2c46a"), true, -1.0, true)
+			draw_circle(c + Vector2(0, u * 0.05), u * 0.38, _col("#b8782e"), true, -1.0, false)
+			draw_circle(c + Vector2(0, u * 0.05), u * 0.3, _col("#f2c46a"), true, -1.0, false)
 			for k in range(-2, 3):
-				draw_line(c + Vector2(k * u * 0.1, -u * 0.2), c + Vector2(k * u * 0.1, u * 0.3), _col("#d99a3c"), 2.0, true)
-				draw_line(c + Vector2(-u * 0.25, u * 0.05 + k * u * 0.1), c + Vector2(u * 0.25, u * 0.05 + k * u * 0.1), _col("#d99a3c"), 2.0, true)
+				draw_line(c + Vector2(k * u * 0.1, -u * 0.2), c + Vector2(k * u * 0.1, u * 0.3), _col("#d99a3c"), 2.0, false)
+				draw_line(c + Vector2(-u * 0.25, u * 0.05 + k * u * 0.1), c + Vector2(u * 0.25, u * 0.05 + k * u * 0.1), _col("#d99a3c"), 2.0, false)
 		"sound":  # 音符
 			var col := _col("#e07ba0")
-			draw_line(c + Vector2(-u * 0.08, u * 0.2), c + Vector2(-u * 0.08, -u * 0.3), col, u * 0.06, true)
-			draw_line(c + Vector2(u * 0.22, u * 0.12), c + Vector2(u * 0.22, -u * 0.36), col, u * 0.06, true)
-			draw_line(c + Vector2(-u * 0.08, -u * 0.3), c + Vector2(u * 0.22, -u * 0.36), col, u * 0.1, true)
-			draw_circle(c + Vector2(-u * 0.16, u * 0.22), u * 0.1, col, true, -1.0, true)
-			draw_circle(c + Vector2(u * 0.14, u * 0.14), u * 0.1, col, true, -1.0, true)
+			draw_line(c + Vector2(-u * 0.08, u * 0.2), c + Vector2(-u * 0.08, -u * 0.3), col, u * 0.06, false)
+			draw_line(c + Vector2(u * 0.22, u * 0.12), c + Vector2(u * 0.22, -u * 0.36), col, u * 0.06, false)
+			draw_line(c + Vector2(-u * 0.08, -u * 0.3), c + Vector2(u * 0.22, -u * 0.36), col, u * 0.1, false)
+			draw_circle(c + Vector2(-u * 0.16, u * 0.22), u * 0.1, col, true, -1.0, false)
+			draw_circle(c + Vector2(u * 0.14, u * 0.14), u * 0.1, col, true, -1.0, false)
 		_:
 			if PixelItems.has(id):
 				PixelItems.draw(self, id, Rect2(Vector2.ZERO, size), locked)
@@ -236,15 +237,15 @@ func _draw() -> void:
 func _record(c: Vector2, u: float, line: Color) -> void:
 	var p: Dictionary = load("res://scripts/core/products.gd").find(id)
 	var r := u * 0.42
-	draw_circle(c, r, Color("#b9ad9a") if locked else Color("#2e2a2b"), true, -1.0, true)
+	draw_circle(c, r, Color("#b9ad9a") if locked else Color("#2e2a2b"), true, -1.0, false)
 	for k in 3:
-		draw_arc(c, r * (0.55 + k * 0.13), 0, TAU, 32, Color(1, 1, 1, 0.08 if locked else 0.13), 1.5, true)
-	draw_arc(c, r * 0.9, -2.4, -1.5, 12, Color(1, 1, 1, 0.25 if locked else 0.4), u * 0.035, true)  # 反光
-	draw_arc(c, r * 0.9, 0.7, 1.6, 12, Color(1, 1, 1, 0.12 if locked else 0.22), u * 0.03, true)
-	draw_circle(c, r * 0.4, _col(String(p.get("col", "#e07ba0"))), true, -1.0, true)
-	draw_arc(c, r * 0.4, 0, TAU, 24, Color(0, 0, 0, 0.25), 1.5, true)
-	draw_circle(c, r * 0.08, Ui.BG2 if locked else Color("#f3e6cf"), true, -1.0, true)
-	draw_arc(c, r, 0, TAU, 40, line, 2.0, true)
+		draw_arc(c, r * (0.55 + k * 0.13), 0, TAU, 32, Color(1, 1, 1, 0.08 if locked else 0.13), 1.5, false)
+	draw_arc(c, r * 0.9, -2.4, -1.5, 12, Color(1, 1, 1, 0.25 if locked else 0.4), u * 0.035, false)  # 反光
+	draw_arc(c, r * 0.9, 0.7, 1.6, 12, Color(1, 1, 1, 0.12 if locked else 0.22), u * 0.03, false)
+	draw_circle(c, r * 0.4, _col(String(p.get("col", "#e07ba0"))), true, -1.0, false)
+	draw_arc(c, r * 0.4, 0, TAU, 24, Color(0, 0, 0, 0.25), 1.5, false)
+	draw_circle(c, r * 0.08, Ui.BG2 if locked else Color("#f3e6cf"), true, -1.0, false)
+	draw_arc(c, r, 0, TAU, 40, line, 2.0, false)
 	if not locked and int(p.get("rarity", 0)) >= 2:  # 珍貴、傳說：標籤上的小星星
 		_star4(c + Vector2(r * 0.72, -r * 0.72), u * 0.08, Color("#fff3b0"))
 
@@ -260,9 +261,9 @@ func _fish(c: Vector2, w: float, hex: String, line: Color) -> void:
 	var tail := PackedVector2Array([c + Vector2(-w * 0.26, 0), c + Vector2(-w * 0.48, -w * 0.18), c + Vector2(-w * 0.48, w * 0.18)])
 	AADraw.poly(self,tail, col.darkened(0.15))
 	body.append(body[0])
-	draw_polyline(body, line, 2.0, true)
-	draw_circle(c + Vector2(w * 0.27, -w * 0.04), w * 0.035, line, true, -1.0, true)
-	draw_arc(c + Vector2(w * 0.12, 0), w * 0.12, -1.0, 1.0, 8, col.darkened(0.25), 2.0, true)
+	draw_polyline(body, line, 2.0, false)
+	draw_circle(c + Vector2(w * 0.27, -w * 0.04), w * 0.035, line, true, -1.0, false)
+	draw_arc(c + Vector2(w * 0.12, 0), w * 0.12, -1.0, 1.0, 8, col.darkened(0.25), 2.0, false)
 
 
 func _star4(p: Vector2, r: float, col: Color) -> void:

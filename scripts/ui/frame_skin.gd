@@ -11,6 +11,7 @@ static var current := "frame_wood"
 
 static func _sb(bg: Color, border: Color, w: int, radius: int) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
+	sb.anti_aliasing = false  # 像素風：不要平滑邊緣
 	sb.bg_color = bg
 	sb.border_color = border
 	sb.set_border_width_all(w)
@@ -21,8 +22,8 @@ static func _sb(bg: Color, border: Color, w: int, radius: int) -> StyleBoxFlat:
 static func _flower(ci: CanvasItem, c: Vector2, r: float, col: Color) -> void:
 	for k in 5:
 		var a := k * TAU / 5.0
-		ci.draw_circle(c + Vector2(cos(a), sin(a)) * r * 0.6, r * 0.5, col, true, -1.0, true)
-	ci.draw_circle(c, r * 0.4, Color("#f5c84c"), true, -1.0, true)
+		ci.draw_circle(c + Vector2(cos(a), sin(a)) * r * 0.6, r * 0.5, col, true, -1.0, false)
+	ci.draw_circle(c, r * 0.4, Color("#f5c84c"), true, -1.0, false)
 
 
 ## 沿外框均勻取點（裝飾用）
@@ -80,8 +81,8 @@ static func draw_front(ci: CanvasItem, r: Rect2, style: String = "") -> void:
 	match style:
 		"frame_gold":
 			for p in [o.position, Vector2(o.end.x, o.position.y), o.end, Vector2(o.position.x, o.end.y)]:
-				ci.draw_circle(p, 9, Color("#e8c65a"), true, -1.0, true)
-				ci.draw_circle(p, 5, Color("#b8901f"), true, -1.0, true)
+				ci.draw_circle(p, 9, Color("#e8c65a"), true, -1.0, false)
+				ci.draw_circle(p, 5, Color("#b8901f"), true, -1.0, false)
 		"frame_flower":
 			var cols := [Color("#f48fb1"), Color("#fffaf0"), Color("#9b6bd6"), Color("#f2994a")]
 			var pts := _ring_points(edge, 14)
@@ -90,30 +91,30 @@ static func draw_front(ci: CanvasItem, r: Rect2, style: String = "") -> void:
 		"frame_reed":
 			for k in 6:
 				var x := o.position.x + 8 + k * 7.0
-				ci.draw_line(Vector2(x, o.end.y + 4), Vector2(x - 4 + k, o.end.y - 26 - (k % 3) * 8), Color("#6f9e62"), 3, true)
+				ci.draw_line(Vector2(x, o.end.y + 4), Vector2(x - 4 + k, o.end.y - 26 - (k % 3) * 8), Color("#6f9e62"), 3, false)
 			for k in 3:
 				var top := Vector2(o.end.x - 10 - k * 9.0, o.end.y - 30 - k * 6.0)
-				ci.draw_line(top + Vector2(0, 34 + k * 6.0), top, Color("#6f9e62"), 3, true)
+				ci.draw_line(top + Vector2(0, 34 + k * 6.0), top, Color("#6f9e62"), 3, false)
 				ci.draw_rect(Rect2(top - Vector2(3, 0), Vector2(7, 14)), Color("#8b5a3c"))
 			for k in 4:
 				var d := Vector2(o.position.x + o.size.x * (0.3 + k * 0.14), o.position.y + 2)
-				ci.draw_circle(d, 3.5, Color("#8fd3f4"), true, -1.0, true)
+				ci.draw_circle(d, 3.5, Color("#8fd3f4"), true, -1.0, false)
 		"frame_stone":
 			var pts := _ring_points(edge, 18)
 			for k in pts.size():
-				ci.draw_circle(pts[k], 7.0 + (k % 3), Color("#a0a8b3").lerp(Color("#6f7680"), (k % 4) / 4.0), true, -1.0, true)
+				ci.draw_circle(pts[k], 7.0 + (k % 3), Color("#a0a8b3").lerp(Color("#6f7680"), (k % 4) / 4.0), true, -1.0, false)
 			# 角落積雪
-			ci.draw_circle(o.position + Vector2(10, 4), 12, Color("#ffffff"), true, -1.0, true)
-			ci.draw_circle(o.position + Vector2(26, 2), 8, Color("#ffffff"), true, -1.0, true)
-			ci.draw_circle(Vector2(o.end.x - 12, o.position.y + 4), 11, Color("#ffffff"), true, -1.0, true)
+			ci.draw_circle(o.position + Vector2(10, 4), 12, Color("#ffffff"), true, -1.0, false)
+			ci.draw_circle(o.position + Vector2(26, 2), 8, Color("#ffffff"), true, -1.0, false)
+			ci.draw_circle(Vector2(o.end.x - 12, o.position.y + 4), 11, Color("#ffffff"), true, -1.0, false)
 		"frame_rope":
 			var pts := _ring_points(edge, 28)
 			for k in pts.size():
-				ci.draw_circle(pts[k], 5.0, Color("#d8b884") if k % 2 == 0 else Color("#b08a52"), true, -1.0, true)
+				ci.draw_circle(pts[k], 5.0, Color("#d8b884") if k % 2 == 0 else Color("#b08a52"), true, -1.0, false)
 			var a := Vector2(o.get_center().x, o.end.y + 4)
-			ci.draw_line(a, a + Vector2(0, 18), Color("#59617a"), 3, true)
-			ci.draw_arc(a + Vector2(0, 12), 10, 0.2, PI - 0.2, 10, Color("#59617a"), 3, true)
-			ci.draw_line(a + Vector2(-6, 5), a + Vector2(6, 5), Color("#59617a"), 3, true)
+			ci.draw_line(a, a + Vector2(0, 18), Color("#59617a"), 3, false)
+			ci.draw_arc(a + Vector2(0, 12), 10, 0.2, PI - 0.2, 10, Color("#59617a"), 3, false)
+			ci.draw_line(a + Vector2(-6, 5), a + Vector2(6, 5), Color("#59617a"), 3, false)
 		"frame_spring":
 			var pts := _ring_points(edge, 12)
 			for k in pts.size():
@@ -123,12 +124,12 @@ static func draw_front(ci: CanvasItem, r: Rect2, style: String = "") -> void:
 			for k in pts.size():
 				var c: Vector2 = pts[k]
 				if k % 2 == 0:
-					ci.draw_circle(c, 7, Color("#f7c6a8"), true, -1.0, true)
+					ci.draw_circle(c, 7, Color("#f7c6a8"), true, -1.0, false)
 					for j in 3:
-						ci.draw_line(c + Vector2(0, 5), c + Vector2(-5 + j * 5, -6), Color("#e8a07a"), 1.5, true)
+						ci.draw_line(c + Vector2(0, 5), c + Vector2(-5 + j * 5, -6), Color("#e8a07a"), 1.5, false)
 				else:
-					ci.draw_circle(c, 5, Color("#f5c84c"), true, -1.0, true)
-					ci.draw_circle(c, 2, Color("#f2994a"), true, -1.0, true)
+					ci.draw_circle(c, 5, Color("#f5c84c"), true, -1.0, false)
+					ci.draw_circle(c, 2, Color("#f2994a"), true, -1.0, false)
 		"frame_autumn":
 			var pts := _ring_points(edge, 12)
 			var cols := [Color("#c9622f"), Color("#e0953a"), Color("#e8c14a")]
@@ -145,8 +146,8 @@ static func draw_front(ci: CanvasItem, r: Rect2, style: String = "") -> void:
 				var c: Vector2 = pts[k]
 				for j in 3:
 					var a := j * PI / 3.0
-					ci.draw_line(c - Vector2(cos(a), sin(a)) * 7, c + Vector2(cos(a), sin(a)) * 7, Color("#ffffff"), 2, true)
-				ci.draw_circle(c, 2, Color("#9cc3e6"), true, -1.0, true)
+					ci.draw_line(c - Vector2(cos(a), sin(a)) * 7, c + Vector2(cos(a), sin(a)) * 7, Color("#ffffff"), 2, false)
+				ci.draw_circle(c, 2, Color("#9cc3e6"), true, -1.0, false)
 
 
 # ================= 像素版（--pixel，2026-11-24）：在 Image 上一格一格畫框 =================

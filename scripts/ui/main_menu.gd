@@ -616,6 +616,7 @@ func show_settings() -> void:
 			sl.custom_minimum_size = Vector2(0, 48)
 			sl.editable = on
 			var track := StyleBoxFlat.new()
+			track.anti_aliasing = false  # 像素風：不要平滑邊緣
 			track.bg_color = Ui.BG2
 			track.set_corner_radius_all(8)
 			track.content_margin_top = 7
@@ -1075,6 +1076,7 @@ func _calendar(today: String) -> Control:
 				mark = tr("銅")
 		var p := PanelContainer.new()
 		var sb := StyleBoxFlat.new()
+		sb.anti_aliasing = false  # 像素風：不要平滑邊緣
 		sb.bg_color = col if (done or d == today) else Ui.BG2
 		sb.set_corner_radius_all(10)
 		p.add_theme_stylebox_override("panel", sb)
@@ -1204,6 +1206,7 @@ func _sign_in_and_show(board_id: String) -> void:
 func _lb_row(e: Dictionary, board_id: String) -> Control:
 	var p := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
+	sb.anti_aliasing = false  # 像素風：不要平滑邊緣
 	sb.bg_color = Ui.ACCENT.lightened(0.55) if e["me"] else Ui.PANEL
 	sb.set_corner_radius_all(12)
 	sb.content_margin_left = 16
@@ -1794,6 +1797,7 @@ func _map_node(lv: int) -> Control:
 	num.position = Vector2(-10, NODE - 34)
 	num.size = Vector2(44, 30)
 	var nb := StyleBoxFlat.new()
+	nb.anti_aliasing = false  # 像素風：不要平滑邊緣
 	nb.bg_color = Ui.PANEL
 	nb.border_color = Ui.LINE
 	nb.set_border_width_all(2)
@@ -1811,6 +1815,7 @@ func _map_node(lv: int) -> Control:
 		# 章末頭目（2026-11-25）：右上角紫紅色「頭目」牌子，左上角站著頭目
 		var btag := Ui.label(tr("頭目"), 18, Color("#fffaf0"))
 		var bsb := StyleBoxFlat.new()
+		bsb.anti_aliasing = false  # 像素風：不要平滑邊緣
 		bsb.bg_color = Color("#8e3b8f")
 		bsb.set_corner_radius_all(12)
 		bsb.content_margin_left = 6
@@ -1828,6 +1833,7 @@ func _map_node(lv: int) -> Control:
 	elif String(d.get("intro", "")) != "":
 		var tag := Ui.label(tr("新！"), 18, Color("#fffaf0"))
 		var tb := StyleBoxFlat.new()
+		tb.anti_aliasing = false  # 像素風：不要平滑邊緣
 		tb.bg_color = Ui.DANGER
 		tb.set_corner_radius_all(12)
 		tb.content_margin_left = 6
@@ -2105,6 +2111,7 @@ func _gallery_cell(i: int, d: Dictionary) -> Control:
 	cell.custom_minimum_size = Vector2(146, 0)
 	var frame := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
+	sb.anti_aliasing = false  # 像素風：不要平滑邊緣
 	sb.bg_color = Ui.BG2
 	sb.set_corner_radius_all(14)
 	sb.set_content_margin_all(8)
@@ -2177,6 +2184,7 @@ func _custom_row(i: int, e: Dictionary) -> Control:
 	var d := ACustom.decode(String(e["code"]))
 	var panel := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
+	sb.anti_aliasing = false  # 像素風：不要平滑邊緣
 	sb.bg_color = Ui.BG2
 	sb.set_corner_radius_all(16)
 	sb.set_content_margin_all(12)
@@ -2353,9 +2361,11 @@ func _progress_row(label: String, got: int, total: int) -> Control:
 	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var bg := StyleBoxFlat.new()
+	bg.anti_aliasing = false  # 像素風：不要平滑邊緣
 	bg.bg_color = Color(1, 1, 1, 0.25)
 	bg.set_corner_radius_all(8)
 	var fg := StyleBoxFlat.new()
+	fg.anti_aliasing = false  # 像素風：不要平滑邊緣
 	fg.bg_color = Color("#f5c84c")
 	fg.set_corner_radius_all(8)
 	bar.add_theme_stylebox_override("background", bg)
@@ -2401,6 +2411,7 @@ func _push_card(i: int, is_next: bool) -> Control:
 	# 頂條
 	var top := PanelContainer.new()
 	var ts := StyleBoxFlat.new()
+	ts.anti_aliasing = false  # 像素風：不要平滑邊緣
 	ts.bg_color = PUSH_COLOR if done or is_next else PUSH_COLOR.lerp(Ui.PANEL, 0.45)
 	ts.set_corner_radius_all(14)
 	ts.content_margin_left = 12

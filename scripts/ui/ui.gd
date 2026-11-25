@@ -41,6 +41,7 @@ static func font() -> Font:
 			"Heiti TC", "Source Han Sans TC", "Hiragino Sans", "Droid Sans Fallback", "sans-serif",
 		])
 		sys.font_weight = 700
+		sys.antialiasing = TextServer.FONT_ANTIALIASING_NONE  # 2026-11-25：全面關掉抗鋸齒（像素風）
 		var loc := TranslationServer.get_locale()
 		var order := ["NotoSansTC", "NotoSansJP", "NotoSansSC"]
 		if loc.begins_with("ja"):
@@ -93,6 +94,8 @@ static func _embedded(name: String) -> FontFile:
 		return null
 	var f := FontFile.new()
 	f.data = FileAccess.get_file_as_bytes(path)
+	f.antialiasing = TextServer.FONT_ANTIALIASING_NONE  # 2026-11-25 開發者：「關掉抗鋸齒」，內文黑體也不平滑
+	f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
 	return f
 
 
@@ -371,12 +374,14 @@ static func theme() -> Theme:
 	t.set_color("default_color", "RichTextLabel", TEXT)
 	# 捲軸細一點、木頭色
 	var grab := StyleBoxFlat.new()
+	grab.anti_aliasing = false  # 像素風：不要平滑邊緣
 	grab.bg_color = WOOD
 	grab.set_corner_radius_all(0 if pxm else 6)
 	t.set_stylebox("grabber", "VScrollBar", grab)
 	t.set_stylebox("grabber_highlight", "VScrollBar", grab)
 	t.set_stylebox("grabber_pressed", "VScrollBar", grab)
 	var track := StyleBoxFlat.new()
+	track.anti_aliasing = false  # 像素風：不要平滑邊緣
 	track.bg_color = Color(0, 0, 0, 0.05)
 	track.set_corner_radius_all(6)
 	t.set_stylebox("scroll", "VScrollBar", track)
@@ -386,6 +391,7 @@ static func theme() -> Theme:
 
 static func _box(c: Color, radius: int = 18) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
+	sb.anti_aliasing = false  # 像素風：不要平滑邊緣
 	sb.bg_color = c
 	sb.set_corner_radius_all(radius)
 	sb.content_margin_left = 18
@@ -415,7 +421,7 @@ static func _key(c: Color, state: String) -> StyleBoxFlat:
 	sb.shadow_color = Color(0.35, 0.22, 0.08, 0.10 if state != "pressed" else 0.05)
 	sb.shadow_size = 6
 	sb.shadow_offset = Vector2(0, 4)
-	sb.anti_aliasing = true
+	sb.anti_aliasing = false
 	return sb
 
 

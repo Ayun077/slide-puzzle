@@ -154,6 +154,7 @@ func _draw_field() -> void:
 		return
 	var f := _field
 	var grass := StyleBoxFlat.new()
+	grass.anti_aliasing = false  # 像素風：不要平滑邊緣
 	grass.bg_color = Color("#8dbf5a")
 	grass.set_corner_radius_all(24)
 	f.draw_style_box(grass, Rect2(Vector2.ZERO, f.size))

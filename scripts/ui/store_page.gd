@@ -201,6 +201,7 @@ func _price_btn(id: String, wide: bool = true, off: int = 0) -> Button:
 func _deal_fx(b: Button, off: int) -> void:
 	var badge := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
+	sb.anti_aliasing = false  # 像素風：不要平滑邊緣
 	sb.bg_color = Color(1, 1, 1, 0.18)
 	sb.border_color = Color(1, 1, 1, 0.7)
 	sb.set_border_width_all(2)
@@ -269,6 +270,7 @@ func _mini_icon(kind: String) -> Control:
 func _tag(text: String, col: Color) -> Control:
 	var l := Ui.label(text, 18, Color("#fffaf0"))
 	var sb := StyleBoxFlat.new()
+	sb.anti_aliasing = false  # 像素風：不要平滑邊緣
 	sb.bg_color = col
 	sb.set_corner_radius_all(14)
 	sb.content_margin_left = 10

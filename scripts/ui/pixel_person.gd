@@ -4,7 +4,8 @@ extends RefCounted
 ## 每層是一組字串，"." 不蓋掉底下；列號 r 以臉頂端附近為基準（r0 = 毛線帽毛球），r-10 起可畫高帽子。
 ## 大寫／小寫成對的代號會換成玩家選的顏色（小寫是暗面），其他代號是固定色。
 
-static var enabled: bool = "--pixel" in OS.get_cmdline_user_args()
+## 匯出的正式版（手機）一律是像素風；電腦上開發時用 -- --pixel 切換（不帶參數 = 舊的平滑畫風，測試照舊）
+static var enabled: bool = "--pixel" in OS.get_cmdline_user_args() or OS.has_feature("template")
 
 const W := 20
 const H := 40

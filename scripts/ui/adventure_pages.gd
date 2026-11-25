@@ -227,13 +227,13 @@ func _got_text(got: Dictionary) -> String:
 func _draw_trail(c: Control, floor_done: int) -> void:
 	var w := c.size.x
 	var y := c.size.y * 0.55
-	c.draw_line(Vector2(20, y), Vector2(w - 20, y), Color("#d9b886"), 6, true)
+	c.draw_line(Vector2(20, y), Vector2(w - 20, y), Color("#d9b886"), 6, false)
 	for k in Exp.FLOORS:
 		var x := 20.0 + (w - 40.0) * k / float(Exp.FLOORS - 1)
 		var boss := (k + 1) % 5 == 0
 		var col := Ui.GOOD if k < floor_done else (Ui.ACCENT if k == floor_done else Ui.PANEL)
-		c.draw_circle(Vector2(x, y), 13 if boss else 9, Ui.TEXT, true, -1.0, true)
-		c.draw_circle(Vector2(x, y), 11 if boss else 7, col, true, -1.0, true)
+		c.draw_circle(Vector2(x, y), 13 if boss else 9, Ui.TEXT, true, -1.0, false)
+		c.draw_circle(Vector2(x, y), 11 if boss else 7, col, true, -1.0, false)
 		if k == floor_done:
 			load("res://scripts/ui/critters.gd").person(c, Vector2(x, y - 14), 9.0, 0.0, 1.0, false, false, load("res://scripts/ui/forest_pages.gd").my_look())
 

@@ -121,6 +121,7 @@ func _palette_button(ch: String) -> Button:
 	b.custom_minimum_size = Vector2(76, 64)
 	b.text = tr("擦") if ch == "." else ""
 	var sb := StyleBoxFlat.new()
+	sb.anti_aliasing = false  # 像素風：不要平滑邊緣
 	sb.bg_color = Ui.PANEL if ch == "." else Color(String(APictures.COLORS[ch]))
 	sb.set_corner_radius_all(12)
 	b.add_theme_stylebox_override("normal", sb)

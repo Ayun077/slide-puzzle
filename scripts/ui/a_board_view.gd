@@ -206,8 +206,8 @@ func _draw_ties() -> void:
 		var aa := not PixelUi.on()  # 像素模式：繩子不要反鋸齒
 		for side in [-1.0, 1.0]:
 			var o: Vector2 = (p * cell * 0.17 * side).round()
-			draw_line((a + o).round(), (b + o).round(), dark, roundf(cell * 0.11), aa)
-			draw_line((a + o).round(), (b + o).round(), rope, roundf(cell * 0.06), aa)
+			draw_line((a + o).round(), (b + o).round(), dark, roundf(cell * 0.11), false)
+			draw_line((a + o).round(), (b + o).round(), rope, roundf(cell * 0.06), false)
 		var m := ca.lerp(cb, 0.5)
 		draw_rect(Rect2(m - Vector2(cell, cell) * 0.07, Vector2(cell, cell) * 0.14), dark)
 		draw_rect(Rect2(m - Vector2(cell, cell) * 0.045, Vector2(cell, cell) * 0.09), rope)
@@ -262,11 +262,12 @@ static func draw_badge(ci: CanvasItem, r: Rect2, b: ABoard, i: int, pal: Array[C
 		ABoard.Kind.LOCK:
 			if b.is_locked(i):
 				var dim := StyleBoxFlat.new()
+				dim.anti_aliasing = false  # 像素風：不要平滑邊緣
 				dim.bg_color = Color(0.2, 0.13, 0.05, 0.38)
 				dim.set_corner_radius_all(int(s * 0.2))
 				ci.draw_style_box(dim, r)
 			# 小鎖頭：圓弧＋鎖身
-			ci.draw_arc(corner + Vector2(0, -s * 0.02), s * 0.09, PI, TAU, 10, ink, s * 0.045, true)
+			ci.draw_arc(corner + Vector2(0, -s * 0.02), s * 0.09, PI, TAU, 10, ink, s * 0.045, false)
 			ci.draw_rect(Rect2(corner + Vector2(-s * 0.13, -s * 0.02), Vector2(s * 0.26, s * 0.2)), Color("#f5c84c"))
 			ci.draw_rect(Rect2(corner + Vector2(-s * 0.13, -s * 0.02), Vector2(s * 0.26, s * 0.2)), ink, false, s * 0.03)
 		ABoard.Kind.KEY:
@@ -278,7 +279,7 @@ static func draw_badge(ci: CanvasItem, r: Rect2, b: ABoard, i: int, pal: Array[C
 			if b.is_hidden(i):
 				ci.draw_string(load("res://scripts/ui/ui.gd").font(), r.position + Vector2(0, s * 0.42), "?", HORIZONTAL_ALIGNMENT_CENTER, s, int(s * 0.36), Color(1, 1, 1, 0.9))
 		ABoard.Kind.ROTATOR:
-			ci.draw_arc(corner, s * 0.1, -PI * 0.2, PI * 1.4, 14, ink, s * 0.04, true)
+			ci.draw_arc(corner, s * 0.1, -PI * 0.2, PI * 1.4, 14, ink, s * 0.04, false)
 			var tip := corner + Vector2(cos(-PI * 0.2), sin(-PI * 0.2)) * s * 0.1
 			ci.draw_colored_polygon(PackedVector2Array([tip + Vector2(-s * 0.07, -s * 0.03), tip + Vector2(s * 0.03, -s * 0.06), tip + Vector2(s * 0.02, s * 0.05)]), ink)
 		ABoard.Kind.RAINBOW:
@@ -292,7 +293,7 @@ static func draw_badge(ci: CanvasItem, r: Rect2, b: ABoard, i: int, pal: Array[C
 			var left := b.fuse_left(i)
 			var bc := r.position + Vector2(s * 0.24, s * 0.26)
 			var rad := s * 0.2
-			ci.draw_line(bc + Vector2(rad * 0.5, -rad * 0.7), bc + Vector2(rad * 0.95, -rad * 1.2), ink, s * 0.04, true)
+			ci.draw_line(bc + Vector2(rad * 0.5, -rad * 0.7), bc + Vector2(rad * 0.95, -rad * 1.2), ink, s * 0.04, false)
 			ci.draw_circle(bc + Vector2(rad * 1.0, -rad * 1.25), s * 0.05, Color("#ffcf4a"))
 			ci.draw_circle(bc, rad, Color("#c8402e") if left <= 2 else Color("#2e2620"))
 			ci.draw_circle(bc + Vector2(-rad * 0.35, -rad * 0.35), rad * 0.22, Color(1, 1, 1, 0.35))
@@ -343,6 +344,7 @@ static func draw_tray(ci: CanvasItem, inner: Rect2, style: String = "") -> void:
 		PixelBoard.draw_tray(ci, inner, tc, style)
 		return
 	var outer := StyleBoxFlat.new()
+	outer.anti_aliasing = false  # 像素風：不要平滑邊緣
 	outer.bg_color = tc[0]
 	outer.set_corner_radius_all(26)
 	outer.border_color = tc[1]
@@ -353,6 +355,7 @@ static func draw_tray(ci: CanvasItem, inner: Rect2, style: String = "") -> void:
 	outer.shadow_offset = Vector2(0, 6)
 	ci.draw_style_box(outer, inner.grow(18))
 	var bed := StyleBoxFlat.new()
+	bed.anti_aliasing = false  # 像素風：不要平滑邊緣
 	bed.bg_color = tc[2]
 	bed.set_corner_radius_all(16)
 	bed.border_color = tc[3]
@@ -370,7 +373,7 @@ static func _tray_pattern(ci: CanvasItem, r: Rect2, style: String) -> void:
 				var pts := PackedVector2Array()
 				for j in 9:
 					pts.append(Vector2(r.position.x + r.size.x * j / 8.0, y + sin(j * 1.3 + k) * r.size.y * 0.04))
-				ci.draw_polyline(pts, Color(0.55, 0.56, 0.6, 0.25), 2.0, true)
+				ci.draw_polyline(pts, Color(0.55, 0.56, 0.6, 0.25), 2.0, false)
 		"tray_lake":
 			for k in 7:
 				var c := r.position + Vector2(fmod(k * 137.0, r.size.x), fmod(k * 89.0, r.size.y))
@@ -401,6 +404,7 @@ static func draw_slot(ci: CanvasItem, r: Rect2, border: Color) -> void:
 		PixelBoard.draw_slot(ci, r, tc[2] if tray != "tray_wood" else Ui.BG2, border, border != Ui.PANEL)
 		return
 	var sb := StyleBoxFlat.new()
+	sb.anti_aliasing = false  # 像素風：不要平滑邊緣
 	sb.bg_color = tc[2] if tray != "tray_wood" else Ui.BG2
 	sb.set_corner_radius_all(20)
 	sb.border_color = border if border != Ui.PANEL else tc[3]
@@ -421,6 +425,7 @@ static func draw_block(ci: CanvasItem, r: Rect2, col: Color, d: int, highlight: 
 		_draw_highlight_and_arrow(ci, r, col, d, highlight)
 		return
 	var sb := StyleBoxFlat.new()
+	sb.anti_aliasing = false  # 像素風：不要平滑邊緣
 	sb.bg_color = col
 	sb.set_corner_radius_all(int(s * 0.2))
 	sb.border_color = col.darkened(0.28)
@@ -429,10 +434,11 @@ static func draw_block(ci: CanvasItem, r: Rect2, col: Color, d: int, highlight: 
 	sb.shadow_color = Color(0.28, 0.16, 0.05, 0.3)
 	sb.shadow_size = maxi(2, int(s * 0.04))
 	sb.shadow_offset = Vector2(0, s * 0.05)
-	sb.anti_aliasing = true
+	sb.anti_aliasing = false
 	ci.draw_style_box(sb, r)
 	# 上緣亮光
 	var hi := StyleBoxFlat.new()
+	hi.anti_aliasing = false  # 像素風：不要平滑邊緣
 	hi.bg_color = Color(1, 1, 1, 0.28)
 	hi.set_corner_radius_all(int(s * 0.08))
 	ci.draw_style_box(hi, Rect2(r.position + Vector2(s * 0.14, s * 0.08), Vector2(s * 0.72, s * 0.1)))
@@ -443,6 +449,7 @@ static func _draw_highlight_and_arrow(ci: CanvasItem, r: Rect2, col: Color, d: i
 	var s := r.size.x
 	if highlight:
 		var hl := StyleBoxFlat.new()
+		hl.anti_aliasing = false  # 像素風：不要平滑邊緣
 		hl.bg_color = Color(0, 0, 0, 0)
 		hl.border_color = Color("#fff3c8")
 		hl.set_border_width_all(maxi(3, int(s * 0.06)))
@@ -458,7 +465,7 @@ static func _draw_highlight_and_arrow(ci: CanvasItem, r: Rect2, col: Color, d: i
 	var base := c + v * s * 0.02
 	var tail := c - v * s * 0.28
 	var ink := Color(0.3, 0.19, 0.08, 0.8) if col.get_luminance() > 0.6 else Color(1, 0.99, 0.96, 0.96)
-	ci.draw_line(tail, base, ink, s * 0.12, true)
+	ci.draw_line(tail, base, ink, s * 0.12, false)
 	ci.draw_colored_polygon(PackedVector2Array([tip, base + p * s * 0.22, base - p * s * 0.22]), ink)
 
 
@@ -470,6 +477,7 @@ static func _draw_skin(ci: CanvasItem, r: Rect2, col: Color, style: String) -> v
 		"candy":
 			# 圓潤的糖果：飽和色＋斜條紋＋大片反光
 			var sb := StyleBoxFlat.new()
+			sb.anti_aliasing = false  # 像素風：不要平滑邊緣
 			sb.bg_color = col.lightened(0.05)
 			sb.set_corner_radius_all(int(s * 0.34))
 			sb.border_color = col.darkened(0.25)
@@ -478,24 +486,25 @@ static func _draw_skin(ci: CanvasItem, r: Rect2, col: Color, style: String) -> v
 			sb.shadow_color = Color(0.28, 0.16, 0.05, 0.25)
 			sb.shadow_size = maxi(2, int(s * 0.04))
 			sb.shadow_offset = Vector2(0, s * 0.05)
-			sb.anti_aliasing = true
+			sb.anti_aliasing = false
 			ci.draw_style_box(sb, r)
 			var stripe := col.lightened(0.32)
 			stripe.a = 0.8
 			for k in 3:
 				var o := (k - 1) * s * 0.3
-				ci.draw_line(c + Vector2(o - s * 0.2, s * 0.2), c + Vector2(o + s * 0.2, -s * 0.2), stripe, s * 0.09, true)
+				ci.draw_line(c + Vector2(o - s * 0.2, s * 0.2), c + Vector2(o + s * 0.2, -s * 0.2), stripe, s * 0.09, false)
 			ci.draw_circle(r.position + Vector2(s * 0.3, s * 0.27), s * 0.11, Color(1, 1, 1, 0.75))
 			ci.draw_circle(r.position + Vector2(s * 0.46, s * 0.2), s * 0.05, Color(1, 1, 1, 0.6))
 		"yarn":
 			# 毛線：圓角底＋一排排 V 字針目＋毛邊
 			var sb := StyleBoxFlat.new()
+			sb.anti_aliasing = false  # 像素風：不要平滑邊緣
 			sb.bg_color = col
 			sb.set_corner_radius_all(int(s * 0.22))
 			sb.shadow_color = Color(0.28, 0.16, 0.05, 0.25)
 			sb.shadow_size = maxi(2, int(s * 0.04))
 			sb.shadow_offset = Vector2(0, s * 0.04)
-			sb.anti_aliasing = true
+			sb.anti_aliasing = false
 			ci.draw_style_box(sb, r)
 			var dark := col.darkened(0.22)
 			var lite := col.lightened(0.15)
@@ -504,14 +513,15 @@ static func _draw_skin(ci: CanvasItem, r: Rect2, col: Color, style: String) -> v
 				var y := r.position.y + s * 0.16 + row * s * 0.19
 				for k in 4:
 					var x := r.position.x + s * 0.14 + k * s * 0.19
-					ci.draw_line(Vector2(x, y), Vector2(x + s * 0.09, y + s * 0.12), dark, maxf(1.5, s * 0.035), true)
-					ci.draw_line(Vector2(x + s * 0.18, y), Vector2(x + s * 0.09, y + s * 0.12), lite, maxf(1.5, s * 0.035), true)
+					ci.draw_line(Vector2(x, y), Vector2(x + s * 0.09, y + s * 0.12), dark, maxf(1.5, s * 0.035), false)
+					ci.draw_line(Vector2(x + s * 0.18, y), Vector2(x + s * 0.09, y + s * 0.12), lite, maxf(1.5, s * 0.035), false)
 			for k in 10:
 				var a := k * TAU / 10
 				ci.draw_circle(c + Vector2(cos(a), sin(a)) * s * 0.47, s * 0.03, lite)
 		"cookie":
 			# 烤餅乾當底，中間是彩色糖霜（顏色辨識靠糖霜），撒上糖珠
 			var base := StyleBoxFlat.new()
+			base.anti_aliasing = false  # 像素風：不要平滑邊緣
 			base.bg_color = Color("#d9a066")
 			base.set_corner_radius_all(int(s * 0.26))
 			base.border_color = Color("#a8703a")
@@ -520,22 +530,24 @@ static func _draw_skin(ci: CanvasItem, r: Rect2, col: Color, style: String) -> v
 			base.shadow_color = Color(0.28, 0.16, 0.05, 0.25)
 			base.shadow_size = maxi(2, int(s * 0.04))
 			base.shadow_offset = Vector2(0, s * 0.05)
-			base.anti_aliasing = true
+			base.anti_aliasing = false
 			ci.draw_style_box(base, r)
 			var icing := StyleBoxFlat.new()
+			icing.anti_aliasing = false  # 像素風：不要平滑邊緣
 			icing.bg_color = col
 			icing.set_corner_radius_all(int(s * 0.2))
-			icing.anti_aliasing = true
+			icing.anti_aliasing = false
 			ci.draw_style_box(icing, r.grow(-s * 0.1))
-			ci.draw_line(r.position + Vector2(s * 0.2, s * 0.18), r.position + Vector2(s * 0.5, s * 0.18), Color(1, 1, 1, 0.45), s * 0.05, true)
+			ci.draw_line(r.position + Vector2(s * 0.2, s * 0.18), r.position + Vector2(s * 0.5, s * 0.18), Color(1, 1, 1, 0.45), s * 0.05, false)
 			var sprinkles := [Color("#fffaf0"), Color("#f5c84c"), Color("#e89ab8"), Color("#6baed6")]
 			var spots := [Vector2(0.25, 0.7), Vector2(0.72, 0.3), Vector2(0.78, 0.72), Vector2(0.3, 0.38), Vector2(0.6, 0.8)]
 			for k in spots.size():
 				var p: Vector2 = r.position + spots[k] * s
-				ci.draw_line(p, p + Vector2(s * 0.06, s * 0.03 * (1 if k % 2 == 0 else -1)), sprinkles[k % sprinkles.size()], s * 0.04, true)
+				ci.draw_line(p, p + Vector2(s * 0.06, s * 0.03 * (1 if k % 2 == 0 else -1)), sprinkles[k % sprinkles.size()], s * 0.04, false)
 		"jelly":
 			# 果凍：半透明、底部顏色較深、上半有大片反光和小氣泡
 			var sb := StyleBoxFlat.new()
+			sb.anti_aliasing = false  # 像素風：不要平滑邊緣
 			sb.bg_color = Color(col.r, col.g, col.b, 0.72)
 			sb.set_corner_radius_all(int(s * 0.3))
 			sb.border_color = col.darkened(0.15)
@@ -543,13 +555,15 @@ static func _draw_skin(ci: CanvasItem, r: Rect2, col: Color, style: String) -> v
 			sb.shadow_color = Color(col.r * 0.6, col.g * 0.6, col.b * 0.6, 0.35)
 			sb.shadow_size = maxi(2, int(s * 0.06))
 			sb.shadow_offset = Vector2(0, s * 0.06)
-			sb.anti_aliasing = true
+			sb.anti_aliasing = false
 			ci.draw_style_box(sb, r)
 			var low := StyleBoxFlat.new()
+			low.anti_aliasing = false  # 像素風：不要平滑邊緣
 			low.bg_color = Color(col.darkened(0.2).r, col.darkened(0.2).g, col.darkened(0.2).b, 0.5)
 			low.set_corner_radius_all(int(s * 0.26))
 			ci.draw_style_box(low, Rect2(r.position + Vector2(s * 0.08, s * 0.55), Vector2(s * 0.84, s * 0.38)))
 			var gloss := StyleBoxFlat.new()
+			gloss.anti_aliasing = false  # 像素風：不要平滑邊緣
 			gloss.bg_color = Color(1, 1, 1, 0.45)
 			gloss.set_corner_radius_all(int(s * 0.2))
 			ci.draw_style_box(gloss, Rect2(r.position + Vector2(s * 0.14, s * 0.1), Vector2(s * 0.5, s * 0.2)))
@@ -573,6 +587,7 @@ static func _draw_skin(ci: CanvasItem, r: Rect2, col: Color, style: String) -> v
 		"ice":
 			# 冰塊：淡色外殼裡凍著原本顏色的方塊，加上霜邊、裂紋和閃光
 			var shell := StyleBoxFlat.new()
+			shell.anti_aliasing = false  # 像素風：不要平滑邊緣
 			shell.bg_color = col.lerp(Color("#eaf6ff"), 0.55)
 			shell.set_corner_radius_all(int(s * 0.14))
 			shell.border_color = Color("#9cc8e8")
@@ -581,15 +596,16 @@ static func _draw_skin(ci: CanvasItem, r: Rect2, col: Color, style: String) -> v
 			shell.shadow_color = Color(0.2, 0.35, 0.5, 0.25)
 			shell.shadow_size = maxi(2, int(s * 0.04))
 			shell.shadow_offset = Vector2(0, s * 0.05)
-			shell.anti_aliasing = true
+			shell.anti_aliasing = false
 			ci.draw_style_box(shell, r)
 			var core := StyleBoxFlat.new()
+			core.anti_aliasing = false  # 像素風：不要平滑邊緣
 			core.bg_color = col
 			core.set_corner_radius_all(int(s * 0.1))
-			core.anti_aliasing = true
+			core.anti_aliasing = false
 			ci.draw_style_box(core, r.grow(-s * 0.16))
 			ci.draw_colored_polygon(PackedVector2Array([r.position + Vector2(s * 0.08, s * 0.08), r.position + Vector2(s * 0.5, s * 0.08), r.position + Vector2(s * 0.08, s * 0.5)]), Color(1, 1, 1, 0.3))
-			ci.draw_polyline(PackedVector2Array([r.position + Vector2(s * 0.62, s * 0.18), r.position + Vector2(s * 0.7, s * 0.34), r.position + Vector2(s * 0.62, s * 0.44), r.position + Vector2(s * 0.74, s * 0.58)]), Color(1, 1, 1, 0.75), maxf(1.0, s * 0.02), true)
+			ci.draw_polyline(PackedVector2Array([r.position + Vector2(s * 0.62, s * 0.18), r.position + Vector2(s * 0.7, s * 0.34), r.position + Vector2(s * 0.62, s * 0.44), r.position + Vector2(s * 0.74, s * 0.58)]), Color(1, 1, 1, 0.75), maxf(1.0, s * 0.02), false)
 			for k in 6:
 				ci.draw_circle(r.position + Vector2(s * (0.12 + k * 0.15), s * 0.94), s * 0.035, Color(1, 1, 1, 0.8))
 		"gem":
@@ -610,7 +626,7 @@ static func _draw_skin(ci: CanvasItem, r: Rect2, col: Color, style: String) -> v
 			var edge := col.darkened(0.4)
 			var ring := outer.duplicate()
 			ring.append(outer[0])
-			ci.draw_polyline(ring, edge, maxf(1.0, s * 0.025), true)
+			ci.draw_polyline(ring, edge, maxf(1.0, s * 0.025), false)
 			var tw := 0.6 + 0.4 * sin(Time.get_ticks_msec() * 0.004 + c.x * 0.05)
 			var sp := r.position + Vector2(s * 0.76, s * 0.22)
 			ci.draw_line(sp - Vector2(s * 0.08, 0) * tw, sp + Vector2(s * 0.08, 0) * tw, Color(1, 1, 1, 0.9), maxf(1.5, s * 0.025))

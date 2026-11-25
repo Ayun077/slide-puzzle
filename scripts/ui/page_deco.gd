@@ -350,6 +350,7 @@ static func node_card(kind: String, title: String, desc: String, color: Color, o
 	b.add_child(h)
 	var frame := PanelContainer.new()
 	var fs := StyleBoxFlat.new()
+	fs.anti_aliasing = false  # 像素風：不要平滑邊緣
 	fs.bg_color = Color(1, 1, 1, 0.55)
 	fs.set_corner_radius_all(4)
 	fs.set_border_width_all(3)

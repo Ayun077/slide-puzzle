@@ -116,6 +116,7 @@ func home_banner() -> Control:
 	var bubble_text := tr("有委託！") if not bool(vs["done"]) else (tr("謝禮準備好了！") if not bool(vs["claimed"]) else tr("謝謝你！"))
 	var bubble := Ui.label(bubble_text, 22, Ui.TEXT)
 	var bsb := StyleBoxFlat.new()
+	bsb.anti_aliasing = false  # 像素風：不要平滑邊緣
 	bsb.bg_color = Color("#fffaf0")
 	bsb.set_corner_radius_all(16)
 	bsb.border_color = Ui.ACCENT if bool(vs["done"]) and not bool(vs["claimed"]) else Ui.LINE

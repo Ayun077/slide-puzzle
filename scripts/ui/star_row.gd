@@ -70,7 +70,7 @@ func _draw() -> void:
 				continue
 			_star(c, r * s, GOLD_EDGE)
 			_star(c, r * s * 0.78, GOLD)
-			draw_circle(c + Vector2(-r * 0.18, -r * 0.2) * s, r * 0.13 * s, Color(1, 1, 1, 0.75), true, -1.0, true)
+			draw_circle(c + Vector2(-r * 0.18, -r * 0.2) * s, r * 0.13 * s, Color(1, 1, 1, 0.75), true, -1.0, false)
 		else:
 			_star(c, r * 0.92, EMPTY_EDGE)
 			_star(c, r * 0.92 * 0.74, EMPTY)
