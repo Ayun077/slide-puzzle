@@ -181,11 +181,77 @@ func _icon(kind: String, px: float) -> Control:
 	return ic
 
 
-func _price_btn(id: String, wide: bool = true) -> Button:
+func _price_btn(id: String, wide: bool = true, off: int = 0) -> Button:
 	var b := Ui.button(Iap.price_label(id), Vector2(0 if wide else 150, 64), Ui.ACCENT)
 	b.add_theme_font_size_override("font_size", 24)
 	b.pressed.connect(_confirm_money.bind(id))
+	if off > 0:
+		_deal_fx(b, off)
 	return b
+
+
+## 價格鈕上的折扣（2026-11-25 開發者：「50% OFF 出現在 190 的按鈕上，加點特效」）：
+## 右邊紅色「50% OFF」徽章一縮一放，整顆按鈕每隔一下掃過一道光，徽章旁兩顆小星星閃
+const DEAL_CYCLE := 2.4
+func _deal_fx(b: Button, off: int) -> void:
+	b.clip_contents = true
+	var badge := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Ui.DANGER
+	sb.border_color = Color("#fff3dc")
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(8)
+	sb.content_margin_left = 12
+	sb.content_margin_right = 12
+	sb.content_margin_top = 0
+	sb.content_margin_bottom = 0
+	badge.add_theme_stylebox_override("panel", sb)
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bl := Ui.label("%d%% OFF" % off, 22, Color.WHITE)
+	bl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.add_child(bl)
+	b.add_child(badge)
+	var fx := Control.new()  # 掃光和星星（畫在徽章上面）
+	fx.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fx.set_meta("t", 0.0)
+	b.add_child(fx)
+	var place := func() -> void:
+		badge.size = badge.get_combined_minimum_size()
+		# 按鈕底下有一條按鍵厚度（約 8px），徽章對齊按鍵面的正中間；右邊留空間給一縮一放
+		badge.position = Vector2(b.size.x - badge.size.x - 18.0, (b.size.y - 8.0 - badge.size.y) / 2.0)
+		badge.pivot_offset = badge.size / 2.0
+	b.resized.connect(place)
+	# 像素介面會在徽章進畫面後換外框，最小尺寸跟著變：每次變了都重新擺
+	badge.resized.connect(place)
+	badge.minimum_size_changed.connect(place)
+	fx.draw.connect(func() -> void:
+		var t := float(fx.get_meta("t"))
+		var sz := fx.size
+		# 掃光：週期前 40% 從左掃到右
+		if t < 0.4:
+			var x := t / 0.4 * (sz.x + sz.y * 2.0) - sz.y
+			var bw := sz.y * 0.5
+			fx.draw_colored_polygon(PackedVector2Array([Vector2(x, 0), Vector2(x + bw, 0), Vector2(x + bw - sz.y * 0.6, sz.y), Vector2(x - sz.y * 0.6, sz.y)]), Color(1, 1, 1, 0.4))
+		# 星星：徽章左上、右下輪流閃
+		var u := 4.0
+		var spots := [badge.position + Vector2(-10, 4), badge.position + Vector2(-16, badge.size.y - 2)]
+		for k in spots.size():
+			var a := maxf(0.0, sin((t * 2.0 + k * 0.5) * TAU))
+			if a <= 0.05:
+				continue
+			var c := Color(1, 0.96, 0.7, a)
+			var p: Vector2 = spots[k]
+			fx.draw_rect(Rect2(p - Vector2(u * 0.5, u * 1.5), Vector2(u, u * 3)), c)
+			fx.draw_rect(Rect2(p - Vector2(u * 1.5, u * 0.5), Vector2(u * 3, u)), c))
+	b.ready.connect(func() -> void:
+		var tw := b.create_tween().set_loops()
+		tw.tween_method(func(v: float) -> void:
+			fx.set_meta("t", v)
+			fx.queue_redraw(), 0.0, 1.0, DEAL_CYCLE)
+		var pulse := badge.create_tween().set_loops()
+		pulse.tween_property(badge, "scale", Vector2(1.1, 1.1), 0.45).set_trans(Tween.TRANS_SINE)
+		pulse.tween_property(badge, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_SINE))
 
 
 # ---------- 新手禮包（主打） ----------
@@ -203,10 +269,8 @@ func _starter_card() -> Control:
 	h.add_child(t)
 	h.add_child(_tag(tr(p["tag"]), Ui.DANGER))
 	v.add_child(h)
-	# 2026-11-25 開發者：只寫「% OFF」（比分開買便宜多少，見 Products.discount_pct）
+	# 2026-11-25 開發者：「% OFF」（比分開買便宜多少，見 Products.discount_pct）放在價格鈕上
 	var off := Products.discount_pct("starter")
-	if off > 0:
-		v.add_child(Ui.label("%d%% OFF" % off, 30, Ui.DANGER, HORIZONTAL_ALIGNMENT_LEFT))
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 18)
@@ -219,7 +283,7 @@ func _starter_card() -> Control:
 		col.add_child(Ui.label(spec[1], 18, Ui.TEXT))
 		row.add_child(col)
 	v.add_child(row)
-	v.add_child(_price_btn("starter"))
+	v.add_child(_price_btn("starter", true, off))
 	return c
 
 
