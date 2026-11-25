@@ -354,6 +354,11 @@ func from_json(text: String) -> bool:
 			base["gold"] = int(base.get("gold", 0)) + Products.PIXEL_SKIN_REFUND
 		if String(shop.get("skin", "")) == "pixel":
 			shop["skin"] = "wood"
+		# 2026-11-25：沙漠金字塔不再有家具套組，買過的退金幣
+		for t in Products.NO_SET:
+			if Products.set_id(t) in shop.get("sets", []):
+				shop["sets"].erase(Products.set_id(t))
+				base["gold"] = int(base.get("gold", 0)) + Products.SET_PRICE
 	var att = base["attempts"]
 	if not att is Dictionary or not att.get("used") is Dictionary or not att.get("bonus") is Dictionary:
 		base["attempts"] = {"date": "", "used": {}, "bonus": {}}
@@ -410,12 +415,15 @@ func load_from(path: String) -> bool:
 const FRIENDS_MAX := 6
 
 
-func add_friend(name: String, look: Dictionary, date: String) -> void:
+## code：朋友的小屋代碼（好友頁可以再去拜訪；留言板來的人沒有代碼，傳 ""，舊紀錄也沒有）
+func add_friend(name: String, look: Dictionary, date: String, code: String = "") -> void:
 	var list: Array = data["friends"]
 	for i in range(list.size() - 1, -1, -1):
 		if list[i].get("look", {}) == look:  # 同一位朋友（外觀一樣）只留最新一次
+			if code == "":
+				code = String(list[i].get("code", ""))  # 留言板又遇到同一位：保留之前的代碼
 			list.remove_at(i)
-	list.append({"name": name, "look": look, "date": date})
+	list.append({"name": name, "look": look, "date": date, "code": code})
 	while list.size() > FRIENDS_MAX:
 		list.remove_at(0)
 

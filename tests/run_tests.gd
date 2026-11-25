@@ -2140,6 +2140,22 @@ func _test_play_1125() -> void:
 	var px2 := SaveStore.new()
 	px2.from_json(JSON.stringify(px.data))
 	check(not "pixel" in px2.data["shop"]["skins"] and px2.data["shop"]["skin"] == "wood" and px2.gold() == PR.PIXEL_SKIN_REFUND and PR.find("pixel").is_empty(), "像素方塊造型下架：退金幣、換回木頭積木")
+	# 沙漠金字塔沒有家具套組：商店不賣，舊存檔買過的退金幣
+	var ds := SaveStore.new()
+	ds.data["shop"]["sets"].append("set_desert")
+	ds.data["shop"]["sets"].append("set_xmas")
+	var ds2 := SaveStore.new()
+	ds2.from_json(JSON.stringify(ds.data))
+	var desert_sold := false
+	for it in PR.theme_sets():
+		desert_sold = desert_sold or it["id"] == "set_desert"
+	check(not PR.has_set("desert") and not desert_sold and not "set_desert" in ds2.data["shop"]["sets"] and "set_xmas" in ds2.data["shop"]["sets"] and ds2.gold() == PR.SET_PRICE, "沙漠金字塔沒有家具套組，買過的退金幣")
+	# 好友頁：拜訪過的朋友記住小屋代碼，留言板又遇到同一位時不會把代碼洗掉
+	var fs := SaveStore.new()
+	var LK := {"skin": 1, "hair": 2}
+	fs.add_friend("阿花", LK, "2026-11-24", "CABIN1-abc")
+	fs.add_friend("阿花", LK, "2026-11-25")
+	check(fs.data["friends"].size() == 1 and String(fs.data["friends"][0]["code"]) == "CABIN1-abc" and fs.data["friends"][0]["date"] == "2026-11-25", "好友記住小屋代碼")
 	# 貼紙 30 張：每張都有像素圖、id 不重複；新條件會觸發
 	var ACH = load("res://scripts/core/achievements.gd")
 	var PSK = load("res://scripts/ui/pixel_stickers.gd")

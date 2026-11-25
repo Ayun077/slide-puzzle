@@ -205,9 +205,19 @@ static func set_id(theme_id: String) -> String:
 	return "set_" + theme_id
 
 
+## 沒有家具套組的主題（2026-11-25 開發者：沙漠金字塔不要家具套組；舊存檔買過的退 SET_PRICE 金幣）
+const NO_SET := ["desert"]
+
+
+static func has_set(theme_id: String) -> bool:
+	return not theme_id in NO_SET
+
+
 static func theme_sets() -> Array:
 	var out := []
 	for t in THEMES:
+		if not has_set(String(t["id"])):
+			continue
 		out.append({"id": set_id(String(t["id"])), "name": "家具套組", "desc": "床單、地毯、椅墊、窗簾跟著主題換", "price_gold": SET_PRICE, "theme": t["id"]})
 	return out
 

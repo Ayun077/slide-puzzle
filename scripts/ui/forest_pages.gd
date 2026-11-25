@@ -689,28 +689,7 @@ func _cast_with(bait: String) -> void:
 
 # ---------- 小屋分享與參觀 ----------
 
-func share_cabin() -> void:
-	var code := CabinCode.encode(SaveData.store, tr("我的小木屋"))
-	DisplayServer.clipboard_set(code)
-	var box := LineEdit.new()
-	box.text = code
-	box.editable = false
-	box.custom_minimum_size = Vector2(480, 64)
-	box.add_theme_font_size_override("font_size", 16)
-	_close()
-	_dlg = Ui.overlay(m, tr("分享小木屋"), tr("代碼已複製。朋友在小木屋按「拜訪朋友」貼上，就能參觀你的布置。"), Ui.ACCENT, [[tr("關閉"), _close]], box)
-
-
 var _visit_edit: LineEdit
-
-
-func ask_visit() -> void:
-	_visit_edit = LineEdit.new()
-	_visit_edit.placeholder_text = tr("貼上朋友的小屋代碼")
-	_visit_edit.custom_minimum_size = Vector2(480, 72)
-	_visit_edit.add_theme_font_size_override("font_size", 22)
-	_close()
-	_dlg = Ui.overlay(m, tr("拜訪朋友的小木屋"), "", Ui.ACCENT, [[tr("拜訪"), _do_visit, Ui.ACCENT], [tr("取消"), _close]], _visit_edit)
 
 
 func _do_visit() -> void:
@@ -720,16 +699,118 @@ func _do_visit() -> void:
 		return
 	# 記下這位朋友：之後會到你的主頁門口走走
 	var nm := String(d["name"]) if String(d["name"]) != "" else tr("朋友")
-	SaveData.store.add_friend(nm, d["look"], today())
+	SaveData.store.add_friend(nm, d["look"], today(), _visit_edit.text.strip_edges())
 	SaveData.save_data()
 	_close()
 	show_visit(d, "in")
 
 
+## 好友頁（2026-11-25，從小木屋的「好友」進來）：我的小屋代碼、輸入朋友代碼、拜訪過的朋友（點一下再去）
+func show_friends() -> void:
+	_close()
+	m._clear()
+	m._content.add_theme_constant_override("separation", 14)
+	m._header(tr("好友"), m.show_cabin)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	m._content.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 14)
+	scroll.add_child(list)
+	# 我的小屋代碼
+	list.add_child(PageDeco.banner(tr("我的小屋代碼"), "house"))
+	var mine := VBoxContainer.new()
+	mine.add_theme_constant_override("separation", 10)
+	var code := CabinCode.encode(SaveData.store, tr("我的小木屋"))
+	var cl := Ui.label(code, 16, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
+	cl.clip_text = true
+	cl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	mine.add_child(cl)
+	var hint := Ui.label(tr("把代碼傳給朋友，朋友在好友頁貼上就能參觀你的布置，你也會到他的主頁門口走走。"), 20, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	mine.add_child(hint)
+	var copy := Ui.button(tr("複製我的代碼"), Vector2(0, 68), Ui.ACCENT)
+	copy.pressed.connect(func() -> void:
+		DisplayServer.clipboard_set(code)
+		Ui.toast(m, tr("代碼已複製，貼給朋友吧！")))
+	mine.add_child(copy)
+	list.add_child(PageDeco.paper(mine))
+	# 拜訪朋友
+	list.add_child(PageDeco.banner(tr("拜訪朋友"), "star"))
+	var go := HBoxContainer.new()
+	go.add_theme_constant_override("separation", 10)
+	_visit_edit = LineEdit.new()
+	_visit_edit.placeholder_text = tr("貼上朋友的小屋代碼")
+	_visit_edit.custom_minimum_size = Vector2(0, 68)
+	_visit_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_visit_edit.add_theme_font_size_override("font_size", 20)
+	go.add_child(_visit_edit)
+	var vb := Ui.button(tr("拜訪"), Vector2(130, 68), Ui.ACCENT)
+	vb.pressed.connect(_do_visit)
+	go.add_child(vb)
+	list.add_child(PageDeco.paper(go))
+	# 拜訪過的朋友
+	var fr: Array = SaveData.store.data.get("friends", [])
+	list.add_child(PageDeco.banner(tr("我的朋友"), "heart", "%d / %d" % [fr.size(), SaveData.store.FRIENDS_MAX]))
+	if fr.is_empty():
+		var el := Ui.label(tr("還沒有朋友。拜訪過的朋友會列在這裡，也會到你的主頁門口走走。"), 20, Ui.DIM)
+		el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		list.add_child(el)
+	for i in range(fr.size() - 1, -1, -1):
+		list.add_child(_friend_row(fr[i]))
+
+
+func _friend_row(f: Dictionary) -> Control:
+	var fcode := String(f.get("code", ""))
+	var b := Ui.button("", Vector2(0, 116), Color("#fff6e6"))
+	b.disabled = fcode == ""
+	var h := HBoxContainer.new()
+	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	h.offset_left = 12
+	h.offset_right = -12
+	h.offset_bottom = -6
+	h.add_theme_constant_override("separation", 12)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(h)
+	var pv: Control = load("res://scripts/ui/person_view.gd").new()
+	pv.look = f.get("look", {})
+	pv.custom_minimum_size = Vector2(70, 100)
+	pv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(pv)
+	var tv := VBoxContainer.new()
+	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tv.alignment = BoxContainer.ALIGNMENT_CENTER
+	tv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(tv)
+	var nl := Ui.label(String(f.get("name", "")), 26, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+	nl.clip_text = true
+	nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tv.add_child(nl)
+	var sub := tr("上次見面 %s") % String(f.get("date", ""))
+	var sl := Ui.label(sub, 18, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
+	sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tv.add_child(sl)
+	var act := Ui.label(tr("點一下去他的小木屋") if fcode != "" else tr("在留言板遇到的，沒有小屋代碼"), 18, Ui.ACCENT if fcode != "" else Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
+	act.clip_text = true
+	act.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tv.add_child(act)
+	b.pressed.connect(func() -> void:
+		var d := CabinCode.decode(fcode)
+		if d.is_empty():
+			Ui.toast(m, tr("代碼不正確，請確認有完整貼上"))
+			return
+		SaveData.store.add_friend(String(f.get("name", "")), d["look"], today(), fcode)
+		SaveData.save_data()
+		show_visit(d, "in"))
+	return b
+
+
 func show_visit(d: Dictionary, area: String) -> void:
 	m._clear()
 	m._content.add_theme_constant_override("separation", 14)
-	m._header(tr("朋友的小木屋"), m.show_cabin)
+	m._header(tr("朋友的小木屋"), show_friends)
 	var tabs := GridContainer.new()
 	tabs.columns = 4
 	tabs.add_theme_constant_override("h_separation", 8)
@@ -1088,7 +1169,7 @@ func _buy_costume(id: String) -> void:
 func _character_friends() -> void:
 	var fr: Array = SaveData.store.data.get("friends", [])
 	if fr.is_empty():
-		var h := Ui.label(tr("在小木屋按「拜訪朋友」貼上朋友的代碼，朋友就會到你的主頁門口走走。"), 20, Ui.DIM)
+		var h := Ui.label(tr("在小木屋的「好友」頁貼上朋友的代碼，朋友就會到你的主頁門口走走。"), 20, Ui.DIM)
 		h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		m._content.add_child(h)
 	else:

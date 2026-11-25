@@ -213,7 +213,11 @@ var _cabin_area := "in"
 var _room: Control  # 目前小木屋畫面（拍照用）
 
 
+var _cabin_scroll := 0
+
+
 func show_cabin(area: String = "") -> void:
+	var keep_scroll := area != "" and area == _cabin_area
 	if area != "":
 		_cabin_area = area
 	var st = SaveData.store
@@ -258,7 +262,21 @@ func show_cabin(area: String = "") -> void:
 	frame.add_theme_stylebox_override("panel", fs)
 	frame.add_child(room)
 	_content.add_child(frame)
-	# 動作列：釣魚、音樂盒、分享、拜訪朋友
+	# 2026-11-25 開發者：下面的家具清單太擠、拖不動 → 小屋畫面固定在上面，
+	# 動作列、主題、家具清單整塊放進同一個捲動區（重畫同一個空間時保留捲到的位置，例如買完家具）
+	var page := ScrollContainer.new()
+	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_content.add_child(page)
+	var body := VBoxContainer.new()
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 12)
+	page.add_child(body)
+	var sv := _cabin_scroll if keep_scroll else 0
+	_cabin_scroll = sv
+	body.resized.connect(func() -> void: page.set_deferred("scroll_vertical", sv), CONNECT_ONE_SHOT)
+	page.get_v_scroll_bar().value_changed.connect(func(v: float) -> void: _cabin_scroll = int(v))
+	# 動作列：釣魚、音樂盒、拍照、相簿、好友
 	var acts := GridContainer.new()  # 超過 4 個按鈕時排成兩排（英文一排六個字太小，2026-11-25）
 	acts.add_theme_constant_override("h_separation", 8)
 	acts.add_theme_constant_override("v_separation", 8)
@@ -270,8 +288,7 @@ func show_cabin(area: String = "") -> void:
 		act_specs.append([tr("音樂盒"), forest.show_music, Color("#fbe0ea")])
 	act_specs.append([tr("拍照"), func(): forest.take_photo(_room), Color("#fff3c4")])
 	act_specs.append([tr("相簿"), forest.show_album, Ui.PANEL])
-	act_specs.append([tr("分享小屋"), forest.share_cabin, Ui.PANEL])
-	act_specs.append([tr("拜訪朋友"), forest.ask_visit, Ui.PANEL])
+	act_specs.append([tr("好友"), forest.show_friends, Color("#e3f1d6")])  # 2026-11-25：分享、拜訪朋友收進「好友」頁
 	for spec in act_specs:
 		var ab := Ui.button(spec[0], Vector2(0, 58), spec[2])
 		ab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -280,7 +297,7 @@ func show_cabin(area: String = "") -> void:
 		ab.pressed.connect(spec[1])
 		acts.add_child(ab)
 	acts.columns = act_specs.size() if act_specs.size() <= 4 else ceili(act_specs.size() / 2.0)
-	_content.add_child(acts)
+	body.add_child(acts)
 	# 已買的小屋主題可以在這裡切換（主題在商店買）
 	var owned_themes: Array = sh["themes"]
 	if not owned_themes.is_empty() and _cabin_area in ["in", "out"]:
@@ -297,39 +314,35 @@ func show_cabin(area: String = "") -> void:
 			tb.clip_text = true
 			tb.pressed.connect(_set_cabin_theme.bind(tid))
 			trow.add_child(tb)
-		_content.add_child(trow)
+		body.add_child(trow)
 		# 主題家具套組：床單、地毯、椅墊、窗簾跟著主題換
-		if cur != "":
+		if cur != "" and Products.has_set(cur):  # 沙漠金字塔沒有家具套組（2026-11-25 開發者）
 			var sid := Products.set_id(cur)
 			if Products.owns(st, sid):
-				_content.add_child(Ui.label(tr("已套用「%s」家具套組") % tr(String(Products.find(cur)["name"])), 20, Ui.GOOD))
+				body.add_child(Ui.label(tr("已套用「%s」家具套組") % tr(String(Products.find(cur)["name"])), 20, Ui.GOOD))
 			else:
 				var sb := Ui.button(tr("買「%s」家具套組　%s 金幣") % [tr(String(Products.find(cur)["name"])), Scoring.comma(Products.SET_PRICE)], Vector2(0, 56), Ui.PALETTE[2] if st.gold() >= Products.SET_PRICE else Ui.PANEL)
 				sb.add_theme_font_size_override("font_size", 20)
 				sb.pressed.connect(_buy_set.bind(sid))
-				_content.add_child(sb)
+				body.add_child(sb)
 				# 2026-11-25：說明套組是什麼（玩家看不懂「家具套組」會換什麼）
 				var sl := Ui.label(tr("家具套組：屋內的床單、地毯、椅墊、窗簾換成這個主題的花色（家具本身不變）"), 18, Ui.DIM)
 				sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-				_content.add_child(sl)
+				body.add_child(sl)
 	if _cabin_area in CabinItems.SCENES:
 		var l := Ui.label(tr("第 %d 章全部過關解鎖的風景。寵物也會來這裡散步！") % CabinItems.SCENES[_cabin_area], 20, Ui.DIM)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_content.add_child(l)
+		body.add_child(l)
 		return
 	var earn := Ui.label(tr("每關第一次過關依分數拿金幣（10～100），買家具布置小屋"), 20, Ui.DIM)
 	earn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_content.add_child(earn)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_content.add_child(scroll)
+	body.add_child(earn)
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 12)
-	scroll.add_child(grid)
+	body.add_child(grid)
 	var pic := _latest_picture()
 	for it in CabinItems.in_area(_cabin_area):
 		grid.add_child(_shop_card(it, pic))
