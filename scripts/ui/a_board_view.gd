@@ -8,6 +8,8 @@ extends Control
 
 const Ui = preload("res://scripts/ui/ui.gd")
 const ABoard = preload("res://scripts/proto_a/a_board.gd")
+const PixelUi = preload("res://scripts/ui/pixel_ui.gd")
+const PixelBoard = preload("res://scripts/ui/pixel_board.gd")
 
 const EDGE := 0.1  # 每格外圈多少比例算交界死區
 
@@ -103,7 +105,10 @@ func _draw() -> void:
 	draw_tray(self, Rect2(Vector2.ZERO, size))
 	for y in board.height:
 		for x in board.width:
-			draw_circle(cell_rect(Vector2i(x, y)).get_center(), cell * 0.07, tray_dot())
+			if PixelUi.on():
+				PixelBoard.draw_dot(self, cell_rect(Vector2i(x, y)).get_center(), tray_dot())
+			else:
+				draw_circle(cell_rect(Vector2i(x, y)).get_center(), cell * 0.07, tray_dot())
 	if night:
 		_draw_night_light()
 	if pressed_block >= 0 and board.is_alive(pressed_block) and not board.is_hidden(pressed_block):
@@ -155,10 +160,11 @@ func _draw_ties() -> void:
 		var b := cb - v * cell * 0.3
 		var rope := Color("#c9a26a")
 		var dark := Color("#6e4529")
+		var aa := not PixelUi.on()  # 像素模式：繩子不要反鋸齒
 		for side in [-1.0, 1.0]:
-			var o: Vector2 = p * cell * 0.17 * side
-			draw_line(a + o, b + o, dark, cell * 0.11, true)
-			draw_line(a + o, b + o, rope, cell * 0.06, true)
+			var o: Vector2 = (p * cell * 0.17 * side).round()
+			draw_line((a + o).round(), (b + o).round(), dark, roundf(cell * 0.11), aa)
+			draw_line((a + o).round(), (b + o).round(), rope, roundf(cell * 0.06), aa)
 		var m := ca.lerp(cb, 0.5)
 		draw_rect(Rect2(m - Vector2(cell, cell) * 0.07, Vector2(cell, cell) * 0.14), dark)
 		draw_rect(Rect2(m - Vector2(cell, cell) * 0.045, Vector2(cell, cell) * 0.09), rope)
@@ -170,6 +176,10 @@ func _draw_gravity_marks() -> void:
 	col.a = 0.9
 	for x in board.width:
 		var c := Vector2((x + 0.5) * cell, size.y + 10)
+		if PixelUi.on():  # 一階一階的小三角形
+			for k in 4:
+				draw_rect(Rect2((c + Vector2(-(4 - k) * 2, -4 + k * 2)).floor(), Vector2((4 - k) * 4, 2)), col)
+			continue
 		draw_colored_polygon(PackedVector2Array([c + Vector2(-7, -4), c + Vector2(7, -4), c + Vector2(0, 4)]), col)
 
 
@@ -184,8 +194,13 @@ func _draw_path(i: int) -> void:
 	var col := Color(1, 0.97, 0.9, 0.7)
 	var dist := from.distance_to(to)
 	var s := cell * 0.5
+	var pxu := PixelUi.on()
 	while s < dist:
-		draw_circle(from + v * s, cell * 0.07, col)
+		if pxu:
+			var u := float(PixelUi.U)
+			draw_rect(Rect2((from + v * s - Vector2(u, u)).floor(), Vector2(u, u) * 2.0), col)
+		else:
+			draw_circle(from + v * s, cell * 0.07, col)
 		s += cell * 0.33
 
 
@@ -193,6 +208,9 @@ func _draw_path(i: int) -> void:
 static func draw_badge(ci: CanvasItem, r: Rect2, b: ABoard, i: int, pal: Array[Color] = []) -> void:
 	var k := b.kind[i]
 	if k == ABoard.Kind.NORMAL:
+		return
+	if PixelUi.on():
+		PixelBoard.draw_badge(ci, r, b, i, pal)
 		return
 	var s := r.size.x
 	var corner := r.position + Vector2(s * 0.78, s * 0.2)
@@ -278,6 +296,9 @@ static func draw_tray(ci: CanvasItem, inner: Rect2, style: String = "") -> void:
 	if style == "":
 		style = tray
 	var tc := tray_colors(style)
+	if PixelUi.on():
+		PixelBoard.draw_tray(ci, inner, tc, style)
+		return
 	var outer := StyleBoxFlat.new()
 	outer.bg_color = tc[0]
 	outer.set_corner_radius_all(26)
@@ -333,6 +354,9 @@ static func _tray_pattern(ci: CanvasItem, r: Rect2, style: String) -> void:
 ## 暫存區的一格（跟著工具盤造型）
 static func draw_slot(ci: CanvasItem, r: Rect2, border: Color) -> void:
 	var tc := tray_colors()
+	if PixelUi.on():
+		PixelBoard.draw_slot(ci, r, tc[2] if tray != "tray_wood" else Ui.BG2, border, border != Ui.PANEL)
+		return
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = tc[2] if tray != "tray_wood" else Ui.BG2
 	sb.set_corner_radius_all(20)
@@ -346,6 +370,9 @@ static func draw_block(ci: CanvasItem, r: Rect2, col: Color, d: int, highlight: 
 	var s := r.size.x
 	if style == "":
 		style = skin
+	if PixelUi.on() and (style == "wood" or style == "pixel"):
+		PixelBoard.draw_block(ci, r, col, d, highlight)
+		return
 	if style != "wood":
 		_draw_skin(ci, r, col, style)
 		_draw_highlight_and_arrow(ci, r, col, d, highlight)

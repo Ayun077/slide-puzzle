@@ -22,6 +22,7 @@ const PictureView =preload("res://scripts/ui/picture_view.gd")
 const FxLayer = preload("res://scripts/ui/fx_layer.gd")
 const CabinItems = preload("res://scripts/core/cabin_items.gd")
 const AdRules = preload("res://scripts/core/ad_rules.gd")
+const PixelUi = preload("res://scripts/ui/pixel_ui.gd")
 
 const SLOT_MAX := 112.0
 const SLOT_GAP := 14.0
@@ -143,6 +144,7 @@ func _build() -> void:
 	add_child(bar)
 	var back := Ui.button(tr("‹ 返回") if (is_custom or is_daily or is_endless) else tr("‹ 選關"), Vector2(150, 80))
 	back.pressed.connect(_to_menu)
+	_px_key(back)
 	bar.add_child(back)
 	_title = Ui.label("", 34)
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -150,12 +152,21 @@ func _build() -> void:
 	bar.add_child(_title)
 	var retry := Ui.button(tr("重來"), Vector2(130, 80))
 	retry.pressed.connect(request_start)
+	_px_key(retry)
 	bar.add_child(retry)
 
 	_hearts = Ui.label("", 40, Ui.DANGER)
 	_hearts.position = Vector2(0, _top + 96)
 	_hearts.size = Vector2(_vp.x, 56)
 	add_child(_hearts)
+	if PixelUi.on():  # 像素模式：愛心和每日次數用像素圖示畫（字型的 ♥ 是平滑的）
+		_heart_px = Control.new()
+		_heart_px.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_heart_px.position = _hearts.position
+		_heart_px.size = _hearts.size
+		_heart_px.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_heart_px.draw.connect(_draw_px_hearts)
+		add_child(_heart_px)
 	_info = Ui.label("", 18, Ui.DIM)
 	_info.position = Vector2(118, _top + 148)
 	_info.size = Vector2(_vp.x - 130, 36)
@@ -203,6 +214,7 @@ func _tool_button(w: float, cb: Callable, icon: String = "") -> Button:
 	var b := Ui.button("", Vector2(w, 72))
 	b.add_theme_font_size_override("font_size", 25)
 	b.pressed.connect(cb)
+	_px_key(b)
 	var h := HBoxContainer.new()
 	h.set_anchors_preset(Control.PRESET_FULL_RECT)
 	h.offset_bottom = -6
@@ -223,6 +235,40 @@ func _tool_button(w: float, cb: Callable, icon: String = "") -> Button:
 	b.set_meta("box", h)
 	add_child(b)
 	return b
+
+
+## 像素模式：按鈕換成像素實體按鍵（和主頁同一套）
+func _px_key(b: Button) -> void:
+	if PixelUi.on():
+		PixelUi.key(b, PixelUi.CREAM)
+
+
+var _heart_px: Control
+
+
+## 像素愛心：剩下的紅心、失去的灰心；每日挑戰後面接剩餘次數的小圓點
+func _draw_px_hearts() -> void:
+	if is_push or board == null:
+		return
+	var s := 48.0
+	var gap := 10.0
+	var dots := SaveData.DAILY_TRIES if is_daily else 0
+	var w := _max_hearts * (s + gap) - gap + (dots * 26.0 + 24.0 if dots > 0 else 0.0)
+	var x := floorf((_heart_px.size.x - w) * 0.5)
+	var y := floorf((_heart_px.size.y - s) * 0.5)
+	var tex := PixelUi.icon("heart")
+	for k in _max_hearts:
+		var lost := k >= board.hearts
+		_heart_px.draw_texture_rect(tex, Rect2(x, y, s, s), false, Color(0.35, 0.3, 0.28, 0.35) if lost else Color.WHITE)
+		x += s + gap
+	if dots > 0:
+		x += 24.0 - gap
+		var left := _daily_left()
+		for k in dots:
+			var c := Ui.ACCENT if k < left else Color(Ui.ACCENT, 0.3)
+			var o := Vector2(x + k * 26.0, floorf(_heart_px.size.y * 0.5) - 9.0)
+			_heart_px.draw_rect(Rect2(o + Vector2(3, 0), Vector2(12, 18)), c)
+			_heart_px.draw_rect(Rect2(o + Vector2(0, 3), Vector2(18, 12)), c)
 
 
 ## 更新道具按鈕：有道具顯示 ×N，沒有顯示「廣告」；停用時整排變淡
@@ -411,6 +457,9 @@ func _refresh() -> void:
 	_info.text = _info_text()
 	if is_daily:
 		_hearts.text += tr("　") + "●".repeat(_daily_left()) + "○".repeat(SaveData.DAILY_TRIES - _daily_left())
+	if _heart_px and not is_push:
+		_hearts.text = ""
+		_heart_px.queue_redraw()
 	var playing := board.state == ABoard.State.PLAYING
 	_set_tool(_undo_btn, _item_count_text("undo"), not board.can_undo() or board.state == ABoard.State.WON)
 	_set_tool(_hint_btn, _item_count_text("hint"), not playing)
@@ -797,7 +846,9 @@ func _draw_fly() -> void:
 		return
 	var rb := bool(_fly.get("rainbow", false))
 	ABoardView.draw_block(_fly_ctrl, _fly["rect"], Color("#fffaf0") if rb else _col(int(_fly["color"])), int(_fly["dir"]))
-	if rb:
+	if rb and load("res://scripts/ui/pixel_ui.gd").on():
+		load("res://scripts/ui/pixel_board.gd").draw_rainbow(_fly_ctrl, _fly["rect"])
+	elif rb:
 		var r: Rect2 = _fly["rect"]
 		var cols := [Color("#e8735a"), Color("#f5c84c"), Color("#8dbf5a"), Color("#6baed6"), Color("#8e7cc3")]
 		for c in cols.size():
@@ -807,7 +858,7 @@ func _draw_fly() -> void:
 func _draw_buffer() -> void:
 	var ci := _buffer_ctrl
 	var hint := tr("暫存區　·　由左往右排，連續 3 個同色才消") if board.buffer_rule == "line" else (tr("暫存區　·　同色會自動排在一起，湊 3 個就消") if board.buffer_rule == "group" else tr("暫存區"))
-	ci.draw_string(Ui.font(), Vector2(0, 22), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Ui.DIM)
+	ci.draw_string(Ui.font_at(ci, 22), Vector2(0, 22), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Ui.DIM)  # 像素模式小字用內文字型
 	var cap := board.capacity
 	for k in cap:
 		var r := _slot_rect(k)
