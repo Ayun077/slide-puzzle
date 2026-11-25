@@ -1317,6 +1317,8 @@ func _test_codes_1125() -> void:
 	check(s.gold() == g0 + 10004, "Legend 10000 金幣、4 是 4 金幣")
 	check(not COL.secret(s, "furniture", "code_motorbike"), "兌換後圖鑑顯示名稱")
 	check(R.redeem(s, "ZanZan", d)["reason"] == "used", "同一個碼只能用一次")
+	var g1 := s.gold()
+	check(R.redeem(s, "abnernn", d)["ok"] and s.gold() == g1 + 369, "Abnernn 送 369 金幣（不分大小寫）")
 	check(P.equip(s, "cos_lightstick") and P.wear(s)["hand"] == "cos_lightstick", "應援棒換上配件欄")
 	check(P.equip(s, "cos_redscarf") and P.wear(s)["hand"] == "cos_redscarf" and P.apply_wear(s, {})["hand"] == "redscarf", "配件欄同時只戴一樣")
 	check(P.equip(s, "cos_none:hand") and P.wear(s)["hand"] == "", "配件可以脫掉")

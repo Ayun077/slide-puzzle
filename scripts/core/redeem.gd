@@ -6,6 +6,7 @@ extends RefCounted
 ## 目前的碼（原文記錄在 docs/KICKOFF.md）：SLIDEBIT2026、CABINLIFE、FORESTFRIENDS、
 ## 2026-11-23 開發者新增：Medjed、Andy、Tora、Sake、Bliznetsy、Autumn、Moon、NaiNai、Shiba
 ## 2026-11-25 開發者新增：ZanZan、ChenShan、Legend、Hana、Eren、Ohaiyo、4
+## 2026-11-26 開發者新增：Abnernn
 ## 正式上線後建議改由伺服器驗證（可以隨時新增、限量、停用）。
 
 const Products = preload("res://scripts/core/products.gd")
@@ -31,6 +32,7 @@ const CODES := {
 	"62a2599a6f0450300ced2c6fedf71041a75a972a802a3ffaeb0392240ffaff38": {"reward": {"costume": "cos_redscarf"}, "until": ""},  # 紅色圍巾（人物配件）
 	"42c52b17a7ba59474cb96f646507e5c8af2839d1a77cf96eef8e25cde6a64f37": {"reward": {"furniture": "code_stone_grandpa"}, "until": ""},  # 石頭爺爺庭院裝飾
 	"30415c95b9b4fd3b738cd749e2d24b7481346a757f70dee5c15d97729399a0ce": {"reward": {"gold": 4}, "until": ""},  # 4 金幣
+	"da4f8f333566d0af93e1723a846e58d53b61f498de12e681f0b07533e3ccc632": {"reward": {"gold": 369}, "until": ""},  # 369 金幣（2026-11-26）
 }
 
 
