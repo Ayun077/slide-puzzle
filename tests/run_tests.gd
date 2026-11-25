@@ -67,6 +67,7 @@ func _init() -> void:
 	_run("困難／挑戰難度：解鎖、關卡可解", _test_difficulty)
 	_run("人物與朋友、訪客小知識", _test_people_facts)
 	_run("兌換碼夥伴、舊家具換寵物", _test_code_pets)
+	_run("兌換碼 2026-11-25 批次、配件、人物動作", _test_codes_1125)
 	_run("留言板、季節祭典", _test_guestbook_festival)
 	_run("森林探險、背包與市集", _test_expedition_market)
 	_run("商店：儲值發放、金幣買主題／造型、換上、存檔往返", _test_shop)
@@ -1498,6 +1499,37 @@ func _test_people_facts() -> void:
 
 
 
+func _test_codes_1125() -> void:
+	const R = preload("res://scripts/core/redeem.gd")
+	const P = preload("res://scripts/core/products.gd")
+	const CI = preload("res://scripts/core/cabin_items.gd")
+	const PP = preload("res://scripts/ui/pixel_person.gd")
+	const COL = preload("res://scripts/core/collection.gd")
+	var s := SaveStore.new()
+	var d := "2026-11-25"
+	check(COL.secret(s, "furniture", "code_motorbike") and CI.source(CI.find("code_stone_grandpa")) == "code", "兌換碼家具拿到之前是秘密")
+	var g0 := s.gold()
+	for code in ["zanzan", "ChenShan", "LEGEND", "Hana", "Eren", "Ohaiyo", "4"]:
+		check(R.redeem(s, code, d)["ok"], "兌換碼 %s 可以用" % code)
+	check(s.owns("code_motorbike") and s.owns("code_stone_grandpa"), "ZanZan、Ohaiyo 送屋外家具")
+	check(P.owns(s, "cos_lightstick") and P.owns(s, "cos_redscarf") and P.owns(s, "pet_rabbit"), "ChenShan、Eren 送配件，Hana 送小兔子")
+	check(s.gold() == g0 + 10004, "Legend 10000 金幣、4 是 4 金幣")
+	check(not COL.secret(s, "furniture", "code_motorbike"), "兌換後圖鑑顯示名稱")
+	check(R.redeem(s, "ZanZan", d)["reason"] == "used", "同一個碼只能用一次")
+	check(P.equip(s, "cos_lightstick") and P.wear(s)["hand"] == "cos_lightstick", "應援棒換上配件欄")
+	check(P.equip(s, "cos_redscarf") and P.wear(s)["hand"] == "cos_redscarf" and P.apply_wear(s, {})["hand"] == "redscarf", "配件欄同時只戴一樣")
+	check(P.equip(s, "cos_none:hand") and P.wear(s)["hand"] == "", "配件可以脫掉")
+	check(not P.can_buy(s, "cos_lightstick") and not P.buy_with_gold(SaveStore.new(), "cos_redscarf"), "配件不能用金幣買")
+	# 人物動作：每一種組合都畫得出來，舉手、抬腳的圖和站著不一樣
+	var stand: Array = PP._runs(false, "", "", "", 0)
+	check(PP._runs(false, "", "", "", 1) != stand and PP._runs(false, "", "", "", 2) != stand, "走路左右腳輪流抬起")
+	check(PP._runs(false, "", "", "", 0, true) != stand, "走路時臉朝前進方向")
+	for outfit in ["", "knight", "dress", "robe"]:
+		for girl in [false, true]:
+			for arms in [1, 2, 3]:
+				check(not PP._runs(girl, outfit, "", "", 0, false, arms, "lightstick").is_empty(), "跳舞舉手（%s %s %d）" % [outfit, girl, arms])
+
+
 func _test_code_pets() -> void:
 	const R = preload("res://scripts/core/redeem.gd")
 	const P = preload("res://scripts/core/products.gd")
@@ -1520,7 +1552,7 @@ func _test_code_pets() -> void:
 	check(not P.equip(buyer, "cos_dress") and not P.buy_with_gold(buyer, "cos_beard"), "沒買的時裝不能穿、兌換碼限定的不能買")
 	for id in ["cos_hoodie", "cos_crown", "cos_glasses"]:
 		P.equip(buyer, id)
-	check(P.wear(buyer) == {"outfit": "cos_hoodie", "head": "cos_crown", "face": "cos_glasses"} and P.wearing(buyer, "cos_crown"), "服裝、頭飾、臉飾可以同時穿")
+	check(P.wear(buyer) == {"outfit": "cos_hoodie", "head": "cos_crown", "face": "cos_glasses", "hand": ""} and P.wearing(buyer, "cos_crown"), "服裝、頭飾、臉飾可以同時穿")
 	var lk := P.apply_wear(buyer, {})
 	check(lk == {"outfit": "hoodie", "head": "crown", "acc": "glasses"}, "穿著的時裝套到外觀")
 	P.equip(buyer, "cos_none:head")

@@ -5,9 +5,11 @@ extends RefCounted
 ## 新增兌換碼：python -c "import hashlib;print(hashlib.sha256(b'slidebit|新碼大寫').hexdigest())"
 ## 目前的碼（原文記錄在 docs/KICKOFF.md）：SLIDEBIT2026、CABINLIFE、FORESTFRIENDS、
 ## 2026-11-23 開發者新增：Medjed、Andy、Tora、Sake、Bliznetsy、Autumn、Moon、NaiNai、Shiba
+## 2026-11-25 開發者新增：ZanZan、ChenShan、Legend、Hana、Eren、Ohaiyo、4
 ## 正式上線後建議改由伺服器驗證（可以隨時新增、限量、停用）。
 
 const Products = preload("res://scripts/core/products.gd")
+const CabinItems = preload("res://scripts/core/cabin_items.gd")
 
 const CODES := {
 	"9b88419e7ae860b1d515b68012d9c56c2d227bab554655db82e86dbe43eb8d90": {"reward": {"theme": "desert", "pet": "pet_medjed"}, "until": ""},  # 沙漠金字塔主題＋Q 版梅傑德
@@ -22,6 +24,13 @@ const CODES := {
 	"c7ad123525ecdb6a2444aea92dfa43539b0a6537498cb949a4f2908e74233857": {"reward": {"gold": 500}, "until": "2027-12-31"},
 	"f613b26691e707733b7d0c9c62f534a378c9d3853b7a3483d155a8807f5f8183": {"reward": {"items": {"hint": 3, "undo": 3, "slot": 3}}, "until": ""},
 	"81bb6637a63bc11b3af609b03fe6731a8ff3916bdffffc53f37b71c41cfaac99": {"reward": {"frame": "frame_flower", "gold": 200}, "until": ""},
+	"122d8c36143109530fc04ae1ea08dbc6a6bb4b173ae985efefe905a7e9fe71e3": {"reward": {"furniture": "code_motorbike"}, "until": ""},  # 打檔機車（屋外營地）
+	"50bc0e7a82932f9ee830699e72ba0a7bc392e78e73e7d52706b1c5de9cb1e8b9": {"reward": {"costume": "cos_lightstick"}, "until": ""},  # 應援棒（人物配件）
+	"d9a02fa8a654ee8b4cd5c53a4550036eda3ad12c1429950fa0acdc30dc821cde": {"reward": {"gold": 10000}, "until": ""},  # 10000 金幣
+	"d7b13c16713e9ff312532e89c5b0693d4847d9d4b400a35313fcdb215480addc": {"reward": {"pet": "pet_rabbit"}, "until": ""},  # 小兔子
+	"62a2599a6f0450300ced2c6fedf71041a75a972a802a3ffaeb0392240ffaff38": {"reward": {"costume": "cos_redscarf"}, "until": ""},  # 紅色圍巾（人物配件）
+	"42c52b17a7ba59474cb96f646507e5c8af2839d1a77cf96eef8e25cde6a64f37": {"reward": {"furniture": "code_stone_grandpa"}, "until": ""},  # 石頭爺爺庭院裝飾
+	"30415c95b9b4fd3b738cd749e2d24b7481346a757f70dee5c15d97729399a0ce": {"reward": {"gold": 4}, "until": ""},  # 4 金幣
 }
 
 
@@ -52,6 +61,12 @@ static func redeem(store, code: String, today: String) -> Dictionary:
 			"items":
 				for it in r[key]:
 					store.add_item(it, int(r[key][it]))
+			"furniture":  # 兌換碼限定的家具：直接擺進小木屋
+				var fid := String(r[key])
+				if CabinItems.find(fid).is_empty() or store.owns(fid):
+					store.add_gold(500)
+				else:
+					store.data["cabin"].append(fid)
 			_:
 				if not Products.give(store, String(r[key])):
 					store.add_gold(500)

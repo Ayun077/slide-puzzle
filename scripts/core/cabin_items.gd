@@ -59,6 +59,9 @@ const ITEMS := [
 	{"id": "pass_moon_chime", "name": "月亮風鈴", "price": 0, "area": "in", "pass": true},
 	{"id": "pass_fox_statue", "name": "狐狸石像", "price": 0, "area": "out", "pass": true},
 	{"id": "pass_windmill", "name": "小風車", "price": 0, "area": "out", "pass": true},
+	# 兌換碼限定（code = true，2026-11-25）：兌換之前家具清單不顯示
+	{"id": "code_motorbike", "name": "打檔機車", "price": 0, "area": "out", "code": true},
+	{"id": "code_stone_grandpa", "name": "石頭爺爺", "price": 0, "area": "out", "code": true},
 ]
 
 ## 森林探險登頂的傳說家具（依序給）
@@ -83,8 +86,10 @@ static func find(id: String) -> Dictionary:
 	return {}
 
 
-## 拿不到金幣價格的家具從哪裡來：fish 釣魚、fest 祭典、exp 森林探險、pass 通行證；可以用金幣買的回傳 ""
+## 拿不到金幣價格的家具從哪裡來：fish 釣魚、fest 祭典、exp 森林探險、pass 通行證、code 兌換碼；可以用金幣買的回傳 ""
 static func source(it: Dictionary) -> String:
+	if bool(it.get("code", false)):
+		return "code"
 	if bool(it.get("fish", false)):
 		return "fish"
 	if it.has("fest"):

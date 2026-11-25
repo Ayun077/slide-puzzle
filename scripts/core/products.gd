@@ -123,10 +123,13 @@ const COSTUMES := [
 	{"id": "cos_eyepatch", "name": "海盜眼罩", "desc": "遮住一隻眼睛的黑眼罩", "price_gold": 1200, "slot": "face", "style": "eyepatch"},
 	{"id": "cos_heartglasses", "name": "愛心眼鏡", "desc": "紅色愛心形狀的眼鏡", "price_gold": 1500, "slot": "face", "style": "heartglasses"},
 	{"id": "cos_beard", "name": "小白鬍子", "desc": "蓬蓬的白鬍子", "price_gold": 0, "code": true, "slot": "face", "style": "beard", "acc": "beard"},
+	# 配件（2026-11-25，兌換碼限定）：拿在手上的、圍在脖子上的
+	{"id": "cos_lightstick", "name": "應援棒", "desc": "會發光的粉紅色應援棒，跳舞時舉高高", "price_gold": 0, "code": true, "slot": "hand", "style": "lightstick"},
+	{"id": "cos_redscarf", "name": "紅色圍巾", "desc": "長長的紅色毛線圍巾", "price_gold": 0, "code": true, "slot": "hand", "style": "redscarf"},
 ]
-const WEAR_SLOTS := ["outfit", "head", "face"]
+const WEAR_SLOTS := ["outfit", "head", "face", "hand"]
 ## 外觀字典裡對應的鍵（face 沿用舊的 "acc"）
-const WEAR_LOOK_KEY := {"outfit": "outfit", "head": "head", "face": "acc"}
+const WEAR_LOOK_KEY := {"outfit": "outfit", "head": "head", "face": "acc", "hand": "hand"}
 
 ## 功能解鎖（兌換碼限定）
 const UNLOCKS := [

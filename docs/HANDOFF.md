@@ -6,6 +6,10 @@
 
 - 分支 master，工作區乾淨（最新 commit 看 `git log -1`）。`check_scripts` 錯誤 0，測試 1895 項全過。
 - **2026-11-25 最後一批**（「別讓每個系統都是再拆一盤方塊」）：
+  - **兌換碼 7 組**（ZanZan、ChenShan、Legend、Hana、Eren、Ohaiyo、4，原文見 KICKOFF）：
+    - 時裝多一個「配件」欄（`Products.WEAR_SLOTS` 的 `hand`，外觀鍵 `look["hand"]`）：應援棒 `cos_lightstick`、紅色圍巾 `cos_redscarf`，都是兌換碼限定，拿到才出現「配件」分頁。
+    - 兌換碼家具 `code = true`（`CabinItems.source` 回傳 "code"）：打檔機車 `code_motorbike`、石頭爺爺 `code_stone_grandpa`，兌換前家具清單不顯示、圖鑑顯示「？？？」；兌換碼獎勵新增 `furniture` 種類。金色傳說家具都要有解謎加成，所以兩件也有（暫存格、撞牆）。
+  - **人物動作重做**（開發者：「人物走動、跳舞方式很奇怪」）：`PixelPerson` 格子左右各多 4 格（`PAD`、`GW`），`draw` 改吃 frame（0 站、1 抬左腳、2 抬右腳）／side（走路側臉）／arms（1 左手、2 右手、3 兩手舉高）／hand。走路一步四格、臉朝前進方向；跳舞左右手輪流往斜上方揮、第四拍兩手一起，腳跟著踏。
   - **App 圖示**（開發者選第 4 版「小狐狸坐在大方塊上」）：`assets/icon/`：`icon_512.png`（商店、`config/icon`）、`icon_192.png`、Android 自適應 `adaptive_fg_432.png`／`adaptive_bg_432.png`／`adaptive_mono_432.png`（主題圖示），兩個 Android 匯出設定的 `launcher_icons/*` 都指過去；`icon.svg` 刪掉。前景只畫在中間 264px 的安全圓裡。
   - **拜訪朋友先拿掉**（開發者：「等有確定要伺服器再拜訪吧 先幫我移除 保留NPC市集」）：小木屋動作列的「好友」、好友頁（小屋代碼分享／拜訪）、信箱的留言板、主頁門口走動的朋友、人物頁的朋友列都移除；`Session.visit` 拿掉。`core/cabin_code.gd`、`core/guestbook.gd` 和它們的測試保留給之後的伺服器版（沒有畫面）；存檔裡的 `friends`、`guestbook`、`SaveStore.add_friend`／`FRIENDS_MAX`（60）也還在但沒用到。成就「交朋友」`friend_1` 換成「熱心鄰居」`letters_10`（完成 10 次訪客委託）。NPC 模擬市集不動。
   - **訪客委託改成要東西**（`core/visitors.gd`）：指定的魚／幾條魚／探險素材／營火料理，只會要拿得到的（看有沒有小池塘、營火、探險走到第幾層）；當天第一次算出就記在 `visitors.t`。`deliver()` 交出東西＋通行證經驗，再 `claim()`。過關不再影響委託（`SaveData.report_clear` 只算經驗）。

@@ -25,6 +25,8 @@ const PERKS := {
 	"pass_moon_chime": {"free": "undo", "desc": "每關第一次撤銷免費"},
 	"pass_fox_statue": {"guard": true, "desc": "每關第一次撞牆不扣愛心"},
 	"pass_windmill": {"free": "undo", "desc": "每關第一次撤銷免費"},
+	"code_motorbike": {"free": "slot", "desc": "每關第一次加暫存格免費"},  # 兌換碼限定（2026-11-25）
+	"code_stone_grandpa": {"guard": true, "desc": "每關第一次撞牆不扣愛心"},
 }
 
 

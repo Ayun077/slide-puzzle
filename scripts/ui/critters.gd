@@ -228,6 +228,9 @@ static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float =
 	var outfit := String(look.get("outfit", ""))
 	var head_style := String(look.get("head", ""))
 	var acc := String(look.get("acc", ""))
+	var hand := String(look.get("hand", ""))  # 配件（2026-11-25）：lightstick 應援棒、redscarf 紅色圍巾
+	if hand == "redscarf":
+		scarf = Color("#d9343e")
 	var girl := String(look.get("body", "")) == "girl"
 	if girl:  # 女生版沒自訂顏色時：粉紅毛線帽、紅色吊帶裙
 		if not look.has("hat"):
@@ -243,11 +246,21 @@ static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float =
 	elif girl:
 		legs = Color("#fffaf0")  # 吊帶裙配白色褲襪
 	if PixelPerson.enabled:  # 像素風（--pixel）：改畫手點的像素人物
+		# 2026-11-25 開發者：「人物走動、跳舞方式很奇怪」——
+		# 走路：一步分四格（站、抬左腳、站、抬右腳），臉朝前進方向；跳舞：左右手輪流舉高、第四拍兩手一起，腳跟著踏
 		var wp0 := phase if phase >= 0.0 else t * 8.0
-		var step := fmod(wp0, TAU) < PI if moving else (sin(t * 5.2) > 0.0 if dancing else false)
-		var hop := 1 if dancing and absf(sin(t * 5.2)) > 0.5 else 0
-		PixelPerson.draw(ci, c, maxf(1.0, roundf(s * 0.14)), face, step, hop, girl, outfit, head_style, acc,
-			{"skin": skin, "hair": hair, "hat": hat, "shirt": shirt, "pants": pants, "scarf": scarf})
+		var frame := 0
+		var arms := 0
+		var hop := 0
+		if moving:
+			frame = [0, 1, 0, 2][posmod(int(floorf(wp0 / (PI * 0.5))), 4)]
+		elif dancing:
+			var beat := int(floorf(t * 5.2 / PI))
+			arms = 3 if posmod(beat, 4) == 3 else (1 if posmod(beat, 2) == 0 else 2)
+			frame = 0 if arms == 3 else (2 if arms == 1 else 1)
+			hop = 1 if absf(sin(t * 5.2)) > 0.6 else 0
+		PixelPerson.draw(ci, c, maxf(1.0, roundf(s * 0.14)), face, frame, hop, girl, outfit, head_style, acc,
+			{"skin": skin, "hair": hair, "hat": hat, "shirt": shirt, "pants": pants, "scarf": scarf}, true, moving, arms, hand)
 		return
 	_shadow(ci, c, s * 0.9)
 	var wp := phase if phase >= 0.0 else t * 8.0
@@ -285,7 +298,14 @@ static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float =
 	else:
 		_overalls(ci, torso, s, shirt, pants)
 	_arms(ci, torso, s, t, face, moving, dancing, wp, shirt, skin)
-	if outfit == "":
+	if hand == "lightstick":  # 應援棒：立在身體前面那一側
+		var sx := torso.get_center().x + face * torso.size.x * 0.62
+		var sb := Vector2(sx, torso.end.y - s * 0.1)
+		ci.draw_line(sb, sb + Vector2(0, -s * 0.35), Color("#2a2a30"), s * 0.2, true)
+		ci.draw_circle(sb + Vector2(0, -s * 0.85), s * 0.5, Color(1.0, 0.45, 0.72, 0.25), true, -1.0, true)
+		ci.draw_line(sb + Vector2(0, -s * 0.35), sb + Vector2(0, -s * 1.3), Color("#ff6fae"), s * 0.26, true)
+		ci.draw_line(sb + Vector2(0, -s * 0.4), sb + Vector2(0, -s * 1.25), Color("#fff6c8"), s * 0.1, true)
+	if outfit == "" or hand == "redscarf":
 		# 圍巾（原本的樣子才有）
 		var tail := Rect2(torso.position + Vector2(torso.size.x * (0.22 if face > 0 else 0.56), s * 0.08), Vector2(s * 0.24, s * 0.55))
 		ci.draw_rect(tail, scarf.darkened(0.1))

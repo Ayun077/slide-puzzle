@@ -818,7 +818,10 @@ func _char_refresh() -> void:
 	# 分頁
 	for ch in _ctabs.get_children():
 		ch.queue_free()
-	for tab in [["outfit", tr("服裝")], ["head", tr("頭飾")], ["face", tr("臉飾")], ["pets", tr("寵物")]]:
+	var tabs := [["outfit", tr("服裝")], ["head", tr("頭飾")], ["face", tr("臉飾")], ["pets", tr("寵物")]]
+	if Products.owns(SaveData.store, "cos_lightstick") or Products.owns(SaveData.store, "cos_redscarf"):
+		tabs.insert(3, ["hand", tr("配件")])  # 配件都是兌換碼限定：拿到之後才出現（2026-11-25）
+	for tab in tabs:
 		var key: String = tab[0]
 		var tb := Ui.button(tab[1], Vector2(0, 60), Ui.ACCENT if key == _ctab else Ui.PANEL)
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL

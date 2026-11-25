@@ -699,6 +699,10 @@ func _draw_outside() -> void:
 		_fox_statue(Vector2(w * 0.42, h * 0.69), h * 0.06)
 	if _has("pass_wishing_well"):
 		_wishing_well(Vector2(w * 0.645, h * 0.96), h * 0.06)
+	if _has("code_motorbike"):
+		_motorbike(Vector2(w * 0.46, h * 0.98), h * 0.05)
+	if _has("code_stone_grandpa"):
+		_stone_grandpa(Vector2(w * 0.5, h * 0.76), h * 0.06)
 	if _has("fest_snow_lantern"):
 		_snow_lantern(Vector2(w * 0.47, h * 0.98), h * 0.06)
 	_theme_outside(w, h, gy)
@@ -3004,6 +3008,8 @@ func _draw_solo() -> void:
 		"pass_wishing_well": _wishing_well(Vector2(w * 0.5, h * 0.95), h * 0.22)
 		"pass_fox_statue": _fox_statue(Vector2(w * 0.5, h * 0.95), h * 0.25)
 		"pass_windmill": _windmill(Vector2(w * 0.5, h * 0.95), h * 0.22)
+		"code_motorbike": _motorbike(Vector2(w * 0.5, h * 0.85), h * 0.2)
+		"code_stone_grandpa": _stone_grandpa(Vector2(w * 0.5, h * 0.95), h * 0.25)
 
 
 # ================= 2026-11-23：季節與天氣（原本樣子的小屋才套用） =================
@@ -3713,6 +3719,37 @@ func _fox_statue(base: Vector2, s: float) -> void:
 		_poly(PackedVector2Array([base + Vector2(sx * s * 0.45, -s * 1.95), base + Vector2(sx * s * 0.5, -s * 2.4), base + Vector2(sx * s * 0.15, -s * 2.1)]), stone, 2)
 		draw_circle(base + Vector2(sx * s * 0.2, -s * 1.8), s * 0.07, INK, true, -1.0, true)
 	_poly(PackedVector2Array([base + Vector2(-s * 0.4, -s * 1.4), base + Vector2(s * 0.4, -s * 1.4), base + Vector2(0, -s * 1.1)]), Color("#d9483b"), 1)
+
+
+## 打檔機車（兌換碼 ZanZan）：側面、紅色油箱、黑色坐墊
+func _motorbike(base: Vector2, s: float) -> void:
+	_shadow(base, s * 2.0, 4)
+	for wx in [-1.3, 1.3]:
+		var wc := base + Vector2(wx * s, -s * 0.6)
+		draw_circle(wc, s * 0.62, INK, true, -1.0, true)
+		draw_circle(wc, s * 0.38, Color("#c3cad3"), true, -1.0, true)
+		draw_circle(wc, s * 0.12, INK, true, -1.0, true)
+	draw_line(base + Vector2(-s * 1.3, -s * 0.6), base + Vector2(s * 0.2, -s * 0.75), INK, s * 0.18, true)
+	draw_line(base + Vector2(s * 1.3, -s * 0.6), base + Vector2(s * 0.95, -s * 1.9), Color("#c3cad3"), s * 0.16, true)
+	_box(Rect2(base + Vector2(-s * 0.5, -s * 1.2), Vector2(s * 1.0, s * 0.45)), Color("#8a929c"), 1)
+	_poly(PackedVector2Array([base + Vector2(-s * 0.2, -s * 1.2), base + Vector2(-s * 0.1, -s * 1.7), base + Vector2(s * 0.85, -s * 1.75), base + Vector2(s * 0.95, -s * 1.2)]), Color("#d9483b"), 2)
+	_box(Rect2(base + Vector2(-s * 1.4, -s * 1.55), Vector2(s * 1.2, s * 0.3)), Color("#3a2a22"), 1)
+	draw_line(base + Vector2(s * 0.85, -s * 1.95), base + Vector2(s * 1.25, -s * 2.05), INK, s * 0.12, true)
+	draw_circle(base + Vector2(s * 1.2, -s * 1.6), s * 0.18, Color("#fff3a8"), true, -1.0, true)
+
+
+## 石頭爺爺（兌換碼 Ohaiyo）：石刻的老爺爺，長眉毛、大鬍子，頭頂長了一點青苔
+func _stone_grandpa(base: Vector2, s: float) -> void:
+	_shadow(base, s * 0.9, 4)
+	_ellipse(base + Vector2(0, -s * 0.12), Vector2(s * 0.95, s * 0.22), Color("#7fae5a"), 2)
+	var stone := Color("#c9c4b8")
+	_ellipse(base + Vector2(0, -s * 0.75), Vector2(s * 0.7, s * 0.6), stone, 2)
+	_ellipse(base + Vector2(0, -s * 1.75), Vector2(s * 0.55, s * 0.55), stone, 2)
+	_ellipse(base + Vector2(0, -s * 1.3), Vector2(s * 0.45, s * 0.5), Color("#e6e1d6"), 2)
+	for sx in [-1.0, 1.0]:
+		draw_line(base + Vector2(sx * s * 0.08, -s * 1.95), base + Vector2(sx * s * 0.42, -s * 1.9), Color("#e6e1d6"), s * 0.12, true)
+		draw_circle(base + Vector2(sx * s * 0.22, -s * 1.78), s * 0.06, INK, true, -1.0, true)
+	_ellipse(base + Vector2(-s * 0.1, -s * 2.25), Vector2(s * 0.22, s * 0.08), Color("#7fae5a"))
 
 
 func _windmill(base: Vector2, s: float) -> void:

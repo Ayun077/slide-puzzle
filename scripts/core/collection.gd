@@ -49,7 +49,9 @@ static func has(store, kind: String, id: String) -> bool:
 
 ## 兌換碼限定、還沒拿到 → 名稱顯示成「？？？」
 static func secret(store, kind: String, id: String) -> bool:
-	if kind in ["bag", "fish", "furniture"]:
+	if kind == "furniture":
+		return bool(CabinItems.find(id).get("code", false)) and not has(store, kind, id)
+	if kind in ["bag", "fish"]:
 		return false
 	return bool(Products.find(id).get("code", false)) and not has(store, kind, id)
 
