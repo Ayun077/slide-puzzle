@@ -1046,7 +1046,6 @@ T = {
     "集滿貼紙簿的全部貼紙": ("Collect every sticker in the sticker book", "シール帳のシールを全部集める", "Reúne todas las pegatinas del álbum"),
     # ---------- 森林探險（2026-11-25 補翻譯） ----------
     "無限模式": ("Endless mode", "エンドレスモード", "Modo infinito"),
-    "無限模式　方塊一直掉下來・本週最佳 %s 分": ("Endless mode  Blocks keep falling · Best this week %s", "エンドレスモード　ブロックが落ち続ける・今週のベスト %s 点", "Modo infinito  Los bloques no paran de caer · Mejor de la semana %s"),
     "每天可以出發 2 次。生命 3 條，關卡失敗扣 1 條；每層選一條岔路：步道（小盤面解謎）、營地、小販、事件、寶箱、小遊戲，不想解謎可以繞開。第 5、10 層的頭目各有一條特殊規則，第 15 層的山神兩條一起來。過關拿果子和稀有素材，素材收進背包、可以交易。": (
         "You can set out twice a day. You have 3 lives and lose 1 when you fail a level. On each floor pick a path: trail (small puzzle), camp, peddler, event, chest or mini-game — you can skip puzzles if you like. The bosses on floors 5 and 10 each add a special rule; the Mountain Spirit on floor 15 uses two. Clear levels for berries and rare materials, which go into your bag and can be traded.",
         "1日2回出発できます。ライフは3つ、ステージに失敗すると1つ減ります。各階で道を1つ選びます：小道（小さなパズル）、キャンプ、行商人、イベント、宝箱、ミニゲーム。パズルを避けることもできます。5階と10階のボスは特別ルールを1つずつ、15階の山の神は2つ同時に使います。クリアすると木の実とレア素材がもらえ、素材はバッグに入り取引できます。",

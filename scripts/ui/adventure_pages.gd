@@ -66,11 +66,7 @@ func show_expedition() -> void:
 		_expedition_home(best, run)
 		return
 	m._content.add_child(Ui.label(tr("從山腳爬到山頂共 %d 層・本週最高第 %d 層") % [Exp.FLOORS, best], 22, Ui.DIM))
-	# 無限模式入口（2026-11-24）
-	var eb := Ui.button(tr("無限模式　方塊一直掉下來・本週最佳 %s 分") % Scoring.comma(_endless_week_best()), Vector2(0, 76), Ui.PALETTE[3])
-	eb.add_theme_font_size_override("font_size", 22)
-	eb.pressed.connect(show_endless)
-	m._content.add_child(eb)
+	# 2026-11-25 開發者：無限模式入口只放主頁；爬塔進行中、非像素版的這顆按鈕也拿掉
 	if idle:
 		if not run.is_empty():
 			var msg := tr("登頂成功！") if bool(run.get("won", false)) else tr("這一趟爬到第 %d 層") % int(run["floor"])
@@ -125,7 +121,7 @@ func show_expedition() -> void:
 	m._content.add_child(giveup)
 
 
-## 森林探險首頁（像素介面，2026-11-25 改版）：山的全景、這週紀錄、出發、玩法重點、無限模式入口
+## 森林探險首頁（像素介面，2026-11-25 改版）：山的全景、這週紀錄、出發、玩法重點
 func _expedition_home(best: int, run: Dictionary) -> void:
 	var st = SaveData.store
 	var list := _scroll_list()
