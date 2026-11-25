@@ -165,8 +165,7 @@ func _expedition_home(best: int, run: Dictionary) -> void:
 		tips.add_child(tl)
 	list.add_child(PageDeco.banner(tr("怎麼玩"), "book"))
 	list.add_child(PageDeco.paper(tips))
-	list.add_child(PageDeco.banner(tr("無限模式"), "blocks", tr("本週：%s") % tr(String(EndlessBoard.twist_of(endless_week())["name"]))))
-	list.add_child(PageDeco.node_card("game", tr("方塊一直掉下來，撐越久分數越高"), tr("本週最佳 %s 分・連擊、狂熱時間、每週不同玩法") % Scoring.comma(_endless_week_best()), Ui.PALETTE[3], show_endless))
+	# 2026-11-25 開發者：無限模式入口只放主頁（和每日挑戰並排），森林探險頁拿掉
 
 
 ## 無限模式用的週代號（UTC 日期的那一週，全世界同一週拿到同樣的方塊）

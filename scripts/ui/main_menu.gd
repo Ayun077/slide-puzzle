@@ -431,11 +431,12 @@ func _shop_card(it: Dictionary, pic: Array = []) -> Control:
 	# 傳說家具不能用金幣買：寫出從哪裡拿（以前祭典家具會顯示「0 金幣」按了沒反應）
 	var src := CabinItems.source(it)
 	var fish_only := src != ""
-	var how := {"fish": "釣魚才拿得到", "fest": "祭典限定", "exp": "森林探險登頂獎勵", "pass": "通行證第 10 級獎勵"}
+	var how := {"fish": "釣魚才拿得到", "fest": "祭典限定", "exp": "森林探險登頂獎勵", "pass": "通行證獎勵"}
 	var btxt := tr("已擺放") if owned else ((tr(String(how[src])) if fish_only else "%d %s" % [price, tr("金幣")]))
 	var b := Ui.button(btxt, Vector2(0, 58), Ui.GOOD if owned else (Ui.ACCENT if can and not fish_only else Ui.PANEL))
 	b.add_theme_font_size_override("font_size", 18 if fish_only else 20)
 	b.disabled = owned or not can or fish_only
+	Ui.fit_button(b)  # 2026-11-25：「通行證第 10 級獎勵」太長把三欄撐寬、整頁跑版；放不下就縮字或截斷
 	b.pressed.connect(_buy.bind(it))
 	v.add_child(b)
 	return card
@@ -1100,7 +1101,7 @@ func show_main() -> void:
 	var specs := [
 		[tr("主線關卡"), tr("%d / %d 關") % [cleared, n], show_select.bind("a"), "blocks"],
 		[tr("人物"), "" if pxu else tr("小木屋的主人"), forest.show_character, "person"],  # 2026-11-23：推動模式入口移除
-		[tr("森林探險"), "" if pxu else tr("爬塔・無限模式"), adventure.show_expedition, "tower"],  # 2026-11-23：自己畫關卡入口移除
+		[tr("森林探險"), "" if pxu else tr("爬塔"), adventure.show_expedition, "tower"],  # 2026-11-23：自己畫關卡入口移除
 		[tr("圖鑑"), tr("%d / %d 張") % [cleared, n], show_gallery, "book"],
 		[tr("小木屋"), tr("%d / %d 件家具") % [SaveData.store.data["cabin"].size(), CabinItems.ITEMS.size()], show_cabin, "house"],
 		[tr("排行榜"), "" if pxu else tr("每日挑戰・總分"), show_leaderboard.bind(LB.DAILY), "trophy"],
