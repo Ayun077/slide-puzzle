@@ -4,7 +4,14 @@
 
 ## 目前狀態
 
-- 分支 master，工作區乾淨（最新 commit 看 `git log -1`）。`check_scripts` 錯誤 0，測試 1776 項全過。
+- 分支 master，工作區乾淨（最新 commit 看 `git log -1`）。`check_scripts` 錯誤 0，測試 1895 項全過。
+- **2026-11-25 最後一批**（「別讓每個系統都是再拆一盤方塊」）：
+  - 好友最多 60 位（`SaveStore.FRIENDS_MAX`）。
+  - **訪客委託改成要東西**（`core/visitors.gd`）：指定的魚／幾條魚／探險素材／營火料理，只會要拿得到的（看有沒有小池塘、營火、探險走到第幾層）；當天第一次算出就記在 `visitors.t`。`deliver()` 交出東西＋通行證經驗，再 `claim()`。過關不再影響委託（`SaveData.report_clear` 只算經驗）。
+  - **營火料理**（`core/cooking.gd`）：釣到的食材魚放進背包（金幣照拿），背包「食材・料理」區煮，有營火才能煮；8 道菜，魚和料理不能交易。
+  - **各玩法的過關目標**（`core/goals.gd`＋`a_board.gd` 的 `goal`）：營火之夜「點亮燈籠」（燈籠方塊都滑出去）、森林探險「開山路」（標記那一行清空，頭目關除外）、季節祭典「收集顏色」（消除 n 組某色）。盤面清空一定也算過關。右上角目標小卡、說明卡 `goal_*`。
+  - 探險每層 60% 多撿到一樣東西（`Expedition.FINDS`：松果、野莓、森林蘑菇 `wild_mushroom`、藍色羽毛、野蜂蜜、琥珀；id `mushroom` 已被小屋主題用掉）。物品圖鑑多「營火料理」，共 196 件；圖鑑每組格子置中、預覽不再撐寬格子。
+  - **家具自由擺放**（只有像素模式）：小木屋頁「擺放」→ 選家具、在畫面上拖動；存 `data["layout"][空間][id] = [x, y]`（畫面比例）。`CabinView` 把移動過的家具從背景拿掉，改用「只有這件的房間 − 空房間」的圖層疊上去（`_layer`、`_draw_floating`），會動的部分錨點跟著位移。朋友拜訪看到原本的擺法。
 - 沒有寫到一半的程式。**目前的主線是「像素風格」**：試玩一律用 `-- --pixel` 開（像素模式），使用者一區一區要求像素化。
 - 2026-11-25 這個分頁做完的事（依序）：
   - 每日挑戰今日規則＋月曆集章、無限模式狂熱波次、通行證／商店／探險／釣魚／綿羊（淺藍色羊）等一批；10 張新唱片的 Flow Music。
@@ -139,6 +146,9 @@ python tools/build_fonts.py   # 有新字就重建字型子集
 | 人物、寵物繪圖 | — | `ui/critters.gd`、`ui/person_view.gd`、`ui/cabin_view.gd` |
 | 主頁主題樣式 | — | `ui/home_style.gd`、`ui/home_deco.gd`、`ui/main_menu.gd` |
 | 下班／休息時間提醒 | — | `autoload/BreakTimer.gd` |
+| 訪客委託（要東西）、營火料理 | `core/visitors.gd`、`core/cooking.gd` | `ui/forest_pages.gd` 的 `show_visitor`、`ui/adventure_pages.gd` 的 `_food_section` |
+| 各玩法過關目標 | `core/goals.gd`、`proto_a/a_board.gd` | `ui/game_a.gd` 的 `_draw_goal`、`ui/a_board_view.gd` |
+| 家具自由擺放 | `data["layout"]` | `ui/cabin_view.gd`（`layout`、`edit_mode`）、`ui/main_menu.gd` 的 `_layout_panel` |
 
 ## 使用者的偏好與決定
 

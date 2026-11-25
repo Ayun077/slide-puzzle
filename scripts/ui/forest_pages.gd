@@ -48,6 +48,12 @@ static func setup_view(v: Control, cabin: Array, shop: Dictionary, area: String)
 	v.music_on = bool(SaveData.store.data["settings"].get("music", true))
 	v.musicbox_tap = area == "in"  # 自己的屋內：點音樂盒選唱片（朋友的小屋另外關掉）
 	v.people = [my_look()]  # 玩家自己
+	# 自己的小屋：家具自由擺放的位移（同一個字典，擺放模式直接改它）
+	if is_same(cabin, SaveData.store.data["cabin"]):
+		var lay: Dictionary = SaveData.store.data["layout"]
+		if not lay.get(area) is Dictionary:
+			lay[area] = {}
+		v.layout = lay[area]
 	if bool(SaveData.store.data["settings"].get("seasons", true)):
 		v.season = Seasons.season_of(SaveData.today())
 		v.weather = Seasons.weather_of(SaveData.today())

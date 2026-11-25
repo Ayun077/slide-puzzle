@@ -51,6 +51,7 @@ static func defaults() -> Dictionary:
 		"friends": [],                                                                 # 拜訪過的朋友 [{name, look, date}]（最多 6 位）
 		"ads": {"count": 0},                                                           # 插頁廣告計數（ad_rules.gd）
 		"found": [],                                                                   # 物品圖鑑：拿過的背包物品與家具 id（賣掉仍算收集過）
+		"layout": {},                                                                  # 家具自由擺放：空間 → {家具 id: [x, y] 位移（畫面寬高比例）}（2026-11-25）
 		"perfect": [],                                                                 # 完美過關（盤面清空時暫存區也消光）的關卡 "a:12"（2026-11-25）
 	}
 
@@ -327,6 +328,8 @@ func from_json(text: String) -> bool:
 		base["avatar"] = {}
 	if not base["bag"] is Dictionary:
 		base["bag"] = {}
+	if not base.get("layout") is Dictionary:
+		base["layout"] = {}
 	# 買過橘貓室友、柴犬鄰居的舊存檔：換成會走動的寵物（2026-11-23）
 	var CI = load("res://scripts/core/cabin_items.gd")
 	for old_id in CI.MOVED_TO_PETS:

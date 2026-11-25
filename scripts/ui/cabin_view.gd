@@ -49,6 +49,16 @@ var _panch := {}
 var _itex: ImageTexture      # 像素模式：屋內（快取）
 var _ikey := ""
 var _ianch := {}
+## 家具自由擺放（2026-11-25 開發者：「家具自由擺放」；只有像素模式）：
+## layout = 這個空間裡移動過的家具 {id: [x, y]}（位移，畫面寬高比例）。移動過的家具（和正在搬的 edit_item）
+## 不畫進背景，改成各自一張圖層（只有這件家具的房間 − 空房間）疊在最上面、照位移畫。
+var layout := {}
+var edit_mode := false           # 擺放模式：在畫面上拖動 edit_item
+var edit_item := ""
+signal layout_edited             # 放開手指（存檔用）
+var _drag_from := Vector2(-1, -1)
+var _drag_off := Vector2.ZERO
+static var _layer_cache := {}
 var _atex: ImageTexture      # 像素模式：擴建空間／章節風景（快取）
 var _akey := ""
 var _aanch := {}
@@ -70,12 +80,15 @@ func _ready() -> void:
 ## 音樂盒在畫面上的範圍（和 _draw_inside、PixelIndoor 擺的位置一樣：w × 0.77、地板線 + h × 0.33）
 func musicbox_rect() -> Rect2:
 	var s := size.y * 0.07
-	var base := Vector2(size.x * 0.77, size.y * 0.62 + size.y * 0.33)
+	var base := Vector2(size.x * 0.77, size.y * 0.62 + size.y * 0.33) + _off("musicbox") * size
 	return Rect2(base + Vector2(-s * 1.3, -s * 1.9), Vector2(s * 2.9, s * 2.2))
 
 
 ## 點音樂盒 → 選唱片。按下和放開在同一個地方才算（手機上拖動畫面不會誤開）
 func _gui_input(event: InputEvent) -> void:
+	if edit_mode:
+		_edit_input(event)
+		return
 	if not musicbox_tap or solo != "" or area != "in" or not _has("musicbox"):
 		return
 	var mb := event as InputEventMouseButton
@@ -709,33 +722,29 @@ func _draw_outside_pixel() -> void:
 	var w := size.x
 	var h := size.y
 	var gy := h * 0.52
-	var evening := _has("lanterns") and cabin_theme == "" and not (_weather() in ["rain", "snow"])
 	var ids := PackedStringArray()
 	for id: Variant in owned:
 		ids.append(str(id))
-	var key := "%d|%d|%d|%s|%s|%s|%s" % [px, gw, gh, cabin_theme, season, weather, ",".join(ids)]
+	var fl := _floating()
+	var key := "%d|%d|%d|%s|%s|%s|%s|F%s" % [px, gw, gh, cabin_theme, season, weather, ",".join(ids), ",".join(fl)]
 	if (key != _pkey or _ptex == null) and _bg_cache.has("out|" + key):
 		_pkey = key
 		_ptex = _bg_cache["out|" + key][0]
 		_panch = _bg_cache["out|" + key][1]
 	if key != _pkey or _ptex == null:
 		_pkey = key
-		var pal := _pal()
-		if evening:
-			pal["top"] = Color("#6b6fb3")
-			pal["bottom"] = Color("#f6b48a")
 		var img := Image.create(gw, gh, false, Image.FORMAT_RGBA8)
-		_panch = PixelOutdoor.new().paint(img, {"pal": pal, "theme": cabin_theme, "look": _look(), "snowy": _is_snowy(),
-			"night": evening or cabin_theme in NIGHT_THEMES, "weather": _weather(), "season": season, "owned": owned})
+		_panch = PixelOutdoor.new().paint(img, _out_opts(_without(fl)))
 		_ptex = ImageTexture.create_from_image(img)
 		_cache_bg("out|" + key, _ptex, _panch)
 	draw_texture_rect(_ptex, Rect2(0, 0, gw * px, gh * px), false)
-	if _panch.has("chim"):
-		var chim: Vector2i = _panch["chim"]
+	var anch := _draw_floating("out", fl, px, gw, gh, _panch)
+	if anch.has("chim"):
+		var chim: Vector2i = anch["chim"]
 		_pixel_smoke(chim, px)
-	_pixel_out_dyn(_panch, px)
+	_pixel_out_dyn(anch, px)
 	if _has("dog"):
-		PixelPets.draw(self, "dog", Vector2(w * 0.72, gy + h * 0.23), px, _t, 1.0, false)
+		PixelPets.draw(self, "dog", Vector2(w * 0.72, gy + h * 0.23) + _off("dog") * size, px, _t, 1.0, false)
 	_pixel_theme_fx("out", px, gw, gh)
 	_pixel_weather(px, gw, gh)
 	PixelPerson.force_px = px
@@ -794,30 +803,20 @@ func _draw_inside_pixel() -> void:
 	var ids := PackedStringArray()
 	for id: Variant in owned:
 		ids.append(str(id))
-	var key := "%d|%d|%d|%s|%s|%s|%s|%s|%s|%d" % [px, gw, gh, cabin_theme, season, weather, ",".join(ids), str(sets), frame_style, frame_rows.hash()]
+	var fl := _floating()
+	var key := "%d|%d|%d|%s|%s|%s|%s|%s|%s|%d|F%s" % [px, gw, gh, cabin_theme, season, weather, ",".join(ids), str(sets), frame_style, frame_rows.hash(), ",".join(fl)]
 	if (key != _ikey or _itex == null) and _bg_cache.has("in|" + key):
 		_ikey = key
 		_itex = _bg_cache["in|" + key][0]
 		_ianch = _bg_cache["in|" + key][1]
 	if key != _ikey or _itex == null:
 		_ikey = key
-		var sky :=[Color("#9fd3f0"), Color("#e6f6fb")]
-		var pal := _pal()
-		if cabin_theme in ["halloween", "summer", "mushroom", "rainy", "balloon"] or _weather() != "":
-			sky = [pal["top"], pal["bottom"]]
-		if cabin_theme == "xmas":
-			sky = [Color("#9fb8d6"), Color("#e8eef6")]
 		var img := Image.create(gw, gh, false, Image.FORMAT_RGBA8)
-		_ianch = PixelIndoor.new().paint(img, {"theme": cabin_theme, "owned": owned, "night": cabin_theme in NIGHT_THEMES,
-			"season": season, "weather": _weather(), "sky": sky, "frame_rows": frame_rows, "pic_colors": APictures.COLORS, "frame_style": frame_style,
-			"curtain": _fs_col("curtain", Color("#e8735a")),
-			"quilt": _fs_cols("quilt", [Color("#6baed6"), Color("#8fc4e4"), Color("#f5c84c"), Color("#e89ab8")]),
-			"rug": _fs_cols("rug", [Color("#e8735a"), Color("#f5c84c"), Color("#4fa89b"), Color("#f5e6c8")]),
-			"cushion": _fs_col("cushion", Color("#e89ab8"))})
+		_ianch = PixelIndoor.new().paint(img, _in_opts(_without(fl)))
 		_itex = ImageTexture.create_from_image(img)
 		_cache_bg("in|" + key, _itex, _ianch)
 	draw_texture_rect(_itex, Rect2(0, 0, gw * px, gh * px), false)
-	_pixel_in_dyn(_ianch, px)
+	_pixel_in_dyn(_draw_floating("in", fl, px, gw, gh, _ianch), px)
 	_pixel_theme_fx("in", px, gw, gh)
 	PixelPerson.force_px = px
 	PixelPets.force_px = px
@@ -965,7 +964,8 @@ func _draw_area_pixel(a: String) -> void:
 	var ids := PackedStringArray()
 	for id: Variant in owned:
 		ids.append(str(id))
-	var key := "%s|%d|%d|%d|%s|%s|%s|%s" % [a, px, gw, gh, cabin_theme, season, weather, ",".join(ids)]
+	var fl := _floating()
+	var key := "%s|%d|%d|%d|%s|%s|%s|%s|F%s" % [a, px, gw, gh, cabin_theme, season, weather, ",".join(ids), ",".join(fl)]
 	if (key != _akey or _atex == null) and _bg_cache.has("area|" + key):
 		_akey = key
 		_atex = _bg_cache["area|" + key][0]
@@ -973,12 +973,11 @@ func _draw_area_pixel(a: String) -> void:
 	if key != _akey or _atex == null:
 		_akey = key
 		var img := Image.create(gw, gh, false, Image.FORMAT_RGBA8)
-		_aanch = PixelAreas.new().paint_area(img, a, {"pal": _pal(), "theme": cabin_theme, "look": _look(), "snowy": _is_snowy(),
-			"night": cabin_theme in NIGHT_THEMES, "weather": _weather(), "season": season, "owned": owned})
+		_aanch = PixelAreas.new().paint_area(img, a, _area_opts(_without(fl)))
 		_atex = ImageTexture.create_from_image(img)
 		_cache_bg("area|" + key, _atex, _aanch)
 	draw_texture_rect(_atex, Rect2(0, 0, gw * px, gh * px), false)
-	var an := _aanch
+	var an := _draw_floating(a, fl, px, gw, gh, _aanch)
 	var fp := float(px)
 	if an.has("water"):
 		var wv: Vector2i = an["water"]
@@ -1095,6 +1094,222 @@ func _pixel_area_dyn(a: String, an: Dictionary, px: int, gw: int, gh: int) -> vo
 			for k in 3:
 				var x := fmod(k * 230.0 + _t * (18.0 + k * 5.0), size.x + 60.0) - 30.0
 				PixelSprites.draw_at(self, "seagull%d" % (int(_t * 4.0 + k) % 2), Vector2(x, h * (0.12 + 0.07 * k)), fp)
+
+
+# ================= 家具自由擺放（2026-11-25） =================
+
+func _in_opts(items: Array) -> Dictionary:
+	var sky := [Color("#9fd3f0"), Color("#e6f6fb")]
+	var pal := _pal()
+	if cabin_theme in ["halloween", "summer", "mushroom", "rainy", "balloon"] or _weather() != "":
+		sky = [pal["top"], pal["bottom"]]
+	if cabin_theme == "xmas":
+		sky = [Color("#9fb8d6"), Color("#e8eef6")]
+	return {"theme": cabin_theme, "owned": items, "night": cabin_theme in NIGHT_THEMES,
+		"season": season, "weather": _weather(), "sky": sky, "frame_rows": frame_rows, "pic_colors": APictures.COLORS, "frame_style": frame_style,
+		"curtain": _fs_col("curtain", Color("#e8735a")),
+		"quilt": _fs_cols("quilt", [Color("#6baed6"), Color("#8fc4e4"), Color("#f5c84c"), Color("#e89ab8")]),
+		"rug": _fs_cols("rug", [Color("#e8735a"), Color("#f5c84c"), Color("#4fa89b"), Color("#f5e6c8")]),
+		"cushion": _fs_col("cushion", Color("#e89ab8"))}
+
+
+## 傍晚（有燈串）看的是全部的家具，不是畫進背景的那些：搬動燈串時天色不會跟著變
+func _out_opts(items: Array) -> Dictionary:
+	var evening := _has("lanterns") and cabin_theme == "" and not (_weather() in ["rain", "snow"])
+	var pal := _pal()
+	if evening:
+		pal["top"] = Color("#6b6fb3")
+		pal["bottom"] = Color("#f6b48a")
+	return {"pal": pal, "theme": cabin_theme, "look": _look(), "snowy": _is_snowy(),
+		"night": evening or cabin_theme in NIGHT_THEMES, "weather": _weather(), "season": season, "owned": items}
+
+
+func _area_opts(items: Array) -> Dictionary:
+	return {"pal": _pal(), "theme": cabin_theme, "look": _look(), "snowy": _is_snowy(),
+		"night": cabin_theme in NIGHT_THEMES, "weather": _weather(), "season": season, "owned": items}
+
+
+func _paint_full(ar: String, items: Array, gw: int, gh: int) -> Array:
+	var img := Image.create(gw, gh, false, Image.FORMAT_RGBA8)
+	var an: Dictionary
+	match ar:
+		"in":
+			an = PixelIndoor.new().paint(img, _in_opts(items))
+		"out":
+			an = PixelOutdoor.new().paint(img, _out_opts(items))
+		_:
+			an = PixelAreas.new().paint_area(img, ar, _area_opts(items))
+	return [img, an]
+
+
+## 這件家具的位移（畫面寬高比例）
+func _off(id: String) -> Vector2:
+	var v: Variant = layout.get(id)
+	if v is Array and v.size() >= 2:
+		return Vector2(float(v[0]), float(v[1]))
+	return Vector2.ZERO
+
+
+## 不畫進背景、改成圖層的家具：移動過的＋正在搬的
+func _floating() -> Array:
+	var out := []
+	if not PixelPerson.enabled or solo != "":
+		return out
+	for id: Variant in layout:
+		if String(id) in owned and _off(String(id)) != Vector2.ZERO:
+			out.append(String(id))
+	if edit_mode and edit_item != "" and edit_item in owned and not edit_item in out:
+		out.append(edit_item)
+	out.sort()
+	return out
+
+
+func _without(fl: Array) -> Array:
+	if fl.is_empty():
+		return owned
+	var out := []
+	for id: Variant in owned:
+		if not String(id) in fl:
+			out.append(id)
+	return out
+
+
+## 一件家具的圖層：{tex, box（格子範圍）, anch（這件家具多出來的會動部分的錨點）}；畫不出來回傳 {}
+func _layer(ar: String, id: String, gw: int, gh: int) -> Dictionary:
+	var ctx := "%s|%d|%d|%s|%s|%s|%s|%s|%d|%s" % [ar, gw, gh, cabin_theme, season, _weather(), frame_style, str(sets), frame_rows.hash(), _has("lanterns")]
+	var key := id + "|" + ctx
+	if _layer_cache.has(key):
+		return _layer_cache[key]
+	if _layer_cache.size() > 80:
+		_layer_cache.clear()
+	if not _layer_cache.has("empty|" + ctx):
+		_layer_cache["empty|" + ctx] = _paint_full(ar, [], gw, gh)
+	var e: Array = _layer_cache["empty|" + ctx]
+	var w := _paint_full(ar, [id], gw, gh)
+	var a: PackedByteArray = (e[0] as Image).get_data()
+	var b: PackedByteArray = (w[0] as Image).get_data()
+	var img := Image.create(gw, gh, false, Image.FORMAT_RGBA8)
+	var n := 0
+	for i in range(0, a.size(), 4):
+		if a[i] != b[i] or a[i + 1] != b[i + 1] or a[i + 2] != b[i + 2]:
+			var p := i / 4
+			img.set_pixel(p % gw, p / gw, Color8(b[i], b[i + 1], b[i + 2], b[i + 3]))
+			n += 1
+	var out := {}
+	if n > 0:
+		var box := img.get_used_rect()
+		var crop := img.get_region(box)
+		var anch := {}
+		var ea: Dictionary = e[1]
+		var wa: Dictionary = w[1]
+		for k: Variant in wa:
+			if not ea.has(k) or ea[k] != wa[k]:
+				anch[k] = wa[k]
+		out = {"tex": ImageTexture.create_from_image(crop), "box": box, "anch": anch}
+	_layer_cache[key] = out
+	return out
+
+
+static func _shift(v: Variant, o: Vector2i) -> Variant:
+	if v is Vector2i:
+		return v + o
+	if v is Rect2i:
+		return Rect2i(v.position + o, v.size)
+	if v is Array:
+		var out := []
+		for x: Variant in v:
+			out.append(_shift(x, o))
+		return out
+	return v
+
+
+## 把浮起來的家具照位移畫上去（越下面的越前面），回傳加上它們會動部分錨點的 anch
+func _draw_floating(ar: String, fl: Array, px: int, gw: int, gh: int, anch: Dictionary) -> Dictionary:
+	if fl.is_empty():
+		return anch
+	var merged := anch.duplicate()
+	var items := []
+	for id: String in fl:
+		var L := _layer(ar, id, gw, gh)
+		if L.is_empty():
+			continue
+		var o := Vector2i(roundi(_off(id).x * gw), roundi(_off(id).y * gh))
+		items.append([L, o, id])
+	items.sort_custom(func(p: Array, q: Array) -> bool: return (p[0]["box"] as Rect2i).end.y + (p[1] as Vector2i).y < (q[0]["box"] as Rect2i).end.y + (q[1] as Vector2i).y)
+	for e: Array in items:
+		var L: Dictionary = e[0]
+		var o: Vector2i = e[1]
+		var box: Rect2i = L["box"]
+		var r := Rect2(Vector2(box.position + o) * px, Vector2(box.size) * px)
+		draw_texture_rect(L["tex"], r, false)
+		if edit_mode and String(e[2]) == edit_item:
+			_edit_frame(r.grow(px))
+		for k: Variant in L["anch"]:
+			var sv: Variant = _shift(L["anch"][k], o)
+			if sv is Array and merged.get(k) is Array:
+				merged[k] = (merged[k] as Array) + (sv as Array)
+			else:
+				merged[k] = sv
+	return merged
+
+
+## 正在搬的家具：外面一圈黃色虛線框
+func _edit_frame(r: Rect2) -> void:
+	var c := Color("#ffd23f")
+	var d := 8.0
+	var x := r.position.x
+	while x < r.end.x:
+		draw_rect(Rect2(x, r.position.y, minf(d, r.end.x - x), 3), c)
+		draw_rect(Rect2(x, r.end.y - 3, minf(d, r.end.x - x), 3), c)
+		x += d * 2
+	var y := r.position.y
+	while y < r.end.y:
+		draw_rect(Rect2(r.position.x, y, 3, minf(d, r.end.y - y)), c)
+		draw_rect(Rect2(r.end.x - 3, y, 3, minf(d, r.end.y - y)), c)
+		y += d * 2
+
+
+## 這件家具能不能搬（像素模式、畫得出圖層）
+func can_move(id: String) -> bool:
+	if not PixelPerson.enabled or size.x < 4.0:
+		return false
+	var px := _px_unit()
+	return not _layer(area, id, int(ceil(size.x / px)), int(ceil(size.y / px))).is_empty()
+
+
+## 位移不能讓家具跑出畫面
+func _clamp_off(id: String, o: Vector2) -> Vector2:
+	var px := _px_unit()
+	var gw := int(ceil(size.x / px))
+	var gh := int(ceil(size.y / px))
+	var L := _layer(area, id, gw, gh)
+	if L.is_empty():
+		return o
+	var box: Rect2i = L["box"]
+	return Vector2(clampf(o.x, -box.position.x / float(gw), (gw - box.end.x) / float(gw)),
+		clampf(o.y, -box.position.y / float(gh), (gh - box.end.y) / float(gh)))
+
+
+func _edit_input(event: InputEvent) -> void:
+	var mb := event as InputEventMouseButton
+	if mb and mb.button_index == MOUSE_BUTTON_LEFT:
+		accept_event()
+		if mb.pressed:
+			_drag_from = mb.position
+			_drag_off = _off(edit_item)
+		elif _drag_from.x >= 0.0:
+			_drag_from = Vector2(-1, -1)
+			layout_edited.emit()
+		return
+	var mm := event as InputEventMouseMotion
+	if mm and _drag_from.x >= 0.0 and edit_item != "" and size.x > 0.0:
+		accept_event()
+		var o := _clamp_off(edit_item, _drag_off + (mm.position - _drag_from) / size)
+		if o == Vector2.ZERO:
+			layout.erase(edit_item)
+		else:
+			layout[edit_item] = [snappedf(o.x, 0.0001), snappedf(o.y, 0.0001)]
+		queue_redraw()
 
 
 # ================= 像素風（--pixel，2026-11-24）：商店／背包的家具小圖 =================

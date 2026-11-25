@@ -81,6 +81,7 @@ func _init() -> void:
 	_run("每日挑戰的今日好運與月曆集章、無限模式的連擊狂熱波次", _test_daily_endless_1125)
 	_run("玩法調整：完美過關、章末頭目、家具加成、詛咒遺物", _test_play_1125)
 	_run("各玩法的過關目標：燈籠、山路、收集顏色", _test_goals)
+	_run("家具自由擺放：存檔", _test_layout)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
@@ -1053,6 +1054,17 @@ func _test_scale() -> void:
 	for k in 56:
 		inside = inside and NS.ratio(k) >= 1.0 and NS.ratio(k) < 2.0 and NS.octave(k) >= 0 and NS.octave(k) < NS.OCTAVES
 	check(inside, "播放時八度內的變調倍率都在 1～2 之間")
+
+
+func _test_layout() -> void:
+	var ls := SaveStore.new()
+	check(ls.data["layout"] is Dictionary and ls.data["layout"].is_empty(), "新存檔有空的家具擺放")
+	ls.data["layout"] = {"in": {"bed": [0.1, -0.2]}}
+	var ls2 := SaveStore.new()
+	check(ls2.from_json(ls.to_json()) and is_equal_approx(float(ls2.data["layout"]["in"]["bed"][1]), -0.2), "家具擺放會存檔")
+	var old := ls.to_json().replace("\"layout\"", "\"layout_old\"")
+	var ls3 := SaveStore.new()
+	check(ls3.from_json(old) and ls3.data["layout"] is Dictionary, "舊存檔沒有擺放欄位也能讀")
 
 
 func _test_goals() -> void:

@@ -214,10 +214,91 @@ var _room: Control  # 目前小木屋畫面（拍照用）
 
 
 var _cabin_scroll := 0
+var _cabin_edit := false   # 家具擺放模式（2026-11-25，只有像素模式）
+var _edit_item := ""
+
+
+## 這個空間裡擁有的家具數
+func _count_area_items(a: String) -> int:
+	var n := 0
+	for it in CabinItems.in_area(a):
+		if SaveData.store.owns(String(it["id"])):
+			n += 1
+	return n
+
+
+func _start_layout() -> void:
+	_cabin_edit = true
+	_edit_item = ""
+	show_cabin(_cabin_area)
+
+
+## 擺放模式（2026-11-25 開發者：「家具自由擺放」）：選一件家具，在上面的畫面拖動；放回原位、完成
+func _layout_panel(body: VBoxContainer, room: Control) -> void:
+	var st = SaveData.store
+	var lay: Dictionary = room.layout
+	var hl := Ui.label(tr("擺放家具：先選一件，再在上面的畫面拖動") if _edit_item == "" else tr("拖動上面的畫面，把「%s」移到想放的地方") % tr(String(CabinItems.find(_edit_item)["name"])), 22, Ui.TEXT)
+	hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(hl)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	var done := Ui.button(tr("完成"), Vector2(0, 60), Ui.ACCENT)
+	done.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	done.pressed.connect(func() -> void:
+		_cabin_edit = false
+		_edit_item = ""
+		SaveData.save_data()
+		show_cabin(_cabin_area))
+	var one := Ui.button(tr("放回原位"), Vector2(0, 60), Ui.PANEL)
+	one.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	one.disabled = _edit_item == "" or not lay.has(_edit_item)
+	one.pressed.connect(func() -> void:
+		lay.erase(_edit_item)
+		SaveData.save_data()
+		show_cabin(_cabin_area))
+	var all := Ui.button(tr("全部放回"), Vector2(0, 60), Ui.PANEL)
+	all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	all.disabled = lay.is_empty()
+	all.pressed.connect(func() -> void:
+		lay.clear()
+		SaveData.save_data()
+		show_cabin(_cabin_area))
+	for b: Button in [done, one, all]:
+		b.add_theme_font_size_override("font_size", 20)
+		Ui.fit_button(b)
+		row.add_child(b)
+	body.add_child(row)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	for it in CabinItems.in_area(_cabin_area):
+		var id := String(it["id"])
+		if not st.owns(id):
+			continue
+		var nm := tr(String(it["name"]))
+		# 移動過的家具：按鈕換成淡橘色
+		var b := Ui.button(nm, Vector2(0, 56), Ui.ACCENT if id == _edit_item else (Color("#f6e3c0") if lay.has(id) else Ui.PANEL))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 18)
+		Ui.fit_button(b)
+		b.pressed.connect(func() -> void:
+			if not room.can_move(id):
+				Ui.toast(self, tr("這件家具不能移動"))
+				return
+			_edit_item = id
+			show_cabin(_cabin_area))
+		grid.add_child(b)
+	body.add_child(grid)
+	var note := Ui.label(tr("移動過的家具會疊在其他家具前面。好友拜訪時看到的是原本的擺法。"), 18, Ui.DIM)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(note)
 
 
 func show_cabin(area: String = "") -> void:
 	var keep_scroll := area != "" and area == _cabin_area
+	if area != "" and area != _cabin_area:
+		_cabin_edit = false  # 換空間就離開擺放模式
 	if area != "":
 		_cabin_area = area
 	var st = SaveData.store
@@ -276,6 +357,12 @@ func show_cabin(area: String = "") -> void:
 	_cabin_scroll = sv
 	body.resized.connect(func() -> void: page.set_deferred("scroll_vertical", sv), CONNECT_ONE_SHOT)
 	page.get_v_scroll_bar().value_changed.connect(func(v: float) -> void: _cabin_scroll = int(v))
+	if _cabin_edit:
+		room.edit_mode = true
+		room.edit_item = _edit_item
+		room.layout_edited.connect(func() -> void: SaveData.save_data())
+		_layout_panel(body, room)
+		return
 	# 動作列：釣魚、音樂盒、拍照、相簿、好友
 	var acts := GridContainer.new()  # 超過 4 個按鈕時排成兩排（英文一排六個字太小，2026-11-25）
 	acts.add_theme_constant_override("h_separation", 8)
@@ -289,6 +376,8 @@ func show_cabin(area: String = "") -> void:
 	act_specs.append([tr("拍照"), func(): forest.take_photo(_room), Color("#fff3c4")])
 	act_specs.append([tr("相簿"), forest.show_album, Ui.PANEL])
 	act_specs.append([tr("好友"), forest.show_friends, Color("#e3f1d6")])  # 2026-11-25：分享、拜訪朋友收進「好友」頁
+	if PixelUi.on() and _count_area_items(_cabin_area) > 0:  # 家具自由擺放（2026-11-25）
+		act_specs.append([tr("擺放"), _start_layout, Color("#f6e3c0")])
 	for spec in act_specs:
 		var ab := Ui.button(spec[0], Vector2(0, 58), spec[2])
 		ab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
