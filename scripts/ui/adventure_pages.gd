@@ -3,6 +3,7 @@ extends RefCounted
 
 const EndlessBoard = preload("res://scripts/proto_a/a_endless_board.gd")
 const Ui = preload("res://scripts/ui/ui.gd")
+const Release = preload("res://scripts/core/release.gd")
 const Exp = preload("res://scripts/core/expedition.gd")
 const Festivals = preload("res://scripts/core/festivals.gd")
 const Market = preload("res://scripts/core/market.gd")
@@ -207,9 +208,10 @@ func show_endless() -> void:
 		Session.endless = {"week": endless_week()}
 		m.get_tree().change_scene_to_file("res://scenes/game_a.tscn"))
 	m._content.add_child(go)
-	var lb := Ui.button(tr("本週排行榜"), Vector2(0, 80))
-	lb.pressed.connect(func() -> void: m.show_leaderboard(load("res://scripts/core/leaderboard_service.gd").ENDLESS))
-	m._content.add_child(lb)
+	if Release.ONLINE:
+		var lb := Ui.button(tr("本週排行榜"), Vector2(0, 80))
+		lb.pressed.connect(func() -> void: m.show_leaderboard(load("res://scripts/core/leaderboard_service.gd").ENDLESS))
+		m._content.add_child(lb)
 
 
 func _got_text(got: Dictionary) -> String:
@@ -612,9 +614,6 @@ func show_bag() -> void:
 		bb.pressed.connect(_buy.bind(int(it["k"])))
 		row.add_child(bb)
 		v.add_child(PageDeco.paper(row))
-	var note := Ui.label(tr("測試版：市集的掛賣是模擬的森林商人。正式版會和其他玩家交易（需要伺服器）。"), 18, Ui.DIM)
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(note)
 
 
 ## 食材・料理（2026-11-25）：釣到的魚、煮好的料理（不能交易，交給上門的訪客）＋營火食譜

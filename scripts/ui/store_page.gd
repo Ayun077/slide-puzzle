@@ -15,6 +15,7 @@ const CabinView = preload("res://scripts/ui/cabin_view.gd")
 const SkinPreview = preload("res://scripts/ui/skin_preview.gd")
 const ABoardView = preload("res://scripts/ui/a_board_view.gd")
 const PixelUi = preload("res://scripts/ui/pixel_ui.gd")
+const Release = preload("res://scripts/core/release.gd")
 
 ## 分類：[代號, 按鈕文字]
 const TABS := [["featured", "推薦"], ["items", "道具"], ["pets", "寵物"], ["cabin", "小屋"], ["looks", "造型"], ["music", "音樂"]]
@@ -31,6 +32,8 @@ func _init(menu) -> void:
 
 
 func show() -> void:
+	if not Release.IAP and tab == "featured":
+		tab = "items"  # 精簡版沒有「推薦」分頁（裡面都是花真錢的商品）
 	var keep := _scroll_y
 	m._clear()
 	m._content.add_theme_constant_override("separation", 14)
@@ -64,13 +67,14 @@ func show() -> void:
 	var st = SaveData.store
 	match tab:
 		"items":
-			_section(tr("道具"), tr("用金幣買，或買整包"))
+			_section(tr("道具"), tr("用金幣買，或買整包") if Release.IAP else tr("用金幣買"))
 			var items := HBoxContainer.new()
 			items.add_theme_constant_override("separation", 12)
 			for p in Products.GOLD_ITEMS:
 				items.add_child(_gold_item_card(p))
 			_list.add_child(items)
-			_list.add_child(_wide_card("items_pack", tr("提示、撤銷、暫存 +1 各 10 個"), "items"))
+			if Release.IAP:
+				_list.add_child(_wide_card("items_pack", tr("提示、撤銷、暫存 +1 各 10 個"), "items"))
 		"pets":
 			_section(tr("寵物"), tr("會在小屋屋內外走來走去"))
 			for p in Products.PETS:
@@ -128,6 +132,8 @@ func _tab_bar() -> Control:
 	row.add_theme_constant_override("separation", 8)
 	for t in TABS:
 		var id := String(t[0])
+		if id == "featured" and not Release.IAP:
+			continue
 		var b := Ui.button(tr(String(t[1])), Vector2(0, 64), Ui.ACCENT if id == tab else Ui.PANEL)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 22)
@@ -363,6 +369,8 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 	var st = SaveData.store
 	if bool(p.get("code", false)) and not Products.owns(st, id):
 		return Control.new()  # 兌換碼限定：兌換之前不出現在商店
+	if p.has("pass") and not Release.IAP and not Products.owns(st, id):
+		return Control.new()  # 通行證付費線限定：精簡版沒有付費線，拿不到就不列出來
 	var owned := Products.owns(st, id)
 	var sh := Products.shop(st)
 	var using := false
@@ -486,7 +494,7 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 		gb.add_theme_font_size_override("font_size", 20)
 		gb.pressed.connect(_confirm_gold.bind(id))
 		row.add_child(gb)
-		if p.has("price_twd"):
+		if p.has("price_twd") and Release.IAP:
 			var mb := Ui.button(Iap.price_label(id), Vector2(0, 60), Ui.ACCENT)
 			mb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			mb.add_theme_font_size_override("font_size", 20)

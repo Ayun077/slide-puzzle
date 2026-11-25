@@ -1432,6 +1432,15 @@ T = {
     "碎鏡子": ("Cracked Mirror", "割れた鏡", "Espejo Roto"),
     "每關兩次免費提示，但失敗扣 2 條生命": ("2 free hints each level, but failing costs 2 lives", "毎ステージ ヒント2回無料、でも失敗でライフ -2", "2 pistas gratis por nivel, pero fallar cuesta 2 vidas"),
     "碎鏡子的詛咒：生命 -2，換條路再試試": ("Cracked Mirror's curse: −2 lives. Try another path", "割れた鏡の呪い：ライフ -2、別の道を試そう", "Maldición del Espejo Roto: −2 vidas. Prueba otro camino"),
+    # 2026-11-25 精簡版上架（release.gd：沒有付款、廣告、線上排行榜）
+    "我的紀錄": ("My Records", "マイ記録", "Mis récords"),
+    "今天：%s": ("Today: %s", "今日：%s", "Hoy: %s"),
+    "還沒完成": ("Not cleared yet", "まだクリアしていない", "Aún sin completar"),
+    "連續 %d 天・最長 %d 天": ("%d-day streak · Longest %d days", "%d日連続・最長 %d日", "Racha de %d días · Máx. %d días"),
+    "和其他玩家比分數的排行榜，會在之後的更新開放": ("Leaderboards to compare scores with other players are coming in a future update", "ほかのプレイヤーとスコアを比べるランキングは、今後のアップデートで公開予定です", "Las clasificaciones para comparar puntuaciones con otros jugadores llegarán en una próxima actualización"),
+    "用金幣買": ("Buy with coins", "コインで買う", "Compra con monedas"),
+    "道具用完了，可以到商店用金幣買": ("Out of this item — buy more with coins in the shop", "アイテムがなくなりました。ショップでコインで買えます", "Te quedaste sin este objeto: compra más con monedas en la tienda"),
+    "不能使用道具；每天 3 次機會（進入、重來、練習都算）；只有第一次完成的成績會記錄。\n分數 = 剩餘愛心 × 1000 ＋ 時間分（999 − 秒數）": ("No items allowed. 3 tries per day (starting, retrying and practice all count). Only your first clear is recorded.\nScore = hearts left × 1000 + time bonus (999 − seconds)", "アイテム使用不可。1日3回まで（開始・やり直し・練習すべてカウント）。最初のクリアだけが記録されます。\nスコア = 残りハート × 1000 ＋ タイムボーナス（999 − 秒数）", "No se pueden usar objetos. 3 intentos al día (empezar, reintentar y practicar cuentan). Solo se guarda tu primera victoria.\nPuntuación = corazones restantes × 1000 + bonus de tiempo (999 − segundos)"),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}

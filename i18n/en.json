@@ -1381,5 +1381,13 @@
  "過關果子 ×2、素材 +1，但暫存區少 1 格": "Berries ×2 and +1 material per clear, but 1 fewer tray slot",
  "碎鏡子": "Cracked Mirror",
  "每關兩次免費提示，但失敗扣 2 條生命": "2 free hints each level, but failing costs 2 lives",
- "碎鏡子的詛咒：生命 -2，換條路再試試": "Cracked Mirror's curse: −2 lives. Try another path"
+ "碎鏡子的詛咒：生命 -2，換條路再試試": "Cracked Mirror's curse: −2 lives. Try another path",
+ "我的紀錄": "My Records",
+ "今天：%s": "Today: %s",
+ "還沒完成": "Not cleared yet",
+ "連續 %d 天・最長 %d 天": "%d-day streak · Longest %d days",
+ "和其他玩家比分數的排行榜，會在之後的更新開放": "Leaderboards to compare scores with other players are coming in a future update",
+ "用金幣買": "Buy with coins",
+ "道具用完了，可以到商店用金幣買": "Out of this item — buy more with coins in the shop",
+ "不能使用道具；每天 3 次機會（進入、重來、練習都算）；只有第一次完成的成績會記錄。\n分數 = 剩餘愛心 × 1000 ＋ 時間分（999 − 秒數）": "No items allowed. 3 tries per day (starting, retrying and practice all count). Only your first clear is recorded.\nScore = hearts left × 1000 + time bonus (999 − seconds)"
 }

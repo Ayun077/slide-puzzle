@@ -5,6 +5,7 @@ extends Control
 ## 玩家自己畫的關卡（Session.custom，不受每日次數限制），或每日挑戰（Session.daily：不能用道具、計時、第一次完成上傳排行榜）
 
 const Ui = preload("res://scripts/ui/ui.gd")
+const Release = preload("res://scripts/core/release.gd")
 const Session = preload("res://scripts/core/session.gd")
 const LevelLib = preload("res://scripts/core/level_library.gd")
 const ABoard = preload("res://scripts/proto_a/a_board.gd")
@@ -335,7 +336,7 @@ func request_start() -> void:
 	if level.is_empty() or is_custom or is_night or is_tower or is_fest or is_endless:
 		start()
 		return
-	if SaveData.use_attempt(proto, level_no):
+	if not Release.ADS or SaveData.use_attempt(proto, level_no):  # 沒有廣告可以換次數：不限次數
 		start()
 	else:
 		_show_no_attempts()
@@ -646,7 +647,7 @@ func _info_text() -> String:
 			return tr("分數 %d　·　狂熱中！再 %d 步・分數 ×2　·　最高 %d / %d") % [eboard.score, eboard.fever, eboard.tallest(), EndlessBoard.H]
 		return tr("分數 %d　·　第 %d 波　·　連擊 %d　·　再 %d 步掉下一排　·　最高 %d / %d") % [eboard.score, eboard.wave(), eboard.combo, maxi(0, eboard.interval() - eboard.since), eboard.tallest(), EndlessBoard.H]
 	var txt := tr("剩餘方塊 %d　·　暫存區 %d / %d　·　用時 %s") % [board.remaining(), _shown_buffer.size(), board.capacity, _fmt_ms(_elapsed())]
-	if not is_daily and not is_custom and not is_night and not is_tower and not is_fest:
+	if Release.ADS and not is_daily and not is_custom and not is_night and not is_tower and not is_fest:
 		txt += tr("　·　今日剩 %d 次") % maxi(0, SaveData.attempts_left(proto, level_no))
 	return txt
 
@@ -757,7 +758,7 @@ func _item_count_text(item: String) -> String:
 	if int(_free.get(item, 0)) > 0:
 		return tr("免費")  # 小木屋家具或森林探險遺物給的
 	var n := SaveData.item_count(item)
-	return ("×%d" % n) if n > 0 else tr("廣告")
+	return ("×%d" % n) if n > 0 else (tr("廣告") if Release.ADS else "×0")
 
 
 func _on_tap(i: int) -> void:
@@ -884,6 +885,8 @@ func _use_item(item: String, then: Callable) -> void:
 		return
 	if SaveData.item_count(item) > 0 or int(_free.get(item, 0)) > 0:
 		then.call()
+	elif not Release.ADS:
+		Ui.toast(self, tr("道具用完了，可以到商店用金幣買"))
 	else:
 		_set_busy(true)
 		AdManager.show_rewarded("item", _on_item_ad_reward.bind(item, then))
@@ -1211,7 +1214,7 @@ func _check_end() -> void:
 			_report = SaveData.report_clear({"proto": proto, "stars": stars, "items_used": _items_used, "series": String(level.get("picture", {}).get("series", ""))})
 			_ad_due = not is_push and not is_tower and not is_fest and AdRules.note_clear(SaveData.store, proto, level_no)
 			SaveData.save_data()
-			if _coins > 0:
+			if _coins > 0 and Release.ADS:
 				btns.append([tr("看廣告，金幣 ×2"), _double_coins, Ui.PALETTE[2]])
 			Leaderboard.submit(LB.TOTAL, SaveData.store.total_score())
 			if level_no < LevelLib.count(proto):
@@ -1287,10 +1290,10 @@ func _check_end() -> void:
 		if board.lose_reason == "buffer":
 			why = tr("暫存區滿了，湊不出連續 3 個同色") if board.buffer_rule == "line" else tr("暫存區滿了，湊不出 3 個同色")
 		var btns := []
-		if board.lose_reason == "buffer" and board.capacity == ABoard.BUFFER_SIZE and not is_daily:
+		if board.lose_reason == "buffer" and board.capacity == ABoard.BUFFER_SIZE and not is_daily and (Release.ADS or SaveData.item_count("slot") > 0):
 			var ns := SaveData.item_count("slot")
 			btns.append([(tr("暫存區 +1 格（剩 %d）") % ns) if ns > 0 else tr("看廣告，暫存區 +1 格"), _on_slot_pressed, Ui.ACCENT])
-		if board.can_undo() and not is_daily:
+		if board.can_undo() and not is_daily and (Release.ADS or SaveData.item_count("undo") > 0):
 			var n := SaveData.item_count("undo")
 			btns.append([(tr("↶ 撤銷一步（剩 %d）") % n) if n > 0 else tr("↶ 看廣告撤銷一步"), _on_undo_pressed, Ui.ACCENT if btns.is_empty() else Ui.PANEL])
 		if is_daily:
@@ -1302,7 +1305,10 @@ func _check_end() -> void:
 			btns.append([tr("重來"), request_start, Ui.ACCENT])
 		else:
 			var left := SaveData.attempts_left(proto, level_no)
-			btns.append([(tr("重來（今日剩 %d 次）") % left) if left > 0 else tr("重來（看廣告）"), request_start])
+			if not Release.ADS:
+				btns.append([tr("重來"), request_start])
+			else:
+				btns.append([(tr("重來（今日剩 %d 次）") % left) if left > 0 else tr("重來（看廣告）"), request_start])
 		btns.append([tr("返回") if (is_custom or is_daily) else tr("選關"), _to_menu])
 		_overlay = Ui.overlay(self, tr("失敗"), why, Ui.DANGER, btns)
 		Sfx.play("lose")
@@ -1341,11 +1347,12 @@ func _daily_win() -> void:
 		var best := SaveData.store.daily_record(date)
 		lines.append(tr("練習：%s 分（%s）") % [Scoring.comma(score), Daily.describe(score)])
 		lines.append(tr("今天上傳的成績：%s 分") % Scoring.comma(int(best.get("score", 0))))
-	var r: Dictionary = await Leaderboard.load_board(LB.DAILY, date)
-	if r["signed_in"] and not r["me"].is_empty():
-		lines.append(tr("今天第 %d 名（共 %d 人）") % [r["me"]["rank"], r["total"]])
-	elif not r["signed_in"]:
-		lines.append(tr("登入 Google Play 遊戲可以查看排名"))
+	if Release.ONLINE:  # 精簡版沒有線上排行榜：不顯示名次（電腦上的模擬排行榜是假資料）
+		var r: Dictionary = await Leaderboard.load_board(LB.DAILY, date)
+		if r["signed_in"] and not r["me"].is_empty():
+			lines.append(tr("今天第 %d 名（共 %d 人）") % [r["me"]["rank"], r["total"]])
+		elif not r["signed_in"]:
+			lines.append(tr("登入 Google Play 遊戲可以查看排名"))
 	var pic: Control = null
 	if level.has("picture"):
 		var rows: Array = level["picture"]["rows"]
@@ -1357,7 +1364,7 @@ func _daily_win() -> void:
 		if rt != "":
 			lines.append(rt.strip_edges())
 	_overlay = Ui.overlay(self, tr("完成每日挑戰！"), "\n".join(lines), Ui.GOOD,
-		[[tr("查看排行榜"), _to_leaderboard, Ui.ACCENT]] + ([[tr("再玩一次（練習，剩 %d 次）") % _daily_left(), request_start]] if _daily_left() > 0 else []) + [[tr("返回"), _to_menu]], pic)
+		([[tr("查看排行榜"), _to_leaderboard, Ui.ACCENT]] if Release.ONLINE else []) + ([[tr("再玩一次（練習，剩 %d 次）") % _daily_left(), request_start]] if _daily_left() > 0 else []) + [[tr("返回"), _to_menu]], pic)
 	_celebrate()
 	Ui.announce_stickers(self, SaveData.check_stickers())
 
@@ -1548,7 +1555,7 @@ func _endless_over() -> void:
 	body += tr("・歷史最佳 %s 分") % Scoring.comma(int(e["best"]))
 	if gold > 0:
 		body += "\n" + tr("+%d 金幣") % gold
-	_overlay = Ui.overlay(self, String(why), body, Ui.ACCENT, [[tr("再玩一次"), request_start, Ui.ACCENT], [tr("查看排行榜"), _to_leaderboard], [tr("返回"), _to_menu]])
+	_overlay = Ui.overlay(self, String(why), body, Ui.ACCENT, [[tr("再玩一次"), request_start, Ui.ACCENT]] + ([[tr("查看排行榜"), _to_leaderboard]] if Release.ONLINE else []) + [[tr("返回"), _to_menu]])
 	if new_best:
 		_celebrate()
 	else:

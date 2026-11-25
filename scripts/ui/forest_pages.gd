@@ -4,6 +4,7 @@ extends RefCounted
 
 const PageDeco = preload("res://scripts/ui/page_deco.gd")
 const Ui = preload("res://scripts/ui/ui.gd")
+const Release = preload("res://scripts/core/release.gd")
 const Products = preload("res://scripts/core/products.gd")
 const CabinItems = preload("res://scripts/core/cabin_items.gd")
 const CabinView = preload("res://scripts/ui/cabin_view.gd")
@@ -399,7 +400,7 @@ func show_pass() -> void:
 	var how := Ui.label(tr("過關每顆星 +%d、每日挑戰 +%d、營火之夜 +%d、訪客委託 +%d") % [SeasonPass.XP_STAR, SeasonPass.XP_DAILY, SeasonPass.XP_NIGHT, SeasonPass.XP_VISITOR], 18, Ui.DIM)
 	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	m._content.add_child(how)
-	if not bool(p["premium"]):
+	if not bool(p["premium"]) and Release.IAP:
 		var buy := Ui.button(tr("開通付費線　%s（第 10 級送傳說家具）") % Iap.price_label("pass"), Vector2(0, 76), Ui.ACCENT)
 		buy.add_theme_font_size_override("font_size", 22)
 		Ui.fit_button(buy)
@@ -414,7 +415,7 @@ func show_pass() -> void:
 	v.add_theme_constant_override("separation", 10)
 	scroll.add_child(v)
 	var head := HBoxContainer.new()
-	for spec in [[tr("等級"), 90], [tr("免費"), 0], [tr("付費"), 0]]:
+	for spec in [[tr("等級"), 90], [tr("免費"), 0]] + ([[tr("付費"), 0]] if Release.IAP else []):
 		var l := Ui.label(spec[0], 22, Ui.DIM)
 		l.custom_minimum_size = Vector2(spec[1], 0)
 		if spec[1] == 0:
@@ -427,7 +428,7 @@ func show_pass() -> void:
 		var nl := Ui.label(str(k + 1), 30, Ui.ACCENT if k < lvl else Ui.DIM)
 		nl.custom_minimum_size = Vector2(90, 0)
 		row.add_child(nl)
-		for track in ["free", "paid"]:
+		for track in _pass_tracks():
 			row.add_child(_pass_cell(track, k, lvl, p))
 		v.add_child(row)
 
@@ -478,7 +479,7 @@ func _pass_pixel(p: Dictionary, lvl: int, xp: int, season_nm: String) -> void:
 	var how := Ui.label(tr("過關每顆星 +%d、每日挑戰 +%d、營火之夜 +%d、訪客委託 +%d") % [SeasonPass.XP_STAR, SeasonPass.XP_DAILY, SeasonPass.XP_NIGHT, SeasonPass.XP_VISITOR], 18, Ui.DIM)
 	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	m._content.add_child(how)
-	if not bool(p["premium"]):
+	if not bool(p["premium"]) and Release.IAP:
 		var buy := Ui.button(tr("開通付費線　%s（第 10 級送傳說家具）") % Iap.price_label("pass"), Vector2(0, 76), Ui.ACCENT)
 		buy.add_theme_font_size_override("font_size", 22)
 		Ui.fit_button(buy)  # 英文、西文的價格說明比較長，不要把整頁撐寬
@@ -497,7 +498,7 @@ func _pass_pixel(p: Dictionary, lvl: int, xp: int, season_nm: String) -> void:
 	var sp := Control.new()
 	sp.custom_minimum_size = Vector2(84, 0)
 	head.add_child(sp)
-	for t in [[tr("免費"), Ui.GOOD], [tr("付費"), Color("#8f6ad6")]]:
+	for t in [[tr("免費"), Ui.GOOD]] + ([[tr("付費"), Color("#8f6ad6")]] if Release.IAP else []):
 		var hl := Ui.label(String(t[0]), 22, t[1])
 		hl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		head.add_child(hl)
@@ -523,7 +524,7 @@ func _pass_pixel(p: Dictionary, lvl: int, xp: int, season_nm: String) -> void:
 			var fs := 24
 			node.draw_string(Ui.font(), Vector2(c.x - 20, c.y + fs * 0.36), str(k + 1), HORIZONTAL_ALIGNMENT_CENTER, 40, fs, Color.WHITE if reached else PageDeco.PixelUi.INK))
 		row.add_child(node)
-		for track in ["free", "paid"]:
+		for track in _pass_tracks():
 			row.add_child(_pass_card(track, k, p))
 			if first_claim < 0 and SeasonPass.can_claim(SaveData.store, d, track, k):
 				first_claim = k
@@ -531,6 +532,11 @@ func _pass_pixel(p: Dictionary, lvl: int, xp: int, season_nm: String) -> void:
 	# 打開時捲到第一個能領的獎勵（沒有就捲到目前等級）
 	var target := first_claim if first_claim >= 0 else maxi(0, lvl - 1)
 	scroll.ready.connect(func(): scroll.set_deferred("scroll_vertical", maxi(0, target - 1) * 104))
+
+
+## 通行證顯示哪幾條獎勵線（精簡版沒有付費線）
+func _pass_tracks() -> Array:
+	return ["free", "paid"] if Release.IAP else ["free"]
 
 
 ## 一張獎勵卡（像素介面的通行證）

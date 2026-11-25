@@ -18,6 +18,7 @@ const Daily = preload("res://scripts/core/daily.gd")
 const Scoring = preload("res://scripts/core/scoring.gd")
 const Dates = preload("res://scripts/core/dates.gd")
 const LB = preload("res://scripts/core/leaderboard_service.gd")
+const Release = preload("res://scripts/core/release.gd")
 const ForestPages = preload("res://scripts/ui/forest_pages.gd")
 const AdventurePages = preload("res://scripts/ui/adventure_pages.gd")
 const FrameSkin = preload("res://scripts/ui/frame_skin.gd")
@@ -684,7 +685,8 @@ func show_settings() -> void:
 	var pd := Ui.label(tr("下班時間：不提醒　休息時間：每玩 10 分鐘提醒一次"), 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
 	pd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(pd)
-	box.add_child(_account_box())
+	if Release.ONLINE:  # 精簡版還沒接 Play 遊戲服務：不顯示 Google 帳號綁定
+		box.add_child(_account_box())
 	box.add_child(Ui.label(tr("兌換碼"), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
 	box.add_child(forest.redeem_row())
 
@@ -907,7 +909,7 @@ func show_daily() -> void:
 	var coin_l := Ui.label(tr("獎牌（看第一次完成的成績）：金牌 3900 分以上 300 金幣・銀牌 3800 分以上 200 金幣・銅牌 3500 分以上 100 金幣，月曆上會蓋上獎牌"), 21, Ui.GOOD)
 	coin_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # 沒換行會把整頁撐寬（2026-11-23 破圖）
 	box.add_child(coin_l)
-	var rules := Ui.label(tr("不能使用道具；每天 3 次機會（進入、重來、練習都算）；只有第一次完成的成績會上傳排行榜。\n分數 = 剩餘愛心 × 1000 ＋ 時間分（999 − 秒數）"), 21, Ui.DIM)
+	var rules := Ui.label(tr("不能使用道具；每天 3 次機會（進入、重來、練習都算）；只有第一次完成的成績會上傳排行榜。\n分數 = 剩餘愛心 × 1000 ＋ 時間分（999 − 秒數）") if Release.ONLINE else tr("不能使用道具；每天 3 次機會（進入、重來、練習都算）；只有第一次完成的成績會記錄。\n分數 = 剩餘愛心 × 1000 ＋ 時間分（999 − 秒數）"), 21, Ui.DIM)
 	rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(rules)
 	var dd: Dictionary = SaveData.store.data["daily"]
@@ -915,7 +917,7 @@ func show_daily() -> void:
 	var reward_in := SaveStore_STREAK_EVERY - streak % SaveStore_STREAK_EVERY
 	box.add_child(Ui.label(tr("連續 %d 天　最佳 %d 天　再 %d 天領道具") % [streak, int(dd["best_streak"]), reward_in], 24, Ui.ACCENT))
 	box.add_child(_calendar(today))
-	var lb := Ui.button(tr("排行榜"), Vector2(0, 80))
+	var lb := Ui.button(tr("排行榜") if Release.ONLINE else tr("我的紀錄"), Vector2(0, 80))
 	lb.pressed.connect(show_leaderboard.bind(LB.DAILY))
 	box.add_child(lb)
 
@@ -1033,6 +1035,9 @@ func _start_daily() -> void:
 # ---------- 排行榜 ----------
 
 func show_leaderboard(board_id: String) -> void:
+	if not Release.ONLINE:
+		_show_records()
+		return
 	_clear()
 	_content.add_theme_constant_override("separation", 16)
 	_header(tr("排行榜"), show_main)
@@ -1088,6 +1093,39 @@ func show_leaderboard(board_id: String) -> void:
 		list.add_child(_lb_row({"rank": r["me"]["rank"], "name": tr("你"), "score": r["me"]["score"], "me": true}, board_id))
 	if Leaderboard.is_mock():
 		_content.add_child(Ui.label(tr("（電腦上的模擬排行榜：其他玩家是假資料）"), 20, Ui.DIM))
+
+
+## 精簡版（Release.ONLINE = false）的「我的紀錄」：只有自己的成績，不顯示電腦上模擬排行榜的假玩家
+func _show_records() -> void:
+	_clear()
+	_content.add_theme_constant_override("separation", 16)
+	_header(tr("我的紀錄"), show_main)
+	var st = SaveData.store
+	var today := Dates.today_utc()
+	var dr: Dictionary = st.daily_record(today)
+	var dd: Dictionary = st.data["daily"]
+	var e: Dictionary = st.data["endless"]
+	var week: String = load("res://scripts/core/expedition.gd").week_of(today)
+	var wb := int(e.get("week_best", 0)) if String(e.get("week", "")) == week else 0
+	var today_txt := (tr("%s 分") % _comma(int(dr.get("score", 0)))) if not dr.is_empty() else tr("還沒完成")
+	var rows := [
+		[tr("每日挑戰"), [tr("今天：%s") % today_txt, tr("連續 %d 天・最長 %d 天") % [int(dd.get("streak", 0)), int(dd.get("best_streak", 0))]]],
+		[tr("總分"), [tr("%s 分") % _comma(st.total_score()), tr("全部時間・主線＋推動模式每關最佳分數加總")]],
+		[tr("無限模式"), [tr("本週最佳 %s 分") % _comma(wb), tr("歷史最佳 %s 分・玩了 %d 局") % [_comma(int(e.get("best", 0))), int(e.get("games", 0))]]],
+	]
+	var PageDeco = load("res://scripts/ui/page_deco.gd")
+	for r in rows:
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 4)
+		v.add_child(Ui.label(r[0], 28, Ui.ACCENT, HORIZONTAL_ALIGNMENT_LEFT))
+		for line in r[1]:
+			var l := Ui.label(line, 22, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			v.add_child(l)
+		_content.add_child(PageDeco.paper(v))
+	var note := Ui.label(tr("和其他玩家比分數的排行榜，會在之後的更新開放"), 20, Ui.DIM)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_content.add_child(note)
 
 
 func _sign_in_and_show(board_id: String) -> void:
@@ -1207,7 +1245,7 @@ func show_main() -> void:
 		[tr("森林探險"), "" if pxu else tr("爬塔"), adventure.show_expedition, "tower"],  # 2026-11-23：自己畫關卡入口移除
 		[tr("圖鑑"), tr("%d / %d 張") % [cleared, n], show_gallery, "book"],
 		[tr("小木屋"), tr("%d / %d 件家具") % [SaveData.store.data["cabin"].size(), CabinItems.ITEMS.size()], show_cabin, "house"],
-		[tr("排行榜"), "" if pxu else tr("每日挑戰・總分"), show_leaderboard.bind(LB.DAILY), "trophy"],
+		[tr("排行榜") if Release.ONLINE else tr("我的紀錄"), "" if pxu or not Release.ONLINE else tr("每日挑戰・總分"), show_leaderboard.bind(LB.DAILY), "trophy"],
 	]
 	for k in specs.size():
 		var sp: Array = specs[k]
@@ -1783,10 +1821,11 @@ func _level_card(proto: String, i: int) -> Control:
 	var sc := Ui.label(Scoring.comma(best) if best > 0 else "—", 20, Ui.TEXT if best > 0 else Ui.DIM)
 	sc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(sc)
-	var left := maxi(0, SaveData.attempts_left(proto, i))
-	var tl := Ui.label((tr("剩 %d 次") % left) if left > 0 else tr("明天再來"), 18, Ui.DIM if left > 0 else Ui.DANGER)
-	tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(tl)
+	if Release.ADS:  # 沒有廣告就不限每天挑戰次數，也不用顯示剩幾次
+		var left := maxi(0, SaveData.attempts_left(proto, i))
+		var tl := Ui.label((tr("剩 %d 次") % left) if left > 0 else tr("明天再來"), 18, Ui.DIM if left > 0 else Ui.DANGER)
+		tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(tl)
 	return b
 
 
@@ -2337,7 +2376,9 @@ func _push_card(i: int, is_next: bool) -> Control:
 	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	info.add_child(Ui.label(tr("標準 %d 步") % int(d.get("par", 0)), 18, Ui.DIM))
 	var left := maxi(0, SaveData.attempts_left("p", i))
-	if left > 0:
+	if not Release.ADS:
+		pass  # 精簡版不限次數
+	elif left > 0:
 		info.add_child(Ui.label("●".repeat(mini(left, 3)) + "○".repeat(maxi(0, 3 - left)), 18, PUSH_COLOR))
 	else:
 		info.add_child(Ui.label(tr("明天再來"), 18, Ui.DANGER))

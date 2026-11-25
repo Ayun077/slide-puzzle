@@ -431,11 +431,6 @@ func _run_forest() -> void:
 	menu.show_settings()
 	await _frames(6)
 	await _shot("g3_settings_redeem")
-	# 參觀朋友
-	const CC = preload("res://scripts/core/cabin_code.gd")
-	menu.forest.show_visit(CC.decode(CC.encode(st, "朋友")), "attic")
-	await _frames(10)
-	await _shot("g4_visit_friend")
 	# 營火之夜＋相框與工具盤
 	Products.give(st, "tray_lake")
 	Products.equip(st, "tray_lake")

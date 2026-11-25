@@ -14,6 +14,7 @@ extends Node
 ##   attempt     同一關今天的 3 次挑戰用完時，多挑戰一次
 ##   插頁廣告：主線第 10 關以後每 3 關才一次，且永遠不在關卡進行中出現（時機見 scripts/core/ad_rules.gd）
 
+const Release = preload("res://scripts/core/release.gd")
 const MOCK_DURATION := 1.2
 
 var instant := false        # 自動測試時設為 true，不等待
@@ -45,7 +46,7 @@ func show_rewarded(placement: String, on_reward: Callable) -> void:
 
 
 func show_interstitial() -> void:
-	if _busy or instant or bool(SaveData.store.data["shop"].get("no_ads", false)):
+	if not Release.ADS or _busy or instant or bool(SaveData.store.data["shop"].get("no_ads", false)):
 		return  # 買了「移除廣告」就不播插頁廣告（看廣告換獎勵仍可自己選）
 	_busy = true
 	print("[Ad] interstitial")
