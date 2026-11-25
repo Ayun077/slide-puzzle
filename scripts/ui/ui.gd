@@ -345,8 +345,15 @@ static func theme() -> Theme:
 	le.border_color = LINE
 	le.set_border_width_all(3)
 	var le_box: StyleBox = pixel_box(le, 0, false) if pxm else le
+	# 2026-11-25 開發者：「兌換碼輸入時不知道有沒有點擊到」——點到（正在輸入）時改成淡黃底＋橘色粗框
+	var lf := _box(Color("#fff6dc"), 16)
+	lf.border_color = ACCENT
+	lf.set_border_width_all(5)
+	var le_focus: StyleBox = pixel_box(lf, 0, false) if pxm else lf
 	t.set_stylebox("normal", "LineEdit", le_box)
-	t.set_stylebox("focus", "LineEdit", le_box)
+	t.set_stylebox("focus", "LineEdit", le_focus)
+	t.set_color("caret_color", "LineEdit", ACCENT)
+	t.set_constant("caret_width", "LineEdit", 4)
 	t.set_stylebox("read_only", "LineEdit", le_box)
 	t.set_color("font_color", "LineEdit", TEXT)
 	t.set_color("font_placeholder_color", "LineEdit", DIM)

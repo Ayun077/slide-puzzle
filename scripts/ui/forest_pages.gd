@@ -699,22 +699,54 @@ func _cast_with(bait: String) -> void:
 var _redeem_edit: LineEdit
 
 
+var _redeem_hint: Label
+
+
+## 兌換碼一列：輸入框＋「兌換」；下面一行小字說明現在的狀態（點到了沒、輸入了幾個字）
+## 2026-11-25 開發者：「兌換碼輸入時不知道有沒有點擊到」——點到時框變橘色、游標會閃、下面寫「輸入中」
 func redeem_row() -> Control:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 12)
+	box.add_child(h)
 	_redeem_edit = LineEdit.new()
-	_redeem_edit.placeholder_text = tr("輸入兌換碼")
+	_redeem_edit.placeholder_text = tr("點這裡輸入兌換碼")
 	_redeem_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_redeem_edit.custom_minimum_size = Vector2(0, 72)
-	_redeem_edit.add_theme_font_size_override("font_size", 24)
+	_redeem_edit.add_theme_font_size_override("font_size", 26)
+	_redeem_edit.caret_blink = true
+	_redeem_edit.clear_button_enabled = true
+	_redeem_edit.text_submitted.connect(func(_t: String) -> void: _do_redeem())
 	h.add_child(_redeem_edit)
 	var b := Ui.button(tr("兌換"), Vector2(130, 72), Ui.ACCENT)
 	b.pressed.connect(_do_redeem)
 	h.add_child(b)
-	return h
+	_redeem_hint = Ui.label(tr("點一下上面的框，就可以輸入"), 18, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
+	box.add_child(_redeem_hint)
+	var refresh := func() -> void:
+		if not is_instance_valid(_redeem_hint) or not is_instance_valid(_redeem_edit):
+			return
+		var n := _redeem_edit.text.strip_edges().length()
+		if _redeem_edit.has_focus():
+			_redeem_hint.text = tr("輸入中…（%d 個字）按「兌換」送出") % n if n > 0 else tr("輸入中…請打上兌換碼")
+			_redeem_hint.add_theme_color_override("font_color", Ui.ACCENT)
+		else:
+			_redeem_hint.text = tr("已輸入 %d 個字，按「兌換」送出") % n if n > 0 else tr("點一下上面的框，就可以輸入")
+			_redeem_hint.add_theme_color_override("font_color", Ui.DIM)
+	_redeem_edit.focus_entered.connect(func() -> void:
+		Sfx.play("tap")
+		refresh.call())
+	_redeem_edit.focus_exited.connect(refresh)
+	_redeem_edit.text_changed.connect(func(_t: String) -> void: refresh.call())
+	return box
 
 
 func _do_redeem() -> void:
+	if _redeem_edit.text.strip_edges() == "":
+		Ui.toast(m, tr("請先在框裡輸入兌換碼"))
+		_redeem_edit.grab_focus()
+		return
 	var r := Redeem.redeem(SaveData.store, _redeem_edit.text, today())
 	if not bool(r["ok"]):
 		var why := {"invalid": tr("兌換碼不正確"), "used": tr("這個兌換碼已經用過了"), "expired": tr("這個兌換碼已經過期了")}
@@ -730,9 +762,12 @@ func _do_redeem() -> void:
 				parts.append(tr("%d 金幣") % int(rw[k]))
 			"items":
 				parts.append(tr("道具"))
+			"furniture":  # 2026-11-25：家具名稱在 CabinItems（以前會變成空白）
+				parts.append(tr(String(CabinItems.find(String(rw[k])).get("name", ""))))
 			_:
 				parts.append(tr(String(Products.find(String(rw[k])).get("name", ""))))
 	_redeem_edit.text = ""
+	_redeem_edit.release_focus()
 	Ui.toast(m, tr("兌換成功：%s") % tr("、").join(parts), 2.5)
 
 

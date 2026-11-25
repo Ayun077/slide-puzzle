@@ -70,6 +70,24 @@ const RABBIT := [
 	"..BBBBLLLLBBb.",
 	"..BBB....BBB..",
 ]
+## 長耳兔（兌換碼 Hana，2026-11-25）：焦糖色、耳朵特別長，耳尖往外翻
+const LOP := [
+	"......BB...BB.",
+	".......BB.BB..",
+	".......BP.BP..",
+	".......BP.BP..",
+	".......BP.BP..",
+	".......BP.BP..",
+	".......BP.BP..",
+	"......BBBBBBB.",
+	".....BBBEBBBEB",
+	".....BLBBBPBLB",
+	".LL.BBBLLLLBB.",
+	"LLLBBBBBBBBBB.",
+	".LBBBBBBBBBBb.",
+	"..BBBBLLLLBBb.",
+	"..BBB....BBB..",
+]
 const OWL := [
 	".B........B.",
 	".BB......BB.",
@@ -190,6 +208,7 @@ const MEDJED := [
 const KINDS := {
 	"fox": {"rows": FOX, "step": FOX_STEP, "pal": {"B": "#ec8a3f", "b": "#c66a2c", "L": "#fff6ea", "P": "#f29a9a"}},
 	"rabbit": {"rows": RABBIT, "pal": {"B": "#f3ece0", "b": "#d9cfc0", "L": "#ffffff", "P": "#f4a6b8"}, "hop": true},
+	"lop": {"rows": LOP, "pal": {"B": "#c9a27a", "b": "#a47e58", "L": "#f7ead6", "P": "#f4a6b8"}, "hop": true},
 	"owl": {"rows": OWL, "pal": {"B": "#a5774a", "Y": "#ecd3a4", "y": "#c9a774"}},
 	"hedgehog": {"rows": HEDGEHOG, "step": HEDGEHOG_STEP, "pal": {"H": "#7a5a3e", "h": "#5a4030", "L": "#e9c9a0", "P": "#4e301c"}},
 	"squirrel": {"rows": SQUIRREL, "pal": {"B": "#c0773e", "b": "#9a5a2c", "L": "#f6dcb5", "P": "#4e301c"}, "hop": true},
@@ -303,7 +322,7 @@ static func draw(ci: CanvasItem, kind: String, c: Vector2, px: float, t: float, 
 			bob = 1 if alt else 0
 		"medjed":
 			bob = int(roundf(1.5 + sin(t * 2.0) * 1.5))
-		"rabbit", "squirrel":
+		"rabbit", "squirrel", "lop":
 			if moving:
 				bob = 2 if absf(sin(t * 7.0)) > 0.5 else 0
 	var fr := _frame(kind, step, alt)

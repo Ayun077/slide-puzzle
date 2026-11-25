@@ -1512,7 +1512,7 @@ func _test_codes_1125() -> void:
 	for code in ["zanzan", "ChenShan", "LEGEND", "Hana", "Eren", "Ohaiyo", "4"]:
 		check(R.redeem(s, code, d)["ok"], "兌換碼 %s 可以用" % code)
 	check(s.owns("code_motorbike") and s.owns("code_stone_grandpa"), "ZanZan、Ohaiyo 送屋外家具")
-	check(P.owns(s, "cos_lightstick") and P.owns(s, "cos_redscarf") and P.owns(s, "pet_rabbit"), "ChenShan、Eren 送配件，Hana 送小兔子")
+	check(P.owns(s, "cos_lightstick") and P.owns(s, "cos_redscarf") and P.owns(s, "pet_lop") and not P.owns(s, "pet_rabbit"), "ChenShan、Eren 送配件，Hana 送長耳兔")
 	check(s.gold() == g0 + 10004, "Legend 10000 金幣、4 是 4 金幣")
 	check(not COL.secret(s, "furniture", "code_motorbike"), "兌換後圖鑑顯示名稱")
 	check(R.redeem(s, "ZanZan", d)["reason"] == "used", "同一個碼只能用一次")

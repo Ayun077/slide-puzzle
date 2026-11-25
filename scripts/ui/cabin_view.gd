@@ -700,9 +700,9 @@ func _draw_outside() -> void:
 	if _has("pass_wishing_well"):
 		_wishing_well(Vector2(w * 0.645, h * 0.96), h * 0.06)
 	if _has("code_motorbike"):
-		_motorbike(Vector2(w * 0.46, h * 0.98), h * 0.05)
+		_motorbike(Vector2(w * 0.385, h * 0.82), h * 0.05)
 	if _has("code_stone_grandpa"):
-		_stone_grandpa(Vector2(w * 0.5, h * 0.76), h * 0.06)
+		_stone_grandpa(Vector2(w * 0.53, h * 0.76), h * 0.06)
 	if _has("fest_snow_lantern"):
 		_snow_lantern(Vector2(w * 0.47, h * 0.98), h * 0.06)
 	_theme_outside(w, h, gy)
@@ -3166,7 +3166,7 @@ func _anchor_deco(base: Vector2, s: float) -> void:
 ## 寵物 id → 畫哪種動物
 const PET_KIND := {"pet_fox": "fox", "pet_rabbit": "rabbit", "pet_owl": "owl", "pet_hedgehog": "hedgehog",
 	"pet_orangecat": "cat_orange", "pet_calico": "calico", "pet_shiba": "shiba", "pet_tiger": "tiger",
-	"pet_bluesheep": "bluesheep", "pet_gorilla": "gorilla", "pet_medjed": "medjed"}
+	"pet_bluesheep": "bluesheep", "pet_gorilla": "gorilla", "pet_medjed": "medjed", "pet_lop": "lop"}
 ## 用 draw_extra 畫的（兌換碼夥伴）
 const EXTRA_KINDS := ["cat_orange", "calico", "shiba", "tiger", "bluesheep", "gorilla", "medjed"]
 

@@ -62,7 +62,7 @@ static func draw(ci: CanvasItem, kind: String, c: Vector2, s: float, t: float, f
 	match kind:
 		"fox":
 			_fox(ci, c - Vector2(0, hop * 0.4), s, t, face, moving)
-		"rabbit":
+		"rabbit", "lop":
 			_rabbit(ci, c - Vector2(0, hop), s, t, face)
 		"owl":
 			_owl(ci, c - Vector2(0, hop * 0.3), s, t, glow)
@@ -253,7 +253,11 @@ static func person(ci: CanvasItem, c: Vector2, s: float, t: float, face: float =
 		var arms := 0
 		var hop := 0
 		if moving:
-			frame = [0, 1, 0, 2][posmod(int(floorf(wp0 / (PI * 0.5))), 4)]
+			# 2026-11-25 開發者：「人物走路還是很詭異」——原本照小屋的步幅約 0.7 秒才換一次腳，像定格滑行；
+			# 像素版改成步伐快 5 倍（一般速度約 0.14 秒換一格），抬腳那一格身體往上彈一格
+			var f4 := posmod(int(floorf(wp0 * 5.0 / (PI * 0.5))), 4)
+			frame = [0, 1, 0, 2][f4]
+			hop = f4 % 2
 		elif dancing:
 			var beat := int(floorf(t * 5.2 / PI))
 			arms = 3 if posmod(beat, 4) == 3 else (1 if posmod(beat, 2) == 0 else 2)

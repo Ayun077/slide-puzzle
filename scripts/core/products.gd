@@ -75,6 +75,7 @@ const PETS := [
 	{"id": "pet_bluesheep", "name": "淺藍綿羊", "desc": "毛是淺藍色的綿羊，眼睛會發亮", "price_gold": 0, "code": true},
 	{"id": "pet_gorilla", "name": "跳舞猩猩", "desc": "在主頁門口原地轉圈跳舞", "price_gold": 0, "code": true},
 	{"id": "pet_medjed", "name": "Q 版梅傑德", "desc": "古埃及神話裡罩著白布的神，飄來飄去", "price_gold": 0, "code": true},
+	{"id": "pet_lop", "name": "長耳兔", "desc": "焦糖色的兔子，耳朵長長的，跳起來耳尖會晃", "price_gold": 0, "code": true},  # 兌換碼 Hana（2026-11-25）
 ]
 
 ## 人物時裝（2026-11-23 擴充）：三個欄位各自換上——slot：outfit 服裝、head 頭飾、face 臉飾；style：critters.gd 的畫法
