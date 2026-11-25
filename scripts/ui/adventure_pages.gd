@@ -187,8 +187,10 @@ func show_endless() -> void:
 	# 2026-11-25：本週玩法＋連擊、狂熱、波次的說明
 	var tw: Dictionary = EndlessBoard.twist_of(endless_week())
 	var tv := VBoxContainer.new()
-	tv.add_child(Ui.label(tr("本週玩法：%s") % tr(String(tw["name"])), 28, Ui.ACCENT, HORIZONTAL_ALIGNMENT_LEFT))
-	var td := Ui.label(tr(String(tw["desc"])), 20, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+	tv.add_theme_constant_override("separation", 4)
+	# 置中，和整頁其他文字一致（2026-11-25 開發者：版面沒對齊）
+	tv.add_child(Ui.label(tr("本週玩法：%s") % tr(String(tw["name"])), 28, Ui.ACCENT))
+	var td := Ui.label(tr(String(tw["desc"])), 20, Ui.TEXT)
 	td.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tv.add_child(td)
 	m._content.add_child(PageDeco.paper(tv, Color("#fde7cf")))
