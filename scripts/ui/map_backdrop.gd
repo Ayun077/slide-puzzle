@@ -13,6 +13,9 @@ const BG := {
 static func draw(ci: CanvasItem, series: String, r: Rect2, k: int) -> void:
 	if not BG.has(series):
 		return
+	if load("res://scripts/ui/pixel_ui.gd").on():
+		_draw_pixel(ci, series, r, k)
+		return
 	var w := r.size.x
 	ci.draw_rect(r, Color(BG[series]))
 	var c := r.get_center()
@@ -173,3 +176,286 @@ static func _saw(ci: CanvasItem, c: Vector2, s: float) -> void:
 static func _hammer(ci: CanvasItem, c: Vector2, s: float) -> void:
 	ci.draw_line(c + Vector2(0, -s * 0.6), c + Vector2(0, s), Color("#c98a55"), s * 0.25, true)
 	ci.draw_rect(Rect2(c + Vector2(-s * 0.6, -s * 0.9), Vector2(s * 1.2, s * 0.45)), Color("#9aa0a8"))
+
+
+# ================= 像素模式（2026-11-25 開發者：「選關頁」也要像素化） =================
+# 同樣的花紋改成一格一格的小圖（一格 = U 像素），淡淡的、沒有外框，當背景不搶關卡節點的戲
+
+const U := 3
+const SPR := {
+	"saw": {"g": "#c9ccd2", "d": "#b0b4bc", "h": "#c98a55", "rows": [
+		"ggggggggggghhhh.",
+		"gggggggggggh..h.",
+		"gggggggggggh..h.",
+		"ggggggggggghhhh.",
+		"d.d.d.d.d.d.....",
+	]},
+	"hammer": {"m": "#9aa0a8", "h": "#c98a55", "rows": [
+		"mmmmmmmm",
+		"mmmmmmmm",
+		"mmmmmmmm",
+		"...hh...",
+		"...hh...",
+		"...hh...",
+		"...hh...",
+		"...hh...",
+		"...hh...",
+		"...hh...",
+	]},
+	"house": {"R": "#e8a090", "W": "#f4d6b0", "Y": "#fff3c4", "rows": [
+		".....RR.....",
+		"....RRRR....",
+		"...RRRRRR...",
+		"..RRRRRRRR..",
+		".RRRRRRRRRR.",
+		"RRRRRRRRRRRR",
+		".WWWWWWWWWW.",
+		".WWWWWWWWWW.",
+		".WWWYYYWWWW.",
+		".WWWYYYWWWW.",
+		".WWWYYYWWWW.",
+		".WWWWWWWWWW.",
+		".WWWWWWWWWW.",
+	]},
+	"house2": {"R": "#a8b8d8", "W": "#d8e6f0", "Y": "#fff3c4", "rows": [
+		"....RR....",
+		"...RRRR...",
+		"..RRRRRR..",
+		".RRRRRRRR.",
+		"RRRRRRRRRR",
+		".WWWWWWWW.",
+		".WWYYWWWW.",
+		".WWYYWWWW.",
+		".WWWWWWWW.",
+		".WWWWWWWW.",
+		".WWWWWWWW.",
+		".WWWWWWWW.",
+		".WWWWWWWW.",
+		".WWWWWWWW.",
+		".WWWWWWWW.",
+	]},
+	"lamp": {"L": "#ffe9a8", "p": "#a8a29a", "rows": [
+		".LLL.", "LLLLL", ".LLL.", "..p..", "..p..", "..p..", "..p..", "..p..", "..p..", "..p..",
+		"..p..", "..p..", "..p..", "..p..", "..p..", "..p..", ".ppp.",
+	]},
+	"strawberry": {"G": "#a8d48a", "R": "#f4a0a8", "s": "#fde3e8", "rows": [
+		"...GGG...",
+		"..GGGGG..",
+		".RRRRRRR.",
+		"RRsRRRsRR",
+		"RRRRRRRRR",
+		"RRRsRRRRR",
+		".RRRRRsR.",
+		"..RRRRR..",
+		"...RRR...",
+		"....R....",
+	]},
+	"cupcake": {"c": "#f4a0a8", "F": "#fbd3e0", "B": "#e8c9a0", "b": "#d9b486", "rows": [
+		"....cc....",
+		"....cc....",
+		"..FFFFFF..",
+		".FFFFFFFF.",
+		"FFFFFFFFFF",
+		".BBBBBBBB.",
+		".BbBbBbBB.",
+		"..BBBBBB..",
+		"..BbBbBB..",
+		"...BBBB...",
+	]},
+	"paw": {"P": "#d9b886", "rows": [
+		".P.P.P.",
+		".P.P.P.",
+		".......",
+		"..PPP..",
+		".PPPPP.",
+		".PPPPP.",
+		"..PPP..",
+	]},
+	"heart": {"H": "#f7b6cc", "rows": [
+		".HH...HH.",
+		"HHHH.HHHH",
+		"HHHHHHHHH",
+		"HHHHHHHHH",
+		".HHHHHHH.",
+		"..HHHHH..",
+		"...HHH...",
+		"....H....",
+	]},
+	"star": {"S": "#ffd27a", "rows": [
+		"....S....",
+		"....S....",
+		"...SSS...",
+		"SSSSSSSSS",
+		".SSSSSSS.",
+		"..SSSSS..",
+		"..SS.SS..",
+		".SS...SS.",
+		".S.....S.",
+	]},
+	"cloud": {"C": "#ffffff", "rows": [
+		"....CCCC......",
+		"..CCCCCCCC....",
+		".CCCCCCCCCCCC.",
+		"CCCCCCCCCCCCCC",
+		"CCCCCCCCCCCCCC",
+		".CCCCCCCCCCCC.",
+	]},
+	"shell": {"S": "#f7c6b0", "l": "#e8a88a", "rows": [
+		"...SSSS...",
+		"..SlSSlS..",
+		".SSlSSlSS.",
+		"SlSSlSSlSS",
+		"SSlSlSlSlS",
+		"SSSSlSlSSS",
+		".SSSSSSSS.",
+		"...SSSS...",
+	]},
+	"anchor": {"A": "#b9b2a6", "rows": [
+		"....AAA....",
+		"....A.A....",
+		"....AAA....",
+		"..AAAAAAA..",
+		".....A.....",
+		".....A.....",
+		".....A.....",
+		".....A.....",
+		"A....A....A",
+		"AA...A...AA",
+		".AA..A..AA.",
+		"..AAAAAAA..",
+		"....AAA....",
+	]},
+	"pine": {"T": "#9cc98a", "t": "#a8754a", "rows": [
+		"....T....",
+		"...TTT...",
+		"..TTTTT..",
+		"...TTT...",
+		"..TTTTT..",
+		".TTTTTTT.",
+		"..TTTTT..",
+		".TTTTTTT.",
+		"TTTTTTTTT",
+		"....t....",
+		"....t....",
+	]},
+	"grass": {"g": "#8dbf5a", "rows": [
+		"g..g..g",
+		".g.g.g.",
+		".g.g.g.",
+		"..ggg..",
+	]},
+	"reed": {"B": "#a8754a", "r": "#7fae6a", "rows": [
+		".B.", "BBB", "BBB", "BBB", ".r.", ".r.", ".r.", ".r.", ".r.", ".r.", ".r.", ".r.", ".r.", ".r.",
+	]},
+	"mountain": {"M": "#b9c0cc", "W": "#ffffff", "rows": [
+		"..........W..........",
+		".........WWW.........",
+		"........WWWWW........",
+		".......WWMWWMW.......",
+		"......MMMMMMMMM......",
+		".....MMMMMMMMMMM.....",
+		"....MMMMMMMMMMMMM....",
+		"...MMMMMMMMMMMMMMM...",
+		"..MMMMMMMMMMMMMMMMM..",
+		".MMMMMMMMMMMMMMMMMMM.",
+		"MMMMMMMMMMMMMMMMMMMMM",
+	]},
+}
+
+
+## 小圖畫在 c（中心），一格 u 像素；對齊 u 的格線
+static func _spr(ci: CanvasItem, name: String, c: Vector2, u: int = U) -> void:
+	var spec: Dictionary = SPR[name]
+	var rows: Array = spec["rows"]
+	var w := String(rows[0]).length()
+	var h := rows.size()
+	var o := ((c - Vector2(w, h) * u * 0.5) / u).floor() * u
+	for y in h:
+		var row := String(rows[y])
+		for x in row.length():
+			var ch := row[x]
+			if ch != ".":
+				ci.draw_rect(Rect2(o + Vector2(x, y) * u, Vector2(u, u)), Color(String(spec[ch])))
+
+
+## 對齊格線的小方塊
+static func _dot(ci: CanvasItem, p: Vector2, w: float, h: float, col: Color) -> void:
+	ci.draw_rect(Rect2((p / U).floor() * U, Vector2(w, h)), col)
+
+
+static func _draw_pixel(ci: CanvasItem, series: String, r: Rect2, k: int) -> void:
+	var w := r.size.x
+	ci.draw_rect(r, Color(BG[series]))
+	var c := r.get_center()
+	var left := r.position + Vector2(w * 0.08, r.size.y * 0.5)
+	var right := r.position + Vector2(w * 0.92, r.size.y * 0.5)
+	var side := left if k % 2 == 0 else right
+	var other := right if k % 2 == 0 else left
+	match series:
+		"workshop":
+			for j in 4:
+				_dot(ci, Vector2(r.position.x, r.position.y + r.size.y * j / 4.0), w, U, Color("#e2cba8"))
+			for j in 3:
+				var x := r.position.x + w * (0.2 + j * 0.3) + (k % 2) * 20
+				_dot(ci, Vector2(x, r.position.y + 9 + (j % 2) * r.size.y * 0.5), U * 2, U * 2, Color("#c9a36a"))
+			_spr(ci, "saw", side + Vector2(0, -8))
+			_spr(ci, "hammer", other + Vector2(0, 10))
+			for j in 5:
+				var p := r.position + Vector2(fmod(j * 97.0 + k * 41.0, w - 12), r.size.y - 9 - (j % 3) * 3)
+				_dot(ci, p, U * 2, U, Color("#d9b886"))
+		"town":
+			var hx := side + Vector2(-26, 40)
+			_spr(ci, "house", hx + Vector2(0, -20 - (k % 2) * 6))
+			_spr(ci, "house2", hx + Vector2(36, -23 - ((k + 1) % 2) * 6))
+			_spr(ci, "lamp", other + Vector2(0, 14))
+			_dot(ci, Vector2(r.position.x, r.end.y - 6), w, U, Color("#d8d0c0"))
+		"food":
+			for j in 6:
+				var p := r.position + Vector2(fmod(j * 113.0 + k * 37.0, w - 6), fmod(j * 53.0 + k * 19.0, r.size.y - 6))
+				_dot(ci, p, U * 2, U * 2, [Color("#f48fb1"), Color("#ffd180"), Color("#80cbc4")][j % 3])
+			_spr(ci, "strawberry", side)
+			_spr(ci, "cupcake", other)
+		"animal":
+			for j in 4:
+				_spr(ci, "paw", side + Vector2(0, -36 + j * 24) + Vector2((j % 2) * 14, 0))
+			for j in 3:
+				_spr(ci, "paw", other + Vector2((j % 2) * 12, -24 + j * 24), 2)
+		"life":
+			_spr(ci, "heart", side)
+			_spr(ci, "star", other + Vector2(0, -20))
+			_spr(ci, "star", other + Vector2(-10, 26), 2)
+		"travel":
+			_spr(ci, "cloud", side)
+			_spr(ci, "cloud", other + Vector2(0, -26), 2)
+			for j in 8:
+				var p := c + Vector2(-w * 0.35 + j * w * 0.1, sin(j * 0.8 + k) * 12)
+				_dot(ci, p, U * 5, U, Color("#9fc3e0"))
+		"forest":
+			for j in 3:
+				_spr(ci, "pine", side + Vector2((j - 1) * 22, 14 - (j % 2) * 14))
+			for j in 2:
+				_spr(ci, "grass", other + Vector2(-14 + j * 24, 36))
+		"sea":
+			for j in 3:
+				var y := r.position.y + r.size.y * (0.25 + j * 0.25)
+				var x := r.position.x
+				while x < r.end.x:
+					_dot(ci, Vector2(x, y + sin(x / w * 12.0 + k + j) * 5.0), U * 3, U, Color("#a8d8ea"))
+					x += U * 3
+			_spr(ci, "shell", side + Vector2(0, 26))
+		"lake":
+			for j in 4:
+				_spr(ci, "reed", side + Vector2(-15 + j * 10, 24 + j * 3))
+			for j in 3:
+				var ww := 24.0 + j * 18.0
+				_dot(ci, other + Vector2(-ww * 0.5, -6 + j * 9), ww, U, Color(0.35, 0.6, 0.8, 0.45 - j * 0.1))
+		"mountain":
+			_spr(ci, "mountain", side + Vector2(-18, 30))
+			_spr(ci, "mountain", side + Vector2(18, 38), 2)
+			_spr(ci, "cloud", other, 2)
+		"pier":
+			for j in 4:
+				_dot(ci, Vector2(r.position.x, r.position.y + r.size.y * j / 4.0), w, U, Color("#e8d4b8"))
+			_spr(ci, "anchor", side)
+			for j in 3:
+				_dot(ci, other + Vector2(-15 + j * 12, 27), U * 2, U * 2, Color("#c9a36a"))

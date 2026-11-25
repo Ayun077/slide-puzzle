@@ -56,6 +56,10 @@ func _draw() -> void:
 	var w := total * star_size + (total - 1) * gap
 	var x0 := (size.x - w) * 0.5
 	var r := star_size * 0.5
+	var PixelUi = load("res://scripts/ui/pixel_ui.gd")
+	if PixelUi.on():
+		_draw_pixel(PixelUi, x0)
+		return
 	for k in total:
 		var c := Vector2(x0 + k * (star_size + gap) + r, size.y * 0.5)
 		if k < got:
@@ -78,3 +82,17 @@ func _star(c: Vector2, r: float, col: Color) -> void:
 		var a := -PI / 2 + k * PI / 5
 		pts.append(c + Vector2(cos(a), sin(a)) * (r if k % 2 == 0 else r * 0.48))
 	AADraw.poly(self,pts, col)
+
+
+## 像素模式：像素星星圖示（整數倍放大），沒拿到的換成淡色；彈出動畫時照比例縮放
+func _draw_pixel(PixelUi, x0: float) -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var full: Texture2D = PixelUi.icon("star")
+	var empty: Texture2D = PixelUi.icon_tinted("star", EMPTY, EMPTY_EDGE)
+	var base := maxf(16.0, roundf(star_size / 16.0) * 16.0)
+	for k in total:
+		var c := Vector2(x0 + k * (star_size + gap) + star_size * 0.5, size.y * 0.5)
+		var s: float = _scale[k] if k < got else 1.0
+		var tex := full if (k < got and s > 0.01) else empty
+		var sz := base * (s if (k < got and s > 0.01) else 1.0)
+		draw_texture_rect(tex, Rect2((c - Vector2(sz, sz) * 0.5).floor(), Vector2(sz, sz).floor()), false)

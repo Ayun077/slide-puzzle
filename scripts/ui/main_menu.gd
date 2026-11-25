@@ -1443,9 +1443,17 @@ func _draw_road(row: Control, k: int) -> void:
 	if b.y - a.y > ROW_H * 1.5:
 		return  # 跨章節不連線
 	var steps := 9
+	var pxu := PixelUi.on()
 	for s in steps:
 		var t := (s + 0.5) / steps
 		var p := a.lerp(b, t) + Vector2(sin(t * PI) * 18.0 * (1.0 if k % 2 == 0 else -1.0), 0) + off
+		if pxu:  # 像素小石子：十字疊出來的圓
+			var q := (p / 3.0).floor() * 3.0
+			row.draw_rect(Rect2(q + Vector2(-6, -9), Vector2(12, 18)), Ui.WOOD_LIGHT)
+			row.draw_rect(Rect2(q + Vector2(-9, -6), Vector2(18, 12)), Ui.WOOD_LIGHT)
+			row.draw_rect(Rect2(q + Vector2(-3, -6), Vector2(6, 12)), Ui.WOOD)
+			row.draw_rect(Rect2(q + Vector2(-6, -3), Vector2(12, 6)), Ui.WOOD)
+			continue
 		row.draw_circle(p, 9.0, Ui.WOOD_LIGHT)
 		row.draw_circle(p, 6.0, Ui.WOOD)
 
@@ -1458,13 +1466,27 @@ func _map_node(lv: int) -> Control:
 	b.custom_minimum_size = Vector2(NODE, NODE)
 	b.size = Vector2(NODE, NODE)
 	var face := Color("#eaf5e2") if done else Ui.PANEL
+	var pxu := PixelUi.on()
 	for st in ["normal", "hover", "pressed", "disabled"]:
+		if pxu:
+			b.add_theme_stylebox_override(st, StyleBoxEmpty.new())  # 像素模式：圓形木牌自己畫（見下面）
+			continue
 		var sb := Ui._key(face, st)
 		sb.set_corner_radius_all(int(NODE * 0.5))
 		if done:
 			sb.border_color = Ui.GOOD.darkened(0.1)
 		b.add_theme_stylebox_override(st, sb)
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	if pxu:
+		# 像素圓牌：用原尺寸貼圖畫（不拉伸，像素才方正）；按下時換成沉下去的那張
+		var line := Ui.GOOD.darkened(0.3) if done else PixelUi.INK
+		var n := floori(NODE / PixelUi.U) - 1
+		b.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		b.draw.connect(func():
+			var down := b.get_draw_mode() == BaseButton.DRAW_PRESSED or b.get_draw_mode() == BaseButton.DRAW_HOVER_PRESSED
+			var f := face.lightened(0.06) if b.get_draw_mode() == BaseButton.DRAW_HOVER else face
+			var tex: Texture2D = PixelUi.disc_box(f, line, n, 2, down).texture
+			b.draw_texture(tex, Vector2(floorf((NODE - tex.get_width()) * 0.5), 0.0)))
 	b.pressed.connect(_start.bind(_map_mode, lv))
 	Ui._add_press_feel(b)
 	var cc := CenterContainer.new()
@@ -1484,7 +1506,7 @@ func _map_node(lv: int) -> Control:
 	nb.border_color = Ui.LINE
 	nb.set_border_width_all(2)
 	nb.set_corner_radius_all(14)
-	num.add_theme_stylebox_override("normal", nb)
+	num.add_theme_stylebox_override("normal", _px_tag(Ui.PANEL) if pxu else nb)
 	num.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(num)
 	var st := SaveData.stars(_map_mode, lv)
@@ -1499,11 +1521,21 @@ func _map_node(lv: int) -> Control:
 		tb.set_corner_radius_all(12)
 		tb.content_margin_left = 6
 		tb.content_margin_right = 6
-		tag.add_theme_stylebox_override("normal", tb)
+		tag.add_theme_stylebox_override("normal", _px_tag(Ui.DANGER) if pxu else tb)
 		tag.position = Vector2(NODE - 34, -4)
 		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(tag)
 	return b
+
+
+## 像素模式的小標籤底（關卡編號、「新！」）：像素框、內距很小
+func _px_tag(face: Color) -> StyleBox:
+	var sb := PixelUi.box(face, "plain", 0)
+	sb.content_margin_left = 6
+	sb.content_margin_right = 6
+	sb.content_margin_top = 0
+	sb.content_margin_bottom = 0
+	return sb
 
 
 ## 關卡卡片：圖的縮圖（沒過關是剪影）、關卡編號、星數、最佳分數、今天剩幾次

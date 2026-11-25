@@ -355,6 +355,65 @@ static func _grain(kind: String, face: Color, x: int, y: int) -> Color:
 	return face
 
 
+## 圓形像素按鍵（選關地圖的關卡節點，2026-11-25）：直徑 n 格的圓、外框 line、左上亮邊、右下暗邊、底部 depth 格厚邊。
+## 回傳 StyleBoxTexture（整張貼圖拉到按鈕大小；按鈕邊長 = n × U 時像素剛好方正）
+static func disc_box(face: Color, line: Color, n: int, depth: int = 2, pressed: bool = false) -> StyleBoxTexture:
+	var key := "disc|%s|%s|%d|%d|%s" % [face.to_html(), line.to_html(), n, depth, pressed]
+	if not _boxes.has(key):
+		var h := n + depth
+		var img := Image.create(n, h, false, Image.FORMAT_RGBA8)
+		var top := depth if pressed else 0
+		var r := n * 0.5
+		var inside := func(x: int, y: int) -> bool:
+			return Vector2(x + 0.5 - r, y + 0.5 - r).length() <= r - 0.15
+		# 厚邊：同一個圓往下疊 depth 格（按下時沒有厚邊）
+		if not pressed:
+			for d in range(depth, 0, -1):
+				for y in n:
+					for x in n:
+						if inside.call(x, y):
+							img.set_pixel(x, y + d, line if d == depth else face.darkened(0.38))
+		for y in n:
+			for x in n:
+				if not inside.call(x, y):
+					continue
+				var col := face
+				var edge: bool = not inside.call(x - 1, y) or not inside.call(x + 1, y) or not inside.call(x, y - 1) or not inside.call(x, y + 1)
+				var v := Vector2(x + 0.5 - r, y + 0.5 - r)
+				if edge:
+					col = line
+				elif v.length() > r - 2.2 and v.x + v.y < -r * 0.5:
+					col = face.lightened(0.22)
+				elif v.length() > r - 2.2 and v.x + v.y > r * 0.5:
+					col = face.darkened(0.14)
+				img.set_pixel(x, y + top, col)
+		img.resize(n * U, h * U, Image.INTERPOLATE_NEAREST)
+		_boxes[key] = ImageTexture.create_from_image(img)
+	var sb := StyleBoxTexture.new()
+	sb.texture = _boxes[key]
+	sb.content_margin_top = (depth * U) if pressed else 0.0
+	sb.content_margin_bottom = 0.0 if pressed else float(depth * U)
+	return sb
+
+
+## 圖示換色：外框（墨色）→ line、其他 → fill（例如還沒拿到的空星星）
+static func icon_tinted(kind: String, fill: Color, line: Color) -> ImageTexture:
+	var key := "%s|%s|%s" % [kind, fill.to_html(), line.to_html()]
+	if _icons.has(key):
+		return _icons[key]
+	var img := icon(kind).get_image()
+	img.decompress()
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a < 0.5:
+				continue
+			img.set_pixel(x, y, line if c.v < 0.3 else fill)
+	var tex := ImageTexture.create_from_image(img)
+	_icons[key] = tex
+	return tex
+
+
 # ================= 圖示（16×16 格） =================
 
 static func has_icon(kind: String) -> bool:
