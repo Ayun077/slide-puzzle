@@ -246,6 +246,10 @@ func _draw_inside() -> void:
 		_mushroom_lamp(Vector2(w * 0.22, fy + h * 0.36), h * 0.07)
 	if _has("exp_star_hourglass"):
 		_star_hourglass(Vector2(w * 0.53, fy + h * 0.37), h * 0.07)
+	if _has("pass_aurora_jar"):
+		_aurora_jar(Vector2(w * 0.545, fy - h * 0.3), h * 0.06)
+	if _has("pass_moon_chime"):
+		_moon_chime(Vector2(w * 0.965, h * 0.05), h * 0.06)
 	_theme_inside(w, h, fy)
 	_draw_pets("in", fy + h * 0.24, fy + h * 0.34, h * 0.07)
 	if _count_area("in") == 0 and cabin_theme == "":
@@ -676,6 +680,12 @@ func _draw_outside() -> void:
 		_goldfish_lantern(Vector2(w * 0.74, gy + h * 0.06), h * 0.06)
 	if _has("exp_owl_totem"):
 		_owl_totem(Vector2(w * 0.77, gy + h * 0.12), h * 0.09)
+	if _has("pass_windmill"):
+		_windmill(Vector2(w * 0.96, gy + h * 0.17), h * 0.07)
+	if _has("pass_fox_statue"):
+		_fox_statue(Vector2(w * 0.42, h * 0.69), h * 0.06)
+	if _has("pass_wishing_well"):
+		_wishing_well(Vector2(w * 0.645, h * 0.96), h * 0.06)
 	if _has("fest_snow_lantern"):
 		_snow_lantern(Vector2(w * 0.47, h * 0.98), h * 0.06)
 	_theme_outside(w, h, gy)
@@ -2774,6 +2784,11 @@ func _draw_solo() -> void:
 		"exp_mushroom_lamp": _mushroom_lamp(Vector2(w * 0.5, h * 0.9), h * 0.25)
 		"exp_star_hourglass": _star_hourglass(Vector2(w * 0.5, h * 0.92), h * 0.25)
 		"exp_owl_totem": _owl_totem(Vector2(w * 0.5, h * 0.95), h * 0.28)
+		"pass_aurora_jar": _aurora_jar(Vector2(w * 0.5, h * 0.88), h * 0.25)
+		"pass_moon_chime": _moon_chime(Vector2(w * 0.5, h * 0.1), h * 0.22)
+		"pass_wishing_well": _wishing_well(Vector2(w * 0.5, h * 0.95), h * 0.22)
+		"pass_fox_statue": _fox_statue(Vector2(w * 0.5, h * 0.95), h * 0.25)
+		"pass_windmill": _windmill(Vector2(w * 0.5, h * 0.95), h * 0.22)
 
 
 # ================= 2026-11-23：季節與天氣（原本樣子的小屋才套用） =================
@@ -3434,6 +3449,68 @@ func _owl_totem(base: Vector2, s: float) -> void:
 	_poly(PackedVector2Array([base + Vector2(-s * 0.1, -s * 1.6), base + Vector2(s * 0.1, -s * 1.6), base + Vector2(0, -s * 1.4)]), Color("#f5c84c"), 0)
 	for k in 3:
 		draw_line(base + Vector2(-s * 0.3, -s * (0.35 + k * 0.3)), base + Vector2(s * 0.3, -s * (0.35 + k * 0.3)), WOOD_D, 2.0)
+
+
+## 通行證付費線第 10 級的傳說家具（2026-11-25）：極光瓶、月亮風鈴、許願井、狐狸石像、小風車
+## base 是底部中間（月亮風鈴是掛點）；s 大約是高度的一半
+func _aurora_jar(base: Vector2, s: float) -> void:
+	_glow(base + Vector2(0, -s * 0.8), s * 1.2, Color("#8ef0c8"))
+	_box(Rect2(base + Vector2(-s * 0.6, -s * 1.5), Vector2(s * 1.2, s * 1.5)), Color("#8ef0c8"), 2)
+	_ellipse(base + Vector2(-s * 0.1, -s * 0.9), Vector2(s * 0.3, s * 0.45), Color("#c49af5"))
+	_ellipse(base + Vector2(s * 0.2, -s * 0.5), Vector2(s * 0.22, s * 0.25), Color("#4fc9a0"))
+	_box(Rect2(base + Vector2(-s * 0.3, -s * 1.85), Vector2(s * 0.6, s * 0.35)), Color("#a8763f"), 2)
+	draw_line(base + Vector2(-s * 0.4, -s * 1.3), base + Vector2(-s * 0.4, -s * 0.4), Color("#f0fffa"), 2.0)
+
+
+func _moon_chime(top: Vector2, s: float) -> void:
+	var string := Color("#8b5a34")
+	draw_line(top, top + Vector2(0, s * 0.4), string, 2.0)
+	draw_line(top + Vector2(-s * 0.6, s * 0.4), top + Vector2(s * 0.6, s * 0.4), string, 3.0)
+	for sx in [-0.5, 0.5]:
+		draw_line(top + Vector2(sx * s, s * 0.4), top + Vector2(sx * s, s * 0.8), string, 1.5)
+		draw_circle(top + Vector2(sx * s, s * 0.9), s * 0.14, Color("#f5c84c"), true, -1.0, true)
+	draw_line(top + Vector2(0, s * 0.4), top + Vector2(0, s * 1.0), string, 1.5)
+	draw_circle(top + Vector2(0, s * 1.5), s * 0.5, Color("#fff2a8"), true, -1.0, true)
+	draw_circle(top + Vector2(-s * 0.15, s * 1.35), s * 0.1, Color("#f5d76e"), true, -1.0, true)
+	draw_circle(top + Vector2(s * 0.18, s * 1.65), s * 0.08, Color("#f5d76e"), true, -1.0, true)
+
+
+func _wishing_well(base: Vector2, s: float) -> void:
+	_shadow(base, s * 1.3, 4)
+	_box(Rect2(base + Vector2(-s * 1.1, -s * 0.9), Vector2(s * 2.2, s * 0.9)), Color("#b8bfc8"), 2)
+	_box(Rect2(base + Vector2(-s * 1.0, -s * 0.95), Vector2(s * 2.0, s * 0.18)), Color("#5aa8e0"), 0)
+	draw_circle(base + Vector2(s * 0.4, -s * 0.86), s * 0.1, Color("#f5c84c"), true, -1.0, true)
+	for sx in [-0.85, 0.85]:
+		_box(Rect2(base + Vector2(sx * s - s * 0.1, -s * 2.1), Vector2(s * 0.2, s * 1.2)), Color("#8b5a34"), 2)
+	_poly(PackedVector2Array([base + Vector2(-s * 1.3, -s * 2.0), base + Vector2(0, -s * 2.7), base + Vector2(s * 1.3, -s * 2.0)]), Color("#c94a3a"), 2)
+	draw_line(base + Vector2(0, -s * 2.0), base + Vector2(0, -s * 1.5), Color("#d8c49a"), 2.0)
+	_box(Rect2(base + Vector2(-s * 0.2, -s * 1.5), Vector2(s * 0.4, s * 0.3)), Color("#6e4529"), 1)
+
+
+func _fox_statue(base: Vector2, s: float) -> void:
+	_shadow(base, s * 0.9, 4)
+	_box(Rect2(base + Vector2(-s * 0.9, -s * 0.35), Vector2(s * 1.8, s * 0.35)), Color("#9aa2ac"), 2)
+	var stone := Color("#e3ddd0")
+	_ellipse(base + Vector2(0, -s * 0.9), Vector2(s * 0.6, s * 0.6), stone, 2)
+	_ellipse(base + Vector2(s * 0.7, -s * 0.8), Vector2(s * 0.35, s * 0.2), stone, 2)
+	_ellipse(base + Vector2(0, -s * 1.75), Vector2(s * 0.5, s * 0.42), stone, 2)
+	for sx in [-1.0, 1.0]:
+		_poly(PackedVector2Array([base + Vector2(sx * s * 0.45, -s * 1.95), base + Vector2(sx * s * 0.5, -s * 2.4), base + Vector2(sx * s * 0.15, -s * 2.1)]), stone, 2)
+		draw_circle(base + Vector2(sx * s * 0.2, -s * 1.8), s * 0.07, INK, true, -1.0, true)
+	_poly(PackedVector2Array([base + Vector2(-s * 0.4, -s * 1.4), base + Vector2(s * 0.4, -s * 1.4), base + Vector2(0, -s * 1.1)]), Color("#d9483b"), 1)
+
+
+func _windmill(base: Vector2, s: float) -> void:
+	_shadow(base, s * 0.8, 4)
+	_poly(PackedVector2Array([base + Vector2(-s * 0.6, 0), base + Vector2(-s * 0.35, -s * 1.8), base + Vector2(s * 0.35, -s * 1.8), base + Vector2(s * 0.6, 0)]), Color("#f0e2c4"), 2)
+	_box(Rect2(base + Vector2(-s * 0.15, -s * 0.5), Vector2(s * 0.3, s * 0.5)), Color("#8b5a34"), 1)
+	var hub := base + Vector2(0, -s * 1.9)
+	var a := _t * 1.2
+	for k in 4:
+		var dir := Vector2.from_angle(a + k * PI / 2.0)
+		var side := dir.orthogonal() * s * 0.22
+		_poly(PackedVector2Array([hub + dir * s * 0.2, hub + dir * s * 1.3, hub + dir * s * 1.3 + side, hub + dir * s * 0.2 + side]), Color("#e8dcc0"), 1.5)
+	draw_circle(hub, s * 0.16, Color("#d9483b"), true, -1.0, true)
 
 
 func _snowglobe(base: Vector2, s: float) -> void:

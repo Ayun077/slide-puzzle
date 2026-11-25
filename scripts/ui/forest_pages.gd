@@ -360,6 +360,8 @@ func _reward_label(r: Dictionary) -> String:
 	for k in r:
 		if k == "frame":
 			parts.append(tr("限定相框「%s」") % tr(String(Products.find(String(r[k])).get("name", ""))))
+		elif k == "furniture":  # 通行證限定傳說家具（加成寫在領取的提示和小木屋家具卡片上，卡片放不下）
+			parts.append(tr("傳說家具「%s」") % tr(String(CabinItems.find(String(r[k])).get("name", ""))))
 		else:
 			parts.append("%s ×%s" % [tr(names.get(k, k)), Scoring.comma(int(r[k]))])
 	return tr("、").join(parts)
@@ -392,7 +394,7 @@ func show_pass() -> void:
 	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	m._content.add_child(how)
 	if not bool(p["premium"]):
-		var buy := Ui.button(tr("開通付費線　%s（第 10 級送當季限定相框）") % Iap.price_label("pass"), Vector2(0, 76), Ui.ACCENT)
+		var buy := Ui.button(tr("開通付費線　%s（第 10 級送傳說家具）") % Iap.price_label("pass"), Vector2(0, 76), Ui.ACCENT)
 		buy.add_theme_font_size_override("font_size", 22)
 		Ui.fit_button(buy)
 		buy.pressed.connect(_buy_pass)
@@ -471,7 +473,7 @@ func _pass_pixel(p: Dictionary, lvl: int, xp: int, season_nm: String) -> void:
 	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	m._content.add_child(how)
 	if not bool(p["premium"]):
-		var buy := Ui.button(tr("開通付費線　%s（第 10 級送當季限定相框）") % Iap.price_label("pass"), Vector2(0, 76), Ui.ACCENT)
+		var buy := Ui.button(tr("開通付費線　%s（第 10 級送傳說家具）") % Iap.price_label("pass"), Vector2(0, 76), Ui.ACCENT)
 		buy.add_theme_font_size_override("font_size", 22)
 		Ui.fit_button(buy)  # 英文、西文的價格說明比較長，不要把整頁撐寬
 		buy.pressed.connect(_buy_pass)
@@ -548,6 +550,8 @@ func _pass_card(track: String, k: int, p: Dictionary) -> Control:
 	var kind := "coin"
 	if r.has("frame"):
 		kind = "star"
+	elif r.has("furniture"):
+		kind = "house"
 	elif r.has("hint") or r.has("undo") or r.has("slot"):
 		kind = "bag"  # 好幾種道具一起送：道具包
 		if r.size() == 1:  # 只有一種：直接畫那個道具（2026-11-25 像素圖示）
@@ -601,7 +605,11 @@ func _claim_pass(track: String, k: int) -> void:
 	SaveData.save_data()
 	Sfx.play("clear")
 	show_pass()
-	Ui.toast(m, tr("領到了：%s") % _reward_label(r))
+	if r.has("furniture"):
+		var fid := String(r["furniture"])
+		Ui.toast(m, tr("「%s」擺進小木屋了！%s") % [tr(String(CabinItems.find(fid).get("name", ""))), tr(load("res://scripts/core/cabin_perks.gd").desc_of(fid))], 2.4)
+	else:
+		Ui.toast(m, tr("領到了：%s") % _reward_label(r))
 
 
 func _buy_pass() -> void:

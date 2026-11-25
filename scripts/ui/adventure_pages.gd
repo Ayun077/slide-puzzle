@@ -184,7 +184,7 @@ func show_endless() -> void:
 	_close()
 	m._clear()
 	m._content.add_theme_constant_override("separation", 16)
-	m._header(tr("無限模式"), show_expedition)
+	m._header(tr("無限模式"), m.show_main)  # 2026-11-25：入口搬到主頁，返回回主頁（以前回森林探險）
 	var e: Dictionary = SaveData.store.data["endless"]
 	m._content.add_child(Ui.label(tr("本週最佳 %s 分") % Scoring.comma(_endless_week_best()), 34, Ui.ACCENT))
 	m._content.add_child(Ui.label(tr("歷史最佳 %s 分・玩了 %d 局") % [Scoring.comma(int(e.get("best", 0))), int(e.get("games", 0))], 24, Ui.DIM))
@@ -199,7 +199,7 @@ func show_endless() -> void:
 	var fun := Ui.label(tr("連擊：連續消除分數一路翻倍（最多 ×5）\n狂熱時間：連擊 %d 次後，%d 步不掉新排、分數 ×2\n波次：每撐過 %d 排 +%d 分") % [3 if tw["id"] == "fever" else EndlessBoard.FEVER_AT, EndlessBoard.FEVER_LEN, EndlessBoard.WAVE_ROWS, EndlessBoard.WAVE_BONUS], 20, Ui.GOOD)
 	fun.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	m._content.add_child(fun)
-	var rules := Ui.label(tr("方塊會一直從上面掉下來：每滑出幾塊就掉一排，越後面掉得越快、顏色越多，還會出現炸彈和變色龍。有一列堆滿、暫存區滿了、或愛心用完就結束。\n滑出一塊 1 分、消一組 10 分、盤面和暫存區都清空 50 分。同一週所有人遇到的方塊都一樣，看誰撐得最久！"), 22, Ui.TEXT)
+	var rules := Ui.label(tr("方塊會一直從上面掉下來：每滑出幾塊就掉一排，越後面掉得越快、顏色越多，還會出現炸彈和變色龍。盤面上方會預告下一排，可以提早叫它掉下來加分。暫存區爆滿會丟掉一塊、扣一顆愛心；有一列堆滿或愛心用完就結束。\n滑出一塊 1 分、消一組 10 分、盤面和暫存區都清空 50 分。同一週所有人遇到的方塊都一樣，看誰撐得最久！"), 22, Ui.TEXT)
 	rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	m._content.add_child(rules)
 	var go := Ui.button(tr("開始！"), Vector2(0, 110), Ui.ACCENT)

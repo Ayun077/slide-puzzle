@@ -53,10 +53,18 @@ const ITEMS := [
 	{"id": "exp_mushroom_lamp", "name": "螢光蘑菇燈", "price": 0, "area": "in", "exp": true},
 	{"id": "exp_star_hourglass", "name": "星砂沙漏", "price": 0, "area": "in", "exp": true},
 	{"id": "exp_owl_totem", "name": "貓頭鷹圖騰", "price": 0, "area": "out", "exp": true},
+	# 通行證付費線第 10 級的傳說家具（pass = true，2026-11-25）：每一期輪流送其中一件
+	{"id": "pass_aurora_jar", "name": "極光瓶", "price": 0, "area": "in", "pass": true},
+	{"id": "pass_wishing_well", "name": "許願井", "price": 0, "area": "out", "pass": true},
+	{"id": "pass_moon_chime", "name": "月亮風鈴", "price": 0, "area": "in", "pass": true},
+	{"id": "pass_fox_statue", "name": "狐狸石像", "price": 0, "area": "out", "pass": true},
+	{"id": "pass_windmill", "name": "小風車", "price": 0, "area": "out", "pass": true},
 ]
 
 ## 森林探險登頂的傳說家具（依序給）
 const EXP_REWARDS := ["exp_mushroom_lamp", "exp_star_hourglass", "exp_owl_totem"]
+## 通行證付費線第 10 級：第 n 期送 PASS_REWARDS[n % 5]（SeasonPass.reward 決定）
+const PASS_REWARDS := ["pass_aurora_jar", "pass_wishing_well", "pass_moon_chime", "pass_fox_statue", "pass_windmill"]
 
 ## 2026-11-23：橘貓室友、柴犬鄰居從商店移除，改成兌換碼的寵物（會走動）；舊存檔買過的自動換成寵物
 const MOVED_TO_PETS := {"cat": "pet_orangecat", "dog": "pet_shiba"}
@@ -75,7 +83,7 @@ static func find(id: String) -> Dictionary:
 	return {}
 
 
-## 拿不到金幣價格的家具從哪裡來：fish 釣魚、fest 祭典、exp 森林探險；可以用金幣買的回傳 ""
+## 拿不到金幣價格的家具從哪裡來：fish 釣魚、fest 祭典、exp 森林探險、pass 通行證；可以用金幣買的回傳 ""
 static func source(it: Dictionary) -> String:
 	if bool(it.get("fish", false)):
 		return "fish"
@@ -83,10 +91,12 @@ static func source(it: Dictionary) -> String:
 		return "fest"
 	if bool(it.get("exp", false)):
 		return "exp"
+	if bool(it.get("pass", false)):
+		return "pass"
 	return ""
 
 
-## 傳說家具：釣到的、祭典限定、森林探險登頂（不能用金幣買）
+## 傳說家具：釣到的、祭典限定、森林探險登頂、通行證付費線（不能用金幣買）
 static func is_legend(id: String) -> bool:
 	return source(find(id)) != ""
 

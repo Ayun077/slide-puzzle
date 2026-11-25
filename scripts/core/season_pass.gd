@@ -1,13 +1,15 @@
 extends RefCounted
 ## 季節通行證（純邏輯）：2026-11-25 改成兩週一期（週一開始、隔週日結束），玩關卡、完成委託累積經驗，每 100 點升一級、共 10 級。
-## 免費線：金幣與道具；付費線（儲值 pass）：更多金幣、道具，第 10 級是當季限定的相框（同一季的幾期都送同一個框，已經有就換 1500 金幣）。
+## 免費線：金幣與道具；付費線（儲值 pass）：更多金幣、道具，第 9 級是當季限定相框（同一季的幾期都送同一個框，已經有就換 1500 金幣），
+## 第 10 級是通行證限定的傳說家具（CabinItems.PASS_REWARDS 每期輪流一件，已經有就換 1500 金幣）。
+## 2026-11-25 開發者：兩週一期後調低經驗需求，每級 60（原本 100）。
 ## 存檔 data["pass"] = {season: 期別 "p<n>", xp, premium, free: [已領的級數], paid: [...]}；換期時歸零。
 
 const Seasons = preload("res://scripts/core/seasons.gd")
 const Products = preload("res://scripts/core/products.gd")
 
 const TIERS := 10
-const XP_PER_TIER := 100
+const XP_PER_TIER := 60
 ## 經驗來源
 const XP_STAR := 5        # 主線／推動模式過關：每顆星
 const XP_DAILY := 20      # 每日挑戰（每天第一次）
@@ -25,7 +27,7 @@ const FREE := [
 ]
 const PAID := [
 	{"gold": 300}, {"hint": 3}, {"gold": 400}, {"undo": 3}, {"gold": 1000},
-	{"slot": 3}, {"gold": 600}, {"hint": 3, "undo": 3, "slot": 3}, {"gold": 1500}, {"frame": "season"},
+	{"slot": 3}, {"gold": 600}, {"hint": 3, "undo": 3, "slot": 3}, {"frame": "season"}, {"furniture": "pass"},
 ]
 
 
@@ -78,12 +80,20 @@ static func add_xp(store, date: String, n: int) -> void:
 	p["xp"] = mini(TIERS * XP_PER_TIER, int(p["xp"]) + n)
 
 
-## 第 k 級（0 起算）的獎勵；付費線第 10 級換成這一季的相框
+## 第 k 級（0 起算）的獎勵；付費線第 9 級換成這一季的相框、第 10 級換成這一期的傳說家具
 static func reward(track: String, k: int, date: String) -> Dictionary:
 	var r: Dictionary = (FREE if track == "free" else PAID)[k].duplicate()
 	if r.get("frame", "") == "season":
 		r["frame"] = "frame_" + Seasons.season_of(date)
+	if r.get("furniture", "") == "pass":
+		r["furniture"] = legend_of(date)
 	return r
+
+
+## 這一期付費線第 10 級送的傳說家具
+static func legend_of(date: String) -> String:
+	var list: Array = load("res://scripts/core/cabin_items.gd").PASS_REWARDS
+	return String(list[posmod(period_index(date), list.size())])
 
 
 static func can_claim(store, date: String, track: String, k: int) -> bool:
@@ -104,6 +114,11 @@ static func claim(store, date: String, track: String, k: int) -> Dictionary:
 		elif key == "frame":
 			if not Products.give(store, String(r[key])):
 				store.add_gold(1500)  # 已經有這個相框
+		elif key == "furniture":
+			if store.owns(String(r[key])):
+				store.add_gold(1500)  # 已經有這件家具
+			else:
+				store.data["cabin"].append(String(r[key]))
 		else:
 			store.add_item(key, int(r[key]))
 	return r

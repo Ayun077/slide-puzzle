@@ -1,7 +1,7 @@
 extends RefCounted
 ## 家具回饋解謎（2026-11-25 開發者選的玩法調整，輕量版）：小木屋擺了某些家具，主線關卡就有一點小幫助。
 ## 2026-11-25 開發者：只限「傳說家具」＝稀有度金色（Collection.rarity == 3）：只能釣到的、季節祭典限定（祭典過了只能在市集交易）、
-## 森林探險登頂才拿得到的。每一件金色傳說家具都有一種加成（測試會檢查兩邊一致）。
+## 森林探險登頂、通行證付費線第 10 級才拿得到的。每一件金色傳說家具都有一種加成（測試會檢查兩邊一致）。
 ## 每種效果每關最多一次（擁有好幾件同效果的家具不會疊加），避免經營太強把解謎變簡單。
 ## 每日挑戰（排行公平）、無限模式、森林探險（有自己的遺物）不套用。
 
@@ -20,6 +20,11 @@ const PERKS := {
 	"exp_mushroom_lamp": {"free": "slot", "desc": "每關第一次加暫存格免費"},
 	"exp_star_hourglass": {"free": "undo", "desc": "每關第一次撤銷免費"},
 	"exp_owl_totem": {"free": "hint", "desc": "每關第一次提示免費"},
+	"pass_aurora_jar": {"free": "hint", "desc": "每關第一次提示免費"},
+	"pass_wishing_well": {"free": "slot", "desc": "每關第一次加暫存格免費"},
+	"pass_moon_chime": {"free": "undo", "desc": "每關第一次撤銷免費"},
+	"pass_fox_statue": {"guard": true, "desc": "每關第一次撞牆不扣愛心"},
+	"pass_windmill": {"free": "undo", "desc": "每關第一次撤銷免費"},
 }
 
 

@@ -640,3 +640,9 @@ func _festival() -> void:
 		PS.put(img, "snow_lantern", int(w * 0.47), int(h * 0.99), false, INK)
 	if _has("exp_owl_totem"):
 		PS.put(img, "owl_totem", int(w * 0.77), hz + int(h * 0.12), false, INK)
+	if _has("pass_windmill"):
+		PS.put(img, "windmill", int(w * 0.96), hz + int(h * 0.17), false, INK)
+	if _has("pass_fox_statue"):
+		PS.put(img, "fox_statue", int(w * 0.42), int(h * 0.69), false, INK)
+	if _has("pass_wishing_well"):
+		PS.put(img, "wishing_well", int(w * 0.645), int(h * 0.96), false, INK)

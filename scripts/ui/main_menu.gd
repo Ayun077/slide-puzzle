@@ -431,7 +431,7 @@ func _shop_card(it: Dictionary, pic: Array = []) -> Control:
 	# 傳說家具不能用金幣買：寫出從哪裡拿（以前祭典家具會顯示「0 金幣」按了沒反應）
 	var src := CabinItems.source(it)
 	var fish_only := src != ""
-	var how := {"fish": "釣魚才拿得到", "fest": "祭典限定", "exp": "森林探險登頂獎勵"}
+	var how := {"fish": "釣魚才拿得到", "fest": "祭典限定", "exp": "森林探險登頂獎勵", "pass": "通行證第 10 級獎勵"}
 	var btxt := tr("已擺放") if owned else ((tr(String(how[src])) if fish_only else "%d %s" % [price, tr("金幣")]))
 	var b := Ui.button(btxt, Vector2(0, 58), Ui.GOOD if owned else (Ui.ACCENT if can and not fish_only else Ui.PANEL))
 	b.add_theme_font_size_override("font_size", 18 if fish_only else 20)

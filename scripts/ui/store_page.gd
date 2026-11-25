@@ -105,7 +105,7 @@ func show() -> void:
 			if Products.can_buy(st, "no_ads"):
 				_list.add_child(_wide_card("no_ads", tr("拿掉關卡之間的插頁廣告；想要獎勵時仍可自己選擇看廣告"), "noads"))
 			if Products.can_buy(st, "pass"):
-				_list.add_child(_wide_card("pass", tr("兩週一期，多一條獎勵線：更多金幣、道具，第 10 級送當季限定相框"), "star"))
+				_list.add_child(_wide_card("pass", tr("兩週一期，多一條獎勵線：更多金幣、道具，第 9 級送當季相框、第 10 級送傳說家具"), "star"))
 			_section(tr("金幣"))
 			var coins := HBoxContainer.new()
 			coins.add_theme_constant_override("separation", 12)
@@ -425,7 +425,7 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 				hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				v.add_child(hl)
 	if Products.reward_only(id) and not owned:
-		var how := tr("季節通行證付費線第 10 級獎勵")
+		var how := tr("季節通行證付費線第 9 級獎勵")
 		if kind == "record":
 			how = tr(load("res://scripts/core/records.gd").source_of(id))
 		var rl := Ui.label(how, 18, Ui.ACCENT, HORIZONTAL_ALIGNMENT_LEFT)
