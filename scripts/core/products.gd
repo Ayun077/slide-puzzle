@@ -9,14 +9,14 @@ extends RefCounted
 ## 儲值（花真錢）
 const IAP := [
 	{"id": "starter", "name": "新手禮包", "price_twd": 190, "once": true, "tag": "只能買一次・含移除廣告",
-		"grant": {"no_ads": true, "gold": 1000, "items": {"hint": 5, "undo": 5, "slot": 5}}},
+		"grant": {"no_ads": true, "gold": 2000, "items": {"hint": 10, "undo": 10, "slot": 5}}},  # 分開買 NT$380 → 50% OFF
 	{"id": "no_ads", "name": "移除廣告", "price_twd": 150, "once": true, "tag": "",
 		"grant": {"no_ads": true}},
 	{"id": "coins_s", "name": "一小袋金幣", "price_twd": 30, "tag": "", "grant": {"gold": 300}},
 	{"id": "coins_m", "name": "一大袋金幣", "price_twd": 90, "tag": "", "grant": {"gold": 1000}},
 	{"id": "coins_l", "name": "一箱金幣", "price_twd": 190, "tag": "最划算", "grant": {"gold": 2500}},
 	{"id": "items_pack", "name": "道具包", "price_twd": 60, "tag": "", "grant": {"items": {"hint": 10, "undo": 10, "slot": 10}}},
-	{"id": "pass", "name": "季節通行證", "price_twd": 150, "tag": "這一季有效", "grant": {"pass": true}},
+	{"id": "pass", "name": "季節通行證", "price_twd": 150, "tag": "這一期有效（兩週）", "grant": {"pass": true}},
 ]
 
 ## 用金幣買單項道具（消耗型，可以一直買）
@@ -254,7 +254,7 @@ static func separate_twd(id: String) -> float:
 	return v
 
 
-## 組合包比分開買便宜幾 %（新手禮包：分開買 NT$270、賣 NT$190 → 30%）
+## 組合包比分開買便宜幾 %（新手禮包：分開買 NT$380、賣 NT$190 → 50%）
 static func discount_pct(id: String) -> int:
 	var v := separate_twd(id)
 	if v <= 0.0:
@@ -330,7 +330,7 @@ static func grant(store, id: String) -> bool:
 	var p := find(id)
 	var g: Dictionary = p["grant"]
 	if bool(g.get("pass", false)):
-		store.data["pass"]["premium"] = true  # 季節通行證付費線（只對這一季有效）
+		store.data["pass"]["premium"] = true  # 季節通行證付費線（只對這一期有效，兩週）
 		return true
 	if bool(g.get("no_ads", false)):
 		sh["no_ads"] = true

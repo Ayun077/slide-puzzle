@@ -1,7 +1,7 @@
 extends RefCounted
-## 季節通行證（純邏輯）：每季一張，玩關卡、完成委託累積經驗，每 100 點升一級、共 10 級。
-## 免費線：金幣與道具；付費線（儲值 pass）：更多金幣、道具，第 10 級是這一季限定的相框。
-## 存檔 data["pass"] = {season, xp, premium, free: [已領的級數], paid: [...]}；換季時歸零。
+## 季節通行證（純邏輯）：2026-11-25 改成兩週一期（週一開始、隔週日結束），玩關卡、完成委託累積經驗，每 100 點升一級、共 10 級。
+## 免費線：金幣與道具；付費線（儲值 pass）：更多金幣、道具，第 10 級是當季限定的相框（同一季的幾期都送同一個框，已經有就換 1500 金幣）。
+## 存檔 data["pass"] = {season: 期別 "p<n>", xp, premium, free: [已領的級數], paid: [...]}；換期時歸零。
 
 const Seasons = preload("res://scripts/core/seasons.gd")
 const Products = preload("res://scripts/core/products.gd")
@@ -15,6 +15,9 @@ const XP_NIGHT := 30      # 營火夜晚關卡
 const XP_VISITOR := 60    # 完成訪客委託
 const XP_FESTIVAL := 40   # 季節祭典關卡（一般關卡的兩倍左右）
 const XP_TOWER := 15      # 森林探險：每爬一層
+## 期別：從 2026-01-05（週一）起每 14 天一期
+const PERIOD_DAYS := 14
+const ANCHOR := "2026-01-05"
 
 const FREE := [
 	{"gold": 100}, {"hint": 1}, {"gold": 150}, {"undo": 1}, {"gold": 200},
@@ -26,10 +29,37 @@ const PAID := [
 ]
 
 
-## 確認存檔是這一季的；換季就重來（付費線也只對那一季有效）
+static func _day(date: String) -> int:
+	return int(Time.get_unix_time_from_datetime_string(date + "T00:00:00") / 86400)
+
+
+## 第幾期（0 = 2026-01-05 那期）
+static func period_index(date: String) -> int:
+	return floori(float(_day(date) - _day(ANCHOR)) / PERIOD_DAYS)
+
+
+static func period_id(date: String) -> String:
+	return "p%d" % period_index(date)
+
+
+## 這一期的最後一天
+static func period_end(date: String) -> String:
+	var last := _day(ANCHOR) + (period_index(date) + 1) * PERIOD_DAYS - 1
+	return Time.get_date_string_from_unix_time(last * 86400)
+
+
+## 這一期還剩幾天（含今天）
+static func days_left(date: String) -> int:
+	return _day(period_end(date)) - _day(date) + 1
+
+
+## 確認存檔是這一期的；換期就重來（付費線也只對那一期有效）
 static func ensure(store, date: String) -> Dictionary:
 	var p: Dictionary = store.data["pass"]
-	var sid := Seasons.season_id(date)
+	var sid := period_id(date)
+	var old := String(p.get("season", ""))
+	if old != "" and not old.begins_with("p"):
+		p["season"] = sid  # 舊存檔是「每季一張」的季別：進度和付費線直接沿用到這一期，不歸零
 	if String(p.get("season", "")) != sid:
 		p["season"] = sid
 		p["xp"] = 0

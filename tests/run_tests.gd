@@ -1003,12 +1003,12 @@ func _test_shop() -> void:
 	check(P.owns(s, "wood") and not P.owns(s, "candy"), "預設只擁有木頭造型")
 	var hint0 := s.item_count("hint")
 	check(P.grant(s, "starter"), "新手禮包可以買")
-	check(bool(s.data["shop"]["no_ads"]) and s.gold() == 1000 and s.item_count("hint") == hint0 + 5, "新手禮包：免廣告＋1000 金幣＋道具")
+	check(bool(s.data["shop"]["no_ads"]) and s.gold() == 2000 and s.item_count("hint") == hint0 + 10, "新手禮包：免廣告＋2000 金幣＋道具")
 	check(not P.can_buy(s, "starter") and not P.grant(s, "starter"), "新手禮包只能買一次")
 	check(not P.can_buy(s, "no_ads"), "已免廣告時不再賣移除廣告")
-	check(P.grant(s, "coins_l") and P.grant(s, "coins_l") and s.gold() == 6000, "金幣可以重複買")
+	check(P.grant(s, "coins_l") and P.grant(s, "coins_l") and s.gold() == 7000, "金幣可以重複買")
 	check(not P.equip(s, "candy"), "沒買的造型不能換上")
-	var after_candy := 6000 - int(P.find("candy")["price_gold"])
+	var after_candy := 7000 - int(P.find("candy")["price_gold"])
 	check(P.buy_with_gold(s, "candy") and s.gold() == after_candy and P.owns(s, "candy"), "用金幣買糖果造型")
 	check(not P.buy_with_gold(s, "candy") and s.gold() == after_candy, "同一個造型不能買兩次")
 	check(P.equip(s, "candy") and s.data["shop"]["skin"] == "candy", "換上糖果造型")
@@ -1125,8 +1125,16 @@ func _test_seasons_pass() -> void:
 	check(SP.level(s) == SP.TIERS, "經驗有上限，最多 10 級")
 	var r := SP.claim(s, d, "paid", SP.TIERS - 1)
 	check(String(r.get("frame", "")) == "frame_autumn" and preload("res://scripts/core/products.gd").owns(s, "frame_autumn"), "秋季付費線第 10 級送楓葉框")
-	SP.ensure(s, "2026-12-01")
-	check(int(s.data["pass"]["xp"]) == 0 and not bool(s.data["pass"]["premium"]), "換季後通行證重來")
+	SP.ensure(s, "2026-12-06")
+	check(SP.level(s) == SP.TIERS, "同一期（11/23～12/6）進度還在")
+	SP.ensure(s, "2026-12-07")
+	check(int(s.data["pass"]["xp"]) == 0 and not bool(s.data["pass"]["premium"]), "兩週後換一期，通行證重來")
+	check(SP.period_end("2026-11-25") == "2026-12-06" and SP.days_left("2026-11-25") == 12 and SP.days_left("2026-12-07") == 14 and SP.days_left("2026-12-06") == 1, "通行證兩週一期：到哪天、還剩幾天")
+	check(SP.period_id("2026-01-05") == "p0" and SP.period_id("2026-01-04") == "p-1", "期別從 2026-01-05 起算")
+	var old_s := SaveStore.new()
+	old_s.data["pass"] = {"season": "2026-autumn", "xp": 350, "premium": true, "free": [0], "paid": []}
+	SP.ensure(old_s, "2026-11-25")
+	check(int(old_s.data["pass"]["xp"]) == 350 and bool(old_s.data["pass"]["premium"]) and old_s.data["pass"]["season"] == "p23", "舊的每季存檔沿用到這一期")
 
 
 func P_grant(s, id: String) -> bool:
@@ -2102,7 +2110,7 @@ func _test_play_1125() -> void:
 	check(got_order == ["exp_mushroom_lamp", "exp_star_hourglass", "exp_owl_totem", ""] and t.owns("exp_owl_totem"), "登頂依序拿到探險傳說家具")
 	check(load("res://scripts/core/scoring.gd").PERFECT_BONUS == 100, "完美過關 +100 分")
 	var PR = load("res://scripts/core/products.gd")
-	check(is_equal_approx(PR.separate_twd("starter"), 270.0) and PR.discount_pct("starter") == 30, "新手禮包比分開買便宜 30%")
+	check(is_equal_approx(PR.separate_twd("starter"), 380.0) and PR.discount_pct("starter") == 50, "新手禮包 50% OFF")
 	var px := SaveStore.new()
 	px.data["shop"]["skins"].append("pixel")
 	px.data["shop"]["skin"] = "pixel"
@@ -2137,8 +2145,6 @@ func _test_play_1125() -> void:
 			"face":
 				cos_ok = cos_ok and PPN.ACC.has(sty)
 	check(cos_ok and PR.COSTUMES.size() >= 39, "時裝 39 件、都有像素畫法")
-	var SEA = load("res://scripts/core/seasons.gd")
-	check(SEA.days_left("2026-11-25") == 6 and SEA.days_left("2026-12-01") == 90 and SEA.days_left("2027-02-28") == 1, "通行證每季一張：還剩幾天")
 	# 無限模式第二版：預告、提早掉落、暫存區爆滿扣愛心
 	var EB = load("res://scripts/proto_a/a_endless_board.gd")
 	var eb = EB.new()

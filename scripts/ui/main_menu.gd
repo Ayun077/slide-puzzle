@@ -1079,7 +1079,14 @@ func show_main() -> void:
 	var fe: Control = adventure.festival_entry()
 	if fe:
 		col.add_child(fe)
-	col.add_child(_daily_card(HomeStyle.col(th, "card"), HomeStyle.col(th, "edge")))
+	# 2026-11-25 開發者：無限模式跟每日挑戰並排（各佔半寬）
+	var duo := HBoxContainer.new()
+	duo.add_theme_constant_override("separation", 14)
+	for c: Control in [_daily_card(HomeStyle.col(th, "card"), HomeStyle.col(th, "edge")), _endless_card(HomeStyle.col(th, "card"), HomeStyle.col(th, "edge"))]:
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		c.size_flags_stretch_ratio = 1.0
+		duo.add_child(c)
+	col.add_child(duo)
 	var n := LevelLib.count("a")
 	var cleared := 0
 	for i in range(1, n + 1):
@@ -1173,14 +1180,11 @@ func show_store() -> void:
 	_store_page.show()
 
 
-## 每日挑戰大卡片：左邊日曆紙、右邊狀態；整張可以點
-func _daily_card(bg: Color = Color("#fff3dc"), edge: Color = Ui.ACCENT) -> Control:
-	var today := Dates.today_utc()
-	var rec := SaveData.store.daily_record(today)
-	var left := SaveData.store.daily_tries_left(today)
-	var streak := SaveData.store.current_streak(today)
+## 主頁半寬大卡片（每日挑戰、無限模式並排用）：整張可以點，裡面一排「左圖、右文字」
+func _half_card(bg: Color, edge: Color, cb: Callable) -> Button:
 	var btn := Button.new()
 	btn.custom_minimum_size = Vector2(0, 172)
+	btn.clip_contents = true
 	if PixelUi.on():
 		PixelUi.key(btn, bg)
 	else:
@@ -1189,67 +1193,96 @@ func _daily_card(bg: Color = Color("#fff3dc"), edge: Color = Ui.ACCENT) -> Contr
 			sb.border_color = edge
 			btn.add_theme_stylebox_override(st, sb)
 	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	btn.pressed.connect(show_daily)
+	btn.pressed.connect(cb)
 	Ui._add_press_feel(btn)
 	var row := HBoxContainer.new()
 	row.set_anchors_preset(Control.PRESET_FULL_RECT)
-	row.offset_left = 22
-	row.offset_right = -22
-	row.offset_top = 12
-	row.offset_bottom = -18
-	row.add_theme_constant_override("separation", 22)
+	row.offset_left = 14
+	row.offset_right = -12
+	row.offset_top = 10
+	row.offset_bottom = -16
+	row.add_theme_constant_override("separation", 12)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(row)
+	return btn
+
+
+## 半寬卡片右邊的文字：每行單行，放不下先縮字（最小 14），再不行才裁切
+func _half_text(row: HBoxContainer, lines: Array) -> void:
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 6)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(v)
+	for ln in lines:
+		var l := Ui.label(ln[0], ln[1], ln[2], HORIZONTAL_ALIGNMENT_LEFT)
+		l.clip_text = true
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.resized.connect(func(): Ui.fit_label(l, 14))
+		v.add_child(l)
+
+
+## 每日挑戰卡片（半寬）：左邊日曆紙＋今天剩幾次，右邊標題、今日規則、分數或連續天數
+func _daily_card(bg: Color = Color("#fff3dc"), edge: Color = Ui.ACCENT) -> Control:
+	var today := Dates.today_utc()
+	var rec := SaveData.store.daily_record(today)
+	var left := SaveData.store.daily_tries_left(today)
+	var streak := SaveData.store.current_streak(today)
+	var btn := _half_card(bg, edge, show_daily)
+	var row: HBoxContainer = btn.get_child(0)
+	var lc := VBoxContainer.new()
+	lc.alignment = BoxContainer.ALIGNMENT_CENTER
+	lc.add_theme_constant_override("separation", 8)
+	lc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var cal: Control = load("res://scripts/ui/icon_view.gd").new()
 	cal.kind = "calendar"
 	cal.text = str(int(today.substr(8)))
 	cal.sub = tr("%d 月" % int(today.substr(5, 2)))
-	cal.custom_minimum_size = Vector2(112, 124)
-	cal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	cal.custom_minimum_size = Vector2(84, 92)
 	cal.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(cal)
-	var v := VBoxContainer.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_theme_constant_override("separation", 4)
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(v)
-	var lines := [
-		[(tr("每日挑戰　✓") if not rec.is_empty() else tr("每日挑戰")), 32, Ui.TEXT],
-		[(tr("今天 %s 分") % _comma(int(rec["score"]))) if not rec.is_empty() else tr("全世界同一張圖，今天拆了嗎？"), 22, Ui.GOOD if not rec.is_empty() else Ui.DIM],
-		[tr("今天剩 ") + "●".repeat(left) + "○".repeat(SaveData.DAILY_TRIES - left), 22, Ui.ACCENT],
-		[(tr("連續 %d 天") % streak) if streak > 0 else tr("連續完成 7 天送道具"), 22, Ui.DIM],
-	]
+	lc.add_child(cal)
+	# 剩幾次：像素介面畫像素圓點，一般介面用 ●○
+	var pip: Control
 	if PixelUi.on():
-		# 像素介面（2026-11-25 開發者：「每日挑戰介面不夠整齊」）：
-		# 第一行「標題＋剩餘次數圓點」，下面兩行同字級、左邊對齊；剩幾次改畫像素圓點，不用 ●○ 字元
-		v.add_theme_constant_override("separation", 6)
-		var top := HBoxContainer.new()
-		top.add_theme_constant_override("separation", 14)
-		top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var tl := Ui.label(lines[0][0], 36, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
-		tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		top.add_child(tl)
-		top.add_child(PixelUi.pips(left, SaveData.DAILY_TRIES, Ui.ACCENT))
-		v.add_child(top)
-		var rule_l := Ui.label(tr("今日規則：%s") % tr(String(Daily.rule_of(today)["name"])), 22, Ui.ACCENT, HORIZONTAL_ALIGNMENT_LEFT)
-		var sub_l: Label
-		if not rec.is_empty():
-			sub_l = Ui.label(tr("今天 %s 分・連續 %d 天") % [_comma(int(rec["score"])), maxi(1, streak)], 22, Ui.GOOD, HORIZONTAL_ALIGNMENT_LEFT)
-		else:
-			sub_l = Ui.label(tr("完成送今日好運：探險 +1、釣魚 +2"), 22, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
-		for l: Label in [rule_l, sub_l]:
-			l.clip_text = true
-			l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			v.add_child(l)
-		Ui.center_group(btn, row, v)
-		return btn
-	for ln in lines:
-		var l := Ui.label(ln[0], ln[1] if ln[1] > 30 else 20, ln[2], HORIZONTAL_ALIGNMENT_LEFT)
-		l.clip_text = true
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		v.add_child(l)
-	Ui.center_group(btn, row, v)
+		pip = PixelUi.pips(left, SaveData.DAILY_TRIES, Ui.ACCENT)
+	else:
+		pip = Ui.label("●".repeat(left) + "○".repeat(SaveData.DAILY_TRIES - left), 18, Ui.ACCENT)
+	pip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lc.add_child(pip)
+	row.add_child(lc)
+	var sub: Array
+	if not rec.is_empty():
+		sub = [tr("今天 %s 分") % _comma(int(rec["score"])), 20, Ui.GOOD]
+	elif streak > 0:
+		sub = [tr("連續 %d 天") % streak, 20, Ui.DIM]
+	else:
+		sub = [tr("連續完成 7 天送道具"), 20, Ui.DIM]
+	_half_text(row, [
+		[tr("每日挑戰　✓") if not rec.is_empty() else tr("每日挑戰"), 30, Ui.TEXT],
+		[tr("今日規則：%s") % tr(String(Daily.rule_of(today)["name"])), 20, Ui.ACCENT],
+		sub,
+	])
+	return btn
+
+
+## 無限模式卡片（半寬，2026-11-25 從森林探險頁拉到主頁）：本週玩法、本週最佳
+func _endless_card(bg: Color = Color("#fff3dc"), edge: Color = Ui.ACCENT) -> Control:
+	var btn := _half_card(bg, edge, adventure.show_endless)
+	var row: HBoxContainer = btn.get_child(0)
+	var ic: Control = load("res://scripts/ui/icon_view.gd").new()
+	ic.kind = "blocks"
+	ic.custom_minimum_size = Vector2(84, 84)
+	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(ic)
+	var best: int = adventure._endless_week_best()
+	_half_text(row, [
+		[tr("無限模式"), 30, Ui.TEXT],
+		[tr("本週：%s") % tr(String(AdventurePages.EndlessBoard.twist_of(adventure.endless_week())["name"])), 20, Ui.ACCENT],
+		[tr("本週最佳 %s 分") % _comma(best), 20, Ui.GOOD if best > 0 else Ui.DIM],
+	])
 	return btn
 
 

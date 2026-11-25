@@ -380,7 +380,7 @@ func show_pass() -> void:
 	if PageDeco.PixelUi.on():
 		_pass_pixel(p, lvl, xp, season_nm)
 		return
-	m._content.add_child(Ui.label(tr("%s通行證・每季一張　到 %s（還剩 %d 天）") % [season_nm, Seasons.season_end(d), Seasons.days_left(d)], 24, Ui.DIM))
+	m._content.add_child(Ui.label(tr("%s通行證・兩週一期　到 %s（還剩 %d 天）") % [season_nm, SeasonPass.period_end(d), SeasonPass.days_left(d)], 24, Ui.DIM))
 	m._content.add_child(Ui.label(tr("等級 %d / %d　經驗 %d") % [lvl, SeasonPass.TIERS, xp], 30, Ui.ACCENT))
 	var bar := ProgressBar.new()
 	bar.custom_minimum_size = Vector2(0, 26)
@@ -392,7 +392,7 @@ func show_pass() -> void:
 	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	m._content.add_child(how)
 	if not bool(p["premium"]):
-		var buy := Ui.button(tr("開通付費線　%s（這一季的限定相框）") % Iap.price_label("pass"), Vector2(0, 76), Ui.ACCENT)
+		var buy := Ui.button(tr("開通付費線　%s（第 10 級送當季限定相框）") % Iap.price_label("pass"), Vector2(0, 76), Ui.ACCENT)
 		buy.add_theme_font_size_override("font_size", 22)
 		Ui.fit_button(buy)
 		buy.pressed.connect(_buy_pass)
@@ -428,7 +428,7 @@ func show_pass() -> void:
 ## （左邊是等級節點和連線，右邊免費／付費兩張獎勵卡；能領的亮橘色、領過的蓋章、付費沒開通的上鎖）
 func _pass_pixel(p: Dictionary, lvl: int, xp: int, season_nm: String) -> void:
 	var d := today()
-	m._content.add_child(PageDeco.banner(tr("%s通行證") % season_nm, "star", tr("每季一張・還剩 %d 天") % Seasons.days_left(d)))
+	m._content.add_child(PageDeco.banner(tr("%s通行證") % season_nm, "star", tr("兩週一期・還剩 %d 天") % SeasonPass.days_left(d)))
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 14)
 	var badge := Control.new()
@@ -471,7 +471,7 @@ func _pass_pixel(p: Dictionary, lvl: int, xp: int, season_nm: String) -> void:
 	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	m._content.add_child(how)
 	if not bool(p["premium"]):
-		var buy := Ui.button(tr("開通付費線　%s（這一季的限定相框）") % Iap.price_label("pass"), Vector2(0, 76), Ui.ACCENT)
+		var buy := Ui.button(tr("開通付費線　%s（第 10 級送當季限定相框）") % Iap.price_label("pass"), Vector2(0, 76), Ui.ACCENT)
 		buy.add_theme_font_size_override("font_size", 22)
 		Ui.fit_button(buy)  # 英文、西文的價格說明比較長，不要把整頁撐寬
 		buy.pressed.connect(_buy_pass)

@@ -105,7 +105,7 @@ func show() -> void:
 			if Products.can_buy(st, "no_ads"):
 				_list.add_child(_wide_card("no_ads", tr("拿掉關卡之間的插頁廣告；想要獎勵時仍可自己選擇看廣告"), "noads"))
 			if Products.can_buy(st, "pass"):
-				_list.add_child(_wide_card("pass", tr("這一季多一條獎勵線：更多金幣、道具，第 10 級送限定相框"), "star"))
+				_list.add_child(_wide_card("pass", tr("兩週一期，多一條獎勵線：更多金幣、道具，第 10 級送當季限定相框"), "star"))
 			_section(tr("金幣"))
 			var coins := HBoxContainer.new()
 			coins.add_theme_constant_override("separation", 12)
@@ -203,16 +203,16 @@ func _starter_card() -> Control:
 	h.add_child(t)
 	h.add_child(_tag(tr(p["tag"]), Ui.DANGER))
 	v.add_child(h)
-	# 2026-11-25 開發者：寫出這樣是幾 % 折扣
+	# 2026-11-25 開發者：只寫「% OFF」（比分開買便宜多少，見 Products.discount_pct）
 	var off := Products.discount_pct("starter")
 	if off > 0:
-		var dl := Ui.label(tr("比分開買便宜 %d%%（移除廣告＋金幣＋道具）") % off, 22, Ui.DANGER, HORIZONTAL_ALIGNMENT_LEFT)
-		dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		v.add_child(dl)
+		v.add_child(Ui.label("%d%% OFF" % off, 30, Ui.DANGER, HORIZONTAL_ALIGNMENT_LEFT))
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 18)
-	for spec in [["noads", tr("免插頁廣告")], ["coin", "1,000"], ["bulb", "×5"], ["undo", "×5"], ["slot", "×5"]]:
+	var g: Dictionary = p["grant"]  # 內容照 Products 的 grant 寫，改禮包內容不用再改這裡
+	var gi: Dictionary = g.get("items", {})
+	for spec in [["noads", tr("免插頁廣告")], ["coin", Scoring.comma(int(g.get("gold", 0)))], ["bulb", "×%d" % int(gi.get("hint", 0))], ["undo", "×%d" % int(gi.get("undo", 0))], ["slot", "×%d" % int(gi.get("slot", 0))]]:
 		var col := VBoxContainer.new()
 		col.add_theme_constant_override("separation", 2)
 		col.add_child(_mini_icon(spec[0]))
