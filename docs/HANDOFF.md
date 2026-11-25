@@ -1,13 +1,23 @@
-# 交接檔（2026-11-24）
+# 交接檔（2026-11-25）
 
 > 給下一個 Claude Code 分頁：先讀這份，再讀 `docs/KICKOFF.md`（規格與進度紀錄）。回覆一律用繁體中文。
 
 ## 目前狀態
 
-- 分支 master，工作區乾淨（最新 commit 看 `git log -1`）。`check_scripts` 錯誤 0，測試 1564 項全過。
-- 沒有寫到一半的程式。**使用者正在反覆調整人物外觀**（頭髮、男女差異、整體質感），這是目前的主線；下一步等使用者看試玩視窗後的意見。
-- 最近幾輪（2026-11-23～24）做了：26 款人物時裝（人物頁試穿與購買）、男生／女生切換、寵物開關、主頁卡片置中、人物造型重畫（圓肩身體、手腳外框、耳朵、眼睛亮點）、男生短髮翹髮＋粗眉、女生自然長髮、全畫面抗鋸齒、Android 除錯 APK 匯出環境。
-- 使用者問過「是不是像素限制」：已說明不是，是程式用基本形狀畫、原本沒抗鋸齒。若抗鋸齒後仍不滿意，提過的下一步是「改用手繪 PNG 部件疊圖」（需要使用者提供美術），尚未決定。
+- 分支 master，工作區乾淨（最新 commit 看 `git log -1`）。`check_scripts` 錯誤 0，測試 1679 項全過。
+- 沒有寫到一半的程式。**目前的主線是「像素風格」**：試玩一律用 `-- --pixel` 開（像素模式），使用者一區一區要求像素化。
+- 2026-11-25 這個分頁做完的事（依序）：
+  - 每日挑戰今日規則＋月曆集章、無限模式狂熱波次、通行證／商店／探險／釣魚／綿羊（淺藍色羊）等一批；10 張新唱片的 Flow Music。
+  - 字型「B 混合」：像素模式下字級 ≥ 24 用像素字「俐方體11號」，< 24 用 Noto Sans（`Ui.PIXEL_MIN`、`Ui.install_text_fonts`、`Ui.font_at`）。
+  - 家具清單卡片、物品圖鑑改成單件家具的像素圖示（`cabin_view.gd` 的 `solo_icon`）；道具、貼紙、通行證圖示像素化（`PixelUi.GRID_ICONS`）。
+  - 音樂盒唱片清單可捲動（關閉鈕原本被擠出畫面）、點外面也能關。
+  - 全盤檢查：刪掉沒用到的 `_logo`、`PixelUi.logo`、`Sfx._tune`；修英日文縮字被切、換語言小字字型沒換、換語言 "fd is null"、跨 UTC 午夜開始每日挑戰卡住。
+  - **棋盤像素化**（`scripts/ui/pixel_board.gd`）：16×16 方塊貼圖、像素箭頭、鎖／鑰匙／問號／轉向／彩虹／炸彈／變色龍標記、工具盤與暫存區、關卡畫面按鈕與像素愛心。
+  - **通用按鈕與卡片像素化**：`Ui._pixel_styles` 在元件加進畫面樹或換樣式時，把圓角 `StyleBoxFlat` 自動換成 `PixelUi.box`（太小、透明、半徑 ≥ 40 的不換）。讀回樣式時不要再假設是 `StyleBoxFlat`（編輯器色票就踩過）。
+  - **選關頁像素化**：關卡圓牌（`PixelUi.disc_box`，原尺寸貼圖不拉伸）、像素星星（`star_row.gd`，空星用 `PixelUi.icon_tinted`）、章節背景小圖（`map_backdrop.gd` 的 `SPR`／`_draw_pixel`）。
+- 還沒像素化（使用者可能接著要）：商店方塊造型（糖果、毛線、餅乾、果凍、冰塊、寶石；木頭與「像素」造型已是像素）、相框裝飾（`frame_skin.gd`）、翻牌小遊戲背景（`memory_game.gd`）、`icon_view.gd` 的紙卡。
+- 小問題沒修：英文月曆寫「Month 11」（`tools/i18n_source.py` 的 `"%d 月"`），應改月份縮寫。
+- 給使用者的建議（還沒決定要不要做）：拆方塊時旁邊的像素圖一格一格亮起來；家具／訪客回饋到解謎（例如某家具多一次提示）；探險每層撿到的東西改規則；每章最後一關當小頭目。
 
 ## 常用指令（在 `D:/小遊戲` 執行）
 
@@ -15,13 +25,15 @@
 GODOT="D:/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe"
 $GODOT --headless --path . res://tools/check_scripts.tscn          # 編譯檢查，要印出「檢查完成，錯誤 0」
 $GODOT --headless --path . --script res://tests/run_tests.gd       # 測試，約 70 秒
-$GODOT --path . -- --screenshots --forest                          # 截圖（tools/screenshot_runner.gd）
+$GODOT --path . -- --screenshots --pixel                           # 全頁巡覽截圖（tools/screenshot_runner.gd，會覆蓋 docs/screenshots，看完用 git checkout 還原）
 $GODOT --headless --path . --script res://tools/build_levels.gd -- a3|h|h70|x   # 產生關卡
 python tools/i18n_source.py   # 改翻譯後重產 en/ja/es/cn
 python tools/build_fonts.py   # 有新字就重建字型子集
 ```
 
-開遊戲視窗用同資料夾的 GUI 版 `Godot_v4.7.2-stable_win64.exe --path .`（等同專案裡的 `試玩.lnk`）。
+開遊戲視窗用同資料夾的 GUI 版 `Godot_v4.7.2-stable_win64.exe --path . -- --pixel`（像素模式，使用者目前都看這個）。
+重開前先用 `tasklist | grep -i godot` 找舊視窗，`taskkill //PID <pid> //F` 關掉；不要用 `taskkill //IM`（會連測試一起殺掉）。
+臨時截圖工具：寫 `tools/scratch_*.gd`，用 `$GODOT --path . -- --tool=<名稱> --pixel` 跑（SubViewport 720×1280、`SaveData.enabled = false`，PNG 存 scratchpad），提交前刪掉。
 截圖模式：`--critters`（動物與人物對照 c1、沙漠 c2、全部時裝 c3、頭髮放大對照 c3b、主頁 c0、人物頁 c6～c9）、`--items`、`--forest`；加 `--wide` 是 1100×1280 寬螢幕。截圖程式結束時會 Segmentation fault，是 Godot 關閉時的老問題，圖片已經存好，不用理會。
 
 ## 架構慣例
