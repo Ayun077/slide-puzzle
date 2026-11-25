@@ -190,11 +190,11 @@ godot --headless --path . --script res://tests/run_tests.gd
    - 安裝 Android SDK（Android Studio 或 command-line tools），含 platform-tools、build-tools、platforms;android-36
    - 在 編輯器設定 → 匯出 → Android 填入 Java SDK 路徑與 Android SDK 路徑（目前設定的 `C:\Users\USER\AppData\Local/Android/Sdk` 不存在）
    - 完成後告訴我，我會用 `export_presets.cfg` 裡的「Android Debug APK」預設匯出
-3. `export_presets.cfg` 的套件名稱暫定 `com.puzzleproto.game`，正式名稱確定後要改（上架後就不能改）。
+3. `export_presets.cfg` 的套件名稱已定為 `com.blockforest.game`（2026-11-25，上架後就不能改）。
 
 ### 待開發者處理（里程碑 3）
 畫面與規則都在電腦上用模擬排行榜做完了，確定沒問題後再依序處理：
-1. ~~決定正式名稱~~ → **方塊森林／Block Forest**（日文 ブロックの森，2026-11-23 由「溜溜方塊／Slidebit」改名；Pixel Pop 因已有同名遊戲而放棄。兌換碼雜湊的鹽仍是 `slidebit|`，不要改，否則舊碼全部失效）。**還要決定套件名稱**（例如 `com.你的名字.slidebit`，上架後不能改），目前暫定 `com.puzzleproto.game`；建議先在 Google Play／App Store 與商標資料庫查有沒有撞名
+1. ~~決定正式名稱~~ → **方塊森林／Block Forest**（日文 ブロックの森，2026-11-23 由「溜溜方塊／Slidebit」改名；Pixel Pop 因已有同名遊戲而放棄。兌換碼雜湊的鹽仍是 `slidebit|`，不要改，否則舊碼全部失效）。套件名稱 2026-11-25 定為 `com.blockforest.game`（原暫定 `com.puzzleproto.game`，上架後不能改）；建議先在 Google Play／App Store 與商標資料庫查有沒有撞名
 2. **Play Console 建立遊戲**，啟用 Play 遊戲服務
 3. **產生上傳金鑰**（keystore），在 Google Cloud 建立 OAuth 用戶端，填入金鑰的 SHA-1 指紋（debug 金鑰和正式金鑰的指紋不同，兩個都要加）
 4. **在 Play Console 建立 2 個排行榜**，排序都設定為「分數越大越好」，把 ID 填進 `config/leaderboards.cfg`：
