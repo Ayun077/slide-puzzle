@@ -259,8 +259,11 @@ func _draw_inside() -> void:
 		_mushroom_lamp(Vector2(w * 0.22, fy + h * 0.36), h * 0.07)
 	if _has("exp_star_hourglass"):
 		_star_hourglass(Vector2(w * 0.53, fy + h * 0.37), h * 0.07)
-	if _has("dev_statue"):
-		_dev_statue(Vector2(w * 0.7, fy + h * 0.36), h * 0.06)
+	if _has("dev_statue"):  # 壁爐檯面中間；沒有壁爐就放地板
+		if _has("fireplace"):
+			_dev_statue(Vector2(w * 0.465, fy - h * 0.3), h * 0.06)
+		else:
+			_dev_statue(Vector2(w * 0.7, fy + h * 0.36), h * 0.06)
 	if _has("pass_aurora_jar"):
 		_aurora_jar(Vector2(w * 0.545, fy - h * 0.3), h * 0.06)
 	if _has("pass_moon_chime"):

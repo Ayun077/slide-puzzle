@@ -79,8 +79,11 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 		PS.put(img, "mushroom_lamp", int(w * 0.22), fy + int(h * 0.36), false, INK)
 	if _has("exp_star_hourglass"):
 		PS.put(img, "star_hourglass", int(w * 0.53), fy + int(h * 0.37), false, INK)
-	if _has("dev_statue"):  # 開發者贊助包（2026-11-26）
-		PS.put(img, "dev_statue", int(w * 0.7), fy + int(h * 0.36), false, INK)
+	if _has("dev_statue"):  # 開發者贊助包（2026-11-26）：壁爐檯面中間（蠟燭和極光瓶之間）；沒有壁爐就放地板
+		if _has("fireplace"):
+			PS.put(img, "dev_statue", int(w * 0.465), fy - int(h * 0.3), false, INK)
+		else:
+			PS.put(img, "dev_statue", int(w * 0.7), fy + int(h * 0.36), false, INK)
 	if _has("pass_aurora_jar"):  # 壁爐檯面上
 		PS.put(img, "aurora_jar", int(w * 0.545), fy - int(h * 0.3), false, INK)
 	if _has("pass_moon_chime"):  # 右上角掛著
@@ -89,6 +92,15 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 	if bool(o.get("night", false)):
 		_night()
 	return anchors
+
+
+## 壁爐檯面這個位置（x）會不會碰到已經擺上去的感謝雕像、極光瓶（萬聖節蠟燭避開用）
+func _mantel_taken(x: int) -> bool:
+	var half := (PS.size_of("candle").x >> 1) + 1
+	for spec in [["dev_statue", "dev_statue", 0.465], ["pass_aurora_jar", "aurora_jar", 0.545]]:
+		if _has(String(spec[0])) and absi(x - int(w * float(spec[2]))) <= half + (PS.size_of(String(spec[1])).x >> 1):
+			return true
+	return false
 
 
 func _has(id: String) -> bool:
@@ -801,6 +813,8 @@ func _theme_inside(table_top: int) -> void:
 				var cl: Array = anchors["candles"]
 				for k in 3:
 					var cx := int(w * 0.45 + k * w * 0.05)
+					if _mantel_taken(cx):
+						continue  # 檯面上已經擺了感謝雕像或極光瓶：那根蠟燭不放
 					PS.put(img, "candle", cx, m.y, false, INK)
 					cl.append(Vector2i(cx, m.y - 8))
 		"autumn":
