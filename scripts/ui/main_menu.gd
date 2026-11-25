@@ -1,6 +1,6 @@
 extends Control
 ## 主選單：主線關卡、推動模式、自己畫關卡、圖鑑
-## （原型 B 已在 2026-11-22 從選單移除；程式與測試保留在 scripts/proto_b，需要時可再接回）
+## （原型 B「六角分類」2026-11-22 從選單移除，2026-11-25 確定不再回來，程式、關卡、測試已刪除）
 
 const Ui = preload("res://scripts/ui/ui.gd")
 const Session = preload("res://scripts/core/session.gd")

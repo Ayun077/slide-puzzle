@@ -1,5 +1,5 @@
 extends RefCounted
-## 讀取主線關卡 JSON（levels/<a|b>/level_###.json）
+## 讀取主線關卡 JSON（levels/<a|h|p>/level_###.json）
 ## 2026-11-25：讀過的關卡和關卡數都快取起來（地圖、圖鑑一次要讀幾十關，每次重讀檔案、解析 JSON 會卡頓）。
 ## load_level 回傳快取的複本，呼叫端改了也不會影響快取。
 

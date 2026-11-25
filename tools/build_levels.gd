@@ -9,23 +9,17 @@ const APictures = preload("res://scripts/proto_a/a_pictures.gd")
 const PGen = preload("res://scripts/proto_a/a_picture_gen.gd")
 const AFeatures = preload("res://scripts/proto_a/a_features.gd")
 const ASolver = preload("res://scripts/proto_a/a_solver.gd")
-const BBot = preload("res://scripts/proto_b/b_bot.gd")
 const PushBoard = preload("res://scripts/proto_a/a_push_board.gd")
 const PSolver = preload("res://scripts/proto_a/a_push_solver.gd")
 
-const LEVELS := 20       # 原型 B 的關數
 const A_LEVELS := 70     # 主線關數（第 21 關起：從哪邊進暫存區＋新方塊；第 41～70 關 = 湖邊、山頂、碼頭三章）
-const CANDIDATES := 4
 const A_RANDOM_RUNS := 1000
 const A_QUICK_RUNS := 300
 const A_TANGLES := [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
 const A_RULE := "line"     # 2026-11-22 試玩回饋：暫存區改成「最右邊連續 3 個同色才消」
 const A_BUFFERS := [3, 4]  # 預定解法的暫存區上限：越高越需要精打細算
 const A_SEEDS := 6
-const B_BOT_RUNS := 40
 
-const RING := [[3, 0], [0, 3], [-3, 3], [-3, 0], [0, -3], [3, -3]]
-const RING2 := [[3, 0], [0, 3], [-3, 3], [-3, 0], [0, -3], [3, -3], [3, -1], [-3, 1], [1, 2], [-1, -2], [2, 1], [-2, -1]]
 
 
 func _init() -> void:
@@ -45,8 +39,6 @@ func _init() -> void:
 		_build_diff("h")
 	if "x" in which:
 		_build_diff("x")
-	if "b" in which:
-		_build_b()
 	if "p" in which:
 		_build_p()
 	quit(0)
@@ -332,77 +324,6 @@ func _build_p() -> void:
 	md += "\n".join(rows) + "\n"
 	_write_text("res://docs/reports/push_levels.md", md)
 	print("推動模式完成")
-
-
-# ---------------- 原型 B ----------------
-
-func _b_params(i: int) -> Dictionary:
-	# 前 2 關是教學關；之後集中在「會開始失敗」的參數區間（0.55～1.0），曲線才不會前半段全是 100%
-	var t := 0.0 if i == 0 else (0.2 if i == 1 else 0.55 + 0.45 * float(i - 2) / (LEVELS - 3))
-	var holes: Array = [] if t < 0.3 else (RING if t < 0.6 else RING2)
-	return {
-		"radius": 3,
-		"holes": holes,
-		"colors": 4 + int(round(t * 4.0)),
-		"stack_min": 2 + int(round(t * 2.0)),
-		"stack_max": 5 + int(round(t * 4.0)),
-		"max_segments": 2 + int(round(t * 2.0)),
-		"target": 10 * int(round(12.0 + t * 26.0)),
-		"prefill": int(round(t * 4.0)),
-	}
-
-
-func _build_b() -> void:
-	print("== 原型 B：產生 %d 關（每關 %d 個候選，機器人各玩 %d 局）==" % [LEVELS, CANDIDATES, B_BOT_RUNS])
-	var chosen := []
-	for i in LEVELS:
-		var params := _b_params(i)
-		var target_rate := 1.0 - 0.85 * float(i) / (LEVELS - 1)
-		var best := {}
-		for k in CANDIDATES + 2:
-			var d := params.duplicate(true)
-			d["seed"] = 200000 + i * 1000 + k
-			var r := BBot.pass_rate(d, B_BOT_RUNS, 1, BBot.DEFAULT_NOISE)
-			if int(r["win_seed"]) < 0:
-				continue
-			d["metrics"] = {
-				"pass_rate": r["pass_rate"],
-				"avg_score": snappedf(r["avg_score"], 0.1),
-				"avg_moves": snappedf(r["avg_moves"], 0.1),
-				"bot_runs": B_BOT_RUNS,
-				"bot_noise": r["noise"],
-			}
-			d["proof_seed"] = r["win_seed"]  # 機器人用這個種子一定能過關（測試會重播）
-			var diff := absf(float(r["pass_rate"]) - target_rate)
-			if best.is_empty() or diff < float(best["_diff"]):
-				d["_diff"] = diff
-				best = d
-		assert(not best.is_empty(), "第 %d 關沒有機器人能過的候選" % (i + 1))
-		best.erase("_diff")
-		chosen.append(best)
-		print("  tier %2d  目標過關率 %.2f → %.2f" % [i + 1, target_rate, best["metrics"]["pass_rate"]])
-	chosen.sort_custom(func(a, b):
-		var ra: float = a["metrics"]["pass_rate"]
-		var rb: float = b["metrics"]["pass_rate"]
-		if absf(ra - rb) > 0.0001:
-			return ra > rb
-		return int(a["target"]) < int(b["target"]))
-	var rows := []
-	for i in chosen.size():
-		var d: Dictionary = chosen[i]
-		d["id"] = i + 1
-		_write_json("res://levels/b/level_%03d.json" % (i + 1), d)
-		var m: Dictionary = d["metrics"]
-		rows.append("| %d | %d | %d | %d～%d | %d | %d | %.0f%% | %.1f | %.1f |" % [
-			i + 1, 37 - d["holes"].size(), d["colors"], d["stack_min"], d["stack_max"], d["max_segments"],
-			d["target"], float(m["pass_rate"]) * 100.0, m["avg_score"], m["avg_moves"]])
-	var md := "# 原型 B 主線關卡難度報告\n\n"
-	md += "由 `tools/build_levels.gd` 產生。每關由自動遊玩機器人（雜訊 %.1f，模擬一般玩家）玩 %d 局估計過關率，依過關率由高到低排序。\n" % [BBot.DEFAULT_NOISE, B_BOT_RUNS]
-	md += "每關都至少有一局機器人過關，`proof_seed` 記錄該局種子，測試時會重播驗證。\n\n"
-	md += "| 關 | 格數 | 顏色 | 每疊片數 | 最多色段 | 目標分 | 機器人過關率 | 平均得分 | 平均手數 |\n|---|---|---|---|---|---|---|---|---|\n"
-	md += "\n".join(rows) + "\n"
-	_write_text("res://docs/reports/proto_b_levels.md", md)
-	print("原型 B 完成")
 
 
 # ---------------- 工具 ----------------

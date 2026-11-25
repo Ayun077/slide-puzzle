@@ -105,7 +105,8 @@
     - 「下一排提早掉下來」按鈕：每少等一步 +`PULL_BONUS`（5）分；狂熱時間不能用。
   - **全盤檢查（2026-11-25）**：刪掉沒用到的 `ui/person_view.gd`、`ui/sticker_view.gd`（留言板／朋友畫面拿掉後的殘留）、4 個沒用到的常數或預載、`LevelLib.clear_cache`、39 條沒用到的翻譯；截圖工具拿掉留言板那張（以前會在這裡報錯）。
     - 排版：`Ui.font_at` 改用原本字級判斷字型（以前縮小後量錯寬度，主頁「營火之夜」被截成「營火之…」）；新增 `Ui.fit_clip`（窄格子名稱先縮字再加「…」），用在家具、時裝、寵物、貼紙、排行榜、背包名稱；英文森林探險頁登頂獎勵那行會換行（以前把整頁撐寬）；商店遮雨棚不再凸出右邊；寬螢幕主線地圖置中。
-    - 刻意保留：原型 B（`scenes/game_b.tscn`、`ui/game_b.gd`、`ui/b_board_view.gd` 沒有入口，邏輯有測試）、`core/guestbook.gd`／`cabin_code.gd`／`add_friend`（等伺服器版）。
+    - 刻意保留：`core/guestbook.gd`／`cabin_code.gd`／`add_friend`（等伺服器版）。
+    - **原型 B 整個刪除**（開發者：確定不會回來）：畫面（`game_b.tscn`、`game_b.gd`、`b_board_view.gd`）、規則與機器人（`scripts/proto_b/`）、20 關（`levels/b/`）、8 組測試、`build_levels.gd` 的 B 產生器、`docs/reports/proto_b_levels.md`、`docs/screenshots/b*.png`、存檔預設的 `b` 欄位。舊存檔裡的 `cleared.b`／`best.b` 留著也不影響。要看當年的樣子：`git show ef4f366`。
   - **無限模式第三版**（開發者：「後面只要一直無腦按能出去的方塊就行」）：用模擬比較亂按／挑顏色／多看兩步三種玩法調參數。
     - 新方塊朝下 11% → 4%（`P_DOWN`），能選的方塊和顏色變多；炸彈一律朝上、引信 8～11（`BOMB_FUSE`）。
     - 結果：亂按約 11 排（和以前一樣），多看兩步約 24 排（以前 17），分數差 3.1 倍（以前 2.3 倍）。要再調可以照 `a_endless_board.gd` 開頭註解的方法重跑模擬。

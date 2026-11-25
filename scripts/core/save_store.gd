@@ -22,8 +22,8 @@ static func defaults() -> Dictionary:
 	return {
 		"version": VERSION,
 		"gold": 0,
-		"cleared": {"a": [], "b": [], "p": [], "h": [], "x": []},  # 已過關的關卡編號（p = 推動模式、h = 困難、x = 挑戰）
-		"best": {"a": {}, "b": {}, "p": {}, "h": {}, "x": {}},      # 關卡編號(字串) -> 最佳成績（A／推動模式 = 星數）
+		"cleared": {"a": [], "p": [], "h": [], "x": []},  # 已過關的關卡編號（p = 推動模式、h = 困難、x = 挑戰）
+		"best": {"a": {}, "p": {}, "h": {}, "x": {}},               # 關卡編號(字串) -> 最佳成績（A／推動模式 = 星數）
 		"items": START_ITEMS.duplicate(),  # 道具數量
 		"attempts": {"date": "", "used": {}, "bonus": {}},  # 當天每關的挑戰次數（"a:5" -> 次數），換日歸零
 		"scores": {"a": {}, "p": {}, "h": {}, "x": {}},                       # 每關最佳分數（關卡編號字串 -> 分數），總分排行用
@@ -293,7 +293,7 @@ func from_json(text: String) -> bool:
 			base[k] = d[k]
 	# JSON 讀回來的數字都是 float，整數值轉回 int
 	base = _intify(base)
-	for p in ["a", "b", "p", "h", "x"]:
+	for p in ["a", "p", "h", "x"]:
 		if not base["cleared"].has(p):
 			base["cleared"][p] = []
 		if not base["best"].has(p):

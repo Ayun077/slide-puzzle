@@ -5,7 +5,6 @@ extends Node
 
 const Session = preload("res://scripts/core/session.gd")
 const LevelLib = preload("res://scripts/core/level_library.gd")
-const BBot = preload("res://scripts/proto_b/b_bot.gd")
 const Dates = preload("res://scripts/core/dates.gd")
 const OUT := "res://docs/screenshots/"
 const SIZE := Vector2i(720, 1280)
@@ -139,7 +138,7 @@ func _run_all() -> void:
 		await g._on_tap(int(sol[k]))
 	await _shot("p2_level03_midgame")
 	Session.proto = "a"
-	# ---------- 主畫面（原型 B 已從選單移除，docs/screenshots/b*.png 保留為里程碑 1 紀錄） ----------
+	# ---------- 主畫面 ----------
 	Session.open_select = ""
 	await _new_view("res://scenes/main_menu.tscn")
 	await _shot("m0_main_menu")
