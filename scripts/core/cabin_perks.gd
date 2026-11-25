@@ -1,6 +1,6 @@
 extends RefCounted
 ## 家具回饋解謎（2026-11-25 開發者選的玩法調整，輕量版）：小木屋擺了某些家具，主線關卡就有一點小幫助。
-## 2026-11-25 開發者：只限「難以入手的稀有家具」——只能釣到的家具、季節祭典限定家具（祭典過了就拿不到，只能在市集交易）。
+## 2026-11-25 開發者：只限「傳說家具」——只能釣到的、季節祭典限定（祭典過了只能在市集交易）、森林探險登頂才拿得到的。
 ## 每種效果每關最多一次（擁有好幾件同效果的家具不會疊加），避免經營太強把解謎變簡單。
 ## 每日挑戰（排行公平）、無限模式、森林探險（有自己的遺物）不套用。
 
@@ -11,12 +11,15 @@ const PERKS := {
 	"fest_harvest_basket": {"free": "undo", "desc": "每關第一次撤銷免費"},
 	"anchor": {"guard": true, "desc": "每關第一次撞牆不扣愛心"},
 	"fest_scarecrow": {"guard": true, "desc": "每關第一次撞牆不扣愛心"},
+	"exp_mushroom_lamp": {"free": "slot", "desc": "每關第一次加暫存格免費"},
+	"exp_star_hourglass": {"free": "undo", "desc": "每關第一次撤銷免費"},
+	"exp_owl_totem": {"free": "hint", "desc": "每關第一次提示免費"},
 }
 
 
-## 這個存檔目前有的加成：{hint: 1, undo: 1, guard: true, names: [家具名]}
+## 這個存檔目前有的加成：{hint: 1, undo: 1, slot: 1, guard: true, names: [家具名]}
 static func active(store) -> Dictionary:
-	var out := {"hint": 0, "undo": 0, "guard": false, "names": []}
+	var out := {"hint": 0, "undo": 0, "slot": 0, "guard": false, "names": []}
 	var items = load("res://scripts/core/cabin_items.gd")
 	for id in PERKS:
 		if not store.owns(id):

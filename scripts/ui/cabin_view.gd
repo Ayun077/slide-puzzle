@@ -242,6 +242,10 @@ func _draw_inside() -> void:
 		_harvest_basket(Vector2(w * 0.4, fy + h * 0.36), h * 0.07)
 	if _has("fest_snowglobe"):
 		_snowglobe(Vector2(w * 0.85, fy + h * 0.35), h * 0.06)
+	if _has("exp_mushroom_lamp"):
+		_mushroom_lamp(Vector2(w * 0.22, fy + h * 0.36), h * 0.07)
+	if _has("exp_star_hourglass"):
+		_star_hourglass(Vector2(w * 0.53, fy + h * 0.37), h * 0.07)
 	_theme_inside(w, h, fy)
 	_draw_pets("in", fy + h * 0.24, fy + h * 0.34, h * 0.07)
 	if _count_area("in") == 0 and cabin_theme == "":
@@ -670,6 +674,8 @@ func _draw_outside() -> void:
 		_stone_lantern(Vector2(w * 0.66, gy + h * 0.2), h * 0.08, Color("#f7b6cc"))
 	if _has("fest_goldfish_lantern"):
 		_goldfish_lantern(Vector2(w * 0.74, gy + h * 0.06), h * 0.06)
+	if _has("exp_owl_totem"):
+		_owl_totem(Vector2(w * 0.77, gy + h * 0.12), h * 0.09)
 	if _has("fest_snow_lantern"):
 		_snow_lantern(Vector2(w * 0.47, h * 0.98), h * 0.06)
 	_theme_outside(w, h, gy)
@@ -2765,6 +2771,9 @@ func _draw_solo() -> void:
 		"fest_harvest_basket": _harvest_basket(Vector2(w * 0.5, h * 0.9), h * 0.25)
 		"fest_snow_lantern": _snow_lantern(Vector2(w * 0.5, h * 0.92), h * 0.24)
 		"fest_snowglobe": _snowglobe(Vector2(w * 0.5, h * 0.9), h * 0.22)
+		"exp_mushroom_lamp": _mushroom_lamp(Vector2(w * 0.5, h * 0.9), h * 0.25)
+		"exp_star_hourglass": _star_hourglass(Vector2(w * 0.5, h * 0.92), h * 0.25)
+		"exp_owl_totem": _owl_totem(Vector2(w * 0.5, h * 0.95), h * 0.28)
 
 
 # ================= 2026-11-23：季節與天氣（原本樣子的小屋才套用） =================
@@ -3386,6 +3395,45 @@ func _snow_lantern(base: Vector2, s: float) -> void:
 	_glow(base + Vector2(0, -s * 0.85), s * 0.9, Color("#ffd27a"))
 	draw_rect(Rect2(base + Vector2(-s * 0.18, -s * 0.98), Vector2(s * 0.36, s * 0.26)), Color("#ffe08a"))
 	_ellipse(base + Vector2(0, -s * 1.3), Vector2(s * 0.45, s * 0.22), Color("#f4f8fc"), 2)
+
+
+## 森林探險登頂的傳說家具（2026-11-25）：螢光蘑菇燈、星砂沙漏、貓頭鷹圖騰
+func _mushroom_lamp(base: Vector2, s: float) -> void:
+	_shadow(base, s * 0.9, 4)
+	_glow(base + Vector2(0, -s * 1.1), s * 1.3, Color("#7fe0d0"))
+	_box(Rect2(base + Vector2(-s * 0.9, -s * 0.25), Vector2(s * 1.8, s * 0.25)), WOOD_D, 2)
+	_box(Rect2(base + Vector2(-s * 0.14, -s * 0.95), Vector2(s * 0.28, s * 0.7)), Color("#f0e2c4"), 2)
+	_poly(PackedVector2Array([base + Vector2(-s * 0.75, -s * 0.9), base + Vector2(-s * 0.5, -s * 1.4), base + Vector2(0, -s * 1.6), base + Vector2(s * 0.5, -s * 1.4), base + Vector2(s * 0.75, -s * 0.9)]), Color("#7fe0d0"), 2)
+	draw_circle(base + Vector2(-s * 0.25, -s * 1.25), s * 0.09, Color("#e8fff8"), true, -1.0, true)
+	draw_circle(base + Vector2(s * 0.3, -s * 1.15), s * 0.07, Color("#e8fff8"), true, -1.0, true)
+	_box(Rect2(base + Vector2(s * 0.45, -s * 0.6), Vector2(s * 0.14, s * 0.35)), Color("#f0e2c4"), 1)
+	draw_circle(base + Vector2(s * 0.52, -s * 0.65), s * 0.22, Color("#7fe0d0"), true, -1.0, true)
+
+
+func _star_hourglass(base: Vector2, s: float) -> void:
+	_shadow(base, s * 0.6, 4)
+	_box(Rect2(base + Vector2(-s * 0.55, -s * 0.2), Vector2(s * 1.1, s * 0.2)), WOOD_D, 2)
+	_box(Rect2(base + Vector2(-s * 0.55, -s * 1.7), Vector2(s * 1.1, s * 0.2)), WOOD_D, 2)
+	var glass := Color("#d6eef5")
+	_poly(PackedVector2Array([base + Vector2(-s * 0.4, -s * 1.5), base + Vector2(s * 0.4, -s * 1.5), base + Vector2(0, -s * 0.95)]), glass, 2)
+	_poly(PackedVector2Array([base + Vector2(-s * 0.4, -s * 0.2), base + Vector2(s * 0.4, -s * 0.2), base + Vector2(0, -s * 0.75)]), glass, 2)
+	_poly(PackedVector2Array([base + Vector2(-s * 0.25, -s * 1.42), base + Vector2(s * 0.25, -s * 1.42), base + Vector2(0, -s * 1.1)]), Color("#f5c84c"), 0)
+	_poly(PackedVector2Array([base + Vector2(-s * 0.3, -s * 0.22), base + Vector2(s * 0.3, -s * 0.22), base + Vector2(0, -s * 0.5)]), Color("#f5c84c"), 0)
+	draw_line(base + Vector2(0, -s * 1.0), base + Vector2(0, -s * 0.5), Color("#f5c84c"), 2.0)
+
+
+func _owl_totem(base: Vector2, s: float) -> void:
+	_shadow(base, s * 0.7, 4)
+	_box(Rect2(base + Vector2(-s * 0.4, -s * 1.3), Vector2(s * 0.8, s * 1.3)), WOOD, 2)
+	_box(Rect2(base + Vector2(-s * 0.6, -s * 2.1), Vector2(s * 1.2, s * 0.85)), WOOD, 2)
+	_poly(PackedVector2Array([base + Vector2(-s * 0.6, -s * 2.1), base + Vector2(-s * 0.45, -s * 2.4), base + Vector2(-s * 0.25, -s * 2.1)]), WOOD, 2)
+	_poly(PackedVector2Array([base + Vector2(s * 0.25, -s * 2.1), base + Vector2(s * 0.45, -s * 2.4), base + Vector2(s * 0.6, -s * 2.1)]), WOOD, 2)
+	for sx in [-1.0, 1.0]:
+		draw_circle(base + Vector2(sx * s * 0.27, -s * 1.75), s * 0.22, Color("#f5e6c8"), true, -1.0, true)
+		draw_circle(base + Vector2(sx * s * 0.27, -s * 1.75), s * 0.09, INK, true, -1.0, true)
+	_poly(PackedVector2Array([base + Vector2(-s * 0.1, -s * 1.6), base + Vector2(s * 0.1, -s * 1.6), base + Vector2(0, -s * 1.4)]), Color("#f5c84c"), 0)
+	for k in 3:
+		draw_line(base + Vector2(-s * 0.3, -s * (0.35 + k * 0.3)), base + Vector2(s * 0.3, -s * (0.35 + k * 0.3)), WOOD_D, 2.0)
 
 
 func _snowglobe(base: Vector2, s: float) -> void:

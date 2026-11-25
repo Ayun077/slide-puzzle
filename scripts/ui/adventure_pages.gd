@@ -137,6 +137,8 @@ func _expedition_home(best: int, run: Dictionary) -> void:
 		var gl := Ui.label(tr("拿到 %d 金幣・素材：%s") % [int(run.get("gold", 0)), _got_text(run.get("got", {}))], 20, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
 		gl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		rv.add_child(gl)
+		if String(run.get("furniture", "")) != "":
+			rv.add_child(Ui.label(tr("登頂獎勵：傳說家具「%s」擺進小木屋了！") % tr(String(CabinItems.find(String(run["furniture"]))["name"])), 20, Ui.GOOD, HORIZONTAL_ALIGNMENT_LEFT))
 		list.add_child(PageDeco.paper(rv))
 	var chips := HFlowContainer.new()  # 英文兩張標籤放不下一排時換行，不要把整頁撐寬
 	chips.alignment = FlowContainer.ALIGNMENT_CENTER

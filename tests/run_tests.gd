@@ -2073,11 +2073,28 @@ func _test_play_1125() -> void:
 	var all := CP.active(c)
 	check(int(all["hint"]) == 1 and int(all["undo"]) == 1 and bool(all["guard"]) and all["names"].size() == 4, "稀有家具：瓶中信提示、金魚擺飾撤銷、船錨擋撞牆，同效果不疊加")
 	var CI0 = load("res://scripts/core/cabin_items.gd")
+	var COL = load("res://scripts/core/collection.gd")
 	var rare_ok := true
 	for id in CP.PERKS:
-		var it: Dictionary = CI0.find(id)
-		rare_ok = rare_ok and (bool(it.get("fish", false)) or it.has("fest"))
-	check(rare_ok, "有加成的都是釣魚或祭典限定家具")
+		rare_ok = rare_ok and CI0.is_legend(String(id)) and int(COL.rarity("furniture", String(id))) == 3
+	check(rare_ok, "有加成的都是傳說家具")
+	check(not CI0.is_legend("musicbox") and not CI0.is_legend("telescope"), "金幣買得到的家具不是傳說")
+	var exp_ok := true
+	for id in CI0.EXP_REWARDS:
+		exp_ok = exp_ok and CI0.is_legend(String(id)) and CP.PERKS.has(id) and load("res://scripts/ui/pixel_deco.gd").SPR.has(String(id).trim_prefix("exp_"))
+	check(exp_ok, "森林探險登頂家具：傳說、有加成、有像素圖")
+	c.data["cabin"].append("exp_mushroom_lamp")
+	check(int(CP.active(c)["slot"]) == 1, "螢光蘑菇燈：每關第一次加暫存格免費")
+	# 登頂：依序給下一件還沒有的探險家具，全部有了就不給
+	var t := SaveStore.new()
+	var got_order := []
+	for k in 4:
+		var tr_run := EX.start(t, "2026-11-25", EX.week_of("2026-11-25"))
+		tr_run["floor"] = EX.FLOORS - 1
+		var w := EX.win(t, 3)
+		got_order.append(String(w.get("furniture", "")))
+	check(got_order == ["exp_mushroom_lamp", "exp_star_hourglass", "exp_owl_totem", ""] and t.owns("exp_owl_totem"), "登頂依序拿到探險傳說家具")
+	check(load("res://scripts/core/scoring.gd").PERFECT_BONUS == 100, "完美過關 +100 分")
 	var CI = load("res://scripts/core/cabin_items.gd")
 	var ids_ok := true
 	for id in CP.PERKS:

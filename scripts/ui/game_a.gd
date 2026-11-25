@@ -650,7 +650,7 @@ func _on_tap(i: int) -> void:
 				if board.state == ABoard.State.LOST and board.lose_reason == "hearts":
 					board.state = ABoard.State.PLAYING
 					board.lose_reason = ""
-				Ui.toast(self, tr("小木屋的稀有家具保護了你，愛心沒有少") if _clock_guard else tr("彈弓擋下了這一下，愛心沒有少"), 1.4)
+				Ui.toast(self, tr("小木屋的傳說家具保護了你，愛心沒有少") if _clock_guard else tr("彈弓擋下了這一下，愛心沒有少"), 1.4)
 			await _anim_bump(int(res["block"]), int(res["blocker"]))
 		"exit":
 			Sfx.play_slide()
@@ -806,7 +806,7 @@ func _on_slot_pressed() -> void:
 
 ## 暫存區 +1 格：本次挑戰有效（重來會恢復 5 格）
 func _do_slot() -> void:
-	if board.capacity > ABoard.BUFFER_SIZE or not SaveData.use_item("slot"):
+	if board.capacity > ABoard.BUFFER_SIZE or not _spend("slot"):
 		return
 	board.expand_buffer()
 	_items_used += 1
@@ -1042,11 +1042,11 @@ func _check_end() -> void:
 	if board.state == ABoard.State.WON:
 		_end_ms = Time.get_ticks_msec()
 		var stars: int = pboard.push_stars(int(level.get("par", 0))) if is_push else board.stars()
-		var score := Scoring.score(stars, _elapsed())
+		# 完美過關（2026-11-25 第二版，開發者定義）：盤面清空時暫存區也消光。選關地圖上變金色圓牌，分數 +100
+		var perfect := not is_custom and board.perfect()
+		var score := Scoring.score(stars, _elapsed()) + (Scoring.PERFECT_BONUS if perfect else 0)
 		var new_best := false
 		var btns := []
-		# 完美過關（2026-11-25 第二版，開發者定義）：盤面清空時暫存區也消光。選關地圖上變金色圓牌
-		var perfect := not is_custom and board.perfect()
 		var first_perfect := false
 		var boss_bonus := 0  # 第一次打倒章末頭目的額外金幣
 		if is_custom:
@@ -1110,11 +1110,13 @@ func _check_end() -> void:
 			pl.scale = Vector2(0.6, 0.6)
 			pt.tween_property(pl, "scale", Vector2.ONE, 0.35).set_delay(1.0).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		elif not is_custom:
-			var hl := Ui.label(tr("暫存區還剩 %d 塊・下次全部消光就是完美過關！") % board.buffer.size(), 18, Ui.DIM)
+			var hl := Ui.label(tr("暫存區還剩 %d 塊・全部消光就是完美過關（+100 分）！") % board.buffer.size(), 18, Ui.DIM)
 			hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			hl.custom_minimum_size.x = 480
 			extra.add_child(hl)
 		var body := tr("%s 分") % Scoring.comma(score)
+		if perfect:
+			body += tr("（完美 +%d）") % Scoring.PERFECT_BONUS
 		if not is_custom:
 			body += tr("　") + (tr("新紀錄！") if new_best else tr("最佳 %s") % Scoring.comma(SaveData.store.best_score(proto, level_no)))
 		if is_push:
@@ -1289,7 +1291,7 @@ func _spend(item: String) -> bool:
 ## 小木屋稀有家具的加成（cabin_perks.gd，2026-11-25）：免費提示、免費撤銷、第一次撞牆不扣愛心
 func _apply_cabin_perks() -> void:
 	var pk := CabinPerks.active(SaveData.store)
-	_free = {"hint": int(pk["hint"]), "undo": int(pk["undo"])}
+	_free = {"hint": int(pk["hint"]), "undo": int(pk["undo"]), "slot": int(pk["slot"])}
 	_slingshot = bool(pk["guard"])
 	_clock_guard = _slingshot
 
@@ -1343,6 +1345,10 @@ func _event_win() -> void:
 		if String(r.get("bait", "")) != "":
 			body += "\n" + tr("撿到了%s！") % tr(Market.name_of(String(r["bait"])))
 			got.append([String(r["bait"]), 1])
+		if String(r.get("furniture", "")) != "":
+			body += "
+" + tr("登頂獎勵：傳說家具「%s」擺進小木屋了！") % tr(String(CabinItems.find(String(r["furniture"]))["name"]))
+			got.append([String(r["furniture"]), 1])
 		extra = load("res://scripts/ui/item_icon.gd").got_row(got)  # 拿到的東西：帶稀有度邊框
 	else:
 		var F = load("res://scripts/core/festivals.gd")

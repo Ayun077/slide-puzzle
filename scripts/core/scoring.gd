@@ -6,6 +6,8 @@ extends RefCounted
 ## 總分排行 = 主線與推動模式每關最佳分數加總。
 
 const TIME_CAP := 999
+## 完美過關（盤面清空時暫存區也消光）額外加分（2026-11-25 開發者）
+const PERFECT_BONUS := 100
 
 
 static func score(grade: int, ms: int) -> int:

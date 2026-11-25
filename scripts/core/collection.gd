@@ -69,9 +69,9 @@ static func rarity(kind: String, id: String) -> int:
 		"fish":  # 依金幣：小魚／舊長靴 普通、鱒魚／大鯉魚 稀有、鮭魚／四季限定 珍貴、金魚／錦鯉 傳說
 			var g := int(Fishing.find(id).get("gold", 0))
 			return 3 if g >= 150 else (2 if g >= 100 else (1 if g >= 40 else 0))
-		"furniture":  # 釣到的、祭典限定 = 傳說；其他依價格
+		"furniture":  # 釣到的、祭典限定、森林探險登頂 = 傳說；其他依價格
 			var it := CabinItems.find(id)
-			if bool(it.get("fish", false)) or it.has("fest"):
+			if CabinItems.source(it) != "":
 				return 3
 			var p := int(it.get("price", 0))
 			return 2 if p >= 400 else (1 if p >= 180 else 0)

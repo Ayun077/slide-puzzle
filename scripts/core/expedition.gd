@@ -425,7 +425,7 @@ static func win(store, stars: int) -> Dictionary:
 		store.data["bag"][bait] = int(store.data["bag"].get(bait, 0)) + 1
 		run["got"][bait] = int(run["got"].get(bait, 0)) + 1
 	_advance(store, run)
-	return {"berries": b, "material": mat, "count": n, "bait": bait, "relic": relic}
+	return {"berries": b, "material": mat, "count": n, "bait": bait, "relic": relic, "furniture": String(run.get("furniture", ""))}
 
 
 ## 關卡失敗：扣生命（保溫瓶擋一次）。回傳 {lost, over}
@@ -459,6 +459,13 @@ static func _finish(store, run: Dictionary, won: bool) -> void:
 	run["won"] = won
 	run["gold"] = int(run["floor"]) * 15 + (300 if won else 0)
 	store.add_gold(int(run["gold"]))
+	# 登頂：給下一件還沒有的傳說家具（2026-11-25 開發者：探險也要能拿到有解謎加成的傳說家具）
+	if won:
+		for id in load("res://scripts/core/cabin_items.gd").EXP_REWARDS:
+			if not store.owns(String(id)):
+				store.data["cabin"].append(String(id))
+				run["furniture"] = String(id)
+				break
 
 
 ## 週代號（排行與本週最佳用）：該週星期一的日期

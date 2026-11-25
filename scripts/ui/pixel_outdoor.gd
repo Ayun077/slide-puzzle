@@ -638,3 +638,5 @@ func _festival() -> void:
 		PS.blit(img, "goldfish_lantern", int(w * 0.74) - (gs.x >> 1), hz + int(h * 0.06) - gs.y, false, INK)
 	if _has("fest_snow_lantern"):
 		PS.put(img, "snow_lantern", int(w * 0.47), int(h * 0.99), false, INK)
+	if _has("exp_owl_totem"):
+		PS.put(img, "owl_totem", int(w * 0.77), hz + int(h * 0.12), false, INK)

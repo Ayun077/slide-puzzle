@@ -75,6 +75,10 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 		PS.put(img, "harvest_basket", int(w * 0.4), fy + int(h * 0.36), false, INK)
 	if _has("fest_snowglobe"):
 		PS.put(img, "snowglobe", int(w * 0.85), fy + int(h * 0.35), false, INK)
+	if _has("exp_mushroom_lamp"):
+		PS.put(img, "mushroom_lamp", int(w * 0.22), fy + int(h * 0.36), false, INK)
+	if _has("exp_star_hourglass"):
+		PS.put(img, "star_hourglass", int(w * 0.53), fy + int(h * 0.37), false, INK)
 	_theme_inside(table_top)
 	if bool(o.get("night", false)):
 		_night()

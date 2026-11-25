@@ -49,7 +49,14 @@ const ITEMS := [
 	{"id": "fest_harvest_basket", "name": "豐收籃", "price": 0, "area": "in", "fest": "harvest"},
 	{"id": "fest_snow_lantern", "name": "雪燈籠", "price": 0, "area": "out", "fest": "snow"},
 	{"id": "fest_snowglobe", "name": "雪花水晶球", "price": 0, "area": "in", "fest": "snow"},
+	# 森林探險登頂才拿得到的傳說家具（exp = true，2026-11-25）：每登頂一次給下一件還沒有的
+	{"id": "exp_mushroom_lamp", "name": "螢光蘑菇燈", "price": 0, "area": "in", "exp": true},
+	{"id": "exp_star_hourglass", "name": "星砂沙漏", "price": 0, "area": "in", "exp": true},
+	{"id": "exp_owl_totem", "name": "貓頭鷹圖騰", "price": 0, "area": "out", "exp": true},
 ]
+
+## 森林探險登頂的傳說家具（依序給）
+const EXP_REWARDS := ["exp_mushroom_lamp", "exp_star_hourglass", "exp_owl_totem"]
 
 ## 2026-11-23：橘貓室友、柴犬鄰居從商店移除，改成兌換碼的寵物（會走動）；舊存檔買過的自動換成寵物
 const MOVED_TO_PETS := {"cat": "pet_orangecat", "dog": "pet_shiba"}
@@ -66,6 +73,22 @@ static func find(id: String) -> Dictionary:
 		if it["id"] == id:
 			return it
 	return {}
+
+
+## 拿不到金幣價格的家具從哪裡來：fish 釣魚、fest 祭典、exp 森林探險；可以用金幣買的回傳 ""
+static func source(it: Dictionary) -> String:
+	if bool(it.get("fish", false)):
+		return "fish"
+	if it.has("fest"):
+		return "fest"
+	if bool(it.get("exp", false)):
+		return "exp"
+	return ""
+
+
+## 傳說家具：釣到的、祭典限定、森林探險登頂（不能用金幣買）
+static func is_legend(id: String) -> bool:
+	return source(find(id)) != ""
 
 
 static func in_area(area: String) -> Array:
