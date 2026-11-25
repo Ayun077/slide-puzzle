@@ -1485,6 +1485,9 @@ func _event_win() -> void:
 		if String(r.get("bait", "")) != "":
 			body += "\n" + tr("撿到了%s！") % tr(Market.name_of(String(r["bait"])))
 			got.append([String(r["bait"]), 1])
+		if String(r.get("find", "")) != "":
+			body += "\n" + tr("在路上撿到了%s！") % tr(Market.name_of(String(r["find"])))
+			got.append([String(r["find"]), 1])
 		if String(r.get("furniture", "")) != "":
 			body += "
 " + tr("登頂獎勵：傳說家具「%s」擺進小木屋了！") % tr(String(CabinItems.find(String(r["furniture"]))["name"]))

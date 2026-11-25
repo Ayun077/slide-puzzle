@@ -13,6 +13,9 @@ static func groups() -> Array:
 	var fish := []
 	for c in Fishing.catalog():
 		fish.append(String(c["id"]))
+	var dishes := []
+	for r in load("res://scripts/core/cooking.gd").RECIPES:
+		dishes.append(String(r["id"]))
 	var furniture := []
 	for it in CabinItems.ITEMS:
 		furniture.append(String(it["id"]))
@@ -20,6 +23,7 @@ static func groups() -> Array:
 		{"title": "稀有素材與禮物", "kind": "bag", "ids": Market.ITEMS.keys()},
 		{"title": "魚餌", "kind": "bag", "ids": Fishing.BAITS.keys()},
 		{"title": "釣到的魚", "kind": "fish", "ids": fish},
+		{"title": "營火料理", "kind": "bag", "ids": dishes},
 		{"title": "小木屋家具", "kind": "furniture", "ids": furniture},
 	]
 	for spec in [["寵物", "pet", Products.PETS], ["小屋主題", "theme", Products.THEMES], ["小屋擴建", "expansion", Products.EXPANSIONS],
@@ -86,7 +90,7 @@ static func rarity(kind: String, id: String) -> int:
 
 ## 只有 id 時猜種類（取得物品的畫面用）
 static func kind_of(id: String) -> String:
-	if Market.ITEMS.has(id) or Fishing.BAITS.has(id):
+	if Market.ITEMS.has(id) or Fishing.BAITS.has(id) or id.begins_with("dish_"):
 		return "bag"
 	if not Fishing.find(id).is_empty():
 		return "fish"

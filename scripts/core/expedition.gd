@@ -392,6 +392,19 @@ static func leave(store) -> void:
 	_advance(store, state(store)["run"])
 
 
+## 森林裡撿到的東西（2026-11-25 開發者：「物品還是太少」）：每層 60% 機率多撿到一樣，越高層越稀有
+## [id, 從第幾層, 到第幾層]
+const FINDS := [["pinecone", 1, 6], ["wild_berry", 1, 8], ["wild_mushroom", 3, 10], ["feather", 6, 15], ["honey", 8, 15], ["amber", 11, 15]]
+
+
+static func find_pool(floor_no: int) -> Array:
+	var out := []
+	for e in FINDS:
+		if floor_no >= int(e[1]) and floor_no <= int(e[2]):
+			out.append(String(e[0]))
+	return out
+
+
 ## 關卡過關：果子、素材（進背包）、往上一層。回傳 {berries, material, count, bait, relic}
 static func win(store, stars: int) -> Dictionary:
 	var run: Dictionary = state(store)["run"]
@@ -424,8 +437,15 @@ static func win(store, stars: int) -> Dictionary:
 	if bait != "":
 		store.data["bag"][bait] = int(store.data["bag"].get(bait, 0)) + 1
 		run["got"][bait] = int(run["got"].get(bait, 0)) + 1
+	var r3 := _rng(run, "find%d" % f)
+	var pool := find_pool(f)
+	var find := ""
+	if not pool.is_empty() and r3.randf() < 0.6:
+		find = String(pool[r3.randi_range(0, pool.size() - 1)])
+		store.data["bag"][find] = int(store.data["bag"].get(find, 0)) + 1
+		run["got"][find] = int(run["got"].get(find, 0)) + 1
 	_advance(store, run)
-	return {"berries": b, "material": mat, "count": n, "bait": bait, "relic": relic, "furniture": String(run.get("furniture", ""))}
+	return {"berries": b, "material": mat, "count": n, "bait": bait, "find": find, "relic": relic, "furniture": String(run.get("furniture", ""))}
 
 
 ## 關卡失敗：扣生命（保溫瓶擋一次）。回傳 {lost, over}

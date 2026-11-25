@@ -40,6 +40,7 @@ func show() -> void:
 		list.add_child(Ui.label(tr("%s　%d / %d") % [tr(String(g["title"])), got, g["ids"].size()], 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
 		var grid := GridContainer.new()
 		grid.columns = 4
+		grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER  # 置中（2026-11-25 開發者：小屋主題以下偏右）
 		grid.add_theme_constant_override("h_separation", 12)
 		grid.add_theme_constant_override("v_separation", 12)
 		for id in g["ids"]:
@@ -126,7 +127,9 @@ func _preview(kind: String, id: String) -> Control:
 			c = pc
 		_:
 			c = Control.new()
-	c.custom_minimum_size = Vector2(CELL - 8, 108)
+	# 最小寬度要比格子小很多：框的內距隨稀有度變寬、像素框還會再加邊，預覽太寬會把整排撐開往右偏（2026-11-25）；
+	# 實際大小由框撐滿
+	c.custom_minimum_size = Vector2(100, 108)
 	c.clip_contents = true
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return c

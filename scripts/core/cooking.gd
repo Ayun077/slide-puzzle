@@ -8,11 +8,16 @@ const Fishing = preload("res://scripts/core/fishing.gd")
 ## 可以當食材的魚（小魚、雜物、金魚、錦鯉、鮭魚不算：金魚和鮭魚做成標本，錦鯉太漂亮捨不得吃）
 const FISH := ["crucian", "shrimp", "trout", "crab", "catfish", "carp", "sakura_trout", "ayu", "bass", "smelt"]
 
+## price 只用來決定稀有度（料理不能交易）
 const RECIPES := [
-	{"id": "dish_skewer", "name": "烤魚串", "fish": 2, "mat": {}},
-	{"id": "dish_smoked", "name": "松脂燻魚", "fish": 1, "mat": {"resin": 1}},
-	{"id": "dish_soup", "name": "雪絨花魚湯", "fish": 2, "mat": {"edelweiss": 1}},
-	{"id": "dish_pie", "name": "柴烤魚派", "fish": 3, "mat": {"spruce": 1}},
+	{"id": "dish_skewer", "name": "烤魚串", "fish": 2, "mat": {}, "price": 60},
+	{"id": "dish_smoked", "name": "松脂燻魚", "fish": 1, "mat": {"resin": 1}, "price": 80},
+	{"id": "dish_berry_tart", "name": "野莓松果塔", "fish": 0, "mat": {"wild_berry": 2, "pinecone": 1}, "price": 90},
+	{"id": "dish_mushroom_soup", "name": "蘑菇魚湯", "fish": 1, "mat": {"wild_mushroom": 1}, "price": 120},
+	{"id": "dish_pie", "name": "柴烤魚派", "fish": 3, "mat": {"spruce": 1}, "price": 150},
+	{"id": "dish_honey_fish", "name": "蜂蜜烤魚", "fish": 2, "mat": {"honey": 1}, "price": 250},
+	{"id": "dish_soup", "name": "雪絨花魚湯", "fish": 2, "mat": {"edelweiss": 1}, "price": 300},
+	{"id": "dish_feast", "name": "森林大餐", "fish": 3, "mat": {"wild_mushroom": 1, "wild_berry": 1, "honey": 1}, "price": 500},
 ]
 
 

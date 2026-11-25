@@ -11,7 +11,10 @@ const FISH_COL := {"minnow": "#a0a8b3", "salmon": "#f08a6a", "trout": "#8dbf5a",
 const DRAWN := ["resin", "spruce", "edelweiss", "star_sand", "specimen_goldfish", "specimen_salmon", "carved_bird",
 	"bait_common", "bait_rare", "bait_gold", "minnow", "trout", "carp", "goldfish", "salmon", "boot", "sound",
 	"crucian", "shrimp", "can", "crab", "catfish", "koi", "sakura_trout", "ayu", "bass", "smelt",
-	"dish_skewer", "dish_smoked", "dish_soup", "dish_pie"]
+	"dish_skewer", "dish_smoked", "dish_soup", "dish_pie",
+	# 2026-11-25 新素材與料理：只有像素圖（一般介面也畫像素圖，見 _draw 的最後）
+	"pinecone", "wild_berry", "wild_mushroom", "feather", "honey", "amber",
+	"dish_mushroom_soup", "dish_honey_fish", "dish_berry_tart", "dish_feast"]
 
 ## 稀有度的邊框顏色：一般（木色）、稀有（藍）、珍貴（紫）、傳說（金）
 const RARITY_COL := [Color("#c9b593"), Color("#4f8fd6"), Color("#9b6bd6"), Color("#e8a72c")]
@@ -224,6 +227,9 @@ func _draw() -> void:
 			draw_line(c + Vector2(-u * 0.08, -u * 0.3), c + Vector2(u * 0.22, -u * 0.36), col, u * 0.1, true)
 			draw_circle(c + Vector2(-u * 0.16, u * 0.22), u * 0.1, col, true, -1.0, true)
 			draw_circle(c + Vector2(u * 0.14, u * 0.14), u * 0.1, col, true, -1.0, true)
+		_:
+			if PixelItems.has(id):
+				PixelItems.draw(self, id, Rect2(Vector2.ZERO, size), locked)
 
 
 ## 唱片：黑膠＋溝紋＋中間的彩色標籤（顏色在 products.gd 的 RECORDS）、反光

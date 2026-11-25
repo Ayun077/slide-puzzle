@@ -644,9 +644,12 @@ func _food_section(v: VBoxContainer, food: Array) -> void:
 		v.add_child(nl)
 	for r in Cooking.RECIPES:
 		var id := String(r["id"])
-		var need := tr("%d 條魚") % int(r["fish"])
+		var parts := []
+		if int(r["fish"]) > 0:
+			parts.append(tr("%d 條魚") % int(r["fish"]))
 		for mat in r["mat"]:
-			need += "＋%s ×%d" % [tr(Market.name_of(mat)), int(r["mat"][mat])]
+			parts.append("%s ×%d" % [tr(Market.name_of(mat)), int(r["mat"][mat])])
+		var need := "＋".join(parts)
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		row.add_child(_item_icon(id, 64))

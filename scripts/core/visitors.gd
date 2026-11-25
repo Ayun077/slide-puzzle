@@ -110,19 +110,31 @@ static func today(store, date: String) -> Dictionary:
 			need = r.randi_range(2, 3)
 		"mat":
 			var mats := [["resin", 2]]
+			if best >= 1:
+				mats.append_array([["pinecone", 2], ["wild_berry", 2]])
+			if best >= 3:
+				mats.append(["wild_mushroom", 1])
 			if best >= 6:
-				mats.append(["spruce", 1])
+				mats.append_array([["spruce", 1], ["feather", 1]])
+			if best >= 8:
+				mats.append(["honey", 1])
 			if best >= 11:
-				mats.append(["edelweiss", 1])
+				mats.append_array([["edelweiss", 1], ["amber", 1]])
 			var m: Array = mats[r.randi_range(0, mats.size() - 1)]
 			arg = String(m[0])
 			need = int(m[1])
 		"dish":
 			var dishes := ["dish_skewer", "dish_smoked"]
+			if best >= 1:
+				dishes.append("dish_berry_tart")
+			if best >= 3:
+				dishes.append("dish_mushroom_soup")
 			if best >= 6:
 				dishes.append("dish_pie")
+			if best >= 8:
+				dishes.append("dish_honey_fish")
 			if best >= 11:
-				dishes.append("dish_soup")
+				dishes.append_array(["dish_soup", "dish_feast"])
 			arg = dishes[r.randi_range(0, dishes.size() - 1)]
 	var fr := RandomNumberGenerator.new()
 	fr.seed = hash(date + "|fact")  # 另外的種子：加了小知識不會改變原本的訪客與委託

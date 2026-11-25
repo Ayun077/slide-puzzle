@@ -1193,6 +1193,24 @@ func _test_visitors() -> void:
 				junk_in = true
 	check(food > 0 and CK.fish_count(fs) == food, "釣到的魚放進背包當食材")
 	check(not junk_in, "小魚、舊長靴、空罐子不會放進背包")
+	# 2026-11-25 新物品：探險多撿到的東西、更多料理
+	const EX = preload("res://scripts/core/expedition.gd")
+	const COL = preload("res://scripts/core/collection.gd")
+	check("pinecone" in EX.find_pool(1) and not "amber" in EX.find_pool(1) and "amber" in EX.find_pool(12), "探險撿到的東西：越高層越稀有")
+	for e in EX.FINDS:
+		check(MK.ITEMS.has(String(e[0])), "撿到的東西都能在市集交易：%s" % e[0])
+	var bt := SaveStore.new()
+	bt.data["cabin"] = ["campfire"]
+	bt.data["bag"]["wild_berry"] = 2
+	bt.data["bag"]["pinecone"] = 1
+	check(CK.cook(bt, "dish_berry_tart") and bt.data["bag"].size() == 1, "野莓松果塔不用魚")
+	var dish_ids := []
+	for g in COL.groups():
+		if String(g["title"]) == "營火料理":
+			dish_ids = g["ids"]
+	check(dish_ids.size() == CK.RECIPES.size() and dish_ids.size() >= 8, "物品圖鑑有營火料理")
+	check(MK.rarity("dish_feast") == 3 and MK.rarity("dish_skewer") == 0, "料理有稀有度")
+	check(not MK.sell(bt, "2026-11-25", "dish_berry_tart"), "料理不能賣")
 
 
 func _test_seasons_pass() -> void:

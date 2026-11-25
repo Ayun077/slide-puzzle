@@ -13,6 +13,9 @@ const ITEMS := {
 	"resin": ["松脂", 40], "spruce": ["雲杉木", 80], "edelweiss": ["雪絨花", 150], "star_sand": ["星砂", 400],
 	"specimen_goldfish": ["金魚標本", 120], "specimen_salmon": ["鮭魚標本", 90],
 	"carved_bird": ["木雕小鳥", 300],
+	# 2026-11-25 開發者：「物品還是太少」→ 森林探險多撿到的東西（expedition.gd 的 FINDS）
+	"pinecone": ["松果", 30], "wild_berry": ["野莓", 50], "wild_mushroom": ["森林蘑菇", 70],
+	"feather": ["藍色羽毛", 120], "honey": ["野蜂蜜", 200], "amber": ["琥珀", 350],
 }
 ## 季節祭典限定家具也能交易（在小木屋家具裡）
 const FURNITURE_PRICE := 600
@@ -57,6 +60,8 @@ static func rarity(id: String) -> int:
 
 
 static func base_price(id: String) -> int:
+	if id.begins_with("dish_"):  # 料理不能交易，價格只用來決定稀有度
+		return int(load("res://scripts/core/cooking.gd").find(id).get("price", 50))
 	return FURNITURE_PRICE if is_furniture(id) else int(ITEMS.get(id, ["", 50])[1])
 
 
