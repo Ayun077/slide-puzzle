@@ -22,6 +22,13 @@ extends "res://scripts/proto_a/a_board.gd"
 ## - 下一排預告（next_row）：下一排會掉哪些顏色、方向、落在哪幾列，事先就看得到（內容仍只由週代號和排數決定）
 ## - 提早掉落（pull_row）：覺得下一排的顏色剛好用得上，可以馬上叫它下來，剩幾步沒走就加幾 × PULL_BONUS 分
 ## - 暫存區爆滿不直接結束：丟掉剛放進去的那一塊、扣一顆愛心（overflow）；愛心只剩 1 顆時才真的結束
+##
+## 2026-11-25 第三版（開發者：後面只要一直無腦按能出去的方塊就行，運氣成分偏多）——讓選擇有差：
+## 模擬比較「亂按能出去的」和「會挑顏色、多看兩步」的玩法，原本只差 1.6 倍排數（17 vs 11 排），
+## 而且三分之一的回合只有一種顏色可選、高手多半死在埋在下面又朝錯方向的炸彈。調整後：
+## - 朝下的方塊 11% → 4%：能滑出的方塊變多、顏色選擇變多，挑得好壞差更多
+## - 炸彈一律朝上、引信 6～9 → 8～11：要不要先挖炸彈是玩家的判斷，不再看箭頭運氣
+## 結果：亂按仍約 11 排（新手不會變難），會規劃的約 24 排，分數差 3 倍（原本 2.3 倍）
 
 const W := 6
 const H := 9
@@ -35,6 +42,9 @@ const WAVE_ROWS := 10
 const WAVE_BONUS := 100
 const DEFUSE_BONUS := 30  # 爆竹週：炸彈平安滑出加分
 const PULL_BONUS := 5     # 提早掉落：每少等一步加的分數
+const P_SIDE := 0.17      # 新方塊朝左、朝右的機率（各）
+const P_DOWN := 0.04      # 朝下的機率（朝下的方塊只有落到最底才出得去，太多會讓能選的方塊變少）
+const BOMB_FUSE := 8      # 炸彈引信：8～11 步
 ## 本週玩法（依週代號輪）：name、desc 給畫面用
 const TWISTS := [
 	{"id": "rainbow", "name": "彩虹週", "desc": "彩虹方塊比較常出現，可以救命"},
@@ -233,14 +243,14 @@ func _gen_next() -> void:
 	cols = cols.slice(0, n)
 	cols.sort()
 	for x in cols:
-		var d := 0  # 朝上 55%、左右各 17%、朝下 11%（順風週：朝上 76%）
+		var d := 0  # 朝上 62%、左右各 17%、朝下 4%（順風週：朝上 77%）
 		var roll := r.randf()
 		var sh := 0.6 if twist.get("id", "") == "wind" else 1.0
-		if roll < 0.17 * sh:
+		if roll < P_SIDE * sh:
 			d = 1
-		elif roll < 0.34 * sh:
+		elif roll < 2 * P_SIDE * sh:
 			d = 3
-		elif roll < 0.45 * sh:
+		elif roll < (2 * P_SIDE + P_DOWN) * sh:
 			d = 2
 		var kd := Kind.NORMAL
 		var pr := 0
@@ -248,7 +258,8 @@ func _gen_next() -> void:
 		var tw := String(twist.get("id", ""))
 		if rows >= (3 if tw == "bomb" else 6) and sp < (0.12 if tw == "bomb" else 0.08):
 			kd = Kind.BOMB
-			pr = 6 + r.randi_range(0, 3)
+			pr = BOMB_FUSE + r.randi_range(0, 3)
+			d = 0  # 炸彈一律朝上：拆不拆得掉看玩家有沒有先挖到它，不是看箭頭運氣
 		elif rows >= 12 and sp < 0.2:
 			kd = Kind.CHAMELEON
 		elif sp > (0.93 if tw == "rainbow" else 0.97):
