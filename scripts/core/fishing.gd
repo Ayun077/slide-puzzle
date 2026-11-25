@@ -188,6 +188,9 @@ static func cast(store, date: String, success: bool, bait: String = "") -> Dicti
 		var sid := "specimen_" + String(out["id"])
 		store.data["bag"][sid] = int(store.data["bag"].get(sid, 0)) + 1
 		out["specimen"] = sid
+	# 2026-11-25：鯽魚、溪蝦、鱒魚……放進背包當食材（營火料理、訪客委託要的東西），金幣照拿
+	if load("res://scripts/core/cooking.gd").add_fish(store, String(out["id"])):
+		out["food"] = true
 	if int(out["gold"]) > 0:
 		store.add_gold(int(out["gold"]))
 	return out

@@ -1,9 +1,9 @@
 extends RefCounted
-## 森林訪客與委託（純邏輯）：每天有一位動物上門，帶來一個小委託。完成後領金幣、通行證經驗和一封信。
+## 森林訪客與委託（純邏輯）：每天有一位動物上門，帶來一個小委託（想要一樣東西）。交給牠之後領金幣、通行證經驗和一封信。
 ## 信收進紅色信箱。訪客、委託內容用日期當種子決定（同一天大家一樣、可重現）。
 ## 存檔 data["visitors"] = {date, progress, done, claimed, letters: [{v, k, date}], unread}
 
-const APictures = preload("res://scripts/proto_a/a_pictures.gd")
+const Cooking = preload("res://scripts/core/cooking.gd")
 
 const VISITORS := [
 	{"id": "fox", "name": "狐狸小橘"},
@@ -13,11 +13,13 @@ const VISITORS := [
 	{"id": "hedgehog", "name": "刺蝟毬毬"},
 ]
 
-## 委託種類：series = 拆一張某系列的圖；three_star = 3 星過關；no_items = 不用道具過關；
-## levels = 過 3 關；push = 過一關推動模式；daily = 完成每日挑戰
-const TASKS := ["series", "three_star", "no_items", "levels", "push", "daily"]
-const NEED := {"levels": 3}
+## 委託（2026-11-25 開發者：「訪客委託改成要東西」，不再是「再拆一盤方塊」）：
+## fish = 指定的魚、any_fish = 幾條任何食材魚、mat = 森林探險的素材、dish = 營火料理
+## 只會要玩家拿得到的東西：有小池塘才會要魚、有營火＋小池塘才會要料理、素材看探險走到第幾層
+const TASKS := ["fish", "any_fish", "mat", "dish"]
+const FISH_ASK := ["crucian", "shrimp", "trout", "crab", "catfish", "carp"]
 const REWARD_GOLD := 150
+const REWARD := {"fish": 150, "any_fish": 120, "mat": 150, "dish": 250}
 
 ## 每位訪客三封信，依收到的順序輪流
 const LETTERS := {
@@ -83,34 +85,51 @@ static func _rng(date: String) -> RandomNumberGenerator:
 	return r
 
 
-## 目前玩得到的系列：已解鎖的主線關卡（過關數 + 1）對應的圖
-static func open_series(store) -> Array:
-	var reach := 1
-	for lv in store.data["cleared"]["a"]:
-		reach = maxi(reach, int(lv) + 1)
-	var out := []
-	for i in mini(reach, APictures.PICTURES.size()):
-		var s := String(APictures.PICTURES[i]["series"])
-		if not s in out:
-			out.append(s)
-	return out
-
-
-## 今天的訪客與委託：{visitor, task, arg, need}
+## 今天的訪客與委託：{visitor, name, task, arg（要的東西 id）, need（幾個）, fact}
+## 當天第一次算出來就記在存檔裡：白天買了小池塘也不會把已經接下的委託換掉
 static func today(store, date: String) -> Dictionary:
+	var st := state(store, date)
+	if st.get("t") is Dictionary and String(st["t"].get("task", "")) in TASKS:
+		return st["t"]
 	var r := _rng(date)
 	var v: Dictionary = VISITORS[r.randi_range(0, VISITORS.size() - 1)]
-	var task: String = TASKS[r.randi_range(0, TASKS.size() - 1)]
+	var opts := ["mat"]
+	if store.owns("pond"):
+		opts.append_array(["fish", "any_fish"])
+		if store.owns("campfire"):
+			opts.append("dish")
+	var task: String = opts[r.randi_range(0, opts.size() - 1)]
+	var best := int(store.data["expedition"].get("best", 0))
 	var arg := ""
-	if task == "series":
-		var ser := open_series(store)
-		arg = String(ser[r.randi_range(0, ser.size() - 1)])
-	if task == "push" and store.data["cleared"]["a"].size() < 3:
-		task = "levels"  # 新玩家還沒什麼關可選，改成一般委託
+	var need := 1
+	match task:
+		"fish":
+			arg = FISH_ASK[r.randi_range(0, FISH_ASK.size() - 1)]
+		"any_fish":
+			arg = "any_fish"
+			need = r.randi_range(2, 3)
+		"mat":
+			var mats := [["resin", 2]]
+			if best >= 6:
+				mats.append(["spruce", 1])
+			if best >= 11:
+				mats.append(["edelweiss", 1])
+			var m: Array = mats[r.randi_range(0, mats.size() - 1)]
+			arg = String(m[0])
+			need = int(m[1])
+		"dish":
+			var dishes := ["dish_skewer", "dish_smoked"]
+			if best >= 6:
+				dishes.append("dish_pie")
+			if best >= 11:
+				dishes.append("dish_soup")
+			arg = dishes[r.randi_range(0, dishes.size() - 1)]
 	var fr := RandomNumberGenerator.new()
 	fr.seed = hash(date + "|fact")  # 另外的種子：加了小知識不會改變原本的訪客與委託
 	var fact := fr.randi_range(0, FACTS.size() - 1)
-	return {"visitor": v["id"], "name": v["name"], "task": task, "arg": arg, "need": int(NEED.get(task, 1)), "fact": fact}
+	var t := {"visitor": v["id"], "name": v["name"], "task": task, "arg": arg, "need": need, "fact": fact}
+	st["t"] = t
+	return t
 
 
 static func state(store, date: String) -> Dictionary:
@@ -120,38 +139,33 @@ static func state(store, date: String) -> Dictionary:
 		st["progress"] = 0
 		st["done"] = false
 		st["claimed"] = false
+		st.erase("t")
 	return st
 
 
-## 回報一次過關。ev = {proto: "a"/"p"/"daily"/"night", stars, items_used, series}
-## 回傳 true = 這次剛好完成委託
-static func report(store, date: String, ev: Dictionary) -> bool:
+static func reward_gold(t: Dictionary) -> int:
+	return int(REWARD.get(String(t["task"]), REWARD_GOLD))
+
+
+## 東西夠不夠交
+static func can_deliver(store, date: String) -> bool:
 	var st := state(store, date)
-	if bool(st["done"]):
-		return false
 	var t := today(store, date)
-	var hit := false
-	var proto := String(ev.get("proto", "a"))
-	match String(t["task"]):
-		"series":
-			hit = String(ev.get("series", "")) == String(t["arg"])
-		"three_star":
-			hit = proto in ["a", "p", "h", "x"] and int(ev.get("stars", 0)) >= 3
-		"no_items":
-			hit = int(ev.get("items_used", 0)) == 0
-		"levels":
-			hit = proto in ["a", "p", "h", "x", "night"]
-		"push":
-			hit = proto == "p"
-		"daily":
-			hit = proto == "daily"
-	if not hit:
+	return not bool(st["done"]) and Cooking.has(store, String(t["arg"]), int(t["need"]))
+
+
+## 把東西交給訪客：從背包扣掉、委託完成、加通行證經驗。回傳 true = 交成功
+static func deliver(store, date: String) -> bool:
+	if not can_deliver(store, date):
 		return false
-	st["progress"] = int(st["progress"]) + 1
-	if int(st["progress"]) >= int(t["need"]):
-		st["done"] = true
-		return true
-	return false
+	var st := state(store, date)
+	var t := today(store, date)
+	Cooking.give(store, String(t["arg"]), int(t["need"]))
+	st["progress"] = int(t["need"])
+	st["done"] = true
+	var SP = load("res://scripts/core/season_pass.gd")
+	SP.add_xp(store, date, int(SP.XP_VISITOR))
+	return true
 
 
 ## 領取：金幣＋一封信（未讀 +1）。回傳 {gold, letter}；不能領回傳 {}
@@ -160,21 +174,23 @@ static func claim(store, date: String) -> Dictionary:
 	if not bool(st["done"]) or bool(st["claimed"]):
 		return {}
 	st["claimed"] = true
-	var v := String(today(store, date)["visitor"])
+	var t := today(store, date)
+	var v := String(t["visitor"])
 	var k := 0
 	for l in st["letters"]:
 		if String(l["v"]) == v:
 			k += 1
-	var letter := {"v": v, "k": k % 3, "date": date, "f": int(today(store, date)["fact"])}
+	var gold := reward_gold(t)
+	var letter := {"v": v, "k": k % 3, "date": date, "f": int(t["fact"]), "g": gold}
 	st["letters"].append(letter)
 	st["unread"] = int(st["unread"]) + 1
-	store.add_gold(REWARD_GOLD)
+	store.add_gold(gold)
 	# 每完成 7 次委託，訪客送一件手作禮物（稀有物品，可交易）
 	var gift := ""
 	if st["letters"].size() % 7 == 0:
 		gift = "carved_bird"
 		store.data["bag"][gift] = int(store.data["bag"].get(gift, 0)) + 1
-	return {"gold": REWARD_GOLD, "letter": letter, "gift": gift}
+	return {"gold": gold, "letter": letter, "gift": gift}
 
 
 static func letter_text(letter: Dictionary) -> String:

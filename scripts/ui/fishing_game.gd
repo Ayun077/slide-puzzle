@@ -135,6 +135,8 @@ func _finish(success: bool, why: String) -> void:
 		_msg.text = tr("釣到唱片「%s」！可以在小木屋的音樂盒播放") % tr(String(load("res://scripts/core/records.gd").find(String(r["record"]))["name"]))
 	else:
 		_msg.text = tr("釣到%s！+%d 金幣") % [tr(String(r["name"])), int(r["gold"])]
+		if bool(r.get("food", false)):
+			_msg.text += "\n" + tr("（也放進背包當食材了）")
 	_caught = String(r["id"])
 	# 拿到的東西：帶稀有度邊框的圖示（稀有家具、標本、魚）
 	var got := []

@@ -6,6 +6,7 @@ const Ui = preload("res://scripts/ui/ui.gd")
 const Exp = preload("res://scripts/core/expedition.gd")
 const Festivals = preload("res://scripts/core/festivals.gd")
 const Market = preload("res://scripts/core/market.gd")
+const Cooking = preload("res://scripts/core/cooking.gd")
 const CabinItems = preload("res://scripts/core/cabin_items.gd")
 const CabinView = preload("res://scripts/ui/cabin_view.gd")
 const APictures = preload("res://scripts/proto_a/a_pictures.gd")
@@ -550,9 +551,13 @@ func show_bag() -> void:
 	v.add_child(PageDeco.banner(tr("我的稀有物品"), "bag"))
 	var mine := []
 	var baits := []
+	var food := []
 	for id in st.data["bag"]:
 		if String(id).begins_with("bait_"):
 			baits.append(String(id))
+			continue
+		if Cooking.is_fish(String(id)) or Cooking.is_dish(String(id)):
+			food.append(String(id))
 			continue
 		mine.append([id, int(st.data["bag"][id])])
 	if not baits.is_empty():
@@ -586,6 +591,7 @@ func show_bag() -> void:
 		sb.pressed.connect(_sell.bind(String(e[0])))
 		row.add_child(sb)
 		v.add_child(PageDeco.paper(row))
+	_food_section(v, food)
 	# 2026-11-25：市集加上攤位的遮雨棚＋招牌
 	var stall := VBoxContainer.new()
 	stall.add_theme_constant_override("separation", 0)
@@ -609,6 +615,67 @@ func show_bag() -> void:
 	var note := Ui.label(tr("測試版：市集的掛賣是模擬的森林商人。正式版會和其他玩家交易（需要伺服器）。"), 18, Ui.DIM)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(note)
+
+
+## 食材・料理（2026-11-25）：釣到的魚、煮好的料理（不能交易，交給上門的訪客）＋營火食譜
+func _food_section(v: VBoxContainer, food: Array) -> void:
+	var st = SaveData.store
+	v.add_child(PageDeco.banner(tr("食材・料理"), "dish_skewer"))
+	var hint := Ui.label(tr("釣到的魚會放進來當食材，在營火邊煮成料理。魚和料理不能交易，訪客上門時可以交給牠。"), 18, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(hint)
+	if food.is_empty():
+		v.add_child(Ui.label(tr("還沒有食材。到小池塘釣魚吧！"), 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT))
+	else:
+		var frow := HFlowContainer.new()
+		frow.add_theme_constant_override("h_separation", 16)
+		frow.add_theme_constant_override("v_separation", 6)
+		for id in food:
+			var cell := HBoxContainer.new()
+			cell.add_theme_constant_override("separation", 4)
+			cell.add_child(_item_icon(id, 56))
+			cell.add_child(Ui.label("%s ×%d" % [tr(Market.name_of(id)), int(st.data["bag"][id])], 20, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+			frow.add_child(cell)
+		v.add_child(frow)
+	var fire: bool = Cooking.can_use(st)
+	if not fire:
+		var nl := Ui.label(tr("小木屋外面擺了營火，才能煮料理"), 20, Ui.ACCENT, HORIZONTAL_ALIGNMENT_LEFT)
+		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(nl)
+	for r in Cooking.RECIPES:
+		var id := String(r["id"])
+		var need := tr("%d 條魚") % int(r["fish"])
+		for mat in r["mat"]:
+			need += "＋%s ×%d" % [tr(Market.name_of(mat)), int(r["mat"][mat])]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		row.add_child(_item_icon(id, 64))
+		var nb := VBoxContainer.new()
+		nb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		nb.alignment = BoxContainer.ALIGNMENT_CENTER
+		nb.add_theme_constant_override("separation", 0)
+		nb.add_child(Ui.label(tr(String(r["name"])), 24, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+		var nl2 := Ui.label(need, 18, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
+		nl2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		nb.add_child(nl2)
+		row.add_child(nb)
+		var ok: bool = fire and Cooking.missing(st, id) == ""
+		var cb := Ui.button(tr("煮"), Vector2(120, 64), Ui.ACCENT if ok else Ui.PANEL)
+		cb.add_theme_font_size_override("font_size", 22)
+		cb.disabled = not ok
+		cb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		cb.pressed.connect(_cook.bind(id))
+		row.add_child(cb)
+		v.add_child(PageDeco.paper(row))
+
+
+func _cook(id: String) -> void:
+	if not Cooking.cook(SaveData.store, id):
+		return
+	SaveData.save_data()
+	Sfx.play("win")
+	show_bag()
+	Ui.toast(m, tr("煮好了「%s」！") % tr(Cooking.name_of(id)))
 
 
 ## 名稱＋稀有度（顏色同邊框）＋附註（賣家）

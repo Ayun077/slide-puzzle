@@ -121,13 +121,11 @@ func add_attempt(proto: String, level: int) -> void:
 	save_data()
 
 
-## 過關後通知訪客委託與季節通行證。ev = {proto: a/p/daily/night, stars, items_used, series}
-## 回傳 {visitor_done: 這次剛好完成委託, xp: 通行證經驗}
+## 過關後加季節通行證經驗。ev = {proto: a/p/daily/night, stars, items_used, series}
+## 回傳 {xp: 通行證經驗}（訪客委託 2026-11-25 改成「要東西」，不再看過關）
 func report_clear(ev: Dictionary) -> Dictionary:
-	var Visitors = load("res://scripts/core/visitors.gd")
 	var SP = load("res://scripts/core/season_pass.gd")
 	var d := today()
-	var vdone: bool = Visitors.report(store, d, ev)
 	var xp := 0
 	match String(ev.get("proto", "a")):
 		"daily":
@@ -140,11 +138,9 @@ func report_clear(ev: Dictionary) -> Dictionary:
 			xp = SP.XP_TOWER
 		_:
 			xp = SP.XP_STAR * int(ev.get("stars", 0))
-	if vdone:
-		xp += SP.XP_VISITOR
 	SP.add_xp(store, d, xp)
 	save_data()
-	return {"visitor_done": vdone, "xp": xp}
+	return {"xp": xp}
 
 
 func vibration_on() -> bool:

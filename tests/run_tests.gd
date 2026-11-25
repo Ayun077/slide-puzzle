@@ -58,7 +58,7 @@ func _init() -> void:
 	_run("金幣、小木屋、成就貼紙", _test_cabin_stickers)
 	_run("加裝新方塊後仍有解（每種都試）", _test_features)
 	_run("每日挑戰次數：同一關一天 3 次、換日恢復、廣告 +1", _test_daily_attempts)
-	_run("森林訪客委託：每天固定、完成、領信、換日", _test_visitors)
+	_run("森林訪客委託（要東西）、營火料理：每天固定、交東西、領信、換日", _test_visitors)
 	_run("季節與天氣、季節通行證", _test_seasons_pass)
 	_run("釣魚、營火夜晚關卡", _test_fishing_night)
 	_run("兌換碼、小屋分享代碼", _test_redeem_cabin_code)
@@ -1056,43 +1056,81 @@ func _test_scale() -> void:
 
 func _test_visitors() -> void:
 	const V = preload("res://scripts/core/visitors.gd")
+	const CK = preload("res://scripts/core/cooking.gd")
+	const F = preload("res://scripts/core/fishing.gd")
+	const MK = preload("res://scripts/core/market.gd")
 	var s := SaveStore.new()
+	s.data["cabin"] = []
 	var d := "2026-11-23"
 	var a := V.today(s, d)
 	check(a == V.today(s, d), "同一天的訪客與委託都一樣")
+	check(String(a["task"]) == "mat" and String(a["arg"]) == "resin" and int(a["need"]) == 2, "沒有小池塘、探險還沒走遠：只會要 2 個松脂")
 	var diff := false
 	for k in range(1, 10):
-		if V.today(s, "2026-12-%02d" % k) != a:
+		var s1 := SaveStore.new()
+		if V.today(s1, "2026-12-%02d" % k)["visitor"] != a["visitor"]:
 			diff = true
-	check(diff, "不同天會換訪客或委託")
-	for k in 40:
-		var t := V.today(s, "2027-01-%02d" % (k % 28 + 1))
+	check(diff, "不同天會換訪客")
+	# 有小池塘＋營火：會要魚、料理；探險還沒走遠時只要不需要遠方素材的料理
+	var kinds := {}
+	var only_near := true
+	for k in 80:
+		var sk := SaveStore.new()
+		sk.data["cabin"] = ["pond", "campfire"]
+		var t := V.today(sk, "2027-%02d-%02d" % [k / 28 + 1, k % 28 + 1])
+		kinds[String(t["task"])] = true
 		check(String(t["task"]) in V.TASKS and V.LETTERS.has(String(t["visitor"])), "委託與訪客都在名單裡")
-	# 依委託種類做出符合的事件
-	var t := V.today(s, d)
-	var ev := {"proto": "a", "stars": 3, "items_used": 0, "series": String(t["arg"])}
-	match String(t["task"]):
-		"push":
-			ev["proto"] = "p"
-		"daily":
-			ev["proto"] = "daily"
-	check(not bool(V.state(s, d)["done"]), "一開始還沒完成")
-	var done := false
-	for k in int(t["need"]):
-		done = V.report(s, d, ev)
-	check(done and bool(V.state(s, d)["done"]), "完成委託（%s）" % t["task"])
-	check(not V.report(s, d, ev), "完成後不會再完成一次")
+		if String(t["task"]) == "dish" and not String(t["arg"]) in ["dish_skewer", "dish_smoked"]:
+			only_near = false
+	check(kinds.size() == V.TASKS.size(), "四種委託（指定的魚、幾條魚、素材、料理）都會出現")
+	check(only_near, "探險還沒走遠：料理只會要烤魚串、松脂燻魚")
+	# 白天買了小池塘，已經接下的委託不會變
+	var s3 := SaveStore.new()
+	s3.data["cabin"] = []
+	var t0 := V.today(s3, d)
+	s3.data["cabin"].append("pond")
+	check(V.today(s3, d) == t0, "當天買了小池塘，委託不會換掉")
+	# 交東西
+	check(not V.deliver(s, d) and not V.can_deliver(s, d), "東西不夠交不出去")
+	s.data["bag"]["resin"] = 3
+	check(V.can_deliver(s, d) and V.deliver(s, d), "東西夠了：交給訪客")
+	check(int(s.data["bag"]["resin"]) == 1 and bool(V.state(s, d)["done"]), "交出 2 個松脂、委託完成")
+	check(not V.deliver(s, d), "完成後不會再交一次")
 	var g0 := s.gold()
 	var r := V.claim(s, d)
-	check(not r.is_empty() and s.gold() == g0 + V.REWARD_GOLD, "領謝禮：金幣")
+	check(not r.is_empty() and s.gold() == g0 + int(V.REWARD["mat"]) and int(r["letter"]["g"]) == int(V.REWARD["mat"]), "領謝禮：金幣")
 	check(s.data["visitors"]["letters"].size() == 1 and int(s.data["visitors"]["unread"]) == 1, "收到一封信、未讀 +1")
 	check(V.letter_text(r["letter"]) != "", "信有內容")
 	check(V.claim(s, d).is_empty(), "同一天只能領一次")
 	check(not bool(V.state(s, "2026-11-24")["done"]), "換日後是新的委託")
-	var bad := SaveStore.new()
-	check(not V.report(bad, d, {"proto": "custom", "stars": 0, "items_used": 5, "series": "zzz"}) or String(V.today(bad, d)["task"]) == "levels", "不符合的事件不算")
 	var s2 := SaveStore.new()
 	check(s2.from_json(s.to_json()) and s2.data["visitors"]["letters"].size() == 1, "信件會存檔")
+	# 營火料理
+	var c := SaveStore.new()
+	c.data["cabin"] = []
+	c.data["bag"]["carp"] = 1
+	c.data["bag"]["crucian"] = 2
+	check(not CK.cook(c, "dish_skewer"), "沒有營火不能煮")
+	c.data["cabin"].append("campfire")
+	check(CK.cook(c, "dish_skewer") and CK.count(c, "dish_skewer") == 1, "煮好一份烤魚串")
+	check(CK.count(c, "crucian") == 0 and CK.count(c, "carp") == 1 and not c.data["bag"].has("crucian"), "先用便宜的魚")
+	check(CK.missing(c, "dish_smoked") == "resin" and not CK.cook(c, "dish_smoked"), "少了松脂不能煮")
+	check(CK.missing(c, "dish_pie") == "fish", "魚不夠會說少了魚")
+	check(CK.give(c, "any_fish", 1) and CK.fish_count(c) == 0, "交出任何一條魚")
+	check(MK.name_of("dish_pie") == "柴烤魚派" and MK.name_of("crucian") == "鯽魚", "背包顯示料理、魚的名字")
+	# 釣到的食材魚放進背包；雜物不會
+	var fs := SaveStore.new()
+	var food := 0
+	var junk_in := false
+	for day in range(1, 15):
+		for k in F.PER_DAY:
+			var fr := F.cast(fs, "2026-10-%02d" % day, true)
+			if bool(fr.get("food", false)):
+				food += 1
+			if String(fr.get("id", "")) in ["minnow", "boot", "can"] and fs.data["bag"].has(String(fr["id"])):
+				junk_in = true
+	check(food > 0 and CK.fish_count(fs) == food, "釣到的魚放進背包當食材")
+	check(not junk_in, "小魚、舊長靴、空罐子不會放進背包")
 
 
 func _test_seasons_pass() -> void:
@@ -1360,7 +1398,7 @@ func _test_people_facts() -> void:
 	s.data["avatar"] = {"hat": "#3b7ddd"}
 	var d := CC.decode(CC.encode(s, "小屋"))
 	check(String(d["look"].get("hat", "")) == "#3b7ddd", "小屋代碼帶著人物外觀")
-	for k in 8:
+	for k in 70:
 		s.add_friend("朋友", CR.look_from(str(k)), "2026-11-23")
 	check(s.data["friends"].size() == s.FRIENDS_MAX, "朋友最多記 %d 位" % s.FRIENDS_MAX)
 	s.add_friend("朋友", CR.look_from("7"), "2026-11-24")

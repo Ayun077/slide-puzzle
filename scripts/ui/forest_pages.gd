@@ -8,6 +8,8 @@ const Products = preload("res://scripts/core/products.gd")
 const CabinItems = preload("res://scripts/core/cabin_items.gd")
 const CabinView = preload("res://scripts/ui/cabin_view.gd")
 const Visitors = preload("res://scripts/core/visitors.gd")
+const Cooking = preload("res://scripts/core/cooking.gd")
+const Market = preload("res://scripts/core/market.gd")
 const Seasons = preload("res://scripts/core/seasons.gd")
 const SeasonPass = preload("res://scripts/core/season_pass.gd")
 const Night = preload("res://scripts/core/night.gd")
@@ -193,25 +195,26 @@ func _fit_button(b: Button) -> void:
 
 # ---------- 訪客委託 ----------
 
+## 2026-11-25 開發者：「訪客委託改成要東西」：魚、探險素材、營火料理
 func task_text(t: Dictionary) -> String:
+	var arg := String(t["arg"])
+	var n := int(t["need"])
 	match String(t["task"]):
-		"series":
-			var nm := ""
-			for se in APictures.SERIES:
-				if se["id"] == t["arg"]:
-					nm = tr(String(se["name"]))
-			return tr("拆一張「%s」系列的圖（主線關卡）") % nm
-		"three_star":
-			return tr("拿到一次 3 星過關")
-		"no_items":
-			return tr("不用任何道具過一關")
-		"levels":
-			return tr("過 3 關（主線、推動模式、營火之夜都算）")
-		"push":
-			return tr("過一關推動模式")
-		"daily":
-			return tr("完成今天的每日挑戰")
+		"fish":
+			return tr("想要一條%s（到小池塘釣）") % tr(Market.name_of(arg))
+		"any_fish":
+			return tr("想要 %d 條魚，哪種都好（到小池塘釣）") % n
+		"mat":
+			return tr("想要%s ×%d（森林探險過關拿得到）") % [tr(Market.name_of(arg)), n]
+		"dish":
+			return tr("想吃一份「%s」（在背包用營火煮）") % tr(Cooking.name_of(arg))
 	return ""
+
+
+## 委託要的東西手上有幾個
+func _task_have(t: Dictionary) -> int:
+	var arg := String(t["arg"])
+	return Cooking.fish_count(SaveData.store) if arg == "any_fish" else Cooking.count(SaveData.store, arg)
 
 
 func show_visitor() -> void:
@@ -225,17 +228,28 @@ func show_visitor() -> void:
 	cv.custom_minimum_size = Vector2(300, 170)
 	extra.add_child(cv)
 	var body := tr("「你知道嗎？」") + tr(Visitors.fact_text(int(t["fact"]))) + "\n\n" + tr("「可以幫我一個忙嗎？」") + "\n" + task_text(t)
-	body += "\n" + tr("進度 %d / %d") % [mini(int(vs["progress"]), int(t["need"])), int(t["need"])]
-	body += "\n" + tr("謝禮：%d 金幣＋一封信＋通行證經驗 %d") % [Visitors.REWARD_GOLD, SeasonPass.XP_VISITOR]
+	if not bool(vs["done"]):
+		body += "\n" + tr("你有 %d / %d") % [mini(_task_have(t), int(t["need"])), int(t["need"])]
+	body += "\n" + tr("謝禮：%d 金幣＋一封信＋通行證經驗 %d") % [Visitors.reward_gold(t), SeasonPass.XP_VISITOR]
 	var btns := []
 	if bool(vs["done"]) and not bool(vs["claimed"]):
 		btns.append([tr("收下謝禮"), _claim_visitor, Ui.ACCENT])
 	elif bool(vs["claimed"]):
 		body += "\n" + tr("今天的委託完成了，明天會有新的訪客")
+	elif Visitors.can_deliver(st, today()):
+		btns.append([tr("交給牠"), _deliver_visitor, Ui.ACCENT])
+	else:
+		btns.append([tr("背包"), func(): _close(); m.adventure.show_bag()])
 	btns.append([tr("信箱"), func(): _close(); show_mailbox()])
 	btns.append([tr("關閉"), _close])
 	_close()
 	_dlg = Ui.overlay(m, tr(String(t["name"])), body, Ui.ACCENT, btns, extra)
+
+
+func _deliver_visitor() -> void:
+	if not Visitors.deliver(SaveData.store, today()):
+		return
+	_claim_visitor()
 
 
 func _claim_visitor() -> void:
@@ -263,7 +277,7 @@ func _show_letter(letter: Dictionary, fresh: bool, on_close: Callable = Callable
 		fact = "\n\n" + tr("附記：") + tr(Visitors.fact_text(int(letter["f"])))
 	var body := tr(Visitors.letter_text(letter)) + fact + "\n\n" + tr("—— %s　%s") % [tr(Visitors.visitor_name(String(letter["v"]))), String(letter["date"])]
 	if fresh:
-		body += "\n" + tr("+%d 金幣") % Visitors.REWARD_GOLD
+		body += "\n" + tr("+%d 金幣") % int(letter.get("g", Visitors.REWARD_GOLD))
 	_close()
 	var close_cb := func() -> void:
 		_close()

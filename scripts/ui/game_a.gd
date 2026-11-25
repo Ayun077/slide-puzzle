@@ -1328,8 +1328,6 @@ var _report := {}
 ## 過關後的委託／通行證訊息
 func _report_text() -> String:
 	var out := ""
-	if bool(_report.get("visitor_done", false)):
-		out += "\n" + tr("訪客的委託完成了！回小屋領謝禮")
 	if int(_report.get("xp", 0)) > 0:
 		out += "\n" + tr("通行證經驗 +%d") % int(_report["xp"])
 	return out

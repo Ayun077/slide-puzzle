@@ -411,8 +411,8 @@ func load_from(path: String) -> bool:
 	return from_json(FileAccess.get_file_as_string(path))
 
 
-## 拜訪了朋友的小屋：記下來（同一位朋友更新日期），最多留 6 位，之後他們會在主頁門口走動
-const FRIENDS_MAX := 6
+## 拜訪了朋友的小屋：記下來（同一位朋友更新日期），最多留 60 位（2026-11-25 開發者），之後他們會在主頁門口走動
+const FRIENDS_MAX := 60
 
 
 ## code：朋友的小屋代碼（好友頁可以再去拜訪；留言板來的人沒有代碼，傳 ""，舊紀錄也沒有）

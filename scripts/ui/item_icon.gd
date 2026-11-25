@@ -10,7 +10,8 @@ const FISH_COL := {"minnow": "#a0a8b3", "salmon": "#f08a6a", "trout": "#8dbf5a",
 	"sakura_trout": "#f2a7c3", "ayu": "#b8b07a", "bass": "#9aa88a", "smelt": "#cfd8e0"}
 const DRAWN := ["resin", "spruce", "edelweiss", "star_sand", "specimen_goldfish", "specimen_salmon", "carved_bird",
 	"bait_common", "bait_rare", "bait_gold", "minnow", "trout", "carp", "goldfish", "salmon", "boot", "sound",
-	"crucian", "shrimp", "can", "crab", "catfish", "koi", "sakura_trout", "ayu", "bass", "smelt"]
+	"crucian", "shrimp", "can", "crab", "catfish", "koi", "sakura_trout", "ayu", "bass", "smelt",
+	"dish_skewer", "dish_smoked", "dish_soup", "dish_pie"]
 
 ## 稀有度的邊框顏色：一般（木色）、稀有（藍）、珍貴（紫）、傳說（金）
 const RARITY_COL := [Color("#c9b593"), Color("#4f8fd6"), Color("#9b6bd6"), Color("#e8a72c")]
@@ -191,6 +192,31 @@ func _draw() -> void:
 			pts.append(pts[0])
 			draw_polyline(pts, line, 2.0, true)
 			draw_line(c + Vector2(-u * 0.14, -u * 0.26), c + Vector2(u * 0.1, -u * 0.26), _col("#8f6240"), u * 0.05, true)
+		"dish_skewer":  # 烤魚串：竹籤串兩條魚
+			draw_line(c + Vector2(0, -u * 0.42), c + Vector2(0, u * 0.42), _col("#c9a46b"), u * 0.05, true)
+			_fish(c + Vector2(0, -u * 0.16), u * 0.5, "#d9a05a", line)
+			_fish(c + Vector2(u * 0.04, u * 0.16), u * 0.5, "#d9a05a", line)
+		"dish_smoked":  # 松脂燻魚：木板上的琥珀色魚＋一縷煙
+			draw_rect(Rect2(c + Vector2(-u * 0.42, u * 0.12), Vector2(u * 0.84, u * 0.16)), _col("#b07a45"))
+			_fish(c + Vector2(0, -u * 0.02), u * 0.62, "#d98a2c", line)
+			draw_arc(c + Vector2(u * 0.12, -u * 0.3), u * 0.08, PI * 0.5, PI * 1.5, 8, Color(0.85, 0.83, 0.8, 0.9), 2.0, true)
+		"dish_soup":  # 雪絨花魚湯：碗＋湯＋小白花
+			var bowl := PackedVector2Array()
+			for k in 13:
+				var a := PI * k / 12.0
+				bowl.append(c + Vector2(cos(a) * u * 0.38, sin(a) * u * 0.32))
+			AADraw.poly(self, bowl, _col("#e9dcc4"))
+			draw_line(c + Vector2(-u * 0.36, 0), c + Vector2(u * 0.36, 0), _col("#f2c46a"), u * 0.06, true)
+			for k in 6:
+				var a := TAU * k / 6.0
+				draw_circle(c + Vector2(cos(a), sin(a)) * u * 0.08 + Vector2(0, -u * 0.12), u * 0.05, _col("#fbfaf2"), true, -1.0, true)
+			draw_circle(c + Vector2(0, -u * 0.12), u * 0.04, _col("#f2c94c"), true, -1.0, true)
+		"dish_pie":  # 柴烤魚派：格子派皮
+			draw_circle(c + Vector2(0, u * 0.05), u * 0.38, _col("#b8782e"), true, -1.0, true)
+			draw_circle(c + Vector2(0, u * 0.05), u * 0.3, _col("#f2c46a"), true, -1.0, true)
+			for k in range(-2, 3):
+				draw_line(c + Vector2(k * u * 0.1, -u * 0.2), c + Vector2(k * u * 0.1, u * 0.3), _col("#d99a3c"), 2.0, true)
+				draw_line(c + Vector2(-u * 0.25, u * 0.05 + k * u * 0.1), c + Vector2(u * 0.25, u * 0.05 + k * u * 0.1), _col("#d99a3c"), 2.0, true)
 		"sound":  # 音符
 			var col := _col("#e07ba0")
 			draw_line(c + Vector2(-u * 0.08, u * 0.2), c + Vector2(-u * 0.08, -u * 0.3), col, u * 0.06, true)
