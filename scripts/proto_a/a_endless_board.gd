@@ -155,12 +155,12 @@ func tap(i: int) -> Dictionary:
 			_gap += 1
 			if _gap > COMBO_GAP:
 				combo = 0
-	if state == State.WON:
+	if state == State.WON and buffer.is_empty():
 		state = State.PLAYING  # 清空不算結束：獎勵分數，馬上再掉一排
 		score += 50 * mul
 		res["board_clear"] = true
 		since = interval()
-	elif state == State.LOST and lose_reason == "leftover":
+	elif state == State.WON or (state == State.LOST and lose_reason == "leftover"):
 		state = State.PLAYING  # 盤面空了但暫存區還有方塊：不加分，馬上再掉一排接著玩
 		lose_reason = ""
 		res["refill"] = true  # 盤面空了一定要補，狂熱時間也一樣

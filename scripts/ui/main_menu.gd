@@ -1508,7 +1508,7 @@ func _map_node(lv: int) -> Control:
 	b.custom_minimum_size = Vector2(NODE, NODE)
 	b.size = Vector2(NODE, NODE)
 	var face := Color("#eaf5e2") if done else Ui.PANEL
-	# 完美過關（沒撞牆、沒用道具）：金色圓牌（2026-11-25）
+	# 完美過關（暫存區也消光）：金色圓牌（2026-11-25）
 	var perfect := done and SaveData.store.is_perfect(_map_mode, lv)
 	if perfect:
 		face = Color("#fff0b8")

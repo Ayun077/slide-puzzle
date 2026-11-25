@@ -1,12 +1,16 @@
 extends RefCounted
 ## 家具回饋解謎（2026-11-25 開發者選的玩法調整，輕量版）：小木屋擺了某些家具，主線關卡就有一點小幫助。
-## 只有三件、每關各一次、效果小，避免經營太強把解謎變簡單。每日挑戰（排行公平）、無限模式、森林探險（有自己的遺物）不套用。
-## 用到加成仍算「用了幫助」：免費提示／撤銷算用了道具，掛鐘擋下的撞牆也算撞牆，所以不會因此拿到完美過關。
+## 2026-11-25 開發者：只限「難以入手的稀有家具」——只能釣到的家具、季節祭典限定家具（祭典過了就拿不到，只能在市集交易）。
+## 每種效果每關最多一次（擁有好幾件同效果的家具不會疊加），避免經營太強把解謎變簡單。
+## 每日挑戰（排行公平）、無限模式、森林探險（有自己的遺物）不套用。
 
 const PERKS := {
-	"bookshelf": {"free": "hint", "desc": "每關第一次提示免費"},
-	"fireplace": {"free": "undo", "desc": "每關第一次撤銷免費"},
-	"clock": {"guard": true, "desc": "每關第一次撞牆不扣愛心"},
+	"bottle": {"free": "hint", "desc": "每關第一次提示免費"},
+	"fest_snowglobe": {"free": "hint", "desc": "每關第一次提示免費"},
+	"fish_trophy": {"free": "undo", "desc": "每關第一次撤銷免費"},
+	"fest_harvest_basket": {"free": "undo", "desc": "每關第一次撤銷免費"},
+	"anchor": {"guard": true, "desc": "每關第一次撞牆不扣愛心"},
+	"fest_scarecrow": {"guard": true, "desc": "每關第一次撞牆不扣愛心"},
 }
 
 
@@ -19,7 +23,7 @@ static func active(store) -> Dictionary:
 			continue
 		var p: Dictionary = PERKS[id]
 		if p.has("free"):
-			out[String(p["free"])] = int(out[String(p["free"])]) + 1
+			out[String(p["free"])] = 1  # 同效果不疊加
 		if bool(p.get("guard", false)):
 			out["guard"] = true
 		out["names"].append(String(items.find(id).get("name", id)))

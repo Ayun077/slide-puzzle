@@ -69,7 +69,7 @@ var is_fest := false   # 季節祭典（Session.festival）
 var is_endless := false  # 無限模式（Session.endless，2026-11-24）
 var eboard: EndlessBoard
 var _slingshot := false  # 森林探險遺物「彈弓」：這一關第一次撞牆不扣愛心（還沒用掉）
-var _clock_guard := false  # 這一關的「第一次撞牆不扣愛心」來自小木屋的咕咕掛鐘（不是探險彈弓）
+var _clock_guard := false  # 這一關的「第一次撞牆不扣愛心」來自小木屋的稀有家具（不是探險彈弓）
 var _boss := {}          # 章末頭目（chapter_boss.gd；2026-11-25）
 var _boss_box: Control
 var _boss_hp := -1
@@ -349,7 +349,7 @@ func start() -> void:
 		board.load_level(level)
 	_max_hearts = ABoard.MAX_HEARTS
 	var ins := Ui.safe_insets(self)
-	var board_top := _top + 200
+	var board_top := _top + 200 + (BOSS_ROW_H if _boss_box else 0.0)
 	var buf_h := SLOT_MAX + 90
 	var avail := Vector2(_vp.x - 60, _vp.y - board_top - buf_h - TOOLS_H - 40 - ins.y)
 	view.setup(board, avail, palette)
@@ -532,39 +532,47 @@ func _refresh_info_only() -> void:
 
 
 ## 章末頭目的血條：右上角（愛心右邊），頭目頭像＋名字＋像素血條（剩下的方塊 = 頭目的血）
+## 頭目關多一排（2026-11-25 開發者：頭像再放大）：盤面上方左邊站著大大的頭目，右邊是名字和一條長血條。
+## 這一排佔 BOSS_ROW_H，盤面往下移、自動縮小一點。
+const BOSS_ROW_H := 84.0
+
+
 func _build_boss_box() -> void:
 	_boss_box = Control.new()
 	_boss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_boss_box.position = Vector2(_vp.x - 24 - 214, _top + 92)
-	_boss_box.size = Vector2(214, 56)
+	_boss_box.position = Vector2(30, _top + 188)
+	_boss_box.size = Vector2(_vp.x - 60, BOSS_ROW_H - 8)
 	_boss_box.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_boss_box.draw.connect(_draw_boss_box)
 	add_child(_boss_box)
 	var cv: Control = load("res://scripts/ui/critter_view.gd").new()
 	cv.kind = String(_boss["kind"])
 	cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cv.position = Vector2(_boss_box.size.x - 60, -34)
-	cv.size = Vector2(90, 90)
+	cv.size = Vector2(150, 150)
+	cv.position = Vector2(-14, _boss_box.size.y - 150 * 0.94)  # 腳踩在這一排的底線
 	cv.name = "BossFace"
 	_boss_box.add_child(cv)
-	_boss_box.set_process(true)
 
 
 func _draw_boss_box() -> void:
 	var total := maxi(1, board.block_count())
 	var hp := board.remaining() if board.state != ABoard.State.WON else 0
 	var u := 3.0
-	var w := _boss_box.size.x - 66.0
-	var f := Ui.font_at(_boss_box, 18)
-	_boss_box.draw_string(f, Vector2(0, 20), tr(String(_boss["name"])), HORIZONTAL_ALIGNMENT_LEFT, w, Ui.body_fs(16), Ui.DANGER.darkened(0.2))
-	var r := Rect2(0, 28, w, 7 * u)
+	var x0 := 132.0
+	var w := _boss_box.size.x - x0
+	var f := Ui.font_at(_boss_box, 20)
+	var fs := Ui.body_fs(20)
+	_boss_box.draw_string(f, Vector2(x0, 26), tr(String(_boss["name"])), HORIZONTAL_ALIGNMENT_LEFT, w - 90, fs, Ui.DANGER.darkened(0.2))
+	_boss_box.draw_string(f, Vector2(x0, 26), "%d / %d" % [hp, total], HORIZONTAL_ALIGNMENT_RIGHT, w, fs, Ui.DIM)
+	var r := Rect2(x0, 38, w, 10 * u)
 	_boss_box.draw_rect(r, PixelUi.INK)
 	var inner := r.grow(-u)
 	_boss_box.draw_rect(inner, Color("#efe2c8"))
-	var fill := inner.size.x * float(hp) / float(total)
+	var fill := floorf(inner.size.x * float(hp) / float(total) / u) * u
 	if fill > 0.0:
 		_boss_box.draw_rect(Rect2(inner.position, Vector2(fill, inner.size.y)), Color("#e5484d"))
-		_boss_box.draw_rect(Rect2(inner.position, Vector2(fill, u)), Color("#f28a8d"))
+		_boss_box.draw_rect(Rect2(inner.position, Vector2(fill, u * 2)), Color("#f28a8d"))
+		_boss_box.draw_rect(Rect2(inner.position + Vector2(0, inner.size.y - u), Vector2(fill, u)), Color("#b8343a"))
 	# 剛被打到：白光閃一下
 	if _boss_hit > 0.0:
 		_boss_box.draw_rect(inner, Color(1, 1, 1, _boss_hit * 1.6))
@@ -587,7 +595,7 @@ func _tick_boss(delta: float) -> void:
 	_boss_hit = maxf(0.0, _boss_hit - delta)
 	var face: Control = _boss_box.get_node_or_null("BossFace")
 	if face:
-		face.position.x = _boss_box.size.x - 60 + sin(_boss_hit * 60.0) * 6.0 * (_boss_hit / 0.3)
+		face.position.x = -14 + sin(_boss_hit * 60.0) * 8.0 * (_boss_hit / 0.3)
 	_boss_box.queue_redraw()
 
 
@@ -642,7 +650,7 @@ func _on_tap(i: int) -> void:
 				if board.state == ABoard.State.LOST and board.lose_reason == "hearts":
 					board.state = ABoard.State.PLAYING
 					board.lose_reason = ""
-				Ui.toast(self, tr("咕咕掛鐘提醒了你，愛心沒有少") if _clock_guard else tr("彈弓擋下了這一下，愛心沒有少"), 1.4)
+				Ui.toast(self, tr("小木屋的稀有家具保護了你，愛心沒有少") if _clock_guard else tr("彈弓擋下了這一下，愛心沒有少"), 1.4)
 			await _anim_bump(int(res["block"]), int(res["blocker"]))
 		"exit":
 			Sfx.play_slide()
@@ -873,14 +881,41 @@ func _anim_exit(res: Dictionary) -> void:
 	else:
 		var sr := _slot_rect(int(res["slot"]))
 		end_r = Rect2(_buffer_ctrl.position + sr.position + Vector2(8, 8), sr.size - Vector2(16, 16))
-	_fly = {"rect": start_r, "color": int(res["color"]), "dir": exit_dir, "rainbow": bool(res.get("rainbow", false))}
+	_fly = {"rect": start_r, "color": int(res["color"]), "dir": exit_dir, "rainbow": bool(res.get("rainbow", false)), "trail": Vector2.ZERO}
 	view.queue_redraw()
 	var slide_t := 0.06 + start_r.position.distance_to(out_r.position) / 3200.0
 	var tw := create_tween()
 	tw.tween_method(func(v: float): _set_fly(start_r, out_r, v), 0.0, 1.0, slide_t)
-	tw.tween_method(func(v: float): _set_fly(out_r, end_r, v), 0.0, 1.0, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if bool(res.get("rainbow", false)) or exit_dir == 2:
+		# 往下的方塊本來就朝著暫存區：直接落進去
+		tw.tween_method(func(v: float): _set_fly(out_r, end_r, v), 0.0, 1.0, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	else:
+		# 2026-11-25（開發者：往四個方向飛出，最後卻都往下飛）：照自己的方向一路飛出畫面，
+		# 再從同一側回到暫存區——往左的從左邊滑進來、往右的從右邊、往上的從暫存區上方落下來
+		var off_r := out_r
+		var screen := Rect2(Vector2.ZERO, _vp).grow(start_r.size.x)
+		while screen.intersects(off_r):
+			off_r.position += d * view.cell * 0.5
+		var entry := end_r
+		match exit_dir:
+			3:
+				entry.position.x = -end_r.size.x * 1.2
+			1:
+				entry.position.x = _vp.x + end_r.size.x * 0.2
+			_:
+				entry.position.y = end_r.position.y - 150.0
+		tw.tween_callback(func(): _fly["trail"] = d)
+		tw.tween_method(func(v: float): _set_fly(out_r, off_r, v), 0.0, 1.0, 0.05 + out_r.position.distance_to(off_r.position) / 4200.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_callback(func():
+			_fly["trail"] = (end_r.position - entry.position).normalized()
+			_fly_ctrl.modulate.a = 0.0 if exit_dir == 0 else 1.0)
+		tw.tween_method(func(v: float):
+			_set_fly(entry, end_r, v)
+			if exit_dir == 0:
+				_fly_ctrl.modulate.a = minf(1.0, v * 2.5), 0.0, 1.0, 0.17).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	view.queue_redraw()
 	await tw.finished
+	_fly_ctrl.modulate.a = 1.0
 	if bool(res.get("rainbow", false)):
 		for c in [Color("#e8735a"), Color("#f5c84c"), Color("#8dbf5a"), Color("#6baed6"), Color("#8e7cc3")]:
 			fx.burst(out_r.get_center(), c, 5, 380.0)
@@ -949,6 +984,13 @@ func _draw_fly() -> void:
 	if _fly.is_empty():
 		return
 	var rb := bool(_fly.get("rainbow", false))
+	# 飛行中的殘影（兩道淡淡的色塊拖在後面）
+	var tr_dir: Vector2 = _fly.get("trail", Vector2.ZERO)
+	if tr_dir != Vector2.ZERO and not rb:
+		var fr: Rect2 = _fly["rect"]
+		for k in [2, 1]:
+			var ghost := Rect2(fr.position - tr_dir * fr.size.x * 0.45 * k, fr.size).grow(-fr.size.x * 0.08 * k)
+			_fly_ctrl.draw_rect(ghost, Color(_col(int(_fly["color"])), 0.35 / k))
 	ABoardView.draw_block(_fly_ctrl, _fly["rect"], Color("#fffaf0") if rb else _col(int(_fly["color"])), int(_fly["dir"]))
 	if rb and load("res://scripts/ui/pixel_ui.gd").on():
 		load("res://scripts/ui/pixel_board.gd").draw_rainbow(_fly_ctrl, _fly["rect"])
@@ -1003,8 +1045,8 @@ func _check_end() -> void:
 		var score := Scoring.score(stars, _elapsed())
 		var new_best := false
 		var btns := []
-		# 完美過關（2026-11-25）：一次都沒撞牆、沒用任何道具。選關地圖上變金色圓牌
-		var perfect := not is_custom and not is_push and board.bumps == 0 and _items_used == 0
+		# 完美過關（2026-11-25 第二版，開發者定義）：盤面清空時暫存區也消光。選關地圖上變金色圓牌
+		var perfect := not is_custom and board.perfect()
 		var first_perfect := false
 		var boss_bonus := 0  # 第一次打倒章末頭目的額外金幣
 		if is_custom:
@@ -1052,6 +1094,7 @@ func _check_end() -> void:
 		var extra := VBoxContainer.new()
 		extra.add_theme_constant_override("separation", 14)
 		if pic:
+			pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER  # 下面文字變寬時畫框不要跟著拉長
 			extra.add_child(pic)
 		var sc := CenterContainer.new()
 		sc.add_child(star_row)
@@ -1066,9 +1109,10 @@ func _check_end() -> void:
 			pl.pivot_offset = Vector2(300, 16)
 			pl.scale = Vector2(0.6, 0.6)
 			pt.tween_property(pl, "scale", Vector2.ONE, 0.35).set_delay(1.0).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		elif not is_custom and not is_push:
-			var hl := Ui.label(tr("下次不撞牆、不用道具過關，就是完美過關！"), 18, Ui.DIM)
+		elif not is_custom:
+			var hl := Ui.label(tr("暫存區還剩 %d 塊・下次全部消光就是完美過關！") % board.buffer.size(), 18, Ui.DIM)
 			hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			hl.custom_minimum_size.x = 480
 			extra.add_child(hl)
 		var body := tr("%s 分") % Scoring.comma(score)
 		if not is_custom:
@@ -1242,7 +1286,7 @@ func _spend(item: String) -> bool:
 	return SaveData.use_item(item)
 
 
-## 小木屋家具的加成（cabin_perks.gd，2026-11-25）：書櫃＝免費提示、壁爐＝免費撤銷、掛鐘＝第一次撞牆不扣愛心
+## 小木屋稀有家具的加成（cabin_perks.gd，2026-11-25）：免費提示、免費撤銷、第一次撞牆不扣愛心
 func _apply_cabin_perks() -> void:
 	var pk := CabinPerks.active(SaveData.store)
 	_free = {"hint": int(pk["hint"]), "undo": int(pk["undo"])}

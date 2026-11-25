@@ -319,12 +319,9 @@ func tap(i: int) -> Dictionary:
 				falls.append([k, old_pos[k], pos[k]])
 		res["falls"] = falls
 	if alive == 0:
-		# 2026-11-25：盤面清空、暫存區也要消光才算過關；暫存區還剩方塊就沒有下一步了 → 失敗
-		if buffer.is_empty():
-			state = State.WON
-		else:
-			state = State.LOST
-			lose_reason = "leftover"
+		# 2026-11-25（第二版，開發者：有變色方塊時很難把暫存區消完）：盤面清空就過關；
+		# 暫存區也消光 = 完美過關（perfect()）。解題器、關卡生成仍以「消光」為目標，提示會帶向完美過關
+		state = State.WON
 		return res
 	var bomb := exploded()
 	if bomb >= 0:
@@ -335,6 +332,11 @@ func tap(i: int) -> Dictionary:
 		state = State.LOST
 		lose_reason = "buffer"
 	return res
+
+
+## 完美過關：盤面清空時暫存區也消光了
+func perfect() -> bool:
+	return state == State.WON and buffer.is_empty()
 
 
 ## 一塊滑出：移出盤面、放進暫存區、檢查消除（buffer_before = 放進去之後、消除之前）

@@ -51,7 +51,7 @@ static func defaults() -> Dictionary:
 		"friends": [],                                                                 # 拜訪過的朋友 [{name, look, date}]（最多 6 位）
 		"ads": {"count": 0},                                                           # 插頁廣告計數（ad_rules.gd）
 		"found": [],                                                                   # 物品圖鑑：拿過的背包物品與家具 id（賣掉仍算收集過）
-		"perfect": [],                                                                 # 完美過關（沒撞牆、沒用道具）的關卡 "a:12"（2026-11-25）
+		"perfect": [],                                                                 # 完美過關（盤面清空時暫存區也消光）的關卡 "a:12"（2026-11-25）
 	}
 
 
@@ -92,7 +92,7 @@ func add_attempt(proto: String, level: int, today: String, n: int = 1) -> void:
 	a["bonus"][key] = int(a["bonus"].get(key, 0)) + n
 
 
-## 完美過關：一次都沒撞牆、沒用任何道具（撤銷、提示、暫存區 +1）就過關。關卡卡片上的金框、過關畫面的標記
+## 完美過關：盤面清空時暫存區也消光（2026-11-25 第二版；暫存區剩方塊也算過關，但不是完美）。選關地圖的金色圓牌、過關畫面的標記
 func is_perfect(proto: String, level: int) -> bool:
 	return ("%s:%d" % [proto, level]) in data["perfect"]
 

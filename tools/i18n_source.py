@@ -1330,7 +1330,7 @@ T = {
     # 2026-11-25 玩法調整：完美過關、章末頭目、家具加成、詛咒遺物
     "★ 完美過關 ★": ("★ Perfect Clear ★", "★ パーフェクト ★", "★ Perfecto ★"),
     "第一次！": ("First time!", "初めて！", "¡Primera vez!"),
-    "下次不撞牆、不用道具過關，就是完美過關！": ("Clear without bumping or using items for a Perfect Clear!", "ぶつけず、アイテムなしでクリアすればパーフェクト！", "¡Supéralo sin chocar ni usar objetos para un Perfecto!"),
+    "暫存區還剩 %d 塊・下次全部消光就是完美過關！": ("%d left in the tray — clear them all next time for a Perfect Clear!", "トレイに %d 個残った・次は全部消せばパーフェクト！", "Quedan %d en la bandeja: ¡vacíala la próxima vez para un Perfecto!"),
     "頭目　%s": ("Boss: %s", "ボス　%s", "Jefe: %s"),
     "頭目登場！%s：「%s」": ('Boss appears! %s: "%s"',"ボス登場！%s：「%s」", "¡Aparece el jefe! %s: «%s»"),
     "打倒第 %d 章頭目：+%d 金幣": ("Chapter %d boss defeated: +%d coins", "第 %d 章のボスを倒した：+%d コイン", "Jefe del capítulo %d derrotado: +%d monedas"),
@@ -1348,7 +1348,7 @@ T = {
     "山頂的方塊，比石頭還硬！": ("Summit blocks are harder than rock!", "山頂のブロックは石より硬いぞ！", "¡Los bloques de la cumbre son más duros que la roca!"),
     "兔船長": ("Captain Bunny", "うさぎ船長", "Capitana Coneja"),
     "碼頭的最後一箱貨，看你拆不拆得完！": ("The last crate on the pier — let's see you clear it!", "港の最後の積み荷、崩せるかな？", "La última caja del muelle: ¡a ver si la deshaces!"),
-    "咕咕掛鐘提醒了你，愛心沒有少": ("The cuckoo clock warned you — no heart lost", "鳩時計が教えてくれた、ハートは減らない", "El reloj de cuco te avisó: no pierdes corazón"),
+    "小木屋的稀有家具保護了你，愛心沒有少": ("Your rare cabin furniture protected you — no heart lost", "小屋のレア家具が守ってくれた、ハートは減らない", "Tu mueble raro de la cabaña te protegió: no pierdes corazón"),
     "解謎加成：%s": ("Puzzle bonus: %s", "パズル特典：%s", "Bono de puzle: %s"),
     "每關第一次提示免費": ("First hint each level is free", "各ステージ最初のヒントが無料", "La primera pista de cada nivel es gratis"),
     "每關第一次撤銷免費": ("First undo each level is free", "各ステージ最初の戻すが無料", "El primer deshacer de cada nivel es gratis"),

@@ -45,7 +45,7 @@ static func rank(b: PushBoard, i: int) -> int:
 
 func _dfs(b: PushBoard) -> bool:
 	if b.state == ABoard.State.WON:
-		return true
+		return b.buffer.is_empty()  # 解題器以完美過關（暫存區消光）為目標
 	if b.state != ABoard.State.PLAYING or b.taps >= _max_taps:
 		return false
 	# 剩下的步數連「每步出一塊」都不夠 → 剪枝
@@ -103,6 +103,6 @@ static func win_rate(level: Dictionary, runs: int, seed_value: int, greedy: bool
 					best.append(i)
 			b.tap(best[rng.randi_range(0, best.size() - 1)])
 			b.history.clear()
-		if b.state == ABoard.State.WON:
+		if b.perfect():
 			wins += 1
 	return float(wins) / runs

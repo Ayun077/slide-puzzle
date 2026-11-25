@@ -140,11 +140,8 @@ func tap(i: int) -> Dictionary:
 			buffer.remove_at(cs[k])
 		res["cleared"] = not cs.is_empty()
 		res["cleared_slots"] = cs
-	if alive == 0 and buffer.is_empty():
-		state = State.WON
-	elif alive == 0:
-		state = State.LOST  # 2026-11-25：暫存區也要消光才算過關
-		lose_reason = "leftover"
+	if alive == 0:
+		state = State.WON  # 2026-11-25 第二版：盤面清空就過關，暫存區也消光 = 完美過關
 	elif buffer.size() >= capacity:
 		state = State.LOST
 		lose_reason = "buffer"

@@ -1876,19 +1876,19 @@ func _test_endless() -> void:
 
 
 func _test_rules_1125() -> void:
-	# 盤面清空但暫存區還有方塊 → 失敗（leftover）；兩邊都空才過關
+	# 2026-11-25 第二版：盤面清空但暫存區還有方塊 → 一樣過關（不是完美）；兩邊都空 = 完美過關
 	var a := ABoard.new()
 	a.load_level({"width": 3, "height": 1, "colors": 2, "blocks": [[0, 0, 0, 3], [1, 0, 1, 0], [2, 0, 0, 1]]})
 	a.tap(0)
 	a.tap(1)
 	a.tap(2)
-	check(a.alive == 0 and a.state == ABoard.State.LOST and a.lose_reason == "leftover", "方塊都滑出去但暫存區還有方塊 → 失敗")
+	check(a.alive == 0 and a.state == ABoard.State.WON and not a.perfect(), "方塊都滑出去、暫存區還有方塊 → 過關但不是完美")
 	var w := ABoard.new()
 	w.load_level({"width": 3, "height": 1, "colors": 1, "blocks": [[0, 0, 0, 3], [1, 0, 0, 0], [2, 0, 0, 1]]})
 	w.tap(0)
 	w.tap(1)
 	w.tap(2)
-	check(w.state == ABoard.State.WON and w.buffer.is_empty(), "方塊和暫存區都清空才過關")
+	check(w.state == ABoard.State.WON and w.perfect(), "方塊和暫存區都清空 → 完美過關")
 	var sv := ASolver.new()
 	sv.setup({"width": 3, "height": 1, "colors": 2, "blocks": [[0, 0, 0, 3], [1, 0, 1, 0], [2, 0, 0, 1]]})
 	check(not sv.solve(10000)["solvable"], "解題器：暫存區消不完的關卡判定無解")
@@ -2066,9 +2066,18 @@ func _test_play_1125() -> void:
 	var c := SaveStore.new()
 	var none := CP.active(c)
 	check(int(none["hint"]) == 0 and int(none["undo"]) == 0 and not bool(none["guard"]), "沒有家具就沒有加成")
-	c.data["cabin"].append_array(["bookshelf", "fireplace", "clock"])
+	c.data["cabin"].append_array(["bookshelf", "fireplace", "clock", "musicbox"])
+	var common := CP.active(c)
+	check(int(common["hint"]) == 0 and int(common["undo"]) == 0 and not bool(common["guard"]), "一般家具（書櫃、壁爐…）沒有加成")
+	c.data["cabin"].append_array(["bottle", "fest_snowglobe", "fish_trophy", "anchor"])
 	var all := CP.active(c)
-	check(int(all["hint"]) == 1 and int(all["undo"]) == 1 and bool(all["guard"]) and all["names"].size() == 3, "書櫃提示、壁爐撤銷、掛鐘擋撞牆")
+	check(int(all["hint"]) == 1 and int(all["undo"]) == 1 and bool(all["guard"]) and all["names"].size() == 4, "稀有家具：瓶中信提示、金魚擺飾撤銷、船錨擋撞牆，同效果不疊加")
+	var CI0 = load("res://scripts/core/cabin_items.gd")
+	var rare_ok := true
+	for id in CP.PERKS:
+		var it: Dictionary = CI0.find(id)
+		rare_ok = rare_ok and (bool(it.get("fish", false)) or it.has("fest"))
+	check(rare_ok, "有加成的都是釣魚或祭典限定家具")
 	var CI = load("res://scripts/core/cabin_items.gd")
 	var ids_ok := true
 	for id in CP.PERKS:
