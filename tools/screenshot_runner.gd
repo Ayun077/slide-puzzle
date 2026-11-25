@@ -313,10 +313,7 @@ func _run_forest() -> void:
 	# 主題主頁
 	Products.give(st, "xmas")
 	Products.equip(st, "xmas")
-	# 人物、朋友、地圖系列背景、日文與簡體中文主頁（2026-11-23）
-	const CR = preload("res://scripts/ui/critters.gd")
-	st.add_friend("小明", CR.look_from("a"), "2026-11-22")
-	st.add_friend("小美", CR.look_from("b"), "2026-11-23")
+	# 人物、地圖系列背景、日文與簡體中文主頁（2026-11-23；拜訪朋友已移除）
 	Products.equip(st, "")
 	menu.show_main()
 	await _frames(20)
@@ -374,9 +371,6 @@ func _run_forest() -> void:
 	menu.adventure.show_festival()
 	await _frames(6)
 	await _shot("n6_festival")
-	menu.forest.show_guestbook()
-	await _frames(6)
-	await _shot("n7_guestbook")
 	menu.forest.show_character()
 	await _frames(20)
 	await _shot("n8_character_beard")

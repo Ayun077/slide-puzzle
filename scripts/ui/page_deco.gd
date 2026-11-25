@@ -74,6 +74,7 @@ static func awning(height: float = 64.0) -> Control:
 	var c := Control.new()
 	c.custom_minimum_size = Vector2(0, height)
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.clip_contents = true  # 最後一條條紋是整條畫，寬度不剛好時會凸出右邊（2026-11-25 全盤檢查）
 	c.draw.connect(func():
 		var u := 4.0
 		var w := c.size.x
@@ -150,7 +151,7 @@ static func podium(entries: Array, score_text: Callable) -> Control:
 		mc.add_child(medal(int(e["rank"]), 60))
 		col.add_child(mc)
 		var nm := Ui.label(String(e["name"]), 20, Ui.TEXT)
-		nm.clip_text = true
+		Ui.fit_clip(nm, 14)
 		col.add_child(nm)
 		var step := Control.new()
 		step.custom_minimum_size = Vector2(0, heights[k])

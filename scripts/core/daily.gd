@@ -14,7 +14,6 @@ extends RefCounted
 const APictures = preload("res://scripts/proto_a/a_pictures.gd")
 const PGen = preload("res://scripts/proto_a/a_picture_gen.gd")
 const ASolver = preload("res://scripts/proto_a/a_solver.gd")
-const ABoard = preload("res://scripts/proto_a/a_board.gd")
 const ACustom = preload("res://scripts/proto_a/a_custom.gd")
 const Scoring = preload("res://scripts/core/scoring.gd")
 

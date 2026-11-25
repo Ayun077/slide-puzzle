@@ -103,6 +103,9 @@
   - **無限模式第二版**（開發者：「只是按掉能出去的箭頭再賭掉下來的顏色，體感不佳」）：
     - 盤面上方預告「下一排」（`EndlessBoard.next_row`，內容仍由週 id 決定，提早掉不會改變後面的排）。
     - 「下一排提早掉下來」按鈕：每少等一步 +`PULL_BONUS`（5）分；狂熱時間不能用。
+  - **全盤檢查（2026-11-25）**：刪掉沒用到的 `ui/person_view.gd`、`ui/sticker_view.gd`（留言板／朋友畫面拿掉後的殘留）、4 個沒用到的常數或預載、`LevelLib.clear_cache`、39 條沒用到的翻譯；截圖工具拿掉留言板那張（以前會在這裡報錯）。
+    - 排版：`Ui.font_at` 改用原本字級判斷字型（以前縮小後量錯寬度，主頁「營火之夜」被截成「營火之…」）；新增 `Ui.fit_clip`（窄格子名稱先縮字再加「…」），用在家具、時裝、寵物、貼紙、排行榜、背包名稱；英文森林探險頁登頂獎勵那行會換行（以前把整頁撐寬）；商店遮雨棚不再凸出右邊；寬螢幕主線地圖置中。
+    - 刻意保留：原型 B（`scenes/game_b.tscn`、`ui/game_b.gd`、`ui/b_board_view.gd` 沒有入口，邏輯有測試）、`core/guestbook.gd`／`cabin_code.gd`／`add_friend`（等伺服器版）。
   - **無限模式第三版**（開發者：「後面只要一直無腦按能出去的方塊就行」）：用模擬比較亂按／挑顏色／多看兩步三種玩法調參數。
     - 新方塊朝下 11% → 4%（`P_DOWN`），能選的方塊和顏色變多；炸彈一律朝上、引信 8～11（`BOMB_FUSE`）。
     - 結果：亂按約 11 排（和以前一樣），多看兩步約 24 排（以前 17），分數差 3.1 倍（以前 2.3 倍）。要再調可以照 `a_endless_board.gd` 開頭註解的方法重跑模擬。
@@ -154,7 +157,7 @@ python tools/build_fonts.py   # 有新字就重建字型子集
 | 釣魚、魚餌 | `core/fishing.gd` | `ui/fishing_game.gd`、`ui/forest_pages.gd` |
 | 留言板（留言碼）、小屋代碼 | `core/guestbook.gd`、`core/cabin_code.gd` | 目前沒有畫面（等伺服器版） |
 | 相簿 | `core/photos.gd` | `ui/forest_pages.gd` |
-| 人物、寵物繪圖 | — | `ui/critters.gd`、`ui/person_view.gd`、`ui/cabin_view.gd` |
+| 人物、寵物繪圖 | — | `ui/critters.gd`、`ui/cabin_view.gd` |
 | 主頁主題樣式 | — | `ui/home_style.gd`、`ui/home_deco.gd`、`ui/main_menu.gd` |
 | 下班／休息時間提醒 | — | `autoload/BreakTimer.gd` |
 | 訪客委託（要東西）、營火料理 | `core/visitors.gd`、`core/cooking.gd` | `ui/forest_pages.gd` 的 `show_visitor`、`ui/adventure_pages.gd` 的 `_food_section` |

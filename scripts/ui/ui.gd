@@ -247,6 +247,14 @@ static func fit_label(l: Label, min_fs: int = 14) -> void:
 		set_fit_fs(l, fs)
 
 
+## 窄格子裡的名稱（家具、時裝、寵物、貼紙…）：放不下先縮小字級，縮到 min_fs 還放不下才截斷加「…」。
+## 只設 clip_text 的置中標籤會把頭尾都切掉（英文「lessage in a bottl」），2026-11-25 全盤檢查時統一改用這個
+static func fit_clip(l: Label, min_fs: int = 13) -> void:
+	l.clip_text = true
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.resized.connect(func(): fit_label(l, min_fs))
+
+
 ## 按鈕文字放不下就縮小字級、還是放不下就截斷加「…」，不要把整排或整頁撐寬
 ## （英文、西班牙文字比較長；2026-11-25 從主頁小按鈕搬來共用）。排版完才知道真正寬度，所以掛在 resized
 static func fit_button(b: Button, min_fs: int = 14) -> void:
@@ -302,7 +310,9 @@ static func font_at(c: Control, fs: int) -> Font:
 	if _tree_hooked and c.get_meta("_body_font", false):
 		return body_font()  # 小字放大後字級可能 ≥ PIXEL_MIN，但仍是內文字型
 	if _tree_hooked and not c.has_theme_font_override("font"):
-		return body_font() if fs < PIXEL_MIN else font()
+		# 用原本的字級判斷（_pick_text_font 也是看原本字級決定換不換內文字型）：縮小字級後仍是像素字型，
+		# 用目前字級判斷會拿較窄的內文字型量寬度，量起來放得下、實際畫出來被截斷（2026-11-25「營火之…」）
+		return body_font() if int(c.get_meta("_fs_base", fs)) < PIXEL_MIN else font()
 	return c.get_theme_font("font")
 
 

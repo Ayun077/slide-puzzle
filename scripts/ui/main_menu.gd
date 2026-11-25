@@ -521,7 +521,7 @@ func _shop_card(it: Dictionary, pic: Array = []) -> Control:
 	prev.clip_contents = true
 	v.add_child(prev)
 	var l := Ui.label(tr(String(it["name"])), 20, Ui.TEXT)
-	l.clip_text = true
+	Ui.fit_clip(l)
 	v.add_child(l)
 	# 家具回饋解謎（2026-11-25）：有加成的家具寫出效果
 	var perk: String = load("res://scripts/core/cabin_perks.gd").desc_of(String(it["id"]))
@@ -1321,9 +1321,8 @@ func _half_text(row: HBoxContainer, lines: Array) -> void:
 	row.add_child(v)
 	for ln in lines:
 		var l := Ui.label(ln[0], ln[1], ln[2], HORIZONTAL_ALIGNMENT_LEFT)
-		l.clip_text = true
+		Ui.fit_clip(l, 14)
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		l.resized.connect(func(): Ui.fit_label(l, 14))
 		v.add_child(l)
 
 
@@ -1536,7 +1535,8 @@ func show_map(mode: String = "") -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_content.add_child(scroll)
 	var map := Control.new()
-	map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# 地圖固定 640 寬：寬螢幕（平板、電腦視窗）置中，不要貼在左邊（2026-11-25 全盤檢查）
+	map.size_flags_horizontal = Control.SIZE_SHRINK_CENTER | Control.SIZE_EXPAND
 	scroll.add_child(map)
 	var width := 640.0
 	var y := 10.0
@@ -1897,7 +1897,7 @@ func _sticker_book() -> Control:
 		var nm := Ui.label(tr(String(a["name"])) if got else "？？？", 18, Ui.TEXT if got else Ui.DIM)
 		nm.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 		nm.offset_top = -32
-		nm.clip_text = true
+		Ui.fit_clip(nm)
 		nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(nm)
 		b.pressed.connect(_sticker_info.bind(a, got))

@@ -135,7 +135,9 @@ func _expedition_home(best: int, run: Dictionary) -> void:
 		gl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		rv.add_child(gl)
 		if String(run.get("furniture", "")) != "":
-			rv.add_child(Ui.label(tr("登頂獎勵：傳說家具「%s」擺進小木屋了！") % tr(String(CabinItems.find(String(run["furniture"]))["name"])), 20, Ui.GOOD, HORIZONTAL_ALIGNMENT_LEFT))
+			var fl := Ui.label(tr("登頂獎勵：傳說家具「%s」擺進小木屋了！") % tr(String(CabinItems.find(String(run["furniture"]))["name"])), 20, Ui.GOOD, HORIZONTAL_ALIGNMENT_LEFT)
+			fl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # 英文太長沒換行會把整頁撐寬（2026-11-25 全盤檢查）
+			rv.add_child(fl)
 		list.add_child(PageDeco.paper(rv))
 	var chips := HFlowContainer.new()  # 英文兩張標籤放不下一排時換行，不要把整頁撐寬
 	chips.alignment = FlowContainer.ALIGNMENT_CENTER
@@ -695,8 +697,7 @@ func _name_box(title: String, id: String, note: String) -> Control:
 	v.add_child(sl)
 	# 英文名稱長（Cherry blossom lantern…）：太長就截斷加「…」，不要把整列撐出畫面（2026-11-25）
 	for l: Label in [tl, sl]:
-		l.clip_text = true
-		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		Ui.fit_clip(l, 14)
 	return v
 
 

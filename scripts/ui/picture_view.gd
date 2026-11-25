@@ -2,7 +2,6 @@ extends Control
 ## 顯示一張像素圖（縮圖、過關展示、圖鑑共用）
 
 const APictures = preload("res://scripts/proto_a/a_pictures.gd")
-const Ui = preload("res://scripts/ui/ui.gd")
 const FrameSkin = preload("res://scripts/ui/frame_skin.gd")
 const PixelPerson = preload("res://scripts/ui/pixel_person.gd")
 

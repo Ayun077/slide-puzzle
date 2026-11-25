@@ -5,7 +5,6 @@ extends Node
 
 const Products = preload("res://scripts/core/products.gd")
 
-const MOCK := true
 var _busy := false
 
 

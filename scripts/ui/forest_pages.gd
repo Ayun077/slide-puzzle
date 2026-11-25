@@ -14,7 +14,6 @@ const Seasons = preload("res://scripts/core/seasons.gd")
 const SeasonPass = preload("res://scripts/core/season_pass.gd")
 const Night = preload("res://scripts/core/night.gd")
 const Redeem = preload("res://scripts/core/redeem.gd")
-const APictures = preload("res://scripts/proto_a/a_pictures.gd")
 const Session = preload("res://scripts/core/session.gd")
 const Scoring = preload("res://scripts/core/scoring.gd")
 
@@ -951,7 +950,7 @@ func _cos_card(id: String, selected: bool) -> Control:
 	v.add_child(pv)
 	var nm := tr("原本的樣子") if id == "" else tr(String(Products.find(id)["name"]))
 	var nl := Ui.label(nm, 17, Ui.TEXT)
-	nl.clip_text = true
+	Ui.fit_clip(nl, 12)
 	nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(nl)
 	var sub := ""
@@ -1010,7 +1009,7 @@ func _pet_card(id: String) -> Control:
 			Cr.draw(pv, kind, c, 30.0, 0.0, 1.0, false))
 	v.add_child(pv)
 	var nl := Ui.label(tr(String(Products.find(id).get("name", id))), 17, Ui.TEXT)
-	nl.clip_text = true
+	Ui.fit_clip(nl, 12)
 	nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(nl)
 	var sl := Ui.label(tr("帶出門") if on else tr("在家休息"), 16, Ui.GOOD if on else Ui.DIM)
