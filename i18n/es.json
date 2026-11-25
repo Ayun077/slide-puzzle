@@ -1389,5 +1389,16 @@
  "和其他玩家比分數的排行榜，會在之後的更新開放": "Las clasificaciones para comparar puntuaciones con otros jugadores llegarán en una próxima actualización",
  "用金幣買": "Compra con monedas",
  "道具用完了，可以到商店用金幣買": "Te quedaste sin este objeto: compra más con monedas en la tienda",
- "不能使用道具；每天 3 次機會（進入、重來、練習都算）；只有第一次完成的成績會記錄。\n分數 = 剩餘愛心 × 1000 ＋ 時間分（999 − 秒數）": "No se pueden usar objetos. 3 intentos al día (empezar, reintentar y practicar cuentan). Solo se guarda tu primera victoria.\nPuntuación = corazones restantes × 1000 + bonus de tiempo (999 − segundos)"
+ "不能使用道具；每天 3 次機會（進入、重來、練習都算）；只有第一次完成的成績會記錄。\n分數 = 剩餘愛心 × 1000 ＋ 時間分（999 − 秒數）": "No se pueden usar objetos. 3 intentos al día (empezar, reintentar y practicar cuentan). Solo se guarda tu primera victoria.\nPuntuación = corazones restantes × 1000 + bonus de tiempo (999 − segundos)",
+ "致謝與授權": "Créditos y licencias",
+ "感謝這些工具與素材，讓方塊森林得以完成。": "Gracias a estas herramientas y recursos que hicieron posible Block Forest.",
+ "遊戲引擎": "Motor de juego",
+ "字型": "Fuente",
+ "像素字型": "Fuente de píxeles",
+ "背景音樂": "Música",
+ "美術與音效": "Arte y efectos de sonido",
+ "背景音樂與唱片音樂使用 Google Flow Music 產生": "La música de fondo y los discos se crearon con Google Flow Music",
+ "畫面全部由程式繪製，音效全部由程式即時合成": "Todos los gráficos se dibujan por código y todos los efectos de sonido se sintetizan en tiempo real",
+ "查看授權全文": "Ver licencia completa",
+ "找不到授權全文": "No se encontró el texto de la licencia"
 }

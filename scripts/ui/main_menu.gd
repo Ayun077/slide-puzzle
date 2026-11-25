@@ -19,6 +19,7 @@ const Scoring = preload("res://scripts/core/scoring.gd")
 const Dates = preload("res://scripts/core/dates.gd")
 const LB = preload("res://scripts/core/leaderboard_service.gd")
 const Release = preload("res://scripts/core/release.gd")
+const Credits = preload("res://scripts/core/credits.gd")
 const ForestPages = preload("res://scripts/ui/forest_pages.gd")
 const AdventurePages = preload("res://scripts/ui/adventure_pages.gd")
 const FrameSkin = preload("res://scripts/ui/frame_skin.gd")
@@ -689,6 +690,73 @@ func show_settings() -> void:
 		box.add_child(_account_box())
 	box.add_child(Ui.label(tr("兌換碼"), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
 	box.add_child(forest.redeem_row())
+	var cr := Ui.button(tr("致謝與授權"), Vector2(0, 76), Ui.PANEL)
+	cr.pressed.connect(show_credits)
+	box.add_child(cr)
+
+
+# ---------- 致謝與授權（2026-11-25：OFL 字型與 Godot 的授權聲明） ----------
+
+func show_credits() -> void:
+	_clear()
+	_content.add_theme_constant_override("separation", 20)
+	_header(tr("致謝與授權"), show_settings)
+	var box := _scroll_box()
+	box.add_child(_wrap_label(tr("感謝這些工具與素材，讓方塊森林得以完成。"), 22, Ui.DIM))
+	for i in Credits.ENTRIES.size():
+		var e: Dictionary = Credits.ENTRIES[i]
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel", Ui.card_style(Ui.PANEL, 18))
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 6)
+		card.add_child(v)
+		v.add_child(_wrap_label(tr(String(e["title"])), 20, Ui.DIM))
+		v.add_child(_wrap_label(String(e["name"]), 28, Ui.TEXT))
+		v.add_child(_wrap_label(tr(String(e["credit"])), 20, Ui.TEXT))
+		if String(e["license"]) != "":
+			v.add_child(_wrap_label(String(e["license"]), 20, Ui.ACCENT))
+		if String(e["license_file"]) != "":
+			var b := Ui.button(tr("查看授權全文"), Vector2(0, 68), Ui.BG2)
+			b.add_theme_font_size_override("font_size", 22)
+			b.pressed.connect(show_license.bind(i))
+			v.add_child(b)
+		box.add_child(card)
+
+
+func show_license(i: int) -> void:
+	var e: Dictionary = Credits.ENTRIES[i]
+	_clear()
+	_content.add_theme_constant_override("separation", 20)
+	_header(String(e["name"]), show_credits)
+	var box := _scroll_box()
+	box.add_theme_constant_override("separation", 14)
+	var text := Credits.license_text(String(e["license_file"]))
+	if text == "":
+		text = tr("找不到授權全文")
+	# 全文很長（Godot 的第三方授權有好幾萬字）：一段一個 Label，避免單一 Label 太大
+	for para in text.split("\n\n", false):
+		var l := _wrap_label(para.strip_edges(), 18, Ui.TEXT)
+		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		box.add_child(l)
+
+
+func _scroll_box() -> VBoxContainer:
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_content.add_child(scroll)
+	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 16)
+	scroll.add_child(box)
+	return box
+
+
+func _wrap_label(text: String, size: int, color: Color) -> Label:
+	var l := Ui.label(text, size, color, HORIZONTAL_ALIGNMENT_LEFT)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return l
 
 
 ## 設定頁的 Google 帳號區塊（2026-11-25）：綁定後存檔會自動備份到雲端，換手機登入同一個帳號就能讀回

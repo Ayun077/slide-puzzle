@@ -73,6 +73,7 @@ func _init() -> void:
 	_run("玩法調整：完美過關、章末頭目、家具加成、詛咒遺物", _test_play_1125)
 	_run("各玩法的過關目標：燈籠、山路、收集顏色", _test_goals)
 	_run("家具自由擺放：存檔", _test_layout)
+	_run("致謝與授權：授權全文都讀得到、字串都有翻譯", _test_credits)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
@@ -2209,3 +2210,23 @@ func _test_play_1125() -> void:
 	var berries0 := int(run["berries"])
 	var wr := EX.win(e, 3)
 	check(int(wr["berries"]) >= 8 and int(run["berries"]) - berries0 == int(wr["berries"]), "狐狸面具：果子加倍")
+
+
+func _test_credits() -> void:
+	const Credits = preload("res://scripts/core/credits.gd")
+	for e in Credits.ENTRIES:
+		var f := String(e["license_file"])
+		if f != "":
+			check(Credits.license_text(f).length() > 500, "授權全文讀得到：%s" % e["name"])
+	check(Credits.engine_license_text().contains("MIT"), "Godot 授權含 MIT 全文")
+	var en: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/en.json"))
+	var miss := []
+	for e in Credits.ENTRIES:
+		for k in ["title", "credit"]:
+			var s := String(e[k])
+			if s.unicode_at(0) > 0x2E80 and not en.has(s):
+				miss.append(s)
+	for s in ["致謝與授權", "查看授權全文", "感謝這些工具與素材，讓方塊森林得以完成。"]:
+		if not en.has(s):
+			miss.append(s)
+	check(miss.is_empty(), "致謝頁字串都有英文翻譯 %s" % str(miss))

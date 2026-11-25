@@ -1441,6 +1441,18 @@ T = {
     "用金幣買": ("Buy with coins", "コインで買う", "Compra con monedas"),
     "道具用完了，可以到商店用金幣買": ("Out of this item — buy more with coins in the shop", "アイテムがなくなりました。ショップでコインで買えます", "Te quedaste sin este objeto: compra más con monedas en la tienda"),
     "不能使用道具；每天 3 次機會（進入、重來、練習都算）；只有第一次完成的成績會記錄。\n分數 = 剩餘愛心 × 1000 ＋ 時間分（999 − 秒數）": ("No items allowed. 3 tries per day (starting, retrying and practice all count). Only your first clear is recorded.\nScore = hearts left × 1000 + time bonus (999 − seconds)", "アイテム使用不可。1日3回まで（開始・やり直し・練習すべてカウント）。最初のクリアだけが記録されます。\nスコア = 残りハート × 1000 ＋ タイムボーナス（999 − 秒数）", "No se pueden usar objetos. 3 intentos al día (empezar, reintentar y practicar cuentan). Solo se guarda tu primera victoria.\nPuntuación = corazones restantes × 1000 + bonus de tiempo (999 − segundos)"),
+    # ---------- 致謝與授權（2026-11-25） ----------
+    "致謝與授權": ("Credits & Licenses", "クレジットとライセンス", "Créditos y licencias"),
+    "感謝這些工具與素材，讓方塊森林得以完成。": ("Thanks to these tools and resources for making Block Forest possible.", "ブロックの森は、これらのツールと素材のおかげで完成しました。", "Gracias a estas herramientas y recursos que hicieron posible Block Forest."),
+    "遊戲引擎": ("Game engine", "ゲームエンジン", "Motor de juego"),
+    "字型": ("Font", "フォント", "Fuente"),
+    "像素字型": ("Pixel font", "ドットフォント", "Fuente de píxeles"),
+    "背景音樂": ("Music", "BGM", "Música"),
+    "美術與音效": ("Art & sound effects", "グラフィックと効果音", "Arte y efectos de sonido"),
+    "背景音樂與唱片音樂使用 Google Flow Music 產生": ("Background music and record tracks were created with Google Flow Music", "BGM とレコードの曲は Google Flow Music で制作しました", "La música de fondo y los discos se crearon con Google Flow Music"),
+    "畫面全部由程式繪製，音效全部由程式即時合成": ("All graphics are drawn in code, and all sound effects are synthesized in real time", "グラフィックはすべてプログラムで描画、効果音はすべてリアルタイムで合成しています", "Todos los gráficos se dibujan por código y todos los efectos de sonido se sintetizan en tiempo real"),
+    "查看授權全文": ("View full license", "ライセンス全文を見る", "Ver licencia completa"),
+    "找不到授權全文": ("License text not found", "ライセンス全文が見つかりません", "No se encontró el texto de la licencia"),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}
