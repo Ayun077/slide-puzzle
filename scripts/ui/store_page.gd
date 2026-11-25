@@ -131,6 +131,7 @@ func _tab_bar() -> Control:
 		var b := Ui.button(tr(String(t[1])), Vector2(0, 64), Ui.ACCENT if id == tab else Ui.PANEL)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 22)
+		Ui.fit_button(b, 12)  # 西文「Mascotas」等較長：縮字，不撐寬整頁
 		b.pressed.connect(_switch_tab.bind(id))
 		row.add_child(b)
 	return row
@@ -195,7 +196,8 @@ func _starter_card() -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	c.add_child(v)
-	var h := HBoxContainer.new()
+	var h := HFlowContainer.new()  # 西文標籤很長：放不下時標籤換到下一行，不撐寬整頁
+	h.add_theme_constant_override("v_separation", 6)
 	var t := Ui.label(tr(p["name"]), 32, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(t)

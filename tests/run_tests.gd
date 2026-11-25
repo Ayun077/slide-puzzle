@@ -79,6 +79,7 @@ func _init() -> void:
 	_run("過關要清空暫存區、每日今日規則、家具套組花色、關卡快取", _test_rules_1125)
 	_run("雲端存檔與 Google 帳號（模擬）", _test_cloud_1125)
 	_run("每日挑戰的今日好運與月曆集章、無限模式的連擊狂熱波次", _test_daily_endless_1125)
+	_run("玩法調整：完美過關、章末頭目、家具加成、詛咒遺物", _test_play_1125)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
@@ -2029,3 +2030,71 @@ func _test_daily_endless_1125() -> void:
 	check(fevered, "無限模式：連擊夠多會進入狂熱時間")
 	check(waves_ok, "狂熱時間不掉新排")
 	check(a.wave() == 1 + floori(a.rows / 10.0), "波次 = 每 10 排一波（第 %d 波）" % a.wave())
+
+
+## 2026-11-25 玩法調整（邊拆邊亮是畫面，這裡測邏輯）
+func _test_play_1125() -> void:
+	const CB = preload("res://scripts/core/chapter_boss.gd")
+	const CP = preload("res://scripts/core/cabin_perks.gd")
+	const EX = preload("res://scripts/core/expedition.gd")
+	# 完美過關：記一次、第二次不算新的、存檔往返還在、舊存檔沒有欄位也能讀
+	var s := SaveStore.new()
+	check(not s.is_perfect("a", 3) and s.mark_perfect("a", 3) and not s.mark_perfect("a", 3) and s.is_perfect("a", 3), "完美過關只記第一次")
+	s.mark_perfect("p", 2)
+	check(s.perfect_count("a") == 1 and s.perfect_count("p") == 1, "完美過關依模式計數")
+	var s2 := SaveStore.new()
+	check(s2.from_json(s.to_json()) and s2.is_perfect("a", 3), "完美過關存檔往返")
+	var old := SaveStore.new()
+	var raw: Dictionary = JSON.parse_string(old.to_json())
+	raw.erase("perfect")
+	var s3 := SaveStore.new()
+	check(s3.from_json(JSON.stringify(raw)) and not s3.is_perfect("a", 1) and s3.mark_perfect("a", 1), "舊存檔沒有完美過關欄位也正常")
+	# 章末頭目：每章第 10 關、7 章各不同、只有主線簡單難度
+	var kinds := {}
+	for ch in range(1, 8):
+		var b := CB.of("a", ch * 10)
+		kinds[String(b.get("kind", ""))] = true
+		check(int(b.get("chapter", 0)) == ch and String(b.get("name", "")) != "", "第 %d 章有頭目" % ch)
+	check(kinds.size() == 7, "7 章的頭目都不一樣")
+	check(CB.of("a", 9).is_empty() and CB.of("a", 11).is_empty() and CB.of("h", 10).is_empty() and CB.of("p", 10).is_empty(), "其他關卡、困難、推動模式沒有頭目")
+	var PP = load("res://scripts/ui/pixel_pets.gd")
+	var sprites_ok := true
+	for b: Dictionary in CB.BOSSES:
+		sprites_ok = sprites_ok and PP.has(String(b["kind"]))
+	check(sprites_ok, "頭目都有像素圖")
+	# 家具加成：沒有家具什麼都沒有；書櫃、壁爐、掛鐘各給一種
+	var c := SaveStore.new()
+	var none := CP.active(c)
+	check(int(none["hint"]) == 0 and int(none["undo"]) == 0 and not bool(none["guard"]), "沒有家具就沒有加成")
+	c.data["cabin"].append_array(["bookshelf", "fireplace", "clock"])
+	var all := CP.active(c)
+	check(int(all["hint"]) == 1 and int(all["undo"]) == 1 and bool(all["guard"]) and all["names"].size() == 3, "書櫃提示、壁爐撤銷、掛鐘擋撞牆")
+	var CI = load("res://scripts/core/cabin_items.gd")
+	var ids_ok := true
+	for id in CP.PERKS:
+		ids_ok = ids_ok and not CI.find(id).is_empty()
+	check(ids_ok, "加成家具都在家具清單裡")
+	# 詛咒遺物：只在寶箱第三個選項、小販和頭目掉落不會有
+	var e := SaveStore.new()
+	var run := EX.start(e, "2026-11-25", EX.week_of("2026-11-25"))
+	var chest_curse := 0
+	var shop_curse := 0
+	for k in 40:
+		var r := RandomNumberGenerator.new()
+		r.seed = k
+		var off := EX.relic_offer(run, r, true)
+		if off.size() == 3 and EX.is_curse(String(off[2])) and not EX.is_curse(String(off[0])) and not EX.is_curse(String(off[1])):
+			chest_curse += 1
+		r.seed = k
+		for id in EX.relic_offer(run, r):
+			if EX.is_curse(String(id)):
+				shop_curse += 1
+	check(chest_curse == 40 and shop_curse == 0, "詛咒遺物只在寶箱第三格")
+	run["relics"].append("mirror")
+	run["lives"] = 3
+	var lr := EX.lose(e)
+	check(int(lr["lost"]) == 2 and int(run["lives"]) == 1, "碎鏡子：失敗扣 2 條生命")
+	run["relics"].append("mask")
+	var berries0 := int(run["berries"])
+	var wr := EX.win(e, 3)
+	check(int(wr["berries"]) >= 8 and int(run["berries"]) - berries0 == int(wr["berries"]), "狐狸面具：果子加倍")

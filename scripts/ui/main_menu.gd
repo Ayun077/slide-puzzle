@@ -242,6 +242,7 @@ func show_cabin(area: String = "") -> void:
 		var tb := Ui.button(label, Vector2(0, 54), Ui.ACCENT if _cabin_area == spec[0] else (Ui.PANEL if open else Ui.BG2))
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.add_theme_font_size_override("font_size", 19)
+		Ui.fit_button(tb)  # 英文「Lakeside boathouse」這類長名稱不要把整頁撐寬
 		tb.pressed.connect(_cabin_tab.bind(spec[0]))
 		tabs.add_child(tb)
 	_content.add_child(tabs)
@@ -258,8 +259,9 @@ func show_cabin(area: String = "") -> void:
 	frame.add_child(room)
 	_content.add_child(frame)
 	# 動作列：釣魚、音樂盒、分享、拜訪朋友
-	var acts := HBoxContainer.new()
-	acts.add_theme_constant_override("separation", 8)
+	var acts := GridContainer.new()  # 超過 4 個按鈕時排成兩排（英文一排六個字太小，2026-11-25）
+	acts.add_theme_constant_override("h_separation", 8)
+	acts.add_theme_constant_override("v_separation", 8)
 	var act_specs := []
 	if _cabin_area in ["out", "boat", "lake"] and (st.owns("pond") or _cabin_area != "out"):
 		var Fishing = load("res://scripts/core/fishing.gd")
@@ -274,8 +276,10 @@ func show_cabin(area: String = "") -> void:
 		var ab := Ui.button(spec[0], Vector2(0, 58), spec[2])
 		ab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ab.add_theme_font_size_override("font_size", 19)
+		Ui.fit_button(ab)
 		ab.pressed.connect(spec[1])
 		acts.add_child(ab)
+	acts.columns = act_specs.size() if act_specs.size() <= 4 else ceili(act_specs.size() / 2.0)
 	_content.add_child(acts)
 	# 已買的小屋主題可以在這裡切換（主題在商店買）
 	var owned_themes: Array = sh["themes"]
@@ -313,7 +317,9 @@ func show_cabin(area: String = "") -> void:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_content.add_child(l)
 		return
-	_content.add_child(Ui.label(tr("每關第一次過關依分數拿金幣（10～100），買家具布置小屋"), 20, Ui.DIM))
+	var earn := Ui.label(tr("每關第一次過關依分數拿金幣（10～100），買家具布置小屋"), 20, Ui.DIM)
+	earn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_content.add_child(earn)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -414,6 +420,12 @@ func _shop_card(it: Dictionary, pic: Array = []) -> Control:
 	var l := Ui.label(tr(String(it["name"])), 20, Ui.TEXT)
 	l.clip_text = true
 	v.add_child(l)
+	# 家具回饋解謎（2026-11-25）：有加成的家具寫出效果
+	var perk: String = load("res://scripts/core/cabin_perks.gd").desc_of(String(it["id"]))
+	if perk != "":
+		var pl := Ui.label(tr("解謎加成：%s") % tr(perk), 16, Ui.GOOD.darkened(0.15))
+		pl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(pl)
 	var price := int(it["price"])
 	var can := SaveData.store.gold() >= price
 	var fish_only := bool(it.get("fish", false))
@@ -1496,6 +1508,10 @@ func _map_node(lv: int) -> Control:
 	b.custom_minimum_size = Vector2(NODE, NODE)
 	b.size = Vector2(NODE, NODE)
 	var face := Color("#eaf5e2") if done else Ui.PANEL
+	# 完美過關（沒撞牆、沒用道具）：金色圓牌（2026-11-25）
+	var perfect := done and SaveData.store.is_perfect(_map_mode, lv)
+	if perfect:
+		face = Color("#fff0b8")
 	var pxu := PixelUi.on()
 	for st in ["normal", "hover", "pressed", "disabled"]:
 		if pxu:
@@ -1504,12 +1520,12 @@ func _map_node(lv: int) -> Control:
 		var sb := Ui._key(face, st)
 		sb.set_corner_radius_all(int(NODE * 0.5))
 		if done:
-			sb.border_color = Ui.GOOD.darkened(0.1)
+			sb.border_color = Color("#c9962a") if perfect else Ui.GOOD.darkened(0.1)
 		b.add_theme_stylebox_override(st, sb)
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	if pxu:
 		# 像素圓牌：用原尺寸貼圖畫（不拉伸，像素才方正）；按下時換成沉下去的那張
-		var line := Ui.GOOD.darkened(0.3) if done else PixelUi.INK
+		var line := Color("#a8781c") if perfect else (Ui.GOOD.darkened(0.3) if done else PixelUi.INK)
 		var n := floori(NODE / PixelUi.U) - 1
 		b.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		b.draw.connect(func():
@@ -1544,7 +1560,26 @@ func _map_node(lv: int) -> Control:
 	stars.position = Vector2(0, -24)
 	stars.size = Vector2(NODE, 30)
 	b.add_child(stars)
-	if String(d.get("intro", "")) != "":
+	var boss: Dictionary = load("res://scripts/core/chapter_boss.gd").of(_map_mode, lv)
+	if not boss.is_empty():
+		# 章末頭目（2026-11-25）：右上角紫紅色「頭目」牌子，左上角站著頭目
+		var btag := Ui.label(tr("頭目"), 18, Color("#fffaf0"))
+		var bsb := StyleBoxFlat.new()
+		bsb.bg_color = Color("#8e3b8f")
+		bsb.set_corner_radius_all(12)
+		bsb.content_margin_left = 6
+		bsb.content_margin_right = 6
+		btag.add_theme_stylebox_override("normal", _px_tag(Color("#8e3b8f")) if pxu else bsb)
+		btag.position = Vector2(NODE - 40, -4)
+		btag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(btag)
+		var bface: Control = load("res://scripts/ui/critter_view.gd").new()
+		bface.kind = String(boss["kind"])
+		bface.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bface.position = Vector2(-40, -40)
+		bface.size = Vector2(80, 80)
+		b.add_child(bface)
+	elif String(d.get("intro", "")) != "":
 		var tag := Ui.label(tr("新！"), 18, Color("#fffaf0"))
 		var tb := StyleBoxFlat.new()
 		tb.bg_color = Ui.DANGER

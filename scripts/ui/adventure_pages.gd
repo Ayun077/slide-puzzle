@@ -138,14 +138,16 @@ func _expedition_home(best: int, run: Dictionary) -> void:
 		gl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		rv.add_child(gl)
 		list.add_child(PageDeco.paper(rv))
-	var chips := HBoxContainer.new()
-	chips.alignment = BoxContainer.ALIGNMENT_CENTER
-	chips.add_theme_constant_override("separation", 10)
+	var chips := HFlowContainer.new()  # 英文兩張標籤放不下一排時換行，不要把整頁撐寬
+	chips.alignment = FlowContainer.ALIGNMENT_CENTER
+	chips.add_theme_constant_override("h_separation", 10)
+	chips.add_theme_constant_override("v_separation", 8)
 	chips.add_child(PageDeco.chip("trophy", tr("本週最高 第 %d / %d 層") % [best, Exp.FLOORS]))
 	chips.add_child(PageDeco.chip("", tr("今天還能出發 %d 次") % Exp.runs_left(st, today()), Color("#e6f2d2")))
 	list.add_child(chips)
 	var lucky: bool = load("res://scripts/core/daily_bonus.gd").lucky(st, today())
 	var ll := Ui.label(tr("今日好運生效中：多出發 1 次！") if lucky else tr("完成今天的每日挑戰，可以多出發 1 次"), 20, Ui.GOOD if lucky else Ui.DIM)
+	ll.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	list.add_child(ll)
 	var can := Exp.can_start(st, today())
 	var go := Ui.button(tr("出發！") if can else tr("今天的出發次數用完了，明天再來"), Vector2(0, 104), Ui.ACCENT if can else Ui.PANEL)
@@ -394,11 +396,14 @@ func _relic_dialog(offer: Array, is_shop: bool) -> void:
 		if id in run["relics"]:
 			continue  # 小販：已經買下的遺物不再列出
 		var r: Dictionary = Exp.RELICS[id]
-		var txt: String = tr(String(r["name"])) + "：" + tr(String(r["desc"]))
+		var curse := Exp.is_curse(id)
+		var txt: String = (tr("【詛咒】") if curse else "") + tr(String(r["name"])) + "：" + tr(String(r["desc"]))
 		if is_shop:
 			txt += "　%d " % Exp.SHOP_RELIC + tr("果子")
-		var b := Ui.button(txt, Vector2(480, 76), Ui.PANEL)
+		# 詛咒遺物用紫色、說明可以換行（好處＋代價兩句比較長）
+		var b := Ui.button(txt, Vector2(480, 86), Color("#e6d8f2") if curse else Ui.PANEL)
 		b.add_theme_font_size_override("font_size", 20)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.pressed.connect(_shop.bind(id, offer) if is_shop else _take.bind(id))
 		v.add_child(b)
 	var title := tr("小販") if is_shop else tr("寶箱")
@@ -537,7 +542,9 @@ func show_bag() -> void:
 	m._clear()
 	m._content.add_theme_constant_override("separation", 12)
 	m._header(tr("背包・市集"), m.show_main)
-	m._content.add_child(Ui.label(tr("今天還能交易 %d 次・成交收 %d%% 手續費") % [Market.trades_left(st, d), int(Market.FEE * 100)], 22, Ui.DIM))
+	var tl := Ui.label(tr("今天還能交易 %d 次・成交收 %d%% 手續費") % [Market.trades_left(st, d), int(Market.FEE * 100)], 22, Ui.DIM)
+	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	m._content.add_child(tl)
 	var v := _scroll_list()
 	v.add_child(PageDeco.banner(tr("我的稀有物品"), "bag"))
 	var mine := []
@@ -610,11 +617,17 @@ func _name_box(title: String, id: String, note: String) -> Control:
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_theme_constant_override("separation", 0)
-	v.add_child(Ui.label(title, 24, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+	var tl := Ui.label(title, 24, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+	v.add_child(tl)
 	var sub := tr(String(Market.RARITY_NAMES[r]))
 	if note != "":
 		sub += "・" + note
-	v.add_child(Ui.label(sub, 18, ItemIcon.RARITY_COL[r].darkened(0.15) if r > 0 else Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT))
+	var sl := Ui.label(sub, 18, ItemIcon.RARITY_COL[r].darkened(0.15) if r > 0 else Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
+	v.add_child(sl)
+	# 英文名稱長（Cherry blossom lantern…）：太長就截斷加「…」，不要把整列撐出畫面（2026-11-25）
+	for l: Label in [tl, sl]:
+		l.clip_text = true
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	return v
 
 

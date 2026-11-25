@@ -247,6 +247,30 @@ static func fit_label(l: Label, min_fs: int = 14) -> void:
 		set_fit_fs(l, fs)
 
 
+## 按鈕文字放不下就縮小字級、還是放不下就截斷加「…」，不要把整排或整頁撐寬
+## （英文、西班牙文字比較長；2026-11-25 從主頁小按鈕搬來共用）。排版完才知道真正寬度，所以掛在 resized
+static func fit_button(b: Button, min_fs: int = 14) -> void:
+	b.clip_text = true
+	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	b.resized.connect(_fit_button_now.bind(b, min_fs))
+
+
+static func _fit_button_now(b: Button, min_fs: int) -> void:
+	if not is_instance_valid(b) or b.size.x < 1.0:
+		return
+	if not b.has_meta("_fs_base"):
+		b.set_meta("_fs_base", b.get_theme_font_size("font_size"))
+	var sb := b.get_theme_stylebox("normal")
+	var room := b.size.x - sb.get_margin(SIDE_LEFT) - sb.get_margin(SIDE_RIGHT) - 4.0
+	if b.icon:
+		room -= b.icon.get_width() + b.get_theme_constant("h_separation")
+	var fs := body_fs(int(b.get_meta("_fs_base")))
+	while fs > min_fs and font_at(b, fs).get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
+		fs -= 1
+	if fs != b.get_theme_font_size("font_size"):
+		set_fit_fs(b, fs)
+
+
 ## 自己畫字（draw_string）時的字級：像素模式下小字一樣放大
 static func body_fs(fs: int) -> int:
 	return fs + TEXT_BUMP if _tree_hooked and fs < PIXEL_MIN else fs

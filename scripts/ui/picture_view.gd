@@ -19,6 +19,48 @@ var _forg := Vector2.ZERO
 var _fu := 3
 
 
+## 邊拆邊亮（2026-11-25 開發者選的玩法調整）：關卡左上角的縮圖一開始是剪影，
+## 每拆掉一塊方塊，圖上對應的那一格就亮起來（閃白、放大一下），拆完整張圖就出現。
+var progressive := false
+var lit := {}            # Vector2i(格) → 亮起的時間（毫秒）
+const LIGHT_SEC := 0.45
+
+
+## 設定哪些格已經亮了（撤銷時會變少）；新亮的格子記下時間做動畫
+func set_lit(cells: Array) -> void:
+	var now := Time.get_ticks_msec()
+	var next := {}
+	var fresh := false
+	for c in cells:
+		if lit.has(c):
+			next[c] = lit[c]
+		else:
+			next[c] = now
+			fresh = true
+	lit = next
+	if fresh:
+		set_process(true)
+	queue_redraw()
+
+
+func _ready() -> void:
+	set_process(false)  # 只有格子正在亮的時候才每格重畫（圖鑑一次有幾十張縮圖）
+	if not lit.is_empty() and progressive:
+		set_process(true)
+
+
+func _process(_d: float) -> void:
+	var now := Time.get_ticks_msec()
+	var busy := false
+	for c in lit:
+		if now - int(lit[c]) < int(LIGHT_SEC * 1000.0):
+			busy = true
+			break
+	queue_redraw()
+	if not busy:
+		set_process(false)
+
+
 static func make(pic_rows: Array, cell_px: float, sil: bool = false) -> Control:
 	var v: Control = load("res://scripts/ui/picture_view.gd").new()
 	v.rows = pic_rows
@@ -68,6 +110,8 @@ func _draw() -> void:
 		FrameSkin.draw_back(self, Rect2(Vector2.ZERO, size), frame_style)
 	var gap := maxf(1.0, px * 0.08)
 	var shown := ceili(rows.size() * reveal)
+	var now := Time.get_ticks_msec()
+	var later := []  # 正在閃的格子最後畫，放大時才不會被旁邊的格子蓋住
 	for y in mini(shown, rows.size()):
 		var row := String(rows[y])
 		for x in row.length():
@@ -75,7 +119,21 @@ func _draw() -> void:
 			if ch == ".":
 				continue
 			var col := Color("#cdb791") if silhouette else Color(String(APictures.COLORS.get(ch, "#ff00ff")))
-			draw_rect(Rect2(Vector2(x, y) * px + Vector2(gap, gap) * 0.5, Vector2(px - gap, px - gap)), col)
+			var r := Rect2(Vector2(x, y) * px + Vector2(gap, gap) * 0.5, Vector2(px - gap, px - gap))
+			if progressive:
+				var key := Vector2i(x, y)
+				if not lit.has(key):
+					draw_rect(r, Color("#cdb791", 0.55))  # 還沒拆到：淡淡的剪影
+					continue
+				var age := float(now - int(lit[key])) / 1000.0
+				if age < LIGHT_SEC:
+					later.append([r, col, age / LIGHT_SEC])
+					continue
+			draw_rect(r, col)
+	for e in later:
+		var t: float = e[2]
+		var rr: Rect2 = e[0]
+		draw_rect(rr.grow(px * 0.3 * (1.0 - t)), (e[1] as Color).lerp(Color.WHITE, 0.85 * (1.0 - t)))
 	if pixel:
 		draw_texture_rect(_ffront, Rect2(_forg, Vector2(_ffront.get_size()) * _fu), false)
 	elif framed:

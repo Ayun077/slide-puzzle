@@ -64,6 +64,10 @@ func _run_all() -> void:
 	if "--pixel-sample" in OS.get_cmdline_user_args():
 		await _run_pixel_sample()  # 像素風樣本：前後對照（2026-11-24）
 		return
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--lang="):
+			await _run_lang(arg.substr(7))  # 某個語言的主要頁面一輪（2026-11-25 英文跑版檢查）
+			return
 	if "--items" in OS.get_cmdline_user_args():
 		await _run_items()  # 主頁、背包・市集、物品圖鑑、森林探險（2026-11-23）
 		return
@@ -475,6 +479,91 @@ func _find_cabin(n: Node) -> Node:
 		if f:
 			return f
 	return null
+
+
+## 某個語言的主要頁面（檔名 L_<code>_*）：主頁、每日、小屋屋內外、通行證、背包市集、商店、探險、信箱、人物、圖鑑
+func _run_lang(code: String) -> void:
+	const Products = preload("res://scripts/core/products.gd")
+	const CabinItems = preload("res://scripts/core/cabin_items.gd")
+	const SP = preload("res://scripts/core/season_pass.gd")
+	var st = SaveData.store
+	st.data["shop"] = Products.default_shop()
+	for i in range(1, 31):
+		st.mark_cleared("a", i, 3)
+	st.data["gold"] = 26000
+	st.data["cabin"] = []
+	for it in CabinItems.ITEMS:
+		st.data["cabin"].append(it["id"])
+	for pt in Products.PETS + Products.EXPANSIONS:
+		Products.give(st, String(pt["id"]))
+	for id in ["resin", "spruce", "edelweiss", "star_sand", "specimen_goldfish", "carved_bird", "bait_common", "bait_rare"]:
+		st.data["bag"][id] = 2
+	var d := SaveData.today()
+	SP.ensure(st, d)
+	SP.add_xp(st, d, 430)
+	I18n.set_language(code, false)
+	Session.open_select = ""
+	var menu = await _new_view("res://scenes/main_menu.tscn")
+	await _frames(6)
+	await _shot("L_%s_main" % code)
+	var pages := [
+		["daily", func(): menu.show_daily()],
+		["cabin_in", func(): menu.show_cabin("in")],
+		["cabin_out", func(): menu.show_cabin("out")],
+		["pass", func(): menu.forest.show_pass()],
+		["bag", func(): menu.adventure.show_bag()],
+		["store", func(): menu.show_store()],
+		["expedition", func(): menu.adventure.show_expedition()],
+		["mailbox", func(): menu.forest.show_mailbox()],
+		["character", func(): menu.forest.show_character()],
+		["map", func(): menu.show_map("a")],
+		["settings", func(): menu.show_settings()],
+	]
+	for pg in pages:
+		(pg[1] as Callable).call()
+		await _frames(8)
+		await _shot("L_%s_%s" % [code, pg[0]])
+		_report_wide(menu._content, pg[0])
+		# 長頁面再往下捲一張
+		var last: Node = menu._content.get_child(menu._content.get_child_count() - 1) if menu._content.get_child_count() > 0 else null
+		if last is ScrollContainer and (last as ScrollContainer).get_v_scroll_bar().max_value > 1400:
+			(last as ScrollContainer).scroll_vertical = 900
+			await _frames(6)
+			await _shot("L_%s_%s_2" % [code, pg[0]])
+	I18n.set_language("zh", false)
+
+
+## 跑版檢查：列出最小寬度比畫面內容區還寬的文字元件（不會換行的長字會把整頁撐寬）
+func _report_wide(root: Control, page: String) -> void:
+	var room: float = SIZE.x - 80.0
+	var stack: Array = [root]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		for ch in n.get_children():
+			stack.append(ch)
+		if n is Container and (n as Control).is_visible_in_tree() and not n is ScrollContainer:
+			# 最深一層「自己比內容區寬」的容器：通常是一排東西加起來太寬
+			var cw := (n as Control).get_combined_minimum_size().x
+			var child_wide := false
+			for ch in n.get_children():
+				if ch is Control and (ch as Control).get_combined_minimum_size().x > room:
+					child_wide = true
+			if cw > room and not child_wide:
+				var names := []
+				for ch in n.get_children():
+					if ch is Control:
+						names.append("%s(%d)" % [String(ch.get("text")) if ch.get("text") != null else ch.get_class(), int((ch as Control).get_combined_minimum_size().x)])
+				print("  [整排太寬] %s：%s %d px：%s" % [page, n.get_class(), int(cw), ", ".join(names).substr(0, 200)])
+		if not (n is Label or n is Button) or not (n as Control).is_visible_in_tree():
+			continue
+		var c: Control = n
+		var w := c.get_combined_minimum_size().x
+		var wraps: bool = c is Label and ((c as Label).autowrap_mode != TextServer.AUTOWRAP_OFF or (c as Label).clip_text)
+		if c is Button and (c as Button).clip_text:
+			wraps = true
+		# 會撐寬的文字（不換行、不裁切）而且右邊超出畫面，或自己就快跟內容區一樣寬
+		if not wraps and w > 40.0 and (c.get_global_rect().end.x > SIZE.x - 30 or w > room * 0.85):
+			print("  [太寬] %s：%d px 右緣 %d「%s」" % [page, int(w), int(c.get_global_rect().end.x), String(c.get("text")).substr(0, 60)])
 
 
 ## 物品圖示與物品圖鑑（2026-11-23）

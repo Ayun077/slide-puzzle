@@ -23,6 +23,8 @@ const FxLayer = preload("res://scripts/ui/fx_layer.gd")
 const CabinItems = preload("res://scripts/core/cabin_items.gd")
 const AdRules = preload("res://scripts/core/ad_rules.gd")
 const PixelUi = preload("res://scripts/ui/pixel_ui.gd")
+const ChapterBoss = preload("res://scripts/core/chapter_boss.gd")
+const CabinPerks = preload("res://scripts/core/cabin_perks.gd")
 
 const SLOT_MAX := 112.0
 const SLOT_GAP := 14.0
@@ -67,6 +69,11 @@ var is_fest := false   # 季節祭典（Session.festival）
 var is_endless := false  # 無限模式（Session.endless，2026-11-24）
 var eboard: EndlessBoard
 var _slingshot := false  # 森林探險遺物「彈弓」：這一關第一次撞牆不扣愛心（還沒用掉）
+var _clock_guard := false  # 這一關的「第一次撞牆不扣愛心」來自小木屋的咕咕掛鐘（不是探險彈弓）
+var _boss := {}          # 章末頭目（chapter_boss.gd；2026-11-25）
+var _boss_box: Control
+var _boss_hp := -1
+var _boss_hit := 0.0
 var _jar := false        # 森林探險遺物「蜂蜜罐」：每消一組回 1 顆愛心
 var _max_hearts := ABoard.MAX_HEARTS
 var _ad_due := false   # 這次過關離開時要播插頁廣告（ad_rules.gd）
@@ -159,6 +166,10 @@ func _build() -> void:
 	_hearts.position = Vector2(0, _top + 96)
 	_hearts.size = Vector2(_vp.x, 56)
 	add_child(_hearts)
+	if not is_custom and not is_daily and not is_endless and not is_night and not is_tower and not is_fest and not is_push:
+		_boss = ChapterBoss.of(proto, level_no)
+	if not _boss.is_empty():
+		_build_boss_box()
 	if PixelUi.on():  # 像素模式：愛心和每日次數用像素圖示畫（字型的 ♥ 是平滑的）
 		_heart_px = Control.new()
 		_heart_px.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -179,6 +190,8 @@ func _build() -> void:
 		var px := floorf(84.0 / maxf(rows.size(), String(rows[0]).length()))
 		_thumb = PictureView.make(rows, px)
 		_thumb.position = Vector2(30, _top + 100)
+		# 邊拆邊亮：一開始是剪影，拆掉的方塊在圖上亮起來（方塊的原始位置 = 圖上的格子）
+		_thumb.progressive = not is_endless
 		add_child(_thumb)
 
 	view = ABoardView.new()
@@ -360,6 +373,9 @@ func start() -> void:
 	_shown_buffer = []
 	_flash_slots = []
 	_show_intro()
+	_clock_guard = false
+	if not is_tower and not is_daily and not is_endless and not is_custom:
+		_apply_cabin_perks()
 	if is_endless:
 		_title.text = tr("無限模式") + "・" + tr(String(eboard.twist.get("name", "")))
 	elif is_tower:
@@ -381,9 +397,14 @@ func start() -> void:
 		if level.has("picture"):
 			pic_name = "　" + tr(String(level["picture"]["name"]))
 		_title.text = (tr("推動 %d%s") if is_push else tr("第 %d 關%s")) % [level_no, pic_name]
+		if not _boss.is_empty():
+			_title.text = tr("頭目　%s") % tr(String(_boss["name"]))
 		if proto in ["h", "x"]:
 			_title.text = (tr("困難") if proto == "h" else tr("挑戰")) + "　" + _title.text
+	_boss_hp = -1
 	_refresh()
+	if not _boss.is_empty():
+		Ui.toast(self, tr("頭目登場！%s：「%s」") % [tr(String(_boss["name"])), tr(String(_boss["line"]))], 2.4)
 
 
 func _update_slot_size() -> void:
@@ -455,6 +476,8 @@ func _refresh() -> void:
 	else:
 		_hearts.text = "♥ ".repeat(maxi(0, board.hearts)).strip_edges() + ("  " if board.hearts < _max_hearts else "") + "♡ ".repeat(maxi(0, _max_hearts - board.hearts)).strip_edges()
 	_set_info()
+	_light_thumb()
+	_update_boss()
 	if is_daily:
 		_hearts.text += tr("　") + "●".repeat(_daily_left()) + "○".repeat(SaveData.DAILY_TRIES - _daily_left())
 	if _heart_px and not is_push:
@@ -493,6 +516,7 @@ func _info_text() -> String:
 
 
 func _process(_d: float) -> void:
+	_tick_boss(_d)
 	if board.state == ABoard.State.PLAYING and _info and _overlay == null:
 		_refresh_info_only()
 
@@ -507,6 +531,78 @@ func _refresh_info_only() -> void:
 		_set_info()
 
 
+## 章末頭目的血條：右上角（愛心右邊），頭目頭像＋名字＋像素血條（剩下的方塊 = 頭目的血）
+func _build_boss_box() -> void:
+	_boss_box = Control.new()
+	_boss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boss_box.position = Vector2(_vp.x - 24 - 214, _top + 92)
+	_boss_box.size = Vector2(214, 56)
+	_boss_box.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_boss_box.draw.connect(_draw_boss_box)
+	add_child(_boss_box)
+	var cv: Control = load("res://scripts/ui/critter_view.gd").new()
+	cv.kind = String(_boss["kind"])
+	cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cv.position = Vector2(_boss_box.size.x - 60, -34)
+	cv.size = Vector2(90, 90)
+	cv.name = "BossFace"
+	_boss_box.add_child(cv)
+	_boss_box.set_process(true)
+
+
+func _draw_boss_box() -> void:
+	var total := maxi(1, board.block_count())
+	var hp := board.remaining() if board.state != ABoard.State.WON else 0
+	var u := 3.0
+	var w := _boss_box.size.x - 66.0
+	var f := Ui.font_at(_boss_box, 18)
+	_boss_box.draw_string(f, Vector2(0, 20), tr(String(_boss["name"])), HORIZONTAL_ALIGNMENT_LEFT, w, Ui.body_fs(16), Ui.DANGER.darkened(0.2))
+	var r := Rect2(0, 28, w, 7 * u)
+	_boss_box.draw_rect(r, PixelUi.INK)
+	var inner := r.grow(-u)
+	_boss_box.draw_rect(inner, Color("#efe2c8"))
+	var fill := inner.size.x * float(hp) / float(total)
+	if fill > 0.0:
+		_boss_box.draw_rect(Rect2(inner.position, Vector2(fill, inner.size.y)), Color("#e5484d"))
+		_boss_box.draw_rect(Rect2(inner.position, Vector2(fill, u)), Color("#f28a8d"))
+	# 剛被打到：白光閃一下
+	if _boss_hit > 0.0:
+		_boss_box.draw_rect(inner, Color(1, 1, 1, _boss_hit * 1.6))
+
+
+func _update_boss() -> void:
+	if _boss_box == null:
+		return
+	var hp := board.remaining() if board.state != ABoard.State.WON else 0
+	if _boss_hp >= 0 and hp < _boss_hp:
+		_boss_hit = 0.3
+	_boss_hp = hp
+	_boss_box.queue_redraw()
+
+
+## 頭目被打到：頭像左右晃、血條閃白（在 _process 裡跑）
+func _tick_boss(delta: float) -> void:
+	if _boss_box == null or _boss_hit <= 0.0:
+		return
+	_boss_hit = maxf(0.0, _boss_hit - delta)
+	var face: Control = _boss_box.get_node_or_null("BossFace")
+	if face:
+		face.position.x = _boss_box.size.x - 60 + sin(_boss_hit * 60.0) * 6.0 * (_boss_hit / 0.3)
+	_boss_box.queue_redraw()
+
+
+## 縮圖上亮起已經拆掉的方塊（撤銷會再暗回去）；過關時整張亮
+func _light_thumb() -> void:
+	if _thumb == null or not _thumb.progressive or board == null:
+		return
+	var cells := []
+	var all_lit := board.state == ABoard.State.WON
+	for i in board.block_count():
+		if all_lit or not board.is_alive(i):
+			cells.append(board.home[i] if i < board.home.size() else board.pos[i])
+	_thumb.set_lit(cells)
+
+
 ## 資訊列文字太長（字放大後、英文西文）就縮小字級，不被兩邊切掉（2026-11-25）
 func _set_info() -> void:
 	_info.text = _info_text()
@@ -514,6 +610,8 @@ func _set_info() -> void:
 
 
 func _item_count_text(item: String) -> String:
+	if int(_free.get(item, 0)) > 0:
+		return tr("免費")  # 小木屋家具或森林探險遺物給的
 	var n := SaveData.item_count(item)
 	return ("×%d" % n) if n > 0 else tr("廣告")
 
@@ -544,7 +642,7 @@ func _on_tap(i: int) -> void:
 				if board.state == ABoard.State.LOST and board.lose_reason == "hearts":
 					board.state = ABoard.State.PLAYING
 					board.lose_reason = ""
-				Ui.toast(self, tr("彈弓擋下了這一下，愛心沒有少"), 1.4)
+				Ui.toast(self, tr("咕咕掛鐘提醒了你，愛心沒有少") if _clock_guard else tr("彈弓擋下了這一下，愛心沒有少"), 1.4)
 			await _anim_bump(int(res["block"]), int(res["blocker"]))
 		"exit":
 			Sfx.play_slide()
@@ -905,18 +1003,27 @@ func _check_end() -> void:
 		var score := Scoring.score(stars, _elapsed())
 		var new_best := false
 		var btns := []
+		# 完美過關（2026-11-25）：一次都沒撞牆、沒用任何道具。選關地圖上變金色圓牌
+		var perfect := not is_custom and not is_push and board.bumps == 0 and _items_used == 0
+		var first_perfect := false
+		var boss_bonus := 0  # 第一次打倒章末頭目的額外金幣
 		if is_custom:
 			btns.append([tr("再玩一次"), request_start, Ui.ACCENT])
 			btns.append([tr("返回"), _to_menu])
 		else:
 			var first_clear := not SaveData.is_cleared(proto, level_no)
 			SaveData.mark_cleared(proto, level_no, stars)
+			if perfect:
+				first_perfect = SaveData.store.mark_perfect(proto, level_no)
 			new_best = SaveData.record_score(proto, level_no, score)
 			# 金幣依分數給，而且每關（每個難度）只有第一次過關才給（2026-11-23 修正重來會重複拿金幣）
 			_coins = Scoring.level_coins(score) if first_clear else 0
 			_repeat_clear = not first_clear
 			if _coins > 0:
 				SaveData.add_gold(_coins)
+			if first_clear and not _boss.is_empty():
+				boss_bonus = ChapterBoss.BONUS_GOLD
+				SaveData.add_gold(boss_bonus)
 			_report = SaveData.report_clear({"proto": proto, "stars": stars, "items_used": _items_used, "series": String(level.get("picture", {}).get("series", ""))})
 			_ad_due = not is_push and not is_tower and not is_fest and AdRules.note_clear(SaveData.store, proto, level_no)
 			SaveData.save_data()
@@ -938,6 +1045,8 @@ func _check_end() -> void:
 			var tw := pic.create_tween()
 			tw.tween_method(pic.set_reveal, 0.0, 1.0, 0.6).set_delay(0.15)
 			title = tr("完成「%s」") % tr(String(level["picture"]["name"]))
+		if not _boss.is_empty():
+			title = tr("打倒了%s！") % tr(String(_boss["name"]))
 		# 星星：大顆金色、一顆顆彈出來（拿到幾顆星＝換幾份金幣）
 		var star_row: Control = StarRow.make(stars, 64.0, ABoard.MAX_HEARTS)
 		var extra := VBoxContainer.new()
@@ -947,6 +1056,20 @@ func _check_end() -> void:
 		var sc := CenterContainer.new()
 		sc.add_child(star_row)
 		extra.add_child(sc)
+		if perfect:
+			var pl := Ui.label(tr("★ 完美過關 ★") + ("　" + tr("第一次！") if first_perfect else ""), 26, Color("#b8860b"))
+			if PixelUi.on():
+				pl.add_theme_color_override("font_shadow_color", Color("#fff0b8"))
+				pl.add_theme_constant_override("shadow_offset_y", 2)
+			extra.add_child(pl)
+			var pt := pl.create_tween()
+			pl.pivot_offset = Vector2(300, 16)
+			pl.scale = Vector2(0.6, 0.6)
+			pt.tween_property(pl, "scale", Vector2.ONE, 0.35).set_delay(1.0).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		elif not is_custom and not is_push:
+			var hl := Ui.label(tr("下次不撞牆、不用道具過關，就是完美過關！"), 18, Ui.DIM)
+			hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			extra.add_child(hl)
 		var body := tr("%s 分") % Scoring.comma(score)
 		if not is_custom:
 			body += tr("　") + (tr("新紀錄！") if new_best else tr("最佳 %s") % Scoring.comma(SaveData.store.best_score(proto, level_no)))
@@ -960,6 +1083,8 @@ func _check_end() -> void:
 			body += "\n" + tr("+%d 金幣") % _coins
 		elif _repeat_clear:
 			body += "\n" + tr("這關的金幣已經領過了")
+		if boss_bonus > 0:
+			body += "\n" + tr("打倒第 %d 章頭目：+%d 金幣") % [int(_boss["chapter"]), boss_bonus]
 		body += _report_text()
 		_overlay = Ui.overlay(self, title, body, Ui.GOOD, btns, extra)
 		star_row.animate(0.7)
@@ -1117,15 +1242,29 @@ func _spend(item: String) -> bool:
 	return SaveData.use_item(item)
 
 
+## 小木屋家具的加成（cabin_perks.gd，2026-11-25）：書櫃＝免費提示、壁爐＝免費撤銷、掛鐘＝第一次撞牆不扣愛心
+func _apply_cabin_perks() -> void:
+	var pk := CabinPerks.active(SaveData.store)
+	_free = {"hint": int(pk["hint"]), "undo": int(pk["undo"])}
+	_slingshot = bool(pk["guard"])
+	_clock_guard = _slingshot
+
+
 ## 森林探險：套用遺物和事件留下的影響（舊存檔的頭目關暫存區少 1 格；2026-11-24 起頭目改成特殊規則）
 func _apply_relics() -> void:
 	var rel: Array = Session.tower.get("relics", [])
 	var mods: Dictionary = Session.tower.get("mods", {})
-	_free = {"hint": (1 if "compass" in rel else 0) + int(mods.get("hint", 0)), "undo": 2 if "rope" in rel else 0}
+	_free = {"hint": (1 if "compass" in rel else 0) + (2 if "mirror" in rel else 0) + int(mods.get("hint", 0)), "undo": 2 if "rope" in rel else 0}
 	if bool(Session.tower.get("boss", false)) and not Session.tower.has("data"):
 		board.capacity = ABoard.BUFFER_SIZE - 1
 	if "stick" in rel:
 		board.capacity += 1
+	# 詛咒遺物（2026-11-25）：鬼火燈籠暫存區 +2、愛心 -1；狐狸面具暫存區 -1
+	if "lantern" in rel:
+		board.capacity += 2
+		board.hearts -= 1
+	if "mask" in rel:
+		board.capacity -= 1
 	board.capacity = maxi(3, board.capacity + int(mods.get("buffer", 0)))
 	if "clover" in rel:
 		board.hearts += 1
@@ -1180,7 +1319,7 @@ func _tower_lose() -> void:
 	var Exp = load("res://scripts/core/expedition.gd")
 	var r: Dictionary = Exp.lose(SaveData.store)
 	SaveData.save_data()
-	var body := tr("保溫瓶救了你一次，生命沒有減少") if bool(r.get("saved", false)) else (tr("生命用完了，這一趟結束") if bool(r["over"]) else tr("生命 -1，換條路再試試"))
+	var body := tr("保溫瓶救了你一次，生命沒有減少") if bool(r.get("saved", false)) else (tr("生命用完了，這一趟結束") if bool(r["over"]) else (tr("碎鏡子的詛咒：生命 -2，換條路再試試") if int(r.get("lost", 1)) >= 2 else tr("生命 -1，換條路再試試")))
 	_overlay = Ui.overlay(self, tr("失敗"), body, Ui.DANGER, [[tr("返回探險"), _to_menu, Ui.ACCENT]])
 	Sfx.play("lose")
 

@@ -367,6 +367,9 @@ static func node_card(kind: String, title: String, desc: String, color: Color, o
 	var ink := Ui.ink_for(color)
 	var t := Ui.label(title, 26, ink, HORIZONTAL_ALIGNMENT_LEFT)
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.clip_text = true  # 英文標題長：先縮字、還是放不下才加「…」
+	t.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	t.resized.connect(func(): Ui.fit_label(t, 18))
 	v.add_child(t)
 	if desc != "":
 		var d := Ui.label(desc, 19, ink.lerp(color, 0.25), HORIZONTAL_ALIGNMENT_LEFT)

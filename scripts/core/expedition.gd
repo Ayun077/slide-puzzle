@@ -33,6 +33,10 @@ const RELICS := {
 	"scope": {"name": "望遠鏡", "desc": "問號方塊一開始就翻開"},
 	"jar": {"name": "蜂蜜罐", "desc": "每消一組回 1 顆愛心"},
 	"slingshot": {"name": "彈弓", "desc": "每關第一次撞牆不扣愛心"},
+	# 詛咒遺物（2026-11-25）：好處很大、但有代價，這一趟都甩不掉。只會出現在寶箱的第三個選項（可以不拿）
+	"lantern": {"name": "鬼火燈籠", "desc": "每關暫存區 +2 格，但愛心少 1 顆", "curse": true},
+	"mask": {"name": "狐狸面具", "desc": "過關果子 ×2、素材 +1，但暫存區少 1 格", "curse": true},
+	"mirror": {"name": "碎鏡子", "desc": "每關兩次免費提示，但失敗扣 2 條生命", "curse": true},
 }
 const NODE_NAMES := {"level": "步道", "camp": "營地", "shop": "小販", "event": "事件", "chest": "寶箱", "boss": "頭目", "game": "小遊戲"}
 const SHOP_LIFE := 4
@@ -268,7 +272,7 @@ static func visit(store, node: Dictionary) -> Dictionary:
 			res["game"] = String(node.get("game", "fish"))
 			res["seed"] = "%s|game%d" % [run["seed"], f]
 		"chest", "shop":
-			res["offer"] = relic_offer(run, r)
+			res["offer"] = relic_offer(run, r, String(node["type"]) == "chest")
 	return res
 
 
@@ -336,15 +340,27 @@ static func memory_berries(found: int, n: int) -> int:
 	return found + (2 if found >= n else 0)
 
 
-## 寶箱／小販提供的遺物（沒有的裡面挑三個）
-static func relic_offer(run: Dictionary, r: RandomNumberGenerator) -> Array:
+static func is_curse(id: String) -> bool:
+	return bool(RELICS.get(id, {}).get("curse", false))
+
+
+## 寶箱／小販提供的遺物（沒有的裡面挑三個）。with_curse：寶箱的第三個選項換成詛咒遺物（還有沒拿過的才換）
+static func relic_offer(run: Dictionary, r: RandomNumberGenerator, with_curse: bool = false) -> Array:
 	var pool := []
+	var curses := []
 	for id in RELICS:
-		if not id in run["relics"]:
+		if id in run["relics"]:
+			continue
+		if is_curse(id):
+			curses.append(id)
+		else:
 			pool.append(id)
 	var out := []
-	while out.size() < 3 and not pool.is_empty():
+	var want := 2 if with_curse and not curses.is_empty() else 3
+	while out.size() < want and not pool.is_empty():
 		out.append(pool.pop_at(r.randi_range(0, pool.size() - 1)))
+	if want == 2:
+		out.append(curses[r.randi_range(0, curses.size() - 1)])
 	return out
 
 
@@ -382,10 +398,10 @@ static func win(store, stars: int) -> Dictionary:
 	var f := int(run["floor"]) + 1
 	var mul := 2 if bool(run.get("mods", {}).get("double", false)) else 1
 	run["mods"] = {}
-	var b := (1 + clampi(stars, 0, 3) + (2 if "pouch" in run["relics"] else 0)) * mul
+	var b := (1 + clampi(stars, 0, 3) + (2 if "pouch" in run["relics"] else 0)) * mul * (2 if "mask" in run["relics"] else 1)
 	run["berries"] = int(run["berries"]) + b
 	var mat := "star_sand" if f == FLOORS else material_for(f)
-	var n := (2 if f % 5 == 0 else 1) * mul
+	var n := (2 if f % 5 == 0 else 1) * mul + (1 if "mask" in run["relics"] else 0)
 	store.data["bag"][mat] = int(store.data["bag"].get(mat, 0)) + n
 	run["got"][mat] = int(run["got"].get(mat, 0)) + n
 	var relic := ""
@@ -419,11 +435,12 @@ static func lose(store) -> Dictionary:
 	if "thermos" in run["relics"]:
 		run["relics"].erase("thermos")
 		return {"lost": 0, "over": false, "saved": true}
-	run["lives"] = int(run["lives"]) - 1
+	var lost := 2 if "mirror" in run["relics"] else 1  # 詛咒遺物「碎鏡子」：失敗扣 2 條
+	run["lives"] = int(run["lives"]) - lost
 	if int(run["lives"]) <= 0:
 		_finish(store, run, false)
-		return {"lost": 1, "over": true}
-	return {"lost": 1, "over": false}
+		return {"lost": lost, "over": true}
+	return {"lost": lost, "over": false}
 
 
 static func _advance(store, run: Dictionary) -> void:

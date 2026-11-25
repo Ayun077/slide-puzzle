@@ -188,24 +188,7 @@ func home_actions() -> Control:
 
 ## 主頁上方的小按鈕：英文、西班牙文字比較長，字太長就縮小字級、還是放不下就截斷，不要把整頁撐寬（2026-11-25 跑版）
 func _fit_button(b: Button) -> void:
-	b.clip_text = true
-	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	# 排版完才知道真正的寬度、字型、字級和按鈕內距（之前量到的是預設值，中文反而被截斷）
-	b.resized.connect(_fit_now.bind(b))
-
-
-func _fit_now(b: Button) -> void:
-	if b.size.x < 1.0:
-		return
-	if not b.has_meta("base_fs"):
-		b.set_meta("base_fs", b.get_theme_font_size("font_size"))
-	var sb := b.get_theme_stylebox("normal")
-	var room := b.size.x - sb.get_margin(SIDE_LEFT) - sb.get_margin(SIDE_RIGHT) - 4.0
-	var fs: int = int(b.get_meta("base_fs"))
-	while fs > 14 and Ui.font_at(b, fs).get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
-		fs -= 2
-	if fs != b.get_theme_font_size("font_size"):
-		Ui.set_fit_fs(b, fs)
+	Ui.fit_button(b)
 
 
 # ---------- 訪客委託 ----------
@@ -411,6 +394,7 @@ func show_pass() -> void:
 	if not bool(p["premium"]):
 		var buy := Ui.button(tr("開通付費線　%s（這一季的限定相框）") % Iap.price_label("pass"), Vector2(0, 76), Ui.ACCENT)
 		buy.add_theme_font_size_override("font_size", 22)
+		Ui.fit_button(buy)
 		buy.pressed.connect(_buy_pass)
 		m._content.add_child(buy)
 	var scroll := ScrollContainer.new()
@@ -489,6 +473,7 @@ func _pass_pixel(p: Dictionary, lvl: int, xp: int, season_nm: String) -> void:
 	if not bool(p["premium"]):
 		var buy := Ui.button(tr("開通付費線　%s（這一季的限定相框）") % Iap.price_label("pass"), Vector2(0, 76), Ui.ACCENT)
 		buy.add_theme_font_size_override("font_size", 22)
+		Ui.fit_button(buy)  # 英文、西文的價格說明比較長，不要把整頁撐寬
 		buy.pressed.connect(_buy_pass)
 		m._content.add_child(buy)
 	var scroll := ScrollContainer.new()
@@ -582,6 +567,8 @@ func _pass_card(track: String, k: int, p: Dictionary) -> Control:
 	v.add_child(tl)
 	var state := tr("點一下領取！") if can else (tr("✓ 已領取") if got else (tr("開通付費線才能領") if locked else tr("升到第 %d 級") % (k + 1)))
 	var sl := Ui.label(state, 16, Ui.ACCENT if can else (Ui.GOOD if got else Ui.DIM), HORIZONTAL_ALIGNMENT_LEFT)
+	sl.clip_text = true
+	sl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(sl)
 	return b
