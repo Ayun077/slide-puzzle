@@ -504,6 +504,15 @@ func show_settings() -> void:
 			fill.bg_color = Ui.ACCENT if on else Ui.LINE
 			sl.add_theme_stylebox_override("grabber_area", fill)
 			sl.add_theme_stylebox_override("grabber_area_highlight", fill)
+			if PixelUi.on():
+				var ptrack := PixelUi.bar_box(Ui.BG2)
+				var pfill := PixelUi.bar_box(Ui.ACCENT if on else Ui.LINE)
+				sl.add_theme_stylebox_override("slider", ptrack)
+				sl.add_theme_stylebox_override("grabber_area", pfill)
+				sl.add_theme_stylebox_override("grabber_area_highlight", pfill)
+				for ic in ["grabber", "grabber_highlight", "grabber_disabled"]:
+					sl.add_theme_icon_override(ic, PixelUi.slider_knob())
+				sl.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			sl.value_changed.connect(func(v: float): Sfx.set_volume(vkey, int(v)))
 			sl.drag_ended.connect(_on_volume_set.bind(vkey))
 			row.add_child(sl)
@@ -822,11 +831,18 @@ func _daily_perks(today: String) -> Control:
 		for k in 20:
 			var r := Rect2(ox + (k % 10) * (sz + gap), floorf(k / 10.0) * (sz + gap), sz, sz)
 			var milestone := (k + 1) % 5 == 0
-			card.draw_rect(r, Color("#fff8ec"))
-			card.draw_rect(r, Color("#e0b050") if milestone else Color("#d8c8a8"), false, 4.0 if milestone else 2.0)
-			if k < n:
-				card.draw_circle(r.get_center(), sz * 0.36, Color("#d9534f"))
-				card.draw_circle(r.get_center(), sz * 0.26, Color("#e87470"))
+			if PixelUi.on():
+				r.position = r.position.floor()
+				card.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				card.draw_style_box(PixelUi.box(Color("#fff8ec"), "plain", 0, false, Color("#c9962a") if milestone else Color("#c8b898")), r)
+				if k < n:
+					PixelUi.draw_icon(card, "stamp", r.grow(-2))
+			else:
+				card.draw_rect(r, Color("#fff8ec"))
+				card.draw_rect(r, Color("#e0b050") if milestone else Color("#d8c8a8"), false, 4.0 if milestone else 2.0)
+				if k < n:
+					card.draw_circle(r.get_center(), sz * 0.36, Color("#d9534f"))
+					card.draw_circle(r.get_center(), sz * 0.26, Color("#e87470"))
 			if milestone:
 				var fs := int(sz * 0.42)
 				card.draw_string(Ui.font(), Vector2(r.position.x, r.get_center().y + fs * 0.36), str(k + 1), HORIZONTAL_ALIGNMENT_CENTER, sz, fs, Color.WHITE if k < n else Color("#b08a3a")))
@@ -2041,6 +2057,11 @@ func _progress_row(label: String, got: int, total: int) -> Control:
 	fg.set_corner_radius_all(8)
 	bar.add_theme_stylebox_override("background", bg)
 	bar.add_theme_stylebox_override("fill", fg)
+	if PixelUi.on():
+		bar.custom_minimum_size.y = 18
+		bar.add_theme_stylebox_override("background", PixelUi.bar_box(Color(1, 1, 1, 0.3)))
+		bar.add_theme_stylebox_override("fill", PixelUi.bar_box(Color("#f5c84c")))
+		bar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	row.add_child(bar)
 	row.add_child(Ui.label("%d / %d" % [got, total], 18, Color("#fffaf0")))
 	return row

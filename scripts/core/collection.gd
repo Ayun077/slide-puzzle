@@ -11,10 +11,8 @@ const CabinItems = preload("res://scripts/core/cabin_items.gd")
 ## kind：畫面用來挑預覽畫法；bag = 背包物品、fish = 釣到的魚、furniture = 家具，其餘是商店商品的種類
 static func groups() -> Array:
 	var fish := []
-	for c in Fishing.CATCH:
-		if String(c["id"]) != "rare":
-			fish.append(String(c["id"]))
-	fish.append(String(Fishing.SALMON["id"]))
+	for c in Fishing.catalog():
+		fish.append(String(c["id"]))
 	var furniture := []
 	for it in CabinItems.ITEMS:
 		furniture.append(String(it["id"]))
@@ -57,12 +55,7 @@ static func name_of(kind: String, id: String) -> String:
 		"bag":
 			return Market.name_of(id)
 		"fish":
-			if id == String(Fishing.SALMON["id"]):
-				return String(Fishing.SALMON["name"])
-			for c in Fishing.CATCH:
-				if String(c["id"]) == id:
-					return String(c["name"])
-			return id
+			return String(Fishing.find(id).get("name", id))
 		"furniture":
 			return String(CabinItems.find(id).get("name", id))
 	return String(Products.find(id).get("name", id))
@@ -73,11 +66,8 @@ static func rarity(kind: String, id: String) -> int:
 	match kind:
 		"bag":
 			return Market.rarity(id)
-		"fish":  # 依金幣：小魚／舊長靴 普通、鱒魚／大鯉魚 稀有、鮭魚 珍貴、金魚 傳說
-			var g := 0
-			for c in Fishing.CATCH + [Fishing.SALMON]:
-				if String(c["id"]) == id:
-					g = int(c["gold"])
+		"fish":  # 依金幣：小魚／舊長靴 普通、鱒魚／大鯉魚 稀有、鮭魚／四季限定 珍貴、金魚／錦鯉 傳說
+			var g := int(Fishing.find(id).get("gold", 0))
 			return 3 if g >= 150 else (2 if g >= 100 else (1 if g >= 40 else 0))
 		"furniture":  # 釣到的、祭典限定 = 傳說；其他依價格
 			var it := CabinItems.find(id)
@@ -98,9 +88,8 @@ static func rarity(kind: String, id: String) -> int:
 static func kind_of(id: String) -> String:
 	if Market.ITEMS.has(id) or Fishing.BAITS.has(id):
 		return "bag"
-	for c in Fishing.CATCH + [Fishing.SALMON]:
-		if String(c["id"]) == id:
-			return "fish"
+	if not Fishing.find(id).is_empty():
+		return "fish"
 	if not CabinItems.find(id).is_empty():
 		return "furniture"
 	return Products.kind_of(id)

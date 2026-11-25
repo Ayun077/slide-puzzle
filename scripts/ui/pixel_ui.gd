@@ -232,6 +232,25 @@ const GRID_ICONS := {
 		"................",
 		"................",
 	]},
+	# 每日挑戰的集章卡：紅色圓印＋星星
+	"stamp": {"pal": {"R": "#b8363b", "r": "#d9534f", "W": "#fbe3df"}, "rows": [
+		"................",
+		".....RRRRRR.....",
+		"...RRrrrrrrRR...",
+		"..RrrrrWWrrrrR..",
+		"..RrrrrWWrrrrR..",
+		".RrWWWWWWWWWWrR.",
+		".RrrWWWWWWWWrrR.",
+		".RrrrWWWWWWrrrR.",
+		".RrrrWWWWWWrrrR.",
+		".RrrWWWrrWWWrrR.",
+		"..RrWWrrrrWWrR..",
+		"..RrrrrrrrrrrR..",
+		"...RRrrrrrrRR...",
+		".....RRRRRR.....",
+		"................",
+		"................",
+	]},
 	# 採蘑菇小遊戲（memory_game.gd）：紅蘑菇、草叢
 	"mushroom": {"pal": {"R": "#e5484d", "r": "#b8363b", "W": "#fffaf0", "w": "#e2d6c0"}, "rows": [
 		"................",
@@ -308,6 +327,32 @@ static func box(face: Color, kind: String = "paper", depth: int = 0, pressed: bo
 	sb.content_margin_top = 12 + (depth * U if pressed else 0)
 	sb.content_margin_bottom = 12 + (0 if pressed else depth * U)
 	return sb
+
+
+## 細長條（滑桿軌道、進度條）：內距縮到和外框一樣，條才不會被撐粗
+static func bar_box(face: Color) -> StyleBoxTexture:
+	var sb := box(face, "plain", 0)
+	sb.set_content_margin_all(3 * U)
+	return sb
+
+
+## 滑桿的把手：8×8 格的奶油色小方鈕，中間兩道止滑線
+static var _knob: ImageTexture
+
+
+static func slider_knob() -> ImageTexture:
+	if _knob == null:
+		var rows := [".KKKKKK.", "KWWWWWWK", "KWCCCCdK", "KWCKCKdK", "KWCKCKdK", "KWCCCCdK", "KddddddK", ".KKKKKK."]
+		var pal := {"K": INK, "W": Color.WHITE, "C": CREAM, "d": Color("#d8c3a0")}
+		var img := Image.create(8, 8, false, Image.FORMAT_RGBA8)
+		for y in 8:
+			var row := String(rows[y])
+			for x in 8:
+				if pal.has(row[x]):
+					img.set_pixel(x, y, pal[row[x]])
+		img.resize(8 * U, 8 * U, Image.INTERPOLATE_NEAREST)
+		_knob = ImageTexture.create_from_image(img)
+	return _knob
 
 
 ## 把按鈕換成像素實體按鍵（按下時整塊往下沉、厚邊不見）

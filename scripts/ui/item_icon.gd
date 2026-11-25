@@ -5,9 +5,12 @@ const AADraw = preload("res://scripts/ui/aa_draw.gd")
 
 const Ui = preload("res://scripts/ui/ui.gd")
 
-const FISH_COL := {"minnow": "#a0a8b3", "salmon": "#f08a6a", "trout": "#8dbf5a", "carp": "#c98a45", "goldfish": "#f2b13a"}
+const FISH_COL := {"minnow": "#a0a8b3", "salmon": "#f08a6a", "trout": "#8dbf5a", "carp": "#c98a45", "goldfish": "#f2b13a",
+	"crucian": "#b8b08a", "shrimp": "#f0a080", "can": "#c3ccd4", "crab": "#c9622f", "catfish": "#6f6a5e", "koi": "#f4ece0",
+	"sakura_trout": "#f2a7c3", "ayu": "#b8b07a", "bass": "#9aa88a", "smelt": "#cfd8e0"}
 const DRAWN := ["resin", "spruce", "edelweiss", "star_sand", "specimen_goldfish", "specimen_salmon", "carved_bird",
-	"bait_common", "bait_rare", "bait_gold", "minnow", "trout", "carp", "goldfish", "salmon", "boot", "sound"]
+	"bait_common", "bait_rare", "bait_gold", "minnow", "trout", "carp", "goldfish", "salmon", "boot", "sound",
+	"crucian", "shrimp", "can", "crab", "catfish", "koi", "sakura_trout", "ayu", "bass", "smelt"]
 
 ## 稀有度的邊框顏色：一般（木色）、稀有（藍）、珍貴（紫）、傳說（金）
 const RARITY_COL := [Color("#c9b593"), Color("#4f8fd6"), Color("#9b6bd6"), Color("#e8a72c")]
@@ -179,7 +182,7 @@ func _draw() -> void:
 			if id == "bait_gold":
 				_star4(c + Vector2(-u * 0.3, -u * 0.28), u * 0.08, _col("#fff3b0"))
 				_star4(c + Vector2(u * 0.3, -u * 0.26), u * 0.06, _col("#fff3b0"))
-		"minnow", "trout", "carp", "goldfish", "salmon":
+		"minnow", "trout", "carp", "goldfish", "salmon", "crucian", "shrimp", "can", "crab", "catfish", "koi", "sakura_trout", "ayu", "bass", "smelt":
 			_fish(c, u * (0.6 if id == "minnow" else 0.82), FISH_COL[id], line)
 		"boot":  # 舊長靴
 			var pts := PackedVector2Array([c + Vector2(-u * 0.14, -u * 0.36), c + Vector2(u * 0.1, -u * 0.36), c + Vector2(u * 0.1, u * 0.1),

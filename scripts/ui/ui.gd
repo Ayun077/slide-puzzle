@@ -127,7 +127,7 @@ static func install_text_fonts(tree: SceneTree) -> void:
 			var c: Control = n
 			c.theme_changed.connect(_pick_text_font.bind(c))
 			_pick_text_font.call_deferred(c)
-		if n is Button or n is PanelContainer or n is Panel:
+		if n is Button or n is PanelContainer or n is Panel or n is Label:
 			var c2: Control = n
 			c2.theme_changed.connect(_pixel_styles.bind(c2))
 			_pixel_styles.call_deferred(c2))
@@ -156,6 +156,22 @@ static func _pixel_styles(c: Control) -> void:
 				if px:
 					c.add_theme_stylebox_override(st, px)
 		c.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		return
+	if c is Label:
+		# 小標籤（「最划算」「新！」這類有底色的字）：換成薄的像素牌子，內距不放大
+		if not c.has_theme_stylebox_override("normal"):
+			return
+		var lb = c.get_theme_stylebox("normal")
+		if lb is StyleBoxFlat and (lb as StyleBoxFlat).bg_color.a >= 0.3 and (lb as StyleBoxFlat).corner_radius_top_left > 0:
+			var f: StyleBoxFlat = lb
+			var face := f.bg_color
+			face.a = 1.0
+			var PU = load("res://scripts/ui/pixel_ui.gd")
+			var tb: StyleBoxTexture = PU.box(face, "plain", 0, false)
+			for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+				tb.set_content_margin(side, maxf(f.get_margin(side), 6.0 if side == SIDE_LEFT or side == SIDE_RIGHT else 3.0))
+			c.add_theme_stylebox_override("normal", tb)
+			c.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		return
 	if c.has_theme_stylebox_override("panel"):
 		var sb = c.get_theme_stylebox("panel")

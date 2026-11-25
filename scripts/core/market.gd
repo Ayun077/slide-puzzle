@@ -30,11 +30,9 @@ static func name_of(id: String) -> String:
 	if id.begins_with("bait_"):
 		return String(fishing.BAITS.get(id, {}).get("name", id))
 	# 2026-11-25：釣到的魚（金魚、鮭魚…）放在背包時也要顯示中文名字，不是 goldfish
-	if id == "salmon":
-		return String(fishing.SALMON["name"])
-	for f in fishing.CATCH:
-		if String(f["id"]) == id and id != "rare":
-			return String(f["name"])
+	var fd: Dictionary = fishing.find(id)
+	if not fd.is_empty():
+		return String(fd["name"])
 	return String(load("res://scripts/core/cabin_items.gd").find(id).get("name", id))
 
 

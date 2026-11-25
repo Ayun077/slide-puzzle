@@ -7,14 +7,28 @@ const PER_DAY := 5
 const Records = preload("res://scripts/core/records.gd")
 
 ## zone：時機條綠色區域的寬度（2026-11-23 開發者要求：越稀有越窄）；speed：指針速度
+## junk = 黃金魚餌不會釣到的雜物（2026-11-25 開發者：「釣魚種類太少」→ 加鯽魚、溪蝦、空罐子、毛蟹、鯰魚、錦鯉＋四季限定魚）
 const CATCH := [
-	{"id": "minnow", "name": "小魚", "gold": 20, "w": 40, "zone": 0.26, "speed": 0.85},
-	{"id": "boot", "name": "舊長靴", "gold": 5, "w": 12, "zone": 0.24, "speed": 0.85},
-	{"id": "trout", "name": "鱒魚", "gold": 40, "w": 24, "zone": 0.19, "speed": 1.0},
+	{"id": "minnow", "name": "小魚", "gold": 20, "w": 34, "zone": 0.26, "speed": 0.85, "junk": true},
+	{"id": "crucian", "name": "鯽魚", "gold": 25, "w": 26, "zone": 0.24, "speed": 0.9},
+	{"id": "shrimp", "name": "溪蝦", "gold": 30, "w": 18, "zone": 0.22, "speed": 0.95},
+	{"id": "boot", "name": "舊長靴", "gold": 5, "w": 10, "zone": 0.24, "speed": 0.85, "junk": true},
+	{"id": "can", "name": "空罐子", "gold": 3, "w": 8, "zone": 0.24, "speed": 0.85, "junk": true},
+	{"id": "trout", "name": "鱒魚", "gold": 40, "w": 22, "zone": 0.19, "speed": 1.0},
+	{"id": "crab", "name": "毛蟹", "gold": 50, "w": 12, "zone": 0.17, "speed": 1.05},
+	{"id": "catfish", "name": "鯰魚", "gold": 60, "w": 12, "zone": 0.15, "speed": 1.05},
 	{"id": "carp", "name": "大鯉魚", "gold": 70, "w": 12, "zone": 0.14, "speed": 1.1},
 	{"id": "goldfish", "name": "金魚", "gold": 150, "w": 4, "zone": 0.09, "speed": 1.25},
+	{"id": "koi", "name": "錦鯉", "gold": 180, "w": 3, "zone": 0.08, "speed": 1.3},
 	{"id": "rare", "name": "稀有家具", "gold": 0, "w": 8, "zone": 0.07, "speed": 1.3},
 ]
+## 四季限定（依日期的季節出現，同一季每天都釣得到）
+const SEASONAL := {
+	"spring": {"id": "sakura_trout", "name": "櫻鱒", "gold": 100, "w": 10, "zone": 0.13, "speed": 1.1, "season": "spring"},
+	"summer": {"id": "ayu", "name": "香魚", "gold": 100, "w": 10, "zone": 0.13, "speed": 1.1, "season": "summer"},
+	"autumn": {"id": "bass", "name": "鱸魚", "gold": 100, "w": 10, "zone": 0.13, "speed": 1.1, "season": "autumn"},
+	"winter": {"id": "smelt", "name": "公魚", "gold": 100, "w": 10, "zone": 0.13, "speed": 1.1, "season": "winter"},
+}
 ## 魚餌（2026-11-23）：森林探險過關有機率掉落，放在背包。每天免費 5 次用完後也能用魚餌多釣一竿；
 ## 越稀有的魚餌，越容易釣到稀有的東西（rare_mul 乘在大鯉魚、金魚、鮭魚、稀有家具的機率上；no_junk = 不會釣到小魚、舊長靴）
 const BAITS := {
@@ -22,7 +36,7 @@ const BAITS := {
 	"bait_rare": {"name": "高級魚餌", "rare_mul": 2.5, "no_junk": false},
 	"bait_gold": {"name": "黃金魚餌", "rare_mul": 5.0, "no_junk": true},
 }
-const RARE_IDS := ["carp", "goldfish", "salmon", "rare"]
+const RARE_IDS := ["carp", "goldfish", "salmon", "rare", "koi", "sakura_trout", "ayu", "bass", "smelt"]
 
 ## 兌換碼 Sake 解鎖：池塘多了鮭魚
 const SALMON := {"id": "salmon", "name": "鮭魚", "gold": 100, "w": 10, "zone": 0.12, "speed": 1.15}
@@ -51,9 +65,39 @@ static func rng(date: String, n: int) -> RandomNumberGenerator:
 	return r
 
 
+## 圖鑑用：所有釣得到的東西（不含「稀有家具」這個抽獎格）
+static func catalog() -> Array:
+	var out := []
+	for c in CATCH:
+		if String(c["id"]) != "rare":
+			out.append(c)
+	for s in ["spring", "summer", "autumn", "winter"]:
+		out.append(SEASONAL[s])
+	out.append(SALMON)
+	return out
+
+
+static func find(id: String) -> Dictionary:
+	for c in catalog():
+		if String(c["id"]) == id:
+			return c
+	return {}
+
+
+## 這一天的季節限定魚（date 不是日期時沒有）
+static func seasonal_for(date: String) -> Dictionary:
+	var m := int(date.substr(5, 2)) if date.length() >= 7 and date[4] == "-" else 0
+	if m < 1 or m > 12:
+		return {}
+	return SEASONAL[load("res://scripts/core/seasons.gd").season_of(date)]
+
+
 ## 第 n 竿會上鉤的是什麼（日期＋竿數當種子，拋竿前就決定）
 static func pick(date: String, n: int, salmon: bool = false, bait: String = "") -> Dictionary:
 	var pool := CATCH.duplicate()
+	var sea := seasonal_for(date)
+	if not sea.is_empty():
+		pool.insert(pool.size() - 1, sea)
 	if salmon:
 		pool.append(SALMON)
 	var b: Dictionary = BAITS.get(bait, {})
@@ -63,7 +107,7 @@ static func pick(date: String, n: int, salmon: bool = false, bait: String = "") 
 	for c in pool:
 		var w := int(c["w"])
 		if not b.is_empty():
-			if bool(b["no_junk"]) and c["id"] in ["minnow", "boot"]:
+			if bool(b["no_junk"]) and bool(c.get("junk", false)):
 				w = 0
 			elif c["id"] in RARE_IDS:
 				w = int(round(w * float(b["rare_mul"])))

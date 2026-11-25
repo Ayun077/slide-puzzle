@@ -1180,6 +1180,25 @@ func _test_fishing_night() -> void:
 	for id in s2.data["cabin"]:
 		uniq[id] = true
 	check(uniq.size() == s2.data["cabin"].size(), "稀有家具不會重複")
+	# 2026-11-25：魚種增加＋季節限定魚
+	check(String(F.seasonal_for("2026-04-10").get("id", "")) == "sakura_trout" and String(F.seasonal_for("2026-07-10").get("id", "")) == "ayu", "春天櫻鱒、夏天香魚")
+	check(String(F.seasonal_for("2026-10-10").get("id", "")) == "bass" and String(F.seasonal_for("2027-01-10").get("id", "")) == "smelt", "秋天鱸魚、冬天公魚")
+	check(F.seasonal_for("x").is_empty(), "不是日期就沒有季節魚")
+	var cat_ids := {}
+	var sprites_ok := true
+	var PIt = load("res://scripts/ui/pixel_items.gd")
+	for c: Dictionary in F.catalog():
+		cat_ids[String(c["id"])] = true
+		sprites_ok = sprites_ok and PIt.SPRITES.has(String(c["id"]))
+	check(cat_ids.size() >= 16 and not cat_ids.has("rare"), "圖鑑有 16 種以上的魚（不含稀有家具）")
+	check(sprites_ok, "每種魚都有像素圖")
+	check(String(F.find("koi").get("name", "")) == "錦鯉" and F.find("nope").is_empty(), "find 找得到魚、找不到回空")
+	var season_seen := {}
+	for day in 120:
+		var dd2 := "2026-%02d-%02d" % [day / 28 % 12 + 1, day % 28 + 1]
+		for k in F.PER_DAY:
+			season_seen[String(F.pick(dd2, k)["id"])] = true
+	check(season_seen.has("sakura_trout") or season_seen.has("smelt"), "季節魚真的釣得到")
 	check(N.is_night(18) and N.is_night(2) and not N.is_night(12) and not N.is_night(6), "晚上 6 點～早上 6 點開放")
 	check(N.night_key("2026-11-24", 2) == "2026-11-23" and N.night_key("2026-11-23", 20) == "2026-11-23", "凌晨算前一晚")
 	check(N.pick_level("2026-11-23", []) == 0 and N.pick_level("2026-11-23", [3, 1, 2]) == N.pick_level("2026-11-23", [1, 2, 3]), "從已過關卡挑，順序不影響")

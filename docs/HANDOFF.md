@@ -4,7 +4,7 @@
 
 ## 目前狀態
 
-- 分支 master，工作區乾淨（最新 commit 看 `git log -1`）。`check_scripts` 錯誤 0，測試 1679 項全過。
+- 分支 master，工作區乾淨（最新 commit 看 `git log -1`）。`check_scripts` 錯誤 0，測試 1696 項全過。
 - 沒有寫到一半的程式。**目前的主線是「像素風格」**：試玩一律用 `-- --pixel` 開（像素模式），使用者一區一區要求像素化。
 - 2026-11-25 這個分頁做完的事（依序）：
   - 每日挑戰今日規則＋月曆集章、無限模式狂熱波次、通行證／商店／探險／釣魚／綿羊（淺藍色羊）等一批；10 張新唱片的 Flow Music。
@@ -19,6 +19,19 @@
 - **採蘑菇小遊戲像素化**（`memory_game.gd` 的 `_draw_field_px`）：像素草地、`PixelUi.GRID_ICONS` 新增 `mushroom`、`bush`，沒採到的用白色方框圈、點錯畫像素叉叉。
 - 相框（`frame_skin.gd` 的 `paint_*_px`，過關展示、圖鑑、商店、小屋牆上）和 `icon_view.gd` 在像素模式下其實都已是像素版；只剩非像素模式的舊畫法。
 - 英文月曆改成月份縮寫（i18n 鍵 `"1 月"`～`"12 月"`：Jan～Dec、ene～dic）。
+- **剩下的平滑元件像素化**（2026-11-25 晚）：
+  - 標籤小圓角（「最划算」等）：`Ui._pixel_styles` 也處理 `Label` 的 normal 樣式，換成 `PixelUi.box(...,"plain")`。
+  - 設定頁音量滑桿：`PixelUi.bar_box`、`PixelUi.slider_knob`。
+  - 主選單進度條（`_progress_row`）。
+  - 每日月曆集章：像素格子，蓋章用 `GRID_ICONS["stamp"]`。
+  - 釣魚場景：`fishing_game.gd` 的 `_draw_scene_px` 與 `_bg_img`，像素天空、水面、樹林、河岸、釣線、浮標、漣漪、收線條。
+  - 刻意沒動的：剩餘次數的「●●●」字元、夜晚關卡的光暈。
+- **釣魚魚種擴充**（2026-11-25 晚）：
+  - 新增鯽魚、溪蝦、空罐子（垃圾）、毛蟹、鯰魚、錦鯉（稀有）。
+  - 季節限定魚：春櫻鱒、夏香魚、秋鱸魚、冬公魚，定義在 `Fishing.SEASONAL`，由 `seasonal_for(date)` 取得，`pick()` 會把當季的魚放進池子。
+  - `Fishing.catalog()`（圖鑑全部魚）與 `Fishing.find(id)` 取代直接讀 `CATCH`。`collection.gd`、`market.gd` 已改用它們。
+  - `CATCH` 的第一個必須是 minnow、最後一個必須是 rare，測試靠這個順序。
+  - 每種魚都有 `PixelItems.SPRITES` 的 16×16 圖；非像素模式則由 `item_icon.gd` 補色。
 - 給使用者的建議（還沒決定要不要做）：拆方塊時旁邊的像素圖一格一格亮起來；家具／訪客回饋到解謎（例如某家具多一次提示）；探險每層撿到的東西改規則；每章最後一關當小頭目。
 
 ## 常用指令（在 `D:/小遊戲` 執行）
