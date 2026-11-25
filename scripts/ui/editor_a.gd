@@ -127,6 +127,7 @@ func _palette_button(ch: String) -> Button:
 	b.add_theme_stylebox_override("hover", sb)
 	b.add_theme_stylebox_override("pressed", sb)
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.set_meta("face", sb.bg_color)
 	b.pressed.connect(_set_brush.bind(ch))
 	_palette_btns[ch] = b
 	return b
@@ -194,9 +195,16 @@ func _draw_canvas() -> void:
 func _update() -> void:
 	for ch in _palette_btns:
 		var b: Button = _palette_btns[ch]
-		var sb: StyleBoxFlat = b.get_theme_stylebox("normal")
-		sb.set_border_width_all(5 if ch == brush else 0)
-		sb.border_color = Color.WHITE
+		var sb := b.get_theme_stylebox("normal")
+		if sb is StyleBoxFlat:
+			(sb as StyleBoxFlat).set_border_width_all(5 if ch == brush else 0)
+			(sb as StyleBoxFlat).border_color = Color.WHITE
+		else:  # 像素模式：樣式已換成像素九宮格，選中的顏色用橘色外框
+			var PU = load("res://scripts/ui/pixel_ui.gd")
+			var on: bool = ch == brush   # 選中：按下去（沉下）＋橘色外框；其他是凸起的按鍵
+			var px: StyleBox = PU.box(b.get_meta("face"), "plain", 2, on, Color("#d9541e") if on else PU.INK)
+			for st in ["normal", "hover", "pressed"]:
+				b.add_theme_stylebox_override(st, px)
 	for key in _diff_btns:
 		var b: Button = _diff_btns[key]
 		b.modulate = Color(1, 1, 1, 1.0 if key == difficulty else 0.45)

@@ -126,7 +126,65 @@ static func install_text_fonts(tree: SceneTree) -> void:
 		if n is Label or n is Button or n is LineEdit or n is RichTextLabel:
 			var c: Control = n
 			c.theme_changed.connect(_pick_text_font.bind(c))
-			_pick_text_font.call_deferred(c))
+			_pick_text_font.call_deferred(c)
+		if n is Button or n is PanelContainer or n is Panel:
+			var c2: Control = n
+			c2.theme_changed.connect(_pixel_styles.bind(c2))
+			_pixel_styles.call_deferred(c2))
+
+
+## 像素模式（2026-11-25 開發者選「通用按鈕與卡片」）：各頁面自己做的圓角卡片、按鈕（StyleBoxFlat）
+## 一律換成像素九宮格（和主頁、關卡盤面同一套）。不用一個個改頁面：元件加進畫面樹、或樣式被換掉時自動轉換。
+## 太小的東西（進度條、小圓點）、透明的框、大圓（藥丸、圓形）保留原樣。
+static func _pixel_styles(c: Control) -> void:
+	if not is_instance_valid(c) or not c.is_inside_tree():
+		return
+	var ms := c.custom_minimum_size
+	if (ms.x > 0.0 and ms.x < 28.0) or (ms.y > 0.0 and ms.y < 28.0):
+		return
+	if c is Button:
+		var nb = c.get_theme_stylebox("normal") if c.has_theme_stylebox_override("normal") else null
+		if not (nb is StyleBoxFlat):
+			return
+		var keyed: bool = (nb as StyleBoxFlat).border_width_bottom > (nb as StyleBoxFlat).border_width_top + 2
+		for st in ["normal", "hover", "pressed", "disabled"]:
+			if not c.has_theme_stylebox_override(st):
+				continue
+			var sb = c.get_theme_stylebox(st)
+			if sb is StyleBoxFlat:
+				var px := pixel_box(sb, 2 if keyed else 0, st == "pressed" and keyed)
+				if px:
+					c.add_theme_stylebox_override(st, px)
+		c.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		return
+	if c.has_theme_stylebox_override("panel"):
+		var sb = c.get_theme_stylebox("panel")
+		if sb is StyleBoxFlat:
+			var f: StyleBoxFlat = sb
+			var px := pixel_box(f, 2 if f.border_width_bottom > f.border_width_top + 2 else 0, false)
+			if px:
+				c.add_theme_stylebox_override("panel", px)
+				c.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+
+## 一個圓角樣式 → 像素九宮格（保留底色、內距；強調色的粗外框保留成外框色）。不適合轉的回傳 null
+static func pixel_box(sb: StyleBoxFlat, depth: int, pressed: bool) -> StyleBox:
+	if sb.bg_color.a < 0.3 or sb.corner_radius_top_left >= 40 or sb.corner_radius_top_left == 0:
+		return null
+	var face := sb.bg_color
+	face.a = 1.0
+	var kind := "paper" if face.get_luminance() > 0.55 else "plain"
+	if face.get_luminance() < 0.5 and face.h > 0.04 and face.h < 0.12 and face.s > 0.3:
+		kind = "wood"   # 木頭色的卡片用木紋
+	var PU = load("res://scripts/ui/pixel_ui.gd")
+	var line: Color = PU.INK
+	var bc := sb.border_color
+	if maxi(sb.border_width_left, sb.border_width_top) >= 3 and bc.s > 0.45 and bc.v > 0.45:
+		line = bc.darkened(0.25)   # 選中、強調用的彩色外框
+	var px: StyleBoxTexture = PU.box(face, kind, depth, pressed, line)
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		px.set_content_margin(side, maxf(sb.get_margin(side), 9.0))
+	return px
 
 
 static func _pick_text_font(c: Control) -> void:
@@ -183,8 +241,9 @@ static func theme() -> Theme:
 	var t := Theme.new()
 	t.default_font = font()
 	t.default_font_size = 30
+	var pxm: bool = load("res://scripts/ui/pixel_person.gd").enabled
 	for st in ["normal", "hover", "pressed", "disabled"]:
-		t.set_stylebox(st, "Button", _key(PANEL, st))
+		t.set_stylebox(st, "Button", pixel_box(_key(PANEL, st), 2, st == "pressed") if pxm else _key(PANEL, st))
 	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		t.set_color(c, "Button", TEXT)
@@ -194,9 +253,10 @@ static func theme() -> Theme:
 	var le := _box(PANEL, 16)
 	le.border_color = LINE
 	le.set_border_width_all(3)
-	t.set_stylebox("normal", "LineEdit", le)
-	t.set_stylebox("focus", "LineEdit", le)
-	t.set_stylebox("read_only", "LineEdit", le)
+	var le_box: StyleBox = pixel_box(le, 0, false) if pxm else le
+	t.set_stylebox("normal", "LineEdit", le_box)
+	t.set_stylebox("focus", "LineEdit", le_box)
+	t.set_stylebox("read_only", "LineEdit", le_box)
 	t.set_color("font_color", "LineEdit", TEXT)
 	t.set_color("font_placeholder_color", "LineEdit", DIM)
 	t.set_color("font_uneditable_color", "LineEdit", TEXT)
@@ -204,7 +264,7 @@ static func theme() -> Theme:
 	# 捲軸細一點、木頭色
 	var grab := StyleBoxFlat.new()
 	grab.bg_color = WOOD
-	grab.set_corner_radius_all(6)
+	grab.set_corner_radius_all(0 if pxm else 6)
 	t.set_stylebox("grabber", "VScrollBar", grab)
 	t.set_stylebox("grabber_highlight", "VScrollBar", grab)
 	t.set_stylebox("grabber_pressed", "VScrollBar", grab)

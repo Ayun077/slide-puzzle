@@ -252,10 +252,11 @@ static func ink_for(face: Color) -> Color:
 # ================= 面板與按鈕 =================
 
 ## 九宮格樣式：kind = "wood"（木板）、"paper"（紙）、"plain"（純色）；depth > 0 是實體按鍵底下的厚邊
-static func box(face: Color, kind: String = "paper", depth: int = 0, pressed: bool = false) -> StyleBoxTexture:
-	var key := "%s|%s|%d|%s" % [face.to_html(), kind, depth, pressed]
+## line = 外框色（預設墨色；選中的卡片可以用強調色）
+static func box(face: Color, kind: String = "paper", depth: int = 0, pressed: bool = false, line: Color = INK) -> StyleBoxTexture:
+	var key := "%s|%s|%d|%s|%s" % [face.to_html(), kind, depth, pressed, line.to_html()]
 	if not _boxes.has(key):
-		_boxes[key] = ImageTexture.create_from_image(_box_img(face, kind, depth, pressed))
+		_boxes[key] = ImageTexture.create_from_image(_box_img(face, kind, depth, pressed, line))
 	var c := 3
 	var sb := StyleBoxTexture.new()
 	sb.texture = _boxes[key]
@@ -304,7 +305,7 @@ static func _inside(x: int, y: int, w: int, h: int) -> bool:
 	return mini(x, w - 1 - x) + mini(y, h - 1 - y) >= 2   # 四個角切掉三格，變成階梯狀的圓角
 
 
-static func _box_img(face: Color, kind: String, depth: int, pressed: bool) -> Image:
+static func _box_img(face: Color, kind: String, depth: int, pressed: bool, line: Color = INK) -> Image:
 	var c := 3
 	var t := 8
 	var w := 2 * c + t
@@ -323,7 +324,7 @@ static func _box_img(face: Color, kind: String, depth: int, pressed: bool) -> Im
 			var col := face
 			var edge := not _inside(x - 1, y, w, sh) or not _inside(x + 1, y, w, sh) or not _inside(x, y - 1, w, sh) or not _inside(x, y + 1, w, sh)
 			if edge:
-				col = INK
+				col = line
 			elif not pressed and y > dark_row:
 				col = side
 			elif y == 1 or x == 1:
