@@ -290,7 +290,7 @@ func _layout_panel(body: VBoxContainer, room: Control) -> void:
 			show_cabin(_cabin_area))
 		grid.add_child(b)
 	body.add_child(grid)
-	var note := Ui.label(tr("移動過的家具會疊在其他家具前面。好友拜訪時看到的是原本的擺法。"), 18, Ui.DIM)
+	var note := Ui.label(tr("移動過的家具會疊在其他家具前面。"), 18, Ui.DIM)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(note)
 
@@ -363,7 +363,7 @@ func show_cabin(area: String = "") -> void:
 		room.layout_edited.connect(func() -> void: SaveData.save_data())
 		_layout_panel(body, room)
 		return
-	# 動作列：釣魚、音樂盒、拍照、相簿、好友
+	# 動作列：釣魚、音樂盒、拍照、相簿、擺放（2026-11-25 開發者：拜訪朋友等有伺服器再做，先拿掉「好友」）
 	var acts := GridContainer.new()  # 超過 4 個按鈕時排成兩排（英文一排六個字太小，2026-11-25）
 	acts.add_theme_constant_override("h_separation", 8)
 	acts.add_theme_constant_override("v_separation", 8)
@@ -375,7 +375,6 @@ func show_cabin(area: String = "") -> void:
 		act_specs.append([tr("音樂盒"), forest.show_music, Color("#fbe0ea")])
 	act_specs.append([tr("拍照"), func(): forest.take_photo(_room), Color("#fff3c4")])
 	act_specs.append([tr("相簿"), forest.show_album, Ui.PANEL])
-	act_specs.append([tr("好友"), forest.show_friends, Color("#e3f1d6")])  # 2026-11-25：分享、拜訪朋友收進「好友」頁
 	if PixelUi.on() and _count_area_items(_cabin_area) > 0:  # 家具自由擺放（2026-11-25）
 		act_specs.append([tr("擺放"), _start_layout, Color("#f6e3c0")])
 	for spec in act_specs:

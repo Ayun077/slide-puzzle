@@ -32,7 +32,7 @@ const LIST := [
 	{"id": "summit", "name": "登上山頂", "desc": "森林探險登頂", "glyph": "山", "color": "#7aa0b8"},
 	{"id": "pet_1", "name": "新夥伴", "desc": "擁有第一隻寵物", "glyph": "爪", "color": "#a8754a"},
 	{"id": "dress_3", "name": "時尚達人", "desc": "擁有 3 件時裝", "glyph": "衣", "color": "#e8628a"},
-	{"id": "friend_1", "name": "交朋友", "desc": "拜訪第一位朋友的小木屋", "glyph": "信", "color": "#e5484d"},
+	{"id": "letters_10", "name": "熱心鄰居", "desc": "完成 10 次訪客委託", "glyph": "信", "color": "#e5484d"},  # 取代「交朋友」（拜訪朋友先拿掉，2026-11-25）
 	{"id": "series_3", "name": "圖鑑通", "desc": "領取 3 個圖鑑系列的獎勵", "glyph": "書", "color": "#3b7ddd"},
 ]
 
@@ -84,7 +84,7 @@ static func check(store, main_total: int) -> Array:
 		"summit": int(store.data["expedition"].get("best", 0)) >= load("res://scripts/core/expedition.gd").FLOORS,
 		"pet_1": shop.get("pets", []).size() >= 1,
 		"dress_3": shop.get("costumes", []).size() >= 3,
-		"friend_1": store.data["friends"].size() >= 1,
+		"letters_10": store.data["visitors"]["letters"].size() >= 10,
 		"series_3": store.data["series_claimed"].size() >= 3,
 	}
 	var got := []

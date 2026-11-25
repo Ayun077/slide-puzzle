@@ -6,12 +6,12 @@
 
 - 分支 master，工作區乾淨（最新 commit 看 `git log -1`）。`check_scripts` 錯誤 0，測試 1895 項全過。
 - **2026-11-25 最後一批**（「別讓每個系統都是再拆一盤方塊」）：
-  - 好友最多 60 位（`SaveStore.FRIENDS_MAX`）。
+  - **拜訪朋友先拿掉**（開發者：「等有確定要伺服器再拜訪吧 先幫我移除 保留NPC市集」）：小木屋動作列的「好友」、好友頁（小屋代碼分享／拜訪）、信箱的留言板、主頁門口走動的朋友、人物頁的朋友列都移除；`Session.visit` 拿掉。`core/cabin_code.gd`、`core/guestbook.gd` 和它們的測試保留給之後的伺服器版（沒有畫面）；存檔裡的 `friends`、`guestbook`、`SaveStore.add_friend`／`FRIENDS_MAX`（60）也還在但沒用到。成就「交朋友」`friend_1` 換成「熱心鄰居」`letters_10`（完成 10 次訪客委託）。NPC 模擬市集不動。
   - **訪客委託改成要東西**（`core/visitors.gd`）：指定的魚／幾條魚／探險素材／營火料理，只會要拿得到的（看有沒有小池塘、營火、探險走到第幾層）；當天第一次算出就記在 `visitors.t`。`deliver()` 交出東西＋通行證經驗，再 `claim()`。過關不再影響委託（`SaveData.report_clear` 只算經驗）。
   - **營火料理**（`core/cooking.gd`）：釣到的食材魚放進背包（金幣照拿），背包「食材・料理」區煮，有營火才能煮；8 道菜，魚和料理不能交易。
   - **各玩法的過關目標**（`core/goals.gd`＋`a_board.gd` 的 `goal`）：營火之夜「點亮燈籠」（燈籠方塊都滑出去）、森林探險「開山路」（標記那一行清空，頭目關除外）、季節祭典「收集顏色」（消除 n 組某色）。盤面清空一定也算過關。右上角目標小卡、說明卡 `goal_*`。
   - 探險每層 60% 多撿到一樣東西（`Expedition.FINDS`：松果、野莓、森林蘑菇 `wild_mushroom`、藍色羽毛、野蜂蜜、琥珀；id `mushroom` 已被小屋主題用掉）。物品圖鑑多「營火料理」，共 196 件；圖鑑每組格子置中、預覽不再撐寬格子。
-  - **家具自由擺放**（只有像素模式）：小木屋頁「擺放」→ 選家具、在畫面上拖動；存 `data["layout"][空間][id] = [x, y]`（畫面比例）。`CabinView` 把移動過的家具從背景拿掉，改用「只有這件的房間 − 空房間」的圖層疊上去（`_layer`、`_draw_floating`），會動的部分錨點跟著位移。朋友拜訪看到原本的擺法。
+  - **家具自由擺放**（只有像素模式）：小木屋頁「擺放」→ 選家具、在畫面上拖動；存 `data["layout"][空間][id] = [x, y]`（畫面比例）。`CabinView` 把移動過的家具從背景拿掉，改用「只有這件的房間 − 空房間」的圖層疊上去（`_layer`、`_draw_floating`），會動的部分錨點跟著位移。
 - 沒有寫到一半的程式。**目前的主線是「像素風格」**：試玩一律用 `-- --pixel` 開（像素模式），使用者一區一區要求像素化。
 - 2026-11-25 這個分頁做完的事（依序）：
   - 每日挑戰今日規則＋月曆集章、無限模式狂熱波次、通行證／商店／探險／釣魚／綿羊（淺藍色羊）等一批；10 張新唱片的 Flow Music。
@@ -96,7 +96,7 @@
     - 盤面上方預告「下一排」（`EndlessBoard.next_row`，內容仍由週 id 決定，提早掉不會改變後面的排）。
     - 「下一排提早掉下來」按鈕：每少等一步 +`PULL_BONUS`（5）分；狂熱時間不能用。
   - **小木屋頁版面**：小屋畫面固定在上面，下面的動作列、主題、家具清單放進同一個捲動區（`show_cabin` 的 `page`／`body`），重畫同一個空間（買家具、換主題）時保留捲到的位置（`_cabin_scroll`）。
-  - **好友頁**（`forest_pages.gd` 的 `show_friends`，小木屋動作列「好友」進入）：我的小屋代碼＋複製、貼上朋友代碼拜訪、我的朋友（最多 6 位，點一下再去他的小木屋）。`add_friend` 多存 `code`；留言板來的人沒有代碼，列表上顯示不能點。原本的「分享小屋」「拜訪朋友」兩顆按鈕與對話框已移除；朋友小屋頁的返回回好友頁。
+  - ~~好友頁~~（2026-11-25 已移除，見上面「拜訪朋友先拿掉」）（`forest_pages.gd` 的 `show_friends`，小木屋動作列「好友」進入）：我的小屋代碼＋複製、貼上朋友代碼拜訪、我的朋友（最多 6 位，點一下再去他的小木屋）。`add_friend` 多存 `code`；留言板來的人沒有代碼，列表上顯示不能點。原本的「分享小屋」「拜訪朋友」兩顆按鈕與對話框已移除；朋友小屋頁的返回回好友頁。
   - 沙漠金字塔沒有家具套組（`Products.NO_SET`、`has_set`）；舊存檔買過的退 `SET_PRICE`（1500）金幣。
   - 森林探險頁拿掉無限模式入口（只留主頁那張卡），主頁「森林探險」副標改成「爬塔」。
   - 小木屋家具卡片的按鈕用 `Ui.fit_button`（「通行證第 10 級獎勵」太長曾把三欄撐寬、整頁跑版，文字也改成「通行證獎勵」）。
@@ -141,7 +141,7 @@ python tools/build_fonts.py   # 有新字就重建字型子集
 | 季節祭典 | `core/festivals.gd` | `ui/adventure_pages.gd`（`Session.festival`） |
 | 背包・模擬市集 | `core/market.gd` | `ui/adventure_pages.gd` 的 `show_bag` |
 | 釣魚、魚餌 | `core/fishing.gd` | `ui/fishing_game.gd`、`ui/forest_pages.gd` |
-| 留言板（留言碼） | `core/guestbook.gd` | `ui/forest_pages.gd` |
+| 留言板（留言碼）、小屋代碼 | `core/guestbook.gd`、`core/cabin_code.gd` | 目前沒有畫面（等伺服器版） |
 | 相簿 | `core/photos.gd` | `ui/forest_pages.gd` |
 | 人物、寵物繪圖 | — | `ui/critters.gd`、`ui/person_view.gd`、`ui/cabin_view.gd` |
 | 主頁主題樣式 | — | `ui/home_style.gd`、`ui/home_deco.gd`、`ui/main_menu.gd` |
