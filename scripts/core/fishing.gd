@@ -56,7 +56,15 @@ static func state(store, date: String) -> Dictionary:
 static func left(store, date: String) -> int:
 	var DB = load("res://scripts/core/daily_bonus.gd")
 	var per: int = PER_DAY + (int(DB.LUCK_FISH) if DB.lucky(store, date) else 0)  # 完成每日挑戰：今日好運多 2 竿（2026-11-25）
+	var AR = load("res://scripts/core/ad_rules.gd")
+	if AR.bonus_used(store, date, "fish"):
+		per += int(AR.FISH_BONUS)  # 看廣告多釣 3 竿（2026-11-26）
 	return per - int(state(store, date)["count"])
+
+
+## 可以看廣告多釣幾竿嗎：次數用完、今天還沒看過（畫面另外看 Release.ADS）
+static func can_ad_bonus(store, date: String) -> bool:
+	return left(store, date) <= 0 and not load("res://scripts/core/ad_rules.gd").bonus_used(store, date, "fish")
 
 
 static func rng(date: String, n: int) -> RandomNumberGenerator:

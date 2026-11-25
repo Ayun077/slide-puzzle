@@ -84,8 +84,8 @@ static func rarity(kind: String, id: String) -> int:
 	var pr := Products.find(id)
 	if pr.has("rarity"):  # 唱片：目錄裡寫好的稀有度
 		return int(pr["rarity"])
-	if bool(pr.get("code", false)) or pr.has("pass"):
-		return 3  # 兌換碼、通行證限定
+	if bool(pr.get("code", false)) or pr.has("pass") or pr.has("iap"):
+		return 3  # 兌換碼、通行證、限定套組
 	var pg := int(pr.get("price_gold", 0))
 	return 2 if pg >= 5000 else (1 if pg >= 3000 else 0)
 

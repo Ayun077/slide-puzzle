@@ -79,6 +79,8 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 		PS.put(img, "mushroom_lamp", int(w * 0.22), fy + int(h * 0.36), false, INK)
 	if _has("exp_star_hourglass"):
 		PS.put(img, "star_hourglass", int(w * 0.53), fy + int(h * 0.37), false, INK)
+	if _has("dev_statue"):  # 開發者贊助包（2026-11-26）
+		PS.put(img, "dev_statue", int(w * 0.7), fy + int(h * 0.36), false, INK)
 	if _has("pass_aurora_jar"):  # 壁爐檯面上
 		PS.put(img, "aurora_jar", int(w * 0.545), fy - int(h * 0.3), false, INK)
 	if _has("pass_moon_chime"):  # 右上角掛著

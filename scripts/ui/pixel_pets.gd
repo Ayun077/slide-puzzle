@@ -225,6 +225,11 @@ const KINDS := {
 		"H": "#9a2c34", "h": "#661a22", "G": "#f2c14e", "g": "#c8902a", "R": "#d9434e", "K": "#3f6690"}},
 	"gorilla": {"rows": GORILLA, "pal": {"M": "#4a4a52", "m": "#2e2e34", "Q": "#b5a493"}},
 	"medjed": {"rows": MEDJED, "pal": {}},
+	# 2026-11-26 限定套組的寵物
+	"snowfox": {"rows": FOX, "step": FOX_STEP, "pal": {"B": "#f4f7fb", "b": "#cbd9e8", "L": "#ffffff", "P": "#9cc9ee", "D": "#8fa6c0"},
+		"marks": [5, ["P.................", "PP................", ".PP..............."]]},  # 尾巴尖冰藍色
+	"sakurabunny": {"rows": RABBIT, "pal": {"B": "#f9cddb", "b": "#eaa6bf", "L": "#fff4f8", "P": "#f27a9e", "F": "#ffffff", "Y": "#f5c84c"}, "hop": true,
+		"marks": [1, ["......F.......", ".....FYF......", "......F......."]]},  # 耳朵別一朵小花
 }
 
 ## 小屋畫面設定的像素大小（跟背景同一個格子）；0 = 用呼叫時給的大小

@@ -19,3 +19,36 @@ static func note_clear(store, mode: String, level_no: int) -> bool:
 		st["count"] = 0
 		return true
 	return false
+
+
+## ---------- 外圍養成的激勵廣告（2026-11-26 開發者）----------
+## 玩家「主動想點」的看廣告換好處，每種每天一次，不打斷遊戲、不影響排行榜：
+##   fish       釣魚次數用完時，看廣告多釣 FISH_BONUS 竿（fishing.gd 的 left 會算進去）
+##   visitor    領完訪客委託後，看廣告委託金幣再拿一次（×2）
+##   expedition 森林探險今天的出發次數用完時，看廣告多出發一次（第 3 趟；expedition.gd 的 runs_left 會算進去）
+## 存檔 data["ads"]["bonus"] = {date: 本機日期, used: [用過的種類]}；換日歸零
+const BONUS_KINDS := ["fish", "visitor", "expedition"]
+const FISH_BONUS := 3
+
+
+static func _bonus(store, date: String) -> Dictionary:
+	var ads: Dictionary = store.data["ads"]
+	var b = ads.get("bonus")
+	if not b is Dictionary or String(b.get("date", "")) != date:
+		b = {"date": date, "used": []}
+		ads["bonus"] = b
+	return b
+
+
+## 今天用過這種廣告獎勵了嗎（只讀，不建立存檔欄位）
+static func bonus_used(store, date: String, kind: String) -> bool:
+	var b = store.data.get("ads", {}).get("bonus")
+	return b is Dictionary and String(b.get("date", "")) == date and kind in b.get("used", [])
+
+
+## 看完廣告：記下今天用過了。回傳 false = 今天已經用過（或種類不對）
+static func use_bonus(store, date: String, kind: String) -> bool:
+	if not kind in BONUS_KINDS or bonus_used(store, date, kind):
+		return false
+	_bonus(store, date)["used"].append(kind)
+	return true

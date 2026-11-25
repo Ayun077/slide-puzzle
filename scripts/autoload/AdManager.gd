@@ -12,6 +12,7 @@ extends Node
 ##   item        看廣告獲得 1 個道具
 ##   double_gold 過關金幣 ×2
 ##   attempt     同一關今天的 3 次挑戰用完時，多挑戰一次
+##   fish／visitor／expedition（2026-11-26）：釣魚多 3 竿、訪客委託金幣 ×2、森林探險第 3 趟，各每天一次（ad_rules.gd）
 ##   插頁廣告：主線第 10 關以後每 3 關才一次，且永遠不在關卡進行中出現（時機見 scripts/core/ad_rules.gd）
 
 const Release = preload("res://scripts/core/release.gd")
@@ -28,6 +29,9 @@ const PLACEMENT_NAMES := {
 	"double_gold": "雙倍金幣",
 	"attempt": "多挑戰一次",
 	"interstitial": "插頁廣告",
+	"fish": "多釣 3 次",
+	"visitor": "委託金幣 ×2",
+	"expedition": "多出發一次",
 }
 
 

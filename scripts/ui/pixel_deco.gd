@@ -148,6 +148,21 @@ const SPR := {
 		".t...t.",
 		"TTTTTTT",
 	]},
+	# 開發者贊助包限定（2026-11-26）：石頭小人捧著一顆愛心，站在金色台座上
+	"dev_statue": {"pal": {"S": "#e3ddd0", "s": "#b8b0a2", "K": "#3a2414", "H": "#e5484d", "h": "#b83236", "G": "#f5c84c", "g": "#d9a62e"}, "rows": [
+		"...SSS...",
+		"..SSSSS..",
+		"..SKSKS..",
+		"..SSSSs..",
+		"...sSs...",
+		".SSHSHSS.",
+		"S.SHHHh.S",
+		"..SShSs..",
+		"..SS.Ss..",
+		".GGGGGGG.",
+		".GgggggG.",
+		"GGGGGGGGG",
+	]},
 	# 通行證付費線第 10 級的傳說家具（2026-11-25）
 	"aurora_jar": {"pal": {"T": "#a8763f", "t": "#8b5a34", "G": "#8ef0c8", "g": "#4fc9a0", "P": "#c49af5", "W": "#f0fffa"}, "rows": [
 		"...TTT...",

@@ -60,9 +60,9 @@ static func draw(ci: CanvasItem, kind: String, c: Vector2, s: float, t: float, f
 	var hop := absf(sin(t * 7.0)) * s * 0.25 if moving else 0.0
 	_shadow(ci, c, s * 0.7)
 	match kind:
-		"fox":
+		"fox", "snowfox":
 			_fox(ci, c - Vector2(0, hop * 0.4), s, t, face, moving)
-		"rabbit", "lop":
+		"rabbit", "lop", "sakurabunny":
 			_rabbit(ci, c - Vector2(0, hop), s, t, face)
 		"owl":
 			_owl(ci, c - Vector2(0, hop * 0.3), s, t, glow)

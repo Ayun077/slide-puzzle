@@ -110,6 +110,19 @@ func show() -> void:
 				_list.add_child(_wide_card("no_ads", tr("拿掉關卡之間的插頁廣告；想要獎勵時仍可自己選擇看廣告"), "noads"))
 			if Products.can_buy(st, "pass"):
 				_list.add_child(_wide_card("pass", tr("兩週一期，多一條獎勵線：更多金幣、道具，第 9 級送當季相框、第 10 級送傳說家具"), "star"))
+			# 2026-11-26：限定套組（寵物金幣買不到）、開發者贊助包
+			var limited := []
+			for id in ["bundle_snowfox", "bundle_sakura"]:
+				if Products.can_buy(st, id):
+					limited.append(id)
+			if not limited.is_empty():
+				_section(tr("限定套組"), tr("套組裡的寵物只有這裡買得到"))
+				for id in limited:
+					_list.add_child(_wide_card(id, _bundle_desc(id), "star"))
+			if Products.can_buy(st, "supporter"):
+				_section(tr("支持開發者"))
+				_list.add_child(_wide_card("supporter", tr("移除廣告＋8,000 金幣＋小屋專屬「開發者感謝雕像」。
+方塊森林是一個人開發的小遊戲，喜歡的話可以請我喝杯咖啡，謝謝你！"), "noads"))
 			_section(tr("金幣"))
 			var coins := HBoxContainer.new()
 			coins.add_theme_constant_override("separation", 12)
@@ -337,6 +350,21 @@ func _wide_card(id: String, desc: String, icon: String) -> Control:
 	return c
 
 
+## 限定套組的內容說明（寵物＋主題＋金幣；主題已經有會換成金幣）
+func _bundle_desc(id: String) -> String:
+	var g: Dictionary = Products.find(id)["grant"]
+	var parts := [tr("限定寵物「%s」") % tr(String(Products.find(String(g["pet"]))["name"]))]
+	if g.has("theme"):
+		parts.append(tr("小屋主題「%s」") % tr(String(Products.find(String(g["theme"]))["name"])))
+	if g.has("gold"):
+		parts.append(tr("%s 金幣") % Scoring.comma(int(g["gold"])))
+	var t := "＋".join(parts)
+	if g.has("theme") and Products.owns(SaveData.store, String(g["theme"])):
+		t += "
+" + tr("（主題已經有了，改送 %s 金幣）") % Scoring.comma(Products.THEME_DUP_GOLD)
+	return t
+
+
 # ---------- 金幣三張 ----------
 
 func _coin_card(id: String) -> Control:
@@ -371,8 +399,8 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 	var st = SaveData.store
 	if bool(p.get("code", false)) and not Products.owns(st, id):
 		return Control.new()  # 兌換碼限定：兌換之前不出現在商店
-	if p.has("pass") and not Release.IAP and not Products.owns(st, id):
-		return Control.new()  # 通行證付費線限定：精簡版沒有付費線，拿不到就不列出來
+	if (p.has("pass") or p.has("iap")) and not Release.IAP and not Products.owns(st, id):
+		return Control.new()  # 通行證付費線、限定套組：精簡版沒有付費，拿不到就不列出來
 	var owned := Products.owns(st, id)
 	var sh := Products.shop(st)
 	var using := false
@@ -465,7 +493,9 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 				v.add_child(hl)
 	if Products.reward_only(id) and not owned:
 		var how := tr("季節通行證付費線第 9 級獎勵")
-		if kind == "record":
+		if p.has("iap"):
+			how = tr("限定：只有「%s」才有，金幣買不到") % tr(String(Products.find(String(p["iap"]))["name"]))
+		elif kind == "record":
 			how = tr(load("res://scripts/core/records.gd").source_of(id))
 		var rl := Ui.label(how, 18, Ui.ACCENT, HORIZONTAL_ALIGNMENT_LEFT)
 		rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

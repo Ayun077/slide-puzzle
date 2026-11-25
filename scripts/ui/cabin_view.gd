@@ -259,6 +259,8 @@ func _draw_inside() -> void:
 		_mushroom_lamp(Vector2(w * 0.22, fy + h * 0.36), h * 0.07)
 	if _has("exp_star_hourglass"):
 		_star_hourglass(Vector2(w * 0.53, fy + h * 0.37), h * 0.07)
+	if _has("dev_statue"):
+		_dev_statue(Vector2(w * 0.7, fy + h * 0.36), h * 0.06)
 	if _has("pass_aurora_jar"):
 		_aurora_jar(Vector2(w * 0.545, fy - h * 0.3), h * 0.06)
 	if _has("pass_moon_chime"):
@@ -3007,6 +3009,7 @@ func _draw_solo() -> void:
 		"pass_moon_chime": _moon_chime(Vector2(w * 0.5, h * 0.1), h * 0.22)
 		"pass_wishing_well": _wishing_well(Vector2(w * 0.5, h * 0.95), h * 0.22)
 		"pass_fox_statue": _fox_statue(Vector2(w * 0.5, h * 0.95), h * 0.25)
+		"dev_statue": _dev_statue(Vector2(w * 0.5, h * 0.95), h * 0.25)
 		"pass_windmill": _windmill(Vector2(w * 0.5, h * 0.95), h * 0.22)
 		"code_motorbike": _motorbike(Vector2(w * 0.5, h * 0.85), h * 0.2)
 		"code_stone_grandpa": _stone_grandpa(Vector2(w * 0.5, h * 0.95), h * 0.25)
@@ -3166,7 +3169,8 @@ func _anchor_deco(base: Vector2, s: float) -> void:
 ## 寵物 id → 畫哪種動物
 const PET_KIND := {"pet_fox": "fox", "pet_rabbit": "rabbit", "pet_owl": "owl", "pet_hedgehog": "hedgehog",
 	"pet_orangecat": "cat_orange", "pet_calico": "calico", "pet_shiba": "shiba", "pet_tiger": "tiger",
-	"pet_bluesheep": "bluesheep", "pet_gorilla": "gorilla", "pet_medjed": "medjed", "pet_lop": "lop"}
+	"pet_bluesheep": "bluesheep", "pet_gorilla": "gorilla", "pet_medjed": "medjed", "pet_lop": "lop",
+	"pet_snowfox": "snowfox", "pet_sakurabunny": "sakurabunny"}
 ## 用 draw_extra 畫的（兌換碼夥伴）
 const EXTRA_KINDS := ["cat_orange", "calico", "shiba", "tiger", "bluesheep", "gorilla", "medjed"]
 
@@ -3719,6 +3723,21 @@ func _fox_statue(base: Vector2, s: float) -> void:
 		_poly(PackedVector2Array([base + Vector2(sx * s * 0.45, -s * 1.95), base + Vector2(sx * s * 0.5, -s * 2.4), base + Vector2(sx * s * 0.15, -s * 2.1)]), stone, 2)
 		draw_circle(base + Vector2(sx * s * 0.2, -s * 1.8), s * 0.07, INK, true, -1.0, false)
 	_poly(PackedVector2Array([base + Vector2(-s * 0.4, -s * 1.4), base + Vector2(s * 0.4, -s * 1.4), base + Vector2(0, -s * 1.1)]), Color("#d9483b"), 1)
+
+
+## 開發者感謝雕像（贊助包）：金色台座上的石頭小人，捧著一顆紅色愛心
+func _dev_statue(base: Vector2, s: float) -> void:
+	_shadow(base, s * 0.9, 4)
+	_box(Rect2(base + Vector2(-s * 0.8, -s * 0.35), Vector2(s * 1.6, s * 0.35)), Color("#f5c84c"), 2)
+	var stone := Color("#e3ddd0")
+	_ellipse(base + Vector2(0, -s * 0.95), Vector2(s * 0.5, s * 0.6), stone, 2)
+	_ellipse(base + Vector2(0, -s * 1.85), Vector2(s * 0.45, s * 0.42), stone, 2)
+	for sx in [-1.0, 1.0]:
+		draw_circle(base + Vector2(sx * s * 0.16, -s * 1.9), s * 0.06, INK, true, -1.0, false)
+	var hc := base + Vector2(0, -s * 1.0)
+	draw_circle(hc + Vector2(-s * 0.11, -s * 0.06), s * 0.14, Color("#e5484d"), true, -1.0, false)
+	draw_circle(hc + Vector2(s * 0.11, -s * 0.06), s * 0.14, Color("#e5484d"), true, -1.0, false)
+	_poly(PackedVector2Array([hc + Vector2(-s * 0.24, 0), hc + Vector2(s * 0.24, 0), hc + Vector2(0, s * 0.26)]), Color("#e5484d"), 0)
 
 
 ## 打檔機車（兌換碼 ZanZan）：側面、紅色油箱、黑色坐墊

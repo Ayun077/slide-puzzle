@@ -17,7 +17,17 @@ const IAP := [
 	{"id": "coins_l", "name": "一箱金幣", "price_twd": 190, "tag": "最划算", "grant": {"gold": 2500}},
 	{"id": "items_pack", "name": "道具包", "price_twd": 60, "tag": "", "grant": {"items": {"hint": 10, "undo": 10, "slot": 10}}},
 	{"id": "pass", "name": "季節通行證", "price_twd": 150, "tag": "這一期有效（兩週）", "grant": {"pass": true}},
+	# 2026-11-26 開發者：限定主題套組（只能直購、不能靠金幣）——給收藏型玩家明確的理由；套組裡的主題已經有就換 THEME_DUP_GOLD 金幣
+	{"id": "bundle_snowfox", "name": "雪夜小狐套組", "price_twd": 150, "once": true, "tag": "限定・金幣買不到",
+		"grant": {"pet": "pet_snowfox", "theme": "xmas", "gold": 500}},
+	{"id": "bundle_sakura", "name": "櫻花小兔套組", "price_twd": 90, "once": true, "tag": "限定・金幣買不到",
+		"grant": {"pet": "pet_sakurabunny", "theme": "sakura"}},
+	# 2026-11-26 開發者：贊助包——移除廣告＋大量金幣＋小屋專屬紀念擺飾（開發者感謝雕像，cabin_items.gd）
+	{"id": "supporter", "name": "開發者贊助包", "price_twd": 290, "once": true, "tag": "請開發者喝杯咖啡",
+		"grant": {"no_ads": true, "gold": 8000, "furniture": "dev_statue"}},
 ]
+## 限定套組裡的主題已經有了：改送這麼多金幣
+const THEME_DUP_GOLD := 1500
 
 ## 用金幣買單項道具（消耗型，可以一直買）
 const GOLD_ITEMS := [
@@ -76,6 +86,9 @@ const PETS := [
 	{"id": "pet_gorilla", "name": "跳舞猩猩", "desc": "在主頁門口原地轉圈跳舞", "price_gold": 0, "code": true},
 	{"id": "pet_medjed", "name": "Q 版梅傑德", "desc": "古埃及神話裡罩著白布的神，飄來飄去", "price_gold": 0, "code": true},
 	{"id": "pet_lop", "name": "長耳兔", "desc": "焦糖色的兔子，耳朵長長的，跳起來耳尖會晃", "price_gold": 0, "code": true},  # 兌換碼 Hana（2026-11-25）
+	# 2026-11-26：限定套組才有（iap = 哪個套組；商店不能用金幣買）
+	{"id": "pet_snowfox", "name": "雪狐", "desc": "雪白的小狐狸，尾巴尖是淡淡的冰藍色", "price_gold": 0, "iap": "bundle_snowfox"},
+	{"id": "pet_sakurabunny", "name": "櫻花兔", "desc": "粉紅色的小兔子，蹦跳時像飄落的花瓣", "price_gold": 0, "iap": "bundle_sakura"},
 ]
 
 ## 人物時裝（2026-11-23 擴充）：三個欄位各自換上——slot：outfit 服裝、head 頭飾、face 臉飾；style：critters.gd 的畫法
@@ -309,7 +322,7 @@ static func owns(store, id: String) -> bool:
 ## 這個商品只能用其他方式拿到（通行證限定、商店不賣的唱片），不能用金幣或錢買
 static func reward_only(id: String) -> bool:
 	var p := find(id)
-	return p.has("pass") or bool(p.get("code", false)) or (p.has("src") and String(p["src"]) != "shop")
+	return p.has("pass") or p.has("iap") or bool(p.get("code", false)) or (p.has("src") and String(p["src"]) != "shop")
 
 
 ## 這個商品現在還能買嗎（一次性商品買過就不行；移除廣告已生效時新手禮包仍可買）
@@ -348,6 +361,12 @@ static func grant(store, id: String) -> bool:
 		return true
 	if bool(g.get("no_ads", false)):
 		sh["no_ads"] = true
+	if g.has("pet"):
+		give(store, String(g["pet"]))
+	if g.has("theme") and not give(store, String(g["theme"])):
+		store.add_gold(THEME_DUP_GOLD)  # 主題已經有了
+	if g.has("furniture") and not store.owns(String(g["furniture"])):
+		store.data["cabin"].append(String(g["furniture"]))
 	if g.has("gold"):
 		store.add_gold(int(g["gold"]))
 	var items: Dictionary = g.get("items", {})

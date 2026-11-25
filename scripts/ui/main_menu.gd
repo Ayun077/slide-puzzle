@@ -435,8 +435,8 @@ func show_cabin(area: String = "") -> void:
 	body.add_child(grid)
 	var pic := _latest_picture()
 	for it in CabinItems.in_area(_cabin_area):
-		if CabinItems.source(it) == "code" and not SaveData.store.owns(String(it["id"])):
-			continue  # 兌換碼限定：兌換之前不出現
+		if CabinItems.source(it) in ["code", "iap"] and not SaveData.store.owns(String(it["id"])):
+			continue  # 兌換碼、贊助包限定：拿到之前不出現
 		grid.add_child(_shop_card(it, pic))
 
 
@@ -536,7 +536,7 @@ func _shop_card(it: Dictionary, pic: Array = []) -> Control:
 	# 傳說家具不能用金幣買：寫出從哪裡拿（以前祭典家具會顯示「0 金幣」按了沒反應）
 	var src := CabinItems.source(it)
 	var fish_only := src != ""
-	var how := {"fish": "釣魚才拿得到", "fest": "祭典限定", "exp": "森林探險登頂獎勵", "pass": "通行證獎勵", "code": "兌換碼限定"}
+	var how := {"fish": "釣魚才拿得到", "fest": "祭典限定", "exp": "森林探險登頂獎勵", "pass": "通行證獎勵", "code": "兌換碼限定", "iap": "贊助包限定"}
 	var btxt := tr("已擺放") if owned else ((tr(String(how[src])) if fish_only else "%d %s" % [price, tr("金幣")]))
 	var b := Ui.button(btxt, Vector2(0, 58), Ui.GOOD if owned else (Ui.ACCENT if can and not fish_only else Ui.PANEL))
 	b.add_theme_font_size_override("font_size", 18 if fish_only else 20)

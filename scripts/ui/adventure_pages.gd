@@ -81,6 +81,7 @@ func show_expedition() -> void:
 		go.disabled = not can
 		go.pressed.connect(_start_run)
 		m._content.add_child(go)
+		_add_ad_run(m._content)
 		return
 	# 進行中：狀態列＋這一層的岔路
 	if PageDeco.PixelUi.on():
@@ -157,6 +158,7 @@ func _expedition_home(best: int, run: Dictionary) -> void:
 	go.disabled = not can
 	go.pressed.connect(_start_run)
 	list.add_child(go)
+	_add_ad_run(list)
 	var tips := VBoxContainer.new()
 	tips.add_theme_constant_override("separation", 4)
 	for line in [tr("每層選一條路：步道、營地、小販、事件、寶箱、小遊戲"), tr("生命 3 條，解謎失敗扣 1 條；不想解謎可以繞開"), tr("第 5、10 層有頭目，第 15 層是山神"), tr("過關拿果子和稀有素材，素材放進背包、可以交易")]:
@@ -299,6 +301,22 @@ func _node_button(node: Dictionary) -> Control:
 	b.add_theme_font_size_override("font_size", 24)
 	b.pressed.connect(_pick_node.bind(node))
 	return b
+
+
+## 出發次數用完：看廣告多出發一次（每天一次，2026-11-26；精簡版沒有廣告就不顯示）
+func _add_ad_run(parent: Control) -> void:
+	if not Release.ADS or not Exp.can_ad_bonus(SaveData.store, today()):
+		return
+	var b := Ui.button(tr("看廣告，今天多出發一次"), Vector2(0, 80), Color("#cfe8f5"))
+	b.add_theme_font_size_override("font_size", 24)
+	b.pressed.connect(func() -> void:
+		if AdManager.is_busy():
+			return
+		AdManager.show_rewarded("expedition", func() -> void:
+			if load("res://scripts/core/ad_rules.gd").use_bonus(SaveData.store, today(), "expedition"):
+				SaveData.save_data()
+			show_expedition()))
+	parent.add_child(b)
 
 
 func _start_run() -> void:

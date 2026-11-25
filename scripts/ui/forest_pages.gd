@@ -263,11 +263,31 @@ func _claim_visitor() -> void:
 	Sfx.play("win")
 	_visitor_leaving = true
 	m.show_main()
-	# 信關掉之後，主頁的訪客走出畫面
+	# 信關掉之後，主頁的訪客走出畫面（有廣告時先問要不要看廣告讓委託金幣 ×2）
 	_show_letter(r["letter"], true, func() -> void:
+		if Release.ADS and Visitors.can_ad_double(SaveData.store, today()):
+			_visitor_ad_dialog(int(r["gold"]))
 		if _leave_anim.is_valid():
 			_leave_anim.call()
 		_leave_anim = Callable())
+
+
+## 領完委託：看廣告再拿一次委託金幣（每天一次，2026-11-26）
+func _visitor_ad_dialog(gold: int) -> void:
+	_close()
+	_dlg = Ui.overlay(m, tr("委託金幣 ×2"), tr("看一段廣告，再拿 %d 金幣？") % gold, Ui.ACCENT,
+		[[tr("看廣告"), _watch_visitor_ad, Ui.ACCENT], [tr("不用了"), _close]])
+
+
+func _watch_visitor_ad() -> void:
+	_close()
+	if AdManager.is_busy():
+		return
+	AdManager.show_rewarded("visitor", func() -> void:
+		var g: int = Visitors.ad_double(SaveData.store, today())
+		if g > 0:
+			SaveData.save_data()
+			Ui.toast(m, tr("再得 %d 金幣！") % g))
 
 
 func _show_letter(letter: Dictionary, fresh: bool, on_close: Callable = Callable()) -> void:
@@ -664,9 +684,31 @@ func start_fishing() -> void:
 		_bait_dialog()
 		return
 	if Fishing.left(SaveData.store, today()) <= 0:
+		if Release.ADS and Fishing.can_ad_bonus(SaveData.store, today()):
+			_fish_ad_dialog()
+			return
 		Ui.toast(m, tr("今天的 %d 次釣魚用完了，明天再來（森林探險有機會撿到魚餌）") % Fishing.PER_DAY, 2.5)
 		return
 	_cast_with("")
+
+
+## 釣魚次數用完：看廣告多釣 3 竿（每天一次，2026-11-26）
+func _fish_ad_dialog() -> void:
+	var AR = load("res://scripts/core/ad_rules.gd")
+	_close()
+	_dlg = Ui.overlay(m, tr("今天的釣魚次數用完了"), tr("看一段廣告，今天多釣 %d 次？（每天一次）") % int(AR.FISH_BONUS), Ui.ACCENT,
+		[[tr("看廣告"), _watch_fish_ad, Ui.ACCENT], [tr("明天再來"), _close]])
+
+
+func _watch_fish_ad() -> void:
+	_close()
+	if AdManager.is_busy():
+		return
+	AdManager.show_rewarded("fish", func() -> void:
+		if load("res://scripts/core/ad_rules.gd").use_bonus(SaveData.store, today(), "fish"):
+			SaveData.save_data()
+			Ui.toast(m, tr("多了 %d 次釣魚機會！") % int(load("res://scripts/core/ad_rules.gd").FISH_BONUS))
+			start_fishing())
 
 
 ## 有魚餌時先選：用免費次數，或用哪一種魚餌（越稀有越容易釣到好東西）
@@ -679,6 +721,10 @@ func _bait_dialog() -> void:
 	fb.disabled = left <= 0
 	fb.pressed.connect(_cast_with.bind(""))
 	v.add_child(fb)
+	if Release.ADS and Fishing.can_ad_bonus(SaveData.store, today()):
+		var ab := Ui.button(tr("看廣告，多釣 %d 次") % int(load("res://scripts/core/ad_rules.gd").FISH_BONUS), Vector2(480, 70), Color("#cfe8f5"))
+		ab.pressed.connect(_watch_fish_ad)
+		v.add_child(ab)
 	for b in Fishing.BAITS:
 		var n: int = Fishing.bait_count(SaveData.store, b)
 		if n <= 0:

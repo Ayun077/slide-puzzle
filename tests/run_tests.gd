@@ -74,6 +74,7 @@ func _init() -> void:
 	_run("各玩法的過關目標：燈籠、山路、收集顏色", _test_goals)
 	_run("家具自由擺放：存檔", _test_layout)
 	_run("致謝與授權：授權全文都讀得到、字串都有翻譯", _test_credits)
+	_run("營收：限定套組、贊助包、外圍激勵廣告", _test_monetize_1126)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
@@ -1221,7 +1222,7 @@ func _test_new_goods() -> void:
 		check(CI.in_area(String(e["area"])).size() >= 3, "擴建「%s」至少有 3 件家具" % e["name"])
 		check(int(e["price_gold"]) >= 6000, "擴建是大額金幣商品")
 	for pt in P.PETS:
-		if not bool(pt.get("code", false)):
+		if not bool(pt.get("code", false)) and not pt.has("iap"):
 			check(int(pt["price_gold"]) >= 5000, "寵物是大額金幣商品")
 	check(not s.buy("bottle", 0), "只能釣到的家具不能用金幣買")
 	var back := SaveStore.new()
@@ -2230,3 +2231,67 @@ func _test_credits() -> void:
 		if not en.has(s):
 			miss.append(s)
 	check(miss.is_empty(), "致謝頁字串都有英文翻譯 %s" % str(miss))
+
+
+func _test_monetize_1126() -> void:
+	const P = preload("res://scripts/core/products.gd")
+	const CI = preload("res://scripts/core/cabin_items.gd")
+	const AR = preload("res://scripts/core/ad_rules.gd")
+	const FI = preload("res://scripts/core/fishing.gd")
+	const EX = preload("res://scripts/core/expedition.gd")
+	const VI = preload("res://scripts/core/visitors.gd")
+	const COL = preload("res://scripts/core/collection.gd")
+	var d := "2026-12-03"
+	# 限定寵物：金幣買不到，只有套組
+	var s := SaveStore.new()
+	s.add_gold(999999)
+	for id in ["pet_snowfox", "pet_sakurabunny"]:
+		check(P.reward_only(id) and not P.can_buy(s, id) and not P.buy_with_gold(s, id), "%s 不能用金幣買" % id)
+		check(P.can_buy(s, String(P.find(id)["iap"])), "%s 的套組買得到" % id)
+		check(COL.rarity("pet", id) == 3, "%s 是傳說稀有度" % id)
+	# 雪夜套組：寵物＋聖誕主題＋500 金幣；只能買一次
+	var g0 := s.gold()
+	check(P.grant(s, "bundle_snowfox") and P.owns(s, "pet_snowfox") and P.owns(s, "xmas") and s.gold() == g0 + 500, "雪夜小狐套組發放寵物、主題、金幣")
+	check(not P.can_buy(s, "bundle_snowfox") and not P.grant(s, "bundle_snowfox"), "限定套組只能買一次")
+	# 櫻花套組：主題已經有 → 改送金幣
+	check(P.buy_with_gold(s, "sakura"), "先用金幣買櫻花主題")
+	g0 = s.gold()
+	check(P.grant(s, "bundle_sakura") and P.owns(s, "pet_sakurabunny") and s.gold() == g0 + P.THEME_DUP_GOLD, "套組裡的主題已經有就換金幣")
+	# 贊助包：移除廣告＋金幣＋雕像
+	var s2 := SaveStore.new()
+	g0 = s2.gold()
+	check(CI.source(CI.find("dev_statue")) == "iap" and CI.is_legend("dev_statue"), "感謝雕像是贊助包限定家具")
+	check(P.grant(s2, "supporter") and bool(s2.data["shop"]["no_ads"]) and s2.owns("dev_statue") and s2.gold() == g0 + 8000, "贊助包發放移除廣告、金幣、雕像")
+	check(not P.can_buy(s2, "supporter"), "贊助包只能買一次")
+	check(not P.can_buy(s2, "no_ads") and P.can_buy(s2, "bundle_sakura"), "買了贊助包就不用再買移除廣告")
+	var rt := SaveStore.new()
+	rt.from_json(s2.to_json())
+	check(rt.owns("dev_statue") and P.owns(rt, "supporter"), "贊助包存檔往返")
+	# 激勵廣告：釣魚多 3 竿，每天一次
+	var s3 := SaveStore.new()
+	FI.state(s3, d)["count"] = FI.PER_DAY
+	check(FI.left(s3, d) == 0 and FI.can_ad_bonus(s3, d), "釣魚次數用完可以看廣告")
+	check(AR.use_bonus(s3, d, "fish") and FI.left(s3, d) == AR.FISH_BONUS, "看廣告多釣 3 竿")
+	check(not AR.use_bonus(s3, d, "fish") and not FI.can_ad_bonus(s3, d), "釣魚廣告每天只能一次")
+	check(not AR.bonus_used(s3, "2026-12-04", "fish") and FI.left(s3, "2026-12-04") == FI.PER_DAY, "換日恢復")
+	check(not AR.use_bonus(s3, d, "coins"), "沒有的廣告種類不給")
+	# 森林探險第 3 趟
+	var s4 := SaveStore.new()
+	check(not EX.can_ad_bonus(s4, d), "還有出發次數時不顯示廣告")
+	s4.data["expedition"]["date"] = d
+	s4.data["expedition"]["count"] = EX.RUNS_PER_DAY
+	check(EX.runs_left(s4, d) == 0 and EX.can_ad_bonus(s4, d), "出發次數用完可以看廣告")
+	check(AR.use_bonus(s4, d, "expedition") and EX.runs_left(s4, d) == 1 and EX.can_start(s4, d), "看廣告多出發一次（第 3 趟）")
+	check(not EX.can_ad_bonus(s4, d), "探險廣告每天只能一次")
+	# 訪客委託金幣 ×2
+	var s5 := SaveStore.new()
+	check(not VI.can_ad_double(s5, d) and VI.ad_double(s5, d) == 0, "還沒領委託不能看廣告 ×2")
+	VI.state(s5, d)["done"] = true
+	var r := VI.claim(s5, d)
+	g0 = s5.gold()
+	check(VI.can_ad_double(s5, d), "領完委託可以看廣告 ×2")
+	check(VI.ad_double(s5, d) == int(r["gold"]) and s5.gold() == g0 + int(r["gold"]), "看廣告再拿一次委託金幣")
+	check(not VI.can_ad_double(s5, d) and VI.ad_double(s5, d) == 0, "委託 ×2 每天只能一次")
+	var rt5 := SaveStore.new()
+	rt5.from_json(s5.to_json())
+	check(AR.bonus_used(rt5, d, "visitor"), "廣告使用紀錄存檔往返")

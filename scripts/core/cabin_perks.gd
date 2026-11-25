@@ -27,6 +27,7 @@ const PERKS := {
 	"pass_windmill": {"free": "undo", "desc": "每關第一次撤銷免費"},
 	"code_motorbike": {"free": "slot", "desc": "每關第一次加暫存格免費"},  # 兌換碼限定（2026-11-25）
 	"code_stone_grandpa": {"guard": true, "desc": "每關第一次撞牆不扣愛心"},
+	"dev_statue": {"free": "hint", "desc": "每關第一次提示免費"},  # 開發者贊助包（2026-11-26）
 }
 
 

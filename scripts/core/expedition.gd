@@ -107,9 +107,16 @@ static func runs_left(store, date: String) -> int:
 	var st := state(store)
 	var DB = load("res://scripts/core/daily_bonus.gd")
 	var per: int = RUNS_PER_DAY + (int(DB.LUCK_EXP) if DB.lucky(store, date) else 0)  # 完成每日挑戰：今日好運多 1 次（2026-11-25）
+	if load("res://scripts/core/ad_rules.gd").bonus_used(store, date, "expedition"):
+		per += 1  # 看廣告多出發一次（2026-11-26）
 	if String(st.get("date", "")) != date:
 		return per
 	return maxi(0, per - maxi(1, int(st.get("count", 1))))
+
+
+## 可以看廣告多出發一次嗎：今天的次數用完、沒有進行中的一趟、今天還沒看過（畫面另外看 Release.ADS）
+static func can_ad_bonus(store, date: String) -> bool:
+	return runs_left(store, date) <= 0 and not active(store) and not load("res://scripts/core/ad_rules.gd").bonus_used(store, date, "expedition")
 
 
 static func can_start(store, date: String) -> bool:

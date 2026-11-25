@@ -218,3 +218,20 @@ static func visitor_name(id: String) -> String:
 
 static func fact_text(i: int) -> String:
 	return String(FACTS[clampi(i, 0, FACTS.size() - 1)])
+
+
+## ---------- 看廣告委託金幣 ×2（2026-11-26）----------
+
+## 領完委託後還能看廣告再拿一次金幣嗎
+static func can_ad_double(store, date: String) -> bool:
+	return bool(state(store, date)["claimed"]) and not load("res://scripts/core/ad_rules.gd").bonus_used(store, date, "visitor")
+
+
+## 看完廣告：再給一次委託金幣。回傳多拿的金幣（不能領回傳 0）
+static func ad_double(store, date: String) -> int:
+	if not can_ad_double(store, date):
+		return 0
+	load("res://scripts/core/ad_rules.gd").use_bonus(store, date, "visitor")
+	var g := reward_gold(today(store, date))
+	store.add_gold(g)
+	return g
