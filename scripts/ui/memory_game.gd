@@ -4,6 +4,7 @@ extends Control
 ## 每採到一朵 +1 果子，全部採到再 +2。蘑菇位置由 seed_text 決定（同一趟同一層相同）。
 
 const Ui = preload("res://scripts/ui/ui.gd")
+const PixelUi = preload("res://scripts/ui/pixel_ui.gd")
 
 signal finished
 
@@ -115,7 +116,42 @@ func _on_btn() -> void:
 	queue_free()
 
 
+## 像素模式：像素草地、16×16 的蘑菇和草叢圖示、像素叉叉
+func _draw_field_px() -> void:
+	var f := _field
+	f.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var u := PixelUi.U
+	f.draw_style_box(PixelUi.box(Color("#8dbf5a"), "plain", 0), Rect2(Vector2.ZERO, f.size))
+	var tuft := Color("#a6d06e")
+	for k in 28:
+		var p := Vector2(20 + fmod(k * 97.0, f.size.x - 40), 20 + fmod(k * 61.0, f.size.y - 40)).snapped(Vector2(u, u))
+		f.draw_rect(Rect2(p, Vector2(u, u * 2)), tuft)
+		f.draw_rect(Rect2(p + Vector2(u * 2, u), Vector2(u, u)), tuft)
+	for k in COLS * ROWS:
+		var r := _cell_rect(k)
+		var c := r.get_center()
+		var show := _state == "show" or k in _found or (_state == "done" and k in _spots)
+		var ir := r.grow(-minf(r.size.x, r.size.y) * 0.18)
+		PixelUi.draw_icon(f, "mushroom" if show and k in _spots else "bush", ir)
+		if show and k in _spots and not k in _found and _state == "done":
+			# 沒採到的：白色像素方框圈起來
+			var q := Rect2((c - Vector2(ir.size.y, ir.size.y) * 0.5).snapped(Vector2(u, u)), Vector2(ir.size.y, ir.size.y).snapped(Vector2(u, u)))
+			for e: Rect2 in [Rect2(q.position, Vector2(q.size.x, u)), Rect2(q.position + Vector2(0, q.size.y - u), Vector2(q.size.x, u)), Rect2(q.position, Vector2(u, q.size.y)), Rect2(q.position + Vector2(q.size.x - u, 0), Vector2(u, q.size.y))]:
+				f.draw_rect(e, Color(1, 1, 1, 0.85))
+		if k == _wrong:
+			var o := c.snapped(Vector2(u, u)) - Vector2(u, u)
+			for i in 9:
+				for p: Vector2 in [Vector2(i - 4, i - 4), Vector2(i - 4, 4 - i)]:
+					f.draw_rect(Rect2(o + p * u * 2 - Vector2(u, u), Vector2(u * 4, u * 4)), PixelUi.INK)
+			for i in 9:
+				for p: Vector2 in [Vector2(i - 4, i - 4), Vector2(i - 4, 4 - i)]:
+					f.draw_rect(Rect2(o + p * u * 2, Vector2(u * 2, u * 2)), Ui.DANGER)
+
+
 func _draw_field() -> void:
+	if PixelUi.on():
+		_draw_field_px()
+		return
 	var f := _field
 	var grass := StyleBoxFlat.new()
 	grass.bg_color = Color("#8dbf5a")

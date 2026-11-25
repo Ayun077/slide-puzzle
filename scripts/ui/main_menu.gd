@@ -1172,7 +1172,7 @@ func _daily_card(bg: Color = Color("#fff3dc"), edge: Color = Ui.ACCENT) -> Contr
 	var cal: Control = load("res://scripts/ui/icon_view.gd").new()
 	cal.kind = "calendar"
 	cal.text = str(int(today.substr(8)))
-	cal.sub = tr("%d 月") % int(today.substr(5, 2))
+	cal.sub = tr("%d 月" % int(today.substr(5, 2)))
 	cal.custom_minimum_size = Vector2(112, 124)
 	cal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	cal.mouse_filter = Control.MOUSE_FILTER_IGNORE

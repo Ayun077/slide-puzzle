@@ -370,8 +370,8 @@ static func draw_block(ci: CanvasItem, r: Rect2, col: Color, d: int, highlight: 
 	var s := r.size.x
 	if style == "":
 		style = skin
-	if PixelUi.on() and (style == "wood" or style == "pixel"):
-		PixelBoard.draw_block(ci, r, col, d, highlight)
+	if PixelUi.on():
+		PixelBoard.draw_block(ci, r, col, d, highlight, "wood" if style == "pixel" else style)
 		return
 	if style != "wood":
 		_draw_skin(ci, r, col, style)
