@@ -380,7 +380,7 @@ func show_pass() -> void:
 	if PageDeco.PixelUi.on():
 		_pass_pixel(p, lvl, xp, season_nm)
 		return
-	m._content.add_child(Ui.label(tr("%s通行證　到 %s 為止") % [season_nm, Seasons.season_end(d)], 24, Ui.DIM))
+	m._content.add_child(Ui.label(tr("%s通行證・每季一張　到 %s（還剩 %d 天）") % [season_nm, Seasons.season_end(d), Seasons.days_left(d)], 24, Ui.DIM))
 	m._content.add_child(Ui.label(tr("等級 %d / %d　經驗 %d") % [lvl, SeasonPass.TIERS, xp], 30, Ui.ACCENT))
 	var bar := ProgressBar.new()
 	bar.custom_minimum_size = Vector2(0, 26)
@@ -428,7 +428,7 @@ func show_pass() -> void:
 ## （左邊是等級節點和連線，右邊免費／付費兩張獎勵卡；能領的亮橘色、領過的蓋章、付費沒開通的上鎖）
 func _pass_pixel(p: Dictionary, lvl: int, xp: int, season_nm: String) -> void:
 	var d := today()
-	m._content.add_child(PageDeco.banner(tr("%s通行證") % season_nm, "star", tr("到 %s 為止") % Seasons.season_end(d)))
+	m._content.add_child(PageDeco.banner(tr("%s通行證") % season_nm, "star", tr("每季一張・還剩 %d 天") % Seasons.days_left(d)))
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 14)
 	var badge := Control.new()

@@ -86,7 +86,7 @@ func show() -> void:
 			_section(tr("方塊造型"), tr("只換外觀，玩法不變"))
 			for p in Products.SKINS:
 				_list.add_child(_goods_card(p, "skin"))
-			_section(tr("相框造型"), tr("過關展示與牆上的相框"))
+			_section(tr("相框造型"), tr("過關畫面、圖鑑和小屋的「像素畫相框」"))
 			for p in Products.FRAMES:
 				_list.add_child(_goods_card(p, "frame"))
 			_section(tr("工具盤造型"), tr("關卡的盤子與暫存區"))
@@ -203,6 +203,12 @@ func _starter_card() -> Control:
 	h.add_child(t)
 	h.add_child(_tag(tr(p["tag"]), Ui.DANGER))
 	v.add_child(h)
+	# 2026-11-25 開發者：寫出這樣是幾 % 折扣
+	var off := Products.discount_pct("starter")
+	if off > 0:
+		var dl := Ui.label(tr("比分開買便宜 %d%%（移除廣告＋金幣＋道具）") % off, 22, Ui.DANGER, HORIZONTAL_ALIGNMENT_LEFT)
+		dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(dl)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 18)
@@ -518,7 +524,10 @@ func _after_buy(ok: bool, id: String) -> void:
 		if kind == "record":
 			Sfx.restart_music()  # 唱片：主頁背景音樂馬上換
 	show()
-	Ui.toast(m, tr("購買完成：「%s」") % tr(Products.find(id)["name"]))
+	if kind == "frame":  # 2026-11-25 開發者問相框套用到哪：買完直接說
+		Ui.toast(m, tr("「%s」換上了：過關畫面、圖鑑的圖、小屋牆上的「像素畫相框」都會用這個框") % tr(Products.find(id)["name"]), 3.0)
+	else:
+		Ui.toast(m, tr("購買完成：「%s」") % tr(Products.find(id)["name"]))
 	m.check_stickers()
 
 

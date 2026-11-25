@@ -231,7 +231,7 @@ func _run_all() -> void:
 		menu.show_cabin("out")
 		await _frames(30)
 		await _shot("s4_theme_%s_out" % th)
-	for sk in ["candy", "yarn", "cookie", "gem", "jelly", "pixel", "ice"]:
+	for sk in ["candy", "yarn", "cookie", "gem", "jelly", "ice"]:
 		Products.grant(SaveData.store, sk)
 		Products.equip(SaveData.store, sk)
 		Session.proto = "a"

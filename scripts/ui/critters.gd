@@ -540,6 +540,9 @@ const OUTFIT_COLORS := {
 	"hoodie": ["#8fc1ea", "#59617a"], "dress": ["#f48fb1", "skin"], "sailor": ["#fbfaf2", "#2f4a7a"],
 	"raincoat": ["#f5c84c", "#3b6aa0"], "yukata": ["#6baed6", "#6baed6"], "suit": ["#34466e", "#2a3858"],
 	"chef": ["#fbfaf2", "#59617a"], "knight": ["#c3cad3", "#8f99a6"],
+	# 2026-11-25 新增
+	"pajama": ["#a8d0f0", "#a8d0f0"], "sport": ["#e5484d", "#2f4a7a"], "explorer": ["#c9a86a", "#6b5a3a"],
+	"coat": ["#a0683c", "#4a3a30"], "robe": ["#6a4aa0", "#6a4aa0"],
 }
 
 
@@ -685,8 +688,33 @@ static func _hair_front(ci: CanvasItem, h: Vector2, s: float, face: float, hair:
 
 
 static func _headwear(ci: CanvasItem, h: Vector2, s: float, t: float, face: float, hair: Color, style: String, girl: bool = false) -> void:
-	_hair_front(ci, h, s, face, hair, girl, style in ["bare", "bunny", "cat", "flower", "bow", "crown"])
+	_hair_front(ci, h, s, face, hair, girl, style in ["bare", "bunny", "cat", "flower", "bow", "crown", "headphones", "halo"])
 	match style:
+		# 2026-11-25 新增（像素模式另外畫在 pixel_person.gd）
+		"beret":
+			_ell(ci, h + Vector2(-face * s * 0.08, -s * 0.5), Vector2(s * 0.78, s * 0.3), Color("#c8402e"))
+			ci.draw_circle(h + Vector2(0, -s * 0.84), s * 0.07, Color("#8f2c22"), true, -1.0, true)
+		"santa":
+			_tri(ci, h + Vector2(-s * 0.62, -s * 0.42), h + Vector2(face * s * 0.75, -s * 1.5), h + Vector2(s * 0.62, -s * 0.42), Color("#e5484d"))
+			ci.draw_rect(Rect2(h + Vector2(-s * 0.68, -s * 0.58), Vector2(s * 1.36, s * 0.22)), Color("#fffaf0"))
+			ci.draw_circle(h + Vector2(face * s * 0.75, -s * 1.5), s * 0.14, Color("#fffaf0"), true, -1.0, true)
+		"frog":
+			var fdome := PackedVector2Array()
+			for k in 13:
+				var a := PI + k * PI / 12.0
+				fdome.append(h + Vector2(cos(a) * s * 0.74, sin(a) * s * 0.72 - s * 0.12))
+			_poly(ci, fdome, Color("#5fae58"))
+			for k in [-1, 1]:
+				var ec := h + Vector2(k * s * 0.38, -s * 0.85)
+				ci.draw_circle(ec, s * 0.2, Color("#5fae58"), true, -1.0, true)
+				ci.draw_circle(ec, s * 0.12, Color("#fffaf0"), true, -1.0, true)
+				ci.draw_circle(ec, s * 0.06, INK, true, -1.0, true)
+		"headphones":
+			ci.draw_arc(h + Vector2(0, -s * 0.1), s * 0.78, PI + 0.2, TAU - 0.2, 16, Color("#2a2a30"), s * 0.12, true)
+			for k in [-1, 1]:
+				_ell(ci, h + Vector2(k * s * 0.74, 0.0), Vector2(s * 0.14, s * 0.24), Color("#e5484d"))
+		"halo":
+			ci.draw_arc(h + Vector2(0, -s * 1.1), s * 0.42, 0, TAU, 20, Color("#f2c037"), s * 0.1, true)
 		"bunny":
 			ci.draw_arc(h, s * 0.7, PI + 0.35, TAU - 0.35, 14, Color("#f7b6cc"), s * 0.13, true)
 		"cat":
@@ -795,6 +823,17 @@ static func _face_acc(ci: CanvasItem, h: Vector2, s: float, face: float, acc: St
 			_poly(ci,PackedVector2Array([bc - d - n, bc + d - n, bc + d + n, bc - d + n]), Color("#e8b07a"))
 			ci.draw_polyline(PackedVector2Array([bc - d - n, bc + d - n, bc + d + n, bc - d + n, bc - d - n]), INK, maxf(1.0, s * 0.03))
 			ci.draw_circle(bc, s * 0.04, Color("#c08a5a"), true, -1.0, true)
+		"blush":
+			for e in eyes:
+				_ell(ci, e + Vector2(0, s * 0.22), Vector2(s * 0.12, s * 0.06), Color("#f48fb1"), false)
+		"eyepatch":
+			ci.draw_line(h + Vector2(-s * 0.66, -s * 0.2), h + Vector2(s * 0.66, -s * 0.14), INK, maxf(1.5, s * 0.05), true)
+			_ell(ci, eyes[0 if face > 0 else 1], Vector2(s * 0.16, s * 0.14), Color("#2a2a30"))
+		"heartglasses":
+			for e in eyes:
+				for k in [-1, 1]:
+					ci.draw_circle(e + Vector2(k * s * 0.07, -s * 0.04), s * 0.09, Color("#e5484d"), true, -1.0, true)
+				_tri(ci, e + Vector2(-s * 0.16, -s * 0.01), e + Vector2(s * 0.16, -s * 0.01), e + Vector2(0, s * 0.16), Color("#e5484d"))
 		"mask":
 			var r := Rect2(mouth + Vector2(-s * 0.3, -s * 0.13), Vector2(s * 0.6, s * 0.3))
 			ci.draw_line(r.position + Vector2(0, s * 0.05), h + Vector2(-s * 0.62, -s * 0.02), Color("#e6e6e6"), maxf(1.0, s * 0.03), true)

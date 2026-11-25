@@ -46,6 +46,8 @@ const THEMES := [
 ]
 
 ## 方塊造型：只換外觀，顏色與玩法不變
+## 2026-11-25 開發者：「像素」造型和像素介面的木頭積木看起來一樣，拿掉（舊存檔買過的退 PIXEL_SKIN_REFUND 金幣，見 save_store.gd）
+const PIXEL_SKIN_REFUND := 2300
 const SKINS := [
 	{"id": "wood", "name": "木頭積木", "desc": "預設造型", "price_gold": 0, "price_twd": 0},
 	{"id": "candy", "name": "糖果", "desc": "圓潤亮晶晶，帶斜條紋", "price_gold": 2300, "price_twd": 60},
@@ -53,7 +55,6 @@ const SKINS := [
 	{"id": "cookie", "name": "糖霜餅乾", "desc": "烤餅乾加上彩色糖霜與糖珠", "price_gold": 3000, "price_twd": 60, "series": "food", "tier": 2},
 	{"id": "gem", "name": "寶石", "desc": "切面寶石，會閃光", "price_gold": 4500, "price_twd": 90},
 	{"id": "jelly", "name": "果凍", "desc": "半透明 QQ 果凍，有小氣泡", "price_gold": 3000, "price_twd": 60},
-	{"id": "pixel", "name": "像素", "desc": "8 位元復古像素風", "price_gold": 2300, "price_twd": 60},
 	{"id": "ice", "name": "冰塊", "desc": "冰凍的方塊，帶霜花和裂紋", "price_gold": 3800, "price_twd": 90},
 ]
 
@@ -88,6 +89,12 @@ const COSTUMES := [
 	{"id": "cos_suit", "name": "小西裝", "desc": "深藍外套配紅領帶", "price_gold": 2600, "slot": "outfit", "style": "suit"},
 	{"id": "cos_chef", "name": "廚師服", "desc": "雙排扣白色廚師服", "price_gold": 2200, "slot": "outfit", "style": "chef"},
 	{"id": "cos_knight", "name": "騎士盔甲", "desc": "銀色盔甲，胸口有金色徽章", "price_gold": 5000, "slot": "outfit", "style": "knight"},
+	# 2026-11-25 開發者：服飾再多開發
+	{"id": "cos_pajama", "name": "星星睡衣", "desc": "淺藍色睡衣，印著小星星", "price_gold": 1500, "slot": "outfit", "style": "pajama"},
+	{"id": "cos_sport", "name": "運動服", "desc": "紅色運動外套，胸前一條拉鍊", "price_gold": 1800, "slot": "outfit", "style": "sport"},
+	{"id": "cos_explorer", "name": "探險背心", "desc": "卡其色背心，口袋裝滿地圖", "price_gold": 2200, "slot": "outfit", "style": "explorer"},
+	{"id": "cos_coat", "name": "冬季大衣", "desc": "咖啡色大衣配紅圍巾", "price_gold": 2600, "slot": "outfit", "style": "coat"},
+	{"id": "cos_robe", "name": "魔法師長袍", "desc": "紫色長袍，綴著金色星星", "price_gold": 4000, "slot": "outfit", "style": "robe"},
 	# 頭飾
 	{"id": "cos_bare", "name": "不戴帽子", "desc": "露出頭髮", "price_gold": 300, "slot": "head", "style": "bare"},
 	{"id": "cos_straw", "name": "草帽", "desc": "寬帽簷、紅色緞帶", "price_gold": 1200, "slot": "head", "style": "straw"},
@@ -99,6 +106,11 @@ const COSTUMES := [
 	{"id": "cos_chefhat", "name": "廚師帽", "desc": "高高蓬蓬的白帽子", "price_gold": 1500, "slot": "head", "style": "chef_hat"},
 	{"id": "cos_witch", "name": "巫師帽", "desc": "紫色尖帽，帽上有星星", "price_gold": 2600, "slot": "head", "style": "witch"},
 	{"id": "cos_crown", "name": "小皇冠", "desc": "金色皇冠鑲著寶石", "price_gold": 5000, "slot": "head", "style": "crown"},
+	{"id": "cos_beret", "name": "畫家貝雷帽", "desc": "紅色貝雷帽，頂上一小撮", "price_gold": 1200, "slot": "head", "style": "beret"},
+	{"id": "cos_headphones", "name": "大耳機", "desc": "邊解謎邊聽音樂", "price_gold": 1500, "slot": "head", "style": "headphones"},
+	{"id": "cos_frog", "name": "青蛙帽", "desc": "帽子上有一雙青蛙眼睛", "price_gold": 1800, "slot": "head", "style": "frog"},
+	{"id": "cos_santa", "name": "聖誕帽", "desc": "紅帽子、白毛球", "price_gold": 1800, "slot": "head", "style": "santa"},
+	{"id": "cos_halo", "name": "天使光環", "desc": "頭上飄著金色光環", "price_gold": 3500, "slot": "head", "style": "halo"},
 	# 臉飾
 	{"id": "cos_glasses", "name": "圓框眼鏡", "desc": "斯文的圓眼鏡", "price_gold": 1000, "slot": "face", "style": "glasses"},
 	{"id": "cos_sunglasses", "name": "墨鏡", "desc": "酷酷的黑色墨鏡", "price_gold": 1500, "slot": "face", "style": "sunglasses"},
@@ -107,6 +119,9 @@ const COSTUMES := [
 	{"id": "cos_star", "name": "星星貼紙", "desc": "臉頰貼一顆星星", "price_gold": 800, "slot": "face", "style": "star"},
 	{"id": "cos_bandage", "name": "OK 繃", "desc": "冒險留下的小傷口", "price_gold": 600, "slot": "face", "style": "bandage"},
 	{"id": "cos_mask", "name": "口罩", "desc": "白色口罩", "price_gold": 800, "slot": "face", "style": "mask"},
+	{"id": "cos_blush", "name": "腮紅", "desc": "臉頰紅通通", "price_gold": 600, "slot": "face", "style": "blush"},
+	{"id": "cos_eyepatch", "name": "海盜眼罩", "desc": "遮住一隻眼睛的黑眼罩", "price_gold": 1200, "slot": "face", "style": "eyepatch"},
+	{"id": "cos_heartglasses", "name": "愛心眼鏡", "desc": "紅色愛心形狀的眼鏡", "price_gold": 1500, "slot": "face", "style": "heartglasses"},
 	{"id": "cos_beard", "name": "小白鬍子", "desc": "蓬蓬的白鬍子", "price_gold": 0, "code": true, "slot": "face", "style": "beard", "acc": "beard"},
 ]
 const WEAR_SLOTS := ["outfit", "head", "face"]
@@ -220,6 +235,31 @@ static func find(id: String) -> Dictionary:
 			if p["id"] == id:
 				return p
 	return {}
+
+
+## 組合包分開買要多少錢（台幣）：移除廣告照單買價、金幣照「一大袋金幣」的單價、道具照「道具包」的單價
+static func separate_twd(id: String) -> float:
+	var g: Dictionary = find(id).get("grant", {})
+	var v := 0.0
+	if bool(g.get("no_ads", false)):
+		v += float(find("no_ads")["price_twd"])
+	var cm: Dictionary = find("coins_m")
+	v += float(g.get("gold", 0)) * float(cm["price_twd"]) / float(cm["grant"]["gold"])
+	var ip: Dictionary = find("items_pack")
+	var per := 0
+	for k in ip["grant"]["items"]:
+		per += int(ip["grant"]["items"][k])
+	for k in g.get("items", {}):
+		v += float(g["items"][k]) * float(ip["price_twd"]) / float(per)
+	return v
+
+
+## 組合包比分開買便宜幾 %（新手禮包：分開買 NT$270、賣 NT$190 → 30%）
+static func discount_pct(id: String) -> int:
+	var v := separate_twd(id)
+	if v <= 0.0:
+		return 0
+	return int(round((1.0 - float(find(id)["price_twd"]) / v) * 100.0))
 
 
 static func kind_of(id: String) -> String:

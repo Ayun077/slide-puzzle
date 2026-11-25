@@ -348,6 +348,12 @@ func from_json(text: String) -> bool:
 		for pair in [["skins", "wood"], ["frames", "frame_wood"], ["trays", "tray_wood"], ["records", "rec_lullaby"]]:
 			if not pair[1] in shop[pair[0]]:
 				shop[pair[0]].append(pair[1])
+		# 2026-11-25：「像素」方塊造型下架，買過的退金幣、換回木頭積木
+		if "pixel" in shop["skins"]:
+			shop["skins"].erase("pixel")
+			base["gold"] = int(base.get("gold", 0)) + Products.PIXEL_SKIN_REFUND
+		if String(shop.get("skin", "")) == "pixel":
+			shop["skin"] = "wood"
 	var att = base["attempts"]
 	if not att is Dictionary or not att.get("used") is Dictionary or not att.get("bonus") is Dictionary:
 		base["attempts"] = {"date": "", "used": {}, "bonus": {}}

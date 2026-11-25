@@ -544,7 +544,7 @@ func show_bag() -> void:
 	m._clear()
 	m._content.add_theme_constant_override("separation", 12)
 	m._header(tr("背包・市集"), m.show_main)
-	var tl := Ui.label(tr("今天還能交易 %d 次・成交收 %d%% 手續費") % [Market.trades_left(st, d), int(Market.FEE * 100)], 22, Ui.DIM)
+	var tl := Ui.label(tr("交易不限次數・成交收 %d%% 手續費") % int(Market.FEE * 100), 22, Ui.DIM)
 	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	m._content.add_child(tl)
 	var v := _scroll_list()

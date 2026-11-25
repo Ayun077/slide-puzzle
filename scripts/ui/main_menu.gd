@@ -1867,7 +1867,14 @@ func _gallery_cell(i: int, d: Dictionary) -> Control:
 	frame.add_theme_stylebox_override("panel", sb)
 	var cc := CenterContainer.new()
 	cc.custom_minimum_size = Vector2(130, 150)
-	cc.add_child(PictureView.make(d["picture"]["rows"], 14.0, not done))
+	if done:
+		# 2026-11-25：圖鑑裡收集到的圖也套上玩家選的相框（開發者問買的相框套用到哪）
+		var rws: Array = d["picture"]["rows"]
+		var pv := PictureView.make(rws, floorf(84.0 / maxf(rws.size(), String(rws[0]).length())))
+		pv.framed = true
+		cc.add_child(pv)
+	else:
+		cc.add_child(PictureView.make(d["picture"]["rows"], 14.0, true))
 	frame.add_child(cc)
 	cell.add_child(frame)
 	cell.add_child(Ui.label(("%d. %s" % [i, tr(String(d["picture"]["name"]))]) if done else (tr("%d. ？？？") % i), 20, Ui.TEXT if done else Ui.DIM))

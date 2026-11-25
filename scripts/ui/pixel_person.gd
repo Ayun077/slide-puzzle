@@ -221,6 +221,57 @@ const TORSO := {
 		"..KKKYYYYYYYYYYKKK..",
 		"....KYVYVYVYVYVK....",
 	]],
+	# 2026-11-25 新增
+	"pajama": [18, [
+		"...KWWYYYYYYYYWWK...",
+		"..KYYYWYYYYYYWYYYK..",
+		".KYyKYYYYYWYYYYKyYK.",
+		".KYyKYWYYYYYYWYKyYK.",
+		".KYyKYYYYWYYYYYKyYK.",
+		".KSSKYYWYYYYWYYKSSK.",
+		"..KKKBBBBBBBBBBKKK..",
+		"....KBBWBBBBWBbK....",
+	]],
+	"sport": [18, [
+		"...KWYYYYYYYYYYWK...",
+		"..KYYYYYYWWYYYYYYK..",
+		".KWyKYYYYWYYYYYKyWK.",
+		".KWyKYYYYWYYYYYKyWK.",
+		".KWyKYYYYWYYYYYKyWK.",
+		".KSSKWWWWWWWWWWKSSK.",
+		"..KKKBBBBBBBBBBKKK..",
+		"....KBBBBBBBBBbK....",
+	]],
+	"explorer": [18, [
+		"...KWWWWWWWWWWWWK...",
+		"..KYYYWWWWWWWWYYYK..",
+		".KYyKYYYWWWWYYYKyYK.",
+		".KYyKYmmYWWYmmYKyYK.",
+		".KYyKYmmYWWYmmYKyYK.",
+		".KSSKYYYYWWYYYYKSSK.",
+		"..KKKBBBBBBBBBBKKK..",
+		"....KBBBBBBBBBbK....",
+	]],
+	"coat": [18, [
+		"...KXXXXXXXXXXXXK...",
+		"..KYXXXXXXXXXXXXYK..",
+		".KYyKYYYYXxYYYYKyYK.",
+		".KYyKYYYYXxUYYYKyYK.",
+		".KYyKYYYYYYYYYYKyYK.",
+		".KSSKYYYYYYUYYYKSSK.",
+		"..KKKYYYYYYYYYYKKK..",
+		"....KyyyyyyyyyyK....",
+	]],
+	"robe": [18, [
+		"...KZYYYYYYYYYYZK...",
+		"..KYYYZYYYYYYYYYYK..",
+		".KYyKYYYYYYYZYYKyYK.",
+		".KYyKYZYYYYYYYYKyYK.",
+		".KYyKYYYYYZYYYYKyYK.",
+		".KSSKYYYYYYYYYYKSSK.",
+		"..KYYYZYYYYYYZYYYK..",
+		".KYYYYYYYYYYYYYYYYK.",
+	]],
 }
 const LEGS := {
 	"boy": [26, [
@@ -351,9 +402,61 @@ const HEAD := {
 		".....KZZXZZeZZK.....",
 		".....KzzzzzzzzK.....",
 	]],
+	# 2026-11-25 新增
+	"beret": [3, [
+		"..........KK........",
+		"......KKKKxKKK......",
+		"....KKXXXXXXXXKK....",
+		"...KXXXXXXXXXXXXK...",
+		"..KXXXXXXXXXXXXXxK..",
+		"..KxxxxxxxxxxxxxxK..",
+	]],
+	"santa": [-2, [
+		"..............KK....",
+		".............KWWK...",
+		"............KKWWK...",
+		"..........KKXXKK....",
+		"........KKXXXXK.....",
+		"......KKXXXXXXK.....",
+		".....KXXXXXXXXxK....",
+		"....KXXXXXXXXXXxK...",
+		"...KXXXXXXXXXXXXxK..",
+		"..KWWWWWWWWWWWWWWK..",
+		"..KWWWWWWWWWWWWWnK..",
+	]],
+	"frog": [0, [
+		"...KKKK......KKKK...",
+		"..KCWWCK....KCWWCK..",
+		"..KCWECK....KCWECK..",
+		"..KCCCCKKKKKKCCCCK..",
+		"..KCCCCCCCCCCCCCCK..",
+		"..KCCCCCCCCCCCCCcK..",
+		"..KCCCCCCCCCCCCCcK..",
+		"..KccccccccccccccK..",
+		"..KXXXXXXXXXXXXXXK..",
+	]],
+	"headphones": [3, [
+		"....KKKKKKKKKKKK....",
+		"...KDDDDDDDDDDDDK...",
+		"..KDK..........KDK..",
+		"..KD............DK..",
+		"..KD............DK..",
+		".KDK............KDK.",
+		"KXXK............KXXK",
+		"KXXK............KXXK",
+		"KXXK............KXXK",
+		".KK..............KK.",
+	]],
+	"halo": [-3, [
+		"......KKKKKKKK......",
+		"....KKZZZZZZZZKK....",
+		"...KZZKKKKKKKKZZK...",
+		"....KKZZZZZZZZKK....",
+		"......KKKKKKKK......",
+	]],
 }
 ## 這些頭飾露出頭頂的頭髮
-const BARE_HEADS := ["bare", "bunny", "cat", "bow", "flower", "crown"]
+const BARE_HEADS := ["bare", "bunny", "cat", "bow", "flower", "crown", "headphones", "halo"]
 
 # ---------- 臉飾 ----------
 const ACC := {
@@ -389,6 +492,22 @@ const ACC := {
 		"...KWWWWWWWWWWWWK...",
 		"...KWWnWWWWWWnWWK...",
 		"....KWWWWWWWWWWK....",
+	]],
+	"blush": [14, [
+		"...FF..........FF...",
+		"...FF..........FF...",
+	]],
+	"eyepatch": [11, [
+		"..KKKKKKKKKKKKKKKK..",
+		"....DDDD............",
+		"....DDDD............",
+		".....DD.............",
+	]],
+	"heartglasses": [11, [
+		"....XX.XX..XX.XX....",
+		"....XXXXXKKXXXXX....",
+		".....XXX....XXX.....",
+		"......X......X......",
 	]],
 	"beard": [14, [
 		"..WW............WW..",

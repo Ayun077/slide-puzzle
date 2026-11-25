@@ -1507,7 +1507,8 @@ func _test_expedition_market() -> void:
 	check(MK.sell(s3, d, "resin") and s3.gold() == g1 + MK.sell_price("resin") and not s3.data["bag"].has("resin"), "賣給收購商（扣手續費）")
 	for k in 10:
 		MK.buy(s3, d, k % MK.LISTINGS)
-	check(MK.trades_left(s3, d) == 0 and not MK.sell(s3, d, "spruce"), "每天交易次數有上限")
+	s3.data["bag"]["spruce"] = 1
+	check(MK.sell(s3, d, "spruce"), "交易不限次數")
 	# 魚餌：免費 5 次用完後還能用魚餌；稀有魚餌比較容易釣到好東西
 	const F = preload("res://scripts/core/fishing.gd")
 	var s4 := SaveStore.new()
@@ -2079,6 +2080,11 @@ func _test_play_1125() -> void:
 		rare_ok = rare_ok and CI0.is_legend(String(id)) and int(COL.rarity("furniture", String(id))) == 3
 	check(rare_ok, "有加成的都是傳說家具")
 	check(not CI0.is_legend("musicbox") and not CI0.is_legend("telescope"), "金幣買得到的家具不是傳說")
+	var gold_all := true
+	for it: Dictionary in CI0.ITEMS:
+		var gold_r: bool = int(COL.rarity("furniture", String(it["id"]))) == 3
+		gold_all = gold_all and gold_r == CI0.is_legend(String(it["id"])) and gold_r == CP.PERKS.has(it["id"])
+	check(gold_all, "稀有度金色＝傳說家具＝有解謎加成")
 	var exp_ok := true
 	for id in CI0.EXP_REWARDS:
 		exp_ok = exp_ok and CI0.is_legend(String(id)) and CP.PERKS.has(id) and load("res://scripts/ui/pixel_deco.gd").SPR.has(String(id).trim_prefix("exp_"))
@@ -2095,6 +2101,79 @@ func _test_play_1125() -> void:
 		got_order.append(String(w.get("furniture", "")))
 	check(got_order == ["exp_mushroom_lamp", "exp_star_hourglass", "exp_owl_totem", ""] and t.owns("exp_owl_totem"), "登頂依序拿到探險傳說家具")
 	check(load("res://scripts/core/scoring.gd").PERFECT_BONUS == 100, "完美過關 +100 分")
+	var PR = load("res://scripts/core/products.gd")
+	check(is_equal_approx(PR.separate_twd("starter"), 270.0) and PR.discount_pct("starter") == 30, "新手禮包比分開買便宜 30%")
+	var px := SaveStore.new()
+	px.data["shop"]["skins"].append("pixel")
+	px.data["shop"]["skin"] = "pixel"
+	var px2 := SaveStore.new()
+	px2.from_json(JSON.stringify(px.data))
+	check(not "pixel" in px2.data["shop"]["skins"] and px2.data["shop"]["skin"] == "wood" and px2.gold() == PR.PIXEL_SKIN_REFUND and PR.find("pixel").is_empty(), "像素方塊造型下架：退金幣、換回木頭積木")
+	# 貼紙 30 張：每張都有像素圖、id 不重複；新條件會觸發
+	var ACH = load("res://scripts/core/achievements.gd")
+	var PSK = load("res://scripts/ui/pixel_stickers.gd")
+	var ach_ids := {}
+	var art_all := true
+	for ac: Dictionary in ACH.LIST:
+		ach_ids[ac["id"]] = true
+		art_all = art_all and PSK.has(String(ac["id"]))
+	check(ACH.LIST.size() == 30 and ach_ids.size() == 30 and art_all, "貼紙 30 張、都有像素圖")
+	var sk := SaveStore.new()
+	sk.data["cleared"]["a"].append_array([1, 10])
+	sk.data["perfect"].append("a:1")
+	sk.data["shop"]["pets"].append("pet_fox")
+	var sgot: Array = ACH.check(sk, 70)
+	check("perfect_1" in sgot and "boss_1" in sgot and "pet_1" in sgot and not "boss_5" in sgot, "新貼紙：完美過關、打倒頭目、第一隻寵物")
+	# 時裝：每件都有像素畫法
+	var PPN = load("res://scripts/ui/pixel_person.gd")
+	var cos_ok := true
+	for cs: Dictionary in PR.COSTUMES:
+		var sty := String(cs["style"])
+		match String(cs["slot"]):
+			"outfit":
+				cos_ok = cos_ok and PPN.TORSO.has(sty)
+			"head":
+				cos_ok = cos_ok and (PPN.HEAD.has(sty) or sty == "bare" or sty == "chef_hat" and PPN.HEAD.has("chef_hat"))
+			"face":
+				cos_ok = cos_ok and PPN.ACC.has(sty)
+	check(cos_ok and PR.COSTUMES.size() >= 39, "時裝 39 件、都有像素畫法")
+	var SEA = load("res://scripts/core/seasons.gd")
+	check(SEA.days_left("2026-11-25") == 6 and SEA.days_left("2026-12-01") == 90 and SEA.days_left("2027-02-28") == 1, "通行證每季一張：還剩幾天")
+	# 無限模式第二版：預告、提早掉落、暫存區爆滿扣愛心
+	var EB = load("res://scripts/proto_a/a_endless_board.gd")
+	var eb = EB.new()
+	eb.start_game("2026-11-23")
+	var preview: Array = eb.next_row.duplicate(true)
+	var before_n: int = eb.block_count()
+	var bonus0: int = eb.pull_bonus()
+	var score0: int = eb.score
+	var ids: Array = eb.pull_row()
+	var match_ok := ids.size() == preview.size()
+	for k in mini(ids.size(), preview.size()):
+		match_ok = match_ok and eb.pos[ids[k]].x == int(preview[k][0]) and eb.current_color(ids[k]) == int(preview[k][1])
+	check(match_ok and eb.block_count() == before_n + preview.size(), "無限模式：預告的下一排就是掉下來的那一排")
+	check(bonus0 == EB.PULL_BONUS * eb.interval() and eb.score == score0 + bonus0 and eb.since == 0, "提早掉落：沒走的步數 × 5 分")
+	var eb2 = EB.new()
+	eb2.start_game("2026-11-23")
+	var eb3 = EB.new()
+	eb3.start_game("2026-11-23")
+	eb3.pull_row()
+	eb2.since = eb2.interval()
+	eb2.spawn_row()
+	check(eb2.next_row == eb3.next_row and eb2.rows == eb3.rows, "提早掉落不改變之後掉下來的內容（同一週大家一樣）")
+	var eb4 = EB.new()
+	eb4.start_game("2026-11-23")
+	eb4.buffer.clear()
+	for k in EB.CAPACITY - 1:
+		eb4.buffer.append(10 + k)  # 塞滿不會消的顏色
+	var tap_i := -1
+	for i in eb4.block_count():
+		if eb4.is_alive(i) and eb4.can_exit(i) and eb4.kind[i] != EB.Kind.RAINBOW and eb4.partner[i] < 0:
+			tap_i = i
+			break
+	var h0: int = eb4.hearts
+	var ores: Dictionary = eb4.tap(tap_i)
+	check(ores.has("overflow") and eb4.hearts == h0 - 1 and eb4.state == EB.State.PLAYING and eb4.buffer.size() == EB.CAPACITY - 1, "暫存區爆滿：丟掉一塊、扣一顆愛心，繼續玩")
 	var CI = load("res://scripts/core/cabin_items.gd")
 	var ids_ok := true
 	for id in CP.PERKS:

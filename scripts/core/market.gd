@@ -5,7 +5,7 @@ extends RefCounted
 ## 稀有物品來源：森林探險素材、釣魚標本、季節祭典限定家具、訪客連續委託的手作禮物。
 
 const FEE := 0.1             # 成交手續費（金幣回收，避免通膨）
-const TRADES_PER_DAY := 5
+## 2026-11-25 開發者：交易不限次數（trades 只留著計數）
 const LISTINGS := 6
 
 ## 背包裡的稀有物品（素材、標本、禮物）：id → [名稱, 參考價]
@@ -69,8 +69,6 @@ static func state(store, date: String) -> Dictionary:
 	return m
 
 
-static func trades_left(store, date: String) -> int:
-	return TRADES_PER_DAY - int(state(store, date)["trades"])
 
 
 ## 今天市集上的掛賣（同一天大家一樣）
@@ -91,7 +89,7 @@ static func listings(date: String) -> Array:
 static func buy(store, date: String, k: int) -> bool:
 	var st := state(store, date)
 	var list := listings(date)
-	if k < 0 or k >= list.size() or k in st["sold_out"] or int(st["trades"]) >= TRADES_PER_DAY:
+	if k < 0 or k >= list.size() or k in st["sold_out"]:
 		return false
 	var it: Dictionary = list[k]
 	if store.gold() < int(it["price"]):
@@ -116,8 +114,6 @@ static func sell_price(id: String) -> int:
 
 static func sell(store, date: String, id: String) -> bool:
 	var st := state(store, date)
-	if int(st["trades"]) >= TRADES_PER_DAY:
-		return false
 	if is_furniture(id):
 		if not store.owns(id):
 			return false

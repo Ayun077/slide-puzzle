@@ -52,6 +52,13 @@ static func season_id(date: String) -> String:
 	return "%d-%s" % [y, s]
 
 
+## 這一季還剩幾天（含今天；通行證倒數用）
+static func days_left(date: String) -> int:
+	var a := Time.get_unix_time_from_datetime_string(date + "T00:00:00")
+	var b := Time.get_unix_time_from_datetime_string(season_end(date) + "T00:00:00")
+	return int((b - a) / 86400) + 1
+
+
 ## 這一季的最後一天（通行證倒數用）
 static func season_end(date: String) -> String:
 	var y := int(date.substr(0, 4))

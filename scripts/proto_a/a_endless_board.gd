@@ -17,6 +17,11 @@ extends "res://scripts/proto_a/a_board.gd"
 ## - 狂熱：連擊到 fever_at() → 接下來 FEVER_LEN 次滑出不掉新排、分數加倍（喘口氣、衝分數）
 ## - 波次：每掉 WAVE_ROWS 排進入下一波，撐過一波 +WAVE_BONUS 分，畫面會宣告
 ## - 本週玩法：每週輪一種變化（彩虹週、順風週、爆竹週、狂熱週），同一週所有人一樣，排行榜照樣公平
+##
+## 2026-11-25 第二版（開發者：只是把能出去的按掉，再賭掉下來的顏色能不能湊齊，體感不佳）——讓玩家能規劃：
+## - 下一排預告（next_row）：下一排會掉哪些顏色、方向、落在哪幾列，事先就看得到（內容仍只由週代號和排數決定）
+## - 提早掉落（pull_row）：覺得下一排的顏色剛好用得上，可以馬上叫它下來，剩幾步沒走就加幾 × PULL_BONUS 分
+## - 暫存區爆滿不直接結束：丟掉剛放進去的那一塊、扣一顆愛心（overflow）；愛心只剩 1 顆時才真的結束
 
 const W := 6
 const H := 9
@@ -29,6 +34,7 @@ const FEVER_LEN := 8
 const WAVE_ROWS := 10
 const WAVE_BONUS := 100
 const DEFUSE_BONUS := 30  # 爆竹週：炸彈平安滑出加分
+const PULL_BONUS := 5     # 提早掉落：每少等一步加的分數
 ## 本週玩法（依週代號輪）：name、desc 給畫面用
 const TWISTS := [
 	{"id": "rainbow", "name": "彩虹週", "desc": "彩虹方塊比較常出現，可以救命"},
@@ -51,6 +57,8 @@ var fever := 0         # 狂熱時間還剩幾次滑出（0 = 沒有）
 var _gap := 99         # 上次消除之後滑出了幾次
 var wave_up := false   # 剛剛進入下一波（畫面宣告後清掉）
 var twist := {}
+var next_row: Array = []  # 下一排：[[列, 顏色, 方向, 種類, 參數], ...]（預告用）
+var pulls := 0
 
 
 ## 這一週的玩法變化
@@ -84,6 +92,8 @@ func start_game(week_id: String) -> void:
 	_gap = 99
 	wave_up = false
 	twist = twist_of(week_id)
+	next_row = []
+	pulls = 0
 	load_level({"width": W, "height": H, "colors": 3, "blocks": [], "gravity": true, "buffer_rule": "group"})
 	capacity = CAPACITY
 	for k in START_ROWS:
@@ -126,6 +136,18 @@ func tap(i: int) -> Dictionary:
 	var res := super.tap(i)
 	if res["type"] != "exit":
 		return res
+	# 暫存區爆滿：丟掉剛放進去的那一塊、扣一顆愛心，還有愛心就繼續（2026-11-25 第二版）
+	if state == State.LOST and lose_reason == "buffer" and hearts > 1:
+		var last: Dictionary = res.get("pair", {}) if not res.get("pair", {}).is_empty() else res
+		var sl := int(last.get("slot", -1))
+		if sl >= 0 and sl < buffer.size():
+			res["overflow"] = buffer[sl]
+			buffer.remove_at(sl)
+		else:
+			res["overflow"] = buffer.pop_back()
+		hearts -= 1
+		state = State.PLAYING
+		lose_reason = ""
 	var mul := 2 if fever > 0 else 1  # 狂熱時間分數加倍
 	if fever > 0:
 		fever -= 1  # 狂熱時間不掉新排
@@ -194,9 +216,9 @@ func spawn_due() -> bool:
 	return state == State.PLAYING and since >= interval()
 
 
-## 掉下一排：回傳新方塊的編號（重新編號後）；盤面滿了就失敗（lose_reason = "full"）
-func spawn_row() -> Array[int]:
-	var out: Array[int] = []
+## 產生下一排（第 rows 排）的內容：只由週代號和排數決定，先算好給畫面預告
+func _gen_next() -> void:
+	next_row = []
 	var r := _rng("row")
 	var k := colors_at(rows)
 	var n := mini(W, 4 + floori(rows / 6.0))
@@ -210,25 +232,7 @@ func spawn_row() -> Array[int]:
 		cols[j] = tmp
 	cols = cols.slice(0, n)
 	cols.sort()
-	# 目前的方塊（換算成新的起始值：變色龍的顏色、炸彈剩下的引信、轉向的方向）
-	var blocks := []
-	var height_of := PackedInt32Array()
-	height_of.resize(W)
-	for i in pos.size():
-		if not is_alive(i):
-			continue
-		var kd := kind[i]
-		var pr := param[i]
-		if kd == Kind.BOMB:
-			pr = fuse_left(i)
-		blocks.append([pos[i].x, pos[i].y, current_color(i), current_dir(i), kd, pr])
-		height_of[pos[i].x] += 1
-	var first_new := blocks.size()
-	var full := false
 	for x in cols:
-		if height_of[x] >= H:
-			full = true
-			continue
 		var d := 0  # 朝上 55%、左右各 17%、朝下 11%（順風週：朝上 76%）
 		var roll := r.randf()
 		var sh := 0.6 if twist.get("id", "") == "wind" else 1.0
@@ -249,10 +253,58 @@ func spawn_row() -> Array[int]:
 			kd = Kind.CHAMELEON
 		elif sp > (0.93 if tw == "rainbow" else 0.97):
 			kd = Kind.RAINBOW
-		blocks.append([x, H - 1 - height_of[x], _draw_color(r, k), d, kd, pr])
+		next_row.append([x, _draw_color(r, k), d, kd, pr])
+
+
+## 現在叫下一排提早掉下來可以加幾分（狂熱時間不能叫）
+func pull_bonus() -> int:
+	return PULL_BONUS * maxi(0, interval() - since)
+
+
+func can_pull() -> bool:
+	return state == State.PLAYING and fever == 0
+
+
+## 提早掉落：加分後馬上掉下一排
+func pull_row() -> Array[int]:
+	if not can_pull():
+		return []
+	score += pull_bonus()
+	pulls += 1
+	return spawn_row()
+
+
+## 掉下一排：回傳新方塊的編號（重新編號後）；盤面滿了就失敗（lose_reason = "full"）
+func spawn_row() -> Array[int]:
+	var out: Array[int] = []
+	if next_row.is_empty():
+		_gen_next()
+	var k := colors_at(rows)
+	# 目前的方塊（換算成新的起始值：變色龍的顏色、炸彈剩下的引信、轉向的方向）
+	var blocks := []
+	var height_of := PackedInt32Array()
+	height_of.resize(W)
+	for i in pos.size():
+		if not is_alive(i):
+			continue
+		var kd := kind[i]
+		var pr := param[i]
+		if kd == Kind.BOMB:
+			pr = fuse_left(i)
+		blocks.append([pos[i].x, pos[i].y, current_color(i), current_dir(i), kd, pr])
+		height_of[pos[i].x] += 1
+	var first_new := blocks.size()
+	var full := false
+	for e: Array in next_row:
+		var x: int = e[0]
+		if height_of[x] >= H:
+			full = true
+			continue
+		blocks.append([x, H - 1 - height_of[x], e[1], e[2], e[3], e[4]])
 		height_of[x] += 1
 	rows += 1
 	since = 0
+	_gen_next()  # 先算好再下一排（預告）
 	if rows % WAVE_ROWS == 0:
 		wave_up = true  # 撐過一波
 		score += WAVE_BONUS

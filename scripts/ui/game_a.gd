@@ -42,6 +42,9 @@ var is_daily := false
 var _start_ms := 0
 var _end_ms := 0
 var _no_items: Label
+var _pull_btn: Button    # 無限模式：提早掉落（2026-11-25 第二版）
+var _next_ctrl: Control  # 無限模式：下一排預告
+const NEXT_H := 84.0
 var view: ABoardView
 var busy := false
 var palette: Array[Color] = []
@@ -206,8 +209,20 @@ func _build() -> void:
 	if is_daily or is_endless:
 		for b in [_undo_btn, _hint_btn, _slot_btn]:
 			b.visible = false
-		_no_items = Ui.label(tr("無限模式不能使用道具・方塊會一直掉下來") if is_endless else tr("每日挑戰不能使用道具・每天 %d 次機會") % SaveData.DAILY_TRIES, 24, Ui.DIM)
+	if is_daily:
+		_no_items = Ui.label(tr("每日挑戰不能使用道具・每天 %d 次機會") % SaveData.DAILY_TRIES, 24, Ui.DIM)
 		add_child(_no_items)
+	if is_endless:
+		# 2026-11-25 第二版：道具列換成「提早掉落」；盤面上方預告下一排
+		_pull_btn = Ui.button("", Vector2(BUF_W, 72), Ui.ACCENT)
+		_pull_btn.add_theme_font_size_override("font_size", 24)
+		_pull_btn.pressed.connect(_on_pull_pressed)
+		_px_key(_pull_btn)
+		add_child(_pull_btn)
+		_next_ctrl = Control.new()
+		_next_ctrl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_next_ctrl.draw.connect(_draw_next)
+		add_child(_next_ctrl)
 
 	_buffer_ctrl = Control.new()
 	_buffer_ctrl.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -349,7 +364,7 @@ func start() -> void:
 		board.load_level(level)
 	_max_hearts = ABoard.MAX_HEARTS
 	var ins := Ui.safe_insets(self)
-	var board_top := _top + 200 + (BOSS_ROW_H if _boss_box else 0.0)
+	var board_top := _top + 200 + (BOSS_ROW_H if _boss_box else 0.0) + (NEXT_H if is_endless else 0.0)
 	var buf_h := SLOT_MAX + 90
 	var avail := Vector2(_vp.x - 60, _vp.y - board_top - buf_h - TOOLS_H - 40 - ins.y)
 	view.setup(board, avail, palette)
@@ -367,6 +382,10 @@ func start() -> void:
 	if _no_items:
 		_no_items.position = Vector2(0, _buffer_ctrl.position.y - TOOLS_H + 4)
 		_no_items.size = Vector2(_vp.x, 72)
+	if _pull_btn:
+		_pull_btn.position = Vector2(_buffer_ctrl.position.x, _buffer_ctrl.position.y - TOOLS_H + 4)
+		_next_ctrl.position = Vector2(view.position.x, view.position.y - NEXT_H)
+		_next_ctrl.size = Vector2(view.size.x, NEXT_H)
 	_update_slot_size()
 	_start_ms = Time.get_ticks_msec()
 	_end_ms = 0
@@ -427,7 +446,7 @@ const INTROS := {
 	"bomb": ["新方塊：炸彈", "炸彈上的數字是還剩幾步。\n數字歸零時它還在盤面上，就會爆炸失敗！"],
 	"chameleon": ["新方塊：變色龍", "每有一個方塊滑出，變色龍就換成下一個顏色。\n右上角的小水滴是它下一個顏色。"],
 	"gravity": ["新規則：重力", "方塊滑出後，同一列上面的方塊會往下掉。\n往下的箭頭只有在最底下才走得了。"],
-	"endless": ["無限模式", "方塊會一直從上面掉下來。\n每滑出幾塊就掉一排，某一列堆滿了就結束。看你能撐多久！"],
+	"endless": ["無限模式", "方塊會一直從上面掉下來，盤面上方會預告下一排。\n看到用得上的顏色，可以按「提早掉落」叫它馬上下來（加分）。\n暫存區爆滿會丟掉一塊、扣一顆愛心；某一列堆滿或愛心用完就結束。"],
 }
 
 
@@ -487,8 +506,55 @@ func _refresh() -> void:
 	_set_tool(_undo_btn, _item_count_text("undo"), not board.can_undo() or board.state == ABoard.State.WON)
 	_set_tool(_hint_btn, _item_count_text("hint"), not playing)
 	_set_tool(_slot_btn, tr("已用") if board.capacity > ABoard.BUFFER_SIZE else _item_count_text("slot"), board.capacity > ABoard.BUFFER_SIZE or board.state == ABoard.State.WON)
+	if _pull_btn:
+		var can := eboard.can_pull()
+		_pull_btn.text = (tr("下一排提早掉下來（+%d 分）") % eboard.pull_bonus()) if can else tr("狂熱時間：不會掉新排")
+		_pull_btn.disabled = not can
+		_next_ctrl.queue_redraw()
 	view.queue_redraw()
 	_buffer_ctrl.queue_redraw()
+
+
+## 無限模式：盤面上方的「下一排」預告（顏色、方向、落在哪一列；半透明）
+func _draw_next() -> void:
+	if not eboard or eboard.next_row.is_empty():
+		return
+	var c := view.cell
+	var s := minf(c * 0.8, NEXT_H - 22.0)
+	var y := NEXT_H - s - 10.0
+	var f := Ui.font_at(_next_ctrl, 20)
+	var fs := Ui.body_fs(20)
+	var lw := f.get_string_size(tr("下一排"), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	# 「下一排」寫在盤面左邊外側，和預告方塊同一高度
+	_next_ctrl.draw_string(f, Vector2(-lw - 10.0, y + s * 0.5 + fs * 0.35), tr("下一排"), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Ui.DIM)
+	var origin := view.cell_rect(Vector2i(0, 0)).position
+	for e: Array in eboard.next_row:
+		var x: int = e[0]
+		var r := Rect2(Vector2(origin.x + x * c + (c - s) * 0.5, y), Vector2(s, s))
+		var kd: int = e[3]
+		var col := Color("#fffaf0") if kd == ABoard.Kind.RAINBOW else _col(int(e[1]))
+		ABoardView.draw_block(_next_ctrl, r, Color(col, 0.85), int(e[2]))
+		if kd == ABoard.Kind.BOMB:
+			_next_ctrl.draw_circle(r.get_center() + Vector2(s * 0.3, -s * 0.3), s * 0.14, Color("#3a2414"))
+		elif kd == ABoard.Kind.RAINBOW:
+			for k in 3:
+				_next_ctrl.draw_rect(Rect2(r.position + Vector2(s * 0.15, s * (0.2 + k * 0.22)), Vector2(s * 0.7, s * 0.12)), [Color("#e5484d"), Color("#f5c84c"), Color("#3b7ddd")][k])
+
+
+## 無限模式：提早掉落
+func _on_pull_pressed() -> void:
+	if busy or not eboard.can_pull():
+		return
+	var bonus := eboard.pull_bonus()
+	var ids := eboard.pull_row()
+	if bonus > 0:
+		_pop(tr("提早掉落 +%d 分") % bonus, Color("#7fd3ff"))
+	await _anim_drop(ids)
+	if eboard.wave_up:
+		eboard.wave_up = false
+		_pop(tr("第 %d 波！撐過一波 +%d 分") % [eboard.wave(), EndlessBoard.WAVE_BONUS], Color("#7fd3ff"))
+	_refresh()
+	_check_end()
 
 
 func _daily_left() -> int:
@@ -666,6 +732,12 @@ func _on_tap(i: int) -> void:
 				board.hearts += 1
 				Ui.toast(self, tr("蜂蜜罐：愛心 +1"), 1.0)
 			if is_endless:
+				if res.has("overflow"):  # 2026-11-25 第二版：暫存區爆滿扣愛心，不直接結束
+					_shown_buffer = board.buffer.duplicate()  # 丟掉的那塊不要留在畫面上
+					_buffer_ctrl.queue_redraw()
+					_pop(tr("暫存區爆滿！丟掉一塊、愛心 -1"), Color("#ff7a59"))
+					Sfx.play("bump")
+					Ui.vibrate(120)
 				if bool(res.get("board_clear", false)):
 					Ui.toast(self, tr("清空盤面！+50 分"), 1.4)
 				if int(res.get("unstuck", -1)) >= 0:
