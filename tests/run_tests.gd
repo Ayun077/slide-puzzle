@@ -80,6 +80,7 @@ func _init() -> void:
 	_run("雲端存檔與 Google 帳號（模擬）", _test_cloud_1125)
 	_run("每日挑戰的今日好運與月曆集章、無限模式的連擊狂熱波次", _test_daily_endless_1125)
 	_run("玩法調整：完美過關、章末頭目、家具加成、詛咒遺物", _test_play_1125)
+	_run("各玩法的過關目標：燈籠、山路、收集顏色", _test_goals)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
@@ -1052,6 +1053,67 @@ func _test_scale() -> void:
 	for k in 56:
 		inside = inside and NS.ratio(k) >= 1.0 and NS.ratio(k) < 2.0 and NS.octave(k) >= 0 and NS.octave(k) < NS.OCTAVES
 	check(inside, "播放時八度內的變調倍率都在 1～2 之間")
+
+
+func _test_goals() -> void:
+	const G = preload("res://scripts/core/goals.gd")
+	check(G.make("daily", LevelLib.load_level("a", 5)).is_empty(), "主線、每日沒有特別目標（清空盤面）")
+	var ok := {"night": true, "tower": true, "festival": true}
+	var early := {"night": 0, "tower": 0, "festival": 0}
+	for i in [3, 8, 12, 18, 23, 27, 31, 36, 40]:
+		var lv := LevelLib.load_level("a", i)
+		for mode in ["night", "tower", "festival"]:
+			var g := G.make(mode, lv)
+			check(g == G.make(mode, lv), "同一關目標每次都一樣")
+			if g.is_empty():
+				continue
+			var d := lv.duplicate()
+			d["goal"] = g
+			var b := ABoard.new()
+			b.load_level(d)
+			var steps := 0
+			for t in lv["solution"]:
+				if b.state != ABoard.State.PLAYING:
+					break
+				b.tap(int(t))
+				steps += 1
+			if b.state != ABoard.State.WON or not (b.goal_met() or b.remaining() == 0):
+				ok[mode] = false
+				printerr("    第 %d 關 %s 目標照解答走沒有過關" % [i, mode])
+			if b.remaining() > 0:
+				early[mode] += 1
+	check(ok["night"], "營火之夜：照解答走一定點亮所有燈籠")
+	check(ok["tower"], "森林探險：照解答走一定開出山路")
+	check(ok["festival"], "季節祭典：照解答走一定收集夠顏色")
+	check(early["night"] > 0 and early["tower"] > 0, "目標達成就過關，不用清空盤面")
+	# 燈籠：滑出燈籠方塊就過關；撤銷會退回進度
+	var lv2 := {"width": 3, "height": 1, "colors": 1, "buffer_rule": "group", "blocks": [[0, 0, 0, 3], [1, 0, 0, 3], [2, 0, 0, 3]],
+		"goal": {"type": "lantern", "blocks": [0]}}
+	var b2 := ABoard.new()
+	b2.load_level(lv2)
+	check(b2.goal_progress() == [0, 1] and b2.is_goal_block(0), "燈籠進度 0 / 1")
+	b2.tap(0)
+	check(b2.state == ABoard.State.WON and b2.remaining() == 2, "燈籠滑出去就過關（盤面還有方塊）")
+	# 收集：消除一組目標顏色就過關
+	var lv3 := {"width": 4, "height": 1, "colors": 2, "buffer_rule": "group", "blocks": [[0, 0, 1, 3], [1, 0, 1, 3], [2, 0, 1, 3], [3, 0, 0, 3]],
+		"goal": {"type": "collect", "color": 1, "n": 1}}
+	var b3 := ABoard.new()
+	b3.load_level(lv3)
+	b3.tap(0)
+	b3.tap(1)
+	check(b3.collected == 0 and b3.undo() and b3.goal_progress() == [0, 1], "收集進度能撤銷")
+	b3.tap(1)
+	b3.tap(2)
+	check(b3.collected == 1 and b3.state == ABoard.State.WON, "消除一組目標顏色就過關")
+	# 山路：那一行清空就過關
+	var lv4 := {"width": 2, "height": 2, "colors": 1, "buffer_rule": "group", "blocks": [[0, 0, 0, 0], [0, 1, 0, 0], [1, 1, 0, 1]],
+		"goal": {"type": "path", "x": 0}}
+	var b4 := ABoard.new()
+	b4.load_level(lv4)
+	b4.tap(0)
+	check(b4.state == ABoard.State.PLAYING and b4.goal_progress() == [1, 2], "山路還沒清完")
+	b4.tap(1)
+	check(b4.state == ABoard.State.WON and b4.remaining() == 1, "山路那一行清空就過關")
 
 
 func _test_visitors() -> void:

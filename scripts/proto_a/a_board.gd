@@ -57,6 +57,9 @@ var moves := 0
 var state: int = State.PLAYING
 var lose_reason := ""
 var history: Array = []  # 每一步之前的狀態快照（撤銷用）
+## 過關目標（2026-11-25，見 core/goals.gd）：{} = 清空盤面；lantern / path / collect 達成也算過關
+var goal := {}
+var collected := 0  # collect：已經消除幾組目標顏色
 var _grid := PackedInt32Array()
 var _has_rotator := false
 
@@ -79,6 +82,7 @@ func load_level(d: Dictionary) -> void:
 		param.append(int(b[5]) if b.size() > 5 else 0)
 	assert(pos.size() <= MAX_BLOCKS)
 	gravity = bool(d.get("gravity", false))
+	goal = (d.get("goal", {}) as Dictionary).duplicate(true)
 	home = pos.duplicate()
 	_grid = PackedInt32Array()
 	_grid.resize(width * height)
@@ -124,6 +128,7 @@ func reset() -> void:
 	hearts = MAX_HEARTS
 	bumps = 0
 	moves = 0
+	collected = 0
 	state = State.PLAYING
 	lose_reason = ""
 	history.clear()
@@ -318,7 +323,8 @@ func tap(i: int) -> Dictionary:
 			if is_alive(k) and pos[k] != old_pos[k]:
 				falls.append([k, old_pos[k], pos[k]])
 		res["falls"] = falls
-	if alive == 0:
+	if alive == 0 or goal_met():
+		# 2026-11-25（過關目標）：燈籠都出來了、山路清出來了、目標顏色收集夠了也算過關
 		# 2026-11-25（第二版，開發者：有變色方塊時很難把暫存區消完）：盤面清空就過關；
 		# 暫存區也消光 = 完美過關（perfect()）。解題器、關卡生成仍以「消光」為目標，提示會帶向完美過關
 		state = State.WON
@@ -332,6 +338,53 @@ func tap(i: int) -> Dictionary:
 		state = State.LOST
 		lose_reason = "buffer"
 	return res
+
+
+## 過關目標達成了沒（沒有目標 = 要清空盤面，由 alive == 0 判斷）
+func goal_met() -> bool:
+	match String(goal.get("type", "")):
+		"lantern":
+			for i in goal["blocks"]:
+				if is_alive(int(i)):
+					return false
+			return true
+		"path":
+			var x := int(goal["x"])
+			for i in pos.size():
+				if is_alive(i) and pos[i].x == x:
+					return false
+			return true
+		"collect":
+			return collected >= int(goal["n"])
+	return false
+
+
+## 目標進度 [已完成, 需要]（沒有目標回傳 []）
+func goal_progress() -> Array:
+	match String(goal.get("type", "")):
+		"lantern":
+			var done := 0
+			for i in goal["blocks"]:
+				if not is_alive(int(i)):
+					done += 1
+			return [done, goal["blocks"].size()]
+		"path":
+			var x := int(goal["x"])
+			var total := 0
+			var left := 0
+			for i in pos.size():
+				if pos[i].x == x:
+					total += 1
+					if is_alive(i):
+						left += 1
+			return [total - left, total]
+		"collect":
+			return [mini(collected, int(goal["n"])), int(goal["n"])]
+	return []
+
+
+func is_goal_block(i: int) -> bool:
+	return String(goal.get("type", "")) == "lantern" and i in goal["blocks"]
 
 
 ## 完美過關：盤面清空時暫存區也消光了
@@ -352,6 +405,8 @@ func _exit_one(i: int, exit_dir: int, c: int) -> Dictionary:
 		var cleared_slots: Array[int] = clear_slots(buffer, c, buffer_rule, left)
 		res["cleared_slots"] = cleared_slots
 		res["cleared"] = not cleared_slots.is_empty()
+		if res["cleared"] and String(goal.get("type", "")) == "collect" and c == int(goal["color"]):
+			collected += 1
 		for k in range(cleared_slots.size() - 1, -1, -1):
 			buffer.remove_at(cleared_slots[k])
 	res["buffer_after"] = buffer.duplicate()
@@ -388,6 +443,7 @@ func undo() -> bool:
 	hearts = s["hearts"]
 	bumps = s["bumps"]
 	moves = s["moves"]
+	collected = int(s.get("collected", 0))
 	state = s["state"]
 	lose_reason = s["lose_reason"]
 	if gravity:
@@ -396,7 +452,7 @@ func undo() -> bool:
 
 
 func _snapshot() -> Dictionary:
-	return {"alive": alive, "buffer": buffer.duplicate(), "hearts": hearts, "bumps": bumps, "moves": moves, "state": state, "lose_reason": lose_reason}
+	return {"alive": alive, "buffer": buffer.duplicate(), "hearts": hearts, "bumps": bumps, "moves": moves, "collected": collected, "state": state, "lose_reason": lose_reason}
 
 
 ## 把顏色 c 放進暫存區，回傳放入的位置。

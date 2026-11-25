@@ -25,6 +25,7 @@ const AdRules = preload("res://scripts/core/ad_rules.gd")
 const PixelUi = preload("res://scripts/ui/pixel_ui.gd")
 const ChapterBoss = preload("res://scripts/core/chapter_boss.gd")
 const CabinPerks = preload("res://scripts/core/cabin_perks.gd")
+const Goals = preload("res://scripts/core/goals.gd")
 
 const SLOT_MAX := 112.0
 const SLOT_GAP := 14.0
@@ -84,6 +85,7 @@ var _free := {}        # 森林探險遺物給的免費道具（這一關）
 var _vp := Vector2(720, 1280)
 var _top := 0.0
 var _slot := SLOT_MAX
+var _goal_ctrl: Control  # 過關目標小卡（右上角，愛心那一排）
 
 
 func _ready() -> void:
@@ -126,6 +128,12 @@ func _ready() -> void:
 	if is_push:
 		pboard = PushBoard.new()
 		board = pboard
+	# 2026-11-25 開發者：「各系統換不同的過關目標」（core/goals.gd）：營火之夜點亮燈籠、森林探險開山路、季節祭典收集顏色
+	if not is_push and not is_endless and not level.is_empty():
+		var gm := "night" if is_night else ("festival" if is_fest else ("tower" if is_tower and not bool(Session.tower.get("boss", false)) else ""))
+		if gm != "":
+			level = level.duplicate()
+			level["goal"] = Goals.make(gm, level)
 	_vp = get_viewport_rect().size
 	palette = _palette_of(level)
 	Sfx.play_music("daily" if is_daily else "game")
@@ -181,6 +189,14 @@ func _build() -> void:
 		_heart_px.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		_heart_px.draw.connect(_draw_px_hearts)
 		add_child(_heart_px)
+	if not (level.get("goal", {}) as Dictionary).is_empty():
+		_goal_ctrl = Control.new()
+		_goal_ctrl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_goal_ctrl.position = Vector2(_vp.x - 260, _top + 100)
+		_goal_ctrl.size = Vector2(236, 48)
+		_goal_ctrl.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_goal_ctrl.draw.connect(_draw_goal)
+		add_child(_goal_ctrl)
 	_info = Ui.label("", 18, Ui.DIM)
 	_info.position = Vector2(118, _top + 148)
 	_info.size = Vector2(_vp.x - 130, 36)
@@ -422,6 +438,8 @@ func start() -> void:
 			_title.text = (tr("困難") if proto == "h" else tr("挑戰")) + "　" + _title.text
 	_boss_hp = -1
 	_refresh()
+	if not board.goal.is_empty() and _overlay == null:
+		Ui.toast(self, _goal_text(), 2.4)
 	if not _boss.is_empty():
 		Ui.toast(self, tr("頭目登場！%s：「%s」") % [tr(String(_boss["name"])), tr(String(_boss["line"]))], 2.4)
 
@@ -442,6 +460,9 @@ const INTROS := {
 	"question": ["新方塊：問號", "四周都被擋住的問號方塊看不到顏色和方向。\n旁邊空出來就會翻開，也可以冒險先點！"],
 	"rotator": ["新方塊：轉向箭頭", "每有一個方塊滑出，帶旋轉標記的方塊就會順時針轉 90°。\n抓準時機再點它！"],
 	"rainbow": ["新方塊：彩虹", "彩虹方塊滑出後直接消失，不佔暫存區。\n是解開僵局的好幫手！"],
+	"goal_lantern": ["營火之夜：點亮燈籠", "盤面上有幾盞燈籠方塊，在黑暗裡也會發光。\n把燈籠方塊全部滑出去就過關，不用清空盤面！"],
+	"goal_path": ["森林探險：開出山路", "盤面上標記的那一行是山路。\n把那一行的方塊都清掉就過關，不用清空盤面！"],
+	"goal_collect": ["季節祭典：收集顏色", "右上角是這一關要收集的顏色。\n在暫存區消除夠多組這個顏色就過關，不用清空盤面！"],
 	"tie": ["新方塊：綁定", "用繩子綁在一起的兩塊會一起滑出。\n兩塊的路都要通才走得了，點的那塊先進暫存區。"],
 	"bomb": ["新方塊：炸彈", "炸彈上的數字是還剩幾步。\n數字歸零時它還在盤面上，就會爆炸失敗！"],
 	"chameleon": ["新方塊：變色龍", "每有一個方塊滑出，變色龍就換成下一個顏色。\n右上角的小水滴是它下一個顏色。"],
@@ -454,6 +475,8 @@ const INTROS := {
 func _auto_intro() -> String:
 	if is_endless:
 		return "endless"
+	if not board.goal.is_empty() and not ("goal_" + String(board.goal["type"])) in SaveData.store.data["seen_intro"]:
+		return "goal_" + String(board.goal["type"])
 	if board.gravity:
 		return "gravity"
 	var found := []
@@ -502,6 +525,8 @@ func _refresh() -> void:
 	if _heart_px and not is_push:
 		_hearts.text = ""
 		_heart_px.queue_redraw()
+	if _goal_ctrl:
+		_goal_ctrl.queue_redraw()
 	var playing := board.state == ABoard.State.PLAYING
 	_set_tool(_undo_btn, _item_count_text("undo"), not board.can_undo() or board.state == ABoard.State.WON)
 	_set_tool(_hint_btn, _item_count_text("hint"), not playing)
@@ -513,6 +538,51 @@ func _refresh() -> void:
 		_next_ctrl.queue_redraw()
 	view.queue_redraw()
 	_buffer_ctrl.queue_redraw()
+
+
+## 過關目標的一句話（開局提示用）
+func _goal_text() -> String:
+	match String(board.goal.get("type", "")):
+		"lantern":
+			return tr("目標：把 %d 盞燈籠方塊都滑出去") % board.goal["blocks"].size()
+		"path":
+			return tr("目標：清出一條山路（標記的那一行）")
+		"collect":
+			return tr("目標：消除 %d 組右上角的顏色") % int(board.goal["n"])
+	return ""
+
+
+## 右上角的目標小卡：圖示＋「燈籠 1/3」（達成變綠色）
+func _draw_goal() -> void:
+	var p := board.goal_progress()
+	if p.is_empty():
+		return
+	var ci := _goal_ctrl
+	var s := 40.0
+	var y := floorf((ci.size.y - s) * 0.5)
+	var label := ""
+	match String(board.goal["type"]):
+		"lantern":
+			label = tr("燈籠")
+		"path":
+			label = tr("山路")
+		"collect":
+			label = tr("收集")
+	var txt := "%s %d/%d" % [label, int(p[0]), int(p[1])]
+	var f := Ui.font_at(ci, 24)
+	var fs := Ui.body_fs(24)
+	var tw := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var x := floorf(ci.size.x - tw - s - 8.0)
+	var r := Rect2(x, y, s, s)
+	match String(board.goal["type"]):
+		"lantern":
+			ABoardView.draw_lantern(ci, r, true)
+		"path":
+			ABoardView.draw_path_icon(ci, r)
+		"collect":
+			ABoardView.draw_block(ci, r.grow(-2), _col(int(board.goal["color"])), -1)
+	var done := int(p[0]) >= int(p[1])
+	ci.draw_string(f, Vector2(x + s + 8.0, y + s * 0.5 + fs * 0.36), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("#4f8a3a") if done else Ui.TEXT)
 
 
 ## 無限模式：盤面上方的「下一排」預告（顏色、方向、落在哪一列；半透明）

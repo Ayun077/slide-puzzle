@@ -111,6 +111,8 @@ func _draw() -> void:
 				draw_circle(cell_rect(Vector2i(x, y)).get_center(), cell * 0.07, tray_dot())
 	if night:
 		_draw_night_light()
+	if String(board.goal.get("type", "")) == "path":
+		_draw_goal_path(int(board.goal["x"]))
 	if pressed_block >= 0 and board.is_alive(pressed_block) and not board.is_hidden(pressed_block):
 		_draw_path(pressed_block)  # 還沒翻開的問號不顯示路線
 	for i in board.block_count():
@@ -124,15 +126,56 @@ func _draw() -> void:
 		if i == pressed_block:
 			r = r.grow(cell * 0.05)
 			r.position.y -= cell * 0.06
-		if night and not is_lit(Vector2(board.pos[i])):
+		var lantern := board.is_goal_block(i)
+		if night and not is_lit(Vector2(board.pos[i])) and not lantern:  # 燈籠方塊自己會發光
 			draw_block(self, r, Color("#3a3f5c"), -1 if board.is_hidden(i) else board.current_dir(i), i == hint_block or i == pressed_block, "wood")  # 暗處只看得到形狀和箭頭
 			continue
 		var dir := -1 if board.is_hidden(i) else board.current_dir(i)  # 問號還沒翻開：箭頭也藏起來
 		draw_block(self, r, color_of(i), dir, i == hint_block or i == pressed_block)
 		draw_badge(self, r, board, i, palette)
+		if lantern:
+			var ls := floorf(r.size.x * 0.46)
+			draw_lantern(self, Rect2(r.end.x - ls * 0.8, r.position.y - ls * 0.25, ls, ls), night)
 	_draw_ties()
 	if board.gravity:
 		_draw_gravity_marks()
+
+
+## 森林探險的山路（2026-11-25）：那一行鋪上淡淡的土色＋兩側虛線，上下各一個小旗子
+func _draw_goal_path(x: int) -> void:
+	var top := cell_rect(Vector2i(x, 0))
+	var col := Rect2(top.position + Vector2(cell * 0.04, 0), Vector2(cell * 0.92, cell * board.height))
+	draw_rect(col, Color(1.0, 0.93, 0.7, 0.42))
+	var dash := maxf(4.0, floorf(cell * 0.16))
+	var y := 0.0
+	while y < col.size.y:
+		for ex in [col.position.x, col.end.x - 3.0]:
+			draw_rect(Rect2(ex, col.position.y + y, 3.0, minf(dash, col.size.y - y)), Color("#c98a45"))
+		y += dash * 2.0
+	for fy in [col.position.y - cell * 0.32, col.end.y + cell * 0.02]:
+		draw_path_icon(self, Rect2(col.get_center().x - cell * 0.15, fy, cell * 0.3, cell * 0.3))
+
+
+## 小旗子（山路的標記、目標小卡的圖示）
+static func draw_path_icon(ci: CanvasItem, r: Rect2) -> void:
+	var u := r.size.x
+	ci.draw_rect(Rect2(r.position + Vector2(u * 0.22, u * 0.05), Vector2(maxf(2.0, u * 0.1), u * 0.9)), Color("#6e4529"))
+	ci.draw_colored_polygon(PackedVector2Array([r.position + Vector2(u * 0.32, u * 0.05), r.position + Vector2(u * 0.95, u * 0.25), r.position + Vector2(u * 0.32, u * 0.45)]), Color("#e8735a"))
+	ci.draw_rect(Rect2(r.position + Vector2(u * 0.05, u * 0.88), Vector2(u * 0.6, u * 0.1)), Color("#8b5a3c"))
+
+
+## 燈籠（營火之夜的目標方塊、目標小卡的圖示）：glow = 周圍一圈暖光
+static func draw_lantern(ci: CanvasItem, r: Rect2, glow: bool) -> void:
+	var u := r.size.x
+	var c := r.get_center()
+	if glow:
+		for k in 3:
+			ci.draw_circle(c, u * (0.75 - k * 0.17), Color(1.0, 0.85, 0.4, 0.14))
+	ci.draw_rect(Rect2(c + Vector2(-u * 0.08, -u * 0.46), Vector2(u * 0.16, u * 0.1)).abs(), Color("#3a2414"))
+	ci.draw_rect(Rect2(c + Vector2(-u * 0.3, -u * 0.36), Vector2(u * 0.6, u * 0.66)), Color("#3a2414"))
+	ci.draw_rect(Rect2(c + Vector2(-u * 0.22, -u * 0.28), Vector2(u * 0.44, u * 0.5)), Color("#ffc94a"))
+	ci.draw_rect(Rect2(c + Vector2(-u * 0.08, -u * 0.2), Vector2(u * 0.16, u * 0.34)), Color("#fff4c2"))
+	ci.draw_rect(Rect2(c + Vector2(-u * 0.36, u * 0.3), Vector2(u * 0.72, u * 0.1)), Color("#6e4529"))
 
 
 ## 方塊畫面上的位置（含動畫位移）
