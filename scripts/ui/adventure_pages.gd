@@ -466,7 +466,9 @@ func show_festival() -> void:
 	m._content.add_theme_constant_override("separation", 12)
 	m._header(tr("季節祭典"), m.show_main)
 	if f.is_empty():
-		m._content.add_child(Ui.label(tr("現在沒有祭典。每年有賞花祭、夏日祭、豐收祭、雪燈祭，各一週。"), 22, Ui.DIM))
+		var nl := Ui.label(tr("現在沒有祭典。每年有賞花祭、夏日祭、豐收祭、雪燈祭，各一週。"), 22, Ui.DIM)
+		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		m._content.add_child(nl)
 		return
 	var st := Festivals.state(SaveData.store, f)
 	SaveData.save_data()

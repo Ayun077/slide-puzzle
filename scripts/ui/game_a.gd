@@ -454,7 +454,7 @@ func _refresh() -> void:
 		_hearts.text = tr("步數 %d / %d") % [pboard.taps, pboard.tap_limit]
 	else:
 		_hearts.text = "♥ ".repeat(maxi(0, board.hearts)).strip_edges() + ("  " if board.hearts < _max_hearts else "") + "♡ ".repeat(maxi(0, _max_hearts - board.hearts)).strip_edges()
-	_info.text = _info_text()
+	_set_info()
 	if is_daily:
 		_hearts.text += tr("　") + "●".repeat(_daily_left()) + "○".repeat(SaveData.DAILY_TRIES - _daily_left())
 	if _heart_px and not is_push:
@@ -504,7 +504,13 @@ func _refresh_info_only() -> void:
 	var sec := _elapsed() / 1000
 	if sec != _last_sec:
 		_last_sec = sec
-		_info.text = _info_text()
+		_set_info()
+
+
+## 資訊列文字太長（字放大後、英文西文）就縮小字級，不被兩邊切掉（2026-11-25）
+func _set_info() -> void:
+	_info.text = _info_text()
+	Ui.fit_label(_info)
 
 
 func _item_count_text(item: String) -> String:
@@ -858,7 +864,7 @@ func _draw_fly() -> void:
 func _draw_buffer() -> void:
 	var ci := _buffer_ctrl
 	var hint := tr("暫存區　·　由左往右排，連續 3 個同色才消") if board.buffer_rule == "line" else (tr("暫存區　·　同色會自動排在一起，湊 3 個就消") if board.buffer_rule == "group" else tr("暫存區"))
-	ci.draw_string(Ui.font_at(ci, 22), Vector2(0, 22), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Ui.DIM)  # 像素模式小字用內文字型
+	ci.draw_string(Ui.font_at(ci, 22), Vector2(0, 22), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, Ui.body_fs(22), Ui.DIM)  # 像素模式小字用內文字型
 	var cap := board.capacity
 	for k in cap:
 		var r := _slot_rect(k)

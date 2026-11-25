@@ -355,6 +355,33 @@ static func slider_knob() -> ImageTexture:
 	return _knob
 
 
+## 剩餘次數的像素圓點（取代「●●○」字元：字元在不同字型裡大小、基線都不一樣，排起來不整齊）
+## 每顆 6×6 格（四角切掉），有剩是 col、用掉是淺色空心；回傳固定大小、不吃滑鼠的 Control
+static func pips(left: int, total: int, col: Color, u: int = U) -> Control:
+	var c := Control.new()
+	var cell := 6 * u
+	var gap := 2 * u
+	c.custom_minimum_size = Vector2(total * cell + maxi(0, total - 1) * gap, cell)
+	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.draw.connect(func():
+		var y0 := int((c.size.y - cell) / 2.0)
+		for k in total:
+			var x0 := k * (cell + gap)
+			var fill: Color = col if k < left else Color("#efe3cc")
+			for py in 6:
+				for px in 6:
+					var corner := (px == 0 or px == 5) and (py == 0 or py == 5)
+					if corner:
+						continue
+					var edge := px == 0 or px == 5 or py == 0 or py == 5
+					var ccol: Color = INK if edge else fill
+					if not edge and k < left and px == 1 and py == 1:
+						ccol = fill.lightened(0.45)  # 左上一點亮光
+					c.draw_rect(Rect2(x0 + px * u, y0 + py * u, u, u), ccol))
+	return c
+
+
 ## 把按鈕換成像素實體按鍵（按下時整塊往下沉、厚邊不見）
 static func key(b: Button, face: Color, kind: String = "paper") -> void:
 	var d := 2

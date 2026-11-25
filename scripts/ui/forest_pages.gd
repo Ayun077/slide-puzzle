@@ -205,7 +205,7 @@ func _fit_now(b: Button) -> void:
 	while fs > 14 and Ui.font_at(b, fs).get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
 		fs -= 2
 	if fs != b.get_theme_font_size("font_size"):
-		b.add_theme_font_size_override("font_size", fs)
+		Ui.set_fit_fs(b, fs)
 
 
 # ---------- 訪客委託 ----------
@@ -345,6 +345,7 @@ func show_mailbox() -> void:
 		tv.add_child(n)
 		var pv := Ui.label(tr(Visitors.letter_text(l)), 18, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
 		pv.clip_text = true
+		pv.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		pv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tv.add_child(pv)
 		h.add_child(tv)

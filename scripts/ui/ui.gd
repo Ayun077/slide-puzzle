@@ -125,6 +125,8 @@ static func install_text_fonts(tree: SceneTree) -> void:
 	tree.node_added.connect(func(n: Node):
 		if n is Label or n is Button or n is LineEdit or n is RichTextLabel:
 			var c: Control = n
+			c.theme_changed.connect(_bump_text.bind(c))
+			_bump_text.call_deferred(c)
 			c.theme_changed.connect(_pick_text_font.bind(c))
 			_pick_text_font.call_deferred(c)
 		if n is Button or n is PanelContainer or n is Panel or n is Label:
@@ -203,12 +205,59 @@ static func pixel_box(sb: StyleBoxFlat, depth: int, pressed: bool) -> StyleBox:
 	return px
 
 
+## 像素模式的小字放大（2026-11-25 開發者：「整體遊戲文字不夠易讀，可能要再大一些」）：
+## 各頁面寫的字級小於 PIXEL_MIN（內文字型那些）一律加 TEXT_BUMP。不用一頁頁改：元件加進畫面樹、或字級被改時自動加。
+## meta：_fs_base = 頁面原本寫的字級（決定用內文字型還是像素字），_fs_set = 我們（或自動縮字）最後設定的字級，避免重複加
+const TEXT_BUMP := 3
+
+
+static func _bump_text(c: Control) -> void:
+	if not is_instance_valid(c) or not c.is_inside_tree():
+		return
+	var key := "normal_font_size" if c is RichTextLabel else "font_size"
+	var cur := c.get_theme_font_size(key)
+	if c.has_meta("_fs_set") and int(c.get_meta("_fs_set")) == cur:
+		return
+	c.set_meta("_fs_base", cur)
+	var want := cur + TEXT_BUMP if cur < PIXEL_MIN else cur
+	c.set_meta("_fs_set", want)
+	if want != cur:
+		c.add_theme_font_size_override(key, want)
+		if c is RichTextLabel:
+			for k in ["bold_font_size", "italics_font_size", "bold_italics_font_size", "mono_font_size"]:
+				c.add_theme_font_size_override(k, want)
+
+
+## 自動縮字（文字放不下時縮小）用這個設字級：標記成「已經是最後字級」，小字放大不會再加一次
+static func set_fit_fs(c: Control, fs: int) -> void:
+	c.set_meta("_fs_set", fs)
+	c.add_theme_font_size_override("font_size", fs)
+
+
+## 單行標籤放不下時縮小字級（最小 min_fs），放得下時回到原本（放大後）的字級。文字常變的資訊列用
+static func fit_label(l: Label, min_fs: int = 14) -> void:
+	if l.size.x < 1.0:
+		return
+	if not l.has_meta("_fs_base"):
+		l.set_meta("_fs_base", l.get_theme_font_size("font_size"))
+	var fs := body_fs(int(l.get_meta("_fs_base")))
+	while fs > min_fs and font_at(l, fs).get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > l.size.x - 4.0:
+		fs -= 1
+	if fs != l.get_theme_font_size("font_size"):
+		set_fit_fs(l, fs)
+
+
+## 自己畫字（draw_string）時的字級：像素模式下小字一樣放大
+static func body_fs(fs: int) -> int:
+	return fs + TEXT_BUMP if _tree_hooked and fs < PIXEL_MIN else fs
+
+
 static func _pick_text_font(c: Control) -> void:
 	if not is_instance_valid(c) or not c.is_inside_tree():
 		return
 	var rich := c is RichTextLabel
 	var size_key := "normal_font_size" if rich else "font_size"
-	var small := c.get_theme_font_size(size_key) < PIXEL_MIN
+	var small := int(c.get_meta("_fs_base", c.get_theme_font_size(size_key))) < PIXEL_MIN
 	var keys: Array = ["normal_font", "bold_font"] if rich else ["font"]
 	# 用 meta 記住「這個覆寫是我們加的」：換語言後 body_font() 是新的字型物件，舊的覆寫也要換掉
 	# （2026-11-25 修：原本比對 == body_font()，換語言後認不出舊覆寫，小字一直留著前一個語言的字型）
@@ -226,7 +275,9 @@ static func _pick_text_font(c: Control) -> void:
 
 ## 這個字級實際會用的字型：像素模式下小於 PIXEL_MIN 會換成內文字型（比像素字寬），量文字寬度要用這個
 static func font_at(c: Control, fs: int) -> Font:
-	if _tree_hooked and not (c.has_theme_font_override("font") and not c.get_meta("_body_font", false)):
+	if _tree_hooked and c.get_meta("_body_font", false):
+		return body_font()  # 小字放大後字級可能 ≥ PIXEL_MIN，但仍是內文字型
+	if _tree_hooked and not c.has_theme_font_override("font"):
 		return body_font() if fs < PIXEL_MIN else font()
 	return c.get_theme_font("font")
 
@@ -386,7 +437,7 @@ static func center_group(box: Control, row: HBoxContainer, text_col: VBoxContain
 			text_w = _group_text_width(text_col, shrink)
 		for l in text_col.get_children():
 			if l is Label:
-				l.add_theme_font_size_override("font_size", int(l.get_meta("base_fs")) - shrink)
+				set_fit_fs(l, int(l.get_meta("base_fs")) - shrink)
 		var fits := others + text_w <= room
 		text_col.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if fits else Control.SIZE_EXPAND_FILL
 		text_col.custom_minimum_size.x = text_w if fits else 0.0  # 有些標籤設了省略號，最小寬度是 0，要明確給寬度

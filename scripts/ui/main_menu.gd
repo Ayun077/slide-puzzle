@@ -1206,15 +1206,29 @@ func _daily_card(bg: Color = Color("#fff3dc"), edge: Color = Ui.ACCENT) -> Contr
 		[(tr("連續 %d 天") % streak) if streak > 0 else tr("連續完成 7 天送道具"), 22, Ui.DIM],
 	]
 	if PixelUi.on():
-		# 像素介面：拿掉口號，只留標題、分數、剩幾次、連續天數
-		lines = [[lines[0][0], 36, Ui.TEXT]]
-		lines.append([tr("今日規則：%s") % tr(String(Daily.rule_of(Dates.today_utc())["name"])), 22, Ui.ACCENT])
-		# 最多 4 行（含標題），不然會超出方塊（2026-11-25 完成後跑版）
+		# 像素介面（2026-11-25 開發者：「每日挑戰介面不夠整齊」）：
+		# 第一行「標題＋剩餘次數圓點」，下面兩行同字級、左邊對齊；剩幾次改畫像素圓點，不用 ●○ 字元
+		v.add_theme_constant_override("separation", 6)
+		var top := HBoxContainer.new()
+		top.add_theme_constant_override("separation", 14)
+		top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var tl := Ui.label(lines[0][0], 36, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+		tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		top.add_child(tl)
+		top.add_child(PixelUi.pips(left, SaveData.DAILY_TRIES, Ui.ACCENT))
+		v.add_child(top)
+		var rule_l := Ui.label(tr("今日規則：%s") % tr(String(Daily.rule_of(today)["name"])), 22, Ui.ACCENT, HORIZONTAL_ALIGNMENT_LEFT)
+		var sub_l: Label
 		if not rec.is_empty():
-			lines.append([tr("今天 %s 分・連續 %d 天") % [_comma(int(rec["score"])), maxi(1, streak)], 22, Ui.GOOD])
+			sub_l = Ui.label(tr("今天 %s 分・連續 %d 天") % [_comma(int(rec["score"])), maxi(1, streak)], 22, Ui.GOOD, HORIZONTAL_ALIGNMENT_LEFT)
 		else:
-			lines.append([tr("完成送今日好運：探險 +1、釣魚 +2"), 20, Ui.GOOD])
-			lines.append([tr("今天剩 ") + "●".repeat(left) + "○".repeat(SaveData.DAILY_TRIES - left), 22, Ui.ACCENT])
+			sub_l = Ui.label(tr("完成送今日好運：探險 +1、釣魚 +2"), 22, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
+		for l: Label in [rule_l, sub_l]:
+			l.clip_text = true
+			l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			v.add_child(l)
+		Ui.center_group(btn, row, v)
+		return btn
 	for ln in lines:
 		var l := Ui.label(ln[0], ln[1] if ln[1] > 30 else 20, ln[2], HORIZONTAL_ALIGNMENT_LEFT)
 		l.clip_text = true
