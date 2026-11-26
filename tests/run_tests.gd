@@ -80,6 +80,7 @@ func _init() -> void:
 	_run("開場故事、解鎖新功能引導：每個功能都有說明、文字都有翻譯", _test_story_unlock_guide)
 	_run("畫面比例：手機直式延伸、電腦寬視窗維持直式", _test_aspect)
 	_run("音樂檔大小：全部 OGG、合計 30 MB 以下（網頁版載入速度）", _test_music_size)
+	_run("第 1 關新手引導：前三下同色、第三下就消除，照提示一定過關", _test_ftue_plan)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
@@ -2444,6 +2445,29 @@ func _test_story_unlock_guide() -> void:
 
 
 ## 2026-11-26：放上 itch.io 前，電腦瀏覽器的寬視窗維持直式比例
+## 2026-11-27：第 1 關引導原本照內建解先點兩塊棕色，前兩下看不到消除
+func _test_ftue_plan() -> void:
+	var FP = load("res://scripts/core/ftue_plan.gd")
+	var lv := LevelLib.load_level("a", 1)
+	var order: Array = FP.teach_order(lv)
+	var bd := ABoard.new()
+	bd.load_level(lv)
+	check(order.size() == bd.block_count(), "教學順序涵蓋全部方塊（%d 塊）" % bd.block_count())
+	var c0 := bd.current_color(int(order[0]))
+	var all_free := true
+	for k in 3:
+		all_free = all_free and bd.can_exit(int(order[k])) and bd.current_color(int(order[k])) == c0
+	check(all_free, "前三下是一開始就能滑出的同色方塊")
+	for k in 3:
+		bd.tap(int(order[k]))
+	check(bd.buffer.is_empty() and bd.remaining() == bd.block_count() - 3, "第三下就消除（暫存區清空）")
+	var sv := ASolver.new()
+	sv.setup(lv)
+	check(sv.replay_ok(order), "照教學順序一路點下去會過關、暫存區消光")
+	var again: Array = FP.teach_order(lv)
+	check(again == order, "教學順序每次都一樣")
+
+
 ## 2026-11-26：音樂原本佔網頁版包體八成以上（53 MB），壓成約 64 kbps OGG
 func _test_music_size() -> void:
 	var total := 0

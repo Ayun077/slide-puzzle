@@ -90,6 +90,7 @@ var _slot := SLOT_MAX
 var _goal_ctrl: Control  # 過關目標小卡（右上角，愛心那一排）
 var _warn_t := 0.0       # 暫存區剩最後 1 格時的脈動計時
 var _ftue_step := -1     # 第 1 關新手引導步驟（-1 = 未啟用）
+var _ftue_order: Array = []  # 引導提示的順序：前三下先湊同色消除（scripts/core/ftue_plan.gd，2026-11-27）
 var _ending := false     # 防止完圖定格期間重複觸發結算
 
 
@@ -450,7 +451,8 @@ func start() -> void:
 	_boss_hp = -1
 	if proto == "a" and level_no == 1 and not is_custom and not is_daily and not is_tower and not is_night and not is_fest and not is_endless and not "ftue_l1" in SaveData.store.data["seen_intro"] and level.has("solution") and (level["solution"] as Array).size() >= 3:
 		_ftue_step = 0
-		view.hint_block = int(level["solution"][0])
+		_ftue_order = load("res://scripts/core/ftue_plan.gd").teach_order(level)
+		view.hint_block = int(_ftue_order[0])
 		view.hint_pulse = true
 		_ftue_say(tr("試著點發光的方塊，讓它沿箭頭滑出！"))
 	_refresh()
@@ -1209,8 +1211,7 @@ func _advance_ftue(cleared: bool) -> void:
 		Ui.toast(self, tr("太棒了！把剩下的方塊都拆完吧"), 2.0)
 		return
 	_ftue_step += 1
-	var sol: Array = level.get("solution", [])
-	for b in sol:
+	for b in _ftue_order:
 		if board.is_alive(int(b)):
 			view.hint_block = int(b)
 			break
