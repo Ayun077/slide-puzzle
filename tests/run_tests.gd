@@ -78,6 +78,7 @@ func _init() -> void:
 	_run("體驗優化：漸進解鎖、通知紅點、色弱設定", _test_ux_1126)
 	_run("字型：程式與翻譯用到的字都有收錄（網頁版沒有系統字型可以補）", _test_font_coverage)
 	_run("開場故事、解鎖新功能引導：每個功能都有說明、文字都有翻譯", _test_story_unlock_guide)
+	_run("畫面比例：手機直式延伸、電腦寬視窗維持直式", _test_aspect)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
@@ -2413,3 +2414,13 @@ func _test_story_unlock_guide() -> void:
 			if not d.has(s):
 				miss.append(s.left(12))
 		check(miss.is_empty(), "%s 翻譯齊全（缺：%s）" % [lang, ", ".join(miss)])
+
+
+## 2026-11-26：放上 itch.io 前，電腦瀏覽器的寬視窗維持直式比例
+func _test_aspect() -> void:
+	var U = load("res://scripts/core/screen_fit.gd")
+	check(not U.wide_window(Vector2(1080, 2400)), "手機直式（1080×2400）照舊延伸")
+	check(not U.wide_window(Vector2(450, 800)), "itch.io 嵌入框（450×800）照舊延伸")
+	check(not U.wide_window(Vector2(1100, 1280)), "寬一點的直式（平板 1100×1280）照舊延伸")
+	check(U.wide_window(Vector2(1920, 1080)), "電腦全螢幕（1920×1080）維持直式、左右留邊")
+	check(U.wide_window(Vector2(1024, 768)), "橫放平板（1024×768）維持直式")

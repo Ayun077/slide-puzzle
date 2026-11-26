@@ -120,6 +120,25 @@ static func body_font() -> Font:
 	return _body_font
 
 
+## 畫面比例：寬視窗（電腦瀏覽器等）維持直式、左右留木頭色的邊，規則在 scripts/core/screen_fit.gd
+const LETTERBOX := Color("#3a2a1c")
+static var _aspect_hooked := false
+
+
+static func install_aspect(tree: SceneTree) -> void:
+	if _aspect_hooked:
+		return
+	_aspect_hooked = true
+	var root := tree.root
+	var fit := func() -> void:
+		var keep: bool = load("res://scripts/core/screen_fit.gd").wide_window(Vector2(root.size))
+		root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP if keep else Window.CONTENT_SCALE_ASPECT_EXPAND
+		if keep:
+			RenderingServer.set_default_clear_color(LETTERBOX)
+	root.size_changed.connect(fit)
+	fit.call()
+
+
 ## 像素模式：之後加進畫面樹的文字元件，依字級自動選像素字或內文字型（字級之後改了也會跟著換）
 static func install_text_fonts(tree: SceneTree) -> void:
 	if _tree_hooked or not load("res://scripts/ui/pixel_person.gd").enabled:
