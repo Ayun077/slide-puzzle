@@ -88,8 +88,6 @@ var _vp := Vector2(720, 1280)
 var _top := 0.0
 var _slot := SLOT_MAX
 var _goal_ctrl: Control  # 過關目標小卡（右上角，愛心那一排）
-var _combo := 0          # 主線／其他模式連續消除計數
-var _since_clear := 0
 var _warn_t := 0.0       # 暫存區剩最後 1 格時的脈動計時
 var _ftue_step := -1     # 第 1 關新手引導步驟（-1 = 未啟用）
 var _ending := false     # 防止完圖定格期間重複觸發結算
@@ -370,8 +368,6 @@ func _on_attempt_reward() -> void:
 func start() -> void:
 	Sfx.reset_climb()
 	_items_used = 0
-	_combo = 0
-	_since_clear = 0
 	_warn_t = 0.0
 	_ftue_step = -1
 	_ending = false
@@ -804,8 +800,6 @@ func _on_tap(i: int) -> void:
 			await _anim_shake(i)
 		"bump":
 			Sfx.play("bump")
-			_combo = 0
-			_since_clear = 0
 			if _slingshot:
 				_slingshot = false
 				board.hearts += 1
@@ -828,17 +822,7 @@ func _on_tap(i: int) -> void:
 				board.hearts += 1
 				Ui.toast(self, tr("蜂蜜罐：愛心 +1"), 1.0)
 			var any_clear := bool(res["cleared"]) or bool(res.get("pair", {}).get("cleared", false))
-			if not is_endless:
-				if any_clear:
-					_combo += 1
-					_since_clear = 0
-					if _combo >= 2:
-						_pop(tr("連擊 ×%d！") % _combo, Color("#ffd24a"))
-						Sfx.play("star", 1.0 + 0.08 * mini(_combo, 6))
-				elif not bool(res.get("rainbow", false)):
-					_since_clear += 1
-					if _since_clear >= 3:
-						_combo = 0
+			# 2026-11-26 開發者：取消連擊的大字與音效（主線與無限模式都不顯示；無限模式的連擊計分照舊）
 			if _ftue_step >= 0:
 				_advance_ftue(any_clear)
 			if is_endless:
@@ -852,13 +836,10 @@ func _on_tap(i: int) -> void:
 					Ui.toast(self, tr("清空盤面！+50 分"), 1.4)
 				if int(res.get("unstuck", -1)) >= 0:
 					Ui.toast(self, tr("沒有路可走了，最上面的方塊轉成朝上"), 1.6)
-				# 2026-11-25：連擊、狂熱、拆炸彈、波次都跳出大字
+				# 2026-11-25：狂熱、拆炸彈、波次跳出大字（連擊的大字與音效 2026-11-26 取消）
 				if bool(res.get("fever", false)):
 					_pop(tr("狂熱時間！%d 步不掉新排、分數 ×2") % EndlessBoard.FEVER_LEN, Color("#ff7a59"))
 					Sfx.play("star")
-				elif int(res.get("combo", 0)) >= 2:
-					_pop(tr("連擊 ×%d！") % int(res["combo"]), Color("#ffd24a"))
-					Sfx.play("star", 1.0 + 0.08 * mini(int(res["combo"]), 6))
 				if bool(res.get("defused", false)):
 					_pop(tr("拆掉炸彈 +%d") % EndlessBoard.DEFUSE_BONUS, Color("#9ad16b"))
 				if bool(res.get("fever_end", false)):
@@ -947,8 +928,6 @@ func _do_undo() -> void:
 		_refresh()
 		return
 	board.undo()
-	_combo = 0
-	_since_clear = 0
 	_items_used += 1
 	_close_overlay()
 	view.hint_block = -1
