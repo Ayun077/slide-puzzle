@@ -931,6 +931,7 @@ var _on_daily_page := false
 
 func show_daily() -> void:
 	_clear()
+	(func(): Ui.wrap_long(_content, 560)).call_deferred()  # 外文長句換行，不撐寬整頁（2026-11-26）
 	_content.add_theme_constant_override("separation", 18)
 	_header(tr("每日挑戰"), show_main)
 	var today := Dates.today_utc()
@@ -1977,6 +1978,7 @@ const ITEM_NAMES := {"undo": "撤銷", "hint": "提示", "slot": "暫存 +1"}
 
 func show_gallery() -> void:
 	_clear()
+	(func(): Ui.wrap_long(_content, 180)).call_deferred()  # 系列獎勵、領取按鈕的外文較長：換行（2026-11-26）
 	var top := HBoxContainer.new()
 	var back := Ui.button(tr("‹ 返回"), Vector2(150, 76))
 	back.pressed.connect(show_main)

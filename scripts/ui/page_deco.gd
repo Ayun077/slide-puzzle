@@ -33,12 +33,15 @@ static func banner(title: String, icon: String = "", sub: String = "") -> Contro
 	if icon != "":
 		h.add_child(_icon(icon, 44))
 	var t := Ui.label(title, 28, PixelUi.CREAM, HORIZONTAL_ALIGNMENT_LEFT)
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL if sub == "" else Control.SIZE_FILL
 	PixelUi.style_label(t, true)
 	h.add_child(t)
 	if sub != "":
+		# 說明小字可換行、占滿剩下的寬度：英文、日文、西文說明比較長，不換行會把整頁撐寬（2026-11-26）
 		var s := Ui.label(sub, 19, PixelUi.CREAM, HORIZONTAL_ALIGNMENT_RIGHT)
 		PixelUi.style_label(s, true, true)
+		s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(s)
 	return p

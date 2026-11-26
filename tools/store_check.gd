@@ -1,0 +1,254 @@
+extends Node
+## 介面多語言檢查（2026-11-26）：每種語言 × 商店每個分類截圖，找出超出畫面寬度的元件，並量各分類的每幀時間。
+##   godot --path . -- --tool=store_check --pixel [--out=<資料夾>] [--langs=en,es]
+## 加 --pages：改成檢查主選單其他各頁（主頁、小屋、設定、圖鑑、通行證、探險…）
+## 截圖預設存到 docs/screenshots/store_check/，加 --out= 可改到別的資料夾。
+
+const StorePage = preload("res://scripts/ui/store_page.gd")
+const W := 720
+
+var _sv: SubViewport
+var _out := "res://docs/screenshots/store_check/"
+var _issues := 0
+
+
+func _ready() -> void:
+	SaveData.enabled = false
+	AdManager.instant = true
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)  # 量每幀時間不要被垂直同步鎖在 16.7 ms
+	Engine.max_fps = 0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--out="):
+			_out = a.substr(6).trim_suffix("/") + "/"
+	DirAccess.make_dir_recursive_absolute(_out if _out.begins_with("res://") == false else ProjectSettings.globalize_path(_out))
+	var langs: Array = I18n.LANGS
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--langs="):
+			langs = Array(a.substr(8).split(","))
+	var pages := "--pages" in OS.get_cmdline_user_args()
+	for lang in langs:
+		I18n.set_language(String(lang), false)
+		if pages:
+			for pg in PAGES:
+				await _check_page(String(lang), String(pg))
+			continue
+		for t in StorePage.TABS:
+			await _check_tab(String(lang), String(t[0]))
+	print("介面檢查完成：問題 %d 個" % _issues)
+	get_tree().quit(0)
+
+
+const PAGES := ["main", "cabin", "settings", "credits", "daily", "map", "gallery", "custom", "records",
+	"visitor", "mailbox", "pass", "music", "character", "album", "expedition", "endless", "festival", "bag"]
+
+
+func _open(menu: Node, pg: String) -> void:
+	match pg:
+		"main": menu.show_main()
+		"cabin": menu.show_cabin()
+		"settings": menu.show_settings()
+		"credits": menu.show_credits()
+		"daily": menu.show_daily()
+		"map": menu.show_map("a")
+		"gallery": menu.show_gallery()
+		"custom": menu.show_custom()
+		"records": menu.show_leaderboard("daily")
+		"visitor", "mailbox", "pass", "music", "character", "album":
+			menu.forest.call("show_" + pg)
+		_:
+			menu.adventure.call("show_" + pg)
+
+
+func _check_page(lang: String, pg: String) -> void:
+	if _sv:
+		_sv.queue_free()
+		await get_tree().process_frame
+	_sv = SubViewport.new()
+	_sv.size = Vector2i(W, 1280)
+	_sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(_sv)
+	var menu: Node = load("res://scenes/main_menu.tscn").instantiate()
+	_sv.add_child(menu)
+	await _frames(4)
+	_open(menu, pg)
+	await _frames(15)
+	var where := "%s/%s" % [lang, pg]
+	var offenders: Array = []
+	_find_over(menu, offenders)
+	if not offenders.is_empty():
+		var cands: Array = []
+		_collect(menu, cands)
+		cands.sort_custom(func(a, b): return a[0] > b[0])
+		var top := []
+		for k in mini(3, cands.size()):
+			top.append("%s %d「%s」" % [cands[k][1], int(cands[k][0]), String(cands[k][2]).left(30)])
+		_issues += 1
+		print("  ✗ [%s] %d 個元件超出右緣（最多 %d px）；最寬的文字：%s" % [where, offenders.size(), int(offenders.max()), " | ".join(top)])
+	_scan_buttons(menu, where)
+	await RenderingServer.frame_post_draw
+	_sv.get_texture().get_image().save_png(_path("%s_%s.png" % [lang, pg]))
+
+
+func _find_over(n: Node, out: Array) -> void:
+	if n is Control and (n as Control).is_visible_in_tree():
+		var c := n as Control
+		var xf := c.get_global_transform_with_canvas()
+		var r := xf * Rect2(Vector2.ZERO, c.size)
+		var clipped := false
+		var par := c.get_parent()
+		while par is Control:
+			if (par as Control).clip_contents or par is ScrollContainer:
+				clipped = (par as Control).get_global_rect().end.x <= W + 1.0
+				if clipped:
+					break
+			par = par.get_parent()
+		if r.end.x > W + 1.0 and r.size.x > 0.0 and not clipped and (c is Label or c is Button):
+			out.append(r.end.x - W)
+	for ch in n.get_children():
+		_find_over(ch, out)
+
+
+func _check_tab(lang: String, tab: String) -> void:
+	if _sv:
+		_sv.queue_free()
+		await get_tree().process_frame
+	_sv = SubViewport.new()
+	_sv.size = Vector2i(W, 1280)
+	_sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(_sv)
+	var menu: Node = load("res://scenes/main_menu.tscn").instantiate()
+	_sv.add_child(menu)
+	await _frames(4)
+	StorePage.tab = tab
+	menu.show_store()
+	await _frames(12)
+	# 量每幀時間（不含第一次建立畫面）
+	# 一邊慢慢往下捲一邊量（手機上卡頓是捲動時感覺到的）
+	var sc0 := _find_scroll(menu)
+	var worst := 0.0
+	var t0 := Time.get_ticks_usec()
+	for k in 60:
+		if sc0:
+			sc0.scroll_vertical += 20
+		var f0 := Time.get_ticks_usec()
+		await get_tree().process_frame
+		var dt := float(Time.get_ticks_usec() - f0) / 1000.0
+		worst = maxf(worst, dt)
+	var ms := float(Time.get_ticks_usec() - t0) / 60000.0
+	if sc0:
+		sc0.scroll_vertical = 0
+		await _frames(3)
+	print("[%s/%s] 平均每幀 %.2f ms（最慢 %.1f ms）" % [lang, tab, ms, worst])
+	_summary(menu, "%s/%s" % [lang, tab])
+	await RenderingServer.frame_post_draw
+	_sv.get_texture().get_image().save_png(_path("%s_%s.png" % [lang, tab]))
+	# 捲到底再拍一張
+	var sc := _find_scroll(menu)
+	if sc and sc.get_v_scroll_bar().max_value > sc.size.y + 10:
+		sc.scroll_vertical = int(sc.get_v_scroll_bar().max_value)
+		await _frames(4)
+		await RenderingServer.frame_post_draw
+		_sv.get_texture().get_image().save_png(_path("%s_%s_end.png" % [lang, tab]))
+
+
+func _path(name: String) -> String:
+	return ProjectSettings.globalize_path(_out + name) if _out.begins_with("res://") else _out + name
+
+
+## 每個分類只回報：頁面是否被撐寬＋最寬的「不能折行」元件（撐寬的元兇），以及按鈕字比按鈕寬的情況
+func _summary(menu: Node, where: String) -> void:
+	var sc := _find_scroll(menu)
+	var over := 0
+	if sc:
+		over = int(sc.get_global_rect().end.x - W)
+	var cands: Array = []
+	_collect(menu, cands)
+	cands.sort_custom(func(a, b): return a[0] > b[0])
+	if over > 1:
+		_issues += 1
+		var top := []
+		for k in mini(4, cands.size()):
+			top.append("%s %d「%s」" % [cands[k][1], int(cands[k][0]), String(cands[k][2]).left(30)])
+		print("  ✗ [%s] 頁面被撐寬 %d px；最寬的元件：%s" % [where, over, " | ".join(top)])
+	_scan_buttons(menu, where)
+
+
+func _collect(n: Node, out: Array) -> void:
+	if n is Control and (n as Control).is_visible_in_tree():
+		var c := n as Control
+		var txt := ""
+		var wrap := false
+		if c is Label:
+			txt = (c as Label).text
+			wrap = (c as Label).autowrap_mode != TextServer.AUTOWRAP_OFF
+		elif c is Button:
+			txt = (c as Button).text
+		if txt != "" and not wrap:
+			out.append([c.get_combined_minimum_size().x, c.get_class(), txt.replace("
+", "⏎")])
+	for ch in n.get_children():
+		_collect(ch, out)
+
+
+func _scan_buttons(n: Node, where: String) -> void:
+	if n is Button and (n as Control).is_visible_in_tree() and (n as Button).text != "" and not (n as Button).clip_text and (n as Button).autowrap_mode == TextServer.AUTOWRAP_OFF:
+		var b := n as Button
+		var tw := b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x
+		if tw > b.size.x - 4.0 and not "
+" in b.text:
+			_report(where, b, "按鈕文字比按鈕寬（字 %d / 鈕 %d）" % [int(tw), int(b.size.x)])
+	for ch in n.get_children():
+		_scan_buttons(ch, where)
+
+
+## 找出超出畫面右緣、或文字被擠到放不下的元件
+func _scan(n: Node, where: String) -> void:
+	if n is Control and (n as Control).is_visible_in_tree():
+		var c := n as Control
+		var r := c.get_global_rect()
+		if r.end.x > W + 1.0 and r.size.x > 0.0:
+			_report(where, c, "超出右緣 %d px（寬 %d）" % [int(r.end.x - W), int(r.size.x)])
+		if c is Button and (c as Button).text != "" and (c as Button).clip_text == false:
+			var b := c as Button
+			var f := b.get_theme_font("font")
+			var fs := b.get_theme_font_size("font_size")
+			var tw := f.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			if tw > b.size.x - 4.0 and not "\n" in b.text:
+				_report(where, c, "按鈕文字比按鈕寬（字 %d / 鈕 %d）" % [int(tw), int(b.size.x)])
+		if c is Label and (c as Label).autowrap_mode == TextServer.AUTOWRAP_OFF and (c as Label).text != "" and not (c as Label).clip_text:
+			var l := c as Label
+			var f2 := l.get_theme_font("font")
+			var fs2 := l.get_theme_font_size("font_size")
+			var lines := l.text.split("\n")
+			var tw2 := 0.0
+			for ln in lines:
+				tw2 = maxf(tw2, f2.get_string_size(ln, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x)
+			if tw2 > l.size.x + 2.0 and l.size.x > 0.0:
+				_report(where, c, "文字放不下（字 %d / 框 %d）" % [int(tw2), int(l.size.x)])
+	for ch in n.get_children():
+		_scan(ch, where)
+
+
+func _report(where: String, c: Control, msg: String) -> void:
+	_issues += 1
+	var txt := ""
+	if c is Button:
+		txt = (c as Button).text
+	elif c is Label:
+		txt = (c as Label).text
+	print("  ✗ [%s] %s %s「%s」" % [where, c.get_class(), msg, txt.replace("\n", "⏎").left(40)])
+
+
+func _find_scroll(n: Node) -> ScrollContainer:
+	if n is ScrollContainer:
+		return n
+	for ch in n.get_children():
+		var s := _find_scroll(ch)
+		if s:
+			return s
+	return null
+
+
+func _frames(n: int) -> void:
+	for k in n:
+		await get_tree().process_frame

@@ -282,6 +282,39 @@ static func _fit_button_now(b: Button, min_fs: int) -> void:
 		set_fit_fs(b, fs)
 
 
+## 整頁檢查：沒設換行、但文字比 max_w 寬的標籤和按鈕改成自動換行（在橫排裡的順便撐滿剩下的寬度），
+## 英文、日文、西文比中文長很多，不換行會把整頁撐寬（2026-11-26 每日挑戰、圖鑑頁破圖）。頁面建好後呼叫
+static func wrap_long(n: Node, max_w: float) -> void:
+	if not is_instance_valid(n) or n.is_queued_for_deletion():
+		return
+	var txt := ""
+	var can := false
+	if n is Label:
+		var l := n as Label
+		can = l.autowrap_mode == TextServer.AUTOWRAP_OFF and not l.clip_text
+		txt = l.text
+	elif n is Button:
+		var b := n as Button
+		can = b.autowrap_mode == TextServer.AUTOWRAP_OFF and not b.clip_text
+		txt = b.text
+	if can and txt != "":
+		var c := n as Control
+		var fs := c.get_theme_font_size("font_size")
+		var f := font_at(c, fs)
+		var w := 0.0
+		for ln in txt.split("\n"):
+			w = maxf(w, f.get_string_size(ln, HORIZONTAL_ALIGNMENT_LEFT, -1, body_fs(fs)).x)
+		if w > max_w:
+			if c is Label:
+				(c as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			else:
+				(c as Button).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			if c.get_parent() is HBoxContainer:
+				c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for ch in n.get_children():
+		wrap_long(ch, max_w)
+
+
 ## 自己畫字（draw_string）時的字級：像素模式下小字一樣放大
 static func body_fs(fs: int) -> int:
 	return fs + TEXT_BUMP if _tree_hooked and fs < PIXEL_MIN else fs
@@ -296,16 +329,18 @@ static func _pick_text_font(c: Control) -> void:
 	var keys: Array = ["normal_font", "bold_font"] if rich else ["font"]
 	# 用 meta 記住「這個覆寫是我們加的」：換語言後 body_font() 是新的字型物件，舊的覆寫也要換掉
 	# （2026-11-25 修：原本比對 == body_font()，換語言後認不出舊覆寫，小字一直留著前一個語言的字型）
+	# 先設好 meta 再改覆寫：改覆寫會觸發 theme_changed 又呼叫回這裡，meta 晚設會無限遞迴
+	# （2026-11-26 修：英文商店「小屋」分頁堆疊溢位、捲動卡頓）
 	var mine: bool = c.get_meta("_body_font", false)
 	if small and (mine or not c.has_theme_font_override(keys[0])):
+		c.set_meta("_body_font", true)
 		for k in keys:
 			if not c.has_theme_font_override(k) or c.get_theme_font(k) != body_font():
 				c.add_theme_font_override(k, body_font())
-		c.set_meta("_body_font", true)
 	elif mine:
+		c.set_meta("_body_font", false)
 		for k in keys:
 			c.remove_theme_font_override(k)
-		c.set_meta("_body_font", false)
 
 
 ## 這個字級實際會用的字型：像素模式下小於 PIXEL_MIN 會換成內文字型（比像素字寬），量文字寬度要用這個

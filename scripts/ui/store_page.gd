@@ -174,6 +174,8 @@ func _section(title: String, sub: String = "") -> void:
 	h.add_child(Ui.label(title, 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
 	if sub != "":
 		var s := Ui.label(sub, 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
+		s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # 外文說明較長：換行，不撐寬整頁
+		s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		s.size_flags_vertical = Control.SIZE_SHRINK_END
 		h.add_child(s)
 	_list.add_child(h)
@@ -299,6 +301,7 @@ func _tag(text: String, col: Color) -> Control:
 
 func _gold_item_card(p: Dictionary) -> Control:
 	var c := _card()
+	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL  # 三張卡平分寬度
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
 	c.add_child(v)
@@ -310,6 +313,7 @@ func _gold_item_card(p: Dictionary) -> Control:
 	var price := int(p["price_gold"])
 	var b := Ui.button("%d %s" % [price, tr("金幣")], Vector2(0, 60), Ui.PALETTE[2] if SaveData.store.gold() >= price else Ui.PANEL)
 	b.add_theme_font_size_override("font_size", 20)
+	Ui.fit_button(b, 13)  # 西文「240 monedas」三張並排會擠：縮字，不撐寬整頁
 	b.pressed.connect(_buy_gold_item.bind(String(p["id"])))
 	v.add_child(b)
 	return c
@@ -425,6 +429,7 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 		prev.owned = ["tent", "campfire", "fence"]
 		prev.custom_minimum_size = Vector2(230, 140)
 		prev.clip_contents = true
+		prev.anim_fps = 15.0  # 小預覽動畫每秒 15 張就夠，省下手機效能
 		frame.add_child(prev)
 	elif kind in ["pet", "expansion"]:
 		var prev: Control = CabinView.new()
@@ -437,6 +442,7 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 				prev.owned.append(it["id"])
 		prev.custom_minimum_size = Vector2(230, 140)
 		prev.clip_contents = true
+		prev.anim_fps = 15.0  # 小預覽動畫每秒 15 張就夠，省下手機效能
 		frame.add_child(prev)
 	elif kind == "frame":
 		var APictures = load("res://scripts/proto_a/a_pictures.gd")

@@ -43,6 +43,9 @@ var walk_from := 0.06            # 人物走動的範圍（畫面寬度比例）
 var walk_to := 0.94
 var person_scale := 1.4          # 人物大小（2026-11-23 開發者覺得太小，0.9 → 1.4；人物頁再放大）
 var _t := 0.0
+## 動畫更新頻率（每秒幾次重畫）：0 = 每幀。商店等清單裡的小預覽設低一點，十幾張同時在動會卡（2026-11-26）
+var anim_fps := 0.0
+var _since_draw := 0.0
 var _ptex: ImageTexture      # 像素模式：屋外背景（快取，主題／季節／天氣／家具／大小變了才重畫）
 var _pkey := ""
 var _panch := {}
@@ -62,12 +65,13 @@ static var _layer_cache := {}
 var _atex: ImageTexture      # 像素模式：擴建空間／章節風景（快取）
 var _akey := ""
 var _aanch := {}
-## 2026-11-25：像素背景也在所有 CabinView 之間共用（換頁再回來不用重畫；一張要畫一兩秒會卡頓）。最多留 16 張
+## 2026-11-25：像素背景也在所有 CabinView 之間共用（換頁再回來不用重畫；一張要畫一兩秒會卡頓）。最多留 32 張
+## （2026-11-26 從 16 張加到 32：商店「小屋」分頁的擴建＋主題預覽就超過 16 張，來回切換會一直重畫）
 static var _bg_cache := {}
 
 
 static func _cache_bg(key: String, tex: ImageTexture, anch: Dictionary) -> void:
-	if _bg_cache.size() >= 16:
+	if _bg_cache.size() >= 32:
 		_bg_cache.erase(_bg_cache.keys()[0])
 	_bg_cache[key] = [tex, anch]
 
@@ -109,6 +113,17 @@ func _gui_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	# 捲到畫面外、或被隱藏時不重畫（清單裡常有十幾張預覽，只有看得到的幾張需要動）
+	if not is_visible_in_tree():
+		return
+	var xf := get_global_transform_with_canvas()  # 含畫布位移／縮放，跟畫面座標一致
+	if not get_viewport_rect().intersects(xf * Rect2(Vector2.ZERO, size)):
+		return
+	if anim_fps > 0.0:
+		_since_draw += delta
+		if _since_draw < 1.0 / anim_fps:
+			return
+		_since_draw = 0.0
 	if cabin_theme != "" or (area != "in" and solo == "") or not pets.is_empty() or not people.is_empty() or weather in ["rain", "snow"] or solo.begins_with("pet_") or (solo != "" and PixelPerson.enabled):
 		queue_redraw()  # 煙囪的煙一直在飄
 		return
