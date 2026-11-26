@@ -296,6 +296,7 @@ T = {
     "全部過關！": ("All cleared!", "全ステージクリア！", "¡Todo superado!"),
     "開始": ("Play", "スタート", "Jugar"),
     "地圖": ("Map", "マップ", "Mapa"),
+    "調整時暫停計時": ("Timer paused", "タイマー停止中", "Tiempo en pausa"),
     "剩 %d 次": ("%d left", "あと%d回", "quedan %d"),
     "明天再來": ("Tomorrow", "また明日", "Mañana"),
     "每關是一張像素圖，拆完就收進圖鑑": ("Each level is a pixel picture — finish it to add it to your album", "各ステージは1枚のドット絵。クリアすると図鑑に追加", "Cada nivel es un dibujo: termínalo para añadirlo al álbum"),

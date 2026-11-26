@@ -172,9 +172,25 @@ func _build() -> void:
 	bar.add_child(back)
 	_title = Ui.label("", 34)
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_title.clip_text = true
+	Ui.fit_clip(_title, 20)  # 2026-11-27 上方列多了齒輪：關卡名稱長的時候縮小字，不要被切掉
 	bar.add_child(_title)
-	var retry := Ui.button(tr("重來"), Vector2(130, 80))
+	# 關卡中也能調設定（2026-11-27 開發者）：音效、音樂、震動、方塊音色、色弱標記；開著時計時暫停
+	var gear := Ui.button("" if PixelUi.on() else "⚙", Vector2(80, 80))
+	gear.add_theme_font_size_override("font_size", 36)
+	gear.pressed.connect(_open_settings)
+	_px_key(gear)
+	var gi: Control = load("res://scripts/ui/icon_view.gd").new()
+	gi.kind = "gear"
+	gi.set_anchors_preset(Control.PRESET_FULL_RECT)
+	gi.offset_left = 16
+	gi.offset_right = -16
+	gi.offset_top = 12
+	gi.offset_bottom = -20
+	gi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gi.visible = PixelUi.on()
+	gear.add_child(gi)
+	bar.add_child(gear)
+	var retry := Ui.button(tr("重來"), Vector2(120, 80))
 	retry.pressed.connect(request_start)
 	_px_key(retry)
 	bar.add_child(retry)
@@ -448,6 +464,7 @@ func start() -> void:
 			_title.text = tr("頭目　%s") % tr(String(_boss["name"]))
 		if proto in ["h", "x"]:
 			_title.text = (tr("困難") if proto == "h" else tr("挑戰")) + "　" + _title.text
+	Ui.fit_label.call_deferred(_title, 20)
 	_boss_hp = -1
 	if proto == "a" and level_no == 1 and not is_custom and not is_daily and not is_tower and not is_night and not is_fest and not is_endless and not "ftue_l1" in SaveData.store.data["seen_intro"] and level.has("solution") and (level["solution"] as Array).size() >= 3:
 		_ftue_step = 0
@@ -985,6 +1002,29 @@ func _do_slot() -> void:
 	_shown_buffer = board.buffer.duplicate()
 	Ui.toast(self, tr("這次挑戰暫存區變成 %d 格") % board.capacity)
 	_refresh()
+
+
+## 關卡中的設定視窗：開著的時候用時不算（每日挑戰、無限模式的分數才公平）
+var _pause_at := 0
+
+
+func _open_settings() -> void:
+	if _overlay != null:
+		return  # 已經有教學卡、結算等視窗
+	_pause_at = Time.get_ticks_msec()
+	var panel: VBoxContainer = load("res://scripts/ui/settings_panel.gd").new()
+	panel.compact = true
+	panel.custom_minimum_size.x = 560
+	panel.changed.connect(func() -> void: view.queue_redraw())
+	_overlay = Ui.overlay(self, tr("設定"), tr("調整時暫停計時"), Ui.ACCENT, [[tr("繼續"), _close_settings, Ui.ACCENT]], panel)
+
+
+func _close_settings() -> void:
+	if _pause_at > 0 and _end_ms == 0:
+		_start_ms += Time.get_ticks_msec() - _pause_at
+	_pause_at = 0
+	_close_overlay()
+	view.queue_redraw()
 
 
 func _close_overlay() -> void:

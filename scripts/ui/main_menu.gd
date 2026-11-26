@@ -602,73 +602,8 @@ func show_settings() -> void:
 		langs.add_child(b)
 	box.add_child(langs)
 	var st: Dictionary = SaveData.store.data["settings"]
-	for spec in [["音效", "sound"], ["音樂", "music"], ["震動", "vibration"]]:
-		var row := HBoxContainer.new()
-		var l := Ui.label(tr(spec[0]), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(l)
-		var on := bool(st.get(spec[1], true))
-		var vkey: String = {"sound": "sfx_vol", "music": "music_vol"}.get(spec[1], "")
-		if vkey != "":
-			l.size_flags_horizontal = Control.SIZE_FILL
-			l.custom_minimum_size.x = 90
-			# 音量滑桿（放開時存檔；音效放開時試聽一聲）
-			var sl := HSlider.new()
-			sl.min_value = 0
-			sl.max_value = 100
-			sl.step = 5
-			sl.value = int(st.get(vkey, 100 if vkey == "sfx_vol" else 80))
-			sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			sl.custom_minimum_size = Vector2(0, 48)
-			sl.editable = on
-			var track := StyleBoxFlat.new()
-			track.anti_aliasing = false  # 像素風：不要平滑邊緣
-			track.bg_color = Ui.BG2
-			track.set_corner_radius_all(8)
-			track.content_margin_top = 7
-			track.content_margin_bottom = 7
-			sl.add_theme_stylebox_override("slider", track)
-			var fill := track.duplicate()
-			fill.bg_color = Ui.ACCENT if on else Ui.LINE
-			sl.add_theme_stylebox_override("grabber_area", fill)
-			sl.add_theme_stylebox_override("grabber_area_highlight", fill)
-			if PixelUi.on():
-				var ptrack := PixelUi.bar_box(Ui.BG2)
-				var pfill := PixelUi.bar_box(Ui.ACCENT if on else Ui.LINE)
-				sl.add_theme_stylebox_override("slider", ptrack)
-				sl.add_theme_stylebox_override("grabber_area", pfill)
-				sl.add_theme_stylebox_override("grabber_area_highlight", pfill)
-				for ic in ["grabber", "grabber_highlight", "grabber_disabled"]:
-					sl.add_theme_icon_override(ic, PixelUi.slider_knob())
-				sl.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-			sl.value_changed.connect(func(v: float): Sfx.set_volume(vkey, int(v)))
-			sl.drag_ended.connect(_on_volume_set.bind(vkey))
-			row.add_child(sl)
-			var pct := Ui.label("%d" % int(sl.value), 22, Ui.DIM)
-			pct.custom_minimum_size.x = 56
-			sl.value_changed.connect(func(v: float): pct.text = "%d" % int(v))
-			row.add_child(pct)
-		var b := Ui.button(tr("開") if on else tr("關"), Vector2(150, 80), Ui.GOOD if on else Ui.PANEL)
-		b.pressed.connect(_toggle_setting.bind(spec[1]))
-		row.add_child(b)
-		box.add_child(row)
-	# 方塊音色：點一下就選用並試聽
-	box.add_child(Ui.label(tr("方塊音色（點一下試聽）"), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
-	var sg := GridContainer.new()
-	sg.columns = 2
-	sg.add_theme_constant_override("h_separation", 16)
-	sg.add_theme_constant_override("v_separation", 12)
-	var styles: Array = Sfx.FREE_STYLES.duplicate()
-	for sp in Products.SOUNDS:
-		if Products.owns(SaveData.store, String(sp["id"])):
-			styles.append(String(sp["style"]))  # 商店買的方塊音色組
-	for style in styles:
-		var sb := Ui.button(tr(Sfx.SLIDE_NAMES[style]), Vector2(0, 76), Ui.ACCENT if style == Sfx.slide_style() else Ui.PANEL)
-		sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		sb.pressed.connect(_set_slide_sound.bind(style))
-		sg.add_child(sb)
-	box.add_child(sg)
+	# 音效、音樂、震動、方塊音色、色弱標記：和關卡中的設定視窗共用（scripts/ui/settings_panel.gd，2026-11-27）
+	box.add_child(load("res://scripts/ui/settings_panel.gd").new())
 	# 季節與天氣自動變化（原本樣子的小屋才看得到）
 	var srow := HBoxContainer.new()
 	var sl := Ui.label(tr("季節與天氣"), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
@@ -679,16 +614,6 @@ func show_settings() -> void:
 	sbtn.pressed.connect(_toggle_setting.bind("seasons"))
 	srow.add_child(sbtn)
 	box.add_child(srow)
-	# 色弱友善標記：在方塊左下角加上像素小符號
-	var cbrow := HBoxContainer.new()
-	var cbl := Ui.label(tr("色弱標記"), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
-	cbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cbrow.add_child(cbl)
-	var cbon := bool(st.get("colorblind", false))
-	var cbbtn := Ui.button(tr("開") if cbon else tr("關"), Vector2(150, 76), Ui.GOOD if cbon else Ui.PANEL)
-	cbbtn.pressed.connect(_toggle_setting.bind("colorblind"))
-	cbrow.add_child(cbbtn)
-	box.add_child(cbrow)
 	# 時間提醒：下班時間不提醒；休息時間每 10 分鐘提醒一次（2026-11-23）
 	var prow := HBoxContainer.new()
 	prow.add_theme_constant_override("separation", 12)
@@ -862,20 +787,6 @@ func _set_play_mode(m: String) -> void:
 	show_settings()
 	if m == "break":
 		Ui.toast(self, tr("好的，每玩 10 分鐘會提醒你休息一下"))
-
-
-## 放開音量滑桿：存檔，調的是音效就試聽一聲
-func _on_volume_set(_changed: bool, vkey: String) -> void:
-	SaveData.save_data()
-	if vkey == "sfx_vol":
-		Sfx.play("star")
-
-
-func _set_slide_sound(style: String) -> void:
-	SaveData.store.data["settings"]["slide_sound"] = style
-	SaveData.save_data()
-	Sfx.preview_slide(style)
-	show_settings()
 
 
 func _set_lang(code: String) -> void:
