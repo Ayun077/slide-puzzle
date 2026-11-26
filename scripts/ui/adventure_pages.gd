@@ -89,11 +89,11 @@ func show_expedition() -> void:
 		chips.alignment = BoxContainer.ALIGNMENT_CENTER
 		chips.add_theme_constant_override("separation", 10)
 		chips.add_child(PageDeco.chip("tower", tr("第 %d / %d 層") % [int(run["floor"]) + 1, Exp.FLOORS]))
-		chips.add_child(PageDeco.chip("", "❤ %d" % int(run["lives"]), Color("#fbd9d5")))
+		chips.add_child(PageDeco.chip("", "♥ %d" % int(run["lives"]), Color("#fbd9d5")))
 		chips.add_child(PageDeco.chip("", tr("果子 %d") % int(run["berries"]), Color("#e6f2d2")))
 		m._content.add_child(chips)
 	else:
-		var bar := Ui.label(tr("第 %d / %d 層　❤ %d　果子 %d") % [int(run["floor"]) + 1, Exp.FLOORS, int(run["lives"]), int(run["berries"])], 28, Ui.TEXT)
+		var bar := Ui.label(tr("第 %d / %d 層　♥ %d　果子 %d") % [int(run["floor"]) + 1, Exp.FLOORS, int(run["lives"]), int(run["berries"])], 28, Ui.TEXT)
 		m._content.add_child(bar)
 	var mods_txt := _mods_text(run.get("mods", {}))
 	if mods_txt != "":

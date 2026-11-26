@@ -328,8 +328,10 @@ func show_cabin(area: String = "") -> void:
 	tabs.add_theme_constant_override("v_separation", 8)
 	for spec in _cabin_areas():
 		var open := _area_open(spec[0])
-		var label: String = tr(spec[1]) if open else "🔒 " + tr(spec[1])
+		var label: String = tr(spec[1])
 		var tb := Ui.button(label, Vector2(0, 54), Ui.ACCENT if _cabin_area == spec[0] else (Ui.PANEL if open else Ui.BG2))
+		if not open:
+			tb.icon = PixelUi.icon_scaled("lock", 24)  # 鎖頭圖示（原本的鎖頭表情符號在網頁版顯示不出來）
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.add_theme_font_size_override("font_size", 19)
 		Ui.fit_button(tb)  # 英文「Lakeside boathouse」這類長名稱不要把整頁撐寬
@@ -1693,11 +1695,13 @@ func show_map(mode: String = "") -> void:
 	tabs.add_theme_constant_override("separation", 10)
 	for spec in MODES:
 		var open: bool = SaveData.store.mode_unlocked(spec[0], total) and LevelLib.count(spec[0]) > 0
-		var label: String = tr(spec[1]) if open else "🔒 " + tr(spec[1])
+		var label: String = tr(spec[1])
 		var col := Ui.ACCENT if spec[0] == mm else (Ui.PANEL if open else Ui.BG2)
 		if spec[0] == mm and spec[0] != "a":
 			col = Color("#8e3a2a") if spec[0] == "x" else Color("#c0563f")
 		var tb := Ui.button(label, Vector2(0, 60), col)
+		if not open:
+			tb.icon = PixelUi.icon_scaled("lock", 24)  # 鎖頭圖示（原本的鎖頭表情符號在網頁版顯示不出來）
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.add_theme_font_size_override("font_size", 22)
 		tb.pressed.connect(_map_tab.bind(spec[0]))

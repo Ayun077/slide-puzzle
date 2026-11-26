@@ -29,6 +29,7 @@ var hidden_block := -1               # 播放滑出動畫時隱藏的方塊
 var bump_block := -1
 var bump_offset := Vector2.ZERO
 var hint_block := -1
+var hint_pulse := false              # 新手引導：提示方塊外圍加一圈會閃動的粗框（2026-11-26：細框太容易錯過）
 var pressed_block := -1              # 按住中的方塊（顯示路線）
 var offsets := {}                    # 推動動畫：方塊 → 位移（像素）
 var input_enabled := true
@@ -38,9 +39,9 @@ var _t := 0.0
 
 
 func _process(delta: float) -> void:
-	if night:
+	if night or (hint_pulse and hint_block >= 0):
 		_t += delta
-		queue_redraw()  # 火光閃爍
+		queue_redraw()  # 火光閃爍／新手引導的提示框閃動
 
 
 ## 這一格有沒有被照亮：營火在盤面最下方中間、提燈跟著最後點的方塊
@@ -134,6 +135,10 @@ func _draw() -> void:
 			continue
 		var dir := -1 if board.is_hidden(i) else board.current_dir(i)  # 問號還沒翻開：箭頭也藏起來
 		draw_block(self, r, color_of(i), dir, i == hint_block or i == pressed_block)
+		if hint_pulse and i == hint_block:
+			var k := 0.5 + 0.5 * sin(_t * 6.0)
+			var ring := r.grow(cell * (0.06 + 0.06 * k))
+			draw_rect(ring, Color(1.0, 0.85, 0.25, 0.55 + 0.45 * k), false, maxf(4.0, cell * 0.09))
 		if not board.is_hidden(i) and board.kind[i] != ABoard.Kind.RAINBOW:
 			draw_cb_mark(self, r, color_of(i), board.current_color(i))
 		draw_badge(self, r, board, i, palette)

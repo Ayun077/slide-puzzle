@@ -76,6 +76,7 @@ func _init() -> void:
 	_run("致謝與授權：授權全文都讀得到、字串都有翻譯", _test_credits)
 	_run("營收：限定套組、贊助包、外圍激勵廣告", _test_monetize_1126)
 	_run("體驗優化：漸進解鎖、通知紅點、色弱設定", _test_ux_1126)
+	_run("字型：程式與翻譯用到的字都有收錄（網頁版沒有系統字型可以補）", _test_font_coverage)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
@@ -2342,3 +2343,48 @@ func _test_ux_1126() -> void:
 	check(not BG.cabin_ready(s2, d), "只有池塘還能釣魚、沒有新唱片時，小木屋不亮紅點")
 	SP.claim(s2, d, "free", 0)
 	check(not BG.pass_claimable(s2, d), "領完通行證獎勵後紅點消失")
+
+
+## 2026-11-26：網頁版沒有系統字型備援，字型子集缺字就會顯示成空白框（歡迎視窗「先逛逛主頁」的「逛」）。
+## 新增畫面文字或翻譯後這項失敗，要重新執行 tools/build_fonts.py 和 tools/build_pixel_font.py
+const FONT_EXEMPT := "⚙　"  # ⚙ 只在開發用的非像素模式出現（正式版畫圖示）；全形空白不用畫，Godot 的 has_char 對它回 false
+
+
+func _test_font_coverage() -> void:
+	var fonts: Array[FontFile] = []
+	for nm in ["Cubic11-subset", "NotoSansTC-Bold-subset", "NotoSansJP-Bold-subset", "NotoSansSC-Bold-subset"]:
+		var f := FontFile.new()
+		f.data = FileAccess.get_file_as_bytes("res://assets/fonts/%s.ttf.bin" % nm)
+		fonts.append(f)
+	var chars := {}
+	var files: Array[String] = []
+	_gd_files("res://scripts", files)
+	for path in files:
+		for ch in FileAccess.get_file_as_string(path):
+			chars[ch] = true
+	for lang in ["en", "ja", "es", "cn"]:
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/%s.json" % lang))
+		for k in d:
+			for ch in String(k) + String(d[k]):
+				chars[ch] = true
+	var missing := ""
+	for ch in chars:
+		var c := String(ch).unicode_at(0)
+		if c < 0x20 or c == 0x7F or ch in FONT_EXEMPT:
+			continue
+		var ok := false
+		for f in fonts:
+			if f.has_char(c):
+				ok = true
+				break
+		if not ok:
+			missing += String(ch)
+	check(missing == "", "所有用到的字都至少有一套字型收錄（缺：%s）" % missing)
+
+
+func _gd_files(dir: String, out: Array[String]) -> void:
+	for f in DirAccess.get_files_at(dir):
+		if f.ends_with(".gd"):
+			out.append(dir.path_join(f))
+	for sub in DirAccess.get_directories_at(dir):
+		_gd_files(dir.path_join(sub), out)

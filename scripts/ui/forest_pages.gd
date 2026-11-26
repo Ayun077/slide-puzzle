@@ -637,9 +637,9 @@ func _pass_cell(track: String, k: int, lvl: int, p: Dictionary) -> Control:
 	var text := _reward_label(r)
 	if got:
 		text = "✓ " + text
-	elif locked:
-		text = "🔒 " + text
 	var b := Ui.button(text, Vector2(0, 80), col)
+	if locked and not got:
+		b.icon = load("res://scripts/ui/pixel_ui.gd").icon_scaled("lock", 24)  # 鎖頭圖示（原本的鎖頭表情符號在網頁版顯示不出來）
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.add_theme_font_size_override("font_size", 18)
 	b.clip_text = true

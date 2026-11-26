@@ -370,6 +370,8 @@ func start() -> void:
 	_items_used = 0
 	_warn_t = 0.0
 	_ftue_step = -1
+	_ftue_hide()
+	view.hint_pulse = false
 	_ending = false
 	ABoardView.skin = String(SaveData.store.data["shop"].get("skin", "wood"))
 	ABoardView.tray = String(SaveData.store.data["shop"].get("tray", "tray_wood"))
@@ -449,7 +451,8 @@ func start() -> void:
 	if proto == "a" and level_no == 1 and not is_custom and not is_daily and not is_tower and not is_night and not is_fest and not is_endless and not "ftue_l1" in SaveData.store.data["seen_intro"] and level.has("solution") and (level["solution"] as Array).size() >= 3:
 		_ftue_step = 0
 		view.hint_block = int(level["solution"][0])
-		Ui.toast(self, tr("試著點發光的方塊，讓它沿箭頭滑出！"), 2.4)
+		view.hint_pulse = true
+		_ftue_say(tr("試著點發光的方塊，讓它沿箭頭滑出！"))
 	_refresh()
 	if not board.goal.is_empty() and _overlay == null:
 		Ui.toast(self, _goal_text(), 2.4)
@@ -1189,10 +1192,17 @@ func _draw_buffer() -> void:
 				ABoardView.draw_cb_mark(ci, pr, _col(int(_shown_buffer[k])), int(_shown_buffer[k]))
 
 
+## 新手引導：一直帶到第一次消除為止（最多 FTUE_MAX 步）。下一塊照解答順序；
+## 跟暫存區顏色不同時（同色那塊被擋住）說明要先讓路，不要叫玩家「湊 3 個同色」卻指著別的顏色（2026-11-26）
+const FTUE_MAX := 8
+
+
 func _advance_ftue(cleared: bool) -> void:
-	if cleared or _ftue_step >= 2:
+	if cleared or _ftue_step >= FTUE_MAX:
 		_ftue_step = -1
 		view.hint_block = -1
+		view.hint_pulse = false
+		_ftue_hide()
 		if not "ftue_l1" in SaveData.store.data["seen_intro"]:
 			SaveData.store.data["seen_intro"].append("ftue_l1")
 			SaveData.save_data()
@@ -1204,7 +1214,47 @@ func _advance_ftue(cleared: bool) -> void:
 		if board.is_alive(int(b)):
 			view.hint_block = int(b)
 			break
-	Ui.toast(self, tr("再點一塊同色方塊，排進暫存區") if _ftue_step == 1 else tr("湊滿連續 3 個同色就會自動消除！"), 2.2)
+	var same := view.hint_block >= 0 and not board.buffer.is_empty() and board.current_color(view.hint_block) == board.buffer[board.buffer.size() - 1]
+	if not same:
+		_ftue_say(tr("同色的方塊被擋住了，先點發光的方塊讓路！"))
+	elif board.buffer.size() >= 2:
+		_ftue_say(tr("湊滿連續 3 個同色就會自動消除！"))
+	else:
+		_ftue_say(tr("再點一塊同色方塊，排進暫存區"))
+
+
+## 新手引導的提示字：一直留在盤面正上方（蓋住愛心與資訊列），做完這一步才換下一句
+## （2026-11-26 開發者試玩：原本 2.4 秒就消失的浮動提示又蓋在方塊上，很容易沒看到）
+var _ftue_panel: PanelContainer
+
+
+func _ftue_say(text: String) -> void:
+	if not is_instance_valid(_ftue_panel):
+		_ftue_panel = PanelContainer.new()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.29, 0.2, 0.12, 0.95)
+		sb.set_corner_radius_all(14)
+		sb.set_content_margin_all(14)
+		sb.border_color = Color("#f2c14e")
+		sb.set_border_width_all(3)
+		_ftue_panel.add_theme_stylebox_override("panel", sb)
+		_ftue_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var l := Ui.label("", 26, Color("#fff6e6"))
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(minf(600.0, size.x - 60), 0)
+		_ftue_panel.add_child(l)
+		add_child(_ftue_panel)
+	(_ftue_panel.get_child(0) as Label).text = text
+	_ftue_panel.reset_size()
+	_ftue_panel.position = Vector2((size.x - _ftue_panel.size.x) * 0.5, maxf(_top, view.position.y - _ftue_panel.size.y - 8.0))
+	_ftue_panel.modulate.a = 0.0
+	_ftue_panel.create_tween().tween_property(_ftue_panel, "modulate:a", 1.0, 0.2)
+
+
+func _ftue_hide() -> void:
+	if is_instance_valid(_ftue_panel):
+		_ftue_panel.queue_free()
+	_ftue_panel = null
 
 
 # ---------- 結束 ----------
@@ -1365,7 +1415,7 @@ func _check_end() -> void:
 			btns.append([(tr("暫存區 +1 格（剩 %d）") % ns) if ns > 0 else tr("看廣告，暫存區 +1 格"), _on_slot_pressed, Ui.ACCENT])
 		if board.can_undo() and not is_daily and (Release.ADS or SaveData.item_count("undo") > 0):
 			var n := SaveData.item_count("undo")
-			btns.append([(tr("↶ 撤銷一步（剩 %d）") % n) if n > 0 else tr("↶ 看廣告撤銷一步"), _on_undo_pressed, Ui.ACCENT if btns.is_empty() else Ui.PANEL])
+			btns.append([(tr("⇦ 撤銷一步（剩 %d）") % n) if n > 0 else tr("⇦ 看廣告撤銷一步"), _on_undo_pressed, Ui.ACCENT if btns.is_empty() else Ui.PANEL])
 		if is_daily:
 			if _daily_left() > 0:
 				btns.append([tr("重來（今天剩 %d 次）") % _daily_left(), request_start, Ui.ACCENT])

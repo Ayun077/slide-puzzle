@@ -16,6 +16,25 @@ const ICONS := ["coin", "star", "gear", "blocks", "tower", "book", "house", "tro
 ## 2026-11-25：手點的 16×16 圖示（開發者：「有些物品還是沒有像素化」）——道具（提示燈泡、撤銷、暫存 +1）、免廣告、
 ## 愛心、推動、鉛筆、小日曆、留言板貼紙（花、葉子、腳印、杯子）。字元對應 pal 的顏色，外框在 icon() 自動描
 const GRID_ICONS := {
+	# 鎖頭（2026-11-26：取代「鎖頭」表情符號，網頁版沒有系統字型可以顯示它）
+	"lock": {"pal": {"S": "#8a8a96", "s": "#5f5f6b", "G": "#f2c14e", "g": "#c9971f", "K": "#5a4320"}, "rows": [
+		"................",
+		"................",
+		".....SSSSSS.....",
+		"....SS....SS....",
+		"....S......s....",
+		"....S......s....",
+		"....S......s....",
+		"...GGGGGGGGGG...",
+		"...GGGGGGGGGg...",
+		"...GGGGKKGGGg...",
+		"...GGGGKKGGGg...",
+		"...GGGGGKGGGg...",
+		"...GGGGGKGGGg...",
+		"...GGGGGGGGGg...",
+		"...gggggggggg...",
+		"................",
+	]},
 	"bulb": {"pal": {"L": "#ffe680", "l": "#f2c14e", "W": "#fffbe6", "F": "#e8823a", "S": "#c4c4cc", "s": "#8a8a96"}, "rows": [
 		"................",
 		"......LLLL......",
@@ -527,6 +546,18 @@ static func icon_tinted(kind: String, fill: Color, line: Color) -> ImageTexture:
 
 static func has_icon(kind: String) -> bool:
 	return kind in ICONS or GRID_ICONS.has(kind) or ICON_ALIAS.has(kind)
+
+
+## 放大成 px×px 的圖示（最近鄰放大，維持像素感），按鈕的 icon 用
+static func icon_scaled(kind: String, px: int) -> ImageTexture:
+	var key := "%s@%d" % [kind, px]
+	if _icons.has(key):
+		return _icons[key]
+	var img := icon(kind).get_image()
+	img.resize(px, px, Image.INTERPOLATE_NEAREST)
+	var tex := ImageTexture.create_from_image(img)
+	_icons[key] = tex
+	return tex
 
 
 static func draw_icon(ci: CanvasItem, kind: String, r: Rect2) -> void:
