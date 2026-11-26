@@ -81,6 +81,7 @@ func _init() -> void:
 	_run("畫面比例：手機直式延伸、電腦寬視窗維持直式", _test_aspect)
 	_run("音樂檔大小：全部 OGG、合計 30 MB 以下（網頁版載入速度）", _test_music_size)
 	_run("第 1 關新手引導：前三下同色、第三下就消除，照提示一定過關", _test_ftue_plan)
+	_run("頭目戰：攻擊倒數、頭目技能加裝後仍有解", _test_boss_fight)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
@@ -2339,11 +2340,12 @@ func _test_ux_1126() -> void:
 	for lv in [2, 3]:
 		s.mark_cleared("a", lv, 3)
 	check(UL.is_open(s, "gallery") and not UL.is_open(s, "character"), "過 3 關：圖鑑開、人物還沒")
-	check(UL.newly_unlocked(14, 15).size() == 2, "過第 15 關解鎖 2 項（森林探險、背包市集）")
+	check(UL.newly_unlocked(9, 10) == ["store", "bag"], "過第 10 關商店和背包市集一起開（2026-11-27 開發者）")
+	check(UL.newly_unlocked(24, 25) == ["expedition"], "過第 25 關開森林探險（最後一個）")
 	var last := 0
 	for k in UL.REQ:
 		last = maxi(last, int(UL.REQ[k]))
-	check(last >= 12, "全部功能要過第 12 關以上才開完（不要第 5 關就全開）")
+	check(last >= 20, "全部功能要過第 20 關以上才開完（不要太快全開）")
 	# 舊存檔（沒有 unlocked 欄位）：照舊門檻保留已經開過的功能，不會被鎖回去
 	var old := SaveStore.new()
 	for lv in range(1, 6):
@@ -2445,6 +2447,26 @@ func _test_story_unlock_guide() -> void:
 
 
 ## 2026-11-26：放上 itch.io 前，電腦瀏覽器的寬視窗維持直式比例
+## 2026-11-27 開發者：「頭目跟一般關卡沒有差別」→ 攻擊計量＋頭目技能
+func _test_boss_fight() -> void:
+	var CB = load("res://scripts/core/chapter_boss.gd")
+	check(CB.tick(10.0, 1.0, 30.0) == [9.0, false] and CB.tick(0.5, 1.0, 30.0) == [30.0, true], "攻擊倒數：時間到就攻擊並重新倒數")
+	check(CB.attack_seconds(10) == 30.0 and CB.attack_seconds(70) == 20.0 and CB.attack_seconds(30) < CB.attack_seconds(20), "越後面的頭目倒數越短")
+	for n in range(10, 71, 10):
+		var base := LevelLib.load_level("a", n)
+		var lv: Dictionary = CB.prepare(base, n)
+		check(JSON.stringify(lv) == JSON.stringify(CB.prepare(base, n)), "第 %d 關頭目關每次加裝結果相同" % n)
+		var sv := ASolver.new()
+		sv.setup(lv)
+		check(sv.replay_ok(lv["solution"]), "第 %d 關頭目關加裝技能後照解可過關" % n)
+		if n >= 20:
+			var sp := 0
+			for b in lv["blocks"]:
+				if b.size() > 4 and int(b[4]) in [ABoard.Kind.TIED, ABoard.Kind.BOMB, ABoard.Kind.CHAMELEON]:
+					sp += 1
+			check(sp > 0, "第 %d 關頭目帶了自己的特殊方塊（%d 塊）" % [n, sp])
+
+
 ## 2026-11-27：第 1 關引導原本照內建解先點兩塊棕色，前兩下看不到消除
 func _test_ftue_plan() -> void:
 	var FP = load("res://scripts/core/ftue_plan.gd")

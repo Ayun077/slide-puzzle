@@ -80,6 +80,10 @@ var _boss := {}          # 章末頭目（chapter_boss.gd；2026-11-25）
 var _boss_box: Control
 var _boss_hp := -1
 var _boss_hit := 0.0
+var _boss_full := 0.0     # 頭目攻擊倒數幾秒（chapter_boss.gd attack_seconds；2026-11-27）
+var _boss_left := 0.0     # 還剩幾秒，歸零時頭目攻擊
+var _boss_go := false     # 第一次點方塊後才開始倒數
+var _boss_card_pending := false
 var _jar := false        # 森林探險遺物「蜂蜜罐」：每消一組回 1 顆愛心
 var _max_hearts := ABoard.MAX_HEARTS
 var _ad_due := false   # 這次過關離開時要播插頁廣告（ad_rules.gd）
@@ -130,6 +134,8 @@ func _ready() -> void:
 		proto = Session.proto if Session.proto in ["p", "h", "x"] else "a"  # h = 困難、x = 挑戰
 		level_no = Session.level
 		level = LevelLib.load_level(proto, level_no)
+		if ChapterBoss.is_boss(proto, level_no):
+			level = ChapterBoss.prepare(level, level_no)  # 頭目技能：加裝這個頭目的特殊方塊（2026-11-27）
 	is_push = String(level.get("mode", "")) == "push"
 	if is_push:
 		pboard = PushBoard.new()
@@ -407,6 +413,10 @@ func start() -> void:
 	else:
 		board.load_level(level)
 	_max_hearts = ABoard.MAX_HEARTS
+	if not _boss.is_empty():
+		_boss_full = ChapterBoss.attack_seconds(level_no)
+		_boss_left = _boss_full
+		_boss_go = false
 	var ins := Ui.safe_insets(self)
 	var board_top := _top + 200 + (BOSS_ROW_H if _boss_box else 0.0) + (NEXT_H if is_endless else 0.0)
 	var buf_h := SLOT_MAX + 90
@@ -476,7 +486,9 @@ func start() -> void:
 	if not board.goal.is_empty() and _overlay == null:
 		Ui.toast(self, _goal_text(), 2.4)
 	if not _boss.is_empty():
-		Ui.toast(self, tr("頭目登場！%s：「%s」") % [tr(String(_boss["name"])), tr(String(_boss["line"]))], 2.4)
+		var sk := String(_boss.get("skill", ""))
+		Ui.toast(self, tr("頭目登場！%s：「%s」") % [tr(String(_boss["name"])), tr(String(_boss["line"]))] + ("
+" + tr("頭目技能：%s") % tr(sk) if sk != "" else ""), 3.0)
 
 
 func _update_slot_size() -> void:
@@ -501,6 +513,7 @@ const INTROS := {
 	"tie": ["新方塊：綁定", "用繩子綁在一起的兩塊會一起滑出。\n兩塊的路都要通才走得了，點的那塊先進暫存區。"],
 	"bomb": ["新方塊：炸彈", "炸彈上的數字是還剩幾步。\n數字歸零時它還在盤面上，就會爆炸失敗！"],
 	"chameleon": ["新方塊：變色龍", "每有一個方塊滑出，變色龍就換成下一個顏色。\n右上角的小水滴是它下一個顏色。"],
+	"boss": ["頭目戰", "點第一塊方塊後，頭目開始「攻擊倒數」。\n倒數歸零前沒有湊出消除，頭目就會攻擊、扣 1 顆愛心。\n每次消除都能打中頭目、倒數重來！"],
 	"gravity": ["新規則：重力", "方塊滑出後，同一列上面的方塊會往下掉。\n往下的箭頭只有在最底下才走得了。"],
 	"endless": ["無限模式", "方塊會一直從上面掉下來，盤面上方會預告下一排。\n看到用得上的顏色，可以按「提早掉落」叫它馬上下來（加分）。\n暫存區爆滿會丟掉一塊、扣一顆愛心；某一列堆滿或愛心用完就結束。"],
 }
@@ -533,12 +546,16 @@ func _show_intro() -> void:
 	var key := String(level.get("intro", ""))
 	if key == "" or key in SaveData.store.data["seen_intro"]:
 		key = _auto_intro()
+	var boss_new: bool = not _boss.is_empty() and not "boss" in SaveData.store.data["seen_intro"]
 	if key == "" or not INTROS.has(key) or key in SaveData.store.data["seen_intro"]:
+		if boss_new:
+			_show_boss_card()
 		return
 	SaveData.store.data["seen_intro"].append(key)
 	SaveData.save_data()
 	_close_overlay()
-	_overlay = Ui.overlay(self, tr(INTROS[key][0]), tr(INTROS[key][1]), Ui.ACCENT, [[tr("知道了"), _close_overlay, Ui.ACCENT]])
+	_boss_card_pending = boss_new
+	_overlay = Ui.overlay(self, tr(INTROS[key][0]), tr(INTROS[key][1]), Ui.ACCENT, [[tr("知道了"), _close_intro, Ui.ACCENT]])
 
 
 func _set_busy(v: bool) -> void:
@@ -690,6 +707,13 @@ func _info_text() -> String:
 
 func _process(_d: float) -> void:
 	_tick_boss(_d)
+	if not _boss.is_empty() and _boss_go and board.state == ABoard.State.PLAYING and _overlay == null and not busy:
+		var tk: Array = ChapterBoss.tick(_boss_left, _d, _boss_full)
+		_boss_left = float(tk[0])
+		if bool(tk[1]):
+			_boss_attack()
+		if _boss_box:
+			_boss_box.queue_redraw()
 	if board.state == ABoard.State.PLAYING and _buffer_ctrl and _shown_buffer.size() >= board.capacity - 1:
 		_warn_t += _d
 		_buffer_ctrl.queue_redraw()
@@ -712,7 +736,7 @@ func _refresh_info_only() -> void:
 ## 章末頭目的血條：右上角（愛心右邊），頭目頭像＋名字＋像素血條（剩下的方塊 = 頭目的血）
 ## 頭目關多一排（2026-11-25 開發者：頭像再放大）：盤面上方左邊站著大大的頭目，右邊是名字和一條長血條。
 ## 這一排佔 BOSS_ROW_H，盤面往下移、自動縮小一點。
-const BOSS_ROW_H := 84.0
+const BOSS_ROW_H := 112.0  # 2026-11-27：血條下面多一排攻擊計量
 
 
 func _build_boss_box() -> void:
@@ -754,6 +778,63 @@ func _draw_boss_box() -> void:
 	# 剛被打到：白光閃一下
 	if _boss_hit > 0.0:
 		_boss_box.draw_rect(inner, Color(1, 1, 1, _boss_hit * 1.6))
+	# 攻擊倒數（2026-11-27）：幾秒內沒消除頭目就攻擊；剩 5 秒內變紅。還沒開始點方塊時顯示「點方塊開始」
+	if _boss_full > 0.0:
+		var fs2 := Ui.body_fs(17)
+		var lab := tr("攻擊倒數 %d 秒") % ceili(_boss_left) if _boss_go else tr("攻擊倒數：點方塊開始")
+		_boss_box.draw_string(f, Vector2(x0, 94), lab, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, Ui.DANGER if _boss_go and _boss_left <= 5.0 else Ui.DIM)
+		var px0 := x0 + 220.0
+		var tr2 := Rect2(px0, 80, _boss_box.size.x - px0, 14)
+		_boss_box.draw_rect(tr2, PixelUi.INK)
+		var tin := tr2.grow(-u)
+		_boss_box.draw_rect(tin, Color("#efe2c8"))
+		var tf := floorf(tin.size.x * clampf(_boss_left / _boss_full, 0.0, 1.0) / u) * u
+		if tf > 0.0:
+			_boss_box.draw_rect(Rect2(tin.position, Vector2(tf, tin.size.y)), Color("#e5484d") if _boss_left <= 5.0 else Color("#f5a623"))
+
+
+## 頭目攻擊：扣 1 顆愛心、頭像撲過來、畫面震一下（2026-11-27）
+func _boss_attack() -> void:
+	Sfx.play("bump", 0.7)
+	Ui.vibrate(160)
+	board.hearts -= 1
+	if board.hearts <= 0:
+		board.state = ABoard.State.LOST
+		board.lose_reason = "boss"
+	_pop(tr("%s 攻擊！愛心 -1") % tr(String(_boss["name"])), Color("#ff7a59"))
+	var face: Control = _boss_box.get_node_or_null("BossFace") if _boss_box else null
+	if face:
+		var tw := create_tween()
+		tw.tween_property(face, "position:y", face.position.y + 26, 0.12)
+		tw.tween_property(face, "position:y", face.position.y, 0.2)
+	var shake := create_tween()
+	shake.tween_property(view, "position:x", view.position.x + 10, 0.05)
+	shake.tween_property(view, "position:x", view.position.x - 10, 0.08)
+	shake.tween_property(view, "position:x", view.position.x, 0.05)
+	_boss_box.queue_redraw()
+	_refresh()
+	if board.state != ABoard.State.PLAYING:
+		busy = true
+		await get_tree().create_timer(0.6).timeout
+		busy = false
+		_check_end()
+
+
+## 第一次遇到頭目：說明頭目戰規則（有其他新元素說明卡時，看完那張再跳）
+func _show_boss_card() -> void:
+	if "boss" in SaveData.store.data["seen_intro"]:
+		return
+	SaveData.store.data["seen_intro"].append("boss")
+	SaveData.save_data()
+	_close_overlay()
+	_overlay = Ui.overlay(self, tr(INTROS["boss"][0]), tr(INTROS["boss"][1]), Ui.DANGER, [[tr("知道了"), _close_overlay, Ui.ACCENT]])
+
+
+func _close_intro() -> void:
+	_close_overlay()
+	if _boss_card_pending:
+		_boss_card_pending = false
+		_show_boss_card()
 
 
 func _update_boss() -> void:
@@ -809,6 +890,7 @@ func _on_tap(i: int) -> void:
 	if is_night:
 		view.lights = [Vector2(board.pos[i])]  # 提燈跟著最後點的方塊
 	var res := board.tap(i)
+	_boss_go = true
 	match res["type"]:
 		"push":
 			if int(res["exit"]) == i:
@@ -847,6 +929,8 @@ func _on_tap(i: int) -> void:
 			# 2026-11-26 開發者：取消連擊的大字與音效（主線與無限模式都不顯示；無限模式的連擊計分照舊）
 			if _ftue_step >= 0:
 				_advance_ftue(any_clear)
+			if not _boss.is_empty() and any_clear:
+				_boss_left = _boss_full  # 打中頭目：暈眩、攻擊倒數重來
 			if is_endless:
 				if res.has("overflow"):  # 2026-11-25 第二版：暫存區爆滿扣愛心，不直接結束
 					_shown_buffer = board.buffer.duplicate()  # 丟掉的那塊不要留在畫面上
@@ -1446,6 +1530,8 @@ func _check_end() -> void:
 		var why := tr("步數用完了") if board.lose_reason == "taps" else tr("愛心用完了")
 		if board.lose_reason == "bomb":
 			why = tr("炸彈爆炸了！")
+		if board.lose_reason == "boss":
+			why = tr("被%s打倒了！在倒數結束前湊出消除，頭目就打不到你") % tr(String(_boss.get("name", "")))
 		if board.lose_reason == "leftover":
 			why = tr("方塊都滑出去了，但暫存區還有方塊沒消掉")
 		if board.lose_reason == "buffer":
