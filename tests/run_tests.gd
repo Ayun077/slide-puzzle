@@ -81,6 +81,7 @@ func _init() -> void:
 	_run("畫面比例：手機直式延伸、電腦寬視窗維持直式", _test_aspect)
 	_run("音樂檔大小：全部 OGG、合計 30 MB 以下（網頁版載入速度）", _test_music_size)
 	_run("第 1 關新手引導：前三下同色、第三下就消除，照提示一定過關", _test_ftue_plan)
+	_run("聰明自動玩家：結果固定、第 1 關一定過、比隨機強", _test_smart_play)
 	_run("頭目戰：攻擊倒數、頭目技能加裝後仍有解", _test_boss_fight)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
@@ -2468,6 +2469,23 @@ func _test_boss_fight() -> void:
 
 
 ## 2026-11-27：第 1 關引導原本照內建解先點兩塊棕色，前兩下看不到消除
+## 2026-11-27：檢查「萬能攻略」用的聰明自動玩家（tools/smart_player.gd 跑 70 關）
+func _test_smart_play() -> void:
+	var SP = load("res://scripts/core/smart_play.gd")
+	var lv := LevelLib.load_level("a", 1)
+	var sp = SP.new()
+	sp.setup(lv)
+	var r1: Dictionary = sp.win_rate(20, 5)
+	check(r1 == sp.win_rate(20, 5), "同一個種子結果相同")
+	check(float(r1["win"]) == 1.0, "第 1 關聰明玩家每次都過（%.2f）" % float(r1["win"]))
+	var lv2 := LevelLib.load_level("a", 33)
+	var sp2 = SP.new()
+	sp2.setup(lv2)
+	var sv := ASolver.new()
+	sv.setup(lv2)
+	check(float(sp2.win_rate(30, 5)["win"]) >= sv.random_win_rate(30, 5), "聰明玩家至少不比隨機差")
+
+
 func _test_ftue_plan() -> void:
 	var FP = load("res://scripts/core/ftue_plan.gd")
 	var lv := LevelLib.load_level("a", 1)
