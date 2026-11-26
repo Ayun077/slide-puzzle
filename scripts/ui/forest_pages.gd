@@ -90,7 +90,9 @@ func home_banner() -> Control:
 	view.walk_to = 0.62
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(view)
-	# 訪客（按了打開委託）
+	# 訪客（按了打開委託；小木屋還沒解鎖前先不出現）
+	if not load("res://scripts/core/unlocks.gd").is_open(st, "cabin"):
+		return frame
 	var t := Visitors.today(st, today())
 	var vs := Visitors.state(st, today())
 	var leaving := _visitor_leaving
@@ -136,6 +138,21 @@ func home_banner() -> Control:
 	bubble.position = Vector2(200, 70)
 	bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(bubble)
+	if not leaving and ((bool(vs["done"]) and not bool(vs["claimed"])) or Visitors.can_deliver(st, today())):
+		var bdot := Control.new()
+		bdot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bdot.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		bdot.offset_left = -10
+		bdot.offset_top = -6
+		bdot.offset_right = 6
+		bdot.offset_bottom = 10
+		bdot.draw.connect(func() -> void:
+			bdot.draw_rect(Rect2(2, 0, 12, 16), Color("#8c2327"))
+			bdot.draw_rect(Rect2(0, 2, 16, 12), Color("#8c2327"))
+			bdot.draw_rect(Rect2(2, 2, 12, 12), Color("#e5484d"))
+			bdot.draw_rect(Rect2(4, 4, 3, 3), Color("#ffd6d6"))
+		)
+		bubble.add_child(bdot)
 	if leaving:
 		bubble.text = tr("謝謝你！再見～")
 		vb.disabled = true

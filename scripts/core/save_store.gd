@@ -34,7 +34,7 @@ static func defaults() -> Dictionary:
 		"daily": {"records": {}, "streak": 0, "best_streak": 0, "last_date": "", "tries": {}},  # 每日挑戰（日期為 UTC）
 		"custom": [],                                       # 玩家自己畫的關卡 [{name, code}]
 		"shop": Products.default_shop(),                   # 商店：移除廣告、主題、方塊造型
-		"settings": {"sound": true, "music": true, "vibration": true, "lang": "", "slide_sound": "marimba", "seasons": true, "music_track": "", "sfx_vol": 100, "music_vol": 80, "play_mode": "offwork"},
+		"settings": {"sound": true, "music": true, "vibration": true, "lang": "", "slide_sound": "marimba", "seasons": true, "music_track": "", "sfx_vol": 100, "music_vol": 80, "play_mode": "offwork", "colorblind": false},
 		# 2026-11-23 新增
 		"visitors": {"date": "", "progress": 0, "done": false, "claimed": false, "letters": [], "unread": 0},  # 森林訪客委託
 		"fishing": {"date": "", "count": 0, "caught": {}},                            # 釣魚（每天次數、釣過的種類）

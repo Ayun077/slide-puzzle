@@ -1486,6 +1486,21 @@ T = {
     '看一段廣告，再拿 %d 金幣？': ('Watch an ad to get %d more coins?', '広告を見て、さらに%dコインもらう？', '¿Ver un anuncio para recibir %d monedas más?'),
     '不用了': ('No thanks', 'いいえ', 'No, gracias'),
     '再得 %d 金幣！': ('+%d more coins!', 'さらに%dコイン！', '¡%d monedas más!'),
+    # ---------- 2026-11-26 新手體驗、色弱標記、防誤觸、紅點 ----------
+    '色弱標記': ('Colorblind marks', '色覚サポート記号', 'Símbolos para daltonismo'),
+    '注意！暫存區只剩最後 1 格': ('Watch out! Only 1 tray slot left', '注意！待機枠はあと1マス', '¡Cuidado! Solo queda 1 hueco en la bandeja'),
+    '試著點發光的方塊，讓它沿箭頭滑出！': ('Tap the glowing block to slide it out!', '光っているブロックをタップして出そう！', '¡Toca el bloque brillante para sacarlo!'),
+    '太棒了！把剩下的方塊都拆完吧': ('Nice! Clear the rest of the picture', 'いいね！残りのブロックも消そう', '¡Genial! Limpia el resto del dibujo'),
+    '再點一塊同色方塊，排進暫存區': ('Tap another block of the same color', '同じ色のブロックをもう1つタップ', 'Toca otro bloque del mismo color'),
+    '湊滿連續 3 個同色就會自動消除！': ('Match 3 in a row to clear them!', '同じ色が3つ並ぶと自動で消えます！', '¡Junta 3 seguidos del mismo color para eliminarlos!'),
+    '解鎖新功能：%s！': ('Unlocked: %s!', '新機能開放：%s！', '¡Desbloqueado: %s!'),
+    '從這裡開始！': ('Start here!', 'ここから始めよう！', '¡Empieza aquí!'),
+    '第 %d 關解鎖': ('Unlocks at Lv. %d', 'ステージ%dで開放', 'Se desbloquea en n.º %d'),
+    '歡迎來到方塊森林！': ('Welcome to Block Forest!', 'ブロックの森へようこそ！', '¡Bienvenido a Block Forest!'),
+    '點選方塊讓它沿箭頭滑出，在下方湊滿連續 3 個同色即可消除。\n先試試看第 1 關「蘋果」吧！': ('Tap blocks to slide them out along their arrows and match 3 in a row below.\nTry Level 1 “Apple” first!', 'ブロックをタップして矢印の方向に出し、下の枠で同じ色を3つ並べよう。\nまずはステージ1「リンゴ」から！', 'Toca los bloques para sacarlos y junta 3 seguidos abajo.\n¡Prueba primero el nivel 1 «Manzana»!'),
+    '開始第 1 關': ('Play Level 1', 'ステージ1へ', 'Jugar nivel 1'),
+    '先逛逛主頁': ('Explore first', 'あとで遊ぶ', 'Explorar primero'),
+    '通過主線第 %d 關就會解鎖「%s」！': ('Clear main level %d to unlock “%s”!', 'メインステージ%dをクリアすると「%s」が開放！', '¡Supera el nivel %d para desbloquear «%s»!'),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}

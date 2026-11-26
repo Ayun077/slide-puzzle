@@ -27,6 +27,7 @@ const PixelUi = preload("res://scripts/ui/pixel_ui.gd")
 const ChapterBoss = preload("res://scripts/core/chapter_boss.gd")
 const CabinPerks = preload("res://scripts/core/cabin_perks.gd")
 const Goals = preload("res://scripts/core/goals.gd")
+const Unlocks = preload("res://scripts/core/unlocks.gd")
 
 const SLOT_MAX := 112.0
 const SLOT_GAP := 14.0
@@ -87,6 +88,11 @@ var _vp := Vector2(720, 1280)
 var _top := 0.0
 var _slot := SLOT_MAX
 var _goal_ctrl: Control  # 過關目標小卡（右上角，愛心那一排）
+var _combo := 0          # 主線／其他模式連續消除計數
+var _since_clear := 0
+var _warn_t := 0.0       # 暫存區剩最後 1 格時的脈動計時
+var _ftue_step := -1     # 第 1 關新手引導步驟（-1 = 未啟用）
+var _ending := false     # 防止完圖定格期間重複觸發結算
 
 
 func _ready() -> void:
@@ -364,8 +370,14 @@ func _on_attempt_reward() -> void:
 func start() -> void:
 	Sfx.reset_climb()
 	_items_used = 0
+	_combo = 0
+	_since_clear = 0
+	_warn_t = 0.0
+	_ftue_step = -1
+	_ending = false
 	ABoardView.skin = String(SaveData.store.data["shop"].get("skin", "wood"))
 	ABoardView.tray = String(SaveData.store.data["shop"].get("tray", "tray_wood"))
+	ABoardView.colorblind = bool(SaveData.store.data["settings"].get("colorblind", false))
 	load("res://scripts/ui/frame_skin.gd").current = String(SaveData.store.data["shop"].get("frame", "frame_wood"))
 	if _overlay:
 		_overlay.queue_free()
@@ -438,6 +450,10 @@ func start() -> void:
 		if proto in ["h", "x"]:
 			_title.text = (tr("困難") if proto == "h" else tr("挑戰")) + "　" + _title.text
 	_boss_hp = -1
+	if proto == "a" and level_no == 1 and not is_custom and not is_daily and not is_tower and not is_night and not is_fest and not is_endless and not "ftue_l1" in SaveData.store.data["seen_intro"] and level.has("solution") and (level["solution"] as Array).size() >= 3:
+		_ftue_step = 0
+		view.hint_block = int(level["solution"][0])
+		Ui.toast(self, tr("試著點發光的方塊，讓它沿箭頭滑出！"), 2.4)
 	_refresh()
 	if not board.goal.is_empty() and _overlay == null:
 		Ui.toast(self, _goal_text(), 2.4)
@@ -605,6 +621,8 @@ func _draw_next() -> void:
 		var kd: int = e[3]
 		var col := Color("#fffaf0") if kd == ABoard.Kind.RAINBOW else _col(int(e[1]))
 		ABoardView.draw_block(_next_ctrl, r, Color(col, 0.85), int(e[2]))
+		if kd != ABoard.Kind.RAINBOW:
+			ABoardView.draw_cb_mark(_next_ctrl, r, Color(col, 0.85), int(e[1]))
 		if kd == ABoard.Kind.BOMB:
 			_next_ctrl.draw_circle(r.get_center() + Vector2(s * 0.3, -s * 0.3), s * 0.14, Color("#3a2414"))
 		elif kd == ABoard.Kind.RAINBOW:
@@ -654,6 +672,11 @@ func _info_text() -> String:
 
 func _process(_d: float) -> void:
 	_tick_boss(_d)
+	if board.state == ABoard.State.PLAYING and _buffer_ctrl and _shown_buffer.size() >= board.capacity - 1:
+		_warn_t += _d
+		_buffer_ctrl.queue_redraw()
+	else:
+		_warn_t = 0.0
 	if board.state == ABoard.State.PLAYING and _info and _overlay == null:
 		_refresh_info_only()
 
@@ -781,6 +804,8 @@ func _on_tap(i: int) -> void:
 			await _anim_shake(i)
 		"bump":
 			Sfx.play("bump")
+			_combo = 0
+			_since_clear = 0
 			if _slingshot:
 				_slingshot = false
 				board.hearts += 1
@@ -802,6 +827,20 @@ func _on_tap(i: int) -> void:
 			if _jar and (bool(res["cleared"]) or bool(res.get("pair", {}).get("cleared", false))) and board.hearts < _max_hearts:
 				board.hearts += 1
 				Ui.toast(self, tr("蜂蜜罐：愛心 +1"), 1.0)
+			var any_clear := bool(res["cleared"]) or bool(res.get("pair", {}).get("cleared", false))
+			if not is_endless:
+				if any_clear:
+					_combo += 1
+					_since_clear = 0
+					if _combo >= 2:
+						_pop(tr("連擊 ×%d！") % _combo, Color("#ffd24a"))
+						Sfx.play("star", 1.0 + 0.08 * mini(_combo, 6))
+				elif not bool(res.get("rainbow", false)):
+					_since_clear += 1
+					if _since_clear >= 3:
+						_combo = 0
+			if _ftue_step >= 0:
+				_advance_ftue(any_clear)
 			if is_endless:
 				if res.has("overflow"):  # 2026-11-25 第二版：暫存區爆滿扣愛心，不直接結束
 					_shown_buffer = board.buffer.duplicate()  # 丟掉的那塊不要留在畫面上
@@ -908,6 +947,8 @@ func _do_undo() -> void:
 		_refresh()
 		return
 	board.undo()
+	_combo = 0
+	_since_clear = 0
 	_items_used += 1
 	_close_overlay()
 	view.hint_block = -1
@@ -1137,6 +1178,8 @@ func _draw_fly() -> void:
 			var ghost := Rect2(fr.position - tr_dir * fr.size.x * 0.45 * k, fr.size).grow(-fr.size.x * 0.08 * k)
 			_fly_ctrl.draw_rect(ghost, Color(_col(int(_fly["color"])), 0.35 / k))
 	ABoardView.draw_block(_fly_ctrl, _fly["rect"], Color("#fffaf0") if rb else _col(int(_fly["color"])), int(_fly["dir"]))
+	if not rb:
+		ABoardView.draw_cb_mark(_fly_ctrl, _fly["rect"], _col(int(_fly["color"])), int(_fly["color"]))
 	if rb and load("res://scripts/ui/pixel_ui.gd").on():
 		load("res://scripts/ui/pixel_board.gd").draw_rainbow(_fly_ctrl, _fly["rect"])
 	elif rb:
@@ -1148,23 +1191,47 @@ func _draw_fly() -> void:
 
 func _draw_buffer() -> void:
 	var ci := _buffer_ctrl
-	var hint := tr("暫存區　·　由左往右排，連續 3 個同色才消") if board.buffer_rule == "line" else (tr("暫存區　·　同色會自動排在一起，湊 3 個就消") if board.buffer_rule == "group" else tr("暫存區"))
-	ci.draw_string(Ui.font_at(ci, 22), Vector2(0, 22), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, Ui.body_fs(22), Ui.DIM)  # 像素模式小字用內文字型
 	var cap := board.capacity
+	var danger := board.state == ABoard.State.PLAYING and _shown_buffer.size() >= cap - 1
+	var hint := tr("注意！暫存區只剩最後 1 格") if danger else (tr("暫存區　·　由左往右排，連續 3 個同色才消") if board.buffer_rule == "line" else (tr("暫存區　·　同色會自動排在一起，湊 3 個就消") if board.buffer_rule == "group" else tr("暫存區")))
+	ci.draw_string(Ui.font_at(ci, 22), Vector2(0, 22), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, Ui.body_fs(22), Ui.DANGER if danger else Ui.DIM)  # 像素模式小字用內文字型
 	for k in cap:
 		var r := _slot_rect(k)
 		ABoardView.draw_slot(ci, r, Ui.DANGER if (_shown_buffer.size() >= cap - 1 and k == cap - 1) else (Ui.ACCENT if k >= ABoard.BUFFER_SIZE else Ui.PANEL))
+		if danger and k == cap - 1:
+			var pulse := Color(Ui.DANGER, 0.35 + 0.45 * absf(sin(_warn_t * 6.0)))
+			ci.draw_rect(r.grow(3.0), pulse, false, 4.0)
 		if k < _shown_buffer.size():
 			var pr := r.grow(-8)
 			if k in _flash_slots:
 				pr = r.grow(2)
 			ABoardView.draw_block(ci, pr, Color("#fffbe8") if k in _flash_slots else _col(int(_shown_buffer[k])), -1)
+			if not k in _flash_slots:
+				ABoardView.draw_cb_mark(ci, pr, _col(int(_shown_buffer[k])), int(_shown_buffer[k]))
+
+
+func _advance_ftue(cleared: bool) -> void:
+	if cleared or _ftue_step >= 2:
+		_ftue_step = -1
+		view.hint_block = -1
+		if not "ftue_l1" in SaveData.store.data["seen_intro"]:
+			SaveData.store.data["seen_intro"].append("ftue_l1")
+			SaveData.save_data()
+		Ui.toast(self, tr("太棒了！把剩下的方塊都拆完吧"), 2.0)
+		return
+	_ftue_step += 1
+	var sol: Array = level.get("solution", [])
+	for b in sol:
+		if board.is_alive(int(b)):
+			view.hint_block = int(b)
+			break
+	Ui.toast(self, tr("再點一塊同色方塊，排進暫存區") if _ftue_step == 1 else tr("湊滿連續 3 個同色就會自動消除！"), 2.2)
 
 
 # ---------- 結束 ----------
 
 func _check_end() -> void:
-	if board.state == ABoard.State.PLAYING or _overlay:
+	if board.state == ABoard.State.PLAYING or _overlay or _ending:
 		return
 	if is_endless:
 		_endless_over()
@@ -1186,6 +1253,22 @@ func _check_end() -> void:
 		return
 	if board.state == ABoard.State.WON:
 		_end_ms = Time.get_ticks_msec()
+		var pre_win_played := false
+		if level.has("picture") and not AdManager.instant:
+			_ending = true
+			_set_busy(true)
+			_light_thumb()
+			Sfx.play("win")
+			pre_win_played = true
+			move_child(fx, -1)
+			fx.confetti(35)
+			if _thumb:
+				var tw_t := _thumb.create_tween()
+				_thumb.pivot_offset = _thumb.size * 0.5
+				tw_t.tween_property(_thumb, "scale", Vector2(1.18, 1.18), 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+				tw_t.tween_property(_thumb, "scale", Vector2.ONE, 0.18)
+			await get_tree().create_timer(0.38).timeout
+			_ending = false
 		var stars: int = pboard.push_stars(int(level.get("par", 0))) if is_push else board.stars()
 		# 完美過關（2026-11-25 第二版，開發者定義）：盤面清空時暫存區也消光。選關地圖上變金色圓牌，分數 +100
 		var perfect := not is_custom and board.perfect()
@@ -1194,12 +1277,15 @@ func _check_end() -> void:
 		var btns := []
 		var first_perfect := false
 		var boss_bonus := 0  # 第一次打倒章末頭目的額外金幣
+		var newly: Array[String] = []
 		if is_custom:
 			btns.append([tr("再玩一次"), request_start, Ui.ACCENT])
 			btns.append([tr("返回"), _to_menu])
 		else:
+			var prev_cleared := Unlocks.cleared_count(SaveData.store)
 			var first_clear := not SaveData.is_cleared(proto, level_no)
 			SaveData.mark_cleared(proto, level_no, stars)
+			newly = Unlocks.newly_unlocked(prev_cleared, Unlocks.cleared_count(SaveData.store))
 			if perfect:
 				first_perfect = SaveData.store.mark_perfect(proto, level_no)
 			new_best = SaveData.record_score(proto, level_no, score)
@@ -1276,10 +1362,15 @@ func _check_end() -> void:
 			body += "\n" + tr("這關的金幣已經領過了")
 		if boss_bonus > 0:
 			body += "\n" + tr("打倒第 %d 章頭目：+%d 金幣") % [int(_boss["chapter"]), boss_bonus]
+		if not newly.is_empty():
+			var unames: Array[String] = []
+			for uk in newly:
+				unames.append(tr(String(Unlocks.NAMES.get(uk, uk))))
+			body += "\n" + tr("解鎖新功能：%s！") % "、".join(unames)
 		body += _report_text()
 		_overlay = Ui.overlay(self, title, body, Ui.GOOD, btns, extra)
 		star_row.animate(0.7)
-		_celebrate()
+		_celebrate(not pre_win_played)
 		Ui.announce_stickers(self, SaveData.check_stickers())
 	else:
 		var why := tr("步數用完了") if board.lose_reason == "taps" else tr("愛心用完了")
@@ -1379,8 +1470,9 @@ func _double_coins() -> void:
 
 
 ## 過關演出：彩帶灑在彈窗上面
-func _celebrate() -> void:
-	Sfx.play("win")
+func _celebrate(with_sfx: bool = true) -> void:
+	if with_sfx:
+		Sfx.play("win")
 	move_child(fx, -1)
 	fx.confetti()
 	Ui.vibrate(40)

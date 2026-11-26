@@ -17,6 +17,8 @@ const EDGE := 0.1  # 每格外圈多少比例算交界死區
 static var skin := "wood"
 ## 工具盤造型（關卡木盤＋暫存區格子）：tray_wood / tray_felt / tray_candy / tray_marble / tray_lake / tray_snow / tray_deck
 static var tray := "tray_wood"
+## 色弱友善標記（設定頁開關）
+static var colorblind := false
 
 signal tapped(block: int)
 
@@ -132,6 +134,8 @@ func _draw() -> void:
 			continue
 		var dir := -1 if board.is_hidden(i) else board.current_dir(i)  # 問號還沒翻開：箭頭也藏起來
 		draw_block(self, r, color_of(i), dir, i == hint_block or i == pressed_block)
+		if not board.is_hidden(i) and board.kind[i] != ABoard.Kind.RAINBOW:
+			draw_cb_mark(self, r, color_of(i), board.current_color(i))
 		draw_badge(self, r, board, i, palette)
 		if lantern:
 			var ls := floorf(r.size.x * 0.46)
@@ -226,15 +230,24 @@ func _draw_gravity_marks() -> void:
 		draw_colored_polygon(PackedVector2Array([c + Vector2(-7, -4), c + Vector2(7, -4), c + Vector2(0, 4)]), col)
 
 
-## 按住時的滑行路線：從方塊中心沿箭頭畫到盤面邊緣（不透露會不會被擋）
+## 按住時的滑行路線：暢通為暖白點；若會撞牆則在撞擊前改為警示橘紅點＋小叉叉（推動模式不視為撞牆）
 func _draw_path(i: int) -> void:
+	if board.is_locked(i):
+		return
+	var is_push_board := board.get("taps") != null
+	var blk := -1 if is_push_board else board.blocker_of(i)
 	var v := Vector2(ABoard.DIRS[board.current_dir(i)])
 	var from := cell_rect(board.pos[i]).get_center()
 	var to := from
-	while Rect2(Vector2.ZERO, size).has_point(to + v * cell):
-		to += v * cell
-	to += v * cell * 0.5
-	var col := Color(1, 0.97, 0.9, 0.7)
+	if blk >= 0:
+		var hit_c: Vector2i = board.pos[blk] - board.pos[i]
+		var steps := maxi(0, absi(hit_c.x) + absi(hit_c.y) - 1)
+		to = from + v * cell * (float(steps) + 0.35)
+	else:
+		while Rect2(Vector2.ZERO, size).has_point(to + v * cell):
+			to += v * cell
+		to += v * cell * 0.5
+	var col := Color("#e85a4a", 0.88) if blk >= 0 else Color(1, 0.97, 0.9, 0.7)
 	var dist := from.distance_to(to)
 	var s := cell * 0.5
 	var pxu := PixelUi.on()
@@ -245,6 +258,33 @@ func _draw_path(i: int) -> void:
 		else:
 			draw_circle(from + v * s, cell * 0.07, col)
 		s += cell * 0.33
+	if blk >= 0:
+		var m := to
+		var sz := cell * 0.12
+		draw_line(m + Vector2(-sz, -sz), m + Vector2(sz, sz), col, maxf(3.0, cell * 0.05), false)
+		draw_line(m + Vector2(sz, -sz), m + Vector2(-sz, sz), col, maxf(3.0, cell * 0.05), false)
+
+
+static func draw_cb_mark(ci: CanvasItem, r: Rect2, col: Color, color_idx: int) -> void:
+	if not colorblind or color_idx < 0:
+		return
+	if PixelUi.on():
+		PixelBoard.draw_cb_mark(ci, r, col, color_idx)
+		return
+	var s := r.size.x
+	var c := r.position + Vector2(s * 0.22, s * 0.78)
+	var ink := Color("#4a3420") if col.get_luminance() > 0.6 else Color("#fffaf0")
+	var rad := s * 0.08
+	match posmod(color_idx, 4):
+		0:
+			ci.draw_circle(c, rad, ink)
+		1:
+			ci.draw_line(c + Vector2(-rad, 0), c + Vector2(rad, 0), ink, maxf(2.0, s * 0.04))
+			ci.draw_line(c + Vector2(0, -rad), c + Vector2(0, rad), ink, maxf(2.0, s * 0.04))
+		2:
+			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -rad), c + Vector2(rad, 0), c + Vector2(0, rad), c + Vector2(-rad, 0)]), ink)
+		_:
+			ci.draw_rect(Rect2(c - Vector2(rad, rad) * 0.85, Vector2(rad, rad) * 1.7), ink, false, maxf(2.0, s * 0.04))
 
 
 ## 特殊方塊的標記：鎖（鎖住時整塊變暗）、鑰匙、問號、轉向、彩虹條紋、炸彈引信、變色龍下一個顏色

@@ -473,6 +473,33 @@ static func draw_rainbow(ci: CanvasItem, r: Rect2) -> void:
 		ci.draw_rect(Rect2(q.position + Vector2(3 + c * 2, 11) * px, Vector2(2, 2) * px), RAINBOW[c])
 
 
+## 色弱友善標記：8 種 5×5 極簡像素符號（畫在方塊左下角，避開箭頭與右上角徽章）
+const CB_MARKS := [
+	[".###.", "#####", "#####", "#####", ".###."],  # 0 實心圓點
+	["..#..", "..#..", "#####", "..#..", "..#.."],  # 1 十字
+	["..#..", ".###.", "#####", ".###.", "..#.."],  # 2 菱形
+	["..#..", ".###.", ".###.", "#####", "....."],  # 3 三角
+	[".....", "#####", ".....", "#####", "....."],  # 4 雙橫條
+	["#...#", "#...#", ".....", "#...#", "#...#"],  # 5 四角點
+	["#####", "#...#", "#...#", "#...#", "#####"],  # 6 空心框
+	["....#", "...#.", "..#..", ".#...", "#...."],  # 7 斜線
+]
+
+
+static func draw_cb_mark(ci: CanvasItem, r: Rect2, col: Color, color_idx: int) -> void:
+	if color_idx < 0:
+		return
+	var sn := snap(r)
+	var q: Rect2 = sn[0]
+	var px: float = sn[1]
+	var pat: Array = CB_MARKS[posmod(color_idx, CB_MARKS.size())]
+	var ink := Color("#4a3420") if col.get_luminance() > 0.6 else Color("#fffaf0")
+	var shade := col.darkened(0.35)
+	var origin := q.position + Vector2(2, 10) * px
+	_grid(ci, pat, origin + Vector2(0, px), px, {"#": shade})
+	_grid(ci, pat, origin, px, {"#": ink})
+
+
 # ================= 工具盤與暫存區 =================
 
 ## 工具盤：像素木框（九宮格貼圖，和主頁按鈕同一套）＋內盤（依造型花紋）

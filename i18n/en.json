@@ -1432,5 +1432,19 @@
  "看廣告，多釣 %d 次": "Watch an ad for %d more casts",
  "看一段廣告，再拿 %d 金幣？": "Watch an ad to get %d more coins?",
  "不用了": "No thanks",
- "再得 %d 金幣！": "+%d more coins!"
+ "再得 %d 金幣！": "+%d more coins!",
+ "色弱標記": "Colorblind marks",
+ "注意！暫存區只剩最後 1 格": "Watch out! Only 1 tray slot left",
+ "試著點發光的方塊，讓它沿箭頭滑出！": "Tap the glowing block to slide it out!",
+ "太棒了！把剩下的方塊都拆完吧": "Nice! Clear the rest of the picture",
+ "再點一塊同色方塊，排進暫存區": "Tap another block of the same color",
+ "湊滿連續 3 個同色就會自動消除！": "Match 3 in a row to clear them!",
+ "解鎖新功能：%s！": "Unlocked: %s!",
+ "從這裡開始！": "Start here!",
+ "第 %d 關解鎖": "Unlocks at Lv. %d",
+ "歡迎來到方塊森林！": "Welcome to Block Forest!",
+ "點選方塊讓它沿箭頭滑出，在下方湊滿連續 3 個同色即可消除。\n先試試看第 1 關「蘋果」吧！": "Tap blocks to slide them out along their arrows and match 3 in a row below.\nTry Level 1 “Apple” first!",
+ "開始第 1 關": "Play Level 1",
+ "先逛逛主頁": "Explore first",
+ "通過主線第 %d 關就會解鎖「%s」！": "Clear main level %d to unlock “%s”!"
 }

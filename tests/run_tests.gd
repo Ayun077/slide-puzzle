@@ -75,6 +75,7 @@ func _init() -> void:
 	_run("家具自由擺放：存檔", _test_layout)
 	_run("致謝與授權：授權全文都讀得到、字串都有翻譯", _test_credits)
 	_run("營收：限定套組、贊助包、外圍激勵廣告", _test_monetize_1126)
+	_run("體驗優化：漸進解鎖、通知紅點、色弱設定", _test_ux_1126)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
@@ -2297,3 +2298,45 @@ func _test_monetize_1126() -> void:
 	var rt5 := SaveStore.new()
 	rt5.from_json(s5.to_json())
 	check(AR.bonus_used(rt5, d, "visitor"), "廣告使用紀錄存檔往返")
+
+
+func _test_ux_1126() -> void:
+	const UL = preload("res://scripts/core/unlocks.gd")
+	const BG = preload("res://scripts/core/badges.gd")
+	const SP = preload("res://scripts/core/season_pass.gd")
+	const PR = preload("res://scripts/core/products.gd")
+	var d := "2026-12-03"
+	var s := SaveStore.new()
+	# 色弱設定預設 false，開啟後存檔往返保留
+	check(not bool(s.data["settings"]["colorblind"]), "色弱標記預設關閉")
+	s.data["settings"]["colorblind"] = true
+	var rt := SaveStore.new()
+	rt.from_json(s.to_json())
+	check(bool(rt.data["settings"]["colorblind"]), "色弱設定存檔往返")
+	# 漸進解鎖：0 關時九項都鎖定，過 1/2/3/5 關逐步解鎖
+	check(UL.cleared_count(s) == 0, "新存檔主線過 0 關")
+	for k in UL.REQ:
+		check(not UL.is_open(s, String(k)), "0 關時 %s 鎖定" % k)
+	check(UL.newly_unlocked(0, 1).size() == 3, "過第 1 關解鎖 3 項（小木屋、圖鑑、通行證）")
+	s.mark_cleared("a", 1, 3)
+	check(UL.is_open(s, "cabin") and UL.is_open(s, "gallery") and UL.is_open(s, "pass"), "過 1 關後小木屋、圖鑑、通行證解鎖")
+	check(not UL.is_open(s, "character") and not UL.is_open(s, "store"), "過 1 關時人物與商店尚未解鎖")
+	s.mark_cleared("a", 2, 3)
+	check(UL.is_open(s, "character") and UL.is_open(s, "store"), "過 2 關後人物與商店解鎖")
+	check(UL.newly_unlocked(2, 3).size() == 2, "過第 3 關解鎖 2 項（每日挑戰、無限模式）")
+	s.mark_cleared("a", 3, 3)
+	check(UL.is_open(s, "daily") and UL.is_open(s, "endless"), "過 3 關後每日與無限解鎖")
+	check(UL.newly_unlocked(4, 5).size() == 2, "過第 5 關解鎖 2 項（森林探險、背包市集）")
+	# 紅點：未解鎖時一律 false
+	var s2 := SaveStore.new()
+	SP.add_xp(s2, d, SP.XP_PER_TIER)
+	s2.data["cabin"].append("pond")
+	PR.shop(s2)["records_new"] = ["rec_dawn"]
+	var b0 := BG.home(s2, d)
+	check(not bool(b0["pass"]) and not bool(b0["cabin"]) and not bool(b0["gallery"]) and not bool(b0["visitor"]), "未解鎖時所有紅點都是 false")
+	# 解鎖後：通行證可領時 true，領完變 false
+	s2.mark_cleared("a", 1, 3)
+	var b1 := BG.home(s2, d)
+	check(bool(b1["pass"]) and bool(b1["cabin"]), "解鎖後通行證可領、有池塘可釣魚皆顯示紅點")
+	SP.claim(s2, d, "free", 0)
+	check(not BG.pass_claimable(s2, d), "領完通行證獎勵後紅點消失")
