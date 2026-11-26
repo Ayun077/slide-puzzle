@@ -29,6 +29,7 @@ static func defaults() -> Dictionary:
 		"scores": {"a": {}, "p": {}, "h": {}, "x": {}},                       # 每關最佳分數（關卡編號字串 -> 分數），總分排行用
 		"cabin": [],                                       # 小木屋已買的家具 id
 		"stickers": [],                                    # 已獲得的成就貼紙 id
+		"unlocked": [],                                    # 已經開放的主頁功能（改門檻時舊存檔不會被鎖回去，見 unlocks.gd）
 		"seen_intro": [],                                  # 看過的新元素教學卡
 		"series_claimed": [],                             # 已領過獎勵的圖鑑系列 id
 		"daily": {"records": {}, "streak": 0, "best_streak": 0, "last_date": "", "tries": {}},  # 每日挑戰（日期為 UTC）
@@ -337,7 +338,10 @@ func from_json(text: String) -> bool:
 			base["cabin"].erase(old_id)
 			if base["shop"] is Dictionary and base["shop"].get("pets") is Array and not CI.MOVED_TO_PETS[old_id] in base["shop"]["pets"]:
 				base["shop"]["pets"].append(CI.MOVED_TO_PETS[old_id])
-	for key in ["series_claimed", "custom", "seen_intro", "cabin", "stickers", "redeemed", "friends", "guestbook", "found"]:
+	# 2026-11-26 解鎖門檻拉長：舊存檔照舊門檻保留已經開過的功能
+	if not d.has("unlocked") and base["cleared"]["a"] is Array:
+		base["unlocked"] = load("res://scripts/core/unlocks.gd").legacy_open((base["cleared"]["a"] as Array).size())
+	for key in ["unlocked", "series_claimed", "custom", "seen_intro", "cabin", "stickers", "redeemed", "friends", "guestbook", "found"]:
 		if not base[key] is Array:
 			base[key] = []
 	var shop = base["shop"]

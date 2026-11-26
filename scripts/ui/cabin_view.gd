@@ -1432,6 +1432,7 @@ func _solo_data(ar: String) -> Dictionary:
 
 ## 去背的家具小圖（2026-11-25 開發者：家具清單和物品圖鑑「很多家具都沒有」像素化——原本裁的是整個房間，
 ## 牆和地板佔了大半、小家具只剩一點點）：只留下和空房間顏色差很多的格子（燈光、陰影這種淡淡的變化不算），描一圈深色外框
+const ICON_MAX_PX := 4   # 家具小圖每個像素最多放大幾倍（統一粗細）
 const ICON_DIFF := 90     # 三個顏色通道差的總和超過這個才算家具本身
 const ICON_MIN := 24      # 家具本身的格子太少（主要是會動的部分，例如搖椅、小鳥）就還是用房間裁切
 const ICON_LINE := Color("#3a2414")
@@ -1503,7 +1504,9 @@ func _draw_solo_pixel() -> bool:
 	if solo_icon and d.has("icon"):
 		var ic: Dictionary = d["icon"]
 		var isz: Vector2i = ic["size"]
-		var k := clampi(floori(minf(size.x * 0.92 / isz.x, size.y * 0.92 / isz.y)), 1, 8)
+		# 2026-11-26：原本每件家具各自放到最大，小盆栽的像素格比扁扁的地毯粗好幾倍、看起來不像同一套美術
+		# → 放大倍數最多 ICON_MAX_PX（大部分家具一樣粗），只有放不下的大家具才再縮小
+		var k := clampi(floori(minf(size.x * 0.92 / isz.x, size.y * 0.92 / isz.y)), 1, ICON_MAX_PX)
 		var dsz := Vector2(isz * k)
 		draw_texture_rect(ic["tex"], Rect2(((size - dsz) * 0.5).floor(), dsz), false)
 		return true

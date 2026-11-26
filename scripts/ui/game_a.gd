@@ -1314,7 +1314,7 @@ func _check_end() -> void:
 			var prev_cleared := Unlocks.cleared_count(SaveData.store)
 			var first_clear := not SaveData.is_cleared(proto, level_no)
 			SaveData.mark_cleared(proto, level_no, stars)
-			newly = Unlocks.newly_unlocked(prev_cleared, Unlocks.cleared_count(SaveData.store))
+			newly = Unlocks.newly_unlocked(prev_cleared, Unlocks.cleared_count(SaveData.store), SaveData.store)
 			if perfect:
 				first_perfect = SaveData.store.mark_perfect(proto, level_no)
 			new_best = SaveData.record_score(proto, level_no, score)

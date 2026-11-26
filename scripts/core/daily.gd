@@ -49,7 +49,29 @@ static func seed_for(date: String) -> int:
 
 
 ## 產生某天的每日挑戰；失敗（50 次都不合格）回傳空字典
+## 2026-11-26：搜尋要跑幾百次生成器＋解題器（桌機約 9 秒，網頁版沒有執行緒會卡住畫面），
+## 所以事先把每天搜尋的結果（第幾次重試、第幾個候選）算好放在 daily_table.gd；表裡有的日期直接組出關卡，
+## 結果和搜尋完全相同（測試會比對）。表外的日期才現場搜尋。
 static func make(date: String) -> Dictionary:
+	var DT = load("res://scripts/core/daily_table.gd")
+	var row: Array = DT.ROWS.get(date, [])
+	if row.size() == 3:
+		var lv := build(date, int(row[0]), int(row[1]), float(row[2]))
+		if not lv.is_empty():
+			return lv
+	return search(date)
+
+
+## 從頭搜尋今天的關卡（慢；工具 tools/daily_table.gd 用它產生表）
+static func search(date: String) -> Dictionary:
+	var f := find(date)
+	if f.is_empty():
+		return {}
+	return build(date, int(f[0]), int(f[1]), float(f[2]))
+
+
+## 搜尋：回傳 [重試次數, 候選編號, 貪婪過關率]，找不到回傳 []
+static func find(date: String) -> Array:
 	var base_seed := seed_for(date)
 	for retry in MAX_RETRY:
 		var s := base_seed + retry
@@ -57,8 +79,7 @@ static func make(date: String) -> Dictionary:
 		# 先依「貪婪過關率離目標多遠」排序候選，再依序用解題器驗證，第一個通過的就是今天的關卡
 		var cands := []
 		for k in CANDIDATES.size():
-			var c: Array = CANDIDATES[k]
-			var d := PGen.generate(pic, {"tangle": c[0], "max_buffer": c[1], "rule": "line"}, s * 8 + k)
+			var d := _gen(pic, s, k)
 			if d.is_empty():
 				continue
 			var sv := ASolver.new()
@@ -66,33 +87,42 @@ static func make(date: String) -> Dictionary:
 			var rate := sv.greedy_win_rate(150, s * 8 + k)
 			cands.append([absf(rate - TARGET_GREEDY), k, rate, d])
 		cands.sort_custom(func(x, y): return x[0] < y[0] or (x[0] == y[0] and x[1] < y[1]))
-		var best := {}
-		var best_rate := 0.0
 		for c in cands:
 			if c[0] > TOLERANCE and retry < MAX_RETRY - 1:
 				break  # 這張圖今天做不到目標難度 → 換下一個種子
 			var sv := ASolver.new()
 			sv.setup(c[3])
 			if sv.solve(200000)["solvable"]:
-				best = c[3]
-				best_rate = c[2]
-				break
-		if not best.is_empty():
-			best["solution"] = best["construct_solution"]
-			best.erase("construct_solution")
-			var rule := rule_of(date)
-			var rr := RandomNumberGenerator.new()
-			rr.seed = s
-			best = AFeatures.decorate(best, rule["feats"], rr)
-			best["daily_rule"] = String(rule["name"])
-			best["mode"] = "daily"
-			best["date"] = date
-			best["daily_version"] = VERSION
-			best["daily_seed"] = s
-			best["retry"] = retry
-			best["greedy_win_rate"] = best_rate
-			return best
-	return {}
+				return [retry, int(c[1]), float(c[2])]
+	return []
+
+
+static func _gen(pic: Dictionary, s: int, k: int) -> Dictionary:
+	var c: Array = CANDIDATES[k]
+	return PGen.generate(pic, {"tangle": c[0], "max_buffer": c[1], "rule": "line"}, s * 8 + k)
+
+
+## 用搜尋結果組出當天的關卡（快：只跑一次生成器）
+static func build(date: String, retry: int, k: int, rate: float) -> Dictionary:
+	var s := seed_for(date) + retry
+	var pic: Dictionary = APictures.PICTURES[s % APictures.PICTURES.size()]
+	var best := _gen(pic, s, k)
+	if best.is_empty():
+		return {}
+	best["solution"] = best["construct_solution"]
+	best.erase("construct_solution")
+	var rule := rule_of(date)
+	var rr := RandomNumberGenerator.new()
+	rr.seed = s
+	best = AFeatures.decorate(best, rule["feats"], rr)
+	best["daily_rule"] = String(rule["name"])
+	best["mode"] = "daily"
+	best["date"] = date
+	best["daily_version"] = VERSION
+	best["daily_seed"] = s
+	best["retry"] = retry
+	best["greedy_win_rate"] = rate
+	return best
 
 
 ## 盤面雜湊：用來比對「同一天產生的關卡完全相同」

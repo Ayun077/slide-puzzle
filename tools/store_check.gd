@@ -26,10 +26,23 @@ func _ready() -> void:
 		if a.begins_with("--langs="):
 			langs = Array(a.substr(8).split(","))
 	var pages := "--pages" in OS.get_cmdline_user_args()
+	# --cleared=N：改用全新存檔、主線過 N 關（看解鎖節奏；不會寫回真正的存檔）
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--cleared="):
+			SaveData.store = load("res://scripts/core/save_store.gd").new()
+			for lv in range(1, int(a.substr(10)) + 1):
+				SaveData.store.mark_cleared("a", lv, 3)
+			SaveData.store.data["seen_intro"].append("ftue_welcome")
+	var only := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--only="):
+			only = a.substr(7)
 	for lang in langs:
 		I18n.set_language(String(lang), false)
 		if pages:
 			for pg in PAGES:
+				if only != "" and not String(pg) in only.split(","):
+					continue
 				await _check_page(String(lang), String(pg))
 			continue
 		for t in StorePage.TABS:
@@ -39,7 +52,7 @@ func _ready() -> void:
 
 
 const PAGES := ["main", "cabin", "settings", "credits", "daily", "map", "gallery", "custom", "records",
-	"visitor", "mailbox", "pass", "music", "character", "album", "expedition", "endless", "festival", "bag"]
+	"visitor", "mailbox", "pass", "music", "character", "album", "expedition", "endless", "festival", "bag", "modes"]
 
 
 func _open(menu: Node, pg: String) -> void:
@@ -52,6 +65,7 @@ func _open(menu: Node, pg: String) -> void:
 		"map": menu.show_map("a")
 		"gallery": menu.show_gallery()
 		"custom": menu.show_custom()
+		"modes": menu.show_modes()
 		"records": menu.show_leaderboard("daily")
 		"visitor", "mailbox", "pass", "music", "character", "album":
 			menu.forest.call("show_" + pg)

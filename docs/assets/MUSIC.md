@@ -1,10 +1,12 @@
 # 背景音樂來源紀錄
 
+> **2026-11-26 壓縮**：原本 18 首共 53 MB（約 150～180 kbps），佔網頁版包體八成以上。全部用 ffmpeg 轉成 OGG Vorbis `-q:a 0`（約 64 kbps）、44.1 kHz 立體聲，拿掉內嵌封面與標籤；曲長、循環點不變。主畫面、遊戲中、每日挑戰三首也從 MP3 改成 `.ogg.bin`。原始高音質檔在 git 歷史（commit 60801ae 以前）。
+
 | 檔案 | 用途 | Flow Music 曲名 | 下載格式 |
 |---|---|---|---|
-| `audio/music/menu.mp3.bin` | 主畫面、選單 | Cozy Puzzle Main Menu | MP3 |
-| `audio/music/game.mp3.bin` | 主線／推動模式／自製關卡遊玩中 | Cozy Puzzle Gameplay Loop | MP3 |
-| `audio/music/daily.mp3.bin` | 每日挑戰遊玩中 | Daily Challenge Loop | MP3 |
+| `audio/music/menu.ogg.bin` | 主畫面、選單 | Cozy Puzzle Main Menu | MP3 |
+| `audio/music/game.ogg.bin` | 主線／推動模式／自製關卡遊玩中 | Cozy Puzzle Gameplay Loop | MP3 |
+| `audio/music/daily.ogg.bin` | 每日挑戰遊玩中 | Daily Challenge Loop | MP3 |
 
 - **產生工具**：Google Flow Music（https://www.flowmusic.app/，Google Labs 官方連結；前身 ProducerAI），模型 Lyria
 - **帳號與方案**：開發者本人的 Google 帳號、Flow Music 付費方案（付費方案包含商業使用權；正式上架前請再確認 Google 當時的條款）

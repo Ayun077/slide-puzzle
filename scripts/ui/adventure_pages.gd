@@ -58,7 +58,7 @@ func show_expedition() -> void:
 	var ex: Dictionary = Exp.state(st)
 	m._clear()
 	m._content.add_theme_constant_override("separation", 12)
-	m._header(tr("森林探險"), m.show_main)
+	m._header(tr("森林探險"), m.show_modes)  # 2026-11-26：入口收進「更多玩法」
 	var week := Exp.week_of(today())
 	var best := int(ex.get("best", 0)) if String(ex.get("week", "")) == week else 0
 	var run: Dictionary = ex.get("run", {})
@@ -185,7 +185,7 @@ func show_endless() -> void:
 	_close()
 	m._clear()
 	m._content.add_theme_constant_override("separation", 16)
-	m._header(tr("無限模式"), m.show_main)  # 2026-11-25：入口搬到主頁，返回回主頁（以前回森林探險）
+	m._header(tr("無限模式"), m.show_modes)  # 2026-11-26：入口收進「更多玩法」
 	var e: Dictionary = SaveData.store.data["endless"]
 	m._content.add_child(Ui.label(tr("本週最佳 %s 分") % Scoring.comma(_endless_week_best()), 34, Ui.ACCENT))
 	m._content.add_child(Ui.label(tr("歷史最佳 %s 分・玩了 %d 局") % [Scoring.comma(int(e.get("best", 0))), int(e.get("games", 0))], 24, Ui.DIM))
@@ -563,7 +563,7 @@ func show_bag() -> void:
 	var d := today()
 	m._clear()
 	m._content.add_theme_constant_override("separation", 12)
-	m._header(tr("背包・市集"), m.show_main)
+	m._header(tr("背包・市集"), m.show_modes)
 	var tl := Ui.label(tr("交易不限次數・成交收 %d%% 手續費") % int(Market.FEE * 100), 22, Ui.DIM)
 	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	m._content.add_child(tl)

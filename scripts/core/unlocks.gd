@@ -1,17 +1,25 @@
 extends RefCounted
 ## 新手漸進解鎖（純資料，不依賴 Node）：
 ## 依主線簡單難度已過關數（cleared["a"]）逐步開放主頁入口，降低前 5 分鐘認知負擔。
+## 2026-11-26：原本過第 5 關就幾乎全開，主頁一下子 13 個入口、沒有主次 → 拉長到第 15 關，
+## 每 2～3 關開一個，玩家先熟悉「過關 → 拿家具 → 布置小木屋」這條主線，再慢慢加別的玩法。
 
 const REQ: Dictionary = {
 	"cabin": 1,
-	"gallery": 1,
-	"pass": 1,
-	"character": 2,
-	"store": 2,
-	"daily": 3,
-	"endless": 3,
-	"expedition": 5,
-	"bag": 5,
+	"gallery": 3,
+	"character": 4,
+	"daily": 6,
+	"store": 8,
+	"pass": 10,
+	"endless": 12,
+	"expedition": 15,
+	"bag": 15,
+}
+
+## 舊版門檻（2026-11-26 以前）：舊存檔照這個表算已經開過的功能，改版後不會被重新鎖上
+const LEGACY_REQ: Dictionary = {
+	"cabin": 1, "gallery": 1, "pass": 1, "character": 2, "store": 2,
+	"daily": 3, "endless": 3, "expedition": 5, "bag": 5,
 }
 
 const NAMES: Dictionary = {
@@ -38,13 +46,37 @@ static func need(feature: String) -> int:
 static func is_open(store, feature: String) -> bool:
 	if not REQ.has(feature):
 		return true
+	if feature in (store.data.get("unlocked", []) as Array):
+		return true
 	return cleared_count(store) >= int(REQ[feature])
 
 
-static func newly_unlocked(prev_cleared: int, now_cleared: int) -> Array[String]:
+## 舊存檔（沒有 unlocked 欄位）讀進來時：依舊門檻已經開過的功能
+static func legacy_open(cleared: int) -> Array:
+	var out := []
+	for k in LEGACY_REQ:
+		if cleared >= int(LEGACY_REQ[k]):
+			out.append(String(k))
+	return out
+
+
+## 下一個還沒開的功能：[功能, 需要過幾關]；全開回傳 []
+static func next_locked(store) -> Array:
+	var best := []
+	for k in REQ:
+		if is_open(store, String(k)):
+			continue
+		if best.is_empty() or int(REQ[k]) < int(best[1]):
+			best = [String(k), int(REQ[k])]
+	return best
+
+
+## store 有給的話，舊存檔早就開過的功能（unlocked）不再算「新解鎖」
+static func newly_unlocked(prev_cleared: int, now_cleared: int, store = null) -> Array[String]:
 	var out: Array[String] = []
+	var had: Array = store.data.get("unlocked", []) if store != null else []
 	for k in REQ:
 		var req := int(REQ[k])
-		if prev_cleared < req and now_cleared >= req:
+		if prev_cleared < req and now_cleared >= req and not k in had:
 			out.append(String(k))
 	return out

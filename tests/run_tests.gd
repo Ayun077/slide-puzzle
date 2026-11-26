@@ -79,6 +79,7 @@ func _init() -> void:
 	_run("字型：程式與翻譯用到的字都有收錄（網頁版沒有系統字型可以補）", _test_font_coverage)
 	_run("開場故事、解鎖新功能引導：每個功能都有說明、文字都有翻譯", _test_story_unlock_guide)
 	_run("畫面比例：手機直式延伸、電腦寬視窗維持直式", _test_aspect)
+	_run("音樂檔大小：全部 OGG、合計 30 MB 以下（網頁版載入速度）", _test_music_size)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
@@ -643,6 +644,16 @@ func _test_daily_same() -> void:
 		var d := Daily.make(Dates.add_days("2026-11-22", k + 1))
 		hashes[Daily.level_hash(d)] = true
 	check(hashes.size() == 5, "連續 5 天的關卡都不同")
+	# 2026-11-26：事先算好的表（daily_table.gd）組出來的關卡要和現場搜尋完全一樣，而且要快
+	var DT = load("res://scripts/core/daily_table.gd")
+	check(DT.ROWS.size() >= 400 and DT.ROWS.has("2026-12-01") and DT.ROWS.has("2027-12-31"), "每日挑戰表涵蓋 2026-12 到 2027 年底")
+	var slow := Daily.search("2026-11-22")
+	check(Daily.level_hash(slow) == Daily.level_hash(a) and JSON.stringify(slow) == JSON.stringify(a), "查表組出的每日挑戰和現場搜尋完全相同")
+	var t1 := Time.get_ticks_msec()
+	Daily.make("2027-03-15")
+	var fast_ms := Time.get_ticks_msec() - t1
+	print("    查表產生一天的每日挑戰約 %d 毫秒" % fast_ms)
+	check(fast_ms < 1500, "查表產生每日挑戰不到 1.5 秒（原本搜尋約 9 秒）")
 	check(Daily.seed_for("2026-11-22") == Daily.seed_for("2026-11-22") and Daily.seed_for("2026-11-22") != Daily.seed_for("2026-11-23"), "種子只由日期決定")
 
 
@@ -2316,20 +2327,35 @@ func _test_ux_1126() -> void:
 	var rt := SaveStore.new()
 	rt.from_json(s.to_json())
 	check(bool(rt.data["settings"]["colorblind"]), "色弱設定存檔往返")
-	# 漸進解鎖：0 關時九項都鎖定，過 1/2/3/5 關逐步解鎖
+	# 漸進解鎖（2026-11-26 拉長到第 15 關）：0 關時九項都鎖定，之後每 2～3 關開一個
 	check(UL.cleared_count(s) == 0, "新存檔主線過 0 關")
 	for k in UL.REQ:
 		check(not UL.is_open(s, String(k)), "0 關時 %s 鎖定" % k)
-	check(UL.newly_unlocked(0, 1).size() == 3, "過第 1 關解鎖 3 項（小木屋、圖鑑、通行證）")
+	check(UL.next_locked(s) == ["cabin", 1], "新存檔下一個解鎖是小木屋（第 1 關）")
+	check(UL.newly_unlocked(0, 1) == ["cabin"], "過第 1 關只解鎖小木屋")
 	s.mark_cleared("a", 1, 3)
-	check(UL.is_open(s, "cabin") and UL.is_open(s, "gallery") and UL.is_open(s, "pass"), "過 1 關後小木屋、圖鑑、通行證解鎖")
-	check(not UL.is_open(s, "character") and not UL.is_open(s, "store"), "過 1 關時人物與商店尚未解鎖")
-	s.mark_cleared("a", 2, 3)
-	check(UL.is_open(s, "character") and UL.is_open(s, "store"), "過 2 關後人物與商店解鎖")
-	check(UL.newly_unlocked(2, 3).size() == 2, "過第 3 關解鎖 2 項（每日挑戰、無限模式）")
-	s.mark_cleared("a", 3, 3)
-	check(UL.is_open(s, "daily") and UL.is_open(s, "endless"), "過 3 關後每日與無限解鎖")
-	check(UL.newly_unlocked(4, 5).size() == 2, "過第 5 關解鎖 2 項（森林探險、背包市集）")
+	check(UL.is_open(s, "cabin") and not UL.is_open(s, "gallery"), "過 1 關：小木屋開、圖鑑還沒")
+	for lv in [2, 3]:
+		s.mark_cleared("a", lv, 3)
+	check(UL.is_open(s, "gallery") and not UL.is_open(s, "character"), "過 3 關：圖鑑開、人物還沒")
+	check(UL.newly_unlocked(14, 15).size() == 2, "過第 15 關解鎖 2 項（森林探險、背包市集）")
+	var last := 0
+	for k in UL.REQ:
+		last = maxi(last, int(UL.REQ[k]))
+	check(last >= 12, "全部功能要過第 12 關以上才開完（不要第 5 關就全開）")
+	# 舊存檔（沒有 unlocked 欄位）：照舊門檻保留已經開過的功能，不會被鎖回去
+	var old := SaveStore.new()
+	for lv in range(1, 6):
+		old.mark_cleared("a", lv, 3)
+	var oj: Dictionary = JSON.parse_string(old.to_json())
+	oj.erase("unlocked")
+	var old2 := SaveStore.new()
+	old2.from_json(JSON.stringify(oj))
+	check(UL.is_open(old2, "pass") and UL.is_open(old2, "bag") and UL.is_open(old2, "expedition"), "舊存檔過 5 關：原本開過的通行證、背包、探險照樣開著")
+	check(not "pass" in UL.newly_unlocked(9, 10, old2), "舊存檔早就開過的功能，過關時不再顯示「新解鎖」")
+	var new2 := SaveStore.new()
+	new2.from_json(old.to_json())
+	check(not UL.is_open(new2, "pass"), "新存檔（有 unlocked 欄位）照新門檻：過 5 關通行證還沒開")
 	# 紅點：未解鎖時一律 false
 	var s2 := SaveStore.new()
 	SP.add_xp(s2, d, SP.XP_PER_TIER)
@@ -2338,7 +2364,8 @@ func _test_ux_1126() -> void:
 	var b0 := BG.home(s2, d)
 	check(not bool(b0["pass"]) and not bool(b0["cabin"]) and not bool(b0["gallery"]) and not bool(b0["visitor"]), "未解鎖時所有紅點都是 false")
 	# 解鎖後：通行證可領時 true，領完變 false
-	s2.mark_cleared("a", 1, 3)
+	for lv in range(1, UL.need("pass") + 1):
+		s2.mark_cleared("a", lv, 3)
 	var b1 := BG.home(s2, d)
 	check(bool(b1["pass"]) and bool(b1["cabin"]), "解鎖後通行證可領、有新唱片皆顯示紅點")
 	PR.shop(s2)["records_new"] = []
@@ -2417,6 +2444,22 @@ func _test_story_unlock_guide() -> void:
 
 
 ## 2026-11-26：放上 itch.io 前，電腦瀏覽器的寬視窗維持直式比例
+## 2026-11-26：音樂原本佔網頁版包體八成以上（53 MB），壓成約 64 kbps OGG
+func _test_music_size() -> void:
+	var total := 0
+	var n := 0
+	var all_ogg := true
+	for f in DirAccess.get_files_at("res://audio/music"):
+		if not f.ends_with(".bin"):
+			continue
+		n += 1
+		all_ogg = all_ogg and f.ends_with(".ogg.bin")
+		total += FileAccess.get_file_as_bytes("res://audio/music/" + f).size()
+	print("    音樂 %d 首，合計 %.1f MB" % [n, total / 1048576.0])
+	check(n >= 18 and all_ogg, "音樂檔都是 OGG（主畫面、遊戲中、每日挑戰也是）")
+	check(total < 30 * 1048576, "音樂合計 30 MB 以下")
+
+
 func _test_aspect() -> void:
 	var U = load("res://scripts/core/screen_fit.gd")
 	check(not U.wide_window(Vector2(1080, 2400)), "手機直式（1080×2400）照舊延伸")

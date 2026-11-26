@@ -399,7 +399,7 @@ func show_cabin(area: String = "") -> void:
 	var owned_themes: Array = sh["themes"]
 	if not owned_themes.is_empty() and _cabin_area in ["in", "out"]:
 		var trow := GridContainer.new()  # 主題多了會換行，不會撐破畫面
-		trow.columns = 5
+		trow.columns = 3  # 2026-11-26：一排 5 個時「沙漠金字塔」被裁成「沙漠金字」，改一排 3 個、字太長就縮小
 		trow.add_theme_constant_override("h_separation", 8)
 		trow.add_theme_constant_override("v_separation", 8)
 		var cur := String(sh["theme"])
@@ -408,7 +408,7 @@ func show_cabin(area: String = "") -> void:
 			var tb := Ui.button(nm, Vector2(0, 50), Ui.ACCENT if tid == cur else Ui.PANEL)
 			tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			tb.add_theme_font_size_override("font_size", 17)
-			tb.clip_text = true
+			Ui.fit_button(tb)
 			tb.pressed.connect(_set_cabin_theme.bind(tid))
 			trow.add_child(tb)
 		body.add_child(trow)
@@ -1189,7 +1189,7 @@ func show_leaderboard(board_id: String) -> void:
 func _show_records() -> void:
 	_clear()
 	_content.add_theme_constant_override("separation", 16)
-	_header(tr("我的紀錄"), show_main)
+	_header(tr("我的紀錄"), show_modes)
 	var st = SaveData.store
 	var today := Dates.today_utc()
 	var dr: Dictionary = st.daily_record(today)
@@ -1312,61 +1312,56 @@ func show_main() -> void:
 	var fe: Control = adventure.festival_entry()
 	if fe:
 		col.add_child(fe)
-	# 2026-11-25 開發者：無限模式跟每日挑戰並排（各佔半寬）
+	# 2026-11-26 主頁改版：原本 13 個入口一樣大、沒有主次 →
+	# ① 主線關卡是最大的主角（整排大卡，按下去直接開始下一關）② 每日挑戰、小木屋並排 ③ 其他功能縮成一排小圖示，
+	# 無限模式、森林探險、背包・市集、我的紀錄收進「更多玩法」④ 還沒解鎖的入口不顯示，只提示下一個
 	var badges := Badges.home(SaveData.store, SaveData.today())
-	var duo := HBoxContainer.new()
-	duo.add_theme_constant_override("separation", 14)
-	var daily_c := _lock_card(_daily_card(HomeStyle.col(th, "card"), HomeStyle.col(th, "edge")), "daily")
-	var endless_c := _lock_card(_endless_card(HomeStyle.col(th, "card"), HomeStyle.col(th, "edge")), "endless")
-	for c: Control in [daily_c, endless_c]:
-		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		c.size_flags_stretch_ratio = 1.0
-		duo.add_child(c)
-	col.add_child(duo)
 	var n := LevelLib.count("a")
-	var cleared := 0
-	for i in range(1, n + 1):
-		if SaveData.is_cleared("a", i):
-			cleared += 1
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 14)
-	grid.add_theme_constant_override("v_separation", 12)
-	var pxu := PixelUi.on()  # 像素介面：拿掉說明用的副標，只留數字
-	var specs := [
-		["", tr("主線關卡"), tr("從這裡開始！") if cleared == 0 else (tr("%d / %d 關") % [cleared, n]), show_select.bind("a"), "blocks", false],
-		["character", tr("人物"), "" if pxu else tr("小木屋的主人"), forest.show_character, "person", false],  # 2026-11-23：推動模式入口移除
-		["expedition", tr("森林探險"), "" if pxu else tr("爬塔"), adventure.show_expedition, "tower", false],  # 2026-11-23：自己畫關卡入口移除
-		["gallery", tr("圖鑑"), tr("%d / %d 張") % [cleared, n], show_gallery, "book", bool(badges["gallery"])],
-		["cabin", tr("小木屋"), tr("%d / %d 件家具") % [SaveData.store.data["cabin"].size(), CabinItems.ITEMS.size()], show_cabin, "house", bool(badges["cabin"])],
-		["", tr("排行榜") if Release.ONLINE else tr("我的紀錄"), "" if pxu or not Release.ONLINE else tr("每日挑戰・總分"), show_leaderboard.bind(LB.DAILY), "trophy", false],
-	]
-	for k in specs.size():
-		var sp: Array = specs[k]
-		var feat := String(sp[0])
-		var sub_txt := String(sp[2]) if (feat == "" or Unlocks.is_open(SaveData.store, feat)) else (tr("第 %d 關解鎖") % Unlocks.need(feat))
-		var tile := _lock_card(_tile(sp[1], sub_txt, HomeStyle.tile(th, k), sp[3], sp[4]), feat)
-		if bool(sp[5]):
-			_add_badge(tile)
-		grid.add_child(tile)
-	col.add_child(grid)
-	# 商店、季節通行證、背包・市集：同一排三格
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
+	var cleared := Unlocks.cleared_count(SaveData.store)
 	var card := HomeStyle.col(th, "card")
 	var edge := HomeStyle.col(th, "edge")
-	var store_sub := ("" if pxu else tr("主題・寵物")) if Unlocks.is_open(SaveData.store, "store") else (tr("第 %d 關解鎖") % Unlocks.need("store"))
-	row.add_child(_lock_card(_wide_entry(tr("商店"), store_sub, "coin", card, show_store, edge), "store"))
-	var SP = load("res://scripts/core/season_pass.gd")
-	SP.ensure(SaveData.store, SaveData.today())
-	var pass_sub := (tr("等級 %d / %d") % [SP.level(SaveData.store), SP.TIERS]) if Unlocks.is_open(SaveData.store, "pass") else (tr("第 %d 關解鎖") % Unlocks.need("pass"))
-	var pass_btn := _lock_card(_wide_entry(tr("通行證"), pass_sub, "star", card, forest.show_pass, edge), "pass")
-	if bool(badges["pass"]):
-		_add_badge(pass_btn)
-	row.add_child(pass_btn)
-	var bag_sub := ("" if pxu else tr("稀有物品")) if Unlocks.is_open(SaveData.store, "bag") else (tr("第 %d 關解鎖") % Unlocks.need("bag"))
-	row.add_child(_lock_card(_wide_entry(tr("背包・市集"), bag_sub, "bag", card, adventure.show_bag, edge), "bag"))
-	col.add_child(row)
+	col.add_child(_hero_card(n))
+	var duo := HBoxContainer.new()
+	duo.add_theme_constant_override("separation", 14)
+	if Unlocks.is_open(SaveData.store, "daily"):
+		duo.add_child(_daily_card(card, edge))
+	if Unlocks.is_open(SaveData.store, "cabin"):
+		var cc := _cabin_card(card, edge)
+		if bool(badges["cabin"]):
+			_add_badge(cc)
+		duo.add_child(cc)
+	for c: Control in duo.get_children():
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if duo.get_child_count() > 0:
+		col.add_child(duo)
+	var dock := HBoxContainer.new()
+	dock.add_theme_constant_override("separation", 10)
+	var more_open := Unlocks.is_open(SaveData.store, "endless") or Unlocks.is_open(SaveData.store, "expedition") or Unlocks.is_open(SaveData.store, "bag")
+	var docks := [
+		["gallery", tr("圖鑑"), "book", show_gallery, bool(badges["gallery"])],
+		["character", tr("人物"), "person", forest.show_character, false],
+		["store", tr("商店"), "coin", show_store, false],
+		["pass", tr("通行證"), "star", forest.show_pass, bool(badges["pass"])],
+		["", tr("更多玩法"), "trophy", show_modes, false],
+	]
+	for sp: Array in docks:
+		var feat := String(sp[0])
+		if (feat == "" and not more_open) or (feat != "" and not Unlocks.is_open(SaveData.store, feat)):
+			continue
+		var db := _dock_btn(sp[1], sp[2], sp[3], card, edge)
+		if bool(sp[4]):
+			_add_badge(db)
+		dock.add_child(db)
+	var nx := Unlocks.next_locked(SaveData.store)
+	if not nx.is_empty():
+		var hint := Ui.label(tr("再過 %d 關解鎖「%s」") % [int(nx[1]) - cleared, tr(String(Unlocks.NAMES.get(nx[0], nx[0])))], 20, Ui.DIM)
+		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(hint)
+	var gap := Control.new()  # 小圖示列貼在畫面最下面（像底部選單），中間不留一大塊空白
+	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(gap)
+	if dock.get_child_count() > 0:
+		col.add_child(dock)
 	# 季節祭典只在祭典期間出現（主頁上方獨立一行，見 adventure.festival_entry）
 	if SaveData.enabled and cleared == 0 and not "ftue_welcome" in SaveData.store.data["seen_intro"]:
 		SaveData.store.data["seen_intro"].append("ftue_welcome")
@@ -1425,9 +1420,7 @@ func _show_unlock_guide() -> void:
 	var st = SaveData.store
 	var seen: Array = st.data["seen_intro"]
 	var cleared := Unlocks.cleared_count(st)
-	var last_req := 0
-	for k in Unlocks.REQ:
-		last_req = maxi(last_req, int(Unlocks.REQ[k]))
+	var had: Array = st.data.get("unlocked", [])
 	for k in Unlocks.REQ:
 		var feat := String(k)
 		var key := "unlock_" + feat
@@ -1435,8 +1428,8 @@ func _show_unlock_guide() -> void:
 			continue
 		seen.append(key)
 		SaveData.save_data()
-		if cleared > last_req + 3:
-			continue  # 舊存檔：早就玩過這些功能，不補跳
+		if feat in had or cleared > Unlocks.need(feat) + 3:
+			continue  # 舊存檔：早就玩過這個功能，不補跳
 		var spec: Array = Onboarding.UNLOCK_GUIDE.get(feat, ["star", ""])
 		var ic: Control = null
 		if PixelUi.has_icon(String(spec[0])):
@@ -1453,6 +1446,136 @@ func _show_unlock_guide() -> void:
 			_show_unlock_guide()
 		_dialog = Ui.overlay(self, tr("新功能：%s") % tr(String(Unlocks.NAMES.get(feat, feat))), tr(String(spec[1])), Ui.ACCENT, [[tr("去看看"), on_go, Ui.ACCENT], [tr("知道了"), on_ok]], ic)
 		return
+
+
+## 主線關卡大卡（2026-11-26）：主頁最顯眼的入口，整張按下去直接開始下一關；右邊小按鈕進地圖選關
+const HERO_BG := Color("#ffd98a")
+
+
+func _hero_card(n: int) -> Control:
+	var next := 0
+	for i in range(1, n + 1):
+		if not SaveData.is_cleared("a", i):
+			next = i
+			break
+	var box := HBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	var go: Callable = _start.bind("a", next) if next > 0 else show_select.bind("a")
+	var btn := _half_card(HERO_BG, Ui.ACCENT, go)
+	btn.custom_minimum_size = Vector2(0, 230)
+	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var row: HBoxContainer = btn.get_child(0)
+	var ic: Control = load("res://scripts/ui/icon_view.gd").new()
+	ic.kind = "blocks"
+	ic.custom_minimum_size = Vector2(104, 104)
+	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(ic)
+	var cleared := Unlocks.cleared_count(SaveData.store)
+	_half_text(row, [
+		[tr("主線關卡"), 24, Ui.TEXT.lerp(Ui.ACCENT, 0.5)],
+		[tr("第 %d 關") % next if next > 0 else tr("全部過關！"), 44, Ui.TEXT],
+		[tr("%d / %d 關") % [cleared, n], 20, Ui.DIM],
+	])
+	# 「開始」膠囊：讓人一眼知道這張卡可以直接玩
+	var pill := PanelContainer.new()
+	var ps := Ui.card_style(Ui.ACCENT, 16)
+	ps.content_margin_left = 20
+	ps.content_margin_right = 20
+	ps.content_margin_top = 10
+	ps.content_margin_bottom = 10
+	pill.add_theme_stylebox_override("panel", ps)
+	pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pl := Ui.label(tr("開始") if next > 0 else tr("選關"), 28, Color.WHITE)
+	pl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pill.add_child(pl)
+	row.add_child(pill)
+	box.add_child(btn)
+	var th := String(Products.shop(SaveData.store)["theme"])
+	var sel := _dock_btn(tr("地圖"), "tower", show_select.bind("a"), HomeStyle.col(th, "card"), HomeStyle.col(th, "edge"))
+	sel.custom_minimum_size = Vector2(112, 230)
+	sel.size_flags_horizontal = Control.SIZE_FILL
+	box.add_child(sel)
+	return box
+
+
+## 小木屋卡片（半寬，2026-11-26）：左邊小屋圖示，右邊家具數
+func _cabin_card(bg: Color, edge: Color) -> Button:
+	var btn := _half_card(bg, edge, show_cabin.bind(""))
+	var row: HBoxContainer = btn.get_child(0)
+	var ic: Control = load("res://scripts/ui/icon_view.gd").new()
+	ic.kind = "house"
+	ic.custom_minimum_size = Vector2(84, 84)
+	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(ic)
+	_half_text(row, [
+		[tr("小木屋"), 30, Ui.TEXT],
+		[tr("%d / %d 件家具") % [SaveData.store.data["cabin"].size(), CabinItems.ITEMS.size()], 20, Ui.DIM],
+	])
+	return btn
+
+
+## 主頁下方一排小圖示（2026-11-26）：上面圖示、下面名稱
+func _dock_btn(title: String, icon: String, cb: Callable, bg: Color, edge: Color) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(0, 118)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.clip_contents = true
+	if PixelUi.on():
+		PixelUi.key(b, bg)
+	else:
+		for st in ["normal", "hover", "pressed", "disabled"]:
+			var sb := Ui._key(bg, st)
+			sb.border_color = edge
+			b.add_theme_stylebox_override(st, sb)
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.pressed.connect(cb)
+	Ui._add_press_feel(b)
+	var v := VBoxContainer.new()
+	v.set_anchors_preset(Control.PRESET_FULL_RECT)
+	v.offset_left = 4
+	v.offset_right = -4
+	v.offset_top = 8
+	v.offset_bottom = -14
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 4)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ic: Control = load("res://scripts/ui/icon_view.gd").new()
+	ic.kind = icon
+	if icon == "star":
+		ic.color = Color("#f5c84c")
+	ic.custom_minimum_size = Vector2(52, 52)
+	ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(ic)
+	var l := Ui.label(title, 18, Ui.TEXT)
+	Ui.fit_clip(l, 12)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(l)
+	b.add_child(v)
+	return b
+
+
+## 更多玩法（2026-11-26）：無限模式、森林探險、背包・市集、我的紀錄收在這一頁，主頁不再全部攤開
+func show_modes() -> void:
+	_clear()
+	_content.add_theme_constant_override("separation", 16)
+	_header(tr("更多玩法"), show_main)
+	var th := String(Products.shop(SaveData.store)["theme"])
+	var card := HomeStyle.col(th, "card")
+	var edge := HomeStyle.col(th, "edge")
+	_content.add_child(_lock_card(_endless_card(card, edge), "endless"))
+	var specs := [
+		["expedition", tr("森林探險"), tr("爬塔"), "tower", adventure.show_expedition],
+		["bag", tr("背包・市集"), tr("稀有物品"), "bag", adventure.show_bag],
+		["", tr("排行榜") if Release.ONLINE else tr("我的紀錄"), "", "trophy", show_leaderboard.bind(LB.DAILY)],
+	]
+	for sp: Array in specs:
+		var feat := String(sp[0])
+		var sub := String(sp[2]) if (feat == "" or Unlocks.is_open(SaveData.store, feat)) else (tr("第 %d 關解鎖") % Unlocks.need(feat))
+		_content.add_child(_lock_card(_wide_entry(sp[1], sub, sp[3], card, sp[4], edge), feat))
 
 
 func _lock_card(ctrl: Button, feature: String) -> Button:

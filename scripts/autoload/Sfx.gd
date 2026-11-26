@@ -173,7 +173,7 @@ func play(name: String, pitch: float = 1.0) -> void:
 	p.play()
 
 
-## 播放背景音樂：name = "menu" / "game" / "daily"，檔案 res://audio/music/<name>.mp3.bin
+## 播放背景音樂：name = "menu" / "game" / "daily"，檔案 res://audio/music/<name>.ogg.bin（2026-11-26 起全部壓成 64 kbps OGG；舊的 .mp3.bin 也讀得到）
 ## （副檔名 .bin 讓 Godot 不匯入，直接讀原始 MP3；匯出時由 include_filter 帶進去）。
 ## 同一首正在播就不重來；檔案不存在或設定關閉時安靜停止。
 func play_music(name: String) -> void:
@@ -201,7 +201,9 @@ func play_music(name: String) -> void:
 				_music.stream = s
 				_music.play())
 		return
-	var path := "res://audio/music/%s.mp3.bin" % name
+	var path := "res://audio/music/%s.ogg.bin" % name
+	if not FileAccess.file_exists(path):
+		path = "res://audio/music/%s.mp3.bin" % name
 	if not FileAccess.file_exists(path):
 		_music.stop()
 		return
