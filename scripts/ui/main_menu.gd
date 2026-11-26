@@ -27,6 +27,7 @@ const HomeStyle = preload("res://scripts/ui/home_style.gd")
 const PixelUi = preload("res://scripts/ui/pixel_ui.gd")
 const CloudSave = preload("res://scripts/core/cloud_save.gd")
 const Unlocks = preload("res://scripts/core/unlocks.gd")
+const Onboarding = preload("res://scripts/core/onboarding.gd")
 const Badges = preload("res://scripts/core/badges.gd")
 
 const PROTOS := {
@@ -1369,13 +1370,88 @@ func show_main() -> void:
 	if SaveData.enabled and cleared == 0 and not "ftue_welcome" in SaveData.store.data["seen_intro"]:
 		SaveData.store.data["seen_intro"].append("ftue_welcome")
 		SaveData.save_data()
-		_close_dialog()
-		_dialog = Ui.overlay(self, tr("歡迎來到方塊森林！"), tr("點選方塊讓它沿箭頭滑出，在下方湊滿連續 3 個同色即可消除。\n先試試看第 1 關「蘋果」吧！"), Ui.ACCENT, [[tr("開始第 1 關"), _start_ftue_level, Ui.ACCENT], [tr("先逛逛主頁"), _close_dialog]])
+		_story_page(0)
+	elif SaveData.enabled:
+		_show_unlock_guide.call_deferred()
+
+
+## 開場故事三頁（資料在 scripts/core/onboarding.gd）
+func _story_page(i: int) -> void:
+	_close_dialog()
+	var extra: Control = null
+	if i == 0:
+		var cv: Control = CabinView.new()
+		cv.area = "out"
+		cv.show_hint = false
+		cv.custom_minimum_size = Vector2(460, 250)
+		cv.clip_contents = true
+		cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		extra = cv
+	elif i == 1:
+		var lv := LevelLib.load_level("a", 1)
+		if lv.has("picture"):
+			extra = load("res://scripts/ui/picture_view.gd").make(lv["picture"]["rows"], 16.0)
+	var buttons: Array
+	if i < Onboarding.STORY.size() - 1:
+		buttons = [[tr("下一步"), _story_page.bind(i + 1), Ui.ACCENT], [tr("略過"), _story_page.bind(Onboarding.STORY.size() - 1)]]
+	else:
+		buttons = [[tr("開始第 1 關"), _start_ftue_level, Ui.ACCENT], [tr("先逛逛主頁"), _close_dialog]]
+	_dialog = Ui.overlay(self, tr(String(Onboarding.STORY[i][0])), tr(String(Onboarding.STORY[i][1])), Ui.ACCENT, buttons, extra)
 
 
 func _start_ftue_level() -> void:
 	_close_dialog()
 	_start("a", 1)
+
+
+## 解鎖新功能說明卡（資料在 scripts/core/onboarding.gd）：回主頁時一張一張跳，舊存檔不補跳
+func _unlock_open(feature: String) -> Callable:
+	match feature:
+		"cabin": return show_cabin.bind("")
+		"gallery": return show_gallery
+		"pass": return forest.show_pass
+		"character": return forest.show_character
+		"store": return show_store
+		"daily": return show_daily
+		"endless": return adventure.show_endless
+		"expedition": return adventure.show_expedition
+		_: return adventure.show_bag
+
+
+func _show_unlock_guide() -> void:
+	if is_instance_valid(_dialog) or not is_inside_tree():
+		return
+	var st = SaveData.store
+	var seen: Array = st.data["seen_intro"]
+	var cleared := Unlocks.cleared_count(st)
+	var last_req := 0
+	for k in Unlocks.REQ:
+		last_req = maxi(last_req, int(Unlocks.REQ[k]))
+	for k in Unlocks.REQ:
+		var feat := String(k)
+		var key := "unlock_" + feat
+		if key in seen or not Unlocks.is_open(st, feat):
+			continue
+		seen.append(key)
+		SaveData.save_data()
+		if cleared > last_req + 3:
+			continue  # 舊存檔：早就玩過這些功能，不補跳
+		var spec: Array = Onboarding.UNLOCK_GUIDE.get(feat, ["star", ""])
+		var ic: Control = null
+		if PixelUi.has_icon(String(spec[0])):
+			var tex := TextureRect.new()
+			tex.texture = PixelUi.icon_scaled(String(spec[0]), 96)
+			tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			ic = tex
+		var go := _unlock_open(feat)
+		var on_go := func() -> void:
+			_close_dialog()
+			go.call()
+		var on_ok := func() -> void:
+			_close_dialog()
+			_show_unlock_guide()
+		_dialog = Ui.overlay(self, tr("新功能：%s") % tr(String(Unlocks.NAMES.get(feat, feat))), tr(String(spec[1])), Ui.ACCENT, [[tr("去看看"), on_go, Ui.ACCENT], [tr("知道了"), on_ok]], ic)
+		return
 
 
 func _lock_card(ctrl: Button, feature: String) -> Button:

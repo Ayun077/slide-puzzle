@@ -184,8 +184,7 @@ func _collect(n: Node, out: Array) -> void:
 		elif c is Button:
 			txt = (c as Button).text
 		if txt != "" and not wrap:
-			out.append([c.get_combined_minimum_size().x, c.get_class(), txt.replace("
-", "⏎")])
+			out.append([c.get_combined_minimum_size().x, c.get_class(), txt.replace("\n", "⏎")])
 	for ch in n.get_children():
 		_collect(ch, out)
 
@@ -194,8 +193,7 @@ func _scan_buttons(n: Node, where: String) -> void:
 	if n is Button and (n as Control).is_visible_in_tree() and (n as Button).text != "" and not (n as Button).clip_text and (n as Button).autowrap_mode == TextServer.AUTOWRAP_OFF:
 		var b := n as Button
 		var tw := b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x
-		if tw > b.size.x - 4.0 and not "
-" in b.text:
+		if tw > b.size.x - 4.0 and not "\n" in b.text:
 			_report(where, b, "按鈕文字比按鈕寬（字 %d / 鈕 %d）" % [int(tw), int(b.size.x)])
 	for ch in n.get_children():
 		_scan_buttons(ch, where)

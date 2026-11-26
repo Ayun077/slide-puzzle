@@ -77,6 +77,7 @@ func _init() -> void:
 	_run("營收：限定套組、贊助包、外圍激勵廣告", _test_monetize_1126)
 	_run("體驗優化：漸進解鎖、通知紅點、色弱設定", _test_ux_1126)
 	_run("字型：程式與翻譯用到的字都有收錄（網頁版沒有系統字型可以補）", _test_font_coverage)
+	_run("開場故事、解鎖新功能引導：每個功能都有說明、文字都有翻譯", _test_story_unlock_guide)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
@@ -2388,3 +2389,27 @@ func _gd_files(dir: String, out: Array[String]) -> void:
 			out.append(dir.path_join(f))
 	for sub in DirAccess.get_directories_at(dir):
 		_gd_files(dir.path_join(sub), out)
+
+
+## 2026-11-26：開場故事三頁、解鎖新功能說明卡（主選單）
+func _test_story_unlock_guide() -> void:
+	var MM = load("res://scripts/core/onboarding.gd")
+	var UL = load("res://scripts/core/unlocks.gd")
+	var story: Array = MM.STORY
+	var guide: Dictionary = MM.UNLOCK_GUIDE
+	check(story.size() == 3, "開場故事有 3 頁")
+	for k in UL.REQ:
+		check(guide.has(k) and String(guide[k][1]) != "", "解鎖功能「%s」有說明卡" % k)
+	var texts: Array[String] = ["下一步", "略過", "新功能：%s", "去看看", "知道了"]
+	for pg in story:
+		texts.append(String(pg[0]))
+		texts.append(String(pg[1]))
+	for k in guide:
+		texts.append(String(guide[k][1]))
+	for lang in ["en", "ja", "es", "cn"]:
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/%s.json" % lang))
+		var miss := []
+		for s in texts:
+			if not d.has(s):
+				miss.append(s.left(12))
+		check(miss.is_empty(), "%s 翻譯齊全（缺：%s）" % [lang, ", ".join(miss)])
