@@ -3,7 +3,6 @@ extends RefCounted
 
 const Unlocks = preload("res://scripts/core/unlocks.gd")
 const SeasonPass = preload("res://scripts/core/season_pass.gd")
-const Fishing = preload("res://scripts/core/fishing.gd")
 const Products = preload("res://scripts/core/products.gd")
 const Visitors = preload("res://scripts/core/visitors.gd")
 const Release = preload("res://scripts/core/release.gd")
@@ -20,9 +19,9 @@ static func pass_claimable(store, date: String) -> bool:
 	return false
 
 
-static func cabin_ready(store, date: String) -> bool:
-	if store.owns("pond") and Fishing.left(store, date) > 0:
-		return true
+## 小木屋：只有拿到還沒聽過的新唱片才亮。
+## （2026-11-26 開發者：拿掉「池塘還能釣魚」— 釣魚次數每天重置，紅點會天天亮著，變成在催玩家）
+static func cabin_ready(store, _date: String) -> bool:
 	var sh := Products.shop(store)
 	var recs: Array = sh.get("records_new", []) if sh.get("records_new") is Array else []
 	return not recs.is_empty()

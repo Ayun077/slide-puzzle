@@ -2337,6 +2337,8 @@ func _test_ux_1126() -> void:
 	# 解鎖後：通行證可領時 true，領完變 false
 	s2.mark_cleared("a", 1, 3)
 	var b1 := BG.home(s2, d)
-	check(bool(b1["pass"]) and bool(b1["cabin"]), "解鎖後通行證可領、有池塘可釣魚皆顯示紅點")
+	check(bool(b1["pass"]) and bool(b1["cabin"]), "解鎖後通行證可領、有新唱片皆顯示紅點")
+	PR.shop(s2)["records_new"] = []
+	check(not BG.cabin_ready(s2, d), "只有池塘還能釣魚、沒有新唱片時，小木屋不亮紅點")
 	SP.claim(s2, d, "free", 0)
 	check(not BG.pass_claimable(s2, d), "領完通行證獎勵後紅點消失")
