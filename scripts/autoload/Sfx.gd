@@ -22,7 +22,7 @@ var _next := 0
 var _music: AudioStreamPlayer
 var _music_path := ""
 var _rng := RandomNumberGenerator.new()
-## 網頁版音樂：用到才下載（見 _want_download）
+## 網頁版音樂：主選單、關卡、每日挑戰 3 首打包在遊戲裡（一開就有聲音）；唱片用到才下載（見 _want_download）
 var _fetch_queue: Array[String] = []
 var _fetch_busy := false
 var _http: HTTPRequest
@@ -39,9 +39,6 @@ func _ready() -> void:
 	_music.volume_db = -8.0
 	add_child(_music)
 	apply_volume()
-	if OS.has_feature("web"):  # 主選單音樂會先要；關卡、每日挑戰的音樂接著在背景下載
-		_want_download.call_deferred("res://audio/music/game.ogg.bin")
-		_want_download.call_deferred("res://audio/music/daily.ogg.bin")
 	_streams["button"] = _make(0.05, func(t): return _env(t, 0.004, 0.04) * (0.6 * sin(TAU * 620.0 * t) + 0.25 * sin(TAU * 1240.0 * t)))
 	_streams["tap"] = _make(0.06, func(t): return _env(t, 0.002, 0.05) * (0.7 * sin(TAU * 880.0 * t * (1.0 - t * 2.0)) + 0.3 * _noise()))
 	_ensure_style.call_deferred(slide_style())  # 目前選用的音色先合成好，第一次滑出才不會卡

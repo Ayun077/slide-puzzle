@@ -86,7 +86,7 @@ static func music_file(id: String) -> String:
 	return ""
 
 
-## 網頁版（2026-11-27 開發者：「遊戲打開偏慢」）：音樂檔不打包進遊戲，用到才從網頁旁邊的 music/ 下載，存在這裡
+## 網頁版（2026-11-27 開發者：「遊戲打開偏慢」）：唱片音樂不打包進遊戲，用到才從網頁旁邊的 music/ 下載，存在這裡
 const CACHE_DIR := "user://music/"
 
 

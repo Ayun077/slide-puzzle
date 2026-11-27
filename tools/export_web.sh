@@ -1,5 +1,6 @@
 #!/bin/sh
-# 網頁版匯出（2026-11-27）：音樂不打包進 index.pck，改放在 index.html 旁邊的 music/，遊戲用到才下載（Sfx._want_download）
+# 網頁版匯出（2026-11-27）：主選單、關卡、每日挑戰 3 首音樂打包在 index.pck（一開就有聲音）；
+# 唱片音樂（rec_*）放在 index.html 旁邊的 music/，遊戲用到才下載（Sfx._want_download）
 #   sh tools/export_web.sh <輸出資料夾> [Web|"Web CrazyGames"]
 # 例：sh tools/export_web.sh "D:/小遊戲/build/web"
 #     sh tools/export_web.sh build/crazygames "Web CrazyGames"
@@ -10,5 +11,5 @@ G="${GODOT:-/d/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64
 mkdir -p "$OUT/music"
 "$G" --headless --path . --export-release "$PRESET" "$OUT/index.html"
 rm -f "$OUT"/music/*.bin
-cp audio/music/*.ogg.bin "$OUT/music/"
-echo "匯出完成：$OUT（音樂 $(ls "$OUT/music" | wc -l) 首）"
+cp audio/music/rec_*.ogg.bin "$OUT/music/"
+echo "匯出完成：$OUT（唱片音樂 $(ls "$OUT/music" | wc -l) 首）"
