@@ -316,7 +316,8 @@
 	"intro": "",
 	"metrics": {
 		"steps": 30,
-		"target_greedy": 0.09,
-		"greedy_win_rate": 0.018
+		"greedy_win_rate": 0.018,
+		"target_smart": 0.22,
+		"smart_win_rate": 0.15
 	}
 }

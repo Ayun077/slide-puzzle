@@ -1067,6 +1067,7 @@ func _test_seasons_pass() -> void:
 	check(SP.XP_PER_TIER == 50 and SP.TIERS == 15 and SP.FREE.size() == 15 and SP.PAID.size() == 15, "通行證 15 級、每級 50 經驗，兩條線都有 15 個獎勵")
 	SP.add_xp(s, d, SP.XP_PER_TIER * 2 + 10)
 	check(SP.level(s) == 2, "兩級多一點經驗 = 2 級")
+	check(SP.star_xp(0, 3) == 3 * SP.XP_STAR and SP.star_xp(3, 3) == 0 and SP.star_xp(1, 3) == 2 * SP.XP_STAR and SP.star_xp(3, 1) == 0, "通行證：重玩同樣星數不給經驗，只算新拿到的星星")
 	var g0 := s.gold()
 	check(not SP.claim(s, d, "free", 0).is_empty() and s.gold() == g0 + 100, "領免費線第 1 級")
 	check(SP.claim(s, d, "free", 0).is_empty(), "同一級不能領兩次")
@@ -1289,12 +1290,11 @@ func _test_difficulty() -> void:
 			var lv := LevelLib.load_level(mode, i)
 			var easy := LevelLib.load_level("a", i)
 			ok = ok and _replay_a(lv, lv.get("solution", [])) and String(lv["picture"]["id"]) == String(easy["picture"]["id"])
-			if float(lv["metrics"]["greedy_win_rate"]) <= float(easy["metrics"]["greedy_win_rate"]) + 0.05:
+			# 2026-11-27 困難改用聰明玩家重挑：用同一把尺（聰明玩家過關率）比較，困難不能比簡單容易
+			if float(lv["metrics"].get("smart_win_rate", 1.0)) <= float(easy["metrics"].get("smart_win_rate", 1.0)):
 				harder += 1
 		check(ok, "%s 難度每關的解都能重播過關、圖和簡單一樣" % mode)
-		# 2026-11-27：簡單第 5～70 關改用聰明玩家標準重挑、變難了，困難模式還沒重調（開發者：先試玩簡單再調困難）
-		# → 暫時從 80% 放寬到 70%；困難模式重做後改回 0.8
-		check(harder >= m * 0.7, "%s 難度大多比簡單難（%d / %d 關貪婪過關率不高於簡單；困難重調前暫時放寬到 70%%）" % [mode, harder, m])
+		check(harder >= m * 0.8, "%s 難度大多比簡單難（%d / %d 關聰明玩家過關率不高於簡單）" % [mode, harder, m])
 
 
 func _test_people_facts() -> void:

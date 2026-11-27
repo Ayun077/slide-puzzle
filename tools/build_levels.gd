@@ -48,7 +48,10 @@ func _init() -> void:
 		_build_a(A_SMART_FROM, A_LEVELS)
 	# 2026-11-23：主線 70 關全部過關後解鎖困難（h），困難全過再解鎖挑戰（x）。同一張圖、更難的關卡
 	# 2026-11-23 開發者：挑戰難度先不做（x 的設定保留，之後要做再跑 -- x）
-	if which.begins_with("h70"):
+	if which.begins_with("h="):  # 2026-11-27：困難分段並行，例如 -- h=1-12
+		var hr := which.substr(2).split("-")
+		_build_diff("h", int(hr[0]), int(hr[1]))
+	elif which.begins_with("h70"):
 		_build_diff("h", 70)  # 只補第 70 關
 	elif "h" in which:
 		_build_diff("h")
@@ -382,8 +385,10 @@ func _write_text(path: String, text: String) -> void:
 # ---------------- 困難／挑戰難度（2026-11-23） ----------------
 
 ## 難度設定：目標貪婪過關率乘上倍率、加更多特殊方塊、預定解法的暫存區上限
+## 2026-11-27 開發者：「著手製作困難關卡」→ 困難改用聰明玩家過關率當標準（跟簡單同一把尺）：
+## 目標 = 簡單的聰明目標 × smart（0.5），所以每一關的困難版都瞄準比簡單版難一倍左右，候選也比以前多。
 const DIFF := {
-	"h": {"name": "困難", "target": 0.55, "add": {"locks": 1, "questions": 1}, "buffers": [3, 4], "seed": 900000},
+	"h": {"name": "困難", "target": 0.55, "smart": 0.5, "add": {"locks": 1, "questions": 1}, "buffers": [3, 4], "smart_buffers": [2, 3], "seed": 900000},
 	"x": {"name": "挑戰", "target": 0.3, "add": {"locks": 2, "questions": 2, "rotators": 1}, "buffers": [3], "seed": 950000},
 }
 
@@ -398,46 +403,64 @@ static func diff_features(mode: String, level_no: int) -> Dictionary:
 	return f
 
 
-func _build_diff(mode: String, from: int = 1) -> void:
+func _build_diff(mode: String, from: int = 1, to: int = A_LEVELS) -> void:
 	var cfg: Dictionary = DIFF[mode]
-	print("== %s難度：第 %d～%d 關 ==" % [cfg["name"], from, A_LEVELS])
+	var use_smart := cfg.has("smart")
+	print("== %s難度：第 %d～%d 關 ==" % [cfg["name"], from, to])
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://levels/%s" % mode))
-	for level_no in range(from, A_LEVELS + 1):
+	for level_no in range(from, to + 1):
 		var pic: Dictionary = APictures.PICTURES[level_no - 1]
 		var target := clampf(a_target(level_no) * float(cfg["target"]), 0.02, 1.0)
+		var easy_rate := 1.0
+		if use_smart:
+			target = clampf(a_smart_target(level_no) * float(cfg["smart"]), 0.05, 0.9)
+			var easy_lv: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://levels/a/level_%03d.json" % level_no))
+			easy_rate = float(easy_lv["metrics"].get("smart_win_rate", 1.0))
 		var feats := diff_features(mode, level_no)
 		var best := {}
 		var best_diff := 9.0
-		for tangle in [1.5, 2.5, 3.0]:
-			for mb in cfg["buffers"]:
-				for k in 2:
-					var seed_value: int = int(cfg["seed"]) + level_no * 1000 + int(tangle * 10) * 10 + mb + k * 5
-					var d := PGen.generate(pic, {"tangle": tangle, "max_buffer": mb, "rule": "line"}, seed_value)
-					if d.is_empty():
-						continue
-					if level_no >= A_SIDE_FROM:
-						d["buffer_rule"] = "side"
-						d.erase("construct_solution")
-						var s := ASolver.new()
-						s.setup(d)
-						var sol := s.solve(60000)
-						if not sol["solvable"]:
+		# 第一輪 6 個種子；聰明玩家版找不到合適候選（全是 0%、100% 或比簡單容易）時，第二輪換更多糾纏度、再試 24 個種子
+		for pass_k: Array in ([[0, 6, [1.5, 2.5, 3.0]], [6, 30, [0.5, 1.0, 1.5, 2.0, 2.5, 3.0]]] if use_smart else [[0, 2, [1.5, 2.5, 3.0]]]):
+			if int(pass_k[0]) > 0 and best_diff < 1.0:
+				break
+			for tangle in pass_k[2]:
+				for mb in cfg.get("smart_buffers", cfg["buffers"]) if use_smart else cfg["buffers"]:
+					for k in range(int(pass_k[0]), int(pass_k[1])):
+						var seed_value: int = int(cfg["seed"]) + level_no * 1000 + int(tangle * 10) * 10 + mb + k * 5
+						var d := PGen.generate(pic, {"tangle": tangle, "max_buffer": mb, "rule": "line"}, seed_value)
+						if d.is_empty():
 							continue
-						d["solution"] = sol["solution"]
-					else:
-						d["solution"] = d["construct_solution"]
-						d.erase("construct_solution")
-					var rng := RandomNumberGenerator.new()
-					rng.seed = seed_value
-					d = AFeatures.decorate(d, feats, rng)
-					var s2 := ASolver.new()
-					s2.setup(d)
-					if not s2.replay_ok(d["solution"]):
-						continue
-					var diff := absf(s2.greedy_win_rate(A_QUICK_RUNS, seed_value) - target)
-					if diff < best_diff:
-						best_diff = diff
-						best = d
+						if level_no >= A_SIDE_FROM:
+							d["buffer_rule"] = "side"
+							d.erase("construct_solution")
+							var s := ASolver.new()
+							s.setup(d)
+							var sol := s.solve(60000)
+							if not sol["solvable"]:
+								continue
+							d["solution"] = sol["solution"]
+						else:
+							d["solution"] = d["construct_solution"]
+							d.erase("construct_solution")
+						var rng := RandomNumberGenerator.new()
+						rng.seed = seed_value
+						d = AFeatures.decorate(d, feats, rng)
+						var s2 := ASolver.new()
+						s2.setup(d)
+						if not s2.replay_ok(d["solution"]):
+							continue
+						var rate_q: float = smart_rate(d, -1, A_SMART_QUICK, seed_value) if use_smart else s2.greedy_win_rate(A_QUICK_RUNS, seed_value)
+						var diff := absf(rate_q - target)
+						# 小盤面的聰明玩家幾乎只有 0% 或 100%：先排除「聰明玩家完全過不了」與「比簡單版容易」的候選，都沒有才退而求其次
+						if use_smart and rate_q < 0.03:
+							diff += 1.0
+						if use_smart and rate_q > easy_rate:
+							diff += 1.0
+						if use_smart and rate_q > 0.95:  # 困難不該是「聰明玩家必過」
+							diff += 1.0
+						if diff < best_diff:
+							best_diff = diff
+							best = d
 		assert(not best.is_empty(), "%s 第 %d 關沒有候選" % [mode, level_no])
 		var s3 := ASolver.new()
 		s3.setup(best)
@@ -447,5 +470,11 @@ func _build_diff(mode: String, from: int = 1) -> void:
 		best["chapter"] = (level_no - 1) / 10 + 1
 		best["intro"] = ""
 		best["metrics"] = {"steps": best["blocks"].size(), "target_greedy": snappedf(target, 0.01), "greedy_win_rate": rate}
+		var smart := -1.0
+		if use_smart:
+			smart = snappedf(smart_rate(best, -1, A_SMART_RUNS, 11), 0.001)
+			best["metrics"].erase("target_greedy")
+			best["metrics"]["target_smart"] = snappedf(target, 0.01)
+			best["metrics"]["smart_win_rate"] = smart
 		_write_json("res://levels/%s/level_%03d.json" % [mode, level_no], best)
-		print("  %s %2d %-6s 目標 %.2f → 貪婪 %.3f  %s" % [mode, level_no, pic["name"], target, rate, JSON.stringify(feats)])
+		print("  %s %2d %-6s 目標 %.2f → 聰明 %.3f 貪婪 %.3f  %s" % [mode, level_no, pic["name"], target, smart, rate, JSON.stringify(feats)])

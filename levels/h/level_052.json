@@ -342,7 +342,8 @@
 	"intro": "",
 	"metrics": {
 		"steps": 33,
-		"target_greedy": 0.17,
-		"greedy_win_rate": 0.166
+		"greedy_win_rate": 0.166,
+		"target_smart": 0.33,
+		"smart_win_rate": 0.35
 	}
 }
