@@ -233,6 +233,8 @@
 		"steps": 21,
 		"target_greedy": 0.2,
 		"greedy_win_rate": 0.074,
+		"target_smart": 0.49,
+		"smart_win_rate": 0.79,
 		"random_win_rate": 0.005,
 		"avg_choices": 3.67,
 		"traps": 1322,

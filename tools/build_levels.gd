@@ -3,12 +3,16 @@ extends SceneTree
 ##   godot --headless --path . --script res://tools/build_levels.gd -- a
 ##   godot --headless --path . --script res://tools/build_levels.gd -- b
 ##   godot --headless --path . --script res://tools/build_levels.gd -- p   （推動模式）
+##   godot --headless --path . --script res://tools/build_levels.gd -- a=5-14   （只做第 5～14 關、不寫報告；可多開幾個並行）
+##   godot --headless --path . --script res://tools/build_levels.gd -- areport  （依現有關卡檔重寫報告）
 ## 會覆寫 levels/<a|b>/level_###.json 與 docs/reports/proto_<a|b>_levels.md
 
 const APictures = preload("res://scripts/proto_a/a_pictures.gd")
 const PGen = preload("res://scripts/proto_a/a_picture_gen.gd")
 const AFeatures = preload("res://scripts/proto_a/a_features.gd")
 const ASolver = preload("res://scripts/proto_a/a_solver.gd")
+const SmartPlay = preload("res://scripts/core/smart_play.gd")
+const ChapterBoss = preload("res://scripts/core/chapter_boss.gd")
 const PushBoard = preload("res://scripts/proto_a/a_push_board.gd")
 const PSolver = preload("res://scripts/proto_a/a_push_solver.gd")
 
@@ -19,27 +23,38 @@ const A_TANGLES := [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
 const A_RULE := "line"     # 2026-11-22 試玩回饋：暫存區改成「最右邊連續 3 個同色才消」
 const A_BUFFERS := [3, 4]  # 預定解法的暫存區上限：越高越需要精打細算
 const A_SEEDS := 6
+## 2026-11-27 開發者：「改用聰明玩家的過關率當難度標準重新挑關卡」
+## 聰明玩家（scripts/core/smart_play.gd）會往前想一步，舊標準（貪婪玩家）挑出的關卡它約七成都能過 → 太好破。
+## 現在挑關看聰明玩家過關率（頭目關用加裝頭目技能後的版本量），候選加倍；第 1～4 關是教學關，不重做。
+const A_SMART_QUICK := 60    # 挑候選時每個玩幾次
+const A_SMART_RUNS := 300    # 寫進關卡檔的指標玩幾次
+const A_SMART_FROM := 5
 
 
 
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
 	var which := "ab" if args.is_empty() else String(args[0])
-	if "a3" in which:
+	if which.begins_with("a="):
+		var r := which.substr(2).split("-")
+		_build_a(int(r[0]), int(r[1]), false)
+	elif which == "areport":
+		_write_a_report()
+	elif "a3" in which:
 		_build_a(41, A_LEVELS)  # 只做第 41 關之後（新地圖區域）
 	elif "a2" in which:
 		_build_a(21, A_LEVELS)  # 只重做第 21 關之後
 	elif "a" in which:
-		_build_a(1, A_LEVELS)
+		_build_a(A_SMART_FROM, A_LEVELS)
 	# 2026-11-23：主線 70 關全部過關後解鎖困難（h），困難全過再解鎖挑戰（x）。同一張圖、更難的關卡
 	# 2026-11-23 開發者：挑戰難度先不做（x 的設定保留，之後要做再跑 -- x）
 	if which.begins_with("h70"):
 		_build_diff("h", 70)  # 只補第 70 關
 	elif "h" in which:
 		_build_diff("h")
-	if "x" in which:
+	if "x" in which and not which.begins_with("a"):
 		_build_diff("x")
-	if "p" in which:
+	if "p" in which and not which.begins_with("a"):
 		_build_p()
 	quit(0)
 
@@ -78,6 +93,21 @@ static func a_target(level_no: int) -> float:
 		"喘息": base += 0.15
 		"困難": base -= 0.15
 	return clampf(base, 0.05, 1.0)
+
+
+## 聰明玩家過關率的目標：由貪婪目標換算（保留每章、每 10 關的節奏），落在 25%～95%
+static func a_smart_target(level_no: int) -> float:
+	return clampf(0.2 + 1.5 * a_target(level_no), 0.25, 0.95)
+
+
+## 這個候選給聰明玩家玩的過關率（頭目關先加裝頭目技能，跟遊戲裡一樣）
+static func smart_rate(d: Dictionary, level_no: int, runs: int, seed_value: int) -> float:
+	var lv := d
+	if ChapterBoss.is_boss("a", level_no):
+		lv = ChapterBoss.prepare(d, level_no)
+	var sp := SmartPlay.new()
+	sp.setup(lv)
+	return float(sp.win_rate(runs, seed_value)["win"])
 
 
 ## 每關要加的新元素（2026-11-23 開發者要求：從第 5 關開始每 5 關登場一個新規則，之後的關卡繼續混合出現）
@@ -122,9 +152,9 @@ func _make_advanced(pic: Dictionary, level_no: int, target: float) -> Dictionary
 	var best := {}
 	var best_diff := 9.0
 	var feats := a_features(level_no)
-	for tangle in [0.5, 1.5, 2.5]:
+	for tangle in [0.5, 1.5, 2.5, 3.0]:
 		for mb in [3, 4]:
-			for k in 2:
+			for k in 5:
 				var seed_value: int = 700000 + level_no * 10000 + int(tangle * 10) * 100 + mb * 10 + k
 				var d := PGen.generate(pic, {"tangle": tangle, "max_buffer": mb, "rule": "line"}, seed_value)
 				if d.is_empty():
@@ -149,19 +179,19 @@ func _make_advanced(pic: Dictionary, level_no: int, target: float) -> Dictionary
 				s2.setup(d)
 				if not s2.replay_ok(d["solution"]):
 					continue
-				var diff := absf(s2.greedy_win_rate(A_QUICK_RUNS, seed_value) - target)
+				var diff := absf(smart_rate(d, level_no, A_SMART_QUICK, seed_value) - target)
 				if diff < best_diff:
 					best_diff = diff
 					best = d
 	return best
 
 
-func _build_a(from: int, to: int) -> void:
+func _build_a(from: int, to: int, report: bool = true) -> void:
 	print("== 原型 A：依像素圖生成第 %d～%d 關 ==" % [from, to])
 	for level_no in range(from, to + 1):
 		var i := level_no - 1
 		var pic: Dictionary = APictures.PICTURES[i]
-		var target := a_target(level_no)
+		var target := a_smart_target(level_no)
 		var best := {}
 		var best_diff := 9.0
 		if level_no >= A_SIDE_FROM or not a_features(level_no).is_empty():
@@ -176,9 +206,8 @@ func _build_a(from: int, to: int) -> void:
 					var d := PGen.generate(pic, {"tangle": tangle, "max_buffer": mb, "rule": A_RULE}, seed_value)
 					if d.is_empty():
 						continue
-					var s := ASolver.new()
-					s.setup(d)
-					var diff := absf(s.greedy_win_rate(A_QUICK_RUNS, seed_value) - target)
+					d["solution"] = d["construct_solution"]
+					var diff := absf(smart_rate(d, level_no, A_SMART_QUICK, seed_value) - target)
 					if diff < best_diff:
 						best_diff = diff
 						best = d
@@ -186,7 +215,8 @@ func _build_a(from: int, to: int) -> void:
 		best["solution"] = best["construct_solution"]
 		best.erase("construct_solution")
 		_finish_a(best, pic, level_no, target)
-	_write_a_report()
+	if report:
+		_write_a_report()
 
 
 ## 補上關卡資訊與難度指標，寫入關卡檔
@@ -202,8 +232,10 @@ func _finish_a(best: Dictionary, pic: Dictionary, level_no: int, target: float) 
 		best["intro"] = a_intro(level_no)
 		best["metrics"] = {
 			"steps": best["blocks"].size(),
-			"target_greedy": snappedf(target, 0.01),
+			"target_greedy": snappedf(a_target(level_no), 0.01),
 			"greedy_win_rate": s.greedy_win_rate(A_RANDOM_RUNS, 11),
+			"target_smart": snappedf(target, 0.01),
+			"smart_win_rate": snappedf(smart_rate(best, level_no, A_SMART_RUNS, 11), 0.001),
 			"random_win_rate": s.random_win_rate(A_RANDOM_RUNS, 12),
 			"avg_choices": snappedf(s.avg_choices(best["solution"]), 0.01),
 			"traps": an["traps"],
@@ -213,7 +245,7 @@ func _finish_a(best: Dictionary, pic: Dictionary, level_no: int, target: float) 
 		}
 		_write_json("res://levels/a/level_%03d.json" % level_no, best)
 		var m: Dictionary = best["metrics"]
-		print("  %2d %-6s %-4s %-5s 目標 %.2f → 貪婪 %.3f 隨機 %.3f  %s" % [level_no, pic["name"], best["rhythm"], best["buffer_rule"], target, m["greedy_win_rate"], m["random_win_rate"], JSON.stringify(best.get("features", {}))])
+		print("  %2d %-6s %-4s %-5s 目標聰明 %.2f → 聰明 %.3f 貪婪 %.3f 隨機 %.3f  %s" % [level_no, pic["name"], best["rhythm"], best["buffer_rule"], target, m["smart_win_rate"], m["greedy_win_rate"], m["random_win_rate"], JSON.stringify(best.get("features", {}))])
 
 
 ## 依目前所有關卡檔重寫難度報告
@@ -226,21 +258,23 @@ func _write_a_report() -> void:
 		var feats := []
 		for k in best.get("features", {}):
 			feats.append("%s×%s" % [k, str(best["features"][k])])
-		rows.append("| %d | %s | %s | %s | %s | %d×%d | %d | %d | %.0f%% | %.1f%% | %.1f%% | %.2f | %s%d |" % [
-			level_no, pic_name, best["rhythm"], best["buffer_rule"], " ".join(feats) if not feats.is_empty() else "—", best["width"], best["height"], best["colors"], m["steps"],
+		var smart_s := "%.0f%% | %.0f%%" % [float(m["target_smart"]) * 100.0, float(m["smart_win_rate"]) * 100.0] if m.has("smart_win_rate") else "— | —"
+		rows.append("| %d | %s | %s | %s | %s | %d×%d | %d | %d | %s | %.0f%% | %.1f%% | %.1f%% | %.2f | %s%d |" % [
+			level_no, pic_name, best["rhythm"], best["buffer_rule"], " ".join(feats) if not feats.is_empty() else "—", best["width"], best["height"], best["colors"], m["steps"], smart_s,
 			float(m["target_greedy"]) * 100.0, float(m["greedy_win_rate"]) * 100.0, float(m["random_win_rate"]) * 100.0,
 			m["avg_choices"], "" if m["traps_complete"] else "≥", m["traps"]])
 	var md := "# 原型 A 主線關卡難度報告\n\n"
 	md += "由 `tools/build_levels.gd` 產生（像素圖生成器版本 %d）。每關的方塊排成一張像素圖，生成器只決定箭頭方向；\n" % PGen.VERSION
-	md += "每關從多個候選中挑「貪婪玩家過關率」最接近目標曲線的一個，全部 %d 關都經解題器驗證有解。\n" % A_LEVELS
+	md += "每關從多個候選中挑「聰明玩家過關率」最接近目標曲線的一個（第 %d 關起；之前是教學關，沿用舊的貪婪標準），全部 %d 關都經解題器驗證有解。\n" % [A_SMART_FROM, A_LEVELS]
 	md += "新元素從第 5 關起每 5 關登場一個：5 鎖與鑰匙、10 問號、15 彩虹、20 轉向箭頭、25 從哪邊滑出就從哪邊進（side），之後的關卡繼續混合出現。\n\n"
 	md += "- **節奏**：每 10 關一組，第 8 關加難、第 9 關喘息、第 10 關困難\n"
 	md += "- **暫存區規則**：依進入順序排成一排，最右邊連續 3 個同色才消除\n"
 	md += "- **貪婪過關率**：能三消先消、其次接在暫存區最右邊的同色後面，玩 %d 次的過關比例（較接近真人直覺玩法）\n" % A_RANDOM_RUNS
+	md += "- **聰明過關率**：`scripts/core/smart_play.gd` 往前想一步的玩家（能消先消、接同色、不開新色、看能滑出的同色），玩 %d 次；頭目關含頭目技能\n" % A_SMART_RUNS
 	md += "- **隨機過關率**：每步從能滑出的方塊中隨機選\n"
 	md += "- **平均可滑出**：沿著解，每一步有幾個方塊能滑出（越少越難）\n"
 	md += "- **陷阱數**：還沒輸、但已不可能過關的可到達狀態數（≥ 表示超過窮舉上限）\n\n"
-	md += "| 關 | 圖 | 節奏 | 暫存區 | 新元素 | 盤面 | 顏色 | 方塊數 | 目標貪婪 | 貪婪過關率 | 隨機過關率 | 平均可滑出 | 陷阱數 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n"
+	md += "| 關 | 圖 | 節奏 | 暫存區 | 新元素 | 盤面 | 顏色 | 方塊數 | 目標聰明 | 聰明過關率 | 目標貪婪 | 貪婪過關率 | 隨機過關率 | 平均可滑出 | 陷阱數 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n"
 	md += "\n".join(rows) + "\n"
 	_write_text("res://docs/reports/proto_a_levels.md", md)
 	print("原型 A 完成")
