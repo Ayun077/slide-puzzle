@@ -2079,6 +2079,16 @@ func _test_play_1125() -> void:
 	for b: Dictionary in CB.BOSSES:
 		sprites_ok = sprites_ok and PP.has(String(b["kind"]))
 	check(sprites_ok, "頭目都有像素圖")
+	# 小頭目（2026-11-27 第二版）：第 5、15…65 關，7 隻都不一樣、跟章末頭目也不重複、沒有特殊方塊
+	var mini_kinds := {}
+	for ch in range(1, 8):
+		var m := CB.of("a", ch * 10 - 5)
+		mini_kinds[String(m.get("kind", ""))] = true
+		check(bool(m.get("mini", false)) and int(m.get("chapter", 0)) == ch and (m["feats"] as Dictionary).is_empty() and PP.has(String(m["kind"])), "第 %d 關有小頭目" % (ch * 10 - 5))
+	check(mini_kinds.size() == 7 and not mini_kinds.keys().any(func(k): return kinds.has(k)), "小頭目 7 隻都不一樣，也不跟章末頭目重複")
+	check(not CB.is_boss("a", 4) and CB.is_mini("a", 5) and not CB.is_mini("a", 10) and CB.bonus_gold(5) < CB.bonus_gold(10), "第 4 關不是頭目、小頭目金幣比章末頭目少")
+	var lv5 := LevelLib.load_level("a", 5)
+	check(JSON.stringify(CB.prepare(lv5, 5)) == JSON.stringify(lv5), "小頭目不改關卡內容")
 	# 家具加成：沒有家具什麼都沒有；書櫃、壁爐、掛鐘各給一種
 	var c := SaveStore.new()
 	var none := CP.active(c)
@@ -2454,7 +2464,11 @@ func _test_story_unlock_guide() -> void:
 func _test_boss_fight() -> void:
 	var CB = load("res://scripts/core/chapter_boss.gd")
 	check(CB.tick(10.0, 1.0, 30.0) == [9.0, false] and CB.tick(0.5, 1.0, 30.0) == [30.0, true], "攻擊倒數：時間到就攻擊並重新倒數")
-	check(CB.attack_seconds(10) == 30.0 and CB.attack_seconds(70) == 20.0 and CB.attack_seconds(30) < CB.attack_seconds(20), "越後面的頭目倒數越短")
+	check(CB.attack_seconds(5) == 10.0 and CB.attack_seconds(10) == 10.0 and CB.attack_seconds(70) == 3.0 and CB.attack_seconds(65) == 3.0, "第 5 關 10 秒、第 70 關 3 秒，小頭目跟後面 5 關的頭目一樣")
+	var sec_ok := true
+	for n in range(15, 71, 5):
+		sec_ok = sec_ok and CB.attack_seconds(n) <= CB.attack_seconds(n - 5)
+	check(sec_ok, "越後面的頭目倒數越短（不會變長）")
 	for n in range(10, 71, 10):
 		var base := LevelLib.load_level("a", n)
 		var lv: Dictionary = CB.prepare(base, n)

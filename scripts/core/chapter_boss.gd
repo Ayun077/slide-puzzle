@@ -11,13 +11,19 @@ extends RefCounted
 ##    消除與不消除步數總數都一樣，步數計量分不出玩得好不好 → 改成時間壓力，這才是一般關卡沒有的。）
 ## ② 頭目技能：第 2 章起每個頭目帶自己的特殊方塊（綁繩、變色龍、炸彈，主線一般關卡沒有），
 ##    用 AFeatures 依關卡的解加裝，加完仍有解；種子固定，每次進來都一樣。第 1 章頭目只有攻擊（先學會頭目戰）。
+##
+## 2026-11-27 開發者第二版：「第五關改成 10 秒內要點擊下一個方塊，第 70 關難到要在 3 秒內點擊」
+## 「每 5 關新增小頭目，秒數與後 5 關的頭目相同」→
+##   倒數改成「每讓一塊方塊動起來就重來」（點到鎖住的方塊不算），方塊動畫播放時暫停；
+##   第 5、15…65 關是小頭目（只有攻擊倒數、沒有特殊方塊，關卡內容不變），秒數跟下一個章末頭目一樣。
 
 const AFeatures = preload("res://scripts/proto_a/a_features.gd")
 const ABoard = preload("res://scripts/proto_a/a_board.gd")
 
 const EVERY := 10
 const BONUS_GOLD := 200
-const ATTACK_SEC := [30, 28, 26, 24, 22, 20, 20]  # 第 1～7 章頭目幾秒沒消除就攻擊
+const MINI_BONUS_GOLD := 80
+const ATTACK_SEC := [10, 9, 8, 6, 5, 4, 3]  # 第 1～7 章（小頭目跟同一章的章末頭目）幾秒內沒點下一塊就攻擊
 
 const BOSSES := [
 	{"kind": "squirrel", "name": "木屑松鼠", "line": "木工房的方塊都是我的！", "skill": "", "feats": {}},
@@ -30,17 +36,46 @@ const BOSSES := [
 ]
 
 
+## 小頭目：第 5、15…65 關（跟同一章的章末頭目一樣快，沒有特殊方塊）
+const MINIS := [
+	{"kind": "cat_orange", "name": "貪睡橘貓", "line": "這些方塊是我的貓窩，不准拿！"},
+	{"kind": "shiba", "name": "看門柴犬", "line": "汪！要過去得先手腳快一點！"},
+	{"kind": "lop", "name": "垂耳兔小隊長", "line": "小隊長命令：三秒內動起來！"},
+	{"kind": "calico", "name": "三花貓班長", "line": "點名！動作慢的要罰站～"},
+	{"kind": "dog", "name": "巡山小狗", "line": "山路上的方塊歸我巡邏！"},
+	{"kind": "snowfox", "name": "雪地狐狸", "line": "雪一下，方塊就凍住啦！"},
+	{"kind": "bluesheep", "name": "碼頭綿羊", "line": "咩～跟得上我的節奏嗎？"},
+]
+
+
+## 頭目關（章末頭目或小頭目）
 static func is_boss(proto: String, level: int) -> bool:
-	return proto == "a" and level > 0 and level % EVERY == 0
+	return proto == "a" and level > 0 and level % (EVERY / 2) == 0
+
+
+static func is_mini(proto: String, level: int) -> bool:
+	return is_boss(proto, level) and level % EVERY != 0
 
 
 ## 第幾關的頭目（不是頭目關回傳 {}）；超過 7 章時輪流
 static func of(proto: String, level: int) -> Dictionary:
 	if not is_boss(proto, level):
 		return {}
+	if is_mini(proto, level):
+		var m: Dictionary = MINIS[(level / EVERY) % MINIS.size()].duplicate()
+		m["chapter"] = level / EVERY + 1
+		m["mini"] = true
+		m["skill"] = ""
+		m["feats"] = {}
+		return m
 	var b: Dictionary = BOSSES[(level / EVERY - 1) % BOSSES.size()].duplicate()
 	b["chapter"] = level / EVERY
 	return b
+
+
+## 第一次打倒的額外金幣
+static func bonus_gold(level_no: int) -> int:
+	return MINI_BONUS_GOLD if is_mini("a", level_no) else BONUS_GOLD
 
 
 ## 頭目關的關卡：加裝這個頭目的特殊方塊（種子由關卡編號決定，每次都一樣）
@@ -54,9 +89,9 @@ static func prepare(level: Dictionary, level_no: int) -> Dictionary:
 	return AFeatures.decorate(level, feats, rng)
 
 
-## 頭目攻擊倒數幾秒（第幾章越後面越短）
+## 頭目攻擊倒數幾秒（第幾章越後面越短；小頭目跟後面 5 關的章末頭目一樣）
 static func attack_seconds(level_no: int) -> float:
-	var ch := clampi(level_no / EVERY, 1, ATTACK_SEC.size())
+	var ch := clampi((level_no + EVERY - 1) / EVERY, 1, ATTACK_SEC.size())
 	return float(ATTACK_SEC[ch - 1])
 
 

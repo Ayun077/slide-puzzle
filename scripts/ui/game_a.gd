@@ -471,7 +471,7 @@ func start() -> void:
 			pic_name = "　" + tr(String(level["picture"]["name"]))
 		_title.text = (tr("推動 %d%s") if is_push else tr("第 %d 關%s")) % [level_no, pic_name]
 		if not _boss.is_empty():
-			_title.text = tr("頭目　%s") % tr(String(_boss["name"]))
+			_title.text = (tr("小頭目　%s") if bool(_boss.get("mini", false)) else tr("頭目　%s")) % tr(String(_boss["name"]))
 		if proto in ["h", "x"]:
 			_title.text = (tr("困難") if proto == "h" else tr("挑戰")) + "　" + _title.text
 	Ui.fit_label.call_deferred(_title, 20)
@@ -513,7 +513,7 @@ const INTROS := {
 	"tie": ["新方塊：綁定", "用繩子綁在一起的兩塊會一起滑出。\n兩塊的路都要通才走得了，點的那塊先進暫存區。"],
 	"bomb": ["新方塊：炸彈", "炸彈上的數字是還剩幾步。\n數字歸零時它還在盤面上，就會爆炸失敗！"],
 	"chameleon": ["新方塊：變色龍", "每有一個方塊滑出，變色龍就換成下一個顏色。\n右上角的小水滴是它下一個顏色。"],
-	"boss": ["頭目戰", "點第一塊方塊後，頭目開始「攻擊倒數」。\n倒數歸零前沒有湊出消除，頭目就會攻擊、扣 1 顆愛心。\n每次消除都能打中頭目、倒數重來！"],
+	"boss": ["頭目戰", "點第一塊方塊後，頭目開始「攻擊倒數」。\n倒數歸零前沒有點下一塊方塊，頭目就會攻擊、扣 1 顆愛心。\n每動一塊方塊倒數就重來，越後面的頭目越急！"],
 	"gravity": ["新規則：重力", "方塊滑出後，同一列上面的方塊會往下掉。\n往下的箭頭只有在最底下才走得了。"],
 	"endless": ["無限模式", "方塊會一直從上面掉下來，盤面上方會預告下一排。\n看到用得上的顏色，可以按「提早掉落」叫它馬上下來（加分）。\n暫存區爆滿會丟掉一塊、扣一顆愛心；某一列堆滿或愛心用完就結束。"],
 }
@@ -782,7 +782,7 @@ func _draw_boss_box() -> void:
 	if _boss_full > 0.0:
 		var fs2 := Ui.body_fs(17)
 		var lab := tr("攻擊倒數 %d 秒") % ceili(_boss_left) if _boss_go else tr("攻擊倒數：點方塊開始")
-		_boss_box.draw_string(f, Vector2(x0, 94), lab, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, Ui.DANGER if _boss_go and _boss_left <= 5.0 else Ui.DIM)
+		_boss_box.draw_string(f, Vector2(x0, 94), lab, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, Ui.DANGER if _boss_go and _boss_left <= _boss_full * 0.4 else Ui.DIM)
 		var px0 := x0 + 220.0
 		var tr2 := Rect2(px0, 80, _boss_box.size.x - px0, 14)
 		_boss_box.draw_rect(tr2, PixelUi.INK)
@@ -790,7 +790,7 @@ func _draw_boss_box() -> void:
 		_boss_box.draw_rect(tin, Color("#efe2c8"))
 		var tf := floorf(tin.size.x * clampf(_boss_left / _boss_full, 0.0, 1.0) / u) * u
 		if tf > 0.0:
-			_boss_box.draw_rect(Rect2(tin.position, Vector2(tf, tin.size.y)), Color("#e5484d") if _boss_left <= 5.0 else Color("#f5a623"))
+			_boss_box.draw_rect(Rect2(tin.position, Vector2(tf, tin.size.y)), Color("#e5484d") if _boss_left <= _boss_full * 0.4 else Color("#f5a623"))
 
 
 ## 頭目攻擊：扣 1 顆愛心、頭像撲過來、畫面震一下（2026-11-27）
@@ -891,6 +891,8 @@ func _on_tap(i: int) -> void:
 		view.lights = [Vector2(board.pos[i])]  # 提燈跟著最後點的方塊
 	var res := board.tap(i)
 	_boss_go = true
+	if String(res["type"]) in ["exit", "push", "bump"]:
+		_boss_left = _boss_full  # 2026-11-27 第二版：每讓一塊方塊動起來，攻擊倒數就重來（動畫中暫停）
 	match res["type"]:
 		"push":
 			if int(res["exit"]) == i:
@@ -929,8 +931,6 @@ func _on_tap(i: int) -> void:
 			# 2026-11-26 開發者：取消連擊的大字與音效（主線與無限模式都不顯示；無限模式的連擊計分照舊）
 			if _ftue_step >= 0:
 				_advance_ftue(any_clear)
-			if not _boss.is_empty() and any_clear:
-				_boss_left = _boss_full  # 打中頭目：暈眩、攻擊倒數重來
 			if is_endless:
 				if res.has("overflow"):  # 2026-11-25 第二版：暫存區爆滿扣愛心，不直接結束
 					_shown_buffer = board.buffer.duplicate()  # 丟掉的那塊不要留在畫面上
@@ -1449,7 +1449,7 @@ func _check_end() -> void:
 			if _coins > 0:
 				SaveData.add_gold(_coins)
 			if first_clear and not _boss.is_empty():
-				boss_bonus = ChapterBoss.BONUS_GOLD
+				boss_bonus = ChapterBoss.bonus_gold(level_no)
 				SaveData.add_gold(boss_bonus)
 			_report = SaveData.report_clear({"proto": proto, "stars": stars, "items_used": _items_used, "series": String(level.get("picture", {}).get("series", ""))})
 			_ad_due = not is_push and not is_tower and not is_fest and AdRules.note_clear(SaveData.store, proto, level_no)
@@ -1515,7 +1515,10 @@ func _check_end() -> void:
 		elif _repeat_clear:
 			body += "\n" + tr("這關的金幣已經領過了")
 		if boss_bonus > 0:
-			body += "\n" + tr("打倒第 %d 章頭目：+%d 金幣") % [int(_boss["chapter"]), boss_bonus]
+			if bool(_boss.get("mini", false)):
+				body += "\n" + tr("打倒小頭目：+%d 金幣") % boss_bonus
+			else:
+				body += "\n" + tr("打倒第 %d 章頭目：+%d 金幣") % [int(_boss["chapter"]), boss_bonus]
 		if not newly.is_empty():
 			var unames: Array[String] = []
 			for uk in newly:
@@ -1531,7 +1534,7 @@ func _check_end() -> void:
 		if board.lose_reason == "bomb":
 			why = tr("炸彈爆炸了！")
 		if board.lose_reason == "boss":
-			why = tr("被%s打倒了！在倒數結束前湊出消除，頭目就打不到你") % tr(String(_boss.get("name", "")))
+			why = tr("被%s打倒了！倒數結束前點下一塊方塊，頭目就打不到你") % tr(String(_boss.get("name", "")))
 		if board.lose_reason == "leftover":
 			why = tr("方塊都滑出去了，但暫存區還有方塊沒消掉")
 		if board.lose_reason == "buffer":
