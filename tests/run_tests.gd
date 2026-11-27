@@ -1512,6 +1512,11 @@ func _test_expedition_market() -> void:
 	for k in 9:
 		any = any or AR.note_clear(sa, "h", 40)
 	check(not any, "買了移除廣告就不播插頁廣告")
+	# 2026-11-27 CrazyGames 版：激勵廣告看過後 2 分鐘內不再提供；確定沒有廣告就不提供；一般版（測試環境）沒有廣告、不限次數
+	check(AR.can_offer_rewarded(5000, 0, false) and not AR.can_offer_rewarded(5000, 0, true), "沒看過可以提供、沒有廣告就不提供")
+	check(not AR.can_offer_rewarded(100000, 1000, false) and AR.can_offer_rewarded(1000 + AR.REWARDED_GAP_MS, 1000, false), "看過後要隔 2 分鐘")
+	const RL = preload("res://scripts/core/release.gd")
+	check(not RL.PORTAL and not RL.ADS and not RL.ATTEMPT_LIMIT and not RL.IN_LEVEL_ADS, "一般版沒有廣告、不限次數")
 	const MKR = preload("res://scripts/core/market.gd")
 	check(MKR.rarity("resin") == 0 and MKR.rarity("edelweiss") == 1 and MKR.rarity("star_sand") == 2 and MKR.rarity("fest_snowglobe") == 3 and MKR.rarity("bait_gold") == 3, "稀有度分級")
 	var s2 := SaveStore.new()

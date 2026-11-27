@@ -282,7 +282,7 @@ func _claim_visitor() -> void:
 	m.show_main()
 	# 信關掉之後，主頁的訪客走出畫面（有廣告時先問要不要看廣告讓委託金幣 ×2）
 	_show_letter(r["letter"], true, func() -> void:
-		if Release.ADS and Visitors.can_ad_double(SaveData.store, today()):
+		if AdManager.can_offer_rewarded() and Visitors.can_ad_double(SaveData.store, today()):
 			_visitor_ad_dialog(int(r["gold"]))
 		if _leave_anim.is_valid():
 			_leave_anim.call()
@@ -701,7 +701,7 @@ func start_fishing() -> void:
 		_bait_dialog()
 		return
 	if Fishing.left(SaveData.store, today()) <= 0:
-		if Release.ADS and Fishing.can_ad_bonus(SaveData.store, today()):
+		if AdManager.can_offer_rewarded() and Fishing.can_ad_bonus(SaveData.store, today()):
 			_fish_ad_dialog()
 			return
 		Ui.toast(m, tr("今天的 %d 次釣魚用完了，明天再來（森林探險有機會撿到魚餌）") % Fishing.PER_DAY, 2.5)
@@ -738,7 +738,7 @@ func _bait_dialog() -> void:
 	fb.disabled = left <= 0
 	fb.pressed.connect(_cast_with.bind(""))
 	v.add_child(fb)
-	if Release.ADS and Fishing.can_ad_bonus(SaveData.store, today()):
+	if AdManager.can_offer_rewarded() and Fishing.can_ad_bonus(SaveData.store, today()):
 		var ab := Ui.button(tr("看廣告，多釣 %d 次") % int(load("res://scripts/core/ad_rules.gd").FISH_BONUS), Vector2(480, 70), Color("#cfe8f5"))
 		ab.pressed.connect(_watch_fish_ad)
 		v.add_child(ab)

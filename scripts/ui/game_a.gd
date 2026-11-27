@@ -363,7 +363,7 @@ func request_start() -> void:
 	if level.is_empty() or is_custom or is_night or is_tower or is_fest or is_endless:
 		start()
 		return
-	if not Release.ADS or SaveData.use_attempt(proto, level_no):  # 沒有廣告可以換次數：不限次數
+	if not Release.ATTEMPT_LIMIT or SaveData.use_attempt(proto, level_no):  # 沒有廣告可以換次數（或入口站版本）：不限次數
 		start()
 	else:
 		_show_no_attempts()
@@ -703,12 +703,14 @@ func _info_text() -> String:
 			return tr("分數 %d　·　狂熱中！再 %d 步・分數 ×2　·　最高 %d / %d") % [eboard.score, eboard.fever, eboard.tallest(), EndlessBoard.H]
 		return tr("分數 %d　·　第 %d 波　·　連擊 %d　·　再 %d 步掉下一排　·　最高 %d / %d") % [eboard.score, eboard.wave(), eboard.combo, maxi(0, eboard.interval() - eboard.since), eboard.tallest(), EndlessBoard.H]
 	var txt := tr("剩餘方塊 %d　·　暫存區 %d / %d　·　用時 %s") % [board.remaining(), _shown_buffer.size(), board.capacity, _fmt_ms(_elapsed())]
-	if Release.ADS and not is_daily and not is_custom and not is_night and not is_tower and not is_fest:
+	if Release.ATTEMPT_LIMIT and not is_daily and not is_custom and not is_night and not is_tower and not is_fest:
 		txt += tr("　·　今日剩 %d 次") % maxi(0, SaveData.attempts_left(proto, level_no))
 	return txt
 
 
 func _process(_d: float) -> void:
+	# 入口站：告訴平台「正在玩」（關卡進行中、沒有彈窗）或「休息中」
+	AdManager.set_gameplay(_start_ms > 0 and _end_ms == 0 and _overlay == null)
 	_tick_boss(_d)
 	if not _boss.is_empty() and _boss_go and board.state == ABoard.State.PLAYING and _overlay == null and not busy:
 		var tk: Array = ChapterBoss.tick(_boss_left, _d, _boss_full)
@@ -883,7 +885,7 @@ func _item_count_text(item: String) -> String:
 	if int(_free.get(item, 0)) > 0:
 		return tr("免費")  # 小木屋家具或森林探險遺物給的
 	var n := SaveData.item_count(item)
-	return ("×%d" % n) if n > 0 else (tr("廣告") if Release.ADS else "×0")
+	return ("×%d" % n) if n > 0 else (tr("廣告") if Release.IN_LEVEL_ADS else "×0")
 
 
 func _on_tap(i: int) -> void:
@@ -1014,11 +1016,16 @@ func _use_item(item: String, then: Callable) -> void:
 		return
 	if SaveData.item_count(item) > 0 or int(_free.get(item, 0)) > 0:
 		then.call()
-	elif not Release.ADS:
+	elif not _item_ad_ok():
 		Ui.toast(self, tr("道具用完了，可以到商店用金幣買"))
 	else:
 		_set_busy(true)
-		AdManager.show_rewarded("item", _on_item_ad_reward.bind(item, then))
+		AdManager.show_rewarded("item", _on_item_ad_reward.bind(item, then), _set_busy.bind(false))
+
+
+## 道具用完可以看廣告換一個嗎：入口站（CrazyGames）規定關卡進行中不能出現看廣告，只有失敗畫面上可以
+func _item_ad_ok() -> bool:
+	return Release.IN_LEVEL_ADS or (board.state != ABoard.State.PLAYING and AdManager.can_offer_rewarded())
 
 
 func _on_item_ad_reward(item: String, then: Callable) -> void:
@@ -1457,11 +1464,13 @@ func _check_end() -> void:
 				SaveData.add_gold(_coins)
 			if first_clear and not _boss.is_empty():
 				boss_bonus = ChapterBoss.bonus_gold(level_no)
+				if not bool(_boss.get("mini", false)):
+					AdManager.happytime()  # 第一次打倒章末大頭目
 				SaveData.add_gold(boss_bonus)
 			_report = SaveData.report_clear({"proto": proto, "stars": stars, "prev_stars": prev_stars, "items_used": _items_used, "series": String(level.get("picture", {}).get("series", ""))})
 			_ad_due = not is_push and not is_tower and not is_fest and AdRules.note_clear(SaveData.store, proto, level_no)
 			SaveData.save_data()
-			if _coins > 0 and Release.ADS:
+			if _coins > 0 and AdManager.can_offer_rewarded():
 				btns.append([tr("看廣告，金幣 ×2"), _double_coins, Ui.PALETTE[2]])
 			Leaderboard.submit(LB.TOTAL, SaveData.store.total_score())
 			if level_no < LevelLib.count(proto):
@@ -1547,10 +1556,10 @@ func _check_end() -> void:
 		if board.lose_reason == "buffer":
 			why = tr("暫存區滿了，湊不出連續 3 個同色") if board.buffer_rule == "line" else tr("暫存區滿了，湊不出 3 個同色")
 		var btns := []
-		if board.lose_reason == "buffer" and board.capacity == ABoard.BUFFER_SIZE and not is_daily and (Release.ADS or SaveData.item_count("slot") > 0):
+		if board.lose_reason == "buffer" and board.capacity == ABoard.BUFFER_SIZE and not is_daily and (_item_ad_ok() or SaveData.item_count("slot") > 0):
 			var ns := SaveData.item_count("slot")
 			btns.append([(tr("暫存區 +1 格（剩 %d）") % ns) if ns > 0 else tr("看廣告，暫存區 +1 格"), _on_slot_pressed, Ui.ACCENT])
-		if board.can_undo() and not is_daily and (Release.ADS or SaveData.item_count("undo") > 0):
+		if board.can_undo() and not is_daily and (Release.IN_LEVEL_ADS or SaveData.item_count("undo") > 0):
 			var n := SaveData.item_count("undo")
 			btns.append([(tr("⇦ 撤銷一步（剩 %d）") % n) if n > 0 else tr("⇦ 看廣告撤銷一步"), _on_undo_pressed, Ui.ACCENT if btns.is_empty() else Ui.PANEL])
 		if is_daily:
@@ -1562,7 +1571,7 @@ func _check_end() -> void:
 			btns.append([tr("重來"), request_start, Ui.ACCENT])
 		else:
 			var left := SaveData.attempts_left(proto, level_no)
-			if not Release.ADS:
+			if not Release.ATTEMPT_LIMIT:
 				btns.append([tr("重來"), request_start])
 			else:
 				btns.append([(tr("重來（今日剩 %d 次）") % left) if left > 0 else tr("重來（看廣告）"), request_start])
@@ -1632,7 +1641,7 @@ func _double_coins() -> void:
 		return
 	var c := _coins
 	_coins = 0
-	AdManager.show_rewarded("double_gold", func(): SaveData.add_gold(c); Ui.toast(self, tr("金幣 ×2！再得 %d 金幣") % c))
+	AdManager.show_rewarded("double_gold", func(): SaveData.add_gold(c); Ui.toast(self, tr("金幣 ×2！再得 %d 金幣") % c), func(): _coins = c)
 
 
 ## 過關演出：彩帶灑在彈窗上面
@@ -1818,6 +1827,10 @@ func _endless_over() -> void:
 		_celebrate()
 	else:
 		Sfx.play("lose")
+
+
+func _exit_tree() -> void:
+	AdManager.set_gameplay(false)
 
 
 func _to_menu() -> void:

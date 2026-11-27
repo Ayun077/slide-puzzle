@@ -11,5 +11,13 @@ extends RefCounted
 ## 邏輯（Products、SaveStore、模擬服務）都還在，測試照常跑；只有畫面入口看開關。
 
 const IAP := false
-const ADS := false
+## 2026-11-27 開發者：「先接 CrazyGames」→ 網頁入口站版本用匯出設定「Web CrazyGames」（自訂功能 crazygames）：
+## - PORTAL：在 CrazyGames 上，廣告走它的 SDK（AdManager），付費與線上服務照樣關閉
+## - ADS：有沒有廣告（目前只有 CrazyGames 版有）
+## - ATTEMPT_LIMIT：每關每天 3 次、用完看廣告換——入口站規定激勵廣告不能是過關的必要條件，所以關掉
+## - IN_LEVEL_ADS：關卡進行中「道具用完看廣告換一個」——入口站規定遊戲進行中不能出現看廣告按鈕，所以關掉
+static var PORTAL: bool = OS.has_feature("crazygames")
+static var ADS: bool = PORTAL
+static var ATTEMPT_LIMIT: bool = ADS and not PORTAL
+static var IN_LEVEL_ADS: bool = ADS and not PORTAL
 const ONLINE := false

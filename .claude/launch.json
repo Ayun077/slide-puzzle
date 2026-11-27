@@ -28,6 +28,20 @@
         "build/web"
       ],
       "port": 8060
+    },
+    {
+      "name": "crazygames",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8061",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "build/crazygames"
+      ],
+      "port": 8061
     }
   ]
 }

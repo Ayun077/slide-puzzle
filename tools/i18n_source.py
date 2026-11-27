@@ -1480,6 +1480,7 @@ T = {
     "和其他玩家比分數的排行榜，會在之後的更新開放": ("Leaderboards to compare scores with other players are coming in a future update", "ほかのプレイヤーとスコアを比べるランキングは、今後のアップデートで公開予定です", "Las clasificaciones para comparar puntuaciones con otros jugadores llegarán en una próxima actualización"),
     "用金幣買": ("Buy with coins", "コインで買う", "Compra con monedas"),
     "道具用完了，可以到商店用金幣買": ("Out of this item — buy more with coins in the shop", "アイテムがなくなりました。ショップでコインで買えます", "Te quedaste sin este objeto: compra más con monedas en la tienda"),
+    "目前沒有廣告可以看，請稍後再試": ("No ad available right now — please try again later", "現在見られる広告がありません。しばらくしてからお試しください", "No hay anuncios disponibles ahora; inténtalo más tarde"),
     "不能使用道具；每天 3 次機會（進入、重來、練習都算）；只有第一次完成的成績會記錄。\n分數 = 剩餘愛心 × 1000 ＋ 時間分（999 − 秒數）": ("No items allowed. 3 tries per day (starting, retrying and practice all count). Only your first clear is recorded.\nScore = hearts left × 1000 + time bonus (999 − seconds)", "アイテム使用不可。1日3回まで（開始・やり直し・練習すべてカウント）。最初のクリアだけが記録されます。\nスコア = 残りハート × 1000 ＋ タイムボーナス（999 − 秒数）", "No se pueden usar objetos. 3 intentos al día (empezar, reintentar y practicar cuentan). Solo se guarda tu primera victoria.\nPuntuación = corazones restantes × 1000 + bonus de tiempo (999 − segundos)"),
     # ---------- 致謝與授權（2026-11-25） ----------
     "致謝與授權": ("Credits & Licenses", "クレジットとライセンス", "Créditos y licencias"),

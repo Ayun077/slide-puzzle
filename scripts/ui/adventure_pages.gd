@@ -305,7 +305,7 @@ func _node_button(node: Dictionary) -> Control:
 
 ## 出發次數用完：看廣告多出發一次（每天一次，2026-11-26；精簡版沒有廣告就不顯示）
 func _add_ad_run(parent: Control) -> void:
-	if not Release.ADS or not Exp.can_ad_bonus(SaveData.store, today()):
+	if not AdManager.can_offer_rewarded() or not Exp.can_ad_bonus(SaveData.store, today()):
 		return
 	var b := Ui.button(tr("看廣告，今天多出發一次"), Vector2(0, 80), Color("#cfe8f5"))
 	b.add_theme_font_size_override("font_size", 24)

@@ -27,6 +27,18 @@ static func note_clear(store, mode: String, level_no: int) -> bool:
 ##   visitor    領完訪客委託後，看廣告委託金幣再拿一次（×2）
 ##   expedition 森林探險今天的出發次數用完時，看廣告多出發一次（第 3 趟；expedition.gd 的 runs_left 會算進去）
 ## 存檔 data["ads"]["bonus"] = {date: 本機日期, used: [用過的種類]}；換日歸零
+## ---------- 入口站（CrazyGames）的激勵廣告節制（2026-11-27）----------
+## 規定：不要太常提供看廣告、沒有廣告（基本上架期間、擋廣告）時按鈕不能按了沒反應。
+## 看過一次激勵廣告後 REWARDED_GAP_MS 內不再提供；確定沒有廣告可看就整個不提供
+const REWARDED_GAP_MS := 120000
+
+
+static func can_offer_rewarded(now_ms: int, last_ms: int, unavailable: bool) -> bool:
+	if unavailable:
+		return false
+	return last_ms <= 0 or now_ms - last_ms >= REWARDED_GAP_MS
+
+
 const BONUS_KINDS := ["fish", "visitor", "expedition"]
 const FISH_BONUS := 3
 

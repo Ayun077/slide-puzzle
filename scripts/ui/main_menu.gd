@@ -2117,7 +2117,7 @@ func _level_card(proto: String, i: int) -> Control:
 	var sc := Ui.label(Scoring.comma(best) if best > 0 else "—", 20, Ui.TEXT if best > 0 else Ui.DIM)
 	sc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(sc)
-	if Release.ADS:  # 沒有廣告就不限每天挑戰次數，也不用顯示剩幾次
+	if Release.ATTEMPT_LIMIT:  # 沒有廣告就不限每天挑戰次數，也不用顯示剩幾次
 		var left := maxi(0, SaveData.attempts_left(proto, i))
 		var tl := Ui.label((tr("剩 %d 次") % left) if left > 0 else tr("明天再來"), 18, Ui.DIM if left > 0 else Ui.DANGER)
 		tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2678,7 +2678,7 @@ func _push_card(i: int, is_next: bool) -> Control:
 	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	info.add_child(Ui.label(tr("標準 %d 步") % int(d.get("par", 0)), 18, Ui.DIM))
 	var left := maxi(0, SaveData.attempts_left("p", i))
-	if not Release.ADS:
+	if not Release.ATTEMPT_LIMIT:
 		pass  # 精簡版不限次數
 	elif left > 0:
 		info.add_child(Ui.label("●".repeat(mini(left, 3)) + "○".repeat(maxi(0, 3 - left)), 18, PUSH_COLOR))
