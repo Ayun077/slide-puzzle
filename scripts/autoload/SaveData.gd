@@ -123,6 +123,8 @@ func add_attempt(proto: String, level: int) -> void:
 
 ## 過關後加季節通行證經驗。ev = {proto: a/p/daily/night, stars, items_used, series}
 ## 回傳 {xp: 通行證經驗}（訪客委託 2026-11-25 改成「要東西」，不再看過關）
+## 2026-11-27 開發者：「通行證不可以靠重玩關卡刷經驗」→ 主線／推動／困難只算「這次新拿到的星星」
+## （ev.prev_stars = 過關前這關最好幾顆星；重玩同樣星數 0 經驗，從 1 星打到 3 星給 2 顆的經驗）
 func report_clear(ev: Dictionary) -> Dictionary:
 	var SP = load("res://scripts/core/season_pass.gd")
 	var d := today()
@@ -137,7 +139,7 @@ func report_clear(ev: Dictionary) -> Dictionary:
 		"tower":
 			xp = SP.XP_TOWER
 		_:
-			xp = SP.XP_STAR * int(ev.get("stars", 0))
+			xp = SP.star_xp(int(ev.get("prev_stars", 0)), int(ev.get("stars", 0)))
 	SP.add_xp(store, d, xp)
 	save_data()
 	return {"xp": xp}

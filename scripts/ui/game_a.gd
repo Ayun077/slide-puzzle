@@ -1438,6 +1438,7 @@ func _check_end() -> void:
 		else:
 			var prev_cleared := Unlocks.cleared_count(SaveData.store)
 			var first_clear := not SaveData.is_cleared(proto, level_no)
+			var prev_stars := SaveData.store.stars(proto, level_no)  # 通行證只給新拿到的星星（2026-11-27）
 			SaveData.mark_cleared(proto, level_no, stars)
 			newly = Unlocks.newly_unlocked(prev_cleared, Unlocks.cleared_count(SaveData.store), SaveData.store)
 			if perfect:
@@ -1451,7 +1452,7 @@ func _check_end() -> void:
 			if first_clear and not _boss.is_empty():
 				boss_bonus = ChapterBoss.bonus_gold(level_no)
 				SaveData.add_gold(boss_bonus)
-			_report = SaveData.report_clear({"proto": proto, "stars": stars, "items_used": _items_used, "series": String(level.get("picture", {}).get("series", ""))})
+			_report = SaveData.report_clear({"proto": proto, "stars": stars, "prev_stars": prev_stars, "items_used": _items_used, "series": String(level.get("picture", {}).get("series", ""))})
 			_ad_due = not is_push and not is_tower and not is_fest and AdRules.note_clear(SaveData.store, proto, level_no)
 			SaveData.save_data()
 			if _coins > 0 and Release.ADS:

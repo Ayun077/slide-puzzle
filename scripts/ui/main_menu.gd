@@ -7,6 +7,7 @@ const Session = preload("res://scripts/core/session.gd")
 const LevelLib = preload("res://scripts/core/level_library.gd")
 const PictureView = preload("res://scripts/ui/picture_view.gd")
 const APictures = preload("res://scripts/proto_a/a_pictures.gd")
+const SeasonPass = preload("res://scripts/core/season_pass.gd")
 const ACustom = preload("res://scripts/proto_a/a_custom.gd")
 const CabinItems = preload("res://scripts/core/cabin_items.gd")
 const StarRow = preload("res://scripts/ui/star_row.gd")
@@ -905,6 +906,11 @@ func show_daily() -> void:
 	play.disabled = left <= 0
 	play.pressed.connect(_start_daily)
 	box.add_child(play)
+	# 2026-11-27 開發者：「通行證加上每日挑戰的經驗值」→ 每天第一次完成給的通行證經驗寫在按鈕下面
+	if Unlocks.is_open(SaveData.store, "pass"):
+		var xp_l := Ui.label(tr("每天第一次完成：通行證經驗 +%d") % SeasonPass.XP_DAILY + (tr("（今天已領）") if not rec.is_empty() else ""), 22, Ui.DIM if not rec.is_empty() else Ui.ACCENT)
+		xp_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(xp_l)
 	box.add_child(_daily_perks(today))
 	var coin_l := Ui.label(tr("獎牌（看第一次完成的成績）：金牌 3900 分以上 300 金幣・銀牌 3800 分以上 200 金幣・銅牌 3500 分以上 100 金幣，月曆上會蓋上獎牌"), 21, Ui.GOOD)
 	coin_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # 沒換行會把整頁撐寬（2026-11-23 破圖）

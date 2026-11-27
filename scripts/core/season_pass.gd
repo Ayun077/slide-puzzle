@@ -35,6 +35,11 @@ const PAID := [
 ]
 
 
+## 主線類關卡過關的經驗：只算比之前最好成績多拿到的星星（重玩不能刷經驗，2026-11-27）
+static func star_xp(prev_stars: int, stars: int) -> int:
+	return XP_STAR * maxi(0, stars - prev_stars)
+
+
 static func _day(date: String) -> int:
 	return int(Time.get_unix_time_from_datetime_string(date + "T00:00:00") / 86400)
 

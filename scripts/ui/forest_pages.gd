@@ -435,7 +435,7 @@ func show_pass() -> void:
 	bar.value = SeasonPass.XP_PER_TIER if lvl >= SeasonPass.TIERS else xp % SeasonPass.XP_PER_TIER
 	bar.show_percentage = false
 	m._content.add_child(bar)
-	var how := Ui.label(tr("過關每顆星 +%d、每日挑戰 +%d、營火之夜 +%d、訪客委託 +%d") % [SeasonPass.XP_STAR, SeasonPass.XP_DAILY, SeasonPass.XP_NIGHT, SeasonPass.XP_VISITOR], 18, Ui.DIM)
+	var how := Ui.label(tr("新拿到的星星每顆 +%d、每日挑戰 +%d、營火之夜 +%d、訪客委託 +%d、森林探險每層 +%d、祭典關卡 +%d") % [SeasonPass.XP_STAR, SeasonPass.XP_DAILY, SeasonPass.XP_NIGHT, SeasonPass.XP_VISITOR, SeasonPass.XP_TOWER, SeasonPass.XP_FESTIVAL], 18, Ui.DIM)
 	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	m._content.add_child(how)
 	if not bool(p["premium"]) and Release.IAP:
@@ -514,7 +514,7 @@ func _pass_pixel(p: Dictionary, lvl: int, xp: int, season_nm: String) -> void:
 	tv.add_child(bar)
 	tv.add_child(Ui.label(tr("已滿級！") if maxed else tr("再 %d 經驗升到 %d 級") % [SeasonPass.XP_PER_TIER - into, lvl + 1], 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT))
 	m._content.add_child(PageDeco.paper(top))
-	var how := Ui.label(tr("過關每顆星 +%d、每日挑戰 +%d、營火之夜 +%d、訪客委託 +%d") % [SeasonPass.XP_STAR, SeasonPass.XP_DAILY, SeasonPass.XP_NIGHT, SeasonPass.XP_VISITOR], 18, Ui.DIM)
+	var how := Ui.label(tr("新拿到的星星每顆 +%d、每日挑戰 +%d、營火之夜 +%d、訪客委託 +%d、森林探險每層 +%d、祭典關卡 +%d") % [SeasonPass.XP_STAR, SeasonPass.XP_DAILY, SeasonPass.XP_NIGHT, SeasonPass.XP_VISITOR, SeasonPass.XP_TOWER, SeasonPass.XP_FESTIVAL], 18, Ui.DIM)
 	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	m._content.add_child(how)
 	if not bool(p["premium"]) and Release.IAP:
