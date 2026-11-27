@@ -1,0 +1,12 @@
+extends RefCounted
+## 線上服務設定（2026-11-27 開發者選 Supabase）
+## 填好 SUPABASE_URL 和 SUPABASE_KEY（anon public key 或 publishable key，設計上就是放在遊戲裡的公開金鑰）就會連線；
+## 空字串 = 不連線，排行榜只顯示自己的紀錄。設定步驟見 docs/supabase/README.md。
+## 注意：不要填 service_role／secret key。
+
+const SUPABASE_URL := ""
+const SUPABASE_KEY := ""
+
+
+static func ready() -> bool:
+	return SUPABASE_URL.begins_with("https://") and SUPABASE_KEY != ""

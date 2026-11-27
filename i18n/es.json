@@ -1513,5 +1513,8 @@
  "最佳分數 %s": "Mejor puntuación %s",
  "最快完美通關": "Despeje perfecto más rápido",
  "讀取中…": "Cargando…",
- "還沒有完美通關的紀錄。\n完美通關 = 盤面清空時暫存區也消光": "Aún no hay despeje perfecto.\nPerfecto = la bandeja queda vacía al despejar el tablero"
+ "還沒有完美通關的紀錄。\n完美通關 = 盤面清空時暫存區也消光": "Aún no hay despeje perfecto.\nPerfecto = la bandeja queda vacía al despejar el tablero",
+ "玩家": "Jugador",
+ "連不上排行榜，先列出自己的紀錄": "No se pudo conectar a la clasificación; se muestra tu récord",
+ "共 %d 位玩家完美通關": "%d jugadores lograron un despeje perfecto"
 }

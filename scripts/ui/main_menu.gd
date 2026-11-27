@@ -2503,7 +2503,7 @@ func _import_code() -> void:
 
 ## 選關卡片（2026-11-27 開發者：「每一關的選關頁面根據每一玩家的第一次完美通關耗時列排行榜」）：
 ## 星數、最佳分數、「最快完美通關」排行榜（只算每位玩家第一次完美過關的耗時，越快越前面）＋開始按鈕。
-## 精簡版（Release.ONLINE = false）沒有線上服務：只列自己的紀錄
+## 有填 Supabase 設定（OnlineConfig）就列全部玩家；沒有設定時只列自己的紀錄
 func _level_panel(proto: String, level: int) -> void:
 	_close_dialog()
 	var box := VBoxContainer.new()
@@ -2512,13 +2512,14 @@ func _level_panel(proto: String, level: int) -> void:
 	box.add_child(StarRow.make(SaveData.stars(proto, level), 40.0))
 	var best := SaveData.store.best_score(proto, level)
 	box.add_child(Ui.label(tr("最佳分數 %s") % (Scoring.comma(best) if best > 0 else "—"), 24, Ui.TEXT))
-	box.add_child(Ui.label(tr("最快完美通關") + ("" if Release.ONLINE else "（" + tr("我的紀錄") + "）"), 26, Color("#b8860b")))
+	var online := Leaderboard.level_online()
+	box.add_child(Ui.label(tr("最快完美通關") + ("" if online else "（" + tr("我的紀錄") + "）"), 26, Color("#b8860b")))
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 4)
 	box.add_child(rows)
 	_dialog = Ui.overlay(self, tr("第 %d 關") % level, "", Ui.ACCENT, [[tr("開始"), _start.bind(proto, level), Ui.ACCENT], [tr("返回"), _close_dialog]], box)
 	var mine := SaveData.store.perfect_time(proto, level)
-	if not Release.ONLINE:
+	if not online:
 		_fill_level_times(rows, {"entries": [{"rank": 1, "name": tr("你"), "ms": mine, "me": true}] if mine > 0 else []}, mine)
 		return
 	rows.add_child(Ui.label(tr("讀取中…"), 22, Ui.DIM))
@@ -2531,6 +2532,10 @@ func _fill_level_times(rows: VBoxContainer, res: Dictionary, mine: int) -> void:
 	for c in rows.get_children():
 		c.queue_free()
 	var entries: Array = res.get("entries", [])
+	if bool(res.get("offline", false)):
+		rows.add_child(Ui.label(tr("連不上排行榜，先列出自己的紀錄"), 20, Ui.DANGER))
+	elif int(res.get("total", 0)) > 1:
+		rows.add_child(Ui.label(tr("共 %d 位玩家完美通關") % int(res["total"]), 20, Ui.DIM))
 	if entries.is_empty():
 		var hint := tr("還沒有完美通關的紀錄。\n完美通關 = 盤面清空時暫存區也消光") if mine <= 0 else ""
 		if hint != "":
@@ -2540,10 +2545,13 @@ func _fill_level_times(rows: VBoxContainer, res: Dictionary, mine: int) -> void:
 		return
 	for e in entries.slice(0, 10):
 		var me := bool(e.get("me", false))
-		var line := Ui.label("%d.　%s　%s" % [int(e["rank"]), String(e["name"]), fmt_ms_tenths(int(e["ms"]))], 24, Ui.GOOD if me else Ui.TEXT)
+		var who := String(e["name"])
+		if me and who != tr("你"):
+			who += "（" + tr("你") + "）"
+		var line := Ui.label("%d.　%s　%s" % [int(e["rank"]), who, fmt_ms_tenths(int(e["ms"]))], 24, Ui.GOOD if me else Ui.TEXT)
 		rows.add_child(line)
 	var my: Dictionary = res.get("me", {})
-	if not my.is_empty() and int(my["rank"]) > 10:
+	if not my.is_empty() and int(my["rank"]) > mini(10, entries.size()):
 		rows.add_child(Ui.label("…　%d.　%s　%s" % [int(my["rank"]), tr("你"), fmt_ms_tenths(int(my["ms"]))], 24, Ui.GOOD))
 
 

@@ -5,15 +5,33 @@ extends Node
 const LeaderboardService = preload("res://scripts/core/leaderboard_service.gd")
 const MockLeaderboard = preload("res://scripts/core/mock_leaderboard.gd")
 const PlayGamesLeaderboard = preload("res://scripts/core/play_games_leaderboard.gd")
+const SupabaseLeaderboard = preload("res://scripts/core/supabase_leaderboard.gd")
+const OnlineConfig = preload("res://scripts/core/online_config.gd")
 
 var service: LeaderboardService
 
 
 func _ready() -> void:
-	if OS.has_feature("android"):
+	if OnlineConfig.ready():
+		# 2026-11-27 開發者選 Supabase：所有平台（網頁、itch、CrazyGames、手機）共用關卡最快完美通關排行榜
+		service = SupabaseLeaderboard.new(OnlineConfig.SUPABASE_URL, OnlineConfig.SUPABASE_KEY, self)
+		_sync_pending.call_deferred()
+	elif OS.has_feature("android"):
 		service = PlayGamesLeaderboard.new()
 	else:
 		service = MockLeaderboard.new()
+
+
+## 啟動時把還沒上傳的第一次完美耗時補上去（之前離線、或改版前就有的紀錄）
+func _sync_pending() -> void:
+	var t = SaveData.store.data.get("perfect_ms", {})
+	if t is Dictionary and not t.is_empty():
+		(service as SupabaseLeaderboard).sync_pending(t)
+
+
+## 關卡最快完美通關有沒有連線上排行榜（沒有就只顯示自己的紀錄）
+func level_online() -> bool:
+	return service is SupabaseLeaderboard
 
 
 func is_mock() -> bool:

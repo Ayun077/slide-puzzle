@@ -1,0 +1,132 @@
+extends RefCounted
+## Supabase 最小用戶端（2026-11-27）：訪客登入、自動換新存取權杖、發 HTTP 請求。
+## HTTPRequest 是 Node，所以要給一個 host 節點（排行榜自動載入）掛請求；網頁版、手機版都能用。
+## 純資料的部分（暱稱、權杖到期判斷）寫成 static，測試不用連網路。
+
+const ADJ := ["快樂的", "安靜的", "勇敢的", "愛睡的", "閃亮的", "迷糊的", "認真的", "慢吞吞的", "好奇的", "害羞的"]
+const NOUN := ["小貓", "雲朵", "企鵝", "蘑菇", "火箭", "海豚", "燈塔", "草莓", "兔子", "松果", "小雞", "熱氣球"]
+
+signal session_done(ok: bool)
+
+var url := ""
+var key := ""
+var host: Node
+var session_path := "user://supabase_session.json"
+var session := {}  # access_token, refresh_token, expires_at（unix 秒）, user_id
+var _signing := false
+
+
+func _init(base_url: String, api_key: String, host_node: Node, path: String = "") -> void:
+	url = base_url.trim_suffix("/")
+	key = api_key
+	host = host_node
+	if path != "":
+		session_path = path
+	if FileAccess.file_exists(session_path):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(session_path))
+		if d is Dictionary:
+			session = d
+
+
+## 發一個請求：回傳 {ok, code, data}（data 是解析後的 JSON，沒有內容時為 null）
+func request(method: int, path: String, body = null, auth: bool = true, extra: Array = []) -> Dictionary:
+	if host == null or not is_instance_valid(host):
+		return {"ok": false, "code": 0, "data": null}
+	var http := HTTPRequest.new()
+	http.timeout = 10.0
+	host.add_child(http)
+	var headers := PackedStringArray(["apikey: " + key, "Content-Type: application/json"])
+	if auth and session.has("access_token"):
+		headers.append("Authorization: Bearer " + String(session["access_token"]))
+	for h in extra:
+		headers.append(String(h))
+	var err := http.request(url + path, headers, method, "" if body == null else JSON.stringify(body))
+	if err != OK:
+		http.queue_free()
+		return {"ok": false, "code": 0, "data": null}
+	var res: Array = await http.request_completed
+	http.queue_free()
+	var code: int = res[1]
+	var text := (res[3] as PackedByteArray).get_string_from_utf8()
+	var data = JSON.parse_string(text) if text != "" else null
+	return {"ok": int(res[0]) == HTTPRequest.RESULT_SUCCESS and code >= 200 and code < 300, "code": code, "data": data}
+
+
+## 確保有可用的登入（同時有好幾個請求在等時，只登入一次）
+func ensure_session() -> bool:
+	if session_valid(session, Time.get_unix_time_from_system()):
+		return true
+	if _signing:
+		return await session_done
+	_signing = true
+	var ok := false
+	if String(session.get("refresh_token", "")) != "":
+		var r := await request(HTTPClient.METHOD_POST, "/auth/v1/token?grant_type=refresh_token", {"refresh_token": session["refresh_token"]}, false)
+		ok = r["ok"] and _store(r["data"])
+	if not ok:
+		var r2 := await request(HTTPClient.METHOD_POST, "/auth/v1/signup", {}, false)  # 訪客登入（後台要開 Allow anonymous sign-ins）
+		ok = r2["ok"] and _store(r2["data"])
+	_signing = false
+	session_done.emit(ok)
+	return ok
+
+
+func _store(d) -> bool:
+	var s := parse_session(d, Time.get_unix_time_from_system())
+	if s.is_empty():
+		return false
+	if String(s["user_id"]) == "":
+		s["user_id"] = String(session.get("user_id", ""))  # 換新權杖的回應沒帶使用者時沿用
+	session = s
+	var f := FileAccess.open(session_path, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(session))
+	return true
+
+
+func user_id() -> String:
+	return String(session.get("user_id", ""))
+
+
+## 自己的暱稱代號（同一個訪客身分永遠一樣）
+func my_name() -> String:
+	return name_code(user_id())
+
+
+# ---------- 純資料（測試用得到） ----------
+
+## 登入回應 → 要存的 session；格式不對回傳 {}
+static func parse_session(d, now: float) -> Dictionary:
+	if not d is Dictionary or String(d.get("access_token", "")) == "":
+		return {}
+	var uid := ""
+	if d.get("user") is Dictionary:
+		uid = String(d["user"].get("id", ""))
+	return {"access_token": String(d["access_token"]), "refresh_token": String(d.get("refresh_token", "")),
+		"expires_at": now + float(d.get("expires_in", 3600)), "user_id": uid}
+
+
+## 權杖還能用嗎（提早 60 秒換新）
+static func session_valid(s: Dictionary, now: float) -> bool:
+	return String(s.get("access_token", "")) != "" and float(s.get("expires_at", 0.0)) > now + 60.0
+
+
+## 由訪客 user_id 產生暱稱代號 "n:形容詞:名詞:數字"（帶種子的亂數，同一個 id 永遠一樣）
+static func name_code(uid: String) -> String:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(uid)
+	return "n:%d:%d:%d" % [rng.randi_range(0, ADJ.size() - 1), rng.randi_range(0, NOUN.size() - 1), rng.randi_range(1, 99)]
+
+
+## 暱稱代號 → 依目前語言顯示的名字；看不懂的代號顯示「玩家」
+static func display_name(code: String) -> String:
+	var p := code.split(":")
+	if p.size() != 4 or p[0] != "n" or not p[1].is_valid_int() or not p[2].is_valid_int():
+		return String(TranslationServer.translate("玩家"))
+	var a := int(p[1])
+	var n := int(p[2])
+	if a < 0 or a >= ADJ.size() or n < 0 or n >= NOUN.size():
+		return String(TranslationServer.translate("玩家"))
+	var loc := TranslationServer.get_locale()
+	var spaced := not (loc.begins_with("zh") or loc.begins_with("ja"))
+	return String(TranslationServer.translate(ADJ[a])) + (" " if spaced else "") + String(TranslationServer.translate(NOUN[n])) + " " + p[3]

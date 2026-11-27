@@ -84,6 +84,7 @@ func _init() -> void:
 	_run("聰明自動玩家：結果固定、第 1 關一定過、比隨機強", _test_smart_play)
 	_run("頭目戰：攻擊倒數、頭目技能加裝後仍有解", _test_boss_fight)
 	_run("itch 回饋 11-27：頭目夥伴、完美耗時排行、第 20 關難度", _test_itch_feedback_1127)
+	_run("Supabase 排行榜：暱稱、登入回應、排行解析、設定", _test_supabase_pure)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
@@ -2618,3 +2619,36 @@ func _test_itch_feedback_1127() -> void:
 	u.mark_cleared("a", 1, 3)
 	u.mark_cleared("a", 2, 3)
 	check(load("res://scripts/core/unlocks.gd").is_open(u, "store"), "過 2 關就能進商店")
+
+
+## 2026-11-27 Supabase 排行榜：不連網路，只測純資料的部分
+func _test_supabase_pure() -> void:
+	var SC = load("res://scripts/core/supabase_client.gd")
+	var SL = load("res://scripts/core/supabase_leaderboard.gd")
+	var OC = load("res://scripts/core/online_config.gd")
+	# 暱稱代號：同一個 id 永遠一樣、格式符合伺服器檢查、能顯示
+	var n1: String = SC.name_code("11111111-2222-3333-4444-555555555555")
+	check(n1 == SC.name_code("11111111-2222-3333-4444-555555555555"), "同一個訪客身分暱稱固定")
+	var re := RegEx.create_from_string("^n:[0-9]{1,2}:[0-9]{1,2}:[0-9]{1,2}$")
+	check(re.search(n1) != null, "暱稱代號符合資料表的格式檢查（%s）" % n1)
+	var shown: String = SC.display_name(n1)
+	check(shown != "" and shown != "玩家" and not shown.begins_with("n:"), "暱稱代號能顯示成名字（%s）" % shown)
+	check(SC.display_name("<script>") == "玩家" and SC.display_name("n:99:0:1") == "玩家", "看不懂的代號顯示「玩家」")
+	# 登入回應與權杖到期
+	var s: Dictionary = SC.parse_session({"access_token": "a", "refresh_token": "r", "expires_in": 3600, "user": {"id": "u1"}}, 1000.0)
+	check(s["user_id"] == "u1" and is_equal_approx(float(s["expires_at"]), 4600.0), "解析登入回應")
+	check(SC.session_valid(s, 2000.0) and not SC.session_valid(s, 4580.0), "權杖快到期前 60 秒就換新")
+	check(SC.parse_session({"error": "x"}, 0.0).is_empty() and SC.parse_session(null, 0.0).is_empty(), "登入失敗回傳空的")
+	# 排行回應解析
+	var b: Dictionary = SL.parse_board({"entries": [{"rank": 1, "name": n1, "ms": 61234, "me": false}, {"rank": 2, "name": "n:0:0:7", "ms": 70000, "me": true}],
+		"me": {"rank": 2, "ms": 70000}, "total": 37})
+	check(b["entries"].size() == 2 and int(b["entries"][0]["ms"]) == 61234 and String(b["entries"][0]["name"]) == shown, "解析排行（名字換成目前語言）")
+	check(int(b["me"]["rank"]) == 2 and int(b["total"]) == 37 and bool(b["entries"][1]["me"]), "解析自己的名次與總人數")
+	check(SL.parse_board({"entries": [], "me": null, "total": 0})["me"].is_empty(), "沒有成績時自己的名次是空的")
+	check(bool(SL.parse_board("oops").get("offline", false)), "回應格式不對時當作離線")
+	# 設定：沒填就不連線
+	check(OC.ready() == (OC.SUPABASE_URL != "" and OC.SUPABASE_KEY != ""), "有填網址和金鑰才連線")
+	check(not OC.SUPABASE_KEY.contains("service_role") and not OC.SUPABASE_KEY.begins_with("sb_secret_"), "遊戲裡不能放 service_role／secret 金鑰")
+	# 資料表 SQL 的格式檢查跟遊戲端一致
+	var sql := FileAccess.get_file_as_string("res://docs/supabase/schema.sql")
+	check(sql.contains("ms between 3000 and 3600000") and sql.contains("'^n:[0-9]{1,2}:[0-9]{1,2}:[0-9]{1,2}$'"), "資料表的檢查條件跟遊戲端一致")

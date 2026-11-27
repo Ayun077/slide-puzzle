@@ -1572,6 +1572,10 @@ T = {
     "最快完美通關": ("Fastest perfect clear", "最速パーフェクトクリア", "Despeje perfecto más rápido"),
     "讀取中…": ("Loading…", "読み込み中…", "Cargando…"),
     "還沒有完美通關的紀錄。\n完美通關 = 盤面清空時暫存區也消光": ("No perfect clear yet.\nPerfect clear = the holding tray is empty when the board is cleared", "まだパーフェクトクリアの記録はありません。\nパーフェクト＝盤面を消したときに一時置き場も空", "Aún no hay despeje perfecto.\nPerfecto = la bandeja queda vacía al despejar el tablero"),
+    # ---------- 2026-11-27 Supabase 線上排行榜 ----------
+    "玩家": ("Player", "プレイヤー", "Jugador"),
+    "連不上排行榜，先列出自己的紀錄": ("Can't reach the leaderboard — showing your own record", "ランキングに接続できません。自分の記録を表示しています", "No se pudo conectar a la clasificación; se muestra tu récord"),
+    "共 %d 位玩家完美通關": ("%d players got a perfect clear", "%d 人がパーフェクトクリア", "%d jugadores lograron un despeje perfecto"),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}
