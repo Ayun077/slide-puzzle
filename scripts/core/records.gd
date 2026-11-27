@@ -81,7 +81,22 @@ static func music_file(id: String) -> String:
 	for p in music_paths(id):
 		if FileAccess.file_exists(String(p)):
 			return String(p)
+		if FileAccess.file_exists(cached_path(String(p))):
+			return cached_path(String(p))
 	return ""
+
+
+## 網頁版（2026-11-27 開發者：「遊戲打開偏慢」）：音樂檔不打包進遊戲，用到才從網頁旁邊的 music/ 下載，存在這裡
+const CACHE_DIR := "user://music/"
+
+
+static func cached_path(res_path: String) -> String:
+	return CACHE_DIR + res_path.get_file()
+
+
+## 要下載時用的檔名（正式音樂都是 OGG）
+static func download_path(id: String) -> String:
+	return MUSIC_DIR + id + ".ogg.bin"
 
 
 static func source_of(id: String) -> String:

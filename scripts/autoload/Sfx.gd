@@ -22,6 +22,11 @@ var _next := 0
 var _music: AudioStreamPlayer
 var _music_path := ""
 var _rng := RandomNumberGenerator.new()
+## 網頁版音樂：用到才下載（見 _want_download）
+var _fetch_queue: Array[String] = []
+var _fetch_busy := false
+var _http: HTTPRequest
+var _waiting_for := ""  # 目前畫面該播、但還在下載的音樂檔
 
 
 func _ready() -> void:
@@ -34,6 +39,9 @@ func _ready() -> void:
 	_music.volume_db = -8.0
 	add_child(_music)
 	apply_volume()
+	if OS.has_feature("web"):  # 主選單音樂會先要；關卡、每日挑戰的音樂接著在背景下載
+		_want_download.call_deferred("res://audio/music/game.ogg.bin")
+		_want_download.call_deferred("res://audio/music/daily.ogg.bin")
 	_streams["button"] = _make(0.05, func(t): return _env(t, 0.004, 0.04) * (0.6 * sin(TAU * 620.0 * t) + 0.25 * sin(TAU * 1240.0 * t)))
 	_streams["tap"] = _make(0.06, func(t): return _env(t, 0.002, 0.05) * (0.7 * sin(TAU * 880.0 * t * (1.0 - t * 2.0)) + 0.3 * _noise()))
 	_ensure_style.call_deferred(slide_style())  # 目前選用的音色先合成好，第一次滑出才不會卡
@@ -185,6 +193,9 @@ func play_music(name: String) -> void:
 	# 唱片有正式音樂檔就播檔案，還沒有就播合成小曲
 	var rec := Records.current(SaveData.store) if name == "menu" else ""
 	if rec != "":
+		if Records.music_file(rec) == "":
+			_waiting_for = Records.download_path(rec)  # 網頁版：先播合成小曲，下載好再換正式音樂
+			_want_download(_waiting_for, true)
 		name = rec if Records.music_file(rec) != "" else Records.tune_of(rec)
 	_preview_id += 1
 	if _music.playing and _music.get_meta("track", "") == name:
@@ -201,15 +212,79 @@ func play_music(name: String) -> void:
 				_music.stream = s
 				_music.play())
 		return
-	var path := "res://audio/music/%s.ogg.bin" % name
-	if not FileAccess.file_exists(path):
-		path = "res://audio/music/%s.mp3.bin" % name
-	if not FileAccess.file_exists(path):
+	var path := _resolve_music("res://audio/music/%s.ogg.bin" % name)
+	if path == "":
+		path = _resolve_music("res://audio/music/%s.mp3.bin" % name)
+	if path == "":
 		_music.stop()
+		_music.set_meta("track", "")
+		_waiting_for = "res://audio/music/%s.ogg.bin" % name  # 網頁版：下載好就開始播
+		_want_download(_waiting_for, true)
 		return
 	_music.stream = _file_stream(path)
 	_music.set_meta("track", name)
 	_music.play()
+
+
+## 音樂檔在哪：遊戲裡有就用遊戲裡的，網頁版下載過的用瀏覽器裡的，都沒有回傳 ""
+func _resolve_music(path: String) -> String:
+	if FileAccess.file_exists(path):
+		return path
+	var c := Records.cached_path(path)
+	return c if FileAccess.file_exists(c) else ""
+
+
+## 網頁版：把音樂檔排進下載清單（一次下載一首；front = 現在就要用，排到正在下載的那首後面第一個）
+func _want_download(path: String, front: bool = false) -> void:
+	if not OS.has_feature("web") or _resolve_music(path) != "":
+		return
+	var i := _fetch_queue.find(path)
+	var first := 1 if _fetch_busy else 0
+	if i >= 0 and (not front or i <= first):
+		return
+	if i >= 0:
+		_fetch_queue.remove_at(i)
+	if front:
+		_fetch_queue.insert(mini(first, _fetch_queue.size()), path)
+	else:
+		_fetch_queue.append(path)
+	_next_fetch()
+
+
+func _next_fetch() -> void:
+	while not _fetch_busy and not _fetch_queue.is_empty():
+		var path: String = _fetch_queue[0]
+		if _resolve_music(path) != "":
+			_fetch_queue.pop_front()
+			continue
+		if _http == null:
+			_http = HTTPRequest.new()
+			add_child(_http)
+			_http.request_completed.connect(_on_music_fetched)
+		var base = JavaScriptBridge.eval("new URL('music/', document.baseURI).href", true)
+		if _http.request(String(base) + path.get_file()) == OK:
+			_fetch_busy = true
+		else:
+			_fetch_queue.pop_front()
+
+
+func _on_music_fetched(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	_fetch_busy = false
+	if _fetch_queue.is_empty():
+		return
+	var path: String = _fetch_queue.pop_front()
+	if result == HTTPRequest.RESULT_SUCCESS and code == 200 and body.size() > 1000:
+		DirAccess.make_dir_recursive_absolute(Records.CACHE_DIR)
+		var f := FileAccess.open(Records.cached_path(path), FileAccess.WRITE)
+		if f:
+			f.store_buffer(body)
+			f.close()
+			if path == _waiting_for:
+				_waiting_for = ""
+				restart_music()
+	else:
+		print("[Music] 下載失敗：", path, " ", result, " ", code)
+	_next_fetch()
 
 
 ## 讀原始音樂檔（.mp3.bin / .ogg.bin），設成循環播放
@@ -384,6 +459,7 @@ func preview_record(id: String, secs: float = 12.0) -> void:
 	if file != "":
 		start.call(_file_stream(file))
 	else:
+		_want_download(Records.download_path(id))  # 網頁版：這次先播合成小曲，下次試聽就是正式音樂
 		_with_tune(tune, start)
 
 
