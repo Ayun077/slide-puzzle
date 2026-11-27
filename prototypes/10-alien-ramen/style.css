@@ -113,3 +113,24 @@ canvas { border-radius: 12px; background: #120e17; border: 1.5px solid #4a3c5c; 
 .modal-card h2 { color: var(--accent); margin-bottom: 10px; }
 .modal-card p { font-size: 14px; line-height: 1.7; margin-bottom: 16px; color: var(--text); }
 .modal-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+
+/* ===== 第三版：經營壓力 ===== */
+.cash-pill strong { color: #86efac; }
+.queue-strip { display: flex; align-items: center; gap: 10px; background: #191420; border: 1px dashed #3d314c;
+  border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; min-height: 52px; }
+.queue-label { font-size: 12px; font-weight: 800; color: var(--muted); }
+.queue-list { display: flex; gap: 8px; flex: 1; flex-wrap: wrap; }
+.q-item { display: flex; align-items: center; gap: 6px; background: #241d2c; border: 1px solid #453856; border-radius: 8px; padding: 4px 8px; font-size: 13px; }
+.q-dot { width: 14px; height: 14px; border-radius: 50%; }
+.q-glyphs { color: #fde047; letter-spacing: 2px; }
+.q-bar { width: 44px; height: 5px; background: #120e17; border-radius: 3px; overflow: hidden; }
+.q-bar i { display: block; height: 100%; background: #4ade80; }
+.door-text { font-size: 12px; color: var(--muted); }
+.patience-bar { height: 8px; background: #120e17; border: 1px solid #3d314c; border-radius: 4px; overflow: hidden; margin: 2px 0 8px; width: 220px; max-width: 100%; }
+.patience-fill { height: 100%; width: 100%; background: #4ade80; transition: width .1s linear, background .3s; }
+.cost-line { font-size: 12px; color: var(--muted); margin-top: 8px; }
+.day-body { text-align: left; font-size: 14px; line-height: 1.9; margin-bottom: 16px; }
+.day-body .row { display: flex; justify-content: space-between; border-bottom: 1px dashed #3d314c; }
+.day-body .neg { color: #fca5a5; }
+.day-body .pos { color: #86efac; }
+.day-body .total { font-weight: 900; font-size: 16px; border-bottom: none; }

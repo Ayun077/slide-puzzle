@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>《外星拉麵店：語言破譯》Alien Ramen</title>
-  <link rel="stylesheet" href="./style.css?v=3" />
+  <link rel="stylesheet" href="./style.css?v=4" />
 </head>
 <body>
   <div class="app">
@@ -14,22 +14,29 @@
         <h1>《外星拉麵店：語言破譯》<span>XENO RAMEN</span></h1>
       </div>
       <div class="hud">
-        <div class="pill">第 <strong id="chapterNum">1</strong> 章</div>
-        <div class="pill">客人：<strong id="custNum">1 / 16</strong></div>
-        <div class="pill">小費：<strong id="scoreVal">0</strong></div>
+        <div class="pill">第 <strong id="chapterNum">1</strong> 天</div>
+        <div class="pill">今日客人：<strong id="custNum">-</strong></div>
+        <div class="pill cash-pill">現金：<strong id="cashVal">0</strong></div>
+        <div class="pill">評價：<strong id="repVal">★★★★★</strong></div>
         <div class="pill seed-pill" title="同一組密碼，符號的意思就一樣">密碼：<strong id="seedText">-</strong></div>
+        <button id="pauseBtn" class="btn">⏸ 暫停</button>
         <button id="resetBtn" class="btn">重新營業</button>
       </div>
     </header>
 
     <main class="layout">
       <section class="counter-panel">
+        <div class="queue-strip">
+          <span class="queue-label">排隊中</span>
+          <div id="queueList" class="queue-list"></div>
+          <span id="doorText" class="door-text"></span>
+        </div>
         <div class="customer-box">
           <canvas id="alienCanvas" width="120" height="120"></canvas>
           <div class="speech">
             <div class="alien-name"><span id="alienName">星際旅人</span> <span id="rtlTag" class="rtl-tag hidden">🔄 由右往左說話的種族</span></div>
             <div class="glyph-order" id="glyphOrder"></div>
-            <div class="patience" id="patience"></div>
+            <div class="patience-bar"><div id="patienceFill" class="patience-fill"></div></div>
             <p id="alienReaction" class="reaction">「……」</p>
           </div>
         </div>
@@ -46,6 +53,7 @@
             <button id="clearBowlBtn" class="btn-small">↺ 回到招牌拉麵</button>
             <button id="serveBtn" class="serve-btn">🛎️ 端出拉麵！</button>
           </div>
+          <div class="cost-line" id="costLine"></div>
         </div>
       </section>
 
@@ -66,6 +74,22 @@
     </div>
   </div>
 
+  <div id="pauseModal" class="modal hidden">
+    <div class="modal-card">
+      <h2>☕ 休息中</h2>
+      <p>時間暫停了。客人們耐心等待中……（暫停時看不到店裡的狀況喔）</p>
+      <button id="resumeBtn" class="serve-btn">繼續營業</button>
+    </div>
+  </div>
+
+  <div id="dayModal" class="modal hidden">
+    <div class="modal-card">
+      <h2 id="dayTitle">打烊結算</h2>
+      <div id="dayBody" class="day-body"></div>
+      <button id="dayNextBtn" class="serve-btn">明天繼續營業</button>
+    </div>
+  </div>
+
   <div id="endModal" class="modal hidden">
     <div class="modal-card">
       <h2 id="endTitle">今日營業結束！</h2>
@@ -78,6 +102,6 @@
   </div>
 
   <script src="../shared/claude.js?v=3"></script>
-  <script src="./game.js?v=3"></script>
+  <script src="./game.js?v=4"></script>
 </body>
 </html>

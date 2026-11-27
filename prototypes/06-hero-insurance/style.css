@@ -207,3 +207,6 @@ h1 span { font-size: 13px; color: #e9c46a; margin-left: 8px; }
 
 .reason-label { display: block; font-size: 12px; font-weight: 800; color: #5b4631; margin-bottom: 8px; }
 .reason-select { width: 100%; margin-top: 4px; padding: 7px 9px; border-radius: 6px; border: 1.5px solid #7c6244; background: #fffaf0; font: inherit; font-size: 13px; }
+
+.stamp-btn.hidden { display: none; }
+#markSlot { min-height: 40px; }

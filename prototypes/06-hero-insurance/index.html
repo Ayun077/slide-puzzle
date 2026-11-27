@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>《勇者破壞保險公司》Hero Damage Insurance Co.</title>
-  <link rel="stylesheet" href="./style.css?v=3" />
+  <link rel="stylesheet" href="./style.css?v=4" />
 </head>
 <body>
   <div class="desk">
     <header class="topbar">
       <div class="brand">
         <a href="../index.html" class="back-link">← 返回大廳</a>
-        <h1>《勇者破壞保險公司》<span>深度理賠審查室</span></h1>
+        <h1>《勇者破壞保險公司》<span>理賠審查室</span></h1>
       </div>
       <div class="stats">
         <div class="stat-pill">營業日：<strong id="dayText">-</strong></div>
@@ -38,7 +38,7 @@
           </div>
         </div>
 
-        <h3 class="pin-title">📄 申請書內容 <small>（點一下可以「釘選」，釘兩條來對質）</small></h3>
+        <h3 class="pin-title">📄 申請書內容 <small>（任何一行覺得可疑，點一下就能圈起來）</small></h3>
         <ul id="claimFacts" class="pin-list facts"></ul>
 
         <div class="statement-box">
@@ -65,27 +65,20 @@
       <section class="parchment reference-sheet">
         <h2>公會與保單核對簿</h2>
         <div class="ref-block">
-          <h3>📜 勇者公會今日行蹤</h3>
+          <h3>📜 勇者公會行蹤（事發前後）</h3>
           <ul id="guildLog" class="pin-list guild"></ul>
         </div>
         <div class="ref-block">
           <h3>⚖️ 保單承保條款</h3>
           <ul id="policyRules" class="rules"></ul>
         </div>
-        <div id="upgradeBanner" class="upgrade-banner hidden"></div>
-
         <div class="ref-block confront">
-          <h3>⚔️ 對質：找出兩份文件的矛盾</h3>
-          <div id="pinSlots" class="pin-slots"></div>
-          <button id="confrontBtn" class="next-btn" disabled>對質！</button>
-          <ul id="provenList" class="proven-list"></ul>
+          <h3>🔎 你圈起來的破綻</h3>
+          <div id="markSlot" class="pin-slot"></div>
         </div>
 
         <div class="stamp-area">
           <h3>審查裁決</h3>
-          <label class="reason-label">裁決理由
-            <select id="reasonSelect" class="reason-select"></select>
-          </label>
           <div class="stamp-buttons">
             <button class="stamp-btn approve" data-decision="approve">全額理賠</button>
             <button class="stamp-btn half" data-decision="half">折半和解</button>
@@ -106,10 +99,6 @@
     <div class="modal-card">
       <h2 id="dayModalTitle">本日營業結算</h2>
       <p id="dayModalDesc"></p>
-      <div id="shopSection" class="shop-section">
-        <h3>🏢 事務所升級商店</h3>
-        <div id="shopGrid" class="shop-grid"></div>
-      </div>
       <div class="modal-actions">
         <button id="startNextDayBtn" class="next-btn">開始下一天 →</button>
       </div>
@@ -138,6 +127,6 @@
   </div>
 
   <script src="../shared/claude.js?v=3"></script>
-  <script src="./game.js?v=3"></script>
+  <script src="./game.js?v=4"></script>
 </body>
 </html>

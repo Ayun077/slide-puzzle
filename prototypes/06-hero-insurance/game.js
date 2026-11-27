@@ -1,6 +1,8 @@
-// 《勇者破壞保險公司》第二版
-// - 案件由產生器組合：勇者行蹤、當事人、案件類型（屬實／不在場詐保／偽造現場／條款折半／保單範圍／魔物條款）。
-// - 釘選兩條資料「對質」，找出矛盾；蓋章時要選理由，判對又說得出理由才拿全額獎金。
+// 《勇者破壞保險公司》第三版（簡化）
+// - 3 天、每天 3 件案子，每局隨機產生。
+// - 核對三份資料：申請書、勇者公會行蹤、現場證據（再加上盤問回答）。
+// - 找到說不通的地方就「圈起來」當破綻，再蓋章：全額理賠／駁回／（第 3 天起）折半。
+// - 判對 +150；駁回或折半時，圈對破綻再 +100。
 // - 設定 API 金鑰後，可以用 AI 自由盤問當事人（Claude 扮演、知道真相、會說謊或說溜嘴）。
 (() => {
 const { aiEnabled, askClaude, mountAiSettings, makeRng, escapeHtml } = window.ProtoAI;
@@ -36,133 +38,77 @@ const HEROES = [
   { name: '重戰士布魯', method: '衝撞', verb: '撞塌', sig: '巨大的鐵靴凹痕', fake: '倒下的木板旁，螺絲被整整齊齊地排在一起' },
   { name: '盜賊小妮', method: '撬鎖翻找', verb: '翻得亂七八糟', sig: '撬鎖工具留下的細刮痕', fake: '門鎖是從裡面打開的，鎖孔沒有任何刮痕' }
 ];
-const ALL_VERBS = HEROES.map(h => h.verb);
 const PLACES = ['新手村', '翡翠森林', '哥布林洞窟外圍', '王都市集', '港口倉庫區', '黑曜山腳'];
-const ACTS = ['接任務並四處搜刮', '追捕史萊姆', '護送商隊', '清剿哥布林', '採集草藥', '跟村民打聽情報'];
+const ACTS = ['接任務', '追捕史萊姆', '護送商隊', '清剿哥布林', '採集草藥', '打聽情報'];
 const HUMANS = [
-  { name: '陶藝阿伯', prop: '祖傳陶罐', cat: '陶器' },
-  { name: '牧羊人湯姆', prop: '草屋屋頂', cat: '農舍' },
-  { name: '武器店老陳', prop: '展示鐵劍', cat: '商鋪' },
-  { name: '旅店老闆娘', prop: '大廳地毯', cat: '旅店' },
-  { name: '貴族巴頓爵士', prop: '花園圍欄', cat: '莊園' },
-  { name: '麵包師莉莉', prop: '烤麵包窯', cat: '店鋪' },
-  { name: '漁夫老王', prop: '小漁船', cat: '船舶' },
-  { name: '藥水店店員', prop: '魔法藥水架', cat: '商鋪' },
-  { name: '礦工阿岩', prop: '礦車', cat: '工具' },
-  { name: '花店老闆', prop: '溫室玻璃', cat: '店鋪' }
-];
-const MONSTERS = [
-  { name: '哥先生', prop: '地下室寶箱', cat: '住宅', species: '哥布林', tell: '屋裡牆上掛著哥布林部落的骨頭圖騰' },
-  { name: '史萊姆太太', prop: '果凍床', cat: '住宅', species: '史萊姆', tell: '地板上有一道一道黏呼呼的爬行痕跡，從床邊一路延伸到門口' },
-  { name: '狼人管家', prop: '書房書櫃', cat: '莊園', species: '狼人', tell: '沙發上卡著大量灰色的粗硬獸毛' }
+  { name: '陶藝阿伯', prop: '祖傳陶罐' },
+  { name: '牧羊人湯姆', prop: '草屋屋頂' },
+  { name: '武器店老陳', prop: '展示鐵劍' },
+  { name: '旅店老闆娘', prop: '大廳地毯' },
+  { name: '貴族巴頓爵士', prop: '花園圍欄' },
+  { name: '麵包師莉莉', prop: '烤麵包窯' },
+  { name: '漁夫老王', prop: '小漁船' },
+  { name: '藥水店店員', prop: '魔法藥水架' },
+  { name: '礦工阿岩', prop: '礦車' },
+  { name: '花店老闆', prop: '溫室玻璃' }
 ];
 const SKINS = ['#e8c39e', '#e2b488', '#f0cbb0', '#deb089', '#f2d3b3', '#c9a27e'];
 const HAIRS = ['#d8d8d8', '#8d5524', '#3b3b3b', '#a3483b', '#b89f78', '#734f36', '#1d1d24'];
 const HATS = ['none', 'none', 'straw', 'tophat', 'chef', 'cap'];
 
 const RULES = {
-  R_OK: { text: '【勇者損害險】勇者在任務中造成的財物損害，查證屬實即全額理賠。', short: '查證屬實，所有資料吻合' },
-  R_FRAUD: { text: '【詐保條款】申請內容與事實矛盾者，一律駁回。', short: null },
-  R_OUTDOOR: { text: '【自負額條款】貴重物品沒上鎖就放在戶外的，只能折半和解。', short: '自負額條款（戶外沒上鎖）', day: 1 },
-  R_PROVOKE: { text: '【誤傷和解】投保人主動挑釁勇者而受損，最多折半和解。', short: '誤傷和解（投保人先挑釁）', day: 2 },
-  R_TIER: { text: '【保單範圍】只理賠保單上寫明的損害方式，其他一律駁回。', short: '保單範圍（不在承保項目內）', day: 3 },
-  R_MONSTER: { text: '【魔物條款】投保人本身是魔物的，勇者討伐造成的損害不予理賠。', short: '魔物條款（投保人是魔物）', day: 4 }
+  R_OK: '【理賠】勇者出任務造成的損害，所有資料都吻合 → 全額理賠。',
+  R_FRAUD: '【詐保】任何一份資料說不通（勇者不在場、現場是假的）→ 駁回。',
+  R_OUTDOOR: '【自負額】損害是真的，但東西沒上鎖放在戶外 → 折半和解。'
 };
-
-const DAY_PLANS = [
-  ['GENUINE', 'ALIBI', 'OUTDOOR', 'GENUINE'],
-  ['GENUINE', 'ALIBI', 'FAKE', 'PROVOKE'],
-  ['FAKE', 'TIER', 'OUTDOOR', 'ALIBI'],
-  ['MONSTER', 'PROVOKE', 'TIER', 'FAKE']
+const DAYS = [
+  { types: ['GENUINE', 'ALIBI', 'ALIBI'], rules: ['R_OK', 'R_FRAUD'],
+    brief: '你是理賠審查員。每件案子只要核對三份資料：<br>① <b>申請書</b>（什麼時候、在哪、誰弄壞的）<br>② <b>勇者公會行蹤</b>（那時候勇者真正在哪）<br>③ <b>現場證據</b>（點素描上的虛線圈）<br><br>發現說不通的地方，就<b>點那一行把它圈起來</b>，然後蓋章。全部吻合 → 全額理賠；有破綻 → 駁回。' },
+  { types: ['GENUINE', 'FAKE', 'ALIBI'], rules: ['R_OK', 'R_FRAUD'],
+    brief: '最近有人學會<b>偽造現場</b>了。<br>勇者真的出手的話，現場一定會留下他們的「招牌痕跡」。仔細看現場證據。' },
+  { types: ['OUTDOOR', 'FAKE', 'GENUINE'], rules: ['R_OK', 'R_FRAUD', 'R_OUTDOOR'],
+    brief: '新條款上路：<b>自負額</b>。<br>損害是真的，但東西沒上鎖就放在戶外的，只能<b>折半和解</b>。記得問問當事人東西放在哪。' }
 ];
-const DAY_BRIEFS = [
-  '歡迎加入理賠審查部！核對申請書、勇者公會的行蹤紀錄、現場證據。<br>發現兩份資料互相矛盾時，把它們<b>釘選</b>起來<b>對質</b>，拆穿詐保。<br>蓋章前記得選<b>理由</b>，判對又講得出理由，獎金才會全拿。',
-  '新條款上路：<b>誤傷和解</b>。投保人如果先挑釁勇者，最多只能折半。<br>另外，最近有人學會<b>偽造現場</b>了，仔細看勘驗結果。',
-  '新條款上路：<b>保單範圍</b>。從今天起，每張保單只承保特定的損害方式。',
-  '新條款上路：<b>魔物條款</b>。聽說有魔物假扮成人類來投保……'
-];
-const UPGRADES = [
-  { id: 'loupe', name: '真話放大鏡', desc: '每案自動採證 1 個現場證據', cost: 280 },
-  { id: 'telegraph', name: '公會電報機', desc: '每案自動標出被指控者的行蹤', cost: 300 },
-  { id: 'goldStamp', name: '金邊印章', desc: '判對又說得出理由時，額外 +80 G', cost: 340 }
-];
-const START_FUNDS = 1500;
+const START_FUNDS = 300;
 const RENT = 300;
+const PAY_RIGHT = 150;
+const PAY_PROOF = 100;
+const REP_WRONG = 10;
 
 // ---------- 產生器 ----------
-function buildDay(rng, dayIdx) {
-  const heroes = rng.shuffle(HEROES).slice(0, 4);
-  const schedule = [];
-  heroes.forEach(h => {
-    const places = rng.shuffle(PLACES).slice(0, 2);
-    const a = rng.int(8, 10);
-    const b = a + rng.int(2, 3);
-    const c = b + rng.int(1, 2);
-    const d = c + rng.int(2, 3);
-    schedule.push({ hero: h, from: a, to: b, place: places[0], act: rng.pick(ACTS) });
-    schedule.push({ hero: h, from: c, to: d, place: places[1], act: rng.pick(ACTS) });
-  });
-  schedule.sort((x, y) => x.from - y.from || x.hero.name.localeCompare(y.hero.name));
-  const rules = ['R_OK', 'R_FRAUD', ...Object.keys(RULES).filter(k => RULES[k].day && RULES[k].day <= dayIdx + 1)];
-  const usedClaimants = new Set();
-  const cases = rng.shuffle(DAY_PLANS[dayIdx]).map((type, i) =>
-    buildCase(rng, type, dayIdx, schedule, usedClaimants, `CLAIM #${dayIdx + 1}0${i + 1}`));
-  return { schedule, rules, cases, newRule: Object.keys(RULES).find(k => RULES[k].day === dayIdx + 1) };
-}
-
-function buildCase(rng, type, dayIdx, schedule, used, id) {
-  const pool = type === 'MONSTER' ? MONSTERS : HUMANS.filter(h => !used.has(h.name));
-  const who = rng.pick(pool);
+function buildCase(rng, type, used, id) {
+  const who = rng.pick(HUMANS.filter(h => !used.has(h.name)));
   used.add(who.name);
-  const entry = rng.pick(schedule);
-  const hero = entry.hero;
-  let place = entry.place;
-  let time = rng.int(entry.from, entry.to - 1);
-  if (type === 'ALIBI') {
-    // 指控的時間點，勇者其實人在別的地方
-    const others = PLACES.filter(p => !schedule.some(s => s.hero === hero && s.place === p));
-    place = rng.pick(others);
-  }
-  const amount = rng.int(4, 18) * 50;
-  const avatar = type === 'MONSTER'
-    ? { skin: '#8db580', hair: '#222222', hat: 'cap', mood: 'nervous', ears: true }
-    : { skin: rng.pick(SKINS), hair: rng.pick(HAIRS), hat: rng.pick(HATS), mood: 'calm' };
-
-  // 保單：第 3 天起寫明承保方式
-  let cover;
-  if (dayIdx >= 2) {
-    const others = rng.shuffle(ALL_VERBS.filter(v => v !== hero.verb));
-    cover = type === 'TIER' ? others.slice(0, 2) : rng.shuffle([hero.verb, others[0]]);
-  }
-  const tierName = `${who.cat}險`;
-  const tierText = cover ? `${tierName}（承保：${cover.join('、')}）` : `${tierName}（承保：勇者造成的各種損害）`;
+  const [hero, ...others] = rng.shuffle(HEROES);
+  const places = rng.shuffle(PLACES);
+  const place = places[0];
+  const time = rng.int(9, 16);
+  // 公會行蹤：被指控的勇者＋另外兩位，每人一行
+  const heroPlace = type === 'ALIBI' ? places[1] : place;
+  const guild = [
+    { hero, from: time - rng.int(1, 2), to: time + rng.int(1, 2), place: heroPlace, act: rng.pick(ACTS) },
+    { hero: others[0], from: time - rng.int(0, 2), to: time + rng.int(1, 3), place: places[2], act: rng.pick(ACTS) },
+    { hero: others[1], from: time - rng.int(0, 2), to: time + rng.int(1, 3), place: places[3], act: rng.pick(ACTS) }
+  ];
+  const guildOrder = rng.shuffle([0, 1, 2]);
+  const heroRow = guildOrder.indexOf(0);
+  const amount = rng.int(4, 12) * 50;
+  const avatar = { skin: rng.pick(SKINS), hair: rng.pick(HAIRS), hat: rng.pick(HATS), mood: 'calm' };
 
   const facts = [
     { sid: 'c.time', text: `事發時間：今天 ${time}:00 左右` },
     { sid: 'c.place', text: `事發地點：${place}` },
-    { sid: 'c.accuse', text: `指控：${hero.name}用${hero.method}把${who.prop}${hero.verb}了` },
-    { sid: 'c.tier', text: `投保方案：${tierText}` }
+    { sid: 'c.accuse', text: `指控：${hero.name}用${hero.method}把${who.prop}${hero.verb}了` }
   ];
-  if (dayIdx >= 3) facts.push({ sid: 'c.identity', text: `投保人身分：${type === 'MONSTER' ? '森林住民（自填）' : '人類（自填）'}` });
 
-  const ev = [];
-  const sigOk = `現場留有${hero.sig}。`;
-  const sigNo = `現場找不到任何${hero.sig}。`;
-  switch (type) {
-    case 'GENUINE': case 'TIER':
-      ev.push({ id: 'sig', text: sigOk }, { id: 'dmg', text: `${who.prop}的損壞痕跡，和${hero.method}的特徵吻合。` }); break;
-    case 'ALIBI':
-      ev.push({ id: 'nosig', text: sigNo }, { id: 'foot', text: '門外泥地上只有一種腳印，尺寸跟投保人的鞋子一模一樣。' }); break;
-    case 'FAKE':
-      ev.push({ id: 'fake', text: `${who.prop}：${hero.fake}。` }, { id: 'nosig', text: sigNo }); break;
-    case 'OUTDOOR':
-      ev.push({ id: 'sig', text: sigOk }, { id: 'out', text: `${who.prop}原本放在門外、沒上鎖的開放架子上。` }); break;
-    case 'PROVOKE':
-      ev.push({ id: 'sig', text: sigOk }, { id: 'stone', text: '勇者站的位置附近，散落幾顆沾著投保人指紋的石頭。' }); break;
-    case 'MONSTER':
-      ev.push({ id: 'sig', text: sigOk }, { id: 'tell', text: `${who.tell}。` }); break;
-  }
-  // 現場熱點位置（互不重疊）
+  const sigOk = `現場留有${hero.sig}（${hero.name}的招牌痕跡）。`;
+  const sigNo = `現場找不到任何${hero.sig}（${hero.name}出手一定會留下）。`;
+  const ev = {
+    GENUINE: [{ id: 'sig', text: sigOk }, { id: 'dmg', text: `${who.prop}的損壞痕跡，和${hero.method}的特徵吻合。` }],
+    ALIBI: [{ id: 'nosig', text: sigNo }, { id: 'foot', text: '門外泥地上只有一種腳印，尺寸跟投保人的鞋子一模一樣。' }],
+    FAKE: [{ id: 'fake', text: `${who.prop}：${hero.fake}。` }, { id: 'nosig', text: sigNo }],
+    OUTDOOR: [{ id: 'sig', text: sigOk }, { id: 'out', text: `${who.prop}原本放在門外、沒上鎖的開放架子上。` }]
+  }[type];
   const spots = [];
   ev.forEach(e => {
     for (let k = 0; k < 40; k++) {
@@ -172,66 +118,53 @@ function buildCase(rng, type, dayIdx, schedule, used, id) {
     }
   });
 
-  // 盤問題目
-  const asks = [];
   const lie = type === 'ALIBI' || type === 'FAKE';
-  asks.push({ q: '你親眼看到是誰做的嗎？', a: lie ? '「呃……反正就是那傢伙啦！那身打扮我不會認錯的！」' : `「看得一清二楚，就是${hero.name}！」`, mood: lie ? 'nervous' : 'calm' });
-  asks.push({ q: `你確定是 ${time}:00 左右嗎？`, a: type === 'ALIBI' ? '「對、對啊！我、我記得很清楚！」' : '「沒錯，那時候我剛好在家附近忙。」', mood: type === 'ALIBI' ? 'sweating' : 'calm' });
-  const third = { OUTDOOR: 'where', PROVOKE: 'conflict', MONSTER: 'who' }[type] || rng.pick(['where', 'conflict']);
-  if (third === 'where') {
-    asks.push({ q: '東西當時放在哪裡？有上鎖嗎？', a: type === 'OUTDOOR' ? `「${who.prop}就擺在門口的架子上啦，那樣客人才看得到。鎖？沒鎖啊。」` : '「放在屋子裡，門也鎖得好好的。」', mood: 'calm' });
-  } else if (third === 'conflict') {
-    asks.push({ q: '你事前有跟對方起衝突嗎？', a: type === 'PROVOKE' ? '「誰叫他們一大早吵我睡覺！我只不過丟了兩顆石頭……」' : '「沒有！我什麼都沒做，是他自己衝進來的。」', mood: type === 'PROVOKE' ? 'angry' : 'calm' });
-  } else {
-    asks.push({ q: '請問你是……什麼種族？', a: `「我、我是森林原住民啦！這、這是天生的！」`, mood: 'sweating' });
-  }
+  const asks = [
+    { q: '你親眼看到是誰做的嗎？', a: lie ? '「呃……反正就是那傢伙啦！那身打扮我不會認錯的！」' : `「看得一清二楚，就是${hero.name}！」`, mood: lie ? 'nervous' : 'calm' },
+    { q: '東西當時放在哪裡？有上鎖嗎？', a: type === 'OUTDOOR' ? `「${who.prop}就擺在門口的架子上啦，那樣客人才看得到。鎖？沒鎖啊。」` : lie ? '「在、在屋子裡啊！當然有鎖！」' : '「放在屋子裡，門也鎖得好好的。」', mood: lie ? 'sweating' : 'calm' }
+  ];
 
-  // 可以成立的矛盾（兩條資料的 sid）
-  const contras = [];
-  const guildIdx = schedule.findIndex(s => s.hero === hero && time >= s.from && time < s.to);
-  if (type === 'ALIBI') {
-    contras.push(['c.time', `g.${guildIdx}`], ['c.place', `g.${guildIdx}`], ['c.accuse', `g.${guildIdx}`]);
-  }
-  if (type === 'FAKE') contras.push(['c.accuse', 'e.fake']);
-  if (type === 'TIER') contras.push(['c.tier', 'c.accuse']);
-  if (type === 'MONSTER') contras.push(['c.identity', 'e.tell']);
-
-  const correct = { GENUINE: 'approve', ALIBI: 'deny', FAKE: 'deny', OUTDOOR: 'half', PROVOKE: 'half', TIER: 'deny', MONSTER: 'deny' }[type];
-  const reasons = {
-    GENUINE: ['R_OK'], ALIBI: ['contra'], FAKE: ['contra'], OUTDOOR: ['R_OUTDOOR'],
-    PROVOKE: ['R_PROVOKE'], TIER: ['R_TIER', 'contra'], MONSTER: ['R_MONSTER', 'contra']
+  // 可以當作破綻的資料
+  const proofs = {
+    GENUINE: [], ALIBI: [`g.${heroRow}`, 'e.nosig'], FAKE: ['e.fake', 'e.nosig'], OUTDOOR: ['e.out', 'a.1']
   }[type];
+  const correct = { GENUINE: 'approve', ALIBI: 'deny', FAKE: 'deny', OUTDOOR: 'half' }[type];
   const story = {
     GENUINE: `「${hero.name}在${place}出任務，一個${hero.method}就把我的${who.prop}${hero.verb}了！快賠我！」`,
     ALIBI: `「今天 ${time}:00，${hero.name}跑來${place}，用${hero.method}把我的${who.prop}${hero.verb}了！」`,
     FAKE: `「${hero.name}經過時突然出手，我的${who.prop}就這樣被${hero.verb}了，你看看這慘狀！」`,
-    OUTDOOR: `「${hero.name}路過我店門口，順手就把${who.prop}${hero.verb}了，太過分了！」`,
-    PROVOKE: `「${hero.name}在${place}發瘋，${who.prop}就這樣被${hero.verb}了！雖然那時候我們有點小口角啦……」`,
-    TIER: `「${hero.name}的${hero.method}波及到我家，${who.prop}整個${hero.verb}了！我有保險的！」`,
-    MONSTER: `「我、我只是個普通的森林住民，${hero.name}衝進我家就把${who.prop}${hero.verb}了！」`
+    OUTDOOR: `「${hero.name}路過我店門口，順手就把${who.prop}${hero.verb}了，太過分了！」`
   }[type];
   const explain = {
-    GENUINE: `${hero.name} ${time}:00 確實在${place}，現場有${hero.sig}，損壞方式也吻合，應該全額理賠。`,
-    ALIBI: `公會紀錄顯示 ${time}:00 時${hero.name}根本不在${place}，現場也找不到${hero.sig}，是詐保。`,
-    FAKE: `現場是偽造的：${hero.fake}。申請內容和勘驗矛盾，應該駁回。`,
-    OUTDOOR: `損害屬實，但${who.prop}沒上鎖放在戶外，依自負額條款只能折半和解。`,
-    PROVOKE: `損害屬實，但投保人先丟石頭挑釁，依誤傷和解條款最多折半。`,
-    TIER: `損害屬實，但「${hero.verb}」不在這張保單的承保範圍（${cover ? cover.join('、') : ''}），應該駁回。`,
-    MONSTER: `投保人其實是${who.species || '魔物'}！依魔物條款，勇者討伐造成的損害不予理賠。`
+    GENUINE: `${time}:00 ${hero.name}確實在${place}，現場也有${hero.sig}。資料全部吻合，應該全額理賠。`,
+    ALIBI: `公會紀錄顯示 ${time}:00 時${hero.name}在「${heroPlace}」，根本不在${place}；現場也沒有${hero.sig}。是詐保，應該駁回。`,
+    FAKE: `現場是偽造的：${hero.fake}，而且沒有${hero.sig}。應該駁回。`,
+    OUTDOOR: `損害是真的，但${who.prop}沒上鎖放在戶外，依自負額條款只能折半和解。`
   }[type];
+  const proofHint = {
+    ALIBI: `可以圈「公會行蹤裡${hero.name}那一行」或「現場找不到招牌痕跡」。`,
+    FAKE: '可以圈「偽造的痕跡」或「現場找不到招牌痕跡」。',
+    OUTDOOR: '可以圈「東西放在門外沒上鎖」的證據或回答。'
+  }[type] || '';
   const truth = {
     GENUINE: '你說的全是實話，態度坦然。',
     ALIBI: `你在說謊：東西其實是你自己弄壞的，想詐領保險金；${hero.name}那時候根本不在${place}。你堅持說法，但被追問細節時會緊張，偶爾前後不一致。`,
     FAKE: `你在說謊：現場是你自己偽造的（${hero.fake}）。你堅持是${hero.name}幹的，被問到現場細節時會支吾其詞。`,
-    OUTDOOR: `損害是真的。但${who.prop}當時就放在門外、沒有上鎖。被問到擺放位置或上鎖時，你會老實承認，因為你覺得這沒什麼。`,
-    PROVOKE: '損害是真的。但事發前你朝勇者丟了石頭。被問到衝突或起因時，你會一邊辯解一邊承認。',
-    TIER: '損害是真的。你不太清楚自己的保單只承保哪些損害方式。',
-    MONSTER: `損害是真的，但你其實是${who.species}，一直假裝是人類。被問到身分或外表時會緊張地找藉口，被連續追問才會不小心說溜嘴。`
+    OUTDOOR: `損害是真的。但${who.prop}當時就放在門外、沒有上鎖。被問到擺放位置或上鎖時，你會老實承認，因為你覺得這沒什麼。`
   }[type];
 
   return {
-    id, type, name: who.name, prop: who.prop, amount, avatar, place, time, hero, tierText,
-    facts, ev: spots, asks, contras, correct, reasons, story, explain, truth, guildIdx
+    id, type, name: who.name, prop: who.prop, amount, avatar, place, time, hero,
+    guild: guildOrder.map(i => guild[i]), facts, ev: spots, asks, proofs, correct, story, explain, proofHint, truth
+  };
+}
+
+function buildDay(rng, dayIdx) {
+  const used = new Set();
+  const plan = DAYS[dayIdx];
+  return {
+    rules: plan.rules,
+    cases: rng.shuffle(plan.types).map((t, i) => buildCase(rng, t, used, `CLAIM #${dayIdx + 1}0${i + 1}`))
   };
 }
 
@@ -241,10 +174,7 @@ let state = null;
 
 function initGame() {
   rng = makeRng(Date.now());
-  state = {
-    dayIdx: 0, caseIdx: 0, funds: START_FUNDS, rep: 70,
-    correct: 0, dayCorrect: 0, sharp: 0, upgrades: new Set(), day: null
-  };
+  state = { dayIdx: 0, caseIdx: 0, funds: START_FUNDS, rep: 50, correct: 0, sharp: 0, dayCorrect: 0, dayEarn: 0, day: null };
   $('summaryModal').classList.add('hidden');
   startDay();
 }
@@ -253,8 +183,9 @@ function startDay() {
   state.day = buildDay(rng, state.dayIdx);
   state.caseIdx = 0;
   state.dayCorrect = 0;
+  state.dayEarn = 0;
   $('briefTitle').textContent = `第 ${state.dayIdx + 1} 天`;
-  $('briefDesc').innerHTML = DAY_BRIEFS[state.dayIdx];
+  $('briefDesc').innerHTML = DAYS[state.dayIdx].brief;
   $('briefModal').classList.remove('hidden');
   renderCase();
 }
@@ -347,126 +278,82 @@ function drawSketch(c) {
   });
 }
 
-// 所有可釘選的資料
 function statementText(sid) {
   const c = curCase();
   const [kind, key] = sid.split('.');
-  if (kind === 'c') return c.facts.find(f => f.sid === sid)?.text || '';
-  if (kind === 'g') return guildLine(state.day.schedule[Number(key)]);
-  if (kind === 'e') return c.ev.find(e => e.id === key)?.text || '';
+  if (kind === 'c') return (c.facts.find(f => f.sid === sid) || {}).text || '';
+  if (kind === 'g') { const g = c.guild[Number(key)]; return `${g.hero.name}：${g.from}:00–${g.to}:00 在「${g.place}」${g.act}`; }
+  if (kind === 'e') return (c.ev.find(e => e.id === key) || {}).text || '';
   if (kind === 'a') return state.answers[Number(key)] || '';
   return '';
 }
-function guildLine(s) {
-  return `${s.hero.name}：${s.from}:00–${s.to}:00 在「${s.place}」${s.act}`;
-}
 
-function makePinItem(sid, html, extraClass = '') {
+function makeItem(sid, html) {
   const li = document.createElement('li');
   li.dataset.sid = sid;
-  li.className = extraClass;
   li.innerHTML = html;
-  if (state.pins.includes(sid)) li.classList.add('pinned');
-  if (state.provenSids.has(sid)) li.classList.add('proven');
-  li.addEventListener('click', () => togglePin(sid));
+  if (state.mark === sid) li.classList.add('pinned');
+  li.addEventListener('click', () => {
+    if (state.locked) return;
+    state.mark = state.mark === sid ? null : sid;
+    playTone(560, 0.05, 'sine', 0.05);
+    renderLists();
+  });
   return li;
 }
 
-function togglePin(sid) {
-  if (state.locked) return;
-  const i = state.pins.indexOf(sid);
-  if (i >= 0) state.pins.splice(i, 1);
-  else {
-    if (state.pins.length >= 2) state.pins.shift();
-    state.pins.push(sid);
-  }
-  playTone(560, 0.05, 'sine', 0.05);
-  renderPins();
-}
-
-function renderPins() {
+function renderLists() {
   const c = curCase();
-  // 申請書
   const facts = $('claimFacts');
   facts.innerHTML = '';
-  c.facts.forEach(f => facts.appendChild(makePinItem(f.sid, escapeHtml(f.text))));
-  // 回答
+  c.facts.forEach(f => facts.appendChild(makeItem(f.sid, escapeHtml(f.text))));
+
   const ans = $('answerList');
   ans.innerHTML = '';
-  if (!state.answers.length) {
-    ans.innerHTML = '<li class="empty">還沒有盤問紀錄。</li>';
-  } else {
-    state.answers.forEach((a, i) => ans.appendChild(makePinItem(`a.${i}`, escapeHtml(a))));
-  }
-  // 現場證據
+  if (!state.answers.length) ans.innerHTML = '<li class="empty">按上面的問題問問看。</li>';
+  state.answers.forEach((a, i) => { if (a) ans.appendChild(makeItem(`a.${i}`, escapeHtml(a))); });
+
   const fl = $('forensicLog');
   fl.innerHTML = '';
   $('clueProgress').textContent = `已採證 ${state.found.size} / ${c.ev.length}`;
-  if (!state.found.size) fl.innerHTML = '<li class="empty">尚未採證，點擊素描上的虛線圈。</li>';
+  if (!state.found.size) fl.innerHTML = '<li class="empty">點素描上的虛線圈採證。</li>';
   [...state.found].sort().forEach(idx => {
     const e = c.ev[idx];
-    fl.appendChild(makePinItem(`e.${e.id}`, `<b>#${idx + 1}</b> ${escapeHtml(e.text)}`));
+    fl.appendChild(makeItem(`e.${e.id}`, `<b>#${idx + 1}</b> ${escapeHtml(e.text)}`));
   });
-  // 公會行蹤
+
   const gl = $('guildLog');
   gl.innerHTML = '';
-  state.day.schedule.forEach((s, i) => {
-    const hl = state.upgrades.has('telegraph') && s.hero === c.hero ? 'highlight' : '';
-    gl.appendChild(makePinItem(`g.${i}`, `<span class="who">${escapeHtml(s.hero.name)}</span>：${s.from}:00–${s.to}:00 在「${escapeHtml(s.place)}」${escapeHtml(s.act)}`, hl));
-  });
-  // 對質槽
-  const slots = $('pinSlots');
-  slots.innerHTML = [0, 1].map(i => {
-    const sid = state.pins[i];
-    return `<div class="pin-slot${sid ? ' filled' : ''}">${sid ? escapeHtml(statementText(sid)) : '（點選左右兩邊任一條資料釘選）'}</div>`;
-  }).join('');
-  $('confrontBtn').disabled = state.pins.length < 2 || state.locked;
-  // 已對質
-  $('provenList').innerHTML = state.proven.map(p =>
-    `<li class="${p.ok ? '' : 'miss'}">${p.ok ? '⚡ 矛盾成立：' : '…看不出矛盾：'}${escapeHtml(p.a)} ⟷ ${escapeHtml(p.b)}</li>`).join('');
-  renderReasons();
-}
+  c.guild.forEach((g, i) => gl.appendChild(makeItem(`g.${i}`,
+    `<span class="who">${escapeHtml(g.hero.name)}</span>：${g.from}:00–${g.to}:00 在「${escapeHtml(g.place)}」${escapeHtml(g.act)}`)));
 
-function renderReasons() {
-  const sel = $('reasonSelect');
-  const prev = sel.value;
-  const opts = ['<option value="">（請選擇理由）</option>'];
-  state.day.rules.forEach(k => {
-    if (RULES[k].short) opts.push(`<option value="${k}">${RULES[k].short}</option>`);
-  });
-  state.proven.filter(p => p.ok).forEach((p, i) => {
-    opts.push(`<option value="contra:${i}">對質成立：${escapeHtml(shorten(p.a))} ⟷ ${escapeHtml(shorten(p.b))}</option>`);
-  });
-  sel.innerHTML = opts.join('');
-  if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+  $('markSlot').className = `pin-slot${state.mark ? ' filled' : ''}`;
+  $('markSlot').textContent = state.mark ? statementText(state.mark) : '（還沒圈。覺得資料都吻合，就不用圈）';
 }
-function shorten(s) { return s.length > 16 ? `${s.slice(0, 15)}…` : s; }
 
 function renderCase() {
   const c = curCase();
   state.found = new Set();
-  state.pins = [];
-  state.proven = [];
-  state.provenSids = new Set();
-  state.answers = [];
+  state.mark = null;
+  // 預設問題的回答放在 0、1，AI 盤問的接在後面
+  state.answers = [null, null];
   state.aiMsgs = [];
   state.locked = false;
   state.mood = c.avatar.mood;
-  if (state.upgrades.has('loupe') && c.ev.length) state.found.add(0);
 
-  $('dayText').textContent = `第 ${state.dayIdx + 1} / ${DAY_PLANS.length} 天`;
+  $('dayText').textContent = `第 ${state.dayIdx + 1} / ${DAYS.length} 天`;
   $('caseText').textContent = `${state.caseIdx + 1} / ${state.day.cases.length}`;
   $('fundsText').textContent = `${state.funds} G`;
   $('repText').textContent = state.rep;
   $('docId').textContent = c.id;
-  $('policyTier').textContent = c.tierText;
+  $('policyTier').textContent = '勇者損害險';
   $('claimantName').textContent = c.name;
   $('claimAmount').textContent = `${c.amount} G`;
   $('claimStory').textContent = c.story;
 
   const bar = $('interrogateBar');
   bar.innerHTML = '';
-  c.asks.forEach(ask => {
+  c.asks.forEach((ask, i) => {
     const btn = document.createElement('button');
     btn.className = 'ask-btn';
     btn.textContent = `💬 ${ask.q}`;
@@ -475,48 +362,24 @@ function renderCase() {
       btn.disabled = true;
       state.mood = ask.mood;
       drawPortrait(c.avatar, state.mood);
-      state.answers.push(`問「${ask.q}」→ ${ask.a}`);
+      state.answers[i] = `問「${ask.q}」→ ${ask.a}`;
       playTone(460, 0.08, 'sine', 0.07);
-      renderPins();
+      renderLists();
     });
     bar.appendChild(btn);
   });
   $('aiAskForm').classList.toggle('hidden', !aiEnabled());
 
-  $('policyRules').innerHTML = state.day.rules.map(k =>
-    `<li class="${k === state.day.newRule ? 'new-rule' : ''}">${RULES[k].text}${k === state.day.newRule ? '（今日新增）' : ''}</li>`).join('');
-  $('upgradeBanner').classList.add('hidden');
+  const rules = state.day.rules;
+  $('policyRules').innerHTML = rules.map(k =>
+    `<li class="${k === 'R_OUTDOOR' && state.dayIdx === 2 ? 'new-rule' : ''}">${RULES[k]}</li>`).join('');
+  document.querySelector('.stamp-btn.half').classList.toggle('hidden', !rules.includes('R_OUTDOOR'));
   $('physicalStamp').classList.add('hidden');
   $('feedbackBox').classList.add('hidden');
   document.querySelectorAll('.stamp-btn').forEach(b => { b.disabled = false; });
-  $('reasonSelect').value = '';
   drawPortrait(c.avatar, state.mood);
   drawSketch(c);
-  renderPins();
-}
-
-// ---------- 對質 ----------
-function confront() {
-  if (state.pins.length < 2 || state.locked) return;
-  const c = curCase();
-  const [a, b] = state.pins;
-  const ok = c.contras.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
-  if (state.proven.some(p => (p.sa === a && p.sb === b) || (p.sa === b && p.sb === a))) return;
-  state.proven.push({ sa: a, sb: b, a: statementText(a), b: statementText(b), ok });
-  if (ok) {
-    state.provenSids.add(a);
-    state.provenSids.add(b);
-    state.mood = 'sweating';
-    drawPortrait(c.avatar, state.mood);
-    playTone(880, 0.12, 'square', 0.06);
-  } else {
-    state.rep = Math.max(0, state.rep - 1);
-    $('repText').textContent = state.rep;
-    playTone(200, 0.12, 'sine', 0.06);
-  }
-  state.pins = [];
-  renderPins();
-  if (ok) $('reasonSelect').value = `contra:${state.proven.filter(p => p.ok).length - 1}`;
+  renderLists();
 }
 
 // ---------- AI 自由盤問 ----------
@@ -540,7 +403,7 @@ async function aiAsk(q) {
   state.aiMsgs.push({ role: 'user', content: q });
   const idx = state.answers.length;
   state.answers.push(`問「${q}」→ …`);
-  renderPins();
+  renderLists();
   try {
     const raw = await askClaude({ system: claimantSystem(c), messages: state.aiMsgs, maxTokens: 1500 });
     const m = raw.match(/^\[(calm|nervous|angry|sweating)\]\s*/);
@@ -554,7 +417,7 @@ async function aiAsk(q) {
     state.aiMsgs.pop();
     state.answers[idx] = `問「${q}」→（${c.name}沒有回應：${err.message}）`;
   }
-  if (curCase() === c) renderPins();
+  if (curCase() === c) renderLists();
 }
 
 // ---------- 裁決 ----------
@@ -563,39 +426,40 @@ function judge(decision) {
   const c = curCase();
   state.locked = true;
   document.querySelectorAll('.stamp-btn').forEach(b => { b.disabled = true; });
-  const reason = $('reasonSelect').value;
-  const isCorrect = decision === c.correct;
-  const reasonOk = c.reasons.some(r => (r === 'contra' ? reason.startsWith('contra:') : r === reason));
-
   const st = $('physicalStamp');
   st.className = `physical-stamp ${decision}`;
   st.textContent = decision === 'approve' ? '全額理賠' : decision === 'half' ? '折半和解' : '駁回拒賠';
-  if (decision === 'approve') state.funds -= c.amount;
-  if (decision === 'half') state.funds -= Math.round(c.amount / 2);
 
+  const right = decision === c.correct;
+  const proofOk = c.proofs.includes(state.mark);
   let title;
-  let body;
-  if (isCorrect && reasonOk) {
-    const bonus = 260 + (state.upgrades.has('goldStamp') ? 80 : 0);
-    state.funds += bonus;
-    state.rep = Math.min(100, state.rep + 4);
+  let body = c.explain;
+  if (right) {
+    let earn = PAY_RIGHT;
     state.correct += 1;
     state.dayCorrect += 1;
-    state.sharp += 1;
-    title = `✅ 精準裁決！獎金 +${bonus} G`;
-    body = c.explain;
-    playTone(720, 0.18, 'triangle', 0.1);
-  } else if (isCorrect) {
-    state.funds += 120;
-    state.correct += 1;
-    state.dayCorrect += 1;
-    title = '🟡 判對了，但理由站不住腳（獎金 +120 G）';
-    body = `${c.explain}<br><small>提示：這案的關鍵理由是「${c.reasons.map(r => (r === 'contra' ? '對質成立的矛盾' : RULES[r].short)).join('」或「')}」。</small>`;
-    playTone(520, 0.14, 'triangle', 0.08);
+    if (c.correct === 'approve' || proofOk) {
+      if (c.correct !== 'approve') earn += PAY_PROOF;
+      state.sharp += 1;
+      state.rep = Math.min(100, state.rep + 5);
+      title = `✅ ${c.correct === 'approve' ? '判對了！' : '判對又抓到破綻！'}獎金 +${earn} G`;
+      playTone(720, 0.18, 'triangle', 0.1);
+    } else {
+      title = `🟡 判對了（+${earn} G），但沒圈到破綻，少拿 ${PAY_PROOF} G`;
+      body += `<br><small>${c.proofHint}</small>`;
+      playTone(520, 0.14, 'triangle', 0.08);
+    }
+    state.funds += earn;
+    state.dayEarn += earn;
   } else {
-    state.rep = Math.max(0, state.rep - 8);
-    title = '❌ 裁決失誤！商譽 -8';
-    body = c.explain;
+    // 判錯：多賠或少賠的錢，公司要自己吸收一半
+    const loss = Math.round(c.amount / 2);
+    state.funds -= loss;
+    state.dayEarn -= loss;
+    state.rep = Math.max(0, state.rep - REP_WRONG);
+    const want = { approve: '全額理賠', deny: '駁回', half: '折半和解' }[c.correct];
+    title = `❌ 判錯了！應該${want}。損失 ${loss} G、商譽 -${REP_WRONG}`;
+    if (c.proofHint) body += `<br><small>${c.proofHint}</small>`;
     playTone(180, 0.25, 'sawtooth', 0.08);
   }
   $('fundsText').textContent = `${state.funds} G`;
@@ -603,7 +467,7 @@ function judge(decision) {
   $('feedbackTitle').textContent = title;
   $('feedbackBody').innerHTML = escapeHtml(body).replace(/&lt;br&gt;/g, '<br>').replace(/&lt;(\/?)small&gt;/g, '<$1small>');
   $('feedbackBox').classList.remove('hidden');
-  renderPins();
+  renderLists();
 }
 
 function nextCase() {
@@ -613,42 +477,17 @@ function nextCase() {
     return;
   }
   state.funds -= RENT;
-  if (state.dayIdx < DAY_PLANS.length - 1 && state.funds > 0 && state.rep > 0) {
+  const total = DAYS.reduce((a, d) => a + d.types.length, 0);
+  const bankrupt = state.funds < 0 || state.rep <= 0;
+  if (state.dayIdx < DAYS.length - 1 && !bankrupt) {
     $('dayModalTitle').textContent = `第 ${state.dayIdx + 1} 天營業結算`;
-    $('dayModalDesc').textContent = `今天判對 ${state.dayCorrect} / ${state.day.cases.length} 件，扣掉租金 ${RENT} G 後，資金剩 ${state.funds} G。`;
-    renderShop();
+    $('dayModalDesc').innerHTML = `今天判對 <b>${state.dayCorrect} / ${state.day.cases.length}</b> 件，賺了 ${state.dayEarn} G。<br>扣掉事務所租金 ${RENT} G，資金剩 <b>${state.funds} G</b>。`;
     $('dayModal').classList.remove('hidden');
     return;
   }
-  const total = DAY_PLANS.reduce((a, d) => a + d.length, 0);
-  const bankrupt = state.funds <= 0 || state.rep <= 0;
-  $('summaryTitle').textContent = bankrupt ? '💸 事務所倒閉了……' : state.sharp >= total - 2 ? '🏅 傳說級審查官！' : '📋 實習期結束';
-  $('summaryDesc').innerHTML = `判對 ${state.correct} 件，其中 ${state.sharp} 件連理由都完美。<br>最終資金 ${state.funds} G，商譽 ${state.rep}。`;
+  $('summaryTitle').textContent = bankrupt ? '💸 事務所倒閉了……' : state.sharp >= total ? '🏅 傳說級審查官！' : state.correct >= total - 2 ? '📋 合格審查官' : '📋 實習期結束';
+  $('summaryDesc').innerHTML = `判對 ${state.correct} / ${total} 件，其中 ${state.sharp} 件連破綻都抓到。<br>最終資金 ${state.funds} G，商譽 ${state.rep}。`;
   $('summaryModal').classList.remove('hidden');
-}
-
-function renderShop() {
-  const grid = $('shopGrid');
-  grid.innerHTML = '';
-  UPGRADES.forEach(up => {
-    const owned = state.upgrades.has(up.id);
-    const row = document.createElement('div');
-    row.className = 'shop-item';
-    row.innerHTML = `<div><strong>${up.name}</strong><span>${up.desc}</span></div>`;
-    const btn = document.createElement('button');
-    btn.className = 'buy-btn';
-    btn.textContent = owned ? '已擁有' : `${up.cost} G`;
-    btn.disabled = owned || state.funds < up.cost;
-    btn.addEventListener('click', () => {
-      state.funds -= up.cost;
-      state.upgrades.add(up.id);
-      playTone(640, 0.1, 'triangle', 0.08);
-      $('dayModalDesc').textContent = `已購買「${up.name}」，資金剩 ${state.funds} G。`;
-      renderShop();
-    });
-    row.appendChild(btn);
-    grid.appendChild(row);
-  });
 }
 
 // ---------- 事件 ----------
@@ -663,11 +502,10 @@ sceneCanvas.addEventListener('click', e => {
       state.found.add(idx);
       playTone(680, 0.09, 'sine', 0.08);
       drawSketch(c);
-      renderPins();
+      renderLists();
     }
   });
 });
-$('confrontBtn').addEventListener('click', confront);
 document.querySelectorAll('.stamp-btn').forEach(b => b.addEventListener('click', () => judge(b.dataset.decision)));
 $('nextCaseBtn').addEventListener('click', nextCase);
 $('startNextDayBtn').addEventListener('click', () => {
@@ -691,8 +529,9 @@ mountAiSettings(() => { if (state) $('aiAskForm').classList.toggle('hidden', !ai
 if (new URLSearchParams(location.search).has('debug')) {
   window.__claim = () => {
     const c = curCase();
-    return { type: c.type, correct: c.correct, reasons: c.reasons, contras: c.contras, ev: c.ev.map(e => ({ id: e.id, x: e.x, y: e.y })) };
+    return { type: c.type, correct: c.correct, proofs: c.proofs, ev: c.ev.map(e => ({ id: e.id, x: e.x, y: e.y })) };
   };
+  window.__mark = sid => { state.mark = sid; renderLists(); };
 }
 
 initGame();
