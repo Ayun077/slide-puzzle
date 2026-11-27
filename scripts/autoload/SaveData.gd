@@ -8,10 +8,21 @@ const DAILY_TRIES := SaveStore.DAILY_TRIES
 
 var enabled := true
 var store := SaveStore.new()
+## 開發者試玩用（2026-11-27）：網頁版連結後面加 ?test=1、或啟動參數 --test-unlock → 不用先過完簡單就能玩困難。不寫進存檔。
+var test_unlock := false
 
 
 func _ready() -> void:
 	store.load_from(PATH)
+	test_unlock = "--test-unlock" in OS.get_cmdline_user_args()
+	if OS.has_feature("web"):
+		var q = JavaScriptBridge.eval("window.location.search", true)
+		if q is String and "test=1" in q:
+			test_unlock = true
+
+
+func mode_unlocked(mode: String, total: int) -> bool:
+	return test_unlock or store.mode_unlocked(mode, total)
 
 
 func save_data() -> void:

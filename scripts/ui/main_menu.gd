@@ -1832,7 +1832,7 @@ func show_map(mode: String = "") -> void:
 	if mode != "":
 		_map_mode = mode
 	var total := LevelLib.count("a")
-	if not SaveData.store.mode_unlocked(_map_mode, total) or LevelLib.count(_map_mode) == 0:
+	if not SaveData.mode_unlocked(_map_mode, total) or LevelLib.count(_map_mode) == 0:
 		_map_mode = "a"
 	var mm := _map_mode
 	_clear()
@@ -1842,7 +1842,7 @@ func show_map(mode: String = "") -> void:
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 10)
 	for spec in MODES:
-		var open: bool = SaveData.store.mode_unlocked(spec[0], total) and LevelLib.count(spec[0]) > 0
+		var open: bool = SaveData.mode_unlocked(spec[0], total) and LevelLib.count(spec[0]) > 0
 		var label: String = tr(spec[1])
 		var col := Ui.ACCENT if spec[0] == mm else (Ui.PANEL if open else Ui.BG2)
 		if spec[0] == mm and spec[0] != "a":
@@ -1936,7 +1936,7 @@ func show_map(mode: String = "") -> void:
 
 func _map_tab(mode: String) -> void:
 	var total := LevelLib.count("a")
-	if SaveData.store.mode_unlocked(mode, total) and LevelLib.count(mode) > 0:
+	if SaveData.mode_unlocked(mode, total) and LevelLib.count(mode) > 0:
 		show_map(mode)
 	elif mode == "h":
 		Ui.toast(self, tr("簡單的 %d 關全部過關後解鎖困難") % total, 2.0)
