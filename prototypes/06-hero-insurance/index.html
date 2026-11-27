@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《勇者破壞保險公司》Hero Damage Insurance Co.</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="desk">
+    <header class="topbar">
+      <div class="brand">
+        <a href="../index.html" class="back-link">← 返回大廳</a>
+        <h1>《勇者破壞保險公司》<span>深度理賠審查室</span></h1>
+      </div>
+      <div class="stats">
+        <div class="stat-pill">營業日：<strong id="dayText">-</strong></div>
+        <div class="stat-pill">案件：<strong id="caseText">-</strong></div>
+        <div class="stat-pill">公司資金：<strong id="fundsText">-</strong></div>
+        <div class="stat-pill">商譽：<strong id="repText">-</strong></div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="parchment claim-sheet" id="claimSheet">
+        <div id="physicalStamp" class="physical-stamp hidden">全額理賠</div>
+        <div class="sheet-header">
+          <span class="doc-id" id="docId">CLAIM #101</span>
+          <span class="tier-badge" id="policyTier">-</span>
+        </div>
+        <h2>理賠申請書 &amp; 現場勘驗</h2>
+
+        <div class="claimant-row">
+          <canvas id="portraitCanvas" width="96" height="96"></canvas>
+          <div class="claim-main">
+            <div class="claimant-name" id="claimantName">-</div>
+            <div class="claim-amount">申報金額 <strong id="claimAmount">-</strong></div>
+          </div>
+        </div>
+
+        <h3 class="pin-title">📄 申請書內容 <small>（點一下可以「釘選」，釘兩條來對質）</small></h3>
+        <ul id="claimFacts" class="pin-list facts"></ul>
+
+        <div class="statement-box">
+          <h3>🗣️ 當事人口述</h3>
+          <p id="claimStory">-</p>
+          <div class="interrogate-bar" id="interrogateBar"></div>
+          <form id="aiAskForm" class="ai-ask hidden">
+            <input id="aiAskInput" maxlength="60" autocomplete="off" placeholder="自由盤問（AI）：例如「那你當時人在哪裡？」" />
+            <button type="submit" class="ask-btn">💬 問</button>
+          </form>
+          <ul id="answerList" class="pin-list answers"></ul>
+        </div>
+
+        <div class="sketch-box">
+          <div class="sketch-head">
+            <h3>🔍 現場勘驗素描（點擊虛線圈採證）</h3>
+            <span id="clueProgress" class="clue-progress">已採證 0 / 2</span>
+          </div>
+          <canvas id="sceneCanvas" width="420" height="210"></canvas>
+          <ul id="forensicLog" class="pin-list evidence"></ul>
+        </div>
+      </section>
+
+      <section class="parchment reference-sheet">
+        <h2>公會與保單核對簿</h2>
+        <div class="ref-block">
+          <h3>📜 勇者公會今日行蹤</h3>
+          <ul id="guildLog" class="pin-list guild"></ul>
+        </div>
+        <div class="ref-block">
+          <h3>⚖️ 保單承保條款</h3>
+          <ul id="policyRules" class="rules"></ul>
+        </div>
+        <div id="upgradeBanner" class="upgrade-banner hidden"></div>
+
+        <div class="ref-block confront">
+          <h3>⚔️ 對質：找出兩份文件的矛盾</h3>
+          <div id="pinSlots" class="pin-slots"></div>
+          <button id="confrontBtn" class="next-btn" disabled>對質！</button>
+          <ul id="provenList" class="proven-list"></ul>
+        </div>
+
+        <div class="stamp-area">
+          <h3>審查裁決</h3>
+          <label class="reason-label">裁決理由
+            <select id="reasonSelect" class="reason-select"></select>
+          </label>
+          <div class="stamp-buttons">
+            <button class="stamp-btn approve" data-decision="approve">全額理賠</button>
+            <button class="stamp-btn half" data-decision="half">折半和解</button>
+            <button class="stamp-btn deny" data-decision="deny">駁回拒賠</button>
+          </div>
+        </div>
+
+        <div id="feedbackBox" class="feedback hidden">
+          <strong id="feedbackTitle"></strong>
+          <p id="feedbackBody"></p>
+          <button id="nextCaseBtn" class="next-btn">下一份案件 →</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="dayModal" class="modal hidden">
+    <div class="modal-card">
+      <h2 id="dayModalTitle">本日營業結算</h2>
+      <p id="dayModalDesc"></p>
+      <div id="shopSection" class="shop-section">
+        <h3>🏢 事務所升級商店</h3>
+        <div id="shopGrid" class="shop-grid"></div>
+      </div>
+      <div class="modal-actions">
+        <button id="startNextDayBtn" class="next-btn">開始下一天 →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="briefModal" class="modal hidden">
+    <div class="modal-card">
+      <h2 id="briefTitle">新的一天</h2>
+      <p id="briefDesc"></p>
+      <div class="modal-actions">
+        <button id="briefGoBtn" class="next-btn">開始審件</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="summaryModal" class="modal hidden">
+    <div class="modal-card">
+      <h2 id="summaryTitle">結算報告</h2>
+      <p id="summaryDesc"></p>
+      <div class="modal-actions">
+        <button id="restartBtn" class="next-btn">重新開業</button>
+        <a href="../index.html" class="back-link">回到大廳</a>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./game.js"></script>
+</body>
+</html>

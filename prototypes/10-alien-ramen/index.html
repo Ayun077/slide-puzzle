@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《外星拉麵店：語言破譯》Alien Ramen</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <a href="../index.html" class="back-link">← 返回大廳</a>
+        <h1>《外星拉麵店：語言破譯》<span>XENO RAMEN</span></h1>
+      </div>
+      <div class="hud">
+        <div class="pill">第 <strong id="chapterNum">1</strong> 章</div>
+        <div class="pill">客人：<strong id="custNum">1 / 16</strong></div>
+        <div class="pill">小費：<strong id="scoreVal">0</strong></div>
+        <div class="pill seed-pill" title="同一組密碼，符號的意思就一樣">密碼：<strong id="seedText">-</strong></div>
+        <button id="resetBtn" class="btn">重新營業</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="counter-panel">
+        <div class="customer-box">
+          <canvas id="alienCanvas" width="120" height="120"></canvas>
+          <div class="speech">
+            <div class="alien-name"><span id="alienName">星際旅人</span> <span id="rtlTag" class="rtl-tag hidden">🔄 由右往左說話的種族</span></div>
+            <div class="glyph-order" id="glyphOrder"></div>
+            <div class="patience" id="patience"></div>
+            <p id="alienReaction" class="reaction">「……」</p>
+          </div>
+        </div>
+
+        <div id="feedbackRow" class="feedback-row hidden"></div>
+
+        <div class="kitchen-box">
+          <h2>🍜 製作拉麵 <small>（招牌拉麵預設附海苔 1、蔥花 1）</small></h2>
+          <div class="kit-row" id="brothRow">
+            <span class="kit-label">湯底</span>
+          </div>
+          <div class="topping-grid" id="toppingGrid"></div>
+          <div class="kit-actions">
+            <button id="clearBowlBtn" class="btn-small">↺ 回到招牌拉麵</button>
+            <button id="serveBtn" class="serve-btn">🛎️ 端出拉麵！</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="dict-panel">
+        <h2>📖 破譯字典</h2>
+        <p class="dict-hint">只會列出你看過的符號。根據客人的反應，自己推理每個符號的意思。<br>文法提示：有些符號不是食材，而是用來修飾「下一個」符號。</p>
+        <div id="dictList" class="dict-list"></div>
+        <div class="dict-score" id="dictScore"></div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="chapterModal" class="modal hidden">
+    <div class="modal-card">
+      <h2 id="chapterTitle">第 1 章</h2>
+      <p id="chapterDesc"></p>
+      <button id="chapterGoBtn" class="serve-btn">開始營業</button>
+    </div>
+  </div>
+
+  <div id="endModal" class="modal hidden">
+    <div class="modal-card">
+      <h2 id="endTitle">今日營業結束！</h2>
+      <p id="endDesc"></p>
+      <div class="modal-actions">
+        <button id="againBtn" class="serve-btn">用新密碼再玩</button>
+        <button id="dailyBtn" class="btn">今日共同密碼</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./game.js"></script>
+</body>
+</html>

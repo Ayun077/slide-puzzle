@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>創意小遊戲原型實驗室 — 10 款獨立遊玩展示</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181c26;
+      --border: #2a3142;
+      --text: #f3f5f8;
+      --muted: #98a2b3;
+      --accent: #ff5e5b;
+      --accent2: #00d2d3;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background: radial-gradient(circle at top right, #1d2233 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 40px 24px 64px;
+    }
+    .container { max-width: 1160px; margin: 0 auto; }
+    header {
+      margin-bottom: 36px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 24px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 94, 91, 0.16);
+      color: #ff8583;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: 32px; font-weight: 800; margin-bottom: 8px; }
+    header p { color: var(--muted); font-size: 15px; line-height: 1.6; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: #4a5572;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+    }
+    .card-top-row {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;
+    }
+    .card-num { font-size: 12px; font-weight: 700; color: var(--accent2); }
+    .pill-new {
+      font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: rgba(52, 211, 153, 0.16); color: #6ee7b7;
+    }
+    .pill-up {
+      font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: rgba(251, 191, 36, 0.18); color: #fde047;
+    }
+    .card h2 { font-size: 20px; margin-bottom: 8px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+    }
+    .card p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.65;
+      margin-bottom: 20px;
+    }
+    .play-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ff5e5b, #ff3b5c);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      transition: opacity 0.15s ease;
+    }
+    .play-btn:hover { opacity: 0.92; }
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      color: #64748b;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">PROTOTYPE LAB · 11 PLAYABLE CONCEPTS</div>
+      <h1>創意小遊戲原型實驗室</h1>
+      <p>十一款獨立運作的網頁小遊戲原型（純 HTML5 Canvas + Web Audio API，零外部依賴）。點選下方任一專案即可立即試玩。</p>
+    </header>
+
+    <main class="grid">
+      <article class="card">
+        <div>
+          <div class="card-top-row">
+            <span class="card-num">PROJECT #18</span>
+            <span class="pill-new">✨ NEW</span>
+          </div>
+          <h2>《假裝自己是人類》</h2>
+          <div class="tags">
+            <span class="tag">社交潛行喜劇</span>
+            <span class="tag">4 道日常微操作</span>
+            <span class="tag">人類鑑定書</span>
+          </div>
+          <p>潛入人類辦公室的拙劣機器人！控制喝咖啡流速、卡準老闆冷笑話假笑、維持眼神接觸定時眨眼，別在茶水間講出「95無鉛汽油」！</p>
+        </div>
+        <a class="play-btn" href="./18-pretend-human/index.html">開始試玩 《假裝自己是人類》 →</a>
+      </article>
+      <article class="card">
+        <div>
+          <div class="card-top-row">
+            <span class="card-num">PROJECT #06</span>
+            <span class="pill-up">🔥 深度升級版</span>
+          </div>
+          <h2>《勇者破壞保險公司》</h2>
+          <div class="tags">
+            <span class="tag">現場互動採證</span>
+            <span class="tag">盤問表情系統</span>
+            <span class="tag">每日結算商店</span>
+          </div>
+          <p>案件每局隨機產生！核對勇者公會行蹤、現場證據，把兩條資料釘選起來「對質」拆穿詐保，蓋章時還要說得出理由。設定 API 金鑰後可以用 AI 自由盤問當事人。</p>
+        </div>
+        <a class="play-btn" href="./06-hero-insurance/index.html">試玩升級版 《勇者破壞保險公司》 →</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-top-row">
+            <span class="card-num">PROJECT #09</span>
+            <span class="pill-new">✨ NEW</span>
+          </div>
+          <h2>《深夜電台調頻師》</h2>
+          <div class="tags">
+            <span class="tag">聲音波形調頻</span>
+            <span class="tag">情報轉播撮合</span>
+            <span class="tag">深夜敘事</span>
+          </div>
+          <p>轉動復古收音機旋鈕捕捉深夜微弱訊號，把 A 頻道的線索透過麥克風轉播給需要幫助的 B 頻道，改寫今晚陌生人的命運。</p>
+        </div>
+        <a class="play-btn" href="./09-midnight-radio/index.html">開始試玩 《深夜電台調頻師》 →</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-top-row">
+            <span class="card-num">PROJECT #10</span>
+            <span class="pill-new">✨ NEW</span>
+          </div>
+          <h2>《外星拉麵店：語言破譯》</h2>
+          <div class="tags">
+            <span class="tag">外星符號破譯</span>
+            <span class="tag">拉麵客製出餐</span>
+            <span class="tag">表情推理</span>
+          </div>
+          <p>每局用「密碼」隨機產生一套外星語！16 位客人、三章文法（名詞、修飾詞、由右往左說話的種族），逐項回饋讓你一步步破譯。</p>
+        </div>
+        <a class="play-btn" href="./10-alien-ramen/index.html">開始試玩 《外星拉麵店》 →</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-top-row">
+            <span class="card-num">PROJECT #14</span>
+            <span class="pill-new">✨ NEW</span>
+          </div>
+          <h2>《黑心古董拍賣會》</h2>
+          <div class="tags">
+            <span class="tag">心理博弈</span>
+            <span class="tag">秘密鑑定</span>
+            <span class="tag">假意哄抬坑人</span>
+          </div>
+          <p>AI 主持人登場！每件拍品先輪流問莫老闆一個問題（他不說謊但很會包裝），再輪流出價。同裝置 1～4 人，可加電腦富豪。</p>
+        </div>
+        <a class="play-btn" href="./14-crooked-auction/index.html">開始試玩 《黑心古董拍賣會》 →</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-top-row">
+            <span class="card-num">PROJECT #16</span>
+            <span class="pill-new">✨ NEW</span>
+          </div>
+          <h2>《記憶修補店》</h2>
+          <div class="tags">
+            <span class="tag">時序因果排序</span>
+            <span class="tag">3 段溫馨篇章</span>
+            <span class="tag">復原上色</span>
+          </div>
+          <p>把褪色錯亂的記憶碎片依時間與細節因果重新排好，鎖定正確位置讓回憶綻放色彩，讀完一段動人故事。</p>
+        </div>
+        <a class="play-btn" href="./16-memory-repair/index.html">開始試玩 《記憶修補店》 →</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-top-row">
+            <span class="card-num">PROJECT #17</span>
+            <span class="pill-new">✨ NEW</span>
+          </div>
+          <h2>《無刃武者：絕對借力》</h2>
+          <div class="tags">
+            <span class="tag">無攻擊鍵動作</span>
+            <span class="tag">彈反 / 推擠 / 換位</span>
+            <span class="tag">5 波競技場</span>
+          </div>
+          <p>完全沒有普攻鍵！只靠精準彈反敵人飛彈、推擠敵人撞進四角尖刺陷阱，以及換位身法讓敵人自相殘殺。</p>
+        </div>
+        <a class="play-btn" href="./17-no-attack-brawler/index.html">開始試玩 《無刃武者》 →</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-top-row"><span class="card-num">PROJECT #04</span></div>
+          <h2>《圓謊大廈》Liar's Tower</h2>
+          <div class="tags"><span class="tag">心理博弈</span><span class="tag">物理平衡</span></div>
+          <p>挑選出最能糊弄過去的藉口積木疊上高塔，一旦前後矛盾就會引發震盪衝擊！</p>
+        </div>
+        <a class="play-btn" href="./04-liars-tower/index.html">開始試玩 《圓謊大廈》 →</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-top-row"><span class="card-num">PROJECT #05</span></div>
+          <h2>《折紙城市》Origami City</h2>
+          <div class="tags"><span class="tag">空間折疊解謎</span><span class="tag">6 道關卡</span></div>
+          <p>點擊邊緣折疊按鈕把紙面地圖對折，將背面的隱藏道路翻折過來接上斷橋！</p>
+        </div>
+        <a class="play-btn" href="./05-origami-city/index.html">開始試玩 《折紙城市》 →</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-top-row"><span class="card-num">PROJECT #07</span></div>
+          <h2>《三時空快遞站》Tri-Era Express</h2>
+          <div class="tags"><span class="tag">極簡線路策略</span><span class="tag">跨時代因果</span></div>
+          <p>同時調度 1920、2026、2120 三個重疊時代的運輸網，在過去升級樞紐影響未來。</p>
+        </div>
+        <a class="play-btn" href="./07-tri-era-express/index.html">開始試玩 《三時空快遞站》 →</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="card-top-row"><span class="card-num">PROJECT #08</span></div>
+          <h2>《桌上微縮生態缸》</h2>
+          <div class="tags"><span class="tag">間接引導</span><span class="tag">生態鏈沙盒</span></div>
+          <p>調節日照、溫度、微風，並透過滴水、方糖、孢子、小石塊誘發蘑菇、螞蟻與螢火蟲互動。</p>
+        </div>
+        <a class="play-btn" href="./08-desktop-terrarium/index.html">開始試玩 《桌上微縮生態缸》 →</a>
+      </article>
+    </main>
+
+    <footer>
+      本展示區位於獨立資料夾 <code>prototypes/</code>，不影響主專案架構。
+    </footer>
+  </div>
+</body>
+</html>

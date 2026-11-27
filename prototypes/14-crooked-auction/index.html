@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《黑心古董拍賣會》Crooked Auction</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <a href="../index.html" class="back-link">← 返回大廳</a>
+        <h1>《黑心古董拍賣會》<span>BLACK-HEART AUCTION</span></h1>
+      </div>
+      <div class="hud">
+        <div class="pill">拍品：<strong id="lotNum">-</strong></div>
+        <div class="pill">階段：<strong id="phaseText">準備中</strong></div>
+        <button id="resetBtn" class="btn">重新入場</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="stage">
+        <div class="lot-header">
+          <div class="lot-title">
+            <div class="lot-emoji" id="lotEmoji">🏺</div>
+            <div>
+              <h2 id="lotName">古董拍品</h2>
+              <p id="lotDesc" class="lot-desc">-</p>
+            </div>
+          </div>
+          <div class="price-box">
+            <span>目前最高出價</span>
+            <strong id="curBid">-</strong>
+            <em id="curHolder">尚未開標</em>
+          </div>
+        </div>
+
+        <div class="host-box">
+          <div class="host-avatar">🎩</div>
+          <div class="host-speech">
+            <div class="host-name">主持人・莫老闆 <small id="hostMode"></small></div>
+            <p id="hostText">各位貴賓晚安，拍賣會即將開始……</p>
+          </div>
+        </div>
+
+        <!-- 提問輪 -->
+        <div id="askPanel" class="phase-panel hidden">
+          <div class="turn-banner" id="askBanner">輪到 ？ 提問</div>
+          <form id="askForm" class="ask-form">
+            <input id="askInput" maxlength="60" autocomplete="off" placeholder="問主持人一個關於這件拍品的問題，例如：「它是從哪裡來的？」" />
+            <button type="submit" class="bid-btn primary">發問</button>
+          </form>
+          <div class="ask-extra">
+            <span class="ask-tips" id="askTips"></span>
+            <button id="secretBtn" class="bid-btn bluff small">🔍 改用秘密鑑定（本局 1 次）</button>
+            <button id="skipAskBtn" class="bid-btn pass small">不問了</button>
+          </div>
+        </div>
+
+        <!-- 出價輪 -->
+        <div id="bidPanel" class="phase-panel hidden">
+          <div class="turn-banner" id="bidBanner">輪到 ？ 出價</div>
+          <div class="bid-controls" id="bidControls"></div>
+        </div>
+
+        <h3 class="log-title">📜 拍賣紀錄（所有人都看得到）</h3>
+        <div id="auctionLog" class="auction-log"></div>
+      </section>
+
+      <aside class="rivals-panel">
+        <h2>🎭 競標者</h2>
+        <div id="rivalsList" class="rivals-list"></div>
+        <div class="rules-card">
+          <strong>玩法</strong>
+          <ol>
+            <li>每件拍品，每位競標者可以問主持人<b>一個問題</b>，答案所有人都聽得到。</li>
+            <li>莫老闆<b>不會說謊</b>，但很會包裝、避重就輕。從細節判斷真假。</li>
+            <li>每人整場有一次<b>秘密鑑定</b>，可以偷看真相，但大家會知道你用了。</li>
+            <li>接著輪流出價，放棄的人這件就不能再加價。</li>
+            <li>全部拍完後，<b>現金＋收藏品真實價值</b>最高的人獲勝。</li>
+          </ol>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- 開局設定 -->
+  <div id="setupModal" class="modal">
+    <div class="modal-card wide">
+      <h2>🎩 黑心古董拍賣會</h2>
+      <p>同一台裝置輪流玩（1～4 人），也可以加入電腦富豪一起搶標。</p>
+      <div class="setup-grid">
+        <div>
+          <h3>玩家</h3>
+          <div id="playerInputs" class="player-inputs"></div>
+          <div class="setup-row">
+            <button id="addPlayerBtn" class="btn">＋ 加一位玩家</button>
+            <button id="removePlayerBtn" class="btn">－ 減一位</button>
+          </div>
+        </div>
+        <div>
+          <h3>電腦富豪</h3>
+          <select id="npcCount" class="setup-select">
+            <option value="0">不加入</option>
+            <option value="1">1 位</option>
+            <option value="2" selected>2 位</option>
+            <option value="3">3 位</option>
+          </select>
+          <h3>拍品數</h3>
+          <select id="lotCount" class="setup-select">
+            <option value="4">4 件（快速）</option>
+            <option value="5" selected>5 件</option>
+            <option value="6">6 件</option>
+          </select>
+          <p class="setup-note" id="aiNote"></p>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="startBtn" class="bid-btn primary">開始拍賣</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 秘密鑑定交接 -->
+  <div id="secretModal" class="modal hidden">
+    <div class="modal-card">
+      <h2 id="secretTitle">🔍 秘密鑑定</h2>
+      <p id="secretText"></p>
+      <div class="modal-actions">
+        <button id="secretRevealBtn" class="bid-btn primary">我是本人，揭曉</button>
+        <button id="secretDoneBtn" class="bid-btn pass hidden">看完了，蓋起來</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 落槌揭曉 -->
+  <div id="revealModal" class="modal hidden">
+    <div class="modal-card">
+      <h2 id="revealTitle">🔨 落槌！</h2>
+      <p id="revealText"></p>
+      <div class="modal-actions">
+        <button id="revealNextBtn" class="bid-btn primary">下一件拍品</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 結算 -->
+  <div id="endModal" class="modal hidden">
+    <div class="modal-card wide">
+      <h2 id="endTitle">拍賣會結束！</h2>
+      <div id="endTable"></div>
+      <div class="modal-actions">
+        <button id="modalRestartBtn" class="bid-btn primary">再玩一局</button>
+        <a href="../index.html" class="back-link">回到大廳</a>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
