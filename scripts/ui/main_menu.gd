@@ -1100,7 +1100,7 @@ func show_leaderboard(board_id: String) -> void:
 func _show_records() -> void:
 	_clear()
 	_content.add_theme_constant_override("separation", 16)
-	_header(tr("我的紀錄"), show_modes)
+	_header(tr("我的紀錄"), show_main)
 	var st = SaveData.store
 	var today := Dates.today_utc()
 	var dr: Dictionary = st.daily_record(today)
@@ -1245,19 +1245,31 @@ func show_main() -> void:
 		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if duo.get_child_count() > 0:
 		col.add_child(duo)
+	# 2026-11-27 開發者：「很多按鈕都放到更多玩法去了」→ 取消「更多玩法」頁：
+	# 無限模式、森林探險拿回主頁當中卡（跟每日挑戰、小木屋排成 2×2），背包・市集、我的紀錄放進下面的小圖示列
+	var duo2 := HBoxContainer.new()
+	duo2.add_theme_constant_override("separation", 14)
+	if Unlocks.is_open(SaveData.store, "endless"):
+		duo2.add_child(_endless_card(card, edge))
+	if Unlocks.is_open(SaveData.store, "expedition"):
+		duo2.add_child(_expedition_card(card, edge))
+	for c: Control in duo2.get_children():
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if duo2.get_child_count() > 0:
+		col.add_child(duo2)
 	var dock := HBoxContainer.new()
-	dock.add_theme_constant_override("separation", 10)
-	var more_open := Unlocks.is_open(SaveData.store, "endless") or Unlocks.is_open(SaveData.store, "expedition") or Unlocks.is_open(SaveData.store, "bag")
+	dock.add_theme_constant_override("separation", 8)
 	var docks := [
 		["gallery", tr("圖鑑"), "book", show_gallery, bool(badges["gallery"])],
 		["character", tr("人物"), "person", forest.show_character, false],
 		["store", tr("商店"), "coin", show_store, false],
 		["pass", tr("通行證"), "star", forest.show_pass, bool(badges["pass"])],
-		["", tr("更多玩法"), "trophy", show_modes, false],
+		["bag", tr("背包"), "bag", adventure.show_bag, false],
+		["", tr("排行榜") if Release.ONLINE else tr("紀錄"), "trophy", show_leaderboard.bind(LB.DAILY), false],
 	]
 	for sp: Array in docks:
 		var feat := String(sp[0])
-		if (feat == "" and not more_open) or (feat != "" and not Unlocks.is_open(SaveData.store, feat)):
+		if feat != "" and not Unlocks.is_open(SaveData.store, feat):
 			continue
 		var db := _dock_btn(sp[1], sp[2], sp[3], card, edge)
 		if bool(sp[4]):
@@ -1424,6 +1436,25 @@ func _cabin_card(bg: Color, edge: Color) -> Button:
 	_half_text(row, [
 		[tr("小木屋"), 30, Ui.TEXT],
 		[tr("%d / %d 件家具") % [SaveData.store.data["cabin"].size(), CabinItems.ITEMS.size()], 20, Ui.DIM],
+	])
+	return btn
+
+
+## 森林探險卡片（半寬，2026-11-27 從「更多玩法」拿回主頁）：本週最高層
+func _expedition_card(bg: Color, edge: Color) -> Button:
+	var btn := _half_card(bg, edge, adventure.show_expedition)
+	var row: HBoxContainer = btn.get_child(0)
+	var ic: Control = load("res://scripts/ui/icon_view.gd").new()
+	ic.kind = "tower"
+	ic.custom_minimum_size = Vector2(84, 84)
+	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(ic)
+	var best := int((SaveData.store.data.get("expedition", {}) as Dictionary).get("best", 0))
+	_half_text(row, [
+		[tr("森林探險"), 30, Ui.TEXT],
+		[tr("爬塔"), 20, Ui.ACCENT],
+		[tr("第 %d 層") % best if best > 0 else "", 20, Ui.GOOD],
 	])
 	return btn
 
