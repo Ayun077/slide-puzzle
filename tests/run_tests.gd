@@ -1517,6 +1517,8 @@ func _test_expedition_market() -> void:
 	check(not AR.can_offer_rewarded(100000, 1000, false) and AR.can_offer_rewarded(1000 + AR.REWARDED_GAP_MS, 1000, false), "看過後要隔 2 分鐘")
 	const RL = preload("res://scripts/core/release.gd")
 	check(not RL.PORTAL and not RL.ADS and not RL.ATTEMPT_LIMIT and not RL.IN_LEVEL_ADS, "一般版沒有廣告、不限次數")
+	check(RL.first_language(true, "zh") == "en", "CrazyGames 版第一次啟動是英文")
+	check(RL.first_language(false, "zh") == "zh", "一般版照系統語言")
 	const MKR = preload("res://scripts/core/market.gd")
 	check(MKR.rarity("resin") == 0 and MKR.rarity("edelweiss") == 1 and MKR.rarity("star_sand") == 2 and MKR.rarity("fest_snowglobe") == 3 and MKR.rarity("bait_gold") == 3, "稀有度分級")
 	var s2 := SaveStore.new()

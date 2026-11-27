@@ -21,3 +21,8 @@ static var ADS: bool = PORTAL
 static var ATTEMPT_LIMIT: bool = ADS and not PORTAL
 static var IN_LEVEL_ADS: bool = ADS and not PORTAL
 const ONLINE := false
+
+
+## 第一次啟動的語言：CrazyGames 版規定預設英文（玩家可在設定裡換），其他版本照系統語言
+static func first_language(portal: bool, detected: String) -> String:
+	return "en" if portal else detected
