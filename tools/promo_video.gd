@@ -1,6 +1,6 @@
 extends Node
 ## 宣傳影片／GIF 錄影（2026-11-27）：用 Godot 的錄影模式一格一格錄，不會因為電腦慢而掉格。
-##   godot --path . --write-movie <資料夾>/f.png --fixed-fps 30 --resolution 720x1280 res://tools/promo_video.tscn -- --pixel
+##   godot --path . --write-movie <資料夾>/f.png --fixed-fps 30 res://tools/promo_video.tscn -- --pixel [--lang=en]
 ## 之後用 ffmpeg 把 PNG 串成 mp4／gif（見 docs/itch/promo.md）。
 ## 內容（約 20 秒）：第 33 關玩幾步 → 第 40 關頭目戰 → 第 32 關最後幾步過關、拼出像素圖
 
@@ -12,7 +12,11 @@ var _g: Node
 func _ready() -> void:
 	await get_tree().process_frame  # 等根節點準備好才能往視窗底下加場景
 	SaveData.enabled = false
-	I18n.set_language("zh", false)
+	var lang := "zh"  # 加 --lang=en 錄英文版（CrazyGames 用）
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--lang="):
+			lang = a.substr(7)
+	I18n.set_language(lang, false)
 	AdManager.instant = true
 	var st = SaveData.store
 	for k in ["ftue_welcome", "ftue_l1", "boss"] + load("res://scripts/ui/game_a.gd").INTROS.keys():
