@@ -45,11 +45,11 @@ func _frames(n: int) -> void:
 		await get_tree().process_frame
 
 
-func _shot(name: String) -> void:
+func _shot(name: String, dir: String = OUT) -> void:
 	await _frames(3)
 	await RenderingServer.frame_post_draw
 	var img := _sv.get_texture().get_image()
-	img.save_png(ProjectSettings.globalize_path(OUT + name + ".png"))
+	img.save_png(ProjectSettings.globalize_path(dir + name + ".png"))
 	print("  已存 ", name)
 
 
@@ -67,6 +67,9 @@ func _run_all() -> void:
 		if arg.begins_with("--lang="):
 			await _run_lang(arg.substr(7))  # 某個語言的主要頁面一輪（2026-11-25 英文跑版檢查）
 			return
+	if "--itch" in OS.get_cmdline_user_args():
+		await _run_itch()  # itch.io／入口站頁面用的 5 張宣傳截圖（2026-11-27）
+		return
 	if "--items" in OS.get_cmdline_user_args():
 		await _run_items()  # 主頁、背包・市集、物品圖鑑、森林探險（2026-11-23）
 		return
@@ -853,3 +856,58 @@ func _run_pixel_sample() -> void:
 		await _shot("px17_solo_%d" % page)
 		page += 1
 	PixelPerson.enabled = false
+
+
+## itch.io 頁面截圖（2026-11-27 開發者：docs/screenshots 都是舊檔）：輸出到 docs/itch/screenshots/
+##   godot --path . -- --screenshots --itch --pixel
+func _run_itch() -> void:
+	const DIR := "res://docs/itch/screenshots/"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
+	var st = SaveData.store
+	for k in ["ftue_welcome", "ftue_l1", "boss"] + load("res://scripts/ui/game_a.gd").INTROS.keys():
+		if not k in st.data["seen_intro"]:
+			st.data["seen_intro"].append(k)
+	for i in range(1, 32):
+		st.mark_cleared("a", i, 3)
+	st.data["gold"] = 1860
+	st.data["cabin"].append_array(["rug", "lamp", "bottle"])
+	# 1. 主頁
+	var menu = await _new_view("res://scenes/main_menu.tscn")
+	await _frames(10)
+	await _shot("1_home", DIR)
+	# 2. 關卡進行中（第 33 關：從哪邊滑出就從哪邊進、特殊方塊）
+	Session.proto = "a"
+	Session.level = 33
+	var g = await _new_view("res://scenes/game_a.tscn")
+	if g._overlay:
+		g._close_overlay()
+	var sol: Array = g.level["solution"]
+	for k in mini(8, sol.size()):
+		await g._on_tap(int(sol[k]))
+	await _frames(20)
+	await _shot("2_playing", DIR)
+	# 3. 章末頭目戰（第 40 關）
+	Session.level = 40
+	g = await _new_view("res://scenes/game_a.tscn")
+	if g._overlay:
+		g._close_overlay()
+	sol = g.level["solution"]
+	for k in mini(7, sol.size()):
+		await g._on_tap(int(sol[k]))
+	await _frames(20)
+	await _shot("3_boss", DIR)
+	# 4. 過關：拼出像素圖
+	Session.level = 32
+	g = await _new_view("res://scenes/game_a.tscn")
+	if g._overlay:
+		g._close_overlay()
+	sol = g.level["solution"]
+	for k in sol.size():
+		await g._on_tap(int(sol[k]))
+	await _frames(90)
+	await _shot("4_clear", DIR)
+	# 5. 小木屋
+	menu = await _new_view("res://scenes/main_menu.tscn")
+	menu.show_cabin()
+	await _frames(10)
+	await _shot("5_cabin", DIR)
