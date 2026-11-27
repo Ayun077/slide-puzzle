@@ -96,7 +96,13 @@ static func a_target(level_no: int) -> float:
 
 
 ## 聰明玩家過關率的目標：由貪婪目標換算（保留每章、每 10 關的節奏），落在 25%～95%
+## 2026-11-27 開發者試玩：「65 關很簡單、70 關難度剛好」→ 第 65 關（小頭目，倒數秒數跟第 70 關一樣）目標調到接近第 70 關
+const A_SMART_OVERRIDE := {65: 0.30}
+
+
 static func a_smart_target(level_no: int) -> float:
+	if A_SMART_OVERRIDE.has(level_no):
+		return float(A_SMART_OVERRIDE[level_no])
 	return clampf(0.2 + 1.5 * a_target(level_no), 0.25, 0.95)
 
 
@@ -154,7 +160,7 @@ func _make_advanced(pic: Dictionary, level_no: int, target: float) -> Dictionary
 	var feats := a_features(level_no)
 	for tangle in [0.5, 1.5, 2.5, 3.0]:
 		for mb in [3, 4]:
-			for k in 5:
+			for k in (20 if A_SMART_OVERRIDE.has(level_no) else 5):  # 有指定目標的關多試幾個種子（前 5 個種子不變）
 				var seed_value: int = 700000 + level_no * 10000 + int(tangle * 10) * 100 + mb * 10 + k
 				var d := PGen.generate(pic, {"tangle": tangle, "max_buffer": mb, "rule": "line"}, seed_value)
 				if d.is_empty():
