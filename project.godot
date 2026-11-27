@@ -23,6 +23,9 @@ config/name_localized={
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://assets/icon/icon_512.png"
+boot_splash/bg_color=Color(0.988, 0.945, 0.871, 1)
+boot_splash/image="res://assets/icon/splash.png"
+boot_splash/use_filter=false
 
 [autoload]
 
