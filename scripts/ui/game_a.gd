@@ -1191,10 +1191,13 @@ func _anim_exit(res: Dictionary) -> void:
 		while screen.intersects(off_r):
 			off_r.position += d * view.cell * 0.5
 		var entry := end_r
+		# 2026-11-27（開發者：朝左的方塊從左邊飛回來卻排到最右邊）：只有「從哪邊滑出就從哪邊進」的關卡，
+		# 朝左的才從左邊進；排隊規則一律排最右邊，所以從右邊回來
+		var enter_left := exit_dir == 3 and board.buffer_rule == "side"
 		match exit_dir:
-			3:
+			3 when enter_left:
 				entry.position.x = -end_r.size.x * 1.2
-			1:
+			1, 3:
 				entry.position.x = _vp.x + end_r.size.x * 0.2
 			_:
 				entry.position.y = end_r.position.y - 150.0
