@@ -527,6 +527,9 @@ func _auto_intro() -> String:
 		return "goal_" + String(board.goal["type"])
 	if board.gravity:
 		return "gravity"
+	# 困難模式第 1 關就是左進左出（試玩開關可能跳過簡單第 25 關的說明）
+	if board.buffer_rule == "side" and not "side" in SaveData.store.data["seen_intro"]:
+		return "side"
 	var found := []
 	for i in board.block_count():
 		match board.kind[i]:

@@ -1286,14 +1286,19 @@ func _test_difficulty() -> void:
 		check(m == n, "%s 難度有 %d 關（實際 %d）" % [mode, n, m])
 		var ok := true
 		var harder := 0
+		var side := 0
 		for i in range(1, m + 1):
 			var lv := LevelLib.load_level(mode, i)
 			var easy := LevelLib.load_level("a", i)
 			ok = ok and _replay_a(lv, lv.get("solution", [])) and String(lv["picture"]["id"]) == String(easy["picture"]["id"])
 			# 2026-11-27 困難改用聰明玩家重挑：用同一把尺（聰明玩家過關率）比較，困難不能比簡單容易
+			if String(lv.get("buffer_rule", "")) == "side":
+				side += 1
 			if float(lv["metrics"].get("smart_win_rate", 1.0)) <= float(easy["metrics"].get("smart_win_rate", 1.0)):
 				harder += 1
 		check(ok, "%s 難度每關的解都能重播過關、圖和簡單一樣" % mode)
+		# 2026-11-27 開發者：困難一律「從哪邊滑出就從哪邊進」
+		check(side == m, "%s 難度每關都是左進左出規則（%d / %d）" % [mode, side, m])
 		check(harder >= m * 0.8, "%s 難度大多比簡單難（%d / %d 關聰明玩家過關率不高於簡單）" % [mode, harder, m])
 
 

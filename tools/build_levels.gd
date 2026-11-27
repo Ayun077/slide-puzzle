@@ -430,7 +430,8 @@ func _build_diff(mode: String, from: int = 1, to: int = A_LEVELS) -> void:
 						var d := PGen.generate(pic, {"tangle": tangle, "max_buffer": mb, "rule": "line"}, seed_value)
 						if d.is_empty():
 							continue
-						if level_no >= A_SIDE_FROM:
+						# 2026-11-27 開發者：困難一律「從哪邊滑出就從哪邊進」（簡單第 1～24 關才是排隊規則）
+						if level_no >= A_SIDE_FROM or mode == "h":
 							d["buffer_rule"] = "side"
 							d.erase("construct_solution")
 							var s := ASolver.new()
