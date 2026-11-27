@@ -1545,11 +1545,13 @@ func _draw_solo_pet_pixel() -> void:
 	var Critters = load("res://scripts/ui/critters.gd")
 	var kind: String = PET_KIND.get(solo, "fox")
 	PixelPets.force_px = s
+	PixelPets.crown = solo.begins_with("pet_boss_")
 	if kind in EXTRA_KINDS:
 		Critters.draw_extra(self, kind, Vector2(w * 0.5, h * 0.9), h * 0.3, _t, 1.0, kind != "gorilla")
 	else:
 		Critters.draw(self, kind, Vector2(w * 0.5 + sin(_t * 0.6) * w * 0.15, h * 0.9), h * 0.3, _t, 1.0 if cos(_t * 0.6) > 0 else -1.0, true)
 	PixelPets.force_px = 0.0
+	PixelPets.crown = false
 
 ## 水面的亮線：一段段白線慢慢往右漂、忽明忽暗
 func _pixel_ripples(y0: int, y1: int, gw: int, n: int, speed: float, fp: float) -> void:
@@ -2970,10 +2972,12 @@ func _draw_solo() -> void:
 		_grass(Rect2(0, h * 0.6, w, h * 0.4))
 		var Critters = load("res://scripts/ui/critters.gd")
 		var kind: String = PET_KIND.get(solo, "fox")
+		PixelPets.crown = solo.begins_with("pet_boss_")
 		if kind in EXTRA_KINDS:
 			Critters.draw_extra(self, kind, Vector2(w * 0.5, h * 0.9), h * 0.3, _t, 1.0, kind != "gorilla")
-			return
-		Critters.draw(self, kind, Vector2(w * 0.5 + sin(_t * 0.6) * w * 0.15, h * 0.9), h * 0.3, _t, 1.0 if cos(_t * 0.6) > 0 else -1.0, true)
+		else:
+			Critters.draw(self, kind, Vector2(w * 0.5 + sin(_t * 0.6) * w * 0.15, h * 0.9), h * 0.3, _t, 1.0 if cos(_t * 0.6) > 0 else -1.0, true)
+		PixelPets.crown = false
 		return
 	var ar := String(CabinItems.find(solo).get("area", "in"))
 	if ar in ["attic", "tree", "boat"]:
@@ -3191,7 +3195,12 @@ func _anchor_deco(base: Vector2, s: float) -> void:
 const PET_KIND := {"pet_fox": "fox", "pet_rabbit": "rabbit", "pet_owl": "owl", "pet_hedgehog": "hedgehog",
 	"pet_orangecat": "cat_orange", "pet_calico": "calico", "pet_shiba": "shiba", "pet_tiger": "tiger",
 	"pet_bluesheep": "bluesheep", "pet_gorilla": "gorilla", "pet_medjed": "medjed", "pet_lop": "lop",
-	"pet_snowfox": "snowfox", "pet_sakurabunny": "sakurabunny"}
+	"pet_snowfox": "snowfox", "pet_sakurabunny": "sakurabunny",
+	# 頭目夥伴（2026-11-27）：跟頭目同一種動物，畫的時候多戴一頂小皇冠（PixelPets.crown）
+	"pet_boss_cat_orange": "cat_orange", "pet_boss_squirrel": "squirrel", "pet_boss_shiba": "shiba", "pet_boss_fox": "fox",
+	"pet_boss_lop": "lop", "pet_boss_hedgehog": "hedgehog", "pet_boss_calico": "calico", "pet_boss_tiger": "tiger",
+	"pet_boss_dog": "dog", "pet_boss_owl": "owl", "pet_boss_snowfox": "snowfox", "pet_boss_gorilla": "gorilla",
+	"pet_boss_bluesheep": "bluesheep", "pet_boss_rabbit": "rabbit"}
 ## 用 draw_extra 畫的（兌換碼夥伴）
 const EXTRA_KINDS := ["cat_orange", "calico", "shiba", "tiger", "bluesheep", "gorilla", "medjed"]
 
@@ -3216,6 +3225,7 @@ func _draw_pets(where: String, y0: float, y1: float, s: float) -> void:
 		if not PET_KIND.has(id):
 			continue
 		var kind: String = PET_KIND[id]
+		PixelPets.crown = id.begins_with("pet_boss_")
 		if kind == "gorilla":
 			if where == "in":
 				continue  # 跳舞猩猩一直待在門口（主頁、屋外）
@@ -3250,6 +3260,7 @@ func _draw_pets(where: String, y0: float, y1: float, s: float) -> void:
 			Critters.draw_extra(self, kind, Vector2(x, y), s, _t, face, moving)
 			continue
 		Critters.draw(self, kind, Vector2(x, y), s, _t, face, moving, glow)
+	PixelPets.crown = false
 
 
 # ================= 小屋擴建：閣樓、樹屋、湖邊船屋 =================

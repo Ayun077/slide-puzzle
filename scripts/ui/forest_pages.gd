@@ -1073,10 +1073,12 @@ func _pet_card(id: String) -> Control:
 		var Cr = load("res://scripts/ui/critters.gd")
 		var kind: String = CabinView.PET_KIND.get(id, "")
 		var c := Vector2(pv.size.x * 0.5, pv.size.y * 0.85)
+		CabinView.PixelPets.crown = id.begins_with("pet_boss_")
 		if kind in CabinView.EXTRA_KINDS:
 			Cr.draw_extra(pv, kind, c, 30.0, 0.0, 1.0, false)
 		elif kind != "":
-			Cr.draw(pv, kind, c, 30.0, 0.0, 1.0, false))
+			Cr.draw(pv, kind, c, 30.0, 0.0, 1.0, false)
+		CabinView.PixelPets.crown = false)
 	v.add_child(pv)
 	var nl := Ui.label(tr(String(Products.find(id).get("name", id))), 17, Ui.TEXT)
 	Ui.fit_clip(nl, 12)

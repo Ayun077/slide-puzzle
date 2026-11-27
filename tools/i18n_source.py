@@ -1561,6 +1561,17 @@ T = {
     '開始第 1 關': ('Play Level 1', 'ステージ1へ', 'Jugar nivel 1'),
     '先逛逛主頁': ('Explore first', 'あとで遊ぶ', 'Explorar primero'),
     '通過主線第 %d 關就會解鎖「%s」！': ('Clear main level %d to unlock “%s”!', 'メインステージ%dをクリアすると「%s」が開放！', '¡Supera el nivel %d para desbloquear «%s»!'),
+    # ---------- 2026-11-27 itch 回饋：商店提早、頭目夥伴、選關排行榜 ----------
+    "過關拿到的金幣可以在這裡買提示、撤銷等道具，卡關時很好用！\n之後還能買寵物、小屋主題和方塊造型。": ("Spend the coins you earn on hints and undos here — handy when you're stuck!\nLater you can also buy pets, cabin themes and block skins.", "クリアでもらったコインで、ヒントや元に戻すなどのアイテムが買えます。詰まったときに便利！\nペット、小屋のテーマ、ブロックの見た目も買えます。", "Gasta aquí tus monedas en pistas y deshacer: ¡útiles cuando te atascas!\nMás adelante también podrás comprar mascotas, temas de cabaña y aspectos de bloques."),
+    "金幣可以在商店買提示、撤銷（過第 %d 關開放）": ("Coins buy hints and undos in the Shop (opens after level %d)", "コインはショップでヒントや元に戻すに使えます（%d ステージクリアで開放）", "Las monedas compran pistas y deshacer en la tienda (se abre tras el nivel %d)"),
+    "被你打倒的頭目搬來小屋住了，頭上還戴著小皇冠": ("A boss you defeated moved into your cabin — still wearing its little crown", "倒したボスが小屋に引っ越してきた。頭には小さな王冠", "Un jefe que derrotaste se mudó a tu cabaña, aún con su coronita"),
+    "頭目夥伴": ("Boss buddies", "ボスなかま", "Jefes amigos"),
+    "打倒的頭目可以帶回小屋": ("Bosses you defeat can come home to your cabin", "倒したボスを小屋に連れて帰れます", "Los jefes que derrotes pueden vivir en tu cabaña"),
+    "打倒第 %d 關的頭目後，這裡就會出現牠": ("Defeat the boss of level %d and it will show up here", "ステージ %d のボスを倒すと、ここに現れます", "Derrota al jefe del nivel %d y aparecerá aquí"),
+    "最佳分數 %s": ("Best score %s", "ベストスコア %s", "Mejor puntuación %s"),
+    "最快完美通關": ("Fastest perfect clear", "最速パーフェクトクリア", "Despeje perfecto más rápido"),
+    "讀取中…": ("Loading…", "読み込み中…", "Cargando…"),
+    "還沒有完美通關的紀錄。\n完美通關 = 盤面清空時暫存區也消光": ("No perfect clear yet.\nPerfect clear = the holding tray is empty when the board is cleared", "まだパーフェクトクリアの記録はありません。\nパーフェクト＝盤面を消したときに一時置き場も空", "Aún no hay despeje perfecto.\nPerfecto = la bandeja queda vacía al despejar el tablero"),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}

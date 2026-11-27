@@ -72,6 +72,7 @@ const SKINS := [
 ## ---------- 2026-11-23 新增：寵物、小屋擴建、相框／工具盤造型、方塊音色組、主題家具套組、季節通行證 ----------
 
 ## 寵物：會在屋內外走動（大額金幣）
+const BOSS_PET_DESC := "被你打倒的頭目搬來小屋住了，頭上還戴著小皇冠"
 const PETS := [
 	{"id": "pet_rabbit", "name": "小兔子", "desc": "在草地上蹦蹦跳跳，耳朵會動", "price_gold": 5000},
 	{"id": "pet_hedgehog", "name": "小刺蝟", "desc": "慢慢散步，累了就縮成一顆球", "price_gold": 5500, "series": "animal", "tier": 2},
@@ -89,7 +90,29 @@ const PETS := [
 	# 2026-11-26：限定套組才有（iap = 哪個套組；商店不能用金幣買）
 	{"id": "pet_snowfox", "name": "雪狐", "desc": "雪白的小狐狸，尾巴尖是淡淡的冰藍色", "price_gold": 0, "iap": "bundle_snowfox"},
 	{"id": "pet_sakurabunny", "name": "櫻花兔", "desc": "粉紅色的小兔子，蹦跳時像飄落的花瓣", "price_gold": 0, "iap": "bundle_sakura"},
+	# 2026-11-27 開發者：「出現過的頭目都能在商店寵物出現」→ 每個頭目一隻「頭目夥伴」（同一種動物戴小皇冠），
+	# boss = 第幾關的頭目，打倒後才上架；兌換碼與套組限定的寵物維持原本的拿法
+	{"id": "pet_boss_cat_orange", "name": "貪睡橘貓", "desc": BOSS_PET_DESC, "price_gold": 5000, "boss": 5},
+	{"id": "pet_boss_squirrel", "name": "木屑松鼠", "desc": BOSS_PET_DESC, "price_gold": 6000, "boss": 10},
+	{"id": "pet_boss_shiba", "name": "看門柴犬", "desc": BOSS_PET_DESC, "price_gold": 5000, "boss": 15},
+	{"id": "pet_boss_fox", "name": "惡作劇狐狸", "desc": BOSS_PET_DESC, "price_gold": 6000, "boss": 20},
+	{"id": "pet_boss_lop", "name": "垂耳兔小隊長", "desc": BOSS_PET_DESC, "price_gold": 5000, "boss": 25},
+	{"id": "pet_boss_hedgehog", "name": "刺刺刺蝟", "desc": BOSS_PET_DESC, "price_gold": 6000, "boss": 30},
+	{"id": "pet_boss_calico", "name": "三花貓班長", "desc": BOSS_PET_DESC, "price_gold": 5000, "boss": 35},
+	{"id": "pet_boss_tiger", "name": "曬太陽老虎", "desc": BOSS_PET_DESC, "price_gold": 6000, "boss": 40},
+	{"id": "pet_boss_dog", "name": "巡山小狗", "desc": BOSS_PET_DESC, "price_gold": 5000, "boss": 45},
+	{"id": "pet_boss_owl", "name": "湖畔貓頭鷹", "desc": BOSS_PET_DESC, "price_gold": 6000, "boss": 50},
+	{"id": "pet_boss_snowfox", "name": "雪地狐狸", "desc": BOSS_PET_DESC, "price_gold": 5000, "boss": 55},
+	{"id": "pet_boss_gorilla", "name": "山頂大猩猩", "desc": BOSS_PET_DESC, "price_gold": 6000, "boss": 60},
+	{"id": "pet_boss_bluesheep", "name": "碼頭綿羊", "desc": BOSS_PET_DESC, "price_gold": 5000, "boss": 65},
+	{"id": "pet_boss_rabbit", "name": "兔船長", "desc": BOSS_PET_DESC, "price_gold": 6000, "boss": 70},
 ]
+
+
+## 頭目夥伴：打倒過那一關（主線簡單）的頭目才會出現在商店、才能買
+static func boss_pet_open(store, id: String) -> bool:
+	var p := find(id)
+	return not p.has("boss") or store.is_cleared("a", int(p["boss"]))
 
 ## 人物時裝（2026-11-23 擴充）：三個欄位各自換上——slot：outfit 服裝、head 頭飾、face 臉飾；style：critters.gd 的畫法
 ## 存檔 shop["wear"] = {outfit, head, face}（商品 id，空字串 = 原本的樣子）；舊存檔的 shop["costume"]（小白鬍子）會搬到 face
@@ -335,7 +358,7 @@ static func can_buy(store, id: String) -> bool:
 	if kind_of(id) == "set":
 		return not owns(store, id) and owns(store, String(p["theme"]))  # 套組要先有主題
 	if kind_of(id) != "iap":
-		return not owns(store, id) and not reward_only(id)
+		return not owns(store, id) and not reward_only(id) and boss_pet_open(store, id)
 	if id == "pass":
 		return not bool(store.data.get("pass", {}).get("premium", false))
 	if bool(p.get("once", false)) and owns(store, id):

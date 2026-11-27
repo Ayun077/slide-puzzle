@@ -2004,7 +2004,8 @@ func _map_node(lv: int) -> Control:
 			var f := face.lightened(0.06) if b.get_draw_mode() == BaseButton.DRAW_HOVER else face
 			var tex: Texture2D = PixelUi.disc_box(f, line, n, 2, down).texture
 			b.draw_texture(tex, Vector2(floorf((NODE - tex.get_width()) * 0.5), 0.0)))
-	b.pressed.connect(_start.bind(_map_mode, lv))
+	# 已過關的關：先開關卡卡片（最快完美通關排行榜＋開始）；還沒過的直接開始，新手不用多點一下（2026-11-27）
+	b.pressed.connect(_level_panel.bind(_map_mode, lv) if done else _start.bind(_map_mode, lv))
 	Ui._add_press_feel(b)
 	var cc := CenterContainer.new()
 	cc.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -2498,6 +2499,57 @@ func _import_code() -> void:
 	SaveData.save_data()
 	show_custom()
 	Ui.toast(self, tr("已匯入「%s」") % d["name"])
+
+
+## 選關卡片（2026-11-27 開發者：「每一關的選關頁面根據每一玩家的第一次完美通關耗時列排行榜」）：
+## 星數、最佳分數、「最快完美通關」排行榜（只算每位玩家第一次完美過關的耗時，越快越前面）＋開始按鈕。
+## 精簡版（Release.ONLINE = false）沒有線上服務：只列自己的紀錄
+func _level_panel(proto: String, level: int) -> void:
+	_close_dialog()
+	var box := VBoxContainer.new()
+	box.custom_minimum_size = Vector2(508, 0)
+	box.add_theme_constant_override("separation", 8)
+	box.add_child(StarRow.make(SaveData.stars(proto, level), 40.0))
+	var best := SaveData.store.best_score(proto, level)
+	box.add_child(Ui.label(tr("最佳分數 %s") % (Scoring.comma(best) if best > 0 else "—"), 24, Ui.TEXT))
+	box.add_child(Ui.label(tr("最快完美通關") + ("" if Release.ONLINE else "（" + tr("我的紀錄") + "）"), 26, Color("#b8860b")))
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 4)
+	box.add_child(rows)
+	_dialog = Ui.overlay(self, tr("第 %d 關") % level, "", Ui.ACCENT, [[tr("開始"), _start.bind(proto, level), Ui.ACCENT], [tr("返回"), _close_dialog]], box)
+	var mine := SaveData.store.perfect_time(proto, level)
+	if not Release.ONLINE:
+		_fill_level_times(rows, {"entries": [{"rank": 1, "name": tr("你"), "ms": mine, "me": true}] if mine > 0 else []}, mine)
+		return
+	rows.add_child(Ui.label(tr("讀取中…"), 22, Ui.DIM))
+	var res: Dictionary = await Leaderboard.load_level_times(proto, level)
+	if is_instance_valid(rows):
+		_fill_level_times(rows, res, mine)
+
+
+func _fill_level_times(rows: VBoxContainer, res: Dictionary, mine: int) -> void:
+	for c in rows.get_children():
+		c.queue_free()
+	var entries: Array = res.get("entries", [])
+	if entries.is_empty():
+		var hint := tr("還沒有完美通關的紀錄。\n完美通關 = 盤面清空時暫存區也消光") if mine <= 0 else ""
+		if hint != "":
+			var hl := Ui.label(hint, 20, Ui.DIM)
+			hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			rows.add_child(hl)
+		return
+	for e in entries.slice(0, 10):
+		var me := bool(e.get("me", false))
+		var line := Ui.label("%d.　%s　%s" % [int(e["rank"]), String(e["name"]), fmt_ms_tenths(int(e["ms"]))], 24, Ui.GOOD if me else Ui.TEXT)
+		rows.add_child(line)
+	var my: Dictionary = res.get("me", {})
+	if not my.is_empty() and int(my["rank"]) > 10:
+		rows.add_child(Ui.label("…　%d.　%s　%s" % [int(my["rank"]), tr("你"), fmt_ms_tenths(int(my["ms"]))], 24, Ui.GOOD))
+
+
+## 毫秒 → 「1:23.4」
+static func fmt_ms_tenths(ms: int) -> String:
+	return "%d:%02d.%d" % [ms / 60000, (ms / 1000) % 60, (ms / 100) % 10]
 
 
 func _start(proto: String, level: int) -> void:

@@ -154,18 +154,41 @@ func slide_style() -> String:
 
 
 ## 試聽某種音色：完整來回一趟（上四個八度再下來）
+## 2026-11-27 開發者：「切換音色試聽時前一個音色不會停」→ 每次試聽換一個代號，舊的排程音符不播，
+## 正在響的試聽音也先停掉
+var _preview_gen := 0
+var _preview_playing: Array[AudioStreamPlayer] = []
+
+
 func preview_slide(style: String) -> void:
+	stop_preview_slide()
 	_ensure_style(style)
+	var gen := _preview_gen
 	for k in NoteScale.round_trip() + 1:
-		get_tree().create_timer(0.08 * k).timeout.connect(_play_raw.bind(_slide_key(style, k), NoteScale.ratio(k)))
+		get_tree().create_timer(0.08 * k).timeout.connect(_play_preview.bind(gen, _slide_key(style, k), NoteScale.ratio(k)))
 
 
-func _play_raw(name: String, pitch: float) -> void:
+## 停掉還沒播完的音色試聽
+func stop_preview_slide() -> void:
+	_preview_gen += 1
+	for p in _preview_playing:
+		p.stop()
+	_preview_playing.clear()
+
+
+func _play_preview(gen: int, name: String, pitch: float) -> void:
+	if gen != _preview_gen:
+		return
+	_preview_playing.append(_play_raw(name, pitch))
+
+
+func _play_raw(name: String, pitch: float) -> AudioStreamPlayer:
 	var p := _players[_next]
 	_next = (_next + 1) % _players.size()
 	p.stream = _streams[name]
 	p.pitch_scale = pitch
 	p.play()
+	return p
 
 
 func play(name: String, pitch: float = 1.0) -> void:

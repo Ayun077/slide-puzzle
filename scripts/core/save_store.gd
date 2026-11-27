@@ -54,6 +54,7 @@ static func defaults() -> Dictionary:
 		"found": [],                                                                   # 物品圖鑑：拿過的背包物品與家具 id（賣掉仍算收集過）
 		"layout": {},                                                                  # 家具自由擺放：空間 → {家具 id: [x, y] 位移（畫面寬高比例）}（2026-11-25）
 		"perfect": [],                                                                 # 完美過關（盤面清空時暫存區也消光）的關卡 "a:12"（2026-11-25）
+		"perfect_ms": {},                                                              # 每關第一次完美過關的耗時（毫秒）"a:12" → ms；選關排行榜用（2026-11-27）
 	}
 
 
@@ -116,6 +117,24 @@ func perfect_count(proto: String) -> int:
 		if String(k).begins_with(proto + ":"):
 			n += 1
 	return n
+
+
+## 第一次完美過關的耗時（2026-11-27 開發者：選關頁依「第一次完美通關耗時」排行）：
+## 只記第一次，之後再完美也不改（練熟了重玩不算）；回傳有沒有記下
+func record_perfect_time(proto: String, level: int, ms: int) -> bool:
+	if not data.get("perfect_ms") is Dictionary:
+		data["perfect_ms"] = {}
+	var key := "%s:%d" % [proto, level]
+	if data["perfect_ms"].has(key) or ms <= 0:
+		return false
+	data["perfect_ms"][key] = ms
+	return true
+
+
+## 第一次完美過關的耗時（毫秒）；沒有紀錄（還沒完美、或改版前就完美過）回傳 -1
+func perfect_time(proto: String, level: int) -> int:
+	var d = data.get("perfect_ms", {})
+	return int(d.get("%s:%d" % [proto, level], -1)) if d is Dictionary else -1
 
 
 func is_cleared(proto: String, level: int) -> bool:

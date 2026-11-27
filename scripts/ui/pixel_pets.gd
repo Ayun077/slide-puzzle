@@ -363,3 +363,39 @@ static func draw(ci: CanvasItem, kind: String, c: Vector2, px: float, t: float, 
 		var col: Color = pal.get(r[3], Color.MAGENTA)
 		var fx := rx if face > 0 else gw - rx - n
 		ci.draw_rect(Rect2(x0 + fx * px, y0 + ry * px, n * px, px), col)
+	if crown:
+		_draw_crown(ci, fr[2], gw, face, x0, y0, px, 0.45 if kind == "squirrel" else 0.0)
+
+
+## 頭目夥伴的小皇冠（2026-11-27）：戴在最上面一排像素（耳朵或頭頂）的正中間
+static var crown := false
+const CROWN := ["Y.Y.Y", "YYYYY", "YrYrY"]
+
+
+## front：只看朝向那一側的這個比例以後（松鼠尾巴比頭高，皇冠不要戴到尾巴上）
+static func _draw_crown(ci: CanvasItem, runs: Array, gw: int, face: float, x0: float, y0: float, px: float, front: float = 0.0) -> void:
+	var top := 9999
+	for r in runs:
+		if int(r[0]) + int(r[2]) > int(gw * front):
+			top = mini(top, int(r[1]))
+	var lo := 9999
+	var hi := -1
+	for r in runs:
+		if int(r[1]) != top or int(r[0]) + int(r[2]) <= int(gw * front):
+			continue
+		var fx: int = int(r[0]) if face > 0 else gw - int(r[0]) - int(r[2])
+		lo = mini(lo, fx)
+		hi = maxi(hi, fx + int(r[2]))
+	var cx := (lo + hi) / 2 - 2
+	var cy := top - 1
+	var cols := {"Y": Color("#f2c14e"), "r": Color("#d9434e")}
+	for pass_i in 2:  # 先畫一圈深色外框，再畫金色
+		for y in CROWN.size():
+			var row: String = CROWN[y]
+			for x in row.length():
+				if row[x] == ".":
+					continue
+				if pass_i == 0:
+					ci.draw_rect(Rect2(x0 + (cx + x - 1) * px, y0 + (cy + y - 1) * px, 3 * px, 3 * px), Color(OUTLINE))
+				else:
+					ci.draw_rect(Rect2(x0 + (cx + x) * px, y0 + (cy + y) * px, px, px), cols[row[x]])

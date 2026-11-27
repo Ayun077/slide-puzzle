@@ -100,7 +100,8 @@ static func a_target(level_no: int) -> float:
 
 ## 聰明玩家過關率的目標：由貪婪目標換算（保留每章、每 10 關的節奏），落在 25%～95%
 ## 2026-11-27 開發者試玩：「65 關很簡單、70 關難度剛好」→ 第 65 關（小頭目，倒數秒數跟第 70 關一樣）目標調到接近第 70 關
-const A_SMART_OVERRIDE := {65: 0.30}
+## 2026-11-27 開發者：「第 20 關過難」（轉向箭頭第一次出現＋頭目變色方塊＋60 塊，聰明玩家 31%）→ 目標調到 60%
+const A_SMART_OVERRIDE := {20: 0.60, 65: 0.30}
 
 
 static func a_smart_target(level_no: int) -> float:

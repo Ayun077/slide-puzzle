@@ -9,6 +9,7 @@ extends RefCounted
 const DAILY := "daily"    # 每日挑戰（PGS 內建「每日」時間範圍）
 const TOTAL := "total"    # 總分（主線＋推動模式每關最佳分數加總，全部時間）
 const ENDLESS := "endless"  # 無限模式（每週；date 參數傳週代號）
+const LEVEL_TIME := "level_time"  # 每關第一次完美過關耗時（越短越好；見 submit_level_time）
 # 連續天數不做排行榜（2026-11-22 開發者決定），只在遊戲內給玩家自己看
 
 const BOARDS := {
@@ -38,6 +39,19 @@ func submit_score(_board_id: String, _score: int, _date: String = "") -> void:
 ## 讀取排行榜。date 只對每日挑戰有意義（UTC 日期）。
 ## 回傳 {signed_in, entries: [{rank, name, score, me}], me: {rank, score}（沒有成績時為空）, total}
 func load_board(_board_id: String, _date: String = "") -> Dictionary:
+	return {"signed_in": false, "entries": [], "me": {}, "total": 0}
+
+
+## ---------- 關卡最快完美過關（2026-11-27 開發者：選關頁依每位玩家「第一次完美通關耗時」排行） ----------
+## 這個排行榜是「時間越短越好」，每位玩家每關只算第一次完美過關（不是最佳）。
+## key = "a:12"（模式:關卡）。精簡版（Release.ONLINE = false）只有自己的成績；
+## 之後接線上後端（例如網頁版用的伺服器）時，實作 submit_level_time／load_level_times 就好，畫面不用改。
+func submit_level_time(_key: String, _ms: int) -> void:
+	pass
+
+
+## 回傳 {signed_in, entries: [{rank, name, ms, me}]（最快的在前）, me: {rank, ms}（沒有成績時為空）, total}
+func load_level_times(_key: String) -> Dictionary:
 	return {"signed_in": false, "entries": [], "me": {}, "total": 0}
 
 

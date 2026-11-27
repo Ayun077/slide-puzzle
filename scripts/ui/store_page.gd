@@ -77,8 +77,23 @@ func show() -> void:
 				_list.add_child(_wide_card("items_pack", tr("提示、撤銷、暫存 +1 各 10 個"), "items"))
 		"pets":
 			_section(tr("寵物"), tr("會在小屋屋內外走來走去"))
+			var bosses := []
 			for p in Products.PETS:
+				if p.has("boss"):
+					if Products.boss_pet_open(SaveData.store, String(p["id"])):
+						bosses.append(p)
+					continue
+				var card := _goods_card(p, "pet")
+				if card.get_child_count() == 0:  # 還沒拿到的兌換碼／套組限定：不佔位置（不然頭目夥伴上面會空一大段）
+					card.free()
+					continue
+				_list.add_child(card)
+			# 頭目夥伴（2026-11-27）：打倒過的頭目才列出來
+			_section(tr("頭目夥伴"), tr("打倒的頭目可以帶回小屋"))
+			for p in bosses:
 				_list.add_child(_goods_card(p, "pet"))
+			if bosses.is_empty():
+				_list.add_child(Ui.label(tr("打倒第 %d 關的頭目後，這裡就會出現牠") % 5, 20, Ui.DIM))
 		"cabin":
 			_section(tr("小屋擴建"), tr("多一個可以布置的空間"))
 			for p in Products.EXPANSIONS:

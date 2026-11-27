@@ -52,7 +52,7 @@ func _ready() -> void:
 
 
 const PAGES := ["main", "cabin", "settings", "credits", "daily", "map", "gallery", "custom", "records",
-	"visitor", "mailbox", "pass", "music", "character", "album", "expedition", "endless", "festival", "bag", "modes"]
+	"visitor", "mailbox", "pass", "music", "character", "album", "expedition", "endless", "festival", "bag", "modes", "level"]
 
 
 func _open(menu: Node, pg: String) -> void:
@@ -63,6 +63,10 @@ func _open(menu: Node, pg: String) -> void:
 		"credits": menu.show_credits()
 		"daily": menu.show_daily()
 		"map": menu.show_map("a")
+		"level":  # 選關卡片（最快完美通關排行榜）；要搭配 --cleared=N（N ≥ 3），不會寫回真正的存檔
+			menu.show_map("a")
+			SaveData.store.record_perfect_time("a", 3, 83450)
+			menu._level_panel("a", 3)
 		"gallery": menu.show_gallery()
 		"custom": menu.show_custom()
 		"modes": menu.show_modes()

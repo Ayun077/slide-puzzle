@@ -1503,5 +1503,15 @@
  "點選方塊讓它沿箭頭滑出，在下方湊滿連續 3 個同色即可消除。\n先試試看第 1 關「蘋果」吧！": "Tap blocks to slide them out along their arrows and match 3 in a row below.\nTry Level 1 “Apple” first!",
  "開始第 1 關": "Play Level 1",
  "先逛逛主頁": "Explore first",
- "通過主線第 %d 關就會解鎖「%s」！": "Clear main level %d to unlock “%s”!"
+ "通過主線第 %d 關就會解鎖「%s」！": "Clear main level %d to unlock “%s”!",
+ "過關拿到的金幣可以在這裡買提示、撤銷等道具，卡關時很好用！\n之後還能買寵物、小屋主題和方塊造型。": "Spend the coins you earn on hints and undos here — handy when you're stuck!\nLater you can also buy pets, cabin themes and block skins.",
+ "金幣可以在商店買提示、撤銷（過第 %d 關開放）": "Coins buy hints and undos in the Shop (opens after level %d)",
+ "被你打倒的頭目搬來小屋住了，頭上還戴著小皇冠": "A boss you defeated moved into your cabin — still wearing its little crown",
+ "頭目夥伴": "Boss buddies",
+ "打倒的頭目可以帶回小屋": "Bosses you defeat can come home to your cabin",
+ "打倒第 %d 關的頭目後，這裡就會出現牠": "Defeat the boss of level %d and it will show up here",
+ "最佳分數 %s": "Best score %s",
+ "最快完美通關": "Fastest perfect clear",
+ "讀取中…": "Loading…",
+ "還沒有完美通關的紀錄。\n完美通關 = 盤面清空時暫存區也消光": "No perfect clear yet.\nPerfect clear = the holding tray is empty when the board is cleared"
 }

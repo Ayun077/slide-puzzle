@@ -1456,6 +1456,9 @@ func _check_end() -> void:
 			newly = Unlocks.newly_unlocked(prev_cleared, Unlocks.cleared_count(SaveData.store), SaveData.store)
 			if perfect:
 				first_perfect = SaveData.store.mark_perfect(proto, level_no)
+				# 選關排行榜：只記第一次完美過關的耗時（2026-11-27）
+				if SaveData.store.record_perfect_time(proto, level_no, _elapsed()):
+					Leaderboard.submit_level_time(proto, level_no, _elapsed())
 			new_best = SaveData.record_score(proto, level_no, score)
 			# 金幣依分數給，而且每關（每個難度）只有第一次過關才給（2026-11-23 修正重來會重複拿金幣）
 			_coins = Scoring.level_coins(score) if first_clear else 0
@@ -1528,6 +1531,8 @@ func _check_end() -> void:
 			body += tr("・收進圖鑑")
 		if _coins > 0:
 			body += "\n" + tr("+%d 金幣") % _coins
+			if not Unlocks.is_open(SaveData.store, "store"):  # 早期金幣用途要講清楚（2026-11-27）
+				body += "\n" + tr("金幣可以在商店買提示、撤銷（過第 %d 關開放）") % Unlocks.need("store")
 		elif _repeat_clear:
 			body += "\n" + tr("這關的金幣已經領過了")
 		if boss_bonus > 0:

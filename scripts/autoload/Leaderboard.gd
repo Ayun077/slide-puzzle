@@ -34,3 +34,12 @@ func submit(board_id: String, score: int, date: String = "") -> void:
 
 func load_board(board_id: String, date: String = "") -> Dictionary:
 	return await service.load_board(board_id, date)
+
+
+## 關卡最快完美過關（第一次完美的耗時，毫秒）
+func submit_level_time(proto: String, level: int, ms: int) -> void:
+	service.submit_level_time("%s:%d" % [proto, level], ms)
+
+
+func load_level_times(proto: String, level: int) -> Dictionary:
+	return await service.load_level_times("%s:%d" % [proto, level])

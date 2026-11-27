@@ -1503,5 +1503,15 @@
  "點選方塊讓它沿箭頭滑出，在下方湊滿連續 3 個同色即可消除。\n先試試看第 1 關「蘋果」吧！": "Toca los bloques para sacarlos y junta 3 seguidos abajo.\n¡Prueba primero el nivel 1 «Manzana»!",
  "開始第 1 關": "Jugar nivel 1",
  "先逛逛主頁": "Explorar primero",
- "通過主線第 %d 關就會解鎖「%s」！": "¡Supera el nivel %d para desbloquear «%s»!"
+ "通過主線第 %d 關就會解鎖「%s」！": "¡Supera el nivel %d para desbloquear «%s»!",
+ "過關拿到的金幣可以在這裡買提示、撤銷等道具，卡關時很好用！\n之後還能買寵物、小屋主題和方塊造型。": "Gasta aquí tus monedas en pistas y deshacer: ¡útiles cuando te atascas!\nMás adelante también podrás comprar mascotas, temas de cabaña y aspectos de bloques.",
+ "金幣可以在商店買提示、撤銷（過第 %d 關開放）": "Las monedas compran pistas y deshacer en la tienda (se abre tras el nivel %d)",
+ "被你打倒的頭目搬來小屋住了，頭上還戴著小皇冠": "Un jefe que derrotaste se mudó a tu cabaña, aún con su coronita",
+ "頭目夥伴": "Jefes amigos",
+ "打倒的頭目可以帶回小屋": "Los jefes que derrotes pueden vivir en tu cabaña",
+ "打倒第 %d 關的頭目後，這裡就會出現牠": "Derrota al jefe del nivel %d y aparecerá aquí",
+ "最佳分數 %s": "Mejor puntuación %s",
+ "最快完美通關": "Despeje perfecto más rápido",
+ "讀取中…": "Cargando…",
+ "還沒有完美通關的紀錄。\n完美通關 = 盤面清空時暫存區也消光": "Aún no hay despeje perfecto.\nPerfecto = la bandeja queda vacía al despejar el tablero"
 }

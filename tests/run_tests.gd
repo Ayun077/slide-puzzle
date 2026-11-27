@@ -83,6 +83,7 @@ func _init() -> void:
 	_run("第 1 關新手引導：前三下同色、第三下就消除，照提示一定過關", _test_ftue_plan)
 	_run("聰明自動玩家：結果固定、第 1 關一定過、比隨機強", _test_smart_play)
 	_run("頭目戰：攻擊倒數、頭目技能加裝後仍有解", _test_boss_fight)
+	_run("itch 回饋 11-27：頭目夥伴、完美耗時排行、第 20 關難度", _test_itch_feedback_1127)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
@@ -2365,7 +2366,8 @@ func _test_ux_1126() -> void:
 	for lv in [2, 3]:
 		s.mark_cleared("a", lv, 3)
 	check(UL.is_open(s, "gallery") and not UL.is_open(s, "character"), "過 3 關：圖鑑開、人物還沒")
-	check(UL.newly_unlocked(9, 10) == ["store", "bag"], "過第 10 關商店和背包市集一起開（2026-11-27 開發者）")
+	check(UL.newly_unlocked(1, 2) == ["store"], "過第 2 關就開商店（2026-11-27 開發者：早期金幣要有用途）")
+	check(UL.newly_unlocked(9, 10) == ["bag"], "過第 10 關開背包市集")
 	check(UL.newly_unlocked(24, 25) == ["expedition"], "過第 25 關開森林探險（最後一個）")
 	var last := 0
 	for k in UL.REQ:
@@ -2559,3 +2561,60 @@ func _test_aspect() -> void:
 	check(not U.wide_window(Vector2(1100, 1280)), "寬一點的直式（平板 1100×1280）照舊延伸")
 	check(U.wide_window(Vector2(1920, 1080)), "電腦全螢幕（1920×1080）維持直式、左右留邊")
 	check(U.wide_window(Vector2(1024, 768)), "橫放平板（1024×768）維持直式")
+
+
+## 2026-11-27 itch 試玩回饋：頭目夥伴（打倒才上架）、第一次完美通關耗時排行、第 20 關難度、商店提早
+func _test_itch_feedback_1127() -> void:
+	var PR = load("res://scripts/core/products.gd")
+	var CB = load("res://scripts/core/chapter_boss.gd")
+	var CV = load("res://scripts/ui/cabin_view.gd")
+	# 每個頭目（含小頭目）都有一隻頭目夥伴：名字一樣、畫同一種動物、打倒前不能買
+	var s := SaveStore.new()
+	s.data["gold"] = 999999
+	for lv in range(5, 71, 5):
+		var b: Dictionary = CB.of("a", lv)
+		var found := {}
+		for p in PR.PETS:
+			if int(p.get("boss", 0)) == lv:
+				found = p
+		check(not found.is_empty() and String(found["name"]) == String(b["name"]), "第 %d 關頭目有頭目夥伴" % lv)
+		if found.is_empty():
+			continue
+		var id := String(found["id"])
+		check(String(CV.PET_KIND.get(id, "")) == String(b["kind"]), "頭目夥伴 %s 畫成頭目的動物" % id)
+		check(int(found["price_gold"]) >= 5000, "頭目夥伴是大額金幣商品")
+		check(not PR.can_buy(s, id) and not PR.boss_pet_open(s, id), "沒打倒第 %d 關頭目時不能買" % lv)
+		s.mark_cleared("a", lv, 3)
+		check(PR.boss_pet_open(s, id) and PR.can_buy(s, id), "打倒第 %d 關頭目後可以買" % lv)
+	check(PR.buy_with_gold(s, "pet_boss_fox") and PR.owns(s, "pet_boss_fox"), "可以用金幣買頭目夥伴")
+	# 第一次完美通關耗時：只記第一次、存檔往返
+	var t := SaveStore.new()
+	check(t.perfect_time("a", 12) == -1, "沒完美過時沒有耗時")
+	check(t.record_perfect_time("a", 12, 65432), "第一次完美記下耗時")
+	check(not t.record_perfect_time("a", 12, 30000) and t.perfect_time("a", 12) == 65432, "之後再完美不覆蓋第一次的耗時")
+	var rt := SaveStore.new()
+	check(rt.from_json(t.to_json()) and rt.perfect_time("a", 12) == 65432, "完美耗時存檔往返")
+	var old := SaveStore.new()
+	var oj: Dictionary = JSON.parse_string(old.to_json())
+	oj.erase("perfect_ms")
+	var ob := SaveStore.new()
+	check(ob.from_json(JSON.stringify(oj)) and ob.perfect_time("a", 1) == -1 and ob.record_perfect_time("a", 1, 1000), "舊存檔沒有耗時欄位也能記")
+	# 模擬排行榜：只收第一次
+	var path := "user://test_level_times.json"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var lb := MockLeaderboard.new(path)
+	check(lb.load_level_times("a:3")["entries"].is_empty(), "還沒上傳時關卡排行榜是空的")
+	lb.submit_level_time("a:3", 42100)
+	lb.submit_level_time("a:3", 12000)
+	var r: Dictionary = lb.load_level_times("a:3")
+	check(r["entries"].size() == 1 and int(r["me"]["ms"]) == 42100, "關卡排行榜只算第一次完美的耗時")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	check(load("res://scripts/ui/main_menu.gd").fmt_ms_tenths(83450) == "1:23.4", "耗時顯示到 0.1 秒")
+	# 第 20 關（開發者：過難）：聰明玩家過關率要在 50% 以上
+	var d20 := LevelLib.load_level("a", 20)
+	check(float(d20.get("metrics", {}).get("smart_win_rate", 0.0)) >= 0.5, "第 20 關聰明玩家過關率 ≥ 50%%（%.2f）" % float(d20.get("metrics", {}).get("smart_win_rate", 0.0)))
+	# 商店過第 2 關就開
+	var u := SaveStore.new()
+	u.mark_cleared("a", 1, 3)
+	u.mark_cleared("a", 2, 3)
+	check(load("res://scripts/core/unlocks.gd").is_open(u, "store"), "過 2 關就能進商店")
