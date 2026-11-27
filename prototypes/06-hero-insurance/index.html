@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>《勇者破壞保險公司》Hero Damage Insurance Co.</title>
-  <link rel="stylesheet" href="./style.css?v=4" />
+  <link rel="stylesheet" href="./style.css?v=5" />
 </head>
 <body>
   <div class="desk">
@@ -42,8 +42,9 @@
         <ul id="claimFacts" class="pin-list facts"></ul>
 
         <div class="statement-box">
-          <h3>🗣️ 當事人口述</h3>
-          <p id="claimStory">-</p>
+          <h3>🗣️ 當事人</h3>
+          <div id="claimBox" class="claim-box"></div>
+          <p id="claimStory" class="speech-line">-</p>
           <div class="interrogate-bar" id="interrogateBar"></div>
           <form id="aiAskForm" class="ai-ask hidden">
             <input id="aiAskInput" maxlength="60" autocomplete="off" placeholder="自由盤問（AI）：例如「那你當時人在哪裡？」" />
@@ -65,7 +66,7 @@
       <section class="parchment reference-sheet">
         <h2>公會與保單核對簿</h2>
         <div class="ref-block">
-          <h3>📜 勇者公會行蹤（事發前後）</h3>
+          <h3>📜 勇者公會冒險日誌（事發前後）</h3>
           <ul id="guildLog" class="pin-list guild"></ul>
         </div>
         <div class="ref-block">
@@ -73,9 +74,13 @@
           <ul id="policyRules" class="rules"></ul>
         </div>
         <div class="ref-block confront">
-          <h3>🔎 你圈起來的破綻</h3>
+          <h3>🔎 圈起來的資料</h3>
           <div id="markSlot" class="pin-slot"></div>
+          <button id="presentBtn" class="next-btn present-btn" disabled>📌 出示給當事人！</button>
+          <p id="presentHint" class="present-hint"></p>
         </div>
+
+        <div id="memoBox" class="memo hidden"></div>
 
         <div class="stamp-area">
           <h3>審查裁決</h3>
@@ -105,10 +110,17 @@
     </div>
   </div>
 
+  <div id="flash" class="flash hidden"></div>
+
   <div id="briefModal" class="modal hidden">
     <div class="modal-card">
-      <h2 id="briefTitle">新的一天</h2>
-      <p id="briefDesc"></p>
+      <h2 id="briefTitle">上班第一天</h2>
+      <p id="briefDesc">歡迎來到勇者破壞保險公司！在這個王國，勇者到處敲罐子、開別人家的衣櫃……而你負責理賠。<br><br>
+      ① 看申請書、勇者公會冒險日誌、現場證據（點素描上的虛線圈）<br>
+      ② 覺得哪一行說不通，<b>點它圈起來</b>，按<b>「出示給當事人」</b><br>
+      ③ 謊言可能不只一層，戳破一層對方會改口，繼續追<br>
+      ④ 蓋章：全額理賠／折半和解／駁回<br><br>
+      今天有 3 件案子。</p>
       <div class="modal-actions">
         <button id="briefGoBtn" class="next-btn">開始審件</button>
       </div>
@@ -127,6 +139,6 @@
   </div>
 
   <script src="../shared/claude.js?v=3"></script>
-  <script src="./game.js?v=4"></script>
+  <script src="./game.js?v=5"></script>
 </body>
 </html>

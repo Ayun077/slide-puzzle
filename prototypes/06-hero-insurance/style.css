@@ -210,3 +210,27 @@ h1 span { font-size: 13px; color: #e9c46a; margin-left: 8px; }
 
 .stamp-btn.hidden { display: none; }
 #markSlot { min-height: 40px; }
+
+/* ---------- 第四版：出示破綻 ---------- */
+.claim-box { font-size: 13px; line-height: 1.5; padding: 8px 10px; margin-bottom: 8px; border-radius: 6px; background: #fff3d6; border: 1.5px solid var(--amber); }
+.claim-box .layer { float: right; font-size: 11px; font-weight: 800; color: var(--red); }
+.speech-line { font-size: 14px; line-height: 1.55; padding: 8px 10px; border-radius: 8px; background: #fffaf0; border: 1.5px solid #b89f78; }
+.present-btn { width: 100%; margin-top: 8px; }
+.present-hint { font-size: 12.5px; line-height: 1.5; margin-top: 6px; color: #5b4631; min-height: 1em; }
+.memo { margin: 10px 0; padding: 10px 12px; font-size: 13px; line-height: 1.55; background: #fff9a8; border: 1px solid #d6c25a; box-shadow: 2px 3px 0 rgba(0,0,0,.15); transform: rotate(-1deg); }
+.memo.hidden { display: none; }
+.flash { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 60; pointer-events: none;
+  font-size: 64px; font-weight: 900; color: #fff; background: var(--red); padding: 12px 36px; border: 5px solid #fff; border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+.flash.hidden { display: none; }
+.flash.go { animation: flashPop 1.2s ease-out forwards; }
+@keyframes flashPop {
+  0% { transform: translate(-50%, -50%) scale(.3) rotate(-8deg); opacity: 0; }
+  15% { transform: translate(-50%, -50%) scale(1.15) rotate(-4deg); opacity: 1; }
+  30% { transform: translate(-50%, -50%) scale(1) rotate(-4deg); }
+  80% { opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1) rotate(-4deg); opacity: 0; }
+}
+#portraitCanvas.shake { animation: shake .45s; }
+@keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+.epilogue { text-align: left; margin: 6px 0 0 18px; font-size: 13.5px; line-height: 1.6; }
