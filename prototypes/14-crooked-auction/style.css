@@ -182,3 +182,4 @@ h1 span { font-size: 12px; color: var(--gold); margin-left: 8px; letter-spacing:
 .end-table th, .end-table td { padding: 7px 8px; border-bottom: 1px solid #3c2b33; text-align: left; }
 .end-table th { color: var(--muted); font-size: 12px; }
 .end-table tr.win td { color: var(--gold); font-weight: 800; }
+.lot-est { font-size: 13px; color: #fde68a; margin-top: 6px; background: rgba(232,185,84,.08); border: 1px dashed rgba(232,185,84,.4); border-radius: 6px; padding: 4px 8px; display: inline-block; }

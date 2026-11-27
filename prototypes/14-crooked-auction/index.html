@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>《黑心古董拍賣會》Crooked Auction</title>
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./style.css?v=3" />
 </head>
 <body>
   <div class="app">
@@ -28,6 +28,7 @@
             <div>
               <h2 id="lotName">古董拍品</h2>
               <p id="lotDesc" class="lot-desc">-</p>
+              <p id="lotEst" class="lot-est"></p>
             </div>
           </div>
           <div class="price-box">
@@ -75,8 +76,9 @@
         <div class="rules-card">
           <strong>玩法</strong>
           <ol>
+            <li>每件拍品都有<b>拍賣行估價</b>：如果是真品，大概就值這個價；<b>贗品幾乎不值錢</b>；有詛咒的還要倒貼淨化費。</li>
             <li>每件拍品，每位競標者可以問主持人<b>一個問題</b>，答案所有人都聽得到。</li>
-            <li>莫老闆<b>不會說謊</b>，但很會包裝、避重就輕。從細節判斷真假。</li>
+            <li>莫老闆<b>不會說謊</b>，但很會包裝、避重就輕。從細節判斷真假：真的就照估價搶，假的就讓別人去當冤大頭。</li>
             <li>每人整場有一次<b>秘密鑑定</b>，可以偷看真相，但大家會知道你用了。</li>
             <li>接著輪流出價，放棄的人這件就不能再加價。</li>
             <li>全部拍完後，<b>現金＋收藏品真實價值</b>最高的人獲勝。</li>
@@ -158,6 +160,7 @@
     </div>
   </div>
 
-  <script type="module" src="./game.js"></script>
+  <script src="../shared/claude.js?v=3"></script>
+  <script src="./game.js?v=3"></script>
 </body>
 </html>

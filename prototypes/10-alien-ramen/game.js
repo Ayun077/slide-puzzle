@@ -3,7 +3,8 @@
 // - 每位客人最多帶來 1 個新符號，保證一定推理得出來。
 // - 三章：名詞 → 修飾詞（不要／雙倍）→ 由右往左說話的種族。
 // - 端出後逐項回饋（湯底、每種配料對或錯），3 次機會。
-import { makeRng, todaySeed } from '../shared/claude.js';
+(() => {
+const { makeRng, todaySeed } = window.ProtoAI;
 
 const $ = id => document.getElementById(id);
 const canvas = $('alienCanvas');
@@ -414,3 +415,4 @@ window.__ramenCheck = seed => {
     return fresh.length;
   });
 };
+})();

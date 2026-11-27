@@ -2,7 +2,8 @@
 // - 案件由產生器組合：勇者行蹤、當事人、案件類型（屬實／不在場詐保／偽造現場／條款折半／保單範圍／魔物條款）。
 // - 釘選兩條資料「對質」，找出矛盾；蓋章時要選理由，判對又說得出理由才拿全額獎金。
 // - 設定 API 金鑰後，可以用 AI 自由盤問當事人（Claude 扮演、知道真相、會說謊或說溜嘴）。
-import { aiEnabled, askClaude, mountAiSettings, makeRng, escapeHtml } from '../shared/claude.js';
+(() => {
+const { aiEnabled, askClaude, mountAiSettings, makeRng, escapeHtml } = window.ProtoAI;
 
 const $ = id => document.getElementById(id);
 const sceneCanvas = $('sceneCanvas');
@@ -695,3 +696,4 @@ if (new URLSearchParams(location.search).has('debug')) {
 }
 
 initGame();
+})();

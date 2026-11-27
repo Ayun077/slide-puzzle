@@ -1,17 +1,18 @@
-// 原型共用：在瀏覽器裡呼叫 Claude（給 AI 主持人、AI 當事人用）。
+(() => {
+// 原型共用（一般 script，不用 ES 模組，直接雙擊 HTML 檔也能玩）：在瀏覽器裡呼叫 Claude（給 AI 主持人、AI 當事人用）。
 // 金鑰只存在玩家自己的瀏覽器（localStorage），不會寫進任何檔案。
 // 注意：這是本機試玩用的做法；正式上架時要改成經過自己的伺服器轉送，不能把金鑰放在網頁裡。
 
 const STORE_KEY = 'proto.claude.settings';
 const SDK_URL = 'https://esm.sh/@anthropic-ai/sdk';
 
-export const MODELS = [
+const MODELS = [
   { id: 'claude-opus-5-5', label: 'Claude Opus 5.5（預設，最聰明）' },
   { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5（較快）' },
   { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5（最快最便宜）' }
 ];
 
-export function getSettings() {
+function getSettings() {
   try {
     const s = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
     return { apiKey: s.apiKey || '', model: s.model || MODELS[0].id };
@@ -20,12 +21,12 @@ export function getSettings() {
   }
 }
 
-export function saveSettings(s) {
+function saveSettings(s) {
   localStorage.setItem(STORE_KEY, JSON.stringify({ apiKey: s.apiKey || '', model: s.model || MODELS[0].id }));
   client = null;
 }
 
-export function aiEnabled() {
+function aiEnabled() {
   return getSettings().apiKey.trim().length > 0;
 }
 
@@ -50,7 +51,7 @@ async function getClient() {
   return client;
 }
 
-export class AiError extends Error {
+class AiError extends Error {
   constructor(kind, message) {
     super(message);
     this.kind = kind;
@@ -66,7 +67,7 @@ export class AiError extends Error {
  * @param {number} [o.maxTokens]
  * @returns {Promise<string>} 完整回答
  */
-export async function askClaude({ system, messages, onText, maxTokens = 2000 }) {
+async function askClaude({ system, messages, onText, maxTokens = 2000 }) {
   const c = await getClient();
   const { model } = getSettings();
   try {
@@ -95,7 +96,7 @@ export async function askClaude({ system, messages, onText, maxTokens = 2000 }) 
 }
 
 /** 在頁面右下角放一個「⚙ AI 設定」按鈕與設定視窗。onChange 在儲存後呼叫。 */
-export function mountAiSettings(onChange) {
+function mountAiSettings(onChange) {
   const style = document.createElement('style');
   style.textContent = `
   .ai-fab{position:fixed;right:16px;bottom:16px;z-index:50;font:700 13px system-ui,"Microsoft JhengHei",sans-serif;
@@ -160,7 +161,7 @@ export function mountAiSettings(onChange) {
 }
 
 /** 帶種子的亂數（mulberry32），讓同一個種子產生同一局。 */
-export function makeRng(seed) {
+function makeRng(seed) {
   let a = typeof seed === 'number' ? seed >>> 0 : hashString(String(seed));
   const next = () => {
     a = (a + 0x6D2B79F5) >>> 0;
@@ -184,7 +185,7 @@ export function makeRng(seed) {
   };
 }
 
-export function hashString(s) {
+function hashString(s) {
   let h = 2166136261 >>> 0;
   for (let i = 0; i < s.length; i++) {
     h ^= s.charCodeAt(i);
@@ -193,11 +194,17 @@ export function hashString(s) {
   return h;
 }
 
-export function todaySeed() {
+function todaySeed() {
   const d = new Date();
   return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 }
 
-export function escapeHtml(s) {
+function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 }
+
+window.ProtoAI = {
+  MODELS, getSettings, saveSettings, aiEnabled, askClaude, AiError,
+  mountAiSettings, makeRng, hashString, todaySeed, escapeHtml
+};
+})();

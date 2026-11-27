@@ -1,5 +1,6 @@
 // 《黑心古董拍賣會》第二版：AI 主持人＋提問輪＋輪流出價（同裝置 1～4 人，可加電腦富豪）
-import { aiEnabled, askClaude, mountAiSettings, makeRng, escapeHtml } from '../shared/claude.js';
+(() => {
+const { aiEnabled, askClaude, mountAiSettings, makeRng, escapeHtml } = window.ProtoAI;
 
 const $ = id => document.getElementById(id);
 
@@ -27,7 +28,7 @@ function playGavel(freq = 280) {
 const LOT_POOL = [
   {
     id: 'bronze', emoji: '🏺', name: '王朝青銅酒爵', desc: '拍賣行宣稱出土自三千年前的皇家墓室。',
-    start: 300, genuine: true, value: 1000, penalty: 0, looks: 800, curse: '無詛咒，保存良好',
+    start: 300, genuine: true, value: 1000, penalty: 0, looks: 1000, est: [800, 1200], curse: '無詛咒，保存良好',
     facts: [
       { topic: '來源', key: ['來源', '哪裡', '出土', '來歷', '從哪'], text: '它登記在 1932 年考古隊的出土清冊上，編號一路連得起來' },
       { topic: '材質', key: ['材質', '青銅', '金屬', '鏽'], text: '表面是自然長出來的綠鏽，鏽層底下還看得到鑄造時留下的小砂孔' },
@@ -38,7 +39,7 @@ const LOT_POOL = [
   },
   {
     id: 'watch', emoji: '⌚', name: '公爵的鍍金懷錶', desc: '錶蓋刻著神祕家徽，但發條聲有點怪。',
-    start: 250, genuine: false, value: 80, penalty: 0, looks: 700, curse: '現代仿品，裡面塞了鉛塊增重',
+    start: 250, genuine: false, value: 80, penalty: 0, looks: 750, est: [600, 900], curse: '現代仿品，裡面塞了鉛塊增重',
     facts: [
       { topic: '來源', key: ['來源', '哪裡', '來歷', '從哪'], text: '委託人說是祖傳的，但他其實是在跳蚤市場收來的' },
       { topic: '材質', key: ['材質', '金', '鍍', '金屬'], text: '錶殼邊緣磨損的地方，露出底下灰白色的金屬' },
@@ -49,7 +50,7 @@ const LOT_POOL = [
   },
   {
     id: 'globe', emoji: '🔮', name: '哭泣的雪花水晶球', desc: '據說能在滿月夜預知股價……或讓人失眠。',
-    start: 350, genuine: true, value: 1300, penalty: 300, looks: 900, curse: '帶有微弱詛咒，得付 300 G 請人淨化',
+    start: 350, genuine: true, value: 1300, penalty: 300, looks: 1250, est: [1000, 1500], curse: '帶有微弱詛咒，得付 300 G 請人淨化',
     facts: [
       { topic: '來源', key: ['來源', '哪裡', '來歷', '從哪'], text: '它出自一間百年玻璃工坊，底座有工坊的火漆印記' },
       { topic: '材質', key: ['材質', '玻璃', '水晶'], text: '是手工吹製的水晶玻璃，裡面有極細的氣泡' },
@@ -60,7 +61,7 @@ const LOT_POOL = [
   },
   {
     id: 'map', emoji: '🗺️', name: '海盜船長的藏寶圖', desc: '羊皮紙散發著淡淡的咖啡味。',
-    start: 200, genuine: false, value: 40, penalty: 0, looks: 600, curse: '觀光紀念品，背面印著工廠批號',
+    start: 200, genuine: false, value: 40, penalty: 0, looks: 550, est: [400, 700], curse: '觀光紀念品，背面印著工廠批號',
     facts: [
       { topic: '材質', key: ['材質', '紙', '羊皮'], text: '紙張其實是加厚的牛皮紙，用咖啡染出了舊色' },
       { topic: '來源', key: ['來源', '哪裡', '來歷', '從哪'], text: '委託人是在海港小鎮的一間紀念品店附近得到它的' },
@@ -71,7 +72,7 @@ const LOT_POOL = [
   },
   {
     id: 'crown', emoji: '👑', name: '星隕黑曜石皇冠', desc: '散發冷冽光澤，今晚最受矚目的拍品之一。',
-    start: 500, genuine: true, value: 1800, penalty: 0, looks: 1200, curse: '無詛咒，博物館等級',
+    start: 500, genuine: true, value: 1800, penalty: 0, looks: 1850, est: [1500, 2200], curse: '無詛咒，博物館等級',
     facts: [
       { topic: '來源', key: ['來源', '哪裡', '來歷', '從哪'], text: '它在北境王室的財產清單上出現過兩次，最後一次是兩百年前' },
       { topic: '材質', key: ['材質', '石', '黑曜', '寶石'], text: '黑曜石裡夾著隕鐵特有的網狀紋路' },
@@ -82,7 +83,7 @@ const LOT_POOL = [
   },
   {
     id: 'quill', emoji: '🪶', name: '會自動簽名的羽毛筆', desc: '傳說是大文豪的遺物，筆尖還沾著墨水。',
-    start: 300, genuine: false, value: 100, penalty: 300, looks: 800, curse: '塑膠鍍銅仿品，還會亂開支票（-300 G）',
+    start: 300, genuine: false, value: 100, penalty: 300, looks: 850, est: [700, 1000], curse: '塑膠鍍銅仿品，還會亂開支票（-300 G）',
     facts: [
       { topic: '材質', key: ['材質', '羽毛', '筆桿', '銅'], text: '筆桿敲起來聲音很輕很空' },
       { topic: '來源', key: ['來源', '哪裡', '來歷', '從哪', '文豪'], text: '目前沒有任何文獻記載大文豪用過這支筆' },
@@ -93,7 +94,7 @@ const LOT_POOL = [
   },
   {
     id: 'teapot', emoji: '🫖', name: '宮廷御用青花茶壺', desc: '壺底落款工整，據說只燒過三把。',
-    start: 250, genuine: true, value: 850, penalty: 0, looks: 500, curse: '無詛咒，壺蓋是後配的但不影響價值',
+    start: 250, genuine: true, value: 850, penalty: 0, looks: 850, est: [700, 1000], curse: '無詛咒，壺蓋是後配的但不影響價值',
     facts: [
       { topic: '落款', key: ['落款', '底', '款', '字'], text: '壺底落款的筆畫有點歪，是手寫而不是印上去的' },
       { topic: '來源', key: ['來源', '哪裡', '來歷', '從哪'], text: '委託人的曾祖父是宮廷採買，家裡還留著當年的收據' },
@@ -104,7 +105,7 @@ const LOT_POOL = [
   },
   {
     id: 'sword', emoji: '🗡️', name: '屠龍騎士的佩劍', desc: '劍鞘鑲著紅寶石，劍身據說斬過巨龍。',
-    start: 400, genuine: false, value: 150, penalty: 0, looks: 1000, curse: '舞台劇道具，紅寶石是玻璃',
+    start: 400, genuine: false, value: 150, penalty: 0, looks: 1100, est: [900, 1300], curse: '舞台劇道具，紅寶石是玻璃',
     facts: [
       { topic: '材質', key: ['材質', '鋼', '劍身', '金屬'], text: '劍身的刃口沒有開鋒，摸起來是鈍的' },
       { topic: '寶石', key: ['寶石', '紅', '鑲'], text: '紅寶石在燈下透光度非常完美，一個雜質都沒有' },
@@ -115,7 +116,7 @@ const LOT_POOL = [
   },
   {
     id: 'painting', emoji: '🖼️', name: '無名畫家的夜曲油畫', desc: '畫中的月光彷彿會隨觀看角度移動。',
-    start: 200, genuine: true, value: 1100, penalty: 0, looks: 400, curse: '無詛咒，其實是名家早期未署名作品',
+    start: 200, genuine: true, value: 1100, penalty: 0, looks: 450, est: [300, 600], curse: '無詛咒，其實是名家早期未署名作品',
     facts: [
       { topic: '署名', key: ['署名', '簽名', '畫家', '誰畫'], text: '畫上沒有署名，但畫布背面有一枚模糊的工作室火漆章' },
       { topic: '材質', key: ['材質', '畫布', '顏料', '油彩'], text: '顏料層有細密的龜裂，是放了很多年才會出現的' },
@@ -126,7 +127,7 @@ const LOT_POOL = [
   },
   {
     id: 'egg', emoji: '🥚', name: '翡翠鳳凰蛋', desc: '傳說孵得出鳳凰的玉石蛋，摸起來微溫。',
-    start: 300, genuine: false, value: 60, penalty: 0, looks: 900, curse: '染色樹脂，裡面藏了暖暖包',
+    start: 300, genuine: false, value: 60, penalty: 0, looks: 950, est: [800, 1100], curse: '染色樹脂，裡面藏了暖暖包',
     facts: [
       { topic: '材質', key: ['材質', '翡翠', '玉', '石'], text: '敲起來聲音偏悶，不像玉石那樣清脆' },
       { topic: '溫度', key: ['溫', '熱', '暖', '鳳凰', '孵'], text: '它的溫度大概六個小時後就會慢慢退掉' },
@@ -182,6 +183,7 @@ function hostSystem(lot) {
 外觀說明：${lot.desc}
 真偽：${lot.genuine ? '真品' : '贗品'}
 真實價值：約 ${lot.value} G
+公開的拍賣行估價（大家都看得到，是「如果是真品」的行情）：${lot.est[0]}～${lot.est[1]} G
 隱藏狀況：${lot.curse}
 你可以透露的事實：
 ${facts}
@@ -209,7 +211,7 @@ function offlineAnswer(lot, question, used) {
 }
 
 function offlineIntro(lot) {
-  return `${lot.emoji}【${lot.name}】登場！${lot.desc} 起標價 ${lot.start} G，在出價之前，每位貴賓可以問我一個問題！`;
+  return `${lot.emoji}【${lot.name}】登場！${lot.desc} 拍賣行估價 ${fmt(lot.est[0])}～${fmt(lot.est[1])} G（如果是真品），起標價 ${lot.start} G。在出價之前，每位貴賓可以問我一個問題！`;
 }
 
 function setHost(text, thinking = false) {
@@ -288,10 +290,13 @@ function renderLotHeader() {
   $('lotEmoji').textContent = L.emoji;
   $('lotName').textContent = L.name;
   $('lotDesc').textContent = L.desc;
+  $('lotEst').innerHTML = `📒 拍賣行估價（<b>如果是真品</b>）：<b>${fmt(L.est[0])}～${fmt(L.est[1])} G</b>　・　贗品通常只值零頭`;
   $('curBid').textContent = S.holder ? `${S.bid} G` : `起標 ${L.start} G`;
   $('curHolder').textContent = holderName();
   $('hostMode').textContent = aiEnabled() ? '（AI 主持）' : '（離線主持）';
 }
+
+function fmt(n) { return n.toLocaleString('en-US'); }
 
 function setPhase(text) { $('phaseText').textContent = text; }
 
@@ -450,7 +455,8 @@ function nextBid() {
 function bidOptions() {
   const L = lot();
   if (!S.holder) return [L.start, L.start + 200, L.start + 500];
-  return [S.bid + 100, S.bid + 300, S.bid + 600];
+  const step = Math.max(50, Math.round(L.est[0] / 1000) * 50);
+  return [S.bid + step, S.bid + step * 3, S.bid + step * 6];
 }
 
 function showBidControls(p) {
@@ -512,7 +518,7 @@ function settleLot() {
   const net = L.value - L.penalty;
   let body = `<div class="reveal-row">
     ${L.emoji}【${escapeHtml(L.name)}】是 <b class="${L.genuine ? 'good' : 'bad'}">${L.genuine ? '真品' : '贗品'}</b>！<br>
-    真實價值 ${L.value} G${L.penalty ? `，但${escapeHtml(L.curse)}` : `（${escapeHtml(L.curse)}）`}<br>`;
+    拍賣行估價 ${fmt(L.est[0])}～${fmt(L.est[1])} G，真實價值 <b>${fmt(L.value)} G</b>${L.penalty ? `，但${escapeHtml(L.curse)}` : `（${escapeHtml(L.curse)}）`}<br>`;
   if (S.holder) {
     const w = S.players.find(p => p.id === S.holder);
     w.cash -= S.bid;
@@ -624,3 +630,4 @@ $('modalRestartBtn').addEventListener('click', openSetup);
 
 mountAiSettings(() => { renderSetup(); if (S) renderLotHeader(); });
 renderSetup();
+})();
