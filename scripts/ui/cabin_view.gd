@@ -3697,7 +3697,7 @@ func _owl_totem(base: Vector2, s: float) -> void:
 		draw_line(base + Vector2(-s * 0.3, -s * (0.35 + k * 0.3)), base + Vector2(s * 0.3, -s * (0.35 + k * 0.3)), WOOD_D, 2.0)
 
 
-## 通行證付費線第 10 級的傳說家具（2026-11-25）：極光瓶、月亮風鈴、許願井、狐狸石像、小風車
+## 通行證付費線第 15 級的傳說家具（2026-11-25）：極光瓶、月亮風鈴、許願井、狐狸石像、小風車
 ## base 是底部中間（月亮風鈴是掛點）；s 大約是高度的一半
 func _aurora_jar(base: Vector2, s: float) -> void:
 	_glow(base + Vector2(0, -s * 0.8), s * 1.2, Color("#8ef0c8"))

@@ -109,7 +109,7 @@ func show() -> void:
 			if Products.can_buy(st, "no_ads"):
 				_list.add_child(_wide_card("no_ads", tr("拿掉關卡之間的插頁廣告；想要獎勵時仍可自己選擇看廣告"), "noads"))
 			if Products.can_buy(st, "pass"):
-				_list.add_child(_wide_card("pass", tr("兩週一期，多一條獎勵線：更多金幣、道具，第 9 級送當季相框、第 10 級送傳說家具"), "star"))
+				_list.add_child(_wide_card("pass", tr("兩週一期，多一條獎勵線：更多金幣、道具，第 14 級送當季相框、第 15 級送傳說家具"), "star"))
 			# 2026-11-26：限定套組（寵物金幣買不到）、開發者贊助包
 			var limited := []
 			for id in ["bundle_snowfox", "bundle_sakura"]:
@@ -498,7 +498,7 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 				hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				v.add_child(hl)
 	if Products.reward_only(id) and not owned:
-		var how := tr("季節通行證付費線第 9 級獎勵")
+		var how := tr("季節通行證付費線第 14 級獎勵")
 		if p.has("iap"):
 			how = tr("限定：只有「%s」才有，金幣買不到") % tr(String(Products.find(String(p["iap"]))["name"]))
 		elif kind == "record":

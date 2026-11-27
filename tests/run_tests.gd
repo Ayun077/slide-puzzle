@@ -1064,7 +1064,7 @@ func _test_seasons_pass() -> void:
 	var d := "2026-11-23"
 	SP.ensure(s, d)
 	check(SP.level(s) == 0 and not SP.can_claim(s, d, "free", 0), "一開始 0 級，不能領")
-	check(SP.XP_PER_TIER == 60, "兩週一期：每級 60 經驗")
+	check(SP.XP_PER_TIER == 50 and SP.TIERS == 15 and SP.FREE.size() == 15 and SP.PAID.size() == 15, "通行證 15 級、每級 50 經驗，兩條線都有 15 個獎勵")
 	SP.add_xp(s, d, SP.XP_PER_TIER * 2 + 10)
 	check(SP.level(s) == 2, "兩級多一點經驗 = 2 級")
 	var g0 := s.gold()
@@ -1073,14 +1073,14 @@ func _test_seasons_pass() -> void:
 	check(not SP.can_claim(s, d, "paid", 0), "沒買通行證不能領付費線")
 	check(P_grant(s, "pass") and SP.can_claim(s, d, "paid", 0), "買了通行證可以領付費線")
 	SP.add_xp(s, d, 99999)
-	check(SP.level(s) == SP.TIERS, "經驗有上限，最多 10 級")
+	check(SP.level(s) == SP.TIERS, "經驗有上限，最多 15 級")
 	var r := SP.claim(s, d, "paid", SP.TIERS - 2)
-	check(String(r.get("frame", "")) == "frame_autumn" and preload("res://scripts/core/products.gd").owns(s, "frame_autumn"), "秋季付費線第 9 級送楓葉框")
+	check(String(r.get("frame", "")) == "frame_autumn" and preload("res://scripts/core/products.gd").owns(s, "frame_autumn"), "秋季付費線第 14 級送楓葉框")
 	var leg := SP.legend_of(d)
-	check(leg == "pass_fox_statue" and not s.owns(leg), "第 23 期（11/23～12/6）第 10 級是狐狸石像")
+	check(leg == "pass_fox_statue" and not s.owns(leg), "第 23 期（11/23～12/6）第 15 級是狐狸石像")
 	var g1 := s.gold()
 	r = SP.claim(s, d, "paid", SP.TIERS - 1)
-	check(String(r.get("furniture", "")) == leg and s.owns(leg) and s.gold() == g1, "付費線第 10 級送傳說家具，擺進小木屋")
+	check(String(r.get("furniture", "")) == leg and s.owns(leg) and s.gold() == g1, "付費線第 15 級送傳說家具，擺進小木屋")
 	const CI1 = preload("res://scripts/core/cabin_items.gd")
 	var seen := {}
 	for k in CI1.PASS_REWARDS.size():

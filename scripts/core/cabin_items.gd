@@ -53,7 +53,7 @@ const ITEMS := [
 	{"id": "exp_mushroom_lamp", "name": "螢光蘑菇燈", "price": 0, "area": "in", "exp": true},
 	{"id": "exp_star_hourglass", "name": "星砂沙漏", "price": 0, "area": "in", "exp": true},
 	{"id": "exp_owl_totem", "name": "貓頭鷹圖騰", "price": 0, "area": "out", "exp": true},
-	# 通行證付費線第 10 級的傳說家具（pass = true，2026-11-25）：每一期輪流送其中一件
+	# 通行證付費線第 15 級的傳說家具（pass = true，2026-11-25）：每一期輪流送其中一件
 	{"id": "pass_aurora_jar", "name": "極光瓶", "price": 0, "area": "in", "pass": true},
 	{"id": "pass_wishing_well", "name": "許願井", "price": 0, "area": "out", "pass": true},
 	{"id": "pass_moon_chime", "name": "月亮風鈴", "price": 0, "area": "in", "pass": true},
@@ -68,7 +68,7 @@ const ITEMS := [
 
 ## 森林探險登頂的傳說家具（依序給）
 const EXP_REWARDS := ["exp_mushroom_lamp", "exp_star_hourglass", "exp_owl_totem"]
-## 通行證付費線第 10 級：第 n 期送 PASS_REWARDS[n % 5]（SeasonPass.reward 決定）
+## 通行證付費線第 15 級：第 n 期送 PASS_REWARDS[n % 5]（SeasonPass.reward 決定）
 const PASS_REWARDS := ["pass_aurora_jar", "pass_wishing_well", "pass_moon_chime", "pass_fox_statue", "pass_windmill"]
 
 ## 2026-11-23：橘貓室友、柴犬鄰居從商店移除，改成兌換碼的寵物（會走動）；舊存檔買過的自動換成寵物

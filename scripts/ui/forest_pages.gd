@@ -439,7 +439,7 @@ func show_pass() -> void:
 	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	m._content.add_child(how)
 	if not bool(p["premium"]) and Release.IAP:
-		var buy := Ui.button(tr("開通付費線　%s（第 10 級送傳說家具）") % Iap.price_label("pass"), Vector2(0, 76), Ui.ACCENT)
+		var buy := Ui.button(tr("開通付費線　%s（第 15 級送傳說家具）") % Iap.price_label("pass"), Vector2(0, 76), Ui.ACCENT)
 		buy.add_theme_font_size_override("font_size", 22)
 		Ui.fit_button(buy)
 		buy.pressed.connect(_buy_pass)
@@ -518,7 +518,7 @@ func _pass_pixel(p: Dictionary, lvl: int, xp: int, season_nm: String) -> void:
 	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	m._content.add_child(how)
 	if not bool(p["premium"]) and Release.IAP:
-		var buy := Ui.button(tr("開通付費線　%s（第 10 級送傳說家具）") % Iap.price_label("pass"), Vector2(0, 76), Ui.ACCENT)
+		var buy := Ui.button(tr("開通付費線　%s（第 15 級送傳說家具）") % Iap.price_label("pass"), Vector2(0, 76), Ui.ACCENT)
 		buy.add_theme_font_size_override("font_size", 22)
 		Ui.fit_button(buy)  # 英文、西文的價格說明比較長，不要把整頁撐寬
 		buy.pressed.connect(_buy_pass)
