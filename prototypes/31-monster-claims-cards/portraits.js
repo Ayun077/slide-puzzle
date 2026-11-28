@@ -116,9 +116,67 @@ const P = {
   tour: c => head(skin, 56, 24) + `<path d="M22 96 q28 -22 56 0" fill="${c}" ${S}/><path d="M18 40 h64 M30 40 Q30 22 50 22 Q70 22 70 40" fill="#f5e08a" ${S}/>` + eyes(56, 10, 'happy') + mouth(68) + `<path d="M84 96 V44" ${S}/><path d="M84 44 l-20 6 l20 6 z" fill="#e2556b" ${S}/>`
 };
 
-return function portrait(key, color) {
+// ---------- 畫風 ----------
+// line：粗描邊（第一版）；clay：黏土／軟膠立體感；paper：剪紙疊層；paint：水彩手繪
+const DEFS = {
+  clay: `<filter id="fx-clay" x="-20%" y="-20%" width="140%" height="140%">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="3.2" result="blur"/>
+    <feDiffuseLighting in="blur" surfaceScale="5" diffuseConstant="1.15" lighting-color="#fff" result="dif"><feDistantLight azimuth="235" elevation="50"/></feDiffuseLighting>
+    <feComposite in="SourceGraphic" in2="dif" operator="arithmetic" k1="1.05" k2="0" k3="0" k4="0" result="lit"/>
+    <feSpecularLighting in="blur" surfaceScale="5" specularConstant=".55" specularExponent="22" lighting-color="#fff" result="spec"><fePointLight x="28" y="8" z="70"/></feSpecularLighting>
+    <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn"/>
+    <feComposite in="lit" in2="specIn" operator="arithmetic" k2="1" k3="1"/>
+  </filter>
+  <filter id="fx-drop" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#2b2118" flood-opacity=".35"/></filter>`,
+  paper: `<filter id="fx-paper" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0.6" dy="1.6" stdDeviation="0.9" flood-color="#2b2118" flood-opacity=".45"/></filter>
+  <filter id="fx-grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  .35 0 0 0 0" result="g0"/><feColorMatrix in="g0" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="g"/><feComposite in="g" in2="SourceAlpha" operator="in" result="gi"/><feFlood flood-color="#2b2118" flood-opacity=".18"/><feComposite in2="n" operator="in" result="dark"/><feComposite in="dark" in2="SourceAlpha" operator="in" result="darkIn"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="darkIn"/></feMerge></filter>`,
+  paint: `<filter id="fx-paint" x="-20%" y="-20%" width="140%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="3" seed="7" result="w"/>
+    <feDisplacementMap in="SourceGraphic" in2="w" scale="3.5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feGaussianBlur in="d" stdDeviation=".6" result="soft0"/><feComponentTransfer in="soft0" result="soft"><feFuncA type="linear" slope=".92"/></feComponentTransfer>
+    <feMorphology in="SourceAlpha" operator="erode" radius="1.4" result="er"/>
+    <feComposite in="SourceAlpha" in2="er" operator="out" result="edge"/>
+    <feDisplacementMap in="edge" in2="w" scale="3.5" xChannelSelector="R" yChannelSelector="G" result="edgeD"/>
+    <feFlood flood-color="#2b2118" flood-opacity=".38"/><feComposite in2="edgeD" operator="in" result="edgeC"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="2" result="p"/><feColorMatrix in="p" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -1.2 .55" result="pw"/>
+    <feComposite in="pw" in2="soft" operator="in" result="tex"/>
+    <feMerge><feMergeNode in="soft"/><feMergeNode in="tex"/><feMergeNode in="edgeC"/></feMerge>
+  </filter>`
+};
+
+// 把粗描邊拿掉：有填色的形狀改用該畫風的濾鏡；眼白留細線；線條（嘴巴、眉毛）保留但變細
+function restyle(svg, style) {
+  return svg.replace(/<(path|circle|ellipse|rect)\b([^>]*?)\/>/g, (m, tag, attrs) => {
+    const fill = (attrs.match(/fill="([^"]*)"/) || [])[1];
+    const strokeAttr = /stroke="#2b2118" stroke-width="3"/;
+    if (!fill || fill === 'none') {
+      return `<${tag}${attrs.replace(strokeAttr, 'stroke="#2b2118" stroke-width="2.4"')}/>`;
+    }
+    if (fill === '#fff') {
+      return `<${tag}${attrs.replace(strokeAttr, 'stroke="rgba(43,33,24,.45)" stroke-width="1.2"')}/>`;
+    }
+    if (fill === INK) return m;
+    const f = style === 'clay' ? 'fx-clay' : style === 'paper' ? 'fx-paper' : null;
+    const a = attrs.replace(strokeAttr, '');
+    return `<${tag}${a}${f ? ` filter="url(#${f})"` : ''}/>`;
+  });
+}
+
+let style = 'line';
+function portrait(key, color, st = style) {
   const draw = P[key];
   if (!draw) return null;
-  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${draw(color)}</svg>`;
-};
+  let body = draw(color);
+  let wrap = body;
+  if (st !== 'line') {
+    body = restyle(body, st);
+    if (st === 'clay') wrap = `<g filter="url(#fx-drop)">${body}</g>`;
+    else if (st === 'paper') wrap = `<g filter="url(#fx-grain)">${body}</g>`;
+    else wrap = `<g filter="url(#fx-paint)">${body}</g>`;
+  }
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>${DEFS[st] || ''}</defs>${wrap}</svg>`;
+}
+portrait.setStyle = st => { style = st; };
+portrait.styles = ['line', 'clay', 'paper', 'paint'];
+return portrait;
 })();
