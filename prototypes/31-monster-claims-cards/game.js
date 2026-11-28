@@ -186,8 +186,12 @@ function showCard() {
   if (!item) { endDay(); return; }
   const card = cardOf(item);
   const w = WHO[card.whoKey];
-  $('cardAvatar').textContent = w.glyph;
-  $('cardAvatar').style.background = w.color;
+  const svg = window.DESK_PORTRAIT && window.DESK_PORTRAIT(card.whoKey, w.color);
+  if (svg) { $('cardAvatar').innerHTML = svg; $('cardAvatar').style.background = ''; }
+  else { $('cardAvatar').textContent = w.glyph; $('cardAvatar').style.background = w.color; }
+  state.formNo = (state.formNo || 0) + 1;
+  $('formNo').textContent = `No.${String(state.formNo).padStart(4, '0')}`;
+  $('stamp').className = 'stamp';
   $('cardWho').textContent = w.name;
   $('cardText').textContent = card.text;
   const left = effective(card, 'left');
@@ -196,10 +200,12 @@ function showCard() {
   $('rightBtn').textContent = `${right.label} →`;
   $('clauseBadge').classList.toggle('hidden', !right.viaClause);
   $('clauseBadge').textContent = right.viaClause ? `📘 本週條款適用：${CLAUSES[card.clause.key].name}` : '';
-  $('kindTag').textContent = item.kind === 'raid' ? '⚔️ 突襲理賠' : item.kind === 'finale' ? '🏰 決戰' : item.arc.pool === 'event' ? '📰 魔界大小事' : '📋 理賠申請';
+  const kind = item.kind === 'arc' ? item.arc.pool : item.kind;
+  $('kindTag').textContent = { raid: '⚔️ 突襲理賠', finale: '🏰 決戰', event: '📰 魔界大小事', claim: '📋 理賠申請' }[kind];
+  $('kindTag').className = `kind-tag ${kind}`;
   $('leftBtn').disabled = false;
   $('rightBtn').disabled = false;
-  $('card').className = 'card';
+  $('card').className = 'card enter';
   state.busy = false;
   renderTop();
 }
@@ -211,13 +217,14 @@ function choose(side) {
   state.busy = true;
   $('leftBtn').disabled = true;
   $('rightBtn').disabled = true;
-  $('card').className = `card ${side === 'left' ? 'out-left' : 'out-right'}`;
   showHint(null);
+  const card = cardOf(item);
+  const opt = effective(card, side);
+  stampCard(opt);
+  setTimeout(() => { $('card').className = `card ${side === 'left' ? 'out-left' : 'out-right'}`; }, 380);
 
   if (item.kind === 'finale') { finale(side); return; }
 
-  const card = cardOf(item);
-  const opt = effective(card, side);
   changeMeters(opt.fx || {});
   if (opt.set) state.flags[opt.set] = true;
   let after = opt.after || '';
@@ -240,7 +247,22 @@ function choose(side) {
   playTone(down ? 330 : 560, 0.12);
   state.queue.shift();
   if (checkLose()) return;
-  setTimeout(showCard, 650);
+  setTimeout(showCard, 750);
+}
+
+// 依選項內容蓋不同的章：依條款（藍）、駁回（紅）、核准（綠）、其他（棕）
+function stampCard(opt) {
+  const label = opt.label || '';
+  let text = '已辦', cls = 'neutral';
+  if (opt.viaClause) { text = '依條款'; cls = 'clause'; }
+  else if (/駁回|拒|不行|不賠|退掉/.test(label)) { text = '駁回'; cls = ''; }
+  else if (/理賠|賠|付錢|錄用|照收|合作|背書|出$/.test(label)) { text = '核准'; cls = 'ok'; }
+  const st = $('stamp');
+  st.textContent = text;
+  st.className = `stamp ${cls}`;
+  void st.offsetWidth;
+  st.classList.add('show');
+  playTone(cls === '' ? 180 : 240, 0.08, 'square', 0.06);
 }
 
 // ---------- 量表 ----------
