@@ -1,10 +1,17 @@
-// 《魔物保險公司：理賠窗口》第二版（三週主線）
+// 《魔物保險公司：理賠窗口》第二版（三週主線＋魔界大小事）
 // - 三條量表互相牽動：投保魔物決定每天的保費收入，勇者出動量決定每天多幾件突襲理賠。
 // - 每位魔物有自己的故事線，選擇會決定下一張卡；每局隨機抽出不同的故事線。
 // - 條款要「被鑽漏洞」才學得到，每週一挑一條啟用。
 // - 魔王每週給一個指令；第三週週五勇者打到魔王城，依你的經營結果進入不同結局，結局會收進圖鑑。
 (() => {
-const { WHO, CLAUSES, ARCS, RAIDS, DIRECTIVES, ENDINGS } = window.DESK_DATA;
+const DATA = window.DESK_DATA;
+const EV = window.DESK_EVENTS || { WHO: {}, EVENTS: [], ENDINGS: {} };
+const { CLAUSES, RAIDS, DIRECTIVES } = DATA;
+const WHO = { ...DATA.WHO, ...EV.WHO };
+// 每天抽 1 條保險故事線＋1 條魔界大小事
+const ARCS = [...DATA.ARCS.map(a => ({ ...a, pool: 'claim' })), ...EV.EVENTS.map(a => ({ ...a, pool: 'event' }))];
+const { fired_g, fired_c, fired_t, ...restEndings } = DATA.ENDINGS;
+const ENDINGS = { fired_g, fired_c, fired_t, ...EV.ENDINGS, ...restEndings };
 const { makeRng } = window.ProtoAI;
 const $ = id => document.getElementById(id);
 
@@ -24,12 +31,11 @@ function playTone(freq, dur = 0.1, type = 'triangle', vol = 0.08) {
 
 const DAY_NAMES = ['週一', '週二', '週三', '週四', '週五'];
 const WEEKS = 3;
-const ARCS_PER_DAY = 2;
 const START = { g: 6, c: 6, t: 3 };
 const SAVE_KEY = 'monsterDesk.endings';
 
 function income(c) { return c >= 8 ? 2 : c >= 4 ? 1 : 0; }
-function raidCount(t) { return t >= 7 ? 2 : t >= 4 ? 1 : 0; }
+function raidCount(t) { return t >= 8 ? 2 : t >= 5 ? 1 : 0; }
 
 // ---------- 狀態 ----------
 let state = null;
@@ -93,14 +99,24 @@ function renderClausePicker() {
 function startDay() {
   const di = dayIndex();
   const q = [];
-  // 故事線：優先接續進行中的，不夠再開新的
+  // 每個池子各抽 1 條：優先接續進行中的，不夠再開新的；某個池子沒得抽就由另一個補
   const ready = ARCS.filter(a => !state.arcs[a.id].done && state.arcs[a.id].nextDay <= di);
-  let ongoing = ready.filter(a => state.arcs[a.id].started);
-  let fresh = ready.filter(a => !state.arcs[a.id].started);
-  if (di === 0) fresh = fresh.filter(a => a.id === 'mimic' || a.id === 'slime');
-  ongoing = state.rng.shuffle(ongoing);
-  fresh = state.rng.shuffle(fresh);
-  [...ongoing, ...fresh].slice(0, ARCS_PER_DAY).forEach(a => q.push({ kind: 'arc', arc: a }));
+  const ordered = pool => {
+    let list = ready.filter(a => a.pool === pool);
+    if (di === 0 && pool === 'claim') list = list.filter(a => a.id === 'mimic' || a.id === 'slime');
+    if (di === 0 && pool === 'event') list = list.filter(a => a.id === 'intern' || a.id === 'cat');
+    const ongoing = state.rng.shuffle(list.filter(a => state.arcs[a.id].started));
+    const fresh = state.rng.shuffle(list.filter(a => !state.arcs[a.id].started));
+    return [...ongoing, ...fresh];
+  };
+  const claims = ordered('claim');
+  const events = ordered('event');
+  const picks = [];
+  if (claims.length) picks.push(claims.shift());
+  if (events.length) picks.push(events.shift());
+  const spare = [...claims, ...events];
+  while (picks.length < 2 && spare.length) picks.push(spare.shift());
+  picks.forEach(a => q.push({ kind: 'arc', arc: a }));
   // 突襲理賠
   for (let i = 0; i < raidCount(state.m.t); i++) {
     if (!state.raidBag.length) state.raidBag = state.rng.shuffle(RAIDS);
@@ -132,8 +148,8 @@ function endWeek() {
     : '<p class="bad">❌ 上週的魔王指令沒達成。魔王扣了你的薪水，預算 -1。</p>';
   if (checkLose()) return;
   if (state.week < WEEKS) {
-    changeMeters({ t: 2 });
-    note += '<p>⚔️ 勇者們升級了，出動量 +2。</p>';
+    changeMeters({ t: 3 });
+    note += '<p>⚔️ 勇者們升級了，出動量 +3。</p>';
     if (checkLose()) return;
   }
   state.lastWeekNote = note;
@@ -180,7 +196,7 @@ function showCard() {
   $('rightBtn').textContent = `${right.label} →`;
   $('clauseBadge').classList.toggle('hidden', !right.viaClause);
   $('clauseBadge').textContent = right.viaClause ? `📘 本週條款適用：${CLAUSES[card.clause.key].name}` : '';
-  $('kindTag').textContent = item.kind === 'raid' ? '⚔️ 突襲理賠' : item.kind === 'finale' ? '🏰 決戰' : '';
+  $('kindTag').textContent = item.kind === 'raid' ? '⚔️ 突襲理賠' : item.kind === 'finale' ? '🏰 決戰' : item.arc.pool === 'event' ? '📰 魔界大小事' : '📋 理賠申請';
   $('leftBtn').disabled = false;
   $('rightBtn').disabled = false;
   $('card').className = 'card';
@@ -252,7 +268,7 @@ function renderMeters(changed = {}) {
   $('e-g').textContent = '歸零就被開除';
   $('e-c').textContent = inc >= 2 ? '每天保費 +2' : inc === 1 ? '每天保費 +1（8 位以上 +2）' : '每天保費 0（客戶太少，4 位以上才有收入）';
   const rc = raidCount(state.m.t);
-  $('e-t').textContent = rc ? `每天多 ${rc} 件突襲理賠・滿 10 會打進公司` : '勇者很安分（4 以上開始突襲）';
+  $('e-t').textContent = rc ? `每天多 ${rc} 件突襲理賠・滿 10 會打進公司` : '勇者很安分（5 以上開始突襲）';
   setTimeout(() => document.querySelectorAll('.meter').forEach(m => m.classList.remove('flash-up', 'flash-down')), 700);
 }
 
@@ -291,6 +307,8 @@ function finale(side) {
   let kind;
   if (state.flags.heroClient) kind = 'client';
   else if (t <= 2) kind = 'peace';
+  else if (state.flags.isekaiHired && side === 'right') kind = 'isekai';
+  else if (state.flags.kingRetire && side === 'left') kind = 'retire';
   else if (state.flags.ghostSpy && t <= 5) kind = 'sleepy';
   else if (side === 'left') kind = c >= 7 ? 'shield' : state.flags.dragonAlly ? 'dragon' : 'flee';
   else kind = g >= 6 ? 'payout' : 'broke';
