@@ -7,6 +7,7 @@ const BG := {
 	"workshop": "#f1e2cc", "town": "#e6efe0",
 	"food": "#fde3e8", "animal": "#fdf0d8", "life": "#e8f2fb", "travel": "#e3f0fa",
 	"forest": "#e3f1d9", "sea": "#dcf1f7", "lake": "#dbeef6", "mountain": "#ebedf2", "pier": "#f3e6d6",
+	"garden": "#eef6dc", "night": "#d9dcf0", "castle": "#efe6f2",
 }
 
 
@@ -109,6 +110,21 @@ static func draw(ci: CanvasItem, series: String, r: Rect2, k: int) -> void:
 			_anchor(ci, side, 16)
 			for j in 3:
 				ci.draw_circle(other + Vector2(-12 + j * 12, 30), 3, Color("#c9a36a"), true, -1.0, false)
+		"garden":  # 花園：小花
+			for j in 3:
+				var p := side + Vector2(-16 + j * 16, 30 - (j % 2) * 8)
+				ci.draw_circle(p, 6, Color("#f4a0a8") if j != 1 else Color("#f5c84c"), true, -1.0, false)
+				ci.draw_circle(p, 2.5, Color("#fff6d0"), true, -1.0, false)
+			_cloud(ci, other, 10)
+		"night":  # 夜空：星星
+			for j in 4:
+				ci.draw_circle(side + Vector2(-18 + j * 12, 20 + (j % 2) * 14), 2.5, Color("#f5c84c"), true, -1.0, false)
+			ci.draw_circle(other, 12, Color("#fbe9a0"), true, -1.0, false)
+		"castle":  # 城堡：旗子
+			for j in 2:
+				var p := side + Vector2(-12 + j * 24, 40)
+				ci.draw_line(p, p + Vector2(0, -34), Color("#8a7a9a"), 2, false)
+				AADraw.poly(ci, PackedVector2Array([p + Vector2(0, -34), p + Vector2(14, -29), p + Vector2(0, -24)]), Color("#c0563f") if j == 0 else Color("#6a5ad9"))
 
 
 static func _strawberry(ci: CanvasItem, c: Vector2, s: float) -> void:
@@ -459,3 +475,17 @@ static func _draw_pixel(ci: CanvasItem, series: String, r: Rect2, k: int) -> voi
 			_spr(ci, "anchor", side)
 			for j in 3:
 				_dot(ci, other + Vector2(-15 + j * 12, 27), U * 2, U * 2, Color("#c9a36a"))
+		"garden":
+			for j in 4:
+				_spr(ci, "grass", side + Vector2(-15 + j * 10, 26 + (j % 2) * 4))
+			_spr(ci, "strawberry", other + Vector2(0, 20))
+		"night":
+			_spr(ci, "star", side + Vector2(0, 18))
+			_spr(ci, "star", other + Vector2(0, 30), 2)
+			for j in 4:
+				_dot(ci, r.position + Vector2(w * (0.2 + j * 0.2), 10 + (j % 2) * r.size.y * 0.6), U, U, Color("#f5c84c"))
+		"castle":
+			for j in 4:
+				_dot(ci, Vector2(r.position.x, r.position.y + r.size.y * j / 4.0), w, U, Color("#e0d2e6"))
+			_spr(ci, "heart", side)
+			_spr(ci, "star", other + Vector2(0, 24), 2)

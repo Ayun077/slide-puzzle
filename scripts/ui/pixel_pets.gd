@@ -230,6 +230,16 @@ const KINDS := {
 		"marks": [5, ["P.................", "PP................", ".PP..............."]]},  # 尾巴尖冰藍色
 	"sakurabunny": {"rows": RABBIT, "pal": {"B": "#f9cddb", "b": "#eaa6bf", "L": "#fff4f8", "P": "#f27a9e", "F": "#ffffff", "Y": "#f5c84c"}, "hop": true,
 		"marks": [3, ["..........F...", ".........FYF.."]]},  # 頭頂別一朵小花
+	# 2026-11-29 第 8～10 章頭目（同一隻動物換顏色；base = 用哪一種的動畫）
+	"cat_black": {"rows": CAT, "step": CAT_STEP, "pal": {"B": "#3d3a44", "b": "#2a2830", "L": "#5a5664", "P": "#f29a9a", "E": "#f2d24e"}},
+	"tiger_white": {"rows": CAT, "step": CAT_STEP, "pal": {"B": "#f4f1ea", "b": "#d6d0c4", "L": "#ffffff", "P": "#f29a9a", "M": "#3a3a44"},
+		"marks": [0, ["..........BB...BB.", "", "M.................", "BM.........M.M.M..", "", "", ".M..M..M..M.......", "....M..M..M.......", ".....M..M..M......"]]},
+	"sheep_pink": {"base": "bluesheep", "rows": SHEEP, "step": SHEEP_STEP, "pal": {"U": "#f9c7d8", "u": "#ee9fbb", "V": "#fde6ee", "F": "#fdeef3", "f": "#f2c6d6",
+		"E": "#3c2a5a", "e": "#6a5ad9", "W": "#ffffff", "P": "#f27a9e", "d": "#8a4f6a", "k": "#d090aa",
+		"H": "#3b4a9a", "h": "#262f66", "G": "#f2c14e", "g": "#c8902a", "R": "#5a6ad9", "K": "#6a3f58"}},
+	"owl_gold": {"base": "owl", "rows": OWL, "pal": {"B": "#d9a53a", "Y": "#fbeab0", "y": "#e0c070"}},
+	"fox_sand": {"rows": FOX, "step": FOX_STEP, "pal": {"B": "#e6c48a", "b": "#c9a467", "L": "#fff8ea", "P": "#f29a9a"}},
+	"gorilla_gold": {"base": "gorilla", "rows": GORILLA, "pal": {"M": "#8a6a3a", "m": "#5a4424", "Q": "#e8d2a0"}},
 }
 
 ## 小屋畫面設定的像素大小（跟背景同一個格子）；0 = 用呼叫時給的大小
@@ -249,7 +259,7 @@ static func _frame(kind: String, step: bool, alt: bool) -> Array:
 		return _cache[key]
 	var spec: Dictionary = KINDS[kind]
 	var src: Array = spec["rows"]
-	if kind == "gorilla" and alt:
+	if String(spec.get("base", kind)) == "gorilla" and alt:
 		src = GORILLA_UP
 	var rows: Array = src.duplicate()
 	if step and spec.has("step"):
@@ -317,10 +327,11 @@ static func draw(ci: CanvasItem, kind: String, c: Vector2, px: float, t: float, 
 		px = force_px
 	c = (c / px).round() * px  # 對齊像素格子
 	var spec: Dictionary = KINDS[kind]
+	var base := String(spec.get("base", kind))
 	var step := moving and fmod(t * 8.0, TAU) < PI
 	var alt := false
 	var bob := 0
-	match kind:
+	match base:
 		"gorilla":
 			alt = int(t * 2.6) % 2 == 1
 			face = 1.0 if sin(t * 1.3) >= 0.0 else -1.0
@@ -339,12 +350,12 @@ static func draw(ci: CanvasItem, kind: String, c: Vector2, px: float, t: float, 
 	var sp: Dictionary = spec["pal"]
 	for k in sp:
 		pal[k] = Color(String(sp[k]))
-	if kind == "owl":
+	if base == "owl":
 		if glow:
 			pal["E"] = Color("#ffe066")
 		elif fmod(t, 3.7) < 0.12:
 			pal["E"] = pal["B"]  # 眨眼
-	elif kind == "bluesheep":
+	elif base == "bluesheep":
 		if fmod(t + 1.3, 4.1) < 0.14:
 			for k in ["E", "W", "e"]:
 				pal[k] = pal["F"]  # 眨眼

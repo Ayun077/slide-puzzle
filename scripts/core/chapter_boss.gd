@@ -23,7 +23,9 @@ const ABoard = preload("res://scripts/proto_a/a_board.gd")
 const EVERY := 10
 const BONUS_GOLD := 200
 const MINI_BONUS_GOLD := 80
-const ATTACK_SEC := [10, 9, 8, 6, 5, 4, 3]  # 第 1～7 章（小頭目跟同一章的章末頭目）幾秒內沒點下一塊就攻擊
+## 第 1～10 章（小頭目跟同一章的章末頭目）幾秒內沒點下一塊就攻擊。
+## 第 8～10 章（2026-11-29 加到 100 關）維持 3 秒（開發者定的最快），難度改由頭目的特殊方塊增加
+const ATTACK_SEC := [10, 9, 8, 6, 5, 4, 3, 3, 3, 3]
 
 const BOSSES := [
 	{"kind": "squirrel", "name": "木屑松鼠", "line": "木工房的方塊都是我的！", "skill": "", "feats": {}},
@@ -33,6 +35,9 @@ const BOSSES := [
 	{"kind": "owl", "name": "湖畔貓頭鷹", "line": "這道題，連我都想了一整晚。", "skill": "夜色變幻：更多會換顏色的方塊", "feats": {"chameleons": 3}},
 	{"kind": "gorilla", "name": "山頂大猩猩", "line": "山頂的方塊，比石頭還硬！", "skill": "落石炸彈：兩顆炸彈同時倒數", "feats": {"bombs": 2}},
 	{"kind": "rabbit", "name": "兔船長", "line": "碼頭的最後一箱貨，看你拆不拆得完！", "skill": "全員出動：綁繩、炸彈、變色一起來", "feats": {"ties": 1, "bombs": 1, "chameleons": 1}},
+	{"kind": "tiger_white", "name": "花園白老虎", "line": "我的花園，可不是讓你亂拆的！", "skill": "藤蔓綁繩：綁繩加上會換顏色的方塊", "feats": {"ties": 2, "chameleons": 1}},
+	{"kind": "owl_gold", "name": "星空貓頭鷹", "line": "星星排好了，你拆得動嗎？", "skill": "流星炸彈：會換顏色的方塊加上炸彈", "feats": {"chameleons": 2, "bombs": 1}},
+	{"kind": "gorilla_gold", "name": "大王猩猩", "line": "走到這裡的人，你是第一個！", "skill": "大王的考驗：綁繩、兩顆炸彈、變色一起來", "feats": {"ties": 1, "bombs": 2, "chameleons": 1}},
 ]
 
 
@@ -45,6 +50,9 @@ const MINIS := [
 	{"kind": "dog", "name": "巡山小狗", "line": "山路上的方塊歸我巡邏！"},
 	{"kind": "snowfox", "name": "雪地狐狸", "line": "雪一下，方塊就凍住啦！"},
 	{"kind": "bluesheep", "name": "碼頭綿羊", "line": "咩～跟得上我的節奏嗎？"},
+	{"kind": "cat_black", "name": "花園黑貓", "line": "花園的方塊，一塊都不准摘！"},
+	{"kind": "sheep_pink", "name": "夜空小綿羊", "line": "數到三，方塊就要睡著了～"},
+	{"kind": "fox_sand", "name": "守門沙漠狐", "line": "城門由我守，快一點才過得去！"},
 ]
 
 
@@ -57,7 +65,7 @@ static func is_mini(proto: String, level: int) -> bool:
 	return is_boss(proto, level) and level % EVERY != 0
 
 
-## 第幾關的頭目（不是頭目關回傳 {}）；超過 7 章時輪流
+## 第幾關的頭目（不是頭目關回傳 {}）；超過 10 章時輪流
 static func of(proto: String, level: int) -> Dictionary:
 	if not is_boss(proto, level):
 		return {}

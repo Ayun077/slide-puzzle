@@ -1918,6 +1918,9 @@ const CHAPTERS := [
 	{"name": "第 5 章　湖邊", "color": "#4f9fcf"},
 	{"name": "第 6 章　山頂", "color": "#8a929e"},
 	{"name": "第 7 章　海邊碼頭", "color": "#c0563f"},
+	{"name": "第 8 章　花園", "color": "#6aa84f"},
+	{"name": "第 9 章　夜空", "color": "#4a4f8f"},
+	{"name": "第 10 章　城堡", "color": "#8a5aa8"},
 ]
 const NODE := 116.0
 const ROW_H := 150.0

@@ -60,11 +60,11 @@ static func draw(ci: CanvasItem, kind: String, c: Vector2, s: float, t: float, f
 	var hop := absf(sin(t * 7.0)) * s * 0.25 if moving else 0.0
 	_shadow(ci, c, s * 0.7)
 	match kind:
-		"fox", "snowfox":
+		"fox", "snowfox", "fox_sand":
 			_fox(ci, c - Vector2(0, hop * 0.4), s, t, face, moving)
 		"rabbit", "lop", "sakurabunny":
 			_rabbit(ci, c - Vector2(0, hop), s, t, face)
-		"owl":
+		"owl", "owl_gold":
 			_owl(ci, c - Vector2(0, hop * 0.3), s, t, glow)
 		"hedgehog":
 			_hedgehog(ci, c, s, t, face, moving)
@@ -938,15 +938,17 @@ static func draw_extra(ci: CanvasItem, kind: String, c: Vector2, s: float, t: fl
 	match kind:
 		"cat_orange":
 			_quad(ci, b, s, t, face, moving, Color("#f2a35a"), Color("#fff3e0"), "soft", false, false)
+		"cat_black":
+			_quad(ci, b, s, t, face, moving, Color("#3d3a44"), Color("#5a5664"), "soft", false, false)
 		"calico":
 			_quad(ci, b, s, t, face, moving, Color("#fbf6ee"), Color("#ffffff"), "calico", false, false)
 		"shiba":
 			_shiba(ci, b, s * 1.05, t, face, moving)
-		"tiger":
+		"tiger", "tiger_white":
 			_tiger(ci, b, s, t, face, moving)
-		"bluesheep":
+		"bluesheep", "sheep_pink":
 			_sheep(ci, b, s, t, face, moving)
-		"gorilla":
+		"gorilla", "gorilla_gold":
 			_gorilla(ci, c, s, t)
 		"medjed":
 			_medjed(ci, c, s, t, face)

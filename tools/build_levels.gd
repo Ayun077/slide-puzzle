@@ -16,7 +16,7 @@ const ChapterBoss = preload("res://scripts/core/chapter_boss.gd")
 const PushBoard = preload("res://scripts/proto_a/a_push_board.gd")
 const PSolver = preload("res://scripts/proto_a/a_push_solver.gd")
 
-const A_LEVELS := 70     # 主線關數（第 21 關起：從哪邊進暫存區＋新方塊；第 41～70 關 = 湖邊、山頂、碼頭三章）
+const A_LEVELS := 100    # 主線關數（第 21 關起：從哪邊進暫存區＋新方塊；第 41～70 關 = 湖邊、山頂、碼頭；第 71～100 關 = 花園、夜空、城堡（2026-11-29））
 const A_RANDOM_RUNS := 1000
 const A_QUICK_RUNS := 300
 const A_TANGLES := [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
@@ -88,7 +88,8 @@ static func a_target(level_no: int) -> float:
 		base = 0.38 - 0.22 * float(level_no - 31) / 9.0
 	else:
 		# 第 5～7 章：每章開頭先放鬆一點，章內漸難
-		base = 0.36 - 0.2 * float((level_no - 41) % 10) / 9.0 - 0.03 * float((level_no - 41) / 10)
+		# 第 8～10 章（2026-11-29）：每章再難一點會整章貼到下限，所以章與章之間的加難停在第 8 章
+		base = 0.36 - 0.2 * float((level_no - 41) % 10) / 9.0 - 0.03 * float(mini((level_no - 41) / 10, 3))
 	if a_intro(level_no) != "":
 		base += 0.12  # 新元素第一次出現的關卡簡單一些
 	match a_rhythm(level_no):
@@ -139,6 +140,15 @@ const A_FEATURES := {
 	# 第 7 章 海邊碼頭
 	61: {"rotators": 1, "questions": 2}, 62: {"locks": 2, "rainbow": true}, 63: {"questions": 3}, 64: {"rotators": 2, "locks": 1}, 65: {"rainbow": true, "questions": 2, "locks": 1},
 	66: {"rotators": 2, "questions": 2}, 67: {"locks": 3, "rainbow": true}, 68: {"rotators": 2, "locks": 2, "questions": 2}, 69: {"rainbow": true, "questions": 2}, 70: {"rainbow": true, "rotators": 2, "questions": 3, "locks": 2},
+	# 第 8 章 花園
+	71: {"locks": 1, "questions": 2}, 72: {"rainbow": true}, 73: {"rotators": 2, "locks": 1}, 74: {"questions": 3, "rainbow": true}, 75: {"locks": 2, "rotators": 1},
+	76: {"questions": 2, "rotators": 1}, 77: {"locks": 3, "questions": 2}, 78: {"rainbow": true, "rotators": 2, "locks": 1}, 79: {"questions": 2}, 80: {"locks": 2, "rotators": 2, "questions": 2},
+	# 第 9 章 夜空
+	81: {"rotators": 1, "rainbow": true}, 82: {"questions": 3, "locks": 1}, 83: {"locks": 2, "rotators": 2}, 84: {"rainbow": true, "questions": 2}, 85: {"rotators": 2, "questions": 2, "locks": 1},
+	86: {"locks": 2, "rainbow": true}, 87: {"questions": 3, "rotators": 1}, 88: {"locks": 3, "rotators": 2, "questions": 2}, 89: {"rainbow": true, "locks": 1}, 90: {"rotators": 2, "questions": 3, "locks": 2},
+	# 第 10 章 城堡
+	91: {"questions": 2, "locks": 2}, 92: {"rotators": 2, "rainbow": true}, 93: {"locks": 2, "questions": 3}, 94: {"rainbow": true, "rotators": 1, "locks": 1}, 95: {"questions": 2, "rotators": 2, "locks": 1},
+	96: {"locks": 3, "rainbow": true}, 97: {"rotators": 2, "questions": 3}, 98: {"locks": 3, "rotators": 2, "questions": 2}, 99: {"rainbow": true, "questions": 2}, 100: {"rainbow": true, "rotators": 2, "questions": 3, "locks": 3},
 }
 const A_SIDE_FROM := 25  # 這一關起暫存區改為「從哪邊滑出就從哪邊進」
 

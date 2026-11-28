@@ -23,6 +23,8 @@ const Dates = preload("res://scripts/core/dates.gd")
 ## 2026-11-25（VERSION 2）：「今日規則」——每天（UTC 星期幾）主打一種特殊方塊，讓每日挑戰和主線不一樣；
 ## 星期日三種混在一起。特殊方塊用 AFeatures 依關卡的解加裝（加完仍有解）
 const VERSION := 2
+## 2026-11-29 主線加到 100 張圖：每日挑戰只從前 70 張挑（新舊版本同一天同一關；事先算好的 daily_table 也不用重算）
+const PICS := 70
 const RULES := [
 	{"name": "大雜燴日", "desc": "炸彈、綁定、轉向箭頭各一些，全部混在一起", "feats": {"bombs": 1, "ties": 1, "rotators": 2}},
 	{"name": "綁繩日", "desc": "綁在一起的兩塊會一起滑出，兩塊的路都要通", "feats": {"ties": 2}},
@@ -75,7 +77,7 @@ static func find(date: String) -> Array:
 	var base_seed := seed_for(date)
 	for retry in MAX_RETRY:
 		var s := base_seed + retry
-		var pic: Dictionary = APictures.PICTURES[s % APictures.PICTURES.size()]
+		var pic: Dictionary = APictures.PICTURES[s % mini(PICS, APictures.PICTURES.size())]
 		# 先依「貪婪過關率離目標多遠」排序候選，再依序用解題器驗證，第一個通過的就是今天的關卡
 		var cands := []
 		for k in CANDIDATES.size():
@@ -105,7 +107,7 @@ static func _gen(pic: Dictionary, s: int, k: int) -> Dictionary:
 ## 用搜尋結果組出當天的關卡（快：只跑一次生成器）
 static func build(date: String, retry: int, k: int, rate: float) -> Dictionary:
 	var s := seed_for(date) + retry
-	var pic: Dictionary = APictures.PICTURES[s % APictures.PICTURES.size()]
+	var pic: Dictionary = APictures.PICTURES[s % mini(PICS, APictures.PICTURES.size())]
 	var best := _gen(pic, s, k)
 	if best.is_empty():
 		return {}

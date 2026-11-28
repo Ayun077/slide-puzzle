@@ -55,10 +55,10 @@ const THEMES := [
 	{"id": "sakura", "name": "櫻花春日", "desc": "粉色壁紙、櫻花樹、飄落的花瓣", "price_gold": 3000, "price_twd": 60},
 	{"id": "xmas", "name": "聖誕雪夜", "desc": "雪地、雪人、聖誕樹與禮物", "price_gold": 3800, "price_twd": 90},
 	{"id": "autumn", "name": "楓葉秋日", "desc": "楓紅大樹、落葉堆、蘋果籃與蘑菇", "price_gold": 3000, "price_twd": 60},
-	{"id": "summer", "name": "夏夜螢火", "desc": "銀河星空、螢火蟲、風鈴與西瓜", "price_gold": 3800, "price_twd": 90},
+	{"id": "summer", "name": "夏夜螢火", "desc": "銀河星空、螢火蟲、風鈴與西瓜", "price_gold": 3800, "price_twd": 90, "series": "night", "tier": 2},
 	# 第二套：集滿該系列且每張都 3 星才送（tier 2）
 	{"id": "picnic", "name": "果園野餐", "desc": "紅白格紋、野餐籃、結滿橘子的果樹與蝴蝶", "price_gold": 4500, "price_twd": 90},
-	{"id": "farm", "name": "小小牧場", "desc": "穀倉木牆、雞蛋籃、綿羊、母雞和小雞", "price_gold": 4500, "price_twd": 90},
+	{"id": "farm", "name": "小小牧場", "desc": "穀倉木牆、雞蛋籃、綿羊、母雞和小雞", "price_gold": 4500, "price_twd": 90, "series": "garden", "tier": 2},
 	{"id": "rainy", "name": "雨天午後", "desc": "窗外下雨、熱茶、雨靴、水窪與彩虹", "price_gold": 4500, "price_twd": 90},
 	{"id": "balloon", "name": "熱氣球之旅", "desc": "明信片、行李箱、地球儀，天上飄著熱氣球", "price_gold": 4500, "price_twd": 90},
 	{"id": "mushroom", "name": "發光蘑菇森林", "desc": "苔蘚牆、垂藤、會發光的大蘑菇與藍色螢火蟲", "price_gold": 4500, "price_twd": 90, "series": "forest", "tier": 2},
@@ -74,7 +74,7 @@ const SKINS := [
 	{"id": "candy", "name": "糖果", "desc": "圓潤亮晶晶，帶斜條紋", "price_gold": 2300, "price_twd": 60},
 	{"id": "yarn", "name": "毛線", "desc": "針織紋路，毛茸茸", "price_gold": 2300, "price_twd": 60},
 	{"id": "cookie", "name": "糖霜餅乾", "desc": "烤餅乾加上彩色糖霜與糖珠", "price_gold": 3000, "price_twd": 60, "series": "food", "tier": 2},
-	{"id": "gem", "name": "寶石", "desc": "切面寶石，會閃光", "price_gold": 4500, "price_twd": 90},
+	{"id": "gem", "name": "寶石", "desc": "切面寶石，會閃光", "price_gold": 4500, "price_twd": 90, "series": "castle", "tier": 2},
 	{"id": "jelly", "name": "果凍", "desc": "半透明 QQ 果凍，有小氣泡", "price_gold": 3000, "price_twd": 60},
 	{"id": "ice", "name": "冰塊", "desc": "冰凍的方塊，帶霜花和裂紋", "price_gold": 3800, "price_twd": 90},
 ]
@@ -117,6 +117,12 @@ const PETS := [
 	{"id": "pet_boss_gorilla", "name": "山頂大猩猩", "desc": BOSS_PET_DESC, "price_gold": 6000, "boss": 60},
 	{"id": "pet_boss_bluesheep", "name": "碼頭綿羊", "desc": BOSS_PET_DESC, "price_gold": 5000, "boss": 65},
 	{"id": "pet_boss_rabbit", "name": "兔船長", "desc": BOSS_PET_DESC, "price_gold": 6000, "boss": 70},
+	{"id": "pet_boss_cat_black", "name": "花園黑貓", "desc": BOSS_PET_DESC, "price_gold": 5000, "boss": 75},
+	{"id": "pet_boss_tiger_white", "name": "花園白老虎", "desc": BOSS_PET_DESC, "price_gold": 6000, "boss": 80},
+	{"id": "pet_boss_sheep_pink", "name": "夜空小綿羊", "desc": BOSS_PET_DESC, "price_gold": 5000, "boss": 85},
+	{"id": "pet_boss_owl_gold", "name": "星空貓頭鷹", "desc": BOSS_PET_DESC, "price_gold": 6000, "boss": 90},
+	{"id": "pet_boss_fox_sand", "name": "守門沙漠狐", "desc": BOSS_PET_DESC, "price_gold": 5000, "boss": 95},
+	{"id": "pet_boss_gorilla_gold", "name": "大王猩猩", "desc": BOSS_PET_DESC, "price_gold": 6000, "boss": 100},
 ]
 
 

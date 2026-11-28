@@ -390,7 +390,7 @@ func _test_a_series() -> void:
 				check(String(P.find(id).get("series", "")) == String(se["id"]), "商店標示 %s 可以從系列 %s 拿到" % [id, se["id"]])
 				check(not used.has(id), "每個系列送的東西不重複：%s" % id)
 				used[id] = true
-	check(APictures.SERIES.size() == 9, "9 個系列")
+	check(APictures.SERIES.size() == 12, "12 個系列")
 	var s0 := SaveStore.new()
 	check(s0.claim_series("lake_3star", {"frame": "frame_reed"}) and P.owns(s0, "frame_reed"), "全三星：送相框造型")
 	var s := SaveStore.new()
@@ -536,7 +536,7 @@ func _test_a_generator() -> void:
 
 func _test_a_levels() -> void:
 	var n := LevelLib.count("a")
-	check(n == 70, "主線有 70 關（實際 %d）" % n)
+	check(n == 100 and APictures.PICTURES.size() == 100, "主線有 100 關、100 張圖（實際 %d）" % n)
 	var kinds_seen := {}
 	for i in range(1, n + 1):
 		var lv := LevelLib.load_level("a", i)
@@ -1287,11 +1287,12 @@ func _test_difficulty() -> void:
 	var s := SaveStore.new()
 	var n := LevelLib.count("a")
 	check(not s.mode_unlocked("h", n) and not s.mode_unlocked("x", n) and s.mode_unlocked("a", n), "一開始只有簡單")
-	for i in range(1, n):
+	for i in range(1, s.HARD_REQ):
 		s.mark_cleared("a", i, 3)
 	check(not s.mode_unlocked("h", n), "差一關還不能玩困難")
-	s.mark_cleared("a", n, 1)
-	check(s.mode_unlocked("h", n) and not s.mode_unlocked("x", n), "簡單全過 → 困難解鎖")
+	s.mark_cleared("a", s.HARD_REQ, 1)
+	check(s.mode_unlocked("h", n) and not s.mode_unlocked("x", n), "簡單過 70 關 → 困難解鎖（加到 100 關後已解鎖的玩家不會又被鎖住）")
+	check(not s.mode_unlocked("h", 0) and s.mode_unlocked("h", 50) == true, "關卡比 70 少時全過就解鎖")
 	for i in range(1, n + 1):
 		s.mark_cleared("h", i, 1)
 	check(s.mode_unlocked("x", n), "困難全過 → 挑戰解鎖")
@@ -2095,13 +2096,13 @@ func _test_play_1125() -> void:
 	raw.erase("perfect")
 	var s3 := SaveStore.new()
 	check(s3.from_json(JSON.stringify(raw)) and not s3.is_perfect("a", 1) and s3.mark_perfect("a", 1), "舊存檔沒有完美過關欄位也正常")
-	# 章末頭目：每章第 10 關、7 章各不同、只有主線簡單難度
+	# 章末頭目：每章第 10 關、10 章各不同、只有主線簡單難度
 	var kinds := {}
-	for ch in range(1, 8):
+	for ch in range(1, 11):
 		var b := CB.of("a", ch * 10)
 		kinds[String(b.get("kind", ""))] = true
 		check(int(b.get("chapter", 0)) == ch and String(b.get("name", "")) != "", "第 %d 章有頭目" % ch)
-	check(kinds.size() == 7, "7 章的頭目都不一樣")
+	check(kinds.size() == 10, "10 章的頭目都不一樣")
 	check(CB.of("a", 9).is_empty() and CB.of("a", 11).is_empty() and CB.of("h", 10).is_empty() and CB.of("p", 10).is_empty(), "其他關卡、困難、推動模式沒有頭目")
 	var PP = load("res://scripts/ui/pixel_pets.gd")
 	var sprites_ok := true
@@ -2110,11 +2111,11 @@ func _test_play_1125() -> void:
 	check(sprites_ok, "頭目都有像素圖")
 	# 小頭目（2026-11-27 第二版）：第 5、15…65 關，7 隻都不一樣、跟章末頭目也不重複、沒有特殊方塊
 	var mini_kinds := {}
-	for ch in range(1, 8):
+	for ch in range(1, 11):
 		var m := CB.of("a", ch * 10 - 5)
 		mini_kinds[String(m.get("kind", ""))] = true
 		check(bool(m.get("mini", false)) and int(m.get("chapter", 0)) == ch and (m["feats"] as Dictionary).is_empty() and PP.has(String(m["kind"])), "第 %d 關有小頭目" % (ch * 10 - 5))
-	check(mini_kinds.size() == 7 and not mini_kinds.keys().any(func(k): return kinds.has(k)), "小頭目 7 隻都不一樣，也不跟章末頭目重複")
+	check(mini_kinds.size() == 10 and not mini_kinds.keys().any(func(k): return kinds.has(k)), "小頭目 10 隻都不一樣，也不跟章末頭目重複")
 	check(not CB.is_boss("a", 4) and CB.is_mini("a", 5) and not CB.is_mini("a", 10) and CB.bonus_gold(5) < CB.bonus_gold(10), "第 4 關不是頭目、小頭目金幣比章末頭目少")
 	var lv5 := LevelLib.load_level("a", 5)
 	check(JSON.stringify(CB.prepare(lv5, 5)) == JSON.stringify(lv5), "小頭目不改關卡內容")
@@ -2496,10 +2497,10 @@ func _test_boss_fight() -> void:
 	check(CB.tick(10.0, 1.0, 30.0) == [9.0, false] and CB.tick(0.5, 1.0, 30.0) == [30.0, true], "攻擊倒數：時間到就攻擊並重新倒數")
 	check(CB.attack_seconds(5) == 10.0 and CB.attack_seconds(10) == 10.0 and CB.attack_seconds(70) == 3.0 and CB.attack_seconds(65) == 3.0, "第 5 關 10 秒、第 70 關 3 秒，小頭目跟後面 5 關的頭目一樣")
 	var sec_ok := true
-	for n in range(15, 71, 5):
+	for n in range(15, 101, 5):
 		sec_ok = sec_ok and CB.attack_seconds(n) <= CB.attack_seconds(n - 5)
 	check(sec_ok, "越後面的頭目倒數越短（不會變長）")
-	for n in range(10, 71, 10):
+	for n in range(10, 101, 10):
 		var base := LevelLib.load_level("a", n)
 		var lv: Dictionary = CB.prepare(base, n)
 		check(JSON.stringify(lv) == JSON.stringify(CB.prepare(base, n)), "第 %d 關頭目關每次加裝結果相同" % n)
@@ -2587,7 +2588,7 @@ func _test_itch_feedback_1127() -> void:
 	# 每個頭目（含小頭目）都有一隻頭目夥伴：名字一樣、畫同一種動物、打倒前不能買
 	var s := SaveStore.new()
 	s.data["gold"] = 999999
-	for lv in range(5, 71, 5):
+	for lv in range(5, 101, 5):
 		var b: Dictionary = CB.of("a", lv)
 		var found := {}
 		for p in PR.PETS:

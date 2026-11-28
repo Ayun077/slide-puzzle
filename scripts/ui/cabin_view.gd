@@ -1547,7 +1547,7 @@ func _draw_solo_pet_pixel() -> void:
 	PixelPets.force_px = s
 	PixelPets.crown = solo.begins_with("pet_boss_")
 	if kind in EXTRA_KINDS:
-		Critters.draw_extra(self, kind, Vector2(w * 0.5, h * 0.9), h * 0.3, _t, 1.0, kind != "gorilla")
+		Critters.draw_extra(self, kind, Vector2(w * 0.5, h * 0.9), h * 0.3, _t, 1.0, not kind in GORILLA_KINDS)
 	else:
 		Critters.draw(self, kind, Vector2(w * 0.5 + sin(_t * 0.6) * w * 0.15, h * 0.9), h * 0.3, _t, 1.0 if cos(_t * 0.6) > 0 else -1.0, true)
 	PixelPets.force_px = 0.0
@@ -2974,7 +2974,7 @@ func _draw_solo() -> void:
 		var kind: String = PET_KIND.get(solo, "fox")
 		PixelPets.crown = solo.begins_with("pet_boss_")
 		if kind in EXTRA_KINDS:
-			Critters.draw_extra(self, kind, Vector2(w * 0.5, h * 0.9), h * 0.3, _t, 1.0, kind != "gorilla")
+			Critters.draw_extra(self, kind, Vector2(w * 0.5, h * 0.9), h * 0.3, _t, 1.0, not kind in GORILLA_KINDS)
 		else:
 			Critters.draw(self, kind, Vector2(w * 0.5 + sin(_t * 0.6) * w * 0.15, h * 0.9), h * 0.3, _t, 1.0 if cos(_t * 0.6) > 0 else -1.0, true)
 		PixelPets.crown = false
@@ -3200,9 +3200,14 @@ const PET_KIND := {"pet_fox": "fox", "pet_rabbit": "rabbit", "pet_owl": "owl", "
 	"pet_boss_cat_orange": "cat_orange", "pet_boss_squirrel": "squirrel", "pet_boss_shiba": "shiba", "pet_boss_fox": "fox",
 	"pet_boss_lop": "lop", "pet_boss_hedgehog": "hedgehog", "pet_boss_calico": "calico", "pet_boss_tiger": "tiger",
 	"pet_boss_dog": "dog", "pet_boss_owl": "owl", "pet_boss_snowfox": "snowfox", "pet_boss_gorilla": "gorilla",
-	"pet_boss_bluesheep": "bluesheep", "pet_boss_rabbit": "rabbit"}
+	"pet_boss_bluesheep": "bluesheep", "pet_boss_rabbit": "rabbit",
+	# 第 8～10 章（2026-11-29）
+	"pet_boss_cat_black": "cat_black", "pet_boss_tiger_white": "tiger_white", "pet_boss_sheep_pink": "sheep_pink",
+	"pet_boss_owl_gold": "owl_gold", "pet_boss_fox_sand": "fox_sand", "pet_boss_gorilla_gold": "gorilla_gold"}
 ## 用 draw_extra 畫的（兌換碼夥伴）
-const EXTRA_KINDS := ["cat_orange", "calico", "shiba", "tiger", "bluesheep", "gorilla", "medjed"]
+const EXTRA_KINDS := ["cat_orange", "calico", "shiba", "tiger", "bluesheep", "gorilla", "medjed", "cat_black", "tiger_white", "sheep_pink", "gorilla_gold"]
+const OWL_KINDS := ["owl", "owl_gold"]  # 停在高處、偶爾飛一圈
+const GORILLA_KINDS := ["gorilla", "gorilla_gold"]  # 不走路，原地跳舞
 
 
 ## 這隻寵物現在在屋內還是屋外（每 90 秒換一次，每隻錯開）
@@ -3226,7 +3231,7 @@ func _draw_pets(where: String, y0: float, y1: float, s: float) -> void:
 			continue
 		var kind: String = PET_KIND[id]
 		PixelPets.crown = id.begins_with("pet_boss_")
-		if kind == "gorilla":
+		if kind in GORILLA_KINDS:
 			if where == "in":
 				continue  # 跳舞猩猩一直待在門口（主頁、屋外）
 		elif where in ["in", "out"] and pet_area(i) != where:
@@ -3240,7 +3245,7 @@ func _draw_pets(where: String, y0: float, y1: float, s: float) -> void:
 		if not moving:
 			x = w * (0.5 + 0.38 * sin(ph))
 		var y := lerpf(y0, y1, 0.5 + 0.5 * sin(i * 2.3))
-		if kind == "owl":
+		if kind in OWL_KINDS:
 			# 貓頭鷹停在書櫃／大樹上，偶爾飛一圈
 			var fly := fmod(_t + i * 4.0, 14.0) < 2.0
 			var perch := Vector2(w * 0.1, size.y * 0.18) if where == "in" else Vector2(w * 0.87, size.y * 0.42)
@@ -3248,11 +3253,11 @@ func _draw_pets(where: String, y0: float, y1: float, s: float) -> void:
 				perch = Vector2(w * 0.82, y)  # 擴建與風景：站在地上
 			if fly:
 				var a := fmod(_t + i * 4.0, 14.0) / 2.0 * TAU
-				Critters.draw(self, "owl", perch + Vector2(sin(a) * w * 0.2, -absf(sin(a * 0.5)) * size.y * 0.15), s * 0.8, _t, 1.0, false, glow)
+				Critters.draw(self, kind, perch + Vector2(sin(a) * w * 0.2, -absf(sin(a * 0.5)) * size.y * 0.15), s * 0.8, _t, 1.0, false, glow)
 			else:
-				Critters.draw(self, "owl", perch, s * 0.8, _t, 1.0, false, glow)
+				Critters.draw(self, kind, perch, s * 0.8, _t, 1.0, false, glow)
 			continue
-		if kind == "gorilla":
+		if kind in GORILLA_KINDS:
 			# 猩猩不走路：在畫面左邊原地轉圈跳舞
 			Critters.draw_extra(self, kind, Vector2(w * (0.1 + 0.04 * float(i % 3)), y), s * 1.1, _t, face, false)  # 2026-11-23 開發者要求移到左邊
 			continue
