@@ -19,6 +19,51 @@ func _ready() -> void:
 		var q = JavaScriptBridge.eval("window.location.search", true)
 		if q is String and "test=1" in q:
 			test_unlock = true
+	# CrazyGames 版：存檔以 Data Module 為準（SDK 通常在遊戲載完前就好了；還沒好就等一下再同步）
+	set_process(false)
+	if _portal() and not _cloud_sync(false):
+		set_process(true)
+
+
+# ---------- CrazyGames Data Module（PortalSave） ----------
+const PortalSave = preload("res://scripts/core/portal_save.gd")
+const Release = preload("res://scripts/core/release.gd")
+const CLOUD_POLL_S := 0.5
+var _cloud_wait := 0.0
+
+
+func _portal() -> bool:
+	return Release.PORTAL and OS.has_feature("web")
+
+
+func _sdk() -> JavaScriptObject:
+	return JavaScriptBridge.get_interface("bfSdk") if _portal() else null
+
+
+## SDK 還沒好回傳 false；好了就同步：雲端有存檔 → 換成雲端的（late = 遊戲已經開始，重新載入目前畫面）；沒有 → 推本機的上去
+func _cloud_sync(late: bool) -> bool:
+	var sdk := _sdk()
+	if sdk == null or not bool(sdk.ready()):
+		return false
+	var cloud = sdk.loadSave()
+	if PortalSave.decide(cloud) == "adopt":
+		if store.from_json(String(cloud)):
+			store.save_to(PATH)
+			if late and get_tree().current_scene:
+				get_tree().reload_current_scene.call_deferred()
+			return true
+	sdk.storeSave(store.to_json())
+	return true
+
+
+## SDK 還沒好：每 0.5 秒問一次，好了才同步（不設上限，免得 SDK 晚到時本機舊進度蓋掉雲端）
+func _process(delta: float) -> void:
+	_cloud_wait += delta
+	if _cloud_wait < CLOUD_POLL_S:
+		return
+	_cloud_wait = 0.0
+	if _cloud_sync(true):
+		set_process(false)
 
 
 func mode_unlocked(mode: String, total: int) -> bool:
@@ -28,6 +73,10 @@ func mode_unlocked(mode: String, total: int) -> bool:
 func save_data() -> void:
 	if enabled:
 		store.save_to(PATH)
+		if _portal() and not is_processing():  # 還在等 SDK 時先不推，免得蓋掉雲端的進度
+			var sdk := _sdk()
+			if sdk:
+				sdk.storeSave(store.to_json())
 
 
 func is_cleared(proto: String, level: int) -> bool:

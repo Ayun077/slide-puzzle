@@ -85,6 +85,7 @@ func _init() -> void:
 	_run("頭目戰：攻擊倒數、頭目技能加裝後仍有解", _test_boss_fight)
 	_run("itch 回饋 11-27：頭目夥伴、完美耗時排行、第 20 關難度", _test_itch_feedback_1127)
 	_run("Supabase 排行榜：暱稱、登入回應、排行解析、設定", _test_supabase_pure)
+	_run("CrazyGames 存檔走 Data Module：雲端有就用雲端", _test_portal_save)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
@@ -2652,3 +2653,17 @@ func _test_supabase_pure() -> void:
 	# 資料表 SQL 的格式檢查跟遊戲端一致
 	var sql := FileAccess.get_file_as_string("res://docs/supabase/schema.sql")
 	check(sql.contains("ms between 3000 and 3600000") and sql.contains("'^n:[0-9]{1,2}:[0-9]{1,2}:[0-9]{1,2}$'"), "資料表的檢查條件跟遊戲端一致")
+
+func _test_portal_save() -> void:
+	var PS = load("res://scripts/core/portal_save.gd")
+	var SS = load("res://scripts/core/save_store.gd")
+	check(PS.decide(null) == "push", "雲端沒存檔 → 推本機的上去")
+	check(PS.decide("") == "push", "雲端是空字串 → 推本機的")
+	check(PS.decide("壞掉的{") == "push", "雲端內容壞掉 → 不採用，推本機的")
+	var s = SS.new()
+	s.add_gold(123)
+	check(PS.decide(s.to_json()) == "adopt", "雲端有正常存檔 → 用雲端的")
+	var t = SS.new()
+	check(t.from_json(s.to_json()) and t.data["gold"] == s.data["gold"], "雲端存檔讀回來金幣一樣")
+	var cfg := FileAccess.get_file_as_string("res://export_presets.cfg")
+	check("loadSave" in cfg and "storeSave" in cfg and "data.setItem('bf_save'" in cfg, "CrazyGames 匯出設定的橋接有存讀檔")

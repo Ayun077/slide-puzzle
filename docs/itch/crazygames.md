@@ -4,7 +4,7 @@
 ```
 "$G" --headless --path . --export-release "Web CrazyGames" build/crazygames/index.html
 ```
-再把 `build/crazygames/` 裡的檔案（不含 .import）壓成 zip 上傳。
+上傳時 CrazyGames 不收 zip：把 `build/crazygames/` 裡的所有檔案（含 music 資料夾，不含 .import）直接拖進上傳區。
 本機測試：`.claude/launch.json` 的 "crazygames"（localhost:8061）。在 localhost 上 SDK 是本機模式，廣告會顯示「A rewarded ad would appear here」的示範畫面。
 
 ## 和一般網頁版（itch／GitHub Pages）的差別
@@ -23,6 +23,9 @@
 
 ## 開發者要自己做
 1. 到 CrazyGames Developer Portal 註冊開發者帳號（要同意他們的條款）。
-2. 上傳 `build/crazygames/BlockForest_crazygames.zip`，填遊戲資料（可沿用 itch 的介紹與封面，CrazyGames 封面尺寸以後台要求為準）。
+2. 把 `build/crazygames/` 裡的檔案直接拖進上傳區（不收 zip），存檔那題選「Yes, using the Data Module from the CrazyGames SDK」，填遊戲資料（可沿用 itch 的介紹與封面，CrazyGames 封面尺寸以後台要求為準）。
 3. 用後台的預覽／QA 工具實際玩一次：確認進關卡、過關、看廣告金幣 ×2、失敗看廣告 +1 格都正常。
 4. 送審。基本上架期間沒有廣告（按鈕會在第一次失敗後自動隱藏）；數據好才會進正式上架、開始有廣告收入。
+
+## 存檔（2026-11-28）
+CrazyGames 規定有存進度的遊戲要用 SDK 的 Data Module。CrazyGames 版的 SaveData：啟動先讀本機檔，SDK 好了以後雲端（key `bf_save`）有存檔就以雲端為準、沒有就把本機的推上去；之後每次存檔兩邊都寫。判斷邏輯在 `scripts/core/portal_save.gd`。
