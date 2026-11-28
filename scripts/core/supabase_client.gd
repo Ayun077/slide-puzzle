@@ -33,7 +33,7 @@ func request(method: int, path: String, body = null, auth: bool = true, extra: A
 	if host == null or not is_instance_valid(host):
 		return {"ok": false, "code": 0, "data": null}
 	var http := HTTPRequest.new()
-	http.timeout = 10.0
+	http.timeout = 15.0  # 手機網路可能比較慢
 	host.add_child(http)
 	var headers := PackedStringArray(["apikey: " + key, "Content-Type: application/json"])
 	if auth and session.has("access_token"):
@@ -82,6 +82,12 @@ func _store(d) -> bool:
 	if f:
 		f.store_string(JSON.stringify(session))
 	return true
+
+
+## 伺服器說存取權杖不能用（401，例如手機時鐘不準、權杖被撤銷）：丟掉存取權杖，
+## 留著換新用的 refresh_token（同一個訪客身分）；換新也失敗時 ensure_session 會重新拿訪客身分
+func drop_access_token() -> void:
+	session = {"refresh_token": String(session.get("refresh_token", "")), "user_id": String(session.get("user_id", ""))}
 
 
 func user_id() -> String:

@@ -2533,10 +2533,17 @@ func _fill_level_times(rows: VBoxContainer, res: Dictionary, mine: int) -> void:
 		c.queue_free()
 	var entries: Array = res.get("entries", [])
 	if bool(res.get("offline", false)):
-		rows.add_child(Ui.label(tr("連不上排行榜，先列出自己的紀錄"), 20, Ui.DANGER))
+		# 錯誤代碼（登入讀取/直接讀取的 HTTP 狀態，0 = 網路不通）方便回報（2026-11-28）
+		var err := String(res.get("error", ""))
+		rows.add_child(Ui.label(tr("連不上排行榜，先列出自己的紀錄") + ("（%s）" % err if err != "" else ""), 20, Ui.DANGER))
 	elif int(res.get("total", 0)) > 1:
 		rows.add_child(Ui.label(tr("共 %d 位玩家完美通關") % int(res["total"]), 20, Ui.DIM))
+	# 沒登入也讀到了排行：標不出哪筆是自己，用本機紀錄補一行「你」
+	var own_line := not bool(res.get("offline", false)) and not bool(res.get("signed_in", true)) and mine > 0
 	if entries.is_empty():
+		if own_line:
+			rows.add_child(Ui.label("%s　%s" % [tr("你"), fmt_ms_tenths(mine)], 24, Ui.GOOD))
+			return
 		var hint := tr("還沒有完美通關的紀錄。\n完美通關 = 盤面清空時暫存區也消光") if mine <= 0 else ""
 		if hint != "":
 			var hl := Ui.label(hint, 20, Ui.DIM)
@@ -2553,6 +2560,8 @@ func _fill_level_times(rows: VBoxContainer, res: Dictionary, mine: int) -> void:
 	var my: Dictionary = res.get("me", {})
 	if not my.is_empty() and int(my["rank"]) > mini(10, entries.size()):
 		rows.add_child(Ui.label("…　%d.　%s　%s" % [int(my["rank"]), tr("你"), fmt_ms_tenths(int(my["ms"]))], 24, Ui.GOOD))
+	elif own_line:
+		rows.add_child(Ui.label("…　%s　%s" % [tr("你"), fmt_ms_tenths(mine)], 24, Ui.GOOD))
 
 
 ## 毫秒 → 「1:23.4」

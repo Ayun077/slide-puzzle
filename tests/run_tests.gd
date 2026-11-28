@@ -2688,3 +2688,4 @@ func _test_level_limits() -> void:
 	check(SL.rejected({"code": 403, "data": {"code": "42501"}}), "規則不收 → 不再重傳")
 	check(not SL.rejected({"code": 401, "data": {"code": "PGRST301"}}), "登入過期不算不收（之後還要重傳）")
 	check(not SL.rejected({"code": 0, "data": null}), "連不上不算不收")
+	check(SL.error_code(0, 401) == "0/401", "連不上時的錯誤代碼：登入讀取/直接讀取")
