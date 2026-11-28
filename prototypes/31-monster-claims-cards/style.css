@@ -52,3 +52,34 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; font-family
 .modal-card h2 { margin-bottom: 10px; }
 .modal-card p { margin-bottom: 10px; }
 .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ---------- 第二版 ---------- */
+.status-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; font-size: 12px; }
+.directive-mini, .clause-mini { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+.directive-mini:empty { display: none; }
+.meter { grid-template-columns: 24px 120px 1fr 16px; row-gap: 0; }
+.meter .name b { color: var(--accent); }
+.meter .effect { grid-column: 2 / 5; font-size: 11.5px; color: var(--muted); margin-top: -2px; }
+.meter.threat .bar i { background: var(--bad); }
+.meter.flash-up .bar i { background: var(--good) !important; }
+.meter.flash-down .bar i { background: #ff3b30 !important; }
+.card { position: relative; }
+.kind-tag { position: absolute; top: 10px; left: 12px; font-size: 12px; font-weight: 800; color: #9a4a2a; }
+.clause-badge { margin-top: 12px; display: inline-block; font-size: 12.5px; font-weight: 800; padding: 4px 10px; border-radius: 6px; background: #2f6b46; color: #fff; }
+.aftermath .learn { display: block; margin-top: 6px; color: var(--accent); font-weight: 700; }
+.aftermath .night { color: var(--text); }
+.muted { color: var(--muted); }
+.modal-card ul { margin: 6px 0 10px 18px; }
+.modal-card .good { color: var(--good); }
+.modal-card .bad { color: var(--bad); }
+.directive { margin: 10px 0; padding: 10px 12px; background: #322a42; border-left: 4px solid #9b6fd6; border-radius: 6px; }
+.clause-picker { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+.clause-btn { text-align: left; font-family: inherit; font-size: 13px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: #322a42; color: var(--text); cursor: pointer; }
+.clause-btn b { display: block; font-size: 14px; }
+.clause-btn span { color: var(--muted); }
+.clause-btn.on { border-color: var(--accent); background: #3a3020; }
+.new-ending { display: inline-block; margin-bottom: 6px; color: var(--accent); font-weight: 900; }
+.gallery-title { font-size: 14px; margin: 14px 0 6px; }
+.gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+.g-item { font-size: 12px; padding: 6px 8px; border-radius: 6px; background: #1f1a29; color: #5d5470; }
+.g-item.got { background: #322a42; color: var(--text); }

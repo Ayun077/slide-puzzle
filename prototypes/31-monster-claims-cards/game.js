@@ -1,8 +1,11 @@
-// 《魔物保險公司：理賠窗口》試玩原型（一週）
-// - 每張卡是一位上門的角色＋一句申請，只有左右兩個選擇。
-// - 三條量表（魔王的預算、魔物士氣、冒險者公會關係），歸零就被開除；公會關係滿格也會被當成臥底開除。
-// - 前面的選擇會改變後面出現的卡（旗標）。
+// 《魔物保險公司：理賠窗口》第二版（三週主線）
+// - 三條量表互相牽動：投保魔物決定每天的保費收入，勇者出動量決定每天多幾件突襲理賠。
+// - 每位魔物有自己的故事線，選擇會決定下一張卡；每局隨機抽出不同的故事線。
+// - 條款要「被鑽漏洞」才學得到，每週一挑一條啟用。
+// - 魔王每週給一個指令；第三週週五勇者打到魔王城，依你的經營結果進入不同結局，結局會收進圖鑑。
 (() => {
+const { WHO, CLAUSES, ARCS, RAIDS, DIRECTIVES, ENDINGS } = window.DESK_DATA;
+const { makeRng } = window.ProtoAI;
 const $ = id => document.getElementById(id);
 
 let audioCtx = null;
@@ -19,222 +22,306 @@ function playTone(freq, dur = 0.1, type = 'triangle', vol = 0.08) {
   } catch (_) {}
 }
 
-// ---------- 角色 ----------
-const WHO = {
-  mimic: { name: '寶箱怪咪咪', glyph: '箱', color: '#e0b25a' },
-  mimicUnion: { name: '寶箱怪工會', glyph: '箱', color: '#c9953a' },
-  slime: { name: '史萊姆一家', glyph: '史', color: '#62c983' },
-  boss: { name: '骷髏將軍', glyph: '骷', color: '#aab3c5' },
-  dragon: { name: '惡龍巴洛斯', glyph: '龍', color: '#d65a4a' },
-  tavern: { name: '哥布林酒館', glyph: '哥', color: '#93a84a' },
-  guild: { name: '冒險者公會', glyph: '公', color: '#6f9fe0' },
-  hero: { name: '勇者阿爾文', glyph: '勇', color: '#f0d27a' },
-  king: { name: '魔王', glyph: '魔', color: '#9b6fd6' },
-  imp: { name: '稽查員小惡魔', glyph: '惡', color: '#e07aa8' }
-};
+const DAY_NAMES = ['週一', '週二', '週三', '週四', '週五'];
+const WEEKS = 3;
+const ARCS_PER_DAY = 2;
+const START = { g: 6, c: 6, t: 3 };
+const SAVE_KEY = 'monsterDesk.endings';
 
-// fx：gold 魔王的預算、morale 魔物士氣、guild 冒險者公會關係
-const DAYS = ['週一', '週二', '週三', '週四', '週五'];
-const CARDS = [
-  // ---- 週一 ----
-  { day: 0, who: 'mimic', text: '「我今天被打開了 40 次，申請精神損失。附上我被撬開的蓋子。」',
-    left: { label: '駁回', fx: { morale: -1 }, set: 'mimicDenied', after: '咪咪把自己鎖起來哭了一整晚。（終於沒人打得開了）' },
-    right: { label: '理賠', fx: { gold: -1, morale: 1 }, after: '咪咪感動得蓋子一開一闔。下一秒又被盜賊打開了。' } },
-  { day: 0, who: 'slime', text: '「冒險者在我家門口排隊刷經驗值，草皮都被踩禿了。可以理賠嗎？」',
-    left: { label: '駁回', fx: { morale: -1 }, after: '史萊姆一家默默把門口的草皮換成水泥。' },
-    right: { label: '理賠', fx: { gold: -1, morale: 1 }, after: '新草皮上插了一塊牌子：「請排隊，勿踐踏」。' } },
-  { day: 0, who: 'guild', text: '「貴公司的客戶『骷髏將軍』本週擊倒新手冒險者 37 次。請貴公司負擔新手們的復活費。」',
-    left: { label: '拒付', fx: { guild: -2 }, after: '公會布告欄貼出：「魔物保險公司拒絕負責」。' },
-    right: { label: '付錢', fx: { gold: -1, guild: 1 }, after: '公會寄來一張感謝狀。魔王把它撕了。' } },
-  { day: 0, who: 'boss', text: '「我的房間這週又被打爛了，這是本月第 4 次。照片我都洗好了。」',
-    left: { label: '駁回', fx: { morale: -1 }, after: '骷髏將軍把照片貼滿房間。下次勇者來會先看到。' },
-    right: { label: '理賠', fx: { gold: -1, morale: 1 }, after: '骷髏將軍用理賠金買了新王座。週五會被打爛。' } },
-
-  // ---- 週二 ----
-  { day: 1, who: 'slime', text: '「我被打到分裂成 8 隻了。請問每一隻都可以申請理賠嗎？」',
-    left: { label: '一戶只賠一份', fx: { morale: -1 }, after: '8 隻史萊姆排成一排瞪著你。很黏的那種瞪。' },
-    right: { label: '每隻都賠', fx: { gold: -2, morale: 2 }, set: 'slimeEight', after: '消息傳開，魔物界掀起一陣「分裂熱」。' } },
-  { day: 1, who: 'dragon', text: '「勇者偷走我 3 枚金幣。我有 10 萬枚，但那 3 枚是我最喜歡的。」',
-    left: { label: '駁回', fx: { morale: -1 }, set: 'dragonAngry', after: '惡龍說牠會記住你。龍的記性很好。' },
-    right: { label: '理賠', fx: { gold: -1, morale: 1 }, set: 'dragonPaid', after: '惡龍把金幣放回金山上。你完全看不出差別。' } },
-  { day: 1, who: 'king', text: '「本季保費收入太低。下週起保費全面調漲三成，你去跟魔物們說。」',
-    left: { label: '頂回去', fx: { gold: -1, morale: 1 }, after: '魔王瞇起眼睛：「你很有種。」這可能是稱讚，也可能不是。' },
-    right: { label: '照辦', fx: { gold: 2, morale: -2 }, after: '魔物們在公司門口拉布條：「保費漲、良心降」。' } },
-  { day: 1, who: 'tavern', text: '「冒險者喝光 12 桶麥酒沒付錢，還說『這是隱藏寶箱裡的道具』。」',
-    left: { label: '駁回', fx: { morale: -1 }, after: '酒館貼出新規定：「寶箱裡的道具，先付錢再拿」。' },
-    right: { label: '理賠', fx: { gold: -1, morale: 1 }, after: '哥布林們舉杯敬你。用的是冒險者沒喝完的那一桶。' } },
-
-  // ---- 週三 ----
-  { day: 2, who: 'mimicUnion', when: f => f.mimicDenied, text: '「咪咪的事我們都聽說了。全體寶箱怪罷工：從今天起，我們改當普通的箱子。」',
-    left: { label: '不讓步', fx: { morale: -2, guild: 1 }, after: '冒險者們歡呼：「終於可以安心開寶箱了！」' },
-    right: { label: '補發慰問金', fx: { gold: -2, morale: 2 }, after: '寶箱怪們復工了，咬人的力道比以前更有精神。' } },
-  { day: 2, who: 'mimicUnion', when: f => !f.mimicDenied, text: '「咪咪說你們很講理。我們 20 隻寶箱怪想集體投保。」',
-    left: { label: '婉拒（風險太高）', fx: { morale: -1 }, after: '寶箱怪工會轉頭去找了魔物互助會。' },
-    right: { label: '全部收下', fx: { gold: 2 }, set: 'mimicGroup', after: '20 隻寶箱怪排隊簽約。簽完，每一隻都被盜賊打開了。' } },
-  { day: 2, who: 'hero', text: '「你們的寶箱怪咬了我。我要求魔物保險公司賠償。」',
-    left: { label: '我們不保勇者', fx: { guild: -1 }, after: '勇者在公會抱怨了一整個下午。' },
-    right: { label: '賠你，息事寧人', fx: { gold: -1, guild: 1, morale: -1 }, after: '魔物們很不爽：「保險公司到底站哪邊？」' } },
-  { day: 2, who: 'boss', text: '「我想加保『每週被打爛險』。保費月付，用骨頭付。」',
-    left: { label: '拒保', fx: { morale: -1 }, after: '骷髏將軍喀啦喀啦地走了。' },
-    right: { label: '承保', fx: { gold: 1 }, set: 'bossWeekly', after: '你收到一箱骨頭。會計問你這要怎麼入帳。' } },
-
-  // ---- 週四 ----
-  { day: 3, who: 'imp', text: '「報告！有魔物假裝被勇者打，其實是自己摔壞的。要全面嚴查嗎？」',
-    left: { label: '全面嚴查', fx: { gold: 1, morale: -1 }, after: '查到 3 件詐保，也誤抓了 5 隻真的被打的。' },
-    right: { label: '睜一隻眼閉一隻眼', fx: { gold: -1, morale: 1 }, after: '小惡魔聳聳肩：「反正錢是魔王的。」' } },
-  { day: 3, who: 'dragon', when: f => f.dragonAngry, text: '「把那 3 枚金幣賠來。不然我燒掉你們公司。」',
-    left: { label: '不賠', fx: { gold: -2 }, after: '檔案室燒掉一半。好消息是，那一半裡有很多還沒結案的申請。' },
-    right: { label: '賠', fx: { gold: -1 }, after: '惡龍滿意地離開，順便烤熟了門口的史萊姆。（已復活）' } },
-  { day: 3, who: 'dragon', when: f => !f.dragonAngry, text: '「這次勇者偷走我 4 枚金幣……好啦，其實是我自己數錯，但能不能先賠？」',
-    left: { label: '不行', fx: { morale: -1 }, after: '惡龍嘆氣：「你真是個認真的保險公司。」' },
-    right: { label: '先賠再說', fx: { gold: -1 }, after: '惡龍開心地又數了一次：這次少了 6 枚。' } },
-  { day: 3, who: 'guild', text: '「提議合作：勇者打地城前，我們先通知你們；你們分一成保費給公會。」',
-    left: { label: '拒絕', fx: { guild: -1 }, after: '公會代表聳聳肩：「那就照舊囉。」' },
-    right: { label: '合作', fx: { gold: -1, guild: 2, morale: -1 }, after: '魔物們開始懷疑你是勇者那邊的人。' } },
-
-  // ---- 週五 ----
-  { day: 4, who: 'slime', when: f => f.slimeEight, text: '「我們 8 隻又合體了，但合體後好像少了一隻。請問這算死亡理賠嗎？」',
-    left: { label: '不算', fx: { morale: -1 }, after: '史萊姆們決定再分裂一次，數清楚到底少了誰。' },
-    right: { label: '算', fx: { gold: -1, morale: 1 }, after: '史萊姆們為那一隻辦了告別式。牠在告別式上出現了。' } },
-  { day: 4, who: 'slime', when: f => !f.slimeEight, text: '「我們搬家了，新家在冒險者看不到的地方。可以降保費嗎？」',
-    left: { label: '不降', fx: { gold: 1, morale: -1 }, after: '史萊姆一家搬回原本的地方，理由是「反正都要付錢」。' },
-    right: { label: '降', fx: { gold: -1, morale: 1 }, after: '其他魔物聽說了，開始搶著「搬家」。' } },
-  { day: 4, who: 'tavern', text: '「我們推出『勇者半價、喝到飽』，結果被吃垮了。可以理賠嗎？」',
-    left: { label: '自己招來的不賠', fx: { morale: -1 }, after: '酒館改推「勇者原價、喝一杯」。冒險者全跑光了。' },
-    right: { label: '理賠', fx: { gold: -1, morale: 1 }, after: '酒館用理賠金辦了「勇者半價第二彈」。' } },
-  { day: 4, who: 'boss', when: f => f.bossWeekly, text: '「本週被打爛了 7 次。勇者們好像把我當練習木樁。照合約，請理賠。」',
-    left: { label: '超出合約次數', fx: { morale: -2 }, after: '骷髏將軍在房門口貼了「本日公休」。勇者照樣進來了。' },
-    right: { label: '照賠', fx: { gold: -3, morale: 1 }, after: '會計看著帳本，默默把骨頭箱推回你桌上。' } },
-  { day: 4, who: 'boss', when: f => !f.bossWeekly, text: '「沒保險，房間又被打爛了。我能暫時搬去你們公司住嗎？」',
-    left: { label: '不行', fx: { morale: -1 }, after: '骷髏將軍搬去跟史萊姆一家住了。' },
-    right: { label: '住會議室吧', fx: { gold: -1, morale: 1 }, after: '會議室多了一個王座。開會變得很有壓迫感。' } }
-];
-
-const LABEL = { gold: '魔王的預算', morale: '魔物士氣', guild: '冒險者公會關係' };
-const FAIL = {
-  gold: { title: '💸 預算見底，被開除了', desc: '魔王看著空空的金庫：「保險公司是用來賺錢的，你知道吧？」你被調去當寶箱怪。' },
-  morale: { title: '👾 魔物集體退保，被開除了', desc: '魔物們在城門口舉牌：「魔物保險公司只收錢不賠錢」。魔王覺得很丟臉。' },
-  guild: { title: '⚔️ 公會派勇者來打保險公司', desc: '冒險者公會把你們列為「討伐目標」。勇者把公司的檔案櫃一個一個打開了。' },
-  guildMax: { title: '🕵️ 被懷疑是勇者的臥底', desc: '你跟冒險者公會實在太好了。魔王：「你是不是領兩份薪水？」' }
-};
+function income(c) { return c >= 8 ? 2 : c >= 4 ? 1 : 0; }
+function raidCount(t) { return t >= 7 ? 2 : t >= 4 ? 1 : 0; }
 
 // ---------- 狀態 ----------
 let state = null;
 
 function initGame() {
-  state = { m: { gold: 6, morale: 6, guild: 6 }, flags: {}, deck: [], i: 0, busy: false, over: false };
-  state.deck = CARDS;
-  $('endModal').classList.add('hidden');
+  const seed = new URLSearchParams(location.search).get('seed') || String(Date.now());
+  const rng = makeRng(seed);
+  state = {
+    rng, m: { ...START }, flags: {}, learned: new Set(), active: null,
+    week: 1, day: 0, queue: [], over: false, busy: false,
+    arcs: Object.fromEntries(ARCS.map(a => [a.id, { node: 'start', nextDay: 0, started: false, done: false }])),
+    raidBag: [], directive: null, usedDirectives: [], weekStart: { ...START }, learnedThisWeek: 0, lastWeekNote: ''
+  };
+  ['endModal', 'weekModal'].forEach(id => $(id).classList.add('hidden'));
+  $('aftermath').innerHTML = '';
   renderMeters();
+  startWeek();
+}
+
+const dayIndex = () => (state.week - 1) * 5 + state.day;
+
+// ---------- 週與日 ----------
+function startWeek() {
+  const pool = DIRECTIVES.filter(d => !state.usedDirectives.includes(d));
+  state.directive = state.rng.pick(pool);
+  state.usedDirectives.push(state.directive);
+  state.weekStart = { ...state.m };
+  state.learnedThisWeek = 0;
+  state.active = null;
+  state.day = 0;
+  state.queue = [];
+  $('weekTitle').textContent = `第 ${state.week} 週・週一早上`;
+  const story = state.week === WEEKS
+    ? '⚠️ <b>勇者小隊已經逼近魔王城，本週五就會打到城門口。</b>'
+    : `勇者小隊離魔王城還有 ${WEEKS - state.week + 1} 週的路。`;
+  $('weekBody').innerHTML = `${state.lastWeekNote}<p>${story}</p>
+    <div class="directive">😈 <b>魔王的指令：</b>${state.directive.text}<br><small>達成：預算 +2；沒達成：預算 -1</small></div>`;
+  renderClausePicker();
+  $('weekModal').classList.remove('hidden');
+  renderTop();
+}
+
+function renderClausePicker() {
+  const box = $('clausePicker');
+  if (!state.learned.size) {
+    box.innerHTML = '<p class="muted">📘 還沒學到任何條款。被魔物鑽漏洞時，就會學到一條。</p>';
+    return;
+  }
+  box.innerHTML = '<p><b>📘 本週要啟用哪一條條款？</b>（一次只能一條）</p>';
+  const opts = [...state.learned].map(k => ({ k, name: CLAUSES[k].name, desc: CLAUSES[k].desc }));
+  opts.push({ k: null, name: '不啟用', desc: '' });
+  opts.forEach(o => {
+    const b = document.createElement('button');
+    b.className = `clause-btn${state.active === o.k ? ' on' : ''}`;
+    b.innerHTML = `<b>${o.name}</b>${o.desc ? `<span>${o.desc}</span>` : ''}`;
+    b.addEventListener('click', () => { state.active = o.k; playTone(520, 0.05); renderClausePicker(); });
+    box.appendChild(b);
+  });
+}
+
+function startDay() {
+  const di = dayIndex();
+  const q = [];
+  // 故事線：優先接續進行中的，不夠再開新的
+  const ready = ARCS.filter(a => !state.arcs[a.id].done && state.arcs[a.id].nextDay <= di);
+  let ongoing = ready.filter(a => state.arcs[a.id].started);
+  let fresh = ready.filter(a => !state.arcs[a.id].started);
+  if (di === 0) fresh = fresh.filter(a => a.id === 'mimic' || a.id === 'slime');
+  ongoing = state.rng.shuffle(ongoing);
+  fresh = state.rng.shuffle(fresh);
+  [...ongoing, ...fresh].slice(0, ARCS_PER_DAY).forEach(a => q.push({ kind: 'arc', arc: a }));
+  // 突襲理賠
+  for (let i = 0; i < raidCount(state.m.t); i++) {
+    if (!state.raidBag.length) state.raidBag = state.rng.shuffle(RAIDS);
+    q.splice(state.rng.int(0, q.length), 0, { kind: 'raid', card: state.raidBag.pop() });
+  }
+  if (state.week === WEEKS && state.day === 4) q.push({ kind: 'finale' });
+  state.queue = q;
+  renderTop();
   showCard();
 }
 
-function nextCard() {
-  while (state.i < state.deck.length) {
-    const c = state.deck[state.i];
-    if (!c.when || c.when(state.flags)) return c;
-    state.i += 1;
+function endDay() {
+  const inc = income(state.m.c);
+  const name = DAY_NAMES[state.day];
+  if (inc) changeMeters({ g: inc });
+  const note = inc > 0 ? `保費收入 +${inc}` : '客戶太少，今天沒有保費收入';
+  toast(`🌙 ${name}打烊：${note}`);
+  if (checkLose()) return;
+  state.day += 1;
+  if (state.day >= 5) { setTimeout(endWeek, 900); return; }
+  setTimeout(startDay, 900);
+}
+
+function endWeek() {
+  const ok = state.directive.check(state);
+  changeMeters({ g: ok ? 2 : -1 });
+  let note = ok
+    ? '<p class="good">✅ 上週的魔王指令達成了！預算 +2。</p>'
+    : '<p class="bad">❌ 上週的魔王指令沒達成。魔王扣了你的薪水，預算 -1。</p>';
+  if (checkLose()) return;
+  if (state.week < WEEKS) {
+    changeMeters({ t: 2 });
+    note += '<p>⚔️ 勇者們升級了，出動量 +2。</p>';
+    if (checkLose()) return;
   }
-  return null;
+  state.lastWeekNote = note;
+  state.week += 1;
+  startWeek();
+}
+
+// ---------- 卡片 ----------
+function cardOf(item) {
+  if (item.kind === 'raid') return { ...item.card, whoKey: item.card.who };
+  if (item.kind === 'finale') {
+    return {
+      whoKey: 'king', text: '「勇者小隊打到城門口了！保險公司有什麼對策？」',
+      left: { label: '號召投保魔物保衛魔王城', fx: {} },
+      right: { label: '申請魔王城全額理賠', fx: {} }
+    };
+  }
+  const a = item.arc;
+  const node = a.nodes[state.arcs[a.id].node];
+  return { ...node, whoKey: node.who || a.who };
+}
+
+function effective(card, side) {
+  const opt = card[side];
+  if (side === 'right' && card.clause && card.clause.key === state.active) {
+    return { ...opt, ...card.clause, learn: null, viaClause: true, next: card.clause.next !== undefined ? card.clause.next : opt.next };
+  }
+  return opt;
+}
+
+function showCard() {
+  if (state.over) return;
+  const item = state.queue[0];
+  if (!item) { endDay(); return; }
+  const card = cardOf(item);
+  const w = WHO[card.whoKey];
+  $('cardAvatar').textContent = w.glyph;
+  $('cardAvatar').style.background = w.color;
+  $('cardWho').textContent = w.name;
+  $('cardText').textContent = card.text;
+  const left = effective(card, 'left');
+  const right = effective(card, 'right');
+  $('leftBtn').textContent = `← ${left.label}`;
+  $('rightBtn').textContent = `${right.label} →`;
+  $('clauseBadge').classList.toggle('hidden', !right.viaClause);
+  $('clauseBadge').textContent = right.viaClause ? `📘 本週條款適用：${CLAUSES[card.clause.key].name}` : '';
+  $('kindTag').textContent = item.kind === 'raid' ? '⚔️ 突襲理賠' : item.kind === 'finale' ? '🏰 決戰' : '';
+  $('leftBtn').disabled = false;
+  $('rightBtn').disabled = false;
+  $('card').className = 'card';
+  state.busy = false;
+  renderTop();
+}
+
+function choose(side) {
+  if (state.busy || state.over || !$('weekModal').classList.contains('hidden')) return;
+  const item = state.queue[0];
+  if (!item) return;
+  state.busy = true;
+  $('leftBtn').disabled = true;
+  $('rightBtn').disabled = true;
+  $('card').className = `card ${side === 'left' ? 'out-left' : 'out-right'}`;
+  showHint(null);
+
+  if (item.kind === 'finale') { finale(side); return; }
+
+  const card = cardOf(item);
+  const opt = effective(card, side);
+  changeMeters(opt.fx || {});
+  if (opt.set) state.flags[opt.set] = true;
+  let after = opt.after || '';
+  if (opt.learn) {
+    if (!state.learned.has(opt.learn)) {
+      state.learned.add(opt.learn);
+      state.learnedThisWeek += 1;
+      after += `<span class="learn">📘 被鑽漏洞了！學到新條款「${CLAUSES[opt.learn].name}」，下週一可以啟用。</span>`;
+    } else if (state.active !== opt.learn) {
+      after += `<span class="learn">📘 你學過「${CLAUSES[opt.learn].name}」，可惜本週沒有啟用。</span>`;
+    }
+  }
+  if (item.kind === 'arc') {
+    const st = state.arcs[item.arc.id];
+    st.started = true;
+    if (opt.next) { st.node = opt.next; st.nextDay = dayIndex() + 1; } else st.done = true;
+  }
+  $('aftermath').innerHTML = after;
+  const down = Object.entries(opt.fx || {}).some(([k, d]) => (k === 't' ? d > 0 : d < 0));
+  playTone(down ? 330 : 560, 0.12);
+  state.queue.shift();
+  if (checkLose()) return;
+  setTimeout(showCard, 650);
+}
+
+// ---------- 量表 ----------
+function changeMeters(fx) {
+  const changed = {};
+  Object.entries(fx).forEach(([k, d]) => {
+    if (!d) return;
+    state.m[k] = Math.max(0, Math.min(10, state.m[k] + d));
+    changed[k] = d;
+  });
+  renderMeters(changed);
 }
 
 function renderMeters(changed = {}) {
-  Object.keys(state.m).forEach(k => {
+  ['g', 'c', 't'].forEach(k => {
     const v = state.m[k];
-    const bar = $(`m-${k}`);
-    bar.style.width = `${v * 10}%`;
-    const meter = bar.closest('.meter');
+    $(`m-${k}`).style.width = `${v * 10}%`;
+    $(`v-${k}`).textContent = v;
+    const meter = $(`m-${k}`).closest('.meter');
     meter.classList.remove('flash-up', 'flash-down');
-    if (changed[k] > 0) meter.classList.add('flash-up');
-    if (changed[k] < 0) meter.classList.add('flash-down');
+    const d = changed[k];
+    if (d) meter.classList.add((k === 't' ? d < 0 : d > 0) ? 'flash-up' : 'flash-down');
   });
+  const inc = income(state.m.c);
+  $('e-g').textContent = '歸零就被開除';
+  $('e-c').textContent = inc >= 2 ? '每天保費 +2' : inc === 1 ? '每天保費 +1（8 位以上 +2）' : '每天保費 0（客戶太少，4 位以上才有收入）';
+  const rc = raidCount(state.m.t);
+  $('e-t').textContent = rc ? `每天多 ${rc} 件突襲理賠・滿 10 會打進公司` : '勇者很安分（4 以上開始突襲）';
   setTimeout(() => document.querySelectorAll('.meter').forEach(m => m.classList.remove('flash-up', 'flash-down')), 700);
 }
 
 function showHint(fx) {
-  ['gold', 'morale', 'guild'].forEach(k => {
+  ['g', 'c', 't'].forEach(k => {
     const d = fx ? (fx[k] || 0) : 0;
     $(`h-${k}`).className = `hint${d ? (Math.abs(d) >= 2 ? ' big' : ' small') : ''}`;
   });
 }
 
-function showCard() {
-  const c = nextCard();
-  if (!c) { finish(); return; }
-  const w = WHO[c.who];
-  $('dayText').textContent = DAYS[c.day];
-  $('cardAvatar').textContent = w.glyph;
-  $('cardAvatar').style.background = w.color;
-  $('cardWho').textContent = w.name;
-  $('cardText').textContent = c.text;
-  $('leftBtn').textContent = `← ${c.left.label}`;
-  $('rightBtn').textContent = `${c.right.label} →`;
-  $('leftBtn').disabled = false;
-  $('rightBtn').disabled = false;
-  const card = $('card');
-  card.className = 'card';
-  state.busy = false;
+function renderTop() {
+  $('dayText').textContent = `第 ${state.week} 週・${DAY_NAMES[Math.min(state.day, 4)]}`;
+  $('directiveText').textContent = state.directive ? `😈 ${state.directive.text}` : '';
+  $('activeClause').textContent = state.active ? `📘 啟用中：${CLAUSES[state.active].name}` : '📘 未啟用條款';
+  $('leftToday').textContent = `今天還有 ${state.queue.length} 件`;
 }
 
-function choose(side) {
-  if (state.busy || state.over) return;
-  const c = nextCard();
-  if (!c) return;
-  state.busy = true;
-  const opt = c[side];
-  const changed = {};
-  Object.entries(opt.fx).forEach(([k, d]) => {
-    state.m[k] = Math.max(0, Math.min(10, state.m[k] + d));
-    changed[k] = d;
-  });
-  if (opt.set) state.flags[opt.set] = true;
-  renderMeters(changed);
-  showHint(null);
-  $('aftermath').textContent = opt.after;
-  $('leftBtn').disabled = true;
-  $('rightBtn').disabled = true;
-  $('card').className = `card ${side === 'left' ? 'out-left' : 'out-right'}`;
-  const down = Object.values(opt.fx).some(d => d < 0);
-  playTone(down ? 330 : 560, 0.12);
-  state.i += 1;
-
-  const dead = ['gold', 'morale', 'guild'].find(k => state.m[k] <= 0);
-  if (dead || state.m.guild >= 10) {
-    state.over = true;
-    setTimeout(() => lose(dead || 'guildMax'), 900);
-    return;
-  }
-  setTimeout(showCard, 650);
+function toast(text) {
+  $('aftermath').innerHTML = `<span class="night">${text}</span>`;
 }
 
-function lose(kind) {
-  playTone(150, 0.4, 'sawtooth');
-  const f = FAIL[kind];
-  const c = state.deck[state.i - 1];
-  $('endTitle').textContent = f.title;
-  $('endDesc').innerHTML = `${f.desc}<br><br>撐到了：<b>${DAYS[c.day]}</b>，處理了 ${countHandled()} 件申請。`;
-  $('endModal').classList.remove('hidden');
-}
-
-function countHandled() {
-  let n = 0;
-  for (let i = 0; i < state.i; i++) { const c = state.deck[i]; if (!c.when || c.when(state.flags)) n += 1; }
-  return n;
-}
-
-function finish() {
+// ---------- 結束 ----------
+function checkLose() {
+  let kind = null;
+  if (state.m.g <= 0) kind = 'fired_g';
+  else if (state.m.c <= 0) kind = 'fired_c';
+  else if (state.m.t >= 10) kind = 'fired_t';
+  if (!kind) return false;
   state.over = true;
-  const { gold, morale, guild } = state.m;
-  let title;
-  let desc;
-  if (gold >= 6 && morale <= 3) { title = '😈 魔王的愛將（魔物的公敵）'; desc = '金庫滿滿，魔物們在背後叫你「吸血鬼」。真正的吸血鬼表示不滿。'; }
-  else if (morale >= 7 && gold <= 3) { title = '👾 魔物之友（魔王的眼中釘）'; desc = '魔物們把你的畫像掛在地城入口。魔王把你的薪水砍了一半。'; }
-  else if (guild >= 7) { title = '🤝 公會的好朋友'; desc = '冒險者公會送你一張「榮譽冒險者」證書。你把它藏在抽屜最深處。'; }
-  else { title = '📋 平安撐過第一週'; desc = '各方都有點不滿，但也都還能接受。這大概就是保險業吧。'; }
-  $('endTitle').textContent = title;
-  $('endDesc').innerHTML = `${desc}<br><br>💰 預算 ${gold}／👾 士氣 ${morale}／⚔️ 公會 ${guild}<br><small>（試玩版只有一週。下週預告：寶箱怪工會、分裂熱、惡龍的金幣保衛戰。）</small>`;
+  setTimeout(() => ending(kind, `撐到第 ${state.week} 週${DAY_NAMES[Math.min(state.day, 4)]}。`), 900);
+  return true;
+}
+
+function finale(side) {
+  const { g, c, t } = state.m;
+  let kind;
+  if (state.flags.heroClient) kind = 'client';
+  else if (t <= 2) kind = 'peace';
+  else if (state.flags.ghostSpy && t <= 5) kind = 'sleepy';
+  else if (side === 'left') kind = c >= 7 ? 'shield' : state.flags.dragonAlly ? 'dragon' : 'flee';
+  else kind = g >= 6 ? 'payout' : 'broke';
+  state.over = true;
+  playTone(700, 0.3);
+  setTimeout(() => ending(kind, '撐完了三週！'), 700);
+}
+
+function loadEndings() {
+  try { return new Set(JSON.parse(localStorage.getItem(SAVE_KEY) || '[]')); } catch (_) { return new Set(); }
+}
+
+function ending(kind, sub) {
+  const got = loadEndings();
+  const isNew = !got.has(kind);
+  got.add(kind);
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify([...got])); } catch (_) {}
+  const e = ENDINGS[kind];
+  state.endingKind = kind;
+  $('endTitle').textContent = e.title;
+  const { g, c, t } = state.m;
+  $('endDesc').innerHTML = `${isNew ? '<span class="new-ending">✨ 新結局！</span><br>' : ''}${e.desc}<br><br>
+    <small>${sub}　💰 預算 ${g}／👾 投保魔物 ${c}／⚔️ 勇者出動量 ${t}・學到 ${state.learned.size} / ${Object.keys(CLAUSES).length} 條條款</small>`;
+  renderGallery(got);
   $('endModal').classList.remove('hidden');
-  playTone(700, 0.25);
+}
+
+function renderGallery(got = loadEndings()) {
+  const keys = Object.keys(ENDINGS);
+  $('galleryCount').textContent = `${got.size} / ${keys.length}`;
+  $('gallery').innerHTML = keys.map(k => `<div class="g-item${got.has(k) ? ' got' : ''}">${got.has(k) ? ENDINGS[k].title : '？？？'}</div>`).join('');
 }
 
 // ---------- 事件 ----------
@@ -243,9 +330,9 @@ $('rightBtn').addEventListener('click', () => choose('right'));
 ['left', 'right'].forEach(side => {
   const btn = $(`${side}Btn`);
   btn.addEventListener('mouseenter', () => {
-    const c = nextCard();
-    if (!c || state.busy) return;
-    showHint(c[side].fx);
+    const item = state.queue[0];
+    if (!item || state.busy || item.kind === 'finale') return;
+    showHint(effective(cardOf(item), side).fx);
     $('card').className = `card tilt-${side}`;
   });
   btn.addEventListener('mouseleave', () => { showHint(null); if (!state.busy) $('card').className = 'card'; });
@@ -256,10 +343,21 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') choose('right');
 });
 $('introBtn').addEventListener('click', () => $('introModal').classList.add('hidden'));
+$('weekGoBtn').addEventListener('click', () => {
+  $('weekModal').classList.add('hidden');
+  $('aftermath').innerHTML = '';
+  startDay();
+});
 $('againBtn').addEventListener('click', initGame);
+renderGallery();
+$('introGallery').textContent = `已收集結局 ${loadEndings().size} / ${Object.keys(ENDINGS).length}`;
 
 if (new URLSearchParams(location.search).has('debug')) {
-  window.__cards = { state: () => state, choose, next: nextCard };
+  window.__desk = {
+    state: () => state, choose, cardOf, effective,
+    go: () => $('weekGoBtn').click(),
+    resetEndings: () => localStorage.removeItem(SAVE_KEY)
+  };
 }
 
 initGame();

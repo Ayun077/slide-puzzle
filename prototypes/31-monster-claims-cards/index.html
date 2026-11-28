@@ -4,44 +4,66 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>《魔物保險公司：理賠窗口》Monster Claims Desk</title>
-  <link rel="stylesheet" href="./style.css?v=1" />
+  <link rel="stylesheet" href="./style.css?v=2" />
 </head>
 <body>
   <div class="app">
     <header class="topbar">
       <a href="../index.html" class="back-link">← 返回大廳</a>
-      <h1>《魔物保險公司》<span>理賠窗口・第 1 週</span></h1>
-      <div class="day" id="dayText">週一</div>
+      <h1>《魔物保險公司》<span>理賠窗口</span></h1>
+      <div class="day" id="dayText">第 1 週・週一</div>
     </header>
 
+    <div class="status-row">
+      <span id="directiveText" class="directive-mini"></span>
+      <span id="activeClause" class="clause-mini"></span>
+    </div>
+
     <div class="meters">
-      <div class="meter" data-k="gold"><span class="icon">💰</span><span class="name">魔王的預算</span><div class="bar"><i id="m-gold"></i></div><b class="hint" id="h-gold"></b></div>
-      <div class="meter" data-k="morale"><span class="icon">👾</span><span class="name">魔物士氣</span><div class="bar"><i id="m-morale"></i></div><b class="hint" id="h-morale"></b></div>
-      <div class="meter" data-k="guild"><span class="icon">⚔️</span><span class="name">冒險者公會關係</span><div class="bar"><i id="m-guild"></i></div><b class="hint" id="h-guild"></b></div>
+      <div class="meter"><span class="icon">💰</span><span class="name">預算 <b id="v-g">6</b></span><div class="bar"><i id="m-g"></i></div><b class="hint" id="h-g"></b><small class="effect" id="e-g"></small></div>
+      <div class="meter"><span class="icon">👾</span><span class="name">投保魔物 <b id="v-c">6</b></span><div class="bar"><i id="m-c"></i></div><b class="hint" id="h-c"></b><small class="effect" id="e-c"></small></div>
+      <div class="meter threat"><span class="icon">⚔️</span><span class="name">勇者出動量 <b id="v-t">3</b></span><div class="bar"><i id="m-t"></i></div><b class="hint" id="h-t"></b><small class="effect" id="e-t"></small></div>
     </div>
 
     <main class="stage">
       <div class="card" id="card">
+        <div class="kind-tag" id="kindTag"></div>
         <div class="avatar" id="cardAvatar">箱</div>
         <div class="who" id="cardWho">-</div>
         <p class="text" id="cardText">-</p>
+        <div class="clause-badge hidden" id="clauseBadge"></div>
       </div>
       <div class="choices">
         <button class="choice left" id="leftBtn">← -</button>
         <button class="choice right" id="rightBtn">- →</button>
       </div>
       <p class="aftermath" id="aftermath"></p>
-      <p class="keys">鍵盤 ← → 也可以選。滑鼠移到選項上，會顯示哪些量表會變動。</p>
+      <p class="keys"><span id="leftToday"></span>　・　鍵盤 ← → 也可以選；滑鼠移到選項上，會顯示哪些量表會變動。</p>
     </main>
   </div>
 
   <div id="introModal" class="modal">
     <div class="modal-card">
       <h2>🏰 魔物保險公司・理賠窗口</h2>
-      <p>你坐在魔王城保險公司的理賠窗口。魔物、冒險者、魔王本人輪流來敲門。<br>每張申請只有兩個選擇。</p>
-      <p>注意三條量表：<b>💰 魔王的預算</b>、<b>👾 魔物士氣</b>、<b>⚔️ 冒險者公會關係</b>。<br>任何一條歸零，你就被開除。公會關係太好（滿格）也不行，魔王會懷疑你是勇者派來的臥底。</p>
-      <p>撐過這一週（週一到週五）。</p>
+      <p>你坐在魔王城保險公司的理賠窗口。魔物、勇者、魔王本人輪流上門，每件申請只有兩個選擇。</p>
+      <ul>
+        <li>💰 <b>預算</b>：理賠要花錢，歸零就被開除。</li>
+        <li>👾 <b>投保魔物</b>：每天打烊收保費：4～7 位 +1、8 位以上 +2、3 位以下沒收入。駁回太多，魔物會退保。</li>
+        <li>⚔️ <b>勇者出動量</b>：得罪冒險者公會，勇者就會更常出門，每天多出「突襲理賠」。滿 10 會打進公司。勇者每週都會升級，出動量自己會往上爬。</li>
+      </ul>
+      <p>📘 <b>條款要被坑過才學得到</b>：魔物鑽漏洞之後，你會學到對應的條款，每週一挑一條啟用。</p>
+      <p>⚠️ 勇者小隊正朝魔王城前進，<b>三週後的週五</b>就會打到城門口。</p>
+      <p class="muted" id="introGallery"></p>
       <button id="introBtn" class="btn primary">開始上班</button>
+    </div>
+  </div>
+
+  <div id="weekModal" class="modal hidden">
+    <div class="modal-card">
+      <h2 id="weekTitle">第 1 週</h2>
+      <div id="weekBody"></div>
+      <div id="clausePicker" class="clause-picker"></div>
+      <button id="weekGoBtn" class="btn primary">開始這一週 →</button>
     </div>
   </div>
 
@@ -49,13 +71,17 @@
     <div class="modal-card">
       <h2 id="endTitle">-</h2>
       <p id="endDesc"></p>
+      <h3 class="gallery-title">📚 結局圖鑑 <span id="galleryCount"></span></h3>
+      <div id="gallery" class="gallery"></div>
       <div class="modal-actions">
-        <button id="againBtn" class="btn primary">重玩這一週</button>
+        <button id="againBtn" class="btn primary">再上一次班</button>
         <a href="../index.html" class="btn">回到大廳</a>
       </div>
     </div>
   </div>
 
-  <script src="./game.js?v=1"></script>
+  <script src="../shared/claude.js?v=3"></script>
+  <script src="./cards.js?v=2"></script>
+  <script src="./game.js?v=4"></script>
 </body>
 </html>
