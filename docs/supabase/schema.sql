@@ -18,6 +18,11 @@ create index if not exists level_times_rank on public.level_times (level_key, ms
 
 alter table public.level_times enable row level security;
 
+-- 明確開放資料表給 API（建專案時沒勾「Grant API access to new tables automatically」也能用；
+-- 實際能做什麼仍由下面的 RLS 規則限制）
+grant select on public.level_times to anon, authenticated;
+grant insert (level_key, ms, name) on public.level_times to authenticated;
+
 -- 誰都能看排行；只能新增自己的成績；不能修改、不能刪除（沒有 update／delete 規則）
 drop policy if exists "level_times read" on public.level_times;
 create policy "level_times read" on public.level_times

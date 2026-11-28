@@ -4,8 +4,8 @@ extends RefCounted
 ## 空字串 = 不連線，排行榜只顯示自己的紀錄。設定步驟見 docs/supabase/README.md。
 ## 注意：不要填 service_role／secret key。
 
-const SUPABASE_URL := ""
-const SUPABASE_KEY := ""
+const SUPABASE_URL := "https://gziupwujmjdbysjgcuza.supabase.co"
+const SUPABASE_KEY := "sb_publishable_WfHyp5N1sg_M4Tn_3lEs_g_yEXOFifn"
 
 
 static func ready() -> bool:
