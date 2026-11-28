@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《魔物保險公司：經營版》Monster Underwriter</title>
+  <link rel="stylesheet" href="./style.css?v=1" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <a href="../index.html" class="back-link">← 返回大廳</a>
+        <h1>《魔物保險公司》<span>經營版・第 1 週</span></h1>
+      </div>
+      <div class="hud">
+        <div class="pill" id="phasePill">週一～週三：簽約</div>
+        <div class="pill">本週損益：<strong id="netVal">0</strong> G</div>
+        <div class="pill">魔物口碑：<strong id="repVal">50</strong></div>
+        <div class="pill">魔王的業績目標：<strong>300 G</strong></div>
+      </div>
+    </header>
+
+    <!-- 簽約 -->
+    <main id="signView" class="view">
+      <section class="panel client-panel">
+        <div class="progress" id="clientProgress">客戶 1 / 5</div>
+        <div class="client-head">
+          <div class="avatar" id="clientAvatar">箱</div>
+          <div>
+            <div class="client-name" id="clientName">-</div>
+            <div class="client-sub">來投保的魔物</div>
+          </div>
+        </div>
+        <p class="bubble" id="clientPitch">-</p>
+        <button id="askBtn" class="btn ghost">💬 -</button>
+        <p class="bubble answer hidden" id="clientAnswer"></p>
+        <p class="reaction" id="clientReaction"></p>
+      </section>
+
+      <section class="panel contract-panel">
+        <h2>📄 擬定保單</h2>
+        <h3>保費（每週）</h3>
+        <div class="premium-row" id="premiumRow"></div>
+        <h3>排除條款 <small>（勾越多越安全，但客戶可能不買單）</small></h3>
+        <div class="clause-list" id="clauseList"></div>
+        <div class="contract-actions">
+          <button id="offerBtn" class="btn primary">✍️ 提出合約</button>
+          <button id="skipBtn" class="btn">🙅 不保這位</button>
+        </div>
+        <p class="tries" id="triesText"></p>
+      </section>
+
+      <aside class="panel signed-panel">
+        <h2>🗂️ 本週合約</h2>
+        <ul id="signedList" class="signed-list"></ul>
+      </aside>
+    </main>
+
+    <!-- 勇者週 -->
+    <main id="raidView" class="view hidden">
+      <section class="panel raid-panel">
+        <h2>⚔️ 週四～週五：冒險者小隊出動</h2>
+        <div class="map" id="raidMap"></div>
+        <ul class="raid-log" id="raidLog"></ul>
+        <div class="raid-actions">
+          <button id="raidSkipBtn" class="btn">⏩ 快轉</button>
+          <button id="toClaimsBtn" class="btn primary hidden">📬 週末：理賠日 →</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- 理賠日 -->
+    <main id="claimView" class="view hidden">
+      <section class="panel claim-panel">
+        <div class="progress" id="claimProgress">理賠 1 / 3</div>
+        <div class="client-head">
+          <div class="avatar" id="claimAvatar">箱</div>
+          <div>
+            <div class="client-name" id="claimName">-</div>
+            <div class="client-sub" id="claimSub">-</div>
+          </div>
+        </div>
+        <p class="incident" id="claimIncident">-</p>
+        <p class="bubble" id="claimArgue">-</p>
+        <table class="bill" id="claimBill"></table>
+        <div class="contract-actions">
+          <button id="payContractBtn" class="btn primary">📜 照合約賠</button>
+          <button id="payAllBtn" class="btn">🤝 通融全賠</button>
+        </div>
+        <p class="reaction" id="claimReaction"></p>
+        <button id="nextClaimBtn" class="btn primary hidden">下一件 →</button>
+      </section>
+    </main>
+  </div>
+
+  <div id="introModal" class="modal">
+    <div class="modal-card">
+      <h2>🏰 魔物保險公司報到</h2>
+      <p>勇者到處敲罐子、開寶箱、打爛頭目房間……魔物們終於受不了，決定買保險。<br>你是魔王城保險公司的新任經理。</p>
+      <ol>
+        <li><b>週一～週三</b>：5 位魔物來投保。決定保費、勾選排除條款。條款太嚴，客戶會走人。</li>
+        <li><b>週四～週五</b>：冒險者小隊出動。你只能看著。</li>
+        <li><b>週末</b>：魔物拿著理賠申請上門。<b>條款沒寫到的，牠們一定會鑽漏洞。</b></li>
+      </ol>
+      <p>魔王的要求：本週損益至少 <b>+300 G</b>。</p>
+      <button id="introBtn" class="btn primary">開始上班</button>
+    </div>
+  </div>
+
+  <div id="reportModal" class="modal hidden">
+    <div class="modal-card">
+      <h2 id="reportTitle">週報</h2>
+      <div id="reportBody" class="report-body"></div>
+      <div class="modal-actions">
+        <button id="againBtn" class="btn primary">重玩這一週</button>
+        <a href="../index.html" class="btn">回到大廳</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="../shared/claude.js?v=3"></script>
+  <script src="./game.js?v=1"></script>
+</body>
+</html>
