@@ -144,12 +144,18 @@ const ARCS = [
   } },
 
   { id: 'treant', who: 'treant', nodes: {
-    start: { text: '「新手村的木工又來砍我了，說要做新手用的木盾。我已經被做成 400 面盾了。」',
-      left: { label: '駁回', fx: DENY, after: '老橡嘆了一口氣，掉了幾片葉子。', next: 'protest' },
-      right: { label: '理賠', fx: PAY, after: '老橡用理賠金買了生髮水，枝頭冒出新芽。', next: 'protest' } },
-    protest: { who: 'guild', text: '「樹人在新手村外靜坐抗議，新手們沒有木盾可以用了。請貴公司處理。」',
-      left: { label: '支持樹人', fx: { c: 1, t: 2 }, after: '公會改發鐵盾給新手。新手們拿不動，只好更常找魔物出氣。', next: null },
-      right: { label: '勸樹人回家', fx: { c: -1, t: -1 }, after: '老橡回家了，臨走前回頭看了你一眼。樹的眼神很難懂，但看得出來很難過。', next: null } }
+    start: { text: '「有個勇者在我身上刻了『阿爾文到此一遊』。現在全大陸的勇者都跑來刻字，我身上已經沒有空位了。」',
+      left: { label: '駁回', fx: DENY, after: '老橡嘆了一口氣。風吹過的時候，身上的字沙沙作響。', next: 'wall' },
+      right: { label: '理賠（磨平費）', fx: PAY, after: '工匠花了三天把老橡磨平，磨下來的木屑寫滿了人名。', next: 'regrow' } },
+    wall: { text: '「既然不賠，我決定開放留言，刻一句收 1 G。」',
+      left: { label: '這樣不太好', fx: { c: -1 }, after: '老橡很失望，把枝頭的鳥窩都抖掉了。', next: null },
+      right: { label: '好主意', fx: { g: 1, t: 1 }, after: '老橡變成新手村的打卡景點。來刻字的勇者，順便把附近的魔物也打了。', next: 'confess' } },
+    confess: { text: '「今天有個勇者在我身上刻了告白……對象是骷髏將軍。我該轉告嗎？」',
+      left: { label: '別多事', fx: {}, after: '那行告白被下一位勇者的「到此一遊」蓋掉了。', next: null },
+      right: { label: '轉告', fx: { c: 1, t: -1 }, after: '骷髏將軍害羞得散成一地骨頭。那位勇者這週沒出任務，一直在樹下等回覆。', next: null } },
+    regrow: { text: '「磨平之後長出新樹皮了。不過新樹皮上自己長出一行字：『理賠窗口到此一遊』。」',
+      left: { label: '再磨掉', fx: { g: -1 }, after: '磨掉之後又長出來了，這次還多了一個愛心。', next: null },
+      right: { label: '留著當廣告', fx: { c: 1, t: 1 }, after: '魔物們看到廣告來投保；勇者們看到廣告，知道附近有保險公司可以砸。', next: null } }
   } },
 
   { id: 'ghost', who: 'ghost', nodes: {
@@ -165,21 +171,31 @@ const ARCS = [
   } },
 
   { id: 'trapper', who: 'trapper', nodes: {
-    start: { text: '「盜賊把我做的陷阱全拆了，拿去黑市轉賣。我在黑市看到自己的作品，標價比我賣的還高。」',
-      left: { label: '駁回', fx: DENY, after: '陷阱工匠決定以後在每個陷阱上刻名字。', next: 'scheme' },
-      right: { label: '理賠', fx: PAY, after: '陷阱工匠用理賠金去黑市，把自己的陷阱買了回來。', next: 'scheme' } },
-    scheme: { text: '「我想推出『收費陷阱』：踩到的勇者要付錢給我們。需要貴公司背書。」',
-      left: { label: '拒絕', fx: {}, after: '陷阱工匠失望地收起設計圖。圖上畫著一個投幣孔。', next: null },
-      right: { label: '背書', fx: { g: 2, t: 2 }, after: '收費陷阱大獲成功，勇者們氣炸了。公會開會討論「該怎麼對付這家保險公司」。', next: null } }
+    start: { text: '「勇者發現：跳進我挖的陷阱洞，剛好會掉進寶物庫。現在他們把陷阱當電梯用。」',
+      left: { label: '駁回', fx: DENY, after: '陷阱工匠在洞口插了一塊牌子：「這不是電梯」。勇者們以為是密碼。', next: 'toll' },
+      right: { label: '理賠（填洞費）', fx: PAY, after: '洞填好了。工匠說，下一個陷阱一定會做得更好。', next: 'oops' } },
+    toll: { text: '「既然填不起來，我想在洞口收費：跳一次 3 G。」',
+      left: { label: '不行', fx: {}, after: '勇者們繼續免費搭電梯，有人還在洞口排隊。', next: null },
+      right: { label: '收吧', fx: { g: 2, t: 2 }, after: '勇者們乖乖付錢跳洞，跳完順便把寶物庫搬空了。', next: null } },
+    oops: { text: '「新陷阱做好了，效果非常好。……今天早上抓到的是魔王。」',
+      left: { label: '工傷你自己賠', fx: { c: -1 }, after: '工匠拿全部家當賠給魔王。魔王只收了一顆螺絲當紀念。', next: null },
+      right: { label: '公司來處理', fx: { g: -1 }, after: '你帶著水果去探望魔王。魔王還卡在洞裡，表情很複雜。', next: 'king' } },
+    king: { who: 'king', text: '「那個陷阱……很好。放到城門口去。」',
+      left: { label: '遵命', fx: { t: -2 }, after: '城門口多了一個專抓勇者的洞，洞口還貼心地寫著「歡迎光臨」。', next: null },
+      right: { label: '太危險了', fx: { c: 1 }, after: '魔王有點失望，把陷阱放在自己的臥室門口，用來防媽媽。', next: null } }
   } },
 
   { id: 'wolf', who: 'wolf', nodes: {
-    start: { text: '「本月第 2,000 次被新手殺掉。申請職業傷害。」',
-      left: { label: '駁回', fx: DENY, after: '野狼在新手村外仰天長嘯。新手們以為是新任務，又來了一批。', next: 'pack' },
-      right: { label: '理賠', fx: PAY, after: '野狼用理賠金買了護膝。新手們打得更起勁了。', next: 'pack' } },
-    pack: { text: '「野狼們決定組隊。從今天起，我們一次出現 20 隻。」',
-      left: { label: '勸牠們冷靜', fx: DENY, after: '野狼們決定改成一次出現 19 隻。', next: null },
-      right: { label: '支持', fx: { c: 1, t: 2 }, after: '新手們不敢出村了。公會派了一隊老手來處理。', next: null } }
+    start: { text: '「新手村的新手太多，狼不夠用。現在新手拿號碼牌排隊等我復活，我一天要復活 80 次。申請復活費。」',
+      left: { label: '駁回', fx: DENY, after: '野狼拖著疲憊的身體回去上班。門口已經排到 37 號了。', next: 'number' },
+      right: { label: '理賠', fx: { g: -2, c: 1 }, learn: 'K4', after: '野狼拿到 80 份復活費，開心地跑回去再被打 80 次。', next: 'number' },
+      clause: { key: 'K4', label: '照條款：復活費自理', fx: {}, after: '野狼看完條款，決定把「復活」改成「裝死」。', next: 'number' } },
+    number: { text: '「我們想限量：每天發 50 張號碼牌，抽到才能打狼。抽不到的……可以去打別的魔物。」',
+      left: { label: '別害到別人', fx: {}, after: '野狼繼續一天被打 80 次，打卡鐘都打壞了。', next: null },
+      right: { label: '發吧', fx: { c: 1, t: 1 }, after: '抽不到號碼的新手跑去打史萊姆家。史萊姆一家寄來抗議信。', next: 'vip' } },
+    vip: { text: '「號碼牌太搶手，黑市開始賣『優先打狼券』。賣的人是……我們自己。」',
+      left: { label: '這樣不行吧', fx: { c: -1 }, after: '野狼們低著頭把券收回來，尾巴也垂下來了。', next: null },
+      right: { label: '分公司一成', fx: { g: 2, t: 1 }, after: '優先打狼券賣到缺貨。新手們越打越強，開始往地城深處走。', next: null } }
   } },
 
   { id: 'minotaur', who: 'minotaur', nodes: {
@@ -201,12 +217,15 @@ const ARCS = [
   } },
 
   { id: 'dummy', who: 'dummy', nodes: {
-    start: { text: '「我的工作就是被打。最近勇者們練得太認真了，我的身體只剩下一半。」',
-      left: { label: '駁回', fx: DENY, after: '木樁精靈點點頭：「我懂，被打是我的本分。」', next: 'raise' },
-      right: { label: '理賠', fx: PAY, after: '木樁精靈補了新的木頭。勇者們很開心：「木樁變大了！」', next: 'raise' } },
-    raise: { text: '「其實我也想加薪……我知道這不歸你們管，我只是想找個人說說。」',
-      left: { label: '去找魔王吧', fx: {}, after: '木樁精靈去找魔王，被魔王拿來練拳。', next: null },
-      right: { label: '辛苦了', fx: { c: 1 }, after: '木樁精靈哭了。木頭哭的時候會冒出樹脂。', next: null } }
+    start: { text: '「勇者每天拿我練劍。被砍了十年，我把所有劍技都看會了。這算職業傷害，還是在職進修？」',
+      left: { label: '算進修，不賠', fx: DENY, after: '木樁精靈點點頭，在心裡又複習了一次「迴旋斬」。', next: 'offer' },
+      right: { label: '算職業傷害', fx: PAY, after: '木樁精靈用理賠金在地城開了一間道館。', next: 'dojo' } },
+    offer: { text: '「勇者學院想挖角我去當劍術老師，月薪是你們理賠的十倍。」',
+      left: { label: '去吧', fx: { t: 2 }, after: '勇者們的劍術突飛猛進。老師上課一動也不動，學生們說這叫「不動心」。', next: null },
+      right: { label: '留下，我們加保', fx: { g: -2, t: -1 }, after: '木樁精靈留下了。勇者學院的練習場，從此只剩一根普通的木頭。', next: null } },
+    dojo: { text: '「道館開張了！我教魔物劍術，史萊姆學得最快。」',
+      left: { label: '收學費', fx: { g: 1 }, after: '史萊姆們學會了所有劍技。可惜牠們沒有手。', next: null },
+      right: { label: '免費教', fx: { c: 1, t: -1 }, after: '魔物們學會了格擋。勇者們發現，這週的魔物都很難打。', next: null } }
   } },
 
   { id: 'guild', who: 'guild', nodes: {
