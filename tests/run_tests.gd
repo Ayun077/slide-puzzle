@@ -87,6 +87,7 @@ func _init() -> void:
 	_run("Supabase 排行榜：暱稱、登入回應、排行解析、設定", _test_supabase_pure)
 	_run("CrazyGames 存檔走 Data Module：雲端有就用雲端", _test_portal_save)
 	_run("排行榜防作弊：每關最快下限表與不收判斷", _test_level_limits)
+	_run("新功能說明卡節奏：一次一張、隔 2 關、其他亮紅點", _test_guide_pace)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
@@ -2691,3 +2692,31 @@ func _test_level_limits() -> void:
 	check(not SL.rejected({"code": 0, "data": null}), "連不上不算不收")
 	check(SL.error_code({"code": 0, "result": 0}, {"code": 401, "result": 0}) == "0/401", "連不上時的錯誤代碼：登入讀取/直接讀取")
 	check(SL.error_code({"code": 200, "result": 7}, {"code": 200}) == "200.7/200", "Godot 端出錯時加上結果碼")
+
+func _test_guide_pace() -> void:
+	var OB = load("res://scripts/core/onboarding.gd")
+	var SS = load("res://scripts/core/save_store.gd")
+	check(OB.guide_plan([], 3, -1)["popup"] == "", "沒有新功能就不跳")
+	var p1: Dictionary = OB.guide_plan(["cabin"], 1, -1)
+	check(p1["popup"] == "cabin" and p1["dots"].is_empty(), "第一次解鎖照常跳卡")
+	var p2: Dictionary = OB.guide_plan(["store"], 2, 1)
+	check(p2["popup"] == "" and p2["dots"] == ["store"], "上一張才隔 1 關：不跳，亮紅點")
+	var p3: Dictionary = OB.guide_plan(["store", "gallery"], 3, 1)
+	check(p3["popup"] == "store" and p3["dots"] == ["gallery"], "隔 2 關：只跳一張，其他亮紅點")
+	# 實際模擬新玩家前 7 關：每關回主頁最多一張，總共跳的張數比解鎖的功能少
+	var st = SS.new()
+	var shown := []
+	for lv in range(1, 8):
+		st.mark_cleared("a", lv, 3)
+		var plan: Dictionary = OB.guide_plan(OB.pending_guides(st), lv, int(st.data["guide_last"]))
+		if plan["popup"] != "":
+			shown.append(plan["popup"])
+			st.data["seen_intro"].append("unlock_" + String(plan["popup"]))
+			st.data["guide_last"] = lv
+	check(shown.size() <= 4 and shown[0] == "cabin", "前 7 關跳卡不超過 4 張、第一張是小木屋（實際：%s）" % [shown])
+	check(not OB.pending_guides(st).is_empty(), "沒跳到的功能還在等玩家點紅點")
+	var old = SS.new()
+	for lv in range(1, 31):
+		old.mark_cleared("a", lv, 3)
+	old.data["unlocked"] = ["cabin", "store"]
+	check(OB.pending_guides(old).is_empty(), "早就過很多關的舊存檔不補介紹")

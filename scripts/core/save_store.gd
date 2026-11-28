@@ -31,6 +31,7 @@ static func defaults() -> Dictionary:
 		"stickers": [],                                    # 已獲得的成就貼紙 id
 		"unlocked": [],                                    # 已經開放的主頁功能（改門檻時舊存檔不會被鎖回去，見 unlocks.gd）
 		"seen_intro": [],                                  # 看過的新元素教學卡
+		"guide_last": -1,                                  # 上一次跳「新功能」說明卡時的過關數（控制節奏，見 onboarding.gd guide_plan）
 		"series_claimed": [],                             # 已領過獎勵的圖鑑系列 id
 		"daily": {"records": {}, "streak": 0, "best_streak": 0, "last_date": "", "tries": {}},  # 每日挑戰（日期為 UTC）
 		"custom": [],                                       # 玩家自己畫的關卡 [{name, code}]

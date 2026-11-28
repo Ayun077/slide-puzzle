@@ -1233,6 +1233,8 @@ func show_main() -> void:
 	# ① 主線關卡是最大的主角（整排大卡，按下去直接開始下一關）② 每日挑戰、小木屋並排 ③ 其他功能縮成一排小圖示，
 	# 無限模式、森林探險、背包・市集、我的紀錄收進「更多玩法」④ 還沒解鎖的入口不顯示，只提示下一個
 	var badges := Badges.home(SaveData.store, SaveData.today())
+	if SaveData.enabled:
+		_plan_unlock_guide()
 	var n := LevelLib.count("a")
 	var cleared := Unlocks.cleared_count(SaveData.store)
 	var card := HomeStyle.col(th, "card")
@@ -1241,10 +1243,12 @@ func show_main() -> void:
 	var duo := HBoxContainer.new()
 	duo.add_theme_constant_override("separation", 14)
 	if Unlocks.is_open(SaveData.store, "daily"):
-		duo.add_child(_daily_card(card, edge))
+		var dc := _daily_card(card, edge)
+		_guide_dot(dc, "daily")
+		duo.add_child(dc)
 	if Unlocks.is_open(SaveData.store, "cabin"):
 		var cc := _cabin_card(card, edge)
-		if bool(badges["cabin"]):
+		if not _guide_dot(cc, "cabin") and bool(badges["cabin"]):
 			_add_badge(cc)
 		duo.add_child(cc)
 	for c: Control in duo.get_children():
@@ -1256,9 +1260,13 @@ func show_main() -> void:
 	var duo2 := HBoxContainer.new()
 	duo2.add_theme_constant_override("separation", 14)
 	if Unlocks.is_open(SaveData.store, "endless"):
-		duo2.add_child(_endless_card(card, edge))
+		var ec := _endless_card(card, edge)
+		_guide_dot(ec, "endless")
+		duo2.add_child(ec)
 	if Unlocks.is_open(SaveData.store, "expedition"):
-		duo2.add_child(_expedition_card(card, edge))
+		var xc := _expedition_card(card, edge)
+		_guide_dot(xc, "expedition")
+		duo2.add_child(xc)
 	for c: Control in duo2.get_children():
 		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if duo2.get_child_count() > 0:
@@ -1278,7 +1286,7 @@ func show_main() -> void:
 		if feat != "" and not Unlocks.is_open(SaveData.store, feat):
 			continue
 		var db := _dock_btn(sp[1], sp[2], sp[3], card, edge)
-		if bool(sp[4]):
+		if not _guide_dot(db, feat) and bool(sp[4]):
 			_add_badge(db)
 		dock.add_child(db)
 	var nx := Unlocks.next_locked(SaveData.store)
@@ -1343,38 +1351,66 @@ func _unlock_open(feature: String) -> Callable:
 		_: return adventure.show_bag
 
 
+## 這次回主頁的說明卡計畫（_build_home 算一次：{popup, dots}，見 Onboarding.guide_plan）
+var _guide := {"popup": "", "dots": []}
+
+
+func _plan_unlock_guide() -> void:
+	var st = SaveData.store
+	var n_seen: int = st.data["seen_intro"].size()
+	var pending := Onboarding.pending_guides(st)
+	if st.data["seen_intro"].size() != n_seen:
+		SaveData.save_data()
+	_guide = Onboarding.guide_plan(pending, Unlocks.cleared_count(st), int(st.data.get("guide_last", -1)))
+
+
+## 入口亮「新功能」紅點：玩家自己點進去就算介紹過
+func _guide_dot(ctrl: Control, feat: String) -> bool:
+	if not feat in _guide["dots"]:
+		return false
+	_add_badge(ctrl)
+	var btn: Button = ctrl as Button
+	if btn == null:
+		var found := ctrl.find_children("*", "Button", true, false)
+		btn = found[0] if not found.is_empty() else null
+	if btn:
+		btn.pressed.connect(_mark_guide_seen.bind(feat))
+	return true
+
+
+func _mark_guide_seen(feat: String) -> void:
+	var seen: Array = SaveData.store.data["seen_intro"]
+	if not ("unlock_" + feat) in seen:
+		seen.append("unlock_" + feat)
+		SaveData.save_data()
+
+
+## 一次回主頁最多跳一張（2026-11-28：以前按「知道了」會接著跳下一張，前幾關會連跳好幾張）
 func _show_unlock_guide() -> void:
 	if is_instance_valid(_dialog) or not is_inside_tree():
 		return
-	var st = SaveData.store
-	var seen: Array = st.data["seen_intro"]
-	var cleared := Unlocks.cleared_count(st)
-	var had: Array = st.data.get("unlocked", [])
-	for k in Unlocks.REQ:
-		var feat := String(k)
-		var key := "unlock_" + feat
-		if key in seen or not Unlocks.is_open(st, feat):
-			continue
-		seen.append(key)
-		SaveData.save_data()
-		if feat in had or cleared > Unlocks.need(feat) + 3:
-			continue  # 舊存檔：早就玩過這個功能，不補跳
-		var spec: Array = Onboarding.UNLOCK_GUIDE.get(feat, ["star", ""])
-		var ic: Control = null
-		if PixelUi.has_icon(String(spec[0])):
-			var tex := TextureRect.new()
-			tex.texture = PixelUi.icon_scaled(String(spec[0]), 96)
-			tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-			ic = tex
-		var go := _unlock_open(feat)
-		var on_go := func() -> void:
-			_close_dialog()
-			go.call()
-		var on_ok := func() -> void:
-			_close_dialog()
-			_show_unlock_guide()
-		_dialog = Ui.overlay(self, tr("新功能：%s") % tr(String(Unlocks.NAMES.get(feat, feat))), tr(String(spec[1])), Ui.ACCENT, [[tr("去看看"), on_go, Ui.ACCENT], [tr("知道了"), on_ok]], ic)
+	var feat := String(_guide["popup"])
+	if feat == "":
 		return
+	_guide["popup"] = ""
+	var st = SaveData.store
+	if ("unlock_" + feat) in st.data["seen_intro"]:
+		return
+	st.data["seen_intro"].append("unlock_" + feat)
+	st.data["guide_last"] = Unlocks.cleared_count(st)
+	SaveData.save_data()
+	var spec: Array = Onboarding.UNLOCK_GUIDE.get(feat, ["star", ""])
+	var ic: Control = null
+	if PixelUi.has_icon(String(spec[0])):
+		var tex := TextureRect.new()
+		tex.texture = PixelUi.icon_scaled(String(spec[0]), 96)
+		tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		ic = tex
+	var go := _unlock_open(feat)
+	var on_go := func() -> void:
+		_close_dialog()
+		go.call()
+	_dialog = Ui.overlay(self, tr("新功能：%s") % tr(String(Unlocks.NAMES.get(feat, feat))), tr(String(spec[1])), Ui.ACCENT, [[tr("去看看"), on_go, Ui.ACCENT], [tr("知道了"), _close_dialog]], ic)
 
 
 ## 主線關卡大卡（2026-11-26）：主頁最顯眼的入口，整張按下去直接開始下一關；右邊小按鈕進地圖選關

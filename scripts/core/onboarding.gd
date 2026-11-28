@@ -23,3 +23,41 @@ const UNLOCK_GUIDE := {
 	"expedition": ["tower", "一層一層往上爬的冒險：路上有岔路、事件和頭目。"],
 	"bag": ["bag", "探險和釣魚拿到的稀有物品都放在背包裡，可以到市集交換。"],
 }
+
+
+# ---------- 說明卡的節奏（2026-11-28 開發者同意：一次只跳一張，其他亮紅點） ----------
+## 前幾關幾乎每關都解鎖一個功能（小木屋 1、商店 2、圖鑑 3、人物 5），每次回主頁都跳卡會一直打斷玩家。
+## 規則：一次回主頁最多跳一張；距離上一張至少再過 GUIDE_GAP 關才跳下一張；
+## 沒輪到的功能在入口亮紅點，玩家自己點進去就算看過，不再跳卡。
+
+const Unlocks = preload("res://scripts/core/unlocks.gd")
+const GUIDE_GAP := 2
+
+
+## 已解鎖、還沒介紹過的功能（照解鎖順序）。早就玩過的舊存檔功能直接記成看過（會改 store，呼叫的人負責存檔）
+static func pending_guides(store) -> Array:
+	var seen: Array = store.data["seen_intro"]
+	var had: Array = store.data.get("unlocked", [])
+	var cleared := Unlocks.cleared_count(store)
+	var out := []
+	for k in Unlocks.REQ:
+		var feat := String(k)
+		var key := "unlock_" + feat
+		if key in seen or not Unlocks.is_open(store, feat):
+			continue
+		if feat in had or cleared > Unlocks.need(feat) + 3:
+			seen.append(key)  # 舊存檔：早就玩過這個功能，不補介紹
+			continue
+		out.append(feat)
+	out.sort_custom(func(a, b): return Unlocks.need(a) < Unlocks.need(b))
+	return out
+
+
+## pending：pending_guides 的結果；cleared：目前過關數；last：上一次跳卡時的過關數（-1 = 還沒跳過）
+## → {popup: 這次要跳卡的功能（"" = 不跳）, dots: 只亮紅點的功能}
+static func guide_plan(pending: Array, cleared: int, last: int) -> Dictionary:
+	if pending.is_empty():
+		return {"popup": "", "dots": []}
+	if last < 0 or cleared - last >= GUIDE_GAP:
+		return {"popup": String(pending[0]), "dots": pending.slice(1)}
+	return {"popup": "", "dots": pending.duplicate()}
