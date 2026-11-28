@@ -44,7 +44,8 @@ func _sync_name() -> void:
 	if r["ok"]:
 		SaveData.store.data["nickname_uid"] = s.client.user_id()
 	elif String(r["reason"]) in ["empty", "long", "chars", "banned"]:
-		SaveData.store.data["nickname"] = ""  # 規則改了、這個名字不能再用：變回自動暱稱
+		SaveData.store.data["nickname"] = ""  # 這個名字伺服器不收（離線時取的、或規則改了）：變回自動暱稱，回主頁再請玩家取一次
+		SaveData.store.data["seen_intro"].erase("name_ask")
 	else:
 		return
 	SaveData.save_data()
@@ -63,12 +64,18 @@ func my_name() -> String:
 	return SupabaseLeaderboard.SupabaseClient.display_name(c.my_name())
 
 
-## 改名：成功時存進存檔；回傳 {ok, reason, name}（reason 說明見 player_name.gd reason_text）
+## 改名：成功（或連不上、先存本機）時存進存檔；回傳 {ok, reason, name, pending}（reason 說明見 player_name.gd reason_text）
 func set_my_name(name: String) -> Dictionary:
 	if not level_online():
 		return {"ok": false, "reason": "offline", "name": name}
 	var s := service as SupabaseLeaderboard
 	var r: Dictionary = await s.set_name(name)
+	if String(r["reason"]) == "offline":
+		# 連不上：先存在本機（排行榜之後由 _sync_name 補設定；伺服器不收時會請玩家重取）
+		SaveData.store.data["nickname"] = name
+		SaveData.store.data["nickname_uid"] = ""
+		SaveData.save_data()
+		return {"ok": true, "reason": "", "name": name, "pending": true}
 	if r["ok"]:
 		SaveData.store.data["nickname"] = String(r["name"])
 		SaveData.store.data["nickname_uid"] = s.client.user_id()

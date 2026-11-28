@@ -1579,6 +1579,9 @@ T = {
     # ---------- 2026-11-28 自訂排行榜名字 ----------
     "你的名字：%s": ("Your name: %s", "あなたの名前：%s", "Tu nombre: %s"),
     "改名": ("Rename", "名前を変更", "Cambiar nombre"),
+    "幫自己取個名字": ("Choose your name", "名前を決めよう", "Elige tu nombre"),
+    "排行榜上會用這個名字，之後也可以在選關卡片改名": ("This name appears on leaderboards. You can change it later from any level card.", "ランキングに表示される名前です。あとでステージカードから変更できます", "Este nombre aparece en la clasificación. Puedes cambiarlo luego desde la tarjeta de cualquier nivel."),
+    "用自動名字": ("Use an automatic name", "自動の名前にする", "Usar un nombre automático"),
     "輸入名字": ("Enter a name", "名前を入力", "Escribe un nombre"),
     "排行榜上的名字，最多 %d 個字": ("The name shown on leaderboards, up to %d characters", "ランキングに表示される名前（%d文字まで）", "El nombre que se muestra en la clasificación, hasta %d caracteres"),
     "已改名為「%s」": ("Renamed to \"%s\"", "「%s」に変更しました", "Nombre cambiado a «%s»"),

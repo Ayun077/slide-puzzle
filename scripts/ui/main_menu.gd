@@ -1301,10 +1301,17 @@ func show_main() -> void:
 	if dock.get_child_count() > 0:
 		col.add_child(dock)
 	# 季節祭典只在祭典期間出現（主頁上方獨立一行，見 adventure.festival_entry）
+	# 2026-11-28 開發者：「希望在遊戲開始前就命好名了」→ 第一次開遊戲先取名字（舊玩家沒取過的也問一次）
+	var ask_name: bool = SaveData.enabled and Leaderboard.level_online() and not "name_ask" in SaveData.store.data["seen_intro"] 		and String(SaveData.store.data.get("nickname", "")) == ""
 	if SaveData.enabled and cleared == 0 and not "ftue_welcome" in SaveData.store.data["seen_intro"]:
 		SaveData.store.data["seen_intro"].append("ftue_welcome")
 		SaveData.save_data()
-		_story_page(0)
+		if ask_name:
+			_ask_first_name(_story_page.bind(0))
+		else:
+			_story_page(0)
+	elif ask_name:
+		_ask_first_name(_close_dialog)
 	elif SaveData.enabled:
 		_show_unlock_guide.call_deferred()
 
@@ -2643,6 +2650,45 @@ func _ask_rename(proto: String, level: int) -> void:
 	_dialog = Ui.overlay(self, tr("改名"), tr("排行榜上的名字，最多 %d 個字") % PlayerName.NameChars.MAX_LEN, Ui.ACCENT, [
 		[tr("好"), _do_rename.bind(edit, proto, level), Ui.ACCENT], [tr("取消"), _level_panel.bind(proto, level)]], edit)
 	edit.grab_focus.call_deferred()
+
+
+## 第一次開遊戲：取名字（排行榜用）→ 接著 then（開場故事）。可以選「用自動名字」跳過
+func _ask_first_name(then: Callable) -> void:
+	var edit := LineEdit.new()
+	edit.placeholder_text = tr("輸入名字")
+	edit.max_length = PlayerName.NameChars.MAX_LEN
+	edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	edit.custom_minimum_size = Vector2(440, 76)
+	edit.add_theme_font_size_override("font_size", 28)
+	edit.text_submitted.connect(func(_t: String) -> void: _submit_first_name(edit, then))
+	_close_dialog()
+	_dialog = Ui.overlay(self, tr("幫自己取個名字"), tr("排行榜上會用這個名字，之後也可以在選關卡片改名"), Ui.ACCENT, [
+		[tr("好"), _submit_first_name.bind(edit, then), Ui.ACCENT], [tr("用自動名字"), _finish_first_name.bind(then)]], edit)
+	edit.grab_focus.call_deferred()
+
+
+func _submit_first_name(edit: LineEdit, then: Callable) -> void:
+	if _renaming or not is_instance_valid(edit):
+		return
+	var n := PlayerName.clean(edit.text)
+	var why := PlayerName.check(n)
+	if why != "":
+		Ui.toast(self, _name_reason(why), 2.5)
+		return
+	_renaming = true
+	var r: Dictionary = await Leaderboard.set_my_name(n)
+	_renaming = false
+	if not r["ok"]:
+		Ui.toast(self, _name_reason(String(r["reason"])), 2.5)
+		return
+	_finish_first_name(then)
+
+
+func _finish_first_name(then: Callable) -> void:
+	if not "name_ask" in SaveData.store.data["seen_intro"]:
+		SaveData.store.data["seen_intro"].append("name_ask")
+		SaveData.save_data()
+	then.call()
 
 
 func _do_rename(edit: LineEdit, proto: String, level: int) -> void:
