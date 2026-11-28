@@ -27,3 +27,11 @@
   比下限快、或關卡代號不存在的成績伺服器直接不收（遊戲端收到 42501 就不再重傳）。
   **關卡改了（方塊數變了）要重跑產生器，再把 SQL 貼到 SQL Editor 執行**；測試會檢查表是否最新。
 - 還擋不住「用程式送一個合理但假的時間」：要完全防只能讓伺服器重播玩家的操作紀錄，等玩家多了再考慮。
+
+## 玩家自訂名字（2026-11-28）
+
+1. SQL Editor 貼上 `player_names.sql` 整份按 Run（名字表、改名函式 `set_name`、排行榜改用自訂名字）。
+2. 名字規則：1～10 字、只收字型裡有的字（`scripts/core/name_chars.gd`）、不能包含 `banned_words.txt` 的字詞。
+3. 想多擋一些字詞：改 `banned_words.txt` → `python tools/supabase_names.py` → 執行 `banned_words.sql`。
+4. 有人取了不當名字：`delete from public.player_names where name = '那個名字';`（他會變回自動暱稱）。
+5. 字型重建（字變多）後也要重跑 `tools/supabase_names.py` 並重新執行 `player_names.sql`，測試會檢查兩邊一致。
