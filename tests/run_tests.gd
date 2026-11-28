@@ -87,6 +87,7 @@ func _init() -> void:
 	_run("Supabase 排行榜：暱稱、登入回應、排行解析、設定", _test_supabase_pure)
 	_run("CrazyGames 存檔走 Data Module：雲端有就用雲端", _test_portal_save)
 	_run("排行榜防作弊：每關最快下限表與不收判斷", _test_level_limits)
+	_run("自訂排行榜名字：字的規則、伺服器清單一致、顯示", _test_player_name)
 	_run("新功能說明卡節奏：一次一張、隔 2 關、其他亮紅點", _test_guide_pace)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
@@ -2692,6 +2693,45 @@ func _test_level_limits() -> void:
 	check(not SL.rejected({"code": 0, "data": null}), "連不上不算不收")
 	check(SL.error_code({"code": 0, "result": 0}, {"code": 401, "result": 0}) == "0/401", "連不上時的錯誤代碼：登入讀取/直接讀取")
 	check(SL.error_code({"code": 200, "result": 7}, {"code": 200}) == "200.7/200", "Godot 端出錯時加上結果碼")
+
+## 2026-11-28 玩家自訂名字：遊戲端規則、和伺服器 SQL 用同一份字表、字型都有收錄
+func _test_player_name() -> void:
+	var PN = load("res://scripts/core/player_name.gd")
+	var NC = load("res://scripts/core/name_chars.gd")
+	var SC = load("res://scripts/core/supabase_client.gd")
+	var SL = load("res://scripts/core/supabase_leaderboard.gd")
+	check(PN.clean("  小  松果 ") == "小 松果", "去掉頭尾空白、連續空白變一個")
+	check(PN.check("勇敢的松果") == "" and PN.check("Ayun_07") == "" and PN.check("ねこ") == "", "中英日文字、數字、底線可以用")
+	check(PN.check("") == "empty" and PN.check(" _ ") == "empty", "空的或只有符號不行")
+	check(PN.check("一二三四五六七八九十一") == "long", "超過 %d 個字不行" % NC.MAX_LEN)
+	check(PN.check("a<b") == "chars" and PN.check("n:1:2:3") == "chars" and PN.check("😀") == "chars", "符號、表情、冒號（自動暱稱代號用）不行")
+	check(PN.check("龘") == "chars", "字型沒收錄的罕見字不行（會顯示成空白框）")
+	check(SC.display_name("勇敢的松果") == "勇敢的松果", "自訂名字原樣顯示")
+	check(SC.display_name("<b>x</b>") == "玩家", "不合規則的名字不顯示")
+	for r in ["empty", "long", "chars", "banned", "wait", "offline"]:
+		check(PN.reason_text(r) != "", "原因 %s 有說明" % r)
+	check(SL.parse_set_name({"ok": true, "data": {"ok": false, "reason": "banned"}}, "x") == {"ok": false, "reason": "banned", "name": "x"}, "伺服器不收：帶回原因")
+	check(SL.parse_set_name({"ok": false, "code": 0, "data": null}, "x")["reason"] == "offline", "連不上 → offline")
+	check(SL.parse_set_name({"ok": true, "data": {"ok": true, "reason": "", "name": "a b"}}, "a  b")["name"] == "a b", "成功時用伺服器整理過的名字")
+	# 伺服器 SQL 跟遊戲用同一份字表（字型重建後忘記重跑 tools/supabase_names.py 會在這裡抓到）
+	var sql := FileAccess.get_file_as_string("res://docs/supabase/player_names.sql")
+	check(("strpos('%s', ch)" % NC.CHARS) in sql, "player_names.sql 的字表和 name_chars.gd 一樣")
+	check(("between 1 and %d" % NC.MAX_LEN) in sql and "security definer" in sql and "coalesce(pn.name, t.name)" in sql, "SQL 有長度限制、改名函式、排行榜用自訂名字")
+	var fonts: Array[FontFile] = []
+	for nm in ["NotoSansTC-Bold-subset", "NotoSansJP-Bold-subset", "NotoSansSC-Bold-subset"]:
+		var f := FontFile.new()
+		f.data = FileAccess.get_file_as_bytes("res://assets/fonts/%s.ttf.bin" % nm)
+		fonts.append(f)
+	var miss := ""
+	for ch in String(NC.CHARS).replace(" ", ""):
+		var ok := false
+		for f in fonts:
+			if f.has_char(ch.unicode_at(0)):
+				ok = true
+				break
+		if not ok:
+			miss += ch
+	check(miss == "", "名字能用的字字型都有收錄（缺：%s）" % miss)
 
 func _test_guide_pace() -> void:
 	var OB = load("res://scripts/core/onboarding.gd")

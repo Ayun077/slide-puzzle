@@ -6,6 +6,8 @@ extends RefCounted
 const ADJ := ["快樂的", "安靜的", "勇敢的", "愛睡的", "閃亮的", "迷糊的", "認真的", "慢吞吞的", "好奇的", "害羞的"]
 const NOUN := ["小貓", "雲朵", "企鵝", "蘑菇", "火箭", "海豚", "燈塔", "草莓", "兔子", "松果", "小雞", "熱氣球"]
 
+const PlayerName = preload("res://scripts/core/player_name.gd")
+
 signal session_done(ok: bool)
 
 var url := ""
@@ -128,7 +130,12 @@ static func name_code(uid: String) -> String:
 
 
 ## 暱稱代號 → 依目前語言顯示的名字；看不懂的代號顯示「玩家」
+## 2026-11-28 起也可能是玩家自訂的名字（不是 n: 開頭）：符合名字規則就原樣顯示
 static func display_name(code: String) -> String:
+	if not code.begins_with("n:"):
+		if PlayerName.check(code) == "":
+			return code
+		return String(TranslationServer.translate("玩家"))
 	var p := code.split(":")
 	if p.size() != 4 or p[0] != "n" or not p[1].is_valid_int() or not p[2].is_valid_int():
 		return String(TranslationServer.translate("玩家"))

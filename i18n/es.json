@@ -1516,5 +1516,16 @@
  "還沒有完美通關的紀錄。\n完美通關 = 盤面清空時暫存區也消光": "Aún no hay despeje perfecto.\nPerfecto = la bandeja queda vacía al despejar el tablero",
  "玩家": "Jugador",
  "連不上排行榜，先列出自己的紀錄": "No se pudo conectar a la clasificación; se muestra tu récord",
- "共 %d 位玩家完美通關": "%d jugadores lograron un despeje perfecto"
+ "共 %d 位玩家完美通關": "%d jugadores lograron un despeje perfecto",
+ "你的名字：%s": "Tu nombre: %s",
+ "改名": "Cambiar nombre",
+ "輸入名字": "Escribe un nombre",
+ "排行榜上的名字，最多 %d 個字": "El nombre que se muestra en la clasificación, hasta %d caracteres",
+ "已改名為「%s」": "Nombre cambiado a «%s»",
+ "請輸入名字": "Escribe un nombre",
+ "名字太長了，最多 %d 個字": "Demasiado largo: hasta %d caracteres",
+ "有些字遊戲裡沒有收錄（變成方框或空白的字），請換成別的字": "Algunos caracteres no son compatibles (los que aparecen como cuadros o en blanco). Usa otros.",
+ "這個名字不能用，換一個吧": "Ese nombre no está permitido. Prueba otro.",
+ "改太快了，等幾秒再試": "Demasiado rápido: espera unos segundos",
+ "連不上排行榜，稍後再試": "No se pudo conectar a la clasificación. Inténtalo más tarde."
 }

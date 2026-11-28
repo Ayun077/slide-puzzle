@@ -26,7 +26,54 @@ func _ready() -> void:
 func _sync_pending() -> void:
 	var t = SaveData.store.data.get("perfect_ms", {})
 	if t is Dictionary and not t.is_empty():
-		(service as SupabaseLeaderboard).sync_pending(t)
+		await (service as SupabaseLeaderboard).sync_pending(t)
+	_sync_name()
+
+
+## 自訂名字還沒設定到目前的訪客身分（之前離線、換裝置後雲端存檔帶過來）→ 補設定
+func _sync_name() -> void:
+	var nick := String(SaveData.store.data.get("nickname", ""))
+	if nick == "":
+		return
+	var s := service as SupabaseLeaderboard
+	if not await s.client.ensure_session():
+		return
+	if String(SaveData.store.data.get("nickname_uid", "")) == s.client.user_id():
+		return
+	var r: Dictionary = await s.set_name(nick)
+	if r["ok"]:
+		SaveData.store.data["nickname_uid"] = s.client.user_id()
+	elif String(r["reason"]) in ["empty", "long", "chars", "banned"]:
+		SaveData.store.data["nickname"] = ""  # 規則改了、這個名字不能再用：變回自動暱稱
+	else:
+		return
+	SaveData.save_data()
+
+
+## 排行榜上顯示的自己的名字（自訂的優先；還沒登入過回傳 ""）
+func my_name() -> String:
+	var nick := String(SaveData.store.data.get("nickname", ""))
+	if nick != "":
+		return nick
+	if not level_online():
+		return ""
+	var c = (service as SupabaseLeaderboard).client
+	if not await c.ensure_session():
+		return ""
+	return SupabaseLeaderboard.SupabaseClient.display_name(c.my_name())
+
+
+## 改名：成功時存進存檔；回傳 {ok, reason, name}（reason 說明見 player_name.gd reason_text）
+func set_my_name(name: String) -> Dictionary:
+	if not level_online():
+		return {"ok": false, "reason": "offline", "name": name}
+	var s := service as SupabaseLeaderboard
+	var r: Dictionary = await s.set_name(name)
+	if r["ok"]:
+		SaveData.store.data["nickname"] = String(r["name"])
+		SaveData.store.data["nickname_uid"] = s.client.user_id()
+		SaveData.save_data()
+	return r
 
 
 ## 關卡最快完美通關有沒有連線上排行榜（沒有就只顯示自己的紀錄）

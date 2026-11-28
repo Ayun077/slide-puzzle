@@ -55,6 +55,28 @@ func _insert(level_key: String, ms: int) -> Dictionary:
 		["Prefer: resolution=ignore-duplicates,return=minimal"])
 
 
+## 改名（伺服器 set_name，見 docs/supabase/player_names.sql）：回傳 {ok, reason, name}
+## reason：empty / long / chars / banned / wait = 伺服器不收；offline = 連不上
+func set_name(name: String) -> Dictionary:
+	if not await client.ensure_session():
+		return {"ok": false, "reason": "offline", "name": name}
+	var r: Dictionary = await client.request(HTTPClient.METHOD_POST, "/rest/v1/rpc/set_name", {"p_name": name})
+	if int(r["code"]) == 401:
+		client.drop_access_token()
+		if not await client.ensure_session():
+			return {"ok": false, "reason": "offline", "name": name}
+		r = await client.request(HTTPClient.METHOD_POST, "/rest/v1/rpc/set_name", {"p_name": name})
+	return parse_set_name(r, name)
+
+
+## set_name 的回應 → {ok, reason, name}
+static func parse_set_name(r: Dictionary, name: String) -> Dictionary:
+	var d = r.get("data")
+	if not r.get("ok", false) or not d is Dictionary:
+		return {"ok": false, "reason": "offline", "name": name}
+	return {"ok": d.get("ok") == true, "reason": String(d.get("reason", "")), "name": String(d.get("name", name))}
+
+
 func load_level_times(level_key: String) -> Dictionary:
 	var local := super.load_level_times(level_key)
 	local["offline"] = true

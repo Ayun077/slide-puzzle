@@ -5,6 +5,7 @@ extends Control
 const Ui = preload("res://scripts/ui/ui.gd")
 const Session = preload("res://scripts/core/session.gd")
 const LevelLib = preload("res://scripts/core/level_library.gd")
+const PlayerName = preload("res://scripts/core/player_name.gd")
 const PictureView = preload("res://scripts/ui/picture_view.gd")
 const APictures = preload("res://scripts/proto_a/a_pictures.gd")
 const SeasonPass = preload("res://scripts/core/season_pass.gd")
@@ -2553,6 +2554,8 @@ func _level_panel(proto: String, level: int) -> void:
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 4)
 	box.add_child(rows)
+	if online:
+		box.add_child(_name_row(proto, level))
 	_dialog = Ui.overlay(self, tr("第 %d 關") % level, "", Ui.ACCENT, [[tr("開始"), _start.bind(proto, level), Ui.ACCENT], [tr("返回"), _close_dialog]], box)
 	var mine := SaveData.store.perfect_time(proto, level)
 	if not online:
@@ -2598,6 +2601,71 @@ func _fill_level_times(rows: VBoxContainer, res: Dictionary, mine: int) -> void:
 		rows.add_child(Ui.label("…　%d.　%s　%s" % [int(my["rank"]), tr("你"), fmt_ms_tenths(int(my["ms"]))], 24, Ui.GOOD))
 	elif own_line:
 		rows.add_child(Ui.label("…　%s　%s" % [tr("你"), fmt_ms_tenths(mine)], 24, Ui.GOOD))
+
+
+
+# ---------- 自訂排行榜名字（2026-11-28 開發者：名字「自由輸入」） ----------
+
+var _renaming := false
+
+
+## 選關卡片底下「你的名字：○○　[改名]」
+func _name_row(proto: String, level: int) -> Control:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 12)
+	var nl := Ui.label(tr("你的名字：%s") % "…", 20, Ui.DIM)
+	row.add_child(nl)
+	var b := Ui.button(tr("改名"), Vector2(110, 52))
+	b.add_theme_font_size_override("font_size", 20)
+	b.pressed.connect(_ask_rename.bind(proto, level))
+	row.add_child(b)
+	_fill_my_name(nl)
+	return row
+
+
+func _fill_my_name(nl: Label) -> void:
+	var n: String = await Leaderboard.my_name()
+	if is_instance_valid(nl):
+		nl.text = tr("你的名字：%s") % (n if n != "" else tr("玩家"))
+
+
+func _ask_rename(proto: String, level: int) -> void:
+	var edit := LineEdit.new()
+	edit.text = String(SaveData.store.data.get("nickname", ""))
+	edit.placeholder_text = tr("輸入名字")
+	edit.max_length = PlayerName.NameChars.MAX_LEN
+	edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	edit.custom_minimum_size = Vector2(440, 76)
+	edit.add_theme_font_size_override("font_size", 28)
+	edit.text_submitted.connect(func(_t: String) -> void: _do_rename(edit, proto, level))
+	_close_dialog()
+	_dialog = Ui.overlay(self, tr("改名"), tr("排行榜上的名字，最多 %d 個字") % PlayerName.NameChars.MAX_LEN, Ui.ACCENT, [
+		[tr("好"), _do_rename.bind(edit, proto, level), Ui.ACCENT], [tr("取消"), _level_panel.bind(proto, level)]], edit)
+	edit.grab_focus.call_deferred()
+
+
+func _do_rename(edit: LineEdit, proto: String, level: int) -> void:
+	if _renaming or not is_instance_valid(edit):
+		return
+	var n := PlayerName.clean(edit.text)
+	var why := PlayerName.check(n)
+	if why != "":
+		Ui.toast(self, _name_reason(why), 2.5)
+		return
+	_renaming = true
+	var r: Dictionary = await Leaderboard.set_my_name(n)
+	_renaming = false
+	if not r["ok"]:
+		Ui.toast(self, _name_reason(String(r["reason"])), 2.5)
+		return
+	Ui.toast(self, tr("已改名為「%s」") % String(r["name"]))
+	_level_panel(proto, level)
+
+
+func _name_reason(why: String) -> String:
+	var t := tr(PlayerName.reason_text(why))
+	return t % PlayerName.NameChars.MAX_LEN if why == "long" else t
 
 
 ## 毫秒 → 「1:23.4」

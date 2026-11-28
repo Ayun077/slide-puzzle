@@ -1576,6 +1576,18 @@ T = {
     "玩家": ("Player", "プレイヤー", "Jugador"),
     "連不上排行榜，先列出自己的紀錄": ("Can't reach the leaderboard — showing your own record", "ランキングに接続できません。自分の記録を表示しています", "No se pudo conectar a la clasificación; se muestra tu récord"),
     "共 %d 位玩家完美通關": ("%d players got a perfect clear", "%d 人がパーフェクトクリア", "%d jugadores lograron un despeje perfecto"),
+    # ---------- 2026-11-28 自訂排行榜名字 ----------
+    "你的名字：%s": ("Your name: %s", "あなたの名前：%s", "Tu nombre: %s"),
+    "改名": ("Rename", "名前を変更", "Cambiar nombre"),
+    "輸入名字": ("Enter a name", "名前を入力", "Escribe un nombre"),
+    "排行榜上的名字，最多 %d 個字": ("The name shown on leaderboards, up to %d characters", "ランキングに表示される名前（%d文字まで）", "El nombre que se muestra en la clasificación, hasta %d caracteres"),
+    "已改名為「%s」": ("Renamed to \"%s\"", "「%s」に変更しました", "Nombre cambiado a «%s»"),
+    "請輸入名字": ("Please enter a name", "名前を入力してください", "Escribe un nombre"),
+    "名字太長了，最多 %d 個字": ("Too long — up to %d characters", "長すぎます（%d文字まで）", "Demasiado largo: hasta %d caracteres"),
+    "有些字遊戲裡沒有收錄（變成方框或空白的字），請換成別的字": ("Some characters aren't supported (the ones shown as boxes or blanks). Please use others.", "使えない文字があります（四角や空白で表示される文字）。別の文字にしてください", "Algunos caracteres no son compatibles (los que aparecen como cuadros o en blanco). Usa otros."),
+    "這個名字不能用，換一個吧": ("That name isn't allowed. Try another one.", "この名前は使えません。別の名前にしてください", "Ese nombre no está permitido. Prueba otro."),
+    "改太快了，等幾秒再試": ("Too fast — wait a few seconds and try again", "変更が早すぎます。数秒後にもう一度どうぞ", "Demasiado rápido: espera unos segundos"),
+    "連不上排行榜，稍後再試": ("Can't reach the leaderboard. Try again later.", "ランキングに接続できません。あとでもう一度どうぞ", "No se pudo conectar a la clasificación. Inténtalo más tarde."),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}
