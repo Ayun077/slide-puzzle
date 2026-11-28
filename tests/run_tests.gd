@@ -86,6 +86,7 @@ func _init() -> void:
 	_run("itch 回饋 11-27：頭目夥伴、完美耗時排行、第 20 關難度", _test_itch_feedback_1127)
 	_run("Supabase 排行榜：暱稱、登入回應、排行解析、設定", _test_supabase_pure)
 	_run("CrazyGames 存檔走 Data Module：雲端有就用雲端", _test_portal_save)
+	_run("排行榜防作弊：每關最快下限表與不收判斷", _test_level_limits)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
@@ -424,7 +425,7 @@ func _test_a_custom() -> void:
 	check(ACustom.make_level(APictures.PICTURES[19]["rows"], "太大", "easy").is_empty(), "超過 54 格的圖不能做成自製關卡")
 	var code := ACustom.encode(drawn, "小花🌸", "hard")
 	var d := ACustom.decode(code)
-	check(d.is_empty(), "不合法的畫作（紅 10 格）解碼後被拒絕")
+	check(d.is_empty(), "不合法的畫作（紅 10 格）解碼後被不收絕")
 	var ok_rows := ["RRR", "GGG", "RRR"]
 	code = ACustom.encode(ok_rows, "我的貓貓", "hard")
 	d = ACustom.decode("  " + code + "\n")
@@ -1214,8 +1215,8 @@ func _test_redeem_cabin_code() -> void:
 	var code := CC.encode(s, "小屋")
 	var d := CC.decode(code)
 	check(d["cabin"] == ["rug", "lamp", "tent"] and d["pets"] == ["pet_fox"] and d["exps"] == ["exp_attic"], "分享代碼往返一致")
-	check(CC.decode(code.substr(0, code.length() - 1) + ("A" if not code.ends_with("A") else "B")).is_empty(), "檢查碼不對就拒絕")
-	check(CC.decode("hello").is_empty(), "亂打的代碼拒絕")
+	check(CC.decode(code.substr(0, code.length() - 1) + ("A" if not code.ends_with("A") else "B")).is_empty(), "檢查碼不對就不收絕")
+	check(CC.decode("hello").is_empty(), "亂打的代碼不收絕")
 	var fake := {"n": "x", "f": ["rug", "rocket_ship"], "t": "candy", "p": ["pet_dragon", "pet_owl"], "e": [], "s": [], "fr": "frame_gold"}
 	var body := Marshalls.utf8_to_base64(JSON.stringify(fake))
 	var fd := CC.decode(CC.PREFIX + body + "-" + body.sha256_text().substr(0, 4).to_upper())
@@ -1436,7 +1437,7 @@ func _test_guestbook_festival() -> void:
 	var code := G.encode("小明", 2, 3, {"hat": "#3b7ddd", "acc": "beard"}, "2026-11-23")
 	var e := G.decode(code)
 	check(e["name"] == "小明" and e["sticker"] == 2 and e["message"] == 3 and e["look"]["hat"] == "#3b7ddd", "留言碼往返一致")
-	check(G.decode(code + "x").is_empty() and G.decode("NOTE1-abc-0000").is_empty(), "壞掉的留言碼拒絕")
+	check(G.decode(code + "x").is_empty() and G.decode("NOTE1-abc-0000").is_empty(), "壞掉的留言碼不收絕")
 	check(G.add(s, e) and not G.add(s, e) and s.data["guestbook"].size() == 1, "同一則留言不重複")
 	check(FE.current("2026-11-23").is_empty(), "平常沒有祭典")
 	var f := FE.current("2027-04-01")
@@ -2667,3 +2668,23 @@ func _test_portal_save() -> void:
 	check(t.from_json(s.to_json()) and t.data["gold"] == s.data["gold"], "雲端存檔讀回來金幣一樣")
 	var cfg := FileAccess.get_file_as_string("res://export_presets.cfg")
 	check("loadSave" in cfg and "storeSave" in cfg and "data.setItem('bf_save'" in cfg, "CrazyGames 匯出設定的橋接有存讀檔")
+
+func _test_level_limits() -> void:
+	var SL = load("res://scripts/core/supabase_leaderboard.gd")
+	var sql := FileAccess.get_file_as_string("res://docs/supabase/level_limits.sql")
+	check(sql != "", "有 docs/supabase/level_limits.sql")
+	# 表要跟目前的關卡一致（關卡改了忘記重跑 tools/supabase_limits.py 會在這裡抓到）
+	var bad := []
+	for m in ["a", "h", "p"]:
+		var n := 1
+		while FileAccess.file_exists("res://levels/%s/level_%03d.json" % [m, n]):
+			var d = JSON.parse_string(FileAccess.get_file_as_string("res://levels/%s/level_%03d.json" % [m, n]))
+			var want := maxi(3000, (d["blocks"] as Array).size() * 250)
+			if not ("('%s:%d', %d)" % [m, n, want]) in sql:
+				bad.append("%s:%d" % [m, n])
+			n += 1
+	check(bad.is_empty(), "每關下限都在表裡且是最新的（要重跑 tools/supabase_limits.py：%s）" % [bad.slice(0, 5)])
+	check("level_limits l" in sql and "ms >= l.min_ms" in sql, "上傳規則有檢查下限")
+	check(SL.rejected({"code": 403, "data": {"code": "42501"}}), "規則不收 → 不再重傳")
+	check(not SL.rejected({"code": 401, "data": {"code": "PGRST301"}}), "登入過期不算不收（之後還要重傳）")
+	check(not SL.rejected({"code": 0, "data": null}), "連不上不算不收")

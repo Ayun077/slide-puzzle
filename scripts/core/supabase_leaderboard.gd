@@ -39,7 +39,7 @@ func _upload(level_key: String, ms: int) -> void:
 	var r: Dictionary = await client.request(HTTPClient.METHOD_POST, "/rest/v1/level_times",
 		{"level_key": level_key, "ms": ms, "name": client.my_name()}, true,
 		["Prefer: resolution=ignore-duplicates,return=minimal"])
-	if r["ok"] or int(r["code"]) == 409:  # 409 = 已經有這關的成績（只算第一次）
+	if r["ok"] or int(r["code"]) == 409 or rejected(r):  # 409 = 已經有這關的成績（只算第一次）
 		uploaded[level_key] = true
 		var f := FileAccess.open(uploaded_path, FileAccess.WRITE)
 		if f:
@@ -55,6 +55,12 @@ func load_level_times(level_key: String) -> Dictionary:
 	if not r["ok"]:
 		return local
 	return parse_board(r["data"])
+
+
+## 伺服器規則不收（42501：不存在的關卡、或比 level_limits 的下限還快，見 docs/supabase/level_limits.sql）
+## → 再傳也不會過，當作處理完，免得每次啟動都重傳
+static func rejected(r: Dictionary) -> bool:
+	return int(r.get("code", 0)) in [401, 403] and r.get("data") is Dictionary and String(r["data"].get("code", "")) == "42501"
 
 
 ## level_board 的回應 → {signed_in, entries: [{rank, name, ms, me}], me: {rank, ms}, total}（name 已換成目前語言）
