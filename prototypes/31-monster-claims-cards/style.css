@@ -183,7 +183,113 @@ body::after {
 .g-item { font-size: 12px; padding: 7px 10px; border-radius: 10px; background: rgba(160,120,70,.12); color: #b0a088; }
 .g-item.got { background: #fff; color: var(--ink); font-weight: 700; box-shadow: 0 2px 6px rgba(60,35,10,.15); }
 
+/* ---------- 介面小圖示 ---------- */
+.meter .icon svg { width: 20px; height: 20px; }
+.warn { color: #b03a2e; }
+
+/* ---------- 開場：錄取通知書 ---------- */
+#introModal { z-index: 60; }
+.letter {
+  position: relative; width: 100%; max-width: 500px; max-height: 94vh; overflow: auto; color: var(--ink);
+  padding: 26px 28px 22px; font-size: 15px; line-height: 1.8; border-radius: 4px;
+  background:
+    radial-gradient(ellipse at 50% 30%, transparent 50%, rgba(150,100,40,.18)),
+    linear-gradient(#fbf3df, #f0e2c2);
+  box-shadow: 0 24px 60px rgba(0,0,0,.55);
+  transform: rotate(-.6deg);
+  animation: letterIn .5s ease-out;
+}
+@keyframes letterIn { from { transform: translateY(40px) rotate(-3deg); opacity: 0; } }
+.letter p { margin-bottom: 10px; }
+.letter-head { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 2px solid rgba(106,46,122,.35); }
+.crest { width: 54px; height: 54px; flex: none; }
+.letter-org { font-family: "Noto Serif TC", serif; font-weight: 900; font-size: 18px; color: #4a1f58; letter-spacing: 1px; }
+.letter-sub { font-size: 13px; color: #8a6a4a; letter-spacing: 3px; }
+.letter-to { font-weight: 700; }
+.letter-rules-title { font-family: "Noto Serif TC", serif; font-weight: 900; margin: 14px 0 6px !important; color: #4a1f58; }
+.letter-rules { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.letter-rules li { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; font-size: 14px; line-height: 1.65; }
+.letter-rules svg { width: 30px; height: 30px; }
+.letter-rules b { color: #4a1f58; }
+.letter-sign { display: flex; justify-content: flex-end; align-items: center; gap: 14px; margin: 6px 0 14px; }
+.sign-title { font-size: 12px; color: #8a6a4a; text-align: right; }
+.sign-name { font-size: 30px; font-weight: 700; transform: rotate(-4deg); color: #2b1a3a; }
+.wax {
+  width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  font-family: "Noto Serif TC", serif; font-weight: 900; font-size: 24px; color: #ffd0c8;
+  background: radial-gradient(circle at 35% 30%, #e25a50, #a5221c 70%);
+  box-shadow: 0 3px 6px rgba(80,10,5,.45), inset 0 -3px 6px rgba(0,0,0,.25);
+  transform: rotate(12deg);
+}
+.letter-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+/* ---------- 週一公文 ---------- */
+.memo { position: relative; }
+.memo-head { display: inline-block; font-size: 12px; letter-spacing: 3px; color: #8a6a4a; margin-bottom: 4px; }
+.memo h2 { font-family: "Noto Serif TC", serif; font-weight: 900; }
+.directive { border-left: 5px solid #6a2e7a; background: #f1e4f6; }
+
+/* ---------- 結局：魔界日報 ---------- */
+#endModal { place-items: start center; overflow: auto; padding: 24px 12px; }
+.paper-wrap { width: 100%; max-width: 560px; display: grid; gap: 16px; }
+.newspaper {
+  position: relative; color: #1e1a16; padding: 18px 20px 20px; border-radius: 2px;
+  background:
+    radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(120,95,50,.22)),
+    linear-gradient(#f1ead8, #e6dcc2);
+  box-shadow: 0 24px 60px rgba(0,0,0,.55);
+  transform: rotate(.8deg);
+  animation: paperIn .6s cubic-bezier(.2,1.2,.4,1);
+}
+@keyframes paperIn { from { transform: rotate(-200deg) scale(.2); opacity: 0; } }
+.np-mast { text-align: center; border-bottom: 4px double #1e1a16; padding-bottom: 6px; margin-bottom: 10px; }
+.np-meta { display: flex; justify-content: space-between; font-size: 11.5px; border-bottom: 1px solid #1e1a16; padding-bottom: 4px; }
+.np-title { font-family: "Noto Serif TC", serif; font-weight: 900; font-size: 46px; letter-spacing: 14px; line-height: 1.25; margin-top: 6px; }
+.np-slogan { font-size: 12px; letter-spacing: 4px; color: #5a5040; }
+.np-kicker { display: inline-block; font-size: 12px; font-weight: 700; color: #f1ead8; background: #a5221c; padding: 1px 8px; margin-bottom: 6px; }
+.np-headline { font-family: "Noto Serif TC", serif; font-weight: 900; font-size: 27px; line-height: 1.35; margin-bottom: 12px; }
+.np-body { display: grid; grid-template-columns: 44% 1fr; gap: 14px; align-items: start; }
+.np-photo { margin: 0; }
+.np-photo > div {
+  aspect-ratio: 1; background: #d9cfb6; border: 1px solid #1e1a16; overflow: hidden;
+  filter: grayscale(1) contrast(1.15) sepia(.25);
+}
+.np-photo svg { width: 100%; height: 100%; display: block; }
+.np-photo figcaption { font-size: 12px; line-height: 1.5; color: #4a4030; margin-top: 4px; }
+.np-text p { font-size: 15px; line-height: 1.8; text-align: justify; margin-bottom: 10px; }
+.np-text p::first-letter { font-family: "Noto Serif TC", serif; font-weight: 900; font-size: 30px; float: left; line-height: 1; margin: 2px 4px 0 0; }
+.np-box { border: 1px solid #1e1a16; padding: 6px 10px; font-size: 13px; line-height: 1.7; }
+.np-box-title { font-family: "Noto Serif TC", serif; font-weight: 900; border-bottom: 1px solid #1e1a16; margin-bottom: 4px; }
+.np-box b { font-family: "Noto Serif TC", serif; }
+.np-new {
+  position: absolute; top: 124px; right: 12px; padding: 4px 10px; font-weight: 900; font-size: 18px; letter-spacing: 2px;
+  color: #b0261c; border: 3px solid #b0261c; border-radius: 6px; transform: rotate(10deg); mix-blend-mode: multiply;
+  animation: stamp .3s .45s cubic-bezier(.3,1.6,.5,1) both;
+}
+
+/* 剪報簿 */
+.scrapbook { padding: 16px 16px 18px; border-radius: 6px; color: var(--ink); background: linear-gradient(#5e412c, #4a3222); box-shadow: 0 14px 40px rgba(0,0,0,.5); }
+.scrap-title { font-family: "Noto Serif TC", serif; font-weight: 900; font-size: 17px; color: #ffe7b0; margin-bottom: 10px; }
+.scrap-title span { font-family: inherit; font-size: 13px; color: #d8c4a8; margin-left: 6px; font-weight: 400; }
+.scrapbook .gallery { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.scrapbook .g-item {
+  font-size: 12px; line-height: 1.45; min-height: 52px; padding: 8px; border-radius: 0; display: grid; place-items: center; text-align: center;
+  background: rgba(0,0,0,.18); color: rgba(255,240,210,.35); border: 1px dashed rgba(255,240,210,.25); box-shadow: none; font-weight: 400;
+}
+.scrapbook .g-item.got {
+  background: linear-gradient(#f1ead8, #e2d6ba); color: #1e1a16; border: none; font-family: "Noto Serif TC", serif; font-weight: 900;
+  transform: rotate(var(--r)); box-shadow: 0 3px 6px rgba(0,0,0,.35);
+}
+.scrapbook .g-item.now { outline: 3px solid #f2b84b; outline-offset: 2px; }
+.scrapbook .modal-actions { margin-top: 14px; }
+
 @media (max-width: 420px) {
+  .letter { padding: 20px 18px; }
+  .np-title { font-size: 36px; letter-spacing: 8px; }
+  .np-headline { font-size: 22px; }
+  .np-body { grid-template-columns: 1fr; }
+  .np-photo > div { max-width: 200px; margin: 0 auto; }
+  .scrapbook .gallery { grid-template-columns: 1fr 1fr; }
   .topbar h1 { order: -1; flex-basis: 100%; font-size: 17px; white-space: nowrap; }
   .topbar .back-link { flex: 0 0 auto; margin-right: auto; }
   .meter { grid-template-columns: 22px 104px 1fr 14px; font-size: 12px; }

@@ -69,10 +69,10 @@ function startWeek() {
   state.queue = [];
   $('weekTitle').textContent = `第 ${state.week} 週・週一早上`;
   const story = state.week === WEEKS
-    ? '⚠️ <b>勇者小隊已經逼近魔王城，本週五就會打到城門口。</b>'
+    ? '<b class="warn">勇者小隊已經逼近魔王城，本週五就會打到城門口。</b>'
     : `勇者小隊離魔王城還有 ${WEEKS - state.week + 1} 週的路。`;
   $('weekBody').innerHTML = `${state.lastWeekNote}<p>${story}</p>
-    <div class="directive">😈 <b>魔王的指令：</b>${state.directive.text}<br><small>達成：預算 +2；沒達成：預算 -1</small></div>`;
+    <div class="directive"><b>魔王的指令：</b>${state.directive.text}<br><small>達成：預算 +2；沒達成：預算 -1</small></div>`;
   renderClausePicker();
   $('weekModal').classList.remove('hidden');
   renderTop();
@@ -81,10 +81,10 @@ function startWeek() {
 function renderClausePicker() {
   const box = $('clausePicker');
   if (!state.learned.size) {
-    box.innerHTML = '<p class="muted">📘 還沒學到任何條款。被魔物鑽漏洞時，就會學到一條。</p>';
+    box.innerHTML = '<p class="muted">還沒學到任何條款。被魔物鑽漏洞時，就會學到一條。</p>';
     return;
   }
-  box.innerHTML = '<p><b>📘 本週要啟用哪一條條款？</b>（一次只能一條）</p>';
+  box.innerHTML = '<p><b>本週要啟用哪一條條款？</b>（一次只能一條）</p>';
   const opts = [...state.learned].map(k => ({ k, name: CLAUSES[k].name, desc: CLAUSES[k].desc }));
   opts.push({ k: null, name: '不啟用', desc: '' });
   opts.forEach(o => {
@@ -133,7 +133,7 @@ function endDay() {
   const name = DAY_NAMES[state.day];
   if (inc) changeMeters({ g: inc });
   const note = inc > 0 ? `保費收入 +${inc}` : '客戶太少，今天沒有保費收入';
-  toast(`🌙 ${name}打烊：${note}`);
+  toast(`${name}打烊：${note}`);
   if (checkLose()) return;
   state.day += 1;
   if (state.day >= 5) { setTimeout(endWeek, 900); return; }
@@ -144,12 +144,12 @@ function endWeek() {
   const ok = state.directive.check(state);
   changeMeters({ g: ok ? 2 : -1 });
   let note = ok
-    ? '<p class="good">✅ 上週的魔王指令達成了！預算 +2。</p>'
-    : '<p class="bad">❌ 上週的魔王指令沒達成。魔王扣了你的薪水，預算 -1。</p>';
+    ? '<p class="good">上週的魔王指令達成了，預算 +2。</p>'
+    : '<p class="bad">上週的魔王指令沒達成。魔王扣了你的薪水，預算 -1。</p>';
   if (checkLose()) return;
   if (state.week < WEEKS) {
     changeMeters({ t: 3 });
-    note += '<p>⚔️ 勇者們升級了，出動量 +3。</p>';
+    note += '<p>勇者們升級了，出動量 +3。</p>';
     if (checkLose()) return;
   }
   state.lastWeekNote = note;
@@ -199,9 +199,9 @@ function showCard() {
   $('leftBtn').textContent = `← ${left.label}`;
   $('rightBtn').textContent = `${right.label} →`;
   $('clauseBadge').classList.toggle('hidden', !right.viaClause);
-  $('clauseBadge').textContent = right.viaClause ? `📘 本週條款適用：${CLAUSES[card.clause.key].name}` : '';
+  $('clauseBadge').textContent = right.viaClause ? `本週條款適用：${CLAUSES[card.clause.key].name}` : '';
   const kind = item.kind === 'arc' ? item.arc.pool : item.kind;
-  $('kindTag').textContent = { raid: '⚔️ 突襲理賠', finale: '🏰 決戰', event: '📰 魔界大小事', claim: '📋 理賠申請' }[kind];
+  $('kindTag').textContent = { raid: '突襲理賠', finale: '決戰', event: '魔界大小事', claim: '理賠申請' }[kind];
   $('kindTag').className = `kind-tag ${kind}`;
   $('leftBtn').disabled = false;
   $('rightBtn').disabled = false;
@@ -232,9 +232,9 @@ function choose(side) {
     if (!state.learned.has(opt.learn)) {
       state.learned.add(opt.learn);
       state.learnedThisWeek += 1;
-      after += `<span class="learn">📘 被鑽漏洞了！學到新條款「${CLAUSES[opt.learn].name}」，下週一可以啟用。</span>`;
+      after += `<span class="learn">被鑽漏洞了！學到新條款「${CLAUSES[opt.learn].name}」，下週一可以啟用。</span>`;
     } else if (state.active !== opt.learn) {
-      after += `<span class="learn">📘 你學過「${CLAUSES[opt.learn].name}」，可惜本週沒有啟用。</span>`;
+      after += `<span class="learn">你學過「${CLAUSES[opt.learn].name}」，可惜本週沒有啟用。</span>`;
     }
   }
   if (item.kind === 'arc') {
@@ -303,8 +303,8 @@ function showHint(fx) {
 
 function renderTop() {
   $('dayText').textContent = `第 ${state.week} 週・${DAY_NAMES[Math.min(state.day, 4)]}`;
-  $('directiveText').textContent = state.directive ? `😈 ${state.directive.text}` : '';
-  $('activeClause').textContent = state.active ? `📘 啟用中：${CLAUSES[state.active].name}` : '📘 未啟用條款';
+  $('directiveText').textContent = state.directive ? `魔王指令｜${state.directive.text}` : '';
+  $('activeClause').textContent = state.active ? `啟用條款｜${CLAUSES[state.active].name}` : '未啟用條款';
   $('leftToday').textContent = `今天還有 ${state.queue.length} 件`;
 }
 
@@ -343,25 +343,55 @@ function loadEndings() {
   try { return new Set(JSON.parse(localStorage.getItem(SAVE_KEY) || '[]')); } catch (_) { return new Set(); }
 }
 
+// 結局用《魔界日報》頭版呈現：小標、大標題、配圖與圖說
+const NEWS = {
+  fired_g: { kicker: '人事異動', head: '理賠專員因金庫見底遭撤職　即日起改任寶箱怪', pic: 'king', cap: '魔王受訪時表示：「保險公司是用來賺錢的。」' },
+  fired_c: { kicker: '社會', head: '魔物集體退保　城門口抗議到深夜', pic: 'mimicUnion', cap: '寶箱怪工會在城門口舉牌抗議。' },
+  fired_t: { kicker: '突發', head: '勇者打進保險公司　檔案櫃全被打開', pic: 'hero', cap: '勇者阿爾文在理賠窗口前留影。' },
+  peace: { kicker: '頭條', head: '勇者困在新手村　理賠糾紛報告寫到第三週', pic: 'hero', cap: '勇者阿爾文：「表格怎麼這麼多。」' },
+  client: { kicker: '頭條', head: '勇者臨陣折返　擔心打壞魔王城保費上漲', pic: 'hero', cap: '勇者阿爾文翻看自己的保單。' },
+  shield: { kicker: '頭條', head: '投保魔物組人牆　「保單沒到期，魔王不能死」', pic: 'boss', cap: '骷髏將軍站在人牆第一排。' },
+  dragon: { kicker: '頭條', head: '惡龍一口火　勇者小隊被吹回新手村', pic: 'dragon', cap: '惡龍巴洛斯：「記得打八折。」' },
+  sleepy: { kicker: '頭條', head: '勇者在城門口睡著　魔物輕手輕腳送回家', pic: 'ghost', cap: '幽靈小姐否認與此事有關。' },
+  payout: { kicker: '財經', head: '魔王城全毀　全險理賠蓋新城還加裝電梯', pic: 'king', cap: '魔王在新城的電梯前剪綵。' },
+  broke: { kicker: '財經', head: '魔王城與保險公司同日倒閉', pic: 'accountant', cap: '會計骷髏：「帳本已經沒有洞可以補了。」' },
+  flee: { kicker: '社會', head: '保衛魔王城只來三隻史萊姆　現已分裂成九隻申請理賠', pic: 'slime', cap: '史萊姆一家在理賠窗口前排隊。' },
+  isekai: { kicker: '頭條', head: '轉生業務員城門口推銷一小時　勇者小隊決定改天再來', pic: 'isekai', cap: '轉生勇者遞出名片。' },
+  retire: { kicker: '生活', head: '魔王退休開麵包店　勇者買了一條就回家', pic: 'king', cap: '魔王推薦招牌：黑麥可頌。' }
+};
+
 function ending(kind, sub) {
   const got = loadEndings();
   const isNew = !got.has(kind);
   got.add(kind);
   try { localStorage.setItem(SAVE_KEY, JSON.stringify([...got])); } catch (_) {}
   const e = ENDINGS[kind];
+  const n = NEWS[kind] || { kicker: '頭條', head: e.title, pic: 'king', cap: '' };
   state.endingKind = kind;
-  $('endTitle').textContent = e.title;
+  $('npDate').textContent = `魔王曆 第 ${state.week} 週・${DAY_NAMES[Math.min(state.day, 4)]}`;
+  $('npKicker').textContent = n.kicker;
+  $('endTitle').textContent = n.head;
+  const w = WHO[n.pic];
+  $('npPhoto').innerHTML = (window.DESK_PORTRAIT && window.DESK_PORTRAIT(n.pic, w.color)) || '';
+  $('npCaption').textContent = n.cap;
+  $('endDesc').textContent = e.desc;
   const { g, c, t } = state.m;
-  $('endDesc').innerHTML = `${isNew ? '<span class="new-ending">✨ 新結局！</span><br>' : ''}${e.desc}<br><br>
-    <small>${sub}　💰 預算 ${g}／👾 投保魔物 ${c}／⚔️ 勇者出動量 ${t}・學到 ${state.learned.size} / ${Object.keys(CLAUSES).length} 條條款</small>`;
-  renderGallery(got);
+  $('npStats').innerHTML = `<div>${sub}</div>
+    <div>金庫預算　<b>${g}</b></div><div>投保魔物　<b>${c}</b></div><div>勇者出動量　<b>${t}</b></div>
+    <div>學到條款　<b>${state.learned.size} / ${Object.keys(CLAUSES).length}</b></div><div>經手申請書　<b>${state.formNo || 0}</b> 份</div>`;
+  $('npNew').classList.toggle('hidden', !isNew);
+  renderGallery(got, kind);
   $('endModal').classList.remove('hidden');
+  $('endModal').scrollTop = 0;
 }
 
-function renderGallery(got = loadEndings()) {
+function renderGallery(got = loadEndings(), current = null) {
   const keys = Object.keys(ENDINGS);
-  $('galleryCount').textContent = `${got.size} / ${keys.length}`;
-  $('gallery').innerHTML = keys.map(k => `<div class="g-item${got.has(k) ? ' got' : ''}">${got.has(k) ? ENDINGS[k].title : '？？？'}</div>`).join('');
+  $('galleryCount').textContent = `已剪下 ${got.size} / ${keys.length} 則`;
+  $('gallery').innerHTML = keys.map((k, i) => {
+    if (!got.has(k)) return `<div class="g-item" style="--r:${(i % 3) - 1}deg">還沒剪到</div>`;
+    return `<div class="g-item got${k === current ? ' now' : ''}" style="--r:${(i % 3) - 1}deg">${ENDINGS[k].title}</div>`;
+  }).join('');
 }
 
 // ---------- 事件 ----------
@@ -390,11 +420,11 @@ $('weekGoBtn').addEventListener('click', () => {
 });
 $('againBtn').addEventListener('click', initGame);
 renderGallery();
-$('introGallery').textContent = `已收集結局 ${loadEndings().size} / ${Object.keys(ENDINGS).length}`;
+$('introGallery').textContent = `人事檔案：剪報 ${loadEndings().size} / ${Object.keys(ENDINGS).length} 則`;
 
 if (new URLSearchParams(location.search).has('debug')) {
   window.__desk = {
-    state: () => state, choose, cardOf, effective,
+    state: () => state, choose, cardOf, effective, ending,
     go: () => $('weekGoBtn').click(),
     resetEndings: () => localStorage.removeItem(SAVE_KEY)
   };
