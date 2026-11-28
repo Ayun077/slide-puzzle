@@ -1,5 +1,6 @@
 /* 《魔物保險公司：理賠窗口》第三版畫風：魔王城的辦公室。
-   介面不用粗黑框：柔和漸層、圓角、柔影；只有魔物頭像保留粗描邊，讓角色跳出來。 */
+   背景是原創插圖 scene.svg（拱窗、月亮、燈籠、檔案架、櫃台）；字型用霞鶩文楷 TC（OFL）。
+   介面不用粗黑框：半透明面板、圓角、柔影；只有魔物頭像保留粗描邊，讓角色跳出來。 */
 :root {
   --ink: #2b2118;
   --paper: #fbf5e8;
@@ -16,12 +17,16 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
   color: var(--text); min-height: 100vh;
-  font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
-  background:
-    radial-gradient(ellipse at 50% -10%, rgba(242, 184, 75, .18), transparent 55%),
-    radial-gradient(ellipse at 50% 120%, rgba(120, 70, 160, .35), transparent 60%),
-    linear-gradient(#2c2238, #1c1625);
-  background-attachment: fixed;
+  font-family: "LXGW WenKai TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  background: #1e1628;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1;
+  background: url("./scene.svg") center top / cover no-repeat;
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, transparent calc(50% - 330px), rgba(20,12,28,.35) calc(50% - 290px), rgba(20,12,28,.35) calc(50% + 290px), transparent calc(50% + 330px));
 }
 .hidden { display: none !important; }
 .app { max-width: 560px; margin: 0 auto; padding: 12px 14px 20px; }
@@ -29,23 +34,23 @@ body {
 /* ---------- 頂部 ---------- */
 .topbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
 .topbar h1 {
-  flex: 1; font-size: 18px; font-weight: 900; letter-spacing: 1px; text-align: center;
-  color: #ffe7b0; text-shadow: 0 2px 8px rgba(0,0,0,.5);
+  flex: 1; font-size: 22px; font-weight: 700; letter-spacing: 2px; text-align: center;
+  color: #ffe7b0; text-shadow: 0 2px 0 #5a2e10, 0 4px 14px rgba(0,0,0,.6);
 }
 .topbar h1 span { font-size: 12px; color: var(--gold); margin-left: 6px; opacity: .85; }
-.back-link { color: var(--muted); text-decoration: none; font-size: 13px; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.07); }
+.back-link { color: var(--muted); text-decoration: none; font-size: 13px; padding: 6px 12px; border-radius: 999px; background: rgba(20,12,28,.55); backdrop-filter: blur(4px); }
 .back-link:hover { background: rgba(255,255,255,.12); }
 .day { background: linear-gradient(#ffe2a0, #f2b84b); color: var(--ink); border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 900; box-shadow: var(--soft-sm); }
 
 .status-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; font-size: 12px; }
-.directive-mini, .clause-mini { background: rgba(255,255,255,.08); color: #f3e9ff; border-radius: 999px; padding: 5px 10px; font-weight: 700; }
+.directive-mini, .clause-mini { background: rgba(20,12,28,.6); backdrop-filter: blur(4px); color: #f3e9ff; border-radius: 999px; padding: 5px 12px; font-weight: 700; box-shadow: var(--soft-sm); }
 .clause-mini { color: #cfe4ff; }
 .directive-mini:empty { display: none; }
 
 /* ---------- 量表 ---------- */
-.meters { display: grid; gap: 8px; margin-bottom: 14px; padding: 12px 14px; background: rgba(255,255,255,.06); border-radius: 16px; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+.meters { display: grid; gap: 8px; margin-bottom: 14px; padding: 12px 14px; background: rgba(20,12,28,.62); backdrop-filter: blur(6px); border-radius: 18px; box-shadow: var(--soft), inset 0 1px 0 rgba(255,255,255,.08); }
 .meter { display: grid; grid-template-columns: 24px 120px 1fr 16px; align-items: center; gap: 8px; font-size: 13px; }
-.meter .icon { font-size: 18px; }
+.meter .icon { width: 26px; height: 26px; display: grid; place-items: center; font-size: 15px; border-radius: 50%; background: rgba(255,255,255,.1); }
 .meter .name b { color: var(--gold); font-size: 15px; }
 .meter .bar { height: 10px; border-radius: 999px; overflow: hidden; background: rgba(0,0,0,.35); }
 .meter .bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #f2b84b, #ffd98a); transition: width .35s, background .35s; }
@@ -62,12 +67,17 @@ body {
 /* ---------- 辦公桌與理賠申請書 ---------- */
 .stage {
   display: flex; flex-direction: column; align-items: center; position: relative; padding: 18px 14px 14px; border-radius: 22px;
-  background: radial-gradient(ellipse at 50% 0%, #8a6244, #5e412c 70%);
-  box-shadow: var(--soft), inset 0 2px 0 rgba(255,255,255,.12);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255,210,140,.25), transparent 60%),
+    linear-gradient(#8a5e3c, #5a3a24);
+  box-shadow: var(--soft), inset 0 2px 0 rgba(255,220,170,.25), inset 0 -6px 0 rgba(0,0,0,.18);
 }
 .card {
   position: relative; width: 100%; min-height: 300px; color: var(--ink); text-align: center;
-  background: linear-gradient(var(--paper), var(--paper-2));
+  background:
+    radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(170,120,60,.16)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M30 22 H70 V54 Q70 76 50 86 Q30 76 30 54 Z' fill='%23a07040' opacity='.07'/%3E%3C/svg%3E") center 62% / 70% no-repeat,
+    linear-gradient(var(--paper), var(--paper-2));
   border-radius: 16px; padding: 0 18px 18px; overflow: hidden;
   box-shadow: 0 14px 28px rgba(30, 15, 5, .45), 0 2px 0 rgba(255,255,255,.6) inset;
   transition: transform .3s ease-in, opacity .3s ease-in;
@@ -101,8 +111,8 @@ body {
 }
 .avatar svg { width: 100%; height: 100%; display: block; animation: idle 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
 @keyframes idle { 50% { transform: scale(1.03, .97); } }
-.who { display: inline-block; font-weight: 900; font-size: 15px; margin-bottom: 8px; padding: 2px 12px; border-radius: 999px; background: rgba(160, 120, 70, .14); }
-.text { font-size: 16px; line-height: 1.75; text-align: left; min-height: 5.25em; }
+.who { display: inline-block; font-weight: 700; font-size: 17px; margin-bottom: 8px; padding: 2px 12px; border-radius: 999px; background: rgba(160, 120, 70, .14); }
+.text { font-size: 18px; line-height: 1.75; text-align: left; min-height: 5.25em; }
 
 .clause-badge { margin-top: 10px; display: inline-block; font-size: 12.5px; font-weight: 800; padding: 5px 12px; border-radius: 999px; background: var(--blue); color: #fff; box-shadow: var(--soft-sm); }
 
@@ -121,7 +131,7 @@ body {
 /* ---------- 選項 ---------- */
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-top: 16px; }
 .choice {
-  font-family: inherit; font-size: 15px; font-weight: 900; padding: 13px 10px; line-height: 1.4; cursor: pointer;
+  font-family: inherit; font-size: 16px; font-weight: 700; padding: 13px 10px; line-height: 1.4; cursor: pointer;
   border: none; border-radius: 14px; color: #fff; box-shadow: 0 6px 14px rgba(20, 10, 5, .35), inset 0 1px 0 rgba(255,255,255,.3);
   transition: transform .1s, box-shadow .1s, filter .15s;
 }
@@ -131,7 +141,7 @@ body {
 .choice:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 6px rgba(20, 10, 5, .35); }
 .choice:disabled { opacity: .55; cursor: default; }
 
-.aftermath { min-height: 3.4em; width: 100%; margin-top: 12px; padding: 9px 12px; font-size: 14px; line-height: 1.6; text-align: center; color: #ffeccc; background: rgba(0,0,0,.22); border-radius: 12px; }
+.aftermath { min-height: 3.4em; width: 100%; margin-top: 12px; padding: 9px 12px; font-size: 15px; line-height: 1.6; text-align: center; color: #ffeccc; background: rgba(0,0,0,.22); border-radius: 12px; }
 .aftermath:empty { background: transparent; }
 .aftermath .learn { display: block; margin-top: 6px; color: var(--gold); font-weight: 800; }
 .aftermath .night { color: #fff; }
@@ -150,7 +160,8 @@ body {
   max-width: 480px; width: 100%; max-height: 92vh; overflow: auto; padding: 24px; line-height: 1.7; font-size: 14px; color: var(--ink);
   background: linear-gradient(var(--paper), var(--paper-2)); border-radius: 20px; box-shadow: 0 20px 50px rgba(0,0,0,.5);
 }
-.modal-card h2 { margin-bottom: 12px; }
+.modal-card h2 { margin-bottom: 12px; font-size: 22px; }
+.modal-card { font-size: 15px; }
 .modal-card p { margin-bottom: 10px; }
 .modal-card ul { margin: 6px 0 10px 18px; }
 .modal-card .good { color: var(--good); font-weight: 700; }
