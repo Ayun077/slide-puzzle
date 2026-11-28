@@ -60,11 +60,11 @@ static func draw(ci: CanvasItem, kind: String, c: Vector2, s: float, t: float, f
 	var hop := absf(sin(t * 7.0)) * s * 0.25 if moving else 0.0
 	_shadow(ci, c, s * 0.7)
 	match kind:
-		"fox", "snowfox", "fox_sand":
+		"fox", "snowfox":
 			_fox(ci, c - Vector2(0, hop * 0.4), s, t, face, moving)
 		"rabbit", "lop", "sakurabunny":
 			_rabbit(ci, c - Vector2(0, hop), s, t, face)
-		"owl", "owl_gold":
+		"owl":
 			_owl(ci, c - Vector2(0, hop * 0.3), s, t, glow)
 		"hedgehog":
 			_hedgehog(ci, c, s, t, face, moving)
@@ -938,17 +938,18 @@ static func draw_extra(ci: CanvasItem, kind: String, c: Vector2, s: float, t: fl
 	match kind:
 		"cat_orange":
 			_quad(ci, b, s, t, face, moving, Color("#f2a35a"), Color("#fff3e0"), "soft", false, false)
-		"cat_black":
-			_quad(ci, b, s, t, face, moving, Color("#3d3a44"), Color("#5a5664"), "soft", false, false)
+		"frog", "pig", "bat", "deer", "penguin", "dragon":  # 新動物只有像素圖，非像素模式先用簡單的四腳動物
+			var col: Color = {"frog": Color("#6cbf4a"), "pig": Color("#f7b8c4"), "bat": Color("#6a5a8a"), "deer": Color("#c08a56"), "penguin": Color("#3f4660"), "dragon": Color("#4fb06a")}[kind]
+			_quad(ci, b, s, t, face, moving, col, col.lightened(0.5), "soft", false, false)
 		"calico":
 			_quad(ci, b, s, t, face, moving, Color("#fbf6ee"), Color("#ffffff"), "calico", false, false)
 		"shiba":
 			_shiba(ci, b, s * 1.05, t, face, moving)
-		"tiger", "tiger_white":
+		"tiger":
 			_tiger(ci, b, s, t, face, moving)
-		"bluesheep", "sheep_pink":
+		"bluesheep":
 			_sheep(ci, b, s, t, face, moving)
-		"gorilla", "gorilla_gold":
+		"gorilla":
 			_gorilla(ci, c, s, t)
 		"medjed":
 			_medjed(ci, c, s, t, face)

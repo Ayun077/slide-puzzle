@@ -3202,12 +3202,12 @@ const PET_KIND := {"pet_fox": "fox", "pet_rabbit": "rabbit", "pet_owl": "owl", "
 	"pet_boss_dog": "dog", "pet_boss_owl": "owl", "pet_boss_snowfox": "snowfox", "pet_boss_gorilla": "gorilla",
 	"pet_boss_bluesheep": "bluesheep", "pet_boss_rabbit": "rabbit",
 	# 第 8～10 章（2026-11-29）
-	"pet_boss_cat_black": "cat_black", "pet_boss_tiger_white": "tiger_white", "pet_boss_sheep_pink": "sheep_pink",
-	"pet_boss_owl_gold": "owl_gold", "pet_boss_fox_sand": "fox_sand", "pet_boss_gorilla_gold": "gorilla_gold"}
+	"pet_boss_frog": "frog", "pet_boss_pig": "pig", "pet_boss_bat": "bat",
+	"pet_boss_deer": "deer", "pet_boss_penguin": "penguin", "pet_boss_dragon": "dragon"}
 ## 用 draw_extra 畫的（兌換碼夥伴）
-const EXTRA_KINDS := ["cat_orange", "calico", "shiba", "tiger", "bluesheep", "gorilla", "medjed", "cat_black", "tiger_white", "sheep_pink", "gorilla_gold"]
-const OWL_KINDS := ["owl", "owl_gold"]  # 停在高處、偶爾飛一圈
-const GORILLA_KINDS := ["gorilla", "gorilla_gold"]  # 不走路，原地跳舞
+const EXTRA_KINDS := ["cat_orange", "calico", "shiba", "tiger", "bluesheep", "gorilla", "medjed", "frog", "pig", "bat", "deer", "penguin", "dragon"]
+const OWL_KINDS := ["owl"]  # 停在高處、偶爾飛一圈
+const GORILLA_KINDS := ["gorilla"]  # 不走路，原地跳舞
 
 
 ## 這隻寵物現在在屋內還是屋外（每 90 秒換一次，每隻錯開）

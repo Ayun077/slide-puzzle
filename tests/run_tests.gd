@@ -1287,12 +1287,11 @@ func _test_difficulty() -> void:
 	var s := SaveStore.new()
 	var n := LevelLib.count("a")
 	check(not s.mode_unlocked("h", n) and not s.mode_unlocked("x", n) and s.mode_unlocked("a", n), "一開始只有簡單")
-	for i in range(1, s.HARD_REQ):
+	for i in range(1, n):
 		s.mark_cleared("a", i, 3)
 	check(not s.mode_unlocked("h", n), "差一關還不能玩困難")
-	s.mark_cleared("a", s.HARD_REQ, 1)
-	check(s.mode_unlocked("h", n) and not s.mode_unlocked("x", n), "簡單過 70 關 → 困難解鎖（加到 100 關後已解鎖的玩家不會又被鎖住）")
-	check(not s.mode_unlocked("h", 0) and s.mode_unlocked("h", 50) == true, "關卡比 70 少時全過就解鎖")
+	s.mark_cleared("a", n, 1)
+	check(n == 100 and s.mode_unlocked("h", n) and not s.mode_unlocked("x", n), "簡單 100 關全過 → 困難解鎖")
 	for i in range(1, n + 1):
 		s.mark_cleared("h", i, 1)
 	check(s.mode_unlocked("x", n), "困難全過 → 挑戰解鎖")

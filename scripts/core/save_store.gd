@@ -459,14 +459,11 @@ func add_friend(name: String, look: Dictionary, date: String, code: String = "")
 
 
 ## 難度解鎖（2026-11-23）：簡單 70 關全部過關 → 困難；困難全部過關 → 挑戰
-## 2026-11-29 主線加到 100 關：困難還是過 70 關就開（已經打開的玩家不會因為多了新關卡又被鎖住）
-const HARD_REQ := 70
-
-
+## 2026-11-29 主線加到 100 關，開發者：「困難模式改 100 關，目前沒什麼玩家」→ 一樣要簡單全部過關才開
 func mode_unlocked(mode: String, total: int) -> bool:
 	match mode:
 		"h":
-			return total > 0 and data["cleared"]["a"].size() >= mini(total, HARD_REQ)
+			return total > 0 and data["cleared"]["a"].size() >= total
 		"x":
 			return total > 0 and data["cleared"]["h"].size() >= total
 	return true

@@ -117,12 +117,12 @@ const PETS := [
 	{"id": "pet_boss_gorilla", "name": "山頂大猩猩", "desc": BOSS_PET_DESC, "price_gold": 6000, "boss": 60},
 	{"id": "pet_boss_bluesheep", "name": "碼頭綿羊", "desc": BOSS_PET_DESC, "price_gold": 5000, "boss": 65},
 	{"id": "pet_boss_rabbit", "name": "兔船長", "desc": BOSS_PET_DESC, "price_gold": 6000, "boss": 70},
-	{"id": "pet_boss_cat_black", "name": "花園黑貓", "desc": BOSS_PET_DESC, "price_gold": 5000, "boss": 75},
-	{"id": "pet_boss_tiger_white", "name": "花園白老虎", "desc": BOSS_PET_DESC, "price_gold": 6000, "boss": 80},
-	{"id": "pet_boss_sheep_pink", "name": "夜空小綿羊", "desc": BOSS_PET_DESC, "price_gold": 5000, "boss": 85},
-	{"id": "pet_boss_owl_gold", "name": "星空貓頭鷹", "desc": BOSS_PET_DESC, "price_gold": 6000, "boss": 90},
-	{"id": "pet_boss_fox_sand", "name": "守門沙漠狐", "desc": BOSS_PET_DESC, "price_gold": 5000, "boss": 95},
-	{"id": "pet_boss_gorilla_gold", "name": "大王猩猩", "desc": BOSS_PET_DESC, "price_gold": 6000, "boss": 100},
+	{"id": "pet_boss_frog", "name": "花園青蛙", "desc": BOSS_PET_DESC, "price_gold": 5000, "boss": 75},
+	{"id": "pet_boss_pig", "name": "貪吃小豬", "desc": BOSS_PET_DESC, "price_gold": 6000, "boss": 80},
+	{"id": "pet_boss_bat", "name": "夜空蝙蝠", "desc": BOSS_PET_DESC, "price_gold": 5000, "boss": 85},
+	{"id": "pet_boss_deer", "name": "星空小鹿", "desc": BOSS_PET_DESC, "price_gold": 6000, "boss": 90},
+	{"id": "pet_boss_penguin", "name": "守門企鵝", "desc": BOSS_PET_DESC, "price_gold": 5000, "boss": 95},
+	{"id": "pet_boss_dragon", "name": "城堡守護龍", "desc": BOSS_PET_DESC, "price_gold": 6000, "boss": 100},
 ]
 
 
