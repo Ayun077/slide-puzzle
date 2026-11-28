@@ -34,6 +34,9 @@ func request(method: int, path: String, body = null, auth: bool = true, extra: A
 		return {"ok": false, "code": 0, "data": null}
 	var http := HTTPRequest.new()
 	http.timeout = 15.0  # 手機網路可能比較慢
+	# 2026-11-28 手機網頁版「連不上（200/200）」：網頁上瀏覽器已經自動解壓縮，但回應標頭仍寫 gzip，
+	# Godot 預設 accept_gzip 會再解壓一次而失敗（RESULT_BODY_DECOMPRESS_FAILED）。關掉交給瀏覽器／不壓縮。
+	http.accept_gzip = false
 	host.add_child(http)
 	var headers := PackedStringArray(["apikey: " + key, "Content-Type: application/json"])
 	if auth and session.has("access_token"):
@@ -49,7 +52,7 @@ func request(method: int, path: String, body = null, auth: bool = true, extra: A
 	var code: int = res[1]
 	var text := (res[3] as PackedByteArray).get_string_from_utf8()
 	var data = JSON.parse_string(text) if text != "" else null
-	return {"ok": int(res[0]) == HTTPRequest.RESULT_SUCCESS and code >= 200 and code < 300, "code": code, "data": data}
+	return {"ok": int(res[0]) == HTTPRequest.RESULT_SUCCESS and code >= 200 and code < 300, "code": code, "result": int(res[0]), "data": data}
 
 
 ## 確保有可用的登入（同時有好幾個請求在等時，只登入一次）

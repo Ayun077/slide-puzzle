@@ -70,20 +70,26 @@ func load_level_times(level_key: String) -> Dictionary:
 			if await client.ensure_session():
 				r = await client.request(HTTPClient.METHOD_POST, path, body)
 	if not r["ok"]:
-		var signed_err := int(r["code"])
+		var signed_r := r
 		r = await client.request(HTTPClient.METHOD_POST, path, body, false)
 		if r["ok"]:
 			var out := parse_board(r["data"])
 			out["signed_in"] = false  # 畫面會用本機紀錄補一行「你」
 			return out
-		local["error"] = error_code(signed_err, int(r["code"]))
+		local["error"] = error_code(signed_r, r)
 		return local
 	return parse_board(r["data"])
 
 
-## 錯誤代碼（顯示在「連不上」後面，方便回報）：0 = 網路連不上，其他是伺服器回的 HTTP 狀態碼
-static func error_code(signed_code: int, anon_code: int) -> String:
-	return "%d/%d" % [signed_code, anon_code]
+## 錯誤代碼（顯示在「連不上」後面，方便回報）：「登入讀取/直接讀取」各一段，
+## 數字是伺服器回的 HTTP 狀態碼（0 = 網路連不上）；Godot 這端出錯時後面加「.結果碼」（HTTPRequest.Result）
+static func error_code(signed: Dictionary, anon: Dictionary) -> String:
+	return _code_str(signed) + "/" + _code_str(anon)
+
+
+static func _code_str(r: Dictionary) -> String:
+	var res := int(r.get("result", 0))
+	return str(int(r.get("code", 0))) + ("" if res == 0 else ".%d" % res)
 
 
 ## 伺服器規則不收（42501：不存在的關卡、或比 level_limits 的下限還快，見 docs/supabase/level_limits.sql）
@@ -102,7 +108,7 @@ static func parse_board(d) -> Dictionary:
 	for e in raw:
 		if e is Dictionary:
 			out["entries"].append({"rank": int(e.get("rank", 0)), "name": SupabaseClient.display_name(String(e.get("name", ""))),
-				"ms": int(e.get("ms", 0)), "me": bool(e.get("me", false))})
+				"ms": int(e.get("ms", 0)), "me": e.get("me") == true})  # 沒登入讀時 me 是 null
 	if d.get("me") is Dictionary:
 		out["me"] = {"rank": int(d["me"].get("rank", 0)), "ms": int(d["me"].get("ms", 0))}
 	out["total"] = int(d.get("total", out["entries"].size()))

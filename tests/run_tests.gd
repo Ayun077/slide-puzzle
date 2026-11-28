@@ -2647,6 +2647,7 @@ func _test_supabase_pure() -> void:
 	check(b["entries"].size() == 2 and int(b["entries"][0]["ms"]) == 61234 and String(b["entries"][0]["name"]) == shown, "解析排行（名字換成目前語言）")
 	check(int(b["me"]["rank"]) == 2 and int(b["total"]) == 37 and bool(b["entries"][1]["me"]), "解析自己的名次與總人數")
 	check(SL.parse_board({"entries": [], "me": null, "total": 0})["me"].is_empty(), "沒有成績時自己的名次是空的")
+	check(not SL.parse_board({"entries": [{"rank": 1, "name": "n:2:9:15", "ms": 19696, "me": null}], "me": null, "total": 1})["entries"][0]["me"], "沒登入讀時 me 是 null 也能解析")
 	check(bool(SL.parse_board("oops").get("offline", false)), "回應格式不對時當作離線")
 	# 設定：沒填就不連線
 	check(OC.ready() == (OC.SUPABASE_URL != "" and OC.SUPABASE_KEY != ""), "有填網址和金鑰才連線")
@@ -2688,4 +2689,5 @@ func _test_level_limits() -> void:
 	check(SL.rejected({"code": 403, "data": {"code": "42501"}}), "規則不收 → 不再重傳")
 	check(not SL.rejected({"code": 401, "data": {"code": "PGRST301"}}), "登入過期不算不收（之後還要重傳）")
 	check(not SL.rejected({"code": 0, "data": null}), "連不上不算不收")
-	check(SL.error_code(0, 401) == "0/401", "連不上時的錯誤代碼：登入讀取/直接讀取")
+	check(SL.error_code({"code": 0, "result": 0}, {"code": 401, "result": 0}) == "0/401", "連不上時的錯誤代碼：登入讀取/直接讀取")
+	check(SL.error_code({"code": 200, "result": 7}, {"code": 200}) == "200.7/200", "Godot 端出錯時加上結果碼")
