@@ -95,6 +95,7 @@ var _goal_ctrl: Control  # 過關目標小卡（右上角，愛心那一排）
 var _warn_t := 0.0       # 暫存區剩最後 1 格時的脈動計時
 var _ftue_step := -1     # 第 1 關新手引導步驟（-1 = 未啟用）
 var _ftue_order: Array = []  # 引導提示的順序：前三下先湊同色消除（scripts/core/ftue_plan.gd，2026-11-27）
+var _tracked_end := false  # 這一局的過關／失敗已經記進數據紀錄（Leaderboard.track）
 var _ending := false     # 防止完圖定格期間重複觸發結算
 
 
@@ -443,6 +444,7 @@ func start() -> void:
 	_update_slot_size()
 	_start_ms = Time.get_ticks_msec()
 	_end_ms = 0
+	_tracked_end = false
 	_shown_buffer = []
 	_flash_slots = []
 	_show_intro()
@@ -1400,6 +1402,9 @@ func _ftue_hide() -> void:
 func _check_end() -> void:
 	if board.state == ABoard.State.PLAYING or _overlay or _ending:
 		return
+	if not _tracked_end and not is_custom:  # 數據紀錄（2026-11-28）：哪一關過關／失敗、花多久
+		_tracked_end = true
+		Leaderboard.track("win" if board.state == ABoard.State.WON else "lose", _track_mode(), level_no, Time.get_ticks_msec() - _start_ms)
 	if is_endless:
 		_endless_over()
 		return
@@ -1838,7 +1843,25 @@ func _exit_tree() -> void:
 	AdManager.set_gameplay(false)
 
 
+## 數據紀錄的模式代號：主線 a、困難 h、推動 p；每日 d、無限 e、探險 t、祭典 f、營火 n
+func _track_mode() -> String:
+	if is_daily:
+		return "d"
+	if is_endless:
+		return "e"
+	if is_tower:
+		return "t"
+	if is_fest:
+		return "f"
+	if is_night:
+		return "n"
+	return proto
+
+
 func _to_menu() -> void:
+	if not _tracked_end and not is_custom and board.state == ABoard.State.PLAYING:
+		_tracked_end = true
+		Leaderboard.track("quit", _track_mode(), level_no, Time.get_ticks_msec() - _start_ms)  # 玩到一半離開
 	await _maybe_interstitial()
 	if is_endless:
 		Session.endless = {}

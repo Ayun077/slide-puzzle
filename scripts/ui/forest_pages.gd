@@ -194,7 +194,7 @@ func home_actions() -> Control:
 	_fit_button(mail)
 	btns.add_child(mail)
 	var hour := Time.get_datetime_dict_from_system()["hour"] as int
-	if Night.is_night(hour) and not st.data["cleared"]["a"].is_empty():
+	if Night.is_night(hour) and load("res://scripts/core/unlocks.gd").cleared_count(st) >= load("res://scripts/core/unlocks.gd").NIGHT_REQ:
 		var key := Night.night_key(today(), hour)
 		var nb := Ui.button(tr("營火之夜 ✓") if Night.done(st, key) else tr("營火之夜"), Vector2(150, 52), Color("#3b2f52"))
 		nb.add_theme_font_size_override("font_size", 20)
@@ -427,7 +427,7 @@ func show_pass() -> void:
 	if PageDeco.PixelUi.on():
 		_pass_pixel(p, lvl, xp, season_nm)
 		return
-	m._content.add_child(Ui.label(tr("%s通行證・兩週一期　到 %s（還剩 %d 天）") % [season_nm, SeasonPass.period_end(d), SeasonPass.days_left(d)], 24, Ui.DIM))
+	m._content.add_child(Ui.label(tr("%s通行證・一個月一期　到 %s（還剩 %d 天）") % [season_nm, SeasonPass.period_end(d), SeasonPass.days_left(d)], 24, Ui.DIM))
 	m._content.add_child(Ui.label(tr("等級 %d / %d　經驗 %d") % [lvl, SeasonPass.TIERS, xp], 30, Ui.ACCENT))
 	var bar := ProgressBar.new()
 	bar.custom_minimum_size = Vector2(0, 26)
@@ -475,7 +475,7 @@ func show_pass() -> void:
 ## （左邊是等級節點和連線，右邊免費／付費兩張獎勵卡；能領的亮橘色、領過的蓋章、付費沒開通的上鎖）
 func _pass_pixel(p: Dictionary, lvl: int, xp: int, season_nm: String) -> void:
 	var d := today()
-	m._content.add_child(PageDeco.banner(tr("%s通行證") % season_nm, "star", tr("兩週一期・還剩 %d 天") % SeasonPass.days_left(d)))
+	m._content.add_child(PageDeco.banner(tr("%s通行證") % season_nm, "star", tr("一個月一期・還剩 %d 天") % SeasonPass.days_left(d)))
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 14)
 	var badge := Control.new()

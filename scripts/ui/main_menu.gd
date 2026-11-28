@@ -30,6 +30,7 @@ const PixelUi = preload("res://scripts/ui/pixel_ui.gd")
 const CloudSave = preload("res://scripts/core/cloud_save.gd")
 const Unlocks = preload("res://scripts/core/unlocks.gd")
 const Onboarding = preload("res://scripts/core/onboarding.gd")
+const WelcomeGift = preload("res://scripts/core/welcome_gift.gd")
 const Badges = preload("res://scripts/core/badges.gd")
 
 const PROTOS := {
@@ -1302,7 +1303,7 @@ func show_main() -> void:
 		col.add_child(dock)
 	# 季節祭典只在祭典期間出現（主頁上方獨立一行，見 adventure.festival_entry）
 	# 2026-11-28 開發者：「希望在遊戲開始前就命好名了」→ 第一次開遊戲先取名字（舊玩家沒取過的也問一次）
-	var ask_name: bool = SaveData.enabled and Leaderboard.level_online() and not "name_ask" in SaveData.store.data["seen_intro"] 		and String(SaveData.store.data.get("nickname", "")) == ""
+	var ask_name: bool = SaveData.enabled and Leaderboard.level_online() and not "name_ask" in SaveData.store.data["seen_intro"] and String(SaveData.store.data.get("nickname", "")) == ""
 	if SaveData.enabled and cleared == 0 and not "ftue_welcome" in SaveData.store.data["seen_intro"]:
 		SaveData.store.data["seen_intro"].append("ftue_welcome")
 		SaveData.save_data()
@@ -1312,8 +1313,61 @@ func show_main() -> void:
 			_story_page(0)
 	elif ask_name:
 		_ask_first_name(_close_dialog)
+	elif SaveData.enabled and cleared >= 1 and WelcomeGift.can_claim(SaveData.store, SaveData.today()):
+		_show_welcome_gift.call_deferred()  # 前三天登入禮（這次不跳新功能說明卡，下次回主頁再跳）
 	elif SaveData.enabled:
 		_show_unlock_guide.call_deferred()
+
+
+## 新手見面禮（2026-11-28 開發者：「加前三天的登入禮」，資料在 scripts/core/welcome_gift.gd）
+func _show_welcome_gift() -> void:
+	var st = SaveData.store
+	var next := WelcomeGift.claimed(st)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	for i in WelcomeGift.DAYS.size():
+		var pc := PanelContainer.new()
+		var sb := Ui.card_style(Color("#ffe9b8") if i == next else (Color("#e4dccb") if i < next else Ui.PANEL), 18)
+		sb.content_margin_left = 10
+		sb.content_margin_right = 10
+		sb.content_margin_top = 10
+		sb.content_margin_bottom = 10
+		pc.add_theme_stylebox_override("panel", sb)
+		pc.custom_minimum_size = Vector2(150, 150)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 4)
+		pc.add_child(v)
+		v.add_child(Ui.label(tr("第 %d 天") % (i + 1), 22, Ui.ACCENT if i == next else Ui.DIM))
+		v.add_child(Ui.label(tr("已領取") if i < next else _gift_text(WelcomeGift.DAYS[i]), 20, Ui.DIM if i < next else Ui.TEXT))
+		row.add_child(pc)
+	_close_dialog()
+	_dialog = Ui.overlay(self, tr("新手見面禮"), tr("前三個回來玩的日子，每天都有一份禮物，第三天送寵物「小兔子」！"), Ui.ACCENT,
+		[[tr("領取"), _claim_welcome_gift, Ui.ACCENT]], row)
+
+
+func _gift_text(r: Dictionary) -> String:
+	var lines: Array[String] = []
+	for k in r:
+		match k:
+			"gold": lines.append("%s %d" % [tr("金幣"), int(r[k])])
+			"pet": lines.append(tr(String(Products.find(String(r[k])).get("name", ""))))
+			"hint": lines.append("%s ×%d" % [tr("提示"), int(r[k])])
+			"undo": lines.append("%s ×%d" % [tr("撤銷"), int(r[k])])
+			"slot": lines.append("%s ×%d" % [tr("暫存 +1"), int(r[k])])
+	return "
+".join(lines)
+
+
+func _claim_welcome_gift() -> void:
+	var r := WelcomeGift.claim(SaveData.store, SaveData.today())
+	_close_dialog()
+	if r.is_empty():
+		return
+	SaveData.save_data()
+	Sfx.play("win")
+	show_main()
+	Ui.toast(self, tr("領到了：%s") % _gift_text(r).replace("
+", "、"), 2.5)
 
 
 ## 開場故事三頁（資料在 scripts/core/onboarding.gd）

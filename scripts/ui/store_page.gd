@@ -124,7 +124,7 @@ func show() -> void:
 			if Products.can_buy(st, "no_ads"):
 				_list.add_child(_wide_card("no_ads", tr("拿掉關卡之間的插頁廣告；想要獎勵時仍可自己選擇看廣告"), "noads"))
 			if Products.can_buy(st, "pass"):
-				_list.add_child(_wide_card("pass", tr("兩週一期，多一條獎勵線：更多金幣、道具，第 14 級送當季相框、第 15 級送傳說家具"), "star"))
+				_list.add_child(_wide_card("pass", tr("一個月一期，多一條獎勵線：更多金幣、道具，第 14 級送當季相框、第 15 級送傳說家具"), "star"))
 			# 2026-11-26：限定套組（寵物金幣買不到）、開發者贊助包
 			var limited := []
 			for id in ["bundle_snowfox", "bundle_sakura"]:
@@ -141,7 +141,7 @@ func show() -> void:
 			_section(tr("金幣"))
 			var coins := HBoxContainer.new()
 			coins.add_theme_constant_override("separation", 12)
-			for id in ["coins_s", "coins_m", "coins_l"]:
+			for id in ["coins_m", "coins_l"]:
 				coins.add_child(_coin_card(id))
 			_list.add_child(coins)
 			var restore := Ui.button(tr("恢復購買"), Vector2(0, 70))
@@ -397,7 +397,7 @@ func _coin_card(id: String) -> Control:
 	var pile := CenterContainer.new()
 	pile.custom_minimum_size = Vector2(0, 70)
 	var stack := Control.new()
-	var n: int = {"coins_s": 1, "coins_m": 2, "coins_l": 3}[id]
+	var n: int = {"coins_m": 2, "coins_l": 3}[id]
 	stack.custom_minimum_size = Vector2(44 + (n - 1) * 22, 60)
 	for k in n:
 		var ic := _icon("coin", 44)
@@ -547,7 +547,7 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 		gb.add_theme_font_size_override("font_size", 20)
 		gb.pressed.connect(_confirm_gold.bind(id))
 		row.add_child(gb)
-		if p.has("price_twd") and Release.IAP:
+		if p.has("price_twd") and Release.IAP and Products.money_on_sale(id):
 			var mb := Ui.button(Iap.price_label(id), Vector2(0, 60), Ui.ACCENT)
 			mb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			mb.add_theme_font_size_override("font_size", 20)

@@ -18,7 +18,8 @@ const IAP := false
 ## - IN_LEVEL_ADS：關卡進行中「道具用完看廣告換一個」——入口站規定遊戲進行中不能出現看廣告按鈕，所以關掉
 static var PORTAL: bool = OS.has_feature("crazygames")
 static var ADS: bool = PORTAL
-static var ATTEMPT_LIMIT: bool = ADS and not PORTAL
+## 2026-11-28 開發者：「拿掉每關每天只能玩 3 次」→ 所有版本都不限次數（卡關被擋，玩家通常直接離開而不是看廣告）
+static var ATTEMPT_LIMIT: bool = false
 static var IN_LEVEL_ADS: bool = ADS and not PORTAL
 const ONLINE := false
 

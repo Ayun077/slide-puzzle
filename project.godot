@@ -15,6 +15,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="Block Forest"
+config/version="1.0.0"
 config/name_localized={
 "ja": "ブロックの森",
 "zh_CN": "方块森林",

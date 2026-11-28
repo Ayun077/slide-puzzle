@@ -11,7 +11,7 @@ const Seasons = preload("res://scripts/core/seasons.gd")
 const Products = preload("res://scripts/core/products.gd")
 
 const TIERS := 15
-const XP_PER_TIER := 50
+const XP_PER_TIER := 100  # 2026-11-28 改成一個月一期，經驗需求跟著加倍（滿級 1500）
 ## 經驗來源
 const XP_STAR := 5        # 主線／推動模式過關：每顆星
 const XP_DAILY := 20      # 每日挑戰（每天第一次）
@@ -19,9 +19,7 @@ const XP_NIGHT := 30      # 營火夜晚關卡
 const XP_VISITOR := 60    # 完成訪客委託
 const XP_FESTIVAL := 40   # 季節祭典關卡（一般關卡的兩倍左右）
 const XP_TOWER := 15      # 森林探險：每爬一層
-## 期別：從 2026-01-05（週一）起每 14 天一期
-const PERIOD_DAYS := 14
-const ANCHOR := "2026-01-05"
+## 期別：2026-11-28 開發者：「通行證改一個月」→ 每個月一期（1 日開始、月底結束），期別 "m<年*12+月-1>"
 
 const FREE := [
 	{"gold": 100}, {"hint": 1}, {"gold": 150}, {"undo": 1}, {"gold": 200},
@@ -44,19 +42,21 @@ static func _day(date: String) -> int:
 	return int(Time.get_unix_time_from_datetime_string(date + "T00:00:00") / 86400)
 
 
-## 第幾期（0 = 2026-01-05 那期）
+## 第幾期（年*12 + 月 - 1）
 static func period_index(date: String) -> int:
-	return floori(float(_day(date) - _day(ANCHOR)) / PERIOD_DAYS)
+	var p := date.split("-")
+	return int(p[0]) * 12 + int(p[1]) - 1
 
 
 static func period_id(date: String) -> String:
-	return "p%d" % period_index(date)
+	return "m%d" % period_index(date)
 
 
-## 這一期的最後一天
+## 這一期的最後一天（下個月 1 日的前一天）
 static func period_end(date: String) -> String:
-	var last := _day(ANCHOR) + (period_index(date) + 1) * PERIOD_DAYS - 1
-	return Time.get_date_string_from_unix_time(last * 86400)
+	var nxt := period_index(date) + 1
+	var first := "%04d-%02d-01" % [nxt / 12, nxt % 12 + 1]
+	return Time.get_date_string_from_unix_time((_day(first) - 1) * 86400)
 
 
 ## 這一期還剩幾天（含今天）
@@ -69,8 +69,8 @@ static func ensure(store, date: String) -> Dictionary:
 	var p: Dictionary = store.data["pass"]
 	var sid := period_id(date)
 	var old := String(p.get("season", ""))
-	if old != "" and not old.begins_with("p"):
-		p["season"] = sid  # 舊存檔是「每季一張」的季別：進度和付費線直接沿用到這一期，不歸零
+	if old != "" and not old.begins_with("m"):
+		p["season"] = sid  # 舊存檔是「每季一張」或「兩週一期」的期別：進度和付費線直接沿用到這一期，不歸零
 	if String(p.get("season", "")) != sid:
 		p["season"] = sid
 		p["xp"] = 0

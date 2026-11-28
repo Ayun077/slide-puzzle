@@ -6,17 +6,28 @@ extends RefCounted
 ## - 大額金幣商品（price_gold）：主題、方塊造型，也可以直接用錢買（price_twd）
 ## 存檔欄位 data["shop"]：no_ads、bought（一次性商品）、themes、theme（使用中）、skins、skin（使用中）
 
+## 2026-11-28 開發者：第一版上架只賣這 9 個（Play Console 只要建這些商品 ID）；
+## 主題、方塊造型的台幣直購價先不開（只能用金幣買），之後要開把 id 加進來
+const LAUNCH_IAP := ["no_ads", "starter", "coins_m", "coins_l", "items_pack", "pass", "bundle_snowfox", "bundle_sakura", "supporter"]
+
+
+## 這個商品現在能不能用真錢買
+static func money_on_sale(id: String) -> bool:
+	return id in LAUNCH_IAP
+
+
 ## 儲值（花真錢）
 const IAP := [
 	{"id": "starter", "name": "新手禮包", "price_twd": 190, "once": true, "tag": "只能買一次・含移除廣告",
-		"grant": {"no_ads": true, "gold": 2000, "items": {"hint": 10, "undo": 10, "slot": 5}}},  # 分開買 NT$380 → 50% OFF
+		"grant": {"no_ads": true, "gold": 6000, "items": {"hint": 10, "undo": 10, "slot": 5}}},  # 分開買 NT$380 → 50% OFF（金幣袋加量後金幣跟著加）
 	{"id": "no_ads", "name": "移除廣告", "price_twd": 150, "once": true, "tag": "",
 		"grant": {"no_ads": true}},
-	{"id": "coins_s", "name": "一小袋金幣", "price_twd": 30, "tag": "", "grant": {"gold": 300}},
-	{"id": "coins_m", "name": "一大袋金幣", "price_twd": 90, "tag": "", "grant": {"gold": 1000}},
-	{"id": "coins_l", "name": "一箱金幣", "price_twd": 190, "tag": "最划算", "grant": {"gold": 2500}},
+	# 2026-11-28 開發者：「加大金幣袋的金幣量」→ 拿掉一小袋，一大袋 1,000→3,000、一箱 2,500→8,000
+	# （原本用金幣袋湊一個主題要約 NT$340，直購才 NT$90，金幣袋太不划算）
+	{"id": "coins_m", "name": "一大袋金幣", "price_twd": 90, "tag": "", "grant": {"gold": 3000}},
+	{"id": "coins_l", "name": "一箱金幣", "price_twd": 190, "tag": "最划算", "grant": {"gold": 8000}},
 	{"id": "items_pack", "name": "道具包", "price_twd": 60, "tag": "", "grant": {"items": {"hint": 10, "undo": 10, "slot": 10}}},
-	{"id": "pass", "name": "季節通行證", "price_twd": 150, "tag": "這一期有效（兩週）", "grant": {"pass": true}},
+	{"id": "pass", "name": "季節通行證", "price_twd": 150, "tag": "這一期有效（一個月）", "grant": {"pass": true}},
 	# 2026-11-26 開發者：限定主題套組（只能直購、不能靠金幣）——給收藏型玩家明確的理由；套組裡的主題已經有就換 THEME_DUP_GOLD 金幣
 	{"id": "bundle_snowfox", "name": "雪夜小狐套組", "price_twd": 150, "once": true, "tag": "限定・金幣買不到",
 		"grant": {"pet": "pet_snowfox", "theme": "xmas", "gold": 500}},
@@ -380,7 +391,7 @@ static func grant(store, id: String) -> bool:
 	var p := find(id)
 	var g: Dictionary = p["grant"]
 	if bool(g.get("pass", false)):
-		store.data["pass"]["premium"] = true  # 季節通行證付費線（只對這一期有效，兩週）
+		store.data["pass"]["premium"] = true  # 季節通行證付費線（只對這一期有效，一個月）
 		return true
 	if bool(g.get("no_ads", false)):
 		sh["no_ads"] = true

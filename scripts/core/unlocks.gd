@@ -19,6 +19,11 @@ const REQ: Dictionary = {
 	"expedition": 25,
 }
 
+## 營火之夜（只在晚上出現的主頁小按鈕）：2026-11-28 開發者「營火之夜等解鎖後再出現」→ 主線過 NIGHT_REQ 關才顯示。
+## 不放進 REQ：它沒有固定入口（白天不在主頁），不跳說明卡、不亮紅點
+const NIGHT_REQ := 12
+
+
 ## 舊版門檻（2026-11-26 以前）：舊存檔照這個表算已經開過的功能，改版後不會被重新鎖上
 const LEGACY_REQ: Dictionary = {
 	"cabin": 1, "gallery": 1, "pass": 1, "character": 2, "store": 2,

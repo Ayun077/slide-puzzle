@@ -88,6 +88,8 @@ func _init() -> void:
 	_run("CrazyGames 存檔走 Data Module：雲端有就用雲端", _test_portal_save)
 	_run("排行榜防作弊：每關最快下限表與不收判斷", _test_level_limits)
 	_run("自訂排行榜名字：字的規則、伺服器清單一致、顯示", _test_player_name)
+	_run("新手見面禮：前三個不同的日子各一份", _test_welcome_gift)
+	_run("數據紀錄：事件格式、離線排隊、和資料表一致", _test_analytics)
 	_run("新功能說明卡節奏：一次一張、隔 2 關、其他亮紅點", _test_guide_pace)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
@@ -831,12 +833,12 @@ func _test_shop() -> void:
 	check(P.owns(s, "wood") and not P.owns(s, "candy"), "預設只擁有木頭造型")
 	var hint0 := s.item_count("hint")
 	check(P.grant(s, "starter"), "新手禮包可以買")
-	check(bool(s.data["shop"]["no_ads"]) and s.gold() == 2000 and s.item_count("hint") == hint0 + 10, "新手禮包：免廣告＋2000 金幣＋道具")
+	check(bool(s.data["shop"]["no_ads"]) and s.gold() == 6000 and s.item_count("hint") == hint0 + 10, "新手禮包：免廣告＋6000 金幣＋道具")
 	check(not P.can_buy(s, "starter") and not P.grant(s, "starter"), "新手禮包只能買一次")
 	check(not P.can_buy(s, "no_ads"), "已免廣告時不再賣移除廣告")
-	check(P.grant(s, "coins_l") and P.grant(s, "coins_l") and s.gold() == 7000, "金幣可以重複買")
+	check(P.grant(s, "coins_l") and P.grant(s, "coins_l") and s.gold() == 22000, "金幣可以重複買")
 	check(not P.equip(s, "candy"), "沒買的造型不能換上")
-	var after_candy := 7000 - int(P.find("candy")["price_gold"])
+	var after_candy := 22000 - int(P.find("candy")["price_gold"])
 	check(P.buy_with_gold(s, "candy") and s.gold() == after_candy and P.owns(s, "candy"), "用金幣買糖果造型")
 	check(not P.buy_with_gold(s, "candy") and s.gold() == after_candy, "同一個造型不能買兩次")
 	check(P.equip(s, "candy") and s.data["shop"]["skin"] == "candy", "換上糖果造型")
@@ -1070,7 +1072,7 @@ func _test_seasons_pass() -> void:
 	var d := "2026-11-23"
 	SP.ensure(s, d)
 	check(SP.level(s) == 0 and not SP.can_claim(s, d, "free", 0), "一開始 0 級，不能領")
-	check(SP.XP_PER_TIER == 50 and SP.TIERS == 15 and SP.FREE.size() == 15 and SP.PAID.size() == 15, "通行證 15 級、每級 50 經驗，兩條線都有 15 個獎勵")
+	check(SP.XP_PER_TIER == 100 and SP.TIERS == 15 and SP.FREE.size() == 15 and SP.PAID.size() == 15, "通行證 15 級、每級 100 經驗（一個月一期），兩條線都有 15 個獎勵")
 	SP.add_xp(s, d, SP.XP_PER_TIER * 2 + 10)
 	check(SP.level(s) == 2, "兩級多一點經驗 = 2 級")
 	check(SP.star_xp(0, 3) == 3 * SP.XP_STAR and SP.star_xp(3, 3) == 0 and SP.star_xp(1, 3) == 2 * SP.XP_STAR and SP.star_xp(3, 1) == 0, "通行證：重玩同樣星數不給經驗，只算新拿到的星星")
@@ -1084,14 +1086,14 @@ func _test_seasons_pass() -> void:
 	var r := SP.claim(s, d, "paid", SP.TIERS - 2)
 	check(String(r.get("frame", "")) == "frame_autumn" and preload("res://scripts/core/products.gd").owns(s, "frame_autumn"), "秋季付費線第 14 級送楓葉框")
 	var leg := SP.legend_of(d)
-	check(leg == "pass_fox_statue" and not s.owns(leg), "第 23 期（11/23～12/6）第 15 級是狐狸石像")
+	check(leg in preload("res://scripts/core/cabin_items.gd").PASS_REWARDS and not s.owns(leg), "這一期第 15 級是通行證傳說家具")
 	var g1 := s.gold()
 	r = SP.claim(s, d, "paid", SP.TIERS - 1)
 	check(String(r.get("furniture", "")) == leg and s.owns(leg) and s.gold() == g1, "付費線第 15 級送傳說家具，擺進小木屋")
 	const CI1 = preload("res://scripts/core/cabin_items.gd")
 	var seen := {}
 	for k in CI1.PASS_REWARDS.size():
-		seen[SP.legend_of(SP.period_end("2026-01-05") if k == 0 else Time.get_date_string_from_unix_time(Time.get_unix_time_from_datetime_string("2026-01-05T00:00:00") + k * 14 * 86400))] = true
+		seen[SP.legend_of("2026-%02d-15" % (k + 1))] = true
 	check(seen.size() == CI1.PASS_REWARDS.size(), "每一期輪流送不同的傳說家具")
 	var pass_ok := CI1.PASS_REWARDS.size() >= 5
 	for id in CI1.PASS_REWARDS:
@@ -1105,16 +1107,20 @@ func _test_seasons_pass() -> void:
 	var g3 := s3.gold()
 	SP.claim(s3, d, "paid", SP.TIERS - 1)
 	check(s3.gold() == g3 + 1500, "已經有那件傳說家具：改給 1500 金幣")
-	SP.ensure(s, "2026-12-06")
-	check(SP.level(s) == SP.TIERS, "同一期（11/23～12/6）進度還在")
-	SP.ensure(s, "2026-12-07")
-	check(int(s.data["pass"]["xp"]) == 0 and not bool(s.data["pass"]["premium"]), "兩週後換一期，通行證重來")
-	check(SP.period_end("2026-11-25") == "2026-12-06" and SP.days_left("2026-11-25") == 12 and SP.days_left("2026-12-07") == 14 and SP.days_left("2026-12-06") == 1, "通行證兩週一期：到哪天、還剩幾天")
-	check(SP.period_id("2026-01-05") == "p0" and SP.period_id("2026-01-04") == "p-1", "期別從 2026-01-05 起算")
+	SP.ensure(s, "2026-11-30")
+	check(SP.level(s) == SP.TIERS, "同一期（11 月）進度還在")
+	SP.ensure(s, "2026-12-01")
+	check(int(s.data["pass"]["xp"]) == 0 and not bool(s.data["pass"]["premium"]), "下個月換一期，通行證重來")
+	check(SP.period_end("2026-11-25") == "2026-11-30" and SP.days_left("2026-11-25") == 6 and SP.days_left("2026-12-01") == 31 and SP.days_left("2026-02-01") == 28 and SP.period_end("2026-12-15") == "2026-12-31", "通行證一個月一期：到哪天、還剩幾天（含 2 月、跨年）")
+	check(SP.period_id("2026-01-31") == SP.period_id("2026-01-01") and SP.period_id("2026-02-01") != SP.period_id("2026-01-31"), "期別依月份")
+	var two_week := SaveStore.new()
+	two_week.data["pass"] = {"season": "p23", "xp": 300, "premium": true, "free": [0], "paid": []}
+	SP.ensure(two_week, "2026-11-28")
+	check(int(two_week.data["pass"]["xp"]) == 300 and bool(two_week.data["pass"]["premium"]), "兩週一期的舊存檔改版後進度與付費線沿用")
 	var old_s := SaveStore.new()
 	old_s.data["pass"] = {"season": "2026-autumn", "xp": 350, "premium": true, "free": [0], "paid": []}
 	SP.ensure(old_s, "2026-11-25")
-	check(int(old_s.data["pass"]["xp"]) == 350 and bool(old_s.data["pass"]["premium"]) and old_s.data["pass"]["season"] == "p23", "舊的每季存檔沿用到這一期")
+	check(int(old_s.data["pass"]["xp"]) == 350 and bool(old_s.data["pass"]["premium"]) and old_s.data["pass"]["season"] == SP.period_id("2026-11-25"), "舊的每季存檔沿用到這一期")
 
 
 func P_grant(s, id: String) -> bool:
@@ -1231,6 +1237,11 @@ func _test_new_goods() -> void:
 	var s := SaveStore.new()
 	check(P.owns(s, "frame_wood") and P.owns(s, "tray_wood") and not P.owns(s, "pet_fox"), "預設有原木框、原木盤")
 	check(P.find("starter")["price_twd"] > P.find("no_ads")["price_twd"], "新手禮包比移除廣告貴")
+	var launch_ok := P.LAUNCH_IAP.size() == 9
+	for id in P.LAUNCH_IAP:
+		launch_ok = launch_ok and P.find(String(id)).has("price_twd")
+	check(launch_ok and not P.money_on_sale("halloween") and not P.money_on_sale("candy") and P.find("coins_s").is_empty(), "第一版只賣 9 個真錢商品，主題／造型只能用金幣")
+	check(float(P.find("coins_l")["grant"]["gold"]) / P.find("coins_l")["price_twd"] > float(P.find("coins_m")["grant"]["gold"]) / P.find("coins_m")["price_twd"], "一箱金幣比一大袋划算")
 	s.add_gold(100000)
 	for id in ["pet_fox", "exp_boat", "frame_gold", "tray_marble", "snd_bell"]:
 		var g0 := s.gold()
@@ -2693,6 +2704,56 @@ func _test_level_limits() -> void:
 	check(not SL.rejected({"code": 0, "data": null}), "連不上不算不收")
 	check(SL.error_code({"code": 0, "result": 0}, {"code": 401, "result": 0}) == "0/401", "連不上時的錯誤代碼：登入讀取/直接讀取")
 	check(SL.error_code({"code": 200, "result": 7}, {"code": 200}) == "200.7/200", "Godot 端出錯時加上結果碼")
+
+## 2026-11-28 數據紀錄（不連網路）
+func _test_analytics() -> void:
+	var AN = load("res://scripts/core/analytics.gd")
+	var e: Dictionary = AN.make("win", "abcdefghijk", 12, -5, 0, "android", "1.0.0", 1764316800.0)
+	check(e["mode"] == "abcdefgh" and e["value"] == 0 and e["level"] == 12 and String(e["client_at"]).ends_with("Z"), "事件欄位會裁成資料表允許的範圍")
+	var path := "user://test_events_queue.json"
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)
+	var a = AN.new(null, "test", "1", path)
+	a.track("win", "a", 3, 1000)
+	a.track("nope", "a", 3, 1000)
+	check(a.queue.size() == 1, "不認得的事件種類不記")
+	var b = AN.new(null, "test", "1", path)
+	check(b.queue.size() == 1 and b.queue[0]["kind"] == "win", "連不上時事件存在本機，下次啟動還在")
+	for i in AN.MAX_QUEUE + 20:
+		b.track("open")
+	check(b.queue.size() == AN.MAX_QUEUE, "最多留 %d 筆" % AN.MAX_QUEUE)
+	DirAccess.remove_absolute(path)
+	var sql := FileAccess.get_file_as_string("res://docs/supabase/events.sql")
+	var ok := true
+	for k in AN.KINDS:
+		ok = ok and ("'%s'" % k) in sql
+	for col in e:
+		ok = ok and (col + ",") in sql.substr(sql.find("grant insert"), 120) or col == "client_at"
+	check(ok and "with check (user_id = auth.uid())" in sql, "events.sql 的種類、欄位和遊戲送的一樣，只能新增自己的")
+
+
+## 2026-11-28 新手見面禮
+func _test_welcome_gift() -> void:
+	var WG = load("res://scripts/core/welcome_gift.gd")
+	var SS = load("res://scripts/core/save_store.gd")
+	var P = load("res://scripts/core/products.gd")
+	var s = SS.new()
+	var g0: int = s.gold()
+	check(WG.can_claim(s, "2026-12-01") and not WG.claim(s, "2026-12-01").is_empty(), "第一天可以領")
+	check(s.gold() == g0 + 300 and not WG.can_claim(s, "2026-12-01") and WG.claim(s, "2026-12-01").is_empty(), "同一天不能領第二次")
+	check(WG.can_claim(s, "2026-12-05"), "不必連續：隔幾天回來領下一份")
+	WG.claim(s, "2026-12-05")
+	var r3: Dictionary = WG.claim(s, "2026-12-06")
+	check(r3.get("pet", "") == "pet_rabbit" and P.owns(s, "pet_rabbit"), "第三天送小兔子")
+	check(not WG.can_claim(s, "2026-12-07") and WG.claimed(s) == 3, "三天領完就沒有了")
+	var s2 = SS.new()
+	P.give(s2, "pet_rabbit")
+	WG.claim(s2, "a")
+	WG.claim(s2, "b")
+	var g2: int = s2.gold()
+	var r: Dictionary = WG.claim(s2, "c")
+	check(not r.has("pet") and s2.gold() == g2 + 300 + WG.PET_DUP_GOLD and int(r["gold"]) == 300 + WG.PET_DUP_GOLD, "已經有小兔子：改送金幣（只加一次）")
+
 
 ## 2026-11-28 玩家自訂名字：遊戲端規則、和伺服器 SQL 用同一份字表、字型都有收錄
 func _test_player_name() -> void:

@@ -7,15 +7,22 @@ const MockLeaderboard = preload("res://scripts/core/mock_leaderboard.gd")
 const PlayGamesLeaderboard = preload("res://scripts/core/play_games_leaderboard.gd")
 const SupabaseLeaderboard = preload("res://scripts/core/supabase_leaderboard.gd")
 const OnlineConfig = preload("res://scripts/core/online_config.gd")
+const Analytics = preload("res://scripts/core/analytics.gd")
+const Unlocks = preload("res://scripts/core/unlocks.gd")
+const Release = preload("res://scripts/core/release.gd")
 
 var service: LeaderboardService
+var analytics: Analytics  # 數據紀錄（不含個人資料）（沒有線上設定時是 null）
 
 
 func _ready() -> void:
 	if OnlineConfig.ready():
 		# 2026-11-27 開發者選 Supabase：所有平台（網頁、itch、CrazyGames、手機）共用關卡最快完美通關排行榜
 		service = SupabaseLeaderboard.new(OnlineConfig.SUPABASE_URL, OnlineConfig.SUPABASE_KEY, self)
+		var plat := OS.get_name().to_lower() + ("-cg" if Release.PORTAL else "")
+		analytics = Analytics.new((service as SupabaseLeaderboard).client, plat, String(ProjectSettings.get_setting("application/config/version", "")))
 		_sync_pending.call_deferred()
+		_track_open.call_deferred()
 	elif OS.has_feature("android"):
 		service = PlayGamesLeaderboard.new()
 	else:
@@ -81,6 +88,17 @@ func set_my_name(name: String) -> Dictionary:
 		SaveData.store.data["nickname_uid"] = s.client.user_id()
 		SaveData.save_data()
 	return r
+
+
+## 開遊戲：value = 主線已過關數（看玩家隔天還回不回來、玩到哪）
+func _track_open() -> void:
+	track("open", "a", 0, Unlocks.cleared_count(SaveData.store))
+
+
+## 記一筆數據事件（kind 見 analytics.gd KINDS）；沒有線上設定時什麼都不做
+func track(kind: String, mode: String = "", level: int = 0, value: int = 0, extra: int = 0) -> void:
+	if analytics:
+		analytics.track(kind, mode, level, value, extra)
 
 
 ## 關卡最快完美通關有沒有連線上排行榜（沒有就只顯示自己的紀錄）
