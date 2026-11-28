@@ -65,8 +65,11 @@ const EVENTS = [
 
   { id: 'birthday', who: 'king', nodes: {
     start: { text: '「下週是我的生日。保險公司打算送我什麼？」',
-      left: { label: '一份保單', fx: {}, after: '魔王收到了「生日當天被打倒險」。他看起來不太開心，但默默收下了。', next: null },
-      right: { label: '全體員工合唱', fx: { g: -2, c: 1 }, after: '魔物們唱得很難聽，魔王卻聽得很感動，還偷偷擦了眼角。', next: null } }
+      left: { label: '一份保單', fx: {}, after: '魔王收到了「生日當天被打倒險」。他看起來不太開心，但默默收下了。', next: 'claim' },
+      right: { label: '全體員工合唱', fx: { g: -2, c: 1 }, after: '魔物們唱得很難聽，魔王卻聽得很感動，還偷偷擦了眼角。', next: null } },
+    claim: { text: '「生日那天，勇者真的打進來，把我打倒了。我要申請『生日當天被打倒險』。……還有，蛋糕也被他們吃掉了，這也算嗎？」',
+      left: { label: '只賠被打倒的部分', fx: { g: -1 }, after: '魔王拿著理賠金，默默去買了一個比較小的蛋糕，自己一個人吃。', next: null },
+      right: { label: '連蛋糕一起賠', fx: { g: -2, c: 1 }, after: '魔王重新買了一個大蛋糕分給全公司，上面寫著「謝謝理賠窗口」。', next: null } }
   } },
 
   { id: 'heroMom', who: 'heroMom', nodes: {
@@ -81,7 +84,10 @@ const EVENTS = [
   { id: 'eclipse', who: 'crow', nodes: {
     start: { text: '「嘎！氣象預報：本週將有日蝕，魔物們力量大增，勇者會很難打。」',
       left: { label: '通知魔物們低調點', fx: { c: 1 }, after: '魔物們很低調地度過了日蝕，順便睡了個午覺。', next: null },
-      right: { label: '推出「日蝕強化險」', fx: { g: 2, t: 1 }, after: '魔物們買了強化險，日蝕當天跑去挑釁勇者。勇者記仇了。', next: null } }
+      right: { label: '推出「日蝕強化險」', fx: { g: 2, t: 1 }, after: '魔物們買了強化險，日蝕當天跑去挑釁勇者。勇者記仇了。', next: 'after' } },
+    after: { who: 'slime', text: '「日蝕結束了，我們的力量也沒了。那些被我們挑釁過的勇者全都回來了……強化險能延長嗎？」',
+      left: { label: '只保日蝕當天', fx: { c: -1, t: 1 }, after: '史萊姆們被追著打了一整天，邊逃邊罵合約。', next: null },
+      right: { label: '幫忙寫道歉信', fx: { g: -1, t: -1 }, after: '史萊姆們寫了一封黏黏的道歉信。勇者們讀完，手也被黏住，三天拿不了劍。', next: null } }
   } },
 
   { id: 'flood', who: 'crow', nodes: {
