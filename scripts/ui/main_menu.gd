@@ -1315,8 +1315,9 @@ func show_main() -> void:
 		_ask_first_name(_close_dialog)
 	elif SaveData.enabled and cleared >= 1 and WelcomeGift.can_claim(SaveData.store, SaveData.today()):
 		_show_welcome_gift.call_deferred()  # 前三天登入禮（這次不跳新功能說明卡，下次回主頁再跳）
-	elif SaveData.enabled:
+	elif SaveData.enabled and not _quiet_home:
 		_show_unlock_guide.call_deferred()
+	_quiet_home = false
 
 
 ## 新手見面禮（2026-11-28 開發者：「加前三天的登入禮」，資料在 scripts/core/welcome_gift.gd）
@@ -1358,6 +1359,9 @@ func _gift_text(r: Dictionary) -> String:
 ".join(lines)
 
 
+var _quiet_home := false  # 領完見面禮重建主頁時，這次不再跳新功能說明卡（一次回主頁只跳一張）
+
+
 func _claim_welcome_gift() -> void:
 	var r := WelcomeGift.claim(SaveData.store, SaveData.today())
 	_close_dialog()
@@ -1365,6 +1369,7 @@ func _claim_welcome_gift() -> void:
 		return
 	SaveData.save_data()
 	Sfx.play("win")
+	_quiet_home = true
 	show_main()
 	Ui.toast(self, tr("領到了：%s") % _gift_text(r).replace("
 ", "、"), 2.5)
