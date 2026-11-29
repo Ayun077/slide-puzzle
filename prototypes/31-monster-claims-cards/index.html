@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>《魔物保險公司：理賠窗口》Monster Claims Desk</title>
   <!-- 字型：俐方體11號＋Galmuri11（SIL OFL 1.1），在 style.css 用 @font-face 載入 -->
-  <link rel="stylesheet" href="./style.css?v=23" />
+  <link rel="stylesheet" href="./style.css?v=25" />
 </head>
 <body>
   <!-- 介面小圖示：原創向量圖 -->
@@ -168,7 +168,7 @@
         <div class="np-new hidden" id="npNew">首次報導</div>
       </article>
       <section class="scrapbook">
-        <div class="scrap-title">剪報簿 <span id="galleryCount"></span></div>
+        <button id="scrapToggle" class="scrap-title">剪報簿 <span id="galleryCount"></span><b id="scrapArrow">翻開</b></button>
         <div id="gallery" class="gallery"></div>
         <div class="modal-actions">
           <button id="againBtn" class="btn primary">再上一次班</button>
@@ -183,11 +183,11 @@
   <script src="../shared/claude.js?v=3"></script>
   <script src="./cards.js?v=6"></script>
   <script src="./events.js?v=5"></script>
-  <script src="./portraits.js?v=3"></script>
+  <script src="./portraits.js?v=4"></script>
   <script src="./i18n/zh-Hans.js?v=4"></script>
   <script src="./i18n/en.js?v=4"></script>
   <script src="./i18n/ja.js?v=4"></script>
   <script src="./i18n/ko.js?v=4"></script>
-  <script src="./game.js?v=20"></script>
+  <script src="./game.js?v=22"></script>
 </body>
 </html>

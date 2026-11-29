@@ -11,7 +11,15 @@ function shade(hex, amt) {
 }
 
 // ---------- 五官 ----------
+// 新聞照可以指定表情：暫時蓋掉角色原本的眼睛、嘴巴樣式（骷髏眼、發光眼這種招牌眼睛保留）
+const MOODS = {
+  happy: { e: 'happy', m: 'grin' }, angry: { e: 'angry', m: 'fang' }, sad: { e: 'teary', m: 'sad' },
+  shock: { e: 'wide', m: 'o' }, sleepy: { e: 'sleepy', m: 'wavy' }, nervous: { e: 'dot', m: 'wavy' },
+  smug: { e: 'sleepy', m: 'smile' }, stern: { e: 'angry', m: 'flat' }, proud: { e: 'happy', m: 'smile' }
+};
+let mood = null;
 function eyes(y, gap = 13, style = 'round', cx = 50) {
+  if (mood && style !== 'hollow' && style !== 'glow') style = mood.e;
   const xs = [cx - gap, cx + gap];
   return xs.map((x, i) => {
     if (style === 'dot') return `<circle cx="${x}" cy="${y}" r="3.2" fill="${INK}"/>`;
@@ -23,6 +31,7 @@ function eyes(y, gap = 13, style = 'round', cx = 50) {
     }
     if (style === 'glow') return `<ellipse cx="${x}" cy="${y}" rx="4.5" ry="5.5" fill="#ffe27a" ${S}/>`;
     if (style === 'hollow') return `<ellipse cx="${x}" cy="${y}" rx="6" ry="7" fill="${INK}"/><circle cx="${x + 1}" cy="${y + 1}" r="1.6" fill="#ffe27a"/>`;
+    if (style === 'wide') return `<circle cx="${x}" cy="${y}" r="6.5" fill="#fff" ${S}/><circle cx="${x}" cy="${y}" r="1.6" fill="${INK}"/>`;
     if (style === 'teary') return `<circle cx="${x}" cy="${y}" r="5.5" fill="#fff" ${S}/><circle cx="${x}" cy="${y + 1.5}" r="2.6" fill="${INK}"/><path d="M${x + 3} ${y + 6} q2 5 0 7 q-2 -2 0 -7" fill="#8fd0ff" stroke="${INK}" stroke-width="1.5"/>`;
     return `<circle cx="${x}" cy="${y}" r="5.5" fill="#fff" ${S}/><circle cx="${x + 1}" cy="${y + 1}" r="2.6" fill="${INK}"/>`;
   }).join('');
@@ -31,6 +40,7 @@ function glasses(y, gap = 13, cx = 50) {
   return `<circle cx="${cx - gap}" cy="${y}" r="7.5" fill="rgba(255,255,255,.35)" ${S}/><circle cx="${cx + gap}" cy="${y}" r="7.5" fill="rgba(255,255,255,.35)" ${S}/><path d="M${cx - gap + 7.5} ${y} h${2 * gap - 15}" ${S}/>`;
 }
 function mouth(y, style = 'smile', cx = 50) {
+  if (mood) style = mood.m;
   if (style === 'o') return `<ellipse cx="${cx}" cy="${y}" rx="4" ry="5" fill="${INK}"/>`;
   if (style === 'flat') return `<path d="M${cx - 6} ${y} h12" ${S}/>`;
   if (style === 'sad') return `<path d="M${cx - 7} ${y + 3} q7 -7 14 0" fill="none" ${S}/>`;
@@ -163,10 +173,12 @@ function restyle(svg, style) {
 }
 
 let style = 'line';
-function portrait(key, color, st = style) {
+function portrait(key, color, st = style, md = null) {
   const draw = P[key];
   if (!draw) return null;
-  let body = draw(color);
+  mood = MOODS[md] || null;
+  let body;
+  try { body = draw(color); } finally { mood = null; }
   let wrap = body;
   if (st !== 'line') {
     body = restyle(body, st);
@@ -178,5 +190,6 @@ function portrait(key, color, st = style) {
 }
 portrait.setStyle = st => { style = st; };
 portrait.styles = ['line', 'clay', 'paper', 'paint'];
+portrait.moods = Object.keys(MOODS);
 return portrait;
 })();

@@ -70,7 +70,7 @@ const ENDINGS = { fired_g, fired_c, fired_t, ...EV.ENDINGS, ...restEndings };
 const { makeRng } = window.ProtoAI;
 const $ = id => document.getElementById(id);
 
-const portrait = key => (window.DESK_PORTRAIT && WHO[key] && window.DESK_PORTRAIT(key, WHO[key].color)) || '';
+const portrait = (key, mood) => (window.DESK_PORTRAIT && WHO[key] && window.DESK_PORTRAIT(key, WHO[key].color, undefined, mood)) || '';
 
 let audioCtx = null;
 // ---------- 背景音樂（Google Flow Music 產生，檔案放在 music/） ----------
@@ -166,14 +166,14 @@ const CLIENT_POOL = Object.keys(WHO).filter(k => !NOT_CLIENT.has(k) && k !== 'mi
 
 // ---------- 每週一的《魔界日報》新聞：改變本週規則 ----------
 const WEEK_NEWS = L([
-  { id: 'festival', kicker: '社會', head: '新手村舉辦勇者祭　冒險者傾巢而出', lede: '新手村今年的勇者祭比往年熱鬧，報名的冒險者排到了村口。', body: '突襲門檻降到勇者 4。', mod: { raidOffset: 1 }, pics: ['hero', 'guild'], bg: 'village', cap: '新手村廣場擠滿報名的冒險者。' },
-  { id: 'boom', kicker: '財經', head: '魔界景氣回溫　魔物紛紛加買保險', lede: '魔界景氣回溫，魔物們手頭寬裕，紛紛替巢穴加保。', body: '每天保費 +1。', mod: { incomeBonus: 1 }, pics: ['mimic', 'slime'], bg: 'office', cap: '理賠窗口前排隊投保的魔物。' },
-  { id: 'gold', kicker: '財經', head: '金價大漲　理賠成本跟著漲', lede: '金價一週內漲了兩成，修繕和理賠的花費都跟著漲。', body: '花預算的選項多花 1。', mod: { payExtra: 1 }, pics: ['dragon'], bg: 'dungeon', cap: '惡龍巴洛斯清點金山。' },
-  { id: 'recruit', kicker: '冒險', head: '冒險者公會擴大招生　新血湧入', lede: '冒險者公會降低入會門檻，一週內多了上百名新人。', body: '週一勇者 +2。', mod: { mondayT: 2 }, pics: ['guild', 'hero', 'union'], bg: 'village', cap: '公會招生攤位前大排長龍。' },
-  { id: 'audit', kicker: '社會', head: '魔物消費者保護會成立　駁回要小心', lede: '新成立的保護會表示，將逐件檢查保險公司的駁回紀錄。', body: '讓魔物減少的選項多減 1。', mod: { denyExtra: 1 }, pics: ['mimicUnion', 'imp'], bg: 'castle', cap: '寶箱怪工會出席成立大會。' },
-  { id: 'clean', kicker: '地方', head: '地城大掃除週　勇者找不到入口', lede: '地城管理處封閉所有入口大掃除，勇者們在外面繞了一整週。', body: '沒有突襲，但每天營運成本 +1。', mod: { noRaids: true, upkeepExtra: 1 }, pics: ['slime', 'wall'], bg: 'dungeon', cap: '史萊姆一家負責拖地。' },
-  { id: 'mood', kicker: '城內', head: '魔王親自巡視窗口　本週指令加碼', lede: '魔王本週將親自巡視各窗口。達成指令者另有重賞，未達成者後果自負。', body: '指令達成預算 +4，沒達成 −2。', mod: { directiveBonus: 2 }, pics: ['king'], bg: 'castle', cap: '魔王在王座廳接見本報記者。' },
-  { id: 'cold', kicker: '天氣', head: '寒流來襲　勇者窩在被窩裡', lede: '寒流籠罩新手村，勇者們整週不肯出門，魔物們的生意也跟著變冷。', body: '週一勇者 −2，但每天保費 −1。', mod: { mondayT: -2, incomeBonus: -1 }, pics: ['hero'], bg: 'village', snow: true, cap: '勇者阿爾文裹著棉被不出門。' }
+  { id: 'festival', kicker: '社會', head: '新手村舉辦勇者祭　冒險者傾巢而出', lede: '新手村今年的勇者祭比往年熱鬧，報名的冒險者排到了村口。', body: '突襲門檻降到勇者 4。', mod: { raidOffset: 1 }, pics: ['hero:happy', 'guild:smug'], bg: 'village', cap: '新手村廣場擠滿報名的冒險者。' },
+  { id: 'boom', kicker: '財經', head: '魔界景氣回溫　魔物紛紛加買保險', lede: '魔界景氣回溫，魔物們手頭寬裕，紛紛替巢穴加保。', body: '每天保費 +1。', mod: { incomeBonus: 1 }, pics: ['mimic:happy', 'slime:proud'], bg: 'office', cap: '理賠窗口前排隊投保的魔物。' },
+  { id: 'gold', kicker: '財經', head: '金價大漲　理賠成本跟著漲', lede: '金價一週內漲了兩成，修繕和理賠的花費都跟著漲。', body: '花預算的選項多花 1。', mod: { payExtra: 1 }, pics: ['dragon:smug'], props: ['coins'], bg: 'dungeon', cap: '惡龍巴洛斯清點金山。' },
+  { id: 'recruit', kicker: '冒險', head: '冒險者公會擴大招生　新血湧入', lede: '冒險者公會降低入會門檻，一週內多了上百名新人。', body: '週一勇者 +2。', mod: { mondayT: 2 }, pics: ['guild:proud', 'hero:shock', 'union:nervous'], bg: 'village', cap: '公會招生攤位前大排長龍。' },
+  { id: 'audit', kicker: '社會', head: '魔物消費者保護會成立　駁回要小心', lede: '新成立的保護會表示，將逐件檢查保險公司的駁回紀錄。', body: '讓魔物減少的選項多減 1。', mod: { denyExtra: 1 }, pics: ['mimicUnion:angry', 'imp:smug'], bg: 'castle', cap: '寶箱怪工會出席成立大會。' },
+  { id: 'clean', kicker: '地方', head: '地城大掃除週　勇者找不到入口', lede: '地城管理處封閉所有入口大掃除，勇者們在外面繞了一整週。', body: '沒有突襲，但每天營運成本 +1。', mod: { noRaids: true, upkeepExtra: 1 }, pics: ['slime:nervous', 'wall:sad'], props: ['mop'], bg: 'dungeon', cap: '史萊姆一家負責拖地。' },
+  { id: 'mood', kicker: '城內', head: '魔王親自巡視窗口　本週指令加碼', lede: '魔王本週將親自巡視各窗口。達成指令者另有重賞，未達成者後果自負。', body: '指令達成預算 +4，沒達成 −2。', mod: { directiveBonus: 2 }, pics: ['king:stern'], bg: 'castle', cap: '魔王在王座廳接見本報記者。' },
+  { id: 'cold', kicker: '天氣', head: '寒流來襲　勇者窩在被窩裡', lede: '寒流籠罩新手村，勇者們整週不肯出門，魔物們的生意也跟著變冷。', body: '週一勇者 −2，但每天保費 −1。', mod: { mondayT: -2, incomeBonus: -1 }, pics: ['hero:sad'], props: ['blanket'], bg: 'village', snow: true, cap: '勇者阿爾文裹著棉被不出門。' }
 ]);
 
 // ---------- 本局委託（每局隨機三個） ----------
@@ -259,7 +259,7 @@ function startWeek() {
   $('wkDate').textContent = T('魔王曆 第 {0} 週・{1}', state.week, DAY_NAMES[0]);
   $('wkKicker').textContent = n.kicker;
   $('weekTitle').textContent = n.head;
-  $('wkPhoto').innerHTML = newsPhoto(n.pics, n.bg, n.snow);
+  $('wkPhoto').innerHTML = newsPhoto(n.pics, n.bg, n.snow, n.props);
   $('wkCaption').textContent = n.cap;
   const story = state.week === WEEKS ? `<p class="warn"><b>${T('本週五，勇者打到城門口。')}</b></p>` : '';
   const bonus = 2 + mod('directiveBonus');
@@ -658,33 +658,61 @@ const PHOTO_BG = {
   office: '<rect width="160" height="100" fill="#d8d0bc"/><rect x="18" y="10" width="44" height="40" fill="#f1ebdc" stroke="#5a5246" stroke-width="3"/><path stroke="#5a5246" stroke-width="2" d="M40 10v40M18 30h44"/><path fill="#9a8f7a" d="M104 8h40v52h-40z"/><path stroke="#6a604f" stroke-width="2" d="M104 22h40M104 36h40M104 50h40"/><rect y="78" width="160" height="22" fill="#7a6a54"/><rect y="76" width="160" height="4" fill="#5a4c3a"/>',
   gate: '<rect width="160" height="100" fill="#cbc2ac"/><path fill="#6e665a" d="M0 100V30h44v-8h8v8h56v-8h8v8h44v70z"/><path fill="#3e3932" d="M56 100V60q24-26 48 0v40z"/><path stroke="#6e665a" stroke-width="2" d="M64 52v48M72 46v54M80 44v56M88 46v54M96 52v48"/><rect y="94" width="160" height="6" fill="#8a8170"/>'
 };
-function newsPhoto(pics, bg = 'castle', snow = false) {
+// 漫畫符號：依表情畫在角色頭頂右側（x, y 是角色框左上角，z 是邊長）
+const MOOD_FX = {
+  angry: (x, y, z) => `<g transform="translate(${x + z * .8} ${y + z * .12}) scale(${z / 60})" stroke="#c0392b" stroke-width="3" fill="none" stroke-linecap="round"><path d="M-6 -2 q4 0 4 -4 M2 -6 q0 4 4 4 M6 2 q-4 0 -4 4 M-2 6 q0 -4 -4 -4"/></g>`,
+  stern: (x, y, z) => `<g transform="translate(${x + z * .5} ${y + z * .02}) scale(${z / 60})" stroke="#2b2118" stroke-width="2" stroke-linecap="round"><path d="M-14 -2 l-4 -5 M0 -5 v-6 M14 -2 l4 -5"/></g>`,
+  nervous: (x, y, z) => `<path transform="translate(${x + z * .82} ${y + z * .24}) scale(${z / 60})" d="M0 -7 q6 8 0 11 q-6 -3 0 -11 z" fill="#8fd0ff" stroke="#2b2118" stroke-width="1.5"/>`,
+  shock: (x, y, z) => `<g transform="translate(${x + z * .84} ${y + z * .12}) scale(${z / 60})" fill="#2b2118"><path d="M-3 -11 h5 l-1.5 12 h-2 z"/><circle cx="-.5" cy="5" r="2.2"/><path d="M6 -8 h4 l-1.2 8 h-1.6 z"/></g>`,
+  sleepy: (x, y, z) => `<g transform="translate(${x + z * .8} ${y + z * .1}) scale(${z / 60})" fill="none" stroke="#2b2118" stroke-width="2"><path d="M-4 -2 h7 l-7 8 h7"/><path d="M6 -12 h5 l-5 6 h5"/></g>`,
+  happy: (x, y, z) => `<g transform="translate(${x + z * .84} ${y + z * .14}) scale(${z / 60})" fill="#f5d35a" stroke="#2b2118" stroke-width="1.2"><path d="M0 -8 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2 z"/><path transform="translate(-13 7) scale(.55)" d="M0 -8 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2 z"/></g>`,
+  proud: (x, y, z) => `<g transform="translate(${x + z * .84} ${y + z * .14}) scale(${z / 60})" fill="#f5d35a" stroke="#2b2118" stroke-width="1.2"><path d="M0 -8 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2 z"/></g>`,
+  sad: (x, y, z) => `<g transform="translate(${x + z * .5} ${y + z * .02}) scale(${z / 60})" stroke="#5a6a8a" stroke-width="2" stroke-linecap="round"><path d="M-10 -4 v8 M-3 -6 v10 M4 -4 v8 M11 -6 v8"/></g>`,
+};
+// 場景道具：畫在照片前景
+const PHOTO_PROPS = {
+  coins: () => [[14, 96], [22, 96], [30, 96], [18, 91], [26, 91], [22, 86], [120, 96], [128, 96], [136, 96], [144, 96], [124, 91], [132, 91], [140, 91], [128, 86], [136, 86], [132, 81]]
+    .map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="2.5" fill="#f5d35a" stroke="#2b2118" stroke-width="1"/>`).join(''),
+  blanket: () => `<path d="M42 100 Q42 84 60 80 Q80 88 100 80 Q118 84 118 100 Z" fill="#e2556b" stroke="#2b2118" stroke-width="1.5"/><path d="M52 90 h56" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>`,
+  mop: () => `<ellipse cx="70" cy="97" rx="40" ry="3" fill="#8fd0ff" opacity=".7"/><path d="M152 34 L132 90" stroke="#8a5a3a" stroke-width="3"/><path d="M122 88 h20 l4 9 h-28 z" fill="#d8ccb0" stroke="#2b2118" stroke-width="1.2"/>`,
+  papers: () => [[8, 84, -14], [26, 90, 10], [44, 80, -6], [104, 86, 16], [124, 80, -10], [142, 90, 8]]
+    .map(([x, y, r]) => `<rect x="${x}" y="${y}" width="14" height="10" fill="#fff" stroke="#2b2118" stroke-width="1" transform="rotate(${r} ${x + 7} ${y + 5})"/><path d="M${x + 3} ${y + 4} h8 M${x + 3} ${y + 7} h6" stroke="#2b2118" stroke-width=".8" transform="rotate(${r} ${x + 7} ${y + 5})"/>`).join(''),
+  fire: () => `<path d="M0 58 Q34 46 46 62 Q34 74 0 78 Z" fill="#ffb03b" stroke="#2b2118" stroke-width="1.2"/><path d="M0 63 Q22 56 32 66 Q22 72 0 73 Z" fill="#ffe27a"/>`,
+  ribbon: () => `<path d="M0 74 Q40 82 80 74 Q120 82 160 74" fill="none" stroke="#c0392b" stroke-width="4"/><path d="M74 68 l6 6 l6 -6 l-2 14 l-4 -6 l-4 6 z" fill="#c0392b" stroke="#2b2118" stroke-width="1"/>`,
+  bread: () => `<rect x="114" y="78" width="38" height="22" fill="#a5643a" stroke="#2b2118" stroke-width="1.2"/><path d="M118 78 q6 -8 12 0 q6 -8 12 0 q6 -8 8 0" fill="#f0c890" stroke="#2b2118" stroke-width="1.2"/><path d="M8 84 q12 -10 26 0 q-12 8 -26 0 z" fill="#e0a86a" stroke="#2b2118" stroke-width="1.2"/>`,
+};
+function newsPhoto(pics, bg = 'castle', snow = false, props = []) {
   const n = pics.length;
   const size = n === 1 ? 76 : n === 2 ? 60 : 50;
   const gap = n === 1 ? 0 : 160 / (n + 1);
-  const figs = pics.map((k, i) => {
+  const figs = pics.map((p, i) => {
+    const [k, mood] = p.split(':');
     const cx = n === 1 ? 80 : gap * (i + 1);
-    return portrait(k).replace('<svg viewBox', `<svg x="${cx - size / 2}" y="${100 - size - 2}" width="${size}" height="${size}" viewBox`);
+    // 多人照片高低錯開一點，不要排成一直線
+    const x = cx - size / 2, y = 100 - size - 2 - (n > 1 && i % 2 ? 6 : 0);
+    const fig = portrait(k, mood).replace('<svg viewBox', `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox`);
+    return fig + (MOOD_FX[mood] ? MOOD_FX[mood](x, y, size) : '');
   }).join('');
+  const front = (props || []).map(p => PHOTO_PROPS[p] ? PHOTO_PROPS[p]() : '').join('');
   const flakes = snow ? Array.from({ length: 24 }, (_, i) => `<rect x="${(i * 37) % 158}" y="${(i * 23) % 90}" width="2" height="2" fill="#fff"/>`).join('') : '';
-  return `<svg viewBox="0 0 160 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid slice">${PHOTO_BG[bg] || PHOTO_BG.castle}${figs}${flakes}</svg>`;
+  return `<svg viewBox="0 0 160 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid slice">${PHOTO_BG[bg] || PHOTO_BG.castle}${figs}${front}${flakes}</svg>`;
 }
 
 // 結局用《魔界日報》頭版呈現：小標、大標題、配圖與圖說
 const NEWS = L({
-  fired_g: { kicker: '人事異動', head: '理賠專員因金庫見底遭撤職　即日起改任寶箱怪', pics: ['king'], bg: 'castle', cap: '魔王受訪時表示：「保險公司是用來賺錢的。」' },
-  fired_c: { kicker: '社會', head: '魔物集體退保　城門口抗議到深夜', pics: ['mimicUnion'], bg: 'gate', cap: '寶箱怪工會在城門口舉牌抗議。' },
-  fired_t: { kicker: '突發', head: '勇者打進保險公司　檔案櫃全被打開', pics: ['hero'], bg: 'office', cap: '勇者阿爾文在理賠窗口前留影。' },
-  peace: { kicker: '頭條', head: '勇者困在新手村　理賠糾紛報告寫到第三週', pics: ['hero'], bg: 'village', cap: '勇者阿爾文：「表格怎麼這麼多。」' },
-  client: { kicker: '頭條', head: '勇者臨陣折返　擔心打壞魔王城保費上漲', pics: ['hero'], bg: 'gate', cap: '勇者阿爾文翻看自己的保單。' },
-  shield: { kicker: '頭條', head: '投保魔物組人牆　「保單沒到期，魔王不能死」', pics: ['boss', 'slime'], bg: 'gate', cap: '骷髏將軍站在人牆第一排。' },
-  dragon: { kicker: '頭條', head: '惡龍一口火　勇者小隊被吹回新手村', pics: ['dragon'], bg: 'gate', cap: '惡龍巴洛斯：「記得打八折。」' },
-  sleepy: { kicker: '頭條', head: '勇者在城門口睡著　魔物輕手輕腳送回家', pics: ['ghost', 'hero'], bg: 'gate', cap: '幽靈小姐否認與此事有關。' },
-  payout: { kicker: '財經', head: '魔王城全毀　全險理賠蓋新城還加裝電梯', pics: ['king'], bg: 'castle', cap: '魔王在新城的電梯前剪綵。' },
-  broke: { kicker: '財經', head: '魔王城與保險公司同日倒閉', pics: ['accountant'], bg: 'office', cap: '會計骷髏：「帳本已經沒有洞可以補了。」' },
-  flee: { kicker: '社會', head: '保衛魔王城只來三隻史萊姆　現已分裂成九隻申請理賠', pics: ['slime'], bg: 'gate', cap: '史萊姆一家在理賠窗口前排隊。' },
-  isekai: { kicker: '頭條', head: '轉生業務員城門口推銷一小時　勇者小隊決定改天再來', pics: ['isekai', 'hero'], bg: 'gate', cap: '轉生勇者遞出名片。' },
-  retire: { kicker: '生活', head: '魔王退休開麵包店　勇者買了一條就回家', pics: ['king'], bg: 'village', cap: '魔王推薦招牌：黑麥可頌。' }
+  fired_g: { kicker: '人事異動', head: '理賠專員因金庫見底遭撤職　即日起改任寶箱怪', pics: ['king:angry'], bg: 'castle', cap: '魔王受訪時表示：「保險公司是用來賺錢的。」' },
+  fired_c: { kicker: '社會', head: '魔物集體退保　城門口抗議到深夜', pics: ['mimicUnion:angry', 'mimic:sad'], bg: 'gate', cap: '寶箱怪工會在城門口舉牌抗議。' },
+  fired_t: { kicker: '突發', head: '勇者打進保險公司　檔案櫃全被打開', pics: ['hero:happy'], bg: 'office', cap: '勇者阿爾文在理賠窗口前留影。' },
+  peace: { kicker: '頭條', head: '勇者困在新手村　理賠糾紛報告寫到第三週', pics: ['hero:nervous'], props: ['papers'], bg: 'village', cap: '勇者阿爾文：「表格怎麼這麼多。」' },
+  client: { kicker: '頭條', head: '勇者臨陣折返　擔心打壞魔王城保費上漲', pics: ['hero:shock'], props: ['papers'], bg: 'gate', cap: '勇者阿爾文翻看自己的保單。' },
+  shield: { kicker: '頭條', head: '投保魔物組人牆　「保單沒到期，魔王不能死」', pics: ['boss:stern', 'slime:angry', 'golem'], bg: 'gate', cap: '骷髏將軍站在人牆第一排。' },
+  dragon: { kicker: '頭條', head: '惡龍一口火　勇者小隊被吹回新手村', pics: ['dragon:happy'], props: ['fire'], bg: 'gate', cap: '惡龍巴洛斯：「記得打八折。」' },
+  sleepy: { kicker: '頭條', head: '勇者在城門口睡著　魔物輕手輕腳送回家', pics: ['ghost:smug', 'hero:sleepy'], bg: 'gate', cap: '幽靈小姐否認與此事有關。' },
+  payout: { kicker: '財經', head: '魔王城全毀　全險理賠蓋新城還加裝電梯', pics: ['king:proud'], props: ['ribbon'], bg: 'castle', cap: '魔王在新城的電梯前剪綵。' },
+  broke: { kicker: '財經', head: '魔王城與保險公司同日倒閉', pics: ['accountant:sad'], props: ['papers'], bg: 'office', cap: '會計骷髏：「帳本已經沒有洞可以補了。」' },
+  flee: { kicker: '社會', head: '保衛魔王城只來三隻史萊姆　現已分裂成九隻申請理賠', pics: ['slime:nervous', 'slime:shock', 'slime:sad'], bg: 'gate', cap: '史萊姆一家在理賠窗口前排隊。' },
+  isekai: { kicker: '頭條', head: '轉生業務員城門口推銷一小時　勇者小隊決定改天再來', pics: ['isekai:happy', 'hero:nervous'], bg: 'gate', cap: '轉生勇者遞出名片。' },
+  retire: { kicker: '生活', head: '魔王退休開麵包店　勇者買了一條就回家', pics: ['king:happy'], props: ['bread'], bg: 'village', cap: '魔王推薦招牌：黑麥可頌。' }
 });
 
 function grade(kind, stars) {
@@ -710,7 +738,7 @@ function ending(kind, sub) {
   $('npDate').textContent = T('魔王曆 第 {0} 週・{1}', state.week, DAY_NAMES[Math.min(state.day, 4)]);
   $('npKicker').textContent = n.kicker;
   $('endTitle').textContent = n.head;
-  $('npPhoto').innerHTML = newsPhoto(n.pics, n.bg);
+  $('npPhoto').innerHTML = newsPhoto(n.pics, n.bg, false, n.props);
   $('npCaption').textContent = n.cap;
   $('endDesc').textContent = e.desc;
   const { g, c, t } = state.m;
@@ -720,6 +748,8 @@ function ending(kind, sub) {
     <div class="np-grade">${T('年度考績')}　<b>${state.grade}</b></div>${unlockNote}`;
   $('npNew').classList.toggle('hidden', !isNew);
   renderGallery(got, kind);
+  $('endModal').classList.remove('no-anim');
+  setScrap(false);
   $('endModal').classList.remove('hidden');
   setMusic('paper');
 }
@@ -728,10 +758,17 @@ function renderGallery(got = loadEndings(), current = null) {
   const keys = Object.keys(ENDINGS);
   $('galleryCount').textContent = T('已剪下 {0} / {1} 則', got.size, keys.length);
   $('gallery').innerHTML = keys.map((k, i) => {
-    if (!got.has(k)) return `<div class="g-item" title="${T('還沒剪到')}">?</div>`;
-    return `<div class="g-item got${k === current ? ' now' : ''}" style="--r:${(i % 3) - 1}deg" title="${ENDINGS[k].title}">${i + 1}</div>`;
+    if (!got.has(k)) return `<div class="g-item"><i>?</i><span>${T('還沒剪到')}</span></div>`;
+    return `<div class="g-item got${k === current ? ' now' : ''}" style="--r:${(i % 3) - 1}deg"><i>${i + 1}</i><span>${ENDINGS[k].title}</span></div>`;
   }).join('');
 }
+// 結局畫面：點剪報簿翻開／收起（翻開時報紙收起來，換成每則結局的標題）
+function setScrap(open) {
+  $('endModal').classList.toggle('scrap-open', open);
+  $('scrapArrow').textContent = open ? T('收起') : T('翻開');
+}
+$('scrapToggle').addEventListener('click', () => { $('endModal').classList.add('no-anim'); setScrap(!$('endModal').classList.contains('scrap-open')); playTone(520, 0.05); });
+$('gallery').addEventListener('click', () => { $('endModal').classList.add('no-anim'); setScrap(true); });
 
 // 報紙不捲動：內容比畫面高就整張等比縮小，置中擺好
 function fitPaper(m) {
@@ -751,7 +788,7 @@ document.querySelectorAll('.paper-modal').forEach(m => {
 
 // ---------- 開場 ----------
 function renderIntro() {
-  $('introPhoto').innerHTML = newsPhoto(['king'], 'office');
+  $('introPhoto').innerHTML = newsPhoto(['king:stern'], 'office');
   $('introGoals').innerHTML = state.goals.map(g => `<div>□ ${g.text}</div>`).join('');
   const ids = IDENTITIES.filter(i => loadIds().has(i.id));
   if (!ids.some(i => i.id === pickedId)) pickedId = 'rookie';

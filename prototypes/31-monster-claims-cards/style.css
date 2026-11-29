@@ -401,3 +401,16 @@ html[lang=en] .board-mast h1 span, html[lang=ko] .board-mast h1 span { font-size
 .np-foot .btn { white-space: nowrap; }
 .np-foot .muted { font-size: 12px; }
 .newspaper .clause-btn { padding: 5px 8px; line-height: 1.4; }
+
+/* 結局剪報簿：平常一排小格，點一下翻開看每則結局標題 */
+.scrap-title { display: flex; align-items: baseline; gap: 6px; width: 100%; background: none; border: none; padding: 0; cursor: pointer; text-align: left; font: inherit; font-family: var(--font); color: #ffe7b0; }
+.scrap-title b { margin-left: auto; font-weight: 400; font-size: 13px; color: #1e1a16; background: #f2b84b; padding: 1px 8px; }
+.scrapbook .gallery { cursor: pointer; }
+.scrapbook .g-item i { font-style: normal; }
+.scrapbook .g-item span { display: none; }
+#endModal.scrap-open .newspaper { display: none; }
+#endModal.scrap-open .scrapbook .gallery { grid-template-columns: 1fr 1fr; gap: 8px; cursor: default; }
+#endModal.scrap-open .scrapbook .g-item { aspect-ratio: auto; min-height: 46px; padding: 6px 8px; font-size: 13px; display: flex; align-items: center; gap: 8px; text-align: left; place-items: initial; }
+#endModal.scrap-open .scrapbook .g-item i { flex: none; width: 20px; text-align: center; opacity: .6; }
+#endModal.scrap-open .scrapbook .g-item span { display: block; }
+#endModal.no-anim .newspaper { animation: none; }
