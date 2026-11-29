@@ -77,6 +77,7 @@ func _init() -> void:
 	_run("營收：限定套組、贊助包、外圍激勵廣告", _test_monetize_1126)
 	_run("體驗優化：漸進解鎖、通知紅點、色弱設定", _test_ux_1126)
 	_run("字型：程式與翻譯用到的字都有收錄（網頁版沒有系統字型可以補）", _test_font_coverage)
+	_run("韓文：每個字串都有翻、格式符號一致、選得到", _test_korean)
 	_run("開場故事、解鎖新功能引導：每個功能都有說明、文字都有翻譯", _test_story_unlock_guide)
 	_run("畫面比例：手機直式延伸、電腦寬視窗維持直式", _test_aspect)
 	_run("音樂檔大小：全部 OGG、合計 30 MB 以下（網頁版載入速度）", _test_music_size)
@@ -2425,9 +2426,45 @@ func _test_ux_1126() -> void:
 const FONT_EXEMPT := "⚙　"  # ⚙ 只在開發用的非像素模式出現（正式版畫圖示）；全形空白不用畫，Godot 的 has_char 對它回 false
 
 
+## 2026-11-29 開發者：「語言補上韓文」
+func _test_korean() -> void:
+	var en: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/en.json"))
+	var ko: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/ko.json"))
+	var re := RegEx.new()
+	re.compile("%[-0-9.+]*[sdf%]")
+	var miss := []
+	var bad := []
+	var hangul := 0
+	for k in en:
+		if not ko.has(k):
+			miss.append(String(k).left(10))
+			continue
+		var a := []
+		for m in re.search_all(String(k)):
+			a.append(m.get_string())
+		var b := []
+		for m in re.search_all(String(ko[k])):
+			b.append(m.get_string())
+		a.sort()
+		b.sort()
+		if a != b:
+			bad.append(String(k).left(10))
+		for ch in String(ko[k]):
+			if ch.unicode_at(0) >= 0xAC00 and ch.unicode_at(0) <= 0xD7A3:
+				hangul += 1
+				break
+	check(miss.is_empty(), "韓文翻譯齊全（缺：%s）" % ", ".join(miss.slice(0, 5)))
+	check(bad.is_empty(), "韓文的 %%d、%%s 和原文一致（不一致：%s）" % ", ".join(bad.slice(0, 5)))
+	check(hangul > en.size() * 0.8, "韓文檔大部分是韓文（%d / %d）" % [hangul, en.size()])
+	var I18n = load("res://scripts/autoload/I18n.gd")
+	check("ko" in I18n.LANGS and String(I18n.NAMES["ko"]) == "한국어", "語言設定可以選韓文")
+	var gal := FileAccess.get_file_as_bytes("res://assets/fonts/Galmuri11-subset.ttf.bin")
+	check(gal.size() > 0 and FileAccess.file_exists("res://assets/fonts/OFL-Galmuri11.txt") and FileAccess.file_exists("res://assets/fonts/OFL-NotoSansKR.txt"), "韓文像素字型與授權檔都在")
+
+
 func _test_font_coverage() -> void:
 	var fonts: Array[FontFile] = []
-	for nm in ["Cubic11-subset", "NotoSansTC-Bold-subset", "NotoSansJP-Bold-subset", "NotoSansSC-Bold-subset"]:
+	for nm in ["Cubic11-subset", "NotoSansTC-Bold-subset", "NotoSansJP-Bold-subset", "NotoSansSC-Bold-subset", "NotoSansKR-Bold-subset", "Galmuri11-subset"]:
 		var f := FontFile.new()
 		f.data = FileAccess.get_file_as_bytes("res://assets/fonts/%s.ttf.bin" % nm)
 		fonts.append(f)
@@ -2437,7 +2474,7 @@ func _test_font_coverage() -> void:
 	for path in files:
 		for ch in FileAccess.get_file_as_string(path):
 			chars[ch] = true
-	for lang in ["en", "ja", "es", "cn"]:
+	for lang in ["en", "ja", "es", "cn", "ko"]:
 		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/%s.json" % lang))
 		for k in d:
 			for ch in String(k) + String(d[k]):
@@ -2480,7 +2517,7 @@ func _test_story_unlock_guide() -> void:
 		texts.append(String(pg[1]))
 	for k in guide:
 		texts.append(String(guide[k][1]))
-	for lang in ["en", "ja", "es", "cn"]:
+	for lang in ["en", "ja", "es", "cn", "ko"]:
 		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/%s.json" % lang))
 		var miss := []
 		for s in texts:

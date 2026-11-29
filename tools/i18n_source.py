@@ -4,6 +4,7 @@
 """
 import json
 import pathlib
+import sys
 
 # 繁中原文: (English, 日本語, Español)
 T = {
@@ -1653,6 +1654,12 @@ if __name__ == "__main__":
         data = {k: v[idx] for k, v in T.items()}
         (out / f"{code}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"已產生 {len(T)} 個字串 × {len(LANGS)} 種語言 → {out}")
+    # 韓文（2026-11-29）：翻譯在 tools/i18n_ko.py（繁中原文 → 韓文）；還沒翻的先用英文，並列出來
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    from i18n_ko import KO
+    todo = [k for k in T if k not in KO]
+    (out / "ko.json").write_text(json.dumps({k: KO.get(k, v[0]) for k, v in T.items()}, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"已產生韓文 {len(T)} 個字串" + (f"（{len(todo)} 個還沒翻，先用英文：{todo[:5]}…）" if todo else ""))
     # 簡體中文（2026-11-23）：用 OpenCC 從繁中原文自動轉換（台灣用語 → 大陸用語）
     #   需要：pip install opencc-python-reimplemented（Apache 2.0）
     try:

@@ -46,6 +46,8 @@ static func font() -> Font:
 		var order := ["NotoSansTC", "NotoSansJP", "NotoSansSC"]
 		if loc.begins_with("ja"):
 			order = ["NotoSansJP", "NotoSansTC", "NotoSansSC"]
+		elif loc.begins_with("ko"):
+			order = ["NotoSansKR", "NotoSansTC", "NotoSansJP", "NotoSansSC"]  # Korean（2026-11-29）
 		elif loc == "zh_CN":
 			order = ["NotoSansSC", "NotoSansTC", "NotoSansJP"]  # 簡體中文（字形依大陸規範）
 		var main := _embedded(order[0])
@@ -54,6 +56,12 @@ static func font() -> Font:
 			# 像素模式（--pixel）：像素字型「俐方體11號」當主要字型，沒收錄的字退回 Noto Sans
 			order.push_front(order[0])
 			main = pixel
+			if loc.begins_with("ko"):
+				var ko_pixel := _pixel_font("res://assets/fonts/Galmuri11-subset.ttf.bin")
+				if ko_pixel:
+					# Korean：同樣是 11 號點陣的「Galmuri11」當主要字型（Hangul），CJK 字與假名退回俐方體
+					ko_pixel.fallbacks = [pixel]
+					main = ko_pixel
 		if main:
 			var fb: Array[Font] = []
 			for nm in order.slice(1):
@@ -70,13 +78,14 @@ static func font() -> Font:
 
 ## 像素字型（tools/build_pixel_font.py 產生；授權見 assets/fonts/OFL-Cubic11.txt）。
 ## 字形是 12 格的點陣：關掉反鋸齒和 hinting，字才會是方方正正的像素。
-static func _pixel_font() -> FontFile:
+static func _pixel_font(path: String = "") -> FontFile:
 	if not load("res://scripts/ui/pixel_person.gd").enabled:
 		return null
-	var path := "res://assets/fonts/Cubic11-subset.ttf.bin"
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--pixel-font="):
-			path = arg.substr(13)  # 比較其他像素字型用：--pixel-font=<字型檔路徑>
+	if path == "":
+		path = "res://assets/fonts/Cubic11-subset.ttf.bin"
+		for arg in OS.get_cmdline_user_args():
+			if arg.begins_with("--pixel-font="):
+				path = arg.substr(13)  # 比較其他像素字型用：--pixel-font=<字型檔路徑>
 	if not FileAccess.file_exists(path):
 		return null
 	var f := FontFile.new()

@@ -14,6 +14,13 @@ const ENTRIES := [
 	{"title": "像素字型", "name": "俐方體11號 Cubic 11",
 		"credit": "Cubic 11 by ACh-K\nJF Dot M+H 12 © 2005 M+ FONTS PROJECT\nM+ BITMAP FONTS © 2002-2004 COZ",
 		"license": "SIL Open Font License 1.1", "license_file": "res://assets/fonts/OFL-Cubic11.txt"},
+	# 2026-11-29 Korean介面
+	{"title": "字型", "name": "Noto Sans KR",
+		"credit": "© 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'",
+		"license": "SIL Open Font License 1.1", "license_file": "res://assets/fonts/OFL-NotoSansKR.txt"},
+	{"title": "像素字型", "name": "Galmuri11",
+		"credit": "© 2019-2025 Lee Minseo (quiple@quiple.dev)",
+		"license": "SIL Open Font License 1.1", "license_file": "res://assets/fonts/OFL-Galmuri11.txt"},
 	{"title": "背景音樂", "name": "Google Flow Music",
 		"credit": "背景音樂與唱片音樂使用 Google Flow Music 產生",
 		"license": "", "license_file": ""},

@@ -5,8 +5,9 @@ extends Node
 ## 注意：Godot 會把 zh_CN 的翻譯也套到 zh_TW（同一種語言），所以簡體翻譯只有選簡體時才登記。
 
 const Release = preload("res://scripts/core/release.gd")
-const LANGS := ["zh", "cn", "en", "ja", "es"]
-const NAMES := {"zh": "繁體中文", "cn": "简体中文", "en": "English", "ja": "日本語", "es": "Español"}
+## 2026-11-29 加Korean（代碼 "ko"）：字型用 Galmuri11（像素）＋ Noto Sans KR，見 tools/build_ko_fonts.py
+const LANGS := ["zh", "cn", "en", "ja", "ko", "es"]
+const NAMES := {"zh": "繁體中文", "cn": "简体中文", "en": "English", "ja": "日本語", "ko": "한국어", "es": "Español"}
 const LOCALE := {"zh": "zh_TW", "cn": "zh_CN"}
 
 var current := "zh"
@@ -35,7 +36,7 @@ func _ready() -> void:
 	set_language(saved if saved in LANGS else Release.first_language(Release.PORTAL, detect()), false)
 
 
-## 依系統語言猜：中文 → 中國、新加坡、馬來西亞或簡體字用簡中，其他中文用繁中；日文、西班牙文；其他都用英文
+## 依系統語言猜：中文 → 中國、新加坡、馬來西亞或簡體字用簡中，其他中文用繁中；日文、Korean、西班牙文；其他都用英文
 static func detect() -> String:
 	var l := OS.get_locale_language()
 	if l == "zh":
@@ -44,7 +45,7 @@ static func detect() -> String:
 			if tag in full:
 				return "cn"
 		return "zh"
-	if l in ["ja", "es"]:
+	if l in ["ja", "ko", "es"]:
 		return l
 	return "en"
 
