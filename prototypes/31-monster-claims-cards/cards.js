@@ -178,11 +178,11 @@ const ARCS = [
       left: { label: '不行', fx: { g: -1 }, after: '勇者們繼續免費搭電梯，有人還在洞口排隊。寶物庫被搬走了一些，帳要算在公司頭上。', next: null },
       right: { label: '收吧', fx: { g: 2, t: 2 }, after: '勇者們乖乖付錢跳洞，跳完順便把寶物庫搬空了。', next: null } },
     oops: { text: '「新陷阱做好了，效果非常好。……今天早上抓到的是魔王。」',
-      left: { label: '工傷你自己賠', fx: { c: -1 }, after: '工匠拿全部家當賠給魔王。魔王只收了一顆螺絲當紀念。', next: null },
-      right: { label: '公司來處理', fx: { g: -1 }, after: '你帶著水果去探望魔王。魔王還卡在洞裡，表情很複雜。', next: 'king' } },
+      left: { label: '工傷你自己賠', fx: { c: -1 }, after: '工匠捧著全部家當跪在王座前。魔王看都沒看：「把洞填了。再有下次，你就住在裡面。」', next: null },
+      right: { label: '公司來處理', fx: { g: -1 }, after: '你帶著禮盒去謝罪。魔王早就自己出來了，正蹲在洞口研究那個陷阱。', next: 'king' } },
     king: { who: 'king', text: '「那個陷阱……很好。放到城門口去。」',
       left: { label: '遵命', fx: { g: -1, t: -2 }, after: '城門口多了一個專抓勇者的洞，洞口還貼心地寫著「歡迎光臨」。（安裝費公司出）', next: null },
-      right: { label: '太危險了', fx: { g: -1, c: 1 }, after: '魔王有點失望，把陷阱放在自己的臥室門口，用來防媽媽。魔王扣了你一點薪水，但魔物們覺得你很照顧大家。', next: null } }
+      right: { label: '太危險了', fx: { g: -1, c: 1 }, after: '魔王冷冷看了你一眼：「你在教我做事？」這個月薪水少了一截。魔物們倒是覺得你很照顧大家。', next: null } }
   } },
 
   { id: 'wolf', who: 'wolf', nodes: {
@@ -211,9 +211,9 @@ const ARCS = [
     start: { text: '「我是魔王的媽媽。想請問一下，我兒子的壽險受益人是誰？」',
       left: { label: '這是機密', fx: { c: -1 }, after: '魔王的媽媽笑咪咪地說：「沒關係，我會再來。」隔天，她幫幾位魔物朋友取消了保單。', next: 'call' },
       right: { label: '是您', fx: { c: 1, g: -1 }, after: '魔王的媽媽很滿意，給你帶了一盒餅乾。餅乾是黑色的。她還要你請她喝下午茶。', next: 'call' } },
-    call: { who: 'king', text: '「我媽是不是來過？她問了什麼？」',
-      left: { label: '什麼都沒問', fx: { g: -1 }, after: '魔王盯著你看了很久，然後點點頭：「好。」隔天你的薪水少了一點。', next: null },
-      right: { label: '她問壽險受益人', fx: { g: 2, t: 1 }, after: '魔王沉默了一會兒：「……把受益人改成我媽。保額加倍。」消息傳出去，勇者們更想打倒魔王了。', next: null } }
+    call: { who: 'king', text: '「我母親來過。她問了什麼？」',
+      left: { label: '什麼都沒問', fx: { g: -1 }, after: '魔王盯著你看了很久：「在這座城裡，對我說謊的人不多。」隔天你的薪水少了一點。', next: null },
+      right: { label: '她問壽險受益人', fx: { g: 2, t: 1 }, after: '魔王沉默了一會兒：「……受益人改成我母親。保額加倍。」消息傳出去，勇者們更想打倒魔王了。', next: null } }
   } },
 
   { id: 'dummy', who: 'dummy', nodes: {

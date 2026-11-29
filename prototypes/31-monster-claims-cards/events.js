@@ -64,12 +64,12 @@ const EVENTS = [
   } },
 
   { id: 'birthday', who: 'king', nodes: {
-    start: { text: '「下週是我的生日。保險公司打算送我什麼？」',
-      left: { label: '一份保單', fx: { g: -1 }, after: '魔王收到了「生日當天被打倒險」。他看起來不太開心，但默默收下了。（保費是你自掏腰包付的）', next: 'claim' },
-      right: { label: '全體員工合唱', fx: { g: -2, c: 1 }, after: '魔物們唱得很難聽，魔王卻聽得很感動，還偷偷擦了眼角。', next: null } },
-    claim: { text: '「生日那天，勇者真的打進來，把我打倒了。我要申請『生日當天被打倒險』。……還有，蛋糕也被他們吃掉了，這也算嗎？」',
-      left: { label: '只賠被打倒的部分', fx: { g: -1 }, after: '魔王拿著理賠金，默默去買了一個比較小的蛋糕，自己一個人吃。', next: null },
-      right: { label: '連蛋糕一起賠', fx: { g: -2, c: 1 }, after: '魔王重新買了一個大蛋糕分給全公司，上面寫著「謝謝理賠窗口」。', next: null } }
+    start: { text: '「下週是我即位三百年。保險公司打算怎麼表示？」',
+      left: { label: '獻上一份保單', fx: { g: -1 }, after: '你獻上「紀念日當天被打倒險」。魔王看了條款三秒：「你在詛咒我？」還是收下了。（保費是你自掏腰包付的）', next: 'claim' },
+      right: { label: '全體員工列隊致敬', fx: { g: -2, c: 1 }, after: '魔物們在王座廳排得歪歪扭扭。魔王一句話也沒說，只點了點頭。隔天，有魔物說想跟著這種老闆，來投保了。', next: null } },
+    claim: { text: '「紀念日當天，勇者真的打進了王座廳。照你的保單，理賠。……宴會也被他們吃光了，一併算進去。」',
+      left: { label: '只賠被打倒的部分', fx: { g: -1 }, after: '魔王收下理賠金，一言不發。那天晚上，王座廳的燈亮到天亮。', next: null },
+      right: { label: '連宴會一起賠', fx: { g: -2, c: 1 }, after: '魔王用理賠金重辦宴會，請全公司吃飯。致詞只有一句：「明年，城門不會再破。」魔物們聽了很安心，又多了一位保戶。', next: null } }
   } },
 
   { id: 'heroMom', who: 'heroMom', nodes: {
@@ -121,12 +121,12 @@ const EVENTS = [
     start: { text: '「我是公司的會計。帳本有個洞，好像有人一直在偷拿金幣。」',
       left: { label: '你查查看', fx: { g: -1 }, after: '會計骷髏推了推眼鏡（他沒有眼睛，但戴了眼鏡）。（會計的加班費要算你的）', next: 'culprit' },
       right: { label: '別查了，補上就好', fx: { g: -1 }, after: '帳本的洞補上了。過了幾天，又破了一個。', next: null } },
-    culprit: { text: '「查到了。是魔王。他每天拿一枚金幣去買宵夜。」',
-      left: { label: '假裝沒看到', fx: { g: -1 }, after: '魔王的宵夜清單越來越長。', next: null },
+    culprit: { text: '「查到了。是魔王。每天一枚金幣，從來沒簽過單。」',
+      left: { label: '假裝沒看到', fx: { g: -1 }, after: '帳本上的洞一天比一天大。你學會了在這座城裡，有些東西不該看。', next: null },
       right: { label: '寄帳單給魔王', fx: { g: 2, c: -1 }, after: '魔王付錢了，但看你的眼神不太對勁。魔物們聽說你連魔王都敢收錢，有點怕你。', next: 'revenge' } },
-    revenge: { who: 'king', text: '「聽說你寄帳單給我？……很好，很有骨氣。」',
-      left: { label: '是我錯了', fx: { g: -1 }, after: '魔王滿意地拿走一枚金幣，順便拿了一塊你桌上的餅乾。', next: null },
-      right: { label: '帳就是帳', fx: { g: -2, c: 2 }, after: '魔王沉默了很久，然後笑了：「你這種人，應該當財務大臣。」然後拿走了你這個月的獎金。', next: null } }
+    revenge: { who: 'king', text: '「你寄了帳單給我。」（王座廳安靜得連骨頭都不敢響。）',
+      left: { label: '是我錯了', fx: { g: -1 }, after: '魔王拿起帳單，當著你的面慢慢撕成兩半：「記住你今天說的話。」', next: null },
+      right: { label: '帳就是帳', fx: { g: -2, c: 2 }, after: '魔王沉默很久，然後笑了：「很好。這座城需要不怕死的人。」你的獎金拿去補帳了。魔物們聽說連魔王都照帳付錢，放心來投保。', next: null } }
   } },
 
   { id: 'cat', who: 'cat', nodes: {
@@ -166,9 +166,9 @@ const EVENTS = [
   } },
 
   { id: 'retire', who: 'king', nodes: {
-    start: { text: '「我在想……要不要退休去開一家麵包店。」',
-      left: { label: '魔王城需要您', fx: { g: -1, c: 1 }, after: '魔王嘆了一口氣：「也是。」然後繼續批公文。順手把你的預算也批掉一點。', next: null },
-      right: { label: '幫您規劃退休金', fx: { g: -1 }, set: 'kingRetire', after: '你熬夜做了一份試算表。魔王拿著它看了一整晚，在背面畫了麵包店的設計圖。', next: null } }
+    start: { text: '「三百年了。勇者殺不完，城門修不完。……如果我不當魔王，你覺得我還能做什麼？」',
+      left: { label: '魔王城需要您', fx: { g: -1, c: 1 }, after: '魔王閉上眼：「……也是。」然後繼續批公文，順手把你的預算也批掉一點。魔物們聽說魔王不走，安心續了保。', next: null },
+      right: { label: '幫您規劃退休金', fx: { g: -1 }, set: 'kingRetire', after: '你熬夜做了一份試算表。魔王看了一整晚，在背面寫下三個字：「麵包店」。', next: null } }
   } }
 ];
 

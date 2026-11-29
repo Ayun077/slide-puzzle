@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>《魔物保險公司：理賠窗口》Monster Claims Desk</title>
   <!-- 字型：俐方體11號＋Galmuri11（SIL OFL 1.1），在 style.css 用 @font-face 載入 -->
-  <link rel="stylesheet" href="./style.css?v=19" />
+  <link rel="stylesheet" href="./style.css?v=23" />
 </head>
 <body>
   <!-- 介面小圖示：原創向量圖 -->
@@ -86,7 +86,7 @@
         <header class="np-mast">
           <div class="np-meta"><span>第 663 期</span><span>魔王曆 第 1 週・週日</span><span>每份 1 G</span></div>
           <div class="np-title">魔界日報</div>
-          <div class="np-slogan">魔物看的報紙・勇者不准看</div>
+          <div class="np-band"><span>徵才特刊</span><span>天氣：陰，偶有勇者</span></div>
         </header>
         <div class="np-kicker">徵才</div>
         <h2 class="np-headline">魔王城保險公司　急徵理賠專員</h2>
@@ -130,10 +130,14 @@
         <header class="np-mast">
           <div class="np-meta"><span>週一早報</span><span id="wkDate">魔王曆 第 1 週・週一</span><span>每份 1 G</span></div>
           <div class="np-title">魔界日報</div>
+          <div class="np-band"><span>晨間版</span><span>魔物看的報紙・勇者不准看</span></div>
         </header>
         <div class="np-kicker" id="wkKicker">頭條</div>
         <h2 class="np-headline" id="weekTitle">-</h2>
-        <div id="weekBody" class="np-text"></div>
+        <div class="np-body">
+          <figure class="np-photo"><div id="wkPhoto"></div><figcaption id="wkCaption"></figcaption></figure>
+          <div id="weekBody" class="np-text"></div>
+        </div>
         <div id="clausePicker" class="clause-picker"></div>
         <div class="np-foot"><span></span><button id="weekGoBtn" class="btn primary">開始這一週</button></div>
       </article>
@@ -147,7 +151,7 @@
         <header class="np-mast">
           <div class="np-meta"><span>第 666 期</span><span id="npDate">魔王曆 三週目 週五</span><span>每份 1 G</span></div>
           <div class="np-title">魔界日報</div>
-          <div class="np-slogan">魔物看的報紙・勇者不准看</div>
+          <div class="np-band"><span>號外</span><span>本報記者　城門口現場報導</span></div>
         </header>
         <div class="np-kicker" id="npKicker">號外</div>
         <h2 class="np-headline" id="endTitle">-</h2>
@@ -177,13 +181,13 @@
   </div>
 
   <script src="../shared/claude.js?v=3"></script>
-  <script src="./cards.js?v=5"></script>
-  <script src="./events.js?v=4"></script>
-  <script src="./portraits.js?v=2"></script>
-  <script src="./i18n/zh-Hans.js?v=3"></script>
-  <script src="./i18n/en.js?v=3"></script>
-  <script src="./i18n/ja.js?v=3"></script>
-  <script src="./i18n/ko.js?v=3"></script>
-  <script src="./game.js?v=17"></script>
+  <script src="./cards.js?v=6"></script>
+  <script src="./events.js?v=5"></script>
+  <script src="./portraits.js?v=3"></script>
+  <script src="./i18n/zh-Hans.js?v=4"></script>
+  <script src="./i18n/en.js?v=4"></script>
+  <script src="./i18n/ja.js?v=4"></script>
+  <script src="./i18n/ko.js?v=4"></script>
+  <script src="./game.js?v=20"></script>
 </body>
 </html>
