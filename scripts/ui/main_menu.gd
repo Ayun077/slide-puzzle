@@ -1306,6 +1306,15 @@ func show_main() -> void:
 	var ask_name: bool = SaveData.enabled and Leaderboard.level_online() and not "name_ask" in SaveData.store.data["seen_intro"] and String(SaveData.store.data.get("nickname", "")) == ""
 	if SaveData.enabled and cleared == 0 and not "ftue_welcome" in SaveData.store.data["seen_intro"]:
 		SaveData.store.data["seen_intro"].append("ftue_welcome")
+		if Release.PORTAL:
+			# 2026-11-29 CrazyGames 退件後：平台要求新玩家「直接落在遊戲裡」、教學放在關卡內 →
+			# 不問名字（用自動名字，之後可在選關卡片改）、不跳故事卡，直接開第 1 關（關卡內有發光方塊引導）
+			if not "name_ask" in SaveData.store.data["seen_intro"]:
+				SaveData.store.data["seen_intro"].append("name_ask")
+			SaveData.save_data()
+			_quiet_home = false
+			_start_ftue_level.call_deferred()
+			return
 		SaveData.save_data()
 		if ask_name:
 			_ask_first_name(_story_page.bind(0))

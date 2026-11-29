@@ -1,0 +1,125 @@
+// 方塊森林網頁版外框（2026-11-29，CrazyGames 退件後改善電腦版畫面）
+// 1. 遊戲是 720×1280 直式：寬視窗（電腦瀏覽器）時把遊戲畫布縮成直式置中，手機直式照舊填滿
+//    （匯出設定 html/canvas_resize_policy=0：畫布大小由這支腳本決定，Godot 會跟著畫布大小調整）
+// 2. 兩側空白畫上像素風森林（全部用程式畫，沒有外部圖檔），取代原本的黑邊
+(function () {
+  var WIDE = 0.9;          // 跟 scripts/core/screen_fit.gd 的 WIDE_RATIO 一致：比這個寬才改成直式置中
+  var ASPECT = 720 / 1280; // 遊戲畫面比例
+  var PX = 4;              // 背景一格像素放大幾倍（以 CSS 像素計）
+
+  function fit() {
+    var c = document.getElementById('canvas');
+    if (!c) { return; }
+    var W = window.innerWidth, H = window.innerHeight;
+    var w = W, h = H;
+    if (H > 0 && W / H > WIDE) { w = Math.round(H * ASPECT); }
+    c.style.position = 'absolute';
+    c.style.top = '0px';
+    c.style.left = Math.round((W - w) / 2) + 'px';
+    c.style.width = w + 'px';
+    c.style.height = h + 'px';
+    var d = window.devicePixelRatio || 1;
+    c.width = Math.round(w * d);
+    c.height = Math.round(h * d);
+    drawForest(W, H, w < W);
+  }
+
+  // 固定的偽亂數（同一個位置每次畫出來都一樣，視窗大小改變時樹不會亂跳）
+  function rnd(i, k) {
+    var x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  function drawForest(W, H, show) {
+    // 注意：網頁上不能多放 canvas 元素——Godot 會抓頁面上第一個 canvas 當遊戲畫布。
+    // 所以森林畫在不放進網頁的 canvas，再轉成圖片貼到 div 背景
+    var div = document.getElementById('bf-forest');
+    if (!show) { if (div) { div.style.display = 'none'; } return; }
+    if (!div) {
+      div = document.createElement('div');
+      div.id = 'bf-forest';
+      div.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;' +
+        'background-size:100% 100%;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none;';
+      document.body.appendChild(div);
+    }
+    div.style.display = 'block';
+    var w = Math.ceil(W / PX), h = Math.ceil(H / PX);
+    var bg = document.createElement('canvas');
+    bg.width = w;
+    bg.height = h;
+    var g = bg.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    function rect(x, y, rw, rh, col) { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(rw), Math.round(rh)); }
+
+    // 天空：由上往下分幾條色帶（像素風不用平滑漸層）
+    var sky = ['#a9d8e6', '#b7dfe7', '#c6e6e5', '#d5ece2', '#e3f1dd'];
+    var groundY = Math.round(h * 0.80);
+    for (var i = 0; i < sky.length; i++) {
+      rect(0, Math.floor(groundY * i / sky.length), w, Math.ceil(groundY / sky.length) + 1, sky[i]);
+    }
+    // 雲
+    for (var n = 0; n < Math.max(2, Math.floor(w / 60)); n++) {
+      var cx = rnd(n, 1) * w, cy = h * (0.06 + rnd(n, 2) * 0.2), cw = 10 + rnd(n, 3) * 14;
+      rect(cx, cy, cw, 3, '#ffffff');
+      rect(cx + 3, cy - 2, cw - 7, 2, '#ffffff');
+      rect(cx + 1, cy + 3, cw - 2, 1, '#e8f4f6');
+    }
+    // 遠山
+    for (var x = 0; x < w; x++) {
+      var hy = groundY - h * 0.22 - Math.sin(x / 23) * h * 0.035 - Math.sin(x / 9 + 1.3) * h * 0.012;
+      rect(x, hy, 1, groundY - hy, '#a6cf98');
+    }
+    // 遠處小樹一排
+    for (var t = 0; t < w; t += 5) {
+      pine(t + rnd(t, 4) * 3, groundY - h * 0.12 + rnd(t, 5) * 4, 8 + rnd(t, 6) * 5, '#7db07a', '#6c9f69', '#5d7f4f');
+    }
+    // 中景草地
+    rect(0, groundY - h * 0.06, w, h, '#86bf68');
+    // 近處大樹：兩側各一片，越靠近遊戲畫面越稀疏
+    var trees = [];
+    for (var s = 0; s < w; s += 9) {
+      trees.push([s + rnd(s, 7) * 6, groundY + rnd(s, 8) * h * 0.06, 22 + rnd(s, 9) * 20]);
+    }
+    trees.sort(function (a, b) { return a[1] - b[1]; });
+    for (var k = 0; k < trees.length; k++) {
+      pine(trees[k][0], trees[k][1], trees[k][2], '#4f8f55', '#3f7a48', '#6b4a2f');
+    }
+    // 前景地面、小花、蘑菇
+    rect(0, groundY + h * 0.07, w, h, '#78b35a');
+    rect(0, groundY + h * 0.07, w, 1, '#8cc96a');
+    var flowers = ['#f2d24b', '#ef7f6a', '#ffffff', '#f5a7c4'];
+    for (var f = 0; f < w; f += 3) {
+      var fy = groundY + h * 0.09 + rnd(f, 10) * (h - groundY - h * 0.1);
+      if (rnd(f, 11) < 0.35) { rect(f, fy, 1, 1, flowers[Math.floor(rnd(f, 12) * flowers.length)]); }
+      else if (rnd(f, 13) < 0.5) { rect(f, fy, 1, 2, '#5f9a47'); }
+    }
+    for (var m = 0; m < w; m += 37) {
+      var mx = m + rnd(m, 14) * 20, my = groundY + h * 0.12 + rnd(m, 15) * h * 0.05;
+      rect(mx + 1, my + 2, 1, 2, '#f3e6cf');
+      rect(mx, my, 3, 2, '#d9503f');
+      rect(mx + 1, my, 1, 1, '#ffffff');
+    }
+    div.style.backgroundImage = 'url(' + bg.toDataURL() + ')';
+
+    function pine(px, base, ph, light, dark, trunk) {
+      px = Math.round(px); base = Math.round(base); ph = Math.round(ph);
+      var tw = Math.max(1, Math.round(ph / 10));
+      rect(px - Math.floor(tw / 2), base - Math.round(ph * 0.22), tw, Math.round(ph * 0.22), trunk);
+      var top = base - ph, body = Math.round(ph * 0.85);
+      for (var y = 0; y < body; y++) {
+        var layer = (y % Math.max(3, Math.round(body / 3)));        // 三層樹冠：每層由窄變寬
+        var half = Math.round((layer + 1) * 0.55 + y * 0.18);
+        rect(px - half, top + y, half, 1, light);
+        rect(px, top + y, half + 1, 1, dark);
+      }
+    }
+  }
+
+  window.addEventListener('resize', fit);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', fit);
+  } else {
+    fit();
+  }
+  window.bfFit = fit;
+})();

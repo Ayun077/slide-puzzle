@@ -12,4 +12,8 @@ mkdir -p "$OUT/music"
 "$G" --headless --path . --export-release "$PRESET" "$OUT/index.html"
 rm -f "$OUT"/music/*.bin
 cp audio/music/rec_*.ogg.bin "$OUT/music/"
+# CrazyGames 版（2026-11-29）：pck 只帶關卡音樂 game，主選單 menu／每日 daily 也改成用到才下載（初始下載量小一點）
+if [ "$PRESET" = "Web CrazyGames" ]; then cp audio/music/menu.ogg.bin audio/music/daily.ogg.bin "$OUT/music/"; fi
+# 網頁外框：寬視窗時畫布直式置中、兩側畫森林（匯出設定 head_include 會載入它）
+cp web/bf_shell.js "$OUT/"
 echo "匯出完成：$OUT（唱片音樂 $(ls "$OUT/music" | wc -l) 首）"

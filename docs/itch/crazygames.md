@@ -29,3 +29,10 @@
 
 ## 存檔（2026-11-28）
 CrazyGames 規定有存進度的遊戲要用 SDK 的 Data Module。CrazyGames 版的 SaveData：啟動先讀本機檔，SDK 好了以後雲端（key `bf_save`）有存檔就以雲端為準、沒有就把本機的推上去；之後每次存檔兩邊都寫。判斷邏輯在 `scripts/core/portal_save.gd`。
+
+## 2026-11-29 退件後改善
+CrazyGames 回覆「The overall quality of the game does not yet meet the expectations of our platform」（制式退件）。對照品質指南（https://docs.crazygames.com/requirements/quality/ ：新玩家直接落在遊戲裡、教學放在玩法中、介面要適合電腦）改了：
+- 新玩家打開直接進第 1 關：不問名字（自動名字，之後可在選關卡片改）、不跳故事卡（`scripts/ui/main_menu.gd`，只限 `Release.PORTAL`）。
+- 電腦橫向視窗：`web/bf_shell.js` 把畫布縮成直式置中，兩側畫像素森林（匯出設定 `html/canvas_resize_policy=0`，畫布大小由這支腳本決定）。注意網頁上不能多放 `<canvas>`，Godot 會抓第一個 canvas 當遊戲畫布。
+- 初始下載：pck 只帶關卡音樂 game.ogg，menu／daily 放 `music/` 用到才下載。
+- 匯出一律用 `sh tools/export_web.sh build/crazygames "Web CrazyGames"`（會複製 bf_shell.js 與音樂）。
