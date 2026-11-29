@@ -50,6 +50,8 @@ static func font() -> Font:
 			order = ["NotoSansKR", "NotoSansTC", "NotoSansJP", "NotoSansSC"]  # Korean（2026-11-29）
 		elif loc == "zh_CN":
 			order = ["NotoSansSC", "NotoSansTC", "NotoSansJP"]  # 簡體中文（字形依大陸規範）
+		if not "NotoSansKR" in order:
+			order.append("NotoSansKR")  # 其他語言也要顯示得出語言選單的「한국어」
 		var main := _embedded(order[0])
 		var pixel := _pixel_font()
 		if pixel and main:
