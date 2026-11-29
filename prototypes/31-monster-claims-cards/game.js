@@ -57,6 +57,7 @@ function localizeDom(root) {
     if (key && HAS_CJK.test(key)) n.nodeValue = raw.replace(key, T(key));
   });
   root.querySelectorAll('[title]').forEach(el => { if (HAS_CJK.test(el.title)) el.title = T(el.title); });
+  root.querySelectorAll('[aria-label]').forEach(el => { const v = el.getAttribute('aria-label'); if (HAS_CJK.test(v)) el.setAttribute('aria-label', T(v)); });
 }
 
 const DATA = L(window.DESK_DATA);
@@ -76,8 +77,14 @@ let audioCtx = null;
 // paper：開場、週一早報、結局的報紙畫面；desk：第一、二週上班；tense：第三週（勇者快到了）
 const MUSIC_SRC = { paper: './music/paper.mp3', desk: './music/desk.mp3', tense: './music/tense.mp3' };
 const MUSIC_KEY = 'monsterDesk.music';
-const MUSIC_VOL = 0.4;
-const music = { on: localStorage.getItem(MUSIC_KEY) !== 'off', name: null, el: null, started: false };
+const VOL_KEY = 'monsterDesk.volume';
+const SFX_KEY = 'monsterDesk.sfx';
+const store = { get: k => { try { return localStorage.getItem(k); } catch (_) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} } };
+const music = {
+  on: store.get(MUSIC_KEY) !== 'off', name: null, el: null, started: false,
+  vol: Math.max(0, Math.min(100, Number(store.get(VOL_KEY) ?? 40))) / 100,
+  sfx: store.get(SFX_KEY) !== 'off'
+};
 function fadeTo(el, target, ms, done) {
   if (!el) { if (done) done(); return; }
   const from = el.volume, t0 = performance.now();
@@ -96,7 +103,7 @@ function setMusic(name) {
   fadeTo(old, 0, 700, () => old && old.pause());
   const el = new Audio(MUSIC_SRC[name]);
   el.loop = true; el.volume = 0;
-  el.play().then(() => fadeTo(el, MUSIC_VOL, 900)).catch(() => {});
+  el.play().then(() => fadeTo(el, music.vol, 900)).catch(() => {});
   music.el = el;
 }
 // 瀏覽器要等玩家第一次點擊後才能播放聲音
@@ -108,13 +115,19 @@ function startMusic() {
 }
 function toggleMusic() {
   music.on = !music.on;
-  try { localStorage.setItem(MUSIC_KEY, music.on ? 'on' : 'off'); } catch (_) {}
-  $('musicBtn').classList.toggle('off', !music.on);
+  store.set(MUSIC_KEY, music.on ? 'on' : 'off');
   if (!music.on) { fadeTo(music.el, 0, 300, () => music.el && music.el.pause()); music.el = null; }
   else { const name = music.name; music.name = null; setMusic(name || 'paper'); }
 }
 
+function setVolume(v) {
+  music.vol = v / 100;
+  store.set(VOL_KEY, String(v));
+  if (music.el) music.el.volume = music.vol;
+}
+
 function playTone(freq, dur = 0.1, type = 'triangle', vol = 0.08) {
+  if (!music.sfx) return;
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     const o = audioCtx.createOscillator();
@@ -190,6 +203,12 @@ function raidCount() {
   return t >= 8 ? 2 : t >= 5 ? 1 : 0;
 }
 
+// 第一天可以出場的故事（開頭不需要前情、不牽涉既有保戶）；每局從這裡隨機挑，開局才不會老是同一張
+const STARTERS = {
+  claim: ['mimic', 'slime', 'boss', 'dragon', 'tavern', 'vampire', 'treant', 'ghost', 'trapper', 'wolf', 'dummy'],
+  event: ['intern', 'cat', 'reporter', 'canteen', 'flood', 'ledger', 'tour']
+};
+
 function pickRunArcs(rng) {
   const take = (pool, must, n) => {
     const list = ARCS.filter(a => a.pool === pool);
@@ -197,7 +216,7 @@ function pickRunArcs(rng) {
     const rest = rng.shuffle(list.filter(a => a !== first)).slice(0, n - 1);
     return [first, ...rest];
   };
-  return [...take('claim', ['mimic', 'slime'], ARCS_PER_RUN.claim), ...take('event', ['intern', 'cat'], ARCS_PER_RUN.event)];
+  return [...take('claim', STARTERS.claim, ARCS_PER_RUN.claim), ...take('event', STARTERS.event, ARCS_PER_RUN.event)];
 }
 
 function initGame() {
@@ -285,7 +304,7 @@ function startDay() {
   const ready = state.runArcs.filter(a => !state.arcs[a.id].done && state.arcs[a.id].nextDay <= di);
   const ordered = pool => {
     let list = ready.filter(a => a.pool === pool);
-    if (di === 0) list = list.filter(a => ['mimic', 'slime', 'intern', 'cat'].includes(a.id));
+    if (di === 0) list = list.filter(a => STARTERS[pool].includes(a.id));
     const ongoing = state.rng.shuffle(list.filter(a => state.arcs[a.id].started));
     const fresh = state.rng.shuffle(list.filter(a => !state.arcs[a.id].started));
     return [...ongoing, ...fresh];
@@ -297,7 +316,7 @@ function startDay() {
   if (events.length) picks.push(events.shift());
   const spare = [...claims, ...events];
   while (picks.length < 2 && spare.length) picks.push(spare.shift());
-  picks.forEach(a => q.push({ kind: 'arc', arc: a }));
+  state.rng.shuffle(picks).forEach(a => q.push({ kind: 'arc', arc: a }));
   for (let i = 0; i < raidCount(); i++) {
     if (!state.raidBag.length) state.raidBag = state.rng.shuffle(RAIDS);
     q.splice(state.rng.int(0, q.length), 0, { kind: 'raid', card: state.raidBag.pop() });
@@ -537,11 +556,32 @@ function renderGoals() {
 }
 
 function renderTop() {
-  $('dayText').textContent = T('第 {0} 週・{1}', state.week, DAY_NAMES[Math.min(state.day, 4)]);
+  renderCalendar();
   $('directiveText').textContent = state.directive ? T('魔王指令：{0}', state.directive.text) : '';
   $('newsMini').textContent = state.news ? T('本週新聞：{0}', state.news.body) : '';
   $('activeClause').textContent = state.active ? T('啟用條款：{0}', CLAUSES[state.active].name) : '';
   $('leftToday').textContent = T('今天還有 {0} 件', state.queue.length);
+}
+
+// 右上角的小日曆：三張桌曆，每張五格（週一到週五）；過去的天蓋黑、今天紅色、最後一天畫一把劍（勇者到城門口）
+function renderCalendar() {
+  const today = Math.min(state.day, 4);
+  let html = '';
+  for (let w = 1; w <= WEEKS; w++) {
+    const cls = w < state.week ? 'past' : w === state.week ? 'now' : '';
+    let cells = '';
+    for (let d = 0; d < 5; d++) {
+      const st = w < state.week || (w === state.week && d < today) ? 'done' : (w === state.week && d === today ? 'today' : '');
+      const last = w === WEEKS && d === 4;
+      cells += `<i class="${st}${last ? ' last' : ''}">${last ? '<svg><use href="#i-sword"/></svg>' : ''}</i>`;
+    }
+    html += `<span class="cal-page ${cls}"><b></b>${cells}</span>`;
+  }
+  const label = T('第 {0} 週・{1}', state.week, DAY_NAMES[today]);
+  const el = $('calStrip');
+  el.innerHTML = html;
+  el.title = label;
+  el.setAttribute('aria-label', label);
 }
 
 function toast(text) {
@@ -681,8 +721,30 @@ $('introBtn').addEventListener('click', () => {
   $('introModal').classList.add('hidden');
   startMusic();
 });
-$('musicBtn').addEventListener('click', toggleMusic);
-$('musicBtn').classList.toggle('off', !music.on);
+// ---------- 設定 ----------
+function renderSettings() {
+  $('setMusic').textContent = music.on ? T('開') : T('關');
+  $('setMusic').classList.toggle('off', !music.on);
+  $('setSfx').textContent = music.sfx ? T('開') : T('關');
+  $('setSfx').classList.toggle('off', !music.sfx);
+  $('setVol').value = Math.round(music.vol * 100);
+  $('setRestart').textContent = T('重新開始這一局');
+  $('setRestart').dataset.armed = '';
+}
+$('gearBtn').addEventListener('click', () => { renderSettings(); $('setModal').classList.remove('hidden'); playTone(520, 0.05); });
+$('setClose').addEventListener('click', () => $('setModal').classList.add('hidden'));
+$('setModal').addEventListener('click', e => { if (e.target === $('setModal')) $('setModal').classList.add('hidden'); });
+$('setMusic').addEventListener('click', () => { startMusic(); toggleMusic(); renderSettings(); });
+$('setSfx').addEventListener('click', () => { music.sfx = !music.sfx; store.set(SFX_KEY, music.sfx ? 'on' : 'off'); renderSettings(); playTone(520, 0.05); });
+$('setVol').addEventListener('input', e => setVolume(Number(e.target.value)));
+// 重新開始要按兩次，避免誤觸
+$('setRestart').addEventListener('click', () => {
+  const b = $('setRestart');
+  if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = T('再按一次確認'); return; }
+  $('setModal').classList.add('hidden');
+  initGame(); renderIntro(); $('introModal').classList.remove('hidden');
+  setMusic('paper');
+});
 // 玩家第一次點任何地方就開始播放（例如在開場報紙上捲動、點身份）
 document.addEventListener('pointerdown', startMusic, { once: true });
 $('weekGoBtn').addEventListener('click', () => {
@@ -714,10 +776,12 @@ fitFrame();
 document.documentElement.lang = LANG;
 localizeDom(document.body);
 document.title = T(document.title);
-$('langSel').innerHTML = Object.entries(LANGS).map(([k, v]) => `<option value="${k}"${k === LANG ? ' selected' : ''}>${v}</option>`).join('');
-$('langSel').addEventListener('change', e => {
-  try { localStorage.setItem(LANG_KEY, e.target.value); } catch (_) {}
-  location.reload();
+['langSel', 'setLang'].forEach(id => {
+  $(id).innerHTML = Object.entries(LANGS).map(([k, v]) => `<option value="${k}"${k === LANG ? ' selected' : ''}>${v}</option>`).join('');
+  $(id).addEventListener('change', e => {
+    store.set(LANG_KEY, e.target.value);
+    location.reload();
+  });
 });
 
 initGame();

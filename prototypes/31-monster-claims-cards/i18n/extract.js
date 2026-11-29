@@ -26,5 +26,12 @@ for (const line of game.split('\n')) for (const m of line.matchAll(/'((?:[^'\\]|
 const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/g, '');
 for (const m of html.matchAll(/>([^<]+)</g)) add(m[1].trim());
 for (const m of html.matchAll(/title="([^"]+)"/g)) add(m[1]);
-fs.writeFileSync(path.join(__dirname, 'strings.json'), JSON.stringify(out, null, 1) + '\n');
-console.log(`${out.length} 句，共 ${out.join('').length} 字`);
+// 編號要固定（翻譯檔靠編號對應）：舊句子保留原位置，新句子接在最後；已經不用的句子留著不刪
+const file = path.join(__dirname, 'strings.json');
+const old = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : [];
+const added = out.filter(s => !old.includes(s));
+const unused = old.filter(s => !out.includes(s));
+const all = [...old, ...added];
+fs.writeFileSync(file, JSON.stringify(all, null, 1) + '\n');
+console.log(`${all.length} 句（新增 ${added.length}，已不使用 ${unused.length}）`);
+added.forEach(s => console.log(`  新 ${all.indexOf(s)}\t${s}`));

@@ -58,11 +58,25 @@ body::before {
 .board-mast { display: flex; align-items: center; gap: 10px; padding-bottom: 6px; border-bottom: 3px double #1e1a16; }
 .board-mast h1 { flex: 1; text-align: center; font-family: var(--font); font-weight: 400; font-size: 19px; letter-spacing: 3px; line-height: 1.2; }
 .board-mast h1 span { display: block; font-family: inherit; font-size: 11px; letter-spacing: 3px; font-weight: 700; color: #5a5040; }
-.back-link { color: #5a5040; text-decoration: none; font-size: 12.5px; border-bottom: 1px solid #5a5040; }
-.day { font-family: var(--font); font-weight: 400; font-size: 13px; color: #f1ead8; background: #1e1a16; padding: 3px 8px; }
-.mast-right { display: grid; justify-items: end; gap: 3px; }
-.music-btn { font-family: inherit; font-size: 11px; font-weight: 700; padding: 0 6px; cursor: pointer; color: #1e1a16; background: transparent; border: 1px solid #1e1a16; }
-.music-btn.off { color: #8a7a66; border-color: #8a7a66; text-decoration: line-through; }
+/* 右上角設定鍵（像素齒輪） */
+.gear-btn { flex: none; width: 34px; height: 34px; display: grid; place-items: center; padding: 0; cursor: pointer; background: #f6eedb; border: 2px solid #1e1a16; box-shadow: 2px 2px 0 rgba(30,26,22,.35); }
+.gear-btn svg { width: 22px; height: 22px; image-rendering: pixelated; }
+.gear-btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 rgba(30,26,22,.35); }
+.gear-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgba(30,26,22,.35); }
+/* 左上角小日曆：三張桌曆（三週）× 五格（週一到週五） */
+.cal { flex: none; display: flex; gap: 4px; }
+.cal-page { display: grid; grid-template-columns: repeat(5, 8px); gap: 1px; padding: 0 2px 2px; background: #f6eedb; border: 1px solid #1e1a16; opacity: .55; }
+.cal-page b { grid-column: 1 / -1; height: 6px; margin: 0 -2px 1px; background: #1e1a16; }
+.cal-page.now { opacity: 1; box-shadow: 2px 2px 0 rgba(30,26,22,.3); }
+.cal-page.now b { background: #a5221c; }
+.cal-page.past { opacity: .8; }
+.cal-page i { position: relative; width: 8px; height: 12px; border: 1px solid #8a7a66; }
+.cal-page i.done { background: #1e1a16; border-color: #1e1a16; }
+.cal-page i.today { background: #a5221c; border-color: #a5221c; animation: calBlink 1.2s steps(2) infinite; }
+.cal-page i.last { border-color: #a5221c; color: #a5221c; }
+.cal-page i.last.done, .cal-page i.last.today { color: #f6eedb; }
+.cal-page i svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+@keyframes calBlink { 50% { background: #e06a52; } }
 .board-notes { display: grid; gap: 1px; padding: 4px 0; border-bottom: 1px solid #1e1a16; font-size: 12.5px; line-height: 1.45; }
 .board-notes div:empty { display: none; }
 #directiveText { font-weight: 700; color: #4a1f58; }
@@ -324,3 +338,18 @@ body::before {
 
 /* 語言選單 */
 .lang-sel { font-family: var(--font); font-size: 13px; padding: 2px 4px; background: #f6eedb; color: #1e1a16; border: 1px solid #1e1a16; border-radius: 0; }
+
+/* 設定面板 */
+.set-modal { place-items: center; }
+.set-modal .paper-wrap { width: 340px; max-width: 100%; }
+.set-paper { width: 100%; box-sizing: border-box; animation: none; transform: rotate(-1deg); }
+.set-title { font-size: 26px; text-align: center; border-bottom: 3px double #1e1a16; padding-bottom: 6px; margin-bottom: 8px; }
+.set-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px dashed #8a7a66; font-size: 15px; }
+.set-tog { min-width: 64px; font-family: var(--font); font-size: 14px; padding: 4px 10px; cursor: pointer; background: #1e1a16; color: #f1ead8; border: 2px solid #1e1a16; }
+.set-tog.off { background: transparent; color: #8a7a66; border-color: #8a7a66; }
+.set-row input[type=range] { width: 150px; accent-color: #a5221c; }
+.set-actions { display: grid; gap: 8px; margin-top: 14px; }
+.set-actions .btn { text-align: center; text-decoration: none; }
+/* 英文、韓文標題比較長：縮小字距，避免上方列被擠成好幾行 */
+html[lang=en] .board-mast h1, html[lang=ko] .board-mast h1 { font-size: 15px; letter-spacing: 0; }
+html[lang=en] .board-mast h1 span, html[lang=ko] .board-mast h1 span { font-size: 10px; letter-spacing: 0; }
