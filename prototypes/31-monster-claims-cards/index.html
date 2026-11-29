@@ -4,12 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>《魔物保險公司：理賠窗口》Monster Claims Desk</title>
-  <!-- 字型：霞鶩文楷 TC（SIL Open Font License 1.1，可商用）。正式上架時改為打包字型檔。 -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <!-- 報紙標題：思源宋體 Noto Serif TC（SIL Open Font License 1.1，可商用） -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@700;900&display=swap" />
-  <link rel="stylesheet" href="./style.css?v=15" />
+  <!-- 字型：俐方體11號＋Galmuri11（SIL OFL 1.1），在 style.css 用 @font-face 載入 -->
+  <link rel="stylesheet" href="./style.css?v=16" />
 </head>
 <body>
   <!-- 介面小圖示：原創向量圖 -->
@@ -100,6 +96,7 @@
         <div id="introIds" class="clause-picker hidden"></div>
         <div class="np-foot">
           <span class="muted" id="introGallery"></span>
+          <select id="langSel" class="lang-sel" aria-label="Language"></select>
           <button id="introBtn" class="btn primary">到職報到</button>
         </div>
       </article>
@@ -163,6 +160,10 @@
   <script src="./cards.js?v=5"></script>
   <script src="./events.js?v=4"></script>
   <script src="./portraits.js?v=2"></script>
-  <script src="./game.js?v=14"></script>
+  <script src="./i18n/zh-Hans.js?v=1"></script>
+  <script src="./i18n/en.js?v=1"></script>
+  <script src="./i18n/ja.js?v=1"></script>
+  <script src="./i18n/ko.js?v=1"></script>
+  <script src="./game.js?v=16"></script>
 </body>
 </html>

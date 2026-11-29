@@ -1,0 +1,689 @@
+0	Mimi the Mimic
+1	Mimic Union
+2	The Slime Family
+3	General Skeleton
+4	Balos the Dragon
+5	Goblin Tavern
+6	Count Vampire
+7	Old Oak the Treant
+8	Miss Ghost
+9	Trap Smith
+10	Starter Village Wolf
+11	Labyrinth Minotaur
+12	Demon Lord's Mom
+13	Dummy Spirit
+14	Adventurers' Guild
+15	Alvin the Hero
+16	Demon Lord
+17	Imp Inspector
+18	Dungeon Wall
+19	Gargoyle
+20	Cave Spider
+21	Ordinary Box
+22	Skeleton Grunt
+23	Underground Worm
+24	Magic Mirror
+25	Fire Slime
+26	Gate Golem
+27	Lost Goblin
+28	Gem Snail
+29	One Payout per Household
+30	No matter how many times you're hit or how many pieces you split into, one household gets one payout.
+31	Self-Inflicted Damage Excluded
+32	Damage caused by provoking or luring heroes yourself is not covered.
+33	No Emotional Damages
+34	Hurt feelings, wounded pride, being seen without makeup: none of it is covered.
+35	Revival Fees Not Covered
+36	Revival fees after being defeated are your own responsibility.
+37	Heroes Not Covered
+38	We only insure monsters. Injured heroes should contact their guild.
+39	"I got opened 40 times today. I'm filing for 'emotional damage from forced opening.'"
+40	Deny
+41	Mimi locked itself up and cried all night. (Finally, nobody could open it.)
+42	Pay
+43	Mimi's lid flapped with joy. A second later, a thief opened it again.
+44	Per clause: no emotional damages
+45	Mimi read the contract and quietly shut its lid. "...Fine. It's in black and white."
+46	"We heard about Mimi. All mimics are on strike: from today, we're just ordinary boxes."
+47	Hold firm
+48	Adventurers cheered: finally, chests are safe to open. (They're empty, though.)
+49	Pay a goodwill bonus
+50	The mimics returned to work, biting with more spirit than ever.
+51	"Lately every chest in the dungeon is empty, and our adventurers are depressed. Is your company behind this?"
+52	Not our problem
+53	The guild decided to send out even more adventurers to find "real chests."
+54	We'll talk to the mimics
+55	The mimics are back at work. Adventurers happily get bitten again.
+56	"Mimi says you're reasonable. Twenty of us mimics want a group policy."
+57	Politely decline
+58	The Mimic Union went to the Monster Mutual Aid Society instead.
+59	Sign them all
+60	Twenty mimics lined up to sign. Afterwards, every one of them got opened by thieves. More mimics also means more adventurers coming to open chests.
+61	"Our 20 members were opened 812 times this week. Here's the bill. It's already multiplied out."
+62	The Mimic Union protested at the door by flapping their lids in unison. It was very loud.
+63	Pay the bill
+64	The accountant saw the number 812 and called in sick.
+65	Per clause: one per household
+66	The union chief quietly crossed out 812 on the bill and wrote 1.
+67	"Adventurers line up at our door to grind XP. Our lawn is trampled bald."
+68	The Slime Family quietly replaced the lawn with concrete.
+69	A sign went up on the new lawn: "Please queue. Keep off the grass."
+70	"I got hit so hard I split into 8. Can each one of me file a claim?"
+71	One per household
+72	Eight slimes lined up and glared at you. A very sticky glare.
+73	Pay each one
+74	Word got out, and a "splitting craze" swept the monster world.
+75	The 8 slimes read the contract and quietly merged back into 1.
+76	"Report! Lots of monsters are splitting on purpose to collect extra payouts. Should we crack down?"
+77	Full crackdown
+78	Found 30 fraud cases, and wrongly caught 5 who were just twins.
+79	Turn a blind eye
+80	The imp shrugged. "It's the Demon Lord's money anyway."
+81	"We moved! Our new home is somewhere adventurers can't see. Can we get a lower premium?"
+82	No discount
+83	The Slime Family moved back. "We're paying either way."
+84	Lower it
+85	Other monsters heard and started scrambling to "move."
+86	"My room got smashed again this week. Fourth time this month. I've already printed the photos."
+87	General Skeleton covered his room with the photos. The next hero will see them first.
+88	General Skeleton bought a new throne with the payout. It will be smashed on Friday.
+89	"I want to add 'weekly smashing insurance.' Monthly premium, paid in bones."
+90	Refuse
+91	General Skeleton clattered away.
+92	Accept
+93	You received a box of bones. The accountant asked how to log it. With insurance, General Skeleton taunts heroes even more boldly.
+94	"I got smashed 7 times this week. The heroes treat me like a training dummy. Per the contract, please pay."
+95	Exceeds reasonable limits
+96	General Skeleton hung a "Closed Today" sign on his door. The heroes came in anyway.
+97	Pay for all 7
+98	The accountant looked at the ledger and quietly pushed the box of bones back onto your desk.
+99	General Skeleton counted on his finger bones. "One per household... I only have one household."
+100	"Also, I revived 7 times this week and paid a revival fee each time. That counts too, right?"
+101	General Skeleton decided to just stay down next time. (He got up three seconds later.)
+102	General Skeleton bought a revival season pass at 10% off.
+103	Per clause: revival fees not covered
+104	General Skeleton: "Should've stayed dead." Then he revived again.
+105	"A hero stole 3 of my gold coins. I have 100,000, but those 3 were my favorites."
+106	The dragon said it would remember you. Dragons have excellent memories.
+107	The dragon put the coins back on its gold pile. You can't tell the difference at all.
+108	"Pay for those 3 coins. Or I'll burn your company down."
+109	Refuse to pay
+110	Half the archive burned down. The good news: that half held plenty of unresolved claims. Sadly, a lot of client records burned too, and several monsters cancelled.
+111	Pay
+112	The dragon left satisfied, toasting a slime by the door on the way out. (Since revived.)
+113	"A hero saw the 'TREASURE HERE' sign on my door, barged in and hauled off 3 chests of gold!"
+114	The dragon changed the sign to "NO TREASURE HERE." Even more heroes came.
+115	The dragon took the payout and bought an even bigger sign.
+116	Per clause: self-inflicted excluded
+117	Dragon: "That sign was decoration!" You: "Contract, clause 2." The dragon quietly took the sign down.
+118	"You've treated me well. If heroes ever reach the castle, I can help. Just give me 20% off my premium."
+119	No thanks
+120	The dragon shrugged, and its wings blew your papers everywhere. Annoyed, it went off to chat with adventurers about where the castle's back door is.
+121	Deal
+122	The dragon signed the back of your business card. The claw print is a bit hot.
+123	"Adventurers drank 12 barrels of ale without paying, and said it was 'an item from a hidden chest.'"
+124	The tavern posted a new rule: "Items from chests: pay first, take after."
+125	The goblins raised a toast to you, with the barrel the adventurers didn't finish.
+126	"We ran a 'Heroes half price, all you can drink' deal, and they drank us dry. Can we claim it?"
+127	The tavern switched to "Heroes full price, one drink." All the adventurers left.
+128	The tavern used the payout to run "Heroes Half Price, Round Two."
+129	The owner read the contract. "Self-inflicted... okay, we did invite them."
+130	"Drunk adventurers talk about where they'll attack next. Want us to tip you off? One bag of gold per tip."
+131	Not needed
+132	The goblins shrugged and kept polishing glasses, ears pricked up. Feeling slighted, one goblin cancelled.
+133	Buy the intel
+134	You warned the monsters to hide in advance. The heroes found nothing and held a review meeting in an empty room.
+135	"The hero threw open all the curtains the moment he walked in. Now I'm covered in burns."
+136	The Count hissed with displeasure in the dark.
+137	The Count bought new curtains: double blackout, with hero-proof locks.
+138	"A hero dumped 300 pounds of garlic into my castle moat. The whole castle reeks of it."
+139	The Count moved into his coffin and won't even come out to eat.
+140	The Count hired cleaners. The cleaners made 300 pounds of garlic bread.
+141	"Finally, a hero saw me without makeup. In eight hundred years I've never been so humiliated. I'm filing for emotional damages."
+142	The Count left with his cape over his face.
+143	The Count bought a full makeup set with the payout. He still can't see himself in the mirror.
+144	The Count read the contract. "No emotional damages? ...Humans are truly cruel."
+145	"A hero carved 'Alvin was here' into me. Now heroes from all over come to carve their names. There's no room left on me."
+146	Old Oak sighed. When the wind blows, the carvings rustle.
+147	Pay (sanding fee)
+148	A craftsman spent three days sanding Old Oak smooth. The shavings were covered in names.
+149	"Since you won't pay, I'll open myself up for messages: 1 G per carving."
+150	That's not a good idea
+151	Old Oak was so disappointed he shook all the nests off his branches.
+152	Great idea
+153	Old Oak became the Starter Village's top photo spot. Heroes who came to carve also beat up the nearby monsters.
+154	"Today a hero carved a love confession into me... addressed to General Skeleton. Should I pass it on?"
+155	Stay out of it
+156	The confession got covered by the next hero's "was here." Old Oak thinks you're cold.
+157	Pass it on
+158	General Skeleton was so flustered he fell apart into a pile of bones. That hero skipped quests all week, waiting under the tree for a reply. (Courier fee paid by the company.)
+159	"After the sanding, new bark grew. But a line of text grew on it by itself: 'Claims Window was here.'"
+160	Sand it off again
+161	It grew back after sanding, this time with a heart.
+162	Keep it as an ad
+163	Monsters saw the ad and signed up. Heroes saw the ad and learned there's an insurance office nearby to smash.
+164	"A priest purified the house I've lived in for three hundred years. Now I'm homeless."
+165	Miss Ghost drifted away, leaving everything she passed a little colder.
+166	Miss Ghost used the payout to find a new home.
+167	"Since you won't pay, I'll just have to stay at your office for now."
+168	Please leave
+169	Miss Ghost went to haunt the Adventurers' Guild. The guild thinks you sent her.
+170	Welcome aboard
+171	The filing cabinet drawers started opening and closing on their own. The accountant handed in a resignation letter, which Miss Ghost filed in a drawer.
+172	"Thanks for the payout. I moved into a new home... though it seems to be the hero's family house."
+173	Move out quickly
+174	Miss Ghost moved out, and the hero's mom says the house feels warmer lately. Miss Ghost found you considerate and referred friends. The hero kept heading out to fight monsters as usual.
+175	Stay there
+176	The hero sleeps badly every night and goes on half as many quests. Miss Ghost feels used and is a bit upset.
+177	"Heroes found out that jumping into my pit trap drops them right into the treasury. Now they use the trap as an elevator."
+178	The Trap Smith put up a sign: "THIS IS NOT AN ELEVATOR." The heroes thought it was a password.
+179	Pay (filling fee)
+180	The hole was filled. The smith says the next trap will definitely be better.
+181	"Since we can't fill it, I want to charge at the hole: 3 G per jump."
+182	No
+183	The heroes kept riding the elevator for free, and some even queued at the hole. Part of the treasury was carried off, and the company takes the blame.
+184	Charge them
+185	The heroes politely paid to jump, then emptied the treasury on the way.
+186	"The new trap is done, and it works great. ...This morning it caught the Demon Lord."
+187	Pay for your own accident
+188	The smith gave everything he owned to the Demon Lord. The Demon Lord kept only one screw as a souvenir.
+189	The company will handle it
+190	You brought fruit to visit the Demon Lord. He was still stuck in the hole, with a complicated expression.
+191	"That trap... is good. Put it at the castle gate."
+192	As you wish
+193	A hero-catching hole appeared at the castle gate, with a thoughtful "Welcome" written at the edge. (Installation paid by the company.)
+194	Too dangerous
+195	The Demon Lord was a little disappointed and put the trap outside his bedroom to keep his mom out. He docked your pay a bit, but the monsters feel you look out for them.
+196	"The Starter Village has too many beginners and not enough wolves. Now beginners take numbered tickets and wait for me to revive. I revive 80 times a day. I'm filing for revival fees."
+197	The wolf dragged its tired body back to work. The queue at the door was already up to number 37.
+198	The wolf got 80 revival payouts and happily ran back to be beaten 80 more times.
+199	After reading the clause, the wolf decided to switch from "reviving" to "playing dead."
+200	"We want to limit it: 50 tickets a day, and only winners get to fight the wolf. Those who miss out... can go fight other monsters."
+201	Don't drag others into it
+202	The wolf kept getting beaten 80 times a day and broke the time clock. One wolf got so tired it cancelled.
+203	Go ahead
+204	Beginners who didn't get a ticket went to fight the Slime Family. The slimes sent a letter of complaint.
+205	"Tickets are so popular there's a black market selling 'priority wolf passes.' The sellers are... us."
+206	That's not okay
+207	The wolves hung their heads, took the passes back, and let their tails droop.
+208	Give the company 10%
+209	Priority wolf passes sold out. The beginners grew stronger and started heading deeper into the dungeon.
+210	"A hero drew a map of my labyrinth and sells it in the Starter Village for 5 G each. I want to claim intellectual property!"
+211	The Minotaur bought a map of his own labyrinth and found it clearer than he remembered.
+212	The Minotaur was moved. He never imagined a labyrinth could have copyright.
+213	"I want to rebuild the labyrinth so all those maps become useless. Can insurance cover the construction?"
+214	The Minotaur had to do it himself and painted a few walls different colors.
+215	Cover it
+216	The new labyrinth is finished. Heroes got lost inside for three days, and two are still in there.
+217	"I'm the Demon Lord's mother. May I ask who the beneficiary of my son's life insurance is?"
+218	That's confidential
+219	The Demon Lord's mom smiled sweetly. "That's fine, I'll come back." The next day, she cancelled policies for several of her monster friends.
+220	It's you
+221	The Demon Lord's mom was pleased and brought you a box of cookies. The cookies are black. She also wants you to treat her to afternoon tea.
+222	"Was my mom here? What did she ask?"
+223	She didn't ask anything
+224	The Demon Lord stared at you for a long time, then nodded. "Fine." The next day your pay was a little smaller.
+225	She asked about the beneficiary
+226	The Demon Lord was silent for a moment. "...Change the beneficiary to my mom. Double the coverage." When word got out, the heroes wanted to defeat the Demon Lord even more.
+227	"A hero practices sword moves on me every day. After ten years of being slashed, I've learned every technique. Is this a workplace injury or on-the-job training?"
+228	It's training, no payout
+229	The Dummy Spirit nodded and reviewed the "Whirlwind Slash" in its head once more.
+230	It's a workplace injury
+231	The Dummy Spirit used the payout to open a dojo in the dungeon.
+232	"The Hero Academy wants to poach me as a sword instructor. The salary is ten times your payout."
+233	Go for it
+234	The heroes' swordsmanship improved dramatically. The teacher never moves in class; students call it "the immovable mind."
+235	Stay, and we'll add coverage
+236	The Dummy Spirit stayed. From then on, the Hero Academy's practice yard had only an ordinary log.
+237	"The dojo is open! I teach monsters swordsmanship. The slimes learn fastest."
+238	Charge tuition
+239	The slimes learned every technique. Sadly, they have no hands. A few monsters found the tuition too high and cancelled.
+240	Teach for free
+241	The monsters learned to parry. Heroes found this week's monsters very hard to beat. (Venue fee paid by the company.)
+242	"Your client 'General Skeleton' knocked out beginner adventurers 37 times this week. Please cover their revival fees."
+243	Refuse to pay
+244	The guild notice board now reads: "Monster Insurance refuses responsibility."
+245	Pay up
+246	The guild sent a certificate of thanks. The Demon Lord tore it up.
+247	"A proposal: we warn you before heroes raid the dungeon, and you give the guild 10% of premiums."
+248	Decline
+249	The guild rep shrugged. "Business as usual, then."
+250	Partner up
+251	Monsters started to suspect you're on the heroes' side.
+252	"Your mimic bit me. I demand compensation from Monster Insurance."
+253	We don't insure heroes
+254	The hero complained at the guild all afternoon.
+255	Pay to keep the peace
+256	The monsters are annoyed: "Whose side is this insurance company on?"
+257	Per clause: heroes not covered
+258	Hero: "What? There's a clause for that?" He quietly rewrapped his bandages.
+259	"Then... can I buy insurance? I get hurt every day."
+260	The hero left disappointed and got bitten by the mimic at the door on the way out. The hero now holds a grudge.
+261	The hero became your client. The monsters are confused.
+262	"Every time a hero passes a wall, they knock on it to check for secret doors. I am a wall. I have a headache."
+263	The wall fell silent. Walls are pretty silent to begin with.
+264	The wall bought a sign: "NO SECRET DOOR HERE." The heroes knocked even harder.
+265	"A hero climbed onto my head to enjoy the view and broke my wing."
+266	The gargoyle didn't move a muscle. It's angry.
+267	The gargoyle got new wings. It still can't fly, because it's made of stone.
+268	"A hero burned my web with a torch. I spent three years weaving that."
+269	The spider started weaving again. Estimated completion: three years.
+270	The spider bought a fireproof web. The heroes switched to scissors.
+271	"I'm just an ordinary box. The hero thought I was a mimic and slashed first."
+272	The Ordinary Box: "I'm not even a monster..."
+273	The Ordinary Box wrote "I'M ORDINARY" on itself. The heroes slashed it with even more gusto.
+274	"A hero took my leg bone to open a door. He called it a 'skeleton key.'"
+275	The Skeleton Grunt hopped back to his post on one leg.
+276	The Skeleton Grunt got a new leg bone, donated by the Slime Family. (Slimes don't have bones, so nobody knows where it came from.)
+277	"A hero digging for treasure dug into my home. Now my home has a skylight."
+278	The worm decided the skylight was a feature and started selling tickets.
+279	The worm patched the skylight, and another hero dug it open again.
+280	"A hero practiced cool one-liners in front of me for four hours. I'm filing for emotional damages."
+281	The Magic Mirror recorded the hero's lines to use as evidence.
+282	The Magic Mirror used the payout for therapy.
+283	The Magic Mirror reflected the contract. "...It's in black and white, and backwards too."
+284	"An ice mage froze me into a block and used me to chill ale."
+285	The Fire Slime thawed slowly in the ale barrel, feeling humiliated.
+286	The Fire Slime bought an insulated jacket.
+287	"A hero asked me for the riddle's answer. I told him honestly, and he still smashed me."
+288	The Gate Golem decided to give the wrong answer next time.
+289	The Gate Golem got glued back together. Its face is a little crooked.
+290	"I just went to the bathroom, and when I came back the whole dungeon had been cleared and my room ransacked."
+291	The Lost Goblin decided to just hold it from now on.
+292	The Lost Goblin bought a new bed. He takes it with him to the bathroom.
+293	"A hero thought the gem on my shell was loot and pulled off my whole shell."
+294	The Gem Snail is staying inside the Ordinary Box. The Ordinary Box is happy to finally be useful.
+295	The Gem Snail got a new shell, made of stone this time.
+296	"After a hero knocked me out, I waited three hours in line to revive. Who pays my wages for that time?"
+297	The Skeleton Grunt went back to his post, got knocked out immediately, and got back in line.
+298	The Skeleton Grunt bought a revival fast pass with the payout.
+299	Skeleton Grunt: "I'm not asking for revival fees, I'm asking for queuing fees... okay, same thing."
+300	By the end of the week, budget must be at least 6.
+301	By the end of the week, insured monsters must be at least 6.
+302	By the end of the week, hero activity must not exceed 5.
+303	Learn at least one new clause this week. (Demon Lord: "You only grow by getting scammed.")
+304	By the end of the week, have more insured monsters than on Monday.
+305	Fired: Out of Budget
+306	The Demon Lord looked at the empty vault. "An insurance company is supposed to make money, you know?" You've been reassigned as a mimic.
+307	Fired: Monsters Mass-Cancel
+308	Monsters protested at the castle gate with signs: "Monster Insurance takes money and never pays." The Demon Lord was mortified.
+309	Heroes Storm the Insurance Office
+310	Hero activity went off the charts. They beat up the insurance office on their way, and opened every filing cabinet to look inside.
+311	The Heroes Can't Leave Starter Village
+312	The heroes were tied up by claim disputes big and small, and they're still writing reports in Starter Village. The castle is safe and sound.
+313	The Hero Is Our Client
+314	The hero reached the castle gate and suddenly stopped. "Wait... if I wreck the castle, will my premium go up?" He turned around and went home.
+315	The Monster Shield
+316	Every insured monster turned out to block the castle gate: "Our policies haven't expired, the Demon Lord can't die!" The heroes were stuck outside.
+317	The Dragon's 20%-Off Friendship
+318	The dragon showed up right on time and blew the hero party back to Starter Village with one breath of fire. It winked at you: "Remember my 20% off."
+319	The Sleepless Hero
+320	Kept awake by Miss Ghost for three weeks, the hero fell asleep at the castle gate. The monsters tiptoed him back to Starter Village.
+321	Full Coverage Payout
+322	The castle was wrecked, but it had full coverage. The Demon Lord used the payout to build a bigger castle, with an elevator.
+323	Castle and Insurer Go Down Together
+324	The castle was wrecked, and the company couldn't pay the claim. The castle went under, and so did the insurer.
+325	Only Three Slimes Showed Up
+326	You called on monsters to defend the castle, and only three slimes showed up. The castle was wrecked, and the slimes split into nine and filed claims.
+327	Slime Intern
+328	Demon Daily Reporter
+329	Reincarnated Hero
+330	Starter Village Travel Agency
+331	Demon Weather Bureau
+332	Adventurers' Union Rep
+333	Starter Village Chief
+334	Skeleton Accountant
+335	The Demon Lord's Cat
+336	Staff Canteen Chef
+337	Bard
+338	Chest Restock Merchant
+339	The Hero's Mom
+340	"Hello! I'm the new intern. Where should I put these documents? ...Oh. I think I ate them."
+341	Send him to help in the warehouse
+342	The intern happily slid off to the warehouse, leaving a sticky trail. A visiting monster slipped on the slime and angrily cancelled.
+343	Patiently teach him filing
+344	After a whole afternoon, the intern finally learned "documents are not food."
+345	"Report! I digested all the expired claim forms in the warehouse!"
+346	Who told you to eat them?!
+347	Several monsters' claim forms went missing. They're not happy.
+348	Good job
+349	The warehouse was cleared, and the Demon Lord rented it to the goblins for a second tavern. Adventurers came to drink there too.
+350	"I learned filing! And I split into 3, so I can handle 3 claims at once."
+351	Pay for one only
+352	All 3 interns sighed at once. The window turned cold, and one monster cancelled.
+353	Make him full-time
+354	The intern became a full employee. Monsters find the window friendlier now. (Also stickier.)
+355	"I'm a reporter from the Demon Daily. I hear your company often denies claims. Any comment?"
+356	No comment
+357	The reporter wrote "NO COMMENT" in big letters in his notebook and underlined it.
+358	We take good care of monsters
+359	The reporter nodded and took notes hanging upside down from the ceiling. Before leaving, he asked for travel expenses.
+360	"The story ran: 'The Gentle Claims Window.' But a reader wrote in: 'Then why was my claim denied?'"
+361	Don't respond
+362	The story's effect lingered and a few more monsters signed up. But the letters kept coming, and a few monsters cancelled.
+363	Apologize publicly and pay
+364	Front page: "Insurer Admits Mistake!" Monsters lined up to sign up.
+365	"The story ran: 'The Cold-Blooded Claims Window,' with your headshot."
+366	Sue the paper
+367	You lost the lawsuit, and the paper printed ten thousand extra copies.
+368	Buy ads to fix our image
+369	Ad slogan: "We have warmth (about 2°C)." It worked surprisingly well.
+370	"I'm a hero reincarnated from another world. In my old world, I was actually... an insurance salesman."
+371	So?
+372	The reincarnated hero pushed up his glasses. "So I understand your pain." He went back and complained to his party that the insurer was rude.
+373	Please, have a seat
+374	The reincarnated hero smoothly handed over a business card printed with a company name from another world. (You served the company's most expensive tea.)
+375	"I don't want to fight the Demon Lord anymore. Can I work here? I'm great at selling policies."
+376	We can't hire heroes
+377	The reincarnated hero went back to fighting monsters, dejected, and hit especially hard.
+378	Hire him
+379	The reincarnated hero put on the company uniform. The hero party is one member short, while spooked monsters cancelled a few policies.
+380	"Report! I sold 15 policies in one day. The clients are... heroes from the Adventurers' Guild."
+381	Cancel them! We only insure monsters
+382	The reincarnated hero tore up the policies one by one, crying. Refund processing fees paid by the company.
+383	Keep them
+384	Monsters found out the heroes bought insurance from the same company. They have mixed feelings.
+385	"We want to run a 'Dungeon Day Tour,' showing human tourists the daily life of monsters. Can your company help coordinate?"
+386	The agency switched to a "Castle Viewing Tour" with telescopes. The tourists went home telling everyone the castle's weak points. The monsters, at least, were relieved.
+387	Let's try it
+388	The first tour group set out, each member signing a waiver. A few off-duty heroes snuck into the group.
+389	"Tourists think slimes are cute pets and keep petting them. The slimes are a bit bothered, but also a bit happy."
+390	Cancel the tours
+391	You paid the agency a cancellation fee. The slimes were a bit disappointed and waited at the door all day.
+392	Keep running them
+393	Humans began to think monsters aren't so scary, and the guild got fewer hunting requests. But a few slimes got petted too much and cancelled.
+394	"Next week is my birthday. What is the insurance company planning to give me?"
+395	An insurance policy
+396	The Demon Lord received "Knocked Out on Your Birthday" insurance. He didn't look thrilled, but quietly accepted it. (You paid the premium out of your own pocket.)
+397	A staff choir
+398	The monsters sang terribly, but the Demon Lord was deeply moved and secretly wiped his eyes.
+399	"On my birthday, the heroes really did break in and knock me out. I'm filing on my 'Knocked Out on Your Birthday' insurance. ...Also, they ate my cake. Does that count?"
+400	Only pay for the knockout
+401	The Demon Lord took the payout, quietly bought a smaller cake, and ate it alone.
+402	Pay for the cake too
+403	The Demon Lord bought a new big cake for the whole company. It read: "Thank you, Claims Window."
+404	"My son is Alvin the Hero. He's out fighting every day... Could you insure him? His mother worries."
+405	We only insure monsters
+406	The hero's mom left a box of homemade cookies and said, "Then please go easy on him." The hero heard his mom was turned down and got a bit angry.
+407	Of course, ma'am
+408	The hero's mom paid a year's premium and attached a note: "Please look after my son."
+409	"You... insured my mom? She writes me every day telling me 'don't give the insurance company a hard time.'"
+410	It's just business
+411	On quests this week, the hero was extra careful not to break things. But monsters heard you're cozying up to the hero and weren't pleased.
+412	Your mom loves you
+413	The hero cried and decided to go home for dinner this week instead of questing. When the monsters found out, they felt you were too close to the hero, and two cancelled.
+414	"Caw! Forecast: a solar eclipse this week. Monsters will grow stronger, and heroes will have a hard time."
+415	Tell monsters to keep a low profile
+416	The monsters kept a low profile through the eclipse and took a nap. (The notice cost a little.)
+417	Launch "Eclipse Power-Up Insurance"
+418	Monsters bought power-up insurance and went to taunt heroes during the eclipse. The heroes now hold a grudge.
+419	"The eclipse is over, and so is our power. Every hero we taunted is back... Can we extend the power-up insurance?"
+420	Covers eclipse day only
+421	The slimes were chased all day, cursing the contract as they ran.
+422	Help write apology letters
+423	The slimes wrote a sticky apology letter. After reading it, the heroes' hands got stuck, and they couldn't hold swords for three days.
+424	"Caw! Storm warning: the dungeon may flood."
+425	No need to prepare
+426	You looked out the window. The rain didn't seem that bad.
+427	Hand out sandbags to monsters
+428	The dungeon was saved. The slimes built a castle with the leftover sandbags.
+429	"The dungeon flooded! My room is a swimming pool now, and heroes are coming to splash around."
+430	Natural disasters not covered
+431	General Skeleton floated around his room in a swim ring, looking gloomy.
+432	General Skeleton turned his room into an indoor pool and charged heroes admission.
+433	"The Adventurers' Union is on strike! Quest rewards are too low, and everyone refuses to go out!"
+434	Just watch the show
+435	The monsters enjoyed a few peaceful days, and long-lost snoring echoed through the dungeon. With no heroes coming, one monster felt insurance wasn't needed and cancelled.
+436	Secretly fund the strike
+437	The strike lasted another week. Adventurers barbecued outside the guild, and monsters barbecued in the dungeon.
+438	"The strike is over and the guild raised rewards. The adventurers are fired up."
+439	Back out after so long, the adventurers fought with extra gusto.
+440	Send flowers for their return
+441	The adventurers got the flowers, decided Monster Insurance isn't so bad, and went a little easier.
+442	"Starter Village is holding a 'Hero Festival.' We'd like your company to sponsor a booth."
+443	Don't sponsor
+444	The chief was disappointed and asked the Goblin Tavern instead. (They agreed.) The Hero Festival became the "Monster Bashing Festival."
+445	Sponsor an "Open the Chest" booth
+446	The booth sign read: "Open a chest, win a prize."
+447	"The booth is a huge hit! I volunteered as the prop... I got opened 300 times today."
+448	It's volunteer work
+449	The Mimic Union issued a statement: "Volunteers are not free labor."
+450	Give Mimi overtime pay
+451	Mimi says it was the most popular day of its life.
+452	"I'm the company accountant. There's a hole in the ledger. Someone seems to be taking gold coins."
+453	Look into it
+454	The Skeleton Accountant pushed up his glasses. (He has no eyes, but wears glasses.) (His overtime is on you.)
+455	Don't bother, just cover it
+456	The hole in the ledger got patched. A few days later, another one appeared.
+457	"Found it. It's the Demon Lord. He takes one gold coin every day for late-night snacks."
+458	Pretend you didn't see
+459	The Demon Lord's snack list keeps getting longer.
+460	Send the bill to the Demon Lord
+461	The Demon Lord paid, but gave you a strange look. Monsters heard you even charge the Demon Lord and are a little scared of you.
+462	"I hear you sent me a bill? ...Good. You've got backbone."
+463	It was my mistake
+464	The Demon Lord happily took a gold coin, and a cookie from your desk on the way.
+465	A bill is a bill
+466	The Demon Lord was silent for a long time, then laughed. "Someone like you should be finance minister." Then he took this month's bonus.
+467	"Meow." (The Demon Lord's cat pushed a claim form off the desk.)
+468	Pick it up
+469	The cat watched you pick it up, then pushed it off again. You spent the whole morning picking up paperwork.
+470	Let it push
+471	That claim belonged to General Skeleton. General Skeleton is heartbroken.
+472	"Meow." (The cat sat on all of today's paperwork and won't move.)
+473	Carry the cat away
+474	The cat scratched up your hand, and three contracts too.
+475	Leave work early today
+476	You sunbathed with the cat all afternoon. The most peaceful day since you started.
+477	"The canteen budget got cut. All that's left for lunch is slime jelly... not made from slimes, I promise."
+478	Jelly it is
+479	The jelly quivered slightly on the plate. Probably just your imagination. Visiting monsters saw jelly was the only lunch and figured the company was going under.
+480	Pay for extra dishes yourself
+481	Everyone ate happily, and visiting monsters followed the smell and renewed their policies.
+482	"We heard the canteen sells slime jelly... it's really not made from us?"
+483	It really isn't
+484	The Slime Family left half-convinced, glancing back as they went.
+485	Invite them for a tasting
+486	After tasting, the slimes said it "tastes like home." Nobody dared ask further.
+487	"I want to write a heroic ballad about the hero defeating the Demon Lord. May I interview Monster Insurance?"
+488	No interviews
+489	The bard wrote "The Silent Insurer." It was awful. The heroes heard the song and disliked the insurer even more.
+490	Buy him a drink and share the monsters' woes
+491	You drank with the bard all night. As he listened, tears dripped onto his notebook.
+492	"My new song, 'The Mimic's Tears,' is a tavern hit! Adventurers say they'll open chests more gently now."
+493	Demand royalties
+494	The bard reluctantly paid. The song was renamed "A Certain Greedy Insurer."
+495	License it for free
+496	The song spread across the land. Monsters feel someone finally understands them. You even paid to print his songbook.
+497	"I restock the dungeon's treasure chests. Too many heroes lately, I can't keep up. I'd like to discuss a partnership."
+498	Not interested
+499	The merchant left with a sack of herbs labeled "LOOT." Then he sold dungeon maps to the heroes.
+500	What partnership?
+501	The merchant lowered his voice and pulled a stack of flyers from his coat. (He charged a consulting fee first.)
+502	"We put your company's flyers in the chests. When a hero opens one, they see your ad."
+503	That's shameless
+504	The merchant shrugged and used his own flyers instead: "Monster Mutual Aid: faster payouts."
+505	Heroes opened chests to find only an insurance flyer, and smashed the chests in anger.
+506	"I'm thinking... maybe I should retire and open a bakery."
+507	The castle needs you
+508	The Demon Lord sighed. "True." Then he went back to signing papers, and trimmed your budget while he was at it.
+509	Let me plan your pension
+510	You stayed up all night on a spreadsheet. The Demon Lord studied it all night and sketched a bakery on the back.
+511	The Reincarnated Salesman's Pitch
+512	The reincarnated hero walked to the castle gate and pitched "Castle Conquest Insurance" to the hero party. After an hour-long presentation, they decided to come back another day.
+513	The Demon Lord's Bakery
+514	The heroes reached the castle gate and found the Demon Lord had retired and was selling bread out front. The hero bought a loaf and went home.
+515	Mon
+516	Tue
+517	Wed
+518	Thu
+519	Fri
+520	Fresh Graduate
+521	No particular strengths or weaknesses.
+522	Ex-Hero
+523	The heroes are old classmates: Heroes −2. Monsters don't quite trust you: Monsters −1.
+524	Demon Lord's Distant Relative
+525	Shows up with pocket money: Budget +3. Heroes especially want to beat you: Heroes +1.
+526	Retired Mimic
+527	Every monster knows you: Monsters +2. Spent the budget on new locks: Budget −2.
+528	Budget
+529	Monsters
+530	Heroes
+531	Society
+532	Starter Village Holds Hero Festival; Adventurers Swarm Out
+533	Raids start at Heroes 4.
+534	Finance
+535	Demon Economy Recovers; Monsters Rush to Buy Insurance
+536	Daily premiums +1.
+537	Gold Prices Soar; Claim Costs Follow
+538	Options that cost budget cost 1 more.
+539	Adventure
+540	Adventurers' Guild Expands Enrollment; New Blood Pours In
+541	Heroes +2 on Monday.
+542	Monster Consumer Protection Group Founded; Deny with Care
+543	Options that lose monsters lose 1 more.
+544	Local
+545	Dungeon Spring Cleaning Week; Heroes Can't Find the Entrance
+546	No raids, but daily operating costs +1.
+547	Castle
+548	Demon Lord in Great Mood; This Week's Order Pays More
+549	Order met: Budget +4. Missed: −2.
+550	Weather
+551	Cold Snap Hits; Heroes Stay Under the Covers
+552	Heroes −2 on Monday, but daily premiums −1.
+553	Budget at least 7 on Friday of week 3
+554	At least 9 insured monsters on Friday of week 3
+555	Hero activity no higher than 3 on Friday of week 3
+556	Learn at least 3 clauses
+557	Complete all three weekly Demon Lord orders
+558	No more than 4 raid claims in the whole run
+559	Make the dragon an ally of the castle
+560	Insure the hero's mom
+561	Hire the reincarnated hero
+562	Move Miss Ghost into the hero's family home
+563	Plan the Demon Lord's pension
+564	Demon Calendar Week {0}, {1}
+565	This Friday, the heroes reach the castle gate.
+566	Demon Lord's Order
+567	 (Met: Budget +{0})
+568	Activate a clause?
+569	 (1 monster will cancel if you do)
+570	Don't activate
+571	Activated "{0}". 1 monster found the clause too strict and cancelled.
+572	{0}: Hero activity {1}.
+573	{0} closing: premiums +{1}, wages and costs -{2}, {3}.
+574	net gain {0} today
+575	net loss {0} today
+576	Last week's order met: Budget +{0}
+577	Last week's order missed: Budget -{0}
+578	Heroes leveled up: activity +2
+579	"The hero party has reached the castle gate! What's the insurance company's plan?"
+580	Rally insured monsters to defend the castle
+581	File a full claim on the castle
+582	No change
+583	Last time: {0} · {1}
+584	Clause applies this week: {0}
+585	Raid Claim
+586	Final Battle
+587	Demon World News
+588	Claim
+589	You got scammed! Learned a new clause: "{0}". You can activate it next Monday.
+590	You know "{0}", but it isn't active this week.
+591	This isn't over yet...
+592	BY CLAUSE
+593	APPROVED
+594	DONE
+595	No insured monsters
+596	Daily close {0} · Zero = fired
+597	Premium 2 · Zero = fired
+598	Premium becomes 2 at 7+
+599	No premium at 2 or fewer
+600	{0} raid(s) daily · 10 = break-in
+601	Raids start at 5 · 10 = break-in
+602	Commissions
+603	Week {0} · {1}
+604	Demon Lord's order: {0}
+605	This week's news: {0}
+606	Active clause: {0}
+607	{0} left today
+608	Lasted until week {0}, {1}.
+609	Survived all three weeks.
+610	Personnel
+611	Claims Clerk Removed After Vault Runs Dry; Reassigned as Mimic Effective Immediately
+612	The Demon Lord told reporters: "An insurance company exists to make money."
+613	Monsters Mass-Cancel Policies; Protest at Castle Gate Late into the Night
+614	The Mimic Union protests with signs at the castle gate.
+615	Breaking
+616	Heroes Storm Insurance Office; Every Filing Cabinet Opened
+617	Alvin the Hero poses in front of the claims window.
+618	Headline
+619	Heroes Stuck in Starter Village Writing Claim Dispute Reports into Week 3
+620	Alvin the Hero: "Why are there so many forms?"
+621	Hero Turns Back at the Last Minute, Worried Wrecking Castle Will Raise Premiums
+622	Alvin the Hero reviews his own policy.
+623	Insured Monsters Form Human Wall: "Policy Hasn't Expired, Demon Lord Can't Die"
+624	General Skeleton stands in the front row of the wall.
+625	One Breath of Dragon Fire Blows Hero Party Back to Starter Village
+626	Balos the Dragon: "Remember my 20% off."
+627	Hero Falls Asleep at Castle Gate; Monsters Tiptoe Him Home
+628	Miss Ghost denies any involvement.
+629	Castle Destroyed; Full-Coverage Payout Builds New Castle with Elevator
+630	The Demon Lord cuts the ribbon in front of the new castle's elevator.
+631	Castle and Insurance Company Go Bankrupt on the Same Day
+632	Skeleton Accountant: "There's no ledger left to patch."
+633	Only Three Slimes Show Up to Defend Castle; Now Split into Nine and Filing Claims
+634	The Slime Family queues at the claims window.
+635	Reincarnated Salesman Pitches at Castle Gate for an Hour; Hero Party Decides to Come Back Another Day
+636	The reincarnated hero hands over a business card.
+637	Lifestyle
+638	Demon Lord Retires to Open Bakery; Hero Buys a Loaf and Goes Home
+639	The Demon Lord recommends the house special: rye croissant.
+640	F (Fired)
+641	C
+642	B
+643	A
+644	S
+645	New identity unlocked:
+646	Annual Review
+647	{0} / {1} clipped
+648	Not yet clipped
+649	Applicant Identity
+650	Scrapbook: {0} / {1} clipped
+651	Monster Claims Desk
+652	← Back to Lobby
+653	Monster Insurance Co.
+654	Claims Window · Daily Report
+655	Week 1 · Mon
+656	♪ Music
+657	Insured Monsters
+658	Hero Activity
+659	Claim Form
+660	Issue 663
+661	Demon Calendar Week 1, Sun
+662	1 G per copy
+663	The Demon Daily
+664	For monsters only · No heroes allowed
+665	Hiring
+666	Demon Castle Insurance Urgently Seeks Claims Clerk
+667	Demon Lord: "You start tomorrow."
+668	The new clerk only decides one thing: approve, or deny.
+669	The hero party
+670	in three weeks
+671	reaches the castle gate.
+672	Window Rules
+673	Payouts cost money. Hit zero and you're fired.
+674	More clients, more premiums. Hit zero and you're fired.
+675	Higher means more raids. At 10 they break in.
+676	Report for Duty
+677	Monday Morning Edition
+678	Demon Calendar Week 1, Mon
+679	Start the Week
+680	Issue 666
+681	Demon Calendar Week 3, Fri
+682	Extra!
+683	Statistics
+684	First Report
+685	Scrapbook
+686	Go to Work Again
+687	Back to Lobby
+688	Toggle background music

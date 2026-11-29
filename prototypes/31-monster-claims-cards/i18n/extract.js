@@ -1,0 +1,30 @@
+// 收集遊戲裡所有要翻譯的中文字串，輸出 i18n/strings.json（繁中原文清單）
+// 用法：node i18n/extract.js（在 31-monster-claims-cards 資料夾）
+const fs = require('fs');
+const path = require('path');
+const dir = path.join(__dirname, '..');
+global.window = global;
+require(path.join(dir, 'cards.js'));
+require(path.join(dir, 'events.js'));
+const HAS_CJK = /[㐀-鿿]/;
+const KEEP = new Set(['id', 'who', 'whoKey', 'key', 'next', 'set', 'learn', 'need', 'unlock', 'pic', 'glyph', 'color', 'kind', 'pool', 'k']);
+const out = [];
+const add = s => { if (s && HAS_CJK.test(s) && !out.includes(s)) out.push(s); };
+const walk = (o, k) => {
+  if (typeof o === 'string') { if (!KEEP.has(k)) add(o); return; }
+  if (Array.isArray(o)) return o.forEach(x => walk(x));
+  if (o && typeof o === 'object') Object.entries(o).forEach(([kk, v]) => walk(v, kk));
+};
+walk(window.DESK_DATA);
+walk(window.DESK_EVENTS);
+// game.js：程式裡所有含中文的單引號字串（註解、語言名稱、蓋章判斷用的正規式除外）
+const game = fs.readFileSync(path.join(dir, 'game.js'), 'utf8')
+  .split('\n').filter(l => !/^\s*\/\//.test(l) && !/LANGS = |\.test\(label\)/.test(l)).join('\n');
+// 一行一行找，避免某行的撇號打亂後面的配對
+for (const line of game.split('\n')) for (const m of line.matchAll(/'((?:[^'\\]|\\.)*)'/g)) add(m[1]);
+// index.html：標籤之間的文字與 title
+const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/g, '');
+for (const m of html.matchAll(/>([^<]+)</g)) add(m[1].trim());
+for (const m of html.matchAll(/title="([^"]+)"/g)) add(m[1]);
+fs.writeFileSync(path.join(__dirname, 'strings.json'), JSON.stringify(out, null, 1) + '\n');
+console.log(`${out.length} 句，共 ${out.join('').length} 字`);

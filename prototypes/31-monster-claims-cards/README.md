@@ -58,13 +58,13 @@
 
 ## 畫風（第三版）
 - 背景：`scene.svg` 原創插圖：拱形大窗（月亮、遠方的新手村）、吊燈籠、兩側檔案架（曼德拉草盆栽、骷髏紙鎮、魔法鏡、史萊姆）、公司布條、窗口櫃台。
-- 字型：霞鶩文楷 TC（LXGW WenKai TC，SIL Open Font License 1.1，可商用），目前從 Google Fonts 載入；沒網路時退回系統字型。正式上架要把字型檔打包進遊戲。
+- 字型：全部用像素字體**俐方體 11 號（Cubic 11，SIL Open Font License 1.1，可商用）**，涵蓋繁中、簡中、日文；韓文由 **Galmuri11（OFL 1.1）** 補字。目前從 jsDelivr 載入（`style.css` 的 `@font-face`），沒網路時退回系統字型。正式上架要把字型檔和兩份 OFL 授權檔打包進遊戲。
 - 開場、每週一、結局全部統一成《魔界日報》報紙，文字壓到最少（守則一行一條、週報只有新聞一句和魔王指令）：
   - 開場：徵才新聞，附工作守則和本局委託。
   - 每週一：早報，有本週新聞、魔王指令和條款選擇。
   - 結局：頭版，有標題、配圖、圖說、本報統計和年度考績。
 - 上方的量表區改成釘在桌上的紙本「營業日報」（膠帶角、報紙標題、帳本式長條），跟下面的理賠申請書是同一套紙張質感。
-- 介面不使用表情符號，改用自己畫的小圖示（錢袋、史萊姆、劍、條款書）。報紙標題用思源宋體 Noto Serif TC（OFL）。
+- 介面不使用表情符號，改用自己畫的小圖示（錢袋、史萊姆、劍、條款書）。
 - 每件申請是一張「理賠申請書」，有流水號。選擇後會蓋章：駁回（紅）、核准（綠）、依條款（藍）、其他（棕）。
 - 角色頭像：`portraits.js` 用程式畫的原創 SVG，共 42 位角色，沒有用任何外部圖片。
 - 這是「可以拿去給人試玩」的程度；正式上架前，建議請美術依這套造型重畫。
@@ -77,11 +77,21 @@
 - 三首，放在 `music/`：`paper.mp3`（開場、週一早報、結局）、`desk.mp3`（第一、二週上班）、`tense.mp3`（第三週，勇者快到了）。
 - 切換時會淡入淡出；右上角「♪ 音樂」可以關掉（記在瀏覽器裡）。檔案不存在時遊戲照常進行，只是沒有音樂。
 - 打包單檔版時，`build_single.py` 會把 `music/*.mp3` 內嵌進 HTML。
-- 提示詞（在 https://www.flowmusic.app/ 用開發者自己的帳號產生，同一個 session 依序送出）：
-  1. paper：Create an instrumental background track for the newspaper screens of a cozy, darkly comic mobile card game set in a demon lord's castle, where the player works the claims window of a monster insurance company. Feel: a quirky old-fashioned office morning, reading the paper over coffee. Pizzicato strings, bassoon, clarinet, harpsichord, light glockenspiel, soft brushed snare. Playful and slightly mischievous, spooky-cute, 96 BPM, about 90 seconds, no vocals, designed to loop seamlessly: no intro, no fade-out, same energy at the start and end.
-  2. desk：Next, a second instrumental track with the same palette for the main gameplay screen, where the player reads claim forms and stamps approve or deny. Calm, unobtrusive and lightly bouncy so players can concentrate on reading. Pizzicato strings, soft harpsichord, muted tuba bass, celesta, gentle woodblock ticks like a rubber stamp, 88 BPM, minor key with a whimsical spooky-cute feel, about 2 minutes, no vocals, seamless loop with no intro or ending.
-  3. tense：Now a third instrumental track for the final week, when the hero party is about to reach the castle gates. Same quirky office palette but more urgent and comically tense: fast pizzicato ostinato, staccato low strings, timpani rolls, bassoon, harpsichord, ticking clock percussion, 112 BPM, minor key, still playful rather than scary, about 90 seconds, no vocals, seamless loop with no intro or ending.
+- 風格：配合像素字體改成溫暖的晶片音樂（8-bit）。第一版管弦樂（撥弦、低音管、大鍵琴）和畫風不搭，已停用。
+- 提示詞（在 https://www.flowmusic.app/ 用開發者自己的帳號產生，同一個 session「Monster Insurance Loop」依序送出）：
+  1. paper（Pixel Claims Morning Edition）：Let's change direction: the game now uses a pixel-art font and look, so the orchestral sound doesn't fit. Please create a new instrumental track for the newspaper screens in a warm chiptune style: soft square and pulse wave leads, triangle wave bass, gentle noise-channel percussion, a little bitcrushed music box, quirky and mischievous spooky-cute melody in a minor-to-major mood, cozy rather than aggressive, 96 BPM, about 90 seconds, no vocals, seamless loop with no intro and no fade-out, same energy at the start and end.
+  2. desk（Pixel Approve or Deny）：Great. Now a second chiptune track with the same warm 8-bit palette for the main gameplay screen, where the player reads claim forms and stamps approve or deny. Calm, unobtrusive and lightly bouncy so players can concentrate on reading: mellow pulse wave melody, soft triangle bass, gentle arpeggios, light noise ticks like a rubber stamp, 88 BPM, minor key with a whimsical spooky-cute feel, about 2 minutes, no vocals, seamless loop with no intro or ending.
+  3. tense（Pixel Heroes at the Gates）：Now the third chiptune track, same warm 8-bit palette, for the final week when the hero party is about to reach the castle gates. More urgent and comically tense: fast pulse wave ostinato, driving triangle bass, quick arpeggios, noise-channel snare rolls and a ticking clock pattern, 112 BPM, minor key, still playful and cute rather than scary, about 90 seconds, no vocals, seamless loop with no intro or ending.
 - 下載 MP3 後的處理：裁掉結尾淡出、頭尾交叉淡化讓循環接得上，轉成 128 kbps MP3（網頁各瀏覽器都能播）；做成 Godot 手機版時再另外轉 OGG。來源紀錄寫在這一節。
+
+## 多語言
+- 繁體中文、简体中文、English、日本語、한국어。開場報紙右下角可以切換（記在瀏覽器裡），網址加 `?lang=en` 等也可以直接指定；第一次開啟依瀏覽器語言決定。
+- 繁中原文本身就是 key：`game.js` 的 `T()` 翻介面字串，`L()` 把卡片、事件資料整包翻好；蓋章顏色依繁中原文判斷，換語言不會變。
+- 改了中文內容後的流程：
+  1. `node i18n/extract.js`：重新收集所有中文字串到 `i18n/strings.json`（編號就是陣列位置）。
+  2. 在 `i18n/src/en.tsv`、`ja.tsv`、`ko.tsv` 補上新的編號（格式：`編號<Tab>譯文`，`{0}` 這類佔位符要保留）。
+  3. `python i18n/build.py`：產生 `i18n/*.js`，會列出缺漏和佔位符不一致的句子。簡中由 OpenCC 自動轉換（需要 `pip install opencc-python-reimplemented`）。
+- 名詞統一：咪咪 Mimi／ミミ／미미、巴洛斯 Balos／バロス／발로스、阿爾文 Alvin／アルヴィン／알빈、《魔界日報》The Demon Daily／魔界日報／마계일보。
 
 ## 打包給朋友試玩
 - `python prototypes/31-monster-claims-cards/build_single.py`
