@@ -215,6 +215,7 @@ body::after {
 .np-rules { list-style: none; padding: 0; margin: 0; display: grid; gap: 7px; }
 .np-rules li { display: grid; grid-template-columns: 24px 1fr; gap: 8px; font-size: 13.5px; line-height: 1.6; }
 .np-rules svg { width: 24px; height: 24px; filter: grayscale(.2); }
+.np-unlock { margin-top: 8px; padding: 6px 8px; border: 2px dashed #8a2a1e; color: #8a2a1e; font-size: 13px; }
 .np-small { font-size: 12.5px; color: #4a4030; line-height: 1.6; margin-top: 8px; }
 .np-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; padding-top: 10px; border-top: 3px double #1e1a16; }
 .newspaper .directive { margin: 10px 0; background: #f6eedb; border: 2px solid #1e1a16; border-radius: 0; box-shadow: 3px 3px 0 rgba(30,26,22,.18); }

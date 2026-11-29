@@ -2,7 +2,7 @@
 // - 三條量表：預算（歸零被開除）、投保魔物（決定保費收入）、勇者出動量（決定突襲理賠，滿 10 被打進公司）。
 // - 每天打烊：保費收入減掉營運成本（薪水），客戶太少會倒賠。
 // - 每局只抽一部分故事線（保險 9 條＋大小事 9 條），每週一有一則《魔界日報》新聞改變規則，每局隨機三個「本局委託」。
-// - 故事線的前一張卡會決定下一張；卡片上會寫出「前情」，讓玩家看見因果。
+// - 故事線的前一張卡會決定下一張；卡片上會寫「上回」是誰、你選了什麼，讓玩家看見因果。
 // - 條款被鑽過漏洞才學得到；每週啟用一條要付出代價（條款變嚴，有魔物退保）。
 // - 第三週週五勇者打到魔王城，依量表、旗標與最後的選擇進入結局；結局用《魔界日報》頭版呈現，並給考績。
 (() => {
@@ -35,6 +35,19 @@ const DAY_NAMES = ['週一', '週二', '週三', '週四', '週五'];
 const WEEKS = 3;
 const START = { g: 10, c: 6, t: 2 };
 const SAVE_KEY = 'monsterDesk.endings';
+const ID_KEY = 'monsterDesk.identities';
+
+// 開局身份：每種被開除方式第一次發生時，解鎖對應的身份，之後開場可以選
+const IDENTITIES = [
+  { id: 'rookie', name: '應屆新人', desc: '沒有特別的優缺點。', fx: {} },
+  { id: 'exHero', name: '前勇者', unlock: 'fired_t', desc: '勇者是老同學：勇者 −2；魔物不太信任你：魔物 −1。', fx: { t: -2, c: -1 } },
+  { id: 'kin', name: '魔王的遠房親戚', unlock: 'fired_g', desc: '帶著零用錢上班：預算 +3；勇者特別想打你：勇者 +1。', fx: { g: 3, t: 1 } },
+  { id: 'mimic', name: '退休寶箱怪', unlock: 'fired_c', desc: '魔物都認識你：魔物 +2；預算拿去買新鎖了：預算 −2。', fx: { c: 2, g: -2 } }
+];
+function loadIds() {
+  try { return new Set(['rookie', ...JSON.parse(localStorage.getItem(ID_KEY) || '[]')]); } catch (_) { return new Set(['rookie']); }
+}
+let pickedId = 'rookie';
 const ARCS_PER_RUN = { claim: 9, event: 9 };
 const METER_NAME = { g: '預算', c: '魔物', t: '勇者' };
 
@@ -44,14 +57,14 @@ const CLIENT_POOL = Object.keys(WHO).filter(k => !NOT_CLIENT.has(k) && k !== 'mi
 
 // ---------- 每週一的《魔界日報》新聞：改變本週規則 ----------
 const WEEK_NEWS = [
-  { id: 'festival', kicker: '社會', head: '新手村舉辦勇者祭　冒險者傾巢而出', body: '本週勇者出動量 4 以上就會有突襲理賠（平常是 5）。', mod: { raidOffset: 1 } },
-  { id: 'boom', kicker: '財經', head: '魔界景氣回溫　魔物紛紛加買保險', body: '本週每天打烊保費收入 +1。', mod: { incomeBonus: 1 } },
-  { id: 'gold', kicker: '財經', head: '金價大漲　理賠成本跟著漲', body: '本週所有會花預算的選項，多花 1。', mod: { payExtra: 1 } },
-  { id: 'recruit', kicker: '冒險', head: '冒險者公會擴大招生　新血湧入', body: '本週一勇者出動量 +2。', mod: { mondayT: 2 } },
-  { id: 'audit', kicker: '社會', head: '魔物消費者保護會成立　駁回要小心', body: '本週會讓投保魔物減少的選項，多減 1。', mod: { denyExtra: 1 } },
-  { id: 'clean', kicker: '地方', head: '地城大掃除週　勇者找不到入口', body: '本週沒有突襲理賠，但清潔費讓每天營運成本 +1。', mod: { noRaids: true, upkeepExtra: 1 } },
-  { id: 'mood', kicker: '城內', head: '魔王心情大好　本週指令加碼', body: '本週魔王指令達成時，預算 +4（平常 +2）；沒達成扣 2。', mod: { directiveBonus: 2 } },
-  { id: 'cold', kicker: '天氣', head: '寒流來襲　勇者窩在被窩裡', body: '本週一勇者出動量 -2，但魔物也懶得出門投保：每天保費收入 -1。', mod: { mondayT: -2, incomeBonus: -1 } }
+  { id: 'festival', kicker: '社會', head: '新手村舉辦勇者祭　冒險者傾巢而出', body: '突襲門檻降到勇者 4。', mod: { raidOffset: 1 } },
+  { id: 'boom', kicker: '財經', head: '魔界景氣回溫　魔物紛紛加買保險', body: '每天保費 +1。', mod: { incomeBonus: 1 } },
+  { id: 'gold', kicker: '財經', head: '金價大漲　理賠成本跟著漲', body: '花預算的選項多花 1。', mod: { payExtra: 1 } },
+  { id: 'recruit', kicker: '冒險', head: '冒險者公會擴大招生　新血湧入', body: '週一勇者 +2。', mod: { mondayT: 2 } },
+  { id: 'audit', kicker: '社會', head: '魔物消費者保護會成立　駁回要小心', body: '讓魔物減少的選項多減 1。', mod: { denyExtra: 1 } },
+  { id: 'clean', kicker: '地方', head: '地城大掃除週　勇者找不到入口', body: '沒有突襲，但每天營運成本 +1。', mod: { noRaids: true, upkeepExtra: 1 } },
+  { id: 'mood', kicker: '城內', head: '魔王心情大好　本週指令加碼', body: '指令達成預算 +4，沒達成 −2。', mod: { directiveBonus: 2 } },
+  { id: 'cold', kicker: '天氣', head: '寒流來襲　勇者窩在被窩裡', body: '週一勇者 −2，但每天保費 −1。', mod: { mondayT: -2, incomeBonus: -1 } }
 ];
 
 // ---------- 本局委託（每局隨機三個） ----------
@@ -131,14 +144,10 @@ function startWeek() {
   $('wkDate').textContent = `魔王曆 第 ${state.week} 週・週一`;
   $('wkKicker').textContent = n.kicker;
   $('weekTitle').textContent = n.head;
-  const story = state.week === WEEKS
-    ? '<p class="warn"><b>勇者小隊已經逼近魔王城，本週五就會打到城門口。</b></p>'
-    : `<p>勇者小隊離魔王城還有 ${WEEKS - state.week + 1} 週的路。</p>`;
+  const story = state.week === WEEKS ? '<p class="warn"><b>本週五，勇者打到城門口。</b></p>' : '';
   const bonus = 2 + mod('directiveBonus');
-  const goals = state.week === 1
-    ? `<div class="np-box"><div class="np-box-title">本局委託</div>${state.goals.map(g => `<div>□ ${g.text}</div>`).join('')}</div>` : '';
-  $('weekBody').innerHTML = `<p class="np-lead">${n.body}</p>${state.lastWeekNote}${story}
-    <div class="np-box directive"><div class="np-box-title">魔王的指令</div>${state.directive.text}<br><small>達成：預算 +${bonus}；沒達成：預算 -${1 + mod('directiveBonus') / 2}</small></div>${goals}`;
+  $('weekBody').innerHTML = `${state.lastWeekNote}<p class="np-lead">${n.body}</p>${story}
+    <div class="np-box directive"><b>魔王指令</b>　${state.directive.text}（達成：預算 +${bonus}）</div>`;
   renderClausePicker();
   $('weekModal').classList.remove('hidden');
   $('weekModal').scrollTop = 0;
@@ -148,12 +157,12 @@ function startWeek() {
 function renderClausePicker() {
   const box = $('clausePicker');
   if (!state.learned.size) {
-    box.innerHTML = '<p class="muted">還沒學到任何條款。被魔物鑽漏洞時，就會學到一條。</p>';
+    box.innerHTML = '';
     return;
   }
-  box.innerHTML = '<p><b>本週要啟用哪一條條款？</b><br><small>啟用的代價：條款變嚴，週一就有 1 位魔物退保。只有遇到對應的申請才派得上用場。</small></p>';
-  const opts = [...state.learned].map(k => ({ k, name: CLAUSES[k].name, desc: CLAUSES[k].desc }));
-  opts.push({ k: null, name: '不啟用', desc: '保戶不會因此退保。' });
+  box.innerHTML = '<p><b>啟用條款？</b><small>（啟用會有 1 位魔物退保）</small></p>';
+  const opts = [...state.learned].map(k => ({ k, name: CLAUSES[k].name }));
+  opts.push({ k: null, name: '不啟用' });
   opts.forEach(o => {
     const b = document.createElement('button');
     b.className = `clause-btn${state.active === o.k ? ' on' : ''}`;
@@ -223,8 +232,8 @@ function judgeDirective() {
   const penalty = 1 + mod('directiveBonus') / 2;
   changeMeters({ g: ok ? bonus : -penalty });
   return ok
-    ? `<p class="good">上週的魔王指令達成了，預算 +${bonus}。</p>`
-    : `<p class="bad">上週的魔王指令沒達成。魔王扣了你的薪水，預算 -${penalty}。</p>`;
+    ? `<p class="good">上週指令達成：預算 +${bonus}</p>`
+    : `<p class="bad">上週指令沒達成：預算 -${penalty}</p>`;
 }
 
 function endWeek() {
@@ -232,7 +241,7 @@ function endWeek() {
   if (checkLose()) return;
   if (state.week < WEEKS) {
     changeMeters({ t: 2 });
-    note += '<p>勇者們升級了，出動量 +2。</p>';
+    note += '<p>勇者升級：出動量 +2</p>';
     if (checkLose()) return;
   }
   state.lastWeekNote = note;
@@ -292,7 +301,7 @@ function showCard() {
   $('cardText').textContent = card.text;
   const prev = item.kind === 'arc' && state.arcs[item.arc.id].prev;
   $('cardPrev').classList.toggle('hidden', !prev);
-  $('cardPrev').textContent = prev ? `前情　${prev.who}找上門時，你選了「${prev.label}」，所以才有了這件事。` : '';
+  $('cardPrev').textContent = prev ? `上回　${prev.who}・${prev.label}` : '';
   const left = effective(card, 'left');
   const right = effective(card, 'right');
   const finale = item.kind === 'finale';
@@ -413,10 +422,10 @@ function renderMeters(changed = {}) {
     if (d) meter.classList.add((k === 't' ? d < 0 : d > 0) ? 'flash-up' : 'flash-down');
   });
   const net = income() - upkeep();
-  $('e-g').textContent = `歸零被開除・照現在的保戶，每天打烊${net >= 0 ? `淨賺 ${net}` : `倒賠 ${-net}`}`;
-  $('e-c').textContent = `3 位以上收保費 1、7 位以上收 2；每天營運成本 ${upkeep()}`;
+  $('e-g').textContent = `每天打烊${net >= 0 ? `+${net}` : `−${-net}`}・歸零被開除`;
+  $('e-c').textContent = state.m.c >= 7 ? '保費收 2・歸零被開除' : state.m.c >= 3 ? '7 位以上保費變 2' : '3 位以下沒有保費';
   const rc = raidCount();
-  $('e-t').textContent = rc ? `每天多 ${rc} 件突襲理賠・滿 10 會打進公司` : '勇者還很安分・滿 10 會打進公司';
+  $('e-t').textContent = rc ? `每天 ${rc} 件突襲・滿 10 打進公司` : '5 以上開始突襲・滿 10 打進公司';
   renderClients();
   setTimeout(() => document.querySelectorAll('.meter').forEach(m => m.classList.remove('flash-up', 'flash-down')), 700);
 }
@@ -506,6 +515,10 @@ function ending(kind, sub) {
   const e = ENDINGS[kind];
   const n = NEWS[kind] || { kicker: '頭條', head: e.title, pic: 'king', cap: '' };
   state.endingKind = kind;
+  const unlocked = loadIds();
+  const newId = IDENTITIES.find(i => i.unlock === kind && !unlocked.has(i.id));
+  if (newId) { unlocked.add(newId.id); try { localStorage.setItem(ID_KEY, JSON.stringify([...unlocked])); } catch (_) {} }
+  const unlockNote = newId ? `<div class="np-unlock">解鎖新身份：<b>${newId.name}</b>　${newId.desc}</div>` : '';
   const done = state.goals.map(g => ({ g, ok: !kind.startsWith('fired') && g.check(state) }));
   const stars = done.filter(d => d.ok).length;
   state.grade = grade(kind, stars);
@@ -517,10 +530,9 @@ function ending(kind, sub) {
   $('endDesc').textContent = e.desc;
   const { g, c, t } = state.m;
   $('npStats').innerHTML = `<div>${sub}</div>
-    <div>金庫預算　<b>${g}</b>・投保魔物　<b>${c}</b>・勇者出動量　<b>${t}</b></div>
-    <div>學到條款　<b>${state.learned.size} / ${Object.keys(CLAUSES).length}</b>・經手申請書　<b>${state.formNo}</b> 份</div>
+    <div>預算 <b>${g}</b>・魔物 <b>${c}</b>・勇者 <b>${t}</b></div>
     <div class="np-goals">${done.map(d => `<div>${d.ok ? '■' : '□'} ${d.g.text}</div>`).join('')}</div>
-    <div class="np-grade">年度考績　<b>${state.grade}</b></div>`;
+    <div class="np-grade">年度考績　<b>${state.grade}</b></div>${unlockNote}`;
   $('npNew').classList.toggle('hidden', !isNew);
   renderGallery(got, kind);
   $('endModal').classList.remove('hidden');
@@ -540,6 +552,12 @@ function renderGallery(got = loadEndings(), current = null) {
 function renderIntro() {
   $('introPhoto').innerHTML = portrait('king');
   $('introGoals').innerHTML = state.goals.map(g => `<div>□ ${g.text}</div>`).join('');
+  const ids = IDENTITIES.filter(i => loadIds().has(i.id));
+  if (!ids.some(i => i.id === pickedId)) pickedId = 'rookie';
+  $('introIds').classList.toggle('hidden', ids.length < 2);
+  $('introIds').innerHTML = ids.length < 2 ? '' : '<div class="np-box-title">應徵身份</div>' + ids.map(i =>
+    `<button class="clause-btn${i.id === pickedId ? ' on' : ''}" data-id="${i.id}"><b>${i.name}</b><span>${i.desc}</span></button>`).join('');
+  $('introIds').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { pickedId = b.dataset.id; renderIntro(); }));
   $('introGallery').textContent = `剪報簿：已剪下 ${loadEndings().size} / ${Object.keys(ENDINGS).length} 則`;
 }
 
@@ -560,20 +578,25 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') choose('left');
   if (e.key === 'ArrowRight') choose('right');
 });
-$('introBtn').addEventListener('click', () => $('introModal').classList.add('hidden'));
+$('introBtn').addEventListener('click', () => {
+  const idf = IDENTITIES.find(i => i.id === pickedId).fx;
+  if (Object.keys(idf).length) { changeMeters(idf); state.weekStart = { ...state.m }; }
+  state.identity = pickedId;
+  $('introModal').classList.add('hidden');
+});
 $('weekGoBtn').addEventListener('click', () => {
   $('weekModal').classList.add('hidden');
   $('aftermath').innerHTML = '';
   beginWeek();
 });
-$('againBtn').addEventListener('click', initGame);
+$('againBtn').addEventListener('click', () => { initGame(); renderIntro(); $('introModal').classList.remove('hidden'); });
 renderGallery();
 
 if (new URLSearchParams(location.search).has('debug')) {
   window.__desk = {
     state: () => state, choose, cardOf, effective, ending,
     go: () => $('weekGoBtn').click(),
-    resetEndings: () => localStorage.removeItem(SAVE_KEY)
+    resetEndings: () => localStorage.removeItem(SAVE_KEY), pickId: id => { pickedId = id; }
   };
 }
 
