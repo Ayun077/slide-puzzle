@@ -19,7 +19,8 @@ const MOODS = {
 };
 let mood = null;
 function eyes(y, gap = 13, style = 'round', cx = 50) {
-  if (mood && style !== 'hollow' && style !== 'glow') style = mood.e;
+  // 閉眼類表情連骷髏眼、發光眼也換掉；其他表情保留招牌眼睛
+  if (mood && (!['hollow', 'glow'].includes(style) || ['happy', 'sleepy'].includes(mood.e))) style = mood.e;
   const xs = [cx - gap, cx + gap];
   return xs.map((x, i) => {
     if (style === 'dot') return `<circle cx="${x}" cy="${y}" r="3.2" fill="${INK}"/>`;

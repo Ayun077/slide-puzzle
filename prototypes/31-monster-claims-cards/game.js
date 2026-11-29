@@ -376,7 +376,7 @@ function cardOf(item) {
   if (item.kind === 'raid') return { ...item.card, whoKey: item.card.who };
   if (item.kind === 'finale') {
     return {
-      whoKey: 'king', text: T('「勇者小隊打到城門口了！保險公司有什麼對策？」'),
+      whoKey: 'king', mood: 'shock', text: T('「勇者小隊打到城門口了！保險公司有什麼對策？」'),
       left: { label: T('號召投保魔物保衛魔王城'), fx: {}, stamp: 'neutral' },
       right: { label: T('申請魔王城全額理賠'), fx: {}, stamp: 'ok' }
     };
@@ -413,7 +413,7 @@ function showCard() {
   if (!item) { endDay(); return; }
   const card = cardOf(item);
   const w = WHO[card.whoKey];
-  const svg = portrait(card.whoKey);
+  const svg = avatarSvg(card.whoKey, card.mood);
   if (svg) { $('cardAvatar').innerHTML = svg; $('cardAvatar').style.background = ''; }
   else { $('cardAvatar').textContent = w.glyph; $('cardAvatar').style.background = w.color; }
   state.formNo += 1;
@@ -451,7 +451,8 @@ function choose(side) {
   showHint(null);
   const card = cardOf(item);
   const opt = effective(card, side);
-  stampCard(opt);
+  const mood = reactMood(card, stampCard(opt), opt.fx);
+  if (mood !== card.mood) { const svg = avatarSvg(card.whoKey, mood); if (svg) $('cardAvatar').innerHTML = svg; }
   setTimeout(() => { $('card').className = `card ${side === 'left' ? 'out-left' : 'out-right'}`; }, 380);
 
   if (item.kind === 'finale') { finale(side); return; }
@@ -496,6 +497,20 @@ function stampCard(opt) {
   void st.offsetWidth;
   st.classList.add('show');
   playTone(cls === '' ? 180 : 240, 0.08, 'square', 0.06);
+  return kind;
+}
+
+// 蓋章那一刻，申請人的表情跟著反應
+function reactMood(card, kind, fx = {}) {
+  const tough = ['angry', 'stern', 'smug'].includes(card.mood);
+  if (card.whoKey === 'king') return { ok: 'smug', deny: 'angry', clause: 'stern' }[kind] || card.mood;
+  if (kind === 'ok') return 'happy';
+  if (kind === 'deny') return tough ? 'angry' : 'sad';
+  if (kind === 'clause') return tough ? 'angry' : 'nervous';
+  // 「已辦」：看結果，魔物變多是好事，魔物退保就是被虧待了
+  if ((fx.c || 0) > 0) return 'happy';
+  if ((fx.c || 0) < 0) return tough ? 'angry' : 'sad';
+  return card.mood;
 }
 
 // ---------- 量表與投保魔物欄 ----------
@@ -681,6 +696,12 @@ const PHOTO_PROPS = {
   ribbon: () => `<path d="M0 74 Q40 82 80 74 Q120 82 160 74" fill="none" stroke="#c0392b" stroke-width="4"/><path d="M74 68 l6 6 l6 -6 l-2 14 l-4 -6 l-4 6 z" fill="#c0392b" stroke="#2b2118" stroke-width="1"/>`,
   bread: () => `<rect x="114" y="78" width="38" height="22" fill="#a5643a" stroke="#2b2118" stroke-width="1.2"/><path d="M118 78 q6 -8 12 0 q6 -8 12 0 q6 -8 8 0" fill="#f0c890" stroke="#2b2118" stroke-width="1.2"/><path d="M8 84 q12 -10 26 0 q-12 8 -26 0 z" fill="#e0a86a" stroke="#2b2118" stroke-width="1.2"/>`,
 };
+// 申請書上的頭像：角色加上表情符號
+function avatarSvg(key, mood) {
+  const svg = portrait(key, mood);
+  if (!svg || !MOOD_FX[mood]) return svg;
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${svg.replace('<svg viewBox', '<svg x="0" y="0" width="100" height="100" viewBox')}${MOOD_FX[mood](0, 2, 96)}</svg>`;
+}
 function newsPhoto(pics, bg = 'castle', snow = false, props = []) {
   const n = pics.length;
   const size = n === 1 ? 76 : n === 2 ? 60 : 50;
