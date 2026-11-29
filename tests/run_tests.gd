@@ -1533,6 +1533,10 @@ func _test_expedition_market() -> void:
 	# 2026-11-27 CrazyGames 版：激勵廣告看過後 2 分鐘內不再提供；確定沒有廣告就不提供；一般版（測試環境）沒有廣告、不限次數
 	check(AR.can_offer_rewarded(5000, 0, false) and not AR.can_offer_rewarded(5000, 0, true), "沒看過可以提供、沒有廣告就不提供")
 	check(not AR.can_offer_rewarded(100000, 1000, false) and AR.can_offer_rewarded(1000 + AR.REWARDED_GAP_MS, 1000, false), "看過後要隔 2 分鐘")
+	# 2026-11-29：前 2 關教學不提供看廣告；這次離開要播插頁廣告時結算畫面不提供看廣告（同一關之間只能擇一）
+	check(not AR.level_offer_ok(1, false) and not AR.level_offer_ok(2, false) and AR.level_offer_ok(3, false), "第 3 關起才提供看廣告")
+	check(not AR.level_offer_ok(12, true) and AR.level_offer_ok(12, false), "要播插頁廣告時不提供看廣告")
+	check(AR.ad_label("看廣告").begins_with("▶"), "看廣告按鈕有 ▶ 圖示")
 	const RL = preload("res://scripts/core/release.gd")
 	check(not RL.PORTAL and not RL.ADS and not RL.ATTEMPT_LIMIT and not RL.IN_LEVEL_ADS, "一般版沒有廣告、不限次數")
 	check(RL.first_language(true, "zh") == "en", "CrazyGames 版第一次啟動是英文")

@@ -375,7 +375,7 @@ func _show_no_attempts() -> void:
 		_overlay.queue_free()
 	_overlay = Ui.overlay(self, tr("今天的挑戰次數用完了"),
 		tr("每一關每天可以挑戰 %d 次，明天會恢復。\n也可以看廣告，多挑戰一次。") % SaveData.DAILY_ATTEMPTS,
-		Ui.ACCENT, [[tr("看廣告，再挑戰一次"), _on_attempt_ad, Ui.ACCENT], [tr("選關"), _to_menu]])
+		Ui.ACCENT, [["▶ " + tr("看廣告，再挑戰一次"), _on_attempt_ad, Ui.ACCENT], [tr("選關"), _to_menu]])
 
 
 func _on_attempt_ad() -> void:
@@ -1478,8 +1478,8 @@ func _check_end() -> void:
 			_report = SaveData.report_clear({"proto": proto, "stars": stars, "prev_stars": prev_stars, "items_used": _items_used, "series": String(level.get("picture", {}).get("series", ""))})
 			_ad_due = not is_push and not is_tower and not is_fest and AdRules.note_clear(SaveData.store, proto, level_no)
 			SaveData.save_data()
-			if _coins > 0 and AdManager.can_offer_rewarded():
-				btns.append([tr("看廣告，金幣 ×2"), _double_coins, Ui.PALETTE[2]])
+			if _coins > 0 and AdManager.can_offer_rewarded() and AdRules.level_offer_ok(level_no, _ad_due):
+				btns.append([AdRules.ad_label(tr("看廣告，金幣 ×2")), _double_coins, Ui.PANEL])  # 跟「重來／選關」同樣式，不搶眼
 			Leaderboard.submit(LB.TOTAL, SaveData.store.total_score())
 			if level_no < LevelLib.count(proto):
 				btns.append([tr("下一關"), _next, Ui.ACCENT])
@@ -1566,9 +1566,12 @@ func _check_end() -> void:
 		if board.lose_reason == "buffer":
 			why = tr("暫存區滿了，湊不出連續 3 個同色") if board.buffer_rule == "line" else tr("暫存區滿了，湊不出 3 個同色")
 		var btns := []
-		if board.lose_reason == "buffer" and board.capacity == ABoard.BUFFER_SIZE and not is_daily and (_item_ad_ok() or SaveData.item_count("slot") > 0):
+		if board.lose_reason == "buffer" and board.capacity == ABoard.BUFFER_SIZE and not is_daily and ((_item_ad_ok() and AdRules.level_offer_ok(level_no, false)) or SaveData.item_count("slot") > 0):
 			var ns := SaveData.item_count("slot")
-			btns.append([(tr("暫存區 +1 格（剩 %d）") % ns) if ns > 0 else tr("看廣告，暫存區 +1 格"), _on_slot_pressed, Ui.ACCENT])
+			if ns > 0:
+				btns.append([tr("暫存區 +1 格（剩 %d）") % ns, _on_slot_pressed, Ui.ACCENT])
+			else:
+				btns.append([AdRules.ad_label(tr("看廣告，暫存區 +1 格")), _on_slot_pressed, Ui.PANEL])  # 跟「重來」同樣式
 		if board.can_undo() and not is_daily and (Release.IN_LEVEL_ADS or SaveData.item_count("undo") > 0):
 			var n := SaveData.item_count("undo")
 			btns.append([(tr("⇦ 撤銷一步（剩 %d）") % n) if n > 0 else tr("⇦ 看廣告撤銷一步"), _on_undo_pressed, Ui.ACCENT if btns.is_empty() else Ui.PANEL])

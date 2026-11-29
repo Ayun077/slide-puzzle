@@ -39,6 +39,21 @@ static func can_offer_rewarded(now_ms: int, last_ms: int, unavailable: bool) -> 
 	return last_ms <= 0 or now_ms - last_ms >= REWARDED_GAP_MS
 
 
+## 關卡結算畫面（過關「金幣 ×2」、失敗「暫存區 +1」）能不能提供看廣告（2026-11-29，CrazyGames 廣告規定）：
+## - 前 REWARDED_FROM_LEVEL - 1 關是教學，新玩家先好好玩，不出現看廣告
+## - 同一個關卡之間不能「插頁廣告」和「看廣告按鈕」都出現：這次離開要播插頁廣告（midgame_due）就不提供
+const REWARDED_FROM_LEVEL := 3
+
+
+static func level_offer_ok(level_no: int, midgame_due: bool) -> bool:
+	return level_no >= REWARDED_FROM_LEVEL and not midgame_due
+
+
+## 看廣告按鈕的文字：前面加 ▶ 讓玩家一眼看出要看廣告（平台規定要有影片圖示之類的提示）
+static func ad_label(text: String) -> String:
+	return "▶ " + text
+
+
 const BONUS_KINDS := ["fish", "visitor", "expedition"]
 const FISH_BONUS := 3
 

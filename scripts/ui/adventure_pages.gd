@@ -307,7 +307,7 @@ func _node_button(node: Dictionary) -> Control:
 func _add_ad_run(parent: Control) -> void:
 	if not AdManager.can_offer_rewarded() or not Exp.can_ad_bonus(SaveData.store, today()):
 		return
-	var b := Ui.button(tr("看廣告，今天多出發一次"), Vector2(0, 80), Color("#cfe8f5"))
+	var b := Ui.button("▶ " + tr("看廣告，今天多出發一次"), Vector2(0, 80), Color("#cfe8f5"))
 	b.add_theme_font_size_override("font_size", 24)
 	b.pressed.connect(func() -> void:
 		if AdManager.is_busy():

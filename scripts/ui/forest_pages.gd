@@ -293,7 +293,7 @@ func _claim_visitor() -> void:
 func _visitor_ad_dialog(gold: int) -> void:
 	_close()
 	_dlg = Ui.overlay(m, tr("委託金幣 ×2"), tr("看一段廣告，再拿 %d 金幣？") % gold, Ui.ACCENT,
-		[[tr("看廣告"), _watch_visitor_ad, Ui.ACCENT], [tr("不用了"), _close]])
+		[["▶ " + tr("看廣告"), _watch_visitor_ad], [tr("不用了"), _close]])  # 兩個選項同樣式（CrazyGames 規定）
 
 
 func _watch_visitor_ad() -> void:
@@ -714,7 +714,7 @@ func _fish_ad_dialog() -> void:
 	var AR = load("res://scripts/core/ad_rules.gd")
 	_close()
 	_dlg = Ui.overlay(m, tr("今天的釣魚次數用完了"), tr("看一段廣告，今天多釣 %d 次？（每天一次）") % int(AR.FISH_BONUS), Ui.ACCENT,
-		[[tr("看廣告"), _watch_fish_ad, Ui.ACCENT], [tr("明天再來"), _close]])
+		[["▶ " + tr("看廣告"), _watch_fish_ad], [tr("明天再來"), _close]])  # 兩個選項同樣式（CrazyGames 規定）
 
 
 func _watch_fish_ad() -> void:
@@ -739,7 +739,7 @@ func _bait_dialog() -> void:
 	fb.pressed.connect(_cast_with.bind(""))
 	v.add_child(fb)
 	if AdManager.can_offer_rewarded() and Fishing.can_ad_bonus(SaveData.store, today()):
-		var ab := Ui.button(tr("看廣告，多釣 %d 次") % int(load("res://scripts/core/ad_rules.gd").FISH_BONUS), Vector2(480, 70), Color("#cfe8f5"))
+		var ab := Ui.button("▶ " + tr("看廣告，多釣 %d 次") % int(load("res://scripts/core/ad_rules.gd").FISH_BONUS), Vector2(480, 70), Color("#cfe8f5"))
 		ab.pressed.connect(_watch_fish_ad)
 		v.add_child(ab)
 	for b in Fishing.BAITS:
