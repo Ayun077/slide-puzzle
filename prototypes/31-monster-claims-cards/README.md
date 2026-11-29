@@ -82,7 +82,11 @@
   1. paper（Pixel Claims Morning Edition）：Let's change direction: the game now uses a pixel-art font and look, so the orchestral sound doesn't fit. Please create a new instrumental track for the newspaper screens in a warm chiptune style: soft square and pulse wave leads, triangle wave bass, gentle noise-channel percussion, a little bitcrushed music box, quirky and mischievous spooky-cute melody in a minor-to-major mood, cozy rather than aggressive, 96 BPM, about 90 seconds, no vocals, seamless loop with no intro and no fade-out, same energy at the start and end.
   2. desk（Pixel Approve or Deny）：Great. Now a second chiptune track with the same warm 8-bit palette for the main gameplay screen, where the player reads claim forms and stamps approve or deny. Calm, unobtrusive and lightly bouncy so players can concentrate on reading: mellow pulse wave melody, soft triangle bass, gentle arpeggios, light noise ticks like a rubber stamp, 88 BPM, minor key with a whimsical spooky-cute feel, about 2 minutes, no vocals, seamless loop with no intro or ending.
   3. tense（Pixel Heroes at the Gates）：Now the third chiptune track, same warm 8-bit palette, for the final week when the hero party is about to reach the castle gates. More urgent and comically tense: fast pulse wave ostinato, driving triangle bass, quick arpeggios, noise-channel snare rolls and a ticking clock pattern, 112 BPM, minor key, still playful and cute rather than scary, about 90 seconds, no vocals, seamless loop with no intro or ending.
-- 下載 MP3 後的處理：裁掉結尾淡出、頭尾交叉淡化讓循環接得上，轉成 128 kbps MP3（網頁各瀏覽器都能播）；做成 Godot 手機版時再另外轉 OGG。來源紀錄寫在這一節。
+- 來源紀錄（2026-11-29 下載，Flow Music 標示 allow_public_use）：
+  - `paper.mp3` ← Pixel Claims Morning Edition（clip 2c4d0353-78c5-40ea-922e-7075fd4af1af）
+  - `desk.mp3` ← Pixel Approve or Deny（clip b831f5a8-2e9b-42cb-b336-0f9c19499845）
+  - `tense.mp3` ← Pixel Heroes at the Gates（clip 426e27cc-d2f7-4ad3-a6c4-96df9a36f978）
+- 處理方式：從第 2 秒起取剛好整數小節（paper 40 小節 99.96 秒、desk 39 小節 106.62 秒、tense 41 小節 87.66 秒，循環點用節奏輪廓比對挑最像的位置），再把循環點後一小節交叉淡化回開頭，所以播完會無縫接回去；原檔結尾的淡出已裁掉。轉成 96 kbps MP3（每首約 1.1 MB）；做成 Godot 手機版時再另外轉 OGG。
 
 ## 多語言
 - 繁體中文、简体中文、English、日本語、한국어。開場報紙右下角可以切換（記在瀏覽器裡），網址加 `?lang=en` 等也可以直接指定；第一次開啟依瀏覽器語言決定。
