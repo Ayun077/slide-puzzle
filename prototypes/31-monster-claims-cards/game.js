@@ -1,19 +1,21 @@
-// 《魔物保險公司：理賠窗口》第二版（三週主線＋魔界大小事）
-// - 三條量表互相牽動：投保魔物決定每天的保費收入，勇者出動量決定每天多幾件突襲理賠。
-// - 每位魔物有自己的故事線，選擇會決定下一張卡；每局隨機抽出不同的故事線。
-// - 條款要「被鑽漏洞」才學得到，每週一挑一條啟用。
-// - 魔王每週給一個指令；第三週週五勇者打到魔王城，依你的經營結果進入不同結局，結局會收進圖鑑。
+// 《魔物保險公司：理賠窗口》第三版
+// - 三條量表：預算（歸零被開除）、投保魔物（決定保費收入）、勇者出動量（決定突襲理賠，滿 10 被打進公司）。
+// - 每天打烊：保費收入減掉營運成本（薪水），客戶太少會倒賠。
+// - 每局只抽一部分故事線（保險 9 條＋大小事 9 條），每週一有一則《魔界日報》新聞改變規則，每局隨機三個「本局委託」。
+// - 故事線的前一張卡會決定下一張；卡片上會寫出「前情」，讓玩家看見因果。
+// - 條款被鑽過漏洞才學得到；每週啟用一條要付出代價（條款變嚴，有魔物退保）。
+// - 第三週週五勇者打到魔王城，依量表、旗標與最後的選擇進入結局；結局用《魔界日報》頭版呈現，並給考績。
 (() => {
 const DATA = window.DESK_DATA;
 const EV = window.DESK_EVENTS || { WHO: {}, EVENTS: [], ENDINGS: {} };
 const { CLAUSES, RAIDS, DIRECTIVES } = DATA;
 const WHO = { ...DATA.WHO, ...EV.WHO };
-// 每天抽 1 條保險故事線＋1 條魔界大小事
 const ARCS = [...DATA.ARCS.map(a => ({ ...a, pool: 'claim' })), ...EV.EVENTS.map(a => ({ ...a, pool: 'event' }))];
 const { fired_g, fired_c, fired_t, ...restEndings } = DATA.ENDINGS;
 const ENDINGS = { fired_g, fired_c, fired_t, ...EV.ENDINGS, ...restEndings };
 const { makeRng } = window.ProtoAI;
 const $ = id => document.getElementById(id);
+const portrait = key => (window.DESK_PORTRAIT && WHO[key] && window.DESK_PORTRAIT(key, WHO[key].color)) || '';
 
 let audioCtx = null;
 function playTone(freq, dur = 0.1, type = 'triangle', vol = 0.08) {
@@ -31,26 +33,82 @@ function playTone(freq, dur = 0.1, type = 'triangle', vol = 0.08) {
 
 const DAY_NAMES = ['週一', '週二', '週三', '週四', '週五'];
 const WEEKS = 3;
-const START = { g: 6, c: 6, t: 3 };
+const START = { g: 10, c: 6, t: 2 };
 const SAVE_KEY = 'monsterDesk.endings';
+const ARCS_PER_RUN = { claim: 9, event: 9 };
+const METER_NAME = { g: '預算', c: '魔物', t: '勇者' };
 
-function income(c) { return c >= 8 ? 2 : c >= 4 ? 1 : 0; }
-function raidCount(t) { return t >= 8 ? 2 : t >= 5 ? 1 : 0; }
+// 不是魔物（員工、人類、魔王一家）的角色，不會出現在投保魔物欄
+const NOT_CLIENT = new Set(['hero', 'guild', 'union', 'mayor', 'tour', 'heroMom', 'isekai', 'bard', 'merchant', 'king', 'mom', 'imp', 'accountant', 'intern', 'chef', 'crow', 'cat', 'reporter']);
+const CLIENT_POOL = Object.keys(WHO).filter(k => !NOT_CLIENT.has(k) && k !== 'mimicUnion');
+
+// ---------- 每週一的《魔界日報》新聞：改變本週規則 ----------
+const WEEK_NEWS = [
+  { id: 'festival', kicker: '社會', head: '新手村舉辦勇者祭　冒險者傾巢而出', body: '本週勇者出動量 4 以上就會有突襲理賠（平常是 5）。', mod: { raidOffset: 1 } },
+  { id: 'boom', kicker: '財經', head: '魔界景氣回溫　魔物紛紛加買保險', body: '本週每天打烊保費收入 +1。', mod: { incomeBonus: 1 } },
+  { id: 'gold', kicker: '財經', head: '金價大漲　理賠成本跟著漲', body: '本週所有會花預算的選項，多花 1。', mod: { payExtra: 1 } },
+  { id: 'recruit', kicker: '冒險', head: '冒險者公會擴大招生　新血湧入', body: '本週一勇者出動量 +2。', mod: { mondayT: 2 } },
+  { id: 'audit', kicker: '社會', head: '魔物消費者保護會成立　駁回要小心', body: '本週會讓投保魔物減少的選項，多減 1。', mod: { denyExtra: 1 } },
+  { id: 'clean', kicker: '地方', head: '地城大掃除週　勇者找不到入口', body: '本週沒有突襲理賠，但清潔費讓每天營運成本 +1。', mod: { noRaids: true, upkeepExtra: 1 } },
+  { id: 'mood', kicker: '城內', head: '魔王心情大好　本週指令加碼', body: '本週魔王指令達成時，預算 +4（平常 +2）；沒達成扣 2。', mod: { directiveBonus: 2 } },
+  { id: 'cold', kicker: '天氣', head: '寒流來襲　勇者窩在被窩裡', body: '本週一勇者出動量 -2，但魔物也懶得出門投保：每天保費收入 -1。', mod: { mondayT: -2, incomeBonus: -1 } }
+];
+
+// ---------- 本局委託（每局隨機三個） ----------
+const GOALS = [
+  { id: 'rich', text: '第三週週五時，預算至少 7', check: s => s.m.g >= 7 },
+  { id: 'clients', text: '第三週週五時，投保魔物至少 9 位', check: s => s.m.c >= 9 },
+  { id: 'calm', text: '第三週週五時，勇者出動量不超過 3', check: s => s.m.t <= 3 },
+  { id: 'clauses', text: '學會至少 3 條條款', check: s => s.learned.size >= 3 },
+  { id: 'orders', text: '三週的魔王指令全部達成', check: s => s.directivesDone >= 3 },
+  { id: 'quiet', text: '整局的突襲理賠不超過 4 件', check: s => s.raidsSeen <= 4 },
+  { id: 'dragon', text: '讓惡龍成為魔王城的盟友', need: 'dragon', check: s => !!s.flags.dragonAlly },
+  { id: 'heroMom', text: '幫勇者的媽媽投保', need: 'heroMom', check: s => !!s.flags.momClient },
+  { id: 'isekai', text: '錄用轉生勇者', need: 'isekai', check: s => !!s.flags.isekaiHired },
+  { id: 'ghost', text: '讓幽靈小姐住進勇者的老家', need: 'ghost', check: s => !!s.flags.ghostSpy },
+  { id: 'retire', text: '幫魔王規劃退休金', need: 'retire', check: s => !!s.flags.kingRetire }
+];
 
 // ---------- 狀態 ----------
 let state = null;
+const mod = k => (state.news && state.news.mod[k]) || 0;
+
+function income() { return (state.m.c >= 7 ? 2 : state.m.c >= 3 ? 1 : 0) + mod('incomeBonus'); }
+function upkeep() { return 1 + mod('upkeepExtra'); }
+function raidCount() {
+  if (mod('noRaids')) return 0;
+  const t = state.m.t + mod('raidOffset');
+  return t >= 8 ? 2 : t >= 5 ? 1 : 0;
+}
+
+function pickRunArcs(rng) {
+  const take = (pool, must, n) => {
+    const list = ARCS.filter(a => a.pool === pool);
+    const first = rng.pick(list.filter(a => must.includes(a.id)));
+    const rest = rng.shuffle(list.filter(a => a !== first)).slice(0, n - 1);
+    return [first, ...rest];
+  };
+  return [...take('claim', ['mimic', 'slime'], ARCS_PER_RUN.claim), ...take('event', ['intern', 'cat'], ARCS_PER_RUN.event)];
+}
 
 function initGame() {
   const seed = new URLSearchParams(location.search).get('seed') || String(Date.now());
   const rng = makeRng(seed);
+  const runArcs = pickRunArcs(rng);
+  const ids = new Set(runArcs.map(a => a.id));
+  const goals = rng.shuffle(GOALS.filter(g => !g.need || ids.has(g.need))).slice(0, 3);
   state = {
     rng, m: { ...START }, flags: {}, learned: new Set(), active: null,
     week: 1, day: 0, queue: [], over: false, busy: false,
-    arcs: Object.fromEntries(ARCS.map(a => [a.id, { node: 'start', nextDay: 0, started: false, done: false }])),
-    raidBag: [], directive: null, usedDirectives: [], weekStart: { ...START }, learnedThisWeek: 0, lastWeekNote: ''
+    runArcs, goals, news: null, usedNews: [],
+    arcs: Object.fromEntries(runArcs.map(a => [a.id, { node: 'start', nextDay: 0, started: false, done: false, prev: null }])),
+    raidBag: [], raidsSeen: 0, directive: null, usedDirectives: [], directivesDone: 0,
+    weekStart: { ...START }, learnedThisWeek: 0, lastWeekNote: '', formNo: 0,
+    clients: rng.shuffle(CLIENT_POOL.filter(k => !['dragon', 'vampire', 'minotaur'].includes(k))).slice(0, START.c)
   };
   ['endModal', 'weekModal'].forEach(id => $(id).classList.add('hidden'));
   $('aftermath').innerHTML = '';
+  renderGoals();
   renderMeters();
   startWeek();
 }
@@ -62,19 +120,28 @@ function startWeek() {
   const pool = DIRECTIVES.filter(d => !state.usedDirectives.includes(d));
   state.directive = state.rng.pick(pool);
   state.usedDirectives.push(state.directive);
+  state.news = state.rng.pick(WEEK_NEWS.filter(n => !state.usedNews.includes(n.id)));
+  state.usedNews.push(state.news.id);
   state.weekStart = { ...state.m };
   state.learnedThisWeek = 0;
   state.active = null;
   state.day = 0;
   state.queue = [];
-  $('weekTitle').textContent = `第 ${state.week} 週・週一早上`;
+  const n = state.news;
+  $('wkDate').textContent = `魔王曆 第 ${state.week} 週・週一`;
+  $('wkKicker').textContent = n.kicker;
+  $('weekTitle').textContent = n.head;
   const story = state.week === WEEKS
-    ? '<b class="warn">勇者小隊已經逼近魔王城，本週五就會打到城門口。</b>'
-    : `勇者小隊離魔王城還有 ${WEEKS - state.week + 1} 週的路。`;
-  $('weekBody').innerHTML = `${state.lastWeekNote}<p>${story}</p>
-    <div class="directive"><b>魔王的指令：</b>${state.directive.text}<br><small>達成：預算 +2；沒達成：預算 -1</small></div>`;
+    ? '<p class="warn"><b>勇者小隊已經逼近魔王城，本週五就會打到城門口。</b></p>'
+    : `<p>勇者小隊離魔王城還有 ${WEEKS - state.week + 1} 週的路。</p>`;
+  const bonus = 2 + mod('directiveBonus');
+  const goals = state.week === 1
+    ? `<div class="np-box"><div class="np-box-title">本局委託</div>${state.goals.map(g => `<div>□ ${g.text}</div>`).join('')}</div>` : '';
+  $('weekBody').innerHTML = `<p class="np-lead">${n.body}</p>${state.lastWeekNote}${story}
+    <div class="np-box directive"><div class="np-box-title">魔王的指令</div>${state.directive.text}<br><small>達成：預算 +${bonus}；沒達成：預算 -${1 + mod('directiveBonus') / 2}</small></div>${goals}`;
   renderClausePicker();
   $('weekModal').classList.remove('hidden');
+  $('weekModal').scrollTop = 0;
   renderTop();
 }
 
@@ -84,9 +151,9 @@ function renderClausePicker() {
     box.innerHTML = '<p class="muted">還沒學到任何條款。被魔物鑽漏洞時，就會學到一條。</p>';
     return;
   }
-  box.innerHTML = '<p><b>本週要啟用哪一條條款？</b>（一次只能一條）</p>';
+  box.innerHTML = '<p><b>本週要啟用哪一條條款？</b><br><small>啟用的代價：條款變嚴，週一就有 1 位魔物退保。只有遇到對應的申請才派得上用場。</small></p>';
   const opts = [...state.learned].map(k => ({ k, name: CLAUSES[k].name, desc: CLAUSES[k].desc }));
-  opts.push({ k: null, name: '不啟用', desc: '' });
+  opts.push({ k: null, name: '不啟用', desc: '保戶不會因此退保。' });
   opts.forEach(o => {
     const b = document.createElement('button');
     b.className = `clause-btn${state.active === o.k ? ' on' : ''}`;
@@ -96,15 +163,23 @@ function renderClausePicker() {
   });
 }
 
+function beginWeek() {
+  const notes = [];
+  if (state.active) { changeMeters({ c: -1 }); notes.push(`啟用「${CLAUSES[state.active].name}」，有 1 位魔物嫌條款太嚴，退保了。`); }
+  if (mod('mondayT')) { changeMeters({ t: mod('mondayT') }); notes.push(`${state.news.head}：勇者出動量 ${mod('mondayT') > 0 ? '+' : ''}${mod('mondayT')}。`); }
+  $('aftermath').innerHTML = notes.map(t => `<span class="night">${t}</span>`).join('<br>');
+  if (checkLose()) return;
+  startDay();
+}
+
 function startDay() {
   const di = dayIndex();
   const q = [];
   // 每個池子各抽 1 條：優先接續進行中的，不夠再開新的；某個池子沒得抽就由另一個補
-  const ready = ARCS.filter(a => !state.arcs[a.id].done && state.arcs[a.id].nextDay <= di);
+  const ready = state.runArcs.filter(a => !state.arcs[a.id].done && state.arcs[a.id].nextDay <= di);
   const ordered = pool => {
     let list = ready.filter(a => a.pool === pool);
-    if (di === 0 && pool === 'claim') list = list.filter(a => a.id === 'mimic' || a.id === 'slime');
-    if (di === 0 && pool === 'event') list = list.filter(a => a.id === 'intern' || a.id === 'cat');
+    if (di === 0) list = list.filter(a => ['mimic', 'slime', 'intern', 'cat'].includes(a.id));
     const ongoing = state.rng.shuffle(list.filter(a => state.arcs[a.id].started));
     const fresh = state.rng.shuffle(list.filter(a => !state.arcs[a.id].started));
     return [...ongoing, ...fresh];
@@ -117,10 +192,10 @@ function startDay() {
   const spare = [...claims, ...events];
   while (picks.length < 2 && spare.length) picks.push(spare.shift());
   picks.forEach(a => q.push({ kind: 'arc', arc: a }));
-  // 突襲理賠
-  for (let i = 0; i < raidCount(state.m.t); i++) {
+  for (let i = 0; i < raidCount(); i++) {
     if (!state.raidBag.length) state.raidBag = state.rng.shuffle(RAIDS);
     q.splice(state.rng.int(0, q.length), 0, { kind: 'raid', card: state.raidBag.pop() });
+    state.raidsSeen += 1;
   }
   if (state.week === WEEKS && state.day === 4) q.push({ kind: 'finale' });
   state.queue = q;
@@ -129,27 +204,35 @@ function startDay() {
 }
 
 function endDay() {
-  const inc = income(state.m.c);
+  const inc = income();
+  const cost = upkeep();
+  const net = inc - cost;
+  if (net) changeMeters({ g: net });
   const name = DAY_NAMES[state.day];
-  if (inc) changeMeters({ g: inc });
-  const note = inc > 0 ? `保費收入 +${inc}` : '客戶太少，今天沒有保費收入';
-  toast(`${name}打烊：${note}`);
+  toast(`${name}打烊：保費收入 +${inc}，薪水和營運成本 -${cost}，今天${net >= 0 ? `淨賺 ${net}` : `倒賠 ${-net}`}。`);
   if (checkLose()) return;
   state.day += 1;
-  if (state.day >= 5) { setTimeout(endWeek, 900); return; }
-  setTimeout(startDay, 900);
+  if (state.day >= 5) { setTimeout(endWeek, 1100); return; }
+  setTimeout(startDay, 1100);
+}
+
+function judgeDirective() {
+  const ok = state.directive.check(state);
+  if (ok) state.directivesDone += 1;
+  const bonus = 2 + mod('directiveBonus');
+  const penalty = 1 + mod('directiveBonus') / 2;
+  changeMeters({ g: ok ? bonus : -penalty });
+  return ok
+    ? `<p class="good">上週的魔王指令達成了，預算 +${bonus}。</p>`
+    : `<p class="bad">上週的魔王指令沒達成。魔王扣了你的薪水，預算 -${penalty}。</p>`;
 }
 
 function endWeek() {
-  const ok = state.directive.check(state);
-  changeMeters({ g: ok ? 2 : -1 });
-  let note = ok
-    ? '<p class="good">上週的魔王指令達成了，預算 +2。</p>'
-    : '<p class="bad">上週的魔王指令沒達成。魔王扣了你的薪水，預算 -1。</p>';
+  let note = judgeDirective();
   if (checkLose()) return;
   if (state.week < WEEKS) {
-    changeMeters({ t: 3 });
-    note += '<p>勇者們升級了，出動量 +3。</p>';
+    changeMeters({ t: 2 });
+    note += '<p>勇者們升級了，出動量 +2。</p>';
     if (checkLose()) return;
   }
   state.lastWeekNote = note;
@@ -172,12 +255,25 @@ function cardOf(item) {
   return { ...node, whoKey: node.who || a.who };
 }
 
+// 套用條款與本週新聞後，這個選項實際的效果
 function effective(card, side) {
-  const opt = card[side];
+  let opt = card[side];
   if (side === 'right' && card.clause && card.clause.key === state.active) {
-    return { ...opt, ...card.clause, learn: null, viaClause: true, next: card.clause.next !== undefined ? card.clause.next : opt.next };
+    opt = { ...opt, ...card.clause, learn: null, viaClause: true, next: card.clause.next !== undefined ? card.clause.next : opt.next };
   }
-  return opt;
+  const fx = { ...(opt.fx || {}) };
+  if (fx.g < 0 && mod('payExtra')) fx.g -= mod('payExtra');
+  if (fx.c < 0 && mod('denyExtra')) fx.c -= mod('denyExtra');
+  return { ...opt, fx };
+}
+
+function fxText(fx) {
+  const parts = ['g', 'c', 't'].filter(k => fx[k]).map(k => {
+    const d = fx[k];
+    const bad = k === 't' ? d > 0 : d < 0;
+    return `<span class="${bad ? 'neg' : 'pos'}">${METER_NAME[k]} ${d > 0 ? '+' : '−'}${Math.abs(d)}</span>`;
+  });
+  return parts.length ? parts.join('') : '<span class="zero">數值不變</span>';
 }
 
 function showCard() {
@@ -186,18 +282,22 @@ function showCard() {
   if (!item) { endDay(); return; }
   const card = cardOf(item);
   const w = WHO[card.whoKey];
-  const svg = window.DESK_PORTRAIT && window.DESK_PORTRAIT(card.whoKey, w.color);
+  const svg = portrait(card.whoKey);
   if (svg) { $('cardAvatar').innerHTML = svg; $('cardAvatar').style.background = ''; }
   else { $('cardAvatar').textContent = w.glyph; $('cardAvatar').style.background = w.color; }
-  state.formNo = (state.formNo || 0) + 1;
+  state.formNo += 1;
   $('formNo').textContent = `No.${String(state.formNo).padStart(4, '0')}`;
   $('stamp').className = 'stamp';
   $('cardWho').textContent = w.name;
   $('cardText').textContent = card.text;
+  const prev = item.kind === 'arc' && state.arcs[item.arc.id].prev;
+  $('cardPrev').classList.toggle('hidden', !prev);
+  $('cardPrev').textContent = prev ? `前情　${prev.who}找上門時，你選了「${prev.label}」，所以才有了這件事。` : '';
   const left = effective(card, 'left');
   const right = effective(card, 'right');
-  $('leftBtn').textContent = `← ${left.label}`;
-  $('rightBtn').textContent = `${right.label} →`;
+  const finale = item.kind === 'finale';
+  $('leftBtn').innerHTML = `<span class="lbl">← ${left.label}</span>${finale ? '' : `<span class="fx">${fxText(left.fx)}</span>`}`;
+  $('rightBtn').innerHTML = `<span class="lbl">${right.label} →</span>${finale ? '' : `<span class="fx">${fxText(right.fx)}</span>`}`;
   $('clauseBadge').classList.toggle('hidden', !right.viaClause);
   $('clauseBadge').textContent = right.viaClause ? `本週條款適用：${CLAUSES[card.clause.key].name}` : '';
   const kind = item.kind === 'arc' ? item.arc.pool : item.kind;
@@ -211,7 +311,7 @@ function showCard() {
 }
 
 function choose(side) {
-  if (state.busy || state.over || !$('weekModal').classList.contains('hidden')) return;
+  if (state.busy || state.over || !$('weekModal').classList.contains('hidden') || !$('introModal').classList.contains('hidden')) return;
   const item = state.queue[0];
   if (!item) return;
   state.busy = true;
@@ -225,7 +325,7 @@ function choose(side) {
 
   if (item.kind === 'finale') { finale(side); return; }
 
-  changeMeters(opt.fx || {});
+  changeMeters(opt.fx, card.whoKey);
   if (opt.set) state.flags[opt.set] = true;
   let after = opt.after || '';
   if (opt.learn) {
@@ -240,10 +340,14 @@ function choose(side) {
   if (item.kind === 'arc') {
     const st = state.arcs[item.arc.id];
     st.started = true;
-    if (opt.next) { st.node = opt.next; st.nextDay = dayIndex() + 1; } else st.done = true;
+    st.prev = { who: WHO[card.whoKey].name, label: opt.label };
+    if (opt.next) {
+      st.node = opt.next; st.nextDay = dayIndex() + 1;
+      after += '<span class="cont">這件事還沒完……</span>';
+    } else st.done = true;
   }
   $('aftermath').innerHTML = after;
-  const down = Object.entries(opt.fx || {}).some(([k, d]) => (k === 't' ? d > 0 : d < 0));
+  const down = Object.entries(opt.fx).some(([k, d]) => (k === 't' ? d > 0 : d < 0));
   playTone(down ? 330 : 560, 0.12);
   state.queue.shift();
   if (checkLose()) return;
@@ -265,15 +369,37 @@ function stampCard(opt) {
   playTone(cls === '' ? 180 : 240, 0.08, 'square', 0.06);
 }
 
-// ---------- 量表 ----------
-function changeMeters(fx) {
+// ---------- 量表與投保魔物欄 ----------
+function changeMeters(fx, src = null) {
   const changed = {};
   Object.entries(fx).forEach(([k, d]) => {
     if (!d) return;
     state.m[k] = Math.max(0, Math.min(10, state.m[k] + d));
     changed[k] = d;
   });
+  syncClients(src, changed.c || 0);
   renderMeters(changed);
+}
+
+// 投保魔物欄：數量永遠等於量表；增加時優先放進這張卡的魔物，減少時優先移除這張卡的魔物
+function syncClients(src, d) {
+  const list = state.clients;
+  state.newClient = null;
+  if (d > 0 && src && CLIENT_POOL.includes(src) && !list.includes(src)) { list.push(src); state.newClient = src; }
+  if (d < 0 && src && list.includes(src)) list.splice(list.indexOf(src), 1);
+  while (list.length < state.m.c) {
+    const pool = CLIENT_POOL.filter(k => !list.includes(k));
+    const k = pool.length ? state.rng.pick(pool) : CLIENT_POOL[0];
+    list.push(k);
+    state.newClient = state.newClient || k;
+  }
+  while (list.length > state.m.c) list.splice(state.rng.int(0, list.length - 1), 1);
+}
+
+function renderClients() {
+  $('clients').innerHTML = state.clients.map(k =>
+    `<span class="client${k === state.newClient ? ' new' : ''}" title="${WHO[k].name}">${portrait(k)}</span>`).join('')
+    || '<span class="muted">沒有任何魔物投保</span>';
 }
 
 function renderMeters(changed = {}) {
@@ -286,11 +412,12 @@ function renderMeters(changed = {}) {
     const d = changed[k];
     if (d) meter.classList.add((k === 't' ? d < 0 : d > 0) ? 'flash-up' : 'flash-down');
   });
-  const inc = income(state.m.c);
-  $('e-g').textContent = '歸零就被開除';
-  $('e-c').textContent = inc >= 2 ? '每天保費 +2' : inc === 1 ? '每天保費 +1（8 位以上 +2）' : '每天保費 0（客戶太少，4 位以上才有收入）';
-  const rc = raidCount(state.m.t);
-  $('e-t').textContent = rc ? `每天多 ${rc} 件突襲理賠・滿 10 會打進公司` : '勇者很安分（5 以上開始突襲）';
+  const net = income() - upkeep();
+  $('e-g').textContent = `歸零被開除・照現在的保戶，每天打烊${net >= 0 ? `淨賺 ${net}` : `倒賠 ${-net}`}`;
+  $('e-c').textContent = `3 位以上收保費 1、7 位以上收 2；每天營運成本 ${upkeep()}`;
+  const rc = raidCount();
+  $('e-t').textContent = rc ? `每天多 ${rc} 件突襲理賠・滿 10 會打進公司` : '勇者還很安分・滿 10 會打進公司';
+  renderClients();
   setTimeout(() => document.querySelectorAll('.meter').forEach(m => m.classList.remove('flash-up', 'flash-down')), 700);
 }
 
@@ -301,10 +428,15 @@ function showHint(fx) {
   });
 }
 
+function renderGoals() {
+  $('goalsMini').innerHTML = `<b>本局委託</b>${state.goals.map(g => `<span>${g.text}</span>`).join('')}`;
+}
+
 function renderTop() {
   $('dayText').textContent = `第 ${state.week} 週・${DAY_NAMES[Math.min(state.day, 4)]}`;
-  $('directiveText').textContent = state.directive ? `魔王指令｜${state.directive.text}` : '';
-  $('activeClause').textContent = state.active ? `啟用條款｜${CLAUSES[state.active].name}` : '未啟用條款';
+  $('directiveText').textContent = state.directive ? `魔王指令：${state.directive.text}` : '';
+  $('newsMini').textContent = state.news ? `本週新聞：${state.news.body}` : '';
+  $('activeClause').textContent = state.active ? `啟用條款：${CLAUSES[state.active].name}` : '未啟用條款';
   $('leftToday').textContent = `今天還有 ${state.queue.length} 件`;
 }
 
@@ -325,6 +457,7 @@ function checkLose() {
 }
 
 function finale(side) {
+  judgeDirective();
   const { g, c, t } = state.m;
   let kind;
   if (state.flags.heroClient) kind = 'client';
@@ -336,7 +469,7 @@ function finale(side) {
   else kind = g >= 6 ? 'payout' : 'broke';
   state.over = true;
   playTone(700, 0.3);
-  setTimeout(() => ending(kind, '撐完了三週！'), 700);
+  setTimeout(() => ending(kind, '撐完了三週。'), 700);
 }
 
 function loadEndings() {
@@ -360,6 +493,11 @@ const NEWS = {
   retire: { kicker: '生活', head: '魔王退休開麵包店　勇者買了一條就回家', pic: 'king', cap: '魔王推薦招牌：黑麥可頌。' }
 };
 
+function grade(kind, stars) {
+  if (kind.startsWith('fired')) return '丁（被開除）';
+  return ['丙', '乙', '甲', '特優'][stars];
+}
+
 function ending(kind, sub) {
   const got = loadEndings();
   const isNew = !got.has(kind);
@@ -368,17 +506,21 @@ function ending(kind, sub) {
   const e = ENDINGS[kind];
   const n = NEWS[kind] || { kicker: '頭條', head: e.title, pic: 'king', cap: '' };
   state.endingKind = kind;
+  const done = state.goals.map(g => ({ g, ok: !kind.startsWith('fired') && g.check(state) }));
+  const stars = done.filter(d => d.ok).length;
+  state.grade = grade(kind, stars);
   $('npDate').textContent = `魔王曆 第 ${state.week} 週・${DAY_NAMES[Math.min(state.day, 4)]}`;
   $('npKicker').textContent = n.kicker;
   $('endTitle').textContent = n.head;
-  const w = WHO[n.pic];
-  $('npPhoto').innerHTML = (window.DESK_PORTRAIT && window.DESK_PORTRAIT(n.pic, w.color)) || '';
+  $('npPhoto').innerHTML = portrait(n.pic);
   $('npCaption').textContent = n.cap;
   $('endDesc').textContent = e.desc;
   const { g, c, t } = state.m;
   $('npStats').innerHTML = `<div>${sub}</div>
-    <div>金庫預算　<b>${g}</b></div><div>投保魔物　<b>${c}</b></div><div>勇者出動量　<b>${t}</b></div>
-    <div>學到條款　<b>${state.learned.size} / ${Object.keys(CLAUSES).length}</b></div><div>經手申請書　<b>${state.formNo || 0}</b> 份</div>`;
+    <div>金庫預算　<b>${g}</b>・投保魔物　<b>${c}</b>・勇者出動量　<b>${t}</b></div>
+    <div>學到條款　<b>${state.learned.size} / ${Object.keys(CLAUSES).length}</b>・經手申請書　<b>${state.formNo}</b> 份</div>
+    <div class="np-goals">${done.map(d => `<div>${d.ok ? '■' : '□'} ${d.g.text}</div>`).join('')}</div>
+    <div class="np-grade">年度考績　<b>${state.grade}</b></div>`;
   $('npNew').classList.toggle('hidden', !isNew);
   renderGallery(got, kind);
   $('endModal').classList.remove('hidden');
@@ -394,7 +536,14 @@ function renderGallery(got = loadEndings(), current = null) {
   }).join('');
 }
 
-// ---------- 事件 ----------
+// ---------- 開場 ----------
+function renderIntro() {
+  $('introPhoto').innerHTML = portrait('king');
+  $('introGoals').innerHTML = state.goals.map(g => `<div>□ ${g.text}</div>`).join('');
+  $('introGallery').textContent = `剪報簿：已剪下 ${loadEndings().size} / ${Object.keys(ENDINGS).length} 則`;
+}
+
+// ---------- 輸入 ----------
 $('leftBtn').addEventListener('click', () => choose('left'));
 $('rightBtn').addEventListener('click', () => choose('right'));
 ['left', 'right'].forEach(side => {
@@ -408,7 +557,6 @@ $('rightBtn').addEventListener('click', () => choose('right'));
   btn.addEventListener('mouseleave', () => { showHint(null); if (!state.busy) $('card').className = 'card'; });
 });
 document.addEventListener('keydown', e => {
-  if (!$('introModal').classList.contains('hidden')) return;
   if (e.key === 'ArrowLeft') choose('left');
   if (e.key === 'ArrowRight') choose('right');
 });
@@ -416,11 +564,10 @@ $('introBtn').addEventListener('click', () => $('introModal').classList.add('hid
 $('weekGoBtn').addEventListener('click', () => {
   $('weekModal').classList.add('hidden');
   $('aftermath').innerHTML = '';
-  startDay();
+  beginWeek();
 });
 $('againBtn').addEventListener('click', initGame);
 renderGallery();
-$('introGallery').textContent = `人事檔案：剪報 ${loadEndings().size} / ${Object.keys(ENDINGS).length} 則`;
 
 if (new URLSearchParams(location.search).has('debug')) {
   window.__desk = {
@@ -431,4 +578,5 @@ if (new URLSearchParams(location.search).has('debug')) {
 }
 
 initGame();
+renderIntro();
 })();

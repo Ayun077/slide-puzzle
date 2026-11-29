@@ -31,38 +31,57 @@ body::after {
 .hidden { display: none !important; }
 .app { max-width: 560px; margin: 0 auto; padding: 12px 14px 20px; }
 
-/* ---------- 頂部 ---------- */
-.topbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
-.topbar h1 {
-  flex: 1; font-size: 22px; font-weight: 700; letter-spacing: 2px; text-align: center;
-  color: #ffe7b0; text-shadow: 0 2px 0 #5a2e10, 0 4px 14px rgba(0,0,0,.6);
+/* ---------- 上方：營業日報（和報紙同一種紙） ---------- */
+.board {
+  position: relative; color: #1e1a16; margin-bottom: 14px; padding: 10px 14px 12px; border-radius: 3px;
+  background:
+    radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(120,95,50,.2)),
+    linear-gradient(#f1ead8, #e6dcc2);
+  box-shadow: 0 12px 30px rgba(0,0,0,.45);
 }
-.topbar h1 span { font-size: 12px; color: var(--gold); margin-left: 6px; opacity: .85; }
-.back-link { color: var(--muted); text-decoration: none; font-size: 13px; padding: 6px 12px; border-radius: 999px; background: rgba(20,12,28,.55); backdrop-filter: blur(4px); }
-.back-link:hover { background: rgba(255,255,255,.12); }
-.day { background: linear-gradient(#ffe2a0, #f2b84b); color: var(--ink); border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 900; box-shadow: var(--soft-sm); }
+.board::before, .board::after {
+  content: ""; position: absolute; top: -6px; width: 46px; height: 16px; background: rgba(240,225,190,.75);
+  box-shadow: 0 1px 2px rgba(0,0,0,.2);
+}
+.board::before { left: 18px; transform: rotate(-6deg); }
+.board::after { right: 18px; transform: rotate(5deg); }
+.board-mast { display: flex; align-items: center; gap: 10px; padding-bottom: 6px; border-bottom: 3px double #1e1a16; }
+.board-mast h1 { flex: 1; text-align: center; font-family: "Noto Serif TC", serif; font-weight: 900; font-size: 22px; letter-spacing: 4px; }
+.board-mast h1 span { display: block; font-family: inherit; font-size: 11px; letter-spacing: 3px; font-weight: 700; color: #5a5040; }
+.back-link { color: #5a5040; text-decoration: none; font-size: 12.5px; border-bottom: 1px solid #5a5040; }
+.day { font-family: "Noto Serif TC", serif; font-weight: 900; font-size: 13px; color: #f1ead8; background: #1e1a16; padding: 3px 8px; }
+.board-notes { display: grid; gap: 2px; padding: 6px 0; border-bottom: 1px solid #1e1a16; font-size: 13px; line-height: 1.5; }
+.board-notes div:empty { display: none; }
+#directiveText { font-weight: 700; color: #4a1f58; }
+#newsMini { color: #8a2a1c; }
+#activeClause { color: #2f5a94; }
 
-.status-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; font-size: 12px; }
-.directive-mini, .clause-mini { background: rgba(20,12,28,.6); backdrop-filter: blur(4px); color: #f3e9ff; border-radius: 999px; padding: 5px 12px; font-weight: 700; box-shadow: var(--soft-sm); }
-.clause-mini { color: #cfe4ff; }
-.directive-mini:empty { display: none; }
-
-/* ---------- 量表 ---------- */
-.meters { display: grid; gap: 8px; margin-bottom: 14px; padding: 12px 14px; background: rgba(20,12,28,.62); backdrop-filter: blur(6px); border-radius: 18px; box-shadow: var(--soft), inset 0 1px 0 rgba(255,255,255,.08); }
-.meter { display: grid; grid-template-columns: 24px 120px 1fr 16px; align-items: center; gap: 8px; font-size: 13px; }
-.meter .icon { width: 26px; height: 26px; display: grid; place-items: center; font-size: 15px; border-radius: 50%; background: rgba(255,255,255,.1); }
-.meter .name b { color: var(--gold); font-size: 15px; }
-.meter .bar { height: 10px; border-radius: 999px; overflow: hidden; background: rgba(0,0,0,.35); }
-.meter .bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #f2b84b, #ffd98a); transition: width .35s, background .35s; }
-.meter.threat .bar i { background: linear-gradient(90deg, #d0493d, #ff8a7a); }
-.meter .hint { width: 14px; height: 14px; border-radius: 50%; display: inline-block; background: transparent; transition: all .15s; }
-.meter .hint.small { width: 8px; height: 8px; background: var(--muted); }
-.meter .hint.big { width: 14px; height: 14px; background: var(--text); box-shadow: 0 0 8px #fff; }
-.meter .effect { grid-column: 2 / 5; font-size: 11.5px; color: var(--muted); margin-top: -3px; }
-.meter.flash-up .bar i { background: linear-gradient(90deg, #3f9a5e, #9ff0b8) !important; }
-.meter.flash-down .bar i { background: linear-gradient(90deg, #ff3b30, #ff8a7a) !important; }
+.meters { display: grid; gap: 4px; padding: 8px 0 4px; }
+.meter { display: grid; grid-template-columns: 26px 118px 1fr 14px; align-items: center; gap: 8px; font-size: 14px; }
+.meter .icon { width: 26px; height: 26px; display: grid; place-items: center; }
+.meter .icon svg { width: 24px; height: 24px; }
+.meter .name { font-weight: 700; }
+.meter .name b { font-family: "Noto Serif TC", serif; font-weight: 900; font-size: 18px; color: #1e1a16; }
+.meter .bar { height: 10px; border-radius: 0; overflow: hidden; background: repeating-linear-gradient(90deg, rgba(30,26,22,.12) 0 calc(10% - 1px), rgba(30,26,22,.25) calc(10% - 1px) 10%); }
+.meter .bar i { display: block; height: 100%; background: #c98a2a; transition: width .35s, background .35s; }
+.meter.threat .bar i { background: #a5221c; }
+.meter .hint { width: 12px; height: 12px; border-radius: 50%; display: inline-block; transition: all .15s; }
+.meter .hint.small { width: 8px; height: 8px; background: #8a7a66; }
+.meter .hint.big { width: 12px; height: 12px; background: #1e1a16; }
+.meter .effect { grid-column: 2 / 5; font-size: 11.5px; color: #5a5040; margin-top: -3px; }
+.meter.flash-up .bar i { background: #3f9a5e !important; }
+.meter.flash-down .bar i { background: #ff3b30 !important; }
 .meter.flash-up, .meter.flash-down { animation: bump .35s; }
-@keyframes bump { 40% { transform: scale(1.03); } }
+@keyframes bump { 40% { transform: scale(1.02); } }
+
+.clients { display: flex; flex-wrap: wrap; gap: 3px; padding: 2px 0 6px 34px; min-height: 36px; }
+.client { width: 32px; height: 32px; border-radius: 50%; background: #fbf5e8; box-shadow: 0 1px 3px rgba(0,0,0,.25); overflow: hidden; }
+.client svg { width: 100%; height: 100%; display: block; }
+.client.new { animation: pop .5s cubic-bezier(.3,1.8,.5,1); }
+@keyframes pop { from { transform: scale(0); } }
+.goals-mini { display: flex; flex-wrap: wrap; gap: 4px 10px; padding-top: 6px; border-top: 1px solid #1e1a16; font-size: 12px; color: #4a4030; }
+.goals-mini b { font-family: "Noto Serif TC", serif; color: #1e1a16; }
+.goals-mini span::before { content: "□ "; }
 
 /* ---------- 辦公桌與理賠申請書 ---------- */
 .stage {
@@ -187,47 +206,41 @@ body::after {
 .meter .icon svg { width: 20px; height: 20px; }
 .warn { color: #b03a2e; }
 
-/* ---------- 開場：錄取通知書 ---------- */
+/* ---------- 開場與週一：報紙彈窗 ---------- */
 #introModal { z-index: 60; }
-.letter {
-  position: relative; width: 100%; max-width: 500px; max-height: 94vh; overflow: auto; color: var(--ink);
-  padding: 26px 28px 22px; font-size: 15px; line-height: 1.8; border-radius: 4px;
-  background:
-    radial-gradient(ellipse at 50% 30%, transparent 50%, rgba(150,100,40,.18)),
-    linear-gradient(#fbf3df, #f0e2c2);
-  box-shadow: 0 24px 60px rgba(0,0,0,.55);
-  transform: rotate(-.6deg);
-  animation: letterIn .5s ease-out;
-}
-@keyframes letterIn { from { transform: translateY(40px) rotate(-3deg); opacity: 0; } }
-.letter p { margin-bottom: 10px; }
-.letter-head { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 2px solid rgba(106,46,122,.35); }
-.crest { width: 54px; height: 54px; flex: none; }
-.letter-org { font-family: "Noto Serif TC", serif; font-weight: 900; font-size: 18px; color: #4a1f58; letter-spacing: 1px; }
-.letter-sub { font-size: 13px; color: #8a6a4a; letter-spacing: 3px; }
-.letter-to { font-weight: 700; }
-.letter-rules-title { font-family: "Noto Serif TC", serif; font-weight: 900; margin: 14px 0 6px !important; color: #4a1f58; }
-.letter-rules { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
-.letter-rules li { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; font-size: 14px; line-height: 1.65; }
-.letter-rules svg { width: 30px; height: 30px; }
-.letter-rules b { color: #4a1f58; }
-.letter-sign { display: flex; justify-content: flex-end; align-items: center; gap: 14px; margin: 6px 0 14px; }
-.sign-title { font-size: 12px; color: #8a6a4a; text-align: right; }
-.sign-name { font-size: 30px; font-weight: 700; transform: rotate(-4deg); color: #2b1a3a; }
-.wax {
-  width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; flex: none;
-  font-family: "Noto Serif TC", serif; font-weight: 900; font-size: 24px; color: #ffd0c8;
-  background: radial-gradient(circle at 35% 30%, #e25a50, #a5221c 70%);
-  box-shadow: 0 3px 6px rgba(80,10,5,.45), inset 0 -3px 6px rgba(0,0,0,.25);
-  transform: rotate(12deg);
-}
-.letter-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.paper-modal { place-items: start center; overflow: auto; padding: 24px 12px; }
+.np-lead { font-weight: 700; color: #8a2a1c; }
+.np-columns { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #1e1a16; }
+.np-col-title { font-family: "Noto Serif TC", serif; font-weight: 900; font-size: 16px; border-bottom: 1px solid #1e1a16; margin-bottom: 6px; }
+.np-rules { list-style: none; padding: 0; margin: 0; display: grid; gap: 7px; }
+.np-rules li { display: grid; grid-template-columns: 24px 1fr; gap: 8px; font-size: 13.5px; line-height: 1.6; }
+.np-rules svg { width: 24px; height: 24px; filter: grayscale(.2); }
+.np-small { font-size: 12.5px; color: #4a4030; line-height: 1.6; margin-top: 8px; }
+.np-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; padding-top: 10px; border-top: 3px double #1e1a16; }
+.newspaper .directive { margin: 10px 0; background: #f6eedb; border: 2px solid #1e1a16; border-radius: 0; box-shadow: 3px 3px 0 rgba(30,26,22,.18); }
+.newspaper .clause-picker { margin-top: 10px; font-size: 14px; }
+.newspaper .clause-btn { background: rgba(255,255,255,.55); border-radius: 0; box-shadow: none; border: 1px solid #1e1a16; }
+.newspaper .clause-btn.on { background: #1e1a16; color: #f1ead8; }
+.newspaper .clause-btn.on span { color: #d8ccb0; }
+.newspaper .muted { color: #6a5a48; }
+.newspaper .good { color: #2f7a46; font-weight: 700; }
+.newspaper .bad, .newspaper .warn { color: #a5221c; }
+.np-goals { margin-top: 6px; padding-top: 4px; border-top: 1px dashed #1e1a16; }
+.np-grade { margin-top: 6px; font-family: "Noto Serif TC", serif; font-weight: 900; font-size: 16px; }
+.np-grade b { color: #a5221c; font-size: 20px; }
+.newspaper .btn { border-radius: 0; background: #1e1a16; color: #f1ead8; box-shadow: none; font-family: "Noto Serif TC", serif; }
+.newspaper .btn.primary { background: #a5221c; }
 
-/* ---------- 週一公文 ---------- */
-.memo { position: relative; }
-.memo-head { display: inline-block; font-size: 12px; letter-spacing: 3px; color: #8a6a4a; margin-bottom: 4px; }
-.memo h2 { font-family: "Noto Serif TC", serif; font-weight: 900; }
-.directive { border-left: 5px solid #6a2e7a; background: #f1e4f6; }
+/* ---------- 申請書上的前情與選項數值 ---------- */
+.prev { font-size: 13px; line-height: 1.6; text-align: left; color: #7a5a3a; background: rgba(160,120,70,.12); padding: 5px 10px; margin: 0 0 8px; border-left: 3px solid #b0623a; }
+.choice { display: grid; gap: 4px; }
+.choice .lbl { display: block; }
+.choice .fx { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; font-size: 12px; font-weight: 700; }
+.choice .fx span { padding: 1px 7px; border-radius: 999px; background: rgba(0,0,0,.22); }
+.choice .fx .neg { background: rgba(60,0,0,.35); }
+.choice .fx .pos { background: rgba(255,255,255,.28); }
+.choice .fx .zero { background: transparent; opacity: .8; }
+.aftermath .cont { display: block; margin-top: 4px; color: #f2b84b; font-size: 13px; }
 
 /* ---------- 結局：魔界日報 ---------- */
 #endModal { place-items: start center; overflow: auto; padding: 24px 12px; }
@@ -257,7 +270,7 @@ body::after {
 .np-photo svg { width: 100%; height: 100%; display: block; }
 .np-photo figcaption { font-size: 12px; line-height: 1.5; color: #4a4030; margin-top: 4px; }
 .np-text p { font-size: 15px; line-height: 1.8; text-align: justify; margin-bottom: 10px; }
-.np-text p::first-letter { font-family: "Noto Serif TC", serif; font-weight: 900; font-size: 30px; float: left; line-height: 1; margin: 2px 4px 0 0; }
+.np-text p:first-child::first-letter { font-family: "Noto Serif TC", serif; font-weight: 900; font-size: 30px; float: left; line-height: 1; margin: 2px 4px 0 0; }
 .np-box { border: 1px solid #1e1a16; padding: 6px 10px; font-size: 13px; line-height: 1.7; }
 .np-box-title { font-family: "Noto Serif TC", serif; font-weight: 900; border-bottom: 1px solid #1e1a16; margin-bottom: 4px; }
 .np-box b { font-family: "Noto Serif TC", serif; }
@@ -284,14 +297,15 @@ body::after {
 .scrapbook .modal-actions { margin-top: 14px; }
 
 @media (max-width: 420px) {
-  .letter { padding: 20px 18px; }
+  .np-columns { grid-template-columns: 1fr; }
+  .board-mast h1 { font-size: 18px; letter-spacing: 2px; }
   .np-title { font-size: 36px; letter-spacing: 8px; }
   .np-headline { font-size: 22px; }
   .np-body { grid-template-columns: 1fr; }
   .np-photo > div { max-width: 200px; margin: 0 auto; }
   .scrapbook .gallery { grid-template-columns: 1fr 1fr; }
-  .topbar h1 { order: -1; flex-basis: 100%; font-size: 17px; white-space: nowrap; }
-  .topbar .back-link { flex: 0 0 auto; margin-right: auto; }
-  .meter { grid-template-columns: 22px 104px 1fr 14px; font-size: 12px; }
+  .meter { grid-template-columns: 24px 100px 1fr 12px; font-size: 13px; }
+  .clients { padding-left: 0; }
+  .client { width: 28px; height: 28px; }
   .text { font-size: 15px; }
 }

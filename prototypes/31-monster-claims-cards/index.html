@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- 報紙標題：思源宋體 Noto Serif TC（SIL Open Font License 1.1，可商用） -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@700;900&display=swap" />
-  <link rel="stylesheet" href="./style.css?v=8" />
+  <link rel="stylesheet" href="./style.css?v=12" />
 </head>
 <body>
   <!-- 介面小圖示：原創向量圖 -->
@@ -21,88 +21,110 @@
     <symbol id="i-horn" viewBox="0 0 32 32"><circle cx="16" cy="19" r="10" fill="#9b6fd6"/><path d="M8 14 Q3 8 5 3 Q9 9 13 11 Z M24 14 Q29 8 27 3 Q23 9 19 11 Z" fill="#3a2f4a"/><path d="M11 18 l3 1.5 M21 18 l-3 1.5" stroke="#2b2118" stroke-width="2" stroke-linecap="round"/><path d="M12 24 q4 3 8 0" stroke="#2b2118" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol>
   </svg>
   <div class="app">
-    <header class="topbar">
-      <a href="../index.html" class="back-link">← 返回大廳</a>
-      <h1>《魔物保險公司》<span>理賠窗口</span></h1>
-      <div class="day" id="dayText">第 1 週・週一</div>
+    <!-- 上方：營業日報（和結局的報紙同一種紙） -->
+    <header class="board">
+      <div class="board-mast">
+        <a href="../index.html" class="back-link">← 返回大廳</a>
+        <h1>魔物保險公司<span>理賠窗口・營業日報</span></h1>
+        <div class="day" id="dayText">第 1 週・週一</div>
+      </div>
+      <div class="board-notes">
+        <div id="directiveText"></div>
+        <div id="newsMini"></div>
+        <div id="activeClause"></div>
+      </div>
+      <div class="meters">
+        <div class="meter"><span class="icon"><svg><use href="#i-gold"/></svg></span><span class="name">預算 <b id="v-g">6</b></span><div class="bar"><i id="m-g"></i></div><b class="hint" id="h-g"></b><small class="effect" id="e-g"></small></div>
+        <div class="meter"><span class="icon"><svg><use href="#i-monster"/></svg></span><span class="name">投保魔物 <b id="v-c">6</b></span><div class="bar"><i id="m-c"></i></div><b class="hint" id="h-c"></b><small class="effect" id="e-c"></small></div>
+        <div class="clients" id="clients"></div>
+        <div class="meter threat"><span class="icon"><svg><use href="#i-hero"/></svg></span><span class="name">勇者出動量 <b id="v-t">3</b></span><div class="bar"><i id="m-t"></i></div><b class="hint" id="h-t"></b><small class="effect" id="e-t"></small></div>
+      </div>
+      <div class="goals-mini" id="goalsMini"></div>
     </header>
-
-    <div class="status-row">
-      <span id="directiveText" class="directive-mini"></span>
-      <span id="activeClause" class="clause-mini"></span>
-    </div>
-
-    <div class="meters">
-      <div class="meter"><span class="icon"><svg><use href="#i-gold"/></svg></span><span class="name">預算 <b id="v-g">6</b></span><div class="bar"><i id="m-g"></i></div><b class="hint" id="h-g"></b><small class="effect" id="e-g"></small></div>
-      <div class="meter"><span class="icon"><svg><use href="#i-monster"/></svg></span><span class="name">投保魔物 <b id="v-c">6</b></span><div class="bar"><i id="m-c"></i></div><b class="hint" id="h-c"></b><small class="effect" id="e-c"></small></div>
-      <div class="meter threat"><span class="icon"><svg><use href="#i-hero"/></svg></span><span class="name">勇者出動量 <b id="v-t">3</b></span><div class="bar"><i id="m-t"></i></div><b class="hint" id="h-t"></b><small class="effect" id="e-t"></small></div>
-    </div>
 
     <main class="stage">
       <div class="card" id="card">
         <div class="form-head"><span>魔物保險公司・理賠申請書</span><span class="no" id="formNo">No.0001</span></div>
         <div class="kind-tag" id="kindTag"></div>
-        <div class="avatar" id="cardAvatar">箱</div>
+        <div class="avatar" id="cardAvatar"></div>
         <div class="who" id="cardWho">-</div>
+        <p class="prev hidden" id="cardPrev"></p>
         <p class="text" id="cardText">-</p>
         <div class="clause-badge hidden" id="clauseBadge"></div>
         <div class="stamp" id="stamp"></div>
       </div>
       <div class="choices">
-        <button class="choice left" id="leftBtn">← -</button>
-        <button class="choice right" id="rightBtn">- →</button>
+        <button class="choice left" id="leftBtn">←</button>
+        <button class="choice right" id="rightBtn">→</button>
       </div>
       <p class="aftermath" id="aftermath"></p>
-      <p class="keys"><span id="leftToday"></span>　・　鍵盤 ← → 也可以選；滑鼠移到選項上，會顯示哪些量表會變動。</p>
+      <p class="keys"><span id="leftToday"></span>　・　鍵盤 ← → 也可以選</p>
     </main>
   </div>
 
-  <!-- 開場：魔王寄來的錄取通知書 -->
-  <div id="introModal" class="modal intro">
-    <div class="letter">
-      <div class="letter-head">
-        <svg class="crest" viewBox="0 0 60 60" aria-hidden="true"><path d="M14 10 H46 V30 Q46 46 30 54 Q14 46 14 30 Z" fill="#6a2e7a"/><path d="M20 22 Q14 14 16 6 Q22 14 26 16 Z M40 22 Q46 14 44 6 Q38 14 34 16 Z" fill="#f2b84b"/><text x="30" y="40" text-anchor="middle" font-size="16" font-weight="900" fill="#f2b84b" font-family="Noto Serif TC, serif">保</text></svg>
-        <div>
-          <div class="letter-org">魔王城魔物保險股份有限公司</div>
-          <div class="letter-sub">人事部・錄取通知</div>
+  <!-- 開場：《魔界日報》徵才頭版 -->
+  <div id="introModal" class="modal paper-modal">
+    <div class="paper-wrap">
+      <article class="newspaper">
+        <header class="np-mast">
+          <div class="np-meta"><span>第 663 期</span><span>魔王曆 第 1 週・週日</span><span>每份 1 G</span></div>
+          <div class="np-title">魔界日報</div>
+          <div class="np-slogan">魔物看的報紙・勇者不准看</div>
+        </header>
+        <div class="np-kicker">徵才</div>
+        <h2 class="np-headline">魔王城保險公司急徵理賠專員　應徵者只有一位</h2>
+        <div class="np-body">
+          <figure class="np-photo"><div id="introPhoto"></div><figcaption>魔王：「明天開始上班。」</figcaption></figure>
+          <div class="np-text">
+            <p>【本報訊】魔王城魔物保險公司昨日宣布，錄取唯一一位應徵者擔任一樓理賠窗口專員。魔物、勇者，偶爾還有魔王本人，會輪流把申請書推到新專員面前，專員只要決定准還是不准。</p>
+            <p>據了解，勇者小隊正朝魔王城前進，預計<b>三週後的週五</b>抵達城門口。</p>
+          </div>
         </div>
-      </div>
-      <p class="letter-to">致 新任理賠專員：</p>
-      <p>恭喜你通過本公司面試（應徵的只有你一位）。明天起，請到一樓理賠窗口報到。魔物、勇者，偶爾還有我本人，會輪流把申請書推到你面前，你只要決定<b>准</b>還是<b>不准</b>。</p>
-      <p class="letter-rules-title">窗口工作守則</p>
-      <ol class="letter-rules">
-        <li><svg><use href="#i-gold"/></svg><span><b>預算</b>　理賠要花錢。金庫見底，你就去當寶箱怪。</span></li>
-        <li><svg><use href="#i-monster"/></svg><span><b>投保魔物</b>　每天打烊收保費（4～7 位收 1、8 位以上收 2、3 位以下沒得收）。駁回太多，魔物就退保。</span></li>
-        <li><svg><use href="#i-hero"/></svg><span><b>勇者出動量</b>　得罪冒險者公會，勇者會更常出門，窗口就多了「突襲理賠」。滿 10，他們會打進公司。勇者每週也會自己變強。</span></li>
-        <li><svg><use href="#i-book"/></svg><span><b>條款</b>　我們的保單沒有寫清楚。被魔物鑽過漏洞，你才會學到對應的條款，每週一挑一條啟用。</span></li>
-      </ol>
-      <p>另外，勇者小隊正朝本城前進，<b>三週後的週五</b>會打到城門口。到時候就看你了。</p>
-      <div class="letter-sign">
-        <div>
-          <div class="sign-title">魔王城城主</div>
-          <div class="sign-name">魔王</div>
+        <div class="np-columns">
+          <div class="np-col">
+            <div class="np-col-title">窗口工作守則</div>
+            <ul class="np-rules">
+              <li><svg><use href="#i-gold"/></svg><span><b>預算</b>　理賠要花錢。每天打烊會收保費，也要付薪水和營運成本。金庫見底就被開除。</span></li>
+              <li><svg><use href="#i-monster"/></svg><span><b>投保魔物</b>　3 位以上每天收保費 1、7 位以上收 2；營運成本每天 1。駁回太多，魔物就退保。</span></li>
+              <li><svg><use href="#i-hero"/></svg><span><b>勇者出動量</b>　5 以上每天多 1 件突襲理賠、8 以上多 2 件；滿 10 勇者打進公司。勇者每週會自己變強。</span></li>
+              <li><svg><use href="#i-book"/></svg><span><b>條款</b>　被魔物鑽過漏洞才學得到。每週一可以啟用一條，但條款變嚴會有魔物退保。</span></li>
+            </ul>
+          </div>
+          <div class="np-col">
+            <div class="np-box">
+              <div class="np-box-title">本局委託</div>
+              <div id="introGoals"></div>
+            </div>
+            <p class="np-small">每週一的報紙會有一則新聞，改變那一週的規則。每張申請書上都會寫出這個選擇對三條量表的影響。</p>
+          </div>
         </div>
-        <div class="wax">魔</div>
-      </div>
-      <div class="letter-foot">
-        <span class="muted" id="introGallery"></span>
-        <button id="introBtn" class="btn primary">簽名報到</button>
-      </div>
+        <div class="np-foot">
+          <span class="muted" id="introGallery"></span>
+          <button id="introBtn" class="btn primary">到職報到</button>
+        </div>
+      </article>
     </div>
   </div>
 
-  <div id="weekModal" class="modal hidden">
-    <div class="modal-card memo">
-      <div class="memo-head">週一早會・公文</div>
-      <h2 id="weekTitle">第 1 週</h2>
-      <div id="weekBody"></div>
-      <div id="clausePicker" class="clause-picker"></div>
-      <button id="weekGoBtn" class="btn primary">開始這一週</button>
+  <!-- 每週一：《魔界日報》週一早報 -->
+  <div id="weekModal" class="modal paper-modal hidden">
+    <div class="paper-wrap">
+      <article class="newspaper">
+        <header class="np-mast">
+          <div class="np-meta"><span>週一早報</span><span id="wkDate">魔王曆 第 1 週・週一</span><span>每份 1 G</span></div>
+          <div class="np-title">魔界日報</div>
+        </header>
+        <div class="np-kicker" id="wkKicker">頭條</div>
+        <h2 class="np-headline" id="weekTitle">-</h2>
+        <div id="weekBody" class="np-text"></div>
+        <div id="clausePicker" class="clause-picker"></div>
+        <div class="np-foot"><span></span><button id="weekGoBtn" class="btn primary">開始這一週</button></div>
+      </article>
     </div>
   </div>
 
   <!-- 結局：《魔界日報》頭版 -->
-  <div id="endModal" class="modal hidden">
+  <div id="endModal" class="modal paper-modal hidden">
     <div class="paper-wrap">
       <article class="newspaper">
         <header class="np-mast">
@@ -136,9 +158,9 @@
   </div>
 
   <script src="../shared/claude.js?v=3"></script>
-  <script src="./cards.js?v=4"></script>
-  <script src="./events.js?v=3"></script>
+  <script src="./cards.js?v=5"></script>
+  <script src="./events.js?v=4"></script>
   <script src="./portraits.js?v=2"></script>
-  <script src="./game.js?v=9"></script>
+  <script src="./game.js?v=11"></script>
 </body>
 </html>
