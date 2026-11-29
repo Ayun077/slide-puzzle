@@ -2,14 +2,14 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>《魔物保險公司：理賠窗口》Monster Claims Desk</title>
   <!-- 字型：霞鶩文楷 TC（SIL Open Font License 1.1，可商用）。正式上架時改為打包字型檔。 -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- 報紙標題：思源宋體 Noto Serif TC（SIL Open Font License 1.1，可商用） -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@700;900&display=swap" />
-  <link rel="stylesheet" href="./style.css?v=13" />
+  <link rel="stylesheet" href="./style.css?v=15" />
 </head>
 <body>
   <!-- 介面小圖示：原創向量圖 -->
@@ -20,13 +20,15 @@
     <symbol id="i-book" viewBox="0 0 32 32"><path d="M5 6 Q11 4 16 8 V27 Q11 23 5 25 Z" fill="#5b8fd6"/><path d="M27 6 Q21 4 16 8 V27 Q21 23 27 25 Z" fill="#3b6fb8"/><path d="M8 11 q4 -1 6 1 M8 15 q4 -1 6 1 M18 12 q3 -2 6 -1" stroke="#dcecff" stroke-width="1.4" fill="none"/></symbol>
     <symbol id="i-horn" viewBox="0 0 32 32"><circle cx="16" cy="19" r="10" fill="#9b6fd6"/><path d="M8 14 Q3 8 5 3 Q9 9 13 11 Z M24 14 Q29 8 27 3 Q23 9 19 11 Z" fill="#3a2f4a"/><path d="M11 18 l3 1.5 M21 18 l-3 1.5" stroke="#2b2118" stroke-width="2" stroke-linecap="round"/><path d="M12 24 q4 3 8 0" stroke="#2b2118" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol>
   </svg>
+  <!-- 固定 450×800（與手機 720×1280 同為 9:16）的遊戲畫面，依視窗等比縮放 -->
+  <div id="frame">
   <div class="app">
     <!-- 上方：營業日報（和結局的報紙同一種紙） -->
     <header class="board">
       <div class="board-mast">
         <a href="../index.html" class="back-link">← 返回大廳</a>
         <h1>魔物保險公司<span>理賠窗口・營業日報</span></h1>
-        <div class="day" id="dayText">第 1 週・週一</div>
+        <div class="mast-right"><div class="day" id="dayText">第 1 週・週一</div><button class="music-btn" id="musicBtn" title="背景音樂開關">♪ 音樂</button></div>
       </div>
       <div class="board-notes">
         <div id="directiveText"></div>
@@ -44,7 +46,7 @@
 
     <main class="stage">
       <div class="card" id="card">
-        <div class="form-head"><span>魔物保險公司・理賠申請書</span><span class="no" id="formNo">No.0001</span></div>
+        <div class="form-head"><span>理賠申請書</span><span class="no"><span id="leftToday"></span>　<span id="formNo">No.0001</span></span></div>
         <div class="kind-tag" id="kindTag"></div>
         <div class="avatar" id="cardAvatar"></div>
         <div class="who" id="cardWho">-</div>
@@ -58,7 +60,6 @@
         <button class="choice right" id="rightBtn">→</button>
       </div>
       <p class="aftermath" id="aftermath"></p>
-      <p class="keys"><span id="leftToday"></span>　・　鍵盤 ← → 也可以選</p>
     </main>
   </div>
 
@@ -156,10 +157,12 @@
     </div>
   </div>
 
+  </div>
+
   <script src="../shared/claude.js?v=3"></script>
   <script src="./cards.js?v=5"></script>
   <script src="./events.js?v=4"></script>
   <script src="./portraits.js?v=2"></script>
-  <script src="./game.js?v=12"></script>
+  <script src="./game.js?v=14"></script>
 </body>
 </html>

@@ -39,6 +39,11 @@ def main() -> None:
         return "<script>\n" + code + "\n</script>"
 
     html, n = re.subn(r'<script src="([^"]+)"></script>', inline_script, html)
+
+    # 背景音樂：music/ 裡有檔案就內嵌成 data URI（沒有就維持原路徑，遊戲會安靜地跳過）
+    for mp3 in sorted((HERE / "music").glob("*.mp3")):
+        data = base64.b64encode(mp3.read_bytes()).decode("ascii")
+        html = html.replace(f"'./music/{mp3.name}'", f"'data:audio/mpeg;base64,{data}'")
     assert n >= 5, f"內嵌的 script 只有 {n} 個"
 
     # 單檔版沒有大廳：拿掉返回大廳的連結

@@ -69,6 +69,20 @@
 - 角色頭像：`portraits.js` 用程式畫的原創 SVG，共 42 位角色，沒有用任何外部圖片。
 - 這是「可以拿去給人試玩」的程度；正式上架前，建議請美術依這套造型重畫。
 
+## 畫面大小（手機版）
+- 整個遊戲畫面固定為 **450×800**（和手機 720×1280 一樣是 9:16），依視窗等比縮放；寬螢幕兩側用模糊的背景補滿。
+- 開場、週報、結局的報紙也都在這個畫面裡面捲動，換到 Godot 手機版時版面可以直接照搬（乘 1.6 倍就是 720×1280）。
+
+## 背景音樂（Google Flow Music）
+- 三首，放在 `music/`：`paper.mp3`（開場、週一早報、結局）、`desk.mp3`（第一、二週上班）、`tense.mp3`（第三週，勇者快到了）。
+- 切換時會淡入淡出；右上角「♪ 音樂」可以關掉（記在瀏覽器裡）。檔案不存在時遊戲照常進行，只是沒有音樂。
+- 打包單檔版時，`build_single.py` 會把 `music/*.mp3` 內嵌進 HTML。
+- 提示詞（在 https://www.flowmusic.app/ 用開發者自己的帳號產生，同一個 session 依序送出）：
+  1. paper：Create an instrumental background track for the newspaper screens of a cozy, darkly comic mobile card game set in a demon lord's castle, where the player works the claims window of a monster insurance company. Feel: a quirky old-fashioned office morning, reading the paper over coffee. Pizzicato strings, bassoon, clarinet, harpsichord, light glockenspiel, soft brushed snare. Playful and slightly mischievous, spooky-cute, 96 BPM, about 90 seconds, no vocals, designed to loop seamlessly: no intro, no fade-out, same energy at the start and end.
+  2. desk：Next, a second instrumental track with the same palette for the main gameplay screen, where the player reads claim forms and stamps approve or deny. Calm, unobtrusive and lightly bouncy so players can concentrate on reading. Pizzicato strings, soft harpsichord, muted tuba bass, celesta, gentle woodblock ticks like a rubber stamp, 88 BPM, minor key with a whimsical spooky-cute feel, about 2 minutes, no vocals, seamless loop with no intro or ending.
+  3. tense：Now a third instrumental track for the final week, when the hero party is about to reach the castle gates. Same quirky office palette but more urgent and comically tense: fast pizzicato ostinato, staccato low strings, timpani rolls, bassoon, harpsichord, ticking clock percussion, 112 BPM, minor key, still playful rather than scary, about 90 seconds, no vocals, seamless loop with no intro or ending.
+- 下載 MP3 後的處理：裁掉結尾淡出、頭尾交叉淡化讓循環接得上，轉成 128 kbps MP3（網頁各瀏覽器都能播）；做成 Godot 手機版時再另外轉 OGG。來源紀錄寫在這一節。
+
 ## 打包給朋友試玩
 - `python prototypes/31-monster-claims-cards/build_single.py`
 - 產生 `build/魔物保險公司-試玩版.html`（單檔，雙擊就能玩）和 `build/monster-claims-itch.zip`（可上傳 itch.io）。

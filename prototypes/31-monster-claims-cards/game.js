@@ -18,6 +18,48 @@ const $ = id => document.getElementById(id);
 const portrait = key => (window.DESK_PORTRAIT && WHO[key] && window.DESK_PORTRAIT(key, WHO[key].color)) || '';
 
 let audioCtx = null;
+// ---------- 背景音樂（Google Flow Music 產生，檔案放在 music/） ----------
+// paper：開場、週一早報、結局的報紙畫面；desk：第一、二週上班；tense：第三週（勇者快到了）
+const MUSIC_SRC = { paper: './music/paper.mp3', desk: './music/desk.mp3', tense: './music/tense.mp3' };
+const MUSIC_KEY = 'monsterDesk.music';
+const MUSIC_VOL = 0.4;
+const music = { on: localStorage.getItem(MUSIC_KEY) !== 'off', name: null, el: null, started: false };
+function fadeTo(el, target, ms, done) {
+  if (!el) { if (done) done(); return; }
+  const from = el.volume, t0 = performance.now();
+  const step = () => {
+    const k = Math.min(1, (performance.now() - t0) / ms);
+    el.volume = Math.max(0, Math.min(1, from + (target - from) * k));
+    if (k < 1) requestAnimationFrame(step); else if (done) done();
+  };
+  requestAnimationFrame(step);
+}
+function setMusic(name) {
+  if (music.name === name) return;
+  music.name = name;
+  if (!music.started || !music.on || typeof Audio === 'undefined') return;
+  const old = music.el;
+  fadeTo(old, 0, 700, () => old && old.pause());
+  const el = new Audio(MUSIC_SRC[name]);
+  el.loop = true; el.volume = 0;
+  el.play().then(() => fadeTo(el, MUSIC_VOL, 900)).catch(() => {});
+  music.el = el;
+}
+// 瀏覽器要等玩家第一次點擊後才能播放聲音
+function startMusic() {
+  if (music.started) return;
+  music.started = true;
+  const name = music.name; music.name = null;
+  if (name) setMusic(name);
+}
+function toggleMusic() {
+  music.on = !music.on;
+  try { localStorage.setItem(MUSIC_KEY, music.on ? 'on' : 'off'); } catch (_) {}
+  $('musicBtn').classList.toggle('off', !music.on);
+  if (!music.on) { fadeTo(music.el, 0, 300, () => music.el && music.el.pause()); music.el = null; }
+  else { const name = music.name; music.name = null; setMusic(name || 'paper'); }
+}
+
 function playTone(freq, dur = 0.1, type = 'triangle', vol = 0.08) {
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -151,6 +193,7 @@ function startWeek() {
   renderClausePicker();
   $('weekModal').classList.remove('hidden');
   $('weekModal').scrollTop = 0;
+  setMusic('paper');
   renderTop();
 }
 
@@ -445,7 +488,7 @@ function renderTop() {
   $('dayText').textContent = `第 ${state.week} 週・${DAY_NAMES[Math.min(state.day, 4)]}`;
   $('directiveText').textContent = state.directive ? `魔王指令：${state.directive.text}` : '';
   $('newsMini').textContent = state.news ? `本週新聞：${state.news.body}` : '';
-  $('activeClause').textContent = state.active ? `啟用條款：${CLAUSES[state.active].name}` : '未啟用條款';
+  $('activeClause').textContent = state.active ? `啟用條款：${CLAUSES[state.active].name}` : '';
   $('leftToday').textContent = `今天還有 ${state.queue.length} 件`;
 }
 
@@ -537,6 +580,7 @@ function ending(kind, sub) {
   renderGallery(got, kind);
   $('endModal').classList.remove('hidden');
   $('endModal').scrollTop = 0;
+  setMusic('paper');
 }
 
 function renderGallery(got = loadEndings(), current = null) {
@@ -583,9 +627,15 @@ $('introBtn').addEventListener('click', () => {
   if (Object.keys(idf).length) { changeMeters(idf); state.weekStart = { ...state.m }; }
   state.identity = pickedId;
   $('introModal').classList.add('hidden');
+  startMusic();
 });
+$('musicBtn').addEventListener('click', toggleMusic);
+$('musicBtn').classList.toggle('off', !music.on);
+// 玩家第一次點任何地方就開始播放（例如在開場報紙上捲動、點身份）
+document.addEventListener('pointerdown', startMusic, { once: true });
 $('weekGoBtn').addEventListener('click', () => {
   $('weekModal').classList.add('hidden');
+  setMusic(state.week === WEEKS ? 'tense' : 'desk');
   $('aftermath').innerHTML = '';
   beginWeek();
 });
@@ -599,6 +649,14 @@ if (new URLSearchParams(location.search).has('debug')) {
     resetEndings: () => localStorage.removeItem(SAVE_KEY), pickId: id => { pickedId = id; }
   };
 }
+
+// 固定 450×800 的畫面，依視窗等比縮放（手機版同樣是 9:16）
+function fitFrame() {
+  const s = Math.min(innerWidth / 450, innerHeight / 800);
+  document.documentElement.style.setProperty('--s', s);
+}
+addEventListener('resize', fitFrame);
+fitFrame();
 
 initGame();
 renderIntro();
