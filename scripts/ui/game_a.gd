@@ -483,7 +483,13 @@ func start() -> void:
 		_ftue_order = load("res://scripts/core/ftue_plan.gd").teach_order(level)
 		view.hint_block = int(_ftue_order[0])
 		view.hint_pulse = true
-		_ftue_say(tr("試著點發光的方塊，讓它沿箭頭滑出！"))
+		_big_first_clear = true
+		if not "opening_l1" in SaveData.store.data["seen_intro"] and level.has("picture"):
+			SaveData.store.data["seen_intro"].append("opening_l1")
+			SaveData.save_data()
+			_play_opening(tr("試著點發光的方塊，讓它沿箭頭滑出！"))
+		else:
+			_ftue_say(tr("試著點發光的方塊，讓它沿箭頭滑出！"))
 	_refresh()
 	if not board.goal.is_empty() and _overlay == null:
 		Ui.toast(self, _goal_text(), 2.4)
@@ -1240,6 +1246,9 @@ func _anim_exit(res: Dictionary) -> void:
 		for k in _flash_slots:
 			fx.burst(_buffer_ctrl.position + _slot_rect(int(k)).get_center(), _col(int(res["color"])))
 		Ui.vibrate(30)
+		if _big_first_clear:
+			_big_first_clear = false
+			_first_clear_fx(_col(int(res["color"])))
 		_buffer_ctrl.queue_redraw()
 		await get_tree().create_timer(0.18).timeout
 		_flash_slots = []
@@ -1347,7 +1356,10 @@ func _advance_ftue(cleared: bool) -> void:
 		if not "ftue_l1" in SaveData.store.data["seen_intro"]:
 			SaveData.store.data["seen_intro"].append("ftue_l1")
 			SaveData.save_data()
-		Ui.toast(self, tr("太棒了！把剩下的方塊都拆完吧"), 2.0)
+		# 第一次消除有「做得好！」的大字（_first_clear_fx），等它飄走再出現這句，兩個才不會疊在一起
+		get_tree().create_timer(1.1 if cleared else 0.0).timeout.connect(func() -> void:
+			if is_inside_tree():
+				Ui.toast(self, tr("太棒了！把剩下的方塊都拆完吧"), 2.0))
 		return
 	_ftue_step += 1
 	for b in _ftue_order:
@@ -1395,6 +1407,117 @@ func _ftue_hide() -> void:
 	if is_instance_valid(_ftue_panel):
 		_ftue_panel.queue_free()
 	_ftue_panel = null
+
+
+## ---------- 第 1 關開場（2026-11-30 開發者：「前 5 秒要有鉤子」）----------
+## 只在第一次玩第 1 關時播（存檔 seen_intro "opening_l1"），約 2.5 秒，點畫面任何地方可以跳過：
+## ① 盤面中央顯示要拼的像素畫「拆開方塊，拼出這幅畫！」 ② 畫縮小飛向左上角的小圖
+## ③ 方塊從上方一列列彈落、拼出盤面。播完才出現發光方塊的提示，計時也從這時開始
+var _big_first_clear := false  # 新手第 1 關的第一次消除放大演出（_first_clear_fx）
+const OPENING_DROP := 0.32     # 每塊方塊落下的時間（秒）
+const OPENING_ROW_GAP := 0.07  # 下一列晚多久開始落（由下往上）
+
+
+func _play_opening(first_hint: String) -> void:
+	_set_busy(true)
+	view.clip_contents = true  # 方塊從盤面上緣外落下，超出盤面的部分不畫
+	var drop := {}
+	for i in board.block_count():
+		drop[i] = (float(board.pos[i].y) + 1.5) * view.cell
+		view.offsets[i] = Vector2(0.0, -float(drop[i]))
+	view.queue_redraw()
+	var catcher := Control.new()  # 擋住輸入；點一下就跳過開場
+	catcher.set_anchors_preset(Control.PRESET_FULL_RECT)
+	catcher.mouse_filter = Control.MOUSE_FILTER_STOP
+	catcher.z_index = 45
+	add_child(catcher)
+	var dim := ColorRect.new()
+	dim.color = Color(0.16, 0.1, 0.05, 0.0)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	catcher.add_child(dim)
+	var card := _opening_card()
+	catcher.add_child(card)
+	card.reset_size()
+	card.position = view.position + (view.size - card.size) * 0.5
+	card.pivot_offset = card.size * 0.5
+	card.scale = Vector2(0.4, 0.4)
+	card.modulate.a = 0.0
+	var thumb_at := (_thumb.position + _thumb.size * 0.5) if _thumb else Vector2(60.0, _top + 120.0)
+	var tw := create_tween()
+	catcher.gui_input.connect(func(e: InputEvent) -> void:
+		var down: bool = (e is InputEventMouseButton or e is InputEventScreenTouch) and e.pressed
+		if down and is_instance_valid(tw) and tw.is_running():
+			tw.custom_step(60.0))  # 直接跳到最後（方塊落定、提示出現）
+	# ① 像素畫彈出
+	tw.tween_callback(Sfx.play.bind("star", 1.0))
+	tw.tween_property(dim, "color:a", 0.45, 0.2)
+	tw.parallel().tween_property(card, "modulate:a", 1.0, 0.15)
+	tw.parallel().tween_property(card, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(1.0)
+	# ② 縮小飛向左上角的小圖
+	tw.tween_property(card, "position", thumb_at - card.size * 0.5, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(card, "scale", Vector2(0.12, 0.12), 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(card, "modulate:a", 0.0, 0.35).set_delay(0.15)
+	tw.parallel().tween_property(dim, "color:a", 0.0, 0.3)
+	# ③ 方塊由下往上一列列彈落
+	tw.tween_callback(Sfx.play_slide)
+	var first := true
+	for i in board.block_count():
+		var d := float(drop[i])
+		var delay := float(board.height - 1 - board.pos[i].y) * OPENING_ROW_GAP + float(board.pos[i].x) * 0.012
+		var mover := func(v: float) -> void:
+			view.offsets[i] = Vector2(0.0, -d * (1.0 - v))
+			view.queue_redraw()
+		if not first:
+			tw.parallel()  # 第一塊開一個新步驟，其餘的跟它同時進行（各自晚一點開始）
+		tw.tween_method(mover, 0.0, 1.0, OPENING_DROP).set_delay(delay).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		first = false
+	tw.finished.connect(func() -> void:
+		view.offsets.clear()
+		view.clip_contents = false
+		view.queue_redraw()
+		catcher.queue_free()
+		_start_ms = Time.get_ticks_msec()  # 開場不算進過關時間
+		_set_busy(false)
+		_ftue_say(first_hint))
+
+
+## 開場的像素畫卡片：大張的目標像素畫＋一句說明
+func _opening_card() -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 14)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := Ui.label(tr("拆開方塊，拼出這幅畫！"), 34, Color("#fff6e6"))
+	l.add_theme_color_override("font_outline_color", Color("#3a2414"))
+	l.add_theme_constant_override("outline_size", 10)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(minf(560.0, view.size.x), 0)
+	v.add_child(l)
+	var rows: Array = level["picture"]["rows"]
+	var px := floorf(minf(380.0, view.size.x * 0.8) / maxf(rows.size(), String(rows[0]).length()))
+	var pic: Control = PictureView.make(rows, px)
+	pic.framed = true
+	var cc := CenterContainer.new()
+	cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cc.add_child(pic)
+	v.add_child(cc)
+	return v
+
+
+## 新手第 1 關的第一次消除：比平常大的粒子、彈出字、音效、震動，暫存區晃一下
+func _first_clear_fx(col: Color) -> void:
+	var center := _buffer_ctrl.position + _buffer_ctrl.size * 0.5
+	for c in [col, Color("#ffd54a"), Color("#fff6e6")]:
+		fx.burst(center, c, 16, 620.0)
+	_pop(tr("做得好！"), Color("#ffd54a"))
+	Sfx.play("star")
+	Ui.vibrate(80)
+	var x0 := _buffer_ctrl.position.x
+	var tw := _buffer_ctrl.create_tween()
+	for dx in [10.0, -8.0, 5.0, 0.0]:
+		tw.tween_property(_buffer_ctrl, "position:x", x0 + dx, 0.05)
 
 
 # ---------- 結束 ----------

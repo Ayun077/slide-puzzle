@@ -1549,6 +1549,8 @@ T = {
     # ---------- 2026-11-26 新手體驗、色弱標記、防誤觸、紅點 ----------
     '色弱標記': ('Colorblind marks', '色覚サポート記号', 'Símbolos para daltonismo'),
     '注意！暫存區只剩最後 1 格': ('Watch out! Only 1 tray slot left', '注意！待機枠はあと1マス', '¡Cuidado! Solo queda 1 hueco en la bandeja'),
+    '拆開方塊，拼出這幅畫！': ('Clear the blocks to reveal this picture!', 'ブロックを外して、この絵を完成させよう！', '¡Quita los bloques para revelar este dibujo!'),
+    '做得好！': ('Great!', 'すごい！', '¡Genial!'),
     '試著點發光的方塊，讓它沿箭頭滑出！': ('Tap the glowing block to slide it out!', '光っているブロックをタップして出そう！', '¡Toca el bloque brillante para sacarlo!'),
     '太棒了！把剩下的方塊都拆完吧': ('Nice! Clear the rest of the picture', 'いいね！残りのブロックも消そう', '¡Genial! Limpia el resto del dibujo'),
     '再點一塊同色方塊，排進暫存區': ('Tap another block of the same color', '同じ色のブロックをもう1つタップ', 'Toca otro bloque del mismo color'),
