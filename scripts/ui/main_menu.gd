@@ -2574,7 +2574,9 @@ func _gallery_cell(i: int, d: Dictionary) -> Control:
 		cc.add_child(PictureView.make(d["picture"]["rows"], 14.0, true))
 	frame.add_child(cc)
 	cell.add_child(frame)
-	cell.add_child(Ui.label(("%d. %s" % [i, tr(String(d["picture"]["name"]))]) if done else (tr("%d. ？？？") % i), 20, Ui.TEXT if done else Ui.DIM))
+	var nm := Ui.label(("%d. %s" % [i, tr(String(d["picture"]["name"]))]) if done else (tr("%d. ？？？") % i), 20, Ui.TEXT if done else Ui.DIM)
+	Ui.fit_clip(nm)  # 2026-11-30：英日文圖名太長會把整排撐寬、頁面超出右緣；改成縮字／截斷
+	cell.add_child(nm)
 	return cell
 
 # ---------- 我的關卡（自己畫） ----------

@@ -207,7 +207,13 @@ func _count_area(a: String) -> int:
 func _hint(text: String) -> void:
 	if not show_hint:
 		return
-	draw_string(Ui.font(), Vector2(0, size.y * 0.84), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, Color("#fff6e6"))
+	# 2026-11-30：日文和 ko 提示比較長，置中會壓到左下角的人物 → 只用人物右邊的空間，放不下就縮字
+	var x0 := size.x * 0.17
+	var w := size.x - x0 - size.x * 0.02
+	var fs := 24
+	while fs > 15 and Ui.font().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > w:
+		fs -= 1
+	draw_string(Ui.font(), Vector2(x0, size.y * 0.84), text, HORIZONTAL_ALIGNMENT_CENTER, w, fs, Color("#fff6e6"))
 
 
 # ================= 屋內 =================

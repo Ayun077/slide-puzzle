@@ -1040,6 +1040,7 @@ func _cos_card(id: String, selected: bool) -> Control:
 	elif selected and not _try.has(slot):
 		sub = tr("穿著中")
 	var sl := Ui.label(sub, 16, col)
+	Ui.fit_clip(sl, 12)  # 2026-11-30：西文「2,600 monedas」超出格子
 	sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(sl)
 	b.pressed.connect(_pick_costume.bind(id))
