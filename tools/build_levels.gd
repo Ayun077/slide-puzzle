@@ -131,11 +131,13 @@ const A_FEATURES := {
 	15: {"rainbow": true}, 16: {"rainbow": true, "locks": 1}, 17: {"questions": 3, "locks": 2}, 18: {"rainbow": true, "questions": 2, "locks": 2}, 19: {"rainbow": true, "questions": 2},
 	20: {"rotators": 1}, 21: {"rotators": 1, "locks": 1}, 22: {"rotators": 2, "questions": 2}, 23: {"rotators": 2, "rainbow": true}, 24: {"rotators": 2, "locks": 2, "questions": 2},
 	26: {"locks": 1}, 27: {"questions": 2}, 28: {"rotators": 1, "locks": 2}, 29: {"rainbow": true}, 30: {"locks": 2, "rotators": 2, "questions": 2},
-	31: {"questions": 2, "rainbow": true}, 32: {"rotators": 2}, 33: {"locks": 2, "questions": 2}, 34: {"rotators": 2, "rainbow": true}, 35: {"locks": 2, "rotators": 1, "questions": 2},
-	36: {"questions": 3, "rainbow": true}, 37: {"locks": 3, "rotators": 1}, 38: {"locks": 2, "rotators": 2, "questions": 2}, 39: {"rainbow": true, "questions": 2}, 40: {"rainbow": true, "rotators": 2, "questions": 3, "locks": 2},
+	# 第 4 章主角：炸彈（2026-11-30 LEVEL_VARIETY_PLAN）
+	31: {"bombs": 1}, 32: {"bombs": 2}, 33: {"bombs": 1, "locks": 1}, 34: {"bombs": 2, "questions": 2}, 35: {"bombs": 1, "rotators": 1},
+	36: {"bombs": 2, "rainbow": true}, 37: {"bombs": 2, "locks": 1, "questions": 2}, 38: {"bombs": 2, "rotators": 1, "locks": 1}, 39: {"bombs": 1}, 40: {"bombs": 1, "locks": 1, "questions": 2},
 	# 第 5 章 湖邊
-	41: {"locks": 1}, 42: {"questions": 2}, 43: {"rainbow": true}, 44: {"rotators": 1}, 45: {"locks": 2, "questions": 2},
-	46: {"rotators": 2}, 47: {"rainbow": true, "locks": 1}, 48: {"questions": 3, "rotators": 1}, 49: {"rainbow": true}, 50: {"locks": 2, "rotators": 2, "questions": 2},
+	# 第 5 章主角：綁定
+	41: {"ties": 1}, 42: {"ties": 2}, 43: {"ties": 1, "locks": 1}, 44: {"ties": 2, "questions": 2}, 45: {"ties": 1, "rotators": 1},
+	46: {"ties": 2, "rainbow": true}, 47: {"ties": 2, "bombs": 1}, 48: {"ties": 2, "locks": 1, "questions": 2}, 49: {"ties": 1}, 50: {"ties": 1, "bombs": 1, "questions": 2},
 	# 第 6 章 山頂
 	# 第 6 章（2026-11-30 開發者：「重力＋新畫圖」）：重力是主角（圖上標 "gravity"），前幾關只有重力，之後才少量混舊元素
 	51: {}, 52: {}, 53: {"locks": 1}, 54: {}, 55: {"questions": 2},
@@ -168,6 +170,8 @@ static func a_intro(level_no: int) -> String:
 		15: return "rainbow"
 		20: return "rotator"
 		25: return "side"
+		31: return "bomb"
+		41: return "tie"
 		51: return "gravity"
 	return ""
 
