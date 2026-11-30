@@ -1,6 +1,6 @@
 # 產生 docs/supabase/level_limits.sql（2026-11-28 排行榜防作弊）
 # 每關「最快可能的完美通關毫秒數」= 方塊數 × MS_PER_BLOCK（至少 3000）。
-# 依據：每塊方塊滑出＋飛進暫存區的動畫至少約 0.26 秒，播放時不能點下一塊（game_a.gd _anim_exit / _set_busy），
+# 依據：每塊方塊滑出＋飛進暫存區的動畫至少約 0.2 秒（2026-11-30 加快），動畫中點的下一塊會等動畫播完才執行（game_a.gd _anim_exit / _on_tap 排隊），
 # 所以就算點得再快，完美通關（每塊都要滑出）也不可能比這更短。低於這個時間的成績伺服器直接拒收。
 # 關卡改了（方塊數變了）就重跑：python tools/supabase_limits.py，再把產出的 SQL 貼到 Supabase SQL Editor 執行。
 import glob
@@ -8,7 +8,7 @@ import json
 import os
 import re
 
-MS_PER_BLOCK = 250
+MS_PER_BLOCK = 170  # 2026-11-30 滑出動畫加快（最短約 0.2 秒）＋動畫中的點擊會排隊，下限跟著降
 MIN_MS = 3000
 MODES = ["a", "h", "p"]
 

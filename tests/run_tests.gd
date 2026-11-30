@@ -2758,7 +2758,7 @@ func _test_level_limits() -> void:
 		var n := 1
 		while FileAccess.file_exists("res://levels/%s/level_%03d.json" % [m, n]):
 			var d = JSON.parse_string(FileAccess.get_file_as_string("res://levels/%s/level_%03d.json" % [m, n]))
-			var want := maxi(3000, (d["blocks"] as Array).size() * 250)
+			var want := maxi(3000, (d["blocks"] as Array).size() * 170)
 			if not ("('%s:%d', %d)" % [m, n, want]) in sql:
 				bad.append("%s:%d" % [m, n])
 			n += 1

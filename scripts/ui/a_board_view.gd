@@ -33,6 +33,7 @@ var hint_pulse := false              # 新手引導：提示方塊外圍加一�
 var pressed_block := -1              # 按住中的方塊（顯示路線）
 var offsets := {}                    # 推動動畫：方塊 → 位移（像素）
 var input_enabled := true
+var queue_ok := false  # 2026-11-30 手感：動畫中也收點擊（交給遊戲畫面排隊，動畫一播完就執行）
 var night := false                   # 營火夜晚關卡：盤面變暗，只看得到亮光範圍內方塊的顏色
 var lights: Array = []               # 提燈位置（格座標）
 var _t := 0.0
@@ -694,14 +695,14 @@ func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 		accept_event()
 		if e.pressed:
-			pressed_block = block_at_point(e.position, true) if input_enabled else -1
+			pressed_block = block_at_point(e.position, true) if input_enabled or queue_ok else -1
 			if pressed_block >= 0:
 				Ui.vibrate(10)  # 2026-11-23：按下時的電子「嗶」拿掉，只留滑出的音階
 		else:
 			var i := pressed_block
 			pressed_block = -1
 			# 放開時仍在同一顆方塊上（放開位置不套死區，避免手指微動就失效）
-			if i >= 0 and input_enabled and block_at_point(e.position, false) == i:
+			if i >= 0 and (input_enabled or queue_ok) and block_at_point(e.position, false) == i:
 				tapped.emit(i)
 		queue_redraw()
 	elif e is InputEventMouseMotion and pressed_block >= 0:

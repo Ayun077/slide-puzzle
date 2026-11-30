@@ -901,8 +901,16 @@ func _item_count_text(item: String) -> String:
 
 
 func _on_tap(i: int) -> void:
-	if busy or board.state != ABoard.State.PLAYING:
+	if busy:
+		# 2026-11-30 開發者：「點兩個方塊之間的等待稍久，手感不佳」→ 滑出動畫中點的下一塊先記著，動畫一結束馬上執行（不再吃掉點擊）
+		if _moving and view.queue_ok:
+			_queued_tap = i
 		return
+	if board.state != ABoard.State.PLAYING:
+		return
+	_moving = true
+	# 重力、無限模式的方塊動畫中還在移動，畫面位置和盤面資料對不上 → 不排隊
+	view.queue_ok = not board.gravity and not is_endless and not is_push
 	view.hint_block = -1
 	if is_night:
 		view.lights = [Vector2(board.pos[i])]  # 提燈跟著最後點的方塊
@@ -977,6 +985,17 @@ func _on_tap(i: int) -> void:
 						_pop(tr("第 %d 波！撐過一波 +%d 分") % [eboard.wave(), EndlessBoard.WAVE_BONUS], Color("#7fd3ff"))
 	_refresh()
 	_check_end()
+	_moving = false
+	view.queue_ok = false
+	if _queued_tap >= 0:
+		var q := _queued_tap
+		_queued_tap = -1
+		if not busy and board.state == ABoard.State.PLAYING:
+			_on_tap.call_deferred(q)
+
+
+var _moving := false  # 正在處理一次點擊（含動畫）
+var _queued_tap := -1  # 動畫中點的下一塊
 
 
 ## 重力：滑出前先把會掉下來的方塊留在原位（之後再播掉落）
@@ -1202,12 +1221,12 @@ func _anim_exit(res: Dictionary) -> void:
 		end_r = Rect2(_buffer_ctrl.position + sr.position + Vector2(8, 8), sr.size - Vector2(16, 16))
 	_fly = {"rect": start_r, "color": int(res["color"]), "dir": exit_dir, "rainbow": bool(res.get("rainbow", false)), "trail": Vector2.ZERO}
 	view.queue_redraw()
-	var slide_t := 0.06 + start_r.position.distance_to(out_r.position) / 3200.0
+	var slide_t := 0.04 + start_r.position.distance_to(out_r.position) / 4500.0  # 2026-11-30 手感：整段約快 3 成
 	var tw := create_tween()
 	tw.tween_method(func(v: float): _set_fly(start_r, out_r, v), 0.0, 1.0, slide_t)
 	if bool(res.get("rainbow", false)) or exit_dir == 2:
 		# 往下的方塊本來就朝著暫存區：直接落進去
-		tw.tween_method(func(v: float): _set_fly(out_r, end_r, v), 0.0, 1.0, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_method(func(v: float): _set_fly(out_r, end_r, v), 0.0, 1.0, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	else:
 		# 2026-11-25（開發者：往四個方向飛出，最後卻都往下飛）：照自己的方向一路飛出畫面，
 		# 再從同一側回到暫存區——往左的從左邊滑進來、往右的從右邊、往上的從暫存區上方落下來
@@ -1227,14 +1246,14 @@ func _anim_exit(res: Dictionary) -> void:
 			_:
 				entry.position.y = end_r.position.y - 150.0
 		tw.tween_callback(func(): _fly["trail"] = d)
-		tw.tween_method(func(v: float): _set_fly(out_r, off_r, v), 0.0, 1.0, 0.05 + out_r.position.distance_to(off_r.position) / 4200.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_method(func(v: float): _set_fly(out_r, off_r, v), 0.0, 1.0, 0.03 + out_r.position.distance_to(off_r.position) / 6000.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_callback(func():
 			_fly["trail"] = (end_r.position - entry.position).normalized()
 			_fly_ctrl.modulate.a = 0.0 if exit_dir == 0 else 1.0)
 		tw.tween_method(func(v: float):
 			_set_fly(entry, end_r, v)
 			if exit_dir == 0:
-				_fly_ctrl.modulate.a = minf(1.0, v * 2.5), 0.0, 1.0, 0.17).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+				_fly_ctrl.modulate.a = minf(1.0, v * 2.5), 0.0, 1.0, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	view.queue_redraw()
 	await tw.finished
 	_fly_ctrl.modulate.a = 1.0
@@ -1257,7 +1276,7 @@ func _anim_exit(res: Dictionary) -> void:
 			_big_first_clear = false
 			_first_clear_fx(_col(int(res["color"])))
 		_buffer_ctrl.queue_redraw()
-		await get_tree().create_timer(0.18).timeout
+		await get_tree().create_timer(0.1).timeout
 		_flash_slots = []
 		_shown_buffer = (res["buffer_after"] as Array).duplicate() if res.has("buffer_after") else board.buffer.duplicate()
 	_set_busy(false)
