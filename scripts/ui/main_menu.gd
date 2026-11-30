@@ -1163,9 +1163,11 @@ func _show_records() -> void:
 	var week: String = load("res://scripts/core/expedition.gd").week_of(today)
 	var wb := int(e.get("week_best", 0)) if String(e.get("week", "")) == week else 0
 	var today_txt := (tr("%s 分") % _comma(int(dr.get("score", 0)))) if not dr.is_empty() else tr("還沒完成")
+	var n_a := LevelLib.count("a")
 	var rows := [
+		[tr("主線關卡"), [tr("已過關 %d / %d　★ %d / %d") % [Unlocks.cleared_count(st), n_a, st.total_stars("a"), n_a * 3], tr("完美通關 %d 關") % st.perfect_count("a")]],
 		[tr("每日挑戰"), [tr("今天：%s") % today_txt, tr("連續 %d 天・最長 %d 天") % [int(dd.get("streak", 0)), int(dd.get("best_streak", 0))]]],
-		[tr("總分"), [tr("%s 分") % _comma(st.total_score()), tr("全部時間・主線＋推動模式每關最佳分數加總")]],
+		[tr("總分"), [tr("%s 分") % _comma(st.total_score()), tr("全部時間・每關最佳分數加總")]],
 		[tr("無限模式"), [tr("本週最佳 %s 分") % _comma(wb), tr("歷史最佳 %s 分・玩了 %d 局") % [_comma(int(e.get("best", 0))), int(e.get("games", 0))]]],
 	]
 	var PageDeco = load("res://scripts/ui/page_deco.gd")
@@ -1178,7 +1180,8 @@ func _show_records() -> void:
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			v.add_child(l)
 		_content.add_child(PageDeco.paper(v))
-	var note := Ui.label(tr("和其他玩家比分數的排行榜，會在之後的更新開放"), 20, Ui.DIM)
+	# 2026-11-30：每關最快完美通關排行已經上線（選關卡片），原本寫「之後開放」過時了
+	var note := Ui.label(tr("想和其他玩家比？在選關畫面點已過的關卡，就能看到那一關的最快完美通關排行"), 20, Ui.DIM)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_content.add_child(note)
 
@@ -1323,7 +1326,7 @@ func show_main() -> void:
 	dock.add_theme_constant_override("separation", 8)
 	var docks := [
 		["gallery", tr("圖鑑"), "book", show_gallery, bool(badges["gallery"])],
-		["character", tr("人物"), "person", forest.show_character, false],
+		["character", Ui.short("人物"), "person", forest.show_character, false],
 		["store", tr("商店"), "coin", show_store, false],
 		["pass", tr("通行證"), "star", forest.show_pass, bool(badges["pass"])],
 		["bag", tr("背包"), "bag", adventure.show_bag, false],
@@ -1619,7 +1622,7 @@ func _hero_card(n: int) -> Control:
 	var cleared := Unlocks.cleared_count(SaveData.store)
 	_half_text(row, [
 		[tr("主線關卡"), 24, Ui.TEXT.lerp(Ui.ACCENT, 0.5)],
-		[tr("第 %d 關") % next if next > 0 else tr("全部過關！"), 44, Ui.TEXT],
+		[tr("第 %d 關") % next if next > 0 else Ui.short("全部過關！"), 44, Ui.TEXT],
 		[tr("%d / %d 關") % [cleared, n], 20, Ui.DIM],
 	])
 	# 「開始」膠囊：讓人一眼知道這張卡可以直接玩
@@ -1632,7 +1635,7 @@ func _hero_card(n: int) -> Control:
 	pill.add_theme_stylebox_override("panel", ps)
 	pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var pl := Ui.label(tr("開始") if next > 0 else tr("選關"), 28, Color.WHITE)
+	var pl := Ui.label(tr("開始") if next > 0 else Ui.short("選關"), 28, Color.WHITE)
 	pl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pill.add_child(pl)
 	row.add_child(pill)
@@ -1674,7 +1677,7 @@ func _expedition_card(bg: Color, edge: Color) -> Button:
 	row.add_child(ic)
 	var best := int((SaveData.store.data.get("expedition", {}) as Dictionary).get("best", 0))
 	_half_text(row, [
-		[tr("森林探險"), 30, Ui.TEXT],
+		[Ui.short("森林探險"), 30, Ui.TEXT],
 		[tr("爬塔"), 20, Ui.ACCENT],
 		[tr("第 %d 層") % best if best > 0 else "", 20, Ui.GOOD],
 	])
@@ -1910,7 +1913,7 @@ func _daily_card(bg: Color = Color("#fff3dc"), edge: Color = Ui.ACCENT) -> Contr
 		sub = [tr("連續完成 7 天送道具"), 20, Ui.DIM]
 	_half_text(row, [
 		[tr("每日挑戰　✓") if not rec.is_empty() else tr("每日挑戰"), 30, Ui.TEXT],
-		[tr("今日規則：%s") % tr(String(Daily.rule_of(today)["name"])), 20, Ui.ACCENT],
+		[tr(String(Daily.rule_of(today)["name"])), 20, Ui.ACCENT],  # 2026-11-30：卡片窄，只寫規則名（外文加「今日規則：」會縮到看不清）
 		sub,
 	])
 	return btn
@@ -1929,7 +1932,7 @@ func _endless_card(bg: Color = Color("#fff3dc"), edge: Color = Ui.ACCENT) -> Con
 	var best: int = adventure._endless_week_best()
 	_half_text(row, [
 		[tr("無限模式"), 30, Ui.TEXT],
-		[tr("本週：%s") % tr(String(AdventurePages.EndlessBoard.twist_of(adventure.endless_week())["name"])), 20, Ui.ACCENT],
+		[tr(String(AdventurePages.EndlessBoard.twist_of(adventure.endless_week())["name"])), 20, Ui.ACCENT],  # 只寫本週玩法名
 		[tr("本週最佳 %s 分") % _comma(best), 20, Ui.GOOD if best > 0 else Ui.DIM],
 	])
 	return btn

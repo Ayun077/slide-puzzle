@@ -513,6 +513,12 @@ static func _add_press_feel(b: Control) -> void:
 		b.button_up.connect(func(): b.create_tween().tween_property(b, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
 
 
+## 空間小的地方用短版翻譯（2026-11-30：外文太長會被自動縮到看不清楚）：翻譯檔有「key#短」就用它，沒有就用原本的翻譯
+static func short(key: String) -> String:
+	var t := String(TranslationServer.translate(key + "#短"))
+	return String(TranslationServer.translate(key)) if "#" in t else t
+
+
 static func label(text: String, size: int = 30, color: Color = TEXT, align: int = HORIZONTAL_ALIGNMENT_CENTER) -> Label:
 	var l := Label.new()
 	l.text = text

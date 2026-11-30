@@ -196,7 +196,7 @@ func home_actions() -> Control:
 	var hour := Time.get_datetime_dict_from_system()["hour"] as int
 	if Night.is_night(hour) and load("res://scripts/core/unlocks.gd").cleared_count(st) >= load("res://scripts/core/unlocks.gd").NIGHT_REQ:
 		var key := Night.night_key(today(), hour)
-		var nb := Ui.button(tr("營火之夜 ✓") if Night.done(st, key) else tr("營火之夜"), Vector2(150, 52), Color("#3b2f52"))
+		var nb := Ui.button(Ui.short("營火之夜 ✓") if Night.done(st, key) else Ui.short("營火之夜"), Vector2(150, 52), Color("#3b2f52"))
 		nb.add_theme_font_size_override("font_size", 20)
 		if pxu:
 			PxUi.key(nb, Color("#3b2f52"), "plain")

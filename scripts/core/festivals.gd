@@ -34,6 +34,22 @@ static func current(date: String) -> Dictionary:
 	return {}
 
 
+## 下一個祭典（祭典期間外用，2026-11-30 祭典空頁顯示倒數）：多 start_date、days（還有幾天開始）
+static func next_after(date: String) -> Dictionary:
+	var year := int(date.substr(0, 4))
+	var t0 := Time.get_unix_time_from_datetime_string(date + "T00:00:00")
+	for y in [year, year + 1]:
+		for f in FESTIVALS:
+			var sd := "%04d-%s" % [y, f["start"]]
+			var t := Time.get_unix_time_from_datetime_string(sd + "T00:00:00")
+			if t > t0:
+				var out: Dictionary = f.duplicate(true)
+				out["start_date"] = sd
+				out["days"] = int((t - t0) / 86400)
+				return out
+	return {}
+
+
 static func find(id: String) -> Dictionary:
 	for f in FESTIVALS:
 		if f["id"] == id:

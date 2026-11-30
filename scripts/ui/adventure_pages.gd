@@ -496,9 +496,7 @@ func show_festival() -> void:
 	m._content.add_theme_constant_override("separation", 12)
 	m._header(tr("季節祭典"), m.show_main)
 	if f.is_empty():
-		var nl := Ui.label(tr("現在沒有祭典。每年有賞花祭、夏日祭、豐收祭、雪燈祭，各一週。"), 22, Ui.DIM)
-		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		m._content.add_child(nl)
+		_festival_waiting()
 		return
 	var st := Festivals.state(SaveData.store, f)
 	SaveData.save_data()
@@ -523,7 +521,37 @@ func show_festival() -> void:
 	v.add_child(grid)
 
 
-func _fest_item_card(f: Dictionary, it: Dictionary) -> Control:
+## 祭典期間外（2026-11-30：原本整頁只有一行字）：下一個祭典倒數、限定家具預告、全年祭典日曆
+func _festival_waiting() -> void:
+	var nx := Festivals.next_after(today())
+	var v := _scroll_list()
+	if not nx.is_empty():
+		var col := Color(String(nx["color"])).darkened(0.2)
+		var tl := Ui.label(tr("下一個祭典：%s") % tr(String(nx["name"])), 34, col)
+		tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # 西文祭典名很長
+		v.add_child(tl)
+		v.add_child(Ui.label(tr("還有 %d 天・%s 開始") % [int(nx["days"]), String(nx["start_date"]).substr(5).replace("-", "/")], 24, Ui.DIM))
+		v.add_child(Ui.label(tr("限定家具預告"), 24, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.add_theme_constant_override("h_separation", 12)
+		for it in nx["items"]:
+			grid.add_child(_fest_item_card(nx, it, true))
+		v.add_child(grid)
+	var cal := VBoxContainer.new()
+	cal.add_theme_constant_override("separation", 6)
+	for fe in Festivals.FESTIVALS:
+		var is_next: bool = not nx.is_empty() and fe["id"] == nx["id"]
+		var row := Ui.label("%s　%s ～ %s" % [tr(String(fe["name"])), String(fe["start"]).replace("-", "/"), String(fe["end"]).replace("-", "/")], 24, Color(String(fe["color"])).darkened(0.25) if is_next else Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		cal.add_child(row)
+	v.add_child(load("res://scripts/ui/page_deco.gd").paper(cal))
+	var nl := Ui.label(tr("現在沒有祭典。每年有賞花祭、夏日祭、豐收祭、雪燈祭，各一週。"), 20, Ui.DIM)
+	nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(nl)
+
+
+func _fest_item_card(f: Dictionary, it: Dictionary, preview: bool = false) -> Control:
 	var id := String(it["id"])
 	var c := PanelContainer.new()
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -541,7 +569,7 @@ func _fest_item_card(f: Dictionary, it: Dictionary) -> Control:
 	v.add_child(Ui.label(tr(String(CabinItems.find(id)["name"])), 22, Ui.TEXT))
 	var owned: bool = SaveData.store.owns(id)
 	var b := Ui.button(tr("已擁有") if owned else tr("%d 枚章") % int(it["cost"]), Vector2(0, 60), Ui.GOOD if owned else Ui.ACCENT)
-	b.disabled = owned
+	b.disabled = owned or preview  # 預告（祭典還沒開始）只看不能換
 	b.pressed.connect(func():
 		if Festivals.redeem_item(SaveData.store, f, id):
 			SaveData.save_data()
