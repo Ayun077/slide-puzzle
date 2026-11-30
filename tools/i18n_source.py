@@ -1671,6 +1671,14 @@ T = {
     "釣魚": ("Fishing", "釣り", "Pesca"),
     "前面被擋住了，方塊撞回來，扣 1 顆愛心。\n過關時剩幾顆愛心就拿幾顆星；按撤銷可以把愛心拿回來。": ("The way is blocked, so the block bounced back: -1 heart.\nThe hearts left when you clear are your stars. Undo gives the heart back.", "道がふさがっていたので跳ね返りました。ハート−1。\nクリア時に残ったハートの数が星の数です。元に戻すでハートが戻ります。", "El camino estaba bloqueado y el bloque rebotó: -1 corazón.\nLos corazones que te queden al ganar son tus estrellas. Deshacer te devuelve el corazón."),
     "下方有三個道具：撤銷（退回一步）、提示（點亮下一步）、暫存 +1（多 1 格）。\n卡關時試試看！": ("There are 3 items below: Undo (go back a move), Hint (light up the next move) and Tray +1 (one extra slot).\nTry them when you're stuck!", "下に3つのアイテムがあります：元に戻す（1手戻る）、ヒント（次の手が光る）、トレイ＋1（1マス増える）。\n詰まったら使ってみよう！", "Abajo hay 3 objetos: Deshacer (vuelve un movimiento), Pista (ilumina el siguiente) y Bandeja +1 (una casilla más).\n¡Úsalos si te atascas!"),
+    # 第 6 章重力新圖（2026-11-30）
+    "帳篷": ("Tent", "テント", "Tienda de campaña"),
+    "石堆": ("Cairn", "ケルン", "Hito de piedras"),
+    "山屋": ("Mountain Hut", "山小屋", "Refugio de montaña"),
+    "木柴堆": ("Woodpile", "まき置き場", "Pila de leña"),
+    "雪人": ("Snowman", "雪だるま", "Muñeco de nieve"),
+    "石階": ("Stone Steps", "石段", "Escalones de piedra"),
+    "山脈": ("Mountain Range", "山なみ", "Cordillera"),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}

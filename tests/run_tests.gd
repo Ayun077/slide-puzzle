@@ -359,6 +359,27 @@ func _test_a_pictures() -> void:
 		ids[pic["id"]] = true
 		var sz := APictures.size_of(pic)
 		check(sz.x >= 6 and sz.x <= 8 and sz.y >= 8 and sz.y <= 10, "%s 尺寸在 6×8～8×10 內" % pic["id"])
+	# 重力章（2026-11-30）：標 gravity 的圖在重力下不會變形（每個格子底下都有格子或是最底列）；主線與困難第 51～60 關都是重力關
+	var grav_bad := []
+	for i in APictures.PICTURES.size():
+		var gp: Dictionary = APictures.PICTURES[i]
+		if not gp.get("gravity", false):
+			continue
+		var gr: Array = gp["rows"]
+		for y in gr.size() - 1:
+			for x in String(gr[y]).length():
+				if String(gr[y])[x] != "." and String(gr[y + 1])[x] == ".":
+					grav_bad.append("%s(%d,%d)" % [gp["id"], x, y])
+		for mode in ["a", "h"]:
+			var lv: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://levels/%s/level_%03d.json" % [mode, i + 1]))
+			if not bool(lv.get("gravity", false)):
+				grav_bad.append("%s 第 %d 關沒開重力" % [mode, i + 1])
+	check(grav_bad.is_empty(), "重力圖不會變形、對應的關卡都開了重力（%s）" % [grav_bad])
+	var gcount := 0
+	for i in range(50, 60):
+		gcount += 1 if APictures.PICTURES[i].get("gravity", false) else 0
+	check(gcount == 10, "第 6 章（第 51～60 關）全部是重力圖")
+	check(String(APictures.daily_pic(51)["id"]) == "pine" and String(APictures.daily_pic(50)["id"]) == "snow_peak" and String(APictures.daily_pic(10)["id"]) == String(APictures.PICTURES[10]["id"]), "每日挑戰沿用第 6 章換圖前的舊圖")
 
 
 func _test_a_series() -> void:

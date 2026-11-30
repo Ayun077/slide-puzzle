@@ -103,6 +103,8 @@ static func a_target(level_no: int) -> float:
 ## 2026-11-27 開發者試玩：「65 關很簡單、70 關難度剛好」→ 第 65 關（小頭目，倒數秒數跟第 70 關一樣）目標調到接近第 70 關
 ## 2026-11-27 開發者：「第 20 關過難」（轉向箭頭第一次出現＋頭目變色方塊＋60 塊，聰明玩家 31%）→ 目標調到 60%
 const A_SMART_OVERRIDE := {20: 0.60, 65: 0.30}
+## 沒改目標、但候選太難／太簡單的關多試幾個種子
+const A_MORE_SEEDS := [54]
 
 
 static func a_smart_target(level_no: int) -> float:
@@ -135,8 +137,9 @@ const A_FEATURES := {
 	41: {"locks": 1}, 42: {"questions": 2}, 43: {"rainbow": true}, 44: {"rotators": 1}, 45: {"locks": 2, "questions": 2},
 	46: {"rotators": 2}, 47: {"rainbow": true, "locks": 1}, 48: {"questions": 3, "rotators": 1}, 49: {"rainbow": true}, 50: {"locks": 2, "rotators": 2, "questions": 2},
 	# 第 6 章 山頂
-	51: {"questions": 2}, 52: {"locks": 2}, 53: {"rotators": 2}, 54: {"rainbow": true, "questions": 2}, 55: {"locks": 2, "rotators": 1},
-	56: {"questions": 3, "rainbow": true}, 57: {"locks": 3}, 58: {"rotators": 2, "questions": 2, "locks": 1}, 59: {"rainbow": true, "rotators": 1}, 60: {"locks": 2, "rotators": 2, "questions": 3},
+	# 第 6 章（2026-11-30 開發者：「重力＋新畫圖」）：重力是主角（圖上標 "gravity"），前幾關只有重力，之後才少量混舊元素
+	51: {}, 52: {}, 53: {"locks": 1}, 54: {}, 55: {"questions": 2},
+	56: {"rainbow": true}, 57: {"locks": 1, "questions": 2}, 58: {"rotators": 1}, 59: {}, 60: {"locks": 1, "questions": 2},
 	# 第 7 章 海邊碼頭
 	61: {"rotators": 1, "questions": 2}, 62: {"locks": 2, "rainbow": true}, 63: {"questions": 3}, 64: {"rotators": 2, "locks": 1}, 65: {"rainbow": true, "questions": 2, "locks": 1},
 	66: {"rotators": 2, "questions": 2}, 67: {"locks": 3, "rainbow": true}, 68: {"rotators": 2, "locks": 2, "questions": 2}, 69: {"rainbow": true, "questions": 2}, 70: {"rainbow": true, "rotators": 2, "questions": 3, "locks": 2},
@@ -165,6 +168,7 @@ static func a_intro(level_no: int) -> String:
 		15: return "rainbow"
 		20: return "rotator"
 		25: return "side"
+		51: return "gravity"
 	return ""
 
 ## 有新元素的關卡：用一排規則生成 →（第 25 關起）換成「從哪邊進」規則讓解題器找解 → 依解加裝新方塊 → 挑難度最接近目標的
@@ -174,11 +178,13 @@ func _make_advanced(pic: Dictionary, level_no: int, target: float) -> Dictionary
 	var feats := a_features(level_no)
 	for tangle in [0.5, 1.5, 2.5, 3.0]:
 		for mb in [3, 4]:
-			for k in (20 if A_SMART_OVERRIDE.has(level_no) else 5):  # 有指定目標的關多試幾個種子（前 5 個種子不變）
+			for k in (20 if A_SMART_OVERRIDE.has(level_no) or level_no in A_MORE_SEEDS else 5):  # 有指定目標的關多試幾個種子（前 5 個種子不變）
 				var seed_value: int = 700000 + level_no * 10000 + int(tangle * 10) * 100 + mb * 10 + k
 				var d := PGen.generate(pic, {"tangle": tangle, "max_buffer": mb, "rule": "line"}, seed_value)
 				if d.is_empty():
 					continue
+				if pic.get("gravity", false):
+					d["gravity"] = true  # 重力章（2026-11-30）：像素圖本身在重力下不會變形
 				if level_no >= A_SIDE_FROM:
 					d["buffer_rule"] = "side"
 					d.erase("construct_solution")
@@ -441,6 +447,8 @@ func _build_diff(mode: String, from: int = 1, to: int = A_LEVELS) -> void:
 						var d := PGen.generate(pic, {"tangle": tangle, "max_buffer": mb, "rule": "line"}, seed_value)
 						if d.is_empty():
 							continue
+						if pic.get("gravity", false):
+							d["gravity"] = true  # 重力章（2026-11-30）
 						# 2026-11-27 開發者：困難一律「從哪邊滑出就從哪邊進」（簡單第 1～24 關才是排隊規則）
 						if level_no >= A_SIDE_FROM or mode == "h":
 							d["buffer_rule"] = "side"

@@ -77,7 +77,7 @@ static func find(date: String) -> Array:
 	var base_seed := seed_for(date)
 	for retry in MAX_RETRY:
 		var s := base_seed + retry
-		var pic: Dictionary = APictures.PICTURES[s % mini(PICS, APictures.PICTURES.size())]
+		var pic: Dictionary = APictures.daily_pic(s % mini(PICS, APictures.PICTURES.size()))  # 2026-11-30：第 6 章換圖，每日沿用舊圖
 		# 先依「貪婪過關率離目標多遠」排序候選，再依序用解題器驗證，第一個通過的就是今天的關卡
 		var cands := []
 		for k in CANDIDATES.size():
@@ -107,7 +107,7 @@ static func _gen(pic: Dictionary, s: int, k: int) -> Dictionary:
 ## 用搜尋結果組出當天的關卡（快：只跑一次生成器）
 static func build(date: String, retry: int, k: int, rate: float) -> Dictionary:
 	var s := seed_for(date) + retry
-	var pic: Dictionary = APictures.PICTURES[s % mini(PICS, APictures.PICTURES.size())]
+	var pic: Dictionary = APictures.daily_pic(s % mini(PICS, APictures.PICTURES.size()))  # 2026-11-30：第 6 章換圖，每日沿用舊圖
 	var best := _gen(pic, s, k)
 	if best.is_empty():
 		return {}

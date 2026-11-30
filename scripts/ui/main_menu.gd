@@ -124,6 +124,8 @@ func _ready() -> void:
 			adventure.show_festival()
 		elif p == "custom":
 			show_custom()
+		elif p == "trial":
+			show_trial()
 		elif p == "daily":
 			show_daily()
 		elif p == "leaderboard":
@@ -643,6 +645,44 @@ func show_settings() -> void:
 	var cr := Ui.button(tr("致謝與授權"), Vector2(0, 76), Ui.PANEL)
 	cr.pressed.connect(show_credits)
 	box.add_child(cr)
+	if _trial_on():
+		var tb := Ui.button("試做關卡（開發用）", Vector2(0, 76), Ui.PANEL)
+		tb.pressed.connect(show_trial)
+		box.add_child(tb)
+
+
+# ---------- 試做關卡（2026-11-30 開發者：「先試做重力」；只有網址帶 ?trial 或除錯版才看得到，給開發者試玩用）----------
+
+const TRIAL_DIR := "res://levels/trial/"
+
+
+func _trial_on() -> bool:
+	if OS.is_debug_build():
+		return true
+	if OS.has_feature("web"):
+		return String(JavaScriptBridge.eval("location.search", true)).contains("trial")
+	return false
+
+
+func show_trial() -> void:
+	_clear()
+	_content.add_theme_constant_override("separation", 16)
+	_header("試做關卡", show_settings)
+	var box := _scroll_box()
+	box.add_child(_wrap_label("還沒放進主線的試做關卡。玩完請告訴 Claude 感想。", 22, Ui.DIM))
+	var files := Array(DirAccess.get_files_at(TRIAL_DIR))
+	files.sort()
+	for f in files:
+		if not String(f).ends_with(".json"):
+			continue
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TRIAL_DIR + String(f)))
+		var name := String(d.get("picture", {}).get("name", f))
+		var b := Ui.button(name, Vector2(0, 84), Ui.ACCENT)
+		b.pressed.connect(func() -> void:
+			Session.custom = {"level": d, "name": name, "trial": true}
+			get_tree().change_scene_to_file("res://scenes/game_a.tscn"))
+		box.add_child(b)
+		box.add_child(_wrap_label(String(d.get("trial", "")), 20, Ui.DIM))
 
 
 # ---------- 致謝與授權（2026-11-25：OFL 字型與 Godot 的授權聲明） ----------

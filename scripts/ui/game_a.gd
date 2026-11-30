@@ -466,7 +466,7 @@ func start() -> void:
 	elif is_daily:
 		_title.text = tr("每日挑戰　%s") % String(Session.daily["date"]).substr(5).replace("-", "/")
 	elif is_custom:
-		_title.text = tr("我的關卡　%s") % String(Session.custom.get("name", ""))
+		_title.text = ("試做　%s" if Session.custom.has("trial") else tr("我的關卡　%s")) % String(Session.custom.get("name", ""))
 	else:
 		var pic_name := ""
 		if level.has("picture"):
@@ -2021,8 +2021,8 @@ func _to_menu() -> void:
 		Session.daily = {}
 		Session.open_select = "daily"
 	elif is_custom:
+		Session.open_select = "trial" if Session.custom.has("trial") else "custom"  # 試做關卡回到試做頁
 		Session.custom = {}
-		Session.open_select = "custom"
 	else:
 		Session.open_select = proto
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")

@@ -1605,5 +1605,12 @@
  "訪客與信箱": "Visitors & Mailbox",
  "釣魚": "Fishing",
  "前面被擋住了，方塊撞回來，扣 1 顆愛心。\n過關時剩幾顆愛心就拿幾顆星；按撤銷可以把愛心拿回來。": "The way is blocked, so the block bounced back: -1 heart.\nThe hearts left when you clear are your stars. Undo gives the heart back.",
- "下方有三個道具：撤銷（退回一步）、提示（點亮下一步）、暫存 +1（多 1 格）。\n卡關時試試看！": "There are 3 items below: Undo (go back a move), Hint (light up the next move) and Tray +1 (one extra slot).\nTry them when you're stuck!"
+ "下方有三個道具：撤銷（退回一步）、提示（點亮下一步）、暫存 +1（多 1 格）。\n卡關時試試看！": "There are 3 items below: Undo (go back a move), Hint (light up the next move) and Tray +1 (one extra slot).\nTry them when you're stuck!",
+ "帳篷": "Tent",
+ "石堆": "Cairn",
+ "山屋": "Mountain Hut",
+ "木柴堆": "Woodpile",
+ "雪人": "Snowman",
+ "石階": "Stone Steps",
+ "山脈": "Mountain Range"
 }

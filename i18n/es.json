@@ -1605,5 +1605,12 @@
  "訪客與信箱": "Visitantes y buzón",
  "釣魚": "Pesca",
  "前面被擋住了，方塊撞回來，扣 1 顆愛心。\n過關時剩幾顆愛心就拿幾顆星；按撤銷可以把愛心拿回來。": "El camino estaba bloqueado y el bloque rebotó: -1 corazón.\nLos corazones que te queden al ganar son tus estrellas. Deshacer te devuelve el corazón.",
- "下方有三個道具：撤銷（退回一步）、提示（點亮下一步）、暫存 +1（多 1 格）。\n卡關時試試看！": "Abajo hay 3 objetos: Deshacer (vuelve un movimiento), Pista (ilumina el siguiente) y Bandeja +1 (una casilla más).\n¡Úsalos si te atascas!"
+ "下方有三個道具：撤銷（退回一步）、提示（點亮下一步）、暫存 +1（多 1 格）。\n卡關時試試看！": "Abajo hay 3 objetos: Deshacer (vuelve un movimiento), Pista (ilumina el siguiente) y Bandeja +1 (una casilla más).\n¡Úsalos si te atascas!",
+ "帳篷": "Tienda de campaña",
+ "石堆": "Hito de piedras",
+ "山屋": "Refugio de montaña",
+ "木柴堆": "Pila de leña",
+ "雪人": "Muñeco de nieve",
+ "石階": "Escalones de piedra",
+ "山脈": "Cordillera"
 }
