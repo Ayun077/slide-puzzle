@@ -53,6 +53,7 @@ func _scroll_list() -> VBoxContainer:
 # ================= 森林探險 =================
 
 func show_expedition() -> void:
+	m.help_once.call_deferred("expedition")  # 第一次打開跳說明卡（2026-11-30）
 	_close()
 	var st = SaveData.store
 	var ex: Dictionary = Exp.state(st)
@@ -182,6 +183,7 @@ func _endless_week_best() -> int:
 
 ## 無限模式頁：規則、本週最佳、歷史最佳、開始、排行榜
 func show_endless() -> void:
+	m.help_once.call_deferred("endless")  # 第一次打開跳說明卡（2026-11-30）
 	_close()
 	m._clear()
 	m._content.add_theme_constant_override("separation", 16)
@@ -487,6 +489,7 @@ func festival_entry() -> Control:
 
 
 func show_festival() -> void:
+	m.help_once.call_deferred("festival")  # 第一次打開跳說明卡（2026-11-30）
 	_close()
 	var f := Festivals.current(today())
 	m._clear()
@@ -558,6 +561,7 @@ func _play_festival(key: String, k: int, level_no: int) -> void:
 # ================= 背包與交易市集 =================
 
 func show_bag() -> void:
+	m.help_once.call_deferred("bag")  # 第一次打開跳說明卡（2026-11-30）
 	_close()
 	var st = SaveData.store
 	var d := today()

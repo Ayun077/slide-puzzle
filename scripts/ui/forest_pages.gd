@@ -237,6 +237,7 @@ func _task_have(t: Dictionary) -> int:
 
 
 func show_visitor() -> void:
+	m.help_once.call_deferred("mailbox")  # 第一次打開跳說明卡（2026-11-30）
 	var st = SaveData.store
 	var t := Visitors.today(st, today())
 	var vs := Visitors.state(st, today())
@@ -326,6 +327,7 @@ func _show_letter(letter: Dictionary, fresh: bool, on_close: Callable = Callable
 
 
 func show_mailbox() -> void:
+	m.help_once.call_deferred("mailbox")  # 第一次打開跳說明卡（2026-11-30）
 	_close()
 	var st = SaveData.store
 	st.data["visitors"]["unread"] = 0
@@ -393,6 +395,8 @@ func start_night() -> void:
 	if lv == 0:
 		Ui.toast(m, tr("先過一關主線關卡，營火之夜才會開放"))
 		return
+	if m.help_gate("night", start_night):  # 第一次先看說明（2026-11-30）
+		return
 	Session.night = {"key": key, "level": lv}
 	m.get_tree().change_scene_to_file("res://scenes/game_a.tscn")
 
@@ -413,6 +417,7 @@ func _reward_label(r: Dictionary) -> String:
 
 
 func show_pass() -> void:
+	m.help_once.call_deferred("pass")  # 第一次打開跳說明卡（2026-11-30）
 	_close()
 	var st = SaveData.store
 	var d := today()
@@ -686,6 +691,7 @@ func _after_pass(ok: bool) -> void:
 
 ## 2026-11-24：改成選唱片（scripts/ui/record_box.gd）；小木屋裡直接點音樂盒也會開
 func show_music() -> void:
+	m.help_once.call_deferred("music")  # 第一次打開跳說明卡（2026-11-30）
 	_close()
 	load("res://scripts/ui/record_box.gd").new(m).open()
 
@@ -693,6 +699,8 @@ func show_music() -> void:
 # ---------- 釣魚 ----------
 
 func start_fishing() -> void:
+	if m.help_gate("fishing", start_fishing):  # 第一次釣魚先看說明，按「知道了」才開始（2026-11-30）
+		return
 	var Fishing = load("res://scripts/core/fishing.gd")
 	var has_bait := false
 	for b in Fishing.BAITS:
@@ -852,6 +860,7 @@ var _cbody: HBoxContainer  # 男生／女生切換
 
 
 func show_character() -> void:
+	m.help_once.call_deferred("character")  # 第一次打開跳說明卡（2026-11-30）
 	_close()
 	_try = {}
 	m._clear()
@@ -1161,6 +1170,7 @@ func take_photo(view: Control) -> void:
 
 
 func show_album() -> void:
+	m.help_once.call_deferred("album")  # 第一次打開跳說明卡（2026-11-30）
 	_close()
 	var Photos = load("res://scripts/core/photos.gd")
 	m._clear()

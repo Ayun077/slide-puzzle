@@ -491,6 +491,10 @@ func start() -> void:
 		else:
 			_ftue_say(tr("試著點發光的方塊，讓它沿箭頭滑出！"))
 	_refresh()
+	# B. 第 2 關開始介紹三個道具（2026-11-30 開發者：「引導太少」）
+	if proto == "a" and level_no == 2 and not is_custom and not is_daily and not is_tower and not is_night and not is_fest and not is_endless and _tip_once("tip_items"):
+		Ui.toast(self, tr("下方有三個道具：撤銷（退回一步）、提示（點亮下一步）、暫存 +1（多 1 格）。
+卡關時試試看！"), 3.6)
 	if not board.goal.is_empty() and _overlay == null:
 		Ui.toast(self, _goal_text(), 2.4)
 	if not _boss.is_empty():
@@ -926,6 +930,9 @@ func _on_tap(i: int) -> void:
 					board.state = ABoard.State.PLAYING
 					board.lose_reason = ""
 				Ui.toast(self, tr("小木屋的傳說家具保護了你，愛心沒有少") if _clock_guard else tr("彈弓擋下了這一下，愛心沒有少"), 1.4)
+			elif not is_endless and _tip_once("tip_heart"):  # B. 第一次撞到：說明愛心和星星（2026-11-30）
+				Ui.toast(self, tr("前面被擋住了，方塊撞回來，扣 1 顆愛心。
+過關時剩幾顆愛心就拿幾顆星；按撤銷可以把愛心拿回來。"), 3.2)
 			await _anim_bump(int(res["block"]), int(res["blocker"]))
 		"exit":
 			Sfx.play_slide()
@@ -1416,6 +1423,15 @@ func _ftue_hide() -> void:
 var _big_first_clear := false  # 新手第 1 關的第一次消除放大演出（_first_clear_fx）
 const OPENING_DROP := 0.32     # 每塊方塊落下的時間（秒）
 const OPENING_ROW_GAP := 0.07  # 下一列晚多久開始落（由下往上）
+
+
+## 關卡內的規則提示只跳一次（存檔 seen_intro）
+func _tip_once(key: String) -> bool:
+	if not SaveData.enabled or key in SaveData.store.data["seen_intro"]:
+		return false
+	SaveData.store.data["seen_intro"].append(key)
+	SaveData.save_data()
+	return true
 
 
 func _play_opening(first_hint: String) -> void:

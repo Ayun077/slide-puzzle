@@ -2862,3 +2862,22 @@ func _test_guide_pace() -> void:
 		old.mark_cleared("a", lv, 3)
 	old.data["unlocked"] = ["cabin", "store"]
 	check(OB.pending_guides(old).is_empty(), "早就過很多關的舊存檔不補介紹")
+	# 遊戲說明（2026-11-30）：每個會解鎖的功能都有說明；順序表跟資料一致；第一次打開只跳一次
+	var Unl = load("res://scripts/core/unlocks.gd")
+	var miss := []
+	for k in Unl.REQ:
+		if not OB.HELP.has(k):
+			miss.append(k)
+	check(miss.is_empty(), "每個解鎖功能都有遊戲說明（缺：%s）" % [miss])
+	check(OB.HELP_ORDER.size() == OB.HELP.size() and OB.HELP_ORDER.all(func(k): return OB.HELP.has(k)), "遊戲說明頁的順序表包含所有主題")
+	var hs = SS.new()
+	check(OB.take_help(hs, "cabin") and not OB.take_help(hs, "cabin"), "說明卡第一次打開跳、第二次不跳")
+	check(not OB.take_help(hs, "沒有這個"), "沒有說明的主題不跳")
+	var untr := []
+	for lang in ["en", "ja", "es", "ko"]:
+		var tbl: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/%s.json" % lang))
+		for k in OB.HELP:
+			for txt in [String(OB.HELP[k][1]), String(OB.HELP[k][2])]:
+				if not tbl.has(txt):
+					untr.append(lang + ":" + txt.left(6))
+	check(untr.is_empty(), "遊戲說明都有英日西韓翻譯（缺：%s）" % [untr])

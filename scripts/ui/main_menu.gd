@@ -306,6 +306,7 @@ func _layout_panel(body: VBoxContainer, room: Control) -> void:
 
 
 func show_cabin(area: String = "") -> void:
+	help_once.call_deferred("cabin")  # 第一次打開跳說明卡（2026-11-30）
 	var keep_scroll := area != "" and area == _cabin_area
 	if area != "" and area != _cabin_area:
 		_cabin_edit = false  # 換空間就離開擺放模式
@@ -592,6 +593,9 @@ func show_settings() -> void:
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 20)
 	scroll.add_child(box)
+	var help := Ui.button(tr("遊戲說明"), Vector2(0, 76), Ui.ACCENT)  # 2026-11-30：所有功能的說明都能在這裡重看
+	help.pressed.connect(show_help)
+	box.add_child(help)
 	box.add_child(Ui.label(tr("語言"), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
 	var langs := GridContainer.new()
 	langs.columns = 2
@@ -848,6 +852,7 @@ var _on_daily_page := false
 
 
 func show_daily() -> void:
+	help_once.call_deferred("daily")  # 第一次打開跳說明卡（2026-11-30）
 	_clear()
 	(func(): Ui.wrap_long(_content, 560)).call_deferred()  # 外文長句換行，不撐寬整頁（2026-11-26）
 	_content.add_theme_constant_override("separation", 18)
@@ -1106,6 +1111,7 @@ func show_leaderboard(board_id: String) -> void:
 
 ## 精簡版（Release.ONLINE = false）的「我的紀錄」：只有自己的成績，不顯示電腦上模擬排行榜的假玩家
 func _show_records() -> void:
+	help_once.call_deferred("records")  # 第一次打開跳說明卡（2026-11-30）
 	_clear()
 	_content.add_theme_constant_override("separation", 16)
 	_header(tr("我的紀錄"), show_main)
@@ -1474,19 +1480,77 @@ func _show_unlock_guide() -> void:
 		return
 	st.data["seen_intro"].append("unlock_" + feat)
 	st.data["guide_last"] = Unlocks.cleared_count(st)
-	SaveData.save_data()
 	var spec: Array = Onboarding.UNLOCK_GUIDE.get(feat, ["star", ""])
-	var ic: Control = null
-	if PixelUi.has_icon(String(spec[0])):
-		var tex := TextureRect.new()
-		tex.texture = PixelUi.icon_scaled(String(spec[0]), 96)
-		tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		ic = tex
+	var text := String(spec[1])
+	if Onboarding.HELP.has(feat):
+		text = String(Onboarding.HELP[feat][2])  # 2026-11-30：解鎖卡直接給完整說明，點「去看看」就不再跳一次
+		Onboarding.take_help(st, feat)
+	SaveData.save_data()
 	var go := _unlock_open(feat)
 	var on_go := func() -> void:
 		_close_dialog()
 		go.call()
-	_dialog = Ui.overlay(self, tr("新功能：%s") % tr(String(Unlocks.NAMES.get(feat, feat))), tr(String(spec[1])), Ui.ACCENT, [[tr("去看看"), on_go, Ui.ACCENT], [tr("知道了"), _close_dialog]], ic)
+	_dialog = Ui.overlay(self, tr("新功能：%s") % tr(String(Unlocks.NAMES.get(feat, feat))), tr(text), Ui.ACCENT, [[tr("去看看"), on_go, Ui.ACCENT], [tr("知道了"), _close_dialog]], _help_icon(String(spec[0])))
+
+
+## ---------- 遊戲說明（2026-11-30 開發者：「引導太少、功能說明不全」，資料在 scripts/core/onboarding.gd 的 HELP）----------
+
+## A. 第一次打開某個功能：跳一次說明卡（已經有別的彈窗就這次先不跳，下次打開再說）
+func help_once(key: String) -> void:
+	if not SaveData.enabled or not is_inside_tree() or is_instance_valid(_dialog):
+		return
+	if not Onboarding.take_help(SaveData.store, key):
+		return
+	SaveData.save_data()
+	_show_help_card(key, _close_dialog)
+
+
+## 要換場景的功能（釣魚、營火之夜）：還沒看過說明就先跳卡，按「知道了」才開始。回傳 true = 這次先跳卡
+func help_gate(key: String, then: Callable) -> bool:
+	if not SaveData.enabled or is_instance_valid(_dialog) or not Onboarding.take_help(SaveData.store, key):
+		return false
+	SaveData.save_data()
+	_show_help_card(key, func() -> void:
+		_close_dialog()
+		then.call())
+	return true
+
+
+func _show_help_card(key: String, on_ok: Callable) -> void:
+	var spec: Array = Onboarding.HELP[key]
+	_close_dialog()
+	_dialog = Ui.overlay(self, tr(String(spec[1])), tr(String(spec[2])), Ui.ACCENT, [[tr("知道了"), on_ok, Ui.ACCENT]], _help_icon(String(spec[0])))
+
+
+func _help_icon(kind: String) -> Control:
+	if not PixelUi.has_icon(kind):
+		return null
+	var tex := TextureRect.new()
+	tex.texture = PixelUi.icon_scaled(kind, 96)
+	tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	return tex
+
+
+## C. 設定 →「遊戲說明」：所有主題列成一排按鈕，點了看說明
+func show_help() -> void:
+	_clear()
+	_content.add_theme_constant_override("separation", 16)
+	_header(tr("遊戲說明"), show_settings)
+	var box := _scroll_box()
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 14)
+	box.add_child(grid)
+	for key in Onboarding.HELP_ORDER:
+		var spec: Array = Onboarding.HELP[key]
+		var b := Ui.button(tr(String(spec[1])), Vector2(0, 84), Ui.PANEL)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if PixelUi.has_icon(String(spec[0])):
+			b.icon = PixelUi.icon_scaled(String(spec[0]), 40)
+		b.pressed.connect(_show_help_card.bind(String(key), _close_dialog))
+		grid.add_child(b)
 
 
 ## 主線關卡大卡（2026-11-26）：主頁最顯眼的入口，整張按下去直接開始下一關；右邊小按鈕進地圖選關
@@ -1721,6 +1785,7 @@ var _store_page
 
 
 func show_store() -> void:
+	help_once.call_deferred("store")  # 第一次打開跳說明卡（2026-11-30）
 	_store_page = StorePage.new(self)
 	_store_page.show()
 
@@ -1944,6 +2009,7 @@ var _map_series: Array = []  # 每個節點所屬的系列（畫背景用）
 
 
 func show_map(mode: String = "") -> void:
+	help_once.call_deferred("map")  # 第一次打開跳說明卡（2026-11-30）
 	if mode != "":
 		_map_mode = mode
 	var total := LevelLib.count("a")
@@ -2245,6 +2311,7 @@ const ITEM_NAMES := {"undo": "撤銷", "hint": "提示", "slot": "暫存 +1"}
 
 
 func show_gallery() -> void:
+	help_once.call_deferred("gallery")  # 第一次打開跳說明卡（2026-11-30）
 	_clear()
 	(func(): Ui.wrap_long(_content, 180)).call_deferred()  # 系列獎勵、領取按鈕的外文較長：換行（2026-11-26）
 	var top := HBoxContainer.new()
