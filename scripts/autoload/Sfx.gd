@@ -214,9 +214,15 @@ func play_music(name: String) -> void:
 	var rec := Records.current(SaveData.store) if name == "menu" else ""
 	if rec != "":
 		if Records.music_file(rec) == "":
-			_waiting_for = Records.download_path(rec)  # 網頁版：先播合成小曲，下載好再換正式音樂
+			_waiting_for = Records.download_path(rec)
 			_want_download(_waiting_for, true)
-		name = rec if Records.music_file(rec) != "" else Records.tune_of(rec)
+		if Records.music_file(rec) != "":
+			name = rec
+		elif OS.has_feature("web"):
+			# 2026-11-30 開發者：「itch 版的音樂還是電子樂」→ 網頁版下載中先照播原本的主畫面音樂，下載好再換唱片（不播合成小曲）
+			rec = ""
+		else:
+			name = Records.tune_of(rec)
 	_preview_id += 1
 	if _music.playing and _music.get_meta("track", "") == name:
 		return
@@ -302,6 +308,11 @@ func _on_music_fetched(result: int, code: int, _headers: PackedStringArray, body
 			if path == _waiting_for:
 				_waiting_for = ""
 				restart_music()
+			if String(_preview_wait.get("path", "")) == path:
+				var pw := _preview_wait
+				_preview_wait = {}
+				if int(pw["my"]) == _preview_id:  # 等的期間沒有又按別的
+					preview_record(String(pw["id"]), float(pw["secs"]))
 	else:
 		print("[Music] 下載失敗：", path, " ", result, " ", code)
 	_next_fetch()
@@ -457,9 +468,10 @@ func restart_music() -> void:
 
 
 var _preview_id := 0
+var _preview_wait := {}  # 網頁版：等下載好再試聽的唱片 {path, id, secs, my}
 
 
-## 試聽唱片（商店、音樂盒還沒拿到的唱片）：有音樂檔播檔案、沒有播合成小曲；先播 secs 秒，之後換回原本該播的音樂
+## 試聽唱片（商店、音樂盒還沒拿到的唱片）：有音樂檔播檔案；網頁版還沒下載就先下載、好了再播；手機版沒檔案才播合成小曲；先播 secs 秒，之後換回原本該播的音樂
 func preview_record(id: String, secs: float = 12.0) -> void:
 	var file := Records.music_file(id)
 	var tune := Records.tune_of(id)
@@ -478,8 +490,11 @@ func preview_record(id: String, secs: float = 12.0) -> void:
 				restart_music())
 	if file != "":
 		start.call(_file_stream(file))
+	elif OS.has_feature("web"):
+		# 網頁版：先下載，下載好才開始試聽（原本會先播合成小曲，聽起來像電子樂）
+		_preview_wait = {"path": Records.download_path(id), "id": id, "secs": secs, "my": my}
+		_want_download(Records.download_path(id), true)
 	else:
-		_want_download(Records.download_path(id))  # 網頁版：這次先播合成小曲，下次試聽就是正式音樂
 		_with_tune(tune, start)
 
 
