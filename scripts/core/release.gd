@@ -23,6 +23,9 @@ static var ATTEMPT_LIMIT: bool = false
 static var IN_LEVEL_ADS: bool = ADS and not PORTAL
 const ONLINE := false
 
+## 分享照片時附的遊戲連結（2026-12-01）；入口站版（PORTAL）規定不能放外部連結，分享時不帶
+const SHARE_URL := "https://shiba077.itch.io/blockforest"
+
 
 ## 第一次啟動的語言：CrazyGames 版規定預設英文（玩家可在設定裡換），其他版本照系統語言
 static func first_language(portal: bool, detected: String) -> String:

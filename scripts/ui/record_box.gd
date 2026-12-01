@@ -61,6 +61,7 @@ func _on_backdrop_input(ev: InputEvent) -> void:
 
 
 func close() -> void:
+	Sfx.stop_preview()
 	if is_instance_valid(_root):
 		_root.queue_free()
 	_root = null
@@ -127,9 +128,31 @@ func _row(id: String, playing: bool) -> Control:
 		b = Ui.button(tr("播放"), Vector2(130, 60), Ui.ACCENT)
 		b.pressed.connect(_pick.bind(id))
 	else:
-		b = Ui.button(tr("試聽"), Vector2(130, 60), Ui.PANEL)
-		b.pressed.connect(func(): Sfx.preview_record(id))
+		b = Ui.button(tr("停止") if Sfx.preview_rec == id else tr("試聽"), Vector2(130, 60), Ui.PANEL)
+		b.pressed.connect(func(): toggle_preview(id))
+		watch_preview(b, id)
 	b.add_theme_font_size_override("font_size", 20)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(b)
 	return card
+
+
+## 試聽／停止（2026-12-01 開發者：「目前不能完全試聽」→ 整首播完，可以隨時停止）；商店的唱片也用這兩個
+static func toggle_preview(id: String) -> void:
+	if Sfx.preview_rec == id:
+		Sfx.stop_preview()
+	else:
+		Sfx.preview_record(id)
+
+
+## 按鈕跟著試聽狀態換字（「▶ 試聽」/「■ 停止」）；按鈕消失時自動斷開
+static func watch_preview(b: Button, id: String, play_text: String = "試聽", stop_text: String = "停止") -> void:
+	var upd := func() -> void:
+		if is_instance_valid(b):
+			b.text = TranslationServer.translate(stop_text) if Sfx.preview_rec == id else TranslationServer.translate(play_text)
+	Sfx.preview_changed.connect(upd)
+	b.tree_exiting.connect(func():  # 離開頁面就停止試聽
+		if Sfx.preview_changed.is_connected(upd):
+			Sfx.preview_changed.disconnect(upd)
+		if Sfx.preview_rec == id:
+			Sfx.stop_preview())

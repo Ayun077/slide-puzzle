@@ -120,6 +120,28 @@ static func is_new(store, id: String) -> bool:
 	return nl is Array and id in nl
 
 
+## 新拿到、還沒在主頁跳過提示的唱片（2026-12-01 開發者：「玩家不知道唱片可以換音樂」→ 回主頁跳一次說明）
+static func untold(store) -> Array:
+	var sh: Dictionary = Products.shop(store)
+	var nl = sh.get("records_new", [])
+	var told = sh.get("records_told", [])
+	var out := []
+	if nl is Array:
+		for id in nl:
+			if not (told is Array and id in told):
+				out.append(String(id))
+	return out
+
+
+static func mark_told(store, ids: Array) -> void:
+	var sh: Dictionary = Products.shop(store)
+	if not sh.get("records_told") is Array:
+		sh["records_told"] = []
+	for id in ids:
+		if not id in sh["records_told"]:
+			sh["records_told"].append(id)
+
+
 ## 音樂盒看過了：清掉「新」標記
 static func clear_new(store) -> void:
 	Products.shop(store)["records_new"] = []

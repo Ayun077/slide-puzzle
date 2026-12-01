@@ -104,7 +104,7 @@ static func a_target(level_no: int) -> float:
 ## 2026-11-27 開發者：「第 20 關過難」（轉向箭頭第一次出現＋頭目變色方塊＋60 塊，聰明玩家 31%）→ 目標調到 60%
 const A_SMART_OVERRIDE := {20: 0.60, 65: 0.30}
 ## 沒改目標、但候選太難／太簡單的關多試幾個種子
-const A_MORE_SEEDS := [54]
+const A_MORE_SEEDS := [51, 71, 72, 74, 77, 79]  # 2026-12-01 改版重產後偏離目標的關（船錨太簡單；重力區雪山、帳篷、營火、雪人、登山背包太難）多試種子
 
 
 static func a_smart_target(level_no: int) -> float:
@@ -159,12 +159,23 @@ const A_SIDE_FROM := 25  # 這一關起暫存區改為「從哪邊滑出就從�
 
 
 static func a_features(level_no: int) -> Dictionary:
-	return A_FEATURES.get(level_no, {})
+	return A_FEATURES.get(old_level(level_no), {})
+
+
+## 2026-12-01 改版（一個主題 20 關）：圖片依主題重排，A_FEATURES／a_intro 仍用「原本的關卡編號」寫，
+## 這裡把新編號換回原本那張圖所在的編號（變種跟著圖走：炸彈章到第 41 關、綁定第 61 關、重力第 71 關）
+const OLD_CH := [0, 1, 2, 7, 3, 6, 4, 5, 8, 9]
+
+
+static func old_level(level_no: int) -> int:
+	if level_no < 1 or level_no > OLD_CH.size() * 10:
+		return level_no
+	return int(OLD_CH[(level_no - 1) / 10]) * 10 + (level_no - 1) % 10 + 1
 
 
 ## 新元素第一次出現的關卡（遊戲會在開局顯示教學卡）
 static func a_intro(level_no: int) -> String:
-	match level_no:
+	match old_level(level_no):
 		5: return "lock"
 		10: return "question"
 		15: return "rainbow"

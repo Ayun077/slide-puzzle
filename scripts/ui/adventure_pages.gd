@@ -2,6 +2,7 @@ extends RefCounted
 ## 森林探險（爬塔）、季節祭典、背包與交易市集的畫面（2026-11-23）。由主選單建立：AdventurePages.new(menu)
 
 const EndlessBoard = preload("res://scripts/proto_a/a_endless_board.gd")
+const Unlocks = preload("res://scripts/core/unlocks.gd")
 const Ui = preload("res://scripts/ui/ui.gd")
 const Release = preload("res://scripts/core/release.gd")
 const Exp = preload("res://scripts/core/expedition.gd")
@@ -595,10 +596,7 @@ func show_bag() -> void:
 	var d := today()
 	m._clear()
 	m._content.add_theme_constant_override("separation", 12)
-	m._header(tr("背包・市集"), m.show_main)
-	var tl := Ui.label(tr("交易不限次數・成交收 %d%% 手續費") % int(Market.FEE * 100), 22, Ui.DIM)
-	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	m._content.add_child(tl)
+	m._header(tr("背包"), m.show_main)
 	var v := _scroll_list()
 	v.add_child(PageDeco.banner(tr("我的稀有物品"), "bag"))
 	var mine := []
@@ -637,13 +635,52 @@ func show_bag() -> void:
 		row.add_theme_constant_override("separation", 10)
 		row.add_child(_item_icon(String(e[0])))
 		row.add_child(_name_box("%s ×%d" % [tr(Market.name_of(e[0])), e[1]], String(e[0]), ""))
+		v.add_child(PageDeco.paper(row))
+	if Unlocks.is_open(st, "market"):
+		var mb := Ui.button(tr("到市集買賣"), Vector2(360, 72), Ui.ACCENT)
+		mb.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		mb.pressed.connect(show_market)
+		v.add_child(mb)
+	_food_section(v, food)
+
+
+## 市集（2026-12-01 開發者：「背包跟市集分開」）：賣出自己的稀有物品＋森林商人今天的攤位。入口在大陸地圖的市集小鎮
+func show_market() -> void:
+	m.help_once.call_deferred("market")
+	_close()
+	var st = SaveData.store
+	var d := today()
+	m._clear()
+	m._content.add_theme_constant_override("separation", 12)
+	m._header(tr("市集"), m.show_main)
+	var tl := Ui.label(tr("交易不限次數・成交收 %d%% 手續費") % int(Market.FEE * 100), 22, Ui.DIM)
+	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	m._content.add_child(tl)
+	var v := _scroll_list()
+	v.add_child(PageDeco.banner(tr("賣出稀有物品"), "bag"))
+	var mine := []
+	for id in st.data["bag"]:
+		if String(id).begins_with("bait_") or Cooking.is_fish(String(id)) or Cooking.is_dish(String(id)):
+			continue
+		mine.append([id, int(st.data["bag"][id])])
+	for id in st.data["cabin"]:
+		if Market.is_furniture(String(id)):
+			mine.append([String(id), 1])
+	if mine.is_empty():
+		var l := Ui.label(tr("還沒有稀有物品。森林探險的素材、釣到的金魚和鮭魚標本、祭典限定家具、訪客的手作禮物都可以交易。"), 20, Ui.DIM)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(l)
+	for e in mine:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		row.add_child(_item_icon(String(e[0])))
+		row.add_child(_name_box("%s ×%d" % [tr(Market.name_of(e[0])), e[1]], String(e[0]), ""))
 		var sb := Ui.button(tr("賣出 %d") % Market.sell_price(e[0]), Vector2(190, 64), Ui.PALETTE[2])
 		sb.add_theme_font_size_override("font_size", 20)
 		sb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		sb.pressed.connect(_sell.bind(String(e[0])))
 		row.add_child(sb)
 		v.add_child(PageDeco.paper(row))
-	_food_section(v, food)
 	# 2026-11-25：市集加上攤位的遮雨棚＋招牌
 	var stall := VBoxContainer.new()
 	stall.add_theme_constant_override("separation", 0)
@@ -759,7 +796,7 @@ func _sell(id: String) -> void:
 	if Market.sell(SaveData.store, today(), id):
 		SaveData.save_data()
 		Sfx.play("clear")
-		show_bag()
+		show_market()
 	else:
 		Ui.toast(m, tr("今天的交易次數用完了"))
 
@@ -772,6 +809,6 @@ func _buy(k: int) -> void:
 	if Market.buy(SaveData.store, today(), k):
 		SaveData.save_data()
 		Sfx.play("win")
-		show_bag()
+		show_market()
 	else:
 		Ui.toast(m, tr("金幣不夠，或今天的交易次數用完了"))

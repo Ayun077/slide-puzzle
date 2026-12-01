@@ -47,3 +47,17 @@ static func export(path: String) -> String:
 	var dest := target.path_join(path.get_file())
 	DirAccess.copy_absolute(ProjectSettings.globalize_path(path), dest)
 	return dest
+
+
+## 網頁版分享（2026-12-01 開發者：「拍照連結分享功能」）：交給網頁外框 bf_shell.js 的 window.bfShare：
+## 手機瀏覽器叫出系統分享選單（照片＋文字＋遊戲連結）；電腦下載照片、把文字和連結複製到剪貼簿。
+## 回傳 "share"／"download"；不是網頁版或外框沒載入回傳 ""
+static func share_web(path: String, text: String, url: String) -> String:
+	if not OS.has_feature("web"):
+		return ""
+	var bytes := FileAccess.get_file_as_bytes(path)
+	if bytes.is_empty():
+		return ""
+	var js := "window.bfShare ? window.bfShare(%s, %s, %s, %s) : ''" % [JSON.stringify(Marshalls.raw_to_base64(bytes)), JSON.stringify(text), JSON.stringify(url), JSON.stringify(path.get_file())]
+	var r = JavaScriptBridge.eval(js, true)
+	return String(r) if r != null else ""

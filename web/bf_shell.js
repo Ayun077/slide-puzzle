@@ -1,4 +1,4 @@
-// 方塊森林網頁版外框（2026-11-29，CrazyGames 退件後改善電腦版畫面）
+// 方塊露營網頁版外框（2026-11-29，CrazyGames 退件後改善電腦版畫面）
 // 1. 遊戲是 720×1280 直式：寬視窗（電腦瀏覽器）時把遊戲畫布縮成直式置中，手機直式照舊填滿
 //    （匯出設定 html/canvas_resize_policy=0：畫布大小由這支腳本決定，Godot 會跟著畫布大小調整）
 // 2. 兩側空白畫上像素風森林（全部用程式畫，沒有外部圖檔），取代原本的黑邊
@@ -114,6 +114,39 @@
       }
     }
   }
+
+  // 3. 顯示名稱（2026-12-01 改名「方塊露營 Block Camp」；Godot 的專案內部名稱不能改，否則存檔路徑會變）
+  document.title = 'Block Camp';
+
+  // 4. 照片分享（2026-12-01 開發者：「拍照連結分享功能」）：遊戲呼叫 window.bfShare(base64 PNG, 文字, 連結, 檔名)
+  //    手機瀏覽器有系統分享選單（Web Share API、可帶檔案）就叫出來；不支援時下載照片、把文字和連結複製到剪貼簿。
+  //    回傳 'share'／'download'（立即回傳，分享本身是非同步）。CrazyGames 版遊戲端不給連結（url 空字串）。
+  window.bfShare = function (b64, text, url, name) {
+    var bin = atob(b64), arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    var blob = new Blob([arr], { type: 'image/png' });
+    var file = null;
+    try { file = new File([blob], name, { type: 'image/png' }); } catch (e) { file = null; }
+    var data = { files: file ? [file] : [], text: url ? text + ' ' + url : text };
+    function fallback() {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(data.text).catch(function () {});
+      }
+    }
+    if (file && navigator.canShare && navigator.share && navigator.canShare(data)) {
+      // 在 iframe 裡（itch、入口站）可能沒有分享權限：被拒絕（不是玩家自己取消）就改成下載
+      navigator.share(data).catch(function (e) { if (!e || e.name !== 'AbortError') fallback(); });
+      return 'share';
+    }
+    fallback();
+    return 'download';
+  };
 
   window.addEventListener('resize', fit);
   if (document.readyState === 'loading') {

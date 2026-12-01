@@ -72,7 +72,7 @@ func _process(delta: float) -> void:
 				_bite_t = 0.0
 				_msg.text = tr("好重！是大傢伙！快拉竿！") if bool(_params.get("big", false)) else tr("咬鉤了！快拉竿！")
 				_btn.add_theme_color_override("font_color", Ui.DANGER)
-				Sfx.play("bump", 1.4)
+				Sfx.play("fish_bite")
 				Ui.vibrate(30)
 		"bite":
 			_bite_t += delta
@@ -92,7 +92,7 @@ func _on_press() -> void:
 			_t = 0.0
 			_msg.text = tr("指針停在綠色區域時按「收線」")
 			_btn.text = tr("收線！")
-			Sfx.play("tap")
+			Sfx.play("fish_hook")
 		"reel":
 			var z := float(_params["zone"])
 			var ok := _marker >= z and _marker <= z + float(_params["width"])
@@ -112,11 +112,12 @@ func _finish(success: bool, why: String) -> void:
 		_btn.remove_theme_color_override("font_color")
 		if not success:
 			_msg.text = why
-			Sfx.play("lose")
+			Sfx.play("fish_miss")
 			return
 		var c := Fishing.pick(date, 0)
 		reward = int(EXP_BERRIES.get(String(c["id"]), clampi(int(c["gold"]) / 30 + 1, 1, 6)))
 		_msg.text = tr("釣到%s！換到 %d 顆果子") % [tr(String(c["name"])), reward]
+		Sfx.play("fish_splash")
 		Sfx.play("win")
 		return
 	var r := Fishing.cast(SaveData.store, date, success, bait)
@@ -125,8 +126,9 @@ func _finish(success: bool, why: String) -> void:
 	_btn.remove_theme_color_override("font_color")
 	if not success:
 		_msg.text = why
-		Sfx.play("lose")
+		Sfx.play("fish_miss")
 		return
+	Sfx.play("fish_splash")
 	Sfx.play("win")
 	if String(r.get("item", "")) != "":
 		var CabinItems = load("res://scripts/core/cabin_items.gd")

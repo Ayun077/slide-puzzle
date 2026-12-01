@@ -17,9 +17,12 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 config/name="Block Forest"
 config/version="1.0.0"
 config/name_localized={
-"ja": "ブロックの森",
-"zh_CN": "方块森林",
-"zh_TW": "方塊森林"
+"en": "Block Camp",
+"es": "Block Camp",
+"ja": "ブロックキャンプ",
+"ko": "블록 캠프",
+"zh_CN": "方块露营",
+"zh_TW": "方塊露營"
 }
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")

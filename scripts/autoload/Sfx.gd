@@ -49,6 +49,29 @@ func _ready() -> void:
 	_streams["clear"] = _make(0.5, func(t): return _chord(t, [1046.5, 1318.5, 1568.0], 0.06))
 	_streams["win"] = _make(1.1, func(t): return _chord(t, [523.25, 659.25, 783.99, 1046.5], 0.11))
 	_streams["lose"] = _make(0.6, func(t): return _env(t, 0.01, 0.55) * 0.5 * sin(TAU * (440.0 - 160.0 * t) * t))
+	# 釣魚（2026-12-01 開發者：「釣魚的音效很怪，上鉤後更明顯」→ 原本借用撞方塊的聲音，改成釣魚專用）
+	# 咬鉤：浮標被拉下水的「啵、啵通」（音高快速往下掉的水滴聲兩下＋一點水聲）
+	_streams["fish_bite"] = _make(0.4, func(t): return _plop(t, 1.0) + _plop(t - 0.15, 0.7) + _env(t, 0.002, 0.08) * 0.10 * _soft_noise())
+	# 拉竿：捲線器的「答答答」（很短的齒輪聲，慢慢變小）
+	_streams["fish_hook"] = _make(0.42, func(t): return _ratchet(t) * _env(t, 0.004, 0.42))
+	# 釣起來：水花（柔和的水聲）＋一聲清亮的叮
+	_streams["fish_splash"] = _make(0.6, func(t): return _env(t, 0.004, 0.22) * 0.32 * _soft_noise() + _env(t - 0.08, 0.003, 0.3) * (0.22 * sin(TAU * 1318.5 * t) + 0.07 * sin(TAU * 2637.0 * t)) * (1.0 if t > 0.08 else 0.0))
+	# 魚跑掉：低沉的「撲通」
+	_streams["fish_miss"] = _make(0.5, func(t): return _env(t, 0.003, 0.4) * 0.45 * sin(TAU * (90.0 * t + 170.0 * 0.12 * (1.0 - exp(-t / 0.12)))) + _env(t, 0.002, 0.06) * 0.08 * _soft_noise())
+
+
+## 水滴「啵」：頻率從約 1100Hz 很快掉到 180Hz（相位照頻率積分，聽起來才是乾淨的滑音）；t < 0 時無聲
+static func _plop(t: float, amp: float) -> float:
+	if t < 0.0:
+		return 0.0
+	var ph := TAU * (180.0 * t + 900.0 * 0.03 * (1.0 - exp(-t / 0.03)))
+	return _env(t, 0.002, 0.09) * 0.55 * amp * sin(ph)
+
+
+## 齒輪聲：每 0.035 秒一下很短的「答」
+func _ratchet(t: float) -> float:
+	var tt := fmod(t, 0.035)
+	return exp(-tt * 260.0) * (0.30 * sin(TAU * 2100.0 * tt) + 0.18 * _noise())
 
 
 var _lp := 0.0
@@ -224,6 +247,7 @@ func play_music(name: String) -> void:
 		else:
 			name = Records.tune_of(rec)
 	_preview_id += 1
+	_set_preview("")
 	if _music.playing and _music.get_meta("track", "") == name:
 		return
 	if rec != "" and name == rec:
@@ -469,25 +493,41 @@ func restart_music() -> void:
 
 var _preview_id := 0
 var _preview_wait := {}  # 網頁版：等下載好再試聽的唱片 {path, id, secs, my}
+## 正在試聽的唱片 id（"" = 沒有）；變了就發 preview_changed，音樂盒、商店的「試聽／停止」按鈕跟著換字
+var preview_rec := ""
+signal preview_changed
 
 
-## 試聽唱片（商店、音樂盒還沒拿到的唱片）：有音樂檔播檔案；網頁版還沒下載就先下載、好了再播；手機版沒檔案才播合成小曲；先播 secs 秒，之後換回原本該播的音樂
-func preview_record(id: String, secs: float = 12.0) -> void:
+func _set_preview(id: String) -> void:
+	if preview_rec != id:
+		preview_rec = id
+		preview_changed.emit()
+
+
+## 試聽唱片（商店、音樂盒還沒拿到的唱片）：有音樂檔播檔案；網頁版還沒下載就先下載、好了再播；手機版沒檔案才播合成小曲。
+## 2026-12-01 開發者：「目前不能完全試聽」→ secs <= 0（預設）＝整首播完，播完或按「停止」就換回原本該播的音樂
+func preview_record(id: String, secs: float = 0.0) -> void:
 	var file := Records.music_file(id)
 	var tune := Records.tune_of(id)
 	if file == "" and not TUNES.has(tune):
 		return
 	_preview_id += 1
 	var my := _preview_id
+	_set_preview(id)
 	var start := func(s: AudioStream) -> void:
 		if my != _preview_id:
 			return  # 合成好之前又按了別的
+		var dur := secs
+		if dur <= 0.0:
+			if "loop" in s:
+				s.set("loop", false)
+			dur = s.get_length() if s.get_length() > 1.0 else 30.0
 		_music.stream = s
 		_music.set_meta("track", "preview")
 		_music.play()
-		get_tree().create_timer(secs).timeout.connect(func():
+		get_tree().create_timer(dur + 0.2).timeout.connect(func():
 			if my == _preview_id:
-				restart_music())
+				stop_preview())
 	if file != "":
 		start.call(_file_stream(file))
 	elif OS.has_feature("web"):
@@ -496,6 +536,16 @@ func preview_record(id: String, secs: float = 12.0) -> void:
 		_want_download(Records.download_path(id), true)
 	else:
 		_with_tune(tune, start)
+
+
+## 停止試聽，換回原本該播的音樂
+func stop_preview() -> void:
+	if preview_rec == "":
+		return
+	_preview_id += 1
+	_preview_wait = {}
+	_set_preview("")
+	restart_music()
 
 
 # ---------- 音量（設定頁的滑桿，0～100） ----------

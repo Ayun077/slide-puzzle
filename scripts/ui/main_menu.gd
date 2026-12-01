@@ -32,6 +32,8 @@ const Unlocks = preload("res://scripts/core/unlocks.gd")
 const Onboarding = preload("res://scripts/core/onboarding.gd")
 const WelcomeGift = preload("res://scripts/core/welcome_gift.gd")
 const Badges = preload("res://scripts/core/badges.gd")
+const Records = preload("res://scripts/core/records.gd")
+const ItemIcon = preload("res://scripts/ui/item_icon.gd")
 
 const PROTOS := {
 	"a": {"name": "主線關卡", "desc": "每關是一張像素圖。點方塊讓它沿箭頭滑出，依序排進下方 5 格暫存區；\n連續 3 個同色才消除。把整張圖拆完、收進圖鑑！", "scene": "res://scenes/game_a.tscn"},
@@ -389,6 +391,8 @@ func show_cabin(area: String = "") -> void:
 	if st.owns("musicbox"):
 		act_specs.append([tr("音樂盒"), forest.show_music, Color("#fbe0ea")])
 	act_specs.append([tr("拍照"), func(): forest.take_photo(_room), Color("#fff3c4")])
+	if _cabin_area == "in" and st.owns("frame"):
+		act_specs.append([tr("牆上掛圖"), _pick_frame_picture, Color("#f6e3c0")])
 	act_specs.append([tr("相簿"), forest.show_album, Ui.PANEL])
 	if PixelUi.on() and _count_area_items(_cabin_area) > 0:  # 家具自由擺放（2026-11-25）
 		act_specs.append([tr("擺放"), _start_layout, Color("#f6e3c0")])
@@ -433,7 +437,7 @@ func show_cabin(area: String = "") -> void:
 				sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				body.add_child(sl)
 	if _cabin_area in CabinItems.SCENES:
-		var l := Ui.label(tr("第 %d 章全部過關解鎖的風景。寵物也會來這裡散步！") % CabinItems.SCENES[_cabin_area], 20, Ui.DIM)
+		var l := Ui.label(tr("第 %d～%d 關全部過關解鎖的風景。寵物也會來這裡散步！") % [int(CabinItems.SCENES[_cabin_area]) * 10 - 9, int(CabinItems.SCENES[_cabin_area]) * 10], 20, Ui.DIM)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		body.add_child(l)
 		return
@@ -486,7 +490,7 @@ func _cabin_tab(a: String) -> void:
 		var e := Products.find(CabinItems.EXP_AREAS[a])
 		Ui.toast(self, tr("「%s」要先在商店買小屋擴建（%s 金幣）") % [tr(String(e["name"])), Scoring.comma(int(e["price_gold"]))], 2.2)
 	else:
-		Ui.toast(self, tr("主線第 %d 章全部過關後解鎖") % CabinItems.SCENES[a], 2.0)
+		Ui.toast(self, tr("主線第 %d～%d 關全部過關後解鎖") % [int(CabinItems.SCENES[a]) * 10 - 9, int(CabinItems.SCENES[a]) * 10], 2.0)
 
 
 func _buy_set(sid: String) -> void:
@@ -506,7 +510,14 @@ func _set_cabin_theme(tid: String) -> void:
 
 
 ## 最近收集的像素圖（相框用）：過關編號最大的那張
+## 2026-12-01 開發者：「像素畫框可以自己挑選解鎖的完美關卡顯示」→ 設定裡有挑過、而且是完美過關的關就掛那張，否則掛最新過關的
 func _latest_picture() -> Array:
+	var fl := int(SaveData.store.data["settings"].get("frame_level", 0))
+	if fl > 0 and SaveData.store.is_perfect("a", fl):
+		var fd := LevelLib.load_level("a", fl)
+		var fr: Array = fd.get("picture", {}).get("rows", [])
+		if not fr.is_empty():
+			return fr
 	var best := 0
 	for lv in SaveData.store.data["cleared"]["a"]:
 		best = maxi(best, int(lv))
@@ -514,6 +525,62 @@ func _latest_picture() -> Array:
 		return []
 	var d := LevelLib.load_level("a", best)
 	return d.get("picture", {}).get("rows", [])
+
+
+## 相框挑圖：完美過關的關卡圖（加上「最新過關」）排成格子，點一下就掛上牆
+func _pick_frame_picture() -> void:
+	var st = SaveData.store
+	var cur := int(st.data["settings"].get("frame_level", 0))
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	var levels := [0]
+	for lv in range(1, LevelLib.count("a") + 1):
+		if st.is_perfect("a", lv):
+			levels.append(lv)
+	for lv in levels:
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(124, 138)
+		b.focus_mode = Control.FOCUS_NONE
+		var bs := Ui.card_style(Ui.ACCENT if lv == cur else Ui.PANEL, 14)
+		b.add_theme_stylebox_override("normal", bs)
+		b.add_theme_stylebox_override("hover", bs)
+		b.add_theme_stylebox_override("pressed", bs)
+		var v := VBoxContainer.new()
+		v.set_anchors_preset(Control.PRESET_FULL_RECT)
+		v.alignment = BoxContainer.ALIGNMENT_CENTER
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(v)
+		if lv == 0:
+			var nl := Ui.label(tr("最新過關"), 20, Ui.TEXT)
+			nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			nl.custom_minimum_size = Vector2(110, 0)
+			nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			v.add_child(nl)
+		else:
+			var rows: Array = LevelLib.load_level("a", lv).get("picture", {}).get("rows", [])
+			if not rows.is_empty():
+				var pv: Control = PictureView.make(rows, floorf(96.0 / maxf(rows.size(), String(rows[0]).length())))
+				pv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				pv.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+				v.add_child(pv)
+			var ll := Ui.label(tr("第 %d 關") % lv, 16, Ui.DIM)
+			ll.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			v.add_child(ll)
+		b.pressed.connect(func() -> void:
+			st.data["settings"]["frame_level"] = lv
+			SaveData.save_data()
+			Sfx.play("button")
+			_close_dialog()
+			show_cabin(_cabin_area))
+		grid.add_child(b)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(560, minf(600.0, 160.0 * ceili(levels.size() / 4.0)))
+	scroll.add_child(grid)
+	var body := tr("選一張完美過關（暫存區也清空）的圖掛在牆上。") if levels.size() > 1 else tr("還沒有完美過關的圖。過關時把暫存區也清空，就能把那張圖掛上牆！")
+	_dialog = Ui.overlay(self, tr("牆上掛圖"), body, Ui.ACCENT, [[tr("關閉"), _close_dialog]], scroll)
 
 
 ## 商店卡片：家具預覽圖＋名稱＋價格按鈕
@@ -692,7 +759,7 @@ func show_credits() -> void:
 	_content.add_theme_constant_override("separation", 20)
 	_header(tr("致謝與授權"), show_settings)
 	var box := _scroll_box()
-	box.add_child(_wrap_label(tr("感謝這些工具與素材，讓方塊森林得以完成。"), 22, Ui.DIM))
+	box.add_child(_wrap_label(tr("感謝這些工具與素材，讓方塊露營得以完成。"), 22, Ui.DIM))
 	for i in Credits.ENTRIES.size():
 		var e: Dictionary = Credits.ENTRIES[i]
 		var card := PanelContainer.new()
@@ -1243,7 +1310,7 @@ func show_main() -> void:
 	badge.custom_minimum_size.x = 150
 	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(badge)
-	# 2026-11-24 開發者：主頁不用顯示「方塊森林」標誌；中間改放季節天氣、信箱、營火之夜（原本擠在橫幅右邊）
+	# 2026-11-24 開發者：主頁不用顯示遊戲名稱標誌；中間改放季節天氣、信箱、營火之夜（原本擠在橫幅右邊）
 	var mid: Control = forest.home_actions()
 	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mid.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1373,6 +1440,8 @@ func show_main() -> void:
 		_ask_first_name(_close_dialog)
 	elif SaveData.enabled and cleared >= 1 and WelcomeGift.can_claim(SaveData.store, SaveData.today()):
 		_show_welcome_gift.call_deferred()  # 前三天登入禮（這次不跳新功能說明卡，下次回主頁再跳）
+	elif SaveData.enabled and not _quiet_home and not Records.untold(SaveData.store).is_empty():
+		_show_new_record.call_deferred()
 	elif SaveData.enabled and not _quiet_home:
 		_show_unlock_guide.call_deferred()
 	_quiet_home = false
@@ -1473,6 +1542,7 @@ func _unlock_open(feature: String) -> Callable:
 		"daily": return show_daily
 		"endless": return adventure.show_endless
 		"expedition": return adventure.show_expedition
+		"market": return adventure.show_market
 		_: return adventure.show_bag
 
 
@@ -1508,6 +1578,27 @@ func _mark_guide_seen(feat: String) -> void:
 	if not ("unlock_" + feat) in seen:
 		seen.append("unlock_" + feat)
 		SaveData.save_data()
+
+
+## 拿到新唱片（2026-12-01 開發者：「玩家很容易不知道唱片可以換音樂」）：回主頁跳一次，直接打開音樂盒
+func _show_new_record() -> void:
+	if is_instance_valid(_dialog) or not is_inside_tree():
+		return
+	var st = SaveData.store
+	var ids := Records.untold(st)
+	if ids.is_empty():
+		return
+	Records.mark_told(st, ids)
+	SaveData.save_data()
+	var names := []
+	for id in ids:
+		names.append(tr(String(Records.find(id).get("name", id))))
+	var open_box := func() -> void:
+		_close_dialog()
+		load("res://scripts/ui/record_box.gd").new(self).open()
+	_dialog = Ui.overlay(self, tr("拿到新唱片！"), tr("「%s」
+放進音樂盒，主頁和小木屋的背景音樂就會換成這首。還沒拿到的唱片也能先試聽整首。") % "、".join(names), Ui.ACCENT,
+		[[tr("打開音樂盒"), open_box, Ui.ACCENT], [tr("知道了"), _close_dialog]], ItemIcon.make(String(ids[0]), 96))
 
 
 ## 一次回主頁最多跳一張（2026-11-28：以前按「知道了」會接著跳下一張，前幾關會連跳好幾張）
@@ -1606,9 +1697,11 @@ func _hero_card(n: int) -> Control:
 		if not SaveData.is_cleared("a", i):
 			next = i
 			break
-	var box := HBoxContainer.new()
-	box.add_theme_constant_override("separation", 12)
-	var go: Callable = _start.bind("a", next) if next > 0 else show_select.bind("a")
+	# 2026-12-01 開發者：「把地圖入口跟主線關卡入口合併」→ 整張卡點下去開大陸地圖，右邊「開始」直接玩下一關
+	var go := func() -> void:
+		_map_mode = "a"
+		_map_region = -1  # 2026-12-01 開發者：點主線關卡先到大陸地圖
+		show_map("a")
 	var btn := _half_card(HERO_BG, Ui.ACCENT, go)
 	btn.custom_minimum_size = Vector2(0, 230)
 	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1620,32 +1713,32 @@ func _hero_card(n: int) -> Control:
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(ic)
 	var cleared := Unlocks.cleared_count(SaveData.store)
+	var region := tr(String(Themes.info(Themes.of_level(next))["name"])) if next > 0 else tr("主線關卡")
 	_half_text(row, [
-		[tr("主線關卡"), 24, Ui.TEXT.lerp(Ui.ACCENT, 0.5)],
+		[region, 24, Ui.TEXT.lerp(Ui.ACCENT, 0.5)],
 		[tr("第 %d 關") % next if next > 0 else Ui.short("全部過關！"), 44, Ui.TEXT],
-		[tr("%d / %d 關") % [cleared, n], 20, Ui.DIM],
+		["%s　%s" % [tr("%d / %d 關") % [cleared, n], tr("看地圖 ›")], 20, Ui.DIM],
 	])
-	# 「開始」膠囊：讓人一眼知道這張卡可以直接玩
-	var pill := PanelContainer.new()
+	# 「開始」膠囊：直接玩下一關（卡片其他地方是開地圖）
+	var pill := Button.new()
+	pill.focus_mode = Control.FOCUS_NONE
 	var ps := Ui.card_style(Ui.ACCENT, 16)
 	ps.content_margin_left = 20
 	ps.content_margin_right = 20
-	ps.content_margin_top = 10
-	ps.content_margin_bottom = 10
-	pill.add_theme_stylebox_override("panel", ps)
+	ps.content_margin_top = 14
+	ps.content_margin_bottom = 14
+	for st in ["normal", "hover", "pressed"]:
+		pill.add_theme_stylebox_override(st, ps)
 	pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var pl := Ui.label(tr("開始") if next > 0 else Ui.short("選關"), 28, Color.WHITE)
-	pl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pill.add_child(pl)
+	pill.text = tr("開始") if next > 0 else Ui.short("地圖")
+	pill.add_theme_font_size_override("font_size", 28)
+	pill.add_theme_color_override("font_color", Color.WHITE)
+	pill.add_theme_color_override("font_hover_color", Color.WHITE)
+	pill.add_theme_color_override("font_pressed_color", Color.WHITE)
+	pill.pressed.connect(_start.bind("a", next) if next > 0 else go)
+	Ui._add_press_feel(pill)
 	row.add_child(pill)
-	box.add_child(btn)
-	var th := String(Products.shop(SaveData.store)["theme"])
-	var sel := _dock_btn(tr("地圖"), "tower", show_select.bind("a"), HomeStyle.col(th, "card"), HomeStyle.col(th, "edge"))
-	sel.custom_minimum_size = Vector2(112, 230)
-	sel.size_flags_horizontal = Control.SIZE_FILL
-	box.add_child(sel)
-	return box
+	return btn
 
 
 ## 小木屋卡片（半寬，2026-11-26）：左邊小屋圖示，右邊家具數
@@ -1736,7 +1829,8 @@ func show_modes() -> void:
 	_content.add_child(_lock_card(_endless_card(card, edge), "endless"))
 	var specs := [
 		["expedition", tr("森林探險"), tr("爬塔"), "tower", adventure.show_expedition],
-		["bag", tr("背包・市集"), tr("稀有物品"), "bag", adventure.show_bag],
+		["bag", tr("背包"), tr("稀有物品"), "bag", adventure.show_bag],
+		["market", tr("市集"), tr("買賣"), "coin", adventure.show_market],
 		["", tr("排行榜") if Release.ONLINE else tr("我的紀錄"), "", "trophy", show_leaderboard.bind(LB.DAILY)],
 	]
 	for sp: Array in specs:
@@ -2027,18 +2121,6 @@ func show_select(proto: String) -> void:
 
 # ---------- 章節地圖（主線） ----------
 
-const CHAPTERS := [
-	{"name": "第 1 章　木工房", "color": "#e8823a"},
-	{"name": "第 2 章　小鎮", "color": "#4fa89b"},
-	{"name": "第 3 章　森林朋友", "color": "#8dbf5a"},
-	{"name": "第 4 章　海邊假期", "color": "#6baed6"},
-	{"name": "第 5 章　湖邊", "color": "#4f9fcf"},
-	{"name": "第 6 章　山頂", "color": "#8a929e"},
-	{"name": "第 7 章　海邊碼頭", "color": "#c0563f"},
-	{"name": "第 8 章　花園", "color": "#6aa84f"},
-	{"name": "第 9 章　夜空", "color": "#4a4f8f"},
-	{"name": "第 10 章　城堡", "color": "#8a5aa8"},
-]
 const NODE := 116.0
 const ROW_H := 150.0
 const BANNER_H := 120.0
@@ -2048,6 +2130,7 @@ var _map_points: Array[Vector2] = []
 
 const MODES := [["a", "簡單"], ["h", "困難"]]  # 2026-11-23 開發者：挑戰難度先不做
 var _map_mode := "a"
+var _map_region := -1  # 大陸地圖：-1 = 大陸總覽，0～ = 正在看第幾個主題區的路線（2026-12-01）
 var _map_series: Array = []  # 每個節點所屬的系列（畫背景用）
 
 
@@ -2061,7 +2144,12 @@ func show_map(mode: String = "") -> void:
 	var mm := _map_mode
 	_clear()
 	_content.add_theme_constant_override("separation", 12)
-	_header(tr("主線關卡"), show_main)
+	if _map_region >= 0:
+		_header(tr(String(Themes.info(_map_region)["name"])), func() -> void:
+			_map_region = -1
+			show_map())
+	else:
+		_header(tr("大陸地圖"), show_main)
 	# 難度：簡單全部過關 → 困難；困難全部過關 → 挑戰
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 10)
@@ -2085,6 +2173,27 @@ func show_map(mode: String = "") -> void:
 		if SaveData.is_cleared(mm, i):
 			cleared += 1
 	_content.add_child(Ui.label(tr("已過關 %d / %d　★ %d / %d　%s 分") % [cleared, n, SaveData.total_stars(mm), n * 3, Scoring.comma(SaveData.store.total_score())], 22, Ui.ACCENT))
+	if _map_region < 0 or Themes.first_level(_map_region) > n:
+		_map_region = -1
+		var ws := ScrollContainer.new()
+		ws.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		ws.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		_content.add_child(ws)
+		var wm: Control = load("res://scripts/ui/world_map.gd").new()
+		wm.mode = mm
+		wm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		wm.region_pressed.connect(func(t: int) -> void:
+			_map_region = t
+			show_map())
+		wm.market_pressed.connect(adventure.show_market)
+		ws.add_child(wm)
+		# 捲到目前在打的那一區（地圖由南往北，第 1 區在最下面）
+		await get_tree().process_frame
+		if is_instance_valid(ws) and is_instance_valid(wm):
+			ws.scroll_vertical = int(maxf(0.0, wm.focus_y() - ws.size.y * 0.55))
+			if mm == "a":
+				_region_reward_popup(wm)
+		return
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -2100,9 +2209,9 @@ func show_map(mode: String = "") -> void:
 	_map_points = []
 	_map_series = []
 	var chapters := ceili(n / 10.0)
-	for ch in chapters:
+	for ch in range(_map_region * 2, mini(chapters, _map_region * 2 + 2)):  # 這一區的兩段（各 10 關）
 		# 章節橫幅
-		var info: Dictionary = CHAPTERS[ch] if ch < CHAPTERS.size() else {"name": "第 %d 章" % (ch + 1), "color": "#a8754a"}
+		var info: Dictionary = {"name": Themes.half_name(ch * 10 + 1), "color": Themes.info(ch / 2)["color"]}
 		var banner := PanelContainer.new()
 		var sb := Ui.card_style(Color(String(info["color"])), 26)
 		sb.border_color = Color(String(info["color"])).darkened(0.25)
@@ -2156,6 +2265,33 @@ func show_map(mode: String = "") -> void:
 	await get_tree().process_frame
 	if is_instance_valid(scroll):
 		scroll.scroll_vertical = int(maxf(0.0, focus_y - 300.0))
+
+
+## 剛全區完成的區域：在地圖上跳一次獎勵說明（存檔 seen_intro "region_<id>"）
+func _region_reward_popup(wm: Control) -> void:
+	if not SaveData.enabled or is_instance_valid(_dialog):
+		return
+	var st = SaveData.store
+	for t in Themes.count():
+		var key := "region_" + String(Themes.info(t)["id"])
+		if key in st.data["seen_intro"] or not wm.region_done(t):
+			continue
+		st.data["seen_intro"].append(key)
+		SaveData.save_data()
+		var rw: Dictionary = wm.rewards(t)
+		var names := []
+		for b in rw["pets"]:
+			names.append(tr(String(b["name"])))
+		var body := tr("頭目夥伴可以在商店領養：%s") % "、".join(names)
+		for area in rw["scenes"]:
+			body += "
+" + tr("小木屋新風景：%s") % tr(wm._scene_name(String(area)))
+		if t + 1 < Themes.count():
+			body += "
+" + tr("下一區「%s」開放了！") % tr(String(Themes.info(t + 1)["name"]))
+		Sfx.play("win")
+		_dialog = Ui.overlay(self, tr("「%s」全區完成！") % tr(String(Themes.info(t)["name"])), body, Ui.ACCENT, [[tr("知道了"), _close_dialog, Ui.ACCENT]])
+		return
 
 
 func _map_tab(mode: String) -> void:

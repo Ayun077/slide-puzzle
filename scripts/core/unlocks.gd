@@ -7,16 +7,18 @@ extends RefCounted
 ## 每日挑戰不要太晚（第 7 關）：它是每天回來玩的理由。
 ## 2026-11-27 開發者（itch 試玩回饋）：「商店太晚出現、早期金幣用途不明」→ 商店改成過第 2 關就開（背包照舊第 10 關）。
 
+## 2026-12-01 開發者：「推出的功能都在前二十關解鎖完畢」→ 全部壓到第 20 關內（主題 1 走完就全開）；背包與市集拆開，市集在第 10 關頭目之後
 const REQ: Dictionary = {
 	"cabin": 1,
+	"store": 2,
 	"gallery": 3,
 	"character": 5,
-	"daily": 7,
-	"store": 2,
-	"bag": 10,
-	"pass": 14,
-	"endless": 18,
-	"expedition": 25,
+	"daily": 6,
+	"bag": 8,
+	"market": 10,
+	"pass": 12,
+	"endless": 15,
+	"expedition": 18,
 }
 
 ## 營火之夜（只在晚上出現的主頁小按鈕）：2026-11-28 開發者「營火之夜等解鎖後再出現」→ 主線過 NIGHT_REQ 關才顯示。
@@ -27,7 +29,7 @@ const NIGHT_REQ := 12
 ## 舊版門檻（2026-11-26 以前）：舊存檔照這個表算已經開過的功能，改版後不會被重新鎖上
 const LEGACY_REQ: Dictionary = {
 	"cabin": 1, "gallery": 1, "pass": 1, "character": 2, "store": 2,
-	"daily": 3, "endless": 3, "expedition": 5, "bag": 5,
+	"daily": 3, "endless": 3, "expedition": 5, "bag": 5, "market": 5,
 }
 
 const NAMES: Dictionary = {
@@ -39,7 +41,8 @@ const NAMES: Dictionary = {
 	"daily": "每日挑戰",
 	"endless": "無限模式",
 	"expedition": "森林探險",
-	"bag": "背包・市集",
+	"bag": "背包",
+	"market": "市集",
 }
 
 

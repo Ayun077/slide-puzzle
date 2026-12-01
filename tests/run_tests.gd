@@ -359,7 +359,7 @@ func _test_a_pictures() -> void:
 		ids[pic["id"]] = true
 		var sz := APictures.size_of(pic)
 		check(sz.x >= 6 and sz.x <= 8 and sz.y >= 8 and sz.y <= 10, "%s 尺寸在 6×8～8×10 內" % pic["id"])
-	# 重力章（2026-11-30）：標 gravity 的圖在重力下不會變形（每個格子底下都有格子或是最底列）；主線與困難第 51～60 關都是重力關
+	# 重力章（2026-11-30）：標 gravity 的圖在重力下不會變形（每個格子底下都有格子或是最底列）；主線與困難第 71～80 關都是重力關（2026-12 主題重排後）
 	var grav_bad := []
 	for i in APictures.PICTURES.size():
 		var gp: Dictionary = APictures.PICTURES[i]
@@ -376,9 +376,9 @@ func _test_a_pictures() -> void:
 				grav_bad.append("%s 第 %d 關沒開重力" % [mode, i + 1])
 	check(grav_bad.is_empty(), "重力圖不會變形、對應的關卡都開了重力（%s）" % [grav_bad])
 	var gcount := 0
-	for i in range(50, 60):
+	for i in range(70, 80):
 		gcount += 1 if APictures.PICTURES[i].get("gravity", false) else 0
-	check(gcount == 10, "第 6 章（第 51～60 關）全部是重力圖")
+	check(gcount == 10, "湖光山色後半（第 71～80 關）全部是重力圖")
 	check(String(APictures.daily_pic(51)["id"]) == "pine" and String(APictures.daily_pic(50)["id"]) == "snow_peak" and String(APictures.daily_pic(10)["id"]) == String(APictures.PICTURES[10]["id"]), "每日挑戰沿用第 6 章換圖前的舊圖")
 
 
@@ -2317,7 +2317,7 @@ func _test_credits() -> void:
 			var s := String(e[k])
 			if s.unicode_at(0) > 0x2E80 and not en.has(s):
 				miss.append(s)
-	for s in ["致謝與授權", "查看授權全文", "感謝這些工具與素材，讓方塊森林得以完成。"]:
+	for s in ["致謝與授權", "查看授權全文", "感謝這些工具與素材，讓方塊露營得以完成。"]:
 		if not en.has(s):
 			miss.append(s)
 	check(miss.is_empty(), "致謝頁字串都有英文翻譯 %s" % str(miss))
@@ -2412,12 +2412,12 @@ func _test_ux_1126() -> void:
 		s.mark_cleared("a", lv, 3)
 	check(UL.is_open(s, "gallery") and not UL.is_open(s, "character"), "過 3 關：圖鑑開、人物還沒")
 	check(UL.newly_unlocked(1, 2) == ["store"], "過第 2 關就開商店（2026-11-27 開發者：早期金幣要有用途）")
-	check(UL.newly_unlocked(9, 10) == ["bag"], "過第 10 關開背包市集")
-	check(UL.newly_unlocked(24, 25) == ["expedition"], "過第 25 關開森林探險（最後一個）")
+	check(UL.newly_unlocked(7, 8) == ["bag"] and UL.newly_unlocked(9, 10) == ["market"], "過第 8 關開背包、第 10 關開市集（2026-12 拆開）")
+	check(UL.newly_unlocked(17, 18) == ["expedition"], "過第 18 關開森林探險（最後一個）")
 	var last := 0
 	for k in UL.REQ:
 		last = maxi(last, int(UL.REQ[k]))
-	check(last >= 20, "全部功能要過第 20 關以上才開完（不要太快全開）")
+	check(last >= 15 and last <= 20, "全部功能在第 20 關內開完（2026-12-01 開發者），但不要太快全開")
 	# 舊存檔（沒有 unlocked 欄位）：照舊門檻保留已經開過的功能，不會被鎖回去
 	var old := SaveStore.new()
 	for lv in range(1, 6):
@@ -2426,7 +2426,7 @@ func _test_ux_1126() -> void:
 	oj.erase("unlocked")
 	var old2 := SaveStore.new()
 	old2.from_json(JSON.stringify(oj))
-	check(UL.is_open(old2, "pass") and UL.is_open(old2, "bag") and UL.is_open(old2, "expedition"), "舊存檔過 5 關：原本開過的通行證、背包、探險照樣開著")
+	check(UL.is_open(old2, "pass") and UL.is_open(old2, "bag") and UL.is_open(old2, "market") and UL.is_open(old2, "expedition"), "舊存檔過 5 關：原本開過的通行證、背包、市集、探險照樣開著")
 	check(not "pass" in UL.newly_unlocked(9, 10, old2), "舊存檔早就開過的功能，過關時不再顯示「新解鎖」")
 	var new2 := SaveStore.new()
 	new2.from_json(old.to_json())

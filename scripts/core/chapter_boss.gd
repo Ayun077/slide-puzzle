@@ -27,15 +27,16 @@ const MINI_BONUS_GOLD := 80
 ## 第 8～10 章（2026-11-29 加到 100 關）維持 3 秒（開發者定的最快），難度改由頭目的特殊方塊增加
 const ATTACK_SEC := [10, 9, 8, 6, 5, 4, 3, 3, 3, 3]
 
+## 2026-12-01 改版：頭目跟著主題內容重排（花園的小豬在第 40 關…），倒數秒數仍照關卡位置
 const BOSSES := [
 	{"kind": "squirrel", "name": "木屑松鼠", "line": "木工房的方塊都是我的！", "skill": "", "feats": {}},
 	{"kind": "fox", "name": "惡作劇狐狸", "line": "小鎮的信件被我打包成方塊了～", "skill": "變色把戲：方塊會一直換顏色", "feats": {"chameleons": 2}},
 	{"kind": "hedgehog", "name": "刺刺刺蝟", "line": "想過去？先拆掉我的刺刺方塊！", "skill": "刺刺炸彈：數字歸零前要讓它滑出", "feats": {"bombs": 1}},
+	{"kind": "pig", "name": "貪吃小豬", "line": "花園的花都是我的，方塊也是！", "skill": "藤蔓綁繩：綁繩加上會換顏色的方塊", "feats": {"ties": 2, "chameleons": 1}},
 	{"kind": "tiger", "name": "曬太陽老虎", "line": "別吵我睡午覺……除非你拆得完。", "skill": "懶洋洋綁繩：兩塊綁在一起才走得動", "feats": {"ties": 2}},
+	{"kind": "rabbit", "name": "兔船長", "line": "碼頭的最後一箱貨，看你拆不拆得完！", "skill": "全員出動：綁繩、炸彈、變色一起來", "feats": {"ties": 1, "bombs": 1, "chameleons": 1}},
 	{"kind": "owl", "name": "湖畔貓頭鷹", "line": "這道題，連我都想了一整晚。", "skill": "夜色變幻：更多會換顏色的方塊", "feats": {"chameleons": 3}},
 	{"kind": "gorilla", "name": "山頂大猩猩", "line": "山頂的方塊，比石頭還硬！", "skill": "落石炸彈：兩顆炸彈同時倒數", "feats": {"bombs": 2}},
-	{"kind": "rabbit", "name": "兔船長", "line": "碼頭的最後一箱貨，看你拆不拆得完！", "skill": "全員出動：綁繩、炸彈、變色一起來", "feats": {"ties": 1, "bombs": 1, "chameleons": 1}},
-	{"kind": "pig", "name": "貪吃小豬", "line": "花園的花都是我的，方塊也是！", "skill": "藤蔓綁繩：綁繩加上會換顏色的方塊", "feats": {"ties": 2, "chameleons": 1}},
 	{"kind": "deer", "name": "星空小鹿", "line": "星星排好了，你拆得動嗎？", "skill": "流星炸彈：會換顏色的方塊加上炸彈", "feats": {"chameleons": 2, "bombs": 1}},
 	{"kind": "dragon", "name": "城堡守護龍", "line": "走到這裡的人，你是第一個！", "skill": "守護龍的考驗：綁繩、兩顆炸彈、變色一起來", "feats": {"ties": 1, "bombs": 2, "chameleons": 1}},
 ]
@@ -46,11 +47,11 @@ const MINIS := [
 	{"kind": "cat_orange", "name": "貪睡橘貓", "line": "這些方塊是我的貓窩，不准拿！"},
 	{"kind": "shiba", "name": "看門柴犬", "line": "汪！要過去得先手腳快一點！"},
 	{"kind": "lop", "name": "垂耳兔小隊長", "line": "小隊長命令：三秒內動起來！"},
+	{"kind": "frog", "name": "花園青蛙", "line": "花園的方塊，一塊都不准摘！"},
 	{"kind": "calico", "name": "三花貓班長", "line": "點名！動作慢的要罰站～"},
+	{"kind": "bluesheep", "name": "碼頭綿羊", "line": "咩～跟得上我的節奏嗎？"},
 	{"kind": "dog", "name": "巡山小狗", "line": "山路上的方塊歸我巡邏！"},
 	{"kind": "snowfox", "name": "雪地狐狸", "line": "雪一下，方塊就凍住啦！"},
-	{"kind": "bluesheep", "name": "碼頭綿羊", "line": "咩～跟得上我的節奏嗎？"},
-	{"kind": "frog", "name": "花園青蛙", "line": "花園的方塊，一塊都不准摘！"},
 	{"kind": "bat", "name": "夜空蝙蝠", "line": "天黑了，方塊歸我管～"},
 	{"kind": "penguin", "name": "守門企鵝", "line": "城門由我守，快一點才過得去！"},
 ]

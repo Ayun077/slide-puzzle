@@ -77,7 +77,7 @@ const MOVED_TO_PETS := {"cat": "pet_orangecat", "dog": "pet_shiba"}
 ## 擴建空間 → 需要的擴建商品
 const EXP_AREAS := {"attic": "exp_attic", "tree": "exp_tree", "boat": "exp_boat"}
 ## 章節風景（第 5～7 章全部過關才解鎖，只能參觀）
-const SCENES := {"lake": 5, "peak": 6, "pier": 7}
+const SCENES := {"lake": 7, "peak": 8, "pier": 6}  # 2026-12 主題重排：第 61～70（湖邊）、71～80（山頂）、51～60（碼頭）關全過解鎖
 
 
 

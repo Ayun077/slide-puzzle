@@ -137,7 +137,7 @@ func show() -> void:
 			if Products.can_buy(st, "supporter"):
 				_section(tr("支持開發者"))
 				_list.add_child(_wide_card("supporter", tr("移除廣告＋8,000 金幣＋小屋專屬「開發者感謝雕像」。
-方塊森林是一個人開發的小遊戲，喜歡的話可以請我喝杯咖啡，謝謝你！"), "noads"))
+方塊露營是一個人開發的小遊戲，喜歡的話可以請我喝杯咖啡，謝謝你！"), "noads"))
 			_section(tr("金幣"))
 			var coins := HBoxContainer.new()
 			coins.add_theme_constant_override("separation", 12)
@@ -483,9 +483,11 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 		rv.custom_minimum_size = Vector2(230, 110)
 		rv.add_theme_constant_override("separation", 8)
 		rv.add_child(ItemIcon.framed(id, 84, int(p["rarity"])))
-		var sb := Ui.button(tr("▶ 試聽"), Vector2(120, 90), Color("#fbe0ea"))
+		var RB = load("res://scripts/ui/record_box.gd")
+		var sb := Ui.button(tr("■ 停止") if Sfx.preview_rec == id else tr("▶ 試聽"), Vector2(120, 90), Color("#fbe0ea"))
 		sb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		sb.pressed.connect(func(): Sfx.preview_record(id))
+		sb.pressed.connect(func(): RB.toggle_preview(id))
+		RB.watch_preview(sb, id, "▶ 試聽", "■ 停止")
 		rv.add_child(sb)
 		frame.add_child(rv)
 	else:

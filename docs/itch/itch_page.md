@@ -3,7 +3,7 @@
 封面圖：`docs/itch/cover_630x500.png`
 
 ## 標題
-方塊森林 Block Forest
+方塊露營 Block Camp
 
 ## 一句話簡介（Short description，itch 上限 100 字元左右）
 - 中：點一下，方塊就朝箭頭滑出；湊滿 3 個同色就消除的療癒解謎。

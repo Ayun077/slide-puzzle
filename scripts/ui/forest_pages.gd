@@ -193,6 +193,24 @@ func home_actions() -> Control:
 	mail.pressed.connect(show_mailbox)
 	_fit_button(mail)
 	btns.add_child(mail)
+	# 2026-12-01 開發者：「玩家很容易不知道唱片可以換音樂」→ 有唱片後主頁直接有音樂盒按鈕（有新唱片時變紅）
+	var RecordsLib = load("res://scripts/core/records.gd")
+	if not RecordsLib.owned(st).is_empty():
+		var has_new: bool = not (Products.shop(st).get("records_new", []) as Array).is_empty()
+		# 小圖示鈕（文字鈕三顆並排會把主頁撐寬、整頁偏右，2026-12-01）
+		var mb := Ui.button("", Vector2(56, 52), Ui.DANGER if has_new else Ui.PANEL)
+		if pxu:
+			PxUi.key(mb, Ui.DANGER if has_new else PxUi.PAPER)
+		mb.tooltip_text = tr("音樂盒")
+		var note: Control = load("res://scripts/ui/item_icon.gd").make("sound", 40)
+		note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var nc := CenterContainer.new()
+		nc.set_anchors_preset(Control.PRESET_FULL_RECT)
+		nc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		nc.add_child(note)
+		mb.add_child(nc)
+		mb.pressed.connect(show_music)
+		btns.add_child(mb)
 	var hour := Time.get_datetime_dict_from_system()["hour"] as int
 	if Night.is_night(hour) and load("res://scripts/core/unlocks.gd").cleared_count(st) >= load("res://scripts/core/unlocks.gd").NIGHT_REQ:
 		var key := Night.night_key(today(), hour)
@@ -204,6 +222,11 @@ func home_actions() -> Control:
 		nb.pressed.connect(start_night)
 		_fit_button(nb)
 		btns.add_child(nb)
+	if btns.get_child_count() >= 3:  # 信箱＋音樂盒＋營火之夜：中間只有約 340 寬，兩顆文字鈕縮窄（2026-12-01 跑版：整頁被撐寬、看起來偏右）
+		btns.add_theme_constant_override("separation", 8)
+		for c: Control in btns.get_children():
+			if (c as Button).text != "":
+				c.custom_minimum_size.x = 134
 	return right
 
 
@@ -1213,11 +1236,20 @@ func _show_photo(path: String) -> void:
 	tr_.custom_minimum_size = Vector2(560, 360)
 	_close()
 	_dlg = Ui.overlay(m, tr("照片"), path.get_file().get_basename(), Ui.TEXT,
-		[[tr("存到裝置"), _export_photo.bind(path), Ui.ACCENT], [tr("刪除"), _delete_photo.bind(path), Ui.DANGER], [tr("關閉"), _close]], tr_)
+		[[tr("分享") if OS.has_feature("web") else tr("存到裝置"), _export_photo.bind(path), Ui.ACCENT], [tr("刪除"), _delete_photo.bind(path), Ui.DANGER], [tr("關閉"), _close]], tr_)
 
 
 func _export_photo(path: String) -> void:
-	var dest: String = load("res://scripts/core/photos.gd").export(path)
+	var Photos = load("res://scripts/core/photos.gd")
+	if OS.has_feature("web"):
+		var Rel = load("res://scripts/core/release.gd")
+		var how: String = Photos.share_web(path, tr("我在「方塊露營」布置的小木屋！"), "" if Rel.PORTAL else Rel.SHARE_URL)
+		if how == "download":
+			Ui.toast(m, tr("照片已下載") if Rel.PORTAL else tr("照片已下載，遊戲連結也複製好了"), 2.5)
+		elif how == "":
+			Ui.toast(m, tr("這個瀏覽器不能分享照片"), 2.2)
+		return
+	var dest: String = Photos.export(path)
 	if dest == "":
 		Ui.toast(m, tr("手機版的分享功能之後推出，照片先存在遊戲裡"), 2.2)
 	else:

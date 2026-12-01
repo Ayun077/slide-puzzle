@@ -39,7 +39,7 @@ static func defaults() -> Dictionary:
 		"daily": {"records": {}, "streak": 0, "best_streak": 0, "last_date": "", "tries": {}},  # 每日挑戰（日期為 UTC）
 		"custom": [],                                       # 玩家自己畫的關卡 [{name, code}]
 		"shop": Products.default_shop(),                   # 商店：移除廣告、主題、方塊造型
-		"settings": {"sound": true, "music": true, "vibration": true, "lang": "", "slide_sound": "marimba", "seasons": true, "music_track": "", "sfx_vol": 100, "music_vol": 80, "play_mode": "offwork", "colorblind": false},
+		"settings": {"sound": true, "music": true, "vibration": true, "lang": "", "slide_sound": "marimba", "seasons": true, "music_track": "", "sfx_vol": 100, "music_vol": 80, "play_mode": "offwork", "colorblind": false, "frame_level": 0},
 		# 2026-11-23 新增
 		"visitors": {"date": "", "progress": 0, "done": false, "claimed": false, "letters": [], "unread": 0},  # 森林訪客委託
 		"fishing": {"date": "", "count": 0, "caught": {}},                            # 釣魚（每天次數、釣過的種類）
@@ -59,6 +59,7 @@ static func defaults() -> Dictionary:
 		"layout": {},                                                                  # 家具自由擺放：空間 → {家具 id: [x, y] 位移（畫面寬高比例）}（2026-11-25）
 		"perfect": [],                                                                 # 完美過關（盤面清空時暫存區也消光）的關卡 "a:12"（2026-11-25）
 		"perfect_ms": {},                                                              # 每關第一次完美過關的耗時（毫秒）"a:12" → ms；選關排行榜用（2026-11-27）
+		"level_order": 2,                                                              # 主線關卡順序版本（2 = 2026-12 主題重排後；舊存檔讀進來時換算編號）
 	}
 
 
@@ -392,9 +393,45 @@ func from_json(text: String) -> bool:
 	var att = base["attempts"]
 	if not att is Dictionary or not att.get("used") is Dictionary or not att.get("bonus") is Dictionary:
 		base["attempts"] = {"date": "", "used": {}, "bonus": {}}
+	if int(d.get("level_order", 1)) < 2:
+		_renumber_levels(base)
+	base["level_order"] = 2
 	data = base
 	Records.migrate(self)  # 舊版音樂盒的選曲換成唱片（2026-11-24）
 	return true
+
+
+## 2026-12 主題重排：主線與困難的第 21～100 關換了順序 → 舊存檔裡用關卡編號記的資料（過關、星數、分數、完美）換到新編號，
+## 玩家拆過的圖還是算拆過（圖鑑本來就照圖記）
+static func _renumber_levels(base: Dictionary) -> void:
+	var TH = load("res://scripts/core/themes.gd")
+	for p in ["a", "h"]:
+		if base["cleared"].get(p) is Array:
+			var out := []
+			for lv in base["cleared"][p]:
+				out.append(TH.new_of_old(int(lv)))
+			base["cleared"][p] = out
+		for key in ["best", "scores"]:
+			if base[key] is Dictionary and base[key].get(p) is Dictionary:
+				var nd := {}
+				for k in base[key][p]:
+					nd[str(TH.new_of_old(int(k)))] = base[key][p][k]
+				base[key][p] = nd
+	var _ren := func(k: String) -> String:
+		var parts := k.split(":")
+		if parts.size() == 2 and parts[0] in ["a", "h"]:
+			return "%s:%d" % [parts[0], TH.new_of_old(int(parts[1]))]
+		return k
+	if base.get("perfect") is Array:
+		var pl := []
+		for k in base["perfect"]:
+			pl.append(_ren.call(String(k)))
+		base["perfect"] = pl
+	if base.get("perfect_ms") is Dictionary:
+		var pm := {}
+		for k in base["perfect_ms"]:
+			pm[_ren.call(String(k))] = base["perfect_ms"][k]
+		base["perfect_ms"] = pm
 
 
 static func _intify(v: Variant) -> Variant:

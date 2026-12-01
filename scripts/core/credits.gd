@@ -24,7 +24,7 @@ const ENTRIES := [
 	{"title": "背景音樂", "name": "Google Flow Music",
 		"credit": "背景音樂與唱片音樂使用 Google Flow Music 產生",
 		"license": "", "license_file": ""},
-	{"title": "美術與音效", "name": "方塊森林",
+	{"title": "美術與音效", "name": "方塊露營",
 		"credit": "畫面全部由程式繪製，音效全部由程式即時合成",
 		"license": "", "license_file": ""},
 ]

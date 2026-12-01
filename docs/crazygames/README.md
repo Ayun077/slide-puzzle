@@ -17,7 +17,7 @@
 再用 ffmpeg 疊到 `video_bg_*.png` 上（指令見 git 紀錄 2026-11-27 的 CrazyGames 素材 commit 說明）。
 
 ## 表單欄位（英文）
-**Game title:** Block Forest
+**Game title:** Block Camp
 
 **Short description / tagline:**
 Tap blocks to slide them out and match 3 colors in a tiny tray — a cozy pixel puzzle with 70 levels and boss fights.
