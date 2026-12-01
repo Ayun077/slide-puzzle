@@ -1,6 +1,6 @@
 # itch.io 頁面文字（2026-11-27）
 
-封面圖：`docs/itch/cover_630x500.png`
+封面圖：`docs/itch/cover_630x500.png`（`python tools/promo_itch.py` 產生，橫幅也是）
 
 ## 標題
 方塊露營 Block Camp

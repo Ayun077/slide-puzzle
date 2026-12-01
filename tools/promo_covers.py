@@ -1,4 +1,4 @@
-# CrazyGames 封面三張（2026-11-27）：橫 1920×1080、直 800×1200、方 800×800
+# CrazyGames 封面三張（2026-11-27；2026-12-01 改名 BLOCK CAMP）：橫 1920×1080、直 800×1200、方 800×800
 # 規定：無邊框、文字只能有遊戲名稱、不能有圖示或商店標誌、不能模糊。
 #   python tools/promo_covers.py   → docs/crazygames/cover_*.png
 # 素材：遊戲圖示（assets/icon/icon_512.png）、關卡截圖的盤面（docs/itch/screenshots/2_playing.png，不含文字）、像素字型 Cubic 11（OFL）
@@ -62,7 +62,7 @@ def board(img, x, y, w):
 def title(img, cx, y, size, two_lines=False):
     d = ImageDraw.Draw(img)
     f = ImageFont.truetype(FONT, size)
-    lines = ["BLOCK", "FOREST"] if two_lines else ["BLOCK FOREST"]
+    lines = ["BLOCK", "CAMP"] if two_lines else ["BLOCK CAMP"]
     off = max(4, size // 16)
     for i, s in enumerate(lines):
         yy = y + i * int(size * 1.05)
