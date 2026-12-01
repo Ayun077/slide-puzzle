@@ -1,4 +1,4 @@
-"""把三款最新小遊戲（方塊露營、昭和遊技場、魔物保險公司）與作品集大廳打包成可一鍵部署的靜態網站。
+"""把作品集大廳與內建小遊戲（昭和遊技場、魔物保險公司）打包成可一鍵部署的靜態網站；方塊露營則外連至獨立部署的最新版。
 
 用法（在專案根目錄）：
     python tools/build_portfolio.py
@@ -8,8 +8,7 @@
       ├── index.html
       └── games/
           ├── monster-claims/   (來自 prototypes/31-monster-claims-cards/)
-          ├── showa-parlor/     (來自 prototypes/83-pinball-mint/)
-          └── block-camp/       (來自 build/web/)
+          └── showa-parlor/     (來自 prototypes/83-pinball-mint/)
 """
 import shutil
 from pathlib import Path
@@ -36,7 +35,6 @@ def main() -> None:
 
     copy_clean(ROOT / "prototypes" / "31-monster-claims-cards", GAMES / "monster-claims")
     copy_clean(ROOT / "prototypes" / "83-pinball-mint", GAMES / "showa-parlor")
-    copy_clean(ROOT / "prototypes" / "block-camp-web", GAMES / "block-camp")
     if (ROOT / "prototypes" / "shared").exists():
         copy_clean(ROOT / "prototypes" / "shared", GAMES / "shared")
 
@@ -58,7 +56,6 @@ def main() -> None:
     replacements = {
         "./prototypes/31-monster-claims-cards/": "./games/monster-claims/",
         "./prototypes/83-pinball-mint/": "./games/showa-parlor/",
-        "./prototypes/block-camp-web/": "./games/block-camp/",
         "python -m http.server 8080": "https://itch.io / Netlify / Vercel",
     }
     for old, new in replacements.items():
