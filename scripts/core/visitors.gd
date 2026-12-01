@@ -4,6 +4,7 @@ extends RefCounted
 ## 存檔 data["visitors"] = {date, progress, done, claimed, letters: [{v, k, date}], unread}
 
 const Cooking = preload("res://scripts/core/cooking.gd")
+const CampGrowth = preload("res://scripts/core/camp_growth.gd")
 
 const VISITORS := [
 	{"id": "fox", "name": "狐狸小橘"},
@@ -120,6 +121,10 @@ static func today(store, date: String) -> Dictionary:
 				mats.append(["honey", 1])
 			if best >= 11:
 				mats.append_array([["edelweiss", 1], ["amber", 1]])
+			# 2026-12-01：營地採收得到的素材也會被要（沒去森林探險也有東西可以交）
+			for hm in CampGrowth.harvestable_mats(store.data["cleared"]["a"]):
+				if not mats.any(func(e: Array) -> bool: return e[0] == hm):
+					mats.append([hm, 1])
 			var m: Array = mats[r.randi_range(0, mats.size() - 1)]
 			arg = String(m[0])
 			need = int(m[1])

@@ -366,6 +366,10 @@ func show_cabin(area: String = "") -> void:
 			st.data["growth_seen"] = (st.data["cleared"]["a"] as Array).duplicate()
 			SaveData.save_data()
 			Ui.toast(self, tr("營地長出了 %d 樣新東西！") % grown.size(), 2.2)
+		# 採收、點池塘／營火／信箱（2026-12-01 開發者：採收、收斂入口）
+		room.growth_ripe = CampGrowth.ripe(st, SaveData.today())
+		room.camp_tap = true
+		room.camp_tapped.connect(_on_camp_tap)
 	room.frame_rows = _latest_picture()
 	var frame := PanelContainer.new()
 	var fs := Ui.card_style(Ui.WOOD_DARK, 20)
@@ -398,6 +402,18 @@ func show_cabin(area: String = "") -> void:
 	acts.add_theme_constant_override("h_separation", 8)
 	acts.add_theme_constant_override("v_separation", 8)
 	var act_specs := []
+	if _cabin_area == "out":
+		# 2026-12-01 收斂入口：採收、營火料理、信箱、營火之夜都在屋外營地
+		var ripe_n := (room.growth_ripe as Array).size()
+		if ripe_n > 0:
+			act_specs.append([tr("採收 %d") % ripe_n, _harvest_all, Color("#d9f0c4")])
+		if st.owns("campfire"):
+			act_specs.append([tr("營火料理"), adventure.show_cooking, Color("#fde2c4")])
+		var unread := int(st.data["visitors"]["unread"])
+		act_specs.append([tr("信箱") + (" (%d)" % unread if unread > 0 else ""), forest.show_mailbox, Ui.DANGER if unread > 0 else Color("#f3e3d3")])
+		var nl: String = forest.night_label()
+		if nl != "":
+			act_specs.append([nl, forest.start_night, Color("#c9bfe0")])
 	if _cabin_area in ["out", "boat", "lake"] and (st.owns("pond") or _cabin_area != "out"):
 		var Fishing = load("res://scripts/core/fishing.gd")
 		act_specs.append([tr("釣魚 %d") % Fishing.left(st, SaveData.today()), forest.start_fishing, Color("#cfe8f5")])
@@ -458,6 +474,8 @@ func show_cabin(area: String = "") -> void:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		body.add_child(l)
 		return
+	if _cabin_area == "out":
+		_camp_goal(body)
 	var earn := Ui.label(tr("每關第一次過關依分數拿金幣（10～100），買家具布置小屋"), 20, Ui.DIM)
 	earn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(earn)
@@ -497,6 +515,67 @@ func _chapter_done(ch: int) -> bool:
 		if not SaveData.is_cleared("a", lv):
 			return false
 	return LevelLib.count("a") >= ch * 10
+
+
+## 營地的階段目標（2026-12-01）：下一個地標還差幾關；熟了幾樣可以採
+func _camp_goal(body: VBoxContainer) -> void:
+	var cleared: Array = SaveData.store.data["cleared"]["a"]
+	var nx := CampGrowth.next_landmark(cleared)
+	var txt := ""
+	if nx.is_empty():
+		txt = tr("所有地標都蓋好了！營地完成")
+	else:
+		txt = tr("下一個地標：「%s」・%s %d/%d 關") % [tr(String(nx["name"])), tr(String(nx["theme"])), int(nx["have"]), int(nx["total"])]
+	var gl := Ui.label(txt, 21, Ui.ACCENT)
+	gl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(gl)
+	if not nx.is_empty():
+		var bar := ProgressBar.new()
+		bar.custom_minimum_size = Vector2(0, 14)
+		bar.show_percentage = false
+		bar.max_value = float(nx["total"])
+		bar.value = float(nx["have"])
+		body.add_child(bar)
+	var hl := Ui.label(tr("過關會在營地長出東西，每天有幾樣會熟（頭上冒泡泡），點一下就能採收。"), 18, Ui.DIM)
+	hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(hl)
+
+
+func _on_camp_tap(what: String) -> void:
+	if what.begins_with("harvest:"):
+		_harvest([int(what.substr(8))])
+	elif what == "pond":
+		forest.start_fishing()
+	elif what == "campfire":
+		adventure.show_cooking()
+	elif what == "mailbox":
+		forest.show_mailbox()
+
+
+func _harvest_all() -> void:
+	_harvest(CampGrowth.ripe(SaveData.store, SaveData.today()))
+
+
+## 採收：收進背包（或金幣），提示採到什麼，重畫營地
+func _harvest(levels: Array) -> void:
+	var got := {}
+	for lv in levels:
+		var y := CampGrowth.harvest(SaveData.store, int(lv), SaveData.today())
+		if y.is_empty():
+			continue
+		got[y["id"]] = int(got.get(y["id"], 0)) + int(y["n"])
+	if got.is_empty():
+		return
+	SaveData.save_data()
+	Sfx.play("coin")
+	var parts := []
+	for id in got:
+		if id == "gold":
+			parts.append(tr("+%d 金幣") % int(got[id]))
+		else:
+			parts.append("%s ×%d" % [tr(load("res://scripts/core/market.gd").name_of(id)), int(got[id])])
+	show_cabin("out")
+	Ui.toast(self, tr("採收：%s") % "、".join(parts), 2.4)
 
 
 func _cabin_tab(a: String) -> void:

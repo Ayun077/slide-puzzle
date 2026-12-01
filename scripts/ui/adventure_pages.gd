@@ -590,6 +590,7 @@ func _play_festival(key: String, k: int, level_no: int) -> void:
 # ================= 背包與交易市集 =================
 
 func show_bag() -> void:
+	_cook_page = false
 	m.help_once.call_deferred("bag")  # 第一次打開跳說明卡（2026-11-30）
 	_close()
 	var st = SaveData.store
@@ -758,12 +759,56 @@ func _food_section(v: VBoxContainer, food: Array) -> void:
 		v.add_child(PageDeco.paper(row))
 
 
+## 營火料理（2026-12-01 收斂入口：從營地的營火進來，背包裡也還看得到）
+var _cook_page := false
+
+
+func show_cooking() -> void:
+	_close()
+	_cook_page = true
+	var st = SaveData.store
+	m._clear()
+	m._content.add_theme_constant_override("separation", 12)
+	m._header(tr("營火料理"), m.show_cabin.bind("out"))
+	var v := _scroll_list()
+	# 手上的素材（營地採收、森林探險撿到的）
+	var mats := []
+	for id in st.data["bag"]:
+		var sid := String(id)
+		if not sid.begins_with("bait_") and not Cooking.is_fish(sid) and not Cooking.is_dish(sid) and Market.ITEMS.has(sid):
+			mats.append(sid)
+	v.add_child(PageDeco.banner(tr("素材"), "bag"))
+	if mats.is_empty():
+		var ml := Ui.label(tr("還沒有素材。在營地採收熟了的東西，或到森林探險撿。"), 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
+		ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(ml)
+	else:
+		var mrow := HFlowContainer.new()
+		mrow.add_theme_constant_override("h_separation", 16)
+		mrow.add_theme_constant_override("v_separation", 6)
+		for id in mats:
+			var cell := HBoxContainer.new()
+			cell.add_theme_constant_override("separation", 4)
+			cell.add_child(_item_icon(id, 56))
+			cell.add_child(Ui.label("%s ×%d" % [tr(Market.name_of(id)), int(st.data["bag"][id])], 20, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+			mrow.add_child(cell)
+		v.add_child(mrow)
+	var food := []
+	for id in st.data["bag"]:
+		if Cooking.is_fish(String(id)) or Cooking.is_dish(String(id)):
+			food.append(String(id))
+	_food_section(v, food)
+
+
 func _cook(id: String) -> void:
 	if not Cooking.cook(SaveData.store, id):
 		return
 	SaveData.save_data()
 	Sfx.play("win")
-	show_bag()
+	if _cook_page:
+		show_cooking()
+	else:
+		show_bag()
 	Ui.toast(m, tr("煮好了「%s」！") % tr(Cooking.name_of(id)))
 
 

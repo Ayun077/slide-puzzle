@@ -52,13 +52,17 @@ func _ready() -> void:
 
 
 const PAGES := ["main", "cabin", "settings", "credits", "daily", "map", "gallery", "custom", "records",
-	"visitor", "mailbox", "pass", "music", "character", "album", "expedition", "endless", "festival", "bag", "modes", "level"]
+	"visitor", "mailbox", "pass", "music", "character", "album", "expedition", "endless", "festival", "bag", "modes", "level", "camp", "cooking"]
 
 
 func _open(menu: Node, pg: String) -> void:
 	match pg:
 		"main": menu.show_main()
 		"cabin": menu.show_cabin()
+		"camp":
+			SaveData.store.data["growth_seen"] = (SaveData.store.data["cleared"]["a"] as Array).duplicate()  # 不跳「長出 N 樣」提示
+			menu.show_cabin("out")  # 屋外營地：長出來的東西、採收泡泡、地標（2026-12-01）
+		"cooking": menu.adventure.show_cooking()
 		"settings": menu.show_settings()
 		"credits": menu.show_credits()
 		"daily": menu.show_daily()

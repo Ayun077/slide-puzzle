@@ -211,14 +211,113 @@ const SPR := {
 }
 
 
+## 主題區全過的地標（CampGrowth.LANDMARKS），站在營地遠方的籬笆後面
+const LM := {
+	"lm_workbench": [
+		".....ss.......",
+		".....sS...R...",
+		"EEEEEEEEEEEEEE",
+		"TTTTTTTTTTTTTT",
+		".Tt.......tT..",
+		".Tt..EEE..tT..",
+		".Tt..TTT..tT..",
+		".Tt.......tT..",
+	],
+	"lm_flower_arch": [
+		"...PGPGPGP...",
+		"..GP.....PG..",
+		".PG.......GP.",
+		".G.........G.",
+		"PG.........GP",
+		"T...........T",
+		"TP..........T",
+		"G...........G",
+		"T...........T",
+		"T..........PT",
+		"TG.........GT",
+		"T...........T",
+	],
+	"lm_lighthouse": [
+		"...YYY...",
+		"..RRRRR..",
+		"..sCCCs..",
+		"..sCYCs..",
+		"..RRRRR..",
+		".RRRRRRR.",
+		"..WWWWW..",
+		"..WWWWW..",
+		"..RRRRR..",
+		"..RRRRR..",
+		"..WWWWW..",
+		"..WWsWW..",
+		"..RRRRR..",
+		"..RRRRR..",
+		".WWWWWWW.",
+		".WWWWWWW.",
+		".RRRRRRR.",
+		".RRRRRRR.",
+		"WWWWtWWWW",
+		"WWWWtWWWW",
+		"SSSSSSSSS",
+	],
+	"lm_hot_spring": [
+		"...W....W.......",
+		"....W....W..W...",
+		"...W....W....W..",
+		"..SSSsSSSSsSS...",
+		".SCCCCCCCCCCCSs.",
+		"SsCcCCCCCcCCCCS.",
+		".SSCCCCCCCCCSSs.",
+		"..sSSSsSSSSSs...",
+	],
+	"lm_star_tower": [
+		".....Y.....",
+		"....YYY....",
+		".....Y.....",
+		".....t.....",
+		"...TTTTT...",
+		"..TEEEEET..",
+		"..T.sss.T..",
+		"..TTTTTTT..",
+		"...T...T...",
+		"...TT.TT...",
+		"...T.T.T...",
+		"...TT.TT...",
+		"...T...T...",
+		"..T.T.T.T..",
+		"..TT...TT..",
+		"..T.T.T.T..",
+		"..T.....T..",
+		".TT.....TT.",
+		".T.......T.",
+		"TTTTTTTTTTT",
+	],
+}
+
+
+## 蓋好的地標（主題編號清單）：腳底在地平線下一點
+static func paint_landmarks(img: Image, themes: Array, hz: int, snowy: bool = false) -> void:
+	var w := img.get_width()
+	var h := img.get_height()
+	for t in themes:
+		var spec: Dictionary = CampGrowth.LANDMARKS[int(t)]
+		put(img, String(spec["id"]), int(float(spec["x"]) * w), hz + maxi(3, int(h * 0.05)), snowy)
+
+
+static func rows_of(kind: String) -> Array:
+	if LM.has(kind):
+		return LM[kind]
+	return SPR.get(kind, SPR["sprout"])
+
+
 static func size_of(kind: String) -> Vector2i:
-	var rs: Array = SPR.get(kind, SPR["sprout"])
+	var rs: Array = rows_of(kind)
 	return Vector2i(String(rs[0]).length(), rs.size())
 
 
 ## 貼到 Image 上（腳底中間在 fx, fy）
 static func put(img: Image, kind: String, fx: int, fy: int, snowy: bool = false) -> void:
-	var rs: Array = SPR.get(kind, SPR["sprout"])
+	var rs: Array = rows_of(kind)
 	var h := rs.size()
 	var w := String(rs[0]).length()
 	var x0 := fx - (w >> 1)

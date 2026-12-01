@@ -54,8 +54,9 @@ static func setup_view(v: Control, cabin: Array, shop: Dictionary, area: String)
 		if not lay.get(area) is Dictionary:
 			lay[area] = {}
 		v.layout = lay[area]
-		if area == "out":  # 過關長出來的小東西（2026-12-01）
+		if area == "out":  # 過關長出來的小東西、主題區地標（2026-12-01）
 			v.growth = CampGrowth.list(SaveData.store.data["cleared"]["a"])
+			v.landmarks = CampGrowth.landmarks(SaveData.store.data["cleared"]["a"])
 	if bool(SaveData.store.data["settings"].get("seasons", true)):
 		v.season = Seasons.season_of(SaveData.today())
 		v.weather = Seasons.weather_of(SaveData.today())
@@ -213,15 +214,7 @@ func home_actions() -> Control:
 		var sw := Ui.label("%s・%s" % [tr(Seasons.NAMES[Seasons.season_of(today())]), tr(Seasons.WEATHER_NAMES[Seasons.weather_of(today())])], 24 if pxu else 20, Ui.DIM)
 		right.add_child(sw)
 	right.add_child(btns)
-	var unread := int(st.data["visitors"]["unread"])
-	var mail := Ui.button(tr("信箱") + (" (%d)" % unread if unread > 0 else ""), Vector2(150, 52), Ui.DANGER if unread > 0 else Ui.PANEL)
-	mail.add_theme_font_size_override("font_size", 20)
-	if pxu:
-		PxUi.key(mail, Ui.DANGER if unread > 0 else PxUi.PAPER)
-		mail.add_theme_font_size_override("font_size", 24)
-	mail.pressed.connect(show_mailbox)
-	_fit_button(mail)
-	btns.add_child(mail)
+	# 2026-12-01 開發者同意「收斂入口」：信箱、營火之夜搬進營地（屋外營地的按鈕、點信箱），主頁上方只留季節與音樂盒
 	# 2026-12-01 開發者：「玩家很容易不知道唱片可以換音樂」→ 有唱片後主頁直接有音樂盒按鈕（有新唱片時變紅）
 	var RecordsLib = load("res://scripts/core/records.gd")
 	if not RecordsLib.owned(st).is_empty():
@@ -240,23 +233,16 @@ func home_actions() -> Control:
 		mb.add_child(nc)
 		mb.pressed.connect(show_music)
 		btns.add_child(mb)
-	var hour := Time.get_datetime_dict_from_system()["hour"] as int
-	if Night.is_night(hour) and load("res://scripts/core/unlocks.gd").cleared_count(st) >= load("res://scripts/core/unlocks.gd").NIGHT_REQ:
-		var key := Night.night_key(today(), hour)
-		var nb := Ui.button(Ui.short("營火之夜 ✓") if Night.done(st, key) else Ui.short("營火之夜"), Vector2(150, 52), Color("#3b2f52"))
-		nb.add_theme_font_size_override("font_size", 20)
-		if pxu:
-			PxUi.key(nb, Color("#3b2f52"), "plain")
-			nb.add_theme_font_size_override("font_size", 24)
-		nb.pressed.connect(start_night)
-		_fit_button(nb)
-		btns.add_child(nb)
-	if btns.get_child_count() >= 3:  # 信箱＋音樂盒＋營火之夜：中間只有約 340 寬，兩顆文字鈕縮窄（2026-12-01 跑版：整頁被撐寬、看起來偏右）
-		btns.add_theme_constant_override("separation", 8)
-		for c: Control in btns.get_children():
-			if (c as Button).text != "":
-				c.custom_minimum_size.x = 134
 	return right
+
+
+## 營火之夜的按鈕文字：現在不是晚上或還沒解鎖回傳 ""（營地裡的按鈕用，2026-12-01 從主頁搬過去）
+func night_label() -> String:
+	var st = SaveData.store
+	var hour := Time.get_datetime_dict_from_system()["hour"] as int
+	if not Night.is_night(hour) or load("res://scripts/core/unlocks.gd").cleared_count(st) < load("res://scripts/core/unlocks.gd").NIGHT_REQ:
+		return ""
+	return Ui.short("營火之夜 ✓") if Night.done(st, Night.night_key(today(), hour)) else Ui.short("營火之夜")
 
 
 ## 主頁上方的小按鈕：英文、西班牙文字比較長，字太長就縮小字級、還是放不下就截斷，不要把整頁撐寬（2026-11-25 跑版）
@@ -278,7 +264,7 @@ func task_text(t: Dictionary) -> String:
 		"mat":
 			return tr("想要%s ×%d（森林探險過關拿得到）") % [tr(Market.name_of(arg)), n]
 		"dish":
-			return tr("想吃一份「%s」（在背包用營火煮）") % tr(Cooking.name_of(arg))
+			return tr("想吃一份「%s」（在營地的營火煮）") % tr(Cooking.name_of(arg))
 	return ""
 
 
@@ -386,7 +372,7 @@ func show_mailbox() -> void:
 	SaveData.save_data()
 	m._clear()
 	m._content.add_theme_constant_override("separation", 14)
-	m._header(tr("信箱"), m.show_main)
+	m._header(tr("信箱"), m.show_cabin.bind("out"))  # 2026-12-01 信箱搬進營地
 	var letters: Array = st.data["visitors"]["letters"]
 	var hint := tr("訪客的信都收在這裡。") + ("" if st.owns("mailbox") else tr("在小木屋屋外買「紅色信箱」，信件會插在信箱上。"))
 	var hl := Ui.label(hint, 20, Ui.DIM)

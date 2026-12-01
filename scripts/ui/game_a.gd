@@ -1610,6 +1610,7 @@ func _check_end() -> void:
 		var boss_bonus := 0  # 第一次打倒章末頭目的額外金幣
 		var newly: Array[String] = []
 		var grown := ""  # 第一次過主線這關：營地長出的東西（2026-12-01）
+		var landmark := -1  # 這關剛好讓一整區全過：營地蓋好的地標（主題編號）
 		if is_custom:
 			btns.append([tr("再玩一次"), request_start, Ui.ACCENT])
 			btns.append([tr("返回"), _to_menu])
@@ -1618,6 +1619,7 @@ func _check_end() -> void:
 			var first_clear := not SaveData.is_cleared(proto, level_no)
 			if first_clear and proto == "a" and not (is_daily or is_endless or is_night or is_tower or is_fest):
 				grown = CampGrowth.name_of(CampGrowth.kind_of(level_no))
+				landmark = CampGrowth.landmark_from_clear(SaveData.store.data["cleared"]["a"], level_no)
 			var prev_stars := SaveData.store.stars(proto, level_no)  # 通行證只給新拿到的星星（2026-11-27）
 			SaveData.mark_cleared(proto, level_no, stars)
 			newly = Unlocks.newly_unlocked(prev_cleared, Unlocks.cleared_count(SaveData.store), SaveData.store)
@@ -1714,6 +1716,8 @@ func _check_end() -> void:
 				body += "\n" + tr("打倒第 %d 章頭目：+%d 金幣") % [int(_boss["chapter"]), boss_bonus]
 		if grown != "":
 			body += "\n" + tr("營地長出了「%s」！") % tr(grown)
+		if landmark >= 0:
+			body += "\n" + tr("一整區都過了！營地蓋好了「%s」") % tr(String(CampGrowth.LANDMARKS[landmark]["name"]))
 		if not newly.is_empty():
 			var unames: Array[String] = []
 			for uk in newly:

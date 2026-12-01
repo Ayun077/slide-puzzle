@@ -93,6 +93,7 @@ func _init() -> void:
 	_run("數據紀錄：事件格式、離線排隊、和資料表一致", _test_analytics)
 	_run("新功能說明卡節奏：一次一張、隔 2 關、其他亮紅點", _test_guide_pace)
 	_run("營地長東西、主線難度帶", _test_camp_growth_and_band)
+	_run("營地採收、地標、入口收進營地", _test_camp_harvest_landmarks)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
@@ -2986,3 +2987,75 @@ func _test_camp_growth_and_band() -> void:
 		if tg < BL.A_BAND.x - 0.001 or tg > BL.A_BAND.y + 0.001:
 			off_band.append("目標%d" % lv)
 	check(off_band.is_empty(), "主線第 5～100 關聰明玩家過關率都在 27%%～88%%（超出：%s）" % [off_band])
+
+
+## 2026-12-01 開發者：讓長出來的東西可以採收、營地的階段目標（地標）
+func _test_camp_harvest_landmarks() -> void:
+	var CG = load("res://scripts/core/camp_growth.gd")
+	var PG = load("res://scripts/ui/pixel_growth.gd")
+	var Mk = load("res://scripts/core/market.gd")
+	var SS = load("res://scripts/core/save_store.gd")
+	var bad := []
+	for k in CG.NAMES:
+		var id := String(CG.YIELD.get(k, ""))
+		if id == "" or (id != "gold" and not Mk.ITEMS.has(id)):
+			bad.append(k)
+	check(bad.is_empty(), "每種長出來的東西都採得到背包素材或金幣（有問題：%s）" % [bad])
+	var st = SS.new()
+	check(CG.ripe(st, "2026-12-01").is_empty(), "還沒過關時沒有東西可以採")
+	for lv in range(1, 46):
+		st.mark_cleared("a", lv, 3)
+	var r1: Array = CG.ripe(st, "2026-12-01")
+	check(r1.size() == CG.ripe_count(45) and r1.size() == 3, "過 45 關一天熟 3 樣（實際 %d）" % r1.size())
+	check(r1 == CG.ripe(st, "2026-12-01"), "同一天熟的東西固定")
+	check(r1 != CG.ripe(st, "2026-12-02") or r1 != CG.ripe(st, "2026-12-03"), "換一天熟的東西不一樣")
+	check(CG.ripe_count(300) == CG.MAX_RIPE, "一天最多熟 %d 樣" % CG.MAX_RIPE)
+	var lv0 := int(r1[0])
+	var y: Dictionary = CG.yield_of(lv0)
+	var before_gold := int(st.data["gold"])
+	var before_bag := int(st.data["bag"].get(y["id"], 0))
+	var got: Dictionary = CG.harvest(st, lv0, "2026-12-01")
+	check(got == y, "採收拿到這一樣該給的東西")
+	if String(y["id"]) == "gold":
+		check(int(st.data["gold"]) == before_gold + int(y["n"]), "採到金幣")
+	else:
+		check(int(st.data["bag"][y["id"]]) == before_bag + int(y["n"]), "採到的素材放進背包")
+	check(CG.harvest(st, lv0, "2026-12-01").is_empty(), "同一樣同一天不能採兩次")
+	check(not (lv0 in CG.ripe(st, "2026-12-01")) and CG.ripe(st, "2026-12-01").size() == 2, "採過的不再冒泡泡")
+	check(CG.harvest(st, 999, "2026-12-01").is_empty(), "不是今天熟的不能採")
+	check(CG.ripe(st, "2026-12-02").size() == 3, "隔天重新長熟")
+	var re = SS.new()
+	re.from_json(st.to_json())
+	check(re.data["harvest"] is Dictionary, "採收紀錄存進存檔")
+	check(not CG.harvestable_mats(st.data["cleared"]["a"]).has("gold"), "訪客只會要素材（不會要金幣）")
+	# 地標：一整區 20 關全過才蓋
+	var c19 := range(1, 20)
+	check(CG.landmarks(c19).is_empty(), "第 1 區還差 1 關時沒有地標")
+	check(CG.landmark_from_clear(c19, 20) == 0, "過第 20 關時蓋好第 1 區的地標")
+	check(CG.landmark_from_clear(range(1, 21), 20) == -1, "重玩已過的關不再算一次")
+	check(CG.landmarks(range(1, 41)) == [0, 1], "過 40 關有兩個地標")
+	var nx: Dictionary = CG.next_landmark(range(1, 26))
+	check(int(nx["t"]) == 1 and int(nx["have"]) == 5 and int(nx["total"]) == 20, "下一個地標的進度（%s）" % [nx])
+	check(CG.next_landmark(range(1, 101)).is_empty(), "全部過關後所有地標都蓋好")
+	var miss := []
+	for spec in CG.LANDMARKS:
+		var rows: Array = PG.LM.get(spec["id"], [])
+		if rows.is_empty():
+			miss.append(spec["id"])
+			continue
+		for row in rows:
+			if String(row).length() != String(rows[0]).length():
+				miss.append(spec["id"])
+				break
+	check(miss.is_empty(), "每個地標都有像素圖、每排一樣寬（有問題：%s）" % [miss])
+	check(CG.LANDMARKS.size() >= load("res://scripts/core/themes.gd").count(), "每個主題都有地標")
+	# 收斂入口：主頁上方不再有信箱；信件沒讀時營地亮紅點
+	var Bd = load("res://scripts/core/badges.gd")
+	var b = SS.new()
+	b.data["visitors"]["unread"] = 1
+	check(Bd.cabin_ready(b, "2026-12-01"), "有沒讀的信時營地亮紅點")
+	b.data["visitors"]["unread"] = 0
+	check(not Bd.cabin_ready(b, "2026-12-01"), "沒有新信、新唱片時營地不亮（採收不催）")
+	var fp := FileAccess.get_file_as_string("res://scripts/ui/forest_pages.gd")
+	var ha := fp.substr(fp.find("func home_actions"), fp.find("func night_label") - fp.find("func home_actions"))
+	check(not ("show_mailbox" in ha) and not ("start_night" in ha), "主頁上方不再放信箱、營火之夜")

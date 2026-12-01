@@ -58,6 +58,7 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 	else:
 		_hills(pal)
 	_ground(pal)
+	PixelGrowth.paint_landmarks(img, o.get("landmarks", []), hz, bool(o.get("snowy", false)))  # 主題區全過的地標（2026-12-01），站在籬笆後面
 	PixelGrowth.paint(img, o.get("growth", []), bool(o.get("snowy", false)))  # 過關長出來的小東西（2026-12-01），在家具底下
 	if _has("fence"):
 		_fence(int(w * 0.34), w, hz + int(h * 0.06))

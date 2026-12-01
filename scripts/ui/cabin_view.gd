@@ -40,6 +40,9 @@ var people: Array = []           # 在這裡走動的人物外觀（第一個是
 var music_on := true             # 音樂開著時人物會不時跳舞
 var growth: Array = []           # 屋外營地：過關長出來的小東西（CampGrowth.list，2026-12-01）
 var growth_new: Array = []       # 這次才第一次看到的（關卡編號），閃幾秒
+var growth_ripe: Array = []      # 今天熟了可以採收的（關卡編號），頭上冒小泡泡
+var landmarks: Array = []        # 已經蓋好的主題地標（主題編號，CampGrowth.LANDMARKS）
+var camp_tap := false            # 自己的屋外營地：點熟的東西採收、點池塘／營火／信箱
 var musicbox_tap := false        # 點屋內的音樂盒開選唱片視窗（2026-11-24；ForestPages.setup_view 只在自己的屋內打開）
 var _press_at := Vector2(-1, -1)
 var walk_from := 0.06            # 人物走動的範圍（畫面寬度比例）
@@ -62,6 +65,7 @@ var layout := {}
 var edit_mode := false           # 擺放模式：在畫面上拖動 edit_item
 var edit_item := ""
 signal layout_edited             # 放開手指（存檔用）
+signal camp_tapped(what: String)  # 屋外營地點到東西（2026-12-01）："harvest:<關卡>"、"pond"、"campfire"、"mailbox"
 var _drag_from := Vector2(-1, -1)
 var _drag_off := Vector2.ZERO
 static var _layer_cache := {}
@@ -96,6 +100,9 @@ func _gui_input(event: InputEvent) -> void:
 	if edit_mode:
 		_edit_input(event)
 		return
+	if camp_tap and solo == "" and area == "out":
+		_camp_input(event)
+		return
 	if not musicbox_tap or solo != "" or area != "in" or not _has("musicbox"):
 		return
 	var mb := event as InputEventMouseButton
@@ -112,6 +119,23 @@ func _gui_input(event: InputEvent) -> void:
 		while top.get_parent() is Control:
 			top = top.get_parent() as Control
 		load("res://scripts/ui/record_box.gd").new(top).open()
+
+
+func _camp_input(event: InputEvent) -> void:
+	var mb := event as InputEventMouseButton
+	if mb == null or mb.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if mb.pressed:
+		_press_at = mb.position
+		return
+	var moved := _press_at.distance_to(mb.position) >= 24.0
+	_press_at = Vector2(-1, -1)
+	if moved:
+		return
+	var what := camp_hit(mb.position)
+	if what != "":
+		accept_event()
+		camp_tapped.emit(what)
 
 
 func _process(delta: float) -> void:
@@ -737,7 +761,7 @@ func _draw_outside() -> void:
 	_theme_outside(w, h, gy)
 	_weather_fx(Rect2(0, 0, w, h), 40)
 	_draw_pets("out", gy + h * 0.3, h * 0.97, h * 0.07)
-	if _count_area("out") == 0 and cabin_theme == "":
+	if _count_area("out") == 0 and cabin_theme == "" and growth.is_empty():  # 長了東西就不算空地（2026-12-01）
 		_hint(TranslationServer.translate("屋外空地，買點東西來露營吧！"))
 
 
@@ -777,6 +801,7 @@ func _draw_outside_pixel() -> void:
 		_pixel_smoke(chim, px)
 	_pixel_out_dyn(anch, px)
 	_pixel_growth_fx(px, gw, gh)
+	_pixel_ripe_fx(px, gw, gh)
 	if _has("dog"):
 		PixelPets.draw(self, "dog", Vector2(w * 0.72, gy + h * 0.23) + _off("dog") * size, px, _t, 1.0, false)
 	_pixel_theme_fx("out", px, gw, gh)
@@ -786,7 +811,7 @@ func _draw_outside_pixel() -> void:
 	_draw_pets("out", gy + h * 0.3, h * 0.97, h * 0.07)
 	PixelPerson.force_px = 0.0
 	PixelPets.force_px = 0.0
-	if _count_area("out") == 0 and cabin_theme == "":
+	if _count_area("out") == 0 and cabin_theme == "" and growth.is_empty():  # 長了東西就不算空地（2026-12-01）
 		_hint(TranslationServer.translate("屋外空地，買點東西來露營吧！"))
 
 
@@ -1155,15 +1180,70 @@ func _out_opts(items: Array) -> Dictionary:
 		pal["top"] = Color("#6b6fb3")
 		pal["bottom"] = Color("#f6b48a")
 	return {"pal": pal, "theme": cabin_theme, "look": _look(), "snowy": _is_snowy(),
-		"night": evening or cabin_theme in NIGHT_THEMES, "weather": _weather(), "season": season, "owned": items, "growth": growth}
+		"night": evening or cabin_theme in NIGHT_THEMES, "weather": _weather(), "season": season, "owned": items, "growth": growth, "landmarks": landmarks}
 
 
 ## 長出來的東西換了才重畫背景
 func _growth_key() -> int:
-	var k := growth.size()
+	var k := growth.size() * 7 + landmarks.size()
 	for it: Dictionary in growth:
 		k = (k * 31 + int(it["level"])) % 1000003
 	return k
+
+
+## 熟了可以採的東西：頭上一顆白色小泡泡，裡面是採得到的顏色，上下輕輕晃
+func _pixel_ripe_fx(px: int, gw: int, gh: int) -> void:
+	if growth_ripe.is_empty():
+		return
+	for it: Dictionary in growth:
+		if not (int(it["level"]) in growth_ripe):
+			continue
+		var f := PixelGrowth.foot(it, gw, gh)
+		var top := f.y - PixelGrowth.size_of(String(it["kind"])).y - 6 + int(round(sin(_t * 3.0 + int(it["level"])) * 1.0))
+		var cx := f.x
+		# 7×7 的圓泡泡（深色外框、白底），中間一顆金色星星，底下一個小尖角指著那一樣
+		for yy in range(-3, 4):
+			for xx in range(-3, 4):
+				if absi(xx) + absi(yy) > 4:
+					continue
+				var edge := absi(xx) + absi(yy) == 4 or absi(xx) == 3 or absi(yy) == 3
+				draw_rect(Rect2((cx + xx) * px, (top + yy) * px, px, px), Color("#3a2414") if edge else Color("#fffaf0"))
+		for d: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			draw_rect(Rect2((cx + d.x) * px, (top + d.y) * px, px, px), Color("#f5c84c"))
+		draw_rect(Rect2(cx * px, top * px, px, px), Color("#fff3b0"))
+		draw_rect(Rect2(cx * px, (top + 4) * px, px, px), Color("#3a2414"))
+
+
+## 屋外營地點到哪裡：熟的東西（優先）、池塘、營火、信箱；都沒有回傳 ""
+func camp_hit(pos: Vector2) -> String:
+	var px := _px_unit()
+	var gw := int(ceil(size.x / px))
+	var gh := int(ceil(size.y / px))
+	var best := ""
+	var best_d := 1e9
+	for it: Dictionary in growth:
+		if not (int(it["level"]) in growth_ripe):
+			continue
+		var f := PixelGrowth.foot(it, gw, gh)
+		var c := Vector2(f.x * px, (f.y - PixelGrowth.size_of(String(it["kind"])).y * 0.6) * px)
+		var d := c.distance_to(pos)
+		if d < maxf(14.0 * px, 36.0) and d < best_d:
+			best_d = d
+			best = "harvest:%d" % int(it["level"])
+	if best != "":
+		return best
+	var w := size.x
+	var h := size.y
+	var gy := h * 0.52
+	var spots := {
+		"pond": Rect2(Vector2(w * 0.70, h * 0.79), Vector2(w * 0.26, h * 0.17)),
+		"campfire": Rect2(Vector2(w * 0.49, h * 0.76), Vector2(w * 0.14, h * 0.14)),
+		"mailbox": Rect2(Vector2(w * 0.26, gy + h * 0.06), Vector2(w * 0.08, h * 0.16)),
+	}
+	for id in spots:
+		if _has(id) and (spots[id] as Rect2).grow(6.0).has_point(pos - _off(id) * size):
+			return id
+	return ""
 
 
 ## 剛長出來的東西：頭上閃幾顆星、慢慢冒出來的感覺（前 6 秒）
