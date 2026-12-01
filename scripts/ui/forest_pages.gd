@@ -106,34 +106,9 @@ func home_banner(h: float = 200.0) -> Control:
 	camp.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	camp.pressed.connect(func() -> void:
 		m._mark_guide_seen("cabin")
-		m.show_cabin(""))
+		m.show_cabin("out"))  # 橫幅畫的是屋外營地，就打開屋外（2026-12-02 開發者：「整個畫面都會到小木屋」）
 	box.add_child(camp)
-	# 「我的營地 ›」：告訴玩家整張橫幅就是營地入口，本身也是按鈕
-	# （2026-12-02 開發者：右下角的「我的營地」看不懂意思、不能點、會被松鼠蓋過→ 原本是右下角的字、點了會開到訪客；
-	#  改成右上角天空的按鈕，不跟訪客搶位置）
-	var tag := Button.new()
-	tag.text = tr("我的營地 ›")
-	tag.add_theme_font_size_override("font_size", 24)
-	tag.add_theme_color_override("font_color", PxUi.INK if pxu else Ui.TEXT)
-	tag.add_theme_color_override("font_hover_color", PxUi.INK if pxu else Ui.TEXT)
-	tag.add_theme_color_override("font_pressed_color", PxUi.INK if pxu else Ui.TEXT)
-	for stn in ["normal", "hover", "pressed"]:
-		var tsb: StyleBox = PxUi.box(Color("#fffaf0") if stn != "pressed" else Color("#f3e3c3"), "plain") if pxu else Ui.card_style(Color("#fffaf0"), 14)
-		tsb.content_margin_left = 14
-		tsb.content_margin_right = 14
-		tsb.content_margin_top = 4
-		tsb.content_margin_bottom = 6
-		tag.add_theme_stylebox_override(stn, tsb)
-	tag.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	tag.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	tag.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	tag.offset_right = -10
-	tag.offset_top = 10
-	tag.pressed.connect(func() -> void:
-		m._mark_guide_seen("cabin")
-		m.show_cabin(""))
-	# 不用 z_index：z_index 會蓋到所有彈出視窗上面（2026-12-01 開發者：「我的營地會蓋在所有頁面上方」）；改成排在訪客後面加進去
-	box.add_child(tag)
+	# 2026-12-02 開發者：拿掉「我的營地」標籤，整張橫幅點下去就進屋外營地
 	var t := Visitors.today(st, today())
 	var vs := Visitors.state(st, today())
 	var leaving := _visitor_leaving
@@ -150,7 +125,6 @@ func home_banner(h: float = 200.0) -> Control:
 	vb.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	vb.pressed.connect(show_visitor)
 	box.add_child(vb)
-	box.move_child(tag, -1)  # 標籤畫在訪客上面（西文「Mi campamento」比較長）
 	var cv: Control = load("res://scripts/ui/critter_view.gd").new()
 	cv.kind = String(t["visitor"])
 	# 動物要比人物小（2026-11-23 開發者：動物比人大很怪）：人物約 80px 高，訪客約 40px
