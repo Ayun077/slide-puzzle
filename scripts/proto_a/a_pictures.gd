@@ -597,16 +597,18 @@ const PICTURES := [	{"id": "apple", "series": "food", "name": "蘋果", "rows": 
 		"........",
 		"........",
 	]},
+	# 2026-12-01 開發者：「船錨顏色太少所以很好破解」→ 原本整張只有一種顏色，改成銀吊環、棕繩與木橫桿、黑錨身、紅錨尖、海水（每日挑戰保留舊圖，見 DAILY_KEEP）
 	{"id": "anchor", "series": "pier", "name": "船錨", "rows": [
-		"...KKK..",
-		"...KKK..",
-		"...KKK..",
-		"..KKKKK.",
-		"....K...",
-		"K...K..K",
-		"KK..K.KK",
-		".KKKKKK.",
+		"...SS...",
+		"..S..S..",
+		"...SS...",
+		"NNNKKNNN",
 		"..KKKK..",
+		".NNKKN..",
+		"R..KK..R",
+		"RKCKKCKR",
+		"RKKKKKKR",
+		"CCKKKKCC",
 	]},
 	{"id": "wheel", "series": "pier", "name": "舵輪", "rows": [
 		"...N...",
@@ -1151,6 +1153,17 @@ const PICTURES := [	{"id": "apple", "series": "food", "name": "蘋果", "rows": 
 const DAILY_IDS := ["apple", "heart_balloon", "mushroom", "ice_cream", "fish", "watermelon", "house", "cat", "cactus", "cupcake", "hot_air_balloon", "sailboat", "chick", "rocket", "coffee", "strawberry", "penguin", "umbrella", "lighthouse", "owl", "acorn", "leaf", "ladybug", "butterfly", "tulip", "hedgehog", "fox", "squirrel", "bunny", "cabin", "crab", "octopus", "whale", "starfish", "shell", "palm", "popsicle", "beachball", "sunglasses", "turtle", "duck", "frog", "lotus", "canoe", "dragonfly", "swan", "koi", "cattail", "kingfisher", "beaver", "snow_peak", "tent", "cairn", "campfire", "hut", "woodpile", "snowman", "stone_steps", "pack", "ridge", "anchor", "wheel", "seagull", "buoy", "lobster", "boat", "bucket", "lamppost", "seahorse", "jellyfish"]
 
 const DAILY_KEEP := {
+	60: {"id": "anchor", "series": "pier", "name": "船錨", "rows": [
+		"...KKK..",
+		"...KKK..",
+		"...KKK..",
+		"..KKKKK.",
+		"....K...",
+		"K...K..K",
+		"KK..K.KK",
+		".KKKKKK.",
+		"..KKKK..",
+	]},
 	51: {"id": "pine", "series": "mountain", "name": "松樹", "rows": [
 		"...G...",
 		"..GGG..",
