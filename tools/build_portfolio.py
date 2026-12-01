@@ -37,6 +37,15 @@ def main() -> None:
     copy_clean(ROOT / "prototypes" / "31-monster-claims-cards", GAMES / "monster-claims")
     copy_clean(ROOT / "prototypes" / "83-pinball-mint", GAMES / "showa-parlor")
     copy_clean(ROOT / "prototypes" / "block-camp-web", GAMES / "block-camp")
+    if (ROOT / "prototypes" / "shared").exists():
+        copy_clean(ROOT / "prototypes" / "shared", GAMES / "shared")
+
+    # 修正各遊戲內的「返回大廳」連結指回作品集首頁
+    for gdir in ("monster-claims", "showa-parlor"):
+        ghtml = GAMES / gdir / "index.html"
+        if ghtml.exists():
+            txt = ghtml.read_text(encoding="utf-8").replace('href="../index.html"', 'href="../../index.html"')
+            ghtml.write_text(txt, encoding="utf-8", newline="\n")
 
     # 複製隱私權與 app-ads.txt（若有）
     netlify = ROOT / "prototypes" / "netlify-site"
