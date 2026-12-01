@@ -3084,3 +3084,4 @@ func _test_camp_harvest_landmarks() -> void:
 	check(on_path.is_empty(), "門口／小路兩旁的東西不會長在小路上（%s）" % [on_path])
 	check(CG.path_slot(1) == 0 and CG.path_slot(10) == -1 and CG.path_slot(11) == 9, "前幾關依序排在門口和小路（頭目關跳過）")
 	check(not ("tag.z_index" in fp), "主頁「我的營地」標籤不用 z_index（會蓋到彈出視窗上）")
+	check("var tag := Button.new()" in fp and "tag.set_anchors_preset(Control.PRESET_TOP_RIGHT)" in fp, "「我的營地」是按鈕、放在右上角（不跟右下角的訪客搶位置）")
