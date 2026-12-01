@@ -912,7 +912,7 @@
 911	Monsters Pay Premiums
 912	10 Heroes = Breach
 913	STAMP TO CLOCK IN
-914	Ring desk bell
+914	Ring Bell
 915	"Heroes style their hair in front of me before every fight and coat my glass in hairspray. Claiming cleaning fees!"
 916	The magic mirror deliberately reflects every hero ten kilos heavier.
 917	The glass shines so brightly that even the goblin across the hall starts caring about fashion.
@@ -1211,3 +1211,295 @@
 1210	Imp: "Only 666% APR—a steal, right?"
 1211	Slime Insurance Lists on Market · Heroes Spare Castle After Receiving Stock
 1212	Hero Alvin watches the stock ticker intently.
+1213	Learn 1 new clause this week, or stamp 2 blue Legal Clauses.
+1214	Catch at least 1 uninsured fraud claim this week.
+1215	End the week with more Gold than Monday (or stay at 10).
+1216	Gain at least 5 G in Defense Reserve this week.
+1217	End the week with at least 5 Gold and 5 Insured Monsters.
+1218	Keep Raid claims to at most 2 for the entire week.
+1219	Kept awake for 2 weeks by Miss Ghost, the Hero fell asleep at the castle gate. Monsters gently carried him back home.
+1220	"Hear the vault's running dry? Our Demon Loan Sharks offer 3G with zero collateral! Interest... settled at Week 2 closing."
+1221	Instant cash! The imp grins chillingly: "If you can't pay back 5G at Week 2 closing, this company is ours."
+1222	"The gate fireball array is out of oil! Fund a refill NOW!"
+1223	Hero advances
+1224	"Frontline tavern is packed! Approve our permit for double tax tonight!"
+1225	Missed income
+1226	Refuel the fireball array
+1227	Flames roar back across the gate, forcing the Hero vanguard down the hill.
+1228	Approve tavern permit
+1229	The tavern works overtime and pays extra tax, but weak gate fire lets Heroes creep closer.
+1230	"The skeleton line is crumbling! We need bone-meal supplies ASAP!"
+1231	"Basement leaks flooded our den! Pay for our relocation now!"
+1232	Client cancels
+1233	Reinforce skeleton line
+1234	Bone meal snaps the skeletons back in formation, while the Slimes pack up and cancel.
+1235	Relocate the Slimes
+1236	The Slimes settle into a dry new den, but a gap in the outer wall lets Heroes slip closer.
+1237	"The boulder trap jammed! Give me 1G to fix it right now!"
+1238	Client injured
+1239	"I want Wartime VIP Coverage—sign now and I'll pay cash on the spot!"
+1240	Missed cash
+1241	Fix the boulder trap
+1242	The trap clicks back online and patrol monsters renew; the Count storms off impatiently.
+1243	Sign the Count's VIP plan
+1244	Cash hits the vault! Unfortunately the jammed trap misfires on a passing policyholder.
+1245	"Arrows cracked the watchtower! Approve stone to patch it!"
+1246	"Holy-light flares hit our dorm—we're about to get exorcised!"
+1247	Patch the watchtower
+1248	The Gargoyle resumes high-tower lookout, while the Ghosts tearfully move out and cancel.
+1249	Blackout the Ghost dorm
+1250	Heavy drapes save the Ghost clients, though the chipped tower lets Heroes sneak closer.
+1251	"Let's sell 'Anti-Hero Decoy Chests' in the chaos—50/50 split!"
+1252	"Heroes torched the moat woods! Approve emergency fire-relief payout!"
+1253	Split decoy chest profits
+1254	Coins clink into the vault! Meanwhile smoke rises from the moat woods as Heroes advance.
+1255	Fund forest firefighting
+1256	Downpour douses the flames and halts the push; Mimic drags her sample chest back sulking.
+1257	"My son's bento policy is delayed! Handle it RIGHT NOW!"
+1258	"We're here for Wartime Heat-Wave group coverage—cash in hand!"
+1259	Pacify Demon King's Mom
+1260	Mom puts in a glowing word for you and brings two neighbors to sign up.
+1261	Collect Flame group premiums
+1262	Group cash lands in the vault, while Mom's hallway nagging drives one client to cancel.
+1263	At Week 2 closing, you couldn't repay 5G. The imp turned the office into Demon Finance—even Heroes are offered installment plans at the door.
+1264	{0} (Free w/ Pro)
+1265	{0} (Watch Ad)
+1266	Demon Daily Ad Break
+1267	Playing rewarded ad (local demo simulation)...
+1268	Switches to live Ad SDK on Google Play / CrazyGames
+1269	Steward Pro Pack
+1270	One-time purchase (~US$2.99) to permanently upgrade your desk:
+1271	Remove all rewarded ads forever (free Revive, Reroll & Pinned Projects!)
+1272	Unlock Endless Mode: Carry Budget, Clients & Relics into Week 3+! Free daily Clause + weekly VIP Claims to push your max weeks & score!
+1273	Directly support the indie dev adding more monster events
+1274	Unlock Pro Pack Now (Demo Sim)
+1275	Pro Pack Active
+1276	Ad-Free & Endless Mode Unlocked!
+1277	Thanks for supporting Demon Castle Insurance
+1278	Not Now, Back to Desk
+1279	Ace Inspector
+1280	Weekly free Clause +1 & +1 suspect claim; starting Budget −1.
+1281	Castle Steward
+1282	Start with 5G Reserve (begin as Clerk); starting Heroes +1.
+1283	Fraud busts upgrade to Budget +3, Heroes −1, Reserve +3; suspect forms show ink stains & exact Hero deltas.
+1284	Diamond Gold Stamp
+1285	+120 Score per stamp; +2 Combo when using a Clause stamp.
+1286	Demon Gossip Board
+1287	+200 Score on Demon Events; daily closing bonus Score per client.
+1288	Golden Bell
+1289	Double Score (×2) on VIP Claims & Fraud Busts; +2G Reserve on pickup.
+1290	Slime Crown
+1291	With 7+ clients: double daily rent Score & +1 Budget on Friday.
+1292	Raid threshold drops to 3 Heroes.
+1293	Legal
+1294	Demon Law Week: Clause Stamps Doubled
+1295	Legal Dept. holds seminars; monsters finally read the fine print.
+1296	+2 free Clause stamps this week.
+1297	Legal Dept. posts giant exclusion-clause posters at the desk.
+1298	Market
+1299	Village Weapon Sale Drains Heroes' Wallets
+1300	Buy-one-get-one shields keep adventurers queued up instead of raiding.
+1301	Mon Heroes −1, but spending options cost +1 Budget this week.
+1302	Huge lines outside the Starter Village armory.
+1303	Steward Issues Claims Subsidy to Retain Clients
+1304	Concerned by cancellations, Steward sends petty cash to every desk.
+1305	Daily upkeep −1 (min 0), but Mon Heroes +1.
+1306	Steward's office wheels gold carts past the desks.
+1307	3-Day Demon Holiday Boosts Client Mood
+1308	Monsters enjoy BBQs and picnics, sweating fewer small details.
+1309	Daily premiums +1; Raid threshold +1.
+1310	Slimes and Mimics picnic in the dungeon plaza.
+1311	Intern
+1312	Clerk
+1313	Free Clause +1
+1314	Lead
+1315	Budget +1 & Bonus Desk Relic
+1316	Dir.
+1317	Heroes −1
+1318	Chief
+1319	Reserve Goal Met! Budget +2
+1320	Dragon Pact
+1321	Negotiate a 20% off pact with Baros the Dragon (affects ending)
+1322	Hero Policy
+1323	Convince Hero Alvin to buy a policy (affects ending)
+1324	Ghost Spy
+1325	Have Miss Ghost haunt the Hero's home (affects ending)
+1326	Isekai Hire
+1327	Hire the Reincarnated Hero as a sales rep (affects ending)
+1328	Hero's Mom
+1329	Insure the Hero's mother (affects ending)
+1330	King Retires
+1331	Plan the Demon King's retirement bakery (affects ending)
+1332	Slime IPO
+1333	Take Slime Insurance public (affects ending)
+1334	End of Week 2 Fri: Budget ≥ 7
+1335	End of Week 2 Fri: Clients ≥ 8
+1336	End of Week 2 Fri: Heroes ≤ 3
+1337	Learn 2 clauses or stamp Clause 3 times
+1338	Bust at least 2 uninsured fraud claims
+1339	Complete Demon King's orders in 2 weeks
+1340	[NEWS] Demon King: Empty the vault and you're reassigned as a 1F Mimic!
+1341	[NEWS] Slime Union protests: Splitting into 8 and paying 1 claim hurts slime livelihoods.
+1342	[NEWS] Starter Village: Hero Alvin is price-shopping at the smithy; ETA 2 weeks.
+1343	[NEWS] Legal Tip: Use your blue Clause stamp on unreasonable claims!
+1344	[NEWS] Audit Alert: Fake policies on the rise—check the Client Roster!
+1345	[NEWS] Steward Notice: 7+ clients doubles daily closing premiums!
+1346	Issue #666 • Special Extra
+1347	THE DEMON DAILY
+1348	Monster Insurance • Live from the Claims Desk
+1349	Final Ledger Summary
+1350	Clipping Saved
+1351	Front-page PNG downloaded!
+1352	Share your performance review!
+1353	Rank "{0}" ({1}/{2}). Save {3} more for "{4}" ({5})
+1354	Max rank "{0}" reached! Extra Reserve adds to your personal record.
+1355	Defense Reserve & Rank
+1356	Insured monsters. If a claimant isn't listed, tap 'No Policy' to bust fraud!
+1357	Welcome Back • Week {0} {1}
+1358	Budget +1 & Got "{0}"
+1359	Rank Up!
+1360	Promoted to "{0}"!
+1361	Goal Complete!
+1362	Instant Reward: Budget +1 • Reserve +3 • Free Clause +1
+1363	★ Closed
+1364	Loan Debt: Need Budget ≥ 5 at Week 2 closing to avoid takeover
+1365	Loan Debt
+1366	Safe
+1367	Need ≥5G
+1368	▾ Expand
+1369	Reroll Relics
+1370	[Endless Mode • Week {0}]
+1371	Long-term defense! Daily 1st Clause is free, and Clauses/Fraud Busts reduce Heroes −1. How many weeks can you last?
+1372	[Week 2 • Siege Lockdown]
+1373	Heroes arrive this Friday! Upkeep rises to 2G/day & Heroes march +1 nightly; Tue/Thu VIP Claims + daily 1st free Clause!
+1374	 (Reward: Budget +{0} • Reserve +3)
+1375	Endless • W{0} {1}
+1376	Week 2 • {0} [Siege]
+1377	Last Week's Order Met: Budget +{0}, Reserve +3
+1378	[Slime Crown] 7+ Clients Royal Dividend: Budget +1
+1379	"The last adjuster even paid the Hero's medical bills—he's a mimic on 1F now. This stamp is yours. Heroes arrive in 2 weeks. Don't go broke."
+1380	 up
+1381	 down
+1382	Policy ID Mismatch (Suspected Impostor)
+1383	OVERDUE
+1384	If skipped: {0}
+1385	Forgery clue! Tap to bust fraud directly (+150 bonus Score)
+1386	Clause: {0} (Free Siege Stamp • Reserve +1)
+1387	Clause: {0} (Over-limit: Clients −1 • Reserve +1)
+1388	Clause: {0} ({1} free left • Reserve +1)
+1389	★ VIP Claim
+1390	⚡ Dual Rush
+1391	[Tip] A loophole! Tap the blue Clause stamp below to deny for free + gain Reserve!
+1392	[Tip] Check the Client Roster below—this monster isn't insured! Tap 'No Policy' to bust fraud!
+1393	Tap 'Stamp & Start' below! Top bars track Budget, Clients & Heroes.
+1394	[Siege Rush] Two monsters are crowding the desk! You can only save one side—the other goes overdue.
+1395	Loophole detected! Use the blue Clause stamp to deny for free + gain Reserve.
+1396	No policy? Check the Client Roster below—tap 'No Policy' if missing!
+1397	Left: Deny, Right: Approve (↑Green=Good, ↓Red=Cost). Check roster above.
+1398	Fraud Busted!
+1399	 • VIP +1G/+2 Reserve
+1400	[Inspector Loupe] Big Bust: Budget +2 • Heroes −1 • Reserve +3 • Free Clause +1 • Score +{0}{1} (Total {2})
+1401	Fraud Busted! Budget +1 • Reserve +2 • Free Clause +1 • Score +{0}{1} (Total {2})
+1402	"I DO have a policy!" Furious, they slam it on your desk and cancel.
+1403	(Let an uninsured fraudster slip away! Word spreads: Heroes +1!)
+1404	[Siege Triage] Emergency split handled: Defense Reserve +1
+1405	[In Writing] Legal Bonus: Reserve +1
+1406	[★ VIP Claim Closed] Bonus Reserve +2!
+1407	Project Closed!
+1408	"{0}" Complete!
+1409	Reserve +3 • Alters Final Ending
+1410	 | Heroes +1
+1411	[{0} Closing Rent]
+1412	Prem +{0}{1} (Res +{0}) | Upkeep −{2} | Budget {3}{4}
+1413	Tap the form, button, or Space to continue.
+1414	Beg Demon King for Job Back
+1415	King Grants Second Chance
+1416	Reinstated! Critical meters restored to safe levels
+1417	Once per run—review carefully!
+1418	Probation Complete!
+1419	Rank & Score tracking now active!
+1420	Save 24 Reserve to become Chief Actuary
+1421	Close {0}
+1422	Daily net at closing: {0}. Hit 0 and you're fired!
+1423	Prem +{0}
+1424	No Prem
+1425	7+ Clients = 2G Prem • 0 = Fired
+1426	≤2 Clients = 0G Prem • 0 = Fired
+1427	Raid ×{0}
+1428	Raid @ {0}
+1429	Goals {0}/{1}
+1430	Relics {0}
+1431	Projects {0}
+1432	Instant reward: Budget +1 • Reserve +3 • Clause +1
+1433	Checked on Week 2 Friday
+1434	Endless W{0}•{1}
+1435	Survived all 2 weeks.
+1436	Hero Stuck in Village Filing Claims Until Week 2
+1437	Rumor: Drain the company vault to 0 Budget.
+1438	Rumor: Keep denying until the last client cancels.
+1439	Rumor: Let Hero Threat reach 10.
+1440	Rumor: Keep Heroes at 2 or below by the end of Week 2.
+1441	Rumor: Sign Hero Alvin as a client when he visits.
+1442	Rumor: Have 7+ clients and rally them to defend the castle.
+1443	Rumor: Sign the 20% off Dragon Pact and rally clients in the finale.
+1444	Rumor: Send Miss Ghost to the Hero's home and keep Heroes ≤ 5.
+1445	Rumor: Save Budget ≥ 6 (or Reserve goal) and pick Full Payout in the finale.
+1446	Rumor: Pick Full Payout with Budget < 6 and Reserve short of goal.
+1447	Rumor: Rally clients in the finale with fewer than 7 clients.
+1448	Rumor: Hire the Reincarnated Hero and pick Full Payout in the finale.
+1449	Rumor: Plan the King's retirement and rally clients in the finale.
+1450	Rumor: Borrow from Loan Sharks and end with Budget < 5.
+1451	Rumor: Launch the Slime IPO, keep Clients ≥ 6, and pick Full Payout.
+1452	[Endless Mode] The Demon King renewed your contract—survive Week 3+!
+1453	 (Goal Met!)
+1454	★ New High Score: {0} ({1}-Tier)!
+1455	★ New Best Reserve: {0}!
+1456	Score
+1457	Rank
+1458	 | Restore Safe Meters & Continue
+1459	Start Endless Mode (Week 3+) →
+1460	Unlock Endless Mode (Pro Pack)
+1461	Lock This Ending Route
+1462	Ending Route Locked!
+1463	Guaranteed "{0}" project this run!
+1464	Bonus: +1 Starting Free Clause
+1465	Continue (Week {0} • {1})
+1466	 | Best {0}
+1467	 | Endless W{0}
+1468	Clippings: {0}/{1}{2}
+1469	You shake the piggy bank—crisp coins jingle inside.
+1470	The skull paperweight glares: "Stop tapping my cranium."
+1471	A dab of blue ink on your finger—smells faintly like mint.
+1472	Clack-clack go the abacus beads—feeling lucky today!
+1473	The crow perch sways gently, dropping a single black feather.
+1474	You peer out the window with the loupe—Heroes are still far off.
+1475	The letter opener glints sharply—even the air feels neatly sliced.
+1476	Heavy solid gold—this stamp is going to thud so satisfyingly!
+1477	Pinned on the board: "Rumor says General Skeleton is ticklish."
+1478	Ding-dong! The crisp golden chime perks up monsters in line.
+1479	Bouncy and glossy—wearing this feels like +20% premium luck.
+1480	Ring & Peek Next
+1481	Next in line: "{0}" — looks {1}
+1482	furious!
+1483	a bit shifty...
+1484	ready to file a claim.
+1485	No one else in line today—closing up after this form!
+1486	"Heya! Always paying my premiums on time!" (Insured)
+1487	▴ Collapse
+1488	Clients
+1489	Monster Insurance • Claim Form
+1490	Beg King for Job Back (Ad)
+1491	Goals 0/3 • Relics 0
+1492	2 Weeks Left • Close On Time
+1493	"Save 24 Reserve in 2 weeks to defend the Demon Castle!"
+1494	Premiums & Busts for Score
+1495	Clients Pay Daily
+1496	Continue Shift
+1497	★ Steward Pro Pack: Ad-Free + Endless Mode
+1498	Reroll Relics (Watch Ad)
+1499	Demon Era • Week 2 Fri
+1500	Save Front Page (PNG)
+1501	Start Endless Mode (Week 3+)
+1502	Carry over your Budget, Clients & Relics into Week 3+! Daily 1st Clause is free, with weekly Siege bonuses & VIP Claims until you fall.
+1503	2-Week Goal: Save 24 Reserve to become Chief Actuary
+1504	Run Score & Combo Multiplier (stack combos via steady reviews, fraud busts & clause stamps!)
