@@ -256,7 +256,17 @@ const RARE_EVENTS = [
   { id: 'rare_lawyer', cond: 'clauses3', who: 'mimicUnion', noVerify: true, mood: 'angry',
     text: '「你手上的免責條款越來越多，字還印得比螞蟻小！工會要求重印大字版合約！」',
     left: { label: '白紙黑字，恕不重印', fx: { c: -1, g: 1 }, after: '省下了印刷費，但寶箱怪們開始互相提醒簽約要帶放大鏡。' },
-    right: { label: '重印大字版＋附贈茶水', fx: { g: -1, c: 2 }, after: '工會大讚你童叟無欺，立刻拉了兩位新魔物來簽約。' } }
+    right: { label: '重印大字版＋附贈茶水', fx: { g: -1, c: 2 }, after: '工會大讚你童叟無欺，立刻拉了兩位新魔物來簽約。' } },
+
+  { id: 'rare_boycott', cond: 'denyMany', who: 'mimicUnion', noVerify: true, mood: 'angry',
+    text: '「連拒這麼多單！魔物們在窗口外拉布條抗議『黑心保險』！」',
+    left: { label: '硬撐不理，照章辦事', fx: { c: -2, t: 1 }, after: '抗議登上《魔界日報》，兩位保戶憤而退保、勇者也趁亂看笑話。' },
+    right: { label: '發慰問金平息眾怒', fx: { g: -2, c: 1 }, after: '撒錢發點心才把群眾勸散，金庫痛失一筆。' } },
+
+  { id: 'rare_grudge', cond: 'denySame', who: 'dragon', noVerify: true, mood: 'angry',
+    text: '「你已經連續拒我兩次了！今天不給個交代，我就拆了你的招牌！」',
+    left: { label: '請保全架出去', fx: { c: -1, t: 2 }, after: '大吵一架驚動整條街！保戶心寒退保，勇者循著火藥味逼近。' },
+    right: { label: '賠禮道歉＋補貼 2G', fx: { g: -2 }, after: '掏出 2G 賠禮才把對方安撫下來，好險招牌保住了。' } }
 ];
 
 const ENDINGS = {

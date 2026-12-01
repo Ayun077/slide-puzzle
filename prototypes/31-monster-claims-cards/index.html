@@ -6,8 +6,8 @@
   <title>《魔物保險公司：理賠窗口》Monster Claims Desk</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=38" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+JP:wght@500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css?v=39" />
 </head>
 <body>
   <!-- 介面小圖示：復古版畫墨線＋錯位套印向量圖 -->
@@ -149,25 +149,25 @@
             <div class="queue-silhouettes hidden" id="queueSilhouettes"></div>
           </div>
         </div>
-        <div class="tray-notes">
-          <div class="board-notes">
-            <div id="directiveText"></div>
-            <div id="newsMini"></div>
-            <div id="activeClause"></div>
-          </div>
-        </div>
         <button type="button" class="tray-drawer-btn" id="trayDrawerBtn" aria-expanded="false">
           <span id="traySummary">委託 0/3・小物 0</span>
           <span class="tray-arrow" id="trayArrow">▾ 展開</span>
         </button>
         <div class="tray-drawer hidden" id="trayDrawer">
+          <div class="tray-notes">
+            <div class="board-notes">
+              <div id="directiveText"></div>
+              <div id="newsMini"></div>
+              <div id="activeClause"></div>
+            </div>
+          </div>
           <div class="goals-mini" id="goalsMini"></div>
           <div class="tray-items">
             <div class="relic-bar" id="relicBar"></div>
             <div class="project-bar hidden" id="projectBar"></div>
           </div>
         </div>
-        <div class="desk-guide" id="deskGuide">左鍵駁回、右鍵核准（↑綠＝有利，↓紅＝代價）；下方可直接核對保戶名冊。</div>
+        <div class="desk-guide hidden" id="deskGuide">左鍵駁回、右鍵核准（↑綠＝有利，↓紅＝代價）；下方可直接核對保戶名冊。</div>
       </section>
 
       <!-- 開工／打烊木刻百葉捲簾 -->
