@@ -62,6 +62,9 @@ def main() -> None:
         html = html.replace(old, new)
 
     (OUT / "index.html").write_text(html, encoding="utf-8", newline="\n")
+    cover = ROOT / "block-camp-cover.png"
+    if cover.exists():
+        shutil.copy2(cover, OUT / "block-camp-cover.png")
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
     print(f"已輸出作品集大廳：{OUT}")
 
