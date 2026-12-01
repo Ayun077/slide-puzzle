@@ -16,6 +16,7 @@ const StorePage = preload("res://scripts/ui/store_page.gd")
 const Products = preload("res://scripts/core/products.gd")
 const ABoardView = preload("res://scripts/ui/a_board_view.gd")
 const CabinView = preload("res://scripts/ui/cabin_view.gd")
+const CampGrowth = preload("res://scripts/core/camp_growth.gd")
 const Daily = preload("res://scripts/core/daily.gd")
 const Scoring = preload("res://scripts/core/scoring.gd")
 const Dates = preload("res://scripts/core/dates.gd")
@@ -132,7 +133,9 @@ func _ready() -> void:
 			show_daily()
 		elif p == "cabin":  # 過關畫面「回營地」（2026-12-01）
 			_mark_guide_seen("cabin")
-			show_cabin("")
+			# 有剛長出來的東西就直接開屋外（2026-12-01 過關讓營地長出東西）
+			var grown := CampGrowth.unseen(SaveData.store.data["cleared"]["a"], SaveData.store.data["growth_seen"])
+			show_cabin("out" if not grown.is_empty() and _area_open("out") else "")
 		elif p == "leaderboard":
 			show_leaderboard(LB.DAILY)
 		elif p == "leaderboard_endless":
@@ -356,6 +359,13 @@ func show_cabin(area: String = "") -> void:
 	room.custom_minimum_size = Vector2(0, 360)
 	room.clip_contents = true
 	ForestPages.setup_view(room, st.data["cabin"], sh, _cabin_area)
+	if _cabin_area == "out":
+		var grown := CampGrowth.unseen(st.data["cleared"]["a"], st.data["growth_seen"])
+		if not grown.is_empty():
+			room.growth_new = grown
+			st.data["growth_seen"] = (st.data["cleared"]["a"] as Array).duplicate()
+			SaveData.save_data()
+			Ui.toast(self, tr("營地長出了 %d 樣新東西！") % grown.size(), 2.2)
 	room.frame_rows = _latest_picture()
 	var frame := PanelContainer.new()
 	var fs := Ui.card_style(Ui.WOOD_DARK, 20)

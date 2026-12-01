@@ -57,6 +57,7 @@ static func defaults() -> Dictionary:
 		"ads": {"count": 0},                                                           # 插頁廣告計數（ad_rules.gd）
 		"found": [],                                                                   # 物品圖鑑：拿過的背包物品與家具 id（賣掉仍算收集過）
 		"layout": {},                                                                  # 家具自由擺放：空間 → {家具 id: [x, y] 位移（畫面寬高比例）}（2026-11-25）
+		"growth_seen": [],                                                             # 營地裡已經看過長出來的主線關卡（camp_growth.gd，2026-12-01）
 		"perfect": [],                                                                 # 完美過關（盤面清空時暫存區也消光）的關卡 "a:12"（2026-11-25）
 		"perfect_ms": {},                                                              # 每關第一次完美過關的耗時（毫秒）"a:12" → ms；選關排行榜用（2026-11-27）
 		"level_order": 2,                                                              # 主線關卡順序版本（2 = 2026-12 主題重排後；舊存檔讀進來時換算編號）
@@ -396,6 +397,8 @@ func from_json(text: String) -> bool:
 	if int(d.get("level_order", 1)) < 2:
 		_renumber_levels(base)
 	base["level_order"] = 2
+	if not d.has("growth_seen"):  # 舊存檔：已經過的關直接算看過，不要整片一起閃
+		base["growth_seen"] = (base["cleared"]["a"] as Array).duplicate()
 	data = base
 	Records.migrate(self)  # 舊版音樂盒的選曲換成唱片（2026-11-24）
 	return true

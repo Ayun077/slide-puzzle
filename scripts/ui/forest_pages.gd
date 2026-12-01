@@ -8,6 +8,7 @@ const Release = preload("res://scripts/core/release.gd")
 const Products = preload("res://scripts/core/products.gd")
 const CabinItems = preload("res://scripts/core/cabin_items.gd")
 const CabinView = preload("res://scripts/ui/cabin_view.gd")
+const CampGrowth = preload("res://scripts/core/camp_growth.gd")
 const Visitors = preload("res://scripts/core/visitors.gd")
 const Cooking = preload("res://scripts/core/cooking.gd")
 const Market = preload("res://scripts/core/market.gd")
@@ -53,6 +54,8 @@ static func setup_view(v: Control, cabin: Array, shop: Dictionary, area: String)
 		if not lay.get(area) is Dictionary:
 			lay[area] = {}
 		v.layout = lay[area]
+		if area == "out":  # 過關長出來的小東西（2026-12-01）
+			v.growth = CampGrowth.list(SaveData.store.data["cleared"]["a"])
 	if bool(SaveData.store.data["settings"].get("seasons", true)):
 		v.season = Seasons.season_of(SaveData.today())
 		v.weather = Seasons.weather_of(SaveData.today())

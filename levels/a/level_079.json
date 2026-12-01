@@ -380,7 +380,7 @@
 		"steps": 48,
 		"target_greedy": 0.24,
 		"greedy_win_rate": 0.405,
-		"target_smart": 0.56,
+		"target_smart": 0.57,
 		"smart_win_rate": 0.753,
 		"random_win_rate": 0.0,
 		"avg_choices": 4.81,

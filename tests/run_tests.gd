@@ -92,6 +92,7 @@ func _init() -> void:
 	_run("新手見面禮：前三個不同的日子各一份", _test_welcome_gift)
 	_run("數據紀錄：事件格式、離線排隊、和資料表一致", _test_analytics)
 	_run("新功能說明卡節奏：一次一張、隔 2 關、其他亮紅點", _test_guide_pace)
+	_run("營地長東西、主線難度帶", _test_camp_growth_and_band)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
@@ -2911,3 +2912,77 @@ func _test_guide_pace() -> void:
 				if not tbl.has(txt):
 					untr.append(lang + ":" + txt.left(6))
 	check(untr.is_empty(), "遊戲說明都有英日西韓翻譯（缺：%s）" % [untr])
+
+
+## 2026-12-01 開發者：過關讓營地長出東西；主線難度以「卡一下、想通、過關」為主
+func _test_camp_growth_and_band() -> void:
+	var CG = load("res://scripts/core/camp_growth.gd")
+	var PG = load("res://scripts/ui/pixel_growth.gd")
+	var Th = load("res://scripts/core/themes.gd")
+	var bad_spr := []
+	var bad_name := []
+	var kinds: Array = CG.BIG.duplicate()
+	for grp in CG.SMALL:
+		kinds.append_array(grp)
+	for k in kinds:
+		if not PG.SPR.has(k):
+			bad_spr.append(k)
+			continue
+		var rows: Array = PG.SPR[k]
+		for r in rows:
+			if String(r).length() != String(rows[0]).length():
+				bad_spr.append(k)
+				break
+		if not CG.NAMES.has(k):
+			bad_name.append(k)
+	check(bad_spr.is_empty(), "每種長出來的東西都有像素圖、每排一樣寬（有問題：%s）" % [bad_spr])
+	check(bad_name.is_empty(), "每種長出來的東西都有名字（缺：%s）" % [bad_name])
+	check(CG.SMALL.size() >= Th.count() and CG.BIG.size() >= Th.count(), "每個主題都有自己會長的東西")
+	var in_house := []
+	var out_range := []
+	for lv in range(1, 101):
+		var p: Vector2 = CG.spot(lv)
+		if p.x < CG.HOUSE_X and p.y < CG.HOUSE_Y:
+			in_house.append(lv)
+		if p.x < 0.0 or p.x > 1.0 or p.y < CG.Y_MIN or p.y > CG.Y_MAX:
+			out_range.append(lv)
+	check(in_house.is_empty() and out_range.is_empty(), "長的位置都在草地上、不擋小木屋（%s %s）" % [in_house, out_range])
+	check(CG.kind_of(37) == CG.kind_of(37) and CG.spot(37) == CG.spot(37), "同一關每次長一樣的東西、同一個位置")
+	check(CG.kind_of(10) == CG.BIG[0] and CG.kind_of(30) == CG.BIG[1], "頭目關長大的")
+	check(CG.kind_of(25) in CG.SMALL[1], "長什麼跟著主題（第 25 關是森林花園）")
+	var lst: Array = CG.list([5, 1, 30, 12])
+	var sorted_ok := true
+	for i in range(1, lst.size()):
+		if (lst[i]["pos"] as Vector2).y < (lst[i - 1]["pos"] as Vector2).y:
+			sorted_ok = false
+	check(lst.size() == 4 and sorted_ok, "營地清單照上下排好（後面的蓋住前面的）")
+	check(CG.unseen([1, 2, 3], [1, 3]) == [2], "只有還沒看過的會閃")
+	var tbl: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/en.json"))
+	var untr := []
+	for k in kinds:
+		if not tbl.has(String(CG.NAMES.get(k, ""))):
+			untr.append(k)
+	check(untr.is_empty() and tbl.has("營地長出了「%s」！") and tbl.has("營地長出了 %d 樣新東西！"), "營地長東西的文字都有翻譯（缺：%s）" % [untr])
+	# 舊存檔：已經過的關算看過，不會整片一起閃；新存檔從空的開始
+	var SS = load("res://scripts/core/save_store.gd")
+	var old = SS.new()
+	old.mark_cleared("a", 1, 3)
+	old.mark_cleared("a", 2, 3)
+	var d: Dictionary = old.data.duplicate(true)
+	d.erase("growth_seen")
+	var re = SS.new()
+	re.from_json(JSON.stringify(d))
+	check((re.data["growth_seen"] as Array).size() == 2, "舊存檔讀進來時已過的關算看過")
+	check((SS.new().data["growth_seen"] as Array).is_empty(), "新存檔還沒看過任何東西")
+	# 難度帶：第 5 關起聰明玩家過關率都在 27%～88%（不會一眼就過、也不會撞牆；第 18 關加難＋轉向，候選最高約 28%）
+	var BL = load("res://tools/build_levels.gd")
+	var off_band := []
+	for lv in range(5, 101):
+		var m: Dictionary = LevelLib.load_level("a", lv).get("metrics", {})
+		var r := float(m.get("smart_win_rate", 0.0))
+		if r < 0.27 or r > 0.88:
+			off_band.append("%d:%.2f" % [lv, r])
+		var tg: float = BL.a_smart_target(lv)
+		if tg < BL.A_BAND.x - 0.001 or tg > BL.A_BAND.y + 0.001:
+			off_band.append("目標%d" % lv)
+	check(off_band.is_empty(), "主線第 5～100 關聰明玩家過關率都在 27%%～88%%（超出：%s）" % [off_band])

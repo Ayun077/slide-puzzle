@@ -28,6 +28,7 @@ const ChapterBoss = preload("res://scripts/core/chapter_boss.gd")
 const CabinPerks = preload("res://scripts/core/cabin_perks.gd")
 const Goals = preload("res://scripts/core/goals.gd")
 const Unlocks = preload("res://scripts/core/unlocks.gd")
+const CampGrowth = preload("res://scripts/core/camp_growth.gd")
 
 const SLOT_MAX := 112.0
 const SLOT_GAP := 14.0
@@ -1608,12 +1609,15 @@ func _check_end() -> void:
 		var first_perfect := false
 		var boss_bonus := 0  # 第一次打倒章末頭目的額外金幣
 		var newly: Array[String] = []
+		var grown := ""  # 第一次過主線這關：營地長出的東西（2026-12-01）
 		if is_custom:
 			btns.append([tr("再玩一次"), request_start, Ui.ACCENT])
 			btns.append([tr("返回"), _to_menu])
 		else:
 			var prev_cleared := Unlocks.cleared_count(SaveData.store)
 			var first_clear := not SaveData.is_cleared(proto, level_no)
+			if first_clear and proto == "a" and not (is_daily or is_endless or is_night or is_tower or is_fest):
+				grown = CampGrowth.name_of(CampGrowth.kind_of(level_no))
 			var prev_stars := SaveData.store.stars(proto, level_no)  # 通行證只給新拿到的星星（2026-11-27）
 			SaveData.mark_cleared(proto, level_no, stars)
 			newly = Unlocks.newly_unlocked(prev_cleared, Unlocks.cleared_count(SaveData.store), SaveData.store)
@@ -1708,6 +1712,8 @@ func _check_end() -> void:
 				body += "\n" + tr("打倒小頭目：+%d 金幣") % boss_bonus
 			else:
 				body += "\n" + tr("打倒第 %d 章頭目：+%d 金幣") % [int(_boss["chapter"]), boss_bonus]
+		if grown != "":
+			body += "\n" + tr("營地長出了「%s」！") % tr(grown)
 		if not newly.is_empty():
 			var unames: Array[String] = []
 			for uk in newly:

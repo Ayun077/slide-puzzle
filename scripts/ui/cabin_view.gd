@@ -13,6 +13,7 @@ const PixelSprites = preload("res://scripts/ui/pixel_sprites.gd")
 const Ui = preload("res://scripts/ui/ui.gd")
 const APictures = preload("res://scripts/proto_a/a_pictures.gd")
 const CabinItems = preload("res://scripts/core/cabin_items.gd")
+const PixelGrowth = preload("res://scripts/ui/pixel_growth.gd")
 
 const PX_INK := Color("#3a2414")      # 像素模式的描邊
 const INK := Color("#5a3b22")          # 描邊
@@ -37,6 +38,8 @@ var frame_style := ""            # 牆上相框的造型
 var show_hint := true            # 空蕩蕩時的提示文字（主頁橫幅不顯示）
 var people: Array = []           # 在這裡走動的人物外觀（第一個是玩家，其他是拜訪過的朋友）
 var music_on := true             # 音樂開著時人物會不時跳舞
+var growth: Array = []           # 屋外營地：過關長出來的小東西（CampGrowth.list，2026-12-01）
+var growth_new: Array = []       # 這次才第一次看到的（關卡編號），閃幾秒
 var musicbox_tap := false        # 點屋內的音樂盒開選唱片視窗（2026-11-24；ForestPages.setup_view 只在自己的屋內打開）
 var _press_at := Vector2(-1, -1)
 var walk_from := 0.06            # 人物走動的範圍（畫面寬度比例）
@@ -756,7 +759,7 @@ func _draw_outside_pixel() -> void:
 	for id: Variant in owned:
 		ids.append(str(id))
 	var fl := _floating()
-	var key := "%d|%d|%d|%s|%s|%s|%s|F%s" % [px, gw, gh, cabin_theme, season, weather, ",".join(ids), ",".join(fl)]
+	var key := "%d|%d|%d|%s|%s|%s|%s|F%s|G%d" % [px, gw, gh, cabin_theme, season, weather, ",".join(ids), ",".join(fl), _growth_key()]
 	if (key != _pkey or _ptex == null) and _bg_cache.has("out|" + key):
 		_pkey = key
 		_ptex = _bg_cache["out|" + key][0]
@@ -773,6 +776,7 @@ func _draw_outside_pixel() -> void:
 		var chim: Vector2i = anch["chim"]
 		_pixel_smoke(chim, px)
 	_pixel_out_dyn(anch, px)
+	_pixel_growth_fx(px, gw, gh)
 	if _has("dog"):
 		PixelPets.draw(self, "dog", Vector2(w * 0.72, gy + h * 0.23) + _off("dog") * size, px, _t, 1.0, false)
 	_pixel_theme_fx("out", px, gw, gh)
@@ -1151,7 +1155,36 @@ func _out_opts(items: Array) -> Dictionary:
 		pal["top"] = Color("#6b6fb3")
 		pal["bottom"] = Color("#f6b48a")
 	return {"pal": pal, "theme": cabin_theme, "look": _look(), "snowy": _is_snowy(),
-		"night": evening or cabin_theme in NIGHT_THEMES, "weather": _weather(), "season": season, "owned": items}
+		"night": evening or cabin_theme in NIGHT_THEMES, "weather": _weather(), "season": season, "owned": items, "growth": growth}
+
+
+## 長出來的東西換了才重畫背景
+func _growth_key() -> int:
+	var k := growth.size()
+	for it: Dictionary in growth:
+		k = (k * 31 + int(it["level"])) % 1000003
+	return k
+
+
+## 剛長出來的東西：頭上閃幾顆星、慢慢冒出來的感覺（前 6 秒）
+func _pixel_growth_fx(px: int, gw: int, gh: int) -> void:
+	if growth_new.is_empty() or _t > 6.0:
+		return
+	var a := clampf(1.0 - (_t - 4.0) / 2.0, 0.0, 1.0)
+	for it: Dictionary in growth:
+		if not (int(it["level"]) in growth_new):
+			continue
+		var f := PixelGrowth.foot(it, gw, gh)
+		var top := f.y - PixelGrowth.size_of(String(it["kind"])).y - 3
+		for k in 3:
+			var ph := fmod(_t * 1.4 + k / 3.0 + int(it["level"]) * 0.17, 1.0)
+			var sx := f.x + (k - 1) * 4
+			var sy := top - int(ph * 6.0)
+			var c := Color(1.0, 0.93, 0.5, a * (1.0 - ph))
+			draw_rect(Rect2(sx * px, sy * px, px, px), c)
+			if ph < 0.5:
+				for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					draw_rect(Rect2((sx + d.x) * px, (sy + d.y) * px, px, px), Color(c, c.a * 0.6))
 
 
 func _area_opts(items: Array) -> Dictionary:

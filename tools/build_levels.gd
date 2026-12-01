@@ -29,13 +29,18 @@ const A_SEEDS := 6
 const A_SMART_QUICK := 60    # 挑候選時每個玩幾次
 const A_SMART_RUNS := 300    # 寫進關卡檔的指標玩幾次
 const A_SMART_FROM := 5
+var more_seeds := 0  # -- al= 模式：每關多試種子的倍數（alx= 更多）
 
 
 
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
 	var which := "ab" if args.is_empty() else String(args[0])
-	if which.begins_with("a="):
+	if which.begins_with("al=") or which.begins_with("alx="):  # 2026-12-01：只重挑指定的關（逗號分隔），每關多試種子，例如 -- al=5,6,18；alx= 試更多
+		more_seeds = 8 if which.begins_with("alx=") else 3
+		for part in which.substr(which.find("=") + 1).split(","):
+			_build_a(int(part), int(part), false)
+	elif which.begins_with("a="):
 		var r := which.substr(2).split("-")
 		_build_a(int(r[0]), int(r[1]), false)
 	elif which == "areport":
@@ -107,10 +112,18 @@ const A_SMART_OVERRIDE := {20: 0.60, 65: 0.30}
 const A_MORE_SEEDS := [51, 71, 72, 74, 77, 79]  # 2026-12-01 改版重產後偏離目標的關（船錨太簡單；重力區雪山、帳篷、營火、雪人、登山背包太難）多試種子
 
 
+## 2026-12-01 開發者：主線難度以「卡一下、想通、過關」為主 → 聰明玩家過關率壓進 A_BAND：
+## 不再有一眼就過（> 0.85）或撞牆（< 0.3）的關；原本的節奏（章內漸難、第 8 加難、第 9 喘息、第 10 頭目）照比例保留
+const A_BAND := Vector2(0.38, 0.80)
+
+
 static func a_smart_target(level_no: int) -> float:
+	var raw: float
 	if A_SMART_OVERRIDE.has(level_no):
-		return float(A_SMART_OVERRIDE[level_no])
-	return clampf(0.2 + 1.5 * a_target(level_no), 0.25, 0.95)
+		raw = float(A_SMART_OVERRIDE[level_no])
+	else:
+		raw = clampf(0.2 + 1.5 * a_target(level_no), 0.25, 0.95)
+	return lerpf(A_BAND.x, A_BAND.y, clampf((raw - 0.25) / 0.70, 0.0, 1.0))
 
 
 ## 這個候選給聰明玩家玩的過關率（頭目關先加裝頭目技能，跟遊戲裡一樣）
@@ -193,7 +206,7 @@ func _make_advanced(pic: Dictionary, level_no: int, target: float) -> Dictionary
 	var feats := a_features(level_no)
 	for tangle in [0.5, 1.5, 2.5, 3.0]:
 		for mb in [3, 4]:
-			for k in (20 if A_SMART_OVERRIDE.has(level_no) or level_no in A_MORE_SEEDS else 5):  # 有指定目標的關多試幾個種子（前 5 個種子不變）
+			for k in (20 * maxi(1, more_seeds / 3) if more_seeds > 0 or A_SMART_OVERRIDE.has(level_no) or level_no in A_MORE_SEEDS else 5):  # 有指定目標的關多試幾個種子（前 5 個種子不變）
 				var seed_value: int = 700000 + level_no * 10000 + int(tangle * 10) * 100 + mb * 10 + k
 				var d := PGen.generate(pic, {"tangle": tangle, "max_buffer": mb, "rule": "line"}, seed_value)
 				if d.is_empty():
@@ -242,7 +255,7 @@ func _build_a(from: int, to: int, report: bool = true) -> void:
 			continue
 		for tangle in A_TANGLES:
 			for mb in A_BUFFERS:
-				for k in A_SEEDS:
+				for k in (A_SEEDS * more_seeds if more_seeds > 0 else A_SEEDS):
 					var seed_value: int = 300000 + level_no * 10000 + int(tangle * 10) * 100 + int(mb) * 10 + k
 					var d := PGen.generate(pic, {"tangle": tangle, "max_buffer": mb, "rule": A_RULE}, seed_value)
 					if d.is_empty():

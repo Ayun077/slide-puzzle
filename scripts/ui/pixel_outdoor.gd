@@ -5,6 +5,7 @@ extends RefCounted
 ## 會動的東西（煙、火、天氣、人物、寵物）由 CabinView 每格另外畫，這裡只回傳它們的位置。
 
 const PS = preload("res://scripts/ui/pixel_sprites.gd")
+const PixelGrowth = preload("res://scripts/ui/pixel_growth.gd")
 const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 const INK := Color("#3a2414")
 const LOG_L := Color("#d9a066")
@@ -57,6 +58,7 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 	else:
 		_hills(pal)
 	_ground(pal)
+	PixelGrowth.paint(img, o.get("growth", []), bool(o.get("snowy", false)))  # 過關長出來的小東西（2026-12-01），在家具底下
 	if _has("fence"):
 		_fence(int(w * 0.34), w, hz + int(h * 0.06))
 	match theme:
