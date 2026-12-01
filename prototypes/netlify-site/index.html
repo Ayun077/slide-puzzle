@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>昭和遊技場 Showa Parlor — Official Site</title>
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <style>
+    :root {
+      --bg: #160b07;
+      --card: #24130d;
+      --gold: #f0d078;
+      --gold-dim: #c9973b;
+      --crimson: #a82b24;
+      --cream: #f6ead2;
+      --muted: #ccb895;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 36px 18px;
+      background: radial-gradient(circle at 50% 0%, #34160e 0%, var(--bg) 68%);
+      color: var(--cream);
+      font-family: "Noto Serif TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+      line-height: 1.7;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; }
+    .hero {
+      display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
+      background: var(--card); border: 2px solid var(--gold-dim);
+      border-radius: 14px; padding: 26px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+    }
+    .hero img {
+      width: 108px; height: 108px; border-radius: 22px;
+      border: 2px solid var(--gold); flex-shrink: 0;
+    }
+    .hero h1 { margin: 0 0 4px; font-size: 28px; color: var(--gold); }
+    .hero .sub { color: var(--muted); font-size: 14px; margin-bottom: 14px; }
+    .btns { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      display: inline-block; padding: 10px 18px; border-radius: 8px;
+      font-weight: 700; font-size: 14px; text-decoration: none;
+      border: 1.5px solid var(--gold);
+    }
+    .btn.primary { background: var(--crimson); color: #fff8ea; }
+    .btn.secondary { background: #1a0d08; color: var(--gold); }
+    .panel {
+      margin-top: 20px; background: var(--card);
+      border: 1.5px solid rgba(201, 151, 59, 0.45);
+      border-radius: 12px; padding: 22px 26px;
+    }
+    .panel h2 {
+      margin: 0 0 10px; font-size: 18px; color: var(--gold);
+      border-bottom: 1px solid rgba(201, 151, 59, 0.3); padding-bottom: 6px;
+    }
+    ul { margin: 8px 0 0; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    footer {
+      margin-top: 26px; text-align: center; font-size: 13px; color: var(--muted);
+    }
+    footer a { color: var(--gold); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <img src="./icon.png" alt="Showa Parlor Icon" />
+      <div>
+        <h1>昭和遊技場 · Showa Parlor</h1>
+        <div class="sub">Roguelike Pachinko Pinball · 復古昭和彈珠台策略遊戲</div>
+        <div class="btns">
+          <a class="btn primary" href="https://play.google.com/store/apps/details?id=com.shiba077.showaparlor" target="_blank" rel="noopener">Google Play 商店頁面</a>
+          <a class="btn secondary" href="./privacy.html">隱私權政策 / Privacy Policy</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>遊戲簡介 / About the Game</h2>
+      <p>《昭和遊技場》（Showa Parlor）結合昭和懷舊彈珠台物理手感與 Roguelike 構築深度。改裝釘孔零件、同款升星、把握拍台微調時機送入中央大當袋，在有限彈珠內清償每波帳單，征服日本十大版塊與「千兩倍增台」高倍率試煉！</p>
+      <ul>
+        <li><strong>釘陣改裝與升星：</strong>自由配置小判砧、六葉風車、吸金磁石、太鼓反彈、達摩甕等零件，同款疊裝升至 Lv.3。</li>
+        <li><strong>十大日本版塊 × 30 道關卡：</strong>九州、四國、瀨戶、京阪、箱根、蝦夷至帝都總裁台，各具專屬機關與首領詞綴。</li>
+        <li><strong>十大流派彈珠：</strong>開元方孔錢、昭和紅白玉、重磅黑鐵丸、陰陽雙核珠等平行構築核心。</li>
+      </ul>
+      <p style="color:#ccb895;font-size:13px;margin-top:12px;">
+        A tactile Showa-era pachinko-pinball roguelike for Android. Mod pegs, draft relics, nudge mid-drop, and conquer 30 stages across 10 Japanese regions. Purely virtual currency with no real-money gambling.
+      </p>
+    </section>
+
+    <footer>
+      <a href="./privacy.html">隱私權政策 (Privacy Policy)</a> ·
+      <a href="./app-ads.txt">app-ads.txt</a> ·
+      <span>© 2026 Showa Parlor (com.shiba077.showaparlor)</span>
+    </footer>
+  </div>
+</body>
+</html>

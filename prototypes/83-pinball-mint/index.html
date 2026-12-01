@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>昭和遊技場 — 昭和レトロ彈珠台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Noto+Serif+SC:wght@700;900&family=Noto+Serif+TC:wght@700;900&family=Shippori+Mincho+B1:wght@700;800&family=Space+Grotesk:wght@500;700&family=Zen+Antique+Soft&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+</head>
+<body>
+  <div class="parlor-stage">
+    <aside id="sidePanelLeft" class="side-panel"></aside>
+    <div class="parlor-bg">
+    <div class="top-nav-strip">
+      <a href="../index.html" class="strip-back">‹ 返回大廳</a>
+      <div class="strip-right">
+        <button id="musicMenuBtn" class="strip-audio-btn" type="button">曲目</button>
+        <button id="bgmBtn" class="strip-audio-btn on" type="button">樂:開</button>
+        <button id="sfxBtn" class="strip-audio-btn on" type="button">音:開</button>
+        <button id="settingsBtn" class="strip-audio-btn" type="button">設定</button>
+        <span id="stripMark" class="strip-mark">昭和遊技場</span>
+      </div>
+    </div>
+
+    <div class="cabinet" id="cabinetShell">
+      <span class="corner-bracket tl"></span>
+      <span class="corner-bracket tr"></span>
+      <span class="corner-bracket bl"></span>
+      <span class="corner-bracket br"></span>
+
+      <!-- 主頁：昭和番付台帳 -->
+      <section id="hubView" class="hub-view">
+        <canvas id="hubBackdropCv" class="hub-backdrop-cv" width="430" height="580"></canvas>
+        <header class="signboard">
+          <div class="signboard-inner">
+            <div class="sign-title-col">
+              <h1>昭和遊技場</h1>
+              <span class="sign-sub">SHOWA PARLOR</span>
+            </div>
+            <div class="ingot-box" title="持有金錠">
+              <canvas id="ingotIcon" width="32" height="22"></canvas>
+              <div class="ingot-nums">
+                <small>金錠</small>
+                <strong id="hubGems">120</strong>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="loadout-bar">
+          <button id="editNameBtn" class="inline-tag-btn" type="button">名札：<strong id="hubPlayerName">昭和打珠師</strong> [改]</button>
+          <span class="loadout-mid">珠：<strong id="hubEquippedMarble">開元方孔錢</strong> · 台：<strong id="hubEquippedTheme">昭和喫茶木台</strong></span>
+          <button id="openGuideBtn" class="inline-tag-btn crimson" type="button">新手手習</button>
+        </div>
+
+        <nav class="brass-tabs">
+          <button class="b-tab active" data-tab="stages">關卡番付</button>
+          <button class="b-tab" data-tab="marbles">彈珠收藏</button>
+          <button class="b-tab" data-tab="themes">機台塗裝</button>
+          <button class="b-tab" data-tab="upgrades">齒輪改造</button>
+          <button class="b-tab" data-tab="codex">手帖懸賞</button>
+        </nav>
+
+        <main id="hubContent" class="hub-content"></main>
+      </section>
+
+      <!-- 實戰：昭和彈珠台（單屏無捲軸） -->
+      <section id="gameView" class="game-view hidden">
+        <header class="mech-hud">
+          <button id="backToHubBtn" class="brass-key">番付</button>
+          <div class="odo-panel">
+            <div class="odo-row-top">
+              <span id="stageShortTitle">壹 · 博多屋台陣</span>
+              <span id="waveVal">第 1/3 波</span>
+            </div>
+            <div class="odo-drums-row">
+              <span class="odo-tag">收</span>
+              <div id="cashDrums" class="drum-group"></div>
+              <span class="odo-slash">/</span>
+              <span class="odo-tag bill">標</span>
+              <div id="billDrums" class="drum-group bill"></div>
+            </div>
+          </div>
+          <div class="mech-right-btns">
+            <button id="gameHelpBtn" class="brass-key" type="button">手習</button>
+            <button id="speedBtn" class="brass-key">1x</button>
+            <button id="restartStageBtn" class="brass-key">重開</button>
+          </div>
+        </header>
+
+        <div id="hudBadgeBar" class="hud-badge-bar hidden">
+          <span id="gimmickTag" class="gimmick-tag hidden"></span>
+          <span id="bossTag" class="boss-tag hidden"></span>
+        </div>
+
+        <div class="tray-strip">
+          <div class="tray-left">
+            <span class="tray-lbl">珠匣</span>
+            <div id="relicStrip" class="relic-strip"></div>
+          </div>
+          <div class="nudge-box">
+            <button id="nudgeLeftBtn" class="nudge-btn" type="button" title="向左拍台微晃 (A / ←)">‹ 左拍</button>
+            <span id="nudgeCountVal" class="nudge-count">晃2</span>
+            <button id="nudgeRightBtn" class="nudge-btn" type="button" title="向右拍台微晃 (D / →)">右拍 ›</button>
+          </div>
+          <div id="marbleRack" class="marble-rack"></div>
+        </div>
+
+        <div class="playfield-bezel" id="playfieldBezel">
+          <canvas id="mintCanvas" width="600" height="760"></canvas>
+          <div id="boardRuleBanner" class="board-rule-banner hidden">
+            <div class="board-rule-top">
+              <span id="boardRuleBadge" class="board-rule-badge">風土機關</span>
+              <strong id="boardRuleTitle">櫻島火口泉</strong>
+              <button id="boardRuleCloseBtn" class="coach-mini-btn" type="button">知悉</button>
+            </div>
+            <p id="boardRuleBody"></p>
+          </div>
+          <div id="coachBanner" class="coach-banner hidden">
+            <div class="coach-top">
+              <span id="coachStepTag" class="coach-tag">手習 1/4</span>
+              <strong id="coachTitle">認識釘孔並安裝零件</strong>
+              <button id="coachSkipBtn" class="coach-mini-btn" type="button">略過</button>
+            </div>
+            <p id="coachBody"></p>
+            <div class="coach-actions">
+              <button id="coachNextBtn" class="coach-next-btn hidden" type="button">下一步</button>
+            </div>
+          </div>
+        </div>
+
+        <footer class="mech-drawer">
+          <div class="drawer-left">
+            <div class="drawer-bar">
+              <span id="drawerHint">手頭零件（點孔安裝 / 同款升星）</span>
+              <button id="wrenchBtn" class="wrench-btn" type="button">拔釘 1</button>
+            </div>
+            <div class="drawer-grid" id="pegShop"></div>
+          </div>
+          <button id="plungerBtn" class="plunger-btn" title="按住蓄力，放開彈射！">
+            <span class="plunger-lbl">拉桿<br>發射</span>
+            <div class="plunger-meter"><div id="plungerFill" class="plunger-fill"></div></div>
+          </button>
+        </footer>
+      </section>
+
+      <!-- 名札登記彈窗 -->
+      <div id="nameModal" class="modal hidden">
+        <div class="modal-card">
+          <div class="hanko-seal">名札</div>
+          <h2>昭和遊技場 · 名札登記</h2>
+          <p>請留下您的打珠師雅號，將刻印於番付手帖與完納證書：</p>
+          <p style="font-size:11px; color:#5c3419; margin-top:-4px;">玩法：付金錠進台改釘賺錢清帳單，贏金錠升級工坊、制霸日本十國！（第壹關永久免費打錢）</p>
+          <input id="playerNameInput" class="showa-input" type="text" maxlength="12" placeholder="輸入玩家名稱（最多 12 字）" />
+          <div class="modal-actions">
+            <button id="saveNameBtn" class="enamel-btn primary" type="button">蓋印入場</button>
+            <button id="randomNameBtn" class="enamel-btn secondary" type="button">隨機昭和雅號</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 師匠手習：新手教學彈窗 -->
+      <div id="guideModal" class="modal hidden">
+        <div class="modal-card">
+          <div class="hanko-seal jade">手習</div>
+          <h2>打珠師入門手習帳</h2>
+          <p>三分鐘掌握釘孔改造、同款升星與大當花瓣秘訣：</p>
+          <div id="guideCards" class="guide-list"></div>
+          <div class="modal-actions" style="margin-top:10px;">
+            <button id="startPracticeBtn" class="enamel-btn primary" type="button">進第壹關實戰引導</button>
+            <button id="closeGuideBtn" class="enamel-btn secondary" type="button">關閉手習帳</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 昭和黑膠點唱機彈窗 -->
+      <div id="musicModal" class="modal hidden">
+        <div class="modal-card">
+          <div class="hanko-seal">曲目</div>
+          <h2 id="jukeboxTitle">昭和黑膠點唱機</h2>
+          <div class="jukebox-ctrl-row">
+            <button id="jukeboxBgmToggle" class="inline-tag-btn" type="button">配樂：開啟</button>
+            <span id="jukeboxGemsVal" class="jukebox-gems">金錠 120</span>
+            <span class="jukebox-vol-wrap">音量 <input id="jukeboxVolRange" class="showa-range" type="range" min="0" max="100" value="80" /> <strong id="jukeboxVolVal">80%</strong></span>
+          </div>
+          <div id="jukeboxList" class="jukebox-list"></div>
+          <div class="modal-actions" style="margin-top:8px;">
+            <button id="closeMusicBtn" class="enamel-btn primary" type="button">關閉</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 機台設定彈窗 -->
+      <div id="settingsModal" class="modal hidden">
+        <div class="modal-card">
+          <div class="hanko-seal">設定</div>
+          <h2 id="settingsTitle">機台設定帳</h2>
+          <div class="settings-list">
+            <div class="settings-row">
+              <span id="lblLang">顯示語言</span>
+              <div class="lang-bar">
+                <button class="lang-pill" data-lang="zh-Hant" type="button">繁中</button>
+                <button class="lang-pill" data-lang="zh-Hans" type="button">簡中</button>
+                <button class="lang-pill" data-lang="ja" type="button">日本語</button>
+                <button class="lang-pill" data-lang="en" type="button">EN</button>
+              </div>
+            </div>
+            <div class="settings-row">
+              <span id="lblBgmVol">配樂音量 <strong id="bgmVolVal">80%</strong></span>
+              <input id="bgmVolRange" class="showa-range" type="range" min="0" max="100" value="80" />
+            </div>
+            <div class="settings-row">
+              <span id="lblSfxVol">音效音量 <strong id="sfxVolVal">85%</strong></span>
+              <input id="sfxVolRange" class="showa-range" type="range" min="0" max="100" value="85" />
+            </div>
+            <div class="settings-row">
+              <span id="lblShake">畫面震動特效</span>
+              <button id="shakeToggleBtn" class="inline-tag-btn" type="button">開啟</button>
+            </div>
+          </div>
+          <div class="modal-actions" style="margin-top:10px;">
+            <button id="openNameFromSetBtn" class="enamel-btn secondary" type="button">修改名札稱號</button>
+            <button id="resetSaveBtn" class="enamel-btn secondary" type="button">重置存檔</button>
+            <button id="closeSettingsBtn" class="enamel-btn primary" type="button">返回</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 波次突破：三/四選一補給彈窗 -->
+      <div id="draftModal" class="modal hidden">
+        <div class="modal-card">
+          <div class="hanko-seal jade">突破</div>
+          <h2>波次達成 · 擇一補給</h2>
+          <p id="draftDesc">挑選一組機台零件、緣起物御守或強化，迎接下一波更高帳單！</p>
+          <div id="draftChoices" class="draft-choices"></div>
+          <div class="draft-footer">
+            <button id="draftRerollBtn" class="enamel-btn secondary" type="button">重抽補給 ($40)</button>
+            <button id="draftCashOutBtn" class="enamel-btn primary hidden" type="button">見好就收領金錠</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 結算印章彈窗 -->
+      <div id="endModal" class="modal hidden">
+        <div class="modal-card">
+          <div id="endSeal" class="hanko-seal">完納</div>
+          <h2 id="endTitle">帳單全數清償</h2>
+          <p id="endDesc"></p>
+          <div class="ingot-reward">
+            入帳金錠 <strong id="endGemReward">+70</strong>
+          </div>
+          <div class="modal-actions">
+            <button id="modalReviveAdBtn" class="enamel-btn primary hidden" type="button">看廣告復活 (+2 彈珠)</button>
+            <button id="modalDoubleAdBtn" class="enamel-btn hidden" type="button">看廣告金錠 ×2</button>
+            <button id="modalHubBtn" class="enamel-btn primary">返回番付工坊</button>
+            <button id="modalRetryBtn" class="enamel-btn">再打一局</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3x 極速看廣告確認彈窗 -->
+      <div id="turboAdModal" class="modal hidden">
+        <div class="modal-card">
+          <div class="hanko-seal">3x</div>
+          <h2 id="turboAdTitle">解鎖本局 3x 極速？</h2>
+          <p id="turboAdDesc">觀看一段獎勵廣告即可於本局啟用 3x 極速（亦可於工坊「齒輪改造」花費 500 金錠永久解鎖）。</p>
+          <div class="modal-actions">
+            <button id="turboAdConfirmBtn" class="enamel-btn primary" type="button">看廣告解鎖 3x</button>
+            <button id="turboAdCancelBtn" class="enamel-btn secondary" type="button">暫不觀看 (切回 1x)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 昭和店內突發事件彈窗 -->
+      <div id="eventModal" class="modal hidden">
+        <div class="modal-card">
+          <div id="eventSeal" class="hanko-seal">突發</div>
+          <h2 id="eventTitle">店內突發事件</h2>
+          <p id="eventDesc"></p>
+          <div class="modal-actions">
+            <button id="eventAcceptBtn" class="enamel-btn primary" type="button">接受條件</button>
+            <button id="eventDeclineBtn" class="enamel-btn secondary" type="button">婉拒（穩穩打）</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+    <aside id="sidePanelRight" class="side-panel"></aside>
+  </div>
+
+  <script src="./game.js"></script>
+</body>
+</html>

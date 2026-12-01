@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <filter id="paperGrain" filterUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" stitchTiles="stitch" result="n"/>
+      <feColorMatrix type="saturate" values="0" in="n" result="g"/>
+      <feComponentTransfer in="g" result="a">
+        <feFuncA type="linear" slope="0.04"/>
+      </feComponentTransfer>
+      <feBlend mode="multiply" in="SourceGraphic" in2="a"/>
+    </filter>
+    <radialGradient id="vignette" cx="50%" cy="46%" r="65%">
+      <stop offset="55%" stop-color="#f5efdf" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#c9b48d" stop-opacity="0.34"/>
+    </radialGradient>
+  </defs>
+
+  <g filter="url(#paperGrain)">
+    <!-- Warm Cream Parchment Base (Full Bleed for Google Play Adaptive Mask) -->
+    <rect width="512" height="512" fill="#f3ecdb"/>
+    <rect width="512" height="512" fill="url(#vignette)"/>
+
+    <!-- Subtle Back Document Sheet Shadow (Stacked Paper Feel) -->
+    <rect x="66" y="72" width="388" height="380" rx="8" fill="#dfd2b5" stroke="#241c15" stroke-width="5" transform="rotate(2.4 256 256)"/>
+
+    <!-- Main Claim Form Document Sheet -->
+    <rect x="62" y="64" width="388" height="384" rx="6" fill="#faf4e4" stroke="#241c15" stroke-width="6"/>
+    <!-- Inner Fine Form Border -->
+    <rect x="76" y="78" width="360" height="356" rx="2" fill="none" stroke="#241c15" stroke-width="2" opacity="0.55"/>
+
+    <!-- Top Paperclip -->
+    <path d="M236 40 V86 A20 20 0 0 0 276 86 V54 A11 11 0 0 0 254 54 V84" fill="none" stroke="#5d544a" stroke-width="7.5" stroke-linecap="round"/>
+
+    <!-- Form Header Double Rule Line + Clean Form Lines (No Unreadable Text) -->
+    <line x1="92" y1="126" x2="420" y2="126" stroke="#241c15" stroke-width="4.5"/>
+    <line x1="92" y1="134" x2="420" y2="134" stroke="#241c15" stroke-width="2"/>
+    <!-- Left Header Decorative Bars (Document Title Placeholder) -->
+    <rect x="96" y="96" width="108" height="16" rx="2" fill="#241c15"/>
+    <!-- Bottom Document Signature / Form Lines -->
+    <line x1="96" y1="398" x2="262" y2="398" stroke="#241c15" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
+    <line x1="96" y1="414" x2="206" y2="414" stroke="#241c15" stroke-width="4" stroke-linecap="round" opacity="0.32"/>
+
+    <!-- Crimson Rubber Stamp Seal (Top-Right of Document) -->
+    <g transform="translate(364 132) rotate(-14)">
+      <circle r="48" fill="#f3ecdb" fill-opacity="0.45" stroke="#9e2a22" stroke-width="6.5"/>
+      <circle r="37" fill="none" stroke="#9e2a22" stroke-width="2.6" stroke-dasharray="6 4"/>
+      <!-- Bold Shield + Checkmark inside Stamp -->
+      <path d="M0 -24 L20 -15 V2 C20 15 10 23 0 27 C-10 23 -20 15 -20 2 V-15 Z" fill="#9e2a22"/>
+      <path d="M-8 1 L-2 8 L10 -6" fill="none" stroke="#faf4e4" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <!-- MASCOT 1: Mimic Chest (Big, Bold, Expressive — Exact Game Character!) -->
+    <g transform="translate(86 156) scale(2.45)">
+      <!-- Offset Print Fill Layer -->
+      <g transform="translate(1.8 1.8)">
+        <path d="M18 40 L22 16 Q50 6 78 16 L82 40 Z" fill="#e0be72"/>
+        <rect x="16" y="44" width="68" height="44" rx="4" fill="#cfa34f"/>
+        <rect x="44" y="48" width="12" height="14" rx="2" fill="#f2cf5b"/>
+      </g>
+      <!-- Sharp Ink Outlines & Features -->
+      <path d="M18 40 L22 16 Q50 6 78 16 L82 40 Z" fill="none" stroke="#241c15" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="16" y="44" width="68" height="44" rx="4" fill="none" stroke="#241c15" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M16 56 h68" stroke="#241c15" stroke-width="3"/>
+      <rect x="44" y="48" width="12" height="14" rx="2" fill="#f2cf5b" stroke="#241c15" stroke-width="2.8" stroke-linejoin="round"/>
+      <!-- Mouth Gap, Teeth & Tongue -->
+      <path d="M22 40 l6 6 l6 -6 l6 6 l6 -6 l6 6 l6 -6 l6 6 l6 -6 l6 6" fill="#faf4e4" stroke="#241c15" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M40 40 q10 17 20 0" fill="#d45263" stroke="#241c15" stroke-width="2.6" stroke-linejoin="round"/>
+      <!-- Wide Expressive Eyes -->
+      <circle cx="36" cy="29" r="6" fill="#faf4e4" stroke="#241c15" stroke-width="3"/>
+      <circle cx="36" cy="30" r="2.6" fill="#241c15"/>
+      <circle cx="64" cy="29" r="6" fill="#faf4e4" stroke="#241c15" stroke-width="3"/>
+      <circle cx="64" cy="30" r="2.6" fill="#241c15"/>
+    </g>
+
+    <!-- MASCOT 2: Shocked Green Slime (Front-Right, Exact Game Character!) -->
+    <g transform="translate(242 204) scale(1.92)">
+      <!-- Offset Print Fill Layer -->
+      <g transform="translate(1.8 1.8)">
+        <path d="M50 14 C66 30 86 46 86 66 C86 84 70 92 50 92 C30 92 14 84 14 66 C14 46 34 30 50 14 Z" fill="#63a877"/>
+      </g>
+      <!-- Sharp Ink Outline -->
+      <path d="M50 14 C66 30 86 46 86 66 C86 84 70 92 50 92 C30 92 14 84 14 66 C14 46 34 30 50 14 Z" fill="none" stroke="#241c15" stroke-width="3.6" stroke-linejoin="round"/>
+      <!-- Gloss Highlight -->
+      <path d="M30 58 q-4 -12 6 -22" fill="none" stroke="#faf4e4" stroke-width="4.5" stroke-linecap="round" opacity=".82"/>
+      <!-- Cute Blush -->
+      <ellipse cx="28" cy="72" rx="5.5" ry="3.2" fill="#e07a7a" opacity=".62"/>
+      <ellipse cx="72" cy="72" rx="5.5" ry="3.2" fill="#e07a7a" opacity=".62"/>
+      <!-- Shocked Wide Eyes -->
+      <circle cx="38" cy="62" r="6.8" fill="#faf4e4" stroke="#241c15" stroke-width="3.2"/>
+      <circle cx="38" cy="62" r="2.1" fill="#241c15"/>
+      <circle cx="62" cy="62" r="6.8" fill="#faf4e4" stroke="#241c15" stroke-width="3.2"/>
+      <circle cx="62" cy="62" r="2.1" fill="#241c15"/>
+      <!-- Shocked 'o' Mouth -->
+      <ellipse cx="50" cy="75" rx="4.4" ry="5.6" fill="#241c15"/>
+    </g>
+  </g>
+</svg>

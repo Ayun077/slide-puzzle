@@ -1,0 +1,7560 @@
+(() => {
+  const hubView = document.getElementById('hubView');
+  const hubBackdropCv = document.getElementById('hubBackdropCv');
+  const gameView = document.getElementById('gameView');
+  const cabinetShell = document.getElementById('cabinetShell');
+  const ingotIcon = document.getElementById('ingotIcon');
+  const hubGemsEl = document.getElementById('hubGems');
+  const hubEquippedMarble = document.getElementById('hubEquippedMarble');
+  const hubEquippedTheme = document.getElementById('hubEquippedTheme');
+  const hubPlayerName = document.getElementById('hubPlayerName');
+  const editNameBtn = document.getElementById('editNameBtn');
+  const openGuideBtn = document.getElementById('openGuideBtn');
+  const bTabs = document.querySelectorAll('.b-tab');
+  const hubContent = document.getElementById('hubContent');
+
+  const musicMenuBtn = document.getElementById('musicMenuBtn');
+  const bgmBtn = document.getElementById('bgmBtn');
+  const sfxBtn = document.getElementById('sfxBtn');
+  const settingsBtn = document.getElementById('settingsBtn');
+  const stripMark = document.getElementById('stripMark');
+
+  const canvas = document.getElementById('mintCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;   // 600
+  const H = canvas.height;  // 760
+  const CHUTE_X = 536;      // Main playfield x: 22..536 (width 514), shooter chute x: 536..578
+
+  const backToHubBtn = document.getElementById('backToHubBtn');
+  const stageShortTitle = document.getElementById('stageShortTitle');
+  const waveVal = document.getElementById('waveVal');
+  const gimmickTag = document.getElementById('gimmickTag');
+  const bossTag = document.getElementById('bossTag');
+  const cashDrums = document.getElementById('cashDrums');
+  const billDrums = document.getElementById('billDrums');
+  const relicStrip = document.getElementById('relicStrip');
+  const hudBadgeBar = document.getElementById('hudBadgeBar');
+  const nudgeLeftBtn = document.getElementById('nudgeLeftBtn');
+  const nudgeRightBtn = document.getElementById('nudgeRightBtn');
+  const nudgeCountVal = document.getElementById('nudgeCountVal');
+  const marbleRack = document.getElementById('marbleRack');
+  const drawerHint = document.getElementById('drawerHint');
+  const wrenchBtn = document.getElementById('wrenchBtn');
+  const pegShop = document.getElementById('pegShop');
+  const plungerBtn = document.getElementById('plungerBtn');
+  const plungerFill = document.getElementById('plungerFill');
+  const gameHelpBtn = document.getElementById('gameHelpBtn');
+  const speedBtn = document.getElementById('speedBtn');
+  const restartStageBtn = document.getElementById('restartStageBtn');
+  const turboAdModal = document.getElementById('turboAdModal');
+  const turboAdTitle = document.getElementById('turboAdTitle');
+  const turboAdDesc = document.getElementById('turboAdDesc');
+  const turboAdConfirmBtn = document.getElementById('turboAdConfirmBtn');
+  const turboAdCancelBtn = document.getElementById('turboAdCancelBtn');
+  const eventModal = document.getElementById('eventModal');
+  const eventSeal = document.getElementById('eventSeal');
+  const eventTitle = document.getElementById('eventTitle');
+  const eventDesc = document.getElementById('eventDesc');
+  const eventAcceptBtn = document.getElementById('eventAcceptBtn');
+  const eventDeclineBtn = document.getElementById('eventDeclineBtn');
+
+  const coachBanner = document.getElementById('coachBanner');
+  const boardRuleBanner = document.getElementById('boardRuleBanner');
+  const boardRuleBadge = document.getElementById('boardRuleBadge');
+  const boardRuleTitle = document.getElementById('boardRuleTitle');
+  const boardRuleBody = document.getElementById('boardRuleBody');
+  const boardRuleCloseBtn = document.getElementById('boardRuleCloseBtn');
+  const coachStepTag = document.getElementById('coachStepTag');
+  const coachTitle = document.getElementById('coachTitle');
+  const coachBody = document.getElementById('coachBody');
+  const coachSkipBtn = document.getElementById('coachSkipBtn');
+  const coachNextBtn = document.getElementById('coachNextBtn');
+
+  const nameModal = document.getElementById('nameModal');
+  const playerNameInput = document.getElementById('playerNameInput');
+  const saveNameBtn = document.getElementById('saveNameBtn');
+  const randomNameBtn = document.getElementById('randomNameBtn');
+
+  const guideModal = document.getElementById('guideModal');
+  const guideCards = document.getElementById('guideCards');
+  const startPracticeBtn = document.getElementById('startPracticeBtn');
+  const closeGuideBtn = document.getElementById('closeGuideBtn');
+
+  const musicModal = document.getElementById('musicModal');
+  const jukeboxTitle = document.getElementById('jukeboxTitle');
+  const jukeboxBgmToggle = document.getElementById('jukeboxBgmToggle');
+  const jukeboxGemsVal = document.getElementById('jukeboxGemsVal');
+  const jukeboxVolRange = document.getElementById('jukeboxVolRange');
+  const jukeboxVolVal = document.getElementById('jukeboxVolVal');
+  const jukeboxList = document.getElementById('jukeboxList');
+  const closeMusicBtn = document.getElementById('closeMusicBtn');
+
+  const settingsModal = document.getElementById('settingsModal');
+  const settingsTitle = document.getElementById('settingsTitle');
+  const lblLang = document.getElementById('lblLang');
+  const lblBgmVol = document.getElementById('lblBgmVol');
+  const bgmVolVal = document.getElementById('bgmVolVal');
+  const bgmVolRange = document.getElementById('bgmVolRange');
+  const lblSfxVol = document.getElementById('lblSfxVol');
+  const sfxVolVal = document.getElementById('sfxVolVal');
+  const sfxVolRange = document.getElementById('sfxVolRange');
+  const lblShake = document.getElementById('lblShake');
+  const shakeToggleBtn = document.getElementById('shakeToggleBtn');
+  const openNameFromSetBtn = document.getElementById('openNameFromSetBtn');
+  const resetSaveBtn = document.getElementById('resetSaveBtn');
+  const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+  const langPills = document.querySelectorAll('.lang-pill');
+
+  const draftModal = document.getElementById('draftModal');
+  const draftDesc = document.getElementById('draftDesc');
+  const draftChoices = document.getElementById('draftChoices');
+  const draftRerollBtn = document.getElementById('draftRerollBtn');
+  const draftCashOutBtn = document.getElementById('draftCashOutBtn');
+  const sidePanelLeft = document.getElementById('sidePanelLeft');
+  const sidePanelRight = document.getElementById('sidePanelRight');
+
+  const endModal = document.getElementById('endModal');
+  const endSeal = document.getElementById('endSeal');
+  const endTitle = document.getElementById('endTitle');
+  const endDesc = document.getElementById('endDesc');
+  const endGemReward = document.getElementById('endGemReward');
+  const modalHubBtn = document.getElementById('modalHubBtn');
+  const modalRetryBtn = document.getElementById('modalRetryBtn');
+  const modalReviveAdBtn = document.getElementById('modalReviveAdBtn');
+  const modalDoubleAdBtn = document.getElementById('modalDoubleAdBtn');
+
+  const INK = '#241912';
+
+  // ---------- Date & Seeded PRNG Helpers ----------
+  function getTodayKey() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function makeSeededRng(seedStr) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < seedStr.length; i++) {
+      h ^= seedStr.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return () => {
+      h += 0x6d2b79f5;
+      let t = Math.imul(h ^ (h >>> 15), 1 | h);
+      t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // ---------- Save & v5 -> v6 Migration ----------
+  const SAVE_KEY = 'pinball_mint_showa_v6';
+  const OLD_SAVE_KEY = 'pinball_mint_showa_v5';
+
+  function detectBrowserLang() {
+    const nav = ((navigator.languages && navigator.languages[0]) || navigator.language || 'en').toLowerCase();
+    if (nav.startsWith('zh-tw') || nav.startsWith('zh-hk') || nav.includes('hant')) return 'zh-Hant';
+    if (nav.startsWith('zh')) return 'zh-Hans';
+    if (nav.startsWith('ja')) return 'ja';
+    return 'en';
+  }
+
+  function defaultSave() {
+    return {
+      playerName: '',
+      tutorialDone: false,
+      tutorialBonusUsed: false,
+      flowBgmMigrated: true,
+      gems: 80,
+      unlockedMarbles: ['brass'],
+      equippedMarble: 'brass',
+      unlockedThemes: ['showa'],
+      equippedTheme: 'showa',
+      unlockedRecords: ['parlour_funk'],
+      equippedRecord: 'parlour_funk',
+      upgrades: {
+        wrenchUses: 0, tulipBoost: 0, nudgeCap: 0, edgeSpring: 0,
+        starForge: 0, draftSlots: 0, extraDrops: 0, startRelic: 0,
+        magnetField: 0, tulipOpening: 0, discountDraft: 0, feeRebate: 0,
+        turboGear: 0
+      },
+      clearedStages: [],
+      seenUnlockedChapters: [0],
+      stagesV9Migrated: true,
+      stagesV10Migrated: true,
+      upgradesV10Migrated: true,
+      bestScores: {},
+      discoveredRelics: [],
+      claimedAch: [],
+      endlessBestWave: 0,
+      endlessBestCash: 0,
+      ventureBestMult: 0,
+      dailyClearedDate: '',
+      dailyBest: {},
+      dailyStatsDate: getTodayKey(),
+      dailyStats: { ballsLaunched: 0, cashEarned: 0, mergesOrSplits: 0, wavesCleared: 0 },
+      claimedDailyQuests: [],
+      stats: { maxCashRun: 0, star3Built: 0, maxRelicsRun: 0, maxJackpotsRun: 0 },
+      settings: { sfx: true, bgm: true, bgmVol: 80, sfxVol: 85, shake: true, lang: detectBrowserLang() }
+    };
+  }
+
+  let saveTamperFlag = false;
+
+  function computeSaveSig(s) {
+    const payload = [
+      'SWP2',
+      Math.round(Number(s.gems) || 0),
+      (s.clearedStages || []).slice().sort((a, b) => a - b).join(','),
+      (s.unlockedMarbles || []).slice().sort().join(','),
+      (s.unlockedThemes || []).slice().sort().join(','),
+      Object.keys(s.upgrades || {}).sort().map(k => `${k}:${s.upgrades[k] || 0}`).join(','),
+      s.endlessBestWave || 0,
+      Math.round((s.stats && s.stats.maxCashRun) || 0)
+    ].join('|');
+    let h = 2166136261;
+    for (let i = 0; i < payload.length; i++) {
+      h ^= payload.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(36);
+  }
+
+  function loadSave() {
+    const base = defaultSave();
+    try {
+      const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem(OLD_SAVE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && typeof p.gems === 'number') {
+          const merged = {
+            ...base,
+            ...p,
+            upgrades: { ...base.upgrades, ...(p.upgrades || {}) },
+            stats: { ...base.stats, ...(p.stats || {}) },
+            settings: { ...base.settings, ...(p.settings || {}) }
+          };
+          if (p._sig && p._sig !== computeSaveSig(merged)) {
+            saveTamperFlag = true;
+            merged.gems = 60;
+          }
+          if (!p.flowBgmMigrated) {
+            merged.settings.bgm = true;
+            merged.flowBgmMigrated = true;
+          }
+          if (!p.stagesV7Migrated) {
+            const remapId = id => (id >= 12 && id <= 15 ? id + 8 : id);
+            merged.clearedStages = Array.from(new Set((merged.clearedStages || []).map(remapId)));
+            const newBest = {};
+            Object.entries(merged.bestScores || {}).forEach(([k, v]) => {
+              const nk = remapId(Number(k));
+              newBest[nk] = Math.max(newBest[nk] || 0, v);
+            });
+            merged.bestScores = newBest;
+            merged.stagesV7Migrated = true;
+          }
+          if (!p.stagesV8Migrated) {
+            const remapV8 = id => {
+              if (id >= 12 && id <= 15) return id + 4; // Gion 12..15 -> 16..19
+              if (id >= 16 && id <= 19) return id - 4; // Hakone 16..19 -> 12..15
+              if (id >= 20 && id <= 23) return id + 16; // Teito 20..23 -> 36..39
+              return id;
+            };
+            merged.clearedStages = Array.from(new Set((merged.clearedStages || []).map(remapV8)));
+            const newBestV8 = {};
+            Object.entries(merged.bestScores || {}).forEach(([k, v]) => {
+              const nk = remapV8(Number(k));
+              newBestV8[nk] = Math.max(newBestV8[nk] || 0, v);
+            });
+            merged.bestScores = newBestV8;
+            merged.stagesV8Migrated = true;
+          }
+          if (!p.stagesV9Migrated) {
+            // Preserve early clears (0..3) on opening chapter, remap Tokyo/others cleanly
+            const mapV9 = id => {
+              if (id >= 0 && id <= 3) return id;
+              if (id >= 4 && id <= 7) return id + 24;   // Asakusa -> 28..31
+              if (id >= 8 && id <= 11) return id + 24;  // Ginza -> 32..35
+              if (id >= 12 && id <= 15) return id + 4;  // Hakone -> 16..19
+              if (id >= 16 && id <= 19) return id - 4;  // Gion -> 12..15
+              if (id >= 20 && id <= 23) return id - 8;  // Osaka -> 12..15
+              if (id >= 24 && id <= 27) return id - 16; // Seto -> 8..11
+              if (id >= 28 && id <= 31) return id - 28; // Kyushu -> 0..3
+              if (id >= 32 && id <= 35) return id - 12; // Hokkaido -> 20..23
+              return id;                                // Teito 36..39 stays 36..39
+            };
+            merged.clearedStages = Array.from(new Set((merged.clearedStages || []).map(mapV9)));
+            const newBestV9 = {};
+            Object.entries(merged.bestScores || {}).forEach(([k, v]) => {
+              const nk = mapV9(Number(k));
+              newBestV9[nk] = Math.max(newBestV9[nk] || 0, v);
+            });
+            merged.bestScores = newBestV9;
+            merged.seenUnlockedChapters = [0];
+            merged.stagesV9Migrated = true;
+          }
+          if (!p.stagesV10Migrated) {
+            const mapV10 = id => Math.min(29, Math.floor(id / 4) * 3 + (id % 4 === 3 ? 2 : (id % 4 >= 1 ? 1 : 0)));
+            merged.clearedStages = Array.from(new Set((merged.clearedStages || []).map(mapV10)));
+            const newBestV10 = {};
+            Object.entries(merged.bestScores || {}).forEach(([k, v]) => {
+              const nk = mapV10(Number(k));
+              newBestV10[nk] = Math.max(newBestV10[nk] || 0, v);
+            });
+            merged.bestScores = newBestV10;
+            merged.stagesV10Migrated = true;
+          }
+          if (!p.upgradesV10Migrated) {
+            const retired = [['startCash', 60], ['extraPegs', 90], ['comboBonus', 80], ['interestRate', 100]];
+            let refund = 0;
+            retired.forEach(([k, b]) => {
+              const lv = (p.upgrades && p.upgrades[k]) || 0;
+              if (lv > 0) refund += lv * b + ((lv * (lv - 1)) / 2) * 50;
+              if (merged.upgrades) delete merged.upgrades[k];
+            });
+            if (refund > 0) merged.gems = (merged.gems || 0) + refund;
+            merged.upgradesV10Migrated = true;
+          }
+          if (!Array.isArray(merged.seenUnlockedChapters)) merged.seenUnlockedChapters = [0];
+          if (merged.dailyStatsDate !== getTodayKey()) {
+            merged.dailyStatsDate = getTodayKey();
+            merged.dailyStats = { ballsLaunched: 0, cashEarned: 0, mergesOrSplits: 0, wavesCleared: 0 };
+            merged.claimedDailyQuests = [];
+          }
+          return merged;
+        }
+      }
+    } catch (_) {}
+    return base;
+  }
+
+  let save = loadSave();
+
+  function ensureDailyFresh() {
+    const today = getTodayKey();
+    if (save.dailyStatsDate !== today) {
+      save.dailyStatsDate = today;
+      save.dailyStats = { ballsLaunched: 0, cashEarned: 0, mergesOrSplits: 0, wavesCleared: 0 };
+      save.claimedDailyQuests = [];
+    }
+  }
+
+  function persist() {
+    try {
+      if (!Number.isFinite(save.gems) || save.gems < 0) save.gems = 0;
+      save.gems = Math.min(999999, Math.round(save.gems));
+      save._sig = computeSaveSig(save);
+      localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+    } catch (_) {}
+  }
+
+  // ---------- 4-Language I18N (zh-Hant / zh-Hans / ja / en) ----------
+  const HANS_MAP = {
+    '彈':'弹','珠':'珠','印':'印','鈔':'钞','機':'机','昭':'昭','和':'和','遊':'游','技':'技','場':'场',
+    '關':'关','卡':'卡','番':'番','付':'付','收':'收','藏':'藏','塗':'涂','裝':'装','音':'音','盤':'盘',
+    '齒':'齿','輪':'轮','改':'改','造':'造','手':'手','帖':'帖','懸':'悬','賞':'赏','名':'名','札':'札',
+    '新':'新','習':'习','設':'设','定':'定','樂':'乐','開':'开','曲':'曲','目':'目','進':'进','台':'台',
+    '打':'打','重':'重','拔':'拔','釘':'钉','拉':'拉','桿':'杆','發':'发','射':'射','裝':'装','填':'填',
+    '已':'已','買':'买','購':'购','換':'换','套':'套','用':'用','中':'中','錠':'锭','金':'金','點':'点',
+    '孔':'孔','升':'升','星':'星','同':'同','款':'款','大':'大','當':'当','結':'结','算':'算','完':'完',
+    '納':'纳','破':'破','產':'产','返':'返','回':'回','工':'工','坊':'坊','無':'无','盡':'尽','挑':'挑',
+    '戰':'战','每':'每','日':'日','實':'实','績':'绩','圖':'图','鑑':'鉴','緣':'缘','起':'起','物':'物',
+    '聲':'声','量':'量','畫':'画','面':'面','震':'震','動':'动','特':'特','效':'效','顯':'显','示':'示',
+    '語':'语','言':'言','置':'置','存':'存','檔':'档','別':'别','錯':'错','誤':'误','請':'请','輸':'输',
+    '入':'入','玩':'玩','家':'家','稱':'称','號':'号','隨':'随','蓋':'盖','帳':'帐','閉':'闭','略':'略',
+    '過':'过','下':'下','一':'一','步':'步','成':'成','匯':'汇','複':'复','製':'制','提':'提','詞':'词',
+    '這':'这','個':'个','為':'为','與':'与','或':'或','來':'来','說':'说','明':'明','網':'网','頁':'页',
+    '體':'体','系':'系','統':'统','條':'条','件':'件','獎':'奖','勵':'励','錄':'录','歷':'历','史':'史',
+    '最':'最','高':'高','營':'营','波':'波','次':'次','首':'首','領':'领','詞':'词','綴':'缀','黑':'黑',
+    '膠':'胶','爵':'爵','士':'士','放':'放','克':'克','搖':'摇','擺':'摆','銀':'银','座':'座','淺':'浅',
+    '草':'草','京':'京','都':'都','帝':'帝','町':'町','湯':'汤','溫':'温','泉':'泉','雙':'双','風':'风',
+    '車':'车','鑽':'钻','石':'石','門':'門'.replace('門','门'),'門':'门','塔':'塔','龍':'龙','黃':'黄',
+    '蜂':'蜂','巢':'巢','鐵':'铁','庫':'库','迴':'回','廊':'廊','鳥':'鸟','居':'居','壇':'坛','旋':'旋',
+    '迷':'迷','宮':'宫','橋':'桥','萬':'万','兩':'两','總':'总','裁':'裁','稅':'税','吏':'吏','封':'封',
+    '鎖':'锁','邊':'边','袋':'袋','銅':'铜','小':'小','判':'判','砧':'砧','太':'太','鼓':'鼓','彈':'弹',
+    '達':'达','摩':'摩','甕':'瓮','吸':'吸','磁':'磁','魂':'魂','簧':'簧','鑼':'锣','算':'算','夾':'夹',
+    '團':'团','扇':'扇','赤':'赤','燈':'灯','貓':'猫','鈴':'铃','槌':'槌','眼':'眼','千':'千','江':'江',
+    '戶':'户','軸':'轴','稻':'稻','荷':'荷','狐':'狐','研':'研','磨':'磨','膏':'膏','鬱':'郁','鍛':'锻',
+    '冶':'冶','紅':'红','線':'线','丁':'丁','半':'半','壺':'壶','骰':'骰','福':'福','引':'引','券':'券',
+    '琥':'琥','珀':'珀','松':'松','脂':'脂','夜':'夜','櫻':'樱','硝':'硝','七':'七','布':'布','武':'武',
+    '翠':'翠','玉':'玉','陰':'阴','陽':'阳','核':'核','慶':'庆','長':'长','元':'元','方':'方','錢':'钱',
+    '祇':'祇','園':'园','鴨':'鸭','納':'纳','涼':'凉','伏':'伏','見':'见','清':'清','舞':'舞','音':'音',
+    '羽':'羽','懸':'悬','歌':'歌','練':'练','簾':'帘','遮':'遮','蔽':'蔽','箱':'箱','根':'根','登':'登',
+    '早':'早','溪':'溪','谷':'谷','蘆':'芦','湖':'湖','賊':'贼','船':'船','涌':'涌','硫':'硫','磺':'磺',
+    '關':'关','盤':'盘','查':'查','貳':'贰','參':'参','肆':'肆','伍':'伍','陸':'陆','柒':'柒','捌':'捌',
+    '玖':'玖','拾':'拾','壹':'壹','廿':'廿','橋':'桥','鐵':'铁','道':'道','海':'海','黑':'黑','番':'番',
+    '試':'试','聽':'听','停':'停','止':'止','浪':'浪','速':'速','戎':'戎','堀':'堀','閣':'阁','垣':'垣',
+    '瀨':'濑','藝':'艺','嚴':'严','潮':'潮','尾':'尾','阪':'阪','砦':'砦','薩':'萨','博':'博','洲':'洲',
+    '崎':'崎','荷':'荷','蘭':'兰','櫻':'樱','錦':'锦','砲':'炮','蝦':'虾','夷':'夷','樽':'樽','幌':'幌',
+    '稜':'棱','郭':'郭','吹':'吹','雪':'雪','層':'层','峽':'峡','圖':'图','板':'板','塊':'块','巡':'巡',
+    '四':'四','國':'国','讚':'赞','岐':'岐','刀':'刀','比':'比','羅':'罗','祖':'祖','藤':'藤','蔓':'蔓',
+    '鳴':'鸣','渦':'涡','屋':'屋','後':'后','湯':'汤','京':'京','鎖':'锁','開':'开','拓':'拓','制':'制',
+    '嚴':'严','鳥':'鸟','賞':'赏','煙':'烟','冰':'冰','稜':'棱','鏡':'镜','祭':'祭','雷':'雷','霓':'霓',
+    '虹':'虹','造':'造','幣':'币','齒':'齿','輪':'轮','噴':'喷','氣':'气','流':'流','浮':'浮','複':'复',
+    '折':'折','射':'射','價':'价','值':'值','震':'震','周':'周','圍':'围','蓄':'蓄','滿':'满','擊':'击',
+    '爆':'爆','隅':'隅','聚':'聚','光':'光','加':'加','碼':'码','捲':'卷','強':'强','化':'化','巡':'巡',
+    '知':'知','悉':'悉','機':'机','詳':'详','觸':'触','處':'处','點':'点','擊':'击','隨':'随','時':'时',
+    '查':'查','看':'看','墜':'坠','落':'落','猛':'猛','烈':'烈','央':'央','張':'张','兩':'两','側':'侧',
+    '湧':'涌','起':'起','緩':'缓','升':'升','每':'每','最':'最','多':'多','分':'分','身':'身','子':'子',
+    '引':'引','底':'底','袋':'袋','掃':'扫','描':'描','入':'入','額':'额','外':'外','倍':'倍','綴':'缀',
+    '詞':'词','盤':'盘','中':'中','右':'右','左':'左','下':'下','方':'方','頂':'顶','部':'部',
+    '拍':'拍','晃':'晃','護':'护','簧':'簧','配':'配','對':'对','擴':'扩','編':'编','唱':'唱','切':'切',
+    '換':'换','救':'救','溝':'沟','重':'重','微':'微','調':'调','搖':'摇','帶':'带','築':'筑','地':'地'
+  };
+  function toHans(str) {
+    return String(str).replace(/./g, ch => HANS_MAP[ch] || ch);
+  }
+  function canvasFont(weight, px) {
+    const lang = (save && save.settings && save.settings.lang) || 'zh-Hant';
+    if (lang === 'en') return `${weight} ${px}px "Fraunces", Georgia, serif`;
+    if (lang === 'ja') return `${weight} ${px}px "Zen Antique Soft", "Shippori Mincho B1", serif`;
+    if (lang === 'zh-Hans') return `${weight} ${px}px "Noto Serif SC", serif`;
+    return `${weight} ${px}px "Shippori Mincho B1", "Noto Serif TC", serif`;
+  }
+
+  const CAMPAIGN_CHAPTERS = 10;
+  const CHAPTER_I18N = [
+    { zh: '壹·九州', ja: '一·九州', en: '1.Kyushu' },
+    { zh: '貳·四國', ja: '二·四国', en: '2.Shikoku' },
+    { zh: '參·瀨戶', ja: '三·瀬戸', en: '3.Seto' },
+    { zh: '肆·京阪', ja: '四·京阪', en: '4.Kansai' },
+    { zh: '伍·箱根', ja: '五·箱根', en: '5.Hakone' },
+    { zh: '陸·蝦夷', ja: '六·蝦夷', en: '6.Ezo' },
+    { zh: '柒·下町', ja: '七·下町', en: '7.Alley' },
+    { zh: '捌·淺草', ja: '八·浅草', en: '8.Asakusa' },
+    { zh: '玖·銀座', ja: '九·銀座', en: '9.Ginza' },
+    { zh: '拾·帝都', ja: '十·帝都', en: '10.Teito' },
+    { zh: '挑戰',   ja: '挑戦',   en: 'Trial' }
+  ];
+
+  const REGION_GIMMICKS = [
+    { ch: 0, zh: '櫻島火口泉', ja: '桜島噴泉', en: 'Sakura Vent',    shortZh: '火山噴泉', shortJa: '噴泉', shortEn: 'Vents',  col: '#d95b2b', descZh: '盤面下方左右雙火山噴口：落珠觸碰即向上猛烈噴射並獲得 +$18', descJa: '盤面下部の双火口噴泉：触れると上へ跳ね上げ +$18', descEn: 'Lower dual vents launch falling balls upward +$18' },
+    { ch: 1, zh: '鳴門大渦潮', ja: '鳴門大渦', en: 'Naruto Vortex',  shortZh: '鳴門渦潮', shortJa: '渦潮', shortEn: 'Vortex', col: '#1f6f8b', descZh: '盤面中央藍色漩渦：吸引鄰近彈珠捲入，彈出時 +2 連擊並得 +$24', descJa: '盤面中央の青い渦潮：玉を吸い込み +2連鎖 & +$24', descEn: 'Center blue vortex pulls balls in for +2 combo & +$24' },
+    { ch: 2, zh: '嚴島潮汐門', ja: '厳島鳥居', en: 'Sea Torii',      shortZh: '潮汐鳥居', shortJa: '鳥居', shortEn: 'Torii',  col: '#c8342b', descZh: '中上層左右巡航的朱紅大鳥居：彈珠穿過即令該珠基礎價值 ×1.35', descJa: '中上段を巡航する朱の大鳥居：通過で珠値 ×1.35', descEn: 'Moving upper Torii gate: passing through boosts ball value x1.35' },
+    { ch: 3, zh: '花街舞扇賞', ja: '花街舞扇', en: 'Gion Fans',      shortZh: '花街舞扇', shortJa: '舞扇', shortEn: 'Fans',   col: '#c94c6b', descZh: '盤面左右兩側紅舞扇：反彈彈珠並得 +$35，同時張開中央大當花瓣', descJa: '左右の舞扇：玉を弾き返して +$35・大当り花弁を開放', descEn: 'Side fans bounce balls +$35 and open the center jackpot tulip' },
+    { ch: 4, zh: '湯本溫泉煙', ja: '湯本湯煙', en: 'Onsen Steam',    shortZh: '溫泉湯煙', shortJa: '湯煙', shortEn: 'Steam',  col: '#3f8a78', descZh: '盤面左右兩側溫泉蒸氣帶：緩緩托升落珠並每次 +$10（單珠最多4次）', descJa: '左右の湯煙上昇気流：玉を浮かせて +$10（1玉最大4回）', descEn: 'Side steam zones gently lift balls +$10 (max 4 ticks/ball)' },
+    { ch: 5, zh: '北國冰稜鏡', ja: '北国氷鏡', en: 'Ice Prism',      shortZh: '冰晶分珠', shortJa: '氷鏡', shortEn: 'Prism',  col: '#2d7fa3', descZh: '盤面中層雙冰晶稜鏡：彈珠觸碰立即折射分裂出一顆 65% 價值分身珠', descJa: '中段の双氷稜鏡：接触で 65% 価値の分身玉を複製', descEn: 'Mid-board ice prisms clone a 65% value ball on contact' },
+    { ch: 6, zh: '江戶祭太鼓', ja: '江戸太鼓', en: 'Taiko Drum',     shortZh: '祭典太鼓', shortJa: '太鼓', shortEn: 'Taiko',  col: '#b83227', descZh: '盤面中央紅框大太鼓：撞擊彈飛並釋放震波，震響周圍銅釘最高 +$40', descJa: '中央の祭太鼓：衝撃波で周囲の釘を鳴らし最大 +$40', descEn: 'Center drum emits shockwaves across nearby pegs up to +$40' },
+    { ch: 7, zh: '雷門大提燈', ja: '雷門提灯', en: 'Kaminari Gate',  shortZh: '雷門提燈', shortJa: '提灯', shortEn: 'Lantern',col: '#d13429', descZh: '盤面頂部雷門大提燈：擊中大釘累計 6 次，立即引爆隅田煙火賞金', descJa: '頂上の雷門提灯：6打毎に隅田川花火ボーナス発動', descEn: 'Top lantern charges on 6 peg hits to trigger Sumida fireworks' },
+    { ch: 8, zh: '銀座霓虹燈', ja: '銀座霓虹', en: 'Ginza Neon',     shortZh: '霓虹聚光', shortJa: '霓虹', shortEn: 'Neon',   col: '#b02d6e', descZh: '底部五個入袋口有霓虹聚光燈巡迴掃描：落入發光袋口額外 +3 倍倍率', descJa: '底ポケットを巡る霓虹スポット：入賞で追加 +3倍', descEn: 'Moving spotlight on bottom pockets grants +x3 bonus multiplier' },
+    { ch: 9, zh: '造幣金齒輪', ja: '造幣歯車', en: 'Mint Gears',     shortZh: '造幣齒輪', shortJa: '歯車', shortEn: 'Gears',  col: '#b8861e', descZh: '盤面中層雙旋轉金齒輪：觸碰彈射得 +$45，並令該珠價值永久 ×1.25', descJa: '中段の双金歯車：接触で +$45＆珠値 ×1.25 強化', descEn: 'Twin spinning gold gears award +$45 & x1.25 ball value' }
+  ];
+
+  const STAGE_EN = [
+    'I. Hakata Yatai', 'II. Sakurajima', 'III. Satsuma Cannon',
+    'IV. Dogo Onsen', 'V. Kotohira Shrine', 'VI. Naruto Whirlpool',
+    'VII. Sea Torii', 'VIII. Onomichi Slope', 'IX. Pirate Fort',
+    'X. Dotonbori Gate', 'XI. Kiyomizu Stage', 'XII. Gion Taiko',
+    'XIII. Gorge Railway', 'XIV. Lake Ashi Ship', 'XV. Hakone Gate',
+    'XVI. Otaru Canal', 'XVII. Goryokaku', 'XVIII. Daisetsuzan',
+    'XIX. Pine Pyramid', 'XX. Twin Funnel', 'XXI. Tax Hourglass',
+    'XXII. Pendulum Tower', 'XXIII. Twin Dragons', 'XXIV. Iron Vault',
+    'XXV. Pinwheel Hall', 'XXVI. Triple Torii', 'XXVII. Black Market',
+    'XXVIII. Gear Maze', 'XXIX. Twin Viaduct', 'XXX. Tycoon Vault'
+  ];
+
+  const CHAPTER_VISTA_INFO = [
+    { zh: '九州博多・櫻島夕映海港', ja: '九州博多・桜島夕映海港', en: 'Kyushu Harbor & Sakurajima', subZh: '中洲屋台燈火與噴煙櫻島', subJa: '博多屋台の灯りと桜島の夕景', subEn: 'Harbor yatai stalls & smoking volcano' },
+    { zh: '四國道後・鳴門渦潮夕照', ja: '四国道後・鳴門渦潮夕照', en: 'Shikoku Dogo & Naruto', subZh: '道後三層木造湯屋與鳴門大渦潮', subJa: '道後温泉本館と鳴門の渦潮', subEn: 'Dogo wooden bathhouse & Naruto strait' },
+    { zh: '瀨戶安藝・嚴島海上大鳥居', ja: '瀬戸安芸・厳島海上大鳥居', en: 'Seto Miyajima Torii', subZh: '碧海朱鳥居與迴廊石燈籠', subJa: '瀬戸の海に浮かぶ朱の大鳥居', subEn: 'Floating vermilion Torii at sunset' },
+    { zh: '京阪花街・鴨川與道頓堀', ja: '京阪花街・鴨川と道頓堀', en: 'Kyoto Gion & Osaka Canal', subZh: '鴨川夜櫻、八坂塔與浪速燈火', subJa: '鴨川夜桜・八坂の塔と道頓堀', subEn: 'Kamogawa sakura & Dotonbori lanterns' },
+    { zh: '箱根湯本・紅葉登山鐵橋', ja: '箱根湯本・紅葉登山鉄橋', en: 'Hakone Autumn Gorge', subZh: '溫泉木造旅館、赤色鐵橋與楓紅富士', subJa: '湯本温泉宿と赤い鉄橋・紅葉富士', subEn: 'Hot-spring ryokan & red gorge bridge' },
+    { zh: '蝦夷小樽・雪燈運河倉庫', ja: '蝦夷小樽・雪燈運河倉庫', en: 'Hokkaido Otaru Snow Canal', subZh: '冬夜赤煉瓦倉庫與煤氣燈雪景', subJa: '小樽運河の雪夜とガス灯', subEn: 'Snowy brick warehouses & gaslamps' },
+    { zh: '東京下町・夕焼け横丁', ja: '東京下町・夕焼け横丁', en: 'Shitamachi Sunset Alley', subZh: '夕照富士山與木造駄菓子屋街', subJa: '夕暮れの富士と木造駄菓子屋通り', subEn: 'Mt. Fuji dusk & dagashiya roofs' },
+    { zh: '淺草仲見世・雷門宵祭', ja: '浅草仲見世・雷門宵祭', en: 'Asakusa Lantern Festival', subZh: '五重塔夜色與隅田川煙火', subJa: '五重塔の夜と隅田川花火', subEn: 'Five-story pagoda & Sumida fireworks' },
+    { zh: '銀座四丁目・昭和モダン夜曲', ja: '銀座四丁目・昭和モダン', en: 'Ginza Modern Nocturne', subZh: '和光時計台、都電與柳樹霓虹', subJa: '時計台・都電・柳並木のネオン', subEn: 'Clocktower, streetcar & willow neon' },
+    { zh: '帝都中央・大造幣金庫', ja: '帝都中央・大造幣金庫', en: 'Teito Imperial Mint Vault', subZh: '最終決戰！紅磚圓頂金庫與齒輪鐵橋', subJa: '最終決戦！赤煉瓦大金庫と歯車鉄橋', subEn: 'Finale! Red-brick dome & viaducts' },
+    { zh: '天下御免・千本鳥居試煉場', ja: '天下御免・千本鳥居試煉場', en: 'Thousand-Torii Trial Hall', subZh: '每日番付與無盡千本組修羅道', subJa: '日替わり番付と無尽千本組', subEn: 'Daily ranking & endless endurance hall' }
+  ];
+
+  const STAGE_LOCALE_I18N = [
+    { zh: '中洲屋台通',   ja: '中洲屋台通',   en: 'Nakasu Yatai Quay' },
+    { zh: '錦江灣火口原', ja: '錦江湾桜島',   en: 'Sakurajima Caldera' },
+    { zh: '鹿兒島砲台跡', ja: '薩摩砲台跡',   en: 'Satsuma Sea Battery' },
+    { zh: '道後溫泉本館', ja: '道後温泉本館', en: 'Dogo Main Bathhouse' },
+    { zh: '金刀比羅石階', ja: '金刀比羅宮参道', en: 'Kotohira Stone Steps' },
+    { zh: '鳴門海峽渦潮', ja: '鳴門海峡渦潮', en: 'Naruto Strait Vortex' },
+    { zh: '嚴島朱紅迴廊', ja: '厳島朱紅回廊', en: 'Itsukushima Shrine' },
+    { zh: '尾道千光寺坂', ja: '尾道千光寺坂', en: 'Onomichi Hillside' },
+    { zh: '村上水軍本砦', ja: '村上水軍砦',   en: 'Seto Pirate Citadel' },
+    { zh: '道頓堀戎橋',   ja: '道頓堀戎橋',   en: 'Dotonbori Ebisubashi' },
+    { zh: '音羽山懸造',   ja: '音羽山懸造',   en: 'Kiyomizu Wooden Cliff' },
+    { zh: '祇園歌舞練場', ja: '祇園歌舞練場', en: 'Gion Theater Pavilion' },
+    { zh: '早川溪谷鐵橋', ja: '早川渓谷鉄橋', en: 'Hayakawa Gorge Bridge' },
+    { zh: '元箱根水上鳥居', ja: '元箱根水上鳥居', en: 'Lake Ashi Torii' },
+    { zh: '東海道大關所', ja: '東海道大関所', en: 'Tokaido Checkpoint' },
+    { zh: '小樽赤煉瓦岸', ja: '小樽運河倉庫', en: 'Otaru Brick Canal' },
+    { zh: '函館星形城砦', ja: '函館五稜郭',   en: 'Hakodate Star Fort' },
+    { zh: '大雪山雪原',   ja: '大雪山吹雪原', en: 'Daisetsuzan Blizzard' },
+    { zh: '夕日鳥居坂',   ja: '夕日鳥居坂',   en: 'Sunset Torii Slope' },
+    { zh: '兩國雙橋畔',   ja: '両国二橋畔',   en: 'Ryogoku Twin Bridges' },
+    { zh: '代官火見櫓',   ja: '代官火見櫓',   en: 'Tax Watchtower' },
+    { zh: '五重塔參道',   ja: '五重塔参道',   en: 'Pagoda Approach' },
+    { zh: '金龍山雲海',   ja: '金龍山雲海',   en: 'Kinryuzan Cloud Hall' },
+    { zh: '黑漆喰大土藏', ja: '黒漆喰大土蔵', en: 'Iron Kura Storehouse' },
+    { zh: '霓虹風車館',   ja: 'ネオン風車館', en: 'Neon Windmill Hall' },
+    { zh: '三門瓦斯燈通', ja: '三門ガス灯通', en: 'Triple Gaslamp Row' },
+    { zh: '柳蔭疾風巷',   ja: '柳陰疾風路',   en: 'Willow Gale Alley' },
+    { zh: '中央大時計塔', ja: '中央大時計塔', en: 'Grand Clocktower' },
+    { zh: '煉瓦高架橋下', ja: '煉瓦高架橋下', en: 'Brick Viaduct Arch' },
+    { zh: '日本橋大金庫', ja: '日本橋大金庫', en: 'Nihonbashi Bank Vault' }
+  ];
+
+  const VISTA_IMAGES = Array.from({ length: CAMPAIGN_CHAPTERS }, (_, i) => {
+    const img = new Image();
+    img.src = `./vista_ch${i}.webp`;
+    img.onload = () => {
+      if (typeof boardCache !== 'undefined') boardCache.clear();
+      if (typeof hubView !== 'undefined' && !hubView.classList.contains('hidden') && typeof activeTab !== 'undefined' && activeTab === 'stages') {
+        renderHub();
+      }
+    };
+    return img;
+  });
+  const VISTA_OSAKA_IMG = (() => {
+    const img = new Image();
+    img.src = './vista_osaka.webp';
+    return img;
+  })();
+  const VISTA_CHALLENGE_IMG = (() => {
+    const img = new Image();
+    img.src = './vista_challenge.webp';
+    return img;
+  })();
+
+  function stageLocale(id) {
+    const loc = STAGE_LOCALE_I18N[id] || STAGE_LOCALE_I18N[0];
+    return L(loc.zh, loc.ja, loc.en);
+  }
+
+  function stageTitle(st) {
+    const lang = (save && save.settings && save.settings.lang) || 'zh-Hant';
+    if (lang === 'en') return STAGE_EN[st.id] || st.name;
+    if (lang === 'zh-Hans') return toHans(st.name);
+    return st.name;
+  }
+
+  function L(zh, ja, en) {
+    const lang = (save && save.settings && save.settings.lang) || 'zh-Hant';
+    if (lang === 'ja') return ja !== undefined ? ja : zh;
+    if (lang === 'en') return en !== undefined ? en : zh;
+    if (lang === 'zh-Hans') return toHans(zh);
+    return zh;
+  }
+
+  function T(obj, field = 'name') {
+    if (!obj) return '';
+    const lang = (save && save.settings && save.settings.lang) || 'zh-Hant';
+    const cap = field[0].toUpperCase() + field.slice(1);
+    if (lang === 'ja') return obj[field + 'Ja'] || obj.ja || obj[field] || '';
+    if (lang === 'en') return obj[field + 'En'] || obj.en || obj[field] || '';
+    if (lang === 'zh-Hans') return toHans(obj[field] || '');
+    return obj[field] || '';
+  }
+
+  // ---------- 6 Purchasable Vinyl Records (Flow Music + Unique Built-in Grooves) ----------
+  const RECORDS = [
+    {
+      id: 'parlour_funk', price: 0, bpm: 112, labelCol: '#a82b24', ringCol: '#f0d078',
+      name: '銀座遊技場 · 黃金放克', ja: '銀座遊技場・黄金ファンク', en: 'Ginza Parlour Funk',
+      desc: '112 BPM 昭和爵士放克，彈性貝斯與木琴律動。',
+      jaDesc: '112 BPM 昭和ジャズファンク。弾むベースとマリンバの鼓動。',
+      enDesc: '112 BPM Showa jazz-funk with bouncy bass & marimba.',
+      riff: [[523.25,0,440,523.25,0,587.33,440,0],[392,440,0,349.23,0,329.63,349.23,0]],
+      prompt: 'Groovy 1970s Japanese Showa retro pachinko parlor and casino lounge jazz-funk instrumental, bouncy syncopated upright and electric bassline, crisp vintage Wurlitzer and Hammond organ stabs, playful warm marimba and vibraphone melody, tight pocket drums with crisp hi-hats and light conga bounce, smooth muted brass swells, 110 BPM, upbeat tactile arcade machine rhythm yet warm and smooth for long listening, no shrill highs, instrumental only, no vocals'
+    },
+    {
+      id: 'asakusa_swing', price: 100, bpm: 118, labelCol: '#1c5e48', ringCol: '#f5dc8c',
+      name: '淺草仲見世 · 搖擺大樂隊', ja: '浅草仲見世・スウィング楽団', en: 'Asakusa Big-Band Swing',
+      desc: '118 BPM 昭和大樂隊搖擺爵士，行進貝斯配電風琴切音。',
+      jaDesc: '118 BPM 昭和スウィング楽団。ウォーキングベースとオルガン。',
+      enDesc: '118 BPM Showa big-band swing with walking bass & organ.',
+      riff: [[440,0,523.25,587.33,659.25,0,587.33,523.25],[440,392,349.23,0,392,440,0,0]],
+      prompt: 'Upbeat 1960s Japanese Showa big-band swing casino instrumental, walking upright acoustic bass, crisp ride cymbal swing, warm vibraphone melody, punchy muted brass stabs, vintage Hammond organ comping, 118 BPM, joyful retro parlor energy yet smooth and warm, instrumental only, no vocals'
+    },
+    {
+      id: 'neon_citypop', price: 130, bpm: 115, labelCol: '#1f5e63', ringCol: '#98d6be',
+      name: '新宿霓虹 · 都會放克', ja: '新宿ネオン・シティポップ', en: 'Shinjuku Neon Boogie',
+      desc: '115 BPM 80 年代昭和都會波普，律動電貝斯與清亮電鋼琴。',
+      jaDesc: '115 BPM 80年代シティポップ。ファンキーなベースとエレピ。',
+      enDesc: '115 BPM 80s Japanese city-pop boogie with slap bass & Rhodes.',
+      riff: [[659.25,0,587.33,523.25,0,440,523.25,0],[587.33,523.25,0,440,392,0,440,0]],
+      prompt: 'Early 1980s Japanese Showa city-pop arcade boogie instrumental, groovy electric slap bassline, warm Fender Rhodes electric piano, clean funky rhythm guitar chucks, smooth analog synth melody, tight crisp disco-funk drums, 115 BPM, stylish nostalgic Tokyo night vibe, warm mix, no shrill highs, instrumental only, no vocals'
+    },
+    {
+      id: 'ginza_bossa', price: 140, bpm: 106, labelCol: '#8c621d', ringCol: '#fff0a3',
+      name: '琥珀純喫茶 · 輕快波薩', ja: '琥珀純喫茶・軽快ボッサ', en: 'Kissaten Upbeat Bossa',
+      desc: '106 BPM 東京喫茶店輕快波薩爵士，尼龍吉他與切分沙鈴。',
+      jaDesc: '106 BPM 東京喫茶ボッサ。ガットギターと軽快なシェイカー。',
+      enDesc: '106 BPM Tokyo kissaten upbeat bossa-jazz with nylon guitar.',
+      riff: [[392,0,440,523.25,0,440,392,349.23],[329.63,0,349.23,392,0,349.23,0,0]],
+      prompt: 'Upbeat 1970s Tokyo Showa kissaten bossa-jazz instrumental, syncopated nylon acoustic guitar, warm walking upright bass, mellow Rhodes piano chords, crisp rim-click and shaker bossa groove, lyrical vibraphone hook, 106 BPM, playful cozy coffeehouse arcade rhythm, warm analog tape tone, instrumental only, no vocals'
+    },
+    {
+      id: 'kyoto_matsuri', price: 160, bpm: 114, labelCol: '#b84b68', ringCol: '#ffe6ec',
+      name: '祇園夜祭 · 和風律動', ja: '祇園夜祭・和風グルーヴ', en: 'Gion Matsuri Fusion',
+      desc: '114 BPM 和風爵士融合，溫潤古箏撥弦配慶典太鼓鼓點。',
+      jaDesc: '114 BPM 和風ジャズフュージョン。柔らかな箏と太鼓リズム。',
+      enDesc: '114 BPM Japanese matsuri jazz-fusion with koto & taiko pocket.',
+      riff: [[587.33,523.25,0,440,349.23,0,440,523.25],[587.33,0,440,392,349.23,329.63,293.66,0]],
+      prompt: 'Groovy 1970s Japanese Showa matsuri jazz-fusion instrumental, warm koto plucks and wooden marimba over a funky electric bassline, light taiko and rimshot arcade pocket drums, vintage organ pads, D minor pentatonic groove, 114 BPM, festive yet smooth and non-fatiguing, instrumental only, no vocals'
+    },
+    {
+      id: 'teito_boss', price: 200, bpm: 122, labelCol: '#3f444a', ringCol: '#f0d078',
+      name: '帝都大金庫 · 怪盜爵士', ja: '帝都大金庫・怪盗ジャズ', en: 'Teito Heist Spy-Jazz',
+      desc: '122 BPM 昭和怪盜諜報爵士，疾走低音與哈蒙德風琴急奏。',
+      jaDesc: '122 BPM 昭和怪盗スパイジャズ。疾走ベースとハモンドオルガン。',
+      enDesc: '122 BPM 70s Japanese heist spy-jazz with Hammond B3 & driving bass.',
+      riff: [[440,523.25,587.33,0,659.25,587.33,523.25,440],[392,440,523.25,0,440,392,329.63,0]],
+      prompt: 'Energetic yet smooth 1970s Japanese spy heist jazz-funk instrumental, Lupin-style driving electric bassline, groovy Hammond B3 organ riff, tight funk pocket drums with crisp hi-hats, warm muted horn hits, 122 BPM, thrilling high-stakes pachinko parlor groove without harsh highs, instrumental only, no vocals'
+    }
+  ];
+
+  // ---------- Web Audio SFX & Google Flow Music (MP3 + Dynamic 6-Record Engine) ----------
+  let audioCtx = null;
+  let bgmTimer = null;
+  let bgmStep = 0;
+  let bgmBus = null;
+  let bgmNoiseBuf = null;
+  let bgmNextTime = 0;
+  let bgmMasterNode = null;
+
+  const bgmDecks = [new Audio('./bgm_parlour_funk.mp3?v=2'), new Audio('./bgm_parlour_funk.mp3?v=2')];
+  let bgmActiveIdx = 0;
+  let bgmCrossfading = false;
+  let bgmFadeStart = 0;
+  const BGM_XFADE_SEC = 3.6;
+  const BGM_TRIM_START = 0.05;
+  const BGM_TRIM_END = 4.2;
+  bgmDecks.forEach(d => {
+    d.preload = 'auto';
+    d.loop = false;
+    d.volume = ((save.settings.bgmVol ?? 80) / 100) * 0.48;
+  });
+  let bgmSourceMode = 'checking'; // 'custom' | 'file' | 'synth'
+  let bgmCustomUrl = null;
+  let bgmTriedShowaFallback = false;
+  let previewRecordId = null;
+
+  function activeBgmDeck() {
+    return bgmDecks[bgmActiveIdx];
+  }
+
+  // ---------- CrazyGames SDK v3 & Native AdMob Integration ----------
+  const isCapacitorNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  const ADMOB_REWARDED_ID = 'ca-app-pub-2436862438288197/3772574999';
+  const urlParams = new URLSearchParams(location.search);
+  let cgReady = false;
+  let admobReady = false;
+  let cgAdsAvailable = !isCapacitorNative && urlParams.get('cgTest') === '1';
+  let cgMuted = urlParams.get('muteAudio') === 'true';
+  let cgAdActive = false;
+  let cgPlaying = false;
+  let cgRunsSinceMidgame = 0;
+
+  if (isCapacitorNative) {
+    const sb = document.querySelector('.strip-back');
+    if (sb) { sb.style.display = 'none'; }
+  }
+
+  function setCgMuted(val) {
+    cgMuted = !!val || urlParams.get('muteAudio') === 'true';
+    applyBgmDeckVolumes();
+    if (bgmMasterNode && audioCtx) {
+      const target = (cgMuted || cgAdActive) ? 0 : ((save.settings.bgmVol ?? 80) / 100) * 0.9;
+      bgmMasterNode.gain.setTargetAtTime(target, audioCtx.currentTime, 0.03);
+    }
+    syncBgmLoop();
+  }
+
+  async function cgInit() {
+    if (isCapacitorNative) {
+      const admob = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+      if (admob && typeof admob.initialize === 'function') {
+        try {
+          await admob.initialize({ initializeForTesting: false });
+          admobReady = true;
+          cgAdsAvailable = true;
+        } catch (e) {
+          console.warn('[AdMob Init]', e);
+        }
+      }
+      return;
+    }
+    if (!window.CrazyGames || !window.CrazyGames.SDK) return;
+    try {
+      await window.CrazyGames.SDK.init();
+      cgReady = true;
+      const env = window.CrazyGames.SDK.environment;
+      if (env && env !== 'disabled') {
+        cgAdsAvailable = true;
+        if (env !== 'local') {
+          const sb = document.querySelector('.strip-back');
+          if (sb) { sb.style.visibility = 'hidden'; sb.style.pointerEvents = 'none'; }
+        }
+      }
+      const cgGame = window.CrazyGames.SDK.game;
+      if (cgGame) {
+        if (typeof cgGame.loadingStart === 'function') cgGame.loadingStart();
+        if (typeof cgGame.loadingStop === 'function') cgGame.loadingStop();
+        if (cgGame.settings && cgGame.settings.muteAudio) setCgMuted(true);
+        if (typeof cgGame.addSettingsChangeListener === 'function') {
+          cgGame.addSettingsChangeListener(s => {
+            if (s && typeof s.muteAudio === 'boolean') setCgMuted(s.muteAudio);
+          });
+        }
+      }
+    } catch (_) {}
+  }
+
+  function cgGameplayStart() {
+    if (cgPlaying) return;
+    cgPlaying = true;
+    try {
+      if (cgReady && window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.game) {
+        window.CrazyGames.SDK.game.gameplayStart();
+      }
+    } catch (_) {}
+  }
+
+  function cgGameplayStop() {
+    if (!cgPlaying) return;
+    cgPlaying = false;
+    try {
+      if (cgReady && window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.game) {
+        window.CrazyGames.SDK.game.gameplayStop();
+      }
+    } catch (_) {}
+  }
+
+  function cgHappytime() {
+    try {
+      if (cgReady && window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.game) {
+        window.CrazyGames.SDK.game.happytime();
+      }
+    } catch (_) {}
+  }
+
+  async function cgRequestAd(adType, onFinished, onDoneOrErr) {
+    if (isCapacitorNative) {
+      const admob = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+      if (!admobReady || !admob || adType !== 'rewarded') {
+        if (onDoneOrErr) onDoneOrErr();
+        return;
+      }
+      cgAdActive = true;
+      syncBgmLoop();
+      let rewarded = false;
+      try {
+        await admob.prepareRewardVideoAd({ adId: ADMOB_REWARDED_ID, isTesting: false });
+        const res = await admob.showRewardVideoAd();
+        if (res && (res.amount > 0 || res.type)) rewarded = true;
+      } catch (e) {
+        console.warn('[AdMob Rewarded Error]', e);
+      } finally {
+        cgAdActive = false;
+        syncBgmLoop();
+      }
+      if (rewarded && onFinished) onFinished();
+      if (onDoneOrErr) onDoneOrErr(rewarded ? null : 'ad_not_completed');
+      return;
+    }
+
+    if (!cgReady || !window.CrazyGames || !window.CrazyGames.SDK || !window.CrazyGames.SDK.ad) {
+      if (urlParams.get('cgTest') === '1') {
+        if (onFinished) onFinished();
+        if (onDoneOrErr) onDoneOrErr();
+      } else if (onDoneOrErr) {
+        onDoneOrErr();
+      }
+      return;
+    }
+    cgGameplayStop();
+    cgAdActive = true;
+    syncBgmLoop();
+    try {
+      window.CrazyGames.SDK.ad.requestAd(adType, {
+        adStarted: () => {
+          cgAdActive = true;
+          syncBgmLoop();
+        },
+        adFinished: () => {
+          cgAdActive = false;
+          syncBgmLoop();
+          if (onFinished) onFinished();
+          if (onDoneOrErr) onDoneOrErr();
+        },
+        adError: (err, errData) => {
+          console.warn('[CG Ad Error]', adType, err, errData);
+          cgAdActive = false;
+          syncBgmLoop();
+          if (onDoneOrErr) onDoneOrErr(err, errData);
+        }
+      });
+    } catch (e) {
+      console.warn('[CG Ad Exception]', adType, e);
+      cgAdActive = false;
+      syncBgmLoop();
+      if (onDoneOrErr) onDoneOrErr(e);
+    }
+  }
+
+  function bgmTargetVol() {
+    if (cgMuted || cgAdActive) return 0;
+    return ((save.settings.bgmVol ?? 80) / 100) * 0.48;
+  }
+
+  function applyBgmDeckVolumes() {
+    const tv = bgmTargetVol();
+    if (!bgmCrossfading) {
+      bgmDecks[bgmActiveIdx].volume = tv;
+      bgmDecks[1 - bgmActiveIdx].volume = 0;
+    }
+  }
+
+  function activeRecord() {
+    return RECORDS.find(r => r.id === (previewRecordId || save.equippedRecord)) || RECORDS[0];
+  }
+
+  function stopRecordPreview(rerender = false) {
+    if (!previewRecordId) return;
+    previewRecordId = null;
+    initBgmSource();
+    if (rerender && !run) renderHub();
+  }
+
+  function toggleRecordPreview(recId) {
+    if (previewRecordId === recId) {
+      stopRecordPreview(true);
+    } else {
+      previewRecordId = recId;
+      initBgmSource();
+      if (!run) renderHub();
+    }
+  }
+
+  function trackDbKey(recId) {
+    return `bgm_${recId}`;
+  }
+
+  function openAudioDb() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) { reject(new Error('NO_IDB')); return; }
+      const req = indexedDB.open('pinball_mint_audio_db', 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains('tracks')) req.result.createObjectStore('tracks');
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function loadCustomBgmFromDb(recId = 'parlour_funk') {
+    try {
+      const db = await openAudioDb();
+      return await new Promise(resolve => {
+        const tx = db.transaction('tracks', 'readonly');
+        const req = tx.objectStore('tracks').get(trackDbKey(recId));
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    } catch (_) { return null; }
+  }
+
+  async function saveCustomBgmToDb(blob, recId = 'parlour_funk') {
+    try {
+      const db = await openAudioDb();
+      await new Promise(resolve => {
+        const tx = db.transaction('tracks', 'readwrite');
+        tx.objectStore('tracks').put(blob, trackDbKey(recId));
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    } catch (_) {}
+  }
+
+  async function clearCustomBgmInDb(recId = 'parlour_funk') {
+    try {
+      const db = await openAudioDb();
+      await new Promise(resolve => {
+        const tx = db.transaction('tracks', 'readwrite');
+        tx.objectStore('tracks').delete(trackDbKey(recId));
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    } catch (_) {}
+  }
+
+  function onBgmFileReady() {
+    if (bgmSourceMode === 'checking') {
+      bgmSourceMode = 'file';
+      if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+      updateMusicModalStatus();
+      applyBgmDeckVolumes();
+      if (save.settings.bgm || previewRecordId) activeBgmDeck().play().catch(() => {});
+    }
+  }
+  bgmDecks.forEach((deck, idx) => {
+    deck.addEventListener('loadeddata', () => { if (idx === bgmActiveIdx) onBgmFileReady(); });
+    deck.addEventListener('canplay', () => { if (idx === bgmActiveIdx) onBgmFileReady(); });
+    deck.addEventListener('canplaythrough', () => { if (idx === bgmActiveIdx) onBgmFileReady(); });
+    deck.addEventListener('ended', () => {
+      if (idx !== bgmActiveIdx) return;
+      if ((save.settings.bgm || previewRecordId) && (bgmSourceMode === 'file' || bgmSourceMode === 'custom')) {
+        deck.currentTime = BGM_TRIM_START;
+        deck.volume = bgmTargetVol();
+        deck.play().catch(() => {});
+      }
+    });
+    deck.addEventListener('error', () => {
+      if (idx !== bgmActiveIdx) return;
+      if (bgmSourceMode !== 'custom') {
+        if (activeRecord().id === 'parlour_funk' && !bgmTriedShowaFallback) {
+          bgmTriedShowaFallback = true;
+          bgmDecks.forEach(d => { d.src = './bgm_showa.mp3'; d.load(); });
+          return;
+        }
+        bgmSourceMode = 'synth';
+        updateMusicModalStatus();
+        if (save.settings.bgm || previewRecordId) syncBgmLoop();
+      }
+    });
+  });
+
+  setInterval(() => {
+    if (!(save.settings.bgm || previewRecordId)) return;
+    if (bgmSourceMode !== 'file' && bgmSourceMode !== 'custom') return;
+    const cur = bgmDecks[bgmActiveIdx];
+    const nxt = bgmDecks[1 - bgmActiveIdx];
+    if (!cur || cur.paused || !Number.isFinite(cur.duration) || cur.duration <= 8) return;
+
+    if (!bgmCrossfading && cur.currentTime >= cur.duration - BGM_TRIM_END) {
+      bgmCrossfading = true;
+      bgmFadeStart = performance.now();
+      nxt.currentTime = BGM_TRIM_START;
+      nxt.volume = 0;
+      nxt.play().catch(() => { bgmCrossfading = false; });
+    }
+    if (bgmCrossfading) {
+      const t = Math.min(1, (performance.now() - bgmFadeStart) / (BGM_XFADE_SEC * 1000));
+      const tv = bgmTargetVol();
+      cur.volume = Math.max(0, Math.cos(t * Math.PI * 0.5) * tv);
+      nxt.volume = Math.min(tv, Math.sin(t * Math.PI * 0.5) * tv);
+      if (t >= 1) {
+        cur.pause();
+        cur.currentTime = 0;
+        cur.volume = 0;
+        bgmActiveIdx = 1 - bgmActiveIdx;
+        bgmCrossfading = false;
+        nxt.volume = tv;
+      }
+    }
+  }, 50);
+
+  function updateMusicModalStatus() {
+    if (musicModal && !musicModal.classList.contains('hidden') && typeof renderJukeboxList === 'function') {
+      renderJukeboxList();
+    }
+  }
+
+  async function initBgmSource() {
+    const rec = activeRecord();
+    bgmTriedShowaFallback = false;
+    bgmCrossfading = false;
+    bgmDecks.forEach(d => { d.pause(); d.currentTime = 0; });
+    if (bgmCustomUrl) { URL.revokeObjectURL(bgmCustomUrl); bgmCustomUrl = null; }
+    const customBlob = await loadCustomBgmFromDb(rec.id);
+    if (customBlob) {
+      bgmCustomUrl = URL.createObjectURL(customBlob);
+      bgmSourceMode = 'custom';
+      bgmDecks.forEach(d => { d.src = bgmCustomUrl; d.load(); });
+    } else {
+      bgmSourceMode = 'checking';
+      const url = `./bgm_${rec.id}.mp3?v=2`;
+      bgmDecks.forEach(d => { d.src = url; d.load(); });
+    }
+    applyBgmDeckVolumes();
+    updateMusicModalStatus();
+    if (save.settings.bgm || previewRecordId) syncBgmLoop();
+  }
+
+  function getAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+
+  function ensureBgmBus(ac) {
+    if (!bgmBus) {
+      const lp = ac.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(1450, ac.currentTime);
+      lp.Q.setValueAtTime(0.6, ac.currentTime);
+      const master = ac.createGain();
+      master.gain.setValueAtTime(((save.settings.bgmVol ?? 80) / 100) * 0.9, ac.currentTime);
+      lp.connect(master);
+      master.connect(ac.destination);
+      bgmMasterNode = master;
+      bgmBus = lp;
+    } else if (bgmMasterNode) {
+      bgmMasterNode.gain.setTargetAtTime(((save.settings.bgmVol ?? 80) / 100) * 0.9, ac.currentTime, 0.04);
+    }
+    if (!bgmNoiseBuf) {
+      const len = Math.floor(ac.sampleRate * 0.08);
+      bgmNoiseBuf = ac.createBuffer(1, len, ac.sampleRate);
+      const data = bgmNoiseBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    }
+    return bgmBus;
+  }
+
+  function playKickPulse(ac, bus, t, vol = 0.036) {
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(108, t);
+    o.frequency.exponentialRampToValueAtTime(48, t + 0.09);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0005, t + 0.12);
+    o.connect(g); g.connect(bus);
+    o.start(t); o.stop(t + 0.13);
+  }
+
+  function playRimClick(ac, bus, t, vol = 0.014) {
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(760, t);
+    o.frequency.exponentialRampToValueAtTime(340, t + 0.028);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0004, t + 0.035);
+    o.connect(g); g.connect(bus);
+    o.start(t); o.stop(t + 0.04);
+  }
+
+  function playMarimbaHit(ac, bus, f, t, dur = 0.36, vol = 0.017) {
+    const o1 = ac.createOscillator();
+    const o2 = ac.createOscillator();
+    const g = ac.createGain();
+    const g2 = ac.createGain();
+    o1.type = 'sine';
+    o2.type = 'triangle';
+    o1.frequency.setValueAtTime(f, t);
+    o2.frequency.setValueAtTime(f * 2, t);
+    g2.gain.setValueAtTime(0.18, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0003, t + dur);
+    o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(bus);
+    o1.start(t); o2.start(t);
+    o1.stop(t + dur + 0.02); o2.stop(t + dur + 0.02);
+  }
+
+  function playRhodesChord(ac, bus, freqs, t, dur = 2.1, vol = 0.013) {
+    freqs.forEach((f, idx) => {
+      const st = t + idx * 0.028;
+      const o1 = ac.createOscillator();
+      const o2 = ac.createOscillator();
+      const g = ac.createGain();
+      o1.type = 'sine';
+      o2.type = 'triangle';
+      o1.frequency.setValueAtTime(f, st);
+      o2.frequency.setValueAtTime(f * 2, st);
+      const g2 = ac.createGain();
+      g2.gain.setValueAtTime(0.14, st);
+      g.gain.setValueAtTime(0.0001, st);
+      g.gain.linearRampToValueAtTime(vol, st + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0003, st + dur);
+      o1.connect(g);
+      o2.connect(g2);
+      g2.connect(g);
+      g.connect(bus);
+      o1.start(st); o2.start(st);
+      o1.stop(st + dur + 0.03); o2.stop(st + dur + 0.03);
+    });
+  }
+
+  function playUprightBass(ac, bus, f, t, dur = 0.52) {
+    const o = ac.createOscillator();
+    const oSub = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = 'triangle';
+    oSub.type = 'sine';
+    o.frequency.setValueAtTime(f, t);
+    oSub.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.034, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0004, t + dur);
+    o.connect(g); oSub.connect(g);
+    g.connect(bus);
+    o.start(t); oSub.start(t);
+    o.stop(t + dur + 0.03); oSub.stop(t + dur + 0.03);
+  }
+
+  function playBrushWhisper(ac, bus, t, vol = 0.0045) {
+    if (!bgmNoiseBuf) return;
+    const src = ac.createBufferSource();
+    src.buffer = bgmNoiseBuf;
+    const bp = ac.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(900, t);
+    bp.Q.setValueAtTime(1.1, t);
+    const g = ac.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0002, t + 0.07);
+    src.connect(bp); bp.connect(g); g.connect(bus);
+    src.start(t); src.stop(t + 0.075);
+  }
+
+  function playVibeNote(ac, bus, f, t, dur = 0.95) {
+    const o = ac.createOscillator();
+    const lfo = ac.createOscillator();
+    const lfoG = ac.createGain();
+    const g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f, t);
+    lfo.frequency.setValueAtTime(5.2, t);
+    lfoG.gain.setValueAtTime(2.2, t);
+    lfo.connect(lfoG); lfoG.connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.016, t + 0.025);
+    g.gain.exponentialRampToValueAtTime(0.0003, t + dur);
+    o.connect(g); g.connect(bus);
+    o.start(t); lfo.start(t);
+    o.stop(t + dur + 0.03); lfo.stop(t + dur + 0.03);
+  }
+
+  function startSynthEnsemble() {
+    if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+    // 32-Bar (128 beats, 256 eighth-note slots) A-A'-B-A Showa Kissaten Jazz Lounge in F Major (~87s loop)
+    const BAR_DEFS = [
+      // Section A (bars 0..7): Fmaj9 - Dm9 - Gm9 - C13 - Am7 - D7b9 - Gm9 - C9sus4
+      { c: [174.61, 220.00, 261.63, 329.63, 392.00], b: [87.31, 130.81, 110.00, 146.83] },
+      { c: [146.83, 174.61, 220.00, 261.63, 329.63], b: [73.42, 110.00, 87.31, 103.83] },
+      { c: [196.00, 233.08, 293.66, 349.23, 440.00], b: [98.00, 116.54, 146.83, 138.59] },
+      { c: [130.81, 233.08, 293.66, 329.63, 440.00], b: [130.81, 110.00, 98.00, 82.41] },
+      { c: [220.00, 261.63, 329.63, 392.00],         b: [110.00, 130.81, 164.81, 146.83] },
+      { c: [146.83, 185.00, 233.08, 261.63, 311.13], b: [73.42, 92.50, 110.00, 103.83] },
+      { c: [196.00, 233.08, 293.66, 349.23, 440.00], b: [98.00, 146.83, 116.54, 123.47] },
+      { c: [130.81, 174.61, 233.08, 293.66, 392.00], b: [130.81, 98.00, 87.31, 82.41] },
+      // Section A' (bars 8..15)
+      { c: [174.61, 220.00, 261.63, 329.63, 392.00], b: [87.31, 110.00, 130.81, 146.83] },
+      { c: [146.83, 174.61, 220.00, 261.63, 329.63], b: [73.42, 87.31, 110.00, 123.47] },
+      { c: [196.00, 233.08, 293.66, 349.23, 440.00], b: [98.00, 146.83, 130.81, 116.54] },
+      { c: [130.81, 233.08, 277.18, 329.63, 415.30], b: [130.81, 98.00, 87.31, 92.50] },
+      { c: [174.61, 220.00, 261.63, 329.63],         b: [87.31, 130.81, 110.00, 98.00] },
+      { c: [233.08, 293.66, 349.23, 440.00],         b: [116.54, 146.83, 174.61, 130.81] },
+      { c: [174.61, 220.00, 261.63, 349.23],         b: [87.31, 130.81, 98.00, 130.81] },
+      { c: [174.61, 220.00, 261.63, 329.63],         b: [87.31, 110.00, 130.81, 123.47] },
+      // Section B Bridge (bars 16..23): Bbmaj9 - Eb9 - Fmaj9 - D7alt - Gm9 - C13 - Fmaj9 - C7b9
+      { c: [233.08, 293.66, 349.23, 440.00, 523.25], b: [116.54, 146.83, 174.61, 164.81] },
+      { c: [155.56, 196.00, 233.08, 277.18, 349.23], b: [77.78, 98.00, 116.54, 103.83] },
+      { c: [174.61, 220.00, 261.63, 329.63, 392.00], b: [87.31, 130.81, 164.81, 146.83] },
+      { c: [146.83, 185.00, 233.08, 261.63, 311.13], b: [73.42, 110.00, 92.50, 98.00] },
+      { c: [196.00, 233.08, 293.66, 349.23, 440.00], b: [98.00, 116.54, 146.83, 130.81] },
+      { c: [130.81, 233.08, 293.66, 329.63, 440.00], b: [130.81, 98.00, 110.00, 123.47] },
+      { c: [174.61, 220.00, 261.63, 329.63, 392.00], b: [87.31, 130.81, 110.00, 98.00] },
+      { c: [130.81, 207.65, 246.94, 293.66, 349.23], b: [130.81, 98.00, 82.41, 92.50] }
+    ];
+    // Final 8 bars repeat A' (bars 8..15) for a 32-bar A-A'-B-A' structure
+    for (let i = 8; i < 16; i++) BAR_DEFS.push(BAR_DEFS[i]);
+
+    // Sparse, unhurried vibraphone phrases for Hub (bar % 4 -> 8 eighth-note slots)
+    const VIBE_PHRASES = [
+      [523.25, 0, 440.00, 0, 392.00, 0, 0, 349.23],
+      [0, 0, 329.63, 349.23, 440.00, 0, 0, 0],
+      [587.33, 0, 523.25, 0, 440.00, 0, 392.00, 0],
+      [0, 0, 0, 392.00, 349.23, 0, 0, 0]
+    ];
+
+    // Groovy Showa Parlor marimba hooks for Gameplay (catchy, bouncy, warm)
+    const PARLOR_RIFFS = [
+      [523.25, 0, 440.00, 523.25, 0, 587.33, 440.00, 0],
+      [392.00, 440.00, 0, 349.23, 0, 329.63, 349.23, 0],
+      [587.33, 0, 523.25, 440.00, 392.00, 0, 440.00, 523.25],
+      [440.00, 0, 392.00, 0, 349.23, 0, 0, 0]
+    ];
+
+    bgmNextTime = 0;
+
+    bgmTimer = setInterval(() => {
+      if (!save.settings.bgm || bgmSourceMode === 'file' || bgmSourceMode === 'custom') return;
+      try {
+        const ac = getAudio();
+        if (ac.state === 'suspended') return;
+        const bus = ensureBgmBus(ac);
+        const rec = activeRecord();
+        const inMachine = !!(run && !gameView.classList.contains('hidden'));
+        const inFever = inMachine && run.tulipOpen > 0;
+        const beatSec = 60 / (inMachine ? rec.bpm : 90);
+        if (bgmNextTime < ac.currentTime) bgmNextTime = ac.currentTime + 0.04;
+
+        while (bgmNextTime < ac.currentTime + 0.25) {
+          const slot = bgmStep % 256; // 32 bars * 8 eighth-note slots
+          const barIdx = Math.floor(slot / 8);
+          const sub = slot % 8; // 0..7
+          const bar = BAR_DEFS[barIdx];
+          const t = bgmNextTime;
+
+          if (inMachine) {
+            if (sub === 0) playRhodesChord(ac, bus, bar.c, t, 0.28, 0.013);
+            else if (sub === 3 || sub === 6) playRhodesChord(ac, bus, bar.c, t, 0.20, 0.010);
+
+            if (sub % 2 === 0) playUprightBass(ac, bus, bar.b[sub / 2], t, 0.34);
+            else if (sub === 3 || sub === 7) playUprightBass(ac, bus, bar.b[Math.floor(sub / 2)] * 1.5, t, 0.16);
+
+            if (sub === 0 || sub === 4) playKickPulse(ac, bus, t, 0.036);
+            if (sub === 2 || sub === 6) {
+              playRimClick(ac, bus, t, 0.013);
+              playBrushWhisper(ac, bus, t, 0.0055);
+            } else {
+              playBrushWhisper(ac, bus, t, inFever ? 0.0042 : 0.0024);
+            }
+
+            if (barIdx % 4 !== 3 || sub < 4) {
+              const riffs = rec.riff || PARLOR_RIFFS;
+              const riff = riffs[(barIdx + Math.floor(barIdx / 4)) % riffs.length];
+              const mf = riff[sub];
+              if (mf > 0) {
+                playMarimbaHit(ac, bus, mf, t, 0.34, 0.017);
+                if (inFever) playMarimbaHit(ac, bus, mf * 1.5, t + 0.02, 0.25, 0.008);
+              }
+            }
+          } else {
+            // 90 BPM Cozy Hub Kissaten Lounge
+            if (sub === 0) playRhodesChord(ac, bus, bar.c, t, 2.2, 0.012);
+            else if (sub === 5 && barIdx % 2 === 1) playRhodesChord(ac, bus, bar.c, t, 1.3, 0.008);
+
+            if (sub % 2 === 0) playUprightBass(ac, bus, bar.b[sub / 2], t, 0.56);
+
+            if (sub === 2 || sub === 6) playBrushWhisper(ac, bus, t, 0.0045);
+            else if (sub === 5 && barIdx % 2 === 0) playBrushWhisper(ac, bus, t, 0.0022);
+
+            if (barIdx % 4 !== 3) {
+              const phrase = VIBE_PHRASES[(barIdx + Math.floor(barIdx / 4)) % VIBE_PHRASES.length];
+              const vf = phrase[sub];
+              if (vf > 0) playVibeNote(ac, bus, vf, t, 1.05);
+            }
+          }
+
+          const stepDur = (sub % 2 === 0 ? 0.58 : 0.42) * beatSec;
+          bgmNextTime += stepDur;
+          bgmStep += 1;
+        }
+      } catch (_) {}
+    }, 90);
+  }
+
+  function syncBgmLoop() {
+    if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+    const shouldPlay = (save.settings.bgm || !!previewRecordId) && !cgMuted && !cgAdActive;
+    if (!shouldPlay) {
+      bgmCrossfading = false;
+      bgmDecks.forEach(d => d.pause());
+      return;
+    }
+    if (bgmSourceMode === 'file' || bgmSourceMode === 'custom' || bgmSourceMode === 'checking') {
+      applyBgmDeckVolumes();
+      activeBgmDeck().play().catch(() => {});
+    } else {
+      bgmDecks.forEach(d => d.pause());
+      startSynthEnsemble();
+    }
+  }
+
+  function unlockAudioOnGesture() {
+    if (!save.settings.bgm && !previewRecordId) return;
+    if (bgmSourceMode === 'file' || bgmSourceMode === 'custom' || bgmSourceMode === 'checking') {
+      if (activeBgmDeck().paused) {
+        applyBgmDeckVolumes();
+        activeBgmDeck().play().catch(() => {});
+      }
+    } else {
+      getAudio();
+      if (!bgmTimer) startSynthEnsemble();
+    }
+  }
+  window.addEventListener('pointerdown', unlockAudioOnGesture, { passive: true });
+  window.addEventListener('keydown', unlockAudioOnGesture, { passive: true });
+
+  function updateAudioButtons() {
+    bgmBtn.textContent = `${L('樂','曲','BGM')}:${save.settings.bgm ? L('開','入','ON') : L('關','切','OFF')}`;
+    bgmBtn.classList.toggle('on', !!save.settings.bgm);
+    sfxBtn.textContent = `${L('音','音','SFX')}:${save.settings.sfx ? L('開','入','ON') : L('關','切','OFF')}`;
+    sfxBtn.classList.toggle('on', !!save.settings.sfx);
+  }
+
+  function sfxScale() {
+    if (cgMuted || cgAdActive) return 0;
+    return (save.settings.sfxVol ?? 85) / 100;
+  }
+
+  function sfxLockClink() {
+    if (!save.settings.sfx || sfxScale() <= 0) return;
+    try {
+      const ac = getAudio();
+      const now = ac.currentTime;
+      const o = ac.createOscillator();
+      const g = ac.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(240, now);
+      o.frequency.exponentialRampToValueAtTime(115, now + 0.08);
+      g.gain.setValueAtTime(0.055 * sfxScale(), now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+      o.connect(g); g.connect(ac.destination);
+      o.start(now); o.stop(now + 0.09);
+    } catch (_) {}
+  }
+
+  function sfxBrassPin(combo = 0) {
+    if (!save.settings.sfx || sfxScale() <= 0) return;
+    try {
+      const ac = getAudio();
+      const now = ac.currentTime;
+      const base = 1580 + Math.min(800, combo * 45);
+      const sv = sfxScale();
+      [base, base * 1.5].forEach((f, idx) => {
+        const o = ac.createOscillator();
+        const g = ac.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(f, now);
+        g.gain.setValueAtTime((idx === 0 ? 0.032 : 0.018) * sv, now);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.045);
+        o.connect(g); g.connect(ac.destination);
+        o.start(now); o.stop(now + 0.045);
+      });
+    } catch (_) {}
+  }
+
+  function sfxWoodThud() {
+    if (!save.settings.sfx || sfxScale() <= 0) return;
+    try {
+      const ac = getAudio();
+      const now = ac.currentTime;
+      const o = ac.createOscillator();
+      const g = ac.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(155, now);
+      o.frequency.exponentialRampToValueAtTime(75, now + 0.055);
+      g.gain.setValueAtTime(0.06 * sfxScale(), now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      o.connect(g); g.connect(ac.destination);
+      o.start(now); o.stop(now + 0.06);
+    } catch (_) {}
+  }
+
+  function sfxPinwheel() {
+    if (!save.settings.sfx || sfxScale() <= 0) return;
+    try {
+      const ac = getAudio();
+      const now = ac.currentTime;
+      const o = ac.createOscillator();
+      const g = ac.createGain();
+      o.type = 'square';
+      o.frequency.setValueAtTime(920, now);
+      g.gain.setValueAtTime(0.025 * sfxScale(), now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+      o.connect(g); g.connect(ac.destination);
+      o.start(now); o.stop(now + 0.028);
+    } catch (_) {}
+  }
+
+  function sfxPlungerLaunch(power) {
+    if (!save.settings.sfx) return;
+    try {
+      const ac = getAudio();
+      const now = ac.currentTime;
+      const o = ac.createOscillator();
+      const g = ac.createGain();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(160, now);
+      o.frequency.exponentialRampToValueAtTime(280 + power * 240, now + 0.09);
+      g.gain.setValueAtTime(0.05, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      o.connect(g); g.connect(ac.destination);
+      o.start(now); o.stop(now + 0.1);
+    } catch (_) {}
+  }
+
+  function sfxCabinetNudge() {
+    if (!save.settings.sfx || sfxScale() <= 0) return;
+    try {
+      const ac = getAudio();
+      const now = ac.currentTime;
+      const o = ac.createOscillator();
+      const g = ac.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(110, now);
+      o.frequency.exponentialRampToValueAtTime(48, now + 0.085);
+      g.gain.setValueAtTime(0.08 * sfxScale(), now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      o.connect(g); g.connect(ac.destination);
+      o.start(now); o.stop(now + 0.095);
+    } catch (_) {}
+  }
+
+  function sfxChinJara() {
+    if (!save.settings.sfx) return;
+    try {
+      const ac = getAudio();
+      const now = ac.currentTime;
+      [1320, 1760, 2093, 2637, 3136].forEach((f, idx) => {
+        const o = ac.createOscillator();
+        const g = ac.createGain();
+        o.type = 'sine';
+        const t0 = now + idx * 0.045;
+        o.frequency.setValueAtTime(f, t0);
+        g.gain.setValueAtTime(0.04, t0);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.12);
+        o.connect(g); g.connect(ac.destination);
+        o.start(t0); o.stop(t0 + 0.12);
+      });
+    } catch (_) {}
+  }
+
+  // ---------- Catalogs: 10 Parts, 12 Relics, 10 Marbles, 6 Themes, 8 Upgrades ----------
+  const PARTS = {
+    gold:    { id: 'gold',    name: '小判砧',   nameJa: '小判の金床',   nameEn: 'Koban Anvil',   short: '+$18',   desc: '每次撞擊幣值 +$18（升星倍率提升）', descJa: '衝突ごとに玉価値 +$18（星数で倍率上昇）', descEn: '+$18 ball value per hit (scales with stars)' },
+    split:   { id: 'split',   name: '六葉風車', nameJa: '六枚風車',     nameEn: 'Pinwheel',      short: '1變2',   desc: '旋轉並把彈珠分裂（二星加值、三星三珠）', descJa: '回転し玉を分裂（★2で加値・★3で三玉化）', descEn: 'Spins & splits balls (★2 bonus, ★3 triple)' },
+    mult:    { id: 'mult',    name: '太鼓反彈', nameJa: '太鼓バンパー', nameEn: 'Taiko Bumper',  short: 'x1.45',  desc: '彈飛彈珠並讓幣值倍乘（升星倍率更猛）', descJa: '玉を弾き返し玉価値を乗算（星数で強化）', descEn: 'Bounces & multiplies ball value (★2/★3 stronger)' },
+    piggy:   { id: 'piggy',   name: '達摩甕',   nameJa: '達磨の甕',     nameEn: 'Daruma Jar',    short: '+$90',   desc: '撞 3 次爆賞金並張開大當花瓣', descJa: '3回衝突で賞金爆発＆大当り花弁を開放', descEn: '3 hits burst cash & open center tulip' },
+    magnet:  { id: 'magnet',  name: '吸金磁石', nameJa: '招財磁石',     nameEn: 'Gold Magnet',   short: '牽引+$8', desc: '吸引附近彈珠靠攏，擦過生金', descJa: '付近の玉を引き寄せ接触で小銭獲得', descEn: 'Pulls nearby balls & grants cash on graze' },
+    recycle: { id: 'recycle', name: '返魂彈簧', nameJa: '返魂バネ',     nameEn: 'Rebirth Spring',short: '保底重射', desc: '賦予返魂印，落入最低倍／封鎖袋免費重射（升星增次數與幣值）', descJa: '返魂印を付与し、最低倍率／封鎖袋で無料再発射（星で強化）', descEn: 'Rebirth mark: free relaunch from lowest/locked slot (scales w/ stars)' },
+    gong:    { id: 'gong',    name: '開運銅鑼', nameJa: '開運ドラ',     nameEn: 'Lucky Gong',    short: '全體+15', desc: '撞滿 4 次敲鑼，場上全珠幣值暴漲', descJa: '4回衝突でドラを鳴らし全玉の価値を大幅強化', descEn: '4 hits ring gong, boosting all active balls' },
+    abacus:  { id: 'abacus',  name: '算盤珠夾', nameJa: 'そろばん釘',   nameEn: 'Abacus Pin',    short: '連擊計價', desc: '依彈珠連擊數每擊 +$4 疊加幣值', descJa: '玉の連鎖数に応じ1打 +$4 を加算', descEn: 'Adds +$4 value per ball combo count' },
+    fan:     { id: 'fan',     name: '招財團扇', nameJa: '招財うちわ',   nameEn: 'Fortune Fan',   short: '上升氣流', desc: '向上吹飛彈珠再打一輪，幣值 +$20', descJa: '玉を上へ吹き上げ再挑戦、玉価値 +$20', descEn: 'Blows ball upward +$20 value' },
+    lantern: { id: 'lantern', name: '赤提燈',   nameJa: '赤提灯',       nameEn: 'Red Lantern',   short: '點燈蓄熱', desc: '每次撞擊越點越旺，現金加成不斷攀升', descJa: '衝突ごとに灯りが増し、獲得現金が上昇', descEn: 'Heats up each hit for escalating cash' }
+  };
+
+  const RELICS = [
+    { id: 'maneki',        name: '招財貓鈴',   nameJa: '招き猫の鈴',     nameEn: 'Maneki Bell',    glyph: '鈴', desc: '單珠每累計撞擊 5 次，立即獲得 +$25 現金。', descJa: '1玉が5回衝突するたび、即座に +$25 現金獲得。', descEn: '+$25 cash every 5 hits on a single ball.' },
+    { id: 'fuku_mallet',   name: '打出小槌',   nameJa: '打出の小槌',     nameEn: 'Lucky Mallet',   glyph: '槌', desc: '中央大當袋倍率額外 +2。', descJa: '中央の大当り袋の倍率が追加 +2。', descEn: 'Center jackpot slot gains +2 multiplier.' },
+    { id: 'daruma_eye',    name: '開眼達摩',   nameJa: '開眼だるま',     nameEn: 'Daruma Eye',     glyph: '達', desc: '達摩甕與開運銅鑼所需撞擊次數各減 1 次。', descJa: '達磨の甕と開運ドラの必要衝突回数が各-1回。', descEn: 'Daruma Jar & Gong trigger in 1 fewer hit.' },
+    { id: 'koban_pouch',   name: '千兩錢袋',   nameJa: '千両巾着',       nameEn: 'Koban Pouch',    glyph: '袋', desc: '每波過關結算時，依現有現金發放 +12% 利息。', descJa: '各波クリア精算時、所持現金の +12% 利息を付与。', descEn: 'Gain +12% cash interest at wave clear.' },
+    { id: 'kazaguruma',    name: '江戶風車軸', nameJa: '江戸風車の軸',   nameEn: 'Edo Pinwheel',   glyph: '風', desc: '透過六葉風車分裂時，雙珠幣值各 +$20。', descJa: '六枚風車で分裂時、両方の玉価値が各 +$20。', descEn: 'Pinwheel splits add +$20 value to both balls.' },
+    { id: 'kitsune_mask',  name: '稻荷狐面',   nameJa: '稲荷の狐面',     nameEn: 'Kitsune Mask',   glyph: '狐', desc: '左右邊角袋基礎倍率至少 x4，且免疫邊袋封鎖。', descJa: '左右端の袋の基礎倍率が最低 x4、封鎖を無効化。', descEn: 'Edge pockets are at least x4 & immune to locks.' },
+    { id: 'brass_polish',  name: '真鍮研磨膏', nameJa: '真鍮研磨剤',     nameEn: 'Brass Polish',   glyph: '磨', desc: '全場細銅釘每次撞擊額外 +$5 現金。', descJa: '盤面の全小銅釘が衝突ごとに追加 +$5 現金。', descEn: 'All fine brass pins grant +$5 cash per hit.' },
+    { id: 'tulip_spring',  name: '常開鬱金香', nameJa: '常開チューリップ', nameEn: 'Ever-Open Tulip', glyph: '花', desc: '每波開局自動張開 2 層大當花瓣。', descJa: '各波の開始時に大当り花弁が2枚自動で開く。', descEn: 'Starts every wave with 2 tulip petals open.' },
+    { id: 'heavy_anvil',   name: '鍛冶鐵砧',   nameJa: '鍛冶の鉄砧',     nameEn: 'Forge Anvil',    glyph: '砧', desc: '每顆彈珠首次撞擊大零件時，幣值直接 x1.8。', descJa: '各玉が大パーツに初衝突時、玉価値が即 x1.8。', descEn: 'First major part hit per ball boosts value x1.8.' },
+    { id: 'red_thread',    name: '結緣紅線',   nameJa: '縁結びの紅糸',   nameEn: 'Red Thread',     glyph: '緣', desc: '吸金磁石撞擊改為 +$28 現金且彈珠幣值 +$12。', descJa: '招財磁石の衝突が +$28 現金＆玉価値 +$12 に変化。', descEn: 'Gold Magnet hits grant +$28 cash & +$12 value.' },
+    { id: 'lucky_dice',    name: '丁半壺骰',   nameJa: '丁半の壺骰',     nameEn: 'Cho-Han Dice',   glyph: '骰', desc: '彈珠落袋時有 30% 機率觸發「丁半大吉 x1.5」。', descJa: '玉の入賞時に30%の確率で「丁半大吉 x1.5」発動。', descEn: '30% chance on pocket drop for x1.5 payout.' },
+    { id: 'golden_ticket', name: '福引特等券', nameJa: '福引特等券',     nameEn: 'Golden Ticket',  glyph: '券', desc: '波次補給顯示 4 張，且每波首次重抽免費。', descJa: '波クリア補給が4択になり、各波初回引き直し無料。', descEn: 'Draft shows 4 choices & 1st reroll/wave is free.' }
+  ];
+
+  const REGION_MARBLE_RECO = [
+    ['brass', 'glass'],     // 0: 九州 (均衡/高彈上抬)
+    ['taichi', 'jade'],     // 1: 四國 (雙珠/全袋穩賺)
+    ['sakura', 'jade'],     // 2: 瀨戶 (鳥居花瓣/全袋)
+    ['koban', 'lucky7'],    // 3: 京阪 (零件印鈔/太鼓連擊)
+    ['iron', 'amber'],      // 4: 箱根 (重壓破關所/細釘養球)
+    ['iron', 'glass'],      // 5: 蝦夷 (免疫吹雪/高彈)
+    ['amber', 'koban'],     // 6: 下町 (沙漏密釘/零件印鈔)
+    ['lucky7', 'taichi'],   // 7: 淺草 (7連爆燈/雙珠)
+    ['iron', 'sakura'],     // 8: 銀座 (破黑市風/花瓣霓虹)
+    ['shogun', 'lucky7'],   // 9: 帝都 (御守大成/七福爆擊)
+  ];
+  let pendingLoanerMarbleId = null;
+
+  const MARBLES = [
+    { id: 'brass',  name: '開元方孔錢', nameJa: '開元通宝玉',   nameEn: 'Brass Coin',   price: 0,   baseCol: '#c9973b', hiCol: '#f5dc8c', r: 12,   baseVal: 11, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '均衡改裝', tagJa: '改造特化',     tagEn: 'Modder',        stat: '每波免費拔釘 +1 · 每裝 1 零件初值 +2', statJa: '各波釘抜き +1・装着パーツ毎に初値 +2', statEn: '+1 pull/wave · +2 base val per modded peg' },
+    { id: 'glass',  name: '昭和紅白玉', nameJa: '昭和紅白玉',   nameEn: 'Showa Glass',  price: 140, baseCol: '#a82b24', hiCol: '#f7ebd2', r: 10.5, baseVal: 10, bounce: 0.97, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '高彈連擊', tagJa: '高反発連鎖',   tagEn: 'Bounce',        stat: '每 4 連擊上抬並幣值 x1.18 · 12 連以上落袋 x1.35', statJa: '4連鎖毎に上昇＆価値 x1.18・12連鎖以上で入賞 x1.35', statEn: 'Lift & x1.18 val/4 combos · x1.35 at 12+' },
+    { id: 'iron',   name: '重磅黑鐵丸', nameJa: '重砲黒鉄丸',   nameEn: 'Heavy Iron',   price: 220, baseCol: '#3f444a', hiCol: '#9aa1ab', r: 14,   baseVal: 13, bounce: 0.68, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1.18, tag: '重壓破風', tagJa: '重砲耐風',     tagEn: 'Crusher',       stat: '免疫風雪 · 大銅釘賞金 x3 · 撞大釘/零件球值 +$6', statJa: '風雪無効・大銅釘賞金3倍・大釘衝突で玉価値 +$6', statEn: 'Wind-immune · 3x brass peg · +$6 val/big hit' },
+    { id: 'taichi', name: '陰陽雙核珠', nameJa: '陰陽双核玉',   nameEn: 'Taichi Twin',  price: 380, baseCol: '#1f5e63', hiCol: '#f3e6cb', r: 11,   baseVal: 9,  bounce: 0.82, hitBonus: 0, splitChance: 0.55, slotAdd: 0, gravScale: 1,    tag: '人海分裂', tagJa: '分裂人海',     tagEn: 'Swarm',         stat: '55% 雙珠齊發 · 六葉風車額外多生 +1 顆分身球', statJa: '55%で二玉発射・風車ヒット時に分身 +1 玉追加', statEn: '55% double-launch · +1 extra ball on Split' },
+    { id: 'koban',  name: '慶長小判珠', nameJa: '慶長小判玉',   nameEn: 'Koban Gold',   price: 620, baseCol: '#deb02c', hiCol: '#fff0a3', r: 12,   baseVal: 11, bounce: 0.80, hitBonus: 3, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '零件印鈔', tagJa: 'パーツ直稼ぎ', tagEn: 'Cash Engine',   stat: '撞擊改裝零件即進帳 +$12 × 星數 現金', statJa: '改造パーツ衝突ごとに即 +$12 × 星数の現金', statEn: '+$12 x stars instant cash per modded part' },
+    { id: 'amber',  name: '琥珀松脂珠', nameJa: '琥珀松脂玉',   nameEn: 'Amber Resin',  price: 950, baseCol: '#c76d1d', hiCol: '#ffe29a', r: 12,   baseVal: 11, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.93, tag: '細釘養球', tagJa: '小釘育成',     tagEn: 'Pin Scaler',    stat: '細銅釘幣值 +$5 且 30% 額外生金 +$14', statJa: '小銅釘で玉価値 +$5＆30%で追加 +$14 現金', statEn: 'Fine pins +$5 val & 30% chance +$14 cash' },
+    { id: 'jade',   name: '古渡翠玉珠', nameJa: '古渡翡翠玉',   nameEn: 'Antique Jade', price: 1400, baseCol: '#1c5e48', hiCol: '#98d6be', r: 12,   baseVal: 12, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 2, gravScale: 1,    tag: '全袋穩賺', tagJa: '全袋強化',     tagEn: 'Slot Master',   stat: '唯一全底袋倍率 +2 · 落邊袋 45% 自動開花瓣', statJa: '唯一の全ポケット倍率 +2・端入賞45%で開花', statEn: 'Unique +2 all slots · 45% side-slot petal' },
+    { id: 'sakura', name: '夜櫻硝子玉', nameJa: '夜桜硝子玉',   nameEn: 'Yozakura',     price: 2000, baseCol: '#b84b68', hiCol: '#ffe6ec', r: 11,   baseVal: 11, bounce: 0.86, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.82, tag: '花瓣爆發', tagJa: '花弁爆発',     tagEn: 'Tulip Burst',   stat: '開瓣落袋 x1.65 · 50% 保留花瓣不消耗', statJa: '開花時入賞 x1.65・50%で花弁を消費しない', statEn: 'x1.65 if tulip open · 50% keep petal' },
+    { id: 'lucky7', name: '七福赤金珠', nameJa: '七福赤金玉',   nameEn: 'Lucky Seven',  price: 2800, baseCol: '#9e1f1b', hiCol: '#fde047', r: 12,   baseVal: 12, bounce: 0.83, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '七連暴擊', tagJa: '七連鎖爆撃',   tagEn: 'Lucky 7',       stat: '每 7 連擊爆 +$77 現金且幣值 x1.35', statJa: '7連鎖ごとに +$77 現金＆価値 x1.35', statEn: 'Every 7 combos: +$77 cash & x1.35 val' },
+    { id: 'shogun', name: '天下布武印', nameJa: '天下布武印',   nameEn: 'Shogun Seal',  price: 3800, baseCol: '#241c24', hiCol: '#f0d078', r: 12.5, baseVal: 10, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '御守大成', tagJa: '縁起物特化',   tagEn: 'Relic Scaling', stat: '進局贈 1 御守 · 每級御守初值 +4 且過波重抽半價', statJa: '開幕縁起物 +1・各Lvで初値 +4＆引き直し半額', statEn: '+1 start relic · +4 val/lv · 50% off reroll' }
+  ];
+
+  const THEMES = [
+    { id: 'showa',   name: '昭和喫茶木台',   nameJa: '昭和喫茶木台',     nameEn: 'Showa Kissaten', price: 0,   woodHi: '#6e3f24', woodLo: '#361c0f', board: '#ecd9b7', boardDark: '#d6be92', ray: 'rgba(184, 51, 42, 0.08)',  rail: '#7d4120', pegBasic: '#c9973b', trail: 'rgba(168, 43, 36, 0.28)',  darkText: false, desc: '胡桃木紋框配米黃漆底與朝日放射紋。', descJa: '胡桃木枠に生成り漆盤面と朝日の放射紋。', descEn: 'Walnut frame with cream lacquer & rising sun rays.' },
+    { id: 'ginza',   name: '銀座翡翠俱樂部', nameJa: '銀座翡翠クラブ',   nameEn: 'Ginza Emerald',  price: 90,  woodHi: '#54261d', woodLo: '#2b100b', board: '#1c4736', boardDark: '#123024', ray: 'rgba(240, 208, 120, 0.07)', rail: '#b5842e', pegBasic: '#e6c267', trail: 'rgba(240, 208, 120, 0.34)', darkText: true,  desc: '紅木外框搭配銀座深綠絨布與金線。', descJa: '紅木外枠に深緑ベルベットと金糸の銀座仕様。', descEn: 'Mahogany frame with deep emerald felt & gold trim.' },
+    { id: 'asakusa', name: '淺草浮世群青',   nameJa: '浅草浮世群青',     nameEn: 'Asakusa Indigo', price: 120, woodHi: '#8a231c', woodLo: '#4f110c', board: '#1b314a', boardDark: '#112033', ray: 'rgba(243, 230, 203, 0.07)', rail: '#c9973b', pegBasic: '#f0cc75', trail: 'rgba(243, 230, 203, 0.3)',  darkText: true,  desc: '朱漆邊框與群青藍夜空和紙盤面。', descJa: '朱漆外枠に群青色の夜空和紙盤面。', descEn: 'Vermilion lacquer with Prussian indigo washi board.' },
+    { id: 'teito',   name: '帝都黑鐵機關',   nameJa: '帝都黒鉄機関',     nameEn: 'Teito Ironwork', price: 140, woodHi: '#343940', woodLo: '#1a1d21', board: '#d6ccb8', boardDark: '#bfb299', ray: 'rgba(28, 21, 16, 0.06)',   rail: '#a84f27', pegBasic: '#a84f27', trail: 'rgba(168, 79, 39, 0.3)',   darkText: false, desc: '鑄鐵蒸氣機殼與紅銅鉚釘齒輪軌。', descJa: '鋳鉄蒸気筐体に赤銅リベットと歯車レール。', descEn: 'Cast-iron steam chassis with copper rivets.' },
+    { id: 'kyoto',   name: '京都祇園朱金',   nameJa: '京都祇園朱金',     nameEn: 'Kyoto Gion',     price: 180, woodHi: '#7a1c17', woodLo: '#3d0b08', board: '#f2e0bd', boardDark: '#dec08e', ray: 'rgba(168, 43, 36, 0.1)',   rail: '#a82b24', pegBasic: '#d4a23c', trail: 'rgba(168, 43, 36, 0.34)',  darkText: false, desc: '朱紅大社塗裝配金箔漆面與扇紋。', descJa: '朱塗りの大社仕上げに金箔漆面と扇紋。', descEn: 'Shrine vermilion lacquer with gold leaf & fans.' },
+    { id: 'onsen',   name: '熱海溫泉檜木',   nameJa: '熱海温泉檜木',     nameEn: 'Atami Hinoki',   price: 220, woodHi: '#876038', woodLo: '#4f341b', board: '#233b3b', boardDark: '#142626', ray: 'rgba(152, 214, 190, 0.08)', rail: '#c9973b', pegBasic: '#98d6be', trail: 'rgba(152, 214, 190, 0.32)', darkText: true,  desc: '檜木湯屋枠配碧玉青瓷深夜湯池。', descJa: '檜の湯屋枠に青磁色の深夜湯池盤面。', descEn: 'Hinoki cypress frame with celadon night-bath board.' }
+  ];
+
+  const UPGRADES = [
+    { id: 'wrenchUses',    name: '拔釘巧手',   nameJa: '釘抜き名人',   nameEn: 'Master Puller',  max: 3, baseCost: 140, desc: '每波可多拔釘拆回 1 次，無損回收星數靈活重排釘陣', descJa: '各波で釘抜き回数 +1、星数を失わず盤面を再構築', descEn: '+1 peg pull per wave to rebuild without losing stars' },
+    { id: 'tulipBoost',    name: '花瓣擴孔',   nameJa: '花弁拡幅',     nameEn: 'Wide Tulip',     max: 3, baseCost: 180, desc: '大當花瓣張開幅度加寬攔球，穿環多開層數且大當 +1 倍', descJa: '大当り花弁の開きを広げ、大当り倍率 +1', descEn: 'Wider center tulip petals & +1 jackpot multiplier' },
+    { id: 'nudgeCap',      name: '搖台彈簧',   nameJa: '台揺らしバネ', nameEn: 'Nudge Springs',  max: 3, baseCost: 130, desc: '每波增加 +1 次「拍台微晃」救珠次數，並縮短拍台冷卻', descJa: '各波の台揺らし回数 +1、クールダウンも短縮', descEn: '+1 mid-drop nudge per wave & shorter cooldown' },
+    { id: 'edgeSpring',    name: '邊溝護簧',   nameJa: '端溝ガード',   nameEn: 'Edge Bumpers',   max: 2, baseCost: 210, desc: '每波左右外側邊袋架設護簧（每級1次），落入邊溝彈回重打', descJa: '左右端ポケットに保護バネを設置（各Lv1回跳ね返し）', descEn: 'Install edge-pocket rescue springs (1 bounce/Lv)' },
+    { id: 'starForge',     name: '同款配對',   nameJa: '同種ペア支給', nameEn: 'Paired Kit',     max: 2, baseCost: 220, desc: '開局手頭零件保底成對同款（Lv1一對、Lv2兩對可直升二星）', descJa: '開幕パーツが同種ペア保証（Lv2で二組★2直結）', descEn: 'Guarantees matching starter part pairs for ★2' },
+    { id: 'draftSlots',    name: '福引擴編',   nameJa: '福引枠拡張',   nameEn: 'Expanded Draft', max: 2, baseCost: 250, desc: 'Lv1 過波補給擴為「4 選 1」；Lv2 每波首次重抽免費', descJa: 'Lv1で補給4択化、Lv2で各波初回引き直し無料', descEn: 'Lv1: 4 draft choices; Lv2: 1st reroll/wave free' },
+    { id: 'extraDrops',    name: '珠匣擴容',   nameJa: '玉箱増量',     nameEn: 'Extra Marbles',  max: 3, baseCost: 160, desc: '每波多配發 1 枚彈珠，增加蓄力試探與觸發機關容錯', descJa: '各波の配給玉 +1個、試行回数と安定性向上', descEn: '+1 marble per wave' },
+    { id: 'startRelic',    name: '開局御守',   nameJa: '開幕お守り',   nameEn: 'Starter Relic',  max: 2, baseCost: 340, desc: '進局隨機攜帶緣起物御守入場（每級 +1 枚），開局確立流派', descJa: '開始時にランダムな縁起物を1つ所持（Lvごと+1）', descEn: 'Start each run with +1 random relic per level' },
+    { id: 'magnetField',   name: '磁場增幅',   nameJa: '磁界増幅',     nameEn: 'Magnet Boost',   max: 2, baseCost: 170, desc: '吸金磁石牽引半徑與吸力提升（每級 +26px），更易聚珠生金', descJa: '招財磁石の吸引範囲 +26px ＆吸引力アップ', descEn: '+26px Gold Magnet pull radius & strength per Lv' },
+    { id: 'tulipOpening',  name: '花見先開',   nameJa: '花見先開き',   nameEn: 'Pre-Open Tulip', max: 2, baseCost: 190, desc: '每波開局預先張開 1 層（Lv2 為 2 層）中央大當花瓣', descJa: '各波開始時に大当り花弁が1枚（Lv2で2枚）開放', descEn: 'Start each wave with 1 (Lv2: 2) tulip petals open' },
+    { id: 'discountDraft', name: '熟客折扣',   nameJa: '常連割引',     nameEn: 'Reroll Discount',max: 2, baseCost: 150, desc: '過波補給「重抽費用」每級永久減半並降低後續漲幅', descJa: '補給引き直し費用をLvごとに半額化', descEn: 'Halves wave-draft reroll cost per level' },
+    { id: 'feeRebate',     name: '常連入場券', nameJa: '常連入場券',   nameEn: 'VIP Entry Pass', max: 3, baseCost: 200, desc: '各國關卡入場費永久減免（每級 -10%，最高 -30%）', descJa: '各台への入場料を永久割引（Lvごとに-10%）', descEn: 'Reduces stage entry fees by 10% per level' },
+    { id: 'turboGear',     name: '極速齒輪',   nameJa: '極速歯車 3x',  nameEn: '3x Turbo Gear',  max: 1, baseCost: 500, desc: '永久解鎖盤面「3x 極速」物理倍速切換', descJa: '盤面の「3x 極速」モードを永久解放', descEn: 'Permanently unlocks 3x Turbo physics speed' }
+  ];
+
+  function upgradeCost(u, lv) {
+    return Math.round(u.baseCost * Math.pow(1.65, lv));
+  }
+
+  const STAGE_ENTRY_FEES = [
+    0, 20, 35,
+    45, 60, 80,
+    95, 115, 140,
+    160, 185, 220,
+    240, 275, 320,
+    350, 390, 440,
+    480, 530, 600,
+    650, 720, 800,
+    880, 960, 1080,
+    1180, 1300, 1500
+  ];
+
+  function stageEntryFee(st) {
+    if (!st || st.id === 0) return 0;
+    const base = STAGE_ENTRY_FEES[st.id] ?? (40 + st.ch * 120);
+    const rebateLv = (save && save.upgrades && save.upgrades.feeRebate) || 0;
+    return Math.max(5, Math.round(base * (1 - 0.1 * rebateLv)));
+  }
+
+  function endlessEntryFee() {
+    const rebateLv = (save && save.upgrades && save.upgrades.feeRebate) || 0;
+    return Math.max(15, Math.round(30 * (1 - 0.1 * rebateLv)));
+  }
+
+  function stage0FarmReward() {
+    let unlockedCh = 0;
+    for (let ch = 1; ch < CAMPAIGN_CHAPTERS; ch++) {
+      if (typeof isChapterUnlocked === 'function' && isChapterUnlocked(ch)) unlockedCh = ch;
+    }
+    return 80 + unlockedCh * 25;
+  }
+
+  function ventureMult(wavesCleared) {
+    const table = [1, 1.15, 1.35, 1.65, 2.05, 2.55];
+    if (wavesCleared < table.length) return table[Math.max(0, wavesCleared)];
+    return Math.min(4.5, Number((2.55 + (wavesCleared - 5) * 0.40).toFixed(2)));
+  }
+
+  function ventureMaxStake() {
+    let unlocked = 1;
+    for (let ch = 1; ch < CAMPAIGN_CHAPTERS; ch++) {
+      if (isChapterUnlocked(ch)) unlocked += 1;
+    }
+    return 200 + (unlocked - 1) * 150;
+  }
+
+  const BOSS_INFO = {
+    tax:      { tag: '稅吏抽成', tagJa: '税吏徴収', tagEn: 'Tax Line',     desc: '帳單稅吏：彈珠越過中線若連擊未滿 5，幣值被抽稅 12%', descJa: '税吏の目：中線通過時に5連鎖未満なら価値12%徴収', descEn: 'Below 5 combos at midline: -12% ball value tax' },
+    edgetrap: { tag: '邊袋封鎖', tagJa: '端袋封鎖', tagEn: 'Edge Lock',    desc: '鐵壁守門：最外側 x1 邊袋歸零（開大當或狐面可破）', descJa: '鉄壁の門番：最外端の袋が0倍（花弁開放・狐面で解除）', descEn: 'Outer edge slots pay 0 unless tulip open or Kitsune' },
+    wind:     { tag: '黑市旋風', tagJa: '闇市旋風', tagEn: 'Crosswind',    desc: '黑市旋風：場上吹起左右交替橫風干擾彈道', descJa: '闇市の突風：盤面に左右交互の横風が吹く', descEn: 'Alternating horizontal crosswinds push falling balls' },
+    curtain:  { tag: '御簾遮蔽', tagJa: '御簾遮蔽', tagEn: 'Curtain',      desc: '花街御簾：未開大當花瓣時，中央大當袋基礎倍率減半', descJa: '花街の御簾：花弁未開放時は中央大当りの基礎倍率半減', descEn: 'Center jackpot halved unless tulip petals are open' },
+    sekisho:  { tag: '關所盤查', tagJa: '関所改め', tagEn: 'Checkpoint',   desc: '關所盤查：最外側邊袋歸零，且越過中線連擊未滿 5 抽稅 10%', descJa: '関所の検問：端袋0倍＆中線5連鎖未満で10%徴収', descEn: 'Outer slots 0 & -10% tax below 5 combos at midline' },
+    blizzard: { tag: '吹雪冰簾', tagJa: '吹雪氷簾', tagEn: 'Blizzard',     desc: '北國吹雪：橫風干擾 + 未開大當花瓣時中央大當倍率減半', descJa: '北国の吹雪：横風＋花弁未開放時は中央倍率半減', descEn: 'Crosswinds + center jackpot halved without tulip' },
+    tycoon:   { tag: '總裁雙煞', tagJa: '総裁双壁', tagEn: 'Tycoon Guard', desc: '帝都總裁：橫風干擾 + 雙重高速攔截擋板', descJa: '帝都総裁：横風＋二段高速ブロックバー', descEn: 'Crosswinds + dual high-speed moving blockers' }
+  };
+
+  function pointToSegDist(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq < 0.001) return Math.hypot(px - x1, py - y1);
+    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+  }
+
+  // Helper to generate dense Showa brass guide pins ('pin') + modifiable sockets ('basic'/'empty')
+  function makeNailForest(sockets, walls = [], extraPins = []) {
+    const list = [];
+    sockets.forEach(s => list.push({ ...s, r: 14 }));
+    const bumperSegs = [
+      [22, 340, 50, 405], [50, 405, 22, 470],
+      [CHUTE_X, 340, CHUTE_X - 28, 405], [CHUTE_X - 28, 405, CHUTE_X, 470]
+    ];
+    const isClear = (x, y) => {
+      if (x < 62 || x > CHUTE_X - 48) return false;
+      if (list.some(p => Math.hypot(p.x - x, p.y - y) < 52)) return false;
+      if (walls.some(([x1, y1, x2, y2]) => pointToSegDist(x, y, x1, y1, x2, y2) < 56)) return false;
+      if (bumperSegs.some(([x1, y1, x2, y2]) => pointToSegDist(x, y, x1, y1, x2, y2) < 44)) return false;
+      return true;
+    };
+    const pinRows = [
+      { y: 155, xs: [110, 175, 240, 315, 385, 450] },
+      { y: 215, xs: [75, 142, 210, 278, 346, 414, 482] },
+      { y: 315, xs: [68, 128, 188, 368, 428, 488] },
+      { y: 465, xs: [72, 138, 204, 352, 418, 484] },
+      { y: 585, xs: [65, 122, 182, 374, 434, 490] }
+    ];
+    pinRows.forEach(row => {
+      row.xs.forEach(x => {
+        if (isClear(x, row.y)) list.push({ x, y: row.y, r: 5.5, type: 'pin' });
+      });
+    });
+    extraPins.forEach(([x, y]) => {
+      if (isClear(x, y)) list.push({ x, y, r: 5.5, type: 'pin' });
+    });
+    return list;
+  }
+
+  // 30 Stages across 10 Japan Regions (2 Normal + 1 Boss per Region)
+  const STAGES = [
+    // Chapter 0: 九州 (Opening)
+    {
+      id: 0, ch: 0, name: '壹 · 博多屋台陣', bills: [220, 560, 1150], reward: 80,
+      slots: [1, 2, 5, 2, 1], walls: [], movers: [], boss: null,
+      buildPegs() {
+        return makeNailForest([
+          { x: 240, y: 255, type: 'basic' }, { x: 316, y: 255, type: 'empty' },
+          { x: 185, y: 345, type: 'empty' }, { x: 278, y: 345, type: 'basic' }, { x: 371, y: 345, type: 'empty' },
+          { x: 140, y: 425, type: 'basic' }, { x: 232, y: 425, type: 'empty' }, { x: 324, y: 425, type: 'empty' }, { x: 416, y: 425, type: 'basic' },
+          { x: 165, y: 520, type: 'empty' }, { x: 278, y: 520, type: 'basic' }, { x: 391, y: 520, type: 'empty' }
+        ], this.walls);
+      }
+    },
+    {
+      id: 1, ch: 0, name: '貳 · 櫻島噴火口', bills: [380, 980, 2100], reward: 110,
+      slots: [2, 1, 6, 1, 2], walls: [[22, 485, 122, 585], [536, 485, 434, 585]], movers: [], boss: null,
+      buildPegs() {
+        return makeNailForest([
+          { x: 278, y: 195, type: 'empty' },
+          { x: 205, y: 275, type: 'basic' }, { x: 278, y: 275, type: 'empty' }, { x: 351, y: 275, type: 'basic' },
+          { x: 140, y: 365, type: 'empty' }, { x: 215, y: 365, type: 'basic' }, { x: 341, y: 365, type: 'basic' }, { x: 416, y: 365, type: 'empty' },
+          { x: 205, y: 455, type: 'empty' }, { x: 278, y: 455, type: 'empty' }, { x: 351, y: 455, type: 'empty' },
+          { x: 278, y: 525, type: 'basic' }
+        ], this.walls);
+      }
+    },
+    {
+      id: 2, ch: 0, name: '參 · 薩摩黑船砲', bills: [520, 1350, 2800, 4500], reward: 160,
+      slots: [1, 2, 7, 2, 1], walls: [[22, 240, 210, 365], [536, 240, 346, 365], [210, 415, 92, 530], [346, 415, 464, 530]], movers: [], boss: 'tax',
+      buildPegs() {
+        return makeNailForest([
+          { x: 170, y: 185, type: 'empty' }, { x: 278, y: 185, type: 'basic' }, { x: 386, y: 185, type: 'empty' },
+          { x: 240, y: 265, type: 'empty' }, { x: 316, y: 265, type: 'empty' },
+          { x: 278, y: 388, type: 'empty' },
+          { x: 212, y: 505, type: 'basic' }, { x: 278, y: 490, type: 'empty' }, { x: 344, y: 505, type: 'basic' },
+          { x: 142, y: 565, type: 'empty' }, { x: 414, y: 565, type: 'empty' }
+        ], this.walls);
+      }
+    },
+    // Chapter 1: 四國
+    {
+      id: 3, ch: 1, name: '肆 · 道後湯屋台', bills: [520, 1300, 2500], reward: 185,
+      slots: [2, 3, 6, 3, 2], walls: [],
+      movers: [{ x: 278, y: 405, w: 110, h: 15, minX: 130, maxX: 426, speed: 145, dir: 1 }], boss: null,
+      buildPegs() {
+        return makeNailForest([
+          { x: 140, y: 190, type: 'basic' }, { x: 232, y: 190, type: 'empty' }, { x: 324, y: 190, type: 'empty' }, { x: 416, y: 190, type: 'basic' },
+          { x: 185, y: 275, type: 'empty' }, { x: 278, y: 275, type: 'basic' }, { x: 371, y: 275, type: 'empty' },
+          { x: 155, y: 510, type: 'empty' }, { x: 240, y: 510, type: 'basic' }, { x: 316, y: 510, type: 'basic' }, { x: 401, y: 510, type: 'empty' }
+        ], this.walls);
+      }
+    },
+    {
+      id: 4, ch: 1, name: '伍 · 讚岐金刀比羅', bills: [640, 1600, 3100], reward: 225,
+      slots: [4, 2, 6, 2, 4], walls: [[278, 250, 195, 395], [278, 250, 361, 395]], movers: [], boss: null,
+      buildPegs() {
+        return makeNailForest([
+          { x: 150, y: 185, type: 'empty' }, { x: 278, y: 185, type: 'basic' }, { x: 406, y: 185, type: 'empty' },
+          { x: 118, y: 280, type: 'basic' }, { x: 438, y: 280, type: 'basic' },
+          { x: 100, y: 380, type: 'empty' }, { x: 168, y: 445, type: 'empty' }, { x: 388, y: 445, type: 'empty' }, { x: 456, y: 380, type: 'empty' },
+          { x: 120, y: 510, type: 'basic' }, { x: 215, y: 510, type: 'empty' }, { x: 341, y: 510, type: 'empty' }, { x: 436, y: 510, type: 'basic' }
+        ], this.walls);
+      }
+    },
+    {
+      id: 5, ch: 1, name: '陸 · 鳴門大渦潮', bills: [760, 1900, 3700, 5800], reward: 295,
+      slots: [2, 3, 8, 3, 2], walls: [[22, 205, 165, 315], [536, 205, 391, 315]],
+      movers: [
+        { x: 205, y: 360, w: 98, h: 15, minX: 125, maxX: 430, speed: 160, dir: 1 },
+        { x: 350, y: 510, w: 98, h: 15, minX: 125, maxX: 430, speed: 190, dir: -1 }
+      ],
+      boss: 'wind',
+      buildPegs() {
+        return makeNailForest([
+          { x: 180, y: 185, type: 'empty' }, { x: 278, y: 185, type: 'basic' }, { x: 376, y: 185, type: 'empty' },
+          { x: 214, y: 270, type: 'basic' }, { x: 278, y: 270, type: 'empty' }, { x: 342, y: 270, type: 'basic' },
+          { x: 155, y: 435, type: 'empty' }, { x: 278, y: 435, type: 'empty' }, { x: 401, y: 435, type: 'empty' },
+          { x: 195, y: 565, type: 'basic' }, { x: 361, y: 565, type: 'basic' }
+        ], this.walls);
+      }
+    },
+    // Chapter 2: 瀨戶
+    {
+      id: 6, ch: 2, name: '柒 · 海上大鳥居', bills: [820, 2000, 3800], reward: 280,
+      slots: [2, 3, 7, 3, 2], walls: [[278, 220, 165, 325], [278, 220, 391, 325]], movers: [], boss: null,
+      buildPegs() {
+        return makeNailForest([
+          { x: 155, y: 185, type: 'basic' }, { x: 401, y: 185, type: 'basic' },
+          { x: 115, y: 330, type: 'empty' }, { x: 278, y: 340, type: 'empty' }, { x: 441, y: 330, type: 'empty' },
+          { x: 185, y: 430, type: 'empty' }, { x: 278, y: 430, type: 'basic' }, { x: 371, y: 430, type: 'empty' },
+          { x: 155, y: 530, type: 'basic' }, { x: 278, y: 530, type: 'empty' }, { x: 401, y: 530, type: 'basic' }
+        ], this.walls);
+      }
+    },
+    {
+      id: 7, ch: 2, name: '捌 · 尾道千光坂', bills: [920, 2250, 4300], reward: 335,
+      slots: [2, 4, 8, 4, 2], walls: [[22, 195, 195, 290], [536, 325, 361, 420], [22, 465, 185, 560]], movers: [], boss: null,
+      buildPegs() {
+        return makeNailForest([
+          { x: 245, y: 185, type: 'empty' }, { x: 365, y: 185, type: 'basic' },
+          { x: 265, y: 275, type: 'basic' }, { x: 385, y: 275, type: 'empty' },
+          { x: 165, y: 370, type: 'empty' }, { x: 278, y: 370, type: 'empty' },
+          { x: 225, y: 465, type: 'basic' }, { x: 345, y: 475, type: 'empty' },
+          { x: 278, y: 545, type: 'empty' }, { x: 405, y: 545, type: 'basic' }
+        ], this.walls);
+      }
+    },
+    {
+      id: 8, ch: 2, name: '玖 · 海賊水軍砦', bills: [1020, 2500, 4800, 7400], reward: 425,
+      slots: [2, 3, 9, 3, 2], walls: [[22, 225, 165, 335], [536, 225, 391, 335]],
+      movers: [{ x: 278, y: 450, w: 108, h: 15, minX: 130, maxX: 426, speed: 175, dir: -1 }], boss: 'edgetrap',
+      buildPegs() {
+        return makeNailForest([
+          { x: 180, y: 185, type: 'empty' }, { x: 278, y: 185, type: 'basic' }, { x: 376, y: 185, type: 'empty' },
+          { x: 225, y: 275, type: 'empty' }, { x: 331, y: 275, type: 'empty' },
+          { x: 165, y: 380, type: 'basic' }, { x: 278, y: 380, type: 'empty' }, { x: 391, y: 380, type: 'basic' },
+          { x: 195, y: 535, type: 'empty' }, { x: 361, y: 535, type: 'empty' }
+        ], this.walls);
+      }
+    },
+    // Chapter 3: 京阪
+    {
+      id: 9, ch: 3, name: '拾 · 道頓堀水門', bills: [1050, 2500, 4800], reward: 400,
+      slots: [2, 4, 8, 4, 2], walls: [[22, 235, 160, 330], [536, 235, 396, 330]],
+      movers: [{ x: 278, y: 420, w: 104, h: 14, minX: 135, maxX: 421, speed: 165, dir: 1 }], boss: null,
+      buildPegs() {
+        return makeNailForest([
+          { x: 170, y: 185, type: 'empty' }, { x: 278, y: 185, type: 'basic' }, { x: 386, y: 185, type: 'empty' },
+          { x: 225, y: 275, type: 'basic' }, { x: 331, y: 275, type: 'empty' },
+          { x: 165, y: 375, type: 'empty' }, { x: 391, y: 375, type: 'empty' },
+          { x: 175, y: 515, type: 'basic' }, { x: 278, y: 515, type: 'empty' }, { x: 381, y: 515, type: 'basic' }
+        ], this.walls);
+      }
+    },
+    {
+      id: 10, ch: 3, name: '拾壹 · 清水大舞台', bills: [1200, 2900, 5600], reward: 470,
+      slots: [1, 4, 9, 4, 1], walls: [[278, 210, 165, 315], [278, 210, 391, 315]],
+      movers: [{ x: 278, y: 485, w: 108, h: 15, minX: 130, maxX: 426, speed: 165, dir: 1 }], boss: null,
+      buildPegs() {
+        return makeNailForest([
+          { x: 145, y: 185, type: 'empty' }, { x: 411, y: 185, type: 'empty' },
+          { x: 115, y: 320, type: 'basic' }, { x: 278, y: 335, type: 'empty' }, { x: 441, y: 320, type: 'basic' },
+          { x: 175, y: 405, type: 'empty' }, { x: 278, y: 405, type: 'basic' }, { x: 381, y: 405, type: 'empty' },
+          { x: 165, y: 555, type: 'empty' }, { x: 391, y: 555, type: 'empty' }
+        ], this.walls);
+      }
+    },
+    {
+      id: 11, ch: 3, name: '拾貳 · 花街太鼓陣', bills: [1350, 3300, 6400, 9600], reward: 590,
+      slots: [2, 3, 10, 3, 2], walls: [[22, 465, 135, 565], [536, 465, 421, 565]],
+      movers: [{ x: 278, y: 340, w: 100, h: 15, minX: 135, maxX: 421, speed: 175, dir: -1 }], boss: 'curtain',
+      buildPegs() {
+        return makeNailForest([
+          { x: 165, y: 185, type: 'empty' }, { x: 278, y: 185, type: 'basic' }, { x: 391, y: 185, type: 'empty' },
+          { x: 215, y: 265, type: 'basic' }, { x: 341, y: 265, type: 'basic' },
+          { x: 165, y: 420, type: 'empty' }, { x: 278, y: 420, type: 'empty' }, { x: 391, y: 420, type: 'empty' },
+          { x: 220, y: 525, type: 'basic' }, { x: 336, y: 525, type: 'basic' }
+        ], this.walls);
+      }
+    },
+    // Chapter 4: 箱根
+    {
+      id: 12, ch: 4, name: '拾參 · 登山鐵道橋', bills: [1400, 3400, 6400], reward: 575,
+      slots: [2, 4, 9, 4, 2], walls: [[22, 205, 175, 310], [536, 365, 381, 470]], movers: [], boss: null,
+      buildPegs() {
+        return makeNailForest([
+          { x: 175, y: 185, type: 'basic' }, { x: 278, y: 185, type: 'empty' }, { x: 381, y: 185, type: 'empty' },
+          { x: 245, y: 275, type: 'empty' }, { x: 365, y: 275, type: 'basic' },
+          { x: 155, y: 385, type: 'empty' }, { x: 278, y: 385, type: 'empty' },
+          { x: 195, y: 490, type: 'basic' }, { x: 295, y: 495, type: 'empty' }, { x: 405, y: 540, type: 'empty' }
+        ], this.walls);
+      }
+    },
+    {
+      id: 13, ch: 4, name: '拾肆 · 蘆之湖海賊船', bills: [1550, 3800, 7200], reward: 670,
+      slots: [3, 3, 9, 3, 3], walls: [[135, 445, 225, 540], [421, 445, 331, 540]],
+      movers: [{ x: 278, y: 260, w: 104, h: 14, minX: 130, maxX: 426, speed: 175, dir: 1 }], boss: null,
+      buildPegs() {
+        return makeNailForest([
+          { x: 160, y: 185, type: 'empty' }, { x: 278, y: 185, type: 'basic' }, { x: 396, y: 185, type: 'empty' },
+          { x: 150, y: 345, type: 'basic' }, { x: 278, y: 345, type: 'empty' }, { x: 406, y: 345, type: 'basic' },
+          { x: 278, y: 430, type: 'empty' },
+          { x: 105, y: 545, type: 'empty' }, { x: 278, y: 545, type: 'basic' }, { x: 451, y: 545, type: 'empty' }
+        ], this.walls);
+      }
+    },
+    {
+      id: 14, ch: 4, name: '拾伍 · 箱根關所番', bills: [1700, 4200, 8000, 11800], reward: 815,
+      slots: [2, 4, 10, 4, 2], walls: [[22, 220, 165, 325], [536, 220, 391, 325]],
+      movers: [{ x: 278, y: 445, w: 106, h: 15, minX: 130, maxX: 426, speed: 195, dir: 1 }], boss: 'sekisho',
+      buildPegs() {
+        return makeNailForest([
+          { x: 185, y: 185, type: 'empty' }, { x: 278, y: 185, type: 'basic' }, { x: 371, y: 185, type: 'empty' },
+          { x: 225, y: 275, type: 'basic' }, { x: 331, y: 275, type: 'basic' },
+          { x: 165, y: 370, type: 'empty' }, { x: 278, y: 370, type: 'empty' }, { x: 391, y: 370, type: 'empty' },
+          { x: 195, y: 530, type: 'empty' }, { x: 361, y: 530, type: 'empty' }
+        ], this.walls);
+      }
+    },
+    // Chapter 5: 蝦夷 (北海道)
+    {
+      id: 15, ch: 5, name: '拾陸 · 小樽運河燈', bills: [1750, 4300, 8000], reward: 800,
+      slots: [2, 4, 10, 4, 2], walls: [[155, 225, 155, 355], [401, 225, 401, 355]],
+      movers: [{ x: 278, y: 445, w: 108, h: 15, minX: 130, maxX: 426, speed: 185, dir: 1 }], boss: null,
+      buildPegs() {
+        return makeNailForest([
+          { x: 220, y: 185, type: 'empty' }, { x: 278, y: 185, type: 'basic' }, { x: 336, y: 185, type: 'empty' },
+          { x: 95, y: 295, type: 'basic' }, { x: 225, y: 295, type: 'empty' }, { x: 331, y: 295, type: 'empty' }, { x: 461, y: 295, type: 'basic' },
+          { x: 215, y: 380, type: 'empty' }, { x: 341, y: 380, type: 'empty' },
+          { x: 175, y: 525, type: 'basic' }, { x: 278, y: 525, type: 'empty' }, { x: 381, y: 525, type: 'basic' }
+        ], this.walls);
+      }
+    },
+    {
+      id: 16, ch: 5, name: '拾柒 · 函館五稜郭', bills: [1900, 4650, 8800], reward: 910,
+      slots: [2, 4, 11, 4, 2], walls: [[22, 480, 135, 580], [536, 480, 421, 580]], movers: [], boss: null,
+      buildPegs() {
+        return makeNailForest([
+          { x: 278, y: 185, type: 'empty' },
+          { x: 205, y: 265, type: 'basic' }, { x: 278, y: 265, type: 'empty' }, { x: 351, y: 265, type: 'basic' },
+          { x: 140, y: 355, type: 'empty' }, { x: 215, y: 355, type: 'basic' }, { x: 341, y: 355, type: 'basic' }, { x: 416, y: 355, type: 'empty' },
+          { x: 205, y: 445, type: 'empty' }, { x: 278, y: 445, type: 'empty' }, { x: 351, y: 445, type: 'empty' },
+          { x: 278, y: 525, type: 'basic' }
+        ], this.walls);
+      }
+    },
+    {
+      id: 17, ch: 5, name: '拾捌 · 吹雪大雪山', bills: [2050, 5050, 9600, 14200], reward: 1090,
+      slots: [2, 4, 12, 4, 2], walls: [[22, 225, 165, 330], [536, 225, 391, 330]],
+      movers: [{ x: 278, y: 445, w: 112, h: 15, minX: 130, maxX: 426, speed: 205, dir: -1 }], boss: 'blizzard',
+      buildPegs() {
+        return makeNailForest([
+          { x: 180, y: 185, type: 'empty' }, { x: 278, y: 185, type: 'basic' }, { x: 376, y: 185, type: 'empty' },
+          { x: 225, y: 270, type: 'basic' }, { x: 331, y: 270, type: 'basic' },
+          { x: 155, y: 375, type: 'empty' }, { x: 278, y: 375, type: 'empty' }, { x: 401, y: 375, type: 'empty' },
+          { x: 205, y: 530, type: 'empty' }, { x: 351, y: 530, type: 'empty' }
+        ], this.walls);
+      }
+    },
+    // Chapter 6: 下町 (東京前哨)
+    {
+      id: 18, ch: 6, name: '拾玖 · 夕日鳥居台', bills: [2100, 5100, 9600], reward: 1060,
+      slots: [2, 4, 10, 4, 2], walls: [], movers: [], boss: null,
+      buildPegs() {
+        return makeNailForest([
+          { x: 240, y: 255, type: 'basic' }, { x: 316, y: 255, type: 'empty' },
+          { x: 185, y: 345, type: 'empty' }, { x: 278, y: 345, type: 'basic' }, { x: 371, y: 345, type: 'empty' },
+          { x: 140, y: 425, type: 'basic' }, { x: 232, y: 425, type: 'empty' }, { x: 324, y: 425, type: 'empty' }, { x: 416, y: 425, type: 'basic' },
+          { x: 165, y: 520, type: 'empty' }, { x: 278, y: 520, type: 'basic' }, { x: 391, y: 520, type: 'empty' }
+        ], this.walls);
+      }
+    },
+    {
+      id: 19, ch: 6, name: '貳拾 · 兩國雙漏斗', bills: [2250, 5500, 10400], reward: 1200,
+      slots: [2, 3, 11, 3, 2], walls: [[22, 225, 195, 355], [536, 225, 361, 355]], movers: [], boss: null,
+      buildPegs() {
+        return makeNailForest([
+          { x: 165, y: 185, type: 'basic' }, { x: 278, y: 185, type: 'empty' }, { x: 391, y: 185, type: 'basic' },
+          { x: 225, y: 265, type: 'empty' }, { x: 331, y: 265, type: 'empty' },
+          { x: 278, y: 365, type: 'empty' },
+          { x: 175, y: 435, type: 'basic' }, { x: 278, y: 435, type: 'empty' }, { x: 381, y: 435, type: 'basic' },
+          { x: 135, y: 525, type: 'empty' }, { x: 230, y: 525, type: 'basic' }, { x: 326, y: 525, type: 'basic' }, { x: 421, y: 525, type: 'empty' }
+        ], this.walls);
+      }
+    },
+    {
+      id: 20, ch: 6, name: '貳拾壹 · 下町沙漏吏', bills: [2400, 5900, 11200, 16500], reward: 1440,
+      slots: [2, 3, 12, 3, 2], walls: [[22, 240, 210, 365], [536, 240, 346, 365], [210, 415, 92, 530], [346, 415, 464, 530]], movers: [], boss: 'tax',
+      buildPegs() {
+        return makeNailForest([
+          { x: 170, y: 185, type: 'empty' }, { x: 278, y: 185, type: 'basic' }, { x: 386, y: 185, type: 'empty' },
+          { x: 240, y: 265, type: 'empty' }, { x: 316, y: 265, type: 'empty' },
+          { x: 278, y: 388, type: 'empty' },
+          { x: 212, y: 505, type: 'basic' }, { x: 278, y: 490, type: 'empty' }, { x: 344, y: 505, type: 'basic' },
+          { x: 142, y: 565, type: 'empty' }, { x: 414, y: 565, type: 'empty' }
+        ], this.walls);
+      }
+    },
+    // Chapter 7: 淺草
+    {
+      id: 21, ch: 7, name: '貳拾貳 · 淺草擺錘塔', bills: [2450, 6000, 11400], reward: 1410,
+      slots: [2, 4, 11, 4, 2], walls: [],
+      movers: [{ x: 278, y: 405, w: 110, h: 15, minX: 130, maxX: 426, speed: 185, dir: 1 }], boss: null,
+      buildPegs() {
+        return makeNailForest([
+          { x: 140, y: 190, type: 'basic' }, { x: 232, y: 190, type: 'empty' }, { x: 324, y: 190, type: 'empty' }, { x: 416, y: 190, type: 'basic' },
+          { x: 185, y: 275, type: 'empty' }, { x: 278, y: 275, type: 'basic' }, { x: 371, y: 275, type: 'empty' },
+          { x: 155, y: 510, type: 'empty' }, { x: 240, y: 510, type: 'basic' }, { x: 316, y: 510, type: 'basic' }, { x: 401, y: 510, type: 'empty' }
+        ], this.walls);
+      }
+    },
+    {
+      id: 22, ch: 7, name: '貳拾參 · 金龍雙分流', bills: [2600, 6400, 12200], reward: 1580,
+      slots: [4, 2, 11, 2, 4], walls: [[278, 250, 195, 395], [278, 250, 361, 395]], movers: [], boss: null,
+      buildPegs() {
+        return makeNailForest([
+          { x: 150, y: 185, type: 'empty' }, { x: 278, y: 185, type: 'basic' }, { x: 406, y: 185, type: 'empty' },
+          { x: 118, y: 280, type: 'basic' }, { x: 438, y: 280, type: 'basic' },
+          { x: 100, y: 380, type: 'empty' }, { x: 168, y: 445, type: 'empty' }, { x: 388, y: 445, type: 'empty' }, { x: 456, y: 380, type: 'empty' },
+          { x: 120, y: 510, type: 'basic' }, { x: 215, y: 510, type: 'empty' }, { x: 341, y: 510, type: 'empty' }, { x: 436, y: 510, type: 'basic' }
+        ], this.walls);
+      }
+    },
+    {
+      id: 23, ch: 7, name: '貳拾肆 · 黑漆鐵土藏', bills: [2750, 6800, 13000, 19500], reward: 1890,
+      slots: [2, 4, 12, 4, 2], walls: [[22, 205, 165, 315], [536, 205, 391, 315]],
+      movers: [
+        { x: 205, y: 360, w: 98, h: 15, minX: 125, maxX: 430, speed: 185, dir: 1 },
+        { x: 350, y: 510, w: 98, h: 15, minX: 125, maxX: 430, speed: 210, dir: -1 }
+      ],
+      boss: 'edgetrap',
+      buildPegs() {
+        return makeNailForest([
+          { x: 180, y: 185, type: 'empty' }, { x: 278, y: 185, type: 'basic' }, { x: 376, y: 185, type: 'empty' },
+          { x: 214, y: 270, type: 'basic' }, { x: 278, y: 270, type: 'empty' }, { x: 342, y: 270, type: 'basic' },
+          { x: 155, y: 435, type: 'empty' }, { x: 278, y: 435, type: 'empty' }, { x: 401, y: 435, type: 'empty' },
+          { x: 195, y: 565, type: 'basic' }, { x: 361, y: 565, type: 'basic' }
+        ], this.walls);
+      }
+    },
+    // Chapter 8: 銀座
+    {
+      id: 24, ch: 8, name: '貳拾伍 · 銀座風車廊', bills: [2850, 7000, 13400], reward: 1840,
+      slots: [2, 4, 12, 4, 2], walls: [],
+      movers: [{ x: 278, y: 355, w: 105, h: 15, minX: 125, maxX: 430, speed: 195, dir: 1 }], boss: null,
+      buildPegs() {
+        return makeNailForest([
+          { x: 165, y: 195, type: 'empty' }, { x: 278, y: 195, type: 'split' }, { x: 391, y: 195, type: 'empty' },
+          { x: 220, y: 275, type: 'basic' }, { x: 336, y: 275, type: 'basic' },
+          { x: 150, y: 430, type: 'empty' }, { x: 278, y: 430, type: 'empty' }, { x: 406, y: 430, type: 'empty' },
+          { x: 215, y: 515, type: 'basic' }, { x: 341, y: 515, type: 'basic' }
+        ], this.walls);
+      }
+    },
+    {
+      id: 25, ch: 8, name: '貳拾陸 · 瓦斯三重門', bills: [3050, 7500, 14400], reward: 2080,
+      slots: [2, 4, 12, 4, 2], walls: [],
+      movers: [
+        { x: 210, y: 260, w: 92, h: 14, minX: 120, maxX: 435, speed: 175, dir: 1 },
+        { x: 340, y: 395, w: 92, h: 14, minX: 120, maxX: 435, speed: 195, dir: -1 },
+        { x: 220, y: 520, w: 92, h: 14, minX: 120, maxX: 435, speed: 215, dir: 1 }
+      ],
+      boss: null,
+      buildPegs() {
+        return makeNailForest([
+          { x: 175, y: 185, type: 'basic' }, { x: 278, y: 185, type: 'empty' }, { x: 381, y: 185, type: 'basic' },
+          { x: 140, y: 325, type: 'empty' }, { x: 278, y: 325, type: 'empty' }, { x: 416, y: 325, type: 'empty' },
+          { x: 195, y: 455, type: 'basic' }, { x: 361, y: 455, type: 'basic' },
+          { x: 155, y: 580, type: 'empty' }, { x: 401, y: 580, type: 'empty' }
+        ], this.walls);
+      }
+    },
+    {
+      id: 26, ch: 8, name: '貳拾柒 · 柳蔭黑市風', bills: [3250, 8000, 15500, 23000], reward: 2430,
+      slots: [2, 4, 13, 4, 2], walls: [[22, 230, 175, 340], [536, 230, 381, 340]], movers: [], boss: 'wind',
+      buildPegs() {
+        return makeNailForest([
+          { x: 185, y: 185, type: 'empty' }, { x: 278, y: 185, type: 'basic' }, { x: 371, y: 185, type: 'empty' },
+          { x: 230, y: 275, type: 'empty' }, { x: 326, y: 275, type: 'empty' },
+          { x: 278, y: 380, type: 'basic' },
+          { x: 175, y: 465, type: 'empty' }, { x: 278, y: 465, type: 'empty' }, { x: 381, y: 465, type: 'empty' },
+          { x: 215, y: 545, type: 'basic' }, { x: 341, y: 545, type: 'basic' }
+        ], this.walls);
+      }
+    },
+    // Chapter 9: 帝都 (Final Chapter)
+    {
+      id: 27, ch: 9, name: '貳拾捌 · 齒輪迷宮', bills: [3350, 8200, 16000], reward: 2480,
+      slots: [2, 4, 13, 4, 2], walls: [],
+      movers: [
+        { x: 180, y: 320, w: 105, h: 15, minX: 125, maxX: 430, speed: 200, dir: 1 },
+        { x: 370, y: 470, w: 105, h: 15, minX: 125, maxX: 430, speed: 220, dir: -1 }
+      ],
+      boss: null,
+      buildPegs() {
+        return makeNailForest([
+          { x: 155, y: 185, type: 'empty' }, { x: 238, y: 185, type: 'basic' }, { x: 318, y: 185, type: 'basic' }, { x: 401, y: 185, type: 'empty' },
+          { x: 195, y: 255, type: 'empty' }, { x: 361, y: 255, type: 'empty' },
+          { x: 145, y: 395, type: 'basic' }, { x: 278, y: 395, type: 'empty' }, { x: 411, y: 395, type: 'basic' },
+          { x: 215, y: 535, type: 'empty' }, { x: 341, y: 535, type: 'empty' }
+        ], this.walls);
+      }
+    },
+    {
+      id: 28, ch: 9, name: '貳拾玖 · 雙層天橋', bills: [3550, 8800, 17200], reward: 2800,
+      slots: [3, 4, 14, 4, 3],
+      walls: [[22, 210, 155, 300], [536, 210, 401, 300], [22, 475, 135, 565], [536, 475, 421, 565]],
+      movers: [], boss: null,
+      buildPegs() {
+        return makeNailForest([
+          { x: 215, y: 185, type: 'empty' }, { x: 278, y: 185, type: 'basic' }, { x: 341, y: 185, type: 'empty' },
+          { x: 215, y: 280, type: 'basic' }, { x: 341, y: 280, type: 'basic' },
+          { x: 165, y: 375, type: 'empty' }, { x: 278, y: 375, type: 'empty' }, { x: 391, y: 375, type: 'empty' },
+          { x: 215, y: 465, type: 'empty' }, { x: 341, y: 465, type: 'empty' },
+          { x: 278, y: 535, type: 'basic' }
+        ], this.walls);
+      }
+    },
+    {
+      id: 29, ch: 9, name: '參拾 · 帝都總裁台', bills: [3800, 9400, 18500, 28000], reward: 3500,
+      slots: [2, 5, 16, 5, 2], walls: [[22, 200, 160, 305], [536, 200, 396, 305]],
+      movers: [
+        { x: 190, y: 360, w: 96, h: 15, minX: 125, maxX: 430, speed: 210, dir: 1 },
+        { x: 365, y: 505, w: 96, h: 15, minX: 125, maxX: 430, speed: 230, dir: -1 }
+      ],
+      boss: 'tycoon',
+      buildPegs() {
+        return makeNailForest([
+          { x: 195, y: 185, type: 'empty' }, { x: 278, y: 185, type: 'basic' }, { x: 361, y: 185, type: 'empty' },
+          { x: 225, y: 270, type: 'basic' }, { x: 331, y: 270, type: 'basic' },
+          { x: 155, y: 435, type: 'empty' }, { x: 278, y: 435, type: 'empty' }, { x: 401, y: 435, type: 'empty' },
+          { x: 215, y: 565, type: 'empty' }, { x: 341, y: 565, type: 'empty' }
+        ], this.walls);
+      }
+    }
+  ];
+
+  function isChapterUnlocked(chIdx) {
+    if (chIdx <= 0) return true;
+    if (STAGES.some(s => s.ch === chIdx && save.clearedStages.includes(s.id))) return true;
+    const prevStages = STAGES.filter(s => s.ch === chIdx - 1);
+    if (!prevStages.length) return true;
+    const prevCleared = prevStages.filter(s => save.clearedStages.includes(s.id)).length;
+    const prevBossCleared = save.clearedStages.includes(prevStages[prevStages.length - 1].id);
+    return prevCleared >= 2 || prevBossCleared;
+  }
+
+  function isStageUnlocked(st) {
+    if (!isChapterUnlocked(st.ch)) return false;
+    const idxInCh = st.id % 3;
+    if (idxInCh === 0) return true;
+    return save.clearedStages.includes(st.id) || save.clearedStages.includes(st.id - 1);
+  }
+
+  const CHAPTERS = ['壹·九州', '貳·四國', '參·瀨戶', '肆·京阪', '伍·箱根', '陸·蝦夷', '柒·下町', '捌·淺草', '玖·銀座', '拾·帝都', '挑戰'];
+
+  // ---------- Daily Quests & Achievements ----------
+  function getDailyQuests() {
+    const rng = makeSeededRng('quests-' + getTodayKey());
+    const pool = [
+      { id: 'q_balls', title: '彈珠試手氣', titleJa: '試し打ち',   titleEn: 'Ball Launcher', target: 15,   key: 'ballsLaunched',  reward: 30, desc: '今日累計發射 15 顆彈珠', descJa: '本日累計 15 玉を発射する', descEn: 'Launch 15 balls today' },
+      { id: 'q_cash',  title: '日進斗金',   titleJa: '商売繁盛',   titleEn: 'Daily Earner',  target: 2500, key: 'cashEarned',     reward: 35, desc: '今日累計賺取 $2,500 營收', descJa: '本日累計 $2,500 を稼ぐ', descEn: 'Earn $2,500 cash today' },
+      { id: 'q_merge', title: '機關巧匠',   titleJa: 'からくり匠', titleEn: 'Tinkerer',      target: 4,    key: 'mergesOrSplits', reward: 30, desc: '今日升星零件或風車分流 4 次', descJa: '本日パーツ強化か分裂を 4 回行う', descEn: 'Upgrade or split 4 times today' },
+      { id: 'q_waves', title: '連破帳單',   titleJa: '請求突破',   titleEn: 'Bill Crusher',  target: 6,    key: 'wavesCleared',   reward: 40, desc: '今日累計突破 6 個波次', descJa: '本日累計 6 波をクリアする', descEn: 'Clear 6 waves today' }
+    ];
+    return pool.sort(() => rng() - 0.5).slice(0, 3);
+  }
+
+  const ACHIEVEMENTS = [
+    { id: 'ach_first',    name: '初陣完納',     nameJa: '初陣完納',     nameEn: 'First Clear',     reward: 30,  desc: '通關任意 1 個關卡', descJa: '任意の台を 1 つクリア', descEn: 'Clear any 1 stage', check: () => save.clearedStages.length >= 1 },
+    { id: 'ach_ch1',      name: '九州制霸',     nameJa: '九州制覇',     nameEn: 'Kyushu Clear',    reward: 70,  desc: '通關第壹區「九州」全部 3 關', descJa: '第一区「九州」の全3台をクリア', descEn: 'Clear all 3 stages in Kyushu', check: () => [0,1,2].every(id => save.clearedStages.includes(id)) },
+    { id: 'ach_shikoku',  name: '四國遍路',     nameJa: '四国遍路',     nameEn: 'Shikoku Clear',   reward: 110, desc: '通關第貳區「四國」全部 3 關', descJa: '第二区「四国」の全3台をクリア', descEn: 'Clear all 3 stages in Shikoku', check: () => [3,4,5].every(id => save.clearedStages.includes(id)) },
+    { id: 'ach_gion',     name: '京阪名匠',     nameJa: '京阪名匠',     nameEn: 'Kansai Clear',    reward: 160, desc: '通關第肆區「京阪」全部 3 關', descJa: '第四区「京阪」の全3台をクリア', descEn: 'Clear all 3 stages in Kansai', check: () => [9,10,11].every(id => save.clearedStages.includes(id)) },
+    { id: 'ach_alljapan', name: '全國巡業',     nameJa: '全国巡業',     nameEn: 'Japan Tour',      reward: 240, desc: '累計通關日本各地 15 個關卡', descJa: '全国各地で累計 15 台をクリア', descEn: 'Clear 15 total stages', check: () => save.clearedStages.length >= 15 },
+    { id: 'ach_tycoon',   name: '帝都總裁',     nameJa: '帝都総裁',     nameEn: 'Teito Tycoon',    reward: 450, desc: '擊破最終關卡「帝都總裁台」', descJa: '最終台「帝都総裁台」を撃破', descEn: 'Beat the final stage Teito Tycoon', check: () => save.clearedStages.includes(29) },
+    { id: 'ach_3k',       name: '千兩大盡',     nameJa: '千両大尽',     nameEn: 'High Roller',     reward: 45,  desc: '單局累計營收達 $3,000', descJa: '1プレイで累計売上 $3,000 達成', descEn: 'Reach $3,000 cash in one run', check: () => save.stats.maxCashRun >= 3000 },
+    { id: 'ach_20k',      name: '萬兩豪商',     nameJa: '万両豪商',     nameEn: 'Tycoon Cash',     reward: 110, desc: '單局累計營收達 $20,000', descJa: '1プレイで累計売上 $20,000 達成', descEn: 'Reach $20,000 cash in one run', check: () => save.stats.maxCashRun >= 20000 },
+    { id: 'ach_star3',    name: '三星名匠',     nameJa: '三ツ星名匠',   nameEn: '3-Star Crafter',  reward: 65,  desc: '在場上合成出 1 座三星零件', descJa: '盤面で★3パーツを 1 つ作成', descEn: 'Build a 3-Star part on board', check: () => save.stats.star3Built >= 1 },
+    { id: 'ach_endless8', name: '無盡八波',     nameJa: '無尽八波',     nameEn: 'Endless Wave 8',  reward: 100, desc: '無盡千本組突破第 8 波', descJa: '無尽千本組で第 8 波を突破', descEn: 'Reach Wave 8 in Endless', check: () => save.endlessBestWave >= 8 },
+    { id: 'ach_relic4',   name: '緣起滿載',     nameJa: '縁起満載',     nameEn: 'Relic Collector', reward: 80,  desc: '單局同時持有 4 個緣起物', descJa: '1プレイで縁起物を 4 個所持', descEn: 'Hold 4 relics in a single run', check: () => save.stats.maxRelicsRun >= 4 },
+    { id: 'ach_marble6',  name: '珠玉收藏家',   nameJa: '玉コレクター', nameEn: 'Marble Hoarder',  reward: 120, desc: '解鎖 6 種不同彈珠', descJa: '6 種類の玉を解放', descEn: 'Unlock 6 different marbles', check: () => save.unlockedMarbles.length >= 6 },
+    { id: 'ach_jackpot5', name: '大當連莊',     nameJa: '大当り連荘',   nameEn: 'Jackpot Streak',  reward: 75,  desc: '單局落入中央大當袋 5 次', descJa: '1プレイで中央大当り袋に 5 回入賞', descEn: 'Hit center jackpot 5 times in one run', check: () => save.stats.maxJackpotsRun >= 5 }
+  ];
+
+  // ---------- Cached Stage-Specific Showa Scenery Backboards ----------
+  const boardCache = new Map();
+  function drawDistrictScenery(c, stage, th) {
+    const cx = CHUTE_X / 2;
+    const ch = stage.ch || 0;
+    const vistaImg = VISTA_IMAGES[ch];
+    if (vistaImg && vistaImg.complete && vistaImg.naturalWidth > 0) {
+      c.save();
+      c.globalAlpha = th.darkText ? 0.16 : 0.13;
+      const drawW = CHUTE_X - 24;
+      const drawH = Math.round(drawW * 0.30);
+      c.drawImage(vistaImg, 22, 48, drawW, drawH);
+      c.restore();
+    }
+    const lineCol = th.darkText ? 'rgba(245, 228, 185, 0.13)' : 'rgba(64, 38, 22, 0.11)';
+    const fillCol = th.darkText ? 'rgba(245, 228, 185, 0.065)' : 'rgba(64, 38, 22, 0.055)';
+    const accentCol = th.darkText ? 'rgba(240, 208, 120, 0.14)' : 'rgba(168, 43, 36, 0.09)';
+
+    c.save();
+    c.strokeStyle = lineCol;
+    c.fillStyle = fillCol;
+    c.lineWidth = 2;
+
+    if (ch === 0) {
+      // Chapter 1 (下町夕暮): Mt. Fuji horizon + wooden shitamachi rooftops + utility pole
+      c.beginPath();
+      c.moveTo(22, 650); c.lineTo(135, 520); c.lineTo(220, 445); c.lineTo(335, 445); c.lineTo(420, 520); c.lineTo(CHUTE_X, 650);
+      c.closePath(); c.fill(); c.stroke();
+      // Snow cap
+      c.beginPath();
+      c.moveTo(205, 460); c.lineTo(235, 474); c.lineTo(265, 462); c.lineTo(295, 474); c.lineTo(350, 460);
+      c.stroke();
+      // Shitamachi gables
+      c.fillRect(42, 610, 74, 70);
+      c.beginPath(); c.moveTo(32, 610); c.lineTo(79, 578); c.lineTo(126, 610); c.closePath(); c.fill(); c.stroke();
+      c.fillRect(415, 618, 86, 62);
+      c.beginPath(); c.moveTo(405, 618); c.lineTo(458, 584); c.lineTo(511, 618); c.closePath(); c.fill(); c.stroke();
+      // Stage-specific motif
+      if (stage.id === 1) {
+        c.beginPath(); c.arc(cx, 620, 125, Math.PI, 0); c.stroke();
+      } else if (stage.id === 2) {
+        for (let a = 0; a < 12; a++) {
+          const ang = (a / 12) * Math.PI * 2;
+          c.beginPath(); c.moveTo(cx + Math.cos(ang) * 28, 220 + Math.sin(ang) * 28);
+          c.lineTo(cx + Math.cos(ang) * 76, 220 + Math.sin(ang) * 76); c.stroke();
+        }
+      } else if (stage.id === 3) {
+        c.strokeStyle = accentCol;
+        c.strokeRect(cx - 58, 360, 116, 80);
+      }
+    } else if (ch === 1) {
+      // Chapter 2 (淺草夜祭): Five-Story Pagoda silhouette + Kaminarimon lantern + festival bunting
+      const px = 92;
+      for (let tier = 0; tier < 5; tier++) {
+        const w = 78 - tier * 11;
+        const y = 620 - tier * 38;
+        c.fillRect(px - w * 0.35, y - 28, w * 0.7, 28);
+        c.beginPath();
+        c.moveTo(px - w * 0.65, y - 24); c.lineTo(px + w * 0.65, y - 24);
+        c.lineTo(px + w * 0.45, y - 34); c.lineTo(px - w * 0.45, y - 34);
+        c.closePath(); c.fill(); c.stroke();
+      }
+      c.beginPath(); c.moveTo(px, 434); c.lineTo(px, 405); c.stroke();
+      // Giant Kaminarimon lantern on right
+      c.fillStyle = accentCol;
+      c.beginPath(); c.ellipse(455, 560, 34, 46, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillRect(435, 510, 40, 10); c.fillRect(435, 600, 40, 10);
+      // Festival bunting arc
+      c.beginPath(); c.moveTo(22, 115); c.quadraticCurveTo(cx, 175, CHUTE_X, 115); c.stroke();
+    } else if (ch === 2) {
+      // Chapter 3 (銀座霓虹): Ginza Wako Clock Tower + Art-Deco geometric fan-arches
+      c.fillRect(cx - 46, 480, 92, 200);
+      c.strokeRect(cx - 46, 480, 92, 200);
+      c.fillRect(cx - 26, 425, 52, 55);
+      c.strokeRect(cx - 26, 425, 52, 55);
+      c.beginPath(); c.arc(cx, 452, 16, 0, Math.PI * 2); c.stroke();
+      c.beginPath(); c.moveTo(cx, 452); c.lineTo(cx, 440); c.moveTo(cx, 452); c.lineTo(cx + 10, 452); c.stroke();
+      // Art-Deco geometric arches
+      for (let r = 110; r <= 230; r += 40) {
+        c.beginPath(); c.arc(cx, 660, r, Math.PI * 1.12, Math.PI * 1.88); c.stroke();
+      }
+      c.strokeStyle = accentCol;
+      c.beginPath(); c.moveTo(22, 210); c.lineTo(130, 140); c.moveTo(CHUTE_X, 210); c.lineTo(CHUTE_X - 108, 140); c.stroke();
+    } else if (ch === 3) {
+      // Chapter 4 (箱根湯本): Hayakawa arch bridge + Lake Ashi Torii + mountain ridges
+      c.beginPath(); c.moveTo(22, 620); c.lineTo(145, 510); c.lineTo(278, 565); c.lineTo(415, 495); c.lineTo(CHUTE_X, 620); c.closePath(); c.fill(); c.stroke();
+      c.beginPath(); c.arc(cx, 585, 130, Math.PI, 0); c.stroke();
+      c.fillStyle = accentCol;
+      c.fillRect(cx - 52, 470, 104, 10);
+      c.fillRect(cx - 34, 480, 10, 62);
+      c.fillRect(cx + 24, 480, 10, 62);
+    } else if (ch === 4) {
+      // Chapter 5 (祇園花街): Kamogawa wooden bridge + Yasaka Pagoda + hanging lanterns
+      c.beginPath(); c.moveTo(22, 610); c.quadraticCurveTo(cx, 565, CHUTE_X, 610); c.stroke();
+      c.beginPath(); c.moveTo(22, 624); c.quadraticCurveTo(cx, 579, CHUTE_X, 624); c.stroke();
+      for (let bx = 70; bx < CHUTE_X; bx += 75) {
+        c.fillRect(bx - 5, 595, 10, 60);
+      }
+      const gx = 435;
+      for (let tier = 0; tier < 4; tier++) {
+        const w = 66 - tier * 10;
+        const y = 550 - tier * 34;
+        c.fillRect(gx - w * 0.35, y - 22, w * 0.7, 22);
+        c.beginPath(); c.moveTo(gx - w * 0.6, y - 20); c.lineTo(gx + w * 0.6, y - 20); c.lineTo(gx, y - 34); c.closePath(); c.fill(); c.stroke();
+      }
+    } else if (ch === 5) {
+      // Chapter 6 (浪速大阪): Ebisubashi canal arch + Osaka Castle keep
+      c.beginPath(); c.arc(cx, 620, 145, Math.PI, 0); c.stroke();
+      c.fillRect(cx - 48, 490, 96, 95);
+      c.fillRect(cx - 32, 450, 64, 40);
+      c.beginPath(); c.moveTo(cx - 44, 450); c.lineTo(cx, 415); c.lineTo(cx + 44, 450); c.closePath(); c.fill(); c.stroke();
+    } else if (ch === 6) {
+      // Chapter 7 (瀨戶內海): Floating Itsukushima Torii + waves
+      c.fillStyle = accentCol;
+      c.fillRect(cx - 68, 465, 136, 12);
+      c.fillRect(cx - 44, 477, 14, 88);
+      c.fillRect(cx + 30, 477, 14, 88);
+      for (let wy = 575; wy <= 635; wy += 24) {
+        c.beginPath(); c.moveTo(40, wy); c.quadraticCurveTo(cx, wy - 14, CHUTE_X - 20, wy); c.stroke();
+      }
+    } else if (ch === 7) {
+      // Chapter 8 (九州): Sakurajima volcano silhouette + harbor quay
+      c.beginPath(); c.moveTo(22, 635); c.lineTo(180, 505); c.lineTo(240, 490); c.lineTo(310, 515); c.lineTo(CHUTE_X, 635); c.closePath(); c.fill(); c.stroke();
+      c.beginPath(); c.arc(240, 460, 26, Math.PI, 0); c.stroke();
+    } else if (ch === 8) {
+      // Chapter 9 (蝦夷北海道): Otaru brick warehouses + snow-capped mountains
+      c.fillRect(48, 540, 110, 100); c.strokeRect(48, 540, 110, 100);
+      c.fillRect(390, 550, 110, 90); c.strokeRect(390, 550, 110, 90);
+      c.beginPath(); c.moveTo(160, 580); c.lineTo(cx, 455); c.lineTo(390, 580); c.stroke();
+    } else {
+      // Chapter 10 (帝都金庫): Imperial brick dome + riveted vault frame + grand dial
+      c.beginPath(); c.arc(cx, 540, 155, Math.PI, 0); c.stroke();
+      c.fillRect(cx - 155, 540, 310, 140);
+      c.strokeRect(cx - 155, 540, 310, 140);
+      c.strokeStyle = accentCol;
+      c.beginPath(); c.arc(cx, 340, 128, 0, Math.PI * 2); c.stroke();
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        c.beginPath(); c.moveTo(cx + Math.cos(a) * 112, 340 + Math.sin(a) * 112);
+        c.lineTo(cx + Math.cos(a) * 128, 340 + Math.sin(a) * 128); c.stroke();
+      }
+    }
+
+    // District watermark seal in bottom-left playfield
+    const seals = ['九州', '四國', '瀨戶', '京阪', '箱根', '蝦夷', '下町', '淺草', '銀座', '帝都'];
+    c.fillStyle = accentCol;
+    c.font = '900 22px "Shippori Mincho B1", "Noto Serif TC", serif';
+    c.textAlign = 'left';
+    c.fillText(seals[ch] || '昭和', 36, 650);
+    c.restore();
+  }
+
+  function tracePlayfieldArch(c) {
+    c.beginPath();
+    c.moveTo(21, H - 21);
+    c.lineTo(21, 155);
+    c.arc(155, 155, 134, Math.PI, Math.PI * 1.5);
+    c.lineTo(W - 155, 21);
+    c.arc(W - 155, 155, 134, -Math.PI * 0.5, 0);
+    c.lineTo(W - 21, H - 21);
+    c.closePath();
+  }
+
+  function getStageBackboardCanvas(stage, th) {
+    const key = `${stage.id}_${th.id}`;
+    if (boardCache.has(key)) return boardCache.get(key);
+    const off = document.createElement('canvas');
+    off.width = W;
+    off.height = H;
+    const c = off.getContext('2d');
+    c.clearRect(0, 0, W, H);
+
+    // Clip all interior board art cleanly inside the curved top arch
+    c.save();
+    tracePlayfieldArch(c);
+    c.clip();
+
+    const g = c.createRadialGradient(CHUTE_X / 2, H * 0.42, 40, CHUTE_X / 2, H * 0.48, H * 0.72);
+    g.addColorStop(0, th.board);
+    g.addColorStop(1, th.boardDark);
+    c.fillStyle = g;
+    c.fillRect(0, 0, W, H);
+
+    // Wood/paper grain
+    c.strokeStyle = 'rgba(36, 25, 18, 0.035)';
+    c.lineWidth = 2;
+    for (let x = 0; x < W; x += 9) {
+      c.beginPath(); c.moveTo(x, 0); c.lineTo(x + Math.sin(x * 0.07) * 5, H); c.stroke();
+    }
+
+    // Sunburst centered in main playfield
+    const cx = CHUTE_X / 2;
+    const cy = H * 0.46;
+    c.save();
+    c.translate(cx, cy);
+    c.fillStyle = th.ray;
+    for (let i = 0; i < 16; i++) {
+      const a1 = (i / 16) * Math.PI * 2;
+      const a2 = ((i + 0.45) / 16) * Math.PI * 2;
+      c.beginPath(); c.moveTo(0, 0);
+      c.lineTo(Math.cos(a1) * 520, Math.sin(a1) * 520);
+      c.lineTo(Math.cos(a2) * 520, Math.sin(a2) * 520);
+      c.closePath(); c.fill();
+    }
+    c.strokeStyle = th.ray;
+    c.lineWidth = 4;
+    c.beginPath(); c.arc(0, 0, 82, 0, Math.PI * 2); c.stroke();
+    c.lineWidth = 2;
+    c.beginPath(); c.arc(0, 0, 68, 0, Math.PI * 2); c.stroke();
+    c.fillStyle = th.ray;
+    c.font = '900 40px "Noto Serif TC", serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText('招福', 0, 2);
+    c.restore();
+
+    // District & Stage-Specific Scenery
+    drawDistrictScenery(c, stage, th);
+
+    // Seigaiha corner waves
+    [[34, 34], [W - 34, 34]].forEach(([sx, sy]) => {
+      c.save();
+      c.strokeStyle = th.ray;
+      c.lineWidth = 2;
+      for (let r = 24; r <= 96; r += 18) {
+        c.beginPath(); c.arc(sx, sy, r, 0, Math.PI * 2); c.stroke();
+      }
+      c.restore();
+    });
+
+    // Shooter lane dark backing
+    c.fillStyle = 'rgba(22, 14, 10, 0.16)';
+    c.fillRect(CHUTE_X, 140, W - CHUTE_X - 20, H - 160);
+    c.restore();
+
+    // Crisp Outer Lacquer Rim + Inner Brass Arch Rim
+    c.strokeStyle = '#160d08';
+    c.lineWidth = 7;
+    tracePlayfieldArch(c);
+    c.stroke();
+
+    c.strokeStyle = '#c9973b';
+    c.lineWidth = 3.5;
+    tracePlayfieldArch(c);
+    c.stroke();
+
+    boardCache.set(key, off);
+    return off;
+  }
+
+  // ---------- Illustrators ----------
+  function drawIngot() {
+    const c = ingotIcon.getContext('2d');
+    c.clearRect(0, 0, 32, 22);
+    c.fillStyle = '#c9973b';
+    c.strokeStyle = INK;
+    c.lineWidth = 2;
+    c.beginPath(); c.moveTo(5, 4); c.lineTo(27, 4); c.lineTo(30, 18); c.lineTo(2, 18); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#f5dc8c';
+    c.fillRect(8, 7, 16, 7);
+  }
+
+  function drawRelicSeal(c, relic, x, y, r) {
+    c.save();
+    c.translate(x, y);
+    c.fillStyle = '#a82b24';
+    c.strokeStyle = INK;
+    c.lineWidth = 2;
+    c.beginPath();
+    c.roundRect(-r, -r, r * 2, r * 2, 4);
+    c.fill(); c.stroke();
+    c.strokeStyle = '#f5dc8c';
+    c.lineWidth = 1.4;
+    c.strokeRect(-r + 3, -r + 3, r * 2 - 6, r * 2 - 6);
+    c.fillStyle = '#fff8ea';
+    c.font = `900 ${Math.round(r * 1.1)}px "Noto Serif TC", serif`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(relic.glyph, 0, 1);
+    c.restore();
+  }
+
+  function drawMarbleShowa(c, m, x, y, r, hasRecycle = false) {
+    c.save();
+    c.translate(x, y);
+    if (hasRecycle) {
+      c.strokeStyle = '#1c5e48';
+      c.lineWidth = 3;
+      c.beginPath(); c.arc(0, 0, r + 4, 0, Math.PI * 2); c.stroke();
+    }
+    c.fillStyle = m.baseCol;
+    c.strokeStyle = INK;
+    c.lineWidth = Math.max(2, r * 0.18);
+    c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill();
+
+    c.fillStyle = m.hiCol;
+    c.beginPath(); c.arc(-r * 0.2, -r * 0.2, r * 0.56, 0, Math.PI * 2); c.fill();
+
+    if (m.id === 'brass') {
+      c.fillStyle = '#361c0f';
+      c.fillRect(-r * 0.24, -r * 0.24, r * 0.48, r * 0.48);
+      c.strokeRect(-r * 0.24, -r * 0.24, r * 0.48, r * 0.48);
+    } else if (m.id === 'koban') {
+      c.strokeStyle = INK; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(-r * 0.36, 0); c.lineTo(r * 0.36, 0); c.moveTo(0, -r * 0.36); c.lineTo(0, r * 0.36); c.stroke();
+    } else if (m.id === 'taichi') {
+      c.fillStyle = '#f3e6cb';
+      c.beginPath(); c.arc(0, 0, r * 0.88, -Math.PI / 2, Math.PI / 2); c.fill();
+    } else if (m.id === 'jade' || m.id === 'sakura') {
+      c.fillStyle = m.id === 'jade' ? '#113b2d' : '#78223a';
+      c.beginPath(); c.arc(0, 0, r * 0.32, 0, Math.PI * 2); c.fill();
+    } else if (m.id === 'lucky7') {
+      c.fillStyle = '#a82b24';
+      c.font = `900 ${Math.round(r * 0.9)}px "Noto Serif TC", serif`;
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('七', 0, 1);
+    } else if (m.id === 'shogun') {
+      c.strokeStyle = '#c9973b'; c.lineWidth = 1.8;
+      c.beginPath(); c.arc(0, 0, r * 0.46, 0, Math.PI * 2); c.stroke();
+    }
+
+    c.strokeStyle = INK;
+    c.lineWidth = Math.max(2, r * 0.18);
+    c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.stroke();
+
+    c.fillStyle = '#ffffff';
+    c.beginPath(); c.arc(-r * 0.36, -r * 0.36, Math.max(1.8, r * 0.16), 0, Math.PI * 2); c.fill();
+    c.restore();
+  }
+
+  function drawShowaPeg(c, type, x, y, r, th, hits = 0, spin = 0, pulse = false, level = 1) {
+    c.save();
+    c.translate(x, y);
+
+    if (type === 'pin') {
+      c.fillStyle = 'rgba(22, 14, 10, 0.28)';
+      c.beginPath(); c.arc(1.5, 2.5, r, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#d4a23c';
+      c.strokeStyle = INK;
+      c.lineWidth = 1.6;
+      c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#fff5cf';
+      c.beginPath(); c.arc(-1.5, -1.5, 1.6, 0, Math.PI * 2); c.fill();
+      c.restore();
+      return;
+    }
+
+    if (type === 'empty') {
+      if (pulse) {
+        c.fillStyle = 'rgba(240, 208, 120, 0.32)';
+        c.beginPath(); c.arc(0, 0, r * 0.9, 0, Math.PI * 2); c.fill();
+      }
+      c.fillStyle = '#4a3121';
+      c.beginPath(); c.arc(0, 0, 6.2, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#c9973b';
+      c.lineWidth = 2;
+      c.stroke();
+      c.restore();
+      return;
+    }
+
+    if (level >= 2) {
+      c.strokeStyle = level >= 3 ? '#a82b24' : '#f5dc8c';
+      c.lineWidth = level >= 3 ? 3 : 2;
+      c.beginPath(); c.arc(0, 0, r + 4.5, 0, Math.PI * 2); c.stroke();
+    }
+
+    c.fillStyle = 'rgba(22, 14, 10, 0.35)';
+    c.beginPath(); c.arc(2.5, 4.5, r * 0.95, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#8c621d';
+    c.beginPath(); c.arc(0, 0, r * 0.96, 0, Math.PI * 2); c.fill();
+
+    if (type === 'basic') {
+      c.fillStyle = th.pegBasic;
+      c.strokeStyle = INK;
+      c.lineWidth = 2.2;
+      c.beginPath(); c.arc(0, 0, r * 0.76, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#fff3cf';
+      c.beginPath(); c.arc(-r * 0.22, -r * 0.22, r * 0.22, 0, Math.PI * 2); c.fill();
+    } else if (type === 'gold') {
+      c.fillStyle = '#e0b13a';
+      c.strokeStyle = INK;
+      c.lineWidth = 2.4;
+      c.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+        const px = Math.cos(a) * r * 1.05;
+        const py = Math.sin(a) * r * 1.05;
+        if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+      }
+      c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#a82b24';
+      c.fillRect(-r * 0.32, -r * 0.32, r * 0.64, r * 0.64);
+      c.strokeRect(-r * 0.32, -r * 0.32, r * 0.64, r * 0.64);
+    } else if (type === 'split') {
+      c.rotate(spin);
+      for (let i = 0; i < 6; i++) {
+        c.save();
+        c.rotate((i / 6) * Math.PI * 2);
+        c.fillStyle = i % 2 === 0 ? '#a82b24' : '#f3e6cb';
+        c.strokeStyle = INK;
+        c.lineWidth = 1.8;
+        c.beginPath();
+        c.moveTo(0, 0); c.lineTo(r * 0.45, -r * 0.95); c.lineTo(r * 0.95, -r * 0.25);
+        c.closePath(); c.fill(); c.stroke();
+        c.restore();
+      }
+      c.fillStyle = '#f0d078';
+      c.strokeStyle = INK;
+      c.lineWidth = 2;
+      c.beginPath(); c.arc(0, 0, r * 0.32, 0, Math.PI * 2); c.fill(); c.stroke();
+    } else if (type === 'mult') {
+      c.fillStyle = '#a82b24';
+      c.strokeStyle = INK;
+      c.lineWidth = 2.4;
+      c.beginPath(); c.arc(0, 0, r * 1.12, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#f5ebd4';
+      c.beginPath(); c.arc(0, 0, r * 0.74, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#d4a23c';
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        c.beginPath(); c.arc(Math.cos(a) * r * 0.92, Math.sin(a) * r * 0.92, 1.8, 0, Math.PI * 2); c.fill();
+      }
+      c.fillStyle = '#a82b24';
+      c.beginPath(); c.arc(0, 0, r * 0.28, 0, Math.PI * 2); c.fill();
+    } else if (type === 'piggy') {
+      c.fillStyle = '#b8332a';
+      c.strokeStyle = INK;
+      c.lineWidth = 2.4;
+      c.beginPath(); c.arc(0, 0, r * 1.02, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#f3e6cb';
+      c.beginPath(); c.ellipse(0, -r * 0.16, r * 0.62, r * 0.36, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      for (let d = -1; d <= 1; d++) {
+        c.fillStyle = (d + 1) < hits ? '#fde047' : '#2b1b12';
+        c.beginPath(); c.arc(d * r * 0.4, r * 0.44, 2.5, 0, Math.PI * 2); c.fill();
+      }
+    } else if (type === 'magnet') {
+      c.strokeStyle = INK;
+      c.lineWidth = 2.2;
+      c.fillStyle = '#a82b24';
+      c.beginPath(); c.arc(0, 0, r * 0.98, Math.PI, 0); c.lineTo(r * 0.55, 0); c.arc(0, 0, r * 0.55, 0, Math.PI, true); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#255c8a';
+      c.fillRect(-r * 0.98, 0, r * 0.43, r * 0.52); c.strokeRect(-r * 0.98, 0, r * 0.43, r * 0.52);
+      c.fillRect(r * 0.55, 0, r * 0.43, r * 0.52); c.strokeRect(r * 0.55, 0, r * 0.43, r * 0.52);
+    } else if (type === 'recycle') {
+      c.fillStyle = '#1c5e48';
+      c.strokeStyle = INK;
+      c.lineWidth = 2.2;
+      c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.strokeStyle = '#f5dc8c';
+      c.lineWidth = 2.4;
+      c.beginPath(); c.arc(0, 0, r * 0.52, 0.3, Math.PI * 1.7); c.stroke();
+    } else if (type === 'gong') {
+      c.fillStyle = '#e8b948';
+      c.strokeStyle = INK;
+      c.lineWidth = 2.4;
+      c.beginPath(); c.arc(0, 0, r * 1.08, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#b87f21';
+      c.beginPath(); c.arc(0, 0, r * 0.45, 0, Math.PI * 2); c.fill(); c.stroke();
+      for (let d = 0; d < 4; d++) {
+        const a = (d / 4) * Math.PI * 2 - Math.PI / 4;
+        c.fillStyle = d < hits ? '#a82b24' : '#361c0f';
+        c.beginPath(); c.arc(Math.cos(a) * r * 0.78, Math.sin(a) * r * 0.78, 2.2, 0, Math.PI * 2); c.fill();
+      }
+    } else if (type === 'abacus') {
+      c.fillStyle = '#5c3419';
+      c.strokeStyle = INK;
+      c.lineWidth = 2.2;
+      c.fillRect(-r * 0.95, -r * 0.75, r * 1.9, r * 1.5);
+      c.strokeRect(-r * 0.95, -r * 0.75, r * 1.9, r * 1.5);
+      c.strokeStyle = '#f0d078'; c.lineWidth = 1.6;
+      c.beginPath(); c.moveTo(-r * 0.8, -r * 0.25); c.lineTo(r * 0.8, -r * 0.25); c.moveTo(-r * 0.8, r * 0.25); c.lineTo(r * 0.8, r * 0.25); c.stroke();
+      c.fillStyle = '#f5dc8c';
+      [-0.45, 0.25].forEach(bx => {
+        c.beginPath(); c.arc(bx * r, -r * 0.25, 2.6, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(-bx * r, r * 0.25, 2.6, 0, Math.PI * 2); c.fill();
+      });
+    } else if (type === 'fan') {
+      c.fillStyle = '#a82b24';
+      c.strokeStyle = INK;
+      c.lineWidth = 2.2;
+      c.beginPath(); c.arc(0, r * 0.2, r * 1.05, Math.PI * 1.15, Math.PI * 1.85); c.lineTo(0, r * 0.65); c.closePath(); c.fill(); c.stroke();
+      c.strokeStyle = '#f5dc8c'; c.lineWidth = 1.4;
+      [-0.35, 0, 0.35].forEach(ang => {
+        c.beginPath(); c.moveTo(0, r * 0.55); c.lineTo(Math.sin(ang) * r * 0.9, -Math.cos(ang) * r * 0.7); c.stroke();
+      });
+    } else if (type === 'lantern') {
+      c.fillStyle = '#c8342b';
+      c.strokeStyle = INK;
+      c.lineWidth = 2.2;
+      c.beginPath(); c.ellipse(0, 0, r * 0.78, r * 0.98, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#241912';
+      c.fillRect(-r * 0.45, -r * 1.02, r * 0.9, r * 0.24);
+      c.fillRect(-r * 0.45, r * 0.78, r * 0.9, r * 0.24);
+      c.fillStyle = '#fde047';
+      c.beginPath(); c.arc(0, 0, r * 0.28, 0, Math.PI * 2); c.fill();
+    }
+
+    // Star pips on upgraded parts (★2 / ★3)
+    if (level >= 2) {
+      for (let s = 0; s < level; s++) {
+        const sx = (s - (level - 1) / 2) * 7;
+        c.fillStyle = '#fde047';
+        c.strokeStyle = INK;
+        c.lineWidth = 1;
+        c.beginPath(); c.arc(sx, -r - 3, 2.5, 0, Math.PI * 2); c.fill(); c.stroke();
+      }
+    }
+
+    c.restore();
+  }
+
+  function drawVinylRecord(c, rec, x, y, r) {
+    c.save();
+    c.translate(x, y);
+    c.fillStyle = '#1d1916';
+    c.strokeStyle = INK;
+    c.lineWidth = 2;
+    c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.strokeStyle = 'rgba(240, 208, 120, 0.22)';
+    c.lineWidth = 1;
+    [0.82, 0.68, 0.54].forEach(k => {
+      c.beginPath(); c.arc(0, 0, r * k, 0, Math.PI * 2); c.stroke();
+    });
+    c.fillStyle = rec.labelCol;
+    c.beginPath(); c.arc(0, 0, r * 0.42, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = rec.ringCol;
+    c.lineWidth = 1.4;
+    c.stroke();
+    c.fillStyle = '#f3e6cb';
+    c.beginPath(); c.arc(0, 0, 2.6, 0, Math.PI * 2); c.fill();
+    c.restore();
+  }
+
+  function drawHubBackdrop(chIdx, tab) {
+    if (!hubBackdropCv) return;
+    const c = hubBackdropCv.getContext('2d');
+    const cw = hubBackdropCv.width;
+    const ch = hubBackdropCv.height;
+    c.clearRect(0, 0, cw, ch);
+
+    const effectiveCh = tab === 'stages' ? chIdx : -1;
+    // Ambient tinted washi wash
+    const grad = c.createLinearGradient(0, 0, 0, ch);
+    if (effectiveCh === 0) {
+      grad.addColorStop(0, 'rgba(255, 214, 150, 0.22)');
+      grad.addColorStop(0.55, 'rgba(243, 230, 203, 0.04)');
+      grad.addColorStop(1, 'rgba(214, 114, 58, 0.22)');
+    } else if (effectiveCh === 1) {
+      grad.addColorStop(0, 'rgba(184, 51, 42, 0.14)');
+      grad.addColorStop(0.55, 'rgba(243, 230, 203, 0.03)');
+      grad.addColorStop(1, 'rgba(92, 26, 36, 0.20)');
+    } else if (effectiveCh === 2) {
+      grad.addColorStop(0, 'rgba(38, 122, 98, 0.14)');
+      grad.addColorStop(0.55, 'rgba(243, 230, 203, 0.03)');
+      grad.addColorStop(1, 'rgba(24, 78, 66, 0.19)');
+    } else if (effectiveCh === 3) {
+      grad.addColorStop(0, 'rgba(138, 48, 92, 0.14)');
+      grad.addColorStop(0.55, 'rgba(243, 230, 203, 0.03)');
+      grad.addColorStop(1, 'rgba(92, 32, 66, 0.19)');
+    } else if (effectiveCh === 4) {
+      grad.addColorStop(0, 'rgba(43, 102, 62, 0.14)');
+      grad.addColorStop(0.55, 'rgba(243, 230, 203, 0.03)');
+      grad.addColorStop(1, 'rgba(28, 66, 40, 0.20)');
+    } else if (effectiveCh === 5) {
+      grad.addColorStop(0, 'rgba(130, 96, 48, 0.16)');
+      grad.addColorStop(0.55, 'rgba(243, 230, 203, 0.04)');
+      grad.addColorStop(1, 'rgba(58, 42, 28, 0.22)');
+    } else if (effectiveCh === 6) {
+      grad.addColorStop(0, 'rgba(201, 151, 59, 0.18)');
+      grad.addColorStop(0.55, 'rgba(243, 230, 203, 0.04)');
+      grad.addColorStop(1, 'rgba(168, 43, 36, 0.18)');
+    } else {
+      grad.addColorStop(0, 'rgba(201, 151, 59, 0.08)');
+      grad.addColorStop(1, 'rgba(110, 63, 36, 0.10)');
+    }
+    c.fillStyle = grad;
+    c.fillRect(0, 0, cw, ch);
+
+    // Subtle vintage Showa seigaiha / grid watermark
+    c.strokeStyle = 'rgba(74, 49, 33, 0.05)';
+    c.lineWidth = 1;
+    for (let y = ch - 90; y <= ch + 20; y += 22) {
+      for (let x = (y % 44 === 0 ? 0 : 22); x <= cw + 24; x += 44) {
+        c.beginPath(); c.arc(x, y, 18, Math.PI, 0); c.stroke();
+      }
+    }
+
+    // Bottom regional silhouette peeking behind Hub lower area
+    c.save();
+    c.fillStyle = effectiveCh === 2 ? 'rgba(20, 66, 54, 0.11)'
+      : effectiveCh === 1 ? 'rgba(122, 28, 28, 0.11)'
+      : effectiveCh === 3 ? 'rgba(48, 34, 22, 0.12)'
+      : 'rgba(110, 63, 36, 0.10)';
+    if (effectiveCh === 0) {
+      // Mt. Fuji + Shitamachi tiled roofs
+      c.beginPath();
+      c.moveTo(40, ch); c.lineTo(155, ch - 82); c.lineTo(195, ch - 82); c.lineTo(310, ch);
+      c.closePath(); c.fill();
+      c.fillRect(0, ch - 34, 96, 34);
+      c.fillRect(cw - 110, ch - 42, 110, 42);
+    } else if (effectiveCh === 1) {
+      // Pagoda & Kaminarimon gate
+      for (let t = 0; t < 4; t++) {
+        const w = 86 - t * 14;
+        c.fillRect(cw * 0.5 - w / 2, ch - 30 - t * 18, w, 14);
+      }
+      c.fillRect(cw * 0.5 - 3, ch - 108, 6, 22);
+    } else if (effectiveCh === 2) {
+      // Ginza Clocktower & deco skyline
+      c.fillRect(22, ch - 65, 58, 65);
+      c.fillRect(cw * 0.5 - 36, ch - 92, 72, 92);
+      c.beginPath(); c.arc(cw * 0.5, ch - 66, 14, 0, Math.PI * 2); c.fill();
+      c.fillRect(cw - 88, ch - 72, 64, 72);
+    } else if (effectiveCh === 3) {
+      // Imperial bank dome & gears
+      c.beginPath(); c.arc(cw * 0.5, ch - 46, 56, Math.PI, 0); c.fill();
+      c.fillRect(40, ch - 46, cw - 80, 46);
+    } else if (effectiveCh === 4) {
+      // Torii gates
+      c.fillRect(cw * 0.5 - 64, ch - 76, 128, 12);
+      c.fillRect(cw * 0.5 - 48, ch - 76, 12, 76);
+      c.fillRect(cw * 0.5 + 36, ch - 76, 12, 76);
+    }
+    c.restore();
+  }
+
+  function drawChapterVista(cv, chIdx) {
+    const c = cv.getContext('2d');
+    const cw = cv.width;
+    const ch = cv.height;
+    c.clearRect(0, 0, cw, ch);
+
+    if (chIdx === 0) {
+      // Ch 0: Shitamachi Sunset Alley + Mt. Fuji + Dagashiya roofs
+      const sky = c.createLinearGradient(0, 0, 0, ch);
+      sky.addColorStop(0, '#c85a32');
+      sky.addColorStop(0.55, '#e8964a');
+      sky.addColorStop(1, '#f4cf86');
+      c.fillStyle = sky; c.fillRect(0, 0, cw, ch);
+      // Crimson sunset disc
+      c.fillStyle = '#a82b24';
+      c.beginPath(); c.arc(cw * 0.66, 36, 18, 0, Math.PI * 2); c.fill();
+      // Mt. Fuji silhouette + snow cap
+      c.fillStyle = '#4a3121';
+      c.beginPath(); c.moveTo(118, ch); c.lineTo(188, 20); c.lineTo(212, 20); c.lineTo(282, ch); c.closePath(); c.fill();
+      c.fillStyle = '#fbf4e4';
+      c.beginPath(); c.moveTo(188, 20); c.lineTo(212, 20); c.lineTo(226, 33); c.lineTo(210, 30); c.lineTo(200, 35); c.lineTo(189, 30); c.lineTo(174, 33); c.closePath(); c.fill();
+      // Wooden dagashiya tiled roofs left & right
+      c.fillStyle = '#2b1b12';
+      c.beginPath(); c.moveTo(0, 44); c.lineTo(116, 44); c.lineTo(132, 58); c.lineTo(0, 58); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(cw, 40); c.lineTo(cw - 120, 40); c.lineTo(cw - 134, 55); c.lineTo(cw, 55); c.closePath(); c.fill();
+      c.fillStyle = '#3d2416';
+      c.fillRect(0, 58, 124, 18); c.fillRect(cw - 126, 55, 126, 21);
+      // Warm lit shoji windows
+      c.fillStyle = '#f5dc8c';
+      [18, 42, 66, cw - 38, cw - 66, cw - 94].forEach(wx => c.fillRect(wx, 61, 14, 10));
+      // Utility pole & sagging telegraph wires
+      c.strokeStyle = '#241912'; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(96, 8); c.lineTo(96, ch); c.moveTo(86, 15); c.lineTo(106, 15); c.stroke();
+      c.lineWidth = 1;
+      c.beginPath(); c.moveTo(0, 18); c.quadraticCurveTo(48, 26, 96, 15); c.quadraticCurveTo(230, 30, cw, 14); c.stroke();
+      // Flying dusk birds
+      c.lineWidth = 1.4;
+      [[295, 22], [312, 16], [326, 25]].forEach(([bx, by]) => {
+        c.beginPath(); c.moveTo(bx - 5, by); c.quadraticCurveTo(bx - 2, by - 3, bx, by); c.quadraticCurveTo(bx + 2, by - 3, bx + 5, by); c.stroke();
+      });
+    } else if (chIdx === 1) {
+      // Ch 1: Asakusa Lantern Festival + Five-Story Pagoda + Sumida Fireworks
+      const sky = c.createLinearGradient(0, 0, 0, ch);
+      sky.addColorStop(0, '#1f1629');
+      sky.addColorStop(0.58, '#662328');
+      sky.addColorStop(1, '#b8422b');
+      c.fillStyle = sky; c.fillRect(0, 0, cw, ch);
+      // Golden fireworks bursts
+      [[86, 24, 15], [306, 20, 13]].forEach(([fx, fy, fr]) => {
+        c.strokeStyle = '#f5dc8c'; c.lineWidth = 1.2;
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * Math.PI * 2;
+          c.beginPath(); c.moveTo(fx + Math.cos(a) * 4, fy + Math.sin(a) * 4);
+          c.lineTo(fx + Math.cos(a) * fr, fy + Math.sin(a) * fr); c.stroke();
+        }
+      });
+      // Five-Story Pagoda silhouette on left-center
+      c.fillStyle = '#24140e';
+      for (let t = 0; t < 5; t++) {
+        const w = 52 - t * 7;
+        const y = 58 - t * 10;
+        c.beginPath(); c.moveTo(155 - w / 2 - 4, y + 6); c.lineTo(155, y); c.lineTo(155 + w / 2 + 4, y + 6); c.closePath(); c.fill();
+        c.fillRect(155 - w * 0.35, y + 6, w * 0.7, 4);
+      }
+      c.fillRect(154, 8, 2, 12);
+      // Kaminarimon Giant Lantern center-right
+      c.fillStyle = '#3b1e14';
+      c.fillRect(225, 36, 68, 40);
+      c.fillStyle = '#d93829';
+      c.beginPath(); c.ellipse(259, 54, 13, 16, 0, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#241912'; c.lineWidth = 1.5; c.stroke();
+      c.fillStyle = '#241912'; c.fillRect(251, 37, 16, 4); c.fillRect(251, 68, 16, 4);
+      // Garland of glowing chochin lanterns across top
+      c.strokeStyle = '#241912'; c.lineWidth = 1.2;
+      c.beginPath(); c.moveTo(0, 12); c.quadraticCurveTo(cw * 0.5, 28, cw, 12); c.stroke();
+      for (let x = 28; x <= cw - 28; x += 38) {
+        const y = 12 + Math.sin((x / cw) * Math.PI) * 9;
+        c.fillStyle = x % 76 === 28 ? '#e64b35' : '#f5dc8c';
+        c.beginPath(); c.ellipse(x, y + 6, 5.5, 7, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      }
+    } else if (chIdx === 2) {
+      // Ch 2: Ginza Modern Nocturne + Clocktower + Streetcar + Willow
+      const sky = c.createLinearGradient(0, 0, 0, ch);
+      sky.addColorStop(0, '#0f2d28');
+      sky.addColorStop(0.6, '#1c4d41');
+      sky.addColorStop(1, '#2b6a58');
+      c.fillStyle = sky; c.fillRect(0, 0, cw, ch);
+      // Moon
+      c.fillStyle = '#f5dc8c';
+      c.beginPath(); c.arc(68, 22, 11, 0, Math.PI * 2); c.fill();
+      // Ginza Clocktower
+      c.fillStyle = '#2a221c';
+      c.fillRect(166, 22, 54, 54);
+      c.fillStyle = '#3d3026';
+      c.fillRect(178, 10, 30, 14);
+      c.fillStyle = '#fbf4e4';
+      c.beginPath(); c.arc(193, 22, 8, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#241912'; c.lineWidth = 1.3; c.stroke();
+      // Retro neon vertical signs
+      c.fillStyle = '#a82b24'; c.fillRect(242, 16, 16, 40);
+      c.fillStyle = '#c9973b'; c.fillRect(264, 24, 15, 34);
+      c.strokeStyle = '#f5dc8c'; c.lineWidth = 1;
+      c.strokeRect(242, 16, 16, 40); c.strokeRect(264, 24, 15, 34);
+      // Streetcar at bottom
+      c.fillStyle = '#f3e6cb'; c.fillRect(88, 52, 64, 18);
+      c.fillStyle = '#a82b24'; c.fillRect(88, 62, 64, 8);
+      c.fillStyle = '#241912';
+      [96, 108, 120, 132, 144].forEach(wx => c.fillRect(wx, 55, 7, 5));
+      // Swaying willow branches on right
+      c.strokeStyle = '#89c4a8'; c.lineWidth = 1.4;
+      for (let i = 0; i < 6; i++) {
+        c.beginPath(); c.moveTo(318 + i * 10, 6); c.quadraticCurveTo(312 + i * 10, 32, 322 + i * 10, 56); c.stroke();
+      }
+    } else if (chIdx === 3) {
+      // Ch 3: Teito Imperial Mint Vault + Searchlights + Brick Dome + Gears
+      const sky = c.createLinearGradient(0, 0, 0, ch);
+      sky.addColorStop(0, '#1f1814');
+      sky.addColorStop(0.55, '#3b2b20');
+      sky.addColorStop(1, '#5c412c');
+      c.fillStyle = sky; c.fillRect(0, 0, cw, ch);
+      // Sweeping brass searchlights
+      c.fillStyle = 'rgba(240, 208, 120, 0.14)';
+      c.beginPath(); c.moveTo(192, 60); c.lineTo(80, 0); c.lineTo(135, 0); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(192, 60); c.lineTo(255, 0); c.lineTo(310, 0); c.closePath(); c.fill();
+      // Interlocking clockwork gears in corners
+      [[42, 42, 22], [cw - 44, 40, 24]].forEach(([gx, gy, gr]) => {
+        c.strokeStyle = '#c9973b'; c.lineWidth = 2;
+        c.beginPath(); c.arc(gx, gy, gr * 0.72, 0, Math.PI * 2); c.stroke();
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          c.beginPath(); c.moveTo(gx + Math.cos(a) * gr * 0.72, gy + Math.sin(a) * gr * 0.72);
+          c.lineTo(gx + Math.cos(a) * gr, gy + Math.sin(a) * gr); c.stroke();
+        }
+      });
+      // Imperial Bank Dome & Brick Wings
+      c.fillStyle = '#7a3328';
+      c.fillRect(108, 42, 168, 34);
+      c.fillStyle = '#3b2a20';
+      c.beginPath(); c.arc(192, 42, 34, Math.PI, 0); c.fill();
+      c.strokeStyle = '#f0d078'; c.lineWidth = 1.5; c.stroke();
+      // Viaduct arches
+      c.fillStyle = '#241912';
+      for (let ax = 122; ax <= 248; ax += 28) {
+        c.beginPath(); c.arc(ax, 76, 9, Math.PI, 0); c.fill();
+      }
+    } else {
+      // Ch 4: Thousand-Torii Challenge Hall
+      const sky = c.createLinearGradient(0, 0, 0, ch);
+      sky.addColorStop(0, '#361614');
+      sky.addColorStop(0.55, '#7a251d');
+      sky.addColorStop(1, '#c45b2c');
+      c.fillStyle = sky; c.fillRect(0, 0, cw, ch);
+      // Perspective Torii corridor
+      [0.34, 0.52, 0.75, 1.0].forEach(s => {
+        const tw = 90 * s;
+        const th = 56 * s;
+        const y = 66 - th;
+        c.fillStyle = '#b8332a';
+        c.strokeStyle = '#241912'; c.lineWidth = 1.5;
+        c.fillRect(cw * 0.5 - tw * 0.55, y, tw * 1.1, 6 * s);
+        c.fillRect(cw * 0.5 - tw * 0.36, y + 6 * s, 6 * s, th - 6 * s);
+        c.fillRect(cw * 0.5 + tw * 0.36 - 6 * s, y + 6 * s, 6 * s, th - 6 * s);
+      });
+      // Auspicious golden clouds
+      c.fillStyle = 'rgba(245, 220, 140, 0.7)';
+      c.fillRect(24, 18, 56, 6); c.fillRect(36, 26, 44, 5);
+      c.fillRect(cw - 82, 16, 56, 6); c.fillRect(cw - 76, 24, 42, 5);
+    }
+
+    // Subtle vintage halftone border inside vista
+    c.strokeStyle = 'rgba(240, 208, 120, 0.35)';
+    c.lineWidth = 1;
+    c.strokeRect(2, 2, cw - 4, ch - 4);
+  }
+
+  function drawStageMiniSchematic(cv, st, th) {
+    const c = cv.getContext('2d');
+    const cw = cv.width;
+    const ch = cv.height;
+
+    const vistaImg = st.id === 9 && VISTA_OSAKA_IMG.complete && VISTA_OSAKA_IMG.naturalWidth > 0 ? VISTA_OSAKA_IMG : VISTA_IMAGES[st.ch];
+    if (vistaImg && vistaImg.complete && vistaImg.naturalWidth > 0) {
+      const iw = vistaImg.naturalWidth;
+      const ih = vistaImg.naturalHeight;
+      const sliceW = Math.min(iw, Math.round(ih * (cw / ch)));
+      const pan = ((st.id % 3) / 2) * Math.max(0, iw - sliceW);
+      c.drawImage(vistaImg, pan, 0, sliceW, ih, 0, 0, cw, ch);
+    } else {
+      c.fillStyle = th.board;
+      c.fillRect(0, 0, cw, ch);
+    }
+
+    // Soft cream veil so board schematic stays crisp over Shin-hanga art
+    c.fillStyle = 'rgba(246, 236, 214, 0.50)';
+    c.fillRect(0, 0, cw, ch);
+
+    const sx = cw / CHUTE_X;
+    const sy = ch / H;
+    c.strokeStyle = th.rail;
+    c.lineWidth = 2;
+    st.walls.forEach(([x1, y1, x2, y2]) => {
+      c.beginPath(); c.moveTo(x1 * sx, y1 * sy); c.lineTo(x2 * sx, y2 * sy); c.stroke();
+    });
+    c.fillStyle = '#a82b24';
+    st.movers.forEach(mv => {
+      c.fillRect((mv.x - mv.w / 2) * sx, (mv.y - mv.h / 2) * sy, mv.w * sx, Math.max(3, mv.h * sy));
+    });
+    st.buildPegs().forEach(p => {
+      c.fillStyle = p.type === 'pin' ? '#8c621d' : p.type === 'basic' ? th.pegBasic : 'rgba(36, 25, 18, 0.34)';
+      c.beginPath(); c.arc(p.x * sx, p.y * sy, p.type === 'pin' ? 1.1 : 2.2, 0, Math.PI * 2); c.fill();
+    });
+  }
+
+  function renderDrums(container, value, minDigits = 4) {
+    const str = String(Math.max(0, Math.round(value))).padStart(minDigits, '0');
+    container.innerHTML = '';
+    for (const ch of str) {
+      const span = document.createElement('span');
+      span.className = 'drum-digit';
+      span.textContent = ch;
+      container.appendChild(span);
+    }
+  }
+
+  // ---------- Hub Logic ----------
+  let activeTab = 'stages';
+  let hubStageView = 'map'; // 'map' | 'region' | 'challenge'
+  let activeChapter = 0;
+
+  let mapBackdropCache = null;
+  function getMapBackdropCanvas(W_M, H_M) {
+    if (mapBackdropCache) return mapBackdropCache;
+    const off = document.createElement('canvas');
+    off.width = W_M; off.height = H_M;
+    const g = off.getContext('2d');
+
+    // 1. Deep Showa Ukiyo-e Bokashi Prussian-Indigo Sea
+    const sea = g.createRadialGradient(W_M * 0.44, H_M * 0.46, 55, W_M * 0.5, H_M * 0.5, W_M * 0.76);
+    sea.addColorStop(0, '#274d5c');
+    sea.addColorStop(0.55, '#193541');
+    sea.addColorStop(1, '#0e1f27');
+    g.fillStyle = sea;
+    g.fillRect(0, 0, W_M, H_M);
+
+    // 2. Warm Coastal Bathymetry Halos along the Japanese Archipelago
+    [
+      [120, 625, 130], [250, 520, 145], [375, 435, 130],
+      [525, 375, 155], [610, 250, 125], [670, 135, 155]
+    ].forEach(([hx, hy, hr]) => {
+      const halo = g.createRadialGradient(hx, hy, 12, hx, hy, hr);
+      halo.addColorStop(0, 'rgba(218, 192, 132, 0.22)');
+      halo.addColorStop(1, 'rgba(218, 192, 132, 0)');
+      g.fillStyle = halo;
+      g.beginPath(); g.arc(hx, hy, hr, 0, Math.PI * 2); g.fill();
+    });
+
+    // 3. Tactile Washi Fiber Grain (deterministic pseudo-noise)
+    const img = g.getImageData(0, 0, W_M, H_M);
+    const d = img.data;
+    let seed = 1958;
+    for (let i = 0; i < d.length; i += 4) {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      const n = ((seed >>> 24) & 15) - 7;
+      d[i] = Math.max(0, Math.min(255, d[i] + n));
+      d[i + 1] = Math.max(0, Math.min(255, d[i + 1] + n));
+      d[i + 2] = Math.max(0, Math.min(255, d[i + 2] + n));
+    }
+    g.putImageData(img, 0, 0);
+
+    // 4. Tiled Seigaiha Wave Engravings + Brass Rhumb Lines
+    g.strokeStyle = 'rgba(232, 214, 174, 0.065)';
+    g.lineWidth = 1.2;
+    for (let y = 40; y < H_M; y += 58) {
+      const offsetX = ((y / 58) % 2) * 38;
+      for (let x = offsetX; x < W_M + 40; x += 76) {
+        for (let r = 10; r <= 24; r += 7) {
+          g.beginPath(); g.arc(x, y, r, Math.PI, 0); g.stroke();
+        }
+      }
+    }
+    g.strokeStyle = 'rgba(209, 164, 78, 0.13)';
+    g.lineWidth = 1;
+    [[-0.1, 0.25], [0.22, 0.55], [0.5, 0.85], [0.78, 1.15]].forEach(([a]) => {
+      g.beginPath();
+      g.moveTo(72, 74);
+      g.lineTo(72 + Math.cos(a) * 950, 74 + Math.sin(a) * 950);
+      g.stroke();
+    });
+
+    // 5. Traditional Golden Suyari-Gasumi (すやり霞) Cloud Bands
+    const drawCloud = (cx, cy, w) => {
+      g.fillStyle = 'rgba(218, 184, 112, 0.16)';
+      g.strokeStyle = 'rgba(218, 184, 112, 0.35)';
+      g.lineWidth = 1.2;
+      g.beginPath();
+      g.roundRect(cx, cy, w, 14, 7);
+      g.roundRect(cx + 22, cy + 12, w * 0.68, 11, 5.5);
+      g.fill(); g.stroke();
+    };
+    drawCloud(36, 768, 168);
+    drawCloud(610, 26, 176);
+
+    // 6. Double Brass & Lacquer Map Frame
+    g.strokeStyle = '#160d08';
+    g.lineWidth = 6;
+    g.strokeRect(3, 3, W_M - 6, H_M - 6);
+    g.strokeStyle = '#c9973b';
+    g.lineWidth = 2;
+    g.strokeRect(11, 11, W_M - 22, H_M - 22);
+    g.strokeStyle = 'rgba(240, 208, 120, 0.38)';
+    g.lineWidth = 1;
+    g.strokeRect(16, 16, W_M - 32, H_M - 32);
+
+    mapBackdropCache = off;
+    return off;
+  }
+
+  function drawShowaJapanMap(cv, unlockedCount = 1) {
+    const c = cv.getContext('2d');
+    const W_M = cv.width;   // 820
+    const H_M = cv.height;  // 860
+    c.clearRect(0, 0, W_M, H_M);
+    c.drawImage(getMapBackdropCanvas(W_M, H_M), 0, 0);
+
+    // Top-Left Cartographic Title Cartouche + 8-Point Brass Compass Rose
+    c.save();
+    c.translate(72, 74);
+    c.fillStyle = 'rgba(20, 12, 8, 0.45)';
+    c.beginPath(); c.arc(0, 2, 33, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#fbf3df';
+    c.strokeStyle = '#c9973b';
+    c.lineWidth = 2.5;
+    c.beginPath(); c.arc(0, 0, 30, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.strokeStyle = '#3a2618';
+    c.lineWidth = 1.4;
+    c.beginPath(); c.arc(0, 0, 23, 0, Math.PI * 2); c.stroke();
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 - Math.PI / 2;
+      c.fillStyle = i % 2 === 0 ? (i === 0 ? '#a82b24' : '#241912') : '#c9973b';
+      c.beginPath();
+      c.moveTo(Math.cos(a) * 26, Math.sin(a) * 26);
+      c.lineTo(Math.cos(a + 0.32) * 7, Math.sin(a + 0.32) * 7);
+      c.lineTo(0, 0);
+      c.lineTo(Math.cos(a - 0.32) * 7, Math.sin(a - 0.32) * 7);
+      c.closePath(); c.fill();
+    }
+    c.restore();
+
+    c.textAlign = 'left';
+    c.font = canvasFont(900, 25);
+    c.strokeStyle = '#120a05';
+    c.lineWidth = 5;
+    c.strokeText(L('大日本遊技番付圖', '大日本遊技番付図', 'JAPAN PINBALL MAP'), 118, 66);
+    c.fillStyle = '#fbf3df';
+    c.fillText(L('大日本遊技番付圖', '大日本遊技番付図', 'JAPAN PINBALL MAP'), 118, 66);
+
+    c.strokeStyle = 'rgba(209, 164, 78, 0.72)';
+    c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(118, 75); c.lineTo(346, 75); c.stroke();
+
+    c.font = canvasFont(700, 14);
+    c.strokeStyle = '#120a05';
+    c.lineWidth = 3.5;
+    const subTitle = L(`全 ${STAGES.length} 關 · 已開拓 ${unlockedCount}/10 區`, `全 ${STAGES.length} 盤・開拓 ${unlockedCount}/10 区`, `${unlockedCount}/10 Regions Open`);
+    c.strokeText(subTitle, 118, 95);
+    c.fillStyle = '#f0d078';
+    c.fillText(subTitle, 118, 95);
+
+    // Classic Round Brass Tokyo-Teito Magnifying Lens + Deep Edo Bay + Curved Sumida River
+    const mx = 606; const my = 668; const mr = 156;
+    c.save();
+    c.strokeStyle = 'rgba(240, 208, 120, 0.62)';
+    c.lineWidth = 2.2;
+    c.setLineDash([7, 5]);
+    c.beginPath(); c.moveTo(558, 390); c.lineTo(mx - mr * 0.72, my - mr * 0.64); c.stroke();
+    c.beginPath(); c.moveTo(576, 392); c.lineTo(mx + mr * 0.72, my - mr * 0.64); c.stroke();
+    c.setLineDash([]);
+
+    c.fillStyle = 'rgba(8, 12, 16, 0.55)';
+    c.beginPath(); c.arc(mx, my + 7, mr + 5, 0, Math.PI * 2); c.fill();
+    const bay = c.createRadialGradient(mx, my, 20, mx, my, mr);
+    bay.addColorStop(0, '#1e3c47');
+    bay.addColorStop(1, '#0f2027');
+    c.fillStyle = bay;
+    c.strokeStyle = '#180f09';
+    c.lineWidth = 6;
+    c.beginPath(); c.arc(mx, my, mr, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.strokeStyle = '#c9973b';
+    c.lineWidth = 3;
+    c.beginPath(); c.arc(mx, my, mr - 6, 0, Math.PI * 2); c.stroke();
+
+    // S-curved Sumida River, cross-canal & 3 miniature vermilion Edo bridges inside the circular lens
+    c.save();
+    c.beginPath(); c.arc(mx, my, mr - 9, 0, Math.PI * 2); c.clip();
+    c.strokeStyle = '#c9973b';
+    c.lineWidth = 17;
+    c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(604, 514);
+    c.bezierCurveTo(620, 585, 586, 690, 600, 822);
+    c.stroke();
+    c.strokeStyle = '#2a5f6e';
+    c.lineWidth = 12;
+    c.beginPath();
+    c.moveTo(604, 514);
+    c.bezierCurveTo(620, 585, 586, 690, 600, 822);
+    c.stroke();
+
+    c.strokeStyle = '#245261';
+    c.lineWidth = 8;
+    c.beginPath();
+    c.moveTo(452, 654);
+    c.quadraticCurveTo(598, 636, 760, 662);
+    c.stroke();
+
+    [[609, 578], [600, 656], [597, 742]].forEach(([bx, by]) => {
+      c.fillStyle = '#a82b24';
+      c.strokeStyle = '#f5dc8c';
+      c.lineWidth = 1;
+      c.fillRect(bx - 13, by - 3, 26, 6);
+      c.strokeRect(bx - 13, by - 3, 26, 6);
+    });
+    c.restore();
+
+    // Unboxed Gold Calligraphy Title above Circular Lens
+    c.font = canvasFont(900, 13.5);
+    c.textAlign = 'center';
+    c.strokeStyle = '#140b06';
+    c.lineWidth = 4;
+    const lensTitle = L('關東・帝都決戰圈', '関東・帝都決戦圏', 'TOKYO & TEITO LENS');
+    c.strokeText(lensTitle, mx, my - mr - 8);
+    c.fillStyle = '#f5dc8c';
+    c.fillText(lensTitle, mx, my - mr - 8);
+    c.restore();
+  }
+
+  function buildShowaJapanMapSvg(onSelect, onLocked, onHover, onVenture) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'japan-map-svg');
+    svg.setAttribute('viewBox', '0 0 820 860');
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+
+    const TERRITORIES = [
+      {
+        ch: 0, lx: 120, ly: 624, bbox: [38, 508, 152, 238],
+        shortZh: '九州', shortJa: '九州', shortEn: 'Kyushu',
+        numZh: '壹', numJa: '一', numEn: '1',
+        paths: [
+          'M 96,518 L 136,512 L 166,528 L 174,562 L 164,598 L 182,638 L 168,694 L 146,740 L 128,722 L 124,690 L 114,724 L 96,736 L 88,698 L 106,668 L 76,650 L 62,610 L 72,580 L 54,562 L 74,536 Z',
+          'M 42,576 L 56,570 L 58,594 L 44,598 Z'
+        ]
+      },
+      {
+        ch: 1, lx: 270, ly: 542, bbox: [172, 474, 182, 122],
+        shortZh: '四國', shortJa: '四国', shortEn: 'Shikoku',
+        numZh: '貳', numJa: '二', numEn: '2',
+        paths: ['M 188,530 L 216,506 L 252,494 L 272,478 L 298,494 L 336,496 L 348,524 L 328,554 L 316,582 L 296,562 L 266,562 L 244,590 L 222,576 L 194,558 L 176,544 Z']
+      },
+      {
+        ch: 2, lx: 202, ly: 434, bbox: [98, 382, 212, 110],
+        shortZh: '瀨戶', shortJa: '瀬戸', shortEn: 'Seto',
+        numZh: '參', numJa: '三', numEn: '3',
+        paths: [
+          'M 102,462 L 136,424 L 182,402 L 240,388 L 298,386 L 304,452 L 256,468 L 212,472 L 174,486 L 122,486 Z',
+          'M 284,462 L 296,456 L 302,472 L 288,476 Z'
+        ]
+      },
+      {
+        ch: 3, lx: 374, ly: 430, bbox: [300, 344, 140, 186],
+        shortZh: '京阪', shortJa: '京阪', shortEn: 'Kansai',
+        numZh: '肆', numJa: '四', numEn: '4',
+        paths: ['M 302,386 L 344,366 L 376,348 L 418,354 L 434,404 L 432,456 L 416,502 L 388,524 L 360,512 L 352,476 L 336,464 L 306,456 Z']
+      },
+      {
+        ch: 4, lx: 526, ly: 374, bbox: [420, 278, 212, 176],
+        shortZh: '箱根', shortJa: '箱根', shortEn: 'Hakone',
+        numZh: '伍', numJa: '五', numEn: '5',
+        paths: ['M 424,354 L 448,322 L 456,282 L 480,292 L 484,316 L 524,302 L 564,292 L 606,318 L 620,368 L 626,412 L 604,424 L 594,394 L 570,406 L 560,438 L 538,432 L 516,422 L 484,442 L 444,448 L 432,412 Z']
+      },
+      {
+        ch: 5, lx: 666, ly: 134, bbox: [560, 40, 224, 180],
+        shortZh: '蝦夷', shortJa: '蝦夷', shortEn: 'Ezo',
+        numZh: '陸', numJa: '六', numEn: '6',
+        paths: [
+          'M 564,172 L 578,136 L 608,108 L 628,44 L 664,58 L 716,84 L 774,98 L 764,132 L 778,158 L 744,176 L 710,174 L 680,214 L 644,188 L 604,176 L 580,192 Z'
+        ]
+      },
+      {
+        ch: 6, lx: 676, ly: 596, bbox: [600, 520, 154, 148],
+        shortZh: '下町', shortJa: '下町', shortEn: 'Alley',
+        numZh: '柒', numJa: '七', numEn: '7',
+        paths: ['M 612,525 A 144,144 0 0,1 749,654 Q 682,668 610,642 Q 624,584 612,525 Z']
+      },
+      {
+        ch: 7, lx: 534, ly: 594, bbox: [460, 520, 150, 138],
+        shortZh: '淺草', shortJa: '浅草', shortEn: 'Asakusa',
+        numZh: '捌', numJa: '八', numEn: '8',
+        paths: ['M 464,646 A 144,144 0 0,1 596,525 Q 608,582 594,638 Q 532,626 464,646 Z']
+      },
+      {
+        ch: 8, lx: 532, ly: 726, bbox: [460, 640, 144, 174],
+        shortZh: '銀座', shortJa: '銀座', shortEn: 'Ginza',
+        numZh: '玖', numJa: '九', numEn: '9',
+        paths: ['M 463,662 Q 530,642 590,654 Q 578,726 592,810 A 144,144 0 0,1 463,662 Z']
+      },
+      {
+        ch: 9, lx: 676, ly: 728, bbox: [592, 650, 160, 166],
+        shortZh: '帝都', shortJa: '帝都', shortEn: 'Teito',
+        numZh: '拾', numJa: '十', numEn: '10',
+        paths: ['M 608,658 Q 680,682 749,670 A 144,144 0 0,1 608,811 Q 594,728 608,658 Z']
+      }
+    ];
+
+    const defs = document.createElementNS(NS, 'defs');
+    TERRITORIES.forEach(t => {
+      const cp = document.createElementNS(NS, 'clipPath');
+      cp.setAttribute('id', `clipPlate${t.ch}`);
+      t.paths.forEach(d => {
+        const p = document.createElementNS(NS, 'path');
+        p.setAttribute('d', d);
+        cp.appendChild(p);
+      });
+      defs.appendChild(cp);
+    });
+    svg.appendChild(defs);
+
+    // Progression route connecting territories 0..9
+    const routePts = TERRITORIES.map(t => [t.lx, t.ly]);
+    for (let i = 0; i < routePts.length - 1; i++) {
+      const unlockedSeg = isChapterUnlocked(i + 1);
+      const ln = document.createElementNS(NS, 'line');
+      ln.setAttribute('x1', routePts[i][0]); ln.setAttribute('y1', routePts[i][1]);
+      ln.setAttribute('x2', routePts[i + 1][0]); ln.setAttribute('y2', routePts[i + 1][1]);
+      ln.setAttribute('stroke', unlockedSeg ? '#f0d078' : 'rgba(220,200,160,0.28)');
+      ln.setAttribute('stroke-width', unlockedSeg ? '3' : '1.8');
+      ln.setAttribute('stroke-dasharray', '7 5');
+      ln.setAttribute('pointer-events', 'none');
+      svg.appendChild(ln);
+    }
+
+    let frontierCh = 0;
+    for (let ch = 0; ch < CAMPAIGN_CHAPTERS; ch++) {
+      if (isChapterUnlocked(ch)) {
+        const stList = STAGES.filter(s => s.ch === ch);
+        if (stList.some(s => !save.clearedStages.includes(s.id))) frontierCh = ch;
+      }
+    }
+
+    TERRITORIES.forEach(t => {
+      const chObj = CHAPTER_I18N[t.ch];
+      const gmObj = REGION_GIMMICKS[t.ch];
+      const chStages = STAGES.filter(s => s.ch === t.ch);
+      const clearedCount = chStages.filter(s => save.clearedStages.includes(s.id)).length;
+      const unlocked = isChapterUnlocked(t.ch);
+      const allClear = clearedCount >= chStages.length && chStages.length > 0;
+      const isFrontier = unlocked && t.ch === frontierCh;
+      const [bx, by, bw, bh] = t.bbox;
+      const combinedD = t.paths.join(' ');
+
+      const g = document.createElementNS(NS, 'g');
+      g.setAttribute('class', `svg-plate ${unlocked ? '' : 'locked-plate'} ${t.ch === 9 ? 'teito-svg' : ''}`);
+      g.setAttribute('data-ch', String(t.ch));
+
+      // 1. 3D Carved Woodblock Extrusion Base
+      t.paths.forEach(d => {
+        const sh = document.createElementNS(NS, 'path');
+        sh.setAttribute('d', d);
+        sh.setAttribute('fill', '#091217');
+        sh.setAttribute('transform', 'translate(0, 7)');
+        sh.setAttribute('opacity', '0.72');
+        g.appendChild(sh);
+
+        const woodEdge = document.createElementNS(NS, 'path');
+        woodEdge.setAttribute('d', d);
+        woodEdge.setAttribute('fill', '#4a2e1a');
+        woodEdge.setAttribute('transform', 'translate(0, 3.5)');
+        g.appendChild(woodEdge);
+      });
+
+      // 2. Clipped Shin-Hanga Artwork Inside Territory Silhouette (zero <rect>)
+      const clipG = document.createElementNS(NS, 'g');
+      clipG.setAttribute('clip-path', `url(#clipPlate${t.ch})`);
+
+      const baseFill = document.createElementNS(NS, 'path');
+      baseFill.setAttribute('d', combinedD);
+      baseFill.setAttribute('fill', '#d8c39e');
+      clipG.appendChild(baseFill);
+
+      const imgEl = document.createElementNS(NS, 'image');
+      imgEl.setAttribute('href', `./vista_ch${t.ch}.webp`);
+      imgEl.setAttribute('x', bx); imgEl.setAttribute('y', by);
+      imgEl.setAttribute('width', bw); imgEl.setAttribute('height', bh);
+      imgEl.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+      imgEl.setAttribute('class', unlocked ? 'plate-vista-img' : 'plate-vista-img locked');
+      clipG.appendChild(imgEl);
+
+      const glaze = document.createElementNS(NS, 'path');
+      glaze.setAttribute('d', combinedD);
+      glaze.setAttribute('fill', unlocked ? 'rgba(24, 14, 8, 0.14)' : 'rgba(38, 28, 18, 0.44)');
+      glaze.setAttribute('pointer-events', 'none');
+      clipG.appendChild(glaze);
+      g.appendChild(clipG);
+
+      // Lake Biwa inland water feature on Kansai (ch 3)
+      if (t.ch === 3) {
+        const biwa = document.createElementNS(NS, 'path');
+        biwa.setAttribute('d', 'M 384,380 L 398,376 L 402,394 L 390,402 L 382,392 Z');
+        biwa.setAttribute('fill', unlocked ? '#245261' : '#3a4b52');
+        biwa.setAttribute('stroke', '#e8c468');
+        biwa.setAttribute('stroke-width', '1.2');
+        biwa.setAttribute('pointer-events', 'none');
+        g.appendChild(biwa);
+      }
+
+      // 3. Crisp Outer Ink Stroke + Gold-Foil Coastline Trim
+      t.paths.forEach(d => {
+        const inkRim = document.createElementNS(NS, 'path');
+        inkRim.setAttribute('d', d);
+        inkRim.setAttribute('fill', 'none');
+        inkRim.setAttribute('stroke', '#1a1009');
+        inkRim.setAttribute('stroke-width', '3.2');
+        inkRim.setAttribute('stroke-linejoin', 'round');
+        g.appendChild(inkRim);
+
+        const goldRim = document.createElementNS(NS, 'path');
+        goldRim.setAttribute('d', d);
+        goldRim.setAttribute('fill', 'none');
+        goldRim.setAttribute('stroke', unlocked ? (t.ch === 9 ? '#fde047' : '#e8c468') : 'rgba(220, 200, 160, 0.42)');
+        goldRim.setAttribute('stroke-width', '1.5');
+        goldRim.setAttribute('stroke-linejoin', 'round');
+        goldRim.setAttribute('class', 'plate-coast-rim');
+        goldRim.setAttribute('pointer-events', 'none');
+        g.appendChild(goldRim);
+
+        if (isFrontier) {
+          const glow = document.createElementNS(NS, 'path');
+          glow.setAttribute('d', d);
+          glow.setAttribute('fill', 'none');
+          glow.setAttribute('stroke', '#fde047');
+          glow.setAttribute('stroke-width', '3.8');
+          glow.setAttribute('class', 'plate-frontier-glow');
+          g.appendChild(glow);
+        }
+      });
+
+      // 4. Direct Outlined Calligraphy on Landmass (zero rectangular boxes)
+      const txt = document.createElementNS(NS, 'text');
+      txt.setAttribute('x', t.lx);
+      txt.setAttribute('y', t.ly - 4);
+      txt.setAttribute('text-anchor', 'middle');
+      txt.setAttribute('class', 'plate-title');
+      txt.textContent = L(chObj.zh, chObj.ja, chObj.en);
+      g.appendChild(txt);
+
+      const mechTxt = document.createElementNS(NS, 'text');
+      mechTxt.setAttribute('x', t.lx);
+      mechTxt.setAttribute('y', t.ly + 11);
+      mechTxt.setAttribute('text-anchor', 'middle');
+      mechTxt.setAttribute('class', 'plate-mech-lbl');
+      mechTxt.textContent = L(gmObj.shortZh, gmObj.shortJa, gmObj.shortEn);
+      g.appendChild(mechTxt);
+
+      if (!unlocked) {
+        const sealBg = document.createElementNS(NS, 'circle');
+        sealBg.setAttribute('cx', t.lx); sealBg.setAttribute('cy', t.ly + 25);
+        sealBg.setAttribute('r', '8.5'); sealBg.setAttribute('fill', '#9e2820');
+        sealBg.setAttribute('stroke', '#fbf3df'); sealBg.setAttribute('stroke-width', '1.2');
+        sealBg.setAttribute('pointer-events', 'none');
+        g.appendChild(sealBg);
+
+        const lkTxt = document.createElementNS(NS, 'text');
+        lkTxt.setAttribute('x', t.lx); lkTxt.setAttribute('y', t.ly + 29);
+        lkTxt.setAttribute('text-anchor', 'middle');
+        lkTxt.setAttribute('class', 'plate-lock-lbl');
+        lkTxt.textContent = L('封', '封', 'X');
+        g.appendChild(lkTxt);
+      } else {
+        chStages.forEach((s, i) => {
+          const px = t.lx - 13 + i * 13;
+          const py = t.ly + 22;
+          const done = save.clearedStages.includes(s.id);
+          const dia = document.createElementNS(NS, 'polygon');
+          dia.setAttribute('points', `${px},${py - 4.5} ${px + 4.5},${py} ${px},${py + 4.5} ${px - 4.5},${py}`);
+          dia.setAttribute('fill', done ? (t.ch === 9 ? '#fde047' : '#1c6b50') : '#fbf4e4');
+          dia.setAttribute('stroke', '#241912');
+          dia.setAttribute('stroke-width', '1.3');
+          dia.setAttribute('pointer-events', 'none');
+          g.appendChild(dia);
+        });
+        if (allClear) {
+          const seal = document.createElementNS(NS, 'circle');
+          seal.setAttribute('cx', t.lx + 34); seal.setAttribute('cy', t.ly - 14);
+          seal.setAttribute('r', '9'); seal.setAttribute('fill', '#a82b24');
+          seal.setAttribute('stroke', '#fbf4e4'); seal.setAttribute('stroke-width', '1.4');
+          seal.setAttribute('pointer-events', 'none');
+          g.appendChild(seal);
+          const sTxt = document.createElementNS(NS, 'text');
+          sTxt.setAttribute('x', t.lx + 34); sTxt.setAttribute('y', t.ly - 10);
+          sTxt.setAttribute('text-anchor', 'middle'); sTxt.setAttribute('font-size', '10');
+          sTxt.setAttribute('font-weight', '900'); sTxt.setAttribute('fill', '#fff8ea');
+          sTxt.setAttribute('pointer-events', 'none');
+          sTxt.textContent = L('制', '済', 'OK');
+          g.appendChild(sTxt);
+        }
+      }
+
+      g.addEventListener('mouseenter', () => { if (onHover) onHover(t.ch); });
+      g.addEventListener('mouseleave', () => { if (onHover) onHover(null); });
+      g.addEventListener('click', () => {
+        if (!unlocked) onLocked(t.ch);
+        else onSelect(t.ch);
+      });
+      svg.appendChild(g);
+    });
+
+    // Clickable Tohoku Polygon Plate for 千兩倍增台 (Venture Vault)
+    if (onVenture) {
+      const vg = document.createElementNS(NS, 'g');
+      vg.setAttribute('class', 'svg-plate venture-map-plate');
+      vg.setAttribute('data-venture', '1');
+      vg.style.cursor = 'pointer';
+
+      const vd = 'M 548,294 L 564,242 L 578,202 L 614,198 L 642,222 L 648,266 L 622,318 Z';
+      const vShadow = document.createElementNS(NS, 'path');
+      vShadow.setAttribute('d', vd);
+      vShadow.setAttribute('fill', '#091217');
+      vShadow.setAttribute('transform', 'translate(0, 7)');
+      vShadow.setAttribute('opacity', '0.72');
+      vg.appendChild(vShadow);
+
+      const vWood = document.createElementNS(NS, 'path');
+      vWood.setAttribute('d', vd);
+      vWood.setAttribute('fill', '#4a2e1a');
+      vWood.setAttribute('transform', 'translate(0, 3.5)');
+      vg.appendChild(vWood);
+
+      const vFace = document.createElementNS(NS, 'path');
+      vFace.setAttribute('d', vd);
+      vFace.setAttribute('fill', '#5e1a16');
+      vFace.setAttribute('stroke', '#f5dc8c');
+      vFace.setAttribute('stroke-width', '2.2');
+      vFace.setAttribute('class', 'plate-coast-rim');
+      vg.appendChild(vFace);
+
+      const vSeal = document.createElementNS(NS, 'circle');
+      vSeal.setAttribute('cx', '602'); vSeal.setAttribute('cy', '225');
+      vSeal.setAttribute('r', '12'); vSeal.setAttribute('fill', '#a82b24');
+      vSeal.setAttribute('stroke', '#f5dc8c'); vSeal.setAttribute('stroke-width', '1.6');
+      vSeal.setAttribute('pointer-events', 'none');
+      vg.appendChild(vSeal);
+
+      const vSealTxt = document.createElementNS(NS, 'text');
+      vSealTxt.setAttribute('x', '602'); vSealTxt.setAttribute('y', '229.5');
+      vSealTxt.setAttribute('text-anchor', 'middle'); vSealTxt.setAttribute('font-size', '11');
+      vSealTxt.setAttribute('font-weight', '900'); vSealTxt.setAttribute('fill', '#fff8ea');
+      vSealTxt.setAttribute('pointer-events', 'none');
+      vSealTxt.textContent = L('倍', '倍', 'x6');
+      vg.appendChild(vSealTxt);
+
+      const vTitle = document.createElementNS(NS, 'text');
+      vTitle.setAttribute('x', '600'); vTitle.setAttribute('y', '256');
+      vTitle.setAttribute('text-anchor', 'middle');
+      vTitle.setAttribute('font-size', '13'); vTitle.setAttribute('font-weight', '900');
+      vTitle.setAttribute('fill', '#f5dc8c'); vTitle.setAttribute('stroke', '#140b06');
+      vTitle.setAttribute('stroke-width', '3'); vTitle.setAttribute('paint-order', 'stroke');
+      vTitle.setAttribute('pointer-events', 'none');
+      vTitle.textContent = L('千兩倍增', '千両倍増', 'Venture');
+      vg.appendChild(vTitle);
+
+      const vSub = document.createElementNS(NS, 'text');
+      vSub.setAttribute('x', '598'); vSub.setAttribute('y', '275');
+      vSub.setAttribute('text-anchor', 'middle');
+      vSub.setAttribute('font-size', '10.5'); vSub.setAttribute('font-weight', '800');
+      vSub.setAttribute('fill', '#fbf3df'); vSub.setAttribute('stroke', '#140b06');
+      vSub.setAttribute('stroke-width', '2.5'); vSub.setAttribute('paint-order', 'stroke');
+      vSub.setAttribute('pointer-events', 'none');
+      vSub.textContent = '1.15x~4.5x';
+      vg.appendChild(vSub);
+
+      vg.addEventListener('mouseenter', () => { if (onHover) onHover('venture'); });
+      vg.addEventListener('mouseleave', () => { if (onHover) onHover(null); });
+      vg.addEventListener('click', () => onVenture());
+      svg.appendChild(vg);
+    }
+
+    return svg;
+  }
+
+  function applyLocale() {
+    document.documentElement.dataset.lang = (save && save.settings && save.settings.lang) || 'zh-Hant';
+    const sb = document.querySelector('.strip-back');
+    if (sb) sb.textContent = L('‹ 返回大廳', '‹ ロビーへ戻る', '‹ Lobby');
+    stripMark.textContent = L('昭和遊技場', '昭和遊技場', 'SHOWA PARLOR');
+    document.querySelector('.sign-title-col h1').textContent = L('昭和遊技場', '昭和遊技場', 'SHOWA PARLOR');
+    document.querySelector('.sign-sub').textContent = 'SHOWA PARLOR';
+    document.querySelector('.ingot-nums small').textContent = L('金錠', '金塊', 'INGOTS');
+    const ingotBox = document.querySelector('.ingot-box');
+    if (ingotBox) ingotBox.title = L('持有金錠', '所持金塊', 'Ingots');
+    if (editNameBtn && editNameBtn.firstChild) {
+      editNameBtn.firstChild.textContent = L('名札：', '名札：', 'Name: ');
+      const lastTxt = editNameBtn.lastChild;
+      if (lastTxt && lastTxt.nodeType === 3) lastTxt.textContent = L(' [改]', ' [変更]', ' [Edit]');
+    }
+    const loadMid = document.querySelector('.loadout-mid');
+    if (loadMid && loadMid.childNodes.length >= 4) {
+      loadMid.childNodes[0].textContent = L('珠：', '玉：', 'Ball: ');
+      loadMid.childNodes[2].textContent = L(' · 台：', '・台：', ' · Board: ');
+    }
+    openGuideBtn.textContent = L('新手手習', '手習帳', 'Guide');
+    settingsBtn.textContent = L('設定', '設定', 'Set');
+    musicMenuBtn.textContent = L('曲目', '曲目', 'BGM');
+    const tabNames = {
+      stages: L('關卡番付', '番付', 'Stages'),
+      marbles: L('彈珠收藏', '玉蔵', 'Marbles'),
+      themes: L('機台塗裝', '盤面塗装', 'Themes'),
+      upgrades: L('齒輪改造', '歯車改造', 'Upgrades'),
+      codex: L('手帖懸賞', '手帖', 'Codex')
+    };
+    bTabs.forEach(t => { if (tabNames[t.dataset.tab]) t.textContent = tabNames[t.dataset.tab]; });
+    backToHubBtn.textContent = L('番付', '番付', 'Hub');
+    gameHelpBtn.textContent = L('手習', '手習', 'Help');
+    restartStageBtn.textContent = L('重開', '再開', 'Retry');
+    const odoCash = document.querySelector('.odo-tag:not(.bill)');
+    const odoBill = document.querySelector('.odo-tag.bill');
+    if (odoCash) odoCash.textContent = L('收', '収', 'Cash');
+    if (odoBill) odoBill.textContent = L('標', '標', 'Bill');
+    const trayLbl = document.querySelector('.tray-lbl');
+    if (trayLbl) trayLbl.textContent = L('珠匣', '玉箱', 'Balls');
+    const plungerLbl = plungerBtn ? plungerBtn.querySelector('.plunger-lbl') : null;
+    if (plungerLbl) plungerLbl.innerHTML = L('拉桿<br>發射', 'レバー<br>発射', 'LAUNCH');
+    if (plungerBtn) plungerBtn.title = L('按住蓄力，放開彈射！', '長押しで溜めて離して発射！', 'Hold to charge, release to launch!');
+
+    // Modals
+    if (nameModal) {
+      const h = nameModal.querySelector('h2');
+      const ps = nameModal.querySelectorAll('p');
+      const seal = nameModal.querySelector('.hanko-seal');
+      if (seal) seal.textContent = L('名札', '名札', 'Name');
+      if (h) h.textContent = L('昭和遊技場 · 名札登記', '昭和遊技場・名札登録', 'Showa Parlor · Player Name');
+      if (ps[0]) ps[0].textContent = L('請留下您的打珠師雅號，將刻印於番付手帖與完納證書：', '打ち師の雅号をご記入ください。番付手帖と完納証書に刻印されます：', 'Enter your player name for the ledger and clear certificates:');
+      if (ps[1]) ps[1].textContent = L('玩法：付金錠進台改釘賺錢清帳單，贏金錠升級工坊、制霸日本十國！（第壹關永久免費打錢）', '遊び方：金塊を払い盤面を改造して稼ぎ、各波の請求を突破！第1台はいつでも無料！', 'Pay ingots to enter, mod pegs, clear wave bills & conquer 10 regions! (Stage 1 Free)');
+      if (playerNameInput) playerNameInput.placeholder = L('輸入玩家名稱（最多 12 字）', '打ち師名を入力（最大12文字）', 'Player name (max 12 chars)');
+      if (saveNameBtn) saveNameBtn.textContent = L('蓋印入場', '捺印して入場', 'Confirm');
+      if (randomNameBtn) randomNameBtn.textContent = L('隨機昭和雅號', 'おまかせ雅号', 'Random');
+    }
+    if (guideModal) {
+      const h = guideModal.querySelector('h2');
+      const p = guideModal.querySelector('p');
+      if (h) h.textContent = L('打珠師入門手習帳', '打ち師入門・手習帳', 'Showa Parlor Guide');
+      if (p) p.textContent = L('三分鐘掌握釘孔改造、同款升星與大當花瓣秘訣：', '3分で覚える釘穴改造・同種強化・大当り花弁の秘訣：', 'Master peg modding, star-ups, and tulip jackpots:');
+      if (startPracticeBtn) startPracticeBtn.textContent = L('進第壹關實戰引導', '第一台で実戦ガイド', 'Practice Stage 1');
+      if (closeGuideBtn) closeGuideBtn.textContent = L('關閉手習帳', '閉じる', 'Close');
+    }
+    if (closeMusicBtn) closeMusicBtn.textContent = L('關閉', '閉じる', 'Close');
+    if (draftModal) {
+      const seal = draftModal.querySelector('.hanko-seal');
+      const h = draftModal.querySelector('h2');
+      if (seal) seal.textContent = L('突破', '突破', 'Clear');
+      if (h) h.textContent = L('波次達成 · 擇一補給', '波次突破・補給選択', 'Wave Clear · Pick 1');
+    }
+    if (modalHubBtn) modalHubBtn.textContent = L('回番付工坊', '番付へ戻る', 'Back to Hub');
+    if (modalRetryBtn) modalRetryBtn.textContent = L('再打本關', 'もう一度打つ', 'Play Again');
+    if (modalReviveAdBtn) modalReviveAdBtn.textContent = L('看廣告復活 (+2 彈珠)', '広告で復活 (+2玉)', 'Watch Ad: Revive (+2 Balls)');
+    if (modalDoubleAdBtn) modalDoubleAdBtn.textContent = L('看廣告金錠 ×2', '広告で金塊 ×2', 'Watch Ad: 2x Ingots');
+    if (turboAdTitle) turboAdTitle.textContent = L('解鎖本局 3x 極速？', '今局の 3x 極速を解放？', 'Unlock 3x Turbo Speed?');
+    if (turboAdDesc) turboAdDesc.textContent = L(
+      '觀看一段獎勵廣告即可於本局啟用 3x 極速（亦可於工坊「齒輪改造」花費 500 金錠永久解鎖）。',
+      'リワード広告を視聴すると今局 3x 極速が解放されます（工房の「歯車改造」500金塊で永久解放も可能）。',
+      'Watch a short rewarded ad to unlock 3x speed for this run (or unlock permanently in Upgrades for 500 Ingots).'
+    );
+    if (turboAdConfirmBtn) turboAdConfirmBtn.textContent = L('看廣告解鎖 3x', '広告を見て 3x 解放', 'Watch Ad for 3x');
+    if (turboAdCancelBtn) turboAdCancelBtn.textContent = L('暫不觀看 (切回 1x)', '見送る (1xへ戻る)', 'No Thanks (1x)');
+
+    settingsTitle.textContent = L('機台設定帳', '機台設定帳', 'Cabinet Settings');
+    lblLang.textContent = L('顯示語言', '表示言語', 'Language');
+    if (lblBgmVol && lblBgmVol.firstChild) lblBgmVol.firstChild.textContent = L('配樂音量 ', 'BGM音量 ', 'BGM Vol ');
+    if (lblSfxVol && lblSfxVol.firstChild) lblSfxVol.firstChild.textContent = L('音效音量 ', '効果音音量 ', 'SFX Vol ');
+    bgmVolVal.textContent = `${save.settings.bgmVol ?? 80}%`;
+    sfxVolVal.textContent = `${save.settings.sfxVol ?? 85}%`;
+    bgmVolRange.value = save.settings.bgmVol ?? 80;
+    sfxVolRange.value = save.settings.sfxVol ?? 85;
+    lblShake.textContent = L('畫面震動特效', '画面振動', 'Screen Shake');
+    shakeToggleBtn.textContent = save.settings.shake !== false ? L('開啟', 'オン', 'ON') : L('關閉', 'オフ', 'OFF');
+    openNameFromSetBtn.textContent = L('修改名札稱號', '名札変更', 'Edit Name');
+    closeSettingsBtn.textContent = L('返回', '戻る', 'Close');
+    langPills.forEach(p => p.classList.toggle('active', p.dataset.lang === (save.settings.lang || 'zh-Hant')));
+    updateAudioButtons();
+  }
+
+  function applyCabinetTheme(th) {
+    cabinetShell.style.background = `repeating-linear-gradient(92deg, rgba(255,220,170,0.03) 0px, rgba(255,220,170,0.03) 3px, transparent 3px, transparent 11px), linear-gradient(170deg, ${th.woodHi}, ${th.woodLo})`;
+  }
+
+  function getDailyConfig() {
+    const today = getTodayKey();
+    const rng = makeSeededRng('daily-' + today);
+    const stageIdx = Math.floor(rng() * STAGES.length);
+    const marbleIdx = Math.floor(rng() * MARBLES.length);
+    const relicPool = [...RELICS].sort(() => rng() - 0.5);
+    return {
+      today,
+      stage: STAGES[stageIdx],
+      marble: MARBLES[marbleIdx],
+      relics: [relicPool[0].id, relicPool[1].id]
+    };
+  }
+
+  function renderHub() {
+    ensureDailyFresh();
+    if (previewRecordId && musicModal.classList.contains('hidden')) {
+      stopRecordPreview(false);
+    }
+    if (activeTab === 'stages') {
+      document.body.dataset.chapter = hubStageView === 'region' ? String(activeChapter) : (hubStageView === 'challenge' ? '4' : '0');
+    } else {
+      delete document.body.dataset.chapter;
+    }
+    hubView.classList.remove('hidden');
+    gameView.classList.add('hidden');
+    draftModal.classList.add('hidden');
+    endModal.classList.add('hidden');
+
+    const mObj = MARBLES.find(m => m.id === save.equippedMarble) || MARBLES[0];
+    const tObj = THEMES.find(t => t.id === save.equippedTheme) || THEMES[0];
+    applyCabinetTheme(tObj);
+    updateAudioButtons();
+    applyLocale();
+    drawHubBackdrop(hubStageView === 'region' ? activeChapter : (hubStageView === 'challenge' ? 6 : 0), activeTab);
+    hubGemsEl.textContent = save.gems;
+    hubPlayerName.textContent = save.playerName || L('昭和打珠師', '昭和打ち師', 'Player');
+    hubEquippedMarble.textContent = T(mObj, 'name');
+    hubEquippedTheme.textContent = T(tObj, 'name');
+
+    bTabs.forEach(t => t.classList.toggle('active', t.dataset.tab === activeTab));
+    hubContent.innerHTML = '';
+    hubContent.classList.toggle('stages-layout', activeTab === 'stages');
+    hubContent.classList.toggle('map-layout', activeTab === 'stages' && hubStageView === 'map');
+    hubContent.classList.toggle('challenge-layout', activeTab === 'stages' && hubStageView === 'challenge');
+
+    if (activeTab === 'stages') {
+      if (hubStageView === 'map' || hubStageView === 'challenge') {
+        const bar = document.createElement('div');
+        bar.className = 'sub-filter-bar';
+        [
+          { id: 'map', label: L('大日本番付圖 (十區)', '日本番付地図 (十区)', 'Japan Map (10 Regions)') },
+          { id: 'challenge', label: L('天下御免 · 挑戰試煉', '天下御免・挑戦試練', 'Challenge Modes') }
+        ].forEach(opt => {
+          const b = document.createElement('button');
+          b.className = `sub-pill ${hubStageView === opt.id ? 'active' : ''}`;
+          b.textContent = opt.label;
+          b.addEventListener('click', () => { hubStageView = opt.id; renderHub(); });
+          bar.appendChild(b);
+        });
+        hubContent.appendChild(bar);
+      }
+
+      if (hubStageView === 'map') {
+        const unlockedChapters = [];
+        const newlyUnlocked = [];
+        for (let k = 0; k < CAMPAIGN_CHAPTERS; k++) {
+          if (isChapterUnlocked(k)) {
+            unlockedChapters.push(k);
+            if (!save.seenUnlockedChapters) save.seenUnlockedChapters = [0];
+            if (!save.seenUnlockedChapters.includes(k)) {
+              save.seenUnlockedChapters.push(k);
+              newlyUnlocked.push(k);
+            }
+          }
+        }
+        if (newlyUnlocked.length) {
+          persist();
+          sfxChinJara();
+        }
+
+        const mapCard = document.createElement('div');
+        mapCard.className = 'japan-map-card';
+        const defaultFooter = newlyUnlocked.length
+          ? L(`新板塊解禁！【${CHAPTER_I18N[newlyUnlocked[0]].zh}】現已開放進軍！`, `新板塊解禁！【${CHAPTER_I18N[newlyUnlocked[0]].ja}】開放！`, `Unlocked: ${CHAPTER_I18N[newlyUnlocked[0]].en}!`)
+          : L('點選已解禁日本板塊出陣（每區過 2 關解鎖下一區）', '開拓済みの地域板をクリック（2盤クリアで次区開放）', 'Click an open plate (clear 2 stages to unlock next)');
+
+        mapCard.innerHTML = `
+          <div class="japan-map-inner">
+            <canvas class="japan-map-cv" width="820" height="860"></canvas>
+          </div>
+          <div class="map-footer-bar">
+            <span id="mapStatusMsg">${defaultFooter}</span>
+            <strong>${L('終點：拾·帝都', '終点：十·帝都', 'Finale: 10.Teito')}</strong>
+          </div>
+        `;
+        drawShowaJapanMap(mapCard.querySelector('canvas'), unlockedChapters.length);
+        const inner = mapCard.querySelector('.japan-map-inner');
+        const statusMsgEl = mapCard.querySelector('#mapStatusMsg');
+
+        const svgMap = buildShowaJapanMapSvg(
+          ch => {
+            activeChapter = ch;
+            hubStageView = 'region';
+            sfxWoodThud();
+            renderHub();
+          },
+          ch => {
+            const prev = CHAPTER_I18N[ch - 1];
+            const cur = CHAPTER_I18N[ch];
+            sfxLockClink();
+            if (statusMsgEl && prev && cur) {
+              statusMsgEl.textContent = L(`【${cur.zh}】尚未解鎖：需先於【${prev.zh}】通關 2 關或擊破首領`, `【${cur.ja}】未開放：${prev.ja}で2盤クリアが必要`, `Locked: Clear 2 stages in ${prev.en} first`);
+            }
+          },
+          ch => {
+            if (!statusMsgEl) return;
+            if (ch === null) { statusMsgEl.textContent = defaultFooter; return; }
+            if (ch === 'venture') {
+              statusMsgEl.textContent = L(
+                `【千兩倍增台】自訂押注（目前上限 ${ventureMaxStake()} 錠）！過波倍率攀升（1.15x→1.35x→1.65x→2.05x→2.55x，最高 4.5x），見好就收或全額歸零！`,
+                `【千両倍増台】自由賭け（現在上限 ${ventureMaxStake()}）！波突破で倍率上昇（1.15x→1.35x→1.65x→2.05x→2.55x、最大 4.5x）！`,
+                `Venture Vault (Max ${ventureMaxStake()}): Multipliers climb (1.15x->1.35x->1.65x->2.05x->2.55x, cap 4.5x). Cash out or bust!`
+              );
+              return;
+            }
+            const cur = CHAPTER_I18N[ch];
+            const gm = REGION_GIMMICKS[ch];
+            if (cur && gm) {
+              statusMsgEl.textContent = `【${L(cur.zh, cur.ja, cur.en)}·${L(gm.zh, gm.ja, gm.en)}】${L(gm.descZh, gm.descJa, gm.descEn)}`;
+            }
+          },
+          () => {
+            sfxWoodThud();
+            hubStageView = 'challenge';
+            renderHub();
+            setTimeout(() => {
+              const inp = document.getElementById('ventureStakeInput');
+              if (inp) {
+                inp.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                inp.focus();
+              }
+            }, 60);
+          }
+        );
+        inner.appendChild(svgMap);
+        hubContent.appendChild(mapCard);
+      } else if (hubStageView === 'region') {
+        if (!isChapterUnlocked(activeChapter)) activeChapter = 0;
+        const chObj = CHAPTER_I18N[activeChapter] || CHAPTER_I18N[0];
+        const chClearedCount = STAGES.filter(s => s.ch === activeChapter && save.clearedStages.includes(s.id)).length;
+
+        const bar = document.createElement('div');
+        bar.className = 'sub-filter-bar region-nav-bar';
+
+        const mapBtn = document.createElement('button');
+        mapBtn.className = 'sub-pill';
+        mapBtn.textContent = L('‹ 日本全圖', '‹ 全国図', '‹ Map');
+        mapBtn.addEventListener('click', () => { hubStageView = 'map'; renderHub(); });
+
+        const prevBtn = document.createElement('button');
+        prevBtn.className = 'sub-pill';
+        prevBtn.textContent = '‹';
+        prevBtn.addEventListener('click', () => { activeChapter = (activeChapter + CAMPAIGN_CHAPTERS - 1) % CAMPAIGN_CHAPTERS; renderHub(); });
+
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'region-nav-title';
+        titleSpan.textContent = `${L(chObj.zh, chObj.ja, chObj.en)} (${chClearedCount}/3)`;
+
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'sub-pill';
+        nextBtn.textContent = '›';
+        nextBtn.addEventListener('click', () => {
+          const nextCh = (activeChapter + 1) % CAMPAIGN_CHAPTERS;
+          if (!isChapterUnlocked(nextCh)) { sfxLockClink(); hubStageView = 'map'; renderHub(); return; }
+          activeChapter = nextCh;
+          renderHub();
+        });
+
+        const trialBtn = document.createElement('button');
+        trialBtn.className = 'sub-pill';
+        trialBtn.textContent = L('挑戰', '挑戦', 'Trial');
+        trialBtn.addEventListener('click', () => { hubStageView = 'challenge'; renderHub(); });
+
+        bar.appendChild(mapBtn);
+        bar.appendChild(prevBtn);
+        bar.appendChild(titleSpan);
+        bar.appendChild(nextBtn);
+        bar.appendChild(trialBtn);
+        hubContent.appendChild(bar);
+
+        // Quick-Marble Bar + Regional Affinity Badge + Shopkeeper Loaner Marble
+        const recoIds = REGION_MARBLE_RECO[activeChapter] || ['brass', 'glass'];
+        const qmBar = document.createElement('div');
+        qmBar.className = 'quick-marble-bar';
+        const ownedMarbles = MARBLES.filter(m => save.unlockedMarbles.includes(m.id));
+        ownedMarbles.forEach(m => {
+          const isReco = recoIds.includes(m.id);
+          const isActive = !pendingLoanerMarbleId && save.equippedMarble === m.id;
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = `qm-chip ${isActive ? 'active' : ''}`;
+          chip.innerHTML = `<canvas width="18" height="18"></canvas><span>${T(m, 'name')}</span>${isReco ? `<span class="qm-reco-tag">${L('相性佳','相性◎','Best')}</span>` : ''}`;
+          drawMarbleShowa(chip.querySelector('canvas').getContext('2d'), m, 9, 9, 7);
+          chip.addEventListener('click', () => {
+            pendingLoanerMarbleId = null;
+            save.equippedMarble = m.id;
+            persist();
+            sfxWoodThud();
+            renderHub();
+          });
+          qmBar.appendChild(chip);
+        });
+        const loanCandidate = recoIds.map(id => MARBLES.find(m => m.id === id)).find(m => m && !save.unlockedMarbles.includes(m.id))
+          || MARBLES.find(m => !save.unlockedMarbles.includes(m.id));
+        if (loanCandidate) {
+          const loanOn = pendingLoanerMarbleId === loanCandidate.id;
+          const lChip = document.createElement('button');
+          lChip.type = 'button';
+          lChip.className = `qm-chip loaner ${loanOn ? 'active' : ''}`;
+          lChip.innerHTML = `<canvas width="18" height="18"></canvas><span>${L('店主借珠','貸出玉','Loan')}: ${T(loanCandidate, 'name')}</span>`;
+          drawMarbleShowa(lChip.querySelector('canvas').getContext('2d'), loanCandidate, 9, 9, 7);
+          lChip.addEventListener('click', () => {
+            pendingLoanerMarbleId = loanOn ? null : loanCandidate.id;
+            sfxChinJara();
+            renderHub();
+          });
+          qmBar.appendChild(lChip);
+        }
+        hubContent.appendChild(qmBar);
+
+        const vistaInfo = CHAPTER_VISTA_INFO[activeChapter] || CHAPTER_VISTA_INFO[0];
+        const gmInfo = REGION_GIMMICKS[activeChapter] || REGION_GIMMICKS[0];
+        const vistaBadge = L(`制霸 ${chClearedCount}/3`, `制覇 ${chClearedCount}/3`, `${chClearedCount}/3 Clear`);
+        const vistaCard = document.createElement('div');
+        vistaCard.className = 'chapter-vista-card';
+        vistaCard.innerHTML = `
+          <div class="vista-inner">
+            <img class="vista-art-img" src="./vista_ch${activeChapter}.webp" alt="" />
+            <div class="vista-caption-bar">
+              <span>${L(vistaInfo.zh, vistaInfo.ja, vistaInfo.en)} · ${L(gmInfo.zh, gmInfo.ja, gmInfo.en)}</span>
+              <small>${L(gmInfo.descZh, gmInfo.descJa, gmInfo.descEn)} · ${vistaBadge}</small>
+            </div>
+          </div>
+        `;
+        hubContent.appendChild(vistaCard);
+
+        const regionStages = STAGES.filter(st => st.ch === activeChapter);
+        const minUnlockedFee = regionStages
+          .filter(st => isStageUnlocked(st))
+          .reduce((min, st) => Math.min(min, stageEntryFee(st)), Infinity);
+        if (activeChapter > 0 && Number.isFinite(minUnlockedFee) && save.gems < minUnlockedFee) {
+          const lowBanner = document.createElement('div');
+          lowBanner.className = 'low-gems-banner';
+          lowBanner.innerHTML = `<span>${L(`金錠不足（本區最低入場費 ${minUnlockedFee} 錠）！可回第壹關免費打錢累積金錠。`, `金塊不足（最低入場料 ${minUnlockedFee}）！第一台で無料稼ぎできます。`, `Need ${minUnlockedFee} ingots! Farm free on Stage 1.`)}</span>`;
+          const grindBtn = document.createElement('button');
+          grindBtn.className = 'enamel-btn primary';
+          grindBtn.style.width = 'auto';
+          grindBtn.style.padding = '4px 10px';
+          grindBtn.textContent = L('前往第壹關免費打錢', '第一台で無料稼ぎ', 'Farm Stage 1');
+          grindBtn.addEventListener('click', () => startStage(0, 'campaign'));
+          lowBanner.appendChild(grindBtn);
+          hubContent.appendChild(lowBanner);
+        }
+
+        regionStages.forEach(st => {
+          const cleared = save.clearedStages.includes(st.id);
+          const stUnlocked = isStageUnlocked(st);
+          const best = save.bestScores[st.id] || 0;
+          const fee = stageEntryFee(st);
+          const canAfford = save.gems >= fee;
+          const repeatEst = st.id === 0 ? stage0FarmReward() : Math.round(st.reward * 0.55);
+          const card = document.createElement('div');
+          card.className = `showa-card ${st.boss ? 'boss-card full-span-card' : ''} ${stUnlocked ? '' : 'locked-card'}`;
+          card.innerHTML = `
+            <div class="showa-card-inner">
+              <div class="card-title-row">
+                <h3>${stageTitle(st)}</h3>
+                <span class="hanko-mini ${cleared ? '' : 'jade'}">${st.id === 0 ? L(`+${repeatEst}起`, `+${repeatEst}+`, `+${repeatEst}+`) : cleared ? L(`再+${repeatEst}`, `再+${repeatEst}`, `+${repeatEst}`) : (stUnlocked ? `+${st.reward}` : L('鎖','鎖','LOCK'))}</span>
+              </div>
+              <div class="card-mid">
+                <canvas class="mini-board-cv" width="64" height="82"></canvas>
+                <div class="card-info">
+                  <div class="stage-locale-tag" data-ch="${st.ch}">${stageLocale(st.id)}</div>
+                  <div>${st.boss ? `${L('首領','ボス','Boss')} ${T(BOSS_INFO[st.boss], 'tag')}` : `${L('首波','初回','Bill')} $${st.bills[0]}`}</div>
+                  ${st.boss ? `<div class="boss-rule-inline">${T(BOSS_INFO[st.boss], 'desc')}</div>` : ''}
+                  <div>${L('最高','最高','Best')} $${best} · ${st.bills.length}${L('波','波','W')} · ${fee === 0 ? L('免費入場','無料','Free') : L(`入場 ${fee}錠`, `入場 ${fee}`, `Fee ${fee}`)}</div>
+                </div>
+              </div>
+              <button class="enamel-btn ${st.boss ? 'primary' : ''}" ${stUnlocked && canAfford ? '' : 'disabled'}>${
+                !stUnlocked
+                  ? L('需先破前關','前盤未クリア','Locked')
+                  : !canAfford
+                    ? L(`金錠不足 (需${fee}錠)`, `金塊不足 (${fee})`, `Need ${fee}`)
+                    : fee === 0
+                      ? L('免費進台 (打錢推薦)', '無料プレイ (稼ぎ向け)', 'Free Play')
+                      : L(`進台打珠 (入場 ${fee}錠)`, `プレイ (入場 ${fee})`, `Play (${fee})`)
+              }</button>
+            </div>
+          `;
+          drawStageMiniSchematic(card.querySelector('canvas'), st, tObj);
+          const btn = card.querySelector('button');
+          if (stUnlocked && canAfford) btn.addEventListener('click', () => startStage(st.id, 'campaign'));
+          hubContent.appendChild(card);
+        });
+      } else {
+        // Challenge Modes: Daily & Endless
+        const vistaInfo = CHAPTER_VISTA_INFO[CAMPAIGN_CHAPTERS] || CHAPTER_VISTA_INFO[0];
+        const vistaCard = document.createElement('div');
+        vistaCard.className = 'chapter-vista-card';
+        vistaCard.innerHTML = `
+          <div class="vista-inner">
+            <img class="vista-art-img" src="./vista_challenge.webp" alt="" />
+            <div class="vista-caption-bar">
+              <span>${L(vistaInfo.zh, vistaInfo.ja, vistaInfo.en)}</span>
+              <small>${L(vistaInfo.subZh, vistaInfo.subJa, vistaInfo.subEn)} · ${L('天下御免', '天下御免', 'Challenge')}</small>
+            </div>
+          </div>
+        `;
+        hubContent.appendChild(vistaCard);
+        const dc = getDailyConfig();
+        const dailyDone = save.dailyClearedDate === dc.today;
+        const dailyBest = save.dailyBest[dc.today] || 0;
+        const dCard = document.createElement('div');
+        dCard.className = 'showa-card full-span-card boss-card';
+        dCard.innerHTML = `
+          <div class="showa-card-inner">
+            <div class="card-title-row">
+              <h3>${L('每日番付','本日の番付','Daily Challenge')} · ${dc.today}</h3>
+              <span class="hanko-mini ${dailyDone ? '' : 'jade'}">${dailyDone ? L('濟','済','OK') : L('+90錠','+90','+90')}</span>
+            </div>
+            <div class="card-info">
+              ${L('試打彈珠','使用玉','Marble')}：<strong>${T(dc.marble, 'name')}</strong> ｜ ${L('盤面','盤面','Board')}：${stageTitle(dc.stage)}<br>
+              ${L('贈送緣起物','縁起物','Relics')}：${dc.relics.map(id => T(RELICS.find(r => r.id === id), 'name')).join('、')} ｜ ${L('今日最高','本日最高','Best')} $${dailyBest}
+            </div>
+            <button class="enamel-btn primary">${dailyDone ? L('再戰今日番付','再挑戦','Play Again') : L('挑戰今日番付 (+90 金錠)','本日の番付に挑む (+90)','Play Daily (+90)')}</button>
+          </div>
+        `;
+        dCard.querySelector('button').addEventListener('click', () => startStage(dc.stage.id, 'daily'));
+        hubContent.appendChild(dCard);
+
+        const eFee = endlessEntryFee();
+        const eCan = save.gems >= eFee;
+        const eCard = document.createElement('div');
+        eCard.className = 'showa-card full-span-card';
+        eCard.innerHTML = `
+          <div class="showa-card-inner">
+            <div class="card-title-row">
+              <h3>${L('無盡千本組 · 試煉台','無尽千本組・試練台','Endless Trial')}</h3>
+              <span class="hanko-mini jade">${L(`最高 ${save.endlessBestWave} 波`, `最高 ${save.endlessBestWave} 波`, `Best W${save.endlessBestWave}`)}</span>
+            </div>
+            <div class="card-info">
+              ${L('無限波次挑戰！每 3 波更換盤面並加贈緣起物，每 4 波觸發首領詞綴。','無限ウェーブ！3波ごとに盤面変更＆縁起物獲得、4波ごとにボス規則発動。','Infinite waves! New board & relic every 3 waves, Boss rule every 4 waves.')}<br>
+              ${L(`入場 ${eFee} 錠 ｜ 結算每波 +20 金錠 ｜ 歷史最高營收 $${save.endlessBestCash}`, `入場 ${eFee} 金塊 ｜ 1波 +20 金塊 ｜ 最高売上 $${save.endlessBestCash}`, `Fee ${eFee} | +20 ingots/wave | Best Cash $${save.endlessBestCash}`)}
+            </div>
+            <button class="enamel-btn" ${eCan ? '' : 'disabled'}>${eCan ? L(`進入無盡挑戰 (入場 ${eFee}錠)`, `無尽に挑む (入場 ${eFee})`, `Enter Endless (${eFee})`) : L(`金錠不足 (需${eFee}錠)`, `金塊不足 (${eFee})`, `Need ${eFee}`)}</button>
+          </div>
+        `;
+        if (eCan) eCard.querySelector('button').addEventListener('click', () => startStage(0, 'endless'));
+        hubContent.appendChild(eCard);
+        // Venture Vault (Multiplier Risk/Reward Mode)
+        const vMin = 20;
+        const vMax = ventureMaxStake();
+        const vCap = Math.min(save.gems, vMax);
+        const vDef = Math.min(vCap, Math.max(vMin, Math.floor(vCap * 0.5)));
+        const vCard = document.createElement('div');
+        vCard.className = 'showa-card full-span-card boss-card';
+        vCard.innerHTML = `
+          <div class="showa-card-inner">
+            <div class="card-title-row">
+              <h3>${L('千兩倍增台 · 高倍率試煉','千両倍増台・高倍率試練','Venture Vault · Multiplier Run')}</h3>
+              <span class="hanko-mini jade">${L(`上限 ${vMax} 錠 · 最高 x${save.ventureBestMult || 0}`, `上限 ${vMax}・最高 x${save.ventureBestMult || 0}`, `Cap ${vMax} · Best x${save.ventureBestMult || 0}`)}</span>
+            </div>
+            <div class="card-info">
+              ${L(`押注金錠（隨開拓區數解鎖上限，目前 ${vMax} 錠）！過波倍率攀升（1.15x→1.35x→1.65x→2.05x→2.55x，封頂 4.5x），隨時見好就收；破產歸零！`,
+                  `金塊を賭けて挑戦（現在上限 ${vMax}）！1波突破ごとに倍率上昇（1.15x→1.35x→1.65x→2.05x→2.55x、上限4.5x）！破産で没収！`,
+                  `Stake ingots (Cap ${vMax}, grows per region)! Multipliers rise (1.15x->1.35x->1.65x->2.05x->2.55x, cap 4.5x). Cash out or bust!`)}
+              <div class="venture-row">
+                <input id="ventureStakeInput" class="venture-input" type="number" min="${vMin}" max="${Math.max(vMin, vCap)}" value="${vDef}" />
+                <button type="button" class="venture-qbtn" data-pct="0.25">25%</button>
+                <button type="button" class="venture-qbtn" data-pct="0.5">50%</button>
+                <button type="button" class="venture-qbtn" data-pct="1">MAX</button>
+              </div>
+            </div>
+            <button id="ventureStartBtn" class="enamel-btn primary" ${save.gems >= vMin ? '' : 'disabled'}>${save.gems >= vMin ? L('投入金錠開打','金塊を賭けて開始','Stake & Play') : L(`至少需 ${vMin} 金錠`, `最低 ${vMin} 金塊必要`, `Need ${vMin} Ingots`)}</button>
+          </div>
+        `;
+        const vInp = vCard.querySelector('#ventureStakeInput');
+        vCard.querySelectorAll('.venture-qbtn').forEach(qb => {
+          qb.addEventListener('click', () => {
+            const pct = Number(qb.dataset.pct);
+            vInp.value = String(Math.max(vMin, Math.min(vCap, Math.floor(vCap * pct))));
+          });
+        });
+        vCard.querySelector('#ventureStartBtn').addEventListener('click', () => {
+          const amt = Math.max(vMin, Math.min(vCap, Math.round(Number(vInp.value) || 0)));
+          if (save.gems < vMin || amt < vMin) return;
+          startStage(0, 'venture', false, amt);
+        });
+        hubContent.appendChild(vCard);
+      }
+    } else if (activeTab === 'marbles') {
+      MARBLES.forEach(m => {
+        const owned = save.unlockedMarbles.includes(m.id);
+        const eq = save.equippedMarble === m.id;
+        const card = document.createElement('div');
+        card.className = `showa-card ${eq ? 'equipped' : ''}`;
+        card.innerHTML = `
+          <div class="showa-card-inner">
+            <div class="card-title-row">
+              <h3>${T(m, 'name')}</h3>
+              <span class="hanko-mini ${eq ? 'jade' : ''}">${eq ? L('裝填','装備','Used') : owned ? L('已藏','所持','Owned') : `${m.price}${L('錠','個','g')}`}</span>
+            </div>
+            <div class="card-mid">
+              <canvas class="velvet-well" width="48" height="48"></canvas>
+              <div class="card-info"><span class="marble-tag">${T(m, 'tag')}</span>${T(m, 'stat')}</div>
+            </div>
+          </div>
+        `;
+        const mc = card.querySelector('canvas').getContext('2d');
+        drawMarbleShowa(mc, m, 24, 24, 16);
+
+        const btn = document.createElement('button');
+        if (eq) {
+          btn.className = 'enamel-btn active-eq'; btn.textContent = L('目前裝填中', '装備中', 'Equipped');
+        } else if (owned) {
+          btn.className = 'enamel-btn secondary'; btn.textContent = L('換上此彈珠', '装備する', 'Equip');
+          btn.addEventListener('click', () => { save.equippedMarble = m.id; persist(); renderHub(); });
+        } else {
+          btn.className = 'enamel-btn primary'; btn.textContent = `${L('鑄造','購入','Buy')} (${m.price} ${L('金錠','金塊','Ingots')})`;
+          btn.disabled = save.gems < m.price;
+          btn.addEventListener('click', () => {
+            if (save.gems >= m.price) {
+              save.gems -= m.price; save.unlockedMarbles.push(m.id); save.equippedMarble = m.id;
+              persist(); sfxChinJara(); renderHub();
+            }
+          });
+        }
+        card.querySelector('.showa-card-inner').appendChild(btn);
+        hubContent.appendChild(card);
+      });
+    } else if (activeTab === 'themes') {
+      THEMES.forEach(th => {
+        const owned = save.unlockedThemes.includes(th.id);
+        const eq = save.equippedTheme === th.id;
+        const card = document.createElement('div');
+        card.className = `showa-card ${eq ? 'equipped' : ''}`;
+        card.innerHTML = `
+          <div class="showa-card-inner">
+            <div class="card-title-row">
+              <h3>${T(th, 'name')}</h3>
+              <span class="hanko-mini ${eq ? 'jade' : ''}">${eq ? L('使用','使用','Used') : owned ? L('已藏','所持','Owned') : `${th.price}${L('錠','個','g')}`}</span>
+            </div>
+            <div class="card-mid">
+              <canvas class="mini-board-cv" width="50" height="50"></canvas>
+              <div class="card-info">${T(th, 'desc')}</div>
+            </div>
+          </div>
+        `;
+        const tc = card.querySelector('canvas').getContext('2d');
+        tc.fillStyle = th.woodHi; tc.fillRect(0, 0, 50, 50);
+        tc.fillStyle = th.board; tc.fillRect(6, 6, 38, 38);
+        tc.fillStyle = th.pegBasic; tc.beginPath(); tc.arc(25, 25, 6, 0, Math.PI * 2); tc.fill();
+
+        const btn = document.createElement('button');
+        if (eq) {
+          btn.className = 'enamel-btn active-eq'; btn.textContent = L('目前套用中', '適用中', 'Equipped');
+        } else if (owned) {
+          btn.className = 'enamel-btn secondary'; btn.textContent = L('更換塗裝', '変更', 'Equip');
+          btn.addEventListener('click', () => { save.equippedTheme = th.id; persist(); renderHub(); });
+        } else {
+          btn.className = 'enamel-btn primary'; btn.textContent = `${L('購買','購入','Buy')} (${th.price})`;
+          btn.disabled = save.gems < th.price;
+          btn.addEventListener('click', () => {
+            if (save.gems >= th.price) {
+              save.gems -= th.price; save.unlockedThemes.push(th.id); save.equippedTheme = th.id;
+              persist(); sfxChinJara(); renderHub();
+            }
+          });
+        }
+        card.querySelector('.showa-card-inner').appendChild(btn);
+        hubContent.appendChild(card);
+      });
+    } else if (activeTab === 'upgrades') {
+      UPGRADES.forEach(u => {
+        const lv = save.upgrades[u.id] || 0;
+        const maxed = lv >= u.max;
+        const cost = upgradeCost(u, lv);
+        let pips = '<div class="pip-row">';
+        for (let i = 0; i < u.max; i++) pips += `<span class="pip-cell ${i < lv ? 'on' : ''}"></span>`;
+        pips += '</div>';
+
+        const card = document.createElement('div');
+        card.className = 'showa-card';
+        card.innerHTML = `
+          <div class="showa-card-inner">
+            <div class="card-title-row">
+              <h3>${T(u, 'name')}</h3>
+              <span class="hanko-mini jade">${maxed ? L('極限','MAX','MAX') : `${lv}/${u.max}`}</span>
+            </div>
+            <div class="card-info">${T(u, 'desc')}${pips}</div>
+          </div>
+        `;
+        const btn = document.createElement('button');
+        btn.className = maxed ? 'enamel-btn active-eq' : 'enamel-btn primary';
+        btn.textContent = maxed ? L('已改裝完畢','改造完了','Maxed') : `${L('改造','改造','Upgrade')} (${cost} ${L('金錠','金塊','Ingots')})`;
+        btn.disabled = maxed || save.gems < cost;
+        btn.addEventListener('click', () => {
+          if (!maxed && save.gems >= cost) {
+            save.gems -= cost; save.upgrades[u.id] = lv + 1;
+            persist(); sfxChinJara(); renderHub();
+          }
+        });
+        card.querySelector('.showa-card-inner').appendChild(btn);
+        hubContent.appendChild(card);
+      });
+    } else if (activeTab === 'codex') {
+      const pName = save.playerName || L('昭和打珠師', '昭和打ち師', 'Player');
+      const cBanner = document.createElement('div');
+      cBanner.className = 'section-banner';
+      cBanner.innerHTML = `<span>${L(`【${pName}】的番付總覽`, `【${pName}】の番付総覧`, `${pName}'s Ledger`)}</span><small>${L('名札登錄中','名札登録中','Registered')}</small>`;
+      hubContent.appendChild(cBanner);
+
+      // Summary Stats
+      const summary = document.createElement('div');
+      summary.className = 'showa-card full-span-card';
+      summary.innerHTML = `
+        <div class="showa-card-inner">
+          <div class="stat-grid">
+            <div class="stat-cell"><strong>${save.clearedStages.length}/${STAGES.length}</strong>${L('過關','クリア','Cleared')}</div>
+            <div class="stat-cell"><strong>${save.unlockedMarbles.length}/10</strong>${L('彈珠','玉','Marbles')}</div>
+            <div class="stat-cell"><strong>${save.discoveredRelics.length}/12</strong>${L('緣起物','縁起物','Relics')}</div>
+            <div class="stat-cell"><strong>${save.endlessBestWave}${L('波','波','W')}</strong>${L('無盡紀錄','無尽記録','Endless')}</div>
+          </div>
+        </div>
+      `;
+      hubContent.appendChild(summary);
+
+      // Daily Quests
+      const qBanner = document.createElement('div');
+      qBanner.className = 'section-banner';
+      qBanner.innerHTML = `<span>${L('本日懸賞任務','本日の懸賞任務','Daily Quests')}</span><small>${getTodayKey()}</small>`;
+      hubContent.appendChild(qBanner);
+
+      getDailyQuests().forEach(q => {
+        const cur = Math.min(q.target, save.dailyStats[q.key] || 0);
+        const done = cur >= q.target;
+        const claimed = save.claimedDailyQuests.includes(q.id);
+        const card = document.createElement('div');
+        card.className = `showa-card ${claimed ? 'equipped' : ''}`;
+        card.innerHTML = `
+          <div class="showa-card-inner">
+            <div class="card-title-row">
+              <h3>${T(q, 'title')}</h3>
+              <span class="hanko-mini ${claimed ? '' : 'jade'}">${claimed ? L('濟','済','OK') : `+${q.reward}`}</span>
+            </div>
+            <div class="card-info">${T(q, 'desc')} (${cur}/${q.target})</div>
+          </div>
+        `;
+        const btn = document.createElement('button');
+        btn.className = claimed ? 'enamel-btn active-eq' : done ? 'enamel-btn primary' : 'enamel-btn secondary';
+        btn.textContent = claimed ? L('已領賞','受取済','Claimed') : done ? `${L('領取','受取','Claim')} +${q.reward}` : L('進行中','進行中','In Progress');
+        btn.disabled = claimed || !done;
+        btn.addEventListener('click', () => {
+          if (done && !claimed) {
+            save.gems += q.reward;
+            save.claimedDailyQuests.push(q.id);
+            persist(); sfxChinJara(); renderHub();
+          }
+        });
+        card.querySelector('.showa-card-inner').appendChild(btn);
+        hubContent.appendChild(card);
+      });
+
+      // Achievements
+      const aBanner = document.createElement('div');
+      aBanner.className = 'section-banner';
+      aBanner.innerHTML = `<span>${L('昭和實績印章帳','昭和実績スタンプ帳','Achievements')}</span><small>${save.claimedAch.length}/${ACHIEVEMENTS.length}</small>`;
+      hubContent.appendChild(aBanner);
+
+      ACHIEVEMENTS.forEach(a => {
+        const unlocked = a.check();
+        const claimed = save.claimedAch.includes(a.id);
+        const card = document.createElement('div');
+        card.className = `showa-card ${claimed ? 'equipped' : ''}`;
+        card.innerHTML = `
+          <div class="showa-card-inner">
+            <div class="card-title-row">
+              <h3>${T(a, 'name')}</h3>
+              <span class="hanko-mini ${claimed ? '' : 'jade'}">${claimed ? L('濟','済','OK') : `+${a.reward}`}</span>
+            </div>
+            <div class="card-info">${T(a, 'desc')}</div>
+          </div>
+        `;
+        const btn = document.createElement('button');
+        btn.className = claimed ? 'enamel-btn active-eq' : unlocked ? 'enamel-btn primary' : 'enamel-btn secondary';
+        btn.textContent = claimed ? L('已蓋印','捺印済','Claimed') : unlocked ? `${L('領取','受取','Claim')} +${a.reward}` : L('未達成','未達成','Locked');
+        btn.disabled = claimed || !unlocked;
+        btn.addEventListener('click', () => {
+          if (unlocked && !claimed) {
+            save.gems += a.reward;
+            save.claimedAch.push(a.id);
+            persist(); sfxChinJara(); renderHub();
+          }
+        });
+        card.querySelector('.showa-card-inner').appendChild(btn);
+        hubContent.appendChild(card);
+      });
+
+      // Relic Codex
+      const rBanner = document.createElement('div');
+      rBanner.className = 'section-banner';
+      rBanner.innerHTML = `<span>${L('緣起物御守圖鑑','縁起物お守り図鑑','Relic Codex')}</span><small>${L('局內抽取解鎖','プレイ中に入手','In-run Unlock')}</small>`;
+      hubContent.appendChild(rBanner);
+
+      RELICS.forEach(rel => {
+        const seen = save.discoveredRelics.includes(rel.id);
+        const card = document.createElement('div');
+        card.className = `showa-card ${seen ? '' : 'locked-card'}`;
+        card.innerHTML = `
+          <div class="showa-card-inner">
+            <div class="card-title-row">
+              <h3>${seen ? T(rel, 'name') : L('未發見御守','未発見のお守り','Undiscovered')}</h3>
+              <span class="hanko-mini jade">${seen ? rel.glyph : '?'}</span>
+            </div>
+            <div class="card-info">${seen ? T(rel, 'desc') : L('於波次突破補給中取得後登錄圖鑑。','波クリア補給で入手すると図鑑に登録されます。','Acquire in wave draft to unlock.')}</div>
+          </div>
+        `;
+        hubContent.appendChild(card);
+      });
+    }
+    updateSidePanels();
+  }
+
+  bTabs.forEach(t => t.addEventListener('click', () => {
+    activeTab = t.dataset.tab;
+    if (activeTab === 'stages') hubStageView = 'map';
+    renderHub();
+  }));
+
+  // ---------- Gameplay Engine ----------
+  let run = null;
+
+  function relicLv(id) {
+    return (run && run.relicLevels && run.relicLevels[id]) || 0;
+  }
+
+  function hasRelic(id) {
+    return relicLv(id) > 0;
+  }
+
+  function grantRelic(id) {
+    if (!run) return;
+    if (!run.relicLevels) run.relicLevels = {};
+    const cur = run.relicLevels[id] || 0;
+    if (cur >= 3) return;
+    run.relicLevels[id] = cur + 1;
+    if (!run.relics.includes(id)) run.relics.push(id);
+    if (!save.discoveredRelics.includes(id)) save.discoveredRelics.push(id);
+    if (run.relics.length > save.stats.maxRelicsRun) save.stats.maxRelicsRun = run.relics.length;
+    if (id === 'tulip_spring') run.tulipOpen = Math.max(run.tulipOpen, 1 + run.relicLevels[id]);
+    persist();
+  }
+
+  function buildStarterInventory(stageCh = 0, mode = 'campaign') {
+    const inv = {};
+    Object.keys(PARTS).forEach(k => { inv[k] = 0; });
+    if (mode === 'daily') {
+      inv.split = 2; inv.gold = 1; inv.mult = 1;
+    } else if (mode === 'campaign') {
+      if (stageCh === 0) {
+        inv.split = 1; inv.gold = 1;
+      } else if (stageCh <= 2) {
+        inv.split = 1; inv.gold = 1; inv.mult = 1; inv.piggy = 1;
+      } else if (stageCh <= 4) {
+        inv.split = 2; inv.gold = 1; inv.mult = 2; inv.abacus = 1;
+      } else if (stageCh <= 6) {
+        inv.split = 2; inv.gold = 2; inv.mult = 2; inv.abacus = 1; inv.gong = 1;
+      } else {
+        inv.split = 3; inv.gold = 2; inv.mult = 3; inv.gong = 1; inv.lantern = 1;
+      }
+    } else {
+      inv.split = 1; inv.gold = 1;
+    }
+
+    const sf = save.upgrades.starForge || 0;
+    if (sf >= 1) inv.split = Math.max(2, inv.split + 1);
+    if (sf >= 2) {
+      const k2 = ['gold', 'mult', 'fan'][Math.floor(Math.random() * 3)];
+      inv[k2] = Math.max(2, (inv[k2] || 0) + 1);
+    } else if (stageCh === 0 && mode !== 'daily') {
+      const keys = Object.keys(PARTS).filter(k => inv[k] === 0);
+      const kExtra = keys[Math.floor(Math.random() * keys.length)];
+      inv[kExtra] = 1;
+    }
+    return inv;
+  }
+
+  function renderPartDrawer() {
+    if (!run) return;
+    pegShop.innerHTML = '';
+    const keys = Object.keys(PARTS);
+    const visibleKeys = keys.filter(k => (run.inventory[k] || 0) > 0);
+    ['gold', 'split', 'mult', 'piggy', 'abacus'].forEach(k => {
+      if (visibleKeys.length < 5 && !visibleKeys.includes(k)) visibleKeys.push(k);
+    });
+    if (visibleKeys.length <= 6) {
+      pegShop.style.setProperty('--part-cols', String(Math.max(5, visibleKeys.length)));
+      pegShop.classList.remove('dense-two-row');
+    } else {
+      pegShop.style.setProperty('--part-cols', String(Math.ceil(visibleKeys.length / 2)));
+      pegShop.classList.add('dense-two-row');
+    }
+    const iconSz = visibleKeys.length > 6 ? 20 : 28;
+    visibleKeys.forEach(k => {
+      const pt = PARTS[k];
+      const count = run.inventory[k] || 0;
+      const btn = document.createElement('button');
+      btn.className = `part-key ${!run.wrenchMode && run.selectedPeg === k ? 'active' : ''} ${count <= 0 ? 'empty-stock' : ''}`;
+      btn.innerHTML = `
+        <span class="part-count">${count}</span>
+        <canvas width="${iconSz}" height="${iconSz}"></canvas>
+        <span class="part-title">${T(pt, 'name')}</span>
+      `;
+      drawShowaPeg(btn.querySelector('canvas').getContext('2d'), k, iconSz / 2, iconSz / 2, iconSz * 0.36, run.theme, 2, 0.3, false, 1);
+      btn.addEventListener('click', () => {
+        run.wrenchMode = false;
+        run.selectedPeg = k;
+        renderPartDrawer();
+        updatePlayHUD();
+      });
+      pegShop.appendChild(btn);
+    });
+  }
+
+  function currentWaveBill() {
+    if (!run) return 0;
+    let base = 0;
+    if (run.mode === 'endless') base = Math.round(240 * Math.pow(1.52, run.wave));
+    else if (run.mode === 'venture') base = Math.round(520 * Math.pow(2.22, run.wave));
+    else if (run.mode === 'daily') {
+      const dailyBills = [450, 1250, 2900, 5600];
+      base = dailyBills[Math.min(run.wave, dailyBills.length - 1)];
+    } else {
+      base = run.stage.bills[run.wave];
+    }
+    return Math.round(base * (run.eventBillMult || 1));
+  }
+
+  function currentBoss() {
+    if (!run) return null;
+    if (run.mode === 'endless' || run.mode === 'venture') {
+      const step = run.mode === 'venture' ? 3 : 4;
+      if (run.wave > 0 && run.wave % step === step - 1) {
+        const list = ['tax', 'edgetrap', 'wind', 'curtain', 'sekisho', 'blizzard', 'tycoon'];
+        return list[Math.floor(run.wave / step) % list.length];
+      }
+      return null;
+    }
+    return run.stage.boss || null;
+  }
+
+  function startStage(stageId, mode = 'campaign', forceCoach = false, ventureStake = 0) {
+    if (previewRecordId) stopRecordPreview(false);
+    ensureDailyFresh();
+    let stage = STAGES[stageId];
+    let marble = MARBLES.find(m => m.id === save.equippedMarble) || MARBLES[0];
+    let isLoaner = false;
+    if (pendingLoanerMarbleId && mode !== 'daily') {
+      const lm = MARBLES.find(m => m.id === pendingLoanerMarbleId);
+      if (lm) { marble = lm; isLoaner = true; }
+      pendingLoanerMarbleId = null;
+    }
+    const theme = THEMES.find(t => t.id === save.equippedTheme) || THEMES[0];
+    const starterRelics = [];
+
+    if (mode === 'venture') {
+      const stake = Math.max(20, Math.min(save.gems, ventureMaxStake(), Math.round(ventureStake || 0)));
+      if (save.gems < 20 || stake < 20) {
+        alert(L('至少需要 20 金錠才能進入千兩倍增台！', '千両倍増台には最低20金塊が必要です！', 'Need at least 20 ingots for Venture Vault!'));
+        return;
+      }
+      save.gems -= stake;
+      persist();
+      ventureStake = stake;
+    } else if ((mode === 'campaign' || mode === 'endless') && !forceCoach) {
+      const fee = mode === 'endless' ? endlessEntryFee() : stageEntryFee(stage);
+      if (save.gems < fee) {
+        alert(L(`金錠不足（需 ${fee} 錠）！可先前往「壹 · 博多屋台陣」免費打錢。`, `金塊不足（${fee} 必要）！第一台で無料稼ぎできます。`, `Need ${fee} ingots! Farm free on Stage 1.`));
+        run = null;
+        hubStageView = 'region';
+        activeChapter = 0;
+        renderHub();
+        return;
+      }
+      if (fee > 0) {
+        save.gems -= fee;
+        persist();
+      }
+    }
+
+    if (mode === 'daily') {
+      const dc = getDailyConfig();
+      stage = dc.stage;
+      marble = dc.marble;
+      dc.relics.forEach(r => starterRelics.push(r));
+    }
+
+    const relicDrops = (save.upgrades.startRelic || 0) + (marble.id === 'shogun' ? 1 : 0);
+    for (let rIdx = 0; rIdx < relicDrops; rIdx++) {
+      const unpicked = RELICS.filter(r => !starterRelics.includes(r.id));
+      if (unpicked.length) starterRelics.push(unpicked[Math.floor(Math.random() * unpicked.length)].id);
+    }
+
+    applyCabinetTheme(theme);
+    const inv = buildStarterInventory(stage.ch || 0, mode);
+
+    run = {
+      mode,
+      ventureStake: mode === 'venture' ? ventureStake : 0,
+      turboAdUnlocked: false,
+      stage, marble, theme,
+      wave: 0,
+      dropsLeft: 5 + (save.upgrades.extraDrops || 0),
+      cash: 0,
+      basicBonus: 0,
+      inventory: inv,
+      selectedPeg: 'split',
+      wrenchMode: false,
+      wrenchLeft: 1 + (save.upgrades.wrenchUses || 0) + (marble.id === 'brass' ? 1 : 0),
+      nudgesLeft: 2 + (save.upgrades.nudgeCap || 0),
+      nudgeCd: 0,
+      nudgeKickX: 0,
+      edgeSpringsLeft: [save.upgrades.edgeSpring || 0, save.upgrades.edgeSpring || 0],
+      relics: [],
+      relicLevels: {},
+      rerollsUsed: 0,
+      jackpotsHit: 0,
+      coachStep: (forceCoach || !save.tutorialDone) ? 1 : 0,
+      coachTargetId: null,
+      speed: 1,
+      plungerPull: 0,
+      plungerDir: 1,
+      charging: false,
+      tulipOpen: save.upgrades.tulipOpening || 0,
+      tulipCd: 0,
+      bulbTimer: 0,
+      gimmick: { ch: stage.ch || 0, cd: 0, lanternHits: 0, drumFlash: 0, fanFlash: [0, 0], prismFlash: [0, 0], gearFlash: [0, 0], gateFlash: 0, vortexFlash: 0, ventFlash: [0, 0] },
+      pegs: stage.buildPegs().map((p, idx) => ({ ...p, id: idx, level: 1, charge: 0, hits: 0, flash: 0, spin: 0, spinVel: 0 })),
+      movers: stage.movers.map(mv => ({ ...mv })),
+      balls: [],
+      particles: [],
+      rings: [],
+      popups: [],
+      shake: 0,
+      hitStop: 0,
+      eventBillMult: 1,
+      eventSlotBonus: 0,
+      eventEdgeZero: false,
+      eventBaseValBonus: 0,
+      eventsSeen: 0,
+      isLoanerMarble: isLoaner,
+      gameOver: false
+    };
+
+    starterRelics.forEach(rid => grantRelic(rid));
+    if (stage.id === 0 && (forceCoach || !save.tutorialDone)) {
+      const centerPeg = run.pegs.find(p => Math.abs(p.x - 278) < 12 && Math.abs(p.y - 345) < 12);
+      const topPeg = run.pegs.find(p => Math.abs(p.x - 316) < 12 && Math.abs(p.y - 255) < 12);
+      if (centerPeg) centerPeg.type = 'split';
+      if (topPeg) topPeg.type = 'gold';
+    }
+    document.body.dataset.chapter = String(stage.ch || 0);
+
+    hubView.classList.add('hidden');
+    gameView.classList.remove('hidden');
+    draftModal.classList.add('hidden');
+    endModal.classList.add('hidden');
+    renderPartDrawer();
+    updatePlayHUD();
+    updateCoachUI();
+    cgGameplayStart();
+    if (!run.coachStep) showBoardRuleBanner(4500);
+    else hideBoardRuleBanner();
+  }
+
+  let boardRuleTimer = null;
+  function hideBoardRuleBanner() {
+    if (boardRuleTimer) { clearTimeout(boardRuleTimer); boardRuleTimer = null; }
+    if (boardRuleBanner) boardRuleBanner.classList.add('hidden');
+  }
+
+  function showBoardRuleBanner(autoHideMs = 0) {
+    if (!run || !boardRuleBanner) return;
+    if (boardRuleTimer) { clearTimeout(boardRuleTimer); boardRuleTimer = null; }
+    const gm = REGION_GIMMICKS[run.stage.ch || 0];
+    const boss = currentBoss();
+    if (boardRuleBadge) boardRuleBadge.textContent = L('風土機關', '風土からくり', 'Board Rule');
+    if (boardRuleTitle && gm) boardRuleTitle.textContent = L(gm.zh, gm.ja, gm.en);
+    if (boardRuleCloseBtn) boardRuleCloseBtn.textContent = L('知悉', '了解', 'OK');
+    let bodyText = gm ? L(gm.descZh, gm.descJa, gm.descEn) : '';
+    if (boss && BOSS_INFO[boss]) {
+      bodyText += ` ｜ 【${T(BOSS_INFO[boss], 'tag')}】${T(BOSS_INFO[boss], 'desc')}`;
+    }
+    if (boardRuleBody) boardRuleBody.textContent = bodyText;
+    boardRuleBanner.classList.remove('hidden');
+    if (autoHideMs > 0) {
+      boardRuleTimer = setTimeout(() => hideBoardRuleBanner(), autoHideMs);
+    }
+  }
+
+  function updateCoachUI() {
+    pegShop.classList.remove('pulse-highlight');
+    plungerBtn.classList.remove('pulse-highlight');
+    wrenchBtn.classList.remove('pulse-highlight');
+    if (!run || !run.coachStep) {
+      coachBanner.classList.add('hidden');
+      return;
+    }
+    coachBanner.classList.remove('hidden');
+    const s = run.coachStep;
+    coachStepTag.textContent = `${L('手習','手習','Tip')} ${Math.min(s, 3)}/3`;
+    if (s === 1) {
+      coachTitle.textContent = L('立刻拉桿發射第一珠！', '今すぐレバーを引いて発射！', 'Pull & Shoot First Ball!');
+      coachBody.textContent = L(
+        '盤面已預裝「六葉風車」與「小判砧」！按住右下角「拉桿發射」（或空白鍵）放開，看彈珠撞上風車瞬間 1 變 2 爆金！',
+        '盤面に風車と小判が設置済み！右下の「レバー発射」（またはSpace）を長押しして離すと、分裂＆稼ぎが一瞬で体験できます！',
+        'A Pinwheel & Anvil are pre-installed! Hold Launch (or Space) and release to watch your ball split & cash in!'
+      );
+      coachNextBtn.classList.add('hidden');
+      plungerBtn.classList.add('pulse-highlight');
+    } else if (s === 2) {
+      coachTitle.textContent = L('改裝釘孔＆同款升星', '釘穴改造＆同種で星上げ', 'Mod Pegs & Star-Up');
+      coachBody.textContent = L(
+        '選取下方抽屜零件點「空釘孔」即可改裝；再點同款已裝零件可升級「二星 / 三星」倍率暴漲！按「拔釘」可無損拆回。',
+        '下のパーツを選び「空釘穴」を押して設置！同じパーツを重ねると「★2 / ★3」へ大幅強化できます。',
+        'Pick a part below and tap an empty socket to build! Stack identical parts to reach ★2 / ★3.'
+      );
+      coachNextBtn.textContent = L('下一步', '次へ', 'Next');
+      coachNextBtn.classList.remove('hidden');
+      pegShop.classList.add('pulse-highlight');
+    } else {
+      coachTitle.textContent = L('拍台微晃＆過波制霸', '台揺らし＆十国制覇へ', 'Nudge & Conquer Japan');
+      coachBody.textContent = L(
+        '彈珠下落時按「左拍 / 右拍」（A/D）可微晃救珠；穿過下方「開」字環張開大當花瓣！清償帳單賺金錠，點左上「番付」探索日本十國！',
+        '落下中に「左揺 / 右揺」（A/D）で微調整！下の「開」リングで大当り花弁を開放し、請求を突破して日本十国を巡ろう！',
+        'Use Nudge (A/D) mid-drop and pass the "開" ring to open jackpot petals! Clear bills to unlock all 10 regions.'
+      );
+      coachNextBtn.textContent = L('開始暢玩', 'プレイ開始', 'Got It!');
+      coachNextBtn.classList.remove('hidden');
+    }
+  }
+
+  function updateSidePanels() {
+    if (!sidePanelLeft || !sidePanelRight) return;
+    const mObj = run ? run.marble : (MARBLES.find(m => m.id === save.equippedMarble) || MARBLES[0]);
+    const st = run ? run.stage : STAGES[0];
+    const gm = REGION_GIMMICKS[st.ch || 0];
+    const boss = run ? currentBoss() : st.boss;
+    const selPart = run ? PARTS[run.selectedPeg] : null;
+
+    if (run) {
+      const relicsHtml = run.relics.length
+        ? run.relics.map(rid => {
+            const r = RELICS.find(x => x.id === rid);
+            const lv = relicLv(rid);
+            return r ? `<div class="side-kv"><span>${r.glyph}·${T(r, 'name')}</span><strong>Lv.${lv}</strong></div>` : '';
+          }).join('')
+        : `<div class="side-body">${L('尚未取得緣起物（突破波次後抽選）', 'まだ縁起物がありません', 'None yet — pick after clearing a wave!')}</div>`;
+
+      sidePanelLeft.innerHTML = `
+        <div class="side-card dark">
+          <div class="side-title">${stageTitle(st)}</div>
+          <div class="side-body">${gm ? `<strong>${L(gm.zh, gm.ja, gm.en)}</strong><br>${L(gm.descZh, gm.descJa, gm.descEn)}` : ''}</div>
+        </div>
+        ${boss && BOSS_INFO[boss] ? `
+          <div class="side-card">
+            <div class="side-title">${L('首領詞綴','ボス規則','Boss Rule')} · ${T(BOSS_INFO[boss], 'tag')}</div>
+            <div class="side-body">${T(BOSS_INFO[boss], 'desc')}</div>
+          </div>` : ''}
+        <div class="side-card">
+          <div class="side-title">${L('持有緣起物御守','所持縁起物','Active Relics')} (${run.relics.length})</div>
+          ${relicsHtml}
+        </div>
+      `;
+      sidePanelRight.innerHTML = `
+        <div class="side-card">
+          <div class="side-title">${L('裝填彈珠','装備中の玉','Equipped Marble')}</div>
+          <div class="side-body"><strong>${T(mObj, 'name')}</strong><br>${T(mObj, 'stat')}</div>
+        </div>
+        ${selPart ? `
+          <div class="side-card">
+            <div class="side-title">${L('選取零件','選択パーツ','Selected Part')} · ${T(selPart, 'name')}</div>
+            <div class="side-body">${T(selPart, 'desc')}</div>
+          </div>` : ''}
+        <div class="side-card dark">
+          <div class="side-title">${L('操作指引','操作ガイド','Controls')}</div>
+          <div class="side-body">
+            • ${L('點空釘孔 / 大銅釘改裝，同款疊裝升 ★2/★3', '穴クリックで設置・同種重ねで★強化', 'Click sockets to build; stack to ★2/★3')}<br>
+            • ${L('按住拉桿或 Space 蓄力發射', 'レバーまたはSpace長押しで発射', 'Hold Plunger or Space to launch')}<br>
+            • ${L('下落中 A/D 或 ←/→ 拍台微晃', '落下中に A/D・左右キーで台揺らし', 'A/D or Arrows mid-drop to nudge')}
+          </div>
+        </div>
+      `;
+    } else {
+      sidePanelLeft.innerHTML = `
+        <div class="side-card dark">
+          <div class="side-title">${L('昭和遊技場 · 巡業情報','昭和遊技場・案内','Showa Parlor · Tour')}</div>
+          <div class="side-kv"><span>${L('通關進度','クリア数','Stages')}</span><strong>${save.clearedStages.length}/${STAGES.length}</strong></div>
+          <div class="side-kv"><span>${L('解鎖彈珠','所持玉','Marbles')}</span><strong>${save.unlockedMarbles.length}/10</strong></div>
+          <div class="side-kv"><span>${L('緣起圖鑑','縁起物','Relics')}</span><strong>${save.discoveredRelics.length}/12</strong></div>
+          <div class="side-kv"><span>${L('千兩倍增','倍増最高','Venture')}</span><strong>x${save.ventureBestMult || 0}</strong></div>
+        </div>
+        <div class="side-card">
+          <div class="side-title">${L('賺金錠秘訣','稼ぎのコツ','Pro Tips')}</div>
+          <div class="side-body">
+            1. ${L('第壹關永遠免費，可隨時農起始金錠！', '第一台はいつでも無料稼ぎ可能！', 'Stage 1 is always FREE to farm ingots!')}<br>
+            2. ${L('資金充足後可到「挑戰 → 千兩倍增台」倍增金錠！', '資金が貯まったら挑戦→千両倍増台へ！', 'Try Challenge -> Venture Vault to multiply ingots!')}
+          </div>
+        </div>
+      `;
+      sidePanelRight.innerHTML = `
+        <div class="side-card">
+          <div class="side-title">${L('目前裝填彈珠','装備中の玉','Equipped Marble')}</div>
+          <div class="side-body"><strong>${T(mObj, 'name')}</strong><br>${T(mObj, 'stat')}</div>
+        </div>
+        <div class="side-card dark">
+          <div class="side-title">${L('操作指引','操作ガイド','Controls')}</div>
+          <div class="side-body">
+            • ${L('點擊地圖大區選關，付入場費進台', '地図から地域を選んで入場', 'Pick a region on map to play')}<br>
+            • ${L('Space 發射 ｜ A/D 拍台微晃', 'Space発射 ｜ A/D 台揺らし', 'Space: Launch | A/D: Nudge')}<br>
+            • ${L('齒輪改造可永久強化機台與解鎖 3x 極速', '歯車改造で永続強化＆3x極速解放', 'Upgrades unlock permanent perks & 3x Turbo')}
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  function updatePlayHUD() {
+    if (!run) return;
+    const totalWaves = (run.mode === 'endless' || run.mode === 'venture') ? '∞' : (run.mode === 'daily' ? 4 : run.stage.bills.length);
+    stageShortTitle.textContent = run.mode === 'endless'
+      ? `${L('無盡','無尽','Endless')} · ${stageTitle(run.stage)}`
+      : run.mode === 'venture'
+        ? `${L('倍增','倍増','Venture')} · x${ventureMult(run.wave)}`
+        : run.mode === 'daily'
+          ? `${L('每日','本日','Daily')} · ${stageTitle(run.stage)}`
+          : stageTitle(run.stage);
+    waveVal.textContent = L(`第 ${run.wave + 1}/${totalWaves} 波`, `第 ${run.wave + 1}/${totalWaves} 波`, `Wave ${run.wave + 1}/${totalWaves}`);
+
+    const boss = currentBoss();
+    const gm = REGION_GIMMICKS[run.stage.ch || 0];
+    let showBadges = false;
+    if (gimmickTag && gm) {
+      gimmickTag.textContent = L(`機關·${gm.zh}[詳]`, `機·${gm.ja}[詳]`, `${gm.en}[?]`);
+      gimmickTag.title = L(gm.descZh, gm.descJa, gm.descEn);
+      gimmickTag.classList.remove('hidden');
+      showBadges = true;
+    } else if (gimmickTag) {
+      gimmickTag.classList.add('hidden');
+    }
+    if (boss && BOSS_INFO[boss]) {
+      bossTag.textContent = T(BOSS_INFO[boss], 'tag');
+      bossTag.title = T(BOSS_INFO[boss], 'desc');
+      bossTag.classList.remove('hidden');
+      showBadges = true;
+    } else {
+      bossTag.classList.add('hidden');
+    }
+    if (hudBadgeBar) hudBadgeBar.classList.toggle('hidden', !showBadges);
+
+    renderDrums(cashDrums, run.cash, 4);
+    renderDrums(billDrums, currentWaveBill(), 4);
+    speedBtn.textContent = `${run.speed}x`;
+    plungerBtn.disabled = run.dropsLeft <= 0 || run.gameOver || !draftModal.classList.contains('hidden');
+
+    wrenchBtn.textContent = `${L('拔釘','釘抜','Pull')} ${run.wrenchLeft}`;
+    wrenchBtn.classList.toggle('active', !!run.wrenchMode);
+    wrenchBtn.disabled = run.wrenchLeft <= 0;
+    drawerHint.textContent = run.wrenchMode
+      ? L('點已裝零件拆回（退還全部星數）', '設置済パーツを押して回収（星数返還）', 'Tap an installed part to remove (refunds stars)')
+      : L('手頭零件（點孔安裝 / 同款升星）', '所持パーツ（穴へ設置 / 同種で星上げ）', 'Parts (Tap socket to install / stack to upgrade)');
+
+    if (nudgeCountVal) nudgeCountVal.textContent = `${L('晃', '揺', 'N')}${run.nudgesLeft || 0}`;
+    if (nudgeLeftBtn) {
+      nudgeLeftBtn.textContent = L('‹ 左拍', '‹ 左揺', '‹ Nudge');
+      nudgeLeftBtn.disabled = (run.nudgesLeft || 0) <= 0 || run.gameOver;
+    }
+    if (nudgeRightBtn) {
+      nudgeRightBtn.textContent = L('右拍 ›', '右揺 ›', 'Nudge ›');
+      nudgeRightBtn.disabled = (run.nudgesLeft || 0) <= 0 || run.gameOver;
+    }
+
+    relicStrip.innerHTML = '';
+    run.relics.forEach(rid => {
+      const rel = RELICS.find(r => r.id === rid);
+      if (!rel) return;
+      const lv = relicLv(rid);
+      const chip = document.createElement('span');
+      chip.className = `relic-chip ${lv >= 2 ? 'relic-upgraded' : ''}`;
+      chip.textContent = lv >= 2 ? `${rel.glyph}·${T(rel, 'name')} Lv${lv}` : `${rel.glyph}·${T(rel, 'name')}`;
+      chip.title = `${T(rel, 'desc')} (Lv.${lv}/3)`;
+      chip.addEventListener('click', () => addPopup(CHUTE_X / 2, 110, `${T(rel, 'name')} Lv.${lv}: ${T(rel, 'desc')}`, '#2b1910'));
+      relicStrip.appendChild(chip);
+    });
+
+    marbleRack.innerHTML = '';
+    for (let i = 0; i < run.dropsLeft; i++) {
+      const dot = document.createElement('span');
+      dot.className = 'rack-coin';
+      dot.style.background = run.marble.baseCol;
+      marbleRack.appendChild(dot);
+    }
+    updateSidePanels();
+  }
+
+  function spawnSpark(x, y, color, count = 6) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = 45 + Math.random() * 130;
+      run.particles.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 0.4, maxLife: 0.4, color });
+    }
+  }
+
+  function addPopup(x, y, text, color) {
+    run.popups.push({
+      x, y: y - 24,
+      vx: (Math.random() - 0.5) * 18,
+      text, color, life: 36
+    });
+  }
+
+  function addRunCash(amount) {
+    if (!run || !Number.isFinite(amount) || amount <= 0) return;
+    const safeAmt = Math.min(500000, Math.round(amount));
+    run.cash = Math.min(99999999, run.cash + safeAmt);
+    save.dailyStats.cashEarned = (save.dailyStats.cashEarned || 0) + safeAmt;
+  }
+
+  function getPlungerExit(power) {
+    const norm = Math.max(0, Math.min(1, (power - 0.22) / 0.78));
+    return {
+      x: 465,
+      y: 45,
+      vx: -(30 + norm * 540),
+      vy: 30
+    };
+  }
+
+  function launchFromPlunger(power) {
+    if (!run || run.gameOver || run.dropsLeft <= 0 || !draftModal.classList.contains('hidden')) return;
+    run.dropsLeft -= 1;
+    save.dailyStats.ballsLaunched = (save.dailyStats.ballsLaunched || 0) + 1;
+    const m = run.marble;
+    const speedY = -(1020 + power * 580);
+
+    const makeBall = (dy) => ({
+      x: 557,
+      y: 650 + dy,
+      vx: 0,
+      vy: speedY,
+      r: m.r,
+      val: m.baseVal
+        + Math.floor((run.stage && run.stage.ch ? run.stage.ch : 0) * 1.5)
+        + (run.eventBaseValBonus || 0)
+        + (m.id === 'shogun' ? Object.values(run.relicLevels || {}).reduce((a, b) => a + b, 0) * 4 : 0)
+        + (m.id === 'brass' ? run.pegs.filter(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin').length * 2 : 0),
+      combos: 0,
+      splitUsed: false,
+      hasRecycle: false,
+      recycleLeft: 0,
+      recycleBonus: 0,
+      anvilUsed: false,
+      taxed: false,
+      gimmickUsed: false,
+      gatePassed: false,
+      steamCount: 0,
+      mintBoost: 1,
+      inPlay: false,
+      launchPower: power,
+      chuteDist: -dy,
+      twinSpread: dy > 0 ? (Math.random() < 0.5 ? -22 : 22) : 0,
+      anchorX: 557,
+      anchorY: 650 + dy,
+      anchorTime: 0,
+      escapeCount: 0,
+      phaseTimer: 0,
+      pegCd: {},
+      pegHits: {},
+      trail: []
+    });
+
+    run.balls.push(makeBall(0));
+    if (m.splitChance > 0 && Math.random() < m.splitChance) {
+      run.balls.push(makeBall(24));
+      addPopup(490, 120, L('雙珠齊發','二玉発射','DOUBLE!'), '#1f5e63');
+    }
+    if (run.coachStep === 1) {
+      run.coachStep = 2;
+      updateCoachUI();
+    }
+    sfxPlungerLaunch(power);
+    updatePlayHUD();
+  }
+
+  const RELIC_UP_DESC = {
+    maneki:        [null, ['每 5 擊改為 +$50 現金', '5ヒット毎に +$50 現金', '+$50 cash every 5 hits'], ['每 5 擊改為 +$85 現金', '5ヒット毎に +$85 現金', '+$85 cash every 5 hits']],
+    fuku_mallet:   [null, ['中央大當袋改為額外 +4', '中央大当り枠が +4 に増加', 'Center jackpot slot +4'], ['中央大當袋改為額外 +7', '中央大当り枠が +7 に増加', 'Center jackpot slot +7']],
+    daruma_eye:    [null, ['達摩甕與銅鑼所需次數再 -1（最低1/2）', '達磨と銅鑼の必要回数 -1（最小1/2）', 'Daruma & Gong hits needed -1 (min 1/2)'], ['達摩甕與銅鑼爆發賞金與加成 ×1.5', '達磨と銅鑼の報酬と強化 ×1.5', 'Daruma & Gong burst bonus ×1.5']],
+    koban_pouch:   [null, ['過波利息升至 +20%（上限 $1,600）', '波クリア利息 +20%（上限 $1,600）', 'Wave interest +20% (cap $1,600)'], ['過波利息升至 +30%（上限 $3,000）', '波クリア利息 +30%（上限 $3,000）', 'Wave interest +30% (cap $3,000)']],
+    kazaguruma:    [null, ['風車分裂雙珠幣值改為各 +$42', '風車分裂玉の価値 各 +$42', 'Split twin balls +$42 value each'], ['風車分裂雙珠幣值改為各 +$75', '風車分裂玉の価値 各 +$75', 'Split twin balls +$75 value each']],
+    kitsune_mask:  [null, ['左右邊角袋基礎倍率至少 x6', '左右端ポケットの基礎倍率 最低 x6', 'Edge pockets min base x6'], ['左右邊角袋基礎倍率至少 x9', '左右端ポケットの基礎倍率 最低 x9', 'Edge pockets min base x9']],
+    brass_polish:  [null, ['全場細銅釘每次額外 +$11 現金', '全ての小銅釘ヒット毎に +$11', 'All fine pins +$11 cash per hit'], ['全場細銅釘每次額外 +$18 現金', '全ての小銅釘ヒット毎に +$18', 'All fine pins +$18 cash per hit']],
+    tulip_spring:  [null, ['每波開局自動張開 3 層大當花瓣', '各波開始時に大当り花弁が3層開放', 'Start each wave with 3 Tulip levels'], ['每波開局自動張開 4 層大當花瓣', '各波開始時に大当り花弁が4層開放', 'Start each wave with 4 Tulip levels']],
+    heavy_anvil:   [null, ['首擊大零件幣值倍率升至 x2.3', '大パーツ初撃の価値倍率 x2.3', 'First modded peg hit x2.3 value'], ['首擊大零件幣值倍率升至 x3.0', '大パーツ初撃の価値倍率 x3.0', 'First modded peg hit x3.0 value']],
+    red_thread:    [null, ['吸金磁石改為 +$55 現金且幣值 +$24', '招財磁石が +$55 現金＆価値 +$24 に強化', 'Gold Magnet grants +$55 cash & +$24 val'], ['吸金磁石改為 +$90 現金且幣值 +$40', '招財磁石が +$90 現金＆価値 +$40 に強化', 'Gold Magnet grants +$90 cash & +$40 val']],
+    lucky_dice:    [null, ['落袋 45% 機率觸發「丁半 x1.7」', '入賞時45%で「丁半 x1.7」発動', '45% chance on pocket for Cho-Han x1.7'], ['落袋 60% 機率觸發「丁半 x2.0」', '入賞時60%で「丁半 x2.0」発動', '60% chance on pocket for Cho-Han x2.0']],
+    golden_ticket: [null, ['每波前 2 次重抽免費，且過波贈 +$120', '各波2回まで引き直し無料＆波クリア +$120', '2 free rerolls/wave & +$120 wave bonus'], ['全場重抽永久免費，且過波贈 +$250', '全波で引き直し永久無料＆波クリア +$250', 'Unlimited free rerolls & +$250 wave bonus']]
+  };
+
+  function buildDraftPicks() {
+    const partAmt = (run && run.mode === 'campaign' && (run.stage.ch || 0) >= 3) ? 3 : 2;
+    const partPool = Object.keys(PARTS).map(k => ({
+      kind: 'part', key: k, amt: partAmt,
+      title: `${T(PARTS[k], 'name')} ×${partAmt}`,
+      desc: L(`補充 ${partAmt} 個【${PARTS[k].name}】(${PARTS[k].desc})`, `【${T(PARTS[k], 'name')}】×${partAmt} を補充（${T(PARTS[k], 'desc')}）`, `+${partAmt} ${T(PARTS[k], 'name')} (${T(PARTS[k], 'desc')})`)
+    }));
+    const unownedRelics = RELICS.filter(r => relicLv(r.id) === 0).map(r => ({
+      kind: 'relic', relic: r,
+      title: `${L('緣起物','縁起物','Relic')} · ${T(r, 'name')}`,
+      desc: T(r, 'desc')
+    }));
+    const upgradeRelics = RELICS.filter(r => relicLv(r.id) > 0 && relicLv(r.id) < 3).map(r => {
+      const curLv = relicLv(r.id);
+      const tup = RELIC_UP_DESC[r.id] && RELIC_UP_DESC[r.id][curLv];
+      const nextHint = tup ? L(tup[0], tup[1], tup[2]) : T(r, 'desc');
+      return {
+        kind: 'relic', relic: r,
+        title: `${L('緣起升階','縁起昇格','Relic Up')} · ${T(r, 'name')} Lv.${curLv}→${curLv + 1}`,
+        desc: nextHint
+      };
+    });
+    const passives = [
+      { kind: 'passive_pins', title: L('全場銅釘磨亮','全銅釘研磨','Polish All Pins'), desc: L('本局所有基礎銅釘每次撞擊額外 +$4','このプレイの全銅釘の獲得現金 +$4','All basic pegs grant +$4 per hit this run') },
+      { kind: 'passive_balls', title: L('備用彈珠補給','予備玉の補給','Extra Marbles'), desc: L('下一波額外多獲得 +2 顆彈珠','次の波で配給玉 +2個','Gain +2 extra balls next wave') }
+    ];
+
+    const count = (hasRelic('golden_ticket') || (save.upgrades.draftSlots || 0) >= 1) ? 4 : 3;
+    const picks = [];
+    if (upgradeRelics.length > 0 && (unownedRelics.length === 0 || Math.random() < 0.45)) {
+      picks.push(upgradeRelics[Math.floor(Math.random() * upgradeRelics.length)]);
+    } else if (unownedRelics.length > 0) {
+      picks.push(unownedRelics[Math.floor(Math.random() * unownedRelics.length)]);
+    }
+    const restPool = [...partPool, ...passives, ...upgradeRelics, ...unownedRelics]
+      .filter(x => !picks.includes(x))
+      .sort(() => Math.random() - 0.5);
+    while (picks.length < count && restPool.length > 0) {
+      picks.push(restPool.shift());
+    }
+    return picks;
+  }
+
+  function draftRerollCost() {
+    const gtLv = relicLv('golden_ticket');
+    const freeLimit = gtLv >= 3 ? 999 : gtLv === 2 ? 2 : (gtLv === 1 || (save.upgrades.draftSlots || 0) >= 2) ? 1 : 0;
+    if (run.rerollsUsed < freeLimit) return 0;
+    const discLv = save.upgrades.discountDraft || 0;
+    const raw = 40 + run.rerollsUsed * (discLv >= 2 ? 15 : 30);
+    let cost = Math.max(5, Math.round(raw * Math.pow(0.5, discLv)));
+    if (run.marble && run.marble.id === 'shogun') cost = Math.max(5, Math.round(cost * 0.5));
+    return cost;
+  }
+
+  function renderDraftChoices() {
+    const picks = buildDraftPicks();
+    draftChoices.innerHTML = '';
+    picks.forEach(pk => {
+      const btn = document.createElement('button');
+      btn.className = `draft-card ${pk.kind === 'relic' ? 'relic-draft' : ''}`;
+      const cv = document.createElement('canvas');
+      cv.width = 40; cv.height = 40;
+      const c = cv.getContext('2d');
+      if (pk.kind === 'part') {
+        drawShowaPeg(c, pk.key, 20, 20, 14, run.theme, 2, 0.3, false, 1);
+      } else if (pk.kind === 'relic') {
+        drawRelicSeal(c, pk.relic, 20, 20, 15);
+      } else {
+        drawMarbleShowa(c, run.marble, 20, 20, 14, pk.kind === 'passive_balls');
+      }
+      const txt = document.createElement('div');
+      txt.innerHTML = `<strong>${pk.title}</strong><span>${pk.desc}</span>`;
+      btn.appendChild(cv);
+      btn.appendChild(txt);
+      btn.addEventListener('click', () => {
+        if (pk.kind === 'part') {
+          run.inventory[pk.key] = (run.inventory[pk.key] || 0) + (pk.amt || 2);
+          run.selectedPeg = pk.key;
+        } else if (pk.kind === 'relic') {
+          grantRelic(pk.relic.id);
+        } else if (pk.kind === 'passive_pins') {
+          run.basicBonus += 4;
+        } else if (pk.kind === 'passive_balls') {
+          run.dropsLeft += 2;
+        }
+        draftModal.classList.add('hidden');
+        sfxChinJara();
+        renderPartDrawer();
+        updatePlayHUD();
+        cgGameplayStart();
+      });
+      draftChoices.appendChild(btn);
+    });
+
+    const cost = draftRerollCost();
+    draftRerollBtn.textContent = cost === 0 ? L('重抽補給 (免費!)','引き直し (無料!)','Reroll (Free!)') : `${L('重抽補給','引き直し','Reroll')} ($${cost})`;
+    draftRerollBtn.disabled = run.cash < cost;
+  }
+
+  function openWaveDraft() {
+    cgGameplayStop();
+    run.rerollsUsed = 0;
+    const boss = currentBoss();
+    draftDesc.textContent = boss && BOSS_INFO[boss]
+      ? L(`下波首領詞綴【${BOSS_INFO[boss].tag}】：${BOSS_INFO[boss].desc}`, `次波ボス規則【${T(BOSS_INFO[boss], 'tag')}】：${T(BOSS_INFO[boss], 'desc')}`, `Boss Rule [${T(BOSS_INFO[boss], 'tag')}]: ${T(BOSS_INFO[boss], 'desc')}`)
+      : L('挑選一組機台零件、緣起物御守或強化，迎接下一波更高帳單！', 'パーツ・縁起物お守り・強化から1つ選び、次の波へ備えましょう！', 'Pick a part, relic, or boost for the next wave!');
+    if (draftCashOutBtn) {
+      if (run.mode === 'venture') {
+        const curMult = ventureMult(run.wave);
+        const cashOutAmt = Math.round(run.ventureStake * curMult);
+        draftCashOutBtn.textContent = L(`見好就收：領走 +${cashOutAmt} 金錠 (x${curMult})`, `精算して退出 (+${cashOutAmt} 金塊 / x${curMult})`, `Cash Out: +${cashOutAmt} Ingots (x${curMult})`);
+        draftCashOutBtn.classList.remove('hidden');
+      } else {
+        draftCashOutBtn.classList.add('hidden');
+      }
+    }
+    renderDraftChoices();
+    draftModal.classList.remove('hidden');
+  }
+
+  if (draftCashOutBtn) {
+    draftCashOutBtn.addEventListener('click', () => {
+      if (!run || run.mode !== 'venture') return;
+      draftModal.classList.add('hidden');
+      finishRun(true);
+    });
+  }
+
+  draftRerollBtn.addEventListener('click', () => {
+    if (!run) return;
+    const cost = draftRerollCost();
+    if (run.cash < cost) return;
+    run.cash -= cost;
+    run.rerollsUsed += 1;
+    sfxWoodThud();
+    updatePlayHUD();
+    renderDraftChoices();
+  });
+
+  function finishRun(won) {
+    run.gameOver = true;
+    cgGameplayStop();
+    let reward = 0;
+    if (run.mode === 'endless') {
+      reward = run.wave * 20;
+      if (run.wave > save.endlessBestWave) save.endlessBestWave = run.wave;
+      if (run.cash > save.endlessBestCash) save.endlessBestCash = Math.round(run.cash);
+    } else if (run.mode === 'venture') {
+      if (won) {
+        const mVal = ventureMult(run.wave);
+        reward = Math.round(run.ventureStake * mVal);
+        if (mVal > (save.ventureBestMult || 0)) save.ventureBestMult = mVal;
+      } else {
+        reward = 0;
+      }
+    } else if (run.mode === 'daily') {
+      const today = getTodayKey();
+      const prev = save.dailyBest[today] || 0;
+      if (run.cash > prev) save.dailyBest[today] = Math.round(run.cash);
+      if (won && save.dailyClearedDate !== today) {
+        save.dailyClearedDate = today;
+        reward = 140;
+      } else {
+        reward = won ? 65 : Math.max(12, run.wave * 8);
+      }
+    } else {
+      const alreadyCleared = save.clearedStages.includes(run.stage.id);
+      const fee = stageEntryFee(run.stage);
+      if (won) {
+        if (run.stage.id === 0) {
+          const finalBill = run.stage.bills[run.stage.bills.length - 1] || 1150;
+          const perfBonus = Math.min(80, Math.floor(Math.max(0, run.cash - finalBill) / 280));
+          reward = stage0FarmReward() + perfBonus;
+        } else {
+          reward = alreadyCleared
+            ? Math.max(fee + 35, Math.round(run.stage.reward * 0.72))
+            : run.stage.reward;
+        }
+      } else {
+        reward = run.stage.id === 0 ? Math.max(20, run.wave * 20) : Math.min(40, Math.round(fee * 0.30));
+      }
+      const prevBest = save.bestScores[run.stage.id] || 0;
+      if (run.cash > prevBest) save.bestScores[run.stage.id] = Math.round(run.cash);
+      if (won && !alreadyCleared) save.clearedStages.push(run.stage.id);
+    }
+
+    if (run.cash > save.stats.maxCashRun) save.stats.maxCashRun = Math.round(run.cash);
+    if (run.jackpotsHit > save.stats.maxJackpotsRun) save.stats.maxJackpotsRun = run.jackpotsHit;
+    save.gems += reward;
+    persist();
+
+    const pName = save.playerName || L('昭和打珠師', '昭和打ち師', 'Player');
+    endSeal.textContent = run.mode === 'endless' ? L(`第${run.wave}波`, `第${run.wave}波`, `Wave ${run.wave}`) : (won ? L('完納','完納','CLEAR') : L('破產','破産','BUST'));
+    endTitle.textContent = run.mode === 'endless' ? L('無盡千本組結算', '無尽千本組 精算', 'Endless Result') : (won ? L('本局帳單全數清償', '請求全額完納！', 'All Bills Cleared!') : L('營收未達帳單門檻', '売上未達・破産', 'Short of Bill Target'));
+    endDesc.textContent = L(
+      `打珠師【${pName}】累計營收 $${Math.round(run.cash)}｜持有緣起物 ${run.relics.length} 個。可回番付工坊鑄造新彈珠或領取懸賞。`,
+      `打ち師【${pName}】累計売上 $${Math.round(run.cash)}｜所持縁起物 ${run.relics.length} 個。番付工房で新玉購入や懸賞受取ができます。`,
+      `Player [${pName}] Total Cash $${Math.round(run.cash)} | Relics: ${run.relics.length}. Return to Hub to upgrade!`
+    );
+    endGemReward.textContent = `+${reward} ${L('金錠','金塊','Ingots')}`;
+    run.lastReward = reward;
+    run.doubledReward = false;
+    if (won && (run.stage.boss || run.stage.id === 29)) cgHappytime();
+    if (modalReviveAdBtn) {
+      modalReviveAdBtn.disabled = false;
+      modalReviveAdBtn.classList.toggle('hidden', !(cgAdsAvailable && !won && !run.revivedOnce));
+    }
+    if (modalDoubleAdBtn) {
+      modalDoubleAdBtn.disabled = false;
+      modalDoubleAdBtn.classList.toggle('hidden', !(cgAdsAvailable && reward > 0 && !run.doubledReward && run.mode !== 'venture'));
+    }
+    endModal.classList.remove('hidden');
+  }
+
+  function checkWaveAdvance() {
+    if (!run || run.gameOver || run.dropsLeft > 0 || run.balls.length > 0) return;
+    const waveBill = currentWaveBill();
+    if (run.cash < waveBill) {
+      finishRun(false);
+      return;
+    }
+
+    // Overkill bonus carryover for clearing well above the bill
+    const surplus = run.cash - waveBill;
+    if (surplus > 0 && run.wave + 1 < ((run.mode === 'endless' || run.mode === 'venture') ? 9999 : (run.mode === 'daily' ? 4 : run.stage.bills.length))) {
+      const overkillBonus = Math.min(Math.round(waveBill * 0.35), Math.round(surplus * 0.15));
+      if (overkillBonus >= 10) {
+        addRunCash(overkillBonus);
+        addPopup(CHUTE_X / 2, 132, `${L('超額紅利','超過ボーナス','OVERKILL')} +$${overkillBonus}`, '#d48d1d');
+      }
+    }
+
+    // End-of-wave interest & golden ticket bonus
+    const kobanLv = relicLv('koban_pouch');
+    const rate = kobanLv === 3 ? 0.30 : kobanLv === 2 ? 0.20 : kobanLv === 1 ? 0.12 : 0;
+    const cap = kobanLv === 3 ? 3000 : kobanLv === 2 ? 1600 : 800;
+    if (rate > 0) {
+      const interest = Math.min(cap, Math.round(run.cash * rate));
+      if (interest > 0) {
+        addRunCash(interest);
+        addPopup(CHUTE_X / 2, 160, `${L('生息','利息','INT')} +$${interest}`, '#1c5e48');
+      }
+    }
+    const gtLv = relicLv('golden_ticket');
+    if (gtLv >= 2) {
+      const gtCash = gtLv >= 3 ? 250 : 120;
+      addRunCash(gtCash);
+      addPopup(CHUTE_X / 2, 188, `${L('特等券','特等券','VIP')} +$${gtCash}`, '#a82b24');
+    }
+
+    save.dailyStats.wavesCleared = (save.dailyStats.wavesCleared || 0) + 1;
+    run.wave += 1;
+
+    const maxWaves = (run.mode === 'endless' || run.mode === 'venture') ? 9999 : (run.mode === 'daily' ? 4 : run.stage.bills.length);
+    if (run.wave >= maxWaves) {
+      finishRun(true);
+      return;
+    }
+
+    // Endless / Venture board shift every 3 waves
+    if ((run.mode === 'endless' || run.mode === 'venture') && run.wave % 3 === 0) {
+      const nextSt = STAGES[(run.wave / 3) % STAGES.length];
+      run.stage = nextSt;
+      run.pegs = nextSt.buildPegs().map((p, idx) => ({ ...p, id: idx, level: 1, charge: 0, hits: 0, flash: 0, spin: 0, spinVel: 0 }));
+      run.movers = nextSt.movers.map(mv => ({ ...mv }));
+    }
+
+    run.eventBillMult = 1;
+    run.eventSlotBonus = 0;
+    run.eventEdgeZero = false;
+    run.dropsLeft = 5 + (save.upgrades.extraDrops || 0);
+    run.wrenchLeft = 1 + (save.upgrades.wrenchUses || 0) + (run.marble.id === 'brass' ? 1 : 0);
+    run.nudgesLeft = 2 + (save.upgrades.nudgeCap || 0);
+    run.edgeSpringsLeft = [save.upgrades.edgeSpring || 0, save.upgrades.edgeSpring || 0];
+    const tsLv = relicLv('tulip_spring');
+    const tulipInit = Math.max(tsLv > 0 ? 1 + tsLv : 0, save.upgrades.tulipOpening || 0);
+    if (tulipInit > 0) run.tulipOpen = Math.max(run.tulipOpen, tulipInit);
+    persist();
+    updatePlayHUD();
+    if (eventModal && run.wave >= 1 && (run.eventsSeen || 0) < 2 && Math.random() < 0.50) {
+      openParlorEvent(() => openWaveDraft());
+    } else {
+      openWaveDraft();
+    }
+  }
+
+  function openParlorEvent(onDone) {
+    const evs = [
+      {
+        id: 'patron_bet',
+        seal: L('戰帖','勝負','BET'),
+        title: L('常客下戰帖', '常連からの挑戦', 'Patron Wager'),
+        desc: L('下波帳單 +20%，但立刻隨機獲得 1 個緣起物（或升級現有御守）！', '次波の請求 +20%、代わりに即座に縁起物+1（または強化）！', 'Next wave bill +20%, but gain/upgrade 1 random Relic immediately!'),
+        accept: L('接戰 (+1 御守)', '受けて立つ (+1)', 'Accept (+1 Relic)'),
+        can: () => RELICS.some(r => relicLv(r.id) < 3),
+        apply: () => {
+          run.eventBillMult = 1.20;
+          const pool = RELICS.filter(r => relicLv(r.id) < 3);
+          if (pool.length) {
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+            grantRelic(pick.id);
+            addPopup(CHUTE_X / 2, 165, `${T(pick, 'name')} Lv.${relicLv(pick.id)}!`, '#a82b24');
+          }
+        }
+      },
+      {
+        id: 'black_market',
+        seal: L('黑市','闇市','MOD'),
+        title: L('黑市零件商', '闇パーツ職人', 'Back-Alley Tinkerer'),
+        desc: L('支付目前營收 18%，立即把盤面上 1 顆已裝零件免費升星（上限 ★3）！', '現売上の18%を支払い、盤面の装着パーツ1個を即星アップ！', 'Pay 18% of current cash to immediately star-up 1 modded peg on board!'),
+        accept: L('改裝升星 (-18% 營收)', '強化する (-18%)', 'Upgrade Peg (-18% Cash)'),
+        can: () => run.pegs.some(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && (p.level || 1) < 3),
+        apply: () => {
+          const cost = Math.round(run.cash * 0.18);
+          run.cash = Math.max(0, run.cash - cost);
+          const targets = run.pegs.filter(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && (p.level || 1) < 3);
+          if (targets.length) {
+            const p = targets[Math.floor(Math.random() * targets.length)];
+            p.level = (p.level || 1) + 1;
+            p.spinVel = 16;
+            addPopup(p.x, p.y, `${L('黑市升 ★','闇市 ★','MOD ★')}${p.level}!`, '#a82b24');
+          }
+        }
+      },
+      {
+        id: 'fever_night',
+        seal: L('大當','大当','HOT'),
+        title: L('店長招待 · 大當熱潮', '店長サービス・大当り祭り', 'Parlor Fever Night'),
+        desc: L('下波全底袋倍率 +1，但下波「拍台微晃」次數減半！', '次波は全ポケット倍率 +1！ただし台揺らし回数が半減！', 'All bottom slots +1x next wave, but mid-drop Nudges are halved!'),
+        accept: L('全袋 +1x (拍台減半)', '受ける (全袋+1x)', 'Accept (+1x Slots)'),
+        can: () => true,
+        apply: () => {
+          run.eventSlotBonus = 1;
+          run.nudgesLeft = Math.max(1, Math.floor((run.nudgesLeft || 2) / 2));
+        }
+      },
+      {
+        id: 'mystery_box',
+        seal: L('抽箱','福引','BOX'),
+        title: L('昭和神祕零件箱', '謎のパーツ箱', 'Mystery Parts Crate'),
+        desc: L('下波彈珠減少 1 顆，換取隨機 2 個「六葉風車／倍率方塊／算盤珠夾」高階零件！', '次波の持ち玉 -1 の代わりに、高機能パーツ2個を獲得！', '-1 ball next wave in exchange for 2 high-tier parts (Split/Mult/Abacus)!'),
+        accept: L('開箱 (-1 珠換 2 零件)', '開ける (-1玉/+2部品)', 'Open (-1 Ball, +2 Parts)'),
+        can: () => (run.dropsLeft || 0) > 2,
+        apply: () => {
+          run.dropsLeft = Math.max(1, run.dropsLeft - 1);
+          const hi = ['split', 'mult', 'anvil'];
+          for (let k = 0; k < 2; k++) {
+            const pk = hi[Math.floor(Math.random() * hi.length)];
+            run.inventory[pk] = (run.inventory[pk] || 0) + 1;
+          }
+        }
+      },
+      {
+        id: 'master_tune',
+        seal: L('調校','調整','TUNE'),
+        title: L('老匠人磨珠', '老職人の玉磨き', 'Master Ball Polish'),
+        desc: L('支付目前營收 12%，本局所有彈珠永久初值 +4！', '現売上の12%を支払い、今局ずっと玉の初期値 +4！', 'Pay 12% of current cash for permanent +4 base ball value this run!'),
+        accept: L('磨珠 (+4 初值)', '磨く (+4 初期値)', 'Polish (+4 Base Val)'),
+        can: () => run.cash >= 100,
+        apply: () => {
+          run.cash = Math.max(0, run.cash - Math.round(run.cash * 0.12));
+          run.eventBaseValBonus = (run.eventBaseValBonus || 0) + 4;
+        }
+      },
+      {
+        id: 'tulip_festival',
+        seal: L('花見','花見','BLOOM'),
+        title: L('花瓣祭典前夜', '花弁まつり前夜', 'Tulip Bloom Festival'),
+        desc: L('下波開局花瓣直接多開 2 層，但拔釘次數 -1！', '次波の開幕花弁 +2 層！ただし釘抜き回数 -1！', 'Start next wave with +2 Tulip levels, but -1 Peg Pull!'),
+        accept: L('開瓣 (+2 花瓣)', '開く (+2 花弁)', 'Accept (+2 Tulip)'),
+        can: () => (run.wrenchLeft || 0) >= 1,
+        apply: () => {
+          run.tulipOpen = (run.tulipOpen || 0) + 2;
+          run.wrenchLeft = Math.max(0, (run.wrenchLeft || 1) - 1);
+        }
+      },
+      {
+        id: 'dice_gamble',
+        seal: L('丁半','丁半','DICE'),
+        title: L('壺振師現身 · 丁半賭局', '壺振り師・丁半勝負', 'Cho-Han Dice Wager'),
+        desc: L('押上目前營收 30% 猜丁半：55% 勝率翻 2.5 倍（淨賺 +45%）再送 1 顆高階零件；輸了贈拔釘 +1！', '現売上の30%を賭け丁半勝負！55%で2.5倍＆高機能パーツ+1、負けても釘抜き+1！', 'Wager 30% cash on Cho-Han (55% win -> 2.5x + high-tier part; loss -> +1 Pull)!'),
+        accept: L('下注開骰 (-30% 賭注)', '勝負する (30%賭け)', 'Wager 30% Cash'),
+        can: () => run.cash >= 120,
+        apply: () => {
+          const bet = Math.round(run.cash * 0.30);
+          if (Math.random() < 0.55) {
+            addRunCash(Math.round(bet * 1.5));
+            const hi = ['split', 'mult', 'anvil'];
+            const pk = hi[Math.floor(Math.random() * hi.length)];
+            run.inventory[pk] = (run.inventory[pk] || 0) + 1;
+            addPopup(CHUTE_X / 2, 170, L('丁半大勝!', '丁半大勝!', 'DICE WIN!'), '#a82b24');
+          } else {
+            run.cash = Math.max(0, run.cash - bet);
+            run.wrenchLeft = (run.wrenchLeft || 0) + 1;
+            addPopup(CHUTE_X / 2, 170, L('惜敗 · 贈拔釘+1', '惜敗・釘抜き+1', 'LOST · +1 PULL'), '#1c5e48');
+          }
+        }
+      },
+      {
+        id: 'mystery_marble',
+        seal: L('急援','秘蔵','LOAN'),
+        title: L('店主秘藏珠急援', '店主の秘蔵玉貸与', 'Secret Parlor Marble'),
+        desc: L('店主從櫃底拿出 1 顆隨機高階秘藏珠給你打完本局，僅收下波帳單 +10% 租金！', '店主が奥から秘蔵の上級玉を貸与！次波の請求 +10% だけで今局ずっと使用可！', 'Borrow a random high-tier marble for the rest of this run (+10% next wave bill)!'),
+        accept: L('換上秘藏珠 (+10% 帳單)', '秘蔵玉を借りる', 'Equip Secret Marble'),
+        can: () => ['sakura', 'lucky7', 'shogun', 'taichi'].some(id => id !== run.marble.id),
+        apply: () => {
+          const pool = ['sakura', 'lucky7', 'shogun', 'taichi'].filter(id => id !== run.marble.id);
+          const pickId = pool[Math.floor(Math.random() * pool.length)];
+          const mObj = MARBLES.find(x => x.id === pickId);
+          if (mObj) {
+            run.marble = mObj;
+            run.eventBillMult = 1.10;
+            addPopup(CHUTE_X / 2, 170, `${L('秘藏急援：','秘蔵貸与：','SECRET: ')}${T(mObj, 'name')}!`, '#a82b24');
+          }
+        }
+      },
+      {
+        id: 'nail_master',
+        seal: L('調釘','釘師','NAIL'),
+        title: L('釘師傅偷調釘距', '釘師の特別調整', 'Master Nail Tuning'),
+        desc: L('支付目前營收 22%，隨機挑場上 1 種「★1 零件」整批全部升為 ★2！', '現売上の22%を支払い、盤面上の同種★1パーツ1種類をまとめて★2へ！', 'Pay 22% cash to upgrade ALL ★1 pegs of one random type on board to ★2!'),
+        accept: L('整批調校 (-22% 營收)', '一括強化 (-22%)', 'Batch Upgrade (-22%)'),
+        can: () => run.cash >= 100 && run.pegs.some(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && (p.level || 1) === 1),
+        apply: () => {
+          run.cash = Math.max(0, run.cash - Math.round(run.cash * 0.22));
+          const lv1Pegs = run.pegs.filter(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && (p.level || 1) === 1);
+          const types = [...new Set(lv1Pegs.map(p => p.type))];
+          if (types.length) {
+            const pickType = types[Math.floor(Math.random() * types.length)];
+            let cnt = 0;
+            lv1Pegs.forEach(p => {
+              if (p.type === pickType) { p.level = 2; p.spinVel = 16; cnt++; }
+            });
+            addPopup(CHUTE_X / 2, 170, L(`調釘整批升 ★2 (x${cnt})!`, `一括 ★2 強化 (x${cnt})!`, `BATCH ★2 (x${cnt})!`), '#a82b24');
+          }
+        }
+      },
+      {
+        id: 'kids_cheer',
+        seal: L('圍觀','応援','KIDS'),
+        title: L('駄菓子屋小學生圍觀', '駄菓子屋の子供たち', 'Neighborhood Kids Cheer'),
+        desc: L('放學小孩圍在台前大喊打進大當！下波 +2 顆彈珠且 +2 次拍台，但兩側最外邊袋變為 x0！', '子供たちの声援で次波 +2玉＆+2台揺らし！ただし左右端ポケットが x0 に！', '+2 Marbles & +2 Nudges next wave, but outermost edge pockets become x0!'),
+        accept: L('回應喝采 (+2珠 +2拍台)', '受ける (+2玉/+2揺)', 'Accept (+2 Balls/+2 Nudge)'),
+        can: () => true,
+        apply: () => {
+          run.dropsLeft += 2;
+          run.nudgesLeft = (run.nudgesLeft || 0) + 2;
+          run.eventEdgeZero = true;
+          addPopup(CHUTE_X / 2, 170, L('小學生喝采 +2珠 +2拍台!', '声援 +2玉 +2台揺らし!', '+2 BALLS +2 NUDGE!'), '#1c5e48');
+        }
+      },
+      {
+        id: 'blackout_neon',
+        seal: L('停電','停電','NEON'),
+        title: L('昭和停電 · 備用霓虹', '昭和停電・予備ネオン', 'Showa Blackout Neon'),
+        desc: L('店內跳電微光中，店主幫你把盤面 2 顆空釘孔免費裝上隨機零件，代價是下波彈珠 -1 顆！', '停電のどさくさで盤面の空き釘2箇所にランダム部品を無料装着！次波持ち玉 -1！', 'Install 2 random parts into empty peg slots for free, at -1 marble next wave!'),
+        accept: L('霓虹搶裝 (+2 盤面零件)', '装着する (+2部品)', 'Install (+2 Board Parts)'),
+        can: () => (run.dropsLeft || 0) > 2 && run.pegs.filter(p => p.type === 'empty').length >= 2,
+        apply: () => {
+          run.dropsLeft = Math.max(1, run.dropsLeft - 1);
+          const empties = run.pegs.filter(p => p.type === 'empty');
+          const pool = ['coin', 'split', 'bumper', 'magnet', 'anvil'];
+          for (let k = 0; k < 2 && empties.length > 0; k++) {
+            const idx = Math.floor(Math.random() * empties.length);
+            const p = empties.splice(idx, 1)[0];
+            p.type = pool[Math.floor(Math.random() * pool.length)];
+            p.level = 1; p.hits = 0; p.charge = 0; p.spin = 0; p.spinVel = 14;
+          }
+          addPopup(CHUTE_X / 2, 170, L('霓虹搶裝 2 零件!', 'ネオン装着 2部品!', 'NEON +2 PARTS!'), '#c9973b');
+        }
+      },
+      {
+        id: 'pawn_relic',
+        seal: L('當鋪','質屋','PAWN'),
+        title: L('黑市當鋪 · 典當御守換極三星', '闇質屋・お守り質入れ', 'Black-Market Pawnshop'),
+        desc: L('典當身上隨機 1 級御守，立刻換取當波帳單 45% 現金＋將場上 1 顆零件直升 ★3 極三星！', 'ランダムな縁起物Lv-1を質入れし、請求45%分の現金＋盤面パーツ1個を即★3へ！', 'Pawn 1 random Relic level for 45% wave-bill cash + instant ★3 peg upgrade!'),
+        accept: L('典當換 ★3 (御守 -1 級)', '質入れ (★3昇格)', 'Pawn (-1 Relic Lv -> ★3)'),
+        can: () => Object.values(run.relicLevels || {}).some(v => v > 0) && run.pegs.some(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && (p.level || 1) < 3),
+        apply: () => {
+          const ownedIds = Object.keys(run.relicLevels || {}).filter(id => (run.relicLevels[id] || 0) > 0);
+          if (ownedIds.length) {
+            const rid = ownedIds[Math.floor(Math.random() * ownedIds.length)];
+            run.relicLevels[rid] -= 1;
+            if (run.relicLevels[rid] <= 0) {
+              delete run.relicLevels[rid];
+              run.relics = (run.relics || []).filter(x => x !== rid);
+            }
+          }
+          addRunCash(Math.round(currentBill() * 0.45));
+          const targets = run.pegs.filter(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && (p.level || 1) < 3);
+          if (targets.length) {
+            const p = targets[Math.floor(Math.random() * targets.length)];
+            p.level = 3; p.spinVel = 18;
+            addPopup(p.x, p.y, L('典當換 ★3 極三星!', '質入れ ★3 極み!', 'PAWN ★3 MAX!'), '#a82b24');
+          }
+        }
+      }
+    ];
+    const valid = evs.filter(ev => ev.can());
+    if (!valid.length) { onDone(); return; }
+    const ev = valid[Math.floor(Math.random() * valid.length)];
+    run.eventsSeen = (run.eventsSeen || 0) + 1;
+
+    cgGameplayStop();
+    eventSeal.textContent = ev.seal;
+    eventTitle.textContent = ev.title;
+    eventDesc.textContent = ev.desc;
+    eventAcceptBtn.textContent = ev.accept;
+    eventDeclineBtn.textContent = L('婉拒（穩穩打）', '見送る（堅実に進む）', 'Decline (Play Safe)');
+    eventAcceptBtn.onclick = () => {
+      eventModal.classList.add('hidden');
+      ev.apply();
+      sfxChinJara();
+      renderPartDrawer();
+      updatePlayHUD();
+      onDone();
+    };
+    eventDeclineBtn.onclick = () => {
+      eventModal.classList.add('hidden');
+      sfxWoodThud();
+      onDone();
+    };
+    eventModal.classList.remove('hidden');
+  }
+
+  function resolveSegmentCollision(b, x1, y1, x2, y2, bounce, sound = 'wood', isRamp = false) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq < 0.001) return;
+    const t = Math.max(0, Math.min(1, ((b.x - x1) * dx + (b.y - y1) * dy) / lenSq));
+    const cx = x1 + t * dx;
+    const cy = y1 + t * dy;
+    const distX = b.x - cx;
+    const distY = b.y - cy;
+    const dist = Math.hypot(distX, distY);
+    const minD = b.r + 5;
+    if (dist < minD && dist > 0.001) {
+      const nx = distX / dist;
+      const ny = distY / dist;
+      b.x = cx + nx * minD;
+      b.y = cy + ny * minD;
+      const dot = b.vx * nx + b.vy * ny;
+      if (dot < 0) {
+        b.vx = (b.vx - 2 * dot * nx) * bounce;
+        b.vy = (b.vy - 2 * dot * ny) * bounce;
+        if (ny < -0.94 && Math.abs(nx) < 0.12) {
+          b.vx += (Math.random() < 0.5 ? -1 : 1) * 32;
+        }
+        if (sound === 'wood') sfxWoodThud();
+      }
+      if (isRamp && ny < -0.15) {
+        const len = Math.sqrt(lenSq);
+        let tx = dx / len;
+        let ty = dy / len;
+        if (ty < 0) { tx = -tx; ty = -ty; }
+        if (ty > 0.05) {
+          const tanSpeed = b.vx * tx + b.vy * ty;
+          if (tanSpeed < 110) {
+            const boost = 110 - tanSpeed;
+            b.vx += tx * boost;
+            b.vy += ty * boost;
+          }
+        }
+      }
+    }
+  }
+
+  function stepPhysics(dt) {
+    if (!run || run.gameOver) return;
+
+    if (run.charging) {
+      if (run.plungerPull < 0.22) { run.plungerPull = 0.22; run.plungerDir = 1; }
+      run.plungerPull += dt * 0.38 * (run.plungerDir || 1);
+      if (run.plungerPull >= 1) { run.plungerPull = 1; run.plungerDir = -1; }
+      else if (run.plungerPull <= 0.22) { run.plungerPull = 0.22; run.plungerDir = 1; }
+      plungerFill.style.width = `${Math.round(run.plungerPull * 100)}%`;
+    } else {
+      plungerFill.style.width = '0%';
+    }
+
+    const subSteps = 3;
+    const subDt = (dt * run.speed) / subSteps;
+    const m = run.marble;
+    const comboExtra = 0;
+    const slotW = (CHUTE_X - 22) / 5;
+    const boss = currentBoss();
+
+    run.bulbTimer += dt * (run.tulipOpen > 0 ? 10 : 3);
+    if (run.tulipCd > 0) run.tulipCd = Math.max(0, run.tulipCd - dt);
+    if (run.nudgeCd > 0) run.nudgeCd = Math.max(0, run.nudgeCd - dt);
+    if (run.nudgeKickX) {
+      run.nudgeKickX *= Math.pow(0.001, dt);
+      if (Math.abs(run.nudgeKickX) < 0.2) run.nudgeKickX = 0;
+    }
+    if (run.gimmick) {
+      const gm = run.gimmick;
+      gm.cd = Math.max(0, gm.cd - dt * run.speed);
+      gm.drumFlash = Math.max(0, gm.drumFlash - dt * 2.5);
+      gm.gateFlash = Math.max(0, gm.gateFlash - dt * 2.5);
+      gm.vortexFlash = Math.max(0, gm.vortexFlash - dt * 2.5);
+      gm.ventFlash[0] = Math.max(0, gm.ventFlash[0] - dt * 2.5);
+      gm.ventFlash[1] = Math.max(0, gm.ventFlash[1] - dt * 2.5);
+      gm.fanFlash[0] = Math.max(0, gm.fanFlash[0] - dt * 2.5);
+      gm.fanFlash[1] = Math.max(0, gm.fanFlash[1] - dt * 2.5);
+      gm.prismFlash[0] = Math.max(0, gm.prismFlash[0] - dt * 2.5);
+      gm.prismFlash[1] = Math.max(0, gm.prismFlash[1] - dt * 2.5);
+      gm.gearFlash[0] = Math.max(0, gm.gearFlash[0] - dt * 2.5);
+      gm.gearFlash[1] = Math.max(0, gm.gearFlash[1] - dt * 2.5);
+    }
+
+    run.movers.forEach(mv => {
+      mv.x += mv.dir * mv.speed * dt * run.speed;
+      if (mv.x > mv.maxX) { mv.x = mv.maxX; mv.dir = -1; }
+      if (mv.x < mv.minX) { mv.x = mv.minX; mv.dir = 1; }
+    });
+
+    for (let s = 0; s < subSteps; s++) {
+      // Ball-to-Ball elastic collisions
+      for (let i = 0; i < run.balls.length; i++) {
+        for (let j = i + 1; j < run.balls.length; j++) {
+          const a = run.balls[i];
+          const b = run.balls[j];
+          if (!a.inPlay || !b.inPlay) continue;
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const d = Math.hypot(dx, dy);
+          const minD = a.r + b.r;
+          if (d < minD && d > 0.01) {
+            const nx = dx / d;
+            const ny = dy / d;
+            const overlap = (minD - d) * 0.5;
+            a.x -= nx * overlap; a.y -= ny * overlap;
+            b.x += nx * overlap; b.y += ny * overlap;
+            const dvx = a.vx - b.vx;
+            const dvy = a.vy - b.vy;
+            const imp = dvx * nx + dvy * ny;
+            if (imp > 0) {
+              a.vx -= imp * nx * 0.9; a.vy -= imp * ny * 0.9;
+              b.vx += imp * nx * 0.9; b.vy += imp * ny * 0.9;
+              sfxBrassPin(4);
+            }
+          }
+        }
+      }
+
+      for (let i = run.balls.length - 1; i >= 0; i--) {
+        const b = run.balls[i];
+        if (!b.inPlay) {
+          const pwr = b.launchPower || 0.5;
+          const railSpeed = 1150 + pwr * 450;
+          b.chuteDist = (b.chuteDist || 0) + railSpeed * subDt;
+          const straightLen = 495; // y: 650 -> 155
+          const archR = 112;       // cx=445, cy=155, from (557,155) to (465,45)
+          const archAngle = 1.39;  // rad (~79.6 deg)
+          const archLen = archR * archAngle;
+          if (b.chuteDist < straightLen) {
+            b.x = 557; b.y = 650 - b.chuteDist; b.vx = 0; b.vy = -railSpeed;
+          } else if (b.chuteDist < straightLen + archLen) {
+            const ang = -(b.chuteDist - straightLen) / archR;
+            b.x = (W - 155) + Math.cos(ang) * archR;
+            b.y = 155 + Math.sin(ang) * archR;
+            b.vx = Math.sin(ang) * railSpeed;
+            b.vy = -Math.cos(ang) * railSpeed;
+          } else {
+            const ex = getPlungerExit(pwr);
+            b.inPlay = true;
+            b.x = ex.x;
+            b.y = ex.y;
+            b.vx = ex.vx + (b.twinSpread || 0);
+            b.vy = ex.vy;
+          }
+          continue;
+        }
+        b.vy += 680 * (m.gravScale || 1) * subDt;
+        if (b.inPlay && m.id !== 'iron' && (boss === 'wind' || boss === 'tycoon' || boss === 'blizzard')) {
+          b.vx += Math.sin(run.bulbTimer * 0.7) * 210 * subDt;
+        }
+        b.x += b.vx * subDt;
+        b.y += b.vy * subDt;
+
+        // Top curved arch dome redirection
+        if (b.y < 145) {
+          if (b.x > W - 155) {
+            const cx = W - 155; const cy = 155;
+            const rad = 134;
+            const dx = b.x - cx; const dy = b.y - cy;
+            const d = Math.hypot(dx, dy);
+            if (d > rad - b.r && d > 0.01) {
+              const nx = dx / d; const ny = dy / d;
+              b.x = cx + nx * (rad - b.r);
+              b.y = cy + ny * (rad - b.r);
+              const dot = b.vx * nx + b.vy * ny;
+              if (dot > 0) {
+                b.vx = (b.vx - 2 * dot * nx) * 0.92;
+                b.vy = (b.vy - 2 * dot * ny) * 0.92;
+              }
+            }
+          } else if (b.x < 155) {
+            const cx = 155; const cy = 155;
+            const rad = 134;
+            const dx = b.x - cx; const dy = b.y - cy;
+            const d = Math.hypot(dx, dy);
+            if (d > rad - b.r && d > 0.01) {
+              const nx = dx / d; const ny = dy / d;
+              b.x = cx + nx * (rad - b.r);
+              b.y = cy + ny * (rad - b.r);
+              const dot = b.vx * nx + b.vy * ny;
+              if (dot > 0) {
+                b.vx = (b.vx - 2 * dot * nx) * 0.9;
+                b.vy = (b.vy - 2 * dot * ny) * 0.9;
+              }
+            }
+          }
+        }
+
+        if (b.y < b.r + 22) { b.y = b.r + 22; b.vy = Math.abs(b.vy) * 0.85; }
+        if (b.x < b.r + 22) { b.x = b.r + 22; b.vx = Math.abs(b.vx) * 0.82; }
+        if (b.x > W - b.r - 22) { b.x = W - b.r - 22; b.vx = -Math.abs(b.vx) * 0.82; }
+
+        if (!b.inPlay && b.x < CHUTE_X - b.r - 4) b.inPlay = true;
+
+        resolveSegmentCollision(b, CHUTE_X, 145, CHUTE_X, H - 22, 0.78, 'wood');
+        if (b.inPlay) resolveSegmentCollision(b, CHUTE_X, 22, CHUTE_X, 145, 0.8, 'wood');
+
+        if (!b.inPlay) continue;
+
+        // Regional Board Mechanics (十國風土機關)
+        const rCh = run.gimmick ? run.gimmick.ch : (run.stage.ch || 0);
+        if (b.gimmickCd > 0) b.gimmickCd = Math.max(0, b.gimmickCd - subDt);
+        if (rCh === 0) {
+          // 九州: 櫻島火口泉
+          const vents = [[128, 565], [428, 565]];
+          vents.forEach(([vx, vy], vIdx) => {
+            if ((b.gimmickCd || 0) <= 0 && Math.hypot(b.x - vx, b.y - vy) < 24 + b.r && b.vy > -120) {
+              b.gimmickCd = 0.75;
+              b.vy = -540;
+              b.vx += (vIdx === 0 ? 95 : -95) + (Math.random() - 0.5) * 40;
+              run.gimmick.ventFlash[vIdx] = 1;
+              addRunCash(18);
+              spawnSpark(vx, vy - 8, '#e86830', 8);
+              addPopup(vx, vy - 18, L('噴泉+$18', '噴泉+$18', 'VENT+$18'), '#c8342b');
+              sfxPinwheel();
+            }
+          });
+        } else if (rCh === 1) {
+          // 四國: 鳴門大渦潮
+          const dx = 278 - b.x, dy = 392 - b.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 64 && dist > 1) {
+            b.vx += (dx / dist) * 240 * subDt;
+            b.vy += (dy / dist) * 240 * subDt;
+          }
+          if ((b.gimmickCd || 0) <= 0 && dist < 34 + b.r) {
+            b.gimmickCd = 1.05;
+            b.combos += 2;
+            b.vx = (b.x < 278 ? 1 : -1) * 230;
+            b.vy = -340;
+            run.gimmick.vortexFlash = 1;
+            addRunCash(24);
+            spawnSpark(278, 392, '#2a85a3', 8);
+            addPopup(278, 368, L('渦潮+$24', '渦潮+$24', 'VORTEX+$24'), '#1f6f8b');
+            sfxBrassPin(b.combos + 2);
+          }
+        } else if (rCh === 2) {
+          // 瀨戶: 嚴島潮汐門
+          const gx = 278 + Math.sin(run.bulbTimer * 0.45) * 110;
+          if (!b.gatePassed && Math.abs(b.x - gx) < 38 && Math.abs(b.y - 302) < 16) {
+            b.gatePassed = true;
+            b.val = Math.min(9999, Math.round(b.val * 1.35));
+            run.gimmick.gateFlash = 1;
+            spawnSpark(gx, 302, '#d13429', 7);
+            addPopup(gx, 282, L('鳥居×1.35', '鳥居×1.35', 'TORII×1.35'), '#c8342b');
+            sfxBrassPin(b.combos + 3);
+          }
+        } else if (rCh === 3) {
+          // 京阪: 花街舞扇賞 (cap per-ball triggers to prevent left-right infinite ping-pong)
+          const fans = [[126, 305], [430, 305]];
+          fans.forEach(([fx, fy], fIdx) => {
+            if ((b.gimmickCd || 0) <= 0 && (b.gionFanHits || 0) < 2 && Math.hypot(b.x - fx, b.y - fy) < 24 + b.r) {
+              b.gimmickCd = 1.35;
+              b.gionFanHits = (b.gionFanHits || 0) + 1;
+              b.vy = -430 - Math.random() * 50;
+              b.vx = (fIdx === 0 ? 95 : -95) + (Math.random() - 0.5) * 70;
+              run.gimmick.fanFlash[fIdx] = 1;
+              addRunCash(35);
+              run.tulipOpen = Math.min(3, run.tulipOpen + 1);
+              spawnSpark(fx, fy, '#d94862', 8);
+              addPopup(fx, fy - 16, L('舞扇+$35', '舞扇+$35', 'FAN+$35'), '#c94c6b');
+              sfxPinwheel();
+            }
+          });
+        } else if (rCh === 4) {
+          // 箱根: 湯本溫泉煙 (capped at 4 ticks per ball so it cannot float indefinitely)
+          if ((b.x < 96 || b.x > CHUTE_X - 74) && b.y > 250 && b.y < 560 && (b.steamCount || 0) < 4) {
+            b.vy -= 520 * subDt;
+            if ((b.gimmickCd || 0) <= 0) {
+              b.gimmickCd = 0.45;
+              b.steamCount = (b.steamCount || 0) + 1;
+              addRunCash(10);
+              addPopup(b.x, b.y - 14, L('湯煙+$10', '湯煙+$10', 'STEAM+$10'), '#3f8a78');
+              sfxBrassPin(b.combos + 1);
+            }
+          }
+        } else if (rCh === 5) {
+          // 蝦夷: 北國冰稜鏡
+          const prisms = [[192, 335], [364, 335]];
+          prisms.forEach(([px, py], pIdx) => {
+            if (run.gimmick.cd <= 0 && !b.gimmickUsed && run.balls.length < 22 && Math.hypot(b.x - px, b.y - py) < 20 + b.r) {
+              run.gimmick.cd = 2.6;
+              b.gimmickUsed = true;
+              run.gimmick.prismFlash[pIdx] = 1;
+              run.balls.push({
+                x: px + (pIdx === 0 ? 14 : -14), y: py,
+                vx: -b.vx * 0.85 + (pIdx === 0 ? 90 : -90), vy: b.vy,
+                r: b.r, val: Math.max(4, Math.round(b.val * 0.65)), combos: b.combos,
+                splitUsed: b.splitUsed, hasRecycle: b.hasRecycle, recycleLeft: b.recycleLeft ? 1 : 0, recycleBonus: b.recycleBonus || 0, anvilUsed: b.anvilUsed, taxed: b.taxed,
+                gimmickUsed: true, gatePassed: b.gatePassed, steamCount: 0, mintBoost: b.mintBoost || 1,
+                inPlay: true, anchorX: px, anchorY: py, anchorTime: 0, escapeCount: 0, phaseTimer: 0,
+                pegCd: {}, pegHits: {}, trail: []
+              });
+              spawnSpark(px, py, '#5bc0eb', 8);
+              addPopup(px, py - 16, L('冰鏡分珠', '氷鏡分裂', 'MIRROR SPLIT'), '#2d7fa3');
+              sfxPinwheel();
+            }
+          });
+        } else if (rCh === 6) {
+          // 下町: 江戶祭太鼓
+          const dx = b.x - 278, dy = b.y - 300;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 21 + b.r && dist > 0.01) {
+            const nx = dx / dist, ny = dy / dist;
+            b.x = 278 + nx * (21 + b.r);
+            b.y = 300 + ny * (21 + b.r);
+            const dot = b.vx * nx + b.vy * ny;
+            if (dot < 0) {
+              b.vx = (b.vx - 2 * dot * nx) * 1.18;
+              b.vy = (b.vy - 2 * dot * ny) * 1.18;
+            }
+            if ((b.gimmickCd || 0) <= 0) {
+              b.gimmickCd = 0.4;
+              run.gimmick.drumFlash = 1;
+              run.shake = 4;
+              let shocked = 0;
+              run.pegs.forEach(pg => {
+                if (pg.type !== 'pin' && shocked < 4 && Math.hypot(pg.x - 278, pg.y - 300) < 115) {
+                  pg.flash = 12;
+                  shocked += 1;
+                }
+              });
+              const drumCash = Math.max(15, shocked * 10);
+              addRunCash(drumCash);
+              run.rings.push({ x: 278, y: 300, r: 21, maxR: 110, color: '#c8342b', life: 1 });
+              addPopup(278, 276, `${L('太鼓+$', '太鼓+$', 'DRUM+$')}${drumCash}`, '#b83227');
+              sfxWoodThud();
+            }
+          }
+        } else if (rCh === 9) {
+          // 帝都: 造幣金齒輪
+          const gears = [[198, 345], [358, 345]];
+          gears.forEach(([gx, gy], gIdx) => {
+            if ((b.gimmickCd || 0) <= 0 && (b.gearHits || 0) < 3 && Math.hypot(b.x - gx, b.y - gy) < 22 + b.r) {
+              b.gimmickCd = 0.9;
+              b.gearHits = (b.gearHits || 0) + 1;
+              run.gimmick.gearFlash[gIdx] = 1;
+              addRunCash(45);
+              b.mintBoost = Math.min(2.0, (b.mintBoost || 1) * 1.25);
+              b.val = Math.min(9999, Math.round(b.val * 1.25));
+              b.vy = -330;
+              b.vx = (gIdx === 0 ? 125 : -125) + (Math.random() - 0.5) * 60;
+              spawnSpark(gx, gy, '#e6b84d', 8);
+              addPopup(gx, gy - 18, L('造幣+$45', '造幣+$45', 'MINT+$45'), '#b8861e');
+              sfxBrassPin(b.combos + 4);
+            }
+          });
+        }
+
+        // Boss Tax / Sekisho Line at y = 400
+        if ((boss === 'tax' || boss === 'sekisho') && !b.taxed && b.y >= 400) {
+          b.taxed = true;
+          if (b.combos < 5) {
+            const taxRate = boss === 'sekisho' ? 0.10 : 0.12;
+            const taxAmt = Math.max(1, Math.round(b.val * taxRate));
+            b.val = Math.max(4, b.val - taxAmt);
+            addPopup(b.x, b.y, `${boss === 'sekisho' ? L('盤查','検問','CHECK') : L('抽稅','徴税','TAX')} -${taxAmt}`, '#a82b24');
+          }
+        }
+
+        b.phaseTimer = Math.max(0, b.phaseTimer - subDt);
+        for (const pid in b.pegCd) {
+          if (b.pegCd[pid] > 0) b.pegCd[pid] = Math.max(0, b.pegCd[pid] - subDt);
+        }
+
+        // Spatial anti-stuck
+        if (Math.hypot(b.x - b.anchorX, b.y - b.anchorY) > 36) {
+          if (b.y > b.anchorY + 30) b.escapeCount = 0;
+          b.anchorX = b.x;
+          b.anchorY = b.y;
+          b.anchorTime = 0;
+        } else {
+          b.anchorTime += subDt;
+          if (b.anchorTime > 0.6) {
+            b.vx = (b.x < CHUTE_X * 0.5 ? 1 : -1) * (150 + Math.random() * 80);
+            b.vy = b.escapeCount >= 1 ? 220 : -210;
+            b.anchorTime = 0;
+            b.escapeCount += 1;
+            if (b.escapeCount >= 2) b.phaseTimer = 0.24;
+          }
+        }
+
+        if (b.phaseTimer <= 0) {
+          resolveSegmentCollision(b, 22, 340, 50, 405, 1.05, 'wood');
+          resolveSegmentCollision(b, 50, 405, 22, 470, 1.05, 'wood');
+          resolveSegmentCollision(b, CHUTE_X, 340, CHUTE_X - 28, 405, 1.05, 'wood');
+          resolveSegmentCollision(b, CHUTE_X - 28, 405, CHUTE_X, 470, 1.05, 'wood');
+
+          run.stage.walls.forEach(([x1, y1, x2, y2]) => {
+            resolveSegmentCollision(b, x1, y1, x2, y2, m.bounce, 'wood', true);
+          });
+          run.movers.forEach(mv => {
+            resolveSegmentCollision(b, mv.x - mv.w / 2, mv.y, mv.x + mv.w / 2, mv.y, 1.1, 'wood');
+          });
+
+          for (let k = 1; k <= 4; k++) {
+            const dx = 22 + k * slotW;
+            resolveSegmentCollision(b, dx, H - 92, dx, H - 22, 0.72, 'wood');
+          }
+
+          if (run.tulipOpen > 0) {
+            const cx = 22 + 2.5 * slotW;
+            const span = 46 + (save.upgrades.tulipBoost || 0) * 9;
+            resolveSegmentCollision(b, cx - span, H - 118, cx - 24, H - 88, 0.78, 'wood');
+            resolveSegmentCollision(b, cx + span, H - 118, cx + 24, H - 88, 0.78, 'wood');
+          }
+
+          if (run.tulipCd <= 0 && Math.hypot(b.x - 278, b.y - 565) < 22) {
+            run.tulipCd = 0.6;
+            const maxT = Math.max(3 + (save.upgrades.tulipBoost || 0), relicLv('tulip_spring') > 0 ? 1 + relicLv('tulip_spring') : 0);
+            const addT = (save.upgrades.tulipBoost || 0) >= 2 ? 2 : 1;
+            run.tulipOpen = Math.min(maxT, run.tulipOpen + addT);
+            addPopup(278, 555, L('花瓣開!','開花!','TULIP!'), '#a82b24');
+            sfxChinJara();
+          }
+
+          for (const p of run.pegs) {
+            if (p.type === 'empty') continue;
+
+            if (p.type === 'magnet' && (b.pegHits[p.id] || 0) === 0) {
+              const mdx = p.x - b.x;
+              const mdy = p.y - b.y;
+              const md = Math.hypot(mdx, mdy);
+              const magReach = 92 + (save.upgrades.magnetField || 0) * 26;
+              const magPull = 400 + (save.upgrades.magnetField || 0) * 90;
+              if (md < magReach && md > b.r + p.r + 4) {
+                const upScale = mdy < 0 ? 0.35 : 1;
+                b.vx += (mdx / md) * magPull * subDt;
+                b.vy += (mdy / md) * magPull * upScale * subDt;
+              }
+            }
+
+            const dx = b.x - p.x;
+            const dy = b.y - p.y;
+            const dist = Math.hypot(dx, dy);
+            const minD = b.r + p.r;
+            if (dist < minD && dist > 0.01) {
+              const nx = dx / dist;
+              const ny = dy / dist;
+              b.x = p.x + nx * minD;
+              b.y = p.y + ny * minD;
+
+              const dot = b.vx * nx + b.vy * ny;
+              const bounce = p.type === 'mult' ? 1.16 : m.bounce;
+              b.vx = (b.vx - 2 * dot * nx) * bounce + (Math.random() - 0.5) * 16;
+              b.vy = (b.vy - 2 * dot * ny) * bounce;
+              if (ny < -0.94 && Math.abs(nx) < 0.12) {
+                b.vx += (Math.random() < 0.5 ? -1 : 1) * 32;
+              }
+
+              const maxHits = p.type === 'mult' ? 3 : p.type === 'fan' ? 2 : 4;
+              const hitCount = b.pegHits[p.id] || 0;
+              if (hitCount >= maxHits) b.vy = Math.max(b.vy, 90);
+
+              if ((b.pegCd[p.id] || 0) <= 0 && hitCount < maxHits) {
+                b.pegCd[p.id] = 0.18;
+                b.pegHits[p.id] = hitCount + 1;
+
+                p.flash = 10;
+                if (p.type === 'split') p.spinVel = 15;
+                b.combos += 1;
+
+                const starMul = p.level === 3 ? 2.6 : p.level === 2 ? 1.75 : 1;
+
+                if (p.type !== 'pin') {
+                  run.rings.push({ x: p.x, y: p.y, r: p.r, maxR: p.r + 22, color: run.theme.rail, life: 1 });
+                  spawnSpark(p.x + nx * p.r, p.y + ny * p.r, m.baseCol, 4);
+                  if (!b.anvilUsed && hasRelic('heavy_anvil')) {
+                    b.anvilUsed = true;
+                    const anvilMul = relicLv('heavy_anvil') === 3 ? 3.0 : relicLv('heavy_anvil') === 2 ? 2.3 : 1.8;
+                    b.val = Math.min(9999, Math.round(b.val * anvilMul));
+                    addPopup(p.x, p.y - 16, `${L('鐵砧x', '金床x', 'ANVIL x')}${anvilMul}`, '#a82b24');
+                  }
+                }
+
+                // Relic & Marble hit triggers
+                if (hasRelic('maneki') && b.combos % 5 === 0) {
+                  const mkLv = relicLv('maneki');
+                  const mkCash = mkLv === 3 ? 85 : mkLv === 2 ? 50 : 25;
+                  addRunCash(mkCash);
+                  addPopup(b.x, b.y, `${L('貓鈴+$', '猫鈴+$', 'CAT+$')}${mkCash}`, '#1c5e48');
+                }
+                if (m.id === 'glass' && b.combos % 4 === 0) {
+                  b.vy = Math.min(b.vy, -290);
+                  b.val = Math.min(9999, Math.round(b.val * 1.18));
+                  addPopup(b.x, b.y - 10, L('彈躍 x1.18', '弾躍 x1.18', 'LIFT x1.18'), '#a82b24');
+                }
+                if (m.id === 'koban' && p.type !== 'pin' && p.type !== 'basic') {
+                  const kbCash = 12 * (p.level || 1);
+                  addRunCash(kbCash);
+                  addPopup(b.x, b.y - 10, `+$${kbCash}`, '#deb02c');
+                }
+                if (m.id === 'lucky7' && b.combos % 7 === 0) {
+                  addRunCash(77);
+                  b.val = Math.min(9999, Math.round(b.val * 1.35));
+                  run.hitStop = Math.max(run.hitStop || 0, 0.042);
+                  triggerHaptic([18, 24, 38]);
+                  addPopup(b.x, b.y, L('七福+$77', '七福+$77', '7x +$77'), '#a82b24');
+                }
+                if (m.id === 'iron' && p.type !== 'pin') {
+                  b.val = Math.min(9999, b.val + 6);
+                }
+
+                let hitAdd = m.hitBonus;
+                if (b.combos >= 4 && comboExtra > 0) hitAdd += comboExtra;
+                if (hitAdd > 0 && p.type !== 'pin') addRunCash(hitAdd);
+
+                // 淺草: 雷門大提燈 (every 6 non-pin peg hits triggers fireworks bonus)
+                if (p.type !== 'pin' && run.gimmick && run.gimmick.ch === 7) {
+                  run.gimmick.lanternHits += 1;
+                  if (run.gimmick.lanternHits >= 6) {
+                    run.gimmick.lanternHits = 0;
+                    const fwBonus = 65 * (run.wave + 1);
+                    addRunCash(fwBonus);
+                    run.shake = 7;
+                    run.rings.push({ x: 278, y: 134, r: 22, maxR: 130, color: '#fde047', life: 1 });
+                    spawnSpark(278, 134, '#fde047', 16);
+                    addPopup(278, 134, `${L('雷門+$', '雷門+$', 'GATE+$')}${fwBonus}`, '#d13429');
+                    sfxChinJara();
+                  }
+                }
+
+                if (p.type === 'pin') {
+                  const bpLv = relicLv('brass_polish');
+                  const bpAdd = bpLv === 3 ? 18 : bpLv === 2 ? 11 : bpLv === 1 ? 5 : 0;
+                  let g = 2 + run.basicBonus + bpAdd;
+                  if (m.id === 'amber') {
+                    b.val = Math.min(9999, b.val + 5);
+                    if (Math.random() < 0.30) g += 14;
+                  }
+                  addRunCash(g);
+                  sfxBrassPin(b.combos);
+                } else if (p.type === 'basic') {
+                  const baseGain = (m.id === 'iron' ? 18 : 6) + run.basicBonus;
+                  addRunCash(baseGain);
+                  addPopup(p.x, p.y, `+${baseGain + hitAdd}`, INK);
+                  sfxBrassPin(b.combos);
+                } else if (p.type === 'gold') {
+                  const add = Math.round(18 * starMul);
+                  b.val = Math.min(9999, b.val + add);
+                  addPopup(p.x, p.y, `+${add}`, '#a82b24');
+                  sfxBrassPin(b.combos + 3);
+                } else if (p.type === 'mult') {
+                  const multVal = p.level === 3 ? 2.1 : p.level === 2 ? 1.75 : 1.45;
+                  b.val = Math.min(9999, Math.round(b.val * multVal));
+                  addPopup(p.x, p.y, `x${multVal}`, '#a82b24');
+                  sfxWoodThud();
+                } else if (p.type === 'magnet') {
+                  const rtLv = relicLv('red_thread');
+                  if (rtLv > 0) {
+                    const rtCash = rtLv === 3 ? 90 : rtLv === 2 ? 55 : 28;
+                    const rtVal = rtLv === 3 ? 40 : rtLv === 2 ? 24 : 12;
+                    addRunCash(Math.round(rtCash * starMul));
+                    b.val = Math.min(9999, b.val + Math.round(rtVal * starMul));
+                    addPopup(p.x, p.y, `${L('紅線+$', '赤糸+$', 'THREAD+$')}${rtCash}`, '#a82b24');
+                  } else {
+                    const g = Math.round(8 * starMul);
+                    addRunCash(g);
+                    addPopup(p.x, p.y, `+${g}`, '#255c8a');
+                  }
+                  sfxBrassPin(b.combos);
+                } else if (p.type === 'recycle') {
+                  const charges = p.level >= 2 ? 2 : 1;
+                  const bonus = p.level === 3 ? 45 : p.level === 2 ? 25 : 10;
+                  b.recycleLeft = Math.max(b.recycleLeft || 0, charges);
+                  b.recycleBonus = Math.max(b.recycleBonus || 0, bonus);
+                  b.hasRecycle = true;
+                  addPopup(p.x, p.y, p.level >= 2 ? `${L('返魂×', '返魂×', 'RECYCLE×')}${b.recycleLeft}` : L('返魂', '返魂', 'RECYCLE'), '#1c5e48');
+                  sfxBrassPin(b.combos + 2);
+                } else if (p.type === 'gong') {
+                  p.hits += 1;
+                  sfxWoodThud();
+                  const deLv = relicLv('daruma_eye');
+                  const req = deLv >= 2 ? 2 : deLv === 1 ? 3 : 4;
+                  if (p.hits >= req) {
+                    p.hits = 0;
+                    const boost = Math.round(15 * starMul * (deLv >= 3 ? 1.5 : 1));
+                    run.balls.forEach(ob => { ob.val = Math.min(9999, ob.val + boost); });
+                    run.shake = 6;
+                    addPopup(p.x, p.y, `${L('銅鑼+', '銅鑼+', 'GONG+')}${boost}`, '#a82b24');
+                    sfxChinJara();
+                  }
+                } else if (p.type === 'piggy') {
+                  p.hits += 1;
+                  sfxBrassPin(b.combos);
+                  const deLv = relicLv('daruma_eye');
+                  const req = deLv >= 2 ? 1 : deLv === 1 ? 2 : 3;
+                  if (p.hits >= req) {
+                    p.hits = 0;
+                    const g = Math.round(90 * starMul * (deLv >= 3 ? 1.5 : 1));
+                    addRunCash(g);
+                    run.tulipOpen = Math.min(3, run.tulipOpen + 1);
+                    run.shake = 6;
+                    addPopup(p.x, p.y, `${L('達摩+', '達磨+', 'DARUMA+')}${g}`, '#a82b24');
+                    sfxChinJara();
+                  }
+                } else if (p.type === 'abacus') {
+                  const add = Math.round(4 * Math.min(12, b.combos) * starMul);
+                  b.val = Math.min(9999, b.val + add);
+                  addPopup(p.x, p.y, `${L('算盤+', '算盤+', 'ABACUS+')}${add}`, '#5c3419');
+                  sfxBrassPin(b.combos);
+                } else if (p.type === 'fan') {
+                  if ((b.totalFanHits || 0) < 3) {
+                    b.totalFanHits = (b.totalFanHits || 0) + 1;
+                    b.vy = -480;
+                    b.vx += (Math.random() - 0.5) * 110;
+                  }
+                  const add = Math.round(20 * starMul);
+                  b.val = Math.min(9999, b.val + add);
+                  addPopup(p.x, p.y, `${L('順風+', '順風+', 'WIND+')}${add}`, '#a82b24');
+                  sfxPinwheel();
+                } else if (p.type === 'lantern') {
+                  const gain = Math.round((12 + p.charge) * starMul);
+                  p.charge = Math.min(90, p.charge + 6);
+                  addRunCash(gain);
+                  addPopup(p.x, p.y, `${L('點燈+$', '点灯+$', 'LANTERN+$')}${gain}`, '#c8342b');
+                  sfxBrassPin(b.combos + 1);
+                } else if (p.type === 'split' && !b.splitUsed && run.balls.length < 24) {
+                  b.splitUsed = true;
+                  save.dailyStats.mergesOrSplits = (save.dailyStats.mergesOrSplits || 0) + 1;
+                  const kzLv = relicLv('kazaguruma');
+                  const kzAdd = kzLv === 3 ? 75 : kzLv === 2 ? 42 : kzLv === 1 ? 20 : 0;
+                  const extra = (p.level >= 2 ? 12 : 0) + kzAdd;
+                  if (extra > 0) b.val = Math.min(9999, b.val + extra);
+                  const countNew = (p.level >= 3 ? 2 : 1) + (m.id === 'taichi' ? 1 : 0);
+                  for (let cIdx = 0; cIdx < countNew; cIdx++) {
+                    run.balls.push({
+                      x: b.x + (cIdx === 0 ? 6 : -6), y: b.y,
+                      vx: -b.vx * 0.85 + (cIdx === 0 ? 75 : -75), vy: b.vy,
+                      r: b.r, val: b.val, combos: b.combos, splitUsed: true, hasRecycle: b.hasRecycle, recycleLeft: b.recycleLeft ? 1 : 0, recycleBonus: b.recycleBonus || 0,
+                      anvilUsed: b.anvilUsed, taxed: b.taxed, gimmickUsed: b.gimmickUsed, gatePassed: b.gatePassed,
+                      steamCount: b.steamCount || 0, mintBoost: b.mintBoost || 1, inPlay: true,
+                      anchorX: b.x, anchorY: b.y, anchorTime: 0, escapeCount: 0, phaseTimer: 0,
+                      pegCd: { [p.id]: 0.22 }, pegHits: { [p.id]: 1 }, trail: []
+                    });
+                  }
+                  addPopup(p.x, p.y, p.level >= 3 ? L('三珠分流','三玉分裂','TRIPLE!') : L('分流','分裂','SPLIT!'), '#1f5e63');
+                  if (p.level >= 3) {
+                    run.hitStop = Math.max(run.hitStop || 0, 0.038);
+                    triggerHaptic([15, 20, 28]);
+                  }
+                  sfxPinwheel();
+                }
+                updatePlayHUD();
+              }
+            }
+          }
+        }
+
+        // Bottom Pocket Landing
+        if (b.y > H - 48) {
+          const slotIdx = Math.min(4, Math.max(0, Math.floor(((b.x - 22) / (CHUTE_X - 22)) * 5)));
+          if (slotIdx === 0 || slotIdx === 4) {
+            const sIdx = slotIdx === 0 ? 0 : 1;
+            if (run.edgeSpringsLeft && run.edgeSpringsLeft[sIdx] > 0) {
+              run.edgeSpringsLeft[sIdx] -= 1;
+              b.y = H - 56;
+              b.vy = -640;
+              b.vx = slotIdx === 0 ? 195 : -195;
+              spawnSpark(b.x, H - 52, '#fde047', 8);
+              addPopup(b.x, H - 74, L('護簧彈回!','ガード!','SAVED!'), '#c9973b');
+              sfxPlungerLaunch(0.6);
+              updatePlayHUD();
+              continue;
+            }
+          }
+          let baseSlot = run.stage.slots[slotIdx];
+          const kmLv = relicLv('kitsune_mask');
+          if ((slotIdx === 0 || slotIdx === 4) && kmLv > 0) baseSlot = Math.max(kmLv === 3 ? 9 : kmLv === 2 ? 6 : 4, baseSlot);
+          else if ((slotIdx === 0 || slotIdx === 4) && (boss === 'edgetrap' || boss === 'sekisho') && run.tulipOpen <= 0) baseSlot = 0;
+          if ((slotIdx === 0 || slotIdx === 4) && run.eventEdgeZero) baseSlot = 0;
+          if (slotIdx === 2 && (boss === 'curtain' || boss === 'blizzard') && run.tulipOpen <= 0) baseSlot = Math.max(2, Math.floor(baseSlot / 2));
+
+          let mult = baseSlot + (baseSlot > 0 ? m.slotAdd + (run.eventSlotBonus || 0) : 0);
+          if (run.gimmick && run.gimmick.ch === 8) {
+            const neonIdx = Math.floor(run.bulbTimer * 0.55) % 5;
+            if (slotIdx === neonIdx) {
+              mult += 3;
+              addPopup(b.x, H - 96, L('霓虹+x3', 'ネオン+x3', 'NEON+x3'), '#b02d6e');
+            }
+          }
+          if (slotIdx === 2) {
+            run.jackpotsHit += 1;
+            const fmLv = relicLv('fuku_mallet');
+            if (fmLv > 0) mult += (fmLv === 3 ? 7 : fmLv === 2 ? 4 : 2);
+            if (run.tulipOpen > 0) {
+              mult += 2 + (save.upgrades.tulipBoost || 0);
+              if (!(m.id === 'sakura' && Math.random() < 0.50)) {
+                run.tulipOpen -= 1;
+              } else {
+                addPopup(b.x, H - 102, L('夜櫻留瓣', '夜桜留弁', 'PETAL KEPT'), '#b84b68');
+              }
+            }
+          } else if (m.id === 'jade' && Math.random() < 0.45) {
+            run.tulipOpen = Math.min(3 + (save.upgrades.tulipBoost || 0), run.tulipOpen + 1);
+            addPopup(b.x, H - 84, L('翠玉開花', '翡翠開花', 'BLOOM!'), '#1c5e48');
+          }
+
+          const minSlot = Math.min(...run.stage.slots);
+          if ((b.recycleLeft || (b.hasRecycle ? 1 : 0)) > 0 && (run.stage.slots[slotIdx] <= minSlot || baseSlot === 0)) {
+            const popX = b.x;
+            const addB = b.recycleBonus || 10;
+            b.recycleLeft = Math.max(0, (b.recycleLeft || 1) - 1);
+            b.hasRecycle = b.recycleLeft > 0;
+            b.val = Math.min(9999, b.val + addB);
+            b.inPlay = false;
+            b.x = 557; b.y = 650; b.vx = 0; b.vy = -1250; b.trail = [];
+            b.anchorX = 557; b.anchorY = 650; b.anchorTime = 0; b.escapeCount = 0; b.phaseTimer = 0;
+            b.splitUsed = false; b.taxed = false; b.gatePassed = false;
+            b.steamCount = 0; b.gionFanHits = 0; b.totalFanHits = 0; b.gearHits = 0;
+            b.pegCd = {}; b.pegHits = {};
+            addPopup(popX, H - 70, `${L('返魂重射','返魂再射','REBIRTH!')} +$${addB}`, '#1c5e48');
+            sfxPlungerLaunch(0.7);
+            continue;
+          }
+
+          let earned = Math.round(b.val * mult);
+          if (m.id === 'sakura' && run.tulipOpen > 0) earned = Math.round(earned * 1.65);
+          if (m.id === 'glass' && b.combos >= 12) {
+            earned = Math.round(earned * 1.35);
+            addPopup(b.x, H - 96, L('連擊 x1.35', '連鎖 x1.35', 'COMBO x1.35'), '#a82b24');
+          }
+          const ldLv = relicLv('lucky_dice');
+          const ldChance = ldLv === 3 ? 0.60 : ldLv === 2 ? 0.45 : ldLv === 1 ? 0.30 : 0;
+          const ldMult = ldLv === 3 ? 2.0 : ldLv === 2 ? 1.7 : 1.5;
+          if (ldChance > 0 && Math.random() < ldChance) {
+            earned = Math.round(earned * ldMult);
+            addPopup(b.x, H - 84, `${L('丁半','丁半','DICE ')}x${ldMult}`, '#a82b24');
+          }
+          addRunCash(earned);
+          if (mult >= 5) {
+            run.shake = 8;
+            run.hitStop = Math.max(run.hitStop || 0, 0.046);
+            triggerHaptic([20, 26, 48]);
+            sfxChinJara();
+          }
+          else sfxBrassPin(6);
+          addPopup(b.x, H - 62, `+${earned}`, earned === 0 ? '#a82b24' : '#1c5e48');
+          spawnSpark(b.x, H - 48, '#c9973b', 10);
+          run.balls.splice(i, 1);
+          updatePlayHUD();
+          checkWaveAdvance();
+        }
+      }
+    }
+
+    run.balls.forEach(b => { b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > 8) b.trail.shift(); });
+    run.pegs.forEach(p => {
+      if (p.flash > 0) p.flash -= 1;
+      if (p.spinVel > 0) { p.spin += p.spinVel * dt; p.spinVel = Math.max(0, p.spinVel - 7 * dt); }
+    });
+    run.rings = run.rings.filter(rg => { rg.r += (rg.maxR - rg.r) * 0.25; rg.life -= 0.09; return rg.life > 0; });
+    run.particles = run.particles.filter(pt => { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt; return pt.life > 0; });
+    run.popups = run.popups.filter(pp => { pp.x += pp.vx * dt; pp.y -= 1.05; pp.life -= 1; return pp.life > 0; });
+    if (run.shake > 0) run.shake = Math.max(0, run.shake - 0.5);
+  }
+
+  function drawStageAtmosphere(c, stage, th) {
+    const ch = stage.ch || 0;
+    const t = performance.now() * 0.001;
+    c.save();
+    if (ch === 9) {
+      // Slowly rotating translucent brass clockwork gears in Teito Vault
+      const drawGear = (gx, gy, gr, spd) => {
+        c.save();
+        c.translate(gx, gy);
+        c.rotate(t * spd);
+        c.strokeStyle = th.darkText ? 'rgba(240, 208, 120, 0.14)' : 'rgba(140, 98, 29, 0.14)';
+        c.lineWidth = 3;
+        c.beginPath(); c.arc(0, 0, gr, 0, Math.PI * 2); c.stroke();
+        c.beginPath(); c.arc(0, 0, gr * 0.45, 0, Math.PI * 2); c.stroke();
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * Math.PI * 2;
+          c.beginPath();
+          c.moveTo(Math.cos(a) * gr * 0.92, Math.sin(a) * gr * 0.92);
+          c.lineTo(Math.cos(a) * (gr + 9), Math.sin(a) * (gr + 9));
+          c.stroke();
+        }
+        c.restore();
+      };
+      drawGear(150, 260, 56, 0.25);
+      drawGear(390, 480, 68, -0.2);
+    } else if (ch === 5) {
+      // Hokkaido falling snow crystals
+      c.fillStyle = 'rgba(245, 250, 255, 0.42)';
+      for (let i = 0; i < 16; i++) {
+        const px = 40 + ((i * 83 + Math.sin(t * 1.1 + i) * 18) % (CHUTE_X - 70));
+        const py = 70 + ((i * 113 + t * 28) % 560);
+        c.beginPath(); c.arc(px, py, 1.8 + (i % 2) * 0.9, 0, Math.PI * 2); c.fill();
+      }
+    } else if (ch === 3) {
+      // Drifting Kansai sakura petals
+      c.fillStyle = 'rgba(244, 178, 198, 0.34)';
+      for (let i = 0; i < 12; i++) {
+        const px = 45 + ((i * 89 + t * 14) % (CHUTE_X - 80));
+        const py = 80 + ((i * 123 + t * 18) % 540);
+        c.save();
+        c.translate(px, py);
+        c.rotate(t * 1.4 + i);
+        c.beginPath(); c.ellipse(0, 0, 3.6, 1.9, 0, 0, Math.PI * 2); c.fill();
+        c.restore();
+      }
+    } else if (ch === 4 || ch === 1) {
+      // Rising Hakone / Dogo warm hot-spring steam wisps
+      c.fillStyle = 'rgba(255, 248, 234, 0.22)';
+      for (let i = 0; i < 10; i++) {
+        const px = 60 + ((i * 93 + Math.sin(t + i) * 14) % (CHUTE_X - 100));
+        const rawY = 120 + ((i * 119 - t * 22) % 500);
+        const py = rawY < 120 ? rawY + 500 : rawY;
+        c.beginPath(); c.arc(px, py, 3.2 + Math.sin(t * 2 + i) * 1.1, 0, Math.PI * 2); c.fill();
+      }
+    } else {
+      // Gentle drifting dusk motes / festival embers / Kyushu sparks / Seto mist
+      c.fillStyle = (ch === 0 || ch === 7) ? 'rgba(253, 186, 116, 0.28)' : (ch === 2 || ch === 8) ? 'rgba(240, 208, 120, 0.26)' : 'rgba(201, 151, 59, 0.20)';
+      for (let i = 0; i < 10; i++) {
+        const px = 50 + ((i * 97 + t * (ch === 2 ? 6 : 12)) % (CHUTE_X - 90));
+        const rawY = 90 + ((i * 131 - (ch === 1 ? t * 18 : -t * 10)) % 520);
+        const py = rawY < 90 ? rawY + 520 : rawY;
+        const rad = ch === 2 ? 1.5 + Math.sin(t * 3 + i) * 0.9 : 2.1;
+        c.beginPath(); c.arc(px, py, Math.max(0.8, rad), 0, Math.PI * 2); c.fill();
+      }
+    }
+    c.restore();
+  }
+
+  function drawRegionalGimmicks(c, r) {
+    if (!r || !r.gimmick) return;
+    const gm = r.gimmick;
+    const ch = gm.ch;
+    const t = r.bulbTimer || 0;
+    c.save();
+    if (ch === 0) {
+      // 九州: 櫻島火口泉
+      [[128, 565], [428, 565]].forEach(([vx, vy], idx) => {
+        const fl = gm.ventFlash[idx] || 0;
+        const rad = 22 + fl * 5;
+        c.fillStyle = fl > 0.1 ? 'rgba(232, 104, 48, 0.36)' : 'rgba(217, 91, 43, 0.18)';
+        c.strokeStyle = '#c8342b';
+        c.lineWidth = 2.5;
+        c.beginPath(); c.arc(vx, vy, rad, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.fillStyle = '#e86830';
+        c.beginPath(); c.moveTo(vx - 11, vy + 8); c.lineTo(vx, vy - 12); c.lineTo(vx + 11, vy + 8); c.closePath(); c.fill();
+        c.fillStyle = '#fde047';
+        c.font = '900 10px "Noto Serif TC", serif';
+        c.textAlign = 'center';
+        c.fillText('噴泉', vx, vy + 18);
+      });
+    } else if (ch === 1) {
+      // 四國: 鳴門大渦潮
+      c.translate(278, 392);
+      c.rotate(t * 0.45);
+      const fl = gm.vortexFlash || 0;
+      for (let ring = 3; ring >= 1; ring--) {
+        c.strokeStyle = ring === 1 ? '#fde047' : (fl > 0.1 ? '#5bc0eb' : 'rgba(31, 111, 139, 0.65)');
+        c.lineWidth = 2.5;
+        c.beginPath();
+        c.arc(0, 0, ring * 13, 0, Math.PI * 1.45);
+        c.stroke();
+      }
+      c.rotate(-t * 0.45);
+      c.fillStyle = '#1f6f8b';
+      c.font = '900 11px "Noto Serif TC", serif';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText('渦', 0, 0);
+    } else if (ch === 2) {
+      // 瀨戶: 嚴島潮汐門
+      const gx = 278 + Math.sin(t * 0.45) * 110;
+      c.fillStyle = gm.gateFlash > 0.1 ? '#fde047' : '#c8342b';
+      c.strokeStyle = INK;
+      c.lineWidth = 2;
+      c.fillRect(gx - 34, 290, 68, 7); c.strokeRect(gx - 34, 290, 68, 7);
+      c.fillRect(gx - 26, 297, 7, 20); c.strokeRect(gx - 26, 297, 7, 20);
+      c.fillRect(gx + 19, 297, 7, 20); c.strokeRect(gx + 19, 297, 7, 20);
+      c.fillStyle = '#fff8ea';
+      c.font = '900 9px "Noto Serif TC", serif';
+      c.textAlign = 'center';
+      c.fillText('×1.35', gx, 285);
+    } else if (ch === 3) {
+      // 京阪: 花街舞扇賞
+      [[126, 305], [430, 305]].forEach(([fx, fy], idx) => {
+        const fl = gm.fanFlash[idx] || 0;
+        c.save();
+        c.translate(fx, fy);
+        c.rotate((idx === 0 ? -0.35 : 0.35) + Math.sin(t * 0.5) * 0.12);
+        c.fillStyle = fl > 0.1 ? '#fde047' : '#d94862';
+        c.strokeStyle = INK;
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(0, 6);
+        c.arc(0, 6, 25, Math.PI * 1.15, Math.PI * 1.85);
+        c.closePath();
+        c.fill(); c.stroke();
+        c.restore();
+      });
+    } else if (ch === 4) {
+      // 箱根: 湯本溫泉煙
+      [24, CHUTE_X - 72].forEach(zx => {
+        c.fillStyle = 'rgba(63, 138, 120, 0.12)';
+        c.fillRect(zx, 250, 70, 310);
+        c.strokeStyle = 'rgba(63, 138, 120, 0.45)';
+        c.setLineDash([5, 5]);
+        c.strokeRect(zx, 250, 70, 310);
+        c.setLineDash([]);
+        for (let k = 0; k < 3; k++) {
+          const sy = 520 - ((t * 28 + k * 95) % 250);
+          c.strokeStyle = 'rgba(255, 250, 236, 0.45)';
+          c.lineWidth = 2;
+          c.beginPath();
+          c.arc(zx + 35, sy, 9, Math.PI * 0.2, Math.PI * 1.1);
+          c.stroke();
+        }
+      });
+    } else if (ch === 5) {
+      // 蝦夷: 北國冰稜鏡
+      [[192, 335], [364, 335]].forEach(([px, py], idx) => {
+        const fl = gm.prismFlash[idx] || 0;
+        c.save();
+        c.translate(px, py);
+        c.rotate(t * 0.25 + idx);
+        c.fillStyle = fl > 0.1 ? '#e0f7ff' : 'rgba(91, 192, 235, 0.42)';
+        c.strokeStyle = '#2d7fa3';
+        c.lineWidth = 2.5;
+        c.beginPath();
+        c.moveTo(0, -20); c.lineTo(16, 0); c.lineTo(0, 20); c.lineTo(-16, 0); c.closePath();
+        c.fill(); c.stroke();
+        c.restore();
+      });
+    } else if (ch === 6) {
+      // 下町: 江戶祭太鼓
+      const fl = gm.drumFlash || 0;
+      const rad = 21 + fl * 4;
+      c.fillStyle = fl > 0.1 ? '#fde047' : '#d8a64c';
+      c.strokeStyle = '#a82b24';
+      c.lineWidth = 4;
+      c.beginPath(); c.arc(278, 300, rad, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#a82b24';
+      c.font = '900 12px "Noto Serif TC", serif';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText('鼓', 278, 301);
+    } else if (ch === 7) {
+      // 淺草: 雷門大提燈
+      const hits = gm.lanternHits || 0;
+      c.fillStyle = hits >= 5 ? '#fde047' : '#c8342b';
+      c.strokeStyle = INK;
+      c.lineWidth = 2.5;
+      c.beginPath(); c.roundRect(256, 114, 44, 40, 12); c.fill(); c.stroke();
+      c.fillStyle = '#1c140e';
+      c.fillRect(262, 110, 32, 6);
+      c.fillRect(262, 152, 32, 6);
+      c.fillStyle = hits >= 5 ? '#1c140e' : '#fff8ea';
+      c.font = '900 12px "Noto Serif TC", serif';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText(`${hits}/6`, 278, 134);
+    } else if (ch === 9) {
+      // 帝都: 造幣金齒輪
+      [[198, 345], [358, 345]].forEach(([gx, gy], idx) => {
+        const fl = gm.gearFlash[idx] || 0;
+        c.save();
+        c.translate(gx, gy);
+        c.rotate((idx === 0 ? 1 : -1) * t * 0.45);
+        c.fillStyle = fl > 0.1 ? '#fde047' : '#c9973b';
+        c.strokeStyle = INK;
+        c.lineWidth = 2;
+        for (let k = 0; k < 8; k++) {
+          c.rotate(Math.PI / 4);
+          c.fillRect(-4, -24, 8, 8);
+          c.strokeRect(-4, -24, 8, 8);
+        }
+        c.beginPath(); c.arc(0, 0, 17, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.fillStyle = '#2b1910';
+        c.font = '900 10px "Noto Serif TC", serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText('金', 0, 1);
+        c.restore();
+      });
+    }
+    c.restore();
+  }
+
+  function renderPlay() {
+    if (!run) return;
+    const th = run.theme;
+    const m = run.marble;
+    const boss = currentBoss();
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    if (run.shake > 0 && save.settings.shake !== false) ctx.translate((Math.random() - 0.5) * run.shake, (Math.random() - 0.5) * run.shake);
+    if (run.nudgeKickX) ctx.translate(run.nudgeKickX, 0);
+
+    ctx.drawImage(getStageBackboardCanvas(run.stage, th), 0, 0);
+    ctx.save();
+    tracePlayfieldArch(ctx);
+    ctx.clip();
+    drawStageAtmosphere(ctx, run.stage, th);
+    drawRegionalGimmicks(ctx, run);
+
+    // Boss tax / sekisho line visual indicator
+    if (boss === 'tax' || boss === 'sekisho') {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(168, 43, 36, 0.45)';
+      ctx.setLineDash([8, 6]);
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(24, 400); ctx.lineTo(CHUTE_X - 4, 400); ctx.stroke();
+      ctx.restore();
+    }
+
+    // 14 Incandescent Rim Bulbs
+    for (let i = 0; i < 14; i++) {
+      const t = i / 13;
+      const bx = 98 + t * (W - 196);
+      const by = 46 - Math.sin(t * Math.PI) * 12;
+      const lit = Math.floor(run.bulbTimer) % 4 === i % 4 || run.tulipOpen > 0;
+      ctx.fillStyle = lit ? '#fde047' : '#5c4328';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(bx, by, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    // Shooter Lane Inner Divider + One-Way Flapper Gate
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.moveTo(CHUTE_X, 145); ctx.lineTo(CHUTE_X, H - 22); ctx.stroke();
+    ctx.strokeStyle = '#c9973b';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(CHUTE_X, 145); ctx.lineTo(CHUTE_X, H - 22); ctx.stroke();
+
+    ctx.strokeStyle = '#a82b24';
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(CHUTE_X, 145); ctx.lineTo(CHUTE_X - 10, 72); ctx.stroke();
+
+    // Right-Side Coiled Spring Plunger
+    const pullPx = run.plungerPull * 54;
+    const knobY = 675 + pullPx;
+    ctx.strokeStyle = '#d4a23c';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let s = 0; s <= 7; s++) {
+      const sy = knobY + (s / 7) * (H - 28 - knobY);
+      const sx = 557 + (s % 2 === 0 ? -9 : 9);
+      if (s === 0) ctx.moveTo(557, sy); else ctx.lineTo(sx, sy);
+    }
+    ctx.stroke();
+    ctx.fillStyle = '#a82b24';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.5;
+    ctx.fillRect(542, knobY - 12, 30, 14);
+    ctx.strokeRect(542, knobY - 12, 30, 14);
+    if (run.dropsLeft > 0) drawMarbleShowa(ctx, m, 557, knobY - 14 - m.r, m.r);
+
+    // Side triangular rubber bumpers
+    ctx.fillStyle = th.rail;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(22, 340); ctx.lineTo(50, 405); ctx.lineTo(22, 470); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(CHUTE_X, 340); ctx.lineTo(CHUTE_X - 28, 405); ctx.lineTo(CHUTE_X, 470); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // Pass-Through Tulip Trigger Ring ("開")
+    ctx.strokeStyle = run.tulipOpen > 0 ? '#fde047' : '#a82b24';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(278, 565, 19, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#a82b24';
+    ctx.font = '900 15px "Noto Serif TC", serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('開', 278, 566);
+
+    // Deflector rails
+    run.stage.walls.forEach(([x1, y1, x2, y2]) => {
+      ctx.strokeStyle = 'rgba(22, 14, 10, 0.32)';
+      ctx.lineWidth = 12; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x1 + 2, y1 + 4); ctx.lineTo(x2 + 2, y2 + 4); ctx.stroke();
+      ctx.strokeStyle = INK; ctx.lineWidth = 12;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.strokeStyle = th.rail; ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    });
+
+    // Moving bumpers
+    run.movers.forEach(mv => {
+      ctx.strokeStyle = 'rgba(28, 21, 16, 0.32)';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(mv.minX - 35, mv.y); ctx.lineTo(mv.maxX + 35, mv.y); ctx.stroke();
+      ctx.fillStyle = '#c9973b';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.roundRect(mv.x - mv.w / 2, mv.y - mv.h / 2, mv.w, mv.h, 7); ctx.fill(); ctx.stroke();
+    });
+
+    // Shockwave rings
+    run.rings.forEach(rg => {
+      ctx.strokeStyle = rg.color;
+      ctx.globalAlpha = rg.life * 0.55;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 1;
+    });
+
+    // Pegs & Dense Nail Forest
+    const hasStock = (run.inventory[run.selectedPeg] || 0) > 0;
+    run.pegs.forEach(p => {
+      const rad = p.flash > 0 ? p.r + 2.5 : p.r;
+      drawShowaPeg(ctx, p.type, p.x, p.y, rad, th, p.hits, p.spin, hasStock, p.level || 1);
+      if (!run.wrenchMode && hasStock && run.selectedPeg && p.type === run.selectedPeg && (p.level || 1) < 3) {
+        const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.009);
+        ctx.save();
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r + 6 + pulse * 3, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#a82b24';
+        ctx.strokeStyle = '#f5dc8c';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(p.x - 14, p.y - p.r - 20, 28, 14, 3);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff8ea';
+        ctx.font = '900 9px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(`↑★${(p.level || 1) + 1}`, p.x, p.y - p.r - 12.5);
+        ctx.restore();
+      }
+    });
+
+    // Bottom Enamel Sign Pockets + Physical Dividers + Center Tulip Petals
+    const slotW = (CHUTE_X - 22) / 5;
+    run.stage.slots.forEach((mult, idx) => {
+      const isCenter = idx === 2;
+      let baseSlot = mult;
+      const kmLv = relicLv('kitsune_mask');
+      if ((idx === 0 || idx === 4) && kmLv > 0) baseSlot = Math.max(kmLv === 3 ? 9 : kmLv === 2 ? 6 : 4, baseSlot);
+      else if ((idx === 0 || idx === 4) && (boss === 'edgetrap' || boss === 'sekisho') && run.tulipOpen <= 0) baseSlot = 0;
+      if ((idx === 0 || idx === 4) && run.eventEdgeZero) baseSlot = 0;
+      if (idx === 2 && (boss === 'curtain' || boss === 'blizzard') && run.tulipOpen <= 0) baseSlot = Math.max(2, Math.floor(baseSlot / 2));
+
+      let totalM = baseSlot + (baseSlot > 0 ? m.slotAdd + (run.eventSlotBonus || 0) : 0);
+      const isNeonSpot = run.gimmick && run.gimmick.ch === 8 && idx === (Math.floor(run.bulbTimer * 0.55) % 5);
+      if (isNeonSpot) totalM += 3;
+      if (isCenter) {
+        const fmLv = relicLv('fuku_mallet');
+        if (fmLv > 0) totalM += (fmLv === 3 ? 7 : fmLv === 2 ? 4 : 2);
+        if (run.tulipOpen > 0) totalM += 2 + (save.upgrades.tulipBoost || 0);
+      }
+      const isJackpot = mult >= 5;
+      const px = 22 + idx * slotW + 12;
+      const py = H - 62;
+      const pw = slotW - 24;
+      const ph = 36;
+
+      if (isCenter) {
+        const openAngle = run.tulipOpen > 0 ? (0.55 + (save.upgrades.tulipBoost || 0) * 0.08) : 0.12;
+        [-1, 1].forEach(dir => {
+          ctx.save();
+          ctx.translate(22 + 2.5 * slotW + dir * 24, H - 86);
+          ctx.rotate(dir * openAngle);
+          ctx.fillStyle = run.tulipOpen > 0 ? '#fde047' : '#a82b24';
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(0, 0); ctx.lineTo(dir * 12, -32); ctx.lineTo(0, -24); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.restore();
+        });
+      }
+
+      if ((idx === 0 || idx === 4) && run.edgeSpringsLeft && run.edgeSpringsLeft[idx === 0 ? 0 : 1] > 0) {
+        const cnt = run.edgeSpringsLeft[idx === 0 ? 0 : 1];
+        ctx.save();
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let k = 0; k <= 6; k++) {
+          const sx = px + 4 + (k / 6) * (pw - 8);
+          const sy = py - 8 + (k % 2 === 0 ? -4 : 4);
+          if (k === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+        ctx.fillStyle = '#fde047';
+        ctx.font = '900 9px "Noto Serif TC", serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${L('簧x', 'バネx', 'SPRx')}${cnt}`, px + pw / 2, py - 18);
+        ctx.restore();
+      }
+
+      ctx.fillStyle = baseSlot === 0 ? '#160e0a' : (isNeonSpot ? '#8c1d56' : (isJackpot ? '#a82b24' : '#26140b'));
+      ctx.fillRect(px, py, pw, ph);
+      ctx.strokeStyle = isNeonSpot ? '#ff8ec7' : INK;
+      ctx.lineWidth = isNeonSpot ? 3 : 2.5;
+      ctx.strokeRect(px, py, pw, ph);
+      ctx.strokeStyle = isJackpot ? '#f0d078' : 'rgba(243, 230, 203, 0.5)';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(px + 3, py + 3, pw - 6, ph - 6);
+
+      ctx.fillStyle = baseSlot === 0 ? '#8c765c' : (isJackpot ? '#f5dc8c' : '#f3e6cb');
+      ctx.font = '900 15px "Noto Serif TC", serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(isJackpot ? `${L('大當','大当','JP')} x${totalM}` : `x${totalM}`, 22 + (idx + 0.5) * slotW, py + ph / 2 + 1);
+
+      if (idx > 0) {
+        const dx = 22 + idx * slotW;
+        ctx.fillStyle = th.woodHi;
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 2.5;
+        ctx.fillRect(dx - 4, H - 92, 8, 70);
+        ctx.strokeRect(dx - 4, H - 92, 8, 70);
+        ctx.fillStyle = '#c9973b';
+        ctx.beginPath(); ctx.arc(dx, H - 92, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+    });
+
+    // Plunger Aiming Arc Preview (closed-form parabola from exact chute exit + interpolated beads)
+    if (run.charging && run.dropsLeft > 0) {
+      const pwr = Math.max(0.22, run.plungerPull);
+      const exState = getPlungerExit(pwr);
+      const grav = 680 * (m.gravScale || 1);
+      const br = m.r;
+      let tEnd = 0.90;
+      let hitPeg = null;
+      for (let t = 0.002; t <= 0.90; t += 0.002) {
+        const px = exState.x + exState.vx * t;
+        const py = exState.y + exState.vy * t + 0.5 * grav * t * t;
+        if (px < br + 24 || py > 380) {
+          tEnd = t;
+          break;
+        }
+        const hit = run.pegs.find(p => Math.hypot(px - p.x, py - p.y) <= br + p.r);
+        if (hit) {
+          hitPeg = hit;
+          tEnd = t;
+          break;
+        }
+      }
+
+      const beads = [[exState.x, exState.y]];
+      let accDist = 0, prevX = exState.x, prevY = exState.y;
+      const stepT = 0.002;
+      for (let t = stepT; t <= tEnd + 1e-6; t += stepT) {
+        const ct = Math.min(t, tEnd);
+        const px = exState.x + exState.vx * ct;
+        const py = exState.y + exState.vy * ct + 0.5 * grav * ct * ct;
+        const seg = Math.hypot(px - prevX, py - prevY);
+        if (accDist + seg >= 20 && beads.length < 16) {
+          const frac = (20 - accDist) / Math.max(1e-6, seg);
+          const bx = prevX + (px - prevX) * frac;
+          const by = prevY + (py - prevY) * frac;
+          beads.push([bx, by]);
+          accDist = seg - (20 - accDist);
+          while (accDist >= 20 && beads.length < 16) {
+            const f2 = (accDist - 20) / Math.max(1e-6, seg);
+            beads.push([px - (px - prevX) * f2, py - (py - prevY) * f2]);
+            accDist -= 20;
+          }
+        } else {
+          accDist += seg;
+        }
+        prevX = px; prevY = py;
+      }
+      const endX = exState.x + exState.vx * tEnd;
+      const endY = exState.y + exState.vy * tEnd + 0.5 * grav * tEnd * tEnd;
+      if (Math.hypot(endX - beads[beads.length - 1][0], endY - beads[beads.length - 1][1]) > 8) {
+        beads.push([endX, endY]);
+      }
+
+      if (beads.length > 1) {
+        const aimCol = th.darkText ? '#f5dc8c' : '#b82d24';
+        ctx.save();
+        ctx.strokeStyle = aimCol;
+        ctx.globalAlpha = 0.45;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(W - 155, 155, 112, -0.72, -1.39, true);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        for (let i = 0; i < beads.length - 1; i++) {
+          const [bx, by] = beads[i];
+          const t = i / Math.max(1, beads.length - 1);
+          const rDot = 4.0 - t * 1.4;
+          ctx.globalAlpha = 0.92 - t * 0.48;
+          ctx.fillStyle = aimCol;
+          ctx.strokeStyle = 'rgba(22, 11, 7, 0.88)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(bx, by, rDot, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+
+        const [ex, ey] = beads[beads.length - 1];
+        const rr = 9;
+        ctx.strokeStyle = 'rgba(22, 11, 7, 0.9)';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.arc(ex, ey, rr, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = aimCol;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(ex, ey, rr, 0, Math.PI * 2); ctx.stroke();
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
+          ctx.strokeStyle = 'rgba(22, 11, 7, 0.85)';
+          ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.moveTo(ex + dx * (rr + 2), ey + dy * (rr + 2)); ctx.lineTo(ex + dx * (rr + 6), ey + dy * (rr + 6)); ctx.stroke();
+          ctx.strokeStyle = aimCol;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(ex + dx * (rr + 2), ey + dy * (rr + 2)); ctx.lineTo(ex + dx * (rr + 6), ey + dy * (rr + 6)); ctx.stroke();
+        });
+        ctx.fillStyle = aimCol;
+        ctx.beginPath(); ctx.arc(ex, ey, 2.5, 0, Math.PI * 2); ctx.fill();
+
+        if (hitPeg) {
+          ctx.strokeStyle = aimCol;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(hitPeg.x, hitPeg.y, hitPeg.r + 5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    // Trails & Marbles
+    run.balls.forEach(b => {
+      if (b.trail.length > 1) {
+        ctx.strokeStyle = th.trail;
+        ctx.lineWidth = b.r * 1.1;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        b.trail.forEach((pt, idx) => { if (idx === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
+        ctx.stroke();
+      }
+      drawMarbleShowa(ctx, m, b.x, b.y, b.r, b.hasRecycle);
+    });
+
+    // Sparks & Outlined Popups
+    run.particles.forEach(pt => {
+      ctx.fillStyle = pt.color;
+      ctx.globalAlpha = pt.life / pt.maxLife;
+      ctx.fillRect(pt.x - 2.5, pt.y - 2.5, 5, 5);
+      ctx.globalAlpha = 1;
+    });
+
+    run.popups.forEach(pp => {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, pp.life / 18);
+      ctx.font = '900 15px "Noto Serif TC", serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#fbf5e6';
+      ctx.strokeText(pp.text, pp.x, pp.y);
+      ctx.fillStyle = pp.color;
+      ctx.fillText(pp.text, pp.x, pp.y);
+      ctx.restore();
+    });
+
+    // Live On-Board Combo Stamp
+    const maxCombo = run.balls.reduce((mx, b) => Math.max(mx, b.combos || 0), 0);
+    if (maxCombo >= 3) {
+      const near7 = m.id === 'lucky7' && maxCombo % 7 === 6;
+      const hot = maxCombo >= 7 || near7;
+      ctx.save();
+      ctx.fillStyle = hot ? 'rgba(168, 43, 36, 0.92)' : 'rgba(34, 18, 10, 0.88)';
+      ctx.strokeStyle = maxCombo >= 12 ? '#fde047' : '#f0d078';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(36, 54, 108, 28, 6);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = maxCombo >= 12 ? '#fde047' : '#fff8ea';
+      ctx.font = '900 13px "Noto Serif TC", serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(near7 ? `${L('連擊','連鎖','COMBO')} x${maxCombo}!` : `${L('連擊','連鎖','COMBO')} x${maxCombo}`, 90, 68);
+      ctx.restore();
+    }
+
+    // Diagonal Cabinet Glass Reflection Sheen
+    ctx.save();
+    ctx.fillStyle = 'rgba(255, 250, 235, 0.055)';
+    ctx.beginPath();
+    ctx.moveTo(60, 22); ctx.lineTo(190, 22); ctx.lineTo(22, 260); ctx.lineTo(22, 130);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(230, 22); ctx.lineTo(270, 22); ctx.lineTo(22, 370); ctx.lineTo(22, 320);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+
+    ctx.restore(); // End tracePlayfieldArch clip
+
+    // Re-stroke crisp arch rim on top of clipped interior (+ Tulip Fever Gold Aura)
+    if (run.tulipOpen > 0) {
+      const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.01);
+      ctx.save();
+      ctx.strokeStyle = `rgba(253, 224, 71, ${(0.45 + pulse * 0.45).toFixed(2)})`;
+      ctx.lineWidth = 8;
+      tracePlayfieldArch(ctx);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(168, 43, 36, 0.92)';
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(CHUTE_X / 2 - 58, 30, 116, 20, 5);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fde047';
+      ctx.font = '900 10.5px "Noto Serif TC", serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(`FEVER · ${L('花瓣全開','花弁開放','TULIP')} x${run.tulipOpen}`, CHUTE_X / 2, 40.5);
+      ctx.restore();
+    }
+    ctx.strokeStyle = '#160d08';
+    ctx.lineWidth = 7;
+    tracePlayfieldArch(ctx);
+    ctx.stroke();
+    ctx.strokeStyle = run.tulipOpen > 0 ? '#fde047' : '#c9973b';
+    ctx.lineWidth = 3.5;
+    tracePlayfieldArch(ctx);
+    ctx.stroke();
+
+    drawCoachOverlay(ctx);
+
+    ctx.restore();
+  }
+
+  function drawCoachCallout(c, x, y, r, label, above = true) {
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.008);
+    c.save();
+    c.strokeStyle = '#fde047';
+    c.lineWidth = 3;
+    c.setLineDash([6, 4]);
+    c.beginPath();
+    c.arc(x, y, r + 6 + pulse * 5, 0, Math.PI * 2);
+    c.stroke();
+    c.setLineDash([]);
+
+    const ly = above ? y - r - 28 : y + r + 28;
+    const lx = Math.max(95, Math.min(CHUTE_X - 95, x));
+    c.font = '900 13px "Noto Sans TC", sans-serif';
+    const tw = c.measureText(label).width + 16;
+    c.fillStyle = 'rgba(34, 18, 10, 0.92)';
+    c.strokeStyle = '#f0d078';
+    c.lineWidth = 2;
+    c.beginPath();
+    c.roundRect(lx - tw / 2, ly - 13, tw, 26, 4);
+    c.fill(); c.stroke();
+    c.fillStyle = '#fde047';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(label, lx, ly + 1);
+    c.restore();
+  }
+
+  function drawCoachOverlay(c) {
+    if (!run || !run.coachStep) return;
+    if (run.coachStep === 1) {
+      drawCoachCallout(c, 557, 635, 20, L('拉桿蓄力發射!', '長押しで発射!', 'Hold & Launch!'), true);
+    } else if (run.coachStep === 2) {
+      const target = run.pegs.find(p => p.type === 'empty') || run.pegs.find(p => p.type === 'basic');
+      if (target) drawCoachCallout(c, target.x, target.y, target.r, L('點此空釘孔改裝!', 'ここに設置!', 'Mod Here!'), false);
+    } else if (run.coachStep >= 3) {
+      drawCoachCallout(c, 278, 565, 22, L('穿過開字張開大當花瓣!', '「開」で大当り開放!', 'Open Jackpot!'), true);
+    }
+  }
+
+  let last = performance.now();
+  function nudgeCabinet(dir) {
+    if (!run || run.gameOver || !draftModal.classList.contains('hidden')) return;
+    const activeBalls = run.balls.filter(b => b.inPlay);
+    if (!activeBalls.length) {
+      addPopup(CHUTE_X / 2, 340, L('出珠後可拍台微調', '射出後に台揺らし可', 'Launch ball to nudge!'), '#c9973b');
+      sfxLockClink();
+      return;
+    }
+    if ((run.nudgesLeft || 0) <= 0 || (run.nudgeCd || 0) > 0) {
+      sfxLockClink();
+      return;
+    }
+    run.nudgesLeft -= 1;
+    run.nudgeCd = Math.max(0.35, 0.65 - (save.upgrades.nudgeCap || 0) * 0.08);
+    run.nudgeKickX = dir * 9;
+    activeBalls.forEach(b => {
+      b.vx += dir * 195;
+      b.vy -= 68;
+      spawnSpark(b.x, b.y, '#fde047', 6);
+    });
+    addPopup(CHUTE_X / 2 + dir * 70, 320, dir < 0 ? L('‹ 左拍!', '‹ 左揺れ!', '‹ Nudge!') : L('右拍! ›', '右揺れ! ›', 'Nudge! ›'), '#fde047');
+    triggerHaptic(12);
+    sfxCabinetNudge();
+    updatePlayHUD();
+  }
+
+  function triggerHaptic(pattern) {
+    if (save && save.settings && save.settings.shake === false) return;
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try { navigator.vibrate(pattern); } catch (_) {}
+    }
+  }
+
+  if (nudgeLeftBtn) nudgeLeftBtn.addEventListener('click', () => nudgeCabinet(-1));
+  if (nudgeRightBtn) nudgeRightBtn.addEventListener('click', () => nudgeCabinet(1));
+  window.addEventListener('keydown', e => {
+    if (!run || gameView.classList.contains('hidden')) return;
+    if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) return;
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') { e.preventDefault(); nudgeCabinet(-1); }
+    else if (e.code === 'ArrowRight' || e.code === 'KeyD') { e.preventDefault(); nudgeCabinet(1); }
+  });
+
+  function loop(now) {
+    const dt = Math.min(0.04, (now - last) / 1000);
+    last = now;
+    if (run && !gameView.classList.contains('hidden')) {
+      if ((run.hitStop || 0) > 0) {
+        run.hitStop = Math.max(0, run.hitStop - dt);
+      } else {
+        stepPhysics(dt);
+      }
+      renderPlay();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  function toPos(e) {
+    const r = canvas.getBoundingClientRect();
+    return {
+      x: ((e.clientX - r.left) / r.width) * W,
+      y: ((e.clientY - r.top) / r.height) * H
+    };
+  }
+
+  // Clicking board installs, merges (★1->★2->★3), or uproots parts via Wrench
+  canvas.addEventListener('pointerdown', e => {
+    if (!run || run.gameOver || !draftModal.classList.contains('hidden')) return;
+    const pos = toPos(e);
+
+    if (pos.x >= CHUTE_X) {
+      run.charging = true;
+      return;
+    }
+
+    const peg = run.pegs.find(p => p.type !== 'pin' && Math.hypot(pos.x - p.x, pos.y - p.y) <= p.r + 12);
+    if (!peg) {
+      // Mobile one-hand tap-to-nudge when tapping open playfield while balls are falling
+      if (!run.wrenchMode && run.balls.some(b => b.inPlay)) {
+        nudgeCabinet(pos.x < CHUTE_X / 2 ? -1 : 1);
+      }
+      return;
+    }
+
+    if (run.wrenchMode) {
+      if (run.wrenchLeft > 0 && peg.type !== 'empty' && peg.type !== 'basic') {
+        const refund = peg.level || 1;
+        run.inventory[peg.type] = (run.inventory[peg.type] || 0) + refund;
+        peg.type = 'empty';
+        peg.level = 1;
+        peg.hits = 0;
+        peg.charge = 0;
+        run.wrenchLeft -= 1;
+        run.wrenchMode = false;
+        if (run.coachStep === 2) { run.coachStep = 3; updateCoachUI(); }
+        addPopup(peg.x, peg.y, `${L('拆回','回収','PULL')}×${refund}`, '#1c5e48');
+        sfxWoodThud();
+        renderPartDrawer();
+        updatePlayHUD();
+      }
+      return;
+    }
+
+    const stock = run.inventory[run.selectedPeg] || 0;
+    if (stock <= 0) return;
+
+    if (peg.type === run.selectedPeg) {
+      if ((peg.level || 1) < 3) {
+        peg.level = (peg.level || 1) + 1;
+        peg.spinVel = 15;
+        run.inventory[run.selectedPeg] -= 1;
+        save.dailyStats.mergesOrSplits = (save.dailyStats.mergesOrSplits || 0) + 1;
+        if (peg.level === 3) save.stats.star3Built = (save.stats.star3Built || 0) + 1;
+        if (run.coachStep === 2) { run.coachStep = 3; updateCoachUI(); }
+        persist();
+        addPopup(peg.x, peg.y, peg.level === 3 ? L('極三星!','★3極み!','★3 MAX!') : L('升二星!','★2強化!','★2 UP!'), '#a82b24');
+        triggerHaptic([12, 18, 22]);
+        sfxChinJara();
+        renderPartDrawer();
+        updatePlayHUD();
+      }
+      return;
+    }
+
+    // Refund previous custom part if replacing
+    if (peg.type !== 'empty' && peg.type !== 'basic') {
+      run.inventory[peg.type] = (run.inventory[peg.type] || 0) + (peg.level || 1);
+    }
+    peg.type = run.selectedPeg;
+    peg.level = 1;
+    peg.hits = 0;
+    peg.charge = 0;
+    peg.spin = 0;
+    peg.spinVel = 12;
+    run.inventory[run.selectedPeg] -= 1;
+    if (run.coachStep === 2) {
+      run.coachTargetId = peg.id;
+      if (!save.tutorialBonusUsed) {
+        save.tutorialBonusUsed = true;
+        run.inventory[run.selectedPeg] += 1;
+        persist();
+      }
+      run.coachStep = 3;
+      updateCoachUI();
+    }
+    sfxWoodThud();
+    renderPartDrawer();
+    updatePlayHUD();
+  });
+
+  window.addEventListener('pointerup', () => {
+    if (run && run.charging) {
+      run.charging = false;
+      const pwr = Math.max(0.22, run.plungerPull);
+      run.plungerPull = 0;
+      run.plungerDir = 1;
+      launchFromPlunger(pwr);
+    }
+  });
+
+  plungerBtn.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (run && !run.gameOver && run.dropsLeft > 0) run.charging = true;
+  });
+
+  wrenchBtn.addEventListener('click', () => {
+    if (!run || run.wrenchLeft <= 0) return;
+    run.wrenchMode = !run.wrenchMode;
+    renderPartDrawer();
+    updatePlayHUD();
+  });
+
+  window.addEventListener('keydown', e => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (!nameModal.classList.contains('hidden')) return;
+    if (e.code === 'Space' && run && !gameView.classList.contains('hidden') && draftModal.classList.contains('hidden')) {
+      e.preventDefault();
+      if (!run.charging && run.dropsLeft > 0) run.charging = true;
+    }
+  });
+  window.addEventListener('keyup', e => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.code === 'Space' && run && run.charging) {
+      e.preventDefault();
+      run.charging = false;
+      const pwr = Math.max(0.22, run.plungerPull);
+      run.plungerPull = 0;
+      run.plungerDir = 1;
+      launchFromPlunger(pwr);
+    }
+  });
+
+  speedBtn.addEventListener('click', () => {
+    if (!run) return;
+    const can3x = (save.upgrades.turboGear || 0) >= 1 || !!run.turboAdUnlocked;
+    if (run.speed === 1) {
+      run.speed = 2;
+    } else if (run.speed === 2) {
+      if (can3x) {
+        run.speed = 3;
+      } else if (cgAdsAvailable && !run.turboAdDismissed && turboAdModal) {
+        turboAdModal.classList.remove('hidden');
+        return;
+      } else {
+        run.speed = 1;
+        addPopup(CHUTE_X / 2, 140, L('齒輪改造解鎖 3x 極速 (500錠)', '歯車改造で3x解放 (500)', 'Unlock 3x in Upgrades (500)'), '#c9973b');
+      }
+    } else {
+      run.speed = 1;
+    }
+    updatePlayHUD();
+  });
+
+  if (turboAdConfirmBtn) {
+    turboAdConfirmBtn.addEventListener('click', () => {
+      if (turboAdModal) turboAdModal.classList.add('hidden');
+      if (!run) return;
+      cgRequestAd('rewarded', () => {
+        if (!run) return;
+        run.turboAdUnlocked = true;
+        run.speed = 3;
+        updatePlayHUD();
+      }, () => {
+        if (run) { run.speed = 1; updatePlayHUD(); }
+      });
+    });
+  }
+  if (turboAdCancelBtn) {
+    turboAdCancelBtn.addEventListener('click', () => {
+      if (turboAdModal) turboAdModal.classList.add('hidden');
+      if (run) {
+        run.turboAdDismissed = true;
+        run.speed = 1;
+        updatePlayHUD();
+      }
+    });
+  }
+
+  gameHelpBtn.addEventListener('click', () => {
+    if (!run) return;
+    hideBoardRuleBanner();
+    run.coachStep = 1;
+    updateCoachUI();
+  });
+
+  if (gimmickTag) {
+    gimmickTag.addEventListener('click', () => {
+      if (!run || !boardRuleBanner) return;
+      if (boardRuleBanner.classList.contains('hidden')) showBoardRuleBanner(0);
+      else hideBoardRuleBanner();
+    });
+  }
+  if (bossTag) {
+    bossTag.addEventListener('click', () => {
+      if (!run || !boardRuleBanner) return;
+      if (boardRuleBanner.classList.contains('hidden')) showBoardRuleBanner(0);
+      else hideBoardRuleBanner();
+    });
+  }
+  if (boardRuleCloseBtn) {
+    boardRuleCloseBtn.addEventListener('click', (e) => { e.stopPropagation(); hideBoardRuleBanner(); });
+  }
+  if (boardRuleBanner) {
+    boardRuleBanner.addEventListener('click', hideBoardRuleBanner);
+  }
+
+  coachSkipBtn.addEventListener('click', () => {
+    if (!run) return;
+    run.coachStep = 0;
+    save.tutorialDone = true;
+    persist();
+    updateCoachUI();
+  });
+
+  coachNextBtn.addEventListener('click', () => {
+    if (!run) return;
+    if (run.coachStep === 2) {
+      run.coachStep = 3;
+    } else if (run.coachStep >= 3) {
+      run.coachStep = 0;
+      save.tutorialDone = true;
+      persist();
+    }
+    updateCoachUI();
+  });
+
+  // ---------- Name Modal, Guide Modal & Google Flow Music Modal ----------
+  const SHOWA_NICKNAMES = ['淺草銀玉王', '銀座小判師', '下町番長', '帝都千兩客', '神田風車匠', '京都招福客'];
+
+  function openNameModal() {
+    playerNameInput.value = save.playerName || '';
+    nameModal.classList.remove('hidden');
+    setTimeout(() => playerNameInput.focus(), 40);
+  }
+
+  function submitPlayerName() {
+    const clean = (playerNameInput.value || '').trim().slice(0, 12) || L('昭和打珠師', '昭和打ち師', 'Player');
+    save.playerName = clean;
+    persist();
+    nameModal.classList.add('hidden');
+    sfxChinJara();
+    renderHub();
+  }
+
+  editNameBtn.addEventListener('click', openNameModal);
+  saveNameBtn.addEventListener('click', submitPlayerName);
+  playerNameInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') submitPlayerName();
+  });
+  randomNameBtn.addEventListener('click', () => {
+    const cur = playerNameInput.value.trim();
+    const pool = SHOWA_NICKNAMES.filter(n => n !== cur);
+    playerNameInput.value = pool[Math.floor(Math.random() * pool.length)];
+    sfxWoodThud();
+  });
+
+  function renderGuideCards() {
+    const th = THEMES.find(t => t.id === save.equippedTheme) || THEMES[0];
+    const items = [
+      {
+        title: L('0. 遊戲目的與核心玩法', '0. ゲーム目的と基本の流れ', '0. Goal & Core Loop'),
+        desc: L(
+          '付金錠入場 → 改裝釘孔構築賺錢路線 → 用有限彈珠清償每波帳單！過關賺金錠解鎖強效彈珠與工坊改造，一路制霸日本十國至帝都總裁台（第壹關永遠免費打錢）。',
+          '金塊で入場 → 釘穴を改造して稼ぎルートを構築 → 限られた玉で各波の請求を突破！稼いだ金塊で玉や歯車改造を解放し十国制覇を目指そう（第一台はいつでも無料）。',
+          'Pay ingots to enter -> mod pegs -> clear wave bills with limited balls! Earn ingots to unlock marbles & upgrades across 10 regions (Stage 1 is always free).'
+        ),
+        draw: (c) => {
+          c.fillStyle = '#a82b24'; c.fillRect(6, 16, 44, 24);
+          c.strokeStyle = '#f0d078'; c.lineWidth = 2; c.strokeRect(6, 16, 44, 24);
+          c.fillStyle = '#fbf3df'; c.font = '900 11px "Noto Serif TC", serif';
+          c.textAlign = 'center'; c.textBaseline = 'middle';
+          c.fillText(L('昭和勝','昭和勝','WIN'), 28, 29);
+        }
+      },
+      {
+        title: L('1. 釘孔分類與安裝', '1. 釘穴の種類と設置', '1. Peg Sockets & Installing'),
+        desc: L(
+          '大圓「空釘孔」與「大銅釘」可點擊改裝成底部抽屜零件；小「細銅釘」為固定導流釘，無法安裝。',
+          '大きな「空釘穴」と「大銅釘」は下部パーツと入替可能。小さな「小銅釘」は固定ガイド釘です。',
+          'Big sockets & brass pegs can be modded with parts from your tray; small brass pins are fixed.'
+        ),
+        draw: (c) => {
+          drawShowaPeg(c, 'empty', 16, 20, 11, th, 0, 0, true, 1);
+          drawShowaPeg(c, 'split', 38, 36, 11, th, 0, 0.3, false, 1);
+          drawShowaPeg(c, 'pin', 14, 42, 4.5, th, 0, 0, false, 1);
+        }
+      },
+      {
+        title: L('2. 同款疊裝升星 & 拔釘器', '2. 同種重ね強化＆釘抜き', '2. Star-Ups & Peg Puller'),
+        desc: L(
+          '選取同款零件再點一次場上同款釘位，可升為「二星 / 三星」倍率暴漲；按「拔釘」可無損拆回重擺。',
+          '同じパーツを重ねて設置すると「★2 / ★3」へ大幅強化！「釘抜」で星数を失わず回収できます。',
+          'Stack the same part to reach ★2 / ★3! Use Puller to remove parts without losing stars.'
+        ),
+        draw: (c) => drawShowaPeg(c, 'gold', 28, 30, 13, th, 0, 0, false, 2)
+      },
+      {
+        title: L('3. 拉桿蓄力與拍台微調', '3. レバー発射と台揺らし', '3. Launch & Mid-Drop Nudge'),
+        desc: L(
+          '按住右下「拉桿發射」或空白鍵蓄力出珠；彈珠下落中可點「‹ 左拍 / 右拍 ›」（或 A/D、左右鍵）微晃機台救珠或改向！',
+          '右下の「レバー発射」またはSpace長押しで発射！落下中に「‹ 左揺 / 右揺 ›」（A/D・左右キー）で軌道微調整！',
+          'Hold Launch (or Space) to shoot! Press Nudge buttons (or A/D, Left/Right) mid-drop to steer!'
+        ),
+        draw: (c) => {
+          c.strokeStyle = '#c9973b'; c.lineWidth = 3;
+          c.beginPath(); c.moveTo(28, 34); c.lineTo(28, 52); c.stroke();
+          c.fillStyle = '#a82b24'; c.fillRect(16, 24, 24, 10);
+          drawMarbleShowa(c, MARBLES[0], 28, 14, 8);
+        }
+      },
+      {
+        title: L('4. 「開」字花瓣與過波補給', '4. 「開」花弁と波クリア補給', '4. Tulip Ring & Wave Draft'),
+        desc: L(
+          '穿過下方「開」字環會張開大當花瓣提高中央倍率；每波達標可三選一抽取「緣起物御守」。',
+          '下の「開」リング通過で大当り花弁が開き中央倍率UP！波クリアごとに「縁起物お守り」を選べます。',
+          'Pass the "開" ring to open center jackpot petals! Clear bills to draft relics.'
+        ),
+        draw: (c) => {
+          c.strokeStyle = '#a82b24'; c.lineWidth = 2.5;
+          c.beginPath(); c.arc(28, 28, 16, 0, Math.PI * 2); c.stroke();
+          c.fillStyle = '#a82b24'; c.font = '900 15px "Noto Serif TC", serif';
+          c.textAlign = 'center'; c.textBaseline = 'middle';
+          c.fillText('開', 28, 29);
+        }
+      },
+      {
+        title: L('5. 十國風土機關與首領詞綴', '5. 十国からくりとボス規則', '5. Regional Gimmicks & Bosses'),
+        desc: L(
+          '日本十大板塊各有專屬場上機關（如火山噴泉、鳴門渦潮、嚴島鳥居）。進台後會自動提示，亦可隨時點上方綠色「機關[詳]」或紅色「首領」標籤查看說明。',
+          '日本十国には固有の盤面からくり（桜島噴泉・鳴門渦潮・厳島鳥居など）があります。上部の緑・赤タグでいつでも詳細確認できます。',
+          'Each of the 10 regions has a unique board gimmick. Tap the green/red badge tags anytime to inspect rules.'
+        ),
+        draw: (c) => {
+          c.fillStyle = '#1c4e41'; c.fillRect(8, 18, 40, 20);
+          c.strokeStyle = '#c9973b'; c.lineWidth = 2; c.strokeRect(8, 18, 40, 20);
+          c.fillStyle = '#fbf3df'; c.font = '900 10px "Noto Serif TC", serif';
+          c.textAlign = 'center'; c.textBaseline = 'middle';
+          c.fillText(L('機關詳','詳細','Rule'), 28, 29);
+        }
+      },
+      {
+        title: L('6. 千兩倍增台（高倍率試煉）', '6. 千両倍増台（高倍率試練）', '6. Venture Vault (High-Stakes)'),
+        desc: L(
+          '依開拓進度投入金錠挑戰高倍數連波！每過 1 波倍率攀升（1.15x→1.35x→1.65x→2.05x→2.55x，封頂 4.5x），過波時隨時可按「見好就收」；一旦未達標則本金歸零！',
+          '開拓数に応じた上限まで金塊を賭ける試練！波突破ごとに倍率上昇（1.15x→1.35x→1.65x→2.05x→2.55x、上限4.5x）、いつでも「利確撤退」可能！',
+          'Stake ingots (cap scales per region) in high-stakes waves! Multipliers climb (1.15x->1.35x->1.65x->2.05x->2.55x, cap 4.5x). Cash Out anytime or bust!'
+        ),
+        draw: (c) => {
+          c.fillStyle = '#5e1a16'; c.fillRect(6, 12, 44, 32);
+          c.strokeStyle = '#f0d078'; c.lineWidth = 2; c.strokeRect(6, 12, 44, 32);
+          c.fillStyle = '#f5dc8c'; c.font = '900 13px "Noto Serif TC", serif';
+          c.textAlign = 'center'; c.textBaseline = 'middle';
+          c.fillText(L('倍增','倍増','x4.5'), 28, 29);
+        }
+      }
+    ];
+    guideCards.innerHTML = '';
+    items.forEach(it => {
+      const row = document.createElement('div');
+      row.className = 'guide-item';
+      const cv = document.createElement('canvas');
+      cv.width = 56; cv.height = 56;
+      it.draw(cv.getContext('2d'));
+      const txt = document.createElement('div');
+      txt.innerHTML = `<strong>${it.title}</strong><span>${it.desc}</span>`;
+      row.appendChild(cv);
+      row.appendChild(txt);
+      guideCards.appendChild(row);
+    });
+  }
+
+  openGuideBtn.addEventListener('click', () => {
+    renderGuideCards();
+    guideModal.classList.remove('hidden');
+  });
+  closeGuideBtn.addEventListener('click', () => guideModal.classList.add('hidden'));
+  startPracticeBtn.addEventListener('click', () => {
+    guideModal.classList.add('hidden');
+    startStage(0, 'campaign', true);
+  });
+
+  function renderJukeboxList() {
+    if (!jukeboxList) return;
+    if (jukeboxTitle) jukeboxTitle.textContent = L('昭和黑膠點唱機', '昭和レコードジューク', 'Showa Vinyl Jukebox');
+    if (jukeboxBgmToggle) {
+      jukeboxBgmToggle.textContent = save.settings.bgm
+        ? L('配樂：開啟', 'BGM：入', 'BGM: ON')
+        : L('配樂：關閉', 'BGM：切', 'BGM: OFF');
+    }
+    if (jukeboxGemsVal) jukeboxGemsVal.textContent = `${L('金錠', '金塊', 'Ingots')} ${save.gems}`;
+    if (jukeboxVolRange) jukeboxVolRange.value = String(save.settings.bgmVol ?? 80);
+    if (jukeboxVolVal) jukeboxVolVal.textContent = `${save.settings.bgmVol ?? 80}%`;
+
+    const unlocked = save.unlockedRecords || ['parlour_funk'];
+    const eqId = activeRecord().id;
+    jukeboxList.innerHTML = '';
+    RECORDS.forEach(rec => {
+      const owned = unlocked.includes(rec.id);
+      const eq = eqId === rec.id;
+      const isPrev = previewRecordId === rec.id;
+      const isPlaying = (eq && !previewRecordId) || isPrev;
+
+      const row = document.createElement('div');
+      row.className = `jukebox-row ${isPlaying ? 'playing' : ''}`;
+      const cv = document.createElement('canvas');
+      cv.width = 36; cv.height = 36;
+      drawVinylRecord(cv.getContext('2d'), rec, 18, 18, 15);
+      row.appendChild(cv);
+
+      const meta = document.createElement('div');
+      meta.className = 'jukebox-meta';
+      meta.innerHTML = `<strong>${L(rec.name, rec.ja, rec.en)}</strong><span>${rec.bpm} BPM · ${L(rec.desc, rec.jaDesc, rec.enDesc)}</span>`;
+      row.appendChild(meta);
+
+      const acts = document.createElement('div');
+      acts.className = 'jukebox-acts';
+      if (owned) {
+        const btn = document.createElement('button');
+        btn.className = eq && !isPrev ? 'enamel-btn active-eq' : 'enamel-btn secondary';
+        btn.textContent = eq && !isPrev ? L('播放中', '再生中', 'Playing') : L('換曲', '選曲', 'Select');
+        btn.addEventListener('click', () => {
+          previewRecordId = null;
+          save.equippedRecord = rec.id;
+          save.settings.bgm = true;
+          persist();
+          updateAudioButtons();
+          initBgmSource();
+          renderJukeboxList();
+        });
+        acts.appendChild(btn);
+      } else {
+        const prevBtn = document.createElement('button');
+        prevBtn.className = `enamel-btn ${isPrev ? 'audition-on' : 'secondary'}`;
+        prevBtn.textContent = isPrev ? L('停止', '停止', 'Stop') : L('試聽', '試聴', 'Preview');
+        prevBtn.addEventListener('click', () => {
+          toggleRecordPreview(rec.id);
+          renderJukeboxList();
+        });
+        acts.appendChild(prevBtn);
+
+        const buyBtn = document.createElement('button');
+        buyBtn.className = 'enamel-btn primary';
+        buyBtn.textContent = `${L('購買', '購入', 'Buy')} (${rec.price})`;
+        buyBtn.disabled = save.gems < rec.price;
+        buyBtn.addEventListener('click', () => {
+          if (save.gems >= rec.price) {
+            previewRecordId = null;
+            save.gems -= rec.price;
+            if (!save.unlockedRecords) save.unlockedRecords = ['parlour_funk'];
+            save.unlockedRecords.push(rec.id);
+            save.equippedRecord = rec.id;
+            save.settings.bgm = true;
+            persist();
+            sfxChinJara();
+            updateAudioButtons();
+            initBgmSource();
+            renderJukeboxList();
+            hubGemsEl.textContent = save.gems;
+            if (!run) renderHub();
+          }
+        });
+        acts.appendChild(buyBtn);
+      }
+      row.appendChild(acts);
+      jukeboxList.appendChild(row);
+    });
+  }
+
+  function openMusicModal() {
+    renderJukeboxList();
+    musicModal.classList.remove('hidden');
+  }
+
+  musicMenuBtn.addEventListener('click', openMusicModal);
+  if (jukeboxBgmToggle) {
+    jukeboxBgmToggle.addEventListener('click', () => {
+      save.settings.bgm = !save.settings.bgm;
+      persist();
+      updateAudioButtons();
+      syncBgmLoop();
+      renderJukeboxList();
+    });
+  }
+  if (jukeboxVolRange) {
+    jukeboxVolRange.addEventListener('input', () => {
+      save.settings.bgmVol = Number(jukeboxVolRange.value);
+      if (jukeboxVolVal) jukeboxVolVal.textContent = `${save.settings.bgmVol}%`;
+      if (bgmVolRange) bgmVolRange.value = String(save.settings.bgmVol);
+      if (bgmVolVal) bgmVolVal.textContent = `${save.settings.bgmVol}%`;
+      applyBgmDeckVolumes();
+      if (bgmMasterNode && audioCtx) bgmMasterNode.gain.setTargetAtTime((save.settings.bgmVol / 100) * 0.9, audioCtx.currentTime, 0.03);
+      persist();
+    });
+  }
+  closeMusicBtn.addEventListener('click', () => {
+    musicModal.classList.add('hidden');
+    if (previewRecordId && !(save.unlockedRecords || ['parlour_funk']).includes(previewRecordId)) {
+      stopRecordPreview(false);
+    }
+  });
+
+  // Settings Modal Handlers
+  let resetArmed = false;
+  settingsBtn.addEventListener('click', () => {
+    resetArmed = false;
+    resetSaveBtn.textContent = L('重置存檔', 'データ初期化', 'Reset Save');
+    applyLocale();
+    settingsModal.classList.remove('hidden');
+  });
+  closeSettingsBtn.addEventListener('click', () => settingsModal.classList.add('hidden'));
+  langPills.forEach(p => {
+    p.addEventListener('click', () => {
+      save.settings.lang = p.dataset.lang;
+      persist();
+      applyLocale();
+      if (!run) renderHub();
+      if (run) { renderPartDrawer(); updatePlayHUD(); updateCoachUI(); }
+    });
+  });
+  bgmVolRange.addEventListener('input', () => {
+    save.settings.bgmVol = Number(bgmVolRange.value);
+    bgmVolVal.textContent = `${save.settings.bgmVol}%`;
+    applyBgmDeckVolumes();
+    if (bgmMasterNode && audioCtx) bgmMasterNode.gain.setTargetAtTime((save.settings.bgmVol / 100) * 0.9, audioCtx.currentTime, 0.03);
+    persist();
+  });
+  sfxVolRange.addEventListener('input', () => {
+    save.settings.sfxVol = Number(sfxVolRange.value);
+    sfxVolVal.textContent = `${save.settings.sfxVol}%`;
+    persist();
+  });
+  shakeToggleBtn.addEventListener('click', () => {
+    save.settings.shake = save.settings.shake === false;
+    persist();
+    applyLocale();
+  });
+  openNameFromSetBtn.addEventListener('click', () => {
+    settingsModal.classList.add('hidden');
+    openNameModal();
+  });
+  resetSaveBtn.addEventListener('click', () => {
+    if (!resetArmed) {
+      resetArmed = true;
+      resetSaveBtn.textContent = L('再點一次確認重置!', 'もう一度押して初期化!', 'Click Again to Confirm!');
+      return;
+    }
+    localStorage.removeItem(SAVE_KEY);
+    localStorage.removeItem(OLD_SAVE_KEY);
+    save = defaultSave();
+    persist();
+    settingsModal.classList.add('hidden');
+    renderHub();
+    openNameModal();
+  });
+
+  bgmBtn.addEventListener('click', () => {
+    save.settings.bgm = !save.settings.bgm;
+    persist();
+    updateAudioButtons();
+    syncBgmLoop();
+  });
+
+  sfxBtn.addEventListener('click', () => {
+    save.settings.sfx = !save.settings.sfx;
+    persist();
+    updateAudioButtons();
+    if (save.settings.sfx) sfxBrassPin(2);
+  });
+
+  backToHubBtn.addEventListener('click', () => {
+    cgGameplayStop();
+    hubStageView = (run && run.mode !== 'campaign') ? 'challenge' : 'region';
+    run = null;
+    renderHub();
+  });
+  function runWithMidgameAd(fn) {
+    cgRunsSinceMidgame += 1;
+    if (cgAdsAvailable && cgRunsSinceMidgame % 2 === 0) {
+      cgRequestAd('midgame', null, fn);
+    } else {
+      fn();
+    }
+  }
+  if (modalReviveAdBtn) {
+    modalReviveAdBtn.addEventListener('click', () => {
+      if (!run || run.revivedOnce) return;
+      modalReviveAdBtn.disabled = true;
+      modalReviveAdBtn.textContent = L('廣告載入中...', '広告読込中...', 'Loading Ad...');
+      cgRequestAd('rewarded', () => {
+        if (!run) return;
+        run.gameOver = false;
+        run.revivedOnce = true;
+        run.dropsLeft = 2;
+        endModal.classList.add('hidden');
+        updatePlayHUD();
+        cgGameplayStart();
+      }, (err) => {
+        if (err && modalReviveAdBtn && run && !run.revivedOnce) {
+          modalReviveAdBtn.textContent = L('暫無可用廣告 (請檢查廣告攔截)', '広告取得不可 (AdBlock確認)', 'Ad Unavailable (Check AdBlock)');
+          setTimeout(() => {
+            if (modalReviveAdBtn && run && !run.revivedOnce) {
+              modalReviveAdBtn.disabled = false;
+              modalReviveAdBtn.textContent = L('看廣告復活 (+2 彈珠)', '広告で復活 (+2玉)', 'Watch Ad: Revive (+2 Balls)');
+            }
+          }, 2500);
+        } else if (modalReviveAdBtn && run && !run.revivedOnce) {
+          modalReviveAdBtn.disabled = false;
+          modalReviveAdBtn.textContent = L('看廣告復活 (+2 彈珠)', '広告で復活 (+2玉)', 'Watch Ad: Revive (+2 Balls)');
+        }
+      });
+    });
+  }
+  if (modalDoubleAdBtn) {
+    modalDoubleAdBtn.addEventListener('click', () => {
+      if (!run || run.doubledReward || !run.lastReward) return;
+      modalDoubleAdBtn.disabled = true;
+      modalDoubleAdBtn.textContent = L('廣告載入中...', '広告読込中...', 'Loading Ad...');
+      cgRequestAd('rewarded', () => {
+        if (!run || run.doubledReward) return;
+        run.doubledReward = true;
+        save.gems += run.lastReward;
+        persist();
+        endGemReward.textContent = `+${run.lastReward * 2} ${L('金錠','金塊','Ingots')} (x2!)`;
+        modalDoubleAdBtn.textContent = L('已領取雙倍!', '2倍受取済!', '2x Claimed!');
+        sfxChinJara();
+      }, (err) => {
+        if (err && modalDoubleAdBtn && run && !run.doubledReward) {
+          modalDoubleAdBtn.textContent = L('暫無可用廣告 (請檢查廣告攔截)', '広告取得不可 (AdBlock確認)', 'Ad Unavailable (Check AdBlock)');
+          setTimeout(() => {
+            if (modalDoubleAdBtn && run && !run.doubledReward) {
+              modalDoubleAdBtn.disabled = false;
+              modalDoubleAdBtn.textContent = L('看廣告金錠 ×2', '広告で金塊 ×2', 'Watch Ad: 2x Ingots');
+            }
+          }, 2500);
+        } else if (modalDoubleAdBtn && run && !run.doubledReward) {
+          modalDoubleAdBtn.disabled = false;
+          modalDoubleAdBtn.textContent = L('看廣告金錠 ×2', '広告で金塊 ×2', 'Watch Ad: 2x Ingots');
+        }
+      });
+    });
+  }
+  modalHubBtn.addEventListener('click', () => {
+    runWithMidgameAd(() => {
+      hubStageView = (run && run.mode !== 'campaign') ? 'challenge' : 'region';
+      run = null;
+      renderHub();
+    });
+  });
+  restartStageBtn.addEventListener('click', () => { if (run) startStage(run.stage.id, run.mode); });
+  modalRetryBtn.addEventListener('click', () => {
+    if (!run) return;
+    runWithMidgameAd(() => {
+      if (run) startStage(run.stage.id, run.mode);
+    });
+  });
+
+  const stripBack = document.querySelector('.strip-back');
+  if (stripBack && !location.pathname.includes('83-pinball-mint')) {
+    stripBack.style.visibility = 'hidden';
+    stripBack.style.pointerEvents = 'none';
+  }
+
+  if (!save.playerName) {
+    const enNames = ['Ginza Ace', 'Showa Baron', 'Asakusa King', 'Koban Master', 'Teito Roller', 'Kyoto Spark'];
+    const pool = (save.settings && save.settings.lang === 'en') ? enNames : SHOWA_NICKNAMES;
+    save.playerName = pool[Math.floor(Math.random() * pool.length)];
+    persist();
+  }
+  cgInit();
+  if (isCapacitorNative && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && typeof window.Capacitor.Plugins.App.addListener === 'function') {
+    window.Capacitor.Plugins.App.addListener('backButton', () => {
+      if (guideModal && !guideModal.classList.contains('hidden')) { guideModal.classList.add('hidden'); return; }
+      if (settingsModal && !settingsModal.classList.contains('hidden')) { settingsModal.classList.add('hidden'); return; }
+      if (musicModal && !musicModal.classList.contains('hidden')) { stopRecordPreview(true); musicModal.classList.add('hidden'); return; }
+      if (turboAdModal && !turboAdModal.classList.contains('hidden')) { turboAdModal.classList.add('hidden'); return; }
+      if (eventModal && !eventModal.classList.contains('hidden')) { if (eventDeclineBtn) eventDeclineBtn.click(); return; }
+      if (gameView && !gameView.classList.contains('hidden')) {
+        if (backToHubBtn) backToHubBtn.click();
+        return;
+      }
+      if (typeof window.Capacitor.Plugins.App.minimizeApp === 'function') {
+        window.Capacitor.Plugins.App.minimizeApp();
+      }
+    });
+  }
+  drawIngot();
+  initBgmSource();
+  renderHub();
+  syncBgmLoop();
+  if (saveTamperFlag) {
+    persist();
+    setTimeout(() => alert(L('偵測到本機存檔異常或遭竄改，金錠已自動重設為初始值 60 錠。', 'セーブデータの異常を検出したため、金錠を初期値60にリセットしました。', 'Save data anomaly detected. Ingots have been reset to 60.')), 250);
+  }
+  if (!save.tutorialDone) {
+    startStage(0, 'campaign', true);
+  }
+  requestAnimationFrame(loop);
+})();

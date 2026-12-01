@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>《魔物保險公司：理賠窗口》Monster Claims Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css?v=38" />
+</head>
+<body>
+  <!-- 介面小圖示：復古版畫墨線＋錯位套印向量圖 -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-gold" viewBox="0 0 32 32">
+      <path d="M12 7 h10 l-3 5 h-4 z" fill="#b8893a"/>
+      <path d="M15 12 Q5 17 7 25 Q9 30 17 30 Q25 30 27 25 Q29 17 19 12 Z" fill="#d4a24c"/>
+      <path d="M11 6 h10 l-3 5 h-4 z M14 11 Q4 16 6 24 Q8 29 16 29 Q24 29 26 24 Q28 16 18 11 Z" fill="none" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M11 11 h10" stroke="#241c15" stroke-width="2.2" stroke-linecap="round"/>
+      <text x="16" y="24.5" text-anchor="middle" font-size="11" font-weight="900" fill="#241c15" font-family="serif">G</text>
+    </symbol>
+    <symbol id="i-monster" viewBox="0 0 32 32">
+      <path d="M17 5 C22 11 29 16 29 22 C29 28 24 30 17 30 C10 30 5 28 5 22 C5 16 12 11 17 5 Z" fill="#5b966a"/>
+      <path d="M16 4 C21 10 28 15 28 21 C28 27 23 29 16 29 C9 29 4 27 4 21 C4 15 11 10 16 4 Z" fill="none" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="12" cy="20" r="2.2" fill="#241c15"/><circle cx="20" cy="20" r="2.2" fill="#241c15"/>
+      <path d="M12.5 24.5 q3.5 2.2 7 0" stroke="#241c15" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-hero" viewBox="0 0 32 32">
+      <path d="M24 4 L28 4 L28 8 L14 22 L10 18 Z" fill="#b8b4a8"/>
+      <path d="M23 3 L27 3 L27 7 L13 21 L9 17 Z" fill="none" stroke="#241c15" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M6 17 L15 26 M8 24 L4 28" stroke="#241c15" stroke-width="2.8" stroke-linecap="round"/>
+      <circle cx="4" cy="28" r="2.2" fill="#b8893a" stroke="#241c15" stroke-width="1.4"/>
+    </symbol>
+    <symbol id="i-book" viewBox="0 0 32 32">
+      <path d="M6 7 Q12 5 17 9 V28 Q12 24 6 26 Z" fill="#4f6d8c"/><path d="M28 7 Q22 5 17 9 V28 Q22 24 28 26 Z" fill="#3a536e"/>
+      <path d="M5 6 Q11 4 16 8 V27 Q11 23 5 25 Z M27 6 Q21 4 16 8 V27 Q21 23 27 25 Z" fill="none" stroke="#241c15" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M8 12 q4 -1 6 1 M8 16 q4 -1 6 1 M18 13 q3 -2 6 -1" stroke="#f1ead8" stroke-width="1.4" fill="none"/>
+    </symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="5" fill="#d9cbb0" stroke="#241c15" stroke-width="2"/>
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2" stroke="#241c15" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="12" cy="12" r="2.2" fill="#241c15"/>
+    </symbol>
+    <symbol id="i-sword" viewBox="0 0 16 16">
+      <path d="M12 2 L14 2 L14 4 L7 11 L5 9 Z" fill="currentColor"/>
+      <path d="M3 8 L8 13 M4.5 11.5 L2 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24">
+      <circle cx="10.5" cy="10.5" r="6" fill="#f6eedb" stroke="currentColor" stroke-width="2.2"/>
+      <path d="M15 15 L20.5 20.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-stamp" viewBox="0 0 24 24">
+      <path d="M9 4 Q9 2 12 2 Q15 2 15 4 L14 11 H10 Z" fill="currentColor"/>
+      <rect x="4" y="12" width="16" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M3 19 H21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24">
+      <path d="M6 15 Q6 7 12 7 Q18 7 18 15 Z" fill="#d9a75c" stroke="#241c15" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="12" cy="5.5" r="1.5" fill="#241c15"/>
+      <rect x="4" y="15" width="16" height="2.5" rx="1" fill="#b8893a" stroke="#241c15" stroke-width="1.6"/>
+      <path d="M3 19.5 H21" stroke="#241c15" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+  </svg>
+
+  <!-- 固定 450×800（與手機 720×1280 同為 9:16）的遊戲畫面，依視窗等比縮放 -->
+  <div id="frame">
+  <div class="app">
+    <!-- 極簡頂部 HUD -->
+    <header class="board hud-top">
+      <div class="hud-row1">
+        <div class="cal" id="calStrip" role="img"></div>
+        <div class="rank-bar" id="rankBar" title="兩週目標：累積 24 防禦準備金，晉升魔界總精算師">
+          <span class="rank-badge" id="rankBadge">實習生</span>
+          <div class="rank-track">
+            <i class="rank-fill" id="rankFill"></i>
+            <b class="rank-tick" style="left:21%"></b>
+            <b class="rank-tick" style="left:46%"></b>
+            <b class="rank-tick" style="left:71%"></b>
+          </div>
+          <span class="rank-val">🛡<b id="v-r">0</b>/24</span>
+        </div>
+        <div class="score-pill" id="scorePill" title="本局業績總分與連擊倍率（連續穩健審單／抓詐保／蓋藍章可疊高倍率衝分！）"><b id="v-s">0</b><span class="combo-tag hidden" id="v-combo">×1.0</span></div>
+        <button class="gear-btn" id="gearBtn" title="設定" aria-label="設定"><svg><use href="#i-gear"/></svg></button>
+      </div>
+
+      <div class="meters hud-meters">
+        <div class="meter" data-meter="g">
+          <span class="icon"><svg><use href="#i-gold"/></svg></span>
+          <span class="name">預算 <b id="v-g">6</b></span>
+          <div class="bar"><i id="m-g"></i></div>
+          <small class="effect" id="e-g"></small>
+          <b class="hint" id="h-g"></b>
+        </div>
+        <div class="meter" data-meter="c">
+          <span class="icon"><svg><use href="#i-monster"/></svg></span>
+          <span class="name">保戶 <b id="v-c">4</b></span>
+          <div class="bar"><i id="m-c"></i><b class="bar-tick" style="left:30%"></b><b class="bar-tick gold" style="left:70%"></b></div>
+          <small class="effect" id="e-c"></small>
+          <b class="hint" id="h-c"></b>
+        </div>
+        <div class="meter threat" data-meter="t">
+          <span class="icon"><svg><use href="#i-hero"/></svg></span>
+          <span class="name">勇者 <b id="v-t">4</b></span>
+          <div class="bar"><i id="m-t"></i><b class="bar-tick warn" style="left:40%"></b><b class="bar-tick bad" style="left:60%"></b></div>
+          <small class="effect" id="e-t"></small>
+          <b class="hint" id="h-t"></b>
+        </div>
+      </div>
+    </header>
+
+    <main class="stage" id="stage">
+      <div class="card" id="card">
+        <div class="form-head"><span>魔物保險公司・理賠申請書</span><span class="no"><span id="leftToday"></span>　<span id="formNo">No.0001</span></span></div>
+        <div class="form-rule"><i>★</i></div>
+        <div class="kind-tag" id="kindTag"></div>
+        <button class="verify-btn hidden" id="verifyBtn" type="button"><svg><use href="#i-search"/></svg><span>查無保戶</span></button>
+        <div class="avatar" id="cardAvatar"></div>
+        <div class="who" id="cardWho">-</div>
+        <p class="prev hidden" id="cardPrev"></p>
+        <p class="text" id="cardText">-</p>
+        <div class="card-after hidden" id="cardAfter"></div>
+        <button type="button" class="fraud-clue hidden" id="fraudClue" aria-label="可疑痕跡"></button>
+        <div class="action-area" id="actionArea">
+          <button class="clause-action hidden" id="clauseBtn" type="button"><svg><use href="#i-stamp"/></svg><span id="clauseBtnTxt"></span></button>
+          <div class="choices" id="choices">
+            <button class="choice left" id="leftBtn">←</button>
+            <button class="choice right" id="rightBtn">→</button>
+          </div>
+        </div>
+        <div class="ink-burst" id="inkBurst" aria-hidden="true"></div>
+        <div class="ghost-stamp" id="ghostStamp"></div>
+        <div class="stamp" id="stamp"></div>
+      </div>
+
+      <div class="next-bar hidden" id="nextBar">
+        <button class="next-btn revive hidden" id="reviveBtn" type="button">向魔王求情復職（看廣告）</button>
+        <button class="next-btn" id="nextBtn" type="button">下一件申請 →</button>
+        <span class="next-hint">點擊申請書或按空白鍵繼續</span>
+      </div>
+
+      <!-- 常駐桌面工作區：保戶名冊、本週指令委託、辦公桌小物與即時引導 -->
+      <section class="desk-tray" id="deskTray">
+        <div class="tray-roster">
+          <div class="clients-row">
+            <span class="clients-lbl">保戶名冊</span>
+            <div class="clients" id="clients"></div>
+            <button type="button" class="bell-btn" id="bellBtn" title="搖鈴叫號" aria-label="搖鈴叫號"><svg><use href="#i-bell"/></svg><span id="queueCount"></span></button>
+            <div class="queue-silhouettes hidden" id="queueSilhouettes"></div>
+          </div>
+        </div>
+        <div class="tray-notes">
+          <div class="board-notes">
+            <div id="directiveText"></div>
+            <div id="newsMini"></div>
+            <div id="activeClause"></div>
+          </div>
+        </div>
+        <button type="button" class="tray-drawer-btn" id="trayDrawerBtn" aria-expanded="false">
+          <span id="traySummary">委託 0/3・小物 0</span>
+          <span class="tray-arrow" id="trayArrow">▾ 展開</span>
+        </button>
+        <div class="tray-drawer hidden" id="trayDrawer">
+          <div class="goals-mini" id="goalsMini"></div>
+          <div class="tray-items">
+            <div class="relic-bar" id="relicBar"></div>
+            <div class="project-bar hidden" id="projectBar"></div>
+          </div>
+        </div>
+        <div class="desk-guide" id="deskGuide">左鍵駁回、右鍵核准（↑綠＝有利，↓紅＝代價）；下方可直接核對保戶名冊。</div>
+      </section>
+
+      <!-- 開工／打烊木刻百葉捲簾 -->
+      <div class="shutter closed" id="shutter"><div class="shutter-sign" id="shutterSign">營業準備中</div></div>
+    </main>
+  </div>
+
+  <!-- 達標／升職即時慶祝橫幅 & 手機點擊說明氣泡 -->
+  <div id="toastBanner" class="toast-banner hidden" aria-live="polite"></div>
+  <div id="tapTip" class="tap-tip hidden" role="status"></div>
+
+  <!-- 總務長豪華包 / 廣告模擬彈窗（Google Play 內購 & 本機試玩測試） -->
+  <div id="proModal" class="modal paper-modal set-modal hidden">
+    <div class="paper-wrap">
+      <article class="newspaper set-paper">
+        <div class="np-title set-title" id="proTitle">總務長豪華包</div>
+        <div id="proBody" class="pro-body"></div>
+        <div class="set-actions" id="proActions"></div>
+      </article>
+    </div>
+  </div>
+
+  <!-- 設定（右上角齒輪） -->
+  <div id="setModal" class="modal paper-modal set-modal hidden">
+    <div class="paper-wrap">
+      <article class="newspaper set-paper">
+        <div class="np-title set-title">設定</div>
+        <div class="set-row"><span>背景音樂</span><button class="set-tog" id="setMusic"></button></div>
+        <div class="set-row"><span>音量</span><input type="range" id="setVol" min="0" max="100" step="5" aria-label="音量" /></div>
+        <div class="set-row"><span>音效</span><button class="set-tog" id="setSfx"></button></div>
+        <div class="set-row"><span>語言</span><select id="setLang" class="lang-sel" aria-label="Language"></select></div>
+        <div class="set-actions">
+          <button id="setRestart" class="btn">重新開始這一局</button>
+          <a href="../index.html" class="btn">返回大廳</a>
+          <button id="setClose" class="btn primary">回到窗口</button>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- 開場：海報級木刻封面 -->
+  <div id="introModal" class="modal paper-modal">
+    <div class="paper-wrap">
+      <article class="newspaper poster-card">
+        <header class="poster-head">
+          <span class="np-kicker">魔王城直營・理賠窗口</span>
+          <div class="np-title poster-title">魔物保險公司</div>
+          <div class="np-band"><span>理賠專員招募</span><span>兩週倒數・準時打烊</span></div>
+        </header>
+        <div class="poster-art-wrap">
+          <div class="poster-art" id="posterArt"></div>
+          <div class="poster-seal" id="posterSeal">准予到職</div>
+        </div>
+        <p class="poster-hook">「兩週湊齊 24 防禦準備金，守住魔王城！」</p>
+        <ul class="poster-legend">
+          <li><svg><use href="#i-gold"/></svg><span>收租＆抓詐保衝業績</span></li>
+          <li><svg><use href="#i-monster"/></svg><span>養保戶天天入帳</span></li>
+          <li><svg><use href="#i-hero"/></svg><span>勇者滿 10 破門</span></li>
+        </ul>
+        <div id="introIds" class="clause-picker hidden"></div>
+        <button id="resumeBtn" class="poster-btn resume hidden" type="button">繼續上班</button>
+        <button id="introBtn" class="poster-btn" type="button">蓋章上工</button>
+        <button id="proBannerBtn" class="pro-banner hidden" type="button">★ 總務長豪華包：永久免廣告＋無盡模式</button>
+        <div class="np-foot poster-foot">
+          <span class="muted" id="introGallery"></span>
+          <select id="langSel" class="lang-sel" aria-label="Language"></select>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- 辦公桌小物配給單（開局＋週五結算） -->
+  <div id="relicModal" class="modal paper-modal hidden">
+    <div class="paper-wrap">
+      <article class="newspaper relic-paper">
+        <header class="np-mast">
+          <div class="np-meta"><span id="relicIssue">總務處公文</span><span id="relicDate">配給核發</span><span>限領一件</span></div>
+          <div class="np-title relic-title">辦公桌小物配給單</div>
+          <div class="np-band"><span>魔王城總務處</span><span>遺失不補・請妥善保管</span></div>
+        </header>
+        <div id="relicSummary" class="relic-summary"></div>
+        <p class="relic-prompt" id="relicPrompt">挑選一件擺上理賠窗口的辦公桌小物：</p>
+        <div id="relicChoices" class="relic-choices"></div>
+        <div class="relic-foot"><button id="relicRerollBtn" class="btn reroll-btn hidden" type="button">重抽一批小物（看廣告）</button></div>
+      </article>
+    </div>
+  </div>
+
+  <!-- 每週一：《魔界日報》週一早報 -->
+  <div id="weekModal" class="modal paper-modal hidden">
+    <div class="paper-wrap">
+      <article class="newspaper">
+        <header class="np-mast">
+          <div class="np-meta"><span>週一早報</span><span id="wkDate">魔王曆 第 1 週・週一</span><span>每份 1 G</span></div>
+          <div class="np-title">魔界日報</div>
+          <div class="np-band"><span>晨間版</span><span>魔物看的報紙・勇者不准看</span></div>
+        </header>
+        <div class="np-kicker" id="wkKicker">頭條</div>
+        <h2 class="np-headline" id="weekTitle">-</h2>
+        <div class="np-body">
+          <figure class="np-photo"><div id="wkPhoto"></div><figcaption id="wkCaption"></figcaption></figure>
+          <div id="weekBody" class="np-text"></div>
+        </div>
+        <div id="clausePicker" class="clause-picker"></div>
+        <div class="np-foot"><span></span><button id="weekGoBtn" class="btn primary">開始這一週</button></div>
+      </article>
+    </div>
+  </div>
+
+  <!-- 結局：《魔界日報》頭版 -->
+  <div id="endModal" class="modal paper-modal hidden">
+    <div class="paper-wrap">
+      <article class="newspaper">
+        <header class="np-mast">
+          <div class="np-meta"><span>第 666 期</span><span id="npDate">魔王曆 二週目 週五</span><span>每份 1 G</span></div>
+          <div class="np-title">魔界日報</div>
+          <div class="np-band"><span>號外</span><span>本報記者　城門口現場報導</span></div>
+        </header>
+        <div class="np-kicker" id="npKicker">號外</div>
+        <h2 class="np-headline" id="endTitle">-</h2>
+        <div class="np-body">
+          <figure class="np-photo"><div id="npPhoto"></div><figcaption id="npCaption"></figcaption></figure>
+          <div class="np-text">
+            <p id="endDesc"></p>
+            <div class="np-box">
+              <div class="np-box-title">本報統計</div>
+              <div id="npStats"></div>
+            </div>
+          </div>
+        </div>
+        <div class="np-new hidden" id="npNew">首次報導</div>
+      </article>
+      <section class="scrapbook">
+        <button id="scrapToggle" class="scrap-title">剪報簿 <span id="galleryCount"></span><b id="scrapArrow">翻開</b></button>
+        <div id="gallery" class="gallery"></div>
+        <div class="modal-actions">
+          <button id="savePaperBtn" class="btn save-paper-btn" type="button">保存頭版剪報 (PNG)</button>
+          <button id="endReviveBtn" class="btn revive-btn hidden" type="button">向魔王求情復職（看廣告）</button>
+          <button id="endlessBtn" class="btn endless-btn hidden" type="button">開啟無盡模式（第 3 週起）</button>
+          <p id="endlessDesc" class="endless-desc hidden">延續當局預算、保戶與小物從第 3 週繼續衝分！每日首發藍章免費、每週套用戒嚴與 VIP 大單，直到撐不住為止。</p>
+          <button id="againBtn" class="btn primary">再上一次班</button>
+          <a href="../index.html" class="btn">回到大廳</a>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  </div>
+
+  <script src="../shared/claude.js?v=3"></script>
+  <script src="./cards.js?v=8"></script>
+  <script src="./events.js?v=7"></script>
+  <script src="./portraits.js?v=7"></script>
+  <script src="./i18n/zh-Hans.js?v=5"></script>
+  <script src="./i18n/en.js?v=5"></script>
+  <script src="./i18n/ja.js?v=5"></script>
+  <script src="./i18n/ko.js?v=5"></script>
+  <script src="./game.js?v=38"></script>
+</body>
+</html>
