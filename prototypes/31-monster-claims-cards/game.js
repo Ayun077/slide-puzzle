@@ -56,9 +56,10 @@ function localizeDom(root) {
 }
 
 const DATA = L(window.DESK_DATA);
-const EV = L(window.DESK_EVENTS || { WHO: {}, EVENTS: [], RARES: [], ENDINGS: {} });
+const EV = L(window.DESK_EVENTS || { WHO: {}, EVENTS: [], RARES: [], RUSHES: [], ENDINGS: {} });
 const { CLAUSES, RAIDS, FRAUDS, DIRECTIVES } = DATA;
 const RARES = EV.RARES || [];
+const RUSHES = EV.RUSHES || [];
 const WHO = { ...DATA.WHO, ...EV.WHO };
 const ARCS = [...DATA.ARCS.map(a => ({ ...a, pool: 'claim' })), ...EV.EVENTS.map(a => ({ ...a, pool: 'event' }))];
 const { fired_g, fired_c, fired_t, ...restEndings } = DATA.ENDINGS;
@@ -766,6 +767,7 @@ function encodeQueueItem(item) {
   if (item.kind === 'raid') return { kind: 'raid', idx: RAIDS.indexOf(item.card), vip: !!item.vip };
   if (item.kind === 'fraud') return { kind: 'fraud', idx: FRAUDS.indexOf(item.card), impostor: !!item.impostor, vip: !!item.vip };
   if (item.kind === 'rare') return { kind: 'rare', id: item.card.id, vip: !!item.vip };
+  if (item.kind === 'rush') return { kind: 'rush', id: item.card.id, vip: !!item.vip };
   return null;
 }
 function decodeQueueItem(raw) {
@@ -775,6 +777,7 @@ function decodeQueueItem(raw) {
   if (raw.kind === 'raid') return RAIDS[raw.idx] ? { kind: 'raid', card: RAIDS[raw.idx], vip: !!raw.vip } : null;
   if (raw.kind === 'fraud') return FRAUDS[raw.idx] ? { kind: 'fraud', card: FRAUDS[raw.idx], impostor: !!raw.impostor, vip: !!raw.vip } : null;
   if (raw.kind === 'rare') { const card = RARES.find(r => r.id === raw.id); return card ? { kind: 'rare', card, vip: !!raw.vip } : null; }
+  if (raw.kind === 'rush') { const card = RUSHES.find(r => r.id === raw.id); return card ? { kind: 'rush', card, vip: !!raw.vip } : null; }
   return null;
 }
 function saveActiveRun(phase = 'card', extra = {}) {
@@ -836,7 +839,7 @@ function resumeActiveRun() {
     week: raw.week || 1, day: raw.day || 0, queue, over: false, waitingNext: false, canAdvanceAt: 0,
     lastSide: 'right', identity: raw.identity || 'rookie',
     runArcs, goals, news, usedNews: raw.usedNews || [], usedRares: new Set(raw.usedRares || []),
-    arcs: raw.arcs || {}, raidBag: [], fraudBag: [],
+    arcs: raw.arcs || {}, raidBag: [], fraudBag: [], rushBag: [],
     fraudDays: raw.fraudDays || [], fraudsCaught: raw.fraudsCaught || 0, fraudsThisWeek: raw.fraudsThisWeek || 0,
     raidsSeen: raw.raidsSeen || 0, raidsThisWeek: raw.raidsThisWeek || 0,
     directive, usedDirectives, directivesDone: raw.directivesDone || 0,
@@ -1074,7 +1077,7 @@ function initGame() {
     week: 1, day: 0, queue: [], over: false, waitingNext: false, canAdvanceAt: 0,
     lastSide: 'right', isFirstRun, revived: false, endless: false, runArcs, goals, news: null, usedNews: [], usedRares: new Set(),
     arcs: Object.fromEntries(runArcs.map(a => [a.id, { node: 'start', nextDay: 0, started: false, done: false, steps: 0, prev: null }])),
-    raidBag: [], fraudBag: [], fraudDays: [], fraudsCaught: 0, fraudsThisWeek: 0,
+    raidBag: [], fraudBag: [], rushBag: [], fraudDays: [], fraudsCaught: 0, fraudsThisWeek: 0,
     raidsSeen: 0, raidsThisWeek: 0, directive: null, usedDirectives: [], directivesDone: 0,
     weekStart: { ...START }, weekStartReserve: 0, learnedThisWeek: 0, clauseUsedThisWeek: 0, clauseUsedTotal: 0,
     siegeFreeClause: false, lastWeekNote: '', formNo: 0,
@@ -1425,11 +1428,18 @@ function startDay(isColdOpen = false) {
     const mIdx = claims.findIndex(a => a.id === 'mimic');
     if (mIdx >= 0) picks.push(claims.splice(mIdx, 1)[0]);
   }
+  const wantRush = state.week >= WEEKS && state.day <= 3 && RUSHES.length > 0;
+  const arcLimit = wantRush ? 1 : 2;
   if (!picks.length && claims.length) picks.push(claims.shift());
-  if (events.length) picks.push(events.shift());
+  if (picks.length < arcLimit && events.length) picks.push(events.shift());
   const spare = [...claims, ...events];
-  while (picks.length < 2 && spare.length) picks.push(spare.shift());
+  while (picks.length < arcLimit && spare.length) picks.push(spare.shift());
   state.rng.shuffle(picks).forEach(a => q.push({ kind: 'arc', arc: a }));
+  if (wantRush) {
+    if (!state.rushBag || !state.rushBag.length) state.rushBag = state.rng.shuffle([...RUSHES]);
+    const rCard = state.rushBag.shift();
+    if (rCard) q.splice(state.rng.int(0, q.length), 0, { kind: 'rush', card: rCard });
+  }
 
   // 無保單硬凹：每週隨機 2～3 天混入 1 張（首局第 1 天先純粹體驗審單，第 2 天必出 1 張教學抓詐保）
   const wantFraud = state.isFirstRun && state.week === 1
@@ -1557,6 +1567,7 @@ function cardOf(item) {
     };
   }
   if (item.kind === 'raid' || item.kind === 'fraud' || item.kind === 'rare') return { ...item.card, whoKey: item.card.who };
+  if (item.kind === 'rush') return { ...item.card, whoKey: item.card.a.who, noVerify: true };
   if (item.kind === 'finale') {
     return {
       whoKey: 'king', noVerify: true, mood: 'shock', text: T('「勇者小隊打到城門口了！保險公司有什麼對策？」'),
@@ -1615,6 +1626,7 @@ function showCard() {
   if (item.kind !== 'fraud' && !card.noVerify && CLIENT_POOL.includes(card.whoKey)) {
     ensureClientInRoster(card.whoKey);
   }
+  const isRush = item.kind === 'rush';
   const w = WHO[card.whoKey];
   const svg = portrait(card.whoKey, card.mood);
   if (svg) { $('cardAvatar').innerHTML = svg; $('cardAvatar').style.background = ''; }
@@ -1628,6 +1640,25 @@ function showCard() {
   $('ghostStamp').style.opacity = '0';
   $('cardWho').textContent = w.name;
   $('cardText').textContent = card.text;
+  $('cardAvatar').classList.toggle('hidden', isRush);
+  $('cardWho').classList.toggle('hidden', isRush);
+  $('cardText').classList.toggle('hidden', isRush);
+  const rushEl = $('rushDual');
+  if (rushEl) {
+    if (isRush) {
+      const missedTxt = T('逾期');
+      const paneHtml = (p, sideKey) => {
+        const pw = WHO[p.who] || { name: p.who, glyph: '?', color: '#888' };
+        const psvg = portrait(p.who, p.mood) || `<span>${pw.glyph}</span>`;
+        return `<div class="rush-pane" data-side="${sideKey}" data-missed-label="${missedTxt}"><div class="rush-av">${psvg}</div><div class="rush-who">${pw.name}</div><p class="rush-txt">${p.text}</p><span class="rush-miss">${T('放生：{0}', p.miss)}</span></div>`;
+      };
+      rushEl.innerHTML = paneHtml(card.a, 'left') + paneHtml(card.b, 'right');
+      rushEl.classList.remove('hidden');
+    } else {
+      rushEl.innerHTML = '';
+      rushEl.classList.add('hidden');
+    }
+  }
   renderQueueSilhouettes();
 
   const prev = item.kind === 'arc' && state.arcs[item.arc.id].prev;
@@ -1705,12 +1736,12 @@ function showCard() {
   const kind = item.kind === 'arc' ? item.arc.pool : (item.kind === 'fraud' ? 'claim' : item.kind);
   $('kindTag').textContent = item.vip
     ? T('★ VIP 大單')
-    : T({ coldopen: '人事命令', rare: '稀有突發', raid: '突襲理賠', finale: '決戰', event: '魔界大小事', claim: '理賠申請' }[kind]);
+    : T({ coldopen: '人事命令', rare: '稀有突發', raid: '突襲理賠', rush: '⚡ 雙案擠窗口', finale: '決戰', event: '魔界大小事', claim: '理賠申請' }[kind]);
   $('kindTag').className = `kind-tag ${item.vip ? 'vip' : kind}`;
 
   const cardEl = $('card');
   cardEl.style.transform = '';
-  cardEl.className = `card enter${item.vip ? ' vip-card' : ''}`;
+  cardEl.className = `card enter${item.vip ? ' vip-card' : ''}${isRush ? ' rush-card' : ''}`;
   // 新手第 1 天引導提示：直接點破「法務藍章」與「查無保戶」兩個核心爽點
   if (state.isFirstRun && state.week === 1 && state.day === 0 && !isCold && afterEl.classList.contains('hidden')) {
     if (hasClause) {
@@ -1726,6 +1757,8 @@ function showCard() {
   saveActiveRun('card');
   if (isCold) {
     updateGuide(T('點下方「蓋章到職」開始上班！上方三條是「預算、保戶、勇者」。'));
+  } else if (isRush) {
+    updateGuide(T('【圍城雙案】兩位魔物同時擠在窗口！只能優先救一邊，另一邊會直接逾期。'));
   } else if (hasClause) {
     updateGuide(T('對方在鑽漏洞！按藍色「依條款」免費打臉，還能賺防禦準備金。'));
   } else if (state.isFirstRun && item.kind === 'fraud') {
@@ -1885,12 +1918,24 @@ function choose(side, stampPt = null) {
     stampKind = stampCard(opt, null, stampPt);
     SFX.stamp(stampKind);
     if (desk3d()) desk3d().flashLed(stampKind);
-    const mood = reactMood(card, stampKind, opt.fx);
-    if (mood !== card.mood) { const svg = avatarSvg(card.whoKey, mood); if (svg) $('cardAvatar').innerHTML = svg; }
-    changeMeters(opt.fx, item.kind === 'fraud' ? null : card.whoKey);
+    if (item.kind === 'rush') {
+      document.querySelectorAll('#rushDual .rush-pane').forEach(p => {
+        const picked = p.dataset.side === side;
+        p.classList.toggle('picked', picked);
+        p.classList.toggle('missed', !picked);
+      });
+    } else {
+      const mood = reactMood(card, stampKind, opt.fx);
+      if (mood !== card.mood) { const svg = avatarSvg(card.whoKey, mood); if (svg) $('cardAvatar').innerHTML = svg; }
+    }
+    changeMeters(opt.fx, (item.kind === 'fraud' || item.kind === 'rush') ? null : card.whoKey);
     if (opt.fx.g) SFX.coin(opt.fx.g);
     let clauseBonusNote = '';
-    if (opt.viaClause) {
+    if (item.kind === 'rush') {
+      addReserve(1);
+      addScore(200, 1);
+      clauseBonusNote = `<span class="learn">${T('【圍城搶辦】緊急分流完成：防禦準備金 +1')}</span>`;
+    } else if (opt.viaClause) {
       addReserve(1);
       addScore(250, hasRelic('goldStamp') ? 2 : 1);
       clauseBonusNote = `<span class="learn">${T('【白紙黑字】法務績效：防禦準備金 +1')}</span>`;

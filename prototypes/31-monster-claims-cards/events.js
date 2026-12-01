@@ -266,5 +266,38 @@ const ENDINGS = {
   ipo: { title: '史萊姆保險上市上櫃', desc: '勇者衝進城門口時，正逢魔物保險公司掛牌上市。魔王順手塞給勇者兩張原始股，勇者立刻決定先別拆魔王城，等漲停再說。' }
 };
 
-return { WHO, EVENTS, RARES: RARE_EVENTS, ENDINGS };
+const RUSHES = [
+  { id: 'gateVsRent',
+    a: { who: 'dragon', mood: 'angry', text: '「城門火球陣沒油了！快撥款補火！」', miss: '勇者逼近' },
+    b: { who: 'tavern', mood: 'happy', text: '「前線大爆滿！快批許可，今晚稅金翻倍！」', miss: '錯失進帳' },
+    left: { label: '先救火球陣', fx: { g: -1, t: -1 }, stamp: 'ok', after: '火牆重新噴起烈焰，勇者先鋒被迫退回山坡。' },
+    right: { label: '先批酒館許可', fx: { g: 2, t: 1 }, stamp: 'ok', after: '酒館連夜趕工收稅入庫，但城門火勢轉弱讓勇者趁隙推進。' } },
+  { id: 'shieldVsRoster',
+    a: { who: 'boss', mood: 'shock', text: '「骷髏防線快散架了！急需骨粉補給！」', miss: '勇者逼近' },
+    b: { who: 'slime', mood: 'sad', text: '「地下室漏水淹到巢穴，快賠我們搬家！」', miss: '保戶退保' },
+    left: { label: '先補骷髏防線', fx: { c: -1, t: -1 }, stamp: 'ok', after: '骨粉一撒下去骷髏重新站直，但史萊姆一家氣呼呼打包退保。' },
+    right: { label: '先安撫史萊姆', fx: { c: 1, t: 1 }, stamp: 'ok', after: '史萊姆順利搬進乾爽新窩，外牆缺口卻讓勇者悄悄靠近。' } },
+  { id: 'trapVsGold',
+    a: { who: 'trapper', mood: 'angry', text: '「落石陷阱卡彈，撥 1G 立刻修好！」', miss: '保戶受傷' },
+    b: { who: 'vampire', mood: 'smug', text: '「我要買戰時尊榮險，現在簽就付現！」', miss: '錯失現金' },
+    left: { label: '先修落石陷阱', fx: { g: -1, c: 1 }, stamp: 'ok', after: '機關咔噠復位，巡邏魔物們安心續保；伯爵等不及甩披風走人。' },
+    right: { label: '先簽伯爵大單', fx: { g: 2, c: -1 }, stamp: 'ok', after: '現金立刻入庫！但沒修好的陷阱誤傷了路過的保戶。' } },
+  { id: 'gargoyleVsGhost',
+    a: { who: 'gargoyle', mood: 'angry', text: '「瞭望塔被箭射裂了，批料修塔！」', miss: '勇者逼近' },
+    b: { who: 'ghost', mood: 'sad', text: '「聖光彈照進宿舍，我們快被超渡了！」', miss: '保戶退保' },
+    left: { label: '先修瞭望塔', fx: { c: -1, t: -1 }, stamp: 'ok', after: '石像鬼重新站上高塔警戒，宿舍裡的幽靈只好含淚搬走退保。' },
+    right: { label: '先遮宿舍聖光', fx: { c: 1, t: 1 }, stamp: 'ok', after: '厚窗簾拉起來保住幽靈保戶，瞭望塔少了一角讓勇者摸近。' } },
+  { id: 'mimicVsTreant',
+    a: { who: 'mimic', mood: 'happy', text: '「趁亂賣『防勇者假寶箱』，收益對分！」', miss: '錯失現金' },
+    b: { who: 'treant', mood: 'shock', text: '「勇者放火燒護城林了！急調滅火理賠！」', miss: '勇者逼近' },
+    left: { label: '先分假寶箱利潤', fx: { g: 2, t: 1 }, stamp: 'ok', after: '金幣叮噹進帳！但護城林濃煙四起，勇者趁亂往前推進。' },
+    right: { label: '先撥款救護城林', fx: { g: -1, t: -1 }, stamp: 'ok', after: '大雨滅了火勢擋下突襲，咪咪失望地把樣品箱拖回倉庫。' } },
+  { id: 'momVsFire',
+    a: { who: 'mom', mood: 'angry', text: '「我兒子的愛心便當保單被延誤了！現在處理！」', miss: '保戶退保' },
+    b: { who: 'fireslime', mood: 'happy', text: '「我們來團保戰時高溫險，現金帶齊了！」', miss: '錯失現金' },
+    left: { label: '先安撫魔王媽媽', fx: { g: -1, c: 2 }, stamp: 'ok', after: '媽媽滿意地替你美言幾句，順手拉來兩位鄰居投保。' },
+    right: { label: '先收火焰團保費', fx: { g: 2, c: -1 }, stamp: 'ok', after: '團保現金入袋，但魔王媽媽在走廊碎念害一名保戶退保。' } }
+];
+
+return { WHO, EVENTS, RARES: RARE_EVENTS, RUSHES, ENDINGS };
 })();
