@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>方塊露營 Block Camp｜作品集</title>
+  <!-- 2026-12-01：作品集大廳裡直接玩方塊露營。遊戲本體是獨立部署的最新版（ayun077.github.io/blockforest），
+       和作品集同一個網域，所以進度（瀏覽器存檔）跟直接開遊戲網站是同一份。 -->
+  <style>
+    html, body { margin: 0; height: 100%; background: #f6ecd9; overflow: hidden; }
+    body { display: flex; flex-direction: column; font-family: "Noto Sans TC", system-ui, sans-serif; }
+    .bar {
+      flex: none; height: 40px; display: flex; align-items: center; gap: 12px;
+      padding: 0 12px; padding-top: env(safe-area-inset-top);
+      background: #5a3b22; color: #fdf3e1; font-size: 15px;
+    }
+    .bar a {
+      color: #fdf3e1; text-decoration: none; font-weight: 700;
+      padding: 4px 10px; border-radius: 6px; background: rgba(255, 255, 255, 0.12);
+    }
+    .bar a:hover { background: rgba(255, 255, 255, 0.24); }
+    .bar .title { opacity: 0.85; }
+    iframe { flex: 1; width: 100%; border: 0; display: block; background: #f6ecd9; }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <a href="../../index.html" id="back">‹ 返回大廳</a>
+    <span class="title">方塊露營 Block Camp</span>
+  </div>
+  <iframe id="game" src="https://ayun077.github.io/blockforest/" title="Block Camp"
+    allow="autoplay; fullscreen; web-share; clipboard-write; gamepad" allowfullscreen></iframe>
+  <script>
+    // 大廳選過的語言（英日介面時按鈕跟著換）
+    const lang = (navigator.language || "").toLowerCase();
+    if (!lang.startsWith("zh")) {
+      document.getElementById("back").textContent = lang.startsWith("ja") ? "‹ ロビーへ" : "‹ Lobby";
+    }
+    // 點進遊戲時把焦點交給遊戲，鍵盤也能用
+    document.getElementById("game").addEventListener("load", e => e.target.focus());
+  </script>
+</body>
+</html>

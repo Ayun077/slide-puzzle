@@ -35,6 +35,8 @@ def main() -> None:
 
     copy_clean(ROOT / "prototypes" / "31-monster-claims-cards", GAMES / "monster-claims")
     copy_clean(ROOT / "prototypes" / "83-pinball-mint", GAMES / "showa-parlor")
+    # 方塊露營：站內遊玩頁（內嵌獨立部署的最新版，同網域、進度共用，2026-12-01）
+    copy_clean(ROOT / "prototypes" / "block-camp-play", GAMES / "block-camp")
     if (ROOT / "prototypes" / "shared").exists():
         copy_clean(ROOT / "prototypes" / "shared", GAMES / "shared")
 
@@ -56,6 +58,7 @@ def main() -> None:
     replacements = {
         "./prototypes/31-monster-claims-cards/": "./games/monster-claims/",
         "./prototypes/83-pinball-mint/": "./games/showa-parlor/",
+        "./prototypes/block-camp-play/": "./games/block-camp/",
         "python -m http.server 8080": "https://itch.io / Netlify / Vercel",
     }
     for old, new in replacements.items():
