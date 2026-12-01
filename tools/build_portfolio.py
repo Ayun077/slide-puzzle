@@ -36,7 +36,7 @@ def main() -> None:
 
     copy_clean(ROOT / "prototypes" / "31-monster-claims-cards", GAMES / "monster-claims")
     copy_clean(ROOT / "prototypes" / "83-pinball-mint", GAMES / "showa-parlor")
-    copy_clean(ROOT / "build" / "web", GAMES / "block-camp")
+    copy_clean(ROOT / "prototypes" / "block-camp-web", GAMES / "block-camp")
 
     # 複製隱私權與 app-ads.txt（若有）
     netlify = ROOT / "prototypes" / "netlify-site"
@@ -49,7 +49,7 @@ def main() -> None:
     replacements = {
         "./prototypes/31-monster-claims-cards/": "./games/monster-claims/",
         "./prototypes/83-pinball-mint/": "./games/showa-parlor/",
-        "./build/web/": "./games/block-camp/",
+        "./prototypes/block-camp-web/": "./games/block-camp/",
         "python -m http.server 8080": "https://itch.io / Netlify / Vercel",
     }
     for old, new in replacements.items():

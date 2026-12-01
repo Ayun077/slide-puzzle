@@ -1,8 +1,6 @@
 .godot/
 /android/
-/build/*
-!/build/web/
-/build/web/*.import
+/build/
 *.apk
 *.aab
 *.tmp
