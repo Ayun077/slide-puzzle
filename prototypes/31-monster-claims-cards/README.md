@@ -1,4 +1,4 @@
-# 《魔物保險公司：理賠窗口》Monster Claims Desk（第三版・難度與重玩性改版）
+# 《魔物保險公司：理賠窗口》Monster Claims Desk（第四版・核心玩法與版畫畫風全面升級）
 
 你坐在魔王城保險公司的理賠窗口。魔物、勇者、魔王本人輪流上門，每件申請只有左右兩個選擇。勇者小隊三週後就會打到魔王城。
 
@@ -15,7 +15,8 @@
 - 投保魔物欄會顯示每一位保戶的頭像；剛理賠過的魔物會加進來，退保時從最舊的開始離開。
 
 ## 每局都不一樣
-- **本局卡池**：每局只從 15 條保險故事線和 16 條魔界大小事裡各抽 9 條（保證有寶箱怪或史萊姆、實習生或貓當開場）。玩十局也不會每局都看到同一批事件。
+- **本局卡池與跨局保鮮**：每局從 **25 條保險故事線**和 **26 條魔界大小事**（共 **51 條故事線**）裡各抽 9 條（優先排開上一局抽過的故事線，並保證有寶箱怪或史萊姆、實習生或貓當開場）。連玩多局也不會反覆遇到同一批事件。
+- **條件觸發稀有突發（`RARE_EVENTS`）**：共 **8 張**平常抽不到的隱藏事件，只有滿足極端局勢條件（預算見底、保戶爆滿、勇者威脅逼近、累計識破多次詐保、學會多條條款）才會突然插隊進當日隊列（每天最多 1 件、單局最多 3 件），部分事件還帶有專屬隱藏結局旗標。
 - **週一報紙**：每週一的《魔界日報》有一則新聞改變那一週的規則，共 8 種，例如：
   - 勇者祭：突襲門檻降到 4。
   - 金價大漲：所有花預算的選項多花 1。
@@ -30,11 +31,13 @@
 - **魔王的每週指令**：達成預算 +2、沒達成 −1（週一新聞可能加碼）。
 
 ## 故事線（前後關聯）
-- **保險故事線**：15 位角色各有 2～5 張卡，選擇決定下一張卡。
-- **魔界大小事**（`events.js`）：16 條不只跟保險有關的事件。
+- **保險故事線**：25 位角色各有 2～5 張卡，選擇決定下一張卡。
+- **魔界大小事**（`events.js`）：26 條不只跟保險有關的事件。
+- **條件觸發稀有事件**（`RARES`）：8 張滿足極端條件才會插隊的稀有突發事件。
 - 接續的卡片最上面會有一行「上回　寶箱怪咪咪・理賠」；選完如果還有後續，結果下方會提示「這件事還沒完……」。
-- 每天抽 1 條保險故事線＋1 條魔界大小事（各自優先接續進行中的），再加上突襲理賠；完整的一局約 33～37 張卡。
-- 另有 12 張「突襲理賠」，勇者出動量越高越常出現。
+- 每天抽 1 條保險故事線＋1 條魔界大小事（各自優先接續進行中的），再加上突襲理賠、詐保考驗與條件稀有事件；完整的一局約 33～40 張卡。
+- 另有 **20 張**「突襲理賠」（`RAIDS`）與 **16 張**「未投保硬凹理賠」（`FRAUDS`）。
+- **結局優先權與 15 種結局**：共 15 種結局（含新增〈地下錢莊接管保險公司〉與〈史萊姆保險上市上櫃〉）。玩家辛苦達成的特殊劇情旗標（地下錢莊、魔王保戶、魔王退休、惡龍結盟、史萊姆上市、轉生勇者、幽靈哄睡）嚴格優先於單純數值結局（勇者退散、堡壘無敵、滿額理賠等）。
 
 ## 平衡原則（v3 重新檢查過）
 - 每個選項都有代價或風險：沒有「兩邊都沒損失」的白吃午餐，也沒有一邊全面優於另一邊的選項。
@@ -50,7 +53,15 @@
 - 啟用中的條款遇到對應的卡時，右邊選項會變成「照條款處理」。
 - 共 5 條：每戶只賠一份、自己招來的不賠、不賠精神損失、復活費自理、勇者不在承保範圍。
 
-## 測試結果（各 40 局自動模擬，三組種子，每局換種子）
+## 第四版新增機制
+- **海報級木刻封面 ＋ 魔王第 0000 號冷開場 ＋ 窗口剪影與木簾演出**：開場改為雙色木刻海報搭配「蓋章上工」大印章，點擊後直接拉開木刻百葉捲簾、響起櫃台手搖鈴，由魔王親自遞進 `No.0000`《到職切結書》（同時免費發放 1 條職前條款），第一天打烊後再領取首件辦公桌小物。申請書上方設有窗口候診欄，即時顯示窗外排隊魔物的版畫剪影。
+- **蓋章定格 → 輕觸翻下一張**：選擇後印章直接蓋上、後果展開於申請書內，讀完再輕觸／滑走或按空白鍵翻下一張；支援手指／滑鼠左右拖曳卡片預覽印章與量表變動，並內建 WebAudio 程序化擬真音效（紙張滑動、橡皮章雙段撞擊、硬幣聲、櫃台鈴、木簾拉動聲）與背景分頁自動靜音（`visibilitychange`）。
+- **保戶名冊查核（抓詐保）**：上方保戶頭像列與來訪魔物即時同步；每週隨機混入 2 張「未投保硬凹理賠」卡（共 16 張 `FRAUDS`），點擊「查無保戶」可識破並獲得預算獎勵，誤判有保單的客戶則會遭客訴退保。
+- **主動蓋法務藍章**：學會的免責條款整局常駐可用，遇漏洞時於左右按鈕上方出現第三顆藍框印章鈕（每週免費 2 次，超過可額外代價動用）。第 1 週週一提供職前法規講習，第 2～3 週提供理賠風向預告與選修進修。
+- **辦公桌小物（Relics）流派構築與指標透視**：共 10 種版畫風文具遺物，於到職及第 1、2 週五結算後三選一領取。按鈕預設僅顯示「牽動指標圖示＋幅度墨點（`•`/`••`）」，透過辦公桌小物（如「會計骷髏的帳本」、「哥布林算盤」、「骷髏紙鎮」、「雙層法務印泥」等）可逐步解鎖各領域精確數值透視與「新判例」標記。
+- **復古報紙版畫／橡皮章手繪風（Ink & Halftone）**：捨棄幾何感 SVG 與像素字體，改採 `Noto Serif TC` 鉛字明體、銅版畫木刻排線背景（`scene.svg`）與錯位套印網點橡皮章頭像（`portraits.js`）。
+
+## 測試結果（各 100 局自動模擬，v4）
 - 隨機亂選：九成五以上被開除。
 - 七成照量表、三成憑感覺：約七成被開除，撐完的考績分散在丙到甲。
 - 每步都挑眼前最好的一邊（不會預先規劃）：約三到四成被開除；撐完的考績從丙到特優都有，結局分散。
@@ -88,16 +99,16 @@
 - 三首，放在 `music/`：`paper.mp3`（開場、週一早報、結局）、`desk.mp3`（第一、二週上班）、`tense.mp3`（第三週，勇者快到了）。
 - 切換時會淡入淡出；右上角「♪ 音樂」可以關掉（記在瀏覽器裡）。檔案不存在時遊戲照常進行，只是沒有音樂。
 - 打包單檔版時，`build_single.py` 會把 `music/*.mp3` 內嵌進 HTML。
-- 風格：配合像素字體改成溫暖的晶片音樂（8-bit）。第一版管弦樂（撥弦、低音管、大鍵琴）和畫風不搭，已停用。
+- 風格：第四版配合復古報紙版畫／橡皮章手繪風，改為**怪奇室內樂／復古散拍小品（Vintage Chamber Ragtime）**（直立式釘頭鋼琴、低音管、撥弦提琴、刷鼓、木魚／懷錶滴答聲）。第三版 8-bit 晶片音樂已停用。
 - 提示詞（在 https://www.flowmusic.app/ 用開發者自己的帳號產生，同一個 session「Monster Insurance Loop」依序送出）：
-  1. paper（Pixel Claims Morning Edition）：Let's change direction: the game now uses a pixel-art font and look, so the orchestral sound doesn't fit. Please create a new instrumental track for the newspaper screens in a warm chiptune style: soft square and pulse wave leads, triangle wave bass, gentle noise-channel percussion, a little bitcrushed music box, quirky and mischievous spooky-cute melody in a minor-to-major mood, cozy rather than aggressive, 96 BPM, about 90 seconds, no vocals, seamless loop with no intro and no fade-out, same energy at the start and end.
-  2. desk（Pixel Approve or Deny）：Great. Now a second chiptune track with the same warm 8-bit palette for the main gameplay screen, where the player reads claim forms and stamps approve or deny. Calm, unobtrusive and lightly bouncy so players can concentrate on reading: mellow pulse wave melody, soft triangle bass, gentle arpeggios, light noise ticks like a rubber stamp, 88 BPM, minor key with a whimsical spooky-cute feel, about 2 minutes, no vocals, seamless loop with no intro or ending.
-  3. tense（Pixel Heroes at the Gates）：Now the third chiptune track, same warm 8-bit palette, for the final week when the hero party is about to reach the castle gates. More urgent and comically tense: fast pulse wave ostinato, driving triangle bass, quick arpeggios, noise-channel snare rolls and a ticking clock pattern, 112 BPM, minor key, still playful and cute rather than scary, about 90 seconds, no vocals, seamless loop with no intro or ending.
+  1. paper（Vintage Newsroom Edition）：Let's change direction again: we updated the game's art style from pixel art to a vintage woodcut newspaper and rubber-stamp ink illustration look. Please create a new instrumental track for the newspaper screens in a quirky vintage chamber ragtime style: upright tack piano, playful bassoon, light pizzicato strings, soft brush snare and subtle typewriter-like woodblock ticks, spooky-cute bureaucratic comedy vibe in a minor-to-major mood, cozy and witty rather than aggressive, 96 BPM, about 90 seconds, no vocals, seamless loop with no intro and no fade-out, same energy at the start and end.
+  2. desk（Desk Work & Seals）：Great! Now create the second track in the same warm vintage chamber palette for the main claims desk gameplay screen, where players read claim forms and stamp rubber seals. Calm, unobtrusive, and lightly bouncy so players can concentrate on reading: warm pizzicato cello bassline, mellow clarinet and bassoon duet, gentle harpsichord and tack piano chords, subtle wooden marimba notes, whimsical dark-humored paperwork feel, 88 BPM, minor key, about 2 minutes, no vocals, seamless loop with no intro and no fade-out, steady energy throughout.
+  3. tense（Siege Panic at the Desk）：Now create the third track in the same vintage chamber-jazz palette for the final week when the hero party is about to reach the castle gates. Comically urgent and bustling: fast staccato strings, agile bassoon ostinato, driving upright piano, xylophone bones rattle, and a ticking pocket-watch percussion pattern, 112 BPM, minor key, playful bureaucratic panic rather than scary horror, about 90 seconds, no vocals, seamless loop with no intro and no fade-out, steady energy from start to finish.
 - 來源紀錄（2026-11-29 下載，Flow Music 標示 allow_public_use）：
-  - `paper.mp3` ← Pixel Claims Morning Edition（clip 2c4d0353-78c5-40ea-922e-7075fd4af1af）
-  - `desk.mp3` ← Pixel Approve or Deny（clip b831f5a8-2e9b-42cb-b336-0f9c19499845）
-  - `tense.mp3` ← Pixel Heroes at the Gates（clip 426e27cc-d2f7-4ad3-a6c4-96df9a36f978）
-- 處理方式：從第 2 秒起取剛好整數小節（paper 40 小節 99.96 秒、desk 39 小節 106.62 秒、tense 41 小節 87.66 秒，循環點用節奏輪廓比對挑最像的位置），再把循環點後一小節交叉淡化回開頭，所以播完會無縫接回去；原檔結尾的淡出已裁掉。轉成 96 kbps MP3（每首約 1.1 MB）；做成 Godot 手機版時再另外轉 OGG。
+  - `paper.mp3` ← Vintage Newsroom Edition（clip 31e50ba8-389a-46c9-b87d-0b499891d580）
+  - `desk.mp3` ← Desk Work & Seals（clip 301b6ca3-3ebe-49f6-b1ee-c8e613a808dd）
+  - `tense.mp3` ← Siege Panic at the Desk（clip fb9f88b9-177c-49d9-ab1a-8d818e18d79f）
+- 處理方式：從第 2 秒起取剛好整數小節（paper 48 小節 119.98 秒、desk 55 小節 150.02 秒、tense 46 小節 98.55 秒，循環點用節奏輪廓比對挑最像的位置並對齊波形相位），再把循環點後一小節以餘弦交叉淡化回開頭，並以固定增益正規化至 -16 dBFS，播完可無縫接回；轉成 96 kbps MP3（1.1～1.7 MB）。
 
 ## 多語言
 - 繁體中文、简体中文、English、日本語、한국어。開場報紙右下角可以切換（記在瀏覽器裡），網址加 `?lang=en` 等也可以直接指定；第一次開啟依瀏覽器語言決定。

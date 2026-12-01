@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <filter id="grain2" filterUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" result="n"/>
+      <feColorMatrix type="saturate" values="0" in="n" result="g"/>
+      <feComponentTransfer in="g" result="a">
+        <feFuncA type="linear" slope="0.045"/>
+      </feComponentTransfer>
+      <feBlend mode="overlay" in="SourceGraphic" in2="a"/>
+    </filter>
+    <clipPath id="archInner2">
+      <path d="M132 414 V206 A124 124 0 0 1 380 206 V414 Z"/>
+    </clipPath>
+  </defs>
+
+  <g filter="url(#grain2)">
+  <!-- Deep Matte Navy Background -->
+  <rect width="512" height="512" fill="#162738"/>
+    <!-- Outer Gold Arch Frame -->
+    <path d="M114 434 V206 A142 142 0 0 1 398 206 V434 Z" fill="none" stroke="#c49a45" stroke-width="5.5"/>
+    <!-- Inner Cream Arch Frame -->
+    <path d="M126 422 V206 A130 130 0 0 1 386 206 V422 Z" fill="none" stroke="#f3ebd6" stroke-width="5"/>
+
+    <!-- Top Dashed Gold Arc -->
+    <path d="M164 174 A96 96 0 0 1 348 174" fill="none" stroke="#c49a45" stroke-width="2.2" stroke-dasharray="5 7" opacity="0.8"/>
+
+    <!-- Symmetrical Sweeping Demon Lord Horns (Cream & Gold) -->
+    <path d="M214 198 C178 194 156 168 164 132 C172 156 192 168 224 174 Z" fill="#f3ebd6"/>
+    <path d="M298 198 C334 194 356 168 348 132 C340 156 320 168 288 174 Z" fill="#f3ebd6"/>
+    <path d="M210 192 C186 186 172 168 174 148" fill="none" stroke="#c49a45" stroke-width="3" stroke-linecap="round"/>
+    <path d="M302 192 C326 186 340 168 338 148" fill="none" stroke="#c49a45" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- Minimalist Geometric Rubber Stamp Handle Rising Above Shield -->
+    <path d="M244 128 C244 114 268 114 268 128 L263 160 H249 Z" fill="#9e3223"/>
+    <rect x="230" y="160" width="52" height="10" rx="2" fill="#c49a45"/>
+
+    <!-- Central Geometric Insurance Shield (Brick Crimson + Cream + Gold) -->
+    <path d="M256 178 L322 204 V266 C322 314 290 344 256 358 C222 344 190 314 190 266 V204 Z" fill="#c49a45"/>
+    <path d="M256 188 L312 210 V265 C312 306 285 333 256 346 C227 333 200 306 200 265 V210 Z" fill="#9e3223"/>
+
+    <!-- Geometric Mimic Chest / Eyes Inside Shield -->
+    <rect x="218" y="226" width="76" height="58" rx="6" fill="#f3ebd6"/>
+    <rect x="218" y="250" width="76" height="8" fill="#162738"/>
+    <!-- Mimic Eyes -->
+    <circle cx="240" cy="240" r="6.5" fill="#162738"/>
+    <circle cx="272" cy="240" r="6.5" fill="#162738"/>
+    <circle cx="242" cy="238" r="2.2" fill="#f3ebd6"/>
+    <circle cx="274" cy="238" r="2.2" fill="#f3ebd6"/>
+    <!-- Mimic Teeth / Zigzag -->
+    <polygon points="226,258 234,270 242,258 250,270 258,258 266,270 274,258 282,270 286,258" fill="#162738"/>
+    <!-- Gold Lock Clasp -->
+    <rect x="249" y="286" width="14" height="18" rx="2" fill="#c49a45"/>
+    <circle cx="256" cy="295" r="3" fill="#162738"/>
+
+    <!-- Symmetrical Gold Coin Dots -->
+    <g fill="#c49a45">
+      <circle cx="160" cy="232" r="5.5"/>
+      <circle cx="352" cy="232" r="5.5"/>
+      <circle cx="160" cy="276" r="5.5"/>
+      <circle cx="352" cy="276" r="5.5"/>
+      <circle cx="174" cy="318" r="5.5"/>
+      <circle cx="338" cy="318" r="5.5"/>
+    </g>
+
+    <!-- Bottom Cream Base (exact reference architectural weight) -->
+    <g clip-path="url(#archInner2)">
+      <path d="M126 368 L224 390 H288 L386 368 V424 H126 Z" fill="#f3ebd6"/>
+      <path d="M238 390 H274 V414 H238 Z" fill="#162738"/>
+    </g>
+  </g>
+</svg>

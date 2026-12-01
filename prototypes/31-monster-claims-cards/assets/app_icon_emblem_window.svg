@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <filter id="grain" filterUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" result="n"/>
+      <feColorMatrix type="saturate" values="0" in="n" result="g"/>
+      <feComponentTransfer in="g" result="a">
+        <feFuncA type="linear" slope="0.045"/>
+      </feComponentTransfer>
+      <feBlend mode="overlay" in="SourceGraphic" in2="a"/>
+    </filter>
+    <clipPath id="archInner">
+      <path d="M132 414 V206 A124 124 0 0 1 380 206 V414 Z"/>
+    </clipPath>
+  </defs>
+
+  <g filter="url(#grain)">
+  <!-- Deep Matte Navy Background -->
+  <rect width="512" height="512" fill="#162738"/>
+    <!-- Outer Gold Arch Frame -->
+    <path d="M114 434 V206 A142 142 0 0 1 398 206 V434 Z" fill="none" stroke="#c49a45" stroke-width="5.5" stroke-linejoin="miter"/>
+    <!-- Inner Cream Arch Frame -->
+    <path d="M126 422 V206 A130 130 0 0 1 386 206 V422 Z" fill="none" stroke="#f3ebd6" stroke-width="5" stroke-linejoin="miter"/>
+
+    <!-- Top Dashed Gold Trajectory Arc + Gold Coin (echoing reference) -->
+    <path d="M158 184 A104 104 0 0 1 354 184" fill="none" stroke="#f3ebd6" stroke-width="2.2" stroke-dasharray="6 7" opacity="0.72"/>
+    <circle cx="332" cy="144" r="14" fill="#c49a45"/>
+    <circle cx="332" cy="144" r="9.5" fill="none" stroke="#162738" stroke-width="2"/>
+
+    <!-- Symmetrical Gold Dots Pattern -->
+    <g fill="#c49a45">
+      <circle cx="176" cy="184" r="5"/>
+      <circle cx="216" cy="158" r="5"/>
+      <circle cx="256" cy="148" r="5"/>
+      <circle cx="296" cy="158" r="5"/>
+
+      <circle cx="156" cy="232" r="5"/>
+      <circle cx="356" cy="232" r="5"/>
+      <circle cx="156" cy="282" r="5"/>
+      <circle cx="356" cy="282" r="5"/>
+      <circle cx="174" cy="328" r="5"/>
+      <circle cx="338" cy="328" r="5"/>
+    </g>
+
+    <!-- Centerpiece: Geometric Crimson & Cream Rubber Stamp / Insurance Seal -->
+    <g transform="translate(256 246)">
+      <!-- 12-point geometric sunburst seal (crimson & cream alternating) -->
+      <polygon points="0,-64 11,-46 32,-55 32,-34 55,-32 46,-11 64,0 46,11 55,32 32,34 32,55 11,46 0,64 -11,46 -32,55 -32,34 -55,32 -46,11 -64,0 -46,-11 -55,-32 -32,-34 -32,-55 -11,-46" fill="#9e3223"/>
+      <circle r="44" fill="#f3ebd6"/>
+      <circle r="38" fill="#9e3223"/>
+      <!-- Clean Shield + Keyhole Emblem inside Seal -->
+      <path d="M0 -24 L20 -16 V2 C20 15 10 23 0 27 C-10 23 -20 15 -20 2 V-16 Z" fill="#f3ebd6"/>
+      <circle cx="0" cy="-4" r="6.2" fill="#9e3223"/>
+      <path d="M-3.5 0 L3.5 0 L5.5 14 L-5.5 14 Z" fill="#9e3223"/>
+    </g>
+
+    <!-- Bottom Teller Counter Base + Geometric Peeking Slime & Mimic Eyes -->
+    <g clip-path="url(#archInner)">
+      <!-- Cream Counter Ledge (matching reference's angled cream bottom) -->
+      <path d="M126 364 L218 386 H294 L386 364 V424 H126 Z" fill="#f3ebd6"/>
+      <!-- Center Arch Slot / Counter Notch -->
+      <path d="M234 386 H278 V414 H234 Z" fill="#162738"/>
+      <!-- Peeking Minimalist Slime Silhouette sitting on counter -->
+      <path d="M214 386 C214 348 234 328 256 328 C278 328 298 348 298 386 Z" fill="#c49a45"/>
+      <path d="M222 386 C222 355 238 338 256 338 C274 338 290 355 290 386 Z" fill="#f3ebd6"/>
+      <!-- Cute expressive geometric eyes -->
+      <circle cx="243" cy="364" r="4.5" fill="#162738"/>
+      <circle cx="269" cy="364" r="4.5" fill="#162738"/>
+      <path d="M248 374 Q256 380 264 374" fill="none" stroke="#162738" stroke-width="3" stroke-linecap="round"/>
+      <!-- Tiny Demon Horns on Counter Arch -->
+      <path d="M228 336 Q216 322 222 312 Q229 322 237 330 Z" fill="#9e3223"/>
+      <path d="M284 336 Q296 322 290 312 Q283 322 275 330 Z" fill="#9e3223"/>
+    </g>
+  </g>
+</svg>

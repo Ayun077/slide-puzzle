@@ -1,0 +1,64 @@
+"""把三款最新小遊戲（方塊露營、昭和遊技場、魔物保險公司）與作品集大廳打包成可一鍵部署的靜態網站。
+
+用法（在專案根目錄）：
+    python tools/build_portfolio.py
+
+輸出：
+    build/portfolio/
+      ├── index.html
+      └── games/
+          ├── monster-claims/   (來自 prototypes/31-monster-claims-cards/)
+          ├── showa-parlor/     (來自 prototypes/83-pinball-mint/)
+          └── block-camp/       (來自 build/web/)
+"""
+import shutil
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "build" / "portfolio"
+GAMES = OUT / "games"
+
+SKIP_NAMES = {"stamp-styles-preview.html", "build_single.py", "STORIES.md", "README.md"}
+
+
+def copy_clean(src: Path, dst: Path) -> None:
+    if dst.exists():
+        shutil.rmtree(dst)
+    shutil.copytree(
+        src,
+        dst,
+        ignore=shutil.ignore_patterns("*.import", ".git*", "__pycache__", *SKIP_NAMES),
+    )
+
+
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+
+    copy_clean(ROOT / "prototypes" / "31-monster-claims-cards", GAMES / "monster-claims")
+    copy_clean(ROOT / "prototypes" / "83-pinball-mint", GAMES / "showa-parlor")
+    copy_clean(ROOT / "build" / "web", GAMES / "block-camp")
+
+    # 複製隱私權與 app-ads.txt（若有）
+    netlify = ROOT / "prototypes" / "netlify-site"
+    for name in ("privacy.html", "app-ads.txt", "icon.png"):
+        f = netlify / name
+        if f.exists():
+            shutil.copy2(f, OUT / name)
+
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    replacements = {
+        "./prototypes/31-monster-claims-cards/": "./games/monster-claims/",
+        "./prototypes/83-pinball-mint/": "./games/showa-parlor/",
+        "./build/web/": "./games/block-camp/",
+        "python -m http.server 8080": "https://itch.io / Netlify / Vercel",
+    }
+    for old, new in replacements.items():
+        html = html.replace(old, new)
+
+    (OUT / "index.html").write_text(html, encoding="utf-8", newline="\n")
+    (OUT / ".nojekyll").write_text("", encoding="utf-8")
+    print(f"已輸出作品集大廳：{OUT}")
+
+
+if __name__ == "__main__":
+    main()

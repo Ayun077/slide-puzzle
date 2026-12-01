@@ -1,133 +1,177 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">
-  <!-- 《魔物保險公司》理賠窗口背景：魔王城辦公室。原創向量圖，無外部素材。 -->
+  <!-- 《魔物保險公司》理賠窗口背景：復古銅版畫／木刻手繪風（Pen-and-Ink Woodcut & Halftone） -->
   <defs>
-    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#3a2b4c"/><stop offset=".7" stop-color="#2a1f37"/><stop offset="1" stop-color="#1e1628"/>
-    </linearGradient>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1b2550"/><stop offset=".7" stop-color="#4a3a78"/><stop offset="1" stop-color="#b0628a"/>
-    </linearGradient>
-    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
-      <stop offset="0" stop-color="#ffcf7a" stop-opacity=".55"/><stop offset=".5" stop-color="#ff9f4a" stop-opacity=".16"/><stop offset="1" stop-color="#ff9f4a" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="moonGlow" cx=".5" cy=".5" r=".5">
-      <stop offset="0" stop-color="#fff4d0" stop-opacity=".5"/><stop offset="1" stop-color="#fff4d0" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#9a6a44"/><stop offset=".12" stop-color="#7a5134"/><stop offset="1" stop-color="#4a2f1e"/>
-    </linearGradient>
-    <linearGradient id="shelf" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#7a5134"/><stop offset="1" stop-color="#5a3a26"/>
-    </linearGradient>
-    <linearGradient id="banner" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#6a2e7a"/><stop offset="1" stop-color="#4a1f58"/>
-    </linearGradient>
-    <radialGradient id="vignette" cx=".5" cy=".45" r=".75">
-      <stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/>
-    </radialGradient>
+    <!-- 45度細密銅版畫排線 -->
+    <pattern id="hatch45" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#18120e" stroke-width="1.3" opacity=".42"/>
+    </pattern>
+    <!-- 交叉排線（最深陰影） -->
+    <pattern id="crossHatch" width="8" height="8" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="8" y2="8" stroke="#140e0a" stroke-width="1.2" opacity=".48"/>
+      <line x1="8" y1="0" x2="0" y2="8" stroke="#140e0a" stroke-width="1.1" opacity=".35"/>
+    </pattern>
+    <!-- 水平木紋排線 -->
+    <pattern id="woodGrain" width="48" height="12" patternUnits="userSpaceOnUse">
+      <path d="M0 4 Q16 2 32 4 T48 4 M0 9 Q14 11 28 9 T48 9" fill="none" stroke="#18120e" stroke-width="1.1" opacity=".32"/>
+    </pattern>
+    <!-- 網點光暈（取代平滑漸層） -->
+    <pattern id="halftoneGold" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="5" cy="5" r="2.1" fill="#d9a75c" opacity=".32"/>
+    </pattern>
+    <pattern id="halftoneSky" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="4.5" cy="4.5" r="1.4" fill="#18120e" opacity=".35"/>
+    </pattern>
+    <!-- 手繪墨線微幅抖動，打破完美幾何感 -->
+    <filter id="inkEdge" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
   </defs>
 
-  <rect width="1200" height="900" fill="url(#wall)"/>
+  <!-- 底色：深暖棕石牆 -->
+  <rect width="1200" height="900" fill="#2c221b"/>
+  <rect width="1200" height="900" fill="url(#hatch45)"/>
 
-  <!-- 石牆：柔和的石塊，不畫線 -->
-  <g fill="#ffffff" opacity=".035">
-    <rect x="20" y="40" width="150" height="70" rx="14"/><rect x="185" y="30" width="120" height="80" rx="14"/>
-    <rect x="60" y="130" width="130" height="66" rx="14"/><rect x="205" y="126" width="150" height="72" rx="14"/>
-    <rect x="890" y="36" width="140" height="72" rx="14"/><rect x="1045" y="44" width="140" height="66" rx="14"/>
-    <rect x="850" y="128" width="120" height="70" rx="14"/><rect x="985" y="124" width="160" height="76" rx="14"/>
-    <rect x="30" y="560" width="140" height="70" rx="14"/><rect x="1030" y="560" width="150" height="70" rx="14"/>
+  <!-- 牆面壓暗邊角（用多層版畫陰影環取代平滑漸層） -->
+  <g fill="#1a1410" opacity=".45">
+    <rect x="0" y="0" width="1200" height="36"/>
+    <rect x="0" y="0" width="40" height="900"/>
+    <rect x="1160" y="0" width="40" height="900"/>
   </g>
 
-  <!-- 拱形大窗：月亮與遠方的新手村 -->
-  <ellipse cx="600" cy="170" rx="260" ry="200" fill="url(#moonGlow)"/>
-  <path d="M440 380 V170 Q440 30 600 30 Q760 30 760 170 V380 Z" fill="#4a2f1e"/>
-  <path d="M458 370 V172 Q458 48 600 48 Q742 48 742 172 V370 Z" fill="url(#sky)"/>
-  <circle cx="660" cy="125" r="34" fill="#fff3cf"/>
-  <circle cx="648" cy="118" r="6" fill="#efe0b0"/><circle cx="672" cy="138" r="4" fill="#efe0b0"/>
-  <g fill="#fff6dc">
-    <circle cx="510" cy="110" r="2.2"/><circle cx="545" cy="80" r="1.6"/><circle cx="580" cy="140" r="1.8"/>
-    <circle cx="710" cy="200" r="1.6"/><circle cx="498" cy="190" r="1.4"/><circle cx="615" cy="70" r="1.5"/>
+  <!-- 版畫砌石牆塊（粗細墨線＋內側排線陰影） -->
+  <g filter="url(#inkEdge)" stroke="#1a1410" stroke-width="2.4" fill="#362a22">
+    <rect x="26" y="44" width="142" height="66"/><rect x="182" y="38" width="118" height="72"/>
+    <rect x="52" y="124" width="132" height="64"/><rect x="198" y="122" width="140" height="68"/>
+    <rect x="876" y="42" width="138" height="68"/><rect x="1028" y="46" width="144" height="64"/>
+    <rect x="854" y="124" width="126" height="66"/><rect x="994" y="120" width="152" height="72"/>
+    <rect x="34" y="566" width="136" height="68"/><rect x="1030" y="566" width="142" height="68"/>
   </g>
-  <path d="M458 330 Q520 300 560 318 Q600 292 650 316 Q700 296 742 318 V370 H458 Z" fill="#2a2246"/>
-  <g fill="#ffd27a"><rect x="520" y="330" width="5" height="6" rx="1"/><rect x="610" y="322" width="5" height="6" rx="1"/><rect x="680" y="332" width="5" height="6" rx="1"/></g>
-  <path d="M600 48 V370 M458 230 H742" stroke="#4a2f1e" stroke-width="9"/>
-  <rect x="430" y="372" width="340" height="20" rx="8" fill="#6a4a30"/>
+  <g fill="url(#crossHatch)" opacity=".6">
+    <rect x="26" y="88" width="142" height="22"/><rect x="198" y="168" width="140" height="22"/>
+    <rect x="876" y="88" width="138" height="22"/><rect x="994" y="170" width="152" height="22"/>
+  </g>
 
-  <!-- 兩側的紫色布條（公司徽章：盾牌＋魔角） -->
-  <g>
-    <path d="M330 40 H410 V300 L370 270 L330 300 Z" fill="url(#banner)"/>
-    <path d="M790 40 H870 V300 L830 270 L790 300 Z" fill="url(#banner)"/>
-    <g fill="#f2b84b">
+  <!-- 中央拱形石窗：版畫排線夜空、彎月與遠方新手村 -->
+  <g filter="url(#inkEdge)">
+    <!-- 窗外月光網點環 -->
+    <ellipse cx="600" cy="180" rx="225" ry="185" fill="url(#halftoneGold)" opacity=".45"/>
+    <!-- 厚重石窗框 -->
+    <path d="M432 384 V170 Q432 24 600 24 Q768 24 768 170 V384 Z" fill="#231a14" stroke="#140e0a" stroke-width="4"/>
+    <!-- 夜空底 -->
+    <path d="M456 372 V172 Q456 48 600 48 Q744 48 744 172 V372 Z" fill="#3a3340" stroke="#140e0a" stroke-width="3"/>
+    <path d="M456 372 V172 Q456 48 600 48 Q744 48 744 172 V372 Z" fill="url(#halftoneSky)"/>
+    <!-- 天空版畫水平線 -->
+    <g stroke="#241c15" stroke-width="1.3" opacity=".45">
+      <line x1="485" y1="88" x2="715" y2="88"/><line x1="466" y1="112" x2="734" y2="112"/>
+      <line x1="460" y1="138" x2="740" y2="138"/><line x1="458" y1="164" x2="742" y2="164"/>
+    </g>
+    <!-- 版畫彎月＋星點 -->
+    <circle cx="658" cy="126" r="32" fill="#e6d3a7" stroke="#1a1410" stroke-width="2.5"/>
+    <circle cx="645" cy="118" r="5.5" fill="#cbb688"/><circle cx="670" cy="138" r="4" fill="#cbb688"/>
+    <g fill="#f0e3c4">
+      <path d="M510 106 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2 z"/>
+      <path d="M582 136 l1.5 4 l4 1.5 l-4 1.5 l-1.5 4 l-1.5 -4 l-4 -1.5 l4 -1.5 z"/>
+      <circle cx="545" cy="82" r="2.2"/><circle cx="708" cy="198" r="2"/><circle cx="498" cy="192" r="1.8"/>
+    </g>
+    <!-- 遠山與新手村剪影 -->
+    <path d="M456 332 Q516 298 564 316 Q604 290 656 314 Q702 296 744 318 V372 H456 Z" fill="#21191a" stroke="#140e0a" stroke-width="2.5"/>
+    <path d="M512 318 L524 300 L536 318 Z M606 314 L616 294 L626 314 Z M674 320 L686 302 L698 320 Z" fill="#1a1410"/>
+    <g fill="#d9a75c"><rect x="521" y="324" width="5" height="6"/><rect x="613" y="318" width="5" height="6"/><rect x="683" y="326" width="5" height="6"/></g>
+    <!-- 窗櫺 -->
+    <path d="M600 48 V372 M456 232 H744" stroke="#1a1410" stroke-width="10"/>
+    <path d="M600 48 V372 M456 232 H744" stroke="#4a392c" stroke-width="4"/>
+    <rect x="424" y="372" width="352" height="22" fill="#4f3d2e" stroke="#140e0a" stroke-width="3"/>
+  </g>
+
+  <!-- 兩側暗紅版畫公司布條（盾牌＋魔角） -->
+  <g filter="url(#inkEdge)">
+    <path d="M330 40 H410 V302 L370 272 L330 302 Z" fill="#6e2620" stroke="#140e0a" stroke-width="3"/>
+    <path d="M330 40 H410 V302 L370 272 L330 302 Z" fill="url(#hatch45)"/>
+    <path d="M790 40 H870 V302 L830 272 L790 302 Z" fill="#6e2620" stroke="#140e0a" stroke-width="3"/>
+    <path d="M790 40 H870 V302 L830 272 L790 302 Z" fill="url(#hatch45)"/>
+    <g fill="#d9a75c" stroke="#140e0a" stroke-width="2.4">
       <path d="M352 120 H388 V150 Q388 172 370 182 Q352 172 352 150 Z"/>
       <path d="M812 120 H848 V150 Q848 172 830 182 Q812 172 812 150 Z"/>
     </g>
-    <g fill="#4a1f58">
+    <g fill="#231a14">
       <path d="M360 132 q-4 -10 2 -16 q2 8 8 10 z M380 132 q4 -10 -2 -16 q-2 8 -8 10 z"/>
       <path d="M820 132 q-4 -10 2 -16 q2 8 8 10 z M840 132 q4 -10 -2 -16 q-2 8 -8 10 z"/>
     </g>
-    <rect x="322" y="32" width="96" height="12" rx="6" fill="#8a6a40"/>
-    <rect x="782" y="32" width="96" height="12" rx="6" fill="#8a6a40"/>
+    <rect x="320" y="30" width="100" height="12" fill="#5e4938" stroke="#140e0a" stroke-width="2.5"/>
+    <rect x="780" y="30" width="100" height="12" fill="#5e4938" stroke="#140e0a" stroke-width="2.5"/>
   </g>
 
-  <!-- 吊燈籠與光暈 -->
-  <g>
-    <circle cx="240" cy="300" r="150" fill="url(#glow)"/>
-    <circle cx="960" cy="300" r="150" fill="url(#glow)"/>
-    <path d="M240 0 V250 M960 0 V250" stroke="#1a1220" stroke-width="3"/>
-    <g fill="#3a2a2a"><rect x="222" y="248" width="36" height="10" rx="3"/><rect x="942" y="248" width="36" height="10" rx="3"/></g>
-    <g fill="#ffcf7a"><rect x="226" y="258" width="28" height="44" rx="8"/><rect x="946" y="258" width="28" height="44" rx="8"/></g>
-    <g fill="#fff3cf"><ellipse cx="240" cy="282" rx="6" ry="10"/><ellipse cx="960" cy="282" rx="6" ry="10"/></g>
-    <g fill="#3a2a2a"><rect x="222" y="300" width="36" height="8" rx="3"/><rect x="942" y="300" width="36" height="8" rx="3"/></g>
-  </g>
-
-  <!-- 左邊的檔案架 -->
-  <g>
-    <rect x="30" y="400" width="250" height="16" rx="5" fill="url(#shelf)"/>
-    <rect x="30" y="540" width="250" height="16" rx="5" fill="url(#shelf)"/>
-    <g>
-      <rect x="44" y="322" width="26" height="78" rx="4" fill="#c8453a"/><rect x="72" y="330" width="24" height="70" rx="4" fill="#3b6fb8"/>
-      <rect x="98" y="318" width="28" height="82" rx="4" fill="#e0a83a"/><rect x="128" y="334" width="22" height="66" rx="4" fill="#5a9a6a"/>
-      <rect x="152" y="326" width="26" height="74" rx="4" fill="#8a5aa8" transform="rotate(8 165 400)"/>
-      <g fill="#fff" opacity=".7"><rect x="49" y="340" width="16" height="10" rx="2"/><rect x="77" y="346" width="14" height="10" rx="2"/><rect x="104" y="336" width="16" height="10" rx="2"/><rect x="132" y="350" width="14" height="10" rx="2"/></g>
-      <rect x="200" y="372" width="64" height="8" rx="2" fill="#f1e6cf"/><rect x="204" y="364" width="58" height="8" rx="2" fill="#e8dcc0"/><rect x="198" y="380" width="66" height="20" rx="3" fill="#f6eedb"/>
+  <!-- 鑄鐵吊燈與網點光暈 -->
+  <g filter="url(#inkEdge)">
+    <circle cx="240" cy="285" r="120" fill="url(#halftoneGold)" opacity=".65"/>
+    <circle cx="960" cy="285" r="120" fill="url(#halftoneGold)" opacity=".65"/>
+    <circle cx="240" cy="285" r="76" fill="url(#halftoneGold)" opacity=".75"/>
+    <circle cx="960" cy="285" r="76" fill="url(#halftoneGold)" opacity=".75"/>
+    <path d="M240 0 V248 M960 0 V248" stroke="#140e0a" stroke-width="3.5"/>
+    <g fill="#261d17" stroke="#140e0a" stroke-width="2.5">
+      <rect x="220" y="246" width="40" height="10"/><rect x="940" y="246" width="40" height="10"/>
+      <rect x="220" y="302" width="40" height="9"/><rect x="940" y="302" width="40" height="9"/>
     </g>
-    <g>
-      <path d="M60 540 Q60 500 84 492 Q108 500 108 540 Z" fill="#a87a52"/>
-      <path d="M70 494 q-8 -26 6 -34 q4 18 8 30 M90 492 q12 -24 22 -22 q-10 12 -14 26" fill="#5aa04a"/>
-      <circle cx="78" cy="514" r="3" fill="#2b2118"/><circle cx="92" cy="514" r="3" fill="#2b2118"/>
-      <ellipse cx="160" cy="520" rx="24" ry="20" fill="#e8e0cc"/><ellipse cx="152" cy="518" rx="5" ry="6" fill="#3a2a2a"/><ellipse cx="168" cy="518" rx="5" ry="6" fill="#3a2a2a"/>
-      <rect x="148" y="532" width="24" height="8" rx="3" fill="#e8e0cc"/>
-      <rect x="200" y="470" width="20" height="70" rx="3" fill="#6a2e7a"/><rect x="222" y="480" width="18" height="60" rx="3" fill="#c8453a"/><rect x="242" y="474" width="22" height="66" rx="3" fill="#3b6fb8"/>
+    <g fill="#d9a75c" stroke="#140e0a" stroke-width="2.5">
+      <rect x="225" y="256" width="30" height="46"/><rect x="945" y="256" width="30" height="46"/>
+    </g>
+    <g fill="#f4e6c2" stroke="#140e0a" stroke-width="1.5">
+      <ellipse cx="240" cy="282" rx="6" ry="11"/><ellipse cx="960" cy="282" rx="6" ry="11"/>
     </g>
   </g>
 
-  <!-- 右邊的檔案架 -->
-  <g>
-    <rect x="920" y="400" width="250" height="16" rx="5" fill="url(#shelf)"/>
-    <rect x="920" y="540" width="250" height="16" rx="5" fill="url(#shelf)"/>
-    <g>
-      <rect x="936" y="300" width="70" height="100" rx="6" fill="#d8a85a"/><rect x="936" y="300" width="70" height="30" rx="6" fill="#e8bc6a"/>
-      <rect x="964" y="322" width="14" height="16" rx="2" fill="#f5d35a"/>
-      <rect x="1024" y="330" width="26" height="70" rx="4" fill="#5a9a6a"/><rect x="1052" y="320" width="24" height="80" rx="4" fill="#c8453a"/>
-      <rect x="1078" y="334" width="28" height="66" rx="4" fill="#3b6fb8"/><rect x="1108" y="326" width="26" height="74" rx="4" fill="#e0a83a"/>
-      <g fill="#fff" opacity=".7"><rect x="1029" y="346" width="16" height="10" rx="2"/><rect x="1057" y="338" width="14" height="10" rx="2"/><rect x="1084" y="350" width="16" height="10" rx="2"/><rect x="1113" y="344" width="16" height="10" rx="2"/></g>
+  <!-- 左邊檔案架（木刻帳冊、曼德拉草、骷髏紙鎮） -->
+  <g filter="url(#inkEdge)" stroke="#140e0a" stroke-width="2.5">
+    <rect x="28" y="400" width="254" height="16" fill="#4f3d2e"/><rect x="28" y="400" width="254" height="16" fill="url(#woodGrain)"/>
+    <rect x="28" y="540" width="254" height="16" fill="#4f3d2e"/><rect x="28" y="540" width="254" height="16" fill="url(#woodGrain)"/>
+    <!-- 帳冊 -->
+    <rect x="44" y="322" width="26" height="78" fill="#8b332b"/><rect x="72" y="330" width="24" height="70" fill="#2f5278"/>
+    <rect x="98" y="318" width="28" height="82" fill="#b8893a"/><rect x="128" y="334" width="22" height="66" fill="#3f6b4b"/>
+    <rect x="152" y="326" width="26" height="74" fill="#5c3e6b" transform="rotate(8 165 400)"/>
+    <g fill="#e8dcc0" stroke-width="1.5">
+      <rect x="49" y="340" width="16" height="10"/><rect x="77" y="346" width="14" height="10"/>
+      <rect x="104" y="336" width="16" height="10"/><rect x="132" y="350" width="14" height="10"/>
     </g>
-    <g>
-      <path d="M950 540 V470 Q950 456 964 456 H1000 Q1014 456 1014 470 V540 Z" fill="#9fd3e0" opacity=".85"/>
-      <rect x="944" y="534" width="76" height="8" rx="3" fill="#c9a04a"/>
-      <path d="M960 476 l14 -10 M958 492 l24 -18" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/>
-      <circle cx="1080" cy="512" r="28" fill="#62c983"/><circle cx="1070" cy="506" r="4" fill="#2b2118"/><circle cx="1090" cy="506" r="4" fill="#2b2118"/>
-      <path d="M1072 520 q8 6 16 0" stroke="#2b2118" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M1056 500 q-2 -14 10 -20" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>
-      <rect x="1124" y="482" width="34" height="58" rx="4" fill="#8a5aa8"/>
-    </g>
+    <!-- 一疊申請書 -->
+    <rect x="200" y="372" width="64" height="8" fill="#d9cbb0"/><rect x="204" y="364" width="58" height="8" fill="#cbbca0"/><rect x="198" y="380" width="66" height="20" fill="#e6dac0"/>
+    <!-- 曼德拉草盆栽 -->
+    <path d="M60 540 Q60 500 84 492 Q108 500 108 540 Z" fill="#7a5438"/>
+    <path d="M70 494 q-8 -26 6 -34 q4 18 8 30 M90 492 q12 -24 22 -22 q-10 12 -14 26" fill="#487042"/>
+    <circle cx="78" cy="514" r="2.8" fill="#140e0a"/><circle cx="92" cy="514" r="2.8" fill="#140e0a"/>
+    <!-- 骷髏紙鎮 -->
+    <ellipse cx="160" cy="520" rx="24" ry="20" fill="#d9ceb8"/>
+    <ellipse cx="152" cy="518" rx="5" ry="6" fill="#1a1410"/><ellipse cx="168" cy="518" rx="5" ry="6" fill="#1a1410"/>
+    <rect x="148" y="532" width="24" height="8" fill="#d9ceb8"/>
+    <rect x="200" y="470" width="20" height="70" fill="#5c3e6b"/><rect x="222" y="480" width="18" height="60" fill="#8b332b"/><rect x="242" y="474" width="22" height="66" fill="#2f5278"/>
   </g>
 
-  <!-- 窗口櫃台 -->
-  <rect x="0" y="770" width="1200" height="130" fill="url(#wood)"/>
-  <rect x="0" y="760" width="1200" height="18" rx="4" fill="#b07c50"/>
-  <rect x="0" y="760" width="1200" height="4" fill="#d8a878" opacity=".6"/>
-  <g opacity=".12" fill="#000"><rect x="0" y="810" width="1200" height="3"/><rect x="0" y="850" width="1200" height="2"/></g>
+  <!-- 右邊檔案架（寶箱、魔法鏡、史萊姆、墨水瓶） -->
+  <g filter="url(#inkEdge)" stroke="#140e0a" stroke-width="2.5">
+    <rect x="918" y="400" width="254" height="16" fill="#4f3d2e"/><rect x="918" y="400" width="254" height="16" fill="url(#woodGrain)"/>
+    <rect x="918" y="540" width="254" height="16" fill="#4f3d2e"/><rect x="918" y="540" width="254" height="16" fill="url(#woodGrain)"/>
+    <rect x="936" y="300" width="70" height="100" fill="#a87b3d"/><rect x="936" y="300" width="70" height="30" fill="#c2924c"/>
+    <rect x="964" y="322" width="14" height="16" fill="#d9a75c"/>
+    <rect x="1024" y="330" width="26" height="70" fill="#3f6b4b"/><rect x="1052" y="320" width="24" height="80" fill="#8b332b"/>
+    <rect x="1078" y="334" width="28" height="66" fill="#2f5278"/><rect x="1108" y="326" width="26" height="74" fill="#b8893a"/>
+    <g fill="#e8dcc0" stroke-width="1.5">
+      <rect x="1029" y="346" width="16" height="10"/><rect x="1057" y="338" width="14" height="10"/>
+      <rect x="1084" y="350" width="16" height="10"/><rect x="1113" y="344" width="16" height="10"/>
+    </g>
+    <path d="M950 540 V470 Q950 456 964 456 H1000 Q1014 456 1014 470 V540 Z" fill="#85aab5"/>
+    <rect x="944" y="534" width="76" height="8" fill="#a8803c"/>
+    <path d="M960 476 l14 -10 M958 492 l24 -18" stroke="#f0e8d5" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="1080" cy="512" r="28" fill="#4c8c5c"/><circle cx="1070" cy="506" r="3.5" fill="#140e0a"/><circle cx="1090" cy="506" r="3.5" fill="#140e0a"/>
+    <path d="M1072 520 q8 6 16 0" fill="none" stroke-linecap="round"/>
+    <rect x="1124" y="482" width="34" height="58" fill="#5c3e6b"/>
+  </g>
 
-  <rect width="1200" height="900" fill="url(#vignette)"/>
+  <!-- 窗口櫃台：木刻紋理桌面 -->
+  <g filter="url(#inkEdge)">
+    <rect x="0" y="770" width="1200" height="130" fill="#463426"/>
+    <rect x="0" y="770" width="1200" height="130" fill="url(#woodGrain)"/>
+    <rect x="0" y="760" width="1200" height="18" fill="#6b4f3a" stroke="#140e0a" stroke-width="3"/>
+    <line x1="0" y1="765" x2="1200" y2="765" stroke="#967355" stroke-width="2" opacity=".6"/>
+    <rect x="0" y="778" width="1200" height="20" fill="url(#crossHatch)" opacity=".45"/>
+  </g>
 </svg>

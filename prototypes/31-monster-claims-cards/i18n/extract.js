@@ -7,7 +7,7 @@ global.window = global;
 require(path.join(dir, 'cards.js'));
 require(path.join(dir, 'events.js'));
 const HAS_CJK = /[㐀-鿿]/;
-const KEEP = new Set(['id', 'who', 'whoKey', 'key', 'next', 'set', 'learn', 'need', 'unlock', 'pic', 'glyph', 'color', 'kind', 'pool', 'k']);
+const KEEP = new Set(['id', 'who', 'whoKey', 'key', 'next', 'set', 'learn', 'need', 'unlock', 'pic', 'glyph', 'color', 'kind', 'pool', 'k', 'icon', 'noVerify', 'cond']);
 const out = [];
 const add = s => { if (s && HAS_CJK.test(s) && !out.includes(s)) out.push(s); };
 const walk = (o, k) => {

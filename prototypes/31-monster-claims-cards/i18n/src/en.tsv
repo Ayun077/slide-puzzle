@@ -749,3 +749,465 @@
 748	Live from the castle gate
 749	Close
 750	Open
+751	"A hero stole my straw sandals! Pay for a new pair! ...Policy number? I memorized it in my heart."
+752	The goblin mutters and leaves. It wasn't insured anyway.
+753	The goblin laughs outside with the gold: "Free money is the best!"
+754	You point at the roster: "You're not on it." The goblin chuckles awkwardly and bolts.
+755	"I'm a mimic who moved from the next dungeon. My lock is rusty—claiming repair fees."
+756	It snaps its lid shut and slides back to the next dungeon.
+757	The out-of-town mimic takes the gold and brags back home overnight.
+758	You check the roster: "Wrong dungeon. Not insured here." It sheepishly pretends to be a normal chest.
+759	"Heard you pay out fast? Just passing by, claiming 'moisture evaporated by wind.'"
+760	The passing water slime oozes away.
+761	You buy it a bottle of mineral water. It happily drinks it up.
+762	"You're not on the roster." The slime instantly flattens into a puddle, pretending to be water.
+763	"I got stuck in my own web and need cleaning fees. I just remembered to buy a policy yesterday."
+764	The spider swings away on a thread.
+765	The spider buys fresh silk with the payout and still doesn't sign a policy.
+766	You flip the ledger: "Remembering to buy isn't the same as buying." The spider crawls up the ceiling in shame.
+767	"I've stood on the roof in the wind for 500 years. Rheumatism. That counts as work injury, right?"
+768	The gargoyle flies back to the roof to catch more wind.
+769	The gargoyle buys herbal patches and sticks them onto stone.
+770	"Roof ornaments aren't insured monsters." The gargoyle freezes instantly, pretending to be a statue.
+771	"A hero stepped on my dirt mound yesterday! No policy, sure, but we're neighbors!"
+772	The earthworm burrows back underground.
+773	Neighbors should help each other... though the accountant looks ready to cry.
+774	"Neighbors are neighbors, no policy is no policy." The worm dives into a flowerpot to hide.
+775	"I accidentally set myself on fire! Pay for a fire extinguisher!"
+776	The fire slime burns out and calms down on its own.
+777	You give it gold; it runs off to buy more charcoal.
+778	"You ARE fire, and you're not on the roster." Half the flame puffs out as it sneaks away.
+779	"Took me three months to crawl to this desk... Can I get paid first and insure later?"
+780	The snail slowly turns around, estimated to exit the door in three months.
+781	Touched, the snail crawls off with the gold—and still forgets to insure.
+782	"Insure first, claim later. Those are the rules." The snail tucks into its shell and rolls out.
+783	"I'm the wolf's cousin! Picking up his rookie-beating compensation for him today."
+784	The cousin tucks its tail and runs back to the woods.
+785	The cousin runs off with the coins. The actual wolf has no idea.
+786	"Policies don't cover cousins." The cousin yelps and leaps out the back window.
+787	"I'm missing a rib! ...Okay, I lent it as a soup spoon, but you'll still cover it, right?"
+788	The skeleton soldier goes to the kitchen and retrieves its own rib.
+789	It uses the payout to buy an actual soup spoon.
+790	"Not on the roster, and you lent it out." The skeleton rattles apart into a pile, then reassembles itself.
+791	Skull Paperweight
+792	First 2 choices each week that lose monsters lose 1 fewer.
+793	Audit Magnifier
+794	Catching uninsured claims gives Budget +2, Heroes −1, and marks suspects with an ink blot.
+795	Lucky Slime Pot
+796	When insured monsters reach 8+, daily closing premiums gain +1 extra.
+797	Dual Legal Inkpad
+798	+2 free Legal Blue Stamp uses per week, and +1 Budget each time you stamp one.
+799	PR Crow Perch
+800	Weekend hero level-up drops from +2 to +1 (if Heroes ≥ 5 on pickup, −1 now).
+801	Goblin Abacus
+802	First 2 choices each week costing 2+ Budget cost 1 less.
+803	Mimic Piggy Bank
+804	Every 2 choices that gain monsters automatically grant Budget +1.
+805	Sleepy Incense Burner
+806	Raises Raid Claim hero threshold by 2 (1 raid starts at Heroes 7).
+807	Obsidian Letter Opener
+808	Demon King directives give +2 extra Budget on success and 0 penalty on fail (Budget +1 now).
+809	Catch at least 3 uninsured claims
+810	Onboarding Kit
+811	Week {0} Summary
+812	Week 1 · Sun
+813	Fri Closing
+814	General Affairs issued starter supplies. Pick one for your desk:
+815	Week settled. Pick a new desk relic:
+816	Desk is bare (earn relics at onboarding and Friday closings)
+817	This Week's Claim Trend:
+818	Pre-Job Legal Briefing
+819	(Preview 1 clause free to stamp blue on loopholes)
+820	Legal Training (Optional)
+821	(Spend 1 Budget to learn early, or skip)
+822	Study "{0}" (Budget −1)
+823	Skip training, focus on work
+824	Learned clause "{0}"{1}.
+825	 (Budget −1)
+826	Last directive failed: Budget −{0}
+827	Last directive missed (Letter Opener waived penalty)
+828	Heroes leveled up: Threat +{0}
+829	 (softened by PR Crow Perch)
+830	Suspicious ink blot
+831	By Clause: {0} (Over-limit: Monsters −1)
+832	By Clause: {0} ({1} free left this week)
+833	[Goblin Abacus] Saved 1 Budget
+834	[Skull Paperweight] Held the form, 1 fewer monster left
+835	[Dual Legal Inkpad] Legal handling fee: Budget +1
+836	[Mimic Piggy Bank] 2nd monster gain: Budget +1
+837	UNINSURED · DENIED
+838	[Audit Magnifier] Fraud bust bonus: Budget +2, Heroes −1
+839	Uninsured claim busted! Budget +1
+840	FALSE ACCUSATION
+841	"I DO have a policy!" They slam their contract on the desk and drag another monster out with them.
+842	(Audit note: Not on the roster! That payout was a total waste!)
+843	Loophole exploited! Learned "{0}" — you can now stamp blue when it comes up.
+844	"{0}" applies here — remember to stamp blue next time.
+845	 (+1 from Pot)
+846	{0} Closing: Premiums +{1}{2}, Upkeep −{3}, {4}.
+847	net +{0}
+848	net −{0}
+849	Vault is empty... time to pack up.
+850	Uh oh, big trouble...
+851	You ring the emergency bell, rallying all insured monsters to the castle gates!
+852	You slam the "Full Payout" stamp and unlock the vault to cover the Demon Castle's losses.
+853	Read Tomorrow's Extra →
+854	Pack Up & Leave Desk →
+855	Next Claim →
+856	Weekend Settlement →
+857	Close Desk for Today →
+858	Raids at {0}+ · Game Over at 10
+859	Blue Stamp: {0} free left ({1} learned)
+860	Blue Stamp: No clauses learned yet
+861	Roster
+862	Not Insured
+863	Tap form or press Space to continue
+864	General Affairs
+865	Supply Issue
+866	Pick One
+867	DESK SUPPLY REQUISITION
+868	Demon Castle General Affairs
+869	Keep at your window · No replacements
+870	Pick one desk relic to place on your claims counter:
+871	First 2 choices each week that lose monsters lose 1 fewer; reveals exact Monster changes.
+872	Catching uninsured claims gives Budget +2, Heroes −1, marks suspects, and reveals exact Hero changes.
+873	When insured monsters reach 8+, daily closing premiums gain +1 extra; reveals exact Monster changes.
+874	+2 free Legal Blue Stamps/week, +1 Budget per blue stamp, and flags choices that teach New Precedents.
+875	Weekend hero level-up drops to +1 (if Heroes ≥ 5 on pickup, −1 now); reveals exact Hero changes.
+876	First 2 choices each week costing 2+ Budget cost 1 less; reveals exact Budget changes.
+877	Every 2 choices that gain monsters grant Budget +1; reveals exact Monster changes.
+878	Raises Raid Claim hero threshold by 2 (1 raid at Heroes 7); reveals exact Hero changes.
+879	Demon King directives give +2 extra on success, 0 penalty on fail (Budget +1 now); reveals exact Budget changes.
+880	Skeleton Accountant's Ledger
+881	Reveals all exact Budget, Monster, and Hero changes; Friday closing grants Budget +1 if Budget is 5–8.
+882	[Skeleton Accountant's Ledger] Balanced books bonus: Budget +1
+883	Affects {0}
+884	New Precedent
+885	No direct change
+886	Your only job: approve, or deny. Buttons only hint affected meters & scale (•/••); collect desk relics to reveal exact numbers.
+887	Opening Soon
+888	Day 1 Closing Kit
+889	Week 1 · Mon Closing
+890	General Affairs issued your rookie supplies. Pick one for the desk:
+891	Queue: {0}
+892	Empty
+893	No monsters waiting outside
+894	Week {0} · {1} Open
+895	"Your predecessor paid a hero's medical bills, so I demoted him to a floor-one mimic. The stamp is yours now—heroes reach the gates in 3 weeks. Don't empty the vault."
+896	I'll just be a mimic instead
+897	The Demon King smirks and nails your nameplate to the desk: "Floor one is full. Sit down and stamp."
+898	Stamp & Clock In
+899	The Demon King nods and steps back into the shadows: "Good. Call the next one—the line's already out the door."
+900	PERSONNEL ORDER
+901	HIRED
+902	DENIED
+903	[Directive] {0} | [Starter Clause] "{1}" issued
+904	{0} · Closed
+905	Survived Day 1 without becoming a mimic! General Affairs issued your desk relic.
+906	Demon Castle Official · Claims Desk
+907	Now Hiring Claims Adjuster
+908	3-Week Countdown · Sharp Closing
+909	"Approve, or deny? Heroes arrive in 3 weeks."
+910	Zero Budget = Fired
+911	Monsters Pay Premiums
+912	10 Heroes = Breach
+913	STAMP TO CLOCK IN
+914	Ring desk bell
+915	"Heroes style their hair in front of me before every fight and coat my glass in hairspray. Claiming cleaning fees!"
+916	The magic mirror deliberately reflects every hero ten kilos heavier.
+917	The glass shines so brightly that even the goblin across the hall starts caring about fashion.
+918	"If I add a 'beauty filter,' monsters will line up to look in me. Want to invest in a Mirror Beauty Lounge?"
+919	We're an insurance firm
+920	Disappointed, the magic mirror makes your reflection look ten years older.
+921	Invest a bit
+922	The Mirror Beauty Lounge is packed—even the Skeleton General queues up to fix his dark circles.
+923	"Heroes thought the gems on my shell were quest loot and hammered me all day. Claiming shell polishing!"
+924	The gem snail paints its shell mud-brown and decides to keep a low profile.
+925	The freshly polished gem shell gleams so brightly you can spot it from the starter village.
+926	"I want to install an anti-theft fake shell that explodes in pink glitter whenever a hero hits it."
+927	Too flashy
+928	The snail sighs and slowly retreats into its shell.
+929	Fund the R&D
+930	The next day, a dozen heroes march back to the village covered in glitter, laughed at all week.
+931	"I sneezed crossing the dungeon bridge and burned it down. Heroes say I made them fall in the river and want damages!"
+932	Heroes should watch their step
+933	The Adventurers' Guild posts a sign: "Extinguish fires before crossing."
+934	Pay the heroes' medical bills
+935	The monsters are stunned: "Are our premiums paying for heroes now?"
+936	The fire slime sighs in relief and nearly sets the claim form on fire.
+937	"Since I burn everything anyway, let's launch 'Dungeon Fire Insurance' with me as the mascot!"
+938	Dejected, the fire slime goes to boil water for the staff cafeteria.
+939	Approve the product
+940	Dungeon Fire Insurance sells like hotcakes—though the mascot burns a policy every time it signs.
+941	"My riddle was printed on page 3 of the Starter Village Guidebook. Heroes answer before I finish and still smash me."
+942	The gate golem switches its riddle to: "Who am I? Where am I?"
+943	Pay (new riddle books)
+944	The gate golem buys ten books of brain teasers and studies all night.
+945	"New riddle ready: 'What does Clause 18 of your insurance policy say?' No answer, no entry!"
+946	Even I can't memorize that
+947	The golem quietly goes back to "four legs in the morning."
+948	Use that one!
+949	The hero party squats at the gate reading policy fine print for three days and still doesn't get it.
+950	"I dug too deep and broke into the Adventurers' Guild wine cellar. Now they're pelting me with barrels!"
+951	You dug it yourself
+952	The earthworm crawls back bruised and smelling strongly of ale.
+953	The worm buys an underground GPS, only to find there's no signal underground.
+954	The worm nods: "Fair enough, I did dig off course."
+955	"That tunnel runs right under the Guild meeting room, though. Want me to eavesdrop on raid schedules?"
+956	Fill the tunnel now
+957	The tunnel is sealed. Monsters admire your integrity.
+958	Be our underground informant
+959	Using the worm's intel, you evacuate dungeons early—heroes raid empty rooms all week.
+960	"I posed as a roof statue so well that pigeons built three nests on my head! Claiming emotional distress!"
+961	The gargoyle twitches in fury, scaring off five pigeons and one hero.
+962	The gargoyle buys bird spikes with the payout and wears them like a crown.
+963	The gargoyle stares at the contract, turns even more stone-faced, and accepts it.
+964	"Since I'm on the roof all day, I can work part-time as a lookout and drop pebbles when heroes approach."
+965	What if you hit our own?
+966	The gargoyle droops its stone wings and glides back to the roof.
+967	Hire as rooftop sentry
+968	Every time heroes draw near, precise pebble alarms rain down from the eaves.
+969	"I got lost in my own dungeon and wandered into the starter village. Villagers thought I was a lost kid and gave me candy."
+970	You aren't hurt—denied
+971	The lost goblin turns to leave and accidentally walks into the company storage closet.
+972	Pay (buy a compass)
+973	Compass in hand, the goblin marches out and straight into the Demon Lord's wardrobe.
+974	"Actually, I heard in the village that the hero captain is terrified of the dark! Should we blow out all dungeon torches?"
+975	Monsters will trip too
+976	The goblin grabs a lantern and goes back to getting lost.
+977	Lights out to save oil
+978	You save on lamp oil and scare off heroes, though one monster bumps a wall in the dark and cancels.
+979	"I'm just a normal herb crate, yet heroes slash me three times every visit just to check if I'm a mimic!"
+980	The normal box quietly tapes itself back together.
+981	Pay (replacement planks)
+982	With fresh oak planks, the box looks even more like a treasure chest now.
+983	"I've had enough! If I'm getting slashed anyway, fund a set of fake teeth so I can go pro as a mimic!"
+984	Stay a good box
+985	The normal box sighs and goes back to quietly taking sword hits.
+986	Approve career-change grant
+987	The dungeon gains an enthusiastic rookie mimic—and adventurers grow much more cautious.
+988	"The hero party got tired and used my spiderweb as a hammock for a nap, leaving breadcrumbs everywhere!"
+989	The cave spider decides to weave its next web on the highest ceiling.
+990	Pay cleaning fee
+991	The spider scrubs its web clean and finds a silver coin a hero dropped.
+992	"The heroes said my web was super comfy and asked if I'd open a 'Dungeon Hammock B&B' by the hour."
+993	No aiding the enemy
+994	Disappointed, the spider takes down its silk "Welcome" banner.
+995	Approved—take a cut
+996	The B&B is booked solid and coins pour in, though more heroes visit the dungeon on vacation.
+997	"Heroes suspected a secret room behind me and bombed a giant hole in me! I'm a load-bearing wall!"
+998	Dust rains from the ceiling with ominous creaking sounds.
+999	Pay (cement patch)
+1000	Masons patch the wall overnight and add blast-resistant paint.
+1001	"That hole is the perfect size—want to turn it into a 'Drive-Thru Claims Window' for passing monsters?"
+1002	Safety first, seal it
+1003	The wall is sealed tight, denying heroes a shortcut.
+1004	Open the Drive-Thru!
+1005	Monsters love the drive-thru service, though heroes keep peeking through the hole to watch you work.
+1006	"A rogue pinched my tongue with a lockpick! Now I bite people with a lisp!"
+1007	The mimic whimpers sadly, turning its fierce chomps into soft munches.
+1008	Pay for dental care
+1009	Fitted with gleaming gold teeth, the mimic feels more confident than ever.
+1010	"Heroes kicked us around like soccer balls for half a match! We're motion-sick!"
+1011	The slime family decides to train as goalkeepers instead.
+1012	Pay for motion-sickness pills
+1013	After taking the pills, the slimes bounce back even bouncier than before.
+1014	"Heroes threw a victory party in my tavern, jumped on a table, and smashed the chandelier!"
+1015	The goblin tavern bolts every table to the floor.
+1016	Pay for a new chandelier
+1017	The tavern hangs a heavy iron chandelier and throws a grand reopening party.
+1018	The owner rubs his nose: "Okay, I did hand out those victory-party discount flyers."
+1019	"A rookie hero tried to tame me as a mount and yanked a bald patch out of my back!"
+1020	The wolf wears a knit sweater to work, looking suspiciously like a sheep.
+1021	Pay for hair tonic
+1022	The wolf's fur grows back ultra-fluffy; rookies want to pet it even more now.
+1023	"Heroes tested every ultimate move on me. I'm literally still smoking."
+1024	The training dummy quietly dunks itself into a water bucket to cool down.
+1025	Pay for fireproof paint
+1026	Freshly glazed in fireproof paint, the dummy shines like a roasted skewer.
+1027	"Heroes blasted straight through my labyrinth walls with dynamite! Ten years of masonry!"
+1028	Tearfully stacking rubble back up, the minotaur gets lost in his own maze.
+1029	Pay to rebuild
+1030	The reinforced maze wears heroes' pickaxes down until they retreat.
+1031	"Heroes wanted a campfire and snapped off three of my branches to roast marshmallows!"
+1032	Old Oak furiously shakes dead leaves into the heroes' soup.
+1033	Pay for plant food
+1034	Old Oak sprouts fresh branches—plus a batch of painfully sour fruit.
+1035	"After beating me, heroes snipped off my cape as a souvenir! Pure humiliation—claiming emotional distress!"
+1036	The Skeleton General drapes a tablecloth over his shoulders and stays on duty.
+1037	Pay for a custom cape
+1038	The new cape has "DO NOT CUT" embroidered in giant letters.
+1039	The Skeleton General grits his teeth: "Fine, next time I'll sew a cape out of bones!"
+1040	"I'm a rookie mimic! Just jammed my own lid—pay up fast!"
+1041	The wooden crate slides back into the corner; it doesn't even have a mouth.
+1042	An uninsured ordinary crate just pocketed free carpentry money.
+1043	"You're just an uninsured wooden crate!" Its lid pops open, spilling nothing but weeds.
+1044	"I'm the castle perimeter wall! Wind blew off a brick yesterday—claiming act-of-god damages!"
+1045	The perimeter wall continues quietly blocking the wind.
+1046	You just paid repairs for an uninsured municipal wall.
+1047	"Perimeter walls belong to Public Works, not our roster." Sheepishly, it stuffs the brick back in.
+1048	"I reflected an impossibly ugly hero and suffered psychological trauma! Pay up!"
+1049	The mirror huffs and turns itself to face the wall.
+1050	An uninsured mirror spends the payout on a gold frame.
+1051	"This mirror isn't on the roster." Panicking, it accidentally reflects footage of itself sneaking in yesterday.
+1052	"Got bored guarding the gate and tripped over myself. Surely you can bend the rules without a policy?"
+1053	The golem picks up its own arm and snaps it back on.
+1054	The uninsured golem happily buys a bucket of superglue.
+1055	"Not on the roster, and self-tripping isn't covered." It instantly pretends to be a regular boulder.
+1056	"I'm Old Oak's sapling neighbor! Shed too many leaves today—claiming hair-loss relief!"
+1057	The sapling shakes its twigs and trots away.
+1058	You just bought fertilizer for an uninsured roadside tree.
+1059	"Roadside trees aren't on our roster!" The sapling yanks up its roots and sprints back to the woods.
+1060	"I escaped the Hero Academy to claim workplace injury! Policy... can I sign later?"
+1061	The dummy hops all the way back to the training yard.
+1062	A Hero Academy dummy just walked off with demon insurance gold.
+1063	"You're Hero Academy property—not insured here!" The dummy freezes stiff at attention.
+1064	"The slime family suggests 'splitting our shares' and taking the company public so all of Demonkind can buy stock."
+1065	Too risky
+1066	The skeleton accountant puts away the pitch deck; the slimes merge back in disappointment.
+1067	Prepare the IPO!
+1068	You and the accountant draft the prospectus all night while slimes stamp sticky seals across every page.
+1069	"The IPO bell is ready! Ring it, and we become the Demon Realm's first publicly traded insurer!"
+1070	Stay private and steady
+1071	You refund the subscriptions; the little slime shareholders look glum.
+1072	Ring the IPO bell!
+1073	The bell echoes across the dungeon! Monsters rush to buy shares, and curious heroes wander over to watch.
+1074	"Your dungeon monsters howl all night and keep the starter village awake! Time to pay the 'Monster Noise Tax.'"
+1075	Refuse—ask the Demon Lord
+1076	The mayor storms back to the village and bumps up the bounty rewards.
+1077	Pay for village earplugs
+1078	The village sleeps like babies for days—heroes keep oversleeping.
+1079	"The earplugs were a hit! Villagers ask if you'll sponsor 'anti-snore eye masks' next?"
+1080	We're not a department store
+1081	The mayor sighs: "Alright then, back to waking the heroes up on time."
+1082	Sponsor—with our logo!
+1083	Eye masks plastered with Monster Insurance logos turn into surprisingly great PR.
+1084	"Meow!" (The Demon Lord's cat steps in red ink, stamps paw prints down the hall, and walks across three pending forms.)
+1085	Wash its paws
+1086	The cat leaves two scratches on you; the first-aid kit is down a bandage roll.
+1087	Count it as approved
+1088	Monsters receive paw-stamped approvals and frame their policies in tears of joy.
+1089	"Mrrrow." (The cat drops a stolen pouch of catnip beside your stamp box.)
+1090	Confiscate it
+1091	Furious, the cat bats all your pens onto the floor and glares away a slime at the door.
+1092	Let it have a whiff
+1093	The cat rolls belly-up at the castle gate; passing heroes stare in awe for half an hour and forget to attack.
+1094	"Food prices are soaring! Raise the cafeteria budget or we serve only garlic bread starting tomorrow!"
+1095	Garlic bread is great
+1096	Count Vampire faints walking past the cafeteria and angrily cancels his policy.
+1097	Increase the meal budget
+1098	The cafeteria serves dragon-seared steak; monsters renew their policies just for free lunch.
+1099	"Garlic fumes from the cafeteria are drifting to the claims desk! Ban it now or the undead will protest!"
+1100	Chef runs the kitchen
+1101	Undead picket outside the window; the air is thick with garlic and resentment.
+1102	Install an exhaust hood
+1103	The hood vents garlic outside the walls, accidentally smoking out two sneaking rogues.
+1104	"I hosted a 'Demon Realm Roast' at the tavern—the finale is me impersonating your deadpan denial stamp!"
+1105	Send a cease-and-desist
+1106	The bard tapes your legal letter to the door as a poster; ticket sales double.
+1107	Buy a ticket and roast yourself
+1108	You hop onstage and tell three slime-fraud jokes; the crowd loses it.
+1109	"The crowd loved your deadpan comedy! Want to co-host a 'Monster Anti-Fraud Comedy Tour'?"
+1110	I have a day job
+1111	The bard sighs and wanders off hugging his lute.
+1112	Launch the tour!
+1113	The tour is a smash hit—monsters behave better and even heroes sit in the back laughing.
+1114	"I scored a batch of 'cardboard fake chests' at a tenth of the cost! Heroes will never tell the difference!"
+1115	Too cheap—pass
+1116	The merchant mutters: "The Mimic Union just doesn't want you saving money."
+1117	Buy a batch to test
+1118	Heroes hack open ten empty cardboard boxes and go home questioning their life choices.
+1119	"Uh oh... the dungeon is too damp and all the cardboard chests melted into mush. Upgrade to wood?"
+1120	Eat the loss
+1121	Looking at soggy cardboard everywhere, monsters wonder if the company is going broke.
+1122	Pay for waterproof wood
+1123	The sturdy wooden chests earn five-star naps from the local mimics.
+1124	"Caw! I snapped a photo of the Demon Lord sneaking a strawberry sundae at midnight! Front page or hush money?"
+1125	Not my problem
+1126	Once the gossip prints, heroes find the Demon Lord less scary and rally harder.
+1127	Buy the negatives!
+1128	You lock the negatives in the safe. The crow flies off happily with a coin in its beak.
+1129	"I heard you bought a certain photo for me. ...Did you look at it?"
+1130	Burned it unseen
+1131	After two silent seconds, the Demon Lord drops a pouch of gold on your desk: "Smart."
+1132	Was it strawberry or raspberry?
+1133	The Demon Lord docks a day's pay, yet seems weirdly cheerful and upgrades the gate defenses.
+1134	"Human tourists are begging for a 'VIP Photo Op with the Skeleton General'! You get a cut of the tickets!"
+1135	The General will rage—no
+1136	The agency rebrands it as a "Raid the Skeleton General Live Tour" and sells it to the Guild.
+1137	Book the General
+1138	Forced to make finger-hearts all day, the General's plight makes other monsters call you a sweatshop.
+1139	"A tourist swiped one of my finger bones as a souvenir during a selfie! That's workplace injury!"
+1140	Normal stage wear
+1141	Furious, the Skeleton General snaps the VIP sign in half.
+1142	Pay double appearance fee
+1143	The General takes the bonus and posts a sign: "Touch the bones, meet the scythe."
+1144	"Surprise internal audit! Open your drawers—checking for unstamped forms or hidden snacks!"
+1145	Let him inspect
+1146	The imp only finds half a pack of crackers, confiscates it, and awards you a "Clean Desk" badge.
+1147	Slip him a gold pouch
+1148	Taking the hint, the imp leaves to audit the Adventurers' Guild for tax evasion instead.
+1149	"Clean Desk audit passed! The Demon Lord asks: 'Public Commendation' or 'Quiet Cash Bonus'?"
+1150	Public commendation
+1151	A giant banner hangs at the gate—monsters flock to insure, though heroes now know where your window is.
+1152	Quiet cash bonus
+1153	Gold hits the vault, though the imp mutters you're mercenary and skips referring a friend.
+1154	"Paperwork has given me insomnia. Does this insurance company sell 'Good Night's Sleep Insurance'?"
+1155	We don't offer that
+1156	The Demon Lord rubs his temples: "Zero creativity." He docks your budget the next morning.
+1157	Draft a warm-milk policy
+1158	After a rare eight hours of sleep, the refreshed Demon Lord publicly endorses your desk.
+1159	"I dreamed the heroes got lost before reaching the gate. Print that good omen as flyers."
+1160	Cheap black-and-white flyers
+1161	Monster morale rises, though heroes see the flyers and grind levels out of spite.
+1162	Deluxe woodcut posters
+1163	The imposing posters convince the village the castle is impenetrable; several heroes bail out.
+1164	"Heard the vault's running dry? Demon Loan Sharks offer 3 G emergency cash, no collateral! Interest... due in 3 weeks."
+1165	Rather starve than borrow
+1166	The imp clicks his tongue and packs up. Rumors spread, and one worried monster cancels.
+1167	Sign the emergency loan!
+1168	The vault refills instantly! The imp grins wickedly: "If you can't repay 7 G in 3 weeks, this firm is ours."
+1169	"Only a few coppers left in the vault. Should I pawn your desk lanterns and banners for quick cash?"
+1170	Pawn them—survival first
+1171	The office looks bare, but the vault survives. One monster assumes you're folding and cancels.
+1172	I'll hold on—keep them!
+1173	The Demon Lord nods: "Spunk." Monsters admire your grit, though heroes smell blood in the water.
+1174	"Too many policyholders! The queue cracked the front doors and squished a slime flat!"
+1175	Issue queue numbers
+1176	Order is restored without renovation costs, though the last monster in line storms off.
+1177	Build Window #2 now
+1178	Double-window stamping doubles throughput! The massive crowd scares away a scouting hero.
+1179	"A spy from the rival Dungeon Mutual Aid is handing out 'Free Ale if You Switch' flyers in our line!"
+1180	Have the General toss him
+1181	The spy is yeeted out the gate—straight into a passing hero party, stirring up trouble.
+1182	Give out souvenir stamps
+1183	Monsters adore the limited rubber stamps—and even recruit the rival spy onto our roster!
+1184	"Ahem... I'm a normal crate. Where's the castle back-door key kept? ...Just asking for claims filing." (A hero's sword pokes through a crack.)
+1185	Hand over a fake map!
+1186	The box wobbles off. Next day, the hero party follows the fake map straight into the slime bog. (Ink cost extra.)
+1187	Flip the box and bust him!
+1188	Hero Alvin sprints out the door hugging his cardboard box while the whole office cheers.
+1189	"The hero army is massing at the foothills! Everyone wants to flee tonight—claiming group 'Evacuation Travel Insurance'!"
+1190	Hold the line—deny flight
+1191	A few timid monsters cancel and run, while the rest grit their teeth to defend the castle.
+1192	Approve every policy!
+1193	Evacuation premiums fill the vault, but empty dungeon halls let the heroes advance faster.
+1194	"Word is you busted multiple uninsured scammers in a row! The Demon Daily wants an interview with the 'Hawkeye Auditor'!"
+1195	Go big—scare off scammers
+1196	Your front-page profile boosts business, though the Guild sends veterans to test your mettle.
+1197	Decline and watch the roster
+1198	Clients admire your cool focus, and even heroes hear your window isn't one to mess with.
+1199	"Your clauses keep multiplying and the print is tinier than ants! The Union demands large-print contracts!"
+1200	Black and white—no reprints
+1201	You save on printing, though mimics start bringing magnifying glasses to sign.
+1202	Reprint large-type with tea
+1203	Praising your transparency, the Union immediately brings two new monsters to sign up.
+1204	Loan Sharks Take Over the Insurer
+1205	Three weeks up, the vault couldn't repay 7 G. The imp rebranded the office into "Demon Financing"—even invading heroes got pitched installment plans.
+1206	Slime Insurance Goes Public
+1207	Heroes stormed the gate right during the IPO bell. The Demon Lord handed them pre-IPO shares, and the heroes decided to hold off on smashing the castle until the stock rallies.
+1208	RARE EVENT
+1209	Loan Sharks Seize Insurance Firm · Heroes Talked Into Installment Plans
+1210	Imp: "Only 666% APR—a steal, right?"
+1211	Slime Insurance Lists on Market · Heroes Spare Castle After Receiving Stock
+1212	Hero Alvin watches the stock ticker intently.

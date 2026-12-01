@@ -32,9 +32,12 @@ def main() -> None:
                       lambda _: f"<style>\n{css}\n</style>", html)
     assert n == 1, "找不到 style.css"
 
-    # JS：依原本順序內嵌
+    # JS：本地檔案依原本順序內嵌，外部 CDN（如 Three.js）保留原標籤
     def inline_script(m: re.Match) -> str:
-        src = m.group(1).split("?")[0]
+        raw = m.group(1)
+        if raw.startswith("http://") or raw.startswith("https://"):
+            return m.group(0)
+        src = raw.split("?")[0]
         code = read((HERE / src).resolve()).replace("</script", "<\\/script")
         return "<script>\n" + code + "\n</script>"
 
