@@ -531,11 +531,13 @@ const BROADCASTS = L([
 ]);
 function setBroadcast(msg) {
   const el = $('deskGuide');
-  if (el && msg) el.textContent = msg;
+  if (el && msg) { el.textContent = msg; el.classList.remove('hidden'); }
 }
 function updateGuide(text) {
   const el = $('deskGuide');
-  if (el && text) el.textContent = text;
+  if (!el) return;
+  if (text) { el.textContent = text; el.classList.remove('hidden'); }
+  else { el.textContent = ''; el.classList.add('hidden'); }
 }
 function toggleDrawer(which, forceOpen = null) {
   const rd = $('rosterDrawer'), md = $('memoDrawer');
@@ -766,7 +768,7 @@ function encodeQueueItem(item) {
   if (item.kind === 'arc') return { kind: 'arc', arcId: item.arc.id, vip: !!item.vip };
   if (item.kind === 'raid') return { kind: 'raid', idx: RAIDS.indexOf(item.card), vip: !!item.vip };
   if (item.kind === 'fraud') return { kind: 'fraud', idx: FRAUDS.indexOf(item.card), impostor: !!item.impostor, vip: !!item.vip };
-  if (item.kind === 'rare') return { kind: 'rare', id: item.card.id, vip: !!item.vip };
+  if (item.kind === 'rare') return { kind: 'rare', id: item.card.id, who: item.card.who, vip: !!item.vip };
   if (item.kind === 'rush') return { kind: 'rush', id: item.card.id, vip: !!item.vip };
   return null;
 }
@@ -776,7 +778,7 @@ function decodeQueueItem(raw) {
   if (raw.kind === 'arc') { const arc = ARCS.find(a => a.id === raw.arcId); return arc ? { kind: 'arc', arc, vip: !!raw.vip } : null; }
   if (raw.kind === 'raid') return RAIDS[raw.idx] ? { kind: 'raid', card: RAIDS[raw.idx], vip: !!raw.vip } : null;
   if (raw.kind === 'fraud') return FRAUDS[raw.idx] ? { kind: 'fraud', card: FRAUDS[raw.idx], impostor: !!raw.impostor, vip: !!raw.vip } : null;
-  if (raw.kind === 'rare') { const card = RARES.find(r => r.id === raw.id); return card ? { kind: 'rare', card, vip: !!raw.vip } : null; }
+  if (raw.kind === 'rare') { const base = RARES.find(r => r.id === raw.id); return base ? { kind: 'rare', card: raw.who ? { ...base, who: raw.who } : base, vip: !!raw.vip } : null; }
   if (raw.kind === 'rush') { const card = RUSHES.find(r => r.id === raw.id); return card ? { kind: 'rush', card, vip: !!raw.vip } : null; }
   return null;
 }
@@ -802,6 +804,8 @@ function saveActiveRun(phase = 'card', extra = {}) {
       clauseUsedTotal: state.clauseUsedTotal, siegeFreeClause: state.siegeFreeClause,
       lastWeekNote: state.lastWeekNote, formNo: state.formNo, clients: state.clients,
       lastDirectiveOk: !!state.lastDirectiveOk, starterClause: state.starterClause || null,
+      denyTotal: state.denyTotal || 0, denyStreak: state.denyStreak || 0,
+      denyByWho: state.denyByWho || {}, grudgeWho: state.grudgeWho || null,
       isFirstRun: !!state.isFirstRun, revived: !!state.revived, endless: !!state.endless,
       queue: state.queue.map(encodeQueueItem).filter(Boolean)
     };
@@ -849,6 +853,8 @@ function resumeActiveRun() {
     lastWeekNote: raw.lastWeekNote || '', formNo: raw.formNo || 0,
     weekOffer: null, weekPickedClause: null, clients: raw.clients || [],
     lastDirectiveOk: !!raw.lastDirectiveOk, starterClause: raw.starterClause || null,
+    denyTotal: raw.denyTotal || 0, denyStreak: raw.denyStreak || 0,
+    denyByWho: raw.denyByWho || {}, grudgeWho: raw.grudgeWho || null,
     isFirstRun: !!raw.isFirstRun, revived: !!raw.revived, endless: !!raw.endless
   };
   ['introModal', 'endModal', 'weekModal', 'relicModal'].forEach(id => $(id).classList.add('hidden'));
@@ -1078,6 +1084,7 @@ function initGame() {
     lastSide: 'right', isFirstRun, revived: false, endless: false, runArcs, goals, news: null, usedNews: [], usedRares: new Set(),
     arcs: Object.fromEntries(runArcs.map(a => [a.id, { node: 'start', nextDay: 0, started: false, done: false, steps: 0, prev: null }])),
     raidBag: [], fraudBag: [], rushBag: [], fraudDays: [], fraudsCaught: 0, fraudsThisWeek: 0,
+    denyTotal: 0, denyStreak: 0, denyByWho: {}, grudgeWho: null,
     raidsSeen: 0, raidsThisWeek: 0, directive: null, usedDirectives: [], directivesDone: 0,
     weekStart: { ...START }, weekStartReserve: 0, learnedThisWeek: 0, clauseUsedThisWeek: 0, clauseUsedTotal: 0,
     siegeFreeClause: false, lastWeekNote: '', formNo: 0,
@@ -1763,8 +1770,10 @@ function showCard() {
     updateGuide(T('對方在鑽漏洞！按藍色「依條款」免費打臉，還能賺防禦準備金。'));
   } else if (state.isFirstRun && item.kind === 'fraud') {
     updateGuide(T('懷疑牠沒投保？看下方「保戶名冊」，沒在名單就按右上角「查無保戶」！'));
-  } else {
+  } else if (state.isFirstRun && state.week === 1 && state.day <= 1) {
     updateGuide(T('左鍵駁回、右鍵核准（↑綠＝有利，↓紅＝代價）；下方可直接核對保戶名冊。'));
+  } else {
+    updateGuide('');
   }
 }
 
@@ -1965,7 +1974,33 @@ function choose(side, stampPt = null) {
       }
     }
 
-    after = (opt.after || '') + clientNote() + fraudNote + clauseBonusNote;
+    let denyWarn = '';
+    if (item.kind !== 'coldopen' && item.kind !== 'finale' && item.kind !== 'rush' && item.kind !== 'fraud') {
+      if (side === 'left' && !opt.viaClause) {
+        state.denyTotal = (state.denyTotal || 0) + 1;
+        state.denyStreak = (state.denyStreak || 0) + 1;
+        if (card.whoKey && WHO[card.whoKey]) {
+          state.denyByWho = state.denyByWho || {};
+          state.denyByWho[card.whoKey] = (state.denyByWho[card.whoKey] || 0) + 1;
+        }
+        const grudgeCard = RARES.find(r => r.id === 'rare_grudge');
+        const boycottCard = RARES.find(r => r.id === 'rare_boycott');
+        if (card.whoKey && state.denyByWho[card.whoKey] >= 2 && grudgeCard && !state.usedRares.has('rare_grudge')) {
+          state.grudgeWho = card.whoKey;
+          state.usedRares.add('rare_grudge');
+          state.queue.splice(1, 0, { kind: 'rare', card: { ...grudgeCard, who: card.whoKey } });
+          denyWarn = `<span class="cont">${T('⚠ {0} 氣到記仇了，立刻衝回窗口算帳！', WHO[card.whoKey].name)}</span>`;
+        } else if ((state.denyTotal >= 4 || state.denyStreak >= 3) && boycottCard && !state.usedRares.has('rare_boycott')) {
+          state.usedRares.add('rare_boycott');
+          state.queue.splice(1, 0, { kind: 'rare', card: boycottCard });
+          denyWarn = `<span class="cont">${T('⚠ 拒保太多引發公憤！魔物工會正朝窗口衝來！')}</span>`;
+        }
+      } else if (side === 'right' || opt.viaClause) {
+        state.denyStreak = 0;
+      }
+    }
+
+    after = (opt.after || '') + clientNote() + fraudNote + clauseBonusNote + denyWarn;
     if (relicRes.notes.length) after += relicRes.notes.map(t => `<span class="relic-trig">${t}</span>`).join('');
     if (opt.learn) {
       if (!state.learned.has(opt.learn)) {
