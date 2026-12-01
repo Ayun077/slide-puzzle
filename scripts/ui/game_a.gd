@@ -1641,8 +1641,13 @@ func _check_end() -> void:
 			Leaderboard.submit(LB.TOTAL, SaveData.store.total_score())
 			if level_no < LevelLib.count(proto):
 				btns.append([tr("下一關"), _next, Ui.ACCENT])
-			btns.append([tr("重來"), request_start])
-			btns.append([tr("選關"), _to_menu])
+			# 2026-12-01 開發者同意：過關後只想「繼續玩」或「看看營地」→ 主線關卡的「選關」換成「回營地」（重來放最後）
+			if proto == "a" and Unlocks.is_open(SaveData.store, "cabin"):
+				btns.append([tr("回營地"), _to_camp])
+				btns.append([tr("重來"), request_start])
+			else:
+				btns.append([tr("重來"), request_start])
+				btns.append([tr("選關"), _to_menu])
 		var pic: Control = null
 		var title := tr("過關！")
 		if level.has("picture"):
@@ -2017,6 +2022,13 @@ func _track_mode() -> String:
 	if is_night:
 		return "n"
 	return proto
+
+
+## 過關畫面「回營地」：回主選單直接打開小木屋（2026-12-01）
+func _to_camp() -> void:
+	await _maybe_interstitial()
+	Session.open_select = "cabin"
+	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 
 
 func _to_menu() -> void:

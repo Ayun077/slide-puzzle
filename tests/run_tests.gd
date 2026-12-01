@@ -2880,6 +2880,12 @@ func _test_guide_pace() -> void:
 			st.data["seen_intro"].append("unlock_" + String(plan["popup"]))
 			st.data["guide_last"] = lv
 	check(shown.size() <= 4 and shown[0] == "cabin", "前 7 關跳卡不超過 4 張、第一張是小木屋（實際：%s）" % [shown])
+	# 2026-12-01 步調放慢：只有營地和商店會跳卡，其他只亮紅點
+	check(shown == ["cabin", "store"], "前 7 關只跳營地和商店兩張（實際：%s）" % [shown])
+	var p4: Dictionary = OB.guide_plan(["gallery"], 5, -1)
+	check(p4["popup"] == "" and p4["dots"] == ["gallery"], "圖鑑不跳卡，只亮紅點")
+	var p5: Dictionary = OB.guide_plan(["gallery", "store"], 5, -1)
+	check(p5["popup"] == "store" and p5["dots"] == ["gallery"], "商店排在後面也會跳卡")
 	check(not OB.pending_guides(st).is_empty(), "沒跳到的功能還在等玩家點紅點")
 	var old = SS.new()
 	for lv in range(1, 31):

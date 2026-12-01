@@ -78,8 +78,13 @@ static func take_help(store, key: String) -> bool:
 ## 規則：一次回主頁最多跳一張；距離上一張至少再過 GUIDE_GAP 關才跳下一張；
 ## 沒輪到的功能在入口亮紅點，玩家自己點進去就算看過，不再跳卡。
 
+## 2026-12-01 開發者同意「步調放慢」：前 20 關解鎖 10 個功能，跳卡會一直打斷 → 只有營地（小木屋）和商店（卡關用的道具）會跳卡，
+## 其他功能只在入口亮紅點，第一次點進去才看說明（help_once）。
 const Unlocks = preload("res://scripts/core/unlocks.gd")
 const GUIDE_GAP := 2
+const POPUP_FEATS := ["cabin", "store"]
+## 解鎖後過了這麼多關還沒點，就不再亮紅點（舊存檔早就玩過的功能也照這個直接記成看過）
+const DOT_KEEP := 10
 
 
 ## 已解鎖、還沒介紹過的功能（照解鎖順序）。早就玩過的舊存檔功能直接記成看過（會改 store，呼叫的人負責存檔）
@@ -93,7 +98,7 @@ static func pending_guides(store) -> Array:
 		var key := "unlock_" + feat
 		if key in seen or not Unlocks.is_open(store, feat):
 			continue
-		if feat in had or cleared > Unlocks.need(feat) + 3:
+		if feat in had or cleared > Unlocks.need(feat) + DOT_KEEP:
 			seen.append(key)  # 舊存檔：早就玩過這個功能，不補介紹
 			continue
 		out.append(feat)
@@ -106,6 +111,10 @@ static func pending_guides(store) -> Array:
 static func guide_plan(pending: Array, cleared: int, last: int) -> Dictionary:
 	if pending.is_empty():
 		return {"popup": "", "dots": []}
+	var dots: Array = pending.duplicate()
 	if last < 0 or cleared - last >= GUIDE_GAP:
-		return {"popup": String(pending[0]), "dots": pending.slice(1)}
-	return {"popup": "", "dots": pending.duplicate()}
+		for f in pending:
+			if String(f) in POPUP_FEATS:
+				dots.erase(f)
+				return {"popup": String(f), "dots": dots}
+	return {"popup": "", "dots": dots}

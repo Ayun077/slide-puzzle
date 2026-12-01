@@ -130,6 +130,9 @@ func _ready() -> void:
 			show_trial()
 		elif p == "daily":
 			show_daily()
+		elif p == "cabin":  # 過關畫面「回營地」（2026-12-01）
+			_mark_guide_seen("cabin")
+			show_cabin("")
 		elif p == "leaderboard":
 			show_leaderboard(LB.DAILY)
 		elif p == "leaderboard_endless":
@@ -394,6 +397,10 @@ func show_cabin(area: String = "") -> void:
 	if _cabin_area == "in" and st.owns("frame"):
 		act_specs.append([tr("牆上掛圖"), _pick_frame_picture, Color("#f6e3c0")])
 	act_specs.append([tr("相簿"), forest.show_album, Ui.PANEL])
+	if Unlocks.is_open(st, "character"):  # 2026-12-01：人物從主頁底部搬進營地
+		act_specs.append([Ui.short("人物"), func() -> void:
+			_mark_guide_seen("character")
+			forest.show_character(), Color("#e3f0d2")])
 	if PixelUi.on() and _count_area_items(_cabin_area) > 0:  # 家具自由擺放（2026-11-25）
 		act_specs.append([tr("擺放"), _start_layout, Color("#f6e3c0")])
 	for spec in act_specs:
@@ -1343,7 +1350,10 @@ func show_main() -> void:
 	col.add_theme_constant_override("separation", 18 if PixelUi.on() else 14)
 	_content.add_child(col)
 	# 主題橫幅：屋外景色跟著主題與季節，今天的訪客站在門口
-	col.add_child(forest.home_banner())
+	# 2026-12-01 主頁改版（開發者同意「玩家每次打開最想做的只有繼續玩和看看我的營地」）：
+	# 橫幅放大成營地入口（整張點下去進營地）、下面主線卡「繼續」，其他玩法縮成一排小格、底部只留 4 個圖示
+	var banner: Control = forest.home_banner(380.0)
+	col.add_child(banner)
 	var fe: Control = adventure.festival_entry()
 	if fe:
 		col.add_child(fe)
@@ -1357,47 +1367,42 @@ func show_main() -> void:
 	var cleared := Unlocks.cleared_count(SaveData.store)
 	var card := HomeStyle.col(th, "card")
 	var edge := HomeStyle.col(th, "edge")
-	col.add_child(_hero_card(n))
-	var duo := HBoxContainer.new()
-	duo.add_theme_constant_override("separation", 14)
-	if Unlocks.is_open(SaveData.store, "daily"):
-		var dc := _daily_card(card, edge)
-		_guide_dot(dc, "daily")
-		duo.add_child(dc)
 	if Unlocks.is_open(SaveData.store, "cabin"):
-		var cc := _cabin_card(card, edge)
-		if not _guide_dot(cc, "cabin") and bool(badges["cabin"]):
-			_add_badge(cc)
-		duo.add_child(cc)
-	for c: Control in duo.get_children():
-		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if duo.get_child_count() > 0:
-		col.add_child(duo)
-	# 2026-11-27 開發者：「很多按鈕都放到更多玩法去了」→ 取消「更多玩法」頁：
-	# 無限模式、森林探險拿回主頁當中卡（跟每日挑戰、小木屋排成 2×2），背包・市集、我的紀錄放進下面的小圖示列
-	var duo2 := HBoxContainer.new()
-	duo2.add_theme_constant_override("separation", 14)
+		# 營地紅點：小木屋或人物（人物搬進營地裡）有新東西
+		if not _guide_dot(banner, "cabin") and not _guide_dot(banner, "character") and bool(badges["cabin"]):
+			_add_badge(banner)
+	col.add_child(_hero_card(n))
+	# 2026-11-27 開發者：「很多按鈕都放到更多玩法去了」→ 不另開一頁；每日挑戰、無限模式、探險留在主頁，縮成一排小格
+	var modes := HBoxContainer.new()
+	modes.add_theme_constant_override("separation", 10)
+	if Unlocks.is_open(SaveData.store, "daily"):
+		var today := Dates.today_utc()
+		var rec := SaveData.store.daily_record(today)
+		var dc := _mode_chip(tr("每日挑戰　✓") if not rec.is_empty() else tr("每日挑戰"), tr(String(Daily.rule_of(today)["name"])), "calendar", show_daily, card, edge)
+		var cal: Control = dc.get_child(0).get_child(0)  # 日曆圖示寫上今天日期
+		cal.text = str(int(today.substr(8)))
+		cal.sub = tr("%d 月" % int(today.substr(5, 2)))
+		_guide_dot(dc, "daily")
+		modes.add_child(dc)
 	if Unlocks.is_open(SaveData.store, "endless"):
-		var ec := _endless_card(card, edge)
+		var ec := _mode_chip(tr("無限模式"), tr(String(AdventurePages.EndlessBoard.twist_of(adventure.endless_week())["name"])), "blocks", adventure.show_endless, card, edge)
 		_guide_dot(ec, "endless")
-		duo2.add_child(ec)
+		modes.add_child(ec)
 	if Unlocks.is_open(SaveData.store, "expedition"):
-		var xc := _expedition_card(card, edge)
+		var best := int((SaveData.store.data.get("expedition", {}) as Dictionary).get("best", 0))
+		var xc := _mode_chip(Ui.short("森林探險"), tr("第 %d 層") % best if best > 0 else tr("爬塔"), "tower", adventure.show_expedition, card, edge)
 		_guide_dot(xc, "expedition")
-		duo2.add_child(xc)
-	for c: Control in duo2.get_children():
-		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if duo2.get_child_count() > 0:
-		col.add_child(duo2)
+		modes.add_child(xc)
+	if modes.get_child_count() > 0:
+		col.add_child(modes)
 	var dock := HBoxContainer.new()
 	dock.add_theme_constant_override("separation", 8)
+	# 底部只留 4 個：人物搬進營地（小木屋動作列）、排行榜在每日挑戰與無限模式頁裡
 	var docks := [
 		["gallery", tr("圖鑑"), "book", show_gallery, bool(badges["gallery"])],
-		["character", Ui.short("人物"), "person", forest.show_character, false],
 		["store", tr("商店"), "coin", show_store, false],
 		["pass", tr("通行證"), "star", forest.show_pass, bool(badges["pass"])],
 		["bag", tr("背包"), "bag", adventure.show_bag, false],
-		["", tr("排行榜") if Release.ONLINE else tr("紀錄"), "trophy", show_leaderboard.bind(LB.DAILY), false],
 	]
 	for sp: Array in docks:
 		var feat := String(sp[0])
@@ -1730,8 +1735,8 @@ func _hero_card(n: int) -> Control:
 	for st in ["normal", "hover", "pressed"]:
 		pill.add_theme_stylebox_override(st, ps)
 	pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	pill.text = tr("開始") if next > 0 else Ui.short("地圖")
-	pill.add_theme_font_size_override("font_size", 28)
+	pill.text = (tr("開始") if cleared == 0 else tr("繼續")) if next > 0 else Ui.short("地圖")  # 2026-12-01：主頁最主要的一顆按鈕
+	pill.add_theme_font_size_override("font_size", 34)
 	pill.add_theme_color_override("font_color", Color.WHITE)
 	pill.add_theme_color_override("font_hover_color", Color.WHITE)
 	pill.add_theme_color_override("font_pressed_color", Color.WHITE)
@@ -1815,6 +1820,19 @@ func _dock_btn(title: String, icon: String, cb: Callable, bg: Color, edge: Color
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(l)
 	b.add_child(v)
+	return b
+
+
+## 主頁玩法小格（2026-12-01）：上面圖示、中間名稱、下面一行狀態（今日規則、本週玩法、最高層）
+func _mode_chip(title: String, sub: String, icon: String, cb: Callable, bg: Color, edge: Color) -> Button:
+	var b := _dock_btn(title, icon, cb, bg, edge)
+	b.custom_minimum_size = Vector2(0, 150)
+	var v: VBoxContainer = b.get_child(0)
+	(v.get_child(1) as Label).add_theme_font_size_override("font_size", 22)
+	var s := Ui.label(sub, 17, Ui.ACCENT)
+	Ui.fit_clip(s, 12)
+	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(s)
 	return b
 
 

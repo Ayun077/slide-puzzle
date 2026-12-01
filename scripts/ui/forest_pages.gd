@@ -65,8 +65,10 @@ var _visitor_leaving := false
 var _leave_anim: Callable = Callable()
 
 
-func home_banner() -> Control:
+## h：橫幅高度（2026-12-01 主頁改版放大成營地入口，訪客位置跟著等比放大）
+func home_banner(h: float = 200.0) -> Control:
 	var st = SaveData.store
+	var k := h / 200.0
 	var frame := PanelContainer.new()
 	var fs := Ui.card_style(Ui.WOOD_DARK, 22)
 	fs.set_content_margin_all(6)
@@ -79,7 +81,7 @@ func home_banner() -> Control:
 		frame.add_theme_stylebox_override("panel", pfs)
 		frame.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var box := Control.new()
-	box.custom_minimum_size = Vector2(0, 200)
+	box.custom_minimum_size = Vector2(0, h)
 	box.clip_contents = true
 	frame.add_child(box)
 	var view: Control = CabinView.new()
@@ -93,6 +95,30 @@ func home_banner() -> Control:
 	# 訪客（按了打開委託；小木屋還沒解鎖前先不出現）
 	if not load("res://scripts/core/unlocks.gd").is_open(st, "cabin"):
 		return frame
+	# 2026-12-01 開發者同意：「玩家每次打開最想做的只有繼續玩和看看我的營地」→ 整張橫幅點下去進營地（訪客另外點）
+	var camp := Button.new()
+	camp.flat = true
+	camp.set_anchors_preset(Control.PRESET_FULL_RECT)
+	camp.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	camp.pressed.connect(func() -> void:
+		m._mark_guide_seen("cabin")
+		m.show_cabin(""))
+	box.add_child(camp)
+	var tag := Ui.label(tr("我的營地 ›"), 24, PxUi.INK if pxu else Ui.TEXT)
+	var tsb: StyleBox = PxUi.box(Color("#fffaf0"), "plain") if pxu else Ui.card_style(Color("#fffaf0"), 14)
+	tsb.content_margin_left = 14
+	tsb.content_margin_right = 14
+	tsb.content_margin_top = 4
+	tsb.content_margin_bottom = 6
+	tag.add_theme_stylebox_override("normal", tsb)
+	tag.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	tag.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	tag.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	tag.offset_right = -10
+	tag.offset_bottom = -10
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag.z_index = 1  # 蓋在訪客上面（西文「Mi campamento」比較長）
+	box.add_child(tag)
 	var t := Visitors.today(st, today())
 	var vs := Visitors.state(st, today())
 	var leaving := _visitor_leaving
@@ -102,8 +128,8 @@ func home_banner() -> Control:
 	var vb := Button.new()
 	vb.flat = true
 	vb.position = Vector2(0, 0)
-	vb.size = Vector2(380, 200)
-	vb.custom_minimum_size = Vector2(380, 200)
+	vb.size = Vector2(380, 200) * k
+	vb.custom_minimum_size = Vector2(380, 200) * k
 	vb.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	vb.pressed.connect(show_visitor)
 	box.add_child(vb)
@@ -111,8 +137,8 @@ func home_banner() -> Control:
 	cv.kind = String(t["visitor"])
 	# 動物要比人物小（2026-11-23 開發者：動物比人大很怪）：人物約 80px 高，訪客約 40px
 	# 2026-11-23 動物統一放大 1.5 倍：64 → 96，腳底位置不變
-	cv.position = Vector2(220, 96)
-	cv.size = Vector2(96, 96)
+	cv.position = Vector2(220, 96) * k
+	cv.size = Vector2(96, 96) * k
 	cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(cv)
 	var bubble_text := tr("有委託！") if not bool(vs["done"]) else (tr("謝禮準備好了！") if not bool(vs["claimed"]) else tr("謝謝你！"))
@@ -135,7 +161,7 @@ func home_banner() -> Control:
 		bubble.add_theme_stylebox_override("normal", pb)
 		bubble.add_theme_color_override("font_color", PxUi.INK)
 		bubble.add_theme_font_size_override("font_size", 24)
-	bubble.position = Vector2(200, 70)
+	bubble.position = Vector2(200, 70) * k
 	bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(bubble)
 	if not leaving and ((bool(vs["done"]) and not bool(vs["claimed"])) or Visitors.can_deliver(st, today())):
@@ -888,7 +914,7 @@ func show_character() -> void:
 	_try = {}
 	m._clear()
 	m._content.add_theme_constant_override("separation", 12)
-	m._header(tr("人物"), m.show_main)
+	m._header(tr("人物"), m.show_cabin.bind(""))  # 2026-12-01：人物從營地進來，返回營地
 	var frame := PanelContainer.new()
 	var fs := Ui.card_style(Ui.WOOD_DARK, 22)
 	fs.set_content_margin_all(6)

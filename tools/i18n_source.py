@@ -1743,6 +1743,8 @@ T = {
     "出發去露營！": ("Off to camp!", "キャンプに出発！", "¡A acampar!"),
     "你背著帳篷，來到山腳下的營地。\n營地旁有一間空蕩蕩的小木屋，就當作這趟旅程的基地吧。": ("You hike to a campsite at the foot of the mountain, tent on your back.\nThere's an empty little cabin next to it. It'll be your base for the trip.", "テントを背負って、山のふもとのキャンプ場にやってきました。\nそばにはからっぽの小さな小屋。ここを旅の拠点にしよう。", "Llegas con la tienda a la espalda a un campamento al pie de la montaña.\nAl lado hay una cabaña vacía: será tu base durante el viaje."),
     "營地四周散落著神奇的木頭方塊。\n把它們一塊塊拆開，就會拼出藏在裡面的像素畫，還能換到金幣和露營用品。\n拆完一區，就沿著地圖往下一個營地出發！": ("Magic wooden blocks are scattered around the camp.\nTake them apart one by one to reveal the pixel picture inside, and earn coins and camping gear.\nClear an area, then follow the map to the next camp!", "キャンプ場のまわりには不思議な木のブロックが散らばっています。\nひとつずつ外すと中にかくれたドット絵があらわれ、コインやキャンプ道具ももらえます。\nエリアをクリアしたら、地図をたどって次のキャンプ場へ出発！", "Alrededor del campamento hay bloques de madera mágicos.\nDesármalos uno a uno para descubrir el dibujo pixelado que esconden y gana monedas y equipo de acampada.\n¡Completa una zona y sigue el mapa hasta el siguiente campamento!"),
+    "我的營地 ›": ("My camp ›", "マイキャンプ ›", "Mi campamento ›"),
+    "回營地": ("Back to camp", "キャンプへ", "Al campamento"),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}
