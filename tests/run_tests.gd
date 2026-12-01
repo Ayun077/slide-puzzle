@@ -2428,7 +2428,7 @@ func _test_ux_1126() -> void:
 	oj.erase("unlocked")
 	var old2 := SaveStore.new()
 	old2.from_json(JSON.stringify(oj))
-	check(UL.is_open(old2, "pass") and UL.is_open(old2, "bag") and UL.is_open(old2, "market") and UL.is_open(old2, "expedition"), "舊存檔過 5 關：原本開過的通行證、背包、市集、探險照樣開著")
+	check(not UL.is_open(old2, "pass") and UL.is_open(old2, "bag") and UL.is_open(old2, "market") and UL.is_open(old2, "expedition"), "舊存檔過 5 關：原本開過的背包、市集、探險照樣開著（通行證先藏起來）")
 	check(not "pass" in UL.newly_unlocked(9, 10, old2), "舊存檔早就開過的功能，過關時不再顯示「新解鎖」")
 	var new2 := SaveStore.new()
 	new2.from_json(old.to_json())
@@ -2444,11 +2444,15 @@ func _test_ux_1126() -> void:
 	for lv in range(1, UL.need("pass") + 1):
 		s2.mark_cleared("a", lv, 3)
 	var b1 := BG.home(s2, d)
-	check(bool(b1["pass"]) and bool(b1["cabin"]), "解鎖後通行證可領、有新唱片皆顯示紅點")
+	check(not bool(b1["pass"]) and bool(b1["cabin"]), "通行證先藏起來不亮紅點、有新唱片時營地亮紅點（2026-12-01 精簡表）")
 	PR.shop(s2)["records_new"] = []
 	check(not BG.cabin_ready(s2, d), "只有池塘還能釣魚、沒有新唱片時，小木屋不亮紅點")
 	SP.claim(s2, d, "free", 0)
 	check(not BG.pass_claimable(s2, d), "領完通行證獎勵後紅點消失")
+	check(not UL.is_open(s2, "pass") and UL.next_locked(s2).find("pass") < 0, "通行證不開也不提示解鎖（先藏起來）")
+	var mm := FileAccess.get_file_as_string("res://scripts/ui/main_menu.gd")
+	var home := mm.substr(mm.find("func show_main"), mm.find("func _show_welcome_gift") - mm.find("func show_main"))
+	check(not ("adventure.show_endless" in home) and not ("adventure.show_expedition" in home) and "show_challenges" in home, "主頁只有一個「冒險」入口（無限＋探險收在裡面）")
 
 
 ## 2026-11-26：網頁版沒有系統字型備援，字型子集缺字就會顯示成空白框（歡迎視窗「先逛逛主頁」的「逛」）。

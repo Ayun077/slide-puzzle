@@ -60,7 +60,7 @@ func show_expedition() -> void:
 	var ex: Dictionary = Exp.state(st)
 	m._clear()
 	m._content.add_theme_constant_override("separation", 12)
-	m._header(tr("森林探險"), m.show_main)  # 2026-11-27：入口拿回主頁
+	m._header(tr("森林探險"), m.show_challenges)  # 2026-12-01：入口收進「冒險」
 	var week := Exp.week_of(today())
 	var best := int(ex.get("best", 0)) if String(ex.get("week", "")) == week else 0
 	var run: Dictionary = ex.get("run", {})
@@ -188,7 +188,7 @@ func show_endless() -> void:
 	_close()
 	m._clear()
 	m._content.add_theme_constant_override("separation", 16)
-	m._header(tr("無限模式"), m.show_main)  # 2026-11-27：入口拿回主頁
+	m._header(tr("無限模式"), m.show_challenges)  # 2026-12-01：入口收進「冒險」
 	var e: Dictionary = SaveData.store.data["endless"]
 	m._content.add_child(Ui.label(tr("本週最佳 %s 分") % Scoring.comma(_endless_week_best()), 34, Ui.ACCENT))
 	m._content.add_child(Ui.label(tr("歷史最佳 %s 分・玩了 %d 局") % [Scoring.comma(int(e.get("best", 0))), int(e.get("games", 0))], 24, Ui.DIM))
@@ -502,7 +502,8 @@ func show_festival() -> void:
 	var st := Festivals.state(SaveData.store, f)
 	SaveData.save_data()
 	m._content.add_child(Ui.label(tr(String(f["name"])), 36, Color(String(f["color"])).darkened(0.2)))
-	m._content.add_child(Ui.label(tr("到 %s 為止・祭典章 %d 枚・通行證經驗加倍") % [String(f["end_date"]), int(st["tokens"])], 22, Ui.DIM))
+	var fest_sub := tr("到 %s 為止・祭典章 %d 枚・通行證經驗加倍") if Unlocks.is_open(SaveData.store, "pass") else tr("到 %s 為止・祭典章 %d 枚")
+	m._content.add_child(Ui.label(fest_sub % [String(f["end_date"]), int(st["tokens"])], 22, Ui.DIM))
 	var v := _scroll_list()
 	var lvs := Festivals.levels(f, APictures.PICTURES, LevelLib.count("a"))
 	for k in lvs.size():

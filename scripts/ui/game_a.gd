@@ -1858,7 +1858,7 @@ var _report := {}
 ## 過關後的委託／通行證訊息
 func _report_text() -> String:
 	var out := ""
-	if int(_report.get("xp", 0)) > 0:
+	if int(_report.get("xp", 0)) > 0 and Unlocks.is_open(SaveData.store, "pass"):  # 通行證先藏起來時不提（2026-12-01 精簡表）
 		out += "\n" + tr("通行證經驗 +%d") % int(_report["xp"])
 	return out
 

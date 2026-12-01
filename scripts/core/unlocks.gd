@@ -21,6 +21,11 @@ const REQ: Dictionary = {
 	"expedition": 18,
 }
 
+## 2026-12-01 開發者同意精簡表：先藏起來的功能（程式和存檔都留著，所有入口都不顯示、不提示解鎖）
+## 通行證：付費線要等內購開了才有意義，現在只是一個看得到拿不到的入口
+const HIDDEN := ["pass"]
+
+
 ## 營火之夜（只在晚上出現的主頁小按鈕）：2026-11-28 開發者「營火之夜等解鎖後再出現」→ 主線過 NIGHT_REQ 關才顯示。
 ## 不放進 REQ：它沒有固定入口（白天不在主頁），不跳說明卡、不亮紅點
 const NIGHT_REQ := 12
@@ -34,7 +39,7 @@ const LEGACY_REQ: Dictionary = {
 
 const NAMES: Dictionary = {
 	"cabin": "小木屋",
-	"gallery": "圖鑑",
+	"gallery": "收藏",
 	"pass": "通行證",
 	"character": "人物",
 	"store": "商店",
@@ -55,6 +60,8 @@ static func need(feature: String) -> int:
 
 
 static func is_open(store, feature: String) -> bool:
+	if feature in HIDDEN:
+		return false
 	if not REQ.has(feature):
 		return true
 	if feature in (store.data.get("unlocked", []) as Array):
@@ -75,7 +82,7 @@ static func legacy_open(cleared: int) -> Array:
 static func next_locked(store) -> Array:
 	var best := []
 	for k in REQ:
-		if is_open(store, String(k)):
+		if k in HIDDEN or is_open(store, String(k)):
 			continue
 		if best.is_empty() or int(REQ[k]) < int(best[1]):
 			best = [String(k), int(REQ[k])]
@@ -88,6 +95,8 @@ static func newly_unlocked(prev_cleared: int, now_cleared: int, store = null) ->
 	var had: Array = store.data.get("unlocked", []) if store != null else []
 	for k in REQ:
 		var req := int(REQ[k])
+		if k in HIDDEN:
+			continue
 		if prev_cleared < req and now_cleared >= req and not k in had:
 			out.append(String(k))
 	return out

@@ -291,7 +291,10 @@ func show_visitor() -> void:
 	var body := tr("「你知道嗎？」") + tr(Visitors.fact_text(int(t["fact"]))) + "\n\n" + tr("「可以幫我一個忙嗎？」") + "\n" + task_text(t)
 	if not bool(vs["done"]):
 		body += "\n" + tr("你有 %d / %d") % [mini(_task_have(t), int(t["need"])), int(t["need"])]
-	body += "\n" + tr("謝禮：%d 金幣＋一封信＋通行證經驗 %d") % [Visitors.reward_gold(t), SeasonPass.XP_VISITOR]
+	if load("res://scripts/core/unlocks.gd").is_open(SaveData.store, "pass"):
+		body += "\n" + tr("謝禮：%d 金幣＋一封信＋通行證經驗 %d") % [Visitors.reward_gold(t), SeasonPass.XP_VISITOR]
+	else:  # 通行證先藏起來（2026-12-01 精簡表）
+		body += "\n" + tr("謝禮：%d 金幣＋一封信") % Visitors.reward_gold(t)
 	var btns := []
 	if bool(vs["done"]) and not bool(vs["claimed"]):
 		btns.append([tr("收下謝禮"), _claim_visitor, Ui.ACCENT])

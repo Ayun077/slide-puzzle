@@ -1473,22 +1473,19 @@ func show_main() -> void:
 		cal.sub = tr("%d 月" % int(today.substr(5, 2)))
 		_guide_dot(dc, "daily")
 		modes.add_child(dc)
-	if Unlocks.is_open(SaveData.store, "endless"):
-		var ec := _mode_chip(tr("無限模式"), tr(String(AdventurePages.EndlessBoard.twist_of(adventure.endless_week())["name"])), "blocks", adventure.show_endless, card, edge)
-		_guide_dot(ec, "endless")
-		modes.add_child(ec)
-	if Unlocks.is_open(SaveData.store, "expedition"):
-		var best := int((SaveData.store.data.get("expedition", {}) as Dictionary).get("best", 0))
-		var xc := _mode_chip(Ui.short("森林探險"), tr("第 %d 層") % best if best > 0 else tr("爬塔"), "tower", adventure.show_expedition, card, edge)
-		_guide_dot(xc, "expedition")
-		modes.add_child(xc)
+	# 2026-12-01 精簡表：無限模式、森林探險收成一個「冒險」入口（兩個都是主線以外再多玩一點，玩家分不出差別）
+	if Unlocks.is_open(SaveData.store, "endless") or Unlocks.is_open(SaveData.store, "expedition"):
+		var cc := _mode_chip(tr("冒險"), tr("無限・探險"), "tower", show_challenges, card, edge)
+		if not _guide_dot(cc, "endless"):
+			_guide_dot(cc, "expedition")
+		modes.add_child(cc)
 	if modes.get_child_count() > 0:
 		col.add_child(modes)
 	var dock := HBoxContainer.new()
 	dock.add_theme_constant_override("separation", 8)
 	# 底部只留 4 個：人物搬進營地（小木屋動作列）、排行榜在每日挑戰與無限模式頁裡
 	var docks := [
-		["gallery", tr("圖鑑"), "book", show_gallery, bool(badges["gallery"])],
+		["gallery", tr("收藏"), "book", show_gallery, bool(badges["gallery"])],  # 2026-12-01 精簡表：圖鑑＋貼紙簿＝收藏
 		["store", tr("商店"), "coin", show_store, false],
 		["pass", tr("通行證"), "star", forest.show_pass, bool(badges["pass"])],
 		["bag", tr("背包"), "bag", adventure.show_bag, false],
@@ -1926,24 +1923,29 @@ func _mode_chip(title: String, sub: String, icon: String, cb: Callable, bg: Colo
 
 
 ## 更多玩法（2026-11-26）：無限模式、森林探險、背包・市集、我的紀錄收在這一頁，主頁不再全部攤開
-func show_modes() -> void:
+## 「冒險」頁（2026-12-01 精簡表）：無限模式＋森林探險，主頁只留一個入口（叫「冒險」不叫「挑戰」，免得跟每日挑戰分不清）
+func show_challenges() -> void:
 	_clear()
 	_content.add_theme_constant_override("separation", 16)
-	_header(tr("更多玩法"), show_main)
+	_header(tr("冒險"), show_main)
 	var th := String(Products.shop(SaveData.store)["theme"])
 	var card := HomeStyle.col(th, "card")
 	var edge := HomeStyle.col(th, "edge")
-	_content.add_child(_lock_card(_endless_card(card, edge), "endless"))
+	var ec := _lock_card(_endless_card(card, edge), "endless")
+	_guide_dot(ec, "endless")
+	_content.add_child(ec)
+	var best := int((SaveData.store.data.get("expedition", {}) as Dictionary).get("best", 0))
 	var specs := [
-		["expedition", tr("森林探險"), tr("爬塔"), "tower", adventure.show_expedition],
-		["bag", tr("背包"), tr("稀有物品"), "bag", adventure.show_bag],
-		["market", tr("市集"), tr("買賣"), "coin", adventure.show_market],
-		["", tr("排行榜") if Release.ONLINE else tr("我的紀錄"), "", "trophy", show_leaderboard.bind(LB.DAILY)],
+		["expedition", tr("森林探險"), tr("最高第 %d 層") % best if best > 0 else tr("爬塔"), "tower", adventure.show_expedition],
+		["", tr("排行榜") if Release.ONLINE else tr("我的紀錄"), "", "trophy", show_leaderboard.bind(LB.ENDLESS)],
 	]
 	for sp: Array in specs:
 		var feat := String(sp[0])
 		var sub := String(sp[2]) if (feat == "" or Unlocks.is_open(SaveData.store, feat)) else (tr("第 %d 關解鎖") % Unlocks.need(feat))
-		_content.add_child(_lock_card(_wide_entry(sp[1], sub, sp[3], card, sp[4], edge), feat))
+		var w := _lock_card(_wide_entry(sp[1], sub, sp[3], card, sp[4], edge), feat)
+		if feat != "":
+			_guide_dot(w, feat)
+		_content.add_child(w)
 
 
 func _lock_card(ctrl: Button, feature: String) -> Button:
@@ -2604,7 +2606,7 @@ func show_gallery() -> void:
 	var back := Ui.button(tr("‹ 返回"), Vector2(150, 76))
 	back.pressed.connect(show_main)
 	top.add_child(back)
-	var t := Ui.label(tr("圖鑑"), 34)
+	var t := Ui.label(tr("收藏"), 34)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(t)
 	_content.add_child(top)
