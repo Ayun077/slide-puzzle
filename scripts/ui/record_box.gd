@@ -149,7 +149,12 @@ static func toggle_preview(id: String) -> void:
 static func watch_preview(b: Button, id: String, play_text: String = "試聽", stop_text: String = "停止") -> void:
 	var upd := func() -> void:
 		if is_instance_valid(b):
-			b.text = TranslationServer.translate(stop_text) if Sfx.preview_rec == id else TranslationServer.translate(play_text)
+			var t := play_text
+			if Sfx.preview_rec == id:
+				t = "下載中…" if Sfx.preview_loading else stop_text
+			elif Sfx.preview_failed == id:
+				t = "下載失敗"
+			b.text = TranslationServer.translate(t)
 	Sfx.preview_changed.connect(upd)
 	b.tree_exiting.connect(func():  # 離開頁面就停止試聽
 		if Sfx.preview_changed.is_connected(upd):

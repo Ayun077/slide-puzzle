@@ -1711,6 +1711,8 @@ T = {
     "拿到新唱片！": ("New record!", "新しいレコード！", "¡Disco nuevo!"),
     "打開音樂盒": ("Open music box", "オルゴールを開く", "Abrir caja de música"),
     "停止": ("Stop", "停止", "Parar"),
+    "下載中…": ("Loading…", "読み込み中…", "Cargando…"),
+    "下載失敗": ("Failed", "失敗", "Error"),
     "■ 停止": ("■ Stop", "■ 停止", "■ Parar"),
     "音樂盒#短": ("Music", "音楽", "Música"),
     "「%s」\n放進音樂盒，主頁和小木屋的背景音樂就會換成這首。還沒拿到的唱片也能先試聽整首。": ("\"%s\"\nPut it in the music box and the home screen and cabin will play this song. You can also preview records you don't have yet.", "「%s」\nオルゴールにセットすると、ホームと小屋のBGMがこの曲になるよ。まだ持っていないレコードも1曲まるごと試聴できるよ。", "«%s»\nPonlo en la caja de música y el inicio y la cabaña sonarán con esta canción. También puedes escuchar enteros los discos que aún no tienes."),

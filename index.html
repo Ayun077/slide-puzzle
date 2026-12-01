@@ -265,6 +265,23 @@
       .feature-art { min-height: 220px; border-right: none; border-bottom: 2px solid var(--ink); }
       .grid { grid-template-columns: 1fr; }
     }
+
+    /* 2026-12-01 開發者：「點擊還是跳到新頁面」→ 遊戲直接在大廳裡開（全螢幕一層），返回就關掉這層 */
+    .game-layer { position: fixed; inset: 0; z-index: 1000; display: none; flex-direction: column; background: #111; }
+    .game-layer.on { display: flex; }
+    .game-layer .bar {
+      flex: none; height: 42px; display: flex; align-items: center; gap: 12px;
+      padding: 0 12px; padding-top: env(safe-area-inset-top);
+      background: var(--ink); color: var(--paper); font-size: 15px;
+    }
+    .game-layer .bar button {
+      font: inherit; font-weight: 700; color: var(--paper); cursor: pointer;
+      border: 0; border-radius: 6px; padding: 5px 12px; background: rgba(255, 255, 255, .14);
+    }
+    .game-layer .bar button:hover { background: rgba(255, 255, 255, .26); }
+    .game-layer .bar .gname { opacity: .85; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .game-layer iframe { flex: 1; width: 100%; border: 0; display: block; background: #111; }
+    body.playing { overflow: hidden; }
   </style>
 </head>
 <body>
@@ -342,7 +359,7 @@
             <span data-i18n="g3_s2">手繪森林美術</span>
           </div>
           <div class="actions">
-            <a class="play-btn forest" href="./prototypes/block-camp-play/index.html" data-i18n="play">立即開玩 →</a>
+            <a class="play-btn forest" href="./prototypes/block-camp-play/index.html" data-game="https://ayun077.github.io/blockforest/" data-i18n="play">立即開玩 →</a>
           </div>
         </div>
       </article>
@@ -352,6 +369,13 @@
       <span data-i18n="ft_l">收錄三款最新版本｜HTML5 &amp; Godot Web</span>
       <span data-i18n="ft_r">本機預覽：python -m http.server 8080</span>
     </footer>
+  </div>
+
+  <div class="game-layer" id="gameLayer" role="dialog" aria-modal="true">
+    <div class="bar">
+      <button type="button" id="gameBack" data-i18n="back">‹ 返回大廳</button>
+      <span class="gname" id="gameName"></span>
+    </div>
   </div>
 
   <script>
@@ -374,6 +398,7 @@
         g3_note: '在作品集裡直接玩，永遠是最新版，進度和遊戲網站共用。',
         g3_s1: 'Godot Web 最新版', g3_s2: '手繪森林美術',
         play: '立即開玩 →',
+        back: '‹ 返回大廳',
         ft_l: '收錄三款最新版本｜HTML5 & Godot Web',
         ft_r: '本機預覽：python -m http.server 8080'
       },
@@ -395,6 +420,7 @@
         g3_note: 'Play right here in the portfolio — always the latest build, with progress shared with the game site.',
         g3_s1: 'Latest Godot Web', g3_s2: 'Hand-Crafted Forest Art',
         play: 'Play Now →',
+        back: '‹ Lobby',
         ft_l: 'Latest Builds Included | HTML5 & Godot Web',
         ft_r: 'Local preview: python -m http.server 8080'
       },
@@ -416,6 +442,7 @@
         g3_note: 'ポートフォリオ内でそのまま遊べます。常に最新版で、セーブはゲームサイトと共通です。',
         g3_s1: '最新 Godot Web版', g3_s2: '手描き風フォレスト美術',
         play: '今すぐ遊ぶ →',
+        back: '‹ ロビーへ',
         ft_l: '最新3タイトル収録｜HTML5 & Godot Web',
         ft_r: 'ローカル確認：python -m http.server 8080'
       }
@@ -431,6 +458,48 @@
       document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
     };
     document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+
+    // 遊戲在大廳裡開：按「立即開玩」不換頁，蓋一層全螢幕 iframe；返回（按鈕、Esc、瀏覽器上一頁）就關掉
+    const layer = document.getElementById('gameLayer');
+    const lobbyUrl = new URL('./', location.href).href;
+    let frame = null;
+    const closeGame = fromHistory => {
+      if (!layer.classList.contains('on')) return;
+      layer.classList.remove('on');
+      document.body.classList.remove('playing');
+      if (frame) { frame.remove(); frame = null; }  // 拿掉 iframe 才會停掉遊戲的聲音
+      if (!fromHistory && history.state && history.state.game) history.back();
+    };
+    const openGame = (src, name) => {
+      frame = document.createElement('iframe');
+      frame.src = src;
+      frame.title = name;
+      frame.allow = 'autoplay; fullscreen; web-share; clipboard-write; gamepad';
+      frame.allowFullscreen = true;
+      frame.addEventListener('load', () => {
+        // 遊戲裡自己的「回大廳」連結會在框裡載入大廳 → 直接關掉這層
+        try {
+          const u = frame.contentWindow.location.href.split('#')[0].split('?')[0];
+          if (u === lobbyUrl || u === lobbyUrl + 'index.html') { closeGame(false); return; }
+        } catch (e) { /* 別的網域的遊戲讀不到網址，沒關係 */ }
+        frame.focus();
+      });
+      layer.appendChild(frame);
+      document.getElementById('gameName').textContent = name;
+      layer.classList.add('on');
+      document.body.classList.add('playing');
+      history.pushState({ game: src }, '');
+    };
+    document.querySelectorAll('.play-btn').forEach(a => a.addEventListener('click', e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;  // 想開新分頁就照舊
+      e.preventDefault();
+      const card = a.closest('article');
+      const nm = card && card.querySelector('[data-i18n$="_name"]');
+      openGame(a.dataset.game || a.href, nm ? nm.textContent : '');
+    }));
+    document.getElementById('gameBack').addEventListener('click', () => closeGame(false));
+    addEventListener('keydown', e => { if (e.key === 'Escape') closeGame(false); });
+    addEventListener('popstate', () => closeGame(true));
   </script>
 </body>
 </html>

@@ -307,15 +307,18 @@ func _next_fetch() -> void:
 		if _resolve_music(path) != "":
 			_fetch_queue.pop_front()
 			continue
-		if _http == null:
-			_http = HTTPRequest.new()
-			add_child(_http)
-			_http.request_completed.connect(_on_music_fetched)
+		# 每首用一個新的 HTTPRequest（舊的丟掉），不讓上一首下載的狀態留到下一首（2026-12-01 試聽修正）
+		if is_instance_valid(_http):
+			_http.queue_free()
+		_http = HTTPRequest.new()
+		add_child(_http)
+		_http.request_completed.connect(_on_music_fetched)
 		var base = JavaScriptBridge.eval("new URL('music/', document.baseURI).href", true)
 		if _http.request(String(base) + path.get_file()) == OK:
 			_fetch_busy = true
 		else:
 			_fetch_queue.pop_front()
+			_preview_fail(path)
 
 
 func _on_music_fetched(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
@@ -337,9 +340,22 @@ func _on_music_fetched(result: int, code: int, _headers: PackedStringArray, body
 				_preview_wait = {}
 				if int(pw["my"]) == _preview_id:  # 等的期間沒有又按別的
 					preview_record(String(pw["id"]), float(pw["secs"]))
+		else:
+			_preview_fail(path)
 	else:
 		print("[Music] 下載失敗：", path, " ", result, " ", code)
+		_preview_fail(path)
 	_next_fetch()
+
+
+## 等著試聽的唱片下載失敗：停掉試聽、按鈕顯示「下載失敗」（再按一次會重新下載）
+func _preview_fail(path: String) -> void:
+	if String(_preview_wait.get("path", "")) != path:
+		return
+	var failed := String(_preview_wait["id"])
+	stop_preview()
+	preview_failed = failed
+	preview_changed.emit()
 
 
 ## 讀原始音樂檔（.mp3.bin / .ogg.bin），設成循環播放
@@ -495,12 +511,19 @@ var _preview_id := 0
 var _preview_wait := {}  # 網頁版：等下載好再試聽的唱片 {path, id, secs, my}
 ## 正在試聽的唱片 id（"" = 沒有）；變了就發 preview_changed，音樂盒、商店的「試聽／停止」按鈕跟著換字
 var preview_rec := ""
+## 網頁版：試聽的唱片還在下載（按鈕顯示「下載中…」）；下載失敗的唱片 id（按鈕顯示「下載失敗」，再按一次重試）
+## 2026-12-01 開發者：「試聽完全沒有用」— 原本下載時舊音樂照播、失敗也沒提示，按了像沒反應
+var preview_loading := false
+var preview_failed := ""
 signal preview_changed
 
 
-func _set_preview(id: String) -> void:
-	if preview_rec != id:
+func _set_preview(id: String, loading: bool = false) -> void:
+	if preview_rec != id or preview_loading != loading:
 		preview_rec = id
+		preview_loading = loading
+		if id != "":
+			preview_failed = ""
 		preview_changed.emit()
 
 
@@ -529,9 +552,21 @@ func preview_record(id: String, secs: float = 0.0) -> void:
 			if my == _preview_id:
 				stop_preview())
 	if file != "":
-		start.call(_file_stream(file))
+		var fs := _file_stream(file)
+		if fs == null and file.begins_with("user://"):  # 下載快取的檔案壞了：刪掉重新下載
+			DirAccess.remove_absolute(file)
+			preview_record(id, secs)
+			return
+		if fs == null:
+			stop_preview()
+			return
+		start.call(fs)
 	elif OS.has_feature("web"):
 		# 網頁版：先下載，下載好才開始試聽（原本會先播合成小曲，聽起來像電子樂）
+		# 下載中先把原本的音樂停掉，按鈕顯示「下載中…」，一按就知道有反應
+		_set_preview(id, true)
+		_music.stop()
+		_music.set_meta("track", "")
 		_preview_wait = {"path": Records.download_path(id), "id": id, "secs": secs, "my": my}
 		_want_download(Records.download_path(id), true)
 	else:

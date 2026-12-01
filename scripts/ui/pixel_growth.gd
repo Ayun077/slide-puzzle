@@ -345,11 +345,13 @@ static func paint(img: Image, items: Array, snowy: bool = false) -> void:
 	var w := img.get_width()
 	var h := img.get_height()
 	for it: Dictionary in items:
-		var p: Vector2 = it["pos"]
-		put(img, String(it["kind"]), int(p.x * w), int(p.y * h), snowy)
+		var f := foot(it, w, h)
+		put(img, String(it["kind"]), f.x, f.y, snowy)
 
 
 ## 剛長出來的東西：腳底的位置（畫面像素格子），給 CabinView 畫閃光
 static func foot(it: Dictionary, gw: int, gh: int) -> Vector2i:
+	if int(it.get("slot", -1)) >= 0:
+		return CampGrowth.path_foot(int(it["slot"]), gw, gh)
 	var p: Vector2 = it["pos"]
 	return Vector2i(int(p.x * gw), int(p.y * gh))

@@ -121,7 +121,7 @@ func home_banner(h: float = 200.0) -> Control:
 	tag.offset_right = -10
 	tag.offset_bottom = -10
 	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tag.z_index = 1  # 蓋在訪客上面（西文「Mi campamento」比較長）
+	# 不用 z_index：z_index 會蓋到所有彈出視窗上面（2026-12-01 開發者：「我的營地會蓋在所有頁面上方」）；改成排在訪客後面加進去
 	box.add_child(tag)
 	var t := Visitors.today(st, today())
 	var vs := Visitors.state(st, today())
@@ -129,19 +129,22 @@ func home_banner(h: float = 200.0) -> Control:
 	_visitor_leaving = false
 	if bool(vs["claimed"]) and not leaving:
 		return frame  # 委託完成、謝禮也領了：訪客已經回家，明天會有新的訪客
+	# 只有訪客和對話框的範圍點了開委託；其他地方點下去進營地
+	# （2026-12-01 開發者：「我的營地無法點擊」— 橫幅放大後這顆按鈕跟著 ×1.9 蓋滿整張橫幅，點哪裡都開委託）
 	var vb := Button.new()
 	vb.flat = true
-	vb.position = Vector2(0, 0)
-	vb.size = Vector2(380, 200) * k
-	vb.custom_minimum_size = Vector2(380, 200) * k
+	vb.position = Vector2(190, 62) * k
+	vb.size = Vector2(150, 136) * k
+	vb.custom_minimum_size = vb.size
 	vb.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	vb.pressed.connect(show_visitor)
 	box.add_child(vb)
+	box.move_child(tag, -1)  # 標籤畫在訪客上面（西文「Mi campamento」比較長）
 	var cv: Control = load("res://scripts/ui/critter_view.gd").new()
 	cv.kind = String(t["visitor"])
 	# 動物要比人物小（2026-11-23 開發者：動物比人大很怪）：人物約 80px 高，訪客約 40px
 	# 2026-11-23 動物統一放大 1.5 倍：64 → 96，腳底位置不變
-	cv.position = Vector2(220, 96) * k
+	cv.position = Vector2(220, 96) * k - vb.position
 	cv.size = Vector2(96, 96) * k
 	cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(cv)
@@ -165,7 +168,7 @@ func home_banner(h: float = 200.0) -> Control:
 		bubble.add_theme_stylebox_override("normal", pb)
 		bubble.add_theme_color_override("font_color", PxUi.INK)
 		bubble.add_theme_font_size_override("font_size", 24)
-	bubble.position = Vector2(200, 70) * k
+	bubble.position = Vector2(200, 70) * k - vb.position
 	bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(bubble)
 	if not leaving and ((bool(vs["done"]) and not bool(vs["claimed"])) or Visitors.can_deliver(st, today())):

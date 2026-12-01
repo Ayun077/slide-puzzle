@@ -39,10 +39,30 @@ static func is_big(level: int) -> bool:
 
 
 ## 第幾關長什麼
+## 剛開始的關卡排在小木屋門口和小路兩旁（2026-12-01 開發者：「集中長在門口和小路兩旁，排得整齊一點」）：
+## 前 PATH_SLOTS 個「不是頭目關」的關卡各佔一格：第 0～5 格沿著小木屋前面排一排（門的左右各 3 格），
+## 第 6～11 格沿著小路兩旁左右成對往下排 3 排。頭目關的大樹照樣長在空地。
+const PATH_SLOTS := 12
+
+
+## 第幾關排在門口／小路的第幾格；不是的回傳 -1
+static func path_slot(level: int) -> int:
+	if level < 1 or is_big(level):
+		return -1
+	var idx := level - 1 - (level - 1) / 10  # 跳過前面的頭目關
+	return idx if idx < PATH_SLOTS else -1
+
+
 static func kind_of(level: int) -> String:
 	var t: int = Themes.of_level(level) % SMALL.size()
 	if is_big(level):
 		return BIG[t]
+	var ps := path_slot(level)
+	if ps >= 0:
+		# 門口：柴火堆和嫩芽；小路兩旁每一排左右同一種，蒲公英和嫩芽輪流
+		# 左右對稱：門口兩邊柴火堆，再來嫩芽、蒲公英；小路兩旁蒲公英、嫩芽、蒲公英
+		return ["woodpile", "woodpile", "sprout", "sprout", "dandelion", "dandelion",
+			"dandelion", "dandelion", "sprout", "sprout", "dandelion", "dandelion"][ps]
 	var r := RandomNumberGenerator.new()
 	r.seed = level * 7919 + 101
 	var set_: Array = SMALL[t]
@@ -67,6 +87,8 @@ static func spot(level: int) -> Vector2:
 			var p := Vector2(r.randf_range(0.03, 0.97), r.randf_range(Y_MIN, Y_MAX))
 			if p.x < HOUSE_X and p.y < HOUSE_Y:
 				continue
+			if _on_path(p):
+				continue
 			var d := 9.0
 			# 只跟最近的 30 個比，後面的關卡才能慢慢填滿空隙
 			for i in range(maxi(0, _spots.size() - 30), _spots.size()):
@@ -82,13 +104,50 @@ static func spot(level: int) -> Vector2:
 
 
 ## 已過關的主線關卡 → 要畫的東西 [{level, kind, pos}]，照 y 由上往下排（前面的被後面的蓋住）
+## 小路大約的範圍（畫面寬高比例；跟 pixel_outdoor.gd 的 _house 一樣：門在左邊約 0.24，往下左邊斜 0.35、右邊斜 0.9）
+static func _on_path(p: Vector2) -> bool:
+	if p.y < 0.6:
+		return false
+	var dy := (p.y - 0.62) * 95.0
+	var l := 0.24 - (4.0 + dy * 0.35) / 165.0
+	var r := 0.24 + (4.0 + dy * 0.9) / 165.0
+	return p.x > l - 0.04 and p.x < r + 0.04
+
+
+## 門口／小路那一格的腳底位置（畫面像素格子 gw × gh，跟 pixel_outdoor.gd 的 _house 對齊）
+static func path_foot(slot: int, gw: int, gh: int) -> Vector2i:
+	var x0 := maxi(3, int(gw * 0.03)) + 2
+	var base := int(gh * 0.62)
+	var door_x := x0 + 28
+	var center := door_x + 4
+	if slot < 6:  # 小木屋前面一排（踩在雪地／草地上，不貼著牆）：偶數格在小路左邊、奇數格在右邊，越後面離小路越遠
+		var k := slot / 2
+		var dy0 := 6
+		if slot % 2 == 0:
+			return Vector2i(int(center - 4 - dy0 * 0.35) - 4 - k * 8, base + dy0)
+		return Vector2i(int(center + 4 + dy0 * 0.9) + 4 + k * 8, base + dy0)
+	var j := slot - 6
+	var row := j / 2
+	var gap := clampi((gh - 3 - (base + 15)) / 2, 7, 10)
+	var y := mini(base + 15 + row * gap, gh - 2)
+	var dy := float(y - base)
+	if j % 2 == 0:
+		return Vector2i(int(center - 4 - dy * 0.35) - 5, y)
+	return Vector2i(int(center + 4 + dy * 0.9) + 5, y)
+
+
 static func list(cleared: Array) -> Array:
 	var out := []
 	for lv in cleared:
 		var n := int(lv)
 		if n < 1:
 			continue
-		out.append({"level": n, "kind": kind_of(n), "pos": spot(n)})
+		var ps := path_slot(n)
+		var pos := spot(n)
+		if ps >= 0:  # 排序用的大約位置（實際位置畫的時候依畫面大小算）
+			var f := path_foot(ps, 165, 95)
+			pos = Vector2(f.x / 165.0, f.y / 95.0)
+		out.append({"level": n, "kind": kind_of(n), "pos": pos, "slot": ps})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["pos"] as Vector2).y < (b["pos"] as Vector2).y)
 	return out
 
