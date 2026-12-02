@@ -431,6 +431,11 @@ const WEEK_NEWS = L([
 
 // ---------- 主線進度：防禦準備金 & 職等晉升 ----------
 const RESERVE_GOAL = 24;
+function weekQuota(w = state ? state.week : 1) {
+  if (w <= 1) return 8;
+  if (w === 2) return RESERVE_GOAL;
+  return RESERVE_GOAL + (w - 2) * 10;
+}
 const RANKS = L([
   { min: 0, title: '實習生', bonusTxt: '' },
   { min: 5, title: '正式專員', bonusTxt: '免費藍章 +1' },
@@ -954,16 +959,37 @@ function breakCombo() {
 }
 
 // ---------- 主線進度條：防禦準備金 & 職等晉升 ----------
-function renderRank(promoted = false) {
+function renderRank(promoted = false, delta = 0) {
   const r = state.reserve || 0;
-  const pct = Math.min(100, (r / RESERVE_GOAL) * 100);
+  const quota = weekQuota();
+  const pct = Math.min(100, (r / quota) * 100);
   const rank = RANKS[state.rankIdx] || RANKS[0];
-  $('rankFill').style.width = `${pct}%`;
-  $('v-r').textContent = r;
+  if ($('rankFill')) $('rankFill').style.width = `${pct}%`;
+  if ($('v-r')) $('v-r').textContent = r;
+  if ($('v-rq')) $('v-rq').textContent = quota;
+  if ($('quotaLabel')) {
+    $('quotaLabel').textContent = state.endless ? T('本週軍費') : (state.week === 1 ? T('週五軍費') : T('決戰軍費'));
+  }
   const badge = $('rankBadge');
-  badge.textContent = rank.title;
-  badge.className = `rank-badge${r >= RESERVE_GOAL ? ' maxed' : ''}${promoted ? ' promoted' : ''}`;
-  $('rankBar').classList.toggle('maxed', r >= RESERVE_GOAL);
+  if (badge) {
+    badge.textContent = rank.title;
+    badge.className = `rank-badge${r >= quota ? ' maxed' : ''}${promoted ? ' promoted' : ''}`;
+  }
+  if ($('rankBar')) $('rankBar').classList.toggle('maxed', r >= quota);
+  if ($('castlePin')) $('castlePin').classList.toggle('ready', r >= quota);
+  const heroPin = $('heroPin');
+  if (heroPin && state.m) {
+    const tPct = Math.min(84, Math.max(4, (state.m.t / 10) * 84));
+    heroPin.style.left = `${tPct}%`;
+    heroPin.classList.toggle('danger', state.m.t >= 6);
+  }
+  if (delta > 0 && $('reservePop')) {
+    const pop = $('reservePop');
+    pop.textContent = `+${delta}G`;
+    pop.classList.remove('hidden', 'show');
+    void pop.offsetWidth;
+    pop.classList.add('show');
+  }
   if (desk3d()) desk3d().setNameplate(rank.title);
 }
 function addReserve(amount) {
@@ -993,7 +1019,7 @@ function addReserve(amount) {
     addScore(400);
     showToast(T('職等晉升'), T('晉升為「{0}」！', rk.title), extraBonus);
   }
-  renderRank(promoted);
+  renderRank(promoted, amount);
 }
 
 // ---------- 本局委託即時領獎 ----------
@@ -1267,7 +1293,7 @@ function startWeek() {
   const fc = forecastClauses();
   const fcHtml = (state.week > 1 && fc.length) ? `<p><b>${T('本週理賠風向：')}</b>${fc.join('、')}</p>` : '';
   $('weekBody').innerHTML = `<p>${n.lede}</p>${state.lastWeekNote}<p class="np-lead">${n.body}</p>${phaseHtml}${fcHtml}
-    <div class="np-box directive"><b>${T('魔王指令')}</b>　${state.directive.text}${T('（達成：預算 +{0}・準備金 +3）', bonus)}</div>`;
+    <div class="np-box directive"><b>${T('本週五繳款檢定')}</b>　${T('週五打烊前湊齊防禦軍費 {0}G（未達標直接開除；達標獎金 +2G）', weekQuota())}</div>`;
 
   setupWeekClauseOffer();
   renderClausePicker();
@@ -1543,7 +1569,24 @@ function judgeDirective() {
 }
 
 function endWeek() {
-  let note = judgeDirective();
+  const quota = weekQuota();
+  if (state.reserve < quota) {
+    state.over = true;
+    state.loseKind = 'fired_quota';
+    ending('fired_quota', T('第 {0} 週週五軍費不足（{1}/{2}G）。', state.week, state.reserve, quota));
+    return;
+  }
+  changeMeters({ g: 2 });
+  SFX.goal();
+  let note = `<p class="good">${T('★ 第 {0} 週軍費檢定過關（{1}/{2}G）！城牆加固完成，獎金：預算 +2', state.week, state.reserve, quota)}</p>`;
+  if (hasRelic('slimeCrown') && state.m.c >= 7 && !checkLose()) {
+    changeMeters({ g: 1 });
+    note += `<p class="good">${T('【史萊姆王冠】保戶滿 7 位皇室分紅：預算 +1')}</p>`;
+  }
+  if (hasRelic('ledger') && state.m.g >= 5 && state.m.g <= 8 && !checkLose()) {
+    changeMeters({ g: 1 });
+    note += `<p class="good">${T('【會計骷髏的帳本】帳目平衡獎金：預算 +1')}</p>`;
+  }
   if (checkLose()) { ending(state.loseKind, T('撐到第 {0} 週{1}。', state.week, DAY_NAMES[Math.min(state.day, 4)])); return; }
   if (state.week < WEEKS || state.endless) {
     const baseUp = state.week >= 6 ? 4 : 3;
@@ -2041,7 +2084,12 @@ function choose(side, stampPt = null) {
     const dayName = DAY_NAMES[state.day];
     const slimeNote = (hasRelic('slimePot') && state.m.c >= 8) ? T('（含盆栽+1）') : '';
     const marchNote = state.week >= 2 ? T('｜勇者逼近 +1') : '';
-    after += `<span class="night"><b>${T('【{0}打烊收租】', dayName)}</b>${T('保費 +{0}{1}（準備金 +{0}）｜成本 −{2}｜預算 {3}{4}', inc, slimeNote, cost, net >= 0 ? `+${net}` : `−${-net}`, marchNote)}</span>`;
+    const quota = weekQuota();
+    const daysToFri = Math.max(0, 4 - state.day);
+    const quotaNote = state.reserve >= quota
+      ? T('｜★ 本週軍費已達標（{0}/{1}G）！', state.reserve, quota)
+      : T('｜距週五軍費 {0}G 還差 {1}G（剩 {2} 天）', quota, quota - state.reserve, daysToFri);
+    after += `<span class="night"><b>${T('【{0}打烊收租】', dayName)}</b>${T('保費 +{0}{1}（準備金 +{0}）｜成本 −{2}｜預算 {3}{4}', inc, slimeNote, cost, net >= 0 ? `+${net}` : `−${-net}`, marchNote)}${quotaNote}</span>`;
     if (lostAtNight) after += `<span class="cont">${T('金庫見底了……準備收拾東西。')}</span>`;
   } else if (lost) {
     after += `<span class="cont">${T('糟糕，出大事了……')}</span>`;
@@ -2102,20 +2150,24 @@ function showNextBar() {
 function reviveRun(fromEndModal = false) {
   if (!state || !state.over || state.revived) return;
   PLATFORM.showRewardedAd('revive', () => {
+    const wasQuota = state.loseKind === 'fired_quota';
     state.revived = true;
     state.over = false;
     state.loseKind = null;
+    if (wasQuota) state.reserve = Math.max(state.reserve, weekQuota());
     if (state.m.g <= 0) state.m.g = 4;
     if (state.m.c <= 0) state.m.c = 3;
     if (state.m.t >= 10) state.m.t = 6;
     syncClients(null, 0);
     renderMeters({ g: 1, c: 1, t: -1 });
+    renderRank();
     SFX.goal();
     showToast(T('魔王破例准假'), T('復職成功！危險指標已拉回安全值'), T('每局限用 1 次，請小心審單！'));
     if (fromEndModal) {
       $('endModal').classList.add('hidden');
       setMusic(state.week === WEEKS ? 'tense' : 'desk');
-      if (state.queue.length) showCard();
+      if (wasQuota) endWeek();
+      else if (state.queue.length) showCard();
       else startDay();
     } else {
       showNextBar();
@@ -2263,6 +2315,7 @@ function changeMeters(fx, src = null) {
   });
   syncClients(src, changed.c || 0);
   renderMeters(changed);
+  renderRank();
   if (overflowG > 0) addReserve(Math.min(1, overflowG));
 }
 
@@ -2343,14 +2396,12 @@ function showHint(fx) {
 function updateTraySummary() {
   const el = $('traySummary');
   if (!el || !state) return;
-  const doneGoals = (state.goals || []).filter(g => (state.claimedGoals && state.claimedGoals.has(g.id)) || g.check(state)).length;
-  const totalGoals = (state.goals || []).length;
   const relics = (state.relics || []).length;
   const projs = Object.entries(PROJECTS).filter(([id, p]) => {
     const st = state.arcs[id];
     return !!state.flags[p.flag] || (st && st.started && !st.done);
   }).length + (state.flags.loanShark ? 1 : 0);
-  const parts = [T('委託 {0}/{1}', doneGoals, totalGoals), T('小物 {0}', relics)];
+  const parts = [T('小物 {0}', relics)];
   if (projs > 0) parts.push(T('專案 {0}', projs));
   el.textContent = parts.join('・');
 }
@@ -2367,6 +2418,14 @@ function renderGoals() {
 
 function renderTop() {
   renderCalendar();
+  renderRank();
+  const qc = $('quotaCountdown');
+  if (qc) {
+    const daysLeft = Math.max(1, 5 - (state.day || 0));
+    qc.textContent = state.endless
+      ? T('查帳・剩 {0} 天', daysLeft)
+      : (state.week === 1 ? T('週五檢定・剩 {0} 天', daysLeft) : T('勇者攻城・剩 {0} 天', daysLeft));
+  }
   $('directiveText').textContent = state.directive ? T('魔王指令：{0}', state.directive.text) : '';
   $('newsMini').textContent = state.news ? T('本週新聞：{0}', state.news.body) : '';
   const cl = state.learned.size
