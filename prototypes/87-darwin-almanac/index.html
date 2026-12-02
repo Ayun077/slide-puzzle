@@ -149,6 +149,12 @@
           <button class="mini-shuffle-btn" id="reshuffleBtn" type="button"><span data-icon="shuffle"></span> 洗牌</button>
         </div>
 
+        <button class="run-banner-btn" id="startRunBtn" type="button">
+          <span class="run-banner-tag">RUN MODE</span>
+          <span class="run-banner-title">開啟命運三牌陣 · 連闖 3 案</span>
+          <span class="run-banner-sub">尊嚴 ◆◆◆ · 荷包 ●●●</span>
+        </button>
+
         <div class="draw-stage">
           <p class="draw-prompt" id="drawPrompt">憑直覺抽取一張命運牌</p>
           <div class="draw-fan" id="drawFan">
@@ -199,6 +205,13 @@
       <!-- 2. 案件遊玩畫面 -->
       <section class="view-section hidden" id="playView">
         <div class="play-header">
+          <div class="run-status-bar hidden" id="runStatusBar">
+            <span class="run-step-label" id="runStepLabel">命運牌陣 1/3</span>
+            <div class="run-meters">
+              <span class="run-meter" id="runDignityMeter">尊嚴 ◆◆◆</span>
+              <span class="run-meter" id="runWalletMeter">荷包 ●●●</span>
+            </div>
+          </div>
           <div class="play-title-row">
             <span class="case-badge" id="playCaseBadge">日常分支</span>
             <h2 class="play-case-title" id="playCaseTitle">深夜加油站</h2>
@@ -207,8 +220,12 @@
           <div class="inline-tags" id="tagsItems"></div>
         </div>
 
-        <!-- 客觀現場條件條（輕量無框排版） -->
+        <!-- 客觀現場條件條（互動現場勘查） -->
         <div class="facts-panel" aria-label="現場客觀條件">
+          <div class="inspect-bar" id="inspectBar">
+            <span class="inspect-title">現場勘查（點擊線索或畫面）</span>
+            <span class="inspect-left" id="inspectLeftPill">剩餘 2 次</span>
+          </div>
           <div class="facts-grid" id="factsGrid">
             <!-- 客觀條件 chips -->
           </div>
@@ -280,12 +297,43 @@
           </div>
 
           <div class="ending-actions">
+            <button class="primary-btn hidden" id="endingNextRunBtn" type="button">繼續下一張命運牌 (2/3) →</button>
             <button class="primary-btn" id="endingUndoBtn" type="button">↶ 回到上一步試其他選項</button>
             <div class="ending-sub-actions">
               <button class="secondary-btn" id="endingRestartBtn" type="button"><span data-icon="shuffle"></span> 重玩本案</button>
               <button class="secondary-btn" id="endingAlmanacBtn" type="button"><span data-icon="book"></span> 查看牌冊</button>
               <button class="secondary-btn" id="endingHomeBtn" type="button"><span data-icon="cards"></span> 重新抽牌</button>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3.5 三牌陣結算鑑定書 -->
+      <section class="view-section hidden" id="runSummaryView">
+        <div class="dossier-card run-summary-card">
+          <div class="dossier-top-meta">
+            <span class="ending-id">TRIPLE ARCANA AUDIT</span>
+            <span class="new-unlock-pill" id="runCompatPill">相容度 0%</span>
+          </div>
+          <h2 class="run-summary-title" id="runSummaryTitle">天選常識守護者</h2>
+          <p class="run-summary-desc" id="runSummaryDesc"></p>
+
+          <div class="run-summary-meters">
+            <div class="run-meter-box">
+              <span class="run-meter-k">剩餘尊嚴</span>
+              <strong class="run-meter-v" id="summaryDignity">◆◆◆</strong>
+            </div>
+            <div class="run-meter-box">
+              <span class="run-meter-k">剩餘荷包</span>
+              <strong class="run-meter-v" id="summaryWallet">●●●</strong>
+            </div>
+          </div>
+
+          <div class="run-trio-grid" id="runTrioGrid"></div>
+
+          <div class="ending-actions">
+            <button class="primary-btn" id="playAgainRunBtn" type="button">再占一局（三牌陣）→</button>
+            <button class="secondary-btn" id="runBackHomeBtn" type="button"><span data-icon="cards"></span> 返回自由抽牌</button>
           </div>
         </div>
       </section>
