@@ -18,17 +18,6 @@ const state = {
   drawnCaseIds: [],
   selectedDrawCaseId: null,
   isAnimating: false,
-  inspectedKeys: new Set(),
-  activeTooltipKey: null,
-  currentCaseFacts: [],
-  run: {
-    active: false,
-    caseIds: [],
-    index: 0,
-    dignity: 3,
-    wallet: 3,
-    results: [],
-  },
 };
 
 const dom = {
@@ -47,7 +36,6 @@ const dom = {
   homeUprightCount: document.getElementById("homeUprightCount"),
   homeReversedCount: document.getElementById("homeReversedCount"),
   reshuffleBtn: document.getElementById("reshuffleBtn"),
-  startRunBtn: document.getElementById("startRunBtn"),
   drawPrompt: document.getElementById("drawPrompt"),
   drawFan: document.getElementById("drawFan"),
   prophecyPlaceholder: document.getElementById("prophecyPlaceholder"),
@@ -81,10 +69,6 @@ const dom = {
   playCaseBadge: document.getElementById("playCaseBadge"),
   playCaseTitle: document.getElementById("playCaseTitle"),
   playStepPill: document.getElementById("playStepPill"),
-  runStatusBar: document.getElementById("runStatusBar"),
-  runStepLabel: document.getElementById("runStepLabel"),
-  runDignityMeter: document.getElementById("runDignityMeter"),
-  runWalletMeter: document.getElementById("runWalletMeter"),
   tagsItems: document.getElementById("tagsItems"),
   stageFrame: document.getElementById("stageFrame"),
   sceneCanvas: document.getElementById("sceneCanvas"),
@@ -113,20 +97,9 @@ const dom = {
   historyFact: document.getElementById("historyFact"),
   historyScience: document.getElementById("historyScience"),
   endingUndoBtn: document.getElementById("endingUndoBtn"),
-  endingNextRunBtn: document.getElementById("endingNextRunBtn"),
   endingRestartBtn: document.getElementById("endingRestartBtn"),
   endingAlmanacBtn: document.getElementById("endingAlmanacBtn"),
   endingHomeBtn: document.getElementById("endingHomeBtn"),
-
-  runSummaryView: document.getElementById("runSummaryView"),
-  runCompatPill: document.getElementById("runCompatPill"),
-  runSummaryTitle: document.getElementById("runSummaryTitle"),
-  runSummaryDesc: document.getElementById("runSummaryDesc"),
-  summaryDignity: document.getElementById("summaryDignity"),
-  summaryWallet: document.getElementById("summaryWallet"),
-  runTrioGrid: document.getElementById("runTrioGrid"),
-  playAgainRunBtn: document.getElementById("playAgainRunBtn"),
-  runBackHomeBtn: document.getElementById("runBackHomeBtn"),
 };
 
 function normalizeCasesAndEndings() {
@@ -319,12 +292,11 @@ function switchView(viewName) {
   dom.almanacView.classList.toggle("hidden", viewName !== "almanac");
   dom.playView.classList.toggle("hidden", viewName !== "play");
   dom.endingView.classList.toggle("hidden", viewName !== "ending");
-  if (dom.runSummaryView) dom.runSummaryView.classList.toggle("hidden", viewName !== "runSummary");
   if (viewName !== "play" && typeof SceneStage !== "undefined") {
     SceneStage.stop();
   }
   if (typeof SoundFX !== "undefined" && SoundFX.setBGMScene) {
-    const bgmScene = viewName === "play" ? "play" : viewName === "ending" || viewName === "runSummary" ? "ending" : "home";
+    const bgmScene = viewName === "play" ? "play" : viewName === "ending" ? "ending" : "home";
     SoundFX.setBGMScene(bgmScene);
   }
 }
@@ -592,98 +564,7 @@ function renderAlmanacBook() {
 }
 
 // === 3. 遊玩流程（含現場勘查、選項洗牌與三牌陣壓力） ===
-function renderMeters(count, symbol) {
-  const filled = Math.max(0, Math.min(3, count));
-  const empty = 3 - filled;
-  return symbol.repeat(filled) + "·".repeat(empty);
-}
-
-function updateRunStatusBar() {
-  if (!dom.runStatusBar) return;
-  if (!state.run.active) {
-    dom.runStatusBar.classList.add("hidden");
-    return;
-  }
-  dom.runStatusBar.classList.remove("hidden");
-  if (dom.runStepLabel) dom.runStepLabel.textContent = `命運牌陣 ${state.run.index + 1}/3`;
-  if (dom.runDignityMeter) dom.runDignityMeter.textContent = `尊嚴 ${renderMeters(state.run.dignity, "◆")}`;
-  if (dom.runWalletMeter) dom.runWalletMeter.textContent = `荷包 ${renderMeters(state.run.wallet, "●")}`;
-}
-
-function classifyCostType(ending) {
-  if (!ending || ending.category !== "safe") return "none";
-  const text = `${ending.title || ""} ${ending.outcome || ""} ${ending.sync && ending.sync.note ? ending.sync.note : ""}`;
-  if (/[錢費賠金元買罰租損]/.test(text) || /破財|報廢|賠償|花錢/.test(text)) {
-    return "wallet";
-  }
-  return "dignity";
-}
-
-function startTripleRun() {
-  const pool = [...CASES];
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  state.run = {
-    active: true,
-    caseIds: pool.slice(0, 3).map((c) => c.id),
-    index: 0,
-    dignity: 3,
-    wallet: 3,
-    results: [],
-  };
-  startCase(state.run.caseIds[0]);
-}
-
-function renderRunSummary() {
-  const res = state.run.results;
-  const revCount = res.filter((r) => !r.isUpright).length;
-  const totalBlind = res.reduce((acc, r) => acc + (r.blindCount || 0), 0);
-  const compat = Math.min(100, revCount * 30 + totalBlind * 5 + (state.run.dignity === 0 ? 10 : 0));
-
-  let rankTitle = "天選常識守護者";
-  let rankDesc = "你在三個截然不同的現場裡皆全身而退，並保住了足夠的尊嚴與荷包，連達爾文都點頭離席。";
-  if (revCount === 3) {
-    rankTitle = "歷史同步率 100% · 傳奇標本";
-    rankDesc = "三張牌全數逆位留名！你的每個決定都精準重現了歷史現場，檔案館已經為你留好專屬陳列櫃。";
-  } else if (revCount === 2) {
-    rankTitle = "達爾文獎準候選人";
-    rankDesc = "雖然偶爾煞住了車，但大部分時候你還是順著直覺走進了最荒謬的結局。";
-  } else if (revCount === 1) {
-    rankTitle = "偶爾斷線的理性派";
-    rankDesc = "前兩步都相當冷靜，卻在其中一個看似合理的瞬間被面子或貪念帶偏了方向。";
-  } else if (state.run.dignity + state.run.wallet <= 3) {
-    rankTitle = "過度謹慎的活化石";
-    rankDesc = "雖然三案全數生還，但一路花錢消災又認輸掃興，你的尊嚴與荷包已經所剩無幾。";
-  }
-
-  if (dom.runCompatPill) dom.runCompatPill.textContent = `達爾文相容度 ${compat}%`;
-  if (dom.runSummaryTitle) dom.runSummaryTitle.textContent = rankTitle;
-  if (dom.runSummaryDesc) dom.runSummaryDesc.textContent = rankDesc;
-  if (dom.summaryDignity) dom.summaryDignity.textContent = renderMeters(state.run.dignity, "◆");
-  if (dom.summaryWallet) dom.summaryWallet.textContent = renderMeters(state.run.wallet, "●");
-
-  if (dom.runTrioGrid) {
-    dom.runTrioGrid.innerHTML = "";
-    res.forEach((r) => {
-      const c = getCaseById(r.caseId);
-      const card = document.createElement("div");
-      card.className = `run-trio-item ${r.isUpright ? "" : "is-reversed"}`;
-      const svg = typeof TarotArt !== "undefined" && c ? TarotArt.getCardArtSVG(c.id) : "";
-      card.innerHTML = `
-        <div class="run-trio-svg ${r.isUpright ? "" : "is-reversed"}">${svg}</div>
-        <div class="run-trio-name">${c && c.tarot ? c.tarot.name : ""}</div>
-        <span class="run-trio-tag ${r.isUpright ? "is-up" : "is-rev"}">${r.isUpright ? "正位生還" : "逆位留名"}</span>
-      `;
-      dom.runTrioGrid.appendChild(card);
-    });
-  }
-
-  state.run.active = false;
-  switchView("runSummary");
-}
-
+// === 3. 遊玩流程（含選項順序洗牌） ===
 function startCase(caseId) {
   const caseObj = getCaseById(caseId);
   if (!caseObj) return;
@@ -692,11 +573,6 @@ function startCase(caseId) {
   state.currentNodeId = caseObj.startNode;
   state.tags = [];
   state.history = [];
-  state.inspectedKeys = new Set();
-
-  const startNode = caseObj.nodes[caseObj.startNode];
-  const facts = startNode && Array.isArray(startNode.facts) ? startNode.facts : [];
-  state.currentCaseFacts = facts;
 
   renderPlayNode();
   switchView("play");
@@ -721,20 +597,8 @@ function renderChoicesForNode(node, reshuffle = true) {
     const mainTxt = choice.label || choice.text || "";
     const metaTxt = choice.meta || choice.tag || "";
 
-    let costBadge = "";
-    const endId = choice.endingId || (typeof choice.next === "string" ? choice.next : null);
-    if (state.run.active && endId && ENDINGS[endId] && ENDINGS[endId].category === "safe") {
-      const cType = classifyCostType(ENDINGS[endId]);
-      const isKnifeEdge = state.history.length >= 1 && state.inspectedKeys.size > 0;
-      if (!isKnifeEdge) {
-        costBadge = `<span class="choice-cost-badge">${cType === "wallet" ? "荷包 -1" : "尊嚴 -1"}</span>`;
-      } else {
-        costBadge = `<span class="choice-cost-badge">識破避險（保住尊嚴）</span>`;
-      }
-    }
-
     btn.innerHTML = `
-      <span class="choice-main">${mainTxt}${costBadge}</span>
+      <span class="choice-main">${mainTxt}</span>
       ${metaTxt ? `<span class="choice-meta">${metaTxt}</span>` : ""}
     `;
     btn.addEventListener("click", () => handleChoice(choice, btn));
@@ -746,8 +610,6 @@ function renderPlayNode() {
   const caseObj = getCaseById(state.currentCaseId);
   const node = caseObj.nodes[state.currentNodeId];
   if (!node) return;
-
-  updateRunStatusBar();
 
   dom.playCaseBadge.textContent = `${caseObj.tarot.roman} · ${caseObj.tarot.name}`;
   dom.playCaseTitle.textContent = `${caseObj.year} ${caseObj.location}`;
@@ -928,36 +790,6 @@ function showEnding(endingId) {
   dom.historyFact.textContent = ending.history.fact;
   dom.historyScience.textContent = ending.history.science;
 
-  if (dom.endingNextRunBtn) {
-    if (state.run.active) {
-      let costType = classifyCostType(ending);
-      const isKnifeEdge = state.history.length >= 2 && state.inspectedKeys.size > 0;
-      if (isUpright && isKnifeEdge) {
-        costType = "none";
-      } else if (costType === "wallet" && state.run.wallet > 0) {
-        state.run.wallet -= 1;
-      } else if (costType === "dignity" && state.run.dignity > 0) {
-        state.run.dignity -= 1;
-      }
-      state.run.results[state.run.index] = {
-        caseId: ending.caseId,
-        endingId,
-        isUpright,
-        costType,
-        blindCount: 0,
-      };
-      dom.endingNextRunBtn.classList.remove("hidden");
-      dom.endingNextRunBtn.textContent =
-        state.run.index < 2
-          ? `繼續下一張命運牌 (${state.run.index + 2}/3) →`
-          : "查看三牌陣達爾文鑑定書 →";
-      dom.endingUndoBtn.classList.add("hidden");
-    } else {
-      dom.endingNextRunBtn.classList.add("hidden");
-      dom.endingUndoBtn.classList.remove("hidden");
-    }
-  }
-
   dom.endingUndoBtn.disabled = state.history.length === 0;
   switchView("ending");
 }
@@ -1108,45 +940,9 @@ function bindEvents() {
     renderHome(true);
   });
 
-  if (dom.startRunBtn) {
-    dom.startRunBtn.addEventListener("click", () => {
-      SoundFX.playCardFlip();
-      startTripleRun();
-    });
-  }
-
-  if (dom.endingNextRunBtn) {
-    dom.endingNextRunBtn.addEventListener("click", () => {
-      SoundFX.playClick();
-      if (!state.run.active) return;
-      if (state.run.index < 2) {
-        state.run.index += 1;
-        startCase(state.run.caseIds[state.run.index]);
-      } else {
-        renderRunSummary();
-      }
-    });
-  }
-
-  if (dom.playAgainRunBtn) {
-    dom.playAgainRunBtn.addEventListener("click", () => {
-      SoundFX.playCardFlip();
-      startTripleRun();
-    });
-  }
-
-  if (dom.runBackHomeBtn) {
-    dom.runBackHomeBtn.addEventListener("click", () => {
-      SoundFX.playClick();
-      state.run.active = false;
-      renderHome(true);
-    });
-  }
-
   dom.enterDrawnCaseBtn.addEventListener("click", () => {
     if (!state.selectedDrawCaseId) return;
     SoundFX.playClick();
-    state.run.active = false;
     startCase(state.selectedDrawCaseId);
   });
 
@@ -1180,13 +976,11 @@ function bindEvents() {
 
   dom.backHomeBtn.addEventListener("click", () => {
     SoundFX.playClick();
-    state.run.active = false;
     renderHome(false);
   });
 
   dom.endingHomeBtn.addEventListener("click", () => {
     SoundFX.playClick();
-    state.run.active = false;
     renderHome(true);
   });
 
