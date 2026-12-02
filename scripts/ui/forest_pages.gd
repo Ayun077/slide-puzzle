@@ -96,18 +96,19 @@ func home_banner(h: float = 200.0) -> Control:
 	view.walk_to = 0.62
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(view)
+	if load("res://scripts/core/unlocks.gd").is_open(st, "cabin"):
+		# 2026-12-02 開發者：「只有點擊小木屋會到屋內，外部應該要可以採集植物」
+		# → 點小木屋進屋內、點熟的植物直接採收、點池塘／營火／信箱照營地的功能、其他地方進屋外營地
+		view.growth_ripe = CampGrowth.ripe(st, today())
+		view.camp_tap = true
+		view.camp_tap_any = true
+		view.mouse_filter = Control.MOUSE_FILTER_STOP
+		view.camp_tapped.connect(_banner_tap)
 	# 訪客（按了打開委託；小木屋還沒解鎖前先不出現）
 	if not load("res://scripts/core/unlocks.gd").is_open(st, "cabin"):
 		return frame
-	# 2026-12-01 開發者同意：「玩家每次打開最想做的只有繼續玩和看看我的營地」→ 整張橫幅點下去進營地（訪客另外點）
-	var camp := Button.new()
-	camp.flat = true
-	camp.set_anchors_preset(Control.PRESET_FULL_RECT)
-	camp.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	camp.pressed.connect(func() -> void:
-		m._mark_guide_seen("cabin")
-		m.show_cabin("out"))  # 橫幅畫的是屋外營地，就打開屋外（2026-12-02 開發者：「整個畫面都會到小木屋」）
-	box.add_child(camp)
+	# 2026-12-01 開發者同意：「玩家每次打開最想做的只有繼續玩和看看我的營地」→ 整張橫幅就是營地入口（訪客另外點）
+	# 點到什麼由營地畫面判斷（見上面 view.camp_tapped → _banner_tap）
 	# 2026-12-02 開發者：拿掉「我的營地」標籤，整張橫幅點下去就進屋外營地
 	var t := Visitors.today(st, today())
 	var vs := Visitors.state(st, today())
@@ -184,6 +185,19 @@ func home_banner(h: float = 200.0) -> Control:
 			tw.parallel().tween_property(cv, "position:x", 900.0, 2.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 			tw.tween_callback(vb.queue_free)
 	return frame
+
+
+## 主頁橫幅點到東西：小木屋 → 屋內；熟的植物 → 採收（留在主頁）；池塘／營火／信箱 → 照營地；其他 → 屋外營地
+func _banner_tap(what: String) -> void:
+	m._mark_guide_seen("cabin")
+	if what == "house":
+		m.show_cabin("in")
+	elif what.begins_with("harvest:"):
+		m._harvest([int(what.substr(8))], true)
+	elif what in ["pond", "campfire", "mailbox"]:
+		m._on_camp_tap(what)
+	else:
+		m.show_cabin("out")
 
 
 ## 主頁上方中間（原本放標誌的地方）：今天的季節天氣＋信箱＋營火之夜

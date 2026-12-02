@@ -2444,7 +2444,7 @@ func _test_ux_1126() -> void:
 	for lv in range(1, UL.need("pass") + 1):
 		s2.mark_cleared("a", lv, 3)
 	var b1 := BG.home(s2, d)
-	check(not bool(b1["pass"]) and bool(b1["cabin"]), "通行證先藏起來不亮紅點、有新唱片時營地亮紅點（2026-12-01 精簡表）")
+	check(not bool(b1["pass"]) and not bool(b1["cabin"]), "通行證先藏起來不亮紅點；新唱片不讓營地亮紅點（上方音樂盒自己變紅，2026-12-02）")
 	PR.shop(s2)["records_new"] = []
 	check(not BG.cabin_ready(s2, d), "只有池塘還能釣魚、沒有新唱片時，小木屋不亮紅點")
 	SP.claim(s2, d, "free", 0)
@@ -3085,5 +3085,13 @@ func _test_camp_harvest_landmarks() -> void:
 	check(CG.path_slot(1) == 0 and CG.path_slot(10) == -1 and CG.path_slot(11) == 9, "前幾關依序排在門口和小路（頭目關跳過）")
 	check(not ("tag.z_index" in fp), "主頁「我的營地」標籤不用 z_index（會蓋到彈出視窗上）")
 	check(not ("我的營地 ›" in fp), "主頁橫幅不再放「我的營地」標籤（整張橫幅就是入口）")
+	# 2026-12-02 開發者：「只有點擊小木屋會到屋內，外部應該要可以採集植物」
+	var cvw = load("res://scripts/ui/cabin_view.gd").new()
+	cvw.area = "out"
+	cvw.size = Vector2(660, 380)
+	var hr: Rect2 = cvw.house_rect()
+	check(cvw.camp_hit(hr.get_center()) == "house" and cvw.camp_hit(Vector2(600, 120)) == "", "營地點到小木屋回 house、點天空不算")
+	cvw.free()
+	check("_banner_tap" in fp and "m.show_cabin(\"in\")" in fp and "m._harvest([int(what.substr(8))], true)" in fp, "主頁橫幅：小木屋進屋內、熟的植物直接採收、其他進屋外")
 	var hb := fp.substr(fp.find("func home_banner"), fp.find("func home_actions") - fp.find("func home_banner"))
 	check(not ("show_cabin(\"\")" in hb) and "show_cabin(\"out\")" in hb, "主頁橫幅點下去打開屋外營地（不是上次看的屋內）")

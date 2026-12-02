@@ -22,10 +22,7 @@ static func pass_claimable(store, date: String) -> bool:
 ## 小木屋：只有拿到還沒聽過的新唱片才亮。
 ## （2026-11-26 開發者：拿掉「池塘還能釣魚」— 釣魚次數每天重置，紅點會天天亮著，變成在催玩家）
 static func cabin_ready(store, _date: String) -> bool:
-	var sh := Products.shop(store)
-	var recs: Array = sh.get("records_new", []) if sh.get("records_new") is Array else []
-	if not recs.is_empty():
-		return true
+	# 2026-12-02 開發者：「左上角的紅點消不掉」→ 新唱片不再算（要到主頁上方音樂盒才消，音樂盒按鈕自己會變紅）
 	# 2026-12-01 信箱搬進營地：有沒讀的信就亮（採收每天重來，不亮，免得天天催）
 	return int(store.data.get("visitors", {}).get("unread", 0)) > 0
 

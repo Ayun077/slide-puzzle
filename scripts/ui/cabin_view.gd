@@ -42,7 +42,8 @@ var growth: Array = []           # 屋外營地：過關長出來的小東西（
 var growth_new: Array = []       # 這次才第一次看到的（關卡編號），閃幾秒
 var growth_ripe: Array = []      # 今天熟了可以採收的（關卡編號），頭上冒小泡泡
 var landmarks: Array = []        # 已經蓋好的主題地標（主題編號，CampGrowth.LANDMARKS）
-var camp_tap := false            # 自己的屋外營地：點熟的東西採收、點池塘／營火／信箱
+var camp_tap := false            # 自己的屋外營地：點熟的東西採收、點池塘／營火／信箱、點小木屋進屋內
+var camp_tap_any := false        # 主頁橫幅：沒點到東西也發 "camp"（2026-12-02 開發者：只有點小木屋進屋內，其他地方能採收）
 var musicbox_tap := false        # 點屋內的音樂盒開選唱片視窗（2026-11-24；ForestPages.setup_view 只在自己的屋內打開）
 var _press_at := Vector2(-1, -1)
 var walk_from := 0.06            # 人物走動的範圍（畫面寬度比例）
@@ -133,6 +134,8 @@ func _camp_input(event: InputEvent) -> void:
 	if moved:
 		return
 	var what := camp_hit(mb.position)
+	if what == "" and camp_tap_any:
+		what = "camp"
 	if what != "":
 		accept_event()
 		camp_tapped.emit(what)
@@ -1243,7 +1246,19 @@ func camp_hit(pos: Vector2) -> String:
 	for id in spots:
 		if _has(id) and (spots[id] as Rect2).grow(6.0).has_point(pos - _off(id) * size):
 			return id
+	if house_rect().has_point(pos):
+		return "house"
 	return ""
+
+
+## 屋外的小木屋（含屋頂）在畫面上的範圍：跟 pixel_outdoor.gd 的 _house 對齊（x0、牆寬 44、牆高 20、屋頂 13 格）
+func house_rect() -> Rect2:
+	var px := _px_unit()
+	var gw := int(ceil(size.x / px))
+	var gh := int(ceil(size.y / px))
+	var x0 := maxi(3, int(gw * 0.03)) + 2
+	var base := int(gh * 0.62)
+	return Rect2(Vector2(x0 - 3, base - 20 - 13) * px, Vector2(44 + 6, 20 + 13 + 1) * px)
 
 
 ## 剛長出來的東西：頭上閃幾顆星、慢慢冒出來的感覺（前 6 秒）

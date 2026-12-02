@@ -429,6 +429,7 @@ func show_cabin(area: String = "") -> void:
 			forest.show_character(), Color("#e3f0d2")])
 	if PixelUi.on() and _count_area_items(_cabin_area) > 0:  # 家具自由擺放（2026-11-25）
 		act_specs.append([tr("擺放"), _start_layout, Color("#f6e3c0")])
+	var char_new: bool = Unlocks.is_open(st, "character") and not ("unlock_character" in st.data["seen_intro"])
 	for spec in act_specs:
 		var ab := Ui.button(spec[0], Vector2(0, 58), spec[2])
 		ab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -436,6 +437,8 @@ func show_cabin(area: String = "") -> void:
 		Ui.fit_button(ab)
 		ab.pressed.connect(spec[1])
 		acts.add_child(ab)
+		if char_new and String(spec[0]) == Ui.short("人物"):
+			_add_badge(ab)  # 人物剛解鎖：紅點亮在這顆，點進去就消（主頁營地不再替它亮）
 	acts.columns = act_specs.size() if act_specs.size() <= 4 else ceili(act_specs.size() / 2.0)
 	body.add_child(acts)
 	# 已買的小屋主題可以在這裡切換（主題在商店買）
@@ -550,6 +553,8 @@ func _on_camp_tap(what: String) -> void:
 		adventure.show_cooking()
 	elif what == "mailbox":
 		forest.show_mailbox()
+	elif what == "house":
+		show_cabin("in")
 
 
 func _harvest_all() -> void:
@@ -557,7 +562,7 @@ func _harvest_all() -> void:
 
 
 ## 採收：收進背包（或金幣），提示採到什麼，重畫營地
-func _harvest(levels: Array) -> void:
+func _harvest(levels: Array, back_home: bool = false) -> void:
 	var got := {}
 	for lv in levels:
 		var y := CampGrowth.harvest(SaveData.store, int(lv), SaveData.today())
@@ -574,7 +579,10 @@ func _harvest(levels: Array) -> void:
 			parts.append(tr("+%d 金幣") % int(got[id]))
 		else:
 			parts.append("%s ×%d" % [tr(load("res://scripts/core/market.gd").name_of(id)), int(got[id])])
-	show_cabin("out")
+	if back_home:  # 在主頁橫幅上直接採的：留在主頁
+		show_main()
+	else:
+		show_cabin("out")
 	Ui.toast(self, tr("採收：%s") % "、".join(parts), 2.4)
 
 
@@ -1457,8 +1465,9 @@ func show_main() -> void:
 	var card := HomeStyle.col(th, "card")
 	var edge := HomeStyle.col(th, "edge")
 	if Unlocks.is_open(SaveData.store, "cabin"):
-		# 營地紅點：小木屋或人物（人物搬進營地裡）有新東西
-		if not _guide_dot(banner, "cabin") and not _guide_dot(banner, "character") and bool(badges["cabin"]):
+		# 營地紅點：營地剛解鎖、或有沒讀的信（人物剛解鎖的紅點亮在營地裡的「人物」按鈕；新唱片亮在上方音樂盒）
+		# （2026-12-02 開發者：「左上角的紅點消不掉」— 原本新唱片、人物也算在這顆，營地裡卻找不到地方消）
+		if not _guide_dot(banner, "cabin") and bool(badges["cabin"]):
 			_add_badge(banner)
 	col.add_child(_hero_card(n))
 	# 2026-11-27 開發者：「很多按鈕都放到更多玩法去了」→ 不另開一頁；每日挑戰、無限模式、探險留在主頁，縮成一排小格
