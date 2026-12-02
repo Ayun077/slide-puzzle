@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>達爾文牌冊 — 78 案示意圖總覽預覽頁</title>
+  <style>
+    :root {
+      --bg: #0b0d14;
+      --panel: #121624;
+      --gold: #e7c873;
+      --gold-soft: rgba(231, 200, 115, 0.28);
+      --crimson: #e05252;
+      --text: #f0ebe1;
+      --muted: #98a2b3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.5;
+    }
+    .sticky-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 13, 20, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--gold-soft);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .title {
+      margin: 0;
+      font-size: 17px;
+      color: var(--gold);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .status-pill {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-soft);
+      background: rgba(231, 200, 115, 0.06);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn {
+      border: 1px solid var(--gold-soft);
+      background: #141928;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--gold); color: var(--gold); }
+    .btn.active {
+      background: rgba(231, 200, 115, 0.18);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .btn-crimson {
+      border-color: rgba(224, 82, 82, 0.55);
+      color: #f6b0b0;
+      background: rgba(224, 82, 82, 0.12);
+    }
+    .btn-crimson:hover {
+      border-color: var(--crimson);
+      background: rgba(224, 82, 82, 0.24);
+      color: #fff;
+    }
+    .divider {
+      width: 1px;
+      height: 20px;
+      background: var(--gold-soft);
+      margin: 0 4px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 14px;
+      padding: 16px 18px 40px;
+      max-width: 1800px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--gold-soft);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.15s ease;
+    }
+    .card.flagged {
+      border-color: var(--crimson);
+      box-shadow: 0 0 0 1px rgba(224, 82, 82, 0.4);
+    }
+    .card.hidden { display: none; }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-bottom: 1px solid rgba(231, 200, 115, 0.14);
+      font-size: 12px;
+    }
+    .card-id {
+      color: var(--gold);
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .card-tarot {
+      color: var(--text);
+      font-weight: 600;
+      margin-left: 6px;
+    }
+    .bg-tag {
+      font-size: 11px;
+      color: var(--muted);
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .canvas-wrap {
+      background: #080a10;
+      width: 100%;
+      aspect-ratio: 540 / 240;
+      position: relative;
+    }
+    .canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .card-body {
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+    }
+    .node-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+    }
+    .node-caption {
+      font-size: 12px;
+      color: var(--gold);
+      margin: 0;
+    }
+    .node-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-foot {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .flag-btn {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .card.flagged .flag-btn {
+      border-color: var(--crimson);
+      background: rgba(224, 82, 82, 0.22);
+      color: #ffd3d3;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <header class="sticky-bar">
+    <div class="bar-left">
+      <h1 class="title">達爾文牌冊 — 78 案示意圖總覽</h1>
+      <span class="status-pill" id="renderStatus">載入中...</span>
+    </div>
+    <div class="controls">
+      <button class="btn active" data-suit="all" type="button">全部 (78)</button>
+      <button class="btn" data-suit="major" type="button">大阿爾克那 (22)</button>
+      <button class="btn" data-suit="wands" type="button">權杖 (14)</button>
+      <button class="btn" data-suit="cups" type="button">聖杯 (14)</button>
+      <button class="btn" data-suit="swords" type="button">寶劍 (14)</button>
+      <button class="btn" data-suit="pentacles" type="button">錢幣 (14)</button>
+      <span class="divider"></span>
+      <button class="btn active" data-step="0" type="button">STEP 1</button>
+      <button class="btn" data-step="1" type="button">STEP 2</button>
+      <span class="divider"></span>
+      <button class="btn btn-crimson" id="copyFlaggedBtn" type="button">複製待修清單 (0)</button>
+    </div>
+  </header>
+
+  <main class="grid" id="galleryGrid"></main>
+
+  <script src="./cases.js"></script>
+  <script src="./cases-major-ext.js"></script>
+  <script src="./cases-wands.js"></script>
+  <script src="./cases-cups.js"></script>
+  <script src="./cases-swords.js"></script>
+  <script src="./cases-pentacles.js"></script>
+  <script src="./scene.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      function normalizeAllCases() {
+        const suitLookup = {};
+        if (typeof TAROT_DECK !== "undefined") {
+          TAROT_DECK.forEach((t) => {
+            if (t.caseId) suitLookup[t.caseId] = t.suit;
+          });
+        }
+        CASES.forEach((c) => {
+          if (!c.suit) {
+            if (suitLookup[c.id]) c.suit = suitLookup[c.id];
+            else if (c.id.startsWith("w")) c.suit = "wands";
+            else if (c.id.startsWith("c") && c.id !== "cinder_block" && c.id !== "cliff_selfie") c.suit = "cups";
+            else if (c.id.startsWith("s") && c.id !== "storm_ritual" && c.id !== "starry_roof" && c.id !== "semiauto_roulette") c.suit = "swords";
+            else if (c.id.startsWith("p") && c.id !== "postage_due" && c.id !== "parachute_camera") c.suit = "pentacles";
+            else c.suit = "major";
+          }
+          if (!c.nodes && c.steps) {
+            const nodes = {};
+            const entries = Object.entries(c.steps);
+            entries.forEach(([stepKey, s]) => {
+              const nodeKey = "step" + stepKey;
+              nodes[nodeKey] = {
+                step: "STEP " + stepKey,
+                title: s.title,
+                desc: s.desc || "",
+                sceneHint: s.sceneHint || null,
+                choices: (s.choices || []).map((ch) => ({ label: ch.label || ch.text || "" }))
+              };
+            });
+            c.nodes = nodes;
+            if (!c.startNode && entries.length > 0) {
+              c.startNode = "step" + entries[0][0];
+            }
+          }
+        });
+      }
+
+      normalizeAllCases();
+
+      const grid = document.getElementById("galleryGrid");
+      const statusEl = document.getElementById("renderStatus");
+      const copyBtn = document.getElementById("copyFlaggedBtn");
+
+      const offscreen = document.createElement("canvas");
+      offscreen.width = 540;
+      offscreen.height = 240;
+      SceneStage.init(offscreen);
+
+      let activeSuit = "all";
+      let stepIndex = 0;
+      let renderToken = 0;
+      const flaggedSet = new Set();
+      const cardsMeta = [];
+
+      function updateFlaggedButton() {
+        copyBtn.textContent = "複製待修清單 (" + flaggedSet.size + ")";
+      }
+
+      function buildCards() {
+        grid.innerHTML = "";
+        cardsMeta.length = 0;
+
+        CASES.forEach((c, idx) => {
+          const numStr = "#" + String(idx + 1).padStart(2, "0");
+          const cardEl = document.createElement("article");
+          cardEl.className = "card";
+          cardEl.dataset.suit = c.suit || "major";
+
+          const head = document.createElement("div");
+          head.className = "card-head";
+          const titleSpan = document.createElement("div");
+          titleSpan.innerHTML =
+            '<span class="card-id">' + numStr + " · " + c.id + "</span>" +
+            '<span class="card-tarot">' + (c.tarot ? c.tarot.roman + " " + c.tarot.name : "") + "</span>";
+          const bgTag = document.createElement("span");
+          bgTag.className = "bg-tag";
+          head.appendChild(titleSpan);
+          head.appendChild(bgTag);
+
+          const wrap = document.createElement("div");
+          wrap.className = "canvas-wrap";
+          const canvas = document.createElement("canvas");
+          canvas.width = 540;
+          canvas.height = 240;
+          wrap.appendChild(canvas);
+
+          const body = document.createElement("div");
+          body.className = "card-body";
+          const h3 = document.createElement("h3");
+          h3.className = "node-title";
+          const cap = document.createElement("p");
+          cap.className = "node-caption";
+          const desc = document.createElement("p");
+          desc.className = "node-desc";
+
+          const foot = document.createElement("div");
+          foot.className = "card-foot";
+          const stepInfo = document.createElement("span");
+          stepInfo.className = "bg-tag";
+          const flagBtn = document.createElement("button");
+          flagBtn.type = "button";
+          flagBtn.className = "flag-btn";
+          flagBtn.textContent = "標記待修";
+          flagBtn.addEventListener("click", () => {
+            if (flaggedSet.has(c.id)) {
+              flaggedSet.delete(c.id);
+              cardEl.classList.remove("flagged");
+              flagBtn.textContent = "標記待修";
+            } else {
+              flaggedSet.add(c.id);
+              cardEl.classList.add("flagged");
+              flagBtn.textContent = "已標記待修";
+            }
+            updateFlaggedButton();
+          });
+          foot.appendChild(stepInfo);
+          foot.appendChild(flagBtn);
+
+          body.appendChild(h3);
+          body.appendChild(cap);
+          body.appendChild(desc);
+          body.appendChild(foot);
+
+          cardEl.appendChild(head);
+          cardEl.appendChild(wrap);
+          cardEl.appendChild(body);
+          grid.appendChild(cardEl);
+
+          cardsMeta.push({ c, cardEl, canvas, bgTag, h3, cap, desc, stepInfo });
+        });
+      }
+
+      function applyFilter() {
+        cardsMeta.forEach((m) => {
+          const match = activeSuit === "all" || m.c.suit === activeSuit;
+          m.cardEl.classList.toggle("hidden", !match);
+        });
+      }
+
+      async function renderAllScenes() {
+        const myToken = ++renderToken;
+        const total = cardsMeta.length;
+        for (let i = 0; i < total; i++) {
+          if (myToken !== renderToken) return;
+          const m = cardsMeta[i];
+          const nodeEntries = Object.entries(m.c.nodes || {});
+          if (nodeEntries.length === 0) continue;
+          const chosen = nodeEntries[Math.min(stepIndex, nodeEntries.length - 1)];
+          const nodeKey = chosen[0];
+          const node = chosen[1];
+
+          m.h3.textContent = node.title || "";
+          m.cap.textContent = (node.sceneHint && node.sceneHint.caption) ? node.sceneHint.caption : "（無副標）";
+          m.desc.textContent = node.desc || "";
+          m.bgTag.textContent = "bg: " + ((node.sceneHint && node.sceneHint.bg) || "custom");
+          m.stepInfo.textContent = nodeKey + " (" + nodeEntries.length + " steps)";
+
+          const hint = node.sceneHint
+            ? Object.assign({}, node.sceneHint, { caseId: m.c.id, stepId: nodeKey })
+            : { caseId: m.c.id, stepId: nodeKey };
+
+          SceneStage.setIdle(nodeKey, [], hint);
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+          if (myToken !== renderToken) return;
+
+          const ctx = m.canvas.getContext("2d");
+          ctx.clearRect(0, 0, 540, 240);
+          ctx.drawImage(offscreen, 0, 0, 540, 240);
+          statusEl.textContent = "已渲染 " + (i + 1) + " / " + total;
+        }
+        SceneStage.stop();
+        statusEl.textContent = "全部 " + total + " 案渲染完成 (STEP " + (stepIndex + 1) + ")";
+      }
+
+      document.querySelectorAll("[data-suit]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeSuit = btn.dataset.suit;
+          document.querySelectorAll("[data-suit]").forEach((b) => b.classList.toggle("active", b === btn));
+          applyFilter();
+        });
+      });
+
+      document.querySelectorAll("[data-step]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          stepIndex = Number(btn.dataset.step) || 0;
+          document.querySelectorAll("[data-step]").forEach((b) => b.classList.toggle("active", b === btn));
+          renderAllScenes();
+        });
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        const lines = cardsMeta
+          .filter((m) => flaggedSet.has(m.c.id))
+          .map((m) => m.c.id + " (" + (m.c.tarot ? m.c.tarot.name : "") + " - " + m.h3.textContent + ")");
+        const text = lines.length > 0 ? lines.join("\n") : "（尚未標記任何待修案件）";
+        try {
+          await navigator.clipboard.writeText(text);
+          copyBtn.textContent = "已複製 " + lines.length + " 筆！";
+          setTimeout(updateFlaggedButton, 1500);
+        } catch (_) {
+          window.prompt("請手動複製待修清單：", text);
+        }
+      });
+
+      buildCards();
+      applyFilter();
+      renderAllScenes();
+    })();
+  </script>
+</body>
+</html>
