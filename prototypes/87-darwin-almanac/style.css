@@ -1623,10 +1623,25 @@ body {
 }
 
 .ending-tarot-info {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 5px;
+}
+
+.ending-darwin-meme {
+  width: 78px;
+  height: 96px;
+  object-fit: cover;
+  object-position: center 20%;
+  flex-shrink: 0;
+  mix-blend-mode: screen;
+  opacity: 0.92;
+  border-radius: 6px;
+  pointer-events: none;
+  margin-left: auto;
 }
 
 .ending-arcana-name {

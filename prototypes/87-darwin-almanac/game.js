@@ -105,6 +105,7 @@ const dom = {
   endingArcanaName: document.getElementById("endingArcanaName"),
   orientationPill: document.getElementById("orientationPill"),
   endingStamp: document.getElementById("endingStamp"),
+  endingDarwinMeme: document.getElementById("endingDarwinMeme"),
   endingTitle: document.getElementById("endingTitle"),
   syncBanner: document.getElementById("syncBanner"),
   syncLabel: document.getElementById("syncLabel"),
@@ -1014,6 +1015,10 @@ function showEnding(endingId) {
   dom.endingStamp.style.animation = "none";
   void dom.endingStamp.offsetWidth;
   dom.endingStamp.style.animation = "";
+
+  if (dom.endingDarwinMeme) {
+    dom.endingDarwinMeme.classList.toggle("hidden", ending.category !== "winner");
+  }
 
   dom.endingTitle.textContent = ending.title;
 
