@@ -1194,32 +1194,34 @@ const SceneStage = (() => {
         ctx.stroke();
       }
     } else if (bgType === "river") {
-      // 河岸大樹 (x = 96) + 右側急流 (x = 260..540)
+      // 河岸大樹 (x = 96) + 右側水面 (y = 194，與地平線完全接齊)
       ctx.strokeStyle = GOLD_SOFT;
       ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.moveTo(96, 194);
-      ctx.lineTo(96, 128);
+      ctx.lineTo(96, 138);
+      ctx.moveTo(96, 158);
+      ctx.lineTo(80, 142);
       ctx.moveTo(96, 152);
-      ctx.lineTo(80, 136);
-      ctx.moveTo(96, 146);
-      ctx.lineTo(114, 132);
+      ctx.lineTo(112, 138);
       ctx.stroke();
       ctx.beginPath();
-      ctx.arc(96, 120, 20, 0, Math.PI * 2);
+      ctx.arc(96, 118, 20, 0, Math.PI * 2);
       ctx.fillStyle = "#0b111a";
       ctx.fill();
       ctx.stroke();
 
-      const wg = ctx.createLinearGradient(0, 188, 0, H);
+      const wg = ctx.createLinearGradient(0, 194, 0, H);
       wg.addColorStop(0, "#12243b");
       wg.addColorStop(1, "#080d17");
       ctx.fillStyle = wg;
-      ctx.fillRect(260, 192, W - 260, H - 192);
+      ctx.fillRect(260, 194, W - 260, H - 194);
       ctx.strokeStyle = GOLD_SOFT;
       ctx.beginPath();
-      ctx.moveTo(260, 192);
-      ctx.lineTo(W, 192);
+      ctx.moveTo(260, 194);
+      ctx.lineTo(W, 194);
+      ctx.moveTo(260, 194);
+      ctx.lineTo(260, H);
       ctx.stroke();
     } else if (bgType === "roof") {
       // 公寓外牆 + 斜屋頂 + 天窗
