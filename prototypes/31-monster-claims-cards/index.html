@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+JP:wght@500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=39" />
+  <link rel="stylesheet" href="./style.css?v=40" />
 </head>
 <body>
   <!-- 介面小圖示：復古版畫墨線＋錯位套印向量圖 -->
@@ -69,18 +69,22 @@
     <header class="board hud-top">
       <div class="hud-row1">
         <div class="cal" id="calStrip" role="img"></div>
-        <div class="rank-bar" id="rankBar" title="兩週目標：累積 24 防禦準備金，晉升魔界總精算師">
-          <span class="rank-badge" id="rankBadge">實習生</span>
-          <div class="rank-track">
-            <i class="rank-fill" id="rankFill"></i>
-            <b class="rank-tick" style="left:21%"></b>
-            <b class="rank-tick" style="left:46%"></b>
-            <b class="rank-tick" style="left:71%"></b>
-          </div>
-          <span class="rank-val">🛡<b id="v-r">0</b>/24</span>
-        </div>
-        <div class="score-pill" id="scorePill" title="本局業績總分與連擊倍率（連續穩健審單／抓詐保／蓋藍章可疊高倍率衝分！）"><b id="v-s">0</b><span class="combo-tag hidden" id="v-combo">×1.0</span></div>
+        <span class="quota-countdown" id="quotaCountdown">週五檢定・剩 5 天</span>
         <button class="gear-btn" id="gearBtn" title="設定" aria-label="設定"><svg><use href="#i-gear"/></svg></button>
+      </div>
+
+      <div class="siege-goal" id="siegeGoal" title="週五打烊前湊齊防禦軍費；勇者逼近至 10 即攻進魔王城">
+        <div class="siege-map">
+          <div class="siege-road"></div>
+          <span class="hero-pin" id="heroPin" style="left:32%">⚔</span>
+          <span class="castle-pin" id="castlePin">🏰</span>
+        </div>
+        <div class="goal-bar" id="rankBar">
+          <span class="goal-lbl" id="quotaLabel">週五軍費</span>
+          <div class="rank-track"><i class="rank-fill" id="rankFill"></i></div>
+          <span class="goal-val">🛡<b id="v-r">0</b>/<b id="v-rq">8</b>G</span>
+          <span class="reserve-pop hidden" id="reservePop"></span>
+        </div>
       </div>
 
       <div class="meters hud-meters">
@@ -150,18 +154,18 @@
           </div>
         </div>
         <button type="button" class="tray-drawer-btn" id="trayDrawerBtn" aria-expanded="false">
-          <span id="traySummary">委託 0/3・小物 0</span>
+          <span id="traySummary">小物 0</span>
           <span class="tray-arrow" id="trayArrow">▾ 展開</span>
         </button>
         <div class="tray-drawer hidden" id="trayDrawer">
           <div class="tray-notes">
             <div class="board-notes">
-              <div id="directiveText"></div>
+              <div class="hidden" id="directiveText"></div>
               <div id="newsMini"></div>
               <div id="activeClause"></div>
             </div>
           </div>
-          <div class="goals-mini" id="goalsMini"></div>
+          <div class="goals-mini hidden" id="goalsMini"></div>
           <div class="tray-items">
             <div class="relic-bar" id="relicBar"></div>
             <div class="project-bar hidden" id="projectBar"></div>
