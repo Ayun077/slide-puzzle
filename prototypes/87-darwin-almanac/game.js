@@ -18,6 +18,17 @@ const state = {
   drawnCaseIds: [],
   selectedDrawCaseId: null,
   isAnimating: false,
+  inspectedKeys: new Set(),
+  inspectLeft: 0,
+  currentCaseFacts: [],
+  run: {
+    active: false,
+    caseIds: [],
+    index: 0,
+    dignity: 3,
+    wallet: 3,
+    results: [],
+  },
 };
 
 const dom = {
@@ -36,6 +47,7 @@ const dom = {
   homeUprightCount: document.getElementById("homeUprightCount"),
   homeReversedCount: document.getElementById("homeReversedCount"),
   reshuffleBtn: document.getElementById("reshuffleBtn"),
+  startRunBtn: document.getElementById("startRunBtn"),
   drawPrompt: document.getElementById("drawPrompt"),
   drawFan: document.getElementById("drawFan"),
   prophecyPlaceholder: document.getElementById("prophecyPlaceholder"),
@@ -69,7 +81,13 @@ const dom = {
   playCaseBadge: document.getElementById("playCaseBadge"),
   playCaseTitle: document.getElementById("playCaseTitle"),
   playStepPill: document.getElementById("playStepPill"),
+  runStatusBar: document.getElementById("runStatusBar"),
+  runStepLabel: document.getElementById("runStepLabel"),
+  runDignityMeter: document.getElementById("runDignityMeter"),
+  runWalletMeter: document.getElementById("runWalletMeter"),
   tagsItems: document.getElementById("tagsItems"),
+  inspectBar: document.getElementById("inspectBar"),
+  inspectLeftPill: document.getElementById("inspectLeftPill"),
   factsGrid: document.getElementById("factsGrid"),
   stageFrame: document.getElementById("stageFrame"),
   sceneCanvas: document.getElementById("sceneCanvas"),
@@ -97,10 +115,132 @@ const dom = {
   historyFact: document.getElementById("historyFact"),
   historyScience: document.getElementById("historyScience"),
   endingUndoBtn: document.getElementById("endingUndoBtn"),
+  endingNextRunBtn: document.getElementById("endingNextRunBtn"),
   endingRestartBtn: document.getElementById("endingRestartBtn"),
   endingAlmanacBtn: document.getElementById("endingAlmanacBtn"),
   endingHomeBtn: document.getElementById("endingHomeBtn"),
+
+  runSummaryView: document.getElementById("runSummaryView"),
+  runCompatPill: document.getElementById("runCompatPill"),
+  runSummaryTitle: document.getElementById("runSummaryTitle"),
+  runSummaryDesc: document.getElementById("runSummaryDesc"),
+  summaryDignity: document.getElementById("summaryDignity"),
+  summaryWallet: document.getElementById("summaryWallet"),
+  runTrioGrid: document.getElementById("runTrioGrid"),
+  playAgainRunBtn: document.getElementById("playAgainRunBtn"),
+  runBackHomeBtn: document.getElementById("runBackHomeBtn"),
 };
+
+function normalizeCasesAndEndings() {
+  const endingToCase = {};
+
+  CASES.forEach((c) => {
+    if (!c.nodes && c.steps) {
+      const nodes = {};
+      const entries = Object.entries(c.steps);
+      entries.forEach(([stepKey, s]) => {
+        const nodeKey = `step${stepKey}`;
+        nodes[nodeKey] = {
+          step: `STEP ${stepKey}`,
+          title: s.title || c.title || "",
+          desc: s.text || "",
+          facts: Object.entries(c.meta || {}).map(([label, value]) => ({ label, value })),
+          sceneHint: s.sceneHint || null,
+          choices: (s.choices || []).map((ch) => ({
+            label: ch.label || "",
+            meta: ch.hint || "",
+            nextNode: typeof ch.next === "number" ? `step${ch.next}` : null,
+            endingId: typeof ch.next === "string" ? ch.next : null,
+            actionHint: ch.actionHint || null,
+          })),
+        };
+      });
+      c.nodes = nodes;
+      c.startNode = entries.length > 0 ? `step${entries[0][0]}` : "step1";
+    }
+
+    if (!c.date) c.date = c.year || "真實檔案";
+    if (!c.summary) c.summary = c.title || "";
+    if (c.tarot) {
+      if (!c.tarot.prophecy) c.tarot.prophecy = c.prophecy || "";
+      if (!c.tarot.upright) c.tarot.upright = "審慎避險";
+      if (!c.tarot.reversed) c.tarot.reversed = c.tarot.keyword || "逆位留名";
+    }
+
+    const collected = new Set(Array.isArray(c.endingIds) ? c.endingIds : []);
+    if (c.nodes) {
+      Object.values(c.nodes).forEach((n) => {
+        (n.choices || []).forEach((ch) => {
+          if (ch.endingId) collected.add(ch.endingId);
+          if (ch.conditionalEnding && ch.conditionalEnding.endingId) {
+            collected.add(ch.conditionalEnding.endingId);
+          }
+        });
+      });
+    }
+    c.endingIds = [...collected];
+    c.endingIds.forEach((eid) => {
+      endingToCase[eid] = c;
+    });
+  });
+
+  Object.entries(ENDINGS).forEach(([key, e]) => {
+    const caseObj = e.caseId ? CASES.find((c) => c.id === e.caseId) : endingToCase[key];
+    if (!e.caseId && caseObj) e.caseId = caseObj.id;
+    if (e.id && !String(e.id).startsWith("#")) {
+      e.id = `#${String(e.id).replace(/^E/i, "")}`;
+    }
+
+    if (!e.category) {
+      if (e.tier === "upright") {
+        e.category = "safe";
+      } else {
+        e.category = caseObj && caseObj.category === "legend" ? "legend" : "winner";
+      }
+    }
+
+    if (!e.orientationLabel) {
+      e.orientationLabel = e.title || (e.category === "safe" ? "正位・審慎生還" : "逆位・載入檔案");
+    }
+    if (e.subtitle) {
+      e.title = e.subtitle;
+    }
+    if (!e.outcome) e.outcome = e.summary || "";
+    if (!e.hint) e.hint = e.cause || "嘗試不同現場判斷以解鎖此結局。";
+
+    if (!e.history) {
+      const records =
+        caseObj && caseObj.meta
+          ? Object.entries(caseObj.meta).map(([k, v]) => `${k}：${v}`)
+          : [];
+      e.history = {
+        year: (caseObj && caseObj.year) || "真實檔案",
+        location: (caseObj && caseObj.location) || "歷史現場",
+        records,
+        fact: e.cause || e.outcome || "",
+        science: e.lesson || "",
+      };
+    }
+
+    if (!e.sync) {
+      if (e.category === "safe") {
+        e.sync = {
+          rate: 25,
+          status: "diverge",
+          label: "歷史分歧（安全結案）",
+          note: e.cause || "你在關鍵時刻收手，改寫了原本的紀錄。",
+        };
+      } else {
+        e.sync = {
+          rate: 100,
+          status: "match",
+          label: "歷史同步率 100%",
+          note: e.cause || "你與真實檔案當事人做出了相同的決定。",
+        };
+      }
+    }
+  });
+}
 
 function loadProgress() {
   try {
@@ -181,11 +321,12 @@ function switchView(viewName) {
   dom.almanacView.classList.toggle("hidden", viewName !== "almanac");
   dom.playView.classList.toggle("hidden", viewName !== "play");
   dom.endingView.classList.toggle("hidden", viewName !== "ending");
+  if (dom.runSummaryView) dom.runSummaryView.classList.toggle("hidden", viewName !== "runSummary");
   if (viewName !== "play" && typeof SceneStage !== "undefined") {
     SceneStage.stop();
   }
   if (typeof SoundFX !== "undefined" && SoundFX.setBGMScene) {
-    const bgmScene = viewName === "play" ? "play" : viewName === "ending" ? "ending" : "home";
+    const bgmScene = viewName === "play" ? "play" : viewName === "ending" || viewName === "runSummary" ? "ending" : "home";
     SoundFX.setBGMScene(bgmScene);
   }
 }
@@ -197,7 +338,7 @@ function renderIntro() {
     const iconHtml = typeof TarotArt !== "undefined" ? TarotArt.icon("soundOn") : "";
     dom.introHint.innerHTML =
       unlockedArcana > 0
-        ? `${iconHtml} 已收錄 ${unlockedArcana}/${MAJOR_ARCANA.length} 張大牌 · 建議開啟音效`
+        ? `${iconHtml} 已收錄 ${unlockedArcana}/${CASES.length} 張牌 · 建議開啟音效`
         : `${iconHtml} 開啟音效體驗更佳`;
   }
   switchView("intro");
@@ -452,7 +593,156 @@ function renderAlmanacBook() {
   switchView("almanac");
 }
 
-// === 3. 遊玩流程 ===
+// === 3. 遊玩流程（含現場勘查、選項洗牌與三牌陣壓力） ===
+function renderMeters(count, symbol) {
+  const filled = Math.max(0, Math.min(3, count));
+  const empty = 3 - filled;
+  return symbol.repeat(filled) + "·".repeat(empty);
+}
+
+function updateRunStatusBar() {
+  if (!dom.runStatusBar) return;
+  if (!state.run.active) {
+    dom.runStatusBar.classList.add("hidden");
+    return;
+  }
+  dom.runStatusBar.classList.remove("hidden");
+  if (dom.runStepLabel) dom.runStepLabel.textContent = `命運牌陣 ${state.run.index + 1}/3`;
+  if (dom.runDignityMeter) dom.runDignityMeter.textContent = `尊嚴 ${renderMeters(state.run.dignity, "◆")}`;
+  if (dom.runWalletMeter) dom.runWalletMeter.textContent = `荷包 ${renderMeters(state.run.wallet, "●")}`;
+}
+
+function classifyCostType(ending) {
+  if (!ending || ending.category !== "safe") return "none";
+  const text = `${ending.title || ""} ${ending.outcome || ""} ${ending.sync && ending.sync.note ? ending.sync.note : ""}`;
+  if (/[錢費賠金元買罰租損]/.test(text) || /破財|報廢|賠償|花錢/.test(text)) {
+    return "wallet";
+  }
+  return "dignity";
+}
+
+function startTripleRun() {
+  const pool = [...CASES];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  state.run = {
+    active: true,
+    caseIds: pool.slice(0, 3).map((c) => c.id),
+    index: 0,
+    dignity: 3,
+    wallet: 3,
+    results: [],
+  };
+  startCase(state.run.caseIds[0]);
+}
+
+function renderRunSummary() {
+  const res = state.run.results;
+  const revCount = res.filter((r) => !r.isUpright).length;
+  const totalBlind = res.reduce((acc, r) => acc + (r.blindCount || 0), 0);
+  const compat = Math.min(100, revCount * 30 + totalBlind * 5 + (state.run.dignity === 0 ? 10 : 0));
+
+  let rankTitle = "天選常識守護者";
+  let rankDesc = "你在三個截然不同的現場裡皆全身而退，並保住了足夠的尊嚴與荷包，連達爾文都點頭離席。";
+  if (revCount === 3) {
+    rankTitle = "歷史同步率 100% · 傳奇標本";
+    rankDesc = "三張牌全數逆位留名！你的每個決定都精準重現了歷史現場，檔案館已經為你留好專屬陳列櫃。";
+  } else if (revCount === 2) {
+    rankTitle = "達爾文獎準候選人";
+    rankDesc = "雖然偶爾煞住了車，但大部分時候你還是順著直覺走進了最荒謬的結局。";
+  } else if (revCount === 1) {
+    rankTitle = "偶爾斷線的理性派";
+    rankDesc = "前兩步都相當冷靜，卻在其中一個看似合理的瞬間被面子或貪念帶偏了方向。";
+  } else if (state.run.dignity + state.run.wallet <= 3) {
+    rankTitle = "過度謹慎的活化石";
+    rankDesc = "雖然三案全數生還，但一路花錢消災又認輸掃興，你的尊嚴與荷包已經所剩無幾。";
+  }
+
+  if (dom.runCompatPill) dom.runCompatPill.textContent = `達爾文相容度 ${compat}%`;
+  if (dom.runSummaryTitle) dom.runSummaryTitle.textContent = rankTitle;
+  if (dom.runSummaryDesc) dom.runSummaryDesc.textContent = rankDesc;
+  if (dom.summaryDignity) dom.summaryDignity.textContent = renderMeters(state.run.dignity, "◆");
+  if (dom.summaryWallet) dom.summaryWallet.textContent = renderMeters(state.run.wallet, "●");
+
+  if (dom.runTrioGrid) {
+    dom.runTrioGrid.innerHTML = "";
+    res.forEach((r) => {
+      const c = getCaseById(r.caseId);
+      const card = document.createElement("div");
+      card.className = `run-trio-item ${r.isUpright ? "" : "is-reversed"}`;
+      const svg = typeof TarotArt !== "undefined" && c ? TarotArt.getCardArtSVG(c.id) : "";
+      card.innerHTML = `
+        <div class="run-trio-svg ${r.isUpright ? "" : "is-reversed"}">${svg}</div>
+        <div class="run-trio-name">${c && c.tarot ? c.tarot.name : ""}</div>
+        <span class="run-trio-tag ${r.isUpright ? "is-up" : "is-rev"}">${r.isUpright ? "正位生還" : "逆位留名"}</span>
+      `;
+      dom.runTrioGrid.appendChild(card);
+    });
+  }
+
+  state.run.active = false;
+  switchView("runSummary");
+}
+
+function inspectNextFact() {
+  if (state.inspectLeft <= 0) return false;
+  const caseObj = getCaseById(state.currentCaseId);
+  const node = caseObj && caseObj.nodes[state.currentNodeId];
+  if (!node || !Array.isArray(node.facts)) return false;
+
+  const target = node.facts.find((f) => !state.inspectedKeys.has(f.label || f.k));
+  if (!target) return false;
+  state.inspectedKeys.add(target.label || target.k);
+  state.inspectLeft -= 1;
+  if (typeof SoundFX !== "undefined") SoundFX.playTag();
+  renderFactsInteractive(node);
+  return true;
+}
+
+function renderFactsInteractive(node) {
+  if (!dom.factsGrid) return;
+  dom.factsGrid.innerHTML = "";
+  const facts = Array.isArray(node.facts) ? node.facts : [];
+
+  if (dom.inspectLeftPill) {
+    dom.inspectLeftPill.textContent = state.inspectLeft > 0 ? `剩餘 ${state.inspectLeft} 次` : "勘查次數已用盡";
+    dom.inspectLeftPill.classList.toggle("is-empty", state.inspectLeft <= 0);
+  }
+
+  facts.forEach((fact) => {
+    const k = fact.label || fact.k;
+    const v = fact.value || fact.v;
+    const revealed = state.inspectedKeys.has(k);
+
+    if (revealed) {
+      const chip = document.createElement("div");
+      chip.className = "fact-chip is-revealed";
+      chip.innerHTML = `<span class="fact-k">${k}：</span><span class="fact-v">${v}</span>`;
+      dom.factsGrid.appendChild(chip);
+    } else if (state.inspectLeft > 0) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "fact-chip is-inspectable";
+      btn.innerHTML = `<span class="fact-k">[ 檢視線索 ]</span> <span class="fact-v">${k}</span>`;
+      btn.addEventListener("click", () => {
+        if (state.inspectLeft <= 0 || state.inspectedKeys.has(k)) return;
+        state.inspectedKeys.add(k);
+        state.inspectLeft -= 1;
+        if (typeof SoundFX !== "undefined") SoundFX.playTag();
+        renderFactsInteractive(node);
+      });
+      dom.factsGrid.appendChild(btn);
+    } else {
+      const locked = document.createElement("div");
+      locked.className = "fact-chip is-locked";
+      locked.innerHTML = `<span class="fact-k">${k}：</span><span class="fact-v">未及確認（盲點）</span>`;
+      dom.factsGrid.appendChild(locked);
+    }
+  });
+}
+
 function startCase(caseId) {
   const caseObj = getCaseById(caseId);
   if (!caseObj) return;
@@ -461,6 +751,13 @@ function startCase(caseId) {
   state.currentNodeId = caseObj.startNode;
   state.tags = [];
   state.history = [];
+  state.inspectedKeys = new Set();
+
+  const startNode = caseObj.nodes[caseObj.startNode];
+  const facts = startNode && Array.isArray(startNode.facts) ? startNode.facts : [];
+  state.currentCaseFacts = facts;
+  state.inspectLeft = facts.length <= 1 ? facts.length : Math.min(2, facts.length - 1);
+
   renderPlayNode();
   switchView("play");
 }
@@ -469,6 +766,8 @@ function renderPlayNode() {
   const caseObj = getCaseById(state.currentCaseId);
   const node = caseObj.nodes[state.currentNodeId];
   if (!node) return;
+
+  updateRunStatusBar();
 
   dom.playCaseBadge.textContent = `${caseObj.tarot.roman} · ${caseObj.tarot.name}`;
   dom.playCaseTitle.textContent = `${caseObj.year} ${caseObj.location}`;
@@ -482,13 +781,7 @@ function renderPlayNode() {
     dom.tagsItems.appendChild(span);
   });
 
-  dom.factsGrid.innerHTML = "";
-  node.facts.forEach((fact) => {
-    const chip = document.createElement("div");
-    chip.className = "fact-chip";
-    chip.innerHTML = `<span class="fact-k">${fact.label || fact.k}：</span><span class="fact-v">${fact.value || fact.v}</span>`;
-    dom.factsGrid.appendChild(chip);
-  });
+  renderFactsInteractive(node);
 
   state.isAnimating = false;
   dom.stageStatus.classList.add("hidden");
@@ -500,14 +793,34 @@ function renderPlayNode() {
   dom.nodeDesc.textContent = node.desc;
 
   dom.choiceList.innerHTML = "";
-  node.choices.forEach((choice) => {
+  // 洗牌選項順序，避免第一個固定是安全選項
+  const shuffledChoices = [...(node.choices || [])];
+  for (let i = shuffledChoices.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffledChoices[i], shuffledChoices[j]] = [shuffledChoices[j], shuffledChoices[i]];
+  }
+
+  shuffledChoices.forEach((choice) => {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "choice-btn";
     const mainTxt = choice.label || choice.text || "";
     const metaTxt = choice.meta || choice.tag || "";
+
+    let costBadge = "";
+    const endId = choice.endingId || (typeof choice.next === "string" ? choice.next : null);
+    if (state.run.active && endId && ENDINGS[endId] && ENDINGS[endId].category === "safe") {
+      const cType = classifyCostType(ENDINGS[endId]);
+      const isKnifeEdge = state.history.length >= 1 && state.inspectedKeys.size > 0;
+      if (!isKnifeEdge) {
+        costBadge = `<span class="choice-cost-badge">${cType === "wallet" ? "荷包 -1" : "尊嚴 -1"}</span>`;
+      } else {
+        costBadge = `<span class="choice-cost-badge">識破避險（保住尊嚴）</span>`;
+      }
+    }
+
     btn.innerHTML = `
-      <span class="choice-main">${mainTxt}</span>
+      <span class="choice-main">${mainTxt}${costBadge}</span>
       ${metaTxt ? `<span class="choice-meta">${metaTxt}</span>` : ""}
     `;
     btn.addEventListener("click", () => handleChoice(choice, btn));
@@ -660,8 +973,47 @@ function showEnding(endingId) {
     dom.historyMetaRow.appendChild(chip);
   });
 
+  // 顯示未勘查到的現場盲點線索
+  const uninspected = (state.currentCaseFacts || []).filter((f) => !state.inspectedKeys.has(f.label || f.k));
+  uninspected.forEach((f) => {
+    const chip = document.createElement("span");
+    chip.className = "history-chip";
+    chip.textContent = `未確認盲點｜${f.label || f.k}：${f.value || f.v}`;
+    dom.historyMetaRow.appendChild(chip);
+  });
+
   dom.historyFact.textContent = ending.history.fact;
   dom.historyScience.textContent = ending.history.science;
+
+  if (dom.endingNextRunBtn) {
+    if (state.run.active) {
+      let costType = classifyCostType(ending);
+      const isKnifeEdge = state.history.length >= 2 && state.inspectedKeys.size > 0;
+      if (isUpright && isKnifeEdge) {
+        costType = "none";
+      } else if (costType === "wallet" && state.run.wallet > 0) {
+        state.run.wallet -= 1;
+      } else if (costType === "dignity" && state.run.dignity > 0) {
+        state.run.dignity -= 1;
+      }
+      state.run.results[state.run.index] = {
+        caseId: ending.caseId,
+        endingId,
+        isUpright,
+        costType,
+        blindCount: uninspected.length,
+      };
+      dom.endingNextRunBtn.classList.remove("hidden");
+      dom.endingNextRunBtn.textContent =
+        state.run.index < 2
+          ? `繼續下一張命運牌 (${state.run.index + 2}/3) →`
+          : "查看三牌陣達爾文鑑定書 →";
+      dom.endingUndoBtn.classList.add("hidden");
+    } else {
+      dom.endingNextRunBtn.classList.add("hidden");
+      dom.endingUndoBtn.classList.remove("hidden");
+    }
+  }
 
   dom.endingUndoBtn.disabled = state.history.length === 0;
   switchView("ending");
@@ -813,9 +1165,45 @@ function bindEvents() {
     renderHome(true);
   });
 
+  if (dom.startRunBtn) {
+    dom.startRunBtn.addEventListener("click", () => {
+      SoundFX.playCardFlip();
+      startTripleRun();
+    });
+  }
+
+  if (dom.endingNextRunBtn) {
+    dom.endingNextRunBtn.addEventListener("click", () => {
+      SoundFX.playClick();
+      if (!state.run.active) return;
+      if (state.run.index < 2) {
+        state.run.index += 1;
+        startCase(state.run.caseIds[state.run.index]);
+      } else {
+        renderRunSummary();
+      }
+    });
+  }
+
+  if (dom.playAgainRunBtn) {
+    dom.playAgainRunBtn.addEventListener("click", () => {
+      SoundFX.playCardFlip();
+      startTripleRun();
+    });
+  }
+
+  if (dom.runBackHomeBtn) {
+    dom.runBackHomeBtn.addEventListener("click", () => {
+      SoundFX.playClick();
+      state.run.active = false;
+      renderHome(true);
+    });
+  }
+
   dom.enterDrawnCaseBtn.addEventListener("click", () => {
     if (!state.selectedDrawCaseId) return;
     SoundFX.playClick();
+    state.run.active = false;
     startCase(state.selectedDrawCaseId);
   });
 
@@ -849,11 +1237,13 @@ function bindEvents() {
 
   dom.backHomeBtn.addEventListener("click", () => {
     SoundFX.playClick();
+    state.run.active = false;
     renderHome(false);
   });
 
   dom.endingHomeBtn.addEventListener("click", () => {
     SoundFX.playClick();
+    state.run.active = false;
     renderHome(true);
   });
 
@@ -896,6 +1286,8 @@ function bindEvents() {
     dom.stageFrame.addEventListener("click", () => {
       if (state.isAnimating && typeof SceneStage !== "undefined") {
         SceneStage.skipAction();
+      } else {
+        inspectNextFact();
       }
     });
   }
@@ -951,6 +1343,7 @@ function hydrateIcons() {
 }
 
 function init() {
+  normalizeCasesAndEndings();
   hydrateIcons();
   loadProgress();
   if (typeof SoundFX !== "undefined" && SoundFX.initBGM) {
