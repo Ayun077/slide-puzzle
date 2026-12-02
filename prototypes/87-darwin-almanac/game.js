@@ -764,7 +764,10 @@ function renderPlayNode() {
   state.isAnimating = false;
   dom.stageStatus.classList.add("hidden");
   if (typeof SceneStage !== "undefined") {
-    SceneStage.setIdle(state.currentNodeId, state.tags, node.sceneHint || null);
+    const hint = node.sceneHint
+      ? { ...node.sceneHint, caseId: state.currentCaseId, stepId: state.currentNodeId }
+      : { caseId: state.currentCaseId, stepId: state.currentNodeId };
+    SceneStage.setIdle(state.currentNodeId, state.tags, hint);
   }
 
   dom.nodeTitle.textContent = node.title;
