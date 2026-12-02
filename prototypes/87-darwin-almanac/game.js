@@ -9,6 +9,8 @@ const state = {
   unlocked: new Set(),
   currentCaseId: null,
   currentNodeId: null,
+  currentEndingId: null,
+  activeView: "intro",
   tags: [],
   history: [], // [{ nodeId, tags: [...] }]
   filter: "all",
@@ -57,6 +59,7 @@ const dom = {
   almanacCountBadge: document.getElementById("almanacCountBadge"),
   filterAllBtn: document.getElementById("filterAllBtn"),
   openAlmanacBtn: document.getElementById("openAlmanacBtn"),
+  openAlmanacText: document.getElementById("openAlmanacText"),
   closeAlmanacBtn: document.getElementById("closeAlmanacBtn"),
   almanacModal: document.getElementById("almanacModal"),
   almanacTitle: document.getElementById("almanacTitle"),
@@ -96,6 +99,7 @@ const dom = {
   historyMetaRow: document.getElementById("historyMetaRow"),
   historyFact: document.getElementById("historyFact"),
   historyScience: document.getElementById("historyScience"),
+  endingShareBtn: document.getElementById("endingShareBtn"),
   endingUndoBtn: document.getElementById("endingUndoBtn"),
   endingRestartBtn: document.getElementById("endingRestartBtn"),
   endingAlmanacBtn: document.getElementById("endingAlmanacBtn"),
@@ -282,10 +286,87 @@ function updateTopBadge() {
   if (dom.homeUprightCount) dom.homeUprightCount.textContent = `${uprightCount}/${CASES.length}`;
   if (dom.homeReversedCount) dom.homeReversedCount.textContent = `${reversedCount}/${CASES.length}`;
   if (dom.bookProgressText) dom.bookProgressText.textContent = `${unlockedArcana} / ${totalDeck}`;
-  if (dom.filterAllBtn) dom.filterAllBtn.textContent = `全部 (${Object.keys(ENDINGS).length})`;
+  if (dom.filterAllBtn) {
+    const n = Object.keys(ENDINGS).length;
+    dom.filterAllBtn.textContent = typeof I18N !== "undefined" ? I18N.t("filterAll", { n }) : `全部 (${n})`;
+  }
+}
+
+function applyI18nUI() {
+  if (typeof I18N === "undefined") return;
+  const lang = I18N.getLang();
+  document.documentElement.lang = lang === "ja" ? "ja" : lang === "en" ? "en" : "zh-Hant";
+  document.querySelectorAll(".lang-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.lang === lang);
+  });
+
+  if (dom.brandTitleBtn) dom.brandTitleBtn.textContent = I18N.t("brandTitle");
+  if (dom.openAlmanacText) dom.openAlmanacText.textContent = I18N.t("codexBtn");
+  if (dom.muteBtn) {
+    dom.muteBtn.title = I18N.t("soundToggle");
+    dom.muteBtn.setAttribute("aria-label", I18N.t("soundToggle"));
+  }
+
+  const introTitle = document.querySelector(".intro-title");
+  const introSub = document.querySelector(".intro-sub");
+  const introPremise = document.querySelector(".intro-premise");
+  const introBack = document.querySelector(".intro-back-link");
+  if (introTitle) introTitle.textContent = I18N.t("introTitle");
+  if (introSub) introSub.textContent = I18N.t("introSub");
+  if (introPremise) introPremise.innerHTML = I18N.t("introPremise").replace(/\n/g, "<br />");
+  if (dom.enterArchiveBtn) dom.enterArchiveBtn.textContent = I18N.t("enterArchiveBtn");
+  if (introBack) introBack.textContent = I18N.t("introBackLink");
+
+  const ruleSpans = document.querySelectorAll(".intro-rule > span:last-child");
+  if (ruleSpans.length >= 3) {
+    ruleSpans[0].innerHTML = `<strong>${I18N.t("rule1Title")}</strong> ${I18N.t("rule1Body")}`;
+    ruleSpans[1].innerHTML = `<strong>${I18N.t("rule2Title")}</strong> ${I18N.t("rule2Body")}`;
+    ruleSpans[2].innerHTML = `<strong>${I18N.t("rule3Title")}</strong> ${I18N.t("rule3Body")}`;
+  }
+
+  if (dom.drawPrompt) dom.drawPrompt.textContent = I18N.t("drawPrompt");
+  if (dom.endingShareBtn && !dom.endingShareBtn.disabled) {
+    dom.endingShareBtn.textContent = I18N.t("shareBtn");
+  }
+  if (dom.endingUndoBtn) dom.endingUndoBtn.textContent = I18N.t("undoBtn");
+  if (dom.endingRestartBtn) {
+    const ic = typeof TarotArt !== "undefined" ? TarotArt.icon("shuffle") : "";
+    dom.endingRestartBtn.innerHTML = `${ic} ${I18N.t("replayBtn")}`;
+  }
+  if (dom.endingAlmanacBtn) {
+    const ic = typeof TarotArt !== "undefined" ? TarotArt.icon("book") : "";
+    dom.endingAlmanacBtn.innerHTML = `${ic} ${I18N.t("viewCodexBtn")}`;
+  }
+  if (dom.endingHomeBtn) {
+    const ic = typeof TarotArt !== "undefined" ? TarotArt.icon("cards") : "";
+    dom.endingHomeBtn.innerHTML = `${ic} ${I18N.t("redrawBtn")}`;
+  }
+
+  const histHead = document.querySelector(".history-box-head > span:first-child");
+  if (histHead) {
+    const ic = typeof TarotArt !== "undefined" ? TarotArt.icon("scroll") : "";
+    histHead.innerHTML = `${ic} ${I18N.t("historyBoxTitle")}`;
+  }
+  if (dom.resetProgressBtn) dom.resetProgressBtn.textContent = I18N.t("resetProgress");
+  if (dom.suitTabs) {
+    dom.suitTabs.querySelectorAll("[data-suit]").forEach((btn) => {
+      btn.textContent = I18N.getSuitName(btn.dataset.suit);
+    });
+  }
+  if (dom.filterTabs) {
+    ["winner", "honorable", "legend", "safe"].forEach((cat) => {
+      const btn = dom.filterTabs.querySelector(`[data-filter="${cat}"]`);
+      if (btn) {
+        const ic = typeof TarotArt !== "undefined" ? TarotArt.icon(cat) : "";
+        btn.innerHTML = `${ic} ${I18N.t("cat_" + cat)}`;
+      }
+    });
+  }
+  updateTopBadge();
 }
 
 function switchView(viewName) {
+  state.activeView = viewName;
   if (dom.introView) dom.introView.classList.toggle("hidden", viewName !== "intro");
   if (dom.topBar) dom.topBar.classList.toggle("hidden", viewName === "intro");
   dom.homeView.classList.toggle("hidden", viewName !== "home");
@@ -342,8 +423,9 @@ function renderHome(reshuffle = false) {
   dom.drawPrompt.textContent = "憑直覺抽取一張命運牌";
 
   state.drawnCaseIds.forEach((caseId) => {
-    const c = getCaseById(caseId);
-    if (!c) return;
+    const rawC = getCaseById(caseId);
+    if (!rawC) return;
+    const c = typeof I18N !== "undefined" ? I18N.localizeCase(rawC) : rawC;
     const roman = c.tarot ? c.tarot.roman : "?";
     const isSelected = state.selectedDrawCaseId === c.id;
     const isDimmed = state.selectedDrawCaseId && !isSelected;
@@ -607,7 +689,8 @@ function renderChoicesForNode(node, reshuffle = true) {
 }
 
 function renderPlayNode() {
-  const caseObj = getCaseById(state.currentCaseId);
+  const rawCase = getCaseById(state.currentCaseId);
+  const caseObj = typeof I18N !== "undefined" ? I18N.localizeCase(rawCase) : rawCase;
   const node = caseObj.nodes[state.currentNodeId];
   if (!node) return;
 
@@ -725,8 +808,9 @@ function undoStep() {
 }
 
 function showEnding(endingId) {
-  const ending = ENDINGS[endingId];
-  if (!ending) return;
+  const rawEnding = ENDINGS[endingId];
+  if (!rawEnding) return;
+  state.currentEndingId = endingId;
 
   const isNew = !state.unlocked.has(endingId);
   if (isNew) {
@@ -735,8 +819,11 @@ function showEnding(endingId) {
     updateTopBadge();
   }
 
+  const rawCase = getCaseById(rawEnding.caseId);
+  const caseObj = typeof I18N !== "undefined" ? I18N.localizeCase(rawCase) : rawCase;
+  const ending = typeof I18N !== "undefined" ? I18N.localizeEnding(rawEnding, rawEnding.caseId) : rawEnding;
   const catInfo = CATEGORY_META[ending.category];
-  const caseObj = getCaseById(ending.caseId);
+  const catLabel = typeof I18N !== "undefined" ? I18N.t("cat_" + ending.category) : catInfo.label;
   SoundFX.playStamp(ending.category);
 
   dom.endingIdLabel.textContent = `FILE ${ending.id}`;
@@ -751,14 +838,16 @@ function showEnding(endingId) {
     dom.endingArcanaName.textContent = `${caseObj.tarot.roman} · ${caseObj.tarot.name}`;
   }
   if (dom.orientationPill && caseObj && caseObj.tarot) {
+    const upPrefix = typeof I18N !== "undefined" ? I18N.t("uprightPrefix") : "正位";
+    const revPrefix = typeof I18N !== "undefined" ? I18N.t("reversedPrefix") : "逆位";
     dom.orientationPill.className = `orientation-pill ${isUpright ? "is-upright" : "is-reversed"}`;
     dom.orientationPill.textContent = isUpright
-      ? `正位・${caseObj.tarot.upright}`
-      : `逆位・${caseObj.tarot.reversed}`;
+      ? `${upPrefix}・${caseObj.tarot.upright}`
+      : `${revPrefix}・${caseObj.tarot.reversed}`;
   }
 
   dom.endingStamp.className = `rubber-stamp ${catInfo.className}`;
-  dom.endingStamp.innerHTML = `${typeof TarotArt !== "undefined" ? TarotArt.icon(ending.category) : ""} ${catInfo.label}`;
+  dom.endingStamp.innerHTML = `${typeof TarotArt !== "undefined" ? TarotArt.icon(ending.category) : ""} ${catLabel}`;
   dom.endingStamp.style.animation = "none";
   void dom.endingStamp.offsetWidth;
   dom.endingStamp.style.animation = "";
@@ -812,13 +901,14 @@ function closeAlmanac() {
 
 function renderAlmanacList() {
   const allEndings = Object.entries(ENDINGS);
-  const caseObjScope = state.modalCaseId ? getCaseById(state.modalCaseId) : null;
+  const rawScope = state.modalCaseId ? getCaseById(state.modalCaseId) : null;
+  const caseObjScope = rawScope && typeof I18N !== "undefined" ? I18N.localizeCase(rawScope) : rawScope;
 
   if (caseObjScope) {
     dom.almanacTitle.textContent = `${caseObjScope.tarot.roman} · ${caseObjScope.tarot.name}`;
     dom.filterTabs.classList.add("hidden");
   } else {
-    dom.almanacTitle.textContent = "達爾文檔案圖鑑";
+    dom.almanacTitle.textContent = typeof I18N !== "undefined" ? I18N.t("almanacModalTitle") : "達爾文檔案圖鑑";
     dom.filterTabs.classList.remove("hidden");
   }
 
@@ -829,7 +919,10 @@ function renderAlmanacList() {
   });
 
   const unlockedTotal = allEndings.filter(([k]) => state.unlocked.has(k)).length;
-  dom.almanacProgressText.textContent = `已收錄 ${unlockedTotal} / ${allEndings.length} 份結局`;
+  dom.almanacProgressText.textContent =
+    typeof I18N !== "undefined"
+      ? I18N.t("almanacProgress", { done: unlockedTotal, total: allEndings.length })
+      : `已收錄 ${unlockedTotal} / ${allEndings.length} 份結局`;
 
   dom.almanacList.innerHTML = "";
 
@@ -857,11 +950,17 @@ function renderAlmanacList() {
     dom.almanacList.appendChild(headerCard);
   }
 
-  scoped.forEach(([key, ending]) => {
+  scoped.forEach(([key, rawEnding]) => {
     const isUnlocked = state.unlocked.has(key);
+    const ending = typeof I18N !== "undefined" ? I18N.localizeEnding(rawEnding, rawEnding.caseId) : rawEnding;
     const catInfo = CATEGORY_META[ending.category];
-    const caseObj = getCaseById(ending.caseId);
-    const orientTag = ending.category === "safe" ? "正位" : "逆位";
+    const catLabel = typeof I18N !== "undefined" ? I18N.t("cat_" + ending.category) : catInfo.label;
+    const rawCase = getCaseById(ending.caseId);
+    const caseObj = rawCase && typeof I18N !== "undefined" ? I18N.localizeCase(rawCase) : rawCase;
+    const orientTag =
+      ending.category === "safe"
+        ? (typeof I18N !== "undefined" ? I18N.t("uprightPrefix") : "正位")
+        : (typeof I18N !== "undefined" ? I18N.t("reversedPrefix") : "逆位");
 
     const item = document.createElement("div");
     item.className = `almanac-item ${isUnlocked ? "" : "locked"}`;
@@ -874,7 +973,7 @@ function renderAlmanacList() {
       item.innerHTML = `
         <div class="almanac-item-top">
           <span class="almanac-id">${ending.id} · ${orientTag} · ${caseObj ? `${caseObj.tarot.roman} ${caseObj.tarot.name}` : ""}</span>
-          <div class="almanac-pills">${syncBadge} <span class="cat-pill ${catInfo.className}">${typeof TarotArt !== "undefined" ? TarotArt.icon(ending.category) : ""} ${catInfo.label}</span></div>
+          <div class="almanac-pills">${syncBadge} <span class="cat-pill ${catInfo.className}">${typeof TarotArt !== "undefined" ? TarotArt.icon(ending.category) : ""} ${catLabel}</span></div>
         </div>
         <h4>${ending.title}</h4>
         <p>${ending.history.year}｜${ending.history.location}</p>
@@ -884,7 +983,7 @@ function renderAlmanacList() {
       item.innerHTML = `
         <div class="almanac-item-top">
           <span class="almanac-id">${ending.id} · ${orientTag}</span>
-          <span class="cat-pill ${catInfo.className}">${typeof TarotArt !== "undefined" ? TarotArt.icon(ending.category) : ""} ${catInfo.label}</span>
+          <span class="cat-pill ${catInfo.className}">${typeof TarotArt !== "undefined" ? TarotArt.icon(ending.category) : ""} ${catLabel}</span>
         </div>
         <h4>？？？尚未解鎖</h4>
         <div class="almanac-hint">探索線索：${ending.hint}</div>
@@ -1012,12 +1111,51 @@ function bindEvents() {
     }
   });
 
-  dom.muteBtn.addEventListener("click", () => {
-    const isMuted = SoundFX.toggleMute();
-    if (typeof TarotArt !== "undefined") {
-      dom.muteBtn.innerHTML = TarotArt.icon(isMuted ? "soundOff" : "soundOn");
-    }
+  if (dom.muteBtn) {
+    dom.muteBtn.addEventListener("click", () => {
+      const isMuted = SoundFX.toggleMute();
+      if (typeof TarotArt !== "undefined") {
+        dom.muteBtn.innerHTML = TarotArt.icon(isMuted ? "soundOff" : "soundOn");
+      }
+    });
+  }
+
+  document.querySelectorAll(".lang-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (typeof I18N === "undefined") return;
+      SoundFX.playClick();
+      I18N.setLang(btn.dataset.lang);
+      applyI18nUI();
+      if (state.activeView === "intro") renderIntro();
+      else if (state.activeView === "home") renderHome(false);
+      else if (state.activeView === "almanac") renderAlmanacBook();
+      else if (state.activeView === "play") renderPlayNode();
+      else if (state.activeView === "ending" && state.currentEndingId) showEnding(state.currentEndingId);
+      if (dom.almanacModal && !dom.almanacModal.classList.contains("hidden")) {
+        renderAlmanacList();
+      }
+    });
   });
+
+  if (dom.endingShareBtn) {
+    dom.endingShareBtn.addEventListener("click", async () => {
+      if (typeof DarwinShareCard === "undefined" || !state.currentEndingId) return;
+      const ending = ENDINGS[state.currentEndingId];
+      const caseObj = ending ? getCaseById(ending.caseId) : null;
+      if (!ending || !caseObj) return;
+      SoundFX.playClick();
+      dom.endingShareBtn.disabled = true;
+      dom.endingShareBtn.textContent = typeof I18N !== "undefined" ? I18N.t("shareGenerating") : "正在生成圖卡...";
+      try {
+        await DarwinShareCard.shareOrDownload(caseObj, ending, typeof I18N !== "undefined" ? I18N.getLang() : "zh");
+      } catch (err) {
+        console.error(err);
+      } finally {
+        dom.endingShareBtn.disabled = false;
+        dom.endingShareBtn.textContent = typeof I18N !== "undefined" ? I18N.t("shareBtn") : "一鍵分享圖卡";
+      }
+    });
+  }
 
   if (dom.stageFrame) {
     dom.stageFrame.addEventListener("click", () => {
@@ -1088,6 +1226,7 @@ function init() {
     SceneStage.init(dom.sceneCanvas);
   }
   bindEvents();
+  applyI18nUI();
   renderIntro();
 }
 

@@ -32,9 +32,14 @@
           </div>
         </div>
         <div class="top-actions">
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button class="lang-btn" data-lang="zh" type="button">繁</button>
+            <button class="lang-btn" data-lang="en" type="button">EN</button>
+            <button class="lang-btn" data-lang="ja" type="button">JP</button>
+          </div>
           <button class="pill-btn almanac-btn" id="openAlmanacBtn" type="button">
             <span data-icon="book"></span>
-            <span>牌冊</span>
+            <span id="openAlmanacText">牌冊</span>
             <span class="count-text" id="almanacCountBadge">0/78</span>
           </button>
           <button class="icon-btn" id="muteBtn" type="button" title="音效開關" aria-label="音效開關" data-icon="soundOn"></button>
@@ -43,6 +48,13 @@
 
       <!-- 0. 遊戲介紹頁 -->
       <section class="view-section" id="introView">
+        <div class="intro-lang-bar">
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button class="lang-btn" data-lang="zh" type="button">繁</button>
+            <button class="lang-btn" data-lang="en" type="button">EN</button>
+            <button class="lang-btn" data-lang="ja" type="button">JP</button>
+          </div>
+        </div>
         <div class="intro-hero">
           <svg class="intro-emblem" viewBox="0 0 80 80" width="64" height="64" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="40" cy="40" r="34" stroke="rgba(231,200,115,0.35)" stroke-width="1" stroke-dasharray="2 3" />
@@ -318,6 +330,7 @@
           </div>
 
           <div class="ending-actions">
+            <button class="primary-btn share-card-btn" id="endingShareBtn" type="button">一鍵分享圖卡</button>
             <button class="primary-btn" id="endingUndoBtn" type="button">↶ 回到上一步試其他選項</button>
             <div class="ending-sub-actions">
               <button class="secondary-btn" id="endingRestartBtn" type="button"><span data-icon="shuffle"></span> 重玩本案</button>
@@ -375,6 +388,8 @@
   <script src="./cases-pentacles.js"></script>
   <script src="./tarot-art.js"></script>
   <script src="./scene.js"></script>
+  <script src="./i18n.js"></script>
+  <script src="./share-card.js"></script>
   <script src="./game.js"></script>
 </body>
 </html>
