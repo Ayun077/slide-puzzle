@@ -982,6 +982,7 @@ function renderRank(promoted = false, delta = 0) {
     const tPct = Math.min(84, Math.max(4, (state.m.t / 10) * 84));
     heroPin.style.left = `${tPct}%`;
     heroPin.classList.toggle('danger', state.m.t >= 6);
+    if ($('heroTrail')) $('heroTrail').style.width = `${tPct}%`;
   }
   if (delta > 0 && $('reservePop')) {
     const pop = $('reservePop');
