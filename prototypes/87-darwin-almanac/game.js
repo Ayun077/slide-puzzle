@@ -736,6 +736,31 @@ function showStageTooltip(k, v) {
   dom.stageTooltip.classList.remove("hidden");
 }
 
+function getHotspotIconSVG(label, value) {
+  const txt = `${label || ""} ${value || ""}`;
+  let inner = `<circle cx="8" cy="8" r="5.2"/><path d="M8 5.2v3M8 10.6h.01"/>`;
+  if (/[水河海浪潮船舷淹潭]/.test(txt)) {
+    inner = `<path d="M2 10c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 3 0"/><path d="M3 13c1.5-1 3-1 4.5 0s3 1 4.5 0 2-1 2 0"/><path d="M4.5 7.5h7l-1-2.5h-5z"/>`;
+  } else if (/[高距寬深長尺層頂]/.test(txt)) {
+    inner = `<path d="M3 3v10h10"/><path d="M3 6h2.5M3 9h2M6 13v-2.5M9 13v-2"/>`;
+  } else if (/[人眾友群客氣圍觀起鬨催]/.test(txt)) {
+    inner = `<circle cx="6" cy="5.5" r="2.2"/><path d="M2.2 13c.4-2.2 1.9-3.4 3.8-3.4s3.4 1.2 3.8 3.4"/><circle cx="11.5" cy="6.2" r="1.7"/><path d="M10.5 13c.3-1.6 1.2-2.6 2.7-2.6"/>`;
+  } else if (/[錢費金元賭買罰租價]/.test(txt)) {
+    inner = `<circle cx="8" cy="8" r="5.5"/><path d="M8 4.2v7.6M10 6.2c0-.9-.9-1.4-2-1.4s-2 .5-2 1.4.9 1.3 2 1.5 2 .6 2 1.5-.9 1.4-2 1.4-2-.5-2-1.4"/>`;
+  } else if (/[電火壓伏速轉爆燃]/.test(txt)) {
+    inner = `<path d="M9 2L4.5 9H8l-1 5 4.5-7H8z"/>`;
+  } else if (/[溫風寒雪冰冷]/.test(txt)) {
+    inner = `<path d="M8 2v12M3.5 4.8l9 6.4M12.5 4.8l-9 6.4"/>`;
+  } else if (/[獅鱷蛇牛獸動物]/.test(txt)) {
+    inner = `<circle cx="5.2" cy="5" r="1.2"/><circle cx="10.8" cy="5" r="1.2"/><circle cx="3.2" cy="8.5" r="1.1"/><circle cx="12.8" cy="8.5" r="1.1"/><path d="M5 11.5c0-1.6 1.3-2.8 3-2.8s3 1.2 3 2.8c0 1.1-.8 2-3 2s-3-.9-3-2z"/>`;
+  } else if (/[毒氣臭氧霧警]/.test(txt)) {
+    inner = `<path d="M8 2.4L14 13H2z"/><path d="M8 6.5v3.2M8 11.4h.01"/>`;
+  } else if (/[具車槍傘袋罐門箱鏈鋸鑽輪]/.test(txt)) {
+    inner = `<path d="M10.5 3.2a3.2 3.2 0 0 0-3.8 4.8L3 11.7l1.3 1.3 3.7-3.7a3.2 3.2 0 0 0 4.8-3.8l-1.9 1.9-1.7-1.7z"/>`;
+  }
+  return `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+}
+
 function updateInspectHint(facts) {
   if (!dom.stageInspectHint) return;
   if (!facts || facts.length === 0) {
@@ -744,10 +769,7 @@ function updateInspectHint(facts) {
   }
   dom.stageInspectHint.classList.remove("hidden");
   const seenCount = facts.filter((f) => state.inspectedKeys.has(f.label || f.k)).length;
-  dom.stageInspectHint.textContent =
-    seenCount >= facts.length
-      ? `現場物件已全部檢視 (${seenCount}/${facts.length})`
-      : `點擊畫面物件檢視 (${seenCount}/${facts.length})`;
+  dom.stageInspectHint.textContent = `✦ ${seenCount}/${facts.length}`;
 }
 
 function renderStageHotspots(node) {
@@ -769,7 +791,9 @@ function renderStageHotspots(node) {
     btn.className = `stage-hotspot ${state.inspectedKeys.has(k) ? "is-seen" : ""}`;
     btn.style.left = `${pos.x}%`;
     btn.style.top = `${pos.y}%`;
-    btn.innerHTML = `<span class="hotspot-dot"></span><span class="hotspot-label">${k}</span>`;
+    btn.setAttribute("aria-label", k);
+    btn.setAttribute("title", k);
+    btn.innerHTML = `<span class="hotspot-icon">${getHotspotIconSVG(k, v)}</span>`;
 
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
