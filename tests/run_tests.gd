@@ -3136,3 +3136,14 @@ func _test_camp_harvest_landmarks() -> void:
 	check("擺放" in String(cmp_OB.HELP["cabin"][2]) and "拍照" in String(cmp_OB.HELP["cabin"][2]), "營地說明有講擺放和拍照")
 	var cmp_ga := FileAccess.get_file_as_string("res://scripts/ui/game_a.gd")
 	check("ChapterBoss.of(proto, level_no + 1)" in cmp_ga and "tr(\"下一關有頭目！\")" in cmp_ga, "第一次遇到頭目前，先在上一關按「下一關」時看頭目說明（第 5 關只跳鎖的說明）")
+	# 2026-12-02 主頁訪客：像素泡泡取代文字框、會走動
+	var cmp_fp2 := FileAccess.get_file_as_string("res://scripts/ui/forest_pages.gd")
+	check(not ("bubble_text" in cmp_fp2) and "cv.bubble = \"ask\"" in cmp_fp2 and "cv.wander = " in cmp_fp2, "主頁訪客頭上是像素泡泡（不是「有委託！」文字框），而且會走動")
+	var cmp_cv = load("res://scripts/ui/critter_view.gd").new()
+	cmp_cv.wander = 20.0
+	cmp_cv._t = 3.0
+	var cmp_w1: Array = cmp_cv._wander_state()
+	cmp_cv._t = 1.0
+	var cmp_w0: Array = cmp_cv._wander_state()
+	check(bool(cmp_w1[2]) and float(cmp_w1[0]) > 0.0 and not bool(cmp_w0[2]) and float(cmp_w0[0]) == 0.0, "訪客一輪裡有走有停")
+	cmp_cv.free()

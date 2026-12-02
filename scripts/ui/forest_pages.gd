@@ -134,46 +134,14 @@ func home_banner(h: float = 200.0) -> Control:
 	cv.size = Vector2(96, 96) * k
 	cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(cv)
-	var bubble_text := tr("有委託！") if not bool(vs["done"]) else (tr("謝禮準備好了！") if not bool(vs["claimed"]) else tr("謝謝你！"))
-	var bubble := Ui.label(bubble_text, 22, Ui.TEXT)
-	var bsb := StyleBoxFlat.new()
-	bsb.anti_aliasing = false  # 像素風：不要平滑邊緣
-	bsb.bg_color = Color("#fffaf0")
-	bsb.set_corner_radius_all(16)
-	bsb.border_color = Ui.ACCENT if bool(vs["done"]) and not bool(vs["claimed"]) else Ui.LINE
-	bsb.set_border_width_all(3)
-	bsb.content_margin_left = 12
-	bsb.content_margin_right = 12
-	bubble.add_theme_stylebox_override("normal", bsb)
-	if pxu:
-		var pb: StyleBoxTexture = PxUi.box(Color("#fff0c8") if bool(vs["done"]) and not bool(vs["claimed"]) else Color("#fffaf0"), "plain")
-		pb.content_margin_left = 14
-		pb.content_margin_right = 14
-		pb.content_margin_top = 4
-		pb.content_margin_bottom = 6
-		bubble.add_theme_stylebox_override("normal", pb)
-		bubble.add_theme_color_override("font_color", PxUi.INK)
-		bubble.add_theme_font_size_override("font_size", 24)
-	bubble.position = Vector2(200, 70) * k - vb.position
-	bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	vb.add_child(bubble)
-	if not leaving and ((bool(vs["done"]) and not bool(vs["claimed"])) or Visitors.can_deliver(st, today())):
-		var bdot := Control.new()
-		bdot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		bdot.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-		bdot.offset_left = -10
-		bdot.offset_top = -6
-		bdot.offset_right = 6
-		bdot.offset_bottom = 10
-		bdot.draw.connect(func() -> void:
-			bdot.draw_rect(Rect2(2, 0, 12, 16), Color("#8c2327"))
-			bdot.draw_rect(Rect2(0, 2, 16, 12), Color("#8c2327"))
-			bdot.draw_rect(Rect2(2, 2, 12, 12), Color("#e5484d"))
-			bdot.draw_rect(Rect2(4, 4, 3, 3), Color("#ffd6d6"))
-		)
-		bubble.add_child(bdot)
+	# 2026-12-02 開發者：「有委託！」的文字框太顯眼→ 文字框換成頭上的像素泡泡（問號＝有委託、禮物＝謝禮準備好了），跟營地採收泡泡同一種
+	# 「小松鼠定格在那很怪」→ 訪客會左右走幾步、停下來東張西望
+	cv.bubble = "ask" if not bool(vs["done"]) else ("gift" if not bool(vs["claimed"]) else "heart")
+	cv.bubble_dot = not leaving and ((bool(vs["done"]) and not bool(vs["claimed"])) or Visitors.can_deliver(st, today()))
+	cv.wander = 22.0 * k
 	if leaving:
-		bubble.text = tr("謝謝你！再見～")
+		cv.bubble = "heart"
+		cv.wander = 0.0
 		vb.disabled = true
 		_leave_anim = func() -> void:
 			if not is_instance_valid(cv):
@@ -181,7 +149,7 @@ func home_banner(h: float = 200.0) -> Control:
 			cv.walk = true
 			var tw := cv.create_tween()
 			tw.tween_interval(0.5)
-			tw.tween_property(bubble, "modulate:a", 0.0, 0.5)
+			tw.tween_property(cv, "bubble_a", 0.0, 0.5)
 			tw.parallel().tween_property(cv, "position:x", 900.0, 2.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 			tw.tween_callback(vb.queue_free)
 	return frame

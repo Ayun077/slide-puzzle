@@ -445,6 +445,8 @@ static func draw(ci: CanvasItem, kind: String, c: Vector2, px: float, t: float, 
 		"rabbit", "squirrel", "lop", "frog":
 			if moving:
 				bob = 2 if absf(sin(t * 7.0)) > 0.5 else 0
+			elif fmod(t + 1.7, 5.3) < 0.28:
+				bob = 1  # 站著時偶爾輕輕跳一下（2026-12-02 開發者：「小松鼠定格在那很怪」）
 	var fr := _frame(kind, step, alt)
 	var gw: int = fr[0]
 	var gh: int = fr[1]
@@ -454,6 +456,9 @@ static func draw(ci: CanvasItem, kind: String, c: Vector2, px: float, t: float, 
 	var sp: Dictionary = spec["pal"]
 	for k in sp:
 		pal[k] = Color(String(sp[k]))
+	# 一般動物也會眨眼（眼睛換成身體的顏色一下下）
+	if not (kind in ["owl", "bluesheep"]) and pal.has("B") and fmod(t + 0.6, 3.9) < 0.13:
+		pal["E"] = pal["B"]
 	if kind == "owl":
 		if glow:
 			pal["E"] = Color("#ffe066")
