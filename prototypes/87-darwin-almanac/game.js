@@ -19,7 +19,7 @@ const state = {
   selectedDrawCaseId: null,
   isAnimating: false,
   inspectedKeys: new Set(),
-  inspectLeft: 0,
+  activeTooltipKey: null,
   currentCaseFacts: [],
   run: {
     active: false,
@@ -86,11 +86,11 @@ const dom = {
   runDignityMeter: document.getElementById("runDignityMeter"),
   runWalletMeter: document.getElementById("runWalletMeter"),
   tagsItems: document.getElementById("tagsItems"),
-  inspectBar: document.getElementById("inspectBar"),
-  inspectLeftPill: document.getElementById("inspectLeftPill"),
-  factsGrid: document.getElementById("factsGrid"),
   stageFrame: document.getElementById("stageFrame"),
   sceneCanvas: document.getElementById("sceneCanvas"),
+  stageInspectHint: document.getElementById("stageInspectHint"),
+  stageHotspots: document.getElementById("stageHotspots"),
+  stageTooltip: document.getElementById("stageTooltip"),
   stageStatus: document.getElementById("stageStatus"),
   nodeTitle: document.getElementById("nodeTitle"),
   nodeDesc: document.getElementById("nodeDesc"),
@@ -686,60 +686,112 @@ function renderRunSummary() {
   switchView("runSummary");
 }
 
-function inspectNextFact() {
-  if (state.inspectLeft <= 0) return false;
-  const caseObj = getCaseById(state.currentCaseId);
-  const node = caseObj && caseObj.nodes[state.currentNodeId];
-  if (!node || !Array.isArray(node.facts)) return false;
+function getHotspotCoords(idx, total, sceneHint) {
+  const actorX = sceneHint && typeof sceneHint.actorX === "number" ? sceneHint.actorX : 0.45;
+  const bg = sceneHint && sceneHint.bg ? sceneHint.bg : "";
+  const crowd = sceneHint && typeof sceneHint.crowdCount === "number" ? sceneHint.crowdCount : 0;
 
-  const target = node.facts.find((f) => !state.inspectedKeys.has(f.label || f.k));
-  if (!target) return false;
-  state.inspectedKeys.add(target.label || target.k);
-  state.inspectLeft -= 1;
-  if (typeof SoundFX !== "undefined") SoundFX.playTag();
-  renderFactsInteractive(node);
-  return true;
+  if (idx === 0) {
+    const x = Math.min(80, Math.max(24, Math.round(actorX * 100 + 8)));
+    return { x, y: 52 };
+  }
+  if (idx === 1) {
+    if (bg === "powerline" || bg === "sky") return { x: 66, y: 26 };
+    if (bg === "river" || bg === "storm") return { x: 76, y: 68 };
+    if (bg === "cliff" || bg === "roof" || bg === "bridge") return { x: 78, y: 58 };
+    return { x: 75, y: 54 };
+  }
+  if (idx === 2) {
+    return crowd > 0 ? { x: 20, y: 54 } : { x: 24, y: 36 };
+  }
+  return { x: Math.min(82, 34 + (idx - 3) * 18), y: 26 };
 }
 
-function renderFactsInteractive(node) {
-  if (!dom.factsGrid) return;
-  dom.factsGrid.innerHTML = "";
-  const facts = Array.isArray(node.facts) ? node.facts : [];
-
-  if (dom.inspectLeftPill) {
-    dom.inspectLeftPill.textContent = state.inspectLeft > 0 ? `剩餘 ${state.inspectLeft} 次` : "勘查次數已用盡";
-    dom.inspectLeftPill.classList.toggle("is-empty", state.inspectLeft <= 0);
+function hideStageTooltip() {
+  state.activeTooltipKey = null;
+  if (dom.stageTooltip) dom.stageTooltip.classList.add("hidden");
+  if (dom.stageHotspots) {
+    dom.stageHotspots.querySelectorAll(".stage-hotspot").forEach((el) => el.classList.remove("is-active"));
   }
+}
 
-  facts.forEach((fact) => {
+function showStageTooltip(k, v) {
+  if (!dom.stageTooltip) return;
+  state.activeTooltipKey = k;
+  dom.stageTooltip.innerHTML = `
+    <div class="tooltip-body">
+      <span class="tooltip-k">${k}：</span>
+      <span class="tooltip-v">${v}</span>
+    </div>
+    <button class="tooltip-close" type="button" aria-label="關閉">×</button>
+  `;
+  const closeBtn = dom.stageTooltip.querySelector(".tooltip-close");
+  if (closeBtn) {
+    closeBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      hideStageTooltip();
+    });
+  }
+  dom.stageTooltip.classList.remove("hidden");
+}
+
+function updateInspectHint(facts) {
+  if (!dom.stageInspectHint) return;
+  if (!facts || facts.length === 0) {
+    dom.stageInspectHint.classList.add("hidden");
+    return;
+  }
+  dom.stageInspectHint.classList.remove("hidden");
+  const seenCount = facts.filter((f) => state.inspectedKeys.has(f.label || f.k)).length;
+  dom.stageInspectHint.textContent =
+    seenCount >= facts.length
+      ? `現場物件已全部檢視 (${seenCount}/${facts.length})`
+      : `點擊畫面物件檢視 (${seenCount}/${facts.length})`;
+}
+
+function renderStageHotspots(node) {
+  if (!dom.stageHotspots) return;
+  dom.stageHotspots.innerHTML = "";
+  dom.stageHotspots.classList.remove("hidden");
+  hideStageTooltip();
+
+  const facts = Array.isArray(node.facts) ? node.facts : [];
+  updateInspectHint(facts);
+
+  facts.forEach((fact, idx) => {
     const k = fact.label || fact.k;
     const v = fact.value || fact.v;
-    const revealed = state.inspectedKeys.has(k);
+    const pos = getHotspotCoords(idx, facts.length, node.sceneHint || null);
 
-    if (revealed) {
-      const chip = document.createElement("div");
-      chip.className = "fact-chip is-revealed";
-      chip.innerHTML = `<span class="fact-k">${k}：</span><span class="fact-v">${v}</span>`;
-      dom.factsGrid.appendChild(chip);
-    } else if (state.inspectLeft > 0) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "fact-chip is-inspectable";
-      btn.innerHTML = `<span class="fact-k">[ 檢視線索 ]</span> <span class="fact-v">${k}</span>`;
-      btn.addEventListener("click", () => {
-        if (state.inspectLeft <= 0 || state.inspectedKeys.has(k)) return;
-        state.inspectedKeys.add(k);
-        state.inspectLeft -= 1;
-        if (typeof SoundFX !== "undefined") SoundFX.playTag();
-        renderFactsInteractive(node);
-      });
-      dom.factsGrid.appendChild(btn);
-    } else {
-      const locked = document.createElement("div");
-      locked.className = "fact-chip is-locked";
-      locked.innerHTML = `<span class="fact-k">${k}：</span><span class="fact-v">未及確認（盲點）</span>`;
-      dom.factsGrid.appendChild(locked);
-    }
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `stage-hotspot ${state.inspectedKeys.has(k) ? "is-seen" : ""}`;
+    btn.style.left = `${pos.x}%`;
+    btn.style.top = `${pos.y}%`;
+    btn.innerHTML = `<span class="hotspot-dot"></span><span class="hotspot-label">${k}</span>`;
+
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (state.isAnimating) return;
+      if (state.activeTooltipKey === k) {
+        hideStageTooltip();
+        return;
+      }
+      const isFirstSee = !state.inspectedKeys.has(k);
+      state.inspectedKeys.add(k);
+      if (typeof SoundFX !== "undefined") SoundFX.playTag();
+      btn.classList.add("is-seen");
+      dom.stageHotspots.querySelectorAll(".stage-hotspot").forEach((el) => el.classList.remove("is-active"));
+      btn.classList.add("is-active");
+      showStageTooltip(k, v);
+      updateInspectHint(facts);
+
+      if (isFirstSee && state.run.active && state.history.length >= 1) {
+        renderChoicesForNode(node, false);
+      }
+    });
+
+    dom.stageHotspots.appendChild(btn);
   });
 }
 
@@ -752,55 +804,29 @@ function startCase(caseId) {
   state.tags = [];
   state.history = [];
   state.inspectedKeys = new Set();
+  state.activeTooltipKey = null;
 
   const startNode = caseObj.nodes[caseObj.startNode];
   const facts = startNode && Array.isArray(startNode.facts) ? startNode.facts : [];
   state.currentCaseFacts = facts;
-  state.inspectLeft = facts.length <= 1 ? facts.length : Math.min(2, facts.length - 1);
 
   renderPlayNode();
   switchView("play");
 }
 
-function renderPlayNode() {
-  const caseObj = getCaseById(state.currentCaseId);
-  const node = caseObj.nodes[state.currentNodeId];
-  if (!node) return;
-
-  updateRunStatusBar();
-
-  dom.playCaseBadge.textContent = `${caseObj.tarot.roman} · ${caseObj.tarot.name}`;
-  dom.playCaseTitle.textContent = `${caseObj.year} ${caseObj.location}`;
-  dom.playStepPill.textContent = node.step;
-
-  dom.tagsItems.innerHTML = "";
-  state.tags.forEach((tag) => {
-    const span = document.createElement("span");
-    span.className = "status-tag";
-    span.textContent = `[${tag}]`;
-    dom.tagsItems.appendChild(span);
-  });
-
-  renderFactsInteractive(node);
-
-  state.isAnimating = false;
-  dom.stageStatus.classList.add("hidden");
-  if (typeof SceneStage !== "undefined") {
-    SceneStage.setIdle(state.currentNodeId, state.tags, node.sceneHint || null);
-  }
-
-  dom.nodeTitle.textContent = node.title;
-  dom.nodeDesc.textContent = node.desc;
-
+function renderChoicesForNode(node, reshuffle = true) {
   dom.choiceList.innerHTML = "";
-  // 洗牌選項順序，避免第一個固定是安全選項
-  const shuffledChoices = [...(node.choices || [])];
-  for (let i = shuffledChoices.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffledChoices[i], shuffledChoices[j]] = [shuffledChoices[j], shuffledChoices[i]];
+  const list = [...(node.choices || [])];
+  if (reshuffle) {
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    node._shuffledChoices = list;
   }
+  const choices = node._shuffledChoices || list;
 
-  shuffledChoices.forEach((choice) => {
+  choices.forEach((choice) => {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "choice-btn";
@@ -826,6 +852,39 @@ function renderPlayNode() {
     btn.addEventListener("click", () => handleChoice(choice, btn));
     dom.choiceList.appendChild(btn);
   });
+}
+
+function renderPlayNode() {
+  const caseObj = getCaseById(state.currentCaseId);
+  const node = caseObj.nodes[state.currentNodeId];
+  if (!node) return;
+
+  updateRunStatusBar();
+
+  dom.playCaseBadge.textContent = `${caseObj.tarot.roman} · ${caseObj.tarot.name}`;
+  dom.playCaseTitle.textContent = `${caseObj.year} ${caseObj.location}`;
+  dom.playStepPill.textContent = node.step;
+
+  dom.tagsItems.innerHTML = "";
+  state.tags.forEach((tag) => {
+    const span = document.createElement("span");
+    span.className = "status-tag";
+    span.textContent = `[${tag}]`;
+    dom.tagsItems.appendChild(span);
+  });
+
+  renderStageHotspots(node);
+
+  state.isAnimating = false;
+  dom.stageStatus.classList.add("hidden");
+  if (typeof SceneStage !== "undefined") {
+    SceneStage.setIdle(state.currentNodeId, state.tags, node.sceneHint || null);
+  }
+
+  dom.nodeTitle.textContent = node.title;
+  dom.nodeDesc.textContent = node.desc;
+
+  renderChoicesForNode(node, true);
 
   dom.undoBtn.disabled = state.history.length === 0;
   dom.restartCaseBtn.disabled = false;
@@ -888,6 +947,9 @@ function handleChoice(choice, clickedBtn) {
   if (typeof SceneStage !== "undefined" && (animKey || choice.actionHint)) {
     state.isAnimating = true;
     SoundFX.playClick();
+    hideStageTooltip();
+    if (dom.stageHotspots) dom.stageHotspots.classList.add("hidden");
+    if (dom.stageInspectHint) dom.stageInspectHint.classList.add("hidden");
     dom.stageStatus.classList.remove("hidden");
 
     dom.choiceList.querySelectorAll(".choice-btn").forEach((b) => {
@@ -1287,7 +1349,7 @@ function bindEvents() {
       if (state.isAnimating && typeof SceneStage !== "undefined") {
         SceneStage.skipAction();
       } else {
-        inspectNextFact();
+        hideStageTooltip();
       }
     });
   }

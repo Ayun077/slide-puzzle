@@ -220,21 +220,13 @@
           <div class="inline-tags" id="tagsItems"></div>
         </div>
 
-        <!-- 客觀現場條件條（互動現場勘查） -->
-        <div class="facts-panel" aria-label="現場客觀條件">
-          <div class="inspect-bar" id="inspectBar">
-            <span class="inspect-title">現場勘查（點擊線索或畫面）</span>
-            <span class="inspect-left" id="inspectLeftPill">剩餘 2 次</span>
-          </div>
-          <div class="facts-grid" id="factsGrid">
-            <!-- 客觀條件 chips -->
-          </div>
-        </div>
-
         <!-- 情境演出畫布與敘事 -->
         <article class="narrative-card">
           <div class="stage-frame" id="stageFrame">
             <canvas id="sceneCanvas"></canvas>
+            <div class="stage-inspect-hint" id="stageInspectHint">點擊畫面亮點檢視</div>
+            <div class="stage-hotspots" id="stageHotspots"></div>
+            <div class="stage-tooltip hidden" id="stageTooltip"></div>
             <div class="stage-status hidden" id="stageStatus">行動演出中（點擊畫面可略過）</div>
           </div>
           <h3 class="node-title" id="nodeTitle">油槍卡住了</h3>
