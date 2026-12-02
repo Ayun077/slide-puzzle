@@ -88,9 +88,6 @@ const dom = {
   tagsItems: document.getElementById("tagsItems"),
   stageFrame: document.getElementById("stageFrame"),
   sceneCanvas: document.getElementById("sceneCanvas"),
-  stageInspectHint: document.getElementById("stageInspectHint"),
-  stageHotspots: document.getElementById("stageHotspots"),
-  stageTooltip: document.getElementById("stageTooltip"),
   stageStatus: document.getElementById("stageStatus"),
   nodeTitle: document.getElementById("nodeTitle"),
   nodeDesc: document.getElementById("nodeDesc"),
@@ -687,139 +684,6 @@ function renderRunSummary() {
   switchView("runSummary");
 }
 
-function getHotspotCoords(idx, total, sceneHint) {
-  const actorX = sceneHint && typeof sceneHint.actorX === "number" ? sceneHint.actorX : 0.45;
-  const bg = sceneHint && sceneHint.bg ? sceneHint.bg : "";
-  const crowd = sceneHint && typeof sceneHint.crowdCount === "number" ? sceneHint.crowdCount : 0;
-
-  if (idx === 0) {
-    const x = Math.min(80, Math.max(24, Math.round(actorX * 100 + 8)));
-    return { x, y: 52 };
-  }
-  if (idx === 1) {
-    if (bg === "powerline" || bg === "sky") return { x: 66, y: 26 };
-    if (bg === "river" || bg === "storm") return { x: 76, y: 68 };
-    if (bg === "cliff" || bg === "roof" || bg === "bridge") return { x: 78, y: 58 };
-    return { x: 75, y: 54 };
-  }
-  if (idx === 2) {
-    return crowd > 0 ? { x: 20, y: 54 } : { x: 24, y: 36 };
-  }
-  return { x: Math.min(82, 34 + (idx - 3) * 18), y: 26 };
-}
-
-function hideStageTooltip() {
-  state.activeTooltipKey = null;
-  if (dom.stageTooltip) dom.stageTooltip.classList.add("hidden");
-  if (dom.stageHotspots) {
-    dom.stageHotspots.querySelectorAll(".stage-hotspot").forEach((el) => el.classList.remove("is-active"));
-  }
-}
-
-function showStageTooltip(k, v) {
-  if (!dom.stageTooltip) return;
-  state.activeTooltipKey = k;
-  dom.stageTooltip.innerHTML = `
-    <div class="tooltip-body">
-      <span class="tooltip-k">${k}：</span>
-      <span class="tooltip-v">${v}</span>
-    </div>
-    <button class="tooltip-close" type="button" aria-label="關閉">×</button>
-  `;
-  const closeBtn = dom.stageTooltip.querySelector(".tooltip-close");
-  if (closeBtn) {
-    closeBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      hideStageTooltip();
-    });
-  }
-  dom.stageTooltip.classList.remove("hidden");
-}
-
-function getHotspotIconSVG(label, value) {
-  const txt = `${label || ""} ${value || ""}`;
-  let inner = `<circle cx="8" cy="8" r="5.2"/><path d="M8 5.2v3M8 10.6h.01"/>`;
-  if (/[水河海浪潮船舷淹潭]/.test(txt)) {
-    inner = `<path d="M2 10c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 3 0"/><path d="M3 13c1.5-1 3-1 4.5 0s3 1 4.5 0 2-1 2 0"/><path d="M4.5 7.5h7l-1-2.5h-5z"/>`;
-  } else if (/[高距寬深長尺層頂]/.test(txt)) {
-    inner = `<path d="M3 3v10h10"/><path d="M3 6h2.5M3 9h2M6 13v-2.5M9 13v-2"/>`;
-  } else if (/[人眾友群客氣圍觀起鬨催]/.test(txt)) {
-    inner = `<circle cx="6" cy="5.5" r="2.2"/><path d="M2.2 13c.4-2.2 1.9-3.4 3.8-3.4s3.4 1.2 3.8 3.4"/><circle cx="11.5" cy="6.2" r="1.7"/><path d="M10.5 13c.3-1.6 1.2-2.6 2.7-2.6"/>`;
-  } else if (/[錢費金元賭買罰租價]/.test(txt)) {
-    inner = `<circle cx="8" cy="8" r="5.5"/><path d="M8 4.2v7.6M10 6.2c0-.9-.9-1.4-2-1.4s-2 .5-2 1.4.9 1.3 2 1.5 2 .6 2 1.5-.9 1.4-2 1.4-2-.5-2-1.4"/>`;
-  } else if (/[電火壓伏速轉爆燃]/.test(txt)) {
-    inner = `<path d="M9 2L4.5 9H8l-1 5 4.5-7H8z"/>`;
-  } else if (/[溫風寒雪冰冷]/.test(txt)) {
-    inner = `<path d="M8 2v12M3.5 4.8l9 6.4M12.5 4.8l-9 6.4"/>`;
-  } else if (/[獅鱷蛇牛獸動物]/.test(txt)) {
-    inner = `<circle cx="5.2" cy="5" r="1.2"/><circle cx="10.8" cy="5" r="1.2"/><circle cx="3.2" cy="8.5" r="1.1"/><circle cx="12.8" cy="8.5" r="1.1"/><path d="M5 11.5c0-1.6 1.3-2.8 3-2.8s3 1.2 3 2.8c0 1.1-.8 2-3 2s-3-.9-3-2z"/>`;
-  } else if (/[毒氣臭氧霧警]/.test(txt)) {
-    inner = `<path d="M8 2.4L14 13H2z"/><path d="M8 6.5v3.2M8 11.4h.01"/>`;
-  } else if (/[具車槍傘袋罐門箱鏈鋸鑽輪]/.test(txt)) {
-    inner = `<path d="M10.5 3.2a3.2 3.2 0 0 0-3.8 4.8L3 11.7l1.3 1.3 3.7-3.7a3.2 3.2 0 0 0 4.8-3.8l-1.9 1.9-1.7-1.7z"/>`;
-  }
-  return `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
-}
-
-function updateInspectHint(facts) {
-  if (!dom.stageInspectHint) return;
-  if (!facts || facts.length === 0) {
-    dom.stageInspectHint.classList.add("hidden");
-    return;
-  }
-  dom.stageInspectHint.classList.remove("hidden");
-  const seenCount = facts.filter((f) => state.inspectedKeys.has(f.label || f.k)).length;
-  dom.stageInspectHint.textContent = `✦ ${seenCount}/${facts.length}`;
-}
-
-function renderStageHotspots(node) {
-  if (!dom.stageHotspots) return;
-  dom.stageHotspots.innerHTML = "";
-  dom.stageHotspots.classList.remove("hidden");
-  hideStageTooltip();
-
-  const facts = Array.isArray(node.facts) ? node.facts : [];
-  updateInspectHint(facts);
-
-  facts.forEach((fact, idx) => {
-    const k = fact.label || fact.k;
-    const v = fact.value || fact.v;
-    const pos = getHotspotCoords(idx, facts.length, node.sceneHint || null);
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = `stage-hotspot ${state.inspectedKeys.has(k) ? "is-seen" : ""}`;
-    btn.style.left = `${pos.x}%`;
-    btn.style.top = `${pos.y}%`;
-    btn.setAttribute("aria-label", k);
-    btn.setAttribute("title", k);
-    btn.innerHTML = `<span class="hotspot-icon">${getHotspotIconSVG(k, v)}</span>`;
-
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (state.isAnimating) return;
-      if (state.activeTooltipKey === k) {
-        hideStageTooltip();
-        return;
-      }
-      const isFirstSee = !state.inspectedKeys.has(k);
-      state.inspectedKeys.add(k);
-      if (typeof SoundFX !== "undefined") SoundFX.playTag();
-      btn.classList.add("is-seen");
-      dom.stageHotspots.querySelectorAll(".stage-hotspot").forEach((el) => el.classList.remove("is-active"));
-      btn.classList.add("is-active");
-      showStageTooltip(k, v);
-      updateInspectHint(facts);
-
-      if (isFirstSee && state.run.active && state.history.length >= 1) {
-        renderChoicesForNode(node, false);
-      }
-    });
-
-    dom.stageHotspots.appendChild(btn);
-  });
-}
-
 function startCase(caseId) {
   const caseObj = getCaseById(caseId);
   if (!caseObj) return;
@@ -829,7 +693,6 @@ function startCase(caseId) {
   state.tags = [];
   state.history = [];
   state.inspectedKeys = new Set();
-  state.activeTooltipKey = null;
 
   const startNode = caseObj.nodes[caseObj.startNode];
   const facts = startNode && Array.isArray(startNode.facts) ? startNode.facts : [];
@@ -897,8 +760,6 @@ function renderPlayNode() {
     span.textContent = `[${tag}]`;
     dom.tagsItems.appendChild(span);
   });
-
-  renderStageHotspots(node);
 
   state.isAnimating = false;
   dom.stageStatus.classList.add("hidden");
@@ -972,9 +833,6 @@ function handleChoice(choice, clickedBtn) {
   if (typeof SceneStage !== "undefined" && (animKey || choice.actionHint)) {
     state.isAnimating = true;
     SoundFX.playClick();
-    hideStageTooltip();
-    if (dom.stageHotspots) dom.stageHotspots.classList.add("hidden");
-    if (dom.stageInspectHint) dom.stageInspectHint.classList.add("hidden");
     dom.stageStatus.classList.remove("hidden");
 
     dom.choiceList.querySelectorAll(".choice-btn").forEach((b) => {
@@ -1377,8 +1235,6 @@ function bindEvents() {
     dom.stageFrame.addEventListener("click", () => {
       if (state.isAnimating && typeof SceneStage !== "undefined") {
         SceneStage.skipAction();
-      } else {
-        hideStageTooltip();
       }
     });
   }

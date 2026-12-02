@@ -1105,21 +1105,25 @@ const SceneStage = (() => {
 
   function getParamActorPos(hint) {
     const bg = (hint && hint.bg) || "courtyard";
-    let x = (hint && typeof hint.actorX === "number") ? hint.actorX : 235;
+    let rawX = hint && typeof hint.actorX === "number" ? hint.actorX : null;
+    if (rawX !== null && rawX > 0 && rawX <= 1) {
+      rawX = Math.round(rawX * W);
+    }
+    let x = rawX !== null ? Math.max(48, Math.min(W - 48, rawX)) : 235;
     let y = 194;
     if (bg === "storm") {
-      x = (hint && typeof hint.actorX === "number") ? hint.actorX : 248;
+      x = rawX !== null ? x : 248;
       y = 136;
     } else if (bg === "cliff") {
-      x = (hint && typeof hint.actorX === "number") ? hint.actorX : 176;
+      x = rawX !== null ? x : 176;
       y = 130;
     } else if (bg === "roof") {
-      x = (hint && typeof hint.actorX === "number") ? hint.actorX : 222;
+      x = rawX !== null ? x : 222;
       y = 126;
     } else if (bg === "bridge") {
       y = 146;
     } else if (bg === "sky") {
-      x = (hint && typeof hint.actorX === "number") ? hint.actorX : 236;
+      x = rawX !== null ? x : 236;
       y = 170;
     }
     return { bg, x, y };
@@ -1572,9 +1576,344 @@ const SceneStage = (() => {
     ctx.restore();
   }
 
+  function drawAutoSceneObject(hint, baseY, t, actorX = 235) {
+    const cap = (hint && hint.caption) || "";
+    const bg = (hint && hint.bg) || "";
+    if (!cap && !bg) return;
+
+    ctx.save();
+    ctx.strokeStyle = GOLD;
+    ctx.fillStyle = GOLD_GLOW;
+    ctx.lineWidth = 1.4;
+
+    const drawCarSilhouette = (cx, cy, tilt = 0, withHood = true) => {
+      ctx.save();
+      ctx.translate(cx, cy);
+      if (tilt) ctx.rotate(tilt);
+      ctx.fillStyle = "#101420";
+      ctx.strokeStyle = GOLD;
+      ctx.beginPath();
+      ctx.moveTo(-48, -10);
+      ctx.lineTo(-42, -26);
+      ctx.lineTo(-22, -28);
+      ctx.lineTo(-8, -42);
+      ctx.lineTo(26, -42);
+      ctx.lineTo(42, -26);
+      ctx.lineTo(52, -22);
+      ctx.lineTo(52, -10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      if (withHood) {
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.strokeRect(-4, -38, 26, 12);
+      }
+      ctx.fillStyle = "#090b12";
+      ctx.strokeStyle = GOLD;
+      ctx.beginPath();
+      ctx.arc(-28, -8, 10, 0, Math.PI * 2);
+      ctx.arc(30, -8, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "rgba(231, 200, 115, 0.7)";
+      ctx.fillRect(48, -20, 4, 5);
+      ctx.restore();
+    };
+
+    if (/ATM|提款機|貨卡/.test(cap)) {
+      drawCarSilhouette(286, baseY, 0);
+      ctx.strokeStyle = CRIMSON;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(338, baseY - 14);
+      ctx.lineTo(392, baseY - 18);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#111624";
+      ctx.strokeStyle = GOLD;
+      ctx.fillRect(392, baseY - 46, 30, 46);
+      ctx.strokeRect(392, baseY - 46, 30, 46);
+      ctx.strokeRect(397, baseY - 38, 16, 12);
+    } else if (/沙發/.test(cap)) {
+      drawCarSilhouette(340, baseY, 0);
+      ctx.fillStyle = "rgba(224, 82, 82, 0.16)";
+      ctx.strokeStyle = CRIMSON;
+      ctx.fillRect(318, baseY - 64, 56, 22);
+      ctx.strokeRect(318, baseY - 64, 56, 22);
+      ctx.strokeRect(314, baseY - 56, 8, 14);
+      ctx.strokeRect(370, baseY - 56, 8, 14);
+    } else if (/千斤頂|車底/.test(cap)) {
+      drawCarSilhouette(336, baseY - 10, -0.06);
+      ctx.strokeStyle = CRIMSON;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(318, baseY);
+      ctx.lineTo(328, baseY - 8);
+      ctx.lineTo(318, baseY - 16);
+      ctx.lineTo(308, baseY - 8);
+      ctx.closePath();
+      ctx.stroke();
+    } else if (/沙灘|漲潮/.test(cap)) {
+      drawCarSilhouette(344, baseY + 2, 0.02);
+    } else if (/自助加油|油氣|油箱|後車廂|塑膠袋/.test(cap)) {
+      drawCarSilhouette(362, baseY, 0);
+      ctx.fillStyle = "#111624";
+      ctx.strokeStyle = GOLD;
+      ctx.fillRect(272, baseY - 64, 24, 64);
+      ctx.strokeRect(272, baseY - 64, 24, 64);
+      ctx.strokeRect(276, baseY - 56, 16, 18);
+      ctx.strokeStyle = CRIMSON;
+      ctx.beginPath();
+      ctx.moveTo(296, baseY - 34);
+      ctx.quadraticCurveTo(308, baseY - 18, 314, baseY - 26);
+      ctx.stroke();
+    } else if (/休旅車|斜坡|輪胎|車尾|車外蓋|吸塵器/.test(cap)) {
+      drawCarSilhouette(356, baseY, /斜坡/.test(cap) ? 0.06 : 0);
+      if (/吸塵器/.test(cap)) {
+        ctx.strokeStyle = CRIMSON;
+        ctx.strokeRect(276, baseY - 24, 28, 22);
+        ctx.beginPath();
+        ctx.moveTo(304, baseY - 14);
+        ctx.quadraticCurveTo(320, baseY - 26, 326, baseY - 18);
+        ctx.stroke();
+      }
+    } else if (/重機|機車|腳踏車/.test(cap)) {
+      const mx = 342;
+      ctx.strokeStyle = GOLD;
+      ctx.beginPath();
+      ctx.arc(mx - 22, baseY - 10, 10, 0, Math.PI * 2);
+      ctx.arc(mx + 22, baseY - 10, 10, 0, Math.PI * 2);
+      ctx.moveTo(mx - 22, baseY - 10);
+      ctx.lineTo(mx - 4, baseY - 26);
+      ctx.lineTo(mx + 16, baseY - 26);
+      ctx.lineTo(mx + 22, baseY - 10);
+      ctx.moveTo(mx + 16, baseY - 26);
+      ctx.lineTo(mx + 12, baseY - 38);
+      ctx.stroke();
+    } else if (/小船|船艙|鋁船/.test(cap)) {
+      const bx = 372;
+      const by = 194 + Math.sin(t * 2.2) * 1.5;
+      ctx.fillStyle = "#111624";
+      ctx.strokeStyle = GOLD;
+      ctx.beginPath();
+      ctx.moveTo(bx - 42, by - 10);
+      ctx.lineTo(bx + 42, by - 10);
+      ctx.lineTo(bx + 30, by + 4);
+      ctx.lineTo(bx - 30, by + 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = CRIMSON;
+      ctx.strokeRect(bx - 22, by - 22, 18, 12);
+      ctx.strokeRect(bx + 2, by - 26, 20, 16);
+    } else if (/鐵軌|列車|快鐵|電氣化|車頂|觀光/.test(cap)) {
+      const tx = 368;
+      const ty = baseY;
+      ctx.fillStyle = "#101420";
+      ctx.strokeStyle = GOLD;
+      ctx.fillRect(tx - 64, ty - 52, 128, 46);
+      ctx.strokeRect(tx - 64, ty - 52, 128, 46);
+      ctx.strokeStyle = GOLD_SOFT;
+      [-48, -22, 4, 30].forEach((wx) => ctx.strokeRect(tx + wx, ty - 40, 18, 16));
+      ctx.fillStyle = "rgba(231, 200, 115, 0.16)";
+      ctx.beginPath();
+      ctx.moveTo(tx - 64, ty - 24);
+      ctx.lineTo(tx - 150, ty - 42);
+      ctx.lineTo(tx - 150, ty - 4);
+      ctx.closePath();
+      ctx.fill();
+    } else if (/雄獅|猛獸/.test(cap)) {
+      ctx.strokeStyle = GOLD_SOFT;
+      for (let fx = 284; fx <= 356; fx += 18) {
+        ctx.beginPath();
+        ctx.moveTo(fx, baseY);
+        ctx.lineTo(fx, baseY - 58);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.moveTo(278, baseY - 48);
+      ctx.lineTo(364, baseY - 48);
+      ctx.stroke();
+      ctx.strokeStyle = GOLD;
+      ctx.beginPath();
+      ctx.arc(412, baseY - 26, 16, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = CRIMSON;
+      ctx.beginPath();
+      ctx.arc(406, baseY - 29, 2, 0, Math.PI * 2);
+      ctx.arc(416, baseY - 29, 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (/鱷魚|暗影/.test(cap)) {
+      ctx.fillStyle = "#111624";
+      ctx.strokeStyle = GOLD;
+      ctx.beginPath();
+      ctx.moveTo(336, 194);
+      ctx.lineTo(364, 188);
+      ctx.lineTo(382, 182);
+      ctx.lineTo(400, 188);
+      ctx.lineTo(436, 194);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = CRIMSON;
+      ctx.beginPath();
+      ctx.arc(386, 185, 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (/響尾蛇|蛇/.test(cap)) {
+      ctx.strokeStyle = GOLD;
+      ctx.beginPath();
+      ctx.arc(334, baseY - 6, 12, Math.PI, 0);
+      ctx.arc(334, baseY - 14, 8, 0, Math.PI, true);
+      ctx.stroke();
+      ctx.fillStyle = CRIMSON;
+      ctx.beginPath();
+      ctx.arc(342, baseY - 20, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (/野牛/.test(cap)) {
+      ctx.fillStyle = "#111624";
+      ctx.strokeStyle = GOLD;
+      ctx.beginPath();
+      ctx.moveTo(346, baseY - 12);
+      ctx.lineTo(346, baseY - 42);
+      ctx.quadraticCurveTo(366, baseY - 62, 404, baseY - 46);
+      ctx.lineTo(412, baseY - 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      [-26, -14, 14, 24].forEach((lx) => {
+        ctx.beginPath();
+        ctx.moveTo(380 + lx, baseY - 12);
+        ctx.lineTo(380 + lx, baseY);
+        ctx.stroke();
+      });
+    } else if (/熱氣球/.test(cap)) {
+      const bx = 374;
+      const by = 68 + Math.sin(t * 2) * 3;
+      ctx.fillStyle = "#111624";
+      ctx.strokeStyle = GOLD;
+      ctx.beginPath();
+      ctx.arc(bx, by, 28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeRect(bx - 8, by + 36, 16, 12);
+      ctx.strokeStyle = CRIMSON;
+      ctx.beginPath();
+      ctx.moveTo(bx, by + 48);
+      ctx.lineTo(actorX + 12, baseY - 26);
+      ctx.stroke();
+    } else if (/客機|停機坪/.test(cap)) {
+      ctx.fillStyle = "#101420";
+      ctx.strokeStyle = GOLD;
+      ctx.beginPath();
+      ctx.ellipse(418, baseY - 48, 36, 36, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = GOLD_SOFT;
+      ctx.beginPath();
+      ctx.arc(418, baseY - 48, 12, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (/山火|水下|直升機/.test(cap)) {
+      ctx.strokeStyle = GOLD;
+      ctx.beginPath();
+      ctx.moveTo(340, 44);
+      ctx.lineTo(424, 44);
+      ctx.moveTo(382, 44);
+      ctx.lineTo(382, 54);
+      ctx.stroke();
+      ctx.strokeRect(366, 54, 32, 16);
+      ctx.strokeStyle = CRIMSON;
+      ctx.strokeRect(368, 98, 28, 24);
+      ctx.beginPath();
+      ctx.moveTo(382, 70);
+      ctx.lineTo(382, 98);
+      ctx.stroke();
+    } else if (/保險箱|床鋪/.test(cap)) {
+      ctx.fillStyle = "#101420";
+      ctx.strokeStyle = GOLD_SOFT;
+      ctx.fillRect(298, baseY - 22, 96, 22);
+      ctx.strokeRect(298, baseY - 22, 96, 22);
+      ctx.strokeStyle = GOLD;
+      ctx.fillRect(324, baseY - 60, 42, 38);
+      ctx.strokeRect(324, baseY - 60, 42, 38);
+      ctx.beginPath();
+      ctx.arc(345, baseY - 41, 7, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (/虎鉗|工作檯|圓筒|電鑽/.test(cap)) {
+      ctx.strokeStyle = GOLD_SOFT;
+      ctx.fillRect(288, baseY - 34, 98, 8);
+      ctx.strokeRect(288, baseY - 34, 98, 8);
+      ctx.strokeStyle = CRIMSON;
+      ctx.fillRect(318, baseY - 52, 42, 16);
+      ctx.strokeRect(318, baseY - 52, 42, 16);
+    } else if (/割草機/.test(cap)) {
+      ctx.fillStyle = "#101420";
+      ctx.strokeStyle = GOLD;
+      ctx.fillRect(312, baseY - 22, 54, 14);
+      ctx.strokeRect(312, baseY - 22, 54, 14);
+      ctx.beginPath();
+      ctx.arc(320, baseY - 6, 6, 0, Math.PI * 2);
+      ctx.arc(358, baseY - 6, 6, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (/碎木機|離心機|氣囊/.test(cap)) {
+      ctx.fillStyle = "#101420";
+      ctx.strokeStyle = GOLD;
+      ctx.fillRect(312, baseY - 46, 56, 46);
+      ctx.strokeRect(312, baseY - 46, 56, 46);
+      ctx.strokeStyle = CRIMSON;
+      ctx.beginPath();
+      ctx.arc(340, baseY - 24, 12, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (/電梯/.test(cap)) {
+      ctx.strokeStyle = GOLD;
+      ctx.strokeRect(318, baseY - 86, 54, 86);
+      ctx.fillStyle = "rgba(231, 200, 115, 0.12)";
+      ctx.fillRect(322, baseY - 82, 46, 38);
+    } else if (/煙囪|橡樹|樹冠/.test(cap)) {
+      ctx.strokeStyle = GOLD;
+      ctx.fillRect(328, baseY - 48, 36, 48);
+      ctx.strokeRect(328, baseY - 48, 36, 48);
+    } else if (/消波塊|防波堤/.test(cap)) {
+      ctx.strokeStyle = GOLD;
+      [310, 342, 374].forEach((tx) => {
+        ctx.beginPath();
+        ctx.moveTo(tx - 14, baseY);
+        ctx.lineTo(tx, baseY - 24);
+        ctx.lineTo(tx + 14, baseY);
+        ctx.closePath();
+        ctx.stroke();
+      });
+    } else if (/儲槽|閥門|人孔/.test(cap)) {
+      ctx.fillStyle = "#101420";
+      ctx.strokeStyle = GOLD;
+      ctx.fillRect(320, baseY - 68, 66, 68);
+      ctx.strokeRect(320, baseY - 68, 66, 68);
+      ctx.strokeStyle = CRIMSON;
+      ctx.beginPath();
+      ctx.arc(353, baseY - 34, 10, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (/瓶|飲料/.test(cap)) {
+      ctx.strokeStyle = GOLD;
+      ctx.strokeRect(264, baseY - 64, 12, 22);
+    } else if (/充氣池/.test(cap)) {
+      ctx.strokeStyle = GOLD;
+      ctx.beginPath();
+      ctx.ellipse(372, 194, 34, 8, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (/槍|靶場/.test(cap)) {
+      ctx.strokeStyle = GOLD_SOFT;
+      ctx.strokeRect(376, baseY - 64, 24, 48);
+      ctx.strokeStyle = CRIMSON;
+      ctx.beginPath();
+      ctx.arc(388, baseY - 44, 6, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
   function renderSceneHintExtras(hint, baseY, t, actorX = 235) {
     if (!hint) return;
-    if (hint.crowd) {
+    if (hint.crowd || hint.crowdCount) {
       drawCrowdSilhouettes(hint, baseY, t);
     }
     if (hint.shooter) {
@@ -1582,6 +1921,8 @@ const SceneStage = (() => {
     }
     if (hint.prop) {
       drawSceneProp(hint.prop, baseY, t, actorX);
+    } else {
+      drawAutoSceneObject(hint, baseY, t, actorX);
     }
   }
 
