@@ -678,12 +678,39 @@ const SceneStage = (() => {
       // 汽車（車尾朝左對著油槍）
       drawSedan(282, 194, 0, false);
 
-      // 油管
+      // 油箱口蓋與開啟槽（左後葉子板 x=302, y=158）
+      ctx.fillStyle = "#08090f";
+      ctx.strokeStyle = GOLD;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.arc(302, 158, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(298, 153);
+      ctx.lineTo(293, 146);
+      ctx.stroke();
+
+      // 油管與插入油箱口的油槍握把＋金屬槍嘴
       ctx.strokeStyle = GOLD_SOFT;
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.moveTo(134, 134);
-      ctx.quadraticCurveTo(190, 188, 250, 150);
+      ctx.quadraticCurveTo(195, 192, 272, 156);
+      ctx.stroke();
+
+      ctx.strokeStyle = GOLD;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(272, 156);
+      ctx.lineTo(286, 150);
+      ctx.lineTo(302, 158);
+      ctx.stroke();
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(276, 154);
+      ctx.lineTo(278, 163);
+      ctx.lineTo(286, 160);
       ctx.stroke();
     } else {
       // 便利商店剪影與櫥窗光
@@ -1005,15 +1032,58 @@ const SceneStage = (() => {
     drawGround(194, "#0d1019", GOLD_SOFT);
 
     if (!atHome) {
+      // 郵局建築本體與遮雨棚
+      ctx.fillStyle = "#101420";
+      ctx.strokeStyle = GOLD;
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(24, 52, 268, 142);
+      ctx.strokeRect(24, 52, 268, 142);
+      ctx.fillStyle = "#181d2d";
+      ctx.fillRect(18, 44, 280, 12);
+      ctx.strokeRect(18, 44, 280, 12);
+
+      // POST OFFICE 招牌與信封圖示
+      ctx.fillStyle = "rgba(231, 200, 115, 0.16)";
+      ctx.fillRect(72, 62, 170, 22);
+      ctx.strokeRect(72, 62, 170, 22);
+      ctx.fillStyle = GOLD;
+      ctx.font = "bold 11px monospace";
+      ctx.fillText("POST OFFICE", 122, 77);
+      ctx.strokeRect(84, 67, 20, 12);
+      ctx.beginPath();
+      ctx.moveTo(84, 67);
+      ctx.lineTo(94, 74);
+      ctx.lineTo(104, 67);
+      ctx.stroke();
+
+      // 落地玻璃櫥窗：內部櫃檯與排隊的 6 個人影
+      ctx.fillStyle = "rgba(231, 200, 115, 0.08)";
+      ctx.strokeStyle = GOLD_SOFT;
+      ctx.fillRect(36, 94, 212, 92);
+      ctx.strokeRect(36, 94, 212, 92);
+      ctx.fillStyle = "#141928";
+      ctx.fillRect(208, 148, 34, 38);
+      ctx.strokeRect(208, 148, 34, 38);
+      [56, 82, 108, 134, 160, 186].forEach((qx, qi) => {
+        ctx.save();
+        ctx.globalAlpha = 0.78;
+        drawActor(qx, 186 + Math.sin(t * 2 + qi) * 0.7, { facing: 1, scale: 0.72, time: t + qi });
+        ctx.restore();
+      });
+
+      // 門外圓頂郵筒
       ctx.fillStyle = INK_SIL;
       ctx.strokeStyle = GOLD;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(356, 110, 46, 84, 8);
+      ctx.roundRect(398, 112, 46, 82, 8);
       ctx.fill();
       ctx.stroke();
       ctx.strokeStyle = GOLD_SOFT;
-      ctx.fillRect(364, 128, 30, 6);
+      ctx.fillRect(406, 130, 30, 6);
+      ctx.fillStyle = GOLD;
+      ctx.font = "bold 9px monospace";
+      ctx.fillText("POST", 409, 152);
     } else {
       ctx.fillStyle = INK_SIL;
       ctx.strokeStyle = GOLD_SOFT;
@@ -1508,15 +1578,48 @@ const SceneStage = (() => {
       ctx.lineTo(actorX + 13, baseY - 20);
       ctx.stroke();
     } else if (propType === "catfish") {
-      const fx = 390 + Math.sin(t * 3) * 14;
+      const fx = 394 + Math.sin(t * 3) * 12;
+      const tipX = actorX + 86;
+      const tipY = baseY - 62 + Math.sin(t * 6) * 3;
+      // 強烈彎曲的釣竿＋捲線器
+      ctx.strokeStyle = GOLD;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(actorX + 8, baseY - 32);
+      ctx.quadraticCurveTo(actorX + 46, baseY - 76, tipX, tipY);
+      ctx.stroke();
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.arc(actorX + 18, baseY - 38, 4.5, 0, Math.PI * 2);
+      ctx.stroke();
+      // 緊繃的紅色釣線連接彎曲竿尖與巨鯰魚嘴
+      ctx.strokeStyle = CRIMSON;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(tipX, tipY);
+      ctx.lineTo(fx - 28, baseY + 15);
+      ctx.stroke();
+      // 巨鯰本體、尾鰭與鯰魚鬚
+      ctx.strokeStyle = GOLD;
+      ctx.fillStyle = GOLD_GLOW;
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.ellipse(fx, baseY + 18, 30, 11, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      ctx.strokeStyle = CRIMSON;
       ctx.beginPath();
-      ctx.moveTo(actorX + 11, baseY - 32);
-      ctx.lineTo(fx - 26, baseY + 16);
+      ctx.moveTo(fx + 28, baseY + 18);
+      ctx.lineTo(fx + 44, baseY + 9);
+      ctx.lineTo(fx + 40, baseY + 18);
+      ctx.lineTo(fx + 44, baseY + 27);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(fx - 28, baseY + 16);
+      ctx.quadraticCurveTo(fx - 38, baseY + 10, fx - 44, baseY + 13);
+      ctx.moveTo(fx - 28, baseY + 20);
+      ctx.quadraticCurveTo(fx - 38, baseY + 25, fx - 43, baseY + 23);
       ctx.stroke();
     } else if (propType === "wine") {
       ctx.strokeRect(250, 110, 7, 14);
@@ -3640,7 +3743,10 @@ const SceneStage = (() => {
       drawCaption("車底傳來空心磚微弱咯吱聲");
     } else if (nodeId === "pd_1") {
       drawPostOfficeBg(false, t);
-      drawActor(230, 194 + bob, { facing: 1, armR: -0.9 });
+      drawActor(334, 194 + bob, { facing: 1, armR: -0.9 });
+      ctx.strokeStyle = CRIMSON;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(346, 150 + bob, 20, 15);
       drawCaption("郵局門口・櫃檯排隊 6 人");
     } else if (nodeId === "pd_2") {
       drawPostOfficeBg(true, t);

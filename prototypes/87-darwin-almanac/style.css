@@ -1459,6 +1459,13 @@ body {
   color: var(--text-muted);
 }
 
+.node-desc .desc-em {
+  font-weight: 700;
+  font-size: 1.13em;
+  color: #f3d78a;
+  letter-spacing: 0.01em;
+}
+
 /* 選項清單 */
 .choice-list {
   display: flex;
