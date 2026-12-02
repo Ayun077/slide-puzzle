@@ -1297,7 +1297,51 @@ const SceneStage = (() => {
       ctx.fillRect(224, 74, 68, 96);
       ctx.strokeRect(224, 74, 68, 96);
     } else if (bgType === "highway") {
-      drawDesertBg(t);
+      // 黑曜石金線夜間公路／路肩（取代原本誤用的沙漠仙人掌）
+      ctx.strokeStyle = GOLD_SOFT;
+      ctx.lineWidth = 1.1;
+      // 遠處低矮護欄
+      ctx.beginPath();
+      ctx.moveTo(0, 178);
+      ctx.lineTo(W, 178);
+      for (let rx = 24; rx < W; rx += 54) {
+        ctx.moveTo(rx, 178);
+        ctx.lineTo(rx, 194);
+      }
+      ctx.stroke();
+
+      // 兩側夜間路燈與柔和暖金色光錐
+      [128, 412].forEach((lx) => {
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(lx, 194);
+        ctx.lineTo(lx, 76);
+        ctx.lineTo(lx + (lx < W / 2 ? 22 : -22), 76);
+        ctx.stroke();
+
+        const tipX = lx + (lx < W / 2 ? 22 : -22);
+        const grad = ctx.createRadialGradient(tipX, 78, 2, tipX, 118, 86);
+        grad.addColorStop(0, "rgba(231, 200, 115, 0.16)");
+        grad.addColorStop(1, "rgba(231, 200, 115, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(tipX, 78);
+        ctx.lineTo(tipX - 48, 194);
+        ctx.lineTo(tipX + 48, 194);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      // 車道虛線
+      ctx.strokeStyle = "rgba(231, 200, 115, 0.28)";
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([18, 16]);
+      ctx.beginPath();
+      ctx.moveTo(0, 208);
+      ctx.lineTo(W, 208);
+      ctx.stroke();
+      ctx.setLineDash([]);
     } else if (bgType === "ruins" || bgType === "workshop" || bgType === "corridor" || bgType === "table") {
       ctx.strokeStyle = GOLD_SOFT;
       ctx.lineWidth = 1.1;
@@ -1323,7 +1367,7 @@ const SceneStage = (() => {
   }
 
   function drawCrowdSilhouettes(hint, baseY, t) {
-    const count = hint && hint.crowd;
+    const count = hint && (hint.crowd || hint.crowdCount);
     if (!count || count <= 0) return;
     const bg = (hint && hint.bg) || "courtyard";
 
