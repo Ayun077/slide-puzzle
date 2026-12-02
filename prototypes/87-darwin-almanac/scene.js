@@ -1447,23 +1447,13 @@ const SceneStage = (() => {
       return;
     }
 
-    const leftPositions = [62, 92, 124, 152];
-    const rightPositions = [466, 434, 404, 376];
-    const total = Math.min(8, count);
-    const leftCount = Math.ceil(total / 2);
-    const rightCount = total - leftCount;
-
-    for (let i = 0; i < leftCount; i++) {
-      const px = leftPositions[i % leftPositions.length];
+    const leftPositions = [48, 80, 112, 144];
+    const total = Math.min(4, count);
+    for (let i = 0; i < total; i++) {
+      const px = leftPositions[i];
       const bob = Math.sin(t * 2.1 + i * 1.3) * 1.1;
       ctx.globalAlpha = 0.72;
       drawActor(px, baseY + bob, { facing: 1, scale: 0.86, time: t + i });
-    }
-    for (let i = 0; i < rightCount; i++) {
-      const px = rightPositions[i % rightPositions.length];
-      const bob = Math.sin(t * 2.3 + i * 1.7) * 1.1;
-      ctx.globalAlpha = 0.72;
-      drawActor(px, baseY + bob, { facing: -1, scale: 0.86, time: t + i });
     }
     ctx.restore();
   }
@@ -3082,6 +3072,488 @@ const SceneStage = (() => {
         ctx.lineTo(hx, hy + 56);
         ctx.strokeRect(hx - 10, hy + 56, 20, 22);
         ctx.stroke();
+        return true;
+      }
+
+      case "s20_balloon_wrist": {
+        drawNightSky(14);
+        drawGround(196, "#0d1218", GOLD_SOFT);
+        // 草坪與掙脫地錨往上竄的熱氣球
+        const by = 114 + Math.sin(t * 2.4) * 5;
+        ctx.fillStyle = "#101420";
+        ctx.strokeStyle = GOLD;
+        ctx.beginPath();
+        ctx.arc(320, by - 44, 34, Math.PI * 0.85, Math.PI * 2.15);
+        ctx.lineTo(332, by - 10);
+        ctx.lineTo(308, by - 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeRect(306, by + 4, 28, 18);
+        // 纏繞手腕的紅色垂降繩
+        ctx.strokeStyle = CRIMSON;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(314, by + 22);
+        ctx.quadraticCurveTo(286, 152, 242, 154 + bob);
+        ctx.stroke();
+        // 主角與兩名草原友人
+        drawActor(235, 196 + bob, { facing: 1, armR: -1.4, time: t });
+        [74, 114].forEach((fx, i) => {
+          ctx.save();
+          ctx.globalAlpha = 0.76;
+          drawActor(fx, 196 + bob, { facing: 1, scale: 0.86, time: t + i });
+          ctx.restore();
+        });
+        return true;
+      }
+
+      case "p16_safe_bed": {
+        ctx.fillStyle = "#0b0e17";
+        ctx.fillRect(0, 0, W, H);
+        drawGround(196, "#0f1421", GOLD_SOFT);
+        // 臥室床鋪（床頭板＋床墊＋棉被）
+        ctx.fillStyle = "#101420";
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.fillRect(262, 118, 14, 78);
+        ctx.strokeRect(262, 118, 14, 78);
+        ctx.fillRect(276, 152, 168, 34);
+        ctx.strokeRect(276, 152, 168, 34);
+        ctx.beginPath();
+        ctx.moveTo(282, 186);
+        ctx.lineTo(282, 196);
+        ctx.moveTo(436, 186);
+        ctx.lineTo(436, 196);
+        ctx.stroke();
+        // 壓在棉被上的 50kg 舊保險箱
+        ctx.fillStyle = "#141926";
+        ctx.strokeStyle = CRIMSON;
+        ctx.fillRect(326, 114, 48, 40);
+        ctx.strokeRect(326, 114, 48, 40);
+        ctx.strokeStyle = GOLD;
+        ctx.beginPath();
+        ctx.arc(350, 134, 8, 0, Math.PI * 2);
+        ctx.stroke();
+        drawActor(214, 196 + bob, { facing: 1, armR: -0.9, time: t });
+        return true;
+      }
+
+      case "w05_microwave_can": {
+        ctx.fillStyle = "#0b0e17";
+        ctx.fillRect(0, 0, W, H);
+        drawGround(196, "#0f1421", GOLD_SOFT);
+        // 茶水間流理台與微波爐
+        ctx.fillStyle = "#101420";
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.fillRect(284, 146, 148, 50);
+        ctx.strokeRect(284, 146, 148, 50);
+        ctx.strokeStyle = GOLD;
+        ctx.fillRect(306, 98, 92, 48);
+        ctx.strokeRect(306, 98, 92, 48);
+        ctx.fillStyle = "rgba(224, 82, 82, 0.16)";
+        ctx.strokeStyle = CRIMSON;
+        ctx.fillRect(316, 108, 54, 28);
+        ctx.strokeRect(316, 108, 54, 28);
+        ctx.strokeStyle = GOLD;
+        ctx.strokeRect(338, 118, 10, 16);
+        drawActor(224, 196 + bob, { facing: 1, armR: -1.1, time: t });
+        return true;
+      }
+
+      case "p14_tide_park": {
+        drawNightSky(12);
+        // 寬闊沙灘與右側漲潮海水線
+        ctx.fillStyle = "#161412";
+        ctx.fillRect(0, 188, 360, 52);
+        ctx.fillStyle = "rgba(38, 70, 106, 0.42)";
+        ctx.fillRect(340, 188, 200, 52);
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.beginPath();
+        ctx.moveTo(0, 188);
+        ctx.lineTo(W, 188);
+        ctx.stroke();
+        // 停在沙灘上的汽車與岸邊友人
+        ctx.fillStyle = "#101420";
+        ctx.strokeStyle = GOLD;
+        ctx.fillRect(248, 152, 86, 26);
+        ctx.strokeRect(248, 152, 86, 26);
+        ctx.strokeRect(268, 138, 42, 14);
+        ctx.beginPath();
+        ctx.arc(268, 182, 7, 0, Math.PI * 2);
+        ctx.arc(314, 182, 7, 0, Math.PI * 2);
+        ctx.stroke();
+        drawActor(198, 188 + bob, { facing: 1, time: t });
+        ctx.save();
+        ctx.globalAlpha = 0.76;
+        drawActor(96, 188 + bob, { facing: 1, scale: 0.86, time: t });
+        ctx.restore();
+        return true;
+      }
+
+      case "c13_winter_river_bet": {
+        drawNightSky(18);
+        // 冬季雪岸與右側結冰浮冰河面
+        ctx.fillStyle = "#141822";
+        ctx.fillRect(0, 186, 260, 54);
+        ctx.fillStyle = "rgba(42, 78, 114, 0.36)";
+        ctx.fillRect(260, 186, 280, 54);
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.beginPath();
+        ctx.moveTo(0, 186);
+        ctx.lineTo(W, 186);
+        ctx.stroke();
+        // 河面浮冰塊
+        [308, 378, 446].forEach((ix, idx) => {
+          ctx.fillStyle = "rgba(220, 232, 245, 0.22)";
+          ctx.strokeStyle = GOLD_SOFT;
+          ctx.fillRect(ix, 192 + (idx % 2) * 8, 38, 7);
+          ctx.strokeRect(ix, 192 + (idx % 2) * 8, 38, 7);
+        });
+        drawActor(214, 186 + bob, { facing: 1, time: t });
+        [68, 108, 148].forEach((fx, i) => {
+          ctx.save();
+          ctx.globalAlpha = 0.76;
+          drawActor(fx, 186 + bob, { facing: 1, scale: 0.85, time: t + i });
+          ctx.restore();
+        });
+        return true;
+      }
+
+      case "c02_alligator_swim": {
+        drawNightSky(10);
+        // 左側木棧道＋警告牌，右側濕地水面與鱷魚
+        ctx.fillStyle = "#161310";
+        ctx.fillRect(0, 182, 250, 58);
+        ctx.strokeStyle = GOLD;
+        ctx.beginPath();
+        ctx.moveTo(0, 182);
+        ctx.lineTo(250, 182);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(32, 66, 86, 0.36)";
+        ctx.fillRect(250, 182, 290, 58);
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.beginPath();
+        ctx.moveTo(250, 182);
+        ctx.lineTo(W, 182);
+        ctx.stroke();
+        // 岸邊「小心鱷魚」警告牌
+        ctx.strokeStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.moveTo(234, 182);
+        ctx.lineTo(234, 134);
+        ctx.strokeRect(220, 114, 28, 20);
+        ctx.stroke();
+        // 水面鱷魚輪廓
+        const gx = 376 + Math.sin(t * 1.8) * 10;
+        ctx.strokeStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.moveTo(gx - 34, 186);
+        ctx.lineTo(gx - 12, 179);
+        ctx.lineTo(gx + 18, 181);
+        ctx.lineTo(gx + 34, 186);
+        ctx.stroke();
+        drawActor(194, 182 + bob, { facing: 1, time: t });
+        [72, 112].forEach((fx, i) => {
+          ctx.save();
+          ctx.globalAlpha = 0.76;
+          drawActor(fx, 182 + bob, { facing: 1, scale: 0.86, time: t + i });
+          ctx.restore();
+        });
+        return true;
+      }
+
+      case "w17_storm_golf": {
+        drawNightSky(6);
+        drawGround(196, "#0d1613", GOLD_SOFT);
+        // 雷雨烏雲與遠處閃電
+        ctx.strokeStyle = CRIMSON;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(410, 20);
+        ctx.lineTo(396, 62);
+        ctx.lineTo(414, 62);
+        ctx.lineTo(392, 112);
+        ctx.stroke();
+        // 平坦果嶺旗桿
+        ctx.strokeStyle = GOLD;
+        ctx.beginPath();
+        ctx.moveTo(356, 196);
+        ctx.lineTo(356, 128);
+        ctx.lineTo(378, 136);
+        ctx.lineTo(356, 144);
+        ctx.stroke();
+        // 舉高金屬高爾夫球桿的主角
+        drawActor(236, 196 + bob, { facing: 1, armR: -2.2, time: t });
+        ctx.strokeStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.moveTo(246, 146);
+        ctx.lineTo(256, 102);
+        ctx.stroke();
+        [66, 104, 140].forEach((fx, i) => {
+          ctx.save();
+          ctx.globalAlpha = 0.72;
+          drawActor(fx, 196 + bob, { facing: -1, scale: 0.85, time: t + i });
+          ctx.restore();
+        });
+        return true;
+      }
+
+      case "c10_typhoon_wave": {
+        drawNightSky(8);
+        // 左側防波堤平台與消波塊，右側狂湧巨浪
+        ctx.fillStyle = "#121622";
+        ctx.fillRect(0, 146, 260, 94);
+        ctx.strokeStyle = GOLD;
+        ctx.beginPath();
+        ctx.moveTo(0, 146);
+        ctx.lineTo(260, 146);
+        ctx.lineTo(260, 240);
+        ctx.stroke();
+        // 巨浪弧線撲向堤頂
+        const wy = 110 + Math.sin(t * 3.5) * 10;
+        ctx.strokeStyle = CRIMSON;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(260, 210);
+        ctx.quadraticCurveTo(330, wy, 420, 178);
+        ctx.quadraticCurveTo(470, 198, 540, 168);
+        ctx.stroke();
+        drawActor(228, 146 + bob, { facing: 1, armR: -1.3, scale: 0.88, time: t });
+        [76, 118].forEach((fx, i) => {
+          ctx.save();
+          ctx.globalAlpha = 0.76;
+          drawActor(fx, 146 + bob, { facing: 1, scale: 0.85, time: t + i });
+          ctx.restore();
+        });
+        return true;
+      }
+
+      case "c05_shallow_dive": {
+        drawNightSky(10);
+        // 左側 9 公尺岩壁與瀑布，下方深潭水面
+        ctx.fillStyle = "#101420";
+        ctx.strokeStyle = GOLD;
+        ctx.fillRect(0, 96, 185, 144);
+        ctx.strokeRect(0, 96, 185, 144);
+        ctx.fillStyle = "rgba(35, 68, 98, 0.36)";
+        ctx.fillRect(185, 194, W - 185, 46);
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.beginPath();
+        ctx.moveTo(185, 194);
+        ctx.lineTo(W, 194);
+        ctx.stroke();
+        // 水底潛藏尖石
+        ctx.strokeStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.moveTo(235, 224);
+        ctx.lineTo(262, 198);
+        ctx.lineTo(290, 224);
+        ctx.stroke();
+        drawActor(166, 96 + bob, { facing: 1, lean: 0.14, scale: 0.82, time: t });
+        [68, 108].forEach((fx, i) => {
+          ctx.save();
+          ctx.globalAlpha = 0.76;
+          drawActor(fx, 96 + bob, { facing: 1, scale: 0.82, time: t + i });
+          ctx.restore();
+        });
+        return true;
+      }
+
+      case "c11_glacier_crevasse": {
+        drawNightSky(16);
+        // 左右兩側藍冰崖壁，中間深不見底冰隙
+        ctx.fillStyle = "#131c2b";
+        ctx.strokeStyle = GOLD;
+        ctx.beginPath();
+        ctx.moveTo(0, 146);
+        ctx.lineTo(230, 146);
+        ctx.lineTo(244, 240);
+        ctx.lineTo(0, 240);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(316, 146);
+        ctx.lineTo(540, 146);
+        ctx.lineTo(540, 240);
+        ctx.lineTo(302, 240);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.moveTo(232, 146);
+        ctx.lineTo(256, 226);
+        ctx.moveTo(314, 146);
+        ctx.lineTo(292, 226);
+        ctx.stroke();
+        drawActor(214, 146 + bob, { facing: 1, scale: 0.86, time: t });
+        [72, 114].forEach((fx, i) => {
+          ctx.save();
+          ctx.globalAlpha = 0.76;
+          drawActor(fx, 146 + bob, { facing: 1, scale: 0.85, time: t + i });
+          ctx.restore();
+        });
+        return true;
+      }
+
+      case "p06_chimney_burglar": {
+        drawNightSky(16);
+        // 餐廳平屋頂與開啟的不鏽鋼排煙罩煙囪
+        ctx.fillStyle = "#101420";
+        ctx.fillRect(0, 166, W, 74);
+        ctx.strokeStyle = GOLD;
+        ctx.beginPath();
+        ctx.moveTo(0, 166);
+        ctx.lineTo(W, 166);
+        ctx.stroke();
+        ctx.fillStyle = "#161b29";
+        ctx.strokeStyle = CRIMSON;
+        ctx.fillRect(298, 122, 46, 44);
+        ctx.strokeRect(298, 122, 46, 44);
+        ctx.strokeStyle = GOLD;
+        ctx.strokeRect(344, 116, 26, 6);
+        drawActor(258, 166 + bob, { facing: 1, armR: -0.9, time: t });
+        return true;
+      }
+
+      case "s05_jet_intake_hat": {
+        drawNightSky(12);
+        drawGround(196, "#0d1019", GOLD_SOFT);
+        // 紅色警戒線與巨大客機噴射進氣口
+        ctx.strokeStyle = CRIMSON;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(296, 196);
+        ctx.lineTo(276, 226);
+        ctx.stroke();
+        ctx.fillStyle = "#101420";
+        ctx.strokeStyle = GOLD;
+        ctx.beginPath();
+        ctx.ellipse(418, 146, 42, 42, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(418, 146, 14, 0, Math.PI * 2);
+        ctx.stroke();
+        // 吸氣氣流線與吹落在地上的鴨舌帽
+        ctx.strokeStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.moveTo(286, 134);
+        ctx.lineTo(366, 142);
+        ctx.moveTo(296, 158);
+        ctx.lineTo(366, 152);
+        ctx.arc(326, 192, 8, Math.PI, 0);
+        ctx.stroke();
+        drawActor(235, 196 + bob, { facing: 1, lean: 0.14, time: t });
+        [68, 112].forEach((fx, i) => {
+          ctx.save();
+          ctx.globalAlpha = 0.76;
+          drawActor(fx, 196 + bob, { facing: 1, scale: 0.86, time: t + i });
+          ctx.restore();
+        });
+        return true;
+      }
+
+      case "p11_gas_bag": {
+        drawGasStationBg(false, t);
+        drawActor(240, 194 + bob, { facing: 1, armR: -0.9, time: t });
+        // 手邊的超市塑膠袋
+        ctx.strokeStyle = CRIMSON;
+        ctx.strokeRect(256, 162, 16, 20);
+        ctx.strokeRect(276, 174, 16, 18);
+        return true;
+      }
+
+      case "c09_stop_rolling_car": {
+        drawNightSky(14);
+        // 斜坡車道與往後滑落的休旅車
+        ctx.fillStyle = "#0e121c";
+        ctx.beginPath();
+        ctx.moveTo(0, 152);
+        ctx.lineTo(W, 212);
+        ctx.lineTo(W, H);
+        ctx.lineTo(0, H);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.beginPath();
+        ctx.moveTo(0, 152);
+        ctx.lineTo(W, 212);
+        ctx.stroke();
+        // 車輛停在斜坡上方往主角滑來
+        ctx.save();
+        ctx.translate(332, 188);
+        ctx.rotate(0.11);
+        ctx.fillStyle = "#101420";
+        ctx.strokeStyle = CRIMSON;
+        ctx.fillRect(-48, -40, 96, 32);
+        ctx.strokeRect(-48, -40, 96, 32);
+        ctx.beginPath();
+        ctx.arc(-28, -6, 9, 0, Math.PI * 2);
+        ctx.arc(28, -6, 9, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+        drawActor(224, 178 + bob, { facing: 1, armR: -1.4, armL: -1.3, time: t });
+        ctx.save();
+        ctx.globalAlpha = 0.76;
+        drawActor(96, 162 + bob, { facing: 1, scale: 0.86, time: t });
+        ctx.restore();
+        return true;
+      }
+
+      case "p01_copper_theft": {
+        drawNightSky(16);
+        drawGround(196, "#0d1019", GOLD_SOFT);
+        // 高聳鋼架高壓電塔與上方磁絕緣子
+        ctx.strokeStyle = GOLD;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(286, 196);
+        ctx.lineTo(318, 36);
+        ctx.lineTo(352, 36);
+        ctx.lineTo(384, 196);
+        ctx.moveTo(298, 132);
+        ctx.lineTo(372, 132);
+        ctx.moveTo(308, 82);
+        ctx.lineTo(362, 82);
+        ctx.moveTo(256, 62);
+        ctx.lineTo(414, 62);
+        ctx.stroke();
+        ctx.strokeStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.moveTo(0, 44);
+        ctx.lineTo(W, 44);
+        ctx.stroke();
+        drawActor(235, 196 + bob, { facing: 1, armR: -1.1, time: t });
+        ctx.save();
+        ctx.globalAlpha = 0.76;
+        drawActor(88, 196 + bob, { facing: 1, scale: 0.86, time: t });
+        ctx.restore();
+        return true;
+      }
+
+      case "c07_septic_phone": {
+        drawNightSky(12);
+        drawGround(186, "#0e121c", GOLD_SOFT);
+        // 掀開的人孔蓋口與地下井道沼氣
+        ctx.fillStyle = "#070910";
+        ctx.strokeStyle = GOLD;
+        ctx.fillRect(300, 186, 64, 54);
+        ctx.strokeRect(300, 186, 64, 54);
+        ctx.strokeRect(374, 178, 44, 8);
+        ctx.strokeStyle = CRIMSON;
+        [318, 334, 348].forEach((gx, gi) => {
+          ctx.beginPath();
+          ctx.moveTo(gx, 184);
+          ctx.quadraticCurveTo(gx + Math.sin(t * 4 + gi) * 6, 162, gx, 140);
+          ctx.stroke();
+        });
+        drawActor(245, 186 + bob, { facing: 1, lean: 0.14, time: t });
+        ctx.save();
+        ctx.globalAlpha = 0.76;
+        drawActor(104, 186 + bob, { facing: 1, scale: 0.86, time: t });
+        ctx.restore();
         return true;
       }
     }
