@@ -1105,12 +1105,24 @@ const SceneStage = (() => {
 
   function getParamActorPos(hint) {
     const bg = (hint && hint.bg) || "courtyard";
+    const cid = hint && hint.caseId;
+    const sid = hint && hint.stepId;
     let rawX = hint && typeof hint.actorX === "number" ? hint.actorX : null;
     if (rawX !== null && rawX > 0 && rawX <= 1) {
       rawX = Math.round(rawX * W);
     }
     let x = rawX !== null ? Math.max(48, Math.min(W - 48, rawX)) : 235;
     let y = 194;
+    if (cid === "s09_train_surfing" || cid === "p05_train_roof_fare") {
+      if (sid === "step2") {
+        x = 290;
+        y = 100;
+      } else {
+        x = 200;
+        y = 146;
+      }
+      return { bg, x, y };
+    }
     if (bg === "storm") {
       x = rawX !== null ? x : 248;
       y = 136;
@@ -1576,17 +1588,17 @@ const SceneStage = (() => {
     ctx.restore();
   }
 
-  function drawAutoSceneObject(hint, baseY, t, actorX = 235) {
-    const cap = (hint && hint.caption) || "";
-    const bg = (hint && hint.bg) || "";
-    if (!cap && !bg) return;
+  function drawCaseSceneObject(hint, baseY, t, actorX = 235) {
+    const cid = hint && hint.caseId;
+    const sid = hint && hint.stepId;
+    if (!cid) return;
 
     ctx.save();
     ctx.strokeStyle = GOLD;
     ctx.fillStyle = GOLD_GLOW;
     ctx.lineWidth = 1.4;
 
-    const drawCarSilhouette = (cx, cy, tilt = 0, withHood = true) => {
+    const drawCar = (cx, cy, tilt = 0, withHood = true) => {
       ctx.save();
       ctx.translate(cx, cy);
       if (tilt) ctx.rotate(tilt);
@@ -1615,297 +1627,660 @@ const SceneStage = (() => {
       ctx.arc(30, -8, 10, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = "rgba(231, 200, 115, 0.7)";
+      ctx.fillStyle = "rgba(231, 200, 115, 0.72)";
       ctx.fillRect(48, -20, 4, 5);
       ctx.restore();
     };
 
-    if (/ATM|提款機|貨卡/.test(cap)) {
-      drawCarSilhouette(286, baseY, 0);
-      ctx.strokeStyle = CRIMSON;
-      ctx.setLineDash([4, 3]);
-      ctx.beginPath();
-      ctx.moveTo(338, baseY - 14);
-      ctx.lineTo(392, baseY - 18);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = "#111624";
+    const drawTrainCar = (tx, ty, opts = {}) => {
+      ctx.save();
+      ctx.fillStyle = "#101420";
       ctx.strokeStyle = GOLD;
-      ctx.fillRect(392, baseY - 46, 30, 46);
-      ctx.strokeRect(392, baseY - 46, 30, 46);
-      ctx.strokeRect(397, baseY - 38, 16, 12);
-    } else if (/沙發/.test(cap)) {
-      drawCarSilhouette(340, baseY, 0);
-      ctx.fillStyle = "rgba(224, 82, 82, 0.16)";
-      ctx.strokeStyle = CRIMSON;
-      ctx.fillRect(318, baseY - 64, 56, 22);
-      ctx.strokeRect(318, baseY - 64, 56, 22);
-      ctx.strokeRect(314, baseY - 56, 8, 14);
-      ctx.strokeRect(370, baseY - 56, 8, 14);
-    } else if (/千斤頂|車底/.test(cap)) {
-      drawCarSilhouette(336, baseY - 10, -0.06);
-      ctx.strokeStyle = CRIMSON;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(318, baseY);
-      ctx.lineTo(328, baseY - 8);
-      ctx.lineTo(318, baseY - 16);
-      ctx.lineTo(308, baseY - 8);
-      ctx.closePath();
-      ctx.stroke();
-    } else if (/沙灘|漲潮/.test(cap)) {
-      drawCarSilhouette(344, baseY + 2, 0.02);
-    } else if (/自助加油|油氣|油箱|後車廂|塑膠袋/.test(cap)) {
-      drawCarSilhouette(362, baseY, 0);
-      ctx.fillStyle = "#111624";
+      // 車廂主體
+      ctx.fillRect(tx - 92, ty - 52, 184, 46);
+      ctx.strokeRect(tx - 92, ty - 52, 184, 46);
+      // 車頂邊緣線
       ctx.strokeStyle = GOLD;
-      ctx.fillRect(272, baseY - 64, 24, 64);
-      ctx.strokeRect(272, baseY - 64, 24, 64);
-      ctx.strokeRect(276, baseY - 56, 16, 18);
-      ctx.strokeStyle = CRIMSON;
       ctx.beginPath();
-      ctx.moveTo(296, baseY - 34);
-      ctx.quadraticCurveTo(308, baseY - 18, 314, baseY - 26);
+      ctx.moveTo(tx - 95, ty - 52);
+      ctx.lineTo(tx + 95, ty - 52);
       ctx.stroke();
-    } else if (/休旅車|斜坡|輪胎|車尾|車外蓋|吸塵器/.test(cap)) {
-      drawCarSilhouette(356, baseY, /斜坡/.test(cap) ? 0.06 : 0);
-      if (/吸塵器/.test(cap)) {
+      // 車窗
+      ctx.strokeStyle = GOLD_SOFT;
+      [-72, -40, -8, 24, 56].forEach((wx) => ctx.strokeRect(tx + wx, ty - 42, 22, 16));
+      // 轉向架車輪
+      ctx.fillStyle = "#090b12";
+      ctx.strokeStyle = GOLD;
+      [-68, -48, 48, 68].forEach((wx) => {
+        ctx.beginPath();
+        ctx.arc(tx + wx, ty - 4, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+      if (opts.ladderLeft) {
+        ctx.strokeStyle = GOLD;
+        const lx = tx - 92;
+        ctx.beginPath();
+        ctx.moveTo(lx - 6, ty - 52);
+        ctx.lineTo(lx - 6, ty - 4);
+        for (let ry = ty - 46; ry <= ty - 10; ry += 9) {
+          ctx.moveTo(lx - 6, ry);
+          ctx.lineTo(lx, ry);
+        }
+        ctx.stroke();
+      }
+      if (opts.openDoor) {
+        ctx.fillStyle = "rgba(231, 200, 115, 0.14)";
+        ctx.strokeStyle = CRIMSON;
+        ctx.fillRect(tx + 56, ty - 44, 24, 38);
+        ctx.strokeRect(tx + 56, ty - 44, 24, 38);
+      }
+      if (opts.overheadWire) {
+        ctx.strokeStyle = CRIMSON;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 38);
+        ctx.lineTo(W, 38);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(tx, 38);
+        ctx.lineTo(tx - 6, 52);
+        ctx.lineTo(tx + 4, 56);
+        ctx.lineTo(tx - 4, 72);
+        ctx.stroke();
+      }
+      if (opts.lowBridge) {
+        ctx.fillStyle = "#090b12";
+        ctx.strokeStyle = CRIMSON;
+        ctx.fillRect(390, 22, 130, 28);
+        ctx.strokeRect(390, 22, 130, 28);
+      }
+      if (opts.signalPost) {
+        ctx.strokeStyle = CRIMSON;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(432, 34);
+        ctx.lineTo(432, ty);
+        ctx.moveTo(418, 48);
+        ctx.lineTo(446, 48);
+        ctx.stroke();
+      }
+      ctx.restore();
+    };
+
+    const drawBottle = (bx, by, bulging = false) => {
+      ctx.save();
+      ctx.fillStyle = "#101420";
+      ctx.strokeStyle = bulging ? CRIMSON : GOLD;
+      ctx.fillRect(bx - 4, by - 26, 8, 5);
+      ctx.strokeRect(bx - 4, by - 26, 8, 5);
+      ctx.beginPath();
+      ctx.ellipse(bx, by - 10, bulging ? 10 : 7, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const drawBike = (mx, my, withJet = false) => {
+      ctx.save();
+      ctx.strokeStyle = GOLD;
+      ctx.beginPath();
+      ctx.arc(mx - 22, my - 10, 10, 0, Math.PI * 2);
+      ctx.arc(mx + 22, my - 10, 10, 0, Math.PI * 2);
+      ctx.moveTo(mx - 22, my - 10);
+      ctx.lineTo(mx - 4, my - 26);
+      ctx.lineTo(mx + 16, my - 26);
+      ctx.lineTo(mx + 22, my - 10);
+      ctx.moveTo(mx + 16, my - 26);
+      ctx.lineTo(mx + 12, my - 38);
+      ctx.stroke();
+      if (withJet) {
+        ctx.strokeStyle = CRIMSON;
+        ctx.strokeRect(mx - 36, my - 26, 20, 8);
+        ctx.beginPath();
+        ctx.moveTo(mx - 36, my - 22);
+        ctx.lineTo(mx - 54, my - 27);
+        ctx.lineTo(mx - 46, my - 22);
+        ctx.lineTo(mx - 54, my - 17);
+        ctx.closePath();
+        ctx.stroke();
+      }
+      ctx.restore();
+    };
+
+    switch (cid) {
+      // === 權杖・火 (14) ===
+      case "w01_gas_leak":
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.strokeRect(300, baseY - 68, 76, 68);
+        ctx.beginPath();
+        ctx.moveTo(338, baseY - 68);
+        ctx.lineTo(338, baseY);
+        ctx.stroke();
+        ctx.strokeStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.moveTo(300, baseY - 28);
+        ctx.quadraticCurveTo(282, baseY - 22, 276, baseY - 10);
+        ctx.stroke();
+        break;
+      case "w02_head_firework":
+        ctx.strokeStyle = CRIMSON;
+        ctx.fillRect(actorX - 5, baseY - 76, 10, 18);
+        ctx.strokeRect(actorX - 5, baseY - 76, 10, 18);
+        ctx.beginPath();
+        ctx.arc(actorX, baseY - 82, 3 + Math.sin(t * 14) * 1.2, 0, Math.PI * 2);
+        ctx.stroke();
+        break;
+      case "w04_uxo_anvil":
+        drawSceneProp("anvilBomb", baseY, t, actorX);
+        break;
+      case "w05_microwave_can":
+        ctx.strokeStyle = GOLD;
+        ctx.fillRect(300, baseY - 42, 54, 34);
+        ctx.strokeRect(300, baseY - 42, 54, 34);
+        ctx.strokeStyle = CRIMSON;
+        ctx.strokeRect(308, baseY - 36, 30, 22);
+        ctx.strokeRect(319, baseY - 28, 8, 12);
+        break;
+      case "w08_bbq_gasoline":
+        ctx.strokeStyle = GOLD;
+        ctx.beginPath();
+        ctx.arc(326, baseY - 28, 20, 0, Math.PI);
+        ctx.moveTo(314, baseY - 12);
+        ctx.lineTo(310, baseY);
+        ctx.moveTo(338, baseY - 12);
+        ctx.lineTo(342, baseY);
+        ctx.stroke();
+        ctx.strokeStyle = CRIMSON;
+        ctx.strokeRect(366, baseY - 34, 18, 22);
+        break;
+      case "w09_dry_ice_bottle":
+        drawBottle(326, baseY, true);
+        break;
+      case "w10_bathtub_charger":
+        ctx.strokeStyle = GOLD;
+        ctx.beginPath();
+        ctx.moveTo(290, baseY - 28);
+        ctx.lineTo(410, baseY - 28);
+        ctx.lineTo(400, baseY);
+        ctx.lineTo(300, baseY);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.strokeStyle = CRIMSON;
+        ctx.strokeRect(262, baseY - 36, 18, 10);
+        break;
+      case "w11_pocket_firework":
+        ctx.strokeStyle = CRIMSON;
+        ctx.strokeRect(actorX + 18, baseY - 46, 5, 22);
+        ctx.beginPath();
+        ctx.arc(actorX + 20, baseY - 50, 3, 0, Math.PI * 2);
+        ctx.stroke();
+        break;
+      case "w12_hairdryer_fuel":
+        drawCar(356, baseY, 0);
+        ctx.strokeStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.moveTo(286, baseY - 24);
+        ctx.lineTo(304, baseY - 24);
+        ctx.lineTo(304, baseY - 16);
+        ctx.stroke();
+        break;
+      case "w13_paint_room":
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.strokeRect(316, baseY - 82, 74, 82);
+        ctx.beginPath();
+        ctx.moveTo(316, baseY - 48);
+        ctx.lineTo(390, baseY - 48);
+        ctx.stroke();
+        ctx.strokeStyle = CRIMSON;
+        ctx.strokeRect(326, baseY - 66, 16, 18);
+        ctx.strokeRect(354, baseY - 66, 16, 18);
+        break;
+      case "w15_electric_fishing":
+        ctx.strokeStyle = GOLD;
+        ctx.strokeRect(actorX - 10, baseY - 42, 10, 20);
+        ctx.strokeStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.moveTo(actorX + 10, baseY - 32);
+        ctx.lineTo(312, 198);
+        ctx.stroke();
+        break;
+      case "w16_frozen_tank":
+        drawCar(352, baseY, 0);
+        ctx.strokeStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.moveTo(334, baseY);
+        ctx.lineTo(342, baseY - 12);
+        ctx.lineTo(350, baseY);
+        ctx.closePath();
+        ctx.stroke();
+        break;
+      case "w17_storm_golf":
+        ctx.strokeStyle = GOLD;
+        ctx.beginPath();
+        ctx.moveTo(actorX + 10, baseY - 36);
+        ctx.lineTo(actorX + 18, baseY - 88);
+        ctx.lineTo(actorX + 28, baseY - 88);
+        ctx.stroke();
+        break;
+      case "w18_jet_bike":
+        drawBike(344, baseY, true);
+        break;
+
+      // === 聖杯・水 (14) ===
+      case "c01_zoo_fence":
+        ctx.strokeStyle = GOLD_SOFT;
+        for (let fx = 286; fx <= 358; fx += 18) {
+          ctx.beginPath();
+          ctx.moveTo(fx, baseY);
+          ctx.lineTo(fx, baseY - 58);
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.moveTo(280, baseY - 48);
+        ctx.lineTo(364, baseY - 48);
+        ctx.stroke();
+        ctx.strokeStyle = GOLD;
+        ctx.beginPath();
+        ctx.arc(412, baseY - 26, 16, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.arc(406, baseY - 29, 2, 0, Math.PI * 2);
+        ctx.arc(416, baseY - 29, 2, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+      case "c02_alligator_swim":
+        ctx.strokeStyle = GOLD;
+        ctx.strokeRect(272, baseY - 46, 34, 18);
+        ctx.beginPath();
+        ctx.moveTo(289, baseY - 28);
+        ctx.lineTo(289, baseY);
+        ctx.stroke();
+        ctx.fillStyle = "#111624";
+        ctx.beginPath();
+        ctx.moveTo(344, 194);
+        ctx.lineTo(374, 187);
+        ctx.lineTo(392, 181);
+        ctx.lineTo(410, 187);
+        ctx.lineTo(444, 194);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.arc(396, 185, 2, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+      case "c03_rattlesnake_selfie":
+        ctx.strokeStyle = GOLD;
+        ctx.beginPath();
+        ctx.arc(334, baseY - 6, 12, Math.PI, 0);
+        ctx.arc(334, baseY - 14, 8, 0, Math.PI, true);
+        ctx.stroke();
+        ctx.fillStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.arc(342, baseY - 20, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+      case "c04_train_chicken":
+        drawTrainCar(412, baseY, {});
+        ctx.fillStyle = "rgba(231, 200, 115, 0.2)";
+        ctx.beginPath();
+        ctx.moveTo(320, baseY - 24);
+        ctx.lineTo(210, baseY - 44);
+        ctx.lineTo(210, baseY - 4);
+        ctx.closePath();
+        ctx.fill();
+        break;
+      case "c05_shallow_dive":
+        ctx.strokeStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.moveTo(340, 212);
+        ctx.lineTo(372, 198);
+        ctx.lineTo(412, 204);
+        ctx.lineTo(432, 218);
+        ctx.closePath();
+        ctx.stroke();
+        break;
+      case "c06_balcony_pool":
+        ctx.strokeStyle = GOLD;
+        ctx.beginPath();
+        ctx.ellipse(374, 194, 34, 8, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        break;
+      case "c07_septic_phone":
+        ctx.strokeStyle = GOLD;
+        ctx.beginPath();
+        ctx.ellipse(340, baseY, 26, 5, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.moveTo(334, baseY - 10);
+        ctx.lineTo(334, baseY - 26);
+        ctx.moveTo(346, baseY - 10);
+        ctx.lineTo(346, baseY - 26);
+        ctx.stroke();
+        break;
+      case "c08_antifreeze_drink":
+        drawBottle(272, baseY - 42, false);
+        break;
+      case "c09_stop_rolling_car":
+        drawCar(354, baseY, 0.06);
+        break;
+      case "c10_typhoon_wave":
+        ctx.strokeStyle = GOLD;
+        [330, 362, 394].forEach((tx) => {
+          ctx.beginPath();
+          ctx.moveTo(tx - 14, 194);
+          ctx.lineTo(tx, 168);
+          ctx.lineTo(tx + 14, 194);
+          ctx.closePath();
+          ctx.stroke();
+        });
+        break;
+      case "c11_glacier_crevasse":
+        ctx.strokeStyle = CRIMSON;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(295, 130);
+        ctx.lineTo(370, 130);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        break;
+      case "c12_bison_selfie":
+        ctx.fillStyle = "#111624";
+        ctx.strokeStyle = GOLD;
+        ctx.beginPath();
+        ctx.moveTo(346, baseY - 12);
+        ctx.lineTo(346, baseY - 42);
+        ctx.quadraticCurveTo(366, baseY - 62, 404, baseY - 46);
+        ctx.lineTo(412, baseY - 12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        [-26, -14, 14, 24].forEach((lx) => {
+          ctx.beginPath();
+          ctx.moveTo(380 + lx, baseY - 12);
+          ctx.lineTo(380 + lx, baseY);
+          ctx.stroke();
+        });
+        break;
+      case "c13_winter_river_bet":
+        ctx.strokeStyle = GOLD;
+        [312, 376, 438].forEach((ix) => {
+          ctx.strokeRect(ix, 192, 24, 5);
+        });
+        break;
+      case "c15_scuba_tree":
+        ctx.strokeStyle = GOLD;
+        ctx.beginPath();
+        ctx.moveTo(340, 44);
+        ctx.lineTo(424, 44);
+        ctx.moveTo(382, 44);
+        ctx.lineTo(382, 54);
+        ctx.stroke();
+        ctx.strokeRect(366, 54, 32, 16);
+        ctx.strokeStyle = CRIMSON;
+        ctx.strokeRect(368, 98, 28, 24);
+        ctx.beginPath();
+        ctx.moveTo(382, 70);
+        ctx.lineTo(382, 98);
+        ctx.stroke();
+        break;
+
+      // === 寶劍・風 (14) ===
+      case "s01_gun_hammer":
+        drawCar(356, baseY, 0);
+        ctx.strokeStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.moveTo(actorX + 14, baseY - 38);
+        ctx.lineTo(actorX + 26, baseY - 38);
+        ctx.lineTo(actorX + 26, baseY - 30);
+        ctx.stroke();
+        break;
+      case "s02_mower_hedge":
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.fillRect(364, baseY - 56, 52, 56);
+        ctx.strokeRect(364, baseY - 56, 52, 56);
+        ctx.strokeStyle = CRIMSON;
+        ctx.fillRect(298, baseY - 34, 46, 12);
+        ctx.strokeRect(298, baseY - 34, 46, 12);
+        break;
+      case "s03_train_head_out":
+        drawTrainCar(270, baseY, { signalPost: true });
+        break;
+      case "s04_elevator_crawl":
+        ctx.strokeStyle = GOLD;
+        ctx.strokeRect(318, baseY - 86, 54, 86);
+        ctx.fillStyle = "rgba(231, 200, 115, 0.14)";
+        ctx.fillRect(322, baseY - 82, 46, 38);
+        break;
+      case "s05_jet_intake_hat":
+        ctx.fillStyle = "#101420";
+        ctx.strokeStyle = GOLD;
+        ctx.beginPath();
+        ctx.ellipse(418, baseY - 48, 36, 36, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.beginPath();
+        ctx.arc(418, baseY - 48, 12, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.arc(326, baseY - 4, 8, Math.PI, 0);
+        ctx.stroke();
+        break;
+      case "s06_saw_own_branch":
+        ctx.strokeStyle = GOLD;
+        ctx.fillRect(290, baseY - 88, 18, 88);
+        ctx.strokeRect(290, baseY - 88, 18, 88);
+        ctx.beginPath();
+        ctx.moveTo(308, baseY - 56);
+        ctx.lineTo(418, baseY - 56);
+        ctx.stroke();
+        ctx.strokeStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.moveTo(338, baseY - 62);
+        ctx.lineTo(338, baseY - 48);
+        ctx.stroke();
+        break;
+      case "s07_airbag_seat":
+        ctx.strokeStyle = GOLD;
+        ctx.strokeRect(318, baseY - 22, 44, 22);
+        ctx.strokeStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.ellipse(340, baseY - 30, 22, 10, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        break;
+      case "s09_train_surfing":
+        drawTrainCar(285, 146, {
+          ladderLeft: true,
+          lowBridge: sid === "step2",
+        });
+        break;
+      case "s10_woodchipper_bar":
+        ctx.strokeStyle = GOLD;
+        ctx.fillRect(306, baseY - 44, 58, 44);
+        ctx.strokeRect(306, baseY - 44, 58, 44);
+        ctx.strokeStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.moveTo(270, baseY - 48);
+        ctx.lineTo(324, baseY - 26);
+        ctx.stroke();
+        break;
+      case "s12_barrel_peek":
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.strokeRect(376, baseY - 64, 24, 48);
+        ctx.strokeStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.arc(388, baseY - 44, 6, 0, Math.PI * 2);
+        ctx.stroke();
+        break;
+      case "s13_umbrella_jump":
+        ctx.strokeStyle = GOLD;
+        ctx.beginPath();
+        ctx.arc(actorX + 18, baseY - 52, 18, Math.PI, 0);
+        ctx.moveTo(actorX + 18, baseY - 52);
+        ctx.lineTo(actorX + 18, baseY - 30);
+        ctx.stroke();
+        break;
+      case "s14_nohands_moto":
+        drawBike(342, baseY, false);
+        break;
+      case "s17_centrifuge_lid":
+        ctx.strokeStyle = GOLD;
+        ctx.fillRect(312, baseY - 46, 56, 46);
+        ctx.strokeRect(312, baseY - 46, 56, 46);
+        ctx.strokeStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.arc(340, baseY - 24, 12, 0, Math.PI * 2);
+        ctx.stroke();
+        break;
+      case "s20_balloon_wrist": {
+        const bx = 374;
+        const by = 68 + Math.sin(t * 2) * 3;
+        ctx.fillStyle = "#111624";
+        ctx.strokeStyle = GOLD;
+        ctx.beginPath();
+        ctx.arc(bx, by, 28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeRect(bx - 8, by + 36, 16, 12);
+        ctx.strokeStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.moveTo(bx, by + 48);
+        ctx.lineTo(actorX + 12, baseY - 26);
+        ctx.stroke();
+        break;
+      }
+
+      // === 錢幣・土 (14) ===
+      case "p01_copper_theft":
+        ctx.strokeStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.arc(388, 74, 6 + Math.sin(t * 14) * 2, 0, Math.PI * 2);
+        ctx.stroke();
+        break;
+      case "p02_atm_drag":
+        drawCar(286, baseY, 0);
+        ctx.strokeStyle = CRIMSON;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(338, baseY - 14);
+        ctx.lineTo(392, baseY - 18);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#111624";
+        ctx.strokeStyle = GOLD;
+        ctx.fillRect(392, baseY - 46, 30, 46);
+        ctx.strokeRect(392, baseY - 46, 30, 46);
+        ctx.strokeRect(397, baseY - 38, 16, 12);
+        break;
+      case "p03_vacuum_gas":
+        drawCar(362, baseY, 0);
         ctx.strokeStyle = CRIMSON;
         ctx.strokeRect(276, baseY - 24, 28, 22);
         ctx.beginPath();
         ctx.moveTo(304, baseY - 14);
         ctx.quadraticCurveTo(320, baseY - 26, 326, baseY - 18);
         ctx.stroke();
-      }
-    } else if (/重機|機車|腳踏車/.test(cap)) {
-      const mx = 342;
-      ctx.strokeStyle = GOLD;
-      ctx.beginPath();
-      ctx.arc(mx - 22, baseY - 10, 10, 0, Math.PI * 2);
-      ctx.arc(mx + 22, baseY - 10, 10, 0, Math.PI * 2);
-      ctx.moveTo(mx - 22, baseY - 10);
-      ctx.lineTo(mx - 4, baseY - 26);
-      ctx.lineTo(mx + 16, baseY - 26);
-      ctx.lineTo(mx + 22, baseY - 10);
-      ctx.moveTo(mx + 16, baseY - 26);
-      ctx.lineTo(mx + 12, baseY - 38);
-      ctx.stroke();
-    } else if (/小船|船艙|鋁船/.test(cap)) {
-      const bx = 372;
-      const by = 194 + Math.sin(t * 2.2) * 1.5;
-      ctx.fillStyle = "#111624";
-      ctx.strokeStyle = GOLD;
-      ctx.beginPath();
-      ctx.moveTo(bx - 42, by - 10);
-      ctx.lineTo(bx + 42, by - 10);
-      ctx.lineTo(bx + 30, by + 4);
-      ctx.lineTo(bx - 30, by + 4);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = CRIMSON;
-      ctx.strokeRect(bx - 22, by - 22, 18, 12);
-      ctx.strokeRect(bx + 2, by - 26, 20, 16);
-    } else if (/鐵軌|列車|快鐵|電氣化|車頂|觀光/.test(cap)) {
-      const tx = 368;
-      const ty = baseY;
-      ctx.fillStyle = "#101420";
-      ctx.strokeStyle = GOLD;
-      ctx.fillRect(tx - 64, ty - 52, 128, 46);
-      ctx.strokeRect(tx - 64, ty - 52, 128, 46);
-      ctx.strokeStyle = GOLD_SOFT;
-      [-48, -22, 4, 30].forEach((wx) => ctx.strokeRect(tx + wx, ty - 40, 18, 16));
-      ctx.fillStyle = "rgba(231, 200, 115, 0.16)";
-      ctx.beginPath();
-      ctx.moveTo(tx - 64, ty - 24);
-      ctx.lineTo(tx - 150, ty - 42);
-      ctx.lineTo(tx - 150, ty - 4);
-      ctx.closePath();
-      ctx.fill();
-    } else if (/雄獅|猛獸/.test(cap)) {
-      ctx.strokeStyle = GOLD_SOFT;
-      for (let fx = 284; fx <= 356; fx += 18) {
+        break;
+      case "p04_car_jack":
+        drawCar(336, baseY - 10, -0.06);
+        ctx.strokeStyle = CRIMSON;
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.moveTo(fx, baseY);
-        ctx.lineTo(fx, baseY - 58);
-        ctx.stroke();
-      }
-      ctx.beginPath();
-      ctx.moveTo(278, baseY - 48);
-      ctx.lineTo(364, baseY - 48);
-      ctx.stroke();
-      ctx.strokeStyle = GOLD;
-      ctx.beginPath();
-      ctx.arc(412, baseY - 26, 16, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = CRIMSON;
-      ctx.beginPath();
-      ctx.arc(406, baseY - 29, 2, 0, Math.PI * 2);
-      ctx.arc(416, baseY - 29, 2, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (/鱷魚|暗影/.test(cap)) {
-      ctx.fillStyle = "#111624";
-      ctx.strokeStyle = GOLD;
-      ctx.beginPath();
-      ctx.moveTo(336, 194);
-      ctx.lineTo(364, 188);
-      ctx.lineTo(382, 182);
-      ctx.lineTo(400, 188);
-      ctx.lineTo(436, 194);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = CRIMSON;
-      ctx.beginPath();
-      ctx.arc(386, 185, 2, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (/響尾蛇|蛇/.test(cap)) {
-      ctx.strokeStyle = GOLD;
-      ctx.beginPath();
-      ctx.arc(334, baseY - 6, 12, Math.PI, 0);
-      ctx.arc(334, baseY - 14, 8, 0, Math.PI, true);
-      ctx.stroke();
-      ctx.fillStyle = CRIMSON;
-      ctx.beginPath();
-      ctx.arc(342, baseY - 20, 2.5, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (/野牛/.test(cap)) {
-      ctx.fillStyle = "#111624";
-      ctx.strokeStyle = GOLD;
-      ctx.beginPath();
-      ctx.moveTo(346, baseY - 12);
-      ctx.lineTo(346, baseY - 42);
-      ctx.quadraticCurveTo(366, baseY - 62, 404, baseY - 46);
-      ctx.lineTo(412, baseY - 12);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      [-26, -14, 14, 24].forEach((lx) => {
-        ctx.beginPath();
-        ctx.moveTo(380 + lx, baseY - 12);
-        ctx.lineTo(380 + lx, baseY);
-        ctx.stroke();
-      });
-    } else if (/熱氣球/.test(cap)) {
-      const bx = 374;
-      const by = 68 + Math.sin(t * 2) * 3;
-      ctx.fillStyle = "#111624";
-      ctx.strokeStyle = GOLD;
-      ctx.beginPath();
-      ctx.arc(bx, by, 28, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeRect(bx - 8, by + 36, 16, 12);
-      ctx.strokeStyle = CRIMSON;
-      ctx.beginPath();
-      ctx.moveTo(bx, by + 48);
-      ctx.lineTo(actorX + 12, baseY - 26);
-      ctx.stroke();
-    } else if (/客機|停機坪/.test(cap)) {
-      ctx.fillStyle = "#101420";
-      ctx.strokeStyle = GOLD;
-      ctx.beginPath();
-      ctx.ellipse(418, baseY - 48, 36, 36, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = GOLD_SOFT;
-      ctx.beginPath();
-      ctx.arc(418, baseY - 48, 12, 0, Math.PI * 2);
-      ctx.stroke();
-    } else if (/山火|水下|直升機/.test(cap)) {
-      ctx.strokeStyle = GOLD;
-      ctx.beginPath();
-      ctx.moveTo(340, 44);
-      ctx.lineTo(424, 44);
-      ctx.moveTo(382, 44);
-      ctx.lineTo(382, 54);
-      ctx.stroke();
-      ctx.strokeRect(366, 54, 32, 16);
-      ctx.strokeStyle = CRIMSON;
-      ctx.strokeRect(368, 98, 28, 24);
-      ctx.beginPath();
-      ctx.moveTo(382, 70);
-      ctx.lineTo(382, 98);
-      ctx.stroke();
-    } else if (/保險箱|床鋪/.test(cap)) {
-      ctx.fillStyle = "#101420";
-      ctx.strokeStyle = GOLD_SOFT;
-      ctx.fillRect(298, baseY - 22, 96, 22);
-      ctx.strokeRect(298, baseY - 22, 96, 22);
-      ctx.strokeStyle = GOLD;
-      ctx.fillRect(324, baseY - 60, 42, 38);
-      ctx.strokeRect(324, baseY - 60, 42, 38);
-      ctx.beginPath();
-      ctx.arc(345, baseY - 41, 7, 0, Math.PI * 2);
-      ctx.stroke();
-    } else if (/虎鉗|工作檯|圓筒|電鑽/.test(cap)) {
-      ctx.strokeStyle = GOLD_SOFT;
-      ctx.fillRect(288, baseY - 34, 98, 8);
-      ctx.strokeRect(288, baseY - 34, 98, 8);
-      ctx.strokeStyle = CRIMSON;
-      ctx.fillRect(318, baseY - 52, 42, 16);
-      ctx.strokeRect(318, baseY - 52, 42, 16);
-    } else if (/割草機/.test(cap)) {
-      ctx.fillStyle = "#101420";
-      ctx.strokeStyle = GOLD;
-      ctx.fillRect(312, baseY - 22, 54, 14);
-      ctx.strokeRect(312, baseY - 22, 54, 14);
-      ctx.beginPath();
-      ctx.arc(320, baseY - 6, 6, 0, Math.PI * 2);
-      ctx.arc(358, baseY - 6, 6, 0, Math.PI * 2);
-      ctx.stroke();
-    } else if (/碎木機|離心機|氣囊/.test(cap)) {
-      ctx.fillStyle = "#101420";
-      ctx.strokeStyle = GOLD;
-      ctx.fillRect(312, baseY - 46, 56, 46);
-      ctx.strokeRect(312, baseY - 46, 56, 46);
-      ctx.strokeStyle = CRIMSON;
-      ctx.beginPath();
-      ctx.arc(340, baseY - 24, 12, 0, Math.PI * 2);
-      ctx.stroke();
-    } else if (/電梯/.test(cap)) {
-      ctx.strokeStyle = GOLD;
-      ctx.strokeRect(318, baseY - 86, 54, 86);
-      ctx.fillStyle = "rgba(231, 200, 115, 0.12)";
-      ctx.fillRect(322, baseY - 82, 46, 38);
-    } else if (/煙囪|橡樹|樹冠/.test(cap)) {
-      ctx.strokeStyle = GOLD;
-      ctx.fillRect(328, baseY - 48, 36, 48);
-      ctx.strokeRect(328, baseY - 48, 36, 48);
-    } else if (/消波塊|防波堤/.test(cap)) {
-      ctx.strokeStyle = GOLD;
-      [310, 342, 374].forEach((tx) => {
-        ctx.beginPath();
-        ctx.moveTo(tx - 14, baseY);
-        ctx.lineTo(tx, baseY - 24);
-        ctx.lineTo(tx + 14, baseY);
+        ctx.moveTo(318, baseY);
+        ctx.lineTo(328, baseY - 8);
+        ctx.lineTo(318, baseY - 16);
+        ctx.lineTo(308, baseY - 8);
         ctx.closePath();
         ctx.stroke();
-      });
-    } else if (/儲槽|閥門|人孔/.test(cap)) {
-      ctx.fillStyle = "#101420";
-      ctx.strokeStyle = GOLD;
-      ctx.fillRect(320, baseY - 68, 66, 68);
-      ctx.strokeRect(320, baseY - 68, 66, 68);
-      ctx.strokeStyle = CRIMSON;
-      ctx.beginPath();
-      ctx.arc(353, baseY - 34, 10, 0, Math.PI * 2);
-      ctx.stroke();
-    } else if (/瓶|飲料/.test(cap)) {
-      ctx.strokeStyle = GOLD;
-      ctx.strokeRect(264, baseY - 64, 12, 22);
-    } else if (/充氣池/.test(cap)) {
-      ctx.strokeStyle = GOLD;
-      ctx.beginPath();
-      ctx.ellipse(372, 194, 34, 8, 0, 0, Math.PI * 2);
-      ctx.stroke();
-    } else if (/槍|靶場/.test(cap)) {
-      ctx.strokeStyle = GOLD_SOFT;
-      ctx.strokeRect(376, baseY - 64, 24, 48);
-      ctx.strokeStyle = CRIMSON;
-      ctx.beginPath();
-      ctx.arc(388, baseY - 44, 6, 0, Math.PI * 2);
-      ctx.stroke();
+        break;
+      case "p05_train_roof_fare":
+        drawTrainCar(285, 146, { ladderLeft: true, overheadWire: true });
+        break;
+      case "p06_chimney_burglar":
+        ctx.strokeStyle = GOLD;
+        ctx.fillRect(328, baseY - 48, 36, 48);
+        ctx.strokeRect(328, baseY - 48, 36, 48);
+        break;
+      case "p07_roof_sofa":
+        drawCar(340, baseY, 0);
+        ctx.fillStyle = "rgba(224, 82, 82, 0.16)";
+        ctx.strokeStyle = CRIMSON;
+        ctx.fillRect(318, baseY - 64, 56, 22);
+        ctx.strokeRect(318, baseY - 64, 56, 22);
+        break;
+      case "p08_scrap_boat": {
+        const bx = 372;
+        const by = 194 + Math.sin(t * 2.2) * 1.5;
+        ctx.fillStyle = "#111624";
+        ctx.strokeStyle = GOLD;
+        ctx.beginPath();
+        ctx.moveTo(bx - 42, by - 10);
+        ctx.lineTo(bx + 42, by - 10);
+        ctx.lineTo(bx + 30, by + 4);
+        ctx.lineTo(bx - 30, by + 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = CRIMSON;
+        ctx.strokeRect(bx - 22, by - 22, 18, 12);
+        ctx.strokeRect(bx + 2, by - 26, 20, 16);
+        break;
+      }
+      case "p10_tank_valve":
+        ctx.fillStyle = "#101420";
+        ctx.strokeStyle = GOLD;
+        ctx.fillRect(320, baseY - 68, 66, 68);
+        ctx.strokeRect(320, baseY - 68, 66, 68);
+        ctx.strokeStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.arc(353, baseY - 34, 10, 0, Math.PI * 2);
+        ctx.stroke();
+        break;
+      case "p11_gas_bag":
+        drawCar(362, baseY, 0);
+        ctx.fillStyle = "#111624";
+        ctx.strokeStyle = GOLD;
+        ctx.fillRect(272, baseY - 64, 24, 64);
+        ctx.strokeRect(272, baseY - 64, 24, 64);
+        ctx.strokeRect(276, baseY - 56, 16, 18);
+        ctx.strokeStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.moveTo(296, baseY - 34);
+        ctx.quadraticCurveTo(308, baseY - 18, 314, baseY - 26);
+        ctx.stroke();
+        break;
+      case "p13_train_jump_fare":
+        drawTrainCar(310, baseY, { openDoor: true });
+        break;
+      case "p14_tide_park":
+        drawCar(344, baseY + 2, 0.02);
+        break;
+      case "p16_safe_bed":
+        ctx.fillStyle = "#101420";
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.fillRect(298, baseY - 22, 96, 22);
+        ctx.strokeRect(298, baseY - 22, 96, 22);
+        ctx.strokeStyle = GOLD;
+        ctx.fillRect(324, baseY - 60, 42, 38);
+        ctx.strokeRect(324, baseY - 60, 42, 38);
+        ctx.beginPath();
+        ctx.arc(345, baseY - 41, 7, 0, Math.PI * 2);
+        ctx.stroke();
+        break;
+      case "p19_drill_shell":
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.fillRect(288, baseY - 34, 98, 8);
+        ctx.strokeRect(288, baseY - 34, 98, 8);
+        ctx.strokeStyle = CRIMSON;
+        ctx.fillRect(318, baseY - 52, 42, 16);
+        ctx.strokeRect(318, baseY - 52, 42, 16);
+        break;
     }
 
     ctx.restore();
@@ -1922,7 +2297,7 @@ const SceneStage = (() => {
     if (hint.prop) {
       drawSceneProp(hint.prop, baseY, t, actorX);
     } else {
-      drawAutoSceneObject(hint, baseY, t, actorX);
+      drawCaseSceneObject(hint, baseY, t, actorX);
     }
   }
 
