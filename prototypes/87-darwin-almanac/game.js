@@ -502,19 +502,22 @@ function updateDrawnCardsSelection() {
   });
 }
 
-function showProphecyForCase(caseObj) {
+function showProphecyForCase(rawCaseObj) {
+  const caseObj = typeof I18N !== "undefined" ? I18N.localizeCase(rawCaseObj) : rawCaseObj;
   dom.prophecyPlaceholder.classList.add("hidden");
   dom.prophecyContent.classList.remove("hidden");
-  dom.drawPrompt.textContent = "命運已翻開，點擊「進入歷史現場」開始抉擇";
+  dom.drawPrompt.textContent = typeof I18N !== "undefined" ? I18N.t("drawPrompt") : "命運已翻開，點擊「進入歷史現場」開始抉擇";
 
   dom.prophecyArcana.textContent = `${caseObj.tarot.roman} · ${caseObj.tarot.name}`;
   dom.prophecyMeta.textContent = `${caseObj.year} · ${caseObj.location}`;
   dom.prophecyText.textContent = caseObj.tarot.prophecy || "";
 
-  const { hasUpright, hasReversed } = getCaseOrientations(caseObj);
+  const { hasUpright, hasReversed } = getCaseOrientations(rawCaseObj);
+  const upLbl = typeof I18N !== "undefined" ? I18N.t("uprightPrefix") : "正位";
+  const revLbl = typeof I18N !== "undefined" ? I18N.t("reversedPrefix") : "逆位";
   dom.prophecyBadges.innerHTML = `
-    <span class="orient-chip ${hasUpright ? "has-upright" : ""}">正位 ${hasUpright ? "✓" : "○"}</span>
-    <span class="orient-chip ${hasReversed ? "has-reversed" : ""}">逆位 ${hasReversed ? "✓" : "○"}</span>
+    <span class="orient-chip ${hasUpright ? "has-upright" : ""}">${upLbl} ${hasUpright ? "✓" : "○"}</span>
+    <span class="orient-chip ${hasReversed ? "has-reversed" : ""}">${revLbl} ${hasReversed ? "✓" : "○"}</span>
   `;
 }
 
@@ -535,7 +538,8 @@ function renderAlmanacBook() {
         return c && c.endingIds.some((id) => state.unlocked.has(id));
       }).length;
       const isActive = state.almanacSuit === s.key;
-      return `<button type="button" class="suit-tab ${isActive ? "active" : ""}" data-suit="${s.key}">${s.short} ${unlocked}/${cards.length}</button>`;
+      const suitShort = typeof I18N !== "undefined" ? I18N.getSuitName(s.key) : s.short;
+      return `<button type="button" class="suit-tab ${isActive ? "active" : ""}" data-suit="${s.key}">${suitShort} ${unlocked}/${cards.length}</button>`;
     }).join("");
 
     dom.suitTabs.querySelectorAll(".suit-tab").forEach((btn) => {
@@ -555,19 +559,21 @@ function renderAlmanacBook() {
   dom.caseList.innerHTML = "";
 
   pageItems.forEach((arcana) => {
-    const c = arcana.caseId ? getCaseById(arcana.caseId) : null;
-    if (!c) {
+    const rawC = arcana.caseId ? getCaseById(arcana.caseId) : null;
+    const cardName = typeof I18N !== "undefined" ? I18N.getTarotName(arcana) : arcana.name;
+    if (!rawC) {
       const slot = document.createElement("div");
       slot.className = "tarot-slot-empty";
       const placeholderTitle = arcana.plannedTitle ? arcana.plannedTitle : "待收錄";
       slot.innerHTML = `
         <span class="slot-roman">${arcana.roman}</span>
-        <span class="slot-label">${arcana.name}</span>
+        <span class="slot-label">${cardName}</span>
         <span class="slot-label" style="font-size:8px;opacity:0.72;padding:0 4px;">${placeholderTitle}</span>
       `;
       dom.caseList.appendChild(slot);
       return;
     }
+    const c = typeof I18N !== "undefined" ? I18N.localizeCase(rawC) : rawC;
 
     const unlockedInCase = c.endingIds.filter((id) => state.unlocked.has(id)).length;
     const totalInCase = c.endingIds.length;
@@ -588,7 +594,7 @@ function renderAlmanacBook() {
               ${typeof TarotArt !== "undefined" ? TarotArt.getCardBackSVG(arcana.roman) : ""}
             </div>
             <div class="tarot-nameplate">
-              <div class="tarot-year">${arcana.name}</div>
+              <div class="tarot-year">${cardName}</div>
               <div class="tarot-location">${c.year}</div>
               <div class="tarot-pips-row">
                 <div class="orient-mini-row">

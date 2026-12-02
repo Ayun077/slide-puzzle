@@ -1121,7 +1121,15 @@
     const zhName = (cardOrCase.tarot && cardOrCase.tarot.name) || cardOrCase.name || "";
     if (currentLang === "zh") return zhName;
     const roman = (cardOrCase.tarot && cardOrCase.tarot.roman) || cardOrCase.roman || "";
-    const suit = cardOrCase.suit || "major";
+    let suit = cardOrCase.suit;
+    if (!suit && typeof zhName === "string") {
+      if (zhName.startsWith("權杖")) suit = "wands";
+      else if (zhName.startsWith("聖杯")) suit = "cups";
+      else if (zhName.startsWith("寶劍")) suit = "swords";
+      else if (zhName.startsWith("錢幣")) suit = "pentacles";
+      else suit = "major";
+    }
+    suit = suit || "major";
     if (suit === "major" && MAJOR_NAMES[roman]) {
       return MAJOR_NAMES[roman][currentLang] || zhName;
     }
@@ -1170,6 +1178,9 @@
         nextNodes[nodeId] = Object.assign({}, origNode, {
           title: trNode.title || origNode.title,
           desc: trNode.desc || origNode.desc,
+          sceneHint: origNode.sceneHint && trNode.caption
+            ? Object.assign({}, origNode.sceneHint, { caption: trNode.caption })
+            : origNode.sceneHint,
           choices: nextChoices
         });
       });
@@ -1201,6 +1212,12 @@
     });
   }
 
+  function registerCases(map) {
+    if (map && typeof map === "object") {
+      Object.assign(CASE_I18N, map);
+    }
+  }
+
   global.I18N = {
     SUPPORTED_LANGS,
     getLang,
@@ -1209,6 +1226,8 @@
     getSuitName,
     getTarotName,
     localizeCase,
-    localizeEnding
+    localizeEnding,
+    registerCases,
+    _CASE_I18N: CASE_I18N
   };
 })(window);
