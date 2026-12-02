@@ -400,6 +400,506 @@ const TarotArt = (() => {
         <path d="M 56 103 L 22 95 L 34 103 L 20 111 Z" stroke="${CRIMSON}" stroke-width="1.6" fill="rgba(224,82,82,0.35)"/>
         <line x1="24" y1="164" x2="136" y2="164" stroke="${GOLD_SOFT}" stroke-width="1"/>
       `),
+
+    w01_gas_leak: () =>
+      wrapSVG(`
+        <path d="M 30 92 L 104 92 L 104 128 L 128 128" stroke="${GOLD}" stroke-width="1.8"/>
+        <circle cx="70" cy="92" r="9" stroke="${GOLD}" stroke-width="1.3" fill="${GOLD_FILL}"/>
+        <path d="M 64 92 L 76 92" stroke="${GOLD}" stroke-width="1.2"/>
+        <path d="M 94 134 Q 88 122 96 112 Q 104 122 94 134 Z" stroke="${CRIMSON}" stroke-width="1.6" fill="rgba(224,82,82,0.3)"/>
+        <rect x="86" y="138" width="16" height="24" rx="2" stroke="${GOLD}" stroke-width="1.3"/>
+      `),
+
+    w02_head_firework: () =>
+      wrapSVG(`
+        <circle cx="80" cy="136" r="14" stroke="${GOLD}" stroke-width="1.5" fill="${GOLD_FILL}"/>
+        <rect x="72" y="76" width="16" height="44" stroke="${GOLD}" stroke-width="1.5" fill="${GOLD_FILL}"/>
+        <path d="M 80 72 L 80 42 M 80 42 L 62 32 M 80 42 L 98 32 M 80 42 L 66 56 M 80 42 L 94 56" stroke="${CRIMSON}" stroke-width="1.6"/>
+        <path d="M 60 156 Q 80 150 100 156" stroke="${GOLD_SOFT}" stroke-width="1.1"/>
+      `),
+
+    w04_uxo_anvil: () =>
+      wrapSVG(`
+        <path d="M 42 126 Q 42 104 72 104 L 116 104 L 126 116 L 116 128 L 72 128 Q 42 128 42 126 Z" stroke="${GOLD}" stroke-width="1.5" fill="${GOLD_FILL}"/>
+        <path d="M 100 104 L 100 128 M 56 106 L 56 126" stroke="${GOLD_SOFT}" stroke-width="1"/>
+        <path d="M 62 56 L 94 56 L 94 70 L 62 70 Z M 94 63 L 128 48" stroke="${GOLD}" stroke-width="1.6"/>
+        <path d="M 76 82 L 82 96 M 88 86 L 80 96 M 70 90 L 80 96" stroke="${CRIMSON}" stroke-width="1.6"/>
+      `),
+
+    w05_microwave_can: () =>
+      wrapSVG(`
+        <rect x="30" y="66" width="100" height="72" rx="4" stroke="${GOLD}" stroke-width="1.5" fill="${GOLD_FILL}"/>
+        <rect x="38" y="74" width="64" height="56" rx="2" stroke="${GOLD_SOFT}" stroke-width="1.1"/>
+        <rect x="56" y="88" width="28" height="32" rx="2" stroke="${GOLD}" stroke-width="1.4"/>
+        <path d="M 110 82 L 120 82 M 110 96 L 120 96 M 115 112 A 5 5 0 1 1 114.9 112" stroke="${GOLD}" stroke-width="1.2"/>
+        <path d="M 48 80 L 60 92 M 92 80 L 80 92 M 70 72 L 70 84" stroke="${CRIMSON}" stroke-width="1.6"/>
+      `),
+
+    w08_bbq_gasoline: () =>
+      wrapSVG(`
+        <path d="M 42 122 L 118 122 L 104 146 L 56 146 Z" stroke="${GOLD}" stroke-width="1.5" fill="${GOLD_FILL}"/>
+        <line x1="60" y1="146" x2="52" y2="170" stroke="${GOLD}" stroke-width="1.4"/>
+        <line x1="100" y1="146" x2="108" y2="170" stroke="${GOLD}" stroke-width="1.4"/>
+        <path d="M 102 52 L 126 52 L 126 84 L 102 84 Z" stroke="${GOLD}" stroke-width="1.4" transform="rotate(-32 114 68)"/>
+        <path d="M 94 78 Q 84 96 80 120" stroke="${CRIMSON}" stroke-width="2" stroke-dasharray="3 2"/>
+        <path d="M 66 122 Q 74 96 82 110 Q 90 92 96 122" stroke="${CRIMSON}" stroke-width="1.6"/>
+      `),
+
+    w09_dry_ice_bottle: () =>
+      wrapSVG(`
+        <path d="M 70 46 L 90 46 L 90 60 Q 106 72 106 102 L 106 148 Q 106 156 96 156 L 64 156 Q 54 156 54 148 L 54 102 Q 54 72 70 60 Z" stroke="${GOLD}" stroke-width="1.6" fill="${GOLD_FILL}"/>
+        <path d="M 44 90 L 54 96 M 116 90 L 106 96 M 44 124 L 54 118 M 116 124 L 106 118" stroke="${CRIMSON}" stroke-width="1.5"/>
+        <circle cx="72" cy="134" r="5" stroke="${GOLD_SOFT}" stroke-width="1"/>
+        <circle cx="88" cy="126" r="6" stroke="${GOLD_SOFT}" stroke-width="1"/>
+      `),
+
+    w10_bathtub_charger: () =>
+      wrapSVG(`
+        <path d="M 28 112 L 132 112 L 122 152 L 38 152 Z" stroke="${GOLD}" stroke-width="1.5" fill="${GOLD_FILL}"/>
+        <path d="M 36 122 Q 80 116 124 122" stroke="${GOLD_SOFT}" stroke-width="1"/>
+        <rect x="64" y="64" width="32" height="20" rx="2" stroke="${GOLD}" stroke-width="1.4"/>
+        <path d="M 80 84 L 80 112" stroke="${CRIMSON}" stroke-width="1.8" stroke-dasharray="3 2"/>
+        <path d="M 68 130 L 76 122 L 72 136 L 84 126" stroke="${CRIMSON}" stroke-width="1.5"/>
+      `),
+
+    w11_pocket_firework: () =>
+      wrapSVG(`
+        <path d="M 42 56 L 118 56 L 112 158 L 86 158 L 80 104 L 74 158 L 48 158 Z" stroke="${GOLD}" stroke-width="1.5" fill="${GOLD_FILL}"/>
+        <path d="M 54 74 Q 68 88 54 102" stroke="${GOLD_SOFT}" stroke-width="1.1"/>
+        <rect x="92" y="64" width="12" height="28" stroke="${GOLD}" stroke-width="1.3" transform="rotate(14 98 78)"/>
+        <path d="M 104 54 L 114 44 M 108 62 L 122 58 M 96 48 L 98 36" stroke="${CRIMSON}" stroke-width="1.6"/>
+      `),
+
+    w12_hairdryer_fuel: () =>
+      wrapSVG(`
+        <path d="M 40 68 L 96 68 L 110 76 L 110 90 L 96 98 L 62 98 L 54 132 L 40 132 Z" stroke="${GOLD}" stroke-width="1.5" fill="${GOLD_FILL}"/>
+        <path d="M 114 78 L 132 74 M 114 84 L 134 84 M 114 90 L 132 94" stroke="${CRIMSON}" stroke-width="1.5"/>
+        <path d="M 32 148 L 128 148" stroke="${GOLD}" stroke-width="1.8"/>
+        <circle cx="116" cy="148" r="8" stroke="${CRIMSON}" stroke-width="1.4" stroke-dasharray="2 2"/>
+      `),
+
+    w13_paint_room: () =>
+      wrapSVG(`
+        <rect x="44" y="66" width="72" height="92" stroke="${GOLD_SOFT}" stroke-width="1.2" fill="${GOLD_FILL}"/>
+        <rect x="56" y="106" width="22" height="28" stroke="${GOLD}" stroke-width="1.3"/>
+        <rect x="84" y="106" width="22" height="28" stroke="${GOLD}" stroke-width="1.3"/>
+        <path d="M 80 78 Q 72 64 80 50 Q 88 64 80 78 Z" stroke="${CRIMSON}" stroke-width="1.7" fill="rgba(224,82,82,0.35)"/>
+        <circle cx="80" cy="68" r="24" stroke="${GOLD_FAINT}" stroke-width="1" stroke-dasharray="3 3"/>
+      `),
+
+    w15_electric_fishing: () =>
+      wrapSVG(`
+        <path d="M 24 134 Q 52 126 80 134 Q 108 142 136 134" stroke="${GOLD_SOFT}" stroke-width="1.2"/>
+        <path d="M 24 148 Q 52 140 80 148 Q 108 156 136 148" stroke="${GOLD_FAINT}" stroke-width="1"/>
+        <line x1="54" y1="54" x2="104" y2="128" stroke="${GOLD}" stroke-width="1.8"/>
+        <circle cx="108" cy="134" r="10" stroke="${GOLD}" stroke-width="1.3"/>
+        <path d="M 70 84 L 62 100 L 72 102 L 62 120" stroke="${CRIMSON}" stroke-width="1.8"/>
+      `),
+
+    w16_frozen_tank: () =>
+      wrapSVG(`
+        <rect x="38" y="68" width="84" height="44" rx="5" stroke="${GOLD}" stroke-width="1.5" fill="${GOLD_FILL}"/>
+        <path d="M 50 68 L 56 60 L 66 60 L 66 68" stroke="${GOLD}" stroke-width="1.3"/>
+        <path d="M 56 154 Q 68 122 80 140 Q 90 116 104 154 Z" stroke="${CRIMSON}" stroke-width="1.7" fill="rgba(224,82,82,0.35)"/>
+        <line x1="34" y1="156" x2="126" y2="156" stroke="${GOLD_SOFT}" stroke-width="1.2"/>
+      `),
+
+    w17_storm_golf: () =>
+      wrapSVG(`
+        <path d="M 34 52 Q 56 38 80 46 Q 104 38 126 52 Q 130 68 110 70 L 50 70 Q 30 68 34 52 Z" stroke="${GOLD}" stroke-width="1.3" fill="${GOLD_FILL}"/>
+        <path d="M 88 70 L 76 92 L 88 94 L 78 112" stroke="${CRIMSON}" stroke-width="1.8"/>
+        <line x1="78" y1="112" x2="54" y2="158" stroke="${GOLD}" stroke-width="1.8"/>
+        <path d="M 54 158 L 66 158 L 68 152" stroke="${GOLD}" stroke-width="2"/>
+        <circle cx="102" cy="158" r="5" stroke="${GOLD}" stroke-width="1.2"/>
+      `),
+
+    w18_jet_bike: () =>
+      wrapSVG(`
+        <circle cx="50" cy="138" r="18" stroke="${GOLD}" stroke-width="1.5"/>
+        <circle cx="114" cy="138" r="18" stroke="${GOLD}" stroke-width="1.5"/>
+        <path d="M 50 138 L 76 110 L 104 110 L 114 138 M 76 110 L 82 138 L 50 138 M 104 110 L 100 94 L 112 94" stroke="${GOLD}" stroke-width="1.4"/>
+        <rect x="34" y="100" width="26" height="10" rx="2" stroke="${GOLD}" stroke-width="1.3" fill="${GOLD_FILL}"/>
+        <path d="M 34 105 L 14 99 L 22 105 L 14 111 Z" stroke="${CRIMSON}" stroke-width="1.5" fill="rgba(224,82,82,0.35)"/>
+      `),
+
+    // ====== Minor Arcana: 聖杯・水 (14 案) ======
+    c01_zoo_fence: () =>
+      wrapSVG(`
+        <path d="M 28 70 L 28 166 M 56 70 L 56 166 M 108 70 L 108 166 M 136 70 L 136 166" stroke="${GOLD_SOFT}" stroke-width="1.4"/>
+        <path d="M 20 92 L 144 92 M 20 144 L 144 144" stroke="${GOLD}" stroke-width="1.5"/>
+        <circle cx="82" cy="108" r="24" stroke="${GOLD}" stroke-width="1.6" stroke-dasharray="4 3" fill="${GOLD_FILL}"/>
+        <circle cx="82" cy="108" r="15" stroke="${GOLD}" stroke-width="1.5"/>
+        <circle cx="76" cy="105" r="2" fill="${CRIMSON}"/>
+        <circle cx="88" cy="105" r="2" fill="${CRIMSON}"/>
+        <path d="M 76 116 L 82 112 L 88 116" stroke="${GOLD}" stroke-width="1.3"/>
+        <path d="M 54 62 Q 70 74 82 86" stroke="${CRIMSON}" stroke-width="1.8"/>
+      `),
+
+    c02_alligator_swim: () =>
+      wrapSVG(`
+        <path d="M 20 124 Q 42 116 64 124 T 108 124 T 144 124" stroke="${GOLD_SOFT}" stroke-width="1.4"/>
+        <path d="M 24 144 Q 52 136 82 144 T 140 144" stroke="${GOLD_FAINT}" stroke-width="1.1"/>
+        <path d="M 38 118 L 62 114 L 78 106 L 94 114 L 126 118" stroke="${GOLD}" stroke-width="1.7" fill="${GOLD_FILL}"/>
+        <path d="M 70 112 L 74 108 L 78 112 M 96 116 L 100 112 L 104 116" stroke="${GOLD}" stroke-width="1.2"/>
+        <circle cx="84" cy="109" r="2.2" fill="${CRIMSON}"/>
+        <path d="M 48 64 L 116 64 L 108 86 L 56 86 Z" stroke="${GOLD}" stroke-width="1.3" fill="${GOLD_FILL}"/>
+        <path d="M 82 86 L 82 102" stroke="${GOLD_SOFT}" stroke-width="1.3"/>
+      `),
+
+    c03_rattlesnake_selfie: () =>
+      wrapSVG(`
+        <path d="M 52 152 Q 36 134 60 120 Q 98 102 68 82 Q 48 68 74 56 Q 94 48 92 64" stroke="${GOLD}" stroke-width="2" fill="none"/>
+        <path d="M 92 64 L 102 60 L 96 70 Z" stroke="${CRIMSON}" stroke-width="1.5" fill="rgba(224,82,82,0.3)"/>
+        <path d="M 102 62 L 112 58 M 102 62 L 110 66" stroke="${CRIMSON}" stroke-width="1.2"/>
+        <ellipse cx="48" cy="154" rx="4" ry="3" stroke="${GOLD}" stroke-width="1.2"/>
+        <ellipse cx="40" cy="156" rx="4" ry="3" stroke="${GOLD}" stroke-width="1.2"/>
+        <ellipse cx="32" cy="156" rx="3.5" ry="2.5" stroke="${GOLD_SOFT}" stroke-width="1.1"/>
+        <rect x="114" y="96" width="22" height="38" rx="3" stroke="${GOLD_SOFT}" stroke-width="1.3" fill="${GOLD_FILL}"/>
+      `),
+
+    c04_train_chicken: () =>
+      wrapSVG(`
+        <path d="M 28 166 L 68 84 M 136 166 L 96 84" stroke="${GOLD}" stroke-width="1.6"/>
+        <path d="M 58 106 L 106 106 M 50 122 L 114 122 M 40 140 L 124 140 M 30 158 L 134 158" stroke="${GOLD_SOFT}" stroke-width="1.2"/>
+        <rect x="64" y="54" width="36" height="32" rx="4" stroke="${GOLD}" stroke-width="1.6" fill="${GOLD_FILL}"/>
+        <circle cx="82" cy="70" r="7" stroke="${CRIMSON}" stroke-width="1.6" fill="rgba(224,82,82,0.28)"/>
+        <path d="M 82 114 L 82 132 M 74 120 L 90 120" stroke="${GOLD}" stroke-width="1.5"/>
+        <circle cx="82" cy="108" r="5" stroke="${GOLD}" stroke-width="1.4"/>
+      `),
+
+    c05_shallow_dive: () =>
+      wrapSVG(`
+        <path d="M 22 52 L 54 52 L 54 126 L 22 126" stroke="${GOLD}" stroke-width="1.6" fill="${GOLD_FILL}"/>
+        <path d="M 22 138 Q 52 130 82 138 T 142 138" stroke="${GOLD}" stroke-width="1.5"/>
+        <path d="M 78 156 L 98 142 L 122 146 L 134 162 Z" stroke="${CRIMSON}" stroke-width="1.5" fill="rgba(224,82,82,0.22)"/>
+        <path d="M 72 68 Q 92 84 96 122" stroke="${GOLD_SOFT}" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <circle cx="70" cy="64" r="5" stroke="${GOLD}" stroke-width="1.3"/>
+      `),
+
+    c06_balcony_pool: () =>
+      wrapSVG(`
+        <path d="M 22 48 L 62 48 L 62 72 L 22 72" stroke="${GOLD}" stroke-width="1.5" fill="${GOLD_FILL}"/>
+        <path d="M 30 48 L 30 34 M 42 48 L 42 34 M 54 48 L 54 34 M 24 34 L 62 34" stroke="${GOLD_SOFT}" stroke-width="1.2"/>
+        <ellipse cx="106" cy="156" rx="28" ry="8" stroke="${GOLD}" stroke-width="1.6" fill="${GOLD_FILL}"/>
+        <ellipse cx="106" cy="152" rx="24" ry="5" stroke="${GOLD_SOFT}" stroke-width="1.1"/>
+        <path d="M 64 46 Q 94 78 102 142" stroke="${CRIMSON}" stroke-width="1.5" stroke-dasharray="4 4"/>
+      `),
+
+    c07_septic_phone: () =>
+      wrapSVG(`
+        <ellipse cx="82" cy="68" rx="40" ry="12" stroke="${GOLD}" stroke-width="1.6" fill="${GOLD_FILL}"/>
+        <path d="M 42 68 L 42 152 Q 82 164 122 152 L 122 68" stroke="${GOLD_SOFT}" stroke-width="1.4"/>
+        <path d="M 72 78 L 72 146 M 92 78 L 92 146 M 72 96 L 92 96 M 72 116 L 92 116 M 72 136 L 92 136" stroke="${GOLD_FAINT}" stroke-width="1.2"/>
+        <rect x="75" y="138" width="14" height="20" rx="2" stroke="${CRIMSON}" stroke-width="1.4" fill="rgba(224,82,82,0.25)"/>
+        <path d="M 62 50 Q 68 42 62 34 M 82 48 Q 88 40 82 32 M 102 50 Q 108 42 102 34" stroke="${CRIMSON}" stroke-width="1.3"/>
+      `),
+
+    c08_antifreeze_drink: () =>
+      wrapSVG(`
+        <path d="M 70 42 L 94 42 L 94 56 L 106 72 L 106 154 Q 106 162 98 162 L 66 162 Q 58 162 58 154 L 58 72 L 70 56 Z" stroke="${GOLD}" stroke-width="1.7" fill="${GOLD_FILL}"/>
+        <path d="M 58 104 Q 82 98 106 104 L 106 154 L 58 154 Z" stroke="${GOLD_SOFT}" stroke-width="1.3" fill="rgba(224,82,82,0.2)"/>
+        <path d="M 72 120 L 92 140 M 92 120 L 72 140" stroke="${CRIMSON}" stroke-width="1.8"/>
+        <circle cx="82" cy="84" r="4" stroke="${GOLD}" stroke-width="1.2"/>
+      `),
+
+    c09_stop_rolling_car: () =>
+      wrapSVG(`
+        <path d="M 18 118 L 146 156" stroke="${GOLD}" stroke-width="1.6"/>
+        <path d="M 38 112 L 52 86 L 94 94 L 108 118 L 108 134 L 38 118 Z" stroke="${GOLD}" stroke-width="1.6" fill="${GOLD_FILL}"/>
+        <circle cx="52" cy="126" r="10" stroke="${GOLD}" stroke-width="1.5"/>
+        <circle cx="94" cy="138" r="10" stroke="${GOLD}" stroke-width="1.5"/>
+        <circle cx="122" cy="116" r="6" stroke="${CRIMSON}" stroke-width="1.5"/>
+        <path d="M 122 122 L 122 146 M 110 128 L 122 128" stroke="${CRIMSON}" stroke-width="1.8"/>
+      `),
+
+    c10_typhoon_wave: () =>
+      wrapSVG(`
+        <path d="M 22 148 Q 48 148 54 110 Q 62 60 104 54 Q 134 50 132 82 Q 128 96 112 92 Q 124 114 142 128" stroke="${GOLD}" stroke-width="1.8" fill="none"/>
+        <path d="M 34 156 L 50 134 L 66 156 Z M 62 156 L 78 134 L 94 156 Z M 90 156 L 106 134 L 122 156 Z" stroke="${GOLD_SOFT}" stroke-width="1.5" fill="${GOLD_FILL}"/>
+        <circle cx="78" cy="118" r="4.5" stroke="${CRIMSON}" stroke-width="1.5"/>
+        <path d="M 78 122 L 78 134" stroke="${CRIMSON}" stroke-width="1.6"/>
+      `),
+
+    c11_glacier_crevasse: () =>
+      wrapSVG(`
+        <path d="M 18 76 L 68 76 L 82 168 M 146 76 L 96 76 L 82 168" stroke="${GOLD}" stroke-width="1.7" fill="${GOLD_FILL}"/>
+        <path d="M 62 76 Q 82 72 102 76" stroke="${CRIMSON}" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <path d="M 52 98 L 72 114 M 112 96 L 92 118 M 74 134 L 88 148" stroke="${GOLD_FAINT}" stroke-width="1.2"/>
+        <path d="M 82 54 L 82 68 M 76 62 L 82 68 L 88 62" stroke="${CRIMSON}" stroke-width="1.4"/>
+      `),
+
+    c12_bison_selfie: () =>
+      wrapSVG(`
+        <path d="M 36 134 L 36 96 Q 48 64 84 68 Q 112 72 120 96 L 120 134" stroke="${GOLD}" stroke-width="1.8" fill="${GOLD_FILL}"/>
+        <path d="M 110 78 Q 126 66 124 54 M 96 74 Q 108 60 102 50" stroke="${CRIMSON}" stroke-width="1.6"/>
+        <path d="M 46 134 L 46 156 M 62 134 L 62 156 M 98 134 L 98 156 M 114 134 L 114 156" stroke="${GOLD}" stroke-width="1.6"/>
+        <circle cx="106" cy="96" r="2.2" fill="${CRIMSON}"/>
+        <rect x="130" y="108" width="14" height="24" rx="2" stroke="${GOLD_SOFT}" stroke-width="1.2"/>
+      `),
+
+    c13_winter_river_bet: () =>
+      wrapSVG(`
+        <path d="M 20 110 L 58 110 L 48 126 L 20 126 M 144 110 L 106 110 L 116 126 L 144 126" stroke="${GOLD}" stroke-width="1.5" fill="${GOLD_FILL}"/>
+        <path d="M 54 120 Q 82 114 110 120 M 46 138 Q 82 132 118 138" stroke="${GOLD_SOFT}" stroke-width="1.3"/>
+        <path d="M 82 48 L 82 92 M 63 59 L 101 81 M 101 59 L 63 81" stroke="${GOLD}" stroke-width="1.4"/>
+        <circle cx="82" cy="126" r="6" stroke="${CRIMSON}" stroke-width="1.6" fill="rgba(224,82,82,0.22)"/>
+      `),
+
+    c15_scuba_tree: () =>
+      wrapSVG(`
+        <path d="M 82 34 L 82 50 M 38 40 L 126 40" stroke="${GOLD}" stroke-width="1.6"/>
+        <path d="M 82 50 L 72 82 M 82 50 L 92 82" stroke="${GOLD_SOFT}" stroke-width="1.1"/>
+        <path d="M 64 82 L 100 82 L 94 116 L 70 116 Z" stroke="${GOLD}" stroke-width="1.6" fill="${GOLD_FILL}"/>
+        <path d="M 82 126 L 62 162 L 102 162 Z" stroke="${GOLD_SOFT}" stroke-width="1.4"/>
+        <circle cx="82" cy="136" r="5" stroke="${CRIMSON}" stroke-width="1.5"/>
+        <path d="M 74 146 L 90 146 L 86 158 L 78 158 Z" stroke="${CRIMSON}" stroke-width="1.3"/>
+      `),
+
+    // ====== Minor Arcana: 寶劍・風 (14 案) ======
+    s01_gun_hammer: () =>
+      wrapSVG(`
+        <path d="M 46 82 L 112 82 L 112 96 L 64 96 L 56 124 L 40 124 L 46 82 Z" stroke="${GOLD}" stroke-width="1.6" fill="${GOLD_FILL}"/>
+        <circle cx="96" cy="138" r="22" stroke="${GOLD_SOFT}" stroke-width="1.5"/>
+        <circle cx="96" cy="138" r="10" stroke="${GOLD_FAINT}" stroke-width="1.2"/>
+        <path d="M 116 89 L 134 89" stroke="${CRIMSON}" stroke-width="1.8" stroke-dasharray="3 2"/>
+        <path d="M 122 80 L 132 74 M 122 98 L 132 104" stroke="${CRIMSON}" stroke-width="1.3"/>
+      `),
+
+    s02_mower_hedge: () =>
+      wrapSVG(`
+        <path d="M 28 118 Q 40 94 64 98 Q 88 92 108 100 Q 130 96 138 122 L 138 158 L 28 158 Z" stroke="${GOLD_SOFT}" stroke-width="1.4" fill="${GOLD_FILL}"/>
+        <rect x="48" y="64" width="66" height="18" rx="3" stroke="${GOLD}" stroke-width="1.6" fill="${GOLD_FILL}"/>
+        <circle cx="56" cy="84" r="7" stroke="${GOLD}" stroke-width="1.3"/>
+        <circle cx="106" cy="84" r="7" stroke="${GOLD}" stroke-width="1.3"/>
+        <path d="M 52 88 L 110 88" stroke="${CRIMSON}" stroke-width="2" stroke-dasharray="5 3"/>
+      `),
+
+    s03_train_head_out: () =>
+      wrapSVG(`
+        <rect x="26" y="76" width="84" height="72" rx="4" stroke="${GOLD}" stroke-width="1.6" fill="${GOLD_FILL}"/>
+        <rect x="44" y="90" width="44" height="28" rx="2" stroke="${GOLD_SOFT}" stroke-width="1.3"/>
+        <circle cx="118" cy="96" r="9" stroke="${CRIMSON}" stroke-width="1.6" fill="rgba(224,82,82,0.22)"/>
+        <path d="M 136 42 L 136 164" stroke="${GOLD}" stroke-width="2.2"/>
+        <path d="M 126 56 L 146 56" stroke="${GOLD_SOFT}" stroke-width="1.4"/>
+      `),
+
+    s04_elevator_crawl: () =>
+      wrapSVG(`
+        <rect x="44" y="42" width="76" height="122" stroke="${GOLD_SOFT}" stroke-width="1.4"/>
+        <path d="M 44 108 L 120 108 M 44 58 L 120 58" stroke="${GOLD}" stroke-width="1.6"/>
+        <rect x="52" y="58" width="60" height="50" stroke="${GOLD}" stroke-width="1.5" fill="${GOLD_FILL}"/>
+        <path d="M 82 108 L 82 138 M 68 122 L 96 122" stroke="${CRIMSON}" stroke-width="1.6"/>
+        <path d="M 82 42 L 82 28 M 76 34 L 82 28 L 88 34" stroke="${CRIMSON}" stroke-width="1.4"/>
+      `),
+
+    s05_jet_intake_hat: () =>
+      wrapSVG(`
+        <circle cx="62" cy="94" r="32" stroke="${GOLD}" stroke-width="1.8" fill="${GOLD_FILL}"/>
+        <circle cx="62" cy="94" r="10" stroke="${GOLD}" stroke-width="1.4"/>
+        <path d="M 62 62 L 62 84 M 62 104 L 62 126 M 30 94 L 52 94 M 72 94 L 94 94 M 40 72 L 55 87 M 69 101 L 84 116" stroke="${GOLD_SOFT}" stroke-width="1.2"/>
+        <path d="M 96 94 Q 124 88 136 116" stroke="${CRIMSON}" stroke-width="1.6" stroke-dasharray="4 3"/>
+        <path d="M 116 144 Q 128 134 140 144 Z" stroke="${GOLD}" stroke-width="1.4" fill="${GOLD_FILL}"/>
+      `),
+
+    s06_saw_own_branch: () =>
+      wrapSVG(`
+        <path d="M 32 44 L 32 162 M 32 92 L 136 92" stroke="${GOLD}" stroke-width="2"/>
+        <path d="M 74 84 L 74 102" stroke="${CRIMSON}" stroke-width="2"/>
+        <circle cx="104" cy="70" r="7" stroke="${GOLD}" stroke-width="1.5"/>
+        <path d="M 104 77 L 104 92 M 92 84 L 114 84" stroke="${GOLD}" stroke-width="1.5"/>
+        <path d="M 104 114 L 104 146 M 98 138 L 104 146 L 110 138" stroke="${CRIMSON}" stroke-width="1.5"/>
+      `),
+
+    s07_airbag_seat: () =>
+      wrapSVG(`
+        <rect x="48" y="128" width="68" height="24" rx="3" stroke="${GOLD}" stroke-width="1.5" fill="${GOLD_FILL}"/>
+        <ellipse cx="82" cy="98" rx="32" ry="22" stroke="${CRIMSON}" stroke-width="1.7" fill="rgba(224,82,82,0.22)"/>
+        <path d="M 82 42 L 82 68 M 74 52 L 82 42 L 90 52" stroke="${CRIMSON}" stroke-width="1.6"/>
+        <path d="M 60 152 L 42 162 M 104 152 L 122 162" stroke="${GOLD_SOFT}" stroke-width="1.2"/>
+      `),
+
+    s09_train_surfing: () =>
+      wrapSVG(`
+        <rect x="34" y="114" width="96" height="44" rx="3" stroke="${GOLD}" stroke-width="1.6" fill="${GOLD_FILL}"/>
+        <circle cx="82" cy="84" r="6" stroke="${GOLD}" stroke-width="1.5"/>
+        <path d="M 82 90 L 82 114 M 66 98 L 98 98" stroke="${GOLD}" stroke-width="1.6"/>
+        <path d="M 18 58 L 146 58 L 146 72 L 18 72 Z" stroke="${CRIMSON}" stroke-width="1.6" fill="rgba(224,82,82,0.24)"/>
+      `),
+
+    s10_woodchipper_bar: () =>
+      wrapSVG(`
+        <path d="M 30 92 L 96 92 L 114 68 L 136 68 L 124 114 L 124 146 L 30 146 Z" stroke="${GOLD}" stroke-width="1.6" fill="${GOLD_FILL}"/>
+        <circle cx="72" cy="118" r="14" stroke="${GOLD}" stroke-width="1.5"/>
+        <path d="M 72 104 L 72 132 M 58 118 L 86 118" stroke="${GOLD_SOFT}" stroke-width="1.3"/>
+        <path d="M 142 54 L 84 112" stroke="${CRIMSON}" stroke-width="2"/>
+        <path d="M 122 84 L 106 100" stroke="${CRIMSON}" stroke-width="1.4" stroke-dasharray="3 2"/>
+      `),
+
+    s12_barrel_peek: () =>
+      wrapSVG(`
+        <circle cx="54" cy="98" r="24" stroke="${GOLD}" stroke-width="1.6" fill="${GOLD_FILL}"/>
+        <circle cx="54" cy="98" r="8" stroke="${CRIMSON}" stroke-width="1.5"/>
+        <path d="M 94 90 L 140 84 L 140 112 L 94 106 Z" stroke="${GOLD}" stroke-width="1.6" fill="${GOLD_FILL}"/>
+        <ellipse cx="94" cy="98" rx="5" ry="8" stroke="${CRIMSON}" stroke-width="1.6"/>
+        <path d="M 78 98 L 90 98" stroke="${CRIMSON}" stroke-width="1.4" stroke-dasharray="2 2"/>
+      `),
+
+    s13_umbrella_jump: () =>
+      wrapSVG(`
+        <path d="M 42 82 Q 82 48 122 82 Q 102 74 82 82 Q 62 74 42 82 Z" stroke="${CRIMSON}" stroke-width="1.6" fill="rgba(224,82,82,0.2)"/>
+        <path d="M 82 64 L 82 118 Q 82 126 74 126" stroke="${GOLD}" stroke-width="1.6"/>
+        <path d="M 22 152 L 142 152" stroke="${GOLD_SOFT}" stroke-width="1.5"/>
+        <path d="M 82 128 L 82 146 M 76 140 L 82 146 L 88 140" stroke="${CRIMSON}" stroke-width="1.4"/>
+      `),
+
+    s14_nohands_moto: () =>
+      wrapSVG(`
+        <circle cx="46" cy="138" r="18" stroke="${GOLD}" stroke-width="1.5"/>
+        <circle cx="118" cy="138" r="18" stroke="${GOLD}" stroke-width="1.5"/>
+        <path d="M 46 138 L 76 112 L 106 112 L 118 138 M 106 112 L 112 90" stroke="${GOLD}" stroke-width="1.5"/>
+        <circle cx="78" cy="76" r="7" stroke="${CRIMSON}" stroke-width="1.5"/>
+        <path d="M 78 83 L 78 110 M 54 90 L 102 90" stroke="${CRIMSON}" stroke-width="1.6"/>
+        <path d="M 18 158 L 146 158" stroke="${GOLD_SOFT}" stroke-width="1.4"/>
+      `),
+
+    s17_centrifuge_lid: () =>
+      wrapSVG(`
+        <path d="M 42 96 L 122 96 L 128 148 L 36 148 Z" stroke="${GOLD}" stroke-width="1.6" fill="${GOLD_FILL}"/>
+        <path d="M 42 94 L 114 68" stroke="${CRIMSON}" stroke-width="1.8"/>
+        <circle cx="82" cy="122" r="14" stroke="${GOLD_SOFT}" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <path d="M 82 78 L 68 50 M 82 78 L 96 50 M 82 78 L 82 42" stroke="${CRIMSON}" stroke-width="1.5" stroke-dasharray="3 3"/>
+      `),
+
+    s20_balloon_wrist: () =>
+      wrapSVG(`
+        <path d="M 52 54 Q 52 28 82 28 Q 112 28 112 54 Q 112 80 82 92 Q 52 80 52 54 Z" stroke="${GOLD}" stroke-width="1.6" fill="${GOLD_FILL}"/>
+        <rect x="74" y="98" width="16" height="12" stroke="${GOLD}" stroke-width="1.4"/>
+        <path d="M 82 110 Q 92 128 78 148" stroke="${CRIMSON}" stroke-width="1.6"/>
+        <circle cx="78" cy="148" r="6" stroke="${CRIMSON}" stroke-width="1.6"/>
+        <path d="M 82 44 L 82 20 M 76 26 L 82 20 L 88 26" stroke="${GOLD_SOFT}" stroke-width="1.3"/>
+      `),
+
+    // ====== Minor Arcana: 錢幣・土 (14 案) ======
+    p01_copper_theft: () =>
+      wrapSVG(`
+        <path d="M 82 36 L 52 158 M 82 36 L 112 158 M 56 76 L 108 76 M 44 106 L 120 106" stroke="${GOLD}" stroke-width="1.5"/>
+        <path d="M 22 68 Q 52 82 82 68 T 142 68" stroke="${GOLD_SOFT}" stroke-width="1.3"/>
+        <path d="M 94 56 L 82 70 L 96 74 L 80 92" stroke="${CRIMSON}" stroke-width="1.8"/>
+      `),
+
+    p02_atm_drag: () =>
+      wrapSVG(`
+        <rect x="26" y="100" width="46" height="32" rx="3" stroke="${GOLD}" stroke-width="1.5" fill="${GOLD_FILL}"/>
+        <circle cx="38" cy="136" r="8" stroke="${GOLD}" stroke-width="1.4"/>
+        <circle cx="62" cy="136" r="8" stroke="${GOLD}" stroke-width="1.4"/>
+        <path d="M 72 122 L 104 128" stroke="${CRIMSON}" stroke-width="1.6" stroke-dasharray="4 3"/>
+        <rect x="104" y="102" width="32" height="44" rx="2" stroke="${GOLD}" stroke-width="1.6" fill="${GOLD_FILL}"/>
+        <path d="M 112 114 L 128 114 M 112 122 L 122 122" stroke="${CRIMSON}" stroke-width="1.4"/>
+      `),
+
+    p03_vacuum_gas: () =>
+      wrapSVG(`
+        <rect x="34" y="108" width="46" height="34" rx="6" stroke="${GOLD}" stroke-width="1.6" fill="${GOLD_FILL}"/>
+        <circle cx="46" cy="144" r="6" stroke="${GOLD}" stroke-width="1.3"/>
+        <circle cx="70" cy="144" r="6" stroke="${GOLD}" stroke-width="1.3"/>
+        <path d="M 80 120 Q 108 116 112 86 L 128 72" stroke="${GOLD_SOFT}" stroke-width="1.6"/>
+        <path d="M 52 94 L 57 78 L 62 94 L 48 84 L 66 84 Z" stroke="${CRIMSON}" stroke-width="1.4"/>
+      `),
+
+    p04_car_jack: () =>
+      wrapSVG(`
+        <path d="M 28 106 L 136 106 L 124 84 L 54 84 Z" stroke="${GOLD}" stroke-width="1.6" fill="${GOLD_FILL}"/>
+        <path d="M 82 106 L 94 128 L 82 150 L 70 128 Z" stroke="${CRIMSON}" stroke-width="1.7"/>
+        <path d="M 20 152 L 144 152" stroke="${GOLD_SOFT}" stroke-width="1.5"/>
+        <circle cx="52" cy="140" r="6" stroke="${GOLD}" stroke-width="1.4"/>
+        <path d="M 58 140 L 76 140" stroke="${GOLD}" stroke-width="1.4"/>
+      `),
+
+    p05_train_roof_fare: () =>
+      wrapSVG(`
+        <rect x="36" y="114" width="92" height="42" rx="3" stroke="${GOLD}" stroke-width="1.6" fill="${GOLD_FILL}"/>
+        <path d="M 18 54 L 146 54" stroke="${GOLD}" stroke-width="1.8"/>
+        <path d="M 82 54 L 74 74 L 88 76 L 78 96" stroke="${CRIMSON}" stroke-width="1.8"/>
+        <circle cx="82" cy="102" r="5" stroke="${GOLD}" stroke-width="1.4"/>
+        <path d="M 82 107 L 82 114" stroke="${GOLD}" stroke-width="1.5"/>
+      `),
+
+    p06_chimney_burglar: () =>
+      wrapSVG(`
+        <path d="M 50 48 L 64 156 M 114 48 L 100 156" stroke="${GOLD}" stroke-width="1.7"/>
+        <path d="M 46 48 L 118 48" stroke="${GOLD_SOFT}" stroke-width="1.4"/>
+        <circle cx="82" cy="88" r="7" stroke="${CRIMSON}" stroke-width="1.5"/>
+        <path d="M 74 96 L 90 96 L 86 122 L 78 122 Z" stroke="${CRIMSON}" stroke-width="1.5" fill="rgba(224,82,82,0.22)"/>
+        <path d="M 82 64 L 82 76 M 76 70 L 82 76 L 88 70" stroke="${GOLD_SOFT}" stroke-width="1.3"/>
+      `),
+
+    p07_roof_sofa: () =>
+      wrapSVG(`
+        <path d="M 32 140 L 132 140 L 118 114 L 54 114 Z" stroke="${GOLD}" stroke-width="1.5" fill="${GOLD_FILL}"/>
+        <circle cx="52" cy="144" r="9" stroke="${GOLD}" stroke-width="1.4"/>
+        <circle cx="114" cy="144" r="9" stroke="${GOLD}" stroke-width="1.4"/>
+        <path d="M 56 110 L 56 84 L 108 84 L 108 110 Z" stroke="${CRIMSON}" stroke-width="1.6" fill="rgba(224,82,82,0.2)"/>
+        <path d="M 36 72 Q 62 64 88 72" stroke="${GOLD_SOFT}" stroke-width="1.3" stroke-dasharray="4 3"/>
+      `),
+
+    p08_scrap_boat: () =>
+      wrapSVG(`
+        <path d="M 28 118 L 136 118 L 118 142 L 46 142 Z" stroke="${GOLD}" stroke-width="1.7" fill="${GOLD_FILL}"/>
+        <path d="M 18 126 Q 50 118 82 126 T 146 126" stroke="${GOLD_SOFT}" stroke-width="1.4"/>
+        <rect x="52" y="96" width="22" height="22" stroke="${CRIMSON}" stroke-width="1.5"/>
+        <rect x="78" y="88" width="24" height="30" stroke="${CRIMSON}" stroke-width="1.5"/>
+        <circle cx="104" cy="108" r="9" stroke="${GOLD}" stroke-width="1.4"/>
+      `),
+
+    p10_tank_valve: () =>
+      wrapSVG(`
+        <rect x="40" y="56" width="84" height="92" rx="10" stroke="${GOLD}" stroke-width="1.6" fill="${GOLD_FILL}"/>
+        <circle cx="82" cy="102" r="14" stroke="${GOLD}" stroke-width="1.6"/>
+        <path d="M 82 88 L 82 116 M 68 102 L 96 102" stroke="${GOLD}" stroke-width="1.5"/>
+        <path d="M 98 96 Q 124 84 134 62 M 102 104 Q 130 100 142 84" stroke="${CRIMSON}" stroke-width="1.6" stroke-dasharray="3 3"/>
+      `),
+
+    p11_gas_bag: () =>
+      wrapSVG(`
+        <path d="M 58 64 Q 58 46 70 46 Q 74 46 74 64 M 90 64 Q 90 46 102 46 Q 106 46 106 64" stroke="${GOLD_SOFT}" stroke-width="1.3"/>
+        <path d="M 50 64 L 114 64 L 120 140 Q 82 152 44 140 Z" stroke="${GOLD}" stroke-width="1.6" fill="${GOLD_FILL}"/>
+        <path d="M 48 112 Q 82 106 116 112 L 118 138 Q 82 148 46 138 Z" fill="rgba(224,82,82,0.22)"/>
+        <path d="M 82 78 L 75 94 L 87 96 L 78 112" stroke="${CRIMSON}" stroke-width="1.6"/>
+      `),
+
+    p13_train_jump_fare: () =>
+      wrapSVG(`
+        <rect x="24" y="64" width="66" height="86" rx="3" stroke="${GOLD}" stroke-width="1.6" fill="${GOLD_FILL}"/>
+        <rect x="50" y="78" width="28" height="48" stroke="${GOLD_SOFT}" stroke-width="1.3"/>
+        <circle cx="106" cy="96" r="6" stroke="${CRIMSON}" stroke-width="1.5"/>
+        <path d="M 106 102 L 116 124 L 130 132" stroke="${CRIMSON}" stroke-width="1.6"/>
+        <path d="M 20 156 L 146 156" stroke="${GOLD_SOFT}" stroke-width="1.4"/>
+      `),
+
+    p14_tide_park: () =>
+      wrapSVG(`
+        <path d="M 38 124 L 54 98 L 106 98 L 126 124 L 126 138 L 38 138 Z" stroke="${GOLD}" stroke-width="1.6" fill="${GOLD_FILL}"/>
+        <path d="M 18 128 Q 48 118 82 128 T 146 128" stroke="${CRIMSON}" stroke-width="1.7"/>
+        <path d="M 22 146 Q 52 136 82 146 T 142 146" stroke="${GOLD_SOFT}" stroke-width="1.3"/>
+        <path d="M 108 58 A 14 14 0 1 0 124 74 A 11 11 0 1 1 108 58 Z" stroke="${GOLD}" stroke-width="1.3"/>
+      `),
+
+    p16_safe_bed: () =>
+      wrapSVG(`
+        <rect x="26" y="122" width="112" height="24" rx="3" stroke="${GOLD_SOFT}" stroke-width="1.4" fill="${GOLD_FILL}"/>
+        <rect x="52" y="72" width="60" height="50" rx="3" stroke="${GOLD}" stroke-width="1.7" fill="${GOLD_FILL}"/>
+        <circle cx="82" cy="97" r="10" stroke="${GOLD}" stroke-width="1.4"/>
+        <path d="M 96 64 L 128 46" stroke="${CRIMSON}" stroke-width="2"/>
+        <path d="M 88 76 L 76 64 M 96 76 L 106 62 M 92 84 L 108 80" stroke="${CRIMSON}" stroke-width="1.3"/>
+      `),
+
+    p19_drill_shell: () =>
+      wrapSVG(`
+        <path d="M 52 138 L 108 138 L 126 124 L 108 110 L 52 110 Z" stroke="${GOLD}" stroke-width="1.6" fill="${GOLD_FILL}"/>
+        <path d="M 48 64 L 84 64 L 84 82 L 66 82 L 60 102 L 48 102 Z" stroke="${GOLD}" stroke-width="1.5"/>
+        <path d="M 84 73 L 102 108" stroke="${CRIMSON}" stroke-width="1.8"/>
+        <path d="M 102 108 L 94 94 M 102 108 L 114 98 M 102 108 L 102 90" stroke="${CRIMSON}" stroke-width="1.3"/>
+      `),
   };
 
   function getCardArtSVG(caseId) {
