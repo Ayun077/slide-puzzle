@@ -925,15 +925,6 @@ function showEnding(endingId) {
     dom.historyMetaRow.appendChild(chip);
   });
 
-  // 顯示未勘查到的現場盲點線索
-  const uninspected = (state.currentCaseFacts || []).filter((f) => !state.inspectedKeys.has(f.label || f.k));
-  uninspected.forEach((f) => {
-    const chip = document.createElement("span");
-    chip.className = "history-chip";
-    chip.textContent = `未確認盲點｜${f.label || f.k}：${f.value || f.v}`;
-    dom.historyMetaRow.appendChild(chip);
-  });
-
   dom.historyFact.textContent = ending.history.fact;
   dom.historyScience.textContent = ending.history.science;
 
@@ -953,7 +944,7 @@ function showEnding(endingId) {
         endingId,
         isUpright,
         costType,
-        blindCount: uninspected.length,
+        blindCount: 0,
       };
       dom.endingNextRunBtn.classList.remove("hidden");
       dom.endingNextRunBtn.textContent =
