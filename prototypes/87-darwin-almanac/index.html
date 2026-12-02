@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>達爾文牌冊 — 正位生還，逆位留名</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="desk-bg">
+    <!-- 占卜桌天體星盤與微塵環境層 -->
+    <div class="table-ambiance" aria-hidden="true">
+      <div class="astrolabe-ring ring-outer"></div>
+      <div class="astrolabe-ring ring-inner"></div>
+      <span class="gold-mote m1"></span>
+      <span class="gold-mote m2"></span>
+      <span class="gold-mote m3"></span>
+      <span class="gold-mote m4"></span>
+      <span class="gold-mote m5"></span>
+      <span class="gold-mote m6"></span>
+    </div>
+    <main class="dossier-shell">
+      <!-- 頂部檔案館導覽列 -->
+      <header class="top-bar hidden" id="topBar">
+        <div class="top-left">
+          <a class="back-link" href="../index.html" title="返回原型實驗室" aria-label="返回原型實驗室">←</a>
+          <div class="brand">
+            <h1 class="brand-title" id="brandTitleBtn" title="查看遊戲介紹">達爾文牌冊</h1>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="pill-btn almanac-btn" id="openAlmanacBtn" type="button">
+            <span data-icon="book"></span>
+            <span>牌冊</span>
+            <span class="count-text" id="almanacCountBadge">0/22</span>
+          </button>
+          <button class="icon-btn" id="muteBtn" type="button" title="音效開關" aria-label="音效開關" data-icon="soundOn"></button>
+        </div>
+      </header>
+
+      <!-- 0. 遊戲介紹頁 -->
+      <section class="view-section" id="introView">
+        <div class="intro-hero">
+          <svg class="intro-emblem" viewBox="0 0 80 80" width="64" height="64" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="40" cy="40" r="34" stroke="rgba(231,200,115,0.35)" stroke-width="1" stroke-dasharray="2 3" />
+            <circle cx="40" cy="40" r="26" stroke="#e7c873" stroke-width="1.1" />
+            <path d="M40 6 L40 14 M40 66 L40 74 M6 40 L14 40 M66 40 L74 40" stroke="rgba(231,200,115,0.6)" stroke-width="1" />
+            <path d="M18 40 Q40 22 62 40 Q40 58 18 40 Z" stroke="#e7c873" stroke-width="1.2" fill="rgba(231,200,115,0.08)" />
+            <circle cx="40" cy="40" r="6" stroke="#e7c873" stroke-width="1.2" />
+            <circle cx="40" cy="40" r="2" fill="#e7c873" />
+          </svg>
+          <span class="intro-latin">CODEX DARWINIANUS</span>
+          <h1 class="intro-title">達爾文牌冊</h1>
+          <p class="intro-sub">正位生還，逆位留名</p>
+          <p class="intro-premise">每一張大阿爾克那，<br />都是一場真實的人類決策現場。<br />你將回到當下，僅憑客觀條件抉擇。</p>
+        </div>
+
+        <div class="intro-rules">
+          <div class="intro-rule">
+            <span class="intro-rule-num">01</span>
+            <span><strong>抽牌進場</strong> 憑直覺翻開命運牌與模糊預言</span>
+          </div>
+          <div class="intro-rule">
+            <span class="intro-rule-num">02</span>
+            <span><strong>親歷抉擇</strong> 沒有數值提示，全憑常識判斷</span>
+          </div>
+          <div class="intro-rule">
+            <span class="intro-rule-num">03</span>
+            <span><strong>正逆雙收</strong> 解鎖正位生還，或逆位載入檔案</span>
+          </div>
+        </div>
+
+        <div class="intro-footer">
+          <button class="primary-btn intro-enter-btn" id="enterArchiveBtn" type="button">翻開牌冊 →</button>
+          <p class="intro-hint" id="introHint"><span data-icon="soundOn"></span> 開啟音效體驗更佳</p>
+          <a class="intro-back-link" href="../index.html">← 返回原型實驗室</a>
+        </div>
+      </section>
+
+      <!-- 1. 主頁：抽塔羅開局 -->
+      <section class="view-section hidden" id="homeView">
+        <svg class="home-gold-bg" viewBox="0 0 400 680" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="homeGoldFadeV" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="rgba(214,178,94,0)" />
+              <stop offset="50%" stop-color="rgba(214,178,94,0.22)" />
+              <stop offset="100%" stop-color="rgba(214,178,94,0)" />
+            </linearGradient>
+            <linearGradient id="homeGoldFadeH" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="rgba(214,178,94,0)" />
+              <stop offset="50%" stop-color="rgba(214,178,94,0.22)" />
+              <stop offset="100%" stop-color="rgba(214,178,94,0)" />
+            </linearGradient>
+          </defs>
+
+          <!-- 外框古典細線與四角花邊 -->
+          <rect x="12" y="12" width="376" height="656" rx="10" stroke="rgba(214,178,94,0.12)" stroke-width="0.9" />
+          <path d="M 12 34 Q 12 12 34 12 M 388 34 Q 388 12 366 12 M 12 646 Q 12 668 34 668 M 388 646 Q 388 668 366 668" stroke="rgba(214,178,94,0.26)" stroke-width="1.1" />
+          <path d="M 20 28 L 28 20 M 380 28 L 372 20 M 20 652 L 28 660 M 380 652 L 372 660" stroke="rgba(214,178,94,0.2)" stroke-width="0.9" />
+
+          <!-- 天體十字軸線 -->
+          <line x1="200" y1="48" x2="200" y2="632" stroke="url(#homeGoldFadeV)" stroke-width="0.9" />
+          <line x1="24" y1="335" x2="376" y2="335" stroke="url(#homeGoldFadeH)" stroke-width="0.9" />
+          <line x1="65" y1="200" x2="335" y2="470" stroke="rgba(214,178,94,0.08)" stroke-width="0.8" />
+          <line x1="335" y1="200" x2="65" y2="470" stroke="rgba(214,178,94,0.08)" stroke-width="0.8" />
+
+          <!-- 緩慢旋轉的星盤同心圓與刻度 -->
+          <g class="gold-bg-spin">
+            <circle cx="200" cy="335" r="188" stroke="rgba(214,178,94,0.18)" stroke-width="1" stroke-dasharray="3 6" />
+            <circle cx="200" cy="335" r="146" stroke="rgba(214,178,94,0.14)" stroke-width="0.9" />
+            <circle cx="200" cy="335" r="102" stroke="rgba(214,178,94,0.11)" stroke-width="0.8" stroke-dasharray="2 4" />
+            <rect x="128" y="263" width="144" height="144" stroke="rgba(214,178,94,0.11)" stroke-width="0.8" />
+            <rect x="128" y="263" width="144" height="144" transform="rotate(45 200 335)" stroke="rgba(214,178,94,0.11)" stroke-width="0.8" />
+            <!-- 12 方位刻度 -->
+            <line x1="200" y1="147" x2="200" y2="161" stroke="rgba(214,178,94,0.26)" stroke-width="1" />
+            <line x1="200" y1="509" x2="200" y2="523" stroke="rgba(214,178,94,0.26)" stroke-width="1" />
+            <line x1="12" y1="335" x2="26" y2="335" stroke="rgba(214,178,94,0.26)" stroke-width="1" />
+            <line x1="374" y1="335" x2="388" y2="335" stroke="rgba(214,178,94,0.26)" stroke-width="1" />
+            <line x1="294" y1="172" x2="287" y2="184" stroke="rgba(214,178,94,0.2)" stroke-width="0.9" />
+            <line x1="363" y1="241" x2="351" y2="248" stroke="rgba(214,178,94,0.2)" stroke-width="0.9" />
+            <line x1="363" y1="429" x2="351" y2="422" stroke="rgba(214,178,94,0.2)" stroke-width="0.9" />
+            <line x1="294" y1="498" x2="287" y2="486" stroke="rgba(214,178,94,0.2)" stroke-width="0.9" />
+            <line x1="106" y1="498" x2="113" y2="486" stroke="rgba(214,178,94,0.2)" stroke-width="0.9" />
+            <line x1="37" y1="429" x2="49" y2="422" stroke="rgba(214,178,94,0.2)" stroke-width="0.9" />
+            <line x1="37" y1="241" x2="49" y2="248" stroke="rgba(214,178,94,0.2)" stroke-width="0.9" />
+            <line x1="106" y1="172" x2="113" y2="184" stroke="rgba(214,178,94,0.2)" stroke-width="0.9" />
+          </g>
+
+          <!-- 四角與上下星芒微塵 -->
+          <path d="M 72 118 L 74 123 L 79 125 L 74 127 L 72 132 L 70 127 L 65 125 L 70 123 Z" fill="rgba(214,178,94,0.28)" />
+          <path d="M 328 118 L 330 123 L 335 125 L 330 127 L 328 132 L 326 127 L 321 125 L 326 123 Z" fill="rgba(214,178,94,0.28)" />
+          <path d="M 54 532 L 56 536 L 60 538 L 56 540 L 54 544 L 52 540 L 48 538 L 52 536 Z" fill="rgba(214,178,94,0.24)" />
+          <path d="M 346 532 L 348 536 L 352 538 L 348 540 L 346 544 L 344 540 L 340 538 L 344 536 Z" fill="rgba(214,178,94,0.24)" />
+          <circle cx="132" cy="84" r="1.4" fill="rgba(214,178,94,0.26)" />
+          <circle cx="268" cy="84" r="1.4" fill="rgba(214,178,94,0.26)" />
+          <circle cx="200" cy="108" r="1.8" fill="rgba(214,178,94,0.28)" />
+          <circle cx="116" cy="566" r="1.4" fill="rgba(214,178,94,0.22)" />
+          <circle cx="284" cy="566" r="1.4" fill="rgba(214,178,94,0.22)" />
+        </svg>
+        <div class="home-stats-bar">
+          <div class="home-stats-inline">
+            <span>正位 <strong id="homeUprightCount">0/8</strong></span>
+            <span class="stat-sep">·</span>
+            <span>逆位 <strong id="homeReversedCount">0/8</strong></span>
+          </div>
+          <button class="mini-shuffle-btn" id="reshuffleBtn" type="button"><span data-icon="shuffle"></span> 洗牌</button>
+        </div>
+
+        <div class="draw-stage">
+          <p class="draw-prompt" id="drawPrompt">憑直覺抽取一張命運牌</p>
+          <div class="draw-fan" id="drawFan">
+            <!-- 由 game.js 動態渲染 3 張扇形塔羅牌 -->
+          </div>
+        </div>
+
+        <!-- 翻牌後顯示模糊預言與進場按鈕 -->
+        <div class="prophecy-panel" id="prophecyPanel">
+          <div class="prophecy-placeholder" id="prophecyPlaceholder">
+            點選上方任一張牌，翻開年份、地點與命運預言
+          </div>
+          <div class="prophecy-content hidden" id="prophecyContent">
+            <div class="prophecy-top">
+              <span class="prophecy-arcana" id="prophecyArcana">XVI · 高塔</span>
+              <span class="prophecy-meta" id="prophecyMeta">1993.07.09 · 加拿大・多倫多</span>
+            </div>
+            <p class="prophecy-text" id="prophecyText">「你以為最堅固的東西，往往最先在掌聲中鬆脫。」</p>
+            <div class="prophecy-bottom">
+              <div class="prophecy-badges" id="prophecyBadges"></div>
+              <button class="primary-btn enter-case-btn" id="enterDrawnCaseBtn" type="button">進入歷史現場 →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1.5 圖鑑頁：3×4 翻頁牌冊（不滾動） -->
+      <section class="view-section hidden" id="almanacView">
+        <div class="almanac-top-bar">
+          <button class="page-btn" id="backToDrawBtn" type="button">← 返回抽牌</button>
+          <span class="almanac-book-title">大阿爾克那牌冊</span>
+          <span class="page-indicator" id="bookProgressText">0 / 22</span>
+        </div>
+
+        <div class="case-grid" id="caseList">
+          <!-- 由 game.js 動態渲染為 3×4 單頁 12 張大牌 -->
+        </div>
+
+        <nav class="pagination-bar" aria-label="牌冊翻頁">
+          <button class="page-btn" id="prevPageBtn" type="button">‹ 上一頁</button>
+          <span class="page-indicator" id="pageIndicator">第 1 / 2 頁</span>
+          <button class="page-btn" id="nextPageBtn" type="button">下一頁 ›</button>
+        </nav>
+      </section>
+
+      <!-- 2. 案件遊玩畫面 -->
+      <section class="view-section hidden" id="playView">
+        <div class="play-header">
+          <div class="play-title-row">
+            <span class="case-badge" id="playCaseBadge">日常分支</span>
+            <h2 class="play-case-title" id="playCaseTitle">深夜加油站</h2>
+            <span class="step-pill" id="playStepPill">STEP 1</span>
+          </div>
+          <div class="inline-tags" id="tagsItems"></div>
+        </div>
+
+        <!-- 客觀現場條件條（輕量無框排版） -->
+        <div class="facts-panel" aria-label="現場客觀條件">
+          <div class="facts-grid" id="factsGrid">
+            <!-- 客觀條件 chips -->
+          </div>
+        </div>
+
+        <!-- 情境演出畫布與敘事 -->
+        <article class="narrative-card">
+          <div class="stage-frame" id="stageFrame">
+            <canvas id="sceneCanvas"></canvas>
+            <div class="stage-status hidden" id="stageStatus">行動演出中（點擊畫面可略過）</div>
+          </div>
+          <h3 class="node-title" id="nodeTitle">油槍卡住了</h3>
+          <p class="node-desc" id="nodeDesc"></p>
+        </article>
+
+        <!-- 決策選項清單 -->
+        <div class="choices-wrap">
+          <div class="choice-list" id="choiceList">
+            <!-- 選項按鈕由 game.js 動態渲染 -->
+          </div>
+        </div>
+
+        <!-- 底部快捷控制列 -->
+        <div class="play-controls">
+          <button class="ctrl-btn" id="undoBtn" type="button" disabled><span data-icon="undo"></span> 返回上一步</button>
+          <button class="ctrl-btn" id="restartCaseBtn" type="button"><span data-icon="shuffle"></span> 重玩本案</button>
+          <button class="ctrl-btn" id="backHomeBtn" type="button"><span data-icon="cards"></span> 重新抽牌</button>
+        </div>
+      </section>
+
+      <!-- 3. 結案證書與真實歷史檔案 -->
+      <section class="view-section hidden" id="endingView">
+        <div class="dossier-card" id="endingDossierCard">
+          <div class="dossier-top-meta">
+            <span class="ending-id" id="endingIdLabel">CASE #01</span>
+            <span class="new-unlock-pill hidden" id="newUnlockPill"><span data-icon="star"></span> 新解鎖檔案</span>
+          </div>
+
+          <div class="ending-tarot-showcase" id="endingTarotShowcase">
+            <div class="ending-mini-tarot" id="endingMiniTarot"></div>
+            <div class="ending-tarot-info">
+              <div class="ending-arcana-name" id="endingArcanaName">I · 燃焰之柱</div>
+              <div class="orientation-pill" id="orientationPill">正位・審慎節制</div>
+              <div class="stamp-wrap">
+                <div class="rubber-stamp" id="endingStamp">正式得主</div>
+              </div>
+            </div>
+          </div>
+
+          <h2 class="ending-title" id="endingTitle">人體照明燈</h2>
+
+          <!-- 歷史同步率回饋條 -->
+          <div class="sync-banner" id="syncBanner">
+            <div class="sync-label" id="syncLabel">歷史同步率 100%</div>
+            <p class="sync-note" id="syncNote"></p>
+          </div>
+
+          <p class="ending-outcome" id="endingOutcome"></p>
+
+          <!-- 真實歷史檔案盒 -->
+          <div class="history-box">
+            <div class="history-box-head">
+              <span><span data-icon="scroll"></span> 真實歷史檔案</span>
+              <span class="history-year" id="historyYear"></span>
+            </div>
+            <div class="history-meta-row" id="historyMetaRow"></div>
+            <p class="history-fact" id="historyFact"></p>
+            <p class="history-science" id="historyScience"></p>
+          </div>
+
+          <div class="ending-actions">
+            <button class="primary-btn" id="endingUndoBtn" type="button">↶ 回到上一步試其他選項</button>
+            <div class="ending-sub-actions">
+              <button class="secondary-btn" id="endingRestartBtn" type="button"><span data-icon="shuffle"></span> 重玩本案</button>
+              <button class="secondary-btn" id="endingAlmanacBtn" type="button"><span data-icon="book"></span> 查看牌冊</button>
+              <button class="secondary-btn" id="endingHomeBtn" type="button"><span data-icon="cards"></span> 重新抽牌</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 封面進入牌桌過場星環層 -->
+      <div class="codex-transition" id="codexTransition" aria-hidden="true">
+        <div class="codex-veil-ring"></div>
+        <div class="codex-veil-line"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 4. 圖鑑彈窗 -->
+  <div class="modal-backdrop hidden" id="almanacModal" role="dialog" aria-modal="true" aria-labelledby="almanacTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <span class="modal-code">COLLECTOR ALMANAC</span>
+          <h2 id="almanacTitle">達爾文檔案圖鑑</h2>
+        </div>
+        <button class="icon-btn" id="closeAlmanacBtn" type="button" aria-label="關閉圖鑑">✕</button>
+      </div>
+
+      <div class="filter-tabs" id="filterTabs">
+        <button class="filter-tab active" data-filter="all" id="filterAllBtn" type="button">全部 (28)</button>
+        <button class="filter-tab" data-filter="winner" type="button"><span data-icon="winner"></span> 正式得主</button>
+        <button class="filter-tab" data-filter="honorable" type="button"><span data-icon="honorable"></span> 榮譽提名</button>
+        <button class="filter-tab" data-filter="legend" type="button"><span data-icon="legend"></span> 都市傳說</button>
+        <button class="filter-tab" data-filter="safe" type="button"><span data-icon="safe"></span> 安全結案</button>
+      </div>
+
+      <div class="almanac-list" id="almanacList">
+        <!-- 圖鑑項目 -->
+      </div>
+
+      <div class="modal-footer">
+        <span class="almanac-progress-text" id="almanacProgressText">已收錄 0 / 12 份檔案</span>
+        <button class="danger-link-btn" id="resetProgressBtn" type="button">清除收集紀錄</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./audio.js"></script>
+  <script src="./cases.js"></script>
+  <script src="./tarot-art.js"></script>
+  <script src="./scene.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>

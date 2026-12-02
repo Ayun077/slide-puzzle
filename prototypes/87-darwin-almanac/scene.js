@@ -1,0 +1,1663 @@
+/**
+ * 達爾文檔案館：人類決策實錄 - 黑曜鎏金剪影劇場 (Canvas Stage)
+ * 畫布邏輯解析度：540 x 240，支援高 DPI、鏡頭震動與點擊略過
+ */
+const SceneStage = (() => {
+  const W = 540;
+  const H = 240;
+
+  const GOLD = "#e7c873";
+  const GOLD_SOFT = "rgba(231, 200, 115, 0.32)";
+  const GOLD_GLOW = "rgba(231, 200, 115, 0.14)";
+  const CRIMSON = "#e05252";
+  const SAFE_GREEN = "#4ade80";
+  const IVORY = "#f3ede2";
+  const INK_SIL = "#090b12";
+
+  let canvas = null;
+  let ctx = null;
+  let rafId = null;
+  let startTime = 0;
+
+  let mode = "stopped"; // "idle" | "action" | "stopped"
+  let currentNodeId = "gs_1";
+  let currentTags = [];
+
+  let actionKey = null;
+  let actionStart = 0;
+  let actionDuration = 1500;
+  let onActionComplete = null;
+
+  const ACTION_DURATIONS = {
+    gs_lighter: 1550,
+    gs_shake_nozzle: 1450,
+    gs_call_clerk: 1450,
+    gs_smoke_boom: 1650,
+    gs_smoke_kick: 1500,
+    gs_vending_tilt: 1650,
+    gs_refund_form: 1450,
+    gw_read_spec: 1450,
+    gw_ram_bounce: 1650,
+    gw_walk_away: 1450,
+    gw_ram_fall: 1750,
+    lc_10_balloons: 1500,
+    lc_45_balloons: 1650,
+    lc_jato_car: 1700,
+    lc_shoot_balloons: 1600,
+    lc_hold_balloons: 1650,
+    lc_power_lines: 1700,
+    lb_rub_lemon: 1450,
+    lb_cancel: 1400,
+    lb_rob_smile: 1650,
+    lb_extra_lemon: 1550,
+    dc_shoot_cans: 1450,
+    dc_first_shot: 1550,
+    dc_walk_back: 1400,
+    dc_second_shot: 1700,
+    cb_pay_shop: 1400,
+    cb_buy_stands: 1450,
+    cb_use_bricks: 1500,
+    cb_crawl_out: 1450,
+    cb_pull_wrench: 1650,
+    pd_queue: 1400,
+    pd_underpay: 1500,
+    pd_notice: 1450,
+    pd_open_boom: 1650,
+    fl_drill: 1450,
+    fl_throw: 1550,
+    fl_distract: 1550,
+    fl_dog_truck: 1700,
+  };
+
+  function init(canvasEl) {
+    canvas = canvasEl;
+    if (!canvas) return;
+    ctx = canvas.getContext("2d");
+    resize();
+  }
+
+  function resize() {
+    if (!canvas || !ctx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function setIdle(nodeId, tags = []) {
+    currentNodeId = nodeId;
+    currentTags = Array.isArray(tags) ? [...tags] : [];
+    mode = "idle";
+    actionKey = null;
+    onActionComplete = null;
+    startLoop();
+  }
+
+  function playAction(key, callback) {
+    actionKey = key;
+    actionDuration = ACTION_DURATIONS[key] || 1500;
+    actionStart = performance.now();
+    onActionComplete = callback;
+    mode = "action";
+    startLoop();
+  }
+
+  function skipAction() {
+    if (mode !== "action") return;
+    finishAction();
+  }
+
+  function finishAction() {
+    const cb = onActionComplete;
+    onActionComplete = null;
+    actionKey = null;
+    mode = "idle";
+    if (typeof cb === "function") cb();
+  }
+
+  function stop() {
+    mode = "stopped";
+    onActionComplete = null;
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  function startLoop() {
+    if (rafId) return;
+    startTime = performance.now();
+    const tick = (now) => {
+      if (mode === "stopped") {
+        rafId = null;
+        return;
+      }
+      render(now);
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+  }
+
+  // === 數學與基礎繪圖輔助 ===
+  function lerp(a, b, t) {
+    return a + (b - a) * Math.max(0, Math.min(1, t));
+  }
+
+  function clamp01(v) {
+    return Math.max(0, Math.min(1, v));
+  }
+
+  function drawSkyGradient(topColor, botColor) {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, topColor);
+    g.addColorStop(1, botColor);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function drawStars(t, count = 22) {
+    for (let i = 0; i < count; i++) {
+      const sx = ((i * 97 + 31) % (W - 20)) + 10;
+      const sy = ((i * 53 + 17) % 130) + 12;
+      const alpha = 0.25 + 0.45 * Math.abs(Math.sin(t * 1.4 + i * 1.7));
+      ctx.fillStyle = `rgba(231, 200, 115, ${alpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, i % 4 === 0 ? 1.5 : 0.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawMoon(x, y, r = 16) {
+    ctx.save();
+    const glow = ctx.createRadialGradient(x, y, r * 0.4, x, y, r * 2.8);
+    glow.addColorStop(0, "rgba(231, 200, 115, 0.22)");
+    glow.addColorStop(1, "rgba(231, 200, 115, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(x, y, r * 2.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = GOLD;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#0e1220";
+    ctx.beginPath();
+    ctx.arc(x + r * 0.38, y - r * 0.18, r * 0.86, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSnowflakes(t, count = 24) {
+    ctx.fillStyle = "rgba(243, 237, 226, 0.45)";
+    for (let i = 0; i < count; i++) {
+      const x = ((i * 73 + t * (12 + (i % 4) * 4)) % W);
+      const y = ((i * 41 + t * (22 + (i % 3) * 8)) % 192);
+      ctx.beginPath();
+      ctx.arc(x, y, i % 3 === 0 ? 1.6 : 1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawGround(y, topColor = "#121624", lineColor = GOLD_SOFT) {
+    ctx.fillStyle = topColor;
+    ctx.fillRect(0, y, W, H - y);
+    ctx.strokeStyle = lineColor;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(W, y);
+    ctx.stroke();
+  }
+
+  /**
+   * 底部劇院字幕條（不遮擋任何角色臉部）
+   */
+  function drawCaption(text, accent = GOLD) {
+    if (!text) return;
+    ctx.save();
+    const barH = 26;
+    const barY = H - barH;
+    const g = ctx.createLinearGradient(0, barY - 12, 0, H);
+    g.addColorStop(0, "rgba(8, 10, 16, 0)");
+    g.addColorStop(0.45, "rgba(8, 10, 16, 0.85)");
+    g.addColorStop(1, "rgba(8, 10, 16, 0.96)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, barY - 12, W, barH + 12);
+
+    ctx.font = "700 12px 'Noto Sans TC', sans-serif";
+    ctx.fillStyle = accent;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, W / 2, H - 13);
+    ctx.restore();
+  }
+
+  function drawImpactWord(x, y, word, color = CRIMSON, scale = 1) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.font = "900 20px 'Cinzel', 'Noto Serif TC', serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.strokeStyle = "#090b12";
+    ctx.lineWidth = 4;
+    ctx.strokeText(word, 0, 0);
+    ctx.fillStyle = color;
+    ctx.fillText(word, 0, 0);
+    ctx.restore();
+  }
+
+  function drawArchivalFrame(flashAlpha = 0) {
+    if (flashAlpha > 0) {
+      ctx.fillStyle = `rgba(224, 82, 82, ${flashAlpha.toFixed(2)})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+    // 暗角
+    const vig = ctx.createRadialGradient(W / 2, H / 2, W * 0.28, W / 2, H / 2, W * 0.65);
+    vig.addColorStop(0, "rgba(0,0,0,0)");
+    vig.addColorStop(1, "rgba(4,5,9,0.42)");
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, W, H);
+
+    // 雙層鎏金細框與四角古典花邊
+    ctx.strokeStyle = "rgba(231, 200, 115, 0.28)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(5, 5, W - 10, H - 10);
+    ctx.strokeStyle = "rgba(231, 200, 115, 0.14)";
+    ctx.strokeRect(9, 9, W - 18, H - 18);
+    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(9, 21); ctx.lineTo(21, 9);
+    ctx.moveTo(W - 9, 21); ctx.lineTo(W - 21, 9);
+    ctx.moveTo(9, H - 21); ctx.lineTo(21, H - 9);
+    ctx.moveTo(W - 9, H - 21); ctx.lineTo(W - 21, H - 9);
+    ctx.stroke();
+  }
+
+  function drawExplosion(x, y, radius, t) {
+    ctx.save();
+    ctx.translate(x, y);
+    const glow = ctx.createRadialGradient(0, 0, radius * 0.1, 0, 0, radius * 1.6);
+    glow.addColorStop(0, "rgba(254, 240, 138, 0.9)");
+    glow.addColorStop(0.45, "rgba(224, 82, 82, 0.55)");
+    glow.addColorStop(1, "rgba(224, 82, 82, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 1.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    const spikes = 12;
+    ctx.fillStyle = t % 0.16 < 0.08 ? CRIMSON : "#f97316";
+    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let i = 0; i < spikes * 2; i++) {
+      const r = i % 2 === 0 ? radius : radius * 0.45;
+      const ang = (i * Math.PI) / spikes;
+      const px = Math.cos(ang) * r;
+      const py = Math.sin(ang) * r;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#fef9c3";
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 0.28, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /**
+   * 黑曜鎏金剪影人物（比例修長、帶金邊輪廓光與落地陰影）
+   */
+  function drawActor(x, y, opts = {}) {
+    const {
+      facing = 1,
+      lean = 0,
+      armL = -0.3,
+      armR = 0.35,
+      legStride = 0,
+      scale = 1,
+      rimColor = GOLD,
+      hasFumes = false,
+      prop = null, // "lighter" | "cigarette" | "clipboard" | "rifle" | "wrench"
+      time = 0,
+    } = opts;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    // 接觸陰影
+    ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+    ctx.beginPath();
+    ctx.ellipse(0, 1, 14, 3.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.scale(facing, 1);
+    ctx.rotate(lean);
+
+    // 油氣揮發金線特效
+    if (hasFumes) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(245, 158, 11, 0.65)";
+      ctx.lineWidth = 1.5;
+      for (let i = -1; i <= 1; i++) {
+        const wave = Math.sin(time * 5 + i * 2.1) * 4;
+        ctx.beginPath();
+        ctx.moveTo(i * 11, -38);
+        ctx.quadraticCurveTo(i * 11 + wave, -56, i * 11 - wave, -76);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    ctx.fillStyle = INK_SIL;
+    ctx.strokeStyle = rimColor;
+    ctx.lineWidth = 1.5;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // 雙腿（帶微膝蓋感）
+    ctx.lineWidth = 4.2;
+    ctx.strokeStyle = INK_SIL;
+    ctx.beginPath();
+    ctx.moveTo(-4, -26);
+    ctx.lineTo(-6 - legStride * 9, 0);
+    ctx.moveTo(4, -26);
+    ctx.lineTo(6 + legStride * 9, 0);
+    ctx.stroke();
+
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = rimColor;
+    ctx.beginPath();
+    ctx.moveTo(-5, -26);
+    ctx.lineTo(-7 - legStride * 9, 0);
+    ctx.moveTo(5, -26);
+    ctx.lineTo(7 + legStride * 9, 0);
+    ctx.stroke();
+
+    // 軀幹（修身大衣／夾克剪影）
+    ctx.fillStyle = INK_SIL;
+    ctx.strokeStyle = rimColor;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-9, -52);
+    ctx.lineTo(9, -52);
+    ctx.lineTo(11, -24);
+    ctx.lineTo(-11, -24);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 大衣領口與下擺版畫細線
+    ctx.strokeStyle = GOLD_SOFT;
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(-5, -52); ctx.lineTo(0, -43); ctx.lineTo(5, -52);
+    ctx.moveTo(-9, -29); ctx.lineTo(9, -29);
+    ctx.stroke();
+
+    // 後手臂
+    const lax = -7 + Math.sin(armL) * 19;
+    const lay = -48 + Math.cos(armL) * 19;
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = INK_SIL;
+    ctx.beginPath();
+    ctx.moveTo(-7, -48);
+    ctx.lineTo(lax, lay);
+    ctx.stroke();
+    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = rimColor;
+    ctx.stroke();
+
+    // 前手臂
+    const rax = 7 + Math.sin(armR) * 19;
+    const ray = -48 + Math.cos(armR) * 19;
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = INK_SIL;
+    ctx.beginPath();
+    ctx.moveTo(7, -48);
+    ctx.lineTo(rax, ray);
+    ctx.stroke();
+    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = rimColor;
+    ctx.stroke();
+
+    // 道具
+    if (prop === "lighter") {
+      const glow = ctx.createRadialGradient(rax + 4, ray - 5, 1, rax + 4, ray - 5, 18);
+      glow.addColorStop(0, "rgba(254, 240, 138, 0.95)");
+      glow.addColorStop(0.5, "rgba(249, 115, 22, 0.45)");
+      glow.addColorStop(1, "rgba(249, 115, 22, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(rax + 4, ray - 5, 18, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (prop === "rifle") {
+      ctx.strokeStyle = GOLD;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(rax - 4, ray + 2);
+      ctx.lineTo(rax + 22, ray - 12);
+      ctx.stroke();
+    } else if (prop === "clipboard") {
+      ctx.fillStyle = GOLD;
+      ctx.fillRect(rax - 2, ray - 8, 9, 12);
+    }
+
+    // 頭部剪影
+    ctx.fillStyle = INK_SIL;
+    ctx.strokeStyle = rimColor;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(0, -63, 9.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  /**
+   * 黃金獵犬剪影（垂耳、翹尾、四足奔跑感、可叼著冒煙炸藥）
+   */
+  function drawRetriever(x, y, facing = 1, t = 0, running = false, hasDynamite = false) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = "rgba(0,0,0,0.45)";
+    ctx.beginPath();
+    ctx.ellipse(0, 1, 18, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.scale(facing, 1);
+    const stride = running ? Math.sin(t * 22) * 7 : 0;
+    const tailWag = Math.sin(t * 14) * 5;
+
+    ctx.fillStyle = "#1d1712";
+    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = 1.4;
+
+    // 搖動尾巴
+    ctx.beginPath();
+    ctx.moveTo(-16, -21);
+    ctx.quadraticCurveTo(-26, -28 + tailWag, -24, -34 + tailWag);
+    ctx.stroke();
+
+    // 四條腿
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(-12, -12); ctx.lineTo(-14 - stride, 0);
+    ctx.moveTo(-7, -12); ctx.lineTo(-7 + stride * 0.7, 0);
+    ctx.moveTo(9, -12); ctx.lineTo(10 + stride, 0);
+    ctx.moveTo(14, -12); ctx.lineTo(13 - stride * 0.7, 0);
+    ctx.stroke();
+
+    // 身體
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(-17, -25, 34, 15, 7);
+    ctx.fill();
+    ctx.stroke();
+
+    // 頸部與頭吻
+    ctx.beginPath();
+    ctx.arc(17, -26, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // 狗鼻子
+    ctx.beginPath();
+    ctx.roundRect(22, -27, 8, 5, 2.5);
+    ctx.fill();
+    ctx.stroke();
+    // 垂耳
+    ctx.fillStyle = "#2b2116";
+    ctx.beginPath();
+    ctx.ellipse(14, -24, 3.2, 6, 0.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 叼著的炸藥棒＋火花
+    if (hasDynamite) {
+      ctx.fillStyle = CRIMSON;
+      ctx.fillRect(24, -23, 17, 4.5);
+      if (Math.sin(t * 28) > -0.3) {
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.arc(43, -21, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function drawSedan(x, y, liftY = 0, withBricks = false) {
+    const cy = y + liftY;
+    if (withBricks) {
+      ctx.fillStyle = "#2a2522";
+      ctx.strokeStyle = GOLD_SOFT;
+      ctx.lineWidth = 1.2;
+      [x + 28, x + 150].forEach((bx) => {
+        ctx.fillRect(bx, y - 22, 26, 22);
+        ctx.strokeRect(bx, y - 22, 26, 22);
+        ctx.strokeRect(bx + 4, y - 17, 7, 12);
+        ctx.strokeRect(bx + 15, y - 17, 7, 12);
+      });
+    }
+
+    ctx.fillStyle = INK_SIL;
+    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x, cy - 16);
+    ctx.lineTo(x + 12, cy - 36);
+    ctx.lineTo(x + 48, cy - 40);
+    ctx.lineTo(x + 76, cy - 64);
+    ctx.lineTo(x + 144, cy - 64);
+    ctx.lineTo(x + 174, cy - 40);
+    ctx.lineTo(x + 196, cy - 34);
+    ctx.lineTo(x + 200, cy - 16);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 車窗剪影亮線
+    ctx.fillStyle = "rgba(231, 200, 115, 0.12)";
+    ctx.beginPath();
+    ctx.moveTo(x + 56, cy - 40);
+    ctx.lineTo(x + 78, cy - 59);
+    ctx.lineTo(x + 140, cy - 59);
+    ctx.lineTo(x + 165, cy - 40);
+    ctx.closePath();
+    ctx.fill();
+
+    // 輪胎
+    [x + 42, x + 160].forEach((wx) => {
+      ctx.fillStyle = "#08090f";
+      ctx.strokeStyle = GOLD;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(wx, cy - 12, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(wx, cy - 12, 5, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+  }
+
+  function drawPickupTruck(x, y, sinkY = 0) {
+    const ty = y + sinkY;
+    ctx.fillStyle = INK_SIL;
+    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = 1.5;
+    // 車斗＋車頭
+    ctx.beginPath();
+    ctx.moveTo(x, ty - 14);
+    ctx.lineTo(x, ty - 38);
+    ctx.lineTo(x + 64, ty - 38);
+    ctx.lineTo(x + 70, ty - 62);
+    ctx.lineTo(x + 114, ty - 62);
+    ctx.lineTo(x + 128, ty - 40);
+    ctx.lineTo(x + 132, ty - 14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 車窗與車燈
+    ctx.fillStyle = "rgba(231, 200, 115, 0.16)";
+    ctx.fillRect(x + 74, ty - 57, 36, 17);
+    ctx.fillStyle = GOLD;
+    ctx.fillRect(x + 128, ty - 34, 4, 8);
+
+    [x + 28, x + 104].forEach((wx) => {
+      ctx.fillStyle = "#08090f";
+      ctx.strokeStyle = GOLD;
+      ctx.beginPath();
+      ctx.arc(wx, ty - 12, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+  }
+
+  // === 各場景背景繪製 ===
+  function drawGasStationBg(step2 = false, t = 0) {
+    drawSkyGradient("#070912", "#13192b");
+    drawStars(t, 18);
+    drawMoon(475, 40, 14);
+
+    // 頂棚與光錐
+    ctx.fillStyle = "#181d2d";
+    ctx.fillRect(0, 22, W, 18);
+    ctx.fillStyle = INK_SIL;
+    ctx.fillRect(46, 40, 10, 154);
+    ctx.strokeStyle = GOLD_SOFT;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(46, 40, 10, 154);
+    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 40);
+    ctx.lineTo(W, 40);
+    ctx.stroke();
+
+    const cone = ctx.createLinearGradient(0, 40, 0, 194);
+    cone.addColorStop(0, "rgba(231, 200, 115, 0.12)");
+    cone.addColorStop(1, "rgba(231, 200, 115, 0.01)");
+    ctx.fillStyle = cone;
+    ctx.fillRect(40, 40, W - 80, 154);
+
+    drawGround(194, "#0d1019", GOLD_SOFT);
+
+    if (!step2) {
+      // 加油機
+      ctx.fillStyle = INK_SIL;
+      ctx.strokeStyle = GOLD;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(76, 92, 58, 102, 5);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "rgba(231, 200, 115, 0.2)";
+      ctx.fillRect(86, 104, 38, 20);
+      ctx.fillStyle = GOLD;
+      ctx.font = "bold 9px monospace";
+      ctx.fillText("02:15", 91, 117);
+
+      // 汽車（車尾朝左對著油槍）
+      drawSedan(282, 194, 0, false);
+
+      // 油管
+      ctx.strokeStyle = GOLD_SOFT;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(134, 134);
+      ctx.quadraticCurveTo(190, 188, 250, 150);
+      ctx.stroke();
+    } else {
+      // 便利商店剪影與櫥窗光
+      ctx.fillStyle = INK_SIL;
+      ctx.strokeStyle = GOLD_SOFT;
+      ctx.lineWidth = 1.3;
+      ctx.fillRect(40, 74, 165, 120);
+      ctx.strokeRect(40, 74, 165, 120);
+      ctx.fillStyle = "rgba(231, 200, 115, 0.14)";
+      ctx.fillRect(58, 96, 76, 68);
+      ctx.strokeRect(58, 96, 76, 68);
+      ctx.fillStyle = GOLD;
+      ctx.font = "bold 10px monospace";
+      ctx.fillText("24H STORE", 66, 89);
+
+      drawVendingMachine(396, 82, 0, t);
+    }
+  }
+
+  function drawVendingMachine(x, y, tiltDeg = 0, t = 0) {
+    ctx.save();
+    ctx.translate(x, y + 112);
+    ctx.rotate((tiltDeg * Math.PI) / 180);
+    ctx.translate(-34, -112);
+
+    ctx.fillStyle = INK_SIL;
+    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.roundRect(0, 0, 68, 112, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "rgba(231, 200, 115, 0.14)";
+    ctx.fillRect(9, 13, 50, 48);
+    ctx.strokeRect(9, 13, 50, 48);
+
+    // 飲料罐輪廓
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 3; c++) {
+        ctx.fillStyle = r === 1 && c === 1 ? CRIMSON : GOLD_SOFT;
+        ctx.fillRect(15 + c * 14, 20 + r * 18, 9, 13);
+      }
+    }
+
+    if (Math.sin(t * 6) > 0) {
+      ctx.fillStyle = CRIMSON;
+      ctx.beginPath();
+      ctx.arc(52, 74, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.strokeRect(11, 86, 46, 15);
+    ctx.restore();
+  }
+
+  function drawOfficeBg(windowBroken = false, t = 0) {
+    drawSkyGradient("#070a14", "#151c30");
+    drawStars(t, 16);
+
+    // 遠景摩天大樓群
+    [35, 110, 195, 290, 400, 470].forEach((bx, idx) => {
+      const bh = 68 + (idx % 3) * 30;
+      ctx.fillStyle = "#0e1322";
+      ctx.fillRect(bx, H - bh, 52, bh);
+      ctx.fillStyle = "rgba(231, 200, 115, 0.25)";
+      for (let wy = H - bh + 10; wy < H - 15; wy += 12) {
+        ctx.fillRect(bx + 10, wy, 5, 5);
+        ctx.fillRect(bx + 28, wy, 5, 5);
+      }
+    });
+
+    // 24 樓室內暗部與地板
+    ctx.fillStyle = "rgba(12, 15, 25, 0.86)";
+    ctx.fillRect(0, 0, 382, 194);
+    drawGround(194, "#0d1019", GOLD_SOFT);
+
+    // 落地窗框與玻璃反光
+    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(382, 14);
+    ctx.lineTo(382, 194);
+    ctx.stroke();
+
+    if (!windowBroken) {
+      ctx.fillStyle = "rgba(231, 200, 115, 0.12)";
+      ctx.fillRect(383, 18, 10, 176);
+      ctx.strokeStyle = "rgba(231, 200, 115, 0.55)";
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(383, 18, 10, 176);
+    }
+
+    // 後排實習生剪影
+    [76, 112, 148].forEach((ix, idx) => {
+      drawActor(ix, 194, {
+        facing: 1,
+        scale: 0.72 + (idx % 2) * 0.04,
+        rimColor: "rgba(231, 200, 115, 0.45)",
+      });
+    });
+  }
+
+  function drawBackyardBg(t = 0) {
+    drawSkyGradient("#0b1224", "#1b2845");
+    drawStars(t, 16);
+    drawMoon(74, 44, 15);
+    drawGround(194, "#0d131a", GOLD_SOFT);
+
+    // 圍籬剪影
+    ctx.fillStyle = INK_SIL;
+    ctx.strokeStyle = GOLD_SOFT;
+    ctx.lineWidth = 1;
+    for (let x = 22; x < 230; x += 26) {
+      ctx.fillRect(x, 150, 14, 44);
+      ctx.strokeRect(x, 150, 14, 44);
+    }
+  }
+
+  function drawSkyBg(t = 0, altitude = 4900) {
+    drawSkyGradient(altitude > 4000 ? "#060914" : "#0e172c", "#1d2a4a");
+    drawStars(t, 20);
+    // 飄動雲層剪影
+    ctx.fillStyle = "rgba(231, 200, 115, 0.09)";
+    for (let i = 0; i < 4; i++) {
+      const cx = ((i * 155 - t * 34) % (W + 120) + (W + 120)) % (W + 120) - 60;
+      const cy = 48 + (i % 2) * 82;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+      ctx.arc(cx + 22, cy - 6, 18, 0, Math.PI * 2);
+      ctx.arc(cx + 42, cy + 2, 16, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawLawnChairWithBalloons(x, y, count = 45, t = 0) {
+    const showN = Math.min(count, 14);
+    for (let i = 0; i < showN; i++) {
+      const angle = ((i / showN) - 0.5) * 1.45;
+      const dist = 48 + (i % 3) * 14;
+      const bx = x + Math.sin(angle) * dist + Math.sin(t * 3 + i) * 2;
+      const by = y - 62 - Math.cos(angle) * dist * 0.65;
+
+      ctx.strokeStyle = GOLD_SOFT;
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(x, y - 34);
+      ctx.lineTo(bx, by);
+      ctx.stroke();
+
+      ctx.fillStyle = i % 3 === 0 ? "rgba(224, 82, 82, 0.38)" : "rgba(231, 200, 115, 0.2)";
+      ctx.strokeStyle = GOLD;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(bx, by, count >= 40 ? 10.5 : 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // 折疊椅剪影
+    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(x - 16, y - 42);
+    ctx.lineTo(x - 12, y - 16);
+    ctx.lineTo(x + 14, y - 16);
+    ctx.moveTo(x - 12, y - 16);
+    ctx.lineTo(x - 16, y);
+    ctx.moveTo(x + 12, y - 16);
+    ctx.lineTo(x + 16, y);
+    ctx.stroke();
+  }
+
+  function drawLemonHomeBg() {
+    drawSkyGradient("#110f18", "#1f1824");
+    drawGround(194, "#0d0b12", GOLD_SOFT);
+
+    // 檯燈光錐
+    const lamp = ctx.createRadialGradient(355, 115, 6, 355, 150, 95);
+    lamp.addColorStop(0, "rgba(231, 200, 115, 0.25)");
+    lamp.addColorStop(1, "rgba(231, 200, 115, 0)");
+    ctx.fillStyle = lamp;
+    ctx.fillRect(250, 50, 210, 150);
+
+    // 桌子、拍立得與檸檬
+    ctx.fillStyle = INK_SIL;
+    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = 1.4;
+    ctx.fillRect(295, 146, 130, 48);
+    ctx.strokeRect(295, 146, 130, 48);
+    ctx.fillRect(318, 122, 34, 24);
+    ctx.strokeRect(318, 122, 34, 24);
+
+    ctx.fillStyle = GOLD;
+    ctx.beginPath();
+    ctx.ellipse(384, 139, 11, 7.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawBankBg(t = 0) {
+    drawSkyGradient("#0b0e18", "#161c2e");
+    drawGround(194, "#0d1019", GOLD_SOFT);
+
+    // 櫃檯
+    ctx.fillStyle = INK_SIL;
+    ctx.strokeStyle = GOLD_SOFT;
+    ctx.lineWidth = 1.4;
+    ctx.fillRect(330, 126, 165, 68);
+    ctx.strokeRect(330, 126, 165, 68);
+    ctx.strokeRect(330, 72, 165, 54);
+
+    // 監視器與掃描紅光
+    ctx.fillStyle = INK_SIL;
+    ctx.strokeStyle = GOLD;
+    ctx.fillRect(356, 26, 36, 15);
+    ctx.strokeRect(356, 26, 36, 15);
+    if (Math.sin(t * 5) > 0) {
+      ctx.fillStyle = CRIMSON;
+      ctx.beginPath();
+      ctx.arc(386, 33.5, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const scan = ctx.createLinearGradient(360, 41, 250, 194);
+    scan.addColorStop(0, "rgba(224, 82, 82, 0.16)");
+    scan.addColorStop(1, "rgba(224, 82, 82, 0)");
+    ctx.fillStyle = scan;
+    ctx.beginPath();
+    ctx.moveTo(360, 41);
+    ctx.lineTo(220, 194);
+    ctx.lineTo(310, 194);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawDesertBg(cracked = false, fallDeg = 0, t = 0) {
+    drawSkyGradient("#18100c", "#2d1c12");
+    drawStars(t, 12);
+
+    // 烈日金環
+    ctx.strokeStyle = GOLD_SOFT;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(92, 54, 22, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = GOLD_GLOW;
+    ctx.beginPath();
+    ctx.arc(92, 54, 16, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 遠景沙丘
+    ctx.fillStyle = "#160f0b";
+    ctx.beginPath();
+    ctx.moveTo(0, 194);
+    ctx.quadraticCurveTo(150, 150, 320, 194);
+    ctx.lineTo(0, 194);
+    ctx.fill();
+
+    drawGround(194, "#120c09", GOLD_SOFT);
+
+    // 8 公尺巨人柱仙人掌（含直條稜線）
+    ctx.save();
+    ctx.translate(390, 194);
+    ctx.rotate((fallDeg * Math.PI) / 180);
+    ctx.fillStyle = INK_SIL;
+    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.roundRect(-15, -155, 30, 155, 13);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = GOLD_SOFT;
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(-6, -150); ctx.lineTo(-6, 0);
+    ctx.moveTo(0, -153); ctx.lineTo(0, 0);
+    ctx.moveTo(6, -150); ctx.lineTo(6, 0);
+    ctx.stroke();
+    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.roundRect(-46, -110, 31, 17, 8);
+    ctx.roundRect(-46, -138, 17, 45, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect(15, -95, 31, 17, 8);
+    ctx.roundRect(29, -130, 17, 51, 8);
+    ctx.fill();
+    ctx.stroke();
+    if (cracked) {
+      ctx.strokeStyle = CRIMSON;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-14, -40);
+      ctx.lineTo(4, -30);
+      ctx.lineTo(-8, -20);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawDrivewayBg(modeFlag = 0) {
+    drawSkyGradient("#090c16", "#151a2a");
+    drawGround(194, "#0d1018", GOLD_SOFT);
+
+    // 車庫牆面剪影
+    ctx.fillStyle = INK_SIL;
+    ctx.strokeStyle = GOLD_SOFT;
+    ctx.lineWidth = 1.2;
+    ctx.fillRect(24, 62, 105, 132);
+    ctx.strokeRect(24, 62, 105, 132);
+
+    const liftY = modeFlag === 1 ? -24 : 0;
+    drawSedan(230, 194, liftY, modeFlag === 1);
+  }
+
+  function drawPostOfficeBg(atHome = false, t = 0) {
+    drawSkyGradient("#090c16", "#161c2e");
+    drawStars(t, 14);
+    drawGround(194, "#0d1019", GOLD_SOFT);
+
+    if (!atHome) {
+      ctx.fillStyle = INK_SIL;
+      ctx.strokeStyle = GOLD;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(356, 110, 46, 84, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = GOLD_SOFT;
+      ctx.fillRect(364, 128, 30, 6);
+    } else {
+      ctx.fillStyle = INK_SIL;
+      ctx.strokeStyle = GOLD_SOFT;
+      ctx.fillRect(344, 126, 40, 28);
+      ctx.strokeRect(344, 126, 40, 28);
+      ctx.fillRect(360, 154, 8, 40);
+
+      ctx.fillStyle = "#1b1f2c";
+      ctx.strokeStyle = CRIMSON;
+      ctx.lineWidth = 1.6;
+      ctx.fillRect(256, 144, 28, 18);
+      ctx.strokeRect(256, 144, 28, 18);
+    }
+  }
+
+  function drawFrozenLakeBg(cracked = false, t = 0) {
+    drawSkyGradient("#070b17", "#141f38");
+    drawStars(t, 16);
+    drawMoon(96, 46, 16);
+
+    // 遠山與松林剪影
+    ctx.fillStyle = "#0d1426";
+    ctx.beginPath();
+    ctx.moveTo(0, 194);
+    ctx.lineTo(135, 108);
+    ctx.lineTo(275, 194);
+    ctx.lineTo(360, 142);
+    ctx.lineTo(480, 194);
+    ctx.closePath();
+    ctx.fill();
+
+    // 湖岸松樹剪影群
+    ctx.fillStyle = "#080d1a";
+    ctx.strokeStyle = GOLD_SOFT;
+    ctx.lineWidth = 0.8;
+    [34, 52, 74, 240, 260, 282, 304].forEach((tx, idx) => {
+      const th = 22 + (idx % 3) * 8;
+      ctx.beginPath();
+      ctx.moveTo(tx - 8, 194);
+      ctx.lineTo(tx, 194 - th);
+      ctx.lineTo(tx + 8, 194);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    // 冰湖水面反光
+    const iceG = ctx.createLinearGradient(0, 194, 0, H);
+    iceG.addColorStop(0, cracked ? "#1b3358" : "#152542");
+    iceG.addColorStop(1, "#090f1d");
+    ctx.fillStyle = iceG;
+    ctx.fillRect(0, 194, W, H - 194);
+    ctx.strokeStyle = GOLD_SOFT;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(0, 194);
+    ctx.lineTo(W, 194);
+    ctx.stroke();
+
+    // 冰裂紋
+    ctx.strokeStyle = cracked ? CRIMSON : "rgba(231, 200, 115, 0.22)";
+    ctx.beginPath();
+    ctx.moveTo(310, 194);
+    ctx.lineTo(355, 212);
+    ctx.lineTo(395, 204);
+    ctx.stroke();
+
+    drawSnowflakes(t, 22);
+    drawPickupTruck(372, 194, cracked ? 24 : 0);
+  }
+
+  // === Idle 與 Action 主渲染分派 ===
+  function render(now) {
+    const t = (now - startTime) / 1000;
+    ctx.clearRect(0, 0, W, H);
+
+    if (mode === "action" && actionKey) {
+      const elapsed = now - actionStart;
+      const p = clamp01(elapsed / actionDuration);
+      renderAction(actionKey, p, t);
+      if (p >= 1) {
+        finishAction();
+      }
+      return;
+    }
+
+    renderIdle(currentNodeId, t);
+  }
+
+  function renderIdle(nodeId, t) {
+    const hasFumes = currentTags.includes("滿身油味");
+    const bob = Math.sin(t * 2.8) * 1.2;
+
+    if (nodeId === "gs_1") {
+      drawGasStationBg(false, t);
+      drawActor(245, 194 + bob, { facing: 1, armR: -0.7, hasFumes, time: t });
+      drawCaption("凌晨兩點・自助加油島");
+    } else if (nodeId === "gs_2") {
+      drawGasStationBg(true, t);
+      drawActor(275, 194 + bob, { facing: 1, hasFumes, time: t });
+      drawCaption("系統對帳中・販賣機顯示故障");
+    } else if (nodeId === "gw_1") {
+      drawOfficeBg(false, t);
+      drawActor(245, 194 + bob, { facing: 1 });
+      drawCaption("24 樓景觀會議室・落地窗前");
+    } else if (nodeId === "gw_2") {
+      drawOfficeBg(false, t);
+      drawActor(345, 194 + bob, { facing: 1 });
+      drawCaption("玻璃完好無傷・後排實習生沒看清");
+    } else if (nodeId === "lc_1") {
+      drawBackyardBg(t);
+      drawLawnChairWithBalloons(320, 194, 10, t);
+      drawActor(320, 180 + bob, { facing: -1 });
+      drawCaption("自家後院・準備綁上氣象氣球");
+    } else if (nodeId === "lc_2") {
+      drawSkyBg(t, 4900);
+      const fy = 150 + Math.sin(t * 2.5) * 5;
+      drawLawnChairWithBalloons(270, fy, 45, t);
+      drawActor(270, fy - 12, { facing: 1, prop: "rifle" });
+      drawCaption("高度 4,900 公尺・氣溫 -10°C");
+    } else if (nodeId === "lc_3") {
+      drawSkyBg(t, 80);
+      drawGround(206, "#0d1019", GOLD_SOFT);
+      ctx.strokeStyle = CRIMSON;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 172); ctx.lineTo(W, 178);
+      ctx.moveTo(0, 186); ctx.lineTo(W, 192);
+      ctx.stroke();
+
+      const fy = 122 + Math.sin(t * 4) * 4;
+      drawLawnChairWithBalloons(270, fy, 12, t);
+      drawActor(270, fy - 12, { facing: 1 });
+      drawCaption("高度 80 公尺・下方高壓電線網");
+    } else if (nodeId === "lb_1") {
+      drawLemonHomeBg();
+      drawActor(230, 194 + bob, { facing: 1, armR: -1.1 });
+      drawCaption("拍立得試拍結果：一片空白");
+    } else if (nodeId === "lb_2") {
+      drawBankBg(t);
+      drawActor(225, 194 + bob, { facing: 1 });
+      drawCaption("銀行大廳・頭頂 4 台監視器");
+    } else if (nodeId === "dc_1") {
+      drawDesertBg(false, 0, t);
+      drawActor(210, 194 + bob, { facing: 1, armR: -0.9, prop: "rifle" });
+      drawCaption("亞利桑那沙漠・8 公尺巨人柱");
+    } else if (nodeId === "dc_2") {
+      drawDesertBg(true, 0, t);
+      drawActor(210, 194 + bob, { facing: 1, armR: -0.9, prop: "rifle" });
+      drawCaption("主幹出現 30 公分裂縫");
+    } else if (nodeId === "cb_1") {
+      drawDrivewayBg(0);
+      drawActor(175, 194 + bob, { facing: 1 });
+      drawCaption("自宅車道・車重 1,450 公斤");
+    } else if (nodeId === "cb_2") {
+      drawDrivewayBg(1);
+      ctx.fillStyle = INK_SIL;
+      ctx.strokeStyle = GOLD;
+      ctx.lineWidth = 1.4;
+      ctx.fillRect(268, 182, 42, 11);
+      ctx.strokeRect(268, 182, 42, 11);
+      ctx.beginPath();
+      ctx.arc(318, 187, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      drawCaption("車底傳來空心磚微弱咯吱聲");
+    } else if (nodeId === "pd_1") {
+      drawPostOfficeBg(false, t);
+      drawActor(230, 194 + bob, { facing: 1, armR: -0.9 });
+      drawCaption("郵局門口・櫃檯排隊 6 人");
+    } else if (nodeId === "pd_2") {
+      drawPostOfficeBg(true, t);
+      drawActor(225, 194 + bob, { facing: 1, armR: -0.8 });
+      drawCaption("4 天後信箱・郵資不足退件");
+    } else if (nodeId === "fl_1") {
+      drawFrozenLakeBg(false, t);
+      drawActor(205, 194 + bob, { facing: 1 });
+      drawRetriever(275, 194, 1, t, false, false);
+      drawCaption("結冰湖面 -8°C・黃金獵犬在旁等候");
+    } else if (nodeId === "fl_2") {
+      drawFrozenLakeBg(false, t);
+      drawActor(195, 194 + bob, { facing: 1, armR: -1.3 });
+      drawRetriever(305 + Math.sin(t * 14) * 5, 194, -1, t, true, true);
+      drawCaption("黃金獵犬叼著冒煙炸藥全速奔回！", CRIMSON);
+    }
+
+    drawArchivalFrame(0);
+  }
+
+  function renderAction(key, p, t) {
+    const hasFumes = currentTags.includes("滿身油味");
+    let shakeX = 0;
+    let shakeY = 0;
+    let flashAlpha = 0;
+
+    // 撞擊或爆炸高潮段鏡頭震動
+    const impactKeys = new Set([
+      "gs_lighter",
+      "gs_smoke_boom",
+      "gs_vending_tilt",
+      "gw_ram_fall",
+      "dc_second_shot",
+      "cb_pull_wrench",
+      "pd_open_boom",
+      "fl_dog_truck",
+    ]);
+    if (impactKeys.has(key) && p > 0.48 && p < 0.85) {
+      const mag = (1 - (p - 0.48) / 0.37) * 5;
+      shakeX = (Math.random() - 0.5) * mag * 2;
+      shakeY = (Math.random() - 0.5) * mag * 2;
+      if (p < 0.58) flashAlpha = 0.22;
+    }
+
+    ctx.save();
+    ctx.translate(shakeX, shakeY);
+
+    switch (key) {
+      case "gs_lighter": {
+        drawGasStationBg(false, t);
+        const cx = lerp(245, 270, clamp01(p * 2.2));
+        drawActor(cx, 194, {
+          facing: 1,
+          lean: lerp(0, 0.25, clamp01(p * 2)),
+          armR: -1.2,
+          prop: p < 0.55 ? "lighter" : null,
+          time: t,
+        });
+        if (p < 0.55) {
+          drawCaption("掏出打火機照亮油箱口…");
+        } else {
+          drawExplosion(294, 150, lerp(18, 66, (p - 0.55) / 0.45), t);
+          drawImpactWord(294, 68, "FLASH IGNITION", CRIMSON);
+          drawCaption("油氣瞬間閃燃！", CRIMSON);
+        }
+        break;
+      }
+
+      case "gs_shake_nozzle": {
+        drawGasStationBg(false, t);
+        const shake = Math.sin(p * Math.PI * 10) * 6;
+        drawActor(245, 194, {
+          facing: 1,
+          armR: -1.1 + shake * 0.08,
+          armL: -0.9 - shake * 0.08,
+          hasFumes: p > 0.45,
+          time: t,
+        });
+        if (p > 0.25) {
+          ctx.fillStyle = GOLD;
+          for (let i = 0; i < 6; i++) {
+            const dx = 255 + Math.cos(i + p * 6) * 22;
+            const dy = 148 + Math.sin(i * 2 + p * 8) * 18;
+            ctx.beginPath();
+            ctx.arc(dx, dy, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        drawCaption(p > 0.5 ? "汽油濺上袖口…獲得狀態 [滿身油味]" : "用力甩動卡住的油槍");
+        break;
+      }
+
+      case "gs_call_clerk": {
+        drawGasStationBg(false, t);
+        const cx = lerp(245, 420, clamp01(p * 1.4));
+        drawActor(cx, 194, { facing: 1, legStride: Math.sin(p * Math.PI * 8) * 0.5, time: t });
+        drawCaption("放棄加滿，直接離開加油島", SAFE_GREEN);
+        break;
+      }
+
+      case "gs_smoke_boom": {
+        drawGasStationBg(true, t);
+        drawActor(275, 194, { facing: 1, armR: -1.2, hasFumes: true, prop: "lighter", time: t });
+        if (p < 0.45) {
+          drawCaption("點燃香菸…");
+        } else {
+          drawExplosion(275, 152, lerp(20, 70, (p - 0.45) / 0.55), t);
+          drawImpactWord(275, 66, "FLASHOVER", CRIMSON);
+          drawCaption("衣物殘留油氣瞬間引爆！", CRIMSON);
+        }
+        break;
+      }
+
+      case "gs_smoke_kick": {
+        drawGasStationBg(true, t);
+        const clerkX = lerp(120, 225, clamp01(p * 1.6));
+        drawActor(clerkX, 194, { facing: 1, armR: -1.4, rimColor: SAFE_GREEN });
+        const playerX = p > 0.5 ? lerp(275, 345, (p - 0.5) * 2) : 275;
+        drawActor(playerX, 194, { facing: -1 });
+        drawCaption("店員衝出來制止並趕人出去", SAFE_GREEN);
+        break;
+      }
+
+      case "gs_vending_tilt": {
+        drawGasStationBg(true, t);
+        // 蓋掉預設位置的販賣機以顯示傾斜
+        ctx.fillStyle = "#0e1220";
+        ctx.fillRect(340, 70, 120, 124);
+        const tilt = p < 0.5 ? Math.sin(p * Math.PI * 6) * 7 : lerp(-8, -86, (p - 0.5) / 0.5);
+        drawVendingMachine(396, 82, tilt, t);
+        const cx = p < 0.55 ? 320 : lerp(320, 340, (p - 0.55) / 0.45);
+        drawActor(cx, 194, {
+          facing: 1,
+          lean: p > 0.6 ? -0.35 : -0.15,
+          armR: -1.2,
+          hasFumes,
+          time: t,
+        });
+        drawCaption(p > 0.55 ? "360 公斤機身越過重心傾倒！" : "用力搖晃自動販賣機…", p > 0.55 ? CRIMSON : GOLD);
+        break;
+      }
+
+      case "gs_refund_form": {
+        drawGasStationBg(true, t);
+        const cx = lerp(275, 150, clamp01(p * 1.5));
+        drawActor(cx, 194, { facing: -1, legStride: Math.sin(p * Math.PI * 6) * 0.4, hasFumes, time: t });
+        drawCaption("認賠 US$1.50，改喝飲水機溫水", SAFE_GREEN);
+        break;
+      }
+
+      case "gw_read_spec": {
+        drawOfficeBg(false, t);
+        drawActor(335, 194, { facing: 1, armR: -1.1, prop: "clipboard" });
+        drawCaption("拿起訂書機輕敲玻璃兩下", SAFE_GREEN);
+        break;
+      }
+
+      case "gw_ram_bounce": {
+        drawOfficeBg(false, t);
+        let cx = 245;
+        let lean = 0;
+        if (p < 0.45) {
+          cx = lerp(210, 362, p / 0.45);
+          lean = 0.25;
+        } else {
+          cx = lerp(362, 325, (p - 0.45) / 0.55);
+          lean = lerp(0.25, 0, (p - 0.45) / 0.55);
+        }
+        drawActor(cx, 194, { facing: 1, lean, legStride: p < 0.45 ? Math.sin(p * 26) * 0.6 : 0 });
+        if (p >= 0.42) drawImpactWord(340, 82, "BOUNCE!", GOLD);
+        drawCaption(p >= 0.42 ? "玻璃紋絲不動把人彈了回來" : "助跑衝向 24 樓落地窗…");
+        break;
+      }
+
+      case "gw_walk_away": {
+        drawOfficeBg(false, t);
+        const cx = lerp(345, 220, p);
+        drawActor(cx, 194, { facing: -1, legStride: Math.sin(p * Math.PI * 8) * 0.5 });
+        drawCaption("改叫實習生自己推推看", SAFE_GREEN);
+        break;
+      }
+
+      case "gw_ram_fall": {
+        const broken = p > 0.45;
+        drawOfficeBg(broken, t);
+        let cx = 280;
+        let cy = 194;
+        let lean = 0.25;
+        if (p < 0.45) {
+          cx = lerp(240, 372, p / 0.45);
+        } else {
+          const fp = (p - 0.45) / 0.55;
+          cx = lerp(372, 475, fp);
+          cy = lerp(194, 290, fp * fp);
+          lean = lerp(0.3, 1.4, fp);
+          ctx.save();
+          ctx.translate(lerp(386, 490, fp), lerp(105, 220, fp * fp));
+          ctx.rotate(fp * 0.9);
+          ctx.strokeStyle = GOLD;
+          ctx.lineWidth = 3;
+          ctx.strokeRect(-7, -80, 14, 160);
+          ctx.restore();
+        }
+        drawActor(cx, cy, { facing: 1, lean });
+        if (broken) {
+          drawImpactWord(420, 68, "FRAME OUT!", CRIMSON);
+          drawCaption("玻璃沒破，但整片窗框連人脫落！", CRIMSON);
+        } else {
+          drawCaption("再次助跑示範衝撞…");
+        }
+        break;
+      }
+
+      case "lc_10_balloons": {
+        drawBackyardBg(t);
+        const lift = Math.sin(p * Math.PI) * 7;
+        drawLawnChairWithBalloons(320, 194 - lift, 10, t);
+        drawActor(320, 180 - lift, { facing: -1 });
+        drawCaption("只離地 5 公分，改在後院喝啤酒", SAFE_GREEN);
+        break;
+      }
+
+      case "lc_45_balloons": {
+        drawBackyardBg(t);
+        const lift = p > 0.45 ? lerp(0, 155, (p - 0.45) / 0.55) : 0;
+        drawLawnChairWithBalloons(320, 194 - lift, 45, t);
+        drawActor(320, 180 - lift, { facing: 1, prop: "rifle" });
+        if (p > 0.42) {
+          drawImpactWord(320, 56, "SNAP!", CRIMSON);
+          drawCaption("安全繩斷裂！高速直衝平流層！", CRIMSON);
+        } else {
+          drawCaption("綁齊 45 顆氣象氣球…");
+        }
+        break;
+      }
+
+      case "lc_jato_car": {
+        drawBackyardBg(t);
+        const carX = lerp(40, 520, p * p);
+        drawSedan(carX, 194, 0, false);
+        ctx.fillStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.moveTo(carX + 10, 142);
+        ctx.lineTo(carX - 55 - Math.random() * 25, 148);
+        ctx.lineTo(carX + 10, 154);
+        ctx.fill();
+        drawCaption("都市傳說：車頂綁上軍用火箭推進器！", "#a78bfa");
+        break;
+      }
+
+      case "lc_shoot_balloons": {
+        drawSkyBg(t, 3200);
+        const fy = lerp(110, 175, p);
+        drawLawnChairWithBalloons(270, fy, Math.round(lerp(45, 14, p)), t);
+        drawActor(270, fy - 12, { facing: 1, armR: -2.2, prop: "rifle" });
+        drawCaption("射破頭頂幾顆氣球開始緩慢下降");
+        break;
+      }
+
+      case "lc_hold_balloons": {
+        drawSkyBg(t, 6000);
+        const fy = lerp(155, 65, p);
+        drawLawnChairWithBalloons(270, fy, 45, t);
+        drawActor(270, fy - 12, { facing: 1 });
+        drawCaption("捨不得射破 US$400 氣球，持續飄入缺氧高空", CRIMSON);
+        break;
+      }
+
+      case "lc_power_lines": {
+        drawSkyBg(t, 60);
+        drawGround(206, "#0d1019", GOLD_SOFT);
+        ctx.strokeStyle = CRIMSON;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 172); ctx.lineTo(W, 178);
+        ctx.moveTo(0, 186); ctx.lineTo(W, 192);
+        ctx.stroke();
+
+        const fy = lerp(110, 174, clamp01(p * 1.4));
+        drawLawnChairWithBalloons(270, fy, 12, t);
+        drawActor(270, fy - 12, { facing: 1 });
+        drawCaption(p > 0.65 ? "纏上高壓電線奇蹟生還！" : "失速墜向電線網…", GOLD);
+        break;
+      }
+
+      case "lb_rub_lemon": {
+        drawLemonHomeBg();
+        drawActor(230, 194, { facing: 1, armR: -1.6 + Math.sin(p * 18) * 0.3 });
+        drawCaption("塗滿檸檬汁，準備出發前往銀行");
+        break;
+      }
+
+      case "lb_cancel": {
+        drawLemonHomeBg();
+        drawActor(230, 194, { facing: 1, armR: -1.1 });
+        drawCaption("洗掉重拍這才發現鏡頭拿反了", SAFE_GREEN);
+        break;
+      }
+
+      case "lb_rob_smile": {
+        drawBankBg(t);
+        drawActor(255, 194, { facing: 1, armR: -0.9 });
+        drawCaption("抬頭對著 4 台監視器露齒微笑…", GOLD);
+        break;
+      }
+
+      case "lb_extra_lemon": {
+        drawBankBg(t);
+        drawActor(225, 194, { facing: 1, armR: -1.9, armL: -1.9 });
+        drawCaption(p > 0.4 ? "檸檬酸流進眼睛痛到蹲地！" : "門口再補擠一次檸檬汁…", CRIMSON);
+        break;
+      }
+
+      case "dc_shoot_cans": {
+        drawDesertBg(false, 0, t);
+        drawActor(170, 194, { facing: -1, armR: -1.2, prop: "rifle" });
+        drawCaption("退到 30 公尺外射擊廢棄金屬路牌", SAFE_GREEN);
+        break;
+      }
+
+      case "dc_first_shot": {
+        drawDesertBg(p > 0.45, 0, t);
+        drawActor(210, 194, { facing: 1, armR: -1.4, prop: "rifle" });
+        if (p > 0.32 && p < 0.58) drawExplosion(285, 148, 20, t);
+        drawCaption(p > 0.45 ? "主幹轟出 30 公分裂縫！" : "對準 1.5 公尺外仙人掌開槍…");
+        break;
+      }
+
+      case "dc_walk_back": {
+        drawDesertBg(true, 0, t);
+        const cx = lerp(210, 95, p);
+        drawActor(cx, 194, { facing: -1, legStride: Math.sin(p * Math.PI * 8) * 0.5 });
+        drawCaption("覺得無聊，轉往空地試射", SAFE_GREEN);
+        break;
+      }
+
+      case "dc_second_shot": {
+        const fallDeg = p > 0.38 ? lerp(0, -84, (p - 0.38) / 0.62) : 0;
+        drawDesertBg(true, fallDeg, t);
+        drawActor(210, 194, { facing: 1, armR: -1.4, prop: "rifle" });
+        if (p > 0.18 && p < 0.42) drawExplosion(285, 148, 22, t);
+        if (p > 0.45) drawImpactWord(280, 68, "TIMBER!", CRIMSON);
+        drawCaption(p > 0.45 ? "220 公斤巨人柱轟然倒下！" : "近距離補上第二槍…", p > 0.45 ? CRIMSON : GOLD);
+        break;
+      }
+
+      case "cb_pay_shop": {
+        drawDrivewayBg(0);
+        drawActor(150, 194, { facing: -1 });
+        drawCaption("拿鐵絲隨便綁回底盤撐一個月", SAFE_GREEN);
+        break;
+      }
+
+      case "cb_buy_stands": {
+        drawDrivewayBg(0);
+        drawActor(175, 194, { facing: 1, armR: -1.0 });
+        drawCaption("去五金行買一對 US$65 鋼製頂車架", SAFE_GREEN);
+        break;
+      }
+
+      case "cb_use_bricks": {
+        drawDrivewayBg(p > 0.45 ? 1 : 0);
+        drawActor(175, 194, { facing: 1, armR: -1.2 });
+        drawCaption("用牆角 4 塊免費空心磚撐高車身");
+        break;
+      }
+
+      case "cb_crawl_out": {
+        drawDrivewayBg(1);
+        const cx = lerp(290, 130, p);
+        drawActor(cx, 194, { facing: -1, legStride: Math.sin(p * Math.PI * 8) * 0.5 });
+        drawCaption("聽到空心磚裂聲立刻爬出車底！", SAFE_GREEN);
+        break;
+      }
+
+      case "cb_pull_wrench": {
+        const collapsed = p > 0.52;
+        drawDrivewayBg(collapsed ? 0 : 1);
+        if (!collapsed) {
+          ctx.fillStyle = INK_SIL;
+          ctx.strokeStyle = GOLD;
+          ctx.fillRect(268 + Math.sin(p * 30) * 3, 182, 42, 11);
+          ctx.strokeRect(268 + Math.sin(p * 30) * 3, 182, 42, 11);
+        } else {
+          drawExplosion(260, 188, 18, t);
+          drawExplosion(395, 188, 18, t);
+          drawImpactWord(330, 68, "CRUSHED!", CRIMSON);
+        }
+        drawCaption(collapsed ? "空心磚受側向剪力同時粉碎！" : "抓住扳手全身猛力一拉…", collapsed ? CRIMSON : GOLD);
+        break;
+      }
+
+      case "pd_queue": {
+        drawPostOfficeBg(false, t);
+        drawActor(175, 194, { facing: -1, legStride: Math.sin(p * Math.PI * 6) * 0.4 });
+        drawCaption("拆開拔掉一顆電池減重再寄", SAFE_GREEN);
+        break;
+      }
+
+      case "pd_underpay": {
+        drawPostOfficeBg(false, t);
+        const cx = lerp(230, 325, clamp01(p * 1.4));
+        drawActor(cx, 194, { facing: 1, armR: -1.1 });
+        drawCaption("隨便貼一張舊郵票直接丟進郵筒");
+        break;
+      }
+
+      case "pd_notice": {
+        drawPostOfficeBg(true, t);
+        const cx = lerp(225, 150, clamp01(p * 1.5));
+        drawActor(cx, 194, { facing: -1 });
+        drawCaption("懶得現在拆，先塞進鞋櫃角落", SAFE_GREEN);
+        break;
+      }
+
+      case "pd_open_boom": {
+        drawPostOfficeBg(true, t);
+        drawActor(225, 194, { facing: 1, armR: -0.9 });
+        if (p < 0.45) {
+          drawCaption("剛睡醒沒多想，直接撕開退回的信…");
+        } else {
+          drawExplosion(245, 148, lerp(20, 68, (p - 0.45) / 0.55), t);
+          drawImpactWord(245, 66, "RETURNED!", CRIMSON);
+          drawCaption("親手拆開自己寄出的炸彈！", CRIMSON);
+        }
+        break;
+      }
+
+      case "fl_drill": {
+        drawFrozenLakeBg(false, t);
+        drawActor(205, 194, { facing: 1, armR: -0.5 });
+        drawRetriever(275, 194, 1, t, false, false);
+        drawCaption("搬椅子曬太陽等旁邊釣客收工", SAFE_GREEN);
+        break;
+      }
+
+      case "fl_throw": {
+        drawFrozenLakeBg(false, t);
+        drawActor(205, 194, { facing: 1, armR: -1.5 });
+        const dogX = lerp(275, 435, p);
+        drawRetriever(dogX, 194, 1, t, true, false);
+        drawCaption(p > 0.5 ? "糟糕！忠誠的狗狗全速衝去撿了！" : "點燃炸藥朝遠處冰面丟出…");
+        break;
+      }
+
+      case "fl_distract": {
+        drawFrozenLakeBg(false, t);
+        const cx = lerp(195, 75, p);
+        drawActor(cx, 194, { facing: -1, legStride: Math.sin(p * 14) * 0.5 });
+        drawRetriever(lerp(300, 480, p), 194, 1, t, true, false);
+        drawCaption("甩出另一根樹枝成功轉移注意力！", SAFE_GREEN);
+        break;
+      }
+
+      case "fl_dog_truck": {
+        const boom = p > 0.55;
+        drawFrozenLakeBg(boom, t);
+        drawActor(195, 194, { facing: 1 });
+        if (!boom) {
+          drawRetriever(lerp(305, 415, p / 0.55), 194, 1, t, true, true);
+          drawCaption("對狗狗大喊「放下！」，牠嚇到鑽進車底！", CRIMSON);
+        } else {
+          drawExplosion(425, 185, lerp(22, 66, (p - 0.55) / 0.45), t);
+          drawImpactWord(425, 68, "SUNK!", "#a78bfa");
+          drawCaption("冰層炸裂！全新卡車直接沉進湖底！", "#a78bfa");
+        }
+        break;
+      }
+    }
+
+    ctx.restore();
+    drawArchivalFrame(flashAlpha);
+  }
+
+  return {
+    init,
+    setIdle,
+    playAction,
+    skipAction,
+    stop,
+    ACTION_DURATIONS,
+  };
+})();
