@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build" / "portfolio"
 GAMES = OUT / "games"
 
-SKIP_NAMES = {"stamp-styles-preview.html", "build_single.py", "STORIES.md", "README.md"}
+SKIP_NAMES = {"stamp-styles-preview.html", "build_single.py", "STORIES.md", "README.md", "style-gallery.html", "styles", "card-*.jpg"}
 
 
 def copy_clean(src: Path, dst: Path) -> None:
@@ -35,13 +35,14 @@ def main() -> None:
 
     copy_clean(ROOT / "prototypes" / "31-monster-claims-cards", GAMES / "monster-claims")
     copy_clean(ROOT / "prototypes" / "83-pinball-mint", GAMES / "showa-parlor")
+    copy_clean(ROOT / "prototypes" / "87-darwin-almanac", GAMES / "darwin-codex")
     # 方塊露營：站內遊玩頁（內嵌獨立部署的最新版，同網域、進度共用，2026-12-01）
     copy_clean(ROOT / "prototypes" / "block-camp-play", GAMES / "block-camp")
     if (ROOT / "prototypes" / "shared").exists():
         copy_clean(ROOT / "prototypes" / "shared", GAMES / "shared")
 
     # 修正各遊戲內的「返回大廳」連結指回作品集首頁
-    for gdir in ("monster-claims", "showa-parlor"):
+    for gdir in ("monster-claims", "showa-parlor", "darwin-codex"):
         ghtml = GAMES / gdir / "index.html"
         if ghtml.exists():
             txt = ghtml.read_text(encoding="utf-8").replace('href="../index.html"', 'href="../../index.html"')
@@ -58,6 +59,7 @@ def main() -> None:
     replacements = {
         "./prototypes/31-monster-claims-cards/": "./games/monster-claims/",
         "./prototypes/83-pinball-mint/": "./games/showa-parlor/",
+        "./prototypes/87-darwin-almanac/": "./games/darwin-codex/",
         "./prototypes/block-camp-play/": "./games/block-camp/",
         "python -m http.server 8080": "https://itch.io / Netlify / Vercel",
     }

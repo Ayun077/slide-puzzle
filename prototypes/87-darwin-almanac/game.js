@@ -1,0 +1,966 @@
+/**
+ * 達爾文檔案館：人類決策實錄 - 抽塔羅開局 × 3×4 大阿爾克那牌冊
+ */
+
+const STORAGE_KEY = "darwin_almanac_v1_unlocked";
+const PAGE_SIZE = 12; // 3×4 單頁不滾動牌冊
+
+const state = {
+  unlocked: new Set(),
+  currentCaseId: null,
+  currentNodeId: null,
+  tags: [],
+  history: [], // [{ nodeId, tags: [...] }]
+  filter: "all",
+  modalCaseId: null, // 若設定，圖鑑彈窗僅顯示該張大牌的結局與預言
+  almanacSuit: "major",
+  page: 0,
+  drawnCaseIds: [],
+  selectedDrawCaseId: null,
+  isAnimating: false,
+};
+
+const dom = {
+  topBar: document.getElementById("topBar"),
+  brandTitleBtn: document.getElementById("brandTitleBtn"),
+  introView: document.getElementById("introView"),
+  enterArchiveBtn: document.getElementById("enterArchiveBtn"),
+  introHint: document.getElementById("introHint"),
+  codexTransition: document.getElementById("codexTransition"),
+
+  homeView: document.getElementById("homeView"),
+  almanacView: document.getElementById("almanacView"),
+  playView: document.getElementById("playView"),
+  endingView: document.getElementById("endingView"),
+
+  homeUprightCount: document.getElementById("homeUprightCount"),
+  homeReversedCount: document.getElementById("homeReversedCount"),
+  reshuffleBtn: document.getElementById("reshuffleBtn"),
+  drawPrompt: document.getElementById("drawPrompt"),
+  drawFan: document.getElementById("drawFan"),
+  prophecyPlaceholder: document.getElementById("prophecyPlaceholder"),
+  prophecyContent: document.getElementById("prophecyContent"),
+  prophecyArcana: document.getElementById("prophecyArcana"),
+  prophecyMeta: document.getElementById("prophecyMeta"),
+  prophecyText: document.getElementById("prophecyText"),
+  prophecyBadges: document.getElementById("prophecyBadges"),
+  enterDrawnCaseBtn: document.getElementById("enterDrawnCaseBtn"),
+
+  backToDrawBtn: document.getElementById("backToDrawBtn"),
+  bookProgressText: document.getElementById("bookProgressText"),
+  suitTabs: document.getElementById("suitTabs"),
+  caseList: document.getElementById("caseList"),
+  prevPageBtn: document.getElementById("prevPageBtn"),
+  nextPageBtn: document.getElementById("nextPageBtn"),
+  pageIndicator: document.getElementById("pageIndicator"),
+
+  almanacCountBadge: document.getElementById("almanacCountBadge"),
+  filterAllBtn: document.getElementById("filterAllBtn"),
+  openAlmanacBtn: document.getElementById("openAlmanacBtn"),
+  closeAlmanacBtn: document.getElementById("closeAlmanacBtn"),
+  almanacModal: document.getElementById("almanacModal"),
+  almanacTitle: document.getElementById("almanacTitle"),
+  almanacList: document.getElementById("almanacList"),
+  almanacProgressText: document.getElementById("almanacProgressText"),
+  filterTabs: document.getElementById("filterTabs"),
+  resetProgressBtn: document.getElementById("resetProgressBtn"),
+  muteBtn: document.getElementById("muteBtn"),
+
+  playCaseBadge: document.getElementById("playCaseBadge"),
+  playCaseTitle: document.getElementById("playCaseTitle"),
+  playStepPill: document.getElementById("playStepPill"),
+  tagsItems: document.getElementById("tagsItems"),
+  factsGrid: document.getElementById("factsGrid"),
+  stageFrame: document.getElementById("stageFrame"),
+  sceneCanvas: document.getElementById("sceneCanvas"),
+  stageStatus: document.getElementById("stageStatus"),
+  nodeTitle: document.getElementById("nodeTitle"),
+  nodeDesc: document.getElementById("nodeDesc"),
+  choiceList: document.getElementById("choiceList"),
+  undoBtn: document.getElementById("undoBtn"),
+  restartCaseBtn: document.getElementById("restartCaseBtn"),
+  backHomeBtn: document.getElementById("backHomeBtn"),
+
+  endingIdLabel: document.getElementById("endingIdLabel"),
+  newUnlockPill: document.getElementById("newUnlockPill"),
+  endingMiniTarot: document.getElementById("endingMiniTarot"),
+  endingArcanaName: document.getElementById("endingArcanaName"),
+  orientationPill: document.getElementById("orientationPill"),
+  endingStamp: document.getElementById("endingStamp"),
+  endingTitle: document.getElementById("endingTitle"),
+  syncBanner: document.getElementById("syncBanner"),
+  syncLabel: document.getElementById("syncLabel"),
+  syncNote: document.getElementById("syncNote"),
+  endingOutcome: document.getElementById("endingOutcome"),
+  historyYear: document.getElementById("historyYear"),
+  historyMetaRow: document.getElementById("historyMetaRow"),
+  historyFact: document.getElementById("historyFact"),
+  historyScience: document.getElementById("historyScience"),
+  endingUndoBtn: document.getElementById("endingUndoBtn"),
+  endingRestartBtn: document.getElementById("endingRestartBtn"),
+  endingAlmanacBtn: document.getElementById("endingAlmanacBtn"),
+  endingHomeBtn: document.getElementById("endingHomeBtn"),
+};
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const arr = JSON.parse(raw);
+    if (Array.isArray(arr)) {
+      arr.forEach((id) => {
+        if (ENDINGS[id]) state.unlocked.add(id);
+      });
+    }
+  } catch {
+    // 忽略讀取失敗
+  }
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.unlocked]));
+  } catch {
+    // 忽略寫入失敗
+  }
+}
+
+function getCaseById(caseId) {
+  return CASES.find((c) => c.id === caseId) || null;
+}
+
+function getCaseOrientations(caseObj) {
+  let hasUpright = false;
+  let hasReversed = false;
+  caseObj.endingIds.forEach((id) => {
+    if (!state.unlocked.has(id)) return;
+    const e = ENDINGS[id];
+    if (!e) return;
+    if (e.category === "safe") hasUpright = true;
+    else hasReversed = true;
+  });
+  return { hasUpright, hasReversed };
+}
+
+function getArcanaStats() {
+  let unlockedArcana = 0;
+  let uprightCount = 0;
+  let reversedCount = 0;
+  CASES.forEach((c) => {
+    const unlockedAny = c.endingIds.some((id) => state.unlocked.has(id));
+    if (unlockedAny) unlockedArcana += 1;
+    const { hasUpright, hasReversed } = getCaseOrientations(c);
+    if (hasUpright) uprightCount += 1;
+    if (hasReversed) reversedCount += 1;
+  });
+  return { unlockedArcana, uprightCount, reversedCount };
+}
+
+function getSuitCards(suitKey) {
+  if (typeof TAROT_DECK !== "undefined") {
+    return TAROT_DECK.filter((c) => c.suit === suitKey);
+  }
+  return MAJOR_ARCANA;
+}
+
+function updateTopBadge() {
+  const { unlockedArcana, uprightCount, reversedCount } = getArcanaStats();
+  const totalDeck = typeof TAROT_DECK !== "undefined" ? TAROT_DECK.length : MAJOR_ARCANA.length;
+  dom.almanacCountBadge.textContent = `${unlockedArcana}/${totalDeck}`;
+
+  if (dom.homeUprightCount) dom.homeUprightCount.textContent = `${uprightCount}/${CASES.length}`;
+  if (dom.homeReversedCount) dom.homeReversedCount.textContent = `${reversedCount}/${CASES.length}`;
+  if (dom.bookProgressText) dom.bookProgressText.textContent = `${unlockedArcana} / ${totalDeck}`;
+  if (dom.filterAllBtn) dom.filterAllBtn.textContent = `全部 (${Object.keys(ENDINGS).length})`;
+}
+
+function switchView(viewName) {
+  if (dom.introView) dom.introView.classList.toggle("hidden", viewName !== "intro");
+  if (dom.topBar) dom.topBar.classList.toggle("hidden", viewName === "intro");
+  dom.homeView.classList.toggle("hidden", viewName !== "home");
+  dom.almanacView.classList.toggle("hidden", viewName !== "almanac");
+  dom.playView.classList.toggle("hidden", viewName !== "play");
+  dom.endingView.classList.toggle("hidden", viewName !== "ending");
+  if (viewName !== "play" && typeof SceneStage !== "undefined") {
+    SceneStage.stop();
+  }
+  if (typeof SoundFX !== "undefined" && SoundFX.setBGMScene) {
+    const bgmScene = viewName === "play" ? "play" : viewName === "ending" ? "ending" : "home";
+    SoundFX.setBGMScene(bgmScene);
+  }
+}
+
+function renderIntro() {
+  updateTopBadge();
+  const { unlockedArcana } = getArcanaStats();
+  if (dom.introHint) {
+    const iconHtml = typeof TarotArt !== "undefined" ? TarotArt.icon("soundOn") : "";
+    dom.introHint.innerHTML =
+      unlockedArcana > 0
+        ? `${iconHtml} 已收錄 ${unlockedArcana}/${MAJOR_ARCANA.length} 張大牌 · 建議開啟音效`
+        : `${iconHtml} 開啟音效體驗更佳`;
+  }
+  switchView("intro");
+}
+
+// === 1. 主頁：抽塔羅開局 ===
+function pickThreeCases() {
+  // 優先抽取尚未同時集齊正位與逆位的案件
+  const incomplete = CASES.filter((c) => {
+    const { hasUpright, hasReversed } = getCaseOrientations(c);
+    return !(hasUpright && hasReversed);
+  });
+  const pool = incomplete.length >= 3 ? [...incomplete] : [...CASES];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  state.drawnCaseIds = pool.slice(0, 3).map((c) => c.id);
+  state.selectedDrawCaseId = null;
+}
+
+function renderHome(reshuffle = false) {
+  updateTopBadge();
+  if (reshuffle || state.drawnCaseIds.length !== 3) {
+    pickThreeCases();
+  }
+
+  dom.drawFan.innerHTML = "";
+  dom.prophecyPlaceholder.classList.remove("hidden");
+  dom.prophecyContent.classList.add("hidden");
+  dom.drawPrompt.textContent = "憑直覺抽取一張命運牌";
+
+  state.drawnCaseIds.forEach((caseId) => {
+    const c = getCaseById(caseId);
+    if (!c) return;
+    const roman = c.tarot ? c.tarot.roman : "?";
+    const isSelected = state.selectedDrawCaseId === c.id;
+    const isDimmed = state.selectedDrawCaseId && !isSelected;
+
+    const card = document.createElement("article");
+    card.className = `tarot-card draw-card ${isSelected ? "is-flipped is-selected" : ""} ${isDimmed ? "is-dimmed" : ""}`;
+    card.innerHTML = `
+      <div class="tarot-card-3d">
+        <div class="tarot-face tarot-back">
+          <div class="tarot-inner">
+            <div class="tarot-top">
+              <span class="tarot-roman">${roman}</span>
+              <span class="tarot-status-dot"></span>
+            </div>
+            <div class="tarot-art-box">
+              ${typeof TarotArt !== "undefined" ? TarotArt.getCardBackSVG(roman) : ""}
+            </div>
+            <div class="tarot-nameplate">
+              <div class="tarot-year">${c.year}</div>
+              <div class="tarot-location">${c.location}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tarot-face tarot-front">
+          <div class="tarot-inner">
+            <div class="tarot-top">
+              <span class="tarot-roman">${roman}</span>
+              <span class="tarot-status-dot synced"></span>
+            </div>
+            <div class="tarot-art-box">
+              ${typeof TarotArt !== "undefined" ? TarotArt.getCardArtSVG(c.id) : ""}
+            </div>
+            <div class="tarot-nameplate">
+              <div class="tarot-year">${c.tarot ? c.tarot.name : c.year}</div>
+              <div class="tarot-location">${c.location}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    card.addEventListener("click", () => {
+      if (state.selectedDrawCaseId === c.id) {
+        SoundFX.playClick();
+        startCase(c.id);
+        return;
+      }
+      SoundFX.playCardFlip();
+      state.selectedDrawCaseId = c.id;
+      updateDrawnCardsSelection();
+      showProphecyForCase(c);
+    });
+
+    dom.drawFan.appendChild(card);
+  });
+
+  if (state.selectedDrawCaseId) {
+    const selectedCase = getCaseById(state.selectedDrawCaseId);
+    if (selectedCase) showProphecyForCase(selectedCase);
+  }
+
+  switchView("home");
+}
+
+function updateDrawnCardsSelection() {
+  const cards = dom.drawFan.querySelectorAll(".draw-card");
+  cards.forEach((cardEl, idx) => {
+    const cid = state.drawnCaseIds[idx];
+    const isSelected = cid === state.selectedDrawCaseId;
+    cardEl.classList.toggle("is-flipped", isSelected);
+    cardEl.classList.toggle("is-selected", isSelected);
+    cardEl.classList.toggle("is-dimmed", Boolean(state.selectedDrawCaseId) && !isSelected);
+  });
+}
+
+function showProphecyForCase(caseObj) {
+  dom.prophecyPlaceholder.classList.add("hidden");
+  dom.prophecyContent.classList.remove("hidden");
+  dom.drawPrompt.textContent = "命運已翻開，點擊「進入歷史現場」開始抉擇";
+
+  dom.prophecyArcana.textContent = `${caseObj.tarot.roman} · ${caseObj.tarot.name}`;
+  dom.prophecyMeta.textContent = `${caseObj.year} · ${caseObj.location}`;
+  dom.prophecyText.textContent = caseObj.tarot.prophecy || "";
+
+  const { hasUpright, hasReversed } = getCaseOrientations(caseObj);
+  dom.prophecyBadges.innerHTML = `
+    <span class="orient-chip ${hasUpright ? "has-upright" : ""}">正位 ${hasUpright ? "✓" : "○"}</span>
+    <span class="orient-chip ${hasReversed ? "has-reversed" : ""}">逆位 ${hasReversed ? "✓" : "○"}</span>
+  `;
+}
+
+// === 2. 圖鑑頁：3×4 翻頁 78 張牌冊 ===
+function renderAlmanacBook() {
+  updateTopBadge();
+  const suitCards = getSuitCards(state.almanacSuit);
+  const totalPages = Math.max(1, Math.ceil(suitCards.length / PAGE_SIZE));
+  state.page = Math.max(0, Math.min(state.page, totalPages - 1));
+  const startIdx = state.page * PAGE_SIZE;
+  const pageItems = suitCards.slice(startIdx, startIdx + PAGE_SIZE);
+
+  if (dom.suitTabs && typeof DECK_SUITS !== "undefined") {
+    dom.suitTabs.innerHTML = DECK_SUITS.map((s) => {
+      const cards = getSuitCards(s.key);
+      const unlocked = cards.filter((card) => {
+        const c = card.caseId ? getCaseById(card.caseId) : null;
+        return c && c.endingIds.some((id) => state.unlocked.has(id));
+      }).length;
+      const isActive = state.almanacSuit === s.key;
+      return `<button type="button" class="suit-tab ${isActive ? "active" : ""}" data-suit="${s.key}">${s.short} ${unlocked}/${cards.length}</button>`;
+    }).join("");
+
+    dom.suitTabs.querySelectorAll(".suit-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (state.almanacSuit === btn.dataset.suit) return;
+        SoundFX.playClick();
+        state.almanacSuit = btn.dataset.suit;
+        state.page = 0;
+        renderAlmanacBook();
+      });
+    });
+  }
+
+  dom.pageIndicator.textContent = `第 ${state.page + 1} / ${totalPages} 頁`;
+  dom.prevPageBtn.disabled = state.page <= 0;
+  dom.nextPageBtn.disabled = state.page >= totalPages - 1;
+  dom.caseList.innerHTML = "";
+
+  pageItems.forEach((arcana) => {
+    const c = arcana.caseId ? getCaseById(arcana.caseId) : null;
+    if (!c) {
+      const slot = document.createElement("div");
+      slot.className = "tarot-slot-empty";
+      const placeholderTitle = arcana.plannedTitle ? arcana.plannedTitle : "待收錄";
+      slot.innerHTML = `
+        <span class="slot-roman">${arcana.roman}</span>
+        <span class="slot-label">${arcana.name}</span>
+        <span class="slot-label" style="font-size:8px;opacity:0.72;padding:0 4px;">${placeholderTitle}</span>
+      `;
+      dom.caseList.appendChild(slot);
+      return;
+    }
+
+    const unlockedInCase = c.endingIds.filter((id) => state.unlocked.has(id)).length;
+    const totalInCase = c.endingIds.length;
+    const { hasUpright, hasReversed } = getCaseOrientations(c);
+    const isComplete = unlockedInCase === totalInCase;
+
+    const card = document.createElement("article");
+    card.className = `tarot-card ${unlockedInCase > 0 ? "is-flipped" : ""} ${hasUpright && hasReversed ? "is-synced" : ""} ${isComplete ? "is-complete" : ""}`;
+    card.innerHTML = `
+      <div class="tarot-card-3d">
+        <div class="tarot-face tarot-back">
+          <div class="tarot-inner">
+            <div class="tarot-top">
+              <span class="tarot-roman">${arcana.roman}</span>
+              <span class="tarot-status-dot"></span>
+            </div>
+            <div class="tarot-art-box">
+              ${typeof TarotArt !== "undefined" ? TarotArt.getCardBackSVG(arcana.roman) : ""}
+            </div>
+            <div class="tarot-nameplate">
+              <div class="tarot-year">${arcana.name}</div>
+              <div class="tarot-location">${c.year}</div>
+              <div class="tarot-pips-row">
+                <div class="orient-mini-row">
+                  <span class="orient-mini">正</span>
+                  <span class="orient-mini">逆</span>
+                </div>
+                <span class="tarot-count">0/${totalInCase}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tarot-face tarot-front">
+          <div class="tarot-inner">
+            <div class="tarot-top">
+              <span class="tarot-roman">${arcana.roman}</span>
+              <span class="tarot-status-dot ${isComplete ? "complete" : "synced"}"></span>
+            </div>
+            <div class="tarot-art-box">
+              ${typeof TarotArt !== "undefined" ? TarotArt.getCardArtSVG(c.id) : ""}
+            </div>
+            <div class="tarot-nameplate">
+              <div class="tarot-year">${arcana.name}</div>
+              <div class="tarot-location">${c.location}</div>
+              <div class="tarot-pips-row">
+                <div class="orient-mini-row">
+                  <span class="orient-mini ${hasUpright ? "lit-up" : ""}">正</span>
+                  <span class="orient-mini ${hasReversed ? "lit-rev" : ""}">逆</span>
+                </div>
+                <span class="tarot-count">${unlockedInCase}/${totalInCase}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    card.addEventListener("click", () => {
+      SoundFX.playClick();
+      openCaseModal(c.id);
+    });
+
+    dom.caseList.appendChild(card);
+  });
+
+  // 若本頁不足 12 張（第 2 頁有 10 張大牌），補齊 2 格保持 3×4 完整排版
+  for (let i = pageItems.length; i < PAGE_SIZE; i++) {
+    const blank = document.createElement("div");
+    blank.className = "tarot-slot-empty";
+    blank.innerHTML = `<span class="slot-roman">✦</span><span class="slot-label">檔案封存</span>`;
+    dom.caseList.appendChild(blank);
+  }
+
+  switchView("almanac");
+}
+
+// === 3. 遊玩流程 ===
+function startCase(caseId) {
+  const caseObj = getCaseById(caseId);
+  if (!caseObj) return;
+
+  state.currentCaseId = caseId;
+  state.currentNodeId = caseObj.startNode;
+  state.tags = [];
+  state.history = [];
+  renderPlayNode();
+  switchView("play");
+}
+
+function renderPlayNode() {
+  const caseObj = getCaseById(state.currentCaseId);
+  const node = caseObj.nodes[state.currentNodeId];
+  if (!node) return;
+
+  dom.playCaseBadge.textContent = `${caseObj.tarot.roman} · ${caseObj.tarot.name}`;
+  dom.playCaseTitle.textContent = `${caseObj.year} ${caseObj.location}`;
+  dom.playStepPill.textContent = node.step;
+
+  dom.tagsItems.innerHTML = "";
+  state.tags.forEach((tag) => {
+    const span = document.createElement("span");
+    span.className = "status-tag";
+    span.textContent = `[${tag}]`;
+    dom.tagsItems.appendChild(span);
+  });
+
+  dom.factsGrid.innerHTML = "";
+  node.facts.forEach((fact) => {
+    const chip = document.createElement("div");
+    chip.className = "fact-chip";
+    chip.innerHTML = `<span class="fact-k">${fact.label || fact.k}：</span><span class="fact-v">${fact.value || fact.v}</span>`;
+    dom.factsGrid.appendChild(chip);
+  });
+
+  state.isAnimating = false;
+  dom.stageStatus.classList.add("hidden");
+  if (typeof SceneStage !== "undefined") {
+    SceneStage.setIdle(state.currentNodeId, state.tags, node.sceneHint || null);
+  }
+
+  dom.nodeTitle.textContent = node.title;
+  dom.nodeDesc.textContent = node.desc;
+
+  dom.choiceList.innerHTML = "";
+  node.choices.forEach((choice) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "choice-btn";
+    const mainTxt = choice.label || choice.text || "";
+    const metaTxt = choice.meta || choice.tag || "";
+    btn.innerHTML = `
+      <span class="choice-main">${mainTxt}</span>
+      ${metaTxt ? `<span class="choice-meta">${metaTxt}</span>` : ""}
+    `;
+    btn.addEventListener("click", () => handleChoice(choice, btn));
+    dom.choiceList.appendChild(btn);
+  });
+
+  dom.undoBtn.disabled = state.history.length === 0;
+  dom.restartCaseBtn.disabled = false;
+  dom.backHomeBtn.disabled = false;
+}
+
+function handleChoice(choice, clickedBtn) {
+  if (state.isAnimating) return;
+
+  state.history.push({
+    nodeId: state.currentNodeId,
+    tags: [...state.tags],
+  });
+
+  const isConditional =
+    choice.conditionalEnding &&
+    state.tags.includes(choice.conditionalEnding.requireTag);
+
+  const animKey = isConditional
+    ? choice.conditionalEnding.actionAnim || choice.actionAnim
+    : choice.actionAnim || (choice.actionHint ? `param_${choice.actionHint.type}` : null);
+
+  const resolveOutcome = () => {
+    state.isAnimating = false;
+    dom.stageStatus.classList.add("hidden");
+
+    if (isConditional) {
+      showEnding(choice.conditionalEnding.endingId);
+      return;
+    }
+
+    if (choice.endingId) {
+      showEnding(choice.endingId);
+      return;
+    }
+
+    if (choice.next && ENDINGS[choice.next]) {
+      showEnding(choice.next);
+      return;
+    }
+
+    let addedTag = false;
+    if (Array.isArray(choice.addTags)) {
+      choice.addTags.forEach((tag) => {
+        if (!state.tags.includes(tag)) {
+          state.tags.push(tag);
+          addedTag = true;
+        }
+      });
+    }
+
+    if (addedTag) {
+      SoundFX.playTag();
+    }
+
+    state.currentNodeId = choice.nextNode || choice.next;
+    renderPlayNode();
+  };
+
+  if (typeof SceneStage !== "undefined" && (animKey || choice.actionHint)) {
+    state.isAnimating = true;
+    SoundFX.playClick();
+    dom.stageStatus.classList.remove("hidden");
+
+    dom.choiceList.querySelectorAll(".choice-btn").forEach((b) => {
+      b.disabled = true;
+      if (b === clickedBtn) b.classList.add("is-acting");
+    });
+    dom.undoBtn.disabled = true;
+    dom.restartCaseBtn.disabled = true;
+    dom.backHomeBtn.disabled = true;
+
+    SceneStage.playAction(animKey || "param_action", resolveOutcome, choice.actionHint || null);
+  } else {
+    resolveOutcome();
+  }
+}
+
+function undoStep() {
+  if (state.history.length === 0) return;
+  const prev = state.history.pop();
+  state.currentNodeId = prev.nodeId;
+  state.tags = prev.tags;
+  SoundFX.playClick();
+  renderPlayNode();
+  switchView("play");
+}
+
+function showEnding(endingId) {
+  const ending = ENDINGS[endingId];
+  if (!ending) return;
+
+  const isNew = !state.unlocked.has(endingId);
+  if (isNew) {
+    state.unlocked.add(endingId);
+    saveProgress();
+    updateTopBadge();
+  }
+
+  const catInfo = CATEGORY_META[ending.category];
+  const caseObj = getCaseById(ending.caseId);
+  SoundFX.playStamp(ending.category);
+
+  dom.endingIdLabel.textContent = `FILE ${ending.id}`;
+  dom.newUnlockPill.classList.toggle("hidden", !isNew);
+
+  const isUpright = ending.category === "safe";
+  if (dom.endingMiniTarot && caseObj && typeof TarotArt !== "undefined") {
+    dom.endingMiniTarot.innerHTML = TarotArt.getCardArtSVG(caseObj.id);
+    dom.endingMiniTarot.classList.toggle("is-reversed", !isUpright);
+  }
+  if (dom.endingArcanaName && caseObj && caseObj.tarot) {
+    dom.endingArcanaName.textContent = `${caseObj.tarot.roman} · ${caseObj.tarot.name}`;
+  }
+  if (dom.orientationPill && caseObj && caseObj.tarot) {
+    dom.orientationPill.className = `orientation-pill ${isUpright ? "is-upright" : "is-reversed"}`;
+    dom.orientationPill.textContent = isUpright
+      ? `正位・${caseObj.tarot.upright}`
+      : `逆位・${caseObj.tarot.reversed}`;
+  }
+
+  dom.endingStamp.className = `rubber-stamp ${catInfo.className}`;
+  dom.endingStamp.innerHTML = `${typeof TarotArt !== "undefined" ? TarotArt.icon(ending.category) : ""} ${catInfo.label}`;
+  dom.endingStamp.style.animation = "none";
+  void dom.endingStamp.offsetWidth;
+  dom.endingStamp.style.animation = "";
+
+  dom.endingTitle.textContent = ending.title;
+
+  if (ending.sync && dom.syncBanner) {
+    dom.syncBanner.className = `sync-banner sync-${ending.sync.status}`;
+    const syncIcon = ending.sync.status === "match" && typeof TarotArt !== "undefined" ? `${TarotArt.icon("sync")} ` : "";
+    dom.syncLabel.innerHTML = `${syncIcon}${ending.sync.label}`;
+    dom.syncNote.textContent = ending.sync.note;
+  }
+
+  dom.endingOutcome.textContent = ending.outcome;
+
+  dom.historyYear.textContent = `${ending.history.year} ｜ ${ending.history.location}`;
+  dom.historyMetaRow.innerHTML = "";
+  ending.history.records.forEach((rec) => {
+    const chip = document.createElement("span");
+    chip.className = "history-chip";
+    chip.textContent = rec;
+    dom.historyMetaRow.appendChild(chip);
+  });
+
+  dom.historyFact.textContent = ending.history.fact;
+  dom.historyScience.textContent = ending.history.science;
+
+  dom.endingUndoBtn.disabled = state.history.length === 0;
+  switchView("ending");
+}
+
+// === 4. 單張大牌詳情 / 檔案總覽彈窗 ===
+function openCaseModal(caseId) {
+  state.modalCaseId = caseId || null;
+  state.filter = "all";
+  dom.filterTabs.querySelectorAll(".filter-tab").forEach((t) => {
+    t.classList.toggle("active", t.dataset.filter === "all");
+  });
+  renderAlmanacList();
+  dom.almanacModal.classList.remove("hidden");
+}
+
+function closeAlmanac() {
+  SoundFX.playClick();
+  dom.almanacModal.classList.add("hidden");
+}
+
+function renderAlmanacList() {
+  const allEndings = Object.entries(ENDINGS);
+  const caseObjScope = state.modalCaseId ? getCaseById(state.modalCaseId) : null;
+
+  if (caseObjScope) {
+    dom.almanacTitle.textContent = `${caseObjScope.tarot.roman} · ${caseObjScope.tarot.name}`;
+    dom.filterTabs.classList.add("hidden");
+  } else {
+    dom.almanacTitle.textContent = "達爾文檔案圖鑑";
+    dom.filterTabs.classList.remove("hidden");
+  }
+
+  const scoped = allEndings.filter(([, e]) => {
+    if (caseObjScope && e.caseId !== caseObjScope.id) return false;
+    if (state.filter !== "all" && e.category !== state.filter) return false;
+    return true;
+  });
+
+  const unlockedTotal = allEndings.filter(([k]) => state.unlocked.has(k)).length;
+  dom.almanacProgressText.textContent = `已收錄 ${unlockedTotal} / ${allEndings.length} 份結局`;
+
+  dom.almanacList.innerHTML = "";
+
+  if (caseObjScope) {
+    const { hasUpright, hasReversed } = getCaseOrientations(caseObjScope);
+    const headerCard = document.createElement("div");
+    headerCard.className = "almanac-item";
+    headerCard.innerHTML = `
+      <div class="almanac-item-top">
+        <span class="almanac-id">${caseObjScope.year} · ${caseObjScope.location}</span>
+        <div>
+          <span class="orient-chip ${hasUpright ? "has-upright" : ""}">正位 ${hasUpright ? "✓" : "○"}</span>
+          <span class="orient-chip ${hasReversed ? "has-reversed" : ""}">逆位 ${hasReversed ? "✓" : "○"}</span>
+        </div>
+      </div>
+      <p style="color:var(--accent);font-family:var(--serif);margin:4px 0;">${caseObjScope.tarot.prophecy}</p>
+      <div class="modal-case-actions">
+        <button class="primary-btn" id="modalPlayCaseBtn" type="button">直接模擬此案 →</button>
+      </div>
+    `;
+    headerCard.querySelector("#modalPlayCaseBtn").addEventListener("click", () => {
+      closeAlmanac();
+      startCase(caseObjScope.id);
+    });
+    dom.almanacList.appendChild(headerCard);
+  }
+
+  scoped.forEach(([key, ending]) => {
+    const isUnlocked = state.unlocked.has(key);
+    const catInfo = CATEGORY_META[ending.category];
+    const caseObj = getCaseById(ending.caseId);
+    const orientTag = ending.category === "safe" ? "正位" : "逆位";
+
+    const item = document.createElement("div");
+    item.className = `almanac-item ${isUnlocked ? "" : "locked"}`;
+
+    if (isUnlocked) {
+      const syncBadge =
+        ending.sync && ending.sync.status === "match"
+          ? ` <span class="sync-pill synced">${typeof TarotArt !== "undefined" ? TarotArt.icon("sync") : ""} 歷史同步</span>`
+          : "";
+      item.innerHTML = `
+        <div class="almanac-item-top">
+          <span class="almanac-id">${ending.id} · ${orientTag} · ${caseObj ? `${caseObj.tarot.roman} ${caseObj.tarot.name}` : ""}</span>
+          <div class="almanac-pills">${syncBadge} <span class="cat-pill ${catInfo.className}">${typeof TarotArt !== "undefined" ? TarotArt.icon(ending.category) : ""} ${catInfo.label}</span></div>
+        </div>
+        <h4>${ending.title}</h4>
+        <p>${ending.history.year}｜${ending.history.location}</p>
+        <p style="margin-top:4px;color:var(--text-main);">${ending.history.fact}</p>
+      `;
+    } else {
+      item.innerHTML = `
+        <div class="almanac-item-top">
+          <span class="almanac-id">${ending.id} · ${orientTag}</span>
+          <span class="cat-pill ${catInfo.className}">${typeof TarotArt !== "undefined" ? TarotArt.icon(ending.category) : ""} ${catInfo.label}</span>
+        </div>
+        <h4>？？？尚未解鎖</h4>
+        <div class="almanac-hint">探索線索：${ending.hint}</div>
+      `;
+    }
+
+    dom.almanacList.appendChild(item);
+  });
+}
+
+function bindEvents() {
+  if (dom.enterArchiveBtn) {
+    let isEnteringArchive = false;
+    dom.enterArchiveBtn.addEventListener("click", () => {
+      if (isEnteringArchive) return;
+      isEnteringArchive = true;
+
+      SoundFX.playCardFlip();
+      if (SoundFX.startBGM) SoundFX.startBGM();
+
+      if (dom.introView) dom.introView.classList.add("is-leaving");
+      if (dom.codexTransition) {
+        dom.codexTransition.classList.remove("is-active");
+        void dom.codexTransition.offsetWidth;
+        dom.codexTransition.classList.add("is-active");
+      }
+
+      setTimeout(() => {
+        if (dom.introView) dom.introView.classList.remove("is-leaving");
+        renderHome(true);
+        if (dom.topBar) dom.topBar.classList.add("is-entering");
+        if (dom.homeView) dom.homeView.classList.add("is-dealing");
+
+        setTimeout(() => {
+          if (dom.topBar) dom.topBar.classList.remove("is-entering");
+          if (dom.homeView) dom.homeView.classList.remove("is-dealing");
+          if (dom.codexTransition) dom.codexTransition.classList.remove("is-active");
+          isEnteringArchive = false;
+        }, 420);
+      }, 320);
+    });
+  }
+
+  if (dom.brandTitleBtn) {
+    dom.brandTitleBtn.addEventListener("click", () => {
+      SoundFX.playClick();
+      renderIntro();
+    });
+  }
+
+  dom.reshuffleBtn.addEventListener("click", () => {
+    SoundFX.playCardFlip();
+    renderHome(true);
+  });
+
+  dom.enterDrawnCaseBtn.addEventListener("click", () => {
+    if (!state.selectedDrawCaseId) return;
+    SoundFX.playClick();
+    startCase(state.selectedDrawCaseId);
+  });
+
+  dom.backToDrawBtn.addEventListener("click", () => {
+    SoundFX.playClick();
+    renderHome(false);
+  });
+
+  dom.openAlmanacBtn.addEventListener("click", () => {
+    SoundFX.playClick();
+    renderAlmanacBook();
+  });
+
+  dom.endingAlmanacBtn.addEventListener("click", () => {
+    SoundFX.playClick();
+    renderAlmanacBook();
+  });
+
+  dom.undoBtn.addEventListener("click", undoStep);
+  dom.endingUndoBtn.addEventListener("click", undoStep);
+
+  dom.restartCaseBtn.addEventListener("click", () => {
+    SoundFX.playClick();
+    startCase(state.currentCaseId);
+  });
+
+  dom.endingRestartBtn.addEventListener("click", () => {
+    SoundFX.playClick();
+    startCase(state.currentCaseId);
+  });
+
+  dom.backHomeBtn.addEventListener("click", () => {
+    SoundFX.playClick();
+    renderHome(false);
+  });
+
+  dom.endingHomeBtn.addEventListener("click", () => {
+    SoundFX.playClick();
+    renderHome(true);
+  });
+
+  dom.closeAlmanacBtn.addEventListener("click", closeAlmanac);
+  dom.almanacModal.addEventListener("click", (e) => {
+    if (e.target === dom.almanacModal) closeAlmanac();
+  });
+
+  dom.filterTabs.querySelectorAll(".filter-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      SoundFX.playClick();
+      state.filter = tab.dataset.filter;
+      dom.filterTabs.querySelectorAll(".filter-tab").forEach((t) => t.classList.remove("active"));
+      tab.classList.add("active");
+      renderAlmanacList();
+    });
+  });
+
+  dom.resetProgressBtn.addEventListener("click", () => {
+    if (!window.confirm("確定要清除所有已解鎖的圖鑑紀錄嗎？")) return;
+    state.unlocked.clear();
+    saveProgress();
+    updateTopBadge();
+    renderAlmanacList();
+    if (!dom.almanacView.classList.contains("hidden")) {
+      renderAlmanacBook();
+    } else if (!dom.homeView.classList.contains("hidden")) {
+      renderHome(false);
+    }
+  });
+
+  dom.muteBtn.addEventListener("click", () => {
+    const isMuted = SoundFX.toggleMute();
+    if (typeof TarotArt !== "undefined") {
+      dom.muteBtn.innerHTML = TarotArt.icon(isMuted ? "soundOff" : "soundOn");
+    }
+  });
+
+  if (dom.stageFrame) {
+    dom.stageFrame.addEventListener("click", () => {
+      if (state.isAnimating && typeof SceneStage !== "undefined") {
+        SceneStage.skipAction();
+      }
+    });
+  }
+
+  if (dom.prevPageBtn) {
+    dom.prevPageBtn.addEventListener("click", () => {
+      if (state.page <= 0) return;
+      SoundFX.playClick();
+      state.page -= 1;
+      renderAlmanacBook();
+    });
+  }
+
+  if (dom.nextPageBtn) {
+    dom.nextPageBtn.addEventListener("click", () => {
+      const totalPages = Math.max(1, Math.ceil(getSuitCards(state.almanacSuit).length / PAGE_SIZE));
+      if (state.page >= totalPages - 1) return;
+      SoundFX.playClick();
+      state.page += 1;
+      renderAlmanacBook();
+    });
+  }
+
+  if (dom.caseList) {
+    let touchStartX = 0;
+    dom.caseList.addEventListener("touchstart", (e) => {
+      if (e.changedTouches && e.changedTouches[0]) {
+        touchStartX = e.changedTouches[0].clientX;
+      }
+    }, { passive: true });
+    dom.caseList.addEventListener("touchend", (e) => {
+      if (!e.changedTouches || !e.changedTouches[0]) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const totalPages = Math.max(1, Math.ceil(getSuitCards(state.almanacSuit).length / PAGE_SIZE));
+      if (dx < -50 && state.page < totalPages - 1) {
+        SoundFX.playClick();
+        state.page += 1;
+        renderAlmanacBook();
+      } else if (dx > 50 && state.page > 0) {
+        SoundFX.playClick();
+        state.page -= 1;
+        renderAlmanacBook();
+      }
+    }, { passive: true });
+  }
+}
+
+function hydrateIcons() {
+  if (typeof TarotArt === "undefined") return;
+  document.querySelectorAll("[data-icon]").forEach((el) => {
+    el.innerHTML = TarotArt.icon(el.dataset.icon);
+  });
+}
+
+function init() {
+  hydrateIcons();
+  loadProgress();
+  if (typeof SoundFX !== "undefined" && SoundFX.initBGM) {
+    SoundFX.initBGM();
+  }
+  if (typeof SceneStage !== "undefined" && dom.sceneCanvas) {
+    SceneStage.init(dom.sceneCanvas);
+  }
+  bindEvents();
+  renderIntro();
+}
+
+init();
