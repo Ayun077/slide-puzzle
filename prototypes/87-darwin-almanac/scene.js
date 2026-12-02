@@ -2487,6 +2487,608 @@ const SceneStage = (() => {
     }
   }
 
+  function renderDedicatedCaseScene(hint, t) {
+    const cid = hint && hint.caseId;
+    const sid = hint && hint.stepId;
+    if (!cid) return false;
+
+    const bob = Math.sin(t * 2.6) * 1.1;
+    const drawNightSky = (stars = 16) => {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, "#070910");
+      g.addColorStop(1, "#121726");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "rgba(231, 200, 115, 0.35)";
+      for (let i = 0; i < stars; i++) {
+        const sx = ((i * 97 + 23) % (W - 20)) + 10;
+        const sy = ((i * 53 + 11) % 96) + 8;
+        ctx.fillRect(sx, sy, 1.5, 1.5);
+      }
+    };
+
+    const drawSpeedLines = (y1, y2, count = 4) => {
+      ctx.save();
+      ctx.strokeStyle = "rgba(231, 200, 115, 0.18)";
+      ctx.lineWidth = 1;
+      for (let i = 0; i < count; i++) {
+        const ly = y1 + ((y2 - y1) * i) / Math.max(1, count - 1);
+        const offset = ((t * 180 + i * 110) % (W + 120)) - 60;
+        ctx.beginPath();
+        ctx.moveTo(W - offset, ly);
+        ctx.lineTo(W - offset + 48, ly);
+        ctx.stroke();
+      }
+      ctx.restore();
+    };
+
+    switch (cid) {
+      case "s03_train_head_out": {
+        drawNightSky(18);
+        // 峽谷遠景山脈與高架拱橋
+        ctx.fillStyle = "#0b0e17";
+        ctx.beginPath();
+        ctx.moveTo(0, 140);
+        ctx.lineTo(110, 74);
+        ctx.lineTo(220, 128);
+        ctx.lineTo(360, 66);
+        ctx.lineTo(540, 134);
+        ctx.lineTo(540, H);
+        ctx.lineTo(0, H);
+        ctx.closePath();
+        ctx.fill();
+
+        // 高架橋橋面與橋墩
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(0, 198);
+        ctx.lineTo(W, 198);
+        ctx.stroke();
+        [70, 180, 310, 440].forEach((px) => {
+          ctx.beginPath();
+          ctx.moveTo(px, 198);
+          ctx.lineTo(px, H);
+          ctx.stroke();
+        });
+        drawSpeedLines(36, 110, 4);
+
+        // 特寫觀光列車車廂（填滿左下至中右）
+        ctx.fillStyle = "#101420";
+        ctx.strokeStyle = GOLD;
+        ctx.lineWidth = 1.6;
+        ctx.fillRect(28, 72, 374, 122);
+        ctx.strokeRect(28, 72, 374, 122);
+        // 車頂弧線與飾條
+        ctx.beginPath();
+        ctx.moveTo(24, 72);
+        ctx.lineTo(406, 72);
+        ctx.moveTo(28, 86);
+        ctx.lineTo(402, 86);
+        ctx.stroke();
+
+        // 三扇大型全景車窗（上開式）
+        const winXs = [58, 174, 290];
+        winXs.forEach((wx, idx) => {
+          ctx.fillStyle = "#080b12";
+          ctx.strokeStyle = idx === 1 ? GOLD : GOLD_SOFT;
+          ctx.fillRect(wx, 96, 84, 62);
+          ctx.strokeRect(wx, 96, 84, 62);
+          // 下半截玻璃線
+          ctx.beginPath();
+          ctx.moveTo(wx, 132);
+          ctx.lineTo(wx + 84, 132);
+          ctx.stroke();
+        });
+
+        // 前排乘客剪影在左側與右側車窗內
+        [86, 318].forEach((px, i) => {
+          ctx.save();
+          ctx.strokeStyle = GOLD_SOFT;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(px, 118 + Math.sin(t * 2 + i) * 0.8, 7, 0, Math.PI * 2);
+          ctx.moveTo(px - 10, 158);
+          ctx.lineTo(px - 7, 132);
+          ctx.lineTo(px + 7, 132);
+          ctx.lineTo(px + 10, 158);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // 主角在中央車窗內將頭與持手機手臂探出窗外
+        const lean = Math.sin(t * 2.2) * 1.5;
+        ctx.save();
+        ctx.strokeStyle = GOLD;
+        ctx.lineWidth = 1.8;
+        // 窗內上半身
+        ctx.beginPath();
+        ctx.moveTo(206, 158);
+        ctx.lineTo(212, 128);
+        ctx.lineTo(228, 126);
+        ctx.lineTo(232, 158);
+        ctx.stroke();
+        // 探出窗外的頭與舉起手機的手臂
+        ctx.beginPath();
+        ctx.arc(236 + lean, 114, 9, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(228, 128);
+        ctx.lineTo(256 + lean, 118);
+        ctx.stroke();
+        ctx.strokeStyle = CRIMSON;
+        ctx.strokeRect(256 + lean, 108, 7, 12);
+        ctx.restore();
+
+        // 右側逼近的鋼骨橋架／軌道號誌門架（取代墓碑十字）
+        ctx.strokeStyle = CRIMSON;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(462, 198);
+        ctx.lineTo(462, 24);
+        ctx.moveTo(494, 198);
+        ctx.lineTo(494, 24);
+        ctx.moveTo(462, 40);
+        ctx.lineTo(494, 68);
+        ctx.moveTo(494, 40);
+        ctx.lineTo(462, 68);
+        ctx.moveTo(462, 92);
+        ctx.lineTo(494, 120);
+        ctx.moveTo(444, 32);
+        ctx.lineTo(506, 32);
+        ctx.stroke();
+        return true;
+      }
+
+      case "s09_train_surfing":
+      case "p05_train_roof_fare": {
+        drawNightSky(16);
+        drawSpeedLines(44, 150, 3);
+        // 高架軌道底板
+        ctx.fillStyle = "#0e121c";
+        ctx.fillRect(0, 194, W, 46);
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.beginPath();
+        ctx.moveTo(0, 194);
+        ctx.lineTo(W, 194);
+        ctx.stroke();
+
+        // 完整比例列車車廂
+        const tx = 270;
+        const ty = 192;
+        ctx.fillStyle = "#101420";
+        ctx.strokeStyle = GOLD;
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(tx - 135, ty - 76, 270, 68);
+        ctx.strokeRect(tx - 135, ty - 76, 270, 68);
+        [-105, -55, -5, 45, 95].forEach((wx) => {
+          ctx.strokeStyle = GOLD_SOFT;
+          ctx.strokeRect(tx + wx, ty - 60, 32, 24);
+        });
+        ctx.strokeStyle = GOLD;
+        [-102, -74, 74, 102].forEach((wx) => {
+          ctx.beginPath();
+          ctx.arc(tx + wx, ty - 4, 6, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        // 尾端維修鐵梯
+        const lx = tx - 135;
+        ctx.beginPath();
+        ctx.moveTo(lx - 8, ty - 76);
+        ctx.lineTo(lx - 8, ty - 8);
+        for (let ry = ty - 68; ry <= ty - 14; ry += 11) {
+          ctx.moveTo(lx - 8, ry);
+          ctx.lineTo(lx, ry);
+        }
+        ctx.stroke();
+
+        if (cid === "p05_train_roof_fare") {
+          // 25kV 高壓電車線與絕緣子
+          ctx.strokeStyle = CRIMSON;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(0, 44);
+          ctx.lineTo(W, 44);
+          ctx.stroke();
+          [120, 420].forEach((px) => {
+            ctx.beginPath();
+            ctx.moveTo(px, 20);
+            ctx.lineTo(px, 44);
+            ctx.stroke();
+          });
+        } else if (sid === "step2") {
+          // 前方低矮跨線橋樑
+          ctx.fillStyle = "#090b12";
+          ctx.strokeStyle = CRIMSON;
+          ctx.lineWidth = 1.8;
+          ctx.fillRect(408, 28, 132, 48);
+          ctx.strokeRect(408, 28, 132, 48);
+        }
+
+        if (sid === "step2") {
+          // 主角站在車頂上
+          drawActor(265, ty - 76 + bob, { facing: 1, armR: -1.1, scale: 0.9, time: t });
+        } else {
+          // 主角攀爬尾端鐵梯，友人在車廂旁仰望
+          drawActor(lx - 14, ty - 34 + bob, { facing: 1, armR: -1.4, armL: -1.2, scale: 0.88, time: t });
+          ctx.save();
+          ctx.globalAlpha = 0.78;
+          drawActor(84, 194 + bob, { facing: 1, scale: 0.86, time: t });
+          ctx.restore();
+        }
+        return true;
+      }
+
+      case "p13_train_jump_fare": {
+        drawNightSky(14);
+        drawSpeedLines(36, 175, 4);
+        // 鐵道底線
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.beginPath();
+        ctx.moveTo(0, 196);
+        ctx.lineTo(W, 196);
+        ctx.stroke();
+        // 剖面車廂走道與右側開啟車門
+        ctx.fillStyle = "#101420";
+        ctx.strokeStyle = GOLD;
+        ctx.lineWidth = 1.6;
+        ctx.fillRect(44, 62, 430, 132);
+        ctx.strokeRect(44, 62, 430, 132);
+        // 車窗與開放車門框
+        [72, 152, 232].forEach((wx) => {
+          ctx.strokeStyle = GOLD_SOFT;
+          ctx.strokeRect(wx, 86, 56, 42);
+        });
+        ctx.fillStyle = "#070910";
+        ctx.strokeStyle = CRIMSON;
+        ctx.fillRect(366, 82, 76, 112);
+        ctx.strokeRect(366, 82, 76, 112);
+        // 查票員從左側走來
+        ctx.save();
+        ctx.globalAlpha = 0.82;
+        drawActor(138, 190 + bob, { facing: 1, scale: 0.9, time: t });
+        ctx.restore();
+        // 主角站在開啟的車門邊緣往下探看
+        drawActor(396, 190 + bob, { facing: 1, lean: 0.16, scale: 0.94, time: t });
+        return true;
+      }
+
+      case "c04_train_chicken": {
+        drawNightSky(20);
+        drawGround(194, "#0d1019", GOLD_SOFT);
+        // 鐵軌枕木與雙軌
+        ctx.strokeStyle = GOLD_SOFT;
+        for (let sx = 30; sx < W; sx += 26) {
+          ctx.beginPath();
+          ctx.moveTo(sx, 194);
+          ctx.lineTo(sx - 10, 206);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = GOLD;
+        ctx.beginPath();
+        ctx.moveTo(0, 194);
+        ctx.lineTo(W, 194);
+        ctx.moveTo(0, 202);
+        ctx.lineTo(W, 202);
+        ctx.stroke();
+        // 遠處逼近的火車頭與強烈光束
+        const pulse = 0.22 + Math.sin(t * 8) * 0.06;
+        const beam = ctx.createLinearGradient(470, 152, 220, 190);
+        beam.addColorStop(0, `rgba(231, 200, 115, ${pulse})`);
+        beam.addColorStop(1, "rgba(231, 200, 115, 0)");
+        ctx.fillStyle = beam;
+        ctx.beginPath();
+        ctx.moveTo(465, 146);
+        ctx.lineTo(205, 194);
+        ctx.lineTo(205, 115);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#101420";
+        ctx.strokeStyle = CRIMSON;
+        ctx.fillRect(462, 124, 68, 70);
+        ctx.strokeRect(462, 124, 68, 70);
+        ctx.fillStyle = GOLD;
+        ctx.beginPath();
+        ctx.arc(468, 148, 5, 0, Math.PI * 2);
+        ctx.fill();
+        // 兩名友人站在左側路邊，主角站在鐵軌中央
+        [68, 108].forEach((fx, i) => {
+          ctx.save();
+          ctx.globalAlpha = 0.75;
+          drawActor(fx, 194 + bob, { facing: 1, scale: 0.86, time: t + i });
+          ctx.restore();
+        });
+        drawActor(255, 194 + bob, { facing: 1, armR: -0.6, time: t });
+        return true;
+      }
+
+      case "s06_saw_own_branch": {
+        drawNightSky(14);
+        drawGround(198, "#0d1019", GOLD_SOFT);
+        // 高大橡樹樹幹與粗橫枝
+        ctx.fillStyle = "#101420";
+        ctx.strokeStyle = GOLD;
+        ctx.lineWidth = 1.6;
+        ctx.fillRect(110, 48, 32, 150);
+        ctx.strokeRect(110, 48, 32, 150);
+        ctx.beginPath();
+        ctx.arc(126, 46, 42, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // 橫向粗樹枝（離地高處 y = 104）
+        ctx.fillRect(142, 98, 260, 14);
+        ctx.strokeRect(142, 98, 260, 14);
+        // 內側鋸痕標記
+        ctx.strokeStyle = CRIMSON;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(222, 94);
+        ctx.lineTo(222, 114);
+        ctx.stroke();
+        // 主角坐在樹枝外側往內鋸
+        drawActor(296, 98 + bob, { facing: -1, armR: -1.1, scale: 0.86, time: t });
+        // 地面旁觀友人
+        ctx.save();
+        ctx.globalAlpha = 0.76;
+        drawActor(64, 198 + bob, { facing: 1, scale: 0.86, time: t });
+        ctx.restore();
+        return true;
+      }
+
+      case "s04_elevator_crawl": {
+        drawNightSky(0);
+        ctx.fillStyle = "#0e121c";
+        ctx.fillRect(0, 0, W, H);
+        // 樓層樓板與走廊
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(40, 156);
+        ctx.lineTo(220, 156);
+        ctx.moveTo(320, 156);
+        ctx.lineTo(500, 156);
+        ctx.stroke();
+        // 電梯井道鋼纜
+        ctx.beginPath();
+        ctx.moveTo(260, 0);
+        ctx.lineTo(260, 56);
+        ctx.moveTo(280, 0);
+        ctx.lineTo(280, 56);
+        ctx.stroke();
+        // 卡在樓層間的電梯廂
+        ctx.fillStyle = "#111624";
+        ctx.strokeStyle = GOLD;
+        ctx.fillRect(220, 56, 100, 128);
+        ctx.strokeRect(220, 56, 100, 128);
+        // 撬開的半截門縫
+        ctx.fillStyle = "rgba(224, 82, 82, 0.14)";
+        ctx.strokeStyle = CRIMSON;
+        ctx.fillRect(240, 92, 60, 64);
+        ctx.strokeRect(240, 92, 60, 64);
+        // 主角在電梯廂內俯身探出，兩名同事在走廊等待
+        drawActor(270, 180 + bob, { facing: -1, lean: -0.2, scale: 0.86, time: t });
+        [104, 146].forEach((fx, i) => {
+          ctx.save();
+          ctx.globalAlpha = 0.78;
+          drawActor(fx, 156 + bob, { facing: 1, scale: 0.86, time: t + i });
+          ctx.restore();
+        });
+        return true;
+      }
+
+      case "w10_bathtub_charger": {
+        ctx.fillStyle = "#0b0e17";
+        ctx.fillRect(0, 0, W, H);
+        drawGround(196, "#0f1421", GOLD_SOFT);
+        // 牆壁插座與延長線
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.strokeRect(108, 92, 18, 24);
+        ctx.strokeStyle = CRIMSON;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(117, 108);
+        ctx.quadraticCurveTo(155, 178, 224, 146);
+        ctx.lineTo(266, 142);
+        ctx.stroke();
+        // 獨立浴缸與熱氣
+        ctx.fillStyle = "#101420";
+        ctx.strokeStyle = GOLD;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(205, 144);
+        ctx.lineTo(355, 144);
+        ctx.quadraticCurveTo(350, 194, 280, 194);
+        ctx.quadraticCurveTo(210, 194, 205, 144);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // 主角坐在浴缸內滑手機
+        drawActor(278, 170 + bob * 0.6, { facing: -1, armR: -1.1, scale: 0.85, time: t });
+        ctx.strokeStyle = CRIMSON;
+        ctx.strokeRect(256, 130, 8, 13);
+        return true;
+      }
+
+      case "p08_scrap_boat": {
+        drawNightSky(14);
+        // 左側碼頭與右側河面
+        ctx.fillStyle = "#111622";
+        ctx.fillRect(0, 156, 130, 84);
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.strokeRect(0, 156, 130, 84);
+        const waterGrad = ctx.createLinearGradient(0, 172, 0, H);
+        waterGrad.addColorStop(0, "rgba(40, 74, 110, 0.35)");
+        waterGrad.addColorStop(1, "#070a12");
+        ctx.fillStyle = waterGrad;
+        ctx.fillRect(130, 172, W - 130, H - 172);
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.beginPath();
+        ctx.moveTo(130, 172);
+        ctx.lineTo(W, 172);
+        ctx.stroke();
+        // 幾乎吃水線的超載廢鐵小船
+        const floatY = 171 + Math.sin(t * 2.2) * 1.5;
+        ctx.fillStyle = "#101420";
+        ctx.strokeStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.moveTo(230, floatY - 6);
+        ctx.lineTo(382, floatY - 6);
+        ctx.lineTo(364, floatY + 14);
+        ctx.lineTo(248, floatY + 14);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // 船上廢鐵堆與坐著的主角
+        ctx.strokeStyle = GOLD;
+        ctx.strokeRect(256, floatY - 20, 34, 14);
+        ctx.strokeRect(264, floatY - 30, 22, 10);
+        drawActor(334, floatY - 6, { facing: -1, scale: 0.84, time: t });
+        return true;
+      }
+
+      case "s14_nohands_moto":
+      case "w18_jet_bike": {
+        drawNightSky(12);
+        drawGround(194, "#0d1019", GOLD_SOFT);
+        drawSpeedLines(120, 180, 3);
+        const mx = 278;
+        const my = 194 + Math.sin(t * 9) * 0.8;
+        // 機車／噴射單車主體
+        ctx.strokeStyle = GOLD;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(mx - 28, my - 12, 12, 0, Math.PI * 2);
+        ctx.arc(mx + 28, my - 12, 12, 0, Math.PI * 2);
+        ctx.moveTo(mx - 28, my - 12);
+        ctx.lineTo(mx - 4, my - 34);
+        ctx.lineTo(mx + 22, my - 34);
+        ctx.lineTo(mx + 28, my - 12);
+        ctx.moveTo(mx + 22, my - 34);
+        ctx.lineTo(mx + 16, my - 48);
+        ctx.stroke();
+        if (cid === "w18_jet_bike") {
+          ctx.strokeStyle = CRIMSON;
+          ctx.strokeRect(mx - 44, my - 34, 24, 10);
+          ctx.beginPath();
+          ctx.moveTo(mx - 44, my - 29);
+          ctx.lineTo(mx - 68 - Math.sin(t * 18) * 6, my - 35);
+          ctx.lineTo(mx - 58, my - 29);
+          ctx.lineTo(mx - 68 - Math.sin(t * 18) * 6, my - 23);
+          ctx.closePath();
+          ctx.stroke();
+        }
+        // 騎乘者坐在車上（s14 雙手放開張開）
+        drawActor(mx + 2, my - 32, {
+          facing: 1,
+          armL: cid === "s14_nohands_moto" ? -2.3 : -0.8,
+          armR: cid === "s14_nohands_moto" ? -2.1 : -0.9,
+          scale: 0.86,
+          time: t,
+        });
+        ctx.save();
+        ctx.globalAlpha = 0.76;
+        drawActor(82, 194 + bob, { facing: 1, scale: 0.86, time: t });
+        ctx.restore();
+        return true;
+      }
+
+      case "c06_balcony_pool":
+      case "s13_umbrella_jump": {
+        drawNightSky(14);
+        drawGround(200, "#0d1019", GOLD_SOFT);
+        // 左側高樓外牆與三/四樓陽台窗台
+        ctx.fillStyle = "#101420";
+        ctx.strokeStyle = GOLD;
+        ctx.fillRect(36, 28, 128, 172);
+        ctx.strokeRect(36, 28, 128, 172);
+        [68, 114, 160].forEach((wy) => {
+          ctx.strokeStyle = GOLD_SOFT;
+          ctx.strokeRect(56, wy, 32, 26);
+          ctx.strokeRect(102, wy, 32, 26);
+        });
+        // 高處突出陽台／窗台 (y = 72)
+        ctx.strokeStyle = GOLD;
+        ctx.fillRect(164, 72, 46, 8);
+        ctx.strokeRect(164, 72, 46, 8);
+        // 主角站在高處陽台邊緣
+        drawActor(188, 72 + bob, { facing: 1, armR: cid === "s13_umbrella_jump" ? -1.5 : -0.6, scale: 0.8, time: t });
+        if (cid === "s13_umbrella_jump") {
+          // 頭頂撐開的雨傘
+          ctx.strokeStyle = CRIMSON;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(194, 30, 22, Math.PI, 0);
+          ctx.moveTo(194, 30);
+          ctx.lineTo(194, 52);
+          ctx.stroke();
+        } else {
+          // 樓下庭院極小的充氣泳池
+          ctx.strokeStyle = CRIMSON;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.ellipse(382, 196, 30, 7, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        // 地面圍觀友人
+        [278, 314, 444].forEach((fx, i) => {
+          ctx.save();
+          ctx.globalAlpha = 0.78;
+          drawActor(fx, 200 + bob, { facing: fx > 300 ? -1 : 1, scale: 0.82, time: t + i });
+          ctx.restore();
+        });
+        return true;
+      }
+
+      case "c15_scuba_tree": {
+        drawNightSky(10);
+        // 遠處山林野火橙紅光暈
+        const fireGrad = ctx.createLinearGradient(0, 70, 0, 152);
+        fireGrad.addColorStop(0, "rgba(224, 82, 82, 0)");
+        fireGrad.addColorStop(1, "rgba(224, 82, 82, 0.28)");
+        ctx.fillStyle = fireGrad;
+        ctx.fillRect(0, 70, W, 82);
+        // 湖面
+        ctx.fillStyle = "rgba(35, 68, 98, 0.35)";
+        ctx.fillRect(0, 152, W, H - 152);
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.beginPath();
+        ctx.moveTo(0, 152);
+        ctx.lineTo(W, 152);
+        ctx.stroke();
+        // 水面上的潛水員（含氧氣瓶）
+        const dy = 160 + Math.sin(t * 2.4) * 2;
+        ctx.strokeStyle = GOLD;
+        ctx.beginPath();
+        ctx.arc(210, dy - 6, 7, 0, Math.PI * 2);
+        ctx.moveTo(200, dy + 4);
+        ctx.lineTo(228, dy + 4);
+        ctx.strokeRect(204, dy - 2, 14, 6);
+        ctx.stroke();
+        // 空中消防直升機與吊掛水袋
+        const hx = 320 + Math.sin(t * 1.4) * 10;
+        const hy = 62 + Math.cos(t * 2) * 3;
+        ctx.strokeStyle = GOLD;
+        ctx.beginPath();
+        ctx.ellipse(hx, hy, 28, 11, 0, 0, Math.PI * 2);
+        ctx.moveTo(hx - 44, hy - 14);
+        ctx.lineTo(hx + 44, hy - 14);
+        ctx.moveTo(hx + 28, hy);
+        ctx.lineTo(hx + 54, hy - 6);
+        ctx.stroke();
+        ctx.strokeStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.moveTo(hx, hy + 11);
+        ctx.lineTo(hx, hy + 56);
+        ctx.strokeRect(hx - 10, hy + 56, 20, 22);
+        ctx.stroke();
+        return true;
+      }
+    }
+
+    return false;
+  }
+
   function renderIdle(nodeId, t) {
     const hasFumes = currentTags.includes("滿身油味");
     const bob = Math.sin(t * 2.8) * 1.2;
@@ -2582,6 +3184,10 @@ const SceneStage = (() => {
       drawActor(195, 194 + bob, { facing: 1, armR: -1.3 });
       drawRetriever(305 + Math.sin(t * 14) * 5, 194, -1, t, true, true);
       drawCaption("黃金獵犬叼著冒煙炸藥全速奔回！", CRIMSON);
+    } else if (currentSceneHint && renderDedicatedCaseScene(currentSceneHint, t)) {
+      if (currentSceneHint.caption) {
+        drawCaption(currentSceneHint.caption);
+      }
     } else if (currentSceneHint) {
       const pos = getParamActorPos(currentSceneHint);
       drawParametricBg(pos.bg, t);
