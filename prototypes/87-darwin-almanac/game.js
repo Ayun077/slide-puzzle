@@ -694,6 +694,20 @@ function renderChoicesForNode(node, reshuffle = true) {
   });
 }
 
+function formatNodeDesc(rawText) {
+  if (!rawText) return "";
+  const escaped = String(rawText)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+  // 高亮關鍵數據（時間、金額、溫度、尺寸、人數、比例、電壓）與引號關鍵詞
+  const pattern = /(「[^」]{1,28}」|『[^』]{1,28}』|(?:US\$|NT\$|\$)\s?\d[\d,.]*|(?:零下\s?\d+\s?度|[+-]?\d+(?:[.,]\d+)?\s?(?:°C|℃|°F|kV|V|mm|cm|m|km|kg|g|lbs?|ft|公尺|公分|毫米|公斤|公克|公升|層樓|樓|樓層|層|人|名|位|顆|個|隻|秒|分鐘|小時|天|年|度|%|／\d+|\/\d+))|(?:凌晨|深夜|半夜)[一二兩三四五六七八九十\d]*點|(?:兩|三|四|五|六|七|八|九|十)\s?(?:名|人|樓|公尺|公分|公斤|顆|天|秒|分鐘)|1\/\d+|\d+\s?(?:a\.m\.|p\.m\.|am|pm))/gi;
+
+  return escaped.replace(pattern, '<strong class="desc-em">$1</strong>');
+}
+
 function renderPlayNode() {
   const rawCase = getCaseById(state.currentCaseId);
   const caseObj = typeof I18N !== "undefined" ? I18N.localizeCase(rawCase) : rawCase;
@@ -722,7 +736,7 @@ function renderPlayNode() {
   }
 
   dom.nodeTitle.textContent = node.title;
-  dom.nodeDesc.textContent = node.desc;
+  dom.nodeDesc.innerHTML = formatNodeDesc(node.desc);
 
   renderChoicesForNode(node, true);
 
