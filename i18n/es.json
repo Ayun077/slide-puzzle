@@ -1736,5 +1736,15 @@
  "營燈": "Farol de camping",
  "睡袋": "Saco de dormir",
  "烤棉花糖架": "Palo de malvaviscos",
- "天幕": "Toldo"
+ "天幕": "Toldo",
+ "選一張唱片，主頁和營地就會播那首音樂；主頁上方的「音樂盒」按鈕隨時能換。\n唱片可以在商店買，也能從釣魚、森林探險、季節祭典和貼紙簿拿到；還沒拿到的唱片可以先試聽整首。": "Elige un disco y el inicio y el campamento sonarán con esa canción; cámbialo cuando quieras con el botón Música de arriba del inicio.\nLos discos se compran en la tienda o se consiguen pescando, en expediciones, festivales y el álbum de pegatinas. Puedes escuchar enteras las canciones que aún no tienes.",
+ "在營地或小木屋按「拍照」，照片會存進相簿，最多留 60 張。\n網頁版點照片可以「分享」給朋友。": "Toca «Hacer foto» en el campamento o la cabaña para guardar la imagen en el álbum (hasta 60).\nEn la versión web, toca una foto para compartirla con amigos.",
+ "每天會有一位動物訪客上門，請你幫忙找一樣東西（魚、素材或料理）。\n交給牠就能拿到金幣和一封信。\n信都收在營地的信箱裡，有新信時主頁的營地會亮紅點。": "Cada día te visita un animal y te pide que encuentres algo (un pez, un material o un plato).\nEntrégaselo para ganar monedas y una carta.\nLas cartas llegan al buzón del campamento; verás un punto rojo en el campamento de la pantalla principal cuando haya una nueva.",
+ "營地的主人就是你！\n在這裡換髮型、衣服和配件。": "¡Tú eres el dueño del campamento!\nCambia aquí tu peinado, tu ropa y tus accesorios.",
+ "帳篷和營火一開始就搭好了，過關拿到的家具可以擺在營地或小木屋裡。\n按「擺放」可以自由移動家具，按「拍照」把營地存進相簿。\n每過一關，營地就長出一樣東西；每天有幾樣會熟，頭上冒泡泡時點一下就能採收。\n一整區全部過關，營地遠方會蓋起那一區的地標。\n信箱、營火料理、釣魚、營火之夜都在營地。": "La tienda y la fogata ya están montadas. Los muebles que consigues van al campamento o a la cabaña.\nToca «Colocar» para mover los muebles libremente y «Foto» para guardar tu campamento en el álbum.\nCada nivel superado hace crecer algo en el campamento. Cada día maduran algunas cosas: toca las que tienen burbuja para cosecharlas.\nAl completar una zona entera aparece su hito a lo lejos.\nEl buzón, la cocina de fogata, la pesca y la Noche de fogata están en el campamento.",
+ "用釣到的魚，加上營地採收、森林探險撿到的素材，在營火邊煮成料理。\n每道料理要用哪些食材都寫在上面，食材夠了就能煮。\n料理不能賣，主要用來完成上門訪客的委託。": "Cocina el pescado que pescas con materiales cosechados en el campamento o encontrados en expediciones, junto a la fogata.\nCada receta indica sus ingredientes; cuando los tengas todos, podrás cocinarla.\nLos platos no se pueden vender. Sirven sobre todo para los encargos de los visitantes.",
+ "已收集 %d / %d 張唱片。選一張，主頁和營地就會播這首": "%d / %d discos reunidos. Elige uno para oírlo en el inicio y en el campamento",
+ "還沒有照片。在營地或小木屋按「拍照」，人物、寵物都會入鏡！": "Aún no hay fotos. Pulsa «Hacer foto» en el campamento o la cabaña: ¡salen tu personaje y tus mascotas!",
+ "在營地買「紅色信箱」，信件會插在信箱上。": "Compra el Buzón rojo para el campamento y las cartas aparecerán allí.",
+ "下一關有頭目！": "¡En el siguiente nivel hay un jefe!"
 }

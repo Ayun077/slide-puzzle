@@ -1848,6 +1848,17 @@ func _to_leaderboard() -> void:
 
 func _next() -> void:
 	await _maybe_interstitial()
+	# 2026-12-02 開發者同意：第 5 關同時介紹鎖和第一個頭目太擠 → 下一關是第一次遇到頭目時，先在這裡看頭目戰說明
+	if proto == "a" and not is_custom and not ChapterBoss.of(proto, level_no + 1).is_empty() and not "boss" in SaveData.store.data["seen_intro"]:
+		SaveData.store.data["seen_intro"].append("boss")
+		SaveData.save_data()
+		_close_overlay()
+		_overlay = Ui.overlay(self, tr(INTROS["boss"][0]), tr("下一關有頭目！") + "\n" + tr(INTROS["boss"][1]), Ui.DANGER, [[tr("知道了"), _go_next, Ui.ACCENT]])
+		return
+	_go_next()
+
+
+func _go_next() -> void:
 	Session.level = level_no + 1
 	get_tree().reload_current_scene()
 

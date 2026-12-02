@@ -765,6 +765,7 @@ var _cook_page := false
 
 
 func show_cooking() -> void:
+	m.help_once.call_deferred("cooking")  # 第一次打開跳說明卡（2026-12-02 開發者：新手引導補營火料理）
 	_close()
 	_cook_page = true
 	var st = SaveData.store

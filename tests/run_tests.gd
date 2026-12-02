@@ -3126,3 +3126,13 @@ func _test_camp_harvest_landmarks() -> void:
 	var cmp_mm2 := FileAccess.get_file_as_string("res://scripts/ui/main_menu.gd")
 	check("tr(\"營地\"), 34)" in cmp_mm2 and "[[\"out\", \"營地\"], [\"in\", \"小木屋\"]]" in cmp_mm2, "營地頁標題是「營地」，分頁是營地／小木屋")
 	check(load("res://scripts/ui/pixel_person.gd").HEAD.has("bucket") and "\"bucket\")" in FileAccess.get_file_as_string("res://scripts/ui/pixel_person.gd"), "人物預設戴漁夫帽")
+	# 2026-12-02 新手引導補強
+	var cmp_OB = load("res://scripts/core/onboarding.gd")
+	var cmp_help_txt := ""
+	for cmp_hk in cmp_OB.HELP:
+		cmp_help_txt += String(cmp_OB.HELP[cmp_hk][2])
+	check(not ("屋外營地" in cmp_help_txt) and not ("通行證經驗和一封信" in cmp_help_txt) and not ("小木屋的主人" in cmp_help_txt), "說明文字跟上營地改名、通行證隱藏")
+	check(cmp_OB.HELP.has("cooking") and "cooking" in cmp_OB.HELP_ORDER and "m.help_once.call_deferred(\"cooking\")" in FileAccess.get_file_as_string("res://scripts/ui/adventure_pages.gd"), "營火料理第一次打開有說明卡")
+	check("擺放" in String(cmp_OB.HELP["cabin"][2]) and "拍照" in String(cmp_OB.HELP["cabin"][2]), "營地說明有講擺放和拍照")
+	var cmp_ga := FileAccess.get_file_as_string("res://scripts/ui/game_a.gd")
+	check("ChapterBoss.of(proto, level_no + 1)" in cmp_ga and "tr(\"下一關有頭目！\")" in cmp_ga, "第一次遇到頭目前，先在上一關按「下一關」時看頭目說明（第 5 關只跳鎖的說明）")

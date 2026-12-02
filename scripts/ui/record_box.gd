@@ -37,7 +37,7 @@ func open() -> Control:
 	scroll.custom_minimum_size = Vector2(580, maxf(360.0, vh - 560.0))
 	scroll.add_child(list)
 	var got: Array = Records.owned(st)
-	_root = Ui.overlay(_parent, tr("音樂盒"), tr("已收集 %d / %d 張唱片。選一張，主頁和小木屋就會播這首") % [got.size(), Records.all().size()],
+	_root = Ui.overlay(_parent, tr("音樂盒"), tr("已收集 %d / %d 張唱片。選一張，主頁和營地就會播這首") % [got.size(), Records.all().size()],
 		Ui.ACCENT, [[tr("關閉"), close]], scroll)
 	_root.set_meta("record_box", self)  # 視窗還在時留住這個物件（按鈕連到這裡的方法）
 	# 點視窗外面（暗色背景）也能關

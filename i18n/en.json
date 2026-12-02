@@ -1736,5 +1736,15 @@
  "營燈": "Camp lantern",
  "睡袋": "Sleeping bag",
  "烤棉花糖架": "Marshmallow stick",
- "天幕": "Tarp shelter"
+ "天幕": "Tarp shelter",
+ "選一張唱片，主頁和營地就會播那首音樂；主頁上方的「音樂盒」按鈕隨時能換。\n唱片可以在商店買，也能從釣魚、森林探險、季節祭典和貼紙簿拿到；還沒拿到的唱片可以先試聽整首。": "Pick a record and the home screen and camp will play that song; switch any time with the Music button at the top of the home screen.\nRecords can be bought in the shop or found by fishing, on expeditions, at festivals and in the sticker book. You can preview whole songs you don't own yet.",
+ "在營地或小木屋按「拍照」，照片會存進相簿，最多留 60 張。\n網頁版點照片可以「分享」給朋友。": "Tap \"Take photo\" at the camp or in the cabin to save a picture to your album (up to 60).\nIn the web version, tap a photo to share it with friends.",
+ "每天會有一位動物訪客上門，請你幫忙找一樣東西（魚、素材或料理）。\n交給牠就能拿到金幣和一封信。\n信都收在營地的信箱裡，有新信時主頁的營地會亮紅點。": "An animal visitor drops by every day and asks you to find something (a fish, a material or a dish).\nHand it over to get coins and a letter.\nLetters are kept in the mailbox at the camp; the camp on the home screen gets a red dot when a new one arrives.",
+ "營地的主人就是你！\n在這裡換髮型、衣服和配件。": "You're the owner of the camp!\nChange your hairstyle, clothes and accessories here.",
+ "帳篷和營火一開始就搭好了，過關拿到的家具可以擺在營地或小木屋裡。\n按「擺放」可以自由移動家具，按「拍照」把營地存進相簿。\n每過一關，營地就長出一樣東西；每天有幾樣會熟，頭上冒泡泡時點一下就能採收。\n一整區全部過關，營地遠方會蓋起那一區的地標。\n信箱、營火料理、釣魚、營火之夜都在營地。": "Your tent and campfire are already set up. Furniture you earn can go at the camp or in the cabin.\nTap \"Arrange\" to move furniture freely, and \"Photo\" to save your camp to the album.\nEach level you clear makes something grow at the camp. A few ripen every day — tap the ones with a bubble to harvest.\nClear a whole area and its landmark appears in the distance.\nThe mailbox, campfire cooking, fishing and Campfire Night are all at the camp.",
+ "用釣到的魚，加上營地採收、森林探險撿到的素材，在營火邊煮成料理。\n每道料理要用哪些食材都寫在上面，食材夠了就能煮。\n料理不能賣，主要用來完成上門訪客的委託。": "Cook fish you've caught with materials harvested at camp or found on expeditions — right by the campfire.\nEach recipe lists its ingredients; once you have them all, you can cook it.\nDishes can't be sold. They're mainly for the visitors' requests.",
+ "已收集 %d / %d 張唱片。選一張，主頁和營地就會播這首": "%d / %d records collected. Pick one to play on the home screen and at the camp",
+ "還沒有照片。在營地或小木屋按「拍照」，人物、寵物都會入鏡！": "No photos yet. Tap \"Take photo\" at the camp or in the cabin — you and your pets will be in the shot!",
+ "在營地買「紅色信箱」，信件會插在信箱上。": "Buy the Red Mailbox for your camp and letters will show up in it.",
+ "下一關有頭目！": "A boss awaits in the next level!"
 }

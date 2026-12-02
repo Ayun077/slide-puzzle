@@ -378,7 +378,7 @@ func show_mailbox() -> void:
 	m._content.add_theme_constant_override("separation", 14)
 	m._header(tr("信箱"), m.back_from_camp)  # 2026-12-01 信箱搬進營地
 	var letters: Array = st.data["visitors"]["letters"]
-	var hint := tr("訪客的信都收在這裡。") + ("" if st.owns("mailbox") else tr("在小木屋屋外買「紅色信箱」，信件會插在信箱上。"))
+	var hint := tr("訪客的信都收在這裡。") + ("" if st.owns("mailbox") else tr("在營地買「紅色信箱」，信件會插在信箱上。"))
 	var hl := Ui.label(hint, 20, Ui.DIM)
 	hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	m._content.add_child(hl)
@@ -1221,7 +1221,7 @@ func show_album() -> void:
 	m._header(tr("相簿"), m.show_cabin)
 	var list: Array = Photos.list()
 	if list.is_empty():
-		var l := Ui.label(tr("還沒有照片。在小木屋任何地方按「拍照」，人物、寵物都會入鏡！"), 22, Ui.DIM)
+		var l := Ui.label(tr("還沒有照片。在營地或小木屋按「拍照」，人物、寵物都會入鏡！"), 22, Ui.DIM)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		m._content.add_child(l)
 		return
