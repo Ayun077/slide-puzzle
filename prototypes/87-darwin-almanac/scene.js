@@ -22,8 +22,10 @@ const SceneStage = (() => {
   let mode = "stopped"; // "idle" | "action" | "stopped"
   let currentNodeId = "gs_1";
   let currentTags = [];
+  let currentSceneHint = null;
 
   let actionKey = null;
+  let currentActionHint = null;
   let actionStart = 0;
   let actionDuration = 1500;
   let onActionComplete = null;
@@ -84,18 +86,21 @@ const SceneStage = (() => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  function setIdle(nodeId, tags = []) {
+  function setIdle(nodeId, tags = [], sceneHint = null) {
     currentNodeId = nodeId;
     currentTags = Array.isArray(tags) ? [...tags] : [];
+    currentSceneHint = sceneHint || null;
     mode = "idle";
     actionKey = null;
+    currentActionHint = null;
     onActionComplete = null;
     startLoop();
   }
 
-  function playAction(key, callback) {
+  function playAction(key, callback, actionHint = null) {
     actionKey = key;
-    actionDuration = ACTION_DURATIONS[key] || 1500;
+    currentActionHint = actionHint || null;
+    actionDuration = ACTION_DURATIONS[key] || 1450;
     actionStart = performance.now();
     onActionComplete = callback;
     mode = "action";
@@ -1098,6 +1103,442 @@ const SceneStage = (() => {
     renderIdle(currentNodeId, t);
   }
 
+  function getParamActorPos(hint) {
+    const bg = (hint && hint.bg) || "courtyard";
+    let x = (hint && typeof hint.actorX === "number") ? hint.actorX : 235;
+    let y = 194;
+    if (bg === "storm") {
+      x = (hint && typeof hint.actorX === "number") ? hint.actorX : 248;
+      y = 136;
+    } else if (bg === "cliff") {
+      x = (hint && typeof hint.actorX === "number") ? hint.actorX : 176;
+      y = 130;
+    } else if (bg === "roof") {
+      x = (hint && typeof hint.actorX === "number") ? hint.actorX : 222;
+      y = 126;
+    } else if (bg === "bridge") {
+      y = 146;
+    } else if (bg === "sky") {
+      x = (hint && typeof hint.actorX === "number") ? hint.actorX : 236;
+      y = 170;
+    }
+    return { bg, x, y };
+  }
+
+  function drawParametricBg(bgType, t) {
+    drawSkyGradient("#070912", "#131726");
+    drawStars(t, 20);
+    if (bgType !== "sky" && bgType !== "cliff") {
+      drawGround(194, "#0d1019", GOLD_SOFT);
+    }
+
+    if (bgType === "cliff") {
+      // 懸崖平台 (x = 0..295, y = 130) + 右側海平線與木頭圍欄
+      ctx.strokeStyle = "rgba(214, 178, 94, 0.2)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(295, 194);
+      ctx.lineTo(W, 194);
+      ctx.stroke();
+
+      ctx.fillStyle = "#0b0e18";
+      ctx.strokeStyle = GOLD_SOFT;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      ctx.lineTo(0, 130);
+      ctx.lineTo(295, 130);
+      ctx.lineTo(325, H);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 木頭安全圍欄 (x = 16..205)
+      ctx.strokeStyle = GOLD;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(16, 104);
+      ctx.lineTo(205, 104);
+      ctx.moveTo(16, 117);
+      ctx.lineTo(205, 117);
+      [22, 68, 114, 160, 202].forEach((px) => {
+        ctx.moveTo(px, 100);
+        ctx.lineTo(px, 130);
+      });
+      ctx.stroke();
+    } else if (bgType === "storm") {
+      // 山峰與平坦山頂平台 (x = 185..315, y = 136)
+      ctx.fillStyle = "#0b0e18";
+      ctx.strokeStyle = GOLD_SOFT;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(0, 194);
+      ctx.lineTo(135, 194);
+      ctx.lineTo(185, 136);
+      ctx.lineTo(315, 136);
+      ctx.lineTo(375, 194);
+      ctx.lineTo(W, 194);
+      ctx.lineTo(W, H);
+      ctx.lineTo(0, H);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      if (Math.sin(t * 5.2) > 0.85) {
+        ctx.strokeStyle = GOLD;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(290, 18);
+        ctx.lineTo(272, 62);
+        ctx.lineTo(290, 66);
+        ctx.lineTo(274, 118);
+        ctx.stroke();
+      }
+    } else if (bgType === "river") {
+      // 河岸大樹 (x = 96) + 右側急流 (x = 260..540)
+      ctx.strokeStyle = GOLD_SOFT;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(96, 194);
+      ctx.lineTo(96, 128);
+      ctx.moveTo(96, 152);
+      ctx.lineTo(80, 136);
+      ctx.moveTo(96, 146);
+      ctx.lineTo(114, 132);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(96, 120, 20, 0, Math.PI * 2);
+      ctx.fillStyle = "#0b111a";
+      ctx.fill();
+      ctx.stroke();
+
+      const wg = ctx.createLinearGradient(0, 188, 0, H);
+      wg.addColorStop(0, "#12243b");
+      wg.addColorStop(1, "#080d17");
+      ctx.fillStyle = wg;
+      ctx.fillRect(260, 192, W - 260, H - 192);
+      ctx.strokeStyle = GOLD_SOFT;
+      ctx.beginPath();
+      ctx.moveTo(260, 192);
+      ctx.lineTo(W, 192);
+      ctx.stroke();
+    } else if (bgType === "roof") {
+      // 公寓外牆 + 斜屋頂 + 天窗
+      ctx.fillStyle = "#0b0e18";
+      ctx.strokeStyle = GOLD_SOFT;
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(70, 166, 360, H - 166);
+      ctx.strokeRect(70, 166, 360, H - 166);
+
+      ctx.fillStyle = "#0e121e";
+      ctx.strokeStyle = GOLD;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(70, 166);
+      ctx.lineTo(250, 108);
+      ctx.lineTo(430, 166);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 天窗框
+      ctx.strokeStyle = GOLD_SOFT;
+      ctx.beginPath();
+      ctx.moveTo(148, 141);
+      ctx.lineTo(188, 128);
+      ctx.lineTo(188, 138);
+      ctx.stroke();
+    } else if (bgType === "bridge") {
+      // 鐵橋橋面 (y = 146) + 欄杆 + 下方乾涸河床
+      ctx.fillStyle = "#0e121e";
+      ctx.strokeStyle = GOLD;
+      ctx.lineWidth = 1.4;
+      ctx.fillRect(0, 146, W, 12);
+      ctx.strokeRect(0, 146, W, 12);
+      ctx.strokeStyle = GOLD_SOFT;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(0, 124);
+      ctx.lineTo(W, 124);
+      for (let rx = 24; rx < W; rx += 48) {
+        ctx.moveTo(rx, 124);
+        ctx.lineTo(rx, 146);
+      }
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, 218);
+      ctx.lineTo(W, 218);
+      ctx.stroke();
+    } else if (bgType === "powerline") {
+      // 右側電塔與斷落帶電弧電線
+      ctx.strokeStyle = GOLD;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(396, 194);
+      ctx.lineTo(408, 54);
+      ctx.lineTo(420, 194);
+      ctx.moveTo(388, 74);
+      ctx.lineTo(428, 74);
+      ctx.stroke();
+      ctx.strokeStyle = CRIMSON;
+      ctx.beginPath();
+      ctx.moveTo(388, 74);
+      ctx.quadraticCurveTo(338, 142, 296, 192);
+      ctx.stroke();
+    } else if (bgType === "sky") {
+      // 高空雲海 + 左側機艙地板與敞開機門
+      drawSkyBg(t, 3200);
+      ctx.fillStyle = "#0b0e18";
+      ctx.strokeStyle = GOLD;
+      ctx.lineWidth = 1.4;
+      ctx.fillRect(0, 62, 298, 108);
+      ctx.strokeRect(0, 62, 298, 108);
+      ctx.strokeStyle = GOLD_SOFT;
+      ctx.fillStyle = "rgba(18, 26, 44, 0.55)";
+      ctx.fillRect(224, 74, 68, 96);
+      ctx.strokeRect(224, 74, 68, 96);
+    } else if (bgType === "highway") {
+      drawDesertBg(t);
+    } else if (bgType === "ruins" || bgType === "workshop" || bgType === "corridor" || bgType === "table") {
+      ctx.strokeStyle = GOLD_SOFT;
+      ctx.lineWidth = 1.1;
+      ctx.strokeRect(32, 52, 476, 142);
+      if (bgType === "ruins") {
+        // 頭頂厚重混凝土樓板 + 中央唯一承重柱
+        ctx.fillStyle = "#111521";
+        ctx.fillRect(80, 52, 380, 18);
+        ctx.strokeRect(80, 52, 380, 18);
+        ctx.fillStyle = GOLD_GLOW;
+        ctx.fillRect(256, 70, 28, 124);
+        ctx.strokeRect(256, 70, 28, 124);
+      } else if (bgType === "table") {
+        ctx.strokeStyle = GOLD;
+        ctx.beginPath();
+        ctx.moveTo(210, 152);
+        ctx.lineTo(330, 152);
+        ctx.moveTo(270, 152);
+        ctx.lineTo(270, 194);
+        ctx.stroke();
+      }
+    }
+  }
+
+  function drawCrowdSilhouettes(hint, baseY, t) {
+    const count = hint && hint.crowd;
+    if (!count || count <= 0) return;
+    const bg = (hint && hint.bg) || "courtyard";
+
+    ctx.save();
+    if (bg === "cliff") {
+      // 遊客全數站在左側木圍欄內 (x = 56, 98, 138)
+      const xs = [56, 98, 138];
+      for (let i = 0; i < Math.min(3, count); i++) {
+        const bob = Math.sin(t * 2.1 + i * 1.3) * 1.0;
+        ctx.globalAlpha = 0.78;
+        drawActor(xs[i], 130 + bob, { facing: 1, scale: 0.86, time: t + i });
+      }
+      ctx.restore();
+      return;
+    }
+
+    if (bg === "storm") {
+      // 客戶站在左側山坡下方抬頭看 (y = 194)
+      const xs = [54, 88, 120];
+      for (let i = 0; i < Math.min(3, count); i++) {
+        const bob = Math.sin(t * 2.1 + i * 1.3) * 1.0;
+        ctx.globalAlpha = 0.76;
+        drawActor(xs[i], 194 + bob, { facing: 1, scale: 0.86, time: t + i });
+      }
+      ctx.restore();
+      return;
+    }
+
+    if (bg === "roof") {
+      // 伴侶坐在右側斜屋瓦上舉杯 (x = 278, y = 132)
+      const bob = Math.sin(t * 2.2) * 0.9;
+      ctx.globalAlpha = 0.85;
+      drawActor(278, 132 + bob, { facing: -1, armR: -1.1, scale: 0.9, time: t });
+      ctx.restore();
+      return;
+    }
+
+    if (bg === "sky") {
+      // 學員與教練站在機艙地板左側 (y = 170)
+      const xs = [132, 174];
+      for (let i = 0; i < Math.min(2, count); i++) {
+        const bob = Math.sin(t * 2.4 + i) * 0.8;
+        ctx.globalAlpha = 0.82;
+        drawActor(xs[i], 170 + bob, { facing: 1, scale: 0.88, time: t + i });
+      }
+      ctx.restore();
+      return;
+    }
+
+    if (bg === "powerline" || bg === "highway") {
+      // 後方車輛駕駛 / 計時友人皆站在左側安全處
+      const xs = [72, 114, 150];
+      for (let i = 0; i < Math.min(3, count); i++) {
+        const bob = Math.sin(t * 2.2 + i * 1.2) * 1.0;
+        ctx.globalAlpha = 0.76;
+        drawActor(xs[i], 194 + bob, { facing: 1, scale: 0.86, time: t + i });
+      }
+      ctx.restore();
+      return;
+    }
+
+    const leftPositions = [62, 92, 124, 152];
+    const rightPositions = [466, 434, 404, 376];
+    const total = Math.min(8, count);
+    const leftCount = Math.ceil(total / 2);
+    const rightCount = total - leftCount;
+
+    for (let i = 0; i < leftCount; i++) {
+      const px = leftPositions[i % leftPositions.length];
+      const bob = Math.sin(t * 2.1 + i * 1.3) * 1.1;
+      ctx.globalAlpha = 0.72;
+      drawActor(px, baseY + bob, { facing: 1, scale: 0.86, time: t + i });
+    }
+    for (let i = 0; i < rightCount; i++) {
+      const px = rightPositions[i % rightPositions.length];
+      const bob = Math.sin(t * 2.3 + i * 1.7) * 1.1;
+      ctx.globalAlpha = 0.72;
+      drawActor(px, baseY + bob, { facing: -1, scale: 0.86, time: t + i });
+    }
+    ctx.restore();
+  }
+
+  function drawShooterSilhouette(x, baseY, facing, t) {
+    const bob = Math.sin(t * 3.1) * 0.8;
+    ctx.save();
+    drawActor(x, baseY + bob, { facing, armR: -1.45, scale: 0.96, time: t });
+    const dir = facing >= 0 ? 1 : -1;
+    const gx = x + dir * 16;
+    const gy = baseY - 38 + bob;
+    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(gx, gy);
+    ctx.lineTo(gx + dir * 28, gy);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(224, 82, 82, 0.36)";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(gx + dir * 30, gy);
+    ctx.lineTo(255, gy);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  function drawSceneProp(propType, baseY, t, actorX = 235) {
+    if (!propType) return;
+    ctx.save();
+    ctx.strokeStyle = GOLD;
+    ctx.fillStyle = GOLD_GLOW;
+    ctx.lineWidth = 1.3;
+
+    if (propType === "potionTable") {
+      ctx.fillRect(184, baseY - 22, 46, 22);
+      ctx.strokeRect(184, baseY - 22, 46, 22);
+      ctx.beginPath();
+      ctx.moveTo(192, baseY - 25);
+      ctx.lineTo(222, baseY - 25);
+      ctx.stroke();
+      ctx.strokeRect(204, baseY - 32, 8, 9);
+    } else if (propType === "vest") {
+      ctx.strokeRect(actorX - 9, baseY - 40, 18, 22);
+    } else if (propType === "lightningRing") {
+      ctx.beginPath();
+      ctx.arc(actorX + 13, baseY - 62, 10, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(actorX + 13, baseY - 52);
+      ctx.lineTo(actorX + 13, baseY - 20);
+      ctx.stroke();
+    } else if (propType === "catfish") {
+      const fx = 390 + Math.sin(t * 3) * 14;
+      ctx.beginPath();
+      ctx.ellipse(fx, baseY + 18, 30, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = CRIMSON;
+      ctx.beginPath();
+      ctx.moveTo(actorX + 11, baseY - 32);
+      ctx.lineTo(fx - 26, baseY + 16);
+      ctx.stroke();
+    } else if (propType === "wine") {
+      ctx.strokeRect(250, 110, 7, 14);
+    } else if (propType === "carQueue") {
+      ctx.fillRect(46, baseY - 26, 62, 22);
+      ctx.strokeRect(46, baseY - 26, 62, 22);
+      ctx.beginPath();
+      ctx.arc(62, baseY, 6, 0, Math.PI * 2);
+      ctx.arc(92, baseY, 6, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (propType === "tableGun") {
+      ctx.strokeStyle = CRIMSON;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(260, baseY - 44);
+      ctx.lineTo(282, baseY - 44);
+      ctx.lineTo(282, baseY - 36);
+      ctx.stroke();
+    } else if (propType === "anvilBomb") {
+      ctx.fillRect(266, baseY - 30, 34, 30);
+      ctx.strokeRect(266, baseY - 30, 34, 30);
+      ctx.strokeStyle = CRIMSON;
+      ctx.beginPath();
+      ctx.arc(283, baseY - 38, 7, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (propType === "bungeeCord") {
+      ctx.strokeStyle = GOLD_SOFT;
+      ctx.beginPath();
+      ctx.moveTo(actorX, baseY);
+      ctx.quadraticCurveTo(actorX + 20, baseY + 42, actorX + 40, baseY);
+      ctx.stroke();
+    } else if (propType === "vending") {
+      ctx.fillRect(272, baseY - 78, 44, 78);
+      ctx.strokeRect(272, baseY - 78, 44, 78);
+      ctx.strokeRect(279, baseY - 68, 30, 34);
+    } else if (propType === "phoneSelfie") {
+      ctx.strokeRect(actorX + 18, baseY - 62, 9, 15);
+      ctx.beginPath();
+      ctx.moveTo(actorX + 7, baseY - 40);
+      ctx.lineTo(actorX + 20, baseY - 54);
+      ctx.stroke();
+    } else if (propType === "crackingPillar") {
+      ctx.strokeStyle = CRIMSON;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(256, 120);
+      ctx.lineTo(282, 134);
+      ctx.lineTo(264, 150);
+      ctx.stroke();
+    } else if (propType === "rocketCar") {
+      ctx.fillRect(190, baseY - 26, 94, 22);
+      ctx.strokeRect(190, baseY - 26, 94, 22);
+      ctx.strokeRect(216, baseY - 38, 42, 10);
+      ctx.beginPath();
+      ctx.arc(210, baseY, 7, 0, Math.PI * 2);
+      ctx.arc(266, baseY, 7, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function renderSceneHintExtras(hint, baseY, t, actorX = 235) {
+    if (!hint) return;
+    if (hint.crowd) {
+      drawCrowdSilhouettes(hint, baseY, t);
+    }
+    if (hint.shooter) {
+      drawShooterSilhouette(332, baseY, -1, t);
+    }
+    if (hint.prop) {
+      drawSceneProp(hint.prop, baseY, t, actorX);
+    }
+  }
+
   function renderIdle(nodeId, t) {
     const hasFumes = currentTags.includes("滿身油味");
     const bob = Math.sin(t * 2.8) * 1.2;
@@ -1193,6 +1634,14 @@ const SceneStage = (() => {
       drawActor(195, 194 + bob, { facing: 1, armR: -1.3 });
       drawRetriever(305 + Math.sin(t * 14) * 5, 194, -1, t, true, true);
       drawCaption("黃金獵犬叼著冒煙炸藥全速奔回！", CRIMSON);
+    } else if (currentSceneHint) {
+      const pos = getParamActorPos(currentSceneHint);
+      drawParametricBg(pos.bg, t);
+      renderSceneHintExtras(currentSceneHint, pos.y, t, pos.x);
+      drawActor(pos.x, pos.y + bob, { facing: 1, time: t });
+      if (currentSceneHint.caption) {
+        drawCaption(currentSceneHint.caption);
+      }
     }
 
     drawArchivalFrame(0);
@@ -1215,7 +1664,9 @@ const SceneStage = (() => {
       "pd_open_boom",
       "fl_dog_truck",
     ]);
-    if (impactKeys.has(key) && p > 0.48 && p < 0.85) {
+    const actionType = currentActionHint ? currentActionHint.type : "";
+    const isParamImpact = ["spark", "shoot", "blast", "crush", "rocket", "fall"].includes(actionType);
+    if ((impactKeys.has(key) || (!ACTION_DURATIONS[key] && isParamImpact)) && p > 0.48 && p < 0.85) {
       const mag = (1 - (p - 0.48) / 0.37) * 5;
       shakeX = (Math.random() - 0.5) * mag * 2;
       shakeY = (Math.random() - 0.5) * mag * 2;
@@ -1643,6 +2094,62 @@ const SceneStage = (() => {
           drawExplosion(425, 185, lerp(22, 66, (p - 0.55) / 0.45), t);
           drawImpactWord(425, 68, "SUNK!", "#a78bfa");
           drawCaption("冰層炸裂！全新卡車直接沉進湖底！", "#a78bfa");
+        }
+        break;
+      }
+
+      default: {
+        const pos = getParamActorPos(currentSceneHint);
+        const bg = pos.bg;
+        const startX = pos.x;
+        const baseY = pos.y;
+        const aType = (currentActionHint && currentActionHint.type) || "safe";
+        const caption = (currentActionHint && currentActionHint.caption) || "命運已定…";
+        drawParametricBg(bg, t);
+
+        renderSceneHintExtras(currentSceneHint, baseY, t, startX);
+        if (aType === "prepare") {
+          const ax = lerp(startX, startX + 22, clamp01(p * 1.2));
+          drawActor(ax, baseY, { facing: 1, legStride: Math.sin(p * 10) * 0.35, armR: lerp(-0.2, -0.85, p), time: t });
+          drawCaption(caption);
+        } else if (aType === "climb") {
+          const ax = lerp(startX, startX + 24, clamp01(p * 1.1));
+          const ay = baseY - Math.sin(p * Math.PI) * 14;
+          drawActor(ax, ay, { facing: 1, armR: -0.95, time: t });
+          drawCaption(caption);
+        } else if (aType === "brace") {
+          const ax = lerp(startX, startX - 13, clamp01(p * 1.1));
+          drawActor(ax, baseY, { facing: 1, lean: lerp(0, -0.18, p), armR: -1.05, time: t });
+          drawCaption(caption);
+        } else if (aType === "fall") {
+          const ay = p < 0.45 ? baseY : lerp(baseY, 260, (p - 0.45) / 0.55);
+          drawActor(lerp(startX, startX + 55, p), ay, { facing: 1, lean: p > 0.45 ? 0.8 : 0.1 });
+          drawCaption(caption, p > 0.5 ? CRIMSON : GOLD);
+        } else if (aType === "rocket") {
+          const rx = lerp(180, 560, p * p);
+          const ry = p > 0.5 ? lerp(180, 90, (p - 0.5) / 0.5) : 180;
+          drawActor(rx, ry, { facing: 1, lean: 0.3 });
+          if (p > 0.2) drawExplosion(rx - 26, ry - 12, 22 + Math.sin(t * 20) * 6, t);
+          drawCaption(caption, p > 0.5 ? CRIMSON : GOLD);
+        } else if (aType === "blast" || aType === "spark") {
+          drawActor(startX, baseY, { facing: 1, armR: -1.1 });
+          if (p > 0.5) {
+            drawExplosion(startX + 33, baseY - 36, lerp(16, 62, (p - 0.5) / 0.5), t);
+            drawCaption(caption, CRIMSON);
+          } else {
+            drawCaption(caption);
+          }
+        } else if (aType === "shoot" || aType === "crush" || aType === "pull") {
+          drawActor(lerp(startX, aType === "pull" ? startX + 60 : startX + 15, p), baseY, { facing: 1, armR: -0.9 });
+          if (p > 0.55) {
+            drawImpactWord(startX + 40, baseY - 82, aType === "crush" ? "COLLAPSE!" : "IMPACT!", CRIMSON);
+            drawCaption(caption, CRIMSON);
+          } else {
+            drawCaption(caption);
+          }
+        } else {
+          drawActor(lerp(startX, startX - 65, clamp01(p * 1.4)), baseY, { facing: -1, legStride: Math.sin(p * 12) * 0.4 });
+          drawCaption(caption, SAFE_GREEN);
         }
         break;
       }

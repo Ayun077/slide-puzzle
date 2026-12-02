@@ -35,7 +35,7 @@
           <button class="pill-btn almanac-btn" id="openAlmanacBtn" type="button">
             <span data-icon="book"></span>
             <span>牌冊</span>
-            <span class="count-text" id="almanacCountBadge">0/22</span>
+            <span class="count-text" id="almanacCountBadge">0/78</span>
           </button>
           <button class="icon-btn" id="muteBtn" type="button" title="音效開關" aria-label="音效開關" data-icon="soundOn"></button>
         </div>
@@ -179,9 +179,11 @@
       <section class="view-section hidden" id="almanacView">
         <div class="almanac-top-bar">
           <button class="page-btn" id="backToDrawBtn" type="button">← 返回抽牌</button>
-          <span class="almanac-book-title">大阿爾克那牌冊</span>
-          <span class="page-indicator" id="bookProgressText">0 / 22</span>
+          <span class="almanac-book-title">78 張達爾文牌冊</span>
+          <span class="page-indicator" id="bookProgressText">0 / 78</span>
         </div>
+
+        <div class="suit-tabs" id="suitTabs"></div>
 
         <div class="case-grid" id="caseList">
           <!-- 由 game.js 動態渲染為 3×4 單頁 12 張大牌 -->
@@ -328,6 +330,11 @@
 
   <script src="./audio.js"></script>
   <script src="./cases.js"></script>
+  <script src="./cases-major-ext.js"></script>
+  <script src="./cases-wands.js"></script>
+  <script src="./cases-cups.js"></script>
+  <script src="./cases-swords.js"></script>
+  <script src="./cases-pentacles.js"></script>
   <script src="./tarot-art.js"></script>
   <script src="./scene.js"></script>
   <script src="./game.js"></script>

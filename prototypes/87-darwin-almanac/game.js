@@ -13,6 +13,7 @@ const state = {
   history: [], // [{ nodeId, tags: [...] }]
   filter: "all",
   modalCaseId: null, // 若設定，圖鑑彈窗僅顯示該張大牌的結局與預言
+  almanacSuit: "major",
   page: 0,
   drawnCaseIds: [],
   selectedDrawCaseId: null,
@@ -47,6 +48,7 @@ const dom = {
 
   backToDrawBtn: document.getElementById("backToDrawBtn"),
   bookProgressText: document.getElementById("bookProgressText"),
+  suitTabs: document.getElementById("suitTabs"),
   caseList: document.getElementById("caseList"),
   prevPageBtn: document.getElementById("prevPageBtn"),
   nextPageBtn: document.getElementById("nextPageBtn"),
@@ -154,14 +156,21 @@ function getArcanaStats() {
   return { unlockedArcana, uprightCount, reversedCount };
 }
 
+function getSuitCards(suitKey) {
+  if (typeof TAROT_DECK !== "undefined") {
+    return TAROT_DECK.filter((c) => c.suit === suitKey);
+  }
+  return MAJOR_ARCANA;
+}
+
 function updateTopBadge() {
   const { unlockedArcana, uprightCount, reversedCount } = getArcanaStats();
-  const totalArcana = MAJOR_ARCANA.length;
-  dom.almanacCountBadge.textContent = `${unlockedArcana}/${totalArcana}`;
+  const totalDeck = typeof TAROT_DECK !== "undefined" ? TAROT_DECK.length : MAJOR_ARCANA.length;
+  dom.almanacCountBadge.textContent = `${unlockedArcana}/${totalDeck}`;
 
   if (dom.homeUprightCount) dom.homeUprightCount.textContent = `${uprightCount}/${CASES.length}`;
   if (dom.homeReversedCount) dom.homeReversedCount.textContent = `${reversedCount}/${CASES.length}`;
-  if (dom.bookProgressText) dom.bookProgressText.textContent = `${unlockedArcana} / ${totalArcana}`;
+  if (dom.bookProgressText) dom.bookProgressText.textContent = `${unlockedArcana} / ${totalDeck}`;
   if (dom.filterAllBtn) dom.filterAllBtn.textContent = `全部 (${Object.keys(ENDINGS).length})`;
 }
 
@@ -316,13 +325,36 @@ function showProphecyForCase(caseObj) {
   `;
 }
 
-// === 2. 圖鑑頁：3×4 翻頁大阿爾克那牌冊 ===
+// === 2. 圖鑑頁：3×4 翻頁 78 張牌冊 ===
 function renderAlmanacBook() {
   updateTopBadge();
-  const totalPages = Math.ceil(MAJOR_ARCANA.length / PAGE_SIZE);
+  const suitCards = getSuitCards(state.almanacSuit);
+  const totalPages = Math.max(1, Math.ceil(suitCards.length / PAGE_SIZE));
   state.page = Math.max(0, Math.min(state.page, totalPages - 1));
   const startIdx = state.page * PAGE_SIZE;
-  const pageItems = MAJOR_ARCANA.slice(startIdx, startIdx + PAGE_SIZE);
+  const pageItems = suitCards.slice(startIdx, startIdx + PAGE_SIZE);
+
+  if (dom.suitTabs && typeof DECK_SUITS !== "undefined") {
+    dom.suitTabs.innerHTML = DECK_SUITS.map((s) => {
+      const cards = getSuitCards(s.key);
+      const unlocked = cards.filter((card) => {
+        const c = card.caseId ? getCaseById(card.caseId) : null;
+        return c && c.endingIds.some((id) => state.unlocked.has(id));
+      }).length;
+      const isActive = state.almanacSuit === s.key;
+      return `<button type="button" class="suit-tab ${isActive ? "active" : ""}" data-suit="${s.key}">${s.short} ${unlocked}/${cards.length}</button>`;
+    }).join("");
+
+    dom.suitTabs.querySelectorAll(".suit-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (state.almanacSuit === btn.dataset.suit) return;
+        SoundFX.playClick();
+        state.almanacSuit = btn.dataset.suit;
+        state.page = 0;
+        renderAlmanacBook();
+      });
+    });
+  }
 
   dom.pageIndicator.textContent = `第 ${state.page + 1} / ${totalPages} 頁`;
   dom.prevPageBtn.disabled = state.page <= 0;
@@ -334,10 +366,11 @@ function renderAlmanacBook() {
     if (!c) {
       const slot = document.createElement("div");
       slot.className = "tarot-slot-empty";
+      const placeholderTitle = arcana.plannedTitle ? arcana.plannedTitle : "待收錄";
       slot.innerHTML = `
         <span class="slot-roman">${arcana.roman}</span>
         <span class="slot-label">${arcana.name}</span>
-        <span class="slot-label" style="font-size:8px;opacity:0.7;">待收錄</span>
+        <span class="slot-label" style="font-size:8px;opacity:0.72;padding:0 4px;">${placeholderTitle}</span>
       `;
       dom.caseList.appendChild(slot);
       return;
@@ -453,14 +486,14 @@ function renderPlayNode() {
   node.facts.forEach((fact) => {
     const chip = document.createElement("div");
     chip.className = "fact-chip";
-    chip.innerHTML = `<span class="fact-k">${fact.label}：</span><span class="fact-v">${fact.value}</span>`;
+    chip.innerHTML = `<span class="fact-k">${fact.label || fact.k}：</span><span class="fact-v">${fact.value || fact.v}</span>`;
     dom.factsGrid.appendChild(chip);
   });
 
   state.isAnimating = false;
   dom.stageStatus.classList.add("hidden");
   if (typeof SceneStage !== "undefined") {
-    SceneStage.setIdle(state.currentNodeId, state.tags);
+    SceneStage.setIdle(state.currentNodeId, state.tags, node.sceneHint || null);
   }
 
   dom.nodeTitle.textContent = node.title;
@@ -471,9 +504,11 @@ function renderPlayNode() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "choice-btn";
+    const mainTxt = choice.label || choice.text || "";
+    const metaTxt = choice.meta || choice.tag || "";
     btn.innerHTML = `
-      <span class="choice-main">${choice.label}</span>
-      <span class="choice-meta">${choice.meta}</span>
+      <span class="choice-main">${mainTxt}</span>
+      ${metaTxt ? `<span class="choice-meta">${metaTxt}</span>` : ""}
     `;
     btn.addEventListener("click", () => handleChoice(choice, btn));
     dom.choiceList.appendChild(btn);
@@ -498,7 +533,7 @@ function handleChoice(choice, clickedBtn) {
 
   const animKey = isConditional
     ? choice.conditionalEnding.actionAnim || choice.actionAnim
-    : choice.actionAnim;
+    : choice.actionAnim || (choice.actionHint ? `param_${choice.actionHint.type}` : null);
 
   const resolveOutcome = () => {
     state.isAnimating = false;
@@ -511,6 +546,11 @@ function handleChoice(choice, clickedBtn) {
 
     if (choice.endingId) {
       showEnding(choice.endingId);
+      return;
+    }
+
+    if (choice.next && ENDINGS[choice.next]) {
+      showEnding(choice.next);
       return;
     }
 
@@ -528,11 +568,11 @@ function handleChoice(choice, clickedBtn) {
       SoundFX.playTag();
     }
 
-    state.currentNodeId = choice.nextNode;
+    state.currentNodeId = choice.nextNode || choice.next;
     renderPlayNode();
   };
 
-  if (typeof SceneStage !== "undefined" && animKey) {
+  if (typeof SceneStage !== "undefined" && (animKey || choice.actionHint)) {
     state.isAnimating = true;
     SoundFX.playClick();
     dom.stageStatus.classList.remove("hidden");
@@ -545,7 +585,7 @@ function handleChoice(choice, clickedBtn) {
     dom.restartCaseBtn.disabled = true;
     dom.backHomeBtn.disabled = true;
 
-    SceneStage.playAction(animKey, resolveOutcome);
+    SceneStage.playAction(animKey || "param_action", resolveOutcome, choice.actionHint || null);
   } else {
     resolveOutcome();
   }
@@ -871,7 +911,7 @@ function bindEvents() {
 
   if (dom.nextPageBtn) {
     dom.nextPageBtn.addEventListener("click", () => {
-      const totalPages = Math.ceil(MAJOR_ARCANA.length / PAGE_SIZE);
+      const totalPages = Math.max(1, Math.ceil(getSuitCards(state.almanacSuit).length / PAGE_SIZE));
       if (state.page >= totalPages - 1) return;
       SoundFX.playClick();
       state.page += 1;
@@ -889,7 +929,7 @@ function bindEvents() {
     dom.caseList.addEventListener("touchend", (e) => {
       if (!e.changedTouches || !e.changedTouches[0]) return;
       const dx = e.changedTouches[0].clientX - touchStartX;
-      const totalPages = Math.ceil(MAJOR_ARCANA.length / PAGE_SIZE);
+      const totalPages = Math.max(1, Math.ceil(getSuitCards(state.almanacSuit).length / PAGE_SIZE));
       if (dx < -50 && state.page < totalPages - 1) {
         SoundFX.playClick();
         state.page += 1;
