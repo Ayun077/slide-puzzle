@@ -1607,6 +1607,7 @@ func _check_end() -> void:
 		var new_best := false
 		var btns := []
 		var first_perfect := false
+		var prev_stars_shown := 0  # 這次過關前這關的星數（0 = 第一次過這關）
 		var boss_bonus := 0  # 第一次打倒章末頭目的額外金幣
 		var newly: Array[String] = []
 		var grown := ""  # 第一次過主線這關：營地長出的東西（2026-12-01）
@@ -1621,6 +1622,7 @@ func _check_end() -> void:
 				grown = CampGrowth.name_of(CampGrowth.kind_of(level_no))
 				landmark = CampGrowth.landmark_from_clear(SaveData.store.data["cleared"]["a"], level_no)
 			var prev_stars := SaveData.store.stars(proto, level_no)  # 通行證只給新拿到的星星（2026-11-27）
+			prev_stars_shown = prev_stars
 			SaveData.mark_cleared(proto, level_no, stars)
 			newly = Unlocks.newly_unlocked(prev_cleared, Unlocks.cleared_count(SaveData.store), SaveData.store)
 			if perfect:
@@ -1678,7 +1680,9 @@ func _check_end() -> void:
 		sc.add_child(star_row)
 		extra.add_child(sc)
 		if perfect:
-			var pl := Ui.label(tr("★ 完美過關 ★") + ("　" + tr("第一次！") if first_perfect else ""), 26, Color("#b8860b"))
+			# 2026-12-03 開發者：「重複通關幾次都會顯示完美通關第一次？」— 原本每一關第一次完美都寫「第一次！」，
+			# 連著完美過好幾關就像每次都說第一次 → 只有「之前過過這關、這次才第一次完美」才寫「這關第一次完美！」
+			var pl := Ui.label(tr("★ 完美過關 ★") + ("　" + tr("這關第一次完美！") if first_perfect and prev_stars_shown > 0 else ""), 26, Color("#b8860b"))
 			if PixelUi.on():
 				pl.add_theme_color_override("font_shadow_color", Color("#fff0b8"))
 				pl.add_theme_constant_override("shadow_offset_y", 2)

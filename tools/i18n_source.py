@@ -1816,6 +1816,7 @@ T = {
     "還沒有照片。在營地或小木屋按「拍照」，人物、寵物都會入鏡！": ("No photos yet. Tap \"Take photo\" at the camp or in the cabin — you and your pets will be in the shot!", "まだ写真がないよ。キャンプや小屋で「写真を撮る」を押すと、人物もペットも写るよ！", "Aún no hay fotos. Pulsa «Hacer foto» en el campamento o la cabaña: ¡salen tu personaje y tus mascotas!"),
     "在營地買「紅色信箱」，信件會插在信箱上。": ("Buy the Red Mailbox for your camp and letters will show up in it.", "キャンプに「赤いポスト」を買うと、手紙がポストに届きます。", "Compra el Buzón rojo para el campamento y las cartas aparecerán allí."),
     "下一關有頭目！": ("A boss awaits in the next level!", "次のステージにはボスがいます！", "¡En el siguiente nivel hay un jefe!"),
+    "這關第一次完美！": ("First perfect on this level!", "このステージ初のパーフェクト！", "¡Primera vez perfecto en este nivel!"),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}

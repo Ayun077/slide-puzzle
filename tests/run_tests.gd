@@ -3146,4 +3146,5 @@ func _test_camp_harvest_landmarks() -> void:
 	cmp_cv._t = 1.0
 	var cmp_w0: Array = cmp_cv._wander_state()
 	check(bool(cmp_w1[2]) and float(cmp_w1[0]) > 0.0 and not bool(cmp_w0[2]) and float(cmp_w0[0]) == 0.0, "訪客一輪裡有走有停")
+	check("first_perfect and prev_stars_shown > 0" in FileAccess.get_file_as_string("res://scripts/ui/game_a.gd"), "「這關第一次完美！」只在之前過過、這次才第一次完美時出現")
 	cmp_cv.free()
