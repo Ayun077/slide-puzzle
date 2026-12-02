@@ -98,10 +98,10 @@ func home_banner(h: float = 200.0) -> Control:
 	box.add_child(view)
 	if load("res://scripts/core/unlocks.gd").is_open(st, "cabin"):
 		# 2026-12-02 開發者：「只有點擊小木屋會到屋內，外部應該要可以採集植物」
-		# → 點小木屋進屋內、點熟的植物直接採收、點池塘／營火／信箱照營地的功能、其他地方進屋外營地
+		# → 點小木屋進屋內、點熟的植物直接採收、點池塘／營火／信箱照營地的功能
+		# （2026-12-02 開發者：「點擊整個營地都還是會進入小木屋」→ 空地不再打開營地頁（那頁標題是「小木屋」），點了沒反應）
 		view.growth_ripe = CampGrowth.ripe(st, today())
 		view.camp_tap = true
-		view.camp_tap_any = true
 		view.mouse_filter = Control.MOUSE_FILTER_STOP
 		view.camp_tapped.connect(_banner_tap)
 	# 訪客（按了打開委託；小木屋還沒解鎖前先不出現）
@@ -187,7 +187,7 @@ func home_banner(h: float = 200.0) -> Control:
 	return frame
 
 
-## 主頁橫幅點到東西：小木屋 → 屋內；熟的植物 → 採收（留在主頁）；池塘／營火／信箱 → 照營地；其他 → 屋外營地
+## 主頁橫幅點到東西：小木屋 → 屋內；熟的植物 → 採收（留在主頁）；池塘／營火／信箱 → 照營地；空地 → 不動
 func _banner_tap(what: String) -> void:
 	m._mark_guide_seen("cabin")
 	if what == "house":
@@ -196,8 +196,7 @@ func _banner_tap(what: String) -> void:
 		m._harvest([int(what.substr(8))], true)
 	elif what in ["pond", "campfire", "mailbox"]:
 		m._on_camp_tap(what)
-	else:
-		m.show_cabin("out")
+		m.camp_from_home = true  # 用完回主頁（開頁面時 show_cabin 不會被叫到，所以放在後面設）
 
 
 ## 主頁上方中間（原本放標誌的地方）：今天的季節天氣＋信箱＋營火之夜
@@ -377,7 +376,7 @@ func show_mailbox() -> void:
 	SaveData.save_data()
 	m._clear()
 	m._content.add_theme_constant_override("separation", 14)
-	m._header(tr("信箱"), m.show_cabin.bind("out"))  # 2026-12-01 信箱搬進營地
+	m._header(tr("信箱"), m.back_from_camp)  # 2026-12-01 信箱搬進營地
 	var letters: Array = st.data["visitors"]["letters"]
 	var hint := tr("訪客的信都收在這裡。") + ("" if st.owns("mailbox") else tr("在小木屋屋外買「紅色信箱」，信件會插在信箱上。"))
 	var hl := Ui.label(hint, 20, Ui.DIM)
@@ -810,7 +809,7 @@ func _cast_with(bait: String) -> void:
 	var g: Control = load("res://scripts/ui/fishing_game.gd").new()
 	g.bait = bait
 	g.date = today()
-	g.finished.connect(func(): m.show_cabin())
+	g.finished.connect(func(): m.back_from_camp(""))
 	m.add_child(g)
 
 

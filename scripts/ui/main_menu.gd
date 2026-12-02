@@ -230,6 +230,7 @@ func _coin_badge(with_stars: bool = false) -> Control:
 # ---------- 小木屋 ----------
 
 var _cabin_area := "in"
+var camp_from_home := false  # 從主頁橫幅直接點池塘／營火／信箱：用完回主頁，不要跑進營地頁（2026-12-02）
 var _room: Control  # 目前小木屋畫面（拍照用）
 
 
@@ -316,6 +317,7 @@ func _layout_panel(body: VBoxContainer, room: Control) -> void:
 
 
 func show_cabin(area: String = "") -> void:
+	camp_from_home = false
 	help_once.call_deferred("cabin")  # 第一次打開跳說明卡（2026-11-30）
 	var keep_scroll := area != "" and area == _cabin_area
 	if area != "" and area != _cabin_area:
@@ -555,6 +557,15 @@ func _on_camp_tap(what: String) -> void:
 		forest.show_mailbox()
 	elif what == "house":
 		show_cabin("in")
+
+
+## 信箱、營火料理、釣魚用完要回哪裡：從主頁點進來的回主頁，其他回營地
+func back_from_camp(area: String = "out") -> void:
+	if camp_from_home:
+		camp_from_home = false
+		show_main()
+	else:
+		show_cabin(area)
 
 
 func _harvest_all() -> void:

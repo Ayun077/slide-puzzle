@@ -770,7 +770,7 @@ func show_cooking() -> void:
 	var st = SaveData.store
 	m._clear()
 	m._content.add_theme_constant_override("separation", 12)
-	m._header(tr("營火料理"), m.show_cabin.bind("out"))
+	m._header(tr("營火料理"), m.back_from_camp)
 	var v := _scroll_list()
 	# 手上的素材（營地採收、森林探險撿到的）
 	var mats := []
