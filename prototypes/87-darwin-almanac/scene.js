@@ -1751,17 +1751,26 @@ const SceneStage = (() => {
     switch (cid) {
       // === 權杖・火 (14) ===
       case "w01_gas_leak":
+        ctx.fillStyle = "#101420";
         ctx.strokeStyle = GOLD_SOFT;
-        ctx.strokeRect(300, baseY - 68, 76, 68);
+        ctx.fillRect(300, baseY - 68, 78, 68);
+        ctx.strokeRect(300, baseY - 68, 78, 68);
         ctx.beginPath();
-        ctx.moveTo(338, baseY - 68);
-        ctx.lineTo(338, baseY);
+        ctx.moveTo(339, baseY - 68);
+        ctx.lineTo(339, baseY);
+        ctx.arc(331, baseY - 34, 2, 0, Math.PI * 2);
+        ctx.arc(347, baseY - 34, 2, 0, Math.PI * 2);
         ctx.stroke();
         ctx.strokeStyle = CRIMSON;
         ctx.beginPath();
         ctx.moveTo(300, baseY - 28);
         ctx.quadraticCurveTo(282, baseY - 22, 276, baseY - 10);
         ctx.stroke();
+        [274, 284].forEach((gx, gi) => {
+          ctx.beginPath();
+          ctx.arc(gx, baseY - 18 - gi * 8 + Math.sin(t * 4) * 2, 3, 0, Math.PI * 2);
+          ctx.stroke();
+        });
         break;
       case "w02_head_firework":
         ctx.strokeStyle = CRIMSON;
@@ -1775,39 +1784,85 @@ const SceneStage = (() => {
         drawSceneProp("anvilBomb", baseY, t, actorX);
         break;
       case "w05_microwave_can":
+        ctx.fillStyle = "#101420";
         ctx.strokeStyle = GOLD;
-        ctx.fillRect(300, baseY - 42, 54, 34);
-        ctx.strokeRect(300, baseY - 42, 54, 34);
-        ctx.strokeStyle = CRIMSON;
-        ctx.strokeRect(308, baseY - 36, 30, 22);
-        ctx.strokeRect(319, baseY - 28, 8, 12);
-        break;
-      case "w08_bbq_gasoline":
-        ctx.strokeStyle = GOLD;
+        ctx.fillRect(298, baseY - 44, 62, 36);
+        ctx.strokeRect(298, baseY - 44, 62, 36);
+        ctx.fillStyle = "rgba(231, 200, 115, 0.08)";
+        ctx.fillRect(304, baseY - 38, 36, 24);
+        ctx.strokeRect(304, baseY - 38, 36, 24);
+        ctx.strokeStyle = GOLD_SOFT;
         ctx.beginPath();
-        ctx.arc(326, baseY - 28, 20, 0, Math.PI);
-        ctx.moveTo(314, baseY - 12);
-        ctx.lineTo(310, baseY);
-        ctx.moveTo(338, baseY - 12);
-        ctx.lineTo(342, baseY);
+        ctx.arc(349, baseY - 32, 3, 0, Math.PI * 2);
+        ctx.arc(349, baseY - 21, 3, 0, Math.PI * 2);
         ctx.stroke();
         ctx.strokeStyle = CRIMSON;
-        ctx.strokeRect(366, baseY - 34, 18, 22);
+        ctx.strokeRect(318, baseY - 28, 8, 12);
+        ctx.beginPath();
+        ctx.moveTo(314, baseY - 34);
+        ctx.lineTo(321, baseY - 29);
+        ctx.moveTo(330, baseY - 33);
+        ctx.lineTo(326, baseY - 28);
+        ctx.stroke();
+        break;
+      case "w08_bbq_gasoline":
+        ctx.fillStyle = "#101420";
+        ctx.strokeStyle = GOLD;
+        ctx.beginPath();
+        ctx.arc(326, baseY - 28, 22, 0, Math.PI);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(314, baseY - 10);
+        ctx.lineTo(310, baseY);
+        ctx.moveTo(338, baseY - 10);
+        ctx.lineTo(342, baseY);
+        ctx.moveTo(326, baseY - 6);
+        ctx.lineTo(326, baseY);
+        ctx.stroke();
+        ctx.strokeStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.arc(322, baseY - 30, 3, 0, Math.PI * 2);
+        ctx.arc(331, baseY - 30, 3, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.save();
+        ctx.translate(372, baseY - 40);
+        ctx.rotate(-0.45);
+        ctx.strokeRect(-10, -12, 18, 24);
+        ctx.restore();
         break;
       case "w09_dry_ice_bottle":
         drawBottle(326, baseY, true);
         break;
       case "w10_bathtub_charger":
+        ctx.fillStyle = "#101420";
         ctx.strokeStyle = GOLD;
         ctx.beginPath();
-        ctx.moveTo(290, baseY - 28);
-        ctx.lineTo(410, baseY - 28);
-        ctx.lineTo(400, baseY);
-        ctx.lineTo(300, baseY);
-        ctx.closePath();
+        ctx.moveTo(290, baseY - 30);
+        ctx.lineTo(414, baseY - 30);
+        ctx.quadraticCurveTo(410, baseY - 4, 392, baseY - 4);
+        ctx.lineTo(312, baseY - 4);
+        ctx.quadraticCurveTo(294, baseY - 4, 290, baseY - 30);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(310, baseY - 4);
+        ctx.lineTo(306, baseY);
+        ctx.moveTo(394, baseY - 4);
+        ctx.lineTo(398, baseY);
+        ctx.stroke();
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.beginPath();
+        ctx.moveTo(296, baseY - 24);
+        ctx.lineTo(408, baseY - 24);
         ctx.stroke();
         ctx.strokeStyle = CRIMSON;
-        ctx.strokeRect(262, baseY - 36, 18, 10);
+        ctx.strokeRect(258, baseY - 38, 22, 10);
+        ctx.beginPath();
+        ctx.moveTo(258, baseY - 33);
+        ctx.quadraticCurveTo(246, baseY - 20, 248, baseY);
+        ctx.stroke();
         break;
       case "w11_pocket_firework":
         ctx.strokeStyle = CRIMSON;
@@ -1856,11 +1911,23 @@ const SceneStage = (() => {
         ctx.stroke();
         break;
       case "w17_storm_golf":
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.beginPath();
+        ctx.moveTo(396, baseY);
+        ctx.lineTo(396, baseY - 68);
+        ctx.stroke();
         ctx.strokeStyle = GOLD;
         ctx.beginPath();
+        ctx.moveTo(396, baseY - 68);
+        ctx.lineTo(418, baseY - 60);
+        ctx.lineTo(396, baseY - 52);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.strokeStyle = CRIMSON;
+        ctx.beginPath();
         ctx.moveTo(actorX + 10, baseY - 36);
-        ctx.lineTo(actorX + 18, baseY - 88);
-        ctx.lineTo(actorX + 28, baseY - 88);
+        ctx.lineTo(actorX + 18, baseY - 90);
+        ctx.lineTo(actorX + 28, baseY - 90);
         ctx.stroke();
         break;
       case "w18_jet_bike":
@@ -1969,15 +2036,29 @@ const SceneStage = (() => {
         drawCar(354, baseY, 0.06);
         break;
       case "c10_typhoon_wave":
+        ctx.fillStyle = "#111624";
         ctx.strokeStyle = GOLD;
-        [330, 362, 394].forEach((tx) => {
+        [326, 358, 390].forEach((tx) => {
           ctx.beginPath();
           ctx.moveTo(tx - 14, 194);
-          ctx.lineTo(tx, 168);
+          ctx.lineTo(tx - 4, 170);
+          ctx.lineTo(tx + 4, 170);
           ctx.lineTo(tx + 14, 194);
           ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(tx, 170);
+          ctx.lineTo(tx, 194);
           ctx.stroke();
         });
+        ctx.strokeStyle = CRIMSON;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(418, 194);
+        ctx.quadraticCurveTo(430, 126, 474, 118);
+        ctx.quadraticCurveTo(494, 116, 488, 140);
+        ctx.stroke();
         break;
       case "c11_glacier_crevasse":
         ctx.strokeStyle = CRIMSON;
@@ -2040,21 +2121,44 @@ const SceneStage = (() => {
         ctx.stroke();
         break;
       case "s02_mower_hedge":
+        ctx.fillStyle = "#101620";
         ctx.strokeStyle = GOLD_SOFT;
-        ctx.fillRect(364, baseY - 56, 52, 56);
-        ctx.strokeRect(364, baseY - 56, 52, 56);
+        ctx.beginPath();
+        ctx.moveTo(364, baseY);
+        ctx.lineTo(364, baseY - 46);
+        ctx.quadraticCurveTo(378, baseY - 62, 396, baseY - 52);
+        ctx.quadraticCurveTo(412, baseY - 60, 422, baseY - 46);
+        ctx.lineTo(422, baseY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
         ctx.strokeStyle = CRIMSON;
-        ctx.fillRect(298, baseY - 34, 46, 12);
-        ctx.strokeRect(298, baseY - 34, 46, 12);
+        ctx.fillRect(296, baseY - 40, 46, 12);
+        ctx.strokeRect(296, baseY - 40, 46, 12);
+        ctx.beginPath();
+        ctx.arc(304, baseY - 26, 5, 0, Math.PI * 2);
+        ctx.arc(336, baseY - 26, 5, 0, Math.PI * 2);
+        ctx.moveTo(296, baseY - 38);
+        ctx.lineTo(actorX + 10, baseY - 26);
+        ctx.stroke();
         break;
       case "s03_train_head_out":
         drawTrainCar(270, baseY, { signalPost: true });
         break;
       case "s04_elevator_crawl":
+        ctx.fillStyle = "#101420";
         ctx.strokeStyle = GOLD;
-        ctx.strokeRect(318, baseY - 86, 54, 86);
+        ctx.fillRect(314, baseY - 92, 62, 92);
+        ctx.strokeRect(314, baseY - 92, 62, 92);
+        ctx.strokeRect(334, baseY - 104, 22, 9);
         ctx.fillStyle = "rgba(231, 200, 115, 0.14)";
-        ctx.fillRect(322, baseY - 82, 46, 38);
+        ctx.fillRect(320, baseY - 86, 50, 38);
+        ctx.strokeStyle = CRIMSON;
+        ctx.strokeRect(320, baseY - 86, 50, 38);
+        ctx.beginPath();
+        ctx.moveTo(345, baseY - 48);
+        ctx.lineTo(345, baseY);
+        ctx.stroke();
         break;
       case "s05_jet_intake_hat":
         ctx.fillStyle = "#101420";
@@ -2073,26 +2177,45 @@ const SceneStage = (() => {
         ctx.stroke();
         break;
       case "s06_saw_own_branch":
+        ctx.fillStyle = "#101420";
         ctx.strokeStyle = GOLD;
-        ctx.fillRect(290, baseY - 88, 18, 88);
-        ctx.strokeRect(290, baseY - 88, 18, 88);
+        ctx.fillRect(290, baseY - 96, 18, 96);
+        ctx.strokeRect(290, baseY - 96, 18, 96);
         ctx.beginPath();
-        ctx.moveTo(308, baseY - 56);
-        ctx.lineTo(418, baseY - 56);
+        ctx.arc(299, baseY - 114, 28, 0, Math.PI * 2);
+        ctx.fill();
         ctx.stroke();
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(308, baseY - 58);
+        ctx.lineTo(422, baseY - 58);
+        ctx.stroke();
+        ctx.lineWidth = 1.6;
         ctx.strokeStyle = CRIMSON;
         ctx.beginPath();
-        ctx.moveTo(338, baseY - 62);
-        ctx.lineTo(338, baseY - 48);
+        ctx.moveTo(338, baseY - 66);
+        ctx.lineTo(338, baseY - 50);
         ctx.stroke();
         break;
       case "s07_airbag_seat":
+        ctx.fillStyle = "#101420";
         ctx.strokeStyle = GOLD;
-        ctx.strokeRect(318, baseY - 22, 44, 22);
+        ctx.fillRect(316, baseY - 22, 46, 22);
+        ctx.strokeRect(316, baseY - 22, 46, 22);
+        ctx.beginPath();
+        ctx.moveTo(316, baseY - 22);
+        ctx.lineTo(362, baseY);
+        ctx.stroke();
         ctx.strokeStyle = CRIMSON;
         ctx.beginPath();
-        ctx.ellipse(340, baseY - 30, 22, 10, 0, 0, Math.PI * 2);
+        ctx.ellipse(339, baseY - 32, 24, 11, 0, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(362, baseY - 12);
+        ctx.quadraticCurveTo(382, baseY - 6, 396, baseY - 14);
+        ctx.stroke();
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.strokeRect(396, baseY - 18, 22, 18);
         break;
       case "s09_train_surfing":
         drawTrainCar(285, 146, {
@@ -2101,13 +2224,27 @@ const SceneStage = (() => {
         });
         break;
       case "s10_woodchipper_bar":
+        ctx.fillStyle = "#101420";
         ctx.strokeStyle = GOLD;
-        ctx.fillRect(306, baseY - 44, 58, 44);
-        ctx.strokeRect(306, baseY - 44, 58, 44);
+        ctx.beginPath();
+        ctx.moveTo(312, baseY - 10);
+        ctx.lineTo(312, baseY - 44);
+        ctx.lineTo(294, baseY - 60);
+        ctx.lineTo(334, baseY - 60);
+        ctx.lineTo(334, baseY - 44);
+        ctx.lineTo(372, baseY - 44);
+        ctx.lineTo(372, baseY - 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(326, baseY - 6, 7, 0, Math.PI * 2);
+        ctx.arc(360, baseY - 6, 7, 0, Math.PI * 2);
+        ctx.stroke();
         ctx.strokeStyle = CRIMSON;
         ctx.beginPath();
-        ctx.moveTo(270, baseY - 48);
-        ctx.lineTo(324, baseY - 26);
+        ctx.moveTo(266, baseY - 56);
+        ctx.lineTo(318, baseY - 42);
         ctx.stroke();
         break;
       case "s12_barrel_peek":
@@ -2130,12 +2267,18 @@ const SceneStage = (() => {
         drawBike(342, baseY, false);
         break;
       case "s17_centrifuge_lid":
+        ctx.fillStyle = "#101420";
         ctx.strokeStyle = GOLD;
-        ctx.fillRect(312, baseY - 46, 56, 46);
-        ctx.strokeRect(312, baseY - 46, 56, 46);
+        ctx.fillRect(310, baseY - 42, 62, 42);
+        ctx.strokeRect(310, baseY - 42, 62, 42);
+        ctx.beginPath();
+        ctx.arc(341, baseY - 42, 26, Math.PI, 0);
+        ctx.stroke();
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.strokeRect(320, baseY - 22, 42, 14);
         ctx.strokeStyle = CRIMSON;
         ctx.beginPath();
-        ctx.arc(340, baseY - 24, 12, 0, Math.PI * 2);
+        ctx.arc(341, baseY - 42, 10, 0, Math.PI * 2);
         ctx.stroke();
         break;
       case "s20_balloon_wrist": {
@@ -2235,11 +2378,28 @@ const SceneStage = (() => {
       case "p10_tank_valve":
         ctx.fillStyle = "#101420";
         ctx.strokeStyle = GOLD;
-        ctx.fillRect(320, baseY - 68, 66, 68);
-        ctx.strokeRect(320, baseY - 68, 66, 68);
+        ctx.beginPath();
+        ctx.moveTo(322, baseY);
+        ctx.lineTo(322, baseY - 64);
+        ctx.arc(355, baseY - 64, 33, Math.PI, 0);
+        ctx.lineTo(388, baseY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = GOLD_SOFT;
+        for (let ty = baseY - 56; ty < baseY; ty += 12) {
+          ctx.beginPath();
+          ctx.moveTo(326, ty);
+          ctx.lineTo(336, ty);
+          ctx.stroke();
+        }
         ctx.strokeStyle = CRIMSON;
         ctx.beginPath();
-        ctx.arc(353, baseY - 34, 10, 0, Math.PI * 2);
+        ctx.arc(364, baseY - 28, 10, 0, Math.PI * 2);
+        ctx.moveTo(364, baseY - 38);
+        ctx.lineTo(364, baseY - 18);
+        ctx.moveTo(354, baseY - 28);
+        ctx.lineTo(374, baseY - 28);
         ctx.stroke();
         break;
       case "p11_gas_bag":
@@ -2264,22 +2424,48 @@ const SceneStage = (() => {
       case "p16_safe_bed":
         ctx.fillStyle = "#101420";
         ctx.strokeStyle = GOLD_SOFT;
-        ctx.fillRect(298, baseY - 22, 96, 22);
-        ctx.strokeRect(298, baseY - 22, 96, 22);
+        ctx.fillRect(292, baseY - 42, 10, 42);
+        ctx.strokeRect(292, baseY - 42, 10, 42);
+        ctx.fillRect(302, baseY - 22, 96, 22);
+        ctx.strokeRect(302, baseY - 22, 96, 22);
         ctx.strokeStyle = GOLD;
-        ctx.fillRect(324, baseY - 60, 42, 38);
-        ctx.strokeRect(324, baseY - 60, 42, 38);
+        ctx.fillRect(326, baseY - 62, 44, 40);
+        ctx.strokeRect(326, baseY - 62, 44, 40);
         ctx.beginPath();
-        ctx.arc(345, baseY - 41, 7, 0, Math.PI * 2);
+        ctx.arc(348, baseY - 42, 7, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = CRIMSON;
+        ctx.beginPath();
+        ctx.moveTo(372, baseY - 56);
+        ctx.lineTo(384, baseY - 64);
+        ctx.moveTo(374, baseY - 48);
+        ctx.lineTo(388, baseY - 50);
         ctx.stroke();
         break;
       case "p19_drill_shell":
         ctx.strokeStyle = GOLD_SOFT;
-        ctx.fillRect(288, baseY - 34, 98, 8);
-        ctx.strokeRect(288, baseY - 34, 98, 8);
+        ctx.fillRect(286, baseY - 34, 104, 8);
+        ctx.strokeRect(286, baseY - 34, 104, 8);
+        ctx.beginPath();
+        ctx.moveTo(298, baseY - 26);
+        ctx.lineTo(298, baseY);
+        ctx.moveTo(378, baseY - 26);
+        ctx.lineTo(378, baseY);
+        ctx.stroke();
         ctx.strokeStyle = CRIMSON;
-        ctx.fillRect(318, baseY - 52, 42, 16);
-        ctx.strokeRect(318, baseY - 52, 42, 16);
+        ctx.beginPath();
+        ctx.moveTo(316, baseY - 50);
+        ctx.lineTo(352, baseY - 50);
+        ctx.lineTo(364, baseY - 43);
+        ctx.lineTo(352, baseY - 36);
+        ctx.lineTo(316, baseY - 36);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.strokeStyle = GOLD;
+        ctx.beginPath();
+        ctx.moveTo(336, baseY - 78);
+        ctx.lineTo(336, baseY - 52);
+        ctx.stroke();
         break;
     }
 

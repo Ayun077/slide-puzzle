@@ -10,7 +10,7 @@ const WANDS_ENDINGS = {
     category: "safe",
     orientationLabel: "正位・斷源通風",
     title: "摸黑關閥開窗",
-    outcome: "你沒有摸黑跑車庫，也沒有掏打火機，而是把手機螢幕亮度拉到 100% 拿來照流理台，順手開窗關總閥。雖然螢幕弱光看得眼睛差點脫窗，至少整間廚房沒有飛上天。",
+    outcome: "你沒有摸黑跑車庫，也沒有掏打火機，而是把手機螢幕亮度拉到 100% 拿來照流理台，順手開窗關總閥。雖然弱光看得眼睛差點脫窗，至少整間廚房沒有飛上天。",
     history: {
       year: "多起真實案例",
       location: "全球各地住宅廚房",
@@ -42,7 +42,7 @@ const WANDS_ENDINGS = {
     category: "safe",
     orientationLabel: "正位・及時縮手",
     title: "聞到濃味立刻撤出",
-    outcome: "你在按下打火機前靈機一動收手，改舉手機往流理台下喀擦拍了一張開閃光燈的照，放大照片才驚覺橡膠軟管早就被老鼠啃裂了。",
+    outcome: "你在按下打火機前靈機一動收手，改舉手機往流理台下開閃光燈盲拍了一張，放大照片才驚覺橡膠軟管早就被老鼠啃裂了。",
     history: {
       year: "多起真實案例",
       location: "住宅廚房",
@@ -60,7 +60,7 @@ const WANDS_ENDINGS = {
     category: "safe",
     orientationLabel: "正位・掃興離場",
     title: "放回地面發射架",
-    outcome: "不顧派對群眾一陣噓聲，你把沉重的煙火砲管從頭頂拿下來插進地面沙桶，乖乖用長香點燃。",
+    outcome: "你順手把「火箭砲鋼盔」扣回起鬨最兇的哥們頭上喊著你先示範，結果現場沒人敢搶這個頭香，最後大家笑著把砲管插進沙桶裡安全點燃。",
     history: {
       year: "2015 年 7 月",
       location: "美國緬因州",
@@ -92,7 +92,7 @@ const WANDS_ENDINGS = {
     category: "safe",
     orientationLabel: "正位・火前醒悟",
     title: "打火機點燃前收手",
-    outcome: "剛舉到頭頂，朋友提醒這管底座很薄，你趕在點火前趕緊放回空地鐵桶裡。",
+    outcome: "你笑著把砲管從頭頂摘下來改插進沙桶，還拿手機開慢動作錄影，大喊要拍地面噴泉特效。煙火沖天瞬間照樣炸得全場歡呼，重點是你的頭蓋骨還在。",
     history: {
       year: "2015 年",
       location: "美國",
@@ -110,7 +110,7 @@ const WANDS_ENDINGS = {
     category: "safe",
     orientationLabel: "正位・放棄廢銅",
     title: "原封不動報警回收",
-    outcome: "你忍痛放棄能賣好幾天飯錢的銅彈殼，撥電話請地方軍警來把這顆二戰砲彈運走。",
+    outcome: "你笑著把鐵鎚遞給一直催你開切的工友說「見者有份，第一鎚讓你來」，工友瞬間笑不出來，兩人最後合力打電話請防爆組收走，雖然沒賺到外快但兩手都還在。",
     history: {
       year: "1999 年",
       location: "東南亞／歐洲戰區遺址",
@@ -142,7 +142,7 @@ const WANDS_ENDINGS = {
     category: "safe",
     orientationLabel: "正位・見熱收手",
     title: "發現彈體發燙立刻停止",
-    outcome: "才剛用工具刮了兩下，發現彈頭金屬環異常完整且還看得到數字序號，嚇得馬上收手退開。",
+    outcome: "你突然想到完整砲彈殼說不定比廢銅更值錢，趕緊拔掉砂輪機去查資料——結果查到那是貨真價實的 105mm 高爆未爆彈，嚇得你們立刻搬出門報警。",
     history: {
       year: "2000 年代",
       location: "歐洲農村",
@@ -160,7 +160,7 @@ const WANDS_ENDINGS = {
     category: "safe",
     orientationLabel: "正位・倒碗加熱",
     title: "多洗一個瓷碗",
-    outcome: "雖然快遲到又懶得洗碗，你還是把密封鐵罐拉開倒進陶瓷碗裡再放進微波爐，平安吃了一頓熱早餐。",
+    outcome: "你放棄加熱那罐鐵皮濃湯，改去飲水機壓了兩杯滾燙黑咖啡端進會議室。雖然開會時胃有點空，但至少茶水間的微波爐沒有在你背後炸飛。",
     history: {
       year: "多起真實案例",
       location: "全球居家與辦公室茶水間",
@@ -192,7 +192,7 @@ const WANDS_ENDINGS = {
     category: "safe",
     orientationLabel: "正位・火花急停",
     title: "看見藍光馬上按取消",
-    outcome: "微波爐剛轉三秒就冒出藍白色電弧啪啪作響，你嚇得立刻按下停止鍵把罐子夾出來。",
+    outcome: "藍紫色電弧閃過微波爐玻璃窗的瞬間，你一巴掌拍停開關並把滾燙鐵罐夾出來。雖然午飯還是冷的，但公司沒有多出一筆焦黑的裝潢費。",
     history: {
       year: "多起案例",
       location: "辦公室茶水間",
@@ -210,7 +210,7 @@ const WANDS_ENDINGS = {
     category: "safe",
     orientationLabel: "正位・慢火等待",
     title: "乖乖搧風等炭紅",
-    outcome: "雖然八個餓壞的朋友一直催菜，你還是頂住壓力拿報紙慢慢搧風，花了 25 分鐘把炭火生起來，全場無人受傷。",
+    outcome: "你拒絕澆汽油，改去屋裡拖出一條延長線和吹風機對著炭盆開最強熱風。渦輪送風十秒就把木炭吹得通紅發亮，還贏得全場一片「生活智慧王」的歡呼。",
     history: {
       year: "多起真實案例",
       location: "全球露營與後院烤肉現場",
@@ -242,7 +242,7 @@ const WANDS_ENDINGS = {
     category: "safe",
     orientationLabel: "正位・換用固體火種",
     title: "改去超商買火種塊",
-    outcome: "你放下汽油桶騎車去巷口買了兩盒固體火種塊，雖然被念了一頓，但安全烤完一整晚。",
+    outcome: "你聞到那股刺鼻油氣後靈機一動蓋上桶蓋，順手抓了一把油滋滋的洋芋片丟進木炭裡點火。洋芋片越燒越旺，既生起了火又沒讓八個親友一起飛天。",
     history: {
       year: "日常案例",
       location: "住宅後院",
@@ -260,7 +260,7 @@ const WANDS_ENDINGS = {
     category: "safe",
     orientationLabel: "正位・遠距解散",
     title: "保持距離等它消散",
-    outcome: "雖然等了五分鐘都沒響覺得很無聊，你還是攔住想走過去看的朋友。十分鐘後瓶子從遠處炸開，碎片飛進灌木叢。",
+    outcome: "你攔住想湊過去查看的朋友，改從十公尺外撿石頭往膨脹到發白的瓶子砸去。石頭還沒擦到瓶身它就自己炸出巨響、把草皮炸出一個坑，剛剛還笑你膽小的人瞬間安靜。",
     history: {
       year: "2000 年代",
       location: "美國郊區空地",
@@ -292,7 +292,7 @@ const WANDS_ENDINGS = {
     category: "safe",
     orientationLabel: "正位・根本不鎖蓋",
     title: "留著瓶蓋只看白煙",
-    outcome: "你放棄密封炸瓶子的念頭，把瓶蓋拿掉只倒水看乾冰冒出夢幻白煙，安全又好看。",
+    outcome: "你沒有鎖死瓶蓋，而是拿了顆派對氣球套在瓶口。氣球在眾目睽睽下越吹越大最後「砰」一聲清脆爆開，既製造了嚇死大家的音效，也沒有塑膠碎片飛出來傷人。",
     history: {
       year: "2000 年代",
       location: "美國",
@@ -310,7 +310,7 @@ const WANDS_ENDINGS = {
     category: "safe",
     orientationLabel: "正位・拔掉插頭",
     title: "先充飽電再泡澡",
-    outcome: "看著只剩 3% 電量的手機，你還是把插著牆壁的延長線拔掉，乖乖靠行動電源或泡完澡再回重要訊息。",
+    outcome: "你乾脆開啟手機語音輸入隔空口述回完訊息，順便把那條危險的延長線一腳踢遠浴缸，泡澡沒中斷、手機也安穩撐到出浴。",
     history: {
       year: "多起真實案例",
       location: "全球住宅浴室",
@@ -342,7 +342,7 @@ const WANDS_ENDINGS = {
     category: "safe",
     orientationLabel: "正位・改用行動電源",
     title: "拔掉市電改接行動電源",
-    outcome: "你突然想到抽屜裡有顆行動電源，把延長線拔離牆壁，改用純直流電行動電源救急，避開了致命風險。",
+    outcome: "你看著離水面不到十公分的排插心裡發毛，反手把壁插拔掉並把手機丟遠一點放音樂，安安穩穩泡完這場熱水澡。",
     history: {
       year: "多起案例",
       location: "住宅浴室",
@@ -360,7 +360,7 @@ const WANDS_ENDINGS = {
     category: "safe",
     orientationLabel: "正位・浸水報廢",
     title: "丟進水桶徹底泡爛",
-    outcome: "那顆煙火花了兩百塊買的，等了 10 秒沒響雖然心疼，你還是用鐵夾把它夾進旁邊的水桶裡浸泡半小時。",
+    outcome: "你拿烤肉夾夾起那支沒響的煙火直接投進水溝，還叫朋友幫你拍下專業排爆照。兩百塊雖然泡水了，至少口袋裡的關鍵部位完好無缺。",
     history: {
       year: "2008 年",
       location: "美國派對現場",
@@ -392,7 +392,7 @@ const WANDS_ENDINGS = {
     category: "safe",
     orientationLabel: "正位・原地放著",
     title: "留在空地等二十分鐘",
-    outcome: "雖然捨不得浪費，你決定先留在遠處看著它。結果 20 秒後它突然「砰」一聲自己炸飛上天，嚇得你慶幸剛才沒去撿。",
+    outcome: "你越想越不對勁，伸手前改成拿樹枝把它挑進沙坑裡。果然過了十幾秒那支「啞彈」突然在沙坑裡嘶嘶竄出火星，朋友看著你差點塞進去的褲袋倒抽一口涼氣。",
     history: {
       year: "2008 年",
       location: "空地",
@@ -410,7 +410,7 @@ const WANDS_ENDINGS = {
     category: "safe",
     orientationLabel: "正位・拖進暖庫",
     title: "認賠請拖吊進車庫",
-    outcome: "趕著上班也沒辦法了，你頂著寒風請拖車把愛車拖進暖氣修車廠自然解凍，保住了這台車與車庫。",
+    outcome: "你拍了一張車子結滿冰霜的慘照傳進公司群組，名正言順申請居家遠距辦公兼叫拖吊車，既沒把車庫點著又賺到一天暖氣房。",
     history: {
       year: "2001 年",
       location: "美國北部極寒地區",
@@ -442,7 +442,7 @@ const WANDS_ENDINGS = {
     category: "safe",
     orientationLabel: "正位・改用熱毛巾",
     title: "拔掉吹風機改敷熱毛巾",
-    outcome: "剛打開吹風機聞到一股濃重汽油味，你心頭一驚馬上拔掉插頭，改拿熱水泡過的濕毛巾慢慢敷在管線上。",
+    outcome: "你在按下吹風機前及時拔掉插頭，回屋裡燒了一壺熱水淋濕厚毛巾包住結冰油管。雖然手凍得發紅，但沒有電熱絲火花去點燃滲出的油氣。",
     history: {
       year: "2001 年",
       location: "美國北部",
@@ -460,7 +460,7 @@ const WANDS_ENDINGS = {
     category: "safe",
     orientationLabel: "正位・摸黑退出",
     title: "回樓上拿手機開手電筒",
-    outcome: "雖然只剩幾秒就能拿到那罐白漆，你還是忍住方便轉身上樓拿了手機手電筒下來，安全走出地下室。",
+    outcome: "你對著走廊大喊叫師傅把手電筒從樓梯口照過來，靠門縫折射的光線勉強看清架上標籤，沒點打火機就摸到了正確那罐漆。",
     history: {
       year: "1999 年",
       location: "歐洲住宅地下室",
@@ -492,7 +492,7 @@ const WANDS_ENDINGS = {
     category: "safe",
     orientationLabel: "正位・摸黑摸出",
     title: "全靠觸覺摸罐子大小退出",
-    outcome: "你覺得這間房子油漆味太重不敢點火，靠雙手在架上摸出大罐子抱出來外頭走廊看，平安無事。",
+    outcome: "你憋住呼吸一手一罐抱出走廊日光燈底下慢慢核對標籤，雖然多跑了一趟拿錯的那罐回去放，但整間儲藏室的易燃揮發氣體安然無恙。",
     history: {
       year: "1999 年",
       location: "地下室",
@@ -510,7 +510,7 @@ const WANDS_ENDINGS = {
     category: "safe",
     orientationLabel: "正位・撤網收竿",
     title: "發現破皮立刻斷電上岸",
-    outcome: "這組自製電魚器本來就不合法又危險，你檢查到電線外皮有裂痕又沒穿長筒絕緣雨鞋，果斷拆掉電瓶回家睡覺。",
+    outcome: "你看著這套用膠帶纏出來的 220V 裝備心裡發毛，乾脆把電源線拔掉只拿抄網下水撈魚。雖然最後只撈到兩條小魚跟一隻舊拖鞋，但兩條腿都沒有麻掉。",
     history: {
       year: "多起真實案例",
       location: "亞洲與東歐偏遠溪流",
@@ -542,7 +542,7 @@ const WANDS_ENDINGS = {
     category: "safe",
     orientationLabel: "正位・岸上收手",
     title: "改用一般手網撈魚",
-    outcome: "看到水面浮出一條小魚還沒電到自己前，你突然驚覺腳底涼鞋早就濕透，嚇得關掉電源上岸。",
+    outcome: "你一感覺腰間導線發燙就直接把自製電魚背包往岸邊草地甩開，赤手空拳用普通撈網撿了幾條受驚的小魚回家，全身而退。",
     history: {
       year: "2010 年代",
       location: "溪流邊",
@@ -642,7 +642,7 @@ const WANDS_ENDINGS = {
     category: "safe",
     orientationLabel: "正位・丟桿伏低",
     title: "感覺起電立刻丟掉球桿",
-    outcome: "剛把球桿舉起來，你覺得頭皮發麻且球桿微微震動，立刻把桿子往遠處一丟，蹲低快步撤回休息亭。",
+    outcome: "頭髮剛覺得發麻的瞬間，你直接把高價金屬球桿甩進沙坑，低姿勢衝進避雷亭。十分鐘後雷雨過去再把桿子撿回來，只差點被嚇破膽。",
     history: {
       year: "2000 年代",
       location: "高爾夫球場",
@@ -660,7 +660,7 @@ const WANDS_ENDINGS = {
     category: "safe",
     orientationLabel: "正位・測試台試車",
     title: "先在支架上空轉測試",
-    outcome: "不顧車友起鬨催你直接騎出去，你先把車架在固定鋼架上點火測試——結果三秒後卡鉗煞車線直接融斷，還好人沒坐在車上。",
+    outcome: "你拍拍最愛起鬨的車友肩膀笑說「這台你先試，我幫你掌鏡錄 4K」，那位車友瞬間改口說先把車架在固定架上空轉測推力就好，兩個人都逃過一劫。",
     history: {
       year: "2005 年",
       location: "歐洲鄉間車庫",
@@ -692,7 +692,7 @@ const WANDS_ENDINGS = {
     category: "safe",
     orientationLabel: "正位・加裝切斷閥",
     title: "未裝緊急熄火閥不騎",
-    outcome: "坐上坐墊前你發現瓦斯閥門在車尾、雙手握把根本勾不到關火，立刻喊停改天裝好握把切斷線再試。",
+    outcome: "你發現雙手握住握把後根本勾不到身後的關火閥，立刻下車花半小時加裝緊急拉線與煞車才試騎，雖然剪片晚了一點但沒衝進圍牆。",
     history: {
       year: "2005 年",
       location: "歐洲",

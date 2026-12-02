@@ -833,8 +833,8 @@ const CASES = [
             endingId: "E05",
           },
           {
-            label: "認賠 US$1.50，改去店旁喝免費飲水機的溫水",
-            meta: "直接損失：US$1.50｜耗時：20 秒",
+            label: "把那瓶倒進加油站洗手台假裝洗褲子，改去喝免費飲水機",
+            meta: "免費飲水機不香嗎・何必拿生命配熱茶",
             rationale: "OS：雖然很不甘心，但半夜懶得再進去跟店員吵退費了。",
             actionAnim: "gs_refund_form",
             endingId: "E04",
@@ -1245,8 +1245,8 @@ const CASES = [
         ],
         choices: [
           {
-            label: "聽到異音不對勁，立刻鬆手快速爬出車底",
-            meta: "耗時：3 秒｜放棄省錢",
+            label: "聽見空心磚碎裂的瞬間使出「人體滑板」極限倒車滑出車底",
+            meta: "先滑出來再重新研究怎麼修",
             rationale: "OS：剛剛那聲好像是水泥裂開的聲音……先出來再說！",
             actionAnim: "cb_crawl_out",
             endingId: "E21",
