@@ -2371,3 +2371,39 @@ body {
   color: var(--crimson);
   background: rgba(224, 82, 82, 0.12);
 }
+
+/* === 黑曜石金箔極細自訂滾軸 === */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(214, 178, 94, 0.36) rgba(11, 13, 20, 0.35);
+}
+
+*::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+*::-webkit-scrollbar-track {
+  background: rgba(11, 13, 20, 0.4);
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(214, 178, 94, 0.32);
+  border-radius: 999px;
+  border: 1px solid rgba(231, 200, 115, 0.15);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(231, 200, 115, 0.58);
+}
+
+*::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
