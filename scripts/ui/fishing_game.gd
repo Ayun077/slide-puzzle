@@ -25,6 +25,7 @@ var _marker := 0.0
 var _btn: Button
 var _msg: Label
 var _scene: Control
+var _look := {}  # 玩家外觀（像素版站在碼頭上的人物）
 
 
 func _ready() -> void:
@@ -34,19 +35,33 @@ func _ready() -> void:
 	dim.color = Color(0.1, 0.08, 0.05, 0.6)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
+	# 2026-12-02 開發者：「釣魚小遊戲的畫面相當簡陋」→ 像素版改成整個畫面的木框面板（不再露出底下的營地頁），場景放大
+	var vs := get_viewport_rect().size
 	var panel := PanelContainer.new()
 	var sb := Ui.card_style(Ui.PANEL, 28)
 	sb.set_content_margin_all(24)
 	panel.add_theme_stylebox_override("panel", sb)
 	panel.position = Vector2(40, 220)
-	panel.size = Vector2(get_viewport_rect().size.x - 80, 760)
+	panel.size = Vector2(vs.x - 80, 760)
+	if PixelUi.on():
+		var pb: StyleBoxTexture = PixelUi.box(PixelUi.PAPER, "wood")
+		pb.set_content_margin_all(20)
+		panel.add_theme_stylebox_override("panel", pb)
+		panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		panel.position = Vector2(16, 48)
+		panel.size = Vector2(vs.x - 32, vs.y - 96)
+		_look = load("res://scripts/ui/forest_pages.gd").my_look()
 	add_child(panel)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 16)
 	panel.add_child(v)
-	v.add_child(Ui.label(tr("溪邊釣魚　釣到的東西換果子") if expedition else tr("釣魚　今天還剩 %d 次") % Fishing.left(SaveData.store, date), 32))
+	var title := Ui.label(tr("溪邊釣魚　釣到的東西換果子") if expedition else tr("釣魚　今天還剩 %d 次") % Fishing.left(SaveData.store, date), 32)
+	if PixelUi.on():
+		title.add_theme_color_override("font_color", PixelUi.INK)
+	v.add_child(title)
 	_scene = Control.new()
-	_scene.custom_minimum_size = Vector2(0, 420)
+	_scene.custom_minimum_size = Vector2(0, 760 if PixelUi.on() else 420)
+	_scene.clip_contents = true
 	_scene.draw.connect(_draw_scene)
 	_scene.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST  # 釣到的魚用像素圖
 	v.add_child(_scene)
@@ -107,6 +122,7 @@ func _on_press() -> void:
 
 func _finish(success: bool, why: String) -> void:
 	_state = "done"
+	_done_at = _t
 	if expedition:
 		_btn.text = tr("好")
 		_btn.remove_theme_color_override("font_color")
@@ -169,15 +185,30 @@ func _bob_pos(w: float, wy: float) -> Vector2:
 
 
 # ================= 像素版（--pixel） =================
-## 一格 = PX_U 像素；背景（天空、遠方樹林、岸邊、水面）畫成低解析度貼圖快取，會動的東西一格一格畫
+## 2026-12-02 開發者：「目前釣魚小遊戲的畫面相當簡陋」→ 重畫成跟營地同一套像素風：
+## 天空、遠山、對岸松林（水面有倒影）、睡蓮、蘆葦、木頭碼頭，玩家站在碼頭上拿竿；
+## 等待時魚影游向浮標、咬鉤時頭上冒「！」、收線是木牌上的浮標指針、釣到時魚跳出水面噴起水花、閃星星。
+## 一格 = PX_U 像素；不會動的背景畫成低解析度貼圖快取，會動的東西一格一格畫
 
 const PX_U := 4
 const BOBBER := ["..KKK..", ".KWWWK.", "KWWWWWK", "KRRRRRK", "KRRRRRK", ".KRRRK.", "..KKK.."]
+const LILY := ["..GGG.GG..", ".GGGGgGGG.", "GGGGGgGGGG", "GGGGGGGGGG", ".GGGGGGGG.", "..GGGGGG.."]
+const BANG := ["KKKKK", "KWWWK", "KWRWK", "KWRWK", "KWRWK", "KWWWK", "KWRWK", "KWWWK", "KKKKK"]
+const STAR := ["..Y..", "..Y..", "YYWYY", "..Y..", "..Y.."]
 static var _bg_tex := {}
+var _done_at := 0.0
 
 
 func _cell(c: Control, x: float, y: float, w: float, h: float, col: Color) -> void:
 	c.draw_rect(Rect2(floorf(x) * PX_U, floorf(y) * PX_U, w * PX_U, h * PX_U), col)
+
+
+func _sprite(c: Control, rows: Array, x: int, y: int, pal: Dictionary) -> void:
+	for ry in rows.size():
+		var row := String(rows[ry])
+		for rx in row.length():
+			if pal.has(row[rx]):
+				_cell(c, x + rx, y + ry, 1, 1, pal[row[rx]])
 
 
 ## 一格一格的直線（Bresenham），t = 粗細（格）
@@ -201,10 +232,30 @@ func _cell_line(c: Control, a: Vector2i, b: Vector2i, t: int, col: Color) -> voi
 			p.y += sy
 
 
+## 場景的格子座標（背景和會動的東西共用）
+static func _layout(gw: int, gh: int) -> Dictionary:
+	var wy := int(gh * 0.30)
+	var deck := int(gh * 0.66)
+	return {
+		"wy": wy,                                   # 水平線
+		"deck": deck,                               # 碼頭桌面
+		"dock_end": int(gw * 0.42),                 # 碼頭伸到哪裡
+		"feet": Vector2i(int(gw * 0.24), deck),     # 玩家腳底
+		"tip": Vector2i(int(gw * 0.52), int(gh * 0.15)),  # 竿尖
+		"bob": Vector2i(int(gw * 0.68), wy + int(gh * 0.16)),  # 浮標（水面上）
+	}
+
+
 static func _bg_img(w: int, h: int) -> Image:
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	var bayer := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
-	var wy := int(h * 0.35)
+	var L := _layout(w, h)
+	var wy: int = L["wy"]
+	var ink := Color("#3a2414")
+	var put := func(x: int, y: int, col: Color) -> void:
+		if x >= 0 and x < w and y >= 0 and y < h:
+			img.set_pixel(x, y, col)
+	# 天空（抖動漸層）與水面（越深越暗）
 	for y in h:
 		for x in w:
 			var th: float = (bayer[(x % 4) + (y % 4) * 4] + 0.5) / 16.0
@@ -212,41 +263,96 @@ static func _bg_img(w: int, h: int) -> Image:
 			if y < wy:
 				var f := float(y) / wy * 4.0
 				var k := mini(int(f) + (1 if f - int(f) > th else 0), 4)
-				col = Color("#8fcdee").lerp(Color("#e3f4fb"), k / 4.0)
+				col = Color("#7fc2ea").lerp(Color("#e6f5fb"), k / 4.0)
 			else:
-				var f := float(y - wy) / (h - wy) * 4.0
-				var k := mini(int(f) + (1 if f - int(f) > th else 0), 4)
-				col = Color("#6fb6dd").lerp(Color("#3d86b8"), k / 4.0)
-				if y == wy:
-					col = Color("#b9e2f4")
+				var f := float(y - wy) / (h - wy) * 5.0
+				var k := mini(int(f) + (1 if f - int(f) > th else 0), 5)
+				col = Color("#86cbe8").lerp(Color("#2e6e9e"), k / 5.0)
 			img.set_pixel(x, y, col)
-	# 雲
-	for cl: Vector3i in [Vector3i(int(w * 0.55), int(wy * 0.3), 7), Vector3i(int(w * 0.85), int(wy * 0.55), 5)]:
-		for y in range(-2, 3):
-			var hw := cl.z - absi(y) * 2 - (1 if y > 0 else 0)
+	# 太陽與雲
+	var sun := Vector2i(int(w * 0.80), int(wy * 0.32))
+	for y in range(-5, 6):
+		for x in range(-5, 6):
+			var d := Vector2(x, y).length()
+			if d <= 5.2:
+				put.call(sun.x + x, sun.y + y, Color("#fff4c2") if d > 3.6 else Color("#fffbe6"))
+	for cl: Vector3i in [Vector3i(int(w * 0.18), int(wy * 0.28), 8), Vector3i(int(w * 0.55), int(wy * 0.45), 6), Vector3i(int(w * 0.95), int(wy * 0.62), 5)]:
+		for y in range(-3, 3):
+			var hw := cl.z - absi(y + 1) * 2
 			for x in range(-hw, hw + 1):
-				var px := cl.x + x
-				if px >= 0 and px < w and cl.y + y >= 0:
-					img.set_pixel(px, cl.y + y, Color.WHITE if y < 1 else Color("#d8eef8"))
-	# 對岸的樹林：高低起伏、上亮下暗
-	for x in w:
-		var th2 := 3 + int(abs(sin(x * 0.45)) * 3.0) + (x * 7 % 3)
+				put.call(cl.x + x, cl.y + y, Color.WHITE if y < 1 else Color("#d4ecf7"))
+	# 遠山兩層
+	for layer in 2:
+		var col: Color = Color("#a9cfd6") if layer == 0 else Color("#86b8b0")
+		for x in w:
+			var top := wy - (10 - layer * 4) - int(abs(sin(x * (0.045 + layer * 0.03) + layer)) * (8 - layer * 3))
+			for y in range(top, wy):
+				put.call(x, y, col)
+			if layer == 0 and top < wy - 14:
+				put.call(x, top, Color("#f1f7f8"))  # 山頂積雪
+	# 對岸松林：一棵一棵的松樹，左邊亮右邊暗
+	var x := -2
+	var n := 0
+	while x < w + 4:
+		var th2 := 6 + (n * 7 % 5) + int(abs(sin(n * 1.7)) * 4)
 		for i in th2:
-			var y := wy - 1 - i
-			if y >= 0:
-				img.set_pixel(x, y, Color("#5f9a46") if i >= th2 - 1 else Color("#4a7a36"))
-	# 左下的岸邊草地（釣竿從這裡伸出去）
-	for y in range(int(h * 0.42), h):
-		var ex := int(w * 0.1 + (y - h * 0.42) * 0.22)
-		for x in mini(ex, w):
-			var c := Color("#7fb25a")
-			if x == ex - 1:
-				c = Color("#4f7a36")
-			elif x == ex - 2 or y == int(h * 0.42):
-				c = Color("#9fcf6e")
-			elif (x * 5 + y * 3) % 11 == 0:
-				c = Color("#6a9a4a")
-			img.set_pixel(x, y, c)
+			var half := int(float(i) / th2 * 3.5) + (1 if i > th2 / 2 else 0)
+			for dx in range(-half, half + 1):
+				put.call(x + dx, wy - th2 + i, Color("#5d9a4a") if dx < 0 else Color("#3f7038"))
+		put.call(x, wy - th2 - 1, Color("#5d9a4a"))
+		x += 3 + (n * 5 % 3)
+		n += 1
+	for xx in w:
+		put.call(xx, wy - 1, Color("#335c30"))
+	# 水面倒影：松林的暗綠色倒影，越往下越淡（抖動）
+	for y in range(wy, wy + 7):
+		for xx in w:
+			var th: float = (bayer[(xx % 4) + (y % 4) * 4] + 0.5) / 16.0
+			if th < 1.0 - float(y - wy) / 7.0:
+				put.call(xx, y, Color("#4f8a6a") if (xx + y) % 5 else Color("#5e9c7a"))
+	for xx in w:
+		put.call(xx, wy, Color("#cdebf6"))  # 水平線亮線
+	# 睡蓮（右邊水面），一朵粉紅花
+	var lily_pal := {"G": Color("#5fa046"), "g": Color("#3f7a34")}
+	for lp: Vector2i in [Vector2i(int(w * 0.80), int(h * 0.50)), Vector2i(int(w * 0.90), int(h * 0.62)), Vector2i(int(w * 0.70), int(h * 0.80))]:
+		for ry in LILY.size():
+			var row: String = LILY[ry]
+			for rx in row.length():
+				if lily_pal.has(row[rx]):
+					put.call(lp.x + rx - 5, lp.y + ry - 3, lily_pal[row[rx]])
+		for rx in range(-4, 5):
+			put.call(lp.x + rx, lp.y + 3, Color("#2a5f7d"))  # 葉子下面的影子
+	for p: Vector2i in [Vector2i(0, 0), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
+		put.call(int(w * 0.80) + 1 + p.x, int(h * 0.50) - 1 + p.y, Color("#f6a5c0") if p != Vector2i.ZERO else Color("#ffe27a"))
+	# 蘆葦（右下角）：細長的桿子、咖啡色的頂
+	for k in 9:
+		var rx := w - 3 - k * 2 - (k * 3 % 2)
+		var top := h - 22 - (k * 7 % 12)
+		for y in range(top, h):
+			put.call(rx, y, Color("#6aa04a") if k % 2 else Color("#4f8338"))
+		if k % 3 != 1:
+			for y in range(top - 4, top):
+				put.call(rx, y, Color("#8a5a33"))
+				put.call(rx + 1, y, Color("#6e4529"))
+	# 木頭碼頭（左下）：桌面亮邊、正面木板接縫、木樁插進水裡（水下那段比較暗）
+	var deck: int = L["deck"]
+	var de: int = L["dock_end"]
+	for post in [3, int(de * 0.5), de - 4]:
+		for y in range(deck + 6, mini(deck + 26, h)):
+			var under := y > deck + 12
+			for dx in 3:
+				put.call(post + dx, y, (Color("#4f3a2a") if under else Color("#7a4f2e")).darkened(0.15 if dx == 2 else 0.0))
+		put.call(post - 1, deck + 12, Color("#cdebf6"))
+		put.call(post + 3, deck + 12, Color("#cdebf6"))
+	for xx in range(0, de + 1):
+		put.call(xx, deck - 1, ink)
+		put.call(xx, deck, Color("#e0b47a"))
+		put.call(xx, deck + 1, Color("#c8935a"))
+		for y in range(deck + 2, deck + 6):
+			put.call(xx, y, Color("#7a4f2e") if xx % 9 == 0 else Color("#9a6a3e"))
+		put.call(xx, deck + 6, ink)
+	for y in range(deck - 1, deck + 7):
+		put.call(de + 1, y, ink)
 	return img
 
 
@@ -260,53 +366,142 @@ func _draw_scene_px() -> void:
 	if not _bg_tex.has(key):
 		_bg_tex[key] = ImageTexture.create_from_image(_bg_img(gw, gh))
 	c.draw_texture_rect(_bg_tex[key], Rect2(0, 0, gw * PX_U, gh * PX_U), false)
-	var w := c.size.x
-	var h := c.size.y
-	var wy := h * 0.35
-	var gwy := int(gh * 0.35)
-	for k in 10:
-		var x := fmod(k * 97.0 + _t * 12.0, w) / PX_U
-		_cell(c, x, gwy + 7 + (k % 4) * 12, 6, 1, Color(1, 1, 1, 0.35))
-	# 釣竿：兩格粗、上緣一條亮邊
-	var base := Vector2i(0, int(gh * 0.45))
-	var tip := Vector2i(int(gw * 0.25), int(gh * 0.08))
-	_cell_line(c, base + Vector2i(0, 1), tip + Vector2i(0, 1), 2, PixelUi.INK)
-	_cell_line(c, base, tip, 2, Color("#8b5a3c"))
-	_cell_line(c, base, tip, 1, Color("#b07a4a"))
-	var hooked := _state == "done" and _caught != ""
-	var bob := _bob_pos(w, wy)
-	if hooked:
-		bob = _hook_point(Vector2(w * 0.5, h * 0.55 + sin(_t * 4.0) * 4.0))
-	var bc := Vector2i(int(bob.x / PX_U), int(bob.y / PX_U))
-	_cell_line(c, tip, bc, 1, Color(1, 1, 1, 0.85))
-	if not hooked:
-		var pal := {"K": PixelUi.INK, "W": Color("#fffaf0"), "R": Color("#e5484d")}
-		for y in BOBBER.size():
-			var row := String(BOBBER[y])
-			for x in row.length():
-				if pal.has(row[x]):
-					_cell(c, bc.x - 3 + x, bc.y - 3 + y, 1, 1, pal[row[x]])
-	if _state == "bite":
-		for k in 3:
-			var r := (20 + k * 12 + fmod(_bite_t * 40.0, 12.0)) / PX_U
-			var seen := {}
-			for i in 24:
-				var a := PI * (1.1 + 0.8 * i / 23.0)
-				var p := Vector2i(roundi(bc.x + cos(a) * r), roundi(bc.y + 2.5 + sin(a) * r * 0.5))
-				if not seen.has(p):
-					seen[p] = true
-					_cell(c, p.x, p.y, 1, 1, Color(1, 1, 1, 0.7))
+	var L := _layout(gw, gh)
+	var wy: int = L["wy"]
+	var ink := PixelUi.INK
+	# 水面反光：一小段一小段往右飄
+	for k in 12:
+		var xx := fmod(k * 53.0 + _t * (5.0 + k % 3), float(gw))
+		var yy := wy + 9 + (k * 11) % maxi(1, gh - wy - 16)
+		if yy < int(L["deck"]) - 1 or xx > float(L["dock_end"]) + 2:
+			_cell(c, xx, yy, 3 + k % 3, 1, Color(1, 1, 1, 0.4))
+	var bob: Vector2i = L["bob"]
+	var bite_dip := 0
+	if _state == "wait":
+		bite_dip = int(round(sin(_t * 3.0)))
+	elif _state == "bite":
+		bite_dip = 2 + int(round(sin(_bite_t * 30.0)))
+	elif _state == "reel":
+		bite_dip = 3
+	# 魚影：等待時從右下慢慢游向浮標，咬鉤／收線時在浮標下面打轉
+	if _state in ["wait", "bite", "reel"]:
+		var p := clampf(_t / maxf(0.1, float(_params.get("wait", 3.0))), 0.0, 1.0) if _state == "wait" else 1.0
+		p = p * p * (3.0 - 2.0 * p)
+		var start := Vector2(gw * 0.94, gh * 0.86)
+		var fs := start.lerp(Vector2(bob.x + 2, bob.y + 7), p)
+		if _state != "wait":
+			fs += Vector2(sin(_t * 6.0) * 2.0, cos(_t * 5.0))
+		var shadow := Color(0.08, 0.2, 0.32, 0.38)
+		for ry in range(-1, 2):
+			var hw := 4 - absi(ry) * 2
+			_cell(c, fs.x - hw, fs.y + ry, hw * 2 + 1, 1, shadow)
+		var tail_dir := -1.0 if fs.x > bob.x else 1.0
+		_cell(c, fs.x + tail_dir * -6, fs.y - 1, 2, 3, shadow)
+	# 玩家站在碼頭上（跟營地同一個人物）
+	var feet: Vector2i = L["feet"]
+	var Critters = load("res://scripts/ui/critters.gd")
+	var PixelPerson = load("res://scripts/ui/pixel_person.gd")
+	PixelPerson.force_px = PX_U
+	Critters.person(c, Vector2(feet.x * PX_U, feet.y * PX_U), 40.0, _t, 1.0, false, false, _look)
+	PixelPerson.force_px = 0.0
+	# 釣竿：從手上伸出去；收線時竿尖往下彎
+	var hand := Vector2i(feet.x + 5, feet.y - 18)
+	var tip: Vector2i = L["tip"]
 	if _state == "reel":
-		var bar := Rect2(snappedf(w * 0.08, PX_U), snappedf(h - 70, PX_U), snappedf(w * 0.84, PX_U), 36)
-		c.draw_style_box(PixelUi.box(Ui.BG2, "plain", 0), bar)
-		var inner := bar.grow(-PixelUi.U * 2)
-		var z := float(_params["zone"])
-		c.draw_rect(Rect2(snappedf(inner.position.x + inner.size.x * z, PX_U), inner.position.y, snappedf(inner.size.x * float(_params["width"]), PX_U), inner.size.y), Ui.GOOD)
-		var mx := snappedf(inner.position.x + inner.size.x * _marker, PX_U)
-		c.draw_rect(Rect2(mx - PX_U * 2, bar.position.y - PX_U * 3, PX_U * 4, bar.size.y + PX_U * 6), PixelUi.INK)
-		c.draw_rect(Rect2(mx - PX_U, bar.position.y - PX_U * 2, PX_U * 2, bar.size.y + PX_U * 4), Ui.DANGER)
+		tip += Vector2i(0, 5 + int(round(sin(_t * 18.0))))
+	elif _state == "bite":
+		tip += Vector2i(0, 2)
+	_cell_line(c, hand + Vector2i(0, 1), tip + Vector2i(0, 1), 2, ink)
+	_cell_line(c, hand, tip, 2, Color("#8b5a3c"))
+	_cell_line(c, hand, tip, 1, Color("#c08a55"))
+	_cell(c, hand.x - 1, hand.y - 1, 3, 3, Color("#5a3b22"))  # 捲線器
+	var hooked := _state == "done" and _caught != ""
 	if hooked:
-		_draw_catch(c, w, h)
+		_draw_catch_px(c, gw, gh, L, tip)
+	else:
+		var bc := Vector2i(bob.x, bob.y + bite_dip)
+		_cell_line(c, tip, Vector2i(bc.x, bc.y - 3), 1, Color(1, 1, 1, 0.85))
+		var pal := {"K": ink, "W": Color("#fffaf0"), "R": Color("#e5484d")}
+		var rows := BOBBER.slice(0, 7 - clampi(bite_dip - 1, 0, 3)) if bite_dip > 1 else BOBBER
+		_sprite(c, rows, bc.x - 3, bc.y - 3, pal)
+		# 浮標周圍的波紋（一直有一圈淡的；咬鉤時一圈圈擴散）
+		var rings := [] as Array
+		rings.append(4.0 + fmod(_t * 2.0, 3.0))
+		if _state in ["bite", "reel"]:
+			for k in 3:
+				rings.append(5.0 + k * 3.0 + fmod(_bite_t * 10.0 + _t * 6.0, 3.0))
+		for r: float in rings:
+			for i in 16:
+				var a := TAU * i / 16.0
+				_cell(c, roundi(bob.x + cos(a) * r), roundi(bob.y + 4 + sin(a) * r * 0.35), 1, 1, Color(1, 1, 1, 0.55))
+	# 咬鉤：玩家頭上冒「！」
+	if _state == "bite":
+		var bp := {"K": ink, "W": Color("#fffaf0"), "R": Color("#e5484d")}
+		var jump := int(round(abs(sin(_bite_t * 14.0)) * 2.0))
+		_sprite(c, BANG, feet.x + 6, feet.y - 52 - jump, bp)
+	if _state == "reel":
+		_draw_reel_px(c, gw, gh)
+
+
+## 收線：木牌上一條水道，綠色是可以收的範圍，浮標形狀的指針左右跑
+func _draw_reel_px(c: Control, gw: int, gh: int) -> void:
+	var bw := int(gw * 0.84)
+	var bx := int((gw - bw) / 2.0)
+	var by := gh - 20
+	var plank := Rect2(bx * PX_U, by * PX_U, bw * PX_U, 16 * PX_U)
+	c.draw_style_box(PixelUi.box(Color("#c8935a"), "plain", 0), plank)
+	var ix := bx + 3
+	var iw := bw - 6
+	var iy := by + 5
+	_cell(c, ix - 1, iy - 1, iw + 2, 8, PixelUi.INK)
+	_cell(c, ix, iy, iw, 6, Color("#3d86b8"))
+	_cell(c, ix, iy, iw, 1, Color("#6fb6dd"))
+	var z := float(_params["zone"])
+	var zx := ix + int(iw * z)
+	var zw := maxi(2, int(iw * float(_params["width"])))
+	_cell(c, zx, iy, zw, 6, Color("#6cc35a"))
+	_cell(c, zx, iy, zw, 1, Color("#a6e38f"))
+	_cell(c, zx, iy + 5, zw, 1, Color("#4a9a3e"))
+	var mx := ix + int(iw * _marker)
+	var inside := _marker >= z and _marker <= z + float(_params["width"])
+	_sprite(c, BOBBER, mx - 3, iy - 6, {"K": PixelUi.INK, "W": Color("#fffaf0"), "R": Color("#e5484d") if not inside else Color("#ffcf3a")})
+	_cell(c, mx - 1, iy + 1, 2, 6, PixelUi.INK)
+	# 木牌上的小釘子
+	for px in [bx + 1, bx + bw - 3]:
+		_cell(c, px, by + 2, 2, 2, Color("#6e4529"))
+
+
+## 釣到了：魚從浮標的位置跳出水面（拋物線），噴起水花，之後停在半空中閃星星
+func _draw_catch_px(c: Control, gw: int, gh: int, L: Dictionary, tip: Vector2i) -> void:
+	var bob: Vector2i = L["bob"]
+	var since := _t - _done_at
+	var p := clampf(since / 0.7, 0.0, 1.0)
+	var water := Vector2(bob.x * PX_U, bob.y * PX_U)
+	var rest := Vector2(gw * 0.5 * PX_U, gh * 0.45 * PX_U + sin(_t * 4.0) * 4.0)
+	var fc := water.lerp(rest, p) + Vector2(0, -sin(p * PI) * 60.0)
+	var hp := _hook_point(fc)
+	_cell_line(c, tip, Vector2i(int(hp.x / PX_U), int(hp.y / PX_U)), 1, Color(1, 1, 1, 0.85))
+	# 水花：剛跳出來時往外噴
+	if since < 1.0:
+		var a := 1.0 - since
+		for k in 10:
+			var ang := PI * (1.05 + 0.9 * k / 9.0)
+			var d := 2.0 + since * (8.0 + k % 3 * 3.0)
+			_cell(c, bob.x + cos(ang) * d, bob.y + 3 + sin(ang) * d - since * 4.0 + since * since * 14.0, 1, 1, Color(1, 1, 1, a))
+		for i in 18:
+			var ang2 := TAU * i / 18.0
+			var r := 3.0 + since * 10.0
+			_cell(c, bob.x + cos(ang2) * r, bob.y + 4 + sin(ang2) * r * 0.35, 1, 1, Color(1, 1, 1, a * 0.7))
+	_draw_catch(c, 0, 0, fc)
+	# 星星：停下來之後在魚旁邊一閃一閃
+	if p >= 1.0:
+		var sp := {"Y": Color("#ffd84a"), "W": Color.WHITE}
+		for k in 4:
+			var ph := fmod(_t * 1.6 + k * 0.25, 1.0)
+			if ph < 0.6:
+				var ang3 := k * TAU / 4.0 + 0.6
+				var pos := fc / PX_U + Vector2(cos(ang3) * 30.0, sin(ang3) * 20.0)
+				_sprite(c, STAR, int(pos.x) - 2, int(pos.y) - 2, sp)
 
 
 func _draw_scene() -> void:
@@ -354,8 +549,8 @@ func _draw_scene() -> void:
 		_draw_catch(c, w, h)
 
 
-func _draw_catch(c: Control, w: float, h: float) -> void:
-		var fc := Vector2(w * 0.5, h * 0.55 + sin(_t * 4.0) * 4.0)
+func _draw_catch(c: Control, w: float, h: float, at: Vector2 = Vector2.INF) -> void:
+		var fc := Vector2(w * 0.5, h * 0.55 + sin(_t * 4.0) * 4.0) if at == Vector2.INF else at
 		if PixelItems.has(_caught):
 			# 2026-11-25：釣到的魚改成像素圖（和背包的小圖同一張），魚頭朝左、咬著釣線
 			var flip := not _caught in ["boot", "can", "crab", "shrimp"]

@@ -52,7 +52,7 @@ func _ready() -> void:
 
 
 const PAGES := ["main", "cabin", "settings", "credits", "daily", "map", "gallery", "custom", "records",
-	"visitor", "mailbox", "pass", "music", "character", "album", "expedition", "endless", "festival", "bag", "modes", "level", "camp", "cooking"]
+	"visitor", "mailbox", "pass", "music", "character", "album", "expedition", "endless", "festival", "bag", "modes", "level", "camp", "cooking", "fish", "fish_reel", "fish_catch"]
 
 
 func _open(menu: Node, pg: String) -> void:
@@ -63,6 +63,22 @@ func _open(menu: Node, pg: String) -> void:
 			SaveData.store.data["growth_seen"] = (SaveData.store.data["cleared"]["a"] as Array).duplicate()  # 不跳「長出 N 樣」提示
 			menu.show_cabin("out")  # 屋外營地：長出來的東西、採收泡泡、地標（2026-12-01）
 		"cooking": menu.adventure.show_cooking()
+		"fish", "fish_reel", "fish_catch":  # 釣魚小遊戲三個階段（只擺畫面，不真的釣、不扣次數）
+			menu.show_cabin("out")
+			var g = load("res://scripts/ui/fishing_game.gd").new()
+			g.date = SaveData.today()
+			menu.add_child(g)
+			g._params["wait"] = 999.0
+			g._t = 1.3
+			if pg == "fish_reel":
+				g._state = "reel"
+				g._btn.text = tr("收線！")
+				g._msg.text = tr("指針停在綠色區域時按「收線」")
+			elif pg == "fish_catch":
+				g._state = "done"
+				g._caught = "trout"
+				g._btn.text = tr("好")
+				g._msg.text = tr("釣到%s！+%d 金幣") % [tr("鱒魚"), 40]
 		"settings": menu.show_settings()
 		"credits": menu.show_credits()
 		"daily": menu.show_daily()
@@ -73,7 +89,7 @@ func _open(menu: Node, pg: String) -> void:
 			menu._level_panel("a", 3)
 		"gallery": menu.show_gallery()
 		"custom": menu.show_custom()
-		"modes": menu.show_modes()
+		"modes": menu.show_challenges()  # 2026-12-01 精簡表：更多玩法頁改成「冒險」頁
 		"records": menu.show_leaderboard("daily")
 		"visitor", "mailbox", "pass", "music", "character", "album":
 			menu.forest.call("show_" + pg)
