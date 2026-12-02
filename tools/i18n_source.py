@@ -1795,6 +1795,16 @@ T = {
     "漂流木": ("Driftwood", "流木", "Madera a la deriva"),
     "雲杉": ("Spruce", "トウヒ", "Abeto"),
     "大水晶": ("Big crystal", "大きな水晶", "Cristal grande"),
+    # ---------- 2026-12-02 露營感：營地頁、露營裝備 ----------
+    "「%s」擺進營地了！": ("“%s” is now at your camp!", "「%s」をキャンプに置きました！", "¡“%s” ya está en tu campamento!"),
+    "小池塘擺好了！在「營地」按下方的「釣魚」就能釣魚（每天 5 次）": ("Pond placed! Open \"Camp\" and tap \"Fish\" below to go fishing (5 times a day)", "池を置きました！「キャンプ」で下の「釣り」を押すと釣りができます（1日5回）", "¡Estanque listo! En \"Campamento\" toca \"Pescar\" abajo para pescar (5 veces al día)"),
+    "帳篷和營火一開始就搭好了，過關拿到的家具可以擺在營地或小木屋裡。\n每過一關，營地就長出一樣東西；每天有幾樣會熟，頭上冒泡泡時點一下就能採收。\n一整區全部過關，營地遠方會蓋起那一區的地標。\n信箱、營火料理、釣魚、營火之夜都在營地。": ("Your tent and campfire are already set up. Furniture you earn can go at the camp or in the cabin.\nEach level you clear makes something grow at the camp. A few ripen every day — tap the ones with a bubble to harvest.\nClear a whole area and its landmark appears in the distance.\nThe mailbox, campfire cooking, fishing and Campfire Night are all at the camp.", "テントとたき火は最初から用意されています。手に入れた家具はキャンプや小屋に置けます。\nクリアするたびにキャンプに何かが生えます。毎日いくつか実るので、ふきだしが出たらタップで収穫。\nエリアをすべてクリアすると、遠くにそのエリアのランドマークが建ちます。\n郵便受け、たき火料理、釣り、たき火の夜はすべてキャンプにあります。", "La tienda y la fogata ya están montadas. Los muebles que consigues van al campamento o a la cabaña.\nCada nivel superado hace crecer algo en el campamento. Cada día maduran algunas cosas: toca las que tienen burbuja para cosecharlas.\nAl completar una zona entera aparece su hito a lo lejos.\nEl buzón, la cocina de fogata, la pesca y la Noche de fogata están en el campamento."),
+    "帳篷和營火都搭好了，這裡就是你的營地！\n過關拿到的家具可以擺在營地或小木屋裡。": ("Your tent and campfire are set up — this is your camp!\nFurniture you win can go at the camp or in the cabin.", "テントとたき火の準備ができました。ここがあなたのキャンプです！\nクリアでもらった家具はキャンプや小屋に置けます。", "La tienda y la fogata están listas: ¡este es tu campamento!\nLos muebles que ganes pueden ir al campamento o a la cabaña."),
+    "露營椅": ("Camp chair", "キャンプチェア", "Silla de camping"),
+    "營燈": ("Camp lantern", "ランタン", "Farol de camping"),
+    "睡袋": ("Sleeping bag", "寝袋", "Saco de dormir"),
+    "烤棉花糖架": ("Marshmallow stick", "マシュマロ焼き", "Palo de malvaviscos"),
+    "天幕": ("Tarp shelter", "タープ", "Toldo"),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}

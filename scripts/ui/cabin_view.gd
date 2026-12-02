@@ -22,6 +22,8 @@ const WOOD_D := Color("#8b5a3c")
 const WOOD_L := Color("#d39a63")
 ## 夜晚主題：屋內整體調暗，燈、壁爐、蠟燭的光才明顯（2026-11-23 修正夏夜屋內仍像白天）
 const NIGHT_THEMES := ["halloween", "summer", "mushroom"]
+## 現在幾點（0～23）；-1 = 看裝置時間。晚上 19 點到早上 6 點，屋外營地變成夜景（2026-12-02 星星、營燈光暈）
+static var clock_hour := -1
 const ANIMATED := ["fireplace", "cat", "clock", "campfire", "lanterns", "dog", "pond", "table", "tent"]
 
 var area := "in"
@@ -786,7 +788,7 @@ func _draw_outside_pixel() -> void:
 	for id: Variant in owned:
 		ids.append(str(id))
 	var fl := _floating()
-	var key := "%d|%d|%d|%s|%s|%s|%s|F%s|G%d" % [px, gw, gh, cabin_theme, season, weather, ",".join(ids), ",".join(fl), _growth_key()]
+	var key := "%d|%d|%d|%s|%s|%s|%s|F%s|G%d|L%d" % [px, gw, gh, cabin_theme, season, weather, ",".join(ids), ",".join(fl), _growth_key(), int(late_night())]
 	if (key != _pkey or _ptex == null) and _bg_cache.has("out|" + key):
 		_pkey = key
 		_ptex = _bg_cache["out|" + key][0]
@@ -1099,6 +1101,15 @@ func _pixel_in_dyn(a: Dictionary, px: int) -> void:
 
 ## 屋外會動的部分：營火（商店小圖也用）
 func _pixel_out_dyn(a: Dictionary, px: int) -> void:
+	# 晚上大顆的星星一閃一閃（2026-12-02）
+	var st: Array = a.get("stars", [])
+	for i in st.size():
+		var s: Vector2i = st[i]
+		var b := 0.5 + 0.5 * sin(_t * 1.8 + i * 2.3)
+		if b > 0.75:
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				draw_rect(Rect2((s.x + d.x) * px, (s.y + d.y) * px, px, px), Color(1, 1, 0.85, (b - 0.75) * 3.0))
+		draw_rect(Rect2(s.x * px, s.y * px, px, px), Color(1, 1, 0.9, 0.4 + 0.6 * b))
 	if a.has("fire"):
 		var f: Vector2i = a["fire"]
 		var k := int(_t * 7.0) % 3
@@ -1178,12 +1189,22 @@ func _in_opts(items: Array) -> Dictionary:
 ## 傍晚（有燈串）看的是全部的家具，不是畫進背景的那些：搬動燈串時天色不會跟著變
 func _out_opts(items: Array) -> Dictionary:
 	var evening := _has("lanterns") and cabin_theme == "" and not (_weather() in ["rain", "snow"])
+	var late := late_night() and not (cabin_theme in NIGHT_THEMES)
 	var pal := _pal()
-	if evening:
+	if late:  # 真的晚上：深藍夜空，整片調暗，燈和營火的光暈才看得出來
+		pal["top"] = Color("#1f2a5c")
+		pal["bottom"] = Color("#46508f")
+	elif evening:
 		pal["top"] = Color("#6b6fb3")
 		pal["bottom"] = Color("#f6b48a")
 	return {"pal": pal, "theme": cabin_theme, "look": _look(), "snowy": _is_snowy(),
-		"night": evening or cabin_theme in NIGHT_THEMES, "weather": _weather(), "season": season, "owned": items, "growth": growth, "landmarks": landmarks}
+		"night": late or evening or cabin_theme in NIGHT_THEMES, "dark": late, "weather": _weather(), "season": season, "owned": items, "growth": growth, "landmarks": landmarks}
+
+
+## 現在是不是晚上（19:00～隔天 6:00）
+static func late_night() -> bool:
+	var hr: int = clock_hour if clock_hour >= 0 else int(Time.get_datetime_dict_from_system()["hour"])
+	return hr >= 19 or hr < 6
 
 
 ## 長出來的東西換了才重畫背景

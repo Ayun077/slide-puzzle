@@ -189,9 +189,9 @@ static func _squirrel(ci: CanvasItem, c: Vector2, s: float, t: float, f: float) 
 
 # ================= 人物：小木屋的主人（2026-11-23，之後會做人物設計：換髮型、帽子、衣服顏色） =================
 
-const DEFAULT_LOOK := {"hat": "#e5484d", "shirt": "#f5c84c", "pants": "#3b6aa0", "hair": "#5a3b22", "skin": "#f6d3b3", "scarf": "#4fa89b"}
+const DEFAULT_LOOK := {"hat": "#7f9a52", "shirt": "#f5c84c", "pants": "#3b6aa0", "hair": "#5a3b22", "skin": "#f6d3b3", "scarf": "#4fa89b"}
 const LOOK_POOL := {
-	"hat": ["#e5484d", "#3b7ddd", "#8dbf5a", "#9b6bd6", "#f2994a", "#4fa89b"],
+	"hat": ["#7f9a52", "#e5484d", "#3b7ddd", "#8dbf5a", "#9b6bd6", "#f2994a", "#4fa89b"],
 	"shirt": ["#f5c84c", "#f4f1ea", "#f48fb1", "#8fd3f4", "#a6d96a", "#ecd3a4"],
 	"pants": ["#3b6aa0", "#6e4529", "#59617a", "#3f7a54", "#8e5a3a"],
 	"hair": ["#5a3b22", "#2a2a2a", "#a8754a", "#e8c070", "#8b3a2a"],

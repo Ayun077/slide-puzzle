@@ -1727,5 +1727,14 @@
  "玫瑰叢": "Rosebush",
  "漂流木": "Driftwood",
  "雲杉": "Spruce",
- "大水晶": "Big crystal"
+ "大水晶": "Big crystal",
+ "「%s」擺進營地了！": "“%s” is now at your camp!",
+ "小池塘擺好了！在「營地」按下方的「釣魚」就能釣魚（每天 5 次）": "Pond placed! Open \"Camp\" and tap \"Fish\" below to go fishing (5 times a day)",
+ "帳篷和營火一開始就搭好了，過關拿到的家具可以擺在營地或小木屋裡。\n每過一關，營地就長出一樣東西；每天有幾樣會熟，頭上冒泡泡時點一下就能採收。\n一整區全部過關，營地遠方會蓋起那一區的地標。\n信箱、營火料理、釣魚、營火之夜都在營地。": "Your tent and campfire are already set up. Furniture you earn can go at the camp or in the cabin.\nEach level you clear makes something grow at the camp. A few ripen every day — tap the ones with a bubble to harvest.\nClear a whole area and its landmark appears in the distance.\nThe mailbox, campfire cooking, fishing and Campfire Night are all at the camp.",
+ "帳篷和營火都搭好了，這裡就是你的營地！\n過關拿到的家具可以擺在營地或小木屋裡。": "Your tent and campfire are set up — this is your camp!\nFurniture you win can go at the camp or in the cabin.",
+ "露營椅": "Camp chair",
+ "營燈": "Camp lantern",
+ "睡袋": "Sleeping bag",
+ "烤棉花糖架": "Marshmallow stick",
+ "天幕": "Tarp shelter"
 }

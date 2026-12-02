@@ -3098,3 +3098,31 @@ func _test_camp_harvest_landmarks() -> void:
 	var mmsrc := FileAccess.get_file_as_string("res://scripts/ui/main_menu.gd")
 	var adsrc := FileAccess.get_file_as_string("res://scripts/ui/adventure_pages.gd")
 	check("m.camp_from_home = true" in fp and "func back_from_camp" in mmsrc and "m._header(tr(\"信箱\"), m.back_from_camp)" in fp and "m.back_from_camp(\"\")" in fp and "m._header(tr(\"營火料理\"), m.back_from_camp)" in adsrc, "主頁直接點信箱／營火／池塘：用完回主頁，不跑進營地頁")
+	# 2026-12-02 露營感：帳篷營火一開始就有、舊存檔退錢、露營裝備、夜景、營地頁改名
+	var cmp_SS2 = load("res://scripts/core/save_store.gd")
+	var cmp_fresh = cmp_SS2.new()
+	check(cmp_fresh.owns("tent") and cmp_fresh.owns("campfire"), "新存檔一開始就有帳篷和營火")
+	var cmp_old = cmp_SS2.new()
+	var cmp_od: Dictionary = cmp_old.data.duplicate(true)
+	cmp_od.erase("starter_camp")
+	cmp_od["cabin"] = ["tent"]
+	cmp_od["gold"] = 10
+	check(cmp_old.from_json(JSON.stringify(cmp_od)) and cmp_old.owns("campfire") and cmp_old.owns("tent") and cmp_old.gold() == 10 + 240, "舊存檔補發營火、買過的帳篷退 240 金幣")
+	var cmp_again = cmp_SS2.new()
+	check(cmp_again.from_json(cmp_old.to_json()) and cmp_again.gold() == cmp_old.gold(), "退錢只退一次")
+	var cmp_CI = load("res://scripts/core/cabin_items.gd")
+	var cmp_PD = load("res://scripts/ui/pixel_deco.gd")
+	for cmp_gid in ["camp_chair", "camp_lantern", "sleeping_bag", "smores", "tarp"]:
+		check(not cmp_CI.find(cmp_gid).is_empty() and String(cmp_CI.find(cmp_gid)["area"]) == "out" and int(cmp_CI.find(cmp_gid)["price"]) > 0 and cmp_PD.has(cmp_gid), "露營裝備「%s」在商店賣、有像素圖" % cmp_gid)
+	var cmp_CVs = load("res://scripts/ui/cabin_view.gd")
+	cmp_CVs.clock_hour = 21
+	var cmp_late_a: bool = cmp_CVs.late_night()
+	cmp_CVs.clock_hour = 12
+	var cmp_late_b: bool = cmp_CVs.late_night()
+	cmp_CVs.clock_hour = 3
+	var cmp_late_c: bool = cmp_CVs.late_night()
+	cmp_CVs.clock_hour = -1
+	check(cmp_late_a and not cmp_late_b and cmp_late_c, "晚上 19～6 點是夜景")
+	var cmp_mm2 := FileAccess.get_file_as_string("res://scripts/ui/main_menu.gd")
+	check("tr(\"營地\"), 34)" in cmp_mm2 and "[[\"out\", \"營地\"], [\"in\", \"小木屋\"]]" in cmp_mm2, "營地頁標題是「營地」，分頁是營地／小木屋")
+	check(load("res://scripts/ui/pixel_person.gd").HEAD.has("bucket") and "\"bucket\")" in FileAccess.get_file_as_string("res://scripts/ui/pixel_person.gd"), "人物預設戴漁夫帽")

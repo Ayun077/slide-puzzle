@@ -229,7 +229,7 @@ func _coin_badge(with_stars: bool = false) -> Control:
 
 # ---------- 小木屋 ----------
 
-var _cabin_area := "in"
+var _cabin_area := "out"  # 2026-12-02：營地頁先看屋外（帳篷、營火）
 var camp_from_home := false  # 從主頁橫幅直接點池塘／營火／信箱：用完回主頁，不要跑進營地頁（2026-12-02）
 var _room: Control  # 目前小木屋畫面（拍照用）
 
@@ -334,7 +334,7 @@ func show_cabin(area: String = "") -> void:
 	var back := Ui.button(tr("‹ 返回"), Vector2(150, 76))
 	back.pressed.connect(show_main)
 	top.add_child(back)
-	var t := Ui.label(tr("小木屋"), 34)
+	var t := Ui.label(tr("營地"), 34)  # 2026-12-02 開發者：「露營元素還是不夠明確」→ 這頁叫「營地」，小木屋是其中一個分頁
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(t)
 	top.add_child(_coin_badge())
@@ -499,7 +499,7 @@ func show_cabin(area: String = "") -> void:
 
 ## 小木屋的所有空間：[id, 名稱]
 func _cabin_areas() -> Array:
-	var out := [["in", "屋內"], ["out", "屋外營地"]]
+	var out := [["out", "營地"], ["in", "小木屋"]]
 	for e in Products.EXPANSIONS:
 		out.append([e["area"], e["name"]])
 	out.append_array([["lake", "湖邊"], ["peak", "山頂"], ["pier", "碼頭"]])
@@ -748,7 +748,9 @@ func _buy(it: Dictionary) -> void:
 		show_cabin(_cabin_area)
 		if String(it["id"]) == "pond":
 			# 2026-11-23 開發者問買了池塘要怎麼釣魚：直接提示
-			Ui.toast(self, tr("小池塘擺好了！在「屋外營地」按下方的「釣魚」就能釣魚（每天 5 次）"), 3.5)
+			Ui.toast(self, tr("小池塘擺好了！在「營地」按下方的「釣魚」就能釣魚（每天 5 次）"), 3.5)
+		elif String(it.get("area", "in")) == "out":
+			Ui.toast(self, tr("「%s」擺進營地了！") % tr(String(it["name"])))
 		else:
 			Ui.toast(self, tr("「%s」擺進小木屋了！") % tr(String(it["name"])))
 		check_stickers()

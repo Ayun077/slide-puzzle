@@ -21,9 +21,15 @@ const ITEMS := [
 	{"id": "logs", "name": "木頭長椅", "price": 120, "area": "out"},
 	{"id": "tree", "name": "大橡樹", "price": 160, "area": "out"},
 	{"id": "lanterns", "name": "串燈", "price": 150, "area": "out"},
-	{"id": "campfire", "name": "營火", "price": 180, "area": "out"},
+	{"id": "campfire", "name": "營火", "price": 180, "area": "out", "starter": true},
 	{"id": "pond", "name": "小池塘", "price": 210, "area": "out"},
-	{"id": "tent", "name": "露營帳篷", "price": 240, "area": "out"},
+	{"id": "tent", "name": "露營帳篷", "price": 240, "area": "out", "starter": true},
+	# 露營裝備（2026-12-02 開發者：「露營元素還是不夠明確」）
+	{"id": "camp_chair", "name": "露營椅", "price": 110, "area": "out"},
+	{"id": "camp_lantern", "name": "營燈", "price": 130, "area": "out"},
+	{"id": "sleeping_bag", "name": "睡袋", "price": 120, "area": "out"},
+	{"id": "smores", "name": "烤棉花糖架", "price": 90, "area": "out"},
+	{"id": "tarp", "name": "天幕", "price": 200, "area": "out"},
 	# 2026-11-23：音樂盒（擁有後可以換背景音樂）
 	{"id": "musicbox", "name": "音樂盒", "price": 400, "area": "in"},
 	# 小屋擴建的空間（要先在商店買擴建）
@@ -65,6 +71,10 @@ const ITEMS := [
 	# 開發者贊助包限定（iap = true，2026-11-26）：買之前家具清單不顯示
 	{"id": "dev_statue", "name": "開發者感謝雕像", "price": 0, "area": "in", "iap": true},
 ]
+
+## 一開始就有的家具（2026-12-02 開發者：「露營元素還是不夠明確」→ 帳篷和營火從第一天就在營地裡）
+## 舊存檔買過的照原價退金幣（save_store.gd 的 starter_camp）
+const STARTER := ["campfire", "tent"]
 
 ## 森林探險登頂的傳說家具（依序給）
 const EXP_REWARDS := ["exp_mushroom_lamp", "exp_star_hourglass", "exp_owl_totem"]

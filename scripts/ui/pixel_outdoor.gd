@@ -24,6 +24,7 @@ var h := 0
 var hz := 0
 var o := {}
 var anchors := {}
+var lights := []  # 晚上會亮的光：[位置, 半徑, 顏色, 強度]（2026-12-02 營燈光暈）
 
 
 ## opts：pal（CabinView._pal()）、theme、look、night、snowy、weather、season、owned
@@ -34,6 +35,7 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 	o = opts
 	hz = int(h * 0.52)
 	anchors = {}
+	lights = []
 	var pal: Dictionary = o["pal"]
 	var theme := String(o.get("theme", ""))
 	var weather := String(o.get("weather", ""))
@@ -77,6 +79,8 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 	if _has("tent"):
 		var sz := PS.size_of("tent")
 		PS.blit(img, "tent", int(w * 0.56) - (sz.x >> 1), hz + int(h * 0.14) - sz.y, false, INK)
+		lights.append([Vector2i(int(w * 0.56), hz + int(h * 0.14) - 3), maxi(12, int(h * 0.15)), Color("#ffc46b"), 0.65])
+	_camp_gear()
 	if _has("flowers"):
 		_flowers(int(w * 0.02), hz + int(h * 0.1), int(w * 0.14), maxi(3, int(h * 0.08)))
 	if _has("mailbox"):
@@ -93,6 +97,12 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 		var fy := int(h * 0.88)
 		PS.blit(img, "campfire", cx - (sz.x >> 1), fy - sz.y, false, INK)
 		anchors["fire"] = Vector2i(cx, fy - 2)
+		lights.append([Vector2i(cx, fy - 5), maxi(14, int(h * 0.2)), Color("#ffa64d"), 0.6])
+	if _has("smores"):  # 插在營火旁、棉花糖伸到火上（商店小圖單獨畫也要畫得出來，所以不放在營火裡面）
+		PS.blit(img, "smores", int(w * 0.56) + 1, int(h * 0.88) - 10, false, INK)
+	if _has("camp_chair"):
+		var sz := PS.size_of("camp_chair")
+		PS.blit(img, "camp_chair", int(w * 0.67) - (sz.x >> 1), int(h * 0.9) - sz.y, true, INK)
 	if theme == "desert":
 		var cs := PS.size_of("cactus")
 		PS.blit(img, "cactus", int(w * 0.47) - (cs.x >> 1), int(h * 0.93) - cs.y, false, Color("#2f5a2a"))
@@ -100,8 +110,45 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 		PS.blit(img, "palm", int(w * 0.9) - (ps.x >> 1), int(h * 0.95) - ps.y, false, Color("#2f4a24"))
 	_theme_outside(theme)
 	_festival()
+	_night_lights()
 	anchors["hz"] = hz
 	return anchors
+
+
+## 帳篷旁的露營裝備：天幕在右邊、營燈在左邊、睡袋鋪在門口（2026-12-02）
+func _camp_gear() -> void:
+	var tx := int(w * 0.56)
+	var ty := hz + int(h * 0.14)
+	if _has("tarp"):
+		var sz := PS.size_of("tarp")
+		PS.blit(img, "tarp", tx + 13, ty + 1 - sz.y, false, INK)
+	if _has("camp_lantern"):
+		var sz := PS.size_of("camp_lantern")
+		var lx := tx - 16
+		PS.blit(img, "camp_lantern", lx - (sz.x >> 1), ty + 1 - sz.y, false, INK)
+		lights.append([Vector2i(lx, ty + 1 - sz.y + 4), maxi(10, int(h * 0.13)), Color("#ffe27a"), 0.6])
+	if _has("sleeping_bag"):
+		var sz := PS.size_of("sleeping_bag")
+		PS.blit(img, "sleeping_bag", tx - (sz.x >> 1) + 2, ty + 2, false, INK)
+
+
+## 晚上：整片調暗成夜色（真的晚上才調，傍晚不調），再把燈、營火、窗戶的光暈疊上去；大顆的星星交給 CabinView 閃
+func _night_lights() -> void:
+	if not bool(o.get("night", false)) or o.get("no_fx", false):
+		return
+	if bool(o.get("dark", false)):
+		var tint := Color(0.46, 0.5, 0.74)
+		for y in h:
+			for x in w:
+				var c := img.get_pixel(x, y)
+				if c.a <= 0.0 or (y < int(hz * 0.72) and c.get_luminance() > 0.7):
+					continue  # 星星、月亮不調暗（遠山的雪要調）
+				if c.r > 0.9 and c.g > 0.7 and c.b < 0.65:
+					continue  # 窗戶、燈、火這種暖色亮光本身不調暗
+				img.set_pixel(x, y, Color(c.r * tint.r, c.g * tint.g, c.b * tint.b, c.a))
+	for L: Array in lights:
+		var p: Vector2i = L[0]
+		_glow(p.x, p.y, int(L[1]), L[2], float(L[3]))
 
 
 func _has(id: String) -> bool:
@@ -161,7 +208,10 @@ func _stars() -> void:
 		var y := r.randi_range(0, int(hz * 0.7))
 		var c := Color("#fff6c8") if r.randf() < 0.7 else Color("#c9d8ff")
 		_pp(x, y, c)
-		if k % 7 == 0:  # 大一點的十字星
+		if k % 7 == 0:  # 大一點的十字星（位置交給 CabinView 閃）
+			if not anchors.has("stars"):
+				anchors["stars"] = []
+			anchors["stars"].append(Vector2i(x, y))
 			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 				_pp(x + d.x, y + d.y, c.darkened(0.25))
 
@@ -342,6 +392,7 @@ func _house(x0: int, base: int) -> void:
 			_pp(x, y, c)
 	for d: Vector2i in [Vector2i(1, 1), Vector2i(2, 1), Vector2i(1, 2)]:
 		_pp(wx + d.x, wy + d.y, Color("#fff8d8"))
+	lights.append([Vector2i(wx + 5, wy + 4), 13, Color("#ffd27a"), 0.4])
 	for x in range(wx - 2, wx + 13):
 		_pp(x, wy + 9, SNOW if bool(o.get("snowy", false)) else LOG_L)
 		_pp(x, wy + 10, INK)
@@ -430,6 +481,7 @@ func _lanterns(a: Vector2i, b: Vector2i, sag: int) -> void:
 				_pp(a.x + i, y + dy, c)
 				_pp(a.x + i + 1, y + dy, c.darkened(0.15))
 			_pp(a.x + i, y + 1, c.lightened(0.4))
+			lights.append([Vector2i(a.x + i, y + 2), 4, c.lightened(0.3), 0.5])
 
 
 func _flowers(x0: int, y0: int, fw: int, fh: int) -> void:

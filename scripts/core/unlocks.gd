@@ -38,7 +38,7 @@ const LEGACY_REQ: Dictionary = {
 }
 
 const NAMES: Dictionary = {
-	"cabin": "小木屋",
+	"cabin": "營地",
 	"gallery": "收藏",
 	"pass": "通行證",
 	"character": "人物",

@@ -315,6 +315,16 @@ const LEGS := {
 
 # ---------- 頭飾 ----------
 const HEAD := {
+	# 漁夫帽（2026-12-02 開發者：「露營元素還是不夠明確」→ 沒戴時裝帽子時的預設帽子，原本是毛線帽）
+	"bucket": [3, [
+		"......KKKKKKKK......",
+		".....KRRRRRRRRK.....",
+		"....KRQQRRRRRRrK....",
+		"....KRQRRRRRRRrK....",
+		"...KmmmmmmmmmmmmK...",
+		"KKRRRRRRRRRRRRRRRRKK",
+		".KKrrrrrrrrrrrrrrKK.",
+	]],
 	"beanie": [0, [
 		"........KKKK........",
 		".......KWWWWK.......",
@@ -536,6 +546,18 @@ const ACC := {
 }
 
 ## 配件：紅色圍巾（蓋住衣領，左胸前垂下一條圍巾尾巴）
+## 背包（2026-12-02）：畫在身體後面，從兩邊肩膀露出綁在上面的睡墊和背包
+const PACK := [16, [
+	"KCCCCCCCCCCCCCCCCCCK",
+	"KccccccccccccccccccK",
+	"KAAAAAAAAAAAAAAAAAAK",
+	"KAAAAAAAAAAAAAAAAAAK",
+	"KaaaaaaaaaaaaaaaaaaK",
+	"KKKKKKKKKKKKKKKKKKKK",
+]]
+## 這些衣服會背背包（一般的吊帶褲、吊帶裙、探險裝）
+const PACK_OUTFITS := ["", "girl", "explorer"]
+
 const RED_SCARF := [18, [
 	"...KGGGGGGGGGGGgK...",
 	"....KGgK............",
@@ -565,6 +587,8 @@ static func _runs(girl: bool, outfit: String, head: String, acc: String, frame: 
 		_layer(buf, HAIR_BACK_GIRL)
 	var torso_key := outfit if (outfit != "" and outfit != "girl" and TORSO.has(outfit)) else ("girl" if girl else "")
 	var girl_legs := girl and torso_key == "girl"
+	if torso_key in PACK_OUTFITS:
+		_layer(buf, PACK)  # 先畫，身體和臉蓋在上面
 	_layer(buf, LEGS[("girl" if girl_legs else "boy") + ["", "_liftL", "_liftR"][clampi(frame, 0, 2)]])
 	_layer(buf, TORSO[torso_key])
 	var fc: Array = FACE_GIRL if girl else FACE_BOY
@@ -578,7 +602,7 @@ static func _runs(girl: bool, outfit: String, head: String, acc: String, frame: 
 		_layer(buf, LOCKS_GIRL)
 		if head in ["bare", "cat", "bunny"]:
 			_layer(buf, CLIP_GIRL)
-	var hk := head if HEAD.has(head) else ("" if bare else "beanie")
+	var hk := head if HEAD.has(head) else ("" if bare else "bucket")
 	if hk != "":
 		_layer(buf, HEAD[hk])
 	if ACC.has(acc):

@@ -26,6 +26,8 @@ func _ready() -> void:
 		if a.begins_with("--langs="):
 			langs = Array(a.substr(8).split(","))
 	var pages := "--pages" in OS.get_cmdline_user_args()
+	# 截圖固定在白天（--night 看晚上的營地），不會因為截圖時間不同而變
+	load("res://scripts/ui/cabin_view.gd").clock_hour = 21 if "--night" in OS.get_cmdline_user_args() else 12
 	# --cleared=N：改用全新存檔、主線過 N 關（看解鎖節奏；不會寫回真正的存檔）
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--cleared="):
@@ -52,7 +54,7 @@ func _ready() -> void:
 
 
 const PAGES := ["main", "cabin", "settings", "credits", "daily", "map", "gallery", "custom", "records",
-	"visitor", "mailbox", "pass", "music", "character", "album", "expedition", "endless", "festival", "bag", "modes", "level", "camp", "cooking", "fish", "fish_reel", "fish_catch"]
+	"visitor", "mailbox", "pass", "music", "character", "album", "expedition", "endless", "festival", "bag", "modes", "level", "camp", "camp_gear", "cooking", "fish", "fish_reel", "fish_catch"]
 
 
 func _open(menu: Node, pg: String) -> void:
@@ -62,6 +64,12 @@ func _open(menu: Node, pg: String) -> void:
 		"camp":
 			SaveData.store.data["growth_seen"] = (SaveData.store.data["cleared"]["a"] as Array).duplicate()  # 不跳「長出 N 樣」提示
 			menu.show_cabin("out")  # 屋外營地：長出來的東西、採收泡泡、地標（2026-12-01）
+		"camp_gear":  # 露營裝備全部擺上去的營地（2026-12-02）
+			SaveData.store.data["growth_seen"] = (SaveData.store.data["cleared"]["a"] as Array).duplicate()
+			for gid in ["camp_chair", "camp_lantern", "sleeping_bag", "smores", "tarp", "lanterns", "logs", "mailbox", "flowers"]:
+				if not gid in SaveData.store.data["cabin"]:
+					SaveData.store.data["cabin"].append(gid)
+			menu.show_cabin("out")
 		"cooking": menu.adventure.show_cooking()
 		"fish", "fish_reel", "fish_catch":  # 釣魚小遊戲三個階段（只擺畫面，不真的釣、不扣次數）
 			menu.show_cabin("out")
