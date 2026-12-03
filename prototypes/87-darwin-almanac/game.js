@@ -777,11 +777,15 @@ function shuffleList(arr) {
 let examTimerInterval = null;
 let examTimerLastTick = 0;
 
-function stopExamTimer() {
+function pauseExamTimer() {
   if (examTimerInterval) {
     clearInterval(examTimerInterval);
     examTimerInterval = null;
   }
+}
+
+function stopExamTimer() {
+  pauseExamTimer();
   if (dom.examTimerWrap) dom.examTimerWrap.classList.add("hidden");
 }
 
@@ -968,6 +972,7 @@ function renderExamSummary() {
       .join("");
   }
 
+  if (dom.examSummaryView) dom.examSummaryView.scrollTop = 0;
   switchView("examSummary");
 }
 
@@ -1045,6 +1050,7 @@ function renderPlayNode() {
   else stopExamTimer();
 
   const inExam = Boolean(state.exam && state.exam.active);
+  if (dom.playView) dom.playView.scrollTop = 0;
   dom.undoBtn.disabled = inExam || state.history.length === 0;
   dom.undoBtn.classList.toggle("hidden", inExam);
   dom.restartCaseBtn.disabled = inExam;
@@ -1054,7 +1060,7 @@ function renderPlayNode() {
 
 function handleChoice(choice, clickedBtn) {
   if (state.isAnimating) return;
-  stopExamTimer();
+  pauseExamTimer();
 
   state.history.push({
     nodeId: state.currentNodeId,
@@ -1237,6 +1243,7 @@ function showEnding(endingId) {
   if (subActions) subActions.classList.toggle("hidden", inExam);
   dom.endingUndoBtn.classList.toggle("hidden", inExam);
   dom.endingUndoBtn.disabled = inExam || state.history.length === 0;
+  if (dom.endingView) dom.endingView.scrollTop = 0;
   switchView("ending");
 }
 
