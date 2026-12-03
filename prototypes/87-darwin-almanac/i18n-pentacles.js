@@ -15,7 +15,7 @@
             desc: "This transmission line heading toward the old industrial zone looks deserted and dead. Your accomplice hisses from below, urging you to climb up and snip off a couple of lengths—scrap copper prices are sky-high right now, and one haul pays several months' rent. Halfway up, however, you hear a faint sizzling sound above.",
             caption: "High-voltage pylon · Ceramic insulators buzzing faintly overhead",
             choices: [
-              "Hear the insulators still singing, joke 'Looks like the pylon is working overtime—let's come back tomorrow,' and climb down",
+              "The night wind is freezing and your hands go numb halfway up—not worth the trouble, climb back down",
               "This looks like an abandoned spare line, and the cutters have thick rubber grips—snip a test piece"
             ]
           },
@@ -75,7 +75,7 @@
             desc: "旧工業地帯へ続くこの送電線は寂れて廃線のように見える。下で共犯者が「銅の買取価格が高騰中だ、一発で数ヶ月分の給料になるぞ」と小声で急かす。だが中腹まで登ったところで、頭上から微かなジジッという音が聞こえた。",
             caption: "高圧鉄塔・上部の磁器がいしから微かな唸り音",
             choices: [
-              "がいしがまだ歌っているのを聞き、「鉄塔も残業中らしい、出直そう」と笑って降りる",
+              "夜風が強くて途中で手足が痺れてきた。割に合わないと感じてそのまま下へ降りる",
               "これは使われていない予備線のようだ。カッターの柄も厚いゴム絶縁だし試しに1本切ってみよう"
             ]
           },
@@ -259,7 +259,7 @@
             desc: "Your tank is dry and you're too lazy to hit a gas station, so you plan to use this big household vacuum to suck out dozens of liters of fuel from the abandoned van next door. The vacuum hose is already shoved down the filler neck, and your hand is hovering over the power switch.",
             caption: "Dim carport · Vacuum hose aimed straight into a car fuel tank",
             choices: [
-              "Unplug the vacuum and use the hose as a 'caveman siphon': 'I'd rather swallow a mouthful of gas than become a human rocket'",
+              "Too lazy to run an extension cord for the vacuum—just suck on the hose twice to start a manual siphon",
               "The vacuum motor is way at the back away from the filler neck—pulse the switch for 1 second to test suction"
             ]
           },
@@ -319,7 +319,7 @@
             desc: "ガス欠なのにスタンドへ行くのが面倒で、隣の放置バンから家庭用の大型掃除機で数十リットルのガソリンを吸い出そうと考えた。すでにホースは給油口の奥まで突っ込み、手は電源プラグを握っている。",
             caption: "薄暗い車庫・車の給油口に差し込まれた掃除機のホース",
             choices: [
-              "プラグを抜いてホースを「原始人のサイフォン」に転用する「人間ロケットになるくらいならガソリンを一杯飲む方がマシだ」",
+              "掃除機の延長コードを引っ張るのが面倒で、ホースを口で2回吸って普通にサイフォン抜きする",
               "掃除機のモーターは後部にあって給油口から遠い。1秒だけスイッチを入れて吸引力を確かめてみる"
             ]
           },
@@ -991,7 +991,7 @@
             desc: "This shuttered chemical plant is completely deserted, and the base of a huge iron tank sports several chunky brass valves worth a tidy sum at the scrapyard. Wrench in hand, you climb the steel ladder and sweep your flashlight past a faded yellow hazard placard on the drum.",
             caption: "Derelict plant · Shiny brass valve bolted to a weathered tank",
             choices: [
-              "Spot the yellow skull placard in the flashlight beam and holster your wrench: 'Leaving this brass prize for braver lungs'",
+              "The valve is rusted shut and barely worth anything—give up on it and go collect loose scrap pipes nearby",
               "Figure a plant closed this long must be bone-dry, and test a bolt with half a turn of the wrench"
             ]
           },
@@ -1051,7 +1051,7 @@
             desc: "何年も前に倒産した古い化学工場には誰もおらず、巨大タンクの底部には立派な真鍮製バルブがいくつも付いている。外してスクラップ屋に売れば数万円にはなる。レンチを手に鉄梯子を登ると、懐中電灯がタンク胴体の色褪せた黄色い危険標識を照らした。",
             caption: "廃工場・錆びたタンクに輝く真鍮製の大型バルブ",
             choices: [
-              "懐中電灯がドクロの黄色標識を照らした瞬間、そっとレンチを腰に差す「この銅バルブは毒に強い勇者に譲ろう」",
+              "バルブが錆びついて回らず大した金にもならないので諦め、近くの転がった鉄パイプを拾いに行く",
               "こんなに長く閉鎖されているのだから中身は空だろうと踏み、まずレンチでボルトを半回転だけ緩めて様子を見る"
             ]
           },
@@ -1113,7 +1113,7 @@
             desc: "Gas prices jump sharply tomorrow, so after topping off your car you want to hoard another twenty liters. Rummaging through the trunk turns up no jerrycan—only two flimsy white grocery bags from your last supermarket run. The station shop sells approved red cans right next door, though.",
             caption: "Self-serve station · Only thin supermarket plastic bags in hand",
             choices: [
-              "Sigh at the flimsy grocery bags and walk inside to buy a proper red gas can: 'Can't exactly haul bombs in produce bags'",
+              "Carrying full plastic bags will slosh gas fumes all over the car—spend a few bucks at the counter for a proper can",
               "Double-thick shopping bags knotted tight won't leak—it's only a 5-minute drive home to your jerrycan"
             ]
           },
@@ -1173,7 +1173,7 @@
             desc: "明晩からガソリンが大幅値上げされる。愛車を満タンにしたあと、さらに20リットル買いだめしたいが、トランクを探しても携行缶がなく、あるのは買い物帰りの薄い白いレジ袋だけ。売店に行けば正規の赤い携行缶が売っているが、小銭を払うのが惜しい。",
             caption: "セルフスタンド・手元にあるのはスーパーの薄いレジ袋だけ",
             choices: [
-              "ペラペラの白いレジ袋を見てため息をつき、正規の赤い携行缶を買いに行く「まさか買い物袋で爆弾を運ぶわけにはいかない」",
+              "レジ袋いっぱいに詰めたら車中がガソリン臭くなりそうなので、売店でちゃんと携行缶を買うことにする",
               "厚手のレジ袋を二重にして固く結べば漏れない。家まで車で5分、着いたら携行缶に移せばいい"
             ]
           },
@@ -1357,7 +1357,7 @@
             desc: "The harbor overnight lot charges a couple hundred bucks, while this exposed low-tide beach is wide, flat, and packed hard enough that your tires don't slip at all—there are even a few other cars with camp lights on. Your friend laughs that saving the parking fee buys two extra six-packs.",
             caption: "Coastal beach · Smooth, wide, free low-tide sand flat",
             choices: [
-              "Point at the high seaweed wrack line and laugh: 'The ocean collects its overnight parking fee right here twice a day—let's pay the lot'",
+              "Don't want wet sand clogging up the undercarriage and axles—better pay the lot fee and park on paved asphalt",
               "Low-tide sand is packed hard as asphalt and the water is hundreds of meters out—two hours is plenty safe"
             ]
           },
@@ -1417,7 +1417,7 @@
             desc: "港の夜間駐車場は千円近く取るのに、干潮後のこの砂浜は広くて硬く締まっており、タイヤも全く滑らない。周囲にはランタンを灯した車も数台見える。友人は「駐車代を浮かせた分でビールをもう2パック買えるな」と笑う。",
             caption: "海岸の砂浜・平坦で広く無料の干潮砂地",
             choices: [
-              "上の方にある海藻の満潮ラインを指差して笑う「海は毎日ここで駐車料金を徴収してるんだ、やっぱり駐車場に停めよう」",
+              "足回りや車軸に砂が詰まって洗車が大変そうなので、駐車料金を払って舗装された駐車場に停める",
               "干潮の砂浜はアスファルト並みに硬く、波打ち際まで数百メートルある。2時間くらい平気だ"
             ]
           },

@@ -945,7 +945,7 @@ const MAJOR_EXT_CASES = [
           { k: "繞道替代路線", v: "泥濘山路多花約 40 分鐘" },
         ],
         choices: [
-          { text: "打開雙黃燈跟後車比手勢：「前面是免費高壓電烤肉區，想變熟的請先過！」", meta: "誰愛過誰先上・我等台電", next: "E44", actionHint: { type: "safe", caption: "頂著喇叭聲拉開安全距離" } },
+          { text: "打開雙黃燈往後退回路口改繞遠路，懶得淋雨下車搬這條怪線", meta: "誰愛過誰先上・我等台電", next: "E44", actionHint: { type: "safe", caption: "頂著喇叭聲拉開安全距離" } },
           { text: "橡膠雨鞋＋粗木棍絕緣夠厚，線頭又沒冒火花，下車撥到路邊就好", meta: "想趕快解決讓大家通過", next: "dp_2", tag: "下車查看", actionHint: { type: "prepare", caption: "下車靠近路中電線" } },
         ],
       },
@@ -1117,7 +1117,7 @@ const MAJOR_EXT_CASES = [
           { k: "身上重量", v: "沉重的攝影電池袋（誤當傘包重）" },
         ],
         choices: [
-          { text: "發現背上輕飄飄的瞬間大喊：「各位我忘了帶我的安全降落傘，先在機艙幫你們加油！」", meta: "沒有傘還跳出去是拍哪門子紀錄片", next: "E58", actionHint: { type: "safe", caption: "認賠留機重新檢查裝備" } },
+          { text: "起跳前習慣性拉一下胸帶調整攝影機角度，先讓學員跳、自己晚兩秒確認裝備", meta: "沒有傘還跳出去是拍哪門子紀錄片", next: "E58", actionHint: { type: "safe", caption: "認賠留機重新檢查裝備" } },
           { text: "機門已經拉開不能耽誤空域時間，扛起相機衝向門邊", meta: "老鳥經驗＋客戶都在等我拍", next: "pc_2", tag: "站上機門", actionHint: { type: "climb", caption: "扛著攝影機走向機艙門" } },
         ],
       },

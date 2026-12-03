@@ -747,7 +747,7 @@
             desc: "Your six-month-old phone—loaded with unbacked client files and photos—just slipped down an inspection hatch. You pry the lid open and shine a light down: the screen is still glowing faintly on the surface, right as a sharp rotten-egg stench hits your nose.",
             caption: "Underground Manhole · Pungent rot rising from below",
             choices: [
-              "Slide the lid right back on: \"Congrats, phone—you're officially part of the biogas ecosystem.\"",
+              "Nearly gag from the foul stench—too disgusting, just slide the manhole cover right back on",
               "The phone is right by the ladder—hold your breath, grab it in 10 seconds, and skip calling the fire department"
             ]
           },
@@ -807,7 +807,7 @@
             desc: "買って半年のスマホが点検口に落ちた。中にはバックアップなしの顧客データと写真が全部入っている。蓋を開けて照らすと水面で画面が微かに光っているが、同時に鼻を突く腐卵臭が吹き上がってきた。",
             caption: "地下マンホール・強烈な腐敗臭が立ち昇る",
             choices: [
-              "そのまま蓋を戻す。「おめでとう、お前は正式にメタンガス生態系の一員だ」",
+              "鼻を突く悪臭に吐きそうになり、汚すぎてそのまま蓋を閉めて諦める",
               "スマホは梯子のすぐ横だ。息を止めて10秒で拾えば消防を呼ぶまでもない"
             ]
           },
@@ -1122,7 +1122,7 @@
             desc: "Slick algae coats every tetrapod while the gale nearly knocks you off balance. Mist splashes your lens just as the horizon swells into a dark wave twice as tall as the rest, charging fast.",
             caption: "Tetrapod Crest · Abnormal black swell rising offshore",
             choices: [
-              "Get slapped by sea spray and scramble back on all fours: \"That's enough viral footage—stream over!\"",
+              "The sea spray makes your phone screen too wet and slippery to hold—pocket it and retreat behind the inner concrete wall",
               "Hold the camera high with your back to the sea for two more seconds to catch the splash behind you"
             ]
           }
@@ -1182,7 +1182,7 @@
             desc: "消波ブロックの表面は濡れた海藻で滑りやすく、強風で立っているのもやっとだ。波霧がレンズを濡らした直後、水平線に普段の倍はありそうな黒い高波が盛り上がり、猛スピードで迫ってくる。",
             caption: "消波ブロック頂上・沖合の海面が異様に盛り上がる",
             choices: [
-              "飛沫を浴びた瞬間に四つん這いで安全地帯へ這い戻る。「今日の配信素材は十分だ、配信終了！」",
+              "潮風でスマホ画面が濡れて滑りやすくなったので、諦めて内側のコンクリート壁の裏へ戻る",
               "海を背にカメラを高く掲げてあと2秒粘り、大波が砕ける瞬間とのツーショットを狙う"
             ]
           }

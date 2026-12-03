@@ -644,7 +644,7 @@
             desc: "The bottle swells on the grass into a rock-hard white sphere, yet five full minutes pass with no bang. Your friends start jeering that you didn't tighten the cap. You're standing 20 meters away.",
             caption: "Swollen white bottle · Five minutes of silence",
             choices: [
-              "Grab a rock from a safe distance as a 'remote detonator' and chuck it to see how hard it pops",
+              "Too lazy to walk over and bend down—stand back and chuck a stone from afar to poke it",
               "Did it really leak? Walk over, pick up the bottle, and give it a shake"
             ]
           }
@@ -704,7 +704,7 @@
             desc: "芝生の上でボトルは白くパンパンの球体のように膨れ上がったが、丸5分経っても爆発しない。友人は「締め方が甘くてガスが漏れてるんだろ」と笑い出す。ボトルまでは約20メートル。",
             caption: "白く膨張したペットボトル・5分間音沙汰なし",
             choices: [
-              "離れた場所から石を拾い、「遠隔起爆装置」として投げつけて威力を見てみる",
+              "歩いて行って屈むのも面倒なので、その場から石を投げて遠くからつついてみる",
               "本当に漏れてるのか？歩み寄ってボトルを拾い上げ、振って確かめる"
             ]
           }
@@ -1013,7 +1013,7 @@
             desc: "The moment you aim the dryer at the weeping fuel fitting, sharp gasoline fumes get sucked straight into the rear intake—and you suddenly picture the glowing-red heating coils inside.",
             caption: "Hairdryer by weeping fuel line · Red-hot coils inside",
             choices: [
-              "Boil a kettle, soak a thick towel in hot water, and wrap the line: \"Warm compress beats red-hot coils\"",
+              "Too much hassle dragging an extension cord for a hairdryer—go inside, boil a kettle, and wrap it with a hot wet towel",
               "There's no open flame, just hot air—crank it to max and hold it there for one minute"
             ]
           }
@@ -1073,7 +1073,7 @@
             desc: "滲む燃料パイプにドライヤーを近づけた途端、濃いガソリン臭が吸気口へ吸い込まれた。その瞬間、ドライヤー内部で赤熱している電熱線の存在が頭をよぎる。",
             caption: "油漏れの管にドライヤー・内部で電熱線が赤熱",
             choices: [
-              "お湯を沸かして厚手タオルを浸し、パイプに巻く：「電熱線より蒸しタオルの方が安全だろ」",
+              "ドライヤー用に延長コードを引くのも面倒なので、家でお湯を沸かして濡れタオルで温める",
               "火が出てるわけじゃない、ただの温風だ――最大風量で1分間当て続ける"
             ]
           }

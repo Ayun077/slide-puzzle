@@ -927,7 +927,7 @@ const WANDS_CASES = [
           { k: "等待時間", v: "已過 5 分鐘" },
         ],
         choices: [
-          { text: "撿一塊遠處的石頭當「遙控引信」砸過去，先看它自己有多會炸", next: "E86", actionHint: { type: "safe", caption: "攔住友人保持遠距離等待" } },
+          { text: "覺得走過去太慢又懶得彎腰，站在原地拿顆石頭遠遠丟過去試探", next: "E86", actionHint: { type: "safe", caption: "攔住友人保持遠距離等待" } },
           { text: "真漏氣了嗎？走上前把瓶子撿起來搖一搖看怎麼回事", next: "E87", actionHint: { type: "blast", caption: "高壓瓶身在掌心瞬間炸裂" } },
         ],
       },
@@ -1041,7 +1041,7 @@ const WANDS_CASES = [
           { k: "安全替代", v: "用熱水濕毛巾包裹解凍" },
         ],
         choices: [
-          { text: "改燒一壺熱水淋濕厚毛巾包住油管，「熱敷總比電熱絲安全吧」", next: "E97", actionHint: { type: "safe", caption: "改用熱毛巾安全解凍" } },
+          { text: "覺得拉延長線接吹風機太麻煩，乾脆進屋燒壺熱水拿毛巾敷一敷", next: "E97", actionHint: { type: "safe", caption: "改用熱毛巾安全解凍" } },
           { text: "又沒有火苗只是熱風而已，開最大檔繼續對準吹一分鐘", next: "E96", actionHint: { type: "blast", caption: "油氣吸進機身瞬間轟燃" } },
         ],
       },

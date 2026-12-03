@@ -1122,7 +1122,7 @@
             desc: "The ejection port looks clear. Instinctively, you start tilting the barrel upward so your right eye can catch the sunlight straight down the bore—your hand still wrapped around the grip.",
             caption: "At the firing line / Starting to turn the muzzle toward your face",
             choices: [
-              "Get a weird chill right before leaning in and drop the muzzle toward the dirt—two seconds later a round blasts the mud",
+              "Too annoying dealing with a jam yourself—lay the pistol muzzle-down on the bench and call the range officer",
               "Bring your right eye two inches over the muzzle to peer down the rifling"
             ]
           }
@@ -1182,7 +1182,7 @@
             desc: "排莢口には何も詰まっていない。無意識に銃身を少し持ち上げ、右目で銃口から光を透かして中が空かどうか覗き込みそうになる。手はまだグリップにかかったままだ。",
             caption: "射座の前・銃口を顔の方へ向けようとしている",
             choices: [
-              "覗き込む直前に嫌な予感がして銃口を地面へ下げる——2秒後、足元の土に弾が炸裂した",
+              "ジャム直しが面倒で自分で弄りたくないので、銃口を下に向けて台に置きレンジ係を呼ぶ",
               "銃口の上5センチほどに右目を近づけ、ライフリングの奥を覗き込む"
             ]
           }
@@ -1479,7 +1479,7 @@
             desc: "A critical three-day sample just finished its run, only for the control panel to freeze with the safety lid locked shut. Your sweating colleague grabs a flathead screwdriver: \"The latch is probably jammed—let's pry it open while the cells are still fresh!\"",
             caption: "Inside the lab / Centrifuge still whining at high RPM",
             choices: [
-              "Block your colleague: \"It's spinning at 14,000 RPM like a grenade. Put on body armor before you pry that\"",
+              "The whining machine is getting on your nerves—head to the breakroom for a coffee and wait for it to stop on its own",
               "The whine is fading—it's just a stuck latch sensor. Nudge the lid open gently with a flathead screwdriver"
             ]
           },
@@ -1539,7 +1539,7 @@
             desc: "3日かけた重要サンプルの遠心が終わったはずなのに、操作パネルがフリーズして安全蓋が開かない。冷や汗だくの同僚がマイナスドライバーを掴んだ。「ロックが引っかかってるだけだ、鮮度が落ちる前にこじ開けよう！」",
             caption: "実験室内・遠心分離機が高周波の空転を続けている",
             choices: [
-              "ドライバーを持つ同僚を止める。「中では1万4000回転が弾丸みたいに回ってるぞ、防弾チョッキ着てからにしろ」",
+              "機械の甲高い音にイライラしてきたので、休憩室でコーヒーを淹れて勝手に止まるのを待つ",
               "回転音も落ち着いてきた、ただのラッチセンサー不良だ。マイナスドライバーで軽く蓋を浮かせる"
             ]
           },
