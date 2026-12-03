@@ -6,7 +6,7 @@
   <title>昭和遊技場 — 昭和レトロ彈珠台</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Noto+Serif+SC:wght@700;900&family=Noto+Serif+TC:wght@700;900&family=Shippori+Mincho+B1:wght@700;800&family=Space+Grotesk:wght@500;700&family=Zen+Antique+Soft&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Noto+Sans+SC:wght@500;700&family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+SC:wght@700;900&family=Noto+Serif+TC:wght@700;900&family=Shippori+Mincho+B1:wght@700;800&family=Space+Grotesk:wght@500;700&family=Zen+Antique+Soft&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css" />
   <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 </head>
@@ -17,7 +17,6 @@
     <div class="top-nav-strip">
       <a href="../index.html" class="strip-back">‹ 返回大廳</a>
       <div class="strip-right">
-        <button id="musicMenuBtn" class="strip-audio-btn" type="button">曲目</button>
         <button id="bgmBtn" class="strip-audio-btn on" type="button">樂:開</button>
         <button id="sfxBtn" class="strip-audio-btn on" type="button">音:開</button>
         <button id="settingsBtn" class="strip-audio-btn" type="button">設定</button>
@@ -35,11 +34,21 @@
       <section id="hubView" class="hub-view">
         <canvas id="hubBackdropCv" class="hub-backdrop-cv" width="430" height="580"></canvas>
         <header class="signboard">
+          <div class="sign-bulbs" aria-hidden="true">
+            <span class="s-bulb"></span><span class="s-bulb"></span><span class="s-bulb"></span><span class="s-bulb"></span><span class="s-bulb"></span>
+            <span class="s-bulb"></span><span class="s-bulb"></span><span class="s-bulb"></span><span class="s-bulb"></span><span class="s-bulb"></span>
+          </div>
           <div class="signboard-inner">
             <div class="sign-title-col">
               <h1>昭和遊技場</h1>
               <span class="sign-sub">SHOWA PARLOR</span>
             </div>
+            <button id="signVinylBtn" class="sign-vinyl-btn" type="button" title="點擊更換昭和黑膠曲目">
+              <span class="sign-vinyl-disc-wrap">
+                <canvas id="signVinylCv" width="56" height="56"></canvas>
+                <span class="sign-vinyl-arm" aria-hidden="true"></span>
+              </span>
+            </button>
             <div class="ingot-box" title="持有金錠">
               <canvas id="ingotIcon" width="32" height="22"></canvas>
               <div class="ingot-nums">
@@ -53,6 +62,7 @@
         <div class="loadout-bar">
           <button id="editNameBtn" class="inline-tag-btn" type="button">名札：<strong id="hubPlayerName">昭和打珠師</strong> [改]</button>
           <span class="loadout-mid">珠：<strong id="hubEquippedMarble">開元方孔錢</strong> · 台：<strong id="hubEquippedTheme">昭和喫茶木台</strong></span>
+          <button id="hubKeepsakeBtn" class="inline-tag-btn keepsake-pill" type="button">名物 0/9</button>
           <button id="openGuideBtn" class="inline-tag-btn crimson" type="button">新手手習</button>
         </div>
 
@@ -93,6 +103,8 @@
 
         <div id="hudBadgeBar" class="hud-badge-bar hidden">
           <span id="gimmickTag" class="gimmick-tag hidden"></span>
+          <span id="mutatorTag" class="mutator-tag hidden"></span>
+          <span id="synergyTag" class="synergy-tag hidden"></span>
           <span id="bossTag" class="boss-tag hidden"></span>
         </div>
 
@@ -111,6 +123,11 @@
 
         <div class="playfield-bezel" id="playfieldBezel">
           <canvas id="mintCanvas" width="600" height="760"></canvas>
+          <div id="regionArrivalStamp" class="region-arrival-stamp hidden">
+            <span id="arrivalRegionBadge" class="arrival-badge"></span>
+            <strong id="arrivalRegionTitle"></strong>
+            <small id="arrivalRegionSub"></small>
+          </div>
           <div id="boardRuleBanner" class="board-rule-banner hidden">
             <div class="board-rule-top">
               <span id="boardRuleBadge" class="board-rule-badge">風土機關</span>
@@ -249,6 +266,7 @@
           <div id="endSeal" class="hanko-seal">完納</div>
           <h2 id="endTitle">帳單全數清償</h2>
           <p id="endDesc"></p>
+          <div id="endArtifactBox" class="end-artifact-box hidden"></div>
           <div class="ingot-reward">
             入帳金錠 <strong id="endGemReward">+70</strong>
           </div>
@@ -286,9 +304,48 @@
           </div>
         </div>
       </div>
+
+      <!-- 新區解禁慶祝彈窗 -->
+      <div id="unlockModal" class="modal hidden">
+        <div class="modal-card unlock-modal-card">
+          <canvas id="unlockFxCanvas" class="unlock-fx-canvas" width="380" height="460"></canvas>
+          <div class="unlock-sunburst" aria-hidden="true"></div>
+          <div class="unlock-modal-body">
+            <div id="unlockSeal" class="hanko-seal">新國解禁</div>
+            <h2 id="unlockTitle"></h2>
+            <p id="unlockSub" class="unlock-sub"></p>
+            <div class="unlock-vista-wrap">
+              <img id="unlockVistaImg" class="unlock-vista-img" alt="" />
+              <canvas id="unlockVistaFxCv" class="vista-fx-cv" width="340" height="98"></canvas>
+            </div>
+            <div id="unlockMetaBox" class="unlock-meta-box"></div>
+            <div class="modal-actions">
+              <button id="unlockGoBtn" class="enamel-btn primary" type="button">立刻前往新地區</button>
+              <button id="unlockCloseBtn" class="enamel-btn secondary" type="button">稍後查看</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
     <aside id="sidePanelRight" class="side-panel"></aside>
+  </div>
+
+  <!-- 新手聚焦遮罩導覽 -->
+  <div id="tourOverlay" class="tour-overlay hidden" role="dialog" aria-modal="true">
+    <div id="tourSpotlight" class="tour-spotlight"></div>
+    <div id="tourCard" class="tour-card">
+      <div class="tour-top">
+        <span id="tourStepTag" class="tour-tag">昭和遊技場 · 1/5</span>
+        <button id="tourSkipBtn" class="coach-mini-btn" type="button">略過</button>
+      </div>
+      <h3 id="tourTitle" class="tour-title">歡迎來到昭和遊技場！</h3>
+      <p id="tourBody" class="tour-body"></p>
+      <div class="tour-footer">
+        <div id="tourDots" class="tour-dots"></div>
+        <button id="tourNextBtn" class="tour-next-btn" type="button">開始導覽</button>
+      </div>
+    </div>
   </div>
 
   <script src="./game.js"></script>
