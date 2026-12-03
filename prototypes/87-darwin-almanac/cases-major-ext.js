@@ -743,7 +743,7 @@ const MAJOR_EXT_CASES = [
           { k: "剩餘尾款", v: "NT$18,000（差 15 秒唸完）" },
         ],
         choices: [
-          { text: "把銅環往草叢一扔大喊「法力已經引導到地下了！全員撤退！」", meta: "甩掉銅環兼保住大師人設", next: "E31", actionHint: { type: "safe", caption: "甩掉法器狼狽逃下山" } },
+          { text: "把銅環往草叢一扔大喊「法力已經引導到地下了！全員撤退！」", meta: "順手借勢收尾・先下山再說", next: "E31", actionHint: { type: "safe", caption: "甩掉法器狼狽逃下山" } },
           { text: "大家正以為顯靈了！咬牙雙手舉高撐完最後 15 秒", meta: "尾款與聲望就差這幾秒", next: "E30", actionHint: { type: "spark", caption: "一道藍白電弧直劈頭頂" } },
         ],
       },
@@ -1074,7 +1074,7 @@ const MAJOR_EXT_CASES = [
           { k: "現場人數", v: "4 名友人正在錄影起鬨" },
         ],
         choices: [
-          { text: "指著 21 公尺鐵橋跟 20 公尺繩子算起小學數學：「這條繩子如果會彈，我頭不就撞河床了？」", meta: "用小學數學拯救四個死黨", next: "E55", actionHint: { type: "safe", caption: "喊停解散被友人嘲笑" } },
+          { text: "指著 21 公尺鐵橋跟 20 公尺繩子算起小學數學：「這條繩子如果會彈，我頭不就撞河床了？」", meta: "先拿石頭實測・順便當開場梗", next: "E55", actionHint: { type: "safe", caption: "喊停解散被友人嘲笑" } },
           { text: "捲尺量過 20 小於 21 沒錯啊，把繩圈套上腳踝站上橋邊", meta: "裝備都綁好了不能漏氣", next: "bs_2", tag: "準備起跳", actionHint: { type: "climb", caption: "在歡呼聲中站上橋欄邊緣" } },
         ],
       },
@@ -1130,7 +1130,7 @@ const MAJOR_EXT_CASES = [
           { k: "起跳互檢", v: "尚未讓旁邊教練摸背確認" },
         ],
         choices: [
-          { text: "拉住旁邊教練喊一句：「兄弟，起跳前先幫我拍一下我的傘包有沒有帥！」", meta: "請別人摸一下背後救回一命", next: "E56", actionHint: { type: "safe", caption: "互檢發現傘包還在機艙" } },
+          { text: "拉住旁邊教練喊一句：「兄弟，起跳前先幫我拍一下我的傘包有沒有帥！」", meta: "順便拍張背影・起跳前做個造型", next: "E56", actionHint: { type: "safe", caption: "互檢發現傘包還在機艙" } },
           { text: "跳過檢查抓準角度，舉起攝影機跟著學員直接躍出機門", meta: "飛 800 次了不會出錯・畫面要緊", next: "E57", actionHint: { type: "fall", caption: "自由落體到一半摸胸前撲空" } },
         ],
       },
@@ -1289,7 +1289,7 @@ const MAJOR_EXT_CASES = [
           { k: "前方彎道山壁距離", v: "約 4.5 公里" },
         ],
         choices: [
-          { text: "把點火線鎖進口袋對大家說：「JATO 火箭借你們拍照發限動就好，一千塊就當場地清潔費！」", meta: "活著才能繼續開這台帥車", next: "E68", actionHint: { type: "safe", caption: "認賠賭金僅作靜態展示" } },
+          { text: "把點火線鎖進口袋對大家說：「JATO 火箭借你們拍照發限動就好，一千塊就當場地清潔費！」", meta: "老車難得整理好・不想冒險弄壞", next: "E68", actionHint: { type: "safe", caption: "認賠賭金僅作靜態展示" } },
           { text: "拉好安全帶，把點火電線牽進駕駛座握在手裡", meta: "籌備一個月就為了這一刻", next: "jr_2", tag: "接上點火線", actionHint: { type: "prepare", caption: "握住駕駛座內的點火開關" } },
         ],
       },

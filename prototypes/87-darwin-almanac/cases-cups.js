@@ -567,7 +567,7 @@ const CUPS_CASES = [
         choices: [
           {
             label: "打開自拍模式站兩步外比讚：「保持兩公尺社交距離，這叫尊重野生動物」",
-            hint: "保住手指又能發環保貼文",
+            hint: "遠距拉長焦・畫面一樣夠震撼",
             next: "E119",
             actionHint: { type: "safe" }
           },
@@ -640,7 +640,7 @@ const CUPS_CASES = [
         choices: [
           {
             label: "在汽笛響起瞬間直接側撲進碎石堆：「這叫戰術閃避，賭金算平手！」",
-            hint: "先保住腿再慢慢賴帳",
+            hint: "先退回草坡・賭注等明天再算",
             next: "E122",
             actionHint: { type: "safe" }
           },
@@ -1053,7 +1053,7 @@ const CUPS_CASES = [
         choices: [
           {
             label: "降下駕駛座車窗半截、架好手機倒數：「有鋼板跟車門護駕，這角度最穩」",
-            hint: "待在安全駕駛座裡一樣有野牛同框",
+            hint: "隔著車窗拉近拍・構圖剛剛好",
             next: "E146",
             actionHint: { type: "safe" }
           },
@@ -1072,7 +1072,7 @@ const CUPS_CASES = [
         choices: [
           {
             label: "看到牠跺蹄立刻啟動戰術撤退衝回車內鎖門：「剛才那是野牛的送客禮」",
-            hint: "跑得快也是一種保命才華",
+            hint: "趁牠還沒加速・先衝回車門旁",
             next: "E147",
             actionHint: { type: "safe" }
           },
@@ -1107,7 +1107,7 @@ const CUPS_CASES = [
         choices: [
           {
             label: "只把大腳趾伸進去一秒就縮回：「經實測這水溫會嚴重縮水，今晚我請客！」",
-            hint: "花點酒錢保住全身尊嚴",
+            hint: "請一輪熱酒・順理成章結束賭局",
             next: "E149",
             actionHint: { type: "safe" }
           },
