@@ -329,6 +329,29 @@ function applyI18nUI() {
   }
 
   if (dom.drawPrompt) dom.drawPrompt.textContent = I18N.t("drawPrompt");
+  if (dom.reshuffleBtn) {
+    const ic = typeof TarotArt !== "undefined" ? TarotArt.icon("shuffle") : "";
+    dom.reshuffleBtn.innerHTML = `${ic} ${I18N.t("reshuffleBtn")}`;
+  }
+  if (dom.prophecyPlaceholder) dom.prophecyPlaceholder.textContent = I18N.t("prophecyPlaceholder");
+  if (dom.enterDrawnCaseBtn) dom.enterDrawnCaseBtn.textContent = I18N.t("enterDrawnCaseBtn");
+  if (dom.backToDrawBtn) dom.backToDrawBtn.textContent = I18N.t("backToDrawBtn");
+  const bookTitle = document.querySelector(".almanac-book-title");
+  if (bookTitle) bookTitle.textContent = I18N.t("almanacBookTitle");
+  if (dom.prevPageBtn) dom.prevPageBtn.textContent = I18N.t("prevPageBtn");
+  if (dom.nextPageBtn) dom.nextPageBtn.textContent = I18N.t("nextPageBtn");
+  if (dom.undoBtn) {
+    const ic = typeof TarotArt !== "undefined" ? TarotArt.icon("undo") : "";
+    dom.undoBtn.innerHTML = `${ic} ${I18N.t("playUndoBtn")}`;
+  }
+  if (dom.restartCaseBtn) {
+    const ic = typeof TarotArt !== "undefined" ? TarotArt.icon("shuffle") : "";
+    dom.restartCaseBtn.innerHTML = `${ic} ${I18N.t("playRestartBtn")}`;
+  }
+  if (dom.backHomeBtn) {
+    const ic = typeof TarotArt !== "undefined" ? TarotArt.icon("cards") : "";
+    dom.backHomeBtn.innerHTML = `${ic} ${I18N.t("playHomeBtn")}`;
+  }
   if (dom.endingShareBtn && !dom.endingShareBtn.disabled) {
     dom.endingShareBtn.textContent = I18N.t("shareBtn");
   }
@@ -542,8 +565,8 @@ function renderAlmanacBook() {
         return c && c.endingIds.some((id) => state.unlocked.has(id));
       }).length;
       const isActive = state.almanacSuit === s.key;
-      const suitShort = typeof I18N !== "undefined" ? I18N.getSuitName(s.key) : s.short;
-      return `<button type="button" class="suit-tab ${isActive ? "active" : ""}" data-suit="${s.key}">${suitShort} ${unlocked}/${cards.length}</button>`;
+      const suitShort = typeof I18N !== "undefined" ? I18N.getSuitShortName(s.key) : s.short;
+      return `<button type="button" class="suit-tab ${isActive ? "active" : ""}" data-suit="${s.key}"><span class="suit-tab-name">${suitShort}</span><span class="suit-tab-count">${unlocked}/${cards.length}</span></button>`;
     }).join("");
 
     dom.suitTabs.querySelectorAll(".suit-tab").forEach((btn) => {
@@ -557,7 +580,10 @@ function renderAlmanacBook() {
     });
   }
 
-  dom.pageIndicator.textContent = `第 ${state.page + 1} / ${totalPages} 頁`;
+  dom.pageIndicator.textContent =
+    typeof I18N !== "undefined"
+      ? I18N.t("pageIndicator", { page: state.page + 1, total: totalPages })
+      : `第 ${state.page + 1} / ${totalPages} 頁`;
   dom.prevPageBtn.disabled = state.page <= 0;
   dom.nextPageBtn.disabled = state.page >= totalPages - 1;
   dom.caseList.innerHTML = "";
