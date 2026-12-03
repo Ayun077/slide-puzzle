@@ -290,15 +290,40 @@ static func fit_clip(l: Label, min_fs: int = 13) -> void:
 
 ## 按鈕文字放不下就縮小字級、還是放不下就截斷加「…」，不要把整排或整頁撐寬
 ## （英文、西班牙文字比較長；2026-11-25 從主頁小按鈕搬來共用）。排版完才知道真正寬度，所以掛在 resized
-static func fit_button(b: Button, min_fs: int = 14) -> void:
+## narrow = true：左右內距縮到 NARROW_PAD（2026-12-03 全盤檢查：一排四、五顆的分頁按鈕，
+## 原本左右各留 18 像素，西文「Mascotas」、英文「Campfire dishes」被縮到看不清楚）
+const NARROW_PAD := 9.0
+
+
+static func fit_button(b: Button, min_fs: int = 14, narrow := false) -> void:
 	b.clip_text = true
 	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	if narrow:
+		b.set_meta("_narrow", true)
+		# 像素模式會在按鈕進畫面樹後換掉樣式（theme_changed），換完要再縮一次內距、重算字級
+		b.theme_changed.connect(func() -> void:
+			if is_instance_valid(b) and b.is_inside_tree():
+				_fit_button_now(b, min_fs))
 	b.resized.connect(_fit_button_now.bind(b, min_fs))
+
+
+## 把按鈕各狀態樣式的左右內距縮到 NARROW_PAD（只在比它大時才換，避免 theme_changed 無限迴圈）
+static func _narrow_now(b: Button) -> void:
+	for st in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var sb := b.get_theme_stylebox(st)
+		if sb == null or sb.get_margin(SIDE_LEFT) <= NARROW_PAD + 0.5:
+			continue
+		var d: StyleBox = sb.duplicate()
+		d.content_margin_left = NARROW_PAD
+		d.content_margin_right = NARROW_PAD
+		b.add_theme_stylebox_override(st, d)
 
 
 static func _fit_button_now(b: Button, min_fs: int) -> void:
 	if not is_instance_valid(b) or b.size.x < 1.0:
 		return
+	if b.has_meta("_narrow"):
+		_narrow_now(b)
 	if not b.has_meta("_fs_base"):
 		b.set_meta("_fs_base", b.get_theme_font_size("font_size"))
 	var sb := b.get_theme_stylebox("normal")

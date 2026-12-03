@@ -165,7 +165,7 @@ func _tab_bar() -> Control:
 		var b := Ui.button(tr(String(t[1])), Vector2(0, 64), Ui.ACCENT if id == tab else Ui.PANEL)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 22)
-		Ui.fit_button(b, 12)  # 西文「Mascotas」等較長：縮字，不撐寬整頁
+		Ui.fit_button(b, 12, true)  # 西文「Mascotas」等較長：內距縮小、再縮字，不撐寬整頁
 		b.pressed.connect(_switch_tab.bind(id))
 		row.add_child(b)
 	return row

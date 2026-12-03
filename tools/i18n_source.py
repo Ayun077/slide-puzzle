@@ -853,9 +853,9 @@ T = {
     "軟綿綿的天藍色帽 T": ("A soft sky-blue hoodie", "ふわふわの水色パーカー", "Una suave sudadera celeste"),
     "小洋裝": ("Little dress", "ワンピース", "Vestidito"),
     "粉紅色蓬蓬裙、白色小圓領": ("Pink puffy skirt with a white collar", "ピンクのふんわりスカートと白い丸襟", "Falda rosa con vuelo y cuello blanco"),
-    "水手服": ("Sailor suit", "セーラー服", "Traje de marinero"),
+    "水手服": ("Sailor suit", "セーラー服", "Marinero"),
     "海軍領與紅色領巾": ("Navy collar and red neckerchief", "セーラーカラーと赤いスカーフ", "Cuello marinero y pañuelo rojo"),
-    "黃色雨衣": ("Yellow raincoat", "黄色いレインコート", "Impermeable amarillo"),
+    "黃色雨衣": ("Yellow raincoat", "黄色いレインコート", "Impermeable"),
     "下雨天也要出門散步": ("Walks even on rainy days", "雨の日もお散歩", "Paseos incluso cuando llueve"),
     "浴衣": ("Yukata", "浴衣", "Yukata"),
     "藍底白點，繫上橘色腰帶": ("Blue with white dots and an orange sash", "青地に白い水玉、オレンジの帯", "Azul con lunares blancos y faja naranja"),
@@ -863,7 +863,7 @@ T = {
     "深藍外套配紅領帶": ("Navy jacket with a red tie", "紺のジャケットに赤いネクタイ", "Chaqueta azul marino y corbata roja"),
     "廚師服": ("Chef's coat", "コックコート", "Chaqueta de chef"),
     "雙排扣白色廚師服": ("A white double-breasted chef's coat", "白いダブルボタンのコックコート", "Chaqueta de chef blanca cruzada"),
-    "騎士盔甲": ("Knight armor", "騎士のよろい", "Armadura de caballero"),
+    "騎士盔甲": ("Knight armor", "騎士のよろい", "Armadura"),
     "銀色盔甲，胸口有金色徽章": ("Silver armor with a gold crest", "胸に金の紋章がある銀のよろい", "Armadura plateada con emblema dorado"),
     "不戴帽子": ("No hat", "帽子なし", "Sin gorro"),
     "露出頭髮": ("Show off your hair", "髪を見せよう", "Luce tu pelo"),
@@ -1410,7 +1410,7 @@ T = {
     "淺藍色睡衣，印著小星星": ("Light blue pajamas with little stars", "小さな星柄の水色パジャマ", "Pijama celeste con estrellitas"),
     "運動服": ("Tracksuit", "ジャージ", "Chándal"),
     "紅色運動外套，胸前一條拉鍊": ("Red track jacket with a front zip", "前ファスナーの赤いジャージ", "Chaqueta deportiva roja con cremallera"),
-    "探險背心": ("Explorer Vest", "探検ベスト", "Chaleco de explorador"),
+    "探險背心": ("Explorer Vest", "探検ベスト", "Chaleco"),
     "卡其色背心，口袋裝滿地圖": ("Khaki vest with pockets full of maps", "地図でいっぱいのポケット付きカーキベスト", "Chaleco caqui con bolsillos llenos de mapas"),
     "冬季大衣": ("Winter Coat", "冬のコート", "Abrigo de invierno"),
     "咖啡色大衣配紅圍巾": ("Brown coat with a red scarf", "茶色のコートに赤いマフラー", "Abrigo marrón con bufanda roja"),
@@ -1817,6 +1817,11 @@ T = {
     "在營地買「紅色信箱」，信件會插在信箱上。": ("Buy the Red Mailbox for your camp and letters will show up in it.", "キャンプに「赤いポスト」を買うと、手紙がポストに届きます。", "Compra el Buzón rojo para el campamento y las cartas aparecerán allí."),
     "下一關有頭目！": ("A boss awaits in the next level!", "次のステージにはボスがいます！", "¡En el siguiente nivel hay un jefe!"),
     "這關第一次完美！": ("First perfect on this level!", "このステージ初のパーフェクト！", "¡Primera vez perfecto en este nivel!"),
+    # ---------- 2026-12-03 全盤檢查：營地分頁、動作按鈕的短版 ----------
+    "營火料理#短": ("Cooking", "料理", "Cocina"),
+    "湖邊船屋#短": ("Boathouse", "ボート小屋", "Caseta"),
+    "樹屋#短": ("Treehouse", "ツリーハウス", "Árbol"),
+    "山頂#短": ("Summit", "山頂", "Cumbre"),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}

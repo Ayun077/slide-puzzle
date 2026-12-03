@@ -2494,6 +2494,16 @@ func _test_korean() -> void:
 	check("ko" in I18n.LANGS and String(I18n.NAMES["ko"]) == "한국어", "語言設定可以選韓文")
 	var gal := FileAccess.get_file_as_bytes("res://assets/fonts/Galmuri11-subset.ttf.bin")
 	check(gal.size() > 0 and FileAccess.file_exists("res://assets/fonts/OFL-Galmuri11.txt") and FileAccess.file_exists("res://assets/fonts/OFL-NotoSansKR.txt"), "韓文像素字型與授權檔都在")
+	# 2026-12-03 全盤檢查：通行證「再 %d 經驗升到 %d 級」韓文把數字順序寫反（「100레벨까지 경험치 1」）
+	check(String(ko["再 %d 經驗升到 %d 級"]).begins_with("경험치 %d"), "韓文通行證經驗提示：第一個 %d 是經驗、第二個是等級")
+	# 營地分頁、動作按鈕的短版：每種外文都要有，不然長名稱會被縮到看不清楚
+	for lang in ["en", "ja", "es", "ko"]:
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/%s.json" % lang))
+		for k in ["營火料理#短", "湖邊船屋#短", "樹屋#短", "山頂#短"]:
+			check(d.has(k) and not ("#" in String(d[k])), "%s 有短版「%s」" % [lang, k])
+	var mm_src := FileAccess.get_file_as_string("res://scripts/ui/main_menu.gd")
+	check("Ui.short(spec[1])" in mm_src and "Ui.short(\"營火料理\")" in mm_src, "營地分頁和營火料理按鈕用短版文字")
+	check("Ui.fit_button(b, 12, true)" in FileAccess.get_file_as_string("res://scripts/ui/store_page.gd"), "商店分類按鈕左右內距縮小")
 
 
 func _test_font_coverage() -> void:

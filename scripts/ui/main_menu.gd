@@ -346,13 +346,13 @@ func show_cabin(area: String = "") -> void:
 	tabs.add_theme_constant_override("v_separation", 8)
 	for spec in _cabin_areas():
 		var open := _area_open(spec[0])
-		var label: String = tr(spec[1])
+		var label: String = Ui.short(spec[1])  # 「湖邊船屋」這類長名稱分頁上用短版
 		var tb := Ui.button(label, Vector2(0, 54), Ui.ACCENT if _cabin_area == spec[0] else (Ui.PANEL if open else Ui.BG2))
 		if not open:
 			tb.icon = PixelUi.icon_scaled("lock", 24)  # 鎖頭圖示（原本的鎖頭表情符號在網頁版顯示不出來）
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.add_theme_font_size_override("font_size", 19)
-		Ui.fit_button(tb)  # 英文「Lakeside boathouse」這類長名稱不要把整頁撐寬
+		Ui.fit_button(tb, 14, true)  # 英文「Lakeside boathouse」這類長名稱不要把整頁撐寬
 		tb.pressed.connect(_cabin_tab.bind(spec[0]))
 		tabs.add_child(tb)
 	_content.add_child(tabs)
@@ -410,7 +410,7 @@ func show_cabin(area: String = "") -> void:
 		if ripe_n > 0:
 			act_specs.append([tr("採收 %d") % ripe_n, _harvest_all, Color("#d9f0c4")])
 		if st.owns("campfire"):
-			act_specs.append([tr("營火料理"), adventure.show_cooking, Color("#fde2c4")])
+			act_specs.append([Ui.short("營火料理"), adventure.show_cooking, Color("#fde2c4")])
 		var unread := int(st.data["visitors"]["unread"])
 		act_specs.append([tr("信箱") + (" (%d)" % unread if unread > 0 else ""), forest.show_mailbox, Ui.DANGER if unread > 0 else Color("#f3e3d3")])
 		var nl: String = forest.night_label()
@@ -436,7 +436,7 @@ func show_cabin(area: String = "") -> void:
 		var ab := Ui.button(spec[0], Vector2(0, 58), spec[2])
 		ab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ab.add_theme_font_size_override("font_size", 19)
-		Ui.fit_button(ab)
+		Ui.fit_button(ab, 14, true)
 		ab.pressed.connect(spec[1])
 		acts.add_child(ab)
 		if char_new and String(spec[0]) == Ui.short("人物"):

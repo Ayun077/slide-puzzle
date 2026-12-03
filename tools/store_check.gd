@@ -118,6 +118,8 @@ func _check_page(lang: String, pg: String) -> void:
 	await _frames(4)
 	_open(menu, pg)
 	await _frames(15)
+	if pg == "visitor":  # 訪客對話框會淡入，等它完全出現再截圖
+		await get_tree().create_timer(0.8).timeout
 	var where := "%s/%s" % [lang, pg]
 	var offenders: Array = []
 	_find_over(menu, offenders)
