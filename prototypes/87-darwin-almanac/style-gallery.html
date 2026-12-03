@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>塔羅牌面畫風比較 — 達爾文檔案館</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: #0b0d14;
+      color: #f3ede2;
+      padding: 24px 16px 48px;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(214, 178, 94, 0.25);
+    }
+    h1 { font-size: 22px; color: #e7c873; }
+    .back {
+      text-decoration: none;
+      color: #f3ede2;
+      border: 1px solid rgba(214, 178, 94, 0.35);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: #141724;
+      border: 1px solid rgba(214, 178, 94, 0.32);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card img {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      border-radius: 7px;
+      display: block;
+    }
+    .title { font-size: 15px; font-weight: 800; color: #e7c873; }
+    .desc { font-size: 12.5px; color: #b5ae9f; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>塔羅牌面畫風比較（1982 草坪椅飛行員）</h1>
+        <p style="font-size:13px;color:#b5ae9f;margin-top:4px;">同一題材在手機塔羅尺寸下的實際視覺對比（第 5 款 Risograph 因生圖額度上限暫缺）</p>
+      </div>
+      <a class="back" href="./index.html">← 返回遊戲</a>
+    </header>
+    <main class="grid">
+      <article class="card">
+        <img src="./assets/styles/style-1-nouveau.jpg" alt="Style 1 新藝術慕夏風" />
+        <div class="title">Style 1｜新藝術慕夏風 (Art Nouveau)</div>
+        <div class="desc">流暢的植物花紋金框與青綠、淡粉、象牙白水彩暈染，華麗且具有典藏插畫質感。</div>
+      </article>
+      <article class="card">
+        <img src="./assets/styles/style-2-stained-glass.jpg" alt="Style 2 哥德彩繪玻璃" />
+        <div class="title">Style 2｜哥德彩繪玻璃 (Stained Glass)</div>
+        <div class="desc">粗黑鉛線分割藍寶石、紅寶石與琥珀金鑲嵌玻璃，色彩飽和度最高、手機縮圖極搶眼。</div>
+      </article>
+      <article class="card">
+        <img src="./assets/styles/style-3-rider-waite.jpg" alt="Style 3 經典韋特木刻水彩" />
+        <div class="title">Style 3｜經典韋特木刻水彩 (1909 Rider-Waite)</div>
+        <div class="desc">泛黃羊皮紙上的黑色墨線與復古淡彩，最貼近經典百年塔羅牌與「一本正經胡說八道」的反差幽默。</div>
+      </article>
+      <article class="card">
+        <img src="./assets/styles/style-4-ukiyoe.jpg" alt="Style 4 日本浮世繪版畫" />
+        <div class="title">Style 4｜日本浮世繪版畫 (Ukiyo-e)</div>
+        <div class="desc">普魯士藍夜空、捲浪式雲紋與朱紅金箔點綴，搭配和紙肌理，戲劇張力強烈。</div>
+      </article>
+    </main>
+  </div>
+</body>
+</html>

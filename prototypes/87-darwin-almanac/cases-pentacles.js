@@ -464,7 +464,7 @@ const PENTACLES_CASES = [
             actionHint: { type: "safe" }
           },
           {
-            label: "繼續往上爬到橫擔附近，拿絕緣剪靠近線材測試看看",
+            label: "這條像廢棄備用線，絕緣剪手把又包了厚橡膠，剪斷一節試試看",
             hint: "說不定只是風吹過鐵架的聲音",
             next: 2,
             actionHint: { type: "climb" }
@@ -572,7 +572,7 @@ const PENTACLES_CASES = [
             actionHint: { type: "safe" }
           },
           {
-            label: "插上電源先按下去試抽一秒看看吸力夠不夠",
+            label: "吸塵器馬達在後端離油箱口很遠，先點按 1 秒試吸力應該沒事",
             hint: "吸進去的是液態油又不是火",
             next: 2,
             actionHint: { type: "prepare" }
@@ -950,7 +950,7 @@ const PENTACLES_CASES = [
             actionHint: { type: "safe" }
           },
           {
-            label: "先拿雙層塑膠袋偷偷裝滿綁緊放進後車廂，開上路看看",
+            label: "雙層厚購物袋套起來綁死不會漏，開五分鐘到家就倒進備用桶",
             hint: "才開十分鐘就到家了不會破",
             next: 2,
             actionHint: { type: "prepare" }
@@ -1058,7 +1058,7 @@ const PENTACLES_CASES = [
             actionHint: { type: "safe" }
           },
           {
-            label: "把車停在平硬沙地上鎖門喝完酒，先放倒座椅睡覺再說",
+            label: "退潮沙地壓得像柏油一樣硬，離海水還有好幾百公尺，停兩小時沒問題",
             hint: "海水離這裡還有兩百公尺遠",
             next: 2,
             actionHint: { type: "prepare" }

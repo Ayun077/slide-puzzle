@@ -631,7 +631,7 @@
             caption: "Storm-flooded road · Cars honking behind you",
             choices: [
               "Flip on your hazards and wave the cars behind you forward: 'Free high-voltage BBQ ahead—feel free to go first!'",
-              "No sparks on the wire—it must have tripped already. Step out to see if you can push it aside"
+              "Rubber boots plus a dry wooden pole give plenty of insulation, and there are no sparks—just nudge it aside"
             ]
           },
           dp_2: {
@@ -691,7 +691,7 @@
             caption: "嵐で冠水した路面・後続車がクラクションで催促",
             choices: [
               "ハザードを点けて後続車に手招きする。「前方は無料の高圧電バーベキュー会場です、お先にどうぞ！」",
-              "火花が出ていないなら停電しているはず。車を降りて道端へどかせないか確認する"
+              "ゴム長靴と太い木の棒なら絶縁は十分だし火花も出ていない。降りて道端へどかそう"
             ]
           },
           dp_2: {

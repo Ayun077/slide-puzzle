@@ -382,7 +382,7 @@
             caption: "Office elevator / Pried doors revealing half a hallway",
             choices: [
               "Sit cross-legged and post a selfie to the company chat: \"Carry on without me, VIP seating on Floor 5.5\"",
-              "Step onto a coworker's briefcase to peek over the threshold and judge the drop"
+              "It's only half a body height and the outer door is wedged open—lean half out to see if you can step across"
             ]
           },
           "step2": {
@@ -442,7 +442,7 @@
             caption: "オフィスビル・こじ開けられた扉の先に廊下が見える",
             choices: [
               "あぐらをかいて社内チャットに実況する。「お先にどうぞ、こちらは5.5階VIP席で観戦中です」",
-              "同僚のブリーフケースを踏み台にし、敷居の縁に頭を出して高さを確かめる"
+              "あと半身分の段差で外扉も固定済みだ。上半身を出してそのまま跨げるか確かめる"
             ]
           },
           "step2": {
@@ -1480,7 +1480,7 @@
             caption: "Inside the lab / Centrifuge still whining at high RPM",
             choices: [
               "Block your colleague: \"It's spinning at 14,000 RPM like a grenade. Put on body armor before you pry that\"",
-              "Slide the screwdriver near the seam first just to feel how much the casing is vibrating"
+              "The whine is fading—it's just a stuck latch sensor. Nudge the lid open gently with a flathead screwdriver"
             ]
           },
           "step2": {
@@ -1540,7 +1540,7 @@
             caption: "実験室内・遠心分離機が高周波の空転を続けている",
             choices: [
               "ドライバーを持つ同僚を止める。「中では1万4000回転が弾丸みたいに回ってるぞ、防弾チョッキ着てからにしろ」",
-              "とりあえず蓋の隙間にドライバーを当てて、外装の振動を確かめてみる"
+              "回転音も落ち着いてきた、ただのラッチセンサー不良だ。マイナスドライバーで軽く蓋を浮かせる"
             ]
           },
           "step2": {

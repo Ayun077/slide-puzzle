@@ -1224,7 +1224,7 @@ const CASES = [
             endingId: "E20",
           },
           {
-            label: "用牆角那 4 塊免費空心磚直接把車身墊高 35 公分",
+            label: "把牆角 4 塊厚壁空心磚墊在車架下，看起來一樣很穩",
             meta: "花費：US$0（立刻省下 US$280）｜耗時：5 分鐘",
             rationale: "OS：蓋房子都在用的水泥磚那麼硬，四塊一起撐一台車一定夠穩，不用多跑賣場一趟。",
             actionAnim: "cb_use_bricks",

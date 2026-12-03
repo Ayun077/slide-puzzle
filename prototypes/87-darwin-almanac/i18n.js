@@ -74,7 +74,33 @@
       almanacProgress: "已收錄 {done} / {total} 份檔案",
       resetProgress: "清除收集紀錄",
       newUnlock: "NEW UNLOCK",
-      shareFooter: "78 張真實人類迷惑行為塔羅檔案"
+      shareFooter: "78 張真實人類迷惑行為塔羅檔案",
+      startExamBtn: "開始 5 案生存鑑定 →",
+      freeExploreBtn: "自由抽牌與 78 張牌冊",
+      examProgressLabel: "生存鑑定 {cur} / {total}",
+      examNoUndoHint: "正式鑑定中・不可回溯",
+      examNextBtn: "進入下一案（{next} / {total}）→",
+      examFinishBtn: "領取人類常識鑑定證書 →",
+      examCertBadge: "CODEX DARWINIANUS · OFFICIAL ASSESSMENT",
+      examTitle: "人類常識鑑定證書",
+      examSurviveRate: "基因保留率 {rate}%",
+      examSurvivedTag: "生還",
+      examFailedTag: "淘汰",
+      examShareBtn: "一鍵分享鑑定證書",
+      examRetryBtn: "再測一次（換 5 題）",
+      examToCodexBtn: "進入 78 張牌冊補齊結局",
+      examRank_5: "S 級｜天擇免疫者",
+      examRank_4: "A 級｜冷靜的倖存者",
+      examRank_3: "B 級｜驚險過關的凡人",
+      examRank_2: "C 級｜達爾文邊緣人",
+      examRank_1: "D 級｜榮譽提名常客",
+      examRank_0: "F 級｜達爾文終身成就獎",
+      examVerdict_5: "「五關全數看破。你的常識與直覺，令自然天擇完全無從下手。」",
+      examVerdict_4: "「僅差一步滿分，多數時候你都能在災難發生前停手。」",
+      examVerdict_3: "「勉強保住基因，但有幾次離新聞頭條只差幾公分。」",
+      examVerdict_2: "「常識與作死各半，建議先別自己動手修車或接電線。」",
+      examVerdict_1: "「五場有四場沒撐過去，達爾文委員會已經記住你的名字。」",
+      examVerdict_0: "「完美避開所有生路。請務必把這張證書裱起來警惕親友。」"
     },
     en: {
       brandTitle: "Darwin Codex",
@@ -128,7 +154,33 @@
       almanacProgress: "Unlocked {done} / {total} Files",
       resetProgress: "Reset Progress",
       newUnlock: "NEW UNLOCK",
-      shareFooter: "78 Real-World Chronicles of Human Folly"
+      shareFooter: "78 Real-World Chronicles of Human Folly",
+      startExamBtn: "Start 5-Case Survival Test →",
+      freeExploreBtn: "Free Draw & 78-Card Codex",
+      examProgressLabel: "Survival Test {cur} / {total}",
+      examNoUndoHint: "Official Test · No Undo",
+      examNextBtn: "Next Case ({next} / {total}) →",
+      examFinishBtn: "Claim Survival Certificate →",
+      examCertBadge: "CODEX DARWINIANUS · OFFICIAL ASSESSMENT",
+      examTitle: "HUMAN COMMON SENSE CERTIFICATE",
+      examSurviveRate: "Gene Retention {rate}%",
+      examSurvivedTag: "SURVIVED",
+      examFailedTag: "ELIMINATED",
+      examShareBtn: "Share Certificate PNG",
+      examRetryBtn: "Retake (5 New Cases)",
+      examToCodexBtn: "Explore 78-Card Codex",
+      examRank_5: "Rank S | Immune to Natural Selection",
+      examRank_4: "Rank A | Calm Survivor",
+      examRank_3: "Rank B | Narrowly Escaped",
+      examRank_2: "Rank C | Living on the Edge",
+      examRank_1: "Rank D | Honorable Mention Regular",
+      examRank_0: "Rank F | Lifetime Darwin Laureate",
+      examVerdict_5: "\"5 for 5. Your common sense leaves natural selection completely unemployed.\"",
+      examVerdict_4: "\"Calm under pressure—you spotted nearly every hidden trap before it bit.\"",
+      examVerdict_3: "\"Genes intact, though a couple of close calls nearly made the evening news.\"",
+      examVerdict_2: "\"Half survivor, half cautionary tale. Please hire a licensed pro next time.\"",
+      examVerdict_1: "\"Four out of five fatal lapses. The Darwin Committee has your file ready.\"",
+      examVerdict_0: "\"Zero survivors. Frame this certificate as a public safety reminder.\""
     },
     ja: {
       brandTitle: "ダーウィン牌冊",
@@ -182,7 +234,33 @@
       almanacProgress: "解放済み {done} / {total} 件",
       resetProgress: "記録をリセット",
       newUnlock: "NEW UNLOCK",
-      shareFooter: "78の実在する人類珍事タロット記録"
+      shareFooter: "78の実在する人類珍事タロット記録",
+      startExamBtn: "5問サバイバル鑑定を開始 →",
+      freeExploreBtn: "フリー抽選・全78枚図鑑",
+      examProgressLabel: "サバイバル鑑定 {cur} / {total}",
+      examNoUndoHint: "本鑑定中・やり直し不可",
+      examNextBtn: "次の事件へ ({next} / {total}) →",
+      examFinishBtn: "常識鑑定書を受け取る →",
+      examCertBadge: "CODEX DARWINIANUS · OFFICIAL ASSESSMENT",
+      examTitle: "人類常識サバイバル鑑定書",
+      examSurviveRate: "遺伝子保存率 {rate}%",
+      examSurvivedTag: "生還",
+      examFailedTag: "淘汰",
+      examShareBtn: "鑑定書画像を共有",
+      examRetryBtn: "もう一度挑戦 (別5問)",
+      examToCodexBtn: "全78枚図鑑へ",
+      examRank_5: "S級｜自然淘汰免疫者",
+      examRank_4: "A級｜冷静な生還者",
+      examRank_3: "B級｜紙一重の凡人",
+      examRank_2: "C級｜ダーウィン賞予備軍",
+      examRank_1: "D級｜特別賞の常連",
+      examRank_0: "F級｜ダーウィン生涯功労賞",
+      examVerdict_5: "「全問生還。あなたの常識の前に自然淘汰も手が出せない。」",
+      examVerdict_4: "「大惨事の手前で冷静に踏みとどまれる、堅実な判断力の持ち主。」",
+      examVerdict_3: "「辛うじて生き残ったが、数回はニュース沙汰寸前だった。」",
+      examVerdict_2: "「生還と自滅が半々。車のジャッキアップや配線作業はプロに任せよう。」",
+      examVerdict_1: "「5問中4問で脱落。ダーウィン賞選考委員会があなたの名を記憶した。」",
+      examVerdict_0: "「見事なまでの全滅。この鑑定書を額に入れて家族に見せよう。」"
     }
   };
 
@@ -831,7 +909,7 @@
             choices: [
               "Tie the exhaust up temporarily with wire and take it to a shop later",
               "Drive to the hardware store for a cheap pair of steel jack stands",
-              "Prop the 1,450 kg car up directly on the 4 free cinder blocks"
+              "Stack the 4 thick-walled cinder blocks under the frame—they look just as solid as stands"
             ]
           },
           cb_2: {
@@ -888,7 +966,7 @@
             choices: [
               "針金で仮止めして来月プロの修理工場へ持っていく",
               "ホームセンターで安価なスチール製リジッドラックを買ってくる",
-              "壁際のタダの空洞ブロック4個で車体をそのまま支える"
+              "壁際の厚手コンクリートブロック4個を車架の下に噛ませれば十分安定するはず"
             ]
           },
           cb_2: {

@@ -748,7 +748,7 @@
             caption: "Underground Manhole · Pungent rot rising from below",
             choices: [
               "Slide the lid right back on: \"Congrats, phone—you're officially part of the biogas ecosystem.\"",
-              "Shine your flashlight along the iron ladder and lean in to check the depth"
+              "The phone is right by the ladder—hold your breath, grab it in 10 seconds, and skip calling the fire department"
             ]
           },
           step2: {
@@ -808,7 +808,7 @@
             caption: "地下マンホール・強烈な腐敗臭が立ち昇る",
             choices: [
               "そのまま蓋を戻す。「おめでとう、お前は正式にメタンガス生態系の一員だ」",
-              "懐中電灯で梯子の位置を照らし、顔を入れて深さを確かめる"
+              "スマホは梯子のすぐ横だ。息を止めて10秒で拾えば消防を呼ぶまでもない"
             ]
           },
           step2: {
@@ -992,7 +992,7 @@
             caption: "Driveway Slope · SUV rolling steadily backward",
             choices: [
               "Hop onto the lawn: \"Insurance collects premiums all year—today they earn their keep.\"",
-              "Jog after the rolling car to see if you can bring it to a halt"
+              "It's barely moving faster than walking speed—brace both hands against the tailgate to stop it"
             ]
           },
           step2: {
@@ -1052,7 +1052,7 @@
             caption: "マンション坂道・SUVがゆっくり後退中",
             choices: [
               "そのまま横の芝生へ避ける。「保険会社に毎年こんだけ払ってるんだ、今日こそ働いてもらおう」",
-              "小走りで転がり落ちる車を追いかけ、止められないか試す"
+              "まだ歩く程度の速さだ。後ろから両手で踏ん張れば押し止められるはず"
             ]
           },
           step2: {
@@ -1114,7 +1114,7 @@
             caption: "Coastal Seawall · Spray flying over the crest",
             choices: [
               "Duck behind the inner concrete wall and poke a selfie stick over the top: \"Viewers only see the waves, not the wall.\"",
-              "Step over the low yellow tape and climb onto the first row of tetrapods"
+              "The waves are still way out from the seawall—step onto the first tetrapod for 5 seconds and hop back"
             ]
           },
           step2: {
@@ -1174,7 +1174,7 @@
             caption: "海岸防波堤・波しぶきが堤防を越えて飛ぶ",
             choices: [
               "堤防内側のコンクリート壁の後ろに隠れ、自撮り棒だけ伸ばして撮る。「視聴者には波しか映らない」",
-              "低い黄色い規制線を跨ぎ、1段目の消波ブロックに乗って画角を探す"
+              "波打ち際までまだ距離がある。1段目の消波ブロックで5秒だけ撮ってすぐ戻ろう"
             ]
           },
           step2: {

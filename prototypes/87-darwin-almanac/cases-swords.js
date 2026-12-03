@@ -626,7 +626,7 @@ const SWORDS_CASES = [
             actionHint: { type: "safe" }
           },
           {
-            label: "踩上同事遞來的公事包，先把頭探到門檻邊看高度",
+            label: "只差半個人高且外門已卡住，先探出半身看看能不能直接跨出去",
             hint: "走廊地毯就在眼前而已",
             next: 2,
             actionHint: { type: "climb" }
@@ -1112,7 +1112,7 @@ const SWORDS_CASES = [
             actionHint: { type: "safe" }
           },
           {
-            label: "先拿螺絲起子靠近機蓋縫隙，試著感覺一下外殼震動",
+            label: "轉速聲已經變小，只是卡榫感應器故障，拿一字起子輕撥上蓋就好",
             hint: "計時器應該已經快停了吧",
             next: 2,
             actionHint: { type: "prepare" }

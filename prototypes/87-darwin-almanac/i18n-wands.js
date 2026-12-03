@@ -390,7 +390,7 @@
             caption: "Office breakroom · Two minutes to briefing",
             choices: [
               "Skip the soup and pour two scorching black coffees from the dispenser to survive the meeting",
-              "Toss the whole unopened can into the microwave for 90 seconds and see"
+              "It's just a foil-sealed lid—40 seconds on medium power should warm it right up"
             ]
           },
           "w05_2": {
@@ -450,7 +450,7 @@
             caption: "会社の給湯室・会議開始まであと2分",
             choices: [
               "給湯機で濃いめのブラックコーヒーを2杯淹れて会議室へ持ち込み、空腹を誤魔化す",
-              "とりあえず缶ごと電子レンジに入れて90秒セットしてみる"
+              "アルミ箔の蓋が付いているだけだ。中火で40秒ほど温めるだけなら問題ないはず"
             ]
           },
           "w05_2": {
@@ -759,7 +759,7 @@
             caption: "Bathroom · Hot tub and a phone at 2% battery",
             choices: [
               "Turn on voice-to-text and speaker readout so your hands never even leave the water",
-              "Drag the extension power strip into the bathroom and perch it on a stool beside the tub"
+              "The charging cable only carries 5V DC and the power strip sits on a dry stool—unplug right after replying"
             ]
           },
           "w10_2": {
@@ -819,7 +819,7 @@
             caption: "自宅浴室・湯船とバッテリー2%のスマホ",
             choices: [
               "スマホの読み上げ機能と音声入力を使い、水から手を出さずに返信する",
-              "壁際の延長コードを浴室へ引き込み、浴槽横の小さな踏み台に乗せる"
+              "充電ケーブルはわずか5V直流で延長コードも乾いた踏み台の上だ。返信したらすぐ抜けばいい"
             ]
           },
           "w10_2": {
@@ -1005,7 +1005,7 @@
             caption: "Freezing garage -18°C · Fuel vapor seeping at fitting",
             choices: [
               "Snap a photo of your frost-crusted car for the team chat and work remotely from a warm room",
-              "You know better than to use a lighter—try warming it gently with a flameless hairdryer"
+              "A hairdryer has no open flame—just warm air—way safer than a torch. Try 20 seconds"
             ]
           },
           "w12_2": {
@@ -1065,7 +1065,7 @@
             caption: "極寒の車庫 -18°C・燃料管の継ぎ目から油気",
             choices: [
               "霜だらけの車の写真を撮って会社のチャットに送り、暖かい部屋でリモートワークにする",
-              "ライターがダメなのは知っている――火の出ないドライヤーで温めてみよう"
+              "ドライヤーなら裸火はなく温風だけだ。火で炙るより安全なのでまず20秒当ててみる"
             ]
           },
           "w12_2": {
