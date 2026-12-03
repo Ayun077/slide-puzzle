@@ -16,7 +16,7 @@
             caption: "High-voltage pylon · Ceramic insulators buzzing faintly overhead",
             choices: [
               "Hear the insulators still singing, joke 'Looks like the pylon is working overtime—let's come back tomorrow,' and climb down",
-              "Keep climbing up to the crossarm and edge your insulated cutters close to the cable to test it"
+              "This looks like an abandoned spare line, and the cutters have thick rubber grips—snip a test piece"
             ]
           },
           step2: {
@@ -76,7 +76,7 @@
             caption: "高圧鉄塔・上部の磁器がいしから微かな唸り音",
             choices: [
               "がいしがまだ歌っているのを聞き、「鉄塔も残業中らしい、出直そう」と笑って降りる",
-              "腕木付近まで登り続け、絶縁カッターを電線に近づけて様子を見てみる"
+              "これは使われていない予備線のようだ。カッターの柄も厚いゴム絶縁だし試しに1本切ってみよう"
             ]
           },
           step2: {
@@ -260,7 +260,7 @@
             caption: "Dim carport · Vacuum hose aimed straight into a car fuel tank",
             choices: [
               "Unplug the vacuum and use the hose as a 'caveman siphon': 'I'd rather swallow a mouthful of gas than become a human rocket'",
-              "Plug it in and tap the switch for one second just to check the suction"
+              "The vacuum motor is way at the back away from the filler neck—pulse the switch for 1 second to test suction"
             ]
           },
           step2: {
@@ -320,7 +320,7 @@
             caption: "薄暗い車庫・車の給油口に差し込まれた掃除機のホース",
             choices: [
               "プラグを抜いてホースを「原始人のサイフォン」に転用する「人間ロケットになるくらいならガソリンを一杯飲む方がマシだ」",
-              "電源を繋いで1秒だけスイッチを入れ、吸引力が足りるか試してみる"
+              "掃除機のモーターは後部にあって給油口から遠い。1秒だけスイッチを入れて吸引力を確かめてみる"
             ]
           },
           step2: {
@@ -1114,7 +1114,7 @@
             caption: "Self-serve station · Only thin supermarket plastic bags in hand",
             choices: [
               "Sigh at the flimsy grocery bags and walk inside to buy a proper red gas can: 'Can't exactly haul bombs in produce bags'",
-              "Double-bag them on the sly, fill them up, knot them tight in the trunk, and hit the road"
+              "Double-thick shopping bags knotted tight won't leak—it's only a 5-minute drive home to your jerrycan"
             ]
           },
           step2: {
@@ -1174,7 +1174,7 @@
             caption: "セルフスタンド・手元にあるのはスーパーの薄いレジ袋だけ",
             choices: [
               "ペラペラの白いレジ袋を見てため息をつき、正規の赤い携行缶を買いに行く「まさか買い物袋で爆弾を運ぶわけにはいかない」",
-              "レジ袋を二重にしてこっそり満タンに詰め、口を固く縛ってトランクへ放り込み出発する"
+              "厚手のレジ袋を二重にして固く結べば漏れない。家まで車で5分、着いたら携行缶に移せばいい"
             ]
           },
           step2: {
@@ -1358,7 +1358,7 @@
             caption: "Coastal beach · Smooth, wide, free low-tide sand flat",
             choices: [
               "Point at the high seaweed wrack line and laugh: 'The ocean collects its overnight parking fee right here twice a day—let's pay the lot'",
-              "Park on the firm sand, lock the doors, finish the beers, and recline the seats for the night"
+              "Low-tide sand is packed hard as asphalt and the water is hundreds of meters out—two hours is plenty safe"
             ]
           },
           step2: {
@@ -1418,7 +1418,7 @@
             caption: "海岸の砂浜・平坦で広く無料の干潮砂地",
             choices: [
               "上の方にある海藻の満潮ラインを指差して笑う「海は毎日ここで駐車料金を徴収してるんだ、やっぱり駐車場に停めよう」",
-              "硬く締まった砂地に車を停め、鍵を閉めて酒を飲み干し、シートを倒してそのまま寝る"
+              "干潮の砂浜はアスファルト並みに硬く、波打ち際まで数百メートルある。2時間くらい平気だ"
             ]
           },
           step2: {

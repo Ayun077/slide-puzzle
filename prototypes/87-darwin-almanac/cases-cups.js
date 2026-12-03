@@ -788,7 +788,7 @@ const CUPS_CASES = [
             actionHint: { type: "safe" }
           },
           {
-            label: "先拿手電筒照清楚梯子位置，把頭探進去確認深度",
+            label: "手機就在梯子旁，憋一口氣下去 10 秒就抓上來，不用等消防隊",
             hint: "好像只離水面三公尺",
             next: 2,
             actionHint: { type: "prepare" }
@@ -896,7 +896,7 @@ const CUPS_CASES = [
             actionHint: { type: "safe" }
           },
           {
-            label: "小跑步追上滑動中的車身，看能不能把它停下來",
+            label: "車速才跟走路差不多，從車尾雙手頂住應該還推得動",
             hint: "現在速度還不算太快",
             next: 2,
             actionHint: { type: "brace" }
@@ -950,7 +950,7 @@ const CUPS_CASES = [
             actionHint: { type: "safe" }
           },
           {
-            label: "翻過低矮的黃色封鎖線，踩上第一層消波塊找角度",
+            label: "浪頭離堤腳還很遠，站上第一層消波塊拍完 5 秒就退回來",
             hint: "拍個十秒馬上就下來",
             next: 2,
             actionHint: { type: "climb" }

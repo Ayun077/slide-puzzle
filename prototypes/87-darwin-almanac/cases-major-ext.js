@@ -946,7 +946,7 @@ const MAJOR_EXT_CASES = [
         ],
         choices: [
           { text: "打開雙黃燈跟後車比手勢：「前面是免費高壓電烤肉區，想變熟的請先過！」", meta: "誰愛過誰先上・我等台電", next: "E44", actionHint: { type: "safe", caption: "頂著喇叭聲拉開安全距離" } },
-          { text: "線頭沒冒火花應該沒電了，下車看能不能撥到路邊", meta: "想趕快解決讓大家通過", next: "dp_2", tag: "下車查看", actionHint: { type: "prepare", caption: "下車靠近路中電線" } },
+          { text: "橡膠雨鞋＋粗木棍絕緣夠厚，線頭又沒冒火花，下車撥到路邊就好", meta: "想趕快解決讓大家通過", next: "dp_2", tag: "下車查看", actionHint: { type: "prepare", caption: "下車靠近路中電線" } },
         ],
       },
       dp_2: {

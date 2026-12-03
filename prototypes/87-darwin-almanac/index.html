@@ -91,7 +91,8 @@
         </div>
 
         <div class="intro-footer">
-          <button class="primary-btn intro-enter-btn" id="enterArchiveBtn" type="button">翻開牌冊 →</button>
+          <button class="primary-btn intro-enter-btn" id="startExamBtn" type="button">開始 5 案生存鑑定 →</button>
+          <button class="secondary-btn intro-secondary-btn" id="enterArchiveBtn" type="button">自由抽牌與 78 張牌冊</button>
           <p class="intro-hint" id="introHint"><span data-icon="soundOn"></span> 開啟音效體驗更佳</p>
           <a class="intro-back-link" href="../index.html">← 返回原型實驗室</a>
         </div>
@@ -215,6 +216,11 @@
 
       <!-- 2. 案件遊玩畫面 -->
       <section class="view-section hidden" id="playView">
+        <div class="exam-bar hidden" id="examBar">
+          <span class="exam-bar-label" id="examBarLabel">生存鑑定 1 / 5</span>
+          <div class="exam-pips" id="examPips"></div>
+          <span class="exam-lock-tag" id="examLockTag">不可回溯</span>
+        </div>
         <div class="play-header">
           <div class="play-title-row">
             <span class="case-badge" id="playCaseBadge">日常分支</span>
@@ -335,6 +341,7 @@
           </div>
 
           <div class="ending-actions">
+            <button class="primary-btn hidden" id="examNextBtn" type="button">進入下一案 →</button>
             <button class="primary-btn share-card-btn" id="endingShareBtn" type="button">一鍵分享圖卡</button>
             <button class="primary-btn" id="endingUndoBtn" type="button">↶ 回到上一步試其他選項</button>
             <div class="ending-sub-actions">
@@ -342,6 +349,28 @@
               <button class="secondary-btn" id="endingAlmanacBtn" type="button"><span data-icon="book"></span> 查看牌冊</button>
               <button class="secondary-btn" id="endingHomeBtn" type="button"><span data-icon="cards"></span> 重新抽牌</button>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3.5 五案生存鑑定結算證書 -->
+      <section class="view-section hidden" id="examSummaryView">
+        <div class="exam-cert-card" id="examCertCard">
+          <div class="exam-cert-badge" id="examCertBadge">CODEX DARWINIANUS · OFFICIAL ASSESSMENT</div>
+          <h2 class="exam-cert-title" id="examSummaryTitle">人類常識鑑定證書</h2>
+          <div class="exam-grade-box">
+            <div class="exam-grade-medal" id="examGradeBadge">S</div>
+            <div class="exam-grade-meta">
+              <div class="exam-rank-name" id="examRankName">S 級｜天擇免疫者</div>
+              <div class="exam-rate-pill" id="examRatePill">基因保留率 99.8%</div>
+            </div>
+          </div>
+          <p class="exam-verdict-text" id="examVerdictText"></p>
+          <div class="exam-result-list" id="examResultList"></div>
+          <div class="exam-summary-actions">
+            <button class="primary-btn share-card-btn" id="examShareBtn" type="button">一鍵分享鑑定證書</button>
+            <button class="primary-btn" id="examRetryBtn" type="button">再測一次（換 5 題）</button>
+            <button class="secondary-btn" id="examToCodexBtn" type="button">進入 78 張牌冊補齊結局</button>
           </div>
         </div>
       </section>

@@ -839,7 +839,7 @@ const WANDS_CASES = [
         ],
         choices: [
           { text: "直接拿公司熱水機沖兩杯超濃黑咖啡帶進會議室頂著", meta: "換成馬克杯・順便等開會時間", next: "E80", actionHint: { type: "safe", caption: "洗淨瓷碗倒入湯汁加熱" } },
-          { text: "先直接整罐放進微波爐裡設 90 秒試試看", meta: "想搶在開會前喝口熱湯", next: "w05_2", tag: "整罐放入", actionHint: { type: "prepare", caption: "將密封罐擺進微波爐關門" } },
+          { text: "這只是鋁箔封膜罐裝，先開中火微波 40 秒應該沒問題", meta: "想搶在開會前喝口熱湯", next: "w05_2", tag: "整罐放入", actionHint: { type: "prepare", caption: "將密封罐擺進微波爐關門" } },
         ],
       },
       w05_2: {
@@ -953,7 +953,7 @@ const WANDS_CASES = [
         ],
         choices: [
           { text: "把手機設成螢幕自動朗讀＋語音回覆，手連水都不用離開", meta: "泡在熱水裡照樣嘴砲回訊息", next: "E89", actionHint: { type: "safe", caption: "擦乾身體回客廳充電回覆" } },
-          { text: "把牆邊延長線拉進浴室，架在浴缸旁邊的小板凳上", meta: "躺著回完訊息馬上就能關螢幕", next: "w10_2", tag: "拉線進浴室", actionHint: { type: "prepare", caption: "將延長線架到浴缸邊小凳" } },
+          { text: "充電線只有 5V 直流電，延長線插座也墊在乾燥小板凳上，回完就拔", meta: "躺著回完訊息馬上就能關螢幕", next: "w10_2", tag: "拉線進浴室", actionHint: { type: "prepare", caption: "將延長線架到浴缸邊小凳" } },
         ],
       },
       w10_2: {
@@ -1029,7 +1029,7 @@ const WANDS_CASES = [
         ],
         choices: [
           { text: "直接拍結霜照傳給主管回報「愛車結凍成冰雕」，在家吹暖氣遠距辦公", meta: "天賜正當請假理由幹嘛不用", next: "E95", actionHint: { type: "safe", caption: "放棄強烤叫拖車進廠" } },
-          { text: "知道不能用打火機，拿沒有明火的吹風機試著加熱看看", meta: "吹風機只有熱風沒有明火", next: "w12_2", tag: "拿吹風機", actionHint: { type: "prepare", caption: "插上吹風機靠近引擎蓋" } },
+          { text: "吹風機沒有明火只吹熱風，比火烤安全多了，先吹 20 秒試試", meta: "吹風機只有熱風沒有明火", next: "w12_2", tag: "拿吹風機", actionHint: { type: "prepare", caption: "插上吹風機靠近引擎蓋" } },
         ],
       },
       w12_2: {

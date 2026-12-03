@@ -357,8 +357,151 @@
     return "downloaded";
   }
 
+  async function renderExamCanvas(report, lang) {
+    const canvas = document.createElement("canvas");
+    canvas.width = CARD_W;
+    canvas.height = CARD_H;
+    const ctx = canvas.getContext("2d");
+
+    const isPassing = report.survivedCount >= 3;
+    const accent = isPassing ? "#e7c873" : "#e05252";
+
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, CARD_H);
+    bgGrad.addColorStop(0, "#0b0d14");
+    bgGrad.addColorStop(0.5, "#111624");
+    bgGrad.addColorStop(1, "#090b11");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, CARD_W, CARD_H);
+
+    // Double gold border
+    ctx.strokeStyle = "rgba(214, 178, 94, 0.62)";
+    ctx.lineWidth = 2.2;
+    drawRoundedRect(ctx, 20, 20, CARD_W - 40, CARD_H - 40, 18);
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(214, 178, 94, 0.24)";
+    ctx.lineWidth = 1;
+    drawRoundedRect(ctx, 30, 30, CARD_W - 60, CARD_H - 60, 12);
+    ctx.stroke();
+
+    // Header
+    ctx.fillStyle = "#e7c873";
+    ctx.font = "600 13px 'Cinzel', 'Noto Sans TC', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("CODEX DARWINIANUS  •  OFFICIAL ASSESSMENT", CARD_W / 2, 66);
+
+    const certTitle = global.I18N ? global.I18N.t("examTitle") : "人類常識鑑定證書";
+    ctx.fillStyle = "#f4efe6";
+    ctx.font = "700 30px 'Noto Serif TC', Georgia, serif";
+    ctx.fillText(certTitle, CARD_W / 2, 114);
+
+    // Grade Medallion
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(CARD_W / 2, 224, 62, 0, Math.PI * 2);
+    ctx.fillStyle = isPassing ? "rgba(214, 178, 94, 0.16)" : "rgba(224, 82, 82, 0.16)";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = accent;
+    ctx.stroke();
+    ctx.fillStyle = accent;
+    ctx.font = "900 58px 'Cinzel', 'Noto Serif TC', Georgia, serif";
+    ctx.textBaseline = "middle";
+    ctx.fillText(report.grade, CARD_W / 2, 227);
+    ctx.restore();
+
+    // Rank & Rate
+    ctx.fillStyle = "#f4efe6";
+    ctx.font = "700 24px 'Noto Serif TC', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(report.rankName, CARD_W / 2, 326);
+
+    ctx.fillStyle = accent;
+    ctx.font = "700 16px 'Noto Sans TC', monospace";
+    ctx.fillText(report.rateText, CARD_W / 2, 358);
+
+    // Verdict quote
+    ctx.fillStyle = "#c7cfdd";
+    ctx.font = "400 17px 'Noto Sans TC', sans-serif";
+    const verdictLines = wrapText(ctx, report.verdict, CARD_W - 140, 3);
+    let vy = 406;
+    verdictLines.forEach((line) => {
+      ctx.fillText(line, CARD_W / 2, vy);
+      vy += 26;
+    });
+
+    // 5-case rows
+    let ry = 508;
+    const survivedLbl = global.I18N ? global.I18N.t("examSurvivedTag") : "生還";
+    const failedLbl = global.I18N ? global.I18N.t("examFailedTag") : "淘汰";
+    (report.rows || []).slice(0, 5).forEach((row) => {
+      ctx.fillStyle = "rgba(255, 255, 255, 0.035)";
+      ctx.strokeStyle = row.survived ? "rgba(112, 201, 148, 0.35)" : "rgba(224, 82, 82, 0.35)";
+      ctx.lineWidth = 1.2;
+      drawRoundedRect(ctx, 56, ry, CARD_W - 112, 74, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#e7c873";
+      ctx.font = "700 13px 'Noto Sans TC', sans-serif";
+      ctx.fillText(row.tarotLine, 76, ry + 26);
+
+      ctx.fillStyle = "#f4efe6";
+      ctx.font = "600 17px 'Noto Sans TC', sans-serif";
+      const titleTrunc = row.title.length > 22 ? row.title.slice(0, 21) + "…" : row.title;
+      ctx.fillText(titleTrunc, 76, ry + 53);
+
+      const badgeTxt = row.survived ? survivedLbl : failedLbl;
+      ctx.textAlign = "right";
+      ctx.fillStyle = row.survived ? "#70c994" : "#e05252";
+      ctx.font = "700 15px 'Noto Sans TC', sans-serif";
+      ctx.fillText(badgeTxt, CARD_W - 76, ry + 42);
+
+      ry += 86;
+    });
+
+    // Footer watermark
+    ctx.fillStyle = "#8a94a6";
+    ctx.font = "500 13px 'Cinzel', 'Noto Sans TC', sans-serif";
+    ctx.textAlign = "center";
+    const footerTag = global.I18N ? global.I18N.t("shareFooter") : "";
+    ctx.fillText(footerTag ? `${footerTag}  •  ${SHARE_URL}` : SHARE_URL, CARD_W / 2, CARD_H - 44);
+
+    return canvas;
+  }
+
+  async function shareOrDownloadExam(report, lang) {
+    const canvas = await renderExamCanvas(report, lang);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!blob) throw new Error("Exam PNG generation failed");
+
+    const filename = `darwin-codex-certificate-${report.grade || "S"}.png`;
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function" && typeof File === "function") {
+      try {
+        const file = new File([blob], filename, { type: "image/png" });
+        if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: report.rankName,
+            text: `${report.rateText} | ${SHARE_URL}`
+          });
+          return "shared";
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          return "cancelled";
+        }
+      }
+    }
+    triggerDownload(blob, filename);
+    return "downloaded";
+  }
+
   global.DarwinShareCard = {
     renderCardCanvas,
-    shareOrDownload
+    shareOrDownload,
+    renderExamCanvas,
+    shareOrDownloadExam
   };
 })(window);
