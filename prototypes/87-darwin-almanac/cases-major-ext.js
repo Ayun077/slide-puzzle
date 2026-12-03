@@ -945,8 +945,8 @@ const MAJOR_EXT_CASES = [
           { k: "繞道替代路線", v: "泥濘山路多花約 40 分鐘" },
         ],
         choices: [
-          { text: "打開雙黃燈往後退回路口改繞遠路，懶得淋雨下車搬這條怪線", meta: "誰愛過誰先上・我等台電", next: "E44", actionHint: { type: "safe", caption: "頂著喇叭聲拉開安全距離" } },
-          { text: "橡膠雨鞋＋粗木棍絕緣夠厚，線頭又沒冒火花，下車撥到路邊就好", meta: "想趕快解決讓大家通過", next: "dp_2", tag: "下車查看", actionHint: { type: "prepare", caption: "下車靠近路中電線" } },
+          { text: "打雙黃燈倒車改繞遠路", meta: "誰愛過誰先上・我等台電", next: "E44", actionHint: { type: "safe", caption: "頂著喇叭聲拉開安全距離" } },
+          { text: "穿雨鞋拿木棍下車撥開", meta: "想趕快解決讓大家通過", next: "dp_2", tag: "下車查看", actionHint: { type: "prepare", caption: "下車靠近路中電線" } },
         ],
       },
       dp_2: {

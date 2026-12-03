@@ -20,8 +20,8 @@
             desc: "A midnight power outage leaves your kitchen pitch-black, and a thick smell of gas drifts up from under the sink. Your flashlight is in the car trunk—a three-minute round trip—while a lighter sits right in your pocket.",
             caption: "Blackout kitchen · Heavy gas odor",
             choices: [
-              "Crank your phone screen to 100% brightness as a makeshift torch, open a window, and shut the main valve",
-              "Reach under the sink in the dark to locate the leak first"
+              "Open window, touch nothing",
+              "Feel under sink for the leak"
             ]
           },
           "w01_2": {
@@ -80,8 +80,8 @@
             desc: "深夜の停電でキッチンは真っ暗。シンク下から濃厚なガス臭が漂っている。懐中電灯は車の中で往復3分かかるが、ポケットにはちょうどライターがある。",
             caption: "停電中の暗い台所・濃いガス臭が充満",
             choices: [
-              "スマホ画面の輝度を最大にして簡易ライトにし、まず窓を開けて元栓を閉める",
-              "とりあえずシンク下に手を伸ばし、漏れ箇所を探ってみる"
+              "何も触らずまず窓を開ける",
+              "シンク下に手を伸ばす"
             ]
           },
           "w01_2": {
@@ -758,8 +758,8 @@
             desc: "You've just sunk into a steaming bathtub to wash off overtime fatigue when your boss pings an urgent message—and your battery flashes 2% in red. The nearest outlet is outside the door, reachable only with an old power strip.",
             caption: "Bathroom · Hot tub and a phone at 2% battery",
             choices: [
-              "Turn on voice-to-text and speaker readout so your hands never even leave the water",
-              "The charging cable only carries 5V DC and the power strip sits on a dry stool—unplug right after replying"
+              "Use voice reply hands-free",
+              "Put strip on dry stool"
             ]
           },
           "w10_2": {
@@ -818,8 +818,8 @@
             desc: "残業の疲れを癒そうと熱い湯船に浸かった矢先、上司から急ぎの連絡が入った。しかし画面右上の電池残量は赤い2%。ドア外のコンセントは遠く、旧式の延長コードを引くしかない。",
             caption: "自宅浴室・湯船とバッテリー2%のスマホ",
             choices: [
-              "スマホの読み上げ機能と音声入力を使い、水から手を出さずに返信する",
-              "充電ケーブルはわずか5V直流で延長コードも乾いた踏み台の上だ。返信したらすぐ抜けばいい"
+              "音声入力だけで返信する",
+              "乾いた台に延長コードを置く"
             ]
           },
           "w10_2": {
@@ -1004,8 +1004,8 @@
             desc: "It's -18°C outside, you have a make-or-break meeting in 30 minutes, and your fuel line is frozen solid. A tow truck takes an hour and costs $90—then you spot a heavy-duty hairdryer in the garage corner.",
             caption: "Freezing garage -18°C · Fuel vapor seeping at fitting",
             choices: [
-              "Snap a photo of your frost-crusted car for the team chat and work remotely from a warm room",
-              "A hairdryer has no open flame—just warm air—way safer than a torch. Try 20 seconds"
+              "Snap frost photo, work home",
+              "Heat 20s with hairdryer"
             ]
           },
           "w12_2": {
@@ -1064,8 +1064,8 @@
             desc: "外は氷点下18度。30分後に絶対遅刻できない重要会議があるのに、車の燃料パイプが凍結してエンジンがかからない。レッカーは1時間待ちで90ドル。ガレージの隅に強力なドライヤーがある。",
             caption: "極寒の車庫 -18°C・燃料管の継ぎ目から油気",
             choices: [
-              "霜だらけの車の写真を撮って会社のチャットに送り、暖かい部屋でリモートワークにする",
-              "ドライヤーなら裸火はなく温風だけだ。火で炙るより安全なのでまず20秒当ててみる"
+              "凍結写真を送り在宅勤務する",
+              "ドライヤーの温風を20秒"
             ]
           },
           "w12_2": {
@@ -1496,8 +1496,8 @@
             desc: "On the 18th hole, one last shot breaks your personal best and wins $500 off four buddies. Suddenly the lightning siren wails, black clouds drop low, and your friends pack up and sprint for the shelter.",
             caption: "Open green · Friends sprinting off as sirens blare",
             choices: [
-              "Declare it 'a draw called by Mother Nature,' bag your clubs, and order hot coffee at the clubhouse",
-              "Only ten seconds left for the final swing! Wave them off: \"I'll jog over right after this shot!\""
+              "Bag clubs, grab hot coffee",
+              "Finish this last 10s putt"
             ]
           },
           "w17_2": {
@@ -1556,8 +1556,8 @@
             desc: "最終18番ホール、あと一打で自己ベスト更新かつ仲間4人との500ドルの賭けに勝てる。その時ゴルフ場に雷雨警報が鳴り響き、黒雲が垂れ込め、仲間は全員クラブを片付けて避難小屋へ走り出した。",
             caption: "開けたグリーン・仲間が避難し警報が鳴り響く",
             choices: [
-              "「この勝負はお天道様の引き分け判定だ」と笑い、クラブをしまってクラブハウスでコーヒーを飲む",
-              "あと一打、10秒で終わる！「これ打ったらすぐ行く」と手を振って合図する"
+              "クラブをしまい会館へ走る",
+              "最後の一打だけ打って行く"
             ]
           },
           "w17_2": {

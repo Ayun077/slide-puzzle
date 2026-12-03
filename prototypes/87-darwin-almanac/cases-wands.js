@@ -724,8 +724,8 @@ const WANDS_CASES = [
           { k: "手邊物品", v: "口袋打火機一只" },
         ],
         choices: [
-          { text: "把手機螢幕調到最亮當小手電筒，先開窗通風再摸閥門", meta: "不用走去車庫照樣看得見", next: "E71", actionHint: { type: "safe", caption: "忍住不便先開窗通風" } },
-          { text: "先伸手摸進流理台下，準備確認漏氣位置再說", meta: "懶得跑車庫・就看一眼", next: "w01_2", tag: "靠近管線", actionHint: { type: "prepare", caption: "彎腰靠近流理台瓦斯管" } },
+          { text: "什麼都不碰先開窗通風", meta: "不用走去車庫照樣看得見", next: "E71", actionHint: { type: "safe", caption: "忍住不便先開窗通風" } },
+          { text: "伸手摸進流理台找漏氣點", meta: "懶得跑車庫・就看一眼", next: "w01_2", tag: "靠近管線", actionHint: { type: "prepare", caption: "彎腰靠近流理台瓦斯管" } },
         ],
       },
       w01_2: {
@@ -952,8 +952,8 @@ const WANDS_CASES = [
           { k: "室內環境", v: "高濕度熱水浴缸" },
         ],
         choices: [
-          { text: "把手機設成螢幕自動朗讀＋語音回覆，手連水都不用離開", meta: "泡在熱水裡照樣嘴砲回訊息", next: "E89", actionHint: { type: "safe", caption: "擦乾身體回客廳充電回覆" } },
-          { text: "充電線只有 5V 直流電，延長線插座也墊在乾燥小板凳上，回完就拔", meta: "躺著回完訊息馬上就能關螢幕", next: "w10_2", tag: "拉線進浴室", actionHint: { type: "prepare", caption: "將延長線架到浴缸邊小凳" } },
+          { text: "開門進去拿語音回覆", meta: "泡在熱水裡照樣嘴砲回訊息", next: "E89", actionHint: { type: "safe", caption: "擦乾身體回客廳充電回覆" } },
+          { text: "拉延長線架在乾板凳上", meta: "躺著回完訊息馬上就能關螢幕", next: "w10_2", tag: "拉線進浴室", actionHint: { type: "prepare", caption: "將延長線架到浴缸邊小凳" } },
         ],
       },
       w10_2: {
@@ -1028,8 +1028,8 @@ const WANDS_CASES = [
           { k: "接頭狀態", v: "滲出些許汽油液滴" },
         ],
         choices: [
-          { text: "直接拍結霜照傳給主管回報「愛車結凍成冰雕」，在家吹暖氣遠距辦公", meta: "天賜正當請假理由幹嘛不用", next: "E95", actionHint: { type: "safe", caption: "放棄強烤叫拖車進廠" } },
-          { text: "吹風機沒有明火只吹熱風，比火烤安全多了，先吹 20 秒試試", meta: "吹風機只有熱風沒有明火", next: "w12_2", tag: "拿吹風機", actionHint: { type: "prepare", caption: "插上吹風機靠近引擎蓋" } },
+          { text: "拍結霜照回報改遠距辦公", meta: "天賜正當請假理由幹嘛不用", next: "E95", actionHint: { type: "safe", caption: "放棄強烤叫拖車進廠" } },
+          { text: "拿吹風機熱風先吹 20 秒", meta: "吹風機只有熱風沒有明火", next: "w12_2", tag: "拿吹風機", actionHint: { type: "prepare", caption: "插上吹風機靠近引擎蓋" } },
         ],
       },
       w12_2: {
@@ -1180,8 +1180,8 @@ const WANDS_CASES = [
           { k: "球友動向", v: "3 人皆已跑向休息亭呼喊你" },
         ],
         choices: [
-          { text: "笑稱「這場球老天爺判和局」，收桿衝進會館點熱咖啡看別人跑", meta: "把破紀錄機會留給不怕閃電的勇者", next: "E107", actionHint: { type: "safe", caption: "棄賽跑回休息亭躲雷雨" } },
-          { text: "只剩最後一桿十秒鐘就結束了！揮手示意「打完這球就過去」", meta: "就差這最後一桿", next: "w17_2", tag: "留場揮桿", actionHint: { type: "prepare", caption: "獨自站在開闊果嶺準備揮桿" } },
+          { text: "收桿衝進會館點熱咖啡", meta: "把破紀錄機會留給不怕閃電的勇者", next: "E107", actionHint: { type: "safe", caption: "棄賽跑回休息亭躲雷雨" } },
+          { text: "揮手喊打完最後一桿就走", meta: "就差這最後一桿", next: "w17_2", tag: "留場揮桿", actionHint: { type: "prepare", caption: "獨自站在開闊果嶺準備揮桿" } },
         ],
       },
       w17_2: {
