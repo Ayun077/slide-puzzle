@@ -314,6 +314,10 @@ function applyI18nUI() {
   if (introTitle) introTitle.textContent = I18N.t("introTitle");
   if (introSub) introSub.textContent = I18N.t("introSub");
   if (introPremise) introPremise.innerHTML = I18N.t("introPremise").replace(/\n/g, "<br />");
+  const introDarwinLabel = document.getElementById("introDarwinLabel");
+  const introDarwinBody = document.getElementById("introDarwinBody");
+  if (introDarwinLabel) introDarwinLabel.textContent = I18N.t("introDarwinLabel");
+  if (introDarwinBody) introDarwinBody.textContent = I18N.t("introDarwinBody");
   if (dom.enterArchiveBtn) dom.enterArchiveBtn.textContent = I18N.t("enterArchiveBtn");
   if (introBack) introBack.textContent = I18N.t("introBackLink");
 
