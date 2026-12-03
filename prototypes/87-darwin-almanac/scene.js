@@ -553,6 +553,16 @@ const SceneStage = (() => {
         ctx.strokeRect(bx, y - 22, 26, 22);
         ctx.strokeRect(bx + 4, y - 17, 7, 12);
         ctx.strokeRect(bx + 15, y - 17, 7, 12);
+        // 細微應力裂紋線索
+        ctx.save();
+        ctx.strokeStyle = CRIMSON;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(bx + 12, y - 22);
+        ctx.lineTo(bx + 15, y - 13);
+        ctx.lineTo(bx + 11, y - 5);
+        ctx.stroke();
+        ctx.restore();
       });
     }
 
@@ -1159,6 +1169,8 @@ const SceneStage = (() => {
   function render(now) {
     const t = (now - startTime) / 1000;
     ctx.clearRect(0, 0, W, H);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
 
     if (mode === "action" && actionKey) {
       const elapsed = now - actionStart;
@@ -1864,6 +1876,17 @@ const SceneStage = (() => {
           ctx.arc(gx, baseY - 18 - gi * 8 + Math.sin(t * 4) * 2, 3, 0, Math.PI * 2);
           ctx.stroke();
         });
+        // 牆邊電燈開關與飄散瓦斯氣霧
+        ctx.strokeStyle = GOLD;
+        ctx.strokeRect(114, baseY - 58, 12, 18);
+        ctx.strokeRect(118, baseY - 52, 4, 6);
+        ctx.strokeStyle = "rgba(224, 82, 82, 0.48)";
+        [258, 272, 286].forEach((wx, wi) => {
+          ctx.beginPath();
+          ctx.moveTo(wx, baseY - 26);
+          ctx.quadraticCurveTo(wx + Math.sin(t * 3 + wi) * 6, baseY - 52, wx - 4, baseY - 76);
+          ctx.stroke();
+        });
         break;
       case "w02_head_firework":
         ctx.strokeStyle = CRIMSON;
@@ -1971,6 +1994,17 @@ const SceneStage = (() => {
         ctx.moveTo(286, baseY - 24);
         ctx.lineTo(304, baseY - 24);
         ctx.lineTo(304, baseY - 16);
+        ctx.stroke();
+        // 滲漏油滴與揮發油氣線索
+        [314, 326].forEach((dx, di) => {
+          ctx.beginPath();
+          ctx.arc(dx, baseY - 10 + ((t * 18 + di * 6) % 10), 1.8, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+        ctx.strokeStyle = "rgba(224, 82, 82, 0.45)";
+        ctx.beginPath();
+        ctx.moveTo(318, baseY - 22);
+        ctx.quadraticCurveTo(312, baseY - 38, 320, baseY - 52);
         ctx.stroke();
         break;
       case "w13_paint_room":
@@ -2727,6 +2761,10 @@ const SceneStage = (() => {
         ctx.lineTo(462, 68);
         ctx.moveTo(462, 92);
         ctx.lineTo(494, 120);
+        ctx.moveTo(462, 134);
+        ctx.lineTo(494, 152);
+        ctx.moveTo(462, 162);
+        ctx.lineTo(494, 180);
         ctx.moveTo(444, 32);
         ctx.lineTo(506, 32);
         ctx.stroke();
@@ -2984,7 +3022,7 @@ const SceneStage = (() => {
         ctx.quadraticCurveTo(155, 178, 224, 146);
         ctx.lineTo(266, 142);
         ctx.stroke();
-        // 獨立浴缸與熱氣
+        // 獨立浴缸與熱氣＋邊緣不穩延長線插座
         ctx.fillStyle = "#101420";
         ctx.strokeStyle = GOLD;
         ctx.lineWidth = 1.6;
@@ -2996,6 +3034,18 @@ const SceneStage = (() => {
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
+        // 浴缸旁小板凳與紅色延長線插座
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.strokeRect(164, 168, 30, 28);
+        ctx.strokeStyle = CRIMSON;
+        ctx.strokeRect(168, 161, 22, 7);
+        [244, 278, 316].forEach((sx, si) => {
+          ctx.strokeStyle = "rgba(231, 200, 115, 0.28)";
+          ctx.beginPath();
+          ctx.moveTo(sx, 140);
+          ctx.quadraticCurveTo(sx + Math.sin(t * 2.5 + si) * 5, 124, sx, 108);
+          ctx.stroke();
+        });
         // 主角坐在浴缸內滑手機
         drawActor(278, 170 + bob * 0.6, { facing: -1, armR: -1.1, scale: 0.85, time: t });
         ctx.strokeStyle = CRIMSON;
@@ -3275,6 +3325,18 @@ const SceneStage = (() => {
         ctx.moveTo(0, 188);
         ctx.lineTo(W, 188);
         ctx.stroke();
+        // 車後方的高處海藻滿潮線與逼近浪尖
+        ctx.strokeStyle = CRIMSON;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(118, 188);
+        ctx.lineTo(148, 224);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.moveTo(340, 188);
+        ctx.quadraticCurveTo(372 + Math.sin(t * 2.6) * 8, 178, 412, 188);
+        ctx.stroke();
         // 停在沙灘上的汽車與岸邊友人
         ctx.fillStyle = "#101420";
         ctx.strokeStyle = GOLD;
@@ -3345,8 +3407,12 @@ const SceneStage = (() => {
         ctx.moveTo(234, 182);
         ctx.lineTo(234, 134);
         ctx.strokeRect(220, 114, 28, 20);
+        ctx.moveTo(234, 118);
+        ctx.lineTo(234, 127);
         ctx.stroke();
-        // 水面鱷魚輪廓
+        ctx.fillStyle = CRIMSON;
+        ctx.fillRect(233, 129, 2, 2);
+        // 水面鱷魚輪廓＋紅眼
         const gx = 376 + Math.sin(t * 1.8) * 10;
         ctx.strokeStyle = CRIMSON;
         ctx.beginPath();
@@ -3355,6 +3421,7 @@ const SceneStage = (() => {
         ctx.lineTo(gx + 18, 181);
         ctx.lineTo(gx + 34, 186);
         ctx.stroke();
+        ctx.fillRect(gx - 12, 176, 3, 3);
         drawActor(194, 182 + bob, { facing: 1, time: t });
         [72, 112].forEach((fx, i) => {
           ctx.save();
@@ -3377,7 +3444,14 @@ const SceneStage = (() => {
         ctx.lineTo(414, 62);
         ctx.lineTo(392, 112);
         ctx.stroke();
-        // 平坦果嶺旗桿
+        // 果嶺孤樹與平坦果嶺旗桿
+        ctx.fillStyle = "#101420";
+        ctx.strokeStyle = GOLD_SOFT;
+        ctx.fillRect(442, 134, 10, 62);
+        ctx.beginPath();
+        ctx.arc(447, 120, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
         ctx.strokeStyle = GOLD;
         ctx.beginPath();
         ctx.moveTo(356, 196);
@@ -3628,6 +3702,17 @@ const SceneStage = (() => {
         ctx.moveTo(0, 44);
         ctx.lineTo(W, 44);
         ctx.stroke();
+        // 絕緣子高壓電暈火花
+        if (Math.sin(t * 18) > 0) {
+          ctx.beginPath();
+          ctx.moveTo(272, 44);
+          ctx.lineTo(266, 54);
+          ctx.lineTo(276, 58);
+          ctx.moveTo(398, 44);
+          ctx.lineTo(404, 54);
+          ctx.lineTo(394, 58);
+          ctx.stroke();
+        }
         drawActor(235, 196 + bob, { facing: 1, armR: -1.1, time: t });
         ctx.save();
         ctx.globalAlpha = 0.76;

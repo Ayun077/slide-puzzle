@@ -630,8 +630,8 @@
             desc: "Rushing to pick up family after a night shift during a storm, just 5 minutes from home, a thick black power line lies across the flooded road. Two cars behind you are blaring their horns while the utility hotline stays busy.",
             caption: "Storm-flooded road · Cars honking behind you",
             choices: [
-              "Flip on your hazards, back out to the intersection, and take the detour—too lazy to get rained on moving a weird wire",
-              "Rubber boots plus a dry wooden pole give plenty of insulation, and there are no sparks—just nudge it aside"
+              "Back up and take a detour",
+              "Nudge it aside in boots"
             ]
           },
           dp_2: {
@@ -690,8 +690,8 @@
             desc: "嵐の夜、夜勤の家族を迎えに急ぐ途中、家まであと5分のところで冠水した路面に横たわる黒い電線に進路を塞がれた。後続車2台がクラクションを鳴らし続け、電力会社の緊急ダイヤルは話し中だ。",
             caption: "嵐で冠水した路面・後続車がクラクションで催促",
             choices: [
-              "ハザードを点けて交差点までバックし遠回りする。雨に濡れてまで変な線をどかす気になれない",
-              "ゴム長靴と太い木の棒なら絶縁は十分だし火花も出ていない。降りて道端へどかそう"
+              "ハザードを出して迂回する",
+              "長靴と木の棒でどかす"
             ]
           },
           dp_2: {

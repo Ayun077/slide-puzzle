@@ -2500,3 +2500,49 @@ html[lang="ja"] .ctrl-btn {
   gap: 8px;
   margin-top: 4px;
 }
+
+.exam-timer-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.exam-timer-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.exam-timer-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #d6b25e, #f3d78a);
+  transition: width 0.06s linear;
+}
+
+.exam-timer-fill.is-urgent {
+  background: linear-gradient(90deg, #e05252, #ff7b7b);
+  animation: timerPulse 0.45s ease-in-out infinite alternate;
+}
+
+.exam-timer-text {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--accent);
+  min-width: 34px;
+  text-align: right;
+}
+
+.exam-timer-text.is-urgent {
+  color: var(--crimson);
+}
+
+@keyframes timerPulse {
+  from { opacity: 0.78; }
+  to { opacity: 1; }
+}

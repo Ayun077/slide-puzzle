@@ -381,8 +381,8 @@
             desc: "Three rounds of beer in, someone suggests walking onto the roadside tracks to see who can stand between the rails the longest. Bills are slapped onto a wooden tie—winner takes all if they hold out until a train is within two hundred meters.",
             caption: "Midnight Rails · A faint rumble echoes in the distance",
             choices: [
-              "Set an empty beer can on the rail: \"Let the tin can play chicken—whoever gets flattened first loses.\"",
-              "Step onto the ties right down the centerline and wait for the headlight"
+              "Put beer can on track instead",
+              "Stand center-track and wait"
             ]
           },
           step2: {
@@ -441,8 +441,8 @@
             desc: "ビール3軒目を終えたあと、誰かが「線路の真ん中に一番長く立っていられるやつを決めよう」と言い出した。枕木の上に札束が置かれ、列車が200メートル以内に迫るまで粘って飛び退いたら総取りだという。",
             caption: "深夜の線路・遠くから微かな振動が伝わる",
             choices: [
-              "空のビール缶をレールに置く。「俺の代わりに空き缶に度胸試しさせる。先に潰れた方の負けだ」",
-              "枕木を踏みしめて線路のど真ん中に立ち、遠くのライトが点くのを待つ"
+              "空き缶を線路に置いて代役",
+              "線路の中央に立って待つ"
             ]
           },
           step2: {
@@ -1601,8 +1601,8 @@
             desc: "A massive wildfire rages through the distant hills, shrouding the entire lake in gray-yellow smoke. You are gearing up for a scuba practice dive when a rhythmic, low-frequency thump of helicopter rotors vibrates across the water.",
             caption: "Wildfire Lake · Low rotor throb vibrating underwater",
             choices: [
-              "Spot the chopper hauling a bucket low overhead and swim back to the rocks: \"Not volunteering as today's aerial ballast.\"",
-              "Figure it is quieter and cooler underwater—bite your regulator and descend five meters"
+              "Swim back to shore rocks",
+              "Dive 5 meters underwater"
             ]
           },
           step2: {
@@ -1661,8 +1661,8 @@
             desc: "遠くの山林で大規模な山火事が発生し、湖面全体が灰黄色の煙に包まれている。スキューバダイビングの練習を始めようとしたところ、水面上からヘリコプターの重低音ローター振動が断続的に響いてきた。",
             caption: "山火事の湖面・水中まで低いプロペラ振動が伝わる",
             choices: [
-              "バケットを吊るして低空飛行するヘリを見てすぐ岩礁へ戻る。「今日の消火用おもりになる気はない」",
-              "水中のほうが静かで涼しいはずだと、レギュレーターを咥えて水深5メートルへ潜る"
+              "急いで岸の岩場へ泳ぎ戻る",
+              "水深5メートルの底へ潜る"
             ]
           },
           step2: {

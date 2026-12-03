@@ -779,14 +779,14 @@ const CASES = [
         ],
         choices: [
           {
-            label: "用口袋裡的打火機微弱火光瞄一眼油口",
+            label: "用打火機微光瞄一眼油口",
             meta: "耗時：2 秒｜花費：US$0（省下 US$8）",
             rationale: "OS：手電筒太貴了，火苗離油口遠一點照兩秒就收起來，汽油沒那麼容易點著吧。",
             actionAnim: "gs_lighter",
             endingId: "E01",
           },
           {
-            label: "用力甩動油槍把卡住的閥門震開",
+            label: "用力甩動油槍震開閥門",
             meta: "耗時：5 秒｜花費：US$0",
             rationale: "OS：以前水龍頭卡住也是拍兩下就好了，沒必要大費周章去喊值班店員。",
             actionAnim: "gs_shake_nozzle",
@@ -794,7 +794,7 @@ const CASES = [
             nextNode: "gs_2",
           },
           {
-            label: "放棄加滿，把只加到 1/3 的油槍掛回去直接開走",
+            label: "加到 1/3 就掛回油槍開走",
             meta: "目前油量：1/3 桶｜下個加油站：18 公里",
             rationale: "OS：算了，雖然夜深了，1/3 桶油應該撐得到下一站。",
             actionAnim: "gs_call_clerk",
@@ -1210,21 +1210,21 @@ const CASES = [
         ],
         choices: [
           {
-            label: "先拿鐵絲把排氣管隨便綁回底盤，拖到下個月再修",
+            label: "先拿鐵絲把排氣管綁起來",
             meta: "花費：US$0｜預計可撐：30 天",
             rationale: "OS：先撐著開一陣子，等下個月領薪水再直接去修車廠。",
             actionAnim: "cb_pay_shop",
             endingId: "E19",
           },
           {
-            label: "開車去五金賣場買一對最便宜的鋼製頂車架自己裝",
+            label: "開車去買一對鋼製頂車架",
             meta: "花費：US$65（省下 US$215）｜耗時：25 分鐘",
             rationale: "OS：買一組頂車架以後還能重複用，六十五美金比去修車廠划算太多了。",
             actionAnim: "cb_buy_stands",
             endingId: "E20",
           },
           {
-            label: "把牆角 4 塊厚壁空心磚墊在車架下，看起來一樣很穩",
+            label: "墊牆角 4 塊厚壁空心磚",
             meta: "花費：US$0（立刻省下 US$280）｜耗時：5 分鐘",
             rationale: "OS：蓋房子都在用的水泥磚那麼硬，四塊一起撐一台車一定夠穩，不用多跑賣場一趟。",
             actionAnim: "cb_use_bricks",

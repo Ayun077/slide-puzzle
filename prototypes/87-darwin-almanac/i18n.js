@@ -79,6 +79,7 @@
       freeExploreBtn: "自由抽牌與 78 張牌冊",
       examProgressLabel: "生存鑑定 {cur} / {total}",
       examNoUndoHint: "正式鑑定中・不可回溯",
+      examTimeoutToast: "猶豫過久，錯失反應時機！",
       examNextBtn: "進入下一案（{next} / {total}）→",
       examFinishBtn: "領取人類常識鑑定證書 →",
       examCertBadge: "CODEX DARWINIANUS · OFFICIAL ASSESSMENT",
@@ -159,6 +160,7 @@
       freeExploreBtn: "Free Draw & 78-Card Codex",
       examProgressLabel: "Survival Test {cur} / {total}",
       examNoUndoHint: "Official Test · No Undo",
+      examTimeoutToast: "Hesitated too long!",
       examNextBtn: "Next Case ({next} / {total}) →",
       examFinishBtn: "Claim Survival Certificate →",
       examCertBadge: "CODEX DARWINIANUS · OFFICIAL ASSESSMENT",
@@ -239,6 +241,7 @@
       freeExploreBtn: "フリー抽選・全78枚図鑑",
       examProgressLabel: "サバイバル鑑定 {cur} / {total}",
       examNoUndoHint: "本鑑定中・やり直し不可",
+      examTimeoutToast: "迷いすぎて手遅れに！",
       examNextBtn: "次の事件へ ({next} / {total}) →",
       examFinishBtn: "常識鑑定書を受け取る →",
       examCertBadge: "CODEX DARWINIANUS · OFFICIAL ASSESSMENT",
@@ -345,9 +348,9 @@
             title: "The Nozzle Seems Stuck",
             desc: "At 2 a.m. in a dimly lit self-serve gas station, you insert the nozzle into your tank. You squeeze for a while, hear no shut-off click, and can't see how full it is.",
             choices: [
-              "Flick your pocket lighter briefly to peek inside the filler neck",
-              "Shake the stuck nozzle vigorously to jar the valve loose",
-              "Stop fueling early at 1/3 tank, hang up the nozzle, and drive off"
+              "Peek with pocket lighter",
+              "Shake the stuck nozzle",
+              "Stop at 1/3 tank and leave"
             ]
           },
           gs_2: {
@@ -410,9 +413,9 @@
             title: "給油ノズルが引っかかった",
             desc: "午前2時の暗いセルフ給油所。ノズルを差し込んで握っても止まる音がせず、どれだけ入ったか全く見えない。",
             choices: [
-              "ポケットのライターを点けて給油口の中を覗き込む",
-              "詰まったバルブを開けるためノズルを強く振り回す",
-              "満タンを諦め、1/3入ったところでノズルを戻して出発する"
+              "ライターの火で中を覗く",
+              "ノズルを強く振って直す",
+              "1/3で諦めてそのまま出る"
             ]
           },
           gs_2: {
@@ -907,9 +910,9 @@
             title: "Raising the Car",
             desc: "Your 1,450 kg sedan sits in the driveway needing 35 cm of clearance to fix the exhaust. Four free concrete cinder blocks sit by the wall.",
             choices: [
-              "Tie the exhaust up temporarily with wire and take it to a shop later",
-              "Drive to the hardware store for a cheap pair of steel jack stands",
-              "Stack the 4 thick-walled cinder blocks under the frame—they look just as solid as stands"
+              "Tie the pipe with wire for now",
+              "Buy steel jack stands first",
+              "Prop it on 4 thick cinder blocks"
             ]
           },
           cb_2: {
@@ -964,9 +967,9 @@
             title: "車体を持ち上げる方法",
             desc: "1,450kgのセダンのマフラーを直すため35cm持ち上げたい。壁際にタダのコンクリートブロックが4個ある。",
             choices: [
-              "針金で仮止めして来月プロの修理工場へ持っていく",
-              "ホームセンターで安価なスチール製リジッドラックを買ってくる",
-              "壁際の厚手コンクリートブロック4個を車架の下に噛ませれば十分安定するはず"
+              "針金で仮止めして後回し",
+              "鋼製ジャッキスタンドを買う",
+              "厚手ブロック4個で支える"
             ]
           },
           cb_2: {

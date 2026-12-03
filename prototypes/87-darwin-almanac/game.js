@@ -5,8 +5,17 @@
 const STORAGE_KEY = "darwin_almanac_v1_unlocked";
 const PAGE_SIZE = 12; // 3×4 單頁不滾動牌冊
 const EXAM_TOTAL = 5;
+const EXAM_TIMER_SEC = 8;
 const EXAM_GRADES = ["F", "D", "C", "B", "A", "S"];
 const EXAM_RATES = [0.1, 15, 38, 64, 86, 99.8];
+const REVERSAL_CASE_IDS = [
+  "w01_gas_leak",
+  "downed_powerline",
+  "c04_train_chicken",
+  "c15_scuba_tree",
+  "p04_car_jack",
+  "w17_storm_golf",
+];
 const MYTH_CASE_IDS = [
   "cinder_block",
   "glass_window",
@@ -140,6 +149,9 @@ const dom = {
   examBarLabel: document.getElementById("examBarLabel"),
   examPips: document.getElementById("examPips"),
   examLockTag: document.getElementById("examLockTag"),
+  examTimerWrap: document.getElementById("examTimerWrap"),
+  examTimerFill: document.getElementById("examTimerFill"),
+  examTimerText: document.getElementById("examTimerText"),
   examSummaryView: document.getElementById("examSummaryView"),
   examCertBadge: document.getElementById("examCertBadge"),
   examSummaryTitle: document.getElementById("examSummaryTitle"),
@@ -455,8 +467,11 @@ function switchView(viewName) {
   dom.playView.classList.toggle("hidden", viewName !== "play");
   dom.endingView.classList.toggle("hidden", viewName !== "ending");
   if (dom.examSummaryView) dom.examSummaryView.classList.toggle("hidden", viewName !== "examSummary");
-  if (viewName !== "play" && typeof SceneStage !== "undefined") {
-    SceneStage.stop();
+  if (viewName !== "play") {
+    stopExamTimer();
+    if (typeof SceneStage !== "undefined") {
+      SceneStage.stop();
+    }
   }
   if (typeof SoundFX !== "undefined" && SoundFX.setBGMScene) {
     const bgmScene = viewName === "play" ? "play" : viewName === "ending" ? "ending" : "home";
@@ -760,18 +775,109 @@ function shuffleList(arr) {
   return copy;
 }
 
+let examTimerInterval = null;
+let examTimerLastTick = 0;
+
+function stopExamTimer() {
+  if (examTimerInterval) {
+    clearInterval(examTimerInterval);
+    examTimerInterval = null;
+  }
+  if (dom.examTimerWrap) dom.examTimerWrap.classList.add("hidden");
+}
+
+function triggerExamTimeout() {
+  stopExamTimer();
+  if (!state.exam || !state.exam.active || state.isAnimating) return;
+  const caseObj = getCaseById(state.currentCaseId);
+  const node = caseObj && caseObj.nodes ? caseObj.nodes[state.currentNodeId] : null;
+  if (!node || !node.choices || node.choices.length === 0) return;
+
+  const choices = node._shuffledChoices || node.choices;
+  // 逾時視為反應不及，自動觸發該節點非安全（逆位／後續）選項
+  const failChoice =
+    choices.find((ch) => {
+      const eid = ch.endingId || (ENDINGS[ch.next] ? ch.next : null);
+      return eid && ENDINGS[eid] && ENDINGS[eid].category !== "safe";
+    }) || choices[choices.length - 1];
+
+  const btns = dom.choiceList ? dom.choiceList.querySelectorAll(".choice-btn") : [];
+  const idx = choices.indexOf(failChoice);
+  const targetBtn = idx >= 0 && btns[idx] ? btns[idx] : btns[0];
+  if (dom.stageStatus) {
+    dom.stageStatus.textContent = typeof I18N !== "undefined" ? I18N.t("examTimeoutToast") : "猶豫過久，錯失反應時機！";
+    dom.stageStatus.classList.remove("hidden");
+  }
+  handleChoice(failChoice, targetBtn);
+}
+
+function startExamTimer() {
+  stopExamTimer();
+  if (!state.exam || !state.exam.active || !dom.examTimerWrap) return;
+  dom.examTimerWrap.classList.remove("hidden");
+  const startAt = Date.now();
+  const totalMs = EXAM_TIMER_SEC * 1000;
+  examTimerLastTick = EXAM_TIMER_SEC;
+
+  const updateBar = () => {
+    if (!state.exam || !state.exam.active || state.isAnimating || state.activeView !== "play") {
+      stopExamTimer();
+      return;
+    }
+    const elapsed = Date.now() - startAt;
+    const remMs = Math.max(0, totalMs - elapsed);
+    const pct = (remMs / totalMs) * 100;
+    const remSec = remMs / 1000;
+    const urgent = remSec <= 3.0;
+
+    if (dom.examTimerFill) {
+      dom.examTimerFill.style.width = `${pct.toFixed(1)}%`;
+      dom.examTimerFill.classList.toggle("is-urgent", urgent);
+    }
+    if (dom.examTimerText) {
+      dom.examTimerText.textContent = `${remSec.toFixed(1)}s`;
+      dom.examTimerText.classList.toggle("is-urgent", urgent);
+    }
+
+    const ceilSec = Math.ceil(remSec);
+    if (urgent && ceilSec > 0 && ceilSec < examTimerLastTick) {
+      examTimerLastTick = ceilSec;
+      if (typeof SoundFX !== "undefined" && SoundFX.playClick) SoundFX.playClick();
+    }
+
+    if (remMs <= 0) {
+      triggerExamTimeout();
+    }
+  };
+
+  updateBar();
+  examTimerInterval = setInterval(updateBar, 50);
+}
+
 function startExamRun() {
+  const revSet = new Set(REVERSAL_CASE_IDS);
   const mythSet = new Set(MYTH_CASE_IDS);
-  const mythPool = shuffleList(CASES.filter((c) => mythSet.has(c.id)));
-  const normalPool = shuffleList(CASES.filter((c) => !mythSet.has(c.id)));
-  const picked = shuffleList([
-    ...mythPool.slice(0, 3),
-    ...normalPool.slice(0, EXAM_TOTAL - Math.min(3, mythPool.length)),
-  ]).slice(0, EXAM_TOTAL);
+  const revPool = shuffleList(CASES.filter((c) => revSet.has(c.id)));
+  const mythPool = shuffleList(CASES.filter((c) => mythSet.has(c.id) && !revSet.has(c.id)));
+  const used = new Set();
+  const picked = [];
+
+  revPool.slice(0, 2).forEach((c) => {
+    picked.push(c);
+    used.add(c.id);
+  });
+  mythPool.slice(0, 2).forEach((c) => {
+    picked.push(c);
+    used.add(c.id);
+  });
+  const restPool = shuffleList(CASES.filter((c) => !used.has(c.id)));
+  while (picked.length < EXAM_TOTAL && restPool.length > 0) {
+    picked.push(restPool.shift());
+  }
 
   state.exam = {
     active: true,
-    queue: picked.map((c) => c.id),
+    queue: shuffleList(picked).map((c) => c.id),
     index: 0,
     results: [],
   };
@@ -936,6 +1042,8 @@ function renderPlayNode() {
 
   renderChoicesForNode(node, true);
   renderExamBar();
+  if (state.exam && state.exam.active) startExamTimer();
+  else stopExamTimer();
 
   const inExam = Boolean(state.exam && state.exam.active);
   dom.undoBtn.disabled = inExam || state.history.length === 0;
@@ -947,6 +1055,7 @@ function renderPlayNode() {
 
 function handleChoice(choice, clickedBtn) {
   if (state.isAnimating) return;
+  stopExamTimer();
 
   state.history.push({
     nodeId: state.currentNodeId,

@@ -381,8 +381,8 @@
             desc: "You're in a rush to fix an oil leak before heading out. Your friend leans against the door checking his watch: 'Tightening two bolts takes five minutes tops—just slide under and knock it out. Who's got time to borrow jack stands?'",
             caption: "Sloped driveway · Sedan held up by a single scissor jack",
             choices: [
-              "Shove your friend into the driver's seat to hold the brake while you run for two jack stands: 'I'm not lending my ribcage to a skinny screw rod'",
-              "Crouch down to check whether the jack saddle is squarely on the frame rail, getting ready to crawl under"
+              "Go borrow two jack stands",
+              "Check jack point, crawl in"
             ]
           },
           step2: {
@@ -441,8 +441,8 @@
             desc: "オイル漏れを急いで直して出かけたい。ドアに寄りかかって腕時計を見た友人が急かす。「ボルト2本締めるだけなら5分もかからないだろ、このまま潜ってサッと済ませようぜ。ジャッキスタンドなんか借りに行く暇ないって」",
             caption: "傾斜した車道・パンタグラフジャッキ1本だけで支えられた乗用車",
             choices: [
-              "友人を運転席に押し込んでブレーキを踏ませ、自分はリジッドラックを2脚借りに行く「この細いネジ棒に胸板を貸すつもりはない」",
-              "ジャッキの受け皿がフレームにしっかり当たっているかしゃがんで確認し、潜り込む準備をする"
+              "鋼製スタンドを2脚借りに行く",
+              "受け皿を確認し下に潜る"
             ]
           },
           step2: {
@@ -1113,8 +1113,8 @@
             desc: "Gas prices jump sharply tomorrow, so after topping off your car you want to hoard another twenty liters. Rummaging through the trunk turns up no jerrycan—only two flimsy white grocery bags from your last supermarket run. The station shop sells approved red cans right next door, though.",
             caption: "Self-serve station · Only thin supermarket plastic bags in hand",
             choices: [
-              "Carrying full plastic bags will slosh gas fumes all over the car—spend a few bucks at the counter for a proper can",
-              "Double-thick shopping bags knotted tight won't leak—it's only a 5-minute drive home to your jerrycan"
+              "Buy a proper red gas can",
+              "Double-bag in the trunk"
             ]
           },
           step2: {
@@ -1173,8 +1173,8 @@
             desc: "明晩からガソリンが大幅値上げされる。愛車を満タンにしたあと、さらに20リットル買いだめしたいが、トランクを探しても携行缶がなく、あるのは買い物帰りの薄い白いレジ袋だけ。売店に行けば正規の赤い携行缶が売っているが、小銭を払うのが惜しい。",
             caption: "セルフスタンド・手元にあるのはスーパーの薄いレジ袋だけ",
             choices: [
-              "レジ袋いっぱいに詰めたら車中がガソリン臭くなりそうなので、売店でちゃんと携行缶を買うことにする",
-              "厚手のレジ袋を二重にして固く結べば漏れない。家まで車で5分、着いたら携行缶に移せばいい"
+              "売店で赤い携行缶を買う",
+              "二重レジ袋でトランクへ"
             ]
           },
           step2: {
@@ -1357,8 +1357,8 @@
             desc: "The harbor overnight lot charges a couple hundred bucks, while this exposed low-tide beach is wide, flat, and packed hard enough that your tires don't slip at all—there are even a few other cars with camp lights on. Your friend laughs that saving the parking fee buys two extra six-packs.",
             caption: "Coastal beach · Smooth, wide, free low-tide sand flat",
             choices: [
-              "Don't want wet sand clogging up the undercarriage and axles—better pay the lot fee and park on paved asphalt",
-              "Low-tide sand is packed hard as asphalt and the water is hundreds of meters out—two hours is plenty safe"
+              "Pay and park on asphalt",
+              "Park on the hard low-tide sand"
             ]
           },
           step2: {
@@ -1417,8 +1417,8 @@
             desc: "港の夜間駐車場は千円近く取るのに、干潮後のこの砂浜は広くて硬く締まっており、タイヤも全く滑らない。周囲にはランタンを灯した車も数台見える。友人は「駐車代を浮かせた分でビールをもう2パック買えるな」と笑う。",
             caption: "海岸の砂浜・平坦で広く無料の干潮砂地",
             choices: [
-              "足回りや車軸に砂が詰まって洗車が大変そうなので、駐車料金を払って舗装された駐車場に停める",
-              "干潮の砂浜はアスファルト並みに硬く、波打ち際まで数百メートルある。2時間くらい平気だ"
+              "料金を払って舗装駐車場へ",
+              "硬い干潮の砂浜に停めて寝る"
             ]
           },
           step2: {
