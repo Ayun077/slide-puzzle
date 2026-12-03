@@ -42,8 +42,8 @@ const PAY = { g: -1, c: 1 };
 const ARCS = [
   { id: 'mimic', who: 'mimic', nodes: {
     start: { mood: 'sad', text: '「我今天被打開了 40 次。申請『被強行打開的精神損失』。」',
-      left: { label: '駁回', fx: DENY, after: '咪咪把自己鎖起來哭了一整晚。（終於沒人打得開了）', next: 'union' },
-      right: { label: '理賠', fx: { g: -2, c: 1 }, learn: 'K3', after: '咪咪感動得蓋子一開一闔。下一秒又被盜賊打開了。', next: 'friends' },
+      left: { label: '誰叫你長得像寶箱', fx: DENY, after: '咪咪氣到把自己反鎖，整晚終於沒人開得動。', next: 'union' },
+      right: { label: '賠錢買潤滑油', fx: { g: -2, c: 1 }, learn: 'K3', after: '蓋子一開一闔超順滑，三秒後又被盜賊開了。', next: 'friends' },
       clause: { key: 'K3', label: '照條款：精神損失不賠', fx: {}, after: '咪咪看了看合約，默默把蓋子闔上：「……好吧，白紙黑字。」', next: 'friends' } },
     union: { who: 'mimicUnion', mood: 'angry', text: '「咪咪的事我們聽說了。全體寶箱怪罷工：從今天起，我們改當普通的箱子。」',
       left: { label: '不讓步', fx: { c: -2, t: -1 }, after: '冒險者們歡呼：終於可以安心開寶箱了。（但開了也是空的）', next: 'empty' },
@@ -62,8 +62,8 @@ const ARCS = [
 
   { id: 'slime', who: 'slime', nodes: {
     start: { mood: 'sad', text: '「冒險者在我家門口排隊刷經驗值，草皮都被踩禿了。」',
-      left: { label: '駁回', fx: DENY, after: '史萊姆一家默默把草皮換成水泥。', next: 'split' },
-      right: { label: '理賠', fx: PAY, after: '新草皮上插了一塊牌子：「請排隊，勿踐踏」。', next: 'split' } },
+      left: { label: '自己灌水泥', fx: DENY, after: '牠們真的灌了水泥，現在勇者改在上面玩滑板。', next: 'split' },
+      right: { label: '賠錢重種草皮', fx: PAY, after: '草皮插上「勿踐踏」，勇者以為是任務踩更兇。', next: 'split' } },
     split: { mood: 'nervous', text: '「我被打到分裂成 8 隻了。請問每一隻都可以申請理賠嗎？」',
       left: { label: '一戶只賠一份', fx: DENY, after: '8 隻史萊姆排成一排瞪著你。很黏的那種瞪。', next: 'move' },
       right: { label: '每隻都賠', fx: { g: -3, c: 2 }, learn: 'K1', set: 'slimeEight', after: '消息傳開，魔物界掀起一陣「分裂熱」。', next: 'fever' },
@@ -78,8 +78,8 @@ const ARCS = [
 
   { id: 'boss', who: 'boss', nodes: {
     start: { mood: 'sad', text: '「我的房間這週又被打爛了，本月第 4 次。照片我都洗好了。」',
-      left: { label: '駁回', fx: DENY, after: '骷髏將軍把照片貼滿房間。下次勇者來會先看到。', next: 'weekly' },
-      right: { label: '理賠', fx: PAY, after: '骷髏將軍用理賠金買了新王座。週五會被打爛。', next: 'weekly' } },
+      left: { label: '常客沒有打折', fx: DENY, after: '將軍把現場照貼滿牆，勇者進門以為是戰績牆。', next: 'weekly' },
+      right: { label: '賠新王座', fx: PAY, after: '新王座超氣派，預計週五準時被打爛。', next: 'weekly' } },
     weekly: { noVerify: true, mood: 'smug', text: '「我想加保『每週被打爛險』。保費月付，用骨頭付。」',
       left: { label: '拒保', fx: DENY, after: '骷髏將軍喀啦喀啦地走了。', next: null },
       right: { label: '承保', fx: { g: 2, t: 1 }, after: '你收到一箱骨頭。會計問你這要怎麼入帳。有了保險，骷髏將軍挑釁勇者更大膽了。', next: 'seven' } },
@@ -95,8 +95,8 @@ const ARCS = [
 
   { id: 'dragon', who: 'dragon', nodes: {
     start: { mood: 'sad', text: '「勇者偷走我 3 枚金幣。我有 10 萬枚，但那 3 枚是我最喜歡的。」',
-      left: { label: '駁回', fx: DENY, after: '惡龍說牠會記住你。龍的記性很好。', next: 'threat' },
-      right: { label: '理賠', fx: PAY, after: '惡龍把金幣放回金山。你完全看不出差別。', next: 'sign' } },
+      left: { label: '十萬枚少三枚不賠', fx: DENY, after: '惡龍掏出小本本記下你名字。龍的記性很好。', next: 'threat' },
+      right: { label: '補你三枚新的', fx: PAY, after: '牠放回金山看了十分鐘：「嗯，順眼多了。」', next: 'sign' } },
     threat: { mood: 'angry', text: '「把那 3 枚金幣賠來。不然我燒掉你們公司。」',
       left: { label: '不賠', fx: { c: -2 }, after: '檔案室燒掉一半。好消息是，那一半裡有很多還沒結案的申請。可惜也燒掉了不少保戶資料，幾位魔物乾脆退保。', next: null },
       right: { label: '賠', fx: { g: -2 }, after: '惡龍滿意地離開，順便烤熟了門口的史萊姆。（已復活）', next: 'sign' } },
@@ -111,8 +111,8 @@ const ARCS = [
 
   { id: 'tavern', who: 'tavern', nodes: {
     start: { mood: 'angry', text: '「冒險者喝光 12 桶麥酒沒付錢，還說『這是隱藏寶箱裡的道具』。」',
-      left: { label: '駁回', fx: DENY, after: '酒館貼出新規定：「寶箱裡的道具，先付錢再拿」。', next: 'promo' },
-      right: { label: '理賠', fx: PAY, after: '哥布林們舉杯敬你。用的是冒險者沒喝完的那一桶。', next: 'promo' } },
+      left: { label: '酒桶別放角落', fx: DENY, after: '酒館貼公告：「這不是隱藏寶箱，請結帳。」', next: 'promo' },
+      right: { label: '賠你酒錢', fx: PAY, after: '哥布林舉杯敬你——喝的是勇者剩的那半桶。', next: 'promo' } },
     promo: { mood: 'sad', text: '「我們推出『勇者半價、喝到飽』，結果被吃垮了。可以理賠嗎？」',
       left: { label: '駁回', fx: DENY, after: '酒館改推「勇者原價、喝一杯」。冒險者全跑光了。', next: 'intel' },
       right: { label: '理賠', fx: { g: -2, c: 1 }, learn: 'K2', after: '酒館用理賠金辦了「勇者半價第二彈」。', next: 'intel' },
@@ -124,8 +124,8 @@ const ARCS = [
 
   { id: 'vampire', who: 'vampire', nodes: {
     start: { mood: 'angry', text: '「勇者一進門就把窗簾全拉開。我現在全身都是燒傷。」',
-      left: { label: '駁回', fx: DENY, after: '伯爵在黑暗中發出不滿的嘶嘶聲。', next: 'garlic' },
-      right: { label: '理賠', fx: PAY, after: '伯爵買了新窗簾，雙層遮光，還附防勇者鎖。', next: 'garlic' } },
+      left: { label: '建議改買防曬', fx: DENY, after: '伯爵躲在衣櫃裡嘶嘶叫，順手把保單撕了。', next: 'garlic' },
+      right: { label: '賠雙層遮光簾', fx: PAY, after: '窗簾超遮光，伯爵拉上後自己也看不到路撞牆。', next: 'garlic' } },
     garlic: { mood: 'nervous', text: '「勇者在我城堡的護城河裡倒了 300 斤大蒜。現在整座城堡都是蒜味。」',
       left: { label: '駁回', fx: DENY, after: '伯爵搬去住在棺材裡，連吃飯都不出來。', next: 'shame' },
       right: { label: '理賠', fx: PAY, after: '伯爵請了清潔隊。清潔隊做了 300 斤蒜香麵包。', next: 'shame' } },
@@ -137,8 +137,8 @@ const ARCS = [
 
   { id: 'treant', who: 'treant', nodes: {
     start: { mood: 'sad', text: '「有個勇者在我身上刻了『阿爾文到此一遊』。現在全大陸的勇者都跑來刻字，我身上已經沒有空位了。」',
-      left: { label: '駁回', fx: DENY, after: '老橡嘆了一口氣。風吹過的時候，身上的字沙沙作響。', next: 'wall' },
-      right: { label: '理賠（磨平費）', fx: PAY, after: '工匠花了三天把老橡磨平，磨下來的木屑寫滿了人名。', next: 'regrow' } },
+      left: { label: '算自然紋路', fx: DENY, after: '風一吹，整棵樹都在沙沙唸勇者名單。', next: 'wall' },
+      right: { label: '賠錢刨平', fx: PAY, after: '刨完乾淨溜溜，隔天勇者誇這塊新牆真好寫。', next: 'regrow' } },
     wall: { noVerify: true, mood: 'smug', text: '「既然不賠，我決定開放留言，刻一句收 1 G。」',
       left: { label: '這樣不太好', fx: { c: -1 }, after: '老橡很失望，把枝頭的鳥窩都抖掉了。', next: null },
       right: { label: '好主意', fx: { g: 1, t: 1 }, after: '老橡變成新手村的打卡景點。來刻字的勇者，順便把附近的魔物也打了。', next: 'confess' } },
@@ -152,8 +152,8 @@ const ARCS = [
 
   { id: 'ghost', who: 'ghost', nodes: {
     start: { mood: 'sad', text: '「牧師把我住了三百年的房子淨化了。我現在無家可歸。」',
-      left: { label: '駁回', fx: DENY, after: '幽靈小姐飄走了，經過的地方都變得很冷。', next: 'haunt' },
-      right: { label: '理賠', fx: PAY, after: '幽靈小姐用理賠金找了新家。', next: 'newhome' } },
+      left: { label: '超渡不算災損', fx: DENY, after: '幽靈小姐默默飄走，窗口冷氣費直接省一半。', next: 'haunt' },
+      right: { label: '賠搬家費', fx: PAY, after: '她用理賠金租了凶宅，房東還幫她打八折。', next: 'newhome' } },
     haunt: { noVerify: true, mood: 'smug', text: '「既然你們不賠，我只好暫時住在你們公司了。」',
       left: { label: '請你離開', fx: { t: 1 }, after: '幽靈小姐搬去冒險者公會鬧鬼。公會以為是你們派的。', next: null },
       right: { label: '歡迎入住', fx: { g: -1, c: 1 }, after: '檔案櫃的抽屜開始自己開關。會計遞了辭呈，被幽靈小姐收進了抽屜。', next: null } },
@@ -164,8 +164,8 @@ const ARCS = [
 
   { id: 'trapper', who: 'trapper', nodes: {
     start: { mood: 'nervous', text: '「勇者發現：跳進我挖的陷阱洞，剛好會掉進寶物庫。現在他們把陷阱當電梯用。」',
-      left: { label: '駁回', fx: DENY, after: '陷阱工匠在洞口插了一塊牌子：「這不是電梯」。勇者們以為是密碼。', next: 'toll' },
-      right: { label: '理賠（填洞費）', fx: PAY, after: '洞填好了。工匠說，下一個陷阱一定會做得更好。', next: 'oops' } },
+      left: { label: '算設計疏失', fx: DENY, after: '工匠插牌「這不是電梯」，勇者以為是密碼猛跳。', next: 'toll' },
+      right: { label: '賠填洞費', fx: PAY, after: '洞填平了，勇者投訴「地城動線變差，差評」。', next: 'oops' } },
     toll: { noVerify: true, mood: 'smug', text: '「既然填不起來，我想在洞口收費：跳一次 3 G。」',
       left: { label: '不行', fx: { g: -1 }, after: '勇者們繼續免費搭電梯，有人還在洞口排隊。寶物庫被搬走了一些，帳要算在公司頭上。', next: null },
       right: { label: '收吧', fx: { g: 2, t: 2 }, after: '勇者們乖乖付錢跳洞，跳完順便把寶物庫搬空了。', next: null } },
@@ -188,8 +188,8 @@ const ARCS = [
 
   { id: 'guild', who: 'guild', nodes: {
     start: { mood: 'stern', text: '「貴公司的客戶『骷髏將軍』本週擊倒新手冒險者 37 次。請負擔新手們的復活費。」',
-      left: { label: '拒付', fx: { t: 2 }, after: '公會布告欄貼出：「魔物保險公司拒絕負責」。', next: 'deal' },
-      right: { label: '付錢', fx: { g: -1, t: -1 }, after: '公會寄來一張感謝狀。魔王把它撕了。', next: 'deal' } },
+      left: { label: '新手太菜不賠', fx: { t: 2 }, after: '公會貼公告：「魔物保險公司，拒賠菜鳥」。', next: 'deal' },
+      right: { label: '付清復活費', fx: { g: -1, t: -1 }, after: '公會寄來錦旗「魔王城優良企業」，魔王直接撕了。', next: 'deal' } },
     deal: { mood: 'smug', text: '「提議合作：勇者打地城前，我們先通知你們；你們分一成保費給公會。」',
       left: { label: '拒絕', fx: { t: 1 }, after: '公會代表聳聳肩：「那就照舊囉。」', next: null },
       right: { label: '合作', fx: { g: -1, c: -1, t: -2 }, after: '魔物們開始懷疑你是勇者那邊的人。', next: null } }
@@ -197,8 +197,8 @@ const ARCS = [
 
   { id: 'hero', who: 'hero', nodes: {
     start: { mood: 'angry', text: '「你們的寶箱怪咬了我。我要求魔物保險公司賠償。」',
-      left: { label: '我們不保勇者', fx: { t: 1 }, after: '勇者在公會抱怨了一整個下午。', next: 'insure' },
-      right: { label: '賠你，息事寧人', fx: { g: -1, c: -1, t: -1 }, learn: 'K5', after: '魔物們很不爽：「保險公司到底站哪邊？」', next: 'insure' },
+      left: { label: '我們只保魔物', fx: { t: 1 }, after: '勇者在公會留一星負評：「客服態度極差」。', next: 'insure' },
+      right: { label: '塞錢打發走', fx: { g: -1, c: -1, t: -1 }, learn: 'K5', after: '勇者滿意走了，魔物群組瞬間炸鍋：「叛徒！」', next: 'insure' },
       clause: { key: 'K5', label: '照條款：勇者不在承保範圍', fx: {}, after: '勇者：「什麼？還有這條？」默默把繃帶纏好。', next: 'insure' } },
     insure: { mood: 'sad', text: '「那……我可以投保嗎？我每天都在受傷。」',
       left: { label: '拒保', fx: { t: 1 }, after: '勇者失望地走了，出門時被門口的寶箱怪咬了一口。勇者記仇了。', next: null },
@@ -208,8 +208,8 @@ const ARCS = [
   // ---------- 擴充魔物故事線（10 條） ----------
   { id: 'mirror', who: 'mirror', nodes: {
     start: { mood: 'angry', text: '「勇者打怪前都在我面前整理髮型，把鏡面噴滿定型液。申請清潔費！」',
-      left: { label: '駁回', fx: DENY, after: '魔法鏡子故意把每個勇者都照胖十公斤。', next: 'beauty' },
-      right: { label: '理賠', fx: PAY, after: '鏡面擦得鋥亮，連對面的哥布林都開始在意穿搭了。', next: 'beauty' } },
+      left: { label: '當免費看戲', fx: DENY, after: '魔鏡氣到把勇者照胖十公斤，勇者當場崩潰。', next: 'beauty' },
+      right: { label: '賠清潔費', fx: PAY, after: '鏡面擦得鋥亮，連哥布林都開始在意穿搭。', next: 'beauty' } },
     beauty: { noVerify: true, mood: 'smug', text: '「我發現加上『美顏濾鏡』，魔物們都會排隊來照鏡子。公司要投資魔鏡美顏館嗎？」',
       left: { label: '我們是保險公司', fx: { c: -1 }, after: '魔法鏡子很失望，照出來的你瞬間老了十歲。', next: null },
       right: { label: '投資一筆', fx: { g: -1, c: 2 }, after: '魔鏡美顏館大爆滿，連骷髏將軍都排隊來修黑眼圈。', next: null } }
@@ -227,8 +227,8 @@ const ARCS = [
 
   { id: 'gargoyle', who: 'gargoyle', nodes: {
     start: { mood: 'angry', text: '「我在屋頂裝雕像裝太敬業，鴿子在我頭上築了三個巢！申請尊嚴受損的精神損失！」',
-      left: { label: '駁回', fx: DENY, after: '石像鬼氣得動了一下，嚇飛了五隻鴿子和一個勇者。', next: 'watch' },
-      right: { label: '理賠', fx: { g: -2, c: 1 }, learn: 'K3', after: '石像鬼用理賠金買了防鳥刺，戴在頭上像皇冠。', next: 'watch' },
+      left: { label: '當免費戴帽子', fx: DENY, after: '石像鬼氣到動了一下，嚇飛五隻鴿子和一個勇者。', next: 'watch' },
+      right: { label: '賠防鳥刺', fx: { g: -2, c: 1 }, learn: 'K3', after: '頭上裝滿防鳥刺，遠看意外像皇冠。', next: 'watch' },
       clause: { key: 'K3', label: '照條款：精神損失不賠', fx: {}, after: '石像鬼盯著合約石化了三分鐘，默默接受了。', next: 'watch' } },
     watch: { noVerify: true, mood: 'stern', text: '「既然整天蹲屋頂，我可以兼職幫公司盯梢，看到勇者就丟石頭通報。」',
       left: { label: '砸到自己人怎麼辦', fx: { c: -1 }, after: '石像鬼垂下石頭翅膀飛回屋頂。', next: null },
@@ -237,8 +237,8 @@ const ARCS = [
 
   { id: 'goblin', who: 'goblin', nodes: {
     start: { mood: 'nervous', text: '「我在自家地城迷路了，不小心走出大門逛進新手村。村民以為我是迷路小孩，塞給我三顆糖。」',
-      left: { label: '你沒受傷啊，駁回', fx: DENY, after: '迷路的哥布林轉身離開，結果走進了公司的儲藏室。', next: 'map' },
-      right: { label: '理賠（買指南針）', fx: PAY, after: '哥布林拿著指南針走出去，這次順利走進了魔王的衣櫃。', next: 'map' } },
+      left: { label: '分我一顆糖就過', fx: DENY, after: '牠捨不得分糖，轉頭又迷路進了公司儲藏室。', next: 'map' },
+      right: { label: '賠你指南針', fx: PAY, after: '拿了指南針再出發——這次順利走進魔王衣櫃。', next: 'map' } },
     map: { noVerify: true, mood: 'happy', text: '「其實我在新手村聽說勇者團長最怕黑！我們把地城火把全吹熄怎麼樣？」',
       left: { label: '魔物也會跌倒', fx: { c: -1 }, after: '哥布林只好自己提著燈籠繼續迷路。', next: null },
       right: { label: '全面節電熄燈', fx: { g: 1, t: -1, c: -1 }, after: '地城省下一筆燈油費，勇者嚇得不敢進門，但有隻魔物摸黑撞牆退保了。', next: null } }
@@ -246,8 +246,8 @@ const ARCS = [
 
   { id: 'box', who: 'box', nodes: {
     start: { mood: 'sad', text: '「我只是個裝藥草的普通木箱，勇者每次進門都要先砍我三刀確認我不是寶箱怪！」',
-      left: { label: '駁回', fx: DENY, after: '普通箱子默默用膠帶把自己黏起來。', next: 'upgrade' },
-      right: { label: '理賠（補木板）', fx: PAY, after: '普通箱子換上了橡木板，看起來更像高級寶箱了。', next: 'upgrade' } },
+      left: { label: '膠帶自己黏', fx: DENY, after: '木箱默默貼滿膠帶，看起來更可疑了。', next: 'upgrade' },
+      right: { label: '賠橡木板', fx: PAY, after: '換上高級橡木板後，勇者以為是隱藏寶箱砍更兇。', next: 'upgrade' } },
     upgrade: { noVerify: true, mood: 'angry', text: '「受夠了！既然每次都要被砍，我想申請補助裝一排假牙，正式轉職當寶箱怪！」',
       left: { label: '你還是當好箱子吧', fx: { c: -1 }, after: '普通箱子嘆了口氣，繼續安靜地挨刀。', next: null },
       right: { label: '核發轉職補助', fx: { g: -1, c: 2, t: 1 }, after: '地城多了一隻新手寶箱怪，咬人咬得特別起勁，冒險者也更警覺了。', next: null } }
@@ -257,31 +257,31 @@ const ARCS = [
 
 // ---------- 突襲理賠（勇者出動量越高越常出現）----------
 const RAIDS = [
-  { who: 'gargoyle', mood: 'sad', text: '「勇者爬到我頭上看風景，我的翅膀斷了。」', left: { label: '駁回', fx: DENY, after: '石像鬼一動也不動。牠在生氣。' }, right: { label: '理賠', fx: PAY, after: '石像鬼裝了新翅膀，還是飛不起來，因為牠是石頭。' } },
-  { who: 'box', mood: 'shock', text: '「我只是一個普通的箱子。勇者以為我是寶箱怪，先砍了再說。」', left: { label: '駁回', fx: DENY, after: '普通的箱子：「我連魔物都不是……」' }, right: { label: '理賠', fx: PAY, after: '普通的箱子在身上寫了「我是普通的」。勇者砍得更起勁了。' } },
-  { who: 'skeleton', mood: 'nervous', text: '「我的腿骨被勇者拿去開門了。他說這叫『骨頭鑰匙』。」', left: { label: '駁回', fx: DENY, after: '骷髏小兵單腳跳回崗位。' }, right: { label: '理賠', fx: PAY, after: '骷髏小兵換了一根新腿骨。是史萊姆一家捐的。（史萊姆沒有骨頭，所以不知道哪來的）' } },
-  { who: 'mirror', mood: 'sleepy', text: '「勇者對著我練習帥氣台詞，練了四個小時。申請精神損失。」', left: { label: '駁回', fx: DENY, after: '魔法鏡子把勇者的台詞錄了下來，打算當成證據。' }, right: { label: '理賠', fx: { g: -1, c: 1 }, learn: 'K3', after: '魔法鏡子用理賠金去做了心理諮商。' }, clause: { key: 'K3', label: '照條款：精神損失不賠', fx: {}, after: '魔法鏡子把合約照了一遍：「……白紙黑字，反過來也一樣。」' } },
-  { who: 'fireslime', mood: 'angry', text: '「冰系法師把我凍成冰塊，拿去冰麥酒了。」', left: { label: '駁回', fx: DENY, after: '火焰史萊姆在麥酒桶裡慢慢解凍，覺得很屈辱。' }, right: { label: '理賠', fx: PAY, after: '火焰史萊姆買了保溫外套。' } },
-  { who: 'goblin', mood: 'sad', text: '「我只是去上個廁所，回來整個地城就被清空了，我的房間也被翻過了。」', left: { label: '駁回', fx: DENY, after: '迷路的哥布林決定以後憋著。' }, right: { label: '理賠', fx: PAY, after: '迷路的哥布林買了新床。上廁所時會把床帶著走。' } },
-  { who: 'skeleton', mood: 'angry', text: '「我被勇者打倒以後，排了三小時的隊才輪到復活。這段時間的薪水誰來付？」', left: { label: '駁回', fx: DENY, after: '骷髏小兵回到崗位，馬上又被打倒，重新排隊。' }, right: { label: '理賠', fx: { g: -1, c: 1 }, learn: 'K4', after: '骷髏小兵用理賠金買了復活快速通關。' }, clause: { key: 'K4', label: '照條款：復活費自理', fx: {}, after: '骷髏小兵：「我又不是要復活費，是要排隊費……好吧，差不多。」' } },
-  { who: 'mimic', mood: 'shock', text: '「盜賊用撬鎖工具把我舌頭夾到了！現在咬人都會大德頭！」', left: { label: '駁回', fx: DENY, after: '寶箱怪委屈地嗚嗚叫，咬人變成「咬銀」。' }, right: { label: '理賠看牙醫', fx: PAY, after: '寶箱怪裝了亮晶晶的金牙，更有自信了。' } },
-  { who: 'slime', mood: 'nervous', text: '「勇者把我們當史萊姆球踢了半場足球！我們暈車想吐！」', left: { label: '駁回', fx: DENY, after: '史萊姆一家決定改練守門員。' }, right: { label: '理賠暈車藥', fx: PAY, after: '史萊姆吃了藥，從此變成有彈性的反彈球。' } },
-  { who: 'tavern', mood: 'angry', text: '「勇者在我店裡開慶功宴，跳上桌子把吊燈撞斷了！」', left: { label: '駁回', fx: DENY, after: '哥布林酒館把桌子釘死在地板上。' }, right: { label: '理賠換吊燈', fx: { g: -2, c: 1 }, learn: 'K2', after: '酒館換了一盞超重鐵吊燈，還辦了開幕派對。' }, clause: { key: 'K2', label: '照條款：自己招來的不賠', fx: {}, after: '老闆摸摸鼻子：「好吧，慶功宴折扣是我發的傳單。」' } },
-  { who: 'treant', mood: 'shock', text: '「勇者想生營火，順手折了我三根樹枝去烤棉花糖！」', left: { label: '駁回', fx: DENY, after: '樹人老橡氣得把落葉全抖進勇者的湯裡。' }, right: { label: '理賠營養液', fx: PAY, after: '老橡長出新樹枝，還順便結了幾顆超酸的果子。' } },
-  { who: 'boss', mood: 'angry', text: '「勇者打完我還把我的披風剪去當紀念品！這是赤裸裸的羞辱，申請精神損失！」', left: { label: '駁回', fx: DENY, after: '骷髏將軍拿桌布披在肩上繼續站崗。' }, right: { label: '理賠訂製新披風', fx: { g: -2, c: 1 }, learn: 'K3', after: '新披風印著「禁止剪取」四個大字。' }, clause: { key: 'K3', label: '照條款：精神損失不賠', fx: {}, after: '骷髏將軍咬牙切齒：「好，那我下次自己拿骨頭縫披風！」' } }
+  { who: 'gargoyle', mood: 'sad', text: '「勇者爬到我頭上看風景，我的翅膀斷了。」', left: { label: '當觀景台是榮幸', fx: DENY, after: '石像鬼一動也不動，但眼神已經把你送走了。' }, right: { label: '賠新翅膀', fx: PAY, after: '新翅膀超帥，可惜牠是石頭，還是飛不起來。' } },
+  { who: 'box', mood: 'shock', text: '「我只是一個普通的箱子。勇者以為我是寶箱怪，先砍了再說。」', left: { label: '長太像怪誰', fx: DENY, after: '普通箱子：「我連魔物都不是……」' }, right: { label: '賠張貼紙', fx: PAY, after: '箱身貼滿「我是普通箱」，勇者以為反串砍更兇。' } },
+  { who: 'skeleton', mood: 'nervous', text: '「我的腿骨被勇者拿去開門了。他說這叫『骨頭鑰匙』。」', left: { label: '單腳也算能站', fx: DENY, after: '骷髏小兵單腳跳回崗位，一路發出叩叩聲。' }, right: { label: '賠一根新腿', fx: PAY, after: '史萊姆捐了一根腿骨——沒人敢問哪來的。' } },
+  { who: 'mirror', mood: 'sleepy', text: '「勇者對著我練習帥氣台詞，練了四個小時。申請精神損失。」', left: { label: '當免費看戲', fx: DENY, after: '魔鏡默默按下錄音鍵，打算拿去公會社死他。' }, right: { label: '賠諮商費', fx: { g: -1, c: 1 }, learn: 'K3', after: '諮商師聽完台詞，也一起申請精神損失了。' }, clause: { key: 'K3', label: '照條款：精神損失不賠', fx: {}, after: '魔鏡照了照合約：「……白紙黑字，算你狠。」' } },
+  { who: 'fireslime', mood: 'angry', text: '「冰系法師把我凍成冰塊，拿去冰麥酒了。」', left: { label: '就當幫酒館打工', fx: DENY, after: '牠在酒桶裡邊融化邊冒泡，酒保說氣泡感很讚。' }, right: { label: '賠保溫外套', fx: PAY, after: '穿上羽絨衣後，酒館直接把牠當溫清酒壺。' } },
+  { who: 'goblin', mood: 'sad', text: '「我只是去上個廁所，回來整個地城就被清空了，我的房間也被翻過了。」', left: { label: '離席超過三分鐘', fx: DENY, after: '哥布林含淚決定：從今天起上班用尿布。' }, right: { label: '賠一張新床', fx: PAY, after: '牠買了折疊床，從此上廁所也扛著走。' } },
+  { who: 'skeleton', mood: 'angry', text: '「我被勇者打倒以後，排了三小時的隊才輪到復活。這段時間的薪水誰來付？」', left: { label: '死掉算無薪假', fx: DENY, after: '牠回到崗位三秒又躺平，回去繼續排隊。' }, right: { label: '賠快速通關', fx: { g: -1, c: 1 }, learn: 'K4', after: '買了復活 VIP 卡後，死得更有尊嚴了。' }, clause: { key: 'K4', label: '照條款：復活費自理', fx: {}, after: '骷髏小兵：「我討的是排隊費……好吧，差不多。」' } },
+  { who: 'mimic', mood: 'shock', text: '「盜賊用撬鎖工具把我舌頭夾到了！現在咬人都會大德頭！」', left: { label: '「咬銀」也算咬', fx: DENY, after: '牠含淚點頭：「謝謝，你真是個好銀。」' }, right: { label: '賠錢裝金牙', fx: PAY, after: '裝完金牙超亮，盜賊還沒撬就被閃瞎。' } },
+  { who: 'slime', mood: 'nervous', text: '「勇者把我們當史萊姆球踢了半場足球！我們暈車想吐！」', left: { label: '沒進球不算輸', fx: DENY, after: '史萊姆一家氣到改練守門員，專撲勇者臉。' }, right: { label: '賠暈車藥', fx: PAY, after: '吃完變超彈彈力球，現在會自己彈回來撞人。' } },
+  { who: 'tavern', mood: 'angry', text: '「勇者在我店裡開慶功宴，跳上桌子把吊燈撞斷了！」', left: { label: '誰叫你賣太便宜', fx: DENY, after: '老闆把所有桌椅焊死在地板上。' }, right: { label: '賠新吊燈', fx: { g: -2, c: 1 }, learn: 'K2', after: '換了超重鐵吊燈，還順便辦慶功宴回本。' }, clause: { key: 'K2', label: '照條款：自己招來的不賠', fx: {}, after: '老闆乾笑：「好吧，八折傳單確實是我發的。」' } },
+  { who: 'treant', mood: 'shock', text: '「勇者想生營火，順手折了我三根樹枝去烤棉花糖！」', left: { label: '當免費修剪', fx: DENY, after: '老橡氣到把陳年落葉全抖進勇者湯裡。' }, right: { label: '賠營養液', fx: PAY, after: '新長出來的樹枝超甜，勇者明天還想折。' } },
+  { who: 'boss', mood: 'angry', text: '「勇者打完我還把我的披風剪去當紀念品！這是赤裸裸的羞辱，申請精神損失！」', left: { label: '拿桌布先擋著', fx: DENY, after: '骷髏將軍真的披著格子桌布站崗，超有野餐感。' }, right: { label: '賠訂製披風', fx: { g: -2, c: 1 }, learn: 'K3', after: '新披風印滿「禁止剪取」，勇者改剪頭盔羽毛。' }, clause: { key: 'K3', label: '照條款：精神損失不賠', fx: {}, after: '將軍咬牙：「行，我下次自己拿骨頭縫披風！」' } }
 ];
 
 // ---------- 無保單硬凹（未出現在上方保戶名冊，卻來申請理賠） ----------
 const FRAUDS = [
-  { who: 'goblin', mood: 'smug', text: '「我被勇者搶走一雙草鞋！賠我一雙新的！……保單編號？我記在心裡。」', left: { label: '駁回', fx: DENY, after: '哥布林咕噥著走了。其實牠根本沒保。' }, right: { label: '理賠', fx: PAY, after: '哥布林拿了錢在門口大笑：「免費的錢真好賺！」' }, caught: '你指著保戶名冊：「上面沒有你。」哥布林乾笑兩聲，轉身開溜。' },
-  { who: 'mimic', mood: 'nervous', text: '「我是從隔壁地城搬來的寶箱怪，鎖頭生鏽了申請修繕費。」', left: { label: '駁回', fx: DENY, after: '牠把蓋子闔上，默默滑回隔壁地城。' }, right: { label: '理賠', fx: PAY, after: '隔壁地城的寶箱怪拿到錢，連夜回老家炫耀。' }, caught: '你查了名冊：「這是隔壁地城的，沒在我們這投保。」牠羞愧地裝成普通箱子。' },
-  { who: 'slime', mood: 'happy', text: '「聽說你們賠得很爽快？我只是路過，順便申請『被風吹散水份』理賠。」', left: { label: '駁回', fx: DENY, after: '路過的水史萊姆滑走了。' }, right: { label: '理賠', fx: PAY, after: '你替牠買了一瓶礦泉水，牠開心地喝掉了。' }, caught: '「保戶名冊沒有你喔。」水史萊姆瞬間攤成一灘，裝作自己是一灘水。' },
-  { who: 'gargoyle', mood: 'stern', text: '「我站在屋頂吹風五百年，風濕了。這算職業傷害吧？」', left: { label: '駁回', fx: DENY, after: '石像鬼飛回屋頂繼續吹風。' }, right: { label: '理賠', fx: PAY, after: '石像鬼拿了錢去買膏藥，貼在石頭上。' }, caught: '「屋頂雕像不算投保魔物。」石像鬼一秒定格，假裝自己只是裝飾品。' },
-  { who: 'fireslime', mood: 'angry', text: '「我剛剛不小心把自己點著了！快賠我滅火器！」', left: { label: '駁回', fx: DENY, after: '火焰史萊姆自己燒完就冷靜下來了。' }, right: { label: '理賠', fx: PAY, after: '你給了牠一筆錢，牠跑去買了更多木炭。' }, caught: '「你本來就是火，而且名冊裡沒你。」火焰史萊姆噗地熄掉一半，溜了。' },
-  { who: 'skeleton', mood: 'nervous', text: '「我的肋骨少了一根！……其實是借給朋友當湯匙，但你們應該會賠吧？」', left: { label: '駁回', fx: DENY, after: '骷髏小兵自己去廚房找回了肋骨。' }, right: { label: '理賠', fx: PAY, after: '牠拿理賠金買了一把真正的湯匙。' }, caught: '「名冊沒有你，而且那是你借人的。」骷髏小兵喀啦喀啦地散了一地又自己拼回去。' },
-  { who: 'box', mood: 'smug', text: '「我是新進寶箱怪！剛剛自己把蓋子夾壞了，請火速理賠！」', left: { label: '駁回', fx: DENY, after: '木箱默默滑回牆角，其實它根本沒張嘴。' }, right: { label: '理賠', fx: PAY, after: '一個沒買保險的普通木箱白賺了一筆木工費。' }, caught: '「你只是個沒保單的木箱吧！」木箱蓋子彈開，裡面只掉出一把雜草。' },
-  { who: 'mirror', mood: 'smug', text: '「我照到一個長得太醜的勇者，鏡面出現心理陰影！賠錢！」', left: { label: '駁回', fx: DENY, after: '鏡子哼了一聲，把自己轉向牆壁。' }, right: { label: '理賠', fx: PAY, after: '沒投保的鏡子拿了錢去鑲金邊。' }, caught: '「名冊上沒有這面鏡子。」鏡子一慌，不小心反射出自己昨天偷溜進來的畫面。' },
-  { who: 'treant', mood: 'happy', text: '「我是老橡樹的鄰居小樹苗！今天落葉太多，申請掉髮慰問金！」', left: { label: '駁回', fx: DENY, after: '小樹苗搖搖葉子走了。' }, right: { label: '理賠', fx: PAY, after: '你替路邊沒投保的野生樹買了肥料。' }, caught: '「路邊行道樹不在承保名冊裡！」小樹苗連忙把根拔起來跑回森林。' }
+  { who: 'goblin', mood: 'smug', text: '「我被勇者搶走一雙草鞋！賠我一雙新的！……保單編號？我記在心裡。」', left: { label: '草鞋不屬裝備險', fx: DENY, after: '哥布林咕噥著開溜——其實牠根本沒保。' }, right: { label: '賠雙新草鞋', fx: PAY, after: '牠拿錢在門口狂笑：「免費的錢真好賺！」' }, caught: '你指著保戶名冊：「上面沒有你。」哥布林乾笑兩聲，轉身開溜。' },
+  { who: 'mimic', mood: 'nervous', text: '「我是從隔壁地城搬來的寶箱怪，鎖頭生鏽了申請修繕費。」', left: { label: '生鏽算自然老化', fx: DENY, after: '牠把蓋子闔上，默默滑回隔壁地城。' }, right: { label: '賠罐除鏽油', fx: PAY, after: '隔壁地城的寶箱怪拿了錢，連夜回老家炫耀。' }, caught: '你查了名冊：「這是隔壁地城的，沒在我們這投保。」牠羞愧地裝成普通箱子。' },
+  { who: 'slime', mood: 'happy', text: '「聽說你們賠得很爽快？我只是路過，順便申請『被風吹散水份』理賠。」', left: { label: '口渴自己喝水', fx: DENY, after: '路過的水史萊姆默默滑走了。' }, right: { label: '賠瓶礦泉水', fx: PAY, after: '白送一瓶礦泉水，牠連罐子都一起吞了。' }, caught: '「保戶名冊沒有你喔。」水史萊姆瞬間攤成一灘，裝作自己是一灘水。' },
+  { who: 'gargoyle', mood: 'stern', text: '「我站在屋頂吹風五百年，風濕了。這算職業傷害吧？」', left: { label: '風濕請掛骨科', fx: DENY, after: '石像鬼飛回屋頂，繼續吹下一個五百年。' }, right: { label: '賠盒貼布', fx: PAY, after: '牠把酸痛貼布貼在石頭膝蓋上，還說很涼。' }, caught: '「屋頂雕像不算投保魔物。」石像鬼一秒定格，假裝自己只是裝飾品。' },
+  { who: 'fireslime', mood: 'angry', text: '「我剛剛不小心把自己點著了！快賠我滅火器！」', left: { label: '你本來就在燒吧', fx: DENY, after: '火焰史萊姆自己燒完就冷靜下來了。' }, right: { label: '賠支滅火器', fx: PAY, after: '拿了理賠金後，牠轉頭去買了更多木炭。' }, caught: '「你本來就是火，而且名冊裡沒你。」火焰史萊姆噗地熄掉一半，溜了。' },
+  { who: 'skeleton', mood: 'nervous', text: '「我的肋骨少了一根！……其實是借給朋友當湯匙，但你們應該會賠吧？」', left: { label: '去廚房找回來', fx: DENY, after: '骷髏小兵乖乖跑回廚房拿湯匙。' }, right: { label: '賠把真湯匙', fx: PAY, after: '牠拿理賠金買了不鏽鋼湯匙，順便炫耀不用保單。' }, caught: '「名冊沒有你，而且那是你借人的。」骷髏小兵喀啦喀啦地散了一地又自己拼回去。' },
+  { who: 'box', mood: 'smug', text: '「我是新進寶箱怪！剛剛自己把蓋子夾壞了，請火速理賠！」', left: { label: '先咬一口驗貨', fx: DENY, after: '木箱默默滑回牆角，其實它根本沒張嘴。' }, right: { label: '賠錢修蓋子', fx: PAY, after: '沒買保險的普通木箱白賺了一筆木工費。' }, caught: '「你只是個沒保單的木箱吧！」木箱蓋子彈開，裡面只掉出一把雜草。' },
+  { who: 'mirror', mood: 'smug', text: '「我照到一個長得太醜的勇者，鏡面出現心理陰影！賠錢！」', left: { label: '請你轉面壁', fx: DENY, after: '鏡子哼了一聲，自己轉過去面壁。' }, right: { label: '賠錢鑲金邊', fx: PAY, after: '沒投保的鏡子拿了錢去鑲金邊，更臭美了。' }, caught: '「名冊上沒有這面鏡子。」鏡子一慌，不小心反射出自己昨天偷溜進來的畫面。' },
+  { who: 'treant', mood: 'happy', text: '「我是老橡樹的鄰居小樹苗！今天落葉太多，申請掉髮慰問金！」', left: { label: '季節換毛不賠', fx: DENY, after: '小樹苗搖搖葉子，乖乖走回森林。' }, right: { label: '賠包生髮肥', fx: PAY, after: '你替路邊沒投保的野生行道樹買了高級肥料。' }, caught: '「路邊行道樹不在承保名冊裡！」小樹苗連忙把根拔起來跑回森林。' }
 ];
 
 // ---------- 魔王的每週指令 ----------
