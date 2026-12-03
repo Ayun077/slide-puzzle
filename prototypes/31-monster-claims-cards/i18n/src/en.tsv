@@ -1532,3 +1532,21 @@
 1531	Friday Check • 5d left
 1532	Relics 0
 1533	Fill the Defense Fund before Friday closing; if Heroes reach 10, they storm the castle.
+1534	Cash
+1535	At Friday closing, the Demon King collects {0}G (Short = fired; On time = +3G next-week float)
+1536	Week {0} Friday cash short ({1}/{2}G).
+1537	★ Week {0} Quota Paid ({1}G)! Walls reinforced — Demon King grants +3G float
+1538	"Every 2 clients pay 1G/day in premiums, and I'm collecting 8G on Friday! Don't run out of Cash, lose all Clients, or let Heroes reach the gate."
+1539	By Clause: {0} (Free slap • Cash +1G)
+1540	 • VIP +1G
+1541	[Inspector Lens] Fraud fined! Cash +3G • Hero −1 • Score +{0}{1} ({2} total)
+1542	Uninsured fraud caught! Fine seized: Cash +2G • Score +{0}{1} ({2} total)
+1543	[Siege Triage] Emergency split handled: Cash +1G
+1544	[In Black & White] Free clause slap: Cash +1G
+1545	[★ VIP Big Claim] Bonus Cash +2G!
+1546	 | ★ Friday Quota Ready ({0}/{1}G)!
+1547	 | Need {1}G more for Friday {0}G ({2}d left)
+1548	[{0} Closing]
+1549	Premium +{0}{1} | Cost −{2} | Cash {3}{4}
+1550	+1G/day per 2 Clients • 0 = Fired
+1551	Legal Stamp: {0} learned (Free +1G on loopholes)

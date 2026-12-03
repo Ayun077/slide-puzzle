@@ -364,7 +364,7 @@ function loadIds() {
 let pickedId = 'rookie';
 let pinnedProject = 'random';
 const ARCS_PER_RUN = { claim: 6, event: 6 };
-const METER_NAME = L({ g: '預算', c: '魔物', t: '勇者' });
+const METER_NAME = L({ g: '現金', c: '保戶', t: '勇者' });
 
 // ---------- 9 種辦公桌小物（遺物構築） ----------
 const RELIC_ICONS = {
@@ -402,12 +402,8 @@ const RELICS = L([
 ]);
 
 const METER_ICON = { g: 'i-gold', c: 'i-monster', t: 'i-hero' };
-function canSeeExact(k) {
-  if (hasRelic('ledger')) return true;
-  if (k === 'g') return hasRelic('abacus') || hasRelic('knife');
-  if (k === 'c') return hasRelic('skull') || hasRelic('piggy') || hasRelic('slimePot');
-  if (k === 't') return hasRelic('crowPerch') || hasRelic('incense') || hasRelic('lens');
-  return false;
+function canSeeExact() {
+  return true;
 }
 
 const NOT_CLIENT = new Set(['hero', 'guild', 'union', 'mayor', 'tour', 'heroMom', 'isekai', 'bard', 'merchant', 'king', 'mom', 'imp', 'accountant', 'intern', 'chef', 'reporter']);
@@ -433,8 +429,8 @@ const WEEK_NEWS = L([
 const RESERVE_GOAL = 24;
 function weekQuota(w = state ? state.week : 1) {
   if (w <= 1) return 8;
-  if (w === 2) return RESERVE_GOAL;
-  return RESERVE_GOAL + (w - 2) * 10;
+  if (w === 2) return 12;
+  return 12 + (w - 2) * 4;
 }
 const RANKS = L([
   { min: 0, title: '實習生', bonusTxt: '' },
@@ -477,9 +473,9 @@ const mod = k => (state.news && state.news.mod[k]) || 0;
 const hasRelic = id => state && state.relics.includes(id);
 
 function income() {
-  const base = state.m.c >= 7 ? 2 : state.m.c >= 3 ? 1 : 0;
+  const base = Math.floor(state.m.c / 2);
   const relicBonus = (hasRelic('slimePot') && state.m.c >= 8) ? 1 : 0;
-  return base + mod('incomeBonus') + relicBonus;
+  return Math.max(0, base + mod('incomeBonus') + relicBonus);
 }
 function upkeep() { return Math.max(0, (state.week >= 2 ? 2 : 1) + mod('upkeepExtra')); }
 function raidCount() {
@@ -960,7 +956,7 @@ function breakCombo() {
 
 // ---------- 主線進度條：防禦準備金 & 職等晉升 ----------
 function renderRank(promoted = false, delta = 0) {
-  const r = state.reserve || 0;
+  const r = state.m ? state.m.g : 0;
   const quota = weekQuota();
   const pct = Math.min(100, (r / quota) * 100);
   const rank = RANKS[state.rankIdx] || RANKS[0];
@@ -1294,7 +1290,7 @@ function startWeek() {
   const fc = forecastClauses();
   const fcHtml = (state.week > 1 && fc.length) ? `<p><b>${T('本週理賠風向：')}</b>${fc.join('、')}</p>` : '';
   $('weekBody').innerHTML = `<p>${n.lede}</p>${state.lastWeekNote}<p class="np-lead">${n.body}</p>${phaseHtml}${fcHtml}
-    <div class="np-box directive"><b>${T('本週五繳款檢定')}</b>　${T('週五打烊前湊齊防禦軍費 {0}G（未達標直接開除；達標獎金 +2G）', weekQuota())}</div>`;
+    <div class="np-box directive"><b>${T('本週五繳款檢定')}</b>　${T('週五打烊時魔王將實收 {0}G 軍費（現金不足直接開除；準時繳清加發下週週轉金 +3G）', weekQuota())}</div>`;
 
   setupWeekClauseOffer();
   renderClausePicker();
@@ -1571,15 +1567,15 @@ function judgeDirective() {
 
 function endWeek() {
   const quota = weekQuota();
-  if (state.reserve < quota) {
+  if (state.m.g < quota) {
     state.over = true;
     state.loseKind = 'fired_quota';
-    ending('fired_quota', T('第 {0} 週週五軍費不足（{1}/{2}G）。', state.week, state.reserve, quota));
+    ending('fired_quota', T('第 {0} 週週五現金不足（{1}/{2}G）。', state.week, state.m.g, quota));
     return;
   }
-  changeMeters({ g: 2 });
+  changeMeters({ g: -quota + 3 });
   SFX.goal();
-  let note = `<p class="good">${T('★ 第 {0} 週軍費檢定過關（{1}/{2}G）！城牆加固完成，獎金：預算 +2', state.week, state.reserve, quota)}</p>`;
+  let note = `<p class="good">${T('★ 第 {0} 週繳清軍費 {1}G！城牆加固完成，魔王核發下週週轉金 +3G', state.week, quota)}</p>`;
   if (hasRelic('slimeCrown') && state.m.c >= 7 && !checkLose()) {
     changeMeters({ g: 1 });
     note += `<p class="good">${T('【史萊姆王冠】保戶滿 7 位皇室分紅：預算 +1')}</p>`;
@@ -1606,7 +1602,7 @@ function cardOf(item) {
   if (item.kind === 'coldopen') {
     return {
       whoKey: 'king', noVerify: true, mood: 'stern',
-      text: T('「上一任理賠員連勇者的醫藥費都賠，剛剛被我調去一樓當寶箱怪了。這顆印章現在歸你——勇者兩週後到城門，別讓金庫見底。」'),
+      text: T('「保戶每 2 位每天繳 1G 保費，週五我要實收 8G 軍費！別讓現金歸零、保戶跑光，也別讓勇者衝進城門。」'),
       left: {
         label: T('我去當寶箱怪好了'), fx: {}, stamp: 'neutral',
         after: T('魔王冷笑一聲，把名牌釘死在你桌上：「一樓滿編了，給我乖乖坐好審單。」')
@@ -1765,14 +1761,8 @@ function showCard() {
   const hasClause = !!(card.clause && state.learned.has(card.clause.key));
   $('clauseBtn').classList.toggle('hidden', !hasClause);
   if (hasClause) {
-    const freeBySiege = state.siegeFreeClause;
-    const over = !freeBySiege && state.clauseLeft <= 0;
-    $('clauseBtn').classList.toggle('over', over);
-    $('clauseBtnTxt').textContent = freeBySiege
-      ? T('依條款：{0}（戒嚴首發免費・準備金+1）', card.clause.label)
-      : (over
-        ? T('依條款：{0}（超額：魔物−1・準備金+1）', card.clause.label)
-        : T('依條款：{0}（免費剩 {1}・準備金+1）', card.clause.label, state.clauseLeft));
+    $('clauseBtn').classList.remove('over');
+    $('clauseBtnTxt').textContent = T('依條款：{0}（免費打臉・現金 +1G）', card.clause.label);
   }
 
   $('leftBtn').disabled = false;
@@ -1916,20 +1906,18 @@ function choose(side, stampPt = null) {
     if (isFraud) {
       state.fraudsCaught += 1;
       state.fraudsThisWeek += 1;
-      state.clauseLeft += 1;
-      const bonus = hasRelic('lens') ? { g: 2, t: -1 } : { g: 1 };
-      let resGain = hasRelic('lens') ? 3 : 2;
-      if (item.vip) { bonus.g = (bonus.g || 0) + 1; resGain += 2; }
+      const bonus = hasRelic('lens') ? { g: 3, t: -1 } : { g: 2 };
+      if (item.vip) bonus.g += 1;
       opt = { fx: { ...bonus }, stamp: 'ok' };
       stampKind = stampCard({ stamp: 'ok' }, T('識破詐保！'), stampPt);
       SFX.stamp('fraud');
-      addReserve(resGain);
+      addReserve(bonus.g);
       const eagleBonus = stampPt && stampPt.eagleEye ? 150 : 0;
       const fraudPts = addScore((400 + eagleBonus) * (hasRelic('vipBell') ? 2 : 1), 2);
-      const extraTag = item.vip ? T('・VIP加碼+1G/+2準備金') : '';
+      const extraTag = item.vip ? T('・VIP加碼+1G') : '';
       after = card.caught + (hasRelic('lens')
-        ? `<span class="relic-trig">${T('【稽查放大鏡】抓包大豐收：預算 +2・勇者 −1・準備金 +3・免費藍章 +1・業績 +{0}{1}（累計 {2} 件）', fraudPts, extraTag, state.fraudsCaught)}</span>`
-        : `<span class="cl-note">${T('識破無保單！預算 +1・準備金 +2・免費藍章 +1・業績 +{0}{1}（累計 {2} 件）', fraudPts, extraTag, state.fraudsCaught)}</span>`);
+        ? `<span class="relic-trig">${T('【稽查放大鏡】抓包沒收罰金：現金 +3G・勇者 −1・業績 +{0}{1}（累計 {2} 件）', fraudPts, extraTag, state.fraudsCaught)}</span>`
+        : `<span class="cl-note">${T('識破無保單！沒收罰金：現金 +2G・業績 +{0}{1}（累計 {2} 件）', fraudPts, extraTag, state.fraudsCaught)}</span>`);
       if (hasRelic('lens')) relicRes.popId = 'lens';
     } else {
       breakCombo();
@@ -1948,9 +1936,7 @@ function choose(side, stampPt = null) {
     if (opt.viaClause) {
       state.clauseUsedThisWeek += 1;
       state.clauseUsedTotal += 1;
-      if (state.siegeFreeClause) state.siegeFreeClause = false;
-      else if (state.clauseLeft > 0) state.clauseLeft -= 1;
-      else opt.fx.c = (opt.fx.c || 0) - 1;
+      opt.fx.g = (opt.fx.g || 0) + 1;
     }
     relicRes = applyRelicModifiers(opt.fx, opt, false);
 
@@ -1985,13 +1971,14 @@ function choose(side, stampPt = null) {
     if (opt.fx.g) SFX.coin(opt.fx.g);
     let clauseBonusNote = '';
     if (item.kind === 'rush') {
+      changeMeters({ g: 1 });
       addReserve(1);
       addScore(200, 1);
-      clauseBonusNote = `<span class="learn">${T('【圍城搶辦】緊急分流完成：防禦準備金 +1')}</span>`;
+      clauseBonusNote = `<span class="learn">${T('【圍城搶辦】緊急分流完成：現金 +1G')}</span>`;
     } else if (opt.viaClause) {
       addReserve(1);
       addScore(250, hasRelic('goldStamp') ? 2 : 1);
-      clauseBonusNote = `<span class="learn">${T('【白紙黑字】法務績效：防禦準備金 +1')}</span>`;
+      clauseBonusNote = `<span class="learn">${T('【白紙黑字】免費打臉：現金 +1G')}</span>`;
     } else {
       if ((opt.fx.c || 0) <= -2) breakCombo();
       else addScore(100, (opt.fx.c || 0) >= 0 ? 1 : 0);
@@ -1999,9 +1986,10 @@ function choose(side, stampPt = null) {
     if (hasRelic('goldStamp')) addScore(120);
     if (item.kind === 'arc' && item.arc.pool === 'event' && hasRelic('memeBoard')) addScore(200);
     if (item.vip && item.kind !== 'fraud' && (side === 'right' || opt.viaClause)) {
+      changeMeters({ g: 2 });
       addReserve(2);
       addScore(350 * (hasRelic('vipBell') ? 2 : 1));
-      clauseBonusNote += `<span class="relic-trig">${T('【★ VIP 大單成案】額外入帳防禦準備金 +2！')}</span>`;
+      clauseBonusNote += `<span class="relic-trig">${T('【★ VIP 大單成案】額外入帳現金 +2G！')}</span>`;
     }
     if (opt.set) {
       const wasSet = !!state.flags[opt.set];
@@ -2087,10 +2075,10 @@ function choose(side, stampPt = null) {
     const marchNote = state.week >= 2 ? T('｜勇者逼近 +1') : '';
     const quota = weekQuota();
     const daysToFri = Math.max(0, 4 - state.day);
-    const quotaNote = state.reserve >= quota
-      ? T('｜★ 本週軍費已達標（{0}/{1}G）！', state.reserve, quota)
-      : T('｜距週五軍費 {0}G 還差 {1}G（剩 {2} 天）', quota, quota - state.reserve, daysToFri);
-    after += `<span class="night"><b>${T('【{0}打烊收租】', dayName)}</b>${T('保費 +{0}{1}（準備金 +{0}）｜成本 −{2}｜預算 {3}{4}', inc, slimeNote, cost, net >= 0 ? `+${net}` : `−${-net}`, marchNote)}${quotaNote}</span>`;
+    const quotaNote = state.m.g >= quota
+      ? T('｜★ 週五繳款已達標（{0}/{1}G）！', state.m.g, quota)
+      : T('｜距週五 {0}G 還差 {1}G（剩 {2} 天）', quota, quota - state.m.g, daysToFri);
+    after += `<span class="night"><b>${T('【{0}打烊】', dayName)}</b>${T('保費 +{0}{1}｜成本 −{2}｜現金 {3}{4}', inc, slimeNote, cost, net >= 0 ? `+${net}` : `−${-net}`, marchNote)}${quotaNote}</span>`;
     if (lostAtNight) after += `<span class="cont">${T('金庫見底了……準備收拾東西。')}</span>`;
   } else if (lost) {
     after += `<span class="cont">${T('糟糕，出大事了……')}</span>`;
@@ -2155,7 +2143,7 @@ function reviveRun(fromEndModal = false) {
     state.revived = true;
     state.over = false;
     state.loseKind = null;
-    if (wasQuota) state.reserve = Math.max(state.reserve, weekQuota());
+    if (wasQuota) state.m.g = Math.max(state.m.g, weekQuota());
     if (state.m.g <= 0) state.m.g = 4;
     if (state.m.c <= 0) state.m.c = 3;
     if (state.m.t >= 10) state.m.t = 6;
@@ -2306,18 +2294,18 @@ function spawnDelta(k, d) {
 
 function changeMeters(fx, src = null) {
   const changed = {};
-  let overflowG = 0;
   Object.entries(fx).forEach(([k, d]) => {
     if (!d) return;
-    if (k === 'g' && d > 0 && state.m.g + d > 10) overflowG += (state.m.g + d - 10);
-    state.m[k] = Math.max(0, Math.min(10, state.m[k] + d));
+    state.m[k] = k === 'g'
+      ? Math.max(0, state.m.g + d)
+      : Math.max(0, Math.min(10, state.m[k] + d));
     changed[k] = d;
     spawnDelta(k, d);
   });
+  if ((changed.g || 0) > 0) state.reserve += changed.g;
   syncClients(src, changed.c || 0);
   renderMeters(changed);
-  renderRank();
-  if (overflowG > 0) addReserve(Math.min(1, overflowG));
+  renderRank(false, changed.g || 0);
 }
 
 function syncClients(src, d) {
@@ -2357,7 +2345,8 @@ function renderClients() {
 function renderMeters(changed = {}) {
   ['g', 'c', 't'].forEach(k => {
     const v = state.m[k];
-    $(`m-${k}`).style.width = `${v * 10}%`;
+    const barPct = k === 'g' ? Math.min(100, (v / weekQuota()) * 100) : v * 10;
+    $(`m-${k}`).style.width = `${barPct}%`;
     $(`v-${k}`).textContent = v;
     const meter = $(`m-${k}`).closest('.meter');
     meter.classList.remove('flash-up', 'flash-down');
@@ -2372,7 +2361,7 @@ function renderMeters(changed = {}) {
   const inc = income();
   $('e-c').textContent = inc > 0 ? T('保費+{0}', inc) : T('無保費');
   $('e-c').className = `effect${inc >= 2 ? ' pos' : (inc === 0 ? ' neg' : '')}`;
-  $('e-c').title = T(state.m.c >= 7 ? '保費收 2・歸零被開除' : state.m.c >= 3 ? '7 位以上保費變 2・歸零被開除' : '3 位以下沒有保費・歸零被開除');
+  $('e-c').title = T('每 2 位保戶每天 +1G・歸零被開除');
   const rc = raidCount();
   const thr = hasRelic('incense') ? 6 : 4;
   $('e-t').textContent = rc ? T('突襲×{0}', rc) : T('{0}起突襲', thr);
@@ -2430,7 +2419,7 @@ function renderTop() {
   $('directiveText').textContent = state.directive ? T('魔王指令：{0}', state.directive.text) : '';
   $('newsMini').textContent = state.news ? T('本週新聞：{0}', state.news.body) : '';
   const cl = state.learned.size
-    ? T('法務藍章：本週免費 {0} 次（已學 {1} 條）', state.clauseLeft, state.learned.size)
+    ? T('法務藍章：已學 {0} 條（遇漏洞免費打臉 +1G）', state.learned.size)
     : T('法務藍章：尚未學會任何條款');
   $('activeClause').textContent = cl;
   $('leftToday').textContent = T('今天還有 {0} 件', state.queue.length);
@@ -2493,7 +2482,7 @@ function finale(side) {
     kind = specials.find(k => !got.has(k)) || specials[0];
   } else if (t <= 2) kind = 'peace';
   else if (side === 'left') kind = c >= 7 ? 'shield' : 'flee';
-  else kind = (g >= 6 || state.reserve >= RESERVE_GOAL) ? 'payout' : 'broke';
+  else kind = g >= weekQuota(2) ? 'payout' : 'broke';
   state.over = true;
   playTone(700, 0.28);
   ending(kind, T('撐完了兩週。'));
