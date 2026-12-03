@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+JP:wght@500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=42" />
+  <link rel="stylesheet" href="./style.css?v=43" />
 </head>
 <body>
   <!-- 介面小圖示：復古版畫墨線＋錯位套印向量圖 -->
@@ -244,16 +244,18 @@
           <div class="poster-art" id="posterArt"></div>
           <div class="poster-seal" id="posterSeal">准予到職</div>
         </div>
-        <p class="poster-hook">「兩週湊齊 24 防禦準備金，守住魔王城！」</p>
+        <p class="poster-hook">「週五湊齊軍費交給魔王，別讓公司倒掉！」</p>
         <ul class="poster-legend">
-          <li><svg><use href="#i-gold"/></svg><span>收租＆抓詐保衝業績</span></li>
-          <li><svg><use href="#i-monster"/></svg><span>養保戶天天入帳</span></li>
+          <li><svg><use href="#i-gold"/></svg><span>收租＆抓詐保賺現金</span></li>
+          <li><svg><use href="#i-monster"/></svg><span>每 2 位保戶每天 +1G</span></li>
           <li><svg><use href="#i-hero"/></svg><span>勇者滿 10 破門</span></li>
         </ul>
         <div id="introIds" class="clause-picker hidden"></div>
         <button id="resumeBtn" class="poster-btn resume hidden" type="button">繼續上班</button>
         <button id="introBtn" class="poster-btn" type="button">蓋章上工</button>
-        <button id="proBannerBtn" class="pro-banner hidden" type="button">★ 總務長豪華包：永久免廣告＋無盡模式</button>
+        <button id="dailyBtn" class="poster-btn daily" type="button">⚡ 今日特勤（5 天挑戰）</button>
+        <p class="daily-sub" id="dailySub"></p>
+        <button id="proBannerBtn" class="pro-banner hidden" type="button">★ 總務長豪華包：永久免廣告＋自由選案</button>
         <div class="np-foot poster-foot">
           <span class="muted" id="introGallery"></span>
           <select id="langSel" class="lang-sel" aria-label="Language"></select>
