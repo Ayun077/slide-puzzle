@@ -713,12 +713,8 @@ function renderChoicesForNode(node, reshuffle = true) {
     btn.type = "button";
     btn.className = "choice-btn";
     const mainTxt = choice.label || choice.text || "";
-    const metaTxt = choice.meta || choice.tag || "";
 
-    btn.innerHTML = `
-      <span class="choice-main">${mainTxt}</span>
-      ${metaTxt ? `<span class="choice-meta">${metaTxt}</span>` : ""}
-    `;
+    btn.innerHTML = `<span class="choice-main">${mainTxt}</span>`;
     btn.addEventListener("click", () => handleChoice(choice, btn));
     dom.choiceList.appendChild(btn);
   });

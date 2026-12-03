@@ -838,7 +838,7 @@ const WANDS_CASES = [
           { k: "開罐與洗碗耗時", v: "約 1.5 分鐘" },
         ],
         choices: [
-          { text: "直接拿公司熱水機沖兩杯超濃黑咖啡帶進會議室頂著", meta: "開會提神兼顧保住茶水間", next: "E80", actionHint: { type: "safe", caption: "洗淨瓷碗倒入湯汁加熱" } },
+          { text: "直接拿公司熱水機沖兩杯超濃黑咖啡帶進會議室頂著", meta: "換成馬克杯・順便等開會時間", next: "E80", actionHint: { type: "safe", caption: "洗淨瓷碗倒入湯汁加熱" } },
           { text: "先直接整罐放進微波爐裡設 90 秒試試看", meta: "想搶在開會前喝口熱湯", next: "w05_2", tag: "整罐放入", actionHint: { type: "prepare", caption: "將密封罐擺進微波爐關門" } },
         ],
       },
@@ -990,7 +990,7 @@ const WANDS_CASES = [
           { k: "友人催促", v: "3 人已往下一處空地移動" },
         ],
         choices: [
-          { text: "用長烤肉夾把啞彈投進大水溝，順便擺個「拆彈專家」Pose", meta: "兩百塊換一張帥照兼保住褲子", next: "E92", actionHint: { type: "safe", caption: "用鐵夾夾進水桶徹底泡爛" } },
+          { text: "用長烤肉夾把啞彈投進大水溝，順便擺個「拆彈專家」Pose", meta: "先丟進水桶降溫・留著明天處理", next: "E92", actionHint: { type: "safe", caption: "用鐵夾夾進水桶徹底泡爛" } },
           { text: "看起來熄掉了，先上前撿起來看能不能去下個點重試", meta: "兩百塊浪費太可惜了", next: "w11_2", tag: "撿起煙火", actionHint: { type: "prepare", caption: "彎腰撿起看似熄滅的煙火" } },
         ],
       },

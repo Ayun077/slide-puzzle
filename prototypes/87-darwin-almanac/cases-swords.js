@@ -513,7 +513,7 @@ const SWORDS_CASES = [
         choices: [
           {
             label: "反虧鄰居：「你那招太神了，今天主場讓給你，我去五金行幫你買冰飲順便租機器」",
-            hint: "先租機器保住十根手指",
+            hint: "花點小錢租專用機・省得手痠",
             next: "E158",
             actionHint: { type: "safe" }
           },

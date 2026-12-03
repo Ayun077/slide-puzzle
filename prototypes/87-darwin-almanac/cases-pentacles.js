@@ -621,7 +621,7 @@ const PENTACLES_CASES = [
         choices: [
           {
             label: "把朋友推進駕駛座踩煞車、自己跑去借兩座頂車架：「我不把胸口借給細螺桿」",
-            hint: "借兩座支架保住整個胸腔",
+            hint: "去隔壁借兩座支架・多等五分鐘",
             next: "E206",
             actionHint: { type: "safe" }
           },
@@ -694,7 +694,7 @@ const PENTACLES_CASES = [
         choices: [
           {
             label: "感覺手臂汗毛集體立正敬禮，立刻原梯撤退：「連汗毛都在叫我不要上去」",
-            hint: "汗毛救了我一條命",
+            hint: "上方怪聲太大・先退回車廂連接處",
             next: "E210",
             actionHint: { type: "safe" }
           },
@@ -1072,7 +1072,7 @@ const PENTACLES_CASES = [
         choices: [
           {
             label: "半夜被海水拍門驚醒，抓起錢包手機就棄車涉水上岸：「車子先借海龍王開一晚」",
-            hint: "棄車保命才是正確選擇",
+            hint: "先退上岸叫拖吊・人別陷在泥裡",
             next: "E231",
             actionHint: { type: "safe" }
           },
@@ -1161,7 +1161,7 @@ const PENTACLES_CASES = [
         choices: [
           {
             label: "刷掉泥土看見尾翼立刻舉雙手後退：「這罐金幣怎麼長得這麼像未爆砲彈！」",
-            hint: "保住農村與自己才是大寶藏",
+            hint: "先停手通報・這鐵疙瘩看起來不單純",
             next: "E236",
             actionHint: { type: "safe" }
           },
