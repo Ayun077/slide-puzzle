@@ -53,6 +53,17 @@
       replayBtn: "重玩本案",
       viewCodexBtn: "查看牌冊",
       redrawBtn: "重新抽牌",
+      reshuffleBtn: "洗牌",
+      enterDrawnCaseBtn: "進入歷史現場 →",
+      prophecyPlaceholder: "點選上方任一張牌，翻開年份、地點與命運預言",
+      backToDrawBtn: "← 返回抽牌",
+      almanacBookTitle: "78 張達爾文牌冊",
+      prevPageBtn: "‹ 上一頁",
+      nextPageBtn: "下一頁 ›",
+      pageIndicator: "第 {page} / {total} 頁",
+      playUndoBtn: "返回上一步",
+      playRestartBtn: "重玩本案",
+      playHomeBtn: "重新抽牌",
       historyBoxTitle: "真實歷史檔案",
       cat_safe: "安全結案",
       cat_winner: "正式得主",
@@ -93,9 +104,20 @@
       shareGenerating: "Generating Card...",
       shareSuccess: "Report card shared or downloaded!",
       undoBtn: "↶ Step Back & Try Another",
-      replayBtn: "Replay Case",
-      viewCodexBtn: "View Codex",
-      redrawBtn: "Draw New Card",
+      replayBtn: "Replay",
+      viewCodexBtn: "Codex",
+      redrawBtn: "New Card",
+      reshuffleBtn: "Shuffle",
+      enterDrawnCaseBtn: "Enter Scene →",
+      prophecyPlaceholder: "Tap any card above to reveal year, location, and omen",
+      backToDrawBtn: "← Draw",
+      almanacBookTitle: "78-Card Darwin Codex",
+      prevPageBtn: "‹ Prev",
+      nextPageBtn: "Next ›",
+      pageIndicator: "Page {page} / {total}",
+      playUndoBtn: "Step Back",
+      playRestartBtn: "Restart",
+      playHomeBtn: "Redraw",
       historyBoxTitle: "Historical Archive",
       cat_safe: "Safe Survival",
       cat_winner: "Darwin Winner",
@@ -136,9 +158,20 @@
       shareGenerating: "画像を作成中...",
       shareSuccess: "画像を共有・保存しました！",
       undoBtn: "↶ 1つ前に戻って別の選択を試す",
-      replayBtn: "この事件をやり直す",
-      viewCodexBtn: "図鑑を見る",
-      redrawBtn: "別のカードを引く",
+      replayBtn: "やり直す",
+      viewCodexBtn: "図鑑",
+      redrawBtn: "引き直す",
+      reshuffleBtn: "シャッフル",
+      enterDrawnCaseBtn: "現場へ進む →",
+      prophecyPlaceholder: "上のカードを1枚タップして年号・場所・予言をめくる",
+      backToDrawBtn: "← 戻る",
+      almanacBookTitle: "全78枚 ダーウィン牌冊",
+      prevPageBtn: "‹ 前へ",
+      nextPageBtn: "次へ ›",
+      pageIndicator: "{page} / {total} ページ",
+      playUndoBtn: "1つ戻る",
+      playRestartBtn: "やり直す",
+      playHomeBtn: "引き直す",
       historyBoxTitle: "実在する歴史アーカイブ",
       cat_safe: "無事生還",
       cat_winner: "正式受賞者",
@@ -159,6 +192,14 @@
     cups: { zh: "聖杯", en: "Cups", ja: "カップ" },
     swords: { zh: "寶劍", en: "Swords", ja: "ソード" },
     pentacles: { zh: "錢幣", en: "Pentacles", ja: "ペンタクル" }
+  };
+
+  const SUIT_SHORT_NAMES = {
+    major: { zh: "大牌", en: "Major", ja: "大牌" },
+    wands: { zh: "權杖", en: "Wands", ja: "杖" },
+    cups: { zh: "聖杯", en: "Cups", ja: "杯" },
+    swords: { zh: "寶劍", en: "Swords", ja: "剣" },
+    pentacles: { zh: "錢幣", en: "Coins", ja: "貨" }
   };
 
   const MAJOR_NAMES = {
@@ -1122,6 +1163,12 @@
     return entry[currentLang] || entry.zh;
   }
 
+  function getSuitShortName(suit) {
+    const entry = SUIT_SHORT_NAMES[suit];
+    if (!entry) return getSuitName(suit);
+    return entry[currentLang] || entry.zh;
+  }
+
   function getTarotName(cardOrCase) {
     if (!cardOrCase) return "";
     const zhName = (cardOrCase.tarot && cardOrCase.tarot.name) || cardOrCase.name || "";
@@ -1230,6 +1277,7 @@
     setLang,
     t,
     getSuitName,
+    getSuitShortName,
     getTarotName,
     localizeCase,
     localizeEnding,
