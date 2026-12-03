@@ -2504,15 +2504,16 @@ html[lang="ja"] .ctrl-btn {
 .exam-timer-wrap {
   display: flex;
   align-items: center;
-  gap: 8px;
   margin-bottom: 10px;
 }
 
 .exam-timer-track {
   flex: 1;
-  height: 6px;
+  height: 7px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(11, 13, 20, 0.72);
+  border: 1px solid rgba(214, 178, 94, 0.28);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
   overflow: hidden;
 }
 
@@ -2520,26 +2521,15 @@ html[lang="ja"] .ctrl-btn {
   height: 100%;
   width: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #d6b25e, #f3d78a);
+  background: linear-gradient(90deg, #c89d42, #f3d78a);
+  box-shadow: 0 0 8px rgba(231, 200, 115, 0.35);
   transition: width 0.06s linear;
 }
 
 .exam-timer-fill.is-urgent {
-  background: linear-gradient(90deg, #e05252, #ff7b7b);
+  background: linear-gradient(90deg, #d83b3b, #ff7b7b);
+  box-shadow: 0 0 10px rgba(224, 82, 82, 0.55);
   animation: timerPulse 0.45s ease-in-out infinite alternate;
-}
-
-.exam-timer-text {
-  font-family: var(--mono);
-  font-size: 11.5px;
-  font-weight: 800;
-  color: var(--accent);
-  min-width: 34px;
-  text-align: right;
-}
-
-.exam-timer-text.is-urgent {
-  color: var(--crimson);
 }
 
 @keyframes timerPulse {
