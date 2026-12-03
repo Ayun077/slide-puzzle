@@ -206,7 +206,8 @@ if (typeof document !== 'undefined') {
 
 const DAY_NAMES = L(['週一', '週二', '週三', '週四', '週五']);
 const WEEKS = 2;
-const START = { g: 6, c: 4, t: 4 };
+const START = { g: 5, c: 4, t: 4 };
+const DAILY_KEY_PREFIX = 'monsterDesk.daily.';
 const SAVE_KEY = 'monsterDesk.endings';
 const ID_KEY = 'monsterDesk.identities';
 const RUN_SAVE_KEY = 'monsterDesk.activeRun';
@@ -428,9 +429,29 @@ const WEEK_NEWS = L([
 // ---------- 主線進度：防禦準備金 & 職等晉升 ----------
 const RESERVE_GOAL = 24;
 function weekQuota(w = state ? state.week : 1) {
-  if (w <= 1) return 8;
-  if (w === 2) return 12;
-  return 12 + (w - 2) * 4;
+  if (state && state.dailyMod) return state.dailyMod.quota;
+  if (w <= 1) return 9;
+  return 12;
+}
+function todayKey() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+const DAILY_MODS = L([
+  { id: 'audit_hell', name: '詐保大掃蕩', quota: 12, desc: '每天必出詐保騙子，誤判直接掉 2 位保戶！', fx: { fraudEveryDay: true, misjudgeC: -2 } },
+  { id: 'siege_blitz', name: '圍城急診室', quota: 11, desc: '每天都有「雙案擠窗口」且每晚勇者 +1！', fx: { rushEveryDay: true, nightT: 1 } },
+  { id: 'penny_pinch', name: '鐵公雞查帳', quota: 12, desc: '開局現金僅 3G、營運費 2G/天，附贈 2 條法務條款！', fx: { startG: 3, upkeep: 2, freeClauses: 2 } },
+  { id: 'inflation', name: '魔界通膨週', quota: 13, desc: '所有花錢理賠多花 1G，抓詐保罰金加碼 +3G！', fx: { payExtra: 1, fraudCash: 3 } },
+  { id: 'hero_surge', name: '勇者狂潮', quota: 12, desc: '開局勇者 6（突襲爆表），但每日保費 +1G！', fx: { startT: 6, incomeBonus: 1 } },
+  { id: 'vip_chaos', name: '大戶修羅場', quota: 14, desc: '每天 1 件 VIP 大單（+2G），但拒保多掉 1 位、每晚勇者 +1！', fx: { vipEveryDay: true, denyExtra: 1, nightT: 1 } }
+]);
+function getTodayMod(key = todayKey()) {
+  let h = 0;
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+  return DAILY_MODS[h % DAILY_MODS.length];
 }
 const RANKS = L([
   { min: 0, title: '實習生', bonusTxt: '' },
@@ -475,9 +496,13 @@ const hasRelic = id => state && state.relics.includes(id);
 function income() {
   const base = Math.floor(state.m.c / 2);
   const relicBonus = (hasRelic('slimePot') && state.m.c >= 8) ? 1 : 0;
-  return Math.max(0, base + mod('incomeBonus') + relicBonus);
+  const dailyBonus = (state && state.dailyMod && state.dailyMod.fx.incomeBonus) || 0;
+  return Math.max(0, base + mod('incomeBonus') + relicBonus + dailyBonus);
 }
-function upkeep() { return Math.max(0, (state.week >= 2 ? 2 : 1) + mod('upkeepExtra')); }
+function upkeep() {
+  if (state && state.dailyMod && state.dailyMod.fx.upkeep != null) return state.dailyMod.fx.upkeep;
+  return Math.max(0, (state.week >= 2 ? 2 : 1) + mod('upkeepExtra'));
+}
 function raidCount() {
   if (mod('noRaids')) return 0;
   const shift = hasRelic('incense') ? -2 : 0;
@@ -808,6 +833,7 @@ function saveActiveRun(phase = 'card', extra = {}) {
       denyTotal: state.denyTotal || 0, denyStreak: state.denyStreak || 0,
       denyByWho: state.denyByWho || {}, grudgeWho: state.grudgeWho || null,
       isFirstRun: !!state.isFirstRun, revived: !!state.revived, endless: !!state.endless,
+      daily: !!state.daily, dailyKey: state.dailyKey || null,
       queue: state.queue.map(encodeQueueItem).filter(Boolean)
     };
     localStorage.setItem(RUN_SAVE_KEY, JSON.stringify(snap));
@@ -856,7 +882,9 @@ function resumeActiveRun() {
     lastDirectiveOk: !!raw.lastDirectiveOk, starterClause: raw.starterClause || null,
     denyTotal: raw.denyTotal || 0, denyStreak: raw.denyStreak || 0,
     denyByWho: raw.denyByWho || {}, grudgeWho: raw.grudgeWho || null,
-    isFirstRun: !!raw.isFirstRun, revived: !!raw.revived, endless: !!raw.endless
+    isFirstRun: !!raw.isFirstRun, revived: !!raw.revived, endless: !!raw.endless,
+    daily: !!raw.daily, dailyKey: raw.dailyKey || null,
+    dailyMod: raw.daily ? getTodayMod(raw.dailyKey || todayKey()) : null
   };
   ['introModal', 'endModal', 'weekModal', 'relicModal'].forEach(id => $(id).classList.add('hidden'));
   const boardEl = document.querySelector('.board');
@@ -964,7 +992,7 @@ function renderRank(promoted = false, delta = 0) {
   if ($('v-r')) $('v-r').textContent = r;
   if ($('v-rq')) $('v-rq').textContent = quota;
   if ($('quotaLabel')) {
-    $('quotaLabel').textContent = state.endless ? T('本週軍費') : (state.week === 1 ? T('週五軍費') : T('決戰軍費'));
+    $('quotaLabel').textContent = state.daily ? T('特勤軍費') : (state.endless ? T('本週軍費') : (state.week === 1 ? T('週五軍費') : T('決戰軍費')));
   }
   const badge = $('rankBadge');
   if (badge) {
@@ -1076,12 +1104,12 @@ function playClosingPayout(inc) {
   });
 }
 
-function initGame() {
+function initGame(seedOverride = null) {
   clearToasts();
   hideTapTip();
-  const seed = new URLSearchParams(location.search).get('seed') || String(Date.now());
+  const seed = seedOverride || new URLSearchParams(location.search).get('seed') || String(Date.now());
   const rng = makeRng(seed);
-  const isFirstRun = !store.get(ONBOARD_KEY) && loadEndings().size === 0;
+  const isFirstRun = !seedOverride && !store.get(ONBOARD_KEY) && loadEndings().size === 0;
   let runArcs = pickRunArcs(rng);
   if (isFirstRun) {
     ['mimic', 'dragon', 'hero'].forEach(reqId => {
@@ -1111,7 +1139,7 @@ function initGame() {
     rng, m: { ...START }, reserve: 0, rankIdx: 0, score: 0, combo: 0, flags: {}, learned: new Set(), claimedGoals: new Set(),
     relics: [], skullLeft: 0, abacusLeft: 0, piggyCount: 0, clauseLeft: 2,
     week: 1, day: 0, queue: [], over: false, waitingNext: false, canAdvanceAt: 0,
-    lastSide: 'right', isFirstRun, revived: false, endless: false, runArcs, goals, news: null, usedNews: [], usedRares: new Set(),
+    lastSide: 'right', isFirstRun, revived: false, endless: false, daily: false, dailyKey: null, dailyMod: null, runArcs, goals, news: null, usedNews: [], usedRares: new Set(),
     arcs: Object.fromEntries(runArcs.map(a => [a.id, { node: 'start', nextDay: 0, started: false, done: false, steps: 0, prev: null }])),
     raidBag: [], fraudBag: [], rushBag: [], fraudDays: [], fraudsCaught: 0, fraudsThisWeek: 0,
     denyTotal: 0, denyStreak: 0, denyByWho: {}, grudgeWho: null,
@@ -1470,7 +1498,8 @@ function startDay(isColdOpen = false) {
   const claims = ordered('claim');
   const events = ordered('event');
   const picks = [];
-  const wantRush = state.week >= WEEKS && state.day <= 3 && RUSHES.length > 0;
+  const dm = state.dailyMod && state.dailyMod.fx;
+  const wantRush = ((dm && dm.rushEveryDay) || (state.week >= WEEKS && state.day <= 3)) && RUSHES.length > 0;
   const arcLimit = wantRush ? 1 : 2;
   if (!picks.length && claims.length) picks.push(claims.shift());
   if (picks.length < arcLimit && events.length) picks.push(events.shift());
@@ -1484,9 +1513,11 @@ function startDay(isColdOpen = false) {
   }
 
   // 無保單硬凹：每週隨機 2～3 天混入 1 張（首局第 1 天先純粹體驗審單，第 2 天必出 1 張教學抓詐保）
-  const wantFraud = state.isFirstRun && state.week === 1
-    ? (state.day === 1)
-    : (state.fraudDays.includes(state.day) && !(state.week === WEEKS && state.day === 4));
+  const wantFraud = (dm && dm.fraudEveryDay)
+    ? true
+    : (state.isFirstRun && state.week === 1
+      ? (state.day === 1)
+      : (state.fraudDays.includes(state.day) && !(state.week === WEEKS && state.day === 4)));
   if (wantFraud) {
     if (!state.fraudBag.length) state.fraudBag = sortLeastSeen(FRAUDS, f => f.who + f.text.slice(0, 6), 'fraud', state.rng);
     let fIdx = state.fraudBag.findIndex(f => !state.clients.includes(f.who));
@@ -1526,26 +1557,29 @@ function startDay(isColdOpen = false) {
   }
   }
 
-  // 第 2 週與無盡加班模式：週二、週四指定 1 件 VIP 大單（妥善處理額外準備金 +2）
-  if ((state.week === 2 || state.endless) && (state.day === 1 || state.day === 3) && q.length) {
+  // 第 2 週、無盡模式或每日 VIP 特勤：指定 1 件 VIP 大單（妥善處理額外現金 +2G）
+  if (((dm && dm.vipEveryDay) || ((state.week === 2 || state.endless) && (state.day === 1 || state.day === 3))) && q.length) {
     const target = q.find(x => x.kind === 'arc' || x.kind === 'fraud') || q[0];
     if (target) target.vip = true;
   }
   // 第 3 週與無盡加班模式：每日首發法務藍章不扣免費額度
   state.siegeFreeClause = state.week >= WEEKS;
   const boardEl = document.querySelector('.board');
-  if (boardEl) boardEl.classList.toggle('siege-week', state.week >= WEEKS);
-  if (desk3d()) desk3d().setSiegeMode(state.week >= WEEKS);
-  if (state.news) setBroadcast(`【廣播】${state.news.head}（${state.news.body}）`);
+  if (boardEl) boardEl.classList.toggle('siege-week', state.week >= WEEKS || !!(dm && dm.rushEveryDay));
+  if (desk3d()) desk3d().setSiegeMode(state.week >= WEEKS || !!(dm && dm.rushEveryDay));
+  if (state.dailyMod) setBroadcast(`【今日特勤・${state.dailyMod.name}】${state.dailyMod.desc}`);
+  else if (state.news) setBroadcast(`【廣播】${state.news.head}（${state.news.body}）`);
 
-  if (!state.endless && state.week === WEEKS && state.day === 4) q.push({ kind: 'finale' });
+  if (!state.daily && !state.endless && state.week === WEEKS && state.day === 4) q.push({ kind: 'finale' });
   if (isColdOpen && !curatedFirstDay) q.unshift({ kind: 'coldopen' });
   state.queue = q;
-  const shutterTitle = state.endless
-    ? T('無盡模式・第 {0} 週{1}', state.week, DAY_NAMES[state.day])
-    : (state.week === WEEKS
-      ? T('第 2 週・{0}【戰前戒嚴】', DAY_NAMES[state.day])
-      : T('第 {0} 週・{1} 開工', state.week, DAY_NAMES[state.day]));
+  const shutterTitle = state.daily
+    ? T('⚡ 今日特勤・{0}【{1}】', DAY_NAMES[state.day], state.dailyMod.name)
+    : (state.endless
+      ? T('無盡模式・第 {0} 週{1}', state.week, DAY_NAMES[state.day])
+      : (state.week === WEEKS
+        ? T('第 2 週・{0}【戰前戒嚴】', DAY_NAMES[state.day])
+        : T('第 {0} 週・{1} 開工', state.week, DAY_NAMES[state.day])));
   openShutter(shutterTitle);
   renderTop();
   showCard();
@@ -1586,6 +1620,15 @@ function endWeek() {
     ending('fired_quota', T('第 {0} 週週五現金不足（{1}/{2}G）。', state.week, state.m.g, quota));
     return;
   }
+  if (state.daily) {
+    const surplus = state.m.g - quota;
+    const prev = Number(store.get(DAILY_KEY_PREFIX + state.dailyKey) || -1);
+    if (surplus > prev) store.set(DAILY_KEY_PREFIX + state.dailyKey, String(surplus));
+    state.over = true;
+    playTone(700, 0.28);
+    ending('daily_win', T('今日特勤（{0}・{1}）通關！繳清 {2}G 後結餘 {3}G。', state.dailyKey, state.dailyMod.name, quota, surplus));
+    return;
+  }
   changeMeters({ g: -quota + 3 });
   SFX.goal();
   let note = `<p class="good">${T('★ 第 {0} 週繳清軍費 {1}G！城牆加固完成，魔王核發下週週轉金 +3G', state.week, quota)}</p>`;
@@ -1615,7 +1658,7 @@ function cardOf(item) {
   if (item.kind === 'coldopen') {
     return {
       whoKey: 'king', noVerify: true, mood: 'stern',
-      text: T('「保戶每 2 位每天繳 1G 保費，週五我要實收 8G 軍費！別讓現金歸零、保戶跑光，也別讓勇者衝進城門。」'),
+      text: T('「保戶每 2 位每天繳 1G 保費，週五我要實收 9G 軍費！別讓現金歸零、保戶跑光，也別讓勇者衝進城門。」'),
       left: {
         label: T('我去當寶箱怪好了'), fx: {}, stamp: 'neutral',
         after: T('魔王冷笑一聲，把名牌釘死在你桌上：「一樓滿編了，給我乖乖坐好審單。」')
@@ -1654,8 +1697,11 @@ function ensureClientInRoster(whoKey) {
 function effective(card, side) {
   let opt = side === 'clause' ? { ...card.right, ...card.clause, learn: null, viaClause: true, next: card.clause.next !== undefined ? card.clause.next : card.right.next } : card[side];
   const fx = { ...(opt.fx || {}) };
-  if (fx.g < 0 && mod('payExtra')) fx.g -= mod('payExtra');
-  if (fx.c < 0 && mod('denyExtra')) fx.c -= mod('denyExtra');
+  const dm = state.dailyMod && state.dailyMod.fx;
+  const extraPay = mod('payExtra') + ((dm && dm.payExtra) || 0);
+  const extraDeny = mod('denyExtra') + ((dm && dm.denyExtra) || 0);
+  if (fx.g < 0 && extraPay) fx.g -= extraPay;
+  if (fx.c < 0 && extraDeny) fx.c -= extraDeny;
   return { ...opt, fx };
 }
 
@@ -1921,7 +1967,9 @@ function choose(side, stampPt = null) {
     if (isFraud) {
       state.fraudsCaught += 1;
       state.fraudsThisWeek += 1;
-      const bonus = hasRelic('lens') ? { g: 3, t: -1 } : { g: 2 };
+      const dm = state.dailyMod && state.dailyMod.fx;
+      const baseCash = (dm && dm.fraudCash) ? dm.fraudCash : 2;
+      const bonus = hasRelic('lens') ? { g: baseCash + 1, t: -1 } : { g: baseCash };
       if (item.vip) bonus.g += 1;
       opt = { fx: { ...bonus }, stamp: 'ok' };
       stampKind = stampCard({ stamp: 'ok' }, T('識破詐保！'), stampPt);
@@ -1937,7 +1985,8 @@ function choose(side, stampPt = null) {
       if (hasRelic('lens')) relicRes.popId = 'lens';
     } else {
       breakCombo();
-      opt = { fx: { c: -1 }, stamp: 'deny' };
+      const dm = state.dailyMod && state.dailyMod.fx;
+      opt = { fx: { c: (dm && dm.misjudgeC) || -1 }, stamp: 'deny' };
       stampKind = stampCard({ stamp: 'deny' }, T('誤判客訴'));
       SFX.stamp('deny');
       storyHtml = T('「我明明有保單！」對方氣得掏出保單拍在桌上，憤而退保。');
@@ -2077,8 +2126,10 @@ function choose(side, stampPt = null) {
   const lost = checkLose();
   if (!lost && state.queue.length === 0) {
     const inc = income(), cost = upkeep(), net = inc - cost;
+    const dm = state.dailyMod && state.dailyMod.fx;
+    const nightMarch = (state.week >= 2 ? 1 : 0) + ((dm && dm.nightT) || 0);
     if (net) changeMeters({ g: net });
-    if (state.week >= 2) changeMeters({ t: 1 });
+    if (nightMarch) changeMeters({ t: nightMarch });
     if (inc > 0) {
       addReserve(inc);
       playClosingPayout(inc);
@@ -2089,7 +2140,7 @@ function choose(side, stampPt = null) {
     const lostAtNight = checkLose();
     const dayName = DAY_NAMES[state.day];
     const slimeNote = (hasRelic('slimePot') && state.m.c >= 8) ? T('（含盆栽+1）') : '';
-    const marchNote = state.week >= 2 ? T('｜勇者逼近 +1') : '';
+    const marchNote = nightMarch ? T('｜勇者逼近 +{0}', nightMarch) : '';
     const quota = weekQuota();
     const daysToFri = Math.max(0, 4 - state.day);
     const quotaNote = state.m.g >= quota
@@ -2429,9 +2480,11 @@ function renderTop() {
   const qc = $('quotaCountdown');
   if (qc) {
     const daysLeft = Math.max(1, 5 - (state.day || 0));
-    qc.textContent = state.endless
-      ? T('查帳・剩 {0} 天', daysLeft)
-      : (state.week === 1 ? T('週五檢定・剩 {0} 天', daysLeft) : T('勇者攻城・剩 {0} 天', daysLeft));
+    qc.textContent = state.daily
+      ? T('特勤檢定・剩 {0} 天', daysLeft)
+      : (state.endless
+        ? T('查帳・剩 {0} 天', daysLeft)
+        : (state.week === 1 ? T('週五檢定・剩 {0} 天', daysLeft) : T('勇者攻城・剩 {0} 天', daysLeft)));
   }
   $('directiveText').textContent = state.directive ? T('魔王指令：{0}', state.directive.text) : '';
   $('newsMini').textContent = state.news ? T('本週新聞：{0}', state.news.body) : '';
@@ -2445,6 +2498,13 @@ function renderTop() {
 function renderCalendar() {
   const today = Math.min(state.day, 4);
   const el = $('calStrip');
+  if (state.daily) {
+    const label = T('今日特勤・{0}', DAY_NAMES[today]);
+    el.innerHTML = `<span class="cal-endless">${T('⚡ 特勤・{0}', DAY_NAMES[today])}</span>`;
+    el.title = label;
+    el.setAttribute('aria-label', label);
+    return;
+  }
   if (state.endless) {
     const label = T('無盡模式・第 {0} 週{1}', state.week, DAY_NAMES[today]);
     el.innerHTML = `<span class="cal-endless">${T('無盡 W{0}・{1}', state.week, DAY_NAMES[today])}</span>`;
@@ -2675,17 +2735,18 @@ function ending(kind, sub) {
   }
   const endBtn = $('endlessBtn');
   if (endBtn) {
-    const showEndless = !kind.startsWith('fired') && !state.endless;
-    endBtn.classList.toggle('hidden', !showEndless);
-    if ($('endlessDesc')) $('endlessDesc').classList.toggle('hidden', !showEndless);
-    if (showEndless) {
-      endBtn.textContent = PLATFORM.canEndless()
-        ? T('開啟無盡模式（第 3 週起）→')
-        : T('解鎖無盡模式（總務長豪華包）');
-      endBtn.onclick = () => {
-        if (PLATFORM.canEndless()) startEndlessOvertime();
-        else PLATFORM.buyPro(() => startEndlessOvertime());
-      };
+    const showDaily = !state.daily;
+    endBtn.classList.toggle('hidden', !showDaily);
+    if ($('endlessDesc')) {
+      $('endlessDesc').classList.toggle('hidden', !showDaily);
+      if (showDaily) {
+        const modToday = getTodayMod();
+        $('endlessDesc').textContent = T('今日特規「{0}」：{1}（目標 {2}G・5 天結算）', modToday.name, modToday.desc, modToday.quota);
+      }
+    }
+    if (showDaily) {
+      endBtn.textContent = T('⚡ 挑戰今日特勤（5 天每日特規）→');
+      endBtn.onclick = () => startDailyShift();
     }
   }
   $('endModal').classList.remove('no-anim');
@@ -2795,10 +2856,44 @@ function renderIntro() {
     rBtn.classList.toggle('hidden', !saved);
     if (saved) rBtn.textContent = T('繼續上班（第 {0} 週・{1}）', saved.week || 1, DAY_NAMES[Math.min(saved.day || 0, 4)]);
   }
+  const dSub = $('dailySub');
+  if (dSub) {
+    const dk = todayKey();
+    const modToday = getTodayMod(dk);
+    const cleared = store.get(DAILY_KEY_PREFIX + dk);
+    dSub.textContent = cleared !== null && cleared !== undefined
+      ? T('今日特規「{0}」（已通關・結餘 +{1}G）', modToday.name, cleared)
+      : T('今日特規「{0}」：{1}（目標 {2}G）', modToday.name, modToday.desc, modToday.quota);
+  }
   const bestSc = Number(store.get(BEST_SCORE_KEY) || 0);
-  const bestW = Number(store.get(BEST_WEEK_KEY) || 0);
-  const bestTxt = (bestSc > 0 ? T('｜最高 {0}分', bestSc.toLocaleString()) : '') + (bestW > 3 ? T('｜無盡W{0}', bestW) : '');
+  const bestTxt = bestSc > 0 ? T('｜最高 {0}分', bestSc.toLocaleString()) : '';
   $('introGallery').textContent = T('剪報簿：{0}/{1}{2}', loadEndings().size, Object.keys(ENDINGS).length, bestTxt);
+}
+
+function startDailyShift() {
+  clearActiveRun();
+  const dk = todayKey();
+  const dm = getTodayMod(dk);
+  initGame(`daily-${dk}`);
+  state.daily = true;
+  state.dailyKey = dk;
+  state.dailyMod = dm;
+  state.isFirstRun = false;
+  state.identity = 'rookie';
+  state.news = { id: 'daily', kicker: T('特勤'), head: dm.name, lede: dm.desc, body: dm.desc, mod: {}, pics: ['king:stern'], bg: 'castle', cap: '' };
+  if (dm.fx.startG != null) state.m.g = dm.fx.startG;
+  if (dm.fx.startT != null) state.m.t = dm.fx.startT;
+  const freeN = dm.fx.freeClauses || 1;
+  state.rng.shuffle(Object.keys(CLAUSES)).slice(0, freeN).forEach(k => state.learned.add(k));
+  state.weekStart = { ...state.m };
+  $('introModal').classList.add('hidden');
+  $('endModal').classList.add('hidden');
+  startMusic();
+  setMusic('tense');
+  PLATFORM.gameplayStart();
+  renderRelics();
+  startDay(false);
+  showToast(T('⚡ 今日特勤開始'), `「${dm.name}」`, T('{0}（週五目標 {1}G）', dm.desc, dm.quota));
 }
 
 // ---------- 輸入與卡片拖曳手感 ----------
@@ -3004,6 +3099,12 @@ $('introBtn').addEventListener('click', () => {
     startFirstWeekColdOpen();
   }, 300);
 });
+if ($('dailyBtn')) {
+  $('dailyBtn').addEventListener('click', () => {
+    SFX.stamp('ok');
+    startDailyShift();
+  });
+}
 
 // ---------- 設定 ----------
 function renderSettings() {
