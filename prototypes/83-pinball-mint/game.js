@@ -9,11 +9,15 @@
   const hubEquippedTheme = document.getElementById('hubEquippedTheme');
   const hubPlayerName = document.getElementById('hubPlayerName');
   const editNameBtn = document.getElementById('editNameBtn');
+  const hubKeepsakeBtn = document.getElementById('hubKeepsakeBtn');
   const openGuideBtn = document.getElementById('openGuideBtn');
   const bTabs = document.querySelectorAll('.b-tab');
   const hubContent = document.getElementById('hubContent');
 
   const musicMenuBtn = document.getElementById('musicMenuBtn');
+  const signVinylBtn = document.getElementById('signVinylBtn');
+  const signVinylCv = document.getElementById('signVinylCv');
+  const signVinylLabel = document.getElementById('signVinylLabel');
   const bgmBtn = document.getElementById('bgmBtn');
   const sfxBtn = document.getElementById('sfxBtn');
   const settingsBtn = document.getElementById('settingsBtn');
@@ -29,7 +33,24 @@
   const stageShortTitle = document.getElementById('stageShortTitle');
   const waveVal = document.getElementById('waveVal');
   const gimmickTag = document.getElementById('gimmickTag');
+  const mutatorTag = document.getElementById('mutatorTag');
+  const synergyTag = document.getElementById('synergyTag');
   const bossTag = document.getElementById('bossTag');
+  const regionArrivalStamp = document.getElementById('regionArrivalStamp');
+  const arrivalRegionBadge = document.getElementById('arrivalRegionBadge');
+  const arrivalRegionTitle = document.getElementById('arrivalRegionTitle');
+  const arrivalRegionSub = document.getElementById('arrivalRegionSub');
+  const endArtifactBox = document.getElementById('endArtifactBox');
+  const unlockModal = document.getElementById('unlockModal');
+  const unlockFxCanvas = document.getElementById('unlockFxCanvas');
+  const unlockSeal = document.getElementById('unlockSeal');
+  const unlockTitle = document.getElementById('unlockTitle');
+  const unlockSub = document.getElementById('unlockSub');
+  const unlockVistaImg = document.getElementById('unlockVistaImg');
+  const unlockVistaFxCv = document.getElementById('unlockVistaFxCv');
+  const unlockMetaBox = document.getElementById('unlockMetaBox');
+  const unlockGoBtn = document.getElementById('unlockGoBtn');
+  const unlockCloseBtn = document.getElementById('unlockCloseBtn');
   const cashDrums = document.getElementById('cashDrums');
   const billDrums = document.getElementById('billDrums');
   const relicStrip = document.getElementById('relicStrip');
@@ -69,6 +90,16 @@
   const coachBody = document.getElementById('coachBody');
   const coachSkipBtn = document.getElementById('coachSkipBtn');
   const coachNextBtn = document.getElementById('coachNextBtn');
+
+  const tourOverlay = document.getElementById('tourOverlay');
+  const tourSpotlight = document.getElementById('tourSpotlight');
+  const tourCard = document.getElementById('tourCard');
+  const tourStepTag = document.getElementById('tourStepTag');
+  const tourTitle = document.getElementById('tourTitle');
+  const tourBody = document.getElementById('tourBody');
+  const tourDots = document.getElementById('tourDots');
+  const tourSkipBtn = document.getElementById('tourSkipBtn');
+  const tourNextBtn = document.getElementById('tourNextBtn');
 
   const nameModal = document.getElementById('nameModal');
   const playerNameInput = document.getElementById('playerNameInput');
@@ -186,6 +217,7 @@
       upgradesV10Migrated: true,
       bestScores: {},
       discoveredRelics: [],
+      artifacts: [],
       claimedAch: [],
       endlessBestWave: 0,
       endlessBestCash: 0,
@@ -196,7 +228,7 @@
       dailyStats: { ballsLaunched: 0, cashEarned: 0, mergesOrSplits: 0, wavesCleared: 0 },
       claimedDailyQuests: [],
       stats: { maxCashRun: 0, star3Built: 0, maxRelicsRun: 0, maxJackpotsRun: 0 },
-      settings: { sfx: true, bgm: true, bgmVol: 80, sfxVol: 85, shake: true, lang: detectBrowserLang() }
+      settings: { sfx: true, bgm: true, bgmVol: 80, sfxVol: 85, shake: true, preferredSpeed: 1, homeView: 'parlor', lang: detectBrowserLang() }
     };
   }
 
@@ -317,6 +349,7 @@
             merged.upgradesV10Migrated = true;
           }
           if (!Array.isArray(merged.seenUnlockedChapters)) merged.seenUnlockedChapters = [0];
+          if (!Array.isArray(merged.artifacts)) merged.artifacts = [];
           if (merged.dailyStatsDate !== getTodayKey()) {
             merged.dailyStatsDate = getTodayKey();
             merged.dailyStats = { ballsLaunched: 0, cashEarned: 0, mergesOrSplits: 0, wavesCleared: 0 };
@@ -598,16 +631,52 @@
       jaDesc: '114 BPM 和風ジャズフュージョン。柔らかな箏と太鼓リズム。',
       enDesc: '114 BPM Japanese matsuri jazz-fusion with koto & taiko pocket.',
       riff: [[587.33,523.25,0,440,349.23,0,440,523.25],[587.33,0,440,392,349.23,329.63,293.66,0]],
-      prompt: 'Groovy 1970s Japanese Showa matsuri jazz-fusion instrumental, warm koto plucks and wooden marimba over a funky electric bassline, light taiko and rimshot arcade pocket drums, vintage organ pads, D minor pentatonic groove, 114 BPM, festive yet smooth and non-fatiguing, instrumental only, no vocals'
+      prompt: 'Warm Kyoto rainy night Japanese bossa-nova jazz instrumental, 102 BPM'
     },
     {
-      id: 'teito_boss', price: 200, bpm: 122, labelCol: '#3f444a', ringCol: '#f0d078',
+      id: 'teito_boss', price: 200, bpm: 114, labelCol: '#3f444a', ringCol: '#f0d078',
       name: '帝都大金庫 · 怪盜爵士', ja: '帝都大金庫・怪盗ジャズ', en: 'Teito Heist Spy-Jazz',
-      desc: '122 BPM 昭和怪盜諜報爵士，疾走低音與哈蒙德風琴急奏。',
-      jaDesc: '122 BPM 昭和怪盗スパイジャズ。疾走ベースとハモンドオルガン。',
-      enDesc: '122 BPM 70s Japanese heist spy-jazz with Hammond B3 & driving bass.',
+      desc: '114 BPM 深夜東京怪盜爵士，煙燻薩克斯風配電鋼琴律動。',
+      jaDesc: '114 BPM 深夜東京怪盗ジャズ。燻したサックスとエレピの鼓動。',
+      enDesc: '114 BPM late-night Tokyo heist spy-jazz with tenor sax & Rhodes.',
       riff: [[440,523.25,587.33,0,659.25,587.33,523.25,440],[392,440,523.25,0,440,392,329.63,0]],
-      prompt: 'Energetic yet smooth 1970s Japanese spy heist jazz-funk instrumental, Lupin-style driving electric bassline, groovy Hammond B3 organ riff, tight funk pocket drums with crisp hi-hats, warm muted horn hits, 122 BPM, thrilling high-stakes pachinko parlor groove without harsh highs, instrumental only, no vocals'
+      prompt: 'Sophisticated late-night 1970s Tokyo heist spy-jazz funk instrumental, 114 BPM'
+    },
+    {
+      id: 'shonan_aor', price: 150, bpm: 112, labelCol: '#0e7490', ringCol: '#fde047',
+      name: '湘南海岸 · 夕陽兜風', ja: '湘南海岸・夕陽AOR', en: 'Shonan Sunset Drive',
+      desc: '112 BPM 80 年代濱海 City-Pop，清澈吉他切音與絲滑合成器。',
+      jaDesc: '112 BPM 80年代シーサイドAOR。爽やかなギターとシンセ。',
+      enDesc: '112 BPM 80s Shonan seaside AOR with clean guitar & lush synths.',
+      riff: [[523.25,0,587.33,659.25,0,587.33,523.25,440],[392,440,523.25,0,440,392,0,0]],
+      prompt: '1980s Japanese Shonan seaside AOR city-pop instrumental, 112 BPM'
+    },
+    {
+      id: 'kamogawa_rain', price: 170, bpm: 102, labelCol: '#115e59', ringCol: '#e6d3ae',
+      name: '鴨川雨夜 · 暖燈波薩', ja: '鴨川雨夜・暖灯ボッサ', en: 'Kamogawa Rainy Bossa',
+      desc: '102 BPM 京都雨夜波薩爵士，溫潤尼龍吉他配古箏泛音。',
+      jaDesc: '102 BPM 京都雨夜の和風ボッサ。ガットギターと柔らかな箏。',
+      enDesc: '102 BPM Kyoto rainy-night bossa-jazz with nylon guitar & koto.',
+      riff: [[392,0,440,523.25,0,440,392,349.23],[329.63,0,349.23,392,0,349.23,0,0]],
+      prompt: 'Warm Kyoto rainy night Japanese bossa-nova jazz instrumental, 102 BPM'
+    },
+    {
+      id: 'shibuya_soul', price: 185, bpm: 108, labelCol: '#7c2d12', ringCol: '#fde68a',
+      name: '澀谷黃昏 · 都會靈魂', ja: '渋谷黄昏・アーバンソウル', en: 'Shibuya Dusk Soul',
+      desc: '108 BPM 80 年代都會靈魂樂，溫暖電鋼琴與圓潤貝斯律動。',
+      jaDesc: '108 BPM 80年代アーバンソウル。温かなエレピと丸みあるベース。',
+      enDesc: '108 BPM 80s Tokyo urban soul with warm Rhodes & smooth bass.',
+      riff: [[440,0,523.25,587.33,0,523.25,440,392],[349.23,392,440,0,392,349.23,0,0]],
+      prompt: '1980s Japanese city-pop mellow urban soul instrumental, 108 BPM'
+    },
+    {
+      id: 'hakone_lounge', price: 220, bpm: 104, labelCol: '#2c5347', ringCol: '#c4f1df',
+      name: '箱根湯煙 · 秘湯爵士', ja: '箱根湯煙・秘湯ジャズ', en: 'Hakone Midnight Onsen',
+      desc: '104 BPM 深夜溫泉爵士融合，尺八與鐵琴交織電鋼琴與深沉律動。',
+      jaDesc: '104 BPM 深夜秘湯ジャズフュージョン。尺八とヴィブラフォンの響き。',
+      enDesc: '104 BPM late-night Hakone onsen jazz-fusion with shakuhachi & vibraphone.',
+      riff: [[440,0,493.88,587.33,0,523.25,440,392],[329.63,392,440,0,392,329.63,0,0]],
+      prompt: 'Distinctive late-night Japanese hot-spring jazz-fusion instrumental, 104 BPM'
     }
   ];
 
@@ -620,13 +689,13 @@
   let bgmNextTime = 0;
   let bgmMasterNode = null;
 
-  const bgmDecks = [new Audio('./bgm_parlour_funk.mp3?v=2'), new Audio('./bgm_parlour_funk.mp3?v=2')];
+  const bgmDecks = [new Audio('./bgm_parlour_funk.mp3?v=7'), new Audio('./bgm_parlour_funk.mp3?v=7')];
   let bgmActiveIdx = 0;
   let bgmCrossfading = false;
   let bgmFadeStart = 0;
-  const BGM_XFADE_SEC = 3.6;
-  const BGM_TRIM_START = 0.05;
-  const BGM_TRIM_END = 4.2;
+  const BGM_XFADE_SEC = 4.2;
+  const BGM_TRIM_START = 0.02;
+  const BGM_TRIM_END = 5.0;
   bgmDecks.forEach(d => {
     d.preload = 'auto';
     d.loop = false;
@@ -645,9 +714,10 @@
   const isCapacitorNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   const ADMOB_REWARDED_ID = 'ca-app-pub-2436862438288197/3772574999';
   const urlParams = new URLSearchParams(location.search);
+  const isLocalDevHost = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname || '');
   let cgReady = false;
   let admobReady = false;
-  let cgAdsAvailable = !isCapacitorNative && urlParams.get('cgTest') === '1';
+  let cgAdsAvailable = !isCapacitorNative && isLocalDevHost && urlParams.get('cgTest') === '1';
   let cgMuted = urlParams.get('muteAudio') === 'true';
   let cgAdActive = false;
   let cgPlaying = false;
@@ -762,7 +832,7 @@
     }
 
     if (!cgReady || !window.CrazyGames || !window.CrazyGames.SDK || !window.CrazyGames.SDK.ad) {
-      if (urlParams.get('cgTest') === '1') {
+      if (isLocalDevHost && urlParams.get('cgTest') === '1') {
         if (onFinished) onFinished();
         if (onDoneOrErr) onDoneOrErr();
       } else if (onDoneOrErr) {
@@ -902,9 +972,20 @@
     deck.addEventListener('ended', () => {
       if (idx !== bgmActiveIdx) return;
       if ((save.settings.bgm || previewRecordId) && (bgmSourceMode === 'file' || bgmSourceMode === 'custom')) {
-        deck.currentTime = BGM_TRIM_START;
-        deck.volume = bgmTargetVol();
-        deck.play().catch(() => {});
+        if (bgmCrossfading) {
+          const nxt = bgmDecks[1 - bgmActiveIdx];
+          deck.pause();
+          deck.currentTime = 0;
+          deck.volume = 0;
+          bgmActiveIdx = 1 - bgmActiveIdx;
+          bgmCrossfading = false;
+          nxt.volume = bgmTargetVol();
+          if (nxt.paused) nxt.play().catch(() => {});
+        } else {
+          deck.currentTime = BGM_TRIM_START;
+          deck.volume = bgmTargetVol();
+          deck.play().catch(() => {});
+        }
       }
     });
     deck.addEventListener('error', () => {
@@ -927,7 +1008,14 @@
     if (bgmSourceMode !== 'file' && bgmSourceMode !== 'custom') return;
     const cur = bgmDecks[bgmActiveIdx];
     const nxt = bgmDecks[1 - bgmActiveIdx];
-    if (!cur || cur.paused || !Number.isFinite(cur.duration) || cur.duration <= 8) return;
+    if (!cur || !Number.isFinite(cur.duration) || cur.duration <= 8) return;
+    if (!bgmCrossfading && cur.ended) {
+      cur.currentTime = BGM_TRIM_START;
+      cur.volume = bgmTargetVol();
+      cur.play().catch(() => {});
+      return;
+    }
+    if (cur.paused) return;
 
     if (!bgmCrossfading && cur.currentTime >= cur.duration - BGM_TRIM_END) {
       bgmCrossfading = true;
@@ -962,6 +1050,7 @@
     const rec = activeRecord();
     bgmTriedShowaFallback = false;
     bgmCrossfading = false;
+    bgmActiveIdx = 0;
     bgmDecks.forEach(d => { d.pause(); d.currentTime = 0; });
     if (bgmCustomUrl) { URL.revokeObjectURL(bgmCustomUrl); bgmCustomUrl = null; }
     const customBlob = await loadCustomBgmFromDb(rec.id);
@@ -971,7 +1060,7 @@
       bgmDecks.forEach(d => { d.src = bgmCustomUrl; d.load(); });
     } else {
       bgmSourceMode = 'checking';
-      const url = `./bgm_${rec.id}.mp3?v=2`;
+      const url = `./bgm_${rec.id}.mp3?v=7`;
       bgmDecks.forEach(d => { d.src = url; d.load(); });
     }
     applyBgmDeckVolumes();
@@ -1278,11 +1367,24 @@
   window.addEventListener('pointerdown', unlockAudioOnGesture, { passive: true });
   window.addEventListener('keydown', unlockAudioOnGesture, { passive: true });
 
+  function updateSignboardVinyl() {
+    if (!signVinylBtn || !signVinylCv) return;
+    const rec = RECORDS.find(r => r.id === save.equippedRecord) || RECORDS[0];
+    if (rec) {
+      const vc = signVinylCv.getContext('2d');
+      vc.clearRect(0, 0, signVinylCv.width, signVinylCv.height);
+      drawVinylRecord(vc, rec, 28, 28, 26);
+      signVinylBtn.title = `${L(rec.name, rec.ja, rec.en)} — ${L('點擊更換昭和黑膠曲目', 'クリックで昭和レコードを変更', 'Click to change Showa Vinyl')}`;
+    }
+    signVinylBtn.classList.toggle('spinning', !!save.settings.bgm);
+  }
+
   function updateAudioButtons() {
     bgmBtn.textContent = `${L('樂','曲','BGM')}:${save.settings.bgm ? L('開','入','ON') : L('關','切','OFF')}`;
     bgmBtn.classList.toggle('on', !!save.settings.bgm);
     sfxBtn.textContent = `${L('音','音','SFX')}:${save.settings.sfx ? L('開','入','ON') : L('關','切','OFF')}`;
     sfxBtn.classList.toggle('on', !!save.settings.sfx);
+    updateSignboardVinyl();
   }
 
   function sfxScale() {
@@ -1413,6 +1515,56 @@
     } catch (_) {}
   }
 
+  function sfxShowaJackpot(intensity = 1) {
+    if (!save.settings.sfx) return;
+    try {
+      const ac = getAudio();
+      const now = ac.currentTime;
+      const notes = intensity >= 2
+        ? [1046.5, 1318.5, 1568.0, 2093.0, 2637.0, 3135.9, 4186.0]
+        : [1174.7, 1568.0, 1975.5, 2349.3, 3135.9];
+      notes.forEach((f, idx) => {
+        const o = ac.createOscillator();
+        const g = ac.createGain();
+        o.type = idx % 2 === 0 ? 'triangle' : 'sine';
+        const t0 = now + idx * 0.038;
+        o.frequency.setValueAtTime(f, t0);
+        g.gain.setValueAtTime(intensity >= 2 ? 0.065 : 0.048, t0);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.19);
+        o.connect(g); g.connect(ac.destination);
+        o.start(t0); o.stop(t0 + 0.19);
+      });
+    } catch (_) {}
+  }
+
+  function sfxRegionUnlock() {
+    if (!save.settings.sfx) return;
+    try {
+      const ac = getAudio();
+      const now = ac.currentTime;
+      const drum = ac.createOscillator();
+      const dg = ac.createGain();
+      drum.type = 'sine';
+      drum.frequency.setValueAtTime(140, now);
+      drum.frequency.exponentialRampToValueAtTime(48, now + 0.28);
+      dg.gain.setValueAtTime(0.18, now);
+      dg.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+      drum.connect(dg); dg.connect(ac.destination);
+      drum.start(now); drum.stop(now + 0.31);
+      [587.33, 659.25, 783.99, 880.0, 1174.66, 1318.51].forEach((f, idx) => {
+        const o = ac.createOscillator();
+        const g = ac.createGain();
+        o.type = idx >= 4 ? 'triangle' : 'sine';
+        const t0 = now + 0.08 + idx * 0.075;
+        o.frequency.setValueAtTime(f, t0);
+        g.gain.setValueAtTime(idx >= 4 ? 0.08 : 0.06, t0);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.28);
+        o.connect(g); g.connect(ac.destination);
+        o.start(t0); o.stop(t0 + 0.30);
+      });
+    } catch (_) {}
+  }
+
   // ---------- Catalogs: 10 Parts, 12 Relics, 10 Marbles, 6 Themes, 8 Upgrades ----------
   const PARTS = {
     gold:    { id: 'gold',    name: '小判砧',   nameJa: '小判の金床',   nameEn: 'Koban Anvil',   short: '+$18',   desc: '每次撞擊幣值 +$18（升星倍率提升）', descJa: '衝突ごとに玉価値 +$18（星数で倍率上昇）', descEn: '+$18 ball value per hit (scales with stars)' },
@@ -1432,7 +1584,7 @@
     { id: 'fuku_mallet',   name: '打出小槌',   nameJa: '打出の小槌',     nameEn: 'Lucky Mallet',   glyph: '槌', desc: '中央大當袋倍率額外 +2。', descJa: '中央の大当り袋の倍率が追加 +2。', descEn: 'Center jackpot slot gains +2 multiplier.' },
     { id: 'daruma_eye',    name: '開眼達摩',   nameJa: '開眼だるま',     nameEn: 'Daruma Eye',     glyph: '達', desc: '達摩甕與開運銅鑼所需撞擊次數各減 1 次。', descJa: '達磨の甕と開運ドラの必要衝突回数が各-1回。', descEn: 'Daruma Jar & Gong trigger in 1 fewer hit.' },
     { id: 'koban_pouch',   name: '千兩錢袋',   nameJa: '千両巾着',       nameEn: 'Koban Pouch',    glyph: '袋', desc: '每波過關結算時，依現有現金發放 +12% 利息。', descJa: '各波クリア精算時、所持現金の +12% 利息を付与。', descEn: 'Gain +12% cash interest at wave clear.' },
-    { id: 'kazaguruma',    name: '江戶風車軸', nameJa: '江戸風車の軸',   nameEn: 'Edo Pinwheel',   glyph: '風', desc: '透過六葉風車分裂時，雙珠幣值各 +$20。', descJa: '六枚風車で分裂時、両方の玉価値が各 +$20。', descEn: 'Pinwheel splits add +$20 value to both balls.' },
+    { id: 'kazaguruma',    name: '江戶風車軸', nameJa: '江戸風車の軸',   nameEn: 'Edo Pinwheel',   glyph: '風', desc: '透過六葉風車分裂時，雙珠幣值各 +$3。', descJa: '六枚風車で分裂時、両方の玉価値が各 +$3。', descEn: 'Pinwheel splits add +$3 value to both balls.' },
     { id: 'kitsune_mask',  name: '稻荷狐面',   nameJa: '稲荷の狐面',     nameEn: 'Kitsune Mask',   glyph: '狐', desc: '左右邊角袋基礎倍率至少 x4，且免疫邊袋封鎖。', descJa: '左右端の袋の基礎倍率が最低 x4、封鎖を無効化。', descEn: 'Edge pockets are at least x4 & immune to locks.' },
     { id: 'brass_polish',  name: '真鍮研磨膏', nameJa: '真鍮研磨剤',     nameEn: 'Brass Polish',   glyph: '磨', desc: '全場細銅釘每次撞擊額外 +$5 現金。', descJa: '盤面の全小銅釘が衝突ごとに追加 +$5 現金。', descEn: 'All fine brass pins grant +$5 cash per hit.' },
     { id: 'tulip_spring',  name: '常開鬱金香', nameJa: '常開チューリップ', nameEn: 'Ever-Open Tulip', glyph: '花', desc: '每波開局自動張開 2 層大當花瓣。', descJa: '各波の開始時に大当り花弁が2枚自動で開く。', descEn: 'Starts every wave with 2 tulip petals open.' },
@@ -1454,13 +1606,100 @@
     ['iron', 'sakura'],     // 8: 銀座 (破黑市風/花瓣霓虹)
     ['shogun', 'lucky7'],   // 9: 帝都 (御守大成/七福爆擊)
   ];
+  const REGION_SYNERGY_REASON = [
+    { shortZh: '火山餘震+2連擊+$15', shortJa: '噴火余震+2連鎖+$15', shortEn: 'Aftershock +2 Combo & +$15',
+      zh: '【風土共鳴】櫻島噴泉觸發「火山餘震」：該球額外 +2 連擊並再爆 +$15 賞金。', ja: '【風土共鳴】噴泉で火山余震が発動：+2連鎖＆追加賞金 +$15。', en: 'Resonance: Sakurajima Vents trigger an Aftershock (+2 combos & +$15).' },
+    { shortZh: '渦潮開瓣+重置分裂', shortJa: '渦潮開花＋分裂再発動', shortEn: 'Vortex Petal + Reset Split',
+      zh: '【風土共鳴】捲入鳴門大渦潮時額外張開 1 層大當花瓣，並重置本球分裂冷卻。', ja: '【風土共鳴】鳴門大渦潮で大当り花弁が1層開き、分裂が再使用可能に。', en: 'Resonance: Naruto Vortex opens +1 Tulip petal & resets ball Split.' },
+    { shortZh: '鳥居×1.65+直接開瓣', shortJa: '鳥居×1.65＋花弁開放', shortEn: 'Torii ×1.65 + Open Petal',
+      zh: '【風土共鳴】穿過嚴島鳥居倍率升為 ×1.65（原 ×1.35），並立即張開 1 層大當花瓣。', ja: '【風土共鳴】厳島鳥居の倍率が ×1.65 に上昇し、即座に花弁が1層開放。', en: 'Resonance: Torii Gate boosts value by ×1.65 (up from ×1.35) & opens +1 petal.' },
+    { shortZh: '舞扇+3連擊+金箔飛雪', shortJa: '舞扇+3連鎖＋金箔賞', shortEn: 'Fan +3 Combo + Gold Flakes',
+      zh: '【風土共鳴】擊中舞扇額外 +3 連擊，並依場上已改裝零件數噴發「金箔飛雪 +$8/件」。', ja: '【風土共鳴】舞扇ヒットで +3連鎖＆改造パーツ数×$8の金箔賞金。', en: 'Resonance: Fans grant +3 combos & +$8 cash per modded peg on board.' },
+    { shortZh: '湯煙浮力強化+球值+$8', shortJa: '湯煙浮力増＋玉価値+$8', shortEn: 'Stronger Steam & +$8 Val',
+      zh: '【風土共鳴】箱根湯煙浮力提升且每段額外淬鍊球值 +$8，讓彈珠在上層細釘盤旋更久。', ja: '【風土共鳴】湯煙の浮力が増し、通過毎に玉価値 +$8 育成。', en: 'Resonance: Stronger steam lift & +$8 ball value per steam tick.' },
+    { shortZh: '冰鏡95%分身+自帶返魂', shortJa: '氷鏡95%分裂＋返魂付', shortEn: '95% Mirror Clone + Rebirth',
+      zh: '【風土共鳴】蝦夷冰稜鏡分裂出的分身繼承 95% 幣值（原 65%），且自帶 1 次返魂重射！', ja: '【風土共鳴】氷稜鏡の分身が価値95%継承＆返魂再発射1回付き！', en: 'Resonance: Ice Prism clones keep 95% value & gain 1 Rebirth relaunch.' },
+    { shortZh: '太鼓廣域震波+零件充能', shortJa: '太鼓広域波＋充填+1', shortEn: 'Wide Drum +1 Part Charge',
+      zh: '【風土共鳴】祭太鼓震波半徑擴大並 +3 連擊，且為範圍內達摩甕/銅鑼直接 +1 充能。', ja: '【風土共鳴】祭太鼓の衝撃波が拡大・+3連鎖し、周囲の達磨/ドラを+1充填。', en: 'Resonance: Wider Taiko shockwave (+3 combos) & +1 charge to nearby Jar/Gong.' },
+    { shortZh: '雷門雙倍點燈(3擊爆燈)', shortJa: '雷門点灯2倍(3撃発動)', shortEn: '2x Gate Lamps (3 Hits)',
+      zh: '【風土共鳴】每次撞擊零件點亮 2 盞雷門提燈（原本 1 盞），只需 3 擊即引爆煙火！', ja: '【風土共鳴】パーツ衝突で雷門提灯が2灯ずつ点灯（3撃で花火爆発）！', en: 'Resonance: Modded hits light 2 Gate lamps at once (triggers every 3 hits).' },
+    { shortZh: '霓虹袋+x5+開瓣賞', shortJa: 'ネオン枠+x5＋開花', shortEn: 'Neon Slot +x5 + Petal',
+      zh: '【風土共鳴】落入銀座霓虹亮燈袋時倍率升為 +x5（原 +x3），並自動張開 1 層大當花瓣。', ja: '【風土共鳴】ネオン点灯枠への入賞が +x5（通常+x3）＆花弁+1層。', en: 'Resonance: Lit Neon slot awards +x5 (up from +x3) & opens +1 petal.' },
+    { shortZh: '造幣×1.45+2連擊震波', shortJa: '造幣×1.45＋2連鎖波', shortEn: 'Mint Gear ×1.45 + Wave',
+      zh: '【風土共鳴】造幣金齒輪鑄印倍率升為 ×1.45（原 ×1.25），並額外 +2 連擊釋放金波。', ja: '【風土共鳴】造幣歯車の乗算が ×1.45（通常×1.25）＆ +2連鎖。', en: 'Resonance: Mint Gears boost ball value by ×1.45 (up from ×1.25) & +2 combos.' }
+  ];
+  function isMarbleSynergy(ch, marbleId) {
+    return (REGION_MARBLE_RECO[ch] || []).includes(marbleId);
+  }
+
+  const RUN_MUTATORS = [
+    { id: 'hot_brass',     name: '滾燙銅釘',   nameJa: '灼熱銅釘',   nameEn: 'Hot Brass',     desc: '全場細銅釘 +$3、彈珠初值 +2',         descJa: '全小銅釘 +$3・玉初値 +2',           descEn: 'Fine pins +$3 cash & +2 base value' },
+    { id: 'lucky_wind',    name: '順風和紙',   nameJa: '順風和紙',   nameEn: 'Tailwind',      desc: '重力減弱 8%、開局張開 1 層花瓣',       descJa: '重力8%軽減・開幕花弁 +1層',         descEn: '-8% gravity & +1 starting Tulip petal' },
+    { id: 'heavy_tax',     name: '昭和景氣稅', nameJa: '昭和好景気', nameEn: 'Boom & Tax',    desc: '各波帳單 +12%，但所有落袋現金 ×1.30', descJa: '請求額 +12%、入賞獲得現金 ×1.30',   descEn: '+12% wave bills, but +30% pocket cash' },
+    { id: 'golden_fever',  name: '黃金幸運夜', nameJa: '黄金幸運夜', nameEn: 'Golden Night',  desc: '每波額外 +1 顆幸運釘，單顆賞金升至 $50', descJa: '各波幸運釘 +1個・賞金 $50 に強化', descEn: '+1 Lucky Peg/wave & $50 Lucky Peg bounty' },
+    { id: 'craftsman_day', name: '職人駐店日', nameJa: '職人出勤日', nameEn: 'Master Craft',  desc: '開局多 1 次拔釘並隨機贈 1 個改裝零件', descJa: '開幕釘抜き +1・ランダムパーツ +1',   descEn: '+1 starting pull & +1 random modded part' },
+    { id: 'tulip_bloom',   name: '滿開夜櫻潮', nameJa: '満開夜桜',   nameEn: 'Full Bloom',    desc: '開局即張開 2 層大當花瓣，中袋更容易爆發', descJa: '開幕から大当り花弁 2層開放',       descEn: 'Start with 2 Tulip petals open' },
+    { id: 'penny_pincher', name: '番付特惠券', nameJa: '番付割引券', nameEn: 'Thrifty Draft', desc: '過波補給重抽費用永遠半價',               descJa: '波間補給の引き直し費用が常に半額',   descEn: 'Wave draft reroll costs 50% less' },
+    { id: 'risk_jackpot',  name: '大當豪賭局', nameJa: '大当り勝負', nameEn: 'All-In Center', desc: '左右邊袋倍率 -1（最低 x1），中央大當倍率 +3', descJa: '両端枠倍率 -1（最低1）・中央大当り +3', descEn: 'Edge slots -1 (min 1), Center slot +3' }
+  ];
+
+  const ARTIFACT_SETS = [
+    {
+      id: 'folk',
+      name: '西國海風錄', nameJa: '西国海風録', nameEn: 'Western Seas',
+      bonusDesc: '彈珠初值永久 +3 · 地區機關現金 +20%',
+      bonusDescJa: '玉の初値 +3・地域からくり現金 +20%',
+      bonusDescEn: 'Permanent +3 ball value & +20% gimmick cash',
+      pieces: [
+        { id: 'art_sakurajima',  stageId: 1,  minScore: 3400,  name: '櫻島熔岩印', nameJa: '桜島溶岩印',   nameEn: 'Sakurajima Seal' },
+        { id: 'art_itsukushima', stageId: 6,  minScore: 6200,  name: '嚴島朱漆鈴', nameJa: '厳島朱塗鈴',   nameEn: 'Itsukushima Bell' }
+      ]
+    },
+    {
+      id: 'craft',
+      name: '職人匠心錄', nameJa: '職人匠心録', nameEn: 'Artisan Craft',
+      bonusDesc: '每局開局拔釘 +1 · 開局大當花瓣 +1 層',
+      bonusDescJa: '毎局開幕釘抜き +1・大当り花弁 +1層',
+      bonusDescEn: '+1 starting pull & +1 opening Tulip petal',
+      pieces: [
+        { id: 'art_naruto',      stageId: 4,  minScore: 5000,  name: '鳴門漩渦貝', nameJa: '鳴門渦潮貝',   nameEn: 'Naruto Spiral Shell' },
+        { id: 'art_gion',        stageId: 10, minScore: 9000,  name: '祇園金箔扇', nameJa: '祇園金箔扇',   nameEn: 'Gion Gold Fan' },
+        { id: 'art_hakone',      stageId: 14, minScore: 18500, name: '箱根寄木箱', nameJa: '箱根寄木小箱', nameEn: 'Hakone Parquet Box' }
+      ]
+    },
+    {
+      id: 'imperial',
+      name: '北國・帝都秘寶錄', nameJa: '北国・帝都秘宝録', nameEn: 'Northern & Imperial',
+      bonusDesc: '每波首次重抽補給免費 · 過關金錠獎勵 +15%',
+      bonusDescJa: '各波初回引き直し無料・クリア金塊 +15%',
+      bonusDescEn: '1st draft reroll/wave free & +15% stage ingots',
+      pieces: [
+        { id: 'art_ezochi',      stageId: 16, minScore: 14500, name: '蝦夷冰結晶', nameJa: '蝦夷氷晶',     nameEn: 'Ezo Ice Prism' },
+        { id: 'art_shitamachi',  stageId: 19, minScore: 17000, name: '下町懷中錶', nameJa: '下町懐中時計', nameEn: 'Shitamachi Pocket Watch' },
+        { id: 'art_asakusa',     stageId: 23, minScore: 31000, name: '淺草雷門燈', nameJa: '浅草雷門提灯', nameEn: 'Asakusa Lantern' },
+        { id: 'art_ginza',       stageId: 29, minScore: 45000, name: '銀座純金幣', nameJa: '銀座純金貨',   nameEn: 'Ginza Gold Sovereign' }
+      ]
+    }
+  ];
+  function hasArtifactSet(setId) {
+    const s = ARTIFACT_SETS.find(x => x.id === setId);
+    return !!(s && s.pieces.every(p => (save.artifacts || []).includes(p.id)));
+  }
+  function getStageArtifact(stageId) {
+    for (const setObj of ARTIFACT_SETS) {
+      const found = setObj.pieces.find(p => p.stageId === stageId);
+      if (found) return { set: setObj, piece: found };
+    }
+    return null;
+  }
+
   let pendingLoanerMarbleId = null;
 
   const MARBLES = [
     { id: 'brass',  name: '開元方孔錢', nameJa: '開元通宝玉',   nameEn: 'Brass Coin',   price: 0,   baseCol: '#c9973b', hiCol: '#f5dc8c', r: 12,   baseVal: 11, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '均衡改裝', tagJa: '改造特化',     tagEn: 'Modder',        stat: '每波免費拔釘 +1 · 每裝 1 零件初值 +2', statJa: '各波釘抜き +1・装着パーツ毎に初値 +2', statEn: '+1 pull/wave · +2 base val per modded peg' },
     { id: 'glass',  name: '昭和紅白玉', nameJa: '昭和紅白玉',   nameEn: 'Showa Glass',  price: 140, baseCol: '#a82b24', hiCol: '#f7ebd2', r: 10.5, baseVal: 10, bounce: 0.97, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '高彈連擊', tagJa: '高反発連鎖',   tagEn: 'Bounce',        stat: '每 4 連擊上抬並幣值 x1.18 · 12 連以上落袋 x1.35', statJa: '4連鎖毎に上昇＆価値 x1.18・12連鎖以上で入賞 x1.35', statEn: 'Lift & x1.18 val/4 combos · x1.35 at 12+' },
     { id: 'iron',   name: '重磅黑鐵丸', nameJa: '重砲黒鉄丸',   nameEn: 'Heavy Iron',   price: 220, baseCol: '#3f444a', hiCol: '#9aa1ab', r: 14,   baseVal: 13, bounce: 0.68, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1.18, tag: '重壓破風', tagJa: '重砲耐風',     tagEn: 'Crusher',       stat: '免疫風雪 · 大銅釘賞金 x3 · 撞大釘/零件球值 +$6', statJa: '風雪無効・大銅釘賞金3倍・大釘衝突で玉価値 +$6', statEn: 'Wind-immune · 3x brass peg · +$6 val/big hit' },
-    { id: 'taichi', name: '陰陽雙核珠', nameJa: '陰陽双核玉',   nameEn: 'Taichi Twin',  price: 380, baseCol: '#1f5e63', hiCol: '#f3e6cb', r: 11,   baseVal: 9,  bounce: 0.82, hitBonus: 0, splitChance: 0.55, slotAdd: 0, gravScale: 1,    tag: '人海分裂', tagJa: '分裂人海',     tagEn: 'Swarm',         stat: '55% 雙珠齊發 · 六葉風車額外多生 +1 顆分身球', statJa: '55%で二玉発射・風車ヒット時に分身 +1 玉追加', statEn: '55% double-launch · +1 extra ball on Split' },
+    { id: 'taichi', name: '陰陽雙核珠', nameJa: '陰陽双核玉',   nameEn: 'Taichi Twin',  price: 380, baseCol: '#1f5e63', hiCol: '#f3e6cb', r: 11,   baseVal: 7,  bounce: 0.82, hitBonus: 0, splitChance: 0.35, slotAdd: 0, gravScale: 1,    tag: '人海分裂', tagJa: '分裂人海',     tagEn: 'Swarm',         stat: '35% 雙珠齊發（副珠 45% 初值）· 風車多生 +1 顆分身球', statJa: '35%で二玉発射（副玉45%）＆風車で分身 +1 玉', statEn: '35% twin-launch (45% val) · +1 extra ball on Split' },
     { id: 'koban',  name: '慶長小判珠', nameJa: '慶長小判玉',   nameEn: 'Koban Gold',   price: 620, baseCol: '#deb02c', hiCol: '#fff0a3', r: 12,   baseVal: 11, bounce: 0.80, hitBonus: 3, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '零件印鈔', tagJa: 'パーツ直稼ぎ', tagEn: 'Cash Engine',   stat: '撞擊改裝零件即進帳 +$12 × 星數 現金', statJa: '改造パーツ衝突ごとに即 +$12 × 星数の現金', statEn: '+$12 x stars instant cash per modded part' },
     { id: 'amber',  name: '琥珀松脂珠', nameJa: '琥珀松脂玉',   nameEn: 'Amber Resin',  price: 950, baseCol: '#c76d1d', hiCol: '#ffe29a', r: 12,   baseVal: 11, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.93, tag: '細釘養球', tagJa: '小釘育成',     tagEn: 'Pin Scaler',    stat: '細銅釘幣值 +$5 且 30% 額外生金 +$14', statJa: '小銅釘で玉価値 +$5＆30%で追加 +$14 現金', statEn: 'Fine pins +$5 val & 30% chance +$14 cash' },
     { id: 'jade',   name: '古渡翠玉珠', nameJa: '古渡翡翠玉',   nameEn: 'Antique Jade', price: 1400, baseCol: '#1c5e48', hiCol: '#98d6be', r: 12,   baseVal: 12, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 2, gravScale: 1,    tag: '全袋穩賺', tagJa: '全袋強化',     tagEn: 'Slot Master',   stat: '唯一全底袋倍率 +2 · 落邊袋 45% 自動開花瓣', statJa: '唯一の全ポケット倍率 +2・端入賞45%で開花', statEn: 'Unique +2 all slots · 45% side-slot petal' },
@@ -1601,7 +1840,7 @@
   const STAGES = [
     // Chapter 0: 九州 (Opening)
     {
-      id: 0, ch: 0, name: '壹 · 博多屋台陣', bills: [220, 560, 1150], reward: 80,
+      id: 0, ch: 0, name: '壹 · 博多屋台陣', bills: [260, 680, 1450], reward: 80,
       slots: [1, 2, 5, 2, 1], walls: [], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
@@ -1613,7 +1852,7 @@
       }
     },
     {
-      id: 1, ch: 0, name: '貳 · 櫻島噴火口', bills: [380, 980, 2100], reward: 110,
+      id: 1, ch: 0, name: '貳 · 櫻島噴火口', bills: [480, 1280, 2750], reward: 110,
       slots: [2, 1, 6, 1, 2], walls: [[22, 485, 122, 585], [536, 485, 434, 585]], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
@@ -1626,7 +1865,7 @@
       }
     },
     {
-      id: 2, ch: 0, name: '參 · 薩摩黑船砲', bills: [520, 1350, 2800, 4500], reward: 160,
+      id: 2, ch: 0, name: '參 · 薩摩黑船砲', bills: [720, 1900, 4000, 6600], reward: 160,
       slots: [1, 2, 7, 2, 1], walls: [[22, 240, 210, 365], [536, 240, 346, 365], [210, 415, 92, 530], [346, 415, 464, 530]], movers: [], boss: 'tax',
       buildPegs() {
         return makeNailForest([
@@ -1640,7 +1879,7 @@
     },
     // Chapter 1: 四國
     {
-      id: 3, ch: 1, name: '肆 · 道後湯屋台', bills: [520, 1300, 2500], reward: 185,
+      id: 3, ch: 1, name: '肆 · 道後湯屋台', bills: [820, 2100, 4200], reward: 185,
       slots: [2, 3, 6, 3, 2], walls: [],
       movers: [{ x: 278, y: 405, w: 110, h: 15, minX: 130, maxX: 426, speed: 145, dir: 1 }], boss: null,
       buildPegs() {
@@ -1652,7 +1891,7 @@
       }
     },
     {
-      id: 4, ch: 1, name: '伍 · 讚岐金刀比羅', bills: [640, 1600, 3100], reward: 225,
+      id: 4, ch: 1, name: '伍 · 讚岐金刀比羅', bills: [1050, 2650, 5300], reward: 225,
       slots: [4, 2, 6, 2, 4], walls: [[278, 250, 195, 395], [278, 250, 361, 395]], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
@@ -1664,7 +1903,7 @@
       }
     },
     {
-      id: 5, ch: 1, name: '陸 · 鳴門大渦潮', bills: [760, 1900, 3700, 5800], reward: 295,
+      id: 5, ch: 1, name: '陸 · 鳴門大渦潮', bills: [1300, 3300, 6600, 10500], reward: 295,
       slots: [2, 3, 8, 3, 2], walls: [[22, 205, 165, 315], [536, 205, 391, 315]],
       movers: [
         { x: 205, y: 360, w: 98, h: 15, minX: 125, maxX: 430, speed: 160, dir: 1 },
@@ -1682,7 +1921,7 @@
     },
     // Chapter 2: 瀨戶
     {
-      id: 6, ch: 2, name: '柒 · 海上大鳥居', bills: [820, 2000, 3800], reward: 280,
+      id: 6, ch: 2, name: '柒 · 海上大鳥居', bills: [1450, 3600, 7000], reward: 280,
       slots: [2, 3, 7, 3, 2], walls: [[278, 220, 165, 325], [278, 220, 391, 325]], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
@@ -1694,7 +1933,7 @@
       }
     },
     {
-      id: 7, ch: 2, name: '捌 · 尾道千光坂', bills: [920, 2250, 4300], reward: 335,
+      id: 7, ch: 2, name: '捌 · 尾道千光坂', bills: [1680, 4150, 8100], reward: 335,
       slots: [2, 4, 8, 4, 2], walls: [[22, 195, 195, 290], [536, 325, 361, 420], [22, 465, 185, 560]], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
@@ -1707,7 +1946,7 @@
       }
     },
     {
-      id: 8, ch: 2, name: '玖 · 海賊水軍砦', bills: [1020, 2500, 4800, 7400], reward: 425,
+      id: 8, ch: 2, name: '玖 · 海賊水軍砦', bills: [1950, 4800, 9400, 14800], reward: 425,
       slots: [2, 3, 9, 3, 2], walls: [[22, 225, 165, 335], [536, 225, 391, 335]],
       movers: [{ x: 278, y: 450, w: 108, h: 15, minX: 130, maxX: 426, speed: 175, dir: -1 }], boss: 'edgetrap',
       buildPegs() {
@@ -1721,7 +1960,7 @@
     },
     // Chapter 3: 京阪
     {
-      id: 9, ch: 3, name: '拾 · 道頓堀水門', bills: [1050, 2500, 4800], reward: 400,
+      id: 9, ch: 3, name: '拾 · 道頓堀水門', bills: [2100, 5100, 9800], reward: 400,
       slots: [2, 4, 8, 4, 2], walls: [[22, 235, 160, 330], [536, 235, 396, 330]],
       movers: [{ x: 278, y: 420, w: 104, h: 14, minX: 135, maxX: 421, speed: 165, dir: 1 }], boss: null,
       buildPegs() {
@@ -1734,7 +1973,7 @@
       }
     },
     {
-      id: 10, ch: 3, name: '拾壹 · 清水大舞台', bills: [1200, 2900, 5600], reward: 470,
+      id: 10, ch: 3, name: '拾壹 · 清水大舞台', bills: [2450, 6000, 11600], reward: 470,
       slots: [1, 4, 9, 4, 1], walls: [[278, 210, 165, 315], [278, 210, 391, 315]],
       movers: [{ x: 278, y: 485, w: 108, h: 15, minX: 130, maxX: 426, speed: 165, dir: 1 }], boss: null,
       buildPegs() {
@@ -1747,7 +1986,7 @@
       }
     },
     {
-      id: 11, ch: 3, name: '拾貳 · 花街太鼓陣', bills: [1350, 3300, 6400, 9600], reward: 590,
+      id: 11, ch: 3, name: '拾貳 · 花街太鼓陣', bills: [2850, 7000, 13600, 20800], reward: 590,
       slots: [2, 3, 10, 3, 2], walls: [[22, 465, 135, 565], [536, 465, 421, 565]],
       movers: [{ x: 278, y: 340, w: 100, h: 15, minX: 135, maxX: 421, speed: 175, dir: -1 }], boss: 'curtain',
       buildPegs() {
@@ -1761,7 +2000,7 @@
     },
     // Chapter 4: 箱根
     {
-      id: 12, ch: 4, name: '拾參 · 登山鐵道橋', bills: [1400, 3400, 6400], reward: 575,
+      id: 12, ch: 4, name: '拾參 · 登山鐵道橋', bills: [3050, 7400, 14200], reward: 575,
       slots: [2, 4, 9, 4, 2], walls: [[22, 205, 175, 310], [536, 365, 381, 470]], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
@@ -1773,7 +2012,7 @@
       }
     },
     {
-      id: 13, ch: 4, name: '拾肆 · 蘆之湖海賊船', bills: [1550, 3800, 7200], reward: 670,
+      id: 13, ch: 4, name: '拾肆 · 蘆之湖海賊船', bills: [3450, 8400, 16200], reward: 670,
       slots: [3, 3, 9, 3, 3], walls: [[135, 445, 225, 540], [421, 445, 331, 540]],
       movers: [{ x: 278, y: 260, w: 104, h: 14, minX: 130, maxX: 426, speed: 175, dir: 1 }], boss: null,
       buildPegs() {
@@ -1786,7 +2025,7 @@
       }
     },
     {
-      id: 14, ch: 4, name: '拾伍 · 箱根關所番', bills: [1700, 4200, 8000, 11800], reward: 815,
+      id: 14, ch: 4, name: '拾伍 · 箱根關所番', bills: [3900, 9600, 18400, 27600], reward: 815,
       slots: [2, 4, 10, 4, 2], walls: [[22, 220, 165, 325], [536, 220, 391, 325]],
       movers: [{ x: 278, y: 445, w: 106, h: 15, minX: 130, maxX: 426, speed: 195, dir: 1 }], boss: 'sekisho',
       buildPegs() {
@@ -1800,7 +2039,7 @@
     },
     // Chapter 5: 蝦夷 (北海道)
     {
-      id: 15, ch: 5, name: '拾陸 · 小樽運河燈', bills: [1750, 4300, 8000], reward: 800,
+      id: 15, ch: 5, name: '拾陸 · 小樽運河燈', bills: [4100, 10000, 19000], reward: 800,
       slots: [2, 4, 10, 4, 2], walls: [[155, 225, 155, 355], [401, 225, 401, 355]],
       movers: [{ x: 278, y: 445, w: 108, h: 15, minX: 130, maxX: 426, speed: 185, dir: 1 }], boss: null,
       buildPegs() {
@@ -1813,7 +2052,7 @@
       }
     },
     {
-      id: 16, ch: 5, name: '拾柒 · 函館五稜郭', bills: [1900, 4650, 8800], reward: 910,
+      id: 16, ch: 5, name: '拾柒 · 函館五稜郭', bills: [4550, 11200, 21200], reward: 910,
       slots: [2, 4, 11, 4, 2], walls: [[22, 480, 135, 580], [536, 480, 421, 580]], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
@@ -1826,7 +2065,7 @@
       }
     },
     {
-      id: 17, ch: 5, name: '拾捌 · 吹雪大雪山', bills: [2050, 5050, 9600, 14200], reward: 1090,
+      id: 17, ch: 5, name: '拾捌 · 吹雪大雪山', bills: [5050, 12400, 23600, 35500], reward: 1090,
       slots: [2, 4, 12, 4, 2], walls: [[22, 225, 165, 330], [536, 225, 391, 330]],
       movers: [{ x: 278, y: 445, w: 112, h: 15, minX: 130, maxX: 426, speed: 205, dir: -1 }], boss: 'blizzard',
       buildPegs() {
@@ -1840,7 +2079,7 @@
     },
     // Chapter 6: 下町 (東京前哨)
     {
-      id: 18, ch: 6, name: '拾玖 · 夕日鳥居台', bills: [2100, 5100, 9600], reward: 1060,
+      id: 18, ch: 6, name: '拾玖 · 夕日鳥居台', bills: [5250, 12800, 24400], reward: 1060,
       slots: [2, 4, 10, 4, 2], walls: [], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
@@ -1852,7 +2091,7 @@
       }
     },
     {
-      id: 19, ch: 6, name: '貳拾 · 兩國雙漏斗', bills: [2250, 5500, 10400], reward: 1200,
+      id: 19, ch: 6, name: '貳拾 · 兩國雙漏斗', bills: [5750, 14000, 26800], reward: 1200,
       slots: [2, 3, 11, 3, 2], walls: [[22, 225, 195, 355], [536, 225, 361, 355]], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
@@ -1865,7 +2104,7 @@
       }
     },
     {
-      id: 20, ch: 6, name: '貳拾壹 · 下町沙漏吏', bills: [2400, 5900, 11200, 16500], reward: 1440,
+      id: 20, ch: 6, name: '貳拾壹 · 下町沙漏吏', bills: [6250, 15400, 29400, 44000], reward: 1440,
       slots: [2, 3, 12, 3, 2], walls: [[22, 240, 210, 365], [536, 240, 346, 365], [210, 415, 92, 530], [346, 415, 464, 530]], movers: [], boss: 'tax',
       buildPegs() {
         return makeNailForest([
@@ -1879,7 +2118,7 @@
     },
     // Chapter 7: 淺草
     {
-      id: 21, ch: 7, name: '貳拾貳 · 淺草擺錘塔', bills: [2450, 6000, 11400], reward: 1410,
+      id: 21, ch: 7, name: '貳拾貳 · 淺草擺錘塔', bills: [6500, 16000, 30500], reward: 1410,
       slots: [2, 4, 11, 4, 2], walls: [],
       movers: [{ x: 278, y: 405, w: 110, h: 15, minX: 130, maxX: 426, speed: 185, dir: 1 }], boss: null,
       buildPegs() {
@@ -1891,7 +2130,7 @@
       }
     },
     {
-      id: 22, ch: 7, name: '貳拾參 · 金龍雙分流', bills: [2600, 6400, 12200], reward: 1580,
+      id: 22, ch: 7, name: '貳拾參 · 金龍雙分流', bills: [7000, 17200, 33000], reward: 1580,
       slots: [4, 2, 11, 2, 4], walls: [[278, 250, 195, 395], [278, 250, 361, 395]], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
@@ -1903,7 +2142,7 @@
       }
     },
     {
-      id: 23, ch: 7, name: '貳拾肆 · 黑漆鐵土藏', bills: [2750, 6800, 13000, 19500], reward: 1890,
+      id: 23, ch: 7, name: '貳拾肆 · 黑漆鐵土藏', bills: [7550, 18600, 35800, 54000], reward: 1890,
       slots: [2, 4, 12, 4, 2], walls: [[22, 205, 165, 315], [536, 205, 391, 315]],
       movers: [
         { x: 205, y: 360, w: 98, h: 15, minX: 125, maxX: 430, speed: 185, dir: 1 },
@@ -1921,7 +2160,7 @@
     },
     // Chapter 8: 銀座
     {
-      id: 24, ch: 8, name: '貳拾伍 · 銀座風車廊', bills: [2850, 7000, 13400], reward: 1840,
+      id: 24, ch: 8, name: '貳拾伍 · 銀座風車廊', bills: [7950, 19500, 37500], reward: 1840,
       slots: [2, 4, 12, 4, 2], walls: [],
       movers: [{ x: 278, y: 355, w: 105, h: 15, minX: 125, maxX: 430, speed: 195, dir: 1 }], boss: null,
       buildPegs() {
@@ -1934,7 +2173,7 @@
       }
     },
     {
-      id: 25, ch: 8, name: '貳拾陸 · 瓦斯三重門', bills: [3050, 7500, 14400], reward: 2080,
+      id: 25, ch: 8, name: '貳拾陸 · 瓦斯三重門', bills: [8600, 21200, 40800], reward: 2080,
       slots: [2, 4, 12, 4, 2], walls: [],
       movers: [
         { x: 210, y: 260, w: 92, h: 14, minX: 120, maxX: 435, speed: 175, dir: 1 },
@@ -1952,7 +2191,7 @@
       }
     },
     {
-      id: 26, ch: 8, name: '貳拾柒 · 柳蔭黑市風', bills: [3250, 8000, 15500, 23000], reward: 2430,
+      id: 26, ch: 8, name: '貳拾柒 · 柳蔭黑市風', bills: [9300, 23000, 44500, 66500], reward: 2430,
       slots: [2, 4, 13, 4, 2], walls: [[22, 230, 175, 340], [536, 230, 381, 340]], movers: [], boss: 'wind',
       buildPegs() {
         return makeNailForest([
@@ -1966,7 +2205,7 @@
     },
     // Chapter 9: 帝都 (Final Chapter)
     {
-      id: 27, ch: 9, name: '貳拾捌 · 齒輪迷宮', bills: [3350, 8200, 16000], reward: 2480,
+      id: 27, ch: 9, name: '貳拾捌 · 齒輪迷宮', bills: [9700, 24000, 46800], reward: 2480,
       slots: [2, 4, 13, 4, 2], walls: [],
       movers: [
         { x: 180, y: 320, w: 105, h: 15, minX: 125, maxX: 430, speed: 200, dir: 1 },
@@ -1983,7 +2222,7 @@
       }
     },
     {
-      id: 28, ch: 9, name: '貳拾玖 · 雙層天橋', bills: [3550, 8800, 17200], reward: 2800,
+      id: 28, ch: 9, name: '貳拾玖 · 雙層天橋', bills: [10500, 26000, 51000], reward: 2800,
       slots: [3, 4, 14, 4, 3],
       walls: [[22, 210, 155, 300], [536, 210, 401, 300], [22, 475, 135, 565], [536, 475, 421, 565]],
       movers: [], boss: null,
@@ -1998,7 +2237,7 @@
       }
     },
     {
-      id: 29, ch: 9, name: '參拾 · 帝都總裁台', bills: [3800, 9400, 18500, 28000], reward: 3500,
+      id: 29, ch: 9, name: '參拾 · 帝都總裁台', bills: [11400, 28500, 56000, 84000], reward: 3500,
       slots: [2, 5, 16, 5, 2], walls: [[22, 200, 160, 305], [536, 200, 396, 305]],
       movers: [
         { x: 190, y: 360, w: 96, h: 15, minX: 125, maxX: 430, speed: 210, dir: 1 },
@@ -2597,6 +2836,145 @@
     c.restore();
   }
 
+  function drawKeepsakeIcon(c, id, x, y, r, owned = true) {
+    c.save();
+    c.translate(x, y);
+    if (!owned) c.globalAlpha = 0.45;
+    c.lineJoin = 'round';
+    c.lineCap = 'round';
+
+    if (id === 'art_sakurajima') {
+      // Lava stone square hanko seal with crimson kanji frame
+      c.fillStyle = owned ? '#362724' : '#7a6f6b';
+      c.strokeStyle = '#1d1410';
+      c.lineWidth = 1.6;
+      c.beginPath(); c.roundRect(-r * 0.78, -r * 0.78, r * 1.56, r * 1.56, r * 0.22); c.fill(); c.stroke();
+      c.strokeStyle = owned ? '#d9483b' : '#b59c94';
+      c.lineWidth = 1.8;
+      c.strokeRect(-r * 0.5, -r * 0.5, r, r);
+      c.fillStyle = owned ? '#f59e0b' : '#cbb8a8';
+      c.beginPath(); c.moveTo(0, -r * 0.3); c.lineTo(r * 0.3, r * 0.25); c.lineTo(-r * 0.3, r * 0.25); c.closePath(); c.fill();
+    } else if (id === 'art_itsukushima') {
+      // Vermilion & gold shrine bell with cord
+      c.strokeStyle = owned ? '#b8332a' : '#8a7a74';
+      c.lineWidth = 2;
+      c.beginPath(); c.arc(0, -r * 0.55, r * 0.28, Math.PI, 0); c.stroke();
+      c.fillStyle = owned ? '#e6b84d' : '#b8ad96';
+      c.strokeStyle = '#3a2618';
+      c.lineWidth = 1.5;
+      c.beginPath(); c.arc(0, r * 0.12, r * 0.62, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.strokeStyle = '#3a2618';
+      c.beginPath(); c.moveTo(-r * 0.48, r * 0.12); c.lineTo(r * 0.48, r * 0.12); c.stroke();
+      c.fillStyle = owned ? '#a82b24' : '#6e625a';
+      c.beginPath(); c.arc(0, r * 0.12, r * 0.16, 0, Math.PI * 2); c.fill();
+    } else if (id === 'art_naruto') {
+      // Celadon spiral conch shell
+      c.fillStyle = owned ? '#2a85a3' : '#859aa1';
+      c.strokeStyle = '#143b47';
+      c.lineWidth = 1.6;
+      c.beginPath(); c.arc(0, 0, r * 0.78, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.strokeStyle = owned ? '#e6f7fa' : '#d5dfe3';
+      c.lineWidth = 1.7;
+      c.beginPath();
+      for (let t = 0; t < Math.PI * 3.4; t += 0.25) {
+        const sr = (t / (Math.PI * 3.4)) * r * 0.64;
+        const px = Math.cos(t) * sr, py = Math.sin(t) * sr;
+        if (t === 0) c.moveTo(px, py); else c.lineTo(px, py);
+      }
+      c.stroke();
+    } else if (id === 'art_gion') {
+      // Open Gion gold-leaf folding fan
+      c.fillStyle = owned ? '#f3cf68' : '#b8ad8e';
+      c.strokeStyle = owned ? '#a82b24' : '#5e5047';
+      c.lineWidth = 1.6;
+      c.beginPath();
+      c.moveTo(0, r * 0.65);
+      c.arc(0, r * 0.65, r * 1.15, -Math.PI * 0.84, -Math.PI * 0.16);
+      c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = owned ? '#c8342b' : '#7d6b64';
+      c.beginPath(); c.arc(0, -r * 0.05, r * 0.24, 0, Math.PI * 2); c.fill();
+    } else if (id === 'art_hakone') {
+      // Hakone geometric yosegi parquet box
+      c.fillStyle = owned ? '#8c552b' : '#8a7a6d';
+      c.strokeStyle = '#2b1910';
+      c.lineWidth = 1.6;
+      c.beginPath(); c.rect(-r * 0.78, -r * 0.62, r * 1.56, r * 1.24); c.fill(); c.stroke();
+      c.fillStyle = owned ? '#f0d078' : '#c7bfa8';
+      c.beginPath();
+      c.moveTo(0, -r * 0.45); c.lineTo(r * 0.5, 0); c.lineTo(0, r * 0.45); c.lineTo(-r * 0.5, 0);
+      c.closePath(); c.fill();
+      c.fillStyle = owned ? '#1c5e48' : '#6b7873';
+      c.beginPath();
+      c.moveTo(0, -r * 0.22); c.lineTo(r * 0.24, 0); c.lineTo(0, r * 0.22); c.lineTo(-r * 0.24, 0);
+      c.closePath(); c.fill();
+    } else if (id === 'art_ezochi') {
+      // Hexagonal ice crystal prism
+      c.fillStyle = owned ? '#7dd3fc' : '#9eb3bd';
+      c.strokeStyle = owned ? '#0369a1' : '#586870';
+      c.lineWidth = 1.6;
+      c.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const ang = (i * Math.PI) / 3 - Math.PI / 2;
+        const px = Math.cos(ang) * r * 0.82, py = Math.sin(ang) * r * 0.82;
+        if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+      }
+      c.closePath(); c.fill(); c.stroke();
+      c.strokeStyle = '#fff';
+      c.lineWidth = 1.3;
+      for (let i = 0; i < 3; i++) {
+        const ang = (i * Math.PI) / 3;
+        c.beginPath();
+        c.moveTo(Math.cos(ang) * r * 0.55, Math.sin(ang) * r * 0.55);
+        c.lineTo(-Math.cos(ang) * r * 0.55, -Math.sin(ang) * r * 0.55);
+        c.stroke();
+      }
+    } else if (id === 'art_shitamachi') {
+      // Brass pocket watch
+      c.strokeStyle = owned ? '#b5842e' : '#7d7362';
+      c.lineWidth = 2;
+      c.beginPath(); c.arc(0, -r * 0.74, r * 0.22, 0, Math.PI * 2); c.stroke();
+      c.fillStyle = owned ? '#f7ebd2' : '#d1cbbd';
+      c.strokeStyle = owned ? '#c9973b' : '#7d7362';
+      c.lineWidth = 2.4;
+      c.beginPath(); c.arc(0, r * 0.08, r * 0.68, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.strokeStyle = '#241912';
+      c.lineWidth = 1.6;
+      c.beginPath();
+      c.moveTo(0, r * 0.08); c.lineTo(0, -r * 0.34);
+      c.moveTo(0, r * 0.08); c.lineTo(r * 0.32, r * 0.22);
+      c.stroke();
+    } else if (id === 'art_asakusa') {
+      // Asakusa Kaminarimon red lantern
+      c.fillStyle = owned ? '#c8342b' : '#8c6966';
+      c.strokeStyle = '#241912';
+      c.lineWidth = 1.5;
+      c.beginPath(); c.ellipse(0, 0, r * 0.64, r * 0.78, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#241912';
+      c.fillRect(-r * 0.46, -r * 0.84, r * 0.92, r * 0.2);
+      c.fillRect(-r * 0.46, r * 0.64, r * 0.92, r * 0.2);
+      c.strokeStyle = owned ? '#fde047' : '#b8b09c';
+      c.lineWidth = 1.3;
+      c.beginPath();
+      c.moveTo(-r * 0.56, -r * 0.22); c.lineTo(r * 0.56, -r * 0.22);
+      c.moveTo(-r * 0.56, r * 0.22); c.lineTo(r * 0.56, r * 0.22);
+      c.stroke();
+    } else {
+      // art_ginza: Pure gold oval koban coin
+      c.fillStyle = owned ? '#fde047' : '#bdb494';
+      c.strokeStyle = owned ? '#9a6c16' : '#696252';
+      c.lineWidth = 1.8;
+      c.beginPath(); c.ellipse(0, 0, r * 0.56, r * 0.84, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.strokeStyle = owned ? '#b8860b' : '#857d6a';
+      c.lineWidth = 1.2;
+      c.beginPath();
+      c.moveTo(-r * 0.28, -r * 0.35); c.lineTo(r * 0.28, -r * 0.35);
+      c.moveTo(-r * 0.28, 0); c.lineTo(r * 0.28, 0);
+      c.moveTo(-r * 0.28, r * 0.35); c.lineTo(r * 0.28, r * 0.35);
+      c.stroke();
+    }
+    c.restore();
+  }
+
   function drawHubBackdrop(chIdx, tab) {
     if (!hubBackdropCv) return;
     const c = hubBackdropCv.getContext('2d');
@@ -2905,6 +3283,8 @@
 
   function renderDrums(container, value, minDigits = 4) {
     const str = String(Math.max(0, Math.round(value))).padStart(minDigits, '0');
+    if (container.dataset.drumVal === str) return;
+    container.dataset.drumVal = str;
     container.innerHTML = '';
     for (const ch of str) {
       const span = document.createElement('span');
@@ -2916,7 +3296,285 @@
 
   // ---------- Hub Logic ----------
   let activeTab = 'stages';
-  let hubStageView = 'map'; // 'map' | 'region' | 'challenge'
+  let hubStageView = (save.settings && save.settings.homeView === 'map') ? 'map' : 'parlor'; // 'parlor' | 'map' | 'region' | 'challenge'
+  let parlorDisplayCh = null;
+  let parlorDemoRaf = null;
+  let activeVistaFxRafs = [];
+  function stopAllVistaFx() {
+    activeVistaFxRafs.forEach(id => cancelAnimationFrame(id));
+    activeVistaFxRafs = [];
+  }
+  function stopParlorDemo() {
+    if (parlorDemoRaf) {
+      cancelAnimationFrame(parlorDemoRaf);
+      parlorDemoRaf = null;
+    }
+    stopAllVistaFx();
+  }
+  const vistaImgCache = {};
+  const VISTA_MOTION_PRESETS = [
+    { swayEnd: 0.34, swayAmp: 2.2, swaySpeed: 1.4, waterStart: 0.72, waterAmp: 2.6, shimmer: 'rgba(253, 224, 71, 0.16)' }, // 0 Asakusa
+    { swayEnd: 0.25, swayAmp: 1.8, swaySpeed: 1.8, waterStart: 0.48, waterAmp: 4.4, shimmer: 'rgba(125, 211, 252, 0.22)' }, // 1 Naruto
+    { swayEnd: 0.30, swayAmp: 2.2, swaySpeed: 1.2, waterStart: 0.56, waterAmp: 3.4, shimmer: 'rgba(253, 224, 71, 0.20)' }, // 2 Seto
+    { swayEnd: 0.44, swayAmp: 3.0, swaySpeed: 1.5, waterStart: 0.68, waterAmp: 2.6, shimmer: 'rgba(255, 205, 220, 0.18)' }, // 3 Kyoto
+    { swayEnd: 0.36, swayAmp: 2.5, swaySpeed: 1.3, waterStart: 0.62, waterAmp: 3.2, shimmer: 'rgba(248, 250, 252, 0.18)' }, // 4 Hakone
+    { swayEnd: 0.38, swayAmp: 2.8, swaySpeed: 1.7, waterStart: 0.66, waterAmp: 2.8, shimmer: 'rgba(186, 230, 253, 0.20)' }, // 5 Ezochi
+    { swayEnd: 0.30, swayAmp: 1.8, swaySpeed: 1.2, waterStart: 0.68, waterAmp: 2.8, shimmer: 'rgba(251, 146, 60, 0.18)' }, // 6 Shitamachi
+    { swayEnd: 0.32, swayAmp: 2.4, swaySpeed: 1.5, waterStart: 0.64, waterAmp: 3.2, shimmer: 'rgba(249, 115, 22, 0.18)' }, // 7 Kyushu
+    { swayEnd: 0.22, swayAmp: 1.4, swaySpeed: 1.3, waterStart: 0.72, waterAmp: 3.0, shimmer: 'rgba(103, 232, 249, 0.22)' }, // 8 Ginza
+    { swayEnd: 0.34, swayAmp: 2.4, swaySpeed: 1.4, waterStart: 0.66, waterAmp: 3.0, shimmer: 'rgba(253, 224, 71, 0.20)' }, // 9 Teito
+    { swayEnd: 0.36, swayAmp: 2.8, swaySpeed: 1.6, waterStart: 0.64, waterAmp: 3.4, shimmer: 'rgba(253, 224, 71, 0.22)' }  // 10 Challenge
+  ];
+  function getVistaImage(src) {
+    if (!src) return null;
+    if (!vistaImgCache[src]) {
+      const img = new Image();
+      img.src = src;
+      vistaImgCache[src] = img;
+    }
+    return vistaImgCache[src];
+  }
+  function startRegionVistaFx(cv, chIdx, imgSrc) {
+    if (!cv) return;
+    const vc = cv.getContext('2d');
+    const vw = cv.width, vh = cv.height;
+    const preset = VISTA_MOTION_PRESETS[chIdx] || VISTA_MOTION_PRESETS[0];
+    const vistaImg = getVistaImage(imgSrc);
+    const count = chIdx === 8 ? 24 : 18;
+    const pts = Array.from({ length: count }, (_, i) => ({
+      x: Math.random() * vw,
+      y: Math.random() * vh,
+      vx: (chIdx === 8 ? -28 : (chIdx === 3 || chIdx === 5) ? -14 : 0) + (Math.random() - 0.5) * 14,
+      vy: (chIdx === 0 || chIdx === 4 || chIdx === 7 || chIdx === 9) ? -(12 + Math.random() * 18) : (chIdx === 8 ? 115 + Math.random() * 45 : 14 + Math.random() * 18),
+      sz: chIdx === 4 ? 10 + Math.random() * 14 : 2 + Math.random() * 3,
+      phase: Math.random() * Math.PI * 2,
+      idx: i
+    }));
+    let lastTs = performance.now();
+    const tick = (now) => {
+      if (!document.body.contains(cv)) return;
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      const t = now * 0.001;
+      vc.clearRect(0, 0, vw, vh);
+
+      // Real-time scanline displacement: top canopy sway + bottom water harmonic ripples
+      if (vistaImg && vistaImg.complete && vistaImg.naturalWidth > 0) {
+        const iw = vistaImg.naturalWidth, ih = vistaImg.naturalHeight;
+        const scale = Math.max(vw / iw, vh / ih);
+        const sw = vw / scale, sh = vh / scale;
+        const sx = (iw - sw) * 0.5;
+        const sy = (ih - sh) * 0.49;
+        vc.drawImage(vistaImg, sx, sy, sw, sh, 0, 0, vw, vh);
+
+        const swayBottom = Math.round(vh * preset.swayEnd);
+        for (let y = 0; y < swayBottom; y += 3) {
+          const hStrip = Math.min(3, swayBottom - y);
+          const falloff = 1 - y / swayBottom;
+          const dx = (Math.sin(t * preset.swaySpeed + y * 0.045) * 0.7 + Math.sin(t * preset.swaySpeed * 1.7 - y * 0.025) * 0.3) * preset.swayAmp * falloff;
+          const srcY = sy + (y / vh) * sh;
+          const srcH = (hStrip / vh) * sh;
+          vc.drawImage(vistaImg, sx, srcY, sw, srcH, dx, y, vw, hStrip);
+        }
+
+        const waterY = Math.round(vh * preset.waterStart);
+        for (let y = waterY; y < vh; y += 2) {
+          const hStrip = Math.min(2, vh - y);
+          const depth = (y - waterY) / Math.max(1, vh - waterY);
+          const dx = (Math.sin(y * 0.26 - t * 2.9) * 0.72 + Math.sin(y * 0.12 + t * 1.8) * 0.28) * preset.waterAmp * depth;
+          const srcY = sy + (y / vh) * sh;
+          const srcH = (hStrip / vh) * sh;
+          vc.drawImage(vistaImg, sx, srcY, sw, srcH, dx, y, vw, hStrip);
+        }
+
+        vc.fillStyle = preset.shimmer;
+        for (let s = 0; s < 4; s++) {
+          const syLine = waterY + ((s + 0.5) / 4) * (vh - waterY);
+          const sxLine = vw * (0.18 + s * 0.19) + Math.sin(t * 1.4 + s * 1.7) * 26;
+          const wLine = 18 + Math.sin(t * 2.1 + s) * 10;
+          vc.fillRect(sxLine, syLine, wLine, 1.2);
+        }
+      }
+
+      // Subtle atmospheric sheen per region
+      if (chIdx === 1) {
+        // Naruto swirling current arcs
+        vc.strokeStyle = 'rgba(125, 211, 252, 0.24)';
+        vc.lineWidth = 1.6;
+        for (let a = 0; a < 3; a++) {
+          const ang = now * 0.0014 + a * 2.1;
+          vc.beginPath();
+          vc.arc(vw * 0.52, vh * 0.62, 18 + a * 14, ang, ang + 1.8);
+          vc.stroke();
+        }
+      } else if (chIdx === 2) {
+        // Seto sea ripples
+        vc.strokeStyle = 'rgba(253, 224, 71, 0.22)';
+        vc.lineWidth = 1.1;
+        for (let r = 0; r < 4; r++) {
+          const ry = vh * 0.68 + r * 7;
+          const rx = vw * 0.5 + Math.sin(now * 0.001 + r) * 24;
+          vc.beginPath();
+          vc.moveTo(rx - 22, ry);
+          vc.lineTo(rx + 22, ry);
+          vc.stroke();
+        }
+      }
+
+      pts.forEach(p => {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.phase += dt * 2.4;
+        if (chIdx === 3 || chIdx === 5) p.x += Math.sin(p.phase) * 10 * dt;
+        if (p.y < -16) { p.y = vh + 12; p.x = Math.random() * vw; }
+        if (p.y > vh + 16) { p.y = -12; p.x = Math.random() * vw; }
+        if (p.x < -16) p.x = vw + 12;
+        if (p.x > vw + 16) p.x = -12;
+
+        if (chIdx === 0 || chIdx === 7) {
+          // Kyushu embers / Asakusa festival sparks
+          vc.fillStyle = p.idx % 2 === 0 ? 'rgba(253, 224, 71, 0.72)' : 'rgba(249, 115, 22, 0.68)';
+          vc.beginPath(); vc.arc(p.x, p.y, p.sz * 0.65, 0, Math.PI * 2); vc.fill();
+        } else if (chIdx === 3) {
+          // Kyoto sakura petals
+          vc.save();
+          vc.translate(p.x, p.y);
+          vc.rotate(p.phase);
+          vc.fillStyle = p.idx % 3 === 0 ? 'rgba(253, 224, 71, 0.55)' : 'rgba(255, 205, 220, 0.78)';
+          vc.beginPath(); vc.ellipse(0, 0, p.sz * 1.1, p.sz * 0.55, 0, 0, Math.PI * 2); vc.fill();
+          vc.restore();
+        } else if (chIdx === 4) {
+          // Hakone rising steam mist
+          vc.fillStyle = 'rgba(248, 250, 252, 0.14)';
+          vc.beginPath(); vc.arc(p.x, p.y, p.sz, 0, Math.PI * 2); vc.fill();
+        } else if (chIdx === 5) {
+          // Ezochi falling snow
+          vc.fillStyle = 'rgba(255, 255, 255, 0.78)';
+          vc.beginPath(); vc.arc(p.x, p.y, p.sz * 0.6, 0, Math.PI * 2); vc.fill();
+        } else if (chIdx === 8) {
+          // Ginza neon rain
+          vc.strokeStyle = p.idx % 2 === 0 ? 'rgba(244, 114, 182, 0.52)' : 'rgba(103, 232, 249, 0.5)';
+          vc.lineWidth = 1.1;
+          vc.beginPath(); vc.moveTo(p.x, p.y); vc.lineTo(p.x - 3, p.y + 11); vc.stroke();
+        } else {
+          // Shitamachi dusk / Teito gold foil / Seto & Shikoku mist motes
+          vc.fillStyle = p.idx % 2 === 0 ? 'rgba(253, 224, 71, 0.52)' : 'rgba(243, 230, 203, 0.45)';
+          vc.fillRect(p.x, p.y, p.sz * 0.85, p.sz * 0.85);
+        }
+      });
+
+      const rid = requestAnimationFrame(tick);
+      activeVistaFxRafs.push(rid);
+    };
+    const initId = requestAnimationFrame(tick);
+    activeVistaFxRafs.push(initId);
+  }
+  function startParlorDemo(cv, chIdx, mObj) {
+    stopParlorDemo();
+    if (!cv) return;
+    const dCtx = cv.getContext('2d');
+    const dw = cv.width, dh = cv.height;
+    const pegs = [];
+    for (let r = 0; r < 3; r++) {
+      const cols = r % 2 === 0 ? 7 : 6;
+      const y = 34 + r * 30;
+      for (let c = 0; c < cols; c++) {
+        const x = (dw / (cols + 1)) * (c + 1);
+        pegs.push({ x, y, r: 3.2, flash: 0 });
+      }
+    }
+    const gColors = ['#e86830', '#2a85a3', '#d13429', '#d94862', '#3f8a78', '#5bc0eb', '#c8342b', '#fde047', '#b02d6e', '#e6b84d'];
+    const gCol = gColors[chIdx % gColors.length] || '#fde047';
+    const balls = [];
+    const sparks = [];
+    let spawnTimer = 0.2;
+    let lastTs = performance.now();
+
+    const tick = (now) => {
+      if (!document.body.contains(cv) || hubView.classList.contains('hidden')) {
+        parlorDemoRaf = null;
+        return;
+      }
+      const dt = Math.min(0.04, (now - lastTs) / 1000);
+      lastTs = now;
+      spawnTimer -= dt;
+      if (spawnTimer <= 0 && balls.length < 3) {
+        spawnTimer = 1.45;
+        balls.push({
+          x: dw * (0.28 + Math.random() * 0.44),
+          y: -8,
+          vx: (Math.random() - 0.5) * 70,
+          vy: 25 + Math.random() * 35,
+          r: 6.5,
+          alpha: 0.92
+        });
+      }
+
+      dCtx.clearRect(0, 0, dw, dh);
+      // Faint glowing pins & 2 regional nodes
+      pegs.forEach((p, idx) => {
+        if (p.flash > 0) p.flash = Math.max(0, p.flash - dt * 3);
+        const isNode = idx === 8 || idx === 11;
+        dCtx.fillStyle = isNode ? gCol : (p.flash > 0 ? '#fde047' : 'rgba(245, 220, 140, 0.48)');
+        dCtx.globalAlpha = isNode ? (0.55 + p.flash * 0.45) : (0.45 + p.flash * 0.55);
+        dCtx.beginPath();
+        dCtx.arc(p.x, p.y, isNode ? p.r + 1.8 : p.r, 0, Math.PI * 2);
+        dCtx.fill();
+      });
+      dCtx.globalAlpha = 1;
+
+      for (let i = balls.length - 1; i >= 0; i--) {
+        const b = balls[i];
+        b.vy += 290 * dt;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        if (b.x < b.r + 10) { b.x = b.r + 10; b.vx = Math.abs(b.vx) * 0.8; }
+        if (b.x > dw - b.r - 10) { b.x = dw - b.r - 10; b.vx = -Math.abs(b.vx) * 0.8; }
+        pegs.forEach(p => {
+          const dx = b.x - p.x, dy = b.y - p.y;
+          const dist = Math.hypot(dx, dy);
+          const minD = b.r + p.r;
+          if (dist < minD && dist > 0.01) {
+            const nx = dx / dist, ny = dy / dist;
+            b.x = p.x + nx * minD;
+            b.y = p.y + ny * minD;
+            const dot = b.vx * nx + b.vy * ny;
+            if (dot < 0) {
+              b.vx = (b.vx - 2 * dot * nx) * 0.84;
+              b.vy = (b.vy - 2 * dot * ny) * 0.84;
+              p.flash = 1;
+              for (let s = 0; s < 3; s++) {
+                sparks.push({ x: p.x, y: p.y, vx: (Math.random() - 0.5) * 90, vy: -20 - Math.random() * 55, life: 0.45 });
+              }
+            }
+          }
+        });
+        if (b.y > dh - 24) b.alpha -= dt * 3;
+        if (b.alpha <= 0 || b.y > dh + 16) {
+          balls.splice(i, 1);
+          continue;
+        }
+        dCtx.save();
+        dCtx.globalAlpha = Math.max(0, b.alpha);
+        drawMarbleShowa(dCtx, mObj, b.x, b.y, b.r, false);
+        dCtx.restore();
+      }
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i];
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.life -= dt;
+        if (sp.life <= 0) { sparks.splice(i, 1); continue; }
+        dCtx.fillStyle = gCol;
+        dCtx.globalAlpha = sp.life * 2;
+        dCtx.fillRect(sp.x, sp.y, 2, 2);
+      }
+      dCtx.globalAlpha = 1;
+      parlorDemoRaf = requestAnimationFrame(tick);
+    };
+    parlorDemoRaf = requestAnimationFrame(tick);
+  }
   let activeChapter = 0;
 
   let mapBackdropCache = null;
@@ -3215,20 +3873,70 @@
       });
       defs.appendChild(cp);
     });
+    const vClip = document.createElementNS(NS, 'clipPath');
+    vClip.setAttribute('id', 'clipVenturePlate');
+    const vClipPath = document.createElementNS(NS, 'path');
+    vClipPath.setAttribute('d', 'M 548,294 L 564,242 L 578,202 L 614,198 L 642,222 L 648,266 L 622,318 Z');
+    vClip.appendChild(vClipPath);
+    defs.appendChild(vClip);
     svg.appendChild(defs);
+
+    // Ambient Drifting Woodblock Sea Clouds
+    const ambientG = document.createElementNS(NS, 'g');
+    ambientG.setAttribute('class', 'map-ambient');
+    ambientG.setAttribute('pointer-events', 'none');
+    [
+      { cls: 'map-cloud c1', d: 'M 40,140 Q 95,118 155,134 Q 210,120 265,140 Q 215,158 150,152 Q 90,162 40,140 Z' },
+      { cls: 'map-cloud c2', d: 'M 320,220 Q 375,202 425,218 Q 475,204 520,222 Q 470,238 415,232 Q 365,240 320,220 Z' },
+      { cls: 'map-cloud c3', d: 'M 190,710 Q 250,690 315,706 Q 370,692 420,712 Q 365,728 300,722 Q 240,730 190,710 Z' }
+    ].forEach(c => {
+      const cp = document.createElementNS(NS, 'path');
+      cp.setAttribute('d', c.d);
+      cp.setAttribute('class', c.cls);
+      ambientG.appendChild(cp);
+    });
+    [
+      { x: 80,  y: 290, cls: 'map-wave w1' },
+      { x: 240, y: 210, cls: 'map-wave w2' },
+      { x: 450, y: 140, cls: 'map-wave w3' },
+      { x: 290, y: 770, cls: 'map-wave w4' },
+      { x: 755, y: 390, cls: 'map-wave w5' }
+    ].forEach(w => {
+      const wp = document.createElementNS(NS, 'path');
+      wp.setAttribute('d', `M ${w.x},${w.y} q 10,-6 20,0 t 20,0`);
+      wp.setAttribute('class', w.cls);
+      ambientG.appendChild(wp);
+    });
+    svg.appendChild(ambientG);
 
     // Progression route connecting territories 0..9
     const routePts = TERRITORIES.map(t => [t.lx, t.ly]);
+    const unlockedPts = [routePts[0]];
     for (let i = 0; i < routePts.length - 1; i++) {
       const unlockedSeg = isChapterUnlocked(i + 1);
+      if (unlockedSeg) unlockedPts.push(routePts[i + 1]);
       const ln = document.createElementNS(NS, 'line');
       ln.setAttribute('x1', routePts[i][0]); ln.setAttribute('y1', routePts[i][1]);
       ln.setAttribute('x2', routePts[i + 1][0]); ln.setAttribute('y2', routePts[i + 1][1]);
       ln.setAttribute('stroke', unlockedSeg ? '#f0d078' : 'rgba(220,200,160,0.28)');
       ln.setAttribute('stroke-width', unlockedSeg ? '3' : '1.8');
       ln.setAttribute('stroke-dasharray', '7 5');
+      if (unlockedSeg) ln.setAttribute('class', 'route-line-active');
       ln.setAttribute('pointer-events', 'none');
       svg.appendChild(ln);
+    }
+    if (unlockedPts.length >= 2) {
+      const routeD = unlockedPts.map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${pt[0]},${pt[1]}`).join(' ');
+      const cruiser = document.createElementNS(NS, 'circle');
+      cruiser.setAttribute('r', '4.5');
+      cruiser.setAttribute('class', 'route-cruiser');
+      cruiser.setAttribute('pointer-events', 'none');
+      const anim = document.createElementNS(NS, 'animateMotion');
+      anim.setAttribute('dur', `${Math.max(4.5, unlockedPts.length * 1.4)}s`);
+      anim.setAttribute('repeatCount', 'indefinite');
+      anim.setAttribute('path', routeD);
+      cruiser.appendChild(anim);
+      svg.appendChild(cruiser);
     }
 
     let frontierCh = 0;
@@ -3251,7 +3959,7 @@
       const combinedD = t.paths.join(' ');
 
       const g = document.createElementNS(NS, 'g');
-      g.setAttribute('class', `svg-plate ${unlocked ? '' : 'locked-plate'} ${t.ch === 9 ? 'teito-svg' : ''}`);
+      g.setAttribute('class', `svg-plate ${unlocked ? '' : 'locked-plate'} ${isFrontier ? 'frontier-plate' : ''} ${allClear ? 'cleared-plate' : ''} ${t.ch === 9 ? 'teito-svg' : ''}`);
       g.setAttribute('data-ch', String(t.ch));
 
       // 1. 3D Carved Woodblock Extrusion Base
@@ -3404,6 +4112,17 @@
         else onSelect(t.ch);
       });
       svg.appendChild(g);
+      if (isFrontier) {
+        [0, 1].forEach(ri => {
+          const rip = document.createElementNS(NS, 'circle');
+          rip.setAttribute('cx', String(t.lx));
+          rip.setAttribute('cy', String(t.ly));
+          rip.setAttribute('r', '26');
+          rip.setAttribute('class', `frontier-ripple ${ri === 1 ? 'delay' : ''}`);
+          rip.setAttribute('pointer-events', 'none');
+          svg.appendChild(rip);
+        });
+      }
     });
 
     // Clickable Tohoku Polygon Plate for 千兩倍增台 (Venture Vault)
@@ -3470,11 +4189,62 @@
       vSub.textContent = '1.15x~4.5x';
       vg.appendChild(vSub);
 
+      const vSheen = document.createElementNS(NS, 'rect');
+      vSheen.setAttribute('x', '510');
+      vSheen.setAttribute('y', '185');
+      vSheen.setAttribute('width', '42');
+      vSheen.setAttribute('height', '160');
+      vSheen.setAttribute('fill', 'rgba(253, 224, 71, 0.28)');
+      vSheen.setAttribute('clip-path', 'url(#clipVenturePlate)');
+      vSheen.setAttribute('class', 'venture-sheen');
+      vSheen.setAttribute('pointer-events', 'none');
+      vg.appendChild(vSheen);
+
       vg.addEventListener('mouseenter', () => { if (onHover) onHover('venture'); });
       vg.addEventListener('mouseleave', () => { if (onHover) onHover(null); });
       vg.addEventListener('click', () => onVenture());
       svg.appendChild(vg);
     }
+
+    // Foreground Drifting Sakura & Gold Foil Flecks
+    const petalG = document.createElementNS(NS, 'g');
+    petalG.setAttribute('class', 'map-petals');
+    petalG.setAttribute('pointer-events', 'none');
+    [
+      { x: 140, y: 120, cls: 'map-petal p1' },
+      { x: 380, y: 90,  cls: 'map-petal p2' },
+      { x: 690, y: 240, cls: 'map-petal p3' },
+      { x: 250, y: 490, cls: 'map-petal p4' },
+      { x: 510, y: 450, cls: 'map-petal p5' },
+      { x: 740, y: 520, cls: 'map-petal p6' }
+    ].forEach(pt => {
+      const el = document.createElementNS(NS, 'ellipse');
+      el.setAttribute('cx', String(pt.x));
+      el.setAttribute('cy', String(pt.y));
+      el.setAttribute('rx', '4.2');
+      el.setAttribute('ry', '2.4');
+      el.setAttribute('class', pt.cls);
+      petalG.appendChild(el);
+    });
+    svg.appendChild(petalG);
+
+    // Animated Magnetic Compass Needle at (72, 74)
+    const compassG = document.createElementNS(NS, 'g');
+    compassG.setAttribute('class', 'map-compass-needle');
+    compassG.setAttribute('pointer-events', 'none');
+    const northTri = document.createElementNS(NS, 'polygon');
+    northTri.setAttribute('points', '72,53 76,74 68,74');
+    northTri.setAttribute('fill', '#a82b24');
+    const southTri = document.createElementNS(NS, 'polygon');
+    southTri.setAttribute('points', '72,95 76,74 68,74');
+    southTri.setAttribute('fill', '#c9973b');
+    const rivet = document.createElementNS(NS, 'circle');
+    rivet.setAttribute('cx', '72'); rivet.setAttribute('cy', '74'); rivet.setAttribute('r', '3');
+    rivet.setAttribute('fill', '#f5dc8c'); rivet.setAttribute('stroke', '#241912'); rivet.setAttribute('stroke-width', '1');
+    compassG.appendChild(northTri);
+    compassG.appendChild(southTri);
+    compassG.appendChild(rivet);
+    svg.appendChild(compassG);
 
     return svg;
   }
@@ -3501,7 +4271,8 @@
     }
     openGuideBtn.textContent = L('新手手習', '手習帳', 'Guide');
     settingsBtn.textContent = L('設定', '設定', 'Set');
-    musicMenuBtn.textContent = L('曲目', '曲目', 'BGM');
+    if (musicMenuBtn) musicMenuBtn.textContent = L('曲目', '曲目', 'BGM');
+    updateSignboardVinyl();
     const tabNames = {
       stages: L('關卡番付', '番付', 'Stages'),
       marbles: L('彈珠收藏', '玉蔵', 'Marbles'),
@@ -3599,12 +4370,16 @@
   }
 
   function renderHub() {
+    stopParlorDemo();
     ensureDailyFresh();
     if (previewRecordId && musicModal.classList.contains('hidden')) {
       stopRecordPreview(false);
     }
+    const frontierStage = STAGES.find(st => isStageUnlocked(st) && !(save.clearedStages || []).includes(st.id)) || STAGES[STAGES.length - 1];
+    const frontierCh = frontierStage ? (frontierStage.ch || 0) : 0;
+    const displayCh = (hubStageView === 'parlor' && parlorDisplayCh !== null && isChapterUnlocked(parlorDisplayCh)) ? parlorDisplayCh : frontierCh;
     if (activeTab === 'stages') {
-      document.body.dataset.chapter = hubStageView === 'region' ? String(activeChapter) : (hubStageView === 'challenge' ? '4' : '0');
+      document.body.dataset.chapter = hubStageView === 'region' ? String(activeChapter) : (hubStageView === 'challenge' ? '4' : (hubStageView === 'parlor' ? String(displayCh) : '0'));
     } else {
       delete document.body.dataset.chapter;
     }
@@ -3618,52 +4393,270 @@
     applyCabinetTheme(tObj);
     updateAudioButtons();
     applyLocale();
-    drawHubBackdrop(hubStageView === 'region' ? activeChapter : (hubStageView === 'challenge' ? 6 : 0), activeTab);
+    drawHubBackdrop(hubStageView === 'region' ? activeChapter : (hubStageView === 'challenge' ? 6 : (hubStageView === 'parlor' ? displayCh : 0)), activeTab);
     hubGemsEl.textContent = save.gems;
     hubPlayerName.textContent = save.playerName || L('昭和打珠師', '昭和打ち師', 'Player');
     hubEquippedMarble.textContent = T(mObj, 'name');
     hubEquippedTheme.textContent = T(tObj, 'name');
 
-    bTabs.forEach(t => t.classList.toggle('active', t.dataset.tab === activeTab));
+    const clearedCnt = (save.clearedStages || []).length;
+    const tabUnlocked = {
+      stages: true,
+      marbles: true,
+      upgrades: clearedCnt >= 1,
+      codex: clearedCnt >= 1,
+      themes: clearedCnt >= 2
+    };
+    if (hubKeepsakeBtn) {
+      const kCount = (save.artifacts || []).length;
+      const kSets = ARTIFACT_SETS.filter(s => hasArtifactSet(s.id)).length;
+      hubKeepsakeBtn.textContent = kSets > 0
+        ? L(`名物 ${kCount}/9 ★${kSets}組`, `名物 ${kCount}/9 ★${kSets}`, `Keepsakes ${kCount}/9 ★${kSets}`)
+        : L(`名物 ${kCount}/9`, `名物 ${kCount}/9`, `Keepsakes ${kCount}/9`);
+      hubKeepsakeBtn.classList.toggle('has-set', kSets > 0);
+    }
+    if (!tabUnlocked[activeTab]) activeTab = 'stages';
+    bTabs.forEach(t => {
+      const ok = tabUnlocked[t.dataset.tab] !== false;
+      t.classList.toggle('hidden', !ok);
+      t.classList.toggle('active', t.dataset.tab === activeTab);
+    });
+    if (clearedCnt < 2 && hubStageView === 'challenge') hubStageView = 'parlor';
     hubContent.innerHTML = '';
     hubContent.classList.toggle('stages-layout', activeTab === 'stages');
+    hubContent.classList.toggle('parlor-layout', activeTab === 'stages' && hubStageView === 'parlor');
     hubContent.classList.toggle('map-layout', activeTab === 'stages' && hubStageView === 'map');
     hubContent.classList.toggle('challenge-layout', activeTab === 'stages' && hubStageView === 'challenge');
 
     if (activeTab === 'stages') {
-      if (hubStageView === 'map' || hubStageView === 'challenge') {
+      const unlockedChapters = [];
+      const newlyUnlocked = [];
+      for (let k = 0; k < CAMPAIGN_CHAPTERS; k++) {
+        if (isChapterUnlocked(k)) {
+          unlockedChapters.push(k);
+          if (!save.seenUnlockedChapters) save.seenUnlockedChapters = [0];
+          if (!save.seenUnlockedChapters.includes(k)) {
+            save.seenUnlockedChapters.push(k);
+            newlyUnlocked.push(k);
+          }
+        }
+      }
+      if (newlyUnlocked.length) {
+        persist();
+        openUnlockModal(newlyUnlocked[0]);
+      }
+
+      if (hubStageView === 'parlor' || hubStageView === 'map' || hubStageView === 'challenge') {
         const bar = document.createElement('div');
         bar.className = 'sub-filter-bar';
-        [
-          { id: 'map', label: L('大日本番付圖 (十區)', '日本番付地図 (十区)', 'Japan Map (10 Regions)') },
-          { id: 'challenge', label: L('天下御免 · 挑戰試煉', '天下御免・挑戦試練', 'Challenge Modes') }
-        ].forEach(opt => {
+        const navOpts = [
+          { id: 'parlor', label: L('遊技場店面', '遊技場店頭', 'Parlor Front') },
+          { id: 'map', label: L('大日本番付圖 (十區)', '日本番付地図 (十区)', 'Japan Map (10 Regions)') }
+        ];
+        if (clearedCnt >= 2) {
+          navOpts.push({ id: 'challenge', label: L('天下御免 · 挑戰試煉', '天下御免・挑戦試練', 'Challenge Modes') });
+        }
+        navOpts.forEach(opt => {
           const b = document.createElement('button');
           b.className = `sub-pill ${hubStageView === opt.id ? 'active' : ''}`;
           b.textContent = opt.label;
-          b.addEventListener('click', () => { hubStageView = opt.id; renderHub(); });
+          b.addEventListener('click', () => {
+            hubStageView = opt.id;
+            if (opt.id === 'parlor' || opt.id === 'map') {
+              if (!save.settings) save.settings = {};
+              save.settings.homeView = opt.id;
+              persist();
+            }
+            renderHub();
+          });
           bar.appendChild(b);
         });
         hubContent.appendChild(bar);
       }
 
-      if (hubStageView === 'map') {
-        const unlockedChapters = [];
-        const newlyUnlocked = [];
-        for (let k = 0; k < CAMPAIGN_CHAPTERS; k++) {
-          if (isChapterUnlocked(k)) {
-            unlockedChapters.push(k);
-            if (!save.seenUnlockedChapters) save.seenUnlockedChapters = [0];
-            if (!save.seenUnlockedChapters.includes(k)) {
-              save.seenUnlockedChapters.push(k);
-              newlyUnlocked.push(k);
-            }
+      if (hubStageView === 'parlor') {
+        const ci = CHAPTER_I18N[displayCh] || CHAPTER_I18N[0];
+        const vi = CHAPTER_VISTA_INFO[displayCh] || CHAPTER_VISTA_INFO[0];
+        const gm = REGION_GIMMICKS[displayCh] || REGION_GIMMICKS[0];
+        const sr = REGION_SYNERGY_REASON[displayCh] || REGION_SYNERGY_REASON[0];
+        const fStages = STAGES.filter(st => st.ch === displayCh);
+        const fCleared = fStages.filter(st => (save.clearedStages || []).includes(st.id)).length;
+        const displayStage = fStages.find(st => isStageUnlocked(st) && !(save.clearedStages || []).includes(st.id)) || fStages[fStages.length - 1] || frontierStage;
+        const fFee = stageEntryFee(displayStage);
+        const canAffordNext = save.gems >= fFee;
+        const synOk = isMarbleSynergy(displayCh, mObj.id);
+        const recoIds = REGION_MARBLE_RECO[displayCh] || [];
+        const recoNames = recoIds.map(id => {
+          const rm = MARBLES.find(m => m.id === id);
+          return rm ? T(rm, 'name') : id;
+        }).join(' / ');
+        const ownedRecoId = !synOk ? recoIds.find(id => (save.unlockedMarbles || []).includes(id)) : null;
+        const regArtSt = fStages.find(st => getStageArtifact(st.id));
+        const regArtInfo = regArtSt ? getStageArtifact(regArtSt.id) : null;
+        const regArtOwned = !!(regArtInfo && (save.artifacts || []).includes(regArtInfo.piece.id));
+        const stageKs = getStageArtifact(displayStage.id);
+        const stageKsNeeded = !!(stageKs && !(save.artifacts || []).includes(stageKs.piece.id));
+        const sealText = stageKsNeeded
+          ? L('名物挑戰！', '名物挑戦！', 'Keepsake!')
+          : displayStage.boss
+            ? L('首領決戰！', 'ボス戦！', 'Boss!')
+            : L('推薦出陣', 'おすすめ', 'Featured');
+        const showPaging = unlockedChapters.length >= 2;
+
+        const hero = document.createElement('div');
+        hero.className = 'parlor-hero-card';
+        hero.innerHTML = `
+          <div class="parlor-vista-wrap">
+            <img class="parlor-vista-img" src="./vista_ch${displayCh}.webp" alt="" />
+            <canvas id="parlorVistaFxCv" class="vista-fx-cv" width="390" height="150"></canvas>
+            <canvas id="parlorDemoCv" class="parlor-demo-cv" width="390" height="150"></canvas>
+            <div class="parlor-glass-sheen" aria-hidden="true"></div>
+            <div class="parlor-lantern-garland" aria-hidden="true">
+              <span class="p-lantern"></span><span class="p-lantern cream"></span><span class="p-lantern"></span>
+              <span class="p-lantern cream"></span><span class="p-lantern"></span><span class="p-lantern cream"></span><span class="p-lantern"></span>
+            </div>
+            ${showPaging ? `<button id="parlorPrevChBtn" class="parlor-vista-nav prev" type="button" title="上一地區">‹</button><button id="parlorNextChBtn" class="parlor-vista-nav next" type="button" title="下一地區">›</button>` : ''}
+            <div class="parlor-vista-overlay">
+              <div class="parlor-vista-top">
+                <span class="parlor-region-badge">${L(ci.zh, ci.ja, ci.en)}</span>
+                <span class="parlor-clear-pill">${L(`本區制霸 ${fCleared}/3`, `制覇 ${fCleared}/3`, `${fCleared}/3 Clear`)}</span>
+              </div>
+              <div class="parlor-vista-bottom">
+                <strong>${L(vi.zh, vi.ja, vi.en)} · ${L(gm.zh, gm.ja, gm.en)}</strong>
+                <small>${L(gm.descZh, gm.descJa, gm.descEn)}</small>
+              </div>
+            </div>
+            <span class="parlor-sticker-seal">${sealText}</span>
+          </div>
+          <div class="parlor-counter-row">
+            <div class="parlor-counter-item">
+              <canvas id="parlorMarbleCv" width="26" height="26"></canvas>
+              <div class="parlor-counter-txt">
+                <strong>${T(mObj, 'name')} ${synOk ? `<span class="parlor-syn-badge">${L('風土共鳴◎', '風土共鳴◎', 'Synergy◎')}</span>` : ''}</strong>
+                <span>${synOk ? L(sr.shortZh, sr.shortJa, sr.shortEn) : L(`本區推薦：${recoNames}`, `推奨玉：${recoNames}`, `Best: ${recoNames}`)}</span>
+              </div>
+              ${ownedRecoId ? `<button id="parlorQuickSwapBtn" class="parlor-quick-swap" type="button">${L('一鍵換珠', '相性玉へ', 'Swap')}</button>` : ''}
+            </div>
+            ${regArtInfo ? `
+              <div class="parlor-counter-item right">
+                <canvas id="parlorKsCv" width="26" height="26"></canvas>
+                <div class="parlor-counter-txt">
+                  <strong>${T(regArtInfo.piece, 'name')}</strong>
+                  <span>${regArtOwned ? L('★本區名物已藏', '★所持済', '★Owned') : L(`名物目標 $${regArtInfo.piece.minScore}`, `目標 $${regArtInfo.piece.minScore}`, `Goal $${regArtInfo.piece.minScore}`)}</span>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+          <button id="parlorPlayBtn" class="enamel-btn primary parlor-plunger-cta" type="button">
+            <span class="plunger-knob-tag">${L('拉桿進台', '発射', 'LAUNCH')}</span>
+            <span>${
+              canAffordNext
+                ? (fFee === 0
+                    ? L(`${stageTitle(displayStage)}（免費）`, `${stageTitle(displayStage)}（無料）`, `${stageTitle(displayStage)} (Free)`)
+                    : L(`${stageTitle(displayStage)}（入場 ${fFee}錠）`, `${stageTitle(displayStage)}（入場 ${fFee}）`, `${stageTitle(displayStage)} (${fFee})`))
+                : L(`金錠不足 (需 ${fFee}錠) · 進第壹關打錢`, `金塊不足 (必要 ${fFee}) · 第一台無料`, `Need ${fFee} · Farm Stage 1`)
+            }</span>
+          </button>
+          <div class="parlor-sub-actions">
+            <button id="parlorRegionBtn" class="enamel-btn secondary" type="button">${L(`瀏覽【${ci.zh}】關卡`, `【${ci.ja}】の盤一覧`, `Browse ${ci.en}`)}</button>
+            <button id="parlorMapBtn" class="enamel-btn secondary" type="button">${L('展開全國番付地圖', '全国番付地図を開く', 'Open Japan Map')}</button>
+          </div>
+        `;
+        drawMarbleShowa(hero.querySelector('#parlorMarbleCv').getContext('2d'), mObj, 13, 13, 10, false);
+        const pKsCv = hero.querySelector('#parlorKsCv');
+        if (pKsCv && regArtInfo) {
+          drawKeepsakeIcon(pKsCv.getContext('2d'), regArtInfo.piece.id, 13, 13, 11, regArtOwned);
+        }
+        startParlorDemo(hero.querySelector('#parlorDemoCv'), displayCh, mObj);
+        startRegionVistaFx(hero.querySelector('#parlorVistaFxCv'), displayCh, `./vista_ch${displayCh}.webp`);
+        if (showPaging) {
+          const curIdx = unlockedChapters.indexOf(displayCh);
+          hero.querySelector('#parlorPrevChBtn').addEventListener('click', () => {
+            const nextIdx = (curIdx - 1 + unlockedChapters.length) % unlockedChapters.length;
+            parlorDisplayCh = unlockedChapters[nextIdx];
+            sfxWoodThud();
+            renderHub();
+          });
+          hero.querySelector('#parlorNextChBtn').addEventListener('click', () => {
+            const nextIdx = (curIdx + 1) % unlockedChapters.length;
+            parlorDisplayCh = unlockedChapters[nextIdx];
+            sfxWoodThud();
+            renderHub();
+          });
+        }
+        const swapBtn = hero.querySelector('#parlorQuickSwapBtn');
+        if (swapBtn && ownedRecoId) {
+          swapBtn.addEventListener('click', () => {
+            save.equippedMarble = ownedRecoId;
+            persist();
+            sfxChinJara();
+            renderHub();
+          });
+        }
+        hero.querySelector('#parlorPlayBtn').addEventListener('click', () => {
+          startStage(canAffordNext ? displayStage.id : 0, 'campaign');
+        });
+        hero.querySelector('#parlorRegionBtn').addEventListener('click', () => {
+          activeChapter = displayCh;
+          hubStageView = 'region';
+          sfxWoodThud();
+          renderHub();
+        });
+        hero.querySelector('#parlorMapBtn').addEventListener('click', () => {
+          hubStageView = 'map';
+          if (save.settings) { save.settings.homeView = 'map'; persist(); }
+          sfxWoodThud();
+          renderHub();
+        });
+        hubContent.appendChild(hero);
+
+        const miniGrid = document.createElement('div');
+        miniGrid.className = 'parlor-mini-grid';
+
+        const ownedKs = save.artifacts || [];
+        const previewPieces = ARTIFACT_SETS.flatMap(s => s.pieces).slice(0, 4);
+        const ksCard = document.createElement('button');
+        ksCard.type = 'button';
+        ksCard.className = 'parlor-mini-card';
+        ksCard.innerHTML = `
+          <div class="parlor-mini-top">
+            <strong>${L('巡業名物架', '巡業名物棚', 'Keepsake Shelf')}</strong>
+            <span>${ownedKs.length}/9</span>
+          </div>
+          <div class="parlor-ks-strip">${previewPieces.map(p => `<canvas data-ks="${p.id}" data-owned="${ownedKs.includes(p.id) ? 1 : 0}" width="24" height="24"></canvas>`).join('')}</div>
+          <small>${L('點擊查看昭和巡業名物帳 ›', 'タップで名物帳を開く ›', 'View Keepsake Ledger ›')}</small>
+        `;
+        ksCard.querySelectorAll('canvas').forEach(cv => {
+          drawKeepsakeIcon(cv.getContext('2d'), cv.dataset.ks, 12, 12, 10, cv.dataset.owned === '1');
+        });
+        ksCard.addEventListener('click', () => {
+          activeTab = 'codex';
+          sfxWoodThud();
+          renderHub();
+          const el = document.getElementById('keepsakeShowcaseBanner');
+          if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        miniGrid.appendChild(ksCard);
+
+        const claimableQ = getDailyQuests().find(q => (save.dailyStats[q.key] || 0) >= q.target && !(save.claimedDailyQuests || []).includes(q.id));
+        const rightCard = document.createElement('button');
+        rightCard.type = 'button';
+        rightCard.className = `parlor-mini-card ${claimableQ ? 'highlight' : ''}`;
+        rightCard.innerHTML = claimableQ
+          ? `<div class="parlor-mini-top"><strong>${L('懸賞可領取！', '懸賞受取可能！', 'Quest Ready!')}</strong><span>+${claimableQ.reward}</span></div><div class="parlor-mini-desc">${T(claimableQ, 'title')}</div><small>${L('點擊前往手帖領金錠 ›', 'タップで金塊を受取 ›', 'Claim in Ledger ›')}</small>`
+          : `<div class="parlor-mini-top"><strong>${L('第壹關打錢台', '第一台無料稼ぎ', 'Free Farm Stage 1')}</strong><span>${L(`+${stage0FarmReward()}起`, `+${stage0FarmReward()}〜`, `+${stage0FarmReward()}+`)}</span></div><div class="parlor-mini-desc">${L('永久免費入場 · 累積起始金錠', 'いつでも入場無料・金塊稼ぎ', 'Always free entry to farm ingots')}</div><small>${L('點擊立刻進台 ›', 'タップでプレイ ›', 'Play Stage 1 ›')}</small>`;
+        rightCard.addEventListener('click', () => {
+          if (claimableQ) {
+            activeTab = 'codex';
+            sfxWoodThud();
+            renderHub();
+          } else {
+            startStage(0, 'campaign');
           }
-        }
-        if (newlyUnlocked.length) {
-          persist();
-          sfxChinJara();
-        }
+        });
+        miniGrid.appendChild(rightCard);
+        hubContent.appendChild(miniGrid);
+      } else if (hubStageView === 'map') {
 
         const mapCard = document.createElement('div');
         mapCard.className = 'japan-map-card';
@@ -3730,6 +4723,10 @@
           }
         );
         inner.appendChild(svgMap);
+        if (clearedCnt < 2) {
+          const vp = svgMap.querySelector('.venture-map-plate');
+          if (vp) vp.style.display = 'none';
+        }
         hubContent.appendChild(mapCard);
       } else if (hubStageView === 'region') {
         if (!isChapterUnlocked(activeChapter)) activeChapter = 0;
@@ -3815,23 +4812,55 @@
         }
         hubContent.appendChild(qmBar);
 
+        const activeMarbleId = pendingLoanerMarbleId || save.equippedMarble || 'brass';
+        const activeMObj = MARBLES.find(x => x.id === activeMarbleId) || MARBLES[0];
+        const synActive = isMarbleSynergy(activeChapter, activeMarbleId);
+        const synReason = REGION_SYNERGY_REASON[activeChapter];
+        const recoNames = recoIds.map(id => {
+          const rm = MARBLES.find(x => x.id === id);
+          return rm ? T(rm, 'name') : id;
+        }).join(' / ');
+        const synNote = document.createElement('div');
+        synNote.className = `qm-synergy-note ${synActive ? 'active' : ''}`;
+        synNote.innerHTML = synActive
+          ? L(
+              `<strong>相性◎已啟動（${T(activeMObj, 'name')}）：</strong>${synReason ? synReason.zh : ''}`,
+              `<strong>相性◎発動中（${T(activeMObj, 'name')}）：</strong>${synReason ? synReason.ja : ''}`,
+              `<strong>Synergy Active (${T(activeMObj, 'name')}):</strong> ${synReason ? synReason.en : ''}`
+            )
+          : L(
+              `本區相性推薦：<strong>${recoNames}</strong> — ${synReason ? synReason.zh : ''}`,
+              `推奨相性玉：<strong>${recoNames}</strong> — ${synReason ? synReason.ja : ''}`,
+              `Recommended: <strong>${recoNames}</strong> — ${synReason ? synReason.en : ''}`
+            );
+        hubContent.appendChild(synNote);
+
         const vistaInfo = CHAPTER_VISTA_INFO[activeChapter] || CHAPTER_VISTA_INFO[0];
         const gmInfo = REGION_GIMMICKS[activeChapter] || REGION_GIMMICKS[0];
-        const vistaBadge = L(`制霸 ${chClearedCount}/3`, `制覇 ${chClearedCount}/3`, `${chClearedCount}/3 Clear`);
+        const regionStages = STAGES.filter(st => st.ch === activeChapter);
+        const regArtStage = regionStages.find(st => getStageArtifact(st.id));
+        const regArt = regArtStage ? getStageArtifact(regArtStage.id) : null;
+        const regArtBadge = regArt
+          ? ((save.artifacts || []).includes(regArt.piece.id)
+              ? L(` · ★名物「${regArt.piece.name}」已藏`, ` · ★名物「${regArt.piece.nameJa}」所持`, ` · ★${regArt.piece.nameEn} Owned`)
+              : L(` · 名物「${regArt.piece.name}」$${regArt.piece.minScore}`, ` · 名物「${regArt.piece.nameJa}」$${regArt.piece.minScore}`, ` · ${regArt.piece.nameEn} ($${regArt.piece.minScore})`))
+          : '';
+        const vistaBadge = L(`制霸 ${chClearedCount}/3`, `制覇 ${chClearedCount}/3`, `${chClearedCount}/3 Clear`) + regArtBadge;
         const vistaCard = document.createElement('div');
         vistaCard.className = 'chapter-vista-card';
         vistaCard.innerHTML = `
           <div class="vista-inner">
             <img class="vista-art-img" src="./vista_ch${activeChapter}.webp" alt="" />
+            <canvas class="vista-fx-cv" width="400" height="106"></canvas>
             <div class="vista-caption-bar">
               <span>${L(vistaInfo.zh, vistaInfo.ja, vistaInfo.en)} · ${L(gmInfo.zh, gmInfo.ja, gmInfo.en)}</span>
               <small>${L(gmInfo.descZh, gmInfo.descJa, gmInfo.descEn)} · ${vistaBadge}</small>
             </div>
           </div>
         `;
+        startRegionVistaFx(vistaCard.querySelector('.vista-fx-cv'), activeChapter, `./vista_ch${activeChapter}.webp`);
         hubContent.appendChild(vistaCard);
 
-        const regionStages = STAGES.filter(st => st.ch === activeChapter);
         const minUnlockedFee = regionStages
           .filter(st => isStageUnlocked(st))
           .reduce((min, st) => Math.min(min, stageEntryFee(st)), Infinity);
@@ -3871,6 +4900,12 @@
                   <div>${st.boss ? `${L('首領','ボス','Boss')} ${T(BOSS_INFO[st.boss], 'tag')}` : `${L('首波','初回','Bill')} $${st.bills[0]}`}</div>
                   ${st.boss ? `<div class="boss-rule-inline">${T(BOSS_INFO[st.boss], 'desc')}</div>` : ''}
                   <div>${L('最高','最高','Best')} $${best} · ${st.bills.length}${L('波','波','W')} · ${fee === 0 ? L('免費入場','無料','Free') : L(`入場 ${fee}錠`, `入場 ${fee}`, `Fee ${fee}`)}</div>
+                  ${(() => {
+                    const artDrop = getStageArtifact(st.id);
+                    if (!artDrop) return '';
+                    const hasArt = (save.artifacts || []).includes(artDrop.piece.id);
+                    return `<div class="artifact-drop-pill ${hasArt ? 'owned' : ''}"><canvas class="keepsake-mini-cv" data-ks="${artDrop.piece.id}" data-owned="${hasArt ? 1 : 0}" width="18" height="18"></canvas>${hasArt ? L('已藏：', '所持：', 'Owned: ') : L('名物：', '名物：', 'Keepsake: ')}${T(artDrop.piece, 'name')}${hasArt ? '' : ` ($${artDrop.piece.minScore})`}</div>`;
+                  })()}
                 </div>
               </div>
               <button class="enamel-btn ${st.boss ? 'primary' : ''}" ${stUnlocked && canAfford ? '' : 'disabled'}>${
@@ -3884,7 +4919,11 @@
               }</button>
             </div>
           `;
-          drawStageMiniSchematic(card.querySelector('canvas'), st, tObj);
+          drawStageMiniSchematic(card.querySelector('.mini-board-cv'), st, tObj);
+          const ksCv = card.querySelector('.keepsake-mini-cv');
+          if (ksCv) {
+            drawKeepsakeIcon(ksCv.getContext('2d'), ksCv.dataset.ks, 9, 9, 7.5, ksCv.dataset.owned === '1');
+          }
           const btn = card.querySelector('button');
           if (stUnlocked && canAfford) btn.addEventListener('click', () => startStage(st.id, 'campaign'));
           hubContent.appendChild(card);
@@ -3897,12 +4936,14 @@
         vistaCard.innerHTML = `
           <div class="vista-inner">
             <img class="vista-art-img" src="./vista_challenge.webp" alt="" />
+            <canvas class="vista-fx-cv" width="400" height="106"></canvas>
             <div class="vista-caption-bar">
               <span>${L(vistaInfo.zh, vistaInfo.ja, vistaInfo.en)}</span>
               <small>${L(vistaInfo.subZh, vistaInfo.subJa, vistaInfo.subEn)} · ${L('天下御免', '天下御免', 'Challenge')}</small>
             </div>
           </div>
         `;
+        startRegionVistaFx(vistaCard.querySelector('.vista-fx-cv'), 10, './vista_challenge.webp');
         hubContent.appendChild(vistaCard);
         const dc = getDailyConfig();
         const dailyDone = save.dailyClearedDate === dc.today;
@@ -4122,6 +5163,40 @@
       `;
       hubContent.appendChild(summary);
 
+      // Regional Keepsakes Showcase
+      const artBanner = document.createElement('div');
+      artBanner.id = 'keepsakeShowcaseBanner';
+      artBanner.className = 'section-banner';
+      const ownedArtCount = (save.artifacts || []).length;
+      artBanner.innerHTML = `<span>${L('昭和巡業名物帳','昭和巡業名物帳','Showa Keepsake Ledger')}</span><small>${ownedArtCount}/9</small>`;
+      hubContent.appendChild(artBanner);
+
+      ARTIFACT_SETS.forEach(setObj => {
+        const setComplete = hasArtifactSet(setObj.id);
+        const totalInSet = setObj.pieces.length;
+        const ownedInSet = setObj.pieces.filter(p => (save.artifacts || []).includes(p.id)).length;
+        const card = document.createElement('div');
+        card.className = `showa-card artifact-set-card ${setComplete ? 'equipped' : ''}`;
+        const piecesHtml = setObj.pieces.map(p => {
+          const owned = (save.artifacts || []).includes(p.id);
+          return `<div class="artifact-piece-item ${owned ? 'owned' : ''}"><span class="artifact-piece-left"><canvas class="keepsake-codex-cv" data-ks="${p.id}" data-owned="${owned ? 1 : 0}" width="32" height="32"></canvas><span>${owned ? '★ ' : ''}${T(p, 'name')}</span></span><small>${L(`第${p.stageId + 1}關 · $${p.minScore}`, `第${p.stageId + 1}盤・$${p.minScore}`, `St.${p.stageId + 1} · $${p.minScore}`)}</small></div>`;
+        }).join('');
+        card.innerHTML = `
+          <div class="showa-card-inner">
+            <div class="card-title-row">
+              <h3>${T(setObj, 'name')}</h3>
+              <span class="hanko-mini ${setComplete ? 'jade' : ''}">${ownedInSet}/${totalInSet}</span>
+            </div>
+            <div class="artifact-pieces-row">${piecesHtml}</div>
+            <div class="artifact-set-bonus ${setComplete ? 'active' : ''}">${setComplete ? L('套裝已啟動：', 'セット発動中：', 'Set Active: ') : L(`${totalInSet}件套效果：`, `${totalInSet}点効果：`, `${totalInSet}-Piece Bonus: `)}${T(setObj, 'bonusDesc')}</div>
+          </div>
+        `;
+        card.querySelectorAll('.keepsake-codex-cv').forEach(kcv => {
+          drawKeepsakeIcon(kcv.getContext('2d'), kcv.dataset.ks, 16, 16, 13, kcv.dataset.owned === '1');
+        });
+        hubContent.appendChild(card);
+      });
+
       // Daily Quests
       const qBanner = document.createElement('div');
       qBanner.className = 'section-banner';
@@ -4220,7 +5295,10 @@
 
   bTabs.forEach(t => t.addEventListener('click', () => {
     activeTab = t.dataset.tab;
-    if (activeTab === 'stages') hubStageView = 'map';
+    if (activeTab === 'stages') {
+      const hv = save.settings && save.settings.homeView;
+      hubStageView = hv === 'map' ? 'map' : 'parlor';
+    }
     renderHub();
   }));
 
@@ -4322,15 +5400,16 @@
   function currentWaveBill() {
     if (!run) return 0;
     let base = 0;
-    if (run.mode === 'endless') base = Math.round(240 * Math.pow(1.52, run.wave));
-    else if (run.mode === 'venture') base = Math.round(520 * Math.pow(2.22, run.wave));
+    if (run.mode === 'endless') base = Math.round(300 * Math.pow(1.58, run.wave));
+    else if (run.mode === 'venture') base = Math.round(650 * Math.pow(2.30, run.wave));
     else if (run.mode === 'daily') {
-      const dailyBills = [450, 1250, 2900, 5600];
+      const dailyBills = [650, 1850, 4400, 8800];
       base = dailyBills[Math.min(run.wave, dailyBills.length - 1)];
     } else {
       base = run.stage.bills[run.wave];
     }
-    return Math.round(base * (run.eventBillMult || 1));
+    const mutMult = (run.mutator && run.mutator.id === 'heavy_tax') ? 1.12 : 1;
+    return Math.round(base * (run.eventBillMult || 1) * mutMult);
   }
 
   function currentBoss() {
@@ -4347,6 +5426,7 @@
   }
 
   function startStage(stageId, mode = 'campaign', forceCoach = false, ventureStake = 0) {
+    stopParlorDemo();
     if (previewRecordId) stopRecordPreview(false);
     ensureDailyFresh();
     let stage = STAGES[stageId];
@@ -4401,11 +5481,29 @@
     applyCabinetTheme(theme);
     const inv = buildStarterInventory(stage.ch || 0, mode);
 
+    const pickedMutator = (forceCoach || !save.tutorialDone)
+      ? null
+      : RUN_MUTATORS[Math.floor(Math.random() * RUN_MUTATORS.length)];
+    const craftSetBonus = hasArtifactSet('craft') ? 1 : 0;
+    const mutPullBonus = (pickedMutator && pickedMutator.id === 'craftsman_day') ? 1 : 0;
+    const mutTulipBonus = (pickedMutator && pickedMutator.id === 'tulip_bloom') ? 2 : (pickedMutator && pickedMutator.id === 'lucky_wind') ? 1 : 0;
+    if (pickedMutator && pickedMutator.id === 'craftsman_day') {
+      const pKeys = Object.keys(PARTS);
+      const rk = pKeys[Math.floor(Math.random() * pKeys.length)];
+      inv[rk] = (inv[rk] || 0) + 1;
+    }
+
+    const prefSpd = (save.settings && save.settings.preferredSpeed) || 1;
+    const initSpeed = prefSpd === 3 ? ((save.upgrades.turboGear || 0) >= 1 ? 3 : 2) : (prefSpd === 2 ? 2 : 1);
+
     run = {
       mode,
       ventureStake: mode === 'venture' ? ventureStake : 0,
       turboAdUnlocked: false,
       stage, marble, theme,
+      mutator: pickedMutator,
+      synergyActive: isMarbleSynergy(stage.ch || 0, marble.id),
+      extraLuckyNextWave: 0,
       wave: 0,
       dropsLeft: 5 + (save.upgrades.extraDrops || 0),
       cash: 0,
@@ -4413,7 +5511,7 @@
       inventory: inv,
       selectedPeg: 'split',
       wrenchMode: false,
-      wrenchLeft: 1 + (save.upgrades.wrenchUses || 0) + (marble.id === 'brass' ? 1 : 0),
+      wrenchLeft: 1 + (save.upgrades.wrenchUses || 0) + (marble.id === 'brass' ? 1 : 0) + craftSetBonus + mutPullBonus,
       nudgesLeft: 2 + (save.upgrades.nudgeCap || 0),
       nudgeCd: 0,
       nudgeKickX: 0,
@@ -4424,15 +5522,15 @@
       jackpotsHit: 0,
       coachStep: (forceCoach || !save.tutorialDone) ? 1 : 0,
       coachTargetId: null,
-      speed: 1,
+      speed: initSpeed,
       plungerPull: 0,
       plungerDir: 1,
       charging: false,
-      tulipOpen: save.upgrades.tulipOpening || 0,
+      tulipOpen: (save.upgrades.tulipOpening || 0) + craftSetBonus + mutTulipBonus,
       tulipCd: 0,
       bulbTimer: 0,
       gimmick: { ch: stage.ch || 0, cd: 0, lanternHits: 0, drumFlash: 0, fanFlash: [0, 0], prismFlash: [0, 0], gearFlash: [0, 0], gateFlash: 0, vortexFlash: 0, ventFlash: [0, 0] },
-      pegs: stage.buildPegs().map((p, idx) => ({ ...p, id: idx, level: 1, charge: 0, hits: 0, flash: 0, spin: 0, spinVel: 0 })),
+      pegs: stage.buildPegs().map((p, idx) => ({ ...p, id: idx, level: 1, charge: 0, hits: 0, flash: 0, spin: 0, spinVel: 0, lucky: false })),
       movers: stage.movers.map(mv => ({ ...mv })),
       balls: [],
       particles: [],
@@ -4440,6 +5538,9 @@
       popups: [],
       shake: 0,
       hitStop: 0,
+      slowMoTimer: 0,
+      slowMoScale: 1,
+      feverFlash: 0,
       eventBillMult: 1,
       eventSlotBonus: 0,
       eventEdgeZero: false,
@@ -4450,6 +5551,7 @@
     };
 
     starterRelics.forEach(rid => grantRelic(rid));
+    assignLuckyPegs();
     if (stage.id === 0 && (forceCoach || !save.tutorialDone)) {
       const centerPeg = run.pegs.find(p => Math.abs(p.x - 278) < 12 && Math.abs(p.y - 345) < 12);
       const topPeg = run.pegs.find(p => Math.abs(p.x - 316) < 12 && Math.abs(p.y - 255) < 12);
@@ -4466,8 +5568,138 @@
     updatePlayHUD();
     updateCoachUI();
     cgGameplayStart();
-    if (!run.coachStep) showBoardRuleBanner(4500);
-    else hideBoardRuleBanner();
+    if (stage.id === 0 && (forceCoach || !save.tutorialDone) && tourOverlay) {
+      hideBoardRuleBanner();
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => openSpotlightTour());
+      else openSpotlightTour();
+    } else if (!run.coachStep && !(stage.id === 0 && (save.clearedStages || []).length === 0)) {
+      showBoardRuleBanner(4500);
+      showRegionArrivalStamp(stage.ch || 0);
+    } else {
+      hideBoardRuleBanner();
+    }
+  }
+
+  let arrivalStampTimer = null;
+  function showRegionArrivalStamp(ch) {
+    if (!regionArrivalStamp) return;
+    if (arrivalStampTimer) { clearTimeout(arrivalStampTimer); arrivalStampTimer = null; }
+    const ci = CHAPTER_I18N[ch] || CHAPTER_I18N[0];
+    const gm = REGION_GIMMICKS[ch] || REGION_GIMMICKS[0];
+    if (arrivalRegionBadge) arrivalRegionBadge.textContent = L('地區進軍', '地域進軍', 'NEW REGION');
+    if (arrivalRegionTitle && ci) arrivalRegionTitle.textContent = L(ci.zh, ci.ja, ci.en);
+    if (arrivalRegionSub && gm) arrivalRegionSub.textContent = L(`風土機關：${gm.zh}`, `風土からくり：${gm.ja}`, `Rule: ${gm.en}`);
+    regionArrivalStamp.classList.remove('hidden');
+    // Restart CSS keyframe animation
+    regionArrivalStamp.style.animation = 'none';
+    void regionArrivalStamp.offsetWidth;
+    regionArrivalStamp.style.animation = '';
+    arrivalStampTimer = setTimeout(() => {
+      regionArrivalStamp.classList.add('hidden');
+    }, 1850);
+  }
+
+  function assignLuckyPegs() {
+    if (!run || !run.pegs) return;
+    run.pegs.forEach(p => { p.lucky = false; });
+    const pool = run.pegs.filter(p => p.type !== 'empty');
+    if (!pool.length) return;
+    let count = 2 + ((run.mutator && run.mutator.id === 'golden_fever') ? 1 : 0) + (run.extraLuckyNextWave || 0);
+    run.extraLuckyNextWave = 0;
+    count = Math.min(count, pool.length);
+    for (let i = 0; i < count; i++) {
+      const idx = Math.floor(Math.random() * pool.length);
+      const picked = pool.splice(idx, 1)[0];
+      if (picked) picked.lucky = true;
+    }
+  }
+
+  let unlockFxRaf = null;
+  let unlockTargetChapter = 0;
+  function closeUnlockModal() {
+    if (unlockFxRaf) { cancelAnimationFrame(unlockFxRaf); unlockFxRaf = null; }
+    if (unlockModal) unlockModal.classList.add('hidden');
+  }
+  function openUnlockModal(chapterIdx) {
+    if (!unlockModal) return;
+    unlockTargetChapter = chapterIdx;
+    const ci = CHAPTER_I18N[chapterIdx] || CHAPTER_I18N[0];
+    const vi = CHAPTER_VISTA_INFO[chapterIdx] || CHAPTER_VISTA_INFO[0];
+    const gm = REGION_GIMMICKS[chapterIdx] || REGION_GIMMICKS[0];
+    const recos = (REGION_MARBLE_RECO[chapterIdx] || []).map(id => {
+      const rm = MARBLES.find(m => m.id === id);
+      return rm ? T(rm, 'name') : id;
+    }).join(' / ');
+    if (unlockSeal) unlockSeal.textContent = L('新國解禁', '新国解禁', 'UNLOCKED');
+    if (unlockTitle) unlockTitle.textContent = L(`【${ci.zh}】板塊開放！`, `【${ci.ja}】開放！`, `${ci.en} Unlocked!`);
+    if (unlockSub) unlockSub.textContent = L(`${vi.zh} · ${vi.subZh}`, `${vi.ja} · ${vi.subJa}`, `${vi.en} · ${vi.subEn}`);
+    if (unlockVistaImg) unlockVistaImg.src = `./vista_ch${chapterIdx}.webp`;
+    if (unlockVistaFxCv) startRegionVistaFx(unlockVistaFxCv, chapterIdx, `./vista_ch${chapterIdx}.webp`);
+    if (unlockMetaBox) {
+      const sr = REGION_SYNERGY_REASON[chapterIdx];
+      unlockMetaBox.innerHTML = L(
+        `<div><strong>風土機關：</strong>${gm.zh} — ${gm.descZh}</div><div><strong>推薦相性彈珠：</strong>${recos}${sr ? `（${sr.shortZh}）` : ''}</div>`,
+        `<div><strong>風土からくり：</strong>${gm.ja} — ${gm.descJa}</div><div><strong>相性◎おすすめ玉：</strong>${recos}${sr ? `（${sr.shortJa}）` : ''}</div>`,
+        `<div><strong>Board Rule:</strong> ${gm.en} — ${gm.descEn}</div><div><strong>Synergy Marbles:</strong> ${recos}${sr ? ` (${sr.shortEn})` : ''}</div>`
+      );
+    }
+    if (unlockGoBtn) unlockGoBtn.textContent = L('立刻前往新地區', 'すぐ新地域へ', 'Go to Region');
+    if (unlockCloseBtn) unlockCloseBtn.textContent = L('稍後查看', 'あとで見る', 'Later');
+    unlockModal.classList.remove('hidden');
+    sfxRegionUnlock();
+
+    if (unlockFxCanvas) {
+      if (unlockFxRaf) cancelAnimationFrame(unlockFxRaf);
+      const uCtx = unlockFxCanvas.getContext('2d');
+      const uw = unlockFxCanvas.width;
+      const uh = unlockFxCanvas.height;
+      const sparks = Array.from({ length: 42 }, (_, i) => ({
+        x: uw * 0.5 + (Math.random() - 0.5) * 90,
+        y: uh * 0.4 + (Math.random() - 0.5) * 40,
+        vx: (Math.random() - 0.5) * 3.6,
+        vy: -1.8 - Math.random() * 2.8,
+        sz: 2 + Math.random() * 3.5,
+        col: i % 3 === 0 ? '#fde047' : i % 3 === 1 ? '#f59e0b' : '#b8332a',
+        life: 1
+      }));
+      const tickFx = () => {
+        uCtx.clearRect(0, 0, uw, uh);
+        let alive = false;
+        sparks.forEach(s => {
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vy += 0.08;
+          s.life -= 0.015;
+          if (s.life > 0) {
+            alive = true;
+            uCtx.globalAlpha = Math.max(0, s.life);
+            uCtx.fillStyle = s.col;
+            uCtx.fillRect(s.x, s.y, s.sz, s.sz);
+          }
+        });
+        uCtx.globalAlpha = 1;
+        if (alive && !unlockModal.classList.contains('hidden')) {
+          unlockFxRaf = requestAnimationFrame(tickFx);
+        } else {
+          uCtx.clearRect(0, 0, uw, uh);
+          unlockFxRaf = null;
+        }
+      };
+      unlockFxRaf = requestAnimationFrame(tickFx);
+    }
+  }
+  if (unlockGoBtn) {
+    unlockGoBtn.addEventListener('click', () => {
+      closeUnlockModal();
+      activeChapter = unlockTargetChapter;
+      hubStageView = 'region';
+      activeTab = 'stages';
+      sfxWoodThud();
+      renderHub();
+    });
+  }
+  if (unlockCloseBtn) {
+    unlockCloseBtn.addEventListener('click', () => closeUnlockModal());
   }
 
   let boardRuleTimer = null;
@@ -4485,6 +5717,13 @@
     if (boardRuleTitle && gm) boardRuleTitle.textContent = L(gm.zh, gm.ja, gm.en);
     if (boardRuleCloseBtn) boardRuleCloseBtn.textContent = L('知悉', '了解', 'OK');
     let bodyText = gm ? L(gm.descZh, gm.descJa, gm.descEn) : '';
+    if (run.mutator) {
+      bodyText += ` ｜ 【${T(run.mutator, 'name')}】${T(run.mutator, 'desc')}`;
+    }
+    if (run.synergyActive) {
+      const sr = REGION_SYNERGY_REASON[run.stage.ch || 0];
+      if (sr) bodyText += ` ｜ ${L(sr.zh, sr.ja, sr.en)}`;
+    }
     if (boss && BOSS_INFO[boss]) {
       bodyText += ` ｜ 【${T(BOSS_INFO[boss], 'tag')}】${T(BOSS_INFO[boss], 'desc')}`;
     }
@@ -4495,12 +5734,164 @@
     }
   }
 
+  let tourStepIdx = 0;
+  function getTourSteps() {
+    return [
+      {
+        target: null,
+        title: L('歡迎來到昭和遊技場！', '昭和遊技場へようこそ！', 'Welcome to Showa Parlor!'),
+        body: L(
+          '客人您好！這是一座結合「昭和實機彈珠」與「釘陣改裝」的復古遊技場。花 15 秒帶您看懂怎麼把小本金滾成大當千兩！',
+          'いらっしゃいませ！昭和のパチンコと釘陣改造を掛け合わせたレトロ遊技場です。15秒で遊び方をご案内します！',
+          'Welcome! This is a retro Showa pachinko-roguelike. Take 15 seconds to learn how to build your board and hit big jackpots!'
+        ),
+        btn: L('開始導覽', '案内を始める', 'Start Tour')
+      },
+      {
+        target: '.mech-hud',
+        title: L('在珠匣用完前，賺過目標帳單！', '持ち玉が尽きる前に目標請求を突破！', 'Beat the Bill Before Marbles Run Out!'),
+        body: L(
+          '上方「收」是本波營收、「標」是過波目標。清償全部波次即可過關賺金錠，解鎖日本十國機台與新彈珠！',
+          '上の「收」が現売上、「標」が突破目標です。全波クリアで金錠を稼ぎ、日本十国の台や新しい玉を解放しましょう！',
+          'Top shows current cash vs. wave bill. Clear all waves to earn ingots and unlock 10 Japanese regions & new marbles!'
+        ),
+        btn: L('下一步', '次へ', 'Next')
+      },
+      {
+        target: '.drawer-left',
+        title: L('點空釘孔裝零件，同款疊出 ★2／★3！', '空き釘穴に設置＆同種で ★2／★3 昇格！', 'Build Parts & Stack to ★2 / ★3!'),
+        body: L(
+          '點選這裡的零件再點盤面「空釘孔」即可改裝；點在同款零件上就能升星讓倍率暴漲！按「拔釘」可無損拆回重擺。',
+          'ここで部品を選び盤面の空き穴へ装着！同じ部品を重ねると星が上がります。「釘抜」で無損失回収もOK。',
+          'Select a part here and tap an empty socket on the board. Tap an identical part to star-up! Use Pull to relocate freely.'
+        ),
+        btn: L('下一步', '次へ', 'Next')
+      },
+      {
+        target: '.nudge-box',
+        title: L('落珠時拍台微晃，往中央大當灌！', '落下中に台揺らしで中央大当りへ！', 'Nudge Mid-Drop Toward Center Jackpot!'),
+        body: L(
+          '彈珠下落途中可按「左拍／右拍」（或 A／D）微調落點救珠；穿過盤面下方的「開」字環還能張開中央大當花瓣！',
+          '落下中に「左揺／右揺」（A／D）で微調整！下の「開」リングを通ると中央の大当り花弁が開きます！',
+          'Tap Left/Right Nudge (or A/D) while balls fall to steer them! Pass the lower "開" ring to open the center jackpot tulip!'
+        ),
+        btn: L('下一步', '次へ', 'Next')
+      },
+      {
+        target: '#plungerBtn',
+        title: L('按住拉桿瞄準，放開打出第一珠！', 'レバー長押しで狙い、離して発射！', 'Hold Plunger to Aim & Launch!'),
+        body: L(
+          '盤面已預先幫您裝好「六葉風車」與「小判砧」！現在就按住右下「拉桿發射」（或空白鍵），對準風車放開體驗爆金吧！',
+          '盤面には風車と小判を設置済み！右下の「レバー発射」（またはSpace）を長押しし、狙って離してみましょう！',
+          'A Pinwheel & Anvil are pre-installed! Hold Launch (or Space), aim with the smooth arc, and release for your first shot!'
+        ),
+        btn: L('立刻開打！', 'さっそく打つ！', 'Let\'s Play!')
+      }
+    ];
+  }
+
+  function positionTourElements(targetSel) {
+    if (!tourOverlay || !tourSpotlight || !tourCard) return;
+    const vw = window.innerWidth || 390;
+    const vh = window.innerHeight || 720;
+    const cardW = tourCard.offsetWidth || Math.min(340, vw - 24);
+    const cardH = tourCard.offsetHeight || 190;
+    const targetEl = targetSel ? document.querySelector(targetSel) : null;
+    if (!targetEl) {
+      tourSpotlight.classList.add('backdrop-only');
+      tourSpotlight.style.left = `${Math.round(vw / 2)}px`;
+      tourSpotlight.style.top = `${Math.round(vh / 2)}px`;
+      tourSpotlight.style.width = '0px';
+      tourSpotlight.style.height = '0px';
+      tourCard.style.left = `${Math.max(12, Math.round((vw - cardW) / 2))}px`;
+      tourCard.style.top = `${Math.max(12, Math.round((vh - cardH) / 2))}px`;
+      return;
+    }
+    const r = targetEl.getBoundingClientRect();
+    const pad = 6;
+    const sx = Math.max(4, r.left - pad);
+    const sy = Math.max(4, r.top - pad);
+    const sw = Math.min(vw - sx - 4, r.width + pad * 2);
+    const sh = Math.min(vh - sy - 4, r.height + pad * 2);
+    tourSpotlight.classList.remove('backdrop-only');
+    tourSpotlight.style.left = `${Math.round(sx)}px`;
+    tourSpotlight.style.top = `${Math.round(sy)}px`;
+    tourSpotlight.style.width = `${Math.round(sw)}px`;
+    tourSpotlight.style.height = `${Math.round(sh)}px`;
+
+    const placeBelow = r.top < vh * 0.52;
+    let cy = placeBelow ? (sy + sh + 12) : (sy - cardH - 12);
+    cy = Math.max(12, Math.min(vh - cardH - 12, cy));
+    let cx = r.left + r.width / 2 - cardW / 2;
+    cx = Math.max(12, Math.min(vw - cardW - 12, cx));
+    tourCard.style.left = `${Math.round(cx)}px`;
+    tourCard.style.top = `${Math.round(cy)}px`;
+  }
+
+  function renderTourStep() {
+    const steps = getTourSteps();
+    const st = steps[tourStepIdx] || steps[0];
+    if (tourStepTag) tourStepTag.textContent = `${L('昭和遊技場', '昭和遊技場', 'Showa Parlor')} · ${tourStepIdx + 1}/${steps.length}`;
+    if (tourTitle) tourTitle.textContent = st.title;
+    if (tourBody) tourBody.textContent = st.body;
+    if (tourSkipBtn) tourSkipBtn.textContent = L('略過', 'スキップ', 'Skip');
+    if (tourNextBtn) tourNextBtn.textContent = st.btn;
+    if (tourDots) {
+      tourDots.innerHTML = steps.map((_, i) => `<span class="tour-dot ${i === tourStepIdx ? 'active' : ''}"></span>`).join('');
+    }
+    positionTourElements(st.target);
+  }
+
+  function openSpotlightTour() {
+    if (!tourOverlay) return;
+    tourStepIdx = 0;
+    tourOverlay.classList.remove('hidden');
+    if (coachBanner) coachBanner.classList.add('hidden');
+    renderTourStep();
+  }
+
+  function closeSpotlightTour(markDone = true) {
+    if (!tourOverlay) return;
+    tourOverlay.classList.add('hidden');
+    if (markDone) {
+      save.tutorialDone = true;
+      persist();
+    }
+    if (run && !run.coachStep) run.coachStep = 1;
+    updateCoachUI();
+  }
+
+  if (tourSkipBtn) tourSkipBtn.addEventListener('click', () => closeSpotlightTour(true));
+  if (tourNextBtn) tourNextBtn.addEventListener('click', () => {
+    const steps = getTourSteps();
+    if (tourStepIdx < steps.length - 1) {
+      tourStepIdx += 1;
+      renderTourStep();
+    } else {
+      closeSpotlightTour(true);
+    }
+  });
+  if (typeof window.addEventListener === 'function') {
+    window.addEventListener('resize', () => {
+      if (tourOverlay && !tourOverlay.classList.contains('hidden')) {
+        const st = getTourSteps()[tourStepIdx];
+        if (st) positionTourElements(st.target);
+      }
+    });
+    window.addEventListener('keydown', e => {
+      if (e.code === 'Escape' && tourOverlay && !tourOverlay.classList.contains('hidden')) {
+        closeSpotlightTour(true);
+      }
+    });
+  }
+
   function updateCoachUI() {
     pegShop.classList.remove('pulse-highlight');
     plungerBtn.classList.remove('pulse-highlight');
     wrenchBtn.classList.remove('pulse-highlight');
-    if (!run || !run.coachStep) {
+    if (!run || !run.coachStep || (tourOverlay && !tourOverlay.classList.contains('hidden'))) {
       coachBanner.classList.add('hidden');
+      if (run && run.coachStep === 1 && plungerBtn) plungerBtn.classList.add('pulse-highlight');
       return;
     }
     coachBanner.classList.remove('hidden');
@@ -4595,6 +5986,7 @@
           <div class="side-kv"><span>${L('通關進度','クリア数','Stages')}</span><strong>${save.clearedStages.length}/${STAGES.length}</strong></div>
           <div class="side-kv"><span>${L('解鎖彈珠','所持玉','Marbles')}</span><strong>${save.unlockedMarbles.length}/10</strong></div>
           <div class="side-kv"><span>${L('緣起圖鑑','縁起物','Relics')}</span><strong>${save.discoveredRelics.length}/12</strong></div>
+          <div class="side-kv"><span>${L('地方名物','地方名物','Keepsakes')}</span><strong>${(save.artifacts || []).length}/9</strong></div>
           <div class="side-kv"><span>${L('千兩倍增','倍増最高','Venture')}</span><strong>x${save.ventureBestMult || 0}</strong></div>
         </div>
         <div class="side-card">
@@ -4645,6 +6037,23 @@
     } else if (gimmickTag) {
       gimmickTag.classList.add('hidden');
     }
+    if (mutatorTag && run.mutator) {
+      mutatorTag.textContent = L(`變異·${run.mutator.name}`, `変異·${run.mutator.nameJa}`, `Mod: ${run.mutator.nameEn}`);
+      mutatorTag.title = T(run.mutator, 'desc');
+      mutatorTag.classList.remove('hidden');
+      showBadges = true;
+    } else if (mutatorTag) {
+      mutatorTag.classList.add('hidden');
+    }
+    if (synergyTag && run.synergyActive) {
+      const sr = REGION_SYNERGY_REASON[run.stage.ch || 0];
+      synergyTag.textContent = sr ? L(`相性◎ ${sr.shortZh}`, `相性◎ ${sr.shortJa}`, `Synergy: ${sr.shortEn}`) : L('相性◎', '相性◎', 'Synergy');
+      synergyTag.title = sr ? L(sr.zh, sr.ja, sr.en) : '';
+      synergyTag.classList.remove('hidden');
+      showBadges = true;
+    } else if (synergyTag) {
+      synergyTag.classList.add('hidden');
+    }
     if (boss && BOSS_INFO[boss]) {
       bossTag.textContent = T(BOSS_INFO[boss], 'tag');
       bossTag.title = T(BOSS_INFO[boss], 'desc');
@@ -4677,25 +6086,33 @@
       nudgeRightBtn.disabled = (run.nudgesLeft || 0) <= 0 || run.gameOver;
     }
 
-    relicStrip.innerHTML = '';
-    run.relics.forEach(rid => {
-      const rel = RELICS.find(r => r.id === rid);
-      if (!rel) return;
-      const lv = relicLv(rid);
-      const chip = document.createElement('span');
-      chip.className = `relic-chip ${lv >= 2 ? 'relic-upgraded' : ''}`;
-      chip.textContent = lv >= 2 ? `${rel.glyph}·${T(rel, 'name')} Lv${lv}` : `${rel.glyph}·${T(rel, 'name')}`;
-      chip.title = `${T(rel, 'desc')} (Lv.${lv}/3)`;
-      chip.addEventListener('click', () => addPopup(CHUTE_X / 2, 110, `${T(rel, 'name')} Lv.${lv}: ${T(rel, 'desc')}`, '#2b1910'));
-      relicStrip.appendChild(chip);
-    });
+    const relicKey = `${run.relics.map(rid => `${rid}:${relicLv(rid)}`).join(',')}|${lang}`;
+    if (relicStrip.dataset.key !== relicKey) {
+      relicStrip.dataset.key = relicKey;
+      relicStrip.innerHTML = '';
+      run.relics.forEach(rid => {
+        const rel = RELICS.find(r => r.id === rid);
+        if (!rel) return;
+        const lv = relicLv(rid);
+        const chip = document.createElement('span');
+        chip.className = `relic-chip ${lv >= 2 ? 'relic-upgraded' : ''}`;
+        chip.textContent = lv >= 2 ? `${rel.glyph}·${T(rel, 'name')} Lv${lv}` : `${rel.glyph}·${T(rel, 'name')}`;
+        chip.title = `${T(rel, 'desc')} (Lv.${lv}/3)`;
+        chip.addEventListener('click', () => addPopup(CHUTE_X / 2, 110, `${T(rel, 'name')} Lv.${lv}: ${T(rel, 'desc')}`, '#2b1910'));
+        relicStrip.appendChild(chip);
+      });
+    }
 
-    marbleRack.innerHTML = '';
-    for (let i = 0; i < run.dropsLeft; i++) {
-      const dot = document.createElement('span');
-      dot.className = 'rack-coin';
-      dot.style.background = run.marble.baseCol;
-      marbleRack.appendChild(dot);
+    const rackKey = `${run.dropsLeft}|${run.marble.id}`;
+    if (marbleRack.dataset.key !== rackKey) {
+      marbleRack.dataset.key = rackKey;
+      marbleRack.innerHTML = '';
+      for (let i = 0; i < run.dropsLeft; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'rack-coin';
+        dot.style.background = run.marble.baseCol;
+        marbleRack.appendChild(dot);
+      }
     }
     updateSidePanels();
   }
@@ -4721,6 +6138,14 @@
     const safeAmt = Math.min(500000, Math.round(amount));
     run.cash = Math.min(99999999, run.cash + safeAmt);
     save.dailyStats.cashEarned = (save.dailyStats.cashEarned || 0) + safeAmt;
+  }
+
+  function addGimmickCash(baseAmount) {
+    if (!run || !Number.isFinite(baseAmount) || baseAmount <= 0) return 0;
+    const artMul = hasArtifactSet('folk') ? 1.20 : 1;
+    const finalAmt = Math.round(baseAmount * artMul);
+    addRunCash(finalAmt);
+    return finalAmt;
   }
 
   function getPlungerExit(power) {
@@ -4749,6 +6174,8 @@
       val: m.baseVal
         + Math.floor((run.stage && run.stage.ch ? run.stage.ch : 0) * 1.5)
         + (run.eventBaseValBonus || 0)
+        + (hasArtifactSet('folk') ? 3 : 0)
+        + (run.mutator && run.mutator.id === 'hot_brass' ? 2 : 0)
         + (m.id === 'shogun' ? Object.values(run.relicLevels || {}).reduce((a, b) => a + b, 0) * 4 : 0)
         + (m.id === 'brass' ? run.pegs.filter(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin').length * 2 : 0),
       combos: 0,
@@ -4778,7 +6205,9 @@
 
     run.balls.push(makeBall(0));
     if (m.splitChance > 0 && Math.random() < m.splitChance) {
-      run.balls.push(makeBall(24));
+      const twin = makeBall(24);
+      twin.val = Math.max(3, Math.round(twin.val * 0.45));
+      run.balls.push(twin);
       addPopup(490, 120, L('雙珠齊發','二玉発射','DOUBLE!'), '#1f5e63');
     }
     if (run.coachStep === 1) {
@@ -4794,7 +6223,7 @@
     fuku_mallet:   [null, ['中央大當袋改為額外 +4', '中央大当り枠が +4 に増加', 'Center jackpot slot +4'], ['中央大當袋改為額外 +7', '中央大当り枠が +7 に増加', 'Center jackpot slot +7']],
     daruma_eye:    [null, ['達摩甕與銅鑼所需次數再 -1（最低1/2）', '達磨と銅鑼の必要回数 -1（最小1/2）', 'Daruma & Gong hits needed -1 (min 1/2)'], ['達摩甕與銅鑼爆發賞金與加成 ×1.5', '達磨と銅鑼の報酬と強化 ×1.5', 'Daruma & Gong burst bonus ×1.5']],
     koban_pouch:   [null, ['過波利息升至 +20%（上限 $1,600）', '波クリア利息 +20%（上限 $1,600）', 'Wave interest +20% (cap $1,600)'], ['過波利息升至 +30%（上限 $3,000）', '波クリア利息 +30%（上限 $3,000）', 'Wave interest +30% (cap $3,000)']],
-    kazaguruma:    [null, ['風車分裂雙珠幣值改為各 +$42', '風車分裂玉の価値 各 +$42', 'Split twin balls +$42 value each'], ['風車分裂雙珠幣值改為各 +$75', '風車分裂玉の価値 各 +$75', 'Split twin balls +$75 value each']],
+    kazaguruma:    [null, ['風車分裂加成改為 +$6', '風車分裂強化が +$6 に上昇', 'Split bonus +$6'], ['風車分裂加成改為 +$11', '風車分裂強化が +$11 に上昇', 'Split bonus +$11']],
     kitsune_mask:  [null, ['左右邊角袋基礎倍率至少 x6', '左右端ポケットの基礎倍率 最低 x6', 'Edge pockets min base x6'], ['左右邊角袋基礎倍率至少 x9', '左右端ポケットの基礎倍率 最低 x9', 'Edge pockets min base x9']],
     brass_polish:  [null, ['全場細銅釘每次額外 +$11 現金', '全ての小銅釘ヒット毎に +$11', 'All fine pins +$11 cash per hit'], ['全場細銅釘每次額外 +$18 現金', '全ての小銅釘ヒット毎に +$18', 'All fine pins +$18 cash per hit']],
     tulip_spring:  [null, ['每波開局自動張開 3 層大當花瓣', '各波開始時に大当り花弁が3層開放', 'Start each wave with 3 Tulip levels'], ['每波開局自動張開 4 層大當花瓣', '各波開始時に大当り花弁が4層開放', 'Start each wave with 4 Tulip levels']],
@@ -4830,6 +6259,11 @@
       { kind: 'passive_pins', title: L('全場銅釘磨亮','全銅釘研磨','Polish All Pins'), desc: L('本局所有基礎銅釘每次撞擊額外 +$4','このプレイの全銅釘の獲得現金 +$4','All basic pegs grant +$4 per hit this run') },
       { kind: 'passive_balls', title: L('備用彈珠補給','予備玉の補給','Extra Marbles'), desc: L('下一波額外多獲得 +2 顆彈珠','次の波で配給玉 +2個','Gain +2 extra balls next wave') }
     ];
+    const wildcards = [
+      { kind: 'wild_golden_rain', title: L('萬用·黃金驟雨','万能·黄金の驟雨','Wild: Golden Rain'), desc: L('立刻獲得本波帳單 22% 現金，且下波額外 +1 顆幸運釘','即座に請求額22%の現金＋次波の幸運釘 +1個','Gain 22% of wave bill now & +1 Lucky Peg next wave') },
+      { kind: 'wild_overclock',   title: L('萬用·齒輪超頻','万能·歯車超頻','Wild: Gear Overclock'), desc: L('場上隨機 2 顆已改裝零件直接升 +1★（不足則補隨機零件）','盤面の改造パーツ2個を+1★強化（不足時は補充）','Upgrade 2 random modded pegs +1★ (or +2 parts)') },
+      { kind: 'wild_mystery_box', title: L('萬用·昭和福袋','万能·昭和福袋','Wild: Showa Lucky Bag'), desc: L('隨機獲得 3 個改裝零件 + 1 次免費拔釘','ランダムパーツ3個＋無料釘抜き +1回','Gain 3 random parts + 1 free peg pull') }
+    ];
 
     const count = (hasRelic('golden_ticket') || (save.upgrades.draftSlots || 0) >= 1) ? 4 : 3;
     const picks = [];
@@ -4837,6 +6271,9 @@
       picks.push(upgradeRelics[Math.floor(Math.random() * upgradeRelics.length)]);
     } else if (unownedRelics.length > 0) {
       picks.push(unownedRelics[Math.floor(Math.random() * unownedRelics.length)]);
+    }
+    if (Math.random() < 0.35 && picks.length < count) {
+      picks.push(wildcards[Math.floor(Math.random() * wildcards.length)]);
     }
     const restPool = [...partPool, ...passives, ...upgradeRelics, ...unownedRelics]
       .filter(x => !picks.includes(x))
@@ -4849,12 +6286,14 @@
 
   function draftRerollCost() {
     const gtLv = relicLv('golden_ticket');
-    const freeLimit = gtLv >= 3 ? 999 : gtLv === 2 ? 2 : (gtLv === 1 || (save.upgrades.draftSlots || 0) >= 2) ? 1 : 0;
+    let freeLimit = gtLv >= 3 ? 999 : gtLv === 2 ? 2 : (gtLv === 1 || (save.upgrades.draftSlots || 0) >= 2) ? 1 : 0;
+    if (hasArtifactSet('imperial')) freeLimit = Math.max(freeLimit, 1);
     if (run.rerollsUsed < freeLimit) return 0;
     const discLv = save.upgrades.discountDraft || 0;
     const raw = 40 + run.rerollsUsed * (discLv >= 2 ? 15 : 30);
     let cost = Math.max(5, Math.round(raw * Math.pow(0.5, discLv)));
     if (run.marble && run.marble.id === 'shogun') cost = Math.max(5, Math.round(cost * 0.5));
+    if (run.mutator && run.mutator.id === 'penny_pincher') cost = Math.max(5, Math.round(cost * 0.5));
     return cost;
   }
 
@@ -4888,6 +6327,35 @@
           run.basicBonus += 4;
         } else if (pk.kind === 'passive_balls') {
           run.dropsLeft += 2;
+        } else if (pk.kind === 'wild_golden_rain') {
+          const rainCash = Math.max(40, Math.round(currentWaveBill() * 0.22));
+          addRunCash(rainCash);
+          run.extraLuckyNextWave = (run.extraLuckyNextWave || 0) + 1;
+        } else if (pk.kind === 'wild_overclock') {
+          const modded = run.pegs.filter(pg => pg.type !== 'empty' && pg.type !== 'basic' && pg.type !== 'pin' && (pg.level || 1) < 3);
+          if (modded.length > 0) {
+            for (let k = 0; k < Math.min(2, modded.length); k++) {
+              const idx = Math.floor(Math.random() * modded.length);
+              const pickedPeg = modded.splice(idx, 1)[0];
+              if (pickedPeg) {
+                pickedPeg.level = (pickedPeg.level || 1) + 1;
+                if (pickedPeg.level === 3) save.stats.star3Built = (save.stats.star3Built || 0) + 1;
+              }
+            }
+          } else {
+            const pKeys = Object.keys(PARTS);
+            for (let k = 0; k < 2; k++) {
+              const rk = pKeys[Math.floor(Math.random() * pKeys.length)];
+              run.inventory[rk] = (run.inventory[rk] || 0) + 1;
+            }
+          }
+        } else if (pk.kind === 'wild_mystery_box') {
+          const pKeys = Object.keys(PARTS);
+          for (let k = 0; k < 3; k++) {
+            const rk = pKeys[Math.floor(Math.random() * pKeys.length)];
+            run.inventory[rk] = (run.inventory[rk] || 0) + 1;
+          }
+          run.wrenchLeft += 1;
         }
         draftModal.classList.add('hidden');
         sfxChinJara();
@@ -4992,8 +6460,54 @@
 
     if (run.cash > save.stats.maxCashRun) save.stats.maxCashRun = Math.round(run.cash);
     if (run.jackpotsHit > save.stats.maxJackpotsRun) save.stats.maxJackpotsRun = run.jackpotsHit;
+    if (won && run.mode === 'campaign' && hasArtifactSet('imperial')) {
+      reward = Math.round(reward * 1.15);
+    }
     save.gems += reward;
+
+    let droppedArtifactText = '';
+    let endKsInfo = null;
+    if (won && run.mode === 'campaign') {
+      const artInfo = getStageArtifact(run.stage.id);
+      if (artInfo && !(save.artifacts || []).includes(artInfo.piece.id)) {
+        const finalCash = Math.round(run.cash);
+        const reqScore = artInfo.piece.minScore || 0;
+        if (finalCash >= reqScore) {
+          if (!Array.isArray(save.artifacts)) save.artifacts = [];
+          save.artifacts.push(artInfo.piece.id);
+          const setDone = hasArtifactSet(artInfo.set.id);
+          const totalInSet = artInfo.set.pieces.length;
+          const ownedInSet = artInfo.set.pieces.filter(p => save.artifacts.includes(p.id)).length;
+          endKsInfo = { id: artInfo.piece.id, owned: true };
+          droppedArtifactText = L(
+            `<strong>獲得地方名物：【${artInfo.piece.name}】</strong>（${artInfo.set.name} ${ownedInSet}/${totalInSet}）${setDone ? `<br>★ 套裝集齊！永久啟動：${artInfo.set.bonusDesc}` : ''}`,
+            `<strong>地方名物獲得：【${artInfo.piece.nameJa}】</strong>（${artInfo.set.nameJa} ${ownedInSet}/${totalInSet}）${setDone ? `<br>★ セット完成！永続効果：${artInfo.set.bonusDescJa}` : ''}`,
+            `<strong>Keepsake Found: [${artInfo.piece.nameEn}]</strong> (${artInfo.set.nameEn} ${ownedInSet}/${totalInSet})${setDone ? `<br>★ Set Complete! Active: ${artInfo.set.bonusDescEn}` : ''}`
+          );
+          sfxRegionUnlock();
+        } else {
+          endKsInfo = { id: artInfo.piece.id, owned: false };
+          const diff = reqScore - finalCash;
+          droppedArtifactText = L(
+            `<strong>名物【${artInfo.piece.name}】尚未取得：</strong>需本關營收達 <strong>$${reqScore}</strong>（本次 $${finalCash}，尚差 $${diff}）`,
+            `<strong>名物【${artInfo.piece.nameJa}】未達成：</strong>目標売上 <strong>$${reqScore}</strong>（今回 $${finalCash}、あと $${diff}）`,
+            `<strong>Keepsake [${artInfo.piece.nameEn}] Missed:</strong> Reach <strong>$${reqScore}</strong> cash in one run (got $${finalCash}, need +$${diff}).`
+          );
+        }
+      }
+    }
     persist();
+
+    if (endArtifactBox) {
+      if (droppedArtifactText && endKsInfo) {
+        endArtifactBox.innerHTML = `<div class="end-artifact-row"><canvas id="endKsCv" width="36" height="36"></canvas><div>${droppedArtifactText}</div></div>`;
+        const ecv = endArtifactBox.querySelector('#endKsCv');
+        if (ecv) drawKeepsakeIcon(ecv.getContext('2d'), endKsInfo.id, 18, 18, 14, endKsInfo.owned);
+        endArtifactBox.classList.remove('hidden');
+      } else {
+        endArtifactBox.classList.add('hidden');
+      }
+    }
 
     const pName = save.playerName || L('昭和打珠師', '昭和打ち師', 'Player');
     endSeal.textContent = run.mode === 'endless' ? L(`第${run.wave}波`, `第${run.wave}波`, `Wave ${run.wave}`) : (won ? L('完納','完納','CLEAR') : L('破產','破産','BUST'));
@@ -5075,15 +6589,19 @@
     run.eventSlotBonus = 0;
     run.eventEdgeZero = false;
     run.dropsLeft = 5 + (save.upgrades.extraDrops || 0);
-    run.wrenchLeft = 1 + (save.upgrades.wrenchUses || 0) + (run.marble.id === 'brass' ? 1 : 0);
+    const craftSetBonus = hasArtifactSet('craft') ? 1 : 0;
+    const mutPullBonus = (run.mutator && run.mutator.id === 'craftsman_day') ? 1 : 0;
+    const mutTulipBonus = (run.mutator && run.mutator.id === 'tulip_bloom') ? 2 : (run.mutator && run.mutator.id === 'lucky_wind') ? 1 : 0;
+    run.wrenchLeft = 1 + (save.upgrades.wrenchUses || 0) + (run.marble.id === 'brass' ? 1 : 0) + craftSetBonus + mutPullBonus;
     run.nudgesLeft = 2 + (save.upgrades.nudgeCap || 0);
     run.edgeSpringsLeft = [save.upgrades.edgeSpring || 0, save.upgrades.edgeSpring || 0];
     const tsLv = relicLv('tulip_spring');
-    const tulipInit = Math.max(tsLv > 0 ? 1 + tsLv : 0, save.upgrades.tulipOpening || 0);
+    const tulipInit = Math.max(tsLv > 0 ? 1 + tsLv : 0, (save.upgrades.tulipOpening || 0) + craftSetBonus + mutTulipBonus);
     if (tulipInit > 0) run.tulipOpen = Math.max(run.tulipOpen, tulipInit);
+    assignLuckyPegs();
     persist();
     updatePlayHUD();
-    if (eventModal && run.wave >= 1 && (run.eventsSeen || 0) < 2 && Math.random() < 0.50) {
+    if (eventModal && run.wave >= 1 && !(run.stage.id === 0 && (save.clearedStages || []).length === 0) && (run.eventsSeen || 0) < 2 && Math.random() < 0.50) {
       openParlorEvent(() => openWaveDraft());
     } else {
       openWaveDraft();
@@ -5149,7 +6667,7 @@
         can: () => (run.dropsLeft || 0) > 2,
         apply: () => {
           run.dropsLeft = Math.max(1, run.dropsLeft - 1);
-          const hi = ['split', 'mult', 'anvil'];
+          const hi = ['split', 'mult', 'abacus'];
           for (let k = 0; k < 2; k++) {
             const pk = hi[Math.floor(Math.random() * hi.length)];
             run.inventory[pk] = (run.inventory[pk] || 0) + 1;
@@ -5191,7 +6709,7 @@
           const bet = Math.round(run.cash * 0.30);
           if (Math.random() < 0.55) {
             addRunCash(Math.round(bet * 1.5));
-            const hi = ['split', 'mult', 'anvil'];
+            const hi = ['split', 'mult', 'abacus', 'gold'];
             const pk = hi[Math.floor(Math.random() * hi.length)];
             run.inventory[pk] = (run.inventory[pk] || 0) + 1;
             addPopup(CHUTE_X / 2, 170, L('丁半大勝!', '丁半大勝!', 'DICE WIN!'), '#a82b24');
@@ -5265,7 +6783,7 @@
         apply: () => {
           run.dropsLeft = Math.max(1, run.dropsLeft - 1);
           const empties = run.pegs.filter(p => p.type === 'empty');
-          const pool = ['coin', 'split', 'bumper', 'magnet', 'anvil'];
+          const pool = ['gold', 'split', 'mult', 'magnet', 'abacus'];
           for (let k = 0; k < 2 && empties.length > 0; k++) {
             const idx = Math.floor(Math.random() * empties.length);
             const p = empties.splice(idx, 1)[0];
@@ -5292,7 +6810,7 @@
               run.relics = (run.relics || []).filter(x => x !== rid);
             }
           }
-          addRunCash(Math.round(currentBill() * 0.45));
+          addRunCash(Math.round(currentWaveBill() * 0.45));
           const targets = run.pegs.filter(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && (p.level || 1) < 3);
           if (targets.length) {
             const p = targets[Math.floor(Math.random() * targets.length)];
@@ -5478,7 +6996,8 @@
           }
           continue;
         }
-        b.vy += 680 * (m.gravScale || 1) * subDt;
+        const mutGravScale = (run.mutator && run.mutator.id === 'lucky_wind') ? 0.92 : 1;
+        b.vy += 680 * (m.gravScale || 1) * mutGravScale * subDt;
         if (b.inPlay && m.id !== 'iron' && (boss === 'wind' || boss === 'tycoon' || boss === 'blizzard')) {
           b.vx += Math.sin(run.bulbTimer * 0.7) * 210 * subDt;
         }
@@ -5543,9 +7062,15 @@
               b.vy = -540;
               b.vx += (vIdx === 0 ? 95 : -95) + (Math.random() - 0.5) * 40;
               run.gimmick.ventFlash[vIdx] = 1;
-              addRunCash(18);
+              const ventGot = addGimmickCash(18);
               spawnSpark(vx, vy - 8, '#e86830', 8);
-              addPopup(vx, vy - 18, L('噴泉+$18', '噴泉+$18', 'VENT+$18'), '#c8342b');
+              addPopup(vx, vy - 18, `${L('噴泉+$', '噴泉+$', 'VENT+$')}${ventGot}`, '#c8342b');
+              if (run.synergyActive) {
+                b.combos += 2;
+                const ashGot = addGimmickCash(15);
+                run.rings.push({ x: vx, y: vy, r: 12, maxR: 72, color: '#f59e0b', life: 1 });
+                addPopup(vx, vy - 36, `${L('餘震+$', '余震+$', 'AFTERSHOCK+$')}${ashGot}`, '#d97706');
+              }
               sfxPinwheel();
             }
           });
@@ -5563,9 +7088,14 @@
             b.vx = (b.x < 278 ? 1 : -1) * 230;
             b.vy = -340;
             run.gimmick.vortexFlash = 1;
-            addRunCash(24);
+            const vortexGot = addGimmickCash(24);
             spawnSpark(278, 392, '#2a85a3', 8);
-            addPopup(278, 368, L('渦潮+$24', '渦潮+$24', 'VORTEX+$24'), '#1f6f8b');
+            addPopup(278, 368, `${L('渦潮+$', '渦潮+$', 'VORTEX+$')}${vortexGot}`, '#1f6f8b');
+            if (run.synergyActive) {
+              run.tulipOpen = Math.min(3 + (save.upgrades.tulipBoost || 0), run.tulipOpen + 1);
+              b.splitUsed = false;
+              addPopup(278, 348, L('共鳴·開瓣重裂', '共鳴·開花再裂', 'RESONANCE!'), '#1c5e48');
+            }
             sfxBrassPin(b.combos + 2);
           }
         } else if (rCh === 2) {
@@ -5573,10 +7103,15 @@
           const gx = 278 + Math.sin(run.bulbTimer * 0.45) * 110;
           if (!b.gatePassed && Math.abs(b.x - gx) < 38 && Math.abs(b.y - 302) < 16) {
             b.gatePassed = true;
-            b.val = Math.min(9999, Math.round(b.val * 1.35));
+            const toriiMul = run.synergyActive ? 1.65 : 1.35;
+            b.val = Math.min(9999, Math.round(b.val * toriiMul));
             run.gimmick.gateFlash = 1;
             spawnSpark(gx, 302, '#d13429', 7);
-            addPopup(gx, 282, L('鳥居×1.35', '鳥居×1.35', 'TORII×1.35'), '#c8342b');
+            addPopup(gx, 282, L(`鳥居×${toriiMul}`, `鳥居×${toriiMul}`, `TORII×${toriiMul}`), '#c8342b');
+            if (run.synergyActive) {
+              run.tulipOpen = Math.min(3 + (save.upgrades.tulipBoost || 0), run.tulipOpen + 1);
+              addPopup(gx, 264, L('共鳴開瓣', '共鳴開花', 'BLOOM!'), '#1c5e48');
+            }
             sfxBrassPin(b.combos + 3);
           }
         } else if (rCh === 3) {
@@ -5589,22 +7124,29 @@
               b.vy = -430 - Math.random() * 50;
               b.vx = (fIdx === 0 ? 95 : -95) + (Math.random() - 0.5) * 70;
               run.gimmick.fanFlash[fIdx] = 1;
-              addRunCash(35);
+              const fanGot = addGimmickCash(35);
               run.tulipOpen = Math.min(3, run.tulipOpen + 1);
               spawnSpark(fx, fy, '#d94862', 8);
-              addPopup(fx, fy - 16, L('舞扇+$35', '舞扇+$35', 'FAN+$35'), '#c94c6b');
+              addPopup(fx, fy - 16, `${L('舞扇+$', '舞扇+$', 'FAN+$')}${fanGot}`, '#c94c6b');
+              if (run.synergyActive) {
+                b.combos += 3;
+                const modCount = run.pegs.filter(pg => pg.type !== 'empty' && pg.type !== 'basic' && pg.type !== 'pin').length;
+                const flakeCash = addGimmickCash(Math.max(8, modCount * 8));
+                addPopup(fx, fy - 34, `${L('金箔+$', '金箔+$', 'GOLD+$')}${flakeCash}`, '#d48d1d');
+              }
               sfxPinwheel();
             }
           });
         } else if (rCh === 4) {
           // 箱根: 湯本溫泉煙 (capped at 4 ticks per ball so it cannot float indefinitely)
           if ((b.x < 96 || b.x > CHUTE_X - 74) && b.y > 250 && b.y < 560 && (b.steamCount || 0) < 4) {
-            b.vy -= 520 * subDt;
+            b.vy -= (run.synergyActive ? 640 : 520) * subDt;
             if ((b.gimmickCd || 0) <= 0) {
               b.gimmickCd = 0.45;
               b.steamCount = (b.steamCount || 0) + 1;
-              addRunCash(10);
-              addPopup(b.x, b.y - 14, L('湯煙+$10', '湯煙+$10', 'STEAM+$10'), '#3f8a78');
+              const steamGot = addGimmickCash(10);
+              if (run.synergyActive) b.val = Math.min(9999, b.val + 8);
+              addPopup(b.x, b.y - 14, run.synergyActive ? `${L('湯煙+$', '湯煙+$', 'STEAM+$')}${steamGot} +8` : `${L('湯煙+$', '湯煙+$', 'STEAM+$')}${steamGot}`, '#3f8a78');
               sfxBrassPin(b.combos + 1);
             }
           }
@@ -5616,17 +7158,18 @@
               run.gimmick.cd = 2.6;
               b.gimmickUsed = true;
               run.gimmick.prismFlash[pIdx] = 1;
+              const mirrorRate = run.synergyActive ? 0.95 : 0.65;
               run.balls.push({
                 x: px + (pIdx === 0 ? 14 : -14), y: py,
                 vx: -b.vx * 0.85 + (pIdx === 0 ? 90 : -90), vy: b.vy,
-                r: b.r, val: Math.max(4, Math.round(b.val * 0.65)), combos: b.combos,
-                splitUsed: b.splitUsed, hasRecycle: b.hasRecycle, recycleLeft: b.recycleLeft ? 1 : 0, recycleBonus: b.recycleBonus || 0, anvilUsed: b.anvilUsed, taxed: b.taxed,
+                r: b.r, val: Math.max(4, Math.round(b.val * mirrorRate)), combos: b.combos,
+                splitUsed: b.splitUsed, hasRecycle: run.synergyActive ? true : b.hasRecycle, recycleLeft: run.synergyActive ? Math.max(1, b.recycleLeft || 0) : (b.recycleLeft ? 1 : 0), recycleBonus: b.recycleBonus || 10, anvilUsed: b.anvilUsed, taxed: b.taxed,
                 gimmickUsed: true, gatePassed: b.gatePassed, steamCount: 0, mintBoost: b.mintBoost || 1,
                 inPlay: true, anchorX: px, anchorY: py, anchorTime: 0, escapeCount: 0, phaseTimer: 0,
                 pegCd: {}, pegHits: {}, trail: []
               });
               spawnSpark(px, py, '#5bc0eb', 8);
-              addPopup(px, py - 16, L('冰鏡分珠', '氷鏡分裂', 'MIRROR SPLIT'), '#2d7fa3');
+              addPopup(px, py - 16, run.synergyActive ? L('共鳴冰鏡 95%', '共鳴氷鏡 95%', '95% MIRROR!') : L('冰鏡分珠', '氷鏡分裂', 'MIRROR SPLIT'), '#2d7fa3');
               sfxPinwheel();
             }
           });
@@ -5647,17 +7190,24 @@
               b.gimmickCd = 0.4;
               run.gimmick.drumFlash = 1;
               run.shake = 4;
+              const drumRadius = run.synergyActive ? 165 : 115;
               let shocked = 0;
+              let chargedOne = false;
               run.pegs.forEach(pg => {
-                if (pg.type !== 'pin' && shocked < 4 && Math.hypot(pg.x - 278, pg.y - 300) < 115) {
+                if (pg.type !== 'pin' && shocked < (run.synergyActive ? 6 : 4) && Math.hypot(pg.x - 278, pg.y - 300) < drumRadius) {
                   pg.flash = 12;
                   shocked += 1;
+                  if (run.synergyActive && !chargedOne && (pg.type === 'piggy' || pg.type === 'gong')) {
+                    pg.charge = (pg.charge || 0) + 1;
+                    chargedOne = true;
+                  }
                 }
               });
+              if (run.synergyActive) b.combos += 3;
               const drumCash = Math.max(15, shocked * 10);
-              addRunCash(drumCash);
-              run.rings.push({ x: 278, y: 300, r: 21, maxR: 110, color: '#c8342b', life: 1 });
-              addPopup(278, 276, `${L('太鼓+$', '太鼓+$', 'DRUM+$')}${drumCash}`, '#b83227');
+              const drumGot = addGimmickCash(drumCash);
+              run.rings.push({ x: 278, y: 300, r: 21, maxR: drumRadius, color: '#c8342b', life: 1 });
+              addPopup(278, 276, `${L('太鼓+$', '太鼓+$', 'DRUM+$')}${drumGot}${chargedOne ? ' ★' : ''}`, '#b83227');
               sfxWoodThud();
             }
           }
@@ -5669,13 +7219,18 @@
               b.gimmickCd = 0.9;
               b.gearHits = (b.gearHits || 0) + 1;
               run.gimmick.gearFlash[gIdx] = 1;
-              addRunCash(45);
-              b.mintBoost = Math.min(2.0, (b.mintBoost || 1) * 1.25);
-              b.val = Math.min(9999, Math.round(b.val * 1.25));
+              const mintGot = addGimmickCash(45);
+              const gearMul = run.synergyActive ? 1.45 : 1.25;
+              b.mintBoost = Math.min(2.4, (b.mintBoost || 1) * gearMul);
+              b.val = Math.min(9999, Math.round(b.val * gearMul));
+              if (run.synergyActive) {
+                b.combos += 2;
+                run.rings.push({ x: gx, y: gy, r: 16, maxR: 78, color: '#f0d078', life: 1 });
+              }
               b.vy = -330;
               b.vx = (gIdx === 0 ? 125 : -125) + (Math.random() - 0.5) * 60;
               spawnSpark(gx, gy, '#e6b84d', 8);
-              addPopup(gx, gy - 18, L('造幣+$45', '造幣+$45', 'MINT+$45'), '#b8861e');
+              addPopup(gx, gy - 18, `${L('造幣+$', '造幣+$', 'MINT+$')}${mintGot}`, '#b8861e');
               sfxBrassPin(b.combos + 4);
             }
           });
@@ -5793,6 +7348,16 @@
                 p.flash = 10;
                 if (p.type === 'split') p.spinVel = 15;
                 b.combos += 1;
+                if (b.combos === 10 || b.combos === 15 || b.combos === 20) {
+                  run.slowMoTimer = Math.max(run.slowMoTimer || 0, 0.24);
+                  run.slowMoScale = 0.38;
+                  run.feverFlash = 0.9;
+                  run.shake = Math.max(run.shake || 0, 5);
+                  run.rings.push({ x: b.x, y: b.y, r: b.r + 4, maxR: 88, color: '#fde047', life: 1 });
+                  spawnSpark(b.x, b.y, '#fde047', 12);
+                  addPopup(b.x, b.y - 18, `${b.combos}${L('連擊!!','連鎖!!',' COMBO!!')}`, '#fde047');
+                  sfxShowaJackpot(1);
+                }
 
                 const starMul = p.level === 3 ? 2.6 : p.level === 2 ? 1.75 : 1;
 
@@ -5814,7 +7379,8 @@
                   addRunCash(mkCash);
                   addPopup(b.x, b.y, `${L('貓鈴+$', '猫鈴+$', 'CAT+$')}${mkCash}`, '#1c5e48');
                 }
-                if (m.id === 'glass' && b.combos % 4 === 0) {
+                if (m.id === 'glass' && b.combos % 4 === 0 && (b.glassLifts || 0) < 4) {
+                  b.glassLifts = (b.glassLifts || 0) + 1;
                   b.vy = Math.min(b.vy, -290);
                   b.val = Math.min(9999, Math.round(b.val * 1.18));
                   addPopup(b.x, b.y - 10, L('彈躍 x1.18', '弾躍 x1.18', 'LIFT x1.18'), '#a82b24');
@@ -5839,25 +7405,35 @@
                 if (b.combos >= 4 && comboExtra > 0) hitAdd += comboExtra;
                 if (hitAdd > 0 && p.type !== 'pin') addRunCash(hitAdd);
 
-                // 淺草: 雷門大提燈 (every 6 non-pin peg hits triggers fireworks bonus)
+                // 淺草: 雷門大提燈 (every 6 non-pin peg hits triggers fireworks bonus; 2x faster with synergy)
                 if (p.type !== 'pin' && run.gimmick && run.gimmick.ch === 7) {
-                  run.gimmick.lanternHits += 1;
+                  run.gimmick.lanternHits += run.synergyActive ? 2 : 1;
                   if (run.gimmick.lanternHits >= 6) {
                     run.gimmick.lanternHits = 0;
                     const fwBonus = 65 * (run.wave + 1);
-                    addRunCash(fwBonus);
+                    const fwGot = addGimmickCash(fwBonus);
                     run.shake = 7;
                     run.rings.push({ x: 278, y: 134, r: 22, maxR: 130, color: '#fde047', life: 1 });
                     spawnSpark(278, 134, '#fde047', 16);
-                    addPopup(278, 134, `${L('雷門+$', '雷門+$', 'GATE+$')}${fwBonus}`, '#d13429');
+                    addPopup(278, 134, `${L('雷門+$', '雷門+$', 'GATE+$')}${fwGot}`, '#d13429');
                     sfxChinJara();
                   }
+                }
+
+                if (p.lucky) {
+                  p.lucky = false;
+                  const luckyAmt = (run.mutator && run.mutator.id === 'golden_fever') ? 50 : 35;
+                  addRunCash(luckyAmt);
+                  spawnSpark(p.x, p.y, '#fde047', 12);
+                  addPopup(p.x, p.y - 16, `${L('幸運釘+$', '幸運釘+$', 'LUCKY+$')}${luckyAmt}`, '#d48d1d');
+                  sfxChinJara();
                 }
 
                 if (p.type === 'pin') {
                   const bpLv = relicLv('brass_polish');
                   const bpAdd = bpLv === 3 ? 18 : bpLv === 2 ? 11 : bpLv === 1 ? 5 : 0;
-                  let g = 2 + run.basicBonus + bpAdd;
+                  const mutPinAdd = (run.mutator && run.mutator.id === 'hot_brass') ? 3 : 0;
+                  let g = 2 + run.basicBonus + bpAdd + mutPinAdd;
                   if (m.id === 'amber') {
                     b.val = Math.min(9999, b.val + 5);
                     if (Math.random() < 0.30) g += 14;
@@ -5953,15 +7529,19 @@
                   b.splitUsed = true;
                   save.dailyStats.mergesOrSplits = (save.dailyStats.mergesOrSplits || 0) + 1;
                   const kzLv = relicLv('kazaguruma');
-                  const kzAdd = kzLv === 3 ? 75 : kzLv === 2 ? 42 : kzLv === 1 ? 20 : 0;
-                  const extra = (p.level >= 2 ? 12 : 0) + kzAdd;
-                  if (extra > 0) b.val = Math.min(9999, b.val + extra);
+                  const kzAdd = kzLv === 3 ? 11 : kzLv === 2 ? 6 : kzLv === 1 ? 3 : 0;
+                  const baseV = b.val + kzAdd;
+                  const taichiDilute = m.id === 'taichi' ? 0.78 : 1;
+                  const motherRate = (p.level >= 3 ? 0.38 : p.level === 2 ? 0.50 : 0.45) * taichiDilute;
+                  const cloneRate = (p.level >= 3 ? 0.34 : p.level === 2 ? 0.46 : 0.42) * taichiDilute;
+                  b.val = Math.max(3, Math.round((baseV + (p.level >= 2 ? 2 : 0)) * motherRate));
+                  const cloneVal = Math.max(3, Math.round(baseV * cloneRate));
                   const countNew = (p.level >= 3 ? 2 : 1) + (m.id === 'taichi' ? 1 : 0);
                   for (let cIdx = 0; cIdx < countNew; cIdx++) {
                     run.balls.push({
                       x: b.x + (cIdx === 0 ? 6 : -6), y: b.y,
                       vx: -b.vx * 0.85 + (cIdx === 0 ? 75 : -75), vy: b.vy,
-                      r: b.r, val: b.val, combos: b.combos, splitUsed: true, hasRecycle: b.hasRecycle, recycleLeft: b.recycleLeft ? 1 : 0, recycleBonus: b.recycleBonus || 0,
+                      r: b.r, val: cloneVal, combos: b.combos, splitUsed: true, hasRecycle: b.hasRecycle, recycleLeft: b.recycleLeft ? 1 : 0, recycleBonus: b.recycleBonus || 0,
                       anvilUsed: b.anvilUsed, taxed: b.taxed, gimmickUsed: b.gimmickUsed, gatePassed: b.gatePassed,
                       steamCount: b.steamCount || 0, mintBoost: b.mintBoost || 1, inPlay: true,
                       anchorX: b.x, anchorY: b.y, anchorTime: 0, escapeCount: 0, phaseTimer: 0,
@@ -5979,6 +7559,12 @@
               }
             }
           }
+        }
+
+        // Subtle golden flash on center jackpot dive without slowing framerate
+        if (!b.jpSlowTriggered && b.vy > 40 && b.y > H - 150 && b.y <= H - 52 && b.x >= 22 + slotW * 2 + 6 && b.x <= 22 + slotW * 3 - 6) {
+          b.jpSlowTriggered = true;
+          run.feverFlash = Math.max(run.feverFlash || 0, 0.35);
         }
 
         // Bottom Pocket Landing
@@ -6006,11 +7592,17 @@
           if (slotIdx === 2 && (boss === 'curtain' || boss === 'blizzard') && run.tulipOpen <= 0) baseSlot = Math.max(2, Math.floor(baseSlot / 2));
 
           let mult = baseSlot + (baseSlot > 0 ? m.slotAdd + (run.eventSlotBonus || 0) : 0);
+          if (run.mutator && run.mutator.id === 'risk_jackpot') {
+            if (slotIdx === 0 || slotIdx === 4) mult = Math.max(1, mult - 1);
+            else if (slotIdx === 2) mult += 3;
+          }
           if (run.gimmick && run.gimmick.ch === 8) {
             const neonIdx = Math.floor(run.bulbTimer * 0.55) % 5;
             if (slotIdx === neonIdx) {
-              mult += 3;
-              addPopup(b.x, H - 96, L('霓虹+x3', 'ネオン+x3', 'NEON+x3'), '#b02d6e');
+              const neonAdd = run.synergyActive ? 5 : 3;
+              mult += neonAdd;
+              if (run.synergyActive) run.tulipOpen = Math.min(3 + (save.upgrades.tulipBoost || 0), run.tulipOpen + 1);
+              addPopup(b.x, H - 96, L(`霓虹+x${neonAdd}`, `ネオン+x${neonAdd}`, `NEON+x${neonAdd}`), '#b02d6e');
             }
           }
           if (slotIdx === 2) {
@@ -6031,17 +7623,20 @@
           }
 
           const minSlot = Math.min(...run.stage.slots);
-          if ((b.recycleLeft || (b.hasRecycle ? 1 : 0)) > 0 && (run.stage.slots[slotIdx] <= minSlot || baseSlot === 0)) {
+          if ((b.recycleLeft || (b.hasRecycle ? 1 : 0)) > 0 && (baseSlot <= minSlot || baseSlot === 0)) {
             const popX = b.x;
             const addB = b.recycleBonus || 10;
             b.recycleLeft = Math.max(0, (b.recycleLeft || 1) - 1);
             b.hasRecycle = b.recycleLeft > 0;
             b.val = Math.min(9999, b.val + addB);
             b.inPlay = false;
+            b.chuteDist = 0;
+            b.launchPower = 0.45 + Math.random() * 0.35;
+            b.twinSpread = 0;
             b.x = 557; b.y = 650; b.vx = 0; b.vy = -1250; b.trail = [];
             b.anchorX = 557; b.anchorY = 650; b.anchorTime = 0; b.escapeCount = 0; b.phaseTimer = 0;
             b.splitUsed = false; b.taxed = false; b.gatePassed = false;
-            b.steamCount = 0; b.gionFanHits = 0; b.totalFanHits = 0; b.gearHits = 0;
+            b.steamCount = 0; b.gionFanHits = 0; b.totalFanHits = 0; b.gearHits = 0; b.jpSlowTriggered = false; b.glassLifts = 0;
             b.pegCd = {}; b.pegHits = {};
             addPopup(popX, H - 70, `${L('返魂重射','返魂再射','REBIRTH!')} +$${addB}`, '#1c5e48');
             sfxPlungerLaunch(0.7);
@@ -6049,6 +7644,7 @@
           }
 
           let earned = Math.round(b.val * mult);
+          if (run.mutator && run.mutator.id === 'heavy_tax') earned = Math.round(earned * 1.30);
           if (m.id === 'sakura' && run.tulipOpen > 0) earned = Math.round(earned * 1.65);
           if (m.id === 'glass' && b.combos >= 12) {
             earned = Math.round(earned * 1.35);
@@ -6062,13 +7658,20 @@
             addPopup(b.x, H - 84, `${L('丁半','丁半','DICE ')}x${ldMult}`, '#a82b24');
           }
           addRunCash(earned);
-          if (mult >= 5) {
-            run.shake = 8;
-            run.hitStop = Math.max(run.hitStop || 0, 0.046);
+          if (slotIdx === 2) {
+            run.shake = 6;
+            run.feverFlash = 0.85;
+            run.rings.push({ x: b.x, y: H - 56, r: 16, maxR: 130, color: '#fde047', life: 1 });
+            spawnSpark(b.x, H - 48, '#fde047', 16);
+            triggerHaptic([24, 30, 56]);
+            sfxShowaJackpot(2);
+          } else if (mult >= 5) {
+            run.shake = 4.5;
             triggerHaptic([20, 26, 48]);
             sfxChinJara();
+          } else {
+            sfxBrassPin(6);
           }
-          else sfxBrassPin(6);
           addPopup(b.x, H - 62, `+${earned}`, earned === 0 ? '#a82b24' : '#1c5e48');
           spawnSpark(b.x, H - 48, '#c9973b', 10);
           run.balls.splice(i, 1);
@@ -6439,6 +8042,26 @@
     run.pegs.forEach(p => {
       const rad = p.flash > 0 ? p.r + 2.5 : p.r;
       drawShowaPeg(ctx, p.type, p.x, p.y, rad, th, p.hits, p.spin, hasStock, p.level || 1);
+      if (p.lucky) {
+        const lPulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.008);
+        ctx.save();
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r + 4 + lPulse * 2.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 248, 234, 0.78)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r + 7.5 + lPulse * 2.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#fde047';
+        ctx.font = '900 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('★', p.x, p.y - p.r - 8);
+        ctx.restore();
+      }
       if (!run.wrenchMode && hasStock && run.selectedPeg && p.type === run.selectedPeg && (p.level || 1) < 3) {
         const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.009);
         ctx.save();
@@ -6722,6 +8345,11 @@
     ctx.beginPath();
     ctx.moveTo(230, 22); ctx.lineTo(270, 22); ctx.lineTo(22, 370); ctx.lineTo(22, 320);
     ctx.closePath(); ctx.fill();
+    if ((run.feverFlash || 0) > 0.01) {
+      ctx.strokeStyle = `rgba(253, 224, 71, ${(run.feverFlash * 0.42).toFixed(3)})`;
+      ctx.lineWidth = 10;
+      ctx.strokeRect(25, 25, W - 50, H - 50);
+    }
     ctx.restore();
 
     ctx.restore(); // End tracePlayfieldArch clip
@@ -6847,8 +8475,12 @@
     const dt = Math.min(0.04, (now - last) / 1000);
     last = now;
     if (run && !gameView.classList.contains('hidden')) {
+      run.feverFlash = Math.max(0, (run.feverFlash || 0) - dt * 2.2);
       if ((run.hitStop || 0) > 0) {
         run.hitStop = Math.max(0, run.hitStop - dt);
+      } else if ((run.slowMoTimer || 0) > 0) {
+        run.slowMoTimer = Math.max(0, run.slowMoTimer - dt);
+        stepPhysics(dt * (run.slowMoScale || 0.35));
       } else {
         stepPhysics(dt);
       }
@@ -7010,8 +8642,25 @@
     } else {
       run.speed = 1;
     }
+    if (!save.settings) save.settings = {};
+    if (run.speed === 1 || run.speed === 2 || (run.speed === 3 && (save.upgrades.turboGear || 0) >= 1)) {
+      save.settings.preferredSpeed = run.speed;
+      persist();
+    }
     updatePlayHUD();
   });
+
+  if (hubKeepsakeBtn) {
+    hubKeepsakeBtn.addEventListener('click', () => {
+      activeTab = 'codex';
+      sfxWoodThud();
+      renderHub();
+      const targetEl = document.getElementById('keepsakeShowcaseBanner');
+      if (targetEl && typeof targetEl.scrollIntoView === 'function') {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  }
 
   if (turboAdConfirmBtn) {
     turboAdConfirmBtn.addEventListener('click', () => {
@@ -7041,8 +8690,7 @@
   gameHelpBtn.addEventListener('click', () => {
     if (!run) return;
     hideBoardRuleBanner();
-    run.coachStep = 1;
-    updateCoachUI();
+    openSpotlightTour();
   });
 
   if (gimmickTag) {
@@ -7054,6 +8702,20 @@
   }
   if (bossTag) {
     bossTag.addEventListener('click', () => {
+      if (!run || !boardRuleBanner) return;
+      if (boardRuleBanner.classList.contains('hidden')) showBoardRuleBanner(0);
+      else hideBoardRuleBanner();
+    });
+  }
+  if (mutatorTag) {
+    mutatorTag.addEventListener('click', () => {
+      if (!run || !boardRuleBanner) return;
+      if (boardRuleBanner.classList.contains('hidden')) showBoardRuleBanner(0);
+      else hideBoardRuleBanner();
+    });
+  }
+  if (synergyTag) {
+    synergyTag.addEventListener('click', () => {
       if (!run || !boardRuleBanner) return;
       if (boardRuleBanner.classList.contains('hidden')) showBoardRuleBanner(0);
       else hideBoardRuleBanner();
@@ -7333,7 +8995,8 @@
     musicModal.classList.remove('hidden');
   }
 
-  musicMenuBtn.addEventListener('click', openMusicModal);
+  if (musicMenuBtn) musicMenuBtn.addEventListener('click', openMusicModal);
+  if (signVinylBtn) signVinylBtn.addEventListener('click', openMusicModal);
   if (jukeboxBgmToggle) {
     jukeboxBgmToggle.addEventListener('click', () => {
       save.settings.bgm = !save.settings.bgm;
@@ -7535,7 +9198,9 @@
       if (settingsModal && !settingsModal.classList.contains('hidden')) { settingsModal.classList.add('hidden'); return; }
       if (musicModal && !musicModal.classList.contains('hidden')) { stopRecordPreview(true); musicModal.classList.add('hidden'); return; }
       if (turboAdModal && !turboAdModal.classList.contains('hidden')) { turboAdModal.classList.add('hidden'); return; }
+      if (unlockModal && !unlockModal.classList.contains('hidden')) { closeUnlockModal(); return; }
       if (eventModal && !eventModal.classList.contains('hidden')) { if (eventDeclineBtn) eventDeclineBtn.click(); return; }
+      if (tourOverlay && !tourOverlay.classList.contains('hidden')) { closeSpotlightTour(true); return; }
       if (gameView && !gameView.classList.contains('hidden')) {
         if (backToHubBtn) backToHubBtn.click();
         return;
