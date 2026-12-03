@@ -151,7 +151,6 @@ const dom = {
   examLockTag: document.getElementById("examLockTag"),
   examTimerWrap: document.getElementById("examTimerWrap"),
   examTimerFill: document.getElementById("examTimerFill"),
-  examTimerText: document.getElementById("examTimerText"),
   examSummaryView: document.getElementById("examSummaryView"),
   examCertBadge: document.getElementById("examCertBadge"),
   examSummaryTitle: document.getElementById("examSummaryTitle"),
@@ -762,8 +761,8 @@ function startCase(caseId) {
   state.tags = [];
   state.history = [];
 
-  renderPlayNode();
   switchView("play");
+  renderPlayNode();
 }
 
 function shuffleList(arr) {
@@ -815,6 +814,10 @@ function startExamTimer() {
   stopExamTimer();
   if (!state.exam || !state.exam.active || !dom.examTimerWrap) return;
   dom.examTimerWrap.classList.remove("hidden");
+  if (dom.examTimerFill) {
+    dom.examTimerFill.style.width = "100%";
+    dom.examTimerFill.classList.remove("is-urgent");
+  }
   const startAt = Date.now();
   const totalMs = EXAM_TIMER_SEC * 1000;
   examTimerLastTick = EXAM_TIMER_SEC;
@@ -833,10 +836,6 @@ function startExamTimer() {
     if (dom.examTimerFill) {
       dom.examTimerFill.style.width = `${pct.toFixed(1)}%`;
       dom.examTimerFill.classList.toggle("is-urgent", urgent);
-    }
-    if (dom.examTimerText) {
-      dom.examTimerText.textContent = `${remSec.toFixed(1)}s`;
-      dom.examTimerText.classList.toggle("is-urgent", urgent);
     }
 
     const ceilSec = Math.ceil(remSec);
@@ -1132,8 +1131,8 @@ function undoStep() {
   state.currentNodeId = prev.nodeId;
   state.tags = prev.tags;
   SoundFX.playClick();
-  renderPlayNode();
   switchView("play");
+  renderPlayNode();
 }
 
 function showEnding(endingId) {
