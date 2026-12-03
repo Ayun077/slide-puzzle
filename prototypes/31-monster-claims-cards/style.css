@@ -636,6 +636,8 @@ body::before {
   animation: afterIn .22s ease-out;
 }
 @keyframes afterIn { from { opacity: 0; transform: translateY(6px); } }
+.after-story { font-size: 15.5px; font-weight: 700; line-height: 1.5; color: #16100c; }
+.after-meta { margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(36, 28, 21, .28); font-size: 12px; line-height: 1.45; color: #544638; }
 .card-after .learn { display: block; margin-top: 3px; color: var(--blue); font-weight: 900; }
 .card-after .cont { display: block; margin-top: 2px; color: var(--bad); font-weight: 700; }
 .card-after .cl-note { display: inline-block; margin-left: 5px; color: var(--good); font-weight: 700; }
@@ -1160,6 +1162,7 @@ html[lang=en] .board-mast h1 span, html[lang=ko] .board-mast h1 span { font-size
 }
 @media (max-width: 520px) {
   .text { font-size: 16px; }
+  .after-story { font-size: 14.5px; }
   .rush-dual { gap: 6px; }
   .rush-pane { padding: 6px 5px; }
   .rush-pane .rush-av { width: 40px; height: 40px; }
