@@ -288,7 +288,7 @@
     ctx.fill();
     ctx.stroke();
 
-    const factLabel = global.I18N ? global.I18N.t("historyBoxTitle") : "真實歷史檔案";
+    const factLabel = global.I18N ? global.I18N.t("historyBoxTitle") : "事件檔案・改編";
     ctx.fillStyle = "#e7c873";
     ctx.font = "700 14px 'Noto Sans TC', sans-serif";
     ctx.fillText(factLabel, 76, boxY + 28);
