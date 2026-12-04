@@ -32,7 +32,7 @@ const FACE_BOY := [9, [
 	".KSSSwESSSSSSwESSsK.",
 	".KSSSEESSSSSSEESSsK.",
 	".KSSSEESSSSSSEESSsK.",
-	"..KSPPSSSxxSSSPPSK..",
+	"..KSPPSSS99SSSPPSK..",
 	"...KKSSSSSSSSSSKK...",
 ]]
 const FACE_GIRL := [9, [
@@ -43,7 +43,7 @@ const FACE_GIRL := [9, [
 	".KSSKwESSSSSSwEKSsK.",
 	".KSSSEESSSSSSEESSsK.",
 	".KSSSEESSSSSSEESSsK.",
-	"..KSPPSSSxxSSSPPSK..",
+	"..KSPPSSS99SSSPPSK..",
 	"...KKSSSSSSSSSSKK...",
 ]]
 
@@ -559,6 +559,8 @@ const RED_SCARF := [18, [
 const RAISE := [[12, ".KK."], [13, "KhhK"], [14, "KhhK"], [15, ".KsdK"], [16, "..KsdK"], [17, "...KsdK"], [18, "....KsdK"], [19, ".....Ksd"], [20, "......KK"]]
 
 ## 小屋畫面設定的像素大小（跟背景同一個格子）；0 = 用呼叫時給的大小
+## 嘴巴顏色（2026-12-04 開發者：紅色小嘴「太紅了」→ 柔和的咖啡紅）
+static var mouth_color := "#b0655a"
 static var force_px := 0.0
 static var _cache := {}
 
@@ -718,6 +720,7 @@ static func palette(col: Dictionary, outfit: String, hand: String = "") -> Dicti
 	pal["Q"] = (col["hat"] as Color).lightened(0.3)
 	pal["P"] = Color("#f29a9a")
 	pal["p"] = (col["skin"] as Color).lerp(Color("#f29a9a"), 0.45)
+	pal["9"] = Color(mouth_color)  # 嘴巴
 	if outfit == "dress":  # 洋裝露出腿
 		pal["B"] = col["skin"]
 		pal["b"] = (col["skin"] as Color).darkened(0.12)

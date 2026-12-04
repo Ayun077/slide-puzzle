@@ -3148,7 +3148,10 @@ func _test_camp_harvest_landmarks() -> void:
 			cmp_p += String(cmp_row).count("P")
 		check(cmp_e == 10 and String(cmp_rows[4]).count("w") == 2 and cmp_p == 4, "臉：兩眼各 2×3（左上亮點、往下一格額頭大一點）、兩頰腮紅")
 		# 同一天開發者：「A 比較好，但是這個笑容很詭異」→ 4 格黑色 U 形笑改成 2 格暗紅小嘴
-		check(String(cmp_rows[7]).count("xx") == 1 and not ("K" in String(cmp_rows[6]).substr(3, 14)), "臉：嘴巴是 2 格暗紅小嘴，不是黑色 U 形笑")
+		check(String(cmp_rows[7]).count("99") == 1 and not ("K" in String(cmp_rows[6]).substr(3, 14)), "臉：嘴巴是 2 格小嘴，不是黑色 U 形笑")
+	# 再下一句：「嘴太紅了」→ 嘴巴用自己的代號 9，咖啡紅，不跟其他地方的紅色共用
+	var cmp_mc: Color = cmp_pp.palette({"skin": Color.WHITE, "hair": Color.WHITE, "hat": Color.WHITE, "shirt": Color.WHITE, "pants": Color.WHITE, "scarf": Color.WHITE}, "")["9"]
+	check(cmp_mc.s < 0.55 and cmp_mc.v < 0.8, "嘴巴是柔和的咖啡紅，不是鮮紅")
 	var cmp_side: Array = cmp_pp._side_face(cmp_pp.FACE_BOY)[1]
 	var cmp_len_ok := true
 	for cmp_row in cmp_side:
