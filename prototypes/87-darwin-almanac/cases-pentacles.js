@@ -455,7 +455,7 @@ const PENTACLES_CASES = [
       1: {
         title: "潮濕夜色下的鐵塔鋼架",
         sceneHint: { bg: "powerline", caption: "高壓電塔・上方瓷絕緣子發出細微嗡鳴", actorX: 0.45, crowdCount: 1 },
-        text: "荒廢高壓電塔看似斷電，同夥在底下催你剪兩截紅銅賺外快。爬到中段卻聽見上方滋滋作響。",
+        text: "荒廢電塔看起來早就斷電，周圍雜草長到腰。同夥在下面催你剪兩截紅銅換錢。爬到中段，上方傳來細細的滋滋聲，像蟲鳴。",
         choices: [
           {
             label: "夜風太冷手麻了，先爬下去",
@@ -464,7 +464,7 @@ const PENTACLES_CASES = [
             actionHint: { type: "safe" }
           },
           {
-            label: "像廢棄備用線，先剪一截試試",
+            label: "應該是廢線，先剪一截試試",
             hint: "說不定只是風吹過鐵架的聲音",
             next: 2,
             actionHint: { type: "climb" }
@@ -474,16 +474,16 @@ const PENTACLES_CASES = [
       2: {
         title: "十公分外的電暈微光",
         sceneHint: { bg: "powerline", caption: "電塔頂端・剪刀靠近銅線竄出藍紫電弧", actorX: 0.62, crowdCount: 1 },
-        text: "你跨在鐵塔橫擔上舉起大剪刀逼近銅線。距離十公分時，濕氣裡突然竄出藍紫色電弧啪啪作響。",
+        text: "你跨上橫擔，剪刀逼近銅線，霧氣裡的滋滋聲大了一點。握把包著厚厚的橡膠，同夥喊：「絕緣的啦，剪！」",
         choices: [
           {
-            label: "電弧竄出十公分，丟剪狂爬下塔",
+            label: "手太冰握不穩，爬下去改天再來",
             hint: "剪刀買新的就好・人沒焦掉就是賺",
             next: "E198",
             actionHint: { type: "safe" }
           },
           {
-            label: "握把有厚橡膠，咬牙一剪下去",
+            label: "握把有絕緣橡膠，一剪下去",
             hint: "這幾十公斤銅線今天一定要帶走",
             next: "E199",
             actionHint: { type: "spark" }
@@ -512,7 +512,7 @@ const PENTACLES_CASES = [
         text: "鋼纜拖出四百公斤提款機，車尾被扯得左右亂晃。同夥大喊：「再踩油門就進巷子了！」",
         choices: [
           {
-            label: "車尾被拉歪了，立刻砍斷鋼纜",
+            label: "車尾晃太大，砍斷鋼纜放棄",
             hint: "至少貨卡沒被自己拽翻",
             next: "E200",
             actionHint: { type: "safe" }
@@ -528,16 +528,16 @@ const PENTACLES_CASES = [
       2: {
         title: "路口急煞的慣性瞬間",
         sceneHint: { bg: "highway", caption: "十字路口・後方半噸鋼箱因離心力甩動", actorX: 0.56, crowdCount: 1 },
-        text: "後方閃出警車紅藍燈，你踩死油門衝向路口右轉。半噸提款機像流星錘甩尾，狠狠撞凹車斗。",
+        text: "後方閃出警車燈，提款機在車後拖得火花四濺。前面路口右轉就是小巷，甩個尾就能把警車擋在後面。",
         choices: [
           {
-            label: "車斗都被砸凹了，跳車快逃",
+            label: "棄車分頭跑，提款機不要了",
             hint: "棄車保帥先逃進暗巷",
             next: "E201",
             actionHint: { type: "safe" }
           },
           {
-            label: "管他的，急煞甩尾過彎甩掉警車",
+            label: "急煞甩尾過彎，用提款機擋警車",
             hint: "只要過了這個彎就安全了",
             next: "E202",
             actionHint: { type: "crush" }
@@ -582,16 +582,16 @@ const PENTACLES_CASES = [
       2: {
         title: "排風口噴出的冷冽油霧",
         sceneHint: { bg: "workshop", caption: "吸塵器轟鳴・機身排風口噴出濃厚汽油霧氣", actorX: 0.52, crowdCount: 0 },
-        text: "按下開關後吸塵器高亢嗡鳴，排風口瞬間噴出冰涼刺鼻的汽油霧氣，空氣濃得像泡在油裡。",
+        text: "吸塵器嗡嗡運轉，軟管裡看得到汽油在往上走，排風口吹出一陣涼涼的、味道很重的風。再撐十秒就滿了。",
         choices: [
           {
-            label: "滿屋油霧太嗆，一腳踢飛延長線",
+            label: "味道太重，先拔插頭通風",
             hint: "差半秒整個車棚變成火球",
             next: "E204",
             actionHint: { type: "safe" }
           },
           {
-            label: "吸力正強，撐十秒抽滿馬上關機",
+            label: "吸得正順，撐十秒抽滿再關",
             hint: "再幾秒鐘整桶就滿了",
             next: "E205",
             actionHint: { type: "blast" }
@@ -636,16 +636,16 @@ const PENTACLES_CASES = [
       2: {
         title: "車底傳來的金屬刮擦聲",
         sceneHint: { bg: "workshop", caption: "車底陰影・千斤頂底座發出細微滑動異響", actorX: 0.56, crowdCount: 1 },
-        text: "頭肩剛滑進保險桿下，你拿板手用力轉生鏽螺絲時，上方千斤頂底座突然在柏油上嘎吱偏斜。",
+        text: "你滑進車底，扳手卡住生鏽螺絲，得用全身力氣才扳得動。頭頂千斤頂輕輕響了一聲，車身沒什麼動靜。",
         choices: [
           {
-            label: "千斤頂在歪了，丟板手極限滑出",
+            label: "先滑出來，去借頂車架再修",
             hint: "極限滑壘躲過一點四噸重壓",
             next: "E207",
             actionHint: { type: "safe" }
           },
           {
-            label: "只是懸吊在晃，咬牙補力鎖死它",
+            label: "再一下就鬆了，用力扳開它",
             hint: "剩下半圈就鎖完了",
             next: "E208",
             actionHint: { type: "crush" }
@@ -674,7 +674,7 @@ const PENTACLES_CASES = [
         text: "跨城車票貴得肉痛，旅伴吹噓爬貨車尾梯上車頂就能免費搭。站在鐵絲網缺口，你望著月台。",
         choices: [
           {
-            label: "抬頭見兩萬五千伏特，乖乖買票",
+            label: "再貴也買票，旅費少一大截",
             hint: "六百塊買一張絕緣車票",
             next: "E209",
             actionHint: { type: "safe" }
@@ -690,16 +690,16 @@ const PENTACLES_CASES = [
       2: {
         title: "汗毛豎起的車頂邊緣",
         sceneHint: { bg: "bridge", caption: "車頂邊緣・上方高壓線發出刺耳嘶嘶聲", actorX: 0.62, crowdCount: 1 },
-        text: "頭剛冒出車頂邊緣，臉頰和手臂汗毛瞬間豎起，頭頂一公尺多的高壓電纜正發出細碎滋滋聲。",
+        text: "頭探出車頂，上面黑黑的，只有一排電線在頭上一公尺多。臉和手臂有點刺刺麻麻的，大概是夜風太涼。旅伴說：「快上來，車要開了！」",
         choices: [
           {
-            label: "汗毛都豎起來了，立刻原梯撤退",
+            label: "還是爬下去，乖乖排隊買票",
             hint: "上方怪聲太大・先退回車廂連接處",
             next: "E210",
             actionHint: { type: "safe" }
           },
           {
-            label: "趁發車快跨上車頂，找凹槽躺平",
+            label: "車要開了，跨上車頂找凹槽躺平",
             hint: "不要舉手就不會碰到電線吧",
             next: "E211",
             actionHint: { type: "spark" }
@@ -744,16 +744,16 @@ const PENTACLES_CASES = [
       2: {
         title: "卡在第一截縮口的腰際",
         sceneHint: { bg: "roof", caption: "金屬煙囪內・管壁滑膩油漬且往下漸窄", actorX: 0.65, crowdCount: 0 },
-        text: "才下去一公尺，內壁油垢滑得踩不住，腰部瞬間卡死在收窄口。舉直雙手硬擠似乎能滑到底。",
+        text: "下去一公尺，內壁油油滑滑的，腰卡在比較窄的地方。舉直雙手讓肩膀變窄，好像就能順著油滑下去。",
         choices: [
           {
-            label: "腰卡死動不了，大喊119求救",
+            label: "卡著動不了，丟臉打119求救",
             hint: "進警局吃牢飯至少還有呼吸",
             next: "E213",
             actionHint: { type: "safe" }
           },
           {
-            label: "深吸氣舉直雙臂，靠重力滑到底",
+            label: "舉直雙手，靠油滑到底",
             hint: "再往下半公尺應該就寬了",
             next: "E214",
             actionHint: { type: "crush" }
@@ -798,16 +798,16 @@ const PENTACLES_CASES = [
       2: {
         title: "迎面吹來的快速道路側風",
         sceneHint: { bg: "highway", caption: "快速道引道・車頂沙發因風壓開始左右飄移", actorX: 0.54, crowdCount: 1 },
-        text: "車上高架準備加速到七十公里，一陣強勁側風把沙發像風箏般掀飛，差點扯脫你伸出窗的手臂。",
+        text: "上了高架，車速拉到六十，沙發被風吹得一直往上掀，你和朋友伸手壓得很吃力。再兩個出口就到了。",
         choices: [
           {
-            label: "沙發快飛走了，大喊停車搬下來",
+            label: "壓不住了，路肩停車再想辦法",
             hint: "及時靠邊沒讓沙發起飛",
             next: "E216",
             actionHint: { type: "safe" }
           },
           {
-            label: "半身探窗死壓底座，喊開快點",
+            label: "身體再探出去壓住，叫朋友開快",
             hint: "只要撐過這段高架橋就到了",
             next: "E217",
             actionHint: { type: "fall" }
@@ -833,10 +833,10 @@ const PENTACLES_CASES = [
       1: {
         title: "堆滿廢鐵的廢棄碼頭",
         sceneHint: { bg: "river", caption: "舊港岸邊・小船已經裝到幾乎貼近水面", actorX: 0.45, crowdCount: 0 },
-        text: "對岸廢廠有免費鑄鐵能賺五千。小鋁船已沉到離水面只剩六公分，岸上還有重馬達沒搬。",
+        text: "對岸廢廠有免費鑄鐵能賺五千。裝完鐵塊，小鋁船吃水很深，但河面平靜得像鏡子，岸上還有馬達沒搬。",
         choices: [
           {
-            label: "船緣剩六公分，大鑄鐵踢回岸邊",
+            label: "卸下大塊鑄鐵，少賺一半",
             hint: "分兩趟載比沉船划算",
             next: "E218",
             actionHint: { type: "safe" }
@@ -852,16 +852,16 @@ const PENTACLES_CASES = [
       2: {
         title: "漫過船緣的第一道小浪",
         sceneHint: { bg: "river", caption: "河道中央・一道小波浪直接灌進船艙", actorX: 0.62, crowdCount: 0 },
-        text: "小船才划出十多公尺，旁邊小艇帶起的微浪立刻漫過齊平的船舷，冰冷河水瞬間湧進腳底。",
+        text: "划出十幾公尺，一艘小艇經過，帶起一陣小小的波浪，船底多了一點水。對岸只剩一半距離。",
         choices: [
           {
-            label: "進水了，趕緊把鐵塊狂推下河",
+            label: "把鐵塊推下河，空船划回去",
             hint: "棄貨跳船順利游回淺灘",
             next: "E219",
             actionHint: { type: "safe" }
           },
           {
-            label: "死抱鑄鐵伸手潑水，硬划到對岸",
+            label: "邊舀水邊划，一口氣划到對岸",
             hint: "捨不得丟掉這幾千塊廢鐵",
             next: "E220",
             actionHint: { type: "fall" }
@@ -887,7 +887,7 @@ const PENTACLES_CASES = [
       1: {
         title: "荒草漫漫的化工廠儲槽區",
         sceneHint: { bg: "ruins", caption: "廢棄廠區・斑駁儲槽上連著閃亮黃銅閥門", actorX: 0.45, crowdCount: 0 },
-        text: "老化工廠鐵槽裝著黃銅閥門，拆去賣少說兩三千。你爬上鐵梯，手電筒照到黃色危險標誌。",
+        text: "老化工廠鐵槽上裝著黃銅閥門，拆去賣少說兩三千。你爬上鐵梯，手電筒照到一張褪色的黃色標籤，字已經看不清楚。",
         choices: [
           {
             label: "閥門鏽死了，改撿旁邊散落鐵管",
@@ -906,16 +906,16 @@ const PENTACLES_CASES = [
       2: {
         title: "法蘭縫隙噴出的刺鼻氣霧",
         sceneHint: { bg: "ruins", caption: "鐵梯平台・閥門縫隙嘶地噴出淡黃色嗆鼻氣體", actorX: 0.56, crowdCount: 0 },
-        text: "螺栓才轉鬆半圈，接縫處突然「嘶」地高壓漏氣，刺鼻黃綠色酸霧撲面而來，嗆得眼淚直流。",
+        text: "螺栓轉鬆半圈，接縫處「嘶」地漏出一點氣，有股刺鼻的味道，眼睛有點酸。應該是槽裡殘留的一點點。",
         choices: [
           {
-            label: "黃綠酸霧噴出，閉氣丟板手快逃",
+            label: "先爬下去，等味道散了再說",
             hint: "早跑三秒免於當場窒息",
             next: "E222",
             actionHint: { type: "safe" }
           },
           {
-            label: "拉T恤遮口鼻，硬轉開最後兩顆",
+            label: "殘氣而已，拉衣服遮口鼻轉開",
             hint: "漏完就沒事了・銅閥已經鬆了",
             next: "E223",
             actionHint: { type: "blast" }
@@ -960,16 +960,16 @@ const PENTACLES_CASES = [
       2: {
         title: "瀰漫座艙的濃烈汽油味",
         sceneHint: { bg: "highway", caption: "行駛道路・後車廂傳來濃烈刺鼻油氣與水聲", actorX: 0.56, crowdCount: 0 },
-        text: "開出兩百公尺，空調就湧進頭暈的汽油味。後照鏡裡袋子似已滲油濕透地毯，手還摸向打火機。",
+        text: "開了兩百公尺，車裡有一點汽油味，袋子綁得很緊，看起來沒破。開窗吹一下應該就散了，你習慣性摸向口袋裡的菸。",
         choices: [
           {
-            label: "整車油氣味，靠邊熄火開門通風",
+            label: "靠邊停，開車門檢查袋子",
             hint: "地毯臭掉總比整台燒光好",
             next: "E225",
             actionHint: { type: "safe" }
           },
           {
-            label: "降車窗吹風散味，點根菸繼續開",
+            label: "開窗散味，點根菸提神繼續開",
             hint: "把窗戶打開通風就沒事了吧",
             next: "E226",
             actionHint: { type: "blast" }
@@ -998,7 +998,7 @@ const PENTACLES_CASES = [
         text: "沒買票偷搭快車，查票員已到前節。損友拉你到車門低聲說：「快開門跳草坡省兩千五！」",
         choices: [
           {
-            label: "看一眼八十時速碎石，乖乖認罰",
+            label: "乖乖認罰，罰款是票價三倍",
             hint: "兩千五買雙腿完整超便宜",
             next: "E227",
             actionHint: { type: "safe" }
@@ -1014,16 +1014,16 @@ const PENTACLES_CASES = [
       2: {
         title: "狂風拍臉的車門階梯",
         sceneHint: { bg: "bridge", caption: "車門打開・時速八十狂風劈面吹來", actorX: 0.65, crowdCount: 1 },
-        text: "門開一半，時速八十公里強風像牆劈在臉上，碎石糊成灰瀑布。查票員大喊別跳，損友還在催。",
+        text: "門拉開一半，外面是一大片柔軟的草坡，看起來比彈簧床還軟。損友說：「彎腿護頭滾一圈就好，電影都這樣跳。」",
         choices: [
           {
-            label: "狂風呼臉清醒，關門舉雙手補票",
+            label: "關上門，舉手跟查票員補票",
             hint: "風壓讓我一秒決定老實做人",
             next: "E228",
             actionHint: { type: "safe" }
           },
           {
-            label: "微彎腿護頭一躍，滾進草叢脫身",
+            label: "彎腿護頭，往草坡跳下去",
             hint: "電影動作片都是這樣滾過去的",
             next: "E229",
             actionHint: { type: "fall" }
@@ -1068,16 +1068,16 @@ const PENTACLES_CASES = [
       2: {
         title: "半夜三點拍打底盤的浪花",
         sceneHint: { bg: "river", caption: "深夜漲潮・冰冷海水淹至車輪輪框一半", actorX: 0.58, crowdCount: 1 },
-        text: "凌晨三點，冰涼海浪拍打車門驚醒微醺的你。車輪深陷漲潮濕沙，海水正一吋吋淹過排氣管。",
+        text: "凌晨三點，車外嘩嘩的水聲把你吵醒，輪子周圍都是水，不過才淹到輪框一半。倒車應該就能開回硬沙地。",
         choices: [
           {
-            label: "抓錢包手機棄車，涉水逃上岸",
+            label: "抓錢包手機，下車涉水上岸",
             hint: "先退上岸叫拖吊・人別陷在泥裡",
             next: "E231",
             actionHint: { type: "safe" }
           },
           {
-            label: "關門死踩油門，硬倒退出泥沙",
+            label: "關好門，打倒退檔開回去",
             hint: "再催一下輪胎就抓到沙了",
             next: "E232",
             actionHint: { type: "fall" }
@@ -1106,13 +1106,13 @@ const PENTACLES_CASES = [
         text: "跳蚤市場買的五十公斤鐵保險箱沒密碼，嫌地板太吵，你搬上雙人床墊插上砂輪機想自己切。",
         choices: [
           {
-            label: "床上火花太危險，搬去院找鎖匠",
+            label: "搬下樓找鎖匠，開鎖費三千",
             hint: "至少沒把臥室跟雙人床炸飛",
             next: "E233",
             actionHint: { type: "safe" }
           },
           {
-            label: "戴護目鏡開機，先輕切門鉸鏈試",
+            label: "戴護目鏡開機，先輕切門鉸鏈",
             hint: "切開門鎖五分鐘就能看寶物了",
             next: 2,
             actionHint: { type: "prepare" }
@@ -1122,16 +1122,16 @@ const PENTACLES_CASES = [
       2: {
         title: "濺上棉被的第一道火星",
         sceneHint: { bg: "table", caption: "床墊上方・砂輪機切出漫天橘紅火星", actorX: 0.54, crowdCount: 0 },
-        text: "砂輪片咬進鋼板噴出火星，床單立刻冒出焦味。箱內似有鐵罐撞擊聲，鎖舌只差幾公釐。",
+        text: "砂輪片咬進鋼板，火星噴到床單上冒了幾縷煙，拍一拍就沒了。鎖舌只差幾公釐，裡面好像有東西在響。",
         choices: [
           {
-            label: "床單冒煙了，拔插頭拿棉被撲火",
+            label: "先停機，把床單被子搬開",
             hint: "差點引爆裡面的老彈藥",
             next: "E234",
             actionHint: { type: "safe" }
           },
           {
-            label: "抓毛巾壓旁邊，繼續猛切開門板",
+            label: "差幾公釐，墊條毛巾繼續切",
             hint: "再撐十秒就看到裡面有什麼了",
             next: "E235",
             actionHint: { type: "blast" }
@@ -1160,7 +1160,7 @@ const PENTACLES_CASES = [
         text: "翻土挖出沉甸甸的生鏽圓柱鐵罐，鄰居圍觀猜裡面封著戰時銀幣，催你拿工作檯大電鑽鑽洞看。",
         choices: [
           {
-            label: "刷泥看見尾翼，舉雙手後退報警",
+            label: "不碰了，打電話請警察來看",
             hint: "先停手通報・這鐵疙瘩看起來不單純",
             next: "E236",
             actionHint: { type: "safe" }
@@ -1176,16 +1176,16 @@ const PENTACLES_CASES = [
       2: {
         title: "鑽頭頂在黃銅帽蓋之前",
         sceneHint: { bg: "workshop", caption: "虎鉗台上・高轉速電鑽正對準頂端黃銅圓帽", actorX: 0.56, crowdCount: 1 },
-        text: "鐵罐鏽蝕嚴重，頂端露出不同材質的黃銅螺紋帽蓋。鄰居按住虎鉗把手，催你快壓下電鑽。",
+        text: "鐵罐鏽得很厲害，頂端有個黃銅螺紋蓋，敲起來聲音很悶，裡面像塞得滿滿的。鄰居說：「蓋子轉不開，從黃銅鑽最快。」",
         choices: [
           {
-            label: "厚鑄鐵殼太像砲彈，關電鑽撤退",
+            label: "還是交給警察，被鄰居說膽小",
             hint: "被鄰居笑放過發財機會",
             next: "E237",
             actionHint: { type: "safe" }
           },
           {
-            label: "雙手壓緊電鑽，全速鑽進黃銅蓋",
+            label: "黃銅比較軟，從蓋子鑽進去",
             hint: "這麼厚實一定藏著好東西",
             next: "E238",
             actionHint: { type: "blast" }

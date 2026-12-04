@@ -430,8 +430,9 @@ const WEEK_NEWS = L([
 const RESERVE_GOAL = 24;
 function weekQuota(w = state ? state.week : 1) {
   if (state && state.dailyMod) return state.dailyMod.quota;
-  if (w <= 1) return 9;
-  return 12;
+  // 2026-12-04：簡單「挑傷害小的那邊」策略就能 SSS 通關、現金從沒低於 2 → 軍費調高
+  if (w <= 1) return 10;
+  return 14;
 }
 function todayKey() {
   const d = new Date();
@@ -1658,7 +1659,7 @@ function cardOf(item) {
   if (item.kind === 'coldopen') {
     return {
       whoKey: 'king', noVerify: true, mood: 'stern',
-      text: T('「保戶每 2 位每天繳 1G 保費，週五我要實收 9G 軍費！別讓現金歸零、保戶跑光，也別讓勇者衝進城門。」'),
+      text: T('「保戶每 2 位每天繳 1G 保費，週五我要實收 10G 軍費！別讓現金歸零、保戶跑光，也別讓勇者衝進城門。」'),
       left: {
         label: T('我去當寶箱怪好了'), fx: {}, stamp: 'neutral',
         after: T('魔王冷笑一聲，把名牌釘死在你桌上：「一樓滿編了，給我乖乖坐好審單。」')
@@ -2127,7 +2128,9 @@ function choose(side, stampPt = null) {
   if (!lost && state.queue.length === 0) {
     const inc = income(), cost = upkeep(), net = inc - cost;
     const dm = state.dailyMod && state.dailyMod.fx;
-    const nightMarch = (state.week >= 2 ? 1 : 0) + ((dm && dm.nightT) || 0);
+    // 2026-12-04：原本第 1 週勇者晚上不動，整局勇者最高只到 5 → 第 1 週週四晚上也前進 1（週二也走的版本貪心策略 4/4 第 1 週就倒，太硬）（每日特勤照舊）
+    const weekMarch = state.week >= 2 ? 1 : (!state.daily && state.day === 3 ? 1 : 0);
+    const nightMarch = weekMarch + ((dm && dm.nightT) || 0);
     if (net) changeMeters({ g: net });
     if (nightMarch) changeMeters({ t: nightMarch });
     if (inc > 0) {

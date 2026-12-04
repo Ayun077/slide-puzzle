@@ -1840,7 +1840,7 @@
   const STAGES = [
     // Chapter 0: 九州 (Opening)
     {
-      id: 0, ch: 0, name: '壹 · 博多屋台陣', bills: [260, 680, 1450], reward: 80,
+      id: 0, ch: 0, name: '壹 · 博多屋台陣', bills: [260, 760, 1900], reward: 80,
       slots: [1, 2, 5, 2, 1], walls: [], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([

@@ -1255,6 +1255,7 @@
     const zhName = (cardOrCase.tarot && cardOrCase.tarot.name) || cardOrCase.name || "";
     if (currentLang === "zh") return zhName;
     const roman = (cardOrCase.tarot && cardOrCase.tarot.roman) || cardOrCase.roman || "";
+    if (cardOrCase.tarot && cardOrCase.tarot.suit === "exam") return { en: "Special Appraisal", ja: "特別鑑定" }[currentLang] || zhName;
     let suit = cardOrCase.suit;
     if (!suit && typeof zhName === "string") {
       if (zhName.startsWith("權杖")) suit = "wands";
