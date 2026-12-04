@@ -3146,8 +3146,9 @@ func _test_camp_harvest_landmarks() -> void:
 		for cmp_row in cmp_rows:
 			cmp_e += String(cmp_row).count("E")
 			cmp_p += String(cmp_row).count("P")
-		check(cmp_e == 10 and String(cmp_rows[3]).count("w") == 2 and cmp_p == 4, "臉：兩眼各 2×3（左上亮點）、兩頰腮紅")
-		check(String(cmp_rows[7]).count("KK") >= 1 and String(cmp_rows[6]).count("K") >= 4, "臉：嘴巴是小小的微笑")
+		check(cmp_e == 10 and String(cmp_rows[4]).count("w") == 2 and cmp_p == 4, "臉：兩眼各 2×3（左上亮點、往下一格額頭大一點）、兩頰腮紅")
+		# 同一天開發者：「A 比較好，但是這個笑容很詭異」→ 4 格黑色 U 形笑改成 2 格暗紅小嘴
+		check(String(cmp_rows[7]).count("xx") == 1 and not ("K" in String(cmp_rows[6]).substr(3, 14)), "臉：嘴巴是 2 格暗紅小嘴，不是黑色 U 形笑")
 	var cmp_side: Array = cmp_pp._side_face(cmp_pp.FACE_BOY)[1]
 	var cmp_len_ok := true
 	for cmp_row in cmp_side:
