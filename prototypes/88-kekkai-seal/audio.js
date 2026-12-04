@@ -28,6 +28,42 @@
       return this.muted;
     }
 
+    /** 蓋印：低沉的一聲悶響＋紙張摩擦的短噪音 */
+    playStamp() {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(150, now);
+      osc.frequency.exponentialRampToValueAtTime(55, now + 0.18);
+      g.gain.setValueAtTime(0.32, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.28);
+
+      const len = Math.floor(ctx.sampleRate * 0.08);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      let seed = 1;
+      for (let i = 0; i < len; i++) {
+        // 固定種子的簡單雜訊（不使用 Math.random）
+        seed = (seed * 16807) % 2147483647;
+        data[i] = ((seed / 2147483647) * 2 - 1) * (1 - i / len);
+      }
+      const src = ctx.createBufferSource();
+      const ng = ctx.createGain();
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 1800;
+      src.buffer = buf;
+      ng.gain.setValueAtTime(0.12, now);
+      src.connect(lp).connect(ng).connect(ctx.destination);
+      src.start(now);
+    }
+
     /** Crisp wooden clack + subtle crimson low-end resonance */
     playSeal() {
       const ctx = this.ensureContext();

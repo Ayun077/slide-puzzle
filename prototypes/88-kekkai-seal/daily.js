@@ -1,8 +1,11 @@
 (function (root) {
   'use strict';
 
-  // 每日急件：以日期為種子，從第二、三章題庫挑一關，再做旋轉／鏡射變換。
-  // 旋轉與鏡射不改變謎題結構，因此原關卡的唯一解性質會完整保留。
+  // 每日急件與無盡委託：以日期（或挑戰種子＋夜數）為種子，交給 generator.js 生成全新題目。
+  // 生成器保證唯一解；同一個種子在任何裝置上都會產生同一題。
+  // transformLevel（旋轉／鏡射）保留給驗證腳本與日後使用。
+
+  const Generator = root.KekkaiGenerator || (typeof require !== 'undefined' ? require('./generator.js') : null);
 
   /** 由字串產生 32 位元種子（FNV-1a） */
   function hashSeed(str) {
@@ -112,27 +115,92 @@
     };
   }
 
-  /** 第二章起的關卡才放進每日題庫（第一章太簡單） */
-  const DAILY_MIN_CHAPTER = 2;
+  const DAILY_TITLES = [
+    '月台盡頭的回聲', '雨傘店的後門', '廢校的音樂教室', '末班車的吊環', '後山的古井',
+    '商店街的鐵捲門', '天橋下的紙箱', '頂樓的曬衣場', '舊公寓的電梯', '河堤的路燈',
+    '錢湯的煙囪', '空無一人的平交道', '夜市收攤後', '地下道的海報牆'
+  ];
+  const DAILY_LORES = [
+    '委託機在午夜吐出一張潮濕的紙條，上面只寫了地址與一句「快來」。',
+    '附近居民說，那裡每到深夜就會傳來不屬於這個時代的腳步聲。',
+    '委託人沒有留下名字，只附上一張拍糊了的照片，照片角落有一隻紅色的眼睛。',
+    '墨丸說這次的氣味很新，不是《百鬼錄》裡的老面孔偷溜出來，就是有新的怪談正在成形。'
+  ];
+
+  function pickYokai(rng, size) {
+    const small = ['chochin', 'kasa', 'kappa', 'wanyudo'];
+    const mid = ['yukionna', 'aoandon', 'tengu', 'hannya'];
+    const roll = rng();
+    if (size >= 7 && roll < 0.15) return 'tamamo';
+    if (size >= 6 && roll < 0.6) return mid[Math.floor(rng() * mid.length)];
+    return small[Math.floor(rng() * small.length)];
+  }
+
+  function describeRules(lv) {
+    const parts = [];
+    if ((lv.fixedEdges || []).length) parts.push('鳥居必經');
+    if ((lv.blockedEdges || []).length) parts.push('水流禁止');
+    if ((lv.clues || []).some((c) => c.liar)) parts.push('狐面說謊');
+    return parts.length ? `${lv.rows}×${lv.cols}・${parts.join('・')}` : `${lv.rows}×${lv.cols}・只看數字與墨丸`;
+  }
 
   /**
-   * 依日期鍵（YYYY-MM-DD）產生每日關卡。
-   * 回傳 { level, baseIdx, transform }，level.id 會改成 `daily-YYYYMMDD`。
+   * 依日期鍵（YYYY-MM-DD）生成每日急件。回傳 { level }，level.id 為 `daily-YYYYMMDD`。
+   * levels 參數保留以相容舊呼叫，已不再使用。
    */
   function buildDailyLevel(levels, dateKey) {
-    const pool = [];
-    levels.forEach((l, idx) => {
-      if ((l.chapter || 1) >= DAILY_MIN_CHAPTER) pool.push(idx);
+    const rng = createRng(hashSeed(`kekkai-daily-v2:${dateKey}`));
+    const size = rng() < 0.6 ? 6 : 7;
+    const yokaiId = pickYokai(rng, size);
+    const level = Generator.generatePuzzle(rng, {
+      rows: size,
+      cols: size,
+      yokaiId,
+      cats: 2 + Math.floor(rng() * 2),
+      torii: 1 + Math.floor(rng() * 2),
+      water: 1 + Math.floor(rng() * 2),
+      liars: Math.floor(rng() * 3),
+      fill: 0.4 + rng() * 0.1,
+      keepRatio: 0.2
     });
-    if (pool.length === 0) levels.forEach((_, idx) => pool.push(idx));
-
-    const rng = createRng(hashSeed(`kekkai-daily:${dateKey}`));
-    const baseIdx = pool[Math.floor(rng() * pool.length)];
-    const transform = 1 + Math.floor(rng() * 7); // 1..7，避免與原關卡完全相同
-    const level = transformLevel(levels[baseIdx], transform);
     level.id = `daily-${dateKey.replace(/-/g, '')}`;
-    level.baseId = levels[baseIdx].id;
-    return { level, baseIdx, transform };
+    level.chapter = 0;
+    level.chapterTitle = '每日急件';
+    level.title = DAILY_TITLES[Math.floor(rng() * DAILY_TITLES.length)];
+    level.subtitle = describeRules(level);
+    level.lore = DAILY_LORES[Math.floor(rng() * DAILY_LORES.length)];
+    return { level };
+  }
+
+  /** 無盡委託第 stage 夜的盤面設定：越後面盤面越大、規則越多、提示越少 */
+  function endlessConfig(stage) {
+    const s = Math.max(1, stage);
+    const size = s <= 2 ? 5 : s <= 5 ? 6 : 7; // 8×8 生成約 1 秒會卡畫面，最大 7×7，之後靠減少提示加難度
+    return {
+      rows: size,
+      cols: size,
+      cats: 1 + Math.min(3, Math.floor(s / 3)),
+      torii: s >= 3 ? (s >= 7 ? 2 : 1) : 0,
+      water: s >= 5 ? (s >= 9 ? 2 : 1) : 0,
+      liars: s >= 8 ? (s >= 12 ? 2 : 1) : 0,
+      fill: 0.45,
+      keepRatio: Math.max(0, 0.3 - 0.03 * s)
+    };
+  }
+
+  /** 生成無盡委託的第 stage 夜。runSeed 是這次挑戰開始時決定的整數種子。 */
+  function buildEndlessLevel(runSeed, stage) {
+    const rng = createRng(hashSeed(`kekkai-endless:${runSeed}:${stage}`));
+    const cfg = endlessConfig(stage);
+    cfg.yokaiId = pickYokai(rng, cfg.rows);
+    const level = Generator.generatePuzzle(rng, cfg);
+    level.id = `endless-${runSeed}-${stage}`;
+    level.chapter = 0;
+    level.chapterTitle = '無盡委託';
+    level.title = `第 ${stage} 夜・${DAILY_TITLES[Math.floor(rng() * DAILY_TITLES.length)]}`;
+    level.subtitle = describeRules(level);
+    level.lore = DAILY_LORES[Math.floor(rng() * DAILY_LORES.length)];
+    return level;
   }
 
   /** 傳回 dateKey 的前一天（YYYY-MM-DD），以本地日期計算 */
@@ -144,7 +212,7 @@
     return `${dt.getFullYear()}-${mm}-${dd}`;
   }
 
-  const api = { hashSeed, createRng, transformLevel, buildDailyLevel, previousDateKey };
+  const api = { hashSeed, createRng, transformLevel, buildDailyLevel, buildEndlessLevel, endlessConfig, previousDateKey };
   root.KekkaiDaily = api;
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
