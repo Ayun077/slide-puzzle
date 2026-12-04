@@ -1716,7 +1716,7 @@ body.purified-mode .altar-backdrop {
   cursor: pointer;
 }
 
-.yokai-appear.leaving { animation: appearOut 0.26s ease-in forwards; }
+.yokai-appear.leaving { animation: appearOut 0.26s ease-in forwards; pointer-events: none; }
 
 .yokai-appear-card {
   display: flex;
@@ -1821,4 +1821,92 @@ body.purified-mode .altar-backdrop {
 
 @media (prefers-reduced-motion: reduce) {
   .yokai-body.idle, .yokai-body.struggling, .yokai-appear-art img { animation: none; }
+}
+
+/* =========================================================
+   2026-12-05：妖術（每隻妖怪自帶的規則）
+   ========================================================= */
+.yokai-rule-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-left: 2px solid var(--cyan-bright, #7ec4cf);
+  padding: 3px 8px;
+  font-size: 11px;
+  line-height: 1.35;
+  flex-shrink: 0;
+  color: var(--text-main);
+}
+
+.yokai-rule-bar.great { border-left-color: var(--vermilion); }
+
+.yokai-rule-badge {
+  flex-shrink: 0;
+  font-family: var(--font-serif);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border: 1px solid var(--cyan-bright, #7ec4cf);
+  color: var(--cyan-bright, #7ec4cf);
+}
+
+.yokai-rule-bar.great .yokai-rule-badge {
+  border-color: var(--vermilion);
+  color: var(--vermilion);
+}
+
+.yokai-appear-rule {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border-subtle);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-main);
+  max-width: 260px;
+}
+
+.yokai-appear-rule b {
+  display: block;
+  color: var(--cyan-bright, #7ec4cf);
+  font-family: var(--font-serif);
+}
+
+.rules-yokai-note {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin: 4px 0 10px;
+}
+
+.rule-rain-drop {
+  fill: var(--cyan-bright, #7ec4cf);
+  opacity: 0.85;
+}
+
+.rule-tail-mark {
+  fill: none;
+  stroke: #8fc79a;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.rule-bolt-band {
+  fill: rgba(255, 214, 90, 0.12);
+  stroke: rgba(255, 214, 90, 0.55);
+  stroke-width: 1;
+  stroke-dasharray: 6 5;
+  animation: boltFlicker 2.4s steps(1) infinite;
+}
+
+@keyframes boltFlicker {
+  0%, 100% { opacity: 0.9; }
+  46% { opacity: 0.9; }
+  48% { opacity: 0.3; }
+  50% { opacity: 1; }
+  52% { opacity: 0.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rule-bolt-band { animation: none; }
 }

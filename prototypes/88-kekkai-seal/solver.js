@@ -59,6 +59,122 @@
     return seen.size === adj.size;
   }
 
+  // =========================================================
+  // 妖術：每隻妖怪自帶的額外規則（盤面以 0/1 表示，-1 為尚未決定）
+  // =========================================================
+  function yokaiCells(level) {
+    const out = [];
+    const { r, c, w, h } = level.yokai;
+    for (let dr = 0; dr < h; dr++) for (let dc = 0; dc < w; dc++) out.push([r + dr, c + dc]);
+    return out;
+  }
+
+  /** 妖怪方塊上下左右緊鄰、且在盤面內的格子 */
+  function yokaiNeighbors(level) {
+    const { rows, cols } = level;
+    const { r, c, w, h } = level.yokai;
+    const out = [];
+    for (let dc = 0; dc < w; dc++) {
+      if (r - 1 >= 0) out.push([r - 1, c + dc]);
+      if (r + h < rows) out.push([r + h, c + dc]);
+    }
+    for (let dr = 0; dr < h; dr++) {
+      if (c - 1 >= 0) out.push([r + dr, c - 1]);
+      if (c + w < cols) out.push([r + dr, c + w]);
+    }
+    return out;
+  }
+
+  /** 一排值（0/1/-1）中，已確定的 1 之間夾著 0 就不可能連成一段 */
+  function runBroken(vals) {
+    let seenOne = false;
+    let gapAfterOne = false;
+    for (const v of vals) {
+      if (v === 1) {
+        if (gapAfterOne) return true;
+        seenOne = true;
+      } else if (v === 0 && seenOne) {
+        gapAfterOne = true;
+      }
+    }
+    return false;
+  }
+
+  const YOKAI_RULES = {
+    ameonna: {
+      name: '雨勢擴散',
+      desc: '雨女上下左右的格子，都必須在結界內。',
+      watch: (level) => yokaiNeighbors(level),
+      presetInside: (level) => yokaiNeighbors(level),
+      partial: (level, get) => yokaiNeighbors(level).every(([r, c]) => get(r, c) !== 0),
+      bad: (level, get) => yokaiNeighbors(level).filter(([r, c]) => get(r, c) !== 1),
+      marks: (level) => ({ kind: 'rain', cells: yokaiNeighbors(level) })
+    },
+    nureonna: {
+      name: '蛇尾',
+      desc: '濡女上下左右的格子，恰好只有一格在結界內（尾巴只往一個方向伸）。',
+      watch: (level) => yokaiNeighbors(level),
+      genSeed: (level, rng) => {
+        const nb = yokaiNeighbors(level);
+        return nb.length ? [nb[Math.floor(rng() * nb.length)]] : [];
+      },
+      partial: (level, get) => {
+        let ones = 0;
+        let open = 0;
+        for (const [r, c] of yokaiNeighbors(level)) {
+          const v = get(r, c);
+          if (v === 1) ones++;
+          else if (v === -1) open++;
+        }
+        return ones <= 1 && ones + open >= 1;
+      },
+      bad: (level, get) => {
+        const nb = yokaiNeighbors(level);
+        const ones = nb.filter(([r, c]) => get(r, c) === 1);
+        if (ones.length === 1) return [];
+        return ones.length === 0 ? nb : ones;
+      },
+      marks: (level) => ({ kind: 'tail', cells: yokaiNeighbors(level) })
+    },
+    raiju: {
+      name: '十字電光',
+      desc: '雷獸所在的每一橫列與每一直行，圈內格子都必須連成一整段（紅線在那一排只能切過兩次）。',
+      lines: (level) => {
+        const { rows, cols } = level;
+        const { r, c, w, h } = level.yokai;
+        const out = [];
+        for (let dr = 0; dr < h; dr++) out.push(Array.from({ length: cols }, (_, k) => [r + dr, k]));
+        for (let dc = 0; dc < w; dc++) out.push(Array.from({ length: rows }, (_, k) => [k, c + dc]));
+        return out;
+      },
+      watch: (level) => YOKAI_RULES.raiju.lines(level).flat(),
+      partial: (level, get) => YOKAI_RULES.raiju.lines(level).every((line) => !runBroken(line.map(([r, c]) => get(r, c)))),
+      bad: (level, get) => {
+        const out = [];
+        for (const line of YOKAI_RULES.raiju.lines(level)) {
+          if (runBroken(line.map(([r, c]) => get(r, c)))) out.push(...line.filter(([r, c]) => get(r, c) === 1));
+        }
+        return out;
+      },
+      marks: (level) => {
+        const { r, c, w, h } = level.yokai;
+        return { kind: 'bolt', rowsAt: Array.from({ length: h }, (_, i) => r + i), colsAt: Array.from({ length: w }, (_, i) => c + i) };
+      }
+    }
+  };
+
+  function getRule(level) {
+    return level && level.yokai ? YOKAI_RULES[level.yokai.id] || null : null;
+  }
+
+  /** 完整盤面（0/1）是否滿足妖術；回傳違規的格子（空陣列＝滿足） */
+  function ruleViolations(level, grid) {
+    const rule = getRule(level);
+    if (!rule) return [];
+    const get = (r, c) => (r >= 0 && r < level.rows && c >= 0 && c < level.cols ? grid[r][c] : 0);
+    return rule.bad(level, get);
+  }
+
   function satisfiesLevel(level, grid) {
     const { rows, cols } = level;
     if (!isSingleSimpleLoop(grid, rows, cols)) return false;
@@ -81,6 +197,7 @@
     for (const e of level.blockedEdges || []) {
       if (e.type === 'h' ? H[e.r][e.c] : V[e.r][e.c]) return false;
     }
+    if (ruleViolations(level, grid).length) return false;
     return true;
   }
 
@@ -107,6 +224,15 @@
       if (g[idx(r, c)] === 1) return presetFail();
       g[idx(r, c)] = 0;
     }
+    const rule = getRule(level);
+    if (rule && rule.presetInside) {
+      for (const [r, c] of rule.presetInside(level)) {
+        if (g[idx(r, c)] === 0) return presetFail();
+        g[idx(r, c)] = 1;
+      }
+    }
+    const ruleWatch = new Uint8Array(n);
+    if (rule) for (const [r, c] of rule.watch(level)) ruleWatch[idx(r, c)] = 1;
 
     // 每格相關的限制：提示（本格與四鄰的提示）、鳥居／水流邊
     const clueAt = new Array(n).fill(null);
@@ -172,6 +298,7 @@
         if (cl && !clueOk(cl)) return false;
       }
       for (const e of edgesOfCell[i]) if (!edgeOk(e)) return false;
+      if (rule && ruleWatch[i] && !rule.partial(level, get)) return false;
       return pinchOk(r, c);
     }
 
@@ -259,11 +386,12 @@
       g[i] = -1;
     }
     bt(0);
+    if (opts.stats) opts.stats.nodes = nodes;
     if (aborted) return null;
     return solutions;
   }
 
-  const api = { extractBoundary, countCellEdges, isSingleSimpleLoop, satisfiesLevel, solveLevel };
+  const api = { extractBoundary, countCellEdges, isSingleSimpleLoop, satisfiesLevel, solveLevel, YOKAI_RULES, getRule, ruleViolations };
   root.KekkaiSolver = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
