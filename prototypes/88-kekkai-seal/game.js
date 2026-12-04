@@ -644,6 +644,8 @@
     stageChapter.textContent = lvl.chapterTitle;
     stageTitle.textContent = lvl.title;
     stageSubtitle.textContent = lvl.subtitle;
+    // 有妖術時，副標與妖術列講的是同一件事：只留妖術列
+    stageSubtitle.classList.toggle('hidden', !!Solver.getRule(lvl));
     if (stageVerticalTag) {
       stageVerticalTag.textContent = yInfo ? `${yInfo.rank}封印・${yInfo.name}` : `怪談・${lvl.chapter}`;
     }
@@ -651,6 +653,7 @@
     if (lvl.catLine && !isDailyMode && !isEndlessMode) {
       catDialogueText.textContent = lvl.catLine;
       catDialogueBar.classList.remove('hidden');
+      catDialogueBar.classList.add('collapsed');
     } else {
       catDialogueBar.classList.add('hidden');
     }
@@ -658,7 +661,8 @@
     const rule = Solver.getRule(lvl);
     if (rule) {
       const yRank = yInfo ? yInfo.rank : '';
-      yokaiRuleText.textContent = `「${rule.name}」${rule.desc}`;
+      ruleBarExpanded = false;
+      setRuleBarText(rule, '');
       yokaiRuleBar.classList.toggle('great', yRank === '大妖');
       yokaiRuleBar.classList.remove('hidden');
     } else {
@@ -718,6 +722,22 @@
   // =========================================================
   // SVG Altar Board Renderer
   // =========================================================
+  // 妖術列：平常只顯示短句，點一下展開完整說明
+  let ruleBarExpanded = false;
+  let ruleBarExtra = '';
+  function setRuleBarText(rule, extra) {
+    if (extra !== undefined) ruleBarExtra = extra;
+    const body = ruleBarExpanded ? rule.desc : (rule.short || rule.desc);
+    yokaiRuleText.innerHTML = `<b>「${rule.name}」</b>${body}${ruleBarExtra}<span class="rule-more">${ruleBarExpanded ? '收起' : '詳情'}</span>`;
+  }
+  yokaiRuleBar.addEventListener('click', () => {
+    const rule = Solver.getRule(activeLevel);
+    if (!rule) return;
+    ruleBarExpanded = !ruleBarExpanded;
+    setRuleBarText(rule);
+  });
+  catDialogueBar.addEventListener('click', () => catDialogueBar.classList.toggle('collapsed'));
+
   function renderBoard(pulseCell = null, rippleCell = null) {
     const lvl = activeLevel;
     const { rows, cols } = lvl;
@@ -923,6 +943,19 @@
               d: `M${x + 11},${y + CELL - 22} q-3,8 0,12 q3,-4 0,-12 Z`,
               class: 'rule-grudge-mark'
             }));
+          } else if (mk.kind === 'snow') {
+            // 雪花：右上角小六角星
+            const cx = x + CELL - 13;
+            const cy = y + 13;
+            markGroup.appendChild(createSvgEl('path', {
+              d: `M${cx},${cy - 7} V${cy + 7} M${cx - 6},${cy - 3.5} L${cx + 6},${cy + 3.5} M${cx - 6},${cy + 3.5} L${cx + 6},${cy - 3.5}`,
+              class: 'rule-snow-mark'
+            }));
+          } else if (mk.kind === 'foot') {
+            // 木屐：格子下緣
+            markGroup.appendChild(createSvgEl('rect', { x: x + CELL / 2 - 9, y: y + CELL - 13, width: 18, height: 6, rx: 3, class: 'rule-foot-mark' }));
+          } else if (mk.kind === 'axle' || mk.kind === 'glow') {
+            markGroup.appendChild(createSvgEl('circle', { cx: x + 12, cy: y + 12, r: 4, class: `rule-${mk.kind}-mark` }));
           } else if (mk.kind === 'tail') {
             // 蛇鱗弧線：左上角
             markGroup.appendChild(createSvgEl('path', {
@@ -944,7 +977,7 @@
           }
         }
         const want = Solver.TAMAMO_TAILS;
-        yokaiRuleText.innerHTML = `「${ruleDef.name}」${ruleDef.desc}<span class="rule-counter${tails === want ? ' ok' : tails > want ? ' over' : ''}">尾巴 ${tails}／${want}</span>`;
+        setRuleBarText(ruleDef, `<span class="rule-counter${tails === want ? ' ok' : tails > want ? ' over' : ''}">尾巴 ${tails}／${want}</span>`);
       }
     }
 
@@ -1565,7 +1598,7 @@
 
     if (lvl.catWinLine && !isDailyMode && !isEndlessMode) {
       catDialogueText.textContent = lvl.catWinLine;
-      catDialogueBar.classList.remove('hidden');
+      catDialogueBar.classList.remove('hidden', 'collapsed');
     }
 
     hideYokaiAppear();

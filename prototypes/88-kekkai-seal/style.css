@@ -1920,3 +1920,16 @@ body.purified-mode .altar-backdrop {
 .rule-counter { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 10px; border: 1px solid currentColor; font-weight: 700; white-space: nowrap; }
 .rule-counter.ok { color: #7fe0a8; }
 .rule-counter.over { color: #ff7a6b; }
+
+/* ===== 畫面減字：墨丸台詞收合、妖術列短句 ===== */
+.cat-dialogue-bar, .yokai-rule-bar { cursor: pointer; }
+.cat-dialogue-bar.collapsed .cat-dialogue-text {
+  display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
+}
+.cat-dialogue-bar.collapsed::after { content: '▾'; color: var(--gold); font-size: 10px; flex-shrink: 0; }
+.yokai-rule-text b { font-weight: 700; }
+.rule-more { margin-left: 8px; font-size: 10px; opacity: 0.6; text-decoration: underline; white-space: nowrap; }
+.rule-snow-mark { stroke: rgba(210, 235, 255, 0.85); stroke-width: 1.6; stroke-linecap: round; fill: none; }
+.rule-foot-mark { fill: rgba(240, 200, 120, 0.7); }
+.rule-axle-mark { fill: rgba(255, 140, 70, 0.75); }
+.rule-glow-mark { fill: rgba(255, 210, 120, 0.75); }
