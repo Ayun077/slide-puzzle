@@ -11,7 +11,8 @@
 const path = require('path');
 global.window = global;
 
-const { STORY_DATA, KEKKAI_LEVELS: levels } = require(path.join(__dirname, 'levels.js'));
+const fs = require('fs');
+const { STORY_DATA, YOKAI_CATALOG, KEKKAI_LEVELS: levels } = require(path.join(__dirname, 'levels.js'));
 const Solver = require(path.join(__dirname, 'solver.js'));
 require(path.join(__dirname, 'generator.js'));
 const Daily = require(path.join(__dirname, 'daily.js'));
@@ -83,9 +84,28 @@ for (const level of levels) {
   }
 }
 for (const k of ['ch1Epilogue', 'ch2Epilogue']) {
-  if (!STORY_DATA[k] || !STORY_DATA[k].text) fail(`STORY_DATA.${k}: FAIL - 缺少`);
+  const slides = Array.isArray(STORY_DATA[k]) ? STORY_DATA[k] : [STORY_DATA[k]];
+  if (!slides.length || slides.some((x) => !x || !x.text)) fail(`STORY_DATA.${k}: FAIL - 缺少`);
 }
 if (!Array.isArray(STORY_DATA.finale) || STORY_DATA.finale.length === 0) fail('STORY_DATA.finale: FAIL - 缺少終章');
+if (!Array.isArray(STORY_DATA.ch2Prologue) || STORY_DATA.ch2Prologue.length === 0) fail('STORY_DATA.ch2Prologue: FAIL - 缺少第二章序章');
+for (const level of levels) {
+  if (level.chapter === 2 && !(Array.isArray(level.intro) && level.intro.length)) fail(`Level ${level.id}: FAIL - 第二章缺少開場簡訊`);
+}
+
+// 5. 妖怪：每關的妖怪都在圖鑑裡、每隻都有圖、生成器知道牠的大小；第二章不重複出場
+const Gen = require(path.join(__dirname, 'generator.js'));
+const catIds = new Set(YOKAI_CATALOG.map((y) => y.id));
+for (const level of levels) {
+  if (level.yokai && !catIds.has(level.yokai.id)) fail(`Level ${level.id}: FAIL - 妖怪 ${level.yokai.id} 不在圖鑑`);
+}
+for (const y of YOKAI_CATALOG) {
+  if (!fs.existsSync(path.join(__dirname, y.img))) fail(`Yokai ${y.id}: FAIL - 找不到圖 ${y.img}`);
+  if (!Gen.YOKAI_SIZES[y.id]) fail(`Yokai ${y.id}: FAIL - 生成器沒有大小設定`);
+}
+const ch2Ids = levels.filter((l) => l.chapter === 2).map((l) => l.yokai.id);
+const earlier = new Set(levels.filter((l) => l.chapter < 2).map((l) => l.yokai.id));
+if (new Set(ch2Ids).size !== ch2Ids.length || ch2Ids.some((id) => earlier.has(id))) fail(`第二章妖怪重複：${ch2Ids.join(',')}`);
 
 if (!allPass) process.exit(1);
 console.log(`\nAll ${levels.length}/${levels.length} levels verified with unique single-simple-loop solutions.`);

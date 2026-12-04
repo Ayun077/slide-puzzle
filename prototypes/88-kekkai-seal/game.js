@@ -12,6 +12,7 @@
   const THEME_KEY = 'kekkai_seal_theme_v1';
   const PROLOGUE_KEY = 'kekkai_seal_prologue_seen_v1';
   const META_KEY = 'kekkai_seal_meta_v1';
+  const STORY_SEEN_KEY = 'kekkai_seal_story_seen_v1'; // 已看過的章節序章與關卡開場
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const PAD = 24;
@@ -1494,11 +1495,57 @@
     return currentLevelIdx < LAST_IDX ? '下一關' : '終章';
   }
 
+  const asSlides = (x) => (Array.isArray(x) ? x : x ? [x] : []);
+
   /** 章節結束時的過場：idx 是剛完成的關卡 */
   function chapterInterlude(idx) {
-    if (idx === 4 && STORY_DATA.ch1Epilogue) return { slides: [STORY_DATA.ch1Epilogue], next: '前往第二章' };
-    if (idx === 9 && STORY_DATA.ch2Epilogue) return { slides: [STORY_DATA.ch2Epilogue], next: '前往第三章' };
+    if (idx === 4 && STORY_DATA.ch1Epilogue) return { slides: asSlides(STORY_DATA.ch1Epilogue), next: '前往第二章' };
+    if (idx === 9 && STORY_DATA.ch2Epilogue) return { slides: asSlides(STORY_DATA.ch2Epilogue), next: '前往第三章' };
     return null;
+  }
+
+  function loadStorySeen() {
+    try {
+      return new Set(JSON.parse(localStorage.getItem(STORY_SEEN_KEY) || '[]'));
+    } catch {
+      return new Set();
+    }
+  }
+
+  function markStorySeen(keys) {
+    const seen = loadStorySeen();
+    keys.forEach((k) => seen.add(k));
+    try { localStorage.setItem(STORY_SEEN_KEY, JSON.stringify([...seen])); } catch {}
+  }
+
+  /** 章節序章：進入該章第一關前播放 */
+  const CHAPTER_PROLOGUES = { 5: 'ch2Prologue' };
+
+  /**
+   * 進入章節關卡：第一次進來（且還沒結案）會先播章節序章與這關的開場簡訊。
+   */
+  function enterStoryLevel(idx) {
+    const lvl = LEVELS[idx];
+    const seen = loadStorySeen();
+    const slides = [];
+    const keys = [];
+    const proKey = CHAPTER_PROLOGUES[idx];
+    if (proKey && STORY_DATA[proKey] && !seen.has(proKey)) {
+      slides.push(...asSlides(STORY_DATA[proKey]));
+      keys.push(proKey);
+    }
+    const introKey = `intro-${lvl.id}`;
+    if (lvl.intro && !clearedSet.has(lvl.id) && !seen.has(introKey)) {
+      slides.push(...asSlides(lvl.intro));
+      keys.push(introKey);
+    }
+    const go = () => showGame(idx, false);
+    if (slides.length === 0) {
+      go();
+      return;
+    }
+    markStorySeen(keys);
+    playStorySlides(slides, { skipLabel: '略過', nextLabel: '趕赴現場', onSkip: go, onFinish: go });
   }
 
   function handleNextLevel() {
@@ -1527,11 +1574,11 @@
         skipLabel: '返回主頁',
         nextLabel: inter.next,
         onSkip: () => showHome(),
-        onFinish: () => loadLevel(nextIdx)
+        onFinish: () => enterStoryLevel(nextIdx)
       });
       return;
     }
-    loadLevel(currentLevelIdx + 1);
+    enterStoryLevel(currentLevelIdx + 1);
   }
 
   victoryReplayBtn.addEventListener('click', () => loadLevel(currentLevelIdx, currentMode()));
@@ -1747,10 +1794,10 @@
       playStorySlides(STORY_DATA.prologue, {
         skipLabel: '略過序章',
         nextLabel: '踏入深夜電鐵',
-        onFinish: () => showGame(targetIdx, false)
+        onFinish: () => enterStoryLevel(targetIdx)
       });
     } else {
-      showGame(targetIdx, false);
+      enterStoryLevel(targetIdx);
     }
   });
 
@@ -1815,6 +1862,8 @@
   function renderYokaiGallery() {
     const sealedIds = getSealedYokaiIds();
     zukanHeaderTitle.textContent = `百鬼圖鑑・已封印 ${sealedIds.size}/${YOKAI_CATALOG.length}`;
+    tabGalleryBtn.textContent = `妖怪圖鑑（${YOKAI_CATALOG.length}）`;
+    tabLevelsBtn.textContent = `封印案件（${LEVELS.length}）`;
     yokaiGallery.innerHTML = '';
     yokaiDetailBox.classList.add('hidden');
 
@@ -1886,7 +1935,7 @@
       btn.addEventListener('click', () => {
         if (!unlocked) return;
         levelsOverlay.classList.remove('open');
-        showGame(idx, false);
+        enterStoryLevel(idx);
       });
       levelList.appendChild(btn);
     });
