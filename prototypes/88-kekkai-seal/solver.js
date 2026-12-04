@@ -100,6 +100,54 @@
     return false;
   }
 
+  /** 妖怪方塊斜對角（四個角外側）的格子 */
+  function yokaiDiagonals(level) {
+    const { rows, cols } = level;
+    const { r, c, w, h } = level.yokai;
+    return [[r - 1, c - 1], [r - 1, c + w], [r + h, c - 1], [r + h, c + w]]
+      .filter(([a, b]) => a >= 0 && a < rows && b >= 0 && b < cols);
+  }
+
+  function allCells(level) {
+    const out = [];
+    for (let r = 0; r < level.rows; r++) for (let c = 0; c < level.cols; c++) out.push([r, c]);
+    return out;
+  }
+
+  function isYokaiCell(level, r, c) {
+    const y = level.yokai;
+    return r >= y.r && r < y.r + y.h && c >= y.c && c < y.c + y.w;
+  }
+
+  /** 般若的「死巷」：鄰格在圈內，且除了般若以外的鄰居全在圈外（被紅線圍三邊） */
+  function grudgeState(level, get, r, c) {
+    const v = get(r, c);
+    if (v === 0) return 'no';
+    let open = v === -1;
+    for (const [nr, nc] of [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]) {
+      if (isYokaiCell(level, nr, nc)) continue;
+      const u = get(nr, nc);
+      if (u === 1) return 'no';
+      if (u === -1) open = true;
+    }
+    return open ? 'maybe' : 'yes';
+  }
+
+  /** 2×2 全在圈內的方塊（管狐） */
+  function fatBlocks(level, get) {
+    const out = [];
+    for (let r = 0; r + 1 < level.rows; r++) {
+      for (let c = 0; c + 1 < level.cols; c++) {
+        if (get(r, c) === 1 && get(r + 1, c) === 1 && get(r, c + 1) === 1 && get(r + 1, c + 1) === 1) {
+          out.push([r, c], [r + 1, c], [r, c + 1], [r + 1, c + 1]);
+        }
+      }
+    }
+    return out;
+  }
+
+  const TAMAMO_TAILS = 9;
+
   const YOKAI_RULES = {
     ameonna: {
       name: '雨勢擴散',
@@ -160,6 +208,103 @@
         const { r, c, w, h } = level.yokai;
         return { kind: 'bolt', rowsAt: Array.from({ length: h }, (_, i) => r + i), colsAt: Array.from({ length: w }, (_, i) => c + i) };
       }
+    },
+    kitsunebi: {
+      name: '鬼火不近',
+      desc: '狐火斜對角的格子，都必須在結界外。',
+      watch: (level) => yokaiDiagonals(level),
+      presetOutside: (level) => yokaiDiagonals(level),
+      partial: (level, get) => yokaiDiagonals(level).every(([r, c]) => get(r, c) !== 1),
+      bad: (level, get) => yokaiDiagonals(level).filter(([r, c]) => get(r, c) === 1),
+      marks: (level) => ({ kind: 'wisp', cells: yokaiDiagonals(level) })
+    },
+    kudagitsune: {
+      name: '竹管',
+      desc: '管狐住在竹管裡：結界內不能有任何 2×2 全被圈住的方塊，整個結界要細細長長。',
+      watch: (level) => allCells(level),
+      partial: (level, get) => fatBlocks(level, get).length === 0,
+      bad: (level, get) => fatBlocks(level, get),
+      marks: () => ({ kind: 'tube', cells: [] })
+    },
+    nopperabo: {
+      name: '無臉',
+      desc: '結界內沒有臉：有數字的格子（包括狐面）一定在結界外。',
+      watch: (level) => (level.clues || []).map((cl) => [cl.r, cl.c]),
+      presetOutside: (level) => (level.clues || []).map((cl) => [cl.r, cl.c]),
+      clueAllowed: (level, r, c, sol) => sol[r][c] === 0,
+      partial: (level, get) => (level.clues || []).every((cl) => get(cl.r, cl.c) !== 1),
+      bad: (level, get) => (level.clues || []).filter((cl) => get(cl.r, cl.c) === 1).map((cl) => [cl.r, cl.c]),
+      marks: () => ({ kind: 'face', cells: [] })
+    },
+    tengu: {
+      name: '神隱',
+      desc: '天狗的霧遮住了一整排：霧裡看不到任何數字，只能從四周推回來。',
+      watch: () => [],
+      prepare: (level, rng) => {
+        const { rows, cols } = level;
+        const { r, c, w, h } = level.yokai;
+        const lines = [];
+        if (r - 1 >= 0) lines.push(['r', r - 1]);
+        if (r + h < rows) lines.push(['r', r + h]);
+        if (c - 1 >= 0) lines.push(['c', c - 1]);
+        if (c + w < cols) lines.push(['c', c + w]);
+        const [axis, i] = lines[Math.floor(rng() * lines.length)];
+        level.fogCells = axis === 'r'
+          ? Array.from({ length: cols }, (_, k) => [i, k])
+          : Array.from({ length: rows }, (_, k) => [k, i]);
+      },
+      clueAllowed: (level, r, c) => !(level.fogCells || []).some(([a, b]) => a === r && b === c),
+      partial: () => true,
+      bad: () => [],
+      marks: (level) => ({ kind: 'fog', cells: level.fogCells || [] })
+    },
+    hannya: {
+      name: '怨念',
+      desc: '般若上下左右的格子裡，至少要有一格是「死巷」：它在結界內、只連著般若，被紅線圍住三邊。',
+      watch: (level) => {
+        const out = [];
+        for (const [r, c] of yokaiNeighbors(level)) {
+          out.push([r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]);
+        }
+        return out.filter(([r, c]) => r >= 0 && r < level.rows && c >= 0 && c < level.cols);
+      },
+      genSeed: (level, rng) => {
+        const nb = yokaiNeighbors(level);
+        return nb.length ? [nb[Math.floor(rng() * nb.length)]] : [];
+      },
+      partial: (level, get) => yokaiNeighbors(level).some(([r, c]) => grudgeState(level, get, r, c) !== 'no'),
+      bad: (level, get) => {
+        const nb = yokaiNeighbors(level);
+        if (nb.some(([r, c]) => grudgeState(level, get, r, c) === 'yes')) return [];
+        return yokaiCells(level).concat(nb.filter(([r, c]) => get(r, c) === 1));
+      },
+      marks: (level) => ({ kind: 'grudge', cells: yokaiNeighbors(level) })
+    },
+    tamamo: {
+      name: '九尾',
+      desc: '結界內除了玉藻前本身，恰好還要圈住 9 格——一格一條尾巴。她身邊還藏著一個狐面假數。',
+      watch: (level) => allCells(level),
+      targetSize: (level) => level.yokai.w * level.yokai.h + TAMAMO_TAILS,
+      liarNear: true,
+      growOk: (level, get) => allCells(level).filter(([r, c]) => get(r, c) === 1).length <= level.yokai.w * level.yokai.h + TAMAMO_TAILS,
+      partial: (level, get) => {
+        const want = level.yokai.w * level.yokai.h + TAMAMO_TAILS;
+        let ones = 0;
+        let open = 0;
+        for (const [r, c] of allCells(level)) {
+          const v = get(r, c);
+          if (v === 1) ones++;
+          else if (v === -1) open++;
+        }
+        return ones <= want && ones + open >= want;
+      },
+      bad: (level, get) => {
+        const want = level.yokai.w * level.yokai.h + TAMAMO_TAILS;
+        const ins = allCells(level).filter(([r, c]) => get(r, c) === 1);
+        if (ins.length === want) return [];
+        return ins.length > want ? ins.filter(([r, c]) => !isYokaiCell(level, r, c)) : yokaiCells(level);
+      },
+      marks: (level) => ({ kind: 'tails', cells: [] })
     }
   };
 
@@ -229,6 +374,12 @@
       for (const [r, c] of rule.presetInside(level)) {
         if (g[idx(r, c)] === 0) return presetFail();
         g[idx(r, c)] = 1;
+      }
+    }
+    if (rule && rule.presetOutside) {
+      for (const [r, c] of rule.presetOutside(level)) {
+        if (g[idx(r, c)] === 1) return presetFail();
+        g[idx(r, c)] = 0;
       }
     }
     const ruleWatch = new Uint8Array(n);
@@ -391,7 +542,7 @@
     return solutions;
   }
 
-  const api = { extractBoundary, countCellEdges, isSingleSimpleLoop, satisfiesLevel, solveLevel, YOKAI_RULES, getRule, ruleViolations };
+  const api = { extractBoundary, countCellEdges, isSingleSimpleLoop, satisfiesLevel, solveLevel, YOKAI_RULES, getRule, ruleViolations, TAMAMO_TAILS };
   root.KekkaiSolver = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

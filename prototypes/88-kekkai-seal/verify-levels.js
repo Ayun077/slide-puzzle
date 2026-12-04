@@ -90,7 +90,7 @@ for (const k of ['ch1Epilogue', 'ch2Epilogue']) {
 if (!Array.isArray(STORY_DATA.finale) || STORY_DATA.finale.length === 0) fail('STORY_DATA.finale: FAIL - 缺少終章');
 if (!Array.isArray(STORY_DATA.ch2Prologue) || STORY_DATA.ch2Prologue.length === 0) fail('STORY_DATA.ch2Prologue: FAIL - 缺少第二章序章');
 for (const level of levels) {
-  if (level.chapter === 2 && !(Array.isArray(level.intro) && level.intro.length)) fail(`Level ${level.id}: FAIL - 第二章缺少開場簡訊`);
+  if (level.chapter >= 2 && !(Array.isArray(level.intro) && level.intro.length)) fail(`Level ${level.id}: FAIL - 第二、三章缺少開場簡訊`);
 }
 
 // 5. 妖怪：每關的妖怪都在圖鑑裡、每隻都有圖、生成器知道牠的大小；第二章不重複出場
@@ -105,9 +105,33 @@ for (const y of YOKAI_CATALOG) {
   if (!y.taunt || !y.sealLine) fail(`Yokai ${y.id}: FAIL - 缺少現身或封印台詞`);
   if (!Gen.YOKAI_SIZES[y.id]) fail(`Yokai ${y.id}: FAIL - 生成器沒有大小設定`);
 }
-const ch2Ids = levels.filter((l) => l.chapter === 2).map((l) => l.yokai.id);
-const earlier = new Set(levels.filter((l) => l.chapter < 2).map((l) => l.yokai.id));
-if (new Set(ch2Ids).size !== ch2Ids.length || ch2Ids.some((id) => earlier.has(id))) fail(`第二章妖怪重複：${ch2Ids.join(',')}`);
+for (const ch of [2, 3]) {
+  const ids = levels.filter((l) => l.chapter === ch).map((l) => l.yokai.id);
+  const earlier = new Set(levels.filter((l) => l.chapter < ch).map((l) => l.yokai.id));
+  if (new Set(ids).size !== ids.length || ids.some((id) => earlier.has(id))) fail(`第 ${ch} 章妖怪重複：${ids.join(',')}`);
+}
+
+// 6. 妖術：第三章每關與所有大妖都有妖術；每條妖術單獨生成 8 題，皆唯一解且正解不違規
+for (const level of levels) {
+  const great = (YOKAI_CATALOG.find((y) => y.id === level.yokai.id) || {}).rank === '大妖';
+  if ((level.chapter >= 3 || great) && !Solver.getRule(level)) fail(`Level ${level.id}: FAIL - 沒有妖術`);
+}
+const ruleIds = Object.keys(Solver.YOKAI_RULES);
+for (const id of ruleIds) {
+  const big = Gen.YOKAI_SIZES[id] >= 3 ? 7 : 6;
+  let made = 0;
+  for (let k = 0; k < 8; k++) {
+    const lv = Gen.generatePuzzle(Daily.createRng(Daily.hashSeed(`rule-${id}-${k}`)), { rows: big, cols: big, yokaiId: id, cats: 2, torii: 1, water: 1, liars: 1, fill: 0.45, keepRatio: 0.2 });
+    if (!lv) continue;
+    made++;
+    if (Solver.ruleViolations(lv, lv.solution).length) fail(`Rule ${id} #${k}: FAIL - 正解違反妖術`);
+    checkUnique(lv, `Rule ${id} #${k}`);
+    if (id === 'tengu' && !(lv.fogCells || []).length) fail(`Rule tengu #${k}: FAIL - 沒有霧`);
+    if (id === 'nopperabo' && lv.clues.some((cl) => lv.solution[cl.r][cl.c] === 1)) fail(`Rule nopperabo #${k}: FAIL - 圈內有數字`);
+  }
+  if (made < 6) fail(`Rule ${id}: FAIL - 8 次只生成 ${made} 題`);
+}
+console.log(`Yokai rules checked: ${ruleIds.join(', ')}`);
 
 if (!allPass) process.exit(1);
 console.log(`\nAll ${levels.length}/${levels.length} levels verified with unique single-simple-loop solutions.`);
