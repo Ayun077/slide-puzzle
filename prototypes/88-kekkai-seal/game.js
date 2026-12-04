@@ -40,6 +40,8 @@
   const homeStartBtn = document.getElementById('homeStartBtn');
   const homeDailyBtn = document.getElementById('homeDailyBtn');
   const homeDailyLabel = document.getElementById('homeDailyLabel');
+  const homeEndlessBtn = document.getElementById('homeEndlessBtn');
+  const homeEndlessLabel = document.getElementById('homeEndlessLabel');
   const homeShrineBtn = document.getElementById('homeShrineBtn');
   const homeZukanBtn = document.getElementById('homeZukanBtn');
   const homePrologueBtn = document.getElementById('homePrologueBtn');
@@ -122,6 +124,9 @@
   // State
   let currentLevelIdx = 0;
   let isDailyMode = false;
+  let isEndlessMode = false;
+  let endlessRun = { seed: 0, stage: 1 }; // 無盡委託：本次挑戰的種子與目前夜數
+  let prevSegKeys = new Set(); // 上一次畫面的紅線段，用來找出「新長出來」的線段做生長動畫
   let activeLevel = null; // 目前遊玩中的關卡資料（每日急件為變換後的關卡）
   let hintsUsed = 0;
   let grid = []; // 0 = unknown, 1 = sealed (inside), 2 = safe (outside)
@@ -159,7 +164,8 @@
     const def = {
       magatama: 0,
       shrine: { torii: 0, bell: 0, tree: 0, stele: 0 },
-      daily: { lastDate: '', streak: 0 }
+      daily: { lastDate: '', streak: 0 },
+      endless: { best: 0 }
     };
     try {
       const raw = localStorage.getItem(META_KEY);
@@ -168,7 +174,8 @@
       return {
         magatama: Number(parsed.magatama) || 0,
         shrine: { ...def.shrine, ...(parsed.shrine || {}) },
-        daily: { ...def.daily, ...(parsed.daily || {}) }
+        daily: { ...def.daily, ...(parsed.daily || {}) },
+        endless: { ...def.endless, ...(parsed.endless || {}) }
       };
     } catch {
       return def;
@@ -217,6 +224,36 @@
     const last = meta.daily.lastDate;
     if (last === today || last === Daily.previousDateKey(today)) return meta.daily.streak || 0;
     return 0;
+  }
+
+  /** 第 idx 關是否已解鎖：第一關永遠開放，其餘要先通過前一關 */
+  function isLevelUnlocked(idx) {
+    return idx <= 0 || clearedSet.has(LEVELS[idx - 1].id);
+  }
+
+  /** 每日急件與無盡委託在第一章結束後開放（先學會基本規則） */
+  const SIDE_MODES_UNLOCK_IDX = 4;
+  function sideModesUnlocked() {
+    return LEVELS[SIDE_MODES_UNLOCK_IDX] ? clearedSet.has(LEVELS[SIDE_MODES_UNLOCK_IDX].id) : true;
+  }
+
+  let endlessCache = { key: '', level: null };
+  function getEndlessLevel() {
+    const key = `${endlessRun.seed}:${endlessRun.stage}`;
+    if (endlessCache.key !== key) {
+      endlessCache = { key, level: Daily.buildEndlessLevel(endlessRun.seed, endlessRun.stage) };
+    }
+    return endlessCache.level;
+  }
+
+  function startEndlessRun() {
+    // 種子只決定這次挑戰的題目序列；之後所有亂數都由帶種子的產生器產生
+    endlessRun = { seed: (Date.now() % 2147483647) >>> 0, stage: 1 };
+  }
+
+  function currentMode() {
+    if (isEndlessMode) return 'endless';
+    return isDailyMode;
   }
 
   function getRankTitle() {
@@ -552,12 +589,16 @@
     spiritPowerEl.innerHTML = flames.join('');
   }
 
-  function loadLevel(idx, daily = false) {
-    isDailyMode = daily;
-    if (daily) {
-      const d = getDailyData();
-      currentLevelIdx = d.baseIdx;
-      activeLevel = d.level;
+  /** mode：false＝章節關、true＝每日急件、'endless'＝無盡委託 */
+  function loadLevel(idx, mode = false) {
+    isDailyMode = mode === true;
+    isEndlessMode = mode === 'endless';
+    prevSegKeys = new Set();
+    hideSealStamp();
+    if (isDailyMode) {
+      activeLevel = getDailyData().level;
+    } else if (isEndlessMode) {
+      activeLevel = getEndlessLevel();
     } else {
       currentLevelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
       activeLevel = LEVELS[currentLevelIdx];
@@ -579,15 +620,17 @@
     hideHintToast();
 
     const yInfo = lvl.yokai ? YOKAI_BY_ID[lvl.yokai.id] : null;
-    levelIndicator.textContent = isDailyMode ? '每日' : `${currentLevelIdx + 1}/${LEVELS.length}`;
-    stageChapter.textContent = isDailyMode ? `每日異變・${lvl.chapterTitle}` : lvl.chapterTitle;
+    if (isDailyMode) levelIndicator.textContent = '每日';
+    else if (isEndlessMode) levelIndicator.textContent = `第${endlessRun.stage}夜`;
+    else levelIndicator.textContent = `${currentLevelIdx + 1}/${LEVELS.length}`;
+    stageChapter.textContent = lvl.chapterTitle;
     stageTitle.textContent = lvl.title;
     stageSubtitle.textContent = lvl.subtitle;
     if (stageVerticalTag) {
       stageVerticalTag.textContent = yInfo ? `${yInfo.rank}封印・${yInfo.name}` : `怪談・${lvl.chapter}`;
     }
 
-    if (lvl.catLine && !isDailyMode) {
+    if (lvl.catLine && !isDailyMode && !isEndlessMode) {
       catDialogueText.textContent = lvl.catLine;
       catDialogueBar.classList.remove('hidden');
     } else {
@@ -785,12 +828,17 @@
         }
       }
     }
+    // 新長出來的線段（上一次畫面沒有的）加上生長動畫
+    const segKey = (s) => `${s.x1},${s.y1},${s.x2},${s.y2}`;
+    const curKeys = new Set(segments.map(segKey));
+    const isNew = (s) => !prevSegKeys.has(segKey(s));
     for (const s of segments) {
-      lineGroup.appendChild(createSvgEl('line', { ...s, class: 'kekkai-aura' }));
+      lineGroup.appendChild(createSvgEl('line', { ...s, class: `kekkai-aura${isNew(s) ? ' kekkai-grow' : ''}` }));
     }
     for (const s of segments) {
-      lineGroup.appendChild(createSvgEl('line', { ...s, class: 'kekkai-line' }));
+      lineGroup.appendChild(createSvgEl('line', { ...s, class: `kekkai-line${isNew(s) ? ' kekkai-grow' : ''}` }));
     }
+    prevSegKeys = curKeys;
     for (const s of segments) {
       lineGroup.appendChild(createSvgEl('line', { ...s, class: 'kekkai-pulse' }));
     }
@@ -1129,7 +1177,7 @@
     updateToolbar();
   });
 
-  resetBtn.addEventListener('click', () => loadLevel(currentLevelIdx, isDailyMode));
+  resetBtn.addEventListener('click', () => loadLevel(currentLevelIdx, currentMode()));
 
   // Explicit Cast Button (Anti-Mashing + 靈火 Check)
   castBtn.addEventListener('click', () => {
@@ -1177,10 +1225,22 @@
       updateToolbar();
       return;
     }
-    loadLevel(currentLevelIdx, isDailyMode);
+    if (isEndlessMode) {
+      // 無盡委託：靈火耗盡即本次挑戰結束，從第 1 夜重新開始
+      startEndlessRun();
+    }
+    loadLevel(currentLevelIdx, currentMode());
   });
 
+  const failDesc = failOverlay.querySelector('.fail-desc');
+  const FAIL_DESC_DEFAULT = failDesc ? failDesc.textContent : '';
   function updateFailOverlayText() {
+    if (isEndlessMode && !keepsBoardOnBacklash()) {
+      if (failDesc) failDesc.textContent = `無盡委託在第 ${endlessRun.stage} 夜中斷。最高紀錄：第 ${meta.endless.best} 夜。`;
+      retryFailBtn.textContent = '再次挑戰（從第 1 夜）';
+      return;
+    }
+    if (failDesc) failDesc.textContent = FAIL_DESC_DEFAULT;
     retryFailBtn.textContent = keepsBoardOnBacklash() ? '重整心神（保留陣形・恢復靈力）' : '重新封印（恢復靈力）';
   }
 
@@ -1298,7 +1358,15 @@
     // 無傷獎勵只在有拿到基本獎勵時加，避免重玩刷勾玉。
     let base = 0;
     let dailyBonus = false;
-    if (isDailyMode) {
+    let endlessRecord = false;
+    if (isEndlessMode) {
+      // 無盡委託：只有刷新最高夜數才給勾玉，避免重刷
+      if (endlessRun.stage > (meta.endless.best || 0)) {
+        meta.endless.best = endlessRun.stage;
+        base = 20 + 5 * Math.min(endlessRun.stage, 20);
+        endlessRecord = true;
+      }
+    } else if (isDailyMode) {
       // 每日題的 id 不寫進 clearedSet，避免汙染章節進度
       if (meta.daily.lastDate !== today) {
         const continued = meta.daily.lastDate === Daily.previousDateKey(today);
@@ -1326,24 +1394,111 @@
     victoryToolbar.classList.remove('hidden');
 
     const flawlessNote = gotFlawless ? '・無傷' : '';
-    if (dailyBonus) {
+    if (isEndlessMode) {
+      victoryBannerText.textContent = endlessRecord
+        ? `第 ${endlessRun.stage} 夜結案・新紀錄${flawlessNote}・獲得勾玉 +${earned}`
+        : `第 ${endlessRun.stage} 夜結案（最高紀錄 第 ${meta.endless.best} 夜）`;
+    } else if (dailyBonus) {
       victoryBannerText.textContent = `每日急件達成${flawlessNote}・獲得勾玉 +${earned}（連續 ${meta.daily.streak} 日）`;
     } else if (isDailyMode) {
       victoryBannerText.textContent = '每日急件再次封印（今日獎勵已領取）';
     } else {
       victoryBannerText.textContent = `結界發動・委託結案${flawlessNote}（獲得勾玉 +${earned}）`;
     }
-    nextInlineBtn.textContent = isDailyMode ? '返回主頁' : (currentLevelIdx < LEVELS.length - 1 ? '下一關' : '重返第一章');
+    nextInlineBtn.textContent = getNextLabel();
 
-    if (lvl.catWinLine && !isDailyMode) {
+    if (lvl.catWinLine && !isDailyMode && !isEndlessMode) {
       catDialogueText.textContent = lvl.catWinLine;
       catDialogueBar.classList.remove('hidden');
     }
 
     renderBoard();
     Audio.playVictory();
+    playVictoryTrace();
     spawnVictoryParticles();
     updateToolbar();
+  }
+
+  /** 依迴路頂點順序排出一條封閉路徑（SVG path d） */
+  function loopPathD(adj) {
+    const start = adj.keys().next().value;
+    if (!start) return '';
+    const pts = [start];
+    let prev = null;
+    let cur = start;
+    for (let guard = 0; guard < adj.size + 2; guard++) {
+      const nb = adj.get(cur);
+      const nxt = nb[0] !== prev ? nb[0] : nb[1];
+      if (nxt === start) break;
+      pts.push(nxt);
+      prev = cur;
+      cur = nxt;
+    }
+    // 只保留轉角，讓路徑精簡
+    const xy = pts.map((k) => {
+      const [vr, vc] = k.split(',').map(Number);
+      return [PAD + vc * CELL, PAD + vr * CELL];
+    });
+    return `M${xy.map((p) => p.join(',')).join(' L')} Z`;
+  }
+
+  const TRACE_MS = 1300;
+  let stampTimer = null;
+
+  /** 過關演出：金光沿紅線走一圈，走完後蓋上「封」印 */
+  function playVictoryTrace() {
+    const { adj } = evaluateBoard();
+    const d = loopPathD(adj);
+    if (!d) return;
+    const trace = createSvgEl('path', { d, class: 'victory-trace', pathLength: 1 });
+    trace.style.animationDuration = `${TRACE_MS}ms`;
+    boardSvg.appendChild(trace);
+    const spark = createSvgEl('circle', { r: 7, class: 'victory-spark' });
+    const motion = createSvgEl('animateMotion', { dur: `${TRACE_MS}ms`, fill: 'freeze', path: d, begin: 'indefinite' });
+    spark.appendChild(motion);
+    boardSvg.appendChild(spark);
+    if (motion.beginElement) motion.beginElement();
+
+    clearTimeout(stampTimer);
+    stampTimer = setTimeout(() => {
+      spark.remove();
+      showSealStamp();
+    }, TRACE_MS);
+  }
+
+  function showSealStamp() {
+    hideSealStamp();
+    const lvl = activeLevel;
+    const yInfo = lvl && lvl.yokai ? YOKAI_BY_ID[lvl.yokai.id] : null;
+    const el = document.createElement('div');
+    el.className = 'seal-stamp';
+    el.innerHTML = `<span class="seal-stamp-main">封</span><span class="seal-stamp-sub">${yInfo ? yInfo.name : '結案'}</span>`;
+    boardWrap.appendChild(el);
+    Audio.playStamp();
+    boardWrap.classList.remove('stamp-hit');
+    void boardWrap.offsetWidth;
+    boardWrap.classList.add('stamp-hit');
+  }
+
+  function hideSealStamp() {
+    clearTimeout(stampTimer);
+    boardWrap.querySelectorAll('.seal-stamp').forEach((n) => n.remove());
+    boardWrap.classList.remove('stamp-hit');
+  }
+
+  const LAST_IDX = LEVELS.length - 1;
+
+  function getNextLabel() {
+    if (isDailyMode) return '返回主頁';
+    if (isEndlessMode) return `前往第 ${endlessRun.stage + 1} 夜`;
+    return currentLevelIdx < LAST_IDX ? '下一關' : '終章';
+  }
+
+  /** 章節結束時的過場：idx 是剛完成的關卡 */
+  function chapterInterlude(idx) {
+    if (idx === 4 && STORY_DATA.ch1Epilogue) return { slides: [STORY_DATA.ch1Epilogue], next: '前往第二章' };
+    if (idx === 9 && STORY_DATA.ch2Epilogue) return { slides: [STORY_DATA.ch2Epilogue], next: '前往第三章' };
+    return null;
   }
 
   function handleNextLevel() {
@@ -1351,19 +1506,35 @@
       showHome();
       return;
     }
-    if (currentLevelIdx === 4 && STORY_DATA.ch1Epilogue) {
-      playStorySlides([STORY_DATA.ch1Epilogue], {
+    if (isEndlessMode) {
+      endlessRun.stage += 1;
+      loadLevel(0, 'endless');
+      return;
+    }
+    if (currentLevelIdx === LAST_IDX) {
+      playStorySlides(STORY_DATA.finale || [], {
         skipLabel: '返回主頁',
-        nextLabel: '搶先試玩第二章',
+        nextLabel: '返回主頁',
         onSkip: () => showHome(),
-        onFinish: () => loadLevel(5)
+        onFinish: () => showHome()
       });
       return;
     }
-    loadLevel(currentLevelIdx < LEVELS.length - 1 ? currentLevelIdx + 1 : 0);
+    const inter = chapterInterlude(currentLevelIdx);
+    if (inter) {
+      const nextIdx = currentLevelIdx + 1;
+      playStorySlides(inter.slides, {
+        skipLabel: '返回主頁',
+        nextLabel: inter.next,
+        onSkip: () => showHome(),
+        onFinish: () => loadLevel(nextIdx)
+      });
+      return;
+    }
+    loadLevel(currentLevelIdx + 1);
   }
 
-  victoryReplayBtn.addEventListener('click', () => loadLevel(currentLevelIdx, isDailyMode));
+  victoryReplayBtn.addEventListener('click', () => loadLevel(currentLevelIdx, currentMode()));
   openLoreBtn.addEventListener('click', () => {
     const lvl = activeLevel;
     victoryTitle.textContent = lvl.title;
@@ -1374,7 +1545,7 @@
       victoryAftermathBox.classList.add('hidden');
     }
     victoryLore.textContent = lvl.lore;
-    nextLevelBtn.textContent = isDailyMode ? '返回主頁' : (currentLevelIdx < LEVELS.length - 1 ? '下一關' : '重返第一章');
+    nextLevelBtn.textContent = getNextLabel();
     victoryOverlay.classList.add('open');
   });
   closeLoreBtn.addEventListener('click', () => victoryOverlay.classList.remove('open'));
@@ -1520,9 +1691,19 @@
     homeProgressPill.textContent = `百鬼圖鑑・已封印 ${sealedCount} / ${YOKAI_CATALOG.length}`;
 
     const nextUnclearedIdx = LEVELS.findIndex((l) => !clearedSet.has(l.id));
-    homeStartBtn.textContent = nextUnclearedIdx <= 0
-      ? '接取委託'
-      : `繼續委託（第 ${nextUnclearedIdx + 1} 關）`;
+    if (nextUnclearedIdx === -1) homeStartBtn.textContent = '重溫委託（全章已結案）';
+    else homeStartBtn.textContent = nextUnclearedIdx === 0 ? '接取委託' : `繼續委託（第 ${nextUnclearedIdx + 1} 關）`;
+
+    const sideOpen = sideModesUnlocked();
+    homeDailyBtn.classList.toggle('locked', !sideOpen);
+    homeEndlessBtn.classList.toggle('locked', !sideOpen);
+    homeEndlessLabel.textContent = !sideOpen
+      ? '第一章後開放'
+      : (meta.endless.best > 0 ? `最高 第 ${meta.endless.best} 夜` : '挑戰你的極限');
+    if (!sideOpen) {
+      homeDailyLabel.textContent = '第一章後開放';
+      return;
+    }
 
     const dailyLvl = getDailyData().level;
     const dailyDone = meta.daily.lastDate === getTodayKey();
@@ -1575,8 +1756,30 @@
 
   homeDailyBtn.addEventListener('click', () => {
     Audio.ensureContext();
-    showGame(0, true);  // 每日模式下 loadLevel 會改用當日變換後的關卡
+    if (!sideModesUnlocked()) {
+      showLockedNotice('每日急件在完成第一章後開放。');
+      return;
+    }
+    showGame(0, true); // 每日模式下 loadLevel 會改用當日生成的關卡
   });
+
+  homeEndlessBtn.addEventListener('click', () => {
+    Audio.ensureContext();
+    if (!sideModesUnlocked()) {
+      showLockedNotice('無盡委託在完成第一章後開放。');
+      return;
+    }
+    startEndlessRun();
+    showGame(0, 'endless');
+  });
+
+  function showLockedNotice(msg) {
+    homeProgressPill.textContent = msg;
+    homeProgressPill.classList.remove('notice');
+    void homeProgressPill.offsetWidth;
+    homeProgressPill.classList.add('notice');
+    setTimeout(updateHomeUI, 2400);
+  }
 
   homePrologueBtn.addEventListener('click', () => {
     playStorySlides(STORY_DATA.prologue, {
@@ -1664,18 +1867,24 @@
         levelList.appendChild(h);
       }
       const cleared = clearedSet.has(lvl.id);
+      const unlocked = isLevelUnlocked(idx);
       const yInfo = lvl.yokai ? YOKAI_BY_ID[lvl.yokai.id] : null;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `level-item${idx === currentLevelIdx ? ' current' : ''}`;
+      btn.className = `level-item${idx === currentLevelIdx ? ' current' : ''}${unlocked ? '' : ' locked'}`;
+      btn.disabled = !unlocked;
+      const tag = cleared ? '已淨化' : (unlocked ? (yInfo ? yInfo.name : '未封印') : '未開放');
+      const title = unlocked ? lvl.title : '？？？';
+      const loreText = cleared ? lvl.lore : (unlocked ? '完成此關卡以解鎖怪談檔案。' : '先結案前一件委託。');
       btn.innerHTML = `
         <div class="level-item-top">
-          <span>${String(lvl.id).padStart(2, '0')}. ${lvl.title}（${lvl.rows}×${lvl.cols}）</span>
-          <span class="cleared-tag">${cleared ? '已淨化' : (yInfo ? yInfo.name : '未封印')}</span>
+          <span>${String(lvl.id).padStart(2, '0')}. ${title}（${lvl.rows}×${lvl.cols}）</span>
+          <span class="cleared-tag">${tag}</span>
         </div>
-        <div class="level-item-lore">${cleared ? lvl.lore : '完成此關卡以解鎖怪談檔案。'}</div>
+        <div class="level-item-lore">${loreText}</div>
       `;
       btn.addEventListener('click', () => {
+        if (!unlocked) return;
         levelsOverlay.classList.remove('open');
         showGame(idx, false);
       });
