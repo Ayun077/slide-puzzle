@@ -455,16 +455,16 @@ const SWORDS_CASES = [
       1: {
         title: "漆黑路肩的卡死輪圈",
         sceneHint: { bg: "highway", caption: "荒郊夜路・車輪外蓋鏽死敲不開", actorX: 0.45, crowdCount: 1 },
-        text: "輪胎在荒郊野外爆了，車上卻剛好沒帶鐵鎚，只剩一個怎麼撬都撬不開的鏽死輪圈蓋。副駕朋友不耐煩地指著你腰間的佩槍說：「拿那個厚實的槍柄敲兩下不就開了嗎，別浪費時間！」",
+        text: "荒郊爆胎沒帶鐵鎚，輪圈蓋死咬不開。副駕朋友指著你的九公釐佩槍催促：「拿槍柄敲兩下！」",
         choices: [
           {
-            label: "把槍插回腰間，反問副駕：「你車上不是還有一雙硬底登山靴嗎？借來踹」",
+            label: "收槍改借副駕登山靴來踹",
             hint: "先用朋友的鞋子出氣再說",
             next: "E155",
             actionHint: { type: "safe" }
           },
           {
-            label: "拔出槍檢查一下大小，抓著槍管比劃一下握把角度",
+            label: "拔槍握住槍管，比劃握把角度",
             hint: "這把全鋼的應該很耐敲",
             next: 2,
             actionHint: { type: "prepare" }
@@ -474,16 +474,16 @@ const SWORDS_CASES = [
       2: {
         title: "對準胸口的槍管",
         sceneHint: { bg: "highway", caption: "蹲在輪胎前・握把舉起準備用力砸下", actorX: 0.55, crowdCount: 1 },
-        text: "你握住冰冷的槍管，打算用金屬握把底部狠狠砸向輪圈蓋。蹲下來喬角度時，你這才意識到黑洞洞的槍口正斜斜指向自己的胸口，朋友還在車裡喊「用力敲啊」。",
+        text: "你握住冰冷槍管舉起握把，蹲下喬角度時才發現槍口正對胸口。車內還在喊「用力砸」。",
         choices: [
           {
-            label: "盯著對準自己肋骨的槍口突然清醒：「這工作交給拖吊車專業人士比較划算」",
+            label: "算了，花錢叫夜間拖吊車來處理",
             hint: "多花點錢省下看外科的費用",
             next: "E156",
             actionHint: { type: "safe" }
           },
           {
-            label: "反正手指沒碰扳機，咬緊牙關用力朝輪圈砸下去",
+            label: "沒碰扳機，咬牙朝輪圈砸下去",
             hint: "手槍沒有那麼容易走火吧",
             next: "E157",
             actionHint: { type: "shoot" }
@@ -509,16 +509,16 @@ const SWORDS_CASES = [
       1: {
         title: "長得雜亂的前院樹籬",
         sceneHint: { bg: "courtyard", caption: "前院草坪・輪式割草機引擎轟鳴", actorX: 0.45, crowdCount: 1 },
-        text: "院子那排及胸高的樹籬長得太茂密，請園藝師傅來修剪要價三千塊。鄰居靠在圍牆邊出主意，笑說他上次跟兒子直接把發動中的割草機抬起來橫掃過去，十分鐘就搞定了。",
+        text: "樹籬齊胸高，請人修剪要三千塊。鄰居說把割草機抬起來橫掃，十分鐘就搞定。",
         choices: [
           {
-            label: "反虧鄰居：「你那招太神了，今天主場讓給你，我去五金行幫你買冰飲順便租機器」",
+            label: "熄火改去五金行租綠籬機",
             hint: "花點小錢租專用機・省得手痠",
             next: "E158",
             actionHint: { type: "safe" }
           },
           {
-            label: "先拉響引擎，叫朋友過來一人抓一邊試試看抬不抬得動",
+            label: "發動引擎，找朋友試抬看看",
             hint: "好像也沒有想像中那麼重",
             next: 2,
             actionHint: { type: "brace" }
@@ -528,16 +528,16 @@ const SWORDS_CASES = [
       2: {
         title: "齊胸高度的強大陀螺力",
         sceneHint: { bg: "courtyard", caption: "機身離地・旋轉鋼片貼近樹叢", actorX: 0.56, crowdCount: 1 },
-        text: "兩人合力把這台二十八公斤的機器抬到腰際高度，底盤下三千轉的鋼片發出低沉的風切聲，一股強大的陀螺離心力正拉扯著你的手腕往樹叢裡偏。",
+        text: "二十八公斤的機身抬到腰際，三千轉鋼片狂嘯，強大陀螺力正把你的手腕往樹叢裡扯。",
         choices: [
           {
-            label: "覺得三千轉鋼片快脫手立刻喊「爆走啦！」同時鬆手讓機器自己去剪花盆",
+            label: "抓不住了，立刻鬆手往後跳開",
             hint: "花盆碎了可以再買・手不能",
             next: "E159",
             actionHint: { type: "safe" }
           },
           {
-            label: "抓緊鐵桿往前一送，讓底盤刀片直接掃過樹籬頂端",
+            label: "抓緊鐵桿往前掃過樹籬頂端",
             hint: "一口氣修平就不用再租工具",
             next: "E160",
             actionHint: { type: "shoot" }
@@ -563,16 +563,16 @@ const SWORDS_CASES = [
       1: {
         title: "駛入山谷高架橋的車廂",
         sceneHint: { bg: "bridge", caption: "觀光列車・前排乘客紛紛拉開車窗", actorX: 0.45, crowdCount: 2 },
-        text: "觀光列車正駛上壯麗的峽谷大彎道，前面幾個年輕乘客拉開上半截車窗把手機伸出去狂拍。同伴拍拍你的肩膀說：「這角度只有現在拍得到，探出去一點幫我跟車頭合個影！」",
+        text: "列車駛入峽谷彎道，前排紛紛開窗拍照。同伴拍肩催促：「探出去跟車頭合影！」",
         choices: [
           {
-            label: "用外套遮住背後反光貼緊玻璃拍：「這叫電影感冷調濾鏡，網美都這樣拍」",
+            label: "拿外套遮反光，貼緊雙層玻璃拍",
             hint: "靠攝影技巧照樣能出大片",
             next: "E161",
             actionHint: { type: "safe" }
           },
           {
-            label: "拉開氣窗先把相機和一點點額頭探出去對焦看看",
+            label: "拉開氣窗，把相機和額頭探出去",
             hint: "旁邊看起來很空曠",
             next: 2,
             actionHint: { type: "prepare" }
@@ -582,16 +582,16 @@ const SWORDS_CASES = [
       2: {
         title: "強風呼嘯的車窗外",
         sceneHint: { bg: "bridge", caption: "氣流灌入・軌道旁號誌支柱快速閃過", actorX: 0.62, crowdCount: 2 },
-        text: "時速近百公里的強風灌進眼睛，耳邊只有轟隆轟隆的鐵軌撞擊聲。同伴還在車廂裡大喊「頭再出來一點才拍得到臉跟彎道」，沒人注意到前方彎道邊立著一排電氣化鋼柱。",
+        text: "時速百公里強風灌進眼睛，同伴還在喊「頭再出來一點」，沒人看見彎道旁立著一排鋼柱。",
         choices: [
           {
-            label: "瞥見鋼柱黑影瞬間像地鼠一樣縮進車廂，事後笑說「剛才那叫風壓閃避」",
+            label: "瞥見黑影逼近，立刻像地鼠縮回",
             hint: "帽子送給峽谷當紀念品",
             next: "E162",
             actionHint: { type: "safe" }
           },
           {
-            label: "把整個頭與肩膀探出窗外微笑，等同伴按完快門",
+            label: "把頭和肩膀整個探出窗外微笑",
             hint: "這張照片一定會爆紅",
             next: "E163",
             actionHint: { type: "crush" }
@@ -617,16 +617,16 @@ const SWORDS_CASES = [
       1: {
         title: "悶熱卡住的電梯廂",
         sceneHint: { bg: "corridor", caption: "商辦電梯・門被掰開露出半截走廊", actorX: 0.45, crowdCount: 2 },
-        text: "電梯突然頓了一下卡在五樓和六樓之間。幾個趕著開簡報會議的同事合力把內外門掰開一條半公尺高的縫隙，兩個人已經爬上五樓走廊了，還伸手進來拉你說「別傻等消防隊了，快爬出來！」",
+        text: "電梯卡在五樓半，同事掰開半公尺門縫已爬出兩人：「別等消防隊了，快爬出來！」",
         choices: [
           {
-            label: "盤腿坐下順便在公司群組發電梯實況：「各位先開會，我在五樓半當 VIP 觀眾」",
+            label: "盤腿坐下，在群組發五樓半實況",
             hint: "合法蹺班一個小時的好機會",
             next: "E164",
             actionHint: { type: "safe" }
           },
           {
-            label: "只差半個人高且外門已卡住，先探出半身看看能不能直接跨出去",
+            label: "只差半身，先探頭看能不能跨",
             hint: "走廊地毯就在眼前而已",
             next: 2,
             actionHint: { type: "climb" }
@@ -636,16 +636,16 @@ const SWORDS_CASES = [
       2: {
         title: "門檻與天花板的夾角",
         sceneHint: { bg: "corridor", caption: "半身門檻・頭頂控制箱發出輕微嗡鳴", actorX: 0.62, crowdCount: 2 },
-        text: "走廊地毯近在咫尺，只要雙手撐住地板再把腰跟腿拖出去就脫困了。就在你剛抬起一隻腳跨過門檻時，頭頂控制室似乎傳來一聲微弱的繼電器喀噠聲。",
+        text: "走廊地毯就在眼前，剛抬腳跨過門檻，頭頂控制室卻傳來一聲微弱的繼電器喀噠聲。",
         choices: [
           {
-            label: "聽見控制室「喀」一聲瞬間縮回雙腿：「誰敢在斷頭台門縫前當試吃品！」",
+            label: "聽到頭頂喀一聲，嚇得立刻縮腳",
             hint: "寧可多坐一小時也不被夾成兩截",
             next: "E165",
             actionHint: { type: "safe" }
           },
           {
-            label: "趁現在沒動靜，雙手撐住走廊地板把整個身體往外爬",
+            label: "趁現在沒動靜，雙手撐地往外爬",
             hint: "五秒就爬出去了不會這麼巧",
             next: "E166",
             actionHint: { type: "crush" }
@@ -671,16 +671,16 @@ const SWORDS_CASES = [
       1: {
         title: "強風吹過的停機坪",
         sceneHint: { bg: "highway", caption: "停機坪・紅色警戒線外停著發動中的客機", actorX: 0.45, crowdCount: 2 },
-        text: "一陣突來的側風把你的勤務帽吹飛，剛好掉在噴射機引擎斜前方兩公尺的安全紅線內側。旁邊同事指著地面大喊：「主管等一下要過來點名了，趁現在引擎剛啟動快去撈回來！」",
+        text: "側風把工作帽吹進引擎前兩公尺紅線內。同事催促：「主管快點名了，快去撈！」",
         choices: [
           {
-            label: "站在紅線外向那頂限量帽敬禮：「祝你在渦輪裡旅途愉快，我明天重買一頂」",
+            label: "站紅線外向帽子敬禮，明天重買",
             hint: "一頂帽子換自己不被絞成碎片",
             next: "E167",
             actionHint: { type: "safe" }
           },
           {
-            label: "壓低身體跨過紅線邊緣試探一下，看看風壓有多強",
+            label: "壓低身體跨線，試探一下風壓",
             hint: "現在還只是怠速應該還好",
             next: 2,
             actionHint: { type: "prepare" }
@@ -690,16 +690,16 @@ const SWORDS_CASES = [
       2: {
         title: "進氣口前方的氣流錐",
         sceneHint: { bg: "highway", caption: "紅線內側・衣領被看不見的氣流往前扯", actorX: 0.62, crowdCount: 2 },
-        text: "距離帽子只剩一個手臂的距離，但空氣突然變得沉重而急促，外套下擺正被一股無形的吸力往前拉扯，耳膜被引擎的低頻轟鳴震得發痛。",
+        text: "離帽子只剩一臂距離，空氣突然變得沉重急促，無形吸力正猛扯著你的外套下擺。",
         choices: [
           {
-            label: "感覺衣領被扯住瞬間使出「海豹趴地爬行」退回紅線外：「今天地板蠻燙的」",
+            label: "衣領被扯歪，趴地爬回紅線外",
             hint: "醜歸醜・沒被吸進去就是贏",
             next: "E168",
             actionHint: { type: "safe" }
           },
           {
-            label: "再往前跨半步彎腰把帽子抓起來就往回跑",
+            label: "往前跨半步，抓了帽子就回跑",
             hint: "只差半公尺就拿到了",
             next: "E169",
             actionHint: { type: "pull" }
@@ -725,16 +725,16 @@ const SWORDS_CASES = [
       1: {
         title: "老橡樹的粗壯橫枝",
         sceneHint: { bg: "courtyard", caption: "六公尺樹冠・手握鏈鋸跨坐粗樹枝", actorX: 0.45, crowdCount: 1 },
-        text: "庭院這根粗樹枝遮住了屋頂採光，屋主在下面催說天快黑了趕快鋸一鋸收工。你爬上樹冠跨坐在這根橫枝上，發現從這裡往主幹方向下鋸最順手，不需要一直換姿勢。",
+        text: "橡樹枝遮住採光，屋主在下面催收工。你跨坐六公尺高枝幹，往主幹方向鋸最順手。",
         choices: [
           {
-            label: "突然發現自己好像在演卡通片，立刻爬下樹改架長梯：「差點成為物理教材」",
+            label: "這太像卡通了，下樹改架長梯",
             hint: "不要跟卡通片主角學力學",
             next: "E170",
             actionHint: { type: "safe" }
           },
           {
-            label: "就跨在樹枝上啟動鏈鋸，先往內側鋸出一條定位缺口",
+            label: "啟動鏈鋸，往內側開定位缺口",
             hint: "這樣切面比較平整",
             next: 2,
             actionHint: { type: "prepare" }
@@ -744,16 +744,16 @@ const SWORDS_CASES = [
       2: {
         title: "木纖維劈裂的聲音",
         sceneHint: { bg: "courtyard", caption: "鋸口過半・下方傳來提醒喊聲", actorX: 0.56, crowdCount: 1 },
-        text: "鏈鋸已經吃進樹枝三分之二，木屑飛濺之間，底下的幫手突然抬頭大喊：「欸你是不是坐在要掉下去的那一邊啊！」幾乎同時，木頭深處傳來一聲脆響。",
+        text: "鏈鋸吃進三分之二，底下幫手突然大喊「你坐在要掉的那一邊！」，同時木頭傳來脆響。",
         choices: [
           {
-            label: "聽見木頭劈裂立刻把電鋸一扔、當場表演「無尾熊死抱主樹幹」",
+            label: "丟掉電鋸，死命抱住內側主樹幹",
             hint: "電鋸砸爛了至少人還掛在樹上",
             next: "E171",
             actionHint: { type: "safe" }
           },
           {
-            label: "已經鋸到底了先一口氣切完再說，掉下去時再跳開",
+            label: "都快切斷了，一口氣鋸完再跳開",
             hint: "兩公尺寬的樹枝沒那麼快斷",
             next: "E172",
             actionHint: { type: "fall" }
@@ -779,16 +779,16 @@ const SWORDS_CASES = [
       1: {
         title: "堆滿零件的修車廠",
         sceneHint: { bg: "workshop", caption: "修車廠空地・拆下的安全氣囊正接電線", actorX: 0.45, crowdCount: 3 },
-        text: "幾個同事從報廢車拆下一個完整未爆的安全氣囊，在空地上鋪上紙箱跟棉被，笑著拿電瓶延長線起鬨：「誰敢坐上去體驗一下零秒彈射座椅有多爽，今晚宵夜我們全包！」",
+        text: "同事拆出未爆安全氣囊接上電瓶線起鬨：「誰敢坐這張彈射椅，今晚宵夜我們包！」",
         choices: [
           {
-            label: "拔掉電瓶線反虧同事：「這顆氣囊威力比鞭炮猛十倍，誰想飛屋頂誰先坐」",
+            label: "拔掉電瓶線：誰想飛屋頂誰先坐",
             hint: "宵夜我請不起但屋頂我也修不起",
             next: "E173",
             actionHint: { type: "safe" }
           },
           {
-            label: "走過去檢查一下接線跟棉被厚度，先別急著坐上去",
+            label: "走過去摸摸接線和棉被厚度再說",
             hint: "只是一顆軟氣墊而已吧",
             next: 2,
             actionHint: { type: "prepare" }
@@ -798,16 +798,16 @@ const SWORDS_CASES = [
       2: {
         title: "接上正負極之前",
         sceneHint: { bg: "workshop", caption: "車廠鐵皮屋下・同事拿著電線準備搭接", actorX: 0.55, crowdCount: 3 },
-        text: "大家拍著木箱催你快點盤腿坐上去，還有人把手機錄影調成慢動作模式，拿著銅線的手指離電瓶正極只剩兩公分。",
+        text: "四名同事舉起手機開慢動作錄影催你上座，拿銅線的手指離電瓶正極只剩兩公分。",
         choices: [
           {
-            label: "臨時靈機一動搬一顆二十公斤廢輪胎當替身：「先讓輪胎幫大家開眼界！」",
+            label: "搬顆廢輪胎當替身，先試爆看看",
             hint: "看輪胎炸穿屋頂瞬間全場安靜",
             next: "E174",
             actionHint: { type: "safe" }
           },
           {
-            label: "盤腿坐上木箱抱緊膝蓋，對著鏡頭大喊：「通電吧！」",
+            label: "盤腿坐上木箱，大喊通電吧！",
             hint: "有棉被墊著應該像跳彈簧床",
             next: "E175",
             actionHint: { type: "blast" }
@@ -833,16 +833,16 @@ const SWORDS_CASES = [
       1: {
         title: "列車車廂連接處",
         sceneHint: { bg: "bridge", caption: "高架軌道・列車尾端鐵梯通往車頂", actorX: 0.45, crowdCount: 2 },
-        text: "夜色裡的高架軌道視野極佳，朋友拿著運動相機慫恿你順著車廂尾端的維修鐵梯爬上去拍一段「列車衝浪」，說這支片只要上傳一定破百萬點閱。",
+        text: "高架列車夜色極美，朋友拿運動相機慫恿爬上車頂衝浪，說這支一定破百萬點閱。",
         choices: [
           {
-            label: "把攝影機黏在車窗內側開縮時：「裡面冷氣這麼涼，幹嘛去車頂吃風沙」",
+            label: "把相機黏在窗內，吹冷氣拍縮時",
             hint: "吹冷氣拍縮時一樣交差",
             next: "E176",
             actionHint: { type: "safe" }
           },
           {
-            label: "抓緊維修鐵梯往上爬兩格，先探頭看看車頂風勢",
+            label: "爬兩格鐵梯，探頭看看車頂風勢",
             hint: "趴低一點應該沒事",
             next: 2,
             actionHint: { type: "climb" }
@@ -852,16 +852,16 @@ const SWORDS_CASES = [
       2: {
         title: "強風拍打的鋼製車頂",
         sceneHint: { bg: "bridge", caption: "車頂上方・前方出現黑壓壓的橋樑陰影", actorX: 0.65, crowdCount: 2 },
-        text: "你爬上濕滑的車頂凹槽，強風像一堵牆一樣壓在胸口。同伴在後面抓著梯子喊「快站起來張開雙手看鏡頭！」，這時前方遠處出現了一條橫跨軌道的黑影。",
+        text: "爬上濕滑車頂，強風壓在胸口。同伴喊「站起來張開手！」，前方遠處卻出現黑影。",
         choices: [
           {
-            label: "看見天橋陰影瞬間切換「貼地壁虎模式」死趴在凹槽裡，假裝自己是一塊鐵皮",
+            label: "立刻死趴在凹槽裡，貼緊鋼板",
             hint: "後背差五公分被橋削平",
             next: "E177",
             actionHint: { type: "safe" }
           },
           {
-            label: "趁還有距離雙手張開站直擺出衝浪姿勢，對鏡頭大笑",
+            label: "趁還遠站直張手，對鏡頭大笑",
             hint: "那座橋離這裡還很遠吧",
             next: "E178",
             actionHint: { type: "crush" }
@@ -887,16 +887,16 @@ const SWORDS_CASES = [
       1: {
         title: "轟隆作響的進料斗",
         sceneHint: { bg: "workshop", caption: "作業空地・碎木機進料口卡住粗枝", actorX: 0.45, crowdCount: 1 },
-        text: "樹枝卡在碎木機進料口進不去，工頭看著手錶催促：「快拿旁邊那根鋼筋捅下去就好，關機重開太浪費時間，後面還有兩車樹枝等著碎！」",
+        text: "粗樹枝卡住碎木機進料口，工頭看錶催促：「拿鋼筋捅下去！關機重開太慢了！」",
         choices: [
           {
-            label: "把鋼筋遞給催最兇的工頭：「我剛好去上廁所，不然這根你先捅捅看？」",
+            label: "遞給工頭：「這根你先捅捅看」",
             hint: "關掉總開關誰都不準搶快",
             next: "E179",
             actionHint: { type: "safe" }
           },
           {
-            label: "撿起地上的長鋼筋站在進料斗外緣，試著撥弄一下樹枝",
+            label: "撿起長鋼筋站在斗外撥弄樹枝",
             hint: "鋼筋有一公尺長應該夠遠",
             next: 2,
             actionHint: { type: "prepare" }
@@ -906,16 +906,16 @@ const SWORDS_CASES = [
       2: {
         title: "咬住前端的恐怖扭力",
         sceneHint: { bg: "workshop", caption: "進料口邊・刀齒擦出火星咬住鋼筋頭", actorX: 0.56, crowdCount: 1 },
-        text: "你握緊鋼筋往裡推了一寸，突然「鏘」一聲金屬摩擦尖叫，滾筒刀片猛地扯住鋼筋前端。巨大的拉扯力順著鐵條瞬間傳回你的掌心與袖口。",
+        text: "鋼筋剛推進一寸，滾筒刀齒「鏘」一聲死咬前端，巨大扭力順著鐵條猛扯你的掌心與袖口。",
         choices: [
           {
-            label: "感覺鋼筋被咬住瞬間像摸到燙山芋一樣十指張開：「這條鐵送你當加菜！」",
+            label: "像摸燙山芋般鬆手，往後跌坐",
             hint: "機器卡死總比手臂被吃掉好",
             next: "E180",
             actionHint: { type: "safe" }
           },
           {
-            label: "雙手死死抓緊鋼筋想把它硬拔回來，免得弄壞機器賠錢",
+            label: "雙手死抓鋼筋硬拔，別弄壞機器",
             hint: "絕對不能讓鋼筋掉進去",
             next: "E181",
             actionHint: { type: "pull" }
@@ -941,16 +941,16 @@ const SWORDS_CASES = [
       1: {
         title: "突然沉默的靶位",
         sceneHint: { bg: "courtyard", caption: "露天靶場・扣下扳機後沒有擊發", actorX: 0.45, crowdCount: 1 },
-        text: "你扣下扳機，卻只聽見「喀」一聲悶響，沒有預期的後座力與火光。旁邊朋友摘下耳罩開玩笑說：「是不是卡彈了？手電筒照一下槍口看看裡面有沒有子彈呀。」",
+        text: "扣下扳機只傳來一聲悶響。朋友摘下耳罩開玩笑：「卡彈嗎？拿手電筒照槍口看看。」",
         choices: [
           {
-            label: "反問旁邊起鬨的朋友：「要照手電筒你自己站槍口前面照，我在後面幫你按」",
+            label: "回嗆朋友：要照你自己站前面照",
             hint: "靶場第一守則：別對著任何人",
             next: "E182",
             actionHint: { type: "safe" }
           },
           {
-            label: "先把槍身稍微轉向側面檢查一下拋殼窗有沒有異樣",
+            label: "先把槍身轉側面，檢查拋殼窗",
             hint: "應該是舊子彈壞掉了",
             next: 2,
             actionHint: { type: "prepare" }
@@ -960,16 +960,16 @@ const SWORDS_CASES = [
       2: {
         title: "黑洞洞的槍口之前",
         sceneHint: { bg: "courtyard", caption: "靶位前・正欲將槍口轉向臉部查看", actorX: 0.52, crowdCount: 1 },
-        text: "拋殼窗看起來沒卡東西，你下意識想把槍管抬起來一點，讓右眼直接對準槍口光線看裡面是不是空的，手指還貼在握把上。",
+        text: "拋殼窗看起來沒卡東西，你下意識抬高槍管，想讓右眼借光瞄一眼黑洞洞的槍膛裡面。",
         choices: [
           {
-            label: "嫌卡彈麻煩不想自己亂摳，把槍口朝下放回桌面叫靶場人員處理",
+            label: "懶得自己弄，槍口朝下放回桌面",
             hint: "差三寸就當場穿腦",
             next: "E183",
             actionHint: { type: "safe" }
           },
           {
-            label: "把右眼湊近槍口上方兩寸，借光看清楚膛線裡面",
+            label: "右眼湊近槍口上方兩寸，借光看",
             hint: "明明就已經啞火了",
             next: "E184",
             actionHint: { type: "shoot" }
@@ -995,16 +995,16 @@ const SWORDS_CASES = [
       1: {
         title: "起鬨的三樓宿舍窗邊",
         sceneHint: { bg: "roof", caption: "三樓窗台・樓下同學舉著手機仰望", actorX: 0.45, crowdCount: 3 },
-        text: "室友聚在一起爭論動畫裡撐傘跳樓到底能不能減速，幾個人湊出兩千塊現金拍在桌上，笑稱誰敢拿這把大黑傘從三樓飄下去這筆錢就歸誰。樓下已經站滿了等著錄影的人。",
+        text: "室友湊出兩千塊打賭，誰敢撐這把大黑傘從九公尺高的三樓跳下去就拿走。樓下站滿錄影人群。",
         choices: [
           {
-            label: "把雨傘伸出窗外先給風吹一下：傘骨瞬間開花，你笑著說「經實測本傘不飛」",
+            label: "先伸出窗外吹風測試傘骨",
             hint: "一把爛傘幫大家上了一堂物理課",
             next: "E185",
             actionHint: { type: "safe" }
           },
           {
-            label: "雙手撐開大黑傘，踩上窗台邊緣探探樓下的草坪位置",
+            label: "撐開黑傘踩窗台瞄一下草坪",
             hint: "這把傘面積很大應該很穩",
             next: 2,
             actionHint: { type: "climb" }
@@ -1014,16 +1014,16 @@ const SWORDS_CASES = [
       2: {
         title: "單腳跨出窗緣的時刻",
         sceneHint: { bg: "roof", caption: "九公尺窗緣・下方草坪旁就是硬水泥磚", actorX: 0.7, crowdCount: 3 },
-        text: "你已經把一隻腳跨出窗框了，這才驚覺九公尺高的空氣下面其實是堅硬的庭院步道，草坪只有小小一塊。樓下室友還在拿大聲公起鬨倒數「三、二、一」。",
+        text: "單腳跨出窗框才驚覺九公尺下多半是硬水泥磚，草坪只有一小塊。樓下還拿大聲公倒數三二一。",
         choices: [
           {
-            label: "單腳跨出去看了一眼水泥地，淡定收回來說「今天風向不對，改天再飛」",
+            label: "水泥地太硬，淡定把腳收回來",
             hint: "腿骨完整比當紳士重要",
             next: "E186",
             actionHint: { type: "safe" }
           },
           {
-            label: "雙手死握傘柄喊一聲出發，帥氣地從三樓縱身躍下",
+            label: "雙手緊握傘柄喊一聲，帥氣躍下",
             hint: "空氣阻力應該會接住我",
             next: "E187",
             actionHint: { type: "fall" }
@@ -1049,16 +1049,16 @@ const SWORDS_CASES = [
       1: {
         title: "山道下坡直線段",
         sceneHint: { bg: "highway", caption: "山區縣道・重機高速駛入下坡直線", actorX: 0.45, crowdCount: 1 },
-        text: "前面那段筆直下坡風景極美，剛才在休息區車友還在笑你騎車太拘謹，約定待會每人輪流放開雙手在車上站起來或張開雙臂，拍一支「自由御風」短片。",
+        text: "筆直下坡山道視野極佳，車友約定輪流放開雙手張臂拍「自由御風」短片，誰撐最久誰最帥。",
         choices: [
           {
-            label: "騎完之後在剪輯軟體把畫面放大裁掉車把：「看！我全程無手御風（才怪）」",
+            label: "握緊騎完，回家再裁掉車把",
             hint: "後期剪輯一樣能騙到讚",
             next: "E188",
             actionHint: { type: "safe" }
           },
           {
-            label: "進入直線後先把左手離開握把，試著靠腰力維持平衡",
+            label: "進直線先放左手，靠腰力平衡",
             hint: "路面看起來蠻平的",
             next: 2,
             actionHint: { type: "prepare" }
@@ -1068,16 +1068,16 @@ const SWORDS_CASES = [
       2: {
         title: "龍頭開始搖晃的瞬間",
         sceneHint: { bg: "highway", caption: "時速九十・前輪壓過路面接縫微幅晃動", actorX: 0.56, crowdCount: 1 },
-        text: "你試著把右手也稍微鬆開幾公分，機車靠慣性繼續往前衝，安全帽上的紅燈正在錄影。前輪剛壓過一塊柏油補丁，龍頭忽然出現一下輕微的左右擺動。",
+        text: "右手也鬆開幾公分，時速九十往前衝。前輪剛壓過柏油補丁，龍頭忽然左右微晃。",
         choices: [
           {
-            label: "車頭開始狂抖瞬間火速抓回握把：「剛才那段叫做測試前輪極限，懂不懂」",
+            label: "車頭開始抖，火速抓回握把點煞",
             hint: "車殼擦傷總比飛出護欄好",
             next: "E189",
             actionHint: { type: "safe" }
           },
           {
-            label: "用大腿夾緊油箱直接雙手完全放開張開雙臂，再撐五秒",
+            label: "夾緊油箱，雙手放開再撐五秒",
             hint: "這畫面剪出來絕對超帥",
             next: "E190",
             actionHint: { type: "crush" }
@@ -1103,16 +1103,16 @@ const SWORDS_CASES = [
       1: {
         title: "尖嘯中的離心機",
         sceneHint: { bg: "workshop", caption: "實驗室內・離心機持續高頻空轉", actorX: 0.45, crowdCount: 1 },
-        text: "這組跑了三天的關鍵樣本剛結束離心，控制面板卻突然當機，安全蓋死活打不開。同事急得滿頭大汗，拿起工具箱裡的平口螺絲起子說：「卡榫大概卡住了，趁還熱著直接撬開搶救樣本！」",
+        text: "跑三天的樣本離心結束，面板卻當機鎖死蓋子。同事拿一字起子：「趁熱撬開搶救！」",
         choices: [
           {
-            label: "覺得這台機器吵得讓人心煩，乾脆先去茶水間泡杯咖啡等它自己停",
+            label: "機器太吵，去泡咖啡等它自己停",
             hint: "實驗室牆壁不想多個大洞",
             next: "E191",
             actionHint: { type: "safe" }
           },
           {
-            label: "轉速聲已經變小，只是卡榫感應器故障，拿一字起子輕撥上蓋就好",
+            label: "聲音變小了，拿起子輕撥上蓋",
             hint: "計時器應該已經快停了吧",
             next: 2,
             actionHint: { type: "prepare" }
@@ -1122,16 +1122,16 @@ const SWORDS_CASES = [
       2: {
         title: "外殼下的高頻拍擊",
         sceneHint: { bg: "workshop", caption: "機蓋縫隙・金屬外殼傳來異常高頻震動", actorX: 0.54, crowdCount: 1 },
-        text: "平口起子剛頂進金屬蓋縫隙，手指就透過鐵桿感受到一股令人發麻的高頻震動——裡面那一萬四千轉的金屬轉子根本還沒停下來，甚至已經有點偏心拍打內壁。",
+        text: "起子剛頂進縫隙就傳來發麻震動，裡面一萬四千轉的轉子根本沒停，還在拍打內壁。",
         choices: [
           {
-            label: "聽到裡面轉子像在敲門一樣轟轟作響，立刻丟下起子：「樣本明天再養就有了！」",
+            label: "裡面轟轟作響，丟下起子退出",
             hint: "至少人沒被轉子碎片射穿",
             next: "E192",
             actionHint: { type: "safe" }
           },
           {
-            label: "趁卡榫還鬆動，雙手壓住起子猛力把安全鎖扣撬開",
+            label: "趁卡榫鬆動，雙手猛力撬開鎖扣",
             hint: "再不拿出來樣本就壞光了",
             next: "E193",
             actionHint: { type: "blast" }
@@ -1157,16 +1157,16 @@ const SWORDS_CASES = [
       1: {
         title: "突來陣風的草坪",
         sceneHint: { bg: "sky", caption: "草原升空場・熱氣球猛地掙脫地錨往上竄", actorX: 0.45, crowdCount: 2 },
-        text: "剛充氣加熱完成的熱氣球還沒來得及載客，一陣怪風突然把其中一側地錨扯鬆，整顆球像脫韁巨獸一樣開始猛烈往上浮起。現場負責人嘶喊著：「快抓住牽引繩拉下來，別讓它飛走！」",
+        text: "熱氣球沒載客就被陣風扯鬆地錨，猛往天上竄。負責人嘶喊：「快拉住牽引繩！」",
         choices: [
           {
-            label: "感覺腳快離地直接舉手投降放繩：「各位觀眾，熱氣球決定自己去環遊世界了！」",
+            label: "腳快離地，舉手投降直接放繩",
             hint: "百萬氣球飛走總比我跟著飛走好",
             next: "E194",
             actionHint: { type: "safe" }
           },
           {
-            label: "雙腳踩穩草地抓緊這條粗麻繩，試著靠體重把它拉低",
+            label: "踩穩草地，抓緊麻繩靠體重拉",
             hint: "只要拉住十秒同事就能補錨",
             next: 2,
             actionHint: { type: "brace" }
@@ -1176,16 +1176,16 @@ const SWORDS_CASES = [
       2: {
         title: "緊繃欲斷的粗麻繩",
         sceneHint: { bg: "sky", caption: "雙腳快離地・繩圈正沿著手腕往內收緊", actorX: 0.58, crowdCount: 2 },
-        text: "熱氣球的浮力瞬間超過兩百公斤，你的腳尖已經被扯離草皮好幾公分。為了不讓手滑脫，有人喊著把繩子在手腕上繞一圈比較好施力。",
+        text: "浮力瞬間破兩百公斤，腳尖已離地幾公分。旁邊有人大喊：「繞手腕一圈才抓得住！」",
         choices: [
           {
-            label: "被拉離地面半公尺瞬間狠心把繩圈甩掉摔回草皮：「我還沒買機票不想升空！」",
+            label: "離地半公尺，狠心甩掉繩圈摔回",
             hint: "腳踝扭傷換免於兩百米自由落體",
             next: "E195",
             actionHint: { type: "safe" }
           },
           {
-            label: "把粗麻繩在右手腕上牢牢繞上三圈，死命往後仰拉住",
+            label: "麻繩繞右手腕三圈，死命往後拉",
             hint: "絕對不能放開這顆百萬氣球",
             next: "E196",
             actionHint: { type: "pull" }

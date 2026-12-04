@@ -5,7 +5,7 @@
 const STORAGE_KEY = "darwin_almanac_v1_unlocked";
 const PAGE_SIZE = 12; // 3×4 單頁不滾動牌冊
 const EXAM_TOTAL = 5;
-const EXAM_TIMER_SEC = 8;
+const EXAM_TIMER_SEC = 10;
 const EXAM_GRADES = ["F", "D", "C", "B", "A", "S"];
 const EXAM_RATES = [0.1, 15, 38, 64, 86, 99.8];
 const REVERSAL_CASE_IDS = [

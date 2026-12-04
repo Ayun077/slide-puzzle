@@ -12,20 +12,20 @@
         nodes: {
           "step1": {
             title: "The Seized Hubcap in the Dark",
-            desc: "Your tire blew out in the middle of nowhere, there is no hammer in the trunk, and the rusted hubcap refuses to budge. Your passenger sighs impatiently and points at your holstered sidearm: \"Just whack it twice with that chunky grip. Stop wasting time!\"",
+            desc: "Flat tire on a dark road, no hammer, and a rusted hubcap. Your friend points at your 9mm pistol: \"Whack it with the grip!\"",
             caption: "Dark country road / Rusted wheel cover stuck fast",
             choices: [
-              "Holster the gun and ask your passenger: \"Don't you have steel-toe hiking boots in the back? Let's kick it\"",
-              "Draw the pistol to check its heft, grabbing the barrel to size up the grip angle"
+              "Holster the gun and kick with hiking boots",
+              "Draw the pistol and grip the barrel"
             ]
           },
           "step2": {
             title: "A Barrel Aimed at Your Ribs",
-            desc: "You grip the cold barrel, planning to slam the metal butt into the hubcap. As you crouch to line up the swing, you realize the dark muzzle is pointed straight at your own chest while your friend yells from the car: \"Hit it harder!\"",
+            desc: "Gripping the cold barrel, you crouch to swing—and notice the muzzle aims at your chest. Your friend yells: \"Hit it harder!\"",
             caption: "Crouched by the wheel / Grip raised for a heavy swing",
             choices: [
-              "Stare at the muzzle aimed at your ribs and snap out of it: \"Paying a tow truck is cheaper than a chest tube\"",
-              "Your finger isn't even on the trigger—clench your jaw and smash it against the rim"
+              "Back off and call a tow truck",
+              "Finger's off the trigger—smash the rim"
             ]
           }
         },
@@ -72,20 +72,20 @@
         nodes: {
           "step1": {
             title: "漆黒の路肩と固着したホイール",
-            desc: "人里離れた夜道でパンクしたのに、車にハンマーがない。錆びついたホイールキャップはびくともしない。助手席の友人がしびれを切らして腰の拳銃を指さす。「そのゴツいグリップで二度ほど叩けば外れるだろ、時間を無駄にするなよ！」",
+            desc: "夜道でパンクしハンマーもない。助手席の友人が9ミリ拳銃を指差し「グリップで叩け！」と急かす。",
             caption: "郊外の夜道・ホイールカバーが錆びついて外れない",
             choices: [
-              "銃をホルスターに戻し、友人に聞き返す。「お前のトレッキングブーツ借りて蹴る方がマシだろ」",
-              "銃を抜いてサイズ感を確かめ、銃身を握ってグリップの角度を合わせてみる"
+              "銃をしまい友人の登山靴で蹴る",
+              "銃を抜いて銃身を握り締める"
             ]
           },
           "step2": {
             title: "胸元を向く銃口",
-            desc: "冷たい銃身を握りしめ、金属製のグリップ底部をホイールに叩きつける構えをとる。しゃがみ込んで角度を調整した瞬間、黒い銃口がまっすぐ自分の胸を向いていることに気づく。車内からは「思い切り叩け！」と声が飛ぶ。",
+            desc: "銃身を握り構えると、銃口が自分の胸を向いていた。車内から「叩け！」と声が飛ぶ。",
             caption: "タイヤの前でしゃがみ・グリップを振り上げる",
             choices: [
-              "自分の肋骨を睨む銃口を見て正気に戻る。「レッカー代の方が手術代より安上がりだ」",
-              "どうせ引き金に指は触れていない、歯を食いしばってホイールへ振り下ろす"
+              "諦めてロードサービスを呼ぶ",
+              "引き金は引かない、力任せに叩く"
             ]
           }
         },
@@ -134,20 +134,20 @@
         nodes: {
           "step1": {
             title: "The Overgrown Front Hedge",
-            desc: "Your chest-high hedge is a jungle, and hiring a landscaper costs a fortune. Your neighbor leans over the fence with a bright idea: he and his kid once hoisted a running push mower up sideways and trimmed theirs in ten minutes flat.",
+            desc: "Your chest-high hedge is overgrown, and landscapers charge a fortune. Your neighbor brags he trimmed his by hoisting a running push mower.",
             caption: "Front lawn / Wheeled lawnmower engine roaring",
             choices: [
-              "Tease your neighbor: \"Genius technique! Today's stage is all yours—I'll go rent a real hedge trimmer\"",
-              "Pull the starter cord anyway and call a buddy over to test if you can lift one side each"
+              "Shut it off and rent a trimmer",
+              "Start the engine and test-lift together"
             ]
           },
           "step2": {
             title: "Chest-High Gyroscopic Fury",
-            desc: "Together you hoist the 28-kilogram machine to waist height. The steel blade spinning at 3,000 RPM slices the air with a low shriek, and a fierce gyroscopic torque begins yanking your wrists straight toward the bushes.",
+            desc: "Hoisting the 28-kg mower to waist height, the 3,000-RPM blade shrieks and gyroscopic torque yanks your wrists toward the bushes.",
             caption: "Mower airborne / Spinning steel blade inches from the hedge",
             choices: [
-              "Feel the 3,000-RPM monster slipping, yell \"Abort!\" and let go so it can murder the flowerpots instead",
-              "Lock your grip on the metal frame and shove the spinning deck across the top of the hedge"
+              "Drop the machine and jump back",
+              "Lock your grip and sweep across"
             ]
           }
         },
@@ -194,20 +194,20 @@
         nodes: {
           "step1": {
             title: "伸び放題の前庭の生垣",
-            desc: "胸の高さまで伸びた生垣を植木屋に頼むと高くつく。塀越しに隣人が得意げに知恵を授けてきた。「この前、息子と二人でエンジンかけたままの芝刈り機を持ち上げて横に薙ぎ払ったら、10分で終わったぞ！」",
+            desc: "胸高の生垣を業者に頼むと高い。隣人は「芝刈り機を持ち上げて振れば10分だ」と笑う。",
             caption: "前庭の芝生・手押し式芝刈り機のエンジンが唸る",
             choices: [
-              "隣人を軽くあしらう。「すごい裏技ですね！今日はお譲りします、自分はホムセンで専用機を借りてきますよ」",
-              "とりあえずエンジンをかけ、友人を呼んで左右から持ち上げられるか試してみる"
+              "止めて専用トリマーを借りに行く",
+              "エンジンをかけ二人で持ち上げる"
             ]
           },
           "step2": {
             title: "胸の高さで暴れるジャイロ力",
-            desc: "二人で28キロの機体を腰の高さまで持ち上げる。底面で毎分3000回転する鋼鉄の刃が低い風切り音を立て、強烈なジャイロの遠心力があなたの手首を茂みの方へ引きずり込もうとしている。",
+            desc: "28キロの機体を腰まで上げると、3000回転の刃が唸り、強烈なジャイロ力で手首が茂みに引かれる。",
             caption: "機体が宙に浮き・回転刃が枝葉に迫る",
             choices: [
-              "3000回転の暴走を感じて「離せ！」と叫び、手を放して植木鉢の犠牲で済ませる",
-              "鉄フレームを握りしめて前に押し出し、底面の刃で生垣の天辺を刈り払う"
+              "制御不能だ、すぐ手を放して跳ぶ",
+              "鉄枠を握りしめ生垣へ押し出す"
             ]
           }
         },
@@ -256,20 +256,20 @@
         nodes: {
           "step1": {
             title: "Entering the Gorge Viaduct",
-            desc: "The scenic train sweeps onto a dramatic canyon curve. Passengers ahead pop open the upper window sashes and dangle their phones outside. Your travel buddy nudges you: \"This angle only lasts ten seconds—lean out a bit and get me with the locomotive!\"",
+            desc: "The scenic train hits a canyon curve as riders open windows to film. Your friend nudges you: \"Lean out and frame the locomotive!\"",
             caption: "Scenic train / Front-row passengers sliding windows open",
             choices: [
-              "Shield the glare with your jacket and shoot through the glass: \"It's called a cinematic cold-tone filter\"",
-              "Slide the transom open and poke your camera—and just a sliver of forehead—out to focus"
+              "Shade the glare and shoot inside",
+              "Open the sash and lean slightly"
             ]
           },
           "step2": {
             title: "Gale-Force Wind Outside the Frame",
-            desc: "Hundred-kilometer-an-hour wind slams into your eyes, drowning everything in the roar of steel wheels. Your friend yells from inside, \"Stick your head out further so we see your face and the curve!\" Nobody notices the row of overhead-catenary steel gantries rushing up along the bend.",
+            desc: "A 100 km/h wind roars in your ears as your friend yells \"Lean out more!\" Neither of you sees the steel gantries rushing up.",
             caption: "Wind rushing in / Trackside signal gantries flashing past",
             choices: [
-              "Spot the dark steel silhouette and snap back inside like a startled gopher: \"Just practicing wind-dodging\"",
-              "Lean your whole head and shoulders out the window and flash a grin for the shutter"
+              "Spot the steel shadow and duck",
+              "Lean head and shoulders out grinning"
             ]
           }
         },
@@ -316,20 +316,20 @@
         nodes: {
           "step1": {
             title: "渓谷の鉄橋へ差し掛かる車両",
-            desc: "観光列車が壮大な渓谷の大カーブに進入し、前方の乗客たちが上部の窓を開けてスマホを突き出し始めた。同行者が肩を叩く。「このアングル今だけだぞ、ちょっと顔を出して先頭車両と一緒に撮ってくれ！」",
+            desc: "列車が渓谷のカーブに入り、前席が窓を開け始めた。同行者が「顔を出して撮って！」と急かす。",
             caption: "観光列車・前方の乗客が次々と窓を開ける",
             choices: [
-              "上着で反射を遮り窓ガラス越しに撮る。「これぞ映画風クールトーンフィルターってやつだ」",
-              "小窓を開けてカメラとおでこだけを少し外に出し、ピントを合わせてみる"
+              "上着で反射を隠しガラス越しに撮る",
+              "窓を開けてカメラとおでこを出す"
             ]
           },
           "step2": {
             title: "轟音が吹き荒れる車窓の外",
-            desc: "時速100キロ近い強風が目を打ち、耳元にはレールの轟音しか響かない。車内から「もっと顔を出さないとカーブと一緒に写らないぞ！」と声が飛ぶ。カーブの先に電化用の鉄柱が並んでいることに誰も気づいていない。",
+            desc: "時速100キロの風圧で何も聞こえない。「もっと顔を出せ！」と声が飛ぶ中、カーブ先に架線柱が迫る。",
             caption: "強風が吹き込み・線路脇の架線柱が次々迫る",
             choices: [
-              "鉄柱の黒い影を捉えた瞬間モグラのように車内へ引っ込む。「今の、風圧回避って技だ」",
-              "頭と肩をまるごと窓の外へ乗り出して笑顔を作り、シャッターを待つ"
+              "黒い影を見た瞬間車内へ引っ込む",
+              "頭と肩を外へ出して笑顔を作る"
             ]
           }
         },
@@ -378,20 +378,20 @@
         nodes: {
           "step1": {
             title: "The Stalled, Stuffy Cab",
-            desc: "The elevator jolts to a halt halfway between the 5th and 6th floors. Coworkers rushing to a presentation pry the doors open a half-meter gap. Two have already scrambled onto the 5th-floor hallway and reach back in: \"Don't wait for the fire department—crawl out!\"",
+            desc: "The elevator stalls between floors 5 and 6. Coworkers pry a half-meter gap, scramble out, and reach back: \"Skip the fire crew—crawl!\"",
             caption: "Office elevator / Pried doors revealing half a hallway",
             choices: [
-              "Sit cross-legged and post a selfie to the company chat: \"Carry on without me, VIP seating on Floor 5.5\"",
-              "It's only half a body height and the outer door is wedged open—lean half out to see if you can step across"
+              "Sit tight and text the chat",
+              "Peek halfway out toward the carpet"
             ]
           },
           "step2": {
             title: "The Gap Between Sill and Ceiling",
-            desc: "The hallway carpet is right there—just brace your hands on the floor and drag your legs clear. As you lift one foot over the threshold, a faint relay click echoes from the machine room overhead.",
+            desc: "The hallway carpet is inches away. As you lift one leg over the sill, a faint relay click echoes from the machine room overhead.",
             caption: "Halfway out / Overhead control box humming faintly",
             choices: [
-              "Hear that \"click\" upstairs and yank both legs back in: \"I am not taste-testing a guillotine!\"",
-              "It's still dead quiet—brace your palms on the hallway carpet and haul yourself out"
+              "Hear the click and yank back",
+              "Brace your palms and haul out"
             ]
           }
         },
@@ -438,20 +438,20 @@
         nodes: {
           "step1": {
             title: "蒸し暑く停止したエレベーター内",
-            desc: "エレベーターがガクンと揺れて5階と6階の間で止まった。プレゼンに急ぐ同僚たちが扉を50センチほどこじ開け、すでに二人が5階の廊下へ這い上がって手を伸ばしてくる。「消防を待ってる暇はない、早く這い出せ！」",
+            desc: "5階半で停止した扉を同僚が50センチこじ開け、先に這い出して「消防を待たず早く出ろ！」と叫ぶ。",
             caption: "オフィスビル・こじ開けられた扉の先に廊下が見える",
             choices: [
-              "あぐらをかいて社内チャットに実況する。「お先にどうぞ、こちらは5.5階VIP席で観戦中です」",
-              "あと半身分の段差で外扉も固定済みだ。上半身を出してそのまま跨げるか確かめる"
+              "座り込んで社内チャットに実況する",
+              "半身だけ出して跨げるか確かめる"
             ]
           },
           "step2": {
             title: "敷居と天井の狭間",
-            desc: "廊下のカーペットは目の前だ。両手で床を突っ張って腰と脚を引きずり出せば脱出できる。片足を敷居にかけたまさにその時、頭上の制御室から微かなリレーの「カチッ」という音が響いた。",
+            desc: "廊下は目の前だ。片足を敷居にかけた瞬間、頭上の制御室からリレーの「カチッ」という音が響く。",
             caption: "半身を乗り出した瞬間・頭上の制御盤から微かな唸り音",
             choices: [
-              "制御室の「カチッ」に反応して即座に足を引っ込める。「ギロチンの試食係はごめんだ！」",
-              "まだ動いていない今のうちに、両手で廊下の床を押して全身を外へ這い出す"
+              "音を聞いてすぐ両足を引っ込める",
+              "今のうちに両手で押して這い出す"
             ]
           }
         },
@@ -500,20 +500,20 @@
         nodes: {
           "step1": {
             title: "A Gust Across the Tarmac",
-            desc: "A sudden crosswind snatches your uniform cap and drops it inside the red safety line, two meters ahead of a jet engine. A coworker points frantically: \"The supervisor's coming for roll call! The engine just spooled up—grab it quick!\"",
+            desc: "A gust blows your cap two meters inside the red line ahead of an idling jet engine. A coworker yells: \"Roll call—grab it!\"",
             caption: "Airport apron / Airliner idling just beyond the red safety line",
             choices: [
-              "Salute the limited-edition cap from behind the red line: \"Enjoy your turbine cruise, I'll buy a new one\"",
-              "Crouch low and step just across the painted line to test how strong the draft feels"
+              "Salute the hat behind the line",
+              "Crouch low and test the draft"
             ]
           },
           "step2": {
             title: "The Intake Suction Cone",
-            desc: "Your cap is an arm's reach away, yet the air suddenly feels thick and violent. An unseen force tugs at your jacket hem while the engine's low-frequency roar rattles your eardrums.",
+            desc: "Your cap is an arm's reach away, but the air thickens violently and an unseen vacuum tugs hard at your jacket hem.",
             caption: "Inside the red line / Unseen airflow yanking at your collar",
             choices: [
-              "Feel your collar get tugged, drop flat and seal-crawl backward over the line: \"Just checking tarmac temps\"",
-              "Take half a step closer, snatch the cap off the asphalt, and sprint back"
+              "Drop flat and crawl back out",
+              "Step closer, snatch it, and sprint"
             ]
           }
         },
@@ -560,20 +560,20 @@
         nodes: {
           "step1": {
             title: "突風が吹き抜ける駐機場",
-            desc: "不意の横風で作業帽が飛ばされ、ジェットエンジン斜め前方2メートルの安全レッドラインの内側に落ちた。隣の同僚が指を差して叫ぶ。「もうすぐ上司が点呼に来るぞ！エンジンがアイドリングのうちにさっさと拾ってこい！」",
+            desc: "横風で帽子がエンジン前2メートルの赤線内に飛んだ。同僚が「点呼前だ、今のうちに拾え！」と叫ぶ。",
             caption: "駐機場・赤い警戒線の向こうで旅客機がエンジン始動中",
             choices: [
-              "レッドラインの外から限定キャップに敬礼する。「タービンでの良い旅を、明日新しいのを買うよ」",
-              "身を屈めてラインの縁を少しだけ跨ぎ、風圧がどれほどか様子を見てみる"
+              "赤線の外から帽子に敬礼して諦める",
+              "身を屈めて赤線を跨ぎ風圧をみる"
             ]
           },
           "step2": {
             title: "吸気口前方の気流コーン",
-            desc: "帽子まであと腕一本分の距離だが、空気が急に重く激しくなった。上着の裾が見えない吸引力に前へ引っ張られ、エンジンの低周波の轟音で鼓膜が痛む。",
+            desc: "帽子まであと腕一本だが、空気が急に重くなり、見えない吸引力が上着の裾を前へ強く引っ張る。",
             caption: "レッドライン内側・襟元が見えない気流に引かれる",
             choices: [
-              "襟が引かれた瞬間「アザラシ這い」でライン外へ撤退する。「いや、今日の路面熱いなって」",
-              "あと半歩だけ踏み込んで帽子を掴み、すぐさま走り戻る"
+              "腹ばいになってライン外へ這い戻る",
+              "半歩踏み出し帽子を掴んで走り戻る"
             ]
           }
         },
@@ -622,20 +622,20 @@
         nodes: {
           "step1": {
             title: "The Thick Oak Limb",
-            desc: "A heavy oak branch blocks the roof skylight, and the homeowner below is rushing you to wrap up before dark. Straddling the limb up in the canopy, you notice it's super ergonomic to saw inward toward the trunk without shifting your seat.",
+            desc: "Six meters up on a thick oak limb, the homeowner yells to hurry. Straddling the branch, sawing inward toward the trunk feels easiest.",
             caption: "Six meters up / Straddling the thick limb with a chainsaw",
             choices: [
-              "Realize you're reenacting a Saturday-morning cartoon and climb down for a ladder: \"Almost became a physics meme\"",
-              "Fire up the chainsaw right where you're sitting and cut an initial notch on the trunk side"
+              "Climb down and grab a ladder",
+              "Fire up the saw right here"
             ]
           },
           "step2": {
             title: "The Crack of Splitting Timber",
-            desc: "The bar is two-thirds through the wood, sawdust flying, when your helper on the ground looks up and yells: \"Hey—aren't you sitting on the part that's gonna fall?!\" At that exact second, a sharp crack rings out deep inside the branch.",
+            desc: "Two-thirds through the cut, your helper yells: \"You're sitting on the drop side!\" At that instant, the timber cracks sharply.",
             caption: "Cut past halfway / Helper shouting a warning from below",
             choices: [
-              "Hear the wood split, ditch the saw, and go full \"koala death-hug\" on the main trunk",
-              "You're almost through—power through the last inch and jump clear when it drops"
+              "Ditch the saw and hug trunk",
+              "Finish the cut and jump clear"
             ]
           }
         },
@@ -682,20 +682,20 @@
         nodes: {
           "step1": {
             title: "樫の木の太い横枝",
-            desc: "屋根の日当たりを遮る太い枝を切り落とす仕事で、下から家主が日没前に終わらせろと急かす。樹冠に登って枝に跨がると、姿勢を変えずに幹側へ向かって鋸を入れるのが一番楽だと気づいた。",
+            desc: "6メートル上の樫の枝に跨がり、家主に急かされる。姿勢を変えず幹側へ切るのが一番楽だ。",
             caption: "地上6メートルの樹上・チェーンソーを持って枝に跨がる",
             choices: [
-              "自分がアニメのコントを演じかけていることに気づき、降りて長梯子をかける。「物理の教材になるとこだった」",
-              "枝に跨がったままチェーンソーを始動し、まず内側に受け口を切り込んでみる"
+              "アニメみたいだ、降りて梯子を使う",
+              "ここで始動し内側に切り込みを入れる"
             ]
           },
           "step2": {
             title: "木質繊維が裂ける音",
-            desc: "刃が3分の2ほど食い込み木屑が舞う中、下の助手が見上げて叫んだ。「おい、お前が座ってるのって落ちる方の枝じゃないか！？」ほぼ同時に、木の芯から乾いた破断音が響いた。",
+            desc: "3分の2ほど切った時、下の助手が「落ちる側に座ってるぞ！」と叫び、同時に木がパキッと鳴った。",
             caption: "切り込みが半分を超え・下から注意の声が上がる",
             choices: [
-              "木が裂ける音を聞いた瞬間ソーを放り投げ、「主幹にコアラ抱きつき」を発動する",
-              "もうすぐ切り終わるから一気に切断して、落ちる瞬間に飛び退く"
+              "ソーを捨て主幹にコアラ抱きする",
+              "一気に切り終えて落ちる瞬間に跳ぶ"
             ]
           }
         },
@@ -744,20 +744,20 @@
         nodes: {
           "step1": {
             title: "The Parts-Strewn Garage Lot",
-            desc: "Your coworkers pulled an unexploded airbag out of a junked sedan, piled cardboard and blankets over it on the lot, and waved battery jumper cables: \"Whoever dares ride the zero-second ejector seat gets free midnight snacks on us!\"",
+            desc: "Coworkers wire a live junkyard airbag to a 12V battery under blankets: \"Ride the ejector seat and tonight's snacks are on us!\"",
             caption: "Auto shop lot / Live airbag module wired to jumper leads",
             choices: [
-              "Unplug the battery leads and smirk: \"That thing hits ten times harder than an M-80. Whoever wants to kiss the roof goes first\"",
-              "Walk over to inspect the wiring and padding thickness before committing"
+              "Unplug the leads and walk away",
+              "Check the wiring and blanket thickness"
             ]
           },
           "step2": {
             title: "Before Touching the Terminal",
-            desc: "Everyone slaps the wooden crate urging you to sit cross-legged on top. Someone switches their phone to slow-mo while the bare copper lead hovers two centimeters from the positive battery post.",
+            desc: "Four phones switch to slow-mo as they slap the crate for you to sit. The copper lead hovers two centimeters from the battery post.",
             caption: "Under the tin roof / Coworker poised to touch wire to battery",
             choices: [
-              "Have a sudden flash of genius and haul a 20-kg scrap tire onto the crate: \"Let the tire go first for science!\"",
-              "Sit cross-legged on the crate, hug your knees, and yell to the camera: \"Hit it!\""
+              "Swap in a 20-kg scrap tire",
+              "Sit cross-legged and yell \"Hit it!\""
             ]
           }
         },
@@ -804,20 +804,20 @@
         nodes: {
           "step1": {
             title: "部品が山積みの整備工場",
-            desc: "同僚たちが廃車から未作動のエアバッグを取り外し、空き地に段ボールと布団を敷いてバッテリーケーブルを振り回している。「ゼロ秒射出シートを体験する勇気がある奴がいたら、今夜の夜食は全員でおごりだ！」",
+            desc: "同僚が未作動エアバッグを電源に繋ぎ「射出シートに乗れば今夜の夜食おごりだ！」と煽る。",
             caption: "工場の空き地・外されたエアバッグに配線が繋がれている",
             choices: [
-              "バッテリー線を抜いて言い返す。「これ爆竹の10倍は威力あるぞ。屋根まで飛びたい奴から先に座れよ」",
-              "とりあえず座る前に、配線と布団の厚みをチェックしに近づく"
+              "線を抜いて「飛びたい奴から座れ」",
+              "まず配線と布団の厚みを確かめる"
             ]
           },
           "step2": {
             title: "プラス極に繋ぐ直前",
-            desc: "みんなが木箱を叩いて早くあぐらをかけと急かし、スマホをスローモーション撮影にセットした者もいる。銅線を持つ指先はバッテリーのプラス端子まであと2センチだ。",
+            desc: "4人がスマホをスロー撮影にして早く座れと急かす。銅線を持つ指先はプラス端子まであと2センチだ。",
             caption: "トタン屋根の下・同僚が電線を端子に当てようとしている",
             choices: [
-              "急に閃いて20キロの廃タイヤを身代わりに置く。「まずはタイヤ先生に宇宙を見せてもらおう！」",
-              "木箱の上にあぐらをかいて膝を抱え、カメラに向かって叫ぶ。「通電しろ！」"
+              "20キロの廃タイヤを身代わりに置く",
+              "木箱に座って「通電しろ！」と叫ぶ"
             ]
           }
         },
@@ -866,20 +866,20 @@
         nodes: {
           "step1": {
             title: "The Inter-Car Coupling",
-            desc: "The night view from the elevated track is unreal. Your friend holds up an action cam, daring you to climb the maintenance ladder at the end of the car for some \"train surfing\"—\"Upload this and it hits a million views overnight.\"",
+            desc: "Cruising the night viaduct, your friend waves an action cam, daring you to climb the rear ladder and surf the train roof.",
             caption: "Elevated track / Maintenance ladder leading up to the roof",
             choices: [
-              "Suction-cup the camera inside the window on time-lapse: \"There's A/C in here, why eat roof grit?\"",
-              "Grab the iron rungs and climb up two steps just to test the wind on top"
+              "Stick the cam inside the window",
+              "Climb two rungs to test wind"
             ]
           },
           "step2": {
             title: "Wind-Whipped Steel Roof",
-            desc: "You haul yourself onto the slick roof channel as a wall of wind slams your chest. Behind you on the ladder, your friend shouts: \"Stand up and spread your arms for the shot!\" Ahead in the dark, a solid black bar spans across the tracks.",
+            desc: "On the slick steel roof, 85 km/h wind slams your chest. Your friend yells \"Stand up!\" just as a dark overpass looms ahead.",
             caption: "Atop the train / Dark overpass shadow looming ahead",
             choices: [
-              "Spot the overpass shadow and instantly go \"flat-gecko mode\" in the roof groove, pretending to be sheet metal",
-              "Stand tall while there's still room, throw your arms wide, and laugh at the lens"
+              "Flatten yourself inside the roof groove",
+              "Stand tall and spread your arms"
             ]
           }
         },
@@ -926,20 +926,20 @@
         nodes: {
           "step1": {
             title: "車両と車両の連結部",
-            desc: "夜の高架線は眺めが最高だ。友人がアクションカメラを構え、車両後端の点検梯子から屋根に登って「トレインサーフィン」を撮ろうと唆す。「上げれば絶対100万再生いくって！」",
+            desc: "夜の高架線で友人がカメラを構え、後端の梯子から屋根に登ってトレインサーフィンを撮ろうと唆す。",
             caption: "高架軌道・車両後端の梯子が屋根へと続いている",
             choices: [
-              "カメラを車内の窓に貼り付けてタイムラプスを回す。「中こんなに涼しいのに、わざわざ風砂を浴びに行くかよ」",
-              "点検梯子を掴んで二段だけ登り、屋根上の風向きを確かめてみる"
+              "涼しい車内で窓にカメラを貼る",
+              "梯子を二段登って風を確かめる"
             ]
           },
           "step2": {
             title: "強風が叩きつける鋼鉄の屋根",
-            desc: "滑りやすい屋根の溝に這い上がると、壁のような強風が胸に押し寄せる。後ろで梯子に掴まった友人が「早く立って両手を広げてカメラ目線！」と叫ぶ中、前方の闇に線路を跨ぐ黒い影が現れた。",
+            desc: "濡れた屋根は時速85キロの風圧だ。「立って手を広げろ！」と叫ぶ後ろで、前方に黒い影が現れた。",
             caption: "屋根の上・前方に黒々とした跨線橋の影が迫る",
             choices: [
-              "跨線橋の影を見た瞬間「地面張り付きヤモリモード」で溝に伏せ、鉄板になりきる",
-              "まだ距離があるうちに両手を広げて立ち上がり、カメラに向かって笑う"
+              "溝に張り付き鉄板のように伏せる",
+              "今のうちに立ち上がり手を広げる"
             ]
           }
         },
@@ -988,20 +988,20 @@
         nodes: {
           "step1": {
             title: "The Roaring Feed Hopper",
-            desc: "A thick branch jams in the chipper's intake chute. The foreman checks his watch and barks: \"Grab that rebar and poke it down! Shutting off and restarting wastes too much time—two more truckloads are waiting!\"",
+            desc: "A thick limb jams the woodchipper chute. The foreman checks his watch: \"Poke it down with that rebar—shutting off wastes time!\"",
             caption: "Work yard / Thick limb jammed in the chipper chute",
             choices: [
-              "Hand the rebar to the loudest foreman: \"Nature calls—why don't you poke it first while I hit the restroom?\"",
-              "Pick up the long rebar, stand at the edge of the hopper, and try nudging the branch"
+              "Hand the rebar to the foreman",
+              "Nudge the branch with the rebar"
             ]
           },
           "step2": {
             title: "Terrifying Torque on the Tip",
-            desc: "You shove the rebar an inch deeper. Suddenly—CLANG! Metal screams against metal as the drum blades bite the tip of the rod, sending a violent yank straight down the steel into your palms and sleeves.",
+            desc: "You push the rebar an inch deeper. Clang! The drum blades bite the tip, yanking violently down the steel into your sleeves.",
             caption: "Hopper mouth / Sparks flying as blades bite the rebar",
             choices: [
-              "Drop the bar like a hot potato the instant it catches: \"Bon appétit, eat the iron too!\"",
-              "Grip the rebar with both hands and haul back hard so you don't wreck the machine"
+              "Drop the bar and fall back",
+              "Grip tight and pull it back"
             ]
           }
         },
@@ -1048,20 +1048,20 @@
         nodes: {
           "step1": {
             title: "轟音を立てる投入口",
-            desc: "木の枝がウッドチッパーの投入口に詰まって進まない。現場監督が腕時計を見て急かす。「横の鉄筋で突っ込んでやれ！エンジン切って再始動してたら時間がもったいない、後ろにまだ2台分待ってるんだぞ！」",
+            desc: "投入口に太い枝が詰まった。監督が時計を見て「鉄筋で突っ込め、エンジンを切るな！」と急かす。",
             caption: "作業場・チッパーの投入口に太い枝が詰まっている",
             choices: [
-              "一番急かしてきた監督に鉄筋を渡す。「ちょっとトイレ行ってくるんで、先にこれで突いてみてもらえます？」",
-              "長い鉄筋を拾って投入口の縁に立ち、枝を少しだけ突いてみる"
+              "監督に鉄筋を渡してトイレへ行く",
+              "鉄筋を拾い投入口の縁で突いてみる"
             ]
           },
           "step2": {
             title: "先端に噛みつく恐怖のトルク",
-            desc: "鉄筋を少し押し込んだ瞬間、「ガキン！」と金属が擦れる悲鳴が上がり、回転ドラムの刃が鉄筋の先端を噛んだ。凄まじい引き込み力が鉄の棒を伝って手のひらと袖口に直撃する。",
+            desc: "鉄筋を少し押し込んだ瞬間、ガキンと刃が先端を噛み、凄まじい引き込み力が袖口と掌に直撃する。",
             caption: "投入口の縁・刃が火花を散らして鉄筋を噛む",
             choices: [
-              "噛まれた瞬間、焼き芋に触ったように十指をパッと開く。「この鉄はおまけで食っとけ！」",
-              "機械を壊して弁償にならないよう、両手で鉄筋を死ぬ気で引き戻そうとする"
+              "熱い芋のようにすぐ手を放す",
+              "機械を壊さぬよう必死で引き戻す"
             ]
           }
         },
@@ -1110,20 +1110,20 @@
         nodes: {
           "step1": {
             title: "A Suddenly Silent Lane",
-            desc: "You squeeze the trigger and hear only a dull click—no recoil, no muzzle flash. Your buddy lifts an earmuff and cracks a joke: \"Dud round? Shine your phone flashlight down the barrel and see if there's a bullet in there.\"",
+            desc: "You pull the trigger and hear only a dull click. Your buddy lifts an earmuff and jokes: \"Dud? Shine a flashlight down the barrel.\"",
             caption: "Outdoor range / Dead click after pulling the trigger",
             choices: [
-              "Throw it back at your buddy: \"Sure, you stand in front of the muzzle with the light and I'll hold the grip\"",
-              "Angle the firearm slightly sideways to inspect the ejection port for a jam"
+              "Tell your buddy to look himself",
+              "Angle the gun to check ejection"
             ]
           },
           "step2": {
             title: "Before the Dark Muzzle",
-            desc: "The ejection port looks clear. Instinctively, you start tilting the barrel upward so your right eye can catch the sunlight straight down the bore—your hand still wrapped around the grip.",
+            desc: "The ejection port looks clear. Instinctively, you tilt the barrel up to catch the sunlight and peer straight down the dark bore.",
             caption: "At the firing line / Starting to turn the muzzle toward your face",
             choices: [
-              "Too annoying dealing with a jam yourself—lay the pistol muzzle-down on the bench and call the range officer",
-              "Bring your right eye two inches over the muzzle to peer down the rifling"
+              "Lay it muzzle-down on the bench",
+              "Put your eye to the muzzle"
             ]
           }
         },
@@ -1170,20 +1170,20 @@
         nodes: {
           "step1": {
             title: "突然沈黙した射座",
-            desc: "引き金を引いたのに「カチッ」と鈍い音がしただけで、リコイルも発砲音もない。隣の友人がイヤーマフを外して冗談を言う。「不発か？懐中電灯で銃口の中を照らして弾が入ってるか見てみろよ」",
+            desc: "引き金を引いても鈍い音しかしない。友人が「不発か？ライトで銃口を照らしてみろよ」と笑う。",
             caption: "屋外射撃場・引き金を引いても発射されない",
             choices: [
-              "煽ってきた友人に言い返す。「ライトで照らしたいならお前が銃口の前に立て、俺が後ろで押さえてやる」",
-              "とりあえず銃を少し横に向けて、排莢口に異常がないか確認する"
+              "「見たいならお前が前に立て」と返す",
+              "銃を横に向けて排莢口を確認する"
             ]
           },
           "step2": {
             title: "黒々とした銃口の先で",
-            desc: "排莢口には何も詰まっていない。無意識に銃身を少し持ち上げ、右目で銃口から光を透かして中が空かどうか覗き込みそうになる。手はまだグリップにかかったままだ。",
+            desc: "排莢口には何もない。無意識に銃身を持ち上げ、右目で光を透かして銃口の奥を覗き込みそうになる。",
             caption: "射座の前・銃口を顔の方へ向けようとしている",
             choices: [
-              "ジャム直しが面倒で自分で弄りたくないので、銃口を下に向けて台に置きレンジ係を呼ぶ",
-              "銃口の上5センチほどに右目を近づけ、ライフリングの奥を覗き込む"
+              "面倒だから銃口を下に向け台に置く",
+              "銃口に右目を近づけて中を覗き込む"
             ]
           }
         },
@@ -1232,20 +1232,20 @@
         nodes: {
           "step1": {
             title: "The Rowdy Third-Floor Dorm",
-            desc: "Your roommates are arguing over whether an umbrella actually slows a fall like in cartoons. They slap cash onto the desk—whoever floats down from the third floor with this big black umbrella keeps the pot. A crowd is already filming below.",
+            desc: "Roommates slap 2,000 bucks on the desk: jump from the third floor with a big black umbrella and keep the pot. Crowds film below.",
             caption: "Third-floor sill / Crowd below aiming phone cameras upward",
             choices: [
-              "Stick the open umbrella out into the breeze first: it flips inside-out instantly. \"Test complete—this model doesn't fly\"",
-              "Pop the big black umbrella open, step onto the sill, and eyeball the lawn below"
+              "Test the umbrella in the breeze",
+              "Step onto the sill with umbrella"
             ]
           },
           "step2": {
             title: "One Leg Over the Sill",
-            desc: "With one foot already dangling out the window, it hits you that nine meters below is mostly hard concrete walkway, with only a tiny patch of grass. Down below, your roommates are chanting on a megaphone: \"Three! Two! One!\"",
+            desc: "One leg over the sill, you realize nine meters below is mostly hard concrete pavers. Down below, roommates chant: \"Three! Two! One!\"",
             caption: "Nine meters up / Concrete pavers right beside the tiny lawn",
             choices: [
-              "Take one look at the concrete, calmly pull your leg back in: \"Wrong wind direction today, maybe tomorrow\"",
-              "Grip the handle tight, shout \"Tally-ho!\", and leap gracefully off the third floor"
+              "Pull your leg back inside calmly",
+              "Grip the handle and leap off"
             ]
           }
         },
@@ -1292,20 +1292,20 @@
         nodes: {
           "step1": {
             title: "盛り上がる3階寮の窓際",
-            desc: "アニメのように傘を差して飛び降りれば減速できるかで寮生たちが揉め始め、テーブルに現金を積んだ。「この大きな黒傘で3階からフワッと降りられた奴に賞金やる！」下にはすでに撮影待機の人だかりができている。",
+            desc: "寮生が賞金を賭け、3階から黒傘で飛び降りろと煽る。9メートル下には撮影待ちの人だかりだ。",
             caption: "3階の窓枠・下の寮生たちがスマホを構えて見上げる",
             choices: [
-              "まず傘だけを窓の外の風に当ててみる：骨が一瞬で裏返り、「実測の結果、本機は飛行不可」と笑う",
-              "大きな黒傘を広げ、窓枠に足をかけて下の芝生の位置を確かめる"
+              "まず窓から傘を出して風を試す",
+              "傘を広げて窓枠に立ち下を見る"
             ]
           },
           "step2": {
             title: "片足を窓の外へ踏み出す瞬間",
-            desc: "片足を窓枠の外に出したところで、9メートル下の地面の大半は硬いコンクリートの歩道で、芝生はほんの一角しかないと気づいた。下では寮生がメガホンで「3、2、1！」とカウントダウンしている。",
+            desc: "片足を出すと、9メートル下の大半は硬いコンクリートだ。下ではメガホンで「3、2、1！」と叫ぶ。",
             caption: "地上9メートルの窓縁・芝生のすぐ横は硬いコンクリート",
             choices: [
-              "コンクリートを一目見て落ち着いて足を引っ込める。「今日は風向きが悪いな、また今度飛ぶわ」",
-              "傘の柄を両手で握りしめ、掛け声とともに3階から格好良く飛び降りる"
+              "風向きが悪いと笑って足を引っ込める",
+              "柄を握りしめ格好良く飛び降りる"
             ]
           }
         },
@@ -1354,20 +1354,20 @@
         nodes: {
           "step1": {
             title: "The Straight Downhill Stretch",
-            desc: "The straight descent ahead has killer views. Back at the rest stop, your riding buddies teased you for riding too stiffly and dared everyone to take turns riding no-handed—arms out wide—for a \"free-spirit\" reel.",
+            desc: "On a straight downhill mountain road, your riding buddies dare everyone to film a no-hands \"free spirit\" clip at 90 km/h.",
             caption: "Mountain road / Sportbike entering a fast downhill straight",
             choices: [
-              "Finish the ride normally, then crop the handlebars out in post: \"Look Ma, no hands! (Allegedly)\"",
-              "Take your left hand off the bar on the straightaway and test your balance with your core"
+              "Keep gripping and crop bars later",
+              "Lift left hand on the straightaway"
             ]
           },
           "step2": {
             title: "The Moment the Bars Twitch",
-            desc: "You hover your right hand a few inches off the throttle as momentum carries you forward, helmet cam blinking red. Your front tire rolls over a small asphalt patch—and the handlebars give a sharp little wiggle.",
+            desc: "Hovering your right hand off the throttle at 90 km/h, your front tire clips an asphalt patch and the handlebars twitch sharply.",
             caption: "90 km/h / Front tire hitting a road seam and wobbling",
             choices: [
-              "Grab the grips back the instant it shimmies: \"That's called testing front-end limits, amateurs\"",
-              "Clamp the tank with your knees, throw both arms wide, and hold it for five more seconds"
+              "Snap hands back onto the grips",
+              "Clamp the tank and spread arms"
             ]
           }
         },
@@ -1414,20 +1414,20 @@
         nodes: {
           "step1": {
             title: "峠の下り直線区間",
-            desc: "目の前に絶景の直線下り坂が広がる。さっき休憩所で仲間に「お前は走りが硬すぎる」と笑われ、順番に両手を放して腕を広げた「風になる」ショート動画を撮ろうと約束したばかりだ。",
+            desc: "絶景の直線下り坂だ。仲間と「両手放し」動画を撮る約束をしており、ヘルメットの録画が回っている。",
             caption: "山道・バイクが高速で下りの直線に進入する",
             choices: [
-              "普通に走り切ったあと編集でハンドル部分をトリミングする。「ほら！全編手放し運転（嘘）」",
-              "直線に入ったところでまず左手を離し、腰のバランスだけで維持できるか試してみる"
+              "普通に走り後でハンドルをトリミング",
+              "まず左手を離し腰でバランスを取る"
             ]
           },
           "step2": {
             title: "ハンドルが震え始めた瞬間",
-            desc: "右手もグリップから数センチ浮かせ、慣性でバイクが突き進む。ヘルメットの録画ランプが赤く点滅中だ。前輪がアスファルトの補修跡を踏んだ瞬間、ハンドルにわずかな左右のブレが走った。",
+            desc: "右手も浮かせ時速90キロで進む。前輪が路面の補修跡を踏んだ瞬間、ハンドルがわずかに左右へ震えた。",
             caption: "時速90キロ・前輪が路面の継ぎ目を踏んで微振動する",
             choices: [
-              "車体が震えた瞬間、電光石火でグリップを握り直す。「今のはフロントの限界テストだ、わかるか」",
-              "太ももでタンクを挟み込み、両手を大きく広げてあと5秒だけ粘る"
+              "すぐグリップを握り直して減速する",
+              "タンクを挟み両手を広げ5秒粘る"
             ]
           }
         },
@@ -1476,20 +1476,20 @@
         nodes: {
           "step1": {
             title: "The Screaming Centrifuge",
-            desc: "A critical three-day sample just finished its run, only for the control panel to freeze with the safety lid locked shut. Your sweating colleague grabs a flathead screwdriver: \"The latch is probably jammed—let's pry it open while the cells are still fresh!\"",
+            desc: "Your three-day sample finishes spinning, but the panel freezes and locks the lid. A coworker grabs a flathead: \"Pry the jammed latch open!\"",
             caption: "Inside the lab / Centrifuge still whining at high RPM",
             choices: [
-              "The whining machine is getting on your nerves—head to the breakroom for a coffee and wait for it to stop on its own",
-              "The whine is fading—it's just a stuck latch sensor. Nudge the lid open gently with a flathead screwdriver"
+              "Grab coffee and let it spin down",
+              "Nudge the lid with the flathead"
             ]
           },
           "step2": {
             title: "High-Frequency Hammering Inside",
-            desc: "The moment the flathead tip touches the metal seam, a numb high-frequency buzz shoots up the shaft—the 14,000-RPM rotor inside hasn't stopped at all. Worse, it sounds slightly off-balance, knocking against the drum.",
+            desc: "The flathead touches the seam and buzzes numbly—the 14,000-RPM rotor inside is still spinning fast and knocking off-balance against the drum.",
             caption: "Lid seam / Abnormal high-frequency vibration humming through steel",
             choices: [
-              "Hear the rotor knocking like a trapped monster and drop the tool: \"We can grow new samples tomorrow!\"",
-              "While the latch feels loose, lean both hands into the screwdriver and pop the safety lock"
+              "Drop the screwdriver and clear out",
+              "Lean both hands and pop the lock"
             ]
           }
         },
@@ -1536,20 +1536,20 @@
         nodes: {
           "step1": {
             title: "甲高い音を立てる遠心分離機",
-            desc: "3日かけた重要サンプルの遠心が終わったはずなのに、操作パネルがフリーズして安全蓋が開かない。冷や汗だくの同僚がマイナスドライバーを掴んだ。「ロックが引っかかってるだけだ、鮮度が落ちる前にこじ開けよう！」",
+            desc: "3日かけた遠心が終わったのに蓋が開かない。同僚がドライバーを掴み「今すぐこじ開けよう！」と焦る。",
             caption: "実験室内・遠心分離機が高周波の空転を続けている",
             choices: [
-              "機械の甲高い音にイライラしてきたので、休憩室でコーヒーを淹れて勝手に止まるのを待つ",
-              "回転音も落ち着いてきた、ただのラッチセンサー不良だ。マイナスドライバーで軽く蓋を浮かせる"
+              "音が煩いのでコーヒーを淹れに行く",
+              "ドライバーで軽く蓋を浮かせる"
             ]
           },
           "step2": {
             title: "外殻の内側から響く高周波の打撃",
-            desc: "ドライバーの先を金属の隙間に差し込んだ瞬間、鉄の軸を通して手が痺れるほどの高周波振動が伝わってきた——中の1万4000回転の金属ローターは全く止まっておらず、偏心して内壁を叩き始めている。",
+            desc: "ドライバーを挿すと手が痺れる振動が走る。中の1万4000回転ローターはまだ内壁を叩いている。",
             caption: "蓋の隙間・金属ボディから異常な高周波振動が伝わる",
             choices: [
-              "中からドアをノックするような轟音が聞こえ、即座に手を引く。「サンプルなんて明日また培養すればいい！」",
-              "ラッチが緩んでいる今のうちに、両手でドライバーを押し込んで安全ロックをこじ開ける"
+              "轟音に怯みドライバーを捨てて退室",
+              "両手で押し込み安全ロックをこじ開ける"
             ]
           }
         },
@@ -1598,20 +1598,20 @@
         nodes: {
           "step1": {
             title: "A Sudden Gust on the Meadow",
-            desc: "Freshly inflated and heated without passengers yet, the balloon catches a rogue gust that yanks one ground anchor loose. The giant envelope surges upward like a runaway beast. The crew chief screams: \"Grab the tether and haul it down—don't let it fly off!\"",
+            desc: "Before boarding, a 40 km/h gust rips an anchor loose and the hot air balloon surges skyward. The chief screams: \"Grab the tether!\"",
             caption: "Meadow launch site / Balloon breaking loose and surging upward",
             choices: [
-              "Feel your heels lift, throw your hands up, and let go: \"Ladies and gentlemen, the balloon is touring the world solo!\"",
-              "Plant your boots in the grass, grip the thick hemp tether, and use your weight to pull it down"
+              "Let go before your heels lift",
+              "Plant your boots and haul down"
             ]
           },
           "step2": {
             title: "The Taut, Creaking Hemp Line",
-            desc: "Lift surges past two hundred kilograms, hoisting your tiptoes inches off the turf. To keep the rope from slipping through your palms, someone yells to wrap a loop around your wrist for better leverage.",
+            desc: "Lift tops 200 kg, hoisting your tiptoes off the grass. Someone yells to loop the hemp rope around your wrist for better grip.",
             caption: "Feet leaving the grass / Hemp coil tightening around your wrist",
             choices: [
-              "Get lifted half a meter off the lawn, fling the loop off, and belly-flop back to earth: \"I don't have a boarding pass!\"",
-              "Wrap the thick rope three tight turns around your right wrist and lean back with everything you've got"
+              "Shake the loop off and drop",
+              "Wrap three turns around your wrist"
             ]
           }
         },
@@ -1658,20 +1658,20 @@
         nodes: {
           "step1": {
             title: "突風が吹いた草原",
-            desc: "加熱・膨張を終えたばかりの無人の熱気球が、不意の突風で片側のアンカーを引きちぎり、暴れ馬のように猛烈な勢いで浮き上がり始めた。責任者が喉を枯らして叫ぶ。「牽引ロープを掴んで引き戻せ、飛ばされるな！」",
+            desc: "無人の熱気球が突風でアンカーを外し急上昇し始めた。責任者が「ロープを掴んで引き戻せ！」と叫ぶ。",
             caption: "草原の離陸場・熱気球がアンカーを振り切って急上昇する",
             choices: [
-              "足が浮きそうな気配で即座にバンザイして離す。「皆様、熱気球は一人で世界一周へ旅立ちました！」",
-              "草地に足を踏ん張って太い麻ロープを握りしめ、体重をかけて引き下げようとする"
+              "足が浮きそうだ、諦めて手を離す",
+              "草地に踏ん張り体重で引き下げる"
             ]
           },
           "step2": {
             title: "張り詰めて軋む麻ロープ",
-            desc: "熱気球の浮力は一瞬で200キロを超え、つま先が芝生から数センチ浮き上がった。手が滑らないよう、誰かが手首にロープを一巻きした方が力を入れやすいと叫んでいる。",
+            desc: "浮力は200キロを超え、つま先が芝生から浮いた。「手首に一巻きして踏ん張れ！」と声が飛ぶ。",
             caption: "両足が浮きかけ・ロープの輪が手首に食い込み始める",
             choices: [
-              "地上50センチまで浮いた瞬間、必死に輪を振り払って草地へ落ちる。「まだ搭乗券買ってないんで降ります！」",
-              "太い麻ロープを右手首にしっかり三重に巻き付け、死ぬ気で後ろへ体重をかける"
+              "輪を振り払い草地へ飛び降りる",
+              "右手首に三重に巻き後ろへ踏ん張る"
             ]
           }
         },

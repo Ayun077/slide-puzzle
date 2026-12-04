@@ -12,20 +12,20 @@
         nodes: {
           sr_1: {
             title: "Paid Ritual in a Thunderstorm",
-            desc: "Three paying clients stand under umbrellas down the slope, watching your every move—this is your only big booking all month. Heavy storm clouds press overhead, the air reeks of ozone, lightning flashes every 4 seconds, and you are gripping a 1.8 kg solid copper ring and iron staff.",
+            desc: "Three paying clients watch from below under umbrellas. Lightning flashes every 4 seconds as you grip a 1.8 kg copper ring.",
             caption: "Stormy summit · Three paying clients watching from the slope",
             choices: [
-              "Upgrade the ritual on the spot to an 'Indoor Mindfulness Energy Session' and lead everyone back to the guesthouse for hot tea",
-              "They hiked up in the rain—raise the copper ring toward the storm clouds and open the altar"
+              "Move the ritual indoors over hot tea",
+              "Raise the copper ring and open the altar"
             ]
           },
           sr_2: {
             title: "Precursor to an Arc",
-            desc: "Seconds after raising the staff, the clients gasp from below—the tip of the copper ring is humming with a faint blue crackle, and the hairs on your arms stand straight up. Just 15 more seconds of chanting and the balance is yours.",
+            desc: "The copper tip crackles with blue static and your arm hair stands up. Fifteen more seconds of chanting secures your payout.",
             caption: "Copper tip sizzling with static · Clients gasping in awe",
             choices: [
-              "Hurl the copper ring into the bushes and shout 'The energy is grounded! Everyone evacuate!'",
-              "They think the spirits are answering! Grit your teeth and hold the staff high for the final 15 seconds"
+              "Toss the ring and yell to evacuate",
+              "Hold the staff high for 15 seconds"
             ]
           }
         },
@@ -72,20 +72,20 @@
         nodes: {
           sr_1: {
             title: "雷雨の夜の有料儀式",
-            desc: "手付金を払った3人の依頼人が傘を差して斜面の下からこちらを見つめている。今月唯一の大口案件だ。頭上には厚い雨雲が垂れ込め、空気は濃いオゾン臭に満ち、4秒おきに稲光が走る。あなたの手には1.8kgの純銅の輪と鉄の杖がある。",
+            desc: "3人の依頼人が傘を差し斜面下から見つめる。頭上では4秒おきに稲光、手には1.8kgの銅輪。",
             caption: "雷雨の山頂・斜面下で3人の依頼人が注視",
             choices: [
-              "その場で「本日は屋内瞑想エネルギー誘導コースに変更」と宣言し、全員を民宿へ連れ帰って温かいお茶を出す",
-              "依頼人も雨の中を登ってきたのだ。銅の輪を雷雲へ向けて掲げ、儀式を始める"
+              "民宿に戻り屋内瞑想に変更する",
+              "銅輪を雷雲へ掲げて儀式を始める"
             ]
           },
           sr_2: {
             title: "放電の前兆",
-            desc: "杖を掲げて数秒後、斜面の下から依頼人たちの歓声が上がる——銅の輪の先端がジジッと青白く光り、腕の産毛が逆立っている。あと15秒だけ最後の祝詞を唱えきれば残金が手に入る。",
+            desc: "銅輪の先がジジッと青く光り腕の産毛が逆立つ。あと15秒唱えきれば残金が手に入る。",
             caption: "銅の輪の先端が帯電して鳴る・驚嘆する依頼人たち",
             choices: [
-              "銅の輪を茂みへ放り投げ「儀式完了！力は地中へ逃がした、全員下山！」と叫ぶ",
-              "神が応えたと思われている！歯を食いしばって両手で高く掲げ、最後の15秒を耐えきる"
+              "銅輪を投げ捨て全員下山と叫ぶ",
+              "歯を食いしばり15秒掲げ続ける"
             ]
           }
         },
@@ -135,20 +135,20 @@
         nodes: {
           gc_1: {
             title: "A Record-Breaking Monster on the Hook",
-            desc: "Four straight weekends of waiting finally paid off: you've hooked a record-shattering Wels catfish over 100 kg! Your friend's borrowed top-shelf carbon reel—worth nearly a grand—is down to its last wraps of line, your palms are bleeding, and nobody else is on the bank.",
+            desc: "You hooked a 100 kg monster catfish! Your borrowed reel is nearly spooled, your palms bleed, and nobody is around.",
             caption: "Slick mudbank · Spool nearly empty on borrowed gear",
             choices: [
-              "Shout 'Clearly a record, but I'm releasing it for ecological sustainability!' and slice the line",
-              "If the line snaps you get nothing—grip the main line and brace with your whole body weight"
+              "Cry sustainability and slice the line",
+              "Grip the line and brace hard"
             ]
           },
           gc_2: {
             title: "Coils Cutting Into Your Hands",
-            desc: "The braided line is slicing bloody grooves into your palms while your boots slide down the mud toward the water. Reaching the tree trunk 2 meters away means letting go with one hand and losing the fish; your belt buckle is right there—two quick wraps would free both hands for the rod.",
+            desc: "Braided line slices your palms as your boots slip in mud. Reach a tree 2 m away, or wrap your waist.",
             caption: "Boots slipping · Less than 1 meter from the rapids",
             choices: [
-              "When the fish lunges deep, whip the line around the nearby tree trunk: 'Let the old oak arm-wrestle it!'",
-              "Wrap the line twice around your waist to free your hands and dig your heels into the mud"
+              "Whip the line around the tree",
+              "Wrap the line around your waist"
             ]
           }
         },
@@ -195,20 +195,20 @@
         nodes: {
           gc_1: {
             title: "記録破りの大物がヒット",
-            desc: "4週連続で通い詰め、ついに100kg超えの記録級ヨーロッパオオナマズを掛けた！友人から借りた最高級カーボンリールはスプールが底を突き、掌は血が滲み、岸辺には誰もいない。",
+            desc: "100kg超の巨大ナマズが掛かった！借り物のリールは底を突き、掌は出血し周囲に誰もいない。",
             caption: "滑りやすい泥岸・借り物のリールが底を突く",
             choices: [
-              "「生態系保全のためリリースする！」と叫んでラインをナイフで切断する",
-              "切れたら全てが水の泡だ。ラインを掴み、全身の体重を預けて耐えきる"
+              "生態系保全と叫び糸を切る",
+              "糸を掴み全体重を預けて耐える"
             ]
           },
           gc_2: {
             title: "掌に食い込むライン",
-            desc: "PEラインが掌に血の溝を刻み、靴底が泥の上を水際へ向かって滑っていく。2m先の幹に手を伸ばせば片手が離れて魚に逃げられるが、目の前のベルトに2回巻きつければ両手で竿を操作できる。",
+            desc: "糸が掌に食い込み靴底が泥で滑る。2m先の木に巻くか、腰のベルトに2周巻けば両手が空く。",
             caption: "靴底が滑る・急流まであと1メートル未満",
             choices: [
-              "魚が深場へ突っ込んだ隙にラインを大木へ巻きつける。「あとはこの老木と勝負しろ！」",
-              "腰にラインを2周巻いて両手を空け、泥に踏ん張って強引に引き上げる"
+              "大木の幹に糸を巻きつける",
+              "腰に糸を2周巻いて引き上げる"
             ]
           }
         },
@@ -258,20 +258,20 @@
         nodes: {
           bp_1: {
             title: "Backyard Peer Pressure",
-            desc: "Four drunk buddies are jeering in the backyard: 'You dropped five hundred bucks on a used bulletproof vest and won't even put it on—did you buy a fake?' You just bragged that it stops anything, and your pride is on the grill.",
+            desc: "Four drunk buddies jeer in the yard: 'Scared to wear your own bulletproof vest?' You just bragged it stops anything.",
             caption: "Backyard party · Four drunk friends egging you on",
             choices: [
-              "Take off the vest and strap it onto the giant watermelon on the table: 'Let the melon star in a slow-mo demo!'",
-              "Shut them up by strapping the vest tight over your own chest and stepping into the yard"
+              "Strap the vest onto a watermelon",
+              "Put on the vest and step up"
             ]
           },
           bp_2: {
             title: "Chambered and Aimed",
-            desc: "Your buddy grins and levels the gun at your chest while someone else films on a phone. At two paces away, you vaguely remember the inner tag rating it for small calibers only—but backing out now means getting roasted for life.",
+            desc: "Your buddy aims at your chest from 1.5 meters while others film. You vaguely recall the tag saying small calibers only.",
             caption: "Friend aiming at your chest · Crowd filming",
             choices: [
-              "Push the barrel aside with mock professionalism: 'Hold on, let me verify if this is the limited-edition serial number first'",
-              "Puff out your chest: 'What's to fear? It's genuine—shoot right here!'"
+              "Stop them to check the serial tag",
+              "Puff your chest and yell fire"
             ]
           }
         },
@@ -318,20 +318,20 @@
         nodes: {
           bp_1: {
             title: "裏庭パーティーの挑発",
-            desc: "酔っ払った4人の悪友が裏庭で囃し立てる。「500ドルも払って中古の防弾ベストを買ったのに、自分で着る度胸もないのか？偽物掴まされたんだろ！」さっき「絶対に弾を止める」と大口を叩いたばかりで、引くに引けない。",
+            desc: "酔った悪友4人が裏庭で煽る。「防弾ベストを自分で着ないとは偽物か？」大口を叩いた手前引けない。",
             caption: "裏庭パーティー・酔った友人4人の挑発",
             choices: [
-              "ベストを脱いでテーブルの大玉スイカに着せる。「スイカ君にスローモーション実演をやってもらおう！」",
-              "連中の口を黙らせるため、自分でベストをしっかり着込んで庭の中央に立つ"
+              "ベストを大玉スイカに着せる",
+              "自分で着込んで庭の中央に立つ"
             ]
           },
           bp_2: {
             title: "引き金を引く瞬間",
-            desc: "友人がニヤニヤしながら銃口をあなたの胸へ向け、別の誰かがスマホで録画している。距離はわずか2歩。内側のタグに「小口径のみ対応」と書いてあった気もするが、ここで止めれば一生笑いものだ。",
+            desc: "友人が1.5m先から胸を狙い、周囲が録画する。タグに小口径用とあった気もするが引けない。",
             caption: "友人が胸に銃口を向ける・周囲が録画中",
             choices: [
-              "銃口を軽く逸らし、玄人ぶって「待て、限定モデルのシリアル番号か先に確認させろ」と止める",
-              "胸を張って「何をビビってる、本物だぞ。ここへ撃て！」と叫ぶ"
+              "シリアル番号を確認すると止める",
+              "胸を張り「本物だ、撃て！」と叫ぶ"
             ]
           }
         },
@@ -381,20 +381,20 @@
         nodes: {
           ip_1: {
             title: "Eyes of the Faithful in the Square",
-            desc: "Over thirty villagers pack the square staring at you. Yesterday you collected herbal fees from every household and swore to demonstrate 'invulnerability to blades and bullets' today. Someone hands up a loaded shotgun and demands live proof—or an immediate refund.",
+            desc: "Thirty villagers pack the square after you collected fees promising invulnerability. Someone hands up a loaded shotgun demanding live proof.",
             caption: "Village square · Crowd demanding live-fire proof",
             choices: [
-              "Lift the bowl with a wise smile: 'The spirits just updated the terms—this batch only blocks colds, not lead! Refunds for everyone!'",
-              "Refunding means losing all credibility—gulp down the potion and stride to the center of the square"
+              "Claim the potion only blocks colds now",
+              "Gulp the potion and step forward"
             ]
           },
           ip_2: {
             title: "Down the Barrel in Public",
-            desc: "Thirty pairs of eyes lock onto the center of the square. Your assistant levels the loaded shotgun 3 meters away, waiting for your cue while the crowd holds its breath. A wooden stick sits on the side table, though switching to a stick now will expose you instantly.",
+            desc: "Thirty pairs of eyes stare as your assistant aims the shotgun 3 meters away. A wooden stick sits nearby, but switching exposes you.",
             caption: "Thirty pairs of eyes · Assistant aiming shotgun",
             choices: [
-              "Strike a grandmaster pose: 'Gunfire disturbs the mountain gods—today we demonstrate Iron Palm against this wooden staff!'",
-              "To make every single doubter believe, throw open your arms and shout: 'Shoot!'"
+              "Switch to demonstrating Iron Palm on wood",
+              "Throw open your arms and yell shoot"
             ]
           }
         },
@@ -441,20 +441,20 @@
         nodes: {
           ip_1: {
             title: "広場に集まる信者たちの視線",
-            desc: "30人以上の村人が広場を埋め尽くしてこちらを見つめている。昨日すでに各戸から薬草代を集め、今日「刀も銃弾も通さぬ体」を実演すると公言してしまった。群衆から実弾入りの猟銃が差し出され、今すぐ証明しなければ返金して追い出すと迫られる。",
+            desc: "30人の村人が広場を埋め尽くす。金を集めて不死身を公言した手前、実弾入りの猟銃を突き出された。",
             caption: "村の広場・観衆が実弾での検証を要求",
             choices: [
-              "椀を掲げて笑い「神霊が今朝規約を改定し、この薬は風邪予防専用になった！全額返金する！」と宣言する",
-              "返金すれば村に居場所がなくなる。秘薬を一気に飲み干し、広場の中央へ歩み出る"
+              "風邪予防専用だと笑って返金する",
+              "秘薬を飲み干し広場の中央へ出る"
             ]
           },
           ip_2: {
             title: "衆人環視の銃口",
-            desc: "30組の目が広場の中央に釘付けになっている。助手が実弾入りの猟銃を3m先で構え、合図を待っている。脇の机には木の棒もあるが、ここで棒にすり替えれば詐欺師だと即座にバレる。",
+            desc: "30人の視線が注ぐ中、助手が3m先で猟銃を構える。脇の木の棒に替えれば詐欺だと即バレる。",
             caption: "60の視線が集中・助手が猟銃を構えて照準",
             choices: [
-              "達人の構えを取り「銃声は山の神を驚かせるため、本日は鉄砂掌による木棒砕きを披露する！」と切り替える",
-              "全員を心服させるため、両腕を広げて「撃て！」と叫ぶ"
+              "山神に配慮し木棒演武へ変更する",
+              "両腕を広げて「撃て！」と叫ぶ"
             ]
           }
         },
@@ -504,20 +504,20 @@
         nodes: {
           sf_1: {
             title: "Tipsy Stargazing Proposal",
-            desc: "You and your crush just polished off two bottles of wine while noisy roommates linger in the living room below. They lean in and whisper: 'Don't want to run into them—let's climb out the third-floor skylight onto the roof for one last drink!'",
+            desc: "Two bottles of wine down, your crush whispers to escape noisy roommates: 'Let's climb out the third-floor skylight onto the roof!'",
             caption: "Outside 3rd-floor roof · Date urging from the skylight",
             choices: [
-              "Laugh it off: 'Roof wind ruins my hair—let's set up a VIP blanket lounge on the backyard lawn instead!'",
-              "The mood is too good to kill—push open the skylight and climb onto the roof together"
+              "Suggest a blanket on the backyard lawn",
+              "Push open the skylight onto the roof"
             ]
           },
           sf_2: {
             title: "Cold Dew on the Tiles",
-            desc: "Your date is already perched near the ridge raising a glass, but your fingers brush an icy sheen of night dew coating the tiles less than two steps from the eaves. Backing out now for fear of heights feels like a total buzzkill.",
+            desc: "Your date raises a glass near the ridge, but cold dew coats the tiles two steps from the eaves. Backing out feels awkward.",
             caption: "Dew-slicked roof tiles · Date raising a glass near the slope",
             choices: [
-              "Feel the slick dew and call an immediate audible: 'Did someone wax these tiles? Let's go watch the ceiling projector indoors!'",
-              "Move slowly and stay low—slide over carefully to clink glasses under the stars"
+              "Joke about slick tiles and head inside",
+              "Stay low and slide over to toast"
             ]
           }
         },
@@ -564,20 +564,20 @@
         nodes: {
           sf_1: {
             title: "ほろ酔い後の星空観賞の誘い",
-            desc: "いい雰囲気の相手とワインを2本空けたところ。階下のリビングではルームメイトがまだ騒いでいる。相手が寄り添って囁く。「ルームメイトに見つかりたくないから、3階の天窓から屋根に出て最後の1杯を飲もうよ！」",
+            desc: "ワインを2本空け、騒がしい同居人を避けて相手が囁く。「3階の天窓から屋根に出て飲もうよ！」",
             caption: "3階傾斜屋根の外・パートナーが天窓から手招き",
             choices: [
-              "「屋根は風が強くて髪が乱れるよ。裏庭の芝生で露天VIP席を作ろう」と笑って誘う",
-              "せっかくのムードを壊したくない。一緒に天窓を押し開けて屋根へ這い出る"
+              "裏庭の芝生で飲もうと誘い直す",
+              "ムードのまま天窓から屋根へ出る"
             ]
           },
           sf_2: {
             title: "冷たい瓦の夜露",
-            desc: "相手はすでに棟の近くでグラスを掲げて待っているが、瓦の表面には冷たく濡れた夜露が薄く結露しており、軒先まであと2歩もない。今さら高い所が怖いと言い出すのは興醒めだ。",
+            desc: "相手は棟で乾杯を待つが、瓦は夜露で濡れており軒先まで2歩もない。今さら引くのは興醒めだ。",
             caption: "夜露で濡れて滑る瓦・斜面の先でグラスを掲げる相手",
             choices: [
-              "濡れた瓦に触れた瞬間「誰がこの瓦にワックス塗ったんだ？部屋でプラネタリウム投影して飲もう！」と引き返す",
-              "ゆっくり低く腰を下ろして進めば大丈夫なはず。寄り添って乾杯しに行く"
+              "滑ると笑い部屋へ引き返す",
+              "腰を低くして乾杯しに向かう"
             ]
           }
         },
@@ -627,20 +627,20 @@
         nodes: {
           dp_1: {
             title: "Thick Black Cable Blocking the Road",
-            desc: "Rushing to pick up family after a night shift during a storm, just 5 minutes from home, a thick black power line lies across the flooded road. Two cars behind you are blaring their horns while the utility hotline stays busy.",
+            desc: "Five minutes from home in a storm, a black power line blocks the flooded road. Cars behind you blare their horns impatiently.",
             caption: "Storm-flooded road · Cars honking behind you",
             choices: [
-              "Back up and take a detour",
-              "Nudge it aside in boots"
+              "Back up and take the detour",
+              "Step out with boots and a stick"
             ]
           },
           dp_2: {
             title: "A Wet Stick in the Rain",
-            desc: "The driver behind you is leaning out his window watching. You grab a rain-soaked branch from the roadside and have thick cotton work gloves in the car; the cable sits silently in the puddle, surely dead by now.",
+            desc: "The driver behind leans out watching. You grab a wet branch and cotton gloves; the silent wire in the puddle looks dead.",
             caption: "Driver behind watching · Holding a wet wooden stick",
             choices: [
-              "Throw it in reverse and take the long detour: 'Arriving late beats making the evening news'",
-              "'Wood plus gloves equals double insulation!' Reach out with the stick to nudge the wire onto the shoulder"
+              "Turn around and take the long way",
+              "Push the wire aside with the stick"
             ]
           }
         },
@@ -687,20 +687,20 @@
         nodes: {
           dp_1: {
             title: "進路を塞ぐ黒い太線",
-            desc: "嵐の夜、夜勤の家族を迎えに急ぐ途中、家まであと5分のところで冠水した路面に横たわる黒い電線に進路を塞がれた。後続車2台がクラクションを鳴らし続け、電力会社の緊急ダイヤルは話し中だ。",
+            desc: "嵐の夜、家まであと5分の冠水路面に黒い電線が横たわる。後続車がクラクションを鳴らし続ける。",
             caption: "嵐で冠水した路面・後続車がクラクションで催促",
             choices: [
               "ハザードを出して迂回する",
-              "長靴と木の棒でどかす"
+              "長靴と木の棒でどかしに行く"
             ]
           },
           dp_2: {
             title: "雨の中の木の棒",
-            desc: "後ろの車の運転手が窓から顔を出してこちらを見ている。道端で雨に濡れた木の棒を拾い、車内には厚手の軍手もある。電線は水たまりに静かに横たわっており、とっくに遮断されているように見える。",
+            desc: "後続の運転手が見つめている。濡れた木の棒と軍手はある。水たまりの電線は静かで停電中らしい。",
             caption: "後続車の運転手が注視・濡れた木の棒を手に取る",
             choices: [
-              "即座にバックして別ルートへ迂回する。「遅刻するほうが夜のニュースに出るよりマシだ」",
-              "「木と軍手の二重絶縁なら平気！」棒を伸ばして電線を路肩へ押しやる"
+              "潔く引き返して別ルートへ回る",
+              "軍手と棒で電線を路肩へ押す"
             ]
           }
         },
@@ -750,20 +750,20 @@
         nodes: {
           sm_1: {
             title: "A .45 Pistol on the Table",
-            desc: "Two buzzed friends slap a black .45 semi-automatic pistol and a single cartridge onto the coffee table, jeering: 'Just one bullet—we take turns testing our nerve. Don't chicken out if you call yourself tough.'",
+            desc: "Two drunk friends slap a .45 semi-auto pistol and 1 bullet on the table: 'One round, test your nerve—don't chicken out!'",
             caption: "Living room table · Two friends jeering around the pistol",
             choices: [
-              "Empty the mag and grin: 'Real men don't use real guns for roulette—let's load water pistols with hot sauce!'",
-              "Refuse to back down—press that single cartridge into the magazine and slap it into the grip"
+              "Swap the gun for hot-sauce water pistols",
+              "Load that single bullet into the magazine"
             ]
           },
           sm_2: {
             title: "Racking the Slide",
-            desc: "You seat the magazine and rack the slide back while both friends hold their breath watching your right hand. The mag holds six rounds and you only loaded one—so surely you've got five-in-six odds, right?",
+            desc: "You seat the mag and rack the slide as both friends hold their breath. One bullet in a six-round mag means five-in-six odds, right?",
             caption: "Both friends holding their breath · Slide racked forward",
             choices: [
-              "Freeze right after racking the slide: 'Wait a second—this isn't a revolver!' Dump the round immediately",
-              "One round can't be that unlucky—grin, raise the pistol, and squeeze the trigger"
+              "Realize it is not a revolver and unload",
+              "Trust the odds and pull the trigger"
             ]
           }
         },
@@ -810,20 +810,20 @@
         nodes: {
           sm_1: {
             title: "テーブル上の.45口径拳銃",
-            desc: "酔ってハイになった2人の友人が、黒い.45口径セミオート拳銃と実弾1発をテーブルに叩きつけて煽ってくる。「弾は1発だけだ。順番に度胸試ししようぜ、ビビったら男じゃないぞ」",
+            desc: "酔った友人2人が.45口径セミオート拳銃と実弾1発を卓に叩きつける。「1発だけで度胸試しだ！」",
             caption: "リビングの丸テーブル・友人2人がテーブルを囲み挑発",
             choices: [
-              "弾倉を空にして笑い飛ばす。「本物の男はロシアンルーレットに実銃なんか使わない。水鉄砲にタバスコを入れて勝負だ！」",
-              "負けず嫌いに火がつき、その1発をマガジンに込めてグリップへ押し込む"
+              "タバスコ入り水鉄砲に変えようと笑う",
+              "負けずに1発をマガジンへ込める"
             ]
           },
           sm_2: {
             title: "スライドを引く",
-            desc: "マガジンを差し込み、そのままスライドを引いた。2人の友人が息を呑んであなたの右手を見つめている。マガジンは6発入りで今は1発しか入れていないのだから、まだ6分の5で助かるはず……だよな？",
+            desc: "弾倉を入れスライドを引くと友人が息を呑む。6発入りに1発だけなら、まだ6分の5で助かるよな？",
             caption: "友人2人が息を呑み注視・スライドが前進完了",
             choices: [
-              "スライドを引いた瞬間にハッと気づく。「待て、これリボルバーじゃない！」即座に弾を全て抜き取る",
-              "1発だけならそうそう当たらないだろう。笑って銃を構え、引き金を引く"
+              "リボルバーではないと気づき弾を抜く",
+              "1発なら平気だと笑って引き金を引く"
             ]
           }
         },
@@ -873,20 +873,20 @@
         nodes: {
           ag_1: {
             title: "Dispute Over an Antique Grenade",
-            desc: "You paid top dollar at an auction for a rusty antique hand grenade, only for two friends at the garage door to mock you: 'You got scammed—it's filled with cement, just an empty shell.' Stung, you want to prove it's authentic yet totally harmless.",
+            desc: "You bought a rusty antique grenade, and two friends at the garage door mock it as a cement-filled dud. Stung, you want proof.",
             caption: "Garage workbench · Two friends claiming it's fake",
             choices: [
-              "Grin and hand the hammer to the loudest heckler: 'Fifty-fifty split on the auction value—you take the first swing!'",
-              "'I'll crack it open and show you how solid it is!' Grab the heavy hammer"
+              "Hand the hammer to the loudest heckler",
+              "Grab a heavy hammer to crack it"
             ]
           },
           ag_2: {
             title: "Before the Hammer Falls",
-            desc: "The grenade is clamped tight in the bench vise while your two friends wait at the door to watch you eat crow. As you raise the hammer to crack the base plug, you notice the top fuze pin is already half-rusted loose.",
+            desc: "Clamped in the vise as your friends watch, you raise the hammer—and spot the top fuze pin half-rusted loose.",
             caption: "Body clamped in vise · Friends watching the raised hammer",
             choices: [
-              "Spot the loose rusted pin and calmly set the hammer down: 'Bad feng shui for metalwork today—let's grab late-night tacos'",
-              "Fifty years of rust means dead scrap—swing down hard and prove them wrong"
+              "Spot the loose pin and grab dinner",
+              "Fifty years of rust is dead—swing hard"
             ]
           }
         },
@@ -933,20 +933,20 @@
         nodes: {
           ag_1: {
             title: "古い手榴弾をめぐる口論",
-            desc: "オークションで大金を叩いて錆びた骨董品の手榴弾を買い込んだのに、ガレージの入口で友人2人が「騙されたな、中身はセメントが詰まった空殻だぞ」と笑う。頭にきたあなたは、本物でありながら完全に安全だと証明したくなった。",
+            desc: "大金で買った錆びた手榴弾を友人2人が「セメント詰めの偽物」と笑う。頭にきて証明したくなった。",
             caption: "ガレージの作業台・友人2人が偽物だと疑う",
             choices: [
-              "笑って一番口うるさい友人にハンマーを押し付ける。「見つけたもん勝ちの山分けだ、最初の一撃はお前に譲るよ」",
-              "「叩き割って中身を見せてやる！」と大きなハンマーを手に取る"
+              "一番うるさい友人にハンマーを譲る",
+              "大ハンマーを握り叩き割ろうとする"
             ]
           },
           ag_2: {
             title: "ハンマーを振り下ろす前",
-            desc: "手榴弾を万力に挟み込み、入口の友人2人があなたの恥を拝もうと待っている。底蓋を叩き割ろうとハンマーを振り上げた時、上部の信管ピンが錆びて半分抜けかかっているのが目に入った。",
+            desc: "万力に挟んだ手榴弾へハンマーを振り上げた瞬間、上部の信管ピンが錆びて半分抜けかかっていた。",
             caption: "万力で固定された弾体・ハンマーの行方を見つめる友人",
             choices: [
-              "上部のピンがわずかに緩んでいるのを見て静かにハンマーを下ろす。「今日は鍛冶に不向きな日だ、先に夜食を食べに行こう」",
-              "50年も経った鉄屑が動くわけがない。思い切り叩きつけて証明してやる"
+              "ピンを見て静かにハンマーを置く",
+              "50年前の鉄屑だと信じて叩きつける"
             ]
           }
         },
@@ -996,20 +996,20 @@
         nodes: {
           bs_1: {
             title: "Cameras Rolling on the Bridge",
-            desc: "You and four buddies spent all day prepping an 'unlicensed extreme bridge jump' video. Tripods are rolling, everyone cheers your homemade 20-meter bungee cord, and the bridge deck measures a crisp 21 meters above the ground.",
+            desc: "Four buddies roll cameras for your bridge jump, cheering your homemade 20-meter bungee cord. The deck measures 21 meters high.",
             caption: "21-meter iron bridge · Four buddies filming and cheering",
             choices: [
-              "Point at the 21 m bridge and 20 m cord and do grade-school math: 'If this thing stretches at all, my skull meets the riverbed!'",
-              "Tape measure says 20 is less than 21—strap the loop to your ankles and step onto the ledge"
+              "Call it off over the 1-meter margin",
+              "Trust the tape and strap your ankles"
             ]
           },
           bs_2: {
             title: "Three Seconds Left on the Countdown",
-            desc: "Four voices roar '3, 2, 1!' behind you as the red camera light blinks. As wind whips past your ankles, a sudden thought intrudes: when this cord catches 75 kg of falling human, could it stretch more than 1 meter?",
+            desc: "Four voices roar '3, 2, 1!' behind you as cameras blink. Will this cord stretch past 1 meter under 75 kg?",
             caption: "Crowd counting down · Cord elongation unaccounted for",
             choices: [
-              "Hit the brakes a split-second before jumping: 'Wait—did anyone factor in stretch? Toss a sandbag first!'",
-              "A cord this thick won't stretch that much—leap straight off on 'one'!"
+              "Hit the brakes and toss a sandbag",
+              "Trust the thick cord and jump"
             ]
           }
         },
@@ -1056,20 +1056,20 @@
         nodes: {
           bs_1: {
             title: "友人がカメラを構える橋の上",
-            desc: "悪友4人と丸一日かけて準備した「無許可エクストリーム橋ジャンプ」の撮影。カメラは回り始め、みんながあなたの足首の20m自作ゴムロープを指して歓声を上げている。橋の高さは実測ちょうど21mだ。",
+            desc: "悪友4人が橋ジャンプを撮影中。足首の20m自作ゴムロープに歓声が上がる。橋の高さは実測21m。",
             caption: "21メートルの鉄橋・4人の悪友がカメラを回しカウントダウン",
             choices: [
-              "21mの鉄橋と20mのロープを指差し小学校の算数を始める。「これもし伸びたら、俺の頭が川底に刺さるんじゃないか？」",
-              "メジャーで測って20は21より短いんだから問題ない。足首に輪を通して欄干の端に立つ"
+              "伸びたら頭を打つと中止する",
+              "20は21より短いと足首に結ぶ"
             ]
           },
           bs_2: {
             title: "カウントダウン残り3秒",
-            desc: "背後で4人が「3、2、1！」と叫び、カメラの録画ランプが赤く光る。足首を風が掠めた瞬間、ふと頭をよぎった。このゴムロープが75kgの落下荷重を受け止めた時、1m以上伸びたりしないだろうか？",
+            desc: "背後で4人が「3、2、1！」と叫ぶ。75kgの落下荷重を受けたら、このロープは1m以上伸びるか？",
             caption: "全員のカウントダウン・ゴムの伸びは未計算",
             choices: [
-              "跳ぶ1秒前に急ブレーキをかける。「誰か伸び率を計算に入れたか？まず土嚢袋で試し跳びさせろ！」",
-              "こんなに太いロープがそこまで伸びるわけがない。1の合図でそのまま飛び降りる"
+              "1秒前に止めて土嚢で試す",
+              "太いから平気だと飛び降りる"
             ]
           }
         },
@@ -1119,20 +1119,20 @@
         nodes: {
           pc_1: {
             title: "Commemorative Shoot for Paying Students",
-            desc: "It's already your third jump of the day. This double-fee student and instructor are counting on a flawless exit shot, and plane fuel and airspace minutes are ticking away. You've just strapped on your heavy camera battery pack and are dialing in focus.",
+            desc: "Third jump today—double-fee students await your exit shot and airspace time is tight. You just strapped on a heavy camera battery pack.",
             caption: "3,200 m cabin · Paying student and instructor rushing exit",
             choices: [
-              "Tug your chest strap out of habit to adjust the camera angle—let the student jump first and take two seconds to check your gear",
-              "The door is already open and airspace time is money—shoulder the camera and move to the exit"
+              "Wait two seconds to check your gear",
+              "Shoulder the camera and rush the door"
             ]
           },
           pc_2: {
             title: "One Second Before Exit",
-            desc: "Gale-force wind roars into the cabin as the student and instructor hang outside giving the launch sign over howling engines. The heavy battery pack on your back tricks your muscle memory into feeling geared up, though nobody has done a buddy check.",
+            desc: "Gale wind roars as the student and coach signal outside. Your heavy battery pack feels like a chute, but nobody checked your back.",
             caption: "Outside cabin door · Instructor gesturing to jump",
             choices: [
-              "Grab the instructor beside you: 'Hey buddy, tap my rig before we jump—make sure it looks sharp!'",
-              "Skip the check to nail the framing, raise the camera, and leap out right behind the student"
+              "Ask the coach to tap your rig",
+              "Skip the check and leap out"
             ]
           }
         },
@@ -1179,20 +1179,20 @@
         nodes: {
           pc_1: {
             title: "有料受講生の記念撮影",
-            desc: "今日はすでに3本目のフライトだ。倍額を払った受講生とインストラクターが完璧な飛び出し映像を待っており、燃料と空域の時間も1秒たりとも無駄にできない。重い撮影用バッテリーバッグを背負い、ピント合わせに追われている。",
+            desc: "今日3本目の飛行。倍額払った生徒が撮影を待ち時間も迫る。重いバッテリー袋を背負ったばかり。",
             caption: "高度3,200mの機内・受講生と教官が急かす",
             choices: [
-              "跳ぶ前に癖でチェストストラップを引いてカメラ角度を整え、生徒を先に出して2秒だけ装備を確かめる",
-              "ドアはもう開いているし空域の時間を無駄にできない。カメラを担いでドア際へ向かう"
+              "生徒を先に出し装備を確かめる",
+              "カメラを担いでドアへ急ぐ"
             ]
           },
           pc_2: {
             title: "飛び出す1秒前",
-            desc: "暴風が機内に吹き込み、受講生と教官はドアの外にぶら下がって出発の合図を送っている。バッテリーバッグの重さが「装備済み」だと体に錯覚させているが、飛び出し前の相互チェックはまだしていない。",
+            desc: "暴風の中、教官が飛び出しを合図する。バッテリーの重みで背負った気になっているが相互確認はまだ。",
             caption: "機体ドアの外・教官が合図して飛び出しを促す",
             choices: [
-              "隣の教官を呼び止める。「相棒、跳ぶ前に俺のパラシュートバッグがカッコよく背負えてるか叩いて確認してくれ！」",
-              "チェックを省いてアングルを合わせ、カメラを構えて受講生の後を追いそのまま飛び出す"
+              "教官にパラシュートを叩いて確認頼む",
+              "確認を省いてそのまま飛び出す"
             ]
           }
         },
@@ -1242,20 +1242,20 @@
         nodes: {
           vs_1: {
             title: "Your Last Dollar Got Jammed",
-            desc: "At 1 a.m. cramming a paper and parched, you feed your last dollar coin into the dorm hallway vending machine—and the soda can wedges two centimeters above the chute. It's pouring outside and every store is closed.",
+            desc: "At 1 a.m. parched over a paper, your last dollar wedges a soda 2 cm above the chute. Pouring rain, all stores closed.",
             caption: "1 a.m. empty hallway · 400 kg vending machine",
             choices: [
-              "Bow politely to the vending machine: '400-kilo iron brother, consider that dollar my treat'",
-              "It's right at the chute—one good shake should drop it. Grab both sides and rock the cabinet"
+              "Bow and treat the machine instead",
+              "Grab both sides and rock it"
             ]
           },
           vs_2: {
             title: "Center of Gravity Past the Tipping Point",
-            desc: "You grip the top front lip and haul forward. The cans inside rattle loose—one last yank should drop your soda—while 400 kg of steel simultaneously leans straight toward your chest.",
+            desc: "You haul the top forward and hear cans rattle loose—one last yank should drop it, while 400 kg of steel tilts toward you.",
             caption: "Cans rattling loose · 400 kg cabinet pitching forward",
             choices: [
-              "Feel it tilt past ten degrees, let go instantly, and leap backward: 'This soda is way too heavy for my budget!'",
-              "Hear the can about to drop—plant your feet and give one final hard yank"
+              "Let go and leap back fast",
+              "Plant your feet and yank harder"
             ]
           }
         },
@@ -1302,20 +1302,20 @@
         nodes: {
           vs_1: {
             title: "最後の1ドル硬貨が詰まった",
-            desc: "深夜1時、レポートに追われて喉がカラカラになり、ポケット最後の1ドル硬貨を寮の廊下の自販機に入れたところ、炭酸缶が取り出し口の2cm上で斜めに引っかかった。外は大雨でコンビニも全部閉まっている。",
+            desc: "深夜1時、最後の1ドルを入れた炭酸缶が出口の2cm上で引っかかった。外は大雨で店も閉まっている。",
             caption: "深夜1時の無人の廊下・400kgの自販機",
             choices: [
-              "自販機に深々とお辞儀して別れを告げる。「400kgの鉄の兄貴、この1ドルはおごりってことで」",
-              "すぐそこに見えているんだ、揺らせば落ちるはず。両手で本体を掴んで揺さぶる"
+              "諦めて自販機におごることにする",
+              "両手で本体を掴んで揺さぶる"
             ]
           },
           vs_2: {
             title: "重心が臨界点を超える",
-            desc: "自販機の上端前縁を掴んで手前へ強く引くと、中の缶がガタッと動いた。あと一引きで落ちてきそうだが、同時に400kgの鉄の塊もあなたの胸元へ向かって前傾し始めている。",
+            desc: "上端を引くと缶が鳴りあと一引きで落ちそうだが、同時に400kgの鉄塊も胸元へ傾き始めた。",
             caption: "缶が動く音・400kgの筐体が手前に傾く",
             choices: [
-              "10度以上傾いた瞬間に手を離して後ろへ飛び退く。「この炭酸、俺には重すぎて飲めないや！」",
-              "もうすぐ落ちる音が聞こえた！両足で踏ん張って最後の一引きを食らわせる"
+              "手を離して後ろへ飛び退く",
+              "両足で踏ん張り最後の一引きをする"
             ]
           }
         },
@@ -1365,20 +1365,20 @@
         nodes: {
           cs_1: {
             title: "Two Minutes of Sunset Left",
-            desc: "You flew six hours to reach this coastal cliff, and the sun drops below the horizon in two minutes. The trail's wooden guardrail slices right across the best bay angle, while two other tourists inside the rail watch what you'll do.",
+            desc: "After a six-hour flight, sunset ends in two minutes. The wooden guardrail cuts across the bay while two tourists watch you.",
             caption: "45 m coastal cliff · Inside the wooden safety rail",
             choices: [
-              "Stay inside the rail and hoist your selfie stick high: 'Editing apps erase photobombers—they can erase a wooden rail in one tap!'",
-              "Didn't fly this far for regrets—step two paces past the guardrail onto the bare rock"
+              "Shoot inside the rail and edit later",
+              "Step two paces past the guardrail"
             ]
           },
           cs_2: {
             title: "Just Half a Step Back",
-            desc: "On the front camera, your shoulder blocks half the bay behind you—just two tiny steps back will fit the whole coastline in frame. Tourists inside the rail are watching.",
+            desc: "Your shoulder blocks half the bay on the front camera—two tiny steps back fits everything. Tourists inside the rail are watching.",
             caption: "Past the wooden rail on bare rock · Back to a 45 m drop",
             choices: [
-              "Sit back down on a solid boulder and ask a tourist inside the rail to shoot: 'Help me get a forced-perspective cliff shot!'",
-              "Keep your eyes glued to the screen and shuffle back two tiny steps to nail the full panorama"
+              "Sit on a boulder and ask tourists",
+              "Watch the screen and step back twice"
             ]
           }
         },
@@ -1425,20 +1425,20 @@
         nodes: {
           cs_1: {
             title: "残り2分の夕陽",
-            desc: "6時間も飛行機に乗ってこの海岸の断崖まで来たのに、太陽はあと2分で水平線に沈む。遊歩道の木製柵が絶好の湾のアングルを半分遮っており、柵の中にいる2人の観光客があなたの行動を見ている。",
+            desc: "6時間飛んで来た断崖で夕日はあと2分。木柵が絶景を遮り、柵内の観光客2人が見ている。",
             caption: "高さ45mの海岸断崖・木製の安全柵の内側",
             choices: [
-              "木柵の内側から自撮り棒を柵の上へ高く伸ばす。「画像編集アプリの消しゴム機能なら木柵だって一瞬で消せる！」",
-              "せっかく遠くまで来たのに後悔はしたくない。柵を越えて2歩だけ裸岩の上へ出る"
+              "柵の内側から撮り後で加工する",
+              "柵を越えて2歩だけ岩場へ出る"
             ]
           },
           cs_2: {
             title: "あと半歩下がれば",
-            desc: "インカメラに切り替えてスマホを高く構えると、自分の肩が背後の湾を半分隠している。あと2小股だけ後ろへ下がれば海全体がフレームに収まる。柵内の観光客もちょうどこちらを見ている。",
+            desc: "インカメラで肩が湾を隠している。あと2小股下がれば海全体が入る。柵内の観光客も見ている。",
             caption: "木柵の外の裸岩の上・背後は45mの絶壁",
             choices: [
-              "頑丈な大岩に座り直し、柵内の観光客にカメラを頼む。「崖っぷちにいる風のトリック写真を撮ってもらえませんか！」",
-              "画面の構図だけを見つめ、全体が入るよう後ろへ2歩小刻みに下がる"
+              "大岩に座り観光客に撮影を頼む",
+              "画面を見つめ後ろへ2歩下がる"
             ]
           }
         },
@@ -1488,20 +1488,20 @@
         nodes: {
           lp_1: {
             title: "Scrap Iron Before Rent Day",
-            desc: "Rent is due tomorrow and you're still short 600 bucks. Every loose piece of thick rebar in this abandoned factory has already been picked clean—except for the massive steel bars encased inside the sole central pillar holding up the concrete roof.",
+            desc: "Rent is due tomorrow and you're 600 bucks short. Only the central concrete pillar holding up the factory roof still has thick rebar.",
             caption: "Abandoned factory · Tons of concrete roof on one pillar",
             choices: [
-              "Stick to loose scrap lying on the floor: 'That pillar looks like this building's last shred of dignity—leave it alone'",
-              "The rebar inside could fetch a grand—walk over and chip away the outer concrete first"
+              "Collect loose floor scrap and leave it",
+              "Chip away the outer concrete first"
             ]
           },
           lp_2: {
             title: "A Sharp Crack and Falling Dust",
-            desc: "Your sledgehammer strips away the outer concrete, exposing 8 thick steel bars—just cut these last few and you can cash out and head home. Then a puff of dust drifts down from overhead, followed by a faint 'snap' deep inside the ceiling.",
+            desc: "Your hammer exposes 8 thick steel bars—cut them and cash out! Then dust drifts down, followed by a faint 'snap' overhead.",
             caption: "Outer concrete stripped · Faint crack echoing overhead",
             choices: [
-              "Hear concrete cracking overhead, donate your tools to the ruins on the spot, and sprint a 100-meter dash out the door",
-              "Just old dust settling—power through the last 10 seconds to saw the rebar before dark"
+              "Drop the tools and sprint outside",
+              "Ignore the dust and saw 10 seconds"
             ]
           }
         },
@@ -1548,20 +1548,20 @@
         nodes: {
           lp_1: {
             title: "家賃期限前の鉄屑拾い",
-            desc: "明日は家賃の支払日なのにまだ600元足りない。この廃工場の太い鉄筋は同業者にほぼ拾い尽くされ、残っているのはホールのど真ん中でコンクリートの屋根を支えている大柱の中に埋まった極太の鉄筋だけだ。",
+            desc: "明日の家賃に600元足りない。廃工場に残る太い鉄筋は、天井を支える中央の大柱の中だけだ。",
             caption: "廃工場・頭上の数十トンの屋根を1本の柱が支える",
             choices: [
-              "床に散らばっている端材だけを拾う。「あの柱はこのビル最後の尊厳に見える、触らないでおこう」",
-              "この柱の鉄筋なら1000元になる。近づいて外側のコンクリートを叩き割ってみる"
+              "床の端材だけ拾い柱は触らない",
+              "外側のコンクリートを砕いてみる"
             ]
           },
           lp_2: {
             title: "乾いた亀裂音と粉塵",
-            desc: "大ハンマーで外側のコンクリートを砕き、8本の太い鉄筋を露出させた。あとこれを切り落とせば換金して帰れる。その時、頭上からひと掴みの埃が落ち、コンクリート内部から微かな「パキッ」という音が響いた。",
+            desc: "8本の鉄筋を露出させ、切れば換金できる！その時頭上から埃が落ち、内部で「パキッ」と鳴った。",
             caption: "外側のコンクリート剥落・頭上から微かな亀裂音",
             choices: [
-              "頭上のコンクリートが鳴ったのを聞き、工具をその場に残して100m走の勢いで大門へ逃げ出す",
-              "古い埃が落ちただけだろう。暗くなる前に最後の10秒で鉄筋を焼き切る"
+              "工具を捨てて大門へ全力で逃げる",
+              "古い埃だと10秒で切り落とす"
             ]
           }
         },
@@ -1611,20 +1611,20 @@
         nodes: {
           jr_1: {
             title: "Roadside Bet on a Desert Highway",
-            desc: "You spent a month welding a military JATO booster rocket onto the roof of a 1967 Chevy. Two friends with stopwatches drove two hours out to this empty 8 km desert straightaway; the bet says if you dare ignite it, you win the whole crew's respect and the pot.",
+            desc: "You welded a JATO rocket onto a 1967 Chevy. Two friends hold stopwatches on an 8 km desert road, betting you'll ignite it.",
             caption: "Empty desert highway · Two friends ready with stopwatches",
             choices: [
-              "Pocket the ignition wire and grin: 'Snap all the IG stories you want with the JATO Chevy—my grand buys the cleanup fee!'",
-              "Buckle your seatbelt tight and run the ignition leads straight into the driver's seat"
+              "Pocket the wire for static photos",
+              "Buckle up and wire the cockpit"
             ]
           },
           jr_2: {
             title: "One Last Glance at 100 km/h",
-            desc: "You're already cruising at 100 km/h as your friends flash their headlights from behind to start the clock. Your eyes catch the rocket stencil: '25-second continuous burn—cannot be shut down mid-flight,' while your street tires top out at 190 km/h.",
+            desc: "At 100 km/h, you spot the stencil: '25-second burn, no shutoff.' Your street tires only handle 190 km/h.",
             caption: "100 km/h · Friends flashing headlights to start timing",
             choices: [
-              "Touch the switch and suddenly think 'Wait, I never upgraded the brakes...' Yank the wire and pull over!",
-              "4.5 km of straightaway is plenty—stand on the brakes if needed and hit ignition!"
+              "Yank the ignition wire and pull over",
+              "Trust the 4.5 km road and ignite"
             ]
           }
         },
@@ -1671,20 +1671,20 @@
         nodes: {
           jr_1: {
             title: "砂漠道路脇の仲間内の賭け",
-            desc: "1ヶ月かけて軍用JATO補助ロケットを1967年式シボレーの屋根に溶接した。ストップウォッチを持った友人2人が2時間かけてこの全長8kmの無人砂漠道路まで同行してくれた。点火して疾走すれば、チーム全員の敬意と賭け金が手に入る。",
+            desc: "JATOロケットをシボレーに溶接した。全長8kmの砂漠道路で友人2人が時計を構え点火を待つ。",
             caption: "無人の砂漠道路・友人2人がストップウォッチを構えて待機",
             choices: [
-              "点火ケーブルをポケットにしまい「JATOロケットはインスタ撮影用に使ってくれ、1000ドルは清掃費ってことで！」と笑う",
-              "シートベルトをきつく締め、点火用の電線を運転席の中まで引き込んで握りしめる"
+              "点火線をしまい撮影会だけにする",
+              "ベルトを締め運転席へ線を引く"
             ]
           },
           jr_2: {
             title: "時速100kmでの最後の一瞥",
-            desc: "すでに時速100kmまで加速し、後方の友人がパッシングで計測開始を合図してくる。ふとロケットの銘板が目に入った。「点火後25秒間連続燃焼・途中停止不可」——一方、この車の普通タイヤの限界速度は190km/hだ。",
+            desc: "時速100kmで銘板が目に入る。「25秒間連続燃焼・停止不可」。普通タイヤの限界は190kmだ。",
             caption: "時速100km・後方で友人がパッシング計測合図",
             choices: [
-              "点火線に触れた瞬間「そういえばブレーキを改造してなかったな…」と気づき、線を抜いて路肩に停める！",
-              "直線の4.5kmもあれば十分だ。ブレーキを踏み込めば止まれるはず——スイッチを押す！"
+              "ブレーキを思い出し線を抜いて停める",
+              "4.5kmあれば足りると点火する"
             ]
           }
         },
