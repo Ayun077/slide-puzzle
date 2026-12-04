@@ -1910,3 +1910,13 @@ body.purified-mode .altar-backdrop {
 @media (prefers-reduced-motion: reduce) {
   .rule-bolt-band { animation: none; }
 }
+
+/* ===== 妖術標記（第三章與大妖） ===== */
+.rule-wisp-mark { fill: rgba(150, 220, 255, 0.16); stroke: rgba(170, 230, 255, 0.75); stroke-width: 1.5; animation: wispFlicker 2.4s ease-in-out infinite; }
+@keyframes wispFlicker { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+.rule-fog-cell { fill: rgba(205, 215, 235, 0.26); stroke: rgba(215, 225, 245, 0.45); stroke-dasharray: 3 4; animation: fogDrift 5s ease-in-out infinite; }
+@keyframes fogDrift { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+.rule-grudge-mark { fill: rgba(220, 70, 90, 0.75); }
+.rule-counter { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 10px; border: 1px solid currentColor; font-weight: 700; white-space: nowrap; }
+.rule-counter.ok { color: #7fe0a8; }
+.rule-counter.over { color: #ff7a6b; }

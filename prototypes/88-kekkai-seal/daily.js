@@ -111,7 +111,8 @@
       fixedEdges: (level.fixedEdges || []).map(mapEdge),
       blockedEdges: (level.blockedEdges || []).map(mapEdge),
       solution,
-      yokai
+      yokai,
+      ...(level.fogCells ? { fogCells: level.fogCells.map(([r, c]) => mapCell(r, c)) } : {})
     };
   }
 
@@ -128,7 +129,7 @@
   ];
 
   function pickYokai(rng, size) {
-    const small = ['chochin', 'kasa', 'kappa', 'wanyudo', 'ameonna', 'nureonna'];
+    const small = ['chochin', 'kasa', 'kappa', 'wanyudo', 'ameonna', 'nureonna', 'kitsunebi', 'kudagitsune', 'nopperabo'];
     const mid = ['yukionna', 'aoandon', 'tengu', 'hannya', 'raiju'];
     const roll = rng();
     if (size >= 7 && roll < 0.15) return 'tamamo';

@@ -16,6 +16,7 @@
   const YOKAI_SIZES = {
     chochin: 1, kasa: 1, kappa: 1, wanyudo: 1,
     ameonna: 1, nureonna: 1,
+    kitsunebi: 1, kudagitsune: 1, nopperabo: 1,
     yukionna: 2, aoandon: 2, tengu: 2, hannya: 2, raiju: 2,
     tamamo: 3
   };
@@ -56,9 +57,10 @@
       for (const [r, c] of seeds) {
         if (!grid[r][c]) { grid[r][c] = 1; size++; }
       }
-      if (!Solver.isSingleSimpleLoop(grid, rows, cols) || Solver.ruleViolations(shell, grid).length) return { grid, size: 0 };
     }
-    const ruleOk = () => !rule || Solver.ruleViolations(shell, grid).length === 0;
+    const getG = (r, c) => (r >= 0 && r < rows && c >= 0 && c < cols ? grid[r][c] : 0);
+    const ruleOk = () => !rule || (rule.growOk ? rule.growOk(shell, getG) : Solver.ruleViolations(shell, grid).length === 0);
+    if (rule && (!Solver.isSingleSimpleLoop(grid, rows, cols) || !ruleOk())) return { grid, size: 0 };
     let stuck = 0;
     while (size < targetSize && stuck < 4) {
       const cand = [];
@@ -118,9 +120,14 @@
         w: ys,
         h: ys
       };
-      const target = Math.max(ys * ys + 3, Math.round(rows * cols * (opts.fill || 0.45)));
+      const rule = Solver.getRule({ yokai });
+      const shell = { rows, cols, yokai };
+      const target = rule && rule.targetSize
+        ? rule.targetSize(shell)
+        : Math.max(ys * ys + 3, Math.round(rows * cols * (opts.fill || 0.45)));
       const { grid: sol, size } = growRegion(rows, cols, yokai, target, rng);
       if (size < target * 0.8) continue;
+      if (rule && Solver.ruleViolations(shell, sol).length) continue;
 
       const inYokai = (r, c) => r >= yokai.r && r < yokai.r + ys && c >= yokai.c && c < yokai.c + ys;
       const { H, V } = Solver.extractBoundary(sol, rows, cols);
@@ -166,17 +173,29 @@
       const fixedEdges = loopEdges.slice(0, opts.torii || 0);
       const blockedEdges = innerOff.slice(0, opts.water || 0);
 
-      // 提示：所有一般格先全填
+      // 妖術的事前準備（例如大天狗的霧）
+      if (rule && rule.prepare) rule.prepare(shell, rng);
+
+      // 提示：所有一般格先全填（妖術可限制哪些格能有數字）
       const clues = [];
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           if (inYokai(r, c) || catKey.has(`${r},${c}`)) continue;
+          if (rule && rule.clueAllowed && !rule.clueAllowed(shell, r, c, sol)) continue;
           clues.push({ r, c, val: Solver.countCellEdges(H, V, r, c) });
         }
       }
       // 狐面假數：顯示一個「不是」實際條數的數字
       shuffle(clues, rng);
-      for (let i = 0; i < Math.min(opts.liars || 0, clues.length); i++) {
+      let liarCount = opts.liars || 0;
+      if (rule && rule.liarNear) {
+        // 玉藻前：保證她身邊有一個狐面假數（排到最前面）
+        const touch = (cl) => [[cl.r - 1, cl.c], [cl.r + 1, cl.c], [cl.r, cl.c - 1], [cl.r, cl.c + 1]].some(([a, b]) => inYokai(a, b));
+        const k = clues.findIndex(touch);
+        if (k > 0) clues.unshift(clues.splice(k, 1)[0]);
+        liarCount = Math.max(1, liarCount);
+      }
+      for (let i = 0; i < Math.min(liarCount, clues.length); i++) {
         const real = clues[i].val;
         const choices = [0, 1, 2, 3].filter((v) => v !== real);
         clues[i] = { r: clues[i].r, c: clues[i].c, val: pick(choices, rng), liar: true };
@@ -193,6 +212,7 @@
         solution: sol,
         yokai
       };
+      if (shell.fogCells) level.fogCells = shell.fogCells;
 
       const first = Solver.solveLevel(level, 2, { maxNodes: maxNodes * 4 });
       if (!first || first.length !== 1) continue;

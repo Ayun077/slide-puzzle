@@ -907,6 +907,22 @@
               d: `M${cx},${cy - 7} C${cx + 5},${cy - 1} ${cx + 5},${cy + 4} ${cx},${cy + 4} C${cx - 5},${cy + 4} ${cx - 5},${cy - 1} ${cx},${cy - 7} Z`,
               class: 'rule-rain-drop'
             }));
+          } else if (mk.kind === 'wisp') {
+            // 鬼火：格子中央一團青白火（提醒這格要留在圈外）
+            const cx = x + CELL / 2;
+            const cy = y + CELL / 2 + 4;
+            markGroup.appendChild(createSvgEl('path', {
+              d: `M${cx},${cy - 16} C${cx + 9},${cy - 5} ${cx + 9},${cy + 8} ${cx},${cy + 8} C${cx - 9},${cy + 8} ${cx - 9},${cy - 5} ${cx - 2},${cy - 9} C${cx - 1},${cy - 4} ${cx + 2},${cy - 4} ${cx},${cy - 16} Z`,
+              class: 'rule-wisp-mark'
+            }));
+          } else if (mk.kind === 'fog') {
+            markGroup.appendChild(createSvgEl('rect', { x: x + 1, y: y + 1, width: CELL - 2, height: CELL - 2, rx: 6, class: 'rule-fog-cell' }));
+          } else if (mk.kind === 'grudge') {
+            // 怨念：左下角一道淚痕
+            markGroup.appendChild(createSvgEl('path', {
+              d: `M${x + 11},${y + CELL - 22} q-3,8 0,12 q3,-4 0,-12 Z`,
+              class: 'rule-grudge-mark'
+            }));
           } else if (mk.kind === 'tail') {
             // 蛇鱗弧線：左上角
             markGroup.appendChild(createSvgEl('path', {
@@ -917,6 +933,19 @@
         }
       }
       boardSvg.appendChild(markGroup);
+      // 玉藻前：即時顯示已圈住幾條尾巴
+      if (ruleDef.targetSize) {
+        const y0 = lvl.yokai;
+        let tails = 0;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const inY = r >= y0.r && r < y0.r + y0.h && c >= y0.c && c < y0.c + y0.w;
+            if (grid[r][c] === 1 && !inY) tails++;
+          }
+        }
+        const want = Solver.TAMAMO_TAILS;
+        yokaiRuleText.innerHTML = `「${ruleDef.name}」${ruleDef.desc}<span class="rule-counter${tails === want ? ' ok' : tails > want ? ' over' : ''}">尾巴 ${tails}／${want}</span>`;
+      }
     }
 
     // Layer 4: 3-Layer Energy Kekkai Boundary + Corner Diamond Nodes
