@@ -12,20 +12,20 @@
         nodes: {
           step1: {
             title: "Between the Double Fences",
-            desc: "Your friend jokes that whoever dares to pet that napping male lion drinks for free tonight. You have already hopped the first wooden rail and are standing in the grass buffer zone while everyone films your back.",
+            desc: "Friends bet free drinks if you pet the napping lion. You've hopped the first rail while phones film your back.",
             caption: "Predator Rail · Friends filming from behind",
             choices: [
-              "Switch to ultra-wide angle and reach into thin air for forced perspective: \"Quick, snap it! Looks totally real.\"",
-              "Edge closer to the inner fence to find a more convincing petting angle"
+              "Fake a pet using wide-angle forced perspective",
+              "Edge closer to the inner mesh"
             ]
           },
           step2: {
             title: "Edge of the Dry Moat",
-            desc: "Pressed against the final wire mesh, you realize the lion is much closer than he looked. Amber eyes crack open a sliver while your friends yell from behind, \"Reach farther or it doesn't count!\"",
+            desc: "Pressed against the final mesh, the lion is closer than expected. Amber eyes slit open while friends yell to reach farther.",
             caption: "Inner Fence · The lion's ear twitches slightly",
             choices: [
-              "Back onto the walkway and switch to 10x telephoto: \"He just yawned—this macro shot is way cooler.\"",
-              "While he is still drowsy, climb over the last rail and reach out"
+              "Step back and shoot 10x telephoto",
+              "Vault the last rail while he's drowsy"
             ]
           }
         },
@@ -72,20 +72,20 @@
         nodes: {
           step1: {
             title: "二重柵のあいだ",
-            desc: "連れの友人が「あの居眠りしてるオスライオンに触れたら今夜は全額おごる」と煽ってくる。あなたはすでに最初の木製柵を乗り越え、緩衝地帯の芝生に立っている。背後ではスマホを構えた視線が刺さる。",
+            desc: "友人が「寝てるライオンに触れたら全額おごり」と煽る。最初の柵を越え、背後でスマホが回る。",
             caption: "猛獣エリアの柵・スマホを構えて見守る友人たち",
             choices: [
-              "広角カメラで遠近法トリックを狙い、空中に手を伸ばす。「早く撮って！本物そっくりだから」",
-              "内側の柵にもっと近づいて、触れているように見える角度を探す"
+              "広角レンズの遠近法で撫でるフリ",
+              "内側の金網にもっと近づく"
             ]
           },
           step2: {
             title: "空堀の縁",
-            desc: "最後の金網に張り付いて初めて、ライオンが想像よりずっと近いと気づく。琥珀色の瞳がわずかに開き、後ろでは友人が「もっと手を伸ばさないと無効だぞ」と叫んでいる。",
+            desc: "最後の金網に迫るとライオンは想像以上に近く、琥珀色の目が細く開く。友人がもっと手を伸ばせと叫ぶ。",
             caption: "内側の柵際・ライオンの耳がぴくりと動く",
             choices: [
-              "遊歩道に戻って10倍望遠に切り替える。「ちょうどあくびしたぞ、このアップの方が映える」",
-              "まだうとうとしている隙に、最後の柵を越えて手を伸ばす"
+              "歩道へ戻り10倍望遠でアップを撮る",
+              "うとうとしている隙に柵を越える"
             ]
           }
         },
@@ -134,20 +134,20 @@
         nodes: {
           step1: {
             title: "Sun-Baked Boardwalk",
-            desc: "After a two-hour drive to this wild creek, the water looks cool and glassy—aside from a crooked wooden sign reading 'Beware of Alligators.' Sweating and irritable, your friend scoffs that the sign has been scaring tourists for a decade.",
+            desc: "After a two-hour drive, a crooked 'Beware of Alligators' sign greets you. Your sweaty friend laughs it off as a decade-old prank.",
             caption: "Wetland Bank · Crooked warning sign at the shore",
             choices: [
-              "Snap a story of the sign: \"Whoever jumps in first gets free drinks from me all week.\"",
-              "Wade into the shallows just to cool your feet—what's the worst that could happen?"
+              "Post the sign and dare others first",
+              "Wade into the shallows to cool off"
             ]
           },
           step2: {
             title: "Murky Shallows",
-            desc: "The water feels heavenly, and you are already knee-deep. Your friend yells, \"You're wet anyway, swim to the shade across the bank!\" Just then, a ripple drifts past nearby like a submerged log.",
+            desc: "Knee-deep in cool water, your friend urges you to swim across. Just ahead, a ripple glides past like a submerged log.",
             caption: "Muddy Water · A dark silhouette a few meters out",
             choices: [
-              "Yell \"That driftwood is swimming upstream!\" and sprint straight back onto the bank",
-              "Laugh off \"what gators?\" and dive headfirst toward the middle of the river"
+              "Yell \"moving driftwood!\" and sprint ashore",
+              "Laugh off gators and dive right in"
             ]
           }
         },
@@ -194,20 +194,20 @@
         nodes: {
           step1: {
             title: "焼けるような木道",
-            desc: "2時間車を走らせてたどり着いた野川。水面は涼しげで穏やかだが、岸辺には「ワニ注意」の傾いた木製看板が立っている。暑さでイライラした友人は「10年前から観光客を脅かすためだけに置いてある看板だ」と笑う。",
+            desc: "2時間走って着いた野川に「ワニ注意」の看板。暑さに参った友人は10年前の脅しだと笑う。",
             caption: "湿地の川辺・岸に立つ警告看板",
             choices: [
-              "看板を撮ってストーリーに上げる。「この川に飛び込んだやつ、今週の飲み物おごってやる」",
-              "とりあえず浅瀬で足だけ冷やそう。それくらい平気なはず"
+              "看板を撮って誰か跳べと煽る",
+              "とりあえず浅瀬で足だけ冷やす"
             ]
           },
           step2: {
             title: "濁った浅瀬の縁",
-            desc: "川の水は全身浸かりたくなるほど冷たく、気づけば膝まで入っている。岸から友人が「どうせ濡れたんだし対岸の木陰まで泳げよ」と煽る中、すぐ先の川面に流木のような波紋が横切った。",
+            desc: "膝まで浸かり、友人が対岸まで泳げと煽る。すぐ先の川面に流木のような波紋が横切った。",
             caption: "濁った川水・数メートル先に黒い影",
             choices: [
-              "「流木が逆流して泳いでるぞ！」と叫んで、振り返らず岸へ飛び戻る",
-              "「ワニなんているわけないだろ」と笑い飛ばし、川の中央へ飛び込む"
+              "流木が逆流してると叫び岸へ戻る",
+              "ワニなどいないと笑い川へ飛び込む"
             ]
           }
         },
@@ -256,20 +256,20 @@
         nodes: {
           step1: {
             title: "Bushes Beside Camp",
-            desc: "Someone spots a wild rattlesnake coiled near the scrub. As the group's resident loudmouth, you get pushed to the front with a promise of a full case of beer if you take a selfie with it. Its tail is already buzzing a dry warning.",
+            desc: "A wild rattlesnake coils near the scrub, its tail buzzing. Someone promises a case of beer for a selfie with it.",
             caption: "Sandy Camp · Crowd gathering with phones out",
             choices: [
-              "Give a thumbs-up from two meters back in selfie mode: \"Two-meter social distancing—respecting wildlife.\"",
-              "Pin the nearby weeds with a stick and crouch in for a tight close-up"
+              "Snap a thumbs-up selfie from two meters",
+              "Pin the weeds and crouch in close"
             ]
           },
           step2: {
             title: "The S-Curve Stance",
-            desc: "Through your lens, the snake's neck has pulled into a sharp S-curve and its rattle sounds like an angry alarm clock. Someone yells, \"Pinch behind its head and give it a kiss for the story—just like in the movies!\"",
+            desc: "Its neck pulls into a tight S-curve, rattle screaming like an alarm. Someone yells to pinch its head and kiss it.",
             caption: "Rattle accelerating · Body coiled into an S-strike",
             choices: [
-              "See the S-coil and leap backward immediately, yelling \"It just tried to kiss me!\"",
-              "Reach behind the snake's head, lean your lips in, and wait for the shutter"
+              "Leap back yelling \"It tried kissing me!\"",
+              "Pinch behind its head and lean in"
             ]
           }
         },
@@ -316,20 +316,20 @@
         nodes: {
           step1: {
             title: "キャンプ場脇の茂み",
-            desc: "茂みのそばでとぐろを巻く野生のガラガラヘビが見つかった。普段から大口を叩くあなたは最前列に押し出され、「ツーショット自撮りができたらビール1ケースおごり」と囃し立てられる。尻尾はすでに乾いた警告音を鳴らしている。",
+            desc: "茂みに野生のガラガラヘビがおり、尻尾が警告音を鳴らす。自撮りでビール1箱の賭けが始まる。",
             caption: "砂地のキャンプ・スマホを構えて取り囲む仲間",
             choices: [
-              "2メートル離れた位置から自撮りモードでサムズアップ。「野生動物へのリスペクト、ソーシャルディスタンスだ」",
-              "木の枝で周囲の草を押さえ、しゃがみ込んで至近距離の画角を狙う"
+              "2m離れてサムズアップ自撮り",
+              "枝で草を押さえ至近距離で狙う"
             ]
           },
           step2: {
             title: "S字の警戒態勢",
-            desc: "画面越しに見るヘビの首はくっきりとしたS字に縮み、尻尾の音は目覚まし時計のように急いている。横から誰かが「首の後ろを摘まんでキスしろよ、映画みたいにストーリー撮ろうぜ」と叫ぶ。",
+            desc: "首がS字に縮み、尻尾の音は目覚まし時計のよう。誰かが首を掴んでキスしろと叫ぶ。",
             caption: "ガラガラ音が加速・胴体がS字に引き締まる",
             choices: [
-              "S字に縮んだのを見た瞬間、後ろへ飛び退いて叫ぶ。「おい、あいつ今キスしようとしてきたぞ！」",
-              "ヘビの頭の後ろを掴み、唇を近づけて友人のシャッターを待つ"
+              "飛び退いて「キスされた！」と叫ぶ",
+              "頭の後ろを掴み唇を近づける"
             ]
           }
         },
@@ -378,20 +378,20 @@
         nodes: {
           step1: {
             title: "Tracks in the Dark",
-            desc: "Three rounds of beer in, someone suggests walking onto the roadside tracks to see who can stand between the rails the longest. Bills are slapped onto a wooden tie—winner takes all if they hold out until a train is within two hundred meters.",
+            desc: "Three beers in, bills are slapped on the ties—winner takes all if they hold the tracks until a train is 200m away.",
             caption: "Midnight Rails · A faint rumble echoes in the distance",
             choices: [
-              "Put beer can on track instead",
-              "Stand center-track and wait"
+              "Put an empty beer can on track",
+              "Stand center-track and wait for headlights"
             ]
           },
           step2: {
             title: "Closing Headlight",
-            desc: "A blinding white beam sweeps around the distant bend, and the air horn shakes the ties under your boots. Your friends have already bolted past the shoulder screaming at you to move, while you think two more seconds will look legendary.",
+            desc: "Blinding headlights sweep the bend and the horn shakes the ties. Friends scream to bail, but two more seconds would look legendary.",
             caption: "Blinding headlight closing · Air horn deafening",
             choices: [
-              "The instant the horn blasts, dive sideways into the ballast: \"Tactical dodge! Pot splits even!\"",
-              "Grit your teeth, count the final three seconds, and trust your last-second sidestep"
+              "Dive into the ballast at the horn",
+              "Count three final seconds before dodging"
             ]
           }
         },
@@ -438,7 +438,7 @@
         nodes: {
           step1: {
             title: "夜闇の線路",
-            desc: "ビール3軒目を終えたあと、誰かが「線路の真ん中に一番長く立っていられるやつを決めよう」と言い出した。枕木の上に札束が置かれ、列車が200メートル以内に迫るまで粘って飛び退いたら総取りだという。",
+            desc: "ビール3杯目、枕木に札束を置き列車が200mに迫るまで線路に立つ度胸試しが始まった。",
             caption: "深夜の線路・遠くから微かな振動が伝わる",
             choices: [
               "空き缶を線路に置いて代役",
@@ -447,11 +447,11 @@
           },
           step2: {
             title: "迫りくるヘッドライト",
-            desc: "遠くのカーブから眩しい白い光が差し込み、警笛が足元の枕木を震わせる。仲間はすでに路肩の外へ逃げて早く避けろと叫んでいるが、あなたはあと2秒粘った方が格好いいと思っている。",
+            desc: "カーブから眩しい光と警笛が迫り枕木が震える。仲間は逃げろと叫ぶが、あと2秒粘りたい。",
             caption: "強烈なヘッドライトが接近・耳を劈く警笛",
             choices: [
-              "汽笛が鳴った瞬間にバラストの砂利へ横っ飛びする。「これは戦術的回避、賭け金は引き分けだ！」",
-              "歯を食いしばって最後の3秒を数え、ギリギリで横に交わせると信じる"
+              "警笛の瞬間に砂利へ横っ飛び",
+              "最後の3秒を数えてから交わす"
             ]
           }
         },
@@ -500,20 +500,20 @@
         nodes: {
           step1: {
             title: "High Rock Ledge by the Falls",
-            desc: "Two hours of hiking brings you to a hidden waterfall. Afternoon storms left the plunge pool a deep, opaque jade. Several hikers in your group claim people cliff-dive here all the time and urge you to go first.",
+            desc: "After a two-hour hike, storm runoff has turned the waterfall pool opaque jade. Friends urge you to show off a cliff dive.",
             caption: "Nine-meter cliff · Opaque jade pool below",
             choices: [
-              "Drop a heavy rock from the nine-meter ledge as a 'depth probe'—one dull thud tells you everything",
-              "Walk to the edge of the nine-meter rock face to check the current"
+              "Drop a heavy rock to test depth",
+              "Check the current from the 9m ledge"
             ]
           },
           step2: {
             title: "The Take-Off Lip",
-            desc: "Looking down nine meters, the dark jade surface looks as smooth as polished stone, hiding the bottom completely. Below, someone raises a phone and starts counting down: \"Three, two, one!\"",
+            desc: "Nine meters up, the dark jade surface hides the bottom completely. Below, someone aims a phone and counts: \"Three, two, one!\"",
             caption: "Cliff lip · Friends below counting down on camera",
             choices: [
-              "Take the gentle slope down instead, putting on a dead-serious face: \"Could be a monster down there.\"",
-              "Take three running steps and swan-dive headfirst off the cliff"
+              "Take the gentle slope down instead",
+              "Take three steps and swan-dive headfirst"
             ]
           }
         },
@@ -560,20 +560,20 @@
         nodes: {
           step1: {
             title: "滝横の高岩プラットフォーム",
-            desc: "2時間の山道を登ってようやく秘境の滝にたどり着いた。ここ数日の夕立で滝壺は濃い青濁色をしている。同行の登山仲間は「ここは昔から飛び込みスポットだ」と盛り上がり、かっこよく飛び込んでみせろと煽る。",
+            desc: "2時間登った先の滝壺は夕立で濃い青濁色。仲間が「ここは飛び込みスポットだ」と煽る。",
             caption: "高さ9メートルの岩壁・眼下の滝壺は青く濁っている",
             choices: [
-              "9メートルの高さから大きな石を「探査機」として落とす。鈍い音がすれば異常確定だ",
-              "9メートルの岩壁の縁に立ち、まず下の水流の向きを見てみる"
+              "9m上から大石を落として探る",
+              "9mの岩壁でまず水流を見る"
             ]
           },
           step2: {
             title: "助走と踏み切りの縁",
-            desc: "9メートルの高さから見下ろすと、深い青色の水面は静かな翡翠のようだが、水底の輪郭はまったく見えない。下ではすでに誰かがスマホを構えて「3、2、1」とカウントを始めている。",
+            desc: "9m上から見下ろす水面は翡翠のようで底が見えない。下ではスマホを構えカウントが始まる。",
             caption: "岩壁の縁・下で仲間がスマホを構えてカウントダウン",
             choices: [
-              "脇の緩やかな斜面から歩いて入水し、「水底に怪物がいるかも」と真顔でみんなを止める",
-              "3歩助走をつけて頭から岩壁を飛び出し、完璧な入水を決める"
+              "緩やかな斜面から歩いて入る",
+              "3歩助走し頭から飛び込む"
             ]
           }
         },
@@ -622,20 +622,20 @@
         nodes: {
           step1: {
             title: "Rowdy Fourth-Floor Balcony",
-            desc: "Halfway through a rooftop party, someone fills a tiny inflatable pool in the courtyard below and swears whoever jumps into that blue ring from the fourth-floor balcony never pays for drinks again. Twenty people are already craning their necks below with phones out.",
+            desc: "Mid-party, someone fills a tiny courtyard pool—jump in from the fourth-floor balcony and drink free for life. Phones are waiting below.",
             caption: "4th-Floor Balcony · Tiny inflatable pool in the courtyard",
             choices: [
-              "Drop a watermelon first to test the trajectory: \"If the melon survives, I jump!\"",
-              "Climb onto the outside ledge of the railing and line up the blue circle below"
+              "Drop a watermelon to test the arc",
+              "Climb outside the railing and aim"
             ]
           },
           step2: {
             title: "Twelve-Meter Vertical Drop",
-            desc: "Once one foot is on the outer ledge, you realize that from twelve meters up, a two-meter inflatable pool looks the size of a coffee cup—surrounded entirely by unforgiving courtyard tile.",
+            desc: "From twelve meters up, that two-meter pool shrinks to a coffee cup surrounded entirely by hard courtyard tile.",
             caption: "Twelve meters up · The blue pool shrinks to a dot",
             choices: [
-              "Yell \"Hold on, grabbing my lucky swim trunks!\" mid-countdown and quietly take the stairs down",
-              "Spread your arms and leap, trusting your mid-air balance to hit the splash"
+              "Yell \"grabbing swim trunks!\" and take stairs",
+              "Spread your arms and leap for splash"
             ]
           }
         },
@@ -682,20 +682,20 @@
         nodes: {
           step1: {
             title: "騒がしい4階のベランダ",
-            desc: "パーティーの途中で誰かが中庭の小型ビニールプールに水を張り、「4階からあの青い輪の中に飛び込めたら一生酒代タダ」と言い出した。下ではすでに20人がスマホを構えて見上げている。",
+            desc: "パーティー中、中庭の小型プールに「4階から跳べたら一生酒代タダ」と20人がスマホを構える。",
             caption: "4階ベランダ・中庭に置かれた小さなビニールプール",
             choices: [
-              "まずスイカを1玉落として放物線を試す。「スイカが割れなかったら跳んでやるよ！」",
-              "ベランダの手すりの外側へ跨ぎ、真下の青い円に照準を合わせる"
+              "スイカを落として放物線を試す",
+              "手すりの外へ跨ぎ円に照準を合わせる"
             ]
           },
           step2: {
             title: "12メートルの垂直落差",
-            desc: "手すりの外に片足を乗せて初めて気づく。高さ12メートルから見下ろすと、直径2メートルのプールはコーヒーカップほどにしか見えず、周囲は硬いタイル張りだ。",
+            desc: "12m上から見下ろすと、直径2mのプールはコーヒーカップほどで周囲は硬いタイル張りだ。",
             caption: "高さ12メートル・青いプールが豆粒に見える",
             choices: [
-              "カウントダウン中に「かっこいい水着に着替えてくる！」と叫び、しれっと階段で1階へ降りる",
-              "両手を広げて飛び出し、空中バランスで水しぶきの中に着水する"
+              "水着を取ると叫び階段で降りる",
+              "両手を広げ水しぶきへ飛び出す"
             ]
           }
         },
@@ -744,20 +744,20 @@
         nodes: {
           step1: {
             title: "Open Manhole Rim",
-            desc: "Your six-month-old phone—loaded with unbacked client files and photos—just slipped down an inspection hatch. You pry the lid open and shine a light down: the screen is still glowing faintly on the surface, right as a sharp rotten-egg stench hits your nose.",
+            desc: "Your unbacked phone dropped down an inspection hatch. The screen still glows below, right as a sharp rotten-egg stench hits you.",
             caption: "Underground Manhole · Pungent rot rising from below",
             choices: [
-              "Nearly gag from the foul stench—too disgusting, just slide the manhole cover right back on",
-              "The phone is right by the ladder—hold your breath, grab it in 10 seconds, and skip calling the fire department"
+              "Gag from the stench and close hatch",
+              "Hold your breath and grab it fast"
             ]
           },
           step2: {
             title: "Brink of the Oxygen-Free Shaft",
-            desc: "A passing neighbor peers down and says he wouldn't go down there for anything. He tells you either to pay a vacuum truck to pump it dry, or just hold your breath and grab it in ten seconds.",
+            desc: "A passing neighbor shakes his head: either pay a vacuum truck to pump it dry, or hold your breath for ten seconds.",
             caption: "Narrow Iron Ladder · Stifling, acrid air below",
             choices: [
-              "Tie a magnet to a long string for 'septic claw-machine fishing'—if that fails, call a truck",
-              "Take one deep breath, hold it tight, and scramble down the ladder for the phone"
+              "Fish with a magnet on a string",
+              "Hold a deep breath and climb down"
             ]
           }
         },
@@ -804,20 +804,20 @@
         nodes: {
           step1: {
             title: "開けたマンホールの口",
-            desc: "買って半年のスマホが点検口に落ちた。中にはバックアップなしの顧客データと写真が全部入っている。蓋を開けて照らすと水面で画面が微かに光っているが、同時に鼻を突く腐卵臭が吹き上がってきた。",
+            desc: "バックアップなしのスマホが点検口に落ちた。水面で画面が光るが、猛烈な腐卵臭が吹き上がる。",
             caption: "地下マンホール・強烈な腐敗臭が立ち昇る",
             choices: [
-              "鼻を突く悪臭に吐きそうになり、汚すぎてそのまま蓋を閉めて諦める",
-              "スマホは梯子のすぐ横だ。息を止めて10秒で拾えば消防を呼ぶまでもない"
+              "悪臭に吐きそうで蓋を閉め諦める",
+              "息を止めて10秒で拾いに降りる"
             ]
           },
           step2: {
             title: "無酸素井戸の縁",
-            desc: "通りがかった近所の住人が覗き込み、「俺なら絶対降りないね」と言う。大金を払ってバキュームカーに吸い出してもらうか、一息止めて10秒で拾ってくるかの二択だと助言された。",
+            desc: "近所の人が覗き込み、バキュームカーを呼ぶか息を止めて10秒で拾うかの二択だと助言する。",
             caption: "狭い鉄梯子・底の空気は蒸し暑く鼻を刺す",
             choices: [
-              "長い紐に磁石を結んで「地下UFOキャッチャー」を試す。ダメなら業者を呼ぶ",
-              "大きく息を吸って止め、鉄梯子を一気に降りてスマホを拾う"
+              "紐に磁石を結んで釣りを試す",
+              "息を止めて鉄梯子を一気に降りる"
             ]
           }
         },
@@ -866,20 +866,20 @@
         nodes: {
           step1: {
             title: "Stuffy Garage Workbench",
-            desc: "Back from a ten-kilometer run, your throat feels like sandpaper. On the garage workbench sits a half-full bottle of crisp, clear blue-green liquid inside a sports drink bottle—looking like instant salvation.",
+            desc: "Back from a 10km run, your throat burns. A half-full sports bottle of crisp blue-green liquid sits on the garage workbench.",
             caption: "Garage Workbench · Unlabeled bottle of blue-green liquid",
             choices: [
-              "Catch a weird sweet smell, treat it as 'expired modern art,' dump it down the sink, and walk to the store",
-              "Twist off the cap without thinking and take a small sip to wet your throat"
+              "Catch a weird smell and dump it",
+              "Uncap it and take a small sip"
             ]
           },
           step2: {
             title: "Suspiciously Syrupy Sweetness",
-            desc: "The liquid hits your tongue unexpectedly sweet, missing the usual salty citrus tang and leaving an oily slickness. A vague memory surfaces of decanting leftover car antifreeze into an empty bottle last week.",
+            desc: "It tastes oddly sweet and oily without any citrus tang. You vaguely recall decanting leftover car antifreeze into an empty bottle.",
             caption: "No fizz · Thick, strangely sweet mouthfeel",
             choices: [
-              "Spit it out and rush to the ER with the bottle as evidence: \"Doc, I just kissed antifreeze.\"",
-              "Probably just tastes sweeter warmed up—tilt your head back and chug the rest"
+              "Spit it out and rush to ER",
+              "Shrug it off and chug the rest"
             ]
           }
         },
@@ -926,20 +926,20 @@
         nodes: {
           step1: {
             title: "蒸し暑いガレージの作業台",
-            desc: "10キロ走って帰宅し、喉が焼けつくように乾いている。ガレージの作業台に、スポーツドリンクのペットボトルに入った冷たそうな青緑色の液体が半分残っている。最高に喉を潤してくれそうだ。",
+            desc: "10km走って喉がカラカラ。ガレージの作業台に、冷たそうな青緑色のスポーツ飲料が半分ある。",
             caption: "ガレージの作業台・ラベルのない青緑色の液体",
             choices: [
-              "変な甘い匂いに気づいて「賞味期限切れアート」として流しに捨て、コンビニへ本物を買いに行く",
-              "深く考えずキャップを開け、まず一口だけ含んで喉を潤す"
+              "変な匂いに気づき流しに捨てる",
+              "キャップを開け一口だけ含む"
             ]
           },
           step2: {
             title: "異常に甘い舌触り",
-            desc: "口に含むと驚くほど甘いが、いつものスポーツドリンクの塩気や柑橘の香りはなく、わずかにぬめりがある。先週、余った車の不凍液を空のボトルに小分けした記憶がうっすら蘇る。",
+            desc: "不自然に甘くぬめりがある。先週、余った車の不凍液を空ボトルに小分けした記憶がよぎる。",
             caption: "炭酸なし・とろみのある甘い口当たり",
             choices: [
-              "吐き出して即座にその青水ボトルを証拠として救急へ駆け込む。「先生、不凍液と濃厚接触しました」",
-              "ぬるくなって甘く感じるだけだろうと、上を向いて一気に飲み干す"
+              "吐き出しボトルを持って救急へ走る",
+              "ぬるいだけだと一気に飲み干す"
             ]
           }
         },
@@ -988,20 +988,20 @@
         nodes: {
           step1: {
             title: "Unbraked Tailgate",
-            desc: "You just stepped out to grab something, and because the parking brake was not pulled tight, your SUV starts rolling backward down the driveway toward a brick wall. Your six-month-old bumper is about to kiss masonry while neighbors gasp.",
+            desc: "You forgot the parking brake, and your SUV rolls down the driveway toward a brick wall while neighbors gasp.",
             caption: "Driveway Slope · SUV rolling steadily backward",
             choices: [
-              "Hop onto the lawn: \"Insurance collects premiums all year—today they earn their keep.\"",
-              "It's barely moving faster than walking speed—brace both hands against the tailgate to stop it"
+              "Step onto the lawn and call insurance",
+              "Brace both hands against the slow tailgate"
             ]
           },
           step2: {
             title: "Between Bumper and Brick",
-            desc: "One and a half tons of steel gathers speed down the slope, now barely two meters from the brick wall. You are too late to reach the driver's door—unless you step behind the tailgate and brace it with your body.",
+            desc: "One and a half tons of steel accelerates, barely two meters from the wall. Too late for the door—only your body can block it.",
             caption: "Picking up speed · Less than two meters to the wall",
             choices: [
-              "Give up on playing human shield, jam a large rock under the rear tire, and dive clear",
-              "Plant yourself between the tailgate and the wall, bracing hard with both hands and shoulders"
+              "Jam a rock under the rear tire",
+              "Brace between the tailgate and the wall"
             ]
           }
         },
@@ -1048,20 +1048,20 @@
         nodes: {
           step1: {
             title: "サイドブレーキの甘い車尾",
-            desc: "車を停めて荷物を取りに降りた瞬間、サイドブレーキが甘かったせいでSUVが坂道に沿って後ろのレンガ壁へじわじわ後退し始めた。買って半年のバンパーがぶつかりそうになり、近所の住人も悲鳴を上げる。",
+            desc: "サイドブレーキが甘く、車が坂道をレンガ壁へ後退し始めた。バンパーがぶつかりそうだ。",
             caption: "マンション坂道・SUVがゆっくり後退中",
             choices: [
-              "そのまま横の芝生へ避ける。「保険会社に毎年こんだけ払ってるんだ、今日こそ働いてもらおう」",
-              "まだ歩く程度の速さだ。後ろから両手で踏ん張れば押し止められるはず"
+              "芝生へ避けて保険会社に任せる",
+              "まだ遅いので後ろから両手で止める"
             ]
           },
           step2: {
             title: "車尾とレンガ壁のあいだ",
-            desc: "1.5トンの鉄の塊は坂道でどんどん加速し、後ろの壁まで残り2メートルを切った。今から運転席へ回り込むのは無理だ。車の後ろに回り込んで体で受け止めるしかない。",
+            desc: "1.5トンの鉄塊が加速し壁まで残り2m。運転席は間に合わず、体で受け止めるしかない。",
             caption: "車速が上昇・壁まであと2メートル未満",
             choices: [
-              "肉盾になるのを諦め、大石を拾って後輪の下に噛ませて飛び退く",
-              "車尾と壁のあいだに立ち、両手と肩で死ぬ気で押し止める"
+              "大石を後輪に噛ませて飛び退く",
+              "車尾と壁の間で肩で押し止める"
             ]
           }
         },
@@ -1110,20 +1110,20 @@
         nodes: {
           step1: {
             title: "Gale-Lashed Breakwater",
-            desc: "Chasing viral 'Typhoon Frontline' footage, you and a friend rode forty minutes on scooters to the seawall. Coast guard loudspeakers are ordering everyone clear, yet your friend laughs and waves his phone: since you wore raincoats, might as well grab two seconds of spray.",
+            desc: "You rode forty minutes to film the typhoon seawall. Coast guard speakers order everyone out, yet your friend wants two seconds of spray.",
             caption: "Coastal Seawall · Spray flying over the crest",
             choices: [
-              "Duck behind the inner concrete wall and poke a selfie stick over the top: \"Viewers only see the waves, not the wall.\"",
-              "The waves are still way out from the seawall—step onto the first tetrapod for 5 seconds and hop back"
+              "Reach a selfie stick over the wall",
+              "Step onto the first tetrapod for 5s"
             ]
           },
           step2: {
             title: "Before the Black Wall Rises",
-            desc: "Slick algae coats every tetrapod while the gale nearly knocks you off balance. Mist splashes your lens just as the horizon swells into a dark wave twice as tall as the rest, charging fast.",
+            desc: "Algae coats the tetrapods and gales nearly knock you down. On the horizon, a dark wave twice as tall charges fast.",
             caption: "Tetrapod Crest · Abnormal black swell rising offshore",
             choices: [
-              "The sea spray makes your phone screen too wet and slippery to hold—pocket it and retreat behind the inner concrete wall",
-              "Hold the camera high with your back to the sea for two more seconds to catch the splash behind you"
+              "Pocket the wet phone and retreat",
+              "Turn your back and hold camera high"
             ]
           }
         },
@@ -1170,20 +1170,20 @@
         nodes: {
           step1: {
             title: "暴風雨の防波堤",
-            desc: "「台風最前線」の迫力あるショート動画を撮るため、友人とバイクで40分かけて海辺の堤防へ乗り付けた。海上保安庁の広報が立ち入り禁止を叫んでいるが、友人は「せっかくカッパ着て来たんだし2秒だけ波しぶき撮ろうぜ」とスマホを構える。",
+            desc: "台風動画のため海岸堤防へ。海保が立ち入り禁止を叫ぶ中、友人は2秒だけ撮ろうと誘う。",
             caption: "海岸防波堤・波しぶきが堤防を越えて飛ぶ",
             choices: [
-              "堤防内側のコンクリート壁の後ろに隠れ、自撮り棒だけ伸ばして撮る。「視聴者には波しか映らない」",
-              "波打ち際までまだ距離がある。1段目の消波ブロックで5秒だけ撮ってすぐ戻ろう"
+              "壁の後ろから自撮り棒だけ伸ばす",
+              "1段目の消波ブロックで5秒だけ撮る"
             ]
           },
           step2: {
             title: "黒い水の壁が立つ直前",
-            desc: "消波ブロックの表面は濡れた海藻で滑りやすく、強風で立っているのもやっとだ。波霧がレンズを濡らした直後、水平線に普段の倍はありそうな黒い高波が盛り上がり、猛スピードで迫ってくる。",
+            desc: "海藻で滑る消波ブロックの上で強風に煽られる。水平線に普段の倍の黒い高波が迫ってくる。",
             caption: "消波ブロック頂上・沖合の海面が異様に盛り上がる",
             choices: [
-              "潮風でスマホ画面が濡れて滑りやすくなったので、諦めて内側のコンクリート壁の裏へ戻る",
-              "海を背にカメラを高く掲げてあと2秒粘り、大波が砕ける瞬間とのツーショットを狙う"
+              "スマホが濡れたので壁の裏へ戻る",
+              "海を背にカメラを高く掲げて粘る"
             ]
           }
         },
@@ -1232,20 +1232,20 @@
         nodes: {
           step1: {
             title: "Edge of the Blue Ice Valley",
-            desc: "Sunlight turns the opposite ice wall a dreamy sapphire blue. Your entire photography tour raves about the angle, though a crevasse half-hidden by fresh snow separates you from it. The guide is sorting ropes behind you, shouting at everyone not to cross the marker flags.",
+            desc: "Sunlight turns the opposite ice wall sapphire blue across a snow-veiled crevasse. Behind you, the guide shouts not to cross the flags.",
             caption: "Alpine Icefield · Sapphire ice wall glinting across the gap",
             choices: [
-              "Stay put and zoom in with your telephoto lens: \"A little saturation slider makes it just as blue.\"",
-              "While the guide is busy, step up to the crevasse rim to test how firm the snow is"
+              "Stay put and zoom with telephoto lens",
+              "Test the snow at the crevasse rim"
             ]
           },
           step2: {
             title: "Atop the Suspended Snow Bridge",
-            desc: "You test one cautious step outward. A small clump of snow around your crampon drops silently into nothingness—and takes far too long to make no sound at all. Solid ice on the far side is just one big stride away.",
+            desc: "One test step breaks snow loose around your crampon, falling silently into nothingness. Solid ice on the far side is one stride away.",
             caption: "Snow Bridge Rim · Fresh snow settling softly underfoot",
             choices: [
-              "Drop backward onto solid ice the instant the snow sinks: \"Just testing load capacity for everyone!\"",
-              "Take one big stride across the snow bridge to the far bank, snap two shots, and hop back"
+              "Drop backward onto solid ice immediately",
+              "Stride across the snow bridge for photos"
             ]
           }
         },
@@ -1292,20 +1292,20 @@
         nodes: {
           step1: {
             title: "青い氷壁の谷縁",
-            desc: "向かいの氷壁が陽光を浴びて幻想的なコバルトブルーに透けている。写真ツアーの全員が絶好の構図だと絶賛するが、あいだには新雪で半ば隠れたクレバスがある。ガイドは後方でロープを整理しながら「目印の旗を越えるな」と叫んでいる。",
+            desc: "対岸の青い氷壁との間には新雪に隠れたクレバスがある。ガイドは旗を越えるなと叫んでいる。",
             caption: "高山氷原・対岸の青い氷壁が陽を反射する",
             choices: [
-              "その場から望遠レンズで引き寄せて撮る。「現像ソフトで彩度を上げれば同じくらい青くなる」",
-              "ガイドがこちらに来る前に、クレバスの縁まで歩いて雪の硬さを確かめる"
+              "その場から望遠レンズで狙う",
+              "クレバスの縁で雪の硬さを確かめる"
             ]
           },
           step2: {
             title: "宙吊りの雪橋の上",
-            desc: "試しに一歩外へ踏み出した瞬間、アイゼンの周りの白雪が音もなくひと塊崩れ落ち、どれだけ待っても着地音が聞こえない。対岸の平らな氷面まではあと大股一歩だ。",
+            desc: "一歩踏み出すとアイゼン周りの雪が音もなく落ち、着地音がしない。対岸まではあと大股一歩だ。",
             caption: "雪橋の縁・足元の新雪がわずかに沈む",
             choices: [
-              "雪が沈んだ瞬間に後ろの硬い氷へ倒れ込む。「今の、雪橋の耐荷重テストだから」",
-              "大股で雪橋を跨いで対岸へ渡り、2枚だけサッと撮って戻る"
+              "雪が沈んだ瞬間に後ろの氷へ倒れる",
+              "大股で雪橋を跨ぎ対岸へ渡る"
             ]
           }
         },
@@ -1354,20 +1354,20 @@
         nodes: {
           step1: {
             title: "Car-Lined Prairie Shoulder",
-            desc: "A massive American bison is grazing right beside the road. Several tourists ahead have already hopped out with selfie sticks, creeping closer, and your friends in the car urge you to grab a 'zero-distance' shot with the giant.",
+            desc: "A massive bison grazes beside the road. Tourists creep closer with selfie sticks while your friends in the car urge you out.",
             caption: "Park Prairie · Other tourists stepping out to film",
             choices: [
-              "Roll the driver's window halfway down and prop your phone up: \"Steel doors for backup—best angle right here.\"",
-              "Step out onto the grass and edge closer, keeping a polite ten meters away for a clearer shot"
+              "Roll window halfway down and shoot inside",
+              "Step out to ten meters for clarity"
             ]
           },
           step2: {
             title: "The Moment Grazing Stops",
-            desc: "You are now under ten meters from the bison. The nine-hundred-kilogram beast suddenly stops chewing, turns its massive head straight at you, and stamps a front hoof twice into the dirt. Another tourist yells, \"Quick, turn around and give a thumbs-up!\"",
+            desc: "Under ten meters away, the 900kg bison stops chewing, glares straight at you, and stamps a front hoof. Tourists yell to pose.",
             caption: "Ten meters out · The bison lifts its head and stamps",
             choices: [
-              "See the hoof stamp and initiate an immediate tactical sprint back to the car: \"That was its polite goodbye!\"",
-              "Before it wanders off, quickly turn your back to the bison, crouch, and flash a thumbs-up selfie"
+              "Sprint back to the car and lock",
+              "Turn your back and flash a thumbs-up"
             ]
           }
         },
@@ -1414,20 +1414,20 @@
         nodes: {
           step1: {
             title: "車が並ぶ草原の路肩",
-            desc: "巨大なアメリカバイソンが道端の草を食んでいる。前方ではすでに何人もの観光客が車を降り、自撮り棒を掲げてじりじり近づいている。車内の友人も「巨獣とゼロ距離の写真を撮ってこい」と急かす。",
+            desc: "巨大なバイソンが道端で草を食み、観光客が自撮り棒で近づいている。友人も降りろと急かす。",
             caption: "公園の草原・他の観光客も降りて撮影中",
             choices: [
-              "運転席の窓を半分だけ開けてスマホを構える。「鉄板とドアが護衛してくれる、この角度が一番安定だ」",
-              "車を降りて草原へ近づき、10メートルほど距離を保って綺麗に撮る"
+              "窓を半分開けて車内から撮る",
+              "車を降りて10mほどまで近づく"
             ]
           },
           step2: {
             title: "咀嚼が止まった瞬間",
-            desc: "バイソンまで10メートルを切った。体重900キロの巨獣が突然草を食べるのをやめ、ゆっくり首を回してあなたを睨みつけ、前蹄で泥を二度強く踏み鳴らした。隣の観光客が「早く背中向けてサムズアップしろ！」と叫ぶ。",
+            desc: "10mを切ると体重900kgの巨獣がこちらを睨み前蹄を鳴らした。周囲はポーズを取れと叫ぶ。",
             caption: "草原10メートル地点・バイソンが顔を上げて蹄を鳴らす",
             choices: [
-              "蹄を鳴らしたのを見た瞬間、戦術的撤退を発動して車へ駆け戻りロック。「今のはお見送りの挨拶だ」",
-              "去ってしまう前に、素早くバイソンに背を向けてしゃがみ込み、サムズアップ自撮りを決める"
+              "蹄を見てすぐ車へ駆け戻りロック",
+              "素早く背を向けてサムズアップ自撮り"
             ]
           }
         },
@@ -1476,20 +1476,20 @@
         nodes: {
           step1: {
             title: "Thin-Iced Riverbank",
-            desc: "Flushed from a winter dinner party, everyone bets twenty thousand on whoever dares strip down and swim across this thirty-meter-wide icy river. You are already down to your underwear on the bank as freezing wind slices your skin like razors.",
+            desc: "Flushed from winter drinks, everyone bets twenty thousand on swimming the 30m icy river. Down to your underwear, freezing wind slices your skin.",
             caption: "Winter Riverbank · Ice floes clinking in the dark",
             choices: [
-              "Dip just one big toe in for a second and pull back: \"Lab tests confirm severe shrinkage—drinks are on me!\"",
-              "While alcohol's surface warmth still lingers, wade into the shallows to acclimate"
+              "Dip one toe and immediately bail out",
+              "Wade into shallows while feeling warm"
             ]
           },
           step2: {
             title: "Cold Shock Clamping the Chest",
-            desc: "The moment icy water hits your thighs, your heart clamps tight and your lungs feel locked in an iron vise, starving for air. A dozen glowing phones on the bank urge you to dive in and swim across.",
+            desc: "Icy water hits your thighs; your heart clamps and lungs lock up. A dozen glowing phones on the bank urge you across.",
             caption: "Knee-deep in ice water · Chest seizing up",
             choices: [
-              "Spin around the second it hits your knees yelling \"Piranhas down there!\" and scramble back onto the ice",
-              "Take a deep breath, plunge into the black river, and thrash toward the far bank thirty meters away"
+              "Yell \"piranhas!\" and scramble back ashore",
+              "Plunge in and thrash toward far bank"
             ]
           }
         },
@@ -1536,20 +1536,20 @@
         nodes: {
           step1: {
             title: "薄氷の張る川岸",
-            desc: "冬の飲み会で顔が火照るほど飲んだ勢いで、誰かが「パンツ一丁でこの幅30メートルの凍った川を泳ぎ切ったらテーブルの2万円総取り」と賭けを始めた。下着姿で岸に立つと、寒風が刃物のように肌を裂く。",
+            desc: "冬の飲み会の勢いで、幅30mの凍った川を泳げば2万円の賭けに。下着姿で岸に立つと風が刺す。",
             caption: "冬夜の川岸・流氷がぶつかり合う音",
             choices: [
-              "足の親指だけ1秒浸けてすぐ引っ込める。「実測の結果、著しい縮みを確認！今夜は俺のおごりだ！」",
-              "酒による表面の暖かさが残っているうちに、浅瀬に入って体を慣らす"
+              "親指だけ浸けてすぐ引き返す",
+              "酒の暖かさで浅瀬へ入ってみる"
             ]
           },
           step2: {
             title: "胸を締め付けるコールドショック",
-            desc: "氷水が太ももまで浸かった瞬間、心臓がぎゅっと縮み、肺を鉄の輪で締め付けられたように息ができなくなる。岸では十数個のスマホが光り、早く向こう岸へ泳げと急かしている。",
+            desc: "氷水が太ももに達した瞬間、心臓が縮み肺が締め付けられる。岸では十数台のスマホが急かす。",
             caption: "膝まで氷水・胸が苦しく呼吸が詰まる",
             choices: [
-              "膝まで浸かった瞬間に振り返り「底にピラニアがいる！」と叫んで氷の岸へ這い上がる",
-              "大きく息を吸って氷の川へ飛び込み、30メートル先の対岸へ必死に掻く"
+              "ピラニアが出たと叫び岸へ這い上がる",
+              "息を吸い氷の川へ飛び込み泳ぐ"
             ]
           }
         },
@@ -1598,20 +1598,20 @@
         nodes: {
           step1: {
             title: "Smoke-Choked Cove Surface",
-            desc: "A massive wildfire rages through the distant hills, shrouding the entire lake in gray-yellow smoke. You are gearing up for a scuba practice dive when a rhythmic, low-frequency thump of helicopter rotors vibrates across the water.",
+            desc: "A massive wildfire shrouds the lake in yellow smoke. As you gear up for a scuba dive, helicopter rotors thump overhead.",
             caption: "Wildfire Lake · Low rotor throb vibrating underwater",
             choices: [
-              "Swim back to shore rocks",
-              "Dive 5 meters underwater"
+              "Swim back to the shore rocks",
+              "Dive five meters to the bottom"
             ]
           },
           step2: {
             title: "Giant Shadow Overhead",
-            desc: "The surface above suddenly goes dark. A truck-sized orange firefighting bucket plunges through the splash, creating a violent vortex that sucks surrounding water and small fish straight toward its maw.",
+            desc: "The surface darkens as a truck-sized firefighting bucket plunges down, creating a violent vortex sucking water straight into its maw.",
             caption: "Five meters down · Sudden shadow and fierce suction overhead",
             choices: [
-              "Ditch your weight belt a split-second before impact and dive deep: \"Keep the fins for firefighting!\"",
-              "Freeze up, clutch your tank, and get swept whole inside the water bucket"
+              "Ditch your weight belt and dive deep",
+              "Freeze up, clutch tank, get swept in"
             ]
           }
         },
@@ -1658,20 +1658,20 @@
         nodes: {
           step1: {
             title: "黒煙に覆われた湖面の入り江",
-            desc: "遠くの山林で大規模な山火事が発生し、湖面全体が灰黄色の煙に包まれている。スキューバダイビングの練習を始めようとしたところ、水面上からヘリコプターの重低音ローター振動が断続的に響いてきた。",
+            desc: "山火事の煙が湖面を覆う中、スキューバの練習を始めようとするとヘリのローター音が響いてきた。",
             caption: "山火事の湖面・水中まで低いプロペラ振動が伝わる",
             choices: [
               "急いで岸の岩場へ泳ぎ戻る",
-              "水深5メートルの底へ潜る"
+              "水深5mの底へ潜り込む"
             ]
           },
           step2: {
             title: "頭上から迫る巨大な黒い影",
-            desc: "頭上の水面がいきなり暗くなった。トラックほどもあるオレンジ色の消火用バケットが水しぶきを上げて湖に沈み込み、強烈な渦が周囲の水と小魚を吸い込んでいく。",
+            desc: "頭上が暗くなりトラック大の消火バケットが沈下、強烈な渦が周囲の水を吸い込んでいく。",
             caption: "水深5メートル・頭上が急に暗くなり強烈な吸引力が発生",
             choices: [
-              "バケットが迫る1秒前に思い切ってウエイトを捨て、深場へ潜る。「フィンは消火に寄付してやる！」",
-              "咄嗟に反応できずタンクを握りしめ、水流ごと取水バケットへ吸い込まれる"
+              "ウエイトを捨てて深場へ潜る",
+              "タンクを握りしめ渦に飲まれる"
             ]
           }
         },

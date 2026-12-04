@@ -346,7 +346,7 @@
         nodes: {
           gs_1: {
             title: "The Nozzle Seems Stuck",
-            desc: "At 2 a.m. in a dimly lit self-serve gas station, you insert the nozzle into your tank. You squeeze for a while, hear no shut-off click, and can't see how full it is.",
+            desc: "At 2 a.m. in a dim self-serve station, the nozzle won't click off and you can't see into the tank.",
             choices: [
               "Peek with pocket lighter",
               "Shake the stuck nozzle",
@@ -355,11 +355,11 @@
           },
           gs_2: {
             title: "Brief Wait Before Checkout",
-            desc: "Fueling is done, and the register is syncing. The clerk asks you to wait outside for a few minutes. Thirsty, you spot an old soda vending machine nearby.",
+            desc: "Fueling's done, but the register is syncing outside. Thirsty, you spot an old soda vending machine.",
             choices: [
-              "Pull out a cigarette and light up to pass the time",
-              "Grab both sides of the vending machine and rock it forward for a free drink",
-              "Rinse your pants in the restroom sink and drink from the free water fountain"
+              "Light a cigarette while you wait",
+              "Rock the vending machine for your soda",
+              "Rinse up and use the water fountain"
             ]
           }
         },
@@ -411,7 +411,7 @@
         nodes: {
           gs_1: {
             title: "給油ノズルが引っかかった",
-            desc: "午前2時の暗いセルフ給油所。ノズルを差し込んで握っても止まる音がせず、どれだけ入ったか全く見えない。",
+            desc: "午前2時の暗いセルフ給油所。ノズルが止まらず、給油口の中がまったく見えない。",
             choices: [
               "ライターの火で中を覗く",
               "ノズルを強く振って直す",
@@ -420,11 +420,11 @@
           },
           gs_2: {
             title: "精算待ちのちょっとした空き時間",
-            desc: "給油は終わり、レジの通信待ちで外に立っている。喉が渇いたところに古い飲料自販機が目に入った。",
+            desc: "給油後、レジの通信待ちで外に立つ。喉が渇いたところに古い飲料自販機が目に入った。",
             choices: [
-              "待ち時間にタバコを取り出して一服する",
-              "自販機の両側を掴み、前に傾けて飲み物を揺すり落とす",
-              "トイレの洗面台でズボンを流し、無料の水飲み場へ行く"
+              "待ち時間にタバコを一服する",
+              "自販機を揺すって飲み物を落とす",
+              "洗面台で洗い無料の水を飲む"
             ]
           }
         },
@@ -478,18 +478,18 @@
         nodes: {
           gw_1: {
             title: "Before the 24th-Floor Window",
-            desc: "Standing in a 24th-floor conference room, 8 law students watch as you praise the building's shatterproof glass overlooking the downtown skyline.",
+            desc: "In a 24th-floor conference room, 8 law interns watch you praise the shatterproof glass.",
             choices: [
-              "Grab a stapler from the table and rap the glass twice to show its hardness",
-              "Step back three paces, sprint, and shoulder-charge the window"
+              "Tap the glass with a stapler",
+              "Sprint and shoulder-charge the window"
             ]
           },
           gw_2: {
             title: "The Glass Holds",
-            desc: "THUD! The pane doesn't budge and bounces you back onto the carpet. Front-row students gasp—but 3 in the back were looking down at their notes and missed it.",
+            desc: "THUD! The pane bounces you back intact, but 3 interns in the back were looking at notes and missed it.",
             choices: [
-              "Invite the sturdiest-looking student to push the glass gently themselves",
-              "Step back and charge it a second time so the back row sees too"
+              "Let the biggest intern push the glass",
+              "Charge it again for the back row"
             ]
           }
         },
@@ -527,18 +527,18 @@
         nodes: {
           gw_1: {
             title: "24階会議室の全面窓",
-            desc: "24階の展望会議室で、8人の法学生にビルの安全性を熱弁している。目の前には市街地を一望する全面ガラス窓。",
+            desc: "24階の展望会議室で、8人の法学生にビルの安全性を熱弁中。目の前には全面ガラス窓。",
             choices: [
-              "机のホッチキスで窓を軽く2回叩き、硬さだけを伝える",
-              "3歩下がって助走をつけ、肩からガラスに体当たりする"
+              "ホッチキスで窓を軽く叩く",
+              "助走をつけて肩から体当たり"
             ]
           },
           gw_2: {
             title: "無傷で跳ね返ったガラス",
-            desc: "ドン！と鈍い音がして、ガラスはびくともせずあなたをカーペットへ跳ね返した。前列は驚いたが、後列の3人はメモを見ていて見逃したようだ。",
+            desc: "ドン！ガラスはびくともせず跳ね返された。だが後列の3人はメモを見ていて見逃したようだ。",
             choices: [
-              "一番体格の良い学生に自分で軽く押してみるよう勧める",
-              "後列の3人にも見せるため、もう一度助走して体当たりする"
+              "体格の良い学生に押させる",
+              "後列のためにもう一度体当たり"
             ]
           }
         },
@@ -578,26 +578,26 @@
         nodes: {
           lc_1: {
             title: "Garage Launch Prep",
-            desc: "You set up an aluminum lawn chair in the backyard with sandwiches, soda, and a pellet gun. Now decide how many helium weather balloons to tie on.",
+            desc: "Lawn chair, soda, and pellet gun are set in the backyard. Now decide how many helium weather balloons to tie on.",
             choices: [
-              "Cut the budget to 10 balloons and spend the rest on two cases of beer",
-              "Buy all 45 surplus weather balloons and tie every single one on",
-              "Strap that sketchy 'military JATO rocket' from the garage onto your car roof instead"
+              "Tie 10 balloons and buy beer instead",
+              "Tie all 45 surplus weather balloons on",
+              "Strap that garage JATO rocket onto your car"
             ]
           },
           lc_2: {
             title: "The Anchor Rope Snaps",
-            desc: "SNAP! The final tether tied to the Jeep bumper breaks! You and the lawn chair shoot straight up into commercial airline corridors within minutes.",
+            desc: "SNAP! The Jeep tether breaks, rocketing your lawn chair 4,900 meters straight into commercial airline corridors.",
             choices: [
-              "Grit your teeth and shoot a few overhead balloons with the pellet gun",
-              "Refuse to waste expensive balloons and wait for helium to leak naturally"
+              "Shoot overhead balloons with the pellet gun",
+              "Save the balloons and wait for leaks"
             ]
           },
           lc_3: {
             title: "Stall & Power Lines",
-            desc: "After popping several balloons you descend steadily, but your freezing hands drop the pellet gun. Power lines loom below.",
+            desc: "Popping balloons slows your climb, but your freezing hands drop the pellet gun above neighborhood power lines.",
             choices: [
-              "Grip the armrests, curl up tight, and brace as the balloons snag the wires"
+              "Grip the armrests and brace for impact"
             ]
           }
         },
@@ -642,26 +642,26 @@
         nodes: {
           lc_1: {
             title: "ガレージでの離陸準備",
-            desc: "裏庭にアルミ製チェアを置き、サンドイッチと空気銃を用意した。ヘリウム気象気球を何個繋ぐか決めよう。",
+            desc: "裏庭にアルミチェアと空気銃を用意した。あとはヘリウム気象気球を何個繋ぐかだ。",
             choices: [
-              "予算を削って10個だけ買い、残りでビールを2ケース買う",
-              "45個の軍用気象気球をまとめて買い、全部椅子に結びつける",
-              "倉庫の『軍用ロケットブースター』を車の屋根に縛り付ける"
+              "10個だけ繋ぎ残りでビール購入",
+              "気象気球45個を全部結びつける",
+              "倉庫の軍用ロケットを車に積む"
             ]
           },
           lc_2: {
             title: "固定ロープが突然切れた",
-            desc: "バンパーに結んだ最後の命綱がプツンと切れた！椅子ごと猛スピードで旅客機航路へ急上昇していく。",
+            desc: "ジープに結んだ命綱がプツンと切れた！椅子ごと高度4,900mの旅客機航路へ急上昇する。",
             choices: [
-              "腹を括って空気銃で頭上の気球を何個か撃ち抜く",
-              "もったいないので撃たず、自然にガスが抜けるのを待つ"
+              "空気銃で頭上の気球を撃ち抜く",
+              "もったいないので自然漏れを待つ"
             ]
           },
           lc_3: {
             title: "降下と高圧電線エリア",
-            desc: "数個撃ち抜いて降下を始めたが、かじかんだ手から空気銃が滑り落ちた。眼下には住宅地と電線が迫る。",
+            desc: "数個撃って降下を始めたが、かじかんだ手から銃が落ちた。眼下には高圧電線が迫る。",
             choices: [
-              "肘掛けを握りしめて丸くなり、気球が電線に絡む衝撃に備える"
+              "肘掛けを握り丸くなって備える"
             ]
           }
         },
@@ -708,18 +708,18 @@
         nodes: {
           lb_1: {
             title: "Polaroid Test Before Leaving",
-            desc: "You smear lemon juice all over your face and snap a Polaroid to test your invisibility—and the photo comes out completely blank, no face in sight!",
+            desc: "You smear lemon juice on your face and snap a Polaroid test—the photo develops completely blank, no face in sight!",
             choices: [
-              "Convinced it's magic, skip further tests and head straight to the bank",
-              "Your face feels sticky—wash up and retake a mirror test to be sure"
+              "It worked! Head straight to the bank",
+              "Wash the sticky juice and retest"
             ]
           },
           lb_2: {
             title: "Under Four Lobby Cameras",
-            desc: "Inside the bright bank lobby, the AC dries the juice and stings your eyes. Four ceiling cameras point straight down at the counter.",
+            desc: "Inside the bright bank, AC dries the juice and stings your eyes. Four ceiling cameras aim right at you.",
             choices: [
-              "Look up, flash a confident smile at every camera, and hand over the note",
-              "Worry the drying juice is wearing off and squeeze more lemon at the door"
+              "Smile at every camera and pass the note",
+              "Squeeze fresh lemon juice at the door"
             ]
           }
         },
@@ -757,18 +757,18 @@
         nodes: {
           lb_1: {
             title: "出発前のポラロイド実験",
-            desc: "顔中にレモン果汁を塗りたくってポラロイドで撮ってみると、なんと写真には何も映らず真っ白だった！",
+            desc: "顔中にレモン汁を塗りポラロイドで撮影すると、なんと写真は真っ白で顔が映っていない！",
             choices: [
-              "完璧だと確信し、再テストせず市内の銀行へ向かう",
-              "ベタベタして気持ち悪いので一度顔を洗い、鏡の前で撮り直す"
+              "透明化を確信し銀行へ向かう",
+              "顔を洗って鏡の前で撮り直す"
             ]
           },
           lb_2: {
             title: "ロビーの監視カメラ4台の下",
-            desc: "明るい銀行ロビー。冷房で顔の果汁が乾き、目がチクチク痛み出した。頭上では4台の防犯カメラがこちらを向いている。",
+            desc: "明るい銀行ロビー。冷房で果汁が乾き目が痛む中、頭上では4台のカメラがこちらを向く。",
             choices: [
-              "カメラを見上げて自信満々に微笑んでから、窓口にメモを差し出す",
-              "乾いて効果が薄れそうなので、入口でさらにレモン汁を塗り足す"
+              "カメラに微笑みメモを差し出す",
+              "乾く前に入口でレモン汁を足す"
             ]
           }
         },
@@ -808,18 +808,18 @@
         nodes: {
           dc_1: {
             title: "Towering Target in the Sand",
-            desc: "Shotgun in hand under the Arizona sun, you stand 1.5 meters from an 8-meter Saguaro cactus with a trunk thick as a utility pole.",
+            desc: "Shotgun in hand under the Arizona sun, you stand 1.5 meters from an 8-meter Saguaro thick as a pole.",
             choices: [
-              "Step back 30 meters and warm up on a rusted roadside sign instead",
-              "Blast the cactus trunk from 1.5 meters away to test the shotgun"
+              "Back up 30 meters and shoot a sign",
+              "Blast the cactus trunk from 1.5 meters"
             ]
           },
           dc_2: {
             title: "A 30-cm Gash in the Trunk",
-            desc: "Your first blast carves a deep gash in the trunk. The 8-meter giant groans low, yet still stands upright.",
+            desc: "Your first blast carves a 30-cm gash. The 8-meter giant groans low, yet still stands upright.",
             choices: [
-              "Decide it's a waste of shells and shoot at empty sand nearby",
-              "Stay at 1.5 meters and fire a second shell to finish toppling it"
+              "Save shells and shoot empty sand",
+              "Stay at 1.5 meters and fire again"
             ]
           }
         },
@@ -857,18 +857,18 @@
         nodes: {
           dc_1: {
             title: "砂漠の巨大な標的",
-            desc: "快晴のアリゾナ砂漠。散弾銃を手にしたあなたの1.5m先には、電柱ほど太い高さ8mの巨大サボテンがそびえている。",
+            desc: "快晴の砂漠で散弾銃を構える。1.5m先には電柱ほど太い高さ8mの巨大サボテン。",
             choices: [
-              "30m離れて遠くの錆びた道路標識で肩慣らしする",
-              "散弾銃の威力を試すため1.5mの距離から幹を撃つ"
+              "30m離れて錆びた標識を撃つ",
+              "1.5mの至近距離から幹を撃つ"
             ]
           },
           dc_2: {
             title: "幹にできた30cmの亀裂",
-            desc: "一発目で幹の根元が裂け、高さ8mの巨体が低い唸りを上げたが、まだ倒れずに立っている。",
+            desc: "一発目で根元に30cmの亀裂が入り、高さ8mの巨体が低く唸ったが、まだ倒れない。",
             choices: [
-              "弾の無駄だと思い、近くの空き地へ向けて撃つ",
-              "1.5mの位置に留まり、倒れるかどうか2発目を撃ち込む"
+              "弾が惜しいので空き地を撃つ",
+              "1.5mのまま2発目を撃ち込む"
             ]
           }
         },
@@ -908,7 +908,7 @@
         nodes: {
           cb_1: {
             title: "Raising the Car",
-            desc: "Your 1,450 kg sedan sits in the driveway needing 35 cm of clearance to fix the exhaust. Four free concrete cinder blocks sit by the wall.",
+            desc: "Your 1,450 kg sedan needs 35 cm of clearance in the driveway. Four free concrete cinder blocks sit nearby.",
             choices: [
               "Tie the pipe with wire for now",
               "Buy steel jack stands first",
@@ -917,10 +917,10 @@
           },
           cb_2: {
             title: "Rusted Exhaust Bolt",
-            desc: "Lying flat under the car, you wrestle a rusted bolt with a wrench. Suddenly one cinder block lets out a faint, sharp 'crunch.'",
+            desc: "Lying under the car, you torque a rusted bolt—and a cinder block suddenly lets out a faint 'crunch.'",
             choices: [
-              "Hear the crack and scramble out from under the chassis like lightning",
-              "Only one bolt left—grip the wrench and yank with everything you've got"
+              "Hear the crunch and roll clear fast",
+              "One bolt left—yank the wrench hard"
             ]
           }
         },
@@ -965,7 +965,7 @@
         nodes: {
           cb_1: {
             title: "車体を持ち上げる方法",
-            desc: "1,450kgのセダンのマフラーを直すため35cm持ち上げたい。壁際にタダのコンクリートブロックが4個ある。",
+            desc: "1,450kgの車を35cm上げたい。壁際にタダのブロックが4個ある。",
             choices: [
               "針金で仮止めして後回し",
               "鋼製ジャッキスタンドを買う",
@@ -974,10 +974,10 @@
           },
           cb_2: {
             title: "車の下の錆びたボルト",
-            desc: "車の下に潜り込み、固着したボルトにレンチをかけて力を入れた瞬間、ブロックから微かな「ミシッ」という音がした。",
+            desc: "車の下で固いボルトに力を入れた瞬間、ブロックから微かな「ミシッ」という音がした。",
             choices: [
-              "異音を聞いた瞬間に全力で車の下から滑り出る",
-              "あと1本だけだ、両手でレンチを握りしめて全力で引っ張る"
+              "異音を聞き即座に車下から脱出",
+              "あと1本、レンチを全力で引く"
             ]
           }
         },
@@ -1024,18 +1024,18 @@
         nodes: {
           pd_1: {
             title: "Outside the Post Office",
-            desc: "Holding your homemade explosive parcel, you see 6 people in line at the counter. Your pocket has old stamps—about $0.50 short.",
+            desc: "Holding your homemade parcel bomb, you see 6 people in line. Your old stamps are about $0.50 short.",
             choices: [
-              "Open the parcel and remove the heaviest battery to cut weight for the stamps",
-              "Skip the line, slap on the old stamps, and drop it in the mailbox"
+              "Pull a heavy battery to cut weight",
+              "Slap on old stamps and drop it"
             ]
           },
           pd_2: {
             title: "Returned Four Days Later",
-            desc: "Four days later, groggy from sleep, you open your mailbox and find a brown parcel stamped in red: 'RETURN TO SENDER - POSTAGE DUE.'",
+            desc: "Four days later, groggy from sleep, you find a parcel in your mailbox stamped red: 'POSTAGE DUE.'",
             choices: [
-              "Toss it into the shoe cabinet to deal with tonight",
-              "Tear open the returned parcel right there without thinking"
+              "Toss it in the cabinet until tonight",
+              "Tear open the returned parcel right away"
             ]
           }
         },
@@ -1073,18 +1073,18 @@
         nodes: {
           pd_1: {
             title: "郵便局のポスト前",
-            desc: "手製の特殊小包を送ろうとしたが窓口に6人並んでいる。手持ちの古い切手では約0.5ドル足りない。",
+            desc: "手製の特殊小包を出そうとしたが窓口は6人待ち。古い切手では約0.5ドル足りない。",
             choices: [
-              "一番重い電池を1本抜いて軽量化し、手持ち切手で足りるようにする",
-              "並ぶのが面倒なので古い切手を貼ってそのままポストへ投函する"
+              "重い電池を1本抜いて軽量化",
+              "古い切手を貼りそのまま投函"
             ]
           },
           pd_2: {
             title: "4日後に戻ってきた小包",
-            desc: "4日後の寝起き、ぼんやりとポストを開けると赤い『料金不足・返送』の印が押された茶封筒の小包が入っていた。",
+            desc: "4日後の寝起き、郵便受けに赤い『料金不足・返送』の印が押された小包が届いていた。",
             choices: [
-              "今は面倒なので下駄箱の隅に置いて夜確認することにする",
-              "よく見もせず、返送された小包をその場でビリッと破り開ける"
+              "下駄箱に置いて夜に確認する",
+              "寝ぼけたままその場で破り開ける"
             ]
           }
         },
@@ -1124,18 +1124,18 @@
         nodes: {
           fl_1: {
             title: "Minus 8°C Frozen Lake",
-            desc: "You park your brand-new pickup truck on 25 cm of lake ice with your fetch-loving Golden Retriever. Hand-augering a fishing hole looks exhausting.",
+            desc: "Your new truck sits on 25 cm of ice beside your fetch-obsessed Golden Retriever. Hand-augering looks exhausting.",
             choices: [
-              "Wait in your folding chair soaking up the sun until another angler leaves his hole",
-              "Skip drilling—light a stick of dynamite and heave it across the ice"
+              "Wait in your chair for another angler's hole",
+              "Light dynamite and heave it across the ice"
             ]
           },
           fl_2: {
             title: "Good Boy Sprints Right Back",
-            desc: "Before you blink, your excited Golden Retriever dashes out, snatches the hissing dynamite stick in his jaws, and sprints straight back toward you!",
+            desc: "Before you blink, your excited Golden snatches the hissing dynamite in his jaws and sprints straight back!",
             choices: [
-              "Think fast and hurl a big stick at your feet far away to distract him",
-              "Panic and yell 'DROP IT!' while waving him away"
+              "Hurl another big stick far away",
+              "Yell 'DROP IT!' and wave him off"
             ]
           }
         },
@@ -1173,18 +1173,18 @@
         nodes: {
           fl_1: {
             title: "氷点下8度の氷上",
-            desc: "厚さ25cmの氷上に新車のトラックを停めた。隣には「取ってこい」が大好きなゴールデンレトリバー。手動ドリルで穴を開けるのは重労働だ。",
+            desc: "25cmの氷上に新車を停め、取ってこい好きの愛犬と釣り。手動ドリルは重労働だ。",
             choices: [
-              "面倒なので椅子を出して日向ぼっこし、隣の釣り人の穴を借りるのを待つ",
-              "手掘りは遅すぎるのでダイナマイトに火を点けて遠くの氷へ投げる"
+              "日向ぼっこして隣の穴を待つ",
+              "ダイナマイトに点火し遠くへ投げる"
             ]
           },
           fl_2: {
             title: "忠犬が全力で走ってくる！",
-            desc: "投げた瞬間、愛犬が喜んで飛び出し、火花を吹くダイナマイトを咥えてあなたの方へ全速力で戻ってきた！",
+            desc: "投げた瞬間、愛犬が飛び出し、火花を吹くダイナマイトを咥えて全力で戻ってきた！",
             choices: [
-              "とっさに足元の大きな木の枝を遠くへ投げて気を逸らす",
-              "パニックになって「離せ！」と怒鳴りながら手で追い払う"
+              "足元の別の太い枝を遠くへ投げる",
+              "パニックで「離せ！」と怒鳴る"
             ]
           }
         },

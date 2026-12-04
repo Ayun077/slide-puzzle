@@ -722,7 +722,7 @@ const MAJOR_EXT_CASES = [
     nodes: {
       sr_1: {
         title: "雷雨夜的付費儀式",
-        desc: "三位付了訂金的客戶撐著傘站在斜坡下方盯著你看，這是本月唯一一筆大單。烏雲壓頂、空氣帶著濃重臭氧味，每隔 4 秒天邊就閃過一道亮光，你手裡正握著 1.8 公斤重的實心銅環與鐵杖。",
+        desc: "三位客戶在坡下撐傘盯著你看。頭頂每 4 秒一道閃電，你握著 1.8 公斤銅環。",
         sceneHint: { bg: "storm", caption: "雷雨山頂・三位付費委託人在坡下注視", crowd: 3, prop: "lightningRing" },
         facts: [
           { k: "委託人人數", v: "3 人（已付訂金 NT$12,000）" },
@@ -730,21 +730,21 @@ const MAJOR_EXT_CASES = [
           { k: "手持法器材質", v: "實心銅環與鐵製權杖（1.8 kg）" },
         ],
         choices: [
-          { text: "當場把儀式升級成「室內靜心冥想班」，帶大家回山腳民宿喝熱茶", meta: "改在屋頂底下通靈一樣收費", next: "E29", actionHint: { type: "safe", caption: "退還訂金並撤離高地" } },
-          { text: "客戶都冒雨爬上來了，舉起銅環迎向雷雨開壇", meta: "不能砸了招牌・硬著頭皮上場", next: "sr_2", tag: "高處舉金屬", actionHint: { type: "prepare", caption: "在眾人注視下高舉銅環" } },
+          { text: "改去民宿室內辦冥想喝熱茶", meta: "改在屋頂底下通靈一樣收費", next: "E29", actionHint: { type: "safe", caption: "退還訂金並撤離高地" } },
+          { text: "舉起銅環迎向雷雨開壇", meta: "不能砸了招牌・硬著頭皮上場", next: "sr_2", tag: "高處舉金屬", actionHint: { type: "prepare", caption: "在眾人注視下高舉銅環" } },
         ],
       },
       sr_2: {
         title: "電弧前兆",
-        desc: "剛舉起權杖沒幾秒，客戶在坡下發出驚呼——銅環尖端竟發出細微的「滋滋」藍光，你手臂汗毛直豎。只要再撐 15 秒唸完最後一段，尾款就能到手。",
+        desc: "銅環尖端突然「滋滋」冒出藍光，手臂汗毛直豎！再撐 15 秒唸完，尾款就到手了。",
         sceneHint: { bg: "storm", caption: "銅環尖端起電滋響・客戶驚呼連連", crowd: 3, prop: "lightningRing" },
         facts: [
           { k: "物理異常", v: "汗毛直豎＋金屬尖端發出滋滋聲" },
           { k: "剩餘尾款", v: "NT$18,000（差 15 秒唸完）" },
         ],
         choices: [
-          { text: "把銅環往草叢一扔大喊「法力已經引導到地下了！全員撤退！」", meta: "順手借勢收尾・先下山再說", next: "E31", actionHint: { type: "safe", caption: "甩掉法器狼狽逃下山" } },
-          { text: "大家正以為顯靈了！咬牙雙手舉高撐完最後 15 秒", meta: "尾款與聲望就差這幾秒", next: "E30", actionHint: { type: "spark", caption: "一道藍白電弧直劈頭頂" } },
+          { text: "扔掉銅環喊儀式完成快撤！", meta: "順手借勢收尾・先下山再說", next: "E31", actionHint: { type: "safe", caption: "甩掉法器狼狽逃下山" } },
+          { text: "咬牙雙手舉高撐完 15 秒", meta: "尾款與聲望就差這幾秒", next: "E30", actionHint: { type: "spark", caption: "一道藍白電弧直劈頭頂" } },
         ],
       },
     },
@@ -765,7 +765,7 @@ const MAJOR_EXT_CASES = [
     nodes: {
       gc_1: {
         title: "破紀錄的巨物上鉤",
-        desc: "你連續蹲守了四個週末，終於釣到這條超過 100 公斤的破紀錄歐鯰！這組借來的頂級碳纖捲線器價值近三萬，線軸已被扯到見底，雙手虎口滲血，岸上完全沒有其他人幫忙。",
+        desc: "釣到超過 100 公斤的破紀錄巨鯰！借來的捲線器快見底，虎口滲血，岸上沒人幫忙。",
         sceneHint: { bg: "river", caption: "濕滑泥岸・線軸見底且裝備借自好友", prop: "catfish" },
         facts: [
           { k: "巨魚估計重量", v: "超過 100 公斤（破本地紀錄）" },
@@ -773,21 +773,21 @@ const MAJOR_EXT_CASES = [
           { k: "腳下岸邊條件", v: "35 度濕滑泥地，僅你一人" },
         ],
         choices: [
-          { text: "大喊「這尾一定破紀錄，但為了讓大自然永續發展我先放生！」接著剪斷魚線", meta: "用環保大義掩飾差點被拖下水", next: "E32", actionHint: { type: "safe", caption: "咬牙割線保住性命" } },
-          { text: "線一斷就什麼都沒了，把線頭拉住改用全身體重硬扛", meta: "不想空手回家・死磕到底", next: "gc_2", tag: "執意拔河", actionHint: { type: "brace", caption: "抓緊粗線與巨魚僵持" } },
+          { text: "喊「為了生態永續」直接剪線", meta: "用環保大義掩飾差點被拖下水", next: "E32", actionHint: { type: "safe", caption: "咬牙割線保住性命" } },
+          { text: "抓緊主線用全身體重硬扛", meta: "不想空手回家・死磕到底", next: "gc_2", tag: "執意拔河", actionHint: { type: "brace", caption: "抓緊粗線與巨魚僵持" } },
         ],
       },
       gc_2: {
         title: "線圈勒手",
-        desc: "編織線把你的手掌勒出血痕，鞋底在泥地上往水邊滑動。要伸手去夠旁邊 2 公尺外的樹幹得先鬆開一隻手，魚隨時會掙脫；而腰帶扣就在眼前，只要繞兩圈就能騰出雙手控竿。",
+        desc: "釣線勒出血痕，鞋底在泥岸打滑！2 公尺外有樹幹，但腰帶扣就在眼前，繞兩圈就能騰手。",
         sceneHint: { bg: "river", caption: "鞋底打滑・距急流不到 1 公尺", prop: "catfish" },
         facts: [
           { k: "距離水邊", v: "不到 1 公尺" },
           { k: "鬆手風險", v: "伸手綁樹幹極可能讓魚脫鉤" },
         ],
         choices: [
-          { text: "趁魚往深處衝時把繩頭甩給旁邊大樹幹：「換這棵老樹跟牠拔河！」", meta: "讓大樹替我當免費捲線器", next: "E34", actionHint: { type: "safe", caption: "放棄控竿將拉力轉給樹幹" } },
-          { text: "把線在腰間多繞兩圈騰出雙手，雙腳死蹬泥地硬拉上岸", meta: "這樣重心最穩・就差最後一拉", next: "E33", actionHint: { type: "pull", caption: "腰間繞線直接被扯下急流" } },
+          { text: "把線甩去繞緊旁邊大樹幹", meta: "讓大樹替我當免費捲線器", next: "E34", actionHint: { type: "safe", caption: "放棄控竿將拉力轉給樹幹" } },
+          { text: "把線在腰間繞兩圈硬拉上岸", meta: "這樣重心最穩・就差最後一拉", next: "E33", actionHint: { type: "pull", caption: "腰間繞線直接被扯下急流" } },
         ],
       },
     },
@@ -808,7 +808,7 @@ const MAJOR_EXT_CASES = [
     nodes: {
       bp_1: {
         title: "後院聚會的激將法",
-        desc: "四位喝醉的死黨圍在後院起鬨：「花了五百美金買二手防彈衣，結果自己都不敢穿，是不是買到假貨啊？」你剛剛才在眾人面前誇口這件絕對防彈，面子已經架在火上。",
+        desc: "四位醉友在後院起鬨：「防彈衣自己不敢穿，假貨吧？」你剛誇完海口，面子掛不住。",
         sceneHint: { bg: "courtyard", caption: "後院聚會・四名醉友起鬨挑釁", crowd: 4, prop: "vest" },
         facts: [
           { k: "防彈衣狀態", v: "二手軟式背心（US$500）" },
@@ -816,21 +816,21 @@ const MAJOR_EXT_CASES = [
           { k: "射擊距離", v: "約 1.5 公尺" },
         ],
         choices: [
-          { text: "把背心脫下來套在院子大西瓜上：「讓西瓜幫大家演一場慢動作！」", meta: "先讓西瓜替我挨這槍", next: "E35", actionHint: { type: "safe", caption: "頂著嘲笑脫下背心測沙包" } },
-          { text: "為了堵住這群人的嘴，親自穿好扣緊站到院子中央", meta: "剛誇下海口不能縮", next: "bp_2", tag: "活體穿著", actionHint: { type: "prepare", caption: "穿著背心站到眾人眼前" } },
+          { text: "把背心套上桌上的大西瓜實測", meta: "先讓西瓜替我挨這槍", next: "E35", actionHint: { type: "safe", caption: "頂著嘲笑脫下背心測沙包" } },
+          { text: "親自穿上背心站到院子中央", meta: "剛誇下海口不能縮", next: "bp_2", tag: "活體穿著", actionHint: { type: "prepare", caption: "穿著背心站到眾人眼前" } },
         ],
       },
       bp_2: {
         title: "上膛的一刻",
-        desc: "朋友笑嘻嘻地舉起槍指著你胸口，旁邊還有人舉手機錄影。距離只有兩步，你隱約覺得背心內側標籤寫的防護等級好像只針對小口徑，但此時喊停肯定會被笑一輩子。",
+        desc: "朋友舉槍對準你胸口、旁人錄影，距離僅 1.5 公尺。你隱約記得標籤寫僅限小口徑。",
         sceneHint: { bg: "courtyard", caption: "同伴舉槍對準胸口・眾人圍觀錄影", crowd: 4, shooter: true, prop: "vest" },
         facts: [
           { k: "射擊距離", v: "1.5 公尺（同伴已上膛）" },
           { k: "現場氣氛", v: "友人拿手機錄影倒數中" },
         ],
         choices: [
-          { text: "伸手撥開槍口裝作專業檢察：「先讓我檢查這件背心的生產序號是不是限量版」", meta: "假裝驗貨順便看清楚防彈等級", next: "E37", actionHint: { type: "safe", caption: "頂著噓聲翻看標籤喊停" } },
-          { text: "胸膛一挺：「怕什麼，真品背心直接往這裡開一槍！」", meta: "只要撐過這一槍就威風了", next: "E36", actionHint: { type: "shoot", caption: "槍響過後防彈背心沒擋住" } },
+          { text: "撥開槍口說要先檢查限量序號", meta: "假裝驗貨順便看清楚防彈等級", next: "E37", actionHint: { type: "safe", caption: "頂著噓聲翻看標籤喊停" } },
+          { text: "挺起胸膛喊：「真品！開槍！」", meta: "只要撐過這一槍就威風了", next: "E36", actionHint: { type: "shoot", caption: "槍響過後防彈背心沒擋住" } },
         ],
       },
     },
@@ -851,7 +851,7 @@ const MAJOR_EXT_CASES = [
     nodes: {
       ip_1: {
         title: "廣場上的信徒目光",
-        desc: "三十幾位村民擠滿村落廣場盯著你看——你昨天已經收了每戶的草藥費，並當眾發誓今天要親身展示「刀槍不入」。人群裡有人把一把實彈獵槍遞上來，喊著要現場驗貨，否則立刻退錢拆台。",
+        desc: "三十位村民擠滿廣場，你收了錢還發誓「刀槍不入」。有人遞上實彈獵槍要現場驗貨。",
         sceneHint: { bg: "courtyard", caption: "村落廣場・眾人圍觀要求現場驗貨", crowd: 6, prop: "potionTable" },
         facts: [
           { k: "圍觀群眾", v: "32 人（已收草藥費）" },
@@ -859,21 +859,21 @@ const MAJOR_EXT_CASES = [
           { k: "桌上道具", v: "實彈獵槍一把＋木棍" },
         ],
         choices: [
-          { text: "端起碗笑說：「神靈剛託夢說這鍋只能防感冒，不能防鉛彈，今天先退費！」", meta: "趁還沒開槍先把話圓回來", next: "E38", actionHint: { type: "safe", caption: "退錢收攤放棄驗證" } },
-          { text: "退錢就別想在村裡混了，大口喝下藥水走進場中央", meta: "騎虎難下・先穩住群眾再說", next: "ip_2", tag: "喝下藥水", actionHint: { type: "prepare", caption: "飲下聖水走向廣場中央" } },
+          { text: "笑說神靈改版僅防感冒先退費", meta: "趁還沒開槍先把話圓回來", next: "E38", actionHint: { type: "safe", caption: "退錢收攤放棄驗證" } },
+          { text: "大口喝下藥水走進廣場中央", meta: "騎虎難下・先穩住群眾再說", next: "ip_2", tag: "喝下藥水", actionHint: { type: "prepare", caption: "飲下聖水走向廣場中央" } },
         ],
       },
       ip_2: {
         title: "眾目睽睽下的槍口",
-        desc: "三十雙眼睛緊盯著廣場中央。你的助手端起實彈獵槍站在 3 公尺外等待號令，群眾屏息以待；旁邊桌上雖放著一根木棍，但這時候換成木棍肯定會被當場拆穿。",
+        desc: "三十雙眼緊盯著你，助手端獵槍站在 3 公尺外。旁桌雖有木棍，此刻換棍就當場穿幫。",
         sceneHint: { bg: "courtyard", caption: "三十雙眼睛圍視・助手舉起獵槍瞄準", crowd: 6, shooter: true, prop: "potionTable" },
         facts: [
           { k: "射擊距離", v: "3 公尺（眾人圍觀屏息）" },
           { k: "現場壓力", v: "換成木棍會被當成騙子趕出村子" },
         ],
         choices: [
-          { text: "擺出大師架勢：「子彈太吵會驚動山神，今天改示範鐵砂掌劈木棍！」", meta: "用木棍取代獵槍一樣很威風", next: "E40", actionHint: { type: "safe", caption: "在噓聲中改用木棍收場" } },
-          { text: "為了讓所有人徹底信服，張開雙臂大喊：「開槍吧！」", meta: "退無可退・只能賭這一把", next: "E39", actionHint: { type: "shoot", caption: "實彈擊發後當場倒地" } },
+          { text: "改口說怕驚動山神改劈木棍", meta: "用木棍取代獵槍一樣很威風", next: "E40", actionHint: { type: "safe", caption: "在噓聲中改用木棍收場" } },
+          { text: "張開雙臂大喊：「開槍吧！」", meta: "退無可退・只能賭這一把", next: "E39", actionHint: { type: "shoot", caption: "實彈擊發後當場倒地" } },
         ],
       },
     },
@@ -894,7 +894,7 @@ const MAJOR_EXT_CASES = [
     nodes: {
       sf_1: {
         title: "微醺後的賞星提議",
-        desc: "曖昧對象剛跟你喝完兩瓶紅酒，樓下室友還在客廳吵鬧，對方靠過來小聲提議：「不想被室友撞見，不如從三樓天窗爬出去屋頂喝最後一杯吧！」",
+        desc: "跟曖昧對象喝完紅酒，樓下室友吵鬧不休。對方提議：「爬三樓天窗上屋頂喝最後一杯吧！」",
         sceneHint: { bg: "roof", caption: "三樓斜屋頂外・伴侶在天窗邊催促", crowd: 1, prop: "wine" },
         facts: [
           { k: "樓層高度", v: "約 10 公尺（三樓斜屋頂）" },
@@ -902,21 +902,21 @@ const MAJOR_EXT_CASES = [
           { k: "飲酒量", v: "各約 3 杯紅酒（室友在樓下）" },
         ],
         choices: [
-          { text: "笑說「屋頂風大吹亂髮型，我帶你們去後院草皮開露天 VIP 席」", meta: "在平地鋪外套一樣很浪漫", next: "E41", actionHint: { type: "safe", caption: "婉拒爬屋頂改去樓下草皮" } },
-          { text: "難得氣氛這麼好不想掃興，一起推開天窗爬上屋頂", meta: "不想破壞今夜的曖昧氣氛", next: "sf_2", tag: "攀上屋頂", actionHint: { type: "climb", caption: "推開天窗爬上斜屋頂" } },
+          { text: "改帶對方去後院草皮開露天席", meta: "在平地鋪外套一樣很浪漫", next: "E41", actionHint: { type: "safe", caption: "婉拒爬屋頂改去樓下草皮" } },
+          { text: "不想掃興一起推天窗爬上屋頂", meta: "不想破壞今夜的曖昧氣氛", next: "sf_2", tag: "攀上屋頂", actionHint: { type: "climb", caption: "推開天窗爬上斜屋頂" } },
         ],
       },
       sf_2: {
         title: "冰涼的屋瓦露水",
-        desc: "伴侶已經坐在屋脊邊舉杯等你，但你摸到屋瓦表面凝結了一層冰涼濕滑的夜露，離屋簷邊緣只剩不到兩步。此刻說怕高退回去感覺很掃興。",
+        desc: "伴侶在屋脊舉杯等你，屋瓦卻結了濕滑夜露，離屋簷不到兩步。此刻退回去感覺很掃興。",
         sceneHint: { bg: "roof", caption: "屋瓦結露濕滑・伴侶在斜坡邊舉杯", crowd: 1, prop: "wine" },
         facts: [
           { k: "屋瓦狀況", v: "夜間凝露濕滑" },
           { k: "距屋簷距離", v: "約 1.2 公尺" },
         ],
         choices: [
-          { text: "摸到濕滑屋瓦立刻喊停：「這片瓦片在打蠟嗎？我們回房間看投影星空！」", meta: "室內空調配紅酒比摔下三樓香", next: "E43", actionHint: { type: "safe", caption: "掃興卻安全地爬回室內" } },
-          { text: "放慢腳步坐低一點應該沒事，靠過去碰杯賞星", meta: "坐著移動不會滑吧", next: "E42", actionHint: { type: "fall", caption: "腳下一滑順著屋簷墜落" } },
+          { text: "笑說瓦片打蠟改回房看投影星空", meta: "室內空調配紅酒比摔下三樓香", next: "E43", actionHint: { type: "safe", caption: "掃興卻安全地爬回室內" } },
+          { text: "放慢腳步坐低靠過去碰杯賞星", meta: "坐著移動不會滑吧", next: "E42", actionHint: { type: "fall", caption: "腳下一滑順著屋簷墜落" } },
         ],
       },
     },
@@ -937,7 +937,7 @@ const MAJOR_EXT_CASES = [
     nodes: {
       dp_1: {
         title: "攔住去路的黑色粗線",
-        desc: "暴風雨夜你趕著去接夜班家人，離家只剩 5 分鐘，卻被一根橫在積水路面的黑色電線擋住去路。後方兩輛車已經在猛按喇叭催促，搶修電話卻一直佔線。",
+        desc: "暴風雨夜趕接家人，離家只剩 5 分鐘，積水路面卻橫著一根黑電線。後車狂按喇叭催促。",
         sceneHint: { bg: "powerline", caption: "風災積水路面・後方車輛按喇叭催促", crowd: 2, prop: "carQueue" },
         facts: [
           { k: "電線電壓等級", v: "約 11,000 伏特配電線" },
@@ -951,15 +951,15 @@ const MAJOR_EXT_CASES = [
       },
       dp_2: {
         title: "雨中的木棍",
-        desc: "後車駕駛已經探頭出來看你了。你在路邊撿到一根淋過雨的木棍，車上也有一雙厚棉紗手套；電線靜悄悄地躺在積水裡，感覺應該早已跳電。",
+        desc: "後車駕駛探頭看著你。你撿到淋濕木棍與棉紗手套，電線靜靜躺在積水裡，看似早已跳電。",
         sceneHint: { bg: "powerline", caption: "後車駕駛探頭注視・手握濕木棍", crowd: 2, prop: "carQueue" },
         facts: [
           { k: "手邊工具", v: "淋濕木棍＋棉紗手套" },
           { k: "電線狀態", v: "無聲音（無法確定是否帶電）" },
         ],
         choices: [
-          { text: "直接倒車掉頭繞遠路：「遲到總比上晚間新聞好」", meta: "寧願遲到四十分鐘也不上新聞", next: "E46", actionHint: { type: "safe", caption: "收手調頭改走泥濘遠路" } },
-          { text: "「木頭加上手套雙重絕緣沒事！」伸棍把電線撥到路肩", meta: "趕著接人・木頭總不導電吧", next: "E45", actionHint: { type: "spark", caption: "濕木棍瞬間導電擊中" } },
+          { text: "直接調頭繞遠路不賭這一口氣", meta: "寧願遲到四十分鐘也不上新聞", next: "E46", actionHint: { type: "safe", caption: "收手調頭改走泥濘遠路" } },
+          { text: "戴手套用木棍把電線撥到路肩", meta: "趕著接人・木頭總不導電吧", next: "E45", actionHint: { type: "spark", caption: "濕木棍瞬間導電擊中" } },
         ],
       },
     },
@@ -980,7 +980,7 @@ const MAJOR_EXT_CASES = [
     nodes: {
       sm_1: {
         title: "桌上的 .45 口徑手槍",
-        desc: "兩名喝嗨的朋友把一把黑色 .45 半自動手槍和 1 顆子彈拍在桌上，笑著激你：「只放一發子彈進去，大家輪流試膽量，沒膽就別說自己是狠角色。」",
+        desc: "兩名醉友把 .45 手槍和 1 顆子彈拍上桌：「只裝一發試膽，沒膽別當狠角色！」",
         sceneHint: { bg: "table", caption: "客廳圓桌・兩名友人盯著桌面起鬨", crowd: 2, prop: "tableGun" },
         facts: [
           { k: "槍枝構造", v: "半自動彈匣供彈（非左輪轉輪）" },
@@ -988,21 +988,21 @@ const MAJOR_EXT_CASES = [
           { k: "圍觀友人", v: "2 人正在嘲笑挑釁" },
         ],
         choices: [
-          { text: "把彈匣退光笑說：「真男人玩俄羅斯輪盤用真槍太俗，我們改拿水槍裝辣椒水！」", meta: "裝辣椒水一樣刺激又不會死", next: "E49", actionHint: { type: "safe", caption: "忍住嘲笑將真槍鎖回保險箱" } },
-          { text: "不服輸地把那 1 發子彈壓進彈匣，推進握把裡", meta: "不想在朋友面前示弱", next: "sm_2", tag: "裝填彈匣", actionHint: { type: "prepare", caption: "裝入單發子彈進彈匣" } },
+          { text: "退光彈匣改拿水槍裝辣椒水玩", meta: "裝辣椒水一樣刺激又不會死", next: "E49", actionHint: { type: "safe", caption: "忍住嘲笑將真槍鎖回保險箱" } },
+          { text: "不服輸把 1 發子彈壓進彈匣", meta: "不想在朋友面前示弱", next: "sm_2", tag: "裝填彈匣", actionHint: { type: "prepare", caption: "裝入單發子彈進彈匣" } },
         ],
       },
       sm_2: {
         title: "拉動滑套",
-        desc: "你推上彈匣並順手拉了一下滑套，兩位朋友全盯著你的右手屏息等待。你心想彈匣可以裝六發、現在只放一發，應該還有六分之五的機會吧？",
+        desc: "你推上彈匣拉動滑套，友人全盯著你右手。彈匣能裝六發只放一發，總有六分之五機會吧？",
         sceneHint: { bg: "table", caption: "兩名友人屏息注視・滑套已復位", crowd: 2, prop: "tableGun" },
         facts: [
           { k: "剛才動作", v: "推入彈匣＋拉動滑套" },
           { k: "實際膛內狀態", v: "第 1 發強制進膛（100% 擊發）" },
         ],
         choices: [
-          { text: "拉完滑套才驚覺「等等！這把不是轉輪槍！」立刻把子彈全退出來", meta: "半自動手槍根本沒有空倉賭運氣這回事", next: "E47", actionHint: { type: "safe", caption: "驚覺機械結構立即退彈" } },
-          { text: "只放一發不會那麼衰吧，笑著抬手扣下扳機", meta: "賭 5/6 安全機率・不能示弱", next: "E48", actionHint: { type: "shoot", caption: "毫無隨機性的第一槍擊發" } },
+          { text: "驚覺不是轉輪槍立刻全部退彈", meta: "半自動手槍根本沒有空倉賭運氣這回事", next: "E47", actionHint: { type: "safe", caption: "驚覺機械結構立即退彈" } },
+          { text: "才一發不會這麼衰笑著扣扳機", meta: "賭 5/6 安全機率・不能示弱", next: "E48", actionHint: { type: "shoot", caption: "毫無隨機性的第一槍擊發" } },
         ],
       },
     },
@@ -1023,7 +1023,7 @@ const MAJOR_EXT_CASES = [
     nodes: {
       ag_1: {
         title: "老舊手榴彈的爭論",
-        desc: "你花大錢在拍賣買來這顆據說值兩萬的古董鏽手榴彈，但兩位朋友在車庫門口直說「你被騙了，裡面早就被灌水泥變成空殼」。你氣不過，想證明這是真貨但絕對安全。",
+        desc: "你花大錢買來古董鏽手榴彈，門口兩位朋友卻嘲笑那是灌水泥的空殼。你氣不過想當場證明。",
         sceneHint: { bg: "workshop", caption: "車庫工作台・兩名友人質疑是假貨", crowd: 2, prop: "anvilBomb" },
         facts: [
           { k: "購入成本", v: "約 NT$15,000（朋友嘲笑買貴）" },
@@ -1031,21 +1031,21 @@ const MAJOR_EXT_CASES = [
           { k: "現場旁觀", v: "2 名友人在門口等著看笑話" },
         ],
         choices: [
-          { text: "笑著把鐵鎚塞給最嘴硬的朋友：「NT$15,000 我跟你的對分，這第一鎚讓你敲」", meta: "嘴砲朋友通常第一個縮手", next: "E50", actionHint: { type: "safe", caption: "忍痛報警放棄私藏古董" } },
-          { text: "「我敲開給你們看裡面有多實心！」拿出大鐵鎚", meta: "被笑盤子・當場就要驗明正身", next: "ag_2", tag: "舉起鐵鎚", actionHint: { type: "prepare", caption: "握住鐵鎚準備敲開確認" } },
+          { text: "把鐵鎚塞給嘴硬朋友讓他先敲", meta: "嘴砲朋友通常第一個縮手", next: "E50", actionHint: { type: "safe", caption: "忍痛報警放棄私藏古董" } },
+          { text: "拿起大鐵鎚要敲開驗明正身", meta: "被笑盤子・當場就要驗明正身", next: "ag_2", tag: "舉起鐵鎚", actionHint: { type: "prepare", caption: "握住鐵鎚準備敲開確認" } },
         ],
       },
       ag_2: {
         title: "鐵鎚落下前",
-        desc: "手榴彈夾在虎鉗上，門口兩位朋友正等著看你出糗。你舉起鐵鎚準備敲開底蓋，卻發現頂端引信插銷早就鏽蝕鬆脫一半了。",
+        desc: "手榴彈夾在虎鉗上，兩位朋友等著看你出糗。舉起鐵鎚時，你卻看見頂端引信插銷已鏽蝕鬆脫。",
         sceneHint: { bg: "workshop", caption: "虎鉗夾緊彈體・友人盯著鐵鎚落下", crowd: 2, prop: "anvilBomb" },
         facts: [
           { k: "插銷狀況", v: "鏽蝕鬆動一半" },
           { k: "現場氣氛", v: "友人雙手抱胸等著看你敲下去" },
         ],
         choices: [
-          { text: "看見頂部插銷微微鬆動，淡定放下鐵鎚：「今天風水不適合鐵工，我們先去吃宵夜」", meta: "留著這顆鐵蛋給防爆隊當宵夜", next: "E52", actionHint: { type: "safe", caption: "冷汗直流放下鐵鎚撤離" } },
-          { text: "五十年早失效變廢鐵了，用力一鎚砸下去證明給他們看", meta: "絕對是啞彈・不敲沒面子", next: "E51", actionHint: { type: "blast", caption: "車庫瞬間炸成廢墟" } },
+          { text: "看到插銷鬆動立刻放鎚去吃宵夜", meta: "留著這顆鐵蛋給防爆隊當宵夜", next: "E52", actionHint: { type: "safe", caption: "冷汗直流放下鐵鎚撤離" } },
+          { text: "五十年廢鐵早失效了用力砸下去", meta: "絕對是啞彈・不敲沒面子", next: "E51", actionHint: { type: "blast", caption: "車庫瞬間炸成廢墟" } },
         ],
       },
     },
@@ -1066,7 +1066,7 @@ const MAJOR_EXT_CASES = [
     nodes: {
       bs_1: {
         title: "朋友架好攝影機的橋面",
-        desc: "你跟四位死黨花了一整天籌備這支「無許可極限跳橋」挑戰影片，攝影機都架好了，大家指著你身上的 20 公尺自製彈性繩歡呼。橋面量出來剛好 21 公尺。",
+        desc: "四位死黨架好攝影機拍跳橋，對著 20 公尺彈性繩歡呼，鐵橋實測高 21 公尺。",
         sceneHint: { bg: "bridge", caption: "21 公尺鐵橋・四名死黨架機歡呼倒數", crowd: 4, prop: "bungeeCord" },
         facts: [
           { k: "橋面離地高度", v: "21 公尺（70 英尺）" },
@@ -1074,21 +1074,21 @@ const MAJOR_EXT_CASES = [
           { k: "現場人數", v: "4 名友人正在錄影起鬨" },
         ],
         choices: [
-          { text: "指著 21 公尺鐵橋跟 20 公尺繩子算起小學數學：「這條繩子如果會彈，我頭不就撞河床了？」", meta: "先拿石頭實測・順便當開場梗", next: "E55", actionHint: { type: "safe", caption: "喊停解散被友人嘲笑" } },
-          { text: "捲尺量過 20 小於 21 沒錯啊，把繩圈套上腳踝站上橋邊", meta: "裝備都綁好了不能漏氣", next: "bs_2", tag: "準備起跳", actionHint: { type: "climb", caption: "在歡呼聲中站上橋欄邊緣" } },
+          { text: "算算高度差覺得太緊先喊暫停", meta: "先拿石頭實測・順便當開場梗", next: "E55", actionHint: { type: "safe", caption: "喊停解散被友人嘲笑" } },
+          { text: "量過短一公尺把繩套上腳踝", meta: "裝備都綁好了不能漏氣", next: "bs_2", tag: "準備起跳", actionHint: { type: "climb", caption: "在歡呼聲中站上橋欄邊緣" } },
         ],
       },
       bs_2: {
         title: "倒數最後三秒",
-        desc: "四個人在身後一起大喊「3、2、1！」，攝影機紅燈亮著。風吹過腳踝時，你腦中突然閃過一個念頭：這條彈性繩承受 75 公斤下墜力時，會不會拉長超過 1 公尺？",
+        desc: "身後四人齊喊「3、2、1！」，紅燈閃爍。繩子扛住 75 公斤會拉長超過 1 公尺嗎？",
         sceneHint: { bg: "bridge", caption: "眾人齊聲倒數・彈性延展尚未算入", crowd: 4, prop: "bungeeCord" },
         facts: [
           { k: "靜態安全餘裕", v: "僅 1 公尺" },
           { k: "動態伸長量", v: "通常會再拉長 4–8 公尺" },
         ],
         choices: [
-          { text: "站上橋邊臨跳前一秒急煞：「誰幫我把彈性延展量算進去了？先拿一包沙袋試跳！」", meta: "先讓沙袋替我試水溫", next: "E53", actionHint: { type: "safe", caption: "打斷倒數翻回橋面" } },
-          { text: "這繩子這麼粗哪會拉長那麼多，數到一直接往前躍下", meta: "都倒數到一了只能跳", next: "E54", actionHint: { type: "fall", caption: "彈性繩拉長超過橋高直接撞地" } },
+          { text: "最後一秒急煞說要先丟沙袋試跳", meta: "先讓沙袋替我試水溫", next: "E53", actionHint: { type: "safe", caption: "打斷倒數翻回橋面" } },
+          { text: "繩子這麼粗沒問題數到一直接跳", meta: "都倒數到一了只能跳", next: "E54", actionHint: { type: "fall", caption: "彈性繩拉長超過橋高直接撞地" } },
         ],
       },
     },
@@ -1109,7 +1109,7 @@ const MAJOR_EXT_CASES = [
     nodes: {
       pc_1: {
         title: "付費學員的紀念攝影",
-        desc: "今天已經是你連飛的第三趟，這組付了雙倍價錢的學員與教練就等著你拍出完美出艙畫面，飛機油料與空域時間一秒都不能浪費。你剛背上沉重的攝影電池袋，正趕著調整焦距。",
+        desc: "連飛第三趟，雙倍付費的學員等著你拍出艙畫面，空域時間緊迫。你剛背上沉重攝影電池袋。",
         sceneHint: { bg: "sky", caption: "3,200 公尺機艙・付費學員與教練催促", crowd: 2, prop: "airplaneDoor" },
         facts: [
           { k: "跳傘資歷", v: "超過 800 次（連飛第 3 趟）" },
@@ -1117,21 +1117,21 @@ const MAJOR_EXT_CASES = [
           { k: "身上重量", v: "沉重的攝影電池袋（誤當傘包重）" },
         ],
         choices: [
-          { text: "起跳前習慣性拉一下胸帶調整攝影機角度，先讓學員跳、自己晚兩秒確認裝備", meta: "沒有傘還跳出去是拍哪門子紀錄片", next: "E58", actionHint: { type: "safe", caption: "認賠留機重新檢查裝備" } },
-          { text: "機門已經拉開不能耽誤空域時間，扛起相機衝向門邊", meta: "老鳥經驗＋客戶都在等我拍", next: "pc_2", tag: "站上機門", actionHint: { type: "climb", caption: "扛著攝影機走向機艙門" } },
+          { text: "先讓學員跳自己晚兩秒確認裝備", meta: "沒有傘還跳出去是拍哪門子紀錄片", next: "E58", actionHint: { type: "safe", caption: "認賠留機重新檢查裝備" } },
+          { text: "空域不等人扛起相機衝向機門", meta: "老鳥經驗＋客戶都在等我拍", next: "pc_2", tag: "站上機門", actionHint: { type: "climb", caption: "扛著攝影機走向機艙門" } },
         ],
       },
       pc_2: {
         title: "躍出前的一秒",
-        desc: "狂風灌進機艙，學員與教練已經掛在門外比出出發手勢，引擎轟鳴催促著。背部電池袋的沉重感讓你習慣性以為背好了，但起跳前互檢還沒做。",
+        desc: "狂風灌進機艙，學員與教練在門外催促。背部電池袋的沉重感讓你以為背好了，卻還沒互檢。",
         sceneHint: { bg: "sky", caption: "機艙門外・學員教練比手勢催促跳出", crowd: 2, prop: "airplaneDoor" },
         facts: [
           { k: "出發倒數", v: "教練已喊 GO（錯失即無法補拍）" },
           { k: "起跳互檢", v: "尚未讓旁邊教練摸背確認" },
         ],
         choices: [
-          { text: "拉住旁邊教練喊一句：「兄弟，起跳前先幫我拍一下我的傘包有沒有帥！」", meta: "順便拍張背影・起跳前做個造型", next: "E56", actionHint: { type: "safe", caption: "互檢發現傘包還在機艙" } },
-          { text: "跳過檢查抓準角度，舉起攝影機跟著學員直接躍出機門", meta: "飛 800 次了不會出錯・畫面要緊", next: "E57", actionHint: { type: "fall", caption: "自由落體到一半摸胸前撲空" } },
+          { text: "拉住教練幫我拍拍傘包帥不帥", meta: "順便拍張背影・起跳前做個造型", next: "E56", actionHint: { type: "safe", caption: "互檢發現傘包還在機艙" } },
+          { text: "跳過互檢抓緊角度直接躍出機門", meta: "飛 800 次了不會出錯・畫面要緊", next: "E57", actionHint: { type: "fall", caption: "自由落體到一半摸胸前撲空" } },
         ],
       },
     },
@@ -1152,7 +1152,7 @@ const MAJOR_EXT_CASES = [
     nodes: {
       vs_1: {
         title: "最後一枚硬幣卡住了",
-        desc: "凌晨一點趕論文快渴死了，你把口袋裡最後一枚 1 美元投進宿舍走廊販賣機，結果汽水就這樣斜卡在出口上面兩公分處。外面下著大雨，所有超商都關了。",
+        desc: "凌晨一點趕論文快渴死，投進最後 1 美元，汽水卡在出口上方兩公分，超商全關。",
         sceneHint: { bg: "corridor", caption: "凌晨一點無人走廊・400 公斤販賣機", prop: "vending" },
         facts: [
           { k: "身上餘額", v: "US$0（最後一枚硬幣被吃掉）" },
@@ -1160,21 +1160,21 @@ const MAJOR_EXT_CASES = [
           { k: "時間環境", v: "凌晨 01:00・大雨中商店已打烊" },
         ],
         choices: [
-          { text: "對著販賣機鞠躬告別：「四百公斤的機器大哥，這塊錢算我請你喝的」", meta: "一塊錢換免於被四百公斤壓扁", next: "E59", actionHint: { type: "safe", caption: "認賠吃錢回房喝水" } },
-          { text: "汽水就在出口邊晃一下就會掉吧，雙手抓住機身搖晃", meta: "最後一塊錢不能就這樣算了", next: "vs_2", tag: "試圖搖晃", actionHint: { type: "brace", caption: "雙手握住機身用力搖晃" } },
+          { text: "向機器鞠躬當作請鐵大哥喝", meta: "一塊錢換免於被四百公斤壓扁", next: "E59", actionHint: { type: "safe", caption: "認賠吃錢回房喝水" } },
+          { text: "雙手抓住機身用力搖晃幾下", meta: "最後一塊錢不能就這樣算了", next: "vs_2", tag: "試圖搖晃", actionHint: { type: "brace", caption: "雙手握住機身用力搖晃" } },
         ],
       },
       vs_2: {
         title: "重心越過臨界點",
-        desc: "你抓住販賣機頂端前緣用力往前拉，飲料罐已經開始鬆動發出碰撞聲，感覺再拉最後一下就會掉下來——但同時 400 公斤重的鐵櫃也跟著往你懷裡前傾。",
+        desc: "你用力前拉，飲料罐已鬆動作響，再拉就掉——但 400 公斤鐵櫃也往你懷裡前傾。",
         sceneHint: { bg: "corridor", caption: "飲料鬆動作響・400 公斤機櫃前傾", prop: "vending" },
         facts: [
           { k: "機台狀態", v: "已前傾約 12 度・汽水即將掉落" },
           { k: "閃避空間", v: "現在鬆手往後跳還來得及" },
         ],
         choices: [
-          { text: "機台前傾超過十度瞬間果斷鬆手往後彈射：「這罐汽水太沉重了，我喝不起！」", meta: "鬆手跑得快才叫聰明", next: "E61", actionHint: { type: "safe", caption: "放手退後逃過一劫" } },
-          { text: "聽到飲料快掉下來了，雙腳死撐住再往前猛拉最後一下", meta: "就差這半秒就能拿到", next: "E60", actionHint: { type: "crush", caption: "400 公斤鐵櫃正面壓倒" } },
+          { text: "機台前傾十度立刻鬆手往後跳", meta: "鬆手跑得快才叫聰明", next: "E61", actionHint: { type: "safe", caption: "放手退後逃過一劫" } },
+          { text: "聽到快掉了雙腳死撐再猛拉", meta: "就差這半秒就能拿到", next: "E60", actionHint: { type: "crush", caption: "400 公斤鐵櫃正面壓倒" } },
         ],
       },
     },
@@ -1195,7 +1195,7 @@ const MAJOR_EXT_CASES = [
     nodes: {
       cs_1: {
         title: "只剩 2 分鐘的夕陽",
-        desc: "你飛了六小時才到這座海岸懸崖，太陽再兩分鐘就要沉入海平面。步道上的木頭圍欄把最佳海灣角度切了一半，旁邊兩位遊客正站在圍欄內看你打算怎麼拍。",
+        desc: "飛六小時來到海岸懸崖，夕陽只剩兩分鐘！木圍欄把海灣切掉一半，旁有兩位遊客在看你。",
         sceneHint: { bg: "cliff", caption: "45 公尺海岸懸崖・木頭安全圍欄內", crowd: 2, prop: "phoneSelfie", actorX: 176 },
         facts: [
           { k: "懸崖垂直落差", v: "約 45 公尺" },
@@ -1203,21 +1203,21 @@ const MAJOR_EXT_CASES = [
           { k: "圍欄外地面", v: "碎石傾斜裸岩" },
         ],
         choices: [
-          { text: "就在木欄杆內側拉高自拍棒舉高過欄：「修圖軟體有路人消除功能，木欄一樣能 P 掉！」", meta: "現在 AI 修圖一秒就修掉欄杆了", next: "E62", actionHint: { type: "safe", caption: "留在圍欄內接受構圖瑕疵" } },
-          { text: "飛這麼遠不能留遺憾，跨出圍欄兩步站上裸岩取景", meta: "太陽快下山了搶這兩分鐘", next: "cs_2", tag: "跨出圍欄", actionHint: { type: "climb", caption: "跨過木欄踏上碎石岩盤" } },
+          { text: "留在欄內舉高自拍棒後製", meta: "現在 AI 修圖一秒就修掉欄杆了", next: "E62", actionHint: { type: "safe", caption: "留在圍欄內接受構圖瑕疵" } },
+          { text: "跨出圍欄兩步站上裸岩取景", meta: "太陽快下山了搶這兩分鐘", next: "cs_2", tag: "跨出圍欄", actionHint: { type: "climb", caption: "跨過木欄踏上碎石岩盤" } },
         ],
       },
       cs_2: {
         title: "再退半步就好",
-        desc: "你切到前鏡頭把手機舉高，發現自己肩膀把後方海灣擋住大半，只要再往後退兩小步整片海域就入鏡了。旁邊圍欄內有遊客正好在看你。",
+        desc: "前鏡頭裡肩膀擋住大半海灣，再往後退兩小步就能滿版入鏡。圍欄內的遊客正好望向這邊。",
         sceneHint: { bg: "cliff", caption: "已跨出木欄站上裸岩・背對 45 公尺崖壁", crowd: 2, prop: "phoneSelfie", actorX: 254 },
         facts: [
           { k: "視線方向", v: "鎖定手機螢幕（背對崖邊）" },
           { k: "夕陽倒數", v: "僅剩 30 秒" },
         ],
         choices: [
-          { text: "坐回穩固大石頭並請欄內遊客掌鏡：「幫忙拍一張我假裝在崖邊的錯位照！」", meta: "靠借位與別人掌鏡一樣很震撼", next: "E64", actionHint: { type: "safe", caption: "請欄內旅人協助按快門" } },
-          { text: "眼睛盯著螢幕構圖，往後小碎步再退兩步抓滿版", meta: "就差這兩步・腳下岩石是平的吧", next: "E63", actionHint: { type: "fall", caption: "一腳踩空墜下海岸懸崖" } },
+          { text: "坐回穩固大石請欄內遊客掌鏡", meta: "靠借位與別人掌鏡一樣很震撼", next: "E64", actionHint: { type: "safe", caption: "請欄內旅人協助按快門" } },
+          { text: "盯著螢幕往後小碎步退兩步", meta: "就差這兩步・腳下岩石是平的吧", next: "E63", actionHint: { type: "fall", caption: "一腳踩空墜下海岸懸崖" } },
         ],
       },
     },
@@ -1238,7 +1238,7 @@ const MAJOR_EXT_CASES = [
     nodes: {
       lp_1: {
         title: "房租到期前的廢鐵",
-        desc: "明天就要繳房租了，你今天還差 600 元，而這棟廢棄工廠裡粗鋼筋幾乎被同行撿光，只剩大廳正中央那根支撐水泥屋頂的大柱子裡包著最粗的鋼筋。",
+        desc: "明天繳房租還差 600 元，廢棄工廠粗鋼筋早被撿光，只剩大廳中央撐住屋頂的承重柱。",
         sceneHint: { bg: "ruins", caption: "廢棄工廠・頭頂數十噸屋頂僅靠單柱", prop: "crackingPillar" },
         facts: [
           { k: "急需資金缺口", v: "NT$600（明天房租到期）" },
@@ -1246,21 +1246,21 @@ const MAJOR_EXT_CASES = [
           { k: "頭頂樓板估重", v: "超過 25 噸鋼筋混凝土" },
         ],
         choices: [
-          { text: "只搬地上現成散落的碎鋼條：「這根柱子看起來是整棟樓最後的尊嚴，別動它」", meta: "撿現成的就好・別跟十幾噸樓板過不去", next: "E65", actionHint: { type: "safe", caption: "保留主柱只撿地上碎鐵" } },
-          { text: "這根柱子鋼筋夠賣一千元，走過去先敲碎外層水泥看看", meta: "先打外皮留住裡面的筋應該沒事", next: "lp_2", tag: "敲擊主柱", actionHint: { type: "brace", caption: "舉起鐵鎚敲向中央承重柱" } },
+          { text: "只撿地上碎鋼條不動主柱", meta: "撿現成的就好・別跟十幾噸樓板過不去", next: "E65", actionHint: { type: "safe", caption: "保留主柱只撿地上碎鐵" } },
+          { text: "先敲碎外層水泥取裡面粗鋼筋", meta: "先打外皮留住裡面的筋應該沒事", next: "lp_2", tag: "敲擊主柱", actionHint: { type: "brace", caption: "舉起鐵鎚敲向中央承重柱" } },
         ],
       },
       lp_2: {
         title: "脆響與碎屑",
-        desc: "大鐵鎚敲掉外層水泥露出 8 根粗鋼筋，只要再鋸斷最後這幾根就能直接換錢回家。但此時頭頂掉下一撮灰塵，水泥深處傳來一聲細微的「啪」。",
+        desc: "鐵鎚敲出 8 根粗鋼筋，鋸斷就能換錢！此時頭頂落下一撮灰塵，內部傳來一聲「啪」。",
         sceneHint: { bg: "ruins", caption: "外層水泥剝落・頭頂傳出細微脆響", prop: "crackingPillar" },
         facts: [
           { k: "結構徵兆", v: "頭頂落塵＋內部細微脆響" },
           { k: "鋸斷收益", v: "約 NT$1,000（差最後 10 秒）" },
         ],
         choices: [
-          { text: "聽見頭頂混凝土裂出脆響，工具直接原地奉獻給廢墟、百米衝刺逃出大門", meta: "十幾噸樓板砸下來可不講人情", next: "E67", actionHint: { type: "safe", caption: "丟下工具狂奔逃出廠房" } },
-          { text: "只是老灰塵掉下來吧，趁天黑前抓緊最後 10 秒鋸斷鋼筋", meta: "就差這 10 秒房租就著落了", next: "E66", actionHint: { type: "crush", caption: "屋頂數十噸水泥瞬間塌落" } },
+          { text: "丟下工具百米衝刺逃出大門", meta: "十幾噸樓板砸下來可不講人情", next: "E67", actionHint: { type: "safe", caption: "丟下工具狂奔逃出廠房" } },
+          { text: "只是老灰塵抓緊十秒鋸斷", meta: "就差這 10 秒房租就著落了", next: "E66", actionHint: { type: "crush", caption: "屋頂數十噸水泥瞬間塌落" } },
         ],
       },
     },
@@ -1281,7 +1281,7 @@ const MAJOR_EXT_CASES = [
     nodes: {
       jr_1: {
         title: "沙漠公路旁的群眾賭注",
-        desc: "你花了一個月把軍用 JATO 助推火箭焊接在 1967 年雪佛蘭車頂，兩個拿著碼錶的朋友開了兩小時車陪你來到這條 8 公里無人沙漠公路，賭約寫著只要敢點火衝刺，就贏得整個車隊的敬重與賭金。",
+        desc: "你把 JATO 火箭焊在雪佛蘭車頂，朋友拿碼錶在 8 公里沙漠公路等你點火贏賭金。",
         sceneHint: { bg: "highway", caption: "沙漠無人公路・兩名友人舉碼錶待機", crowd: 2, prop: "rocketCar" },
         facts: [
           { k: "載具年份", v: "1967 雪佛蘭房車（無空氣套件）" },
@@ -1289,21 +1289,21 @@ const MAJOR_EXT_CASES = [
           { k: "前方彎道山壁距離", v: "約 4.5 公里" },
         ],
         choices: [
-          { text: "把點火線鎖進口袋對大家說：「JATO 火箭借你們拍照發限動就好，一千塊就當場地清潔費！」", meta: "老車難得整理好・不想冒險弄壞", next: "E68", actionHint: { type: "safe", caption: "認賠賭金僅作靜態展示" } },
-          { text: "拉好安全帶，把點火電線牽進駕駛座握在手裡", meta: "籌備一個月就為了這一刻", next: "jr_2", tag: "接上點火線", actionHint: { type: "prepare", caption: "握住駕駛座內的點火開關" } },
+          { text: "把點火線鎖進口袋只讓大家拍照", meta: "老車難得整理好・不想冒險弄壞", next: "E68", actionHint: { type: "safe", caption: "認賠賭金僅作靜態展示" } },
+          { text: "拉好安全帶將點火線牽進駕駛座", meta: "籌備一個月就為了這一刻", next: "jr_2", tag: "接上點火線", actionHint: { type: "prepare", caption: "握住駕駛座內的點火開關" } },
         ],
       },
       jr_2: {
         title: "時速 100 公里的最後一瞥",
-        desc: "車子已催到時速 100 公里，朋友在後方閃大燈示意開始計時。你突然撇見火箭說明牌寫著「點火後連續燃燒 25 秒、不可中途關閉」，而車上普通輪胎極速只有 190 公里。",
+        desc: "時速已達 100 公里，說明牌寫「燃燒 25 秒不可中止」，輪胎極速 190 公里。",
         sceneHint: { bg: "highway", caption: "時速 100 公里・友人在後方閃燈計時", crowd: 2, prop: "rocketCar" },
         facts: [
           { k: "火箭燃燒時間", v: "25 秒（不可中途熄火）" },
           { k: "輪胎極速上限", v: "約 190 km/h" },
         ],
         choices: [
-          { text: "手剛碰上點火線突然想到「這台車煞車好像沒改過…」，直接拔線靠邊停！", meta: "沒有配降落傘就別裝噴射推進器", next: "E70", actionHint: { type: "safe", caption: "鬆油門拔線取消衝刺" } },
-          { text: "4.5 公里直線夠長了，死踩煞車應該能降速吧——按下開關！", meta: "箭在弦上・衝過這波就成傳奇", next: "E69", actionHint: { type: "rocket", caption: "藍白尾焰噴發直接衝離地面" } },
+          { text: "想到煞車沒改立刻拔線靠邊停", meta: "沒有配降落傘就別裝噴射推進器", next: "E70", actionHint: { type: "safe", caption: "鬆油門拔線取消衝刺" } },
+          { text: "4.5 公里夠長了按下開關！", meta: "箭在弦上・衝過這波就成傳奇", next: "E69", actionHint: { type: "rocket", caption: "藍白尾焰噴發直接衝離地面" } },
         ],
       },
     },

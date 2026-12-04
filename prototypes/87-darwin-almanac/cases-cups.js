@@ -455,16 +455,16 @@ const CUPS_CASES = [
       1: {
         title: "雙層欄杆之間",
         sceneHint: { bg: "courtyard", caption: "猛獸區護欄・友人舉機圍觀", actorX: 0.45, crowdCount: 2 },
-        text: "同行朋友打趣說誰敢伸手摸到那頭打瞌睡的雄獅，今晚這攤他全買單。你已經跨過第一道木欄，站在警戒緩衝區的草地上，大家正盯著你的背影。",
+        text: "朋友打賭敢摸那頭打瞌睡的獅子就全買單。你已跨過第一道木欄，身後手機全舉著。",
         choices: [
           {
-            label: "打開手機廣角借位，把手伸向空中假裝摸到獅頭：「快拍！這角度跟真的一樣」",
+            label: "改開廣角伸手借位假裝摸到",
             hint: "不用進籠照樣騙讚・贏下這攤買單",
             next: "E113",
             actionHint: { type: "safe" }
           },
           {
-            label: "再往內側欄杆貼近一點，找個更像摸到的角度",
+            label: "再貼近內側鐵網找更好角度",
             hint: "既然都翻進來了",
             next: 2,
             actionHint: { type: "prepare" }
@@ -474,16 +474,16 @@ const CUPS_CASES = [
       2: {
         title: "乾燥壕溝邊緣",
         sceneHint: { bg: "courtyard", caption: "內側欄杆邊・雄獅耳廓微微一動", actorX: 0.56, crowdCount: 2 },
-        text: "你貼近最後一道鐵網，這才發現雄獅距離你比想像中還近，黃褐色的眼睛微微張開一條縫，後頭朋友還在喊「再往前伸一點才算數」。",
+        text: "貼近最後一道鐵網，獅子距離比想的還近，黃眼微張一條縫，朋友還在喊再往前伸。",
         choices: [
           {
-            label: "退回步道改開 10 倍長焦：「獅子剛打呵欠，這張微距比較帥」",
+            label: "退回步道切十倍長焦拍特寫",
             hint: "遠距抓拍一樣能當限動封面",
             next: "E114",
             actionHint: { type: "safe" }
           },
           {
-            label: "趁牠還在打盹，翻過最後一道欄杆把手伸過去",
+            label: "趁牠打盹翻過最後欄杆伸手",
             hint: "牠看起來睡得很沉",
             next: "E115",
             actionHint: { type: "fall" }
@@ -509,16 +509,16 @@ const CUPS_CASES = [
       1: {
         title: "發燙的木棧道",
         sceneHint: { bg: "river", caption: "濕地河畔・告示牌立在岸邊", actorX: 0.45, crowdCount: 2 },
-        text: "開了兩個小時車才到這片野溪，河水看起來涼爽又平靜，只有岸邊歪斜插著一塊「小心鱷魚」的木牌。朋友熱得煩躁，笑說這牌子十年前就插在這裡嚇觀光客的。",
+        text: "開車兩小時到野溪，岸邊插著「小心鱷魚」木牌。朋友笑說這牌子十年前就擺著嚇人。",
         choices: [
           {
-            label: "把木牌拍下來發限動：「誰敢跳這條河，我直接包辦他整週飲料」",
+            label: "拍木牌發限動賭誰先跳下去",
             hint: "把壓力丟回給最愛吹牛的朋友",
             next: "E116",
             actionHint: { type: "safe" }
           },
           {
-            label: "先走到水邊淺灘泡泡腳降溫，應該沒事",
+            label: "先走進淺灘泡泡腳降溫再說",
             hint: "只是腳踝沾水而已",
             next: 2,
             actionHint: { type: "prepare" }
@@ -528,16 +528,16 @@ const CUPS_CASES = [
       2: {
         title: "混濁的淺灘邊",
         sceneHint: { bg: "river", caption: "河水渾濁・水面幾公尺外有一截暗影", actorX: 0.62, crowdCount: 2 },
-        text: "河水沁涼得讓人想整個人泡進去，你已經站到膝蓋深的地方。岸上朋友催你「既然都濕了乾脆游過去對岸樹蔭啊」，這時不遠處水面閃過一道幾乎像浮木的波紋。",
+        text: "河水淹到膝蓋，朋友催你乾脆游去對岸樹蔭。不遠處水面突然閃過一道像浮木的波紋。",
         choices: [
           {
-            label: "對河面大喊「有浮木在逆流游泳！」接著頭也不回跳回岸上",
+            label: "大喊有浮木逆流而上拔腿上岸",
             hint: "管它是不是木頭・先跑先贏",
             next: "E117",
             actionHint: { type: "safe" }
           },
           {
-            label: "笑罵一聲「哪來的鱷魚」，直接一個猛子游向河心",
+            label: "笑罵哪來的鱷魚直接游向河心",
             hint: "整條河安靜得很",
             next: "E118",
             actionHint: { type: "fall" }
@@ -563,16 +563,16 @@ const CUPS_CASES = [
       1: {
         title: "營地旁的灌木叢",
         sceneHint: { bg: "courtyard", caption: "沙地營區・眾人圍觀舉機", actorX: 0.45, crowdCount: 3 },
-        text: "大家在灌木旁發現一條盤成一圈的野生響尾蛇。平時最愛吹牛的你被推到最前面，有人起鬨說只要敢跟牠同框自拍就請喝整箱啤酒。蛇尾已經發出細碎的沙沙警告聲。",
+        text: "灌木旁盤著一條野生響尾蛇，有人起鬨敢同框自拍就請一箱啤酒。蛇尾正發出沙沙警告聲。",
         choices: [
           {
-            label: "打開自拍模式站兩步外比讚：「保持兩公尺社交距離，這叫尊重野生動物」",
+            label: "站兩公尺外比讚自拍保持距離",
             hint: "遠距拉長焦・畫面一樣夠震撼",
             next: "E119",
             actionHint: { type: "safe" }
           },
           {
-            label: "拿樹枝壓住附近雜草，蹲下來抓角度拍近距離合照",
+            label: "用樹枝壓草蹲下來拍近距合照",
             hint: "只要不碰到牠就好",
             next: 2,
             actionHint: { type: "prepare" }
@@ -582,16 +582,16 @@ const CUPS_CASES = [
       2: {
         title: "S 形警戒姿態",
         sceneHint: { bg: "courtyard", caption: "響尾聲加速・蛇身收緊成 S 形", actorX: 0.55, crowdCount: 3 },
-        text: "鏡頭裡那條蛇的頸部已經明顯收成 S 形，尾端節響急促得像鬧鐘。旁邊有人喊「捏住牠脖子後面就能親一下拍限動了，電影都這樣演」。",
+        text: "鏡頭裡牠頸部縮成 S 形，尾響急促得像鬧鐘。旁邊有人喊捏住脖子親一下拍限動超帥。",
         choices: [
           {
-            label: "看牠頸部縮成 S 形直接往後一跳，順便喊一聲「牠剛剛想偷親我！」",
+            label: "見牠縮成S形立刻後跳喊偷親",
             hint: "雖然摔進沙地但戲劇效果滿分",
             next: "E120",
             actionHint: { type: "safe" }
           },
           {
-            label: "伸手捏住蛇頭後方，湊近嘴唇等朋友按下快門",
+            label: "捏住蛇頭後方湊近嘴唇等快門",
             hint: "全場都在等這張神照",
             next: "E121",
             actionHint: { type: "fall" }
@@ -617,7 +617,7 @@ const CUPS_CASES = [
       1: {
         title: "夜色裡的鐵道",
         sceneHint: { bg: "highway", caption: "深夜鐵軌・遠處傳來隱約震動", actorX: 0.45, crowdCount: 2 },
-        text: "喝完第三輪啤酒後，不知誰提議走上路邊鐵軌比誰敢站在軌道中間最久。幾個人笑著掏出鈔票壓在枕木上，說只要誰撐到列車開進兩百公尺內再跳開就全拿。",
+        text: "三輪啤酒下肚，大家把鈔票壓在枕木上，賭誰敢站在鐵軌中間撐到火車進兩百公尺再閃。",
         choices: [
           {
             label: "把空啤酒罐放鐵軌上代打",
@@ -636,16 +636,16 @@ const CUPS_CASES = [
       2: {
         title: "越來越近的頭燈",
         sceneHint: { bg: "highway", caption: "強光頭燈逼近・氣笛長鳴震耳", actorX: 0.55, crowdCount: 2 },
-        text: "遠方彎道突然射出刺眼白光，氣笛長鳴震得腳底枕木發麻。朋友已經退到路肩外邊大喊快閃開，你盯著車頭燈心想再多撐兩秒才夠帥。",
+        text: "遠方彎道射出刺眼白光，氣笛震得枕木發麻。朋友已退到路肩大喊快閃，你還想再撐兩秒。",
         choices: [
           {
-            label: "在汽笛響起瞬間直接側撲進碎石堆：「這叫戰術閃避，賭金算平手！」",
+            label: "汽笛響起瞬間側撲進碎石堆",
             hint: "先退回草坡・賭注等明天再算",
             next: "E122",
             actionHint: { type: "safe" }
           },
           {
-            label: "咬牙數完最後三秒，相信自己最後一刻側身閃得過",
+            label: "咬牙數完最後三秒再側身閃",
             hint: "還差兩秒就破紀錄了",
             next: "E124",
             actionHint: { type: "crush" }
@@ -671,16 +671,16 @@ const CUPS_CASES = [
       1: {
         title: "瀑布旁的高岩平台",
         sceneHint: { bg: "cliff", caption: "九公尺岩壁・下方潭水混濁發青", actorX: 0.45, crowdCount: 2 },
-        text: "爬了兩小時山路終於抵達這座秘境瀑布。這兩天剛下過午後雷陣雨，潭水呈現深沉的青濁色。同行幾名山友已經起鬨說這裡以前常有人跳水，催你示範一個帥氣入水。",
+        text: "爬山兩小時抵達秘境瀑布，連日雷雨讓潭水呈深青濁色。山友起鬨說常有人跳水，催你示範。",
         choices: [
           {
-            label: "撿一顆大石頭從九公尺高先丟下去當「探測器」：聽見悶響就知道不對勁",
+            label: "從九公尺高先丟顆大石探水深",
             hint: "先讓石頭幫大家測試水底有沒有暗礁",
             next: "E125",
             actionHint: { type: "safe" }
           },
           {
-            label: "站上九公尺岩壁邊緣，先往下看看水流方向",
+            label: "站上九公尺岩壁先看水流方向",
             hint: "潭面看起來很寬闊",
             next: 2,
             actionHint: { type: "climb" }
@@ -690,16 +690,16 @@ const CUPS_CASES = [
       2: {
         title: "助跑起跳的邊緣",
         sceneHint: { bg: "cliff", caption: "岩壁邊緣・下方岸友舉機倒數", actorX: 0.72, crowdCount: 2 },
-        text: "從九公尺高往下望，深青色潭面像一塊平靜的玉石，卻完全看不見水底輪廓。下方已經有人舉起手機喊「三、二、一」，等著你頭下腳上帥氣躍下。",
+        text: "從九公尺高往下望，潭面像塊深青玉石卻看不見底。下方已有人舉手機喊三、二、一。",
         choices: [
           {
-            label: "改從旁邊緩坡走下水，擺出「水底可能有怪物」的嚴肅表情勸退大家",
+            label: "改走緩坡下水板起臉勸退大家",
             hint: "優雅改路線順便裝成地質專家",
             next: "E126",
             actionHint: { type: "safe" }
           },
           {
-            label: "助跑三步頭下腳上躍出岩壁，完成完美入水",
+            label: "助跑三步頭下腳上帥氣躍出",
             hint: "以前大家都跳過應該夠深",
             next: "E127",
             actionHint: { type: "fall" }
@@ -725,16 +725,16 @@ const CUPS_CASES = [
       1: {
         title: "喧鬧的四樓陽台",
         sceneHint: { bg: "roof", caption: "四樓陽台・樓下中庭放著小充氣池", actorX: 0.45, crowdCount: 3 },
-        text: "頂樓派對喝到一半，有人把樓下中庭的小型充氣泳池注滿水，笑稱誰敢從四樓陽台跳進那個藍色圓圈，這輩子不用再出酒錢。底下已經圍了二十個人舉著手機仰頭大叫。",
+        text: "頂樓派對喝到一半，有人把中庭充氣泳池注滿水，賭誰敢從四樓跳進去這輩子免出酒錢。",
         choices: [
           {
-            label: "先丟一顆西瓜下去試試拋物線：「如果西瓜沒碎我就跳！」",
+            label: "先丟一顆西瓜下去試試拋物線",
             hint: "先讓西瓜替大家示範自由落體",
             next: "E128",
             actionHint: { type: "safe" }
           },
           {
-            label: "跨到陽台欄杆外側邊緣，低頭對準那個藍色圓圈",
+            label: "跨到陽台欄杆外對準藍色圓圈",
             hint: "站上去試探看看高度",
             next: 2,
             actionHint: { type: "climb" }
@@ -744,16 +744,16 @@ const CUPS_CASES = [
       2: {
         title: "十二公尺的垂直落差",
         sceneHint: { bg: "roof", caption: "十二公尺高空・藍色充氣池縮成小點", actorX: 0.72, crowdCount: 3 },
-        text: "單腳踩上陽台邊緣後才發現，從十二公尺高空往下看，那個直徑兩公尺的充氣泳池小得像一只咖啡杯，旁邊全是硬邦邦的磁磚地面。",
+        text: "單腳踩上欄杆才發現，十二公尺下的兩公尺泳池小得像咖啡杯，旁邊全是硬邦邦的磁磚地。",
         choices: [
           {
-            label: "趁大家倒數時喊一聲「我去拿件酷泳褲」，接著神不知鬼不覺走樓梯現身一樓泳池",
+            label: "喊去拿酷泳褲趁機走樓梯下樓",
             hint: "一秒瞬間移動到一樓裝傻",
             next: "E129",
             actionHint: { type: "safe" }
           },
           {
-            label: "張開雙手縱身躍出，靠身體平衡精準落進水花裡",
+            label: "張開雙手縱身躍出精準落水",
             hint: "全場在倒數了不能漏氣",
             next: "E130",
             actionHint: { type: "fall" }
@@ -779,16 +779,16 @@ const CUPS_CASES = [
       1: {
         title: "掀開的人孔蓋口",
         sceneHint: { bg: "ruins", caption: "地下人孔・一股刺鼻腐臭撲面而來", actorX: 0.45, crowdCount: 1 },
-        text: "剛買半年的新手機滑進檢修孔裡，裡面還有沒備份的客戶資料和所有照片。你掀開蓋子往下照，手機螢幕居然還在水面上微弱發亮，但一股刺鼻的臭蛋味立刻衝上來。",
+        text: "沒備份的新手機滑進檢修孔，掀蓋往下照螢幕還在發亮，但一股刺鼻臭蛋味立刻衝上來。",
         choices: [
           {
-            label: "聞到那股刺鼻臭味差點反胃，嫌太髒直接把蓋子蓋回去算了",
+            label: "臭到反胃直接蓋回蓋子認賠",
             hint: "舊的不去新的不來・換新機的完美藉口",
             next: "E131",
             actionHint: { type: "safe" }
           },
           {
-            label: "手機就在梯子旁，憋一口氣下去 10 秒就抓上來，不用等消防隊",
+            label: "憋氣十秒順梯子下去抓上來",
             hint: "好像只離水面三公尺",
             next: 2,
             actionHint: { type: "prepare" }
@@ -798,16 +798,16 @@ const CUPS_CASES = [
       2: {
         title: "無氧井口的邊緣",
         sceneHint: { bg: "ruins", caption: "狹窄鐵梯・井底空氣悶熱刺鼻", actorX: 0.56, crowdCount: 1 },
-        text: "旁邊路過鄰居探頭看了一眼，說他才不敢下去，勸你要嘛花大錢叫水肥車抽乾，要嘛就乾脆憋一口氣下去撈，十秒就上來了。",
+        text: "路過鄰居探頭看一眼直搖頭，勸你花錢叫水肥車抽乾，不然就憋一口氣十秒下去撈上來。",
         choices: [
           {
-            label: "綁一條長線加磁鐵當「地下釣娃娃機」試撈，不行就叫清運車",
+            label: "綁長線加磁鐵試撈不行就叫車",
             hint: "至少不用自己下井吸毒氣",
             next: "E132",
             actionHint: { type: "safe" }
           },
           {
-            label: "深吸一口氣閉住呼吸，順著鐵梯快速爬進池底撈手機",
+            label: "深吸一口氣閉住呼吸爬下鐵梯",
             hint: "十秒而已馬上就上來",
             next: "E133",
             actionHint: { type: "fall" }
@@ -833,16 +833,16 @@ const CUPS_CASES = [
       1: {
         title: "悶熱的車庫工作桌",
         sceneHint: { bg: "table", caption: "車庫工作檯・一瓶沒撕標籤的藍綠色飲料", actorX: 0.45, crowdCount: 0 },
-        text: "跑完十公里回到家，喉嚨乾得像著了火。你在車庫工作檯上看見半瓶冰涼清澈的藍綠色液體，裝在運動飲料的寶特瓶裡，看起來正好解渴。",
+        text: "跑完十公里喉嚨像著火，車庫桌上放著半瓶冰涼藍綠液體，裝在運動飲料寶特瓶裡超解渴。",
         choices: [
           {
-            label: "聞到怪甜味立刻當成「過期藝術品」倒進水槽，轉身去超商買真飲料",
+            label: "聞到怪甜味直接倒水槽去超商買",
             hint: "寧可多走兩百步也別喝進工業糖漿",
             next: "E134",
             actionHint: { type: "safe" }
           },
           {
-            label: "沒多想擰開瓶蓋，先含一小口潤潤喉嚨",
+            label: "擰開瓶蓋先含一小口潤潤喉嚨",
             hint: "這應該就是運動飲料吧",
             next: 2,
             actionHint: { type: "prepare" }
@@ -852,16 +852,16 @@ const CUPS_CASES = [
       2: {
         title: "異常甜膩的口感",
         sceneHint: { bg: "table", caption: "瓶身無氣泡・口感黏稠帶甜味", actorX: 0.45, crowdCount: 0 },
-        text: "液體滑進嘴裡時意外地甜，卻沒有平常運動飲料的鹹味與柑橘香，還帶著一點滑膩感。你隱約想起上週好像曾經把剩餘的汽車防凍劑分裝進空瓶。",
+        text: "液體意外地甜卻沒柑橘香還帶點滑膩，你隱約想起上週曾把剩餘的汽車防凍劑分裝進空瓶。",
         choices: [
           {
-            label: "一口吐掉後馬上把這瓶藍水當證物帶去急診：「醫生，我剛跟防凍劑親密接觸」",
+            label: "立刻吐掉並帶這瓶藍水衝急診",
             hint: "帶著原瓶去急診最省溝通時間",
             next: "E135",
             actionHint: { type: "safe" }
           },
           {
-            label: "只是退冰變甜而已吧，仰起頭把整瓶一口氣灌完",
+            label: "當作退冰變甜仰頭一口氣灌完",
             hint: "實在太渴不想浪費",
             next: "E136",
             actionHint: { type: "fall" }
@@ -887,16 +887,16 @@ const CUPS_CASES = [
       1: {
         title: "沒拉手煞車的車尾",
         sceneHint: { bg: "highway", caption: "社區斜坡・休旅車正緩緩往後滑", actorX: 0.45, crowdCount: 1 },
-        text: "剛停好車下車拿東西，車子卻因為沒拉緊手煞車，順著社區斜坡緩緩往後溜向後方那面磚牆。眼看剛買半年的保險桿就要撞上去，旁邊住戶也驚呼出聲。",
+        text: "剛下車沒拉緊手煞車，新車順著斜坡往後溜向磚牆。眼看保險桿就要撞上，住戶也驚呼出聲。",
         choices: [
           {
-            label: "直接往旁邊草皮一閃：「保險公司每年收這麼多錢，今天終於派上用場」",
+            label: "往草皮一閃讓保險公司去處理",
             hint: "讓保險理賠去跟花圃談判",
             next: "E137",
             actionHint: { type: "safe" }
           },
           {
-            label: "車速才跟走路差不多，從車尾雙手頂住應該還推得動",
+            label: "車速還很慢從車尾雙手頂住",
             hint: "現在速度還不算太快",
             next: 2,
             actionHint: { type: "brace" }
@@ -906,16 +906,16 @@ const CUPS_CASES = [
       2: {
         title: "車尾與磚牆之間",
         sceneHint: { bg: "highway", caption: "車速加快・距離磚牆不到兩公尺", actorX: 0.52, crowdCount: 1 },
-        text: "一噸半的鋼鐵在斜坡上越滾越快，距離後方磚牆已經只剩兩公尺。站在車側其實已經來不及轉進駕駛座了，除非你直接衝到車尾用身體頂住它。",
+        text: "一噸半鋼鐵在斜坡越滾越快，離磚牆只剩兩公尺。已經來不及進駕駛座，只能用身體頂住。",
         choices: [
           {
-            label: "放棄當肉盾，改抓塊大石頭往後輪底下一塞再跳開",
+            label: "抓大石頭塞進後輪底下再跳開",
             hint: "用石頭當墊木比用肩膀聰明",
             next: "E138",
             actionHint: { type: "safe" }
           },
           {
-            label: "直接站到車尾與牆壁之間，伸出雙手用肩膀死命頂住",
+            label: "站到車尾與牆之間用肩膀死頂",
             hint: "絕對不能讓新車撞牆",
             next: "E139",
             actionHint: { type: "crush" }
@@ -941,16 +941,16 @@ const CUPS_CASES = [
       1: {
         title: "狂風暴雨的防波堤",
         sceneHint: { bg: "storm", caption: "海岸防波堤・浪花飛濺過堤頂", actorX: 0.45, crowdCount: 2 },
-        text: "為了拍一支「颱風天最前線」的震撼短片，你跟朋友騎了四十分鐘機車衝到海堤邊。岸巡廣播正在大喊淨空，朋友卻笑著舉起手機說既然都穿雨衣來了，至少站上去拍兩秒浪花。",
+        text: "騎四十分鐘機車衝到海堤拍颱風短片，岸巡廣播正大喊淨空，朋友卻舉手機笑說拍兩秒就好。",
         choices: [
           {
-            label: "躲在堤防內側水泥牆後舉自拍棒伸出去拍：「觀眾只看得到浪花，不知道我在牆後」",
+            label: "躲在水泥牆後伸自拍棒出去拍",
             hint: "一級演員全靠鏡頭角度",
             next: "E140",
             actionHint: { type: "safe" }
           },
           {
-            label: "浪頭離堤腳還很遠，站上第一層消波塊拍完 5 秒就退回來",
+            label: "站上第一層消波塊拍五秒就退",
             hint: "拍個十秒馬上就下來",
             next: 2,
             actionHint: { type: "climb" }
@@ -960,16 +960,16 @@ const CUPS_CASES = [
       2: {
         title: "黑色水牆立起之前",
         sceneHint: { bg: "storm", caption: "消波塊頂端・遠方海面異常隆起", actorX: 0.65, crowdCount: 2 },
-        text: "消波塊表面長滿了濕滑海藻，狂風吹得你幾乎站不穩。一陣浪霧剛打濕鏡頭，遠方海平線突然隆起一道比平常高出兩倍的黑色長浪，正快速推向岸邊。",
+        text: "消波塊長滿濕滑海藻，狂風吹得站不穩。遠方海平線突然隆起一道兩倍高的黑浪正快速撲來。",
         choices: [
           {
-            label: "被海風一吹手機螢幕全濕滑得抓不住，乾脆收手退回內側水泥牆後",
+            label: "螢幕全濕抓不住乾脆退回牆後",
             hint: "見好就收才是專業網紅",
             next: "E141",
             actionHint: { type: "safe" }
           },
           {
-            label: "舉高相機背對大海再站兩秒，等巨浪炸開那一刻同框",
+            label: "背對大海舉高相機再多站兩秒",
             hint: "這個大景一生只有一次",
             next: "E142",
             actionHint: { type: "fall" }
@@ -995,16 +995,16 @@ const CUPS_CASES = [
       1: {
         title: "藍冰谷地邊緣",
         sceneHint: { bg: "cliff", caption: "高山冰原・對岸藍冰壁反射陽光", actorX: 0.45, crowdCount: 2 },
-        text: "對面冰壁在陽光下透出夢幻的湛藍色，整團攝影愛好者都在稱讚這個絕佳角度，只是中間隔了一道被新雪半掩的裂縫。嚮導正在後方整理繩索，大喊所有人不准越過標記旗。",
+        text: "對面冰壁透出夢幻湛藍，中間隔著一道被新雪半掩的裂縫。後方嚮導正在大喊不准越過標記旗。",
         choices: [
           {
-            label: "直接把相機舉高用遠距長焦拉近拍對面：「修圖軟體拉一下亮度一樣藍」",
+            label: "站在原地拉長焦拍攝再修圖調藍",
             hint: "科技解決一切・不用拿命換構圖",
             next: "E143",
             actionHint: { type: "safe" }
           },
           {
-            label: "趁嚮導還沒走過來，先走到裂縫邊緣探探雪層硬度",
+            label: "趁嚮導沒注意先去裂縫邊探雪層",
             hint: "這段雪看起來很厚實",
             next: 2,
             actionHint: { type: "prepare" }
@@ -1014,16 +1014,16 @@ const CUPS_CASES = [
       2: {
         title: "懸空雪橋之上",
         sceneHint: { bg: "cliff", caption: "雪橋邊緣・腳下新雪微微下沉", actorX: 0.68, crowdCount: 2 },
-        text: "你試探性地往外踩了一步，鞋底冰爪周圍的白雪突然無聲掉下一小撮，往下很久都沒聽見落地聲。距離對面平坦冰面只剩一大步。",
+        text: "往外踩一步，冰爪旁的雪塊突然無聲掉落，久久沒聽見落地聲。對面平坦冰面只剩一大步。",
         choices: [
           {
-            label: "腳下雪一沉立刻往後撲倒在實冰上，笑稱「剛才是在測雪橋承重力」",
+            label: "腳下一沉立刻往後撲回實冰上",
             hint: "順便讓嚮導知道這條不能走",
             next: "E144",
             actionHint: { type: "safe" }
           },
           {
-            label: "大步跨過這片雪橋踩上對岸，快速拍完兩張就回來",
+            label: "大步跨過雪橋踩上對岸快拍兩張",
             hint: "這麼窄一步就跨過去了",
             next: "E145",
             actionHint: { type: "fall" }
@@ -1049,16 +1049,16 @@ const CUPS_CASES = [
       1: {
         title: "停滿車輛的草原路邊",
         sceneHint: { bg: "courtyard", caption: "公園草原・其他遊客正下車拍照", actorX: 0.45, crowdCount: 3 },
-        text: "一頭巨大的美洲野牛就站在路邊草地上吃草。前方已經有好幾名遊客下車舉著自拍棒越靠越近，車上朋友也催你快下車搶個「跟巨獸零距離」的畫面。",
+        text: "巨大美洲野牛就在路邊吃草，前方遊客舉自拍棒越靠越近，車上朋友也催你下車搶零距離。",
         choices: [
           {
-            label: "降下駕駛座車窗半截、架好手機倒數：「有鋼板跟車門護駕，這角度最穩」",
+            label: "降半截車窗架手機隔著車門拍",
             hint: "隔著車窗拉近拍・構圖剛剛好",
             next: "E146",
             actionHint: { type: "safe" }
           },
           {
-            label: "開門下車沿著草地走近，維持在十公尺外拍清楚一點",
+            label: "下車沿草地走近十公尺外拍清楚",
             hint: "牠低頭吃草很溫馴",
             next: 2,
             actionHint: { type: "prepare" }
@@ -1068,16 +1068,16 @@ const CUPS_CASES = [
       2: {
         title: "停止咀嚼的瞬間",
         sceneHint: { bg: "courtyard", caption: "草原十公尺處・野牛突然抬頭跺蹄", actorX: 0.58, crowdCount: 3 },
-        text: "你走到距離野牛不到十公尺的地方。那頭九百公斤的巨獸忽然停止吃草，緩緩轉過頭盯著你，前蹄在泥地上重重跺了兩下。旁邊遊客還在喊「快轉身背對牠比個讚」。",
+        text: "走到野牛十公尺內，九百公斤的巨獸突然停下轉頭盯著你，前蹄重重跺地。遊客還喊快比讚。",
         choices: [
           {
-            label: "看到牠跺蹄立刻啟動戰術撤退衝回車內鎖門：「剛才那是野牛的送客禮」",
+            label: "見牠跺蹄立刻衝回車內鎖門",
             hint: "趁牠還沒加速・先衝回車門旁",
             next: "E147",
             actionHint: { type: "safe" }
           },
           {
-            label: "趁牠還沒走開，快速背對野牛蹲下擺出比讚自拍姿勢",
+            label: "趁牠沒走快背對牠蹲下比讚自拍",
             hint: "拍完這張馬上就回車上",
             next: "E148",
             actionHint: { type: "crush" }
@@ -1103,16 +1103,16 @@ const CUPS_CASES = [
       1: {
         title: "結著薄冰的河岸",
         sceneHint: { bg: "river", caption: "冬夜河岸・浮冰碰撞作響", actorX: 0.45, crowdCount: 3 },
-        text: "冬夜聚餐喝得臉紅耳熱，大家起鬨打賭誰敢脫掉衣服橫渡這條三十公尺寬的結冰河流，誰就贏走桌上兩萬元賭金。你脫到只剩內褲站在岸邊，寒風像刀片一樣刮過皮膚。",
+        text: "冬夜喝得臉紅耳熱，大家起鬨脫光游過三十公尺結冰河就贏兩萬。你剩內褲站岸邊寒風如刀。",
         choices: [
           {
-            label: "只把大腳趾伸進去一秒就縮回：「經實測這水溫會嚴重縮水，今晚我請客！」",
+            label: "腳趾伸進去一秒就縮回喊認輸",
             hint: "請一輪熱酒・順理成章結束賭局",
             next: "E149",
             actionHint: { type: "safe" }
           },
           {
-            label: "趁著酒精帶來的體表暖意還在，先走進淺水區適應一下",
+            label: "趁酒意暖身還在先走進淺水區",
             hint: "游過去五分鐘就結束了",
             next: 2,
             actionHint: { type: "prepare" }
@@ -1122,16 +1122,16 @@ const CUPS_CASES = [
       2: {
         title: "鎖住胸口的冷休克",
         sceneHint: { bg: "river", caption: "冰水過膝・胸口一緊差點喘不過氣", actorX: 0.62, crowdCount: 3 },
-        text: "冰水淹過大腿的瞬間，心臟猛地縮緊，肺部像是被人用鐵箍鎖住一樣喘不上氣。岸上十幾雙眼睛正舉著手機發亮，催你快點撲下去往對岸游。",
+        text: "冰水淹過大腿瞬間心臟猛縮，肺部像被鐵箍鎖住喘不過氣。岸上十幾支手機正催你快游過去。",
         choices: [
           {
-            label: "水剛淹過膝蓋立刻轉身大喊「水底有食人魚！」狼狽爬回冰岸",
+            label: "淹過膝蓋立刻喊有食人魚爬上岸",
             hint: "用荒謬藉口瞬間終止賭局",
             next: "E150",
             actionHint: { type: "safe" }
           },
           {
-            label: "深吸一口氣撲進冰河裡，拚命划向三十公尺外的對岸",
+            label: "深吸一口氣撲進冰河游向對岸",
             hint: "再撐一下兩萬塊就到手",
             next: "E151",
             actionHint: { type: "fall" }
@@ -1157,7 +1157,7 @@ const CUPS_CASES = [
       1: {
         title: "濃煙蔽日的湖灣水面",
         sceneHint: { bg: "storm", caption: "山火湖面・水底傳來低沉螺旋槳震動", actorX: 0.45, crowdCount: 0 },
-        text: "遠處山林發生大規模森林大火，整片湖面都被灰黃色濃煙籠罩。你正準備下潛練習水肺潛水，水面上卻傳來一陣接一陣低沉的直升機旋翼震動聲。",
+        text: "遠處發生森林大火，湖面被灰黃濃煙籠罩。你正準備下水練水肺潛水，頭頂傳來直升機旋翼聲。",
         choices: [
           {
             label: "立刻往岸邊礁岩游回去",
@@ -1176,16 +1176,16 @@ const CUPS_CASES = [
       2: {
         title: "頭頂壓下的巨大黑影",
         sceneHint: { bg: "storm", caption: "水下五公尺・頭頂突然一暗產生強烈吸力", actorX: 0.56, crowdCount: 0 },
-        text: "頭頂水面突然暗了下來，一個卡車大小的橘色消防取水桶正破開水花沉進湖裡，強大的水流渦旋瞬間把周圍的湖水與小魚往桶口吸進去。",
+        text: "頭頂水面突然變暗，卡車大的橘色消防取水桶破水沉下，強烈渦旋瞬間把周圍湖水往桶口吸。",
         choices: [
           {
-            label: "水桶壓頂前一秒狠心卸掉配重往深處猛潛：「蛙鞋送你拿去滅火了！」",
+            label: "壓頂前一秒卸掉配重往深處潛",
             hint: "斷尾求生逃出渦流吸力",
             next: "E153",
             actionHint: { type: "safe" }
           },
           {
-            label: "一時反應不過來抓緊氣瓶，被水流整個捲進取水桶裡",
+            label: "抓緊氣瓶反應不及被捲進桶裡",
             hint: "還以為是大型浮標經過",
             next: "E154",
             actionHint: { type: "pull" }
