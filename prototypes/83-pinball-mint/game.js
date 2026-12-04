@@ -7194,7 +7194,7 @@
               let shocked = 0;
               let chargedOne = false;
               run.pegs.forEach(pg => {
-                if (pg.type !== 'pin' && shocked < (run.synergyActive ? 6 : 4) && Math.hypot(pg.x - 278, pg.y - 300) < drumRadius) {
+                if (pg.type !== 'pin' && pg.type !== 'empty' && shocked < (run.synergyActive ? 6 : 4) && Math.hypot(pg.x - 278, pg.y - 300) < drumRadius) {
                   pg.flash = 12;
                   shocked += 1;
                   if (run.synergyActive && !chargedOne && (pg.type === 'piggy' || pg.type === 'gong')) {
@@ -8177,7 +8177,8 @@
     if (run.charging && run.dropsLeft > 0) {
       const pwr = Math.max(0.22, run.plungerPull);
       const exState = getPlungerExit(pwr);
-      const grav = 680 * (m.gravScale || 1);
+      const mutGravScale = (run.mutator && run.mutator.id === 'lucky_wind') ? 0.92 : 1;
+      const grav = 680 * (m.gravScale || 1) * mutGravScale;
       const br = m.r;
       let tEnd = 0.90;
       let hitPeg = null;
@@ -8188,7 +8189,7 @@
           tEnd = t;
           break;
         }
-        const hit = run.pegs.find(p => Math.hypot(px - p.x, py - p.y) <= br + p.r);
+        const hit = run.pegs.find(p => p.type !== 'empty' && Math.hypot(px - p.x, py - p.y) <= br + p.r);
         if (hit) {
           hitPeg = hit;
           tEnd = t;
