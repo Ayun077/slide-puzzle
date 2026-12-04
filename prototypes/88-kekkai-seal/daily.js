@@ -128,8 +128,8 @@
   ];
 
   function pickYokai(rng, size) {
-    const small = ['chochin', 'kasa', 'kappa', 'wanyudo'];
-    const mid = ['yukionna', 'aoandon', 'tengu', 'hannya'];
+    const small = ['chochin', 'kasa', 'kappa', 'wanyudo', 'ameonna', 'nureonna'];
+    const mid = ['yukionna', 'aoandon', 'tengu', 'hannya', 'raiju'];
     const roll = rng();
     if (size >= 7 && roll < 0.15) return 'tamamo';
     if (size >= 6 && roll < 0.6) return mid[Math.floor(rng() * mid.length)];

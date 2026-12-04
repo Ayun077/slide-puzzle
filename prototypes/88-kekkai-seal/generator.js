@@ -15,7 +15,8 @@
 
   const YOKAI_SIZES = {
     chochin: 1, kasa: 1, kappa: 1, wanyudo: 1,
-    yukionna: 2, aoandon: 2, tengu: 2, hannya: 2,
+    ameonna: 1, nureonna: 1,
+    yukionna: 2, aoandon: 2, tengu: 2, hannya: 2, raiju: 2,
     tamamo: 3
   };
 
