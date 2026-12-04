@@ -917,6 +917,7 @@ body::before {
 .np-goals { margin-top: 5px; padding-top: 4px; border-top: 1px dashed var(--ink); }
 .np-grade { margin-top: 5px; font-size: 15px; font-weight: 700; }
 .np-grade b { color: var(--bad); font-size: 20px; }
+.np-sub-stats { margin-top: 4px; font-size: 12px; opacity: .72; }
 .np-unlock { margin-top: 7px; padding: 5px 8px; border: 2px dashed var(--bad); color: var(--bad); font-size: 12.5px; }
 .np-new {
   position: absolute; top: 118px; right: 12px; padding: 4px 10px; font-weight: 900; font-size: 17px; letter-spacing: 2px;

@@ -1,5 +1,5 @@
 // 《魔物保險公司：理賠窗口》卡片內容
-// fx：g 預算、c 投保魔物、t 勇者出動量（越高越糟）
+// fx：g 現金、c 保戶、t 勇者（越高越糟）
 // 選項：label、fx、after（選完的結果）、next（故事線下一張卡的 id，null＝結束）、set（設旗標）、learn（被鑽漏洞時學到的條款）
 // clause：本週啟用了這條條款時，取代「右邊」選項
 window.DESK_DATA = (() => {
@@ -286,21 +286,21 @@ const FRAUDS = [
 
 // ---------- 魔王的每週指令 ----------
 const DIRECTIVES = [
-  { text: '本週結束時，預算至少要有 6。', check: s => s.m.g >= 6 },
-  { text: '本週結束時，投保魔物至少要有 6。', check: s => s.m.c >= 6 },
+  { text: '本週結束時，現金至少要有 6。', check: s => s.m.g >= 6 },
+  { text: '本週結束時，保戶至少要有 6 位。', check: s => s.m.c >= 6 },
   { text: '本週結束時，勇者出動量不能超過 5。', check: s => s.m.t <= 5 },
   { text: '本週學會 1 條新條款，或蓋出 2 次法務藍章。', check: s => s.learnedThisWeek > 0 || s.clauseUsedThisWeek >= 2 },
-  { text: '本週結束時，投保魔物要比週一還多。', check: s => s.m.c > s.weekStart.c },
+  { text: '本週結束時，保戶要比週一還多。', check: s => s.m.c > s.weekStart.c },
   { text: '本週至少識破 1 件無保單硬凹理賠。', check: s => s.fraudsThisWeek >= 1 },
-  { text: '本週結束時，預算要比週一還多（或維持 10）。', check: s => s.m.g > s.weekStart.g || s.m.g >= 10 },
+  { text: '本週結束時，現金要比週一還多（或維持 10）。', check: s => s.m.g > s.weekStart.g || s.m.g >= 10 },
   { text: '本週防禦準備金至少增加 5 G。', check: s => (s.reserve - s.weekStartReserve) >= 5 },
-  { text: '本週結束時，預算與投保魔物皆至少為 5。', check: s => s.m.g >= 5 && s.m.c >= 5 },
+  { text: '本週結束時，現金與保戶皆至少為 5。', check: s => s.m.g >= 5 && s.m.c >= 5 },
   { text: '本週整週突襲理賠不超過 2 件。', check: s => s.raidsThisWeek <= 2 }
 ];
 
 // ---------- 結局 ----------
 const ENDINGS = {
-  fired_g: { title: '預算見底，被開除了', desc: '魔王看著空空的金庫：「保險公司是用來賺錢的，你知道吧？」你被調去當寶箱怪。' },
+  fired_g: { title: '現金見底，被開除了', desc: '魔王看著空空的金庫：「保險公司是用來賺錢的，你知道吧？」你被調去當寶箱怪。' },
   fired_c: { title: '魔物集體退保，被開除了', desc: '魔物們在城門口舉牌：「魔物保險公司只收錢不賠錢」。魔王覺得很丟臉。' },
   fired_t: { title: '勇者打進保險公司', desc: '勇者出動量破表。他們順路把保險公司也打了，還把每個檔案櫃都打開來看。' },
   peace: { title: '勇者走不出新手村', desc: '勇者們被大大小小的理賠糾紛拖住，到現在還在新手村寫報告。魔王城平安無事。' },

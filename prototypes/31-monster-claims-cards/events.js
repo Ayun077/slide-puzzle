@@ -138,7 +138,7 @@ const EVENTS = [
 
   { id: 'retire', who: 'king', nodes: {
     start: { mood: 'sad', text: '「三百年了。勇者殺不完，城門修不完。……如果我不當魔王，你覺得我還能做什麼？」',
-      left: { label: '魔王城需要您', fx: { g: -1, c: 1 }, after: '魔王閉上眼：「……也是。」然後繼續批公文，順手把你的預算也批掉一點。魔物們聽說魔王不走，安心續了保。', next: null },
+      left: { label: '魔王城需要您', fx: { g: -1, c: 1 }, after: '魔王閉上眼：「……也是。」然後繼續批公文，順手把你的現金也批掉一點。魔物們聽說魔王不走，安心續了保。', next: null },
       right: { label: '幫您規劃退休金', fx: { g: -1 }, set: 'kingRetire', after: '你熬夜做了一份試算表。魔王看了一整晚，在背面寫下三個字：「麵包店」。', next: null } }
   } },
 
@@ -208,7 +208,7 @@ const EVENTS = [
 
   { id: 'kingSleep', who: 'king', nodes: {
     start: { mood: 'sleepy', text: '「本王批公文批到失眠了。保險公司有沒有賣『一夜好眠險』？」',
-      left: { label: '本公司沒這險種', fx: { g: -1 }, after: '魔王揉著太陽穴：「連這點創意都沒有。」隔天扣了你一點預算。', next: null },
+      left: { label: '本公司沒這險種', fx: { g: -1 }, after: '魔王揉著太陽穴：「連這點創意都沒有。」隔天扣了你一點現金。', next: null },
       right: { label: '立刻特調熱牛奶保單', fx: { g: -1, c: 1 }, after: '魔王喝完熱牛奶罕見地睡了八小時，隔天精神百倍地替公司背書。', next: 'dream' } },
     dream: { who: 'king', mood: 'proud', text: '「本王夢到勇者還沒走到城門就迷路了。把這份好兆頭印成文宣發下去。」',
       left: { label: '印黑白傳單省錢', fx: { c: 1, t: 1 }, after: '魔物士氣上升，但勇者拿到傳單氣得加緊練等。', next: null },
