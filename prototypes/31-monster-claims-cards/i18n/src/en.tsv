@@ -298,12 +298,12 @@
 297	The Skeleton Grunt went back to his post, got knocked out immediately, and got back in line.
 298	The Skeleton Grunt bought a revival fast pass with the payout.
 299	Skeleton Grunt: "I'm not asking for revival fees, I'm asking for queuing fees... okay, same thing."
-300	By the end of the week, budget must be at least 6.
-301	By the end of the week, insured monsters must be at least 6.
+300	By the end of the week, cash must be at least 6.
+301	By the end of the week, have at least 6 Clients.
 302	By the end of the week, hero activity must not exceed 5.
 303	Learn at least one new clause this week. (Demon Lord: "You only grow by getting scammed.")
-304	By the end of the week, have more insured monsters than on Monday.
-305	Fired: Out of Budget
+304	By the end of the week, have more Clients than on Monday.
+305	Fired: Out of Cash
 306	The Demon Lord looked at the empty vault. "An insurance company is supposed to make money, you know?" You've been reassigned as a mimic.
 307	Fired: Monsters Mass-Cancel
 308	Monsters protested at the castle gate with signs: "Monster Insurance takes money and never pays." The Demon Lord was mortified.
@@ -521,11 +521,11 @@
 520	Fresh Graduate
 521	No particular strengths or weaknesses.
 522	Ex-Hero
-523	The heroes are old classmates: Heroes −2. Monsters don't quite trust you: Monsters −1.
+523	The heroes are old classmates: Heroes −2. Monsters don't quite trust you: Clients −1.
 524	Demon Lord's Distant Relative
 525	Shows up with pocket money: Budget +3. Heroes especially want to beat you: Heroes +1.
 526	Retired Mimic
-527	Every monster knows you: Monsters +2. Spent the budget on new locks: Budget −2.
+527	Every monster knows you: Clients +2. Spent the cash on new locks: Cash −2.
 528	Budget
 529	Monsters
 530	Heroes
@@ -536,18 +536,18 @@
 535	Demon Economy Recovers; Monsters Rush to Buy Insurance
 536	Daily premiums +1.
 537	Gold Prices Soar; Claim Costs Follow
-538	Options that cost budget cost 1 more.
+538	Options that cost cash cost 1 more.
 539	Adventure
 540	Adventurers' Guild Expands Enrollment; New Blood Pours In
 541	Heroes +2 on Monday.
 542	Monster Consumer Protection Group Founded; Deny with Care
-543	Options that lose monsters lose 1 more.
+543	Options that lose Clients lose 1 more.
 544	Local
 545	Dungeon Spring Cleaning Week; Heroes Can't Find the Entrance
 546	No raids, but daily operating costs +1.
 547	Castle
 548	Demon Lord in Great Mood; This Week's Order Pays More
-549	Order met: Budget +4. Missed: −2.
+549	Order met: Cash +4. Missed: −2.
 550	Weather
 551	Cold Snap Hits; Heroes Stay Under the Covers
 552	Heroes −2 on Monday, but daily premiums −1.
@@ -574,7 +574,7 @@
 573	{0} closing: premiums +{1}, wages and costs -{2}, {3}.
 574	net gain {0} today
 575	net loss {0} today
-576	Last week's order met: Budget +{0}
+576	Last week's order met: Cash +{0}
 577	Last week's order missed: Budget -{0}
 578	Heroes leveled up: activity +2
 579	"The hero party has reached the castle gate! What's the insurance company's plan?"
@@ -719,9 +719,9 @@
 718	The Demon Lord picked up the bill and slowly tore it in half in front of you. "Remember what you said today."
 719	The Demon Lord was silent a long time, then smiled. "Good. This castle needs people who aren't afraid to die." Your bonus went to patch the books. Hearing that even the Demon Lord pays his bills, monsters signed up with confidence.
 720	"Three hundred years. The heroes never stop coming; the gate never stops breaking. ...If I weren't the Demon Lord, what do you think I could do?"
-721	The Demon Lord closed his eyes. "...True." Then he went back to signing papers, trimming your budget while he was at it. Hearing he's staying, the monsters renewed their policies.
+721	The Demon Lord closed his eyes. "...True." Then he went back to signing papers, trimming your cash while he was at it. Hearing he's staying, the monsters renewed their policies.
 722	You stayed up all night on a spreadsheet. The Demon Lord read it all night, and on the back wrote one word: "Bakery."
-723	Shows up with pocket money: Budget +2. Heroes especially want to beat you: Heroes +1.
+723	Shows up with pocket money: Cash +2. Heroes especially want to beat you: Heroes +1.
 724	This year's Hero Festival in Starter Village is busier than ever; the line of adventurers reaches the village gate.
 725	Starter Village square packed with adventurers signing up.
 726	The demon economy is recovering, and with money to spare, monsters are adding coverage to their lairs.
@@ -819,22 +819,22 @@
 818	Pre-Job Legal Briefing
 819	(Preview 1 clause free to stamp blue on loopholes)
 820	Legal Training (Optional)
-821	(Spend 1 Budget to learn early, or skip)
-822	Study "{0}" (Budget −1)
+821	(Spend 1 Cash to learn early, or skip)
+822	Study "{0}" (Cash −1)
 823	Skip training, focus on work
 824	Learned clause "{0}"{1}.
-825	 (Budget −1)
-826	Last directive failed: Budget −{0}
+825	 (Cash −1)
+826	Last directive failed: Cash −{0}
 827	Last directive missed (Letter Opener waived penalty)
 828	Heroes leveled up: Threat +{0}
 829	 (softened by PR Crow Perch)
 830	Suspicious ink blot
 831	By Clause: {0} (Over-limit: Monsters −1)
 832	By Clause: {0} ({1} free left this week)
-833	[Goblin Abacus] Saved 1 Budget
+833	[Goblin Abacus] Saved 1 Cash
 834	[Skull Paperweight] Held the form, 1 fewer monster left
-835	[Dual Legal Inkpad] Legal handling fee: Budget +1
-836	[Mimic Piggy Bank] 2nd monster gain: Budget +1
+835	[Dual Legal Inkpad] Legal handling fee: Cash +1
+836	[Mimic Piggy Bank] 2nd monster gain: Cash +1
 837	UNINSURED · DENIED
 838	[Audit Magnifier] Fraud bust bonus: Budget +2, Heroes −1
 839	Uninsured claim busted! Budget +1
@@ -869,18 +869,18 @@
 868	Demon Castle General Affairs
 869	Keep at your window · No replacements
 870	Pick one desk relic to place on your claims counter:
-871	First 2 choices each week that lose monsters lose 1 fewer; reveals exact Monster changes.
+871	First 2 choices each week that lose Clients lose 1 fewer; reveals exact Client changes.
 872	Catching uninsured claims gives Budget +2, Heroes −1, marks suspects, and reveals exact Hero changes.
-873	When insured monsters reach 8+, daily closing premiums gain +1 extra; reveals exact Monster changes.
-874	+2 free Legal Blue Stamps/week, +1 Budget per blue stamp, and flags choices that teach New Precedents.
+873	When Clients reach 8+, daily closing premiums gain +1 extra; reveals exact Client changes.
+874	+2 free Legal Blue Stamps/week, +1 Cash per blue stamp, and flags choices that teach New Precedents.
 875	Weekend hero level-up drops to +1 (if Heroes ≥ 5 on pickup, −1 now); reveals exact Hero changes.
-876	First 2 choices each week costing 2+ Budget cost 1 less.
-877	Every 2 choices that gain monsters grant Budget +1; reveals exact Monster changes.
+876	First 2 choices each week costing 2+ Cash cost 1 less.
+877	Every 2 choices that gain Clients grant Cash +1; reveals exact Client changes.
 878	Raises Raid Claim hero threshold by 2 (1 raid at Heroes 7); reveals exact Hero changes.
-879	Demon King directives give +2 extra on success, 0 penalty on fail (Budget +1 now).
+879	Demon King directives give +2 extra on success, 0 penalty on fail (Cash +1 now).
 880	Skeleton Accountant's Ledger
-881	Reveals exact Monster and Hero changes; Friday closing grants Budget +1 if Budget is 5–8.
-882	[Skeleton Accountant's Ledger] Balanced books bonus: Budget +1
+881	Reveals exact Client and Hero changes; Friday closing grants Cash +1 if Cash is 5–8.
+882	[Skeleton Accountant's Ledger] Balanced books bonus: Cash +1
 883	Affects {0}
 884	New Precedent
 885	No direct change
@@ -1154,7 +1154,7 @@
 1153	Gold hits the vault, though the imp mutters you're mercenary and skips referring a friend.
 1154	"Paperwork has given me insomnia. Does this insurance company sell 'Good Night's Sleep Insurance'?"
 1155	We don't offer that
-1156	The Demon Lord rubs his temples: "Zero creativity." He docks your budget the next morning.
+1156	The Demon Lord rubs his temples: "Zero creativity." He docks your cash the next morning.
 1157	Draft a warm-milk policy
 1158	After a rare eight hours of sleep, the refreshed Demon Lord publicly endorses your desk.
 1159	"I dreamed the heroes got lost before reaching the gate. Print that good omen as flyers."
@@ -1213,9 +1213,9 @@
 1212	Hero Alvin watches the stock ticker intently.
 1213	Learn 1 new clause this week, or stamp 2 blue Legal Clauses.
 1214	Catch at least 1 uninsured fraud claim this week.
-1215	End the week with more Gold than Monday (or stay at 10).
+1215	End the week with more Cash than Monday (or stay at 10).
 1216	Gain at least 5 G in Defense Reserve this week.
-1217	End the week with at least 5 Gold and 5 Insured Monsters.
+1217	End the week with at least 5 Cash and 5 Clients.
 1218	Keep Raid claims to at most 2 for the entire week.
 1219	Kept awake for 2 weeks by Miss Ghost, the Hero fell asleep at the castle gate. Monsters gently carried him back home.
 1220	"Hear the vault's running dry? Our Demon Loan Sharks offer 3G with zero collateral! Interest... settled at Week 2 closing."
@@ -1270,7 +1270,7 @@
 1269	Steward Pro Pack
 1270	One-time purchase (~US$2.99) to permanently upgrade your desk:
 1271	Remove all rewarded ads forever (free Revive, Reroll & Pinned Projects!)
-1272	Unlock Endless Mode: Carry Budget, Clients & Relics into Week 3+! Free daily Clause + weekly VIP Claims to push your max weeks & score!
+1272	Unlock Endless Mode: Carry Cash, Clients & Relics into Week 3+! Free daily Clause + weekly VIP Claims to push your max weeks & score!
 1273	Directly support the indie dev adding more monster events
 1274	Unlock Pro Pack Now (Demo Sim)
 1275	Pro Pack Active
@@ -1278,10 +1278,10 @@
 1277	Thanks for supporting Demon Castle Insurance
 1278	Not Now, Back to Desk
 1279	Ace Inspector
-1280	Weekly free Clause +1 & +1 suspect claim; starting Budget −1.
+1280	Weekly free Clause +1 & +1 suspect claim; starting Cash −1.
 1281	Castle Steward
 1282	Start with 5G Reserve (begin as Clerk); starting Heroes +1.
-1283	Fraud busts upgrade to Budget +3, Heroes −1, Reserve +3; suspect forms show ink stains & exact Hero deltas.
+1283	Fraud busts upgrade to Cash +3, Heroes −1, Reserve +3; suspect forms show ink stains & exact Hero deltas.
 1284	Diamond Gold Stamp
 1285	+120 Score per stamp; +2 Combo when using a Clause stamp.
 1286	Demon Gossip Board
@@ -1289,7 +1289,7 @@
 1288	Golden Bell
 1289	Double Score (×2) on VIP Claims & Fraud Busts; +2G Reserve on pickup.
 1290	Slime Crown
-1291	With 7+ clients: double daily rent Score & +1 Budget on Friday.
+1291	With 7+ clients: double daily rent Score & +1 Cash on Friday.
 1292	Raid threshold drops to 3 Heroes.
 1293	Legal
 1294	Demon Law Week: Clause Stamps Doubled
@@ -1299,7 +1299,7 @@
 1298	Market
 1299	Village Weapon Sale Drains Heroes' Wallets
 1300	Buy-one-get-one shields keep adventurers queued up instead of raiding.
-1301	Mon Heroes −1, but spending options cost +1 Budget this week.
+1301	Mon Heroes −1, but spending options cost +1 Cash this week.
 1302	Huge lines outside the Starter Village armory.
 1303	Steward Issues Claims Subsidy to Retain Clients
 1304	Concerned by cancellations, Steward sends petty cash to every desk.
@@ -1313,11 +1313,11 @@
 1312	Clerk
 1313	Free Clause +1
 1314	Lead
-1315	Budget +1 & Bonus Desk Relic
+1315	Cash +1 & Bonus Desk Relic
 1316	Dir.
 1317	Heroes −1
 1318	Chief
-1319	Reserve Goal Met! Budget +2
+1319	Reserve Goal Met! Cash +2
 1320	Dragon Pact
 1321	Negotiate a 20% off pact with Baros the Dragon (affects ending)
 1322	Hero Policy
@@ -1332,7 +1332,7 @@
 1331	Plan the Demon King's retirement bakery (affects ending)
 1332	Slime IPO
 1333	Take Slime Insurance public (affects ending)
-1334	End of Week 2 Fri: Budget ≥ 7
+1334	End of Week 2 Fri: Cash ≥ 7
 1335	End of Week 2 Fri: Clients ≥ 8
 1336	End of Week 2 Fri: Heroes ≤ 3
 1337	Learn 2 clauses or stamp Clause 3 times
@@ -1356,13 +1356,13 @@
 1355	Defense Reserve & Rank
 1356	Insured monsters. If a claimant isn't listed, tap 'No Policy' to bust fraud!
 1357	Welcome Back • Week {0} {1}
-1358	Budget +1 & Got "{0}"
+1358	Cash +1 & Got "{0}"
 1359	Rank Up!
 1360	Promoted to "{0}"!
 1361	Goal Complete!
-1362	Instant Reward: Budget +1 • Reserve +3 • Free Clause +1
+1362	Instant Reward: Cash +1 • Reserve +3 • Free Clause +1
 1363	★ Closed
-1364	Loan Debt: Need Budget ≥ 5 at Week 2 closing to avoid takeover
+1364	Loan Debt: Need Cash ≥ 5 at Week 2 closing to avoid takeover
 1365	Loan Debt
 1366	Safe
 1367	Need ≥5G
@@ -1375,8 +1375,8 @@
 1374	 (Reward: Budget +{0} • Reserve +3)
 1375	Endless • W{0} {1}
 1376	Week 2 • {0} [Siege]
-1377	Last Week's Order Met: Budget +{0}, Reserve +3
-1378	[Slime Crown] 7+ Clients Royal Dividend: Budget +1
+1377	Last Week's Order Met: Cash +{0}, Reserve +3
+1378	[Slime Crown] 7+ Clients Royal Dividend: Cash +1
 1379	"The last adjuster even paid the Hero's medical bills—he's a mimic on 1F now. This stamp is yours. Heroes arrive in 2 weeks. Don't go broke."
 1380	 up
 1381	 down
@@ -1389,11 +1389,11 @@
 1388	Clause: {0} ({1} free left • Reserve +1)
 1389	★ VIP Claim
 1390	⚡ Dual Rush
-1391	[Tip] A loophole! Tap the blue Clause stamp below to deny for free + gain Reserve!
+1391	[Tip] A loophole! Tap the blue Clause stamp below to deny for free + gain Cash +1!
 1392	[Tip] Check the Client Roster below—this monster isn't insured! Tap 'No Policy' to bust fraud!
-1393	Tap 'Stamp & Start' below! Top bars track Budget, Clients & Heroes.
+1393	Tap 'Stamp & Start' below! Top bars track Cash, Clients & Heroes.
 1394	[Siege Rush] Two monsters are crowding the desk! You can only save one side—the other goes overdue.
-1395	Loophole detected! Use the blue Clause stamp to deny for free + gain Reserve.
+1395	Loophole detected! Use the blue Clause stamp to deny for free + gain Cash +1.
 1396	No policy? Check the Client Roster below—tap 'No Policy' if missing!
 1397	Left: Deny, Right: Approve (↑Green=Good, ↓Red=Cost, more • = bigger). Check roster above.
 1398	Fraud Busted!
@@ -1430,12 +1430,12 @@
 1429	Goals {0}/{1}
 1430	Relics {0}
 1431	Projects {0}
-1432	Instant reward: Budget +1 • Reserve +3 • Clause +1
+1432	Instant reward: Cash +1 • Reserve +3 • Clause +1
 1433	Checked on Week 2 Friday
 1434	Endless W{0}•{1}
 1435	Survived all 2 weeks.
 1436	Hero Stuck in Village Filing Claims Until Week 2
-1437	Rumor: Drain the company vault to 0 Budget.
+1437	Rumor: Drain the company vault to 0 Cash.
 1438	Rumor: Keep denying until the last client cancels.
 1439	Rumor: Let Hero Threat reach 10.
 1440	Rumor: Keep Heroes at 2 or below by the end of Week 2.
@@ -1443,12 +1443,12 @@
 1442	Rumor: Have 7+ clients and rally them to defend the castle.
 1443	Rumor: Sign the 20% off Dragon Pact and rally clients in the finale.
 1444	Rumor: Send Miss Ghost to the Hero's home and keep Heroes ≤ 5.
-1445	Rumor: Save Budget ≥ 6 (or Reserve goal) and pick Full Payout in the finale.
-1446	Rumor: Pick Full Payout with Budget < 6 and Reserve short of goal.
+1445	Rumor: Save Cash ≥ 6 (or Reserve goal) and pick Full Payout in the finale.
+1446	Rumor: Pick Full Payout with Cash < 6 and Reserve short of goal.
 1447	Rumor: Rally clients in the finale with fewer than 7 clients.
 1448	Rumor: Hire the Reincarnated Hero and pick Full Payout in the finale.
 1449	Rumor: Plan the King's retirement and rally clients in the finale.
-1450	Rumor: Borrow from Loan Sharks and end with Budget < 5.
+1450	Rumor: Borrow from Loan Sharks and end with Cash < 5.
 1451	Rumor: Launch the Slime IPO, keep Clients ≥ 6, and pick Full Payout.
 1452	[Endless Mode] The Demon King renewed your contract—survive Week 3+!
 1453	 (Goal Met!)
@@ -1500,7 +1500,7 @@
 1499	Demon Era • Week 2 Fri
 1500	Save Front Page (PNG)
 1501	Start Endless Mode (Week 3+)
-1502	Carry over your Budget, Clients & Relics into Week 3+! Daily 1st Clause is free, with weekly Siege bonuses & VIP Claims until you fall.
+1502	Carry over your Cash, Clients & Relics into Week 3+! Daily 1st Clause is free, with weekly Siege bonuses & VIP Claims until you fall.
 1503	2-Week Goal: Save 24 Reserve to become Chief Actuary
 1504	Run Score & Combo Multiplier (stack combos via steady reviews, fraud busts & clause stamps!)
 1505	"So many denials! Monsters are picketing outside with 'SHADY INSURANCE' banners!"
@@ -1740,3 +1740,5 @@
 1739	⚡ Daily Shift (5-Day Challenge)
 1740	★ Director Deluxe: Ad-Free Forever + Route Pin
 1741	"Every 2 clients pay 1G/day in premiums, and I'm collecting 10G on Friday! Don't run out of Cash, lose all Clients, or let Heroes reach the gate."
+1742	Training Passed
+1743	Alters Final Ending
