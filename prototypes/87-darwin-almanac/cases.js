@@ -1237,7 +1237,7 @@ const CASES = [
         step: "STEP 2 / 2",
         icon: "🔩",
         title: "車底的生鏽螺絲",
-        desc: "躺在車底用力轉生鏽螺絲時，撐住車輪的空心磚突然發出一聲細微「咯吱」聲。",
+        desc: "躺在車底用力轉生鏽螺絲，車身跟著輕輕晃了一下，空心磚那邊傳來一點細碎聲，大概是壓到小石子。",
         facts: [
           { label: "車身懸空高度", value: "35 公分" },
           { label: "已省下工資", value: "US$280" },
@@ -1245,14 +1245,14 @@ const CASES = [
         ],
         choices: [
           {
-            label: "聽見異音立刻極限滑出車底",
+            label: "先滑出來看看磚塊",
             meta: "先滑出來再重新研究怎麼修",
             rationale: "OS：剛剛那聲好像是水泥裂開的聲音……先出來再說！",
             actionAnim: "cb_crawl_out",
             endingId: "E21",
           },
           {
-            label: "只差一顆，抓緊扳手猛力一拉",
+            label: "只差一顆，抓緊扳手用力一拉",
             meta: "耗時：2 秒｜距離完工：最後 1 顆螺絲",
             rationale: "OS：應該只是磚塊壓到小石頭磨出的聲音，咬牙用力轉開這顆就收工了！",
             actionAnim: "cb_pull_wrench",

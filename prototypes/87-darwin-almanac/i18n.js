@@ -917,10 +917,10 @@
           },
           cb_2: {
             title: "Rusted Exhaust Bolt",
-            desc: "Lying under the car, you torque a rusted bolt—and a cinder block suddenly lets out a faint 'crunch.'",
+            desc: "Under the car, you heave on a rusted bolt; the body rocks slightly and a faint gritty sound comes from the blocks, probably a pebble being crushed.",
             choices: [
-              "Hear the crunch and roll clear fast",
-              "One bolt left—yank the wrench hard"
+              "Slide out and check the blocks",
+              "One bolt left; grip the wrench and yank"
             ]
           }
         },
@@ -974,10 +974,10 @@
           },
           cb_2: {
             title: "車の下の錆びたボルト",
-            desc: "車の下で固いボルトに力を入れた瞬間、ブロックから微かな「ミシッ」という音がした。",
+            desc: "車の下で錆びたボルトに力を込めると、車体が少し揺れ、ブロックの方から細かい音。小石を踏んだのだろう。",
             choices: [
-              "異音を聞き即座に車下から脱出",
-              "あと1本、レンチを全力で引く"
+              "いったん出てブロックを確かめる",
+              "あと1本、レンチを握って思い切り引く"
             ]
           }
         },

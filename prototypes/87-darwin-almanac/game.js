@@ -765,9 +765,47 @@ function startCase(caseId) {
   state.currentNodeId = caseObj.startNode;
   state.tags = [];
   state.history = [];
+  state.examLead = null;
+
+  // 鑑定模式：第一步通常有現成的「撤退」安全出口，直接從第二步開始，並附上第一步的前情
+  if (state.exam && state.exam.active) {
+    const lead = findExamLead(caseObj);
+    if (lead) {
+      (lead.choice.addTags || []).forEach((t) => { if (!state.tags.includes(t)) state.tags.push(t); });
+      state.examLead = { nodeId: caseObj.startNode, choiceIndex: lead.index };
+      state.currentNodeId = lead.target;
+    }
+  }
 
   switchView("play");
   renderPlayNode();
+}
+
+function choiceEndingId(ch) {
+  if (ch.endingId) return ch.endingId;
+  if (ch.next && ENDINGS[ch.next]) return ch.next;
+  return null;
+}
+
+// 找出第一步「唯一往下走」的選項；第二步必須同時有安全與非安全結局，才能跳過第一步
+function findExamLead(caseObj) {
+  const nodes = caseObj && caseObj.nodes;
+  const start = nodes && nodes[caseObj.startNode];
+  if (!start || !Array.isArray(start.choices)) return null;
+  const advancing = [];
+  start.choices.forEach((ch, index) => {
+    if (choiceEndingId(ch) || ch.conditionalEnding) return;
+    const target = ch.nextNode || ch.next;
+    if (target && nodes[target]) advancing.push({ choice: ch, index, target });
+  });
+  if (advancing.length !== 1) return null;
+  const nextChoices = nodes[advancing[0].target].choices || [];
+  const cats = nextChoices.map((ch) => {
+    const eid = choiceEndingId(ch);
+    return eid && ENDINGS[eid] ? ENDINGS[eid].category : null;
+  });
+  if (!cats.includes("safe") || !cats.some((c) => c && c !== "safe")) return null;
+  return advancing[0];
 }
 
 function shuffleList(arr) {
@@ -828,8 +866,9 @@ function startExamTimer() {
     dom.examTimerFill.classList.remove("is-urgent");
   }
   const startAt = Date.now();
-  const totalMs = EXAM_TIMER_SEC * 1000;
-  examTimerLastTick = EXAM_TIMER_SEC;
+  const timerSec = state.examLead ? EXAM_TIMER_SEC + 5 : EXAM_TIMER_SEC;
+  const totalMs = timerSec * 1000;
+  examTimerLastTick = timerSec;
 
   const updateBar = () => {
     if (!state.exam || !state.exam.active || state.isAnimating || state.activeView !== "play") {
@@ -1051,7 +1090,18 @@ function renderPlayNode() {
   }
 
   dom.nodeTitle.textContent = node.title;
-  dom.nodeDesc.innerHTML = formatNodeDesc(node.desc);
+  let descHtml = formatNodeDesc(node.desc);
+  const lead = state.examLead;
+  if (lead && state.exam && state.exam.active && state.currentNodeId !== lead.nodeId) {
+    const startNode = caseObj.nodes[lead.nodeId];
+    const picked = startNode && startNode.choices ? startNode.choices[lead.choiceIndex] : null;
+    if (startNode && picked) {
+      descHtml =
+        `<span class="exam-lead">${formatNodeDesc(startNode.desc)}<br>→ ${formatNodeDesc(picked.label || picked.text || "")}</span>` +
+        descHtml;
+    }
+  }
+  dom.nodeDesc.innerHTML = descHtml;
 
   renderChoicesForNode(node, true);
   renderExamBar();
