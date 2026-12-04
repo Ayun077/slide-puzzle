@@ -1532,7 +1532,8 @@ func show_main() -> void:
 		col.add_child(dock)
 	# 季節祭典只在祭典期間出現（主頁上方獨立一行，見 adventure.festival_entry）
 	# 2026-11-28 開發者：「希望在遊戲開始前就命好名了」→ 第一次開遊戲先取名字（舊玩家沒取過的也問一次）
-	var ask_name: bool = SaveData.enabled and Leaderboard.level_online() and not "name_ask" in SaveData.store.data["seen_intro"] and String(SaveData.store.data.get("nickname", "")) == ""
+	# 2026-12-04：取名字延到過完第 1 關回主頁再問（第一次打開就先跳輸入框，玩家還沒玩就被擋；過關後「排行榜上的名字」才有意義）
+	var ask_name: bool = SaveData.enabled and cleared >= 1 and Leaderboard.level_online() and not "name_ask" in SaveData.store.data["seen_intro"] and String(SaveData.store.data.get("nickname", "")) == ""
 	if SaveData.enabled and cleared == 0 and not "ftue_welcome" in SaveData.store.data["seen_intro"]:
 		SaveData.store.data["seen_intro"].append("ftue_welcome")
 		if Release.PORTAL:
@@ -1545,10 +1546,7 @@ func show_main() -> void:
 			_start_ftue_level.call_deferred()
 			return
 		SaveData.save_data()
-		if ask_name:
-			_ask_first_name(_story_page.bind(0))
-		else:
-			_story_page(0)
+		_story_page(0)
 	elif ask_name:
 		_ask_first_name(_close_dialog)
 	elif SaveData.enabled and cleared >= 1 and WelcomeGift.can_claim(SaveData.store, SaveData.today()):
