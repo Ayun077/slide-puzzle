@@ -642,6 +642,47 @@
     updateHintButton();
     renderBoard();
     updateToolbar();
+
+    // 換到新的關卡才播放妖怪現身（重置、重玩不播）
+    if (lvl.id !== lastAppearId) {
+      lastAppearId = lvl.id;
+      showYokaiAppear(lvl);
+    }
+  }
+
+  let lastAppearId = null;
+  let appearTimer = null;
+
+  /** 妖怪現身卡：大圖、名號、一句台詞；點一下或 2.2 秒後消失 */
+  function showYokaiAppear(lvl) {
+    hideYokaiAppear();
+    const y = lvl.yokai ? YOKAI_BY_ID[lvl.yokai.id] : null;
+    if (!y) return;
+    const el = document.createElement('div');
+    el.className = 'yokai-appear';
+    el.innerHTML = `
+      <div class="yokai-appear-card">
+        <div class="yokai-appear-art">${y.img ? `<img src="${y.img}" alt="" />` : `<span>${y.name}</span>`}</div>
+        <div class="yokai-appear-text">
+          <div class="yokai-appear-rank">${y.rank}現身</div>
+          <div class="yokai-appear-name">${y.name}</div>
+          <div class="yokai-appear-line">${y.taunt || ''}</div>
+        </div>
+      </div>`;
+    el.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      hideYokaiAppear();
+    });
+    boardWrap.appendChild(el);
+    appearTimer = setTimeout(hideYokaiAppear, 2200);
+  }
+
+  function hideYokaiAppear() {
+    clearTimeout(appearTimer);
+    boardWrap.querySelectorAll('.yokai-appear').forEach((n) => {
+      n.classList.add('leaving');
+      setTimeout(() => n.remove(), 260);
+    });
   }
 
   // =========================================================
@@ -883,18 +924,37 @@
           class: allSealed ? 'yokai-frame-sealed' : 'yokai-frame-unsealed'
         })
       );
+      // 妖怪本體：平常輕輕浮動、被圈住時掙扎、過關時被吸進印章
+      const mood = isWon ? 'captured' : (allSealed ? 'struggling' : 'idle');
+      const body = createSvgEl('g', { class: `yokai-body ${mood}` });
+      // 每次重畫都會重建元素，用負的 delay 讓動畫接續播放，不會每點一下就從頭跳
+      if (mood !== 'captured') body.style.animationDelay = `-${Math.round(performance.now() % 3200)}ms`;
       const imgPad = Math.max(4, Math.min(yw, yh) * 0.06);
-      yokaiLayer.appendChild(
-        createSvgEl('image', {
-          href: yData.img,
-          x: yx + imgPad,
-          y: yy + imgPad,
-          width: yw - imgPad * 2,
-          height: yh - imgPad * 2,
-          preserveAspectRatio: 'xMidYMid meet',
-          class: 'yokai-art'
-        })
-      );
+      if (yData.img) {
+        body.appendChild(
+          createSvgEl('image', {
+            href: yData.img,
+            x: yx + imgPad,
+            y: yy + imgPad,
+            width: yw - imgPad * 2,
+            height: yh - imgPad * 2,
+            preserveAspectRatio: 'xMidYMid meet',
+            class: 'yokai-art'
+          })
+        );
+      } else {
+        // 還沒有畫像的妖怪：只顯示名字
+        const fs = Math.min(yw, yh) * (yData.name.length > 2 ? 0.26 : 0.32);
+        const nameEl = createSvgEl('text', {
+          x: yx + yw / 2,
+          y: yy + yh / 2 + fs * 0.35,
+          'font-size': fs,
+          class: 'yokai-name-only'
+        });
+        nameEl.textContent = yData.name;
+        body.appendChild(nameEl);
+      }
+      yokaiLayer.appendChild(body);
     }
     boardSvg.appendChild(yokaiLayer);
 
@@ -1413,9 +1473,11 @@
       catDialogueBar.classList.remove('hidden');
     }
 
+    hideYokaiAppear();
     renderBoard();
     Audio.playVictory();
     playVictoryTrace();
+    showSealLine(lvl);
     spawnVictoryParticles();
     updateToolbar();
   }
@@ -1481,9 +1543,20 @@
     boardWrap.classList.add('stamp-hit');
   }
 
+  /** 被封印的妖怪說最後一句話 */
+  function showSealLine(lvl) {
+    const y = lvl.yokai ? YOKAI_BY_ID[lvl.yokai.id] : null;
+    if (!y || !y.sealLine) return;
+    const el = document.createElement('div');
+    el.className = 'yokai-seal-line';
+    el.innerHTML = `<span class="who">${y.name}</span>${y.sealLine}`;
+    boardWrap.appendChild(el);
+    setTimeout(() => el.remove(), 3600);
+  }
+
   function hideSealStamp() {
     clearTimeout(stampTimer);
-    boardWrap.querySelectorAll('.seal-stamp').forEach((n) => n.remove());
+    boardWrap.querySelectorAll('.seal-stamp, .yokai-seal-line').forEach((n) => n.remove());
     boardWrap.classList.remove('stamp-hit');
   }
 
@@ -1771,6 +1844,7 @@
   function showGame(levelIdx, daily = false) {
     homeScreen.classList.add('hidden');
     appShell.classList.remove('hidden');
+    lastAppearId = null; // 從主頁進來一律播放妖怪現身
     loadLevel(levelIdx, daily);
   }
 
@@ -1874,7 +1948,9 @@
       card.className = `yokai-card ${unlocked ? 'unlocked' : 'locked'}`;
       card.innerHTML = `
         <div class="yokai-card-img-wrap">
-          <img class="yokai-card-img" src="${y.img}" alt="${unlocked ? y.name : '未封印妖怪'}" />
+          ${y.img
+            ? `<img class="yokai-card-img" src="${y.img}" alt="${unlocked ? y.name : '未封印妖怪'}" />`
+            : `<span class="yokai-card-noimg">${unlocked ? y.name : '？'}</span>`}
         </div>
         <div class="yokai-card-name">${unlocked ? y.name : '？？？'}</div>
         <div class="yokai-card-rank rank-${y.rank}">${y.rank}・${y.sizeLabel}</div>
@@ -1882,7 +1958,7 @@
       card.addEventListener('click', () => {
         yokaiDetailBox.classList.remove('hidden');
         if (unlocked) {
-          yokaiDetailBox.innerHTML = `<strong>【${y.rank}】${y.name}（佔 ${y.sizeLabel} 格）</strong><br/>${y.lore}`;
+          yokaiDetailBox.innerHTML = `<strong>【${y.rank}】${y.name}（佔 ${y.sizeLabel} 格）</strong><br/>${y.lore}${y.taunt ? `<br/><span class="yokai-detail-quote">${y.taunt}</span>` : ''}`;
         } else {
           const targetLvl = LEVELS.find((l) => l.yokai && l.yokai.id === y.id);
           yokaiDetailBox.innerHTML = `尚未封印此妖怪。前往 <strong>第 ${targetLvl ? targetLvl.id : '?'} 關</strong> 即可收服！`;
@@ -1957,5 +2033,6 @@
   initTheme();
   initAmbientCanvas();
   loadLevel(0);
+  hideYokaiAppear();
   showHome();
 })();

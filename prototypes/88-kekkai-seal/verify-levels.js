@@ -100,7 +100,9 @@ for (const level of levels) {
   if (level.yokai && !catIds.has(level.yokai.id)) fail(`Level ${level.id}: FAIL - 妖怪 ${level.yokai.id} 不在圖鑑`);
 }
 for (const y of YOKAI_CATALOG) {
-  if (!fs.existsSync(path.join(__dirname, y.img))) fail(`Yokai ${y.id}: FAIL - 找不到圖 ${y.img}`);
+  // 沒有畫像的妖怪 img 留空（畫面只顯示名字）；有填就必須存在
+  if (y.img && !fs.existsSync(path.join(__dirname, y.img))) fail(`Yokai ${y.id}: FAIL - 找不到圖 ${y.img}`);
+  if (!y.taunt || !y.sealLine) fail(`Yokai ${y.id}: FAIL - 缺少現身或封印台詞`);
   if (!Gen.YOKAI_SIZES[y.id]) fail(`Yokai ${y.id}: FAIL - 生成器沒有大小設定`);
 }
 const ch2Ids = levels.filter((l) => l.chapter === 2).map((l) => l.yokai.id);

@@ -1643,3 +1643,182 @@ body.purified-mode .altar-backdrop {
   .victory-trace { animation-duration: 1ms !important; }
   .seal-stamp { animation: none; transform: rotate(-10deg); }
 }
+
+/* =========================================================
+   2026-12-05：妖怪的存在感（浮動、掙扎、被封、現身卡、最後一句話）
+   ========================================================= */
+.yokai-body {
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+  pointer-events: none;
+}
+
+.yokai-body.idle { animation: yokaiFloat 3.2s ease-in-out infinite; }
+.yokai-body.struggling { animation: yokaiStruggle 0.42s ease-in-out infinite; }
+.yokai-body.struggling .yokai-art { filter: drop-shadow(0 0 6px var(--vermilion)) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.55)); }
+.yokai-body.captured {
+  transform-origin: 50% 50%;
+  animation: yokaiCaptured 1.2s cubic-bezier(0.55, 0, 0.8, 0.4) forwards;
+}
+
+@keyframes yokaiFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes yokaiStruggle {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  25% { transform: translate(-1.5px, 0) rotate(-2.5deg); }
+  75% { transform: translate(1.5px, -1px) rotate(2.5deg); }
+}
+
+@keyframes yokaiCaptured {
+  0% { transform: scale(1) rotate(0); opacity: 1; }
+  30% { transform: scale(1.12) rotate(-4deg); opacity: 1; }
+  100% { transform: scale(0.08) rotate(200deg); opacity: 0; }
+}
+
+.yokai-name-only {
+  fill: var(--text-main);
+  font-family: var(--font-serif);
+  font-weight: 800;
+  text-anchor: middle;
+  letter-spacing: 0.05em;
+  paint-order: stroke;
+  stroke: var(--bg-shell);
+  stroke-width: 3px;
+}
+
+.yokai-card-noimg {
+  font-family: var(--font-serif);
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--text-main);
+}
+
+.yokai-detail-quote {
+  display: inline-block;
+  margin-top: 6px;
+  color: var(--gold);
+  font-family: var(--font-serif);
+}
+
+/* 妖怪現身卡 */
+.yokai-appear {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.72));
+  z-index: 5;
+  animation: appearFade 0.25s ease-out;
+  cursor: pointer;
+}
+
+.yokai-appear.leaving { animation: appearOut 0.26s ease-in forwards; }
+
+.yokai-appear-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px 16px 14px;
+  max-width: 88%;
+  background: var(--bg-modal);
+  border: 1px solid var(--vermilion);
+  border-left: 4px solid var(--vermilion);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  animation: appearSlide 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.yokai-appear-art {
+  flex: 0 0 auto;
+  width: 108px;
+  height: 108px;
+  display: grid;
+  place-items: center;
+}
+
+.yokai-appear-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
+  animation: yokaiFloat 3.2s ease-in-out infinite;
+}
+
+.yokai-appear-art span {
+  font-family: var(--font-serif);
+  font-weight: 800;
+  font-size: 34px;
+  color: var(--text-main);
+  writing-mode: vertical-rl;
+}
+
+.yokai-appear-rank {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--vermilion);
+  font-weight: 700;
+}
+
+.yokai-appear-name {
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+.yokai-appear-line {
+  margin-top: 6px;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  color: var(--gold);
+  line-height: 1.5;
+}
+
+@keyframes appearFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes appearOut { to { opacity: 0; } }
+@keyframes appearSlide {
+  from { transform: translateX(-40px) skewX(-6deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* 被封印時的最後一句話 */
+.yokai-seal-line {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  transform: translateX(-50%);
+  max-width: 86%;
+  padding: 8px 14px;
+  background: var(--bg-modal);
+  border: 1px solid var(--gold);
+  border-radius: 14px;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  color: var(--text-main);
+  text-align: center;
+  z-index: 4;
+  pointer-events: none;
+  animation: sealLineIn 3.6s ease forwards;
+}
+
+.yokai-seal-line .who {
+  display: block;
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: 0.2em;
+  margin-bottom: 2px;
+}
+
+@keyframes sealLineIn {
+  0% { opacity: 0; transform: translate(-50%, 8px); }
+  8%, 85% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, -6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yokai-body.idle, .yokai-body.struggling, .yokai-appear-art img { animation: none; }
+}
