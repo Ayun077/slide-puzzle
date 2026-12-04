@@ -1473,6 +1473,7 @@ function syncOnboardingUi() {
 
 function startDay(isColdOpen = false) {
   syncOnboardingUi();
+  const dm = state.dailyMod && state.dailyMod.fx;
   const di = dayIndex();
   const q = [];
   const curatedFirstDay = isColdOpen && state.isFirstRun;
@@ -1498,7 +1499,6 @@ function startDay(isColdOpen = false) {
   const claims = ordered('claim');
   const events = ordered('event');
   const picks = [];
-  const dm = state.dailyMod && state.dailyMod.fx;
   const wantRush = ((dm && dm.rushEveryDay) || (state.week >= WEEKS && state.day <= 3)) && RUSHES.length > 0;
   const arcLimit = wantRush ? 1 : 2;
   if (!picks.length && claims.length) picks.push(claims.shift());

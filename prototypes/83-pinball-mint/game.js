@@ -6086,6 +6086,7 @@
       nudgeRightBtn.disabled = (run.nudgesLeft || 0) <= 0 || run.gameOver;
     }
 
+    const lang = (save && save.settings && save.settings.lang) || 'zh-Hant';
     const relicKey = `${run.relics.map(rid => `${rid}:${relicLv(rid)}`).join(',')}|${lang}`;
     if (relicStrip.dataset.key !== relicKey) {
       relicStrip.dataset.key = relicKey;
