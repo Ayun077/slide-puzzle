@@ -1,4 +1,4 @@
-"""把作品集大廳與內建小遊戲（昭和遊技場、魔物保險公司）打包成可一鍵部署的靜態網站；方塊露營則外連至獨立部署的最新版。
+"""把作品集大廳與內建小遊戲（魔物保險公司、昭和遊技場、達爾文牌冊、結界師・怪談封印）打包成可一鍵部署的靜態網站；方塊露營則外連至獨立部署的最新版。
 
 用法（在專案根目錄）：
     python tools/build_portfolio.py
@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build" / "portfolio"
 GAMES = OUT / "games"
 
-SKIP_NAMES = {"stamp-styles-preview.html", "build_single.py", "STORIES.md", "README.md", "style-gallery.html", "styles", "card-*.jpg"}
+SKIP_NAMES = {"stamp-styles-preview.html", "build_single.py", "STORIES.md", "README.md", "style-gallery.html", "styles", "card-*.jpg", "verify-levels.js", "HANDOFF.md"}
 
 
 def copy_clean(src: Path, dst: Path) -> None:
@@ -36,6 +36,7 @@ def main() -> None:
     copy_clean(ROOT / "prototypes" / "31-monster-claims-cards", GAMES / "monster-claims")
     copy_clean(ROOT / "prototypes" / "83-pinball-mint", GAMES / "showa-parlor")
     copy_clean(ROOT / "prototypes" / "87-darwin-almanac", GAMES / "darwin-codex")
+    copy_clean(ROOT / "prototypes" / "88-kekkai-seal", GAMES / "kekkai-seal")
     # 方塊露營：站內遊玩頁（內嵌獨立部署的最新版，同網域、進度共用，2026-12-01）
     copy_clean(ROOT / "prototypes" / "block-camp-play", GAMES / "block-camp")
     if (ROOT / "prototypes" / "shared").exists():
@@ -60,6 +61,7 @@ def main() -> None:
         "./prototypes/31-monster-claims-cards/": "./games/monster-claims/",
         "./prototypes/83-pinball-mint/": "./games/showa-parlor/",
         "./prototypes/87-darwin-almanac/": "./games/darwin-codex/",
+        "./prototypes/88-kekkai-seal/": "./games/kekkai-seal/",
         "./prototypes/block-camp-play/": "./games/block-camp/",
         "python -m http.server 8080": "https://itch.io / Netlify / Vercel",
     }

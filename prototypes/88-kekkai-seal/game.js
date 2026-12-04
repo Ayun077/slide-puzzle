@@ -1,0 +1,1703 @@
+(function () {
+  'use strict';
+
+  const LEVELS = window.KEKKAI_LEVELS || [];
+  const YOKAI_CATALOG = window.YOKAI_CATALOG || [];
+  const STORY_DATA = window.STORY_DATA || { prologue: [], ch1Epilogue: null };
+  const YOKAI_BY_ID = Object.fromEntries(YOKAI_CATALOG.map((y) => [y.id, y]));
+  const Audio = window.KekkaiAudio;
+  const Daily = window.KekkaiDaily;
+
+  const STORAGE_KEY = 'kekkai_seal_cleared_v1';
+  const THEME_KEY = 'kekkai_seal_theme_v1';
+  const PROLOGUE_KEY = 'kekkai_seal_prologue_seen_v1';
+  const META_KEY = 'kekkai_seal_meta_v1';
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const PAD = 24;
+  const CELL = 64;
+
+  // Shrine Upgrade Definitions
+  const SHRINE_DEFS = [
+    { id: 'torii', name: '朱紅鳥居', desc: '每關免費天眼通次數 +1 / 級（基本 1 次，之後每次消耗勾玉）。', costs: [120, 240, 400] },
+    { id: 'bell', name: '神樂鈴殿', desc: '每次封印獲得的勾玉額外提升 +20% / 級。', costs: [120, 240, 400] },
+    { id: 'tree', name: '御神木', desc: 'Lv.1 靈火上限 4 盞；Lv.2 上限 5 盞；Lv.3 結界反噬時保留已佈下的陣。', costs: [150, 300, 480] },
+    { id: 'stele', name: '百鬼奉納碑', desc: '無傷封印（靈火全滿且未用天眼通）的勾玉獎勵 +25 / 級，並提升結界師位階。', costs: [100, 220, 360] }
+  ];
+
+  const HINT_COST = 30;
+  const BASE_FREE_HINTS = 1;
+  const FLAWLESS_BONUS = 50;
+
+  // DOM refs
+  const ambientCanvas = document.getElementById('ambientCanvas');
+  const homeScreen = document.getElementById('homeScreen');
+  const homeRankTitle = document.getElementById('homeRankTitle');
+  const homeMagatama = document.getElementById('homeMagatama');
+  const homeThemeBtn = document.getElementById('homeThemeBtn');
+  const homeSoundBtn = document.getElementById('homeSoundBtn');
+  const homeProgressPill = document.getElementById('homeProgressPill');
+  const homeStartBtn = document.getElementById('homeStartBtn');
+  const homeDailyBtn = document.getElementById('homeDailyBtn');
+  const homeDailyLabel = document.getElementById('homeDailyLabel');
+  const homeShrineBtn = document.getElementById('homeShrineBtn');
+  const homeZukanBtn = document.getElementById('homeZukanBtn');
+  const homePrologueBtn = document.getElementById('homePrologueBtn');
+  const homeRulesBtn = document.getElementById('homeRulesBtn');
+  const backHomeBtn = document.getElementById('backHomeBtn');
+
+  const shrineOverlay = document.getElementById('shrineOverlay');
+  const closeShrineBtn = document.getElementById('closeShrineBtn');
+  const shrineBalance = document.getElementById('shrineBalance');
+  const shrineList = document.getElementById('shrineList');
+
+  const storyOverlay = document.getElementById('storyOverlay');
+  const storySpeaker = document.getElementById('storySpeaker');
+  const storyCounter = document.getElementById('storyCounter');
+  const storyText = document.getElementById('storyText');
+  const storySkipBtn = document.getElementById('storySkipBtn');
+  const storyNextBtn = document.getElementById('storyNextBtn');
+
+  const catDialogueBar = document.getElementById('catDialogueBar');
+  const catDialogueText = document.getElementById('catDialogueText');
+
+  const appShell = document.getElementById('appShell');
+  const levelIndicator = document.getElementById('levelIndicator');
+  const soundToggleBtn = document.getElementById('soundToggleBtn');
+  const openLevelsBtn = document.getElementById('openLevelsBtn');
+  const closeLevelsBtn = document.getElementById('closeLevelsBtn');
+  const levelsOverlay = document.getElementById('levelsOverlay');
+  const levelList = document.getElementById('levelList');
+  const zukanHeaderTitle = document.getElementById('zukanHeaderTitle');
+  const tabGalleryBtn = document.getElementById('tabGalleryBtn');
+  const tabLevelsBtn = document.getElementById('tabLevelsBtn');
+  const yokaiGallery = document.getElementById('yokaiGallery');
+  const yokaiDetailBox = document.getElementById('yokaiDetailBox');
+
+  const openRulesBtn = document.getElementById('openRulesBtn');
+  const closeRulesBtn = document.getElementById('closeRulesBtn');
+  const confirmRulesBtn = document.getElementById('confirmRulesBtn');
+  const rulesOverlay = document.getElementById('rulesOverlay');
+
+  const openThemeBtn = document.getElementById('openThemeBtn');
+  const themePopover = document.getElementById('themePopover');
+  const themeOptions = document.getElementById('themeOptions');
+
+  const stageChapter = document.getElementById('stageChapter');
+  const stageTitle = document.getElementById('stageTitle');
+  const stageSubtitle = document.getElementById('stageSubtitle');
+  const stageVerticalTag = document.getElementById('stageVerticalTag');
+  const spiritPowerEl = document.getElementById('spiritPower');
+  const statusPill = document.getElementById('statusPill');
+
+  const boardWrap = document.getElementById('boardWrap');
+  const boardSvg = document.getElementById('boardSvg');
+  const hintToast = document.getElementById('hintToast');
+
+  const playToolbar = document.getElementById('playToolbar');
+  const victoryToolbar = document.getElementById('victoryToolbar');
+  const victoryBannerText = document.getElementById('victoryBannerText');
+  const brushSealBtn = document.getElementById('brushSealBtn');
+  const brushSafeBtn = document.getElementById('brushSafeBtn');
+  const undoBtn = document.getElementById('undoBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const hintBtn = document.getElementById('hintBtn');
+  const castBtn = document.getElementById('castBtn');
+
+  const victoryReplayBtn = document.getElementById('victoryReplayBtn');
+  const openLoreBtn = document.getElementById('openLoreBtn');
+  const nextInlineBtn = document.getElementById('nextInlineBtn');
+
+  const victoryOverlay = document.getElementById('victoryOverlay');
+  const victoryTitle = document.getElementById('victoryTitle');
+  const victoryAftermathBox = document.getElementById('victoryAftermathBox');
+  const victoryAftermath = document.getElementById('victoryAftermath');
+  const victoryLore = document.getElementById('victoryLore');
+  const closeLoreBtn = document.getElementById('closeLoreBtn');
+  const nextLevelBtn = document.getElementById('nextLevelBtn');
+
+  const failOverlay = document.getElementById('failOverlay');
+  const retryFailBtn = document.getElementById('retryFailBtn');
+
+  // State
+  let currentLevelIdx = 0;
+  let isDailyMode = false;
+  let activeLevel = null; // 目前遊玩中的關卡資料（每日急件為變換後的關卡）
+  let hintsUsed = 0;
+  let grid = []; // 0 = unknown, 1 = sealed (inside), 2 = safe (outside)
+  let undoStack = [];
+  let activeBrush = 1;
+  let spiritPower = 3;
+  let isWon = false;
+  let clearedSet = loadCleared();
+  let meta = loadMeta();
+  let hintTimer = null;
+  let errorFlashCells = new Set();
+
+  // Drag painting state
+  let isDragging = false;
+  let dragTargetVal = 0;
+  let strokeSnapshotTaken = false;
+  let activePointerId = null;
+
+  function loadCleared() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? new Set(JSON.parse(raw)) : new Set();
+    } catch {
+      return new Set();
+    }
+  }
+
+  function saveCleared() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(clearedSet)));
+    } catch {}
+  }
+
+  function loadMeta() {
+    const def = {
+      magatama: 0,
+      shrine: { torii: 0, bell: 0, tree: 0, stele: 0 },
+      daily: { lastDate: '', streak: 0 }
+    };
+    try {
+      const raw = localStorage.getItem(META_KEY);
+      if (!raw) return def;
+      const parsed = JSON.parse(raw);
+      return {
+        magatama: Number(parsed.magatama) || 0,
+        shrine: { ...def.shrine, ...(parsed.shrine || {}) },
+        daily: { ...def.daily, ...(parsed.daily || {}) }
+      };
+    } catch {
+      return def;
+    }
+  }
+
+  function saveMeta() {
+    try {
+      localStorage.setItem(META_KEY, JSON.stringify(meta));
+    } catch {}
+  }
+
+  function getMaxSpiritPower() {
+    const lv = meta.shrine.tree || 0;
+    return 3 + Math.min(lv, 2);
+  }
+
+  function getFreeHints() {
+    return BASE_FREE_HINTS + (meta.shrine.torii || 0);
+  }
+
+  function keepsBoardOnBacklash() {
+    return (meta.shrine.tree || 0) >= 3;
+  }
+
+  function getTodayKey() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  let dailyCache = { key: '', data: null };
+  function getDailyData() {
+    const key = getTodayKey();
+    if (dailyCache.key !== key) {
+      dailyCache = { key, data: Daily.buildDailyLevel(LEVELS, key) };
+    }
+    return dailyCache.data;
+  }
+
+  /** 連續天數：昨天有完成才延續，否則視為中斷 */
+  function getActiveStreak() {
+    const today = getTodayKey();
+    const last = meta.daily.lastDate;
+    if (last === today || last === Daily.previousDateKey(today)) return meta.daily.streak || 0;
+    return 0;
+  }
+
+  function getRankTitle() {
+    const sealed = getSealedYokaiIds().size;
+    const shrineSum = Object.values(meta.shrine).reduce((a, b) => a + b, 0);
+    const score = sealed * 2 + shrineSum;
+    if (score >= 22) return '陰陽大結界師';
+    if (score >= 15) return '鎮魂結界師';
+    if (score >= 9) return '破邪結界師';
+    if (score >= 4) return '巡夜結界師';
+    return '見習結界師';
+  }
+
+  function getThemeVar(name, fallback) {
+    const val = getComputedStyle(document.body).getPropertyValue(name).trim();
+    return val || fallback;
+  }
+
+  const VALID_THEMES = ['kachiiro-yakou', 'ukiyo-washi', 'ouma-twilight'];
+
+  function applyTheme(themeId) {
+    const safeTheme = VALID_THEMES.includes(themeId) ? themeId : 'kachiiro-yakou';
+    document.body.setAttribute('data-theme', safeTheme);
+    try {
+      localStorage.setItem(THEME_KEY, safeTheme);
+    } catch {}
+    themeOptions.querySelectorAll('.theme-opt').forEach((btn) => {
+      btn.classList.toggle('active', btn.getAttribute('data-theme') === safeTheme);
+    });
+    populateRuleIcons();
+    if (LEVELS.length > 0 && grid.length > 0) {
+      renderBoard();
+    }
+  }
+
+  function initTheme() {
+    let saved = 'kachiiro-yakou';
+    try {
+      saved = localStorage.getItem(THEME_KEY) || 'kachiiro-yakou';
+    } catch {}
+    applyTheme(saved);
+  }
+
+  // =========================================================
+  // Ambient Spirit Dust & Victory Particle Canvas
+  // =========================================================
+  const dustParticles = Array.from({ length: 28 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    vy: -0.0004 - Math.random() * 0.0007,
+    vx: (Math.random() - 0.5) * 0.0003,
+    r: 1 + Math.random() * 1.8,
+    alpha: 0.15 + Math.random() * 0.35
+  }));
+  const burstParticles = [];
+
+  function initAmbientCanvas() {
+    function resize() {
+      const rect = ambientCanvas.getBoundingClientRect();
+      ambientCanvas.width = rect.width || window.innerWidth;
+      ambientCanvas.height = rect.height || window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    function loop() {
+      const w = ambientCanvas.width;
+      const h = ambientCanvas.height;
+      const ctx = ambientCanvas.getContext('2d');
+      ctx.clearRect(0, 0, w, h);
+
+      const goldCol = getThemeVar('--gold', '#E9C46A');
+      const cyanCol = getThemeVar('--cyan-bright', '#7ec4cf');
+
+      for (const d of dustParticles) {
+        d.x += d.vx;
+        d.y += d.vy;
+        if (d.y < -0.05) { d.y = 1.05; d.x = Math.random(); }
+        if (d.x < 0) d.x = 1;
+        if (d.x > 1) d.x = 0;
+        ctx.globalAlpha = d.alpha;
+        ctx.fillStyle = goldCol;
+        ctx.beginPath();
+        ctx.arc(d.x * w, d.y * h, d.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const p = burstParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.alpha -= 0.012;
+        if (p.alpha <= 0) {
+          burstParticles.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  function spawnVictoryParticles() {
+    const w = ambientCanvas.width;
+    const h = ambientCanvas.height;
+    const goldCol = getThemeVar('--gold', '#E9C46A');
+    const cyanCol = getThemeVar('--cyan-bright', '#7ec4cf');
+    for (let i = 0; i < 48; i++) {
+      burstParticles.push({
+        x: w * (0.15 + Math.random() * 0.7),
+        y: h * (0.35 + Math.random() * 0.45),
+        vx: (Math.random() - 0.5) * 1.6,
+        vy: -1.3 - Math.random() * 2.5,
+        r: 1.8 + Math.random() * 3.2,
+        alpha: 0.95,
+        color: Math.random() > 0.4 ? goldCol : cyanCol
+      });
+    }
+  }
+
+  // =========================================================
+  // Core Topology & Level Evaluation
+  // =========================================================
+  function createSvgEl(tag, attrs = {}) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      el.setAttribute(k, String(v));
+    }
+    return el;
+  }
+
+  function cloneGrid(g) {
+    return g.map((row) => row.slice());
+  }
+
+  function extractBoundary(g, rows, cols) {
+    const H = Array.from({ length: rows + 1 }, () => Array(cols).fill(false));
+    const V = Array.from({ length: rows }, () => Array(cols + 1).fill(false));
+    const inside = (r, c) => (r >= 0 && r < rows && c >= 0 && c < cols ? g[r][c] === 1 : false);
+
+    for (let r = 0; r <= rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        H[r][c] = inside(r - 1, c) !== inside(r, c);
+      }
+    }
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c <= cols; c++) {
+        V[r][c] = inside(r, c - 1) !== inside(r, c);
+      }
+    }
+    return { H, V };
+  }
+
+  function countCellEdges(H, V, r, c) {
+    let cnt = 0;
+    if (H[r][c]) cnt++;
+    if (H[r + 1][c]) cnt++;
+    if (V[r][c]) cnt++;
+    if (V[r][c + 1]) cnt++;
+    return cnt;
+  }
+
+  function checkSingleSimpleLoop(H, V, rows, cols) {
+    let totalEdges = 0;
+    const adj = new Map();
+    const key = (r, c) => `${r},${c}`;
+    const addEdge = (r1, c1, r2, c2) => {
+      totalEdges++;
+      const k1 = key(r1, c1);
+      const k2 = key(r2, c2);
+      if (!adj.has(k1)) adj.set(k1, []);
+      if (!adj.has(k2)) adj.set(k2, []);
+      adj.get(k1).push(k2);
+      adj.get(k2).push(k1);
+    };
+
+    for (let r = 0; r <= rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (H[r][c]) addEdge(r, c, r, c + 1);
+      }
+    }
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c <= cols; c++) {
+        if (V[r][c]) addEdge(r, c, r + 1, c);
+      }
+    }
+
+    if (totalEdges === 0) return { hasEdges: false, singleLoop: false, adj };
+
+    for (const neighbors of adj.values()) {
+      if (neighbors.length !== 2) return { hasEdges: true, singleLoop: false, adj };
+    }
+
+    const start = adj.keys().next().value;
+    const visited = new Set([start]);
+    const queue = [start];
+    let idx = 0;
+    while (idx < queue.length) {
+      const cur = queue[idx++];
+      for (const nxt of adj.get(cur)) {
+        if (!visited.has(nxt)) {
+          visited.add(nxt);
+          queue.push(nxt);
+        }
+      }
+    }
+
+    return { hasEdges: true, singleLoop: visited.size === adj.size, adj };
+  }
+
+  function evaluateBoard() {
+    const lvl = activeLevel;
+    const { rows, cols } = lvl;
+    const { H, V } = extractBoundary(grid, rows, cols);
+    const { hasEdges, singleLoop, adj } = checkSingleSimpleLoop(H, V, rows, cols);
+
+    const badCells = new Set();
+
+    const unsealedSpirits = (lvl.spirits || []).filter(([r, c]) => grid[r][c] !== 1);
+    unsealedSpirits.forEach(([r, c]) => badCells.add(`${r},${c}`));
+
+    let yokaiUnsealed = false;
+    if (lvl.yokai) {
+      const { r: yr, c: yc, w, h } = lvl.yokai;
+      for (let dr = 0; dr < h; dr++) {
+        for (let dc = 0; dc < w; dc++) {
+          if (grid[yr + dr][yc + dc] !== 1) {
+            yokaiUnsealed = true;
+            badCells.add(`${yr + dr},${yc + dc}`);
+          }
+        }
+      }
+    }
+
+    const trappedCats = (lvl.cats || []).filter(([r, c]) => grid[r][c] === 1);
+    trappedCats.forEach(([r, c]) => badCells.add(`${r},${c}`));
+
+    let toriiBroken = false;
+    for (const e of lvl.fixedEdges || []) {
+      const active = e.type === 'h' ? H[e.r][e.c] : V[e.r][e.c];
+      if (!active) { toriiBroken = true; break; }
+    }
+
+    let waterCrossed = false;
+    for (const e of lvl.blockedEdges || []) {
+      const active = e.type === 'h' ? H[e.r][e.c] : V[e.r][e.c];
+      if (active) { waterCrossed = true; break; }
+    }
+
+    let clueViolated = false;
+    for (const clue of lvl.clues || []) {
+      const cnt = countCellEdges(H, V, clue.r, clue.c);
+      if (clue.liar) {
+        if (cnt === clue.val) {
+          clueViolated = true;
+          badCells.add(`${clue.r},${clue.c}`);
+        }
+      } else {
+        if (cnt !== clue.val) {
+          clueViolated = true;
+          badCells.add(`${clue.r},${clue.c}`);
+        }
+      }
+    }
+
+    const spiritsOk = unsealedSpirits.length === 0 && !yokaiUnsealed;
+    const catsOk = trappedCats.length === 0;
+    const edgesOk = !toriiBroken && !waterCrossed;
+    const cluesOk = !clueViolated;
+    const solved = hasEdges && singleLoop && spiritsOk && catsOk && edgesOk && cluesOk;
+
+    // 狀態列只顯示「紅線是否閉合」，不提前透露其他法則是否全部滿足；
+    // 是否真的封印成功，要發動結界（賭上靈火）才知道。
+    let statusText = '佈陣中';
+    let statusClass = '';
+    let failReason = '';
+
+    if (isWon) {
+      statusText = '結界發動・淨化完成';
+      statusClass = 'victory';
+    } else if (!hasEdges) {
+      statusText = '尚未形成結界';
+    } else if (!singleLoop) {
+      statusText = '紅線未閉合';
+      statusClass = 'warn';
+    } else {
+      statusText = '紅線閉合・可嘗試發動';
+      statusClass = 'ready';
+    }
+
+    // 發動失敗時才使用的原因說明
+    if (!hasEdges) {
+      failReason = '請先點選格子劃定封印區，形成閉合紅線。';
+    } else if (!singleLoop) {
+      failReason = '紅線必須是「單一完整閉合迴路」，不可分成兩圈或交叉。';
+    } else if (!catsOk) {
+      failReason = '式神黑貓（避）不可被包在紅線內。';
+    } else if (!spiritsOk) {
+      failReason = '整隻妖怪都必須完整包在結界紅線內部。';
+    } else if (toriiBroken) {
+      failReason = '紅線必須通過所有金色「鳥居」標記的邊界。';
+    } else if (waterCrossed) {
+      failReason = '紅線不可經過青色「水流（✕）」禁區。';
+    } else if (!cluesOk) {
+      failReason = '仍有數字（或紫色 ≠ 狐面假數）的紅線條數不符。';
+    }
+
+    return {
+      H, V, adj, hasEdges, singleLoop, solved,
+      statusText, statusClass, failReason, badCells
+    };
+  }
+
+  function updateSpiritPowerUI() {
+    const maxP = getMaxSpiritPower();
+    const flames = [];
+    for (let i = 0; i < maxP; i++) {
+      const spent = i >= spiritPower ? ' spent' : '';
+      flames.push(
+        `<svg class="spirit-flame-svg${spent}" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2.2C12 2.2 18.2 8.6 18.2 14.2A6.2 6.2 0 1 1 5.8 14.2C5.8 8.6 12 2.2 12 2.2Z" fill="var(--text-main)" opacity="0.92"/>
+          <path d="M12 7.5C12 7.5 15 11 15 14A3 3 0 1 1 9 14C9 11 12 7.5 12 7.5Z" fill="var(--gold)" opacity="0.55"/>
+          <circle cx="12" cy="15.2" r="2.5" fill="var(--bg-shell)" stroke="var(--gold)" stroke-width="1.2"/>
+        </svg>`
+      );
+    }
+    spiritPowerEl.innerHTML = flames.join('');
+  }
+
+  function loadLevel(idx, daily = false) {
+    isDailyMode = daily;
+    if (daily) {
+      const d = getDailyData();
+      currentLevelIdx = d.baseIdx;
+      activeLevel = d.level;
+    } else {
+      currentLevelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+      activeLevel = LEVELS[currentLevelIdx];
+    }
+    const lvl = activeLevel;
+    grid = Array.from({ length: lvl.rows }, () => Array(lvl.cols).fill(0));
+    undoStack = [];
+    hintsUsed = 0;
+    spiritPower = getMaxSpiritPower();
+    isWon = false;
+    errorFlashCells = new Set();
+
+    document.body.classList.remove('purified-mode');
+    appShell.classList.remove('purified', 'loop-resonant');
+    victoryOverlay.classList.remove('open');
+    failOverlay.classList.remove('open');
+    playToolbar.classList.remove('hidden');
+    victoryToolbar.classList.add('hidden');
+    hideHintToast();
+
+    const yInfo = lvl.yokai ? YOKAI_BY_ID[lvl.yokai.id] : null;
+    levelIndicator.textContent = isDailyMode ? '每日' : `${currentLevelIdx + 1}/${LEVELS.length}`;
+    stageChapter.textContent = isDailyMode ? `每日異變・${lvl.chapterTitle}` : lvl.chapterTitle;
+    stageTitle.textContent = lvl.title;
+    stageSubtitle.textContent = lvl.subtitle;
+    if (stageVerticalTag) {
+      stageVerticalTag.textContent = yInfo ? `${yInfo.rank}封印・${yInfo.name}` : `怪談・${lvl.chapter}`;
+    }
+
+    if (lvl.catLine && !isDailyMode) {
+      catDialogueText.textContent = lvl.catLine;
+      catDialogueBar.classList.remove('hidden');
+    } else {
+      catDialogueBar.classList.add('hidden');
+    }
+
+    updateSpiritPowerUI();
+    updateHintButton();
+    renderBoard();
+    updateToolbar();
+  }
+
+  // =========================================================
+  // SVG Altar Board Renderer
+  // =========================================================
+  function renderBoard(pulseCell = null, rippleCell = null) {
+    const lvl = activeLevel;
+    const { rows, cols } = lvl;
+    const width = cols * CELL + PAD * 2;
+    const height = rows * CELL + PAD * 2;
+    boardSvg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    boardSvg.innerHTML = '';
+
+    const evalRes = evaluateBoard();
+    const { H, V, adj, hasEdges, singleLoop, statusText, statusClass } = evalRes;
+    statusPill.textContent = statusText;
+    statusPill.className = `status-pill ${statusClass}`;
+    castBtn.classList.toggle('loop-ready', hasEdges && singleLoop && !isWon);
+    appShell.classList.toggle('loop-resonant', hasEdges && singleLoop);
+
+    const cyanCol = getThemeVar('--cyan-bright', '#7ec4cf');
+    const goldCol = getThemeVar('--gold', '#E9C46A');
+    const vermCol = getThemeVar('--vermilion', '#E63946');
+    const violetCol = getThemeVar('--violet', '#b892ff');
+    const dotCol = getThemeVar('--dot-color', 'rgba(237,232,220,0.35)');
+    const bgShellCol = getThemeVar('--bg-shell', '#0E131F');
+
+    // <defs>: Stone slate gradients + diagonal hatch patterns
+    const defs = createSvgEl('defs');
+
+    const stoneGrad = createSvgEl('linearGradient', { id: 'stoneSlateGrad', x1: '0%', y1: '0%', x2: '0%', y2: '100%' });
+    stoneGrad.appendChild(createSvgEl('stop', { offset: '0%', 'stop-color': getThemeVar('--cell-0-top', '#1c263b') }));
+    stoneGrad.appendChild(createSvgEl('stop', { offset: '100%', 'stop-color': getThemeVar('--cell-0', '#161E2E') }));
+    defs.appendChild(stoneGrad);
+
+    const safeGrad = createSvgEl('linearGradient', { id: 'safeSlateGrad', x1: '0%', y1: '0%', x2: '100%', y2: '100%' });
+    safeGrad.appendChild(createSvgEl('stop', { offset: '0%', 'stop-color': getThemeVar('--cell-2', 'rgba(69,123,157,0.34)') }));
+    safeGrad.appendChild(createSvgEl('stop', { offset: '100%', 'stop-color': getThemeVar('--cell-0', '#161E2E') }));
+    defs.appendChild(safeGrad);
+
+    const pat = createSvgEl('pattern', { id: 'sealHatch', width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
+    pat.appendChild(createSvgEl('rect', { width: 8, height: 8, fill: getThemeVar('--cell-1', 'rgba(230,57,70,0.16)') }));
+    pat.appendChild(createSvgEl('line', { x1: 0, y1: 0, x2: 0, y2: 8, stroke: vermCol, 'stroke-width': 2.2, opacity: 0.34 }));
+    defs.appendChild(pat);
+
+    const patPurified = createSvgEl('pattern', { id: 'sealHatchPurified', width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
+    patPurified.appendChild(createSvgEl('rect', { width: 8, height: 8, fill: getThemeVar('--cell-1-purified', 'rgba(233,196,106,0.18)') }));
+    patPurified.appendChild(createSvgEl('line', { x1: 0, y1: 0, x2: 0, y2: 8, stroke: goldCol, 'stroke-width': 2.2, opacity: 0.4 }));
+    defs.appendChild(patPurified);
+
+    boardSvg.appendChild(defs);
+
+    // Layer 1: Stone-slate cells
+    const cellGroup = createSvgEl('g');
+    const spiritSet = new Set((lvl.spirits || []).map(([r, c]) => `${r},${c}`));
+    const catSet = new Set((lvl.cats || []).map(([r, c]) => `${r},${c}`));
+    const clueMap = new Map((lvl.clues || []).map((c) => [`${c.r},${c.c}`, c]));
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const x = PAD + c * CELL;
+        const y = PAD + r * CELL;
+        const st = grid[r][c];
+        const rect = createSvgEl('rect', {
+          x: x + 1.5,
+          y: y + 1.5,
+          width: CELL - 3,
+          height: CELL - 3,
+          class: `cell-rect state-${st}`,
+          'stroke-width': st === 1 ? 1.8 : 1.2,
+          'data-r': r,
+          'data-c': c
+        });
+        if (pulseCell && pulseCell.r === r && pulseCell.c === c) rect.classList.add('cell-hint-pulse');
+        if (errorFlashCells.has(`${r},${c}`)) rect.classList.add('cell-error-flash');
+        cellGroup.appendChild(rect);
+
+        // Subtle inner corner stone highlight
+        cellGroup.appendChild(
+          createSvgEl('polyline', {
+            points: `${x + 4},${y + 10} ${x + 4},${y + 4} ${x + 10},${y + 4}`,
+            fill: 'none',
+            stroke: 'rgba(255,255,255,0.08)',
+            'stroke-width': 1,
+            'pointer-events': 'none'
+          })
+        );
+
+        // Safe zone ward diamond
+        if (st === 2 && !spiritSet.has(`${r},${c}`) && !catSet.has(`${r},${c}`) && !clueMap.has(`${r},${c}`)) {
+          cellGroup.appendChild(
+            createSvgEl('polygon', {
+              points: `${x + CELL / 2},${y + CELL / 2 - 5} ${x + CELL / 2 + 5},${y + CELL / 2} ${x + CELL / 2},${y + CELL / 2 + 5} ${x + CELL / 2 - 5},${y + CELL / 2}`,
+              fill: cyanCol,
+              opacity: 0.5,
+              'pointer-events': 'none'
+            })
+          );
+        }
+
+        // High-detail Black Cat 墨丸
+        if (catSet.has(`${r},${c}`)) {
+          cellGroup.appendChild(createCatIcon(x + CELL / 2, y + CELL / 2, st === 1, vermCol, goldCol, bgShellCol));
+        }
+
+        // Clue numbers & Fox-mask liar
+        const clue = clueMap.get(`${r},${c}`);
+        if (clue) {
+          const edgeCnt = countCellEdges(H, V, r, c);
+          let clueCls = 'clue-neutral';
+          if (clue.liar) {
+            clueCls = edgeCnt === clue.val && hasAnyEdgeAround(grid, r, c, rows, cols) ? 'clue-error' : 'clue-liar';
+          } else {
+            if (edgeCnt === clue.val && (st === 1 || edgeCnt > 0 || (clue.val === 0 && st === 2))) {
+              clueCls = 'clue-satisfied';
+            } else if (edgeCnt > clue.val) {
+              clueCls = 'clue-error';
+            }
+          }
+
+          if (clue.liar) {
+            cellGroup.appendChild(createFoxBadge(x + CELL - 13, y + 13, violetCol, vermCol));
+            const txt = createSvgEl('text', {
+              x: x + CELL / 2 - 2,
+              y: y + CELL / 2 + 2,
+              'font-size': 21,
+              class: `clue-text ${clueCls}`
+            });
+            txt.textContent = `≠${clue.val}`;
+            cellGroup.appendChild(txt);
+          } else {
+            const txt = createSvgEl('text', {
+              x: x + CELL / 2,
+              y: y + CELL / 2 + 1,
+              'font-size': 24,
+              class: `clue-text ${clueCls}`
+            });
+            txt.textContent = String(clue.val);
+            cellGroup.appendChild(txt);
+          }
+        }
+      }
+    }
+    boardSvg.appendChild(cellGroup);
+
+    // Layer 2: Grid vertex cross-stars
+    const dotGroup = createSvgEl('g', { 'pointer-events': 'none' });
+    for (let vr = 0; vr <= rows; vr++) {
+      for (let vc = 0; vc <= cols; vc++) {
+        const vx = PAD + vc * CELL;
+        const vy = PAD + vr * CELL;
+        dotGroup.appendChild(createSvgEl('line', { x1: vx - 2.5, y1: vy, x2: vx + 2.5, y2: vy, stroke: dotCol, 'stroke-width': 1 }));
+        dotGroup.appendChild(createSvgEl('line', { x1: vx, y1: vy - 2.5, x2: vx, y2: vy + 2.5, stroke: dotCol, 'stroke-width': 1 }));
+      }
+    }
+    boardSvg.appendChild(dotGroup);
+
+    // Layer 3: Torii edge guide + Water barrier
+    const edgeGuideGroup = createSvgEl('g', { 'pointer-events': 'none' });
+    for (const e of lvl.fixedEdges || []) {
+      const { x1, y1, x2, y2 } = edgeCoords(e);
+      edgeGuideGroup.appendChild(createSvgEl('line', { x1, y1, x2, y2, class: 'torii-edge-glow' }));
+    }
+    for (const e of lvl.blockedEdges || []) {
+      const { x1, y1, x2, y2 } = edgeCoords(e);
+      edgeGuideGroup.appendChild(createSvgEl('line', { x1, y1, x2, y2, class: 'water-barrier' }));
+      edgeGuideGroup.appendChild(createWaterXBadge((x1 + x2) / 2, (y1 + y2) / 2, cyanCol, bgShellCol));
+    }
+    boardSvg.appendChild(edgeGuideGroup);
+
+    // Layer 4: 3-Layer Energy Kekkai Boundary + Corner Diamond Nodes
+    const lineGroup = createSvgEl('g', { 'pointer-events': 'none' });
+    const segments = [];
+    for (let r = 0; r <= rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (H[r][c]) {
+          segments.push({ x1: PAD + c * CELL, y1: PAD + r * CELL, x2: PAD + (c + 1) * CELL, y2: PAD + r * CELL });
+        }
+      }
+    }
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c <= cols; c++) {
+        if (V[r][c]) {
+          segments.push({ x1: PAD + c * CELL, y1: PAD + r * CELL, x2: PAD + c * CELL, y2: PAD + (r + 1) * CELL });
+        }
+      }
+    }
+    for (const s of segments) {
+      lineGroup.appendChild(createSvgEl('line', { ...s, class: 'kekkai-aura' }));
+    }
+    for (const s of segments) {
+      lineGroup.appendChild(createSvgEl('line', { ...s, class: 'kekkai-line' }));
+    }
+    for (const s of segments) {
+      lineGroup.appendChild(createSvgEl('line', { ...s, class: 'kekkai-pulse' }));
+    }
+    // Corner diamond nodes on active vertices
+    for (const vKey of adj.keys()) {
+      const [vr, vc] = vKey.split(',').map(Number);
+      const vx = PAD + vc * CELL;
+      const vy = PAD + vr * CELL;
+      lineGroup.appendChild(
+        createSvgEl('polygon', {
+          points: `${vx},${vy - 3.6} ${vx + 3.6},${vy} ${vx},${vy + 3.6} ${vx - 3.6},${vy}`,
+          class: 'kekkai-node'
+        })
+      );
+    }
+    boardSvg.appendChild(lineGroup);
+
+    // Layer 5: Multi-cell Yokai artwork & Detailed Torii Icons
+    const yokaiLayer = createSvgEl('g', { 'pointer-events': 'none' });
+    if (lvl.yokai && YOKAI_BY_ID[lvl.yokai.id]) {
+      const yData = YOKAI_BY_ID[lvl.yokai.id];
+      const { r: yr, c: yc, w, h } = lvl.yokai;
+      const yx = PAD + yc * CELL;
+      const yy = PAD + yr * CELL;
+      const yw = w * CELL;
+      const yh = h * CELL;
+
+      let allSealed = true;
+      for (let dr = 0; dr < h && allSealed; dr++) {
+        for (let dc = 0; dc < w && allSealed; dc++) {
+          if (grid[yr + dr][yc + dc] !== 1) allSealed = false;
+        }
+      }
+
+      yokaiLayer.appendChild(
+        createSvgEl('rect', {
+          x: yx + 2,
+          y: yy + 2,
+          width: yw - 4,
+          height: yh - 4,
+          class: allSealed ? 'yokai-frame-sealed' : 'yokai-frame-unsealed'
+        })
+      );
+      const imgPad = Math.max(4, Math.min(yw, yh) * 0.06);
+      yokaiLayer.appendChild(
+        createSvgEl('image', {
+          href: yData.img,
+          x: yx + imgPad,
+          y: yy + imgPad,
+          width: yw - imgPad * 2,
+          height: yh - imgPad * 2,
+          preserveAspectRatio: 'xMidYMid meet',
+          class: 'yokai-art'
+        })
+      );
+    }
+    boardSvg.appendChild(yokaiLayer);
+
+    const toriiGroup = createSvgEl('g', { 'pointer-events': 'none' });
+    for (const e of lvl.fixedEdges || []) {
+      const { x1, y1, x2, y2 } = edgeCoords(e);
+      toriiGroup.appendChild(createToriiIcon((x1 + x2) / 2, (y1 + y2) / 2, vermCol, goldCol, bgShellCol));
+    }
+    boardSvg.appendChild(toriiGroup);
+
+    // Ink / Aura ripple on tap
+    if (rippleCell) {
+      const rx = PAD + rippleCell.c * CELL + CELL / 2;
+      const ry = PAD + rippleCell.r * CELL + CELL / 2;
+      boardSvg.appendChild(
+        createSvgEl('circle', {
+          cx: rx,
+          cy: ry,
+          r: 6,
+          class: `ink-ripple${rippleCell.val === 2 ? ' safe' : ''}`
+        })
+      );
+    }
+  }
+
+  function hasAnyEdgeAround(g, r, c, rows, cols) {
+    if (g[r][c] !== 0) return true;
+    const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    for (const [dr, dc] of dirs) {
+      const nr = r + dr;
+      const nc = c + dc;
+      if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && g[nr][nc] !== 0) return true;
+    }
+    return false;
+  }
+
+  function edgeCoords(e) {
+    if (e.type === 'h') {
+      return { x1: PAD + e.c * CELL + 4, y1: PAD + e.r * CELL, x2: PAD + (e.c + 1) * CELL - 4, y2: PAD + e.r * CELL };
+    }
+    return { x1: PAD + e.c * CELL, y1: PAD + e.r * CELL + 4, x2: PAD + e.c * CELL, y2: PAD + (e.r + 1) * CELL - 4 };
+  }
+
+  // =========================================================
+  // High-Detail Japanese Vector Symbols
+  // =========================================================
+  /** Black Cat (墨丸): twin tails, crimson collar + gold bell, 避 seal */
+  function createCatIcon(cx, cy, warned, vermCol, goldCol, bgShellCol) {
+    const g = createSvgEl('g', { transform: `translate(${cx}, ${cy - 3})`, 'pointer-events': 'none' });
+    // Twin curving tails
+    g.appendChild(createSvgEl('path', { d: 'M-7,8 C-15,6 -16,-3 -12,-7', fill: 'none', stroke: warned ? vermCol : '#2b3347', 'stroke-width': 2.2, 'stroke-linecap': 'round' }));
+    g.appendChild(createSvgEl('path', { d: 'M7,8 C15,6 16,-3 12,-7', fill: 'none', stroke: warned ? vermCol : '#2b3347', 'stroke-width': 2.2, 'stroke-linecap': 'round' }));
+    // Sitting body + head
+    g.appendChild(
+      createSvgEl('path', {
+        d: 'M-8,10 L-7,1 L-9,-3 L-9,-13 L-3,-8 L3,-8 L9,-13 L9,-3 L7,1 L8,10 Z',
+        fill: warned ? vermCol : '#151926',
+        stroke: warned ? '#ffffff' : goldCol,
+        'stroke-width': 1.4
+      })
+    );
+    // Glowing eyes
+    g.appendChild(createSvgEl('ellipse', { cx: -3.5, cy: -3.5, rx: 1.5, ry: 2, fill: goldCol }));
+    g.appendChild(createSvgEl('ellipse', { cx: 3.5, cy: -3.5, rx: 1.5, ry: 2, fill: goldCol }));
+    // Crimson collar + golden bell
+    g.appendChild(createSvgEl('line', { x1: -5.5, y1: 1.5, x2: 5.5, y2: 1.5, stroke: vermCol, 'stroke-width': 2.2 }));
+    g.appendChild(createSvgEl('circle', { cx: 0, cy: 3.2, r: 2.3, fill: goldCol }));
+    // 避 badge
+    g.appendChild(createSvgEl('rect', { x: -8, y: 11, width: 16, height: 12, fill: warned ? vermCol : bgShellCol, stroke: goldCol, 'stroke-width': 1 }));
+    const lbl = createSvgEl('text', { x: 0, y: 17.5, 'font-size': 9, 'font-weight': 800, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: warned ? '#ffffff' : goldCol });
+    lbl.textContent = '避';
+    g.appendChild(lbl);
+    return g;
+  }
+
+  /** Kitsune Mask (狐面假數): angled fox mask + crimson eye streaks */
+  function createFoxBadge(cx, cy, violetCol, vermCol) {
+    const g = createSvgEl('g', { transform: `translate(${cx}, ${cy})`, 'pointer-events': 'none' });
+    g.appendChild(
+      createSvgEl('path', {
+        d: 'M-7,-7 L-3,-3 L3,-3 L7,-7 L6,3 L0,8 L-6,3 Z',
+        fill: '#f4eef8',
+        stroke: violetCol,
+        'stroke-width': 1.4
+      })
+    );
+    g.appendChild(createSvgEl('line', { x1: -4.5, y1: 0, x2: -1.5, y2: 1.5, stroke: vermCol, 'stroke-width': 1.4 }));
+    g.appendChild(createSvgEl('line', { x1: 4.5, y1: 0, x2: 1.5, y2: 1.5, stroke: vermCol, 'stroke-width': 1.4 }));
+    return g;
+  }
+
+  /** Shimenawa Torii (鳥居必經邊): curved kasagi + twisted rope + white shide */
+  function createToriiIcon(mx, my, vermCol, goldCol, bgShellCol) {
+    const g = createSvgEl('g', { transform: `translate(${mx}, ${my})`, 'pointer-events': 'none' });
+    g.appendChild(createSvgEl('rect', { x: -12, y: -12, width: 24, height: 24, fill: bgShellCol, stroke: goldCol, 'stroke-width': 1.4 }));
+    // Curved kasagi top bar
+    g.appendChild(createSvgEl('path', { d: 'M-10,-6 Q0,-4 10,-6', fill: 'none', stroke: vermCol, 'stroke-width': 2.6, 'stroke-linecap': 'square' }));
+    // Nuki lower bar
+    g.appendChild(createSvgEl('line', { x1: -7, y1: -1.5, x2: 7, y2: -1.5, stroke: vermCol, 'stroke-width': 1.6 }));
+    // Pillars
+    g.appendChild(createSvgEl('line', { x1: -4.5, y1: -5, x2: -4.5, y2: 8, stroke: vermCol, 'stroke-width': 2.2 }));
+    g.appendChild(createSvgEl('line', { x1: 4.5, y1: -5, x2: 4.5, y2: 8, stroke: vermCol, 'stroke-width': 2.2 }));
+    // Shimenawa rope + shide paper streamers
+    g.appendChild(createSvgEl('path', { d: 'M-4.5,-1 Q0,1.5 4.5,-1', fill: 'none', stroke: goldCol, 'stroke-width': 1.6 }));
+    g.appendChild(createSvgEl('polyline', { points: '0,0 -1.5,2.5 1,4 -0.5,6.5', fill: 'none', stroke: '#fff', 'stroke-width': 1.2 }));
+    return g;
+  }
+
+  /** Water Barrier (水流禁區): layered wave ripples + crisp ✕ */
+  function createWaterXBadge(mx, my, cyanCol, bgShellCol) {
+    const g = createSvgEl('g', { transform: `translate(${mx}, ${my})`, 'pointer-events': 'none' });
+    g.appendChild(createSvgEl('rect', { x: -9, y: -9, width: 18, height: 18, fill: bgShellCol, stroke: cyanCol, 'stroke-width': 1.4 }));
+    g.appendChild(createSvgEl('path', { d: 'M-6,5 Q-3,3 0,5 T6,5', fill: 'none', stroke: cyanCol, 'stroke-width': 1.1, opacity: 0.7 }));
+    g.appendChild(createSvgEl('line', { x1: -4, y1: -5, x2: 4, y2: 3, stroke: cyanCol, 'stroke-width': 2, 'stroke-linecap': 'square' }));
+    g.appendChild(createSvgEl('line', { x1: 4, y1: -5, x2: -4, y2: 3, stroke: cyanCol, 'stroke-width': 2, 'stroke-linecap': 'square' }));
+    return g;
+  }
+
+  function populateRuleIcons() {
+    const vermCol = getThemeVar('--vermilion', '#E63946');
+    const goldCol = getThemeVar('--gold', '#E9C46A');
+    const cyanCol = getThemeVar('--cyan-bright', '#7ec4cf');
+    const violetCol = getThemeVar('--violet', '#b892ff');
+    const bgShellCol = getThemeVar('--bg-shell', '#0E131F');
+
+    const makeBoxSvg = (node) => {
+      const svg = createSvgEl('svg', { viewBox: '-22 -22 44 44', width: 32, height: 32 });
+      svg.appendChild(node);
+      return svg;
+    };
+
+    const yBox = document.getElementById('ruleIconYokai');
+    if (yBox) {
+      yBox.innerHTML = `<img src="assets/chochin.png" alt="妖怪" style="width:28px;height:28px;object-fit:contain;" />`;
+    }
+
+    const cBox = document.getElementById('ruleIconCat');
+    cBox.innerHTML = '';
+    cBox.appendChild(makeBoxSvg(createCatIcon(0, 0, false, vermCol, goldCol, bgShellCol)));
+
+    const tBox = document.getElementById('ruleIconTorii');
+    tBox.innerHTML = '';
+    tBox.appendChild(makeBoxSvg(createToriiIcon(0, 0, vermCol, goldCol, bgShellCol)));
+
+    const wBox = document.getElementById('ruleIconWater');
+    wBox.innerHTML = '';
+    wBox.appendChild(makeBoxSvg(createWaterXBadge(0, 0, cyanCol, bgShellCol)));
+
+    const fBox = document.getElementById('ruleIconFox');
+    fBox.innerHTML = '';
+    fBox.appendChild(makeBoxSvg(createFoxBadge(0, 0, violetCol, vermCol)));
+
+    const flBox = document.getElementById('ruleIconFlame');
+    if (flBox) {
+      flBox.innerHTML = `<svg class="spirit-flame-svg" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2.2C12 2.2 18.2 8.6 18.2 14.2A6.2 6.2 0 1 1 5.8 14.2C5.8 8.6 12 2.2 12 2.2Z" fill="var(--text-main)" opacity="0.92"/>
+        <circle cx="12" cy="15.2" r="2.5" fill="var(--bg-shell)" stroke="var(--gold)" stroke-width="1.2"/>
+      </svg>`;
+    }
+  }
+
+  // =========================================================
+  // Pointer & Drag Painting
+  // =========================================================
+  function isInsideYokai(lvl, r, c) {
+    if (!lvl.yokai) return false;
+    const { r: yr, c: yc, w, h } = lvl.yokai;
+    return r >= yr && r < yr + h && c >= yc && c < yc + w;
+  }
+
+  function getCellFromPointer(e) {
+    const target = document.elementFromPoint(e.clientX, e.clientY);
+    if (!target) return null;
+    const r = target.getAttribute('data-r');
+    const c = target.getAttribute('data-c');
+    if (r === null || c === null) return null;
+    return { r: Number(r), c: Number(c) };
+  }
+
+  function applyCellValue(r, c, newVal) {
+    const lvl = activeLevel;
+    if (isInsideYokai(lvl, r, c) && (lvl.yokai.w > 1 || lvl.yokai.h > 1)) {
+      const { r: yr, c: yc, w, h } = lvl.yokai;
+      let changed = false;
+      for (let dr = 0; dr < h; dr++) {
+        for (let dc = 0; dc < w; dc++) {
+          if (grid[yr + dr][yc + dc] !== newVal) changed = true;
+        }
+      }
+      if (!changed) return false;
+      if (!strokeSnapshotTaken) {
+        undoStack.push(cloneGrid(grid));
+        strokeSnapshotTaken = true;
+      }
+      errorFlashCells.clear();
+      for (let dr = 0; dr < h; dr++) {
+        for (let dc = 0; dc < w; dc++) {
+          grid[yr + dr][yc + dc] = newVal;
+        }
+      }
+      if (newVal === 1) Audio.playSeal();
+      else if (newVal === 2) Audio.playSafe();
+      else Audio.playClear();
+      renderBoard(null, { r, c, val: newVal });
+      updateToolbar();
+      return true;
+    }
+
+    if (grid[r][c] === newVal) return false;
+    if (!strokeSnapshotTaken) {
+      undoStack.push(cloneGrid(grid));
+      strokeSnapshotTaken = true;
+    }
+    errorFlashCells.clear();
+    grid[r][c] = newVal;
+    if (newVal === 1) Audio.playSeal();
+    else if (newVal === 2) Audio.playSafe();
+    else Audio.playClear();
+    renderBoard(null, { r, c, val: newVal });
+    updateToolbar();
+    return true;
+  }
+
+  boardSvg.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  boardSvg.addEventListener('pointerdown', (e) => {
+    if (isWon) return;
+    const cell = getCellFromPointer(e);
+    if (!cell) return;
+
+    Audio.ensureContext();
+    const useBrush = e.button === 2 ? 2 : activeBrush;
+    const cur = grid[cell.r][cell.c];
+    dragTargetVal = cur === useBrush ? 0 : useBrush;
+    isDragging = true;
+    strokeSnapshotTaken = false;
+    activePointerId = e.pointerId;
+    try { boardSvg.setPointerCapture(e.pointerId); } catch {}
+    applyCellValue(cell.r, cell.c, dragTargetVal);
+  });
+
+  boardSvg.addEventListener('pointermove', (e) => {
+    if (!isDragging || isWon || e.pointerId !== activePointerId) return;
+    const cell = getCellFromPointer(e);
+    if (!cell) return;
+    applyCellValue(cell.r, cell.c, dragTargetVal);
+  });
+
+  function endDrag() {
+    if (!isDragging) return;
+    isDragging = false;
+    strokeSnapshotTaken = false;
+    if (activePointerId !== null) {
+      try { boardSvg.releasePointerCapture(activePointerId); } catch {}
+      activePointerId = null;
+    }
+  }
+
+  boardSvg.addEventListener('pointerup', endDrag);
+  boardSvg.addEventListener('pointercancel', endDrag);
+
+  function setBrush(val) {
+    activeBrush = val;
+    brushSealBtn.classList.toggle('active-seal', val === 1);
+    brushSafeBtn.classList.toggle('active-safe', val === 2);
+  }
+
+  function updateToolbar() {
+    undoBtn.disabled = undoStack.length === 0 || isWon;
+  }
+
+  brushSealBtn.addEventListener('click', () => setBrush(1));
+  brushSafeBtn.addEventListener('click', () => setBrush(2));
+
+  undoBtn.addEventListener('click', () => {
+    if (undoStack.length === 0 || isWon) return;
+    grid = undoStack.pop();
+    errorFlashCells.clear();
+    Audio.playClear();
+    renderBoard();
+    updateToolbar();
+  });
+
+  resetBtn.addEventListener('click', () => loadLevel(currentLevelIdx, isDailyMode));
+
+  // Explicit Cast Button (Anti-Mashing + 靈火 Check)
+  castBtn.addEventListener('click', () => {
+    if (isWon) return;
+    Audio.ensureContext();
+    const res = evaluateBoard();
+    if (res.solved) {
+      triggerVictory();
+      return;
+    }
+
+    // 紅線還沒閉合時發動不消耗靈火（狀態列已經看得出來），只提醒
+    if (!res.hasEdges || !res.singleLoop) {
+      Audio.playError();
+      showHintToast(res.failReason);
+      return;
+    }
+
+    spiritPower = Math.max(0, spiritPower - 1);
+    updateSpiritPowerUI();
+    Audio.playError();
+    errorFlashCells = res.badCells;
+    renderBoard();
+
+    boardWrap.classList.remove('shake');
+    void boardWrap.offsetWidth;
+    boardWrap.classList.add('shake');
+
+    if (spiritPower === 0) {
+      updateFailOverlayText();
+      failOverlay.classList.add('open');
+    } else {
+      showHintToast(`結界失敗（剩餘靈火 ${spiritPower}）：${res.failReason}`);
+    }
+  });
+
+  retryFailBtn.addEventListener('click', () => {
+    if (keepsBoardOnBacklash()) {
+      // 御神木 Lv.3：保留已佈下的陣，只恢復靈火
+      spiritPower = getMaxSpiritPower();
+      errorFlashCells.clear();
+      failOverlay.classList.remove('open');
+      updateSpiritPowerUI();
+      renderBoard();
+      updateToolbar();
+      return;
+    }
+    loadLevel(currentLevelIdx, isDailyMode);
+  });
+
+  function updateFailOverlayText() {
+    retryFailBtn.textContent = keepsBoardOnBacklash() ? '重整心神（保留陣形・恢復靈力）' : '重新封印（恢復靈力）';
+  }
+
+  // 天眼通：每關有限次免費，之後消耗勾玉；使用後失去「無傷封印」獎勵
+  function updateHintButton() {
+    const freeLeft = Math.max(0, getFreeHints() - hintsUsed);
+    hintBtn.innerHTML = freeLeft > 0
+      ? `天眼通<br /><small>免費 ${freeLeft}</small>`
+      : `天眼通<br /><small>勾玉 ${HINT_COST}</small>`;
+  }
+
+  function findHintCandidate(lvl) {
+    const spiritSet = new Set((lvl.spirits || []).map(([r, c]) => `${r},${c}`));
+    const catSet = new Set((lvl.cats || []).map(([r, c]) => `${r},${c}`));
+    const clueSet = new Set((lvl.clues || []).map((cl) => `${cl.r},${cl.c}`));
+    const nearKnown = (r, c) => {
+      const dirs = [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]];
+      return dirs.some(([dr, dc]) => {
+        const nr = r + dr;
+        const nc = c + dc;
+        if (nr < 0 || nr >= lvl.rows || nc < 0 || nc >= lvl.cols) return false;
+        return clueSet.has(`${nr},${nc}`) || (grid[nr][nc] !== 0 && (dr !== 0 || dc !== 0));
+      });
+    };
+
+    let best = null;
+    for (let r = 0; r < lvl.rows; r++) {
+      for (let c = 0; c < lvl.cols; c++) {
+        const want = lvl.solution[r][c] === 1 ? 1 : 2;
+        const cur = grid[r][c];
+        if (cur === want) continue;
+
+        const trivial = spiritSet.has(`${r},${c}`) || isInsideYokai(lvl, r, c) || catSet.has(`${r},${c}`);
+        let priority;
+        let reason;
+        if (cur !== 0) {
+          // 已標記卻標錯：最需要修正
+          priority = 1;
+          reason = '天眼通看穿：這格標錯了，已為你改正。';
+        } else if (trivial) {
+          // 妖怪／墨丸本身的格子玩家自己就知道，最後才給
+          priority = 4;
+          reason = catSet.has(`${r},${c}`)
+            ? '式神墨丸（避）不可被封入結界，此格屬於安全區。'
+            : '妖怪必須被完整包在紅線內，此格屬於封印區。';
+        } else {
+          // 優先揭示靠近數字或已佈陣處的格子，讓玩家能接著推理
+          priority = nearKnown(r, c) ? 2 : 3;
+          reason = want === 1
+            ? '天眼通看穿：這格屬於「封印區」。'
+            : '天眼通看穿：這格屬於「安全區」。';
+        }
+        if (!best || priority < best.priority) {
+          best = { r, c, want, priority, reason };
+        }
+      }
+    }
+    return best;
+  }
+
+  hintBtn.addEventListener('click', () => {
+    if (isWon) return;
+    const lvl = activeLevel;
+    const pick = findHintCandidate(lvl);
+
+    if (!pick) {
+      showHintToast('天眼通：所有格子皆已正確，請點擊「結界發動」印章完成淨化！');
+      return;
+    }
+
+    const isFree = hintsUsed < getFreeHints();
+    if (!isFree) {
+      if (meta.magatama < HINT_COST) {
+        Audio.playError();
+        showHintToast(`勾玉不足（需要 ${HINT_COST}），本關免費天眼通已用完。`);
+        return;
+      }
+      meta.magatama -= HINT_COST;
+      saveMeta();
+    }
+    hintsUsed++;
+
+    undoStack.push(cloneGrid(grid));
+    errorFlashCells.clear();
+    grid[pick.r][pick.c] = pick.want;
+    Audio.playHint();
+    showHintToast(isFree ? pick.reason : `${pick.reason}（消耗勾玉 ${HINT_COST}，剩 ${meta.magatama}）`);
+    updateHintButton();
+    renderBoard({ r: pick.r, c: pick.c });
+    updateToolbar();
+  });
+
+  function showHintToast(msg) {
+    hintToast.textContent = msg;
+    hintToast.classList.add('visible');
+    if (hintTimer) clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => hintToast.classList.remove('visible'), 3800);
+  }
+
+  function hideHintToast() {
+    hintToast.classList.remove('visible');
+    if (hintTimer) clearTimeout(hintTimer);
+  }
+
+  // Non-blocking Victory Sequence + Magatama Rewards
+  function triggerVictory() {
+    isWon = true;
+    errorFlashCells.clear();
+    const lvl = activeLevel;
+    const today = getTodayKey();
+    const flawless = spiritPower === getMaxSpiritPower() && hintsUsed === 0;
+    const flawlessBonus = FLAWLESS_BONUS + 25 * (meta.shrine.stele || 0);
+
+    // 勾玉獎勵：章節關首次通關 100、重玩 10；每日急件當天首次 150、再玩不給。
+    // 無傷獎勵只在有拿到基本獎勵時加，避免重玩刷勾玉。
+    let base = 0;
+    let dailyBonus = false;
+    if (isDailyMode) {
+      // 每日題的 id 不寫進 clearedSet，避免汙染章節進度
+      if (meta.daily.lastDate !== today) {
+        const continued = meta.daily.lastDate === Daily.previousDateKey(today);
+        meta.daily.streak = continued ? (meta.daily.streak || 0) + 1 : 1;
+        meta.daily.lastDate = today;
+        base = 150;
+        dailyBonus = true;
+      }
+    } else {
+      const isFirstClear = !clearedSet.has(lvl.id);
+      clearedSet.add(lvl.id);
+      saveCleared();
+      base = isFirstClear ? 100 : 10;
+    }
+    const gotFlawless = flawless && base > 0;
+    if (gotFlawless) base += flawlessBonus;
+    const mult = 1 + 0.2 * (meta.shrine.bell || 0);
+    const earned = Math.round(base * mult);
+    meta.magatama += earned;
+    saveMeta();
+
+    document.body.classList.add('purified-mode');
+    appShell.classList.add('purified');
+    playToolbar.classList.add('hidden');
+    victoryToolbar.classList.remove('hidden');
+
+    const flawlessNote = gotFlawless ? '・無傷' : '';
+    if (dailyBonus) {
+      victoryBannerText.textContent = `每日急件達成${flawlessNote}・獲得勾玉 +${earned}（連續 ${meta.daily.streak} 日）`;
+    } else if (isDailyMode) {
+      victoryBannerText.textContent = '每日急件再次封印（今日獎勵已領取）';
+    } else {
+      victoryBannerText.textContent = `結界發動・委託結案${flawlessNote}（獲得勾玉 +${earned}）`;
+    }
+    nextInlineBtn.textContent = isDailyMode ? '返回主頁' : (currentLevelIdx < LEVELS.length - 1 ? '下一關' : '重返第一章');
+
+    if (lvl.catWinLine && !isDailyMode) {
+      catDialogueText.textContent = lvl.catWinLine;
+      catDialogueBar.classList.remove('hidden');
+    }
+
+    renderBoard();
+    Audio.playVictory();
+    spawnVictoryParticles();
+    updateToolbar();
+  }
+
+  function handleNextLevel() {
+    if (isDailyMode) {
+      showHome();
+      return;
+    }
+    if (currentLevelIdx === 4 && STORY_DATA.ch1Epilogue) {
+      playStorySlides([STORY_DATA.ch1Epilogue], {
+        skipLabel: '返回主頁',
+        nextLabel: '搶先試玩第二章',
+        onSkip: () => showHome(),
+        onFinish: () => loadLevel(5)
+      });
+      return;
+    }
+    loadLevel(currentLevelIdx < LEVELS.length - 1 ? currentLevelIdx + 1 : 0);
+  }
+
+  victoryReplayBtn.addEventListener('click', () => loadLevel(currentLevelIdx, isDailyMode));
+  openLoreBtn.addEventListener('click', () => {
+    const lvl = activeLevel;
+    victoryTitle.textContent = lvl.title;
+    if (lvl.aftermath) {
+      victoryAftermath.textContent = lvl.aftermath;
+      victoryAftermathBox.classList.remove('hidden');
+    } else {
+      victoryAftermathBox.classList.add('hidden');
+    }
+    victoryLore.textContent = lvl.lore;
+    nextLevelBtn.textContent = isDailyMode ? '返回主頁' : (currentLevelIdx < LEVELS.length - 1 ? '下一關' : '重返第一章');
+    victoryOverlay.classList.add('open');
+  });
+  closeLoreBtn.addEventListener('click', () => victoryOverlay.classList.remove('open'));
+  nextInlineBtn.addEventListener('click', handleNextLevel);
+  nextLevelBtn.addEventListener('click', handleNextLevel);
+
+  // Sound toggle
+  function toggleSound() {
+    const nextMuted = !Audio.isMuted();
+    Audio.setMuted(nextMuted);
+    soundToggleBtn.textContent = nextMuted ? '靜' : '音';
+    homeSoundBtn.textContent = nextMuted ? '音・關' : '音・開';
+  }
+  soundToggleBtn.addEventListener('click', toggleSound);
+  homeSoundBtn.addEventListener('click', toggleSound);
+
+  // Theme Popover
+  openThemeBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = themePopover.classList.toggle('open');
+    themePopover.setAttribute('aria-hidden', String(!open));
+  });
+
+  themeOptions.querySelectorAll('.theme-opt').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      applyTheme(btn.getAttribute('data-theme'));
+      themePopover.classList.remove('open');
+      themePopover.setAttribute('aria-hidden', 'true');
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    if (themePopover.classList.contains('open') && !themePopover.contains(e.target)) {
+      themePopover.classList.remove('open');
+      themePopover.setAttribute('aria-hidden', 'true');
+    }
+  });
+
+  // Rules Modal
+  openRulesBtn.addEventListener('click', () => rulesOverlay.classList.add('open'));
+  closeRulesBtn.addEventListener('click', () => rulesOverlay.classList.remove('open'));
+  confirmRulesBtn.addEventListener('click', () => rulesOverlay.classList.remove('open'));
+  rulesOverlay.addEventListener('click', (e) => {
+    if (e.target === rulesOverlay) rulesOverlay.classList.remove('open');
+  });
+
+  // =========================================================
+  // Shrine Restoration (古社修繕) Meta Modal
+  // =========================================================
+  function renderShrineModal() {
+    shrineBalance.textContent = `持有勾玉：${meta.magatama}（目前位階：${getRankTitle()}）`;
+    shrineList.innerHTML = '';
+
+    SHRINE_DEFS.forEach((def) => {
+      const curLv = meta.shrine[def.id] || 0;
+      const isMax = curLv >= def.costs.length;
+      const cost = isMax ? 0 : def.costs[curLv];
+      const canAfford = !isMax && meta.magatama >= cost;
+
+      const row = document.createElement('div');
+      row.className = 'shrine-item';
+      row.innerHTML = `
+        <div class="shrine-info">
+          <div class="shrine-name">${def.name}<span class="shrine-lvl">Lv.${curLv}/${def.costs.length}</span></div>
+          <div class="shrine-desc">${def.desc}</div>
+        </div>
+        <button type="button" class="shrine-up-btn" ${!canAfford ? 'disabled' : ''}>
+          ${isMax ? '已圓滿' : `修繕 (${cost})`}
+        </button>
+      `;
+      row.querySelector('.shrine-up-btn').addEventListener('click', () => {
+        if (!canAfford) return;
+        meta.magatama -= cost;
+        meta.shrine[def.id] = curLv + 1;
+        saveMeta();
+        Audio.playHint();
+        renderShrineModal();
+        updateHomeUI();
+      });
+      shrineList.appendChild(row);
+    });
+  }
+
+  homeShrineBtn.addEventListener('click', () => {
+    renderShrineModal();
+    shrineOverlay.classList.add('open');
+  });
+  closeShrineBtn.addEventListener('click', () => shrineOverlay.classList.remove('open'));
+  shrineOverlay.addEventListener('click', (e) => {
+    if (e.target === shrineOverlay) shrineOverlay.classList.remove('open');
+  });
+
+  // =========================================================
+  // Story & Home Navigation
+  // =========================================================
+  let storyQueue = [];
+  let storyIdx = 0;
+  let storyOpts = {};
+
+  function playStorySlides(slides, opts = {}) {
+    if (!slides || slides.length === 0) {
+      if (opts.onFinish) opts.onFinish();
+      return;
+    }
+    storyQueue = slides;
+    storyIdx = 0;
+    storyOpts = opts;
+    renderStorySlide();
+    storyOverlay.classList.add('open');
+  }
+
+  function renderStorySlide() {
+    const s = storyQueue[storyIdx];
+    storySpeaker.textContent = s.speaker;
+    storyText.textContent = s.text;
+    storyCounter.textContent = `${storyIdx + 1} / ${storyQueue.length}`;
+    storySkipBtn.textContent = storyOpts.skipLabel || '略過';
+    const isLast = storyIdx === storyQueue.length - 1;
+    storyNextBtn.textContent = isLast ? (storyOpts.nextLabel || '開始封印') : '繼續';
+  }
+
+  storySkipBtn.addEventListener('click', () => {
+    storyOverlay.classList.remove('open');
+    if (storyOpts.onSkip) storyOpts.onSkip();
+    else if (storyOpts.onFinish) storyOpts.onFinish();
+  });
+
+  storyNextBtn.addEventListener('click', () => {
+    if (storyIdx < storyQueue.length - 1) {
+      storyIdx++;
+      renderStorySlide();
+    } else {
+      storyOverlay.classList.remove('open');
+      if (storyOpts.onFinish) storyOpts.onFinish();
+    }
+  });
+
+  function updateHomeUI() {
+    const sealedCount = getSealedYokaiIds().size;
+    homeRankTitle.textContent = getRankTitle();
+    homeMagatama.textContent = `勾玉 ${meta.magatama}`;
+    homeProgressPill.textContent = `百鬼圖鑑・已封印 ${sealedCount} / ${YOKAI_CATALOG.length}`;
+
+    const nextUnclearedIdx = LEVELS.findIndex((l) => !clearedSet.has(l.id));
+    homeStartBtn.textContent = nextUnclearedIdx <= 0
+      ? '接取委託'
+      : `繼續委託（第 ${nextUnclearedIdx + 1} 關）`;
+
+    const dailyLvl = getDailyData().level;
+    const dailyDone = meta.daily.lastDate === getTodayKey();
+    const streak = getActiveStreak();
+    const yName = dailyLvl && dailyLvl.yokai && YOKAI_BY_ID[dailyLvl.yokai.id] ? YOKAI_BY_ID[dailyLvl.yokai.id].name : '委託';
+    homeDailyLabel.textContent = dailyDone
+      ? `今日已完成（連續 ${streak} 日）`
+      : (streak > 0 ? `${yName}・連續 ${streak} 日` : yName);
+  }
+
+  function showHome() {
+    document.body.classList.remove('purified-mode');
+    updateHomeUI();
+    appShell.classList.add('hidden');
+    homeScreen.classList.remove('hidden');
+  }
+
+  function showGame(levelIdx, daily = false) {
+    homeScreen.classList.add('hidden');
+    appShell.classList.remove('hidden');
+    loadLevel(levelIdx, daily);
+  }
+
+  backHomeBtn.addEventListener('click', showHome);
+
+  homeThemeBtn.addEventListener('click', () => {
+    const cur = document.body.getAttribute('data-theme') || 'kachiiro-yakou';
+    const next = VALID_THEMES[(VALID_THEMES.indexOf(cur) + 1) % VALID_THEMES.length];
+    applyTheme(next);
+  });
+
+  homeStartBtn.addEventListener('click', () => {
+    Audio.ensureContext();
+    let seen = false;
+    try { seen = localStorage.getItem(PROLOGUE_KEY) === '1'; } catch {}
+    const nextIdx = LEVELS.findIndex((l) => !clearedSet.has(l.id));
+    const targetIdx = nextIdx === -1 ? 0 : nextIdx;
+
+    if (!seen && STORY_DATA.prologue.length > 0) {
+      try { localStorage.setItem(PROLOGUE_KEY, '1'); } catch {}
+      playStorySlides(STORY_DATA.prologue, {
+        skipLabel: '略過序章',
+        nextLabel: '踏入深夜電鐵',
+        onFinish: () => showGame(targetIdx, false)
+      });
+    } else {
+      showGame(targetIdx, false);
+    }
+  });
+
+  homeDailyBtn.addEventListener('click', () => {
+    Audio.ensureContext();
+    showGame(0, true);  // 每日模式下 loadLevel 會改用當日變換後的關卡
+  });
+
+  homePrologueBtn.addEventListener('click', () => {
+    playStorySlides(STORY_DATA.prologue, {
+      skipLabel: '關閉',
+      nextLabel: '返回主頁',
+      onSkip: () => {},
+      onFinish: () => {}
+    });
+  });
+
+  homeZukanBtn.addEventListener('click', () => {
+    renderYokaiGallery();
+    renderLevelList();
+    switchZukanTab('gallery');
+    levelsOverlay.classList.add('open');
+  });
+
+  homeRulesBtn.addEventListener('click', () => rulesOverlay.classList.add('open'));
+
+  // =========================================================
+  // 百鬼圖鑑 (9 Yokai + 15 Levels)
+  // =========================================================
+  function getSealedYokaiIds() {
+    const sealed = new Set();
+    LEVELS.forEach((lvl) => {
+      if (clearedSet.has(lvl.id) && lvl.yokai) {
+        sealed.add(lvl.yokai.id);
+      }
+    });
+    return sealed;
+  }
+
+  function renderYokaiGallery() {
+    const sealedIds = getSealedYokaiIds();
+    zukanHeaderTitle.textContent = `百鬼圖鑑・已封印 ${sealedIds.size}/${YOKAI_CATALOG.length}`;
+    yokaiGallery.innerHTML = '';
+    yokaiDetailBox.classList.add('hidden');
+
+    YOKAI_CATALOG.forEach((y) => {
+      const unlocked = sealedIds.has(y.id);
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `yokai-card ${unlocked ? 'unlocked' : 'locked'}`;
+      card.innerHTML = `
+        <div class="yokai-card-img-wrap">
+          <img class="yokai-card-img" src="${y.img}" alt="${unlocked ? y.name : '未封印妖怪'}" />
+        </div>
+        <div class="yokai-card-name">${unlocked ? y.name : '？？？'}</div>
+        <div class="yokai-card-rank rank-${y.rank}">${y.rank}・${y.sizeLabel}</div>
+      `;
+      card.addEventListener('click', () => {
+        yokaiDetailBox.classList.remove('hidden');
+        if (unlocked) {
+          yokaiDetailBox.innerHTML = `<strong>【${y.rank}】${y.name}（佔 ${y.sizeLabel} 格）</strong><br/>${y.lore}`;
+        } else {
+          const targetLvl = LEVELS.find((l) => l.yokai && l.yokai.id === y.id);
+          yokaiDetailBox.innerHTML = `尚未封印此妖怪。前往 <strong>第 ${targetLvl ? targetLvl.id : '?'} 關</strong> 即可收服！`;
+        }
+      });
+      yokaiGallery.appendChild(card);
+    });
+  }
+
+  function switchZukanTab(tab) {
+    const isGallery = tab === 'gallery';
+    tabGalleryBtn.classList.toggle('active', isGallery);
+    tabLevelsBtn.classList.toggle('active', !isGallery);
+    yokaiGallery.classList.toggle('hidden', !isGallery);
+    levelList.classList.toggle('hidden', isGallery);
+    if (!isGallery) yokaiDetailBox.classList.add('hidden');
+  }
+
+  tabGalleryBtn.addEventListener('click', () => switchZukanTab('gallery'));
+  tabLevelsBtn.addEventListener('click', () => switchZukanTab('levels'));
+
+  function renderLevelList() {
+    levelList.innerHTML = '';
+    let lastChapter = -1;
+    LEVELS.forEach((lvl, idx) => {
+      if (lvl.chapter !== lastChapter) {
+        lastChapter = lvl.chapter;
+        const h = document.createElement('div');
+        h.className = 'chapter-heading';
+        h.textContent = lvl.chapterTitle;
+        levelList.appendChild(h);
+      }
+      const cleared = clearedSet.has(lvl.id);
+      const yInfo = lvl.yokai ? YOKAI_BY_ID[lvl.yokai.id] : null;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `level-item${idx === currentLevelIdx ? ' current' : ''}`;
+      btn.innerHTML = `
+        <div class="level-item-top">
+          <span>${String(lvl.id).padStart(2, '0')}. ${lvl.title}（${lvl.rows}×${lvl.cols}）</span>
+          <span class="cleared-tag">${cleared ? '已淨化' : (yInfo ? yInfo.name : '未封印')}</span>
+        </div>
+        <div class="level-item-lore">${cleared ? lvl.lore : '完成此關卡以解鎖怪談檔案。'}</div>
+      `;
+      btn.addEventListener('click', () => {
+        levelsOverlay.classList.remove('open');
+        showGame(idx, false);
+      });
+      levelList.appendChild(btn);
+    });
+  }
+
+  openLevelsBtn.addEventListener('click', () => {
+    renderYokaiGallery();
+    renderLevelList();
+    switchZukanTab('gallery');
+    levelsOverlay.classList.add('open');
+  });
+
+  closeLevelsBtn.addEventListener('click', () => levelsOverlay.classList.remove('open'));
+  levelsOverlay.addEventListener('click', (e) => {
+    if (e.target === levelsOverlay) levelsOverlay.classList.remove('open');
+  });
+
+  // Initialize
+  initTheme();
+  initAmbientCanvas();
+  loadLevel(0);
+  showHome();
+})();

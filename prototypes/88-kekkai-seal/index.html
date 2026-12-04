@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>結界師・怪談封印</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=2" />
+</head>
+<body data-theme="kachiiro-yakou">
+  <!-- Shared Atmospheric Altar Backdrop (Rotating Japanese Compass + Drifting Spirit Dust) -->
+  <div class="altar-backdrop" aria-hidden="true">
+    <svg class="altar-compass" viewBox="0 0 400 400">
+      <circle cx="200" cy="200" r="185" fill="none" stroke="currentColor" stroke-width="0.8" stroke-dasharray="6 6" />
+      <circle cx="200" cy="200" r="148" fill="none" stroke="currentColor" stroke-width="1" />
+      <circle cx="200" cy="200" r="110" fill="none" stroke="currentColor" stroke-width="0.7" stroke-dasharray="2 5" />
+      <polygon points="200,22 214,186 378,200 214,214 200,378 186,214 22,200 186,186" fill="none" stroke="currentColor" stroke-width="0.9" />
+      <polygon points="74,74 200,178 326,74 222,200 326,326 200,222 74,326 178,200" fill="none" stroke="currentColor" stroke-width="0.6" />
+      <rect x="94" y="94" width="212" height="212" fill="none" stroke="currentColor" stroke-width="0.6" transform="rotate(45 200 200)" />
+    </svg>
+    <canvas class="ambient-canvas" id="ambientCanvas"></canvas>
+  </div>
+
+  <!-- =========================================================
+       Home / Sanctuary Screen
+       ========================================================= -->
+  <section class="home-screen" id="homeScreen">
+    <header class="home-top">
+      <div class="home-rank-group">
+        <span class="home-rank-badge" id="homeRankTitle">見習結界師</span>
+        <span class="home-magatama-pill" id="homeMagatama">勾玉 0</span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn text-pill-btn" id="homeThemeBtn" type="button">風格</button>
+        <button class="icon-btn text-pill-btn" id="homeSoundBtn" type="button" aria-label="音效開關">音・開</button>
+      </div>
+    </header>
+
+    <div class="home-hero">
+      <div class="home-crest">
+        <span class="crest-corner tl"></span>
+        <span class="crest-corner tr"></span>
+        <span class="crest-corner bl"></span>
+        <span class="crest-corner br"></span>
+        <img class="home-crest-img" id="homeCrestImg" src="assets/tamamo.png" alt="玉藻前" />
+        <div class="home-hanko">百鬼<br />封印</div>
+      </div>
+      <div class="home-titles">
+        <div class="home-kicker">深夜委託・紅線事務所</div>
+        <h1 class="home-main-title">結界師</h1>
+        <p class="home-desc">午夜零時準時接案。與毒舌式神黑貓「墨丸」趕赴怪談現場，以紅線結界鎮壓四散百鬼。</p>
+      </div>
+      <div class="home-progress-pill" id="homeProgressPill">百鬼圖鑑・已封印 0 / 9</div>
+    </div>
+
+    <div class="home-actions">
+      <div class="home-primary-row">
+        <button class="primary-btn home-start-btn" id="homeStartBtn" type="button">接取委託</button>
+        <button class="daily-btn" id="homeDailyBtn" type="button">
+          <span class="daily-tag">每日急件</span>
+          <span class="daily-name" id="homeDailyLabel">今日委託</span>
+        </button>
+      </div>
+      <div class="home-sub-actions">
+        <button class="secondary-btn" id="homeShrineBtn" type="button">古社修繕</button>
+        <button class="secondary-btn" id="homeZukanBtn" type="button">百鬼圖鑑</button>
+        <button class="secondary-btn" id="homePrologueBtn" type="button">重看序章</button>
+        <button class="secondary-btn" id="homeRulesBtn" type="button">法則</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       Immersive Kekkai Altar Gameplay Stage
+       ========================================================= -->
+  <main class="app-shell hidden" id="appShell">
+    <!-- Minimal Floating Header -->
+    <header class="altar-header">
+      <button class="altar-back-btn" id="backHomeBtn" type="button" title="返回主頁">
+        <span class="brand-seal">封</span>
+        <span class="altar-back-label">主頁</span>
+      </button>
+      <div class="top-actions">
+        <button class="icon-btn text-pill-btn" id="openRulesBtn" type="button">法則</button>
+        <button class="icon-btn text-pill-btn" id="openThemeBtn" type="button">風格</button>
+        <button class="level-pill-btn" id="openLevelsBtn" type="button">
+          <span>百鬼錄</span>
+          <span class="level-pill-badge" id="levelIndicator">1/15</span>
+        </button>
+        <button class="icon-btn text-pill-btn" id="soundToggleBtn" type="button" aria-label="音效開關">音</button>
+      </div>
+
+      <!-- Theme Picker Popover -->
+      <div class="theme-popover" id="themePopover" aria-hidden="true">
+        <div class="theme-popover-title">選擇結界視覺風格</div>
+        <div class="theme-options" id="themeOptions">
+          <button class="theme-opt" data-theme="kachiiro-yakou" type="button">
+            <span class="theme-swatch" style="background: linear-gradient(135deg, #0E131F 50%, #E63946 50%);"></span>
+            <span>勝色夜行（深藍夜色）</span>
+          </button>
+          <button class="theme-opt" data-theme="ukiyo-washi" type="button">
+            <span class="theme-swatch" style="background: linear-gradient(135deg, #F4EFE6 50%, #C83228 50%);"></span>
+            <span>胡粉墨韻（高對比和紙）</span>
+          </button>
+          <button class="theme-opt" data-theme="ouma-twilight" type="button">
+            <span class="theme-swatch" style="background: linear-gradient(135deg, #141019 50%, #5FA897 50%);"></span>
+            <span>逢魔薄暮（紫夜翡翠）</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Borderless Floating Altar Title + Vertical Calligraphy -->
+    <section class="altar-title-strip">
+      <div class="altar-title-left">
+        <div class="altar-meta-row">
+          <span class="stage-chapter" id="stageChapter">第一章・深夜電鐵</span>
+          <span class="status-pill" id="statusPill">佈陣中</span>
+        </div>
+        <h1 class="stage-title" id="stageTitle">末班車的紅線</h1>
+        <p class="stage-subtitle" id="stageSubtitle">點選格子劃定封印區，以單一閉合紅線封住妖怪</p>
+      </div>
+      <div class="stage-vertical-tag" id="stageVerticalTag">妖怪封印・提燈小僧</div>
+    </section>
+
+    <!-- Chapter 1 Companion Cat Whisper -->
+    <section class="cat-dialogue-bar hidden" id="catDialogueBar">
+      <span class="cat-badge">墨丸</span>
+      <span class="cat-dialogue-text" id="catDialogueText"></span>
+    </section>
+
+    <!-- Dominant Center Altar Board -->
+    <section class="board-wrap" id="boardWrap">
+      <svg class="board-svg" id="boardSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="hint-toast" id="hintToast"></div>
+    </section>
+
+    <!-- Minimal Bottom Dock (Playing Mode) -->
+    <footer class="toolbar" id="playToolbar">
+      <div class="toolbar-upper">
+        <div class="brush-group">
+          <button class="brush-btn active-seal" id="brushSealBtn" type="button">
+            <span class="brush-mark mark-seal"></span>
+            <span>封印區</span>
+          </button>
+          <button class="brush-btn" id="brushSafeBtn" type="button">
+            <span class="brush-mark mark-safe"></span>
+            <span>安全區</span>
+          </button>
+        </div>
+        <div class="spirit-power" id="spiritPower" title="剩餘靈力"></div>
+      </div>
+      <div class="action-group">
+        <button class="act-btn" id="undoBtn" type="button">復原</button>
+        <button class="act-btn" id="resetBtn" type="button">重置</button>
+        <button class="act-btn hint-btn" id="hintBtn" type="button">天眼通</button>
+        <button class="act-btn cast-btn" id="castBtn" type="button">結界<br />發動</button>
+      </div>
+    </footer>
+
+    <!-- Minimal Bottom Dock (Victory Inspection Mode) -->
+    <footer class="toolbar victory-bar hidden" id="victoryToolbar">
+      <div class="victory-bar-banner" id="victoryBannerText">結界發動・妖怪已淨化</div>
+      <div class="victory-bar-actions">
+        <button class="act-btn" id="victoryReplayBtn" type="button">重玩</button>
+        <button class="act-btn lore-btn" id="openLoreBtn" type="button">怪談檔案</button>
+        <button class="primary-btn next-inline-btn" id="nextInlineBtn" type="button">下一關</button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- =========================================================
+       Modals & Overlays
+       ========================================================= -->
+  <!-- Shrine Restoration (古社修繕) Meta Modal -->
+  <div class="overlay" id="shrineOverlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>古社修繕・靈脈強化</h2>
+        <button class="icon-btn" id="closeShrineBtn" type="button" aria-label="關閉">✕</button>
+      </div>
+      <div class="shrine-balance" id="shrineBalance">持有勾玉：0</div>
+      <div class="shrine-list" id="shrineList"></div>
+    </div>
+  </div>
+
+  <!-- Story Prologue / Epilogue Modal -->
+  <div class="overlay" id="storyOverlay">
+    <div class="modal-card story-card">
+      <div class="story-header">
+        <span class="story-speaker" id="storySpeaker">序章・異變</span>
+        <span class="story-counter" id="storyCounter">1 / 3</span>
+      </div>
+      <div class="story-body" id="storyText"></div>
+      <div class="modal-actions" id="storyActions">
+        <button class="secondary-btn" id="storySkipBtn" type="button">略過</button>
+        <button class="primary-btn" id="storyNextBtn" type="button">繼續</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory Lore Overlay -->
+  <div class="overlay" id="victoryOverlay">
+    <div class="modal-card victory-card">
+      <div class="victory-badge">結界發動・委託結案</div>
+      <h2 class="victory-title" id="victoryTitle">末班車的紅線</h2>
+      <div class="aftermath-box hidden" id="victoryAftermathBox">
+        <div class="aftermath-label">委託人隔日回報</div>
+        <div id="victoryAftermath"></div>
+      </div>
+      <div class="lore-box">
+        <div class="lore-box-label">百鬼錄檔案</div>
+        <div id="victoryLore"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="secondary-btn" id="closeLoreBtn" type="button">檢視盤面</button>
+        <button class="primary-btn" id="nextLevelBtn" type="button">下一關</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fail / 結界反噬 Overlay -->
+  <div class="overlay" id="failOverlay">
+    <div class="modal-card fail-card">
+      <div class="fail-badge">靈力耗盡・結界反噬</div>
+      <h2 class="fail-title">妖怪掙脫了封印</h2>
+      <p class="fail-desc">發動結界未滿足封印法則，靈火已耗盡。重整心神，再次佈陣吧。</p>
+      <div class="modal-actions single">
+        <button class="primary-btn" id="retryFailBtn" type="button">重新封印（恢復靈力）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Illustrated Rules / 結界法則圖鑑 Modal -->
+  <div class="overlay" id="rulesOverlay">
+    <div class="modal-card rules-card">
+      <div class="modal-header">
+        <h2>結界法則圖鑑</h2>
+        <button class="icon-btn" id="closeRulesBtn" type="button" aria-label="關閉">✕</button>
+      </div>
+      <div class="rules-body">
+        <div class="rule-hero">
+          <svg class="rule-diagram" viewBox="0 0 120 90" width="106" height="80">
+            <rect x="28" y="14" width="64" height="62" class="rule-cell-demo" />
+            <line x1="28" y1="14" x2="92" y2="14" class="rule-line-demo" />
+            <line x1="92" y1="14" x2="92" y2="76" class="rule-line-demo" />
+            <line x1="28" y1="76" x2="92" y2="76" class="rule-line-demo" />
+            <text x="60" y="47" class="rule-num-demo">3</text>
+          </svg>
+          <div class="rule-hero-text">
+            <strong>核心法則：點格成線 ＋ 蓋印發動</strong>
+            <p>點選格子劃為「封印區」，外圍會自動連成紅線。形成<strong>單一閉合紅線</strong>後，按右下角 <strong>結界發動</strong> 印章！</p>
+            <p class="rule-sub">格子數字（0～3）＝ 該格四周有幾條紅線。</p>
+          </div>
+        </div>
+
+        <div class="rule-grid">
+          <div class="rule-item">
+            <div class="rule-icon-box" id="ruleIconYokai"></div>
+            <div>
+              <div class="rule-item-title">各類日本妖怪（1×1～3×3）</div>
+              <div class="rule-item-desc">整隻妖怪必須完整包在<strong>紅線內部</strong>（點擊可一次框選）。</div>
+            </div>
+          </div>
+          <div class="rule-item">
+            <div class="rule-icon-box" id="ruleIconCat"></div>
+            <div>
+              <div class="rule-item-title">式神黑貓「墨丸」（避）</div>
+              <div class="rule-item-desc">必須留在<strong>紅線外部</strong>，不可誤封。</div>
+            </div>
+          </div>
+          <div class="rule-item">
+            <div class="rule-icon-box" id="ruleIconTorii"></div>
+            <div>
+              <div class="rule-item-title">注連繩鳥居（金色門框）</div>
+              <div class="rule-item-desc">紅線<strong>必須通過</strong>這條邊界。</div>
+            </div>
+          </div>
+          <div class="rule-item">
+            <div class="rule-icon-box" id="ruleIconWater"></div>
+            <div>
+              <div class="rule-item-title">水流禁區（青色 ✕）</div>
+              <div class="rule-item-desc">紅線<strong>絕對不可</strong>經過這條邊界。</div>
+            </div>
+          </div>
+          <div class="rule-item">
+            <div class="rule-icon-box" id="ruleIconFox"></div>
+            <div>
+              <div class="rule-item-title">狐面假數（紫色 ≠）</div>
+              <div class="rule-item-desc">狐妖幻術！實際紅線數<strong>不等於</strong>顯示數字。</div>
+            </div>
+          </div>
+          <div class="rule-item">
+            <div class="rule-icon-box" id="ruleIconFlame"></div>
+            <div>
+              <div class="rule-item-title">靈火與天眼通</div>
+              <div class="rule-item-desc">紅線閉合但不符法則時發動，會消耗 1 盞靈火；紅線沒閉合不會扣。天眼通每關有免費次數，用完後每次消耗 30 勾玉。修繕「御神木」可提升靈火上限。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="primary-btn" id="confirmRulesBtn" type="button">明白了，開始佈陣</button>
+    </div>
+  </div>
+
+  <!-- Level Select / 百鬼圖鑑 Modal -->
+  <div class="overlay" id="levelsOverlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="zukanHeaderTitle">百鬼圖鑑・已封印 0/9</h2>
+        <button class="icon-btn" id="closeLevelsBtn" type="button" aria-label="關閉">✕</button>
+      </div>
+      <div class="zukan-tabs">
+        <button class="zukan-tab active" id="tabGalleryBtn" type="button">妖怪圖鑑（9）</button>
+        <button class="zukan-tab" id="tabLevelsBtn" type="button">封印案件（15）</button>
+      </div>
+      <div class="yokai-gallery" id="yokaiGallery"></div>
+      <div class="yokai-detail-box hidden" id="yokaiDetailBox"></div>
+      <div class="level-list hidden" id="levelList"></div>
+    </div>
+  </div>
+
+  <script src="levels.js?v=2"></script>
+  <script src="daily.js?v=2"></script>
+  <script src="audio.js?v=2"></script>
+  <script src="game.js?v=2"></script>
+</body>
+</html>
