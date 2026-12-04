@@ -5,7 +5,13 @@
 const STORAGE_KEY = "darwin_almanac_v1_unlocked";
 const PAGE_SIZE = 12; // 3×4 單頁不滾動牌冊
 const EXAM_TOTAL = 5;
-const EXAM_TIMER_SEC = 10;
+// 鑑定計時依畫面實際文字量計算：思考 5 秒＋漢字每 7 字、假名每 12 字、英文每 4 字各 1 秒，限制在 10～28 秒
+const EXAM_TIMER_BASE_SEC = 5;
+const EXAM_TIMER_MIN_SEC = 10;
+const EXAM_TIMER_MAX_SEC = 28;
+const EXAM_CJK_PER_SEC = 7;
+const EXAM_KANA_PER_SEC = 12;
+const EXAM_WORDS_PER_SEC = 4;
 const EXAM_GRADES = ["F", "D", "C", "B", "A", "S"];
 const EXAM_RATES = [0.1, 15, 38, 64, 86, 99.8];
 const REVERSAL_CASE_IDS = [
@@ -857,6 +863,21 @@ function triggerExamTimeout() {
   handleChoice(failChoice, targetBtn);
 }
 
+// 讀取目前畫面上的題目描述與所有選項文字，估算需要的閱讀時間
+function computeExamTimerSec() {
+  const parts = [dom.nodeDesc ? dom.nodeDesc.textContent : ""];
+  if (dom.choiceList) {
+    dom.choiceList.querySelectorAll(".choice-main").forEach((el) => parts.push(el.textContent));
+  }
+  const text = parts.join(" ");
+  const kana = (text.match(/[\u3040-\u30ff]/g) || []).length;
+  const cjk = (text.match(/[\u3400-\u9fff\uf900-\ufaff]/g) || []).length;
+  const words = (text.replace(/[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]/g, " ").match(/[A-Za-z0-9][A-Za-z0-9'’.,-]*/g) || []).length;
+  const sec =
+    EXAM_TIMER_BASE_SEC + cjk / EXAM_CJK_PER_SEC + kana / EXAM_KANA_PER_SEC + words / EXAM_WORDS_PER_SEC;
+  return Math.round(Math.min(EXAM_TIMER_MAX_SEC, Math.max(EXAM_TIMER_MIN_SEC, sec)));
+}
+
 function startExamTimer() {
   stopExamTimer();
   if (!state.exam || !state.exam.active || !dom.examTimerWrap) return;
@@ -866,7 +887,7 @@ function startExamTimer() {
     dom.examTimerFill.classList.remove("is-urgent");
   }
   const startAt = Date.now();
-  const timerSec = state.examLead ? EXAM_TIMER_SEC + 5 : EXAM_TIMER_SEC;
+  const timerSec = computeExamTimerSec();
   const totalMs = timerSec * 1000;
   examTimerLastTick = timerSec;
 
