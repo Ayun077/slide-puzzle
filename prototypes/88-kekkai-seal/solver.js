@@ -148,9 +148,115 @@
 
   const TAMAMO_TAILS = 9;
 
+  /** 1×1 妖怪的上下左右（含盤外，盤外視為圈外） */
+  function crossOf(level) {
+    const { r, c } = level.yokai;
+    return { up: [r - 1, c], down: [r + 1, c], left: [r, c - 1], right: [r, c + 1] };
+  }
+  const inBoard = (level, [r, c]) => r >= 0 && r < level.rows && c >= 0 && c < level.cols;
+
+
   const YOKAI_RULES = {
+    chochin: {
+      name: '燈火', short: '身邊至少兩格在圈內',
+      desc: '提燈小僧的燈要照到人：他上下左右至少兩格在結界內。',
+      watch: (level) => yokaiNeighbors(level),
+      genSeed: (level, rng) => {
+        const nb = yokaiNeighbors(level).slice();
+        const out = [];
+        while (out.length < 2 && nb.length) out.push(nb.splice(Math.floor(rng() * nb.length), 1)[0]);
+        return out;
+      },
+      partial: (level, get) => yokaiNeighbors(level).filter(([r, c]) => get(r, c) !== 0).length >= 2,
+      bad: (level, get) => (yokaiNeighbors(level).filter(([r, c]) => get(r, c) === 1).length >= 2 ? [] : yokaiCells(level)),
+      marks: (level) => ({ kind: 'glow', cells: yokaiNeighbors(level) })
+    },
+    kasa: {
+      name: '單腳跳', short: '正下方那格要在圈內',
+      desc: '唐傘小僧只有一隻腳：他正下方的格子必須在結界內。',
+      foot: (level) => {
+        const { r, c, h } = level.yokai;
+        return r + h < level.rows ? [[r + h, c]] : [];
+      },
+      watch: (level) => YOKAI_RULES.kasa.foot(level),
+      presetInside: (level) => YOKAI_RULES.kasa.foot(level),
+      partial: (level, get) => YOKAI_RULES.kasa.foot(level).every(([r, c]) => get(r, c) !== 0),
+      bad: (level, get) => YOKAI_RULES.kasa.foot(level).filter(([r, c]) => get(r, c) !== 1),
+      marks: (level) => ({ kind: 'foot', cells: YOKAI_RULES.kasa.foot(level) })
+    },
+    kappa: {
+      name: '河童相撲', short: '河童本身算「2」',
+      desc: '河童的格子本身就是一個「2」：圍住牠的紅線恰好 2 條邊（上下左右恰好兩格在結界內）。',
+      watch: (level) => yokaiNeighbors(level),
+      genSeed: (level, rng) => {
+        const nb = yokaiNeighbors(level).slice();
+        const out = [];
+        while (out.length < 2 && nb.length) out.push(nb.splice(Math.floor(rng() * nb.length), 1)[0]);
+        return out;
+      },
+      growOk: (level, get) => yokaiNeighbors(level).filter(([r, c]) => get(r, c) === 1).length <= 2,
+      partial: (level, get) => {
+        const nb = yokaiNeighbors(level);
+        const ones = nb.filter(([r, c]) => get(r, c) === 1).length;
+        const maybe = nb.filter(([r, c]) => get(r, c) !== 0).length;
+        return ones <= 2 && maybe >= 2;
+      },
+      bad: (level, get) => {
+        const nb = yokaiNeighbors(level);
+        const ones = nb.filter(([r, c]) => get(r, c) === 1);
+        if (ones.length === 2) return [];
+        return ones.length > 2 ? ones : yokaiCells(level);
+      },
+      marks: () => ({ kind: 'two', cells: [] })
+    },
+    wanyudo: {
+      name: '車軸', short: '只有相對兩格在圈內',
+      desc: '紅線像車軸一樣穿過輪入道：他上下左右只有「相對的兩格」在結界內（上＋下，或左＋右）。',
+      watch: (level) => yokaiNeighbors(level),
+      genSeed: (level, rng) => {
+        const x = crossOf(level);
+        const pairs = [[x.up, x.down], [x.left, x.right]].filter((p) => p.every((q) => inBoard(level, q)));
+        return pairs.length ? pairs[Math.floor(rng() * pairs.length)] : [];
+      },
+      growOk: (level, get) => {
+        const x = crossOf(level);
+        const v = (q) => (inBoard(level, q) ? get(q[0], q[1]) : 0);
+        return !((v(x.up) || v(x.down)) && (v(x.left) || v(x.right)));
+      },
+      partial: (level, get) => {
+        const x = crossOf(level);
+        const v = (q) => (inBoard(level, q) ? get(q[0], q[1]) : 0);
+        const can = (a, b, o1, o2) => v(a) !== 0 && v(b) !== 0 && v(o1) !== 1 && v(o2) !== 1;
+        return can(x.up, x.down, x.left, x.right) || can(x.left, x.right, x.up, x.down);
+      },
+      bad: (level, get) => {
+        const x = crossOf(level);
+        const v = (q) => (inBoard(level, q) ? get(q[0], q[1]) : 0);
+        const ok = (a, b, o1, o2) => v(a) === 1 && v(b) === 1 && v(o1) !== 1 && v(o2) !== 1;
+        if (ok(x.up, x.down, x.left, x.right) || ok(x.left, x.right, x.up, x.down)) return [];
+        return yokaiCells(level).concat(yokaiNeighbors(level).filter(([r, c]) => get(r, c) === 1));
+      },
+      marks: (level) => ({ kind: 'axle', cells: yokaiNeighbors(level) })
+    },
+    yukionna: {
+      name: '雪花', short: '斜對角四格都要在圈內',
+      desc: '雪女的雪花往四個角飄：她斜對角的格子都必須在結界內。',
+      watch: (level) => yokaiDiagonals(level),
+      presetInside: (level) => yokaiDiagonals(level),
+      genSeed: (level, rng) => {
+        // 每個斜對角格都要接回雪女：隨機選一個相鄰的格子當橋
+        const { r, c, w, h } = level.yokai;
+        return yokaiDiagonals(level).map(([dr, dc]) => {
+          const opts = [[dr, dc < c ? c : c + w - 1], [dr < r ? r : r + h - 1, dc]];
+          return opts[Math.floor(rng() * 2)];
+        });
+      },
+      partial: (level, get) => yokaiDiagonals(level).every(([r, c]) => get(r, c) !== 0),
+      bad: (level, get) => yokaiDiagonals(level).filter(([r, c]) => get(r, c) !== 1),
+      marks: (level) => ({ kind: 'snow', cells: yokaiDiagonals(level) })
+    },
     ameonna: {
-      name: '雨勢擴散',
+      name: '雨勢擴散', short: '身邊四格都要圈進來',
       desc: '雨女上下左右的格子，都必須在結界內。',
       watch: (level) => yokaiNeighbors(level),
       presetInside: (level) => yokaiNeighbors(level),
@@ -159,7 +265,7 @@
       marks: (level) => ({ kind: 'rain', cells: yokaiNeighbors(level) })
     },
     nureonna: {
-      name: '蛇尾',
+      name: '蛇尾', short: '身邊恰好一格在圈內',
       desc: '濡女上下左右的格子，恰好只有一格在結界內（尾巴只往一個方向伸）。',
       watch: (level) => yokaiNeighbors(level),
       genSeed: (level, rng) => {
@@ -185,7 +291,7 @@
       marks: (level) => ({ kind: 'tail', cells: yokaiNeighbors(level) })
     },
     raiju: {
-      name: '十字電光',
+      name: '十字電光', short: '所在的列與行，圈內要連成一段',
       desc: '雷獸所在的每一橫列與每一直行，圈內格子都必須連成一整段（紅線在那一排只能切過兩次）。',
       lines: (level) => {
         const { rows, cols } = level;
@@ -210,7 +316,7 @@
       }
     },
     kitsunebi: {
-      name: '鬼火不近',
+      name: '鬼火不近', short: '斜對角四格要在圈外',
       desc: '狐火斜對角的格子，都必須在結界外。',
       watch: (level) => yokaiDiagonals(level),
       presetOutside: (level) => yokaiDiagonals(level),
@@ -219,7 +325,7 @@
       marks: (level) => ({ kind: 'wisp', cells: yokaiDiagonals(level) })
     },
     kudagitsune: {
-      name: '竹管',
+      name: '竹管', short: '圈內不能有 2×2',
       desc: '管狐住在竹管裡：結界內不能有任何 2×2 全被圈住的方塊，整個結界要細細長長。',
       watch: (level) => allCells(level),
       partial: (level, get) => fatBlocks(level, get).length === 0,
@@ -227,7 +333,7 @@
       marks: () => ({ kind: 'tube', cells: [] })
     },
     nopperabo: {
-      name: '無臉',
+      name: '無臉', short: '有數字的格子都在圈外',
       desc: '結界內沒有臉：有數字的格子（包括狐面）一定在結界外。',
       watch: (level) => (level.clues || []).map((cl) => [cl.r, cl.c]),
       presetOutside: (level) => (level.clues || []).map((cl) => [cl.r, cl.c]),
@@ -237,7 +343,7 @@
       marks: () => ({ kind: 'face', cells: [] })
     },
     tengu: {
-      name: '神隱',
+      name: '神隱', short: '霧中那排沒有數字',
       desc: '天狗的霧遮住了一整排：霧裡看不到任何數字，只能從四周推回來。',
       watch: () => [],
       prepare: (level, rng) => {
@@ -259,7 +365,7 @@
       marks: (level) => ({ kind: 'fog', cells: level.fogCells || [] })
     },
     hannya: {
-      name: '怨念',
+      name: '怨念', short: '身邊至少一格是三面紅線的死巷',
       desc: '般若上下左右的格子裡，至少要有一格是「死巷」：它在結界內、只連著般若，被紅線圍住三邊。',
       watch: (level) => {
         const out = [];
@@ -281,7 +387,7 @@
       marks: (level) => ({ kind: 'grudge', cells: yokaiNeighbors(level) })
     },
     tamamo: {
-      name: '九尾',
+      name: '九尾', short: '除本體外恰好再圈 9 格',
       desc: '結界內除了玉藻前本身，恰好還要圈住 9 格——一格一條尾巴。她身邊還藏著一個狐面假數。',
       watch: (level) => allCells(level),
       targetSize: (level) => level.yokai.w * level.yokai.h + TAMAMO_TAILS,
@@ -309,7 +415,8 @@
   };
 
   function getRule(level) {
-    return level && level.yokai ? YOKAI_RULES[level.yokai.id] || null : null;
+    if (!level || !level.yokai || level.noRule) return null;
+    return YOKAI_RULES[level.yokai.id] || null;
   }
 
   /** 完整盤面（0/1）是否滿足妖術；回傳違規的格子（空陣列＝滿足） */
