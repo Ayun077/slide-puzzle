@@ -39,9 +39,9 @@ const EXAM_CASES = [
         sceneHint: { bg: "river", caption: "夜雨・車子衝進排水河道", actorX: 0.5, crowdCount: 0 },
         text: "夜裡下大雨，車子打滑衝進路旁的排水河道，車頭朝下慢慢下沉。水剛淹到車門下緣，儀表板燈還亮著，車門推起來很重。",
         choices: [
-          { label: "解開安全帶，立刻降車窗爬出去", hint: "", next: "X01", actionHint: { type: "safe" } },
-          { label: "先打 119 報位置，救援才找得到", hint: "", next: "X02", actionHint: { type: "prepare" } },
-          { label: "等車內進水平衡壓力，再推門", hint: "", next: "X03", actionHint: { type: "prepare" } }
+          { label: "解開安全帶，趁還有電降下車窗爬出去", hint: "", next: "X01", actionHint: { type: "safe" } },
+          { label: "先打 119 報出路名和位置，再想辦法出去", hint: "", next: "X02", actionHint: { type: "prepare" } },
+          { label: "等水淹過車窗、內外壓力平衡，深吸一口氣推門", hint: "", next: "X03", actionHint: { type: "prepare" } }
         ]
       }
     }
@@ -57,9 +57,9 @@ const EXAM_CASES = [
         sceneHint: { bg: "table", caption: "油鍋起火・火舌逼近抽油煙機", actorX: 0.5, crowdCount: 0 },
         text: "炸雞到一半接了通電話，回來鍋裡的油整片燒起來，火舌快舔到抽油煙機。水槽水龍頭開著，鍋蓋放在流理台上。",
         choices: [
-          { label: "關火，蓋上鍋蓋別再掀開", hint: "", next: "X04", actionHint: { type: "safe" } },
-          { label: "接一大碗水，往鍋裡潑", hint: "", next: "X05", actionHint: { type: "blast" } },
-          { label: "戴隔熱手套，把整鍋端進水槽", hint: "", next: "X06", actionHint: { type: "pull" } }
+          { label: "關火蓋上鍋蓋，半小時內別掀開", hint: "", next: "X04", actionHint: { type: "safe" } },
+          { label: "接一大碗冷水，沿著鍋邊倒進去讓油降溫", hint: "", next: "X05", actionHint: { type: "blast" } },
+          { label: "戴上隔熱手套，穩穩端進水槽再開水沖", hint: "", next: "X06", actionHint: { type: "pull" } }
         ]
       }
     }
@@ -75,9 +75,9 @@ const EXAM_CASES = [
         sceneHint: { bg: "river", caption: "海水浴場・岸上的人越來越小", actorX: 0.5, crowdCount: 1 },
         text: "游到一半，發現自己越游離岸越遠，岸上的人愈來愈小。腳踩不到底，這一帶水面很平靜，浪花反而比兩側少。",
         choices: [
-          { label: "放鬆浮著，往與岸平行的方向游", hint: "", next: "X07", actionHint: { type: "safe" } },
-          { label: "趁還有力氣，全力朝岸邊游回去", hint: "", next: "X08", actionHint: { type: "prepare" } },
-          { label: "潛下去找海底，蹬地往回衝", hint: "", next: "X09", actionHint: { type: "fall" } }
+          { label: "放鬆仰浮，往與岸平行的方向游一段", hint: "", next: "X07", actionHint: { type: "safe" } },
+          { label: "趁還有力氣，用自由式全速游回岸邊", hint: "", next: "X08", actionHint: { type: "prepare" } },
+          { label: "深吸一口氣潛到海底，蹬地往岸邊推進", hint: "", next: "X09", actionHint: { type: "fall" } }
         ]
       }
     }
@@ -93,9 +93,9 @@ const EXAM_CASES = [
         sceneHint: { bg: "storm", caption: "暴風雪・車子半埋在雪堆", actorX: 0.5, crowdCount: 0 },
         text: "暴風雪把你困在山路上，車子半埋在雪裡，手機沒有訊號。車內溫度一直往下掉，油箱還有半桶，車外風雪大到看不見路標。",
         choices: [
-          { label: "先挖開排氣管，每小時發動十分鐘並開窗縫", hint: "", next: "X10", actionHint: { type: "safe" } },
-          { label: "半桶油夠撐到天亮，開暖氣關窗睡", hint: "", next: "X11", actionHint: { type: "prepare" } },
-          { label: "趁還有體力，徒步下山找人", hint: "", next: "X12", actionHint: { type: "climb" } }
+          { label: "挖開排氣管，每小時發動十分鐘，窗開一條縫", hint: "", next: "X10", actionHint: { type: "safe" } },
+          { label: "半桶油夠撐到天亮，暖氣開著、門窗關緊保溫", hint: "", next: "X11", actionHint: { type: "prepare" } },
+          { label: "趁還有體力，沿著護欄徒步下山求救", hint: "", next: "X12", actionHint: { type: "climb" } }
         ]
       }
     }
@@ -111,9 +111,9 @@ const EXAM_CASES = [
         sceneHint: { bg: "workshop", caption: "破皮延長線・積水地面", actorX: 0.5, crowdCount: 1 },
         text: "休息時，同事握著一條破皮的延長線倒在積水上抽搐，嘴裡發不出聲音。電箱在二十公尺外的鐵皮屋裡。",
         choices: [
-          { label: "跑去鐵皮屋拉下總開關", hint: "", next: "X13", actionHint: { type: "safe" } },
-          { label: "每秒都重要，衝過去抓手臂拖開", hint: "", next: "X14", actionHint: { type: "spark" } },
-          { label: "抓條毛巾沾濕包住手，再拉他", hint: "", next: "X15", actionHint: { type: "spark" } }
+          { label: "跑去鐵皮屋拉下總開關，再回來救人", hint: "", next: "X13", actionHint: { type: "safe" } },
+          { label: "每秒都重要，衝過去抓住手臂拖離水窪", hint: "", next: "X14", actionHint: { type: "spark" } },
+          { label: "用沾濕的毛巾包住雙手隔開，再把他拉開", hint: "", next: "X15", actionHint: { type: "spark" } }
         ]
       }
     }
@@ -129,9 +129,9 @@ const EXAM_CASES = [
         sceneHint: { bg: "highway", caption: "暴雨後・路面積水緩緩往右流", actorX: 0.5, crowdCount: 0 },
         text: "回家路上，前面路段被暴雨淹過，水面看起來只到輪胎一半，正往右邊緩緩流動。對面剛有一台車開過去。繞路要多四十分鐘。",
         choices: [
-          { label: "迴轉繞路，多開四十分鐘", hint: "", next: "X16", actionHint: { type: "safe" } },
-          { label: "你的是高底盤休旅車，慢慢開過去", hint: "", next: "X17", actionHint: { type: "prepare" } },
-          { label: "下車走進水裡，踩踩看有多深", hint: "", next: "X18", actionHint: { type: "fall" } }
+          { label: "迴轉，改走多四十分鐘的路", hint: "", next: "X16", actionHint: { type: "safe" } },
+          { label: "休旅車底盤高，打低速檔慢慢開過去", hint: "", next: "X17", actionHint: { type: "prepare" } },
+          { label: "下車涉水走幾步，確認水深再決定", hint: "", next: "X18", actionHint: { type: "fall" } }
         ]
       }
     }
@@ -154,7 +154,7 @@ Object.assign(ENDINGS, EXAM_ENDINGS);
       en: {
         location: "Suburban Road · Drainage Canal",
         tarot: { prophecy: "\"Textbook calm is sometimes just slow.\"", upright: "Out the Window", reversed: "Waiting for Rescue" },
-        nodes: { step1: { title: "Nose-Down in the Water", caption: "Night rain · Car skids into a canal", desc: "Driving in heavy rain at night, you skid into the roadside drainage canal. The car sinks slowly, nose first. Water has just reached the bottom of the doors, the dashboard is still lit, and the door feels very heavy.", choices: ["Unbuckle, lower the window and climb out now", "Call emergency first so rescuers can find you", "Wait for the pressure to equalize, then push the door"] } },
+        nodes: { step1: { title: "Nose-Down in the Water", caption: "Night rain · Car skids into a canal", desc: "Driving in heavy rain at night, you skid into the roadside drainage canal. The car sinks slowly, nose first. Water has just reached the bottom of the doors, the dashboard is still lit, and the door feels very heavy.", choices: ["Unbuckle and lower the window while there's still power, then climb out", "Call emergency with the road name first, then work on getting out", "Wait until the water passes the windows so the pressure evens out, then take a breath and push the door"] } },
         endings: {
           "#X01": E("Window first: soaked, but ashore", "You unbuckle and hit the window switch; as cold water pours in you're already halfway out. Phone and bag sink. You cling to a tree root, shivering, watching the dome light fade under the water.", "Didn't call first or wait on the door; climbed out the window before the car went under.", "A sinking car gives you about a minute. Seatbelt, window, out. Power windows usually still work at first; call for help once you're ashore.", true, "en"),
           "#X02": E("Call first: water at your chest when they pick up", "You calmly give the road name and car model. While the dispatcher confirms your location, the windows slip under and the switch no longer responds.", "Called for help from inside a sinking car and missed the window to escape.", "Rescue takes minutes to tens of minutes; a car sinks in one or two. Get out first, call second.", false, "en"),
@@ -164,7 +164,7 @@ Object.assign(ENDINGS, EXAM_ENDINGS);
       ja: {
         location: "郊外の道路・排水路",
         tarot: { prophecy: "「教科書どおりの冷静さは、時にただ遅いだけ。」", upright: "窓から脱出", reversed: "救助待ち" },
-        nodes: { step1: { title: "頭から沈む車内", caption: "夜の雨・車が排水路へ転落", desc: "夜の大雨、車がスリップして道路脇の排水路へ。頭から少しずつ沈んでいく。水はドアの下端に届いたばかり、メーターはまだ点いていて、ドアはとても重い。", choices: ["シートベルトを外し、すぐ窓を開けて出る", "まず119番、場所を伝えないと見つけてもらえない", "水圧が釣り合うのを待ってドアを押す"] } },
+        nodes: { step1: { title: "頭から沈む車内", caption: "夜の雨・車が排水路へ転落", desc: "夜の大雨、車がスリップして道路脇の排水路へ。頭から少しずつ沈んでいく。水はドアの下端に届いたばかり、メーターはまだ点いていて、ドアはとても重い。", choices: ["シートベルトを外し、電気が生きているうちに窓を下げて出る", "まず119番に道路名と場所を伝え、それから脱出を考える", "水が窓を越えて内外の水圧が釣り合ったら、息を吸ってドアを押す"] } },
         endings: {
           "#X01": E("窓が先。ずぶ濡れでも岸の上", "ベルトを外して窓のスイッチを押す。冷水が流れ込む頃には体の半分が外に。スマホも鞄も沈んだ。木の根にしがみついて震えながら、室内灯が水に消えるのを見送る。", "通報もドアも待たず、車が沈む前に窓から脱出した。", "水没車の猶予はおよそ1分。ベルト、窓、脱出の順。パワーウィンドウは浸水直後ならたいてい動く。通報は岸に上がってから。", true, "ja"),
           "#X02": E("通報が先。つながった時、水は胸まで", "落ち着いて道路名と車種を伝える。オペレーターが場所を確認している間に窓は水に沈み、スイッチはもう反応しない。", "沈む車内でまず通報し、脱出の時間を失った。", "救助の到着には数分から数十分、車が沈むのは1〜2分。先に出て、後で通報。", false, "ja"),
@@ -176,7 +176,7 @@ Object.assign(ENDINGS, EXAM_ENDINGS);
       en: {
         location: "Apartment Kitchen · Stovetop",
         tarot: { prophecy: "\"The handiest bucket of water is the gift the fire wants most.\"", upright: "Smother It", reversed: "Water on Fire" },
-        nodes: { step1: { title: "The Pan on Fire", caption: "Oil fire · Flames reaching the hood", desc: "You took a call mid-fry. When you come back, the oil is burning across the whole pan, flames nearly licking the range hood. The tap is running in the sink; the lid sits on the counter.", choices: ["Turn off the heat and put the lid on, then leave it", "Fill a big bowl with water and throw it in", "Put on oven mitts and carry the pan to the sink"] } },
+        nodes: { step1: { title: "The Pan on Fire", caption: "Oil fire · Flames reaching the hood", desc: "You took a call mid-fry. When you come back, the oil is burning across the whole pan, flames nearly licking the range hood. The tap is running in the sink; the lid sits on the counter.", choices: ["Turn off the heat, lid on, and don't lift it for half an hour", "Pour a big bowl of cold water down the side of the pan to cool the oil", "Put on oven mitts, carry the pan steadily to the sink, then run the tap"] } },
         endings: {
           "#X04": E("Smothered, along with dinner", "The moment the lid goes on, the flames shrink back and only black smoke curls from the rim. The chicken is ruined and the hood is scorched, but the kitchen and your eyebrows survive.", "Turned off the heat and smothered the pan with its lid until it cooled.", "A grease fire needs its oxygen cut: heat off, lid on (or a fire blanket), and leave it until it is completely cool.", true, "en"),
           "#X05": E("One bowl of water, one fireball", "The water flashes to steam on contact and hurls the burning oil into the air; the fireball reaches the ceiling and your shirt.", "Threw water onto a burning pan of oil.", "Water sinks below the oil, boils instantly and blasts the burning oil out as a fireball. Never use water on a grease fire.", false, "en"),
@@ -186,7 +186,7 @@ Object.assign(ENDINGS, EXAM_ENDINGS);
       ja: {
         location: "アパートの台所・コンロ前",
         tarot: { prophecy: "「一番手近な水は、火が一番欲しがる贈り物。」", upright: "窒息消火", reversed: "水で消火" },
-        nodes: { step1: { title: "燃え上がる揚げ鍋", caption: "油火災・炎が換気扇に迫る", desc: "揚げ物の途中で電話に出た。戻ると鍋の油が一面燃え、炎が換気扇に届きそう。シンクの蛇口は出しっぱなし、鍋の蓋は調理台の上。", choices: ["火を止めて蓋をし、開けない", "大きなボウルに水をくんで鍋にかける", "耐熱ミトンで鍋ごとシンクへ運ぶ"] } },
+        nodes: { step1: { title: "燃え上がる揚げ鍋", caption: "油火災・炎が換気扇に迫る", desc: "揚げ物の途中で電話に出た。戻ると鍋の油が一面燃え、炎が換気扇に届きそう。シンクの蛇口は出しっぱなし、鍋の蓋は調理台の上。", choices: ["火を止めて蓋をし、30分は開けない", "大きなボウルの冷水を鍋のふちから注いで油を冷ます", "耐熱ミトンで鍋をそっとシンクへ運び、水を流す"] } },
         endings: {
           "#X04": E("蓋で消火。唐揚げも道連れ", "蓋をした瞬間、炎はすっと引っ込み、縁から黒い煙が上がるだけに。唐揚げは全滅、換気扇は真っ黒だが、台所も眉毛も無事。", "火を止め、鍋に蓋をして冷めるまで待った。", "油火災は酸素を断つ。火を止め、蓋（または消火布）をし、完全に冷めるまで開けない。", true, "ja"),
           "#X05": E("ボウル一杯の水、火の玉一発", "水は熱い油に触れた瞬間に蒸発し、燃える油を宙へ吹き飛ばす。火の玉は天井とあなたのシャツまで届いた。", "燃えている油鍋に水をかけた。", "水は油より重く鍋底で一気に沸騰し、燃えた油を火の玉にして噴き上げる。油火災に水は厳禁。", false, "ja"),
@@ -198,7 +198,7 @@ Object.assign(ENDINGS, EXAM_ENDINGS);
       en: {
         location: "Swimming Beach · A Calm Channel",
         tarot: { prophecy: "\"The calmest patch of water often moves the fastest.\"", upright: "Swim Sideways", reversed: "Fight the Current" },
-        nodes: { step1: { title: "No Bottom Underfoot", caption: "Swimming beach · People on shore shrinking", desc: "Partway through your swim, you realize the shore keeps getting farther and the people on it smaller. You can't touch bottom. The water here is calm, with fewer breaking waves than on either side.", choices: ["Relax, float, and swim parallel to the shore", "While you still have strength, swim hard for shore", "Dive down to find the bottom and push off toward shore"] } },
+        nodes: { step1: { title: "No Bottom Underfoot", caption: "Swimming beach · People on shore shrinking", desc: "Partway through your swim, you realize the shore keeps getting farther and the people on it smaller. You can't touch bottom. The water here is calm, with fewer breaking waves than on either side.", choices: ["Relax onto your back, then swim a stretch parallel to the shore", "While you still have strength, freestyle straight back to shore at full speed", "Take a deep breath, dive to the bottom, and push off toward shore"] } },
         endings: {
           "#X07": E("The long way round: twenty extra minutes", "After swimming sideways for a while, the water suddenly stops pulling you out, and you ride the waves back in. You sit on the sand for half an hour on jelly legs, heart still beating.", "Didn't fight the current; swam parallel to the shore to exit the rip.", "Rip currents are usually only tens of meters wide, and the surface looks calmer with fewer waves. Swimming parallel, or floating and waving for help, takes far less effort than fighting it.", true, "en"),
           "#X08": E("Upstream: out of strength in ten minutes", "You swim with everything you have, but the shore doesn't get any closer. Your arms grow heavy, you swallow more water, and soon you can only keep your head up.", "Swam straight toward shore against a rip current.", "Rip currents can flow faster than an Olympic swimmer. Fighting one head-on exhausts you, which is how most rip-current drownings happen.", false, "en"),
@@ -208,7 +208,7 @@ Object.assign(ENDINGS, EXAM_ENDINGS);
       ja: {
         location: "海水浴場・穏やかな水路",
         tarot: { prophecy: "「一番穏やかな水面ほど、速く流れている。」", upright: "横へ逃げる", reversed: "正面突破" },
-        nodes: { step1: { title: "足のつかない海", caption: "海水浴場・岸の人が小さくなる", desc: "泳いでいる途中、岸がどんどん遠ざかり、岸の人が小さくなっていく。足はつかない。このあたりは水面が穏やかで、両側より白波が少ない。", choices: ["力を抜いて浮き、岸と平行に泳ぐ", "体力があるうちに全力で岸へ泳ぐ", "潜って海底を探し、蹴って岸へ戻る"] } },
+        nodes: { step1: { title: "足のつかない海", caption: "海水浴場・岸の人が小さくなる", desc: "泳いでいる途中、岸がどんどん遠ざかり、岸の人が小さくなっていく。足はつかない。このあたりは水面が穏やかで、両側より白波が少ない。", choices: ["力を抜いて仰向けに浮き、岸と平行にしばらく泳ぐ", "体力があるうちにクロールで全速力で岸へ戻る", "大きく息を吸って海底まで潜り、蹴って岸へ進む"] } },
         endings: {
           "#X07": E("遠回り。20分余計に泳いで上陸", "横へしばらく泳ぐと、急に沖へ引かれなくなり、波に乗ってゆっくり岸へ。上陸後30分は脚が立たなかったが、心臓はちゃんと動いている。", "流れに逆らわず、岸と平行に泳いで離岸流を抜けた。", "離岸流の幅はたいてい数十m。水面はむしろ穏やかで白波が少ない。平行に泳ぐか、浮いて手を振り助けを呼ぶ方がずっと楽。", true, "ja"),
           "#X08": E("流れに逆らい、10分で力尽きる", "必死に水をかいても、岸は少しも近づかない。腕は重くなり、飲む海水は増え、やがて顔を上げる力しか残らない。", "離岸流の中、岸へ向かって正面から全力で泳いだ。", "離岸流は五輪選手より速いこともある。正面から挑めば体力を使い果たす。これが離岸流による溺水の主な原因。", false, "ja"),
@@ -220,7 +220,7 @@ Object.assign(ENDINGS, EXAM_ENDINGS);
       en: {
         location: "Mountain Highway · In a Blizzard",
         tarot: { prophecy: "\"What keeps you warm won't always let you wake.\"", upright: "Clear the Pipe, Stay Put", reversed: "Sealed In for Warmth" },
-        nodes: { step1: { title: "A Cabin With No Signal", caption: "Blizzard · Car half-buried in a drift", desc: "A blizzard has stranded you on a mountain road; the car is half-buried in snow and your phone has no signal. The cabin keeps getting colder. You have half a tank, and outside you can't see the road signs.", choices: ["Dig out the exhaust pipe, run the engine ten minutes an hour, window cracked", "Half a tank lasts till dawn; heater on, windows shut, sleep", "While you still have strength, walk down for help"] } },
+        nodes: { step1: { title: "A Cabin With No Signal", caption: "Blizzard · Car half-buried in a drift", desc: "A blizzard has stranded you on a mountain road; the car is half-buried in snow and your phone has no signal. The cabin keeps getting colder. You have half a tank, and outside you can't see the road signs.", choices: ["Dig out the exhaust, run the engine ten minutes an hour, window cracked", "Half a tank lasts till dawn; keep the heater on and seal the windows to hold the warmth", "While you still have strength, follow the guardrail down the mountain for help"] } },
         endings: {
           "#X10": E("Cold till dawn", "You run the engine ten minutes every hour and shiver in every layer you own the rest of the time. At dawn a snowplow's amber light appears in the mirror. You're too cold to speak, but you can still wave.", "Cleared the buried exhaust, ran the heater only in bursts with a window cracked, and stayed with the car.", "Carbon monoxide is a leading killer of people stranded in snow: a buried tailpipe sends exhaust into the cabin. Stay with the car, clear the pipe, run the engine in bursts with a window cracked.", true, "en"),
           "#X11": E("Warm and cozy, fast asleep", "The heater makes you drowsy; you recline the seat and close your eyes. When rescuers find the car the next day, the tank has run dry.", "Idled in a sealed car to keep warm while the exhaust was buried in snow, and fell asleep.", "Carbon monoxide is colorless and odorless; early poisoning just feels like a headache and sleepiness. With a blocked tailpipe, a cabin can reach lethal levels within tens of minutes.", false, "en"),
@@ -230,7 +230,7 @@ Object.assign(ENDINGS, EXAM_ENDINGS);
       ja: {
         location: "山岳道路・吹雪の中",
         tarot: { prophecy: "「あなたを温めるものが、目を覚まさせてくれるとは限らない。」", upright: "排気管を掘り車に残る", reversed: "密閉して暖を取る" },
-        nodes: { step1: { title: "圏外の車内", caption: "吹雪・車が雪に半分埋まる", desc: "吹雪で山道に閉じ込められた。車は雪に半分埋まり、スマホは圏外。車内の温度は下がり続け、燃料は半分。外は道路標識も見えない。", choices: ["排気管を掘り出し、1時間に10分だけエンジン、窓は少し開ける", "燃料半分で朝まで持つ、暖房をつけ窓を閉めて寝る", "体力があるうちに歩いて山を下り助けを探す"] } },
+        nodes: { step1: { title: "圏外の車内", caption: "吹雪・車が雪に半分埋まる", desc: "吹雪で山道に閉じ込められた。車は雪に半分埋まり、スマホは圏外。車内の温度は下がり続け、燃料は半分。外は道路標識も見えない。", choices: ["排気管を掘り出し、1時間に10分エンジン、窓は少し開ける", "燃料半分で朝まで持つ、暖房をつけ窓を閉め切って保温", "体力があるうちにガードレール沿いに歩いて下山し助けを呼ぶ"] } },
         endings: {
           "#X10": E("凍えながら朝を待つ", "1時間に10分だけエンジンをかけ、それ以外はありったけの服を着て震える。夜明け、除雪車の黄色いライトがミラーに映る。声は出ないが、手はまだ振れる。", "雪に埋まった排気管を掘り出し、暖房は間欠的に、窓を少し開けて車に残った。", "雪で立ち往生した時の主な死因の一つが一酸化炭素中毒。排気管が雪で塞がると排ガスが車内に入る。車に残り、排気管を掘り、エンジンは間欠的に、窓を少し開ける。", true, "ja"),
           "#X11": E("ぽかぽか、ぐっすり", "暖房で眠くなり、シートを倒して目を閉じる。翌日、救助隊が車を見つけた時、燃料は空になっていた。", "排気管が雪に埋まったまま、密閉した車内でアイドリングして眠った。", "一酸化炭素は無色無臭、初期症状は頭痛と眠気だけ。排気管が塞がれば、車内は数十分で致死濃度に達しうる。", false, "ja"),
@@ -242,7 +242,7 @@ Object.assign(ENDINGS, EXAM_ENDINGS);
       en: {
         location: "Construction Site · Wet Ground",
         tarot: { prophecy: "\"An outstretched hand is sometimes just one more wire.\"", upright: "Kill the Power", reversed: "Bare-Handed Rescue" },
-        nodes: { step1: { title: "A Body in Spasm", caption: "Frayed extension cord · Standing water", desc: "On a break, a coworker gripping a frayed extension cord collapses into a puddle, convulsing and unable to make a sound. The breaker box is in a tin shed twenty meters away.", choices: ["Run to the shed and throw the main breaker", "Every second counts; run over and drag them by the arm", "Wrap your hands in a wet towel, then pull them off"] } },
+        nodes: { step1: { title: "A Body in Spasm", caption: "Frayed extension cord · Standing water", desc: "On a break, a coworker gripping a frayed extension cord collapses into a puddle, convulsing and unable to make a sound. The breaker box is in a tin shed twenty meters away.", choices: ["Run to the shed, throw the main breaker, then come back for them", "Every second counts; grab their arm and drag them out of the water", "Wrap both hands in a wet towel as a barrier, then pull them away"] } },
         endings: {
           "#X13": E("Main breaker: a dozen seconds slower", "You sprint to the shed and throw the main switch; your coworker goes limp and the spasms stop. You check breathing and call an ambulance, and only then notice your own legs shaking.", "Didn't touch the victim; cut the power first.", "A person being electrocuted is live; touching them puts you in the circuit. Cut the power first; only if you can't, push the source away with dry wood or plastic.", true, "en"),
           "#X14": E("Hand in hand", "The moment you grab their arm, a force locks your fingers onto them. You're standing in the same puddle.", "Grabbed a person who was still being electrocuted with bare hands.", "Current makes muscles contract involuntarily, so you can't let go. Rescuers who touch the victim directly often become the second casualty.", false, "en"),
@@ -252,7 +252,7 @@ Object.assign(ENDINGS, EXAM_ENDINGS);
       ja: {
         location: "工事現場の休憩所・水たまり",
         tarot: { prophecy: "「差し伸べた手が、もう一本の電線になることもある。」", upright: "まず電源を切る", reversed: "素手で救助" },
-        nodes: { step1: { title: "けいれんする体", caption: "被覆の破れた延長コード・水たまり", desc: "休憩中、被覆の破れた延長コードを握った同僚が水たまりに倒れてけいれんし、声も出せない。分電盤は20m先のトタン小屋の中。", choices: ["小屋へ走ってメインブレーカーを落とす", "一刻を争う、駆け寄って腕をつかみ引きずる", "タオルを濡らして手に巻き、引き離す"] } },
+        nodes: { step1: { title: "けいれんする体", caption: "被覆の破れた延長コード・水たまり", desc: "休憩中、被覆の破れた延長コードを握った同僚が水たまりに倒れてけいれんし、声も出せない。分電盤は20m先のトタン小屋の中。", choices: ["小屋へ走ってメインブレーカーを落とし、戻って助ける", "一刻を争う、腕をつかんで水たまりから引きずり出す", "濡らしたタオルを両手に巻いて隔て、引き離す"] } },
         endings: {
           "#X13": E("メインブレーカー。十数秒の遠回り", "小屋へ走ってメインスイッチを落とすと、同僚の体から力が抜けけいれんが止まる。呼吸を確かめ救急車を呼んでから、自分の脚も震えていることに気づく。", "感電者に直接触れず、まず電源を切った。", "感電中の人の体には電気が流れている。触れれば救助者も回路の一部になる。まず電源を切り、無理なら乾いた木やプラスチックで電源を払う。", true, "ja"),
           "#X14": E("手をつなぐ", "腕に触れた瞬間、何かの力で指が相手の体に張りつく。あなたも同じ水たまりに立っている。", "感電中の人を素手でつかんだ。", "電流は筋肉を勝手に収縮させ、つかむと離せなくなる。感電者に直接触れた救助者が二人目の被害者になることは多い。", false, "ja"),
@@ -264,7 +264,7 @@ Object.assign(ENDINGS, EXAM_ENDINGS);
       en: {
         location: "Suburban Road · After a Downpour",
         tarot: { prophecy: "\"The depth the water shows you never includes its strength.\"", upright: "Turn Around", reversed: "Drive Through" },
-        nodes: { step1: { title: "The Flooded Dip", caption: "After the storm · Water drifting slowly right", desc: "On the way home, the road ahead is flooded. The water looks only half as high as your tires and is drifting slowly to the right. A car just came through from the other side. The detour adds forty minutes.", choices: ["Turn around and take the forty-minute detour", "Your SUV sits high; ease through slowly", "Get out and wade in to check how deep it is"] } },
+        nodes: { step1: { title: "The Flooded Dip", caption: "After the storm · Water drifting slowly right", desc: "On the way home, the road ahead is flooded. The water looks only half as high as your tires and is drifting slowly to the right. A car just came through from the other side. The detour adds forty minutes.", choices: ["Turn around and take the route that adds forty minutes", "The SUV sits high; drop to a low gear and ease through", "Get out, wade a few steps to check the depth, then decide"] } },
         endings: {
           "#X16": E("Turned around, forty minutes late", "You watch the flooded stretch shrink in the mirror, grumbling about the detour. That night the news shows a car swept into the ditch on that very road.", "Didn't try to cross; took the detour.", "Moving water always looks shallower than it is. About 30 cm of flowing water can float most cars. See a flooded road, turn around.", true, "en"),
           "#X17": E("High clearance, drifting tail", "Halfway across the steering suddenly goes light; the car slides sideways with the current and the front wheels lose the road.", "Drove a high-clearance vehicle into flowing floodwater.", "High clearance only delays water reaching the engine; it also makes the body easier to float. In moving water a car gets pushed like a boat.", false, "en"),
@@ -274,7 +274,7 @@ Object.assign(ENDINGS, EXAM_ENDINGS);
       ja: {
         location: "郊外の道路・豪雨のあと",
         tarot: { prophecy: "「水面が教える深さに、水の力は含まれていない。」", upright: "引き返す", reversed: "強行突破" },
-        nodes: { step1: { title: "冠水した下り坂", caption: "豪雨のあと・水がゆっくり右へ流れる", desc: "帰り道、前方の道路が豪雨で冠水している。水はタイヤの半分ほどに見え、右へゆっくり流れている。対向車がさっき渡ってきた。迂回すると40分余計にかかる。", choices: ["Uターンして40分の迂回", "車高の高いSUVだ、ゆっくり渡る", "車を降りて水に入り、深さを確かめる"] } },
+        nodes: { step1: { title: "冠水した下り坂", caption: "豪雨のあと・水がゆっくり右へ流れる", desc: "帰り道、前方の道路が豪雨で冠水している。水はタイヤの半分ほどに見え、右へゆっくり流れている。対向車がさっき渡ってきた。迂回すると40分余計にかかる。", choices: ["Uターンし、40分余計にかかる道へ", "SUVは車高が高い、低速ギアでゆっくり渡る", "車を降りて数歩入り、深さを確かめてから決める"] } },
         endings: {
           "#X16": E("引き返して40分の遅刻", "冠水区間がミラーの中で小さくなるのを見ながら、遠回りに文句を言う。その夜のニュースで、あの道で車が側溝に流される映像が流れた。", "渡ろうとせず、迂回を選んだ。", "流れる水は実際より浅く見える。約30cmの流水でほとんどの車は浮く。冠水路を見たら引き返す。", true, "ja"),
           "#X17": E("高い車高、流れる車尾", "半分ほど進むとハンドルが急に軽くなり、車は流れに押されて横へ滑り、前輪が路面から離れる。", "車高の高い車で流れのある冠水路に進入した。", "車高が高いのはエンジンへの浸水を遅らせるだけで、車体はむしろ浮きやすい。流水の中の車は船のように押し流される。", false, "ja"),
