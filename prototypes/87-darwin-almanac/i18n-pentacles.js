@@ -12,20 +12,20 @@
         nodes: {
           step1: {
             title: "Steel Lattice in the Damp Night",
-            desc: "This deserted high-voltage pylon looks dead, and your partner urges you to snip copper. Halfway up, a faint hiss hums overhead.",
+            desc: "The abandoned tower looks long dead, weeds waist-high around it. Your partner urges you to snip some copper to sell. Halfway up there's a faint hissing above, like insects.",
             caption: "High-voltage pylon · Ceramic insulators buzzing faintly overhead",
             choices: [
-              "Freezing wind numbs my hands—climb down",
-              "Looks abandoned—snip one test length"
+              "The wind's freezing; climb down for now",
+              "Probably a dead line; cut one piece to test"
             ]
           },
           step2: {
             title: "Corona Glow Ten Centimeters Away",
-            desc: "Straddling the steel crossarm, you raise heavy cutters toward the copper cable. At ten centimeters, a blue-violet arc snaps through damp air.",
+            desc: "On the crossarm, cutters near the wire, the hiss in the mist grows a little louder. The handles are wrapped in thick rubber. Your partner yells: \"They're insulated, cut!\"",
             caption: "Pylon top · Blue-violet arc leaping between cutters and copper wire",
             choices: [
-              "Arc jumps—ditch the cutters and scramble down",
-              "Thick rubber grips will hold—clamp hard"
+              "Hands too cold to grip; climb down and come back later",
+              "Rubber-insulated handles; make the cut"
             ]
           }
         },
@@ -72,20 +72,20 @@
         nodes: {
           step1: {
             title: "湿った夜気の中の鉄塔骨組み",
-            desc: "寂れた高圧鉄塔は廃線に見えるが、仲間が銅線切断を急かす。中腹で頭上から微かな唸り音が響いた。",
+            desc: "廃墟の鉄塔はとうに送電停止に見える。雑草は腰まで。仲間が銅線を切って売れと急かす。中ほどまで登ると、上から虫の音のようなジジジという音。",
             caption: "高圧鉄塔・上部の磁器がいしから微かな唸り音",
             choices: [
-              "風で手がかじかむ、一度降りよう",
-              "廃線のはず、1本だけ試し切り"
+              "夜風で手がかじかむ、いったん下りる",
+              "廃線だろう、試しに一本切る"
             ]
           },
           step2: {
             title: "10センチ先のコロナ放電",
-            desc: "鉄骨に跨がり太い銅線へ大型カッターを近づける。残り10センチで湿った空気に青紫の火花が走った。",
+            desc: "腕金にまたがりカッターを銅線に近づけると、霧の中のジジジが少し大きくなる。柄は厚いゴム巻き。仲間「絶縁してある、切れ！」",
             caption: "鉄塔頂部・カッターを銅線に近づけると青紫のアークが走る",
             choices: [
-              "火花が飛んだ、工具を捨てて降りる",
-              "ゴム柄を信じて一気に握り切る"
+              "手が冷えて握れない、下りて出直す",
+              "柄はゴムで絶縁、一気に切る"
             ]
           }
         },
@@ -137,17 +137,17 @@
             desc: "You yanked the 400-kilo ATM out, but its dead weight whips the pickup's tail. Your partner yells to punch the gas.",
             caption: "Midnight street · ATM chained to the rear of a pickup truck",
             choices: [
-              "Tail's swaying too hard—cut the cable",
-              "Floor the gas and drag it away"
+              "The rear's fishtailing; cut the cable and give up",
+              "Floor it into the alley and get out of here"
             ]
           },
           step2: {
             title: "Inertia at the Hard-Braking Intersection",
-            desc: "Police lights flash behind as you race toward the corner. The half-ton ATM swings like a flail and dents your truck bed.",
+            desc: "Police lights flash behind you; the ATM throws sparks as it drags. A right turn ahead leads into an alley; one hard drift and you'll block the cops.",
             caption: "Intersection · Half-ton steel box whipping outward from centrifugal force",
             choices: [
-              "It smashed our bed—bail out now",
-              "Slam the brakes and drift the corner"
+              "Ditch the car and scatter; forget the ATM",
+              "Brake-drift the turn and use the ATM as a blocker"
             ]
           }
         },
@@ -197,17 +197,17 @@
             desc: "400キロのATMに車体が左右へ振られる。相棒が「あと一踏みで路地だ！」と叫ぶ。",
             caption: "深夜の道路・ピックアップトラックの後部にワイヤーで繋がれたATM",
             choices: [
-              "車体が振られすぎだ、ロープを切る",
-              "アクセル全開で路地へ引き込む"
+              "車体が振られすぎ、ワイヤーを切って諦める",
+              "アクセル全開で路地へ引き込み、逃げる"
             ]
           },
           step2: {
             title: "交差点での急ブレーキと慣性の瞬間",
-            desc: "パトカーが迫り交差点へ突っ込む。半トンのATMが巨大な錘のように振れ、荷台をへこませた。",
+            desc: "後ろにパトカーの光。ATMは火花を散らして引きずられる。前の交差点を右へ曲がれば路地、ドリフトすればパトカーを塞げる。",
             caption: "交差点・遠心力で振り回される半トンの鋼鉄ボックス",
             choices: [
-              "荷台が潰れた、車を捨てて逃げよう",
-              "急ブレーキでドリフト右折して振り切る"
+              "車を捨てて散り散りに逃げる",
+              "急ブレーキでドリフトし、ATMで塞ぐ"
             ]
           }
         },
@@ -265,11 +265,11 @@
           },
           step2: {
             title: "Chilled Fuel Mist Shooting Out the Exhaust",
-            desc: "You hit the switch and the vacuum whines. Its exhaust blasts a freezing, pungent mist of atomized gasoline into the air.",
+            desc: "The vacuum hums; you can see gasoline climbing the hose. A cool, strong-smelling breeze blows from the exhaust vent. Ten more seconds and it's full.",
             caption: "Roaring vacuum · Dense gasoline vapor pouring out the exhaust vent",
             choices: [
-              "Too much gas mist—kick the cord away",
-              "Suction's strong—hold ten seconds then stop"
+              "The smell's too strong; unplug and air it out",
+              "It's flowing nicely; ten more seconds, then off"
             ]
           }
         },
@@ -325,11 +325,11 @@
           },
           step2: {
             title: "排気口から噴き出す冷たい油霧",
-            desc: "スイッチを入れると掃除機が唸り、排気口から刺すようなガソリンの霧が一気に噴き出した。",
+            desc: "掃除機がうなり、ホースをガソリンが上っていくのが見える。排気口から涼しく強い匂いの風。あと10秒で満タンだ。",
             caption: "轟音を立てる掃除機・本体の排気口から濃いガソリンミストが噴出",
             choices: [
-              "油霧が濃すぎる、コードを蹴り飛ばす",
-              "吸引力が強い今のうちあと10秒粘る"
+              "匂いが強すぎる、プラグを抜いて換気",
+              "順調だ、あと10秒で満タンにして止める"
             ]
           }
         },
@@ -387,11 +387,11 @@
           },
           step2: {
             title: "Metallic Scrape Coming from Underneath",
-            desc: "Shoulders under the bumper, you heave on the rusted bolt. Overhead, the jack base grinds and shifts on the asphalt.",
+            desc: "You slide under; the wrench bites the rusted bolt and it takes full-body force. Overhead the jack gives a small creak; the car barely moves.",
             caption: "Underbody shadow · Faint sliding creak from the jack base",
             choices: [
-              "Jack's slipping—drop wrench and roll out",
-              "Just suspension settling—pull harder now"
+              "Slide out and borrow jack stands first",
+              "One more pull and it's loose; heave on it"
             ]
           }
         },
@@ -447,11 +447,11 @@
           },
           step2: {
             title: "車底から響いた金属の擦れる音",
-            desc: "バンパー下に潜り錆びたボルトへ力を込めた瞬間、頭上のジャッキ台座がアスファルトでギシッと傾いた。",
+            desc: "車の下へ滑り込み、錆びたボルトにレンチをかける。全身の力が要る。頭上でジャッキが小さくきしむが、車体はほとんど動かない。",
             caption: "車体の影・ジャッキの台座から微かな滑りの異音",
             choices: [
-              "ジャッキが傾いた、レンチを捨てて脱出",
-              "サスの軋みだろう、一気に締め切る"
+              "いったん出て、リジッドラックを借りる",
+              "あと少しで緩む、思い切り回す"
             ]
           }
         },
@@ -503,17 +503,17 @@
             desc: "Train fares sting, and your buddy brags he rides free on freight car roofs. By the fence gap, you eye the platform.",
             caption: "Electrified rail · 25,000-volt overhead catenary strung above the cars",
             choices: [
-              "See the 25kV wire—just buy a ticket",
-              "Climb a few rungs to check the roof"
+              "Pay the fare anyway; your budget takes a big hit",
+              "Climb a few rungs of the rear ladder and peek"
             ]
           },
           step2: {
             title: "Hair Standing on End at the Roofline",
-            desc: "As your head clears the roof, your arm hairs stand straight up. An overhead cable a meter above hisses sharply.",
+            desc: "Your head clears the roof. It's dark up there, just a row of wires a meter or so overhead. Your face and arms prickle a little, probably the cold night air. Your friend: \"Get up here, it's leaving!\"",
             caption: "Roof edge · Overhead power line crackling with a sharp hiss",
             choices: [
-              "Arm hairs stand up—climb straight down",
-              "Hop onto the roof and lie flat fast"
+              "Climb back down and queue for a ticket",
+              "It's leaving; get on the roof and lie in a groove"
             ]
           }
         },
@@ -563,17 +563,17 @@
             desc: "運賃が高く、旅仲間が貨物車の屋根でタダ乗りしろと誘う。金網の切れ目でホームを見つめて迷う。",
             caption: "電化鉄道・車体上空に張り巡らされた2万5000ボルトの架線",
             choices: [
-              "2万5千Vの架線を見て切符を買う",
-              "後端のハシゴを数段登って覗いてみる"
+              "高くても切符を買う、旅費が大きく減る",
+              "車両後部のハシゴを数段登って覗く"
             ]
           },
           step2: {
             title: "産毛が逆立つ屋根の縁",
-            desc: "屋根から頭を出した途端、腕の産毛が総立ちになった。1メートル上の高圧架線が細かくジジッと鳴る。",
+            desc: "屋根の上に頭を出すと真っ暗で、1mちょっと上に電線が一列あるだけ。顔や腕が少しチクチクするのは夜風のせいか。相棒「早く上がれ、出るぞ！」",
             caption: "屋根の縁・頭上の高圧線から耳を刺すようなジーという放電音",
             choices: [
-              "産毛が逆立った、すぐハシゴを降りる",
-              "発車前に屋根へ飛び移り窪みに伏せる"
+              "ハシゴを下り、並んで切符を買う",
+              "発車だ、屋根に上がって溝に寝そべる"
             ]
           }
         },
@@ -631,11 +631,11 @@
           },
           step2: {
             title: "Waist Wedged at the First Taper",
-            desc: "A meter down, slick grease kills your footing and wedges your hips in the taper. Raising your arms might squeeze through.",
+            desc: "A meter down, the walls are slick with grease and your waist catches at a narrower spot. Raise your arms straight to slim your shoulders and the grease might carry you down.",
             caption: "Inside metal flue · Greasy slick walls narrowing downward",
             choices: [
-              "Stuck fast—yell for 911 right now",
-              "Arms straight up, squeeze and slide down"
+              "Stuck; call emergency services and eat the humiliation",
+              "Arms straight up; let the grease slide you down"
             ]
           }
         },
@@ -691,11 +691,11 @@
           },
           step2: {
             title: "最初の絞り込みに挟まった腰",
-            desc: "1メートル降りた所で油に滑り、腰が絞り込みに挟まった。両腕を上げれば下まで抜けられそうだ。",
+            desc: "1m下りると内壁は油でぬるぬる、腰が細い所で引っかかる。両手を真上に伸ばして肩を細くすれば、油で滑り下りられそうだ。",
             caption: "金属ダクト内・油で滑りやすく下へ向かって細くなる管壁",
             choices: [
-              "動けない、大声で119番を呼ぶ",
-              "腕を上げて重力任せに滑り抜ける"
+              "動けない、恥を忍んで119番",
+              "両手を伸ばし、油で下まで滑る"
             ]
           }
         },
@@ -753,11 +753,11 @@
           },
           step2: {
             title: "Crosswind Hitting the Elevated On-Ramp",
-            desc: "Accelerating toward 70 km/h on the ramp, a fierce crosswind lifts the sofa like a kite, nearly wrenching your arm out.",
+            desc: "On the overpass at 60 km/h, the wind keeps lifting the sofa and you and your friend strain to hold it. Two more exits and you're there.",
             caption: "Expressway ramp · Roof sofa drifting sideways under wind pressure",
             choices: [
-              "It's taking flight—yell to pull over",
-              "Lean out hard and tell him speed up"
+              "Can't hold it; pull over and rethink",
+              "Lean out further to pin it; tell them to speed up"
             ]
           }
         },
@@ -813,11 +813,11 @@
           },
           step2: {
             title: "高架ランプで正面から受ける横風",
-            desc: "合流路で時速70キロへ加速した瞬間、強い横風でソファが凧のように浮き、腕が抜けそうになる。",
+            desc: "高架に上がり時速60km、風でソファが何度もめくれ上がり、二人で押さえるのがやっと。あと出口二つで到着。",
             caption: "高架ランプ・風圧で左右にふらつく屋根上のソファ",
             choices: [
-              "浮き上がった、今すぐ停めて降ろせ",
-              "半身を乗り出して押さえ、加速を急かす"
+              "押さえきれない、路肩に止める",
+              "身を乗り出して押さえ、もっと飛ばせと言う"
             ]
           }
         },
@@ -866,20 +866,20 @@
         nodes: {
           step1: {
             title: "Abandoned Pier Stacked with Scrap Iron",
-            desc: "Free cast-iron scrap across the canal can fetch big money, yet your tiny aluminum boat sits six centimeters above water.",
+            desc: "Free cast iron at the abandoned plant across the river is worth 5,000. Loaded up, the little aluminum boat sits very low, but the river is mirror-calm, and a motor is still on the bank.",
             caption: "Old harbor bank · Tiny boat loaded almost flush with the water",
             choices: [
-              "Only six centimeters left—kick iron ashore",
-              "Stow them in the bow and paddle off"
+              "Unload the big iron and earn half",
+              "Stow it in the bow as ballast and push off to test"
             ]
           },
           step2: {
             title: "First Small Wake Over the Gunwale",
-            desc: "Ten meters out, a passing skiff's tiny wake spills straight over your near-submerged gunwale, flooding icy canal water around your ankles.",
+            desc: "Ten-odd meters out, a small boat passes and kicks up a little wake; there's some water in the bottom now. You're halfway across.",
             caption: "Mid-channel · A minor wave pouring straight into the hull",
             choices: [
-              "Water's pouring in—shove the iron overboard",
-              "Hug the iron and bail water by hand"
+              "Shove the iron overboard and row back empty",
+              "Bail as you row and make it across in one go"
             ]
           }
         },
@@ -926,20 +926,20 @@
         nodes: {
           step1: {
             title: "廃鉄が山積みの廃埠頭",
-            desc: "対岸の廃工場で無料の鋳鉄を発見。小舟に積みすぎ喫水は残り6センチだが、岸にまだ重い鉄塊がある。",
+            desc: "対岸の廃工場に売れる鋳鉄がタダで転がっている。積み込むとアルミボートは深く沈むが、川面は鏡のように静か。岸にはまだモーターが残っている。",
             caption: "旧港の岸辺・水面ギリギリまで沈み込んだ小型ボート",
             choices: [
-              "水面まで6センチ、重い鉄を岸へ戻す",
-              "船首に詰めてバランスを見つつ漕ぎ出す"
+              "大きな鋳鉄を降ろし、儲けは半分",
+              "船首に積んでバランスを取り、試しに漕ぎ出す"
             ]
           },
           step2: {
             title: "船縁を越えた最初のさざ波",
-            desc: "十数メートル漕ぎ出した所で小舟の引き波が船縁を越え、冷たい川の水が一気に足元へ流れ込んだ。",
+            desc: "十数m漕ぎ出すと、小型艇が通って小さな波が立ち、船底に少し水が入った。対岸まではあと半分。",
             caption: "運河の中央・わずかな波がそのまま船内へ流入",
             choices: [
-              "浸水した、鉄塊を急いで川へ突き落とす",
-              "鉄を抱えたまま手で水を掻き出して進む"
+              "鉄を川に押し出し、空船で戻る",
+              "水をかき出しながら一気に対岸へ"
             ]
           }
         },
@@ -988,7 +988,7 @@
         nodes: {
           step1: {
             title: "Overgrown Tank Yard of a Dead Factory",
-            desc: "A shuttered chemical plant's huge tank holds valuable brass valves. Climbing the ladder, your flashlight hits a faded hazard sign.",
+            desc: "On a tank at the old chemical plant sits a brass valve worth a couple thousand as scrap. You climb the ladder; your flashlight finds a faded yellow label, the writing illegible.",
             caption: "Derelict plant · Shiny brass valve bolted to a weathered tank",
             choices: [
               "Too rusted—grab loose scrap pipes instead",
@@ -997,11 +997,11 @@
           },
           step2: {
             title: "Pungent Mist Hissing from the Flange Gap",
-            desc: "Half a turn loose, the flange hisses under pressure. A pungent yellow-green acid mist blasts your face, bringing instant tears.",
+            desc: "Half a turn and the seam hisses a little gas, sharp-smelling; your eyes sting a bit. Probably just leftover residue.",
             caption: "Ladder platform · Pale yellow gas hissing sharply from the valve seam",
             choices: [
-              "Hold my breath, drop wrench, sprint out",
-              "Mask with my shirt and crank it off"
+              "Climb down and wait for it to clear",
+              "Just residue; pull your shirt over your face and finish"
             ]
           }
         },
@@ -1048,7 +1048,7 @@
         nodes: {
           step1: {
             title: "雑草に埋もれた化学工場のタンク群",
-            desc: "廃化学工場の巨大タンクに真鍮バルブがある。鉄梯子を登ると、懐中電灯が色褪せた危険標識を照らした。",
+            desc: "廃化学工場のタンクに真鍮のバルブ、売れば数千にはなる。ハシゴを登ると、懐中電灯が色あせた黄色いラベルを照らす。文字はもう読めない。",
             caption: "廃工場・錆びたタンクに輝く真鍮製の大型バルブ",
             choices: [
               "錆びて固い、転がる鉄パイプを拾おう",
@@ -1057,11 +1057,11 @@
           },
           step2: {
             title: "フランジの隙間から噴き出す刺激臭の霧",
-            desc: "ボルトを半回転緩めた途端、高圧ガスが噴き出し、鼻を焼く黄緑の酸霧で一瞬にして涙が溢れた。",
+            desc: "半回転緩めると継ぎ目からシュッと少しガスが漏れ、鼻を刺す匂いに目が少ししみる。タンクに残ったわずかな分だろう。",
             caption: "鉄梯子の踊り場・バルブの隙間からシューッと噴き出す淡黄色の刺激性ガス",
             choices: [
-              "酸の霧だ！息を止めて正門へ全力疾走",
-              "シャツで口を覆い残り2本を外し切る"
+              "いったん下りて匂いが消えるのを待つ",
+              "残りガスだけ、服で口鼻を覆って外す"
             ]
           }
         },
@@ -1119,11 +1119,11 @@
           },
           step2: {
             title: "Heavy Gasoline Fumes Filling the Cabin",
-            desc: "Two hundred meters out, dizzying gas fumes flood the AC. The trunk bags look leaky, yet your hand reaches for a lighter.",
+            desc: "Two hundred meters on, there's a faint gas smell in the car. The bags are tied tight and look intact. Crack a window and it'll clear; out of habit you reach for your cigarettes.",
             caption: "On the road · Pungent fuel fumes and sloshing from the trunk",
             choices: [
-              "Pull over, kill engine, air it out",
-              "Crack the window and light a smoke"
+              "Pull over, open the doors and check the bags",
+              "Window down to air it; light a smoke and drive on"
             ]
           }
         },
@@ -1179,11 +1179,11 @@
           },
           step2: {
             title: "車室内に充満する強烈なガソリン臭",
-            desc: "200メートルで車内に強烈なガソリン臭が充満した。袋が漏れている気配なのに手がライターへ伸びる。",
+            desc: "200m走ると車内に少しガソリンの匂い。袋はきつく縛ってあり破れていない。窓を開ければ消えるだろう。癖でポケットのタバコに手が伸びる。",
             caption: "走行中の道路・トランクから漂う強烈な油気と水音",
             choices: [
-              "路肩に停めてエンジンを切り換気する",
-              "窓を少し開けて一服しつつ走り続ける"
+              "路肩に止め、ドアを開けて袋を確認",
+              "窓を開けて換気、タバコに火をつけて走る"
             ]
           }
         },
@@ -1235,17 +1235,17 @@
             desc: "You sneaked onto an express train and the inspector is next door. Your friend hisses to jump onto grass and dodge the fine.",
             caption: "Express train · Ticket inspector stepping in from the next car",
             choices: [
-              "Too fast outside—I'll pay the fine",
-              "Pop the lock and check the slope"
+              "Accept the fine, three times the fare",
+              "Unlatch the emergency door and check the slope"
             ]
           },
           step2: {
             title: "Gale-Force Wind on the Door Steps",
-            desc: "Half open, an 80 km/h gale slams your face as gravel blurs below. The inspector yells stop while your friend urges you to leap.",
+            desc: "With the door half open, outside is a broad grass slope that looks softer than a mattress. Your friend: \"Bend your knees, cover your head and roll. That's how they do it in movies.\"",
             caption: "Door open · 80 km/h wind blasting straight into your face",
             choices: [
-              "Wind slaps me awake—shut the door",
-              "Tuck my head and leap toward brush"
+              "Close the door and buy a ticket from the inspector",
+              "Knees bent, head covered, jump for the grass"
             ]
           }
         },
@@ -1295,17 +1295,17 @@
             desc: "無賃乗車の隣車両まで検札員が迫る。悪友が「草むらの斜面で飛び降りて罰金を逃れよう」と囁く。",
             caption: "快速列車内・前の車両から検札員が近づいてくる",
             choices: [
-              "時速80キロの線路を見て罰金を払う",
-              "非常コックを引いて外の様子を覗く"
+              "素直に罰金、運賃の3倍",
+              "非常ドアのロックを外し、隙間から斜面を見る"
             ]
           },
           step2: {
             title: "暴風が顔面を叩くドアのステップ",
-            desc: "ドアを半開きにすると時速80キロの暴風が顔を叩く。検札員が「跳ぶな」と叫び、悪友が急かす。",
+            desc: "ドアを半分開けると外は一面の草の斜面、マットレスより柔らかそうだ。悪友「膝を曲げて頭を守って転がるだけ、映画でもそう跳ぶ」",
             caption: "開いたドア・時速80キロの暴風が正面から吹き荒れる",
             choices: [
-              "暴風で目が覚めた、ドアを閉め精算する",
-              "頭を抱えて草むらめがけ飛び降りる"
+              "ドアを閉め、車掌に運賃を払う",
+              "膝を曲げ頭を守り、草むらへ跳ぶ"
             ]
           }
         },
@@ -1363,11 +1363,11 @@
           },
           step2: {
             title: "Waves Slapping the Rocker Panels at 3 AM",
-            desc: "At 3 a.m., freezing waves slap your door and wake you. Tires sit sunk in wet sand as seawater creeps past the tailpipe.",
+            desc: "3 a.m.: splashing outside wakes you. Water surrounds the wheels, but only halfway up the rims. Reversing should get you back to firm sand.",
             caption: "Midnight high tide · Freezing seawater halfway up the wheel rims",
             choices: [
-              "Grab wallet and phone, wade ashore",
-              "Lock doors and floor it in reverse"
+              "Grab wallet and phone and wade to shore",
+              "Shut the door and reverse back out"
             ]
           }
         },
@@ -1423,11 +1423,11 @@
           },
           step2: {
             title: "午前3時、車底を叩く波しぶき",
-            desc: "午前3時、ドアを叩く波で目が覚めた。タイヤは濡れ砂に沈み、海水がマフラーまで迫っている。",
+            desc: "午前3時、外のザブザブという音で目覚める。タイヤの周りは水だが、まだホイールの半分ほど。バックすれば固い砂地へ戻れそうだ。",
             caption: "深夜の満潮・冷たい海水がホイールの半分まで浸水",
             choices: [
-              "スマホだけ掴み車を捨てて岸へ逃げる",
-              "ドアを閉め全開バックで抜け出す"
+              "財布とスマホを持ち、歩いて岸へ",
+              "ドアを閉め、バックで戻る"
             ]
           }
         },
@@ -1479,17 +1479,17 @@
             desc: "You bought a locked 50-kilo vintage safe and hate kneeling on hard floors, so you heave it onto your mattress with an angle grinder.",
             caption: "Bedroom mattress · 50-kilo antique safe resting on the duvet",
             choices: [
-              "Too risky on bed—call a locksmith",
-              "Put on goggles and score the hinge"
+              "Haul it downstairs to a locksmith for a big fee",
+              "Goggles on, start up, lightly cut the hinge first"
             ]
           },
           step2: {
             title: "First Shower of Sparks on the Comforter",
-            desc: "Sparks fan across the sheet, sending up charred smoke. Metal canisters clink faintly inside, yet the bolt is millimeters from snapping.",
+            desc: "The disc bites into the steel; sparks land on the sheets and raise a few wisps of smoke that pat right out. The bolt is millimeters from free, and something rattles inside.",
             caption: "Over the mattress · Angle grinder throwing bright orange sparks",
             choices: [
-              "Sheet's smoking—yank plug, smother fire",
-              "Press a damp towel and keep cutting"
+              "Stop and clear the sheets and blankets first",
+              "Millimeters left; lay a towel down and keep cutting"
             ]
           }
         },
@@ -1539,17 +1539,17 @@
             desc: "鍵なし50キロの古い金庫を安く買った。床だと膝が痛むのでベッドに載せ、グラインダーで切る気だ。",
             caption: "寝室のベッド・掛け布団の上に置かれた50キロの古い金庫",
             choices: [
-              "ベッドの上は危険だ、庭で鍵屋を呼ぶ",
-              "ゴーグルを付け蝶番を軽く削ってみる"
+              "下へ運んで鍵屋へ、開錠代は高い",
+              "ゴーグルを着け、まず蝶番を軽く切る"
             ]
           },
           step2: {
             title: "掛け布団に飛び散った最初の火花",
-            desc: "砥石が鋼板を削り火花が飛ぶとシーツが焦げ臭くなった。奥から缶の音がするが、あと数ミリだ。",
+            desc: "砥石が鋼板に食い込み、火花がシーツに落ちて煙が少し上がるが、叩けば消える。ロックまであと数ミリ、中で何かが鳴っている。",
             caption: "ベッドの上・グラインダーが撒き散らすオレンジ色の火花",
             choices: [
-              "煙が出た！プラグを抜き布団で消火",
-              "タオルでガードし一気に切り抜く"
+              "いったん止め、シーツと布団をどける",
+              "あと数ミリ、タオルを敷いて切り続ける"
             ]
           }
         },
@@ -1601,17 +1601,17 @@
             desc: "Plowing a furrow, you unearth a heavy rusted iron cylinder. Neighbors guess it holds wartime silver and urge you to drill it.",
             caption: "Farm workbench · Mud-caked metal cylinder clamped in a bench vise",
             choices: [
-              "Spot fins under mud—back away fast",
-              "Clamp it in the vise and tap"
+              "Leave it; call the police to take a look",
+              "Clamp it in the vise and tap it to test thickness"
             ]
           },
           step2: {
             title: "Drill Bit Hovering Over the Brass Cap",
-            desc: "The rusted casing reveals a threaded brass nose cap. Your neighbor holds the vise steady, urging you to lean into the drill.",
+            desc: "The canister is badly rusted, with a threaded brass cap on top. Tapping gives a dull thud, as if it's packed full. A neighbor: \"The cap won't turn. Drilling through the brass is fastest.\"",
             caption: "Bench vise · High-speed drill bit aimed straight at the brass nose cap",
             choices: [
-              "Looks like artillery—shut off the drill",
-              "Lean into the trigger and bore through"
+              "Hand it to the police and get called a coward",
+              "Brass is softer; drill in through the cap"
             ]
           }
         },
@@ -1661,17 +1661,17 @@
             desc: "畑から重い円筒の鉄缶を掘り出した。近所連中が「戦時中の銀貨かも」と騒ぎ、ドリルで開けろと急かす。",
             caption: "農家の作業台・万力に挟まれた泥だらけの金属円筒",
             choices: [
-              "泥の下に尾翼が見えた、両手を上げ後退",
-              "万力に挟み小槌で叩いて厚みを確かめる"
+              "触らず、警察に見てもらう",
+              "万力に挟み、小槌で軽く叩いて厚さを確かめる"
             ]
           },
           step2: {
             title: "真鍮製のキャップにドリルを当てる直前",
-            desc: "錆びた殻の先端に真鍮製のネジ蓋が覗く。隣人が万力を押さえ「早くドリルを押し込め」と急き立てる。",
+            desc: "鉄缶はひどく錆び、上に真鍮のねじ蓋。叩くと鈍い音で、中はぎっしり詰まっているようだ。隣人「蓋は回らない。真鍮からドリルが早い」",
             caption: "万力の上・先端の真鍮キャップに向けられた高速電気ドリル",
             choices: [
-              "砲弾そっくりだ、ドリルを止めて離れる",
-              "両手でドリルを押し込み全速で穿孔"
+              "警察に任せ、臆病者と言われる",
+              "真鍮は柔らかい、蓋からドリルで穴を開ける"
             ]
           }
         },

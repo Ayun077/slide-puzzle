@@ -16,6 +16,10 @@ const REVERSAL_CASE_IDS = [
   "p04_car_jack",
   "w17_storm_golf",
 ];
+// 2026-12-04：生存鑑定加入「直覺反而會死」的特別鑑定題（cases-exam.js），不算進 78 張牌冊
+const getExamOnlyCases = () => (typeof EXAM_CASES !== "undefined" ? EXAM_CASES : []);
+const isListedEnding = (e) => !(e && e.examOnly);
+const EXAM_PICK_SPECIAL = 2;
 const MYTH_CASE_IDS = [
   "cinder_block",
   "glass_window",
@@ -166,8 +170,9 @@ const dom = {
 
 function normalizeCasesAndEndings() {
   const endingToCase = {};
+  const allCases = [...CASES, ...getExamOnlyCases()];
 
-  CASES.forEach((c) => {
+  allCases.forEach((c) => {
     if (!c.nodes && c.steps) {
       const nodes = {};
       const entries = Object.entries(c.steps);
@@ -218,7 +223,7 @@ function normalizeCasesAndEndings() {
   });
 
   Object.entries(ENDINGS).forEach(([key, e]) => {
-    const caseObj = e.caseId ? CASES.find((c) => c.id === e.caseId) : endingToCase[key];
+    const caseObj = e.caseId ? allCases.find((c) => c.id === e.caseId) : endingToCase[key];
     if (!e.caseId && caseObj) e.caseId = caseObj.id;
     if (e.id && !String(e.id).startsWith("#")) {
       e.id = `#${String(e.id).replace(/^E/i, "")}`;
@@ -299,7 +304,7 @@ function saveProgress() {
 }
 
 function getCaseById(caseId) {
-  return CASES.find((c) => c.id === caseId) || null;
+  return CASES.find((c) => c.id === caseId) || getExamOnlyCases().find((c) => c.id === caseId) || null;
 }
 
 function getCaseOrientations(caseObj) {
@@ -345,7 +350,7 @@ function updateTopBadge() {
   if (dom.homeReversedCount) dom.homeReversedCount.textContent = `${reversedCount}/${CASES.length}`;
   if (dom.bookProgressText) dom.bookProgressText.textContent = `${unlockedArcana} / ${totalDeck}`;
   if (dom.filterAllBtn) {
-    const n = Object.keys(ENDINGS).length;
+    const n = Object.values(ENDINGS).filter(isListedEnding).length;
     dom.filterAllBtn.textContent = typeof I18N !== "undefined" ? I18N.t("filterAll", { n }) : `全部 (${n})`;
   }
 }
@@ -865,11 +870,15 @@ function startExamRun() {
   const used = new Set();
   const picked = [];
 
-  revPool.slice(0, 2).forEach((c) => {
+  shuffleList(getExamOnlyCases()).slice(0, EXAM_PICK_SPECIAL).forEach((c) => {
     picked.push(c);
     used.add(c.id);
   });
-  mythPool.slice(0, 2).forEach((c) => {
+  revPool.slice(0, EXAM_PICK_SPECIAL ? 1 : 2).forEach((c) => {
+    picked.push(c);
+    used.add(c.id);
+  });
+  mythPool.slice(0, EXAM_PICK_SPECIAL ? 1 : 2).forEach((c) => {
     picked.push(c);
     used.add(c.id);
   });
@@ -1264,7 +1273,7 @@ function closeAlmanac() {
 }
 
 function renderAlmanacList() {
-  const allEndings = Object.entries(ENDINGS);
+  const allEndings = Object.entries(ENDINGS).filter(([, e]) => isListedEnding(e));
   const rawScope = state.modalCaseId ? getCaseById(state.modalCaseId) : null;
   const caseObjScope = rawScope && typeof I18N !== "undefined" ? I18N.localizeCase(rawScope) : rawScope;
 
