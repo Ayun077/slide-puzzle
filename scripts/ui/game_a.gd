@@ -98,6 +98,12 @@ var _ftue_step := -1     # 第 1 關新手引導步驟（-1 = 未啟用）
 var _ftue_order: Array = []  # 引導提示的順序：前三下先湊同色消除（scripts/core/ftue_plan.gd，2026-11-27）
 var _tracked_end := false  # 這一局的過關／失敗已經記進數據紀錄（Leaderboard.track）
 var _ending := false     # 防止完圖定格期間重複觸發結算
+## 開局看盤面時間（2026-12-04 開發者：進關卡前給三秒看盤面，因為有計時）
+## 倒數期間用時不走；點方塊只會提早結束倒數，不會讓方塊動。教學卡、設定開著時倒數暫停。
+const OBSERVE_SEC := 3.0
+var _observe := 0.0      # 還剩幾秒看盤面（0 = 已經開始計時）
+var _observe_box: PanelContainer
+var _observe_lbl: Label
 
 
 func _ready() -> void:
@@ -448,6 +454,7 @@ func start() -> void:
 	_tracked_end = false
 	_shown_buffer = []
 	_flash_slots = []
+	_end_observe(false)
 	_show_intro()
 	_clock_guard = false
 	if not is_tower and not is_daily and not is_endless and not is_custom:
@@ -491,6 +498,8 @@ func start() -> void:
 			_play_opening(tr("試著點發光的方塊，讓它沿箭頭滑出！"))
 		else:
 			_ftue_say(tr("試著點發光的方塊，讓它沿箭頭滑出！"))
+	if _ftue_step < 0 and not is_endless:
+		_begin_observe()
 	_refresh()
 	# B. 第 2 關開始介紹三個道具（2026-11-30 開發者：「引導太少」）
 	if proto == "a" and level_no == 2 and not is_custom and not is_daily and not is_tower and not is_night and not is_fest and not is_endless and _tip_once("tip_items"):
@@ -725,6 +734,14 @@ func _process(_d: float) -> void:
 	# 入口站：告訴平台「正在玩」（關卡進行中、沒有彈窗）或「休息中」
 	AdManager.set_gameplay(_start_ms > 0 and _end_ms == 0 and _overlay == null)
 	_tick_boss(_d)
+	if _observe > 0.0:
+		_start_ms = Time.get_ticks_msec()  # 看盤面中：用時停在 0:00
+		if _overlay == null and not busy:
+			_observe -= _d
+			if _observe <= 0.0:
+				_end_observe()
+			else:
+				_observe_lbl.text = _observe_text()
 	if not _boss.is_empty() and _boss_go and board.state == ABoard.State.PLAYING and _overlay == null and not busy:
 		var tk: Array = ChapterBoss.tick(_boss_left, _d, _boss_full)
 		_boss_left = float(tk[0])
@@ -908,6 +925,9 @@ func _on_tap(i: int) -> void:
 			_queued_tap = i
 		return
 	if board.state != ABoard.State.PLAYING:
+		return
+	if _observe > 0.0:  # 看盤面時間：點一下就馬上開始，這一下不動方塊
+		_end_observe()
 		return
 	_moving = true
 	# 重力、無限模式的方塊動畫中還在移動，畫面位置和盤面資料對不上 → 不排隊
@@ -1443,6 +1463,36 @@ func _ftue_hide() -> void:
 var _big_first_clear := false  # 新手第 1 關的第一次消除放大演出（_first_clear_fx）
 const OPENING_DROP := 0.32     # 每塊方塊落下的時間（秒）
 const OPENING_ROW_GAP := 0.07  # 下一列晚多久開始落（由下往上）
+
+
+func _begin_observe() -> void:
+	_observe = OBSERVE_SEC
+	_observe_box = PanelContainer.new()
+	_observe_box.add_theme_stylebox_override("panel", Ui._box(Color(0.29, 0.2, 0.12, 0.92), 20))
+	_observe_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_observe_box.z_index = 30
+	_observe_lbl = Ui.label(_observe_text(), 26, Color("#fff6e6"))
+	_observe_box.add_child(_observe_lbl)
+	add_child(_observe_box)
+	_observe_box.custom_minimum_size = Vector2(minf(560.0, _vp.x - 80), 0)
+	_observe_box.reset_size()
+	# 蓋在暫存區上（開局是空的），不擋盤面
+	_observe_box.position = Vector2((_vp.x - _observe_box.size.x) * 0.5, _buffer_ctrl.position.y + (_buffer_ctrl.size.y - _observe_box.size.y) * 0.5)
+
+
+func _observe_text() -> String:
+	return tr("先看看盤面　%d") % ceili(_observe) + "\n" + tr("點方塊馬上開始")
+
+
+func _end_observe(ding := true) -> void:
+	_observe = 0.0
+	_start_ms = Time.get_ticks_msec()
+	if _observe_box:
+		_observe_box.queue_free()
+		_observe_box = null
+		_observe_lbl = null
+		if ding:
+			Sfx.play("button", 1.3)
 
 
 ## 關卡內的規則提示只跳一次（存檔 seen_intro）

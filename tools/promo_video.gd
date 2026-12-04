@@ -43,6 +43,7 @@ func _play(level_no: int, silent: int, taps: int, gap: float) -> void:
 	await _wait(0.3)
 	if _g._overlay:
 		_g._close_overlay()
+	_g._end_observe(false)  # 影片不需要開局看盤面的 3 秒
 	var sol: Array = _g.level["solution"]
 	for k in silent:
 		_g.board.tap(int(sol[k]))

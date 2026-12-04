@@ -191,6 +191,8 @@ T = {
     "選關": ("Levels", "ステージ選択", "Niveles"),
     "找不到關卡": ("Level not found", "ステージが見つかりません", "Nivel no encontrado"),
     "每日挑戰　%s": ("Daily %s", "デイリー %s", "Diario %s"),
+    "先看看盤面　%d": ("Look at the board  %d", "盤面をよく見て　%d", "Observa el tablero  %d"),
+    "點方塊馬上開始": ("Tap a block to start now", "ブロックをタップですぐ開始", "Toca un bloque para empezar"),
     "我的關卡　%s": ("My level %s", "マイステージ %s", "Mi nivel %s"),
     "推動 %d%s": ("Push %d%s", "プッシュ %d%s", "Empuje %d%s"),
     "第 %d 關%s": ("Level %d%s", "ステージ %d%s", "Nivel %d%s"),

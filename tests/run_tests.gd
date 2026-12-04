@@ -3199,3 +3199,17 @@ func _test_camp_harvest_landmarks() -> void:
 	check(bool(cmp_w1[2]) and float(cmp_w1[0]) > 0.0 and not bool(cmp_w0[2]) and float(cmp_w0[0]) == 0.0, "訪客一輪裡有走有停")
 	check("first_perfect and prev_stars_shown > 0" in FileAccess.get_file_as_string("res://scripts/ui/game_a.gd"), "「這關第一次完美！」只在之前過過、這次才第一次完美時出現")
 	cmp_cv.free()
+	# 開局看盤面時間（2026-12-04）：3 秒、期間用時不走、點方塊只結束倒數、教學關和無限模式不倒數
+	var obs_src := FileAccess.get_file_as_string("res://scripts/ui/game_a.gd")
+	check("const OBSERVE_SEC := 3.0" in obs_src, "開局看盤面時間是 3 秒")
+	check("if _observe > 0.0:  # 看盤面時間：點一下就馬上開始，這一下不動方塊
+		_end_observe()
+		return
+	_moving = true" in obs_src.replace("
+", "
+"), "看盤面中點方塊不會讓方塊動")
+	check("_start_ms = Time.get_ticks_msec()  # 看盤面中：用時停在 0:00" in obs_src, "看盤面中用時不走")
+	check("if _ftue_step < 0 and not is_endless:
+		_begin_observe()" in obs_src.replace("
+", "
+"), "新手引導和無限模式不倒數")

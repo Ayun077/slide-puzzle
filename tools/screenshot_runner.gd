@@ -37,6 +37,8 @@ func _new_view(scene_path: String) -> Node:
 	var scene: Node = load(scene_path).instantiate()
 	_sv.add_child(scene)
 	await _frames(4)
+	if scene.has_method("_end_observe"):
+		scene._end_observe(false)  # 截圖直接開始，不等開局看盤面的 3 秒
 	return scene
 
 
