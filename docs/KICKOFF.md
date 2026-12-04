@@ -220,6 +220,7 @@ godot --headless --path . --script res://tests/run_tests.gd
 | 2026-12-04 | 人物變可愛 | 開發者：「那個橘色的東西是甚麼？人物不夠可愛、耐看」。橘色是 12/02 加的背包（正面只看得到肩膀兩旁的橘綠色塊）→ 拿掉。臉重畫：眼睛 2×3、亮點統一在左上（原本 2×2＋右側亮點＋黑眉像斜眼）、兩頰 2 格粉紅腮紅、4 格小微笑；側臉位移補上嘴巴那列。新增 tools/person_preview.gd 放大預覽（對照圖 docs/screenshots/person_before_after.png）。 | 手機上看營地與人物頁 |
 | 2026-12-04 | 臉再調整 | 給開發者看三種臉（A 眼睛低一格／B 閃亮眼張嘴／C 瞇瞇眼），選 A；開發者：「這個笑容很詭異」→ 4 格黑色 U 形笑改成 2 格暗紅小嘴（另試過張嘴、咖啡色小嘴、細微笑）。對照圖 docs/screenshots/person_final.png。 | 手機上看 |
 | 2026-12-04 | 嘴巴顏色 | 開發者：「嘴太紅了」→ 嘴巴改用自己的代號 9（PixelPerson.mouth_color #b0655a 柔和咖啡紅），試過 5 種顏色（docs/screenshots/mouth_colors.png 第 4 個），太淡的在實際大小看不到嘴。 | 手機上看 |
+| 2026-12-04 | 人物上色規則 | 開發者給參考圖後試畫了 2.5／3～4 頭身新人物原型（docs/screenshots/new_person_proto.png），最後決定「舊人物好了，但從剛剛學到的調整一下」。PixelPerson 疊完圖層多一步 _shade_pass：外圍輪廓換成旁邊材料的最深階（同色系外框）、身體裡的分隔線維持深咖啡；暗面色相往藍紫偏（tone()）；帽子、頭髮左上自動亮面（臉、衣服加了會變橫紋，不加）。對照圖 docs/screenshots/person_shading.png。 | 手機上看 |
 
 ### 待開發者處理（里程碑 1）
 1. **試玩並選定原型**：用 Godot 4.5.1+ 開啟專案按 F5，或看 `docs/screenshots/`。選定後告訴我進入里程碑 2。

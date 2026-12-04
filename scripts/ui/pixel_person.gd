@@ -604,6 +604,7 @@ static func _runs(girl: bool, outfit: String, head: String, acc: String, frame: 
 		_raise(buf, true)
 	if hand == "lightstick":
 		_stick(buf, (arms & 2) != 0)
+	_shade_pass(buf)
 	var runs := []
 	for y in H:
 		var x := 0
@@ -619,6 +620,79 @@ static func _runs(girl: bool, outfit: String, head: String, acc: String, frame: 
 			x += n
 	_cache[key] = runs
 	return runs
+
+
+# ---------- 上色規則（2026-12-04 開發者看了參考圖：「舊人物好了，但從剛剛學到的調整一下」）----------
+## 1. 外框不再一律深咖啡：每顆外框像素換成旁邊最多的那種材料的「最深階」（綠帽子配深綠框、臉配深紅咖啡框）
+## 2. 暗面不是單純變暗：往藍紫偏、更飽和；亮面往黃偏、變淡（palette() 的 tone()）
+## 3. 光從左上來：帽子、頭髮的上緣，在左半邊換成亮面
+## 外框代號 = 128 + 材料代號（PackedByteArray 一格一個位元組，不會撞到原本的字母）
+const OUTLINE_BASE := 128
+## 數鄰居時不算的代號：眼睛、亮點、嘴巴、腮紅、扣子、應援棒
+const NOT_MATERIAL := "Ew9PpU12"
+## 同一種材料的各階（亮、暗）都算回基本色
+const FAMILY := {"s": "S", "+": "S", "P": "S", "p": "S", "h": "H", "^": "H", "r": "R", "Q": "R",
+	"y": "Y", "~": "Y", "b": "B", "=": "B", "g": "G", "-": "G"}
+## 會自動加亮面的基本色 → 亮面代號
+const LIGHT := {"S": "+", "H": "^", "R": "Q", "Y": "~", "B": "=", "G": "-"}
+## 只有帽子、頭髮自動加亮面（臉、衣服加了會變成一條條橫紋，2026-12-04 試過）
+const LIGHT_ON := "RH"
+const LIGHT_MAX_X := 9  # 20 格寬的座標，x ≤ 9 是左半邊（受光那側）
+
+
+static func _family(ch: int) -> int:
+	var c := String.chr(ch)
+	if FAMILY.has(c):
+		return String(FAMILY[c]).unicode_at(0)
+	var up := c.to_upper()
+	if up != c and FIXED.has(up):  # 固定色的成對代號（O/o、A/a…）
+		return up.unicode_at(0)
+	return ch
+
+
+static func _is_material(ch: int) -> bool:
+	return ch != 46 and ch != 75 and ch < OUTLINE_BASE and not (String.chr(ch) in NOT_MATERIAL)
+
+
+## 上下左右有一格是空的 = 輪廓外圍
+static func _on_edge(src: PackedByteArray, gx: int, y: int) -> bool:
+	for d in [[1, 0], [-1, 0], [0, 1], [0, -1]]:
+		var xx: int = gx + int(d[0])
+		var yy: int = y + int(d[1])
+		if xx < 0 or xx >= GW or yy < 0 or yy >= H or src[yy * GW + xx] == 46:
+			return true
+	return false
+
+
+static func _shade_pass(buf: PackedByteArray) -> void:
+	var src := buf.duplicate()
+	var nb := [[1, 0, 2], [-1, 0, 2], [0, 1, 2], [0, -1, 2], [1, 1, 1], [-1, 1, 1], [1, -1, 1], [-1, -1, 1]]
+	for y in H:
+		for gx in GW:
+			var ch := src[y * GW + gx]
+			if ch == 75 and _on_edge(src, gx, y):  # 外圍輪廓的 K：看鄰居（身體裡面的分隔線維持深咖啡，不然袖子會變一條條）
+				var cnt := {}
+				var best := -1
+				var best_n := 0
+				for d in nb:
+					var xx: int = gx + int(d[0])
+					var yy: int = y + int(d[1])
+					if xx < 0 or xx >= GW or yy < 0 or yy >= H:
+						continue
+					var n := src[yy * GW + xx]
+					if not _is_material(n):
+						continue
+					var f := _family(n)
+					cnt[f] = int(cnt.get(f, 0)) + int(d[2])
+					if int(cnt[f]) > best_n:
+						best_n = int(cnt[f])
+						best = f
+				if best >= 0:
+					buf[y * GW + gx] = OUTLINE_BASE + best
+			elif String.chr(ch) in LIGHT_ON and gx - PAD <= LIGHT_MAX_X and y > 0:
+				var up := src[(y - 1) * GW + gx]
+				if not _is_material(up) or _family(up) != ch:
+					buf[y * GW + gx] = String(LIGHT[String.chr(ch)]).unicode_at(0)
 
 
 ## 一層疊上去（dx：往右偏幾格，側臉時臉飾跟著眼睛走）
@@ -713,21 +787,45 @@ static func palette(col: Dictionary, outfit: String, hand: String = "") -> Dicti
 	for k in FIXED:
 		pal[k] = Color(String(FIXED[k]))
 	var pairs := {"S": "skin", "H": "hair", "R": "hat", "Y": "shirt", "B": "pants", "G": "scarf"}
+	var bases := {}
 	for k in pairs:
-		var base: Color = col[pairs[k]]
+		bases[k] = col[pairs[k]]
+	if outfit == "dress":  # 洋裝露出腿
+		bases["B"] = col["skin"]
+	if hand == "redscarf":
+		bases["G"] = Color("#d9343e")
+	for k in bases:
+		var base: Color = bases[k]
 		pal[k] = base
-		pal[String(k).to_lower()] = base.darkened(0.18)
-	pal["Q"] = (col["hat"] as Color).lightened(0.3)
+		pal[String(k).to_lower()] = tone(base, 1)
+		pal[String(LIGHT[k])] = tone(base, -1)
 	pal["P"] = Color("#f29a9a")
 	pal["p"] = (col["skin"] as Color).lerp(Color("#f29a9a"), 0.45)
 	pal["9"] = Color(mouth_color)  # 嘴巴
-	if outfit == "dress":  # 洋裝露出腿
-		pal["B"] = col["skin"]
-		pal["b"] = (col["skin"] as Color).darkened(0.12)
-	if hand == "redscarf":
-		pal["G"] = Color("#d9343e")
-		pal["g"] = Color("#a8232c")
+	# 外框：每種材料的最深階（固定色也一樣）
+	for k in pal.keys():
+		var code := String(k).unicode_at(0)
+		if code >= OUTLINE_BASE or code == 75:
+			continue
+		var fam := String.chr(_family(code))
+		if fam == String(k) and _is_material(code):
+			pal[String.chr(OUTLINE_BASE + code)] = tone(pal[k], 2)
 	return pal
+
+
+## 色相偏移的明暗：step -1 亮面（往黃偏、變淡）、1 暗面（往藍紫偏、更飽和）、2 外框（再暗很多）
+static func tone(c: Color, step: int) -> Color:
+	var h := c.h
+	var sat := c.s
+	var v := c.v
+	var toward := 0.14 if step < 0 else 0.72
+	var amt: float = [0.025, 0.0, 0.022, 0.07][step + 1]
+	var d := fposmod(toward - h + 0.5, 1.0) - 0.5
+	h = fposmod(h + clampf(d, -amt, amt), 1.0)
+	if sat > 0.05:
+		sat = clampf(float([sat * 0.8, sat, sat * 1.1 + 0.06, sat * 1.1 + 0.18][step + 1]), 0.0, 1.0)
+	v = clampf(float([v + 0.1, v, v * 0.8, v * 0.42][step + 1]), 0.0, 1.0)
+	return Color.from_hsv(h, sat, v, c.a)
 
 
 ## c = 腳底中心、px = 一顆像素多大；col 是已經決定好的顏色（skin、hair、hat、shirt、pants、legs、scarf）

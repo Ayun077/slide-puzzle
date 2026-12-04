@@ -3157,6 +3157,26 @@ func _test_camp_harvest_landmarks() -> void:
 	for cmp_row in cmp_side:
 		cmp_len_ok = cmp_len_ok and String(cmp_row).length() == 20
 	check(cmp_len_ok and String(cmp_side[7]).begins_with("..K"), "側臉每列 20 格、下巴外框不跑掉")
+	# 2026-12-04 上色規則（從參考圖學到的）：外圍輪廓用同色系最深階、身體裡的分隔線維持深咖啡、帽子頭髮左上亮面
+	var cmp_col := {"skin": Color("#f6d3b3"), "hair": Color("#5a3b22"), "hat": Color("#7f9a52"), "shirt": Color("#f5c84c"), "pants": Color("#3b6aa0"), "scarf": Color("#4fa89b")}
+	var cmp_pal: Dictionary = cmp_pp.palette(cmp_col, "")
+	var cmp_runs: Array = cmp_pp._runs(false, "", "", "", 0)
+	var cmp_codes := {}
+	for cmp_r in cmp_runs:
+		cmp_codes[String(cmp_r[3])] = true
+	var cmp_hat_ol := String.chr(cmp_pp.OUTLINE_BASE + "R".unicode_at(0))
+	check(cmp_codes.has(cmp_hat_ol) and cmp_codes.has("K"), "帽子外圍是同色系外框，身體裡還有深咖啡分隔線")
+	check(cmp_codes.has("Q") and cmp_codes.has("^"), "帽子、頭髮左上有亮面")
+	check(not cmp_codes.has("~") and not cmp_codes.has("+"), "衣服、臉不自動加亮面（會變橫紋）")
+	var cmp_missing := []
+	for cmp_c in cmp_codes:
+		if not cmp_pal.has(cmp_c) and cmp_c != "K":
+			cmp_missing.append(cmp_c.unicode_at(0))
+	check(cmp_missing.is_empty(), "每個代號都有顏色（缺：%s）" % str(cmp_missing))
+	var cmp_green: Color = cmp_pal[cmp_hat_ol]
+	check(cmp_green.v < 0.45 and absf(cmp_green.h - Color("#7f9a52").h) < 0.12, "綠帽子的外框是深綠色，不是咖啡色")
+	var cmp_sh: Color = cmp_pal["y"]
+	check(cmp_sh.v < Color("#f5c84c").v and cmp_sh.h != Color("#f5c84c").h, "暗面不只變暗、色相也偏移")
 	# 2026-12-02 新手引導補強
 	var cmp_OB = load("res://scripts/core/onboarding.gd")
 	var cmp_help_txt := ""
