@@ -391,11 +391,11 @@ const RELICS = L([
   { id: 'slimePot', name: '招財史萊姆盆栽', desc: '投保魔物達 8 位以上時，每天打烊保費額外 +1；並看穿「魔物」精確增減。' },
   { id: 'inkPad', name: '雙層法務印泥', desc: '每週法務藍章免費額度 +2、蓋藍章獲「預算 +1」，並標示可學新條款的「新判例」選項。' },
   { id: 'crowPerch', name: '公關烏鴉架', desc: '週末勇者升級減為 +1（領取時勇者 ≥ 5 立即 −1）；並看穿「勇者」精確增減。' },
-  { id: 'abacus', name: '哥布林算盤', desc: '每週前 2 次花費預算 2 以上的選項減免 1 點；並看穿「預算」精確增減。' },
+  { id: 'abacus', name: '哥布林算盤', desc: '每週前 2 次花費預算 2 以上的選項減免 1 點。' },
   { id: 'piggy', name: '寶箱怪存錢筒', desc: '每累積 2 次讓魔物增加的選擇自動獲「預算 +1」；並看穿「魔物」精確增減。' },
   { id: 'incense', name: '安眠薰香爐', desc: '突襲理賠門檻提高 2 點（勇者 7 才 1 件突襲）；並看穿「勇者」精確增減。' },
-  { id: 'knife', name: '黑曜石裁紙刀', desc: '魔王指令達成額外 +2、未達成免扣（領取時預算 +1）；並看穿「預算」精確增減。' },
-  { id: 'ledger', name: '會計骷髏的帳本', desc: '一次看穿「預算・魔物・勇者」全部精確增減；每週五結算若預算介於 5～8，額外獲「預算 +1」。' },
+  { id: 'knife', name: '黑曜石裁紙刀', desc: '魔王指令達成額外 +2、未達成免扣（領取時預算 +1）。' },
+  { id: 'ledger', name: '會計骷髏的帳本', desc: '一次看穿「魔物・勇者」的精確增減；每週五結算若預算介於 5～8，額外獲「預算 +1」。' },
   { id: 'goldStamp', name: '純金鑲鑽大印章', desc: '每次蓋章額外獲 +120 業績分；主動蓋法務藍章時連擊數 +2。' },
   { id: 'memeBoard', name: '魔界八卦佈告欄', desc: '處理「魔界大小事」額外獲 +200 業績分；每日打烊依保戶數加贈口碑分。' },
   { id: 'vipBell', name: '黃金搖鈴', desc: 'VIP 大單與抓詐保的業績分翻倍（×2）；領取時立即獲防禦準備金 +2G。' },
@@ -403,8 +403,12 @@ const RELICS = L([
 ]);
 
 const METER_ICON = { g: 'i-gold', c: 'i-monster', t: 'i-hero' };
-function canSeeExact() {
-  return true;
+// 預算永遠顯示精確金額；魔物與勇者只提示方向與幅度（•／••），拿到對應小物才看得到精確數字
+function canSeeExact(k) {
+  if (k === 'g' || hasRelic('ledger')) return true;
+  if (k === 'c') return hasRelic('skull') || hasRelic('piggy') || hasRelic('slimePot');
+  if (k === 't') return hasRelic('crowPerch') || hasRelic('incense') || hasRelic('lens');
+  return false;
 }
 
 const NOT_CLIENT = new Set(['hero', 'guild', 'union', 'mayor', 'tour', 'heroMom', 'isekai', 'bard', 'merchant', 'king', 'mom', 'imp', 'accountant', 'intern', 'chef', 'reporter']);
@@ -1867,7 +1871,7 @@ function showCard() {
   } else if (state.isFirstRun && item.kind === 'fraud') {
     updateGuide(T('懷疑牠沒投保？看下方「保戶名冊」，沒在名單就按右上角「查無保戶」！'));
   } else if (state.isFirstRun && state.week === 1 && state.day <= 1) {
-    updateGuide(T('左鍵駁回、右鍵核准（↑綠＝有利，↓紅＝代價）；下方可直接核對保戶名冊。'));
+    updateGuide(T('左鍵駁回、右鍵核准（↑綠＝有利，↓紅＝代價，• 越多影響越大）；下方可直接核對保戶名冊。'));
   } else {
     updateGuide('');
   }

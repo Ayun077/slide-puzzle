@@ -874,12 +874,12 @@
 873	When insured monsters reach 8+, daily closing premiums gain +1 extra; reveals exact Monster changes.
 874	+2 free Legal Blue Stamps/week, +1 Budget per blue stamp, and flags choices that teach New Precedents.
 875	Weekend hero level-up drops to +1 (if Heroes ≥ 5 on pickup, −1 now); reveals exact Hero changes.
-876	First 2 choices each week costing 2+ Budget cost 1 less; reveals exact Budget changes.
+876	First 2 choices each week costing 2+ Budget cost 1 less.
 877	Every 2 choices that gain monsters grant Budget +1; reveals exact Monster changes.
 878	Raises Raid Claim hero threshold by 2 (1 raid at Heroes 7); reveals exact Hero changes.
-879	Demon King directives give +2 extra on success, 0 penalty on fail (Budget +1 now); reveals exact Budget changes.
+879	Demon King directives give +2 extra on success, 0 penalty on fail (Budget +1 now).
 880	Skeleton Accountant's Ledger
-881	Reveals all exact Budget, Monster, and Hero changes; Friday closing grants Budget +1 if Budget is 5–8.
+881	Reveals exact Monster and Hero changes; Friday closing grants Budget +1 if Budget is 5–8.
 882	[Skeleton Accountant's Ledger] Balanced books bonus: Budget +1
 883	Affects {0}
 884	New Precedent
@@ -1395,7 +1395,7 @@
 1394	[Siege Rush] Two monsters are crowding the desk! You can only save one side—the other goes overdue.
 1395	Loophole detected! Use the blue Clause stamp to deny for free + gain Reserve.
 1396	No policy? Check the Client Roster below—tap 'No Policy' if missing!
-1397	Left: Deny, Right: Approve (↑Green=Good, ↓Red=Cost). Check roster above.
+1397	Left: Deny, Right: Approve (↑Green=Good, ↓Red=Cost, more • = bigger). Check roster above.
 1398	Fraud Busted!
 1399	 • VIP +1G/+2 Reserve
 1400	[Inspector Loupe] Big Bust: Budget +2 • Heroes −1 • Reserve +3 • Free Clause +1 • Score +{0}{1} (Total {2})
@@ -1739,3 +1739,4 @@
 1738	+1G/day per 2 Clients
 1739	⚡ Daily Shift (5-Day Challenge)
 1740	★ Director Deluxe: Ad-Free Forever + Route Pin
+1741	"Every 2 clients pay 1G/day in premiums, and I'm collecting 10G on Friday! Don't run out of Cash, lose all Clients, or let Heroes reach the gate."
