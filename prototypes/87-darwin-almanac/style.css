@@ -1574,8 +1574,10 @@ body {
 }
 
 .choice-main {
+  /* 選項用宋體，與手寫風的題目描述做出區隔 */
+  font-family: "Noto Serif TC", "Songti TC", Georgia, serif;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.4;
   color: var(--text-main);
 }
