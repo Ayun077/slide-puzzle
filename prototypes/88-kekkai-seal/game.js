@@ -7,6 +7,7 @@
   const YOKAI_BY_ID = Object.fromEntries(YOKAI_CATALOG.map((y) => [y.id, y]));
   const Audio = window.KekkaiAudio;
   const Daily = window.KekkaiDaily;
+  const Solver = window.KekkaiSolver;
 
   const STORAGE_KEY = 'kekkai_seal_cleared_v1';
   const THEME_KEY = 'kekkai_seal_theme_v1';
@@ -94,6 +95,8 @@
   const statusPill = document.getElementById('statusPill');
 
   const boardWrap = document.getElementById('boardWrap');
+  const yokaiRuleBar = document.getElementById('yokaiRuleBar');
+  const yokaiRuleText = document.getElementById('yokaiRuleText');
   const boardSvg = document.getElementById('boardSvg');
   const hintToast = document.getElementById('hintToast');
 
@@ -495,6 +498,18 @@
       }
     }
 
+    // 妖術
+    const rule = Solver.getRule(lvl);
+    let ruleBroken = false;
+    if (rule) {
+      const get = (r, c) => (r >= 0 && r < rows && c >= 0 && c < cols && grid[r][c] === 1 ? 1 : 0);
+      const bad = rule.bad(lvl, get);
+      if (bad.length) {
+        ruleBroken = true;
+        bad.forEach(([r, c]) => badCells.add(`${r},${c}`));
+      }
+    }
+
     const trappedCats = (lvl.cats || []).filter(([r, c]) => grid[r][c] === 1);
     trappedCats.forEach(([r, c]) => badCells.add(`${r},${c}`));
 
@@ -530,7 +545,7 @@
     const catsOk = trappedCats.length === 0;
     const edgesOk = !toriiBroken && !waterCrossed;
     const cluesOk = !clueViolated;
-    const solved = hasEdges && singleLoop && spiritsOk && catsOk && edgesOk && cluesOk;
+    const solved = hasEdges && singleLoop && spiritsOk && catsOk && edgesOk && cluesOk && !ruleBroken;
 
     // 狀態列只顯示「紅線是否閉合」，不提前透露其他法則是否全部滿足；
     // 是否真的封印成功，要發動結界（賭上靈火）才知道。
@@ -560,6 +575,8 @@
       failReason = '式神黑貓（避）不可被包在紅線內。';
     } else if (!spiritsOk) {
       failReason = '整隻妖怪都必須完整包在結界紅線內部。';
+    } else if (ruleBroken) {
+      failReason = `妖術「${rule.name}」：${rule.desc}`;
     } else if (toriiBroken) {
       failReason = '紅線必須通過所有金色「鳥居」標記的邊界。';
     } else if (waterCrossed) {
@@ -638,6 +655,16 @@
       catDialogueBar.classList.add('hidden');
     }
 
+    const rule = Solver.getRule(lvl);
+    if (rule) {
+      const yRank = yInfo ? yInfo.rank : '';
+      yokaiRuleText.textContent = `「${rule.name}」${rule.desc}`;
+      yokaiRuleBar.classList.toggle('great', yRank === '大妖');
+      yokaiRuleBar.classList.remove('hidden');
+    } else {
+      yokaiRuleBar.classList.add('hidden');
+    }
+
     updateSpiritPowerUI();
     updateHintButton();
     renderBoard();
@@ -658,6 +685,7 @@
     hideYokaiAppear();
     const y = lvl.yokai ? YOKAI_BY_ID[lvl.yokai.id] : null;
     if (!y) return;
+    const appearRule = Solver.getRule(lvl);
     const el = document.createElement('div');
     el.className = 'yokai-appear';
     el.innerHTML = `
@@ -667,6 +695,7 @@
           <div class="yokai-appear-rank">${y.rank}現身</div>
           <div class="yokai-appear-name">${y.name}</div>
           <div class="yokai-appear-line">${y.taunt || ''}</div>
+          ${appearRule ? `<div class="yokai-appear-rule"><b>妖術「${appearRule.name}」</b>${appearRule.desc}</div>` : ''}
         </div>
       </div>`;
     el.addEventListener('pointerdown', (e) => {
@@ -674,7 +703,8 @@
       hideYokaiAppear();
     });
     boardWrap.appendChild(el);
-    appearTimer = setTimeout(hideYokaiAppear, 2200);
+    // 有妖術的妖怪多停留一會，讓玩家讀完規則
+    appearTimer = setTimeout(hideYokaiAppear, appearRule ? 4200 : 2200);
   }
 
   function hideYokaiAppear() {
@@ -852,6 +882,42 @@
       edgeGuideGroup.appendChild(createWaterXBadge((x1 + x2) / 2, (y1 + y2) / 2, cyanCol, bgShellCol));
     }
     boardSvg.appendChild(edgeGuideGroup);
+
+    // 妖術標記
+    const ruleDef = Solver.getRule(lvl);
+    if (ruleDef && ruleDef.marks) {
+      const mk = ruleDef.marks(lvl);
+      const markGroup = createSvgEl('g', { 'pointer-events': 'none', class: `rule-marks rule-${mk.kind}` });
+      if (mk.kind === 'bolt') {
+        for (const r of mk.rowsAt) {
+          markGroup.appendChild(createSvgEl('rect', { x: PAD + 2, y: PAD + r * CELL + CELL / 2 - 3, width: cols * CELL - 4, height: 6, rx: 3, class: 'rule-bolt-band' }));
+        }
+        for (const c of mk.colsAt) {
+          markGroup.appendChild(createSvgEl('rect', { x: PAD + c * CELL + CELL / 2 - 3, y: PAD + 2, width: 6, height: rows * CELL - 4, rx: 3, class: 'rule-bolt-band' }));
+        }
+      } else {
+        for (const [r, c] of mk.cells) {
+          const x = PAD + c * CELL;
+          const y = PAD + r * CELL;
+          if (mk.kind === 'rain') {
+            // 水滴：右上角
+            const cx = x + CELL - 12;
+            const cy = y + 13;
+            markGroup.appendChild(createSvgEl('path', {
+              d: `M${cx},${cy - 7} C${cx + 5},${cy - 1} ${cx + 5},${cy + 4} ${cx},${cy + 4} C${cx - 5},${cy + 4} ${cx - 5},${cy - 1} ${cx},${cy - 7} Z`,
+              class: 'rule-rain-drop'
+            }));
+          } else if (mk.kind === 'tail') {
+            // 蛇鱗弧線：左上角
+            markGroup.appendChild(createSvgEl('path', {
+              d: `M${x + 7},${y + 17} q6,-10 12,0 q6,10 12,0`,
+              class: 'rule-tail-mark'
+            }));
+          }
+        }
+      }
+      boardSvg.appendChild(markGroup);
+    }
 
     // Layer 4: 3-Layer Energy Kekkai Boundary + Corner Diamond Nodes
     const lineGroup = createSvgEl('g', { 'pointer-events': 'none' });

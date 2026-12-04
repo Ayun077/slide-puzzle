@@ -48,6 +48,17 @@
         size++;
       }
     }
+    // 妖術：先放入規則要求的格子，之後每長一格都要仍然符合妖術
+    const shell = { rows, cols, yokai };
+    const rule = Solver.getRule(shell);
+    if (rule) {
+      const seeds = (rule.presetInside ? rule.presetInside(shell) : []).concat(rule.genSeed ? rule.genSeed(shell, rng) : []);
+      for (const [r, c] of seeds) {
+        if (!grid[r][c]) { grid[r][c] = 1; size++; }
+      }
+      if (!Solver.isSingleSimpleLoop(grid, rows, cols) || Solver.ruleViolations(shell, grid).length) return { grid, size: 0 };
+    }
+    const ruleOk = () => !rule || Solver.ruleViolations(shell, grid).length === 0;
     let stuck = 0;
     while (size < targetSize && stuck < 4) {
       const cand = [];
@@ -68,7 +79,7 @@
       let added = false;
       for (const [r, c] of cand) {
         grid[r][c] = 1;
-        if (Solver.isSingleSimpleLoop(grid, rows, cols)) {
+        if (Solver.isSingleSimpleLoop(grid, rows, cols) && ruleOk()) {
           size++;
           added = true;
           break;

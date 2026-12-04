@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=8" />
 </head>
 <body data-theme="kachiiro-yakou">
   <!-- Shared Atmospheric Altar Backdrop (Rotating Japanese Compass + Drifting Spirit Dust) -->
@@ -133,6 +133,12 @@
     <section class="cat-dialogue-bar hidden" id="catDialogueBar">
       <span class="cat-badge">墨丸</span>
       <span class="cat-dialogue-text" id="catDialogueText"></span>
+    </section>
+
+    <!-- 妖術：這隻妖怪自帶的額外規則 -->
+    <section class="yokai-rule-bar hidden" id="yokaiRuleBar">
+      <span class="yokai-rule-badge">妖術</span>
+      <span class="yokai-rule-text" id="yokaiRuleText"></span>
     </section>
 
     <!-- Dominant Center Altar Board -->
@@ -305,6 +311,7 @@
           </div>
         </div>
       </div>
+      <p class="rules-yokai-note">部分妖怪會施展<strong>妖術</strong>，帶來額外規則，大妖的妖術特別難纏。妖怪現身時與盤面上方的「妖術」欄會說明內容。</p>
       <button class="primary-btn" id="confirmRulesBtn" type="button">明白了，開始佈陣</button>
     </div>
   </div>
@@ -326,11 +333,11 @@
     </div>
   </div>
 
-  <script src="levels.js?v=6"></script>
-  <script src="solver.js?v=6"></script>
-  <script src="generator.js?v=6"></script>
-  <script src="daily.js?v=6"></script>
-  <script src="audio.js?v=6"></script>
-  <script src="game.js?v=6"></script>
+  <script src="levels.js?v=8"></script>
+  <script src="solver.js?v=8"></script>
+  <script src="generator.js?v=8"></script>
+  <script src="daily.js?v=8"></script>
+  <script src="audio.js?v=8"></script>
+  <script src="game.js?v=8"></script>
 </body>
 </html>
