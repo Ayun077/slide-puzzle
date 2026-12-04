@@ -27,23 +27,23 @@ const FIXED := {
 const FACE_BOY := [9, [
 	"..KSSSSSSSSSSSSSSK..",
 	".KSSSSSSSSSSSSSSSSK.",
-	".KSSSKKSSSSSSKKSSsK.",
-	".KSSSEwSSSSSSEwSSsK.",
+	".KSSSSSSSSSSSSSSSsK.",
+	".KSSSwESSSSSSwESSsK.",
 	".KSSSEESSSSSSEESSsK.",
-	".KSSpSSSSSSSSSSpSsK.",
-	".KSSSSSSSKKSSSSSSsK.",
-	"..KSSSSSSSSSSSSSsK..",
+	".KSSSEESSSSSSEESSsK.",
+	".KSPPSSSKSSKSSSPPsK.",
+	"..KSSSSSSKKSSSSSSK..",
 	"...KKSSSSSSSSSSKK...",
 ]]
 const FACE_GIRL := [9, [
 	"..KSSSSSSSSSSSSSSK..",
 	".KSSSSSSSSSSSSSSSSK.",
-	".KSSKSSSSSSSSSSKSsK.",
-	".KSSSEwSSSSSSEwSSsK.",
+	".KSSSSSSSSSSSSSSSsK.",
+	".KSSKwESSSSSSwEKSsK.",
 	".KSSSEESSSSSSEESSsK.",
-	".KSSPPSSSSSSSSPPSsK.",
-	".KSSSSSSSKKSSSSSSsK.",
-	"..KSSSSSSSSSSSSSsK..",
+	".KSSSEESSSSSSEESSsK.",
+	".KSPPSSSKSSKSSSPPsK.",
+	"..KSSSSSSKKSSSSSSK..",
 	"...KKSSSSSSSSSSKK...",
 ]]
 
@@ -546,17 +546,6 @@ const ACC := {
 }
 
 ## 配件：紅色圍巾（蓋住衣領，左胸前垂下一條圍巾尾巴）
-## 背包（2026-12-02）：畫在身體後面，從兩邊肩膀露出綁在上面的睡墊和背包
-const PACK := [16, [
-	"KCCCCCCCCCCCCCCCCCCK",
-	"KccccccccccccccccccK",
-	"KAAAAAAAAAAAAAAAAAAK",
-	"KAAAAAAAAAAAAAAAAAAK",
-	"KaaaaaaaaaaaaaaaaaaK",
-	"KKKKKKKKKKKKKKKKKKKK",
-]]
-## 這些衣服會背背包（一般的吊帶褲、吊帶裙、探險裝）
-const PACK_OUTFITS := ["", "girl", "explorer"]
 
 const RED_SCARF := [18, [
 	"...KGGGGGGGGGGGgK...",
@@ -587,8 +576,6 @@ static func _runs(girl: bool, outfit: String, head: String, acc: String, frame: 
 		_layer(buf, HAIR_BACK_GIRL)
 	var torso_key := outfit if (outfit != "" and outfit != "girl" and TORSO.has(outfit)) else ("girl" if girl else "")
 	var girl_legs := girl and torso_key == "girl"
-	if torso_key in PACK_OUTFITS:
-		_layer(buf, PACK)  # 先畫，身體和臉蓋在上面
 	_layer(buf, LEGS[("girl" if girl_legs else "boy") + ["", "_liftL", "_liftR"][clampi(frame, 0, 2)]])
 	_layer(buf, TORSO[torso_key])
 	var fc: Array = FACE_GIRL if girl else FACE_BOY
@@ -672,6 +659,8 @@ static func _side_face(spec: Array) -> Array:
 		var r: int = int(spec[0]) + i
 		if r >= 11 and r <= 15:
 			row = row.substr(0, 2) + "S" + row.substr(2, 14) + row.substr(17)
+		elif r == 16:  # 嘴巴下緣那一列（臉的外框在 x2）
+			row = row.substr(0, 3) + "S" + row.substr(3, 13) + row.substr(17)
 		rows.append(row)
 	return [spec[0], rows]
 
@@ -716,12 +705,8 @@ static func _stick_glow(raised: bool) -> Rect2i:
 	return Rect2i(21, 6, 2, 6) if raised else Rect2i(16, 17, 2, 6)
 
 
-## c = 腳底中心、px = 一顆像素多大；col 是已經決定好的顏色（skin、hair、hat、shirt、pants、legs、scarf）
-## frame：0 站著、1 抬左腳、2 抬右腳；side：側臉；arms：舉手（1 左、2 右、3 兩手）；hand：配件（lightstick、redscarf）
-static func draw(ci: CanvasItem, c: Vector2, px: float, face: float, frame: int, bob: int, girl: bool, outfit: String, head: String, acc: String, col: Dictionary, shadow: bool = true, side: bool = false, arms: int = 0, hand: String = "") -> void:
-	if force_px > 0.0:
-		px = force_px
-	c = (c / px).round() * px  # 對齊像素格子
+## 代號 → 顏色（固定色＋玩家選的顏色；小寫是暗面）。tools/person_preview.gd 也用這個
+static func palette(col: Dictionary, outfit: String, hand: String = "") -> Dictionary:
 	var pal := {}
 	for k in FIXED:
 		pal[k] = Color(String(FIXED[k]))
@@ -739,6 +724,16 @@ static func draw(ci: CanvasItem, c: Vector2, px: float, face: float, frame: int,
 	if hand == "redscarf":
 		pal["G"] = Color("#d9343e")
 		pal["g"] = Color("#a8232c")
+	return pal
+
+
+## c = 腳底中心、px = 一顆像素多大；col 是已經決定好的顏色（skin、hair、hat、shirt、pants、legs、scarf）
+## frame：0 站著、1 抬左腳、2 抬右腳；side：側臉；arms：舉手（1 左、2 右、3 兩手）；hand：配件（lightstick、redscarf）
+static func draw(ci: CanvasItem, c: Vector2, px: float, face: float, frame: int, bob: int, girl: bool, outfit: String, head: String, acc: String, col: Dictionary, shadow: bool = true, side: bool = false, arms: int = 0, hand: String = "") -> void:
+	if force_px > 0.0:
+		px = force_px
+	c = (c / px).round() * px  # 對齊像素格子
+	var pal := palette(col, outfit, hand)
 	var x0 := roundf(c.x) - GW * px * 0.5
 	var y0 := roundf(c.y) - H * px - bob * px  # 最後一列（r29）是鞋底，貼齊腳底線
 	if shadow:

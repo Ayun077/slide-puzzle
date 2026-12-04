@@ -3136,6 +3136,23 @@ func _test_camp_harvest_landmarks() -> void:
 	var cmp_mm2 := FileAccess.get_file_as_string("res://scripts/ui/main_menu.gd")
 	check("tr(\"營地\"), 34)" in cmp_mm2 and "[[\"out\", \"營地\"], [\"in\", \"小木屋\"]]" in cmp_mm2, "營地頁標題是「營地」，分頁是營地／小木屋")
 	check(load("res://scripts/ui/pixel_person.gd").HEAD.has("bucket") and "\"bucket\")" in FileAccess.get_file_as_string("res://scripts/ui/pixel_person.gd"), "人物預設戴漁夫帽")
+	# 2026-12-04 開發者：「那個橘色的東西是甚麼？人物不夠可愛、耐看」→ 拿掉肩膀旁的背包；臉改成 2×3 大眼＋腮紅＋微笑
+	var cmp_pp = load("res://scripts/ui/pixel_person.gd")
+	check(not ("PACK" in FileAccess.get_file_as_string("res://scripts/ui/pixel_person.gd")), "人物肩膀旁不再畫背包")
+	for cmp_fc in [cmp_pp.FACE_BOY, cmp_pp.FACE_GIRL]:
+		var cmp_rows: Array = cmp_fc[1]
+		var cmp_e := 0
+		var cmp_p := 0
+		for cmp_row in cmp_rows:
+			cmp_e += String(cmp_row).count("E")
+			cmp_p += String(cmp_row).count("P")
+		check(cmp_e == 10 and String(cmp_rows[3]).count("w") == 2 and cmp_p == 4, "臉：兩眼各 2×3（左上亮點）、兩頰腮紅")
+		check(String(cmp_rows[7]).count("KK") >= 1 and String(cmp_rows[6]).count("K") >= 4, "臉：嘴巴是小小的微笑")
+	var cmp_side: Array = cmp_pp._side_face(cmp_pp.FACE_BOY)[1]
+	var cmp_len_ok := true
+	for cmp_row in cmp_side:
+		cmp_len_ok = cmp_len_ok and String(cmp_row).length() == 20
+	check(cmp_len_ok and String(cmp_side[7]).begins_with("..K"), "側臉每列 20 格、下巴外框不跑掉")
 	# 2026-12-02 新手引導補強
 	var cmp_OB = load("res://scripts/core/onboarding.gd")
 	var cmp_help_txt := ""
