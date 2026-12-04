@@ -1865,7 +1865,7 @@
       }
     },
     {
-      id: 2, ch: 0, name: '參 · 薩摩黑船砲', bills: [720, 1900, 4000, 6600], reward: 160,
+      id: 2, ch: 0, name: '參 · 薩摩黑船砲', bills: [500, 1350, 2800, 4600], reward: 160,
       slots: [1, 2, 7, 2, 1], walls: [[22, 240, 210, 365], [536, 240, 346, 365], [210, 415, 92, 530], [346, 415, 464, 530]], movers: [], boss: 'tax',
       buildPegs() {
         return makeNailForest([
@@ -1879,7 +1879,7 @@
     },
     // Chapter 1: 四國
     {
-      id: 3, ch: 1, name: '肆 · 道後湯屋台', bills: [820, 2100, 4200], reward: 185,
+      id: 3, ch: 1, name: '肆 · 道後湯屋台', bills: [1050, 2750, 5450], reward: 185,
       slots: [2, 3, 6, 3, 2], walls: [],
       movers: [{ x: 278, y: 405, w: 110, h: 15, minX: 130, maxX: 426, speed: 145, dir: 1 }], boss: null,
       buildPegs() {
@@ -1921,7 +1921,7 @@
     },
     // Chapter 2: 瀨戶
     {
-      id: 6, ch: 2, name: '柒 · 海上大鳥居', bills: [1450, 3600, 7000], reward: 280,
+      id: 6, ch: 2, name: '柒 · 海上大鳥居', bills: [1000, 2500, 4900], reward: 280,
       slots: [2, 3, 7, 3, 2], walls: [[278, 220, 165, 325], [278, 220, 391, 325]], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
@@ -1933,7 +1933,7 @@
       }
     },
     {
-      id: 7, ch: 2, name: '捌 · 尾道千光坂', bills: [1680, 4150, 8100], reward: 335,
+      id: 7, ch: 2, name: '捌 · 尾道千光坂', bills: [1200, 2950, 5750], reward: 335,
       slots: [2, 4, 8, 4, 2], walls: [[22, 195, 195, 290], [536, 325, 361, 420], [22, 465, 185, 560]], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
@@ -1946,7 +1946,7 @@
       }
     },
     {
-      id: 8, ch: 2, name: '玖 · 海賊水軍砦', bills: [1950, 4800, 9400, 14800], reward: 425,
+      id: 8, ch: 2, name: '玖 · 海賊水軍砦', bills: [1600, 3900, 7600, 12000], reward: 425,
       slots: [2, 3, 9, 3, 2], walls: [[22, 225, 165, 335], [536, 225, 391, 335]],
       movers: [{ x: 278, y: 450, w: 108, h: 15, minX: 130, maxX: 426, speed: 175, dir: -1 }], boss: 'edgetrap',
       buildPegs() {
@@ -1960,7 +1960,7 @@
     },
     // Chapter 3: 京阪
     {
-      id: 9, ch: 3, name: '拾 · 道頓堀水門', bills: [2100, 5100, 9800], reward: 400,
+      id: 9, ch: 3, name: '拾 · 道頓堀水門', bills: [2750, 6650, 12750], reward: 400,
       slots: [2, 4, 8, 4, 2], walls: [[22, 235, 160, 330], [536, 235, 396, 330]],
       movers: [{ x: 278, y: 420, w: 104, h: 14, minX: 135, maxX: 421, speed: 165, dir: 1 }], boss: null,
       buildPegs() {
@@ -1973,7 +1973,7 @@
       }
     },
     {
-      id: 10, ch: 3, name: '拾壹 · 清水大舞台', bills: [2450, 6000, 11600], reward: 470,
+      id: 10, ch: 3, name: '拾壹 · 清水大舞台', bills: [1900, 4600, 8950], reward: 470,
       slots: [1, 4, 9, 4, 1], walls: [[278, 210, 165, 315], [278, 210, 391, 315]],
       movers: [{ x: 278, y: 485, w: 108, h: 15, minX: 130, maxX: 426, speed: 165, dir: 1 }], boss: null,
       buildPegs() {
@@ -2000,7 +2000,7 @@
     },
     // Chapter 4: 箱根
     {
-      id: 12, ch: 4, name: '拾參 · 登山鐵道橋', bills: [3050, 7400, 14200], reward: 575,
+      id: 12, ch: 4, name: '拾參 · 登山鐵道橋', bills: [2450, 5900, 11350], reward: 575,
       slots: [2, 4, 9, 4, 2], walls: [[22, 205, 175, 310], [536, 365, 381, 470]], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
@@ -2012,7 +2012,7 @@
       }
     },
     {
-      id: 13, ch: 4, name: '拾肆 · 蘆之湖海賊船', bills: [3450, 8400, 16200], reward: 670,
+      id: 13, ch: 4, name: '拾肆 · 蘆之湖海賊船', bills: [2950, 7150, 13750], reward: 670,
       slots: [3, 3, 9, 3, 3], walls: [[135, 445, 225, 540], [421, 445, 331, 540]],
       movers: [{ x: 278, y: 260, w: 104, h: 14, minX: 130, maxX: 426, speed: 175, dir: 1 }], boss: null,
       buildPegs() {
@@ -2039,7 +2039,7 @@
     },
     // Chapter 5: 蝦夷 (北海道)
     {
-      id: 15, ch: 5, name: '拾陸 · 小樽運河燈', bills: [4100, 10000, 19000], reward: 800,
+      id: 15, ch: 5, name: '拾陸 · 小樽運河燈', bills: [5350, 13000, 24700], reward: 800,
       slots: [2, 4, 10, 4, 2], walls: [[155, 225, 155, 355], [401, 225, 401, 355]],
       movers: [{ x: 278, y: 445, w: 108, h: 15, minX: 130, maxX: 426, speed: 185, dir: 1 }], boss: null,
       buildPegs() {
@@ -2065,7 +2065,7 @@
       }
     },
     {
-      id: 17, ch: 5, name: '拾捌 · 吹雪大雪山', bills: [5050, 12400, 23600, 35500], reward: 1090,
+      id: 17, ch: 5, name: '拾捌 · 吹雪大雪山', bills: [4650, 11400, 21700, 32650], reward: 1090,
       slots: [2, 4, 12, 4, 2], walls: [[22, 225, 165, 330], [536, 225, 391, 330]],
       movers: [{ x: 278, y: 445, w: 112, h: 15, minX: 130, maxX: 426, speed: 205, dir: -1 }], boss: 'blizzard',
       buildPegs() {
@@ -2079,7 +2079,7 @@
     },
     // Chapter 6: 下町 (東京前哨)
     {
-      id: 18, ch: 6, name: '拾玖 · 夕日鳥居台', bills: [5250, 12800, 24400], reward: 1060,
+      id: 18, ch: 6, name: '拾玖 · 夕日鳥居台', bills: [4200, 10250, 19500], reward: 1060,
       slots: [2, 4, 10, 4, 2], walls: [], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
@@ -2104,7 +2104,7 @@
       }
     },
     {
-      id: 20, ch: 6, name: '貳拾壹 · 下町沙漏吏', bills: [6250, 15400, 29400, 44000], reward: 1440,
+      id: 20, ch: 6, name: '貳拾壹 · 下町沙漏吏', bills: [5700, 14000, 26750, 40050], reward: 1440,
       slots: [2, 3, 12, 3, 2], walls: [[22, 240, 210, 365], [536, 240, 346, 365], [210, 415, 92, 530], [346, 415, 464, 530]], movers: [], boss: 'tax',
       buildPegs() {
         return makeNailForest([
@@ -2130,7 +2130,7 @@
       }
     },
     {
-      id: 22, ch: 7, name: '貳拾參 · 金龍雙分流', bills: [7000, 17200, 33000], reward: 1580,
+      id: 22, ch: 7, name: '貳拾參 · 金龍雙分流', bills: [6100, 14950, 28700], reward: 1580,
       slots: [4, 2, 11, 2, 4], walls: [[278, 250, 195, 395], [278, 250, 361, 395]], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
@@ -2142,7 +2142,7 @@
       }
     },
     {
-      id: 23, ch: 7, name: '貳拾肆 · 黑漆鐵土藏', bills: [7550, 18600, 35800, 54000], reward: 1890,
+      id: 23, ch: 7, name: '貳拾肆 · 黑漆鐵土藏', bills: [6050, 14900, 28650, 43200], reward: 1890,
       slots: [2, 4, 12, 4, 2], walls: [[22, 205, 165, 315], [536, 205, 391, 315]],
       movers: [
         { x: 205, y: 360, w: 98, h: 15, minX: 125, maxX: 430, speed: 185, dir: 1 },
@@ -2160,7 +2160,7 @@
     },
     // Chapter 8: 銀座
     {
-      id: 24, ch: 8, name: '貳拾伍 · 銀座風車廊', bills: [7950, 19500, 37500], reward: 1840,
+      id: 24, ch: 8, name: '貳拾伍 · 銀座風車廊', bills: [5950, 14600, 28100], reward: 1840,
       slots: [2, 4, 12, 4, 2], walls: [],
       movers: [{ x: 278, y: 355, w: 105, h: 15, minX: 125, maxX: 430, speed: 195, dir: 1 }], boss: null,
       buildPegs() {
@@ -2173,7 +2173,7 @@
       }
     },
     {
-      id: 25, ch: 8, name: '貳拾陸 · 瓦斯三重門', bills: [8600, 21200, 40800], reward: 2080,
+      id: 25, ch: 8, name: '貳拾陸 · 瓦斯三重門', bills: [6000, 14850, 28550], reward: 2080,
       slots: [2, 4, 12, 4, 2], walls: [],
       movers: [
         { x: 210, y: 260, w: 92, h: 14, minX: 120, maxX: 435, speed: 175, dir: 1 },
@@ -2191,7 +2191,7 @@
       }
     },
     {
-      id: 26, ch: 8, name: '貳拾柒 · 柳蔭黑市風', bills: [9300, 23000, 44500, 66500], reward: 2430,
+      id: 26, ch: 8, name: '貳拾柒 · 柳蔭黑市風', bills: [7000, 17250, 33400, 49900], reward: 2430,
       slots: [2, 4, 13, 4, 2], walls: [[22, 230, 175, 340], [536, 230, 381, 340]], movers: [], boss: 'wind',
       buildPegs() {
         return makeNailForest([
@@ -2205,7 +2205,7 @@
     },
     // Chapter 9: 帝都 (Final Chapter)
     {
-      id: 27, ch: 9, name: '貳拾捌 · 齒輪迷宮', bills: [9700, 24000, 46800], reward: 2480,
+      id: 27, ch: 9, name: '貳拾捌 · 齒輪迷宮', bills: [7750, 19200, 37450], reward: 2480,
       slots: [2, 4, 13, 4, 2], walls: [],
       movers: [
         { x: 180, y: 320, w: 105, h: 15, minX: 125, maxX: 430, speed: 200, dir: 1 },
@@ -2222,7 +2222,7 @@
       }
     },
     {
-      id: 28, ch: 9, name: '貳拾玖 · 雙層天橋', bills: [10500, 26000, 51000], reward: 2800,
+      id: 28, ch: 9, name: '貳拾玖 · 雙層天橋', bills: [8400, 20800, 40800], reward: 2800,
       slots: [3, 4, 14, 4, 3],
       walls: [[22, 210, 155, 300], [536, 210, 401, 300], [22, 475, 135, 565], [536, 475, 421, 565]],
       movers: [], boss: null,
