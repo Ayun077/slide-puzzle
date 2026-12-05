@@ -1736,7 +1736,7 @@
       return;
     }
     if (failDesc) failDesc.textContent = FAIL_DESC_DEFAULT;
-    retryFailBtn.textContent = keepsBoardOnBacklash() ? '重整心神（保留陣形・恢復靈力）' : '重新封印（恢復靈力）';
+    retryFailBtn.textContent = keepsBoardOnBacklash() ? '補滿靈火，繼續佈陣' : '補滿靈火，重新佈陣';
   }
 
   // 天眼通：每關有限次免費，之後消耗勾玉；使用後失去「無傷封印」獎勵
@@ -2279,7 +2279,7 @@
     homeEndlessBtn.classList.toggle('locked', !sideOpen);
     homeEndlessLabel.textContent = !sideOpen
       ? '第一章後開放'
-      : (meta.endless.best > 0 ? `最高 第 ${meta.endless.best} 夜` : '挑戰你的極限');
+      : (meta.endless.best > 0 ? `最高 第 ${meta.endless.best} 夜` : '一夜接一夜，撐到天亮');
     if (!sideOpen) {
       homeDailyLabel.textContent = '第一章後開放';
       return;
