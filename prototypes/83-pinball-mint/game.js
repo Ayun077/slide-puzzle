@@ -1697,15 +1697,15 @@
 
   const MARBLES = [
     { id: 'brass',  name: '開元方孔錢', nameJa: '開元通宝玉',   nameEn: 'Brass Coin',   price: 0,   baseCol: '#c9973b', hiCol: '#f5dc8c', r: 12,   baseVal: 11, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '均衡改裝', tagJa: '改造特化',     tagEn: 'Modder',        stat: '每波免費拔釘 +1 · 每裝 1 零件初值 +2', statJa: '各波釘抜き +1・装着パーツ毎に初値 +2', statEn: '+1 pull/wave · +2 base val per modded peg' },
-    { id: 'glass',  name: '昭和紅白玉', nameJa: '昭和紅白玉',   nameEn: 'Showa Glass',  price: 140, baseCol: '#a82b24', hiCol: '#f7ebd2', r: 10.5, baseVal: 10, bounce: 0.97, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '高彈連擊', tagJa: '高反発連鎖',   tagEn: 'Bounce',        stat: '每 4 連擊上抬並幣值 x1.18 · 12 連以上落袋 x1.35', statJa: '4連鎖毎に上昇＆価値 x1.18・12連鎖以上で入賞 x1.35', statEn: 'Lift & x1.18 val/4 combos · x1.35 at 12+' },
+    { id: 'glass',  name: '昭和紅白玉', nameJa: '昭和紅白玉',   nameEn: 'Showa Glass',  price: 140, baseCol: '#a82b24', hiCol: '#f7ebd2', r: 10.5, baseVal: 10, bounce: 0.97, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '高彈連擊', tagJa: '高反発連鎖',   tagEn: 'Bounce',        stat: '每 4 連擊上抬並幣值 x1.10（至多 3 次）· 12 連以上落袋 x1.35', statJa: '4連鎖毎に上昇＆価値 x1.10（最大3回）・12連鎖以上で入賞 x1.35', statEn: 'Lift & x1.10 val/4 combos (max 3) · x1.35 at 12+' },
     { id: 'iron',   name: '重磅黑鐵丸', nameJa: '重砲黒鉄丸',   nameEn: 'Heavy Iron',   price: 220, baseCol: '#3f444a', hiCol: '#9aa1ab', r: 14,   baseVal: 13, bounce: 0.68, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1.18, tag: '重壓破風', tagJa: '重砲耐風',     tagEn: 'Crusher',       stat: '免疫風雪 · 大銅釘賞金 x3 · 撞大釘/零件球值 +$6', statJa: '風雪無効・大銅釘賞金3倍・大釘衝突で玉価値 +$6', statEn: 'Wind-immune · 3x brass peg · +$6 val/big hit' },
-    { id: 'taichi', name: '陰陽雙核珠', nameJa: '陰陽双核玉',   nameEn: 'Taichi Twin',  price: 380, baseCol: '#1f5e63', hiCol: '#f3e6cb', r: 11,   baseVal: 7,  bounce: 0.82, hitBonus: 0, splitChance: 0.35, slotAdd: 0, gravScale: 1,    tag: '人海分裂', tagJa: '分裂人海',     tagEn: 'Swarm',         stat: '35% 雙珠齊發（副珠 45% 初值）· 風車多生 +1 顆分身球', statJa: '35%で二玉発射（副玉45%）＆風車で分身 +1 玉', statEn: '35% twin-launch (45% val) · +1 extra ball on Split' },
-    { id: 'koban',  name: '慶長小判珠', nameJa: '慶長小判玉',   nameEn: 'Koban Gold',   price: 620, baseCol: '#deb02c', hiCol: '#fff0a3', r: 12,   baseVal: 11, bounce: 0.80, hitBonus: 3, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '零件印鈔', tagJa: 'パーツ直稼ぎ', tagEn: 'Cash Engine',   stat: '撞擊改裝零件即進帳 +$12 × 星數 現金', statJa: '改造パーツ衝突ごとに即 +$12 × 星数の現金', statEn: '+$12 x stars instant cash per modded part' },
-    { id: 'amber',  name: '琥珀松脂珠', nameJa: '琥珀松脂玉',   nameEn: 'Amber Resin',  price: 950, baseCol: '#c76d1d', hiCol: '#ffe29a', r: 12,   baseVal: 11, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.93, tag: '細釘養球', tagJa: '小釘育成',     tagEn: 'Pin Scaler',    stat: '細銅釘幣值 +$5 且 30% 額外生金 +$14', statJa: '小銅釘で玉価値 +$5＆30%で追加 +$14 現金', statEn: 'Fine pins +$5 val & 30% chance +$14 cash' },
-    { id: 'jade',   name: '古渡翠玉珠', nameJa: '古渡翡翠玉',   nameEn: 'Antique Jade', price: 1400, baseCol: '#1c5e48', hiCol: '#98d6be', r: 12,   baseVal: 12, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 2, gravScale: 1,    tag: '全袋穩賺', tagJa: '全袋強化',     tagEn: 'Slot Master',   stat: '唯一全底袋倍率 +2 · 落邊袋 45% 自動開花瓣', statJa: '唯一の全ポケット倍率 +2・端入賞45%で開花', statEn: 'Unique +2 all slots · 45% side-slot petal' },
+    { id: 'taichi', name: '陰陽雙核珠', nameJa: '陰陽双核玉',   nameEn: 'Taichi Twin',  price: 380, baseCol: '#1f5e63', hiCol: '#f3e6cb', r: 11,   baseVal: 11, bounce: 0.82, hitBonus: 0, splitChance: 0.35, slotAdd: 0, gravScale: 1,    tag: '人海分裂', tagJa: '分裂人海',     tagEn: 'Swarm',         stat: '35% 雙珠齊發（副珠 65% 初值）· 風車多生 +1 顆分身球', statJa: '35%で二玉発射（副玉65%）＆風車で分身 +1 玉', statEn: '35% twin-launch (65% val) · +1 extra ball on Split' },
+    { id: 'koban',  name: '慶長小判珠', nameJa: '慶長小判玉',   nameEn: 'Koban Gold',   price: 620, baseCol: '#deb02c', hiCol: '#fff0a3', r: 12,   baseVal: 11, bounce: 0.80, hitBonus: 3, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '零件印鈔', tagJa: 'パーツ直稼ぎ', tagEn: 'Cash Engine',   stat: '撞擊改裝零件即進帳 +$30 × 星數 現金', statJa: '改造パーツ衝突ごとに即 +$30 × 星数の現金', statEn: '+$30 x stars instant cash per modded part' },
+    { id: 'amber',  name: '琥珀松脂珠', nameJa: '琥珀松脂玉',   nameEn: 'Amber Resin',  price: 950, baseCol: '#c76d1d', hiCol: '#ffe29a', r: 12,   baseVal: 11, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.93, tag: '細釘養球', tagJa: '小釘育成',     tagEn: 'Pin Scaler',    stat: '細銅釘幣值 +$8 且 35% 額外生金 +$20', statJa: '小銅釘で玉価値 +$8＆35%で追加 +$20 現金', statEn: 'Fine pins +$8 val & 35% chance +$20 cash' },
+    { id: 'jade',   name: '古渡翠玉珠', nameJa: '古渡翡翠玉',   nameEn: 'Antique Jade', price: 1400, baseCol: '#1c5e48', hiCol: '#98d6be', r: 12,   baseVal: 12, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 3, gravScale: 1,    tag: '全袋穩賺', tagJa: '全袋強化',     tagEn: 'Slot Master',   stat: '唯一全底袋倍率 +3 · 落邊袋 45% 自動開花瓣', statJa: '唯一の全ポケット倍率 +3・端入賞45%で開花', statEn: 'Unique +3 all slots · 45% side-slot petal' },
     { id: 'sakura', name: '夜櫻硝子玉', nameJa: '夜桜硝子玉',   nameEn: 'Yozakura',     price: 2000, baseCol: '#b84b68', hiCol: '#ffe6ec', r: 11,   baseVal: 11, bounce: 0.86, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.82, tag: '花瓣爆發', tagJa: '花弁爆発',     tagEn: 'Tulip Burst',   stat: '開瓣落袋 x1.65 · 50% 保留花瓣不消耗', statJa: '開花時入賞 x1.65・50%で花弁を消費しない', statEn: 'x1.65 if tulip open · 50% keep petal' },
     { id: 'lucky7', name: '七福赤金珠', nameJa: '七福赤金玉',   nameEn: 'Lucky Seven',  price: 2800, baseCol: '#9e1f1b', hiCol: '#fde047', r: 12,   baseVal: 12, bounce: 0.83, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '七連暴擊', tagJa: '七連鎖爆撃',   tagEn: 'Lucky 7',       stat: '每 7 連擊爆 +$77 現金且幣值 x1.35', statJa: '7連鎖ごとに +$77 現金＆価値 x1.35', statEn: 'Every 7 combos: +$77 cash & x1.35 val' },
-    { id: 'shogun', name: '天下布武印', nameJa: '天下布武印',   nameEn: 'Shogun Seal',  price: 3800, baseCol: '#241c24', hiCol: '#f0d078', r: 12.5, baseVal: 10, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '御守大成', tagJa: '縁起物特化',   tagEn: 'Relic Scaling', stat: '進局贈 1 御守 · 每級御守初值 +4 且過波重抽半價', statJa: '開幕縁起物 +1・各Lvで初値 +4＆引き直し半額', statEn: '+1 start relic · +4 val/lv · 50% off reroll' }
+    { id: 'shogun', name: '天下布武印', nameJa: '天下布武印',   nameEn: 'Shogun Seal',  price: 3800, baseCol: '#241c24', hiCol: '#f0d078', r: 12.5, baseVal: 10, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '御守大成', tagJa: '縁起物特化',   tagEn: 'Relic Scaling', stat: '進局贈 1 御守 · 每級御守初值 +6 且過波重抽半價', statJa: '開幕縁起物 +1・各Lvで初値 +6＆引き直し半額', statEn: '+1 start relic · +6 val/lv · 50% off reroll' }
   ];
 
   const THEMES = [
@@ -1865,7 +1865,7 @@
       }
     },
     {
-      id: 2, ch: 0, name: '參 · 薩摩黑船砲', bills: [500, 1350, 2800, 4600], reward: 160,
+      id: 2, ch: 0, name: '參 · 薩摩黑船砲', bills: [420, 1150, 2400, 3900], reward: 160,
       slots: [1, 2, 7, 2, 1], walls: [[22, 240, 210, 365], [536, 240, 346, 365], [210, 415, 92, 530], [346, 415, 464, 530]], movers: [], boss: 'tax',
       buildPegs() {
         return makeNailForest([
@@ -1879,7 +1879,7 @@
     },
     // Chapter 1: 四國
     {
-      id: 3, ch: 1, name: '肆 · 道後湯屋台', bills: [1050, 2750, 5450], reward: 185,
+      id: 3, ch: 1, name: '肆 · 道後湯屋台', bills: [790, 2050, 4100], reward: 185,
       slots: [2, 3, 6, 3, 2], walls: [],
       movers: [{ x: 278, y: 405, w: 110, h: 15, minX: 130, maxX: 426, speed: 145, dir: 1 }], boss: null,
       buildPegs() {
@@ -1891,7 +1891,7 @@
       }
     },
     {
-      id: 4, ch: 1, name: '伍 · 讚岐金刀比羅', bills: [1050, 2650, 5300], reward: 225,
+      id: 4, ch: 1, name: '伍 · 讚岐金刀比羅', bills: [840, 2100, 4250], reward: 225,
       slots: [4, 2, 6, 2, 4], walls: [[278, 250, 195, 395], [278, 250, 361, 395]], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
@@ -1903,7 +1903,7 @@
       }
     },
     {
-      id: 5, ch: 1, name: '陸 · 鳴門大渦潮', bills: [1300, 3300, 6600, 10500], reward: 295,
+      id: 5, ch: 1, name: '陸 · 鳴門大渦潮', bills: [1100, 2800, 5600, 8900], reward: 295,
       slots: [2, 3, 8, 3, 2], walls: [[22, 205, 165, 315], [536, 205, 391, 315]],
       movers: [
         { x: 205, y: 360, w: 98, h: 15, minX: 125, maxX: 430, speed: 160, dir: 1 },
@@ -1921,7 +1921,7 @@
     },
     // Chapter 2: 瀨戶
     {
-      id: 6, ch: 2, name: '柒 · 海上大鳥居', bills: [1000, 2500, 4900], reward: 280,
+      id: 6, ch: 2, name: '柒 · 海上大鳥居', bills: [850, 2100, 4150], reward: 280,
       slots: [2, 3, 7, 3, 2], walls: [[278, 220, 165, 325], [278, 220, 391, 325]], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
@@ -1933,7 +1933,7 @@
       }
     },
     {
-      id: 7, ch: 2, name: '捌 · 尾道千光坂', bills: [1200, 2950, 5750], reward: 335,
+      id: 7, ch: 2, name: '捌 · 尾道千光坂', bills: [1300, 3250, 6350], reward: 335,
       slots: [2, 4, 8, 4, 2], walls: [[22, 195, 195, 290], [536, 325, 361, 420], [22, 465, 185, 560]], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
@@ -1946,7 +1946,7 @@
       }
     },
     {
-      id: 8, ch: 2, name: '玖 · 海賊水軍砦', bills: [1600, 3900, 7600, 12000], reward: 425,
+      id: 8, ch: 2, name: '玖 · 海賊水軍砦', bills: [1250, 3050, 5950, 9400], reward: 425,
       slots: [2, 3, 9, 3, 2], walls: [[22, 225, 165, 335], [536, 225, 391, 335]],
       movers: [{ x: 278, y: 450, w: 108, h: 15, minX: 130, maxX: 426, speed: 175, dir: -1 }], boss: 'edgetrap',
       buildPegs() {
@@ -2012,7 +2012,7 @@
       }
     },
     {
-      id: 13, ch: 4, name: '拾肆 · 蘆之湖海賊船', bills: [2950, 7150, 13750], reward: 670,
+      id: 13, ch: 4, name: '拾肆 · 蘆之湖海賊船', bills: [2350, 5700, 11000], reward: 670,
       slots: [3, 3, 9, 3, 3], walls: [[135, 445, 225, 540], [421, 445, 331, 540]],
       movers: [{ x: 278, y: 260, w: 104, h: 14, minX: 130, maxX: 426, speed: 175, dir: 1 }], boss: null,
       buildPegs() {
@@ -2025,7 +2025,7 @@
       }
     },
     {
-      id: 14, ch: 4, name: '拾伍 · 箱根關所番', bills: [3900, 9600, 18400, 27600], reward: 815,
+      id: 14, ch: 4, name: '拾伍 · 箱根關所番', bills: [2550, 6250, 11950, 17950], reward: 815,
       slots: [2, 4, 10, 4, 2], walls: [[22, 220, 165, 325], [536, 220, 391, 325]],
       movers: [{ x: 278, y: 445, w: 106, h: 15, minX: 130, maxX: 426, speed: 195, dir: 1 }], boss: 'sekisho',
       buildPegs() {
@@ -2065,7 +2065,7 @@
       }
     },
     {
-      id: 17, ch: 5, name: '拾捌 · 吹雪大雪山', bills: [4650, 11400, 21700, 32650], reward: 1090,
+      id: 17, ch: 5, name: '拾捌 · 吹雪大雪山', bills: [5350, 13100, 24950, 37550], reward: 1090,
       slots: [2, 4, 12, 4, 2], walls: [[22, 225, 165, 330], [536, 225, 391, 330]],
       movers: [{ x: 278, y: 445, w: 112, h: 15, minX: 130, maxX: 426, speed: 205, dir: -1 }], boss: 'blizzard',
       buildPegs() {
@@ -2079,7 +2079,7 @@
     },
     // Chapter 6: 下町 (東京前哨)
     {
-      id: 18, ch: 6, name: '拾玖 · 夕日鳥居台', bills: [4200, 10250, 19500], reward: 1060,
+      id: 18, ch: 6, name: '拾玖 · 夕日鳥居台', bills: [3000, 7400, 14100], reward: 1060,
       slots: [2, 4, 10, 4, 2], walls: [], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
@@ -2104,7 +2104,7 @@
       }
     },
     {
-      id: 20, ch: 6, name: '貳拾壹 · 下町沙漏吏', bills: [5700, 14000, 26750, 40050], reward: 1440,
+      id: 20, ch: 6, name: '貳拾壹 · 下町沙漏吏', bills: [4550, 11200, 21400, 32050], reward: 1440,
       slots: [2, 3, 12, 3, 2], walls: [[22, 240, 210, 365], [536, 240, 346, 365], [210, 415, 92, 530], [346, 415, 464, 530]], movers: [], boss: 'tax',
       buildPegs() {
         return makeNailForest([
@@ -2118,7 +2118,7 @@
     },
     // Chapter 7: 淺草
     {
-      id: 21, ch: 7, name: '貳拾貳 · 淺草擺錘塔', bills: [6500, 16000, 30500], reward: 1410,
+      id: 21, ch: 7, name: '貳拾貳 · 淺草擺錘塔', bills: [5200, 12800, 24400], reward: 1410,
       slots: [2, 4, 11, 4, 2], walls: [],
       movers: [{ x: 278, y: 405, w: 110, h: 15, minX: 130, maxX: 426, speed: 185, dir: 1 }], boss: null,
       buildPegs() {
@@ -2130,7 +2130,7 @@
       }
     },
     {
-      id: 22, ch: 7, name: '貳拾參 · 金龍雙分流', bills: [6100, 14950, 28700], reward: 1580,
+      id: 22, ch: 7, name: '貳拾參 · 金龍雙分流', bills: [4900, 11950, 22950], reward: 1580,
       slots: [4, 2, 11, 2, 4], walls: [[278, 250, 195, 395], [278, 250, 361, 395]], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
@@ -2142,7 +2142,7 @@
       }
     },
     {
-      id: 23, ch: 7, name: '貳拾肆 · 黑漆鐵土藏', bills: [6050, 14900, 28650, 43200], reward: 1890,
+      id: 23, ch: 7, name: '貳拾肆 · 黑漆鐵土藏', bills: [7250, 17900, 34400, 51850], reward: 1890,
       slots: [2, 4, 12, 4, 2], walls: [[22, 205, 165, 315], [536, 205, 391, 315]],
       movers: [
         { x: 205, y: 360, w: 98, h: 15, minX: 125, maxX: 430, speed: 185, dir: 1 },
@@ -2191,7 +2191,7 @@
       }
     },
     {
-      id: 26, ch: 8, name: '貳拾柒 · 柳蔭黑市風', bills: [7000, 17250, 33400, 49900], reward: 2430,
+      id: 26, ch: 8, name: '貳拾柒 · 柳蔭黑市風', bills: [6300, 15500, 30050, 44900], reward: 2430,
       slots: [2, 4, 13, 4, 2], walls: [[22, 230, 175, 340], [536, 230, 381, 340]], movers: [], boss: 'wind',
       buildPegs() {
         return makeNailForest([
@@ -6177,7 +6177,7 @@
         + (run.eventBaseValBonus || 0)
         + (hasArtifactSet('folk') ? 3 : 0)
         + (run.mutator && run.mutator.id === 'hot_brass' ? 2 : 0)
-        + (m.id === 'shogun' ? Object.values(run.relicLevels || {}).reduce((a, b) => a + b, 0) * 4 : 0)
+        + (m.id === 'shogun' ? Object.values(run.relicLevels || {}).reduce((a, b) => a + b, 0) * 6 : 0)
         + (m.id === 'brass' ? run.pegs.filter(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin').length * 2 : 0),
       combos: 0,
       splitUsed: false,
@@ -6207,7 +6207,7 @@
     run.balls.push(makeBall(0));
     if (m.splitChance > 0 && Math.random() < m.splitChance) {
       const twin = makeBall(24);
-      twin.val = Math.max(3, Math.round(twin.val * 0.45));
+      twin.val = Math.max(3, Math.round(twin.val * 0.65));
       run.balls.push(twin);
       addPopup(490, 120, L('雙珠齊發','二玉発射','DOUBLE!'), '#1f5e63');
     }
@@ -7380,14 +7380,14 @@
                   addRunCash(mkCash);
                   addPopup(b.x, b.y, `${L('貓鈴+$', '猫鈴+$', 'CAT+$')}${mkCash}`, '#1c5e48');
                 }
-                if (m.id === 'glass' && b.combos % 4 === 0 && (b.glassLifts || 0) < 4) {
+                if (m.id === 'glass' && b.combos % 4 === 0 && (b.glassLifts || 0) < 3) {
                   b.glassLifts = (b.glassLifts || 0) + 1;
                   b.vy = Math.min(b.vy, -290);
-                  b.val = Math.min(9999, Math.round(b.val * 1.18));
-                  addPopup(b.x, b.y - 10, L('彈躍 x1.18', '弾躍 x1.18', 'LIFT x1.18'), '#a82b24');
+                  b.val = Math.min(9999, Math.round(b.val * 1.10));
+                  addPopup(b.x, b.y - 10, L('彈躍 x1.10', '弾躍 x1.10', 'LIFT x1.10'), '#a82b24');
                 }
                 if (m.id === 'koban' && p.type !== 'pin' && p.type !== 'basic') {
-                  const kbCash = 12 * (p.level || 1);
+                  const kbCash = 30 * (p.level || 1);
                   addRunCash(kbCash);
                   addPopup(b.x, b.y - 10, `+$${kbCash}`, '#deb02c');
                 }
@@ -7436,8 +7436,8 @@
                   const mutPinAdd = (run.mutator && run.mutator.id === 'hot_brass') ? 3 : 0;
                   let g = 2 + run.basicBonus + bpAdd + mutPinAdd;
                   if (m.id === 'amber') {
-                    b.val = Math.min(9999, b.val + 5);
-                    if (Math.random() < 0.30) g += 14;
+                    b.val = Math.min(9999, b.val + 8);
+                    if (Math.random() < 0.35) g += 20;
                   }
                   addRunCash(g);
                   sfxBrassPin(b.combos);
