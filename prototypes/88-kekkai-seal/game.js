@@ -58,6 +58,7 @@
   const storyOverlay = document.getElementById('storyOverlay');
   const storySpeaker = document.getElementById('storySpeaker');
   const storyCounter = document.getElementById('storyCounter');
+  const storyPortraitWrap = document.getElementById('storyPortraitWrap');
   const storyText = document.getElementById('storyText');
   const storySkipBtn = document.getElementById('storySkipBtn');
   const storyNextBtn = document.getElementById('storyNextBtn');
@@ -1135,27 +1136,22 @@
   /** Black Cat (墨丸): twin tails, crimson collar + gold bell, 避 seal */
   function createCatIcon(cx, cy, warned, vermCol, goldCol, bgShellCol) {
     const g = createSvgEl('g', { transform: `translate(${cx}, ${cy - 3})`, 'pointer-events': 'none' });
-    // Twin curving tails
-    g.appendChild(createSvgEl('path', { d: 'M-7,8 C-15,6 -16,-3 -12,-7', fill: 'none', stroke: warned ? vermCol : '#2b3347', 'stroke-width': 2.2, 'stroke-linecap': 'round' }));
-    g.appendChild(createSvgEl('path', { d: 'M7,8 C15,6 16,-3 12,-7', fill: 'none', stroke: warned ? vermCol : '#2b3347', 'stroke-width': 2.2, 'stroke-linecap': 'round' }));
-    // Sitting body + head
+    if (warned) {
+      g.appendChild(createSvgEl('rect', { x: -24, y: -23, width: 48, height: 42, fill: 'none', stroke: vermCol, 'stroke-width': 2 }));
+    }
     g.appendChild(
-      createSvgEl('path', {
-        d: 'M-8,10 L-7,1 L-9,-3 L-9,-13 L-3,-8 L3,-8 L9,-13 L9,-3 L7,1 L8,10 Z',
-        fill: warned ? vermCol : '#151926',
-        stroke: warned ? '#ffffff' : goldCol,
-        'stroke-width': 1.4
+      createSvgEl('image', {
+        href: 'assets/sumimaru.png',
+        x: -22,
+        y: -23,
+        width: 44,
+        height: 40,
+        preserveAspectRatio: 'xMidYMid meet'
       })
     );
-    // Glowing eyes
-    g.appendChild(createSvgEl('ellipse', { cx: -3.5, cy: -3.5, rx: 1.5, ry: 2, fill: goldCol }));
-    g.appendChild(createSvgEl('ellipse', { cx: 3.5, cy: -3.5, rx: 1.5, ry: 2, fill: goldCol }));
-    // Crimson collar + golden bell
-    g.appendChild(createSvgEl('line', { x1: -5.5, y1: 1.5, x2: 5.5, y2: 1.5, stroke: vermCol, 'stroke-width': 2.2 }));
-    g.appendChild(createSvgEl('circle', { cx: 0, cy: 3.2, r: 2.3, fill: goldCol }));
     // 避 badge
-    g.appendChild(createSvgEl('rect', { x: -8, y: 11, width: 16, height: 12, fill: warned ? vermCol : bgShellCol, stroke: goldCol, 'stroke-width': 1 }));
-    const lbl = createSvgEl('text', { x: 0, y: 17.5, 'font-size': 9, 'font-weight': 800, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: warned ? '#ffffff' : goldCol });
+    g.appendChild(createSvgEl('rect', { x: -8, y: 12, width: 16, height: 12, fill: warned ? vermCol : bgShellCol, stroke: goldCol, 'stroke-width': 1 }));
+    const lbl = createSvgEl('text', { x: 0, y: 18.5, 'font-size': 9, 'font-weight': 800, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: warned ? '#ffffff' : goldCol });
     lbl.textContent = '避';
     g.appendChild(lbl);
     return g;
@@ -1223,8 +1219,9 @@
     }
 
     const cBox = document.getElementById('ruleIconCat');
-    cBox.innerHTML = '';
-    cBox.appendChild(makeBoxSvg(createCatIcon(0, 0, false, vermCol, goldCol, bgShellCol)));
+    if (cBox) {
+      cBox.innerHTML = '<img src="assets/sumimaru.png" alt="墨丸" style="width:28px;height:28px;object-fit:contain;" />';
+    }
 
     const tBox = document.getElementById('ruleIconTorii');
     tBox.innerHTML = '';
@@ -1913,6 +1910,10 @@
     const s = storyQueue[storyIdx];
     storySpeaker.textContent = s.speaker;
     storyText.textContent = s.text;
+    if (storyPortraitWrap) {
+      const showCat = (s.speaker && s.speaker.includes('墨丸')) || (s.text && s.text.includes('墨丸'));
+      storyPortraitWrap.classList.toggle('hidden', !showCat);
+    }
     storyCounter.textContent = `${storyIdx + 1} / ${storyQueue.length}`;
     storySkipBtn.textContent = storyOpts.skipLabel || '略過';
     const isLast = storyIdx === storyQueue.length - 1;
