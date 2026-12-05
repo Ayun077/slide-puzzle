@@ -2030,3 +2030,12 @@ body.purified-mode .altar-backdrop {
   font-size: 12px;
   line-height: 1.5;
 }
+
+/* 結緣符：發動失敗時，被拆散的紅繩閃一下 */
+.link-cord.link-bad {
+  animation: linkBadFlash 0.9s ease-in-out 2;
+}
+@keyframes linkBadFlash {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 0.2; stroke-width: 5; }
+}

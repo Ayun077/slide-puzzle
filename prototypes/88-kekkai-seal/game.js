@@ -147,6 +147,7 @@
   if (meta.refund > 0 && !meta.refundSeen) saveMeta();
   let hintTimer = null;
   let errorFlashCells = new Set();
+  const LINK_SEEN_KEY = 'kekkai_seal_link_seen_v1';
 
   // Drag painting state
   let isDragging = false;
@@ -563,11 +564,23 @@
       }
     }
 
+    // 結緣符／斷緣符
+    let linkBroken = null;
+    for (const lk of lvl.links || []) {
+      const va = grid[lk.a[0]][lk.a[1]] === 1;
+      const vb = grid[lk.b[0]][lk.b[1]] === 1;
+      if ((va === vb) !== (lk.same !== false)) {
+        if (!linkBroken) linkBroken = lk;
+        badCells.add(`${lk.a[0]},${lk.a[1]}`);
+        badCells.add(`${lk.b[0]},${lk.b[1]}`);
+      }
+    }
+
     const spiritsOk = unsealedSpirits.length === 0 && !yokaiUnsealed;
     const catsOk = trappedCats.length === 0;
     const edgesOk = !toriiBroken && !waterCrossed;
     const cluesOk = !clueViolated;
-    const solved = hasEdges && singleLoop && spiritsOk && catsOk && edgesOk && cluesOk && !ruleBroken;
+    const solved = hasEdges && singleLoop && spiritsOk && catsOk && edgesOk && cluesOk && !ruleBroken && !linkBroken;
 
     // 狀態列只顯示「紅線是否閉合」，不提前透露其他法則是否全部滿足；
     // 是否真的封印成功，要發動結界（賭上靈火）才知道。
@@ -610,6 +623,10 @@
       failReason = lvl.yokai2
         ? '兩隻妖怪都要關進同一個結界，有一隻還露在外面。'
         : '妖怪還有半個身子露在外面，整隻都要包進來。';
+    } else if (linkBroken) {
+      failReason = linkBroken.same !== false
+        ? '紅繩結緣符被你拆散了：繩子兩頭要一起在圈內，或一起在圈外。'
+        : '斷緣符的兩頭被你湊在一起了：斷掉的繩子兩頭，一個在圈內、一個在圈外。';
     } else if (ruleBroken) {
       failReason = `妖術「${brokenRule.name}」：${brokenRule.desc}`;
     } else if (toriiBroken) {
@@ -690,6 +707,11 @@
       catDialogueText.textContent = lvl.catLine;
       catDialogueBar.classList.remove('hidden');
       catDialogueBar.classList.add('collapsed');
+    } else if ((lvl.links || []).length && !localStorage.getItem(LINK_SEEN_KEY)) {
+      // 第一次遇到結緣符：墨丸解釋一次，之後規則說明裡查得到
+      localStorage.setItem(LINK_SEEN_KEY, '1');
+      catDialogueText.textContent = '「看到那條紅繩了嗎？綁在一起的兩格是一家人——要嘛一起圈進來，要嘛一起留在外面。繩子中間斷掉的是斷緣符，兩頭剛好相反：一個在裡面、一個在外面。」';
+      catDialogueBar.classList.remove('hidden', 'collapsed');
     } else {
       catDialogueBar.classList.add('hidden');
     }
@@ -968,6 +990,53 @@
     boardSvg.appendChild(cellGroup);
     fudaStampedPrev = fudaStampedNow;
 
+    // 結緣符：紅繩相連的兩格同內同外；斷緣符：繩子中間斷開，兩格一內一外
+    if ((lvl.links || []).length) {
+      const linkGroup = createSvgEl('g', { 'pointer-events': 'none', class: 'link-layer' });
+      for (const lk of lvl.links) {
+        const ax = PAD + lk.a[1] * CELL + CELL / 2;
+        const ay = PAD + lk.a[0] * CELL + CELL / 2;
+        const bx = PAD + lk.b[1] * CELL + CELL / 2;
+        const by = PAD + lk.b[0] * CELL + CELL / 2;
+        const cut = lk.same === false;
+        const bad = errorFlashCells.has(`${lk.a[0]},${lk.a[1]}`);
+        const cordCol = cut ? violetCol : vermCol;
+        // 虛線繩，和實線的結界紅線區分開
+        const cordAttrs = { stroke: cordCol, 'stroke-width': 2.6, 'stroke-dasharray': '6 4', 'stroke-linecap': 'round', opacity: 0.85, class: bad ? 'link-cord link-bad' : 'link-cord' };
+        if (cut) {
+          // 中間留一段缺口，兩端畫成斷開的繩頭
+          const len = Math.hypot(bx - ax, by - ay);
+          const ux = (bx - ax) / len;
+          const uy = (by - ay) / len;
+          // 斷口放在兩格交界（格子中央可能被符紙蓋住）
+          const cellsApart = Math.round(len / CELL);
+          const t = (cellsApart % 2 === 1 ? cellsApart / 2 : cellsApart / 2 - 0.5) * CELL;
+          const mx = ax + ux * t;
+          const my = ay + uy * t;
+          const gap = 9;
+          linkGroup.appendChild(createSvgEl('line', { x1: ax, y1: ay, x2: mx - ux * gap, y2: my - uy * gap, ...cordAttrs }));
+          linkGroup.appendChild(createSvgEl('line', { x1: mx + ux * gap, y1: my + uy * gap, x2: bx, y2: by, ...cordAttrs }));
+          // 斷口的毛邊
+          for (const sgn of [-1, 1]) {
+            const ex = mx + sgn * ux * gap;
+            const ey = my + sgn * uy * gap;
+            linkGroup.appendChild(createSvgEl('line', { x1: ex, y1: ey, x2: ex + sgn * ux * 4 - uy * 4, y2: ey + sgn * uy * 4 + ux * 4, stroke: cordCol, 'stroke-width': 1.6, 'stroke-linecap': 'round', opacity: 0.8 }));
+          }
+        } else {
+          linkGroup.appendChild(createSvgEl('line', { x1: ax, y1: ay, x2: bx, y2: by, ...cordAttrs }));
+        }
+        // 兩端各一個繩結
+        for (const [x, y] of [[ax, ay], [bx, by]]) linkGroup.appendChild(createLinkKnot(x, y, cordCol, bgShellCol));
+      }
+      boardSvg.appendChild(linkGroup);
+      // 紅繩壓在格子上、但在符紙與墨丸底下，數字才不會被繩子蓋住
+      const overlay = createSvgEl('g', { 'pointer-events': 'none' });
+      [...cellGroup.children]
+        .filter((el) => !el.classList.contains('cell-rect') && el.tagName !== 'polyline')
+        .forEach((el) => overlay.appendChild(el));
+      boardSvg.appendChild(overlay);
+    }
+
     // Layer 2: Grid vertex cross-stars
     const dotGroup = createSvgEl('g', { 'pointer-events': 'none' });
     for (let vr = 0; vr <= rows; vr++) {
@@ -1211,6 +1280,17 @@
     }
   }
 
+  /** 結緣符兩端的繩結 */
+  function createLinkKnot(x, y, col, bgShellCol) {
+    const g = createSvgEl('g');
+    g.appendChild(createSvgEl('circle', { cx: x, cy: y, r: 9, fill: bgShellCol, stroke: col, 'stroke-width': 2.4 }));
+    g.appendChild(createSvgEl('path', {
+      d: `M${x - 5},${y - 3} Q${x},${y + 5} ${x + 5},${y - 3} M${x - 5},${y + 3} Q${x},${y - 5} ${x + 5},${y + 3}`,
+      fill: 'none', stroke: col, 'stroke-width': 1.8, 'stroke-linecap': 'round'
+    }));
+    return g;
+  }
+
   function hasAnyEdgeAround(g, r, c, rows, cols) {
     if (g[r][c] !== 0) return true;
     const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
@@ -1385,6 +1465,16 @@
     const fBox = document.getElementById('ruleIconFox');
     fBox.innerHTML = '';
     fBox.appendChild(makeBoxSvg(createFoxBadge(0, 0, violetCol, vermCol)));
+
+    const lBox = document.getElementById('ruleIconLink');
+    if (lBox) {
+      lBox.innerHTML = '';
+      const lg = createSvgEl('g');
+      lg.appendChild(createSvgEl('line', { x1: -12, y1: 0, x2: 12, y2: 0, stroke: vermCol, 'stroke-width': 2.6, 'stroke-dasharray': '6 4', 'stroke-linecap': 'round' }));
+      lg.appendChild(createLinkKnot(-12, 0, vermCol, bgShellCol));
+      lg.appendChild(createLinkKnot(12, 0, vermCol, bgShellCol));
+      lBox.appendChild(makeBoxSvg(lg));
+    }
 
     const flBox = document.getElementById('ruleIconFlame');
     if (flBox) {

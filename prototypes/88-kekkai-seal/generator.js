@@ -155,6 +155,7 @@
    *  torii     鳥居邊數量
    *  water     水流邊數量
    *  liars     狐面假數數量
+   *  links     結緣符／斷緣符組數（同一列或同一行、相距 2～4 格的兩格，以紅繩相連）
    *  fill      圈內面積比例（0~1）
    *  keepRatio 保留多少可拿掉的提示（0 = 拿到最少）
    *  maxNodes  單次求解搜尋上限（超過視為太難，不拿掉那個提示）
@@ -256,6 +257,45 @@
       const fixedEdges = loopEdges.slice(0, opts.torii || 0);
       const blockedEdges = innerOff.slice(0, opts.water || 0);
 
+      // 結緣符：紅繩兩端同內同外；斷緣符：一內一外。兩端都不放數字符。
+      const links = [];
+      const linkKey = new Set();
+      const pathKey = new Set();
+      if (opts.links) {
+        const cand = [];
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            for (const [dr, dc] of [[0, 1], [1, 0]]) {
+              for (let d = 2; d <= 4; d++) {
+                const r2 = r + dr * d;
+                const c2 = c + dc * d;
+                if (r2 >= rows || c2 >= cols) continue;
+                // 整條繩（含中間經過的格）不碰妖怪；兩端不放在墨丸上
+                const path = [];
+                for (let k = 0; k <= d; k++) path.push([r + dr * k, c + dc * k]);
+                if (path.some(([pr, pc]) => inYokai(pr, pc))) continue;
+                if (catKey.has(`${r},${c}`) || catKey.has(`${r2},${c2}`)) continue;
+                cand.push({ a: [r, c], b: [r2, c2], path });
+              }
+            }
+          }
+        }
+        shuffle(cand, rng);
+        // 一內一外的組合比較少見，斷緣符優先從這裡挑
+        const wantCut = Math.round(opts.links * 0.4);
+        const sameSide = (lk) => sol[lk.a[0]][lk.a[1]] === sol[lk.b[0]][lk.b[1]];
+        const ordered = cand.filter((lk) => !sameSide(lk)).slice(0, wantCut).concat(cand.filter(sameSide));
+        for (const lk of ordered) {
+          if (links.length >= opts.links) break;
+          // 繩子彼此不交叉、不共用格子
+          if (lk.path.some((p) => pathKey.has(p.join(',')))) continue;
+          lk.path.forEach((p) => pathKey.add(p.join(',')));
+          linkKey.add(lk.a.join(','));
+          linkKey.add(lk.b.join(','));
+          links.push({ a: lk.a, b: lk.b, same: sameSide(lk) });
+        }
+      }
+
       // 妖術的事前準備（例如大天狗的霧）
       if (rule && rule.prepare) rule.prepare(shell, rng);
 
@@ -263,7 +303,7 @@
       const clues = [];
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          if (inYokai(r, c) || catKey.has(`${r},${c}`)) continue;
+          if (inYokai(r, c) || catKey.has(`${r},${c}`) || linkKey.has(`${r},${c}`)) continue;
           if (Solver.getRuleList(shell).some(({ rule: rl, view }) => rl.clueAllowed && !rl.clueAllowed(view, r, c, sol))) continue;
           clues.push({ r, c, val: Solver.countCellEdges(H, V, r, c) });
         }
@@ -296,6 +336,7 @@
         yokai
       };
       if (yokai2) level.yokai2 = yokai2;
+      if (links.length) level.links = links;
       if (shell.fogCells) level.fogCells = shell.fogCells;
 
       const first = Solver.solveLevel(level, 2, { maxNodes: maxNodes * 4 });
