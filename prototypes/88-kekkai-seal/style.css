@@ -32,68 +32,6 @@
   --font-serif: "Shippori Mincho", "Noto Serif TC", "PMingLiU", serif;
 }
 
-/* 2. 胡粉墨韻 (High-Contrast Light Washi Paper) */
-[data-theme="ukiyo-washi"] {
-  --bg-page: #e5ddd0;
-  --bg-shell: #F4EFE6;
-  --bg-shell-purified: #edf3ea;
-  --bg-panel: rgba(250, 247, 242, 0.94);
-  --bg-board: transparent;
-  --bg-modal: #FAF7F2;
-  --border-subtle: #CFC7B8;
-  --border-strong: #9c9282;
-  --cell-0: #FAF7F2;
-  --cell-0-top: #ffffff;
-  --cell-1: rgba(200, 50, 40, 0.12);
-  --cell-1-purified: rgba(184, 138, 46, 0.18);
-  --cell-2: rgba(92, 115, 128, 0.22);
-  --cell-stroke: #D6CFC2;
-  --dot-color: rgba(28, 27, 24, 0.35);
-  --vermilion: #C83228;
-  --vermilion-glow: rgba(200, 50, 40, 0.35);
-  --gold: #B88A2E;
-  --cyan: #5C7380;
-  --cyan-bright: #2F5568;
-  --violet: #7B4B94;
-  --text-main: #1C1B18;
-  --text-muted: #666055;
-  --clue-neutral: #1C1B18;
-  --compass-color: rgba(184, 138, 46, 0.09);
-  --font-ui: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-  --font-serif: "Shippori Mincho", "Noto Serif TC", "PMingLiU", serif;
-}
-
-/* 3. 逢魔薄暮 (Twilight Onmyoji) */
-[data-theme="ouma-twilight"] {
-  --bg-page: #0a070d;
-  --bg-shell: #141019;
-  --bg-shell-purified: #111c1b;
-  --bg-panel: rgba(26, 21, 33, 0.9);
-  --bg-board: transparent;
-  --bg-modal: #181320;
-  --border-subtle: #352B42;
-  --border-strong: #4e4061;
-  --cell-0: #1E1826;
-  --cell-0-top: #261f30;
-  --cell-1: rgba(224, 46, 61, 0.16);
-  --cell-1-purified: rgba(95, 168, 151, 0.22);
-  --cell-2: rgba(95, 168, 151, 0.28);
-  --cell-stroke: #352B42;
-  --dot-color: rgba(242, 236, 228, 0.32);
-  --vermilion: #E02E3D;
-  --vermilion-glow: rgba(224, 46, 61, 0.6);
-  --gold: #DFB356;
-  --cyan: #5FA897;
-  --cyan-bright: #7cc9b7;
-  --violet: #c77dff;
-  --text-main: #F2ECE4;
-  --text-muted: #988da6;
-  --clue-neutral: #F2ECE4;
-  --compass-color: rgba(223, 179, 86, 0.06);
-  --font-ui: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-  --font-serif: "Shippori Mincho", "Noto Serif TC", "PMingLiU", serif;
-}
-
 /* =========================================================
    Base & Shared Altar Backdrop
    ========================================================= */
@@ -480,68 +418,6 @@ body.purified-mode .altar-backdrop {
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.1em;
-}
-
-/* Theme Popover */
-.theme-popover {
-  position: absolute;
-  top: 34px;
-  right: 0;
-  width: 210px;
-  background: var(--bg-modal);
-  border: 1px solid var(--gold);
-  padding: 10px;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
-  z-index: 30;
-  display: none;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.theme-popover.open {
-  display: flex;
-  animation: fadeIn 0.14s ease-out;
-}
-
-.theme-popover-title {
-  font-family: var(--font-serif);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--gold);
-  letter-spacing: 0.1em;
-}
-
-.theme-options {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.theme-opt {
-  width: 100%;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-panel);
-  color: var(--text-main);
-  padding: 7px 9px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  text-align: left;
-}
-
-.theme-opt.active {
-  border-color: var(--vermilion);
-  background: var(--cell-1);
-}
-
-.theme-swatch {
-  width: 14px;
-  height: 14px;
-  border: 1px solid var(--border-strong);
-  flex-shrink: 0;
 }
 
 /* Borderless Floating Altar Title Strip */
@@ -1675,7 +1551,6 @@ body.purified-mode .altar-backdrop {
   letter-spacing: 0.2em;
 }
 
-[data-theme="ukiyo-washi"] .seal-stamp { background: rgba(250, 247, 242, 0.7); }
 
 @keyframes stampIn {
   0% { transform: scale(2.2) rotate(-18deg); opacity: 0; }
