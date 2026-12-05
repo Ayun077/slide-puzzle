@@ -5,10 +5,32 @@
     constructor() {
       this.ctx = null;
       this.muted = false;
+      this.bgm = null;
+      this.bgmStarted = false;
+    }
+
+    initBgm() {
+      if (this.bgm || typeof root.Audio !== 'function') return;
+      const audio = new root.Audio('assets/bgm.m4a');
+      audio.loop = true;
+      audio.volume = 0.32;
+      audio.preload = 'auto';
+      this.bgm = audio;
+    }
+
+    startBgmIfNeeded() {
+      if (this.muted) return;
+      this.initBgm();
+      if (this.bgm && this.bgm.paused) {
+        this.bgm.play().then(() => {
+          this.bgmStarted = true;
+        }).catch(() => {});
+      }
     }
 
     ensureContext() {
       if (this.muted) return null;
+      this.startBgmIfNeeded();
       if (!this.ctx) {
         const AudioCtx = root.AudioContext || root.webkitAudioContext;
         if (!AudioCtx) return null;
@@ -22,6 +44,13 @@
 
     setMuted(muted) {
       this.muted = !!muted;
+      if (this.bgm) {
+        if (this.muted) {
+          this.bgm.pause();
+        } else {
+          this.startBgmIfNeeded();
+        }
+      }
     }
 
     isMuted() {

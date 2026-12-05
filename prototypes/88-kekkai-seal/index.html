@@ -131,6 +131,7 @@
 
     <!-- Chapter 1 Companion Cat Whisper -->
     <section class="cat-dialogue-bar hidden" id="catDialogueBar">
+      <img class="cat-avatar" src="assets/sumimaru.png" alt="墨丸" />
       <span class="cat-badge">墨丸</span>
       <span class="cat-dialogue-text" id="catDialogueText"></span>
     </section>
@@ -203,7 +204,12 @@
         <span class="story-speaker" id="storySpeaker">序章・異變</span>
         <span class="story-counter" id="storyCounter">1 / 3</span>
       </div>
-      <div class="story-body" id="storyText"></div>
+      <div class="story-content-row">
+        <div class="story-portrait-wrap hidden" id="storyPortraitWrap">
+          <img class="story-portrait" id="storyPortrait" src="assets/sumimaru.png" alt="墨丸" />
+        </div>
+        <div class="story-body" id="storyText"></div>
+      </div>
       <div class="modal-actions" id="storyActions">
         <button class="secondary-btn" id="storySkipBtn" type="button">略過</button>
         <button class="primary-btn" id="storyNextBtn" type="button">繼續</button>
