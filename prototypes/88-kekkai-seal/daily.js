@@ -138,6 +138,9 @@
     return small[Math.floor(rng() * small.length)];
   }
 
+  // 絡新婦從這天起加入每日急件；之前的日期維持原題目
+  const JOROGUMO_DAILY_FROM = '2026-12-07';
+
   function describeRules(lv) {
     const parts = [];
     if (lv.yokai2) parts.push('雙妖同陣');
@@ -160,6 +163,11 @@
     const pairRng = createRng(hashSeed(`kekkai-daily-pair:${dateKey}`));
     let yokaiId2 = null;
     if (pairRng() < 0.35) [yokaiId, yokaiId2] = Generator.pickPair(pairRng);
+    // 絡新婦：上線日起約一成的單妖日子由她出場（另一條亂數，不影響其他日子）
+    if (!yokaiId2 && dateKey >= JOROGUMO_DAILY_FROM) {
+      const spiderRng = createRng(hashSeed(`kekkai-daily-jorogumo:${dateKey}`));
+      if (spiderRng() < 0.1) yokaiId = 'jorogumo';
+    }
     // 結緣符：約四成的日子有 1～2 組（同樣用另一條亂數）
     const linkRng = createRng(hashSeed(`kekkai-daily-links:${dateKey}`));
     const links = linkRng() < 0.4 ? 1 + Math.floor(linkRng() * 2) : 0;
@@ -213,6 +221,9 @@
     const pairRng = createRng(hashSeed(`kekkai-endless-pair:${runSeed}:${stage}`));
     const pairChance = stage >= 10 ? 0.6 : stage >= 6 ? 0.4 : 0;
     if (pairRng() < pairChance) [cfg.yokaiId, cfg.yokaiId2] = Generator.pickPair(pairRng);
+    // 絡新婦：第 3 夜起約一成機率出場（單妖時）
+    const spiderRng = createRng(hashSeed(`kekkai-endless-jorogumo:${runSeed}:${stage}`));
+    if (!cfg.yokaiId2 && stage >= 3 && spiderRng() < 0.1) cfg.yokaiId = 'jorogumo';
     // 結緣符：第 4 夜起一半機率出現 1 組，第 9 夜起 1～2 組
     const linkRng = createRng(hashSeed(`kekkai-endless-links:${runSeed}:${stage}`));
     if (stage >= 4 && linkRng() < 0.5) cfg.links = stage >= 9 ? 1 + Math.floor(linkRng() * 2) : 1;
