@@ -525,8 +525,11 @@
     }
 
     let clueViolated = false;
+    let talismanOk = 0;
+    const talismanTotal = (lvl.clues || []).length;
     for (const clue of lvl.clues || []) {
       const cnt = countCellEdges(H, V, clue.r, clue.c);
+      if (clue.liar ? cnt !== clue.val : cnt === clue.val) talismanOk++;
       if (clue.liar) {
         if (cnt === clue.val) {
           clueViolated = true;
@@ -564,6 +567,13 @@
       statusText = '紅線閉合・可嘗試發動';
       statusClass = 'ready';
     }
+    // 數字就是「封印符」：每張符都生效，結界才成立。
+    // 進度直接顯示出來，讓玩家知道光圈住妖怪還不夠。
+    if (!isWon && hasEdges && talismanTotal > 0) {
+      statusText = singleLoop
+        ? `紅線閉合・封印符 ${talismanOk}／${talismanTotal}`
+        : `紅線未閉合・封印符 ${talismanOk}／${talismanTotal}`;
+    }
 
     // 發動失敗時才使用的原因說明
     if (!hasEdges) {
@@ -571,7 +581,11 @@
     } else if (!singleLoop) {
       failReason = '紅線斷成兩圈或打結了，要一圈到底才算數。';
     } else if (!catsOk) {
-      failReason = '喂！我也被你圈進去了！黑貓（避）要留在線外。';
+      const firstCat = (lvl.cats || [])[0];
+      const meTrapped = firstCat && trappedCats.some(([r, c]) => r === firstCat[0] && c === firstCat[1]);
+      failReason = meTrapped
+        ? '喂！我也被你圈進去了！黑貓（避）要留在線外。'
+        : '我的紙人替身被你封進去了！紙人跟我一樣，要留在線外。';
     } else if (!spiritsOk) {
       failReason = '妖怪還有半個身子露在外面，整隻都要包進來。';
     } else if (ruleBroken) {
@@ -583,8 +597,8 @@
     } else if (!cluesOk) {
       const hasLiar = (lvl.clues || []).some((cl) => cl.liar);
       failReason = hasLiar
-        ? '有數字在抗議：旁邊的紅線條數對不上。紫色是狐面的假話，條數要「不等於」它。'
-        : '有數字在抗議：數字旁邊的紅線條數對不上。';
+        ? `封印符只生效 ${talismanOk}／${talismanTotal} 張：符上的數字＝四周紅線條數。紫色狐面符是假的，條數要「不等於」它。`
+        : `封印符只生效 ${talismanOk}／${talismanTotal} 張：符上的數字＝四周紅線條數，光圈住妖怪不夠。`;
     }
 
     return {
@@ -647,7 +661,7 @@
     stageTitle.textContent = lvl.title;
     // 委託簡訊在現身卡與開場劇情已經講過，盤面上方不再常駐；
     // 有妖術時由妖術列說明，沒有妖術時只留一行操作提示
-    stageSubtitle.textContent = '點格子圈住妖怪，紅線要接成一整圈';
+    stageSubtitle.textContent = '圈住妖怪，並讓每張封印符（數字）都生效';
     stageSubtitle.classList.toggle('hidden', !!Solver.getRule(lvl));
 
     if (lvl.catLine && !isDailyMode && !isEndlessMode) {
@@ -833,9 +847,13 @@
           );
         }
 
-        // High-detail Black Cat 墨丸
+        // 墨丸只有一隻：第一個「避」是墨丸本人，其餘是牠放出的紙人替身
         if (catSet.has(`${r},${c}`)) {
-          cellGroup.appendChild(createCatIcon(x + CELL / 2, y + CELL / 2, st === 1, vermCol, goldCol, bgShellCol));
+          const first = (lvl.cats || [])[0];
+          const isSumimaru = first && first[0] === r && first[1] === c;
+          cellGroup.appendChild(isSumimaru
+            ? createCatIcon(x + CELL / 2, y + CELL / 2, st === 1, vermCol, goldCol, bgShellCol)
+            : createPaperDollIcon(x + CELL / 2, y + CELL / 2, st === 1, vermCol, goldCol, bgShellCol));
         }
 
         // Clue numbers & Fox-mask liar
@@ -1153,6 +1171,28 @@
     return g;
   }
 
+  /** 紙人替身（形代）：墨丸放出的紙人，規則與墨丸相同（避） */
+  function createPaperDollIcon(cx, cy, warned, vermCol, goldCol, bgShellCol) {
+    const g = createSvgEl('g', { transform: `translate(${cx}, ${cy - 3})`, 'pointer-events': 'none' });
+    if (warned) {
+      g.appendChild(createSvgEl('rect', { x: -24, y: -23, width: 48, height: 42, fill: 'none', stroke: vermCol, 'stroke-width': 2 }));
+    }
+    const paper = '#f3ecdc';
+    const ink = '#3a3128';
+    g.appendChild(createSvgEl('circle', { cx: 0, cy: -14, r: 5.5, fill: paper, stroke: ink, 'stroke-width': 1.2 }));
+    g.appendChild(createSvgEl('path', {
+      d: 'M-4,-8 L-15,-4 L-13,1 L-5,-1 L-6,11 L-1.5,11 L0,4 L1.5,11 L6,11 L5,-1 L13,1 L15,-4 L4,-8 Z',
+      fill: paper, stroke: ink, 'stroke-width': 1.2, 'stroke-linejoin': 'round'
+    }));
+    // 胸口的朱砂咒印
+    g.appendChild(createSvgEl('path', { d: 'M0,-5 L0,5 M-2.5,-2 L2.5,-2 M-2.5,1.5 L2.5,1.5', stroke: vermCol, 'stroke-width': 1.1, fill: 'none' }));
+    g.appendChild(createSvgEl('rect', { x: -8, y: 12, width: 16, height: 12, fill: warned ? vermCol : bgShellCol, stroke: goldCol, 'stroke-width': 1 }));
+    const lbl = createSvgEl('text', { x: 0, y: 18.5, 'font-size': 9, 'font-weight': 800, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: warned ? '#ffffff' : goldCol });
+    lbl.textContent = '避';
+    g.appendChild(lbl);
+    return g;
+  }
+
   /** Kitsune Mask (狐面假數): angled fox mask + crimson eye streaks */
   function createFoxBadge(cx, cy, violetCol, vermCol) {
     const g = createSvgEl('g', { transform: `translate(${cx}, ${cy})`, 'pointer-events': 'none' });
@@ -1462,8 +1502,10 @@
         } else if (trivial) {
           // 妖怪／墨丸本身的格子玩家自己就知道，最後才給
           priority = 4;
+          const firstCat = (lvl.cats || [])[0];
+          const isSumimaru = firstCat && firstCat[0] === r && firstCat[1] === c;
           reason = catSet.has(`${r},${c}`)
-            ? '式神墨丸（避）不可被封入結界，此格屬於安全區。'
+            ? (isSumimaru ? '式神墨丸（避）不可被封入結界，此格屬於安全區。' : '墨丸的紙人替身（避）不可被封入結界，此格屬於安全區。')
             : '妖怪必須被完整包在紅線內，此格屬於封印區。';
         } else {
           // 優先揭示靠近數字或已佈陣處的格子，讓玩家能接著推理
