@@ -615,20 +615,25 @@ body.purified-mode .altar-backdrop {
   line-height: 1.3;
 }
 
-.stage-vertical-tag {
-  writing-mode: vertical-rl;
-  font-family: var(--font-serif);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  color: var(--text-main);
-  border-left: 1px solid var(--border-strong);
-  padding-left: 7px;
+/* 點格子的順序說明（取代封印／安全筆刷按鈕） */
+.tap-legend {
   display: flex;
   align-items: center;
-  justify-content: center;
-  opacity: 0.85;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--text-muted);
 }
+
+.tap-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.tap-arrow { opacity: 0.5; }
 
 /* Chapter 1 Companion Cat Whisper */
 .cat-dialogue-bar {
