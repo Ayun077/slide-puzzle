@@ -5004,6 +5004,26 @@
         `;
         vsCard.querySelector('button').addEventListener('click', () => startVersus());
         hubContent.appendChild(vsCard);
+        // 線上雙人對戰
+        const netOk = netAvailable();
+        const nCard = document.createElement('div');
+        nCard.className = 'showa-card full-span-card vs-card';
+        nCard.innerHTML = `
+          <div class="showa-card-inner">
+            <div class="card-title-row">
+              <h3>${L('線上雙人對戰 · 隔空擂台','オンライン対戦','Online Versus')}</h3>
+              <span class="hanko-mini ${netOk ? 'jade' : ''}">${netOk ? L('連線','接続','Online') : L('準備中','準備中','Soon')}</span>
+            </div>
+            <div class="card-info">
+              ${L('開房取得 4 位數房號，朋友在自己的手機輸入房號加入。規則與同機對戰相同：你是紅方、朋友是藍方。',
+                  '部屋を作って4桁の番号を友達に共有。ルールは二人対戦と同じです。',
+                  'Create a room and share the 4-digit code. Same rules as Local Versus: you are Red, your friend is Blue.')}
+            </div>
+            <button class="enamel-btn primary" ${netOk ? '' : 'disabled'}>${netOk ? L('開房／加入','部屋を作る／参加','Host / Join') : L('連線伺服器尚未設定','サーバー未設定','Server not configured')}</button>
+          </div>
+        `;
+        if (netOk) nCard.querySelector('button').addEventListener('click', () => netShow('menu'));
+        hubContent.appendChild(nCard);
         // Venture Vault (Multiplier Risk/Reward Mode)
         const vMin = 20;
         const vMax = ventureMaxStake();
@@ -6700,6 +6720,17 @@
       updatePlayHUD();
       return true;
     }
+    if (type === 'next') {
+      if (vs.phase !== 'round') return false;
+      versusNextRound(vs.nextFirst == null ? 0 : vs.nextFirst);
+      return true;
+    }
+    if (type === 'rematch') {
+      if (vs.phase !== 'over') return false;
+      startVersus(run.stage.id);
+      if (net && net.role === 'host') netSendWelcome();
+      return true;
+    }
     if (type === 'ready') {
       if (vs.phase !== 'place' || vs.placer !== o) return false;
       if (o === vs.placeOrder[0]) {
@@ -6717,6 +6748,21 @@
     }
     return false;
   }
+
+  function vsInput(o, type, data = {}) {
+    if (!run || !run.vs) return false;
+    if (net) {
+      if (o !== net.side) return false;
+      if (net.role === 'guest') {
+        if (type === 'chargeStart') run.vs.charge[o] = { on: true, pull: 0.22, dir: 1 };
+        if (type === 'chargeEnd') run.vs.charge[o].on = false;
+        netSend({ t: 'act', type, data });
+        return true;
+      }
+    }
+    return vsAction(o, type, data);
+  }
+  function vsMySide(fallback) { return net ? net.side : fallback; }
 
   function stepVersusCharge(dt) {
     run.vs.charge.forEach(c => {
@@ -6739,6 +6785,15 @@
   }
 
   function drawVersusPegOwners(c) {
+    // 左右兩條發射軌提示
+    c.save();
+    c.setLineDash([6, 8]);
+    c.lineWidth = 2;
+    c.globalAlpha = 0.35;
+    c.strokeStyle = VS_SIDES[0].col;
+    c.beginPath(); c.moveTo(W - 557, 650); c.lineTo(W - 557, 170); c.stroke();
+    c.restore();
+    if (run.vs.drops[0] > 0) drawMarbleShowa(c, run.marble, W - 557, 664, run.marble.r);
     run.pegs.forEach(p => {
       if (p.owner == null || !isModPeg(p)) return;
       c.save();
@@ -6756,6 +6811,7 @@
     const vs = run.vs;
     if (vs.phase !== 'play') return;
     vs.phase = 'round';
+    vs.charge.forEach(c => { c.on = false; c.pull = 0; });
     const [a, b] = vs.roundCash;
     let roundWinner = -1;
     if (a > b) roundWinner = 0; else if (b > a) roundWinner = 1;
@@ -6767,31 +6823,48 @@
     const winLine = L(`勝場　紅 ${vs.wins[0]}　：　藍 ${vs.wins[1]}`, `勝数　赤 ${vs.wins[0]}　：　青 ${vs.wins[1]}`, `Wins  Red ${vs.wins[0]} : Blue ${vs.wins[1]}`);
     if (decided) {
       vs.phase = 'over';
-      let champ = vs.wins[0] > vs.wins[1] ? 0 : vs.wins[1] > vs.wins[0] ? 1 : (vs.cash[0] > vs.cash[1] ? 0 : vs.cash[1] > vs.cash[0] ? 1 : -1);
-      vsModalSeal.textContent = champ >= 0 ? L('優勝', '優勝', 'WIN') : L('和局', '引分', 'DRAW');
-      vsModalSeal.style.color = vsModalSeal.style.borderColor = champ >= 0 ? VS_SIDES[champ].col : '';
-      vsModalTitle.textContent = champ >= 0 ? L(`${vsSideName(champ)}獲勝！`, `${vsSideName(champ)}の勝ち！`, `${vsSideName(champ)} wins!`) : L('平分秋色！', '引き分け！', "It's a draw!");
-      vsModalDesc.innerHTML = `${rcLine}<br>${winLine}<br>${totLine}`;
-      vsModalNextBtn.textContent = L('再戰一局', 'もう一戦', 'Rematch');
-      vsModalNextBtn.onclick = () => startVersus(run.stage.id);
+      const champ = vs.wins[0] > vs.wins[1] ? 0 : vs.wins[1] > vs.wins[0] ? 1 : (vs.cash[0] > vs.cash[1] ? 0 : vs.cash[1] > vs.cash[0] ? 1 : -1);
+      vs.modal = {
+        win: champ,
+        seal: champ >= 0 ? L('優勝', '優勝', 'WIN') : L('和局', '引分', 'DRAW'),
+        title: champ >= 0 ? L(`${vsSideName(champ)}獲勝！`, `${vsSideName(champ)}の勝ち！`, `${vsSideName(champ)} wins!`) : L('平分秋色！', '引き分け！', "It's a draw!"),
+        lines: [rcLine, winLine, totLine],
+        btn: L('再戰一局', 'もう一戦', 'Rematch'),
+        act: 'rematch'
+      };
     } else {
-      vsModalSeal.textContent = roundWinner >= 0 ? L('取勝', '取得', 'ROUND') : L('平手', '引分', 'TIE');
-      vsModalSeal.style.color = vsModalSeal.style.borderColor = roundWinner >= 0 ? VS_SIDES[roundWinner].col : '';
-      vsModalTitle.textContent = roundWinner >= 0
-        ? L(`第 ${vs.round} 回合：${vsSideName(roundWinner)}勝`, `第${vs.round}回戦：${vsSideName(roundWinner)}の勝ち`, `Round ${vs.round}: ${vsSideName(roundWinner)}`)
-        : L(`第 ${vs.round} 回合：平手`, `第${vs.round}回戦：引き分け`, `Round ${vs.round}: Tie`);
-      const firstNext = roundWinner >= 0 ? 1 - roundWinner : (vs.placeOrder[1]);
-      vsModalDesc.innerHTML = `${rcLine}<br>${winLine}<br>${L(`下回合雙方各補 2 個相同零件，由${vsSideName(firstNext)}先佈陣。`, `次回は双方に同じパーツ2個、${vsSideName(firstNext)}から配置。`, `Both get the same 2 parts; ${vsSideName(firstNext)} places first.`)}`;
-      vsModalNextBtn.textContent = L('下一回合', '次の回戦', 'Next Round');
-      vsModalNextBtn.onclick = () => versusNextRound(firstNext);
+      const firstNext = roundWinner >= 0 ? 1 - roundWinner : vs.placeOrder[1];
+      vs.nextFirst = firstNext;
+      vs.modal = {
+        win: roundWinner,
+        seal: roundWinner >= 0 ? L('取勝', '取得', 'ROUND') : L('平手', '引分', 'TIE'),
+        title: roundWinner >= 0
+          ? L(`第 ${vs.round} 回合：${vsSideName(roundWinner)}勝`, `第${vs.round}回戦：${vsSideName(roundWinner)}の勝ち`, `Round ${vs.round}: ${vsSideName(roundWinner)}`)
+          : L(`第 ${vs.round} 回合：平手`, `第${vs.round}回戦：引き分け`, `Round ${vs.round}: Tie`),
+        lines: [rcLine, winLine, L(`下回合雙方各補 2 個相同零件，由${vsSideName(firstNext)}先佈陣。`, `次回は双方に同じパーツ2個、${vsSideName(firstNext)}から配置。`, `Both get the same 2 parts; ${vsSideName(firstNext)} places first.`)],
+        btn: L('下一回合', '次の回戦', 'Next Round'),
+        act: 'next'
+      };
     }
     updatePlayHUD();
-    vsModal.classList.remove('hidden');
+    renderVsModal(vs.modal);
     sfxRegionUnlock();
+  }
+
+  function renderVsModal(md) {
+    if (!md) { vsModal.classList.add('hidden'); return; }
+    vsModalSeal.textContent = md.seal;
+    vsModalSeal.style.color = vsModalSeal.style.borderColor = md.win >= 0 ? VS_SIDES[md.win].col : '';
+    vsModalTitle.textContent = md.title;
+    vsModalDesc.innerHTML = md.lines.map(x => String(x).replace(/[<>&]/g, '')).join('<br>');
+    vsModalNextBtn.textContent = md.btn;
+    vsModalNextBtn.dataset.act = md.act;
+    vsModal.classList.remove('hidden');
   }
 
   function versusNextRound(firstPlacer) {
     const vs = run.vs;
+    vs.modal = null;
     vsModal.classList.add('hidden');
     const bonus = [];
     for (let k = 0; k < 2; k++) bonus.push(VS_ROUND_PARTS[Math.floor(Math.random() * VS_ROUND_PARTS.length)]);
@@ -6826,31 +6899,40 @@
       panel.classList.toggle('placing', vs.phase === 'place' && vs.placer === o);
       const btn = vsPlungerBtns[o];
       if (btn) {
-        btn.disabled = vs.phase !== 'play' || vs.drops[o] <= 0;
+        btn.disabled = vs.phase !== 'play' || vs.drops[o] <= 0 || (net && net.side !== o);
         const fill = btn.querySelector('.vs-plunger-fill');
         if (fill) fill.style.width = vs.charge[o].on ? `${Math.round(vs.charge[o].pull * 100)}%` : '0%';
       }
     });
     stageShortTitle.textContent = `${L('對戰', '対戦', 'VS')} · ${stageTitle(run.stage)}`;
     waveVal.textContent = L(`第 ${Math.min(vs.round + 1, VS_ROUNDS)}/${VS_ROUNDS} 回合`, `第${Math.min(vs.round + 1, VS_ROUNDS)}/${VS_ROUNDS}回戦`, `Round ${Math.min(vs.round + 1, VS_ROUNDS)}/${VS_ROUNDS}`);
-    if (vs.phase === 'place') {
+    if (vs.phase === 'place' && net && vs.placer !== net.side) {
+      vsPhaseText.textContent = L(`等待${vsSideName(vs.placer)}佈陣…`, `${vsSideName(vs.placer)}の配置待ち…`, `Waiting for ${vsSideName(vs.placer)}…`);
+      vsReadyBtn.classList.add('hidden');
+    } else if (vs.phase === 'place') {
       vsPhaseText.textContent = L(`${vsSideName(vs.placer)}佈陣中：選零件點釘孔（撞到對手零件要付過路費）`, `${vsSideName(vs.placer)}配置中：パーツを選び釘穴へ`, `${vsSideName(vs.placer)} placing: pick a part, tap a socket`);
       vsReadyBtn.classList.remove('hidden');
       vsReadyBtn.textContent = L(`${vsSideName(vs.placer)}佈陣完成`, `${vsSideName(vs.placer)}配置完了`, `${vsSideName(vs.placer)} Ready`);
       vsReadyBtn.style.background = VS_SIDES[vs.placer].col;
     } else {
       vsPhaseText.textContent = vs.phase === 'play'
-        ? L('按住各自拉桿蓄力，放開發射！（鍵盤：紅 F／藍 J）', '各自のレバーを長押しで発射！（赤F／青J）', 'Hold your plunger, release to fire! (Red F / Blue J)')
+        ? (net
+          ? L(`你是${vsSideName(net.side)}：按住拉桿或空白鍵蓄力，放開發射！`, `あなたは${vsSideName(net.side)}：長押しで発射！`, `You are ${vsSideName(net.side)}: hold to charge, release to fire!`)
+          : L('按住各自拉桿蓄力，放開發射！（鍵盤：紅 F／藍 J）', '各自のレバーを長押しで発射！（赤F／青J）', 'Hold your plunger, release to fire! (Red F / Blue J)'))
         : L('結算中…', '精算中…', 'Scoring…');
       vsReadyBtn.classList.add('hidden');
     }
   }
 
-  vsReadyBtn.addEventListener('click', () => { if (run && run.vs) vsAction(run.vs.placer, 'ready'); });
+  vsReadyBtn.addEventListener('click', () => { if (run && run.vs) vsInput(run.vs.placer, 'ready'); });
+  vsModalNextBtn.addEventListener('click', () => {
+    if (!run || !run.vs) return;
+    vsInput(vsMySide(run.vs.placer), vsModalNextBtn.dataset.act || 'next');
+  });
   vsPlungerBtns.forEach((btn, o) => {
     if (!btn) return;
-    btn.addEventListener('pointerdown', e => { e.preventDefault(); vsAction(o, 'chargeStart'); });
-    const end = () => { if (run && run.vs) vsAction(o, 'chargeEnd'); };
+    btn.addEventListener('pointerdown', e => { e.preventDefault(); vsInput(o, 'chargeStart'); });
+    const end = () => { if (run && run.vs && run.vs.charge[o].on) vsInput(o, 'chargeEnd'); };
     btn.addEventListener('pointerup', end);
     btn.addEventListener('pointerleave', end);
     btn.addEventListener('pointercancel', end);
@@ -6860,6 +6942,337 @@
     backToHubBtn.click();
   });
   // ===================== 對戰區塊結束 =====================
+
+  // ===================== 線上即時對戰（NET） =====================
+  // 架構：開房者＝房主＝紅方，負責跑物理與規則；加入者＝藍方，只把 vsInput 動作送給房主。
+  // 房主每秒約 15 次廣播盤面快照，加入者用速度外插補順畫面。
+  // 連線：Supabase Realtime 廣播頻道（直接走 WebSocket，不載入套件）；
+  // 開發測試可在網址加 ?netdev=1，改用同一瀏覽器的分頁互連（BroadcastChannel）。
+  const NET_CFG = window.SHOWA_NET || {};
+  const NET_SNAP_MS = 66;
+  const NET_TIMEOUT_MS = 10000;
+  const netDev = /[?&]netdev=1/.test(location.search);
+  let net = null;
+  let netNid = 0;
+  const netModal = document.getElementById('netModal');
+  const netTitle = document.getElementById('netTitle');
+  const netDesc = document.getElementById('netDesc');
+  const netJoinRow = document.getElementById('netJoinRow');
+  const netCodeInput = document.getElementById('netCodeInput');
+  const netJoinBtn = document.getElementById('netJoinBtn');
+  const netHostBtn = document.getElementById('netHostBtn');
+  const netCloseBtn = document.getElementById('netCloseBtn');
+
+  function netHasServer() { return !!(NET_CFG.supabaseUrl && NET_CFG.anonKey); }
+  function netAvailable() { return netHasServer() || netDev; }
+
+  function makeTransport(code, onMsg, onStatus) {
+    if (!netHasServer()) {
+      const bc = new BroadcastChannel(`showa-vs-${code}`);
+      const id = Math.random().toString(36).slice(2);
+      bc.onmessage = e => { if (e.data && e.data.from !== id) onMsg(e.data.m); };
+      setTimeout(() => onStatus('open'), 0);
+      return { send: m => bc.postMessage({ from: id, m }), close: () => bc.close() };
+    }
+    // Supabase Realtime（Phoenix v1 JSON 協定）
+    const wsUrl = `${NET_CFG.supabaseUrl.replace(/^http/, 'ws').replace(/\/$/, '')}/realtime/v1/websocket?apikey=${encodeURIComponent(NET_CFG.anonKey)}&vsn=1.0.0`;
+    const topic = `realtime:showa-vs-${code}`;
+    let ref = 1;
+    let joined = false;
+    let closed = false;
+    let hb = null;
+    const queue = [];
+    const ws = new WebSocket(wsUrl);
+    const raw = (t, event, payload) => {
+      if (ws.readyState !== 1) return;
+      const msg = { topic: t, event, payload, ref: String(++ref) };
+      if (t === topic) msg.join_ref = '1';
+      ws.send(JSON.stringify(msg));
+    };
+    const send = m => {
+      if (!joined) { if (queue.length < 20) queue.push(m); return; }
+      raw(topic, 'broadcast', { type: 'broadcast', event: 'm', payload: m });
+    };
+    ws.onopen = () => {
+      ws.send(JSON.stringify({
+        topic, event: 'phx_join', ref: '1', join_ref: '1',
+        payload: { config: { broadcast: { self: false, ack: false }, presence: { key: '' }, private: false }, access_token: NET_CFG.anonKey }
+      }));
+      hb = setInterval(() => raw('phoenix', 'heartbeat', {}), 25000);
+    };
+    ws.onmessage = e => {
+      let msg;
+      try { msg = JSON.parse(e.data); } catch (_) { return; }
+      if (!msg || msg.topic !== topic) return;
+      if (msg.event === 'phx_reply' && msg.ref === '1') {
+        if (msg.payload && msg.payload.status === 'ok') {
+          joined = true;
+          onStatus('open');
+          queue.splice(0).forEach(send);
+        } else onStatus('error');
+      } else if (msg.event === 'broadcast' && msg.payload) {
+        onMsg(msg.payload.payload);
+      } else if (msg.event === 'phx_error' || msg.event === 'phx_close') {
+        onStatus('error');
+      }
+    };
+    ws.onerror = () => onStatus('error');
+    ws.onclose = () => { clearInterval(hb); if (!closed) onStatus('closed'); };
+    return { send, close: () => { closed = true; clearInterval(hb); try { ws.close(); } catch (_) {} } };
+  }
+
+  function netSend(m) { if (net && net.tr) net.tr.send(m); }
+
+  function netShow(state, extra = {}) {
+    netModal.classList.remove('hidden');
+    netJoinRow.classList.toggle('hidden', state !== 'menu');
+    netHostBtn.classList.toggle('hidden', state !== 'menu');
+    netCloseBtn.textContent = state === 'menu' ? L('關閉', '閉じる', 'Close') : L('取消', 'キャンセル', 'Cancel');
+    if (state === 'menu') {
+      netTitle.textContent = L('線上雙人對戰', 'オンライン対戦', 'Online Versus');
+      netDesc.textContent = netHasServer()
+        ? L('開房的人是紅方（由你的手機負責計算），把 4 位數房號告訴朋友；朋友輸入房號加入當藍方。', '部屋を作った人が赤組。4桁の部屋番号を友達に伝えてください。', 'Host plays Red. Share the 4-digit room code; your friend joins as Blue.')
+        : L('（開發測試模式：同一個瀏覽器開兩個分頁互連）', '（開発テスト：同じブラウザの2タブで接続）', '(Dev mode: connects two tabs in this browser)');
+    } else if (state === 'waiting') {
+      netTitle.textContent = L(`房號 ${extra.code}`, `部屋番号 ${extra.code}`, `Room ${extra.code}`);
+      netDesc.textContent = L('等待對手輸入房號加入…（雙方都要保持遊戲在畫面最前面）', '相手の参加を待っています…', 'Waiting for your friend to join…');
+    } else if (state === 'joining') {
+      netTitle.textContent = L(`加入房號 ${extra.code}`, `部屋 ${extra.code} に参加`, `Joining ${extra.code}`);
+      netDesc.textContent = L('連線中…', '接続中…', 'Connecting…');
+    } else if (state === 'msg') {
+      netTitle.textContent = extra.title;
+      netDesc.textContent = extra.desc;
+    }
+  }
+
+  function netLeave(notify = true) {
+    if (!net) return;
+    if (notify) netSend({ t: 'bye' });
+    clearInterval(net.pinger);
+    try { net.tr.close(); } catch (_) {}
+    net = null;
+    gameView.classList.remove('net-mode');
+  }
+
+  function netStatus(st) {
+    if (!net) return;
+    if (st === 'error' || st === 'closed') {
+      const inGame = run && run.vs;
+      netLeave(false);
+      if (inGame) backToHubBtn.click();
+      netShow('msg', { title: L('連線失敗', '接続失敗', 'Connection failed'), desc: L('無法連上對戰伺服器，請確認網路後再試一次。', 'サーバーに接続できません。', 'Could not reach the server. Check your connection.') });
+    }
+  }
+
+  function netStartCommon(role, code) {
+    netLeave(false);
+    net = { role, side: role === 'host' ? 0 : 1, code, id: Math.random().toString(36).slice(2), peer: null, lastRx: performance.now(), snapAt: 0, seq: 0, lastSeq: -1 };
+    net.tr = makeTransport(code, netOnMessage, netStatus);
+    net.pinger = setInterval(() => {
+      if (!net) return;
+      if (net.role === 'guest' && !net.peer) netSend({ t: 'hello', id: net.id });
+      else netSend({ t: 'ping', id: net.id });
+      if (net.peer && performance.now() - net.lastRx > NET_TIMEOUT_MS) netPeerLost();
+    }, 1000);
+  }
+
+  function netHost() {
+    const code = String(1000 + Math.floor(Math.random() * 9000));
+    netStartCommon('host', code);
+    netShow('waiting', { code });
+  }
+
+  function netJoin(code) {
+    if (!/^\d{4}$/.test(code)) {
+      netCodeInput.focus();
+      return;
+    }
+    netStartCommon('guest', code);
+    netShow('joining', { code });
+    netSend({ t: 'hello', id: net.id });
+  }
+
+  function netPeerLost() {
+    const wasGame = run && run.vs;
+    netLeave(false);
+    if (wasGame) backToHubBtn.click();
+    netShow('msg', { title: L('對手已離線', '相手が切断しました', 'Opponent left'), desc: L('連線中斷，對戰結束。', '接続が切れました。', 'The connection was lost.') });
+  }
+
+  function netSendWelcome() {
+    if (!net || net.role !== 'host' || !net.peer || !run) return;
+    netSend({ t: 'welcome', to: net.peer, stageId: run.stage.id });
+  }
+
+  function netOnMessage(m) {
+    if (!net || !m || typeof m !== 'object') return;
+    if (net.role === 'host') {
+      if (m.t === 'hello') {
+        if (net.peer && net.peer !== m.id) { netSend({ t: 'full', to: m.id }); return; }
+        net.lastRx = performance.now();
+        if (!net.peer) {
+          net.peer = m.id;
+          netModal.classList.add('hidden');
+          startVersus();
+          gameView.classList.add('net-mode');
+        }
+        netSendWelcome();
+        return;
+      }
+      if (m.id && net.peer && m.id !== net.peer) return;
+      net.lastRx = performance.now();
+      if (m.t === 'act' && run && run.vs) {
+        const allowed = ['chargeStart', 'chargeEnd', 'place', 'ready', 'next', 'rematch'];
+        if (allowed.includes(m.type)) vsAction(1, m.type, m.data || {});
+      } else if (m.t === 'bye') {
+        netPeerLost();
+      }
+      return;
+    }
+    // 加入者
+    if (m.to && m.to !== net.id) return;
+    if (m.t === 'full') {
+      netLeave(false);
+      netShow('msg', { title: L('房間已滿', '満室です', 'Room is full'), desc: L('這個房號已經有兩個人在對戰了。', 'この部屋は対戦中です。', 'Two players are already in this room.') });
+      return;
+    }
+    net.lastRx = performance.now();
+    if (m.t === 'welcome') {
+      net.peer = 'host';
+      netModal.classList.add('hidden');
+      startStage(m.stageId, 'versus');
+      gameView.classList.add('net-mode');
+      net.lastSeq = -1;
+      run.inventory = Object.fromEntries(Object.keys(PARTS).map(k => [k, 0]));
+      renderPartDrawer();
+    } else if (m.t === 'snap' && run && run.vs && net.peer) {
+      if (m.seq <= net.lastSeq) return;
+      net.lastSeq = m.seq;
+      netApplySnap(m);
+    } else if (m.t === 'bye') {
+      netPeerLost();
+    }
+  }
+
+  // ---- 房主：打包快照 ----
+  function netTick() {
+    if (!net || net.role !== 'host' || !net.peer || !run || !run.vs) return;
+    const now = performance.now();
+    if (now - net.snapAt < NET_SNAP_MS) return;
+    net.snapAt = now;
+    const vs = run.vs;
+    run.balls.forEach(b => { if (!b.nid) b.nid = ++netNid; });
+    const pops = [];
+    run.popups.forEach(pp => { if (!pp.sent) { pp.sent = true; pops.push([Math.round(pp.x), Math.round(pp.y + 24), pp.text, pp.color]); } });
+    netSend({
+      t: 'snap',
+      seq: ++net.seq,
+      st: run.stage.id,
+      vs: {
+        phase: vs.phase, round: vs.round, placer: vs.placer, placeOrder: vs.placeOrder, inv: vs.inv,
+        drops: vs.drops, cash: vs.cash, roundCash: vs.roundCash, wins: vs.wins, nextFirst: vs.nextFirst,
+        charge: vs.charge.map(c => [c.on ? 1 : 0, Math.round(c.pull * 100)]),
+        modal: vs.modal || null
+      },
+      b: run.balls.map(b => [b.nid, Math.round(b.x), Math.round(b.y), Math.round(b.vx), Math.round(b.vy), b.r, b.owner || 0, b.hasRecycle ? 1 : 0, b.combos || 0, b.inPlay ? 1 : 0]),
+      p: run.pegs.map(p => [p.type, p.level || 1, p.owner == null ? -1 : p.owner, p.charge || 0, p.hits || 0, p.lucky ? 1 : 0]),
+      mv: run.movers.map(mv => Math.round(mv.x)),
+      tu: run.tulipOpen,
+      pop: pops
+    });
+  }
+
+  // ---- 加入者：套用快照 ----
+  function netApplySnap(m) {
+    const vs = run.vs;
+    if (m.st !== run.stage.id) return;
+    const prevPhase = vs.phase;
+    const prevPlacer = vs.placer;
+    const invKey = JSON.stringify(m.vs.inv[1]);
+    Object.assign(vs, {
+      phase: m.vs.phase, round: m.vs.round, placer: m.vs.placer, placeOrder: m.vs.placeOrder,
+      drops: m.vs.drops, cash: m.vs.cash, roundCash: m.vs.roundCash, wins: m.vs.wins, nextFirst: m.vs.nextFirst,
+      modal: m.vs.modal
+    });
+    vs.inv = m.vs.inv;
+    m.vs.charge.forEach((c, o) => {
+      if (o === net.side && vs.charge[o].on) return; // 自己正在蓄力：以本機手感為準
+      vs.charge[o] = { on: !!c[0], pull: c[1] / 100, dir: 1 };
+    });
+    run.dropsLeft = vs.drops[0] + vs.drops[1];
+    run.cash = vs.cash[0] + vs.cash[1];
+    run.wave = Math.min(vs.round, VS_ROUNDS - 1);
+    run.tulipOpen = m.tu;
+    m.mv.forEach((x, i) => { if (run.movers[i]) run.movers[i].x = x; });
+    m.p.forEach((pp, i) => {
+      const p = run.pegs[i];
+      if (!p) return;
+      if (p.type !== pp[0] || (p.level || 1) !== pp[1]) p.spinVel = 12;
+      p.type = pp[0]; p.level = pp[1]; p.owner = pp[2] < 0 ? undefined : pp[2];
+      if (pp[4] > (p.hits || 0)) p.flash = 10;
+      p.charge = pp[3]; p.hits = pp[4]; p.lucky = !!pp[5];
+    });
+    const old = new Map(run.balls.map(b => [b.nid, b]));
+    run.balls = m.b.map(a => {
+      const prev = old.get(a[0]);
+      return {
+        nid: a[0], x: a[1], y: a[2], vx: a[3], vy: a[4], r: a[5], owner: a[6], hasRecycle: !!a[7], combos: a[8], inPlay: !!a[9],
+        trail: prev ? prev.trail : []
+      };
+    });
+    m.pop.forEach(pp => addPopup(pp[0], pp[1], pp[2], pp[3]));
+    const myTurnToPlace = vs.phase === 'place' && vs.placer === net.side;
+    if (myTurnToPlace && (prevPlacer !== vs.placer || prevPhase !== vs.phase || net.invKey !== invKey)) {
+      run.inventory = vs.inv[net.side];
+      if (!(run.inventory[run.selectedPeg] > 0)) {
+        const k = Object.keys(run.inventory).find(x => run.inventory[x] > 0);
+        if (k) run.selectedPeg = k;
+      }
+      renderPartDrawer();
+    } else if (!myTurnToPlace && (prevPlacer !== vs.placer || prevPhase !== vs.phase)) {
+      run.inventory = Object.fromEntries(Object.keys(PARTS).map(k => [k, 0]));
+      renderPartDrawer();
+    }
+    net.invKey = invKey;
+    if (prevPhase !== vs.phase) {
+      if (vs.phase === 'play') sfxShowaJackpot(1);
+      updatePlayHUD();
+    }
+    if (vs.modal) {
+      if (vsModal.classList.contains('hidden') || vsModalTitle.textContent !== vs.modal.title) renderVsModal(vs.modal);
+    } else if (!vsModal.classList.contains('hidden')) {
+      vsModal.classList.add('hidden');
+    }
+  }
+
+  // ---- 加入者：兩次快照之間自行外插 ----
+  function netGuestStep(dt) {
+    run.bulbTimer += dt * (run.tulipOpen > 0 ? 10 : 3);
+    stepVersusCharge(dt);
+    run.balls.forEach(b => {
+      if (b.inPlay) { b.vy += 680 * dt; b.x += b.vx * dt; b.y += b.vy * dt; }
+      b.trail.push({ x: b.x, y: b.y });
+      if (b.trail.length > 8) b.trail.shift();
+    });
+    run.pegs.forEach(p => {
+      if (p.flash > 0) p.flash -= 1;
+      if (p.spinVel > 0) { p.spin += p.spinVel * dt; p.spinVel = Math.max(0, p.spinVel - 7 * dt); }
+    });
+    run.rings = run.rings.filter(rg => { rg.r += (rg.maxR - rg.r) * 0.25; rg.life -= 0.09; return rg.life > 0; });
+    run.particles = run.particles.filter(pt => { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt; return pt.life > 0; });
+    run.popups = run.popups.filter(pp => { pp.x += pp.vx * dt; pp.y -= 1.05; pp.life -= 1; return pp.life > 0; });
+  }
+
+  netHostBtn.addEventListener('click', () => netHost());
+  netJoinBtn.addEventListener('click', () => netJoin(String(netCodeInput.value || '').trim()));
+  netCodeInput.addEventListener('keydown', e => { if (e.key === 'Enter') netJoin(String(netCodeInput.value || '').trim()); });
+  netCloseBtn.addEventListener('click', () => {
+    netModal.classList.add('hidden');
+    if (net && !net.peer) netLeave(false);
+  });
+  window.addEventListener('pagehide', () => netLeave(true));
+  // ===================== 線上對戰區塊結束 =====================
+
 
   function checkWaveAdvance() {
     if (!run || run.gameOver || run.dropsLeft > 0 || run.balls.length > 0) return;
@@ -7222,6 +7635,7 @@
 
   function stepPhysics(dt) {
     if (!run || run.gameOver) return;
+    if (net && net.role === 'guest' && run.vs) { netGuestStep(dt); return; }
 
     if (run.charging) {
       if (run.plungerPull < 0.22) { run.plungerPull = 0.22; run.plungerDir = 1; }
@@ -7327,6 +7741,8 @@
             b.vx = ex.vx + (b.twinSpread || 0);
             b.vy = ex.vy;
           }
+          // 對戰紅方：沿左側軌道上升、從左上角射出（以畫布中線鏡像）
+          if (run.vs && (b.owner || 0) === 0) { b.x = W - b.x; b.vx = -b.vx; }
           continue;
         }
         const mutGravScale = (run.mutator && run.mutator.id === 'lucky_wind') ? 0.92 : 1;
@@ -8323,7 +8739,8 @@
     ctx.lineWidth = 2.5;
     ctx.fillRect(542, knobY - 12, 30, 14);
     ctx.strokeRect(542, knobY - 12, 30, 14);
-    if (run.dropsLeft > 0) drawMarbleShowa(ctx, m, 557, knobY - 14 - m.r, m.r);
+    if (run.vs) { if (run.vs.drops[1] > 0) drawMarbleShowa(ctx, versusMarbleSkin(m, 1), 557, knobY - 14 - m.r, m.r); }
+    else if (run.dropsLeft > 0) drawMarbleShowa(ctx, m, 557, knobY - 14 - m.r, m.r);
 
     // Side triangular rubber bumpers
     ctx.fillStyle = th.rail;
@@ -8824,7 +9241,7 @@
         stepPhysics(dt);
       }
       renderPlay();
-      if (run && run.vs) updateVersusUI(false);
+      if (run && run.vs) { updateVersusUI(false); if (net) netTick(); }
     }
     requestAnimationFrame(loop);
   }
@@ -8843,7 +9260,7 @@
     const pos = toPos(e);
     if (run.vs) {
       const vp = run.pegs.find(p => p.type !== 'pin' && Math.hypot(pos.x - p.x, pos.y - p.y) <= p.r + 12);
-      if (vp) vsAction(run.vs.placer, 'place', { pegId: vp.id, part: run.selectedPeg });
+      if (vp) vsInput(run.vs.placer, 'place', { pegId: vp.id, part: run.selectedPeg });
       return;
     }
 
@@ -8953,8 +9370,9 @@
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     if (!nameModal.classList.contains('hidden')) return;
     if (run && run.vs && !gameView.classList.contains('hidden')) {
-      const o = VS_KEYS.indexOf(e.code);
-      if (o >= 0) { e.preventDefault(); if (!e.repeat) vsAction(o, 'chargeStart'); }
+      let o = VS_KEYS.indexOf(e.code);
+      if (net && (o >= 0 || e.code === 'Space')) o = net.side;
+      if (o >= 0) { e.preventDefault(); if (!e.repeat) vsInput(o, 'chargeStart'); }
       if (e.code === 'Space') e.preventDefault();
       return;
     }
@@ -8966,8 +9384,9 @@
   window.addEventListener('keyup', e => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     if (run && run.vs) {
-      const o = VS_KEYS.indexOf(e.code);
-      if (o >= 0) { e.preventDefault(); vsAction(o, 'chargeEnd'); }
+      let o = VS_KEYS.indexOf(e.code);
+      if (net && (o >= 0 || e.code === 'Space')) o = net.side;
+      if (o >= 0 && run.vs.charge[o].on) { e.preventDefault(); vsInput(o, 'chargeEnd'); }
       return;
     }
     if (e.code === 'Space' && run && run.charging) {
@@ -9455,6 +9874,7 @@
     gameView.classList.remove('vs-mode');
     vsBar.classList.add('hidden');
     vsModal.classList.add('hidden');
+    if (net) netLeave(true);
     renderHub();
   });
   function runWithMidgameAd(fn) {
