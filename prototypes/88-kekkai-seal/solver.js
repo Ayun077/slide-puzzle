@@ -419,20 +419,43 @@
     return YOKAI_RULES[level.yokai.id] || null;
   }
 
+  /**
+   * 雙妖同陣：level.yokai2 是同一個結界要一起封住的第二隻妖怪。
+   * 每隻妖怪各看一個「視角」：除了 yokai 換成那一隻，其餘欄位與關卡共用，
+   * 妖術函式原本只讀 level.yokai，因此不用改寫就能各自套用。
+   */
+  function yokaiViews(level) {
+    if (!level || !level.yokai) return [];
+    const views = [level];
+    if (level.yokai2) views.push(Object.assign({}, level, { yokai: level.yokai2, yokai2: null }));
+    return views;
+  }
+
+  /** 這一關所有生效的妖術：[{ rule, view }] */
+  function getRuleList(level) {
+    if (!level || level.noRule) return [];
+    const out = [];
+    for (const view of yokaiViews(level)) {
+      const rule = YOKAI_RULES[view.yokai.id];
+      if (rule) out.push({ rule, view });
+    }
+    return out;
+  }
+
   /** 完整盤面（0/1）是否滿足妖術；回傳違規的格子（空陣列＝滿足） */
   function ruleViolations(level, grid) {
-    const rule = getRule(level);
-    if (!rule) return [];
     const get = (r, c) => (r >= 0 && r < level.rows && c >= 0 && c < level.cols ? grid[r][c] : 0);
-    return rule.bad(level, get);
+    const out = [];
+    for (const { rule, view } of getRuleList(level)) out.push(...rule.bad(view, get));
+    return out;
   }
 
   function satisfiesLevel(level, grid) {
     const { rows, cols } = level;
     if (!isSingleSimpleLoop(grid, rows, cols)) return false;
     const { H, V } = extractBoundary(grid, rows, cols);
-    if (level.yokai) {
-      const { r: yr, c: yc, w, h } = level.yokai;
+    for (const view of yokaiViews(level)) {
+      const { r: yr, c: yc, w, h } = view.yokai;
       for (let dr = 0; dr < h; dr++) {
         for (let dc = 0; dc < w; dc++) if (grid[yr + dr][yc + dc] !== 1) return false;
       }
@@ -464,8 +487,8 @@
     const idx = (r, c) => r * cols + c;
 
     const presetFail = () => [];
-    if (level.yokai) {
-      const { r: yr, c: yc, w, h } = level.yokai;
+    for (const view of yokaiViews(level)) {
+      const { r: yr, c: yc, w, h } = view.yokai;
       for (let dr = 0; dr < h; dr++) for (let dc = 0; dc < w; dc++) g[idx(yr + dr, yc + dc)] = 1;
     }
     for (const [r, c] of level.spirits || []) {
@@ -476,21 +499,28 @@
       if (g[idx(r, c)] === 1) return presetFail();
       g[idx(r, c)] = 0;
     }
-    const rule = getRule(level);
-    if (rule && rule.presetInside) {
-      for (const [r, c] of rule.presetInside(level)) {
-        if (g[idx(r, c)] === 0) return presetFail();
-        g[idx(r, c)] = 1;
+    const ruleList = getRuleList(level);
+    for (const { rule, view } of ruleList) {
+      if (rule.presetInside) {
+        for (const [r, c] of rule.presetInside(view)) {
+          if (g[idx(r, c)] === 0) return presetFail();
+          g[idx(r, c)] = 1;
+        }
+      }
+      if (rule.presetOutside) {
+        for (const [r, c] of rule.presetOutside(view)) {
+          if (g[idx(r, c)] === 1) return presetFail();
+          g[idx(r, c)] = 0;
+        }
       }
     }
-    if (rule && rule.presetOutside) {
-      for (const [r, c] of rule.presetOutside(level)) {
-        if (g[idx(r, c)] === 1) return presetFail();
-        g[idx(r, c)] = 0;
-      }
-    }
+    // 每格記錄受哪幾條妖術影響（位元遮罩）
     const ruleWatch = new Uint8Array(n);
-    if (rule) for (const [r, c] of rule.watch(level)) ruleWatch[idx(r, c)] = 1;
+    ruleList.forEach(({ rule, view }, k) => {
+      for (const [r, c] of rule.watch(view)) {
+        if (r >= 0 && r < rows && c >= 0 && c < cols) ruleWatch[idx(r, c)] |= 1 << k;
+      }
+    });
 
     // 每格相關的限制：提示（本格與四鄰的提示）、鳥居／水流邊
     const clueAt = new Array(n).fill(null);
@@ -556,7 +586,11 @@
         if (cl && !clueOk(cl)) return false;
       }
       for (const e of edgesOfCell[i]) if (!edgeOk(e)) return false;
-      if (rule && ruleWatch[i] && !rule.partial(level, get)) return false;
+      if (ruleWatch[i]) {
+        for (let k = 0; k < ruleList.length; k++) {
+          if ((ruleWatch[i] & (1 << k)) && !ruleList[k].rule.partial(ruleList[k].view, get)) return false;
+        }
+      }
       return pinchOk(r, c);
     }
 
@@ -712,7 +746,7 @@
     return !!(res && res.deducible);
   }
 
-  const api = { extractBoundary, countCellEdges, isSingleSimpleLoop, satisfiesLevel, solveLevel, isDeducible, YOKAI_RULES, getRule, ruleViolations, TAMAMO_TAILS };
+  const api = { extractBoundary, countCellEdges, isSingleSimpleLoop, satisfiesLevel, solveLevel, isDeducible, YOKAI_RULES, getRule, getRuleList, yokaiViews, ruleViolations, TAMAMO_TAILS };
   root.KekkaiSolver = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

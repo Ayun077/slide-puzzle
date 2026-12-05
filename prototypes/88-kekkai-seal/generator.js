@@ -40,28 +40,80 @@
     return lo + Math.floor(rng() * (hi - lo + 1));
   }
 
+  /** 用隨機順序的 BFS 找一條從現有圈內區塊連到另一塊的格子路徑，並把路徑圈進來 */
+  function bridgeBlobs(grid, rows, cols, rng) {
+    const key = (r, c) => r * cols + c;
+    let start = null;
+    for (let r = 0; r < rows && !start; r++) for (let c = 0; c < cols; c++) if (grid[r][c]) { start = [r, c]; break; }
+    if (!start) return 0;
+    // 先找出起點所在的那一塊
+    const blob = new Set([key(...start)]);
+    const stack = [start];
+    while (stack.length) {
+      const [r, c] = stack.pop();
+      for (const [a, b] of [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]) {
+        if (a < 0 || a >= rows || b < 0 || b >= cols || !grid[a][b] || blob.has(key(a, b))) continue;
+        blob.add(key(a, b));
+        stack.push([a, b]);
+      }
+    }
+    // 從這一塊往外走，碰到別塊的圈內格就停
+    const prev = new Map();
+    const queue = [];
+    for (const k of blob) { prev.set(k, -1); queue.push(k); }
+    let hit = -1;
+    for (let qi = 0; qi < queue.length && hit < 0; qi++) {
+      const k = queue[qi];
+      const r = Math.floor(k / cols);
+      const c = k % cols;
+      for (const [a, b] of shuffle([[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]], rng)) {
+        if (a < 0 || a >= rows || b < 0 || b >= cols) continue;
+        const nk = key(a, b);
+        if (prev.has(nk)) continue;
+        prev.set(nk, k);
+        if (grid[a][b]) { hit = nk; break; }
+        queue.push(nk);
+      }
+    }
+    if (hit < 0) return 0;
+    let added = 0;
+    for (let k = prev.get(hit); k >= 0 && !blob.has(k); k = prev.get(k)) {
+      grid[Math.floor(k / cols)][k % cols] = 1;
+      added++;
+    }
+    return added;
+  }
+
   /** 從妖怪方塊出發長出圈內區域；每次加一格都要保持單一閉合迴路 */
-  function growRegion(rows, cols, yokai, targetSize, rng) {
+  function growRegion(rows, cols, yokai, targetSize, rng, yokai2) {
     const grid = Array.from({ length: rows }, () => Array(cols).fill(0));
     let size = 0;
-    for (let dr = 0; dr < yokai.h; dr++) {
-      for (let dc = 0; dc < yokai.w; dc++) {
-        grid[yokai.r + dr][yokai.c + dc] = 1;
-        size++;
+    for (const y of yokai2 ? [yokai, yokai2] : [yokai]) {
+      for (let dr = 0; dr < y.h; dr++) {
+        for (let dc = 0; dc < y.w; dc++) {
+          grid[y.r + dr][y.c + dc] = 1;
+          size++;
+        }
       }
     }
     // 妖術：先放入規則要求的格子，之後每長一格都要仍然符合妖術
-    const shell = { rows, cols, yokai };
-    const rule = Solver.getRule(shell);
-    if (rule) {
-      const seeds = (rule.presetInside ? rule.presetInside(shell) : []).concat(rule.genSeed ? rule.genSeed(shell, rng) : []);
+    const shell = { rows, cols, yokai, yokai2: yokai2 || null };
+    const ruleList = Solver.getRuleList(shell);
+    for (const { rule, view } of ruleList) {
+      const seeds = (rule.presetInside ? rule.presetInside(view) : []).concat(rule.genSeed ? rule.genSeed(view, rng) : []);
       for (const [r, c] of seeds) {
         if (!grid[r][c]) { grid[r][c] = 1; size++; }
       }
     }
+    // 雙妖同陣：兩隻妖怪要在同一個結界裡，先用一條路把兩塊接起來
+    for (let k = 0; yokai2 && k < 4 && !Solver.isSingleSimpleLoop(grid, rows, cols); k++) {
+      const add = bridgeBlobs(grid, rows, cols, rng);
+      if (!add) break;
+      size += add;
+    }
     const getG = (r, c) => (r >= 0 && r < rows && c >= 0 && c < cols ? grid[r][c] : 0);
-    const ruleOk = () => !rule || (rule.growOk ? rule.growOk(shell, getG) : Solver.ruleViolations(shell, grid).length === 0);
-    if (rule && (!Solver.isSingleSimpleLoop(grid, rows, cols) || !ruleOk())) return { grid, size: 0 };
+    const ruleOk = () => ruleList.every(({ rule, view }) => (rule.growOk ? rule.growOk(view, getG) : rule.bad(view, getG).length === 0));
+    if ((ruleList.length || yokai2) && (!Solver.isSingleSimpleLoop(grid, rows, cols) || !ruleOk())) return { grid, size: 0 };
     let stuck = 0;
     while (size < targetSize && stuck < 4) {
       const cand = [];
@@ -126,16 +178,33 @@
         w: ys,
         h: ys
       };
+      // 雙妖同陣：第二隻放在不與第一隻相鄰（含斜角）的位置
+      let yokai2 = null;
+      if (opts.yokaiId2) {
+        const ys2 = YOKAI_SIZES[opts.yokaiId2] || 1;
+        const spots = [];
+        for (let r = 0; r <= rows - ys2; r++) {
+          for (let c = 0; c <= cols - ys2; c++) {
+            const apart = r > yokai.r + ys || r + ys2 < yokai.r || c > yokai.c + ys || c + ys2 < yokai.c;
+            if (apart) spots.push([r, c]);
+          }
+        }
+        if (!spots.length) continue;
+        const [r2, c2] = pick(spots, rng);
+        yokai2 = { id: opts.yokaiId2, r: r2, c: c2, w: ys2, h: ys2 };
+      }
       const rule = Solver.getRule({ yokai });
-      const shell = { rows, cols, yokai };
+      const shell = { rows, cols, yokai, yokai2 };
+      const ys2Area = yokai2 ? yokai2.w * yokai2.h : 0;
       const target = rule && rule.targetSize
         ? rule.targetSize(shell)
-        : Math.max(ys * ys + 3, Math.round(rows * cols * (opts.fill || 0.45)));
-      const { grid: sol, size } = growRegion(rows, cols, yokai, target, rng);
+        : Math.max(ys * ys + ys2Area + (yokai2 ? 5 : 3), Math.round(rows * cols * (opts.fill || 0.45)));
+      const { grid: sol, size } = growRegion(rows, cols, yokai, target, rng, yokai2);
       if (size < target * 0.8) continue;
-      if (rule && Solver.ruleViolations(shell, sol).length) continue;
+      if (Solver.ruleViolations(shell, sol).length) continue;
 
-      const inYokai = (r, c) => r >= yokai.r && r < yokai.r + ys && c >= yokai.c && c < yokai.c + ys;
+      const inOne = (y, r, c) => r >= y.r && r < y.r + y.h && c >= y.c && c < y.c + y.w;
+      const inYokai = (r, c) => inOne(yokai, r, c) || (yokai2 ? inOne(yokai2, r, c) : false);
       const { H, V } = Solver.extractBoundary(sol, rows, cols);
 
       // 墨丸：放在圈外，優先貼著圈內的位置（才有阻擋意義）
@@ -187,7 +256,7 @@
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           if (inYokai(r, c) || catKey.has(`${r},${c}`)) continue;
-          if (rule && rule.clueAllowed && !rule.clueAllowed(shell, r, c, sol)) continue;
+          if (Solver.getRuleList(shell).some(({ rule: rl, view }) => rl.clueAllowed && !rl.clueAllowed(view, r, c, sol))) continue;
           clues.push({ r, c, val: Solver.countCellEdges(H, V, r, c) });
         }
       }
@@ -218,6 +287,7 @@
         solution: sol,
         yokai
       };
+      if (yokai2) level.yokai2 = yokai2;
       if (shell.fogCells) level.fogCells = shell.fogCells;
 
       const first = Solver.solveLevel(level, 2, { maxNodes: maxNodes * 4 });
@@ -259,7 +329,28 @@
     return null;
   }
 
-  const api = { generatePuzzle, YOKAI_SIZES };
+  /** 可以雙妖同陣的妖怪（排除需要事前準備或固定面積的大妖：天狗、玉藻前） */
+  const PAIRABLE = ['chochin', 'kasa', 'kappa', 'wanyudo', 'ameonna', 'nureonna', 'kitsunebi', 'kudagitsune', 'nopperabo', 'yukionna', 'raiju', 'hannya'];
+
+  /** 兩條妖術能否共存（管狐不准圈內有 2×2，碰到 2×2 的妖怪本身就違規） */
+  function pairOk(a, b) {
+    const big = (id) => (YOKAI_SIZES[id] || 1) >= 2;
+    if (a === b) return false;
+    if ((a === 'kudagitsune' && big(b)) || (b === 'kudagitsune' && big(a))) return false;
+    return PAIRABLE.includes(a) && PAIRABLE.includes(b);
+  }
+
+  /** 隨機挑一組可共存的雙妖 */
+  function pickPair(rng) {
+    for (let k = 0; k < 50; k++) {
+      const a = pick(PAIRABLE, rng);
+      const b = pick(PAIRABLE, rng);
+      if (pairOk(a, b)) return [a, b];
+    }
+    return ['chochin', 'kasa'];
+  }
+
+  const api = { generatePuzzle, YOKAI_SIZES, PAIRABLE, pairOk, pickPair };
   root.KekkaiGenerator = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

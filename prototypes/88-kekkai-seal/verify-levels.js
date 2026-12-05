@@ -136,5 +136,20 @@ for (const id of ruleIds) {
 }
 console.log(`Yokai rules checked: ${ruleIds.join(', ')}`);
 
+// 7. 雙妖同陣：每組可共存的配對各生成一題，兩隻都在圈內、兩條妖術都滿足、唯一解且不用猜
+let pairCount = 0;
+for (const a of Gen.PAIRABLE) {
+  for (const b of Gen.PAIRABLE) {
+    if (!Gen.pairOk(a, b)) continue;
+    const size = (Gen.YOKAI_SIZES[a] >= 2 || Gen.YOKAI_SIZES[b] >= 2) ? 7 : 6;
+    const lv = Gen.generatePuzzle(Daily.createRng(Daily.hashSeed(`pair-${a}-${b}`)), { rows: size, cols: size, yokaiId: a, yokaiId2: b, cats: 2, torii: 1, water: 1, liars: 0, fill: 0.45, keepRatio: 0.2 });
+    if (!lv || !lv.yokai2) { fail(`Pair ${a}+${b}: FAIL - 生不出雙妖題`); continue; }
+    if (Solver.ruleViolations(lv, lv.solution).length) fail(`Pair ${a}+${b}: FAIL - 正解違反妖術`);
+    checkUnique(lv, `Pair ${a}+${b}`);
+    pairCount++;
+  }
+}
+console.log(`Yokai pairs checked: ${pairCount}`);
+
 if (!allPass) process.exit(1);
 console.log(`\nAll ${levels.length}/${levels.length} levels verified: unique single-loop solutions, all solvable without guessing.`);
