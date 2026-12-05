@@ -608,11 +608,68 @@
       return true;
     }
 
+    const toGridNow = () => Array.from({ length: rows }, (_, r) => Array.from(g.slice(r * cols, r * cols + cols)));
+
     // 預設格先做一次完整檢查
+    const badStart = opts.logicOnly ? { deducible: false, contradiction: true, steps: 0 } : [];
     for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) if (g[idx(r, c)] !== -1 && !localOk(r, c)) return [];
+      for (let c = 0; c < cols; c++) if (g[idx(r, c)] !== -1 && !localOk(r, c)) return badStart;
     }
-    if (!connectivityOk()) return [];
+    if (!connectivityOk()) return badStart;
+
+    // 不猜推理（opts.logicOnly）：模擬玩家「如果這格在外面，那張符就不可能滿足」的推理，
+    // 不做任意深度的試誤。全盤都能推出來，才算不用猜。
+    if (opts.logicOnly) {
+      // 第一層：只看本格附近的規則與連通性，排除其中一個值就填上另一個
+      const basic = () => {
+        let changed = true;
+        while (changed) {
+          changed = false;
+          for (let i = 0; i < n; i++) {
+            if (g[i] !== -1) continue;
+            const r = (i / cols) | 0;
+            const c = i - r * cols;
+            g[i] = 0;
+            const ok0 = localOk(r, c) && connectivityOk();
+            g[i] = 1;
+            const ok1 = localOk(r, c) && connectivityOk();
+            g[i] = -1;
+            if (!ok0 && !ok1) return false;
+            if (ok0 !== ok1) { g[i] = ok1 ? 1 : 0; changed = true; }
+          }
+        }
+        return true;
+      };
+      // 第二層：假設某格的值，用第一層推下去；推出矛盾就確定是另一個值
+      let probes = 0;
+      if (!basic()) return { deducible: false, contradiction: true };
+      let progress = true;
+      while (progress) {
+        progress = false;
+        for (let i = 0; i < n; i++) {
+          if (g[i] !== -1) continue;
+          for (const v of [0, 1]) {
+            const saved = g.slice();
+            g[i] = v;
+            const r = (i / cols) | 0;
+            const c = i - r * cols;
+            const ok = localOk(r, c) && connectivityOk() && basic();
+            g.set(saved);
+            probes++;
+            if (!ok) {
+              g[i] = 1 - v;
+              if (!basic()) return { deducible: false, contradiction: true };
+              progress = true;
+              break;
+            }
+          }
+        }
+      }
+      let unknown = 0;
+      for (let i = 0; i < n; i++) if (g[i] === -1) unknown++;
+      const deducible = unknown === 0 && satisfiesLevel(level, toGridNow());
+      return { deducible, unknown, probes };
+    }
 
     // 搜尋順序：由提示多的地方開始（列優先即可讓區域限制盡早生效）
     const order = [];
@@ -649,7 +706,13 @@
     return solutions;
   }
 
-  const api = { extractBoundary, countCellEdges, isSingleSimpleLoop, satisfiesLevel, solveLevel, YOKAI_RULES, getRule, ruleViolations, TAMAMO_TAILS };
+  /** 不用猜就能一步步推出全盤（推出的結果必然是唯一解） */
+  function isDeducible(level) {
+    const res = solveLevel(level, 1, { logicOnly: true });
+    return !!(res && res.deducible);
+  }
+
+  const api = { extractBoundary, countCellEdges, isSingleSimpleLoop, satisfiesLevel, solveLevel, isDeducible, YOKAI_RULES, getRule, ruleViolations, TAMAMO_TAILS };
   root.KekkaiSolver = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
