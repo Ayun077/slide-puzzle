@@ -21,6 +21,27 @@ static func note_clear(store, mode: String, level_no: int) -> bool:
 	return false
 
 
+## 2026-12-05 試玩檢查：按「下一關」時玩家正開心，先不播，記下來等回營地／選關時再播；
+## 但已經延後一次還沒播（連續按下一關），這次就照播，避免一路連玩都不播。
+## 回傳 true = 現在就播
+static func defer_on_next(store) -> bool:
+	var st: Dictionary = store.data["ads"]
+	if bool(st.get("pending", false)):
+		st["pending"] = false
+		return true
+	st["pending"] = true
+	return false
+
+
+## 離開關卡回營地／選關：有延後的插頁廣告就播（播完清掉）
+static func take_pending(store) -> bool:
+	var st: Dictionary = store.data["ads"]
+	if bool(st.get("pending", false)):
+		st["pending"] = false
+		return true
+	return false
+
+
 ## ---------- 外圍養成的激勵廣告（2026-11-26 開發者）----------
 ## 玩家「主動想點」的看廣告換好處，每種每天一次，不打斷遊戲、不影響排行榜：
 ##   fish       釣魚次數用完時，看廣告多釣 FISH_BONUS 竿（fishing.gd 的 left 會算進去）

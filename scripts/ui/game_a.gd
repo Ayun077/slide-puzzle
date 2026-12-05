@@ -88,6 +88,7 @@ var _boss_card_pending := false
 var _jar := false        # 森林探險遺物「蜂蜜罐」：每消一組回 1 顆愛心
 var _max_hearts := ABoard.MAX_HEARTS
 var _ad_due := false   # 這次過關離開時要播插頁廣告（ad_rules.gd）
+const GENTLE_LEVELS := 3  # 主線前幾關撞到不扣愛心（ABoard.gentle_bumps）
 var _free := {}        # 森林探險遺物給的免費道具（這一關）
 var _vp := Vector2(720, 1280)
 var _top := 0.0
@@ -486,6 +487,8 @@ func start() -> void:
 			_title.text = (tr("困難") if proto == "h" else tr("挑戰")) + "　" + _title.text
 	Ui.fit_label.call_deferred(_title, 20)
 	_boss_hp = -1
+	# 2026-12-05 試玩檢查：新手前 3 關撞到不扣愛心（試著點點看不該被扣愛心）
+	board.gentle_bumps = proto == "a" and level_no <= GENTLE_LEVELS and not is_custom and not is_daily and not is_tower and not is_night and not is_fest and not is_endless and not is_push
 	if proto == "a" and level_no == 1 and not is_custom and not is_daily and not is_tower and not is_night and not is_fest and not is_endless and not "ftue_l1" in SaveData.store.data["seen_intro"] and level.has("solution") and (level["solution"] as Array).size() >= 3:
 		_ftue_step = 0
 		_ftue_order = load("res://scripts/core/ftue_plan.gd").teach_order(level)
@@ -952,7 +955,9 @@ func _on_tap(i: int) -> void:
 			await _anim_shake(i)
 		"bump":
 			Sfx.play("bump")
-			if _slingshot:
+			if bool(res.get("free", false)):  # 新手關：撞回來但不扣愛心，彈弓也不用掉
+				Ui.toast(self, tr("咚！前面被擋住了，換一塊試試。"), 1.3)
+			elif _slingshot:
 				_slingshot = false
 				board.hearts += 1
 				if board.state == ABoard.State.LOST and board.lose_reason == "hearts":
@@ -1783,7 +1788,8 @@ func _check_end() -> void:
 		_celebrate(not pre_win_played)
 		Ui.announce_stickers(self, SaveData.check_stickers())
 	else:
-		var why := tr("步數用完了") if board.lose_reason == "taps" else tr("愛心用完了")
+		# 2026-12-05 試玩檢查：失敗畫面不要只是冷冰冰的「失敗／愛心用完了」
+		var why := tr("步數用完了") if board.lose_reason == "taps" else tr("愛心用完了，方塊們今天不想搬家了。")
 		if board.lose_reason == "bomb":
 			why = tr("炸彈爆炸了！")
 		if board.lose_reason == "boss":
@@ -1816,7 +1822,7 @@ func _check_end() -> void:
 			else:
 				btns.append([(tr("重來（今日剩 %d 次）") % left) if left > 0 else tr("重來（看廣告）"), request_start])
 		btns.append([tr("返回") if (is_custom or is_daily) else tr("選關"), _to_menu])
-		_overlay = Ui.overlay(self, tr("失敗"), why, Ui.DANGER, btns)
+		_overlay = Ui.overlay(self, tr("營火熄了"), why, Ui.DANGER, btns)
 		Sfx.play("lose")
 
 
@@ -1901,6 +1907,10 @@ func _to_leaderboard() -> void:
 
 
 func _next() -> void:
+	# 2026-12-05 試玩檢查：剛過關正開心時不打斷，插頁廣告延到回營地／選關（連續兩次按下一關才照播）
+	if _ad_due:
+		_ad_due = AdRules.defer_on_next(SaveData.store)
+		SaveData.save_data()
 	await _maybe_interstitial()
 	# 2026-12-02 開發者同意：第 5 關同時介紹鎖和第一個頭目太擠 → 下一關是第一次遇到頭目時，先在這裡看頭目戰說明
 	if proto == "a" and not is_custom and not ChapterBoss.of(proto, level_no + 1).is_empty() and not "boss" in SaveData.store.data["seen_intro"]:
@@ -2043,7 +2053,11 @@ func _tower_lose() -> void:
 
 
 ## 插頁廣告：只在過關後離開（下一關、選關）時播，播完才換畫面
-func _maybe_interstitial() -> void:
+## 回營地／選關（leaving = true）時，順便播之前按「下一關」延後的那一次
+func _maybe_interstitial(leaving: bool = false) -> void:
+	if leaving and not _ad_due and AdRules.take_pending(SaveData.store):
+		_ad_due = true
+		SaveData.save_data()
 	if _ad_due:
 		_ad_due = false
 		await AdManager.show_interstitial()
@@ -2101,7 +2115,7 @@ func _track_mode() -> String:
 
 ## 過關畫面「回營地」：回主選單直接打開小木屋（2026-12-01）
 func _to_camp() -> void:
-	await _maybe_interstitial()
+	await _maybe_interstitial(true)
 	Session.open_select = "cabin"
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 
@@ -2110,7 +2124,7 @@ func _to_menu() -> void:
 	if not _tracked_end and not is_custom and board.state == ABoard.State.PLAYING:
 		_tracked_end = true
 		Leaderboard.track("quit", _track_mode(), level_no, Time.get_ticks_msec() - _start_ms)  # 玩到一半離開
-	await _maybe_interstitial()
+	await _maybe_interstitial(board.state == ABoard.State.WON)  # 過關後離開才補播延後的那次
 	if is_endless:
 		Session.endless = {}
 		Session.open_select = "endless"

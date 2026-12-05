@@ -136,6 +136,25 @@ func _test_a_slide_bump() -> void:
 	check(b.can_exit(0), "擋路的方塊離開後就能滑出")
 	b.tap(0)
 	check(b.remaining() == 0, "盤面清空")
+	# 2026-12-05 溫和撞擊：新手關撞到不扣愛心，也不留撤銷紀錄
+	var g := _a(3, 3, 2, [[0, 0, 0, 1], [2, 0, 1, 0]])
+	g.gentle_bumps = true
+	for k in 5:
+		r = g.tap(0)
+	check(r["type"] == "bump" and bool(r.get("free", false)), "溫和撞擊：回傳 free")
+	check(g.hearts == ABoard.MAX_HEARTS and g.state == ABoard.State.PLAYING and g.bumps == 5, "溫和撞擊：連撞 5 次愛心不少、不會輸")
+	check(not g.can_undo(), "溫和撞擊：沒有可撤銷的步")
+	# 插頁廣告：按下一關先延後，連續第二次照播；離開時補播
+	var store := _FakeStore.new()
+	check(not AdRulesT.defer_on_next(store) and AdRulesT.take_pending(store) and not AdRulesT.take_pending(store), "插頁廣告：下一關延後、離開時補播一次")
+	check(not AdRulesT.defer_on_next(store) and AdRulesT.defer_on_next(store) and not AdRulesT.take_pending(store), "插頁廣告：連按兩次下一關，第二次照播")
+
+
+const AdRulesT = preload("res://scripts/core/ad_rules.gd")
+
+
+class _FakeStore:
+	var data := {"ads": {}}
 
 
 func _test_a_buffer_clear() -> void:

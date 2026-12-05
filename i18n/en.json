@@ -1753,5 +1753,9 @@
  "營火料理#短": "Cooking",
  "湖邊船屋#短": "Boathouse",
  "樹屋#短": "Treehouse",
- "山頂#短": "Summit"
+ "山頂#短": "Summit",
+ "咚！前面被擋住了，換一塊試試。": "Bonk! Something's in the way — try another block.",
+ "愛心用完了，方塊們今天不想搬家了。": "Out of hearts — the blocks decided to stay home today.",
+ "營火熄了": "The campfire went out",
+ "方塊只會往箭頭的方向走，前面有東西擋住就出不去。\n在下方湊滿連續 3 個同色，它們就會一起去露營。\n先試試看第 1 關「蘋果」吧！": "Blocks only move the way their arrow points — if something is in the way, they are stuck.\nLine up 3 of the same color below and they go camping together.\nTry Level 1 “Apple” first!"
 }

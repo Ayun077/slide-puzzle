@@ -53,6 +53,9 @@ var buffer: Array[int] = []
 var capacity := BUFFER_SIZE       # 暫存區格數（道具「暫存區 +1 格」可以在本次挑戰加 1）
 var hearts := MAX_HEARTS
 var bumps := 0
+## 溫和撞擊（2026-12-05 試玩檢查）：新手第 1～3 關點到被擋住的方塊只會撞回來、不扣愛心，
+## 讓玩家可以「點點看」學規則，不會幾秒內就失敗
+var gentle_bumps := false
 var moves := 0
 var state: int = State.PLAYING
 var lose_reason := ""
@@ -297,8 +300,11 @@ func tap(i: int) -> Dictionary:
 		who = partner[i]
 		b = blocker_of(who)
 	if b >= 0:
-		hearts -= 1
 		bumps += 1
+		if gentle_bumps:
+			history.pop_back()  # 盤面沒變，不留撤銷紀錄
+			return {"type": "bump", "block": who, "blocker": b, "dir": current_dir(who), "free": true}
+		hearts -= 1
 		if hearts <= 0:
 			state = State.LOST
 			lose_reason = "hearts"
