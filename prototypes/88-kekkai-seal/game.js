@@ -557,7 +557,7 @@
       statusText = '結界發動・淨化完成';
       statusClass = 'victory';
     } else if (!hasEdges) {
-      statusText = '尚未形成結界';
+      statusText = '紅線未拉・妖怪在偷笑';
     } else if (!singleLoop) {
       statusText = '紅線未閉合';
       statusClass = 'warn';
@@ -568,21 +568,24 @@
 
     // 發動失敗時才使用的原因說明
     if (!hasEdges) {
-      failReason = '請先點選格子劃定封印區，形成閉合紅線。';
+      failReason = '線都還沒拉，你要用空氣封印嗎？先點格子圈出封印區。';
     } else if (!singleLoop) {
-      failReason = '紅線必須是「單一完整閉合迴路」，不可分成兩圈或交叉。';
+      failReason = '紅線斷成兩圈或打結了，要一圈到底才算數。';
     } else if (!catsOk) {
-      failReason = '式神黑貓（避）不可被包在紅線內。';
+      failReason = '喂！我也被你圈進去了！黑貓（避）要留在線外。';
     } else if (!spiritsOk) {
-      failReason = '整隻妖怪都必須完整包在結界紅線內部。';
+      failReason = '妖怪還有半個身子露在外面，整隻都要包進來。';
     } else if (ruleBroken) {
       failReason = `妖術「${rule.name}」：${rule.desc}`;
     } else if (toriiBroken) {
-      failReason = '紅線必須通過所有金色「鳥居」標記的邊界。';
+      failReason = '有鳥居被你繞過了，金色鳥居的那條邊紅線一定要走。';
     } else if (waterCrossed) {
-      failReason = '紅線不可經過青色「水流（✕）」禁區。';
+      failReason = '紅線泡到水了，青色水流（✕）那條邊不能走。';
     } else if (!cluesOk) {
-      failReason = '仍有數字（或紫色 ≠ 狐面假數）的紅線條數不符。';
+      const hasLiar = (lvl.clues || []).some((cl) => cl.liar);
+      failReason = hasLiar
+        ? '有數字在抗議：旁邊的紅線條數對不上。紫色是狐面的假話，條數要「不等於」它。'
+        : '有數字在抗議：數字旁邊的紅線條數對不上。';
     }
 
     return {
@@ -1399,7 +1402,7 @@
       updateFailOverlayText();
       failOverlay.classList.add('open');
     } else {
-      showHintToast(`結界失敗（剩餘靈火 ${spiritPower}）：${res.failReason}`);
+      showHintToast(`墨丸：「${res.failReason}」（靈火還剩 ${spiritPower} 盞）`);
     }
   });
 
@@ -2006,7 +2009,7 @@
   homeDailyBtn.addEventListener('click', () => {
     Audio.ensureContext();
     if (!sideModesUnlocked()) {
-      showLockedNotice('每日急件在完成第一章後開放。');
+      showLockedNotice('墨丸：「每日急件？見習生先把第一章的妖怪收乾淨再說。」');
       return;
     }
     showGame(0, true); // 每日模式下 loadLevel 會改用當日生成的關卡
@@ -2015,7 +2018,7 @@
   homeEndlessBtn.addEventListener('click', () => {
     Audio.ensureContext();
     if (!sideModesUnlocked()) {
-      showLockedNotice('無盡委託在完成第一章後開放。');
+      showLockedNotice('墨丸：「無盡委託是給正式結界師的，先過完第一章。」');
       return;
     }
     startEndlessRun();

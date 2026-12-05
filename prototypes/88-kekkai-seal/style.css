@@ -1933,3 +1933,9 @@ body.purified-mode .altar-backdrop {
 .rule-foot-mark { fill: rgba(240, 200, 120, 0.7); }
 .rule-axle-mark { fill: rgba(255, 140, 70, 0.75); }
 .rule-glow-mark { fill: rgba(255, 210, 120, 0.75); }
+
+/* 2026-12-05：「結界發動」是每關的高潮——加寬成主按鈕，其餘三顆縮成輔助按鈕 */
+.action-group { grid-template-columns: 0.7fr 0.7fr 1.2fr 1.5fr; }
+.action-group .act-btn.hint-btn { letter-spacing: 0.02em; white-space: nowrap; line-height: 1.15; }
+.act-btn.cast-btn { width: auto; height: 50px; font-size: 16px; letter-spacing: 0.22em; }
+.action-group .act-btn:not(.cast-btn) { height: 50px; }
