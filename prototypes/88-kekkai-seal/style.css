@@ -2039,3 +2039,11 @@ body.purified-mode .altar-backdrop {
   0%, 100% { opacity: 0.8; }
   50% { opacity: 0.2; stroke-width: 5; }
 }
+
+/* 絡新婦的蛛網 */
+.rule-web-line {
+  fill: none;
+  stroke: rgba(226, 232, 240, 0.32);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 3;
+}

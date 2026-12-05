@@ -249,9 +249,10 @@
     return 0;
   }
 
-  /** 第 idx 關是否已解鎖：第一關永遠開放，其餘要先通過前一關 */
+  /** 第 idx 關是否已解鎖：第一關永遠開放，其餘要先通過前一關。
+   *  已通過的關卡一律開放（後來插進中間的新關卡，不會把舊存檔已破的關卡鎖回去） */
   function isLevelUnlocked(idx) {
-    return idx <= 0 || clearedSet.has(LEVELS[idx - 1].id);
+    return idx <= 0 || clearedSet.has(LEVELS[idx].id) || clearedSet.has(LEVELS[idx - 1].id);
   }
 
   /** 每日急件與無盡委託在第一章結束後開放（先學會基本規則） */
@@ -704,6 +705,8 @@
     stageSubtitle.classList.toggle('hidden', Solver.getRuleList(lvl).length > 0);
 
     if (lvl.catLine && !isDailyMode && !isEndlessMode) {
+      // 主線的紅繩關已經解說過，每日／無盡就不再重講
+      if ((lvl.links || []).length) localStorage.setItem(LINK_SEEN_KEY, '1');
       catDialogueText.textContent = lvl.catLine;
       catDialogueBar.classList.remove('hidden');
       catDialogueBar.classList.add('collapsed');
@@ -1076,6 +1079,17 @@
         for (const c of mk.colsAt) {
           markGroup.appendChild(createSvgEl('rect', { x: PAD + c * CELL + CELL / 2 - 3, y: PAD + 2, width: 6, height: rows * CELL - 4, rx: 3, class: band }));
         }
+      } else if (mk.kind === 'web') {
+        // 絡新婦：從她身上拉出放射絲，外圈連成一張網
+        const yc = markView.yokai;
+        const cx0 = PAD + yc.c * CELL + CELL / 2;
+        const cy0 = PAD + yc.r * CELL + CELL / 2;
+        const pts = mk.cells.map(([r, c]) => [PAD + c * CELL + CELL / 2, PAD + r * CELL + CELL / 2]);
+        for (const [x, y] of pts) markGroup.appendChild(createSvgEl('line', { x1: cx0, y1: cy0, x2: x, y2: y, class: 'rule-web-line' }));
+        for (const k of [0.55, 1]) {
+          const ring = pts.map(([x, y]) => `${cx0 + (x - cx0) * k},${cy0 + (y - cy0) * k}`).join(' ');
+          markGroup.appendChild(createSvgEl(pts.length === 8 ? 'polygon' : 'polyline', { points: ring, class: 'rule-web-line' }));
+        }
       } else {
         for (const [r, c] of mk.cells) {
           const x = PAD + c * CELL;
@@ -1136,6 +1150,11 @@
         for (let k = 0; k < cols; k++) if (grid[rr][k] === 1) inRow++;
         for (let k = 0; k < rows; k++) if (grid[k][cc] === 1) inCol++;
         setRuleBarText(ruleDef, `<span class="rule-counter${inRow === inCol && inRow > 0 ? ' ok' : ''}">列 ${inRow}・行 ${inCol}</span>`);
+      }
+      // 絡新婦：即時顯示網上圈了幾格
+      if (mk.kind === 'web' && Solver.getRuleList(lvl).length === 1) {
+        const n = mk.cells.filter(([r, c]) => grid[r][c] === 1).length;
+        setRuleBarText(ruleDef, `<span class="rule-counter${n === 4 ? ' ok' : n > 4 ? ' over' : ''}">蛛網 ${n}／4</span>`);
       }
       // 玉藻前：即時顯示已圈住幾條尾巴
       if (ruleDef.targetSize) {
@@ -2437,7 +2456,7 @@
       const loreText = cleared ? lvl.lore : (unlocked ? '完成此關卡以解鎖怪談檔案。' : '先結案前一件委託。');
       btn.innerHTML = `
         <div class="level-item-top">
-          <span>${String(lvl.id).padStart(2, '0')}. ${title}（${lvl.rows}×${lvl.cols}）</span>
+          <span>${String(idx + 1).padStart(2, '0')}. ${title}（${lvl.rows}×${lvl.cols}）</span>
           <span class="cleared-tag">${tag}</span>
         </div>
         <div class="level-item-lore">${loreText}</div>
