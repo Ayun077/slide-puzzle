@@ -208,7 +208,8 @@ function normalizeCasesAndEndings() {
     if (c.tarot) {
       if (!c.tarot.prophecy) c.tarot.prophecy = c.prophecy || "";
       if (!c.tarot.upright) c.tarot.upright = "審慎避險";
-      if (!c.tarot.reversed) c.tarot.reversed = c.tarot.keyword || "逆位留名";
+      // 2026-12-05：沒有逆位關鍵字時留空，顯示時改用分類名稱（避免出現「逆位・逆位留名」）
+      if (!c.tarot.reversed) c.tarot.reversed = c.tarot.keyword || "";
     }
 
     const collected = new Set(Array.isArray(c.endingIds) ? c.endingIds : []);
@@ -1136,6 +1137,11 @@ function renderPlayNode() {
   dom.restartCaseBtn.disabled = inExam;
   dom.restartCaseBtn.classList.toggle("hidden", inExam);
   dom.backHomeBtn.disabled = false;
+  // 2026-12-05：正式鑑定「不可回溯」，這顆按鈕其實是放棄整場鑑定，標籤要說實話
+  if (typeof I18N !== "undefined") {
+    const ic = typeof TarotArt !== "undefined" ? TarotArt.icon("cards") : "";
+    dom.backHomeBtn.innerHTML = `${ic} ${I18N.t(inExam ? "examQuitBtn" : "playHomeBtn")}`;
+  }
 }
 
 function handleChoice(choice, clickedBtn) {
@@ -1257,7 +1263,7 @@ function showEnding(endingId) {
     dom.orientationPill.className = `orientation-pill ${isUpright ? "is-upright" : "is-reversed"}`;
     dom.orientationPill.textContent = isUpright
       ? `${upPrefix}・${caseObj.tarot.upright}`
-      : `${revPrefix}・${caseObj.tarot.reversed}`;
+      : `${revPrefix}・${caseObj.tarot.reversed || catLabel}`;
   }
 
   dom.endingStamp.className = `rubber-stamp ${catInfo.className}`;

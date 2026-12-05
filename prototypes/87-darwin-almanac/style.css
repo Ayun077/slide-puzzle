@@ -2548,3 +2548,25 @@ html[lang="ja"] .ctrl-btn {
   padding-bottom: 0.6em;
   border-bottom: 1px dashed rgba(255,255,255,0.15);
 }
+
+/* 2026-12-05：事件檔案改成可收合（summary 沿用原本標題列樣式） */
+details.history-box > summary.history-box-head { cursor: pointer; list-style: none; margin-bottom: 0; }
+details.history-box > summary.history-box-head::-webkit-details-marker { display: none; }
+details.history-box > summary .history-year::after { content: " ▾"; color: var(--accent); }
+details.history-box[open] > summary .history-year::after { content: " ▴"; }
+details.history-box[open] > summary.history-box-head { margin-bottom: 6px; }
+
+/* 2026-12-05：揭曉時小牌真的翻轉——逆位轉 180° 落定，正位輕輕彈一下 */
+.ending-mini-tarot svg { animation: tarotSettle .5s ease-out both; }
+.ending-mini-tarot.is-reversed svg { animation: tarotFlipRev .9s cubic-bezier(.2,.9,.3,1.15) .15s both; }
+@keyframes tarotSettle { 0% { transform: scale(.86); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes tarotFlipRev { 0% { transform: rotate(0deg) scale(1); } 45% { transform: rotate(110deg) scale(1.12); } 100% { transform: rotate(180deg) scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .ending-mini-tarot svg, .ending-mini-tarot.is-reversed svg { animation: none; }
+}
+
+/* 2026-12-05 多語言：頂欄在長字串語言下不撐寬頁面，進度列標籤可換行 */
+html, body { overflow-x: hidden; }
+.top-actions { flex-shrink: 1; min-width: 0; }
+.top-actions .pill-btn { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.top-left { flex: 0 1 auto; }

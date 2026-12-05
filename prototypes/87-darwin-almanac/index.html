@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=3" />
+  <link rel="stylesheet" href="./style.css?v=5" />
 </head>
 <body>
   <div class="desk-bg">
@@ -82,7 +82,7 @@
           </div>
           <div class="intro-rule">
             <span class="intro-rule-num">02</span>
-            <span><strong>親歷抉擇</strong> 沒有數值提示，全憑常識判斷</span>
+            <span><strong>親歷抉擇</strong> 沒有血條，沒有提示，只有你那顆不太可靠的常識</span>
           </div>
           <div class="intro-rule">
             <span class="intro-rule-num">03</span>
@@ -93,7 +93,7 @@
         <div class="intro-footer">
           <button class="primary-btn intro-enter-btn" id="startExamBtn" type="button">開始 5 案生存鑑定 →</button>
           <button class="secondary-btn intro-secondary-btn" id="enterArchiveBtn" type="button">自由抽牌與 78 張牌冊</button>
-          <p class="intro-hint" id="introHint"><span data-icon="soundOn"></span> 開啟音效體驗更佳</p>
+          <p class="intro-hint" id="introHint"><span data-icon="soundOn"></span> 戴上耳機。有些聲音，聽過一次就夠了</p>
           <a class="intro-back-link" href="../index.html">← 返回大廳</a>
         </div>
       </section>
@@ -333,15 +333,16 @@
           <p class="ending-outcome" id="endingOutcome"></p>
 
           <!-- 真實歷史檔案盒 -->
-          <div class="history-box">
-            <div class="history-box-head">
+          <!-- 2026-12-05：檔案細節預設收合，揭曉頁先讓「結果」那一擊說話 -->
+          <details class="history-box" id="historyBox">
+            <summary class="history-box-head">
               <span><span data-icon="scroll"></span> 事件檔案・改編</span>
               <span class="history-year" id="historyYear"></span>
-            </div>
+            </summary>
             <div class="history-meta-row" id="historyMetaRow"></div>
             <p class="history-fact" id="historyFact"></p>
             <p class="history-science" id="historyScience"></p>
-          </div>
+          </details>
 
           <div class="ending-actions">
             <button class="primary-btn hidden" id="examNextBtn" type="button">進入下一案 →</button>
@@ -425,14 +426,14 @@
   <script src="./cases-pentacles.js?v=2"></script>
   <script src="./tarot-art.js"></script>
   <script src="./scene.js"></script>
-  <script src="./i18n.js?v=4"></script>
+  <script src="./i18n.js?v=6"></script>
   <script src="./i18n-major-ext.js?v=2"></script>
   <script src="./i18n-wands.js?v=2"></script>
   <script src="./i18n-cups.js?v=2"></script>
   <script src="./i18n-swords.js?v=2"></script>
   <script src="./i18n-pentacles.js?v=2"></script>
   <script src="./cases-exam.js?v=2"></script>
-  <script src="./share-card.js?v=2"></script>
-  <script src="./game.js?v=4"></script>
+  <script src="./share-card.js?v=3"></script>
+  <script src="./game.js?v=5"></script>
 </body>
 </html>
