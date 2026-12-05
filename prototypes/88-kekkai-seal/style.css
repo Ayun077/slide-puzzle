@@ -2029,6 +2029,14 @@ body.purified-mode .altar-backdrop {
   stroke-dasharray: 2 4;
 }
 
+/* 轆轤首：從她伸出去的十字（脖子能伸的方向） */
+.rule-neck-band {
+  fill: rgba(240, 226, 205, 0.10);
+  stroke: rgba(240, 226, 205, 0.40);
+  stroke-width: 1;
+  stroke-dasharray: 8 3;
+}
+
 /* 古社：舊升級退還說明 */
 .shrine-note {
   padding: 8px 10px;

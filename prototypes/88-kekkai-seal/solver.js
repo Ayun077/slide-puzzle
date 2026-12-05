@@ -367,6 +367,68 @@
       },
       marks: (level) => ({ kind: 'web', cells: YOKAI_RULES.jorogumo.ring(level) })
     },
+    rokurokubi: {
+      // 從她往上下左右直直伸出去、連續在圈內的格子，四個方向合計恰好 NECK 格
+      name: '伸頸', short: '往四方直連的圈內格合計 3 格',
+      desc: '轆轤首的脖子會伸長：從她往上下左右直直數出去，連續圈在結界內的格子，四個方向加起來恰好 3 格（碰到圈外或盤邊就停）。',
+      neck: 3,
+      arms: (level) => {
+        const { r, c } = level.yokai;
+        const out = [];
+        for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+          const arm = [];
+          for (let k = 1; ; k++) {
+            const q = [r + dr * k, c + dc * k];
+            if (!inBoard(level, q)) break;
+            arm.push(q);
+          }
+          out.push(arm);
+        }
+        return out;
+      },
+      // 每條手臂從本體往外數，test 成立就繼續
+      reach: (level, get, test) => {
+        let n = 0;
+        for (const arm of YOKAI_RULES.rokurokubi.arms(level)) {
+          for (const [r, c] of arm) {
+            if (!test(get(r, c))) break;
+            n++;
+          }
+        }
+        return n;
+      },
+      watch: (level) => YOKAI_RULES.rokurokubi.arms(level).flat(),
+      genSeed: (level, rng) => {
+        // 把 3 格隨機分給四個方向（每個方向不超過盤面能伸的長度）
+        const arms = YOKAI_RULES.rokurokubi.arms(level);
+        for (let t = 0; t < 30; t++) {
+          const len = [0, 0, 0, 0];
+          for (let k = 0; k < YOKAI_RULES.rokurokubi.neck; k++) len[Math.floor(rng() * 4)]++;
+          if (len.every((l, i) => l <= arms[i].length)) return arms.flatMap((arm, i) => arm.slice(0, len[i]));
+        }
+        return [];
+      },
+      growOk: (level, get) => YOKAI_RULES.rokurokubi.reach(level, get, (v) => v === 1) <= YOKAI_RULES.rokurokubi.neck,
+      partial: (level, get) => {
+        const R = YOKAI_RULES.rokurokubi;
+        return R.reach(level, get, (v) => v === 1) <= R.neck && R.reach(level, get, (v) => v !== 0) >= R.neck;
+      },
+      bad: (level, get) => {
+        const R = YOKAI_RULES.rokurokubi;
+        const n = R.reach(level, get, (v) => v === 1);
+        if (n === R.neck) return [];
+        if (n < R.neck) return yokaiCells(level);
+        const out = [];
+        for (const arm of R.arms(level)) {
+          for (const [r, c] of arm) {
+            if (get(r, c) !== 1) break;
+            out.push([r, c]);
+          }
+        }
+        return out;
+      },
+      marks: (level) => ({ kind: 'neck', rowsAt: [level.yokai.r], colsAt: [level.yokai.c] })
+    },
     nopperabo: {
       // 舊版「有數字的格子一定在圈外」等於把每張符紙的位置都送給玩家，改成需要推理的計數規則
       name: '無臉', short: '所在的列與行，圈內格數一樣多',
