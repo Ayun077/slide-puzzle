@@ -2062,3 +2062,12 @@ body.purified-mode .altar-backdrop {
 .ad-sim-bar { margin-top: 12px; height: 3px; background: rgba(42, 29, 20, 0.15); overflow: hidden; }
 .ad-sim-bar span { display: block; height: 100%; width: 0; background: #b8232c; animation: adSimFill 1.2s linear forwards; }
 @keyframes adSimFill { to { width: 100%; } }
+
+/* 英文版：直排的妖怪名改橫排 */
+html[data-lang="en"] .yokai-appear-art span {
+  writing-mode: horizontal-tb;
+  font-size: 20px;
+  text-align: center;
+  padding: 0 6px;
+}
+html[data-lang="en"] .act-btn.hint-btn small { margin-left: 4px; }

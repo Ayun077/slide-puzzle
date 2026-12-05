@@ -1294,6 +1294,7 @@
           x: yx + yw / 2,
           y: yy + yh / 2 + fs * 0.35,
           'font-size': fs,
+          'data-fit': yw - 8, // 翻譯成較長的文字時，i18n 依此縮到格子寬度
           class: 'yokai-name-only'
         });
         nameEl.textContent = yData.name;
@@ -2506,7 +2507,7 @@
           yokaiDetailBox.innerHTML = `<strong>【${y.rank}】${y.name}（佔 ${y.sizeLabel} 格）</strong><br/>${y.lore}${y.taunt ? `<br/><span class="yokai-detail-quote">${y.taunt}</span>` : ''}`;
         } else {
           const targetLvl = LEVELS.find((l) => l.yokai && l.yokai.id === y.id);
-          yokaiDetailBox.innerHTML = `尚未封印此妖怪。前往 <strong>第 ${targetLvl ? targetLvl.id : '?'} 關</strong> 即可收服！`;
+          yokaiDetailBox.innerHTML = `尚未封印此妖怪。<strong>前往第 ${targetLvl ? LEVELS.indexOf(targetLvl) + 1 : '?'} 關即可收服！</strong>`;
         }
       });
       yokaiGallery.appendChild(card);
