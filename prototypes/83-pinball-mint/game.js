@@ -28,7 +28,12 @@
   const W = canvas.width;   // 600
   const H = canvas.height;  // 760
   const CHUTE_X = 536;      // Main playfield x: 22..536 (width 514), shooter chute x: 536..578
-  const VS_LANE_X = W - CHUTE_X; // 對戰模式左側發射道隔板 x=64（與右側以畫布中線對稱）
+  // 對戰模式：機台往左加寬 42px，原本 x=22 的左牆變成紅方發射道的隔板，
+  // 盤面（22..536）不動，整台以 x=279 左右對稱（右彈道 536..578 ↔ 左彈道 -20..22）
+  const VS_PAD = 42;
+  const VS_MIRROR = CHUTE_X + 22; // 558：x → 558 - x 即左右鏡像
+  let cabL = 21;    // 機台外框左緣（對戰時 -21）
+  let domeL = 155;  // 左上弧頂圓心 x（對戰時 113）
 
   const backToHubBtn = document.getElementById('backToHubBtn');
   const stageShortTitle = document.getElementById('stageShortTitle');
@@ -2455,11 +2460,19 @@
     c.restore();
   }
 
+  function setCabinetLayout(vs) {
+    cabL = vs ? VS_MIRROR - (W - 21) : 21;
+    domeL = vs ? VS_MIRROR - (W - 155) : 155;
+    const cw = W + (vs ? VS_PAD : 0);
+    if (canvas.width !== cw) canvas.width = cw;
+    canvas.style.aspectRatio = `${cw} / ${H}`;
+  }
+
   function tracePlayfieldArch(c) {
     c.beginPath();
-    c.moveTo(21, H - 21);
-    c.lineTo(21, 155);
-    c.arc(155, 155, 134, Math.PI, Math.PI * 1.5);
+    c.moveTo(cabL, H - 21);
+    c.lineTo(cabL, 155);
+    c.arc(domeL, 155, 134, Math.PI, Math.PI * 1.5);
     c.lineTo(W - 155, 21);
     c.arc(W - 155, 155, 134, -Math.PI * 0.5, 0);
     c.lineTo(W - 21, H - 21);
@@ -2467,13 +2480,15 @@
   }
 
   function getStageBackboardCanvas(stage, th) {
-    const key = `${stage.id}_${th.id}`;
+    const pad = cabL < 0 ? VS_PAD : 0;
+    const key = `${stage.id}_${th.id}_${pad}`;
     if (boardCache.has(key)) return boardCache.get(key);
     const off = document.createElement('canvas');
-    off.width = W;
+    off.width = W + pad;
     off.height = H;
     const c = off.getContext('2d');
-    c.clearRect(0, 0, W, H);
+    c.clearRect(0, 0, W + pad, H);
+    c.translate(pad, 0);
 
     // Clip all interior board art cleanly inside the curved top arch
     c.save();
@@ -2484,12 +2499,12 @@
     g.addColorStop(0, th.board);
     g.addColorStop(1, th.boardDark);
     c.fillStyle = g;
-    c.fillRect(0, 0, W, H);
+    c.fillRect(-pad, 0, W + pad, H);
 
     // Wood/paper grain
     c.strokeStyle = 'rgba(36, 25, 18, 0.035)';
     c.lineWidth = 2;
-    for (let x = 0; x < W; x += 9) {
+    for (let x = -pad; x < W; x += 9) {
       c.beginPath(); c.moveTo(x, 0); c.lineTo(x + Math.sin(x * 0.07) * 5, H); c.stroke();
     }
 
@@ -2523,7 +2538,7 @@
     drawDistrictScenery(c, stage, th);
 
     // Seigaiha corner waves
-    [[34, 34], [W - 34, 34]].forEach(([sx, sy]) => {
+    [[cabL + 13, 34], [W - 34, 34]].forEach(([sx, sy]) => {
       c.save();
       c.strokeStyle = th.ray;
       c.lineWidth = 2;
@@ -2536,6 +2551,7 @@
     // Shooter lane dark backing
     c.fillStyle = 'rgba(22, 14, 10, 0.16)';
     c.fillRect(CHUTE_X, 140, W - CHUTE_X - 20, H - 160);
+    if (pad) c.fillRect(VS_MIRROR - CHUTE_X - (W - CHUTE_X - 20), 140, W - CHUTE_X - 20, H - 160);
     c.restore();
 
     // Crisp Outer Lacquer Rim + Inner Brass Arch Rim
@@ -5593,12 +5609,10 @@
 
     starterRelics.forEach(rid => grantRelic(rid));
     gameView.classList.toggle('vs-mode', mode === 'versus');
+    setCabinetLayout(mode === 'versus');
     vsBar.classList.toggle('hidden', mode !== 'versus');
     vsModal.classList.add('hidden');
-    if (mode === 'versus') {
-      run.pegs = run.pegs.filter(p => !(p.type === 'pin' && p.x < VS_LANE_X + 22));
-      initVersusState();
-    }
+    if (mode === 'versus') initVersusState();
     assignLuckyPegs();
     if (stage.id === 0 && (forceCoach || !save.tutorialDone)) {
       const centerPeg = run.pegs.find(p => Math.abs(p.x - 278) < 12 && Math.abs(p.y - 345) < 12);
@@ -6631,9 +6645,6 @@
     return list[Math.floor(Math.random() * list.length)].id;
   }
 
-  // 對戰模式場地左緣（左側多一條發射道）
-  function fieldLeft() { return run && run.vs ? VS_LANE_X : 22; }
-
   function startVersus(stageId) {
     vsModal.classList.add('hidden');
     startStage(stageId == null ? pickVersusStage() : stageId, 'versus');
@@ -6791,20 +6802,10 @@
     addPopup(p.x, p.y - 20, `${L('過路費', '通行料', 'Toll')} +$${toll}`, VS_SIDES[p.owner].col);
   }
 
-  // 紅方左側發射道：暗底、隔板、單向擋片、彈簧、待發珠（與右側鏡像）
+  // 紅方左側發射道：x=22 隔板、單向擋片、彈簧與待發珠（與右側以 x=279 鏡像）
   function drawVersusLeftLane(c, m) {
-    const lx = VS_LANE_X;
-    const mx = W - 557; // 43
-    c.save();
-    c.fillStyle = 'rgba(20, 12, 8, 0.86)';
-    c.fillRect(22, 140, lx - 22, H - 162);
-    c.strokeStyle = VS_SIDES[0].col;
-    c.globalAlpha = 0.28;
-    c.lineWidth = 2;
-    c.setLineDash([5, 9]);
-    c.beginPath(); c.moveTo(mx, 650); c.lineTo(mx, 170); c.stroke();
-    c.restore();
-
+    const lx = VS_MIRROR - CHUTE_X; // 22
+    const mx = VS_MIRROR - 557;     // 1
     c.strokeStyle = INK;
     c.lineWidth = 8;
     c.beginPath(); c.moveTo(lx, 145); c.lineTo(lx, H - 22); c.stroke();
@@ -7693,8 +7694,7 @@
     const subDt = (dt * run.speed) / subSteps;
     const m = run.marble;
     const comboExtra = 0;
-    const fieldL = fieldLeft();
-    const slotW = (CHUTE_X - fieldL) / 5;
+    const slotW = (CHUTE_X - 22) / 5;
     const boss = currentBoss();
 
     run.bulbTimer += dt * (run.tulipOpen > 0 ? 10 : 3);
@@ -7782,8 +7782,8 @@
             b.vx = ex.vx + (b.twinSpread || 0);
             b.vy = ex.vy;
           }
-          // 對戰紅方：沿左側軌道上升、從左上角射出（以畫布中線鏡像）
-          if (run.vs && (b.owner || 0) === 0) { b.x = W - b.x; b.vx = -b.vx; }
+          // 對戰紅方：沿左側發射道上升、從左上角射出（以盤面中線 x=279 鏡像）
+          if (run.vs && (b.owner || 0) === 0) { b.x = VS_MIRROR - b.x; b.vx = -b.vx; }
           continue;
         }
         const mutGravScale = (run.mutator && run.mutator.id === 'lucky_wind') ? 0.92 : 1;
@@ -7811,8 +7811,8 @@
                 b.vy = (b.vy - 2 * dot * ny) * 0.92;
               }
             }
-          } else if (b.x < 155) {
-            const cx = 155; const cy = 155;
+          } else if (b.x < domeL) {
+            const cx = domeL; const cy = 155;
             const rad = 134;
             const dx = b.x - cx; const dy = b.y - cy;
             const d = Math.hypot(dx, dy);
@@ -7837,10 +7837,6 @@
 
         resolveSegmentCollision(b, CHUTE_X, 145, CHUTE_X, H - 22, 0.78, 'wood');
         if (b.inPlay) resolveSegmentCollision(b, CHUTE_X, 22, CHUTE_X, 145, 0.8, 'wood');
-        if (run.vs) {
-          resolveSegmentCollision(b, VS_LANE_X, 145, VS_LANE_X, H - 22, 0.78, 'wood');
-          if (b.inPlay) resolveSegmentCollision(b, VS_LANE_X, 22, VS_LANE_X, 145, 0.8, 'wood');
-        }
 
         if (!b.inPlay) continue;
 
@@ -8065,8 +8061,8 @@
         }
 
         if (b.phaseTimer <= 0) {
-          resolveSegmentCollision(b, fieldL, 340, fieldL + 28, 405, 1.05, 'wood');
-          resolveSegmentCollision(b, fieldL + 28, 405, fieldL, 470, 1.05, 'wood');
+          resolveSegmentCollision(b, 22, 340, 50, 405, 1.05, 'wood');
+          resolveSegmentCollision(b, 50, 405, 22, 470, 1.05, 'wood');
           resolveSegmentCollision(b, CHUTE_X, 340, CHUTE_X - 28, 405, 1.05, 'wood');
           resolveSegmentCollision(b, CHUTE_X - 28, 405, CHUTE_X, 470, 1.05, 'wood');
 
@@ -8359,14 +8355,14 @@
         }
 
         // Subtle golden flash on center jackpot dive without slowing framerate
-        if (!b.jpSlowTriggered && b.vy > 40 && b.y > H - 150 && b.y <= H - 52 && b.x >= fieldL + slotW * 2 + 6 && b.x <= fieldL + slotW * 3 - 6) {
+        if (!b.jpSlowTriggered && b.vy > 40 && b.y > H - 150 && b.y <= H - 52 && b.x >= 22 + slotW * 2 + 6 && b.x <= 22 + slotW * 3 - 6) {
           b.jpSlowTriggered = true;
           run.feverFlash = Math.max(run.feverFlash || 0, 0.35);
         }
 
         // Bottom Pocket Landing
         if (b.y > H - 48) {
-          const slotIdx = Math.min(4, Math.max(0, Math.floor(((b.x - fieldL) / (CHUTE_X - fieldL)) * 5)));
+          const slotIdx = Math.min(4, Math.max(0, Math.floor(((b.x - 22) / (CHUTE_X - 22)) * 5)));
           if (slotIdx === 0 || slotIdx === 4) {
             const sIdx = slotIdx === 0 ? 0 : 1;
             if (run.edgeSpringsLeft && run.edgeSpringsLeft[sIdx] > 0) {
@@ -8721,12 +8717,13 @@
     const m = run.marble;
     const boss = currentBoss();
 
-    ctx.clearRect(0, 0, W, H);
+    ctx.clearRect(0, 0, canvas.width, H);
     ctx.save();
+    ctx.translate(canvas.width - W, 0);
     if (run.shake > 0 && save.settings.shake !== false) ctx.translate((Math.random() - 0.5) * run.shake, (Math.random() - 0.5) * run.shake);
     if (run.nudgeKickX) ctx.translate(run.nudgeKickX, 0);
 
-    ctx.drawImage(getStageBackboardCanvas(run.stage, th), 0, 0);
+    ctx.drawImage(getStageBackboardCanvas(run.stage, th), W - canvas.width, 0);
     ctx.save();
     tracePlayfieldArch(ctx);
     ctx.clip();
@@ -8746,7 +8743,7 @@
     // 14 Incandescent Rim Bulbs
     for (let i = 0; i < 14; i++) {
       const t = i / 13;
-      const bx = 98 + t * (W - 196);
+      const bx = (cabL + 77) + t * (W - 98 - (cabL + 77));
       const by = 46 - Math.sin(t * Math.PI) * 12;
       const lit = Math.floor(run.bulbTimer) % 4 === i % 4 || run.tulipOpen > 0;
       ctx.fillStyle = lit ? '#fde047' : '#5c4328';
@@ -8786,12 +8783,13 @@
     ctx.strokeRect(542, knobY - 12, 30, 14);
     if (run.vs) { if (run.vs.drops[1] > 0) drawMarbleShowa(ctx, versusMarbleSkin(m, 1), 557, knobY - 14 - m.r, m.r); }
     else if (run.dropsLeft > 0) drawMarbleShowa(ctx, m, 557, knobY - 14 - m.r, m.r);
+    if (run.vs) drawVersusLeftLane(ctx, m);
 
     // Side triangular rubber bumpers
     ctx.fillStyle = th.rail;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 3;
-    { const fl = fieldLeft(); ctx.beginPath(); ctx.moveTo(fl, 340); ctx.lineTo(fl + 28, 405); ctx.lineTo(fl, 470); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(22, 340); ctx.lineTo(50, 405); ctx.lineTo(22, 470); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(CHUTE_X, 340); ctx.lineTo(CHUTE_X - 28, 405); ctx.lineTo(CHUTE_X, 470); ctx.closePath(); ctx.fill(); ctx.stroke();
 
     // Pass-Through Tulip Trigger Ring ("開")
@@ -8814,7 +8812,6 @@
       ctx.strokeStyle = th.rail; ctx.lineWidth = 7;
       ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
     });
-    if (run.vs) drawVersusLeftLane(ctx, m);
 
     // Moving bumpers
     run.movers.forEach(mv => {
@@ -8886,8 +8883,7 @@
     });
 
     // Bottom Enamel Sign Pockets + Physical Dividers + Center Tulip Petals
-    const fieldL = fieldLeft();
-    const slotW = (CHUTE_X - fieldL) / 5;
+    const slotW = (CHUTE_X - 22) / 5;
     run.stage.slots.forEach((mult, idx) => {
       const isCenter = idx === 2;
       let baseSlot = mult;
@@ -8906,7 +8902,7 @@
         if (run.tulipOpen > 0) totalM += 2 + (save.upgrades.tulipBoost || 0);
       }
       const isJackpot = mult >= 5;
-      const px = fieldL + idx * slotW + 12;
+      const px = 22 + idx * slotW + 12;
       const py = H - 62;
       const pw = slotW - 24;
       const ph = 36;
@@ -8915,7 +8911,7 @@
         const openAngle = run.tulipOpen > 0 ? (0.55 + (save.upgrades.tulipBoost || 0) * 0.08) : 0.12;
         [-1, 1].forEach(dir => {
           ctx.save();
-          ctx.translate(fieldL + 2.5 * slotW + dir * 24, H - 86);
+          ctx.translate(22 + 2.5 * slotW + dir * 24, H - 86);
           ctx.rotate(dir * openAngle);
           ctx.fillStyle = run.tulipOpen > 0 ? '#fde047' : '#a82b24';
           ctx.strokeStyle = INK;
@@ -8959,10 +8955,10 @@
       ctx.font = '900 15px "Noto Serif TC", serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(isJackpot ? `${L('大當','大当','JP')} x${totalM}` : `x${totalM}`, fieldL + (idx + 0.5) * slotW, py + ph / 2 + 1);
+      ctx.fillText(isJackpot ? `${L('大當','大当','JP')} x${totalM}` : `x${totalM}`, 22 + (idx + 0.5) * slotW, py + ph / 2 + 1);
 
       if (idx > 0) {
-        const dx = fieldL + idx * slotW;
+        const dx = 22 + idx * slotW;
         ctx.fillStyle = th.woodHi;
         ctx.strokeStyle = INK;
         ctx.lineWidth = 2.5;
@@ -9296,7 +9292,7 @@
   function toPos(e) {
     const r = canvas.getBoundingClientRect();
     return {
-      x: ((e.clientX - r.left) / r.width) * W,
+      x: ((e.clientX - r.left) / r.width) * canvas.width - (canvas.width - W),
       y: ((e.clientY - r.top) / r.height) * H
     };
   }
@@ -9919,6 +9915,7 @@
     hubStageView = (run && run.mode !== 'campaign') ? 'challenge' : 'region';
     run = null;
     gameView.classList.remove('vs-mode');
+    setCabinetLayout(false);
     vsBar.classList.add('hidden');
     vsModal.classList.add('hidden');
     if (net) netLeave(true);
