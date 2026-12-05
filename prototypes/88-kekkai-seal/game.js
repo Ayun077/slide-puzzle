@@ -1104,9 +1104,9 @@
       if (!ruleDef.marks) continue;
       const mk = ruleDef.marks(markView);
       const markGroup = createSvgEl('g', { 'pointer-events': 'none', class: `rule-marks rule-${mk.kind}` });
-      if (mk.kind === 'bolt' || mk.kind === 'mirror') {
-        // 雷獸：電光帶；無臉：淡色的列與行，提醒這兩排要等量
-        const band = mk.kind === 'bolt' ? 'rule-bolt-band' : 'rule-mirror-band';
+      if (mk.kind === 'bolt' || mk.kind === 'mirror' || mk.kind === 'neck') {
+        // 雷獸：電光帶；無臉：淡色的列與行，提醒這兩排要等量；轆轤首：脖子能伸的十字
+        const band = { bolt: 'rule-bolt-band', mirror: 'rule-mirror-band', neck: 'rule-neck-band' }[mk.kind];
         for (const r of mk.rowsAt) {
           markGroup.appendChild(createSvgEl('rect', { x: PAD + 2, y: PAD + r * CELL + CELL / 2 - 3, width: cols * CELL - 4, height: 6, rx: 3, class: band }));
         }
@@ -1189,6 +1189,11 @@
       if (mk.kind === 'web' && Solver.getRuleList(lvl).length === 1) {
         const n = mk.cells.filter(([r, c]) => grid[r][c] === 1).length;
         setRuleBarText(ruleDef, `<span class="rule-counter${n === 4 ? ' ok' : n > 4 ? ' over' : ''}">蛛網 ${n}／4</span>`);
+      }
+      // 轆轤首：即時顯示脖子伸了幾格
+      if (mk.kind === 'neck' && Solver.getRuleList(lvl).length === 1) {
+        const n = ruleDef.reach(markView, (r, c) => grid[r][c], (v) => v === 1);
+        setRuleBarText(ruleDef, `<span class="rule-counter${n === ruleDef.neck ? ' ok' : n > ruleDef.neck ? ' over' : ''}">脖子 ${n}／${ruleDef.neck}</span>`);
       }
       // 玉藻前：即時顯示已圈住幾條尾巴
       if (ruleDef.targetSize) {
