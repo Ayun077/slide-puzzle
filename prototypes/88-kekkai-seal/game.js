@@ -19,13 +19,19 @@
   const PAD = 24;
   const CELL = 64;
 
-  // Shrine Upgrade Definitions
+  // 古社修繕：只留「獎勵實力」的永久升級，不再賣「讓謎題變簡單」的東西
   const SHRINE_DEFS = [
-    { id: 'torii', name: '朱紅鳥居', desc: '每關免費天眼通次數 +1 / 級（基本 1 次，之後每次消耗勾玉）。', costs: [120, 240, 400] },
-    { id: 'bell', name: '神樂鈴殿', desc: '每次封印獲得的勾玉額外提升 +20% / 級。', costs: [120, 240, 400] },
-    { id: 'tree', name: '御神木', desc: '靈火上限 +1 盞 / 級（基本 3 盞，最高 6 盞）。', costs: [150, 300, 480] },
-    { id: 'stele', name: '百鬼奉納碑', desc: '無傷封印（靈火全滿且未用天眼通）的勾玉獎勵 +25 / 級，並提升結界師位階。', costs: [100, 220, 360] }
+    { id: 'stele', name: '百鬼奉納碑', desc: '無傷封印（沒有發動失敗、沒用天眼通）的勾玉獎勵 +25 / 級，並提升結界師位階。', costs: [100, 220, 360] }
   ];
+  // 舊版升級（免費天眼通、勾玉加成、靈火上限）已移除，讀檔時把花掉的勾玉退還
+  const RETIRED_SHRINE = {
+    torii: [120, 240, 400],
+    bell: [120, 240, 400],
+    tree: [150, 300, 480]
+  };
+  // 可重複購買的道具
+  const REVIVE_COST = 150;
+  const REVIVE_MAX = 3;
 
   const HINT_COST = 30;
   const BASE_FREE_HINTS = 1;
@@ -127,7 +133,7 @@
   let currentLevelIdx = 0;
   let isDailyMode = false;
   let isEndlessMode = false;
-  let endlessRun = { seed: 0, stage: 1 }; // 無盡委託：本次挑戰的種子與目前夜數
+  let endlessRun = { seed: 0, stage: 1, reviveUsed: false }; // 無盡委託：本次挑戰的種子、目前夜數、續命符是否已用
   let prevSegKeys = new Set(); // 上一次畫面的紅線段，用來找出「新長出來」的線段做生長動畫
   let activeLevel = null; // 目前遊玩中的關卡資料（每日急件為變換後的關卡）
   let hintsUsed = 0;
@@ -137,6 +143,8 @@
   let isWon = false;
   let clearedSet = loadCleared();
   let meta = loadMeta();
+  // 舊存檔剛退還勾玉時立刻寫回，避免舊升級欄位留在存檔裡
+  if (meta.refund > 0 && !meta.refundSeen) saveMeta();
   let hintTimer = null;
   let errorFlashCells = new Set();
 
@@ -164,19 +172,31 @@
   function loadMeta() {
     const def = {
       magatama: 0,
-      shrine: { torii: 0, bell: 0, tree: 0, stele: 0 },
+      shrine: { stele: 0 },
+      items: { revive: 0 },
       daily: { lastDate: '', streak: 0 },
-      endless: { best: 0 }
+      endless: { best: 0 },
+      refund: 0
     };
     try {
       const raw = localStorage.getItem(META_KEY);
       if (!raw) return def;
       const parsed = JSON.parse(raw);
+      const oldShrine = parsed.shrine || {};
+      let refund = Number(parsed.refund) || 0;
+      for (const [id, costs] of Object.entries(RETIRED_SHRINE)) {
+        const lv = Math.min(Number(oldShrine[id]) || 0, costs.length);
+        for (let i = 0; i < lv; i++) refund += costs[i];
+      }
+      const newlyRefunded = refund - (Number(parsed.refund) || 0);
       return {
-        magatama: Number(parsed.magatama) || 0,
-        shrine: { ...def.shrine, ...(parsed.shrine || {}) },
+        magatama: (Number(parsed.magatama) || 0) + newlyRefunded,
+        shrine: { stele: Number(oldShrine.stele) || 0 },
+        items: { ...def.items, ...(parsed.items || {}) },
         daily: { ...def.daily, ...(parsed.daily || {}) },
-        endless: { ...def.endless, ...(parsed.endless || {}) }
+        endless: { ...def.endless, ...(parsed.endless || {}) },
+        refund,
+        refundSeen: !!parsed.refundSeen && newlyRefunded === 0
       };
     } catch {
       return def;
@@ -190,12 +210,11 @@
   }
 
   function getMaxSpiritPower() {
-    const lv = meta.shrine.tree || 0;
-    return 3 + Math.min(lv, 3);
+    return 3;
   }
 
   function getFreeHints() {
-    return BASE_FREE_HINTS + (meta.shrine.torii || 0);
+    return BASE_FREE_HINTS;
   }
 
   // 結界反噬時保留已佈下的陣（章節與每日都是預設）；
@@ -251,7 +270,7 @@
 
   function startEndlessRun() {
     // 種子只決定這次挑戰的題目序列；之後所有亂數都由帶種子的產生器產生
-    endlessRun = { seed: (Date.now() % 2147483647) >>> 0, stage: 1 };
+    endlessRun = { seed: (Date.now() % 2147483647) >>> 0, stage: 1, reviveUsed: false };
   }
 
   function currentMode() {
@@ -261,8 +280,8 @@
 
   function getRankTitle() {
     const sealed = getSealedYokaiIds().size;
-    const shrineSum = Object.values(meta.shrine).reduce((a, b) => a + b, 0);
-    const score = sealed * 2 + shrineSum;
+    // 位階看實力：封印的妖怪、奉納碑、無盡委託的最高夜數
+    const score = sealed * 2 + (meta.shrine.stele || 0) * 2 + Math.floor((meta.endless.best || 0) / 3);
     if (score >= 22) return '陰陽大結界師';
     if (score >= 15) return '鎮魂結界師';
     if (score >= 9) return '破邪結界師';
@@ -1557,7 +1576,30 @@
 
   const failDesc = failOverlay.querySelector('.fail-desc');
   const FAIL_DESC_DEFAULT = failDesc ? failDesc.textContent : '';
+  const reviveBtn = document.getElementById('reviveBtn');
+  function canRevive() {
+    return isEndlessMode && !endlessRun.reviveUsed && (meta.items.revive || 0) > 0;
+  }
+  if (reviveBtn) {
+    reviveBtn.addEventListener('click', () => {
+      if (!canRevive()) return;
+      meta.items.revive -= 1;
+      endlessRun.reviveUsed = true;
+      saveMeta();
+      spiritPower = getMaxSpiritPower();
+      errorFlashCells.clear();
+      failOverlay.classList.remove('open');
+      updateSpiritPowerUI();
+      renderBoard();
+      updateToolbar();
+      showHintToast('墨丸：「續命符燒掉了。這一夜再輸，就真的要從頭來了。」');
+    });
+  }
   function updateFailOverlayText() {
+    if (reviveBtn) {
+      reviveBtn.classList.toggle('hidden', !canRevive());
+      reviveBtn.textContent = `燒一張續命符（剩 ${meta.items.revive || 0}）`;
+    }
     if (isEndlessMode && !keepsBoardOnBacklash()) {
       if (failDesc) failDesc.textContent = `無盡委託在第 ${endlessRun.stage} 夜中斷。最高紀錄：第 ${meta.endless.best} 夜。`;
       retryFailBtn.textContent = '再次挑戰（從第 1 夜）';
@@ -1708,8 +1750,7 @@
     }
     const gotFlawless = flawless && base > 0;
     if (gotFlawless) base += flawlessBonus;
-    const mult = 1 + 0.2 * (meta.shrine.bell || 0);
-    const earned = Math.round(base * mult);
+    const earned = base;
     meta.magatama += earned;
     saveMeta();
 
@@ -1983,6 +2024,14 @@
   function renderShrineModal() {
     shrineBalance.textContent = `持有勾玉：${meta.magatama}（目前位階：${getRankTitle()}）`;
     shrineList.innerHTML = '';
+    if (meta.refund > 0 && !meta.refundSeen) {
+      const note = document.createElement('div');
+      note.className = 'shrine-note';
+      note.textContent = `古社重新整修：朱紅鳥居、神樂鈴殿、御神木已拆除，花掉的 ${meta.refund} 勾玉已全數退還。`;
+      shrineList.appendChild(note);
+      meta.refundSeen = true;
+      saveMeta();
+    }
 
     SHRINE_DEFS.forEach((def) => {
       const curLv = meta.shrine[def.id] || 0;
@@ -2012,6 +2061,32 @@
       });
       shrineList.appendChild(row);
     });
+
+    // 道具：續命符（無盡委託用，可重複購買）
+    const have = meta.items.revive || 0;
+    const full = have >= REVIVE_MAX;
+    const affordRevive = !full && meta.magatama >= REVIVE_COST;
+    const item = document.createElement('div');
+    item.className = 'shrine-item';
+    item.innerHTML = `
+      <div class="shrine-info">
+        <div class="shrine-name">續命符<span class="shrine-lvl">持有 ${have}/${REVIVE_MAX}</span></div>
+        <div class="shrine-desc">無盡委託專用：靈火耗盡時保留陣形、靈火回滿，繼續這一夜。每次挑戰限用一張。</div>
+      </div>
+      <button type="button" class="shrine-up-btn" ${!affordRevive ? 'disabled' : ''}>
+        ${full ? '已帶滿' : `請符 (${REVIVE_COST})`}
+      </button>
+    `;
+    item.querySelector('.shrine-up-btn').addEventListener('click', () => {
+      if (!affordRevive) return;
+      meta.magatama -= REVIVE_COST;
+      meta.items.revive = have + 1;
+      saveMeta();
+      Audio.playHint();
+      renderShrineModal();
+      updateHomeUI();
+    });
+    shrineList.appendChild(item);
   }
 
   homeShrineBtn.addEventListener('click', () => {

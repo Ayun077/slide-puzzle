@@ -2021,3 +2021,12 @@ body.purified-mode .altar-backdrop {
   stroke-width: 1;
   stroke-dasharray: 2 4;
 }
+
+/* 古社：舊升級退還說明 */
+.shrine-note {
+  padding: 8px 10px;
+  border-left: 2px solid var(--gold);
+  color: var(--gold);
+  font-size: 12px;
+  line-height: 1.5;
+}
