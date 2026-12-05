@@ -49,7 +49,7 @@
       <div class="home-titles">
         <div class="home-kicker">深夜委託・紅線事務所</div>
         <h1 class="home-main-title">結界師</h1>
-        <p class="home-desc">午夜零時準時接案。與毒舌式神黑貓「墨丸」趕赴怪談現場，以紅線結界鎮壓四散百鬼。</p>
+        <p class="home-desc">午夜接案。跟毒舌黑貓「墨丸」用紅線封印妖怪。</p>
       </div>
       <div class="home-progress-pill" id="homeProgressPill">百鬼圖鑑</div>
     </div>
@@ -63,7 +63,7 @@
         </button>
         <button class="daily-btn endless-btn" id="homeEndlessBtn" type="button">
           <span class="daily-tag">無盡委託</span>
-          <span class="daily-name" id="homeEndlessLabel">挑戰你的極限</span>
+          <span class="daily-name" id="homeEndlessLabel">一夜接一夜，撐到天亮</span>
         </button>
       </div>
       <div class="home-sub-actions">
@@ -136,7 +136,7 @@
           <span class="tap-arrow">→</span>
           <span class="tap-step">清空</span>
         </div>
-        <div class="spirit-power" id="spiritPower" title="剩餘靈力"></div>
+        <div class="spirit-power" id="spiritPower" title="剩餘靈火"></div>
       </div>
       <div class="action-group">
         <button class="act-btn" id="undoBtn" type="button">復原</button>
@@ -215,12 +215,12 @@
   <!-- Fail / 結界反噬 Overlay -->
   <div class="overlay" id="failOverlay">
     <div class="modal-card fail-card">
-      <div class="fail-badge">靈力耗盡・結界反噬</div>
+      <div class="fail-badge">靈火燒盡・結界反噬</div>
       <h2 class="fail-title">妖怪掙脫了封印</h2>
-      <p class="fail-desc">發動結界未滿足封印法則，靈火已耗盡。重整心神，再次佈陣吧。</p>
+      <p class="fail-desc">三盞靈火都燒完了。陣形還留在盤上，補滿靈火後，從閃紅的地方改起。</p>
       <div class="modal-actions single">
         <button class="secondary-btn hidden" id="reviveBtn" type="button">燒一張續命符</button>
-        <button class="primary-btn" id="retryFailBtn" type="button">重新封印（恢復靈力）</button>
+        <button class="primary-btn" id="retryFailBtn" type="button">補滿靈火，繼續佈陣</button>
       </div>
     </div>
   </div>
@@ -334,6 +334,6 @@
   <script src="generator.js?v=18"></script>
   <script src="daily.js?v=15"></script>
   <script src="audio.js?v=11"></script>
-  <script src="game.js?v=29"></script>
+  <script src="game.js?v=30"></script>
 </body>
 </html>
