@@ -6255,7 +6255,7 @@
     }
     run.dropsLeft -= 1;
     save.dailyStats.ballsLaunched = (save.dailyStats.ballsLaunched || 0) + 1;
-    const m = run.marble;
+    const m = run.vs ? vsMarble(owner) : run.marble;
     const speedY = -(1020 + power * 580);
 
     const makeBall = (dy) => ({
@@ -6302,7 +6302,7 @@
       const twin = makeBall(24);
       twin.val = Math.max(3, Math.round(twin.val * 0.65));
       run.balls.push(twin);
-      addPopup(490, 120, L('雙珠齊發','二玉発射','DOUBLE!'), '#1f5e63');
+      addPopup(run.vs && owner === 0 ? VS_MIRROR - 490 : 490, 120, L('雙珠齊發','二玉発射','DOUBLE!'), '#1f5e63');
     }
     if (run.coachStep === 1) {
       run.coachStep = 2;
@@ -6666,6 +6666,10 @@
     ]
   };
   const VS_COS_CATS = ['crest', 'trail', 'seal'];
+  // 對戰平衡：每顆彈珠的落袋倍率（依模擬對戰勝率調整，讓每顆對基本彈珠約五五波）
+  const VS_MARBLE_VAL = { brass: 1, glass: 0.60, iron: 0.64, taichi: 0.75, koban: 0.83, amber: 0.78, jade: 0.79, sakura: 0.87, lucky7: 0.74, shogun: 1.18 };
+  function vsMarbleVal(id) { return VS_MARBLE_VAL[id] || 1; }
+  function vsMarbleValText(id) { const v = vsMarbleVal(id); return `${L('落袋', '入賞', 'Payout')} x${v.toFixed(2)}`; }
   const vsBar = document.getElementById('vsBar');
   const vsPhaseText = document.getElementById('vsPhaseText');
   const vsReadyBtn = document.getElementById('vsReadyBtn');
@@ -6740,11 +6744,18 @@
     }
   }
 
-  function versusMarbleSkin(m, o) {
-    if (o === 0) return m;
-    const k = `${m.id}:${o}`;
-    if (!vsSkinCache[k]) vsSkinCache[k] = { ...m, baseCol: VS_SIDES[o].col, hiCol: VS_SIDES[o].hi };
-    return vsSkinCache[k];
+  function versusMarbleSkin(m, o) { return vsMarble(o); }
+  // 對戰中每一方本回合使用的彈珠（全部開放、數值相同，不看收藏）
+  function vsMarble(o) {
+    const id = run && run.vs && run.vs.mar ? run.vs.mar[o] : null;
+    return MARBLES.find(x => x.id === id) || MARBLES[0];
+  }
+  function drawVsOwnerRing(c, o, x, y, r) {
+    c.save();
+    c.strokeStyle = VS_SIDES[o].col;
+    c.lineWidth = 3;
+    c.beginPath(); c.arc(x, y, r + 3, 0, Math.PI * 2); c.stroke();
+    c.restore();
   }
 
   function pickVersusStage() {
@@ -6782,13 +6793,16 @@
       wins: [0, 0],
       steals: [0, 0],
       cos,
+      mar: ['brass', 'brass'],
+      marLock: [false, false],
+      syn: [false, false],
       draft: null,
       ctx: 0,
       uiKey: '',
       log: []
     };
     run.dropsLeft = VS_DROPS * 2;
-    versusStartDraft(0);
+    versusStartMarble(0);
     gameView.classList.add('vs-mode');
     vsBar.classList.remove('hidden');
   }
@@ -6803,6 +6817,20 @@
   }
 
   const isModPeg = p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin';
+
+  // 選彈珠：每回合開始雙方各選一顆（線上為盲選，兩邊都決定後才公開）
+  function versusStartMarble(first) {
+    const vs = run.vs;
+    vs.phase = 'marble';
+    vs.nextFirst = first;
+    vs.marLock = [false, false];
+    vs.placer = first;
+    vsMarbleSel = null;
+    run.inventory = Object.fromEntries(Object.keys(PARTS).map(k => [k, 0]));
+    run.selectedPeg = null;
+    renderPartDrawer();
+  }
+  let vsMarbleSel = null;
 
   // 選秀：從共用池輪流挑零件（先佈陣的人先挑：先 1 → 後 2 → 先 1）
   function versusStartDraft(first) {
@@ -6870,6 +6898,23 @@
       updatePlayHUD();
       return true;
     }
+    if (type === 'marble') {
+      if (vs.phase !== 'marble' || vs.marLock[o]) return false;
+      if (!net && vs.marLock[0] === false && o === 1) return false; // 同機：紅方先選
+      const mo = MARBLES.find(x => x.id === data.id);
+      if (!mo) return false;
+      vs.mar[o] = mo.id;
+      vs.marLock[o] = true;
+      if (vs.marLock[0] && vs.marLock[1]) {
+        const ch = run.stage.ch || 0;
+        vs.syn = [0, 1].map(k => isMarbleSynergy(ch, vs.mar[k]));
+        addPopup(CHUTE_X / 2, 150, `${T(vsMarble(0), 'name')}　VS　${T(vsMarble(1), 'name')}`, '#2b1910');
+        versusStartDraft(vs.nextFirst == null ? 0 : vs.nextFirst);
+      }
+      sfxWoodThud();
+      updatePlayHUD();
+      return true;
+    }
     if (type === 'pick') {
       const d = vs.draft;
       if (vs.phase !== 'draft' || !d || d.order[d.idx] !== o) return false;
@@ -6934,6 +6979,10 @@
       if (net.role === 'guest') {
         if (type === 'chargeStart') run.vs.charge[o] = { on: true, pull: 0.22, dir: 1 };
         if (type === 'chargeEnd') run.vs.charge[o].on = false;
+        if (type === 'marble') {
+          if (run.vs.phase !== 'marble' || run.vs.marLock[o]) return false;
+          run.vs.marLock[o] = true; run.vs.uiKey = '';
+        }
         if (type === 'pick') {
           // 先在本機標記已挑，避免快照到達前連點送出同一格
           const d = run.vs.draft;
@@ -7021,7 +7070,7 @@
     c.lineWidth = 2.5;
     c.fillRect(mx - 15, knobY - 12, 30, 14);
     c.strokeRect(mx - 15, knobY - 12, 30, 14);
-    if (run.vs.drops[0] > 0) { drawMarbleShowa(c, versusMarbleSkin(m, 0), mx, knobY - 14 - m.r, m.r); drawVsCrest(c, vsCos(0).crest, mx, knobY - 14 - m.r, m.r); }
+    if (run.vs.drops[0] > 0) { const m0 = vsMarble(0); drawMarbleShowa(c, m0, mx, knobY - 14 - m0.r, m0.r); drawVsOwnerRing(c, 0, mx, knobY - 14 - m0.r, m0.r); drawVsCrest(c, vsCos(0).crest, mx, knobY - 14 - m0.r, m0.r); }
   }
 
   function drawVersusPegOwners(c) {
@@ -7114,10 +7163,70 @@
     vs.charge.forEach(c => { c.on = false; c.pull = 0; c.dir = 1; });
     run.dropsLeft = VS_DROPS * 2;
     run.wave = vs.round;
-    versusStartDraft(firstPlacer);
+    versusStartMarble(firstPlacer);
     assignLuckyPegs();
     updatePlayHUD();
   }
+
+  // 選彈珠視窗
+  const vsMarbleEl = document.getElementById('vsMarble');
+  const vsMarbleTitle = document.getElementById('vsMarbleTitle');
+  const vsMarbleDesc = document.getElementById('vsMarbleDesc');
+  const vsMarbleGrid = document.getElementById('vsMarbleGrid');
+  const vsMarbleOk = document.getElementById('vsMarbleOk');
+  function vsMarbleChooser() {
+    const vs = run.vs;
+    if (net) return vs.marLock[net.side] ? -1 : net.side;
+    return !vs.marLock[0] ? 0 : (!vs.marLock[1] ? 1 : -1);
+  }
+  function renderVsMarble() {
+    const vs = run.vs;
+    if (vs.phase !== 'marble') { vsMarbleEl.classList.add('hidden'); return; }
+    vsMarbleEl.classList.remove('hidden');
+    const who = vsMarbleChooser();
+    const ch = run.stage.ch || 0;
+    vsMarbleTitle.textContent = L(`第 ${vs.round + 1} 回合 · 選彈珠`, `第${vs.round + 1}回戦・玉選び`, `Round ${vs.round + 1} · Pick a Marble`);
+    vsMarbleTitle.style.color = who >= 0 ? VS_SIDES[who].col : '';
+    if (who < 0) {
+      vsMarbleDesc.textContent = L('已決定，等待對手選彈珠…', '決定済み。相手を待っています…', 'Locked in. Waiting for your rival…');
+    } else if (net) {
+      vsMarbleDesc.textContent = L(`你是${vsSideName(who)}：全部彈珠開放，對手看不到你選什麼。標「共鳴」的彈珠在這張台有地區加成。${vs.marLock[1 - who] ? '（對手已決定）' : ''}`,
+        `あなたは${vsSideName(who)}：全玉解放、相手には見えません。「共鳴」は地域ボーナス付き。`, `You are ${vsSideName(who)}: all marbles open, hidden from your rival. "Synergy" marbles get this region's bonus.`);
+    } else {
+      vsMarbleDesc.textContent = L(`輪到${vsSideName(who)}選彈珠（${who === 0 ? '藍方請先別看' : '紅方請先別看'}）。標「共鳴」的彈珠在這張台有地區加成。`,
+        `${vsSideName(who)}の玉選び（相手は見ないで）。「共鳴」は地域ボーナス付き。`, `${vsSideName(who)} picks (no peeking!). "Synergy" marbles get this region's bonus.`);
+    }
+    if (who >= 0 && !vsMarbleSel) vsMarbleSel = MARBLES[0].id;
+    vsMarbleGrid.innerHTML = '';
+    MARBLES.forEach(mo => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const syn = isMarbleSynergy(ch, mo.id);
+      btn.className = 'vs-marble-item' + (vsMarbleSel === mo.id && who >= 0 ? ' sel' : '') + (syn ? ' syn' : '');
+      btn.disabled = who < 0;
+      btn.innerHTML = `<canvas width="34" height="34"></canvas><strong>${T(mo, 'name')}</strong><small>${vsMarbleValText(mo.id)}</small>${syn ? `<em>${L('共鳴', '共鳴', 'Synergy')}</em>` : ''}`;
+      btn.title = T(mo, 'stat');
+      drawMarbleShowa(btn.querySelector('canvas').getContext('2d'), mo, 17, 17, 12);
+      btn.addEventListener('click', () => { vsMarbleSel = mo.id; run.vs.uiKey = ''; });
+      vsMarbleGrid.appendChild(btn);
+    });
+    const sel = MARBLES.find(x => x.id === vsMarbleSel);
+    vsMarbleOk.classList.toggle('hidden', who < 0);
+    vsMarbleOk.textContent = sel ? L(`決定：${T(sel, 'name')}`, `決定：${T(sel, 'name')}`, `Lock in: ${T(sel, 'name')}`) : L('決定', '決定', 'Lock in');
+    vsMarbleOk.style.background = who >= 0 ? VS_SIDES[who].col : '';
+    vsMarbleOk.dataset.side = who;
+    let info = vsMarbleEl.querySelector('.vs-marble-stat');
+    if (sel && info) info.textContent = `${T(sel, 'name')}（${L('對戰', '対戦', 'Versus')}${vsMarbleValText(sel.id)}）：${T(sel, 'stat')}`;
+  }
+  vsMarbleOk.addEventListener('click', () => {
+    if (!run || !run.vs) return;
+    const who = Number(vsMarbleOk.dataset.side);
+    if (who < 0 || !vsMarbleSel) return;
+    const id = vsMarbleSel;
+    vsMarbleSel = null;
+    vsInput(who, 'marble', { id });
+    run.vs.uiKey = '';
+  });
 
   // 選秀視窗
   const vsDraftEl = document.getElementById('vsDraft');
@@ -7157,7 +7266,7 @@
   function updateVersusUI(force) {
     if (!run || !run.vs) return;
     const vs = run.vs;
-    const key = [vs.phase, vs.placer, vs.draft ? vs.draft.idx + ':' + vs.draft.pool.map(x => x.k + x.by).join() : '', vs.cash.join(), vs.roundCash.join(), vs.wins.join(), vs.drops.join(), vs.round,
+    const key = [vs.phase, vs.placer, vs.marLock.join(), vsMarbleSel, vs.draft ? vs.draft.idx + ':' + vs.draft.pool.map(x => x.k + x.by).join() : '', vs.cash.join(), vs.roundCash.join(), vs.wins.join(), vs.drops.join(), vs.round,
       vs.charge.map(c => c.on ? Math.round(c.pull * 20) : -1).join()].join('|');
     if (!force && key === vs.uiKey) return;
     vs.uiKey = key;
@@ -7179,7 +7288,11 @@
     stageShortTitle.textContent = `${L('對戰', '対戦', 'VS')} · ${stageTitle(run.stage)}`;
     waveVal.textContent = L(`第 ${Math.min(vs.round + 1, VS_ROUNDS)}/${VS_ROUNDS} 回合`, `第${Math.min(vs.round + 1, VS_ROUNDS)}/${VS_ROUNDS}回戦`, `Round ${Math.min(vs.round + 1, VS_ROUNDS)}/${VS_ROUNDS}`);
     renderVsDraft();
-    if (vs.phase === 'draft') {
+    renderVsMarble();
+    if (vs.phase === 'marble') {
+      vsPhaseText.textContent = L('選彈珠中：全部彈珠開放', '玉選び中：全玉解放', 'Picking marbles: all unlocked');
+      vsReadyBtn.classList.add('hidden');
+    } else if (vs.phase === 'draft') {
       vsPhaseText.textContent = L('選秀中：輪流從共用池挑零件', 'ドラフト中：交互にパーツを指名', 'Draft: take turns picking parts');
       vsReadyBtn.classList.add('hidden');
     } else if (vs.phase === 'place' && net && vs.placer !== net.side) {
@@ -7484,7 +7597,7 @@
         const rtt = performance.now() - m.ts;
         if (rtt >= 0 && rtt < 3000) net.rtt = net.rtt == null ? rtt : net.rtt * 0.7 + rtt * 0.3;
       } else if (m.t === 'act' && run && run.vs) {
-        const allowed = ['chargeStart', 'chargeEnd', 'place', 'ready', 'next', 'rematch', 'pick'];
+        const allowed = ['chargeStart', 'chargeEnd', 'place', 'ready', 'next', 'rematch', 'pick', 'marble'];
         if (allowed.includes(m.type)) vsAction(1, m.type, m.data || {});
       } else if (m.t === 'bye') {
         netPeerLost();
@@ -7533,7 +7646,8 @@
       st: run.stage.id,
       vs: {
         phase: vs.phase, round: vs.round, placer: vs.placer, placeOrder: vs.placeOrder, inv: vs.inv,
-        draft: vs.draft, steals: vs.steals, cos: vs.cos,
+        draft: vs.draft, steals: vs.steals, cos: vs.cos, marLock: vs.marLock, syn: vs.syn,
+        mar: vs.marLock[0] && vs.marLock[1] ? vs.mar : [vs.phase === 'marble' ? null : vs.mar[0], vs.mar[1]], // 盲選：雙方決定前不送出房主的選擇
         drops: vs.drops, cash: vs.cash, roundCash: vs.roundCash, wins: vs.wins, nextFirst: vs.nextFirst,
         charge: vs.charge.map(c => [c.on ? 1 : 0, Math.round(c.pull * 100)]),
         modal: vs.modal || null
@@ -7560,6 +7674,15 @@
     });
     vs.inv = m.vs.inv;
     vs.draft = m.vs.draft || null;
+    if (Array.isArray(m.vs.mar)) vs.mar = m.vs.mar.map(x => (MARBLES.find(mo => mo.id === x) ? x : 'brass'));
+    if (Array.isArray(m.vs.marLock)) {
+      // 自己剛鎖定、房主還沒收到時，先維持本機狀態
+      const mine = net.side;
+      const keepMine = vs.phase === 'marble' && m.vs.phase === 'marble' && vs.marLock[mine] && !m.vs.marLock[mine];
+      vs.marLock = m.vs.marLock.slice();
+      if (keepMine) vs.marLock[mine] = true;
+    }
+    if (Array.isArray(m.vs.syn)) vs.syn = m.vs.syn;
     if (m.vs.steals) vs.steals = m.vs.steals;
     if (Array.isArray(m.vs.cos)) vs.cos = m.vs.cos.map(vsCosSanitize);
     m.vs.charge.forEach((c, o) => {
@@ -8018,7 +8141,7 @@
 
     const subSteps = 3;
     const subDt = (dt * run.speed) / subSteps;
-    const m = run.marble;
+    let m = run.marble;
     const comboExtra = 0;
     const slotW = (CHUTE_X - 22) / 5;
     const boss = currentBoss();
@@ -8083,7 +8206,11 @@
 
       for (let i = run.balls.length - 1; i >= 0; i--) {
         const b = run.balls[i];
-        if (run.vs) run.vs.ctx = b.owner || 0;
+        if (run.vs) {
+          run.vs.ctx = b.owner || 0;
+          m = vsMarble(run.vs.ctx);
+          run.synergyActive = !!run.vs.syn[run.vs.ctx];
+        }
         if (!b.inPlay) {
           const pwr = b.launchPower || 0.5;
           const railSpeed = 1150 + pwr * 450;
@@ -8776,6 +8903,7 @@
             earned = Math.round(earned * ldMult);
             addPopup(b.x, H - 84, `${L('丁半','丁半','DICE ')}x${ldMult}`, '#a82b24');
           }
+          if (run.vs) earned = Math.round(earned * vsMarbleVal(m.id)); // 對戰：彈珠落袋倍率
           addRunCash(earned);
           if (slotIdx === 2) {
             run.shake = 6;
@@ -9107,7 +9235,7 @@
     ctx.lineWidth = 2.5;
     ctx.fillRect(542, knobY - 12, 30, 14);
     ctx.strokeRect(542, knobY - 12, 30, 14);
-    if (run.vs) { if (run.vs.drops[1] > 0) { drawMarbleShowa(ctx, versusMarbleSkin(m, 1), 557, knobY - 14 - m.r, m.r); drawVsCrest(ctx, vsCos(1).crest, 557, knobY - 14 - m.r, m.r); } }
+    if (run.vs) { if (run.vs.drops[1] > 0) { const m1 = vsMarble(1); drawMarbleShowa(ctx, m1, 557, knobY - 14 - m1.r, m1.r); drawVsOwnerRing(ctx, 1, 557, knobY - 14 - m1.r, m1.r); drawVsCrest(ctx, vsCos(1).crest, 557, knobY - 14 - m1.r, m1.r); } }
     else if (run.dropsLeft > 0) drawMarbleShowa(ctx, m, 557, knobY - 14 - m.r, m.r);
     if (run.vs) drawVersusLeftLane(ctx, m);
 
@@ -9421,7 +9549,7 @@
         ctx.stroke();
       }
       drawMarbleShowa(ctx, run.vs ? versusMarbleSkin(m, b.owner || 0) : m, b.x, b.y, b.r, b.hasRecycle);
-      if (run.vs) drawVsCrest(ctx, vsCos(b.owner || 0).crest, b.x, b.y, b.r);
+      if (run.vs) { drawVsOwnerRing(ctx, b.owner || 0, b.x, b.y, b.r); drawVsCrest(ctx, vsCos(b.owner || 0).crest, b.x, b.y, b.r); }
     });
 
     // Sparks & Outlined Popups
@@ -10248,6 +10376,7 @@
     vsBar.classList.add('hidden');
     vsModal.classList.add('hidden');
     vsDraftEl.classList.add('hidden');
+    vsMarbleEl.classList.add('hidden');
     if (net) netLeave(true);
     renderHub();
   });
