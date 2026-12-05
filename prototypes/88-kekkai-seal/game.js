@@ -42,7 +42,6 @@
   const homeScreen = document.getElementById('homeScreen');
   const homeRankTitle = document.getElementById('homeRankTitle');
   const homeMagatama = document.getElementById('homeMagatama');
-  const homeThemeBtn = document.getElementById('homeThemeBtn');
   const homeSoundBtn = document.getElementById('homeSoundBtn');
   const homeProgressPill = document.getElementById('homeProgressPill');
   const homeStartBtn = document.getElementById('homeStartBtn');
@@ -90,9 +89,6 @@
   const confirmRulesBtn = document.getElementById('confirmRulesBtn');
   const rulesOverlay = document.getElementById('rulesOverlay');
 
-  const openThemeBtn = document.getElementById('openThemeBtn');
-  const themePopover = document.getElementById('themePopover');
-  const themeOptions = document.getElementById('themeOptions');
 
   const stageChapter = document.getElementById('stageChapter');
   const stageTitle = document.getElementById('stageTitle');
@@ -316,29 +312,13 @@
     return val || fallback;
   }
 
-  const VALID_THEMES = ['kachiiro-yakou', 'ukiyo-washi', 'ouma-twilight'];
-
-  function applyTheme(themeId) {
-    const safeTheme = VALID_THEMES.includes(themeId) ? themeId : 'kachiiro-yakou';
-    document.body.setAttribute('data-theme', safeTheme);
-    try {
-      localStorage.setItem(THEME_KEY, safeTheme);
-    } catch {}
-    themeOptions.querySelectorAll('.theme-opt').forEach((btn) => {
-      btn.classList.toggle('active', btn.getAttribute('data-theme') === safeTheme);
-    });
-    populateRuleIcons();
-    if (LEVELS.length > 0 && grid.length > 0) {
-      renderBoard();
-    }
-  }
-
+  // 視覺風格收斂成一套「勝色夜行」；舊存檔裡的其他風格一律改回這套
   function initTheme() {
-    let saved = 'kachiiro-yakou';
+    document.body.setAttribute('data-theme', 'kachiiro-yakou');
     try {
-      saved = localStorage.getItem(THEME_KEY) || 'kachiiro-yakou';
+      localStorage.removeItem(THEME_KEY);
     } catch {}
-    applyTheme(saved);
+    populateRuleIcons();
   }
 
   // =========================================================
@@ -2147,29 +2127,6 @@
   soundToggleBtn.addEventListener('click', toggleSound);
   homeSoundBtn.addEventListener('click', toggleSound);
 
-  // Theme Popover
-  openThemeBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const open = themePopover.classList.toggle('open');
-    themePopover.setAttribute('aria-hidden', String(!open));
-  });
-
-  themeOptions.querySelectorAll('.theme-opt').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      applyTheme(btn.getAttribute('data-theme'));
-      themePopover.classList.remove('open');
-      themePopover.setAttribute('aria-hidden', 'true');
-    });
-  });
-
-  document.addEventListener('click', (e) => {
-    if (themePopover.classList.contains('open') && !themePopover.contains(e.target)) {
-      themePopover.classList.remove('open');
-      themePopover.setAttribute('aria-hidden', 'true');
-    }
-  });
-
   // Rules Modal
   openRulesBtn.addEventListener('click', () => rulesOverlay.classList.add('open'));
   closeRulesBtn.addEventListener('click', () => rulesOverlay.classList.remove('open'));
@@ -2353,12 +2310,6 @@
   }
 
   backHomeBtn.addEventListener('click', showHome);
-
-  homeThemeBtn.addEventListener('click', () => {
-    const cur = document.body.getAttribute('data-theme') || 'kachiiro-yakou';
-    const next = VALID_THEMES[(VALID_THEMES.indexOf(cur) + 1) % VALID_THEMES.length];
-    applyTheme(next);
-  });
 
   homeStartBtn.addEventListener('click', () => {
     Audio.ensureContext();
