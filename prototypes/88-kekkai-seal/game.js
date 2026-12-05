@@ -7,6 +7,7 @@
   const YOKAI_BY_ID = Object.fromEntries(YOKAI_CATALOG.map((y) => [y.id, y]));
   const Audio = window.KekkaiAudio;
   const Daily = window.KekkaiDaily;
+  const Platform = window.KekkaiPlatform;
   const Solver = window.KekkaiSolver;
 
   const STORAGE_KEY = 'kekkai_seal_cleared_v1';
@@ -34,6 +35,9 @@
   const REVIVE_MAX = 3;
 
   const HINT_COST = 30;
+  // 激勵廣告：古社每天可看 3 次、每次 40 勾玉
+  const AD_MAGATAMA = 40;
+  const AD_DAILY_MAX = 3;
   const BASE_FREE_HINTS = 1;
   const FLAWLESS_BONUS = 50;
 
@@ -175,7 +179,8 @@
       items: { revive: 0 },
       daily: { lastDate: '', streak: 0, seals: 0, sealTotal: 0, perfectDays: 0, tally: null },
       endless: { best: 0 },
-      refund: 0
+      refund: 0,
+      adDaily: { date: '', n: 0 }
     };
     try {
       const raw = localStorage.getItem(META_KEY);
@@ -195,6 +200,7 @@
         daily: { ...def.daily, ...(parsed.daily || {}) },
         endless: { ...def.endless, ...(parsed.endless || {}) },
         refund,
+        adDaily: { date: '', n: 0, ...(parsed.adDaily || {}) },
         refundSeen: !!parsed.refundSeen && newlyRefunded === 0
       };
     } catch {
@@ -682,6 +688,7 @@
     undoStack = [];
     hintsUsed = 0;
     missCount = 0;
+    if (Platform) Platform.gameplayStart();
     // 每日急件的失誤與天眼通當天累計：退出重進不會洗掉，朱印才算數
     if (isDailyMode && meta.daily.lastDate !== getTodayKey()) {
       const t = meta.daily.tally;
@@ -1725,7 +1732,29 @@
       showHintToast('墨丸：「續命符燒掉了。這一夜再輸，就真的要從頭來了。」');
     });
   }
+  const adReviveBtn = document.getElementById('adReviveBtn');
+  // 沒有續命符時，可以看一段廣告續命（和續命符共用「每次挑戰一次」）
+  function canAdRevive() {
+    return isEndlessMode && !endlessRun.reviveUsed && !(meta.items.revive > 0);
+  }
+  if (adReviveBtn) {
+    adReviveBtn.addEventListener('click', () => {
+      if (!canAdRevive()) return;
+      watchAd('revive').then((ok) => {
+        if (!ok || !canAdRevive()) return;
+        endlessRun.reviveUsed = true;
+        spiritPower = getMaxSpiritPower();
+        errorFlashCells.clear();
+        failOverlay.classList.remove('open');
+        updateSpiritPowerUI();
+        renderBoard();
+        updateToolbar();
+        showHintToast('墨丸：「靈火借到了。這一夜再輸，就真的要從頭來了。」');
+      });
+    });
+  }
   function updateFailOverlayText() {
+    if (adReviveBtn) adReviveBtn.classList.toggle('hidden', !canAdRevive());
     if (reviveBtn) {
       reviveBtn.classList.toggle('hidden', !canRevive());
       reviveBtn.textContent = `燒一張續命符（剩 ${meta.items.revive || 0}）`;
@@ -1744,7 +1773,7 @@
     const freeLeft = Math.max(0, getFreeHints() - hintsUsed);
     hintBtn.innerHTML = freeLeft > 0
       ? `天眼通<br /><small>免費 ${freeLeft}</small>`
-      : `天眼通<br /><small>勾玉 ${HINT_COST}</small>`;
+      : (meta.magatama >= HINT_COST ? `天眼通<br /><small>勾玉 ${HINT_COST}</small>` : '天眼通<br /><small>看廣告</small>');
   }
 
   function findHintCandidate(lvl) {
@@ -1811,25 +1840,49 @@
     const isFree = hintsUsed < getFreeHints();
     if (!isFree) {
       if (meta.magatama < HINT_COST) {
-        Audio.playError();
-        showHintToast(`勾玉不足（需要 ${HINT_COST}），本關免費天眼通已用完。`);
+        // 勾玉不夠：改看一段廣告換這次天眼通
+        watchAd('hint').then((ok) => {
+          if (!ok || isWon) return;
+          const again = findHintCandidate(activeLevel);
+          if (again) applyHint(again, `${again.reason}（看廣告換來的天眼通）`);
+        });
         return;
       }
       meta.magatama -= HINT_COST;
       saveMeta();
     }
+    applyHint(pick, isFree ? pick.reason : `${pick.reason}（消耗勾玉 ${HINT_COST}，剩 ${meta.magatama}）`);
+  });
+
+  function applyHint(pick, msg) {
     hintsUsed++;
     recordDailyTally();
-
     undoStack.push(cloneGrid(grid));
     errorFlashCells.clear();
     grid[pick.r][pick.c] = pick.want;
     Audio.playHint();
-    showHintToast(isFree ? pick.reason : `${pick.reason}（消耗勾玉 ${HINT_COST}，剩 ${meta.magatama}）`);
+    showHintToast(msg);
     updateHintButton();
     renderBoard({ r: pick.r, c: pick.c });
     updateToolbar();
-  });
+  }
+
+  /** 播激勵廣告；期間暫停背景音樂。回傳 Promise<boolean>（true＝看完） */
+  let adPlaying = false;
+  function watchAd(reason) {
+    if (adPlaying || !Platform) return Promise.resolve(false);
+    adPlaying = true;
+    const wasMuted = Audio.isMuted();
+    Audio.setMuted(true);
+    return Platform.showRewardedAd(reason)
+      .catch(() => false)
+      .then((ok) => {
+        adPlaying = false;
+        Audio.setMuted(wasMuted);
+        if (!ok) showHintToast('廣告沒有播完，這次不算。');
+        return ok;
+      });
+  }
 
   function showHintToast(msg) {
     hintToast.textContent = msg;
@@ -1846,6 +1899,10 @@
   // Non-blocking Victory Sequence + Magatama Rewards
   function triggerVictory() {
     isWon = true;
+    if (Platform) {
+      Platform.gameplayStop();
+      Platform.happytime();
+    }
     errorFlashCells.clear();
     const lvl = activeLevel;
     const today = getTodayKey();
@@ -2204,6 +2261,38 @@
       updateHomeUI();
     });
     shrineList.appendChild(item);
+
+    // 激勵廣告：每天限 AD_DAILY_MAX 次
+    const today = getTodayKey();
+    const used = meta.adDaily.date === today ? meta.adDaily.n : 0;
+    const left = Math.max(0, AD_DAILY_MAX - used);
+    const adRow = document.createElement('div');
+    adRow.className = 'shrine-item';
+    adRow.innerHTML = `
+      <div class="shrine-info">
+        <div class="shrine-name">香油錢<span class="shrine-lvl">今日剩 ${left}/${AD_DAILY_MAX}</span></div>
+        <div class="shrine-desc">看一段廣告，參拜的人會多投一點：每次 +${AD_MAGATAMA} 勾玉。</div>
+      </div>
+      <button type="button" class="shrine-up-btn" ${left <= 0 ? 'disabled' : ''}>
+        ${left <= 0 ? '明天再來' : '看廣告'}
+      </button>
+    `;
+    adRow.querySelector('.shrine-up-btn').addEventListener('click', () => {
+      if (left <= 0) return;
+      watchAd('magatama').then((ok) => {
+        if (!ok) return;
+        const d = getTodayKey();
+        const n = meta.adDaily.date === d ? meta.adDaily.n : 0;
+        if (n >= AD_DAILY_MAX) return;
+        meta.adDaily = { date: d, n: n + 1 };
+        meta.magatama += AD_MAGATAMA;
+        saveMeta();
+        Audio.playHint();
+        renderShrineModal();
+        updateHomeUI();
+      });
+    });
+    shrineList.appendChild(adRow);
   }
 
   homeShrineBtn.addEventListener('click', () => {
@@ -2296,6 +2385,7 @@
   }
 
   function showHome() {
+    if (Platform) Platform.gameplayStop();
     document.body.classList.remove('purified-mode');
     updateHomeUI();
     appShell.classList.add('hidden');
