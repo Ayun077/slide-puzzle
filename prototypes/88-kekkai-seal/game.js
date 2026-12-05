@@ -585,7 +585,7 @@
       const meTrapped = firstCat && trappedCats.some(([r, c]) => r === firstCat[0] && c === firstCat[1]);
       failReason = meTrapped
         ? '喂！我也被你圈進去了！黑貓（避）要留在線外。'
-        : '我的紙人替身被你封進去了！紙人跟我一樣，要留在線外。';
+        : '我的貓形式神被你封進去了！紙貓跟我一樣，要留在線外。';
     } else if (!spiritsOk) {
       failReason = '妖怪還有半個身子露在外面，整隻都要包進來。';
     } else if (ruleBroken) {
@@ -661,7 +661,7 @@
     stageTitle.textContent = lvl.title;
     // 委託簡訊在現身卡與開場劇情已經講過，盤面上方不再常駐；
     // 有妖術時由妖術列說明，沒有妖術時只留一行操作提示
-    stageSubtitle.textContent = '圈住妖怪，並讓每張封印符（數字）都生效';
+    stageSubtitle.textContent = '圈住妖怪，並讓每張符紙上的數字都生效';
     stageSubtitle.classList.toggle('hidden', !!Solver.getRule(lvl));
 
     if (lvl.catLine && !isDailyMode && !isEndlessMode) {
@@ -752,8 +752,13 @@
   });
   catDialogueBar.addEventListener('click', () => catDialogueBar.classList.toggle('collapsed'));
 
+  // 記住上一次畫面已生效的符紙，朱印動畫只在「剛生效」那一下播放
+  let fudaStampedPrev = new Set();
+  let fudaStampedNow = new Set();
+
   function renderBoard(pulseCell = null, rippleCell = null) {
     const lvl = activeLevel;
+    fudaStampedNow = new Set();
     const { rows, cols } = lvl;
     const width = cols * CELL + PAD * 2;
     const height = rows * CELL + PAD * 2;
@@ -847,13 +852,13 @@
           );
         }
 
-        // 墨丸只有一隻：第一個「避」是墨丸本人，其餘是牠放出的紙人替身
+        // 墨丸只有一隻：第一個「避」是墨丸本人，其餘是牠剪出來的貓形式神
         if (catSet.has(`${r},${c}`)) {
           const first = (lvl.cats || [])[0];
           const isSumimaru = first && first[0] === r && first[1] === c;
           cellGroup.appendChild(isSumimaru
             ? createCatIcon(x + CELL / 2, y + CELL / 2, st === 1, vermCol, goldCol, bgShellCol)
-            : createPaperDollIcon(x + CELL / 2, y + CELL / 2, st === 1, vermCol, goldCol, bgShellCol));
+            : createPaperCatIcon(x + CELL / 2, y + CELL / 2, st === 1, vermCol, goldCol, bgShellCol));
         }
 
         // Clue numbers & Fox-mask liar
@@ -871,22 +876,27 @@
             }
           }
 
+          // 數字寫在符紙上：符紙要吸到剛好這麼多條紅線才會生效（蓋上朱印）
+          const fudaKey = `${lvl.id}:${r},${c}`;
+          const fresh = clueCls === 'clue-satisfied' && !fudaStampedPrev.has(fudaKey);
+          if (clueCls === 'clue-satisfied') fudaStampedNow.add(fudaKey);
+          cellGroup.appendChild(createFudaPaper(x + CELL / 2, y + CELL / 2, clue.liar, clueCls, vermCol, violetCol, goldCol, fresh));
           if (clue.liar) {
             cellGroup.appendChild(createFoxBadge(x + CELL - 13, y + 13, violetCol, vermCol));
             const txt = createSvgEl('text', {
-              x: x + CELL / 2 - 2,
-              y: y + CELL / 2 + 2,
-              'font-size': 21,
-              class: `clue-text ${clueCls}`
+              x: x + CELL / 2,
+              y: y + CELL / 2 - 2,
+              'font-size': 18,
+              class: `clue-text on-fuda ${clueCls}`
             });
             txt.textContent = `≠${clue.val}`;
             cellGroup.appendChild(txt);
           } else {
             const txt = createSvgEl('text', {
               x: x + CELL / 2,
-              y: y + CELL / 2 + 1,
-              'font-size': 24,
-              class: `clue-text ${clueCls}`
+              y: y + CELL / 2 - 2,
+              'font-size': 22,
+              class: `clue-text on-fuda ${clueCls}`
             });
             txt.textContent = String(clue.val);
             cellGroup.appendChild(txt);
@@ -895,6 +905,7 @@
       }
     }
     boardSvg.appendChild(cellGroup);
+    fudaStampedPrev = fudaStampedNow;
 
     // Layer 2: Grid vertex cross-stars
     const dotGroup = createSvgEl('g', { 'pointer-events': 'none' });
@@ -1171,21 +1182,51 @@
     return g;
   }
 
-  /** 紙人替身（形代）：墨丸放出的紙人，規則與墨丸相同（避） */
-  function createPaperDollIcon(cx, cy, warned, vermCol, goldCol, bgShellCol) {
+  /** 符紙：直式長條紙、上緣朱帶，生效時蓋上朱印 */
+  function createFudaPaper(cx, cy, liar, clueCls, vermCol, violetCol, goldCol, fresh) {
+    const w = 32;
+    const h = 46;
+    const g = createSvgEl('g', { transform: `translate(${cx}, ${cy})`, 'pointer-events': 'none', class: `fuda ${clueCls}` });
+    const band = liar ? violetCol : vermCol;
+    const edge = clueCls === 'clue-satisfied' ? goldCol : (clueCls === 'clue-error' ? vermCol : 'rgba(60,45,30,0.55)');
+    g.appendChild(createSvgEl('rect', {
+      x: -w / 2, y: -h / 2, width: w, height: h, rx: 1.5,
+      fill: liar ? '#ece3f1' : '#f1e8d2',
+      stroke: edge, 'stroke-width': clueCls === 'clue-satisfied' || clueCls === 'clue-error' ? 2 : 1,
+      class: 'fuda-paper'
+    }));
+    g.appendChild(createSvgEl('rect', { x: -w / 2 + 3, y: -h / 2 + 3, width: w - 6, height: 4, fill: band, opacity: 0.85 }));
+    g.appendChild(createSvgEl('line', { x1: -w / 2 + 3, y1: h / 2 - 5, x2: w / 2 - 3, y2: h / 2 - 5, stroke: band, 'stroke-width': 0.8, opacity: 0.6 }));
+    if (clueCls === 'clue-satisfied') {
+      // 生效朱印
+      g.appendChild(createSvgEl('rect', { x: 5, y: h / 2 - 13, width: 8, height: 8, fill: 'none', stroke: vermCol, 'stroke-width': 1.4, class: fresh ? 'fuda-stamp fresh' : 'fuda-stamp' }));
+      g.appendChild(createSvgEl('circle', { cx: 9, cy: h / 2 - 9, r: 1.4, fill: vermCol, class: fresh ? 'fuda-stamp fresh' : 'fuda-stamp' }));
+    }
+    return g;
+  }
+
+  /** 貓形式神：墨丸剪出來的紙貓，規則與墨丸相同（避） */
+  function createPaperCatIcon(cx, cy, warned, vermCol, goldCol, bgShellCol) {
     const g = createSvgEl('g', { transform: `translate(${cx}, ${cy - 3})`, 'pointer-events': 'none' });
     if (warned) {
       g.appendChild(createSvgEl('rect', { x: -24, y: -23, width: 48, height: 42, fill: 'none', stroke: vermCol, 'stroke-width': 2 }));
     }
     const paper = '#f3ecdc';
     const ink = '#3a3128';
-    g.appendChild(createSvgEl('circle', { cx: 0, cy: -14, r: 5.5, fill: paper, stroke: ink, 'stroke-width': 1.2 }));
+    // 尾巴
     g.appendChild(createSvgEl('path', {
-      d: 'M-4,-8 L-15,-4 L-13,1 L-5,-1 L-6,11 L-1.5,11 L0,4 L1.5,11 L6,11 L5,-1 L13,1 L15,-4 L4,-8 Z',
+      d: 'M8,9 Q18,9 16,0 Q15.4,-3.5 18.5,-5.5 L19.8,-3.6 Q17.6,-2 18.6,1 Q20,11.5 8.5,12 Z',
+      fill: paper, stroke: ink, 'stroke-width': 1.1, 'stroke-linejoin': 'round'
+    }));
+    // 坐姿的貓身與兩耳
+    g.appendChild(createSvgEl('path', {
+      d: 'M-9,-6 L-11,-19 L-4.5,-12.5 L4.5,-12.5 L11,-19 L9,-6 C9.5,-1.5 7.5,1 6,2 L10.5,9 Q11.5,12 8,12 L-8,12 Q-11.5,12 -10.5,9 L-6,2 C-7.5,1 -9.5,-1.5 -9,-6 Z',
       fill: paper, stroke: ink, 'stroke-width': 1.2, 'stroke-linejoin': 'round'
     }));
-    // 胸口的朱砂咒印
-    g.appendChild(createSvgEl('path', { d: 'M0,-5 L0,5 M-2.5,-2 L2.5,-2 M-2.5,1.5 L2.5,1.5', stroke: vermCol, 'stroke-width': 1.1, fill: 'none' }));
+    // 朱砂畫的眼睛、項圈與額上咒印
+    g.appendChild(createSvgEl('path', { d: 'M-5.5,-7 L-2.5,-6 M5.5,-7 L2.5,-6', stroke: vermCol, 'stroke-width': 1.4, 'stroke-linecap': 'round', fill: 'none' }));
+    g.appendChild(createSvgEl('path', { d: 'M-6,2.2 Q0,4.6 6,2.2', stroke: vermCol, 'stroke-width': 1.4, fill: 'none' }));
+    g.appendChild(createSvgEl('path', { d: 'M0,-12 L0,-9 M-1.5,-10.5 L1.5,-10.5', stroke: vermCol, 'stroke-width': 1, fill: 'none' }));
     g.appendChild(createSvgEl('rect', { x: -8, y: 12, width: 16, height: 12, fill: warned ? vermCol : bgShellCol, stroke: goldCol, 'stroke-width': 1 }));
     const lbl = createSvgEl('text', { x: 0, y: 18.5, 'font-size': 9, 'font-weight': 800, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: warned ? '#ffffff' : goldCol });
     lbl.textContent = '避';
@@ -1505,7 +1546,7 @@
           const firstCat = (lvl.cats || [])[0];
           const isSumimaru = firstCat && firstCat[0] === r && firstCat[1] === c;
           reason = catSet.has(`${r},${c}`)
-            ? (isSumimaru ? '式神墨丸（避）不可被封入結界，此格屬於安全區。' : '墨丸的紙人替身（避）不可被封入結界，此格屬於安全區。')
+            ? (isSumimaru ? '式神墨丸（避）不可被封入結界，此格屬於安全區。' : '墨丸的貓形式神（避）不可被封入結界，此格屬於安全區。')
             : '妖怪必須被完整包在紅線內，此格屬於封印區。';
         } else {
           // 優先揭示靠近數字或已佈陣處的格子，讓玩家能接著推理
