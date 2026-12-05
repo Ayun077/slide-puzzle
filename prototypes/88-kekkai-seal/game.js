@@ -979,12 +979,14 @@
       if (!ruleDef.marks) continue;
       const mk = ruleDef.marks(markView);
       const markGroup = createSvgEl('g', { 'pointer-events': 'none', class: `rule-marks rule-${mk.kind}` });
-      if (mk.kind === 'bolt') {
+      if (mk.kind === 'bolt' || mk.kind === 'mirror') {
+        // 雷獸：電光帶；無臉：淡色的列與行，提醒這兩排要等量
+        const band = mk.kind === 'bolt' ? 'rule-bolt-band' : 'rule-mirror-band';
         for (const r of mk.rowsAt) {
-          markGroup.appendChild(createSvgEl('rect', { x: PAD + 2, y: PAD + r * CELL + CELL / 2 - 3, width: cols * CELL - 4, height: 6, rx: 3, class: 'rule-bolt-band' }));
+          markGroup.appendChild(createSvgEl('rect', { x: PAD + 2, y: PAD + r * CELL + CELL / 2 - 3, width: cols * CELL - 4, height: 6, rx: 3, class: band }));
         }
         for (const c of mk.colsAt) {
-          markGroup.appendChild(createSvgEl('rect', { x: PAD + c * CELL + CELL / 2 - 3, y: PAD + 2, width: 6, height: rows * CELL - 4, rx: 3, class: 'rule-bolt-band' }));
+          markGroup.appendChild(createSvgEl('rect', { x: PAD + c * CELL + CELL / 2 - 3, y: PAD + 2, width: 6, height: rows * CELL - 4, rx: 3, class: band }));
         }
       } else {
         for (const [r, c] of mk.cells) {
@@ -1037,6 +1039,16 @@
         }
       }
       boardSvg.appendChild(markGroup);
+      // 無臉：即時顯示她所在列與行的圈內格數（雙妖時只在單一妖術的關卡顯示）
+      if (mk.kind === 'mirror' && Solver.getRuleList(lvl).length === 1) {
+        const rr = markView.yokai.r;
+        const cc = markView.yokai.c;
+        let inRow = 0;
+        let inCol = 0;
+        for (let k = 0; k < cols; k++) if (grid[rr][k] === 1) inRow++;
+        for (let k = 0; k < rows; k++) if (grid[k][cc] === 1) inCol++;
+        setRuleBarText(ruleDef, `<span class="rule-counter${inRow === inCol && inRow > 0 ? ' ok' : ''}">列 ${inRow}・行 ${inCol}</span>`);
+      }
       // 玉藻前：即時顯示已圈住幾條尾巴
       if (ruleDef.targetSize) {
         const y0 = lvl.yokai;

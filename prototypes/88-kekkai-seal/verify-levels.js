@@ -130,7 +130,6 @@ for (const id of ruleIds) {
     if (Solver.ruleViolations(lv, lv.solution).length) fail(`Rule ${id} #${k}: FAIL - 正解違反妖術`);
     checkUnique(lv, `Rule ${id} #${k}`);
     if (id === 'tengu' && !(lv.fogCells || []).length) fail(`Rule tengu #${k}: FAIL - 沒有霧`);
-    if (id === 'nopperabo' && lv.clues.some((cl) => lv.solution[cl.r][cl.c] === 1)) fail(`Rule nopperabo #${k}: FAIL - 圈內有數字`);
   }
   if (made < 6) fail(`Rule ${id}: FAIL - 8 次只生成 ${made} 題`);
 }

@@ -168,7 +168,8 @@
       water: 1 + Math.floor(rng() * 2),
       liars: Math.floor(rng() * 3),
       fill: 0.4 + rng() * 0.1,
-      keepRatio: 0.2
+      keepRatio: 0.2,
+      minDeep: 3
     });
     level.id = `daily-${dateKey.replace(/-/g, '')}`;
     level.chapter = 0;
@@ -191,7 +192,9 @@
       water: s >= 5 ? (s >= 9 ? 2 : 1) : 0,
       liars: s >= 8 ? (s >= 12 ? 2 : 1) : 0,
       fill: 0.45,
-      keepRatio: Math.max(0, 0.3 - 0.03 * s)
+      keepRatio: Math.max(0, 0.3 - 0.03 * s),
+      // 難度下限隨夜數提高；前兩夜是暖身不設限
+      minDeep: s <= 2 ? 0 : s <= 5 ? 1 : s <= 9 ? 2 : 3
     };
   }
 

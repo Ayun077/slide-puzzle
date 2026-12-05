@@ -5,6 +5,7 @@
  * 2. 在圈外擺墨丸、在迴路上選鳥居邊、在非迴路邊選水流邊、挑幾格做狐面假數。
  * 3. 先把所有一般格都填上數字提示，再以隨機順序逐一拿掉；拿掉後仍「不用猜就能推出全盤」才保留拿掉
  *    （推得出來必然唯一解；極少數生不出來時才退回只保證唯一解）。
+ *    opts.minDeep 設定難度下限：需要「假設一格再推」才能確定的格數至少這麼多。
  *    keepRatio 控制最後保留多少「可拿掉的提示」，數值越低越難。
  *
  * 只使用傳入的 rng（帶種子），同一個種子永遠產生同一題。
@@ -169,8 +170,15 @@
     const yokaiId = opts.yokaiId;
     const ys = YOKAI_SIZES[yokaiId] || 1;
     const maxNodes = opts.maxNodes || 20000;
+    // 難度下限：需要「假設一格再推」的步數至少 minDeep。
+    // 會直接送格子的妖術（雨女、雪女……）題目偏簡單，達不到就換一題；全都達不到時取最難的一題。
+    const minDeep = requireLogic ? (opts.minDeep || 0) : 0;
+    let best = null;
+    let bestDeep = -1;
 
     for (let attempt = 0; attempt < 40; attempt++) {
+      // 難度下限最多再試 12 次，避免手機上生題卡太久
+      if (best && attempt >= 12) break;
       const yokai = {
         id: yokaiId,
         r: randInt(rng, 0, rows - ys),
@@ -315,18 +323,36 @@
         }
       }
       // 依 keepRatio 加回一部分被拿掉的提示，降低難度
+      const minimal = current.slice();
       const keepN = Math.round(removable.length * (opts.keepRatio || 0));
       if (keepN > 0) {
         const back = removable.slice(0, keepN);
         current = current.concat(back);
       }
       // 提示依位置排序，讓輸出穩定好讀
-      current.sort((a, b) => a.r - b.r || a.c - b.c);
+      const byPos = (a, b) => a.r - b.r || a.c - b.c;
+      current.sort(byPos);
       level.clues = current;
       if (!Solver.satisfiesLevel(level, sol)) continue;
+      if (minDeep > 0) {
+        const deepOf = () => {
+          const res = Solver.solveLevel(level, 1, { logicOnly: true });
+          return res && res.deducible ? res.deepSteps : -1;
+        };
+        let deep = deepOf();
+        if (deep < minDeep && keepN > 0) {
+          // 太簡單：先不加回提示，用最少符紙的版本再量一次
+          level.clues = minimal.slice().sort(byPos);
+          deep = deepOf();
+        }
+        if (deep < minDeep) {
+          if (deep > bestDeep) { best = Object.assign({}, level, { clues: level.clues.slice() }); bestDeep = deep; }
+          continue;
+        }
+      }
       return level;
     }
-    return null;
+    return best;
   }
 
   /** 可以雙妖同陣的妖怪（排除需要事前準備或固定面積的大妖：天狗、玉藻前） */

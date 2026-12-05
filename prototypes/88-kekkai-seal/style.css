@@ -2013,3 +2013,11 @@ body.purified-mode .altar-backdrop {
 .pair-card .yokai-appear-rule { font-size: 11px; margin-top: 6px; }
 .yokai-rule-text .rule-line { display: block; }
 .yokai-seal-line > div + div { margin-top: 4px; }
+
+/* 無臉：她所在的列與行 */
+.rule-mirror-band {
+  fill: rgba(200, 210, 230, 0.10);
+  stroke: rgba(200, 210, 230, 0.45);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
