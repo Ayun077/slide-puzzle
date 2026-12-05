@@ -23,7 +23,7 @@
   const SHRINE_DEFS = [
     { id: 'torii', name: '朱紅鳥居', desc: '每關免費天眼通次數 +1 / 級（基本 1 次，之後每次消耗勾玉）。', costs: [120, 240, 400] },
     { id: 'bell', name: '神樂鈴殿', desc: '每次封印獲得的勾玉額外提升 +20% / 級。', costs: [120, 240, 400] },
-    { id: 'tree', name: '御神木', desc: 'Lv.1 靈火上限 4 盞；Lv.2 上限 5 盞；Lv.3 結界反噬時保留已佈下的陣。', costs: [150, 300, 480] },
+    { id: 'tree', name: '御神木', desc: '靈火上限 +1 盞 / 級（基本 3 盞，最高 6 盞）。', costs: [150, 300, 480] },
     { id: 'stele', name: '百鬼奉納碑', desc: '無傷封印（靈火全滿且未用天眼通）的勾玉獎勵 +25 / 級，並提升結界師位階。', costs: [100, 220, 360] }
   ];
 
@@ -91,7 +91,6 @@
   const stageChapter = document.getElementById('stageChapter');
   const stageTitle = document.getElementById('stageTitle');
   const stageSubtitle = document.getElementById('stageSubtitle');
-  const stageVerticalTag = document.getElementById('stageVerticalTag');
   const spiritPowerEl = document.getElementById('spiritPower');
   const statusPill = document.getElementById('statusPill');
 
@@ -104,8 +103,6 @@
   const playToolbar = document.getElementById('playToolbar');
   const victoryToolbar = document.getElementById('victoryToolbar');
   const victoryBannerText = document.getElementById('victoryBannerText');
-  const brushSealBtn = document.getElementById('brushSealBtn');
-  const brushSafeBtn = document.getElementById('brushSafeBtn');
   const undoBtn = document.getElementById('undoBtn');
   const resetBtn = document.getElementById('resetBtn');
   const hintBtn = document.getElementById('hintBtn');
@@ -136,7 +133,6 @@
   let hintsUsed = 0;
   let grid = []; // 0 = unknown, 1 = sealed (inside), 2 = safe (outside)
   let undoStack = [];
-  let activeBrush = 1;
   let spiritPower = 3;
   let isWon = false;
   let clearedSet = loadCleared();
@@ -195,15 +191,17 @@
 
   function getMaxSpiritPower() {
     const lv = meta.shrine.tree || 0;
-    return 3 + Math.min(lv, 2);
+    return 3 + Math.min(lv, 3);
   }
 
   function getFreeHints() {
     return BASE_FREE_HINTS + (meta.shrine.torii || 0);
   }
 
+  // 結界反噬時保留已佈下的陣（章節與每日都是預設）；
+  // 無盡委託靈火耗盡就是本輪結束，從第 1 夜重來
   function keepsBoardOnBacklash() {
-    return (meta.shrine.tree || 0) >= 3;
+    return !isEndlessMode;
   }
 
   function getTodayKey() {
@@ -647,12 +645,10 @@
     else levelIndicator.textContent = `${currentLevelIdx + 1}/${LEVELS.length}`;
     stageChapter.textContent = lvl.chapterTitle;
     stageTitle.textContent = lvl.title;
-    stageSubtitle.textContent = lvl.subtitle;
-    // 有妖術時，副標與妖術列講的是同一件事：只留妖術列
+    // 委託簡訊在現身卡與開場劇情已經講過，盤面上方不再常駐；
+    // 有妖術時由妖術列說明，沒有妖術時只留一行操作提示
+    stageSubtitle.textContent = '點格子圈住妖怪，紅線要接成一整圈';
     stageSubtitle.classList.toggle('hidden', !!Solver.getRule(lvl));
-    if (stageVerticalTag) {
-      stageVerticalTag.textContent = yInfo ? `${yInfo.rank}封印・${yInfo.name}` : `怪談・${lvl.chapter}`;
-    }
 
     if (lvl.catLine && !isDailyMode && !isEndlessMode) {
       catDialogueText.textContent = lvl.catLine;
@@ -1314,9 +1310,11 @@
     if (!cell) return;
 
     Audio.ensureContext();
-    const useBrush = e.button === 2 ? 2 : activeBrush;
+    // 單點循環：空白 → 封印 → 安全 → 空白；右鍵直接切換安全區。
+    // 拖曳時沿用第一格決定的狀態，一筆塗完一整片。
     const cur = grid[cell.r][cell.c];
-    dragTargetVal = cur === useBrush ? 0 : useBrush;
+    if (e.button === 2) dragTargetVal = cur === 2 ? 0 : 2;
+    else dragTargetVal = (cur + 1) % 3;
     isDragging = true;
     strokeSnapshotTaken = false;
     activePointerId = e.pointerId;
@@ -1344,18 +1342,10 @@
   boardSvg.addEventListener('pointerup', endDrag);
   boardSvg.addEventListener('pointercancel', endDrag);
 
-  function setBrush(val) {
-    activeBrush = val;
-    brushSealBtn.classList.toggle('active-seal', val === 1);
-    brushSafeBtn.classList.toggle('active-safe', val === 2);
-  }
-
   function updateToolbar() {
     undoBtn.disabled = undoStack.length === 0 || isWon;
   }
 
-  brushSealBtn.addEventListener('click', () => setBrush(1));
-  brushSafeBtn.addEventListener('click', () => setBrush(2));
 
   undoBtn.addEventListener('click', () => {
     if (undoStack.length === 0 || isWon) return;
@@ -1405,7 +1395,7 @@
 
   retryFailBtn.addEventListener('click', () => {
     if (keepsBoardOnBacklash()) {
-      // 御神木 Lv.3：保留已佈下的陣，只恢復靈火
+      // 保留已佈下的陣，只恢復靈火
       spiritPower = getMaxSpiritPower();
       errorFlashCells.clear();
       failOverlay.classList.remove('open');

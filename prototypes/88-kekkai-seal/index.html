@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=13" />
+  <link rel="stylesheet" href="style.css?v=14" />
 </head>
 <body data-theme="kachiiro-yakou">
   <!-- Shared Atmospheric Altar Backdrop (Rotating Japanese Compass + Drifting Spirit Dust) -->
@@ -126,7 +126,6 @@
         <h1 class="stage-title" id="stageTitle">末班車的紅線</h1>
         <p class="stage-subtitle" id="stageSubtitle">點選格子劃定封印區，以單一閉合紅線封住妖怪</p>
       </div>
-      <div class="stage-vertical-tag" id="stageVerticalTag">妖怪封印・提燈小僧</div>
     </section>
 
     <!-- Chapter 1 Companion Cat Whisper -->
@@ -151,15 +150,12 @@
     <!-- Minimal Bottom Dock (Playing Mode) -->
     <footer class="toolbar" id="playToolbar">
       <div class="toolbar-upper">
-        <div class="brush-group">
-          <button class="brush-btn active-seal" id="brushSealBtn" type="button">
-            <span class="brush-mark mark-seal"></span>
-            <span>封印區</span>
-          </button>
-          <button class="brush-btn" id="brushSafeBtn" type="button">
-            <span class="brush-mark mark-safe"></span>
-            <span>安全區</span>
-          </button>
+        <div class="tap-legend" aria-label="點格子的順序">
+          <span class="tap-step"><span class="brush-mark mark-seal"></span>封印</span>
+          <span class="tap-arrow">→</span>
+          <span class="tap-step"><span class="brush-mark mark-safe"></span>安全</span>
+          <span class="tap-arrow">→</span>
+          <span class="tap-step">清空</span>
         </div>
         <div class="spirit-power" id="spiritPower" title="剩餘靈力"></div>
       </div>
@@ -267,7 +263,7 @@
           </svg>
           <div class="rule-hero-text">
             <strong>核心法則：點格成線 ＋ 蓋印發動</strong>
-            <p>點選格子劃為「封印區」，外圍會自動連成紅線。形成<strong>單一閉合紅線</strong>後，按右下角 <strong>結界發動</strong> 印章！</p>
+            <p>點一下格子劃為「封印區」，再點一下標成「安全區」，第三下清空；封印區外圍會自動連成紅線。形成<strong>單一閉合紅線</strong>後，按右下角 <strong>結界發動</strong> 印章！</p>
             <p class="rule-sub">格子數字（0～3）＝ 該格四周有幾條紅線。</p>
           </div>
         </div>
@@ -344,6 +340,6 @@
   <script src="generator.js?v=11"></script>
   <script src="daily.js?v=11"></script>
   <script src="audio.js?v=11"></script>
-  <script src="game.js?v=13"></script>
+  <script src="game.js?v=14"></script>
 </body>
 </html>
