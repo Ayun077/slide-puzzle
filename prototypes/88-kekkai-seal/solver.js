@@ -333,14 +333,46 @@
       marks: () => ({ kind: 'tube', cells: [] })
     },
     nopperabo: {
-      name: '無臉', short: '有數字的格子都在圈外',
-      desc: '結界內沒有臉：有數字的格子（包括狐面）一定在結界外。',
-      watch: (level) => (level.clues || []).map((cl) => [cl.r, cl.c]),
-      presetOutside: (level) => (level.clues || []).map((cl) => [cl.r, cl.c]),
-      clueAllowed: (level, r, c, sol) => sol[r][c] === 0,
-      partial: (level, get) => (level.clues || []).every((cl) => get(cl.r, cl.c) !== 1),
-      bad: (level, get) => (level.clues || []).filter((cl) => get(cl.r, cl.c) === 1).map((cl) => [cl.r, cl.c]),
-      marks: () => ({ kind: 'face', cells: [] })
+      // 舊版「有數字的格子一定在圈外」等於把每張符紙的位置都送給玩家，改成需要推理的計數規則
+      name: '無臉', short: '所在的列與行，圈內格數一樣多',
+      desc: '看不出無臉妖面向哪一邊：她所在的那一橫列與那一直行，圈在結界內的格子數必須一樣多。',
+      lines: (level) => {
+        const { rows, cols } = level;
+        const { r, c } = level.yokai;
+        return {
+          row: Array.from({ length: cols }, (_, k) => [r, k]),
+          col: Array.from({ length: rows }, (_, k) => [k, c])
+        };
+      },
+      watch: (level) => {
+        const { row, col } = YOKAI_RULES.nopperabo.lines(level);
+        return row.concat(col);
+      },
+      growOk: () => true,
+      partial: (level, get) => {
+        const { row, col } = YOKAI_RULES.nopperabo.lines(level);
+        const tally = (line) => {
+          let ones = 0;
+          let open = 0;
+          for (const [r, c] of line) {
+            const v = get(r, c);
+            if (v === 1) ones++;
+            else if (v === -1) open++;
+          }
+          return [ones, ones + open];
+        };
+        const [rLo, rHi] = tally(row);
+        const [cLo, cHi] = tally(col);
+        return rLo <= cHi && cLo <= rHi;
+      },
+      bad: (level, get) => {
+        const { row, col } = YOKAI_RULES.nopperabo.lines(level);
+        const ins = (line) => line.filter(([r, c]) => get(r, c) === 1);
+        const a = ins(row);
+        const b = ins(col);
+        return a.length === b.length ? [] : a.concat(b);
+      },
+      marks: (level) => ({ kind: 'mirror', rowsAt: [level.yokai.r], colsAt: [level.yokai.c] })
     },
     tengu: {
       name: '神隱', short: '霧中那排沒有數字',
@@ -676,6 +708,7 @@
       };
       // 第二層：假設某格的值，用第一層推下去；推出矛盾就確定是另一個值
       let probes = 0;
+      let deepSteps = 0; // 需要「假設一格再推」才確定的格數，越多越難
       if (!basic()) return { deducible: false, contradiction: true };
       let progress = true;
       while (progress) {
@@ -691,6 +724,7 @@
             g.set(saved);
             probes++;
             if (!ok) {
+              deepSteps++;
               g[i] = 1 - v;
               if (!basic()) return { deducible: false, contradiction: true };
               progress = true;
@@ -702,7 +736,7 @@
       let unknown = 0;
       for (let i = 0; i < n; i++) if (g[i] === -1) unknown++;
       const deducible = unknown === 0 && satisfiesLevel(level, toGridNow());
-      return { deducible, unknown, probes };
+      return { deducible, unknown, probes, deepSteps };
     }
 
     // 搜尋順序：由提示多的地方開始（列優先即可讓區域限制盡早生效）
