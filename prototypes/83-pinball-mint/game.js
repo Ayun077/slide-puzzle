@@ -28,6 +28,7 @@
   const W = canvas.width;   // 600
   const H = canvas.height;  // 760
   const CHUTE_X = 536;      // Main playfield x: 22..536 (width 514), shooter chute x: 536..578
+  const VS_LANE_X = W - CHUTE_X; // 對戰模式左側發射道隔板 x=64（與右側以畫布中線對稱）
 
   const backToHubBtn = document.getElementById('backToHubBtn');
   const stageShortTitle = document.getElementById('stageShortTitle');
@@ -5594,7 +5595,10 @@
     gameView.classList.toggle('vs-mode', mode === 'versus');
     vsBar.classList.toggle('hidden', mode !== 'versus');
     vsModal.classList.add('hidden');
-    if (mode === 'versus') initVersusState();
+    if (mode === 'versus') {
+      run.pegs = run.pegs.filter(p => !(p.type === 'pin' && p.x < VS_LANE_X + 22));
+      initVersusState();
+    }
     assignLuckyPegs();
     if (stage.id === 0 && (forceCoach || !save.tutorialDone)) {
       const centerPeg = run.pegs.find(p => Math.abs(p.x - 278) < 12 && Math.abs(p.y - 345) < 12);
@@ -6627,6 +6631,9 @@
     return list[Math.floor(Math.random() * list.length)].id;
   }
 
+  // 對戰模式場地左緣（左側多一條發射道）
+  function fieldLeft() { return run && run.vs ? VS_LANE_X : 22; }
+
   function startVersus(stageId) {
     vsModal.classList.add('hidden');
     startStage(stageId == null ? pickVersusStage() : stageId, 'versus');
@@ -6784,16 +6791,49 @@
     addPopup(p.x, p.y - 20, `${L('過路費', '通行料', 'Toll')} +$${toll}`, VS_SIDES[p.owner].col);
   }
 
-  function drawVersusPegOwners(c) {
-    // 左右兩條發射軌提示
+  // 紅方左側發射道：暗底、隔板、單向擋片、彈簧、待發珠（與右側鏡像）
+  function drawVersusLeftLane(c, m) {
+    const lx = VS_LANE_X;
+    const mx = W - 557; // 43
     c.save();
-    c.setLineDash([6, 8]);
-    c.lineWidth = 2;
-    c.globalAlpha = 0.35;
+    c.fillStyle = 'rgba(20, 12, 8, 0.86)';
+    c.fillRect(22, 140, lx - 22, H - 162);
     c.strokeStyle = VS_SIDES[0].col;
-    c.beginPath(); c.moveTo(W - 557, 650); c.lineTo(W - 557, 170); c.stroke();
+    c.globalAlpha = 0.28;
+    c.lineWidth = 2;
+    c.setLineDash([5, 9]);
+    c.beginPath(); c.moveTo(mx, 650); c.lineTo(mx, 170); c.stroke();
     c.restore();
-    if (run.vs.drops[0] > 0) drawMarbleShowa(c, run.marble, W - 557, 664, run.marble.r);
+
+    c.strokeStyle = INK;
+    c.lineWidth = 8;
+    c.beginPath(); c.moveTo(lx, 145); c.lineTo(lx, H - 22); c.stroke();
+    c.strokeStyle = '#c9973b';
+    c.lineWidth = 3;
+    c.beginPath(); c.moveTo(lx, 145); c.lineTo(lx, H - 22); c.stroke();
+    c.strokeStyle = '#a82b24';
+    c.lineWidth = 4;
+    c.beginPath(); c.moveTo(lx, 145); c.lineTo(lx + 10, 72); c.stroke();
+
+    const knobY = 675 + run.vs.charge[0].pull * 54;
+    c.strokeStyle = '#d4a23c';
+    c.lineWidth = 3;
+    c.beginPath();
+    for (let k = 0; k <= 7; k++) {
+      const sy = knobY + (k / 7) * (H - 28 - knobY);
+      const sx = mx + (k % 2 === 0 ? -9 : 9);
+      if (k === 0) c.moveTo(mx, sy); else c.lineTo(sx, sy);
+    }
+    c.stroke();
+    c.fillStyle = '#a82b24';
+    c.strokeStyle = INK;
+    c.lineWidth = 2.5;
+    c.fillRect(mx - 15, knobY - 12, 30, 14);
+    c.strokeRect(mx - 15, knobY - 12, 30, 14);
+    if (run.vs.drops[0] > 0) drawMarbleShowa(c, versusMarbleSkin(m, 0), mx, knobY - 14 - m.r, m.r);
+  }
+
+  function drawVersusPegOwners(c) {
     run.pegs.forEach(p => {
       if (p.owner == null || !isModPeg(p)) return;
       c.save();
@@ -7653,7 +7693,8 @@
     const subDt = (dt * run.speed) / subSteps;
     const m = run.marble;
     const comboExtra = 0;
-    const slotW = (CHUTE_X - 22) / 5;
+    const fieldL = fieldLeft();
+    const slotW = (CHUTE_X - fieldL) / 5;
     const boss = currentBoss();
 
     run.bulbTimer += dt * (run.tulipOpen > 0 ? 10 : 3);
@@ -7796,6 +7837,10 @@
 
         resolveSegmentCollision(b, CHUTE_X, 145, CHUTE_X, H - 22, 0.78, 'wood');
         if (b.inPlay) resolveSegmentCollision(b, CHUTE_X, 22, CHUTE_X, 145, 0.8, 'wood');
+        if (run.vs) {
+          resolveSegmentCollision(b, VS_LANE_X, 145, VS_LANE_X, H - 22, 0.78, 'wood');
+          if (b.inPlay) resolveSegmentCollision(b, VS_LANE_X, 22, VS_LANE_X, 145, 0.8, 'wood');
+        }
 
         if (!b.inPlay) continue;
 
@@ -8020,8 +8065,8 @@
         }
 
         if (b.phaseTimer <= 0) {
-          resolveSegmentCollision(b, 22, 340, 50, 405, 1.05, 'wood');
-          resolveSegmentCollision(b, 50, 405, 22, 470, 1.05, 'wood');
+          resolveSegmentCollision(b, fieldL, 340, fieldL + 28, 405, 1.05, 'wood');
+          resolveSegmentCollision(b, fieldL + 28, 405, fieldL, 470, 1.05, 'wood');
           resolveSegmentCollision(b, CHUTE_X, 340, CHUTE_X - 28, 405, 1.05, 'wood');
           resolveSegmentCollision(b, CHUTE_X - 28, 405, CHUTE_X, 470, 1.05, 'wood');
 
@@ -8314,14 +8359,14 @@
         }
 
         // Subtle golden flash on center jackpot dive without slowing framerate
-        if (!b.jpSlowTriggered && b.vy > 40 && b.y > H - 150 && b.y <= H - 52 && b.x >= 22 + slotW * 2 + 6 && b.x <= 22 + slotW * 3 - 6) {
+        if (!b.jpSlowTriggered && b.vy > 40 && b.y > H - 150 && b.y <= H - 52 && b.x >= fieldL + slotW * 2 + 6 && b.x <= fieldL + slotW * 3 - 6) {
           b.jpSlowTriggered = true;
           run.feverFlash = Math.max(run.feverFlash || 0, 0.35);
         }
 
         // Bottom Pocket Landing
         if (b.y > H - 48) {
-          const slotIdx = Math.min(4, Math.max(0, Math.floor(((b.x - 22) / (CHUTE_X - 22)) * 5)));
+          const slotIdx = Math.min(4, Math.max(0, Math.floor(((b.x - fieldL) / (CHUTE_X - fieldL)) * 5)));
           if (slotIdx === 0 || slotIdx === 4) {
             const sIdx = slotIdx === 0 ? 0 : 1;
             if (run.edgeSpringsLeft && run.edgeSpringsLeft[sIdx] > 0) {
@@ -8723,7 +8768,7 @@
     ctx.beginPath(); ctx.moveTo(CHUTE_X, 145); ctx.lineTo(CHUTE_X - 10, 72); ctx.stroke();
 
     // Right-Side Coiled Spring Plunger
-    const pullPx = run.plungerPull * 54;
+    const pullPx = (run.vs ? run.vs.charge[1].pull : run.plungerPull) * 54;
     const knobY = 675 + pullPx;
     ctx.strokeStyle = '#d4a23c';
     ctx.lineWidth = 3;
@@ -8746,7 +8791,7 @@
     ctx.fillStyle = th.rail;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(22, 340); ctx.lineTo(50, 405); ctx.lineTo(22, 470); ctx.closePath(); ctx.fill(); ctx.stroke();
+    { const fl = fieldLeft(); ctx.beginPath(); ctx.moveTo(fl, 340); ctx.lineTo(fl + 28, 405); ctx.lineTo(fl, 470); ctx.closePath(); ctx.fill(); ctx.stroke(); }
     ctx.beginPath(); ctx.moveTo(CHUTE_X, 340); ctx.lineTo(CHUTE_X - 28, 405); ctx.lineTo(CHUTE_X, 470); ctx.closePath(); ctx.fill(); ctx.stroke();
 
     // Pass-Through Tulip Trigger Ring ("開")
@@ -8769,6 +8814,7 @@
       ctx.strokeStyle = th.rail; ctx.lineWidth = 7;
       ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
     });
+    if (run.vs) drawVersusLeftLane(ctx, m);
 
     // Moving bumpers
     run.movers.forEach(mv => {
@@ -8840,7 +8886,8 @@
     });
 
     // Bottom Enamel Sign Pockets + Physical Dividers + Center Tulip Petals
-    const slotW = (CHUTE_X - 22) / 5;
+    const fieldL = fieldLeft();
+    const slotW = (CHUTE_X - fieldL) / 5;
     run.stage.slots.forEach((mult, idx) => {
       const isCenter = idx === 2;
       let baseSlot = mult;
@@ -8859,7 +8906,7 @@
         if (run.tulipOpen > 0) totalM += 2 + (save.upgrades.tulipBoost || 0);
       }
       const isJackpot = mult >= 5;
-      const px = 22 + idx * slotW + 12;
+      const px = fieldL + idx * slotW + 12;
       const py = H - 62;
       const pw = slotW - 24;
       const ph = 36;
@@ -8868,7 +8915,7 @@
         const openAngle = run.tulipOpen > 0 ? (0.55 + (save.upgrades.tulipBoost || 0) * 0.08) : 0.12;
         [-1, 1].forEach(dir => {
           ctx.save();
-          ctx.translate(22 + 2.5 * slotW + dir * 24, H - 86);
+          ctx.translate(fieldL + 2.5 * slotW + dir * 24, H - 86);
           ctx.rotate(dir * openAngle);
           ctx.fillStyle = run.tulipOpen > 0 ? '#fde047' : '#a82b24';
           ctx.strokeStyle = INK;
@@ -8912,10 +8959,10 @@
       ctx.font = '900 15px "Noto Serif TC", serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(isJackpot ? `${L('大當','大当','JP')} x${totalM}` : `x${totalM}`, 22 + (idx + 0.5) * slotW, py + ph / 2 + 1);
+      ctx.fillText(isJackpot ? `${L('大當','大当','JP')} x${totalM}` : `x${totalM}`, fieldL + (idx + 0.5) * slotW, py + ph / 2 + 1);
 
       if (idx > 0) {
-        const dx = 22 + idx * slotW;
+        const dx = fieldL + idx * slotW;
         ctx.fillStyle = th.woodHi;
         ctx.strokeStyle = INK;
         ctx.lineWidth = 2.5;
