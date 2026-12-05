@@ -332,6 +332,41 @@
       bad: (level, get) => fatBlocks(level, get),
       marks: () => ({ kind: 'tube', cells: [] })
     },
+    jorogumo: {
+      // 周圍八格（含斜角）依順時針排成一圈，像蛛網的外框
+      name: '蛛網', short: '周圍八格恰好四格在圈內',
+      desc: '絡新婦把網張在身邊：她周圍八格（含斜角）恰好有四格在結界內，一半是網、一半是空。',
+      ring: (level) => {
+        const { r, c } = level.yokai;
+        return [[r - 1, c], [r - 1, c + 1], [r, c + 1], [r + 1, c + 1], [r + 1, c], [r + 1, c - 1], [r, c - 1], [r - 1, c - 1]]
+          .filter((q) => inBoard(level, q));
+      },
+      watch: (level) => YOKAI_RULES.jorogumo.ring(level),
+      genSeed: (level, rng) => {
+        // 從一圈裡取連續四格（彼此相連、也碰得到絡新婦），區域才長得出來
+        const { r, c } = level.yokai;
+        const full = [[r - 1, c], [r - 1, c + 1], [r, c + 1], [r + 1, c + 1], [r + 1, c], [r + 1, c - 1], [r, c - 1], [r - 1, c - 1]];
+        const arcs = [];
+        for (let s = 0; s < 8; s++) {
+          const arc = [0, 1, 2, 3].map((k) => full[(s + k) % 8]);
+          if (arc.every((q) => inBoard(level, q))) arcs.push(arc);
+        }
+        return arcs.length ? arcs[Math.floor(rng() * arcs.length)] : [];
+      },
+      growOk: (level, get) => YOKAI_RULES.jorogumo.ring(level).filter(([r, c]) => get(r, c) === 1).length <= 4,
+      partial: (level, get) => {
+        const ring = YOKAI_RULES.jorogumo.ring(level);
+        const ones = ring.filter(([r, c]) => get(r, c) === 1).length;
+        const maybe = ring.filter(([r, c]) => get(r, c) !== 0).length;
+        return ones <= 4 && maybe >= 4;
+      },
+      bad: (level, get) => {
+        const ones = YOKAI_RULES.jorogumo.ring(level).filter(([r, c]) => get(r, c) === 1);
+        if (ones.length === 4) return [];
+        return ones.length > 4 ? ones : yokaiCells(level);
+      },
+      marks: (level) => ({ kind: 'web', cells: YOKAI_RULES.jorogumo.ring(level) })
+    },
     nopperabo: {
       // 舊版「有數字的格子一定在圈外」等於把每張符紙的位置都送給玩家，改成需要推理的計數規則
       name: '無臉', short: '所在的列與行，圈內格數一樣多',
