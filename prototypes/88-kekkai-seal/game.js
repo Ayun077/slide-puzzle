@@ -137,6 +137,7 @@
   let prevSegKeys = new Set(); // 上一次畫面的紅線段，用來找出「新長出來」的線段做生長動畫
   let activeLevel = null; // 目前遊玩中的關卡資料（每日急件為變換後的關卡）
   let hintsUsed = 0;
+  let missCount = 0; // 本關發動失敗（扣靈火）的次數；反噬補滿靈火也不會歸零
   let grid = []; // 0 = unknown, 1 = sealed (inside), 2 = safe (outside)
   let undoStack = [];
   let spiritPower = 3;
@@ -148,6 +149,7 @@
   let hintTimer = null;
   let errorFlashCells = new Set();
   const LINK_SEEN_KEY = 'kekkai_seal_link_seen_v1';
+  const SEAL_SEEN_KEY = 'kekkai_seal_daily_seal_seen_v1';
 
   // Drag painting state
   let isDragging = false;
@@ -175,7 +177,7 @@
       magatama: 0,
       shrine: { stele: 0 },
       items: { revive: 0 },
-      daily: { lastDate: '', streak: 0 },
+      daily: { lastDate: '', streak: 0, seals: 0, sealTotal: 0, perfectDays: 0, tally: null },
       endless: { best: 0 },
       refund: 0
     };
@@ -208,6 +210,24 @@
     try {
       localStorage.setItem(META_KEY, JSON.stringify(meta));
     } catch {}
+  }
+
+  /** 每日急件朱印：首次通關時依失誤＋天眼通次數決定，0 次 3 枚、2 次以內 2 枚、其餘 1 枚 */
+  function dailySealsFor(miss, hints) {
+    const n = miss + hints;
+    if (n === 0) return 3;
+    if (n <= 2) return 2;
+    return 1;
+  }
+
+  function sealMarks(n) {
+    return `${n}／3`;
+  }
+
+  function recordDailyTally() {
+    if (!isDailyMode || isWon || meta.daily.lastDate === getTodayKey()) return;
+    meta.daily.tally = { date: getTodayKey(), miss: missCount, hints: hintsUsed };
+    saveMeta();
   }
 
   function getMaxSpiritPower() {
@@ -681,6 +701,15 @@
     grid = Array.from({ length: lvl.rows }, () => Array(lvl.cols).fill(0));
     undoStack = [];
     hintsUsed = 0;
+    missCount = 0;
+    // 每日急件的失誤與天眼通當天累計：退出重進不會洗掉，朱印才算數
+    if (isDailyMode && meta.daily.lastDate !== getTodayKey()) {
+      const t = meta.daily.tally;
+      if (t && t.date === getTodayKey()) {
+        missCount = Number(t.miss) || 0;
+        hintsUsed = Number(t.hints) || 0;
+      }
+    }
     spiritPower = getMaxSpiritPower();
     isWon = false;
     errorFlashCells = new Set();
@@ -714,6 +743,11 @@
       // 第一次遇到結緣符：墨丸解釋一次，之後規則說明裡查得到
       localStorage.setItem(LINK_SEEN_KEY, '1');
       catDialogueText.textContent = '「看到那條紅繩了嗎？綁在一起的兩格是一家人——要嘛一起圈進來，要嘛一起留在外面。繩子中間斷掉的是斷緣符，兩頭剛好相反：一個在裡面、一個在外面。」';
+      catDialogueBar.classList.remove('hidden', 'collapsed');
+    } else if (isDailyMode && meta.daily.lastDate !== getTodayKey() && !localStorage.getItem(SEAL_SEEN_KEY)) {
+      // 第一次玩計分版每日急件：說明朱印怎麼算
+      localStorage.setItem(SEAL_SEEN_KEY, '1');
+      catDialogueText.textContent = '「每日急件改成蓋朱印了。發動失敗、用天眼通都算一次失誤：零失誤三枚，兩次以內兩枚，再多就一枚。只算今天第一次封印，退出重來也照樣記帳喔。」';
       catDialogueBar.classList.remove('hidden', 'collapsed');
     } else {
       catDialogueBar.classList.add('hidden');
@@ -1648,6 +1682,8 @@
     }
 
     spiritPower = Math.max(0, spiritPower - 1);
+    missCount++;
+    recordDailyTally();
     updateSpiritPowerUI();
     Audio.playError();
     errorFlashCells = res.badCells;
@@ -1798,6 +1834,7 @@
       saveMeta();
     }
     hintsUsed++;
+    recordDailyTally();
 
     undoStack.push(cloneGrid(grid));
     errorFlashCells.clear();
@@ -1827,13 +1864,14 @@
     errorFlashCells.clear();
     const lvl = activeLevel;
     const today = getTodayKey();
-    const flawless = spiritPower === getMaxSpiritPower() && hintsUsed === 0;
+    const flawless = missCount === 0 && hintsUsed === 0;
     const flawlessBonus = FLAWLESS_BONUS + 25 * (meta.shrine.stele || 0);
 
-    // 勾玉獎勵：章節關首次通關 100、重玩 10；每日急件當天首次 150、再玩不給。
+    // 勾玉獎勵：章節關首次通關 100、重玩 10；每日急件當天首次 100＋朱印×50（150～250）、再玩不給。
     // 無傷獎勵只在有拿到基本獎勵時加，避免重玩刷勾玉。
     let base = 0;
     let dailyBonus = false;
+    let dailySeals = 0;
     let endlessRecord = false;
     if (isEndlessMode) {
       // 無盡委託：只有刷新最高夜數才給勾玉，避免重刷
@@ -1848,7 +1886,12 @@
         const continued = meta.daily.lastDate === Daily.previousDateKey(today);
         meta.daily.streak = continued ? (meta.daily.streak || 0) + 1 : 1;
         meta.daily.lastDate = today;
-        base = 150;
+        dailySeals = dailySealsFor(missCount, hintsUsed);
+        meta.daily.seals = dailySeals;
+        meta.daily.sealTotal = (meta.daily.sealTotal || 0) + dailySeals;
+        if (dailySeals === 3) meta.daily.perfectDays = (meta.daily.perfectDays || 0) + 1;
+        meta.daily.tally = null;
+        base = 100 + 50 * dailySeals;
         dailyBonus = true;
       }
     } else {
@@ -1857,7 +1900,8 @@
       saveCleared();
       base = isFirstClear ? 100 : 10;
     }
-    const gotFlawless = flawless && base > 0;
+    // 每日急件的 3 枚朱印已經代表無傷，不另加無傷獎勵
+    const gotFlawless = flawless && base > 0 && !isDailyMode;
     if (gotFlawless) base += flawlessBonus;
     const earned = base;
     meta.magatama += earned;
@@ -1874,9 +1918,11 @@
         ? `第 ${endlessRun.stage} 夜結案・新紀錄${flawlessNote}・獲得勾玉 +${earned}`
         : `第 ${endlessRun.stage} 夜結案（最高紀錄 第 ${meta.endless.best} 夜）`;
     } else if (dailyBonus) {
-      victoryBannerText.textContent = `每日急件達成${flawlessNote}・獲得勾玉 +${earned}（連續 ${meta.daily.streak} 日）`;
+      victoryBannerText.textContent = `每日急件達成・朱印 ${sealMarks(dailySeals)}・勾玉 +${earned}（連續 ${meta.daily.streak} 日）`;
     } else if (isDailyMode) {
-      victoryBannerText.textContent = '每日急件再次封印（今日獎勵已領取）';
+      victoryBannerText.textContent = meta.daily.seals
+        ? `再次封印・今日朱印 ${sealMarks(meta.daily.seals)}（只算第一次）`
+        : '每日急件再次封印（今日獎勵已領取）';
     } else {
       victoryBannerText.textContent = `結界發動・委託結案${flawlessNote}（獲得勾玉 +${earned}）`;
     }
@@ -2283,7 +2329,7 @@
     const dailyNames = dailyLvl ? Solver.yokaiViews(dailyLvl).map((v) => YOKAI_BY_ID[v.yokai.id]).filter(Boolean).map((y) => y.name) : [];
     const yName = dailyNames.length ? dailyNames.join('＆') : '委託';
     homeDailyLabel.textContent = dailyDone
-      ? `今日已完成（連續 ${streak} 日）`
+      ? (meta.daily.seals ? `今日朱印 ${sealMarks(meta.daily.seals)}・連續 ${streak} 日` : `今日已完成（連續 ${streak} 日）`)
       : (streak > 0 ? `${yName}・連續 ${streak} 日` : yName);
   }
 
