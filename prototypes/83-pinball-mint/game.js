@@ -7352,7 +7352,7 @@
     ws.onopen = () => {
       ws.send(JSON.stringify({
         topic, event: 'phx_join', ref: '1', join_ref: '1',
-        payload: { config: { broadcast: { self: false, ack: false }, presence: { key: '' }, private: false }, access_token: NET_CFG.anonKey }
+        payload: Object.assign({ config: { broadcast: { self: false, ack: false }, presence: { key: '' }, private: false } }, /^eyJ/.test(NET_CFG.anonKey) ? { access_token: NET_CFG.anonKey } : {})
       }));
       hb = setInterval(() => raw('phoenix', 'heartbeat', {}), 25000);
     };
