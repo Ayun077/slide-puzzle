@@ -3,7 +3,8 @@
  *
  * 1. 以妖怪的佔地為種子，隨機長出一塊「邊界恰為單一閉合迴路」的圈內區域。
  * 2. 在圈外擺墨丸、在迴路上選鳥居邊、在非迴路邊選水流邊、挑幾格做狐面假數。
- * 3. 先把所有一般格都填上數字提示，再以隨機順序逐一拿掉；拿掉後仍是唯一解才保留拿掉。
+ * 3. 先把所有一般格都填上數字提示，再以隨機順序逐一拿掉；拿掉後仍「不用猜就能推出全盤」才保留拿掉
+ *    （推得出來必然唯一解；極少數生不出來時才退回只保證唯一解）。
  *    keepRatio 控制最後保留多少「可拿掉的提示」，數值越低越難。
  *
  * 只使用傳入的 rng（帶種子），同一個種子永遠產生同一題。
@@ -106,6 +107,11 @@
    *  maxNodes  單次求解搜尋上限（超過視為太難，不拿掉那個提示）
    */
   function generatePuzzle(rng, opts) {
+    // 先要求「不用猜就能推出來」；極少數情況生不出來才退回只保證唯一解
+    return generateInner(rng, opts, true) || generateInner(rng, opts, false);
+  }
+
+  function generateInner(rng, opts, requireLogic) {
     const rows = opts.rows;
     const cols = opts.cols;
     const yokaiId = opts.yokaiId;
@@ -216,6 +222,7 @@
 
       const first = Solver.solveLevel(level, 2, { maxNodes: maxNodes * 4 });
       if (!first || first.length !== 1) continue;
+      if (requireLogic && !Solver.isDeducible(level)) continue;
 
       // 逐一拿掉一般數字提示（狐面假數保留，否則第三章的特色會消失）
       const removable = [];
@@ -224,8 +231,15 @@
       for (const cl of order) {
         const trial = current.filter((x) => x !== cl);
         level.clues = trial;
-        const sols = Solver.solveLevel(level, 2, { maxNodes });
-        if (sols && sols.length === 1) {
+        let ok;
+        if (requireLogic) {
+          // 能一步步推出全盤就必然唯一解，不必再跑完整搜尋
+          ok = Solver.isDeducible(level);
+        } else {
+          const sols = Solver.solveLevel(level, 2, { maxNodes });
+          ok = !!(sols && sols.length === 1);
+        }
+        if (ok) {
           current = trial;
           removable.push(cl);
         }

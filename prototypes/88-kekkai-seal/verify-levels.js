@@ -29,6 +29,9 @@ function checkUnique(level, label) {
   const sols = solveLevel(level, 2);
   if (sols.length !== 1) return fail(`${label}: FAIL - 解的數量 ${sols.length}`);
   if (JSON.stringify(sols[0]) !== JSON.stringify(level.solution)) return fail(`${label}: FAIL - 求出的解與正解不同`);
+  // 不用猜：只靠「假設一格、順著推、出現矛盾就排除」就能推出全盤
+  const logic = solveLevel(level, 1, { logicOnly: true });
+  if (!logic || !logic.deducible) return fail(`${label}: FAIL - 要用猜的（推到剩 ${logic ? logic.unknown : '?'} 格推不下去）`);
   return true;
 }
 
@@ -134,4 +137,4 @@ for (const id of ruleIds) {
 console.log(`Yokai rules checked: ${ruleIds.join(', ')}`);
 
 if (!allPass) process.exit(1);
-console.log(`\nAll ${levels.length}/${levels.length} levels verified with unique single-simple-loop solutions.`);
+console.log(`\nAll ${levels.length}/${levels.length} levels verified: unique single-loop solutions, all solvable without guessing.`);
