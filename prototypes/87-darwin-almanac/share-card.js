@@ -146,7 +146,7 @@
     const reversedLabel = global.I18N ? global.I18N.t("reversedPrefix") : "逆位";
     const orientText = !isReversed
       ? `${uprightLabel}・${(locCase.tarot && locCase.tarot.upright) || ""}`
-      : `${reversedLabel}・${(locCase.tarot && locCase.tarot.reversed) || ""}`;
+      : ((locCase.tarot && locCase.tarot.reversed) ? `${reversedLabel}・${locCase.tarot.reversed}` : reversedLabel);
 
     // 1. Obsidian background
     const bgGrad = ctx.createLinearGradient(0, 0, 0, CARD_H);
