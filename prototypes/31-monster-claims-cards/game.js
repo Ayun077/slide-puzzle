@@ -564,6 +564,7 @@ function setBroadcast(msg) {
   const el = $('deskGuide');
   if (el && msg) { el.textContent = msg; el.classList.remove('hidden'); }
 }
+const IS_TOUCH = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 function updateGuide(text) {
   const el = $('deskGuide');
   if (!el) return;
@@ -1867,7 +1868,7 @@ function showCard() {
   renderTop();
   saveActiveRun('card');
   if (isCold) {
-    updateGuide(T('點下方「蓋章到職」開始上班！上方三條是「現金、保戶、勇者」。'));
+    updateGuide(T('蓋下「到職」章，你就是魔王城的人了。上面三條是現金、保戶、勇者——哪一條見底，你就得收拾桌子。'));
   } else if (isRush) {
     updateGuide(T('【圍城雙案】兩位魔物同時擠在窗口！只能優先救一邊，另一邊會直接逾期。'));
   } else if (hasClause) {
@@ -1875,7 +1876,9 @@ function showCard() {
   } else if (state.isFirstRun && item.kind === 'fraud') {
     updateGuide(T('懷疑牠沒投保？看下方「保戶名冊」，沒在名單就按右上角「查無保戶」！'));
   } else if (state.isFirstRun && state.week === 1 && state.day <= 1) {
-    updateGuide(T('左鍵駁回、右鍵核准（↑綠＝有利，↓紅＝代價，• 越多影響越大）；下方可直接核對保戶名冊。'));
+    updateGuide(IS_TOUCH
+      ? T('卡片往左滑蓋「駁回」、往右滑蓋「核准」。綠箭頭是公司賺，紅箭頭是公司賠——點點越多，魔王越會記住你。')
+      : T('按 ← 蓋「駁回」、按 → 蓋「核准」（也可以拖卡片）。綠箭頭是公司賺，紅箭頭是公司賠——點點越多，魔王越會記住你。'));
   } else {
     updateGuide('');
   }
@@ -2188,7 +2191,7 @@ function resolveFinaleText(side) {
   btn.textContent = T('查看明日《魔界日報》號外 →');
   btn.className = 'next-btn';
   $('nextBar').classList.remove('hidden');
-  updateGuide(T('讀完結果後，點申請書、按下方按鈕或按空白鍵換下一件。'));
+  updateGuide(T('下一位！後面還有一隻史萊姆在融化地毯。（點申請書或按空白鍵）'));
 }
 
 function showNextBar() {
@@ -2213,7 +2216,7 @@ function showNextBar() {
     btn.className = 'next-btn';
   }
   $('nextBar').classList.remove('hidden');
-  updateGuide(T('讀完結果後，點申請書、按下方按鈕或按空白鍵換下一件。'));
+  updateGuide(T('下一位！後面還有一隻史萊姆在融化地毯。（點申請書或按空白鍵）'));
 }
 
 function reviveRun(fromEndModal = false) {
@@ -2345,7 +2348,10 @@ function stampCard(opt, customText = null, point = null) {
     cardEl.classList.add('stamped-hit');
   }
   spawnInkBurst(bx, by, kind);
-  try { if (navigator.vibrate) navigator.vibrate(16); } catch (_) {}
+  // 2026-12-05：蓋章是這款的爽點——桌面跟著震一下、手機震動加重（兩段：落章＋回彈）
+  const stage = $('stage');
+  if (stage) { stage.classList.remove('stamp-shake'); void stage.offsetWidth; stage.classList.add('stamp-shake'); }
+  try { if (navigator.vibrate) navigator.vibrate([28, 40, 12]); } catch (_) {}
   return kind;
 }
 
@@ -2862,7 +2868,7 @@ function renderIntro() {
   $('introIds').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { pickedId = b.dataset.id; SFX.tick(); renderIntro(); }));
   const proBtn = $('proBannerBtn');
   if (proBtn) {
-    const showPro = PLATFORM.canBuyPro() && !PLATFORM.isPro();
+    const showPro = PLATFORM.canBuyPro() && !PLATFORM.isPro() && loadEndings().size > 0;  // 2026-12-05：先讓玩家玩完一輪再推
     proBtn.classList.toggle('hidden', !showPro);
     proBtn.onclick = () => PLATFORM.buyPro(() => renderIntro());
   }

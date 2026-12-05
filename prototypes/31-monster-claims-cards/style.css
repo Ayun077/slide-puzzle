@@ -229,7 +229,10 @@ body::before {
 @keyframes meterDanger { 50% { box-shadow: 0 0 0 2px rgba(226, 85, 74, .42); } }
 .hud-meters .meter .icon { width: 18px; height: 18px; }
 .hud-meters .meter .icon svg { width: 18px; height: 18px; }
-.hud-meters .meter .name { font-size: 12px; color: #e2d4bc; white-space: nowrap; }
+.hud-meters .meter .name { font-size: 12px; color: #e2d4bc; white-space: nowrap; display: flex; align-items: baseline; min-width: 0; }
+/* 2026-12-05 多語言：名稱太長時只縮名稱、數字永遠看得到 */
+.hud-meters .meter .name .lbl { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.hud-meters .meter .name b { flex: none; }
 .hud-meters .meter .name b { font-size: 16px; color: #fff5df; margin-left: 2px; }
 .hud-meters .meter .bar { position: relative; grid-column: 1 / 4; grid-row: 2; height: 6px; border-color: rgba(255,255,255,.22); background: rgba(255,255,255,.12); }
 .bar-tick { position: absolute; top: -1px; bottom: -1px; width: 1.5px; background: rgba(255,255,255,.45); pointer-events: none; z-index: 2; }
@@ -238,7 +241,8 @@ body::before {
 .bar-tick.bad { background: #ff6b61; }
 .hud-meters .meter .effect {
   display: block; grid-column: 1 / 4; grid-row: 3; font-size: 10px; font-weight: 700; line-height: 1.1;
-  color: #cbb99b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: #cbb99b; overflow: hidden;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; white-space: normal;
 }
 .hud-meters .meter .effect.pos { color: #8be0a4; }
 .hud-meters .meter .effect.neg { color: #ff9c94; }
@@ -574,7 +578,10 @@ body::before {
   margin: 0 -15px 4px; padding: 6px 15px 3px;
   font-size: 13.5px; font-weight: 900; letter-spacing: 2px; color: var(--bad);
 }
-.form-head .no { font-size: 11px; letter-spacing: 0; font-weight: 700; color: #5a4b3c; }
+/* 2026-12-05 多語言：拉丁文字不要加中文用的大字距，標題可換行不擠掉右邊編號 */
+html[lang="en"] .form-head, html[lang="ko"] .form-head { letter-spacing: .3px; }
+.form-head > span:first-child { min-width: 0; text-align: left; }
+.form-head .no { flex: none; font-size: 11px; letter-spacing: 0; font-weight: 700; color: #5a4b3c; }
 .form-head .susp { color: var(--bad); font-weight: 900; margin-left: 2px; }
 
 .card.out-left { transform: translate(-160px, 20px) rotate(-14deg) !important; opacity: 0; }
@@ -1180,6 +1187,10 @@ html[lang=en] .board-mast h1 span, html[lang=ko] .board-mast h1 span { font-size
   transform: rotate(9deg);
 }
 @media (max-width: 520px) {
+  /* 2026-12-05：手機上申請書撐滿桌面、選擇鈕貼在下緣（大拇指好按），桌面抽屜只佔內容高度 */
+  .stage > .card { flex: 1 1 auto; max-height: 520px; }
+  .stage > .card .action-area { margin-top: auto; }
+  .stage > .desk-tray { flex: 0 0 auto; max-height: 45%; }
   .text { font-size: 16px; }
   .after-story { font-size: 14.5px; }
   .rush-dual { gap: 6px; }
@@ -1191,3 +1202,8 @@ html[lang=en] .board-mast h1 span, html[lang=ko] .board-mast h1 span { font-size
 
 * { scrollbar-width: none; }
 *::-webkit-scrollbar { display: none; }
+
+/* 2026-12-05：落章時桌面短震（prefers-reduced-motion 時不震） */
+.stage.stamp-shake { animation: stampShake .22s ease-out; }
+@keyframes stampShake { 0% { transform: translateY(0); } 30% { transform: translateY(3px); } 60% { transform: translateY(-1px); } 100% { transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .stage.stamp-shake { animation: none; } }
