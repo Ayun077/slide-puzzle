@@ -485,8 +485,8 @@
     unsealedSpirits.forEach(([r, c]) => badCells.add(`${r},${c}`));
 
     let yokaiUnsealed = false;
-    if (lvl.yokai) {
-      const { r: yr, c: yc, w, h } = lvl.yokai;
+    for (const view of Solver.yokaiViews(lvl)) {
+      const { r: yr, c: yc, w, h } = view.yokai;
       for (let dr = 0; dr < h; dr++) {
         for (let dc = 0; dc < w; dc++) {
           if (grid[yr + dr][yc + dc] !== 1) {
@@ -497,14 +497,15 @@
       }
     }
 
-    // 妖術
-    const rule = Solver.getRule(lvl);
+    // 妖術（雙妖同陣時兩條都要滿足）
     let ruleBroken = false;
-    if (rule) {
-      const get = (r, c) => (r >= 0 && r < rows && c >= 0 && c < cols && grid[r][c] === 1 ? 1 : 0);
-      const bad = rule.bad(lvl, get);
+    let brokenRule = null;
+    const get01 = (r, c) => (r >= 0 && r < rows && c >= 0 && c < cols && grid[r][c] === 1 ? 1 : 0);
+    for (const { rule: rl, view } of Solver.getRuleList(lvl)) {
+      const bad = rl.bad(view, get01);
       if (bad.length) {
         ruleBroken = true;
+        if (!brokenRule) brokenRule = rl;
         bad.forEach(([r, c]) => badCells.add(`${r},${c}`));
       }
     }
@@ -587,9 +588,11 @@
         ? '喂！我也被你圈進去了！黑貓（避）要留在線外。'
         : '我的貓形式神被你封進去了！紙貓跟我一樣，要留在線外。';
     } else if (!spiritsOk) {
-      failReason = '妖怪還有半個身子露在外面，整隻都要包進來。';
+      failReason = lvl.yokai2
+        ? '兩隻妖怪都要關進同一個結界，有一隻還露在外面。'
+        : '妖怪還有半個身子露在外面，整隻都要包進來。';
     } else if (ruleBroken) {
-      failReason = `妖術「${rule.name}」：${rule.desc}`;
+      failReason = `妖術「${brokenRule.name}」：${brokenRule.desc}`;
     } else if (toriiBroken) {
       failReason = '有鳥居被你繞過了，金色鳥居的那條邊紅線一定要走。';
     } else if (waterCrossed) {
@@ -662,7 +665,7 @@
     // 委託簡訊在現身卡與開場劇情已經講過，盤面上方不再常駐；
     // 有妖術時由妖術列說明，沒有妖術時只留一行操作提示
     stageSubtitle.textContent = '圈住妖怪，並讓每張符紙上的數字都生效';
-    stageSubtitle.classList.toggle('hidden', !!Solver.getRule(lvl));
+    stageSubtitle.classList.toggle('hidden', Solver.getRuleList(lvl).length > 0);
 
     if (lvl.catLine && !isDailyMode && !isEndlessMode) {
       catDialogueText.textContent = lvl.catLine;
@@ -672,12 +675,12 @@
       catDialogueBar.classList.add('hidden');
     }
 
-    const rule = Solver.getRule(lvl);
-    if (rule) {
+    const ruleList = Solver.getRuleList(lvl);
+    if (ruleList.length) {
       const yRank = yInfo ? yInfo.rank : '';
       ruleBarExpanded = false;
-      setRuleBarText(rule, '');
-      yokaiRuleBar.classList.toggle('great', yRank === '大妖');
+      setRuleBarText(ruleList.map((x) => x.rule), '');
+      yokaiRuleBar.classList.toggle('great', yRank === '大妖' || ruleList.length > 1);
       yokaiRuleBar.classList.remove('hidden');
     } else {
       yokaiRuleBar.classList.add('hidden');
@@ -703,6 +706,11 @@
     hideYokaiAppear();
     const y = lvl.yokai ? YOKAI_BY_ID[lvl.yokai.id] : null;
     if (!y) return;
+    const y2 = lvl.yokai2 ? YOKAI_BY_ID[lvl.yokai2.id] : null;
+    if (y2) {
+      showPairAppear(lvl, y, y2);
+      return;
+    }
     const appearRule = Solver.getRule(lvl);
     const el = document.createElement('div');
     el.className = 'yokai-appear';
@@ -725,6 +733,35 @@
     appearTimer = setTimeout(hideYokaiAppear, appearRule ? 4200 : 2200);
   }
 
+  /** 雙妖同陣的現身卡：兩隻並排，各一句台詞與妖術 */
+  function showPairAppear(lvl, y, y2) {
+    const rules = Solver.getRuleList(lvl);
+    const ruleOf = (id) => (rules.find((x) => x.view.yokai.id === id) || {}).rule;
+    const half = (yy) => {
+      const rl = ruleOf(yy.id);
+      return `
+        <div class="pair-half">
+          <div class="yokai-appear-art">${yy.img ? `<img src="${yy.img}" alt="" />` : `<span>${yy.name}</span>`}</div>
+          <div class="yokai-appear-name">${yy.name}</div>
+          <div class="yokai-appear-line">${yy.taunt || ''}</div>
+          ${rl ? `<div class="yokai-appear-rule"><b>「${rl.name}」</b>${rl.short || rl.desc}</div>` : ''}
+        </div>`;
+    };
+    const el = document.createElement('div');
+    el.className = 'yokai-appear';
+    el.innerHTML = `
+      <div class="yokai-appear-card pair-card">
+        <div class="yokai-appear-rank">雙妖同陣・一個結界封兩隻</div>
+        <div class="pair-row">${half(y)}${half(y2)}</div>
+      </div>`;
+    el.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      hideYokaiAppear();
+    });
+    boardWrap.appendChild(el);
+    appearTimer = setTimeout(hideYokaiAppear, 5200);
+  }
+
   function hideYokaiAppear() {
     clearTimeout(appearTimer);
     boardWrap.querySelectorAll('.yokai-appear').forEach((n) => {
@@ -739,16 +776,21 @@
   // 妖術列：平常只顯示短句，點一下展開完整說明
   let ruleBarExpanded = false;
   let ruleBarExtra = '';
-  function setRuleBarText(rule, extra) {
+  // rules：這一關所有妖術（雙妖同陣時有兩條，各占一行）
+  function setRuleBarText(rules, extra) {
     if (extra !== undefined) ruleBarExtra = extra;
-    const body = ruleBarExpanded ? rule.desc : (rule.short || rule.desc);
-    yokaiRuleText.innerHTML = `<b>「${rule.name}」</b>${body}${ruleBarExtra}<span class="rule-more">${ruleBarExpanded ? '收起' : '詳情'}</span>`;
+    const list = Array.isArray(rules) ? rules : [rules];
+    const lines = list.map((rule) => {
+      const body = ruleBarExpanded ? rule.desc : (rule.short || rule.desc);
+      return list.length > 1 ? `<span class="rule-line"><b>「${rule.name}」</b>${body}</span>` : `<b>「${rule.name}」</b>${body}`;
+    });
+    yokaiRuleText.innerHTML = `${lines.join('')}${ruleBarExtra}<span class="rule-more">${ruleBarExpanded ? '收起' : '詳情'}</span>`;
   }
   yokaiRuleBar.addEventListener('click', () => {
-    const rule = Solver.getRule(activeLevel);
-    if (!rule) return;
+    const list = Solver.getRuleList(activeLevel);
+    if (!list.length) return;
     ruleBarExpanded = !ruleBarExpanded;
-    setRuleBarText(rule);
+    setRuleBarText(list.map((x) => x.rule));
   });
   catDialogueBar.addEventListener('click', () => catDialogueBar.classList.toggle('collapsed'));
 
@@ -932,10 +974,10 @@
     }
     boardSvg.appendChild(edgeGuideGroup);
 
-    // 妖術標記
-    const ruleDef = Solver.getRule(lvl);
-    if (ruleDef && ruleDef.marks) {
-      const mk = ruleDef.marks(lvl);
+    // 妖術標記（雙妖同陣時兩條各畫各的）
+    for (const { rule: ruleDef, view: markView } of Solver.getRuleList(lvl)) {
+      if (!ruleDef.marks) continue;
+      const mk = ruleDef.marks(markView);
       const markGroup = createSvgEl('g', { 'pointer-events': 'none', class: `rule-marks rule-${mk.kind}` });
       if (mk.kind === 'bolt') {
         for (const r of mk.rowsAt) {
@@ -1057,9 +1099,10 @@
 
     // Layer 5: Multi-cell Yokai artwork & Detailed Torii Icons
     const yokaiLayer = createSvgEl('g', { 'pointer-events': 'none' });
-    if (lvl.yokai && YOKAI_BY_ID[lvl.yokai.id]) {
-      const yData = YOKAI_BY_ID[lvl.yokai.id];
-      const { r: yr, c: yc, w, h } = lvl.yokai;
+    for (const yView of Solver.yokaiViews(lvl)) {
+      const yData = YOKAI_BY_ID[yView.yokai.id];
+      if (!yData) continue;
+      const { r: yr, c: yc, w, h } = yView.yokai;
       const yx = PAD + yc * CELL;
       const yy = PAD + yr * CELL;
       const yw = w * CELL;
@@ -1324,10 +1367,17 @@
   // =========================================================
   // Pointer & Drag Painting
   // =========================================================
+  /** (r,c) 落在哪一隻妖怪身上（雙妖同陣時有兩隻）；不在任何妖怪上回傳 null */
+  function yokaiAt(lvl, r, c) {
+    for (const view of Solver.yokaiViews(lvl)) {
+      const { r: yr, c: yc, w, h } = view.yokai;
+      if (r >= yr && r < yr + h && c >= yc && c < yc + w) return view.yokai;
+    }
+    return null;
+  }
+
   function isInsideYokai(lvl, r, c) {
-    if (!lvl.yokai) return false;
-    const { r: yr, c: yc, w, h } = lvl.yokai;
-    return r >= yr && r < yr + h && c >= yc && c < yc + w;
+    return !!yokaiAt(lvl, r, c);
   }
 
   function getCellFromPointer(e) {
@@ -1341,8 +1391,9 @@
 
   function applyCellValue(r, c, newVal) {
     const lvl = activeLevel;
-    if (isInsideYokai(lvl, r, c) && (lvl.yokai.w > 1 || lvl.yokai.h > 1)) {
-      const { r: yr, c: yc, w, h } = lvl.yokai;
+    const hitYokai = yokaiAt(lvl, r, c);
+    if (hitYokai && (hitYokai.w > 1 || hitYokai.h > 1)) {
+      const { r: yr, c: yc, w, h } = hitYokai;
       let changed = false;
       for (let dr = 0; dr < h; dr++) {
         for (let dc = 0; dc < w; dc++) {
@@ -1733,10 +1784,10 @@
   function showSealStamp() {
     hideSealStamp();
     const lvl = activeLevel;
-    const yInfo = lvl && lvl.yokai ? YOKAI_BY_ID[lvl.yokai.id] : null;
+    const names = Solver.yokaiViews(lvl).map((v) => YOKAI_BY_ID[v.yokai.id]).filter(Boolean).map((y) => y.name);
     const el = document.createElement('div');
     el.className = 'seal-stamp';
-    el.innerHTML = `<span class="seal-stamp-main">封</span><span class="seal-stamp-sub">${yInfo ? yInfo.name : '結案'}</span>`;
+    el.innerHTML = `<span class="seal-stamp-main">封</span><span class="seal-stamp-sub">${names.length ? names.join('・') : '結案'}</span>`;
     boardWrap.appendChild(el);
     Audio.playStamp();
     boardWrap.classList.remove('stamp-hit');
@@ -1746,11 +1797,11 @@
 
   /** 被封印的妖怪說最後一句話 */
   function showSealLine(lvl) {
-    const y = lvl.yokai ? YOKAI_BY_ID[lvl.yokai.id] : null;
-    if (!y || !y.sealLine) return;
+    const ys = Solver.yokaiViews(lvl).map((v) => YOKAI_BY_ID[v.yokai.id]).filter((y) => y && y.sealLine);
+    if (!ys.length) return;
     const el = document.createElement('div');
     el.className = 'yokai-seal-line';
-    el.innerHTML = `<span class="who">${y.name}</span>${y.sealLine}`;
+    el.innerHTML = ys.map((y) => `<div><span class="who">${y.name}</span>${y.sealLine}</div>`).join('');
     boardWrap.appendChild(el);
     setTimeout(() => el.remove(), 3600);
   }
@@ -2033,7 +2084,8 @@
     const dailyLvl = getDailyData().level;
     const dailyDone = meta.daily.lastDate === getTodayKey();
     const streak = getActiveStreak();
-    const yName = dailyLvl && dailyLvl.yokai && YOKAI_BY_ID[dailyLvl.yokai.id] ? YOKAI_BY_ID[dailyLvl.yokai.id].name : '委託';
+    const dailyNames = dailyLvl ? Solver.yokaiViews(dailyLvl).map((v) => YOKAI_BY_ID[v.yokai.id]).filter(Boolean).map((y) => y.name) : [];
+    const yName = dailyNames.length ? dailyNames.join('＆') : '委託';
     homeDailyLabel.textContent = dailyDone
       ? `今日已完成（連續 ${streak} 日）`
       : (streak > 0 ? `${yName}・連續 ${streak} 日` : yName);

@@ -139,6 +139,7 @@
 
   function describeRules(lv) {
     const parts = [];
+    if (lv.yokai2) parts.push('雙妖同陣');
     if ((lv.fixedEdges || []).length) parts.push('鳥居必經');
     if ((lv.blockedEdges || []).length) parts.push('水流禁止');
     if ((lv.clues || []).some((c) => c.liar)) parts.push('狐面說謊');
@@ -152,11 +153,16 @@
   function buildDailyLevel(levels, dateKey) {
     const rng = createRng(hashSeed(`kekkai-daily-v2:${dateKey}`));
     const size = rng() < 0.6 ? 6 : 7;
-    const yokaiId = pickYokai(rng, size);
+    let yokaiId = pickYokai(rng, size);
+    // 雙妖同陣：約三分之一的日子。用另一條亂數決定，其他日子的題目維持原樣
+    const pairRng = createRng(hashSeed(`kekkai-daily-pair:${dateKey}`));
+    let yokaiId2 = null;
+    if (pairRng() < 0.35) [yokaiId, yokaiId2] = Generator.pickPair(pairRng);
     const level = Generator.generatePuzzle(rng, {
       rows: size,
       cols: size,
       yokaiId,
+      yokaiId2,
       cats: 2 + Math.floor(rng() * 2),
       torii: 1 + Math.floor(rng() * 2),
       water: 1 + Math.floor(rng() * 2),
@@ -194,6 +200,10 @@
     const rng = createRng(hashSeed(`kekkai-endless:${runSeed}:${stage}`));
     const cfg = endlessConfig(stage);
     cfg.yokaiId = pickYokai(rng, cfg.rows);
+    // 雙妖同陣：第 6 夜起出現，第 10 夜起更常見（另一條亂數，不影響其他夜的題目）
+    const pairRng = createRng(hashSeed(`kekkai-endless-pair:${runSeed}:${stage}`));
+    const pairChance = stage >= 10 ? 0.6 : stage >= 6 ? 0.4 : 0;
+    if (pairRng() < pairChance) [cfg.yokaiId, cfg.yokaiId2] = Generator.pickPair(pairRng);
     const level = Generator.generatePuzzle(rng, cfg);
     level.id = `endless-${runSeed}-${stage}`;
     level.chapter = 0;

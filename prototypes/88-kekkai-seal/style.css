@@ -1985,3 +1985,31 @@ body.purified-mode .altar-backdrop {
 .action-group .act-btn.hint-btn { letter-spacing: 0.02em; white-space: nowrap; line-height: 1.15; }
 .act-btn.cast-btn { width: auto; height: 50px; font-size: 16px; letter-spacing: 0.22em; }
 .action-group .act-btn:not(.cast-btn) { height: 50px; }
+
+/* 雙妖同陣：現身卡兩隻並排、妖術列一條一行 */
+.yokai-appear-card.pair-card {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 14px 14px 16px;
+  max-width: 94%;
+}
+.pair-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.pair-half {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.pair-card .yokai-appear-art { width: 84px; height: 84px; overflow: hidden; }
+.pair-card .yokai-appear-art img { width: 84px; height: 84px; }
+.pair-card .yokai-appear-name { font-size: 22px; }
+.pair-card .yokai-appear-line { font-size: 12px; margin-top: 2px; }
+.pair-card .yokai-appear-rule { font-size: 11px; margin-top: 6px; }
+.yokai-rule-text .rule-line { display: block; }
+.yokai-seal-line > div + div { margin-top: 4px; }
