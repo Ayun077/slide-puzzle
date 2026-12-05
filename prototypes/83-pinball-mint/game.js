@@ -4985,6 +4985,25 @@
         `;
         if (eCan) eCard.querySelector('button').addEventListener('click', () => startStage(0, 'endless'));
         hubContent.appendChild(eCard);
+        // 同機雙人對戰
+        const vsCard = document.createElement('div');
+        vsCard.className = 'showa-card full-span-card vs-card';
+        vsCard.innerHTML = `
+          <div class="showa-card-inner">
+            <div class="card-title-row">
+              <h3>${L('同機雙人對戰 · 紅藍擂台','二人対戦・紅白勝負','Local Versus · Red vs Blue')}</h3>
+              <span class="hanko-mini">${L('免入場','入場無料','Free')}</span>
+            </div>
+            <div class="card-info">
+              ${L('兩人共用一台：先輪流佈陣，再同時按各自拉桿發射。落袋營收歸發射者，撞到對手零件要付過路費。三回合兩勝制，不影響金錠。',
+                  '一台を二人で：交互にパーツ配置後、同時に各自のレバーで発射。入賞は発射した側に、相手のパーツに当たると通行料。三回戦二本先取（金塊は変動なし）。',
+                  'Two players, one cabinet: take turns placing parts, then fire at the same time. Pocket cash goes to the shooter; hitting a rival part pays them a toll. Best of 3, no ingots.')}
+            </div>
+            <button class="enamel-btn primary">${L('開始對戰（紅 F／藍 J）','対戦開始（赤F／青J）','Start Versus (Red F / Blue J)')}</button>
+          </div>
+        `;
+        vsCard.querySelector('button').addEventListener('click', () => startVersus());
+        hubContent.appendChild(vsCard);
         // Venture Vault (Multiplier Risk/Reward Mode)
         const vMin = 20;
         const vMax = ventureMaxStake();
@@ -5431,8 +5450,9 @@
     ensureDailyFresh();
     let stage = STAGES[stageId];
     let marble = MARBLES.find(m => m.id === save.equippedMarble) || MARBLES[0];
+    if (mode === 'versus') marble = MARBLES[0];
     let isLoaner = false;
-    if (pendingLoanerMarbleId && mode !== 'daily') {
+    if (pendingLoanerMarbleId && mode !== 'daily' && mode !== 'versus') {
       const lm = MARBLES.find(m => m.id === pendingLoanerMarbleId);
       if (lm) { marble = lm; isLoaner = true; }
       pendingLoanerMarbleId = null;
@@ -5472,7 +5492,7 @@
       dc.relics.forEach(r => starterRelics.push(r));
     }
 
-    const relicDrops = (save.upgrades.startRelic || 0) + (marble.id === 'shogun' ? 1 : 0);
+    const relicDrops = mode === 'versus' ? 0 : (save.upgrades.startRelic || 0) + (marble.id === 'shogun' ? 1 : 0);
     for (let rIdx = 0; rIdx < relicDrops; rIdx++) {
       const unpicked = RELICS.filter(r => !starterRelics.includes(r.id));
       if (unpicked.length) starterRelics.push(unpicked[Math.floor(Math.random() * unpicked.length)].id);
@@ -5481,7 +5501,7 @@
     applyCabinetTheme(theme);
     const inv = buildStarterInventory(stage.ch || 0, mode);
 
-    const pickedMutator = (forceCoach || !save.tutorialDone)
+    const pickedMutator = (forceCoach || !save.tutorialDone || mode === 'versus')
       ? null
       : RUN_MUTATORS[Math.floor(Math.random() * RUN_MUTATORS.length)];
     const craftSetBonus = hasArtifactSet('craft') ? 1 : 0;
@@ -5551,6 +5571,10 @@
     };
 
     starterRelics.forEach(rid => grantRelic(rid));
+    gameView.classList.toggle('vs-mode', mode === 'versus');
+    vsBar.classList.toggle('hidden', mode !== 'versus');
+    vsModal.classList.add('hidden');
+    if (mode === 'versus') initVersusState();
     assignLuckyPegs();
     if (stage.id === 0 && (forceCoach || !save.tutorialDone)) {
       const centerPeg = run.pegs.find(p => Math.abs(p.x - 278) < 12 && Math.abs(p.y - 345) < 12);
@@ -6116,6 +6140,7 @@
       }
     }
     updateSidePanels();
+    if (run.vs) updateVersusUI(true);
   }
 
   function spawnSpark(x, y, color, count = 6) {
@@ -6138,6 +6163,11 @@
     if (!run || !Number.isFinite(amount) || amount <= 0) return;
     const safeAmt = Math.min(500000, Math.round(amount));
     run.cash = Math.min(99999999, run.cash + safeAmt);
+    if (run.vs) {
+      const o = run.vs.ctx === 1 ? 1 : 0;
+      run.vs.cash[o] += safeAmt;
+      run.vs.roundCash[o] += safeAmt;
+    }
     save.dailyStats.cashEarned = (save.dailyStats.cashEarned || 0) + safeAmt;
   }
 
@@ -6159,8 +6189,12 @@
     };
   }
 
-  function launchFromPlunger(power) {
+  function launchFromPlunger(power, owner = 0) {
     if (!run || run.gameOver || run.dropsLeft <= 0 || !draftModal.classList.contains('hidden')) return;
+    if (run.vs) {
+      if (run.vs.phase !== 'play' || run.vs.drops[owner] <= 0) return;
+      run.vs.drops[owner] -= 1;
+    }
     run.dropsLeft -= 1;
     save.dailyStats.ballsLaunched = (save.dailyStats.ballsLaunched || 0) + 1;
     const m = run.marble;
@@ -6171,6 +6205,7 @@
       y: 650 + dy,
       vx: 0,
       vy: speedY,
+      owner,
       r: m.r,
       val: m.baseVal
         + Math.floor((run.stage && run.stage.ch ? run.stage.ch : 0) * 1.5)
@@ -6533,8 +6568,302 @@
     endModal.classList.remove('hidden');
   }
 
+  // ===================== 同機雙人對戰（VERSUS） =====================
+  // 所有對戰操作都經過 vsAction(玩家, 動作, 資料)：日後做線上對戰時，
+  // 只要把這些動作送到對方手機、由房主端執行同一套規則即可。
+  const VS_KEYS = ['KeyF', 'KeyJ'];
+  const VS_ROUNDS = 3;
+  const VS_DROPS = 5;
+  const VS_TOLL_PER_STAR = 8;
+  const VS_SIDES = [
+    { zh: '紅方', ja: '赤組', en: 'Red', col: '#b8322a', hi: '#ffd9cf', trail: 'rgba(184, 50, 42, 0.34)', key: 'F' },
+    { zh: '藍方', ja: '青組', en: 'Blue', col: '#24508f', hi: '#d5e6ff', trail: 'rgba(36, 80, 143, 0.34)', key: 'J' }
+  ];
+  const VS_ROUND_PARTS = ['gold', 'split', 'mult', 'piggy', 'gong', 'lantern', 'abacus', 'fan', 'magnet'];
+  const vsBar = document.getElementById('vsBar');
+  const vsPhaseText = document.getElementById('vsPhaseText');
+  const vsReadyBtn = document.getElementById('vsReadyBtn');
+  const vsModal = document.getElementById('vsModal');
+  const vsModalSeal = document.getElementById('vsModalSeal');
+  const vsModalTitle = document.getElementById('vsModalTitle');
+  const vsModalDesc = document.getElementById('vsModalDesc');
+  const vsModalNextBtn = document.getElementById('vsModalNextBtn');
+  const vsModalHomeBtn = document.getElementById('vsModalHomeBtn');
+  const vsPlungerBtns = [document.getElementById('vsPlunger0'), document.getElementById('vsPlunger1')];
+  const vsSkinCache = {};
+
+  function vsSideName(o) { const sd = VS_SIDES[o]; return L(sd.zh, sd.ja, sd.en); }
+
+  function versusMarbleSkin(m, o) {
+    if (o === 0) return m;
+    const k = `${m.id}:${o}`;
+    if (!vsSkinCache[k]) vsSkinCache[k] = { ...m, baseCol: VS_SIDES[o].col, hiCol: VS_SIDES[o].hi };
+    return vsSkinCache[k];
+  }
+
+  function pickVersusStage() {
+    const pool = STAGES.filter(st => !st.boss && st.id !== 0 && isChapterUnlocked(st.ch));
+    const list = pool.length ? pool : [STAGES[1]];
+    return list[Math.floor(Math.random() * list.length)].id;
+  }
+
+  function startVersus(stageId) {
+    vsModal.classList.add('hidden');
+    startStage(stageId == null ? pickVersusStage() : stageId, 'versus');
+  }
+
+  function initVersusState() {
+    const starter = () => ({ ...Object.fromEntries(Object.keys(PARTS).map(k => [k, 0])), split: 1, gold: 1, mult: 1, piggy: 1 });
+    run.inventory = null;
+    run.wrenchLeft = 0;
+    run.nudgesLeft = 0;
+    run.edgeSpringsLeft = [0, 0];
+    run.vs = {
+      phase: 'place',
+      round: 0,
+      placer: 0,
+      placeOrder: [0, 1],
+      inv: [starter(), starter()],
+      drops: [VS_DROPS, VS_DROPS],
+      charge: [{ on: false, pull: 0, dir: 1 }, { on: false, pull: 0, dir: 1 }],
+      cash: [0, 0],
+      roundCash: [0, 0],
+      wins: [0, 0],
+      ctx: 0,
+      uiKey: '',
+      log: []
+    };
+    run.dropsLeft = VS_DROPS * 2;
+    versusSetPlacer(0);
+    gameView.classList.add('vs-mode');
+    vsBar.classList.remove('hidden');
+  }
+
+  function versusSetPlacer(o) {
+    run.vs.placer = o;
+    run.inventory = run.vs.inv[o];
+    const first = Object.keys(run.inventory).find(k => run.inventory[k] > 0);
+    run.selectedPeg = first || 'split';
+    run.wrenchMode = false;
+    renderPartDrawer();
+  }
+
+  const isModPeg = p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin';
+
+  function vsAction(o, type, data = {}) {
+    if (!run || !run.vs || run.gameOver) return false;
+    const vs = run.vs;
+    vs.log.push({ t: Math.round(performance.now()), o, type, data });
+    if (type === 'chargeStart') {
+      if (vs.phase !== 'play' || vs.drops[o] <= 0 || vs.charge[o].on) return false;
+      vs.charge[o] = { on: true, pull: 0.22, dir: 1 };
+      return true;
+    }
+    if (type === 'chargeEnd') {
+      const c = vs.charge[o];
+      if (!c.on) return false;
+      c.on = false;
+      const pwr = Math.max(0.22, c.pull);
+      c.pull = 0;
+      launchFromPlunger(pwr, o);
+      return true;
+    }
+    if (type === 'place') {
+      if (vs.phase !== 'place' || vs.placer !== o) return false;
+      const peg = run.pegs.find(p => p.id === data.pegId);
+      const part = data.part;
+      const inv = vs.inv[o];
+      if (!peg || peg.type === 'pin' || !part || (inv[part] || 0) <= 0) return false;
+      if (isModPeg(peg) && peg.owner !== o) {
+        addPopup(peg.x, peg.y, L('對手的零件', '相手のパーツ', "Rival's part"), VS_SIDES[1 - o].col);
+        return false;
+      }
+      if (peg.type === part) {
+        if ((peg.level || 1) >= 3) return false;
+        peg.level = (peg.level || 1) + 1;
+        peg.spinVel = 15;
+        addPopup(peg.x, peg.y, peg.level === 3 ? L('極三星!', '★3極み!', '★3 MAX!') : L('升二星!', '★2強化!', '★2 UP!'), VS_SIDES[o].col);
+        sfxChinJara();
+      } else {
+        if (isModPeg(peg)) inv[peg.type] = (inv[peg.type] || 0) + (peg.level || 1);
+        peg.type = part;
+        peg.level = 1; peg.hits = 0; peg.charge = 0; peg.spin = 0; peg.spinVel = 12;
+        sfxWoodThud();
+      }
+      peg.owner = o;
+      inv[part] -= 1;
+      if (inv[part] <= 0) {
+        const nextPart = Object.keys(inv).find(k => inv[k] > 0);
+        if (nextPart) run.selectedPeg = nextPart;
+      }
+      renderPartDrawer();
+      updatePlayHUD();
+      return true;
+    }
+    if (type === 'ready') {
+      if (vs.phase !== 'place' || vs.placer !== o) return false;
+      if (o === vs.placeOrder[0]) {
+        versusSetPlacer(vs.placeOrder[1]);
+      } else {
+        vs.phase = 'play';
+        run.inventory = { ...vs.inv[o] };
+        Object.keys(run.inventory).forEach(k => { run.inventory[k] = 0; });
+        renderPartDrawer();
+        addPopup(CHUTE_X / 2, 130, L('開打！', '勝負開始！', 'FIGHT!'), '#a82b24');
+        sfxShowaJackpot(1);
+      }
+      updatePlayHUD();
+      return true;
+    }
+    return false;
+  }
+
+  function stepVersusCharge(dt) {
+    run.vs.charge.forEach(c => {
+      if (!c.on) return;
+      c.pull += dt * 0.38 * c.dir;
+      if (c.pull >= 1) { c.pull = 1; c.dir = -1; }
+      else if (c.pull <= 0.22) { c.pull = 0.22; c.dir = 1; }
+    });
+  }
+
+  function versusToll(b, p) {
+    const o = b.owner || 0;
+    if (p.owner == null || p.owner === o || !isModPeg(p)) return;
+    const toll = VS_TOLL_PER_STAR * (p.level || 1);
+    const prev = run.vs.ctx;
+    run.vs.ctx = p.owner;
+    addRunCash(toll);
+    run.vs.ctx = prev;
+    addPopup(p.x, p.y - 20, `${L('過路費', '通行料', 'Toll')} +$${toll}`, VS_SIDES[p.owner].col);
+  }
+
+  function drawVersusPegOwners(c) {
+    run.pegs.forEach(p => {
+      if (p.owner == null || !isModPeg(p)) return;
+      c.save();
+      c.strokeStyle = VS_SIDES[p.owner].col;
+      c.lineWidth = 3;
+      c.globalAlpha = 0.85;
+      c.beginPath();
+      c.arc(p.x, p.y, p.r + 5, 0, Math.PI * 2);
+      c.stroke();
+      c.restore();
+    });
+  }
+
+  function versusRoundEnd() {
+    const vs = run.vs;
+    if (vs.phase !== 'play') return;
+    vs.phase = 'round';
+    const [a, b] = vs.roundCash;
+    let roundWinner = -1;
+    if (a > b) roundWinner = 0; else if (b > a) roundWinner = 1;
+    if (roundWinner >= 0) vs.wins[roundWinner] += 1;
+    vs.round += 1;
+    const decided = vs.wins[0] >= 2 || vs.wins[1] >= 2 || vs.round >= VS_ROUNDS;
+    const rcLine = L(`本回合　紅 $${a}　：　藍 $${b}`, `今回　赤 $${a}　：　青 $${b}`, `This round  Red $${a} : Blue $${b}`);
+    const totLine = L(`累計　紅 $${vs.cash[0]}　：　藍 $${vs.cash[1]}`, `累計　赤 $${vs.cash[0]}　：　青 $${vs.cash[1]}`, `Total  Red $${vs.cash[0]} : Blue $${vs.cash[1]}`);
+    const winLine = L(`勝場　紅 ${vs.wins[0]}　：　藍 ${vs.wins[1]}`, `勝数　赤 ${vs.wins[0]}　：　青 ${vs.wins[1]}`, `Wins  Red ${vs.wins[0]} : Blue ${vs.wins[1]}`);
+    if (decided) {
+      vs.phase = 'over';
+      let champ = vs.wins[0] > vs.wins[1] ? 0 : vs.wins[1] > vs.wins[0] ? 1 : (vs.cash[0] > vs.cash[1] ? 0 : vs.cash[1] > vs.cash[0] ? 1 : -1);
+      vsModalSeal.textContent = champ >= 0 ? L('優勝', '優勝', 'WIN') : L('和局', '引分', 'DRAW');
+      vsModalSeal.style.color = vsModalSeal.style.borderColor = champ >= 0 ? VS_SIDES[champ].col : '';
+      vsModalTitle.textContent = champ >= 0 ? L(`${vsSideName(champ)}獲勝！`, `${vsSideName(champ)}の勝ち！`, `${vsSideName(champ)} wins!`) : L('平分秋色！', '引き分け！', "It's a draw!");
+      vsModalDesc.innerHTML = `${rcLine}<br>${winLine}<br>${totLine}`;
+      vsModalNextBtn.textContent = L('再戰一局', 'もう一戦', 'Rematch');
+      vsModalNextBtn.onclick = () => startVersus(run.stage.id);
+    } else {
+      vsModalSeal.textContent = roundWinner >= 0 ? L('取勝', '取得', 'ROUND') : L('平手', '引分', 'TIE');
+      vsModalSeal.style.color = vsModalSeal.style.borderColor = roundWinner >= 0 ? VS_SIDES[roundWinner].col : '';
+      vsModalTitle.textContent = roundWinner >= 0
+        ? L(`第 ${vs.round} 回合：${vsSideName(roundWinner)}勝`, `第${vs.round}回戦：${vsSideName(roundWinner)}の勝ち`, `Round ${vs.round}: ${vsSideName(roundWinner)}`)
+        : L(`第 ${vs.round} 回合：平手`, `第${vs.round}回戦：引き分け`, `Round ${vs.round}: Tie`);
+      const firstNext = roundWinner >= 0 ? 1 - roundWinner : (vs.placeOrder[1]);
+      vsModalDesc.innerHTML = `${rcLine}<br>${winLine}<br>${L(`下回合雙方各補 2 個相同零件，由${vsSideName(firstNext)}先佈陣。`, `次回は双方に同じパーツ2個、${vsSideName(firstNext)}から配置。`, `Both get the same 2 parts; ${vsSideName(firstNext)} places first.`)}`;
+      vsModalNextBtn.textContent = L('下一回合', '次の回戦', 'Next Round');
+      vsModalNextBtn.onclick = () => versusNextRound(firstNext);
+    }
+    updatePlayHUD();
+    vsModal.classList.remove('hidden');
+    sfxRegionUnlock();
+  }
+
+  function versusNextRound(firstPlacer) {
+    const vs = run.vs;
+    vsModal.classList.add('hidden');
+    const bonus = [];
+    for (let k = 0; k < 2; k++) bonus.push(VS_ROUND_PARTS[Math.floor(Math.random() * VS_ROUND_PARTS.length)]);
+    bonus.forEach(k => { vs.inv[0][k] = (vs.inv[0][k] || 0) + 1; vs.inv[1][k] = (vs.inv[1][k] || 0) + 1; });
+    vs.roundCash = [0, 0];
+    vs.drops = [VS_DROPS, VS_DROPS];
+    vs.charge.forEach(c => { c.on = false; c.pull = 0; c.dir = 1; });
+    run.dropsLeft = VS_DROPS * 2;
+    run.wave = vs.round;
+    vs.placeOrder = [firstPlacer, 1 - firstPlacer];
+    vs.phase = 'place';
+    versusSetPlacer(firstPlacer);
+    assignLuckyPegs();
+    updatePlayHUD();
+    addPopup(CHUTE_X / 2, 130, L(`補給：${bonus.map(k => T(PARTS[k], 'name')).join('、')}`, `補給：${bonus.map(k => T(PARTS[k], 'name')).join('・')}`, `Supply: ${bonus.map(k => T(PARTS[k], 'name')).join(', ')}`), '#1c5e48');
+  }
+
+  function updateVersusUI(force) {
+    if (!run || !run.vs) return;
+    const vs = run.vs;
+    const key = [vs.phase, vs.placer, vs.cash.join(), vs.roundCash.join(), vs.wins.join(), vs.drops.join(), vs.round,
+      vs.charge.map(c => c.on ? Math.round(c.pull * 20) : -1).join()].join('|');
+    if (!force && key === vs.uiKey) return;
+    vs.uiKey = key;
+    [0, 1].forEach(o => {
+      const panel = vsBar.querySelector(`[data-side="${o}"]`);
+      if (!panel) return;
+      panel.querySelector('.vs-cash').textContent = `$${vs.roundCash[o]}`;
+      panel.querySelector('.vs-total').textContent = L(`累計 $${vs.cash[o]}`, `累計 $${vs.cash[o]}`, `Total $${vs.cash[o]}`);
+      panel.querySelector('.vs-wins').textContent = '●'.repeat(vs.wins[o]) + '○'.repeat(Math.max(0, 2 - vs.wins[o]));
+      panel.querySelector('.vs-balls').textContent = L(`珠 ${vs.drops[o]}`, `玉 ${vs.drops[o]}`, `Balls ${vs.drops[o]}`);
+      panel.classList.toggle('placing', vs.phase === 'place' && vs.placer === o);
+      const btn = vsPlungerBtns[o];
+      if (btn) {
+        btn.disabled = vs.phase !== 'play' || vs.drops[o] <= 0;
+        const fill = btn.querySelector('.vs-plunger-fill');
+        if (fill) fill.style.width = vs.charge[o].on ? `${Math.round(vs.charge[o].pull * 100)}%` : '0%';
+      }
+    });
+    stageShortTitle.textContent = `${L('對戰', '対戦', 'VS')} · ${stageTitle(run.stage)}`;
+    waveVal.textContent = L(`第 ${Math.min(vs.round + 1, VS_ROUNDS)}/${VS_ROUNDS} 回合`, `第${Math.min(vs.round + 1, VS_ROUNDS)}/${VS_ROUNDS}回戦`, `Round ${Math.min(vs.round + 1, VS_ROUNDS)}/${VS_ROUNDS}`);
+    if (vs.phase === 'place') {
+      vsPhaseText.textContent = L(`${vsSideName(vs.placer)}佈陣中：選零件點釘孔（撞到對手零件要付過路費）`, `${vsSideName(vs.placer)}配置中：パーツを選び釘穴へ`, `${vsSideName(vs.placer)} placing: pick a part, tap a socket`);
+      vsReadyBtn.classList.remove('hidden');
+      vsReadyBtn.textContent = L(`${vsSideName(vs.placer)}佈陣完成`, `${vsSideName(vs.placer)}配置完了`, `${vsSideName(vs.placer)} Ready`);
+      vsReadyBtn.style.background = VS_SIDES[vs.placer].col;
+    } else {
+      vsPhaseText.textContent = vs.phase === 'play'
+        ? L('按住各自拉桿蓄力，放開發射！（鍵盤：紅 F／藍 J）', '各自のレバーを長押しで発射！（赤F／青J）', 'Hold your plunger, release to fire! (Red F / Blue J)')
+        : L('結算中…', '精算中…', 'Scoring…');
+      vsReadyBtn.classList.add('hidden');
+    }
+  }
+
+  vsReadyBtn.addEventListener('click', () => { if (run && run.vs) vsAction(run.vs.placer, 'ready'); });
+  vsPlungerBtns.forEach((btn, o) => {
+    if (!btn) return;
+    btn.addEventListener('pointerdown', e => { e.preventDefault(); vsAction(o, 'chargeStart'); });
+    const end = () => { if (run && run.vs) vsAction(o, 'chargeEnd'); };
+    btn.addEventListener('pointerup', end);
+    btn.addEventListener('pointerleave', end);
+    btn.addEventListener('pointercancel', end);
+  });
+  vsModalHomeBtn.addEventListener('click', () => {
+    vsModal.classList.add('hidden');
+    backToHubBtn.click();
+  });
+  // ===================== 對戰區塊結束 =====================
+
   function checkWaveAdvance() {
     if (!run || run.gameOver || run.dropsLeft > 0 || run.balls.length > 0) return;
+    if (run.vs) { versusRoundEnd(); return; }
     const waveBill = currentWaveBill();
     if (run.cash < waveBill) {
       finishRun(false);
@@ -6904,6 +7233,8 @@
       plungerFill.style.width = '0%';
     }
 
+    if (run.vs) stepVersusCharge(dt);
+
     const subSteps = 3;
     const subDt = (dt * run.speed) / subSteps;
     const m = run.marble;
@@ -6971,6 +7302,7 @@
 
       for (let i = run.balls.length - 1; i >= 0; i--) {
         const b = run.balls[i];
+        if (run.vs) run.vs.ctx = b.owner || 0;
         if (!b.inPlay) {
           const pwr = b.launchPower || 0.5;
           const railSpeed = 1150 + pwr * 450;
@@ -7161,6 +7493,7 @@
               run.gimmick.prismFlash[pIdx] = 1;
               const mirrorRate = run.synergyActive ? 0.95 : 0.65;
               run.balls.push({
+                owner: b.owner || 0,
                 x: px + (pIdx === 0 ? 14 : -14), y: py,
                 vx: -b.vx * 0.85 + (pIdx === 0 ? 90 : -90), vy: b.vy,
                 r: b.r, val: Math.max(4, Math.round(b.val * mirrorRate)), combos: b.combos,
@@ -7363,6 +7696,7 @@
                 const starMul = p.level === 3 ? 2.6 : p.level === 2 ? 1.75 : 1;
 
                 if (p.type !== 'pin') {
+                  if (run.vs) versusToll(b, p);
                   run.rings.push({ x: p.x, y: p.y, r: p.r, maxR: p.r + 22, color: run.theme.rail, life: 1 });
                   spawnSpark(p.x + nx * p.r, p.y + ny * p.r, m.baseCol, 4);
                   if (!b.anvilUsed && hasRelic('heavy_anvil')) {
@@ -7540,6 +7874,7 @@
                   const countNew = (p.level >= 3 ? 2 : 1) + (m.id === 'taichi' ? 1 : 0);
                   for (let cIdx = 0; cIdx < countNew; cIdx++) {
                     run.balls.push({
+                      owner: b.owner || 0,
                       x: b.x + (cIdx === 0 ? 6 : -6), y: b.y,
                       vx: -b.vx * 0.85 + (cIdx === 0 ? 75 : -75), vy: b.vy,
                       r: b.r, val: cloneVal, combos: b.combos, splitUsed: true, hasRecycle: b.hasRecycle, recycleLeft: b.recycleLeft ? 1 : 0, recycleBonus: b.recycleBonus || 0,
@@ -8285,17 +8620,19 @@
       }
     }
 
+    if (run.vs) drawVersusPegOwners(ctx);
+
     // Trails & Marbles
     run.balls.forEach(b => {
       if (b.trail.length > 1) {
-        ctx.strokeStyle = th.trail;
+        ctx.strokeStyle = run.vs ? VS_SIDES[b.owner || 0].trail : th.trail;
         ctx.lineWidth = b.r * 1.1;
         ctx.lineCap = 'round';
         ctx.beginPath();
         b.trail.forEach((pt, idx) => { if (idx === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
         ctx.stroke();
       }
-      drawMarbleShowa(ctx, m, b.x, b.y, b.r, b.hasRecycle);
+      drawMarbleShowa(ctx, run.vs ? versusMarbleSkin(m, b.owner || 0) : m, b.x, b.y, b.r, b.hasRecycle);
     });
 
     // Sparks & Outlined Popups
@@ -8487,6 +8824,7 @@
         stepPhysics(dt);
       }
       renderPlay();
+      if (run && run.vs) updateVersusUI(false);
     }
     requestAnimationFrame(loop);
   }
@@ -8503,6 +8841,11 @@
   canvas.addEventListener('pointerdown', e => {
     if (!run || run.gameOver || !draftModal.classList.contains('hidden')) return;
     const pos = toPos(e);
+    if (run.vs) {
+      const vp = run.pegs.find(p => p.type !== 'pin' && Math.hypot(pos.x - p.x, pos.y - p.y) <= p.r + 12);
+      if (vp) vsAction(run.vs.placer, 'place', { pegId: vp.id, part: run.selectedPeg });
+      return;
+    }
 
     if (pos.x >= CHUTE_X) {
       run.charging = true;
@@ -8609,6 +8952,12 @@
   window.addEventListener('keydown', e => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     if (!nameModal.classList.contains('hidden')) return;
+    if (run && run.vs && !gameView.classList.contains('hidden')) {
+      const o = VS_KEYS.indexOf(e.code);
+      if (o >= 0) { e.preventDefault(); if (!e.repeat) vsAction(o, 'chargeStart'); }
+      if (e.code === 'Space') e.preventDefault();
+      return;
+    }
     if (e.code === 'Space' && run && !gameView.classList.contains('hidden') && draftModal.classList.contains('hidden')) {
       e.preventDefault();
       if (!run.charging && run.dropsLeft > 0) run.charging = true;
@@ -8616,6 +8965,11 @@
   });
   window.addEventListener('keyup', e => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (run && run.vs) {
+      const o = VS_KEYS.indexOf(e.code);
+      if (o >= 0) { e.preventDefault(); vsAction(o, 'chargeEnd'); }
+      return;
+    }
     if (e.code === 'Space' && run && run.charging) {
       e.preventDefault();
       run.charging = false;
@@ -9098,6 +9452,9 @@
     cgGameplayStop();
     hubStageView = (run && run.mode !== 'campaign') ? 'challenge' : 'region';
     run = null;
+    gameView.classList.remove('vs-mode');
+    vsBar.classList.add('hidden');
+    vsModal.classList.add('hidden');
     renderHub();
   });
   function runWithMidgameAd(fn) {
@@ -9173,7 +9530,11 @@
       renderHub();
     });
   });
-  restartStageBtn.addEventListener('click', () => { if (run) startStage(run.stage.id, run.mode); });
+  restartStageBtn.addEventListener('click', () => {
+    if (!run) return;
+    if (run.mode === 'versus') startVersus(run.stage.id);
+    else startStage(run.stage.id, run.mode);
+  });
   modalRetryBtn.addEventListener('click', () => {
     if (!run) return;
     runWithMidgameAd(() => {

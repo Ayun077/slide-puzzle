@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Noto+Sans+SC:wght@500;700&family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+SC:wght@700;900&family=Noto+Serif+TC:wght@700;900&family=Shippori+Mincho+B1:wght@700;800&family=Space+Grotesk:wght@500;700&family=Zen+Antique+Soft&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./style.css?v=2" />
   <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 </head>
 <body>
@@ -101,6 +101,23 @@
           </div>
         </header>
 
+        <div id="vsBar" class="vs-bar hidden">
+          <div class="vs-side vs-red" data-side="0">
+            <div class="vs-side-top"><strong>紅方</strong><span class="vs-wins">○○</span></div>
+            <div class="vs-cash">$0</div>
+            <div class="vs-side-sub"><span class="vs-balls">珠 5</span><span class="vs-total">累計 $0</span></div>
+          </div>
+          <div class="vs-mid">
+            <span id="vsPhaseText" class="vs-phase-text"></span>
+            <button id="vsReadyBtn" class="enamel-btn primary vs-ready-btn" type="button">佈陣完成</button>
+          </div>
+          <div class="vs-side vs-blue" data-side="1">
+            <div class="vs-side-top"><strong>藍方</strong><span class="vs-wins">○○</span></div>
+            <div class="vs-cash">$0</div>
+            <div class="vs-side-sub"><span class="vs-balls">珠 5</span><span class="vs-total">累計 $0</span></div>
+          </div>
+        </div>
+
         <div id="hudBadgeBar" class="hud-badge-bar hidden">
           <span id="gimmickTag" class="gimmick-tag hidden"></span>
           <span id="mutatorTag" class="mutator-tag hidden"></span>
@@ -156,6 +173,16 @@
               <button id="wrenchBtn" class="wrench-btn" type="button">拔釘 1</button>
             </div>
             <div class="drawer-grid" id="pegShop"></div>
+          </div>
+          <div class="vs-plungers">
+            <button id="vsPlunger0" class="vs-plunger vs-red" type="button" title="紅方拉桿（鍵盤 F）">
+              <span>紅 · F</span>
+              <div class="vs-plunger-meter"><div class="vs-plunger-fill"></div></div>
+            </button>
+            <button id="vsPlunger1" class="vs-plunger vs-blue" type="button" title="藍方拉桿（鍵盤 J）">
+              <span>藍 · J</span>
+              <div class="vs-plunger-meter"><div class="vs-plunger-fill"></div></div>
+            </button>
           </div>
           <button id="plungerBtn" class="plunger-btn" title="按住蓄力，放開彈射！">
             <span class="plunger-lbl">拉桿<br>發射</span>
@@ -293,6 +320,18 @@
       </div>
 
       <!-- 昭和店內突發事件彈窗 -->
+      <div id="vsModal" class="modal hidden">
+        <div class="modal-card">
+          <div id="vsModalSeal" class="hanko-seal">對戰</div>
+          <h2 id="vsModalTitle">回合結算</h2>
+          <p id="vsModalDesc"></p>
+          <div class="modal-actions">
+            <button id="vsModalNextBtn" class="enamel-btn primary" type="button">下一回合</button>
+            <button id="vsModalHomeBtn" class="enamel-btn secondary" type="button">回番付</button>
+          </div>
+        </div>
+      </div>
+
       <div id="eventModal" class="modal hidden">
         <div class="modal-card">
           <div id="eventSeal" class="hanko-seal">突發</div>
@@ -348,6 +387,6 @@
     </div>
   </div>
 
-  <script src="./game.js?v=5"></script>
+  <script src="./game.js?v=6"></script>
 </body>
 </html>

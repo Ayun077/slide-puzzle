@@ -2330,3 +2330,47 @@ html[data-lang="ja"] .hud-badge-bar {
   margin-bottom: 8px;
   color: #2b1910;
 }
+
+/* ===== 同機雙人對戰 ===== */
+.vs-plungers { display: none; }
+.game-view.vs-mode .plunger-btn,
+.game-view.vs-mode .nudge-box,
+.game-view.vs-mode #wrenchBtn,
+.game-view.vs-mode .odo-drums-row,
+.game-view.vs-mode .marble-rack { display: none !important; }
+.game-view.vs-mode .vs-plungers { display: contents; }
+.game-view.vs-mode .vs-plunger.vs-red { order: -1; }
+.game-view.vs-mode .vs-plunger.vs-blue { order: 2; }
+.vs-bar {
+  display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 6px; align-items: stretch;
+  padding: 4px 6px; background: #241912; border-bottom: 2px solid var(--brass);
+}
+.vs-side {
+  padding: 3px 6px; border: 2px solid #160e0a; color: #fff8ea; line-height: 1.15;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+.vs-side.vs-red { background: linear-gradient(180deg, #c23a30, #7d1b15); }
+.vs-side.vs-blue { background: linear-gradient(180deg, #2f62a8, #173764); text-align: right; }
+.vs-side.placing { box-shadow: 0 0 0 2px var(--brass-hi), 0 0 12px rgba(253, 224, 71, 0.6); transform: translateY(-1px); }
+.vs-side-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 900; }
+.vs-wins { color: var(--brass-hi); letter-spacing: 1px; }
+.vs-cash { font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.vs-side-sub { display: flex; justify-content: space-between; gap: 4px; font-size: 10px; opacity: 0.9; }
+.vs-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; }
+.vs-phase-text { font-size: 10.5px; color: #f3e6cb; line-height: 1.3; }
+.vs-ready-btn { padding: 4px 10px; font-size: 12px; color: #fff8ea; border-color: #160e0a; }
+.vs-plunger {
+  width: 64px; flex: 0 0 64px; min-height: 40px; font-family: inherit; font-size: 12px; font-weight: 900;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 3px;
+  padding: 4px; border: 2px solid #160e0a; color: #fff8ea; cursor: pointer; user-select: none; touch-action: none;
+}
+.vs-plunger.vs-red { background: linear-gradient(180deg, #c23a30, #7d1b15); }
+.vs-plunger.vs-blue { background: linear-gradient(180deg, #2f62a8, #173764); }
+.vs-plunger:disabled { opacity: 0.4; cursor: not-allowed; }
+.vs-plunger-meter { width: 100%; height: 8px; background: #1a0d07; border: 1px solid var(--brass); overflow: hidden; }
+.vs-plunger-fill { height: 100%; width: 0%; background: var(--brass-hi); }
+@media (max-width: 600px) {
+  .vs-cash { font-size: 15px; }
+  .vs-phase-text { font-size: 9.5px; }
+  .vs-plunger { width: 54px; flex-basis: 54px; }
+}
