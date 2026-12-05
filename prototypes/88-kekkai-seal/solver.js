@@ -482,6 +482,17 @@
     return out;
   }
 
+  /** 結緣符：紅繩兩端要同在圈內或同在圈外；斷緣符（same:false）兩端要一內一外 */
+  function linkOk(link, va, vb) {
+    return (va === vb) === (link.same !== false);
+  }
+  function linksOk(level, grid) {
+    for (const lk of level.links || []) {
+      if (!linkOk(lk, grid[lk.a[0]][lk.a[1]] === 1 ? 1 : 0, grid[lk.b[0]][lk.b[1]] === 1 ? 1 : 0)) return false;
+    }
+    return true;
+  }
+
   function satisfiesLevel(level, grid) {
     const { rows, cols } = level;
     if (!isSingleSimpleLoop(grid, rows, cols)) return false;
@@ -494,6 +505,7 @@
     }
     for (const [r, c] of level.spirits || []) if (grid[r][c] !== 1) return false;
     for (const [r, c] of level.cats || []) if (grid[r][c] !== 0) return false;
+    if (!linksOk(level, grid)) return false;
     for (const clue of level.clues || []) {
       const cnt = countCellEdges(H, V, clue.r, clue.c);
       if (clue.liar ? cnt === clue.val : cnt !== clue.val) return false;
@@ -569,6 +581,12 @@
       }
     }
 
+    const linksOfCell = Array.from({ length: n }, () => []);
+    for (const lk of level.links || []) {
+      linksOfCell[idx(lk.a[0], lk.a[1])].push(lk);
+      linksOfCell[idx(lk.b[0], lk.b[1])].push(lk);
+    }
+
     const get = (r, c) => (r >= 0 && r < rows && c >= 0 && c < cols ? g[idx(r, c)] : 0);
 
     function clueOk(cl) {
@@ -618,6 +636,11 @@
         if (cl && !clueOk(cl)) return false;
       }
       for (const e of edgesOfCell[i]) if (!edgeOk(e)) return false;
+      for (const lk of linksOfCell[i]) {
+        const va = g[idx(lk.a[0], lk.a[1])];
+        const vb = g[idx(lk.b[0], lk.b[1])];
+        if (va !== -1 && vb !== -1 && !linkOk(lk, va, vb)) return false;
+      }
       if (ruleWatch[i]) {
         for (let k = 0; k < ruleList.length; k++) {
           if ((ruleWatch[i] & (1 << k)) && !ruleList[k].rule.partial(ruleList[k].view, get)) return false;
@@ -780,7 +803,7 @@
     return !!(res && res.deducible);
   }
 
-  const api = { extractBoundary, countCellEdges, isSingleSimpleLoop, satisfiesLevel, solveLevel, isDeducible, YOKAI_RULES, getRule, getRuleList, yokaiViews, ruleViolations, TAMAMO_TAILS };
+  const api = { linksOk, extractBoundary, countCellEdges, isSingleSimpleLoop, satisfiesLevel, solveLevel, isDeducible, YOKAI_RULES, getRule, getRuleList, yokaiViews, ruleViolations, TAMAMO_TAILS };
   root.KekkaiSolver = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

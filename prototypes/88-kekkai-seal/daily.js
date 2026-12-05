@@ -82,21 +82,20 @@
       }
     }
 
-    let yokai = null;
-    if (level.yokai) {
-      const { r, c, w, h } = level.yokai;
+    const mapYokai = (y) => {
+      if (!y) return null;
+      const { r, c, w, h } = y;
       const a = mapV(r, c);
       const b = mapV(r + h, c + w);
-      const r0 = Math.min(a[0], b[0]);
-      const c0 = Math.min(a[1], b[1]);
-      yokai = {
-        id: level.yokai.id,
-        r: r0,
-        c: c0,
+      return {
+        id: y.id,
+        r: Math.min(a[0], b[0]),
+        c: Math.min(a[1], b[1]),
         w: Math.abs(a[1] - b[1]),
         h: Math.abs(a[0] - b[0])
       };
-    }
+    };
+    const yokai = mapYokai(level.yokai);
 
     return {
       ...level,
@@ -112,6 +111,8 @@
       blockedEdges: (level.blockedEdges || []).map(mapEdge),
       solution,
       yokai,
+      ...(level.yokai2 ? { yokai2: mapYokai(level.yokai2) } : {}),
+      ...(level.links ? { links: level.links.map((lk) => ({ ...lk, a: mapCell(lk.a[0], lk.a[1]), b: mapCell(lk.b[0], lk.b[1]) })) } : {}),
       ...(level.fogCells ? { fogCells: level.fogCells.map(([r, c]) => mapCell(r, c)) } : {})
     };
   }
@@ -143,6 +144,7 @@
     if ((lv.fixedEdges || []).length) parts.push('鳥居必經');
     if ((lv.blockedEdges || []).length) parts.push('水流禁止');
     if ((lv.clues || []).some((c) => c.liar)) parts.push('狐面說謊');
+    if ((lv.links || []).length) parts.push('紅繩結緣');
     return parts.length ? `${lv.rows}×${lv.cols}・${parts.join('・')}` : `${lv.rows}×${lv.cols}・只看數字與墨丸`;
   }
 
@@ -158,6 +160,9 @@
     const pairRng = createRng(hashSeed(`kekkai-daily-pair:${dateKey}`));
     let yokaiId2 = null;
     if (pairRng() < 0.35) [yokaiId, yokaiId2] = Generator.pickPair(pairRng);
+    // 結緣符：約四成的日子有 1～2 組（同樣用另一條亂數）
+    const linkRng = createRng(hashSeed(`kekkai-daily-links:${dateKey}`));
+    const links = linkRng() < 0.4 ? 1 + Math.floor(linkRng() * 2) : 0;
     const level = Generator.generatePuzzle(rng, {
       rows: size,
       cols: size,
@@ -167,6 +172,7 @@
       torii: 1 + Math.floor(rng() * 2),
       water: 1 + Math.floor(rng() * 2),
       liars: Math.floor(rng() * 3),
+      links,
       fill: 0.4 + rng() * 0.1,
       keepRatio: 0.2,
       minDeep: 3
@@ -207,6 +213,9 @@
     const pairRng = createRng(hashSeed(`kekkai-endless-pair:${runSeed}:${stage}`));
     const pairChance = stage >= 10 ? 0.6 : stage >= 6 ? 0.4 : 0;
     if (pairRng() < pairChance) [cfg.yokaiId, cfg.yokaiId2] = Generator.pickPair(pairRng);
+    // 結緣符：第 4 夜起一半機率出現 1 組，第 9 夜起 1～2 組
+    const linkRng = createRng(hashSeed(`kekkai-endless-links:${runSeed}:${stage}`));
+    if (stage >= 4 && linkRng() < 0.5) cfg.links = stage >= 9 ? 1 + Math.floor(linkRng() * 2) : 1;
     const level = Generator.generatePuzzle(rng, cfg);
     level.id = `endless-${runSeed}-${stage}`;
     level.chapter = 0;

@@ -76,6 +76,24 @@ for (const seed of [1, 424242, 2026120]) {
 }
 console.log(`Generated puzzles checked: ${60 + 42}（單題生成最久 ${genMax}ms）`);
 
+// 4. 結緣符：生成題裡要真的出現，且旋轉後仍成立
+let linkLevels = 0;
+let cutLinks = 0;
+for (let i = 0; i < 60; i++) {
+  const level = Daily.buildDailyLevel(levels, dateKey(new Date(2026, 11, 1 + i))).level;
+  if (!(level.links || []).length) continue;
+  linkLevels++;
+  cutLinks += level.links.filter((lk) => lk.same === false).length;
+  for (const lk of level.links) {
+    const d = Math.abs(lk.a[0] - lk.b[0]) + Math.abs(lk.a[1] - lk.b[1]);
+    if ((lk.a[0] !== lk.b[0] && lk.a[1] !== lk.b[1]) || d < 2 || d > 4) fail(`Daily link ${JSON.stringify(lk)}: FAIL - 紅繩要在同一列或同一行、相距 2～4 格`);
+    if ((level.clues || []).some((cl) => (cl.r === lk.a[0] && cl.c === lk.a[1]) || (cl.r === lk.b[0] && cl.c === lk.b[1]))) fail('Daily link: FAIL - 繩結格不能有數字符');
+  }
+  if (linkLevels <= 3) for (let k = 1; k < 8; k++) checkUnique(Daily.transformLevel(level, k), `Link transform k=${k}`);
+}
+if (linkLevels < 10 || cutLinks < 1) fail(`Links: FAIL - 60 天只有 ${linkLevels} 天有結緣符、斷緣符 ${cutLinks} 張`);
+console.log(`Link puzzles checked: ${linkLevels} 天（斷緣符 ${cutLinks} 張）`);
+
 if (Daily.previousDateKey('2027-01-01') !== '2026-12-31' || Daily.previousDateKey('2028-03-01') !== '2028-02-29') {
   fail('previousDateKey: FAIL');
 }
