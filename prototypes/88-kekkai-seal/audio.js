@@ -111,6 +111,16 @@
         const AudioCtx = root.AudioContext || root.webkitAudioContext;
         if (!AudioCtx) return null;
         this.ctx = new AudioCtx();
+        // 每個音效自動帶一點隨機音高（50ms 內同一個音效的幾個音共用同一個偏移，約 ±10%），連點不會像同一顆錄音
+        const makeOsc = this.ctx.createOscillator.bind(this.ctx);
+        let jitter = { at: -1, cents: 0 };
+        this.ctx.createOscillator = () => {
+          const o = makeOsc();
+          const t = (root.performance && root.performance.now) ? root.performance.now() : Date.now();
+          if (t - jitter.at > 50) jitter = { at: t, cents: (Math.random() * 2 - 1) * 160 };
+          o.detune.value = jitter.cents;
+          return o;
+        };
       }
       if (this.ctx.state === 'suspended') {
         this.ctx.resume().catch(() => {});
@@ -344,4 +354,19 @@
   }
 
   root.KekkaiAudio = new KekkaiAudioEngine();
+
+  // 切到別的分頁／App 退到背景：音樂停下，回來再接著播
+  if (root.document && typeof root.document.addEventListener === 'function') {
+    root.document.addEventListener('visibilitychange', () => {
+      const eng = root.KekkaiAudio;
+      if (root.document.hidden) {
+        if (eng.fadeTimer) { clearInterval(eng.fadeTimer); eng.fadeTimer = null; }
+        Object.values(eng.bgmPool).forEach((a) => { if (a && !a.paused) a.pause(); });
+        if (eng.ctx && eng.ctx.state === 'running') eng.ctx.suspend().catch(() => {});
+      } else if (!eng.muted) {
+        if (eng.ctx && eng.ctx.state === 'suspended') eng.ctx.resume().catch(() => {});
+        if (eng.bgmStarted) eng.startBgmIfNeeded();
+      }
+    });
+  }
 })(typeof window !== 'undefined' ? window : globalThis);
