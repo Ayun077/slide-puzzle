@@ -131,12 +131,20 @@ function getCtx() {
     return audioCtx;
   } catch (_) { return null; }
 }
+// 同一個音效（50ms 內連發的幾個音）共用一個隨機音高偏移，±10% 左右，連按不會聽起來像同一顆錄音
+let sfxJitter = { at: -1, cents: 0 };
+function sfxDetune() {
+  const now = performance.now();
+  if (now - sfxJitter.at > 50) sfxJitter = { at: now, cents: (Math.random() * 2 - 1) * 160 };
+  return sfxJitter.cents;
+}
 function playTone(freq, dur = 0.09, type = 'triangle', vol = 0.07, delay = 0, endFreq = null) {
   const ctx = getCtx();
   if (!ctx) return;
   const t = ctx.currentTime + delay;
   const o = ctx.createOscillator(), g = ctx.createGain();
   o.type = type;
+  o.detune.setValueAtTime(sfxDetune(), t);
   o.frequency.setValueAtTime(freq, t);
   if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
   g.gain.setValueAtTime(vol, t);
@@ -155,6 +163,7 @@ function playNoise(dur, filterType, freq, vol, delay = 0) {
   src.buffer = buf;
   const flt = ctx.createBiquadFilter();
   flt.type = filterType; flt.frequency.value = freq;
+  src.detune.value = sfxDetune();
   const g = ctx.createGain();
   const t = ctx.currentTime + delay;
   g.gain.setValueAtTime(vol, t);
@@ -1087,11 +1096,11 @@ function renderProjects(popId = null) {
     const step = st ? Math.min(p.total, Math.max(1, st.steps || 1)) : p.total;
     const cls = `proj-pin${done ? ' done' : ''}${id === popId ? ' pop' : ''}`;
     const status = done ? T('★ 已成案') : `${step}/${p.total}`;
-    pins.push(`<span class="${cls}" title="${p.name}：${p.hint}">${done ? '★' : '📌'} ${p.name} <i>${status}</i></span>`);
+    pins.push(`<span class="${cls}" title="${p.name}：${p.hint}">${done ? '★' : '▸'} ${p.name} <i>${status}</i></span>`);
   });
   if (state.flags.loanShark) {
     const safe = state.m.g >= 5;
-    pins.push(`<span class="proj-pin${safe ? ' done' : ' warn'}" title="${T('地下錢莊債務：第 2 週結算時現金需 ≥ 5 才不會被接管')}">⚠ ${T('錢莊債務')} <i>${safe ? T('已達標') : T('需現金≥5')}</i></span>`);
+    pins.push(`<span class="proj-pin${safe ? ' done' : ' warn'}" title="${T('地下錢莊債務：第 2 週結算時現金需 ≥ 5 才不會被接管')}">▲ ${T('錢莊債務')} <i>${safe ? T('已達標') : T('需現金≥5')}</i></span>`);
   }
   bar.classList.toggle('hidden', !pins.length);
   bar.innerHTML = pins.join('');
@@ -1584,7 +1593,7 @@ function startDay(isColdOpen = false) {
   if (isColdOpen && !curatedFirstDay) q.unshift({ kind: 'coldopen' });
   state.queue = q;
   const shutterTitle = state.daily
-    ? T('⚡ 今日特勤・{0}【{1}】', DAY_NAMES[state.day], state.dailyMod.name)
+    ? T('◆ 今日特勤・{0}【{1}】', DAY_NAMES[state.day], state.dailyMod.name)
     : (state.endless
       ? T('無盡模式・第 {0} 週{1}', state.week, DAY_NAMES[state.day])
       : (state.week === WEEKS
@@ -1848,7 +1857,7 @@ function showCard() {
   const kind = item.kind === 'arc' ? item.arc.pool : (item.kind === 'fraud' ? 'claim' : item.kind);
   $('kindTag').textContent = item.vip
     ? T('★ VIP 大單')
-    : T({ coldopen: '人事命令', rare: '稀有突發', raid: '突襲理賠', rush: '⚡ 雙案擠窗口', finale: '決戰', event: '魔界大小事', claim: '理賠申請' }[kind]);
+    : T({ coldopen: '人事命令', rare: '稀有突發', raid: '突襲理賠', rush: '◆ 雙案擠窗口', finale: '決戰', event: '魔界大小事', claim: '理賠申請' }[kind]);
   $('kindTag').className = `kind-tag ${item.vip ? 'vip' : kind}`;
 
   const cardEl = $('card');
@@ -2099,11 +2108,11 @@ function choose(side, stampPt = null) {
           state.grudgeWho = card.whoKey;
           state.usedRares.add('rare_grudge');
           state.queue.splice(1, 0, { kind: 'rare', card: { ...grudgeCard, who: card.whoKey } });
-          denyWarn = `<span class="cont">${T('⚠ {0} 氣到記仇了，立刻衝回窗口算帳！', WHO[card.whoKey].name)}</span>`;
+          denyWarn = `<span class="cont">${T('▲ {0} 氣到記仇了，立刻衝回窗口算帳！', WHO[card.whoKey].name)}</span>`;
         } else if ((state.denyTotal >= 4 || state.denyStreak >= 3) && boycottCard && !state.usedRares.has('rare_boycott')) {
           state.usedRares.add('rare_boycott');
           state.queue.splice(1, 0, { kind: 'rare', card: boycottCard });
-          denyWarn = `<span class="cont">${T('⚠ 拒保太多引發公憤！魔物工會正朝窗口衝來！')}</span>`;
+          denyWarn = `<span class="cont">${T('▲ 拒保太多引發公憤！魔物工會正朝窗口衝來！')}</span>`;
         }
       } else if (side === 'right' || opt.viaClause) {
         state.denyStreak = 0;
@@ -2518,7 +2527,7 @@ function renderCalendar() {
   const el = $('calStrip');
   if (state.daily) {
     const label = T('今日特勤・{0}', DAY_NAMES[today]);
-    el.innerHTML = `<span class="cal-endless">${T('⚡ 特勤・{0}', DAY_NAMES[today])}</span>`;
+    el.innerHTML = `<span class="cal-endless">${T('◆ 特勤・{0}', DAY_NAMES[today])}</span>`;
     el.title = label;
     el.setAttribute('aria-label', label);
     return;
@@ -2767,7 +2776,7 @@ function ending(kind, sub) {
       }
     }
     if (showDaily) {
-      endBtn.textContent = T('⚡ 挑戰今日特勤（5 天每日特規）→');
+      endBtn.textContent = T('◆ 挑戰今日特勤（5 天每日特規）→');
       endBtn.onclick = () => startDailyShift();
     }
   }
@@ -2789,7 +2798,7 @@ function renderGallery(got = loadEndings(), current = null) {
     if (!got.has(k)) {
       const projId = ENDING_PROJECT[k];
       const pinBtn = projId
-        ? `<button type="button" class="g-pin-btn" data-proj="${projId}">🎯 ${PLATFORM.adLabel(T('鎖定此結局路線'))}</button>`
+        ? `<button type="button" class="g-pin-btn" data-proj="${projId}">◎ ${PLATFORM.adLabel(T('鎖定此結局路線'))}</button>`
         : '';
       return `<div class="g-item"><i>?</i><div><span>${T('還沒剪到')}</span><small>${ENDING_HINTS[k] || ''}</small>${pinBtn}</div></div>`;
     }
@@ -2918,7 +2927,7 @@ function startDailyShift() {
   PLATFORM.gameplayStart();
   renderRelics();
   startDay(false);
-  showToast(T('⚡ 今日特勤開始'), `「${dm.name}」`, T('{0}（週五目標 {1}G）', dm.desc, dm.quota));
+  showToast(T('◆ 今日特勤開始'), `「${dm.name}」`, T('{0}（週五目標 {1}G）', dm.desc, dm.quota));
 }
 
 // ---------- 輸入與卡片拖曳手感 ----------
@@ -3087,6 +3096,20 @@ if ($('reviveBtn')) $('reviveBtn').addEventListener('click', () => reviveRun());
 })();
 
 document.addEventListener('keydown', e => {
+  // Esc 關掉設定窗／總務長豪華包說明（不關必選的開場與小物抽選）
+  if (e.key === 'Escape') {
+    for (const id of ['setModal', 'proModal']) {
+      const m = $(id);
+      if (m && !m.classList.contains('hidden')) {
+        e.preventDefault();
+        if (id === 'setModal') $('setClose').click();
+        else { const c = $('proActions').querySelector('button:last-child'); if (c) c.click(); } // 廣告模擬播放中沒有按鈕，不打斷
+        return;
+      }
+    }
+    return;
+  }
+  if (!$('setModal').classList.contains('hidden')) return;
   if (state && state.waitingNext) {
     if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();
@@ -3141,7 +3164,7 @@ function renderSettings() {
   $('setRestart').textContent = T('重新開始這一局');
   $('setRestart').dataset.armed = '';
 }
-$('gearBtn').addEventListener('click', () => { renderSettings(); $('setModal').classList.remove('hidden'); SFX.tick(); });
+$('gearBtn').addEventListener('click', () => { renderSettings(); $('setModal').classList.remove('hidden'); $('setClose').focus({ preventScroll: true }); SFX.tick(); });
 if ($('trayDrawerBtn')) {
   $('trayDrawerBtn').addEventListener('click', () => {
     const open = $('trayDrawer').classList.toggle('hidden') === false;
@@ -3151,7 +3174,7 @@ if ($('trayDrawerBtn')) {
     SFX.tick();
   });
 }
-$('setClose').addEventListener('click', () => $('setModal').classList.add('hidden'));
+$('setClose').addEventListener('click', () => { $('setModal').classList.add('hidden'); $('gearBtn').focus({ preventScroll: true }); });
 $('setModal').addEventListener('click', e => { if (e.target === $('setModal')) $('setModal').classList.add('hidden'); });
 $('setMusic').addEventListener('click', () => { startMusic(); toggleMusic(); renderSettings(); });
 $('setSfx').addEventListener('click', () => { music.sfx = !music.sfx; store.set(SFX_KEY, music.sfx ? 'on' : 'off'); renderSettings(); SFX.tick(); });
