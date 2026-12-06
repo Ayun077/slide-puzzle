@@ -7064,17 +7064,45 @@
   let vsNextBot = null; // 店內師傅難度（null = 兩個真人）
   function vsNewSeed() { return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`; }
   // ---- 對戰御守（付費小優勢，排位也有效）----
-  // 每方每場帶 1 個。效果刻意做小：同實力對打時單一御守的勝率加成目標 3～6 個百分點（sim/vs-charm.bench.mjs 實測校準）。
-  // 線上排位時由伺服器把雙方的御守寫進對局紀錄，賽後重跑一起算；本機不能自己決定對手帶什麼。
+  // 每方每場帶 1 個，等級 Lv1～5（等級依累積消費解鎖，見規格第 10.2 節）。越高級加得越少；
+  // 實測校準：node sim/vs-charm.test.mjs 加 BENCH_N=100。
+  // 線上排位時由伺服器把雙方的御守與等級寫進對局紀錄，賽後重跑一起算；本機不能自己決定對手帶什麼。
+  const VS_CHARM_MAX_LV = 5;
   const VS_CHARMS = {
-    wide: { zh: '寬口拉桿', ja: '広口レバー', en: 'Wide Plunger', desc: ['拉桿甜蜜區寬 50%', 'スイートゾーン幅 +50%', 'Sweet zone 50% wider'] },
-    starter: { zh: '起手磁石', ja: '初手磁石', en: 'Opening Magnet', desc: ['開局多一個吸金磁石', '開始時に招財磁石 +1', 'Start with +1 Gold Magnet'] },
-    toll: { zh: '收租印', ja: '徴収印', en: 'Rent Seal', desc: ['自己零件的過路費 x2', '自分のパーツの通行料 x2', 'Your parts charge 2x toll'] }
+    // 甜蜜區寬度倍率 w、正中倍率 p（原本 x1.35）
+    wide: { zh: '寬口拉桿', ja: '広口レバー', en: 'Wide Plunger', lv: [{ w: 1.4, p: 1.45 }, { w: 1.6, p: 1.55 }, { w: 1.8, p: 1.63 }, { w: 1.95, p: 1.7 }, { w: 2.05, p: 1.75 }],
+      desc: v => [`甜蜜區寬 ${Math.round((v.w - 1) * 100)}%、正中 x${v.p}`, `ゾーン幅 +${Math.round((v.w - 1) * 100)}%・ど真ん中 x${v.p}`, `Zone ${Math.round((v.w - 1) * 100)}% wider, Perfect x${v.p}`] },
+    // 第 3 回合多 1 顆珠，這顆的幣值倍率（多一顆完整的珠勝率差太多，實測 +8～32 個百分點，所以打折）
+    spare: { zh: '備用珠', ja: '予備玉', en: 'Spare Ball', lv: [0.35, 0.5, 0.65, 0.8, 0.9],
+      desc: v => [`第 3 回合多 1 顆珠（幣值 x${v}）`, `第3回戦に玉 +1（価値 x${v}）`, `+1 ball in round 3 (value x${v})`] },
+    // 自己零件收的過路費倍率
+    toll: { zh: '收租印', ja: '徴収印', en: 'Rent Seal', lv: [1.3, 1.6, 1.9, 2.15, 2.35],
+      desc: v => [`自己零件的過路費 x${v}`, `自分のパーツの通行料 x${v}`, `Your parts charge ${v}x toll`] },
+    // 剋收租印：自己的珠撞到對手零件時，對手收的過路費打折
+    free: { zh: '免租符', ja: '免租札', en: 'Toll Pass', lv: [0.6, 0.5, 0.4, 0.33, 0.25],
+      desc: v => [`對手向你收的過路費 x${v}`, `相手に払う通行料 x${v}`, `Tolls you pay x${v}`] }
   };
-  function vsCharmSanitize(c) { return Array.isArray(c) ? [0, 1].map(i => (VS_CHARMS[c[i]] ? c[i] : null)) : [null, null]; }
-  function vsHasCharm(o, id) { return !!(run && run.vs && run.vs.charms && run.vs.charms[o] === id); }
-  function vsSweetGood(o) { return VS_SWEET_GOOD * (vsHasCharm(o, 'wide') ? 1.5 : 1); }
-  function vsSweetPerfect(o) { return VS_SWEET_PERFECT * (vsHasCharm(o, 'wide') ? 1.5 : 1); }
+  // 接受 'wide'（視為 Lv1）或 { id, lv }；存成 { id, lv } 或 null
+  function vsCharmSanitize(c) {
+    if (!Array.isArray(c)) return [null, null];
+    return [0, 1].map(i => {
+      const x = c[i];
+      const id = typeof x === 'string' ? x : (x && x.id);
+      if (!VS_CHARMS[id]) return null;
+      const lv = Math.max(1, Math.min(VS_CHARM_MAX_LV, Math.floor(Number(x && x.lv) || 1)));
+      return { id, lv };
+    });
+  }
+  function vsCharmLv(o, id) { const c = run && run.vs && run.vs.charms && run.vs.charms[o]; return c && c.id === id ? c.lv : 0; }
+  function vsCharmVal(o, id) { const lv = vsCharmLv(o, id); return lv ? VS_CHARMS[id].lv[lv - 1] : null; }
+  function vsSweetGood(o) { const v = vsCharmVal(o, 'wide'); return VS_SWEET_GOOD * (v ? v.w : 1); }
+  function vsSweetPerfect(o) { const v = vsCharmVal(o, 'wide'); return VS_SWEET_PERFECT * (v ? v.w : 1); }
+  // 這一方這回合有幾顆珠（備用珠御守會多給）
+  function vsRoundDrops(o, round, charms) {
+    const c = charms && charms[o];
+    const extra = c && c.id === 'spare' && round === VS_ROUNDS - 1 ? 1 : 0;
+    return VS_DROPS + extra;
+  }
   let vsNextCharms = null;
 
   function startVersus(stageId, seed, botLevel, charms) {
@@ -7101,8 +7129,8 @@
       round: 0,
       placer: 0,
       placeOrder: [0, 1],
-      inv: [0, 1].map(o => { const iv = starter(); if ((vsNextCharms || [])[o] === 'starter') iv.magnet += 1; return iv; }),
-      drops: [VS_DROPS, VS_DROPS],
+      inv: [starter(), starter()],
+      drops: [vsRoundDrops(0, 0, vsNextCharms), vsRoundDrops(1, 0, vsNextCharms)],
       charge: [{ on: false, pull: 0, dir: 1 }, { on: false, pull: 0, dir: 1 }],
       cash: [0, 0],
       roundCash: [0, 0],
@@ -7125,7 +7153,7 @@
       log: []           // 操作紀錄 { s: 第幾步之後套用, o, type, data }，伺服器重跑用
     };
     if (vsLadderLine) vsLadderLine.textContent = '';
-    run.dropsLeft = VS_DROPS * 2;
+    run.dropsLeft = run.vs.drops[0] + run.vs.drops[1];
     versusStartMarble(0);
     gameView.classList.add('vs-mode');
     vsBar.classList.remove('hidden');
@@ -7178,16 +7206,23 @@
   const VS_SWEET_GOOD = 0.09;
   const VS_SWEET_MULT = { perfect: 1.35, good: 1.15 };
   function vsNewSweet() { return Math.round((0.35 + simRand() * 0.55) * 1000) / 1000; }
+  // 備用珠：這回合手上的珠比標準多，最先發的那顆就是備用珠（幣值打折）
+  function vsSpareMult(o) {
+    const v = vsCharmVal(o, 'spare');
+    return v && run.vs.drops[o] > VS_DROPS ? v : 1;
+  }
   function vsShotMult(o, pwr) {
     const vs = run.vs;
+    const spare = vsSpareMult(o);
     const d = Math.abs(pwr - vs.sweet[o]);
     vs.sweet[o] = vsNewSweet();
     const grade = d <= vsSweetPerfect(o) ? 'perfect' : d <= vsSweetGood(o) ? 'good' : null;
-    if (!grade) return 1;
-    const mult = VS_SWEET_MULT[grade];
+    if (!grade) return spare;
+    const wv = vsCharmVal(o, 'wide');
+    const mult = grade === 'perfect' && wv ? wv.p : VS_SWEET_MULT[grade];
     const label = grade === 'perfect' ? L('正中！', 'ど真ん中！', 'PERFECT!') : L('好球', 'ナイス', 'GOOD');
     addPopup(o === 0 ? VS_MIRROR - 490 : 490, 160, `${label} x${mult}`, VS_SIDES[o].col);
-    return mult;
+    return mult * spare;
   }
 
   function vsAction(o, type, data = {}) {
@@ -7523,7 +7558,7 @@
       }
       return;
     }
-    const toll = Math.round(VS_TOLL_PER_STAR * (p.level || 1) * (vsHasCharm(p.owner, 'toll') ? 2 : 1));
+    const toll = Math.round(VS_TOLL_PER_STAR * (p.level || 1) * (vsCharmVal(p.owner, 'toll') || 1) * (vsCharmVal(o, 'free') || 1));
     const prev = run.vs.ctx;
     run.vs.ctx = p.owner;
     addRunCash(toll);
@@ -7705,9 +7740,9 @@
     vs.modal = null;
     vsModal.classList.add('hidden');
     vs.roundCash = [0, 0];
-    vs.drops = [VS_DROPS, VS_DROPS];
+    vs.drops = [vsRoundDrops(0, vs.round, vs.charms), vsRoundDrops(1, vs.round, vs.charms)];
     vs.charge.forEach(c => { c.on = false; c.pull = 0; c.dir = 1; });
-    run.dropsLeft = VS_DROPS * 2;
+    run.dropsLeft = vs.drops[0] + vs.drops[1];
     run.wave = vs.round;
     versusStartMarble(firstPlacer);
     assignLuckyPegs();
