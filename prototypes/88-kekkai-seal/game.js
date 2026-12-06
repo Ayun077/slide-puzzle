@@ -974,6 +974,27 @@
     washiFilter.appendChild(createSvgEl('feDisplacementMap', { in: 'SourceGraphic', in2: 'noise', scale: '3.4', xChannelSelector: 'R', yChannelSelector: 'G' }));
     defs.appendChild(washiFilter);
 
+    // 和紙纖維：小張重複貼圖（不用即時濾鏡，手機不卡）
+    const fiber = createSvgEl('pattern', { id: 'washiFiber', width: 46, height: 46, patternUnits: 'userSpaceOnUse' });
+    [['M3 8 q9 -3 17 1', 0.5], ['M24 30 q7 4 15 -1', 0.45], ['M8 38 q5 -6 12 -4', 0.4], ['M30 6 q4 5 11 4', 0.4], ['M14 20 q6 2 9 -3', 0.35]]
+      .forEach(([d, o]) => fiber.appendChild(createSvgEl('path', { d, class: 'washi-fiber-stroke', opacity: o })));
+    [[11, 27, 0.9], [36, 17, 0.7], [20, 43, 0.8], [41, 40, 0.6]]
+      .forEach(([fx, fy, fr]) => fiber.appendChild(createSvgEl('circle', { cx: fx, cy: fy, r: fr, class: 'washi-fiber-dot' })));
+    defs.appendChild(fiber);
+
+    // 扭繩：45° 斜紋疊在繩子上，橫豎兩向看起來都是扭轉的
+    const twist = createSvgEl('pattern', { id: 'ropeTwist', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
+    twist.appendChild(createSvgEl('rect', { width: 2.4, height: 6, class: 'rope-twist-dark' }));
+    twist.appendChild(createSvgEl('rect', { x: 3.4, width: 1, height: 6, class: 'rope-twist-light' }));
+    defs.appendChild(twist);
+
+    // 墨染：邊緣暈開
+    const inkBleed = createSvgEl('filter', { id: 'inkBleed', x: '-4%', y: '-4%', width: '108%', height: '108%' });
+    inkBleed.appendChild(createSvgEl('feTurbulence', { type: 'fractalNoise', baseFrequency: '0.09', numOctaves: '2', seed: '7', result: 'n' }));
+    inkBleed.appendChild(createSvgEl('feDisplacementMap', { in: 'SourceGraphic', in2: 'n', scale: '3', xChannelSelector: 'R', yChannelSelector: 'G', result: 'd' }));
+    inkBleed.appendChild(createSvgEl('feGaussianBlur', { in: 'd', stdDeviation: '0.7' }));
+    defs.appendChild(inkBleed);
+
     boardSvg.appendChild(defs);
 
     // Layer 0: 毛邊和紙底板（整張盤面鋪在和紙上）
@@ -989,6 +1010,29 @@
         class: 'board-washi-sheet'
       })
     );
+    boardSvg.appendChild(createSvgEl('rect', {
+      x: PAD - washiPad, y: PAD - washiPad, width: cols * CELL + washiPad * 2, height: rows * CELL + washiPad * 2,
+      rx: 4, fill: 'url(#washiFiber)', class: 'board-washi-fiber', 'pointer-events': 'none'
+    }));
+    // 毛筆外框
+    boardSvg.appendChild(createSvgEl('rect', {
+      x: PAD - 3, y: PAD - 3, width: cols * CELL + 6, height: rows * CELL + 6,
+      rx: 2, filter: 'url(#washiRough)', class: 'board-brush-frame', 'pointer-events': 'none'
+    }));
+
+    // 墨染層：塗成封印／安全的格子，邊緣微微暈開（整組一次濾鏡）
+    const washGroup = createSvgEl('g', { 'pointer-events': 'none', filter: 'url(#inkBleed)', class: 'ink-wash-layer' });
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const st = grid[r][c];
+        if (st !== 1 && st !== 2) continue;
+        washGroup.appendChild(createSvgEl('rect', {
+          x: PAD + c * CELL + 1.5, y: PAD + r * CELL + 1.5, width: CELL - 3, height: CELL - 3, rx: 3,
+          class: st === 1 ? 'ink-wash seal' : 'ink-wash safe'
+        }));
+      }
+    }
+    boardSvg.appendChild(washGroup);
 
     // Layer 1: Square stone-slate cells (no per-cell border, grid drawn uniformly)
     const cellGroup = createSvgEl('g');
@@ -1016,11 +1060,15 @@
 
         // Safe zone ward diamond
         if (st === 2 && !spiritSet.has(`${r},${c}`) && !catSet.has(`${r},${c}`) && !clueMap.has(`${r},${c}`)) {
+          // 安全格：一筆畫的墨圈（缺一小口，像毛筆收筆）
           cellGroup.appendChild(
-            createSvgEl('polygon', {
-              points: `${x + CELL / 2},${y + CELL / 2 - 5} ${x + CELL / 2 + 5},${y + CELL / 2} ${x + CELL / 2},${y + CELL / 2 + 5} ${x + CELL / 2 - 5},${y + CELL / 2}`,
-              fill: cyanCol,
-              opacity: 0.5,
+            createSvgEl('circle', {
+              cx: x + CELL / 2,
+              cy: y + CELL / 2,
+              r: 8,
+              class: 'safe-ensou',
+              'stroke-dasharray': '44 7',
+              transform: `rotate(${((r * 37 + c * 53) % 360)} ${x + CELL / 2} ${y + CELL / 2})`,
               'pointer-events': 'none'
             })
           );
@@ -1321,38 +1369,32 @@
     const segKey = (s) => `${s.x1},${s.y1},${s.x2},${s.y2}`;
     const curKeys = new Set(segments.map(segKey));
     const isNew = (s) => !prevSegKeys.has(segKey(s));
-    for (const s of segments) {
-      lineGroup.appendChild(createSvgEl('line', { ...s, class: `kekkai-aura${isNew(s) ? ' kekkai-grow' : ''}` }));
+    // 注連繩：把線段串成連續路徑，轉角才會是圓的、斜紋才不會斷
+    const ropeD = ropePathsD(adj);
+    if (ropeD) {
+      const ropeAttrs = { d: ropeD, fill: 'none' };
+      lineGroup.appendChild(createSvgEl('path', { ...ropeAttrs, class: 'kekkai-rope-shadow' }));
+      lineGroup.appendChild(createSvgEl('path', { ...ropeAttrs, class: 'kekkai-aura' }));
+      lineGroup.appendChild(createSvgEl('path', { ...ropeAttrs, class: 'kekkai-line' }));
+      lineGroup.appendChild(createSvgEl('path', { ...ropeAttrs, class: 'kekkai-rope-twist', stroke: 'url(#ropeTwist)' }));
+      lineGroup.appendChild(createSvgEl('path', { ...ropeAttrs, class: 'kekkai-rope-sheen' }));
     }
+    // 新長出來的那一段：一道淡光從一端畫過去
     for (const s of segments) {
-      lineGroup.appendChild(createSvgEl('line', { ...s, class: `kekkai-line${isNew(s) ? ' kekkai-grow' : ''}` }));
-    }
-    // 兩層線交錯扭繩紋理
-    for (const s of segments) {
-      lineGroup.appendChild(createSvgEl('line', { ...s, class: 'kekkai-rope-dark' }));
-      lineGroup.appendChild(createSvgEl('line', { ...s, class: 'kekkai-rope-light' }));
+      if (isNew(s)) lineGroup.appendChild(createSvgEl('line', { ...s, class: 'kekkai-grow kekkai-grow-flash' }));
     }
     prevSegKeys = curKeys;
-    for (const s of segments) {
-      lineGroup.appendChild(createSvgEl('line', { ...s, class: 'kekkai-pulse' }));
-    }
     // Corner nodes on active vertices
     const cornerPts = [];
     for (const [vKey, nbrs] of adj.entries()) {
       const [vr, vc] = vKey.split(',').map(Number);
       const vx = PAD + vc * CELL;
       const vy = PAD + vr * CELL;
-      if (nbrs.length === 2 && nbrs[0][0] !== nbrs[1][0] && nbrs[0][1] !== nbrs[1][1]) {
+      // 鄰點是 "r,c" 字串：兩個鄰點列、行都不同才是轉角
+      const [n0, n1] = nbrs.map((k) => String(k).split(',').map(Number));
+      if (nbrs.length === 2 && n0[0] !== n1[0] && n0[1] !== n1[1]) {
         cornerPts.push({ x: vx, y: vy });
       }
-      lineGroup.appendChild(
-        createSvgEl('circle', {
-          cx: vx,
-          cy: vy,
-          r: 2.8,
-          class: 'kekkai-node'
-        })
-      );
     }
     // 形成單一閉合結界時，在四個最外側角落掛上紙垂
     if (hasEdges && singleLoop && cornerPts.length >= 4) {
@@ -1471,6 +1513,35 @@
         })
       );
     }
+  }
+
+  /** 把紅線的邊串成連續路徑（閉合處加 Z），給注連繩用 */
+  function ropePathsD(adj) {
+    const used = new Set();
+    const ek = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+    const xy = (k) => {
+      const [r, c] = k.split(',').map(Number);
+      return `${PAD + c * CELL},${PAD + r * CELL}`;
+    };
+    const nbrKeys = (k) => adj.get(k) || [];
+    const parts = [];
+    const walk = (start) => {
+      let cur = start;
+      let d = `M${xy(start)}`;
+      for (;;) {
+        const nxt = nbrKeys(cur).find((n) => !used.has(ek(cur, n)));
+        if (!nxt) break;
+        used.add(ek(cur, nxt));
+        if (nxt === start) { d += ' Z'; break; }
+        d += ` L${xy(nxt)}`;
+        cur = nxt;
+      }
+      if (d.includes('L') || d.endsWith('Z')) parts.push(d);
+    };
+    // 先從端點、分岔點出發（未完成的線），再處理純環
+    for (const k of adj.keys()) if (nbrKeys(k).length !== 2) while (nbrKeys(k).some((n) => !used.has(ek(k, n)))) walk(k);
+    for (const k of adj.keys()) while (nbrKeys(k).some((n) => !used.has(ek(k, n)))) walk(k);
+    return parts.join(' ');
   }
 
   /** 結緣符兩端的繩結 */
