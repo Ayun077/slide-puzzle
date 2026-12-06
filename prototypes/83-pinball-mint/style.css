@@ -2660,3 +2660,22 @@ html[data-lang="ja"] .hud-badge-bar {
   outline: 1px solid #ffd666;
 }
 .vs-plunger-sweet.hidden { display: none; }
+
+/* 對局覆盤 */
+.vs-review-card { max-width: 440px; max-height: 92vh; overflow-y: auto; }
+.vs-rv-tabs { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin: 4px 0; }
+.vs-rv-tab { font: inherit; font-size: 12px; font-weight: 900; padding: 3px 9px; border: 1.5px solid #2b1b12; background: #f3e6cb; color: #2b1b12; border-radius: 3px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.vs-rv-tab.on { background: #2b1b12; color: #f3e6cb; }
+.vs-rv-tab i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.vs-rv-cv { display: block; width: 100%; max-width: 300px; margin: 6px auto; border: 2px solid #2b1b12; }
+.vs-rv-legend { font-size: 11px; color: #4f3c2d; text-align: center; margin-bottom: 6px; }
+.vs-rv-shots { text-align: left; font-size: 12px; margin: 6px 0; }
+.vs-rv-rate { margin-left: 6px; color: #4f3c2d; }
+.vs-rv-dots { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
+.vs-rv-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; border: 1px solid #2b1b12; vertical-align: middle; }
+.vs-rv-dot.perfect { background: #d9a520; }
+.vs-rv-dot.good { background: #7fa86a; }
+.vs-rv-dot.miss { background: #f3e6cb; }
+.vs-rv-tips { text-align: left; font-size: 12px; background: #fff8e8; border: 1px dashed #2b1b12; padding: 6px 8px; margin-top: 6px; }
+.vs-rv-tips ul { margin: 4px 0 0 16px; padding: 0; }
+.vs-rv-tips li { margin: 3px 0; line-height: 1.45; }

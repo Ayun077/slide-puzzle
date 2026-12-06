@@ -5149,12 +5149,14 @@
               <span class="hanko-mini">${L('免入場','入場無料','Free')}</span>
             </div>
             <div class="card-info">
-              ${L('一個人也能練對戰：你是紅方，店裡的師傅坐藍方，規則和真人對戰完全一樣。見習師傅適合熟悉規則，名人師傅會看彈珠往哪裡跑、把零件放在最熱的釘孔。不算排位，不影響金錠。',
-                  '一人で対戦練習：あなたは赤、師匠が青。ルールは対人戦と同じ。名人は玉の通り道を読んで配置します。ランク外・金塊変動なし。',
-                  'Practice alone: you are Red, a house master plays Blue with the exact versus rules. The Master reads where balls go and claims the hottest sockets. Unranked, no ingots.')}
+              ${L('一個人也能練對戰：你是紅方，店裡的師傅坐藍方，規則和真人對戰完全一樣。見習師傅適合熟悉規則，名人師傅會看彈珠往哪裡跑、把零件放在最熱的釘孔；贏過名人後還能挑戰幾乎拉拉正中的師範。不算排位，不影響金錠。',
+                  '一人で対戦練習：あなたは赤、師匠が青。ルールは対人戦と同じ。名人は玉の通り道を読んで配置、名人に勝つと師範が解放。ランク外・金塊変動なし。',
+                  'Practice alone: you are Red, a house master plays Blue with the exact versus rules. The Master reads where balls go and claims the hottest sockets; beat him to unlock the Grandmaster. Unranked, no ingots.')}
             </div>
             <div class="vs-bot-row">
-              ${Object.keys(VS_BOT_LEVELS).map(k => `<button class="enamel-btn${k === 'skilled' ? ' primary' : ''}" data-bot="${k}">${L(VS_BOT_LEVELS[k].zh, VS_BOT_LEVELS[k].ja, VS_BOT_LEVELS[k].en)}<small>${L(`已勝 ${bw[k] || 0} 場`, `${bw[k] || 0}勝`, `${bw[k] || 0} wins`)}</small></button>`).join('')}
+              ${Object.keys(VS_BOT_LEVELS).map(k => vsBotUnlocked(k)
+                ? `<button class="enamel-btn${k === 'skilled' ? ' primary' : ''}" data-bot="${k}">${L(VS_BOT_LEVELS[k].zh, VS_BOT_LEVELS[k].ja, VS_BOT_LEVELS[k].en)}<small>${L(`已勝 ${bw[k] || 0} 場`, `${bw[k] || 0}勝`, `${bw[k] || 0} wins`)}</small></button>`
+                : `<button class="enamel-btn" disabled>${L(VS_BOT_LEVELS[k].zh, VS_BOT_LEVELS[k].ja, VS_BOT_LEVELS[k].en)}<small>${L('先贏名人一場', '名人に1勝で解放', 'Beat the Master once')}</small></button>`).join('')}
             </div>
           </div>
         `;
@@ -6974,6 +6976,7 @@
   const vsModalDesc = document.getElementById('vsModalDesc');
   const vsModalNextBtn = document.getElementById('vsModalNextBtn');
   const vsModalHomeBtn = document.getElementById('vsModalHomeBtn');
+  const vsModalReviewBtn = document.getElementById('vsModalReviewBtn');
   const vsPlungerBtns = [document.getElementById('vsPlunger0'), document.getElementById('vsPlunger1')];
   const vsSkinCache = {};
 
@@ -7152,6 +7155,8 @@
       pending: [],      // 延遲補償排定的發射 { at, o, pwr }
       log: []           // 操作紀錄 { s: 第幾步之後套用, o, type, data }，伺服器重跑用
     };
+    // 覆盤資料：只記錄、不參與模擬，也不放進 run.vs（快照與重跑都不受影響）
+    run.vsReview = { paths: [], live: new Map(), heat: [], shots: [], steal: [] };
     if (vsLadderLine) vsLadderLine.textContent = '';
     run.dropsLeft = run.vs.drops[0] + run.vs.drops[1];
     versusStartMarble(0);
@@ -7214,9 +7219,11 @@
   function vsShotMult(o, pwr) {
     const vs = run.vs;
     const spare = vsSpareMult(o);
-    const d = Math.abs(pwr - vs.sweet[o]);
+    const target = vs.sweet[o];
+    const d = Math.abs(pwr - target);
     vs.sweet[o] = vsNewSweet();
     const grade = d <= vsSweetPerfect(o) ? 'perfect' : d <= vsSweetGood(o) ? 'good' : null;
+    if (run.vsReview) run.vsReview.shots.push({ o, round: vs.round, pwr: Math.round(pwr * 1000) / 1000, sweet: target, grade: grade || 'miss' });
     if (!grade) return spare;
     const wv = vsCharmVal(o, 'wide');
     const mult = grade === 'perfect' && wv ? wv.p : VS_SWEET_MULT[grade];
@@ -7356,8 +7363,17 @@
   const VS_BOT_LEVELS = {
     novice: { zh: '見習師傅', ja: '見習い師匠', en: 'Apprentice', smart: 0, think: [80, 160], gap: [160, 320], syn: 0, upgrade: 0, skip: 0.35, aimErr: 0.25 },
     skilled: { zh: '熟手師傅', ja: '熟練の師匠', en: 'Journeyman', smart: 0.7, think: [55, 120], gap: [120, 240], syn: 0.5, upgrade: 1, skip: 0.1, aimErr: 0.12 },
-    master: { zh: '名人師傅', ja: '名人師匠', en: 'Master', smart: 1, think: [40, 90], gap: [90, 190], syn: 1, upgrade: 2.5, skip: 0, aimErr: 0.06 }
+    master: { zh: '名人師傅', ja: '名人師匠', en: 'Master', smart: 1, think: [40, 90], gap: [90, 190], syn: 1, upgrade: 2.5, skip: 0, aimErr: 0.06 },
+    // 師範：幾乎每拉都正中，放零件時更怕被對手撞走（opp 加重）、更愛疊等級。
+    // 出手節奏跟名人一樣：實測出手更快反而比較弱（原因還沒查明）
+    shihan: { zh: '師範', ja: '師範', en: 'Grandmaster', smart: 1, think: [40, 90], gap: [90, 190], syn: 1, upgrade: 3.2, skip: 0, aimErr: 0.022, opp: 1.1, heatW: 7.5 }
   };
+  // 難度解鎖：師範要先贏過名人一次。之後有付款時，這裡可以改成「買了就開」
+  function vsBotUnlocked(level) {
+    if (level !== 'shihan') return true;
+    const bw = save.vsBotWins || {};
+    return (bw.master || 0) >= 1 || (bw.shihan || 0) >= 1;
+  }
   const VS_BOT_PART_VALUE = { mult: 9, gold: 8, split: 8, gong: 7, lantern: 7, piggy: 6, abacus: 5, magnet: 4, fan: 4, recycle: 3 };
   function vsMakeBot(side, level, seed) {
     return {
@@ -7420,7 +7436,8 @@
     if (!cands.length) return null;
     const smart = bot.rng() < cfg.smart;
     // 好位置＝自己的珠常撞、對手的珠少撞：對手撞到你的零件也吃得到零件效果，撞滿 3 次還會被奪走
-    const heatOf = p => { const h = bot.heat[p.id] || [0, 0]; return h[o] - 0.8 * h[1 - o]; };
+    const opp = cfg.opp || 0.8;
+    const heatOf = p => { const h = bot.heat[p.id] || [0, 0]; return h[o] - opp * h[1 - o]; };
     const maxHeat = Math.max(1, ...cands.map(p => Math.abs(heatOf(p))));
     let best = null;
     let bestS = -Infinity;
@@ -7430,7 +7447,7 @@
         const heat = heatOf(p) / maxHeat;
         // 還沒看過彈珠時：自己發射道那半邊比較常被自己的珠撞到
         const lean = (o === 1 ? p.x - VS_MIRROR / 2 : VS_MIRROR / 2 - p.x) / 250;
-        sc = heat * 6 + lean * 2 + (isModPeg(p) ? cfg.upgrade * (0.5 + Math.max(0, heat)) : 0) + sc * 0.6;
+        sc = heat * (cfg.heatW || 6) + lean * 2 + (isModPeg(p) ? cfg.upgrade * (0.5 + Math.max(0, heat)) : 0) + sc * 0.6;
       }
       if (sc > bestS) { bestS = sc; best = p; }
     });
@@ -7527,7 +7544,36 @@
     } else {
       stepPhysics(VS_FIXED_DT);
     }
-    if (run && run.vs === vs) vs.step += 1;
+    if (run && run.vs === vs) { vsReviewSample(vs); vs.step += 1; }
+  }
+  // 每 4 步記一次珠子位置（覆盤用的軌跡），一顆珠最多記 360 點
+  function vsReviewSample(vs) {
+    const rv = run.vsReview;
+    if (!rv || vs.step % 4 || vs.phase !== 'play') return;
+    run.balls.forEach(b => {
+      if (!b.inPlay && b.y > 640) return;
+      let tr = rv.live.get(b);
+      if (!tr) {
+        if (rv.paths.length >= 240) return;
+        tr = { o: b.owner || 0, round: vs.round, pts: [] };
+        rv.live.set(b, tr);
+        rv.paths.push(tr);
+      }
+      if (tr.pts.length < 720) tr.pts.push(Math.round(b.x), Math.round(b.y));
+    });
+  }
+  // 撞釘紀錄：heat[回合][釘孔] = [紅撞幾次, 藍撞幾次]；steal[回合][o] = o 的珠撞到對手零件幾次
+  function vsReviewHit(b, p) {
+    const rv = run.vsReview;
+    if (!rv || !run.vs) return;
+    const r = run.vs.round;
+    const o = b.owner || 0;
+    const hr = rv.heat[r] || (rv.heat[r] = {});
+    (hr[p.id] || (hr[p.id] = [0, 0]))[o] += 1;
+    if (isModPeg(p) && p.owner != null && p.owner !== o) {
+      const st = rv.steal[r] || (rv.steal[r] = [0, 0]);
+      st[o] += 1;
+    }
   }
   function vsAdvance(frameDt) {
     vsAcc = Math.min(vsAcc + frameDt, 0.25);
@@ -7682,6 +7728,13 @@
     let roundWinner = -1;
     if (a > b) roundWinner = 0; else if (b > a) roundWinner = 1;
     if (roundWinner >= 0) vs.wins[roundWinner] += 1;
+    if (run.vsReview) {
+      // 這回合結束時的盤面（零件會被奪走，所以每回合各存一份）
+      (run.vsReview.boards || (run.vsReview.boards = []))[vs.round] = {
+        pegs: run.pegs.map(p => ({ id: p.id, x: Math.round(p.x), y: Math.round(p.y), r: p.r, type: p.type, owner: p.owner, level: p.level || 1 })),
+        cash: [a, b], win: roundWinner
+      };
+    }
     vs.round += 1;
     const decided = vs.wins[0] >= 2 || vs.wins[1] >= 2 || vs.round >= VS_ROUNDS;
     const rcLine = L(`本回合　紅 $${a}　：　藍 $${b}`, `今回　赤 $${a}　：　青 $${b}`, `This round  Red $${a} : Blue $${b}`);
@@ -7732,6 +7785,8 @@
     vsModalDesc.innerHTML = md.lines.map(x => String(x).replace(/[<>&]/g, '')).join('<br>');
     vsModalNextBtn.textContent = md.btn;
     vsModalNextBtn.dataset.act = md.act;
+    const canReview = md.act === 'rematch' && vsReviewReady();
+    vsModalReviewBtn.classList.toggle('hidden', !canReview);
     vsModal.classList.remove('hidden');
   }
 
@@ -7925,8 +7980,209 @@
   });
   vsModalHomeBtn.addEventListener('click', () => {
     vsModal.classList.add('hidden');
+    vsReviewEl && vsReviewEl.classList.add('hidden');
     backToHubBtn.click();
   });
+  vsModalReviewBtn.addEventListener('click', () => openVsReview());
+
+  // ---- 覆盤：整場的路徑、撞釘熱點、每一拉的評價與教練提示 ----
+  // 付費後可改成會員功能：把這裡改成看擁有權
+  function vsPerkUnlocked(id) { return id === 'review'; }
+  function vsReviewReady() {
+    const rv = run && run.vsReview;
+    return !!(vsPerkUnlocked('review') && rv && rv.shots.length && rv.boards && rv.boards.length);
+  }
+  let vsReviewEl = null;
+  const vsReviewView = { round: -1, side: -1 };
+  function vsReviewStats(rv, o, round) {
+    const sh = rv.shots.filter(x => x.o === o && (round < 0 || x.round === round));
+    const n = sh.length || 1;
+    const per = sh.filter(x => x.grade === 'perfect').length;
+    const good = sh.filter(x => x.grade === 'good').length;
+    const early = sh.filter(x => x.grade === 'miss' && x.pwr < x.sweet).length;
+    let steal = 0;
+    rv.steal.forEach((st, r) => { if (st && (round < 0 || r === round)) steal += st[o]; });
+    return { shots: sh, total: sh.length, per, good, miss: sh.length - per - good, early, perRate: per / n, goodRate: (per + good) / n, steal };
+  }
+  function vsReviewHeat(rv, round) {
+    const out = {};
+    rv.heat.forEach((hr, r) => {
+      if (!hr || (round >= 0 && r !== round)) return;
+      for (const id in hr) { const t = out[id] || (out[id] = [0, 0]); t[0] += hr[id][0]; t[1] += hr[id][1]; }
+    });
+    return out;
+  }
+  // 你的珠最常撞、但回合結束時不是你零件的孔：下次可以把零件放這裡
+  function vsReviewMissedSpot(rv, o, round) {
+    const r = round >= 0 ? round : rv.boards.length - 1;
+    const board = rv.boards[r];
+    if (!board) return null;
+    const heat = vsReviewHeat(rv, round);
+    let best = null;
+    board.pegs.forEach(p => {
+      if (p.type === 'pin' || (isModPeg(p) && p.owner === o)) return;
+      const h = heat[p.id] ? heat[p.id][o] : 0;
+      if (h > 0 && (!best || h > best.h)) best = { p, h };
+    });
+    return best;
+  }
+  function vsReviewTips(rv, me, round) {
+    const op = 1 - me;
+    const a = vsReviewStats(rv, me, round);
+    const b = vsReviewStats(rv, op, round);
+    const pct = x => Math.round(x * 100);
+    const opName = vsSideName(op);
+    const tips = [];
+    if (a.total && a.perRate + 0.15 < b.perRate) {
+      tips.push(L(`拉桿是最大差距：你的正中率 ${pct(a.perRate)}%，${opName} ${pct(b.perRate)}%。正中一顆就是 x1.35，比換零件還有感。`,
+        `レバーが最大の差：あなたのど真ん中率 ${pct(a.perRate)}%、${opName} ${pct(b.perRate)}%。`,
+        `Plunger is the biggest gap: your perfect rate ${pct(a.perRate)}% vs ${opName} ${pct(b.perRate)}%.`));
+    }
+    if (a.total && a.miss / a.total >= 0.4) {
+      const lateOrEarly = a.early * 2 >= a.miss
+        ? L('大多放太早，多撐一下再放', '早すぎが多い、もう少し引いて', 'mostly too early — hold a bit longer')
+        : L('大多放太晚，力道回落前就要放', '遅すぎが多い、戻る前に放す', 'mostly too late — release before it falls back');
+      tips.push(L(`有 ${a.miss} 拉沒進金色區（共 ${a.total} 拉）：${lateOrEarly}。`, `${a.total}回中 ${a.miss}回ゾーン外：${lateOrEarly}。`, `${a.miss} of ${a.total} pulls missed the gold zone: ${lateOrEarly}.`));
+    }
+    if (b.steal >= 6 && b.steal > a.steal * 1.3) {
+      tips.push(L(`${opName}的珠撞了你的零件 ${b.steal} 次（你只撞到對方 ${a.steal} 次）：撞到就吃得到效果，撞滿還會奪台。零件往你發射道那側、對手少經過的孔放。`,
+        `${opName}があなたの部品に ${b.steal} 回当てた（あなたは ${a.steal} 回）。部品は自分側へ。`,
+        `${opName} hit your parts ${b.steal} times (you hit theirs ${a.steal}). Place parts on your side, off their lanes.`));
+    } else if (a.steal >= 6 && a.steal > b.steal * 1.3) {
+      tips.push(L(`你的珠撞了對方零件 ${a.steal} 次，很會借力。繼續瞄對方零件附近，撞滿 3 次就能奪台。`, `相手の部品に ${a.steal} 回命中、奪取を狙おう。`, `You hit their parts ${a.steal} times — keep aiming there to steal them.`));
+    }
+    const spot = vsReviewMissedSpot(rv, me, round);
+    if (spot && spot.h >= 4) {
+      tips.push(L(`盤面上的金圈：你的珠撞了 ${spot.h} 次，回合結束時卻不是你的零件。下回合優先把零件放這裡。`,
+        `金の円：あなたの玉が ${spot.h} 回当たったのに自分の部品ではない穴。次はここへ。`,
+        `Gold ring: your balls hit it ${spot.h} times but it wasn't your part. Place there next time.`));
+    }
+    if (!tips.length) tips.push(L('拉桿和佈陣都很穩，這局的差距主要是彈珠的運氣。再來一局！', '操作も配置も安定。差は運です。もう一戦！', 'Solid pulls and placement — the gap was mostly luck. Again!'));
+    return { tips, spot, a, b };
+  }
+  function drawVsReview(cv, rv, round, side, spot) {
+    const c = cv.getContext('2d');
+    const sc = cv.width / W;
+    c.setTransform(sc, 0, 0, sc, 0, 0);
+    c.fillStyle = '#f3e6cb';
+    c.fillRect(0, 0, W, H);
+    const r = round >= 0 ? round : rv.boards.length - 1;
+    const board = rv.boards[r];
+    const heat = vsReviewHeat(rv, round);
+    const sides = side >= 0 ? [side] : [0, 1];
+    let maxH = 1;
+    for (const id in heat) sides.forEach(o => { maxH = Math.max(maxH, heat[id][o]); });
+    // 彈珠路徑
+    c.lineWidth = 1.6;
+    c.lineJoin = 'round';
+    const shown = rv.paths.filter(tr => (round < 0 || tr.round === round) && sides.includes(tr.o) && tr.pts.length >= 4);
+    const pa = Math.max(0.07, Math.min(0.3, 5 / Math.max(1, shown.length)));
+    shown.forEach(tr => {
+      c.strokeStyle = VS_SIDES[tr.o].col;
+      c.globalAlpha = pa;
+      c.beginPath();
+      c.moveTo(tr.pts[0], tr.pts[1]);
+      for (let i = 2; i < tr.pts.length; i += 2) c.lineTo(tr.pts[i], tr.pts[i + 1]);
+      c.stroke();
+    });
+    c.globalAlpha = 1;
+    // 熱點光暈
+    board.pegs.forEach(p => {
+      sides.forEach(o => {
+        const h = heat[p.id] ? heat[p.id][o] : 0;
+        if (!h) return;
+        const k = h / maxH;
+        const g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, 14 + 26 * k);
+        g.addColorStop(0, VS_SIDES[o].col + 'dd');
+        g.addColorStop(1, VS_SIDES[o].col + '00');
+        c.globalAlpha = 0.35 + 0.65 * k;
+        c.fillStyle = g;
+        c.beginPath(); c.arc(p.x, p.y, 14 + 26 * k, 0, Math.PI * 2); c.fill();
+      });
+    });
+    c.globalAlpha = 1;
+    // 釘孔與零件（回合結束時的歸屬）
+    board.pegs.forEach(p => {
+      const mod = isModPeg(p);
+      c.beginPath();
+      c.arc(p.x, p.y, mod ? Math.max(13, p.r) : Math.max(3, Math.min(p.r, 6)), 0, Math.PI * 2);
+      c.fillStyle = mod ? VS_SIDES[p.owner === 1 ? 1 : 0].col : p.type === 'empty' ? '#f3e6cb' : '#8a6a46';
+      c.fill();
+      c.lineWidth = 1.4;
+      c.strokeStyle = '#2b1b12';
+      c.stroke();
+      if (mod) {
+        c.fillStyle = '#fff';
+        const pt = PARTS[p.type];
+        const ch = pt ? L(pt.name, pt.nameJa, pt.nameEn).charAt(0) : '●';
+        c.font = 'bold 17px sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(ch, p.x, p.y + 1);
+        if (p.level > 1) { c.font = 'bold 13px sans-serif'; c.fillStyle = '#2b1b12'; c.fillText('★' + p.level, p.x, p.y + p.r + 12); }
+      }
+    });
+    if (spot) {
+      c.lineWidth = 9;
+      c.strokeStyle = '#2b1b12';
+      c.beginPath(); c.arc(spot.p.x, spot.p.y, 26, 0, Math.PI * 2); c.stroke();
+      c.lineWidth = 6;
+      c.strokeStyle = '#f0c030';
+      c.stroke();
+    }
+    c.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  function renderVsReview() {
+    const rv = run && run.vsReview;
+    if (!vsReviewEl || !rv || !rv.boards) return;
+    const me = vsMySide(0);
+    const { round, side } = vsReviewView;
+    const roundsPlayed = rv.boards.length;
+    const tabBtn = (val, txt, cur, kind) => `<button type="button" class="vs-rv-tab${val === cur ? ' on' : ''}" data-${kind}="${val}">${txt}</button>`;
+    const roundTabs = [tabBtn(-1, L('整場', '全体', 'All'), round, 'round')]
+      .concat(Array.from({ length: roundsPlayed }, (_, i) => {
+        const bd = rv.boards[i];
+        const mark = bd.win >= 0 ? `<i style="background:${VS_SIDES[bd.win].col}"></i>` : '';
+        return tabBtn(i, L(`第${i + 1}回`, `第${i + 1}戦`, `R${i + 1}`) + mark, round, 'round');
+      })).join('');
+    const sideTabs = [tabBtn(-1, L('雙方', '両方', 'Both'), side, 'side'), tabBtn(0, vsSideName(0), side, 'side'), tabBtn(1, vsSideName(1), side, 'side')].join('');
+    const { tips, spot } = vsReviewTips(rv, me, round);
+    const row = o => {
+      const st = vsReviewStats(rv, o, round);
+      const dots = st.shots.map(x => `<span class="vs-rv-dot ${x.grade}" title="${Math.round(x.pwr * 100)} / ${Math.round(x.sweet * 100)}"></span>`).join('');
+      return `<div class="vs-rv-shots"><b style="color:${VS_SIDES[o].col}">${vsSideName(o)}</b>
+        <span class="vs-rv-rate">${L(`正中 ${st.per}・好球 ${st.good}・失手 ${st.miss}`, `ど真ん中 ${st.per}・ナイス ${st.good}・ミス ${st.miss}`, `Perfect ${st.per} · Good ${st.good} · Miss ${st.miss}`)}</span>
+        <div class="vs-rv-dots">${dots}</div></div>`;
+    };
+    vsReviewEl.querySelector('.vs-rv-body').innerHTML = `
+      <div class="vs-rv-tabs">${roundTabs}</div>
+      <div class="vs-rv-tabs">${sideTabs}</div>
+      <canvas class="vs-rv-cv" width="${W / 2}" height="${H / 2}"></canvas>
+      <div class="vs-rv-legend">${L('線＝彈珠路徑　光暈＝撞釘熱點　圓點：<span class="vs-rv-dot perfect"></span>正中 <span class="vs-rv-dot good"></span>好球 <span class="vs-rv-dot miss"></span>失手', '線＝軌跡　光＝ヒット熱点', 'Lines = ball paths · glow = peg hits')}</div>
+      ${row(me)}${row(1 - me)}
+      <div class="vs-rv-tips"><b>${L('教練講評', 'コーチの講評', 'Coach notes')}</b><ul>${tips.map(t => `<li>${String(t).replace(/[<>&]/g, '')}</li>`).join('')}</ul></div>`;
+    drawVsReview(vsReviewEl.querySelector('canvas'), rv, round, side, side < 0 || side === me ? spot : null);
+    vsReviewEl.querySelectorAll('[data-round]').forEach(b => b.addEventListener('click', () => { vsReviewView.round = +b.dataset.round; renderVsReview(); }));
+    vsReviewEl.querySelectorAll('[data-side]').forEach(b => b.addEventListener('click', () => { vsReviewView.side = +b.dataset.side; renderVsReview(); }));
+  }
+  function openVsReview() {
+    if (!vsReviewReady()) return;
+    if (!vsReviewEl) {
+      vsReviewEl = document.createElement('div');
+      vsReviewEl.className = 'modal vs-review-modal';
+      vsReviewEl.innerHTML = '<div class="modal-card vs-review-card"><div class="hanko-seal">覆盤</div><h2></h2><div class="vs-rv-body"></div><div class="modal-actions"><button class="enamel-btn secondary" type="button"></button></div></div>';
+      vsModal.parentNode.appendChild(vsReviewEl);
+      vsReviewEl.querySelector('.modal-actions button').addEventListener('click', () => { vsReviewEl.classList.add('hidden'); vsModal.classList.remove('hidden'); });
+    }
+    vsReviewEl.querySelector('.hanko-seal').textContent = L('覆盤', '振返り', 'REVIEW');
+    vsReviewEl.querySelector('h2').textContent = L('對局覆盤', '対局の振り返り', 'Match Review');
+    vsReviewEl.querySelector('.modal-actions button').textContent = L('回結算', '結果へ', 'Back');
+    vsReviewView.round = -1;
+    vsReviewView.side = -1;
+    renderVsReview();
+    vsModal.classList.add('hidden');
+    vsReviewEl.classList.remove('hidden');
+  }
   // ---- 對戰外觀鋪 ----
   let vsShopEl = null;
   function openVsShop() {
@@ -9386,6 +9642,7 @@
               if ((b.pegCd[p.id] || 0) <= 0 && hitCount < maxHits) {
                 b.pegCd[p.id] = 0.18;
                 b.pegHits[p.id] = hitCount + 1;
+                if (run.vsReview) vsReviewHit(b, p);
 
                 p.flash = 10;
                 if (p.type === 'split') p.spinVel = 15;
