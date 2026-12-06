@@ -2042,7 +2042,79 @@
       : (meta.magatama >= HINT_COST ? `天眼通<br /><small>勾玉 ${HINT_COST}</small>` : '天眼通<br /><small>看廣告</small>');
   }
 
+  // 天眼通：先改正標錯的格子；再從玩家目前標對的格子出發，用推理器找「現在推得出來」的那一格，
+  // 圈內圈外都可能，並說明是哪條規則逼出來的。推理做完才補妖怪本體這類一看就知道的格子。
   function findHintCandidate(lvl) {
+    const given = [];
+    for (let r = 0; r < lvl.rows; r++) {
+      const row = [];
+      for (let c = 0; c < lvl.cols; c++) {
+        const want = lvl.solution[r][c] === 1 ? 1 : 2;
+        const cur = grid[r][c];
+        if (cur !== 0 && cur !== want) {
+          return { r, c, want, reason: '天眼通看穿：這格標錯了，已為你改正。' };
+        }
+        row.push(cur === 1 ? 1 : (cur === 2 ? 0 : -1));
+      }
+      given.push(row);
+    }
+    let step = null;
+    try {
+      step = Solver.nextStep(lvl, given);
+    } catch (e) {
+      step = null;
+    }
+    if (step && step.r !== undefined && !step.contradiction) {
+      const want = step.value === 1 ? 1 : 2;
+      // 推理器理論上不會錯；萬一和正解不同就退回舊方法
+      if ((lvl.solution[step.r][step.c] === 1 ? 1 : 2) === want) {
+        return { r: step.r, c: step.c, want, reason: hintReason(step) };
+      }
+    }
+    return findFallbackHint(lvl);
+  }
+
+  /** 把推理器回報的原因寫成一句話 */
+  function hintReason(step) {
+    const side = step.value === 1 ? '圈內' : '圈外';
+    const other = step.assumed === 1 ? '圈內' : '圈外';
+    const cs = step.cause || {};
+    switch (cs.type) {
+      case 'clue':
+        if (cs.r === step.r && cs.c === step.c) {
+          return cs.liar
+            ? `天眼通：這張說謊的「${cs.val}」符紙不能剛好說中——它自己若在${other}就說了真話，所以它在${side}。`
+            : `天眼通：這張「${cs.val}」符紙自己若在${other}，四周（盤外也算圈外）的數就對不上，所以它在${side}。`;
+        }
+        return cs.liar
+          ? `天眼通：這張說謊的「${cs.val}」符紙不能剛好說中——這格若在${other}，它就說了真話，所以這格在${side}。`
+          : `天眼通：看這張「${cs.val}」符紙——這格若在${other}，它四周的數就對不上，所以這格在${side}。`;
+      case 'rule': {
+        const y = YOKAI_BY_ID[cs.yokai];
+        const who = y ? y.name : '妖怪';
+        return `天眼通：${who}的妖術「${cs.rule}」——這格若在${other}就破功，所以這格在${side}。`;
+      }
+      case 'torii':
+        return `天眼通：金色鳥居那條邊紅線一定要走，所以這格在${side}。`;
+      case 'water':
+        return `天眼通：青色水流那條邊紅線不能走，所以這格在${side}。`;
+      case 'link':
+        return cs.same
+          ? `天眼通：結緣符綁住的兩格要一起在圈內或圈外，所以這格在${side}。`
+          : `天眼通：斷緣符的兩頭一個在圈內、一個在圈外，所以這格在${side}。`;
+      case 'pinch':
+        return `天眼通：紅線不能在格子的角上交叉，所以這格在${side}。`;
+      case 'loop':
+        return `天眼通：紅線只能圍出一整塊，圈外也不能有被關住的格子，所以這格在${side}。`;
+      case 'chain':
+        return `天眼通：先假設這格在${other}，往下推幾步就會矛盾，所以這格在${side}。`;
+      default:
+        return `天眼通看穿：這格在${side}。`;
+    }
+  }
+
+  /** 推理都做完後的補位：玩家還沒標、但推理器早就知道的格子（妖怪本體、墨丸等） */
+  function findFallbackHint(lvl) {
     const spiritSet = new Set((lvl.spirits || []).map(([r, c]) => `${r},${c}`));
     const catSet = new Set((lvl.cats || []).map(([r, c]) => `${r},${c}`));
     const clueSet = new Set((lvl.clues || []).map((cl) => `${cl.r},${cl.c}`));
@@ -2151,7 +2223,8 @@
     hintToast.textContent = msg;
     hintToast.classList.add('visible');
     if (hintTimer) clearTimeout(hintTimer);
-    hintTimer = setTimeout(() => hintToast.classList.remove('visible'), 3800);
+    // 天眼通的說明比較長：字多就留久一點
+    hintTimer = setTimeout(() => hintToast.classList.remove('visible'), Math.max(3800, msg.length * 140));
   }
 
   function hideHintToast() {
