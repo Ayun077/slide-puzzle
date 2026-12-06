@@ -38,7 +38,7 @@ def main() -> None:
     copy_clean(ROOT / "prototypes" / "87-darwin-almanac", GAMES / "darwin-codex")
     # 結界師：翻譯工具與原文清單不上線（遊戲只需要 i18n/i18n.js 與 i18n/<語言>.js）
     copy_clean(ROOT / "prototypes" / "88-kekkai-seal", GAMES / "kekkai-seal",
-               extra_skip=("extract.js", "build.js", "strings.json", "src", "參考圖"))
+               extra_skip=("extract.js", "build.js", "strings.json", "src", "參考圖", "store"))
     # 方塊露營：站內遊玩頁（內嵌獨立部署的最新版，同網域、進度共用，2026-12-01）
     copy_clean(ROOT / "prototypes" / "block-camp-play", GAMES / "block-camp")
     if (ROOT / "prototypes" / "shared").exists():
