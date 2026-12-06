@@ -5888,6 +5888,18 @@
     let count = 2 + ((run.mutator && run.mutator.id === 'golden_fever') ? 1 : 0) + (run.extraLuckyNextWave || 0);
     run.extraLuckyNextWave = 0;
     count = Math.min(count, pool.length);
+    if (run.vs) {
+      // 對戰：幸運釘左右鏡像成對出現，不會開局就整組落在某一方那半邊
+      let left = count;
+      while (left > 0 && pool.length) {
+        const picked = pool.splice(Math.floor(simRand() * pool.length), 1)[0];
+        picked.lucky = true;
+        left -= 1;
+        const mi = pool.findIndex(q => Math.abs(q.y - picked.y) < 4 && Math.abs(q.x - (VS_MIRROR - picked.x)) < 8);
+        if (mi >= 0) { pool.splice(mi, 1)[0].lucky = true; left -= 1; }
+      }
+      return;
+    }
     for (let i = 0; i < count; i++) {
       const idx = Math.floor(simRand() * pool.length);
       const picked = pool.splice(idx, 1)[0];
@@ -6443,7 +6455,7 @@
     };
   }
 
-  function launchFromPlunger(power, owner = 0) {
+  function launchFromPlunger(power, owner = 0, valMult = 1) {
     if (!run || run.gameOver || run.dropsLeft <= 0 || !draftModal.classList.contains('hidden')) return;
     if (run.vs) {
       if (run.vs.phase !== 'play' || run.vs.drops[owner] <= 0) return;
@@ -6493,6 +6505,7 @@
       trail: []
     });
 
+    const nBefore = run.balls.length;
     run.balls.push(makeBall(0));
     if (m.splitChance > 0 && simRand() < m.splitChance) {
       const twin = makeBall(24);
@@ -6500,6 +6513,7 @@
       run.balls.push(twin);
       addPopup(run.vs && owner === 0 ? VS_MIRROR - 490 : 490, 120, L('雙珠齊發','二玉発射','DOUBLE!'), '#1f5e63');
     }
+    if (valMult !== 1) for (let i = nBefore; i < run.balls.length; i++) run.balls[i].val = Math.round(run.balls[i].val * valMult);
     if (run.coachStep === 1 && !run.coachAwaitLand) {
       run.coachAwaitLand = true;
       updateCoachUI();
@@ -7026,6 +7040,7 @@
       ctx: 0,
       uiKey: '',
       bot: vsNextBot ? vsMakeBot(1, vsNextBot, run.vsSeed || '') : null, // 店內師傅固定坐藍方
+      sweet: [0.6, 0.6], // 拉桿甜蜜區中心：放在這附近放開，這顆珠幣值加成
       step: 0,          // 已跑完的固定步數（每步 1/120 秒）
       pending: [],      // 延遲補償排定的發射 { at, o, pwr }
       log: []           // 操作紀錄 { s: 第幾步之後套用, o, type, data }，伺服器重跑用
@@ -7078,6 +7093,24 @@
     renderPartDrawer();
   }
 
+  // ---- 拉桿甜蜜區：讓發射有技術成分 ----
+  // 每顆珠發射後甜蜜區換位置（對局亂數，可重跑）；放開時離中心越近，這顆珠的幣值加成越多
+  const VS_SWEET_PERFECT = 0.035;
+  const VS_SWEET_GOOD = 0.09;
+  const VS_SWEET_MULT = { perfect: 1.35, good: 1.15 };
+  function vsNewSweet() { return Math.round((0.35 + simRand() * 0.55) * 1000) / 1000; }
+  function vsShotMult(o, pwr) {
+    const vs = run.vs;
+    const d = Math.abs(pwr - vs.sweet[o]);
+    vs.sweet[o] = vsNewSweet();
+    const grade = d <= VS_SWEET_PERFECT ? 'perfect' : d <= VS_SWEET_GOOD ? 'good' : null;
+    if (!grade) return 1;
+    const mult = VS_SWEET_MULT[grade];
+    const label = grade === 'perfect' ? L('正中！', 'ど真ん中！', 'PERFECT!') : L('好球', 'ナイス', 'GOOD');
+    addPopup(o === 0 ? VS_MIRROR - 490 : 490, 160, `${label} x${mult}`, VS_SIDES[o].col);
+    return mult;
+  }
+
   function vsAction(o, type, data = {}) {
     if (!run || !run.vs || run.gameOver) return false;
     const vs = run.vs;
@@ -7089,7 +7122,7 @@
       c.on = false;
       const pwr = Math.max(0.22, c.pull);
       c.pull = 0;
-      vs.pending.push({ at: vs.step + Math.max(1, data.steps | 0), o, pwr });
+      vs.pending.push({ at: vs.step + Math.max(1, data.steps | 0), o, pwr, mult: vsShotMult(o, pwr) });
       return true;
     }
     if (type === 'chargeStart') {
@@ -7101,9 +7134,10 @@
       const c = vs.charge[o];
       if (!c.on) return false;
       c.on = false;
-      const pwr = Math.max(0.22, c.pull);
+      // 線上加入者會附上自己畫面上放開時的力道（避免延遲讓甜蜜區判定跑掉）；只接受合法範圍
+      const pwr = Math.max(0.22, Math.min(1, Number.isFinite(data.pwr) ? data.pwr : c.pull));
       c.pull = 0;
-      launchFromPlunger(pwr, o);
+      if (vs.phase === 'play' && vs.drops[o] > 0) launchFromPlunger(pwr, o, vsShotMult(o, pwr));
       return true;
     }
     if (type === 'place') {
@@ -7189,6 +7223,7 @@
         versusSetPlacer(vs.placeOrder[1]);
       } else {
         vs.phase = 'play';
+        vs.sweet = [vsNewSweet(), vsNewSweet()];
         run.inventory = { ...vs.inv[o] };
         Object.keys(run.inventory).forEach(k => { run.inventory[k] = 0; });
         renderPartDrawer();
@@ -7205,9 +7240,9 @@
   // 只靠規則：不偷看對手盲選的彈珠，操作一律走 vsAction（跟真人一樣進操作紀錄），
   // 自己的亂數另外一條，不吃對局種子的亂數，所以不會改變盤面本身的結果。
   const VS_BOT_LEVELS = {
-    novice: { zh: '見習師傅', ja: '見習い師匠', en: 'Apprentice', smart: 0, think: [80, 160], gap: [160, 320], syn: 0, upgrade: 0, skip: 0.35 },
-    skilled: { zh: '熟手師傅', ja: '熟練の師匠', en: 'Journeyman', smart: 0.7, think: [55, 120], gap: [120, 240], syn: 0.5, upgrade: 1, skip: 0.1 },
-    master: { zh: '名人師傅', ja: '名人師匠', en: 'Master', smart: 1, think: [40, 90], gap: [90, 190], syn: 1, upgrade: 2.5, skip: 0 }
+    novice: { zh: '見習師傅', ja: '見習い師匠', en: 'Apprentice', smart: 0, think: [80, 160], gap: [160, 320], syn: 0, upgrade: 0, skip: 0.35, aimErr: 0.25 },
+    skilled: { zh: '熟手師傅', ja: '熟練の師匠', en: 'Journeyman', smart: 0.7, think: [55, 120], gap: [120, 240], syn: 0.5, upgrade: 1, skip: 0.1, aimErr: 0.12 },
+    master: { zh: '名人師傅', ja: '名人師匠', en: 'Master', smart: 1, think: [40, 90], gap: [90, 190], syn: 1, upgrade: 2.5, skip: 0, aimErr: 0.06 }
   };
   const VS_BOT_PART_VALUE = { mult: 9, gold: 8, split: 8, gong: 7, lantern: 7, piggy: 6, abacus: 5, magnet: 4, fan: 4, recycle: 3 };
   function vsMakeBot(side, level, seed) {
@@ -7318,7 +7353,8 @@
       if (!mv || !vsAction(o, 'place', mv)) vsAction(o, 'ready', {});
       think();
     } else if (vs.phase === 'play' && vs.drops[o] > 0) {
-      bot.aim = 0.25 + bot.rng() * 0.73;
+      // 瞄準甜蜜區，手抖程度看難度
+      bot.aim = Math.max(0.23, Math.min(0.99, run.vs.sweet[o] + (bot.rng() * 2 - 1) * cfg.aimErr));
       vsAction(o, 'chargeStart', {});
     }
   }
@@ -7336,7 +7372,7 @@
       }
       if (net.role === 'guest') {
         if (type === 'chargeStart') run.vs.charge[o] = { on: true, pull: 0.22, dir: 1 };
-        if (type === 'chargeEnd') run.vs.charge[o].on = false;
+        if (type === 'chargeEnd') { data = { pwr: Math.round(run.vs.charge[o].pull * 1000) / 1000 }; run.vs.charge[o].on = false; }
         if (type === 'marble') {
           if (run.vs.phase !== 'marble' || run.vs.marLock[o]) return false;
           run.vs.marLock[o] = true; run.vs.uiKey = '';
@@ -7366,7 +7402,7 @@
       const due = vs.pending.filter(p => p.at <= vs.step);
       if (due.length) {
         vs.pending = vs.pending.filter(p => p.at > vs.step);
-        due.forEach(p => launchFromPlunger(p.pwr, p.o));
+        due.forEach(p => launchFromPlunger(p.pwr, p.o, p.mult || 1));
       }
     }
     if ((run.hitStop || 0) > 0) {
@@ -7461,6 +7497,39 @@
     c.fillRect(mx - 15, knobY - 12, 30, 14);
     c.strokeRect(mx - 15, knobY - 12, 30, 14);
     if (run.vs.drops[0] > 0) { const m0 = vsMarble(0); drawMarbleShowa(c, m0, mx, knobY - 14 - m0.r, m0.r); drawVsOwnerRing(c, 0, mx, knobY - 14 - m0.r, m0.r); drawVsCrest(c, vsCos(0).crest, mx, knobY - 14 - m0.r, m0.r); }
+  }
+
+  // 蓄力時在盤面下方畫大力道條（拉桿按鈕在手機上太小，看不清甜蜜區）
+  function drawVsPowerBars(c) {
+    const vs = run.vs;
+    if (vs.phase !== 'play' || !vs.sweet) return;
+    vs.charge.forEach((ch, o) => {
+      if (!ch.on) return;
+      const bw = 220;
+      const bh = 18;
+      const x0 = o === 0 ? 40 : 518 - bw;
+      const y0 = 612;
+      c.save();
+      c.globalAlpha = 0.92;
+      c.fillStyle = 'rgba(26, 13, 7, 0.82)';
+      c.fillRect(x0 - 4, y0 - 4, bw + 8, bh + 8);
+      const sx = v => x0 + ((v - 0.22) / 0.78) * bw; // 力道範圍 0.22～1
+      c.fillStyle = 'rgba(255, 214, 102, 0.55)';
+      c.fillRect(sx(vs.sweet[o] - VS_SWEET_GOOD), y0, sx(vs.sweet[o] + VS_SWEET_GOOD) - sx(vs.sweet[o] - VS_SWEET_GOOD), bh);
+      c.fillStyle = '#fff3b0';
+      c.fillRect(sx(vs.sweet[o] - VS_SWEET_PERFECT), y0, sx(vs.sweet[o] + VS_SWEET_PERFECT) - sx(vs.sweet[o] - VS_SWEET_PERFECT), bh);
+      c.fillStyle = VS_SIDES[o].col;
+      c.globalAlpha = 0.75;
+      c.fillRect(x0, y0 + 5, sx(ch.pull) - x0, bh - 10);
+      c.globalAlpha = 1;
+      c.strokeStyle = '#fff8ea';
+      c.lineWidth = 3;
+      c.beginPath(); c.moveTo(sx(ch.pull), y0 - 5); c.lineTo(sx(ch.pull), y0 + bh + 5); c.stroke();
+      c.strokeStyle = '#c9a35a';
+      c.lineWidth = 1.5;
+      c.strokeRect(x0 - 4, y0 - 4, bw + 8, bh + 8);
+      c.restore();
+    });
   }
 
   function drawVersusPegOwners(c) {
@@ -7668,7 +7737,7 @@
     if (!run || !run.vs) return;
     const vs = run.vs;
     const key = [vs.phase, vs.placer, vs.marLock.join(), vsMarbleSel, vs.draft ? vs.draft.idx + ':' + vs.draft.pool.map(x => x.k + x.by).join() : '', vs.cash.join(), vs.roundCash.join(), vs.wins.join(), vs.drops.join(), vs.round,
-      vs.charge.map(c => c.on ? Math.round(c.pull * 20) : -1).join()].join('|');
+      vs.charge.map(c => c.on ? Math.round(c.pull * 20) : -1).join(), (vs.sweet || []).join()].join('|');
     if (!force && key === vs.uiKey) return;
     vs.uiKey = key;
     [0, 1].forEach(o => {
@@ -7686,6 +7755,13 @@
         btn.disabled = vs.phase !== 'play' || vs.drops[o] <= 0 || (net && net.side !== o) || (vs.bot && vs.bot.side === o);
         const fill = btn.querySelector('.vs-plunger-fill');
         if (fill) fill.style.width = vs.charge[o].on ? `${Math.round(vs.charge[o].pull * 100)}%` : '0%';
+        const sw = btn.querySelector('.vs-plunger-sweet');
+        if (sw && vs.sweet) {
+          sw.style.left = `${((vs.sweet[o] - VS_SWEET_GOOD) * 100).toFixed(1)}%`;
+          sw.style.width = `${(VS_SWEET_GOOD * 200).toFixed(1)}%`;
+          sw.style.setProperty('--perfect', `${(VS_SWEET_PERFECT / VS_SWEET_GOOD * 50).toFixed(1)}%`);
+          sw.classList.toggle('hidden', vs.phase !== 'play');
+        }
       }
     });
     stageShortTitle.textContent = `${L('對戰', '対戦', 'VS')} · ${stageTitle(run.stage)}`;
@@ -7711,8 +7787,8 @@
         ? (net
           ? L(`你是${vsSideName(net.side)}：按住拉桿或空白鍵蓄力，放開發射！`, `あなたは${vsSideName(net.side)}：長押しで発射！`, `You are ${vsSideName(net.side)}: hold to charge, release to fire!`)
           : vs.bot
-            ? L(`按住你的紅色拉桿（或空白鍵）蓄力，放開發射！和${vsSideName(vs.bot.side)}比營收。`, `赤レバー（スペース）長押しで発射！${vsSideName(vs.bot.side)}と売上勝負。`, `Hold your red plunger (or Space), release to fire! Out-earn the ${vsSideName(vs.bot.side)}.`)
-            : L('按住各自拉桿蓄力，放開發射！（鍵盤：紅 F／藍 J）', '各自のレバーを長押しで発射！（赤F／青J）', 'Hold your plunger, release to fire! (Red F / Blue J)'))
+            ? L(`按住紅色拉桿（或空白鍵），在金色區放開：正中 x1.35、好球 x1.15。和${vsSideName(vs.bot.side)}比營收。`, `赤レバー長押し、金色ゾーンで放す：ど真ん中 x1.35・ナイス x1.15。`, `Hold the red plunger (or Space), release in the gold zone: Perfect x1.35, Good x1.15.`)
+            : L('按住各自拉桿，在金色區放開：正中 x1.35、好球 x1.15（鍵盤：紅 F／藍 J）', '各自のレバーを長押し、金色ゾーンで放す（赤F／青J）', 'Hold your plunger, release in the gold zone (Red F / Blue J)'))
         : L('結算中…', '精算中…', 'Scoring…');
       vsReadyBtn.classList.add('hidden');
     }
@@ -8074,6 +8150,7 @@
         mar: vs.marLock[0] && vs.marLock[1] ? vs.mar : [vs.phase === 'marble' ? null : vs.mar[0], vs.mar[1]], // 盲選：雙方決定前不送出房主的選擇
         drops: vs.drops, cash: vs.cash, roundCash: vs.roundCash, wins: vs.wins, nextFirst: vs.nextFirst,
         charge: vs.charge.map(c => [c.on ? 1 : 0, Math.round(c.pull * 100)]),
+        sweet: vs.sweet,
         modal: vs.modal || null
       },
       b: run.balls.map(b => [b.nid, Math.round(b.x), Math.round(b.y), Math.round(b.vx), Math.round(b.vy), b.r, b.owner || 0, b.hasRecycle ? 1 : 0, b.combos || 0, b.inPlay ? 1 : 0]),
@@ -8110,6 +8187,7 @@
     if (m.vs.mid) vs.matchId = String(m.vs.mid).slice(0, 64);
     if (Array.isArray(m.vs.lids)) vs.lids = m.vs.lids.map(ladderValidId);
     if (m.vs.steals) vs.steals = m.vs.steals;
+    if (Array.isArray(m.vs.sweet)) vs.sweet = m.vs.sweet.map(x => Math.max(0.22, Math.min(1, Number(x) || 0.6)));
     if (Array.isArray(m.vs.cos)) vs.cos = m.vs.cos.map(vsCosSanitize);
     m.vs.charge.forEach((c, o) => {
       if (o === net.side && vs.charge[o].on) return; // 自己正在蓄力：以本機手感為準
@@ -10163,6 +10241,7 @@
       drawMarbleShowa(ctx, run.vs ? versusMarbleSkin(m, b.owner || 0) : m, b.x, b.y, b.r, b.hasRecycle);
       if (run.vs) { drawVsOwnerRing(ctx, b.owner || 0, b.x, b.y, b.r); drawVsCrest(ctx, vsCos(b.owner || 0).crest, b.x, b.y, b.r); }
     });
+    if (run.vs) drawVsPowerBars(ctx);
 
     // Sparks & Outlined Popups
     run.particles.forEach(pt => {

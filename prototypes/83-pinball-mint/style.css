@@ -2650,3 +2650,13 @@ html[data-lang="ja"] .hud-badge-bar {
 .vs-bot-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
 .vs-bot-row .enamel-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; min-width: 0; white-space: nowrap; }
 .vs-bot-row .enamel-btn small { font-size: 0.72em; opacity: 0.8; font-weight: 600; }
+
+/* 拉桿甜蜜區：金色區＝好球，中間亮線＝正中 */
+.vs-plunger-meter { position: relative; height: 12px; }
+.vs-plunger-fill { position: relative; z-index: 1; opacity: 0.85; }
+.vs-plunger-sweet {
+  position: absolute; top: 0; bottom: 0; z-index: 2; pointer-events: none;
+  background: linear-gradient(90deg, transparent 0, rgba(255, 214, 102, 0.55) 0, rgba(255, 214, 102, 0.55) calc(50% - var(--perfect, 20%)), #fff3b0 calc(50% - var(--perfect, 20%)), #fff3b0 calc(50% + var(--perfect, 20%)), rgba(255, 214, 102, 0.55) calc(50% + var(--perfect, 20%)));
+  outline: 1px solid #ffd666;
+}
+.vs-plunger-sweet.hidden { display: none; }
