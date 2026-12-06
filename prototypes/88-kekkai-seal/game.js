@@ -1091,9 +1091,9 @@
       if (!ruleDef.marks) continue;
       const mk = ruleDef.marks(markView);
       const markGroup = createSvgEl('g', { 'pointer-events': 'none', class: `rule-marks rule-${mk.kind}` });
-      if (mk.kind === 'bolt' || mk.kind === 'mirror' || mk.kind === 'neck') {
+      if (mk.kind === 'bolt' || mk.kind === 'mirror' || mk.kind === 'neck' || mk.kind === 'scroll') {
         // 雷獸：電光帶；無臉：淡色的列與行，提醒這兩排要等量；轆轤首：脖子能伸的十字
-        const band = { bolt: 'rule-bolt-band', mirror: 'rule-mirror-band', neck: 'rule-neck-band' }[mk.kind];
+        const band = { bolt: 'rule-bolt-band', mirror: 'rule-mirror-band', neck: 'rule-neck-band', scroll: 'rule-scroll-band' }[mk.kind];
         for (const r of mk.rowsAt) {
           markGroup.appendChild(createSvgEl('rect', { x: PAD + 2, y: PAD + r * CELL + CELL / 2 - 3, width: cols * CELL - 4, height: 6, rx: 3, class: band }));
         }
@@ -1147,6 +1147,14 @@
               d: `M${cx},${cy - 7} V${cy + 7} M${cx - 6},${cy - 3.5} L${cx + 6},${cy + 3.5} M${cx - 6},${cy + 3.5} L${cx + 6},${cy - 3.5}`,
               class: 'rule-snow-mark'
             }));
+          } else if (mk.kind === 'wall') {
+            // 塗壁：格子中央一小段磚牆（提醒這格要留在圈外）
+            const bx = x + CELL / 2 - 12;
+            const by = y + CELL / 2 - 8;
+            markGroup.appendChild(createSvgEl('path', {
+              d: `M${bx},${by} h24 v16 h-24 Z M${bx},${by + 8} h24 M${bx + 12},${by} v8 M${bx + 6},${by + 8} v8 M${bx + 18},${by + 8} v8`,
+              class: 'rule-wall-mark'
+            }));
           } else if (mk.kind === 'foot') {
             // 木屐：格子下緣
             markGroup.appendChild(createSvgEl('rect', { x: x + CELL / 2 - 9, y: y + CELL - 13, width: 18, height: 6, rx: 3, class: 'rule-foot-mark' }));
@@ -1176,6 +1184,16 @@
       if (mk.kind === 'web' && Solver.getRuleList(lvl).length === 1) {
         const n = mk.cells.filter(([r, c]) => grid[r][c] === 1).length;
         setRuleBarText(ruleDef, `<span class="rule-counter${n === 4 ? ' ok' : n > 4 ? ' over' : ''}">蛛網 ${n}／4</span>`);
+      }
+      // 經凜々：即時顯示兩列、兩行各圈了幾格
+      if (mk.kind === 'scroll' && Solver.getRuleList(lvl).length === 1) {
+        const cnt = (cells) => cells.filter(([r, c]) => grid[r][c] === 1).length;
+        const [rowPair, colPair] = ruleDef.pairs(markView);
+        const ra = cnt(rowPair[0]);
+        const rb = cnt(rowPair[1]);
+        const ca = cnt(colPair[0]);
+        const cb = cnt(colPair[1]);
+        setRuleBarText(ruleDef, `<span class="rule-counter${ra === rb && ca === cb ? ' ok' : ''}">列 ${ra}／${rb}・行 ${ca}／${cb}</span>`);
       }
       // 轆轤首：即時顯示脖子伸了幾格
       if (mk.kind === 'neck' && Solver.getRuleList(lvl).length === 1) {
@@ -2074,10 +2092,15 @@
   const asSlides = (x) => (Array.isArray(x) ? x : x ? [x] : []);
 
   /** 章節結束時的過場：idx 是剛完成的關卡 */
+  // 依章節自動判斷：下一關換章時播 ch{N}Epilogue；每章第一關前播 ch{N}Prologue（若有）
+  const CHAPTER_NEXT_LABEL = { 2: '前往第二章', 3: '前往第三章', 4: '前往第四章' };
   function chapterInterlude(idx) {
-    if (idx === 4 && STORY_DATA.ch1Epilogue) return { slides: asSlides(STORY_DATA.ch1Epilogue), next: '前往第二章' };
-    if (idx === 9 && STORY_DATA.ch2Epilogue) return { slides: asSlides(STORY_DATA.ch2Epilogue), next: '前往第三章' };
-    return null;
+    const cur = LEVELS[idx];
+    const nxt = LEVELS[idx + 1];
+    if (!cur || !nxt || nxt.chapter === cur.chapter) return null;
+    const data = STORY_DATA[`ch${cur.chapter}Epilogue`];
+    if (!data) return null;
+    return { slides: asSlides(data), next: CHAPTER_NEXT_LABEL[nxt.chapter] || '下一關' };
   }
 
   function loadStorySeen() {
@@ -2095,7 +2118,10 @@
   }
 
   /** 章節序章：進入該章第一關前播放 */
-  const CHAPTER_PROLOGUES = { 5: 'ch2Prologue' };
+  const CHAPTER_PROLOGUES = {};
+  LEVELS.forEach((l, i) => {
+    if (i > 0 && l.chapter !== LEVELS[i - 1].chapter && STORY_DATA[`ch${l.chapter}Prologue`]) CHAPTER_PROLOGUES[i] = `ch${l.chapter}Prologue`;
+  });
 
   /**
    * 進入章節關卡：第一次進來（且還沒結案）會先播章節序章與這關的開場簡訊。

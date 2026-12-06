@@ -8,12 +8,12 @@ const SRC = JSON.parse(fs.readFileSync(path.join(__dirname, 'strings.json'), 'ut
 const PH = /\{\d+\}/g;
 let ok = true;
 
-for (const lang of ['en']) {
+for (const lang of ['en', 'ja']) {
   const file = path.join(__dirname, 'src', `${lang}.json`);
   const dict = JSON.parse(fs.readFileSync(file, 'utf8'));
   const table = {};
   for (const zh of SRC) {
-    const tr = zh === '・' ? ' · ' : dict[zh];
+    const tr = zh === '・' ? (lang === 'en' ? ' · ' : '・') : dict[zh];
     if (tr === undefined || !String(tr).trim()) {
       console.log(`[${lang}] 缺：${JSON.stringify(zh)}`);
       ok = false;
