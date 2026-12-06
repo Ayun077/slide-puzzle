@@ -81,16 +81,16 @@
   const stampReward = document.getElementById('stampReward');
   const stampGoBtn = document.getElementById('stampGoBtn');
   const homeRulesBtn = document.getElementById('homeRulesBtn');
-  const homeCase = document.getElementById('homeCase');
   const homeCaseNo = document.getElementById('homeCaseNo');
   const homeCaseChapter = document.getElementById('homeCaseChapter');
   const homeCaseImg = document.getElementById('homeCaseImg');
   const homeCaseCat = document.getElementById('homeCaseCat');
   const homeCatBubble = document.getElementById('homeCatBubble');
   const homeCaseTitle = document.getElementById('homeCaseTitle');
-  const homeCaseMsg = document.getElementById('homeCaseMsg');
-  const homeCaseFrom = document.getElementById('homeCaseFrom');
-  const homeCaseText = document.getElementById('homeCaseText');
+  const homeNextThumb = document.getElementById('homeNextThumb');
+  const homeCaseProg = document.getElementById('homeCaseProg');
+  const homeGearBtn = document.getElementById('homeGearBtn');
+  const homeSettings = document.getElementById('homeSettings');
   const homeModeRow = document.getElementById('homeModeRow');
   const homeZukanCount = document.getElementById('homeZukanCount');
   const backHomeBtn = document.getElementById('backHomeBtn');
@@ -2785,8 +2785,10 @@
       homeCaseChapter.textContent = '';
       homeCaseTitle.textContent = boss ? boss.name : '';
       homeCaseImg.src = boss && boss.img ? boss.img : 'assets/tamamo.png';
-      homeCaseImg.classList.remove('silhouette');
-      homeCaseMsg.classList.add('hidden');
+      homeCaseImg.classList.remove('silhouette', 'hidden');
+      homeNextThumb.src = homeCaseImg.src;
+      homeNextThumb.classList.remove('silhouette', 'hidden');
+      homeCaseProg.replaceChildren();
       return;
     }
     homeCaseNo.textContent = `第 ${idx + 1} 件委託`;
@@ -2795,17 +2797,22 @@
     // 雙妖同陣時挑第一隻有立繪的
     const ys = Solver.yokaiViews(lvl).map((v) => YOKAI_BY_ID[v.yokai.id]).filter(Boolean);
     const y = ys.find((it) => it.img) || null;
-    homeCaseImg.classList.toggle('hidden', !y);
-    if (y) {
-      homeCaseImg.src = y.img;
-      homeCaseImg.classList.toggle('silhouette', !sealed.has(y.id));
+    for (const img of [homeCaseImg, homeNextThumb]) {
+      img.classList.toggle('hidden', !y);
+      if (y) {
+        img.src = y.img;
+        img.classList.toggle('silhouette', !sealed.has(y.id));
+      }
     }
-    const line = Array.isArray(lvl.intro) && lvl.intro.length ? lvl.intro[0] : null;
-    homeCaseMsg.classList.toggle('hidden', !line);
-    if (line) {
-      homeCaseFrom.textContent = line.speaker || '';
-      homeCaseText.textContent = line.text || '';
-    }
+    // 本章進度：已結案的委託一格一格亮起來
+    const inChapter = LEVELS.filter((l) => l.chapter === lvl.chapter);
+    const done = inChapter.filter((l) => clearedSet.has(l.id)).length;
+    homeCaseProg.replaceChildren(...inChapter.map((_, i) => {
+      const d = document.createElement('i');
+      if (i < done) d.className = 'on';
+      return d;
+    }));
+    homeCaseProg.setAttribute('aria-label', `${done} / ${inChapter.length}`);
   }
 
   const HOME_CAT_LINES = {
@@ -2862,7 +2869,10 @@
     const chKey = nextIdx === -1 ? 'cleared' : String(LEVELS[nextIdx].chapter || 1);
     const pool = isPoke ? HOME_CAT_LINES.poke : (HOME_CAT_LINES[chKey] || HOME_CAT_LINES[1]);
     homeCatCursor = (homeCatCursor + 1) % pool.length;
-    homeCatBubble.textContent = pool[homeCatCursor];
+    const line = pool[homeCatCursor];
+    // 中文：只在標點後面給換行點，配合 CSS keep-all，不會斷在詞中間或讓標點開頭
+    // （翻譯查表時會先去掉 \u200b，英日文照樣換成譯文）
+    homeCatBubble.textContent = line.replace(/([，。！？、…」])(?=[^，。！？、…」])/g, '$1\u200b');
     homeCatBubble.classList.remove('hidden');
   }
 
@@ -2872,9 +2882,13 @@
       e.preventDefault();
       Audio.playClear();
       updateHomeCatBubble(true);
-      homeCaseCat.classList.remove('hop');
+      const moods = ['hop', 'tilt', 'puff'];
+      homeCaseCat.classList.remove(...moods);
       void homeCaseCat.offsetWidth;
-      homeCaseCat.classList.add('hop');
+      homeCaseCat.classList.add(moods[homeCatCursor % moods.length]);
+      homeCatBubble.classList.remove('pop');
+      void homeCatBubble.offsetWidth;
+      homeCatBubble.classList.add('pop');
     });
   }
 
@@ -2977,7 +2991,18 @@
   });
 
   homeRulesBtn.addEventListener('click', () => rulesOverlay.classList.add('open'));
-  homeCase.addEventListener('click', () => homeStartBtn.click());
+  // 設定：語言、音效收在齒輪裡
+  function setHomeSettings(open) {
+    homeSettings.classList.toggle('hidden', !open);
+    homeGearBtn.setAttribute('aria-expanded', String(open));
+  }
+  homeGearBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setHomeSettings(homeSettings.classList.contains('hidden'));
+  });
+  document.addEventListener('click', (e) => {
+    if (!homeSettings.classList.contains('hidden') && !homeSettings.contains(e.target)) setHomeSettings(false);
+  });
   homeProgressPill.addEventListener('click', () => {
     showLockedNotice('墨丸：「每日急件？見習生先把第一章的妖怪收乾淨再說。」');
   });
