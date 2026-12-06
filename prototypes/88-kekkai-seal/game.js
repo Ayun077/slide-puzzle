@@ -85,6 +85,8 @@
   const homeCaseNo = document.getElementById('homeCaseNo');
   const homeCaseChapter = document.getElementById('homeCaseChapter');
   const homeCaseImg = document.getElementById('homeCaseImg');
+  const homeCaseCat = document.getElementById('homeCaseCat');
+  const homeCatBubble = document.getElementById('homeCatBubble');
   const homeCaseTitle = document.getElementById('homeCaseTitle');
   const homeCaseMsg = document.getElementById('homeCaseMsg');
   const homeCaseFrom = document.getElementById('homeCaseFrom');
@@ -808,6 +810,9 @@
 
     updateSpiritPowerUI();
     updateHintButton();
+    if (Audio && typeof Audio.setBgmTrack === 'function') {
+      Audio.setBgmTrack(pickStageBgm(lvl));
+    }
     renderBoard();
     updateToolbar();
 
@@ -964,9 +969,28 @@
     patPurified.appendChild(createSvgEl('line', { x1: 0, y1: 0, x2: 0, y2: 8, stroke: goldCol, 'stroke-width': 2.2, opacity: 0.4 }));
     defs.appendChild(patPurified);
 
+    const washiFilter = createSvgEl('filter', { id: 'washiRough', x: '-6%', y: '-6%', width: '112%', height: '112%' });
+    washiFilter.appendChild(createSvgEl('feTurbulence', { type: 'fractalNoise', baseFrequency: '0.045', numOctaves: '2', result: 'noise' }));
+    washiFilter.appendChild(createSvgEl('feDisplacementMap', { in: 'SourceGraphic', in2: 'noise', scale: '3.4', xChannelSelector: 'R', yChannelSelector: 'G' }));
+    defs.appendChild(washiFilter);
+
     boardSvg.appendChild(defs);
 
-    // Layer 1: Stone-slate cells
+    // Layer 0: 毛邊和紙底板（整張盤面鋪在和紙上）
+    const washiPad = 10;
+    boardSvg.appendChild(
+      createSvgEl('rect', {
+        x: PAD - washiPad,
+        y: PAD - washiPad,
+        width: cols * CELL + washiPad * 2,
+        height: rows * CELL + washiPad * 2,
+        rx: 4,
+        filter: 'url(#washiRough)',
+        class: 'board-washi-sheet'
+      })
+    );
+
+    // Layer 1: Square stone-slate cells (no per-cell border, grid drawn uniformly)
     const cellGroup = createSvgEl('g');
     const spiritSet = new Set((lvl.spirits || []).map(([r, c]) => `${r},${c}`));
     const catSet = new Set((lvl.cats || []).map(([r, c]) => `${r},${c}`));
@@ -978,29 +1002,17 @@
         const y = PAD + r * CELL;
         const st = grid[r][c];
         const rect = createSvgEl('rect', {
-          x: x + 1.5,
-          y: y + 1.5,
-          width: CELL - 3,
-          height: CELL - 3,
+          x,
+          y,
+          width: CELL,
+          height: CELL,
           class: `cell-rect state-${st}`,
-          'stroke-width': st === 1 ? 1.8 : 1.2,
           'data-r': r,
           'data-c': c
         });
         if (pulseCell && pulseCell.r === r && pulseCell.c === c) rect.classList.add('cell-hint-pulse');
         if (errorFlashCells.has(`${r},${c}`)) rect.classList.add('cell-error-flash');
         cellGroup.appendChild(rect);
-
-        // Subtle inner corner stone highlight
-        cellGroup.appendChild(
-          createSvgEl('polyline', {
-            points: `${x + 4},${y + 10} ${x + 4},${y + 4} ${x + 10},${y + 4}`,
-            fill: 'none',
-            stroke: 'rgba(255,255,255,0.08)',
-            'stroke-width': 1,
-            'pointer-events': 'none'
-          })
-        );
 
         // Safe zone ward diamond
         if (st === 2 && !spiritSet.has(`${r},${c}`) && !catSet.has(`${r},${c}`) && !clueMap.has(`${r},${c}`)) {
@@ -1042,9 +1054,14 @@
           const fudaKey = `${lvl.id}:${r},${c}`;
           const fresh = clueCls === 'clue-satisfied' && !fudaStampedPrev.has(fudaKey);
           if (clueCls === 'clue-satisfied') fudaStampedNow.add(fudaKey);
-          cellGroup.appendChild(createFudaPaper(x + CELL / 2, y + CELL / 2, clue.liar, clueCls, vermCol, violetCol, goldCol, fresh));
+          const tiltAngle = (((r * 11 + c * 17 + (lvl.id || 1) * 5) % 13) - 6) * 0.5;
+          const fudaWrap = createSvgEl('g', {
+            transform: `rotate(${tiltAngle.toFixed(2)} ${x + CELL / 2} ${y + CELL / 2})`,
+            'pointer-events': 'none'
+          });
+          fudaWrap.appendChild(createFudaPaper(x + CELL / 2, y + CELL / 2, clue.liar, clueCls, vermCol, violetCol, goldCol, fresh));
           if (clue.liar) {
-            cellGroup.appendChild(createFoxBadge(x + CELL - 13, y + 13, violetCol, vermCol));
+            fudaWrap.appendChild(createFoxBadge(x + CELL - 13, y + 13, violetCol, vermCol));
             const txt = createSvgEl('text', {
               x: x + CELL / 2,
               y: y + CELL / 2 - 2,
@@ -1052,7 +1069,7 @@
               class: `clue-text on-fuda ${clueCls}`
             });
             txt.textContent = `≠${clue.val}`;
-            cellGroup.appendChild(txt);
+            fudaWrap.appendChild(txt);
           } else {
             const txt = createSvgEl('text', {
               x: x + CELL / 2,
@@ -1061,12 +1078,25 @@
               class: `clue-text on-fuda ${clueCls}`
             });
             txt.textContent = String(clue.val);
-            cellGroup.appendChild(txt);
+            fudaWrap.appendChild(txt);
           }
+          cellGroup.appendChild(fudaWrap);
         }
       }
     }
     boardSvg.appendChild(cellGroup);
+
+    // 淡淡的墨線網格（方正、清晰不搶戲）
+    const inkGridGroup = createSvgEl('g', { 'pointer-events': 'none', class: 'board-ink-grid' });
+    for (let r = 0; r <= rows; r++) {
+      const gy = PAD + r * CELL;
+      inkGridGroup.appendChild(createSvgEl('line', { x1: PAD, y1: gy, x2: PAD + cols * CELL, y2: gy }));
+    }
+    for (let c = 0; c <= cols; c++) {
+      const gx = PAD + c * CELL;
+      inkGridGroup.appendChild(createSvgEl('line', { x1: gx, y1: PAD, x2: gx, y2: PAD + rows * CELL }));
+    }
+    boardSvg.appendChild(inkGridGroup);
     fudaStampedPrev = fudaStampedNow;
 
     // 結緣符：紅繩相連的兩格同內同外；斷緣符：繩子中間斷開，兩格一內一外
@@ -1297,21 +1327,63 @@
     for (const s of segments) {
       lineGroup.appendChild(createSvgEl('line', { ...s, class: `kekkai-line${isNew(s) ? ' kekkai-grow' : ''}` }));
     }
+    // 兩層線交錯扭繩紋理
+    for (const s of segments) {
+      lineGroup.appendChild(createSvgEl('line', { ...s, class: 'kekkai-rope-dark' }));
+      lineGroup.appendChild(createSvgEl('line', { ...s, class: 'kekkai-rope-light' }));
+    }
     prevSegKeys = curKeys;
     for (const s of segments) {
       lineGroup.appendChild(createSvgEl('line', { ...s, class: 'kekkai-pulse' }));
     }
-    // Corner diamond nodes on active vertices
-    for (const vKey of adj.keys()) {
+    // Corner nodes on active vertices
+    const cornerPts = [];
+    for (const [vKey, nbrs] of adj.entries()) {
       const [vr, vc] = vKey.split(',').map(Number);
       const vx = PAD + vc * CELL;
       const vy = PAD + vr * CELL;
+      if (nbrs.length === 2 && nbrs[0][0] !== nbrs[1][0] && nbrs[0][1] !== nbrs[1][1]) {
+        cornerPts.push({ x: vx, y: vy });
+      }
       lineGroup.appendChild(
-        createSvgEl('polygon', {
-          points: `${vx},${vy - 3.6} ${vx + 3.6},${vy} ${vx},${vy + 3.6} ${vx - 3.6},${vy}`,
+        createSvgEl('circle', {
+          cx: vx,
+          cy: vy,
+          r: 2.8,
           class: 'kekkai-node'
         })
       );
+    }
+    // 形成單一閉合結界時，在四個最外側角落掛上紙垂
+    if (hasEdges && singleLoop && cornerPts.length >= 4) {
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const p of cornerPts) {
+        if (p.x < minX) minX = p.x;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.y > maxY) maxY = p.y;
+      }
+      const targets = [
+        { tx: minX, ty: minY },
+        { tx: maxX, ty: minY },
+        { tx: minX, ty: maxY },
+        { tx: maxX, ty: maxY }
+      ];
+      const chosen = new Set();
+      targets.forEach((t, idx) => {
+        let best = null;
+        let bestD = Infinity;
+        for (const p of cornerPts) {
+          const key = `${p.x},${p.y}`;
+          if (chosen.has(key)) continue;
+          const d = (p.x - t.tx) ** 2 + (p.y - t.ty) ** 2;
+          if (d < bestD) { bestD = d; best = p; }
+        }
+        if (best) {
+          chosen.add(`${best.x},${best.y}`);
+          lineGroup.appendChild(createShideIcon(best.x, best.y, idx % 2 === 1, vermCol));
+        }
+      });
     }
     boardSvg.appendChild(lineGroup);
 
@@ -1339,6 +1411,8 @@
           y: yy + 2,
           width: yw - 4,
           height: yh - 4,
+          rx: 10,
+          ry: 10,
           class: allSealed ? 'yokai-frame-sealed' : 'yokai-frame-unsealed'
         })
       );
@@ -1435,7 +1509,7 @@
   function createCatIcon(cx, cy, warned, vermCol, goldCol, bgShellCol) {
     const g = createSvgEl('g', { transform: `translate(${cx}, ${cy - 3})`, 'pointer-events': 'none' });
     if (warned) {
-      g.appendChild(createSvgEl('rect', { x: -24, y: -23, width: 48, height: 42, fill: 'none', stroke: vermCol, 'stroke-width': 2 }));
+      g.appendChild(createSvgEl('rect', { x: -24, y: -23, width: 48, height: 42, rx: 8, ry: 8, fill: 'none', stroke: vermCol, 'stroke-width': 2 }));
     }
     g.appendChild(
       createSvgEl('image', {
@@ -1448,10 +1522,30 @@
       })
     );
     // 避 badge
-    g.appendChild(createSvgEl('rect', { x: -8, y: 12, width: 16, height: 12, fill: warned ? vermCol : bgShellCol, stroke: goldCol, 'stroke-width': 1 }));
+    g.appendChild(createSvgEl('rect', { x: -8, y: 12, width: 16, height: 12, rx: 5, ry: 5, fill: warned ? vermCol : bgShellCol, stroke: goldCol, 'stroke-width': 1 }));
     const lbl = createSvgEl('text', { x: 0, y: 18.5, 'font-size': 9, 'font-weight': 800, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: warned ? '#ffffff' : goldCol });
     lbl.textContent = '避';
     g.appendChild(lbl);
+    return g;
+  }
+
+  /** 紙垂（Shide）：結界四角垂掛的白色鋸齒和紙 */
+  function createShideIcon(x, y, flip, vermCol) {
+    const g = createSvgEl('g', {
+      transform: `translate(${x}, ${y}) scale(${flip ? -1 : 1}, 1)`,
+      class: 'kekkai-shide',
+      'pointer-events': 'none'
+    });
+    g.appendChild(
+      createSvgEl('polygon', {
+        points: '0,2 -5,7 -1,9 -6,15 -2,17 -6,23 1,25 5,19 1,17 6,11 2,9 5,4',
+        fill: '#f5efe0',
+        stroke: '#3a2e22',
+        'stroke-width': 1,
+        'stroke-linejoin': 'round'
+      })
+    );
+    g.appendChild(createSvgEl('circle', { cx: 0, cy: 1.5, r: 2.1, fill: vermCol, stroke: '#4a161b', 'stroke-width': 0.8 }));
     return g;
   }
 
@@ -1463,7 +1557,7 @@
     const band = liar ? violetCol : vermCol;
     const edge = clueCls === 'clue-satisfied' ? goldCol : (clueCls === 'clue-error' ? vermCol : 'rgba(60,45,30,0.55)');
     g.appendChild(createSvgEl('rect', {
-      x: -w / 2, y: -h / 2, width: w, height: h, rx: 1.5,
+      x: -w / 2, y: -h / 2, width: w, height: h, rx: 3.5, ry: 3.5,
       fill: liar ? '#ece3f1' : '#f1e8d2',
       stroke: edge, 'stroke-width': clueCls === 'clue-satisfied' || clueCls === 'clue-error' ? 2 : 1,
       class: 'fuda-paper'
@@ -1482,7 +1576,7 @@
   function createPaperCatIcon(cx, cy, warned, vermCol, goldCol, bgShellCol) {
     const g = createSvgEl('g', { transform: `translate(${cx}, ${cy - 3})`, 'pointer-events': 'none' });
     if (warned) {
-      g.appendChild(createSvgEl('rect', { x: -24, y: -23, width: 48, height: 42, fill: 'none', stroke: vermCol, 'stroke-width': 2 }));
+      g.appendChild(createSvgEl('rect', { x: -24, y: -23, width: 48, height: 42, rx: 8, ry: 8, fill: 'none', stroke: vermCol, 'stroke-width': 2 }));
     }
     const paper = '#f3ecdc';
     const ink = '#3a3128';
@@ -1500,7 +1594,7 @@
     g.appendChild(createSvgEl('path', { d: 'M-5.5,-7 L-2.5,-6 M5.5,-7 L2.5,-6', stroke: vermCol, 'stroke-width': 1.4, 'stroke-linecap': 'round', fill: 'none' }));
     g.appendChild(createSvgEl('path', { d: 'M-6,2.2 Q0,4.6 6,2.2', stroke: vermCol, 'stroke-width': 1.4, fill: 'none' }));
     g.appendChild(createSvgEl('path', { d: 'M0,-12 L0,-9 M-1.5,-10.5 L1.5,-10.5', stroke: vermCol, 'stroke-width': 1, fill: 'none' }));
-    g.appendChild(createSvgEl('rect', { x: -8, y: 12, width: 16, height: 12, fill: warned ? vermCol : bgShellCol, stroke: goldCol, 'stroke-width': 1 }));
+    g.appendChild(createSvgEl('rect', { x: -8, y: 12, width: 16, height: 12, rx: 5, ry: 5, fill: warned ? vermCol : bgShellCol, stroke: goldCol, 'stroke-width': 1 }));
     const lbl = createSvgEl('text', { x: 0, y: 18.5, 'font-size': 9, 'font-weight': 800, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: warned ? '#ffffff' : goldCol });
     lbl.textContent = '避';
     g.appendChild(lbl);
@@ -2573,7 +2667,7 @@
     }
 
     const nextUnclearedIdx = LEVELS.findIndex((l) => !clearedSet.has(l.id));
-    if (nextUnclearedIdx === -1) homeStartBtn.textContent = '重溫委託（全章已結案）';
+    if (nextUnclearedIdx === -1) homeStartBtn.textContent = '重溫委託';
     else homeStartBtn.textContent = nextUnclearedIdx === 0 ? '接取委託' : '繼續委託';
     updateHomeCase(nextUnclearedIdx);
 
@@ -2628,10 +2722,84 @@
     }
   }
 
+  const HOME_CAT_LINES = {
+    1: [
+      '「別盯著電鐵地圖發呆了，快點接案出門！」',
+      '「記住，別手滑把本貓也封進紅線裡。」',
+      '「地下月台又在響了……今晚有得忙囉。」'
+    ],
+    2: [
+      '「外面還在下雨，本貓才不想濕著爪子參拜呢。」',
+      '「朧月神社的鐘聲不太對勁……小心點。」',
+      '「小鈴的簡訊看完了嗎？看完了就出發！」'
+    ],
+    3: [
+      '「稻荷巷的數字別全信，有些狐面會說謊。」',
+      '「玉藻前就在前面了，手別抖啊主人。」',
+      '「本貓鼻子很靈，假符紙一聞就知道。」'
+    ],
+    4: [
+      '「……書自己翻開了。這次要抓緊本貓喔。」',
+      '「那些從書裡逃出來的傢伙，全衝著我來的。」',
+      '「紅線拉好了嗎？本貓可不打算回書裡。」'
+    ],
+    cleared: [
+      '「百鬼錄都封好了！順便去每日急件賺點勾玉吧？」',
+      '「今天的魚乾加倍了嗎？沒有的話去打無盡委託！」',
+      '「紅線當鎖這招真不賴……本貓勉強誇你一句。」'
+    ],
+    poke: [
+      '「幹嘛戳本貓？摸一下要收十顆勾玉喔！」',
+      '「呼嚕……才、才沒有覺得很舒服！」',
+      '「本貓雙尾可是式神的驕傲，不准亂抓！」',
+      '「再戳我就把你的紅線全咬斷喔，喵！」'
+    ]
+  };
+  let homeCatCursor = 0;
+
+  function pickStageBgm(lvl) {
+    if (!lvl) return 'home';
+    const hasGreat = Solver.yokaiViews(lvl).some((v) => {
+      const y = YOKAI_BY_ID[v.yokai.id];
+      return y && y.rank === '大妖';
+    });
+    if (hasGreat || (isEndlessMode && endlessRun.stage >= 6)) return 'boss';
+    const ch = Number(lvl.chapter || 1);
+    if (ch <= 1) return 'ch1';
+    if (ch === 2) return 'ch2';
+    return 'ch3';
+  }
+
+  function updateHomeCatBubble(isPoke = false) {
+    if (!homeCatBubble) return;
+    const nextIdx = LEVELS.findIndex((l) => !clearedSet.has(l.id));
+    const chKey = nextIdx === -1 ? 'cleared' : String(LEVELS[nextIdx].chapter || 1);
+    const pool = isPoke ? HOME_CAT_LINES.poke : (HOME_CAT_LINES[chKey] || HOME_CAT_LINES[1]);
+    homeCatCursor = (homeCatCursor + 1) % pool.length;
+    homeCatBubble.textContent = pool[homeCatCursor];
+    homeCatBubble.classList.remove('hidden');
+  }
+
+  if (homeCaseCat) {
+    homeCaseCat.addEventListener('click', (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      Audio.playClear();
+      updateHomeCatBubble(true);
+      homeCaseCat.classList.remove('hop');
+      void homeCaseCat.offsetWidth;
+      homeCaseCat.classList.add('hop');
+    });
+  }
+
   function showHome() {
     if (Platform) Platform.gameplayStop();
     document.body.classList.remove('purified-mode');
     updateHomeUI();
+    updateHomeCatBubble(false);
+    if (Audio && typeof Audio.setBgmTrack === 'function') {
+      Audio.setBgmTrack('home');
+    }
     appShell.classList.add('hidden');
     homeScreen.classList.remove('hidden');
   }

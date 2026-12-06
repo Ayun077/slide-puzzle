@@ -1,31 +1,107 @@
 (function (root) {
   'use strict';
 
+  const BGM_TRACKS = {
+    home: 'assets/bgm.m4a',
+    ch1: 'assets/bgm_ch1.m4a',
+    ch2: 'assets/bgm_ch2.m4a',
+    ch3: 'assets/bgm_ch3.m4a',
+    boss: 'assets/bgm_boss.m4a'
+  };
+  const BGM_VOLUME = 0.32;
+
   class KekkaiAudioEngine {
     constructor() {
       this.ctx = null;
       this.muted = false;
-      this.bgm = null;
+      this.bgmPool = {};
+      this.currentTrack = 'home';
+      this.fadeTimer = null;
       this.bgmStarted = false;
     }
 
-    initBgm() {
-      if (this.bgm || typeof root.Audio !== 'function') return;
-      const audio = new root.Audio('assets/bgm.m4a');
+    getTrackAudio(trackKey) {
+      const key = BGM_TRACKS[trackKey] ? trackKey : 'home';
+      if (this.bgmPool[key]) return this.bgmPool[key];
+      if (typeof root.Audio !== 'function') return null;
+      const audio = new root.Audio(BGM_TRACKS[key]);
       audio.loop = true;
-      audio.volume = 0.32;
-      audio.preload = 'auto';
-      this.bgm = audio;
+      audio.volume = 0;
+      audio.preload = key === 'home' ? 'auto' : 'none';
+      this.bgmPool[key] = audio;
+      return audio;
+    }
+
+    initBgm() {
+      return this.getTrackAudio(this.currentTrack);
     }
 
     startBgmIfNeeded() {
       if (this.muted) return;
-      this.initBgm();
-      if (this.bgm && this.bgm.paused) {
-        this.bgm.play().then(() => {
+      const audio = this.getTrackAudio(this.currentTrack);
+      if (audio && audio.paused) {
+        audio.volume = BGM_VOLUME;
+        audio.play().then(() => {
           this.bgmStarted = true;
         }).catch(() => {});
       }
+    }
+
+    setBgmTrack(trackKey) {
+      const nextKey = BGM_TRACKS[trackKey] ? trackKey : 'home';
+      const prevKey = this.currentTrack;
+      if (nextKey === prevKey) {
+        const cur = this.bgmPool[nextKey];
+        if (!this.muted && cur && cur.paused && this.bgmStarted) {
+          this.startBgmIfNeeded();
+        }
+        return;
+      }
+      this.currentTrack = nextKey;
+      if (this.muted) return;
+
+      const nextAudio = this.getTrackAudio(nextKey);
+      const prevAudio = this.bgmPool[prevKey];
+      if (!nextAudio) return;
+
+      if (this.fadeTimer) {
+        clearInterval(this.fadeTimer);
+        this.fadeTimer = null;
+      }
+      // 確保其他非目標音軌停止
+      Object.keys(this.bgmPool).forEach((k) => {
+        if (k !== nextKey && k !== prevKey) {
+          const a = this.bgmPool[k];
+          if (a && !a.paused) { a.pause(); a.volume = 0; }
+        }
+      });
+
+      const startPrevVol = prevAudio && !prevAudio.paused ? prevAudio.volume : 0;
+      nextAudio.volume = 0;
+      nextAudio.play().then(() => {
+        this.bgmStarted = true;
+      }).catch(() => {});
+
+      const steps = 14;
+      const stepMs = 40; // ~560ms smooth crossfade
+      let step = 0;
+      this.fadeTimer = setInterval(() => {
+        step++;
+        const t = Math.min(1, step / steps);
+        if (prevAudio && startPrevVol > 0) {
+          prevAudio.volume = Math.max(0, startPrevVol * (1 - t));
+        }
+        nextAudio.volume = BGM_VOLUME * t;
+        if (step >= steps) {
+          clearInterval(this.fadeTimer);
+          this.fadeTimer = null;
+          if (prevAudio) {
+            prevAudio.pause();
+            prevAudio.volume = 0;
+          }
+          nextAudio.volume = BGM_VOLUME;
+        }
+      }, stepMs);
     }
 
     ensureContext() {
@@ -44,12 +120,16 @@
 
     setMuted(muted) {
       this.muted = !!muted;
-      if (this.bgm) {
-        if (this.muted) {
-          this.bgm.pause();
-        } else {
-          this.startBgmIfNeeded();
-        }
+      if (this.fadeTimer) {
+        clearInterval(this.fadeTimer);
+        this.fadeTimer = null;
+      }
+      if (this.muted) {
+        Object.values(this.bgmPool).forEach((a) => {
+          if (a && !a.paused) a.pause();
+        });
+      } else {
+        this.startBgmIfNeeded();
       }
     }
 
