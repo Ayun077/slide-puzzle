@@ -1703,6 +1703,20 @@ function bindEvents() {
   }
 
   dom.closeAlmanacBtn.addEventListener("click", closeAlmanac);
+  // Esc：先關圖鑑；牌冊翻頁畫面則回到抽牌
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (!dom.almanacModal.classList.contains("hidden")) {
+      e.preventDefault();
+      closeAlmanac();
+      if (dom.openAlmanacBtn && dom.openAlmanacBtn.offsetParent) dom.openAlmanacBtn.focus({ preventScroll: true });
+      return;
+    }
+    if (dom.backToDrawBtn && dom.backToDrawBtn.offsetParent) {
+      e.preventDefault();
+      dom.backToDrawBtn.click();
+    }
+  });
   dom.almanacModal.addEventListener("click", (e) => {
     if (e.target === dom.almanacModal) closeAlmanac();
   });

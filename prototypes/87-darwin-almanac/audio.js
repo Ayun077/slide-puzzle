@@ -31,6 +31,14 @@ const SoundFX = (() => {
     return ctx;
   }
 
+  // 同一個音效（50ms 內連發的幾個音）共用一個隨機音高偏移（約 ±10%），連續翻牌不會像同一顆錄音
+  let jitter = { at: -1, cents: 0 };
+  function sfxDetune() {
+    const t = performance.now();
+    if (t - jitter.at > 50) jitter = { at: t, cents: (Math.random() * 2 - 1) * 160 };
+    return jitter.cents;
+  }
+
   function playTone(freq, duration, type = "triangle", gainPeak = 0.08, delay = 0) {
     const audio = ensureContext();
     if (!audio) return;
@@ -41,6 +49,7 @@ const SoundFX = (() => {
 
     osc.type = type;
     osc.frequency.setValueAtTime(freq, now);
+    osc.detune.setValueAtTime(sfxDetune(), now);
 
     gain.gain.setValueAtTime(0.0001, now);
     gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
@@ -243,6 +252,18 @@ const SoundFX = (() => {
   function isMuted() {
     return muted;
   }
+
+  // 切到別的分頁／App 退到背景：音樂停下，回來再接著播
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      Object.keys(fadeTimers).forEach((k) => { clearInterval(fadeTimers[k]); delete fadeTimers[k]; });
+      Object.values(bgmPool).forEach((a) => a.pause());
+      if (ctx && ctx.state === "running") ctx.suspend().catch(() => {});
+    } else {
+      if (ctx && ctx.state === "suspended" && !muted) ctx.resume().catch(() => {});
+      if (!muted && audioUnlocked) playSceneTrack(currentScene, false);
+    }
+  });
 
   return {
     playClick,

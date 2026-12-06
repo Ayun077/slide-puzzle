@@ -2776,3 +2776,15 @@ html, body { overflow-x: hidden; }
     border-radius: 0;
   }
 }
+
+/* ---------- 2026-12-07 健檢：手機觸控熱區與鍵盤焦點 ---------- */
+/* 主要按鈕直接加高到 44px */
+.primary-btn, .secondary-btn, .enter-case-btn, .ctrl-btn, .page-btn, .truth-bet-btn { min-height: 44px; }
+/* 頂欄小按鈕外觀不變，用 ::after 把可點範圍往上下補到 44px（不往左右延伸，免得搶鄰居） */
+.back-link, .lang-btn, .pill-btn, .icon-btn, .mini-shuffle-btn, .intro-back-link, .filter-tab { position: relative; }
+.back-link::after, .lang-btn::after, .pill-btn::after, .icon-btn::after, .mini-shuffle-btn::after, .filter-tab::after {
+  content: ""; position: absolute; left: 0; right: 0; top: -12px; bottom: -12px;
+}
+.back-link::after, .icon-btn::after { left: -8px; right: -8px; }
+.intro-back-link { display: inline-block; padding: 13px 10px; }
+:focus-visible { outline: 2px solid var(--accent, #d6b25e); outline-offset: 3px; }
