@@ -7000,10 +7000,25 @@
   let vsNextSeed = null;
   let vsNextBot = null; // 店內師傅難度（null = 兩個真人）
   function vsNewSeed() { return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`; }
-  function startVersus(stageId, seed, botLevel) {
+  // ---- 對戰御守（付費小優勢，排位也有效）----
+  // 每方每場帶 1 個。效果刻意做小：同實力對打時單一御守的勝率加成目標 3～6 個百分點（sim/vs-charm.bench.mjs 實測校準）。
+  // 線上排位時由伺服器把雙方的御守寫進對局紀錄，賽後重跑一起算；本機不能自己決定對手帶什麼。
+  const VS_CHARMS = {
+    wide: { zh: '寬口拉桿', ja: '広口レバー', en: 'Wide Plunger', desc: ['拉桿甜蜜區寬 50%', 'スイートゾーン幅 +50%', 'Sweet zone 50% wider'] },
+    starter: { zh: '起手磁石', ja: '初手磁石', en: 'Opening Magnet', desc: ['開局多一個吸金磁石', '開始時に招財磁石 +1', 'Start with +1 Gold Magnet'] },
+    toll: { zh: '收租印', ja: '徴収印', en: 'Rent Seal', desc: ['自己零件的過路費 x2', '自分のパーツの通行料 x2', 'Your parts charge 2x toll'] }
+  };
+  function vsCharmSanitize(c) { return Array.isArray(c) ? [0, 1].map(i => (VS_CHARMS[c[i]] ? c[i] : null)) : [null, null]; }
+  function vsHasCharm(o, id) { return !!(run && run.vs && run.vs.charms && run.vs.charms[o] === id); }
+  function vsSweetGood(o) { return VS_SWEET_GOOD * (vsHasCharm(o, 'wide') ? 1.5 : 1); }
+  function vsSweetPerfect(o) { return VS_SWEET_PERFECT * (vsHasCharm(o, 'wide') ? 1.5 : 1); }
+  let vsNextCharms = null;
+
+  function startVersus(stageId, seed, botLevel, charms) {
     vsModal.classList.add('hidden');
     vsNextSeed = seed || vsNewSeed();
     vsNextBot = net ? null : (botLevel || null);
+    vsNextCharms = vsCharmSanitize(charms);
     startStage(stageId == null ? pickVersusStage() : stageId, 'versus');
   }
 
@@ -7023,7 +7038,7 @@
       round: 0,
       placer: 0,
       placeOrder: [0, 1],
-      inv: [starter(), starter()],
+      inv: [0, 1].map(o => { const iv = starter(); if ((vsNextCharms || [])[o] === 'starter') iv.magnet += 1; return iv; }),
       drops: [VS_DROPS, VS_DROPS],
       charge: [{ on: false, pull: 0, dir: 1 }, { on: false, pull: 0, dir: 1 }],
       cash: [0, 0],
@@ -7041,6 +7056,7 @@
       uiKey: '',
       bot: vsNextBot ? vsMakeBot(1, vsNextBot, run.vsSeed || '') : null, // 店內師傅固定坐藍方
       sweet: [0.6, 0.6], // 拉桿甜蜜區中心：放在這附近放開，這顆珠幣值加成
+      charms: vsNextCharms || [null, null], // 雙方帶的對戰御守
       step: 0,          // 已跑完的固定步數（每步 1/120 秒）
       pending: [],      // 延遲補償排定的發射 { at, o, pwr }
       log: []           // 操作紀錄 { s: 第幾步之後套用, o, type, data }，伺服器重跑用
@@ -7103,7 +7119,7 @@
     const vs = run.vs;
     const d = Math.abs(pwr - vs.sweet[o]);
     vs.sweet[o] = vsNewSweet();
-    const grade = d <= VS_SWEET_PERFECT ? 'perfect' : d <= VS_SWEET_GOOD ? 'good' : null;
+    const grade = d <= vsSweetPerfect(o) ? 'perfect' : d <= vsSweetGood(o) ? 'good' : null;
     if (!grade) return 1;
     const mult = VS_SWEET_MULT[grade];
     const label = grade === 'perfect' ? L('正中！', 'ど真ん中！', 'PERFECT!') : L('好球', 'ナイス', 'GOOD');
@@ -7213,7 +7229,7 @@
     }
     if (type === 'rematch') {
       if (vs.phase !== 'over') return false;
-      startVersus(run.stage.id, null, vs.bot ? vs.bot.level : null);
+      startVersus(run.stage.id, null, vs.bot ? vs.bot.level : null, vs.charms);
       if (net && net.role === 'host') netSendWelcome();
       return true;
     }
@@ -7444,7 +7460,7 @@
       }
       return;
     }
-    const toll = VS_TOLL_PER_STAR * (p.level || 1);
+    const toll = Math.round(VS_TOLL_PER_STAR * (p.level || 1) * (vsHasCharm(p.owner, 'toll') ? 2 : 1));
     const prev = run.vs.ctx;
     run.vs.ctx = p.owner;
     addRunCash(toll);
@@ -7515,9 +7531,11 @@
       c.fillRect(x0 - 4, y0 - 4, bw + 8, bh + 8);
       const sx = v => x0 + ((v - 0.22) / 0.78) * bw; // 力道範圍 0.22～1
       c.fillStyle = 'rgba(255, 214, 102, 0.55)';
-      c.fillRect(sx(vs.sweet[o] - VS_SWEET_GOOD), y0, sx(vs.sweet[o] + VS_SWEET_GOOD) - sx(vs.sweet[o] - VS_SWEET_GOOD), bh);
+      const sg = vsSweetGood(o);
+      const sp = vsSweetPerfect(o);
+      c.fillRect(sx(vs.sweet[o] - sg), y0, sx(vs.sweet[o] + sg) - sx(vs.sweet[o] - sg), bh);
       c.fillStyle = '#fff3b0';
-      c.fillRect(sx(vs.sweet[o] - VS_SWEET_PERFECT), y0, sx(vs.sweet[o] + VS_SWEET_PERFECT) - sx(vs.sweet[o] - VS_SWEET_PERFECT), bh);
+      c.fillRect(sx(vs.sweet[o] - sp), y0, sx(vs.sweet[o] + sp) - sx(vs.sweet[o] - sp), bh);
       c.fillStyle = VS_SIDES[o].col;
       c.globalAlpha = 0.75;
       c.fillRect(x0, y0 + 5, sx(ch.pull) - x0, bh - 10);
@@ -7757,8 +7775,8 @@
         if (fill) fill.style.width = vs.charge[o].on ? `${Math.round(vs.charge[o].pull * 100)}%` : '0%';
         const sw = btn.querySelector('.vs-plunger-sweet');
         if (sw && vs.sweet) {
-          sw.style.left = `${((vs.sweet[o] - VS_SWEET_GOOD) * 100).toFixed(1)}%`;
-          sw.style.width = `${(VS_SWEET_GOOD * 200).toFixed(1)}%`;
+          sw.style.left = `${((vs.sweet[o] - vsSweetGood(o)) * 100).toFixed(1)}%`;
+          sw.style.width = `${(vsSweetGood(o) * 200).toFixed(1)}%`;
           sw.style.setProperty('--perfect', `${(VS_SWEET_PERFECT / VS_SWEET_GOOD * 50).toFixed(1)}%`);
           sw.classList.toggle('hidden', vs.phase !== 'play');
         }
@@ -8151,6 +8169,7 @@
         drops: vs.drops, cash: vs.cash, roundCash: vs.roundCash, wins: vs.wins, nextFirst: vs.nextFirst,
         charge: vs.charge.map(c => [c.on ? 1 : 0, Math.round(c.pull * 100)]),
         sweet: vs.sweet,
+        charms: vs.charms,
         modal: vs.modal || null
       },
       b: run.balls.map(b => [b.nid, Math.round(b.x), Math.round(b.y), Math.round(b.vx), Math.round(b.vy), b.r, b.owner || 0, b.hasRecycle ? 1 : 0, b.combos || 0, b.inPlay ? 1 : 0]),
@@ -8187,6 +8206,7 @@
     if (m.vs.mid) vs.matchId = String(m.vs.mid).slice(0, 64);
     if (Array.isArray(m.vs.lids)) vs.lids = m.vs.lids.map(ladderValidId);
     if (m.vs.steals) vs.steals = m.vs.steals;
+    if (Array.isArray(m.vs.charms)) vs.charms = vsCharmSanitize(m.vs.charms);
     if (Array.isArray(m.vs.sweet)) vs.sweet = m.vs.sweet.map(x => Math.max(0.22, Math.min(1, Number(x) || 0.6)));
     if (Array.isArray(m.vs.cos)) vs.cos = m.vs.cos.map(vsCosSanitize);
     m.vs.charge.forEach((c, o) => {
@@ -11114,7 +11134,7 @@
   });
   restartStageBtn.addEventListener('click', () => {
     if (!run) return;
-    if (run.mode === 'versus') startVersus(run.stage.id, null, run.vs && run.vs.bot ? run.vs.bot.level : null);
+    if (run.mode === 'versus') startVersus(run.stage.id, null, run.vs && run.vs.bot ? run.vs.bot.level : null, run.vs ? run.vs.charms : null);
     else startStage(run.stage.id, run.mode);
   });
   modalRetryBtn.addEventListener('click', () => {
@@ -11185,6 +11205,7 @@
       vsMakeBot,
       vsBotThink,
       VS_BOT_LEVELS,
+      VS_CHARMS,
       // 無畫面時特效沒人看，每步清掉，免得記憶體越堆越多
       vsSimStep() { vsSimStep(); if (run) { run.particles.length = 0; run.popups.length = 0; run.rings.length = 0; } },
       VS_FIXED_DT

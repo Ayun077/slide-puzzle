@@ -205,8 +205,9 @@ export function loadShowaHeadless(gameJsText, indexHtmlText, opts = {}) {
 
 // 用種子與操作紀錄重跑一場對戰，回傳結果。
 // log：[{ s, o, type, data }]，s = 套用前已跑完的步數；endStep：重跑到第幾步為止（預設跑到分出勝負）。
-export function replayVersus(api, { stageId, seed, log, endStep = 120 * 60 * 15 }) {
-  api.startVersus(stageId, seed);
+// charms：雙方帶的對戰御守 [紅, 藍]（線上排位時由伺服器的對局紀錄提供）。
+export function replayVersus(api, { stageId, seed, log, endStep = 120 * 60 * 15, charms = null }) {
+  api.startVersus(stageId, seed, null, charms);
   const run = () => api.run;
   const acts = log.slice().sort((a, b) => a.s - b.s);
   let i = 0;
