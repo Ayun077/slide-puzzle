@@ -2645,3 +2645,8 @@ html[data-lang="ja"] .hud-badge-bar {
 /* 招牌：英文標題換行時金錠框不再被擠出右邊 */
 .ingot-box { flex-shrink: 0; }
 .sign-title-col { min-width: 0; }
+
+/* 店內師傅：三個難度按鈕並排，手機窄螢幕也不換行擠字 */
+.vs-bot-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.vs-bot-row .enamel-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; min-width: 0; white-space: nowrap; }
+.vs-bot-row .enamel-btn small { font-size: 0.72em; opacity: 0.8; font-weight: 600; }

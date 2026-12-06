@@ -5075,6 +5075,28 @@
         `;
         if (eCan) eCard.querySelector('button').addEventListener('click', () => startStage(0, 'endless'));
         hubContent.appendChild(eCard);
+        // 店內師傅：一個人也能練對戰（不算排位、不影響金錠）
+        const bCard = document.createElement('div');
+        bCard.className = 'showa-card full-span-card vs-card';
+        const bw = save.vsBotWins || {};
+        bCard.innerHTML = `
+          <div class="showa-card-inner">
+            <div class="card-title-row">
+              <h3>${L('店內師傅 · 練習對戰','店の師匠・練習対戦','House Masters · Practice Versus')}</h3>
+              <span class="hanko-mini">${L('免入場','入場無料','Free')}</span>
+            </div>
+            <div class="card-info">
+              ${L('一個人也能練對戰：你是紅方，店裡的師傅坐藍方，規則和真人對戰完全一樣。見習師傅適合熟悉規則，名人師傅會看彈珠往哪裡跑、把零件放在最熱的釘孔。不算排位，不影響金錠。',
+                  '一人で対戦練習：あなたは赤、師匠が青。ルールは対人戦と同じ。名人は玉の通り道を読んで配置します。ランク外・金塊変動なし。',
+                  'Practice alone: you are Red, a house master plays Blue with the exact versus rules. The Master reads where balls go and claims the hottest sockets. Unranked, no ingots.')}
+            </div>
+            <div class="vs-bot-row">
+              ${Object.keys(VS_BOT_LEVELS).map(k => `<button class="enamel-btn${k === 'skilled' ? ' primary' : ''}" data-bot="${k}">${L(VS_BOT_LEVELS[k].zh, VS_BOT_LEVELS[k].ja, VS_BOT_LEVELS[k].en)}<small>${L(`已勝 ${bw[k] || 0} 場`, `${bw[k] || 0}勝`, `${bw[k] || 0} wins`)}</small></button>`).join('')}
+            </div>
+          </div>
+        `;
+        bCard.querySelectorAll('[data-bot]').forEach(b => b.addEventListener('click', () => startVersus(null, null, b.dataset.bot)));
+        hubContent.appendChild(bCard);
         // 同機雙人對戰
         const vsCard = document.createElement('div');
         vsCard.className = 'showa-card full-span-card vs-card';
@@ -6878,7 +6900,7 @@
   const vsPlungerBtns = [document.getElementById('vsPlunger0'), document.getElementById('vsPlunger1')];
   const vsSkinCache = {};
 
-  function vsSideName(o) { const sd = VS_SIDES[o]; return L(sd.zh, sd.ja, sd.en); }
+  function vsSideName(o) { const bn = vsBotName(o); if (bn) return bn; const sd = VS_SIDES[o]; return L(sd.zh, sd.ja, sd.en); }
 
   function vsCosItem(cat, id) { return VS_COS[cat].find(x => x.id === id) || VS_COS[cat][0]; }
   function vsCosSanitize(c) {
@@ -6962,10 +6984,12 @@
 
   // 對戰種子：伺服器配對時會發；沒有就自己產生（同機、好友房）
   let vsNextSeed = null;
+  let vsNextBot = null; // 店內師傅難度（null = 兩個真人）
   function vsNewSeed() { return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`; }
-  function startVersus(stageId, seed) {
+  function startVersus(stageId, seed, botLevel) {
     vsModal.classList.add('hidden');
     vsNextSeed = seed || vsNewSeed();
+    vsNextBot = net ? null : (botLevel || null);
     startStage(stageId == null ? pickVersusStage() : stageId, 'versus');
   }
 
@@ -7001,6 +7025,7 @@
       lids: [null, null],
       ctx: 0,
       uiKey: '',
+      bot: vsNextBot ? vsMakeBot(1, vsNextBot, run.vsSeed || '') : null, // 店內師傅固定坐藍方
       step: 0,          // 已跑完的固定步數（每步 1/120 秒）
       pending: [],      // 延遲補償排定的發射 { at, o, pwr }
       log: []           // 操作紀錄 { s: 第幾步之後套用, o, type, data }，伺服器重跑用
@@ -7154,7 +7179,7 @@
     }
     if (type === 'rematch') {
       if (vs.phase !== 'over') return false;
-      startVersus(run.stage.id);
+      startVersus(run.stage.id, null, vs.bot ? vs.bot.level : null);
       if (net && net.role === 'host') netSendWelcome();
       return true;
     }
@@ -7176,8 +7201,131 @@
     return false;
   }
 
+  // ===== 店內師傅（對戰 AI）=====
+  // 只靠規則：不偷看對手盲選的彈珠，操作一律走 vsAction（跟真人一樣進操作紀錄），
+  // 自己的亂數另外一條，不吃對局種子的亂數，所以不會改變盤面本身的結果。
+  const VS_BOT_LEVELS = {
+    novice: { zh: '見習師傅', ja: '見習い師匠', en: 'Apprentice', smart: 0, think: [80, 160], gap: [160, 320], syn: 0, upgrade: 0, skip: 0.35 },
+    skilled: { zh: '熟手師傅', ja: '熟練の師匠', en: 'Journeyman', smart: 0.7, think: [55, 120], gap: [120, 240], syn: 0.5, upgrade: 1, skip: 0.1 },
+    master: { zh: '名人師傅', ja: '名人師匠', en: 'Master', smart: 1, think: [40, 90], gap: [90, 190], syn: 1, upgrade: 2.5, skip: 0 }
+  };
+  const VS_BOT_PART_VALUE = { mult: 9, gold: 8, split: 8, gong: 7, lantern: 7, piggy: 6, abacus: 5, magnet: 4, fan: 4, recycle: 3 };
+  function vsMakeBot(side, level, seed) {
+    return {
+      side,
+      level: VS_BOT_LEVELS[level] ? level : 'skilled',
+      rng: makeSeededRng(`bot-${seed}-${side}`),
+      wait: 0,
+      aim: 0.5,
+      phase: '',
+      heat: {},          // 看過的彈珠撞了哪些釘孔 { 釘孔: [紅方撞幾次, 藍方撞幾次] }
+      seen: new WeakMap()
+    };
+  }
+  function vsBotName(o) {
+    const bot = run && run.vs && run.vs.bot;
+    if (!bot || bot.side !== o) return null;
+    const lv = VS_BOT_LEVELS[bot.level];
+    return L(lv.zh, lv.ja, lv.en);
+  }
+  function vsBotRange(bot, range) { return range[0] + Math.floor(bot.rng() * (range[1] - range[0] + 1)); }
+  function vsBotWatch(bot) {
+    run.balls.forEach(b => {
+      if (!b.pegHits) return;
+      const prev = bot.seen.get(b) || {};
+      for (const id in b.pegHits) {
+        const d = b.pegHits[id] - (prev[id] || 0);
+        if (d > 0) (bot.heat[id] || (bot.heat[id] = [0, 0]))[b.owner || 0] += d;
+      }
+      bot.seen.set(b, { ...b.pegHits });
+    });
+  }
+  function vsBotMarble(bot, cfg) {
+    const ch = run.stage.ch || 0;
+    const syn = MARBLES.filter(m => isMarbleSynergy(ch, m.id));
+    if (syn.length && bot.rng() < cfg.syn) return syn[Math.floor(bot.rng() * syn.length)].id;
+    return MARBLES[Math.floor(bot.rng() * MARBLES.length)].id;
+  }
+  function vsBotPick(bot, cfg, d) {
+    const free = d.pool.map((x, i) => (x.by < 0 ? i : -1)).filter(i => i >= 0);
+    if (bot.rng() >= cfg.smart) return free[Math.floor(bot.rng() * free.length)];
+    const o = bot.side;
+    const canStack = k => run.pegs.some(p => p.owner === o && p.type === k && (p.level || 1) < 3) || (run.vs.inv[o][k] || 0) > 0;
+    let best = free[0];
+    let bestS = -Infinity;
+    free.forEach(i => {
+      const k = d.pool[i].k;
+      const sc = (VS_BOT_PART_VALUE[k] || 3) + (canStack(k) ? cfg.upgrade : 0) + bot.rng() * 0.8;
+      if (sc > bestS) { bestS = sc; best = i; }
+    });
+    return best;
+  }
+  function vsBotPlace(bot, cfg) {
+    const o = bot.side;
+    const inv = run.vs.inv[o];
+    const parts = Object.keys(inv).filter(k => inv[k] > 0);
+    if (!parts.length) return null;
+    parts.sort((a, b) => (VS_BOT_PART_VALUE[b] || 3) - (VS_BOT_PART_VALUE[a] || 3));
+    const part = parts[0];
+    const cands = run.pegs.filter(p => p.type !== 'pin' && (!isModPeg(p) || (p.owner === o && p.type === part && (p.level || 1) < 3)));
+    if (!cands.length) return null;
+    const smart = bot.rng() < cfg.smart;
+    // 好位置＝自己的珠常撞、對手的珠少撞：對手撞到你的零件也吃得到零件效果，撞滿 3 次還會被奪走
+    const heatOf = p => { const h = bot.heat[p.id] || [0, 0]; return h[o] - 0.8 * h[1 - o]; };
+    const maxHeat = Math.max(1, ...cands.map(p => Math.abs(heatOf(p))));
+    let best = null;
+    let bestS = -Infinity;
+    cands.forEach(p => {
+      let sc = bot.rng();
+      if (smart) {
+        const heat = heatOf(p) / maxHeat;
+        // 還沒看過彈珠時：自己發射道那半邊比較常被自己的珠撞到
+        const lean = (o === 1 ? p.x - VS_MIRROR / 2 : VS_MIRROR / 2 - p.x) / 250;
+        sc = heat * 6 + lean * 2 + (isModPeg(p) ? cfg.upgrade * (0.5 + Math.max(0, heat)) : 0) + sc * 0.6;
+      }
+      if (sc > bestS) { bestS = sc; best = p; }
+    });
+    return { pegId: best.id, part };
+  }
+  // 每個固定步呼叫一次（在模擬之前），所以師傅的操作時間點和結果都可重現
+  function vsBotThink(bot) {
+    const vs = run.vs;
+    const o = bot.side;
+    const cfg = VS_BOT_LEVELS[bot.level];
+    if (vs.phase === 'play') vsBotWatch(bot);
+    if (bot.phase !== vs.phase) { bot.phase = vs.phase; bot.wait = vsBotRange(bot, cfg.think); }
+    const c = vs.charge[o];
+    if (vs.phase === 'play' && c.on) {
+      // 力道到了（或已經過頭開始回落）就放開
+      if (c.pull >= bot.aim || c.dir < 0) { vsAction(o, 'chargeEnd', {}); bot.wait = vsBotRange(bot, cfg.gap); }
+      return;
+    }
+    if (bot.wait > 0) { bot.wait -= 1; return; }
+    const think = () => { bot.wait = vsBotRange(bot, cfg.think); };
+    if (vs.phase === 'marble') {
+      if (vs.marLock[o] || (o === 1 && !vs.marLock[0])) return; // 同機規則：紅方先選
+      vsAction(o, 'marble', { id: vsBotMarble(bot, cfg) });
+      think();
+    } else if (vs.phase === 'draft') {
+      const d = vs.draft;
+      if (!d || d.order[d.idx] !== o) return;
+      vsAction(o, 'pick', { idx: vsBotPick(bot, cfg, d) });
+      think();
+    } else if (vs.phase === 'place') {
+      if (vs.placer !== o) return;
+      // 見習師傅常常零件還沒放完就喊好了（skip）：這就是難度差在哪
+      const mv = bot.rng() < cfg.skip ? null : vsBotPlace(bot, cfg);
+      if (!mv || !vsAction(o, 'place', mv)) vsAction(o, 'ready', {});
+      think();
+    } else if (vs.phase === 'play' && vs.drops[o] > 0) {
+      bot.aim = 0.25 + bot.rng() * 0.73;
+      vsAction(o, 'chargeStart', {});
+    }
+  }
+
   function vsInput(o, type, data = {}) {
     if (!run || !run.vs) return false;
+    if (run.vs.bot && o === run.vs.bot.side) return false; // 師傅那一方不能由玩家代操作
     if (net) {
       if (o !== net.side) return false;
       if (net.role === 'host' && net.peer && type === 'chargeEnd') {
@@ -7206,13 +7354,14 @@
     }
     return vsAction(o, type, data);
   }
-  function vsMySide(fallback) { return net ? net.side : fallback; }
+  function vsMySide(fallback) { return net ? net.side : (run && run.vs && run.vs.bot ? 1 - run.vs.bot.side : fallback); }
 
   // 對戰模擬一律用固定步長推進：畫面更新再快再慢，同一份操作紀錄都跑出同一個結果
   const VS_FIXED_DT = 1 / 120;
   let vsAcc = 0;
   function vsSimStep() {
     const vs = run.vs;
+    if (vs.bot && !run.gameOver) vsBotThink(vs.bot);
     if (vs.pending.length) {
       const due = vs.pending.filter(p => p.at <= vs.step);
       if (due.length) {
@@ -7366,6 +7515,11 @@
         act: 'rematch'
       };
       if (net && net.role === 'host') { vs.lids = [net.lid || null, net.peerLid || null]; setTimeout(ladderOnOver, 0); }
+      if (vs.bot) {
+        // 跟師傅對打只記勝場，不算排位、不給金錠
+        if (!save.vsBotWins || typeof save.vsBotWins !== 'object') save.vsBotWins = {};
+        if (champ === 1 - vs.bot.side) { save.vsBotWins[vs.bot.level] = (save.vsBotWins[vs.bot.level] || 0) + 1; persist(); }
+      }
     } else {
       const firstNext = roundWinner >= 0 ? 1 - roundWinner : vs.placeOrder[1];
       vs.nextFirst = firstNext;
@@ -7419,6 +7573,7 @@
   function vsMarbleChooser() {
     const vs = run.vs;
     if (net) return vs.marLock[net.side] ? -1 : net.side;
+    if (vs.bot) { const me = 1 - vs.bot.side; return vs.marLock[me] ? -1 : me; }
     return !vs.marLock[0] ? 0 : (!vs.marLock[1] ? 1 : -1);
   }
   function renderVsMarble() {
@@ -7434,6 +7589,9 @@
     } else if (net) {
       vsMarbleDesc.textContent = L(`你是${vsSideName(who)}：全部彈珠開放，對手看不到你選什麼。標「共鳴」的彈珠在這張台有地區加成。${vs.marLock[1 - who] ? '（對手已決定）' : ''}`,
         `あなたは${vsSideName(who)}：全玉解放、相手には見えません。「共鳴」は地域ボーナス付き。`, `You are ${vsSideName(who)}: all marbles open, hidden from your rival. "Synergy" marbles get this region's bonus.`);
+    } else if (vs.bot) {
+      vsMarbleDesc.textContent = L(`選一顆彈珠：${vsSideName(vs.bot.side)}看不到你選什麼。標「共鳴」的彈珠在這張台有地區加成。`,
+        `玉を選んでください（${vsSideName(vs.bot.side)}には見えません）。「共鳴」は地域ボーナス付き。`, `Pick a marble (${vsSideName(vs.bot.side)} can't see it). "Synergy" marbles get this region's bonus.`);
     } else {
       vsMarbleDesc.textContent = L(`輪到${vsSideName(who)}選彈珠（${who === 0 ? '藍方請先別看' : '紅方請先別看'}）。標「共鳴」的彈珠在這張台有地區加成。`,
         `${vsSideName(who)}の玉選び（相手は見ないで）。「共鳴」は地域ボーナス付き。`, `${vsSideName(who)} picks (no peeking!). "Synergy" marbles get this region's bonus.`);
@@ -7481,13 +7639,14 @@
     if (vs.phase !== 'draft' || !d) { vsDraftEl.classList.add('hidden'); return; }
     vsDraftEl.classList.remove('hidden');
     const picker = d.order[d.idx];
-    const canPick = !net || net.side === picker;
+    const canPick = net ? net.side === picker : !(vs.bot && vs.bot.side === picker);
+    const solo = net || vs.bot;
     let run1 = 0;
     for (let i = d.idx; i < d.order.length && d.order[i] === picker; i++) run1 += 1;
     vsDraftTitle.textContent = L(`第 ${vs.round + 1} 回合選秀`, `第${vs.round + 1}回戦ドラフト`, `Round ${vs.round + 1} Draft`);
     vsDraftTitle.style.color = VS_SIDES[picker].col;
     vsDraftDesc.textContent = canPick
-      ? L(`${net ? '輪到你' : vsSideName(picker)}：再挑 ${run1} 個（剩下的 1 個作廢）`, `${net ? 'あなたの番' : vsSideName(picker)}：あと${run1}個指名`, `${net ? 'Your pick' : vsSideName(picker)}: pick ${run1} more`)
+      ? L(`${solo ? '輪到你' : vsSideName(picker)}：再挑 ${run1} 個（剩下的 1 個作廢）`, `${solo ? 'あなたの番' : vsSideName(picker)}：あと${run1}個指名`, `${solo ? 'Your pick' : vsSideName(picker)}: pick ${run1} more`)
       : L(`等待${vsSideName(picker)}挑選…`, `${vsSideName(picker)}の指名待ち…`, `Waiting for ${vsSideName(picker)}…`);
     vsDraftPool.innerHTML = '';
     d.pool.forEach((slot, i) => {
@@ -7515,6 +7674,8 @@
     [0, 1].forEach(o => {
       const panel = vsBar.querySelector(`[data-side="${o}"]`);
       if (!panel) return;
+      const nameEl = panel.querySelector('.vs-side-top strong');
+      if (nameEl) nameEl.textContent = vsSideName(o);
       panel.querySelector('.vs-cash').textContent = `$${vs.roundCash[o]}`;
       panel.querySelector('.vs-total').textContent = L(`累計 $${vs.cash[o]}`, `累計 $${vs.cash[o]}`, `Total $${vs.cash[o]}`);
       panel.querySelector('.vs-wins').textContent = '●'.repeat(vs.wins[o]) + '○'.repeat(Math.max(0, 2 - vs.wins[o]));
@@ -7522,7 +7683,7 @@
       panel.classList.toggle('placing', vs.phase === 'place' && vs.placer === o);
       const btn = vsPlungerBtns[o];
       if (btn) {
-        btn.disabled = vs.phase !== 'play' || vs.drops[o] <= 0 || (net && net.side !== o);
+        btn.disabled = vs.phase !== 'play' || vs.drops[o] <= 0 || (net && net.side !== o) || (vs.bot && vs.bot.side === o);
         const fill = btn.querySelector('.vs-plunger-fill');
         if (fill) fill.style.width = vs.charge[o].on ? `${Math.round(vs.charge[o].pull * 100)}%` : '0%';
       }
@@ -7537,7 +7698,7 @@
     } else if (vs.phase === 'draft') {
       vsPhaseText.textContent = L('選秀中：輪流從共用池挑零件', 'ドラフト中：交互にパーツを指名', 'Draft: take turns picking parts');
       vsReadyBtn.classList.add('hidden');
-    } else if (vs.phase === 'place' && net && vs.placer !== net.side) {
+    } else if (vs.phase === 'place' && (net ? vs.placer !== net.side : (vs.bot && vs.placer === vs.bot.side))) {
       vsPhaseText.textContent = L(`等待${vsSideName(vs.placer)}佈陣…`, `${vsSideName(vs.placer)}の配置待ち…`, `Waiting for ${vsSideName(vs.placer)}…`);
       vsReadyBtn.classList.add('hidden');
     } else if (vs.phase === 'place') {
@@ -7549,7 +7710,9 @@
       vsPhaseText.textContent = vs.phase === 'play'
         ? (net
           ? L(`你是${vsSideName(net.side)}：按住拉桿或空白鍵蓄力，放開發射！`, `あなたは${vsSideName(net.side)}：長押しで発射！`, `You are ${vsSideName(net.side)}: hold to charge, release to fire!`)
-          : L('按住各自拉桿蓄力，放開發射！（鍵盤：紅 F／藍 J）', '各自のレバーを長押しで発射！（赤F／青J）', 'Hold your plunger, release to fire! (Red F / Blue J)'))
+          : vs.bot
+            ? L(`按住你的紅色拉桿（或空白鍵）蓄力，放開發射！和${vsSideName(vs.bot.side)}比營收。`, `赤レバー（スペース）長押しで発射！${vsSideName(vs.bot.side)}と売上勝負。`, `Hold your red plunger (or Space), release to fire! Out-earn the ${vsSideName(vs.bot.side)}.`)
+            : L('按住各自拉桿蓄力，放開發射！（鍵盤：紅 F／藍 J）', '各自のレバーを長押しで発射！（赤F／青J）', 'Hold your plunger, release to fire! (Red F / Blue J)'))
         : L('結算中…', '精算中…', 'Scoring…');
       vsReadyBtn.classList.add('hidden');
     }
@@ -10329,7 +10492,7 @@
     if (!nameModal.classList.contains('hidden')) return;
     if (run && run.vs && !gameView.classList.contains('hidden')) {
       let o = VS_KEYS.indexOf(e.code);
-      if (net && (o >= 0 || e.code === 'Space')) o = net.side;
+      if ((net || run.vs.bot) && (o >= 0 || e.code === 'Space')) o = vsMySide(o);
       if (o >= 0) { e.preventDefault(); if (!e.repeat) vsInput(o, 'chargeStart'); }
       if (e.code === 'Space') e.preventDefault();
       return;
@@ -10344,7 +10507,7 @@
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     if (run && run.vs) {
       let o = VS_KEYS.indexOf(e.code);
-      if (net && (o >= 0 || e.code === 'Space')) o = net.side;
+      if ((net || run.vs.bot) && (o >= 0 || e.code === 'Space')) o = vsMySide(o);
       if (o >= 0 && run.vs.charge[o].on) { e.preventDefault(); vsInput(o, 'chargeEnd'); }
       return;
     }
@@ -10872,7 +11035,7 @@
   });
   restartStageBtn.addEventListener('click', () => {
     if (!run) return;
-    if (run.mode === 'versus') startVersus(run.stage.id);
+    if (run.mode === 'versus') startVersus(run.stage.id, null, run.vs && run.vs.bot ? run.vs.bot.level : null);
     else startStage(run.stage.id, run.mode);
   });
   modalRetryBtn.addEventListener('click', () => {
@@ -10940,6 +11103,9 @@
       startVersus,
       vsAction,
       vsAdvance,
+      vsMakeBot,
+      vsBotThink,
+      VS_BOT_LEVELS,
       // 無畫面時特效沒人看，每步清掉，免得記憶體越堆越多
       vsSimStep() { vsSimStep(); if (run) { run.particles.length = 0; run.popups.length = 0; run.rings.length = 0; } },
       VS_FIXED_DT

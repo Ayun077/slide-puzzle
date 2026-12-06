@@ -1,0 +1,58 @@
+// 店內師傅測試：node sim/vs-bot.test.mjs
+// 1. 師傅（藍方）對熟手師傅（紅方，測試端代打）能打完整場，且操作紀錄重跑結果相同
+// 2. 對同一個熟手師傅，名人的勝率要比見習高 10 個百分點以上（勝負運氣成分重，差距本來就不大）
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import { loadShowaHeadless, replayVersus } from './headless.mjs';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const GAME = readFileSync(join(here, '..', 'game.js'), 'utf8');
+const HTML = readFileSync(join(here, '..', 'index.html'), 'utf8');
+const fresh = () => loadShowaHeadless(GAME, HTML, { save: { tutorialDone: true, playerName: 'test' } });
+
+// 藍方由遊戲內建師傅操作；紅方由測試端另開一個師傅代打，回合結束由紅方按「下一回合」
+function botMatch(stageId, seed, blueLevel, redLevel) {
+  const api = fresh();
+  api.startVersus(stageId, seed, blueLevel);
+  const red = api.vsMakeBot(0, redLevel, seed + '-red');
+  while (api.run.vs.step < 120 * 60 * 15) {
+    const vs = api.run.vs;
+    if (vs.phase === 'over') break;
+    if (vs.phase === 'round') api.vsAction(0, 'next', {});
+    else api.vsBotThink(red);
+    api.vsSimStep();
+  }
+  const vs = api.run.vs;
+  const winner = vs.phase === 'over' ? (vs.wins[0] > vs.wins[1] ? 0 : vs.wins[1] > vs.wins[0] ? 1 : -1) : null;
+  return { api, phase: vs.phase, step: vs.step, wins: vs.wins.slice(), cash: vs.cash.slice(), winner, log: vs.log.slice() };
+}
+
+let fail = 0;
+// 1. 完整場＋重跑
+for (const [stage, lv] of [[4, 'novice'], [13, 'skilled'], [22, 'master']]) {
+  const m = botMatch(stage, `full-${stage}`, lv, 'skilled');
+  const again = replayVersus(fresh(), { stageId: stage, seed: `full-${stage}`, log: m.log, endStep: m.step });
+  const blueActs = m.log.filter(a => a.o === 1).length;
+  const ok = m.phase === 'over' && blueActs > 10 && JSON.stringify([again.wins, again.cash]) === JSON.stringify([m.wins, m.cash]);
+  if (!ok) fail++;
+  console.log(`${ok ? 'OK ' : 'NG '} 盤面 ${stage} ${lv}：${m.phase} 勝場 ${m.wins} 營收 ${m.cash.map(Math.round)}｜師傅操作 ${blueActs} 筆｜重跑 ${again.wins} ${again.cash.map(Math.round)}`);
+}
+
+// 2. 難度差距：同一批種子，藍方換成見習／名人，紅方都是熟手
+const N = Number(process.env.BOT_N || 40);
+const stages = [1, 4, 7, 10, 13, 16, 19, 22, 25, 28];
+const rate = {};
+for (const lv of ['novice', 'master']) {
+  let w = 0, cash = 0;
+  for (let k = 0; k < N; k++) {
+    const m = botMatch(stages[k % stages.length], `lv-${k}`, lv, 'skilled');
+    if (m.winner === 1) w += 1; else if (m.winner === -1) w += 0.5;
+    cash += m.cash[1] - m.cash[0];
+  }
+  rate[lv] = w / N;
+  console.log(`藍方 ${lv} 對紅方 skilled：勝率 ${(100 * w / N).toFixed(0)}%，平均營收差 ${Math.round(cash / N)}`);
+}
+if (!(rate.master >= rate.novice + 0.1)) { fail++; console.log('NG 名人師傅沒有明顯比見習強'); }
+else console.log('OK 名人師傅明顯比見習強');
+process.exit(fail ? 1 : 0);
