@@ -3460,3 +3460,198 @@ html[data-lang="en"] .home-case-ofuda .home-case-chapter { letter-spacing: 0.04e
   .home-case-stage { min-height: 0; padding-bottom: 40px; }
   .shimenawa-svg { height: 44px; }
 }
+
+/* =========================================================
+   2026-12-06：盤面和風化
+   和紙盤底＋毛筆外框、墨染格、墨圈安全格、
+   注連繩紅線（扭紋＋圓角＋影子）、紙垂搖晃、木牌工具列
+   ========================================================= */
+/* --- 和紙 --- */
+.board-washi-sheet {
+  fill: #ece2c9;
+  stroke: rgba(110, 82, 52, 0.35);
+  stroke-width: 1.2;
+}
+.board-washi-fiber { opacity: 1; }
+.washi-fiber-stroke { fill: none; stroke: #8a7350; stroke-width: 0.8; stroke-linecap: round; }
+.washi-fiber-dot { fill: #8a7350; opacity: 0.35; }
+.board-brush-frame {
+  fill: none;
+  stroke: #2a2219;
+  stroke-width: 3.2;
+  stroke-linejoin: round;
+  opacity: 0.85;
+}
+.board-wrap .board-svg { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55)); }
+
+/* 格子本身透明（保留點擊），顏色交給墨染層 */
+.cell-rect,
+.cell-rect.state-0,
+.cell-rect.state-1,
+.cell-rect.state-2,
+.app-shell.purified .cell-rect.state-1 {
+  fill: rgba(0, 0, 0, 0) !important;
+  stroke: none !important;
+}
+.board-ink-grid line {
+  stroke: rgba(65, 48, 32, 0.26);
+  stroke-width: 1;
+}
+
+/* --- 墨染 --- */
+.ink-wash.seal { fill: rgba(42, 34, 30, 0.5); }
+.ink-wash.safe { fill: rgba(58, 92, 132, 0.16); }
+.app-shell.purified .ink-wash.seal { fill: rgba(196, 150, 50, 0.42); }
+.safe-ensou {
+  fill: none;
+  stroke: #34557a;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+
+/* 提示與錯誤閃爍：紙上改用深色才看得到 */
+@keyframes hintPulse {
+  0% { stroke: #b07a12; stroke-width: 3; }
+  50% { stroke: #2a2219; stroke-width: 4.5; }
+  100% { stroke: #b07a12; stroke-width: 1.5; }
+}
+.cell-rect.cell-hint-pulse,
+.cell-rect.cell-error-flash { stroke: #b07a12 !important; }
+.cell-rect.cell-error-flash { stroke: var(--vermilion) !important; }
+.ink-ripple { stroke: #2a2219; }
+.ink-ripple.safe { stroke: #34557a; }
+.yokai-frame-unsealed { stroke: rgba(42, 34, 25, 0.55); }
+.fuda { filter: drop-shadow(0 2px 2px rgba(60, 40, 20, 0.45)); }
+
+/* --- 注連繩 --- */
+.kekkai-rope-shadow {
+  stroke: rgba(40, 20, 10, 0.4);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: translate(1.2px, 2.2px);
+  pointer-events: none;
+}
+.kekkai-aura {
+  stroke-width: 14;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  filter: blur(4px);
+}
+.loop-resonant .kekkai-aura {
+  opacity: 0.5;
+  stroke-width: 15;
+  animation: ropeGlow 1.8s ease-in-out infinite;
+}
+@keyframes ropeGlow {
+  0%, 100% { opacity: 0.22; }
+  50% { opacity: 0.45; }
+}
+.kekkai-line {
+  stroke-width: 6.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.loop-resonant .kekkai-line { stroke-width: 6.8; }
+.kekkai-rope-twist {
+  fill: none;
+  stroke-width: 6.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.rope-twist-dark { fill: rgba(30, 6, 8, 0.34); }
+.rope-twist-light { fill: rgba(255, 240, 220, 0.32); }
+.kekkai-rope-sheen {
+  stroke: rgba(255, 245, 230, 0.35);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: translate(-0.8px, -1.4px);
+  pointer-events: none;
+}
+.kekkai-grow-flash {
+  stroke: rgba(255, 248, 230, 0.9);
+  stroke-width: 3;
+  stroke-linecap: round;
+  pointer-events: none;
+  animation: lineGrow 0.26s ease-out forwards, growFade 0.6s ease-out 0.2s forwards;
+}
+@keyframes growFade { to { opacity: 0; } }
+/* 舊的能量流光、節點都不要了 */
+.kekkai-pulse,
+.kekkai-node,
+.kekkai-rope-dark,
+.kekkai-rope-light { display: none; }
+
+/* 白線在白紙上看不見：加深邊 */
+[data-thread="shiro"] .kekkai-rope-shadow { stroke: rgba(40, 20, 10, 0.65); stroke-width: 9; }
+
+/* --- 紙垂：繩子閉合後輕輕晃 --- */
+.kekkai-shide {
+  filter: drop-shadow(0 2px 2px rgba(40, 25, 10, 0.45));
+  transform-box: fill-box;
+}
+.kekkai-shide > * {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: shideSway 2.6s ease-in-out infinite;
+}
+@keyframes shideSway {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kekkai-shide > *,
+  .loop-resonant .kekkai-aura { animation: none; }
+}
+
+/* --- 底部：點擊順序圖例改墨色小印 --- */
+.tap-legend .brush-mark.mark-seal { background: rgba(60, 50, 44, 0.95); border-radius: 2px; transform: none; box-shadow: 0 0 0 1px rgba(237, 232, 220, 0.4); }
+.tap-legend .brush-mark.mark-safe { background: transparent; border: 2px solid #7fa6cf; border-radius: 50%; transform: none; }
+
+/* --- 天眼通：木牌 --- */
+.action-group .act-btn.hint-btn {
+  border-radius: 6px;
+  border: 1px solid #3b2616;
+  color: #2a1a0e;
+  font-family: var(--font-serif);
+  font-weight: 800;
+  background:
+    repeating-linear-gradient(92deg, rgba(90, 55, 25, 0.0) 0 7px, rgba(90, 55, 25, 0.13) 7px 8px, rgba(90, 55, 25, 0) 8px 15px),
+    linear-gradient(180deg, #d9b47a, #b88a4f);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 210, 0.55),
+    inset 0 -2px 0 rgba(70, 40, 15, 0.35),
+    0 3px 0 #5a3a1c,
+    0 6px 10px rgba(0, 0, 0, 0.4);
+  position: relative;
+}
+.action-group .act-btn.hint-btn::before,
+.action-group .act-btn.hint-btn::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #8b7a5c, #2e2418);
+}
+.action-group .act-btn.hint-btn::before { left: 8px; }
+.action-group .act-btn.hint-btn::after { right: 8px; }
+.action-group .act-btn.hint-btn small,
+.action-group .act-btn.hint-btn .hint-free { color: #7a1c1c; }
+.action-group .act-btn.hint-btn:disabled { filter: grayscale(0.6) brightness(0.8); }
+.action-group .act-btn.hint-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.55), 0 1px 0 #5a3a1c; }
+
+/* 復原、重置：黑漆圓鈕＋金邊 */
+.action-group .act-btn.util-btn {
+  background: radial-gradient(circle at 35% 30%, #2b2b33, #121217);
+  border: 1.5px solid rgba(233, 196, 106, 0.55);
+  color: #e9d7a8;
+  box-shadow: 0 3px 0 #000, 0 5px 8px rgba(0, 0, 0, 0.4);
+}
