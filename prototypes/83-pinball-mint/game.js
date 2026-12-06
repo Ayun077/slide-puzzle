@@ -73,11 +73,6 @@
   const gameHelpBtn = document.getElementById('gameHelpBtn');
   const speedBtn = document.getElementById('speedBtn');
   const restartStageBtn = document.getElementById('restartStageBtn');
-  const turboAdModal = document.getElementById('turboAdModal');
-  const turboAdTitle = document.getElementById('turboAdTitle');
-  const turboAdDesc = document.getElementById('turboAdDesc');
-  const turboAdConfirmBtn = document.getElementById('turboAdConfirmBtn');
-  const turboAdCancelBtn = document.getElementById('turboAdCancelBtn');
   const eventModal = document.getElementById('eventModal');
   const eventSeal = document.getElementById('eventSeal');
   const eventTitle = document.getElementById('eventTitle');
@@ -277,6 +272,11 @@
           if (p._sig && p._sig !== computeSaveSig(merged)) {
             saveTamperFlag = true;
             merged.gems = 60;
+          }
+          if (!p.turboFreeMigrated) {
+            // 3x 極速改為免費開放，買過「極速齒輪」的玩家退回 500 金錠
+            if ((merged.upgrades.turboGear || 0) >= 1) merged.gems += 500;
+            merged.turboFreeMigrated = true;
           }
           if (!p.flowBgmMigrated) {
             merged.settings.bgm = true;
@@ -1736,8 +1736,7 @@
     { id: 'magnetField',   name: '磁場增幅',   nameJa: '磁界増幅',     nameEn: 'Magnet Boost',   max: 2, baseCost: 170, desc: '吸金磁石牽引半徑與吸力提升（每級 +26px），更易聚珠生金', descJa: '招財磁石の吸引範囲 +26px ＆吸引力アップ', descEn: '+26px Gold Magnet pull radius & strength per Lv' },
     { id: 'tulipOpening',  name: '花見先開',   nameJa: '花見先開き',   nameEn: 'Pre-Open Tulip', max: 2, baseCost: 190, desc: '每波開局預先張開 1 層（Lv2 為 2 層）中央大當花瓣', descJa: '各波開始時に大当り花弁が1枚（Lv2で2枚）開放', descEn: 'Start each wave with 1 (Lv2: 2) tulip petals open' },
     { id: 'discountDraft', name: '熟客折扣',   nameJa: '常連割引',     nameEn: 'Reroll Discount',max: 2, baseCost: 150, desc: '過波補給「重抽費用」每級永久減半並降低後續漲幅', descJa: '補給引き直し費用をLvごとに半額化', descEn: 'Halves wave-draft reroll cost per level' },
-    { id: 'feeRebate',     name: '常連入場券', nameJa: '常連入場券',   nameEn: 'VIP Entry Pass', max: 3, baseCost: 200, desc: '各國關卡入場費永久減免（每級 -10%，最高 -30%）', descJa: '各台への入場料を永久割引（Lvごとに-10%）', descEn: 'Reduces stage entry fees by 10% per level' },
-    { id: 'turboGear',     name: '極速齒輪',   nameJa: '極速歯車 3x',  nameEn: '3x Turbo Gear',  max: 1, baseCost: 500, desc: '永久解鎖盤面「3x 極速」物理倍速切換', descJa: '盤面の「3x 極速」モードを永久解放', descEn: 'Permanently unlocks 3x Turbo physics speed' }
+    { id: 'feeRebate',     name: '常連入場券', nameJa: '常連入場券',   nameEn: 'VIP Entry Pass', max: 3, baseCost: 200, desc: '各國關卡入場費永久減免（每級 -10%，最高 -30%）', descJa: '各台への入場料を永久割引（Lvごとに-10%）', descEn: 'Reduces stage entry fees by 10% per level' }
   ];
 
   function upgradeCost(u, lv) {
@@ -4358,14 +4357,6 @@
     if (modalRetryBtn) modalRetryBtn.textContent = L('再打本關', 'もう一度打つ', 'Play Again');
     if (modalReviveAdBtn) modalReviveAdBtn.textContent = L('看廣告復活 (+2 彈珠)', '広告で復活 (+2玉)', 'Watch Ad: Revive (+2 Balls)');
     if (modalDoubleAdBtn) modalDoubleAdBtn.textContent = L('看廣告金錠 ×2', '広告で金塊 ×2', 'Watch Ad: 2x Ingots');
-    if (turboAdTitle) turboAdTitle.textContent = L('解鎖本局 3x 極速？', '今局の 3x 極速を解放？', 'Unlock 3x Turbo Speed?');
-    if (turboAdDesc) turboAdDesc.textContent = L(
-      '觀看一段獎勵廣告即可於本局啟用 3x 極速（亦可於工坊「齒輪改造」花費 500 金錠永久解鎖）。',
-      'リワード広告を視聴すると今局 3x 極速が解放されます（工房の「歯車改造」500金塊で永久解放も可能）。',
-      'Watch a short rewarded ad to unlock 3x speed for this run (or unlock permanently in Upgrades for 500 Ingots).'
-    );
-    if (turboAdConfirmBtn) turboAdConfirmBtn.textContent = L('看廣告解鎖 3x', '広告を見て 3x 解放', 'Watch Ad for 3x');
-    if (turboAdCancelBtn) turboAdCancelBtn.textContent = L('暫不觀看 (切回 1x)', '見送る (1xへ戻る)', 'No Thanks (1x)');
 
     settingsTitle.textContent = L('機台設定帳', '機台設定帳', 'Cabinet Settings');
     lblLang.textContent = L('顯示語言', '表示言語', 'Language');
@@ -5585,12 +5576,11 @@
     }
 
     const prefSpd = (save.settings && save.settings.preferredSpeed) || 1;
-    const initSpeed = prefSpd === 3 ? ((save.upgrades.turboGear || 0) >= 1 ? 3 : 2) : (prefSpd === 2 ? 2 : 1);
+    const initSpeed = prefSpd === 3 ? 3 : (prefSpd === 2 ? 2 : 1);
 
     run = {
       mode,
       ventureStake: mode === 'venture' ? ventureStake : 0,
-      turboAdUnlocked: false,
       stage, marble, theme,
       mutator: pickedMutator,
       synergyActive: isMarbleSynergy(stage.ch || 0, marble.id),
@@ -6101,7 +6091,7 @@
           <div class="side-body">
             • ${L('點擊地圖大區選關，付入場費進台', '地図から地域を選んで入場', 'Pick a region on map to play')}<br>
             • ${L('Space 發射 ｜ A/D 拍台微晃', 'Space発射 ｜ A/D 台揺らし', 'Space: Launch | A/D: Nudge')}<br>
-            • ${L('齒輪改造可永久強化機台與解鎖 3x 極速', '歯車改造で永続強化＆3x極速解放', 'Upgrades unlock permanent perks & 3x Turbo')}
+            • ${L('右上倍速鍵可切 1x／2x／3x', '右上の倍速キーで 1x／2x／3x 切替', 'Speed key (top right): 1x / 2x / 3x')}
           </div>
         </div>
       `;
@@ -9936,27 +9926,10 @@
 
   speedBtn.addEventListener('click', () => {
     if (!run) return;
-    const can3x = (save.upgrades.turboGear || 0) >= 1 || !!run.turboAdUnlocked;
-    if (run.speed === 1) {
-      run.speed = 2;
-    } else if (run.speed === 2) {
-      if (can3x) {
-        run.speed = 3;
-      } else if (cgAdsAvailable && !run.turboAdDismissed && turboAdModal) {
-        turboAdModal.classList.remove('hidden');
-        return;
-      } else {
-        run.speed = 1;
-        addPopup(CHUTE_X / 2, 140, L('齒輪改造解鎖 3x 極速 (500錠)', '歯車改造で3x解放 (500)', 'Unlock 3x in Upgrades (500)'), '#c9973b');
-      }
-    } else {
-      run.speed = 1;
-    }
+    run.speed = run.speed >= 3 ? 1 : run.speed + 1;
     if (!save.settings) save.settings = {};
-    if (run.speed === 1 || run.speed === 2 || (run.speed === 3 && (save.upgrades.turboGear || 0) >= 1)) {
-      save.settings.preferredSpeed = run.speed;
-      persist();
-    }
+    save.settings.preferredSpeed = run.speed;
+    persist();
     updatePlayHUD();
   });
 
@@ -9972,30 +9945,6 @@
     });
   }
 
-  if (turboAdConfirmBtn) {
-    turboAdConfirmBtn.addEventListener('click', () => {
-      if (turboAdModal) turboAdModal.classList.add('hidden');
-      if (!run) return;
-      cgRequestAd('rewarded', () => {
-        if (!run) return;
-        run.turboAdUnlocked = true;
-        run.speed = 3;
-        updatePlayHUD();
-      }, () => {
-        if (run) { run.speed = 1; updatePlayHUD(); }
-      });
-    });
-  }
-  if (turboAdCancelBtn) {
-    turboAdCancelBtn.addEventListener('click', () => {
-      if (turboAdModal) turboAdModal.classList.add('hidden');
-      if (run) {
-        run.turboAdDismissed = true;
-        run.speed = 1;
-        updatePlayHUD();
-      }
-    });
-  }
 
   gameHelpBtn.addEventListener('click', () => {
     if (!run) return;
@@ -10520,7 +10469,6 @@
       if (guideModal && !guideModal.classList.contains('hidden')) { guideModal.classList.add('hidden'); return; }
       if (settingsModal && !settingsModal.classList.contains('hidden')) { settingsModal.classList.add('hidden'); return; }
       if (musicModal && !musicModal.classList.contains('hidden')) { stopRecordPreview(true); musicModal.classList.add('hidden'); return; }
-      if (turboAdModal && !turboAdModal.classList.contains('hidden')) { turboAdModal.classList.add('hidden'); return; }
       if (unlockModal && !unlockModal.classList.contains('hidden')) { closeUnlockModal(); return; }
       if (eventModal && !eventModal.classList.contains('hidden')) { if (eventDeclineBtn) eventDeclineBtn.click(); return; }
       if (tourOverlay && !tourOverlay.classList.contains('hidden')) { closeSpotlightTour(true); return; }
