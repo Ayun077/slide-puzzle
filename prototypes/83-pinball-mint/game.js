@@ -1764,6 +1764,14 @@
     return Math.max(5, Math.round(base * (1 - 0.1 * rebateLv)));
   }
 
+  // 失敗退費：依已過波數退回入場費 20%→80%（最後一波前倒下退最多），永遠低於入場費，不會變成刷錢手段
+  function failRefund(fee, wavesCleared, totalWaves) {
+    if (!fee) return 0;
+    const span = Math.max(1, totalWaves - 1);
+    const pct = Math.min(0.8, 0.2 + 0.6 * Math.min(wavesCleared, span) / span);
+    return Math.max(Math.min(40, Math.round(fee * 0.30)), Math.round(fee * pct));
+  }
+
   function endlessEntryFee() {
     const rebateLv = (save && save.upgrades && save.upgrades.feeRebate) || 0;
     return Math.max(15, Math.round(30 * (1 - 0.1 * rebateLv)));
@@ -6509,6 +6517,8 @@
     run.gameOver = true;
     cgGameplayStop();
     let reward = 0;
+    const shortfall = won ? 0 : Math.max(0, Math.round(currentWaveBill() - run.cash));
+    let refundInfo = null;
     if (run.mode === 'endless') {
       reward = run.wave * 20;
       if (run.wave > save.endlessBestWave) save.endlessBestWave = run.wave;
@@ -6545,7 +6555,12 @@
             : run.stage.reward;
         }
       } else {
-        reward = run.stage.id === 0 ? Math.max(20, run.wave * 20) : Math.min(40, Math.round(fee * 0.30));
+        if (run.stage.id === 0) {
+          reward = Math.max(20, run.wave * 20);
+        } else {
+          reward = failRefund(fee, run.wave, run.stage.bills.length);
+          refundInfo = { fee, cleared: run.wave, total: run.stage.bills.length };
+        }
       }
       const prevBest = save.bestScores[run.stage.id] || 0;
       if (run.cash > prevBest) save.bestScores[run.stage.id] = Math.round(run.cash);
@@ -6605,8 +6620,19 @@
 
     const pName = save.playerName || L('昭和打珠師', '昭和打ち師', 'Player');
     endSeal.textContent = run.mode === 'endless' ? L(`第${run.wave}波`, `第${run.wave}波`, `Wave ${run.wave}`) : (won ? L('完納','完納','CLEAR') : L('破產','破産','BUST'));
-    endTitle.textContent = run.mode === 'endless' ? L('無盡千本組結算', '無尽千本組 精算', 'Endless Result') : (won ? L('本局帳單全數清償', '請求全額完納！', 'All Bills Cleared!') : L('營收未達帳單門檻', '売上未達・破産', 'Short of Bill Target'));
-    endDesc.textContent = L(
+    endTitle.textContent = run.mode === 'endless' ? L('無盡千本組結算', '無尽千本組 精算', 'Endless Result') : (won ? L('本局帳單全數清償', '請求全額完納！', 'All Bills Cleared!') : L(`今晚的帳單贏了你 $${shortfall}`, `今夜の請求書に $${shortfall} 届かず`, `The bill won by $${shortfall}`));
+    if (!won && run.mode !== 'endless') {
+      const refundLine = refundInfo ? L(
+        `入場費 ${refundInfo.fee} 錠，過了 ${refundInfo.cleared}/${refundInfo.total} 波，老闆退你 ${reward} 錠。撐得越久退越多。`,
+        `入場料 ${refundInfo.fee}、${refundInfo.cleared}/${refundInfo.total} 波突破で ${reward} 返金。粘るほど戻りが増える。`,
+        `Entry ${refundInfo.fee}, cleared ${refundInfo.cleared}/${refundInfo.total} waves: ${reward} refunded. Last longer, get more back.`
+      ) : '';
+      endDesc.textContent = L(
+        `只差 $${shortfall} 就清帳了，累計營收 $${Math.round(run.cash)}。`,
+        `あと $${shortfall} で完納、累計売上 $${Math.round(run.cash)}。`,
+        `Just $${shortfall} short. Total cash $${Math.round(run.cash)}.`
+      ) + (refundLine ? ' ' + refundLine : '');
+    } else endDesc.textContent = L(
       `打珠師【${pName}】累計營收 $${Math.round(run.cash)}｜持有緣起物 ${run.relics.length} 個。可回番付工坊鑄造新彈珠或領取懸賞。`,
       `打ち師【${pName}】累計売上 $${Math.round(run.cash)}｜所持縁起物 ${run.relics.length} 個。番付工房で新玉購入や懸賞受取ができます。`,
       `Player [${pName}] Total Cash $${Math.round(run.cash)} | Relics: ${run.relics.length}. Return to Hub to upgrade!`
@@ -6621,7 +6647,7 @@
     }
     if (modalDoubleAdBtn) {
       modalDoubleAdBtn.disabled = false;
-      modalDoubleAdBtn.classList.toggle('hidden', !(cgAdsAvailable && reward > 0 && !run.doubledReward && run.mode !== 'venture'));
+      modalDoubleAdBtn.classList.toggle('hidden', !(cgAdsAvailable && reward > 0 && !run.doubledReward && run.mode !== 'venture' && !refundInfo));
     }
     endModal.classList.remove('hidden');
   }
@@ -10395,6 +10421,8 @@
       modalReviveAdBtn.textContent = L('廣告載入中...', '広告読込中...', 'Loading Ad...');
       cgRequestAd('rewarded', () => {
         if (!run) return;
+        // 失敗時已入帳的退費／安慰金收回，避免復活後通關再領一次
+        if (run.lastReward) { save.gems = Math.max(0, save.gems - run.lastReward); run.lastReward = 0; persist(); }
         run.gameOver = false;
         run.revivedOnce = true;
         run.dropsLeft = 2;
