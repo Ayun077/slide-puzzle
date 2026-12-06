@@ -474,6 +474,122 @@
     { ch: 9, zh: '造幣金齒輪', ja: '造幣歯車', en: 'Mint Gears',     shortZh: '造幣齒輪', shortJa: '歯車', shortEn: 'Gears',  col: '#b8861e', descZh: '盤面中層雙旋轉金齒輪：觸碰彈射得 +$45，並令該珠價值永久 ×1.25', descJa: '中段の双金歯車：接触で +$45＆珠値 ×1.25 強化', descEn: 'Twin spinning gold gears award +$45 & x1.25 ball value' }
   ];
 
+  // 劇情《老店復興》：每區一段旅途說明（新區解鎖彈窗）＋首領開場一句（boss = 說話者）
+  const CHAPTER_STORY = [
+    {
+      speaker: '博多屋台老闆', speakerJa: '博多屋台の親方', speakerEn: 'Hakata Stall Owner',
+      note: '祖父留下的淺草老店，收到帝都造幣社的併購帳單。你帶著他的開元方孔錢南下，先在博多屋台重新練手。',
+      noteJa: '祖父が遺した浅草の店に、帝都造幣社から買収の請求書が届いた。形見の開元通宝玉を手に南へ下り、博多の屋台で腕を磨き直す。',
+      noteEn: 'Grandpa\'s Asakusa parlor got a buyout bill from the Imperial Mint Co. With his Brass Coin, you head south to retrain at Hakata\'s stalls.',
+      boss: '薩摩港稅吏', bossJa: '薩摩の港役人', bossEn: 'Satsuma Port Collector',
+      bossQuote: '「進港要繳稅，打珠也一樣。」',
+      bossQuoteJa: '「港に入れば税を払う。玉も同じだ。」',
+      bossQuoteEn: '"Ships pay to dock. So do marbles."'
+    },
+    {
+      speaker: '道後湯屋女將', speakerJa: '道後湯屋の女将', speakerEn: 'Dogo Onsen Okami',
+      note: '四國溫泉街的老遊技場也收到拆遷通知。女將把鳴門渦潮台交給你，想看看手打釘陣還撐不撐得住。',
+      noteJa: '四国の温泉街の遊技場にも立ち退き通知が届いた。女将は鳴門渦潮台を託し、手打ちの釘がまだ通用するか見届けたいという。',
+      noteEn: 'Shikoku\'s bathhouse parlors got eviction notices too. The okami hands you the Naruto board to see if hand-set pins still hold up.',
+      boss: '鳴門渦潮船頭', bossJa: '鳴門の船頭', bossEn: 'Naruto Boatman',
+      bossQuote: '「海上的風，不會等你瞄準。」',
+      bossQuoteJa: '「海の風は、狙いが定まるのを待ってくれない。」',
+      bossQuoteEn: '"The sea wind won\'t wait for you to aim."'
+    },
+    {
+      speaker: '瀨戶造船老釘師', speakerJa: '瀬戸の船大工釘師', speakerEn: 'Seto Boatwright',
+      note: '老船匠趁退潮修好了朱紅鳥居台，順手把西國海路的通行手形交給你。',
+      noteJa: '船大工の老釘師が干潮の合間に朱の鳥居台を直し、西国の海路の手形を渡してくれた。',
+      noteEn: 'Between tides, the old boatwright fixed the crimson Torii board and handed you a pass for the western sea route.',
+      boss: '水軍頭目', bossJa: '水軍の頭領', bossEn: 'Pirate Captain',
+      bossQuote: '「邊路我封了，看你走哪。」',
+      bossQuoteJa: '「端は塞いだ。さて、どこを通る。」',
+      bossQuoteEn: '"I\'ve sealed the edges. Let\'s see which way you go."'
+    },
+    {
+      speaker: '祇園茶屋老闆娘', speakerJa: '祇園茶屋の女将', speakerEn: 'Gion Teahouse Mistress',
+      note: '京阪的老店多半已經賣給帝都。祇園茶屋還沒賣，老闆娘說，就賭你這一趟。',
+      noteJa: '京阪の老舗はほとんど帝都に売られた。祇園の茶屋だけはまだ残っている。女将は、あなたに賭けてみると言った。',
+      noteEn: 'Most Kansai parlors have sold out to the capital. Gion\'s teahouse hasn\'t; the mistress says she\'ll bet on you.',
+      boss: '花街大老闆', bossJa: '花街の大旦那', bossEn: 'Gion Patron',
+      bossQuote: '「簾子後面的大當，不是誰都看得見。」',
+      bossQuoteJa: '「御簾の奥の大当りは、誰にでも見えるものじゃない。」',
+      bossQuoteEn: '"Not everyone can see the jackpot behind the curtain."'
+    },
+    {
+      speaker: '箱根湯本老掌櫃', speakerJa: '箱根湯本の番頭', speakerEn: 'Hakone Innkeeper',
+      note: '要回東京，得先過帝都設在箱根的關所。湯本的老客人說，他們會等你的消息。',
+      noteJa: '東京へ戻るには、帝都が箱根に置いた関所を越えねばならない。湯本の常連たちは知らせを待っているという。',
+      noteEn: 'To get back to Tokyo you must pass the capital\'s checkpoint at Hakone. The Yumoto regulars say they\'ll wait for news.',
+      boss: '關所番頭', bossJa: '関所の番頭', bossEn: 'Checkpoint Warden',
+      bossQuote: '「過關要查帳。連擊不夠，就留下一成。」',
+      bossQuoteJa: '「関を越えるなら帳改めだ。連鎖が足りねば一割置いていけ。」',
+      bossQuoteEn: '"Passing means an audit. Short on combos? Leave a tenth behind."'
+    },
+    {
+      speaker: '小樽木匠頭領', speakerJa: '小樽の木工棟梁', speakerEn: 'Otaru Master Carpenter',
+      note: '小樽的木匠還留著祖父年輕時畫的抗寒釘陣圖。木框修好了，可以準備回京。',
+      noteJa: '小樽の棟梁は、祖父が若い頃に描いた耐寒の釘図をまだ持っていた。木枠も直った。帝都へ戻る支度をしよう。',
+      noteEn: 'The Otaru carpenter still kept Grandpa\'s old cold-weather pin chart. The frame is fixed; time to head back to Tokyo.',
+      boss: '大雪山山守', bossJa: '大雪山の山守', bossEn: 'Daisetsu Ranger',
+      bossQuote: '「雪一大，珠子也會迷路。」',
+      bossQuoteJa: '「雪が深いと、玉も道に迷う。」',
+      bossQuoteEn: '"In deep snow, even a marble loses its way."'
+    },
+    {
+      speaker: '下町修錶匠', speakerJa: '下町の時計師', speakerEn: 'Shitamachi Watchmaker',
+      note: '回到東京下町。修錶匠把各地寄來的信物掛在牆上，說這一帶的老店都在等你。',
+      noteJa: '東京・下町に戻った。時計師は各地から届いた証を壁に掛け、このあたりの老舗はみんな待っていると言った。',
+      noteEn: 'Back in Shitamachi. The watchmaker hung the keepsakes sent from across Japan; the old shops here are all waiting on you.',
+      boss: '帝都沙漏吏', bossJa: '帝都の砂時計役人', bossEn: 'Hourglass Auditor',
+      bossQuote: '「沙漏翻過來，利息就開始算。」',
+      bossQuoteJa: '「砂時計を返せば、利息が回り始める。」',
+      bossQuoteEn: '"Turn the hourglass and the interest starts running."'
+    },
+    {
+      speaker: '淺草町內會長', speakerJa: '浅草の町会長', speakerEn: 'Asakusa Elder',
+      note: '到了祖父的淺草老店。雷門的大燈籠重新點上，仲見世的街坊都來看這一局。',
+      noteJa: '祖父の浅草の店に着いた。雷門の大提灯に火が戻り、仲見世の人たちがこの一局を見に来ている。',
+      noteEn: 'You reach Grandpa\'s Asakusa parlor. The great Kaminarimon lantern is lit again, and the Nakamise neighbors gather to watch.',
+      boss: '土藏番', bossJa: '土蔵番', bossEn: 'Storehouse Keeper',
+      bossQuote: '「老店的地契在這座土藏裡。進得來，再說。」',
+      bossQuoteJa: '「店の権利書はこの土蔵の中だ。入れたら話を聞こう。」',
+      bossQuoteEn: '"The parlor\'s deed is in this storehouse. Get inside first."'
+    },
+    {
+      speaker: '銀座俱樂部媽媽桑', speakerJa: '銀座クラブのママ', speakerEn: 'Ginza Club Mama',
+      note: '離帝都造幣社只剩銀座這一關。媽媽桑說，過得了她這裡，才有資格見總裁。',
+      noteJa: '帝都造幣社まで残るは銀座のみ。ママは、ここを越えられたら総裁に会う資格があると言う。',
+      noteEn: 'Only Ginza stands between you and the Imperial Mint Co. The club mama says pass her table and you\'ve earned the President.',
+      boss: '黑市掮客', bossJa: '闇市の仲買人', bossEn: 'Black-Market Broker',
+      bossQuote: '「銀座的風向，只有我說了算。」',
+      bossQuoteJa: '「銀座の風向きは、わたしが決める。」',
+      bossQuoteEn: '"In Ginza, I decide which way the wind blows."'
+    },
+    {
+      speaker: '帝都造幣總裁', speakerJa: '帝都造幣総裁', speakerEn: 'Mint President',
+      note: '帝都總裁台的金齒輪還在轉。全國的老店，把最後一張帳單交到你手上。',
+      noteJa: '帝都総裁台の金の歯車は回り続けている。全国の老舗が、最後の請求書をあなたに託した。',
+      noteEn: 'The President\'s golden gears keep turning. Every old parlor in Japan has handed you their last bill.',
+      boss: '帝都造幣總裁', bossJa: '帝都造幣総裁', bossEn: 'Mint President',
+      bossQuote: '「手打的木框，早該進博物館了。」',
+      bossQuoteJa: '「手打ちの木枠など、博物館に入るべきものだ。」',
+      bossQuoteEn: '"Hand-set wooden boards belong in a museum."'
+    }
+  ];
+
+  const ARTIFACT_LORE = {
+    art_sakurajima:  { zh: '博多屋台老闆贈送的火山玄武岩印章，象徵南國職人的第一份肯定。', ja: '博多の親方が贈った溶岩印。南国の職人から認められた最初の証。', en: 'A basalt seal gifted by the Hakata stall owner, marking your first artisan endorsement.' },
+    art_itsukushima: { zh: '瀨戶船大工用廢棄朱漆船木雕成的小鈴，據說搖響就能喚來順風。', ja: '瀬戸の船大工が朱塗りの船材から削り出した鈴。振れば順風が吹くという。', en: 'Carved from crimson ship timber by Seto boatwrights; ringing it brings fair winds.' },
+    art_naruto:      { zh: '道後湯屋女將珍藏的螺旋海貝，紋路恰似鳴門渦潮般生生不息。', ja: '道後の女将が秘蔵していた渦潮模様の貝。絶え間ない巡り合わせの象徴。', en: 'A spiral shell kept by Dogo\'s okami, echoing the endless turn of Naruto\'s tides.' },
+    art_gion:        { zh: '祇園茶屋世代傳承的金箔舞扇，扇骨裡藏著手打釘陣的黃金角度。', ja: '祇園の茶屋に伝わる金箔扇。扇骨の開きに釘師秘伝の角度が刻まれている。', en: 'A gold-leaf fan from Gion whose ribs preserve secret pin-setting angles.' },
+    art_hakone:      { zh: '箱根老掌櫃親手拼出的寄木暗格小箱，裡頭鎖著關所免稅通行牌。', ja: '箱根の番頭が組んだ寄木細工の小箱。中には関所通行の手形が収められている。', en: 'A Hakone parquet puzzle box holding a tax-exempt pass from the mountain innkeeper.' },
+    art_ezochi:      { zh: '小樽木匠在零下寒夜打磨出的透明冰晶，映出祖父年輕時的遊技場藍圖。', ja: '小樽の棟梁が凍てつく夜に磨いた氷晶。祖父の若き日の設計図が透けて見える。', en: 'Polished by Otaru carpenters on a freezing night, reflecting Grandpa\'s early blueprint.' },
+    art_shitamachi:  { zh: '下町修錶匠花十年修好的銅殼懷中錶，每一聲滴答都和彈珠撞釘同拍。', ja: '下町の時計師が十年かけて直した懐中時計。秒針が釘を打つ音と同じ拍を刻む。', en: 'A brass pocket watch restored over ten years; its tick matches the rhythm of brass pins.' },
+    art_asakusa:     { zh: '祖父在淺草店門口掛了三十年的迷你雷門燈，照亮每晚最後一局翻盤路。', ja: '浅草の軒先で三十年灯り続けた小提灯。閉店間際の逆転劇を照らし続けてきた。', en: 'Grandpa\'s thirty-year Kaminarimon lantern, lighting every late-night comeback.' },
+    art_ginza:       { zh: '帝都造幣社唯一沒能收回的純金紀念幣，後來成了各地老店互相認得的信物。', ja: '帝都造幣社が回収し損ねた唯一の純金貨。今では各地の老舗が互いを見分ける印になった。', en: 'The one gold coin the Imperial Mint Co. never recalled, now a token the old parlors know each other by.' }
+  };
+
   const STAGE_EN = [
     'I. Hakata Yatai', 'II. Sakurajima', 'III. Satsuma Cannon',
     'IV. Dogo Onsen', 'V. Kotohira Shrine', 'VI. Naruto Whirlpool',
@@ -5184,7 +5300,11 @@
         card.className = `showa-card artifact-set-card ${setComplete ? 'equipped' : ''}`;
         const piecesHtml = setObj.pieces.map(p => {
           const owned = (save.artifacts || []).includes(p.id);
-          return `<div class="artifact-piece-item ${owned ? 'owned' : ''}"><span class="artifact-piece-left"><canvas class="keepsake-codex-cv" data-ks="${p.id}" data-owned="${owned ? 1 : 0}" width="32" height="32"></canvas><span>${owned ? '★ ' : ''}${T(p, 'name')}</span></span><small>${L(`第${p.stageId + 1}關 · $${p.minScore}`, `第${p.stageId + 1}盤・$${p.minScore}`, `St.${p.stageId + 1} · $${p.minScore}`)}</small></div>`;
+          const lore = ARTIFACT_LORE[p.id];
+          const loreLine = owned && lore
+            ? T(lore, 'zh')
+            : L('破關達標即可獲贈職人信物與故事', '目標達成で職人の証と物語を解放', 'Reach score goal to unlock artisan lore');
+          return `<div class="artifact-piece-item ${owned ? 'owned' : ''}"><div class="artifact-piece-top"><span class="artifact-piece-left"><canvas class="keepsake-codex-cv" data-ks="${p.id}" data-owned="${owned ? 1 : 0}" width="32" height="32"></canvas><span>${owned ? '★ ' : ''}${T(p, 'name')}</span></span><small>${L(`第${p.stageId + 1}關 · $${p.minScore}`, `第${p.stageId + 1}盤・$${p.minScore}`, `St.${p.stageId + 1} · $${p.minScore}`)}</small></div><div class="artifact-piece-lore">${loreLine}</div></div>`;
         }).join('');
         card.innerHTML = `
           <div class="showa-card-inner">
@@ -5575,22 +5695,32 @@
     if (stage.id === 0 && (forceCoach || !save.tutorialDone)) {
       hideBoardRuleBanner();
     } else if (!run.coachStep && !(stage.id === 0 && (save.clearedStages || []).length === 0)) {
-      showBoardRuleBanner(4500);
-      showRegionArrivalStamp(stage.ch || 0);
+      const bossIntro = mode === 'campaign' && stage.id % 3 === 2;
+      if (bossIntro) hideBoardRuleBanner(); else showBoardRuleBanner(4500);
+      showRegionArrivalStamp(stage.ch || 0, bossIntro ? stage : null);
     } else {
       hideBoardRuleBanner();
     }
   }
 
   let arrivalStampTimer = null;
-  function showRegionArrivalStamp(ch) {
+  function showRegionArrivalStamp(ch, stage) {
     if (!regionArrivalStamp) return;
     if (arrivalStampTimer) { clearTimeout(arrivalStampTimer); arrivalStampTimer = null; }
     const ci = CHAPTER_I18N[ch] || CHAPTER_I18N[0];
     const gm = REGION_GIMMICKS[ch] || REGION_GIMMICKS[0];
-    if (arrivalRegionBadge) arrivalRegionBadge.textContent = L('地區進軍', '地域進軍', 'NEW REGION');
-    if (arrivalRegionTitle && ci) arrivalRegionTitle.textContent = L(ci.zh, ci.ja, ci.en);
-    if (arrivalRegionSub && gm) arrivalRegionSub.textContent = L(`風土機關：${gm.zh}`, `風土からくり：${gm.ja}`, `Rule: ${gm.en}`);
+    const story = CHAPTER_STORY[ch] || CHAPTER_STORY[0];
+    const isBossStage = !!stage;
+    regionArrivalStamp.classList.toggle('boss-quote', isBossStage);
+    if (isBossStage && story) {
+      if (arrivalRegionBadge) arrivalRegionBadge.textContent = L('首領關', '大将戦', 'BOSS');
+      if (arrivalRegionTitle) arrivalRegionTitle.textContent = stageTitle(stage);
+      if (arrivalRegionSub) arrivalRegionSub.textContent = `${T(story, 'boss')}：${T(story, 'bossQuote')}`;
+    } else {
+      if (arrivalRegionBadge) arrivalRegionBadge.textContent = L('地區進軍', '地域進軍', 'NEW REGION');
+      if (arrivalRegionTitle && ci) arrivalRegionTitle.textContent = L(ci.zh, ci.ja, ci.en);
+      if (arrivalRegionSub && gm) arrivalRegionSub.textContent = L(`風土機關：${gm.zh}`, `風土からくり：${gm.ja}`, `Rule: ${gm.en}`);
+    }
     regionArrivalStamp.classList.remove('hidden');
     // Restart CSS keyframe animation
     regionArrivalStamp.style.animation = 'none';
@@ -5598,7 +5728,7 @@
     regionArrivalStamp.style.animation = '';
     arrivalStampTimer = setTimeout(() => {
       regionArrivalStamp.classList.add('hidden');
-    }, 1850);
+    }, isBossStage ? 4200 : 1850);
   }
 
   function assignLuckyPegs() {
@@ -5639,7 +5769,11 @@
     if (unlockVistaFxCv) startRegionVistaFx(unlockVistaFxCv, chapterIdx, `./vista_ch${chapterIdx}.webp`);
     if (unlockMetaBox) {
       const sr = REGION_SYNERGY_REASON[chapterIdx];
-      unlockMetaBox.innerHTML = L(
+      const uStory = CHAPTER_STORY[chapterIdx] || CHAPTER_STORY[0];
+      const storyHtml = uStory
+        ? `<div class="unlock-story-quote"><strong>${T(uStory, 'speaker')}：</strong>${T(uStory, 'note')}</div>`
+        : '';
+      unlockMetaBox.innerHTML = storyHtml + L(
         `<div><strong>風土機關：</strong>${gm.zh} — ${gm.descZh}</div><div><strong>推薦相性彈珠：</strong>${recos}${sr ? `（${sr.shortZh}）` : ''}</div>`,
         `<div><strong>風土からくり：</strong>${gm.ja} — ${gm.descJa}</div><div><strong>相性◎おすすめ玉：</strong>${recos}${sr ? `（${sr.shortJa}）` : ''}</div>`,
         `<div><strong>Board Rule:</strong> ${gm.en} — ${gm.descEn}</div><div><strong>Synergy Marbles:</strong> ${recos}${sr ? ` (${sr.shortEn})` : ''}</div>`
@@ -6420,6 +6554,7 @@
     let reward = 0;
     const shortfall = won ? 0 : Math.max(0, Math.round(currentWaveBill() - run.cash));
     let refundInfo = null;
+    let firstClear = false;
     if (run.mode === 'endless') {
       reward = run.wave * 20;
       if (run.wave > save.endlessBestWave) save.endlessBestWave = run.wave;
@@ -6465,6 +6600,7 @@
       }
       const prevBest = save.bestScores[run.stage.id] || 0;
       if (run.cash > prevBest) save.bestScores[run.stage.id] = Math.round(run.cash);
+      firstClear = won && !alreadyCleared;
       if (won && !alreadyCleared) save.clearedStages.push(run.stage.id);
     }
 
@@ -6520,8 +6656,17 @@
     }
 
     const pName = save.playerName || L('昭和打珠師', '昭和打ち師', 'Player');
-    endSeal.textContent = run.mode === 'endless' ? L(`第${run.wave}波`, `第${run.wave}波`, `Wave ${run.wave}`) : (won ? L('完納','完納','CLEAR') : L('破產','破産','BUST'));
-    endTitle.textContent = run.mode === 'endless' ? L('無盡千本組結算', '無尽千本組 精算', 'Endless Result') : (won ? L('本局帳單全數清償', '請求全額完納！', 'All Bills Cleared!') : L(`今晚的帳單贏了你 $${shortfall}`, `今夜の請求書に $${shortfall} 届かず`, `The bill won by $${shortfall}`));
+    const isCampaignFinale = firstClear && run.mode === 'campaign' && run.stage.id === 29;
+    endSeal.textContent = run.mode === 'endless'
+      ? L(`第${run.wave}波`, `第${run.wave}波`, `Wave ${run.wave}`)
+      : isCampaignFinale
+        ? L('老店復興', '老舗復興', 'REVIVED')
+        : (won ? L('完納','完納','CLEAR') : L('破產','破産','BUST'));
+    endTitle.textContent = run.mode === 'endless'
+      ? L('無盡千本組結算', '無尽千本組 精算', 'Endless Result')
+      : isCampaignFinale
+        ? L('淺草老店，重新開張', '浅草の店、再び開く', 'The Asakusa Parlor Reopens')
+        : (won ? L('本局帳單全數清償', '請求全額完納！', 'All Bills Cleared!') : L(`今晚的帳單贏了你 $${shortfall}`, `今夜の請求書に $${shortfall} 届かず`, `The bill won by $${shortfall}`));
     if (!won && run.mode !== 'endless') {
       const refundLine = refundInfo ? L(
         `入場費 ${refundInfo.fee} 錠，過了 ${refundInfo.cleared}/${refundInfo.total} 波，老闆退你 ${reward} 錠。撐得越久退越多。`,
@@ -6533,11 +6678,17 @@
         `あと $${shortfall} で完納、累計売上 $${Math.round(run.cash)}。`,
         `Just $${shortfall} short. Total cash $${Math.round(run.cash)}.`
       ) + (refundLine ? ' ' + refundLine : '');
-    } else endDesc.textContent = L(
-      `打珠師【${pName}】累計營收 $${Math.round(run.cash)}｜持有緣起物 ${run.relics.length} 個。可回番付工坊鑄造新彈珠或領取懸賞。`,
-      `打ち師【${pName}】累計売上 $${Math.round(run.cash)}｜所持縁起物 ${run.relics.length} 個。番付工房で新玉購入や懸賞受取ができます。`,
-      `Player [${pName}] Total Cash $${Math.round(run.cash)} | Relics: ${run.relics.length}. Return to Hub to upgrade!`
-    );
+    } else {
+      endDesc.textContent = isCampaignFinale ? L(
+        '帝都總裁台的齒輪停了。祖父的淺草老店保住了，各地的老店也照常開門。今晚，店裡又響起銅釘的聲音。',
+        '帝都総裁台の歯車が止まった。祖父の浅草の店は守られ、各地の老舗もいつも通り暖簾を掲げる。今夜、店にまた真鍮釘の音が響く。',
+        "The President's gears have stopped. Grandpa's Asakusa parlor is safe, and the old shops across Japan open as usual. Tonight, brass pins ring in the parlor again."
+      ) : L(
+        `打珠師【${pName}】累計營收 $${Math.round(run.cash)}｜持有緣起物 ${run.relics.length} 個。可回番付工坊鑄造新彈珠或領取懸賞。`,
+        `打ち師【${pName}】累計売上 $${Math.round(run.cash)}｜所持縁起物 ${run.relics.length} 個。番付工房で新玉購入や懸賞受取ができます。`,
+        `Player [${pName}] Total Cash $${Math.round(run.cash)} | Relics: ${run.relics.length}. Return to Hub to upgrade!`
+      );
+    }
     endGemReward.textContent = `+${reward} ${L('金錠','金塊','Ingots')}`;
     run.lastReward = reward;
     run.doubledReward = false;

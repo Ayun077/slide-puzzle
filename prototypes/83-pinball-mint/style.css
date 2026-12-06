@@ -2396,3 +2396,33 @@ html[data-lang="ja"] .hud-badge-bar {
 
 /* 主頁大圖的「推薦出陣」章移到右上，不再蓋住機關說明 */
 .parlor-sticker-seal { bottom: auto; top: 34px; }
+
+/* 劇情《老店復興》：新區解鎖引言、首領開場、名物小傳 */
+.unlock-story-quote {
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  border-left: 3px solid var(--brass);
+  background: rgba(246, 236, 214, 0.65);
+  color: #2e180c;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.region-arrival-stamp.boss-quote { animation-duration: 4.2s; }
+.region-arrival-stamp.boss-quote small { font-size: 12px; line-height: 1.5; }
+.artifact-piece-item {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+}
+.artifact-piece-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.artifact-piece-lore {
+  font-size: 11px;
+  line-height: 1.45;
+  color: #5a3824;
+  padding-left: 38px;
+}
