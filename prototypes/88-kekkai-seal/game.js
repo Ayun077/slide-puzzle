@@ -466,7 +466,11 @@
     resize();
     window.addEventListener('resize', resize);
 
-    function loop() {
+    let lastT = 0;
+    function loop(now) {
+      // 依實際經過時間移動（以 60fps 為 1），切後台回來時最多補 3 幀，粒子不會瞬間飛走；高更新率螢幕也不會變快
+      const dt = lastT ? Math.min((now - lastT) / 16.667, 3) : 1;
+      lastT = now;
       const w = ambientCanvas.width;
       const h = ambientCanvas.height;
       const ctx = ambientCanvas.getContext('2d');
@@ -476,8 +480,8 @@
       const cyanCol = getThemeVar('--cyan-bright', '#7ec4cf');
 
       for (const d of dustParticles) {
-        d.x += d.vx;
-        d.y += d.vy;
+        d.x += d.vx * dt;
+        d.y += d.vy * dt;
         if (d.y < -0.05) { d.y = 1.05; d.x = Math.random(); }
         if (d.x < 0) d.x = 1;
         if (d.x > 1) d.x = 0;
@@ -490,9 +494,9 @@
 
       for (let i = burstParticles.length - 1; i >= 0; i--) {
         const p = burstParticles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.alpha -= 0.012;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.alpha -= 0.012 * dt;
         if (p.alpha <= 0) {
           burstParticles.splice(i, 1);
           continue;
@@ -2718,6 +2722,16 @@
 
   // Rules Modal
   openRulesBtn.addEventListener('click', () => rulesOverlay.classList.add('open'));
+  // Esc 關掉可直接關的彈窗（法則、百鬼錄、紅線事務所、御朱印帳、夜巡出發）；劇情、勝負結算等要做選擇的不處理
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const ESC_CLOSE = [['rulesOverlay', 'closeRulesBtn'], ['levelsOverlay', 'closeLevelsBtn'], ['shrineOverlay', 'closeShrineBtn'], ['stampOverlay', 'closeStampBtn'], ['nightOverlay', 'closeNightBtn']];
+    for (const [oid, bid] of ESC_CLOSE) {
+      const o = document.getElementById(oid);
+      const b = document.getElementById(bid);
+      if (o && b && o.classList.contains('open')) { e.preventDefault(); b.click(); return; }
+    }
+  });
   closeRulesBtn.addEventListener('click', () => rulesOverlay.classList.remove('open'));
   confirmRulesBtn.addEventListener('click', () => rulesOverlay.classList.remove('open'));
   rulesOverlay.addEventListener('click', (e) => {

@@ -4176,3 +4176,17 @@ html[data-lang="en"] .washi-tab { font-size: 12.5px; }
 .unlock-box{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 10px;border:1px dashed var(--gold);font-size:12px;line-height:1.6;color:var(--text-main)}
 .unlock-box .no{width:40px;height:40px;flex:none;display:grid;place-items:center;text-align:center;line-height:1.1;font:800 11px var(--font-serif);border:1.5px solid var(--gold);color:var(--gold)}
 .keep-box.hidden,.unlock-box.hidden,.night-strip.hidden{display:none}
+
+/* ---------- 2026-12-07 健檢：手機觸控熱區、彈窗背景鎖捲動 ---------- */
+/* 小按鈕外觀不變，用 ::after 把可點範圍往上下補到約 44px（不往左右延伸，免得搶鄰居） */
+.icon-btn, .text-pill-btn, .altar-back-btn, .level-pill-btn, .home-locked-line, .vn-skip { position: relative; }
+.icon-btn::after, .text-pill-btn::after, .altar-back-btn::after, .level-pill-btn::after, .home-locked-line::after, .vn-skip::after {
+  content: ""; position: absolute; left: 0; right: 0; top: -8px; bottom: -8px;
+}
+.home-locked-line::after { top: -12px; bottom: -12px; }
+.altar-back-btn::after { top: -10px; bottom: -10px; }
+/* 復原／重置圓鈕、天眼通直接加到 44px（天眼通的 ::before/::after 是木牌釘子，不能拿來當熱區） */
+.action-group .act-btn.util-btn { min-width: 44px; min-height: 44px; }
+.action-group .act-btn.hint-btn { min-height: 44px; }
+/* 彈窗開著時背景不捲動 */
+body:has(.overlay.open) { overflow: hidden; }
