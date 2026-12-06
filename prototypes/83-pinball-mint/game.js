@@ -2001,6 +2001,69 @@
     return list;
   }
 
+  // 對戰兩個人搶孔，單人設計的 10～12 個孔不夠：把部分小銅釘換成空釘孔，左右鏡像成對加入。
+  // 只看位置、不用亂數，同一張台每次都一樣（重跑一致）。
+  const VS_EXTRA_PAIRS = 4;
+  // 各區風土機關佔的位置（座標同 stepPhysics 裡的機關判定），新孔要避開
+  const VS_GIMMICK_ZONES = {
+    0: [[128, 565, 52], [428, 565, 52]],          // 火山噴口
+    1: [[278, 392, 84]],                          // 鳴門渦潮
+    2: [[168, 302, 40], [223, 302, 40], [278, 302, 40], [333, 302, 40], [388, 302, 40]], // 移動鳥居的軌道
+    3: [[126, 305, 52], [430, 305, 52]],          // 舞扇
+    5: [[192, 335, 50], [364, 335, 50]],          // 冰稜鏡
+    6: [[278, 300, 64]],                          // 祭太鼓
+    9: [[198, 345, 54], [358, 345, 54]]           // 造幣齒輪
+  };
+  function vsSocketBlocked(x, y, ch) {
+    if (Math.hypot(x - 278, y - 565) < 50) return true; // 中央大當花瓣
+    if (ch === 4 && (x < 112 || x > CHUTE_X - 90) && y > 240 && y < 570) return true; // 兩側溫泉湯煙
+    return (VS_GIMMICK_ZONES[ch] || []).some(([gx, gy, r]) => Math.hypot(x - gx, y - gy) < r);
+  }
+  function vsExpandSockets(list, stage) {
+    const ch = (stage && stage.ch) || 0;
+    // 移動擋板掃過的範圍也不能放孔
+    const onMover = (x, y) => ((stage && stage.movers) || []).some(mv => Math.abs(mv.y - y) < 34 && x > mv.minX - mv.w / 2 - 20 && x < mv.maxX + mv.w / 2 + 20);
+    const isSock = p => p.type !== 'pin';
+    const rowPri = { 315: 0, 465: 1, 215: 2, 585: 3, 155: 4 };
+    const pins = list.filter(p => p.type === 'pin' && p.x < 278 - 20 && rowPri[p.y] !== undefined);
+    const pairs = [];
+    pins.forEach(a => {
+      const b = list.find(q => q.type === 'pin' && q.y === a.y && Math.abs(q.x - (556 - a.x)) <= 3);
+      if (b) pairs.push([a, b]);
+    });
+    // 先挑中段的列、再挑靠中間的位置（太貼邊的孔珠子很少經過）
+    pairs.sort((u, v) => (rowPri[u[0].y] - rowPri[v[0].y]) || (v[0].x - u[0].x));
+    let added = 0;
+    for (const [a, b] of pairs) {
+      if (added >= VS_EXTRA_PAIRS) break;
+      if (a.x < 70) continue;
+      const far = pt => list.every(q => !isSock(q) || Math.hypot(q.x - pt.x, q.y - pt.y) >= 50);
+      if (!far(a) || !far(b) || Math.abs(a.x - b.x) < 50 || vsSocketBlocked(a.x, a.y, ch) || vsSocketBlocked(b.x, b.y, ch) || onMover(a.x, a.y) || onMover(b.x, b.y)) continue;
+      [a, b].forEach(pt => { pt.type = 'empty'; pt.r = 14; });
+      added += 1;
+    }
+    // 小銅釘不夠換（斜牆多、牆不對稱的台）：在空地開新孔，避開牆、移動台、兩側保險桿
+    if (added < VS_EXTRA_PAIRS && stage) {
+      const walls = stage.walls || [];
+      const bumpers = [[22, 340, 50, 405], [50, 405, 22, 470], [CHUTE_X, 340, CHUTE_X - 28, 405], [CHUTE_X - 28, 405, CHUTE_X, 470]];
+      const ok = (x, y) => x >= 80 && x <= CHUTE_X - 60 && !vsSocketBlocked(x, y, ch)
+        && list.every(q => Math.hypot(q.x - x, q.y - y) >= (q.type === 'pin' ? 24 : 50))
+        && walls.every(([x1, y1, x2, y2]) => pointToSegDist(x, y, x1, y1, x2, y2) >= 40)
+        && bumpers.every(([x1, y1, x2, y2]) => pointToSegDist(x, y, x1, y1, x2, y2) >= 44)
+        && !onMover(x, y);
+      const cands = [];
+      for (const y of [300, 345, 430, 545, 250]) for (let x = 235; x >= 95; x -= 35) cands.push([x, y]);
+      for (const [x, y] of cands) {
+        if (added >= VS_EXTRA_PAIRS) break;
+        const mx = 556 - x;
+        if (!ok(x, y) || !ok(mx, y)) continue;
+        list.push({ x, y, r: 14, type: 'empty' }, { x: mx, y, r: 14, type: 'empty' });
+        added += 1;
+      }
+    }
+    return list;
+  }
+
   // 30 Stages across 10 Japan Regions (2 Normal + 1 Boss per Region)
   const STAGES = [
     // Chapter 0: 九州 (Opening)
@@ -5682,7 +5745,7 @@
       tulipCd: 0,
       bulbTimer: 0,
       gimmick: { ch: stage.ch || 0, cd: 0, lanternHits: 0, drumFlash: 0, fanFlash: [0, 0], prismFlash: [0, 0], gearFlash: [0, 0], gateFlash: 0, vortexFlash: 0, ventFlash: [0, 0] },
-      pegs: stage.buildPegs().map((p, idx) => ({ ...p, id: idx, level: 1, charge: 0, hits: 0, flash: 0, spin: 0, spinVel: 0, lucky: false })),
+      pegs: (mode === 'versus' ? vsExpandSockets(stage.buildPegs(), stage) : stage.buildPegs()).map((p, idx) => ({ ...p, id: idx, level: 1, charge: 0, hits: 0, flash: 0, spin: 0, spinVel: 0, lucky: false })),
       movers: stage.movers.map(mv => ({ ...mv })),
       balls: [],
       particles: [],

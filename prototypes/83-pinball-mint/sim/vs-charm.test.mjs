@@ -29,6 +29,11 @@ function match(stageId, seed, charms, level = 'skilled') {
 }
 
 let fail = 0;
+function starterOk() {
+  const api = fresh();
+  api.startVersus(10, 'starter-inv', null, [null, 'starter']);
+  return api.run.vs.inv[1].magnet === 1 && api.run.vs.inv[0].magnet === 0;
+}
 for (const id of ['wide', 'starter', 'toll']) {
   const charms = [null, id];
   const m = match(10, `charm-${id}`, charms);
@@ -36,7 +41,8 @@ for (const id of ['wide', 'starter', 'toll']) {
   const without = replayVersus(fresh(), { stageId: 10, seed: `charm-${id}`, log: m.log, endStep: m.step });
   const ok = m.phase === 'over'
     && JSON.stringify([same.wins, same.cash]) === JSON.stringify([m.wins, m.cash])
-    && JSON.stringify(without.cash) !== JSON.stringify(m.cash);
+    // 起手磁石只多一個零件，有時那場剛好沒影響營收：改查開局手上的零件數
+    && (id === 'starter' ? starterOk() : JSON.stringify(without.cash) !== JSON.stringify(m.cash));
   if (!ok) fail++;
   console.log(`${ok ? 'OK ' : 'NG '} 御守 ${id}：營收 ${m.cash.map(Math.round)}｜同設定重跑 ${same.cash.map(Math.round)}｜拿掉御守重跑 ${without.cash.map(Math.round)}`);
 }
