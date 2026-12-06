@@ -99,6 +99,15 @@
   const closeShrineBtn = document.getElementById('closeShrineBtn');
   const shrineBalance = document.getElementById('shrineBalance');
   const shrineList = document.getElementById('shrineList');
+  const shopPreview = document.getElementById('shopPreview');
+  const shopPreviewStamp = document.getElementById('shopPreviewStamp');
+  const shopPreviewCap = document.getElementById('shopPreviewCap');
+  const shopTabs = document.getElementById('shopTabs');
+  const stampWeekRange = document.getElementById('stampWeekRange');
+  const stampMonth = document.getElementById('stampMonth');
+  const stampMonthTitle = document.getElementById('stampMonthTitle');
+  const stampMonthSub = document.getElementById('stampMonthSub');
+  const zukanProgress = document.getElementById('zukanProgress');
 
   const storyOverlay = document.getElementById('storyOverlay');
   const storySpeaker = document.getElementById('storySpeaker');
@@ -2463,14 +2472,69 @@
   // =========================================================
   // Shrine Restoration (古社修繕) Meta Modal
   // =========================================================
+  // 事務所分成三頁；試穿中的外觀（還沒買也能先看）
+  let shopTab = 'thread';
+  let shopTry = null; // { thread, stamp }
+
+  function updateShopPreview() {
+    const thread = (shopTry && shopTry.thread) || meta.look.thread || 'shu';
+    const stamp = STAMP_STYLES.find((d) => d.id === ((shopTry && shopTry.stamp) || meta.look.stamp)) || STAMP_STYLES[0];
+    const th = THREAD_STYLES.find((d) => d.id === thread) || THREAD_STYLES[0];
+    shopPreview.dataset.thread = thread;
+    shopPreviewStamp.className = `stamp-swatch style-${stamp.id} tier-2`;
+    shopPreviewStamp.textContent = stamp.char;
+    shopPreviewCap.textContent = `${th.name}・${stamp.name}`;
+  }
+
+  function shopBadge(text, cls, disabled, onClick) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `shop-badge ${cls}`;
+    b.textContent = text;
+    b.disabled = !!disabled;
+    if (onClick) b.addEventListener('click', (e) => { e.stopPropagation(); onClick(); });
+    return b;
+  }
+
+  function afterShopChange() {
+    saveMeta();
+    Audio.playHint();
+    renderShrineModal();
+    updateHomeUI();
+  }
+
   function renderShrineModal() {
-    shrineBalance.textContent = `持有勾玉：${meta.magatama}（目前位階：${getRankTitle()}）`;
+    shrineBalance.innerHTML = '';
+    const rank = document.createElement('span');
+    rank.className = 'shop-rank';
+    rank.textContent = getRankTitle();
+    const mg = document.createElement('span');
+    mg.className = 'shop-magatama';
+    mg.textContent = `勾玉 ${meta.magatama}`;
+    shrineBalance.append(rank, mg);
+    shopTabs.querySelectorAll('.washi-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === shopTab));
+    shopPreview.classList.toggle('hidden', shopTab === 'item');
+    updateShopPreview();
     shrineList.innerHTML = '';
-    shrineList.appendChild(shopHeading('紅線'));
-    THREAD_STYLES.forEach((def) => shrineList.appendChild(lookRow('thread', def)));
-    shrineList.appendChild(shopHeading('封印章'));
-    STAMP_STYLES.forEach((def) => shrineList.appendChild(lookRow('stamp', def)));
-    shrineList.appendChild(shopHeading('奉納與道具'));
+    if (shopTab === 'item') {
+      renderShopItems();
+      return;
+    }
+    const grid = document.createElement('div');
+    grid.className = 'shop-goods';
+    const defs = shopTab === 'thread' ? THREAD_STYLES : STAMP_STYLES;
+    defs.forEach((def) => grid.appendChild(lookCard(shopTab, def)));
+    shrineList.appendChild(grid);
+  }
+
+  shopTabs.addEventListener('click', (e) => {
+    const t = e.target.closest('.washi-tab');
+    if (!t) return;
+    shopTab = t.dataset.tab;
+    renderShrineModal();
+  });
+
+  function renderShopItems() {
     if (meta.refund > 0 && !meta.refundSeen) {
       const note = document.createElement('div');
       note.className = 'shrine-note';
@@ -2479,96 +2543,77 @@
       meta.refundSeen = true;
       saveMeta();
     }
+    const addRow = (mark, name, sub, desc, badge) => {
+      const row = document.createElement('div');
+      row.className = 'shop-item';
+      const ic = document.createElement('span');
+      ic.className = 'shop-item-ic';
+      ic.textContent = mark;
+      const info = document.createElement('div');
+      info.className = 'shop-item-info';
+      const nm = document.createElement('div');
+      nm.className = 'shop-item-name';
+      nm.textContent = name;
+      const sb = document.createElement('span');
+      sb.className = 'shop-item-sub';
+      sb.textContent = sub;
+      nm.appendChild(sb);
+      const ds = document.createElement('div');
+      ds.className = 'shop-item-desc';
+      ds.textContent = desc;
+      info.append(nm, ds);
+      row.append(ic, info, badge);
+      shrineList.appendChild(row);
+    };
+
+    // 道具：續命符（無盡委託用，可重複購買）
+    const have = meta.items.revive || 0;
+    const full = have >= REVIVE_MAX;
+    const affordRevive = !full && meta.magatama >= REVIVE_COST;
+    addRow('續命', '續命符', `持有 ${have}/${REVIVE_MAX}`,
+      '無盡委託專用：靈火耗盡時保留陣形、靈火回滿，繼續這一夜。每次挑戰限用一張。',
+      shopBadge(full ? '已帶滿' : `勾玉 ${REVIVE_COST}`, full ? 'own' : 'buy', !affordRevive, () => {
+        if (!affordRevive) return;
+        meta.magatama -= REVIVE_COST;
+        meta.items.revive = have + 1;
+        afterShopChange();
+      }));
+
+    // 激勵廣告：每天限 AD_DAILY_MAX 次
+    const today = getTodayKey();
+    const used = meta.adDaily.date === today ? meta.adDaily.n : 0;
+    const left = Math.max(0, AD_DAILY_MAX - used);
+    addRow('香油', '香油錢', `今日剩 ${left}/${AD_DAILY_MAX}`,
+      `看一段廣告，參拜的人會多投一點：每次 +${AD_MAGATAMA} 勾玉。`,
+      shopBadge(left <= 0 ? '明天再來' : '看廣告', 'own', left <= 0, () => {
+        watchAd('magatama').then((ok) => {
+          if (!ok) return;
+          const d = getTodayKey();
+          const n = meta.adDaily.date === d ? meta.adDaily.n : 0;
+          if (n >= AD_DAILY_MAX) return;
+          meta.adDaily = { date: d, n: n + 1 };
+          meta.magatama += AD_MAGATAMA;
+          afterShopChange();
+        });
+      }));
 
     SHRINE_DEFS.forEach((def) => {
       const curLv = meta.shrine[def.id] || 0;
       const isMax = curLv >= def.costs.length;
       const cost = isMax ? 0 : def.costs[curLv];
       const canAfford = !isMax && meta.magatama >= cost;
-
-      const row = document.createElement('div');
-      row.className = 'shrine-item';
-      row.innerHTML = `
-        <div class="shrine-info">
-          <div class="shrine-name">${def.name}<span class="shrine-lvl">Lv.${curLv}/${def.costs.length}</span></div>
-          <div class="shrine-desc">${def.desc}</div>
-        </div>
-        <button type="button" class="shrine-up-btn" ${!canAfford ? 'disabled' : ''}>
-          ${isMax ? '已圓滿' : `修繕 (${cost})`}
-        </button>
-      `;
-      row.querySelector('.shrine-up-btn').addEventListener('click', () => {
-        if (!canAfford) return;
-        meta.magatama -= cost;
-        meta.shrine[def.id] = curLv + 1;
-        saveMeta();
-        Audio.playHint();
-        renderShrineModal();
-        updateHomeUI();
-      });
-      shrineList.appendChild(row);
+      addRow('奉納', def.name, `Lv.${curLv}/${def.costs.length}`, def.desc,
+        shopBadge(isMax ? '已圓滿' : `勾玉 ${cost}`, isMax ? 'own' : 'buy', !canAfford, () => {
+          if (!canAfford) return;
+          meta.magatama -= cost;
+          meta.shrine[def.id] = curLv + 1;
+          afterShopChange();
+        }));
     });
-
-    // 道具：續命符（無盡委託用，可重複購買）
-    const have = meta.items.revive || 0;
-    const full = have >= REVIVE_MAX;
-    const affordRevive = !full && meta.magatama >= REVIVE_COST;
-    const item = document.createElement('div');
-    item.className = 'shrine-item';
-    item.innerHTML = `
-      <div class="shrine-info">
-        <div class="shrine-name">續命符<span class="shrine-lvl">持有 ${have}/${REVIVE_MAX}</span></div>
-        <div class="shrine-desc">無盡委託專用：靈火耗盡時保留陣形、靈火回滿，繼續這一夜。每次挑戰限用一張。</div>
-      </div>
-      <button type="button" class="shrine-up-btn" ${!affordRevive ? 'disabled' : ''}>
-        ${full ? '已帶滿' : `請符 (${REVIVE_COST})`}
-      </button>
-    `;
-    item.querySelector('.shrine-up-btn').addEventListener('click', () => {
-      if (!affordRevive) return;
-      meta.magatama -= REVIVE_COST;
-      meta.items.revive = have + 1;
-      saveMeta();
-      Audio.playHint();
-      renderShrineModal();
-      updateHomeUI();
-    });
-    shrineList.appendChild(item);
-
-    // 激勵廣告：每天限 AD_DAILY_MAX 次
-    const today = getTodayKey();
-    const used = meta.adDaily.date === today ? meta.adDaily.n : 0;
-    const left = Math.max(0, AD_DAILY_MAX - used);
-    const adRow = document.createElement('div');
-    adRow.className = 'shrine-item';
-    adRow.innerHTML = `
-      <div class="shrine-info">
-        <div class="shrine-name">香油錢<span class="shrine-lvl">今日剩 ${left}/${AD_DAILY_MAX}</span></div>
-        <div class="shrine-desc">看一段廣告，參拜的人會多投一點：每次 +${AD_MAGATAMA} 勾玉。</div>
-      </div>
-      <button type="button" class="shrine-up-btn" ${left <= 0 ? 'disabled' : ''}>
-        ${left <= 0 ? '明天再來' : '看廣告'}
-      </button>
-    `;
-    adRow.querySelector('.shrine-up-btn').addEventListener('click', () => {
-      if (left <= 0) return;
-      watchAd('magatama').then((ok) => {
-        if (!ok) return;
-        const d = getTodayKey();
-        const n = meta.adDaily.date === d ? meta.adDaily.n : 0;
-        if (n >= AD_DAILY_MAX) return;
-        meta.adDaily = { date: d, n: n + 1 };
-        meta.magatama += AD_MAGATAMA;
-        saveMeta();
-        Audio.playHint();
-        renderShrineModal();
-        updateHomeUI();
-      });
-    });
-    shrineList.appendChild(adRow);
   }
 
   homeShrineBtn.addEventListener('click', () => {
+    shopTry = null;
     renderShrineModal();
     shrineOverlay.classList.add('open');
   });
@@ -3112,6 +3157,8 @@
     addStat('三印滿點', String(meta.daily.perfectDays || 0));
     addStat('無盡最高夜', String(meta.endless.best || 0));
 
+    const md = (k) => `${Number(k.slice(5, 7))}/${Number(k.slice(8))}`;
+    stampWeekRange.textContent = `${md(keys[0])}（一）～ ${md(keys[6])}（日）`;
     stampWeek.innerHTML = '';
     keys.forEach((k, i) => {
       const seals = meta.daily.history[k] || 0;
@@ -3124,13 +3171,18 @@
       date.className = 'stamp-date';
       date.textContent = `${Number(k.slice(5, 7))}/${Number(k.slice(8))}`;
       const mark = document.createElement('span');
+      mark.className = 'stamp-cell';
       if (seals) {
-        mark.className = `stamp-swatch style-${st.id} tier-${seals}`;
-        mark.textContent = st.char;
-      } else {
-        mark.className = 'stamp-empty';
+        const sw = document.createElement('span');
+        sw.className = `stamp-swatch style-${st.id} tier-${seals}`;
+        sw.textContent = st.char;
+        const dots = document.createElement('span');
+        dots.className = 'stamp-dots';
+        for (let d = 0; d < seals; d++) dots.appendChild(document.createElement('i'));
+        mark.append(sw, dots);
       }
-      slot.append(day, mark, date);
+      if (k === today) day.textContent = '今天';
+      slot.append(mark, day, date);
       stampWeek.appendChild(slot);
     });
 
@@ -3144,6 +3196,14 @@
     else if (n >= WEEK_NEED) text.textContent = `本週已蓋 ${n} 天，可以領取獎勵了！`;
     else text.textContent = `本週已蓋 ${n} / 7 天，蓋滿 ${WEEK_NEED} 天可領 ${WEEK_REWARD} 勾玉`;
     stampReward.appendChild(text);
+    if (sideOpen && !claimed) {
+      const rope = document.createElement('span');
+      rope.className = 'stamp-rope';
+      const fill = document.createElement('i');
+      fill.style.width = `${Math.min(1, n / WEEK_NEED) * 100}%`;
+      rope.appendChild(fill);
+      stampReward.appendChild(rope);
+    }
     if (sideOpen && weekClaimable()) {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -3152,8 +3212,40 @@
       btn.addEventListener('click', claimWeek);
       stampReward.appendChild(btn);
     }
+    renderStampMonth(today);
     const doneToday = !!meta.daily.history[today];
     stampGoBtn.classList.toggle('hidden', !sideOpen || doneToday);
+    stampGoBtn.parentElement.classList.toggle('hidden', !sideOpen || doneToday);
+  }
+
+  /** 本月每天一個圓點：蓋了幾枚朱印就多紅 */
+  function renderStampMonth(today) {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = now.getMonth();
+    const days = new Date(y, m + 1, 0).getDate();
+    const lead = (new Date(y, m, 1).getDay() + 6) % 7; // 週一開頭
+    stampMonthTitle.textContent = `${m + 1} 月`;
+    stampMonth.innerHTML = '';
+    WEEKDAY_NAMES.forEach((w) => {
+      const h = document.createElement('span');
+      h.className = 'month-head';
+      h.textContent = w;
+      stampMonth.appendChild(h);
+    });
+    for (let i = 0; i < lead; i++) stampMonth.appendChild(document.createElement('span'));
+    let dayCount = 0;
+    let sealCount = 0;
+    for (let d = 1; d <= days; d++) {
+      const k = dateKeyOf(new Date(y, m, d));
+      const seals = meta.daily.history[k] || 0;
+      if (seals) { dayCount++; sealCount += seals; }
+      const dot = document.createElement('span');
+      dot.className = `month-dot${seals ? ` s${Math.min(3, seals)}` : ''}${k === today ? ' today' : ''}`;
+      dot.title = `${m + 1}/${d}`;
+      stampMonth.appendChild(dot);
+    }
+    stampMonthSub.textContent = `蓋印 ${dayCount} 天・朱印 ${sealCount} 枚`;
   }
 
   // ---------- 紅線事務所的外觀 ----------
@@ -3164,26 +3256,31 @@
     document.body.dataset.thread = meta.look.thread || 'shu';
   }
 
-  /** 事務所的一列外觀商品：未擁有就購入，擁有就切換 */
-  function lookRow(kind, def) {
+  /** 事務所的外觀商品卡：點卡片先試穿，按鈕才購入／換上 */
+  function lookCard(kind, def) {
     const owned = meta.look.owned.includes(def.id);
     const active = meta.look[kind] === def.id;
     const afford = meta.magatama >= def.cost;
-    const row = document.createElement('div');
-    row.className = 'shrine-item look-item';
-    const sw = kind === 'thread'
-      ? `<span class="look-swatch thread-swatch" data-thread="${def.id}"></span>`
-      : `<span class="look-swatch stamp-swatch style-${def.id} tier-2">${def.char}</span>`;
-    const label = active ? '使用中' : (owned ? '使用' : `購入 (${def.cost})`);
-    row.innerHTML = `
-      ${sw}
-      <div class="shrine-info">
-        <div class="shrine-name">${def.name}</div>
-        <div class="shrine-desc">${def.desc}</div>
-      </div>
-      <button type="button" class="shrine-up-btn${active ? ' is-active' : ''}" ${active || (!owned && !afford) ? 'disabled' : ''}>${label}</button>
-    `;
-    row.querySelector('button').addEventListener('click', () => {
+    const trying = shopTry && shopTry[kind] === def.id;
+    const card = document.createElement('div');
+    card.className = `shop-good${active ? ' is-active' : ''}${trying ? ' is-trying' : ''}`;
+    card.setAttribute('role', 'button');
+    card.tabIndex = 0;
+    const sw = document.createElement('span');
+    if (kind === 'thread') {
+      sw.className = 'shop-rope';
+      sw.dataset.thread = def.id;
+    } else {
+      sw.className = `stamp-swatch style-${def.id} tier-2`;
+      sw.textContent = def.char;
+    }
+    const nm = document.createElement('div');
+    nm.className = 'shop-good-name';
+    nm.textContent = def.name;
+    const ds = document.createElement('div');
+    ds.className = 'shop-good-desc';
+    ds.textContent = def.desc;
+    const equip = () => {
       if (active) return;
       if (!owned) {
         if (meta.magatama < def.cost) return;
@@ -3191,66 +3288,103 @@
         meta.look.owned.push(def.id);
       }
       meta.look[kind] = def.id;
-      saveMeta();
+      shopTry = null;
       applyLook();
-      Audio.playHint();
+      afterShopChange();
+    };
+    const badge = active
+      ? shopBadge('使用中', 'use', true)
+      : owned
+        ? shopBadge('換上', 'own', false, equip)
+        : shopBadge(`勾玉 ${def.cost}`, 'buy', !afford, equip);
+    card.append(sw, nm, ds, badge);
+    const tryOn = () => {
+      shopTry = { ...(shopTry || {}), [kind]: def.id };
       renderShrineModal();
-      updateHomeUI();
-    });
-    return row;
-  }
-
-  function shopHeading(text) {
-    const h = document.createElement('div');
-    h.className = 'shop-heading';
-    h.textContent = text;
-    return h;
+    };
+    card.addEventListener('click', tryOn);
+    card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tryOn(); } });
+    return card;
   }
 
   function renderYokaiGallery() {
     const sealedIds = getSealedYokaiIds();
     const flawlessIds = getFlawlessYokaiIds();
-    zukanHeaderTitle.textContent = `百鬼圖鑑・已封印 ${sealedIds.size}/${YOKAI_CATALOG.length}`;
-    tabGalleryBtn.textContent = `妖怪圖鑑（${YOKAI_CATALOG.length}）`;
+    const total = YOKAI_CATALOG.length;
+    zukanHeaderTitle.textContent = '百鬼圖鑑';
+    tabGalleryBtn.textContent = `妖怪（${total}）`;
     tabLevelsBtn.textContent = `封印案件（${LEVELS.length}）`;
+    zukanProgress.innerHTML = '';
+    const pLabel = document.createElement('span');
+    pLabel.textContent = `已封印 ${sealedIds.size} / ${total}`;
+    const pBar = document.createElement('span');
+    pBar.className = 'zukan-bar';
+    const pFill = document.createElement('i');
+    pFill.style.width = `${total ? (sealedIds.size / total) * 100 : 0}%`;
+    pBar.appendChild(pFill);
+    const pGold = document.createElement('span');
+    pGold.textContent = `無傷 ${YOKAI_CATALOG.filter((y) => flawlessIds.has(y.id)).length}`;
+    zukanProgress.append(pLabel, pBar, pGold);
     yokaiGallery.innerHTML = '';
     yokaiDetailBox.classList.add('hidden');
 
+    // 依「第一次出現的主線章節」分段；只在每日／無盡出沒的放最後
+    const groups = new Map();
     YOKAI_CATALOG.forEach((y) => {
-      const unlocked = sealedIds.has(y.id);
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = `yokai-card ${unlocked ? 'unlocked' : 'locked'}`;
-      card.innerHTML = `
-        <div class="yokai-card-img-wrap">
-          ${y.img
-            ? `<img class="yokai-card-img" src="${y.img}" alt="${unlocked ? y.name : '未封印妖怪'}" />`
-            : `<span class="yokai-card-noimg">${unlocked ? y.name : '？'}</span>`}
-        </div>
-        <div class="yokai-card-name">${unlocked ? y.name : '？？？'}</div>
-        <div class="yokai-card-rank rank-${y.rank}">${y.rank}・${y.sizeLabel}</div>
-        <div class="yokai-card-marks">
-          <span class="ymark${unlocked ? ' on' : ''}">封</span>
-          <span class="ymark gold${flawlessIds.has(y.id) ? ' on' : ''}">無傷</span>
-        </div>
-      `;
-      card.addEventListener('click', () => {
-        yokaiDetailBox.classList.remove('hidden');
-        const lvls = levelsWithYokai(y.id);
-        if (unlocked) {
-          const after = lvls.filter((l) => clearedSet.has(l.id) && l.aftermath).map((l) => l.aftermath);
-          const flawNote = flawlessIds.has(y.id) ? '' : '<div class="yokai-detail-hint">無傷封印（不失誤、不用天眼通）可補上金色「無傷」印。</div>';
-          yokaiDetailBox.innerHTML = `<strong>【${y.rank}】${y.name}（佔 ${y.sizeLabel} 格）</strong><br/>${y.lore}${y.taunt ? `<br/><span class="yokai-detail-quote">${y.taunt}</span>` : ''}`
-            + after.map((t) => `<div class="yokai-detail-after"><span class="yokai-detail-after-tag">後日談</span>${t}</div>`).join('')
-            + flawNote;
-        } else if (lvls.length) {
-          yokaiDetailBox.innerHTML = `尚未封印此妖怪。<strong>前往第 ${LEVELS.indexOf(lvls[0]) + 1} 關即可收服！</strong>`;
-        } else {
-          yokaiDetailBox.textContent = '尚未封印此妖怪。牠只在每日急件與無盡委託出沒。';
-        }
-      });
-      yokaiGallery.appendChild(card);
+      const first = levelsWithYokai(y.id)[0];
+      const key = first ? first.chapter : 'extra';
+      if (!groups.has(key)) groups.set(key, { title: first ? first.chapterTitle : '每日急件・無盡委託', list: [] });
+      groups.get(key).list.push(y);
     });
+    const keys = [...groups.keys()].sort((a, b) => (a === 'extra') - (b === 'extra') || a - b);
+    keys.forEach((key) => {
+      const g = groups.get(key);
+      const sec = document.createElement('div');
+      sec.className = 'washi-sec';
+      const t = document.createElement('span');
+      t.textContent = g.title;
+      const c = document.createElement('small');
+      c.textContent = `${g.list.filter((y) => sealedIds.has(y.id)).length} / ${g.list.length}`;
+      sec.append(t, c);
+      const grid = document.createElement('div');
+      grid.className = 'zukan-grid';
+      g.list.forEach((y) => grid.appendChild(yokaiCard(y, sealedIds, flawlessIds)));
+      yokaiGallery.append(sec, grid);
+    });
+  }
+
+  function yokaiCard(y, sealedIds, flawlessIds) {
+    const unlocked = sealedIds.has(y.id);
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = `yokai-card ${unlocked ? 'unlocked' : 'locked'}`;
+    card.innerHTML = `
+      ${flawlessIds.has(y.id) ? '<span class="yokai-card-gold">無傷</span>' : ''}
+      ${unlocked ? '<span class="yokai-card-seal">封</span>' : ''}
+      <div class="yokai-card-img-wrap">
+        ${y.img
+          ? `<img class="yokai-card-img" src="${y.img}" alt="${unlocked ? y.name : '未封印妖怪'}" />`
+          : `<span class="yokai-card-noimg">${unlocked ? y.name : '？'}</span>`}
+      </div>
+      <div class="yokai-card-name">${unlocked ? y.name : '？？？'}</div>
+      <div class="yokai-card-rank rank-${y.rank}">${y.rank}・${y.sizeLabel}</div>
+    `;
+    card.addEventListener('click', () => {
+      yokaiDetailBox.classList.remove('hidden');
+      const lvls = levelsWithYokai(y.id);
+      if (unlocked) {
+        const after = lvls.filter((l) => clearedSet.has(l.id) && l.aftermath).map((l) => l.aftermath);
+        const flawNote = flawlessIds.has(y.id) ? '' : '<div class="yokai-detail-hint">無傷封印（不失誤、不用天眼通）可補上金色「無傷」印。</div>';
+        yokaiDetailBox.innerHTML = `<strong>【${y.rank}】${y.name}（佔 ${y.sizeLabel} 格）</strong><br/>${y.lore}${y.taunt ? `<br/><span class="yokai-detail-quote">${y.taunt}</span>` : ''}`
+          + after.map((t) => `<div class="yokai-detail-after"><span class="yokai-detail-after-tag">後日談</span>${t}</div>`).join('')
+          + flawNote;
+      } else if (lvls.length) {
+        yokaiDetailBox.innerHTML = `尚未封印此妖怪。<strong>前往第 ${LEVELS.indexOf(lvls[0]) + 1} 關即可收服！</strong>`;
+      } else {
+        yokaiDetailBox.textContent = '尚未封印此妖怪。牠只在每日急件與無盡委託出沒。';
+      }
+    });
+    return card;
   }
 
   function switchZukanTab(tab) {
