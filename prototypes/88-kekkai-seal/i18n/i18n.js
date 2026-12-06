@@ -126,6 +126,8 @@
 
   function walk(node) {
     if (node.nodeType === 3) {
+      // data-no-i18n：遊戲自己用 KekkaiI18n.tr 翻好再顯示（例如劇情逐字打字）
+      if (node.parentElement && node.parentElement.closest('[data-no-i18n]')) return;
       const v = node.nodeValue;
       if (NEEDS.test(v)) {
         const t = tr(v);
@@ -139,6 +141,7 @@
     if (node.nodeType !== 1) return;
     const tag = node.tagName;
     if (tag === 'SCRIPT' || tag === 'STYLE') return;
+    if (node.hasAttribute('data-no-i18n')) return;
     if (node.hasAttribute('data-i18n')) {
       translateElementBlock(node);
       return;

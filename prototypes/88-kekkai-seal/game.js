@@ -67,7 +67,11 @@
   const storyOverlay = document.getElementById('storyOverlay');
   const storySpeaker = document.getElementById('storySpeaker');
   const storyCounter = document.getElementById('storyCounter');
-  const storyPortraitWrap = document.getElementById('storyPortraitWrap');
+  const storyPortrait = document.getElementById('storyPortrait');
+  const storyBg = document.getElementById('storyBg');
+  const storyFlash = document.getElementById('storyFlash');
+  const storyBox = document.getElementById('storyBox');
+  const storyCue = document.getElementById('storyCue');
   const storyText = document.getElementById('storyText');
   const storySkipBtn = document.getElementById('storySkipBtn');
   const storyNextBtn = document.getElementById('storyNextBtn');
@@ -2147,7 +2151,7 @@
       return;
     }
     markStorySeen(keys);
-    playStorySlides(slides, { skipLabel: '略過', nextLabel: '趕赴現場', onSkip: go, onFinish: go });
+    playStorySlides(slides, { chapter: lvl.chapter, skipLabel: '略過', nextLabel: '趕赴現場', onSkip: go, onFinish: go });
   }
 
   function handleNextLevel() {
@@ -2162,6 +2166,7 @@
     }
     if (currentLevelIdx === LAST_IDX) {
       playStorySlides(STORY_DATA.finale || [], {
+        chapter: LEVELS[currentLevelIdx].chapter,
         skipLabel: '返回主頁',
         nextLabel: '返回主頁',
         onSkip: () => showHome(),
@@ -2173,6 +2178,7 @@
     if (inter) {
       const nextIdx = currentLevelIdx + 1;
       playStorySlides(inter.slides, {
+        chapter: LEVELS[currentLevelIdx].chapter,
         skipLabel: '返回主頁',
         nextLabel: inter.next,
         onSkip: () => showHome(),
@@ -2337,6 +2343,90 @@
   let storyQueue = [];
   let storyIdx = 0;
   let storyOpts = {};
+  let storyCatSeen = false;
+  let typeTimer = null;
+  let typeFull = '';
+
+  // 各章的背景（檔案不存在時用 CSS 漸層代替）
+  const STORY_BGS = {
+    train: 'assets/bg/train.jpg',
+    shrine: 'assets/bg/shrine.jpg',
+    inari: 'assets/bg/inari.jpg',
+    office: 'assets/bg/office.jpg'
+  };
+  const CHAPTER_BG = { 1: 'train', 2: 'shrine', 3: 'inari', 4: 'office' };
+
+  /** 依說話者分類：墨丸、委託簡訊、委託機、旁白 */
+  function slideKind(s) {
+    const sp = s.speaker || '';
+    if (sp.includes('墨丸')) return 'cat';
+    if (sp.includes('委託機')) return 'machine';
+    if (/委託|簡訊|交通警察/.test(sp)) return 'msg';
+    return 'narration';
+  }
+
+  /** 這張投影片用哪張背景：講到事務所、神社就換場，其他用章節背景 */
+  function slideBg(s) {
+    const sp = s.speaker || '';
+    if (sp.includes('紅線事務所') || sp.includes('委託機')) return 'office';
+    if (sp.includes('朧月神社')) return 'shrine';
+    return CHAPTER_BG[storyOpts.chapter] || 'office';
+  }
+
+  function setStoryBg(key) {
+    if (storyBg.dataset.bg === key) return;
+    storyBg.dataset.bg = key;
+    storyBg.style.backgroundImage = '';
+    const src = STORY_BGS[key];
+    if (!src) return;
+    // 圖片載入成功才換上；檔案還沒放進來就保留 CSS 漸層
+    const img = new Image();
+    img.onload = () => {
+      if (storyBg.dataset.bg === key) storyBg.style.backgroundImage = `url("${src}")`;
+    };
+    img.src = src;
+  }
+
+  const trText = (t) => (window.KekkaiI18n ? window.KekkaiI18n.tr(t) : t);
+
+  function finishTyping() {
+    if (typeTimer) clearInterval(typeTimer);
+    typeTimer = null;
+    storyText.textContent = typeFull;
+    storyCue.classList.add('show');
+  }
+
+  function typeText(text) {
+    if (typeTimer) clearInterval(typeTimer);
+    typeFull = trText(text);
+    storyCue.classList.remove('show');
+    // 逐字打出來；英文字多，一次多打幾個字
+    const chars = [...typeFull];
+    const step = (window.KekkaiI18n && window.KekkaiI18n.lang === 'en') ? 3 : 1;
+    let n = 0;
+    storyText.textContent = '';
+    typeTimer = setInterval(() => {
+      n += step;
+      if (n >= chars.length) {
+        finishTyping();
+        return;
+      }
+      storyText.textContent = chars.slice(0, n).join('');
+    }, 32);
+  }
+
+  function playFx(fx) {
+    if (!fx) return;
+    if (fx === 'flash') {
+      storyFlash.classList.remove('go');
+      void storyFlash.offsetWidth;
+      storyFlash.classList.add('go');
+    } else if (fx === 'shake') {
+      storyOverlay.classList.remove('vn-shake');
+      void storyOverlay.offsetWidth;
+      storyOverlay.classList.add('vn-shake');
+    }
+  }
 
   function playStorySlides(slides, opts = {}) {
     if (!slides || slides.length === 0) {
@@ -2346,38 +2436,65 @@
     storyQueue = slides;
     storyIdx = 0;
     storyOpts = opts;
+    storyCatSeen = false;
+    delete storyBg.dataset.bg;
     renderStorySlide();
     storyOverlay.classList.add('open');
   }
 
   function renderStorySlide() {
     const s = storyQueue[storyIdx];
-    storySpeaker.textContent = s.speaker;
-    storyText.textContent = s.text;
-    if (storyPortraitWrap) {
-      const showCat = (s.speaker && s.speaker.includes('墨丸')) || (s.text && s.text.includes('墨丸'));
-      storyPortraitWrap.classList.toggle('hidden', !showCat);
-    }
+    const kind = slideKind(s);
+    if (kind === 'cat') storyCatSeen = true;
+    storyBox.dataset.kind = kind;
+    storySpeaker.textContent = kind === 'cat' ? '墨丸' : s.speaker;
+    setStoryBg(slideBg(s));
+    // 墨丸說話時站在前面；別人說話時若他已登場就退到暗處；旁白不出現
+    storyPortrait.classList.toggle('hidden', !(kind === 'cat' || (storyCatSeen && kind !== 'narration')));
+    storyPortrait.classList.toggle('dim', kind !== 'cat');
     storyCounter.textContent = `${storyIdx + 1} / ${storyQueue.length}`;
     storySkipBtn.textContent = storyOpts.skipLabel || '略過';
     const isLast = storyIdx === storyQueue.length - 1;
     storyNextBtn.textContent = isLast ? (storyOpts.nextLabel || '開始封印') : '繼續';
+    storyNextBtn.classList.toggle('show', isLast);
+    playFx(s.fx);
+    typeText(s.text);
   }
 
-  storySkipBtn.addEventListener('click', () => {
+  function closeStory() {
+    if (typeTimer) clearInterval(typeTimer);
+    typeTimer = null;
     storyOverlay.classList.remove('open');
-    if (storyOpts.onSkip) storyOpts.onSkip();
-    else if (storyOpts.onFinish) storyOpts.onFinish();
-  });
+  }
 
-  storyNextBtn.addEventListener('click', () => {
+  function advanceStory() {
+    if (typeTimer) {
+      finishTyping();
+      return;
+    }
     if (storyIdx < storyQueue.length - 1) {
       storyIdx++;
       renderStorySlide();
     } else {
-      storyOverlay.classList.remove('open');
+      closeStory();
       if (storyOpts.onFinish) storyOpts.onFinish();
     }
+  }
+
+  storySkipBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeStory();
+    if (storyOpts.onSkip) storyOpts.onSkip();
+    else if (storyOpts.onFinish) storyOpts.onFinish();
+  });
+
+  storyNextBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    advanceStory();
+  });
+  // 點畫面任何地方：還在打字就整句顯示，打完就下一句
+  storyOverlay.addEventListener('click', () => {
+    if (storyOverlay.classList.contains('open')) advanceStory();
   });
 
   function updateHomeUI() {
@@ -2438,6 +2555,7 @@
     if (!seen && STORY_DATA.prologue.length > 0) {
       try { localStorage.setItem(PROLOGUE_KEY, '1'); } catch {}
       playStorySlides(STORY_DATA.prologue, {
+        chapter: 1,
         skipLabel: '略過序章',
         nextLabel: '踏入深夜電鐵',
         onFinish: () => enterStoryLevel(targetIdx)
@@ -2476,6 +2594,7 @@
 
   homePrologueBtn.addEventListener('click', () => {
     playStorySlides(STORY_DATA.prologue, {
+        chapter: 1,
       skipLabel: '關閉',
       nextLabel: '返回主頁',
       onSkip: () => {},
