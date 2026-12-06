@@ -1133,64 +1133,6 @@ body.purified-mode .altar-backdrop {
   gap: 8px;
 }
 
-.shrine-item {
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-panel);
-  padding: 10px 11px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.shrine-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.shrine-name {
-  font-family: var(--font-serif);
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--text-main);
-}
-
-.shrine-lvl {
-  color: var(--gold);
-  font-size: 11.5px;
-  margin-left: 6px;
-}
-
-.shrine-desc {
-  font-size: 11px;
-  color: var(--text-muted);
-  margin-top: 2px;
-  line-height: 1.4;
-}
-
-.shrine-up-btn {
-  flex-shrink: 0;
-  height: 34px;
-  padding: 0 10px;
-  border: 1px solid var(--gold);
-  background: transparent;
-  color: var(--gold);
-  font-family: var(--font-serif);
-  font-size: 11.5px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.shrine-up-btn:hover:not(:disabled) {
-  background: var(--gold);
-  color: var(--bg-shell);
-}
-
-.shrine-up-btn:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
 /* Story Modal */
 .story-header {
   display: flex;
@@ -2554,23 +2496,6 @@ body { --thread: var(--vermilion); }
 .stamp-swatch.tier-1 { border-color: #8a8fa3; color: #8a8fa3; background: rgba(138, 143, 163, 0.08); }
 
 /* ---------- 百鬼圖鑑 ---------- */
-.yokai-card-marks {
-  display: flex;
-  justify-content: center;
-  gap: 4px;
-  margin-top: 3px;
-}
-.ymark {
-  font-family: var(--font-serif);
-  font-size: 9.5px;
-  font-weight: 800;
-  line-height: 1;
-  padding: 2px 4px;
-  border: 1px dashed rgba(255, 255, 255, 0.18);
-  color: rgba(255, 255, 255, 0.22);
-}
-.ymark.on { border: 1px solid var(--vermilion); color: var(--vermilion); }
-.ymark.gold.on { border-color: var(--gold); color: var(--gold); }
 .yokai-detail-after {
   margin-top: 8px;
   padding: 6px 8px;
@@ -2739,12 +2664,6 @@ body { --thread: var(--vermilion); }
 }
 .stamp-page .stamp-swatch.tier-3 { border-color: #b8860b; color: #b8860b; background: rgba(184, 134, 11, 0.1); box-shadow: none; }
 .stamp-page .stamp-swatch.tier-1 { border-color: #3a3a48; color: #3a3a48; background: rgba(0, 0, 0, 0.04); }
-.stamp-empty {
-  width: 30px;
-  height: 30px;
-  border: 1.5px dashed rgba(90, 60, 30, 0.35);
-  border-radius: 50%;
-}
 .stamp-legend {
   display: flex;
   justify-content: center;
@@ -2766,28 +2685,6 @@ body { --thread: var(--vermilion); }
 .stamp-go-btn { width: 100%; margin-top: 10px; height: 42px; }
 .stamp-go-btn.hidden { display: none; }
 
-/* ---------- 紅線事務所 ---------- */
-.shop-heading {
-  font-family: var(--font-serif);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.2em;
-  color: var(--gold);
-  border-left: 2px solid var(--vermilion);
-  padding-left: 7px;
-  margin: 8px 0 2px;
-}
-.shop-heading:first-child { margin-top: 0; }
-.look-swatch { flex: 0 0 auto; }
-.thread-swatch {
-  width: 34px;
-  height: 34px;
-  border-radius: 4px;
-  /* 一個小方框代表紅線圍出的結界 */
-  background: rgba(255, 255, 255, 0.04);
-  box-shadow: inset 0 0 0 8px var(--bg-panel), inset 0 0 0 11px var(--thread), 0 0 8px -2px var(--thread);
-}
-.shrine-up-btn.is-active { border-color: var(--text-muted); color: var(--text-muted); opacity: 1; }
 
 /* =========================================================
    Organic Craft Polish: Breaking Boxy / Grid-Like Edges
@@ -3553,3 +3450,577 @@ html[data-lang="ja"] .home-actions .home-start-btn {
 @media (prefers-reduced-motion: reduce) {
   .home-cat img, .home-cat.hop img, .home-cat.tilt img, .home-cat.puff img, .home-cat-bubble.pop { animation: none; }
 }
+
+/* =========================================================
+   2026-12-06：外圍畫面和紙化（百鬼圖鑑、御朱印帳、紅線事務所）
+   和紙面板、黑漆標題木條＋朱紅細線、朱印關閉鈕、書籤分頁、細朱紅捲軸
+   ========================================================= */
+.washi-card {
+  --paper: #f3ead6;
+  --paper-2: #e8dcc0;
+  --ink: #2a1d10;
+  --ink-2: #6b5a43;
+  --ink-line: rgba(90, 66, 40, 0.3);
+  --seal: #b8232c;
+  max-width: 400px;
+  height: min(86dvh, 760px);
+  padding: 0;
+  gap: 0;
+  border: none;
+  border-radius: 6px;
+  color: var(--ink);
+  background:
+    repeating-linear-gradient(83deg, rgba(120, 95, 55, 0.05) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(-7deg, rgba(120, 95, 55, 0.04) 0 1px, transparent 1px 11px),
+    linear-gradient(175deg, var(--paper) 0%, var(--paper-2) 100%);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 250, 235, 0.6), inset 0 0 40px rgba(140, 110, 60, 0.18);
+}
+.washi-card.stamp-card { height: auto; max-height: min(86dvh, 760px); }
+.washi-card .modal-header {
+  position: relative;
+  flex: none;
+  padding: 11px 12px 11px 18px;
+  border: none;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, #22180f 0%, #120c07 100%);
+}
+.washi-card .modal-header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 3px;
+  background: var(--vermilion);
+}
+.washi-card .modal-header h2 {
+  color: var(--paper);
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+.washi-card .modal-header h2 small {
+  margin-left: 8px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #d8c49a;
+}
+.seal-close {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 50% !important;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-serif);
+  font-weight: 800;
+  color: #fff3e6 !important;
+  background: radial-gradient(circle at 35% 30%, #ef4754, #a3202b) !important;
+  box-shadow: inset 0 0 0 2px rgba(255, 235, 210, 0.35) !important;
+}
+
+/* 書籤分頁：選中的那張是朱紅，下緣一條朱紅線接著內容 */
+.washi-tabs {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  margin: 12px 16px 0;
+  border-bottom: 2px solid var(--vermilion);
+}
+.washi-tab {
+  flex: 1;
+  padding: 8px 0 7px;
+  border: 1px solid var(--ink-line);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  background: rgba(255, 255, 255, 0.28);
+  color: var(--ink-2);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.washi-tab.active {
+  background: var(--vermilion);
+  border-color: var(--vermilion);
+  color: #fff7ec;
+}
+
+/* 捲動區：細朱紅捲軸，取代系統白捲軸 */
+.washi-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 12px 16px 16px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--vermilion) rgba(90, 66, 40, 0.14);
+}
+.washi-scroll::-webkit-scrollbar { width: 6px; }
+.washi-scroll::-webkit-scrollbar-track { background: rgba(90, 66, 40, 0.12); border-radius: 3px; }
+.washi-scroll::-webkit-scrollbar-thumb { background: var(--vermilion); border-radius: 3px; }
+
+.washi-sec {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 10px;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+.washi-sec::before {
+  content: '';
+  flex: none;
+  width: 4px;
+  height: 16px;
+  background: var(--vermilion);
+}
+.washi-sec small {
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+* + .washi-sec { margin-top: 16px; }
+
+.washi-card .claim-btn {
+  border: none;
+  border-radius: 999px;
+  background: var(--vermilion);
+  color: #fff7ec;
+}
+
+/* ---------- 百鬼圖鑑 ---------- */
+.zukan-progress {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px 0;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.zukan-progress span:first-child { font-family: var(--font-serif); font-weight: 800; color: var(--ink); }
+.zukan-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(90, 66, 40, 0.18);
+  overflow: hidden;
+}
+.zukan-bar i { display: block; height: 100%; background: var(--vermilion); }
+.washi-card .yokai-gallery { display: block; }
+.zukan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+}
+.washi-card .yokai-card {
+  position: relative;
+  padding: 8px 4px;
+  border: 1px solid var(--ink-line);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.36);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.35);
+  color: var(--ink);
+}
+.washi-card .yokai-card.unlocked { border-color: rgba(184, 35, 44, 0.45); }
+.washi-card .yokai-card-img-wrap { height: 70px; border: none; background: none; }
+.washi-card .yokai-card-img { max-width: 70px; max-height: 66px; }
+/* 剪影直接印在和紙上 */
+.washi-card .yokai-card.locked .yokai-card-img { filter: brightness(0); opacity: 0.75; }
+.washi-card .yokai-card-name { font-size: 13.5px; color: var(--ink); margin-top: 3px; }
+.washi-card .yokai-card.locked .yokai-card-name { color: #8b7a60; letter-spacing: 0.2em; }
+.washi-card .yokai-card-rank,
+.washi-card .yokai-card.unlocked .yokai-card-rank.rank-妖怪,
+.washi-card .yokai-card.unlocked .yokai-card-rank.rank-大妖 {
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: 10.5px;
+  color: var(--ink-2);
+}
+.washi-card .yokai-card.unlocked .yokai-card-rank.rank-大妖 { color: var(--seal); font-weight: 700; }
+.washi-card .yokai-card-noimg { color: var(--ink-2); }
+.yokai-card-seal {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 21px;
+  height: 21px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--seal);
+  border-radius: 3px;
+  color: var(--seal);
+  font-family: var(--font-serif);
+  font-size: 11.5px;
+  font-weight: 800;
+  transform: rotate(8deg);
+  background: rgba(255, 240, 235, 0.5);
+}
+.yokai-card-gold {
+  position: absolute;
+  top: 6px;
+  left: 5px;
+  padding: 1px 4px;
+  border-radius: 2px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #6e4f0c;
+  background: linear-gradient(#f6dd8e, #d9b356);
+}
+.washi-card .yokai-detail-box {
+  flex: none;
+  margin: 0 12px 12px;
+  max-height: 34%;
+  overflow-y: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--ink-line);
+  border-left: 4px solid var(--vermilion);
+  border-radius: 3px;
+  background: #fbf6ea;
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+.washi-card .yokai-detail-quote,
+.washi-card .yokai-detail-hint { color: var(--ink-2); }
+.washi-card .yokai-detail-after { border-color: var(--ink-line); color: var(--ink); }
+
+/* 封印案件 */
+.washi-card .level-list { display: flex; }
+.washi-card .level-list.hidden { display: none; }
+.washi-card .zukan-prologue-btn { color: var(--ink-2); border-color: var(--ink-line); background: rgba(255, 255, 255, 0.3); }
+.washi-card .chapter-heading {
+  margin-top: 8px;
+  padding: 0 0 4px 10px;
+  border: none;
+  border-left: 4px solid var(--vermilion);
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-weight: 800;
+}
+.washi-card .chapter-prog,
+.washi-card .chapter-claimed { color: var(--ink-2); }
+.washi-card .level-item {
+  border: 1px solid var(--ink-line);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.38);
+  color: var(--ink);
+}
+.washi-card .level-item.current { border: 2px solid var(--vermilion); background: rgba(255, 240, 235, 0.6); }
+.washi-card .level-item-top { color: var(--ink); font-family: var(--font-serif); font-weight: 700; }
+.washi-card .level-item-lore { color: var(--ink-2); }
+.washi-card .cleared-tag { color: var(--seal); }
+.washi-card .level-item.locked { opacity: 0.55; }
+
+/* ---------- 御朱印帳 ---------- */
+.washi-card .stamp-page {
+  margin-bottom: 4px;
+  padding: 12px 10px 12px;
+  background: #fbf6ea;
+  border: 1px solid var(--ink-line);
+  box-shadow: 0 3px 8px rgba(90, 66, 40, 0.15);
+}
+.washi-card .stamp-page-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+  text-align: left;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.washi-card .stamp-page-title b { font-size: 15px; letter-spacing: 0.1em; }
+.washi-card .stamp-page-title span { font-family: var(--font-ui); font-size: 11.5px; font-weight: 600; color: var(--ink-2); }
+.washi-card .stamp-week { gap: 5px; }
+.washi-card .stamp-slot { padding: 0; border: none; gap: 3px; background: none; }
+.washi-card .stamp-slot.future { opacity: 1; }
+.stamp-cell {
+  position: relative;
+  width: 100%;
+  max-width: 44px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed rgba(90, 66, 40, 0.45);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.45);
+}
+.washi-card .stamp-slot.today .stamp-cell { border: 1.5px solid var(--vermilion); box-shadow: 0 0 0 3px rgba(230, 57, 70, 0.12); }
+.washi-card .stamp-slot.future .stamp-cell { opacity: 0.55; }
+.washi-card .stamp-day { font-size: 11px; color: var(--ink-2); }
+.washi-card .stamp-slot.today .stamp-day { color: var(--seal); }
+.washi-card .stamp-date { font-size: 9.5px; color: #9a8667; }
+/* 紙上的朱印：枚數用下面的小點表示，顏色一律朱墨 */
+.washi-card .stamp-page .stamp-swatch,
+.washi-card .stamp-page .stamp-swatch.tier-3,
+.washi-card .stamp-page .stamp-swatch.tier-1 {
+  width: 32px;
+  height: 32px;
+  font-size: 15px;
+  border-color: var(--seal);
+  color: var(--seal);
+  background: rgba(230, 57, 70, 0.06);
+  box-shadow: none;
+  margin-top: -8px;
+}
+.washi-card .stamp-page .stamp-swatch.tier-1 { width: 25px; height: 25px; font-size: 12px; opacity: 0.7; }
+.stamp-dots {
+  position: absolute;
+  bottom: 4px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+}
+.stamp-dots i { width: 4px; height: 4px; border-radius: 50%; background: var(--vermilion); }
+.washi-card .stamp-reward {
+  margin-top: 12px;
+  padding: 0;
+  border: none;
+  background: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.washi-card .stamp-reward-text { flex: 1 1 100%; font-size: 12px; color: var(--ink-2); }
+.stamp-rope {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(90, 66, 40, 0.15);
+  overflow: hidden;
+}
+.stamp-rope i {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(110deg, #e63946 0 6px, #b8232c 6px 10px);
+}
+.stamp-month {
+  display: grid;
+  grid-template-columns: repeat(7, 24px);
+  justify-content: space-between;
+  row-gap: 8px;
+  margin: 0 6px;
+}
+.month-head { text-align: center; font-size: 10.5px; font-weight: 700; color: var(--ink-2); }
+.month-dot {
+  width: 22px;
+  height: 22px;
+  margin: 0 auto;
+  border-radius: 50%;
+  border: 1px solid rgba(90, 66, 40, 0.25);
+}
+.month-dot.s1 { background: rgba(230, 57, 70, 0.25); border-color: transparent; }
+.month-dot.s2 { background: rgba(230, 57, 70, 0.55); border-color: transparent; }
+.month-dot.s3 { background: var(--vermilion); border-color: transparent; }
+.month-dot.today { box-shadow: 0 0 0 2px #fbf6ea, 0 0 0 3.5px var(--seal); }
+.washi-card .stamp-legend { justify-content: flex-start; margin: 10px 6px 0; color: var(--ink-2); }
+.stamp-legend .month-dot { display: inline-block; width: 9px; height: 9px; margin: 0; }
+.washi-card .stamp-summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.washi-card .stamp-stat {
+  padding: 7px 2px;
+  border: 1px solid var(--ink-line);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.38);
+  text-align: center;
+}
+.washi-card .stamp-stat strong { color: var(--seal); font-family: var(--font-serif); font-size: 18px; }
+.washi-card .stamp-stat span { color: var(--ink-2); font-size: 10.5px; }
+.stamp-rule { font-size: 12px; line-height: 1.7; color: var(--ink-2); }
+.stamp-foot {
+  flex: none;
+  padding: 12px 16px 16px;
+  border-top: 1px solid rgba(90, 66, 40, 0.2);
+}
+.stamp-foot.hidden { display: none; }
+.washi-card .stamp-go-btn {
+  width: 100%;
+  height: 52px;
+  border: none;
+  border-radius: 999px;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: #fff7ec;
+  background: radial-gradient(120% 140% at 50% 0%, #ff6b74 0%, var(--vermilion) 45%, #a3202b 100%);
+  box-shadow: 0 4px 0 #6e121a;
+}
+
+/* ---------- 紅線事務所 ---------- */
+.washi-card .shrine-balance {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0;
+  padding: 12px 16px 0;
+  border: none;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.shop-rank { font-family: var(--font-serif); font-size: 14px; font-weight: 800; color: var(--ink); }
+.shop-magatama {
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: #1c2a4a;
+  color: #bfe3ea;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.shop-preview {
+  position: relative;
+  flex: none;
+  height: 132px;
+  margin: 10px 16px 0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: linear-gradient(160deg, #22325a 0%, #16213d 100%);
+  box-shadow: inset 0 0 0 3px #120c07, inset 0 0 0 4px #6b5228;
+}
+.shop-preview.hidden { display: none; }
+.shop-preview::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 204px;
+  height: 104px;
+  transform: translate(-50%, -50%);
+  background-image:
+    linear-gradient(rgba(233, 196, 106, 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(233, 196, 106, 0.22) 1px, transparent 1px);
+  background-size: 34px 26px;
+}
+.shop-preview-board {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 204px;
+  height: 104px;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+}
+.shop-preview-line {
+  fill: color-mix(in srgb, var(--thread) 12%, transparent);
+  stroke: var(--thread);
+  stroke-width: 5;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--thread) 60%, transparent));
+}
+.shop-preview .stamp-swatch {
+  position: absolute;
+  right: 14px;
+  top: 12px;
+  width: 44px;
+  height: 44px;
+  font-size: 21px;
+  border-width: 3px;
+  border-color: #ff6b74;
+  color: #ff6b74;
+}
+.shop-preview-cap {
+  position: absolute;
+  left: 10px;
+  bottom: 7px;
+  font-size: 11px;
+  color: #c9d3e6;
+}
+.washi-card .shrine-list { display: block; }
+.shop-goods {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.shop-good {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 10px;
+  border: 1px solid var(--ink-line);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  text-align: left;
+}
+.shop-good.is-trying { border: 2px dashed var(--vermilion); }
+.shop-good.is-active { border: 2px solid var(--vermilion); background: rgba(255, 245, 240, 0.62); }
+.shop-good:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.shop-rope {
+  align-self: stretch;
+  height: 14px;
+  border-radius: 7px;
+  background: repeating-linear-gradient(110deg, var(--thread) 0 6px, color-mix(in srgb, var(--thread) 72%, #000) 6px 10px);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+.shop-good .stamp-swatch { width: 32px; height: 32px; font-size: 16px; border-color: var(--seal); color: var(--seal); }
+.shop-good-name { font-family: var(--font-serif); font-size: 14px; font-weight: 800; color: var(--ink); }
+.shop-good-desc { min-height: 30px; font-size: 10.5px; line-height: 1.45; color: var(--ink-2); }
+.shop-badge {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: none;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.shop-badge.use { background: var(--vermilion); color: #fff; cursor: default; }
+.shop-badge.own { background: none; border: 1px solid var(--ink-2); color: var(--ink-2); }
+.shop-badge.buy { background: #1c2a4a; color: #bfe3ea; }
+.shop-badge:disabled:not(.use) { opacity: 0.45; cursor: not-allowed; }
+.shop-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding: 10px;
+  border: 1px solid var(--ink-line);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.4);
+}
+.shop-item-ic {
+  flex: none;
+  width: 32px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  writing-mode: vertical-rl;
+  border: 1px solid rgba(90, 66, 40, 0.4);
+  border-top: 4px solid var(--vermilion);
+  background: #fbf6ea;
+  font-family: var(--font-serif);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--seal);
+}
+.shop-item-info { flex: 1; min-width: 0; }
+.shop-item-name { font-family: var(--font-serif); font-size: 14px; font-weight: 800; color: var(--ink); }
+.shop-item-sub { margin-left: 6px; font-family: var(--font-ui); font-size: 11px; font-weight: 600; color: var(--ink-2); }
+.shop-item-desc { font-size: 11px; line-height: 1.5; color: var(--ink-2); }
+.washi-card .shrine-note { color: var(--ink); background: #fbf6ea; border-color: var(--ink-line); margin-bottom: 8px; }
+
+/* 英文：書籤分頁字比較長 */
+html[data-lang="en"] .washi-tab { font-size: 12.5px; }
