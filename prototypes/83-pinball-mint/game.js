@@ -615,6 +615,20 @@
     }
   ];
 
+  // 序章與結局（bg = 背景用哪一區的遠景；who 空白 = 旁白）
+  const STORY_PROLOGUE = [
+    { bg: 7, zh: '昭和的尾聲，淺草的老遊技場收到一張帝都造幣社的併購帳單。', ja: '昭和の終わり、浅草の古い遊技場に、帝都造幣社から買収の請求書が届いた。', en: 'As the Showa era winds down, an old Asakusa parlor receives a buyout bill from the Imperial Mint Co.' },
+    { bg: 7, zh: '那是祖父留下的店。要保住它，就得一台一台把帳單打平。', ja: '祖父が遺した店だ。守るには、請求書を一台ずつ玉で返していくしかない。', en: "It's Grandpa's parlor. To keep it, you'll have to win back every bill, one board at a time." },
+    { bg: 0, zh: '你帶著祖父的開元方孔錢南下，先到博多屋台重新練手。', ja: '形見の開元通宝玉を手に南へ。まずは博多の屋台で腕を磨き直す。', en: "With Grandpa's Brass Coin in hand, you head south to retrain at Hakata's stalls." },
+    { bg: 0, whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「釘子是死的，手是活的。先打一台給我看看。」', ja: '「釘は動かん、動くのは手だ。まず一台打ってみせな。」', en: '"The pins don\'t move. Your hands do. Show me a board."' }
+  ];
+  const STORY_EPILOGUE = [
+    { bg: 9, zh: '帝都總裁台的齒輪，停了。', ja: '帝都総裁台の歯車が、止まった。', en: "The President's golden gears grind to a halt." },
+    { bg: 7, zh: '各地的老店照常開門，祖父的淺草老店也保住了。', ja: '各地の老舗はいつも通り暖簾を掲げ、祖父の浅草の店も守られた。', en: "Old parlors across Japan open as usual, and Grandpa's Asakusa shop is safe." },
+    { bg: 7, zh: '今晚，店裡又響起銅釘的聲音。', ja: '今夜、店にまた真鍮釘の音が響く。', en: 'Tonight, brass pins ring in the parlor again.' }
+  ];
+  const storyLines = arr => arr.map(l => ({ bg: l.bg, who: l.whoZh ? L(l.whoZh, l.whoJa, l.whoEn) : '', text: L(l.zh, l.ja, l.en) }));
+
   const ARTIFACT_LORE = {
     art_sakurajima:  { zh: '博多屋台老闆贈送的火山玄武岩印章，象徵南國職人的第一份肯定。', ja: '博多の親方が贈った溶岩印。南国の職人から認められた最初の証。', en: 'A basalt seal gifted by the Hakata stall owner, marking your first artisan endorsement.' },
     art_itsukushima: { zh: '瀨戶船大工用廢棄朱漆船木雕成的小鈴，據說搖響就能喚來順風。', ja: '瀬戸の船大工が朱塗りの船材から削り出した鈴。振れば順風が吹くという。', en: 'Carved from crimson ship timber by Seto boatwrights; ringing it brings fair winds.' },
@@ -4612,7 +4626,7 @@
       }
       if (newlyUnlocked.length) {
         persist();
-        openUnlockModal(newlyUnlocked[0]);
+        playChapterStory(newlyUnlocked[0], () => openUnlockModal(newlyUnlocked[0]));
       }
 
       if (hubStageView === 'parlor' || hubStageView === 'map' || hubStageView === 'challenge') {
@@ -5840,19 +5854,116 @@
     }
   }
 
-  // 首領開場：蓋住盤面，點一下（或空白鍵）才開打，期間不能蓄力
+  // 劇情過場：全螢幕地區遠景＋底部對話框，逐字顯示，點一下換下一句
+  const storyScene = document.getElementById('storyScene');
+  const storyBg = document.getElementById('storyBg');
+  const storyBadge = document.getElementById('storyBadge');
+  const storyTitle = document.getElementById('storyTitle');
+  const storyName = document.getElementById('storyName');
+  const storyText = document.getElementById('storyText');
+  const storyNext = document.getElementById('storyNext');
+  const storySkipBtn = document.getElementById('storySkipBtn');
+  let storyOpen = false;
+  let storyQueue = [];
+  let storyIdx = 0;
+  let storyDefBg = 0;
+  let storyCurBg = -1;
+  let storyHint = '';
+  let storyFull = '';
+  let storyTyping = null;
+  let storyDone = null;
+  function playStory(opts, onDone) {
+    if (!storyScene || !opts.lines || !opts.lines.length) { if (onDone) onDone(); return; }
+    storyOpen = true;
+    storyQueue = opts.lines;
+    storyIdx = 0;
+    storyDefBg = opts.bg || 0;
+    storyCurBg = -1;
+    storyHint = opts.endHint || '';
+    storyDone = onDone || null;
+    storyBadge.textContent = opts.badge || '';
+    storyBadge.classList.toggle('hidden', !opts.badge);
+    storyTitle.textContent = opts.title || '';
+    storySkipBtn.textContent = L('略過', 'スキップ', 'Skip');
+    if (run) run.charging = false;
+    storyScene.classList.remove('hidden', 'story-in');
+    void storyScene.offsetWidth;
+    storyScene.classList.add('story-in');
+    storyShowLine();
+  }
+  function storyShowLine() {
+    const line = storyQueue[storyIdx];
+    const bg = line.bg != null ? line.bg : storyDefBg;
+    if (bg !== storyCurBg) {
+      storyCurBg = bg;
+      storyBg.src = `./vista_ch${bg}.webp`;
+      storyBg.classList.remove('story-pan');
+      void storyBg.offsetWidth;
+      storyBg.classList.add('story-pan');
+    }
+    storyName.textContent = line.who || '';
+    storyName.classList.toggle('hidden', !line.who);
+    storyText.classList.toggle('narration', !line.who);
+    storyNext.textContent = '';
+    storyFull = line.text || '';
+    let n = 0;
+    storyText.textContent = '';
+    if (storyTyping) clearInterval(storyTyping);
+    storyTyping = setInterval(() => {
+      n += 1;
+      storyText.textContent = storyFull.slice(0, n);
+      if (n >= storyFull.length) storyFinishTyping();
+    }, 34);
+  }
+  function storyFinishTyping() {
+    if (storyTyping) { clearInterval(storyTyping); storyTyping = null; }
+    storyText.textContent = storyFull;
+    const last = storyIdx >= storyQueue.length - 1;
+    storyNext.textContent = last && storyHint ? `${storyHint} ▶` : '▼';
+  }
+  function storyAdvance() {
+    if (!storyOpen) return;
+    if (storyTyping) { storyFinishTyping(); return; }
+    if (storyIdx < storyQueue.length - 1) { storyIdx += 1; storyShowLine(); }
+    else closeStory(true);
+  }
+  function closeStory(runCb = true) {
+    if (!storyOpen) return;
+    storyOpen = false;
+    if (storyTyping) { clearInterval(storyTyping); storyTyping = null; }
+    storyScene.classList.add('hidden');
+    const cb = storyDone;
+    storyDone = null;
+    if (runCb && cb) cb();
+  }
+  if (storyScene) storyScene.addEventListener('pointerdown', e => {
+    if (e.target === storySkipBtn) return;
+    e.preventDefault();
+    storyAdvance();
+  });
+  if (storySkipBtn) storySkipBtn.addEventListener('click', e => { e.stopPropagation(); closeStory(true); });
+  // 新區解鎖：先播這一區的旅途，再開機關說明
+  function playChapterStory(ch, onDone) {
+    const story = CHAPTER_STORY[ch];
+    const ci = CHAPTER_I18N[ch];
+    if (!story || !ci) { onDone(); return; }
+    playStory({
+      bg: ch,
+      badge: L('旅途', '旅路', 'JOURNEY'),
+      title: L(ci.zh, ci.ja, ci.en),
+      lines: [{ who: '', text: T(story, 'note') }]
+    }, onDone);
+  }
+
+  // 首領開場：全螢幕過場，點完才開打，期間不能蓄力
   let bossIntroOpen = false;
-  const bossIntroVeil = document.getElementById('bossIntroVeil');
-  const arrivalTapHint = document.getElementById('arrivalTapHint');
   function closeBossIntro(showRule = true) {
     if (!bossIntroOpen) return;
     bossIntroOpen = false;
-    if (bossIntroVeil) bossIntroVeil.classList.add('hidden');
+    closeStory(false);
     if (regionArrivalStamp) regionArrivalStamp.classList.add('hidden');
     if (showRule && run) showBoardRuleBanner(4500);
   }
-  if (bossIntroVeil) bossIntroVeil.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); closeBossIntro(); });
-  if (regionArrivalStamp) regionArrivalStamp.addEventListener('pointerdown', e => { if (!bossIntroOpen) return; e.preventDefault(); e.stopPropagation(); closeBossIntro(); });
 
   let arrivalStampTimer = null;
   function showRegionArrivalStamp(ch, stage) {
@@ -5861,26 +5972,26 @@
     const ci = CHAPTER_I18N[ch] || CHAPTER_I18N[0];
     const gm = REGION_GIMMICKS[ch] || REGION_GIMMICKS[0];
     const story = CHAPTER_STORY[ch] || CHAPTER_STORY[0];
-    const isBossStage = !!stage;
-    regionArrivalStamp.classList.toggle('boss-quote', isBossStage);
-    bossIntroOpen = isBossStage && !!story;
-    if (bossIntroVeil) bossIntroVeil.classList.toggle('hidden', !bossIntroOpen);
-    if (arrivalTapHint) arrivalTapHint.textContent = bossIntroOpen ? L('點一下開打', 'タップで開始', 'Tap to begin') : '';
-    if (isBossStage && story) {
-      if (arrivalRegionBadge) arrivalRegionBadge.textContent = L('首領關', '大将戦', 'BOSS');
-      if (arrivalRegionTitle) arrivalRegionTitle.textContent = stageTitle(stage);
-      if (arrivalRegionSub) arrivalRegionSub.textContent = `${T(story, 'boss')}：${T(story, 'bossQuote')}`;
-    } else {
-      if (arrivalRegionBadge) arrivalRegionBadge.textContent = L('地區進軍', '地域進軍', 'NEW REGION');
-      if (arrivalRegionTitle && ci) arrivalRegionTitle.textContent = L(ci.zh, ci.ja, ci.en);
-      if (arrivalRegionSub && gm) arrivalRegionSub.textContent = L(`風土機關：${gm.zh}`, `風土からくり：${gm.ja}`, `Rule: ${gm.en}`);
+    if (stage && story) {
+      regionArrivalStamp.classList.add('hidden');
+      bossIntroOpen = true;
+      playStory({
+        bg: ch,
+        badge: L('首領關', '大将戦', 'BOSS'),
+        title: stageTitle(stage),
+        lines: [{ who: T(story, 'boss'), text: T(story, 'bossQuote') }],
+        endHint: L('點一下開打', 'タップで開始', 'Tap to begin')
+      }, () => closeBossIntro());
+      return;
     }
+    if (arrivalRegionBadge) arrivalRegionBadge.textContent = L('地區進軍', '地域進軍', 'NEW REGION');
+    if (arrivalRegionTitle && ci) arrivalRegionTitle.textContent = L(ci.zh, ci.ja, ci.en);
+    if (arrivalRegionSub && gm) arrivalRegionSub.textContent = L(`風土機關：${gm.zh}`, `風土からくり：${gm.ja}`, `Rule: ${gm.en}`);
     regionArrivalStamp.classList.remove('hidden');
     // Restart CSS keyframe animation
     regionArrivalStamp.style.animation = 'none';
     void regionArrivalStamp.offsetWidth;
     regionArrivalStamp.style.animation = '';
-    if (bossIntroOpen) return;
     arrivalStampTimer = setTimeout(() => {
       regionArrivalStamp.classList.add('hidden');
     }, 1850);
@@ -5924,11 +6035,7 @@
     if (unlockVistaFxCv) startRegionVistaFx(unlockVistaFxCv, chapterIdx, `./vista_ch${chapterIdx}.webp`);
     if (unlockMetaBox) {
       const sr = REGION_SYNERGY_REASON[chapterIdx];
-      const uStory = CHAPTER_STORY[chapterIdx] || CHAPTER_STORY[0];
-      const storyHtml = uStory
-        ? `<div class="unlock-story-quote"><strong>${T(uStory, 'speaker')}：</strong>${T(uStory, 'note')}</div>`
-        : '';
-      unlockMetaBox.innerHTML = storyHtml + L(
+      unlockMetaBox.innerHTML = L(
         `<div><strong>風土機關：</strong>${gm.zh} — ${gm.descZh}</div><div><strong>推薦相性彈珠：</strong>${recos}${sr ? `（${sr.shortZh}）` : ''}</div>`,
         `<div><strong>風土からくり：</strong>${gm.ja} — ${gm.descJa}</div><div><strong>相性◎おすすめ玉：</strong>${recos}${sr ? `（${sr.shortJa}）` : ''}</div>`,
         `<div><strong>Board Rule:</strong> ${gm.en} — ${gm.descEn}</div><div><strong>Synergy Marbles:</strong> ${recos}${sr ? ` (${sr.shortEn})` : ''}</div>`
@@ -6823,9 +6930,7 @@
 
     const pName = save.playerName || L('昭和打珠師', '昭和打ち師', 'Player');
     const isCampaignFinale = firstClear && run.mode === 'campaign' && run.stage.id === 29;
-    // 首領關過關：結算畫面顯示首領敗陣的一句話
     const defeatStory = won && run.mode === 'campaign' && run.stage.id % 3 === 2 ? CHAPTER_STORY[run.stage.ch || 0] : null;
-    endBossLine.textContent = defeatStory ? `${T(defeatStory, 'boss')}：${T(defeatStory, 'bossDefeat')}` : '';
     endSeal.textContent = run.mode === 'endless'
       ? L(`第${run.wave}波`, `第${run.wave}波`, `Wave ${run.wave}`)
       : isCampaignFinale
@@ -6871,11 +6976,19 @@
       modalDoubleAdBtn.classList.toggle('hidden', !(cgAdsAvailable && reward > 0 && !run.doubledReward && run.mode !== 'venture' && !refundInfo));
     }
     endModal.classList.remove('hidden');
+    // 首領關過關：結算畫面上方先播首領敗陣台詞，首通帝都總裁台再接結局
+    if (defeatStory) {
+      const lines = [{ who: T(defeatStory, 'boss'), text: T(defeatStory, 'bossDefeat') }];
+      if (isCampaignFinale) lines.push(...storyLines(STORY_EPILOGUE));
+      playStory({
+        bg: run.stage.ch || 0,
+        badge: isCampaignFinale ? L('終章', '終章', 'FINALE') : L('首領敗陣', '大将撃破', 'BOSS DOWN'),
+        title: isCampaignFinale ? L('老店復興', '老舗復興', 'The Parlor Revived') : stageTitle(run.stage),
+        lines
+      });
+    }
   }
 
-  const endBossLine = document.createElement('p');
-  endBossLine.className = 'end-boss-line';
-  endDesc.parentNode.insertBefore(endBossLine, endDesc);
 
   // ===================== 同機雙人對戰（VERSUS） =====================
   // 所有對戰操作都經過 vsAction(玩家, 動作, 資料)：日後做線上對戰時，
@@ -8577,7 +8690,7 @@
     if (!run || run.gameOver) return;
     if (net && net.role === 'guest' && run.vs) { netGuestStep(dt); return; }
 
-    if (bossIntroOpen) run.charging = false;
+    if (bossIntroOpen || storyOpen) run.charging = false;
     if (run.charging) {
       if (run.plungerPull < 0.22) { run.plungerPull = 0.22; run.plungerDir = 1; }
       run.plungerPull += dt * 0.38 * (run.plungerDir || 1);
@@ -10312,6 +10425,7 @@
 
   plungerBtn.addEventListener('pointerdown', e => {
     e.preventDefault();
+    if (storyOpen) return;
     if (bossIntroOpen) { closeBossIntro(); return; }
     if (run && !run.gameOver && run.dropsLeft > 0) run.charging = true;
   });
@@ -10325,6 +10439,10 @@
 
   window.addEventListener('keydown', e => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (storyOpen) {
+      if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) storyAdvance(); }
+      return;
+    }
     if (!nameModal.classList.contains('hidden')) return;
     if (run && run.vs && !gameView.classList.contains('hidden')) {
       let o = VS_KEYS.indexOf(e.code);
@@ -10936,6 +11054,17 @@
   }
   if (!save.tutorialDone) {
     startStage(0, 'campaign', true);
+  }
+  if (!save.tutorialDone && !(save.storySeen && save.storySeen.prologue)) {
+    playStory({
+      bg: 7,
+      badge: L('序章', '序章', 'PROLOGUE'),
+      title: L('老店復興', '老舗復興', 'Reviving the Parlor'),
+      lines: storyLines(STORY_PROLOGUE)
+    }, () => {
+      save.storySeen = { ...(save.storySeen || {}), prologue: 1 };
+      persist();
+    });
   }
   requestAnimationFrame(loop);
 })();
