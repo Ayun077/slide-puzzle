@@ -19,12 +19,12 @@ html[data-lang="zh-Hans"] {
   --font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 html[data-lang="ja"] {
-  --font-display: "Zen Antique Soft", "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --font-display: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif;
   --font-body: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
 }
 html[data-lang="en"] {
-  --font-display: "Fraunces", "Georgia", serif;
-  --font-body: "Space Grotesk", "Segoe UI", sans-serif;
+  --font-display: "Shippori Mincho B1", "Georgia", serif;
+  --font-body: "Zen Kaku Gothic New", "Segoe UI", sans-serif;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body {
@@ -2432,3 +2432,69 @@ html[data-lang="ja"] .hud-badge-bar {
 .vs-marble-item:disabled { opacity: 0.5; cursor: default; }
 .vs-marble-stat { font-size: 11px; min-height: 2.6em; margin: 6px 0 0; }
 @media (max-width: 600px) { .vs-marble-grid { grid-template-columns: repeat(4, 1fr); } }
+
+/* ==========================================================
+   視覺收斂（2026-12-06 健檢）：紅色只留給「動作」、次要按鈕降級、
+   標籤統一一種底色、拿掉無意義裝飾
+   ========================================================== */
+
+/* 裝飾：四角黃銅括號拿掉 */
+.corner-bracket { display: none; }
+
+/* 頂欄：純文字，不加框；主頁已有大招牌，頂欄品牌字只在遊戲中出現 */
+.strip-audio-btn { background: transparent; border: none; color: #bfa98a; padding: 1px 4px; }
+.strip-audio-btn.on { color: var(--brass-hi); }
+.parlor-bg:has(#hubView:not(.hidden)) .strip-mark { display: none; }
+
+/* 主頁名札列：文字連結，不再是一排小框 */
+.inline-tag-btn {
+  background: transparent; border: none; padding: 2px 3px;
+  color: var(--ink); text-decoration: underline dotted rgba(36, 25, 18, 0.45); text-underline-offset: 3px;
+}
+.inline-tag-btn.crimson { background: transparent; color: var(--crimson); border: none; }
+
+/* 分頁：導覽不搶動作的紅色，選中用墨色底線 */
+.b-tab {
+  background: transparent; border: none; box-shadow: none;
+  border-bottom: 2px solid rgba(36, 25, 18, 0.18); color: #6b5440; font-weight: 700;
+}
+.b-tab.active {
+  background: transparent; color: var(--ink); font-weight: 900;
+  border-bottom: 3px solid var(--ink);
+}
+
+/* 按鈕三級：主要＝實心朱色；一般＝平塗米色；次要＝描線 */
+.enamel-btn { background: #e9d7ad; box-shadow: 0 2px 0 #3a2618; }
+.enamel-btn.primary { background: var(--crimson); }
+.enamel-btn.secondary { background: transparent; border: 1.5px solid rgba(36, 25, 18, 0.55); box-shadow: none; }
+.enamel-btn.active-eq { background: var(--jade); }
+
+/* 盤面 HUD 按鍵：幽靈鍵，不再是金色漸層 */
+.brass-key {
+  background: transparent; color: var(--brass-hi);
+  border: 1px solid rgba(201, 151, 59, 0.55); box-shadow: none;
+}
+.nudge-btn { background: transparent; border: 1px solid rgba(201, 151, 59, 0.45); }
+
+/* HUD 標籤：同一種底色，只用左側色條區分種類 */
+.gimmick-tag, .mutator-tag, .synergy-tag, .boss-tag {
+  background: rgba(255, 240, 210, 0.07); color: #ecd9b7;
+  border: none; border-left: 3px solid var(--tag-accent, #c9973b); border-radius: 0;
+  font-family: var(--font-body); font-size: 9.5px; font-weight: 700; padding: 1px 6px;
+}
+.gimmick-tag { --tag-accent: #3f8f73; }
+.mutator-tag { --tag-accent: #d39a3a; }
+.synergy-tag { --tag-accent: #c9973b; }
+.boss-tag { --tag-accent: var(--crimson); }
+.relic-chip { background: rgba(255, 240, 210, 0.07); border: none; border-left: 3px solid var(--brass); }
+
+/* 主頁關卡列表：列高依內容，不再把空白平均灌進每一列（之前珠子列和相性說明下方會多出一大塊空框） */
+.hub-content.stages-layout:not(.map-layout) {
+  grid-template-rows: none;
+  grid-auto-rows: auto;
+  align-content: start;
+  overflow-y: auto;
+}
+
+/* 主頁大圖的「推薦出陣」章移到右上，不再蓋住機關說明 */
+.parlor-sticker-seal { bottom: auto; top: 34px; }
