@@ -440,8 +440,8 @@
   }
   function canvasFont(weight, px) {
     const lang = (save && save.settings && save.settings.lang) || 'zh-Hant';
-    if (lang === 'en') return `${weight} ${px}px "Fraunces", Georgia, serif`;
-    if (lang === 'ja') return `${weight} ${px}px "Zen Antique Soft", "Shippori Mincho B1", serif`;
+    if (lang === 'en') return `${weight} ${px}px "Shippori Mincho B1", Georgia, serif`;
+    if (lang === 'ja') return `${weight} ${px}px "Shippori Mincho B1", serif`;
     if (lang === 'zh-Hans') return `${weight} ${px}px "Noto Serif SC", serif`;
     return `${weight} ${px}px "Shippori Mincho B1", "Noto Serif TC", serif`;
   }
@@ -4268,7 +4268,7 @@
     if (sb) sb.textContent = L('‹ 返回大廳', '‹ ロビーへ戻る', '‹ Lobby');
     stripMark.textContent = L('昭和遊技場', '昭和遊技場', 'SHOWA PARLOR');
     document.querySelector('.sign-title-col h1').textContent = L('昭和遊技場', '昭和遊技場', 'SHOWA PARLOR');
-    document.querySelector('.sign-sub').textContent = 'SHOWA PARLOR';
+    document.querySelector('.sign-sub').textContent = ((save && save.settings && save.settings.lang) === 'en') ? '昭和遊技場' : 'SHOWA PARLOR';
     document.querySelector('.ingot-nums small').textContent = L('金錠', '金塊', 'INGOTS');
     const ingotBox = document.querySelector('.ingot-box');
     if (ingotBox) ingotBox.title = L('持有金錠', '所持金塊', 'Ingots');
