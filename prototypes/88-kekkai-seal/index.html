@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>結界師・怪談封印</title>
+  <title>百鬼注連・怪談封印</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=32" />
+  <link rel="stylesheet" href="style.css?v=37" />
 </head>
 <body data-theme="kachiiro-yakou">
   <!-- Shared Atmospheric Altar Backdrop (Rotating Japanese Compass + Drifting Spirit Dust) -->
@@ -35,29 +35,36 @@
       <div class="top-actions">
         <button class="icon-btn text-pill-btn" id="homeLangBtn" type="button">EN</button>
         <button class="icon-btn text-pill-btn" id="homeSoundBtn" type="button" aria-label="音效開關">音・開</button>
+        <button class="icon-btn text-pill-btn home-rules-btn" id="homeRulesBtn" type="button" title="法則" aria-label="法則">?</button>
       </div>
     </header>
 
-    <div class="home-hero">
-      <div class="home-crest">
-        <span class="crest-corner tl"></span>
-        <span class="crest-corner tr"></span>
-        <span class="crest-corner bl"></span>
-        <span class="crest-corner br"></span>
-        <img class="home-crest-img" id="homeCrestImg" src="assets/tamamo.png" alt="玉藻前" />
-        <div class="home-hanko" data-i18n>百鬼<br />封印</div>
-      </div>
-      <div class="home-titles">
-        <div class="home-kicker">深夜委託・紅線事務所</div>
-        <h1 class="home-main-title">結界師</h1>
-        <p class="home-desc">午夜接案。跟毒舌黑貓「墨丸」用紅線封印妖怪。</p>
-      </div>
-      <div class="home-progress-pill" id="homeProgressPill">百鬼圖鑑</div>
+    <!-- 遊戲名稱：注連＝神社用來圍出神域的繩，也就是紅線結界 -->
+    <div class="home-logo">
+      <div class="home-kicker">深夜委託・紅線事務所</div>
+      <h1 class="home-main-title">百鬼注連</h1>
     </div>
 
+    <!-- 下一件委託：沒封過的妖怪只露剪影 -->
+    <button class="home-case" id="homeCase" type="button">
+      <span class="home-case-head">
+        <span class="home-case-no" id="homeCaseNo">第 1 件委託</span>
+        <span class="home-case-chapter" id="homeCaseChapter">第一章・深夜電鐵</span>
+      </span>
+      <span class="home-case-figure">
+        <img class="home-case-yokai" id="homeCaseImg" src="assets/tamamo.png" alt="" />
+        <img class="home-case-cat" src="assets/sumimaru.png" alt="" />
+      </span>
+      <span class="home-case-title" id="homeCaseTitle">末班車的紅線</span>
+      <span class="home-case-msg" id="homeCaseMsg">
+        <span class="home-case-from" id="homeCaseFrom"></span>
+        <span class="home-case-text" id="homeCaseText"></span>
+      </span>
+    </button>
+
     <div class="home-actions">
-      <div class="home-primary-row">
-        <button class="primary-btn home-start-btn" id="homeStartBtn" type="button">接取委託</button>
+      <button class="primary-btn home-start-btn" id="homeStartBtn" type="button">接取委託</button>
+      <div class="home-mode-row" id="homeModeRow">
         <button class="daily-btn" id="homeDailyBtn" type="button">
           <span class="daily-tag">每日急件</span>
           <span class="daily-name" id="homeDailyLabel">今日委託</span>
@@ -67,12 +74,19 @@
           <span class="daily-name" id="homeEndlessLabel">一夜接一夜，撐到天亮</span>
         </button>
       </div>
-      <div class="home-sub-actions">
-        <button class="secondary-btn" id="homeShrineBtn" type="button">古社修繕</button>
-        <button class="secondary-btn" id="homeZukanBtn" type="button">百鬼圖鑑</button>
-        <button class="secondary-btn" id="homePrologueBtn" type="button">重看序章</button>
-        <button class="secondary-btn" id="homeRulesBtn" type="button">法則</button>
-      </div>
+      <button class="home-locked-line" id="homeProgressPill" type="button">第一章結案後開放：每日急件・無盡委託</button>
+      <nav class="home-tabbar">
+        <button class="home-tab" id="homeZukanBtn" type="button">
+          <span class="home-tab-name">百鬼圖鑑</span>
+          <span class="home-tab-sub" id="homeZukanCount">0 / 0</span>
+        </button>
+        <button class="home-tab" id="homeShrineBtn" type="button">
+          <span class="home-tab-name">古社修繕</span>
+        </button>
+        <button class="home-tab" id="homePrologueBtn" type="button">
+          <span class="home-tab-name">重看序章</span>
+        </button>
+      </nav>
     </div>
   </section>
 
@@ -140,8 +154,20 @@
         <div class="spirit-power" id="spiritPower" title="剩餘靈火"></div>
       </div>
       <div class="action-group">
-        <button class="act-btn" id="undoBtn" type="button">復原</button>
-        <button class="act-btn" id="resetBtn" type="button">重置</button>
+        <button class="act-btn util-btn" id="undoBtn" type="button" title="復原" aria-label="復原">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 14L4 9l5-5" />
+            <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+          </svg>
+          <span class="sr-only">復原</span>
+        </button>
+        <button class="act-btn util-btn" id="resetBtn" type="button" title="重置" aria-label="重置">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          <span class="sr-only">重置</span>
+        </button>
         <button class="act-btn hint-btn" id="hintBtn" type="button">天眼通</button>
         <button class="act-btn cast-btn" id="castBtn" type="button">結界發動</button>
       </div>
@@ -338,9 +364,9 @@
   <script src="daily.js?v=17"></script>
   <script src="audio.js?v=11"></script>
   <script src="platform.js?v=1"></script>
-  <script src="game.js?v=36"></script>
-  <script src="i18n/en.js?v=4"></script>
-  <script src="i18n/ja.js?v=5"></script>
+  <script src="game.js?v=38"></script>
+  <script src="i18n/en.js?v=6"></script>
+  <script src="i18n/ja.js?v=7"></script>
   <script src="i18n/i18n.js?v=4"></script>
 </body>
 </html>

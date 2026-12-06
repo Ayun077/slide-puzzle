@@ -57,6 +57,16 @@
   const homeZukanBtn = document.getElementById('homeZukanBtn');
   const homePrologueBtn = document.getElementById('homePrologueBtn');
   const homeRulesBtn = document.getElementById('homeRulesBtn');
+  const homeCase = document.getElementById('homeCase');
+  const homeCaseNo = document.getElementById('homeCaseNo');
+  const homeCaseChapter = document.getElementById('homeCaseChapter');
+  const homeCaseImg = document.getElementById('homeCaseImg');
+  const homeCaseTitle = document.getElementById('homeCaseTitle');
+  const homeCaseMsg = document.getElementById('homeCaseMsg');
+  const homeCaseFrom = document.getElementById('homeCaseFrom');
+  const homeCaseText = document.getElementById('homeCaseText');
+  const homeModeRow = document.getElementById('homeModeRow');
+  const homeZukanCount = document.getElementById('homeZukanCount');
   const backHomeBtn = document.getElementById('backHomeBtn');
 
   const shrineOverlay = document.getElementById('shrineOverlay');
@@ -720,9 +730,10 @@
     stageChapter.textContent = lvl.chapterTitle;
     stageTitle.textContent = lvl.title;
     // 委託簡訊在現身卡與開場劇情已經講過，盤面上方不再常駐；
-    // 有妖術時由妖術列說明，沒有妖術時只留一行操作提示
+    // 僅第 1 關（且無妖術）保留操作提示，其餘關卡收合以放大棋盤呼吸感
     stageSubtitle.textContent = '圈住妖怪，並讓每張符紙上的數字都生效';
-    stageSubtitle.classList.toggle('hidden', Solver.getRuleList(lvl).length > 0);
+    const showSubtitle = !isDailyMode && !isEndlessMode && currentLevelIdx === 0 && Solver.getRuleList(lvl).length === 0;
+    stageSubtitle.classList.toggle('hidden', !showSubtitle);
 
     if (lvl.catLine && !isDailyMode && !isEndlessMode) {
       // 主線的紅繩關已經解說過，每日／無盡就不再重講
@@ -2501,22 +2512,20 @@
     const sealedCount = getSealedYokaiIds().size;
     homeRankTitle.textContent = getRankTitle();
     homeMagatama.textContent = `勾玉 ${meta.magatama}`;
-    homeProgressPill.textContent = `百鬼圖鑑・已封印 ${sealedCount} / ${YOKAI_CATALOG.length}`;
+    homeZukanCount.textContent = `${sealedCount} / ${YOKAI_CATALOG.length}`;
 
     const nextUnclearedIdx = LEVELS.findIndex((l) => !clearedSet.has(l.id));
     if (nextUnclearedIdx === -1) homeStartBtn.textContent = '重溫委託（全章已結案）';
-    else homeStartBtn.textContent = nextUnclearedIdx === 0 ? '接取委託' : `繼續委託（第 ${nextUnclearedIdx + 1} 關）`;
+    else homeStartBtn.textContent = nextUnclearedIdx === 0 ? '接取委託' : '繼續委託';
+    updateHomeCase(nextUnclearedIdx);
 
     const sideOpen = sideModesUnlocked();
-    homeDailyBtn.classList.toggle('locked', !sideOpen);
-    homeEndlessBtn.classList.toggle('locked', !sideOpen);
-    homeEndlessLabel.textContent = !sideOpen
-      ? '第一章後開放'
-      : (meta.endless.best > 0 ? `最高 第 ${meta.endless.best} 夜` : '一夜接一夜，撐到天亮');
-    if (!sideOpen) {
-      homeDailyLabel.textContent = '第一章後開放';
-      return;
-    }
+    homeModeRow.classList.toggle('hidden', !sideOpen);
+    homeProgressPill.classList.toggle('hidden', sideOpen);
+    homeProgressPill.classList.remove('notice');
+    homeProgressPill.textContent = '第一章結案後開放：每日急件・無盡委託';
+    homeEndlessLabel.textContent = meta.endless.best > 0 ? `最高 第 ${meta.endless.best} 夜` : '一夜接一夜，撐到天亮';
+    if (!sideOpen) return;
 
     const dailyLvl = getDailyData().level;
     const dailyDone = meta.daily.lastDate === getTodayKey();
@@ -2526,6 +2535,39 @@
     homeDailyLabel.textContent = dailyDone
       ? (meta.daily.seals ? `今日朱印 ${sealMarks(meta.daily.seals)}・連續 ${streak} 日` : `今日已完成（連續 ${streak} 日）`)
       : (streak > 0 ? `${yName}・連續 ${streak} 日` : yName);
+  }
+
+  // 主頁的「下一件委託」卡：沒封印過的妖怪只給剪影，全部結案就請出玉藻前
+  function updateHomeCase(idx) {
+    const sealed = getSealedYokaiIds();
+    const lvl = idx === -1 ? null : LEVELS[idx];
+    if (!lvl) {
+      const boss = YOKAI_BY_ID.tamamo;
+      homeCaseNo.textContent = '結案';
+      homeCaseChapter.textContent = '';
+      homeCaseTitle.textContent = boss ? boss.name : '';
+      homeCaseImg.src = boss && boss.img ? boss.img : 'assets/tamamo.png';
+      homeCaseImg.classList.remove('silhouette');
+      homeCaseMsg.classList.add('hidden');
+      return;
+    }
+    homeCaseNo.textContent = `第 ${idx + 1} 件委託`;
+    homeCaseChapter.textContent = lvl.chapterTitle || '';
+    homeCaseTitle.textContent = lvl.title;
+    // 雙妖同陣時挑第一隻有立繪的
+    const ys = Solver.yokaiViews(lvl).map((v) => YOKAI_BY_ID[v.yokai.id]).filter(Boolean);
+    const y = ys.find((it) => it.img) || null;
+    homeCaseImg.classList.toggle('hidden', !y);
+    if (y) {
+      homeCaseImg.src = y.img;
+      homeCaseImg.classList.toggle('silhouette', !sealed.has(y.id));
+    }
+    const line = Array.isArray(lvl.intro) && lvl.intro.length ? lvl.intro[0] : null;
+    homeCaseMsg.classList.toggle('hidden', !line);
+    if (line) {
+      homeCaseFrom.textContent = line.speaker || '';
+      homeCaseText.textContent = line.text || '';
+    }
   }
 
   function showHome() {
@@ -2610,6 +2652,10 @@
   });
 
   homeRulesBtn.addEventListener('click', () => rulesOverlay.classList.add('open'));
+  homeCase.addEventListener('click', () => homeStartBtn.click());
+  homeProgressPill.addEventListener('click', () => {
+    showLockedNotice('墨丸：「每日急件？見習生先把第一章的妖怪收乾淨再說。」');
+  });
 
   // =========================================================
   // 百鬼圖鑑 (9 Yokai + 15 Levels)

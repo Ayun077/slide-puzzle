@@ -401,8 +401,6 @@
  "結合鳥居與水流條件，找出唯一不重疊的結界路徑": "Combine torii and stream rules to find the one barrier path",
  "結案": "Case Closed",
  "結界內除了玉藻前本身，恰好還要圈住 9 格——一格一條尾巴。她身邊還藏著一個狐面假數。": "Besides Tamamo-no-Mae herself, the barrier must hold exactly 9 more cells, one per tail. A fox-mask fake number also hides near her.",
- "結界師": "Yokai Seal",
- "結界師・怪談封印": "Yokai Seal · Red-Line Barrier Puzzles",
  "結界法則圖鑑": "Barrier Rules",
  "結界發動": "Cast Barrier",
  "結界發動・妖怪已淨化": "Barrier cast · yokai purified",
@@ -577,5 +575,14 @@
  "老公寓三〇二號房的門縫裡，又伸出了那條白色的脖子；這次，脖子末端纏著兩條貓尾巴。": "From under the door of apartment 302, that white neck stretches out again. This time, two cat tails are wrapped around its end.",
  "雙妖同陣：塗壁隔一格的四格在圈外；貓又恰好兩格在圈內且成直角": "Twin Yokai: cells 2 away from Nurikabe stay outside; exactly 2 of Nekomata's neighbors inside, at a right angle",
  "雙妖同陣：貓又恰好兩格成直角；轆轤首四方直連圈內合計 3 格；有狐面假數": "Twin Yokai: Nekomata exactly 2 at a right angle; Rokurokubi's straight-line inside cells total 3; a fox-mask number lies",
- "{0}＆{1}": "{0} & {1}"
+ "{0}＆{1}": "{0} & {1}",
+ "委託機": "Request machine",
+ "朧月神社": "Oborozuki Shrine",
+ "第 1 件委託": "Case 1",
+ "第 {0} 件委託": "Case {0}",
+ "第一章結案後開放：每日急件・無盡委託": "Daily Rush & Endless Nights unlock after Chapter 1",
+ "紅線事務所": "Red Thread Office",
+ "繼續委託": "Continue",
+ "百鬼注連": "Shimenawa",
+ "百鬼注連・怪談封印": "Shimenawa · Red-Line Yokai Puzzles"
 }
