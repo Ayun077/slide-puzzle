@@ -3526,23 +3526,23 @@ html[data-lang="en"] .home-case-ofuda .home-case-chapter { letter-spacing: 0.04e
 
 /* --- 注連繩 --- */
 .kekkai-rope-shadow {
-  stroke: rgba(40, 20, 10, 0.4);
-  stroke-width: 8;
+  stroke: rgba(0, 0, 0, 0.4);
+  stroke-width: 5.4;
   stroke-linecap: round;
   stroke-linejoin: round;
   transform: translate(1.2px, 2.2px);
   pointer-events: none;
 }
 .kekkai-aura {
-  stroke-width: 14;
+  stroke-width: 10;
   stroke-linecap: round;
   stroke-linejoin: round;
   opacity: 0;
   filter: blur(4px);
 }
 .loop-resonant .kekkai-aura {
-  opacity: 0.5;
-  stroke-width: 15;
+  opacity: 0.4;
+  stroke-width: 10;
   animation: ropeGlow 1.8s ease-in-out infinite;
 }
 @keyframes ropeGlow {
@@ -3550,28 +3550,11 @@ html[data-lang="en"] .home-case-ofuda .home-case-chapter { letter-spacing: 0.04e
   50% { opacity: 0.45; }
 }
 .kekkai-line {
-  stroke-width: 6.4;
+  stroke-width: 4.2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.loop-resonant .kekkai-line { stroke-width: 6.8; }
-.kekkai-rope-twist {
-  fill: none;
-  stroke-width: 6.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  pointer-events: none;
-}
-.rope-twist-dark { fill: rgba(30, 6, 8, 0.34); }
-.rope-twist-light { fill: rgba(255, 240, 220, 0.32); }
-.kekkai-rope-sheen {
-  stroke: rgba(255, 245, 230, 0.35);
-  stroke-width: 1.3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transform: translate(-0.8px, -1.4px);
-  pointer-events: none;
-}
+.loop-resonant .kekkai-line { stroke-width: 4.4; }
 .kekkai-grow-flash {
   stroke: rgba(255, 248, 230, 0.9);
   stroke-width: 3;
@@ -3587,7 +3570,7 @@ html[data-lang="en"] .home-case-ofuda .home-case-chapter { letter-spacing: 0.04e
 .kekkai-rope-light { display: none; }
 
 /* 白線在白紙上看不見：加深邊 */
-[data-thread="shiro"] .kekkai-rope-shadow { stroke: rgba(40, 20, 10, 0.65); stroke-width: 9; }
+[data-thread="shiro"] .kekkai-rope-shadow { stroke: rgba(0, 0, 0, 0.65); stroke-width: 6; }
 
 /* --- 紙垂：繩子閉合後輕輕晃 --- */
 .kekkai-shide {
@@ -3655,3 +3638,47 @@ html[data-lang="en"] .home-case-ofuda .home-case-chapter { letter-spacing: 0.04e
   color: #e9d7a8;
   box-shadow: 0 3px 0 #000, 0 5px 8px rgba(0, 0, 0, 0.4);
 }
+
+/* =========================================================
+   2026-12-06：定案——藍染和紙＋毛筆朱墨（飛白、轉角積墨）
+   ========================================================= */
+/* 毛筆朱墨線 */
+[data-rope="fude"] .kekkai-rope-shadow { stroke-width: 4.4; opacity: 0.55; }
+[data-rope="fude"] .kekkai-aura { stroke-width: 8; }
+[data-rope="fude"] .kekkai-line.rope-fude { stroke-width: 4.4; fill: none; }
+.rope-fude-hihaku {
+  fill: none;
+  stroke: rgba(30, 45, 75, 0.6);
+  stroke-width: 1.1;
+  stroke-dasharray: 18 7 9 12 26 5;
+  stroke-linecap: round;
+  transform: translate(0.6px, -1.2px);
+  pointer-events: none;
+}
+.rope-fude-hihaku.b { stroke-dasharray: 7 15 22 6 11 9; transform: translate(-0.8px, 1.4px); opacity: 0.7; }
+.kekkai-line.rope-fude-pool { fill: var(--thread); stroke: none !important; }
+.app-shell.purified .kekkai-line.rope-fude-pool { fill: var(--gold); }
+
+/* 藍染和紙：靛藍紙、淡金格線，外圍黑漆托盤 */
+[data-board="ai"] .board-washi-sheet { fill: url(#washiTone); stroke: rgba(233, 196, 106, 0.3); }
+[data-board="ai"] .washi-tone-c { stop-color: #314772; }
+[data-board="ai"] .washi-tone-e { stop-color: #1b2843; }
+[data-board="ai"] .washi-fiber-stroke { stroke: #b9c7e2; }
+[data-board="ai"] .washi-fiber-dot { fill: #b9c7e2; opacity: 0.25; }
+[data-board="ai"] .board-washi-fiber { opacity: 0.45; }
+[data-board="ai"] .board-ink-grid line { stroke: rgba(233, 196, 106, 0.22); }
+[data-board="ai"] .board-brush-frame { stroke: rgba(233, 196, 106, 0.7); stroke-width: 2.4; }
+[data-board="ai"] .ink-wash.seal { fill: rgba(205, 60, 70, 0.26); }
+[data-board="ai"] .app-shell.purified .ink-wash.seal { fill: rgba(233, 196, 106, 0.3); }
+[data-board="ai"] .ink-wash.safe { fill: rgba(140, 180, 230, 0.12); }
+[data-board="ai"] .safe-ensou { stroke: #9fc3ea; }
+[data-board="ai"] .yokai-frame-unsealed { stroke: rgba(233, 196, 106, 0.5); }
+[data-board="ai"] .ink-ripple { stroke: #e9d7a8; }
+[data-board="ai"] .board-wrap {
+  background:
+    radial-gradient(ellipse at 50% 46%, rgba(120, 160, 230, 0.08), transparent 62%),
+    linear-gradient(180deg, #0f1420, #090c13);
+  box-shadow: inset 0 0 0 1px rgba(233, 196, 106, 0.18), inset 0 0 0 5px #0a0807, inset 0 0 0 6px rgba(233, 196, 106, 0.12), inset 0 0 40px rgba(0, 0, 0, 0.7);
+}
+[data-board="ai"] .tap-legend .brush-mark.mark-seal { background: rgba(205, 60, 70, 0.55); box-shadow: 0 0 0 1px rgba(255, 200, 200, 0.45); }
+[data-board="ai"] .tap-legend .brush-mark.mark-safe { border-color: #9fc3ea; }

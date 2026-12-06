@@ -377,6 +377,9 @@
   // 視覺風格收斂成一套「勝色夜行」；舊存檔裡的其他風格一律改回這套
   function initTheme() {
     document.body.setAttribute('data-theme', 'kachiiro-yakou');
+    // 盤面：藍染和紙＋毛筆朱墨（CSS 以這兩個旗標切換樣式）
+    document.body.dataset.board = 'ai';
+    document.body.dataset.rope = 'fude';
     try {
       localStorage.removeItem(THEME_KEY);
     } catch {}
@@ -982,11 +985,16 @@
       .forEach(([fx, fy, fr]) => fiber.appendChild(createSvgEl('circle', { cx: fx, cy: fy, r: fr, class: 'washi-fiber-dot' })));
     defs.appendChild(fiber);
 
-    // 扭繩：45° 斜紋疊在繩子上，橫豎兩向看起來都是扭轉的
-    const twist = createSvgEl('pattern', { id: 'ropeTwist', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
-    twist.appendChild(createSvgEl('rect', { width: 2.4, height: 6, class: 'rope-twist-dark' }));
-    twist.appendChild(createSvgEl('rect', { x: 3.4, width: 1, height: 6, class: 'rope-twist-light' }));
-    defs.appendChild(twist);
+    // 毛筆：邊緣粗糙
+    const brush = createSvgEl('filter', { id: 'brushRough', x: '-5%', y: '-5%', width: '110%', height: '110%' });
+    brush.appendChild(createSvgEl('feTurbulence', { type: 'fractalNoise', baseFrequency: '0.35', numOctaves: '2', seed: '3', result: 'n' }));
+    brush.appendChild(createSvgEl('feDisplacementMap', { in: 'SourceGraphic', in2: 'n', scale: '2.6', xChannelSelector: 'R', yChannelSelector: 'G' }));
+    defs.appendChild(brush);
+    // 和紙色調：中央亮、四周暗（夜色、藍染用）
+    const tone = createSvgEl('radialGradient', { id: 'washiTone', cx: '50%', cy: '45%', r: '70%' });
+    tone.appendChild(createSvgEl('stop', { offset: '0%', class: 'washi-tone-c' }));
+    tone.appendChild(createSvgEl('stop', { offset: '100%', class: 'washi-tone-e' }));
+    defs.appendChild(tone);
 
     // 墨染：邊緣暈開
     const inkBleed = createSvgEl('filter', { id: 'inkBleed', x: '-4%', y: '-4%', width: '108%', height: '108%' });
@@ -1375,9 +1383,19 @@
       const ropeAttrs = { d: ropeD, fill: 'none' };
       lineGroup.appendChild(createSvgEl('path', { ...ropeAttrs, class: 'kekkai-rope-shadow' }));
       lineGroup.appendChild(createSvgEl('path', { ...ropeAttrs, class: 'kekkai-aura' }));
-      lineGroup.appendChild(createSvgEl('path', { ...ropeAttrs, class: 'kekkai-line' }));
-      lineGroup.appendChild(createSvgEl('path', { ...ropeAttrs, class: 'kekkai-rope-twist', stroke: 'url(#ropeTwist)' }));
-      lineGroup.appendChild(createSvgEl('path', { ...ropeAttrs, class: 'kekkai-rope-sheen' }));
+      // 毛筆朱墨：粗糙邊＋飛白，轉角處停筆積墨
+      const brushG = createSvgEl('g', { filter: 'url(#brushRough)' });
+      brushG.appendChild(createSvgEl('path', { ...ropeAttrs, class: 'kekkai-line rope-fude' }));
+      brushG.appendChild(createSvgEl('path', { ...ropeAttrs, class: 'rope-fude-hihaku' }));
+      brushG.appendChild(createSvgEl('path', { ...ropeAttrs, class: 'rope-fude-hihaku b' }));
+      for (const [vKey, nb] of adj.entries()) {
+        if (nb.length !== 2) continue;
+        const [a, b] = nb.map((k) => String(k).split(',').map(Number));
+        if (a[0] === b[0] || a[1] === b[1]) continue;
+        const [vr, vc] = vKey.split(',').map(Number);
+        brushG.appendChild(createSvgEl('circle', { cx: PAD + vc * CELL, cy: PAD + vr * CELL, r: 3.6, class: 'kekkai-line rope-fude-pool' }));
+      }
+      lineGroup.appendChild(brushG);
     }
     // 新長出來的那一段：一道淡光從一端畫過去
     for (const s of segments) {
@@ -2019,15 +2037,11 @@
     const spiritSet = new Set((lvl.spirits || []).map(([r, c]) => `${r},${c}`));
     const catSet = new Set((lvl.cats || []).map(([r, c]) => `${r},${c}`));
     const clueSet = new Set((lvl.clues || []).map((cl) => `${cl.r},${cl.c}`));
-    const nearKnown = (r, c) => {
-      const dirs = [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]];
-      return dirs.some(([dr, dc]) => {
-        const nr = r + dr;
-        const nc = c + dc;
-        if (nr < 0 || nr >= lvl.rows || nc < 0 || nc >= lvl.cols) return false;
-        return clueSet.has(`${nr},${nc}`) || (grid[nr][nc] !== 0 && (dr !== 0 || dc !== 0));
-      });
-    };
+    const nbrs4 = (r, c) => [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]
+      .filter(([nr, nc]) => nr >= 0 && nr < lvl.rows && nc >= 0 && nc < lvl.cols);
+    // 緊貼玩家已塗的封印格：提示這種格子，玩家能直接把結界往外接
+    const touchesSealed = (r, c) => nbrs4(r, c).filter(([nr, nc]) => grid[nr][nc] === 1).length;
+    const nearClue = (r, c) => clueSet.has(`${r},${c}`) || nbrs4(r, c).some(([nr, nc]) => clueSet.has(`${nr},${nc}`));
 
     let best = null;
     for (let r = 0; r < lvl.rows; r++) {
@@ -2035,6 +2049,8 @@
         const want = lvl.solution[r][c] === 1 ? 1 : 2;
         const cur = grid[r][c];
         if (cur === want) continue;
+        // 安全區不必標也能過關：沒塗的安全格不浪費天眼通
+        if (cur === 0 && want === 2) continue;
 
         const trivial = spiritSet.has(`${r},${c}`) || isInsideYokai(lvl, r, c) || catSet.has(`${r},${c}`);
         let priority;
@@ -2052,11 +2068,10 @@
             ? (isSumimaru ? '式神墨丸（避）不可被封入結界，此格屬於安全區。' : '墨丸的貓形式神（避）不可被封入結界，此格屬於安全區。')
             : '妖怪必須被完整包在紅線內，此格屬於封印區。';
         } else {
-          // 優先揭示靠近數字或已佈陣處的格子，讓玩家能接著推理
-          priority = nearKnown(r, c) ? 2 : 3;
-          reason = want === 1
-            ? '天眼通看穿：這格屬於「封印區」。'
-            : '天眼通看穿：這格屬於「安全區」。';
+          // 先接著玩家已塗的格子往外延伸，其次靠近數字的格子
+          const touch = touchesSealed(r, c);
+          priority = touch ? 2 - touch * 0.1 : (nearClue(r, c) ? 3 : 3.5);
+          reason = '天眼通看穿：這格屬於「封印區」。';
         }
         if (!best || priority < best.priority) {
           best = { r, c, want, priority, reason };
