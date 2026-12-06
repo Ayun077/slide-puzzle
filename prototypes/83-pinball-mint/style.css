@@ -141,30 +141,6 @@ body[data-chapter="9"] {
   border-bottom: 1px dashed rgba(36, 25, 18, 0.14);
 }
 .side-kv:last-child { border-bottom: none; }
-.venture-row {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  margin: 6px 0;
-}
-.venture-input {
-  width: 84px;
-  padding: 4px 6px;
-  border: 1.5px solid #241912;
-  background: #fff9ec;
-  font-weight: 900;
-  font-size: 12px;
-  color: #241912;
-}
-.venture-qbtn {
-  padding: 3px 7px;
-  font-size: 10.5px;
-  font-weight: 900;
-  border: 1px solid #241912;
-  background: #e6d2a8;
-  color: #241912;
-  cursor: pointer;
-}
 
 .parlor-bg {
   width: min(96vw, 456px);
@@ -427,15 +403,6 @@ body[data-chapter="9"] {
 .svg-plate:hover .plate-coast-rim {
   stroke: #fff3a8;
   stroke-width: 2.6px;
-}
-.venture-map-plate {
-  transition: transform 0.14s ease, filter 0.14s ease;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-.venture-map-plate:hover {
-  transform: translateY(-2px);
-  filter: drop-shadow(0 4px 10px rgba(245, 220, 140, 0.35));
 }
 .svg-plate.locked-plate {
   cursor: not-allowed;
@@ -1513,11 +1480,6 @@ body[data-chapter="9"] {
   85% { opacity: 0.65; }
   100% { transform: translate(-48px, 86px) rotate(140deg); opacity: 0; }
 }
-@keyframes ventureSheen {
-  0%, 68% { transform: translateX(-40px) skewX(-22deg); opacity: 0; }
-  78% { opacity: 0.85; }
-  100% { transform: translateX(175px) skewX(-22deg); opacity: 0; }
-}
 @keyframes clearedGlow {
   0%, 100% { filter: drop-shadow(0 0 0 rgba(245, 220, 140, 0)); }
   50% { filter: drop-shadow(0 0 5px rgba(245, 220, 140, 0.55)); }
@@ -1546,7 +1508,6 @@ body[data-chapter="9"] {
 .map-cloud.c1 { animation: cloudDrift 30s ease-in-out infinite; }
 .map-cloud.c2 { animation: cloudDrift 38s ease-in-out infinite reverse; }
 .map-cloud.c3 { animation: cloudDrift 34s ease-in-out infinite; animation-delay: -12s; }
-.venture-sheen { animation: ventureSheen 4.2s ease-in-out infinite; }
 .map-petal { fill: rgba(255, 214, 222, 0.72); transform-box: fill-box; transform-origin: center; }
 .map-petal.p1 { animation: petalFall 10s linear infinite; }
 .map-petal.p2 { fill: rgba(245, 220, 140, 0.65); animation: petalFall 12s linear infinite; animation-delay: -3s; }

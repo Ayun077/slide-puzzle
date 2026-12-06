@@ -141,7 +141,6 @@
   const draftDesc = document.getElementById('draftDesc');
   const draftChoices = document.getElementById('draftChoices');
   const draftRerollBtn = document.getElementById('draftRerollBtn');
-  const draftCashOutBtn = document.getElementById('draftCashOutBtn');
   const sidePanelLeft = document.getElementById('sidePanelLeft');
   const sidePanelRight = document.getElementById('sidePanelRight');
 
@@ -165,6 +164,12 @@
     const day = String(d.getDate()).padStart(2, '0');
     return `${y}-${m}-${day}`;
   }
+
+  // 對戰模擬用的亂數：對戰時改用對局種子，讓伺服器能用同一份操作紀錄重跑出相同結果；
+  // 單機照舊用 Math.random。只影響畫面的特效（火花、飄字）一律用 Math.random，不能改用這個。
+  function simRand() { return (run && run.simRng) ? run.simRng() : Math.random(); }
+  // 單機升級在對戰中一律不生效（對戰要公平，也不能讓房主自己的存檔影響結果）
+  function upg(k) { return (run && run.vs) ? 0 : ((save.upgrades && save.upgrades[k]) || 0); }
 
   function makeSeededRng(seedStr) {
     let h = 2166136261 >>> 0;
@@ -223,7 +228,6 @@
       claimedAch: [],
       endlessBestWave: 0,
       endlessBestCash: 0,
-      ventureBestMult: 0,
       dailyClearedDate: '',
       dailyBest: {},
       dailyStatsDate: getTodayKey(),
@@ -1944,19 +1948,6 @@
     return 80 + unlockedCh * 25;
   }
 
-  function ventureMult(wavesCleared) {
-    const table = [1, 1.15, 1.35, 1.65, 2.05, 2.55];
-    if (wavesCleared < table.length) return table[Math.max(0, wavesCleared)];
-    return Math.min(4.5, Number((2.55 + (wavesCleared - 5) * 0.40).toFixed(2)));
-  }
-
-  function ventureMaxStake() {
-    let unlocked = 1;
-    for (let ch = 1; ch < CAMPAIGN_CHAPTERS; ch++) {
-      if (isChapterUnlocked(ch)) unlocked += 1;
-    }
-    return 200 + (unlocked - 1) * 150;
-  }
 
   const BOSS_INFO = {
     tax:      { tag: '稅吏抽成', tagJa: '税吏徴収', tagEn: 'Tax Line',     desc: '帳單稅吏：彈珠越過中線若連擊未滿 5，幣值被抽稅 12%', descJa: '税吏の目：中線通過時に5連鎖未満なら価値12%徴収', descEn: 'Below 5 combos at midline: -12% ball value tax' },
@@ -3975,7 +3966,7 @@
     c.restore();
   }
 
-  function buildShowaJapanMapSvg(onSelect, onLocked, onHover, onVenture) {
+  function buildShowaJapanMapSvg(onSelect, onLocked, onHover) {
     const NS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('class', 'japan-map-svg');
@@ -4064,12 +4055,6 @@
       });
       defs.appendChild(cp);
     });
-    const vClip = document.createElementNS(NS, 'clipPath');
-    vClip.setAttribute('id', 'clipVenturePlate');
-    const vClipPath = document.createElementNS(NS, 'path');
-    vClipPath.setAttribute('d', 'M 548,294 L 564,242 L 578,202 L 614,198 L 642,222 L 648,266 L 622,318 Z');
-    vClip.appendChild(vClipPath);
-    defs.appendChild(vClip);
     svg.appendChild(defs);
 
     // Ambient Drifting Woodblock Sea Clouds
@@ -4316,13 +4301,11 @@
       }
     });
 
-    // Clickable Tohoku Polygon Plate for 千兩倍增台 (Venture Vault)
-    if (onVenture) {
+    // 東北：純裝飾陸地（原本是千兩倍增台的入口，2026-12-06 拿掉）
+    {
       const vg = document.createElementNS(NS, 'g');
-      vg.setAttribute('class', 'svg-plate venture-map-plate');
-      vg.setAttribute('data-venture', '1');
-      vg.style.cursor = 'pointer';
-
+      vg.setAttribute('class', 'svg-plate');
+      vg.setAttribute('pointer-events', 'none');
       const vd = 'M 548,294 L 564,242 L 578,202 L 614,198 L 642,222 L 648,266 L 622,318 Z';
       const vShadow = document.createElementNS(NS, 'path');
       vShadow.setAttribute('d', vd);
@@ -4330,70 +4313,18 @@
       vShadow.setAttribute('transform', 'translate(0, 7)');
       vShadow.setAttribute('opacity', '0.72');
       vg.appendChild(vShadow);
-
       const vWood = document.createElementNS(NS, 'path');
       vWood.setAttribute('d', vd);
       vWood.setAttribute('fill', '#4a2e1a');
       vWood.setAttribute('transform', 'translate(0, 3.5)');
       vg.appendChild(vWood);
-
       const vFace = document.createElementNS(NS, 'path');
       vFace.setAttribute('d', vd);
-      vFace.setAttribute('fill', '#5e1a16');
-      vFace.setAttribute('stroke', '#f5dc8c');
-      vFace.setAttribute('stroke-width', '2.2');
+      vFace.setAttribute('fill', '#3a4a3c');
+      vFace.setAttribute('stroke', '#c9a35a');
+      vFace.setAttribute('stroke-width', '1.6');
       vFace.setAttribute('class', 'plate-coast-rim');
       vg.appendChild(vFace);
-
-      const vSeal = document.createElementNS(NS, 'circle');
-      vSeal.setAttribute('cx', '602'); vSeal.setAttribute('cy', '225');
-      vSeal.setAttribute('r', '12'); vSeal.setAttribute('fill', '#a82b24');
-      vSeal.setAttribute('stroke', '#f5dc8c'); vSeal.setAttribute('stroke-width', '1.6');
-      vSeal.setAttribute('pointer-events', 'none');
-      vg.appendChild(vSeal);
-
-      const vSealTxt = document.createElementNS(NS, 'text');
-      vSealTxt.setAttribute('x', '602'); vSealTxt.setAttribute('y', '229.5');
-      vSealTxt.setAttribute('text-anchor', 'middle'); vSealTxt.setAttribute('font-size', '11');
-      vSealTxt.setAttribute('font-weight', '900'); vSealTxt.setAttribute('fill', '#fff8ea');
-      vSealTxt.setAttribute('pointer-events', 'none');
-      vSealTxt.textContent = L('倍', '倍', 'x6');
-      vg.appendChild(vSealTxt);
-
-      const vTitle = document.createElementNS(NS, 'text');
-      vTitle.setAttribute('x', '600'); vTitle.setAttribute('y', '256');
-      vTitle.setAttribute('text-anchor', 'middle');
-      vTitle.setAttribute('font-size', '13'); vTitle.setAttribute('font-weight', '900');
-      vTitle.setAttribute('fill', '#f5dc8c'); vTitle.setAttribute('stroke', '#140b06');
-      vTitle.setAttribute('stroke-width', '3'); vTitle.setAttribute('paint-order', 'stroke');
-      vTitle.setAttribute('pointer-events', 'none');
-      vTitle.textContent = L('千兩倍增', '千両倍増', 'Venture');
-      vg.appendChild(vTitle);
-
-      const vSub = document.createElementNS(NS, 'text');
-      vSub.setAttribute('x', '598'); vSub.setAttribute('y', '275');
-      vSub.setAttribute('text-anchor', 'middle');
-      vSub.setAttribute('font-size', '10.5'); vSub.setAttribute('font-weight', '800');
-      vSub.setAttribute('fill', '#fbf3df'); vSub.setAttribute('stroke', '#140b06');
-      vSub.setAttribute('stroke-width', '2.5'); vSub.setAttribute('paint-order', 'stroke');
-      vSub.setAttribute('pointer-events', 'none');
-      vSub.textContent = '1.15x~4.5x';
-      vg.appendChild(vSub);
-
-      const vSheen = document.createElementNS(NS, 'rect');
-      vSheen.setAttribute('x', '510');
-      vSheen.setAttribute('y', '185');
-      vSheen.setAttribute('width', '42');
-      vSheen.setAttribute('height', '160');
-      vSheen.setAttribute('fill', 'rgba(253, 224, 71, 0.28)');
-      vSheen.setAttribute('clip-path', 'url(#clipVenturePlate)');
-      vSheen.setAttribute('class', 'venture-sheen');
-      vSheen.setAttribute('pointer-events', 'none');
-      vg.appendChild(vSheen);
-
-      vg.addEventListener('mouseenter', () => { if (onHover) onHover('venture'); });
-      vg.addEventListener('mouseleave', () => { if (onHover) onHover(null); });
-      vg.addEventListener('click', () => onVenture());
       svg.appendChild(vg);
     }
 
@@ -4878,38 +4809,14 @@
           ch => {
             if (!statusMsgEl) return;
             if (ch === null) { statusMsgEl.textContent = defaultFooter; return; }
-            if (ch === 'venture') {
-              statusMsgEl.textContent = L(
-                `【千兩倍增台】自訂押注（目前上限 ${ventureMaxStake()} 錠）！過波倍率攀升（1.15x→1.35x→1.65x→2.05x→2.55x，最高 4.5x），見好就收或全額歸零！`,
-                `【千両倍増台】自由賭け（現在上限 ${ventureMaxStake()}）！波突破で倍率上昇（1.15x→1.35x→1.65x→2.05x→2.55x、最大 4.5x）！`,
-                `Venture Vault (Max ${ventureMaxStake()}): Multipliers climb (1.15x->1.35x->1.65x->2.05x->2.55x, cap 4.5x). Cash out or bust!`
-              );
-              return;
-            }
             const cur = CHAPTER_I18N[ch];
             const gm = REGION_GIMMICKS[ch];
             if (cur && gm) {
               statusMsgEl.textContent = `【${L(cur.zh, cur.ja, cur.en)}·${L(gm.zh, gm.ja, gm.en)}】${L(gm.descZh, gm.descJa, gm.descEn)}`;
             }
-          },
-          () => {
-            sfxWoodThud();
-            hubStageView = 'challenge';
-            renderHub();
-            setTimeout(() => {
-              const inp = document.getElementById('ventureStakeInput');
-              if (inp) {
-                inp.scrollIntoView({ block: 'center', behavior: 'smooth' });
-                inp.focus();
-              }
-            }, 60);
           }
         );
         inner.appendChild(svgMap);
-        if (clearedCnt < 2) {
-          const vp = svgMap.querySelector('.venture-map-plate');
-          if (vp) vp.style.display = 'none';
-        }
         hubContent.appendChild(mapCard);
       } else if (hubStageView === 'region') {
         if (!isChapterUnlocked(activeChapter)) activeChapter = 0;
@@ -5250,46 +5157,6 @@
         `;
         sCard.querySelector('button').addEventListener('click', () => openVsShop());
         hubContent.appendChild(sCard);
-        // Venture Vault (Multiplier Risk/Reward Mode)
-        const vMin = 20;
-        const vMax = ventureMaxStake();
-        const vCap = Math.min(save.gems, vMax);
-        const vDef = Math.min(vCap, Math.max(vMin, Math.floor(vCap * 0.5)));
-        const vCard = document.createElement('div');
-        vCard.className = 'showa-card full-span-card boss-card';
-        vCard.innerHTML = `
-          <div class="showa-card-inner">
-            <div class="card-title-row">
-              <h3>${L('千兩倍增台 · 高倍率試煉','千両倍増台・高倍率試練','Venture Vault · Multiplier Run')}</h3>
-              <span class="hanko-mini jade">${L(`上限 ${vMax} 錠 · 最高 x${save.ventureBestMult || 0}`, `上限 ${vMax}・最高 x${save.ventureBestMult || 0}`, `Cap ${vMax} · Best x${save.ventureBestMult || 0}`)}</span>
-            </div>
-            <div class="card-info">
-              ${L(`押注金錠（隨開拓區數解鎖上限，目前 ${vMax} 錠）！過波倍率攀升（1.15x→1.35x→1.65x→2.05x→2.55x，封頂 4.5x），隨時見好就收；破產歸零！`,
-                  `金塊を賭けて挑戦（現在上限 ${vMax}）！1波突破ごとに倍率上昇（1.15x→1.35x→1.65x→2.05x→2.55x、上限4.5x）！破産で没収！`,
-                  `Stake ingots (Cap ${vMax}, grows per region)! Multipliers rise (1.15x->1.35x->1.65x->2.05x->2.55x, cap 4.5x). Cash out or bust!`)}
-              <div class="venture-row">
-                <input id="ventureStakeInput" class="venture-input" type="number" min="${vMin}" max="${Math.max(vMin, vCap)}" value="${vDef}" />
-                <button type="button" class="venture-qbtn" data-pct="0.25">25%</button>
-                <button type="button" class="venture-qbtn" data-pct="0.5">50%</button>
-                <button type="button" class="venture-qbtn" data-pct="1">MAX</button>
-              </div>
-            </div>
-            <button id="ventureStartBtn" class="enamel-btn primary" ${save.gems >= vMin ? '' : 'disabled'}>${save.gems >= vMin ? L('投入金錠開打','金塊を賭けて開始','Stake & Play') : L(`至少需 ${vMin} 金錠`, `最低 ${vMin} 金塊必要`, `Need ${vMin} Ingots`)}</button>
-          </div>
-        `;
-        const vInp = vCard.querySelector('#ventureStakeInput');
-        vCard.querySelectorAll('.venture-qbtn').forEach(qb => {
-          qb.addEventListener('click', () => {
-            const pct = Number(qb.dataset.pct);
-            vInp.value = String(Math.max(vMin, Math.min(vCap, Math.floor(vCap * pct))));
-          });
-        });
-        vCard.querySelector('#ventureStartBtn').addEventListener('click', () => {
-          const amt = Math.max(vMin, Math.min(vCap, Math.round(Number(vInp.value) || 0)));
-          if (save.gems < vMin || amt < vMin) return;
-          startStage(0, 'venture', false, amt);
-        });
-        hubContent.appendChild(vCard);
       }
     } else if (activeTab === 'marbles') {
       MARBLES.forEach(m => {
@@ -5670,7 +5537,6 @@
     if (!run) return 0;
     let base = 0;
     if (run.mode === 'endless') base = Math.round(300 * Math.pow(1.58, run.wave));
-    else if (run.mode === 'venture') base = Math.round(650 * Math.pow(2.30, run.wave));
     else if (run.mode === 'daily') {
       const dailyBills = [650, 1850, 4400, 8800];
       base = dailyBills[Math.min(run.wave, dailyBills.length - 1)];
@@ -5683,8 +5549,8 @@
 
   function currentBoss() {
     if (!run) return null;
-    if (run.mode === 'endless' || run.mode === 'venture') {
-      const step = run.mode === 'venture' ? 3 : 4;
+    if (run.mode === 'endless') {
+      const step = 4;
       if (run.wave > 0 && run.wave % step === step - 1) {
         const list = ['tax', 'edgetrap', 'wind', 'curtain', 'sekisho', 'blizzard', 'tycoon'];
         return list[Math.floor(run.wave / step) % list.length];
@@ -5694,7 +5560,7 @@
     return run.stage.boss || null;
   }
 
-  function startStage(stageId, mode = 'campaign', forceCoach = false, ventureStake = 0) {
+  function startStage(stageId, mode = 'campaign', forceCoach = false) {
     stopParlorDemo();
     if (previewRecordId) stopRecordPreview(false);
     ensureDailyFresh();
@@ -5710,16 +5576,7 @@
     const theme = THEMES.find(t => t.id === save.equippedTheme) || THEMES[0];
     const starterRelics = [];
 
-    if (mode === 'venture') {
-      const stake = Math.max(20, Math.min(save.gems, ventureMaxStake(), Math.round(ventureStake || 0)));
-      if (save.gems < 20 || stake < 20) {
-        alert(L('至少需要 20 金錠才能進入千兩倍增台！', '千両倍増台には最低20金塊が必要です！', 'Need at least 20 ingots for Venture Vault!'));
-        return;
-      }
-      save.gems -= stake;
-      persist();
-      ventureStake = stake;
-    } else if ((mode === 'campaign' || mode === 'endless') && !forceCoach) {
+    if ((mode === 'campaign' || mode === 'endless') && !forceCoach) {
       const fee = mode === 'endless' ? endlessEntryFee() : stageEntryFee(stage);
       if (save.gems < fee) {
         alert(L(`荷包比珠匣還空（這台要 ${fee} 錠）。博多屋台的老闆說第一台永遠不收錢，去打打零工吧。`, `財布が玉箱より軽い（この台は ${fee} 必要）。博多屋台の親父いわく、第1台はずっとタダだ。ひと稼ぎしておいで。`, `Your wallet is emptier than your ball tray (this table needs ${fee}). The Hakata stall owner says Stage 1 is always free. Go earn a little.`));
@@ -5766,9 +5623,13 @@
     const prefSpd = (save.settings && save.settings.preferredSpeed) || 1;
     const initSpeed = prefSpd === 3 ? 3 : (prefSpd === 2 ? 2 : 1);
 
+    const vsSeed = mode === 'versus' ? (vsNextSeed || vsNewSeed()) : null;
+    vsNextSeed = null;
     run = {
+      simRng: vsSeed ? makeSeededRng(`vs-${vsSeed}`) : null,
+      vsSeed,
+      vsFixed: mode === 'versus',
       mode,
-      ventureStake: mode === 'venture' ? ventureStake : 0,
       stage, marble, theme,
       mutator: pickedMutator,
       synergyActive: isMarbleSynergy(stage.ch || 0, marble.id),
@@ -6006,7 +5867,7 @@
     run.extraLuckyNextWave = 0;
     count = Math.min(count, pool.length);
     for (let i = 0; i < count; i++) {
-      const idx = Math.floor(Math.random() * pool.length);
+      const idx = Math.floor(simRand() * pool.length);
       const picked = pool.splice(idx, 1)[0];
       if (picked) picked.lucky = true;
     }
@@ -6385,13 +6246,12 @@
           <div class="side-kv"><span>${L('解鎖彈珠','所持玉','Marbles')}</span><strong>${save.unlockedMarbles.length}/10</strong></div>
           <div class="side-kv"><span>${L('緣起圖鑑','縁起物','Relics')}</span><strong>${save.discoveredRelics.length}/12</strong></div>
           <div class="side-kv"><span>${L('地方名物','地方名物','Keepsakes')}</span><strong>${(save.artifacts || []).length}/9</strong></div>
-          <div class="side-kv"><span>${L('千兩倍增','倍増最高','Venture')}</span><strong>x${save.ventureBestMult || 0}</strong></div>
         </div>
         <div class="side-card">
           <div class="side-title">${L('賺金錠秘訣','稼ぎのコツ','Pro Tips')}</div>
           <div class="side-body">
             1. ${L('第壹關永遠免費，可隨時農起始金錠！', '第一台はいつでも無料稼ぎ可能！', 'Stage 1 is always FREE to farm ingots!')}<br>
-            2. ${L('資金充足後可到「挑戰 → 千兩倍增台」倍增金錠！', '資金が貯まったら挑戦→千両倍増台へ！', 'Try Challenge -> Venture Vault to multiply ingots!')}
+            2. ${L('卡關時回前面已通關的地區再打一輪，重關入帳也不少。', '詰まったらクリア済みの地域で稼ぎ直そう。', 'Stuck? Replay cleared regions for steady ingots.')}
           </div>
         </div>
       `;
@@ -6414,12 +6274,10 @@
 
   function updatePlayHUD() {
     if (!run) return;
-    const totalWaves = (run.mode === 'endless' || run.mode === 'venture') ? '∞' : (run.mode === 'daily' ? 4 : run.stage.bills.length);
+    const totalWaves = run.mode === 'endless' ? '∞' : (run.mode === 'daily' ? 4 : run.stage.bills.length);
     stageShortTitle.textContent = run.mode === 'endless'
       ? `${L('無盡','無尽','Endless')} · ${stageTitle(run.stage)}`
-      : run.mode === 'venture'
-        ? `${L('倍增','倍増','Venture')} · x${ventureMult(run.wave)}`
-        : run.mode === 'daily'
+      : run.mode === 'daily'
           ? `${L('每日','本日','Daily')} · ${stageTitle(run.stage)}`
           : stageTitle(run.stage);
     waveVal.textContent = L(`第 ${run.wave + 1}/${totalWaves} 波`, `第 ${run.wave + 1}/${totalWaves} 波`, `Wave ${run.wave + 1}/${totalWaves}`);
@@ -6584,7 +6442,7 @@
       val: m.baseVal
         + Math.floor((run.stage && run.stage.ch ? run.stage.ch : 0) * 1.5)
         + (run.eventBaseValBonus || 0)
-        + (hasArtifactSet('folk') ? 3 : 0)
+        + (!run.vs && hasArtifactSet('folk') ? 3 : 0)
         + (run.mutator && run.mutator.id === 'hot_brass' ? 2 : 0)
         + (m.id === 'shogun' ? Object.values(run.relicLevels || {}).reduce((a, b) => a + b, 0) * 6 : 0)
         + (m.id === 'brass' ? run.pegs.filter(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin').length * 2 : 0),
@@ -6602,7 +6460,7 @@
       inPlay: false,
       launchPower: power,
       chuteDist: -dy,
-      twinSpread: dy > 0 ? (Math.random() < 0.5 ? -22 : 22) : 0,
+      twinSpread: dy > 0 ? (simRand() < 0.5 ? -22 : 22) : 0,
       anchorX: 557,
       anchorY: 650 + dy,
       anchorTime: 0,
@@ -6614,7 +6472,7 @@
     });
 
     run.balls.push(makeBall(0));
-    if (m.splitChance > 0 && Math.random() < m.splitChance) {
+    if (m.splitChance > 0 && simRand() < m.splitChance) {
       const twin = makeBall(24);
       twin.val = Math.max(3, Math.round(twin.val * 0.65));
       run.balls.push(twin);
@@ -6788,26 +6646,8 @@
     draftDesc.textContent = boss && BOSS_INFO[boss]
       ? L(`下波首領詞綴【${BOSS_INFO[boss].tag}】：${BOSS_INFO[boss].desc}`, `次波ボス規則【${T(BOSS_INFO[boss], 'tag')}】：${T(BOSS_INFO[boss], 'desc')}`, `Boss Rule [${T(BOSS_INFO[boss], 'tag')}]: ${T(BOSS_INFO[boss], 'desc')}`)
       : L('挑選一組機台零件、緣起物御守或強化，迎接下一波更高帳單！', 'パーツ・縁起物お守り・強化から1つ選び、次の波へ備えましょう！', 'Pick a part, relic, or boost for the next wave!');
-    if (draftCashOutBtn) {
-      if (run.mode === 'venture') {
-        const curMult = ventureMult(run.wave);
-        const cashOutAmt = Math.round(run.ventureStake * curMult);
-        draftCashOutBtn.textContent = L(`見好就收：領走 +${cashOutAmt} 金錠 (x${curMult})`, `精算して退出 (+${cashOutAmt} 金塊 / x${curMult})`, `Cash Out: +${cashOutAmt} Ingots (x${curMult})`);
-        draftCashOutBtn.classList.remove('hidden');
-      } else {
-        draftCashOutBtn.classList.add('hidden');
-      }
-    }
     renderDraftChoices();
     draftModal.classList.remove('hidden');
-  }
-
-  if (draftCashOutBtn) {
-    draftCashOutBtn.addEventListener('click', () => {
-      if (!run || run.mode !== 'venture') return;
-      draftModal.classList.add('hidden');
-      finishRun(true);
-    });
   }
 
   draftRerollBtn.addEventListener('click', () => {
@@ -6832,14 +6672,6 @@
       reward = run.wave * 20;
       if (run.wave > save.endlessBestWave) save.endlessBestWave = run.wave;
       if (run.cash > save.endlessBestCash) save.endlessBestCash = Math.round(run.cash);
-    } else if (run.mode === 'venture') {
-      if (won) {
-        const mVal = ventureMult(run.wave);
-        reward = Math.round(run.ventureStake * mVal);
-        if (mVal > (save.ventureBestMult || 0)) save.ventureBestMult = mVal;
-      } else {
-        reward = 0;
-      }
     } else if (run.mode === 'daily') {
       const today = getTodayKey();
       const prev = save.dailyBest[today] || 0;
@@ -6973,7 +6805,7 @@
     }
     if (modalDoubleAdBtn) {
       modalDoubleAdBtn.disabled = false;
-      modalDoubleAdBtn.classList.toggle('hidden', !(cgAdsAvailable && reward > 0 && !run.doubledReward && run.mode !== 'venture' && !refundInfo));
+      modalDoubleAdBtn.classList.toggle('hidden', !(cgAdsAvailable && reward > 0 && !run.doubledReward && !refundInfo));
     }
     endModal.classList.remove('hidden');
     // 首領關過關：結算畫面上方先播首領敗陣台詞，首通帝都總裁台再接結局
@@ -7128,8 +6960,12 @@
     return list[Math.floor(Math.random() * list.length)].id;
   }
 
-  function startVersus(stageId) {
+  // 對戰種子：伺服器配對時會發；沒有就自己產生（同機、好友房）
+  let vsNextSeed = null;
+  function vsNewSeed() { return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`; }
+  function startVersus(stageId, seed) {
     vsModal.classList.add('hidden');
+    vsNextSeed = seed || vsNewSeed();
     startStage(stageId == null ? pickVersusStage() : stageId, 'versus');
   }
 
@@ -7165,7 +7001,9 @@
       lids: [null, null],
       ctx: 0,
       uiKey: '',
-      log: []
+      step: 0,          // 已跑完的固定步數（每步 1/120 秒）
+      pending: [],      // 延遲補償排定的發射 { at, o, pwr }
+      log: []           // 操作紀錄 { s: 第幾步之後套用, o, type, data }，伺服器重跑用
     };
     if (vsLadderLine) vsLadderLine.textContent = '';
     run.dropsLeft = VS_DROPS * 2;
@@ -7204,7 +7042,7 @@
     const vs = run.vs;
     const bag = VS_ROUND_PARTS.slice();
     const pool = [];
-    while (pool.length < VS_DRAFT_POOL && bag.length) pool.push({ k: bag.splice(Math.floor(Math.random() * bag.length), 1)[0], by: -1 });
+    while (pool.length < VS_DRAFT_POOL && bag.length) pool.push({ k: bag.splice(Math.floor(simRand() * bag.length), 1)[0], by: -1 });
     vs.placeOrder = [first, 1 - first];
     vs.draft = { pool, order: [first, 1 - first, 1 - first, first], idx: 0 };
     vs.phase = 'draft';
@@ -7218,7 +7056,17 @@
   function vsAction(o, type, data = {}) {
     if (!run || !run.vs || run.gameOver) return false;
     const vs = run.vs;
-    vs.log.push({ t: Math.round(performance.now()), o, type, data });
+    vs.log.push({ s: vs.step, o, type, data: { ...data } });
+    if (type === 'chargeHold') {
+      // 線上延遲補償：先收桿，指定步數後才真正發射（取代原本的 setTimeout，結果才可重現）
+      const c = vs.charge[o];
+      if (!c.on) return false;
+      c.on = false;
+      const pwr = Math.max(0.22, c.pull);
+      c.pull = 0;
+      vs.pending.push({ at: vs.step + Math.max(1, data.steps | 0), o, pwr });
+      return true;
+    }
     if (type === 'chargeStart') {
       if (vs.phase !== 'play' || vs.drops[o] <= 0 || vs.charge[o].on) return false;
       vs.charge[o] = { on: true, pull: 0.22, dir: 1 };
@@ -7336,12 +7184,7 @@
         // 延遲補償：加入者的按鍵要晚半個來回才到，房主自己的發射也延後同樣時間
         const delay = Math.min(250, Math.max(0, (net.rtt || 0) / 2));
         const c = run.vs.charge[o];
-        if (delay > 8 && c.on) {
-          const pwr = Math.max(0.22, c.pull);
-          c.on = false; c.pull = 0;
-          setTimeout(() => { if (run && run.vs) launchFromPlunger(pwr, o); }, delay);
-          return true;
-        }
+        if (delay > 8 && c.on) return vsAction(o, 'chargeHold', { steps: Math.round(delay / (1000 * VS_FIXED_DT)) });
       }
       if (net.role === 'guest') {
         if (type === 'chargeStart') run.vs.charge[o] = { on: true, pull: 0.22, dir: 1 };
@@ -7364,6 +7207,37 @@
     return vsAction(o, type, data);
   }
   function vsMySide(fallback) { return net ? net.side : fallback; }
+
+  // 對戰模擬一律用固定步長推進：畫面更新再快再慢，同一份操作紀錄都跑出同一個結果
+  const VS_FIXED_DT = 1 / 120;
+  let vsAcc = 0;
+  function vsSimStep() {
+    const vs = run.vs;
+    if (vs.pending.length) {
+      const due = vs.pending.filter(p => p.at <= vs.step);
+      if (due.length) {
+        vs.pending = vs.pending.filter(p => p.at > vs.step);
+        due.forEach(p => launchFromPlunger(p.pwr, p.o));
+      }
+    }
+    if ((run.hitStop || 0) > 0) {
+      run.hitStop = Math.max(0, run.hitStop - VS_FIXED_DT);
+    } else if ((run.slowMoTimer || 0) > 0) {
+      run.slowMoTimer = Math.max(0, run.slowMoTimer - VS_FIXED_DT);
+      stepPhysics(VS_FIXED_DT * (run.slowMoScale || 0.35));
+    } else {
+      stepPhysics(VS_FIXED_DT);
+    }
+    if (run && run.vs === vs) vs.step += 1;
+  }
+  function vsAdvance(frameDt) {
+    vsAcc = Math.min(vsAcc + frameDt, 0.25);
+    while (vsAcc >= VS_FIXED_DT && run && run.vs && !run.gameOver) {
+      vsAcc -= VS_FIXED_DT;
+      vsSimStep();
+    }
+    if (run) stepVisuals(frameDt);
+  }
 
   function stepVersusCharge(dt) {
     run.vs.charge.forEach(c => {
@@ -8338,7 +8212,7 @@
 
     // Overkill bonus carryover for clearing well above the bill
     const surplus = run.cash - waveBill;
-    if (surplus > 0 && run.wave + 1 < ((run.mode === 'endless' || run.mode === 'venture') ? 9999 : (run.mode === 'daily' ? 4 : run.stage.bills.length))) {
+    if (surplus > 0 && run.wave + 1 < (run.mode === 'endless' ? 9999 : (run.mode === 'daily' ? 4 : run.stage.bills.length))) {
       const overkillBonus = Math.min(Math.round(waveBill * 0.35), Math.round(surplus * 0.15));
       if (overkillBonus >= 10) {
         addRunCash(overkillBonus);
@@ -8367,14 +8241,14 @@
     save.dailyStats.wavesCleared = (save.dailyStats.wavesCleared || 0) + 1;
     run.wave += 1;
 
-    const maxWaves = (run.mode === 'endless' || run.mode === 'venture') ? 9999 : (run.mode === 'daily' ? 4 : run.stage.bills.length);
+    const maxWaves = run.mode === 'endless' ? 9999 : (run.mode === 'daily' ? 4 : run.stage.bills.length);
     if (run.wave >= maxWaves) {
       finishRun(true);
       return;
     }
 
-    // Endless / Venture board shift every 3 waves
-    if ((run.mode === 'endless' || run.mode === 'venture') && run.wave % 3 === 0) {
+    // Endless board shift every 3 waves
+    if (run.mode === 'endless' && run.wave % 3 === 0) {
       const nextSt = STAGES[(run.wave / 3) % STAGES.length];
       run.stage = nextSt;
       run.pegs = nextSt.buildPegs().map((p, idx) => ({ ...p, id: idx, level: 1, charge: 0, hits: 0, flash: 0, spin: 0, spinVel: 0 }));
@@ -8665,7 +8539,7 @@
         b.vx = (b.vx - 2 * dot * nx) * bounce;
         b.vy = (b.vy - 2 * dot * ny) * bounce;
         if (ny < -0.94 && Math.abs(nx) < 0.12) {
-          b.vx += (Math.random() < 0.5 ? -1 : 1) * 32;
+          b.vx += (simRand() < 0.5 ? -1 : 1) * 32;
         }
         if (sound === 'wood') sfxWoodThud();
       }
@@ -8704,7 +8578,8 @@
     if (run.vs) stepVersusCharge(dt);
 
     const subSteps = 3;
-    const subDt = (dt * run.speed) / subSteps;
+    const spd = run.vs ? 1 : run.speed;
+    const subDt = (dt * spd) / subSteps;
     let m = run.marble;
     const comboExtra = 0;
     const slotW = (CHUTE_X - 22) / 5;
@@ -8719,7 +8594,7 @@
     }
     if (run.gimmick) {
       const gm = run.gimmick;
-      gm.cd = Math.max(0, gm.cd - dt * run.speed);
+      gm.cd = Math.max(0, gm.cd - dt * spd);
       gm.drumFlash = Math.max(0, gm.drumFlash - dt * 2.5);
       gm.gateFlash = Math.max(0, gm.gateFlash - dt * 2.5);
       gm.vortexFlash = Math.max(0, gm.vortexFlash - dt * 2.5);
@@ -8734,7 +8609,7 @@
     }
 
     run.movers.forEach(mv => {
-      mv.x += mv.dir * mv.speed * dt * run.speed;
+      mv.x += mv.dir * mv.speed * dt * spd;
       if (mv.x > mv.maxX) { mv.x = mv.maxX; mv.dir = -1; }
       if (mv.x < mv.minX) { mv.x = mv.minX; mv.dir = 1; }
     });
@@ -8867,7 +8742,7 @@
             if ((b.gimmickCd || 0) <= 0 && Math.hypot(b.x - vx, b.y - vy) < 24 + b.r && b.vy > -120) {
               b.gimmickCd = 0.75;
               b.vy = -540;
-              b.vx += (vIdx === 0 ? 95 : -95) + (Math.random() - 0.5) * 40;
+              b.vx += (vIdx === 0 ? 95 : -95) + (simRand() - 0.5) * 40;
               run.gimmick.ventFlash[vIdx] = 1;
               const ventGot = addGimmickCash(18);
               spawnSpark(vx, vy - 8, '#e86830', 8);
@@ -8899,7 +8774,7 @@
             spawnSpark(278, 392, '#2a85a3', 8);
             addPopup(278, 368, `${L('渦潮+$', '渦潮+$', 'VORTEX+$')}${vortexGot}`, '#1f6f8b');
             if (run.synergyActive) {
-              run.tulipOpen = Math.min(3 + (save.upgrades.tulipBoost || 0), run.tulipOpen + 1);
+              run.tulipOpen = Math.min(3 + upg('tulipBoost'), run.tulipOpen + 1);
               b.splitUsed = false;
               addPopup(278, 348, L('共鳴·開瓣重裂', '共鳴·開花再裂', 'RESONANCE!'), '#1c5e48');
             }
@@ -8916,7 +8791,7 @@
             spawnSpark(gx, 302, '#d13429', 7);
             addPopup(gx, 282, L(`鳥居×${toriiMul}`, `鳥居×${toriiMul}`, `TORII×${toriiMul}`), '#c8342b');
             if (run.synergyActive) {
-              run.tulipOpen = Math.min(3 + (save.upgrades.tulipBoost || 0), run.tulipOpen + 1);
+              run.tulipOpen = Math.min(3 + upg('tulipBoost'), run.tulipOpen + 1);
               addPopup(gx, 264, L('共鳴開瓣', '共鳴開花', 'BLOOM!'), '#1c5e48');
             }
             sfxBrassPin(b.combos + 3);
@@ -8928,8 +8803,8 @@
             if ((b.gimmickCd || 0) <= 0 && (b.gionFanHits || 0) < 2 && Math.hypot(b.x - fx, b.y - fy) < 24 + b.r) {
               b.gimmickCd = 1.35;
               b.gionFanHits = (b.gionFanHits || 0) + 1;
-              b.vy = -430 - Math.random() * 50;
-              b.vx = (fIdx === 0 ? 95 : -95) + (Math.random() - 0.5) * 70;
+              b.vy = -430 - simRand() * 50;
+              b.vx = (fIdx === 0 ? 95 : -95) + (simRand() - 0.5) * 70;
               run.gimmick.fanFlash[fIdx] = 1;
               const fanGot = addGimmickCash(35);
               run.tulipOpen = Math.min(3, run.tulipOpen + 1);
@@ -9036,7 +8911,7 @@
                 run.rings.push({ x: gx, y: gy, r: 16, maxR: 78, color: '#f0d078', life: 1 });
               }
               b.vy = -330;
-              b.vx = (gIdx === 0 ? 125 : -125) + (Math.random() - 0.5) * 60;
+              b.vx = (gIdx === 0 ? 125 : -125) + (simRand() - 0.5) * 60;
               spawnSpark(gx, gy, '#e6b84d', 8);
               addPopup(gx, gy - 18, `${L('造幣+$', '造幣+$', 'MINT+$')}${mintGot}`, '#b8861e');
               sfxBrassPin(b.combos + 4);
@@ -9069,7 +8944,7 @@
         } else {
           b.anchorTime += subDt;
           if (b.anchorTime > 0.6) {
-            b.vx = (b.x < CHUTE_X * 0.5 ? 1 : -1) * (150 + Math.random() * 80);
+            b.vx = (b.x < CHUTE_X * 0.5 ? 1 : -1) * (150 + simRand() * 80);
             b.vy = b.escapeCount >= 1 ? 220 : -210;
             b.anchorTime = 0;
             b.escapeCount += 1;
@@ -9097,15 +8972,15 @@
 
           if (run.tulipOpen > 0) {
             const cx = 22 + 2.5 * slotW;
-            const span = 46 + (save.upgrades.tulipBoost || 0) * 9;
+            const span = 46 + upg('tulipBoost') * 9;
             resolveSegmentCollision(b, cx - span, H - 118, cx - 24, H - 88, 0.78, 'wood');
             resolveSegmentCollision(b, cx + span, H - 118, cx + 24, H - 88, 0.78, 'wood');
           }
 
           if (run.tulipCd <= 0 && Math.hypot(b.x - 278, b.y - 565) < 22) {
             run.tulipCd = 0.6;
-            const maxT = Math.max(3 + (save.upgrades.tulipBoost || 0), relicLv('tulip_spring') > 0 ? 1 + relicLv('tulip_spring') : 0);
-            const addT = (save.upgrades.tulipBoost || 0) >= 2 ? 2 : 1;
+            const maxT = Math.max(3 + upg('tulipBoost'), relicLv('tulip_spring') > 0 ? 1 + relicLv('tulip_spring') : 0);
+            const addT = upg('tulipBoost') >= 2 ? 2 : 1;
             run.tulipOpen = Math.min(maxT, run.tulipOpen + addT);
             addPopup(278, 555, L('花瓣開!','開花!','TULIP!'), '#a82b24');
             sfxChinJara();
@@ -9118,8 +8993,8 @@
               const mdx = p.x - b.x;
               const mdy = p.y - b.y;
               const md = Math.hypot(mdx, mdy);
-              const magReach = 92 + (save.upgrades.magnetField || 0) * 26;
-              const magPull = 400 + (save.upgrades.magnetField || 0) * 90;
+              const magReach = 92 + upg('magnetField') * 26;
+              const magPull = 400 + upg('magnetField') * 90;
               if (md < magReach && md > b.r + p.r + 4) {
                 const upScale = mdy < 0 ? 0.35 : 1;
                 b.vx += (mdx / md) * magPull * subDt;
@@ -9139,10 +9014,10 @@
 
               const dot = b.vx * nx + b.vy * ny;
               const bounce = p.type === 'mult' ? 1.16 : m.bounce;
-              b.vx = (b.vx - 2 * dot * nx) * bounce + (Math.random() - 0.5) * 16;
+              b.vx = (b.vx - 2 * dot * nx) * bounce + (simRand() - 0.5) * 16;
               b.vy = (b.vy - 2 * dot * ny) * bounce;
               if (ny < -0.94 && Math.abs(nx) < 0.12) {
-                b.vx += (Math.random() < 0.5 ? -1 : 1) * 32;
+                b.vx += (simRand() < 0.5 ? -1 : 1) * 32;
               }
 
               const maxHits = p.type === 'mult' ? 3 : p.type === 'fan' ? 2 : 4;
@@ -9245,7 +9120,7 @@
                   let g = 2 + run.basicBonus + bpAdd + mutPinAdd;
                   if (m.id === 'amber') {
                     b.val = Math.min(9999, b.val + 8);
-                    if (Math.random() < 0.35) g += 20;
+                    if (simRand() < 0.35) g += 20;
                   }
                   addRunCash(g);
                   sfxBrassPin(b.combos);
@@ -9322,7 +9197,7 @@
                   if ((b.totalFanHits || 0) < 3) {
                     b.totalFanHits = (b.totalFanHits || 0) + 1;
                     b.vy = -480;
-                    b.vx += (Math.random() - 0.5) * 110;
+                    b.vx += (simRand() - 0.5) * 110;
                   }
                   const add = Math.round(20 * starMul);
                   b.val = Math.min(9999, b.val + add);
@@ -9411,7 +9286,7 @@
             if (slotIdx === neonIdx) {
               const neonAdd = run.synergyActive ? 5 : 3;
               mult += neonAdd;
-              if (run.synergyActive) run.tulipOpen = Math.min(3 + (save.upgrades.tulipBoost || 0), run.tulipOpen + 1);
+              if (run.synergyActive) run.tulipOpen = Math.min(3 + upg('tulipBoost'), run.tulipOpen + 1);
               addPopup(b.x, H - 96, L(`霓虹+x${neonAdd}`, `ネオン+x${neonAdd}`, `NEON+x${neonAdd}`), '#b02d6e');
             }
           }
@@ -9420,15 +9295,15 @@
             const fmLv = relicLv('fuku_mallet');
             if (fmLv > 0) mult += (fmLv === 3 ? 7 : fmLv === 2 ? 4 : 2);
             if (run.tulipOpen > 0) {
-              mult += 2 + (save.upgrades.tulipBoost || 0);
-              if (!(m.id === 'sakura' && Math.random() < 0.50)) {
+              mult += 2 + upg('tulipBoost');
+              if (!(m.id === 'sakura' && simRand() < 0.50)) {
                 run.tulipOpen -= 1;
               } else {
                 addPopup(b.x, H - 102, L('夜櫻留瓣', '夜桜留弁', 'PETAL KEPT'), '#b84b68');
               }
             }
-          } else if (m.id === 'jade' && Math.random() < 0.45) {
-            run.tulipOpen = Math.min(3 + (save.upgrades.tulipBoost || 0), run.tulipOpen + 1);
+          } else if (m.id === 'jade' && simRand() < 0.45) {
+            run.tulipOpen = Math.min(3 + upg('tulipBoost'), run.tulipOpen + 1);
             addPopup(b.x, H - 84, L('翠玉開花', '翡翠開花', 'BLOOM!'), '#1c5e48');
           }
 
@@ -9441,7 +9316,7 @@
             b.val = Math.min(9999, b.val + addB);
             b.inPlay = false;
             b.chuteDist = 0;
-            b.launchPower = 0.45 + Math.random() * 0.35;
+            b.launchPower = 0.45 + simRand() * 0.35;
             b.twinSpread = 0;
             b.x = 557; b.y = 650; b.vx = 0; b.vy = -1250; b.trail = [];
             b.anchorX = 557; b.anchorY = 650; b.anchorTime = 0; b.escapeCount = 0; b.phaseTimer = 0;
@@ -9463,7 +9338,7 @@
           const ldLv = relicLv('lucky_dice');
           const ldChance = ldLv === 3 ? 0.60 : ldLv === 2 ? 0.45 : ldLv === 1 ? 0.30 : 0;
           const ldMult = ldLv === 3 ? 2.0 : ldLv === 2 ? 1.7 : 1.5;
-          if (ldChance > 0 && Math.random() < ldChance) {
+          if (ldChance > 0 && simRand() < ldChance) {
             earned = Math.round(earned * ldMult);
             addPopup(b.x, H - 84, `${L('丁半','丁半','DICE ')}x${ldMult}`, '#a82b24');
           }
@@ -9496,6 +9371,12 @@
       }
     }
 
+    if (!run.vsFixed) stepVisuals(dt);
+  }
+
+  // 只影響畫面的逐幀更新（拖尾、閃光、粒子、飄字、震動）
+  function stepVisuals(dt) {
+    if (!run) return;
     run.balls.forEach(b => { b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > 8) b.trail.shift(); });
     run.pegs.forEach(p => {
       if (p.flash > 0) p.flash -= 1;
@@ -10301,7 +10182,9 @@
     last = now;
     if (run && !gameView.classList.contains('hidden')) {
       run.feverFlash = Math.max(0, (run.feverFlash || 0) - dt * 2.2);
-      if ((run.hitStop || 0) > 0) {
+      if (run.vsFixed && run.vs && !(net && net.role === 'guest')) {
+        vsAdvance(dt);
+      } else if ((run.hitStop || 0) > 0) {
         run.hitStop = Math.max(0, run.hitStop - dt);
       } else if ((run.slowMoTimer || 0) > 0) {
         run.slowMoTimer = Math.max(0, run.slowMoTimer - dt);
@@ -10670,21 +10553,6 @@
           c.fillStyle = '#fbf3df'; c.font = '900 10px "Noto Serif TC", serif';
           c.textAlign = 'center'; c.textBaseline = 'middle';
           c.fillText(L('機關詳','詳細','Rule'), 28, 29);
-        }
-      },
-      {
-        title: L('6. 千兩倍增台（高倍率試煉）', '6. 千両倍増台（高倍率試練）', '6. Venture Vault (High-Stakes)'),
-        desc: L(
-          '依開拓進度投入金錠挑戰高倍數連波！每過 1 波倍率攀升（1.15x→1.35x→1.65x→2.05x→2.55x，封頂 4.5x），過波時隨時可按「見好就收」；一旦未達標則本金歸零！',
-          '開拓数に応じた上限まで金塊を賭ける試練！波突破ごとに倍率上昇（1.15x→1.35x→1.65x→2.05x→2.55x、上限4.5x）、いつでも「利確撤退」可能！',
-          'Stake ingots (cap scales per region) in high-stakes waves! Multipliers climb (1.15x->1.35x->1.65x->2.05x->2.55x, cap 4.5x). Cash Out anytime or bust!'
-        ),
-        draw: (c) => {
-          c.fillStyle = '#5e1a16'; c.fillRect(6, 12, 44, 32);
-          c.strokeStyle = '#f0d078'; c.lineWidth = 2; c.strokeRect(6, 12, 44, 32);
-          c.fillStyle = '#f5dc8c'; c.font = '900 13px "Noto Serif TC", serif';
-          c.textAlign = 'center'; c.textBaseline = 'middle';
-          c.fillText(L('倍增','倍増','x4.5'), 28, 29);
         }
       }
     ];
@@ -11065,6 +10933,18 @@
       save.storySeen = { ...(save.storySeen || {}), prologue: 1 };
       persist();
     });
+  }
+  if (globalThis.__SHOWA_HEADLESS) {
+    globalThis.__SHOWA_HEADLESS.api = {
+      get run() { return run; },
+      startVersus,
+      vsAction,
+      vsAdvance,
+      // 無畫面時特效沒人看，每步清掉，免得記憶體越堆越多
+      vsSimStep() { vsSimStep(); if (run) { run.particles.length = 0; run.popups.length = 0; run.rings.length = 0; } },
+      VS_FIXED_DT
+    };
+    return;
   }
   requestAnimationFrame(loop);
 })();
