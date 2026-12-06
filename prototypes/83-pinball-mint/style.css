@@ -2528,3 +2528,16 @@ html[data-lang="ja"] .hud-badge-bar {
   color: #5a3824;
   padding-left: 38px;
 }
+
+/* ===== 線上排位 ===== */
+.vs-ladder-line { font-weight: 900; color: #24508f; min-height: 1em; margin: 4px 0 0; }
+.vs-ladder-line:empty { display: none; }
+.ladder-card { max-width: 440px; max-height: 86vh; overflow-y: auto; }
+.ladder-me { font-weight: 900; font-size: 13px; }
+.ladder-list { list-style: none; padding: 0; margin: 6px 0; text-align: left; font-size: 13px; }
+.ladder-list li { display: flex; align-items: center; gap: 6px; padding: 3px 4px; border-bottom: 1px dashed rgba(43, 27, 18, 0.25); }
+.ladder-tier { color: #fff8ea; font-size: 10.5px; font-weight: 900; padding: 1px 5px; flex: 0 0 auto; }
+.ladder-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 900; }
+.ladder-rating { font-variant-numeric: tabular-nums; font-weight: 900; }
+.ladder-games { font-size: 11px; color: #7a4a22; flex: 0 0 auto; }
+.ladder-tiers { font-size: 10.5px; color: #7a4a22; }

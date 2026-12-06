@@ -5163,6 +5163,30 @@
         `;
         if (netOk) nCard.querySelector('button').addEventListener('click', () => netShow('menu'));
         hubContent.appendChild(nCard);
+        // 線上排位番付
+        if (netHasServer()) {
+          const lad = save.ladder && save.ladder.id ? save.ladder : null;
+          const rCard = document.createElement('div');
+          rCard.className = 'showa-card full-span-card vs-card';
+          const tName = lad && lad.games > 0 ? ladderTierName(lad.rating) : L('未上榜', '未登録', 'Unranked');
+          rCard.innerHTML = `
+            <div class="showa-card-inner">
+              <div class="card-title-row">
+                <h3>${L('線上排位番付','オンライン番付','Online Ranking')}</h3>
+                <span class="hanko-mini jade"></span>
+              </div>
+              <div class="card-info">
+                ${lad && lad.games > 0
+                  ? L(`目前 ${lad.rating} 分・${lad.wins}/${lad.games} 勝。線上對戰贏了加分、輸了扣分，分數決定階級。`, `現在 ${lad.rating}・${lad.wins}/${lad.games}勝。勝てば加点、負ければ減点。`, `Rating ${lad.rating} · ${lad.wins}/${lad.games} wins. Win to gain, lose to drop.`)
+                  : L('打完一場線上雙人對戰就會上榜（起始 1000 分）。贏了加分、輸了扣分，分數決定階級：見習 → 三等 → 二等 → 一等 → 名人 → 達人 → 番長。', 'オンライン対戦を1戦すると番付入り（初期1000）。', 'Finish one online match to get ranked (start 1000). Win to gain, lose to drop.')}
+              </div>
+              <button class="enamel-btn secondary">${L('看排行榜','番付を見る','View Ranking')}</button>
+            </div>
+          `;
+          rCard.querySelector('.hanko-mini').textContent = tName;
+          rCard.querySelector('button').addEventListener('click', () => openLadderBoard());
+          hubContent.appendChild(rCard);
+        }
         // 對戰外觀鋪
         const sCard = document.createElement('div');
         sCard.className = 'showa-card full-span-card vs-card';
@@ -6968,10 +6992,13 @@
       marLock: [false, false],
       syn: [false, false],
       draft: null,
+      matchId: net && net.role === 'host' ? `${net.code}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}` : null,
+      lids: [null, null],
       ctx: 0,
       uiKey: '',
       log: []
     };
+    if (vsLadderLine) vsLadderLine.textContent = '';
     run.dropsLeft = VS_DROPS * 2;
     versusStartMarble(0);
     gameView.classList.add('vs-mode');
@@ -7295,6 +7322,7 @@
         btn: L('再戰一局', 'もう一戦', 'Rematch'),
         act: 'rematch'
       };
+      if (net && net.role === 'host') { vs.lids = [net.lid || null, net.peerLid || null]; setTimeout(ladderOnOver, 0); }
     } else {
       const firstNext = roundWinner >= 0 ? 1 - roundWinner : vs.placeOrder[1];
       vs.nextFirst = firstNext;
@@ -7709,11 +7737,12 @@
     netLeave(false);
     net = { role, side: role === 'host' ? 0 : 1, code, id: Math.random().toString(36).slice(2), peer: null, lastRx: performance.now(), snapAt: 0, seq: 0, lastSeq: -1 };
     net.tr = makeTransport(code, netOnMessage, netStatus);
+    ladderEnsure().then(l => { if (net) net.lid = l.id; }).catch(() => {});
     net.pinger = setInterval(() => {
       if (!net) return;
-      if (net.role === 'guest' && !net.peer) netSend({ t: 'hello', id: net.id, cos: netMyCos() });
+      if (net.role === 'guest' && !net.peer) netSend({ t: 'hello', id: net.id, cos: netMyCos(), lid: net.lid || null });
       else if (net.role === 'host') netSend({ t: 'ping', id: net.id, ts: performance.now() });
-      else netSend({ t: 'ping', id: net.id });
+      else netSend({ t: 'ping', id: net.id, lid: net.lid || null });
       if (net.peer && performance.now() - net.lastRx > NET_TIMEOUT_MS) netPeerLost();
     }, 1000);
   }
@@ -7755,6 +7784,7 @@
         if (!net.peer) {
           net.peer = m.id;
           net.peerCos = vsCosSanitize(m.cos);
+          net.peerLid = ladderValidId(m.lid);
           netModal.classList.add('hidden');
           startVersus();
           gameView.classList.add('net-mode');
@@ -7764,6 +7794,7 @@
       }
       if (m.id && net.peer && m.id !== net.peer) return;
       net.lastRx = performance.now();
+      if (m.lid) net.peerLid = ladderValidId(m.lid) || net.peerLid;
       if (m.t === 'pong' && typeof m.ts === 'number') {
         const rtt = performance.now() - m.ts;
         if (rtt >= 0 && rtt < 3000) net.rtt = net.rtt == null ? rtt : net.rtt * 0.7 + rtt * 0.3;
@@ -7818,6 +7849,7 @@
       vs: {
         phase: vs.phase, round: vs.round, placer: vs.placer, placeOrder: vs.placeOrder, inv: vs.inv,
         draft: vs.draft, steals: vs.steals, cos: vs.cos, marLock: vs.marLock, syn: vs.syn,
+        mid: vs.matchId || null, lids: [net.lid || null, net.peerLid || null],
         mar: vs.marLock[0] && vs.marLock[1] ? vs.mar : [vs.phase === 'marble' ? null : vs.mar[0], vs.mar[1]], // 盲選：雙方決定前不送出房主的選擇
         drops: vs.drops, cash: vs.cash, roundCash: vs.roundCash, wins: vs.wins, nextFirst: vs.nextFirst,
         charge: vs.charge.map(c => [c.on ? 1 : 0, Math.round(c.pull * 100)]),
@@ -7854,6 +7886,8 @@
       if (keepMine) vs.marLock[mine] = true;
     }
     if (Array.isArray(m.vs.syn)) vs.syn = m.vs.syn;
+    if (m.vs.mid) vs.matchId = String(m.vs.mid).slice(0, 64);
+    if (Array.isArray(m.vs.lids)) vs.lids = m.vs.lids.map(ladderValidId);
     if (m.vs.steals) vs.steals = m.vs.steals;
     if (Array.isArray(m.vs.cos)) vs.cos = m.vs.cos.map(vsCosSanitize);
     m.vs.charge.forEach((c, o) => {
@@ -7897,6 +7931,7 @@
     net.invKey = invKey;
     if (prevPhase !== vs.phase) {
       if (vs.phase === 'play') sfxShowaJackpot(1);
+      if (vs.phase === 'over') ladderOnOver();
       updatePlayHUD();
     }
     if (vs.modal) {
@@ -7932,6 +7967,133 @@
     if (net && !net.peer) netLeave(false);
   });
   window.addEventListener('pagehide', () => netLeave(true));
+  // ===================== 線上排位（ELO） =====================
+  // 伺服器端見 supabase/ladder.sql：雙方各自回報結果、一致才計分。
+  const LADDER_TIERS = [
+    { min: 0, zh: '見習', ja: '見習い', en: 'Novice', col: '#7d6a55' },
+    { min: 900, zh: '三等', ja: '三等', en: '3rd Class', col: '#8a5a2b' },
+    { min: 1050, zh: '二等', ja: '二等', en: '2nd Class', col: '#2f6f5a' },
+    { min: 1200, zh: '一等', ja: '一等', en: '1st Class', col: '#24508f' },
+    { min: 1350, zh: '名人', ja: '名人', en: 'Master', col: '#6b3a8f' },
+    { min: 1500, zh: '達人', ja: '達人', en: 'Grandmaster', col: '#b8322a' },
+    { min: 1700, zh: '番長', ja: '番長', en: 'Boss', col: '#c9973b' }
+  ];
+  function ladderTier(r) { let t = LADDER_TIERS[0]; LADDER_TIERS.forEach(x => { if (r >= x.min) t = x; }); return t; }
+  function ladderTierName(r) { const t = ladderTier(r); return L(t.zh, t.ja, t.en); }
+  function ladderValidId(x) { return typeof x === 'string' && /^[0-9a-f-]{36}$/i.test(x) ? x : null; }
+  function ladderName() { return String(save.playerName || '').trim().slice(0, 12) || L('無名氏', '名無し', 'Anonymous'); }
+
+  async function ladderRpc(fn, body) {
+    if (!netHasServer()) throw new Error('no server');
+    const h = { 'Content-Type': 'application/json', apikey: NET_CFG.anonKey };
+    if (/^eyJ/.test(NET_CFG.anonKey)) h.Authorization = `Bearer ${NET_CFG.anonKey}`;
+    const res = await fetch(`${NET_CFG.supabaseUrl.replace(/\/$/, '')}/rest/v1/rpc/${fn}`, { method: 'POST', headers: h, body: JSON.stringify(body || {}) });
+    if (!res.ok) throw new Error(`${fn} ${res.status}`);
+    return res.json();
+  }
+
+  let ladderPending = null;
+  function ladderEnsure() {
+    if (save.ladder && ladderValidId(save.ladder.id) && save.ladder.secret) {
+      if (save.ladder.name !== ladderName()) {
+        const nm = ladderName();
+        ladderRpc('vs_rename', { p_id: save.ladder.id, p_secret: save.ladder.secret, p_name: nm })
+          .then(() => { save.ladder.name = nm; persist(); }).catch(() => {});
+      }
+      return Promise.resolve(save.ladder);
+    }
+    if (!ladderPending) {
+      const nm = ladderName();
+      ladderPending = ladderRpc('vs_register', { p_name: nm }).then(r => {
+        save.ladder = { id: r.id, secret: r.secret, name: nm, rating: r.rating || 1000, games: 0, wins: 0 };
+        persist();
+        return save.ladder;
+      }).finally(() => { ladderPending = null; });
+    }
+    return ladderPending;
+  }
+
+  const vsLadderLine = document.createElement('p');
+  vsLadderLine.className = 'vs-ladder-line';
+  vsModalDesc.insertAdjacentElement('afterend', vsLadderLine);
+
+  async function ladderOnOver() {
+    if (!net || !run || !run.vs) return;
+    const vs = run.vs;
+    if (!vs.matchId || vs.ladderDone === vs.matchId) return;
+    vs.ladderDone = vs.matchId;
+    const me = net.side;
+    const md = vs.modal || {};
+    const say = t => { if (run && run.vs === vs) vsLadderLine.textContent = t; };
+    let lad;
+    try { lad = await ladderEnsure(); } catch (_) { say(L('排位伺服器連線失敗，本場不計分。', 'ランク戦サーバーに接続できず、今回は記録されません。', 'Ranked server unreachable; not recorded.')); return; }
+    const opp = vs.lids && vs.lids[1 - me];
+    if (!opp || !vs.lids[me] || vs.lids[me] !== lad.id) { say(L('對手未加入排位，本場不計分。', '相手がランク戦未登録のため記録されません。', 'Opponent not ranked; not recorded.')); return; }
+    const winner = md.win === 0 || md.win === 1 ? vs.lids[md.win] : null;
+    say(L('排位結算中…', 'ランク集計中…', 'Updating rank…'));
+    for (let i = 0; i < 10; i++) {
+      let r = null;
+      try { r = await ladderRpc('vs_report', { p_match: vs.matchId, p_id: lad.id, p_secret: lad.secret, p_opp: opp, p_winner: winner }); } catch (_) { r = null; }
+      if (r && r.status === 'done') {
+        save.ladder.rating = r.rating; save.ladder.games = r.games; save.ladder.wins = r.wins;
+        persist();
+        const d = r.delta >= 0 ? `+${r.delta}` : `${r.delta}`;
+        const tierUp = ladderTier(r.rating) !== ladderTier(r.before);
+        say(r.capped
+          ? L(`同一對手 24 小時內已達計分上限，本場不加減分（${r.rating}・${ladderTierName(r.rating)}）`, `同じ相手との24時間上限に達したため変動なし（${r.rating}）`, `Daily cap vs this opponent reached; no change (${r.rating})`)
+          : L(`排位積分 ${r.before} → ${r.rating}（${d}）・${ladderTierName(r.rating)}${tierUp ? '　階級變動！' : ''}`,
+              `ランク ${r.before} → ${r.rating}（${d}）・${ladderTierName(r.rating)}${tierUp ? '　昇降格！' : ''}`,
+              `Rating ${r.before} → ${r.rating} (${d}) · ${ladderTierName(r.rating)}${tierUp ? '  New tier!' : ''}`));
+        return;
+      }
+      if (r && r.status === 'disputed') { say(L('雙方回報結果不一致，本場不計分。', '双方の結果が一致せず、記録されません。', 'Results disagree; not recorded.')); return; }
+      await new Promise(res => setTimeout(res, 2500));
+    }
+    say(L('對手未回報結果，本場暫不計分。', '相手の報告がなく、今回は記録されません。', 'Opponent did not report; not recorded.'));
+  }
+
+  // 排行榜視窗
+  let ladderEl = null;
+  async function openLadderBoard() {
+    if (!ladderEl) {
+      ladderEl = document.createElement('div');
+      ladderEl.className = 'modal ladder-modal';
+      ladderEl.innerHTML = '<div class="modal-card ladder-card"><div class="hanko-seal">番付</div><h2></h2><p class="ladder-me"></p><ol class="ladder-list"></ol><p class="ladder-tiers"></p><div class="modal-actions"><button class="enamel-btn secondary" type="button"></button></div></div>';
+      vsModal.parentNode.appendChild(ladderEl);
+      ladderEl.querySelector('.modal-actions button').addEventListener('click', () => { ladderEl.classList.add('hidden'); renderHub(); });
+    }
+    ladderEl.classList.remove('hidden');
+    ladderEl.querySelector('h2').textContent = L('線上排位番付', 'オンライン番付', 'Online Ranking');
+    ladderEl.querySelector('.modal-actions button').textContent = L('關閉', '閉じる', 'Close');
+    ladderEl.querySelector('.ladder-tiers').textContent = LADDER_TIERS.map(t => `${L(t.zh, t.ja, t.en)} ${t.min}+`).join('　');
+    const meEl = ladderEl.querySelector('.ladder-me');
+    const list = ladderEl.querySelector('.ladder-list');
+    meEl.textContent = L('讀取中…', '読み込み中…', 'Loading…');
+    list.innerHTML = '';
+    try {
+      const lad = await ladderEnsure();
+      const [me, top] = await Promise.all([ladderRpc('vs_me', { p_id: lad.id }), ladderRpc('vs_leaderboard', { p_limit: 50 })]);
+      if (me) { save.ladder.rating = me.rating; save.ladder.games = me.games; save.ladder.wins = me.wins; persist(); }
+      meEl.textContent = me && me.games > 0
+        ? L(`你：${me.rating}・${ladderTierName(me.rating)}　第 ${me.rank} / ${me.total} 名　${me.wins} 勝 ${me.losses} 敗${me.draws ? ` ${me.draws} 和` : ''}`,
+            `あなた：${me.rating}・${ladderTierName(me.rating)}　${me.rank}位 / ${me.total}　${me.wins}勝${me.losses}敗`,
+            `You: ${me.rating} · ${ladderTierName(me.rating)}  #${me.rank} of ${me.total}  ${me.wins}W ${me.losses}L`)
+        : L('你還沒打過排位：線上雙人對戰打完一場就會上榜（起始 1000 分）。', 'まだランク戦の記録がありません（初期 1000）。', 'No ranked games yet. Finish an online match to get ranked (start: 1000).');
+      (top || []).forEach((row, i) => {
+        const li = document.createElement('li');
+        const t = ladderTier(row.rating);
+        const tierEl = document.createElement('span'); tierEl.className = 'ladder-tier'; tierEl.textContent = L(t.zh, t.ja, t.en); tierEl.style.background = t.col;
+        const nameEl = document.createElement('span'); nameEl.className = 'ladder-name'; nameEl.textContent = row.name;
+        const rEl = document.createElement('span'); rEl.className = 'ladder-rating'; rEl.textContent = `${row.rating}`;
+        const gEl = document.createElement('span'); gEl.className = 'ladder-games'; gEl.textContent = L(`${row.wins}/${row.games} 勝`, `${row.wins}/${row.games}勝`, `${row.wins}/${row.games}W`);
+        li.append(`${i + 1}. `, tierEl, nameEl, rEl, gEl);
+        list.appendChild(li);
+      });
+      if (!top || !top.length) list.innerHTML = `<li>${L('目前還沒有人上榜。', 'まだ誰もいません。', 'No one ranked yet.')}</li>`;
+    } catch (_) {
+      meEl.textContent = L('排位伺服器連線失敗，請稍後再試。', 'サーバーに接続できません。', 'Could not reach the ranking server.');
+    }
+  }
   // ===================== 線上對戰區塊結束 =====================
 
 
