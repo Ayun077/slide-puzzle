@@ -1207,3 +1207,13 @@ html[lang=en] .board-mast h1 span, html[lang=ko] .board-mast h1 span { font-size
 .stage.stamp-shake { animation: stampShake .22s ease-out; }
 @keyframes stampShake { 0% { transform: translateY(0); } 30% { transform: translateY(3px); } 60% { transform: translateY(-1px); } 100% { transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .stage.stamp-shake { animation: none; } }
+
+/* ---------- 2026-12-07 健檢：觸控熱區與鍵盤焦點 ---------- */
+/* 齒輪外觀維持 32px，可點範圍往外補到 44px */
+.gear-btn { position: relative; }
+.gear-btn::after { content: ""; position: absolute; inset: -6px; }
+.set-tog { min-height: 36px; position: relative; }
+.set-tog::after { content: ""; position: absolute; inset: -4px 0; }
+.set-actions .btn { min-height: 44px; }
+:focus-visible { outline: 3px solid #b8892b; outline-offset: 2px; }
+.btn:focus-visible, .set-tog:focus-visible, .gear-btn:focus-visible { outline-color: var(--bad); }
