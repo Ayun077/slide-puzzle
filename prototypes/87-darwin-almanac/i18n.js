@@ -34,8 +34,8 @@
       rule1Body: "憑直覺翻開命運牌與模糊預言",
       rule2Title: "親歷抉擇",
       rule2Body: "沒有血條，沒有提示，只有你那顆不太可靠的常識",
-      rule3Title: "正逆雙收",
-      rule3Body: "解鎖正位生還，或逆位載入檔案",
+      rule3Title: "死活都算收藏",
+      rule3Body: "活下來拿正位，蠢死了幫你刻碑入冊",
       enterArchiveBtn: "翻開牌冊 →",
       introHint: "戴上耳機。有些聲音，聽過一次就夠了",
       introBackLink: "← 返回大廳",
@@ -102,7 +102,13 @@
       examVerdict_3: "「勉強保住基因，但有幾次離新聞頭條只差幾公分。」",
       examVerdict_2: "「常識與作死各半，建議先別自己動手修車或接電線。」",
       examVerdict_1: "「五場有四場沒撐過去，達爾文委員會已經記住你的名字。」",
-      examVerdict_0: "「完美避開所有生路。請務必把這張證書裱起來警惕親友。」"
+      examVerdict_0: "「完美避開所有生路。請務必把這張證書裱起來警惕親友。」",
+      truthBetPrompt: "拆封檔案前先猜一題：這案是真實發生，還是網路都市傳說？",
+      truthBetReal: "真實事故",
+      truthBetLegend: "都市傳說",
+      truthBetHit: "鑑定精準！這確實是{type}——檔案已為你展開。",
+      truthBetMiss: "看走眼囉！這其實是{type}——檔案已為你展開。",
+      examAppealBtn: "申請法醫覆議（本場限 1 次重選）"
     },
     en: {
       brandTitle: "Darwin Codex",
@@ -116,8 +122,8 @@
       rule1Body: "Flip a Tarot card and its cryptic omen",
       rule2Title: "Decide Live",
       rule2Body: "No health bar, no hints—just your not-so-reliable common sense",
-      rule3Title: "Dual Archive",
-      rule3Body: "Unlock Upright survival or Reversed infamy",
+      rule3Title: "Live or Be Archived",
+      rule3Body: "Survive for Upright, or get your bad idea engraved Reversed",
       enterArchiveBtn: "Open the Codex →",
       introHint: "Wear headphones. Some sounds you only need to hear once",
       introBackLink: "← Back to Lobby",
@@ -184,7 +190,13 @@
       examVerdict_3: "\"Genes intact, though a couple of close calls nearly made the evening news.\"",
       examVerdict_2: "\"Half survivor, half cautionary tale. Please hire a licensed pro next time.\"",
       examVerdict_1: "\"Four out of five fatal lapses. The Darwin Committee has your file ready.\"",
-      examVerdict_0: "\"Zero survivors. Frame this certificate as a public safety reminder.\""
+      examVerdict_0: "\"Zero survivors. Frame this certificate as a public safety reminder.\"",
+      truthBetPrompt: "Before unsealing the file: real incident, or urban legend?",
+      truthBetReal: "Real Incident",
+      truthBetLegend: "Urban Legend",
+      truthBetHit: "Sharp eye! It really is a {type}—file unsealed below.",
+      truthBetMiss: "Fooled ya! It's actually a {type}—file unsealed below.",
+      examAppealBtn: "Request Forensic Appeal (1 Retry This Run)"
     },
     ja: {
       brandTitle: "ダーウィン牌冊",
@@ -198,8 +210,8 @@
       rule1Body: "直感で運命の札と曖昧な予言をめくる",
       rule2Title: "現場で決断",
       rule2Body: "体力ゲージもヒントもなし。頼りはちょっと怪しいあなたの常識だけ",
-      rule3Title: "正逆両面収集",
-      rule3Body: "正位置の生還か、逆位置の珍事記録を解放",
+      rule3Title: "生死どちらも図鑑入り",
+      rule3Body: "生き延びれば正位置、愚かしく散れば逆位置に刻まれる",
       enterArchiveBtn: "牌冊を開く →",
       introHint: "ヘッドホン推奨。一度聞けば十分な音もある",
       introBackLink: "← ロビーへ戻る",
@@ -266,7 +278,13 @@
       examVerdict_3: "「辛うじて生き残ったが、数回はニュース沙汰寸前だった。」",
       examVerdict_2: "「生還と自滅が半々。車のジャッキアップや配線作業はプロに任せよう。」",
       examVerdict_1: "「5問中4問で脱落。ダーウィン賞選考委員会があなたの名を記憶した。」",
-      examVerdict_0: "「見事なまでの全滅。この鑑定書を額に入れて家族に見せよう。」"
+      examVerdict_0: "「見事なまでの全滅。この鑑定書を額に入れて家族に見せよう。」",
+      truthBetPrompt: "ファイルを開く前に一問：これは実話、それとも都市伝説？",
+      truthBetReal: "実際の事故",
+      truthBetLegend: "都市伝説",
+      truthBetHit: "お見事！まさに「{type}」でした——記録を展開します。",
+      truthBetMiss: "惜しい！正体は「{type}」でした——記録を展開します。",
+      examAppealBtn: "法医再審を申請（今回1回のみやり直し）"
     }
   };
 

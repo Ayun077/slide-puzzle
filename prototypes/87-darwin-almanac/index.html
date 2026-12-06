@@ -7,21 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=5" />
+  <link rel="stylesheet" href="./style.css?v=7" />
 </head>
 <body>
   <div class="desk-bg">
-    <!-- 占卜桌天體星盤與微塵環境層 -->
-    <div class="table-ambiance" aria-hidden="true">
-      <div class="astrolabe-ring ring-outer"></div>
-      <div class="astrolabe-ring ring-inner"></div>
-      <span class="gold-mote m1"></span>
-      <span class="gold-mote m2"></span>
-      <span class="gold-mote m3"></span>
-      <span class="gold-mote m4"></span>
-      <span class="gold-mote m5"></span>
-      <span class="gold-mote m6"></span>
-    </div>
     <main class="dossier-shell">
       <!-- 頂部檔案館導覽列 -->
       <header class="top-bar hidden" id="topBar">
@@ -70,11 +59,6 @@
           <p class="intro-premise">每一張大阿爾克那，<br />都是一場真實的人類決策現場。<br />你將回到當下，僅憑客觀條件抉擇。</p>
         </div>
 
-        <blockquote class="intro-darwin-quote" id="introDarwinQuote">
-          <span class="intro-quote-label" id="introDarwinLabel">關於這本牌冊</span>
-          <p class="intro-quote-body" id="introDarwinBody">牌冊收錄的案例改編自新聞報導、事故紀錄與網路流傳的荒誕軼聞，人物與細節經過戲劇化改寫；其中也混著幾則被當成真事轉傳的都市傳說——分辨真假，同樣是生存鑑定的一部分。</p>
-        </blockquote>
-
         <div class="intro-rules">
           <div class="intro-rule">
             <span class="intro-rule-num">01</span>
@@ -86,7 +70,7 @@
           </div>
           <div class="intro-rule">
             <span class="intro-rule-num">03</span>
-            <span><strong>正逆雙收</strong> 解鎖正位生還，或逆位載入檔案</span>
+            <span><strong>死活都算收藏</strong> 活下來拿正位，蠢死了幫你刻碑入冊</span>
           </div>
         </div>
 
@@ -94,6 +78,10 @@
           <button class="primary-btn intro-enter-btn" id="startExamBtn" type="button">開始 5 案生存鑑定 →</button>
           <button class="secondary-btn intro-secondary-btn" id="enterArchiveBtn" type="button">自由抽牌與 78 張牌冊</button>
           <p class="intro-hint" id="introHint"><span data-icon="soundOn"></span> 戴上耳機。有些聲音，聽過一次就夠了</p>
+          <details class="intro-disclaimer" id="introDarwinQuote">
+            <summary class="intro-quote-label" id="introDarwinLabel">關於這本牌冊</summary>
+            <p class="intro-quote-body" id="introDarwinBody">牌冊收錄的案例改編自新聞報導、事故紀錄與網路流傳的荒誕軼聞，人物與細節經過戲劇化改寫；其中也混著幾則被當成真事轉傳的都市傳說——分辨真假，同樣是生存鑑定的一部分。</p>
+          </details>
           <a class="intro-back-link" href="../index.html">← 返回大廳</a>
         </div>
       </section>
@@ -332,6 +320,16 @@
 
           <p class="ending-outcome" id="endingOutcome"></p>
 
+          <!-- 真假鑑定：二選一賭注，猜完再展開真實檔案 -->
+          <div class="truth-bet-box" id="truthBetBox">
+            <div class="truth-bet-prompt" id="truthBetPrompt">拆封檔案前先猜一題：這案是真實發生，還是網路都市傳說？</div>
+            <div class="truth-bet-btns">
+              <button class="truth-bet-btn" id="betRealBtn" type="button">真實事故</button>
+              <button class="truth-bet-btn" id="betLegendBtn" type="button">都市傳說</button>
+            </div>
+            <p class="truth-bet-result hidden" id="truthBetResult"></p>
+          </div>
+
           <!-- 真實歷史檔案盒 -->
           <!-- 2026-12-05：檔案細節預設收合，揭曉頁先讓「結果」那一擊說話 -->
           <details class="history-box" id="historyBox">
@@ -345,6 +343,7 @@
           </details>
 
           <div class="ending-actions">
+            <button class="secondary-btn exam-appeal-btn hidden" id="examAppealBtn" type="button">申請法醫覆議（本場限 1 次重選）</button>
             <button class="primary-btn hidden" id="examNextBtn" type="button">進入下一案 →</button>
             <button class="primary-btn share-card-btn" id="endingShareBtn" type="button">一鍵分享圖卡</button>
             <button class="primary-btn" id="endingUndoBtn" type="button">↶ 回到上一步試其他選項</button>
@@ -426,7 +425,7 @@
   <script src="./cases-pentacles.js?v=2"></script>
   <script src="./tarot-art.js"></script>
   <script src="./scene.js"></script>
-  <script src="./i18n.js?v=6"></script>
+  <script src="./i18n.js?v=7"></script>
   <script src="./i18n-major-ext.js?v=2"></script>
   <script src="./i18n-wands.js?v=2"></script>
   <script src="./i18n-cups.js?v=2"></script>
@@ -434,6 +433,6 @@
   <script src="./i18n-pentacles.js?v=2"></script>
   <script src="./cases-exam.js?v=2"></script>
   <script src="./share-card.js?v=3"></script>
-  <script src="./game.js?v=5"></script>
+  <script src="./game.js?v=7"></script>
 </body>
 </html>
