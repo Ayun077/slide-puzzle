@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700&family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+SC:wght@700;900&family=Noto+Serif+TC:wght@700;900&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=8" />
+  <link rel="stylesheet" href="./style.css?v=11" />
   <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 </head>
 <body>
@@ -101,6 +101,23 @@
           </div>
         </header>
 
+        <div id="vsBar" class="vs-bar hidden">
+          <div class="vs-side vs-red" data-side="0">
+            <div class="vs-side-top"><strong>紅方</strong><span class="vs-wins">○○</span></div>
+            <div class="vs-cash">$0</div>
+            <div class="vs-side-sub"><span class="vs-balls">珠 5</span><span class="vs-total">累計 $0</span></div>
+          </div>
+          <div class="vs-mid">
+            <span id="vsPhaseText" class="vs-phase-text"></span>
+            <button id="vsReadyBtn" class="enamel-btn primary vs-ready-btn" type="button">佈陣完成</button>
+          </div>
+          <div class="vs-side vs-blue" data-side="1">
+            <div class="vs-side-top"><strong>藍方</strong><span class="vs-wins">○○</span></div>
+            <div class="vs-cash">$0</div>
+            <div class="vs-side-sub"><span class="vs-balls">珠 5</span><span class="vs-total">累計 $0</span></div>
+          </div>
+        </div>
+
         <div id="hudBadgeBar" class="hud-badge-bar hidden">
           <span id="gimmickTag" class="gimmick-tag hidden"></span>
           <span id="mutatorTag" class="mutator-tag hidden"></span>
@@ -156,6 +173,16 @@
               <button id="wrenchBtn" class="wrench-btn" type="button">拔釘 1</button>
             </div>
             <div class="drawer-grid" id="pegShop"></div>
+          </div>
+          <div class="vs-plungers">
+            <button id="vsPlunger0" class="vs-plunger vs-red" type="button" title="紅方拉桿（鍵盤 F）">
+              <span>紅 · F</span>
+              <div class="vs-plunger-meter"><div class="vs-plunger-fill"></div></div>
+            </button>
+            <button id="vsPlunger1" class="vs-plunger vs-blue" type="button" title="藍方拉桿（鍵盤 J）">
+              <span>藍 · J</span>
+              <div class="vs-plunger-meter"><div class="vs-plunger-fill"></div></div>
+            </button>
           </div>
           <button id="plungerBtn" class="plunger-btn" title="按住蓄力，放開彈射！">
             <span class="plunger-lbl">拉桿<br>發射</span>
@@ -280,6 +307,56 @@
       </div>
 
       <!-- 昭和店內突發事件彈窗 -->
+      <div id="netModal" class="modal hidden">
+        <div class="modal-card">
+          <div class="hanko-seal">線上</div>
+          <h2 id="netTitle">線上雙人對戰</h2>
+          <p id="netDesc"></p>
+          <div id="netJoinRow" class="net-join-row">
+            <input id="netCodeInput" class="net-code-input" type="text" inputmode="numeric" maxlength="4" placeholder="房號" autocomplete="off" />
+            <button id="netJoinBtn" class="enamel-btn" type="button">加入</button>
+          </div>
+          <div class="modal-actions">
+            <button id="netHostBtn" class="enamel-btn primary" type="button">開房（當紅方）</button>
+            <button id="netCloseBtn" class="enamel-btn secondary" type="button">關閉</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="vsMarble" class="modal hidden vs-draft-modal">
+        <div class="modal-card vs-marble-card">
+          <div class="hanko-seal">選珠</div>
+          <h2 id="vsMarbleTitle">選彈珠</h2>
+          <p id="vsMarbleDesc"></p>
+          <div id="vsMarbleGrid" class="vs-marble-grid"></div>
+          <p class="vs-marble-stat"></p>
+          <div class="modal-actions">
+            <button id="vsMarbleOk" class="enamel-btn primary" type="button">決定</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="vsDraft" class="modal hidden vs-draft-modal">
+        <div class="modal-card vs-draft-card">
+          <div class="hanko-seal">選秀</div>
+          <h2 id="vsDraftTitle">選秀</h2>
+          <p id="vsDraftDesc"></p>
+          <div id="vsDraftPool" class="vs-draft-pool"></div>
+        </div>
+      </div>
+
+      <div id="vsModal" class="modal hidden">
+        <div class="modal-card">
+          <div id="vsModalSeal" class="hanko-seal">對戰</div>
+          <h2 id="vsModalTitle">回合結算</h2>
+          <p id="vsModalDesc"></p>
+          <div class="modal-actions">
+            <button id="vsModalNextBtn" class="enamel-btn primary" type="button">下一回合</button>
+            <button id="vsModalHomeBtn" class="enamel-btn secondary" type="button">回番付</button>
+          </div>
+        </div>
+      </div>
+
       <div id="eventModal" class="modal hidden">
         <div class="modal-card">
           <div id="eventSeal" class="hanko-seal">突發</div>
@@ -335,6 +412,24 @@
     </div>
   </div>
 
-  <script src="./game.js?v=19"></script>
+  <div id="storyScene" class="story-scene hidden" aria-live="polite">
+    <img id="storyBg" class="story-bg" alt="" />
+    <div class="story-shade"></div>
+    <div class="story-frame">
+      <div class="story-head">
+        <span id="storyBadge" class="story-badge"></span>
+        <strong id="storyTitle" class="story-title"></strong>
+      </div>
+      <button id="storySkipBtn" class="story-skip" type="button">略過</button>
+      <div class="story-box">
+        <span id="storyName" class="story-name hidden"></span>
+        <p id="storyText" class="story-text"></p>
+        <em id="storyNext" class="story-next"></em>
+      </div>
+    </div>
+  </div>
+
+  <script src="./net-config.js?v=3"></script>
+  <script src="./game.js?v=22"></script>
 </body>
 </html>

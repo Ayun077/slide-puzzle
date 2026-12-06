@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build" / "portfolio"
 GAMES = OUT / "games"
 
-SKIP_NAMES = {"stamp-styles-preview.html", "build_single.py", "STORIES.md", "README.md", "style-gallery.html", "styles", "card-*.jpg", "verify-levels.js", "HANDOFF.md"}
+SKIP_NAMES = {"stamp-styles-preview.html", "build_single.py", "STORIES.md", "README.md", "style-gallery.html", "styles", "card-*.jpg", "verify-levels.js", "HANDOFF.md", "supabase"}
 
 
 def copy_clean(src: Path, dst: Path, extra_skip: tuple = ()) -> None:

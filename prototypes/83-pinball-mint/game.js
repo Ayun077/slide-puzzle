@@ -28,6 +28,12 @@
   const W = canvas.width;   // 600
   const H = canvas.height;  // 760
   const CHUTE_X = 536;      // Main playfield x: 22..536 (width 514), shooter chute x: 536..578
+  // 對戰模式：機台往左加寬 42px，原本 x=22 的左牆變成紅方發射道的隔板，
+  // 盤面（22..536）不動，整台以 x=279 左右對稱（右彈道 536..578 ↔ 左彈道 -20..22）
+  const VS_PAD = 42;
+  const VS_MIRROR = CHUTE_X + 22; // 558：x → 558 - x 即左右鏡像
+  let cabL = 21;    // 機台外框左緣（對戰時 -21）
+  let domeL = 155;  // 左上弧頂圓心 x（對戰時 113）
 
   const backToHubBtn = document.getElementById('backToHubBtn');
   const stageShortTitle = document.getElementById('stageShortTitle');
@@ -199,6 +205,7 @@
       equippedTheme: 'showa',
       unlockedRecords: ['parlour_funk'],
       equippedRecord: 'parlour_funk',
+      vsCos: { owned: [], equip: [] },
       upgrades: {
         wrenchUses: 0, tulipBoost: 0, nudgeCap: 0, edgeSpring: 0,
         starForge: 0, draftSlots: 0, extraDrops: 0, startRelic: 0,
@@ -484,7 +491,10 @@
       boss: '薩摩港稅吏', bossJa: '薩摩の港役人', bossEn: 'Satsuma Port Collector',
       bossQuote: '「進港要繳稅，打珠也一樣。」',
       bossQuoteJa: '「港に入れば税を払う。玉も同じだ。」',
-      bossQuoteEn: '"Ships pay to dock. So do marbles."'
+      bossQuoteEn: '"Ships pay to dock. So do marbles."',
+      bossDefeat: '「……這趟的稅，就免了。」',
+      bossDefeatJa: '「……今回の税は、見逃してやる。」',
+      bossDefeatEn: '"...Fine. This one\'s tax-free."'
     },
     {
       speaker: '道後湯屋女將', speakerJa: '道後湯屋の女将', speakerEn: 'Dogo Onsen Okami',
@@ -494,7 +504,10 @@
       boss: '鳴門渦潮船頭', bossJa: '鳴門の船頭', bossEn: 'Naruto Boatman',
       bossQuote: '「海上的風，不會等你瞄準。」',
       bossQuoteJa: '「海の風は、狙いが定まるのを待ってくれない。」',
-      bossQuoteEn: '"The sea wind won\'t wait for you to aim."'
+      bossQuoteEn: '"The sea wind won\'t wait for you to aim."',
+      bossDefeat: '「風向變了。是你帶來的吧。」',
+      bossDefeatJa: '「風向きが変わった。お前が連れてきたのか。」',
+      bossDefeatEn: '"The wind changed. You brought it, didn\'t you?"'
     },
     {
       speaker: '瀨戶造船老釘師', speakerJa: '瀬戸の船大工釘師', speakerEn: 'Seto Boatwright',
@@ -504,7 +517,10 @@
       boss: '水軍頭目', bossJa: '水軍の頭領', bossEn: 'Pirate Captain',
       bossQuote: '「邊路我封了，看你走哪。」',
       bossQuoteJa: '「端は塞いだ。さて、どこを通る。」',
-      bossQuoteEn: '"I\'ve sealed the edges. Let\'s see which way you go."'
+      bossQuoteEn: '"I\'ve sealed the edges. Let\'s see which way you go."',
+      bossDefeat: '「邊路封了也沒用。走吧，海路讓你。」',
+      bossDefeatJa: '「端を塞いでも無駄だったか。行け、海路は譲る。」',
+      bossDefeatEn: '"Sealing the edges didn\'t help. Go on, the sea route is yours."'
     },
     {
       speaker: '祇園茶屋老闆娘', speakerJa: '祇園茶屋の女将', speakerEn: 'Gion Teahouse Mistress',
@@ -514,7 +530,10 @@
       boss: '花街大老闆', bossJa: '花街の大旦那', bossEn: 'Gion Patron',
       bossQuote: '「簾子後面的大當，不是誰都看得見。」',
       bossQuoteJa: '「御簾の奥の大当りは、誰にでも見えるものじゃない。」',
-      bossQuoteEn: '"Not everyone can see the jackpot behind the curtain."'
+      bossQuoteEn: '"Not everyone can see the jackpot behind the curtain."',
+      bossDefeat: '「簾子後面的東西，讓你看見了。」',
+      bossDefeatJa: '「御簾の奥を、見られてしまったな。」',
+      bossDefeatEn: '"So you saw what\'s behind the curtain."'
     },
     {
       speaker: '箱根湯本老掌櫃', speakerJa: '箱根湯本の番頭', speakerEn: 'Hakone Innkeeper',
@@ -524,7 +543,10 @@
       boss: '關所番頭', bossJa: '関所の番頭', bossEn: 'Checkpoint Warden',
       bossQuote: '「過關要查帳。連擊不夠，就留下一成。」',
       bossQuoteJa: '「関を越えるなら帳改めだ。連鎖が足りねば一割置いていけ。」',
-      bossQuoteEn: '"Passing means an audit. Short on combos? Leave a tenth behind."'
+      bossQuoteEn: '"Passing means an audit. Short on combos? Leave a tenth behind."',
+      bossDefeat: '「帳對得上。過去吧。」',
+      bossDefeatJa: '「帳尻は合っている。通れ。」',
+      bossDefeatEn: '"The books balance. You may pass."'
     },
     {
       speaker: '小樽木匠頭領', speakerJa: '小樽の木工棟梁', speakerEn: 'Otaru Master Carpenter',
@@ -534,7 +556,10 @@
       boss: '大雪山山守', bossJa: '大雪山の山守', bossEn: 'Daisetsu Ranger',
       bossQuote: '「雪一大，珠子也會迷路。」',
       bossQuoteJa: '「雪が深いと、玉も道に迷う。」',
-      bossQuoteEn: '"In deep snow, even a marble loses its way."'
+      bossQuoteEn: '"In deep snow, even a marble loses its way."',
+      bossDefeat: '「雪這麼大，你還是找到路了。」',
+      bossDefeatJa: '「この雪で、よく道を見つけたな。」',
+      bossDefeatEn: '"In this snow, you still found the way."'
     },
     {
       speaker: '下町修錶匠', speakerJa: '下町の時計師', speakerEn: 'Shitamachi Watchmaker',
@@ -544,7 +569,10 @@
       boss: '帝都沙漏吏', bossJa: '帝都の砂時計役人', bossEn: 'Hourglass Auditor',
       bossQuote: '「沙漏翻過來，利息就開始算。」',
       bossQuoteJa: '「砂時計を返せば、利息が回り始める。」',
-      bossQuoteEn: '"Turn the hourglass and the interest starts running."'
+      bossQuoteEn: '"Turn the hourglass and the interest starts running."',
+      bossDefeat: '「沙漏還沒漏完……帳就清了？」',
+      bossDefeatJa: '「砂が落ちきる前に……完済だと？」',
+      bossDefeatEn: '"Paid off before the sand ran out...?"'
     },
     {
       speaker: '淺草町內會長', speakerJa: '浅草の町会長', speakerEn: 'Asakusa Elder',
@@ -554,7 +582,10 @@
       boss: '土藏番', bossJa: '土蔵番', bossEn: 'Storehouse Keeper',
       bossQuote: '「老店的地契在這座土藏裡。進得來，再說。」',
       bossQuoteJa: '「店の権利書はこの土蔵の中だ。入れたら話を聞こう。」',
-      bossQuoteEn: '"The parlor\'s deed is in this storehouse. Get inside first."'
+      bossQuoteEn: '"The parlor\'s deed is in this storehouse. Get inside first."',
+      bossDefeat: '「地契在這。拿回去吧。」',
+      bossDefeatJa: '「権利書はここだ。持って帰れ。」',
+      bossDefeatEn: '"Here\'s the deed. Take it home."'
     },
     {
       speaker: '銀座俱樂部媽媽桑', speakerJa: '銀座クラブのママ', speakerEn: 'Ginza Club Mama',
@@ -564,7 +595,10 @@
       boss: '黑市掮客', bossJa: '闇市の仲買人', bossEn: 'Black-Market Broker',
       bossQuote: '「銀座的風向，只有我說了算。」',
       bossQuoteJa: '「銀座の風向きは、わたしが決める。」',
-      bossQuoteEn: '"In Ginza, I decide which way the wind blows."'
+      bossQuoteEn: '"In Ginza, I decide which way the wind blows."',
+      bossDefeat: '「風向變了，我也該換邊站了。」',
+      bossDefeatJa: '「風向きが変わった。わたしも鞍替えするか。」',
+      bossDefeatEn: '"The wind\'s shifted. Maybe I\'ll switch sides too."'
     },
     {
       speaker: '帝都造幣總裁', speakerJa: '帝都造幣総裁', speakerEn: 'Mint President',
@@ -574,9 +608,26 @@
       boss: '帝都造幣總裁', bossJa: '帝都造幣総裁', bossEn: 'Mint President',
       bossQuote: '「手打的木框，早該進博物館了。」',
       bossQuoteJa: '「手打ちの木枠など、博物館に入るべきものだ。」',
-      bossQuoteEn: '"Hand-set wooden boards belong in a museum."'
+      bossQuoteEn: '"Hand-set wooden boards belong in a museum."',
+      bossDefeat: '「手打的木框……原來還轉得動。」',
+      bossDefeatJa: '「手打ちの木枠が……まだ回るとはな。」',
+      bossDefeatEn: '"Hand-set boards... still turning after all."'
     }
   ];
+
+  // 序章與結局（bg = 背景用哪一區的遠景；who 空白 = 旁白）
+  const STORY_PROLOGUE = [
+    { bg: 7, zh: '昭和的尾聲，淺草的老遊技場收到一張帝都造幣社的併購帳單。', ja: '昭和の終わり、浅草の古い遊技場に、帝都造幣社から買収の請求書が届いた。', en: 'As the Showa era winds down, an old Asakusa parlor receives a buyout bill from the Imperial Mint Co.' },
+    { bg: 7, zh: '那是祖父留下的店。要保住它，就得一台一台把帳單打平。', ja: '祖父が遺した店だ。守るには、請求書を一台ずつ玉で返していくしかない。', en: "It's Grandpa's parlor. To keep it, you'll have to win back every bill, one board at a time." },
+    { bg: 0, zh: '你帶著祖父的開元方孔錢南下，先到博多屋台重新練手。', ja: '形見の開元通宝玉を手に南へ。まずは博多の屋台で腕を磨き直す。', en: "With Grandpa's Brass Coin in hand, you head south to retrain at Hakata's stalls." },
+    { bg: 0, whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「釘子是死的，手是活的。先打一台給我看看。」', ja: '「釘は動かん、動くのは手だ。まず一台打ってみせな。」', en: '"The pins don\'t move. Your hands do. Show me a board."' }
+  ];
+  const STORY_EPILOGUE = [
+    { bg: 9, zh: '帝都總裁台的齒輪，停了。', ja: '帝都総裁台の歯車が、止まった。', en: "The President's golden gears grind to a halt." },
+    { bg: 7, zh: '各地的老店照常開門，祖父的淺草老店也保住了。', ja: '各地の老舗はいつも通り暖簾を掲げ、祖父の浅草の店も守られた。', en: "Old parlors across Japan open as usual, and Grandpa's Asakusa shop is safe." },
+    { bg: 7, zh: '今晚，店裡又響起銅釘的聲音。', ja: '今夜、店にまた真鍮釘の音が響く。', en: 'Tonight, brass pins ring in the parlor again.' }
+  ];
+  const storyLines = arr => arr.map(l => ({ bg: l.bg, who: l.whoZh ? L(l.whoZh, l.whoJa, l.whoEn) : '', text: L(l.zh, l.ja, l.en) }));
 
   const ARTIFACT_LORE = {
     art_sakurajima:  { zh: '博多屋台老闆贈送的火山玄武岩印章，象徵南國職人的第一份肯定。', ja: '博多の親方が贈った溶岩印。南国の職人から認められた最初の証。', en: 'A basalt seal gifted by the Hakata stall owner, marking your first artisan endorsement.' },
@@ -1813,15 +1864,15 @@
 
   const MARBLES = [
     { id: 'brass',  name: '開元方孔錢', nameJa: '開元通宝玉',   nameEn: 'Brass Coin',   price: 0,   baseCol: '#c9973b', hiCol: '#f5dc8c', r: 12,   baseVal: 11, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '均衡改裝', tagJa: '改造特化',     tagEn: 'Modder',        stat: '每波免費拔釘 +1 · 每裝 1 零件初值 +2', statJa: '各波釘抜き +1・装着パーツ毎に初値 +2', statEn: '+1 pull/wave · +2 base val per modded peg' },
-    { id: 'glass',  name: '昭和紅白玉', nameJa: '昭和紅白玉',   nameEn: 'Showa Glass',  price: 140, baseCol: '#a82b24', hiCol: '#f7ebd2', r: 10.5, baseVal: 10, bounce: 0.97, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '高彈連擊', tagJa: '高反発連鎖',   tagEn: 'Bounce',        stat: '每 4 連擊上抬並幣值 x1.18 · 12 連以上落袋 x1.35', statJa: '4連鎖毎に上昇＆価値 x1.18・12連鎖以上で入賞 x1.35', statEn: 'Lift & x1.18 val/4 combos · x1.35 at 12+' },
+    { id: 'glass',  name: '昭和紅白玉', nameJa: '昭和紅白玉',   nameEn: 'Showa Glass',  price: 140, baseCol: '#a82b24', hiCol: '#f7ebd2', r: 10.5, baseVal: 10, bounce: 0.97, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '高彈連擊', tagJa: '高反発連鎖',   tagEn: 'Bounce',        stat: '每 4 連擊上抬並幣值 x1.10（至多 3 次）· 12 連以上落袋 x1.35', statJa: '4連鎖毎に上昇＆価値 x1.10（最大3回）・12連鎖以上で入賞 x1.35', statEn: 'Lift & x1.10 val/4 combos (max 3) · x1.35 at 12+' },
     { id: 'iron',   name: '重磅黑鐵丸', nameJa: '重砲黒鉄丸',   nameEn: 'Heavy Iron',   price: 220, baseCol: '#3f444a', hiCol: '#9aa1ab', r: 14,   baseVal: 13, bounce: 0.68, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1.18, tag: '重壓破風', tagJa: '重砲耐風',     tagEn: 'Crusher',       stat: '免疫風雪 · 大銅釘賞金 x3 · 撞大釘/零件球值 +$6', statJa: '風雪無効・大銅釘賞金3倍・大釘衝突で玉価値 +$6', statEn: 'Wind-immune · 3x brass peg · +$6 val/big hit' },
-    { id: 'taichi', name: '陰陽雙核珠', nameJa: '陰陽双核玉',   nameEn: 'Taichi Twin',  price: 380, baseCol: '#1f5e63', hiCol: '#f3e6cb', r: 11,   baseVal: 7,  bounce: 0.82, hitBonus: 0, splitChance: 0.35, slotAdd: 0, gravScale: 1,    tag: '人海分裂', tagJa: '分裂人海',     tagEn: 'Swarm',         stat: '35% 雙珠齊發（副珠 45% 初值）· 風車多生 +1 顆分身球', statJa: '35%で二玉発射（副玉45%）＆風車で分身 +1 玉', statEn: '35% twin-launch (45% val) · +1 extra ball on Split' },
-    { id: 'koban',  name: '慶長小判珠', nameJa: '慶長小判玉',   nameEn: 'Koban Gold',   price: 620, baseCol: '#deb02c', hiCol: '#fff0a3', r: 12,   baseVal: 11, bounce: 0.80, hitBonus: 3, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '零件印鈔', tagJa: 'パーツ直稼ぎ', tagEn: 'Cash Engine',   stat: '撞擊改裝零件即進帳 +$12 × 星數 現金', statJa: '改造パーツ衝突ごとに即 +$12 × 星数の現金', statEn: '+$12 x stars instant cash per modded part' },
-    { id: 'amber',  name: '琥珀松脂珠', nameJa: '琥珀松脂玉',   nameEn: 'Amber Resin',  price: 950, baseCol: '#c76d1d', hiCol: '#ffe29a', r: 12,   baseVal: 11, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.93, tag: '細釘養球', tagJa: '小釘育成',     tagEn: 'Pin Scaler',    stat: '細銅釘幣值 +$5 且 30% 額外生金 +$14', statJa: '小銅釘で玉価値 +$5＆30%で追加 +$14 現金', statEn: 'Fine pins +$5 val & 30% chance +$14 cash' },
-    { id: 'jade',   name: '古渡翠玉珠', nameJa: '古渡翡翠玉',   nameEn: 'Antique Jade', price: 1400, baseCol: '#1c5e48', hiCol: '#98d6be', r: 12,   baseVal: 12, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 2, gravScale: 1,    tag: '全袋穩賺', tagJa: '全袋強化',     tagEn: 'Slot Master',   stat: '唯一全底袋倍率 +2 · 落邊袋 45% 自動開花瓣', statJa: '唯一の全ポケット倍率 +2・端入賞45%で開花', statEn: 'Unique +2 all slots · 45% side-slot petal' },
+    { id: 'taichi', name: '陰陽雙核珠', nameJa: '陰陽双核玉',   nameEn: 'Taichi Twin',  price: 380, baseCol: '#1f5e63', hiCol: '#f3e6cb', r: 11,   baseVal: 11, bounce: 0.82, hitBonus: 0, splitChance: 0.35, slotAdd: 0, gravScale: 1,    tag: '人海分裂', tagJa: '分裂人海',     tagEn: 'Swarm',         stat: '35% 雙珠齊發（副珠 65% 初值）· 風車多生 +1 顆分身球', statJa: '35%で二玉発射（副玉65%）＆風車で分身 +1 玉', statEn: '35% twin-launch (65% val) · +1 extra ball on Split' },
+    { id: 'koban',  name: '慶長小判珠', nameJa: '慶長小判玉',   nameEn: 'Koban Gold',   price: 620, baseCol: '#deb02c', hiCol: '#fff0a3', r: 12,   baseVal: 11, bounce: 0.80, hitBonus: 3, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '零件印鈔', tagJa: 'パーツ直稼ぎ', tagEn: 'Cash Engine',   stat: '撞擊改裝零件即進帳 +$30 × 星數 現金', statJa: '改造パーツ衝突ごとに即 +$30 × 星数の現金', statEn: '+$30 x stars instant cash per modded part' },
+    { id: 'amber',  name: '琥珀松脂珠', nameJa: '琥珀松脂玉',   nameEn: 'Amber Resin',  price: 950, baseCol: '#c76d1d', hiCol: '#ffe29a', r: 12,   baseVal: 11, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.93, tag: '細釘養球', tagJa: '小釘育成',     tagEn: 'Pin Scaler',    stat: '細銅釘幣值 +$8 且 35% 額外生金 +$20', statJa: '小銅釘で玉価値 +$8＆35%で追加 +$20 現金', statEn: 'Fine pins +$8 val & 35% chance +$20 cash' },
+    { id: 'jade',   name: '古渡翠玉珠', nameJa: '古渡翡翠玉',   nameEn: 'Antique Jade', price: 1400, baseCol: '#1c5e48', hiCol: '#98d6be', r: 12,   baseVal: 12, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 3, gravScale: 1,    tag: '全袋穩賺', tagJa: '全袋強化',     tagEn: 'Slot Master',   stat: '唯一全底袋倍率 +3 · 落邊袋 45% 自動開花瓣', statJa: '唯一の全ポケット倍率 +3・端入賞45%で開花', statEn: 'Unique +3 all slots · 45% side-slot petal' },
     { id: 'sakura', name: '夜櫻硝子玉', nameJa: '夜桜硝子玉',   nameEn: 'Yozakura',     price: 2000, baseCol: '#b84b68', hiCol: '#ffe6ec', r: 11,   baseVal: 11, bounce: 0.86, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.82, tag: '花瓣爆發', tagJa: '花弁爆発',     tagEn: 'Tulip Burst',   stat: '開瓣落袋 x1.65 · 50% 保留花瓣不消耗', statJa: '開花時入賞 x1.65・50%で花弁を消費しない', statEn: 'x1.65 if tulip open · 50% keep petal' },
     { id: 'lucky7', name: '七福赤金珠', nameJa: '七福赤金玉',   nameEn: 'Lucky Seven',  price: 2800, baseCol: '#9e1f1b', hiCol: '#fde047', r: 12,   baseVal: 12, bounce: 0.83, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '七連暴擊', tagJa: '七連鎖爆撃',   tagEn: 'Lucky 7',       stat: '每 7 連擊爆 +$77 現金且幣值 x1.35', statJa: '7連鎖ごとに +$77 現金＆価値 x1.35', statEn: 'Every 7 combos: +$77 cash & x1.35 val' },
-    { id: 'shogun', name: '天下布武印', nameJa: '天下布武印',   nameEn: 'Shogun Seal',  price: 3800, baseCol: '#241c24', hiCol: '#f0d078', r: 12.5, baseVal: 10, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '御守大成', tagJa: '縁起物特化',   tagEn: 'Relic Scaling', stat: '進局贈 1 御守 · 每級御守初值 +4 且過波重抽半價', statJa: '開幕縁起物 +1・各Lvで初値 +4＆引き直し半額', statEn: '+1 start relic · +4 val/lv · 50% off reroll' }
+    { id: 'shogun', name: '天下布武印', nameJa: '天下布武印',   nameEn: 'Shogun Seal',  price: 3800, baseCol: '#241c24', hiCol: '#f0d078', r: 12.5, baseVal: 10, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '御守大成', tagJa: '縁起物特化',   tagEn: 'Relic Scaling', stat: '進局贈 1 御守 · 每級御守初值 +6 且過波重抽半價', statJa: '開幕縁起物 +1・各Lvで初値 +6＆引き直し半額', statEn: '+1 start relic · +6 val/lv · 50% off reroll' }
   ];
 
   const THEMES = [
@@ -1988,7 +2039,7 @@
       }
     },
     {
-      id: 2, ch: 0, name: '參 · 薩摩黑船砲', bills: [500, 1350, 2800, 4600], reward: 160,
+      id: 2, ch: 0, name: '參 · 薩摩黑船砲', bills: [420, 1150, 2400, 3900], reward: 160,
       slots: [1, 2, 7, 2, 1], walls: [[22, 240, 210, 365], [536, 240, 346, 365], [210, 415, 92, 530], [346, 415, 464, 530]], movers: [], boss: 'tax',
       buildPegs() {
         return makeNailForest([
@@ -2002,7 +2053,7 @@
     },
     // Chapter 1: 四國
     {
-      id: 3, ch: 1, name: '肆 · 道後湯屋台', bills: [1050, 2750, 5450], reward: 185,
+      id: 3, ch: 1, name: '肆 · 道後湯屋台', bills: [790, 2050, 4100], reward: 185,
       slots: [2, 3, 6, 3, 2], walls: [],
       movers: [{ x: 278, y: 405, w: 110, h: 15, minX: 130, maxX: 426, speed: 145, dir: 1 }], boss: null,
       buildPegs() {
@@ -2014,7 +2065,7 @@
       }
     },
     {
-      id: 4, ch: 1, name: '伍 · 讚岐金刀比羅', bills: [1050, 2650, 5300], reward: 225,
+      id: 4, ch: 1, name: '伍 · 讚岐金刀比羅', bills: [840, 2100, 4250], reward: 225,
       slots: [4, 2, 6, 2, 4], walls: [[278, 250, 195, 395], [278, 250, 361, 395]], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
@@ -2026,7 +2077,7 @@
       }
     },
     {
-      id: 5, ch: 1, name: '陸 · 鳴門大渦潮', bills: [1300, 3300, 6600, 10500], reward: 295,
+      id: 5, ch: 1, name: '陸 · 鳴門大渦潮', bills: [1100, 2800, 5600, 8900], reward: 295,
       slots: [2, 3, 8, 3, 2], walls: [[22, 205, 165, 315], [536, 205, 391, 315]],
       movers: [
         { x: 205, y: 360, w: 98, h: 15, minX: 125, maxX: 430, speed: 160, dir: 1 },
@@ -2044,7 +2095,7 @@
     },
     // Chapter 2: 瀨戶
     {
-      id: 6, ch: 2, name: '柒 · 海上大鳥居', bills: [1000, 2500, 4900], reward: 280,
+      id: 6, ch: 2, name: '柒 · 海上大鳥居', bills: [850, 2100, 4150], reward: 280,
       slots: [2, 3, 7, 3, 2], walls: [[278, 220, 165, 325], [278, 220, 391, 325]], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
@@ -2056,7 +2107,7 @@
       }
     },
     {
-      id: 7, ch: 2, name: '捌 · 尾道千光坂', bills: [1200, 2950, 5750], reward: 335,
+      id: 7, ch: 2, name: '捌 · 尾道千光坂', bills: [1300, 3250, 6350], reward: 335,
       slots: [2, 4, 8, 4, 2], walls: [[22, 195, 195, 290], [536, 325, 361, 420], [22, 465, 185, 560]], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
@@ -2069,7 +2120,7 @@
       }
     },
     {
-      id: 8, ch: 2, name: '玖 · 海賊水軍砦', bills: [1600, 3900, 7600, 12000], reward: 425,
+      id: 8, ch: 2, name: '玖 · 海賊水軍砦', bills: [1250, 3050, 5950, 9400], reward: 425,
       slots: [2, 3, 9, 3, 2], walls: [[22, 225, 165, 335], [536, 225, 391, 335]],
       movers: [{ x: 278, y: 450, w: 108, h: 15, minX: 130, maxX: 426, speed: 175, dir: -1 }], boss: 'edgetrap',
       buildPegs() {
@@ -2135,7 +2186,7 @@
       }
     },
     {
-      id: 13, ch: 4, name: '拾肆 · 蘆之湖海賊船', bills: [2950, 7150, 13750], reward: 670,
+      id: 13, ch: 4, name: '拾肆 · 蘆之湖海賊船', bills: [2350, 5700, 11000], reward: 670,
       slots: [3, 3, 9, 3, 3], walls: [[135, 445, 225, 540], [421, 445, 331, 540]],
       movers: [{ x: 278, y: 260, w: 104, h: 14, minX: 130, maxX: 426, speed: 175, dir: 1 }], boss: null,
       buildPegs() {
@@ -2148,7 +2199,7 @@
       }
     },
     {
-      id: 14, ch: 4, name: '拾伍 · 箱根關所番', bills: [3900, 9600, 18400, 27600], reward: 815,
+      id: 14, ch: 4, name: '拾伍 · 箱根關所番', bills: [2550, 6250, 11950, 17950], reward: 815,
       slots: [2, 4, 10, 4, 2], walls: [[22, 220, 165, 325], [536, 220, 391, 325]],
       movers: [{ x: 278, y: 445, w: 106, h: 15, minX: 130, maxX: 426, speed: 195, dir: 1 }], boss: 'sekisho',
       buildPegs() {
@@ -2188,7 +2239,7 @@
       }
     },
     {
-      id: 17, ch: 5, name: '拾捌 · 吹雪大雪山', bills: [4650, 11400, 21700, 32650], reward: 1090,
+      id: 17, ch: 5, name: '拾捌 · 吹雪大雪山', bills: [5350, 13100, 24950, 37550], reward: 1090,
       slots: [2, 4, 12, 4, 2], walls: [[22, 225, 165, 330], [536, 225, 391, 330]],
       movers: [{ x: 278, y: 445, w: 112, h: 15, minX: 130, maxX: 426, speed: 205, dir: -1 }], boss: 'blizzard',
       buildPegs() {
@@ -2202,7 +2253,7 @@
     },
     // Chapter 6: 下町 (東京前哨)
     {
-      id: 18, ch: 6, name: '拾玖 · 夕日鳥居台', bills: [4200, 10250, 19500], reward: 1060,
+      id: 18, ch: 6, name: '拾玖 · 夕日鳥居台', bills: [3000, 7400, 14100], reward: 1060,
       slots: [2, 4, 10, 4, 2], walls: [], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
@@ -2227,7 +2278,7 @@
       }
     },
     {
-      id: 20, ch: 6, name: '貳拾壹 · 下町沙漏吏', bills: [5700, 14000, 26750, 40050], reward: 1440,
+      id: 20, ch: 6, name: '貳拾壹 · 下町沙漏吏', bills: [4550, 11200, 21400, 32050], reward: 1440,
       slots: [2, 3, 12, 3, 2], walls: [[22, 240, 210, 365], [536, 240, 346, 365], [210, 415, 92, 530], [346, 415, 464, 530]], movers: [], boss: 'tax',
       buildPegs() {
         return makeNailForest([
@@ -2241,7 +2292,7 @@
     },
     // Chapter 7: 淺草
     {
-      id: 21, ch: 7, name: '貳拾貳 · 淺草擺錘塔', bills: [6500, 16000, 30500], reward: 1410,
+      id: 21, ch: 7, name: '貳拾貳 · 淺草擺錘塔', bills: [5200, 12800, 24400], reward: 1410,
       slots: [2, 4, 11, 4, 2], walls: [],
       movers: [{ x: 278, y: 405, w: 110, h: 15, minX: 130, maxX: 426, speed: 185, dir: 1 }], boss: null,
       buildPegs() {
@@ -2253,7 +2304,7 @@
       }
     },
     {
-      id: 22, ch: 7, name: '貳拾參 · 金龍雙分流', bills: [6100, 14950, 28700], reward: 1580,
+      id: 22, ch: 7, name: '貳拾參 · 金龍雙分流', bills: [4900, 11950, 22950], reward: 1580,
       slots: [4, 2, 11, 2, 4], walls: [[278, 250, 195, 395], [278, 250, 361, 395]], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
@@ -2265,7 +2316,7 @@
       }
     },
     {
-      id: 23, ch: 7, name: '貳拾肆 · 黑漆鐵土藏', bills: [6050, 14900, 28650, 43200], reward: 1890,
+      id: 23, ch: 7, name: '貳拾肆 · 黑漆鐵土藏', bills: [7250, 17900, 34400, 51850], reward: 1890,
       slots: [2, 4, 12, 4, 2], walls: [[22, 205, 165, 315], [536, 205, 391, 315]],
       movers: [
         { x: 205, y: 360, w: 98, h: 15, minX: 125, maxX: 430, speed: 185, dir: 1 },
@@ -2314,7 +2365,7 @@
       }
     },
     {
-      id: 26, ch: 8, name: '貳拾柒 · 柳蔭黑市風', bills: [7000, 17250, 33400, 49900], reward: 2430,
+      id: 26, ch: 8, name: '貳拾柒 · 柳蔭黑市風', bills: [6300, 15500, 30050, 44900], reward: 2430,
       slots: [2, 4, 13, 4, 2], walls: [[22, 230, 175, 340], [536, 230, 381, 340]], movers: [], boss: 'wind',
       buildPegs() {
         return makeNailForest([
@@ -2583,11 +2634,19 @@
     c.restore();
   }
 
+  function setCabinetLayout(vs) {
+    cabL = vs ? VS_MIRROR - (W - 21) : 21;
+    domeL = vs ? VS_MIRROR - (W - 155) : 155;
+    const cw = W + (vs ? VS_PAD : 0);
+    if (canvas.width !== cw) canvas.width = cw;
+    canvas.style.aspectRatio = `${cw} / ${H}`;
+  }
+
   function tracePlayfieldArch(c) {
     c.beginPath();
-    c.moveTo(21, H - 21);
-    c.lineTo(21, 155);
-    c.arc(155, 155, 134, Math.PI, Math.PI * 1.5);
+    c.moveTo(cabL, H - 21);
+    c.lineTo(cabL, 155);
+    c.arc(domeL, 155, 134, Math.PI, Math.PI * 1.5);
     c.lineTo(W - 155, 21);
     c.arc(W - 155, 155, 134, -Math.PI * 0.5, 0);
     c.lineTo(W - 21, H - 21);
@@ -2595,13 +2654,15 @@
   }
 
   function getStageBackboardCanvas(stage, th) {
-    const key = `${stage.id}_${th.id}`;
+    const pad = cabL < 0 ? VS_PAD : 0;
+    const key = `${stage.id}_${th.id}_${pad}`;
     if (boardCache.has(key)) return boardCache.get(key);
     const off = document.createElement('canvas');
-    off.width = W;
+    off.width = W + pad;
     off.height = H;
     const c = off.getContext('2d');
-    c.clearRect(0, 0, W, H);
+    c.clearRect(0, 0, W + pad, H);
+    c.translate(pad, 0);
 
     // Clip all interior board art cleanly inside the curved top arch
     c.save();
@@ -2612,12 +2673,12 @@
     g.addColorStop(0, th.board);
     g.addColorStop(1, th.boardDark);
     c.fillStyle = g;
-    c.fillRect(0, 0, W, H);
+    c.fillRect(-pad, 0, W + pad, H);
 
     // Wood/paper grain
     c.strokeStyle = 'rgba(36, 25, 18, 0.035)';
     c.lineWidth = 2;
-    for (let x = 0; x < W; x += 9) {
+    for (let x = -pad; x < W; x += 9) {
       c.beginPath(); c.moveTo(x, 0); c.lineTo(x + Math.sin(x * 0.07) * 5, H); c.stroke();
     }
 
@@ -2651,7 +2712,7 @@
     drawDistrictScenery(c, stage, th);
 
     // Seigaiha corner waves
-    [[34, 34], [W - 34, 34]].forEach(([sx, sy]) => {
+    [[cabL + 13, 34], [W - 34, 34]].forEach(([sx, sy]) => {
       c.save();
       c.strokeStyle = th.ray;
       c.lineWidth = 2;
@@ -2664,6 +2725,7 @@
     // Shooter lane dark backing
     c.fillStyle = 'rgba(22, 14, 10, 0.16)';
     c.fillRect(CHUTE_X, 140, W - CHUTE_X - 20, H - 160);
+    if (pad) c.fillRect(VS_MIRROR - CHUTE_X - (W - CHUTE_X - 20), 140, W - CHUTE_X - 20, H - 160);
     c.restore();
 
     // Crisp Outer Lacquer Rim + Inner Brass Arch Rim
@@ -4564,7 +4626,7 @@
       }
       if (newlyUnlocked.length) {
         persist();
-        openUnlockModal(newlyUnlocked[0]);
+        playChapterStory(newlyUnlocked[0], () => openUnlockModal(newlyUnlocked[0]));
       }
 
       if (hubStageView === 'parlor' || hubStageView === 'map' || hubStageView === 'challenge') {
@@ -5106,6 +5168,88 @@
         `;
         if (eCan) eCard.querySelector('button').addEventListener('click', () => startStage(0, 'endless'));
         hubContent.appendChild(eCard);
+        // 同機雙人對戰
+        const vsCard = document.createElement('div');
+        vsCard.className = 'showa-card full-span-card vs-card';
+        vsCard.innerHTML = `
+          <div class="showa-card-inner">
+            <div class="card-title-row">
+              <h3>${L('同機雙人對戰 · 紅藍擂台','二人対戦・紅白勝負','Local Versus · Red vs Blue')}</h3>
+              <span class="hanko-mini">${L('免入場','入場無料','Free')}</span>
+            </div>
+            <div class="card-info">
+              ${L('兩人共用一台：每回合先輪流選秀挑零件、輪流佈陣，再同時按各自拉桿發射。落袋營收歸發射者；撞到對手零件要付過路費，但被你 3 顆不同的珠子撞到就會被奪過來。三回合兩勝制，不影響金錠。',
+                  '一台を二人で：毎回ドラフトでパーツを指名し交互に配置、同時に発射。相手のパーツに当たると通行料、ただし別々の玉で3回当てると奪取。三回戦二本先取（金塊は変動なし）。',
+                  'Two players, one cabinet: draft parts, place them in turn, then fire together. Hitting a rival part pays a toll — but hit it with 3 different balls and it becomes yours. Best of 3, no ingots.')}
+            </div>
+            <button class="enamel-btn primary">${L('開始對戰（紅 F／藍 J）','対戦開始（赤F／青J）','Start Versus (Red F / Blue J)')}</button>
+          </div>
+        `;
+        vsCard.querySelector('button').addEventListener('click', () => startVersus());
+        hubContent.appendChild(vsCard);
+        // 線上雙人對戰
+        const netOk = netAvailable();
+        const nCard = document.createElement('div');
+        nCard.className = 'showa-card full-span-card vs-card';
+        nCard.innerHTML = `
+          <div class="showa-card-inner">
+            <div class="card-title-row">
+              <h3>${L('線上雙人對戰 · 隔空擂台','オンライン対戦','Online Versus')}</h3>
+              <span class="hanko-mini ${netOk ? 'jade' : ''}">${netOk ? L('連線','接続','Online') : L('準備中','準備中','Soon')}</span>
+            </div>
+            <div class="card-info">
+              ${L('開房取得 4 位數房號，朋友在自己的手機輸入房號加入。規則與同機對戰相同：你是紅方、朋友是藍方。',
+                  '部屋を作って4桁の番号を友達に共有。ルールは二人対戦と同じです。',
+                  'Create a room and share the 4-digit code. Same rules as Local Versus: you are Red, your friend is Blue.')}
+            </div>
+            <button class="enamel-btn primary" ${netOk ? '' : 'disabled'}>${netOk ? L('開房／加入','部屋を作る／参加','Host / Join') : L('連線伺服器尚未設定','サーバー未設定','Server not configured')}</button>
+          </div>
+        `;
+        if (netOk) nCard.querySelector('button').addEventListener('click', () => netShow('menu'));
+        hubContent.appendChild(nCard);
+        // 線上排位番付
+        if (netHasServer()) {
+          const lad = save.ladder && save.ladder.id ? save.ladder : null;
+          const rCard = document.createElement('div');
+          rCard.className = 'showa-card full-span-card vs-card';
+          const tName = lad && lad.games > 0 ? ladderTierName(lad.rating) : L('未上榜', '未登録', 'Unranked');
+          rCard.innerHTML = `
+            <div class="showa-card-inner">
+              <div class="card-title-row">
+                <h3>${L('線上排位番付','オンライン番付','Online Ranking')}</h3>
+                <span class="hanko-mini jade"></span>
+              </div>
+              <div class="card-info">
+                ${lad && lad.games > 0
+                  ? L(`目前 ${lad.rating} 分・${lad.wins}/${lad.games} 勝。線上對戰贏了加分、輸了扣分，分數決定階級。`, `現在 ${lad.rating}・${lad.wins}/${lad.games}勝。勝てば加点、負ければ減点。`, `Rating ${lad.rating} · ${lad.wins}/${lad.games} wins. Win to gain, lose to drop.`)
+                  : L('打完一場線上雙人對戰就會上榜（起始 1000 分）。贏了加分、輸了扣分，分數決定階級：見習 → 三等 → 二等 → 一等 → 名人 → 達人 → 番長。', 'オンライン対戦を1戦すると番付入り（初期1000）。', 'Finish one online match to get ranked (start 1000). Win to gain, lose to drop.')}
+              </div>
+              <button class="enamel-btn secondary">${L('看排行榜','番付を見る','View Ranking')}</button>
+            </div>
+          `;
+          rCard.querySelector('.hanko-mini').textContent = tName;
+          rCard.querySelector('button').addEventListener('click', () => openLadderBoard());
+          hubContent.appendChild(rCard);
+        }
+        // 對戰外觀鋪
+        const sCard = document.createElement('div');
+        sCard.className = 'showa-card full-span-card vs-card';
+        sCard.innerHTML = `
+          <div class="showa-card-inner">
+            <div class="card-title-row">
+              <h3>${L('對戰外觀鋪 · 珠紋／拖尾／落款','対戦装飾屋','Versus Cosmetics')}</h3>
+              <span class="hanko-mini">${L('只換外觀','見た目のみ','Cosmetic')}</span>
+            </div>
+            <div class="card-info">
+              ${L('用金錠買對戰專用的珠紋、拖尾與勝利落款，對手看得到，但不影響任何數值。',
+                  '金塊で対戦用の玉紋・軌跡・勝利の落款を購入。相手にも見えますが性能は変わりません。',
+                  'Spend ingots on versus-only crests, trails and victory seals. Visible to your rival, no stat changes.')}
+            </div>
+            <button class="enamel-btn secondary">${L('逛外觀鋪','装飾屋へ','Browse')}</button>
+          </div>
+        `;
+        sCard.querySelector('button').addEventListener('click', () => openVsShop());
+        hubContent.appendChild(sCard);
         // Venture Vault (Multiplier Risk/Reward Mode)
         const vMin = 20;
         const vMax = ventureMaxStake();
@@ -5556,8 +5700,9 @@
     ensureDailyFresh();
     let stage = STAGES[stageId];
     let marble = MARBLES.find(m => m.id === save.equippedMarble) || MARBLES[0];
+    if (mode === 'versus') marble = MARBLES[0];
     let isLoaner = false;
-    if (pendingLoanerMarbleId && mode !== 'daily') {
+    if (pendingLoanerMarbleId && mode !== 'daily' && mode !== 'versus') {
       const lm = MARBLES.find(m => m.id === pendingLoanerMarbleId);
       if (lm) { marble = lm; isLoaner = true; }
       pendingLoanerMarbleId = null;
@@ -5597,7 +5742,7 @@
       dc.relics.forEach(r => starterRelics.push(r));
     }
 
-    const relicDrops = (save.upgrades.startRelic || 0) + (marble.id === 'shogun' ? 1 : 0);
+    const relicDrops = mode === 'versus' ? 0 : (save.upgrades.startRelic || 0) + (marble.id === 'shogun' ? 1 : 0);
     for (let rIdx = 0; rIdx < relicDrops; rIdx++) {
       const unpicked = RELICS.filter(r => !starterRelics.includes(r.id));
       if (unpicked.length) starterRelics.push(unpicked[Math.floor(Math.random() * unpicked.length)].id);
@@ -5606,7 +5751,7 @@
     applyCabinetTheme(theme);
     const inv = buildStarterInventory(stage.ch || 0, mode);
 
-    const pickedMutator = (forceCoach || !save.tutorialDone || (mode === 'campaign' && (stage.ch || 0) === 0))
+    const pickedMutator = (forceCoach || !save.tutorialDone || mode === 'versus' || (mode === 'campaign' && (stage.ch || 0) === 0))
       ? null
       : RUN_MUTATORS[Math.floor(Math.random() * RUN_MUTATORS.length)];
     const craftSetBonus = hasArtifactSet('craft') ? 1 : 0;
@@ -5675,6 +5820,11 @@
     };
 
     starterRelics.forEach(rid => grantRelic(rid));
+    gameView.classList.toggle('vs-mode', mode === 'versus');
+    setCabinetLayout(mode === 'versus');
+    vsBar.classList.toggle('hidden', mode !== 'versus');
+    vsModal.classList.add('hidden');
+    if (mode === 'versus') initVersusState();
     assignLuckyPegs();
     if (stage.id === 0 && (forceCoach || !save.tutorialDone)) {
       const centerPeg = run.pegs.find(p => Math.abs(p.x - 278) < 12 && Math.abs(p.y - 345) < 12);
@@ -5692,6 +5842,7 @@
     updatePlayHUD();
     updateCoachUI();
     cgGameplayStart();
+    closeBossIntro(false);
     if (stage.id === 0 && (forceCoach || !save.tutorialDone)) {
       hideBoardRuleBanner();
     } else if (!run.coachStep && !(stage.id === 0 && (save.clearedStages || []).length === 0)) {
@@ -5703,6 +5854,117 @@
     }
   }
 
+  // 劇情過場：全螢幕地區遠景＋底部對話框，逐字顯示，點一下換下一句
+  const storyScene = document.getElementById('storyScene');
+  const storyBg = document.getElementById('storyBg');
+  const storyBadge = document.getElementById('storyBadge');
+  const storyTitle = document.getElementById('storyTitle');
+  const storyName = document.getElementById('storyName');
+  const storyText = document.getElementById('storyText');
+  const storyNext = document.getElementById('storyNext');
+  const storySkipBtn = document.getElementById('storySkipBtn');
+  let storyOpen = false;
+  let storyQueue = [];
+  let storyIdx = 0;
+  let storyDefBg = 0;
+  let storyCurBg = -1;
+  let storyHint = '';
+  let storyFull = '';
+  let storyTyping = null;
+  let storyDone = null;
+  function playStory(opts, onDone) {
+    if (!storyScene || !opts.lines || !opts.lines.length) { if (onDone) onDone(); return; }
+    storyOpen = true;
+    storyQueue = opts.lines;
+    storyIdx = 0;
+    storyDefBg = opts.bg || 0;
+    storyCurBg = -1;
+    storyHint = opts.endHint || '';
+    storyDone = onDone || null;
+    storyBadge.textContent = opts.badge || '';
+    storyBadge.classList.toggle('hidden', !opts.badge);
+    storyTitle.textContent = opts.title || '';
+    storySkipBtn.textContent = L('略過', 'スキップ', 'Skip');
+    if (run) run.charging = false;
+    storyScene.classList.remove('hidden', 'story-in');
+    void storyScene.offsetWidth;
+    storyScene.classList.add('story-in');
+    storyShowLine();
+  }
+  function storyShowLine() {
+    const line = storyQueue[storyIdx];
+    const bg = line.bg != null ? line.bg : storyDefBg;
+    if (bg !== storyCurBg) {
+      storyCurBg = bg;
+      storyBg.src = `./vista_ch${bg}.webp`;
+      storyBg.classList.remove('story-pan');
+      void storyBg.offsetWidth;
+      storyBg.classList.add('story-pan');
+    }
+    storyName.textContent = line.who || '';
+    storyName.classList.toggle('hidden', !line.who);
+    storyText.classList.toggle('narration', !line.who);
+    storyNext.textContent = '';
+    storyFull = line.text || '';
+    let n = 0;
+    storyText.textContent = '';
+    if (storyTyping) clearInterval(storyTyping);
+    storyTyping = setInterval(() => {
+      n += 1;
+      storyText.textContent = storyFull.slice(0, n);
+      if (n >= storyFull.length) storyFinishTyping();
+    }, 34);
+  }
+  function storyFinishTyping() {
+    if (storyTyping) { clearInterval(storyTyping); storyTyping = null; }
+    storyText.textContent = storyFull;
+    const last = storyIdx >= storyQueue.length - 1;
+    storyNext.textContent = last && storyHint ? `${storyHint} ▶` : '▼';
+  }
+  function storyAdvance() {
+    if (!storyOpen) return;
+    if (storyTyping) { storyFinishTyping(); return; }
+    if (storyIdx < storyQueue.length - 1) { storyIdx += 1; storyShowLine(); }
+    else closeStory(true);
+  }
+  function closeStory(runCb = true) {
+    if (!storyOpen) return;
+    storyOpen = false;
+    if (storyTyping) { clearInterval(storyTyping); storyTyping = null; }
+    storyScene.classList.add('hidden');
+    const cb = storyDone;
+    storyDone = null;
+    if (runCb && cb) cb();
+  }
+  if (storyScene) storyScene.addEventListener('pointerdown', e => {
+    if (e.target === storySkipBtn) return;
+    e.preventDefault();
+    storyAdvance();
+  });
+  if (storySkipBtn) storySkipBtn.addEventListener('click', e => { e.stopPropagation(); closeStory(true); });
+  // 新區解鎖：先播這一區的旅途，再開機關說明
+  function playChapterStory(ch, onDone) {
+    const story = CHAPTER_STORY[ch];
+    const ci = CHAPTER_I18N[ch];
+    if (!story || !ci) { onDone(); return; }
+    playStory({
+      bg: ch,
+      badge: L('旅途', '旅路', 'JOURNEY'),
+      title: L(ci.zh, ci.ja, ci.en),
+      lines: [{ who: '', text: T(story, 'note') }]
+    }, onDone);
+  }
+
+  // 首領開場：全螢幕過場，點完才開打，期間不能蓄力
+  let bossIntroOpen = false;
+  function closeBossIntro(showRule = true) {
+    if (!bossIntroOpen) return;
+    bossIntroOpen = false;
+    closeStory(false);
+    if (regionArrivalStamp) regionArrivalStamp.classList.add('hidden');
+    if (showRule && run) showBoardRuleBanner(4500);
+  }
+
   let arrivalStampTimer = null;
   function showRegionArrivalStamp(ch, stage) {
     if (!regionArrivalStamp) return;
@@ -5710,17 +5972,21 @@
     const ci = CHAPTER_I18N[ch] || CHAPTER_I18N[0];
     const gm = REGION_GIMMICKS[ch] || REGION_GIMMICKS[0];
     const story = CHAPTER_STORY[ch] || CHAPTER_STORY[0];
-    const isBossStage = !!stage;
-    regionArrivalStamp.classList.toggle('boss-quote', isBossStage);
-    if (isBossStage && story) {
-      if (arrivalRegionBadge) arrivalRegionBadge.textContent = L('首領關', '大将戦', 'BOSS');
-      if (arrivalRegionTitle) arrivalRegionTitle.textContent = stageTitle(stage);
-      if (arrivalRegionSub) arrivalRegionSub.textContent = `${T(story, 'boss')}：${T(story, 'bossQuote')}`;
-    } else {
-      if (arrivalRegionBadge) arrivalRegionBadge.textContent = L('地區進軍', '地域進軍', 'NEW REGION');
-      if (arrivalRegionTitle && ci) arrivalRegionTitle.textContent = L(ci.zh, ci.ja, ci.en);
-      if (arrivalRegionSub && gm) arrivalRegionSub.textContent = L(`風土機關：${gm.zh}`, `風土からくり：${gm.ja}`, `Rule: ${gm.en}`);
+    if (stage && story) {
+      regionArrivalStamp.classList.add('hidden');
+      bossIntroOpen = true;
+      playStory({
+        bg: ch,
+        badge: L('首領關', '大将戦', 'BOSS'),
+        title: stageTitle(stage),
+        lines: [{ who: T(story, 'boss'), text: T(story, 'bossQuote') }],
+        endHint: L('點一下開打', 'タップで開始', 'Tap to begin')
+      }, () => closeBossIntro());
+      return;
     }
+    if (arrivalRegionBadge) arrivalRegionBadge.textContent = L('地區進軍', '地域進軍', 'NEW REGION');
+    if (arrivalRegionTitle && ci) arrivalRegionTitle.textContent = L(ci.zh, ci.ja, ci.en);
+    if (arrivalRegionSub && gm) arrivalRegionSub.textContent = L(`風土機關：${gm.zh}`, `風土からくり：${gm.ja}`, `Rule: ${gm.en}`);
     regionArrivalStamp.classList.remove('hidden');
     // Restart CSS keyframe animation
     regionArrivalStamp.style.animation = 'none';
@@ -5728,7 +5994,7 @@
     regionArrivalStamp.style.animation = '';
     arrivalStampTimer = setTimeout(() => {
       regionArrivalStamp.classList.add('hidden');
-    }, isBossStage ? 4200 : 1850);
+    }, 1850);
   }
 
   function assignLuckyPegs() {
@@ -5769,11 +6035,7 @@
     if (unlockVistaFxCv) startRegionVistaFx(unlockVistaFxCv, chapterIdx, `./vista_ch${chapterIdx}.webp`);
     if (unlockMetaBox) {
       const sr = REGION_SYNERGY_REASON[chapterIdx];
-      const uStory = CHAPTER_STORY[chapterIdx] || CHAPTER_STORY[0];
-      const storyHtml = uStory
-        ? `<div class="unlock-story-quote"><strong>${T(uStory, 'speaker')}：</strong>${T(uStory, 'note')}</div>`
-        : '';
-      unlockMetaBox.innerHTML = storyHtml + L(
+      unlockMetaBox.innerHTML = L(
         `<div><strong>風土機關：</strong>${gm.zh} — ${gm.descZh}</div><div><strong>推薦相性彈珠：</strong>${recos}${sr ? `（${sr.shortZh}）` : ''}</div>`,
         `<div><strong>風土からくり：</strong>${gm.ja} — ${gm.descJa}</div><div><strong>相性◎おすすめ玉：</strong>${recos}${sr ? `（${sr.shortJa}）` : ''}</div>`,
         `<div><strong>Board Rule:</strong> ${gm.en} — ${gm.descEn}</div><div><strong>Synergy Marbles:</strong> ${recos}${sr ? ` (${sr.shortEn})` : ''}</div>`
@@ -6252,6 +6514,7 @@
       }
     }
     updateSidePanels();
+    if (run.vs) updateVersusUI(true);
   }
 
   function spawnSpark(x, y, color, count = 6) {
@@ -6274,6 +6537,11 @@
     if (!run || !Number.isFinite(amount) || amount <= 0) return;
     const safeAmt = Math.min(500000, Math.round(amount));
     run.cash = Math.min(99999999, run.cash + safeAmt);
+    if (run.vs) {
+      const o = run.vs.ctx === 1 ? 1 : 0;
+      run.vs.cash[o] += safeAmt;
+      run.vs.roundCash[o] += safeAmt;
+    }
     save.dailyStats.cashEarned = (save.dailyStats.cashEarned || 0) + safeAmt;
   }
 
@@ -6295,11 +6563,15 @@
     };
   }
 
-  function launchFromPlunger(power) {
+  function launchFromPlunger(power, owner = 0) {
     if (!run || run.gameOver || run.dropsLeft <= 0 || !draftModal.classList.contains('hidden')) return;
+    if (run.vs) {
+      if (run.vs.phase !== 'play' || run.vs.drops[owner] <= 0) return;
+      run.vs.drops[owner] -= 1;
+    }
     run.dropsLeft -= 1;
     save.dailyStats.ballsLaunched = (save.dailyStats.ballsLaunched || 0) + 1;
-    const m = run.marble;
+    const m = run.vs ? vsMarble(owner) : run.marble;
     const speedY = -(1020 + power * 580);
 
     const makeBall = (dy) => ({
@@ -6307,13 +6579,14 @@
       y: 650 + dy,
       vx: 0,
       vy: speedY,
+      owner,
       r: m.r,
       val: m.baseVal
         + Math.floor((run.stage && run.stage.ch ? run.stage.ch : 0) * 1.5)
         + (run.eventBaseValBonus || 0)
         + (hasArtifactSet('folk') ? 3 : 0)
         + (run.mutator && run.mutator.id === 'hot_brass' ? 2 : 0)
-        + (m.id === 'shogun' ? Object.values(run.relicLevels || {}).reduce((a, b) => a + b, 0) * 4 : 0)
+        + (m.id === 'shogun' ? Object.values(run.relicLevels || {}).reduce((a, b) => a + b, 0) * 6 : 0)
         + (m.id === 'brass' ? run.pegs.filter(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin').length * 2 : 0),
       combos: 0,
       splitUsed: false,
@@ -6343,9 +6616,9 @@
     run.balls.push(makeBall(0));
     if (m.splitChance > 0 && Math.random() < m.splitChance) {
       const twin = makeBall(24);
-      twin.val = Math.max(3, Math.round(twin.val * 0.45));
+      twin.val = Math.max(3, Math.round(twin.val * 0.65));
       run.balls.push(twin);
-      addPopup(490, 120, L('雙珠齊發','二玉発射','DOUBLE!'), '#1f5e63');
+      addPopup(run.vs && owner === 0 ? VS_MIRROR - 490 : 490, 120, L('雙珠齊發','二玉発射','DOUBLE!'), '#1f5e63');
     }
     if (run.coachStep === 1 && !run.coachAwaitLand) {
       run.coachAwaitLand = true;
@@ -6657,6 +6930,7 @@
 
     const pName = save.playerName || L('昭和打珠師', '昭和打ち師', 'Player');
     const isCampaignFinale = firstClear && run.mode === 'campaign' && run.stage.id === 29;
+    const defeatStory = won && run.mode === 'campaign' && run.stage.id % 3 === 2 ? CHAPTER_STORY[run.stage.ch || 0] : null;
     endSeal.textContent = run.mode === 'endless'
       ? L(`第${run.wave}波`, `第${run.wave}波`, `Wave ${run.wave}`)
       : isCampaignFinale
@@ -6702,10 +6976,1360 @@
       modalDoubleAdBtn.classList.toggle('hidden', !(cgAdsAvailable && reward > 0 && !run.doubledReward && run.mode !== 'venture' && !refundInfo));
     }
     endModal.classList.remove('hidden');
+    // 首領關過關：結算畫面上方先播首領敗陣台詞，首通帝都總裁台再接結局
+    if (defeatStory) {
+      const lines = [{ who: T(defeatStory, 'boss'), text: T(defeatStory, 'bossDefeat') }];
+      if (isCampaignFinale) lines.push(...storyLines(STORY_EPILOGUE));
+      playStory({
+        bg: run.stage.ch || 0,
+        badge: isCampaignFinale ? L('終章', '終章', 'FINALE') : L('首領敗陣', '大将撃破', 'BOSS DOWN'),
+        title: isCampaignFinale ? L('老店復興', '老舗復興', 'The Parlor Revived') : stageTitle(run.stage),
+        lines
+      });
+    }
   }
+
+
+  // ===================== 同機雙人對戰（VERSUS） =====================
+  // 所有對戰操作都經過 vsAction(玩家, 動作, 資料)：日後做線上對戰時，
+  // 只要把這些動作送到對方手機、由房主端執行同一套規則即可。
+  const VS_KEYS = ['KeyF', 'KeyJ'];
+  const VS_ROUNDS = 3;
+  const VS_DROPS = 5;
+  const VS_TOLL_PER_STAR = 8;
+  const VS_SIDES = [
+    { zh: '紅方', ja: '赤組', en: 'Red', col: '#b8322a', hi: '#ffd9cf', trail: 'rgba(184, 50, 42, 0.34)', key: 'F' },
+    { zh: '藍方', ja: '青組', en: 'Blue', col: '#24508f', hi: '#d5e6ff', trail: 'rgba(36, 80, 143, 0.34)', key: 'J' }
+  ];
+  const VS_ROUND_PARTS = ['gold', 'split', 'mult', 'piggy', 'gong', 'lantern', 'abacus', 'fan', 'magnet'];
+  const VS_DRAFT_POOL = 5;   // 每回合選秀池：先手 1 → 後手 2 → 先手 1，剩 1 個作廢
+  const VS_STEAL_HITS = 3;   // 對手零件被「不同顆」珠子撞到 3 次就易主（自己的珠子撞到會重置）
+  // 對戰外觀（只改外觀，不影響數值）。價格單位：金錠
+  const VS_COS = {
+    crest: [
+      { id: 'none', zh: '無紋', ja: '無地', en: 'Plain', price: 0, g: '' },
+      { id: 'star', zh: '星紋', ja: '星紋', en: 'Star', price: 150, g: '★' },
+      { id: 'sakura', zh: '櫻紋', ja: '桜紋', en: 'Blossom', price: 150, g: '✿' },
+      { id: 'fuku', zh: '福字', ja: '福字', en: 'Fortune', price: 200, g: '福' },
+      { id: 'sho', zh: '勝字', ja: '勝字', en: 'Victory', price: 250, g: '勝' },
+      { id: 'ryu', zh: '龍字', ja: '龍字', en: 'Dragon', price: 350, g: '龍' }
+    ],
+    trail: [
+      { id: 'plain', zh: '本色', ja: '標準', en: 'Classic', price: 0 },
+      { id: 'ink', zh: '墨染', ja: '墨染', en: 'Ink', price: 150 },
+      { id: 'spark', zh: '火花', ja: '火花', en: 'Sparks', price: 250 },
+      { id: 'nishiki', zh: '錦虹', ja: '錦虹', en: 'Rainbow', price: 400 }
+    ],
+    seal: [
+      { id: 'win', zh: '優勝', ja: '優勝', en: 'WIN', price: 0 },
+      { id: 'tenka', zh: '天下一', ja: '天下一', en: '天下一', price: 150 },
+      { id: 'ippon', zh: '一本', ja: '一本', en: '一本', price: 150 },
+      { id: 'daisho', zh: '大勝利', ja: '大勝利', en: '大勝利', price: 200 },
+      { id: 'muso', zh: '無雙', ja: '無双', en: '無雙', price: 250 },
+      { id: 'senryo', zh: '千兩', ja: '千両', en: '千兩', price: 300 }
+    ]
+  };
+  const VS_COS_CATS = ['crest', 'trail', 'seal'];
+  // 對戰平衡：每顆彈珠的落袋倍率（依模擬對戰勝率調整，讓每顆對基本彈珠約五五波）
+  const VS_MARBLE_VAL = { brass: 1, glass: 0.60, iron: 0.64, taichi: 0.75, koban: 0.83, amber: 0.78, jade: 0.79, sakura: 0.87, lucky7: 0.74, shogun: 1.18 };
+  function vsMarbleVal(id) { return VS_MARBLE_VAL[id] || 1; }
+  function vsMarbleValText(id) { const v = vsMarbleVal(id); return `${L('落袋', '入賞', 'Payout')} x${v.toFixed(2)}`; }
+  const vsBar = document.getElementById('vsBar');
+  const vsPhaseText = document.getElementById('vsPhaseText');
+  const vsReadyBtn = document.getElementById('vsReadyBtn');
+  const vsModal = document.getElementById('vsModal');
+  const vsModalSeal = document.getElementById('vsModalSeal');
+  const vsModalTitle = document.getElementById('vsModalTitle');
+  const vsModalDesc = document.getElementById('vsModalDesc');
+  const vsModalNextBtn = document.getElementById('vsModalNextBtn');
+  const vsModalHomeBtn = document.getElementById('vsModalHomeBtn');
+  const vsPlungerBtns = [document.getElementById('vsPlunger0'), document.getElementById('vsPlunger1')];
+  const vsSkinCache = {};
+
+  function vsSideName(o) { const sd = VS_SIDES[o]; return L(sd.zh, sd.ja, sd.en); }
+
+  function vsCosItem(cat, id) { return VS_COS[cat].find(x => x.id === id) || VS_COS[cat][0]; }
+  function vsCosSanitize(c) {
+    const o = {};
+    VS_COS_CATS.forEach(cat => { o[cat] = vsCosItem(cat, c && c[cat]).id; });
+    return o;
+  }
+  function vsCosEnsure() {
+    if (!save.vsCos || typeof save.vsCos !== 'object') save.vsCos = { owned: [], equip: [] };
+    if (!Array.isArray(save.vsCos.owned)) save.vsCos.owned = [];
+    const eq = Array.isArray(save.vsCos.equip) ? save.vsCos.equip : [];
+    save.vsCos.equip = [0, 1].map(i => vsCosSanitize(eq[i]));
+  }
+  function vsCosOwned(cat, id) { return vsCosItem(cat, id).price === 0 || save.vsCos.owned.includes(`${cat}:${id}`); }
+  function vsCos(o) { return (run && run.vs && run.vs.cos && run.vs.cos[o]) || vsCosSanitize(null); }
+
+  function drawVsCrest(c, crestId, x, y, r) {
+    const g = vsCosItem('crest', crestId).g;
+    if (!g) return;
+    c.save();
+    c.fillStyle = '#fff8ea';
+    c.strokeStyle = 'rgba(22, 14, 10, 0.75)';
+    c.lineWidth = 1.6;
+    c.font = `900 ${Math.round(r * 1.05)}px "Noto Serif TC", serif`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.strokeText(g, x, y + 1);
+    c.fillText(g, x, y + 1);
+    c.restore();
+  }
+
+  function drawVsTrail(c, b, styleOverride) {
+    const o = b.owner || 0;
+    const style = styleOverride || vsCos(o).trail;
+    const tr = b.trail;
+    c.lineCap = 'round';
+    if (style === 'nishiki') {
+      const t = performance.now() * 0.25;
+      c.lineWidth = b.r * 1.15;
+      for (let i = 1; i < tr.length; i++) {
+        c.strokeStyle = `hsla(${Math.round((t + i * 38) % 360)}, 85%, 58%, ${(0.18 + 0.5 * i / tr.length).toFixed(2)})`;
+        c.beginPath(); c.moveTo(tr[i - 1].x, tr[i - 1].y); c.lineTo(tr[i].x, tr[i].y); c.stroke();
+      }
+      return;
+    }
+    c.strokeStyle = style === 'ink' ? 'rgba(22, 14, 10, 0.5)' : VS_SIDES[o].trail;
+    c.lineWidth = b.r * (style === 'ink' ? 1.7 : 1.1);
+    c.beginPath();
+    tr.forEach((pt, idx) => { if (idx === 0) c.moveTo(pt.x, pt.y); else c.lineTo(pt.x, pt.y); });
+    c.stroke();
+    if (style === 'spark') {
+      c.fillStyle = '#fde047';
+      for (let i = 0; i < tr.length; i += 2) {
+        const j = (i * 7 + Math.floor(performance.now() / 60)) % 5;
+        c.globalAlpha = 0.35 + 0.12 * j;
+        c.fillRect(tr[i].x + (j - 2) * 2.2, tr[i].y + ((j * 3) % 5 - 2) * 2.2, 2.6, 2.6);
+      }
+      c.globalAlpha = 1;
+    }
+  }
+
+  function versusMarbleSkin(m, o) { return vsMarble(o); }
+  // 對戰中每一方本回合使用的彈珠（全部開放、數值相同，不看收藏）
+  function vsMarble(o) {
+    const id = run && run.vs && run.vs.mar ? run.vs.mar[o] : null;
+    return MARBLES.find(x => x.id === id) || MARBLES[0];
+  }
+  function drawVsOwnerRing(c, o, x, y, r) {
+    c.save();
+    c.strokeStyle = VS_SIDES[o].col;
+    c.lineWidth = 3;
+    c.beginPath(); c.arc(x, y, r + 3, 0, Math.PI * 2); c.stroke();
+    c.restore();
+  }
+
+  function pickVersusStage() {
+    const pool = STAGES.filter(st => !st.boss && st.id !== 0 && isChapterUnlocked(st.ch));
+    const list = pool.length ? pool : [STAGES[1]];
+    return list[Math.floor(Math.random() * list.length)].id;
+  }
+
+  function startVersus(stageId) {
+    vsModal.classList.add('hidden');
+    startStage(stageId == null ? pickVersusStage() : stageId, 'versus');
+  }
+
+  function initVersusState() {
+    const starter = () => ({ ...Object.fromEntries(Object.keys(PARTS).map(k => [k, 0])), split: 1, gold: 1 });
+    vsCosEnsure();
+    const mine = save.vsCos.equip[0];
+    const cos = net
+      ? (net.role === 'host' ? [mine, vsCosSanitize(net.peerCos)] : [vsCosSanitize(null), mine])
+      : [mine, save.vsCos.equip[1]];
+    run.inventory = null;
+    run.wrenchLeft = 0;
+    run.nudgesLeft = 0;
+    run.edgeSpringsLeft = [0, 0];
+    run.vs = {
+      phase: 'place',
+      round: 0,
+      placer: 0,
+      placeOrder: [0, 1],
+      inv: [starter(), starter()],
+      drops: [VS_DROPS, VS_DROPS],
+      charge: [{ on: false, pull: 0, dir: 1 }, { on: false, pull: 0, dir: 1 }],
+      cash: [0, 0],
+      roundCash: [0, 0],
+      wins: [0, 0],
+      steals: [0, 0],
+      cos,
+      mar: ['brass', 'brass'],
+      marLock: [false, false],
+      syn: [false, false],
+      draft: null,
+      matchId: net && net.role === 'host' ? `${net.code}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}` : null,
+      lids: [null, null],
+      ctx: 0,
+      uiKey: '',
+      log: []
+    };
+    if (vsLadderLine) vsLadderLine.textContent = '';
+    run.dropsLeft = VS_DROPS * 2;
+    versusStartMarble(0);
+    gameView.classList.add('vs-mode');
+    vsBar.classList.remove('hidden');
+  }
+
+  function versusSetPlacer(o) {
+    run.vs.placer = o;
+    run.inventory = run.vs.inv[o];
+    const first = Object.keys(run.inventory).find(k => run.inventory[k] > 0);
+    run.selectedPeg = first || 'split';
+    run.wrenchMode = false;
+    renderPartDrawer();
+  }
+
+  const isModPeg = p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin';
+
+  // 選彈珠：每回合開始雙方各選一顆（線上為盲選，兩邊都決定後才公開）
+  function versusStartMarble(first) {
+    const vs = run.vs;
+    vs.phase = 'marble';
+    vs.nextFirst = first;
+    vs.marLock = [false, false];
+    vs.placer = first;
+    vsMarbleSel = null;
+    run.inventory = Object.fromEntries(Object.keys(PARTS).map(k => [k, 0]));
+    run.selectedPeg = null;
+    renderPartDrawer();
+  }
+  let vsMarbleSel = null;
+
+  // 選秀：從共用池輪流挑零件（先佈陣的人先挑：先 1 → 後 2 → 先 1）
+  function versusStartDraft(first) {
+    const vs = run.vs;
+    const bag = VS_ROUND_PARTS.slice();
+    const pool = [];
+    while (pool.length < VS_DRAFT_POOL && bag.length) pool.push({ k: bag.splice(Math.floor(Math.random() * bag.length), 1)[0], by: -1 });
+    vs.placeOrder = [first, 1 - first];
+    vs.draft = { pool, order: [first, 1 - first, 1 - first, first], idx: 0 };
+    vs.phase = 'draft';
+    vs.placer = first;
+    run.inventory = Object.fromEntries(Object.keys(PARTS).map(k => [k, 0]));
+    run.selectedPeg = null;
+    run.wrenchMode = false;
+    renderPartDrawer();
+  }
+
+  function vsAction(o, type, data = {}) {
+    if (!run || !run.vs || run.gameOver) return false;
+    const vs = run.vs;
+    vs.log.push({ t: Math.round(performance.now()), o, type, data });
+    if (type === 'chargeStart') {
+      if (vs.phase !== 'play' || vs.drops[o] <= 0 || vs.charge[o].on) return false;
+      vs.charge[o] = { on: true, pull: 0.22, dir: 1 };
+      return true;
+    }
+    if (type === 'chargeEnd') {
+      const c = vs.charge[o];
+      if (!c.on) return false;
+      c.on = false;
+      const pwr = Math.max(0.22, c.pull);
+      c.pull = 0;
+      launchFromPlunger(pwr, o);
+      return true;
+    }
+    if (type === 'place') {
+      if (vs.phase !== 'place' || vs.placer !== o) return false;
+      const peg = run.pegs.find(p => p.id === data.pegId);
+      const part = data.part;
+      const inv = vs.inv[o];
+      if (!peg || peg.type === 'pin' || !part || (inv[part] || 0) <= 0) return false;
+      if (isModPeg(peg) && peg.owner !== o) {
+        addPopup(peg.x, peg.y, L('對手的零件', '相手のパーツ', "Rival's part"), VS_SIDES[1 - o].col);
+        return false;
+      }
+      if (peg.type === part) {
+        if ((peg.level || 1) >= 3) return false;
+        peg.level = (peg.level || 1) + 1;
+        peg.spinVel = 15;
+        addPopup(peg.x, peg.y, peg.level === 3 ? L('極三星!', '★3極み!', '★3 MAX!') : L('升二星!', '★2強化!', '★2 UP!'), VS_SIDES[o].col);
+        sfxChinJara();
+      } else {
+        if (isModPeg(peg)) inv[peg.type] = (inv[peg.type] || 0) + (peg.level || 1);
+        peg.type = part;
+        peg.level = 1; peg.hits = 0; peg.charge = 0; peg.spin = 0; peg.spinVel = 12;
+        sfxWoodThud();
+      }
+      peg.owner = o;
+      inv[part] -= 1;
+      if (inv[part] <= 0) {
+        const nextPart = Object.keys(inv).find(k => inv[k] > 0);
+        if (nextPart) run.selectedPeg = nextPart;
+      }
+      renderPartDrawer();
+      updatePlayHUD();
+      return true;
+    }
+    if (type === 'marble') {
+      if (vs.phase !== 'marble' || vs.marLock[o]) return false;
+      if (!net && vs.marLock[0] === false && o === 1) return false; // 同機：紅方先選
+      const mo = MARBLES.find(x => x.id === data.id);
+      if (!mo) return false;
+      vs.mar[o] = mo.id;
+      vs.marLock[o] = true;
+      if (vs.marLock[0] && vs.marLock[1]) {
+        const ch = run.stage.ch || 0;
+        vs.syn = [0, 1].map(k => isMarbleSynergy(ch, vs.mar[k]));
+        addPopup(CHUTE_X / 2, 150, `${T(vsMarble(0), 'name')}　VS　${T(vsMarble(1), 'name')}`, '#2b1910');
+        versusStartDraft(vs.nextFirst == null ? 0 : vs.nextFirst);
+      }
+      sfxWoodThud();
+      updatePlayHUD();
+      return true;
+    }
+    if (type === 'pick') {
+      const d = vs.draft;
+      if (vs.phase !== 'draft' || !d || d.order[d.idx] !== o) return false;
+      const slot = d.pool[data.idx | 0];
+      if (!slot || slot.by >= 0) return false;
+      slot.by = o;
+      vs.inv[o][slot.k] = (vs.inv[o][slot.k] || 0) + 1;
+      d.idx += 1;
+      sfxWoodThud();
+      if (d.idx >= d.order.length) {
+        vs.phase = 'place';
+        versusSetPlacer(vs.placeOrder[0]);
+        addPopup(CHUTE_X / 2, 130, L(`${vsSideName(vs.placeOrder[0])}先佈陣`, `${vsSideName(vs.placeOrder[0])}から配置`, `${vsSideName(vs.placeOrder[0])} places first`), VS_SIDES[vs.placeOrder[0]].col);
+      }
+      updatePlayHUD();
+      return true;
+    }
+    if (type === 'next') {
+      if (vs.phase !== 'round') return false;
+      versusNextRound(vs.nextFirst == null ? 0 : vs.nextFirst);
+      return true;
+    }
+    if (type === 'rematch') {
+      if (vs.phase !== 'over') return false;
+      startVersus(run.stage.id);
+      if (net && net.role === 'host') netSendWelcome();
+      return true;
+    }
+    if (type === 'ready') {
+      if (vs.phase !== 'place' || vs.placer !== o) return false;
+      if (o === vs.placeOrder[0]) {
+        versusSetPlacer(vs.placeOrder[1]);
+      } else {
+        vs.phase = 'play';
+        run.inventory = { ...vs.inv[o] };
+        Object.keys(run.inventory).forEach(k => { run.inventory[k] = 0; });
+        renderPartDrawer();
+        addPopup(CHUTE_X / 2, 130, L('開打！', '勝負開始！', 'FIGHT!'), '#a82b24');
+        sfxShowaJackpot(1);
+      }
+      updatePlayHUD();
+      return true;
+    }
+    return false;
+  }
+
+  function vsInput(o, type, data = {}) {
+    if (!run || !run.vs) return false;
+    if (net) {
+      if (o !== net.side) return false;
+      if (net.role === 'host' && net.peer && type === 'chargeEnd') {
+        // 延遲補償：加入者的按鍵要晚半個來回才到，房主自己的發射也延後同樣時間
+        const delay = Math.min(250, Math.max(0, (net.rtt || 0) / 2));
+        const c = run.vs.charge[o];
+        if (delay > 8 && c.on) {
+          const pwr = Math.max(0.22, c.pull);
+          c.on = false; c.pull = 0;
+          setTimeout(() => { if (run && run.vs) launchFromPlunger(pwr, o); }, delay);
+          return true;
+        }
+      }
+      if (net.role === 'guest') {
+        if (type === 'chargeStart') run.vs.charge[o] = { on: true, pull: 0.22, dir: 1 };
+        if (type === 'chargeEnd') run.vs.charge[o].on = false;
+        if (type === 'marble') {
+          if (run.vs.phase !== 'marble' || run.vs.marLock[o]) return false;
+          run.vs.marLock[o] = true; run.vs.uiKey = '';
+        }
+        if (type === 'pick') {
+          // 先在本機標記已挑，避免快照到達前連點送出同一格
+          const d = run.vs.draft;
+          const sl = d && d.order[d.idx] === o ? d.pool[data.idx | 0] : null;
+          if (!sl || sl.by >= 0) return false;
+          sl.by = o; d.idx += 1; run.vs.uiKey = '';
+        }
+        netSend({ t: 'act', type, data });
+        return true;
+      }
+    }
+    return vsAction(o, type, data);
+  }
+  function vsMySide(fallback) { return net ? net.side : fallback; }
+
+  function stepVersusCharge(dt) {
+    run.vs.charge.forEach(c => {
+      if (!c.on) return;
+      c.pull += dt * 0.38 * c.dir;
+      if (c.pull >= 1) { c.pull = 1; c.dir = -1; }
+      else if (c.pull <= 0.22) { c.pull = 0.22; c.dir = 1; }
+    });
+  }
+
+  function versusToll(b, p) {
+    const o = b.owner || 0;
+    if (p.owner == null || !isModPeg(p)) return;
+    const firstTouch = ((b.pegHits && b.pegHits[p.id]) || 0) === 1; // 每顆珠子只算第一次撞到
+    if (p.owner === o) {
+      if (firstTouch && p.siege > 0) {
+        p.siege = 0;
+        addPopup(p.x, p.y - 20, L('守住！', '死守！', 'Defended!'), VS_SIDES[o].col);
+      }
+      return;
+    }
+    const toll = VS_TOLL_PER_STAR * (p.level || 1);
+    const prev = run.vs.ctx;
+    run.vs.ctx = p.owner;
+    addRunCash(toll);
+    run.vs.ctx = prev;
+    addPopup(p.x, p.y - 20, `${L('過路費', '通行料', 'Toll')} +$${toll}`, VS_SIDES[p.owner].col);
+    if (!firstTouch) return;
+    p.siege = (p.siege || 0) + 1;
+    if (p.siege >= VS_STEAL_HITS) {
+      p.owner = o;
+      p.siege = 0;
+      p.level = Math.max(1, (p.level || 1) - 1);
+      p.spinVel = 18;
+      run.vs.steals[o] += 1;
+      run.rings.push({ x: p.x, y: p.y, r: p.r, maxR: p.r + 46, color: VS_SIDES[o].col, life: 1 });
+      run.shake = Math.max(run.shake || 0, 4);
+      addPopup(p.x, p.y - 38, L('奪台！', '奪取！', 'STOLEN!'), VS_SIDES[o].col);
+      sfxChinJara();
+    } else {
+      addPopup(p.x, p.y - 38, `${L('攻台', '攻略', 'Siege')} ${p.siege}/${VS_STEAL_HITS}`, VS_SIDES[o].col);
+    }
+  }
+
+  // 紅方左側發射道：x=22 隔板、單向擋片、彈簧與待發珠（與右側以 x=279 鏡像）
+  function drawVersusLeftLane(c, m) {
+    const lx = VS_MIRROR - CHUTE_X; // 22
+    const mx = VS_MIRROR - 557;     // 1
+    c.strokeStyle = INK;
+    c.lineWidth = 8;
+    c.beginPath(); c.moveTo(lx, 145); c.lineTo(lx, H - 22); c.stroke();
+    c.strokeStyle = '#c9973b';
+    c.lineWidth = 3;
+    c.beginPath(); c.moveTo(lx, 145); c.lineTo(lx, H - 22); c.stroke();
+    c.strokeStyle = '#a82b24';
+    c.lineWidth = 4;
+    c.beginPath(); c.moveTo(lx, 145); c.lineTo(lx + 10, 72); c.stroke();
+
+    const knobY = 675 + run.vs.charge[0].pull * 54;
+    c.strokeStyle = '#d4a23c';
+    c.lineWidth = 3;
+    c.beginPath();
+    for (let k = 0; k <= 7; k++) {
+      const sy = knobY + (k / 7) * (H - 28 - knobY);
+      const sx = mx + (k % 2 === 0 ? -9 : 9);
+      if (k === 0) c.moveTo(mx, sy); else c.lineTo(sx, sy);
+    }
+    c.stroke();
+    c.fillStyle = '#a82b24';
+    c.strokeStyle = INK;
+    c.lineWidth = 2.5;
+    c.fillRect(mx - 15, knobY - 12, 30, 14);
+    c.strokeRect(mx - 15, knobY - 12, 30, 14);
+    if (run.vs.drops[0] > 0) { const m0 = vsMarble(0); drawMarbleShowa(c, m0, mx, knobY - 14 - m0.r, m0.r); drawVsOwnerRing(c, 0, mx, knobY - 14 - m0.r, m0.r); drawVsCrest(c, vsCos(0).crest, mx, knobY - 14 - m0.r, m0.r); }
+  }
+
+  function drawVersusPegOwners(c) {
+    run.pegs.forEach(p => {
+      if (p.owner == null || !isModPeg(p)) return;
+      c.save();
+      c.strokeStyle = VS_SIDES[p.owner].col;
+      c.lineWidth = 3;
+      c.globalAlpha = 0.85;
+      c.beginPath();
+      c.arc(p.x, p.y, p.r + 5, 0, Math.PI * 2);
+      c.stroke();
+      if (p.siege > 0) {
+        c.globalAlpha = 1;
+        c.lineWidth = 1.5;
+        c.strokeStyle = INK;
+        for (let k = 0; k < VS_STEAL_HITS; k++) {
+          const px = p.x + (k - (VS_STEAL_HITS - 1) / 2) * 9;
+          const py = p.y + p.r + 12;
+          c.fillStyle = k < p.siege ? VS_SIDES[1 - p.owner].col : '#f3e6cb';
+          c.beginPath(); c.arc(px, py, 3.4, 0, Math.PI * 2); c.fill(); c.stroke();
+        }
+      }
+      c.restore();
+    });
+  }
+
+  function versusRoundEnd() {
+    const vs = run.vs;
+    if (vs.phase !== 'play') return;
+    vs.phase = 'round';
+    vs.charge.forEach(c => { c.on = false; c.pull = 0; });
+    const [a, b] = vs.roundCash;
+    let roundWinner = -1;
+    if (a > b) roundWinner = 0; else if (b > a) roundWinner = 1;
+    if (roundWinner >= 0) vs.wins[roundWinner] += 1;
+    vs.round += 1;
+    const decided = vs.wins[0] >= 2 || vs.wins[1] >= 2 || vs.round >= VS_ROUNDS;
+    const rcLine = L(`本回合　紅 $${a}　：　藍 $${b}`, `今回　赤 $${a}　：　青 $${b}`, `This round  Red $${a} : Blue $${b}`);
+    const totLine = L(`累計　紅 $${vs.cash[0]}　：　藍 $${vs.cash[1]}`, `累計　赤 $${vs.cash[0]}　：　青 $${vs.cash[1]}`, `Total  Red $${vs.cash[0]} : Blue $${vs.cash[1]}`);
+    const winLine = L(`勝場　紅 ${vs.wins[0]}　：　藍 ${vs.wins[1]}`, `勝数　赤 ${vs.wins[0]}　：　青 ${vs.wins[1]}`, `Wins  Red ${vs.wins[0]} : Blue ${vs.wins[1]}`);
+    const stealLine = L(`奪台　紅 ${vs.steals[0]}　：　藍 ${vs.steals[1]}`, `奪取　赤 ${vs.steals[0]}　：　青 ${vs.steals[1]}`, `Steals  Red ${vs.steals[0]} : Blue ${vs.steals[1]}`);
+    if (decided) {
+      vs.phase = 'over';
+      const champ = vs.wins[0] > vs.wins[1] ? 0 : vs.wins[1] > vs.wins[0] ? 1 : (vs.cash[0] > vs.cash[1] ? 0 : vs.cash[1] > vs.cash[0] ? 1 : -1);
+      vs.modal = {
+        win: champ,
+        seal: champ >= 0 ? (() => { const it = vsCosItem('seal', vsCos(champ).seal); return L(it.zh, it.ja, it.en); })() : L('和局', '引分', 'DRAW'),
+        title: champ >= 0 ? L(`${vsSideName(champ)}獲勝！`, `${vsSideName(champ)}の勝ち！`, `${vsSideName(champ)} wins!`) : L('平分秋色！', '引き分け！', "It's a draw!"),
+        lines: [rcLine, winLine, totLine, stealLine],
+        btn: L('再戰一局', 'もう一戦', 'Rematch'),
+        act: 'rematch'
+      };
+      if (net && net.role === 'host') { vs.lids = [net.lid || null, net.peerLid || null]; setTimeout(ladderOnOver, 0); }
+    } else {
+      const firstNext = roundWinner >= 0 ? 1 - roundWinner : vs.placeOrder[1];
+      vs.nextFirst = firstNext;
+      vs.modal = {
+        win: roundWinner,
+        seal: roundWinner >= 0 ? L('取勝', '取得', 'ROUND') : L('平手', '引分', 'TIE'),
+        title: roundWinner >= 0
+          ? L(`第 ${vs.round} 回合：${vsSideName(roundWinner)}勝`, `第${vs.round}回戦：${vsSideName(roundWinner)}の勝ち`, `Round ${vs.round}: ${vsSideName(roundWinner)}`)
+          : L(`第 ${vs.round} 回合：平手`, `第${vs.round}回戦：引き分け`, `Round ${vs.round}: Tie`),
+        lines: [rcLine, winLine, stealLine, L(`下回合先選秀，由${vsSideName(firstNext)}先挑、先佈陣。`, `次回はドラフト：${vsSideName(firstNext)}から指名・配置。`, `Next: draft — ${vsSideName(firstNext)} picks and places first.`)],
+        btn: L('下一回合', '次の回戦', 'Next Round'),
+        act: 'next'
+      };
+    }
+    updatePlayHUD();
+    renderVsModal(vs.modal);
+    sfxRegionUnlock();
+  }
+
+  function renderVsModal(md) {
+    if (!md) { vsModal.classList.add('hidden'); return; }
+    vsModalSeal.textContent = md.seal;
+    vsModalSeal.style.color = vsModalSeal.style.borderColor = md.win >= 0 ? VS_SIDES[md.win].col : '';
+    vsModalTitle.textContent = md.title;
+    vsModalDesc.innerHTML = md.lines.map(x => String(x).replace(/[<>&]/g, '')).join('<br>');
+    vsModalNextBtn.textContent = md.btn;
+    vsModalNextBtn.dataset.act = md.act;
+    vsModal.classList.remove('hidden');
+  }
+
+  function versusNextRound(firstPlacer) {
+    const vs = run.vs;
+    vs.modal = null;
+    vsModal.classList.add('hidden');
+    vs.roundCash = [0, 0];
+    vs.drops = [VS_DROPS, VS_DROPS];
+    vs.charge.forEach(c => { c.on = false; c.pull = 0; c.dir = 1; });
+    run.dropsLeft = VS_DROPS * 2;
+    run.wave = vs.round;
+    versusStartMarble(firstPlacer);
+    assignLuckyPegs();
+    updatePlayHUD();
+  }
+
+  // 選彈珠視窗
+  const vsMarbleEl = document.getElementById('vsMarble');
+  const vsMarbleTitle = document.getElementById('vsMarbleTitle');
+  const vsMarbleDesc = document.getElementById('vsMarbleDesc');
+  const vsMarbleGrid = document.getElementById('vsMarbleGrid');
+  const vsMarbleOk = document.getElementById('vsMarbleOk');
+  function vsMarbleChooser() {
+    const vs = run.vs;
+    if (net) return vs.marLock[net.side] ? -1 : net.side;
+    return !vs.marLock[0] ? 0 : (!vs.marLock[1] ? 1 : -1);
+  }
+  function renderVsMarble() {
+    const vs = run.vs;
+    if (vs.phase !== 'marble') { vsMarbleEl.classList.add('hidden'); return; }
+    vsMarbleEl.classList.remove('hidden');
+    const who = vsMarbleChooser();
+    const ch = run.stage.ch || 0;
+    vsMarbleTitle.textContent = L(`第 ${vs.round + 1} 回合 · 選彈珠`, `第${vs.round + 1}回戦・玉選び`, `Round ${vs.round + 1} · Pick a Marble`);
+    vsMarbleTitle.style.color = who >= 0 ? VS_SIDES[who].col : '';
+    if (who < 0) {
+      vsMarbleDesc.textContent = L('已決定，等待對手選彈珠…', '決定済み。相手を待っています…', 'Locked in. Waiting for your rival…');
+    } else if (net) {
+      vsMarbleDesc.textContent = L(`你是${vsSideName(who)}：全部彈珠開放，對手看不到你選什麼。標「共鳴」的彈珠在這張台有地區加成。${vs.marLock[1 - who] ? '（對手已決定）' : ''}`,
+        `あなたは${vsSideName(who)}：全玉解放、相手には見えません。「共鳴」は地域ボーナス付き。`, `You are ${vsSideName(who)}: all marbles open, hidden from your rival. "Synergy" marbles get this region's bonus.`);
+    } else {
+      vsMarbleDesc.textContent = L(`輪到${vsSideName(who)}選彈珠（${who === 0 ? '藍方請先別看' : '紅方請先別看'}）。標「共鳴」的彈珠在這張台有地區加成。`,
+        `${vsSideName(who)}の玉選び（相手は見ないで）。「共鳴」は地域ボーナス付き。`, `${vsSideName(who)} picks (no peeking!). "Synergy" marbles get this region's bonus.`);
+    }
+    if (who >= 0 && !vsMarbleSel) vsMarbleSel = MARBLES[0].id;
+    vsMarbleGrid.innerHTML = '';
+    MARBLES.forEach(mo => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const syn = isMarbleSynergy(ch, mo.id);
+      btn.className = 'vs-marble-item' + (vsMarbleSel === mo.id && who >= 0 ? ' sel' : '') + (syn ? ' syn' : '');
+      btn.disabled = who < 0;
+      btn.innerHTML = `<canvas width="34" height="34"></canvas><strong>${T(mo, 'name')}</strong><small>${vsMarbleValText(mo.id)}</small>${syn ? `<em>${L('共鳴', '共鳴', 'Synergy')}</em>` : ''}`;
+      btn.title = T(mo, 'stat');
+      drawMarbleShowa(btn.querySelector('canvas').getContext('2d'), mo, 17, 17, 12);
+      btn.addEventListener('click', () => { vsMarbleSel = mo.id; run.vs.uiKey = ''; });
+      vsMarbleGrid.appendChild(btn);
+    });
+    const sel = MARBLES.find(x => x.id === vsMarbleSel);
+    vsMarbleOk.classList.toggle('hidden', who < 0);
+    vsMarbleOk.textContent = sel ? L(`決定：${T(sel, 'name')}`, `決定：${T(sel, 'name')}`, `Lock in: ${T(sel, 'name')}`) : L('決定', '決定', 'Lock in');
+    vsMarbleOk.style.background = who >= 0 ? VS_SIDES[who].col : '';
+    vsMarbleOk.dataset.side = who;
+    let info = vsMarbleEl.querySelector('.vs-marble-stat');
+    if (sel && info) info.textContent = `${T(sel, 'name')}（${L('對戰', '対戦', 'Versus')}${vsMarbleValText(sel.id)}）：${T(sel, 'stat')}`;
+  }
+  vsMarbleOk.addEventListener('click', () => {
+    if (!run || !run.vs) return;
+    const who = Number(vsMarbleOk.dataset.side);
+    if (who < 0 || !vsMarbleSel) return;
+    const id = vsMarbleSel;
+    vsMarbleSel = null;
+    vsInput(who, 'marble', { id });
+    run.vs.uiKey = '';
+  });
+
+  // 選秀視窗
+  const vsDraftEl = document.getElementById('vsDraft');
+  const vsDraftTitle = document.getElementById('vsDraftTitle');
+  const vsDraftDesc = document.getElementById('vsDraftDesc');
+  const vsDraftPool = document.getElementById('vsDraftPool');
+  function renderVsDraft() {
+    const vs = run.vs;
+    const d = vs.draft;
+    if (vs.phase !== 'draft' || !d) { vsDraftEl.classList.add('hidden'); return; }
+    vsDraftEl.classList.remove('hidden');
+    const picker = d.order[d.idx];
+    const canPick = !net || net.side === picker;
+    let run1 = 0;
+    for (let i = d.idx; i < d.order.length && d.order[i] === picker; i++) run1 += 1;
+    vsDraftTitle.textContent = L(`第 ${vs.round + 1} 回合選秀`, `第${vs.round + 1}回戦ドラフト`, `Round ${vs.round + 1} Draft`);
+    vsDraftTitle.style.color = VS_SIDES[picker].col;
+    vsDraftDesc.textContent = canPick
+      ? L(`${net ? '輪到你' : vsSideName(picker)}：再挑 ${run1} 個（剩下的 1 個作廢）`, `${net ? 'あなたの番' : vsSideName(picker)}：あと${run1}個指名`, `${net ? 'Your pick' : vsSideName(picker)}: pick ${run1} more`)
+      : L(`等待${vsSideName(picker)}挑選…`, `${vsSideName(picker)}の指名待ち…`, `Waiting for ${vsSideName(picker)}…`);
+    vsDraftPool.innerHTML = '';
+    d.pool.forEach((slot, i) => {
+      const pt = PARTS[slot.k];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'vs-draft-item' + (slot.by >= 0 ? ` taken taken-${slot.by}` : '');
+      btn.disabled = slot.by >= 0 || !canPick;
+      btn.innerHTML = `<canvas width="44" height="44"></canvas><strong>${T(pt, 'name')}</strong><small>${pt.short}</small>${slot.by >= 0 ? `<em>${vsSideName(slot.by)}</em>` : ''}`;
+      btn.title = T(pt, 'desc');
+      drawShowaPeg(btn.querySelector('canvas').getContext('2d'), slot.k, 22, 22, 16, run.theme, 2, 0.3, false, 1);
+      btn.addEventListener('click', () => vsInput(picker, 'pick', { idx: i }));
+      vsDraftPool.appendChild(btn);
+    });
+  }
+
+
+  function updateVersusUI(force) {
+    if (!run || !run.vs) return;
+    const vs = run.vs;
+    const key = [vs.phase, vs.placer, vs.marLock.join(), vsMarbleSel, vs.draft ? vs.draft.idx + ':' + vs.draft.pool.map(x => x.k + x.by).join() : '', vs.cash.join(), vs.roundCash.join(), vs.wins.join(), vs.drops.join(), vs.round,
+      vs.charge.map(c => c.on ? Math.round(c.pull * 20) : -1).join()].join('|');
+    if (!force && key === vs.uiKey) return;
+    vs.uiKey = key;
+    [0, 1].forEach(o => {
+      const panel = vsBar.querySelector(`[data-side="${o}"]`);
+      if (!panel) return;
+      panel.querySelector('.vs-cash').textContent = `$${vs.roundCash[o]}`;
+      panel.querySelector('.vs-total').textContent = L(`累計 $${vs.cash[o]}`, `累計 $${vs.cash[o]}`, `Total $${vs.cash[o]}`);
+      panel.querySelector('.vs-wins').textContent = '●'.repeat(vs.wins[o]) + '○'.repeat(Math.max(0, 2 - vs.wins[o]));
+      panel.querySelector('.vs-balls').textContent = L(`珠 ${vs.drops[o]}`, `玉 ${vs.drops[o]}`, `Balls ${vs.drops[o]}`);
+      panel.classList.toggle('placing', vs.phase === 'place' && vs.placer === o);
+      const btn = vsPlungerBtns[o];
+      if (btn) {
+        btn.disabled = vs.phase !== 'play' || vs.drops[o] <= 0 || (net && net.side !== o);
+        const fill = btn.querySelector('.vs-plunger-fill');
+        if (fill) fill.style.width = vs.charge[o].on ? `${Math.round(vs.charge[o].pull * 100)}%` : '0%';
+      }
+    });
+    stageShortTitle.textContent = `${L('對戰', '対戦', 'VS')} · ${stageTitle(run.stage)}`;
+    waveVal.textContent = L(`第 ${Math.min(vs.round + 1, VS_ROUNDS)}/${VS_ROUNDS} 回合`, `第${Math.min(vs.round + 1, VS_ROUNDS)}/${VS_ROUNDS}回戦`, `Round ${Math.min(vs.round + 1, VS_ROUNDS)}/${VS_ROUNDS}`);
+    renderVsDraft();
+    renderVsMarble();
+    if (vs.phase === 'marble') {
+      vsPhaseText.textContent = L('選彈珠中：全部彈珠開放', '玉選び中：全玉解放', 'Picking marbles: all unlocked');
+      vsReadyBtn.classList.add('hidden');
+    } else if (vs.phase === 'draft') {
+      vsPhaseText.textContent = L('選秀中：輪流從共用池挑零件', 'ドラフト中：交互にパーツを指名', 'Draft: take turns picking parts');
+      vsReadyBtn.classList.add('hidden');
+    } else if (vs.phase === 'place' && net && vs.placer !== net.side) {
+      vsPhaseText.textContent = L(`等待${vsSideName(vs.placer)}佈陣…`, `${vsSideName(vs.placer)}の配置待ち…`, `Waiting for ${vsSideName(vs.placer)}…`);
+      vsReadyBtn.classList.add('hidden');
+    } else if (vs.phase === 'place') {
+      vsPhaseText.textContent = L(`${vsSideName(vs.placer)}佈陣中：選零件點釘孔（對手零件被你 3 顆珠撞到就奪過來）`, `${vsSideName(vs.placer)}配置中：パーツを選び釘穴へ`, `${vsSideName(vs.placer)} placing: pick a part, tap a socket`);
+      vsReadyBtn.classList.remove('hidden');
+      vsReadyBtn.textContent = L(`${vsSideName(vs.placer)}佈陣完成`, `${vsSideName(vs.placer)}配置完了`, `${vsSideName(vs.placer)} Ready`);
+      vsReadyBtn.style.background = VS_SIDES[vs.placer].col;
+    } else {
+      vsPhaseText.textContent = vs.phase === 'play'
+        ? (net
+          ? L(`你是${vsSideName(net.side)}：按住拉桿或空白鍵蓄力，放開發射！`, `あなたは${vsSideName(net.side)}：長押しで発射！`, `You are ${vsSideName(net.side)}: hold to charge, release to fire!`)
+          : L('按住各自拉桿蓄力，放開發射！（鍵盤：紅 F／藍 J）', '各自のレバーを長押しで発射！（赤F／青J）', 'Hold your plunger, release to fire! (Red F / Blue J)'))
+        : L('結算中…', '精算中…', 'Scoring…');
+      vsReadyBtn.classList.add('hidden');
+    }
+  }
+
+  vsReadyBtn.addEventListener('click', () => { if (run && run.vs) vsInput(run.vs.placer, 'ready'); });
+  vsModalNextBtn.addEventListener('click', () => {
+    if (!run || !run.vs) return;
+    vsInput(vsMySide(run.vs.placer), vsModalNextBtn.dataset.act || 'next');
+  });
+  vsPlungerBtns.forEach((btn, o) => {
+    if (!btn) return;
+    btn.addEventListener('pointerdown', e => { e.preventDefault(); vsInput(o, 'chargeStart'); });
+    const end = () => { if (run && run.vs && run.vs.charge[o].on) vsInput(o, 'chargeEnd'); };
+    btn.addEventListener('pointerup', end);
+    btn.addEventListener('pointerleave', end);
+    btn.addEventListener('pointercancel', end);
+  });
+  vsModalHomeBtn.addEventListener('click', () => {
+    vsModal.classList.add('hidden');
+    backToHubBtn.click();
+  });
+  // ---- 對戰外觀鋪 ----
+  let vsShopEl = null;
+  function openVsShop() {
+    vsCosEnsure();
+    if (!vsShopEl) {
+      vsShopEl = document.createElement('div');
+      vsShopEl.className = 'modal vs-shop-modal';
+      vsShopEl.innerHTML = '<div class="modal-card vs-shop-card"><div class="hanko-seal">外觀</div><h2></h2><p class="vs-shop-gems"></p><div class="vs-shop-body"></div><div class="modal-actions"><button class="enamel-btn secondary" type="button"></button></div></div>';
+      vsModal.parentNode.appendChild(vsShopEl);
+      vsShopEl.querySelector('.modal-actions button').addEventListener('click', () => { vsShopEl.classList.add('hidden'); renderHub(); });
+    }
+    vsShopEl.classList.remove('hidden');
+    renderVsShop();
+  }
+  function renderVsShop() {
+    const el = vsShopEl;
+    el.querySelector('h2').textContent = L('對戰外觀鋪', '対戦装飾屋', 'Versus Cosmetics');
+    el.querySelector('.vs-shop-gems').textContent = L(`持有金錠 ${save.gems}　·　「我」＝線上與同機紅方，「藍」＝同機藍方`, `所持金塊 ${save.gems}　·　「自分」＝オンライン／赤、「青」＝二人対戦の青`, `Ingots ${save.gems} · "Me" = online & local Red, "Blue" = local Blue`);
+    el.querySelector('.modal-actions button').textContent = L('關閉', '閉じる', 'Close');
+    const body = el.querySelector('.vs-shop-body');
+    body.innerHTML = '';
+    const catName = { crest: L('珠紋', '玉紋', 'Crest'), trail: L('拖尾', '軌跡', 'Trail'), seal: L('勝利落款', '勝利の落款', 'Victory Seal') };
+    VS_COS_CATS.forEach(cat => {
+      const h = document.createElement('h3');
+      h.className = 'vs-shop-cat';
+      h.textContent = catName[cat];
+      body.appendChild(h);
+      VS_COS[cat].forEach(it => {
+        const row = document.createElement('div');
+        row.className = 'vs-shop-row';
+        const owned = vsCosOwned(cat, it.id);
+        const prev = document.createElement('canvas');
+        prev.width = 64; prev.height = 30;
+        const pc = prev.getContext('2d');
+        if (cat === 'crest') {
+          drawMarbleShowa(pc, MARBLES[0], 32, 15, 11);
+          drawVsCrest(pc, it.id, 32, 15, 11);
+        } else if (cat === 'trail') {
+          const fake = { owner: 0, r: 7, trail: Array.from({ length: 8 }, (_, i) => ({ x: 6 + i * 6, y: 22 - Math.sin(i * 0.5) * 8 })) };
+          drawVsTrail(pc, fake, it.id);
+        } else {
+          pc.strokeStyle = '#a82b24'; pc.lineWidth = 2; pc.strokeRect(6, 3, 52, 24);
+          pc.fillStyle = '#a82b24'; pc.font = '900 13px "Noto Serif TC", serif'; pc.textAlign = 'center'; pc.textBaseline = 'middle';
+          pc.fillText(L(it.zh, it.ja, it.en), 32, 16);
+        }
+        row.appendChild(prev);
+        const nm = document.createElement('span');
+        nm.className = 'vs-shop-name';
+        nm.textContent = L(it.zh, it.ja, it.en);
+        row.appendChild(nm);
+        if (!owned) {
+          const buy = document.createElement('button');
+          buy.type = 'button';
+          buy.className = 'enamel-btn primary';
+          buy.textContent = `${L('購買', '購入', 'Buy')} ${it.price}`;
+          buy.disabled = save.gems < it.price;
+          buy.addEventListener('click', () => {
+            if (save.gems < it.price || vsCosOwned(cat, it.id)) return;
+            save.gems -= it.price;
+            save.vsCos.owned.push(`${cat}:${it.id}`);
+            save.vsCos.equip[0][cat] = it.id;
+            persist(); sfxChinJara(); renderVsShop();
+          });
+          row.appendChild(buy);
+        } else {
+          [0, 1].forEach(i => {
+            const on = save.vsCos.equip[i][cat] === it.id;
+            const eb = document.createElement('button');
+            eb.type = 'button';
+            eb.className = `enamel-btn ${on ? 'active-eq' : 'secondary'} vs-shop-eq vs-shop-eq-${i}`;
+            eb.textContent = i === 0 ? L('我', '自分', 'Me') : L('藍', '青', 'Blue');
+            eb.disabled = on;
+            eb.addEventListener('click', () => { save.vsCos.equip[i][cat] = it.id; persist(); renderVsShop(); });
+            row.appendChild(eb);
+          });
+        }
+        body.appendChild(row);
+      });
+    });
+  }
+  // ===================== 對戰區塊結束 =====================
+
+  // ===================== 線上即時對戰（NET） =====================
+  // 架構：開房者＝房主＝紅方，負責跑物理與規則；加入者＝藍方，只把 vsInput 動作送給房主。
+  // 房主每秒約 15 次廣播盤面快照，加入者用速度外插補順畫面。
+  // 連線：Supabase Realtime 廣播頻道（直接走 WebSocket，不載入套件）；
+  // 開發測試可在網址加 ?netdev=1，改用同一瀏覽器的分頁互連（BroadcastChannel）。
+  const NET_CFG = window.SHOWA_NET || {};
+  const NET_SNAP_MS = 66;
+  const NET_TIMEOUT_MS = 10000;
+  const netDev = /[?&]netdev=1/.test(location.search);
+  let net = null;
+  let netNid = 0;
+  const netModal = document.getElementById('netModal');
+  const netTitle = document.getElementById('netTitle');
+  const netDesc = document.getElementById('netDesc');
+  const netJoinRow = document.getElementById('netJoinRow');
+  const netCodeInput = document.getElementById('netCodeInput');
+  const netJoinBtn = document.getElementById('netJoinBtn');
+  const netHostBtn = document.getElementById('netHostBtn');
+  const netCloseBtn = document.getElementById('netCloseBtn');
+
+  function netHasServer() { return !!(NET_CFG.supabaseUrl && NET_CFG.anonKey); }
+  function netAvailable() { return netHasServer() || netDev; }
+
+  function makeTransport(code, onMsg, onStatus) {
+    if (!netHasServer()) {
+      const bc = new BroadcastChannel(`showa-vs-${code}`);
+      const id = Math.random().toString(36).slice(2);
+      bc.onmessage = e => { if (e.data && e.data.from !== id) onMsg(e.data.m); };
+      setTimeout(() => onStatus('open'), 0);
+      return { send: m => bc.postMessage({ from: id, m }), close: () => bc.close(), up: () => true };
+    }
+    // Supabase Realtime（Phoenix v1 JSON 協定）
+    const wsUrl = `${NET_CFG.supabaseUrl.replace(/^http/, 'ws').replace(/\/$/, '')}/realtime/v1/websocket?apikey=${encodeURIComponent(NET_CFG.anonKey)}&vsn=1.0.0`;
+    const topic = `realtime:showa-vs-${code}`;
+    let ref = 1;
+    let joined = false;
+    let closed = false;
+    let hb = null;
+    const queue = [];
+    const ws = new WebSocket(wsUrl);
+    const raw = (t, event, payload) => {
+      if (ws.readyState !== 1) return;
+      const msg = { topic: t, event, payload, ref: String(++ref) };
+      if (t === topic) msg.join_ref = '1';
+      ws.send(JSON.stringify(msg));
+    };
+    const send = m => {
+      if (!joined) { if (queue.length < 20) queue.push(m); return; }
+      raw(topic, 'broadcast', { type: 'broadcast', event: 'm', payload: m });
+    };
+    ws.onopen = () => {
+      ws.send(JSON.stringify({
+        topic, event: 'phx_join', ref: '1', join_ref: '1',
+        payload: Object.assign({ config: { broadcast: { self: false, ack: false }, presence: { key: '' }, private: false } }, /^eyJ/.test(NET_CFG.anonKey) ? { access_token: NET_CFG.anonKey } : {})
+      }));
+      hb = setInterval(() => raw('phoenix', 'heartbeat', {}), 25000);
+    };
+    ws.onmessage = e => {
+      let msg;
+      try { msg = JSON.parse(e.data); } catch (_) { return; }
+      if (!msg || msg.topic !== topic) return;
+      if (msg.event === 'phx_reply' && msg.ref === '1') {
+        if (msg.payload && msg.payload.status === 'ok') {
+          joined = true;
+          onStatus('open');
+          queue.splice(0).forEach(send);
+        } else onStatus('error');
+      } else if (msg.event === 'broadcast' && msg.payload) {
+        onMsg(msg.payload.payload);
+      } else if (msg.event === 'phx_error' || msg.event === 'phx_close') {
+        onStatus('error');
+      }
+    };
+    ws.onerror = () => onStatus('error');
+    ws.onclose = () => { clearInterval(hb); if (!closed) onStatus('closed'); };
+    return { send, close: () => { closed = true; clearInterval(hb); try { ws.close(); } catch (_) {} }, up: () => joined && !closed && ws.readyState === 1 };
+  }
+
+  function netSend(m) { if (net && net.tr) net.tr.send(m); }
+  function netMyCos() { vsCosEnsure(); return save.vsCos.equip[0]; }
+
+  function netShow(state, extra = {}) {
+    netModal.classList.remove('hidden');
+    netJoinRow.classList.toggle('hidden', state !== 'menu');
+    netHostBtn.classList.toggle('hidden', state !== 'menu');
+    netCloseBtn.textContent = state === 'menu' ? L('關閉', '閉じる', 'Close') : L('取消', 'キャンセル', 'Cancel');
+    if (state === 'menu') {
+      netTitle.textContent = L('線上雙人對戰', 'オンライン対戦', 'Online Versus');
+      netDesc.textContent = netHasServer()
+        ? L('開房的人是紅方（由你的手機負責計算），把 4 位數房號告訴朋友；朋友輸入房號加入當藍方。', '部屋を作った人が赤組。4桁の部屋番号を友達に伝えてください。', 'Host plays Red. Share the 4-digit room code; your friend joins as Blue.')
+        : L('（開發測試模式：同一個瀏覽器開兩個分頁互連）', '（開発テスト：同じブラウザの2タブで接続）', '(Dev mode: connects two tabs in this browser)');
+    } else if (state === 'waiting') {
+      netTitle.textContent = L(`房號 ${extra.code}`, `部屋番号 ${extra.code}`, `Room ${extra.code}`);
+      netDesc.textContent = L('等待對手輸入房號加入…（雙方都要保持遊戲在畫面最前面）', '相手の参加を待っています…', 'Waiting for your friend to join…');
+    } else if (state === 'joining') {
+      netTitle.textContent = L(`加入房號 ${extra.code}`, `部屋 ${extra.code} に参加`, `Joining ${extra.code}`);
+      netDesc.textContent = L('連線中…', '接続中…', 'Connecting…');
+    } else if (state === 'msg') {
+      netTitle.textContent = extra.title;
+      netDesc.textContent = extra.desc;
+    }
+  }
+
+  function netLeave(notify = true) {
+    if (!net) return;
+    if (notify) netSend({ t: 'bye' });
+    clearInterval(net.pinger);
+    try { net.tr.close(); } catch (_) {}
+    net = null;
+    gameView.classList.remove('net-mode');
+  }
+
+  function netStatus(st) {
+    if (!net) return;
+    if (st === 'error' || st === 'closed') {
+      const inGame = run && run.vs;
+      netLeave(false);
+      if (inGame) backToHubBtn.click();
+      netShow('msg', { title: L('連線失敗', '接続失敗', 'Connection failed'), desc: L('無法連上對戰伺服器，請確認網路後再試一次。', 'サーバーに接続できません。', 'Could not reach the server. Check your connection.') });
+    }
+  }
+
+  function netStartCommon(role, code) {
+    netLeave(false);
+    net = { role, side: role === 'host' ? 0 : 1, code, id: Math.random().toString(36).slice(2), peer: null, lastRx: performance.now(), snapAt: 0, seq: 0, lastSeq: -1 };
+    net.tr = makeTransport(code, netOnMessage, netStatus);
+    ladderEnsure().then(l => { if (net) net.lid = l.id; }).catch(() => {});
+    net.pinger = setInterval(() => {
+      if (!net) return;
+      if (net.role === 'guest' && !net.peer) netSend({ t: 'hello', id: net.id, cos: netMyCos(), lid: net.lid || null });
+      else if (net.role === 'host') netSend({ t: 'ping', id: net.id, ts: performance.now() });
+      else netSend({ t: 'ping', id: net.id, lid: net.lid || null });
+      if (net.peer && performance.now() - net.lastRx > NET_TIMEOUT_MS) { netPeerLost(); return; }
+      ladderStartCheck();
+    }, 1000);
+  }
+
+  function netHost() {
+    const code = String(1000 + Math.floor(Math.random() * 9000));
+    netStartCommon('host', code);
+    netShow('waiting', { code });
+  }
+
+  function netJoin(code) {
+    if (!/^\d{4}$/.test(code)) {
+      netCodeInput.focus();
+      return;
+    }
+    netStartCommon('guest', code);
+    netShow('joining', { code });
+    netSend({ t: 'hello', id: net.id, cos: netMyCos() });
+  }
+
+  function netPeerLost() {
+    const wasGame = run && run.vs;
+    const claim = ladderForfeitInfo();
+    const selfUp = !!(net && net.tr && net.tr.up && net.tr.up()) && navigator.onLine !== false;
+    netLeave(false);
+    if (wasGame) backToHubBtn.click();
+    let desc = L('連線中斷，對戰結束。', '接続が切れました。', 'The connection was lost.');
+    if (claim && selfUp) {
+      const base = desc;
+      ladderReportRetry(claim.matchId, claim.me, claim.opp, claim.me, 3).then(r => {
+        if (!r || r.status !== 'done' || netModal.classList.contains('hidden') || !netDesc.textContent.startsWith(base)) return;
+        const d = r.delta >= 0 ? `+${r.delta}` : `${r.delta}`;
+        netDesc.textContent = base + ' ' + L(`排位：不戰勝，積分 ${r.before} → ${r.rating}（${d}）・${ladderTierName(r.rating)}`, `ランク：不戦勝 ${r.before} → ${r.rating}（${d}）`, `Ranked: win by forfeit, ${r.before} → ${r.rating} (${d})`);
+      });
+      desc += ' ' + L('排位：若對方 3 分鐘內沒有回報，本場以你不戰勝計分。', 'ランク戦：相手が3分以内に報告しなければ不戦勝として記録されます。', 'Ranked: if they don\'t report within 3 minutes, this counts as your win.');
+    } else if (claim) {
+      desc = L('你的網路中斷，對戰結束。排位賽中途斷線會以落敗計算。', 'あなたの接続が切れました。ランク戦の途中切断は敗北扱いです。', 'Your connection dropped. Leaving a ranked match counts as a loss.');
+    }
+    netShow('msg', { title: selfUp || !claim ? L('對手已離線', '相手が切断しました', 'Opponent left') : L('連線中斷', '接続切れ', 'Disconnected'), desc });
+  }
+
+  function netSendWelcome() {
+    if (!net || net.role !== 'host' || !net.peer || !run) return;
+    netSend({ t: 'welcome', to: net.peer, stageId: run.stage.id });
+  }
+
+  function netOnMessage(m) {
+    if (!net || !m || typeof m !== 'object') return;
+    if (net.role === 'host') {
+      if (m.t === 'hello') {
+        if (net.peer && net.peer !== m.id) { netSend({ t: 'full', to: m.id }); return; }
+        net.lastRx = performance.now();
+        if (!net.peer) {
+          net.peer = m.id;
+          net.peerCos = vsCosSanitize(m.cos);
+          net.peerLid = ladderValidId(m.lid);
+          netModal.classList.add('hidden');
+          startVersus();
+          gameView.classList.add('net-mode');
+        }
+        netSendWelcome();
+        return;
+      }
+      if (m.id && net.peer && m.id !== net.peer) return;
+      net.lastRx = performance.now();
+      if (m.lid) net.peerLid = ladderValidId(m.lid) || net.peerLid;
+      if (m.t === 'pong' && typeof m.ts === 'number') {
+        const rtt = performance.now() - m.ts;
+        if (rtt >= 0 && rtt < 3000) net.rtt = net.rtt == null ? rtt : net.rtt * 0.7 + rtt * 0.3;
+      } else if (m.t === 'act' && run && run.vs) {
+        const allowed = ['chargeStart', 'chargeEnd', 'place', 'ready', 'next', 'rematch', 'pick', 'marble'];
+        if (allowed.includes(m.type)) vsAction(1, m.type, m.data || {});
+      } else if (m.t === 'bye') {
+        netPeerLost();
+      }
+      return;
+    }
+    // 加入者
+    if (m.to && m.to !== net.id) return;
+    if (m.t === 'full') {
+      netLeave(false);
+      netShow('msg', { title: L('房間已滿', '満室です', 'Room is full'), desc: L('這個房號已經有兩個人在對戰了。', 'この部屋は対戦中です。', 'Two players are already in this room.') });
+      return;
+    }
+    net.lastRx = performance.now();
+    if (m.t === 'ping' && typeof m.ts === 'number') { netSend({ t: 'pong', id: net.id, ts: m.ts }); return; }
+    if (m.t === 'welcome') {
+      net.peer = 'host';
+      netModal.classList.add('hidden');
+      startStage(m.stageId, 'versus');
+      gameView.classList.add('net-mode');
+      net.lastSeq = -1;
+      run.inventory = Object.fromEntries(Object.keys(PARTS).map(k => [k, 0]));
+      renderPartDrawer();
+    } else if (m.t === 'snap' && run && run.vs && net.peer) {
+      if (m.seq <= net.lastSeq) return;
+      net.lastSeq = m.seq;
+      netApplySnap(m);
+    } else if (m.t === 'bye') {
+      netPeerLost();
+    }
+  }
+
+  // ---- 房主：打包快照 ----
+  function netTick() {
+    if (!net || net.role !== 'host' || !net.peer || !run || !run.vs) return;
+    const now = performance.now();
+    if (now - net.snapAt < NET_SNAP_MS) return;
+    net.snapAt = now;
+    const vs = run.vs;
+    run.balls.forEach(b => { if (!b.nid) b.nid = ++netNid; });
+    const pops = [];
+    run.popups.forEach(pp => { if (!pp.sent) { pp.sent = true; pops.push([Math.round(pp.x), Math.round(pp.y + 24), pp.text, pp.color]); } });
+    netSend({
+      t: 'snap',
+      seq: ++net.seq,
+      st: run.stage.id,
+      vs: {
+        phase: vs.phase, round: vs.round, placer: vs.placer, placeOrder: vs.placeOrder, inv: vs.inv,
+        draft: vs.draft, steals: vs.steals, cos: vs.cos, marLock: vs.marLock, syn: vs.syn,
+        mid: vs.matchId || null, lids: [net.lid || null, net.peerLid || null],
+        mar: vs.marLock[0] && vs.marLock[1] ? vs.mar : [vs.phase === 'marble' ? null : vs.mar[0], vs.mar[1]], // 盲選：雙方決定前不送出房主的選擇
+        drops: vs.drops, cash: vs.cash, roundCash: vs.roundCash, wins: vs.wins, nextFirst: vs.nextFirst,
+        charge: vs.charge.map(c => [c.on ? 1 : 0, Math.round(c.pull * 100)]),
+        modal: vs.modal || null
+      },
+      b: run.balls.map(b => [b.nid, Math.round(b.x), Math.round(b.y), Math.round(b.vx), Math.round(b.vy), b.r, b.owner || 0, b.hasRecycle ? 1 : 0, b.combos || 0, b.inPlay ? 1 : 0]),
+      p: run.pegs.map(p => [p.type, p.level || 1, p.owner == null ? -1 : p.owner, p.charge || 0, p.hits || 0, p.lucky ? 1 : 0, p.siege || 0]),
+      mv: run.movers.map(mv => Math.round(mv.x)),
+      tu: run.tulipOpen,
+      pop: pops
+    });
+  }
+
+  // ---- 加入者：套用快照 ----
+  function netApplySnap(m) {
+    const vs = run.vs;
+    if (m.st !== run.stage.id) return;
+    const prevPhase = vs.phase;
+    const prevPlacer = vs.placer;
+    const invKey = JSON.stringify(m.vs.inv[1]);
+    Object.assign(vs, {
+      phase: m.vs.phase, round: m.vs.round, placer: m.vs.placer, placeOrder: m.vs.placeOrder,
+      drops: m.vs.drops, cash: m.vs.cash, roundCash: m.vs.roundCash, wins: m.vs.wins, nextFirst: m.vs.nextFirst,
+      modal: m.vs.modal
+    });
+    vs.inv = m.vs.inv;
+    vs.draft = m.vs.draft || null;
+    if (Array.isArray(m.vs.mar)) vs.mar = m.vs.mar.map(x => (MARBLES.find(mo => mo.id === x) ? x : 'brass'));
+    if (Array.isArray(m.vs.marLock)) {
+      // 自己剛鎖定、房主還沒收到時，先維持本機狀態
+      const mine = net.side;
+      const keepMine = vs.phase === 'marble' && m.vs.phase === 'marble' && vs.marLock[mine] && !m.vs.marLock[mine];
+      vs.marLock = m.vs.marLock.slice();
+      if (keepMine) vs.marLock[mine] = true;
+    }
+    if (Array.isArray(m.vs.syn)) vs.syn = m.vs.syn;
+    if (m.vs.mid) vs.matchId = String(m.vs.mid).slice(0, 64);
+    if (Array.isArray(m.vs.lids)) vs.lids = m.vs.lids.map(ladderValidId);
+    if (m.vs.steals) vs.steals = m.vs.steals;
+    if (Array.isArray(m.vs.cos)) vs.cos = m.vs.cos.map(vsCosSanitize);
+    m.vs.charge.forEach((c, o) => {
+      if (o === net.side && vs.charge[o].on) return; // 自己正在蓄力：以本機手感為準
+      vs.charge[o] = { on: !!c[0], pull: c[1] / 100, dir: 1 };
+    });
+    run.dropsLeft = vs.drops[0] + vs.drops[1];
+    run.cash = vs.cash[0] + vs.cash[1];
+    run.wave = Math.min(vs.round, VS_ROUNDS - 1);
+    run.tulipOpen = m.tu;
+    m.mv.forEach((x, i) => { if (run.movers[i]) run.movers[i].x = x; });
+    m.p.forEach((pp, i) => {
+      const p = run.pegs[i];
+      if (!p) return;
+      if (p.type !== pp[0] || (p.level || 1) !== pp[1]) p.spinVel = 12;
+      p.type = pp[0]; p.level = pp[1]; p.owner = pp[2] < 0 ? undefined : pp[2];
+      if (pp[4] > (p.hits || 0)) p.flash = 10;
+      p.charge = pp[3]; p.hits = pp[4]; p.lucky = !!pp[5]; p.siege = pp[6] || 0;
+    });
+    const old = new Map(run.balls.map(b => [b.nid, b]));
+    run.balls = m.b.map(a => {
+      const prev = old.get(a[0]);
+      return {
+        nid: a[0], x: a[1], y: a[2], vx: a[3], vy: a[4], r: a[5], owner: a[6], hasRecycle: !!a[7], combos: a[8], inPlay: !!a[9],
+        trail: prev ? prev.trail : []
+      };
+    });
+    m.pop.forEach(pp => addPopup(pp[0], pp[1], pp[2], pp[3]));
+    const myTurnToPlace = vs.phase === 'place' && vs.placer === net.side;
+    if (myTurnToPlace && (prevPlacer !== vs.placer || prevPhase !== vs.phase || net.invKey !== invKey)) {
+      run.inventory = vs.inv[net.side];
+      if (!(run.inventory[run.selectedPeg] > 0)) {
+        const k = Object.keys(run.inventory).find(x => run.inventory[x] > 0);
+        if (k) run.selectedPeg = k;
+      }
+      renderPartDrawer();
+    } else if (!myTurnToPlace && (prevPlacer !== vs.placer || prevPhase !== vs.phase)) {
+      run.inventory = Object.fromEntries(Object.keys(PARTS).map(k => [k, 0]));
+      renderPartDrawer();
+    }
+    net.invKey = invKey;
+    if (prevPhase !== vs.phase) {
+      if (vs.phase === 'play') sfxShowaJackpot(1);
+      if (vs.phase === 'over') ladderOnOver();
+      updatePlayHUD();
+    }
+    if (vs.modal) {
+      if (vsModal.classList.contains('hidden') || vsModalTitle.textContent !== vs.modal.title) renderVsModal(vs.modal);
+    } else if (!vsModal.classList.contains('hidden')) {
+      vsModal.classList.add('hidden');
+    }
+  }
+
+  // ---- 加入者：兩次快照之間自行外插 ----
+  function netGuestStep(dt) {
+    run.bulbTimer += dt * (run.tulipOpen > 0 ? 10 : 3);
+    stepVersusCharge(dt);
+    run.balls.forEach(b => {
+      if (b.inPlay) { b.vy += 680 * dt; b.x += b.vx * dt; b.y += b.vy * dt; }
+      b.trail.push({ x: b.x, y: b.y });
+      if (b.trail.length > 8) b.trail.shift();
+    });
+    run.pegs.forEach(p => {
+      if (p.flash > 0) p.flash -= 1;
+      if (p.spinVel > 0) { p.spin += p.spinVel * dt; p.spinVel = Math.max(0, p.spinVel - 7 * dt); }
+    });
+    run.rings = run.rings.filter(rg => { rg.r += (rg.maxR - rg.r) * 0.25; rg.life -= 0.09; return rg.life > 0; });
+    run.particles = run.particles.filter(pt => { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt; return pt.life > 0; });
+    run.popups = run.popups.filter(pp => { pp.x += pp.vx * dt; pp.y -= 1.05; pp.life -= 1; return pp.life > 0; });
+  }
+
+  netHostBtn.addEventListener('click', () => netHost());
+  netJoinBtn.addEventListener('click', () => netJoin(String(netCodeInput.value || '').trim()));
+  netCodeInput.addEventListener('keydown', e => { if (e.key === 'Enter') netJoin(String(netCodeInput.value || '').trim()); });
+  netCloseBtn.addEventListener('click', () => {
+    netModal.classList.add('hidden');
+    if (net && !net.peer) netLeave(false);
+  });
+  window.addEventListener('pagehide', () => netLeave(true));
+  // ===================== 線上排位（ELO） =====================
+  // 伺服器端見 supabase/ladder.sql：雙方各自回報結果、一致才計分。
+  const LADDER_TIERS = [
+    { min: 0, zh: '見習', ja: '見習い', en: 'Novice', col: '#7d6a55' },
+    { min: 900, zh: '三等', ja: '三等', en: '3rd Class', col: '#8a5a2b' },
+    { min: 1050, zh: '二等', ja: '二等', en: '2nd Class', col: '#2f6f5a' },
+    { min: 1200, zh: '一等', ja: '一等', en: '1st Class', col: '#24508f' },
+    { min: 1350, zh: '名人', ja: '名人', en: 'Master', col: '#6b3a8f' },
+    { min: 1500, zh: '達人', ja: '達人', en: 'Grandmaster', col: '#b8322a' },
+    { min: 1700, zh: '番長', ja: '番長', en: 'Boss', col: '#c9973b' }
+  ];
+  function ladderTier(r) { let t = LADDER_TIERS[0]; LADDER_TIERS.forEach(x => { if (r >= x.min) t = x; }); return t; }
+  function ladderTierName(r) { const t = ladderTier(r); return L(t.zh, t.ja, t.en); }
+  function ladderValidId(x) { return typeof x === 'string' && /^[0-9a-f-]{36}$/i.test(x) ? x : null; }
+  function ladderName() { return String(save.playerName || '').trim().slice(0, 12) || L('無名氏', '名無し', 'Anonymous'); }
+
+  async function ladderRpc(fn, body) {
+    if (!netHasServer()) throw new Error('no server');
+    const h = { 'Content-Type': 'application/json', apikey: NET_CFG.anonKey };
+    if (/^eyJ/.test(NET_CFG.anonKey)) h.Authorization = `Bearer ${NET_CFG.anonKey}`;
+    const res = await fetch(`${NET_CFG.supabaseUrl.replace(/\/$/, '')}/rest/v1/rpc/${fn}`, { method: 'POST', headers: h, body: JSON.stringify(body || {}) });
+    if (!res.ok) throw new Error(`${fn} ${res.status}`);
+    return res.json();
+  }
+
+  // 雙方排位 ID：房主自己知道兩邊，加入者從快照取得
+  function ladderLids() {
+    if (!net || !run || !run.vs) return null;
+    const vs = run.vs;
+    const lids = net.role === 'host' ? [net.lid || null, net.peerLid || null] : (vs.lids || []);
+    return ladderValidId(lids[0]) && ladderValidId(lids[1]) && lids[0] !== lids[1] ? lids : null;
+  }
+  // 開打（第一回合進入發射階段）後向伺服器登記；之後斷線才會被判負
+  function ladderStartCheck() {
+    if (!net || !run || !run.vs || !save.ladder || !save.ladder.secret) return;
+    const vs = run.vs;
+    if (!vs.matchId || vs.ladderStarted === vs.matchId || vs.phase === 'over') return;
+    if (!(vs.phase === 'play' || vs.round > 0)) return;
+    const lids = ladderLids();
+    if (!lids || lids[net.side] !== save.ladder.id) return;
+    vs.ladderStarted = vs.matchId;
+    const body = { p_match: vs.matchId, p_id: save.ladder.id, p_secret: save.ladder.secret, p_opp: lids[1 - net.side] };
+    (async () => {
+      for (let i = 0; i < 3; i++) {
+        try { await ladderRpc('vs_start', body); return; } catch (_) { await new Promise(r => setTimeout(r, 1500)); }
+      }
+    })();
+  }
+  // 已登記開打、還沒結束的排位賽 → 回傳回報需要的資料
+  function ladderForfeitInfo() {
+    if (!net || !run || !run.vs || !save.ladder || !save.ladder.secret) return null;
+    const vs = run.vs;
+    if (!vs.matchId || vs.ladderStarted !== vs.matchId || vs.phase === 'over' || vs.ladderDone === vs.matchId) return null;
+    const lids = ladderLids();
+    if (!lids || lids[net.side] !== save.ladder.id) return null;
+    return { matchId: vs.matchId, me: lids[net.side], opp: lids[1 - net.side] };
+  }
+  function ladderReportRetry(matchId, me, opp, winner, tries) {
+    const lad = save.ladder;
+    return (async () => {
+      for (let i = 0; i < tries; i++) {
+        try {
+          const r = await ladderRpc('vs_report', { p_match: matchId, p_id: me, p_secret: lad.secret, p_opp: opp, p_winner: winner });
+          if (r && r.status === 'done') { lad.rating = r.rating; lad.games = r.games; lad.wins = r.wins; persist(); }
+          return r;
+        } catch (_) { await new Promise(r => setTimeout(r, 1500)); }
+      }
+      return null;
+    })();
+  }
+
+  let ladderPending = null;
+  function ladderEnsure() {
+    if (save.ladder && ladderValidId(save.ladder.id) && save.ladder.secret) {
+      if (save.ladder.name !== ladderName()) {
+        const nm = ladderName();
+        ladderRpc('vs_rename', { p_id: save.ladder.id, p_secret: save.ladder.secret, p_name: nm })
+          .then(() => { save.ladder.name = nm; persist(); }).catch(() => {});
+      }
+      return Promise.resolve(save.ladder);
+    }
+    if (!ladderPending) {
+      const nm = ladderName();
+      ladderPending = ladderRpc('vs_register', { p_name: nm }).then(r => {
+        save.ladder = { id: r.id, secret: r.secret, name: nm, rating: r.rating || 1000, games: 0, wins: 0 };
+        persist();
+        return save.ladder;
+      }).finally(() => { ladderPending = null; });
+    }
+    return ladderPending;
+  }
+
+  const vsLadderLine = document.createElement('p');
+  vsLadderLine.className = 'vs-ladder-line';
+  vsModalDesc.insertAdjacentElement('afterend', vsLadderLine);
+
+  async function ladderOnOver() {
+    if (!net || !run || !run.vs) return;
+    const vs = run.vs;
+    if (!vs.matchId || vs.ladderDone === vs.matchId) return;
+    vs.ladderDone = vs.matchId;
+    const me = net.side;
+    const md = vs.modal || {};
+    const say = t => { if (run && run.vs === vs) vsLadderLine.textContent = t; };
+    let lad;
+    try { lad = await ladderEnsure(); } catch (_) { say(L('排位伺服器連線失敗，本場不計分。', 'ランク戦サーバーに接続できず、今回は記録されません。', 'Ranked server unreachable; not recorded.')); return; }
+    const opp = vs.lids && vs.lids[1 - me];
+    if (!opp || !vs.lids[me] || vs.lids[me] !== lad.id) { say(L('對手未加入排位，本場不計分。', '相手がランク戦未登録のため記録されません。', 'Opponent not ranked; not recorded.')); return; }
+    const winner = md.win === 0 || md.win === 1 ? vs.lids[md.win] : null;
+    say(L('排位結算中…', 'ランク集計中…', 'Updating rank…'));
+    for (let i = 0; i < 10; i++) {
+      let r = null;
+      try { r = await ladderRpc('vs_report', { p_match: vs.matchId, p_id: lad.id, p_secret: lad.secret, p_opp: opp, p_winner: winner }); } catch (_) { r = null; }
+      if (r && r.status === 'done') {
+        save.ladder.rating = r.rating; save.ladder.games = r.games; save.ladder.wins = r.wins;
+        persist();
+        const d = r.delta >= 0 ? `+${r.delta}` : `${r.delta}`;
+        const tierUp = ladderTier(r.rating) !== ladderTier(r.before);
+        say(r.capped
+          ? L(`同一對手 24 小時內已達計分上限，本場不加減分（${r.rating}・${ladderTierName(r.rating)}）`, `同じ相手との24時間上限に達したため変動なし（${r.rating}）`, `Daily cap vs this opponent reached; no change (${r.rating})`)
+          : L(`排位積分 ${r.before} → ${r.rating}（${d}）・${ladderTierName(r.rating)}${tierUp ? '　階級變動！' : ''}`,
+              `ランク ${r.before} → ${r.rating}（${d}）・${ladderTierName(r.rating)}${tierUp ? '　昇降格！' : ''}`,
+              `Rating ${r.before} → ${r.rating} (${d}) · ${ladderTierName(r.rating)}${tierUp ? '  New tier!' : ''}`));
+        return;
+      }
+      if (r && r.status === 'disputed') { say(L('雙方回報結果不一致，本場不計分。', '双方の結果が一致せず、記録されません。', 'Results disagree; not recorded.')); return; }
+      await new Promise(res => setTimeout(res, 2500));
+    }
+    say(L('對手未回報結果，本場暫不計分。', '相手の報告がなく、今回は記録されません。', 'Opponent did not report; not recorded.'));
+  }
+
+  // 排行榜視窗
+  let ladderEl = null;
+  async function openLadderBoard() {
+    if (!ladderEl) {
+      ladderEl = document.createElement('div');
+      ladderEl.className = 'modal ladder-modal';
+      ladderEl.innerHTML = '<div class="modal-card ladder-card"><div class="hanko-seal">番付</div><h2></h2><p class="ladder-me"></p><ol class="ladder-list"></ol><p class="ladder-tiers"></p><div class="modal-actions"><button class="enamel-btn secondary" type="button"></button></div></div>';
+      vsModal.parentNode.appendChild(ladderEl);
+      ladderEl.querySelector('.modal-actions button').addEventListener('click', () => { ladderEl.classList.add('hidden'); renderHub(); });
+    }
+    ladderEl.classList.remove('hidden');
+    ladderEl.querySelector('h2').textContent = L('線上排位番付', 'オンライン番付', 'Online Ranking');
+    ladderEl.querySelector('.modal-actions button').textContent = L('關閉', '閉じる', 'Close');
+    ladderEl.querySelector('.ladder-tiers').textContent = LADDER_TIERS.map(t => `${L(t.zh, t.ja, t.en)} ${t.min}+`).join('　');
+    const meEl = ladderEl.querySelector('.ladder-me');
+    const list = ladderEl.querySelector('.ladder-list');
+    meEl.textContent = L('讀取中…', '読み込み中…', 'Loading…');
+    list.innerHTML = '';
+    try {
+      const lad = await ladderEnsure();
+      const [me, top] = await Promise.all([ladderRpc('vs_me', { p_id: lad.id }), ladderRpc('vs_leaderboard', { p_limit: 50 })]);
+      if (me) { save.ladder.rating = me.rating; save.ladder.games = me.games; save.ladder.wins = me.wins; persist(); }
+      meEl.textContent = me && me.games > 0
+        ? L(`你：${me.rating}・${ladderTierName(me.rating)}　第 ${me.rank} / ${me.total} 名　${me.wins} 勝 ${me.losses} 敗${me.draws ? ` ${me.draws} 和` : ''}`,
+            `あなた：${me.rating}・${ladderTierName(me.rating)}　${me.rank}位 / ${me.total}　${me.wins}勝${me.losses}敗`,
+            `You: ${me.rating} · ${ladderTierName(me.rating)}  #${me.rank} of ${me.total}  ${me.wins}W ${me.losses}L`)
+        : L('你還沒打過排位：線上雙人對戰打完一場就會上榜（起始 1000 分）。', 'まだランク戦の記録がありません（初期 1000）。', 'No ranked games yet. Finish an online match to get ranked (start: 1000).');
+      (top || []).forEach((row, i) => {
+        const li = document.createElement('li');
+        const t = ladderTier(row.rating);
+        const tierEl = document.createElement('span'); tierEl.className = 'ladder-tier'; tierEl.textContent = L(t.zh, t.ja, t.en); tierEl.style.background = t.col;
+        const nameEl = document.createElement('span'); nameEl.className = 'ladder-name'; nameEl.textContent = row.name;
+        const rEl = document.createElement('span'); rEl.className = 'ladder-rating'; rEl.textContent = `${row.rating}`;
+        const gEl = document.createElement('span'); gEl.className = 'ladder-games'; gEl.textContent = L(`${row.wins}/${row.games} 勝`, `${row.wins}/${row.games}勝`, `${row.wins}/${row.games}W`);
+        li.append(`${i + 1}. `, tierEl, nameEl, rEl, gEl);
+        list.appendChild(li);
+      });
+      if (!top || !top.length) list.innerHTML = `<li>${L('目前還沒有人上榜。', 'まだ誰もいません。', 'No one ranked yet.')}</li>`;
+    } catch (_) {
+      meEl.textContent = L('排位伺服器連線失敗，請稍後再試。', 'サーバーに接続できません。', 'Could not reach the ranking server.');
+    }
+  }
+  // ===================== 線上對戰區塊結束 =====================
+
 
   function checkWaveAdvance() {
     if (!run || run.gameOver || run.dropsLeft > 0 || run.balls.length > 0) return;
+    if (run.vs) { versusRoundEnd(); return; }
     const waveBill = currentWaveBill();
     if (run.cash < waveBill) {
       finishRun(false);
@@ -7064,7 +8688,9 @@
 
   function stepPhysics(dt) {
     if (!run || run.gameOver) return;
+    if (net && net.role === 'guest' && run.vs) { netGuestStep(dt); return; }
 
+    if (bossIntroOpen || storyOpen) run.charging = false;
     if (run.charging) {
       if (run.plungerPull < 0.22) { run.plungerPull = 0.22; run.plungerDir = 1; }
       run.plungerPull += dt * 0.38 * (run.plungerDir || 1);
@@ -7075,9 +8701,11 @@
       plungerFill.style.width = '0%';
     }
 
+    if (run.vs) stepVersusCharge(dt);
+
     const subSteps = 3;
     const subDt = (dt * run.speed) / subSteps;
-    const m = run.marble;
+    let m = run.marble;
     const comboExtra = 0;
     const slotW = (CHUTE_X - 22) / 5;
     const boss = currentBoss();
@@ -7142,6 +8770,11 @@
 
       for (let i = run.balls.length - 1; i >= 0; i--) {
         const b = run.balls[i];
+        if (run.vs) {
+          run.vs.ctx = b.owner || 0;
+          m = vsMarble(run.vs.ctx);
+          run.synergyActive = !!run.vs.syn[run.vs.ctx];
+        }
         if (!b.inPlay) {
           const pwr = b.launchPower || 0.5;
           const railSpeed = 1150 + pwr * 450;
@@ -7166,6 +8799,8 @@
             b.vx = ex.vx + (b.twinSpread || 0);
             b.vy = ex.vy;
           }
+          // 對戰紅方：沿左側發射道上升、從左上角射出（以盤面中線 x=279 鏡像）
+          if (run.vs && (b.owner || 0) === 0) { b.x = VS_MIRROR - b.x; b.vx = -b.vx; }
           continue;
         }
         const mutGravScale = (run.mutator && run.mutator.id === 'lucky_wind') ? 0.92 : 1;
@@ -7193,8 +8828,8 @@
                 b.vy = (b.vy - 2 * dot * ny) * 0.92;
               }
             }
-          } else if (b.x < 155) {
-            const cx = 155; const cy = 155;
+          } else if (b.x < domeL) {
+            const cx = domeL; const cy = 155;
             const rad = 134;
             const dx = b.x - cx; const dy = b.y - cy;
             const d = Math.hypot(dx, dy);
@@ -7332,6 +8967,7 @@
               run.gimmick.prismFlash[pIdx] = 1;
               const mirrorRate = run.synergyActive ? 0.95 : 0.65;
               run.balls.push({
+                owner: b.owner || 0,
                 x: px + (pIdx === 0 ? 14 : -14), y: py,
                 vx: -b.vx * 0.85 + (pIdx === 0 ? 90 : -90), vy: b.vy,
                 r: b.r, val: Math.max(4, Math.round(b.val * mirrorRate)), combos: b.combos,
@@ -7534,6 +9170,7 @@
                 const starMul = p.level === 3 ? 2.6 : p.level === 2 ? 1.75 : 1;
 
                 if (p.type !== 'pin') {
+                  if (run.vs) versusToll(b, p);
                   run.rings.push({ x: p.x, y: p.y, r: p.r, maxR: p.r + 22, color: run.theme.rail, life: 1 });
                   spawnSpark(p.x + nx * p.r, p.y + ny * p.r, m.baseCol, 4);
                   if (!b.anvilUsed && hasRelic('heavy_anvil')) {
@@ -7551,14 +9188,14 @@
                   addRunCash(mkCash);
                   addPopup(b.x, b.y, `${L('貓鈴+$', '猫鈴+$', 'CAT+$')}${mkCash}`, '#1c5e48');
                 }
-                if (m.id === 'glass' && b.combos % 4 === 0 && (b.glassLifts || 0) < 4) {
+                if (m.id === 'glass' && b.combos % 4 === 0 && (b.glassLifts || 0) < 3) {
                   b.glassLifts = (b.glassLifts || 0) + 1;
                   b.vy = Math.min(b.vy, -290);
-                  b.val = Math.min(9999, Math.round(b.val * 1.18));
-                  addPopup(b.x, b.y - 10, L('彈躍 x1.18', '弾躍 x1.18', 'LIFT x1.18'), '#a82b24');
+                  b.val = Math.min(9999, Math.round(b.val * 1.10));
+                  addPopup(b.x, b.y - 10, L('彈躍 x1.10', '弾躍 x1.10', 'LIFT x1.10'), '#a82b24');
                 }
                 if (m.id === 'koban' && p.type !== 'pin' && p.type !== 'basic') {
-                  const kbCash = 12 * (p.level || 1);
+                  const kbCash = 30 * (p.level || 1);
                   addRunCash(kbCash);
                   addPopup(b.x, b.y - 10, `+$${kbCash}`, '#deb02c');
                 }
@@ -7607,8 +9244,8 @@
                   const mutPinAdd = (run.mutator && run.mutator.id === 'hot_brass') ? 3 : 0;
                   let g = 2 + run.basicBonus + bpAdd + mutPinAdd;
                   if (m.id === 'amber') {
-                    b.val = Math.min(9999, b.val + 5);
-                    if (Math.random() < 0.30) g += 14;
+                    b.val = Math.min(9999, b.val + 8);
+                    if (Math.random() < 0.35) g += 20;
                   }
                   addRunCash(g);
                   sfxBrassPin(b.combos);
@@ -7711,6 +9348,7 @@
                   const countNew = (p.level >= 3 ? 2 : 1) + (m.id === 'taichi' ? 1 : 0);
                   for (let cIdx = 0; cIdx < countNew; cIdx++) {
                     run.balls.push({
+                      owner: b.owner || 0,
                       x: b.x + (cIdx === 0 ? 6 : -6), y: b.y,
                       vx: -b.vx * 0.85 + (cIdx === 0 ? 75 : -75), vy: b.vy,
                       r: b.r, val: cloneVal, combos: b.combos, splitUsed: true, hasRecycle: b.hasRecycle, recycleLeft: b.recycleLeft ? 1 : 0, recycleBonus: b.recycleBonus || 0,
@@ -7829,6 +9467,7 @@
             earned = Math.round(earned * ldMult);
             addPopup(b.x, H - 84, `${L('丁半','丁半','DICE ')}x${ldMult}`, '#a82b24');
           }
+          if (run.vs) earned = Math.round(earned * vsMarbleVal(m.id)); // 對戰：彈珠落袋倍率
           addRunCash(earned);
           if (slotIdx === 2) {
             run.shake = 6;
@@ -8100,12 +9739,13 @@
     const m = run.marble;
     const boss = currentBoss();
 
-    ctx.clearRect(0, 0, W, H);
+    ctx.clearRect(0, 0, canvas.width, H);
     ctx.save();
+    ctx.translate(canvas.width - W, 0);
     if (run.shake > 0 && save.settings.shake !== false) ctx.translate((Math.random() - 0.5) * run.shake, (Math.random() - 0.5) * run.shake);
     if (run.nudgeKickX) ctx.translate(run.nudgeKickX, 0);
 
-    ctx.drawImage(getStageBackboardCanvas(run.stage, th), 0, 0);
+    ctx.drawImage(getStageBackboardCanvas(run.stage, th), W - canvas.width, 0);
     ctx.save();
     tracePlayfieldArch(ctx);
     ctx.clip();
@@ -8125,7 +9765,7 @@
     // 14 Incandescent Rim Bulbs
     for (let i = 0; i < 14; i++) {
       const t = i / 13;
-      const bx = 98 + t * (W - 196);
+      const bx = (cabL + 77) + t * (W - 98 - (cabL + 77));
       const by = 46 - Math.sin(t * Math.PI) * 12;
       const lit = Math.floor(run.bulbTimer) % 4 === i % 4 || run.tulipOpen > 0;
       ctx.fillStyle = lit ? '#fde047' : '#5c4328';
@@ -8147,7 +9787,7 @@
     ctx.beginPath(); ctx.moveTo(CHUTE_X, 145); ctx.lineTo(CHUTE_X - 10, 72); ctx.stroke();
 
     // Right-Side Coiled Spring Plunger
-    const pullPx = run.plungerPull * 54;
+    const pullPx = (run.vs ? run.vs.charge[1].pull : run.plungerPull) * 54;
     const knobY = 675 + pullPx;
     ctx.strokeStyle = '#d4a23c';
     ctx.lineWidth = 3;
@@ -8163,7 +9803,9 @@
     ctx.lineWidth = 2.5;
     ctx.fillRect(542, knobY - 12, 30, 14);
     ctx.strokeRect(542, knobY - 12, 30, 14);
-    if (run.dropsLeft > 0) drawMarbleShowa(ctx, m, 557, knobY - 14 - m.r, m.r);
+    if (run.vs) { if (run.vs.drops[1] > 0) { const m1 = vsMarble(1); drawMarbleShowa(ctx, m1, 557, knobY - 14 - m1.r, m1.r); drawVsOwnerRing(ctx, 1, 557, knobY - 14 - m1.r, m1.r); drawVsCrest(ctx, vsCos(1).crest, 557, knobY - 14 - m1.r, m1.r); } }
+    else if (run.dropsLeft > 0) drawMarbleShowa(ctx, m, 557, knobY - 14 - m.r, m.r);
+    if (run.vs) drawVersusLeftLane(ctx, m);
 
     // Side triangular rubber bumpers
     ctx.fillStyle = th.rail;
@@ -8460,9 +10102,13 @@
       }
     }
 
+    if (run.vs) drawVersusPegOwners(ctx);
+
     // Trails & Marbles
     run.balls.forEach(b => {
-      if (b.trail.length > 1) {
+      if (b.trail.length > 1 && run.vs) {
+        drawVsTrail(ctx, b);
+      } else if (b.trail.length > 1) {
         ctx.strokeStyle = th.trail;
         ctx.lineWidth = b.r * 1.1;
         ctx.lineCap = 'round';
@@ -8470,7 +10116,8 @@
         b.trail.forEach((pt, idx) => { if (idx === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
         ctx.stroke();
       }
-      drawMarbleShowa(ctx, m, b.x, b.y, b.r, b.hasRecycle);
+      drawMarbleShowa(ctx, run.vs ? versusMarbleSkin(m, b.owner || 0) : m, b.x, b.y, b.r, b.hasRecycle);
+      if (run.vs) { drawVsOwnerRing(ctx, b.owner || 0, b.x, b.y, b.r); drawVsCrest(ctx, vsCos(b.owner || 0).crest, b.x, b.y, b.r); }
     });
 
     // Sparks & Outlined Popups
@@ -8663,6 +10310,7 @@
         stepPhysics(dt);
       }
       renderPlay();
+      if (run && run.vs) { updateVersusUI(false); if (net) netTick(); }
     }
     requestAnimationFrame(loop);
   }
@@ -8670,7 +10318,7 @@
   function toPos(e) {
     const r = canvas.getBoundingClientRect();
     return {
-      x: ((e.clientX - r.left) / r.width) * W,
+      x: ((e.clientX - r.left) / r.width) * canvas.width - (canvas.width - W),
       y: ((e.clientY - r.top) / r.height) * H
     };
   }
@@ -8679,6 +10327,11 @@
   canvas.addEventListener('pointerdown', e => {
     if (!run || run.gameOver || !draftModal.classList.contains('hidden')) return;
     const pos = toPos(e);
+    if (run.vs) {
+      const vp = run.pegs.find(p => p.type !== 'pin' && Math.hypot(pos.x - p.x, pos.y - p.y) <= p.r + 12);
+      if (vp) vsInput(run.vs.placer, 'place', { pegId: vp.id, part: run.selectedPeg });
+      return;
+    }
 
     if (pos.x >= CHUTE_X) {
       run.charging = true;
@@ -8772,6 +10425,8 @@
 
   plungerBtn.addEventListener('pointerdown', e => {
     e.preventDefault();
+    if (storyOpen) return;
+    if (bossIntroOpen) { closeBossIntro(); return; }
     if (run && !run.gameOver && run.dropsLeft > 0) run.charging = true;
   });
 
@@ -8784,14 +10439,32 @@
 
   window.addEventListener('keydown', e => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (storyOpen) {
+      if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) storyAdvance(); }
+      return;
+    }
     if (!nameModal.classList.contains('hidden')) return;
+    if (run && run.vs && !gameView.classList.contains('hidden')) {
+      let o = VS_KEYS.indexOf(e.code);
+      if (net && (o >= 0 || e.code === 'Space')) o = net.side;
+      if (o >= 0) { e.preventDefault(); if (!e.repeat) vsInput(o, 'chargeStart'); }
+      if (e.code === 'Space') e.preventDefault();
+      return;
+    }
     if (e.code === 'Space' && run && !gameView.classList.contains('hidden') && draftModal.classList.contains('hidden')) {
       e.preventDefault();
+      if (bossIntroOpen) { if (!e.repeat) closeBossIntro(); return; }
       if (!run.charging && run.dropsLeft > 0) run.charging = true;
     }
   });
   window.addEventListener('keyup', e => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (run && run.vs) {
+      let o = VS_KEYS.indexOf(e.code);
+      if (net && (o >= 0 || e.code === 'Space')) o = net.side;
+      if (o >= 0 && run.vs.charge[o].on) { e.preventDefault(); vsInput(o, 'chargeEnd'); }
+      return;
+    }
     if (e.code === 'Space' && run && run.charging) {
       e.preventDefault();
       run.charging = false;
@@ -9229,10 +10902,29 @@
     if (save.settings.sfx) sfxBrassPin(2);
   });
 
+  // 排位賽進行中按返回：先確認；確定離開就直接回報自己落敗（對方即可馬上結算）
+  backToHubBtn.addEventListener('click', e => {
+    const claim = ladderForfeitInfo();
+    if (!claim) return;
+    if (!confirm(L('排位賽進行中，現在離開會判你落敗。確定要離開嗎？', 'ランク戦の途中です。今退出すると敗北になります。退出しますか？', 'A ranked match is in progress. Leaving now counts as a loss. Leave anyway?'))) {
+      e.stopImmediatePropagation();
+      return;
+    }
+    run.vs.ladderDone = claim.matchId;
+    ladderReportRetry(claim.matchId, claim.me, claim.opp, claim.opp, 3);
+  }, true);
   backToHubBtn.addEventListener('click', () => {
     cgGameplayStop();
     hubStageView = (run && run.mode !== 'campaign') ? 'challenge' : 'region';
+    closeBossIntro(false);
     run = null;
+    gameView.classList.remove('vs-mode');
+    setCabinetLayout(false);
+    vsBar.classList.add('hidden');
+    vsModal.classList.add('hidden');
+    vsDraftEl.classList.add('hidden');
+    vsMarbleEl.classList.add('hidden');
+    if (net) netLeave(true);
     renderHub();
   });
   function runWithMidgameAd(fn) {
@@ -9310,7 +11002,11 @@
       renderHub();
     });
   });
-  restartStageBtn.addEventListener('click', () => { if (run) startStage(run.stage.id, run.mode); });
+  restartStageBtn.addEventListener('click', () => {
+    if (!run) return;
+    if (run.mode === 'versus') startVersus(run.stage.id);
+    else startStage(run.stage.id, run.mode);
+  });
   modalRetryBtn.addEventListener('click', () => {
     if (!run) return;
     runWithMidgameAd(() => {
@@ -9358,6 +11054,17 @@
   }
   if (!save.tutorialDone) {
     startStage(0, 'campaign', true);
+  }
+  if (!save.tutorialDone && !(save.storySeen && save.storySeen.prologue)) {
+    playStory({
+      bg: 7,
+      badge: L('序章', '序章', 'PROLOGUE'),
+      title: L('老店復興', '老舗復興', 'Reviving the Parlor'),
+      lines: storyLines(STORY_PROLOGUE)
+    }, () => {
+      save.storySeen = { ...(save.storySeen || {}), prologue: 1 };
+      persist();
+    });
   }
   requestAnimationFrame(loop);
 })();
