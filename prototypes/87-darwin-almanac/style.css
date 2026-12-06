@@ -318,7 +318,7 @@ body {
   content: "";
   position: absolute;
   inset: 0;
-  background: url("./assets/darwin-cover-bg.png") center 18% / cover no-repeat;
+  background: url("./assets/darwin-cover-bg.webp") center 18% / cover no-repeat;
   opacity: 0.36;
   mix-blend-mode: screen;
   filter: none;
@@ -2570,3 +2570,209 @@ html, body { overflow-x: hidden; }
 .top-actions { flex-shrink: 1; min-width: 0; }
 .top-actions .pill-btn { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .top-left { flex: 0 1 auto; }
+
+/* =========================================================
+   2026-12-06 深度健檢實裝：檔案館質感、真假鑑定、兩段蓋章、三語防跑版
+   ========================================================= */
+/* 1) 檔案館深墨綠桌墊氛圍，去除多餘星盤感 */
+:root {
+  --bg-page: #070b09;
+  --bg-glow: #101e19;
+}
+
+.intro-disclaimer {
+  width: 100%;
+  max-width: 340px;
+  margin: 4px auto 0;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-soft);
+}
+.intro-disclaimer summary {
+  cursor: pointer;
+  list-style: none;
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.intro-disclaimer summary::-webkit-details-marker { display: none; }
+.intro-disclaimer .intro-quote-body {
+  margin-top: 6px;
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  line-height: 1.5;
+  text-align: left;
+  color: var(--text-muted);
+}
+
+/* 2) 牌面風格調和（8 張 JPG 與 70 張 SVG 統一蝕刻復古調性） */
+.tarot-art-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: sepia(0.16) contrast(1.05) brightness(0.92);
+  border-radius: 3px;
+}
+
+/* 3) 選項卡去 SaaS 化：檔案卷宗條 ＋ 鉛字序號 ＋ 最後 3 秒緊迫脈動 */
+.choice-btn {
+  border-radius: 3px;
+  border-left: 3px solid var(--accent);
+  padding: 10px 12px;
+}
+
+.choice-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.choice-idx {
+  flex: 0 0 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  border: 1px solid var(--border-main);
+  border-radius: 3px;
+  background: rgba(214, 178, 94, 0.08);
+  margin-top: 1px;
+}
+
+.choices-wrap.is-urgent .choice-btn {
+  border-color: rgba(217, 79, 79, 0.55);
+  animation: urgentNudge 0.45s ease-in-out infinite alternate;
+}
+
+@keyframes urgentNudge {
+  from { box-shadow: 0 0 0 rgba(217, 79, 79, 0); }
+  to { box-shadow: 0 0 12px rgba(217, 79, 79, 0.25); }
+}
+
+/* 4) 兩段式蓋章揭曉節奏 */
+.dossier-card.is-stamping {
+  animation: dossierStampHit 0.28s ease-out;
+}
+.dossier-card.is-stamping .sync-banner,
+.dossier-card.is-stamping .ending-actions {
+  animation: stageReveal 0.45s ease-out 0.35s both;
+}
+
+@keyframes dossierStampHit {
+  0% { transform: scale(1.015); }
+  40% { transform: translateY(2px) scale(0.992); }
+  100% { transform: none; }
+}
+
+@keyframes stageReveal {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* 5) 「真假鑑定」二選一賭注卡 & 「法醫覆議」按鈕 */
+.truth-bet-box {
+  background: rgba(214, 178, 94, 0.06);
+  border: 1px dashed var(--border-main);
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.truth-bet-prompt {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+.truth-bet-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.truth-bet-btn {
+  padding: 7px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--border-main);
+  background: var(--surface-elevated);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.truth-bet-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: rgba(214, 178, 94, 0.14);
+}
+
+.truth-bet-btn.is-correct {
+  border-color: var(--safe);
+  background: var(--safe-bg);
+  color: var(--safe);
+}
+
+.truth-bet-btn.is-wrong {
+  border-color: var(--crimson);
+  background: var(--crimson-bg);
+  color: var(--crimson);
+}
+
+.truth-bet-result {
+  margin-top: 8px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  font-weight: 600;
+}
+.truth-bet-result.is-hit { color: var(--safe); }
+.truth-bet-result.is-miss { color: var(--amber); }
+
+.exam-appeal-btn {
+  border-color: var(--amber) !important;
+  color: var(--amber) !important;
+  background: var(--amber-bg) !important;
+}
+
+/* 6) 繁中 / EN / JP 三語防跑版與手機全螢幕貼邊 */
+.suit-tab {
+  font-size: clamp(9.5px, 2.5vw, 10.5px);
+  white-space: normal;
+  line-height: 1.15;
+  padding: 5px 3px;
+}
+
+.play-controls,
+.ending-sub-actions {
+  flex-wrap: wrap;
+}
+
+.play-controls .ctrl-btn,
+.ending-sub-actions .secondary-btn {
+  font-size: clamp(10.5px, 2.7vw, 11.5px);
+  white-space: normal;
+  line-height: 1.2;
+}
+
+@media (max-width: 400px) {
+  #openAlmanacText { display: none; }
+}
+
+@media (max-width: 480px) {
+  .desk-bg { padding: 0; }
+  .dossier-shell {
+    max-width: 100%;
+    height: 100dvh;
+    border: none;
+    border-radius: 0;
+  }
+}

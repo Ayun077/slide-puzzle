@@ -144,11 +144,19 @@ const dom = {
   syncLabel: document.getElementById("syncLabel"),
   syncNote: document.getElementById("syncNote"),
   endingOutcome: document.getElementById("endingOutcome"),
+  endingDossierCard: document.getElementById("endingDossierCard"),
+  historyBox: document.getElementById("historyBox"),
   historyYear: document.getElementById("historyYear"),
   historyMetaRow: document.getElementById("historyMetaRow"),
   historyFact: document.getElementById("historyFact"),
   historyScience: document.getElementById("historyScience"),
+  truthBetBox: document.getElementById("truthBetBox"),
+  truthBetPrompt: document.getElementById("truthBetPrompt"),
+  betRealBtn: document.getElementById("betRealBtn"),
+  betLegendBtn: document.getElementById("betLegendBtn"),
+  truthBetResult: document.getElementById("truthBetResult"),
   endingShareBtn: document.getElementById("endingShareBtn"),
+  examAppealBtn: document.getElementById("examAppealBtn"),
   examNextBtn: document.getElementById("examNextBtn"),
   endingUndoBtn: document.getElementById("endingUndoBtn"),
   endingRestartBtn: document.getElementById("endingRestartBtn"),
@@ -251,7 +259,7 @@ function normalizeCasesAndEndings() {
       e.title = e.subtitle;
     }
     if (!e.outcome) e.outcome = e.summary || "";
-    if (!e.hint) e.hint = e.cause || "嘗試不同現場判斷以解鎖此結局。";
+    if (!e.hint) e.hint = e.cause || "這條死法還沒集到。下次別那麼理智，試著相信『應該沒事吧』。";
 
     if (!e.history) {
       const records =
@@ -280,7 +288,7 @@ function normalizeCasesAndEndings() {
           rate: 100,
           status: "match",
           label: "歷史同步率 100%",
-          note: e.cause || "你與真實檔案當事人做出了相同的決定。",
+          note: e.cause || "恭喜，你的腦迴路與當年那位苦主完全同步——連急救人員都來不及勸的那種。",
         };
       }
     }
@@ -907,6 +915,8 @@ function startExamTimer() {
       dom.examTimerFill.style.width = `${pct.toFixed(1)}%`;
       dom.examTimerFill.classList.toggle("is-urgent", urgent);
     }
+    const choicesWrap = dom.choiceList ? dom.choiceList.parentElement : null;
+    if (choicesWrap) choicesWrap.classList.toggle("is-urgent", urgent);
 
     const ceilSec = Math.ceil(remSec);
     if (urgent && ceilSec > 0 && ceilSec < examTimerLastTick) {
@@ -928,31 +938,43 @@ function startExamRun() {
   const mythSet = new Set(MYTH_CASE_IDS);
   const revPool = shuffleList(CASES.filter((c) => revSet.has(c.id)));
   const mythPool = shuffleList(CASES.filter((c) => mythSet.has(c.id) && !revSet.has(c.id)));
-  const used = new Set();
-  const picked = [];
+  const normalPool = shuffleList(CASES.filter((c) => !revSet.has(c.id) && !mythSet.has(c.id)));
+  const specialPool = shuffleList(getExamOnlyCases());
 
-  shuffleList(getExamOnlyCases()).slice(0, EXAM_PICK_SPECIAL).forEach((c) => {
-    picked.push(c);
-    used.add(c.id);
-  });
-  revPool.slice(0, EXAM_PICK_SPECIAL ? 1 : 2).forEach((c) => {
-    picked.push(c);
-    used.add(c.id);
-  });
-  mythPool.slice(0, EXAM_PICK_SPECIAL ? 1 : 2).forEach((c) => {
-    picked.push(c);
-    used.add(c.id);
-  });
-  const restPool = shuffleList(CASES.filter((c) => !used.has(c.id)));
-  while (picked.length < EXAM_TOTAL && restPool.length > 0) {
-    picked.push(restPool.shift());
+  const used = new Set();
+  const pickOne = (pool) => {
+    while (pool.length) {
+      const item = pool.shift();
+      if (!used.has(item.id)) {
+        used.add(item.id);
+        return item;
+      }
+    }
+    return null;
+  };
+
+  // 階梯難度曲線：2 題常識暖身 → 1 題都市傳說／迷思 → 1 題反直覺轉折 → 1 題高壓特別鑑定
+  const ordered = [
+    pickOne(normalPool),
+    pickOne(normalPool),
+    pickOne(mythPool) || pickOne(normalPool),
+    pickOne(revPool) || pickOne(normalPool),
+    pickOne(specialPool) || pickOne(revPool) || pickOne(normalPool),
+  ].filter(Boolean);
+
+  const fallbackPool = shuffleList(CASES.filter((c) => !used.has(c.id)));
+  while (ordered.length < EXAM_TOTAL && fallbackPool.length > 0) {
+    ordered.push(fallbackPool.shift());
   }
 
   state.exam = {
     active: true,
-    queue: shuffleList(picked).map((c) => c.id),
+    queue: ordered.map((c) => c.id),
     index: 0,
     results: [],
+    appealUsed: false,
+    truthHits: 0,
+    truthTotal: 0,
   };
   startCase(state.exam.queue[0]);
 }
@@ -1058,13 +1080,14 @@ function renderChoicesForNode(node, reshuffle = true) {
   }
   const choices = node._shuffledChoices || list;
 
-  choices.forEach((choice) => {
+  choices.forEach((choice, idx) => {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "choice-btn";
     const mainTxt = choice.label || choice.text || "";
+    const letter = String.fromCharCode(65 + idx);
 
-    btn.innerHTML = `<span class="choice-main">${mainTxt}</span>`;
+    btn.innerHTML = `<span class="choice-row"><span class="choice-idx">${letter}</span><span class="choice-main">${mainTxt}</span></span>`;
     btn.addEventListener("click", () => handleChoice(choice, btn));
     dom.choiceList.appendChild(btn);
   });
@@ -1325,8 +1348,47 @@ function showEnding(endingId) {
           : `進入下一案（${nextNum} / ${state.exam.queue.length}）→`;
     }
   }
+  if (dom.endingDossierCard) {
+    dom.endingDossierCard.classList.remove("is-stamping");
+    void dom.endingDossierCard.offsetWidth;
+    dom.endingDossierCard.classList.add("is-stamping");
+  }
+
+  if (dom.truthBetBox) {
+    const isLegend = ending.category === "legend";
+    dom.truthBetBox.dataset.answer = isLegend ? "legend" : "real";
+    dom.truthBetBox.dataset.answered = "0";
+    if (dom.truthBetPrompt) {
+      dom.truthBetPrompt.textContent = typeof I18N !== "undefined"
+        ? I18N.t("truthBetPrompt")
+        : "拆封檔案前先猜一題：這案是真實發生，還是網路都市傳說？";
+    }
+    if (dom.betRealBtn) {
+      dom.betRealBtn.disabled = false;
+      dom.betRealBtn.classList.remove("is-picked", "is-correct", "is-wrong");
+      dom.betRealBtn.textContent = typeof I18N !== "undefined" ? I18N.t("truthBetReal") : "真實事故";
+    }
+    if (dom.betLegendBtn) {
+      dom.betLegendBtn.disabled = false;
+      dom.betLegendBtn.classList.remove("is-picked", "is-correct", "is-wrong");
+      dom.betLegendBtn.textContent = typeof I18N !== "undefined" ? I18N.t("truthBetLegend") : "都市傳說";
+    }
+    if (dom.truthBetResult) {
+      dom.truthBetResult.className = "truth-bet-result hidden";
+      dom.truthBetResult.textContent = "";
+    }
+    if (dom.historyBox) dom.historyBox.open = false;
+  }
+
   const subActions = document.querySelector(".ending-sub-actions");
   if (subActions) subActions.classList.toggle("hidden", inExam);
+  if (dom.examAppealBtn) {
+    const canAppeal = inExam && ending.category !== "safe" && !state.exam.appealUsed && state.history.length > 0;
+    dom.examAppealBtn.classList.toggle("hidden", !canAppeal);
+    if (canAppeal && typeof I18N !== "undefined") {
+      dom.examAppealBtn.textContent = I18N.t("examAppealBtn");
+    }
+  }
   dom.endingUndoBtn.classList.toggle("hidden", inExam);
   dom.endingUndoBtn.disabled = inExam || state.history.length === 0;
   if (dom.endingView) dom.endingView.scrollTop = 0;
@@ -1593,6 +1655,52 @@ function bindEvents() {
     SoundFX.playClick();
     renderHome(true);
   });
+
+  const handleTruthBet = (guess) => {
+    if (!dom.truthBetBox || dom.truthBetBox.dataset.answered === "1") return;
+    dom.truthBetBox.dataset.answered = "1";
+    const ans = dom.truthBetBox.dataset.answer || "real";
+    const hit = guess === ans;
+    const typeLabel = typeof I18N !== "undefined"
+      ? I18N.t(ans === "legend" ? "truthBetLegend" : "truthBetReal")
+      : (ans === "legend" ? "都市傳說" : "真實事故");
+
+    if (state.exam && state.exam.active) {
+      state.exam.truthTotal = (state.exam.truthTotal || 0) + 1;
+      if (hit) state.exam.truthHits = (state.exam.truthHits || 0) + 1;
+    }
+
+    if (dom.betRealBtn) {
+      dom.betRealBtn.disabled = true;
+      if (guess === "real") dom.betRealBtn.classList.add("is-picked", hit ? "is-correct" : "is-wrong");
+    }
+    if (dom.betLegendBtn) {
+      dom.betLegendBtn.disabled = true;
+      if (guess === "legend") dom.betLegendBtn.classList.add("is-picked", hit ? "is-correct" : "is-wrong");
+    }
+    if (dom.truthBetResult) {
+      dom.truthBetResult.textContent = typeof I18N !== "undefined"
+        ? I18N.t(hit ? "truthBetHit" : "truthBetMiss", { type: typeLabel })
+        : (hit ? `鑑定精準！這確實是${typeLabel}——檔案已為你展開。` : `看走眼囉！這其實是${typeLabel}——檔案已為你展開。`);
+      dom.truthBetResult.className = `truth-bet-result ${hit ? "is-hit" : "is-miss"}`;
+    }
+    if (dom.historyBox) dom.historyBox.open = true;
+    SoundFX.playClick();
+  };
+
+  if (dom.betRealBtn) dom.betRealBtn.addEventListener("click", () => handleTruthBet("real"));
+  if (dom.betLegendBtn) dom.betLegendBtn.addEventListener("click", () => handleTruthBet("legend"));
+
+  if (dom.examAppealBtn) {
+    dom.examAppealBtn.addEventListener("click", () => {
+      if (!state.exam || !state.exam.active || state.exam.appealUsed || state.history.length === 0) return;
+      state.exam.appealUsed = true;
+      if (state.exam.results.length > state.exam.index) {
+        state.exam.results.pop();
+      }
+      undoStep();
+    });
+  }
 
   dom.closeAlmanacBtn.addEventListener("click", closeAlmanac);
   dom.almanacModal.addEventListener("click", (e) => {
