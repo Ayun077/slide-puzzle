@@ -142,6 +142,19 @@
   const JOROGUMO_DAILY_FROM = '2026-12-07';
   // 轆轤首同一天加入
   const ROKUROKUBI_DAILY_FROM = '2026-12-07';
+  // 第四章的塗壁、貓又、經凜々從這天起加入（各自另一條亂數，之前的日期不變）
+  const CH4_DAILY_FROM = '2026-12-08';
+
+  /** 第四章妖怪：單妖時依序擲骰，塗壁、貓又各約 6%，經凜々（2×2）約 5% */
+  function pickCh4(key, current, allowBig) {
+    const tries = [['nurikabe', 0.06, false], ['nekomata', 0.06, false], ['kyorinrin', 0.05, true]];
+    for (const [id, p, big] of tries) {
+      if (big && !allowBig) continue;
+      const r = createRng(hashSeed(key + ':' + id));
+      if (r() < p) return id;
+    }
+    return current;
+  }
 
   function describeRules(lv) {
     const parts = [];
@@ -173,6 +186,9 @@
     if (!yokaiId2 && yokaiId !== 'jorogumo' && dateKey >= ROKUROKUBI_DAILY_FROM) {
       const neckRng = createRng(hashSeed(`kekkai-daily-rokurokubi:${dateKey}`));
       if (neckRng() < 0.1) yokaiId = 'rokurokubi';
+    }
+    if (!yokaiId2 && yokaiId !== 'jorogumo' && yokaiId !== 'rokurokubi' && dateKey >= CH4_DAILY_FROM) {
+      yokaiId = pickCh4('kekkai-daily-ch4:' + dateKey, yokaiId, true);
     }
     // 結緣符：約四成的日子有 1～2 組（同樣用另一條亂數）
     const linkRng = createRng(hashSeed(`kekkai-daily-links:${dateKey}`));
@@ -233,6 +249,10 @@
     // 轆轤首：第 3 夜起約一成機率出場（單妖時）
     const neckRng = createRng(hashSeed(`kekkai-endless-rokurokubi:${runSeed}:${stage}`));
     if (!cfg.yokaiId2 && cfg.yokaiId !== 'jorogumo' && stage >= 3 && neckRng() < 0.1) cfg.yokaiId = 'rokurokubi';
+    // 第四章妖怪：第 4 夜起（經凜々佔 2×2，要 6×6 以上的第 3 夜後才放）
+    if (!cfg.yokaiId2 && cfg.yokaiId !== 'jorogumo' && cfg.yokaiId !== 'rokurokubi' && stage >= 4) {
+      cfg.yokaiId = pickCh4('kekkai-endless-ch4:' + runSeed + ':' + stage, cfg.yokaiId, cfg.rows >= 6);
+    }
     // 結緣符：第 4 夜起一半機率出現 1 組，第 9 夜起 1～2 組
     const linkRng = createRng(hashSeed(`kekkai-endless-links:${runSeed}:${stage}`));
     if (stage >= 4 && linkRng() < 0.5) cfg.links = stage >= 9 ? 1 + Math.floor(linkRng() * 2) : 1;

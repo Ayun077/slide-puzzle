@@ -2570,7 +2570,9 @@
       btn.type = 'button';
       btn.className = `level-item${idx === currentLevelIdx ? ' current' : ''}${unlocked ? '' : ' locked'}`;
       btn.disabled = !unlocked;
-      const tag = cleared ? '已淨化' : (unlocked ? (yInfo ? yInfo.name : '未封印') : '未開放');
+      const y2Info = lvl.yokai2 ? YOKAI_BY_ID[lvl.yokai2.id] : null;
+      const yLabel = yInfo ? (y2Info ? `${yInfo.name}＆${y2Info.name}` : yInfo.name) : '未封印';
+      const tag = cleared ? '已淨化' : (unlocked ? yLabel : '未開放');
       const title = unlocked ? lvl.title : '？？？';
       const loreText = cleared ? lvl.lore : (unlocked ? '完成此關卡以解鎖怪談檔案。' : '先結案前一件委託。');
       btn.innerHTML = `

@@ -127,7 +127,8 @@ for (const y of YOKAI_CATALOG) {
   if (!Gen.YOKAI_SIZES[y.id]) fail(`Yokai ${y.id}: FAIL - 生成器沒有大小設定`);
 }
 for (const ch of [2, 3, 4]) {
-  const ids = levels.filter((l) => l.chapter === ch).map((l) => l.yokai.id);
+  // 雙妖同陣關是複習關，妖怪可以跟前面重複
+  const ids = levels.filter((l) => l.chapter === ch && !l.yokai2).map((l) => l.yokai.id);
   const earlier = new Set(levels.filter((l) => l.chapter < ch).map((l) => l.yokai.id));
   if (new Set(ids).size !== ids.length || ids.some((id) => earlier.has(id))) fail(`第 ${ch} 章妖怪重複：${ids.join(',')}`);
 }
