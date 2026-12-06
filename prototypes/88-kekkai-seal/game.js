@@ -40,6 +40,24 @@
   const AD_DAILY_MAX = 3;
   const BASE_FREE_HINTS = 1;
   const FLAWLESS_BONUS = 50;
+  // 外圍系統：章節全破、御朱印帳一週蓋滿
+  const CHAPTER_REWARD = 200;
+  const WEEK_REWARD = 300;
+  const WEEK_NEED = 5;
+  // 紅線事務所的外觀：只換紅線顏色與封印章，不影響謎題
+  const THREAD_STYLES = [
+    { id: 'shu', name: '朱紅線', desc: '事務所的老規矩，最早的那捲紅繩。', cost: 0 },
+    { id: 'kin', name: '金箔線', desc: '捻進金箔的繩，結案時特別亮。', cost: 300 },
+    { id: 'shiro', name: '白絹線', desc: '神社借來的白絹繩，乾淨俐落。', cost: 300 },
+    { id: 'sakura', name: '夜櫻線', desc: '染過櫻花的淡紅，看久了眼睛不累。', cost: 500 },
+    { id: 'kitsune', name: '狐火線', desc: '纏著青白狐火的繩，燒不斷。', cost: 500 }
+  ];
+  const STAMP_STYLES = [
+    { id: 'fu', name: '封字方印', char: '封', desc: '事務所的正式印章。', cost: 0 },
+    { id: 'chin', name: '鎮字圓印', char: '鎮', desc: '圓印一蓋，妖怪就安靜了。', cost: 300 },
+    { id: 'harai', name: '祓字雙框印', char: '祓', desc: '雙層框的除穢印，蓋起來特別有分量。', cost: 400 },
+    { id: 'neko', name: '墨丸爪印', char: '喵', desc: '墨丸自己刻的。蓋歪了不准笑。', cost: 600 }
+  ];
 
   // DOM refs
   const ambientCanvas = document.getElementById('ambientCanvas');
@@ -55,7 +73,13 @@
   const homeEndlessLabel = document.getElementById('homeEndlessLabel');
   const homeShrineBtn = document.getElementById('homeShrineBtn');
   const homeZukanBtn = document.getElementById('homeZukanBtn');
-  const homePrologueBtn = document.getElementById('homePrologueBtn');
+  const homeStampBtn = document.getElementById('homeStampBtn');
+  const homeStampSub = document.getElementById('homeStampSub');
+  const stampOverlay = document.getElementById('stampOverlay');
+  const stampSummary = document.getElementById('stampSummary');
+  const stampWeek = document.getElementById('stampWeek');
+  const stampReward = document.getElementById('stampReward');
+  const stampGoBtn = document.getElementById('stampGoBtn');
   const homeRulesBtn = document.getElementById('homeRulesBtn');
   const homeCase = document.getElementById('homeCase');
   const homeCaseNo = document.getElementById('homeCaseNo');
@@ -158,6 +182,16 @@
   let isWon = false;
   let clearedSet = loadCleared();
   let meta = loadMeta();
+  // 御朱印帳是後來加的：舊存檔至少補上最後一次蓋印的那天
+  if (!meta.daily.history || typeof meta.daily.history !== 'object') meta.daily.history = {};
+  if (!Array.isArray(meta.daily.weekClaims)) meta.daily.weekClaims = [];
+  if (meta.daily.lastDate && !meta.daily.history[meta.daily.lastDate]) {
+    meta.daily.history[meta.daily.lastDate] = meta.daily.seals || 1;
+  }
+  if (!Array.isArray(meta.look.owned)) meta.look.owned = [];
+  ['shu', 'fu'].forEach((id) => { if (!meta.look.owned.includes(id)) meta.look.owned.push(id); });
+  if (!meta.look.owned.includes(meta.look.thread)) meta.look.thread = 'shu';
+  if (!meta.look.owned.includes(meta.look.stamp)) meta.look.stamp = 'fu';
   // 舊存檔剛退還勾玉時立刻寫回，避免舊升級欄位留在存檔裡
   if (meta.refund > 0 && !meta.refundSeen) saveMeta();
   let hintTimer = null;
@@ -191,10 +225,13 @@
       magatama: 0,
       shrine: { stele: 0 },
       items: { revive: 0 },
-      daily: { lastDate: '', streak: 0, seals: 0, sealTotal: 0, perfectDays: 0, tally: null },
+      daily: { lastDate: '', streak: 0, seals: 0, sealTotal: 0, perfectDays: 0, tally: null, history: {}, weekClaims: [] },
       endless: { best: 0 },
       refund: 0,
-      adDaily: { date: '', n: 0 }
+      adDaily: { date: '', n: 0 },
+      flawless: [],
+      chapterClaims: [],
+      look: { thread: 'shu', stamp: 'fu', owned: ['shu', 'fu'] }
     };
     try {
       const raw = localStorage.getItem(META_KEY);
@@ -215,7 +252,10 @@
         endless: { ...def.endless, ...(parsed.endless || {}) },
         refund,
         adDaily: { date: '', n: 0, ...(parsed.adDaily || {}) },
-        refundSeen: !!parsed.refundSeen && newlyRefunded === 0
+        refundSeen: !!parsed.refundSeen && newlyRefunded === 0,
+        flawless: Array.isArray(parsed.flawless) ? parsed.flawless : [],
+        chapterClaims: Array.isArray(parsed.chapterClaims) ? parsed.chapterClaims : [],
+        look: { ...def.look, ...(parsed.look || {}) }
       };
     } catch {
       return def;
@@ -1966,6 +2006,7 @@
         meta.daily.seals = dailySeals;
         meta.daily.sealTotal = (meta.daily.sealTotal || 0) + dailySeals;
         if (dailySeals === 3) meta.daily.perfectDays = (meta.daily.perfectDays || 0) + 1;
+        meta.daily.history[today] = dailySeals;
         meta.daily.tally = null;
         base = 100 + 50 * dailySeals;
         dailyBonus = true;
@@ -1981,6 +2022,8 @@
     if (gotFlawless) base += flawlessBonus;
     const earned = base;
     meta.magatama += earned;
+    // 百鬼圖鑑的「無傷」印：主線關卡任何一次無傷結案都算（重玩也可以補）
+    if (flawless && !isDailyMode && !isEndlessMode && !meta.flawless.includes(lvl.id)) meta.flawless.push(lvl.id);
     saveMeta();
 
     document.body.classList.add('purified-mode');
@@ -2069,9 +2112,10 @@
     hideSealStamp();
     const lvl = activeLevel;
     const names = Solver.yokaiViews(lvl).map((v) => YOKAI_BY_ID[v.yokai.id]).filter(Boolean).map((y) => y.name);
+    const st = getStampStyle();
     const el = document.createElement('div');
-    el.className = 'seal-stamp';
-    el.innerHTML = `<span class="seal-stamp-main">封</span><span class="seal-stamp-sub">${names.length ? names.join('・') : '結案'}</span>`;
+    el.className = `seal-stamp style-${st.id}`;
+    el.innerHTML = `<span class="seal-stamp-main">${st.char}</span><span class="seal-stamp-sub">${names.length ? names.join('・') : '結案'}</span>`;
     boardWrap.appendChild(el);
     Audio.playStamp();
     boardWrap.classList.remove('stamp-hit');
@@ -2242,6 +2286,11 @@
   function renderShrineModal() {
     shrineBalance.textContent = `持有勾玉：${meta.magatama}（目前位階：${getRankTitle()}）`;
     shrineList.innerHTML = '';
+    shrineList.appendChild(shopHeading('紅線'));
+    THREAD_STYLES.forEach((def) => shrineList.appendChild(lookRow('thread', def)));
+    shrineList.appendChild(shopHeading('封印章'));
+    STAMP_STYLES.forEach((def) => shrineList.appendChild(lookRow('stamp', def)));
+    shrineList.appendChild(shopHeading('奉納與道具'));
     if (meta.refund > 0 && !meta.refundSeen) {
       const note = document.createElement('div');
       note.className = 'shrine-note';
@@ -2513,6 +2562,15 @@
     homeRankTitle.textContent = getRankTitle();
     homeMagatama.textContent = `勾玉 ${meta.magatama}`;
     homeZukanCount.textContent = `${sealedCount} / ${YOKAI_CATALOG.length}`;
+    homeZukanBtn.classList.toggle('has-claim', anyChapterClaimable());
+    {
+      const open = sideModesUnlocked();
+      const doneToday = !!meta.daily.history[getTodayKey()];
+      const streak = getActiveStreak();
+      homeStampSub.textContent = !open ? '第一章後開放'
+        : (doneToday ? '今日已蓋印' : (streak > 0 ? `連續 ${streak} 日` : '今日未蓋印'));
+      homeStampBtn.classList.toggle('has-claim', open && (weekClaimable() || !doneToday));
+    }
 
     const nextUnclearedIdx = LEVELS.findIndex((l) => !clearedSet.has(l.id));
     if (nextUnclearedIdx === -1) homeStartBtn.textContent = '重溫委託（全章已結案）';
@@ -2634,7 +2692,7 @@
     setTimeout(updateHomeUI, 2400);
   }
 
-  homePrologueBtn.addEventListener('click', () => {
+  function replayPrologue() {
     playStorySlides(STORY_DATA.prologue, {
         chapter: 1,
       skipLabel: '關閉',
@@ -2642,6 +2700,19 @@
       onSkip: () => {},
       onFinish: () => {}
     });
+  }
+
+  homeStampBtn.addEventListener('click', () => {
+    renderStampBook();
+    stampOverlay.classList.add('open');
+  });
+  document.getElementById('closeStampBtn').addEventListener('click', () => stampOverlay.classList.remove('open'));
+  stampOverlay.addEventListener('click', (e) => {
+    if (e.target === stampOverlay) stampOverlay.classList.remove('open');
+  });
+  stampGoBtn.addEventListener('click', () => {
+    stampOverlay.classList.remove('open');
+    homeDailyBtn.click();
   });
 
   homeZukanBtn.addEventListener('click', () => {
@@ -2660,18 +2731,206 @@
   // =========================================================
   // 百鬼圖鑑 (9 Yokai + 15 Levels)
   // =========================================================
+  /** 已封印的妖怪（雙妖同陣的第二隻也算） */
   function getSealedYokaiIds() {
     const sealed = new Set();
     LEVELS.forEach((lvl) => {
-      if (clearedSet.has(lvl.id) && lvl.yokai) {
-        sealed.add(lvl.yokai.id);
-      }
+      if (!clearedSet.has(lvl.id)) return;
+      Solver.yokaiViews(lvl).forEach((v) => sealed.add(v.yokai.id));
     });
     return sealed;
   }
 
+  /** 曾經無傷封印過的妖怪 */
+  function getFlawlessYokaiIds() {
+    const out = new Set();
+    LEVELS.forEach((lvl) => {
+      if (!meta.flawless.includes(lvl.id)) return;
+      Solver.yokaiViews(lvl).forEach((v) => out.add(v.yokai.id));
+    });
+    return out;
+  }
+
+  /** 出現這隻妖怪的主線關卡（雙妖同陣也算） */
+  function levelsWithYokai(yid) {
+    return LEVELS.filter((l) => Solver.yokaiViews(l).some((v) => v.yokai.id === yid));
+  }
+
+  // ---------- 章節全破獎勵 ----------
+  function chapterList() {
+    const out = [];
+    LEVELS.forEach((l) => { if (!out.includes(l.chapter)) out.push(l.chapter); });
+    return out;
+  }
+  function chapterProgress(ch) {
+    const lv = LEVELS.filter((l) => l.chapter === ch);
+    return { done: lv.filter((l) => clearedSet.has(l.id)).length, total: lv.length };
+  }
+  function chapterClaimable(ch) {
+    const p = chapterProgress(ch);
+    return p.done === p.total && !meta.chapterClaims.includes(ch);
+  }
+  function anyChapterClaimable() {
+    return chapterList().some(chapterClaimable);
+  }
+  function claimChapter(ch) {
+    if (!chapterClaimable(ch)) return;
+    meta.chapterClaims.push(ch);
+    meta.magatama += CHAPTER_REWARD;
+    saveMeta();
+    Audio.playStamp();
+    renderLevelList();
+    updateHomeUI();
+  }
+
+  // ---------- 御朱印帳 ----------
+  function dateKeyOf(dt) {
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+  }
+  /** 本週（週一到週日）的 7 個日期鍵 */
+  function currentWeekKeys() {
+    const now = new Date();
+    const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+    return Array.from({ length: 7 }, (_, i) => dateKeyOf(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i)));
+  }
+  function weekStampedCount(keys) {
+    return keys.filter((k) => meta.daily.history[k]).length;
+  }
+  function weekClaimable() {
+    const keys = currentWeekKeys();
+    return weekStampedCount(keys) >= WEEK_NEED && !meta.daily.weekClaims.includes(keys[0]);
+  }
+  function claimWeek() {
+    if (!weekClaimable()) return;
+    meta.daily.weekClaims.push(currentWeekKeys()[0]);
+    meta.daily.weekClaims = meta.daily.weekClaims.slice(-12);
+    meta.magatama += WEEK_REWARD;
+    saveMeta();
+    Audio.playStamp();
+    renderStampBook();
+    updateHomeUI();
+  }
+
+  const WEEKDAY_NAMES = ['一', '二', '三', '四', '五', '六', '日'];
+  function renderStampBook() {
+    const sideOpen = sideModesUnlocked();
+    const today = getTodayKey();
+    const keys = currentWeekKeys();
+    const st = getStampStyle();
+    stampSummary.innerHTML = '';
+    const addStat = (label, value) => {
+      const box = document.createElement('div');
+      box.className = 'stamp-stat';
+      const v = document.createElement('strong');
+      v.textContent = value;
+      const l = document.createElement('span');
+      l.textContent = label;
+      box.append(v, l);
+      stampSummary.appendChild(box);
+    };
+    addStat('連續天數', String(getActiveStreak()));
+    addStat('累計朱印', String(meta.daily.sealTotal || 0));
+    addStat('三印滿點', String(meta.daily.perfectDays || 0));
+    addStat('無盡最高夜', String(meta.endless.best || 0));
+
+    stampWeek.innerHTML = '';
+    keys.forEach((k, i) => {
+      const seals = meta.daily.history[k] || 0;
+      const slot = document.createElement('div');
+      slot.className = `stamp-slot${k === today ? ' today' : ''}${k > today ? ' future' : ''}`;
+      const day = document.createElement('span');
+      day.className = 'stamp-day';
+      day.textContent = WEEKDAY_NAMES[i];
+      const date = document.createElement('span');
+      date.className = 'stamp-date';
+      date.textContent = `${Number(k.slice(5, 7))}/${Number(k.slice(8))}`;
+      const mark = document.createElement('span');
+      if (seals) {
+        mark.className = `stamp-swatch style-${st.id} tier-${seals}`;
+        mark.textContent = st.char;
+      } else {
+        mark.className = 'stamp-empty';
+      }
+      slot.append(day, mark, date);
+      stampWeek.appendChild(slot);
+    });
+
+    stampReward.innerHTML = '';
+    const n = weekStampedCount(keys);
+    const claimed = meta.daily.weekClaims.includes(keys[0]);
+    const text = document.createElement('span');
+    text.className = 'stamp-reward-text';
+    if (!sideOpen) text.textContent = '第一章結案後開放每日急件，之後每天都能來蓋印。';
+    else if (claimed) text.textContent = `本週獎勵已領取（${n} / 7 天）`;
+    else if (n >= WEEK_NEED) text.textContent = `本週已蓋 ${n} 天，可以領取獎勵了！`;
+    else text.textContent = `本週已蓋 ${n} / 7 天，蓋滿 ${WEEK_NEED} 天可領 ${WEEK_REWARD} 勾玉`;
+    stampReward.appendChild(text);
+    if (sideOpen && weekClaimable()) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'claim-btn';
+      btn.textContent = `領取 +${WEEK_REWARD}`;
+      btn.addEventListener('click', claimWeek);
+      stampReward.appendChild(btn);
+    }
+    const doneToday = !!meta.daily.history[today];
+    stampGoBtn.classList.toggle('hidden', !sideOpen || doneToday);
+  }
+
+  // ---------- 紅線事務所的外觀 ----------
+  function getStampStyle() {
+    return STAMP_STYLES.find((s) => s.id === meta.look.stamp) || STAMP_STYLES[0];
+  }
+  function applyLook() {
+    document.body.dataset.thread = meta.look.thread || 'shu';
+  }
+
+  /** 事務所的一列外觀商品：未擁有就購入，擁有就切換 */
+  function lookRow(kind, def) {
+    const owned = meta.look.owned.includes(def.id);
+    const active = meta.look[kind] === def.id;
+    const afford = meta.magatama >= def.cost;
+    const row = document.createElement('div');
+    row.className = 'shrine-item look-item';
+    const sw = kind === 'thread'
+      ? `<span class="look-swatch thread-swatch" data-thread="${def.id}"></span>`
+      : `<span class="look-swatch stamp-swatch style-${def.id} tier-2">${def.char}</span>`;
+    const label = active ? '使用中' : (owned ? '使用' : `購入 (${def.cost})`);
+    row.innerHTML = `
+      ${sw}
+      <div class="shrine-info">
+        <div class="shrine-name">${def.name}</div>
+        <div class="shrine-desc">${def.desc}</div>
+      </div>
+      <button type="button" class="shrine-up-btn${active ? ' is-active' : ''}" ${active || (!owned && !afford) ? 'disabled' : ''}>${label}</button>
+    `;
+    row.querySelector('button').addEventListener('click', () => {
+      if (active) return;
+      if (!owned) {
+        if (meta.magatama < def.cost) return;
+        meta.magatama -= def.cost;
+        meta.look.owned.push(def.id);
+      }
+      meta.look[kind] = def.id;
+      saveMeta();
+      applyLook();
+      Audio.playHint();
+      renderShrineModal();
+      updateHomeUI();
+    });
+    return row;
+  }
+
+  function shopHeading(text) {
+    const h = document.createElement('div');
+    h.className = 'shop-heading';
+    h.textContent = text;
+    return h;
+  }
+
   function renderYokaiGallery() {
     const sealedIds = getSealedYokaiIds();
+    const flawlessIds = getFlawlessYokaiIds();
     zukanHeaderTitle.textContent = `百鬼圖鑑・已封印 ${sealedIds.size}/${YOKAI_CATALOG.length}`;
     tabGalleryBtn.textContent = `妖怪圖鑑（${YOKAI_CATALOG.length}）`;
     tabLevelsBtn.textContent = `封印案件（${LEVELS.length}）`;
@@ -2691,14 +2950,24 @@
         </div>
         <div class="yokai-card-name">${unlocked ? y.name : '？？？'}</div>
         <div class="yokai-card-rank rank-${y.rank}">${y.rank}・${y.sizeLabel}</div>
+        <div class="yokai-card-marks">
+          <span class="ymark${unlocked ? ' on' : ''}">封</span>
+          <span class="ymark gold${flawlessIds.has(y.id) ? ' on' : ''}">無傷</span>
+        </div>
       `;
       card.addEventListener('click', () => {
         yokaiDetailBox.classList.remove('hidden');
+        const lvls = levelsWithYokai(y.id);
         if (unlocked) {
-          yokaiDetailBox.innerHTML = `<strong>【${y.rank}】${y.name}（佔 ${y.sizeLabel} 格）</strong><br/>${y.lore}${y.taunt ? `<br/><span class="yokai-detail-quote">${y.taunt}</span>` : ''}`;
+          const after = lvls.filter((l) => clearedSet.has(l.id) && l.aftermath).map((l) => l.aftermath);
+          const flawNote = flawlessIds.has(y.id) ? '' : '<div class="yokai-detail-hint">無傷封印（不失誤、不用天眼通）可補上金色「無傷」印。</div>';
+          yokaiDetailBox.innerHTML = `<strong>【${y.rank}】${y.name}（佔 ${y.sizeLabel} 格）</strong><br/>${y.lore}${y.taunt ? `<br/><span class="yokai-detail-quote">${y.taunt}</span>` : ''}`
+            + after.map((t) => `<div class="yokai-detail-after"><span class="yokai-detail-after-tag">後日談</span>${t}</div>`).join('')
+            + flawNote;
+        } else if (lvls.length) {
+          yokaiDetailBox.innerHTML = `尚未封印此妖怪。<strong>前往第 ${LEVELS.indexOf(lvls[0]) + 1} 關即可收服！</strong>`;
         } else {
-          const targetLvl = LEVELS.find((l) => l.yokai && l.yokai.id === y.id);
-          yokaiDetailBox.innerHTML = `尚未封印此妖怪。<strong>前往第 ${targetLvl ? LEVELS.indexOf(targetLvl) + 1 : '?'} 關即可收服！</strong>`;
+          yokaiDetailBox.textContent = '尚未封印此妖怪。牠只在每日急件與無盡委託出沒。';
         }
       });
       yokaiGallery.appendChild(card);
@@ -2719,13 +2988,42 @@
 
   function renderLevelList() {
     levelList.innerHTML = '';
+    const pro = document.createElement('button');
+    pro.type = 'button';
+    pro.className = 'zukan-prologue-btn';
+    pro.textContent = '重看序章';
+    pro.addEventListener('click', () => {
+      levelsOverlay.classList.remove('open');
+      replayPrologue();
+    });
+    levelList.appendChild(pro);
     let lastChapter = -1;
     LEVELS.forEach((lvl, idx) => {
       if (lvl.chapter !== lastChapter) {
         lastChapter = lvl.chapter;
+        const ch = lvl.chapter;
+        const p = chapterProgress(ch);
         const h = document.createElement('div');
         h.className = 'chapter-heading';
-        h.textContent = lvl.chapterTitle;
+        const t = document.createElement('span');
+        t.textContent = lvl.chapterTitle;
+        const prog = document.createElement('span');
+        prog.className = 'chapter-prog';
+        prog.textContent = `${p.done} / ${p.total}`;
+        h.append(t, prog);
+        if (chapterClaimable(ch)) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'claim-btn';
+          b.textContent = `全章結案・領取 +${CHAPTER_REWARD}`;
+          b.addEventListener('click', () => claimChapter(ch));
+          h.appendChild(b);
+        } else if (meta.chapterClaims.includes(ch)) {
+          const d = document.createElement('span');
+          d.className = 'chapter-claimed';
+          d.textContent = '已領取';
+          h.appendChild(d);
+        }
         levelList.appendChild(h);
       }
       const cleared = clearedSet.has(lvl.id);
@@ -2743,7 +3041,7 @@
       btn.innerHTML = `
         <div class="level-item-top">
           <span>${String(idx + 1).padStart(2, '0')}. ${title}（${lvl.rows}×${lvl.cols}）</span>
-          <span class="cleared-tag">${tag}</span>
+          <span class="cleared-tag">${tag}${cleared && meta.flawless.includes(lvl.id) ? '<span class="flawless-tag">無傷</span>' : ''}</span>
         </div>
         <div class="level-item-lore">${loreText}</div>
       `;
@@ -2770,6 +3068,7 @@
 
   // Initialize
   initTheme();
+  applyLook();
   initAmbientCanvas();
   loadLevel(0);
   hideYokaiAppear();
