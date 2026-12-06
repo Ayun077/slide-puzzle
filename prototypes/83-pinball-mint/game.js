@@ -856,7 +856,9 @@
   let bgmNextTime = 0;
   let bgmMasterNode = null;
 
-  const bgmDecks = [new Audio('./bgm_parlour_funk.mp3?v=7'), new Audio('./bgm_parlour_funk.mp3?v=7')];
+  // 曲目由 initBgmSource() 依唱片指定；先不給網址，免得預設曲剛開始下載就被換掉（Network 會出現 ERR_ABORTED）
+  const bgmDecks = [new Audio(), new Audio()];
+  bgmDecks.forEach(d => { d.preload = 'auto'; });
   let bgmActiveIdx = 0;
   let bgmCrossfading = false;
   let bgmFadeStart = 0;
@@ -1518,6 +1520,19 @@
       startSynthEnsemble();
     }
   }
+
+  // 切到別的分頁／App 退到背景：音樂與合成音停下，回來再接著播
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+      bgmCrossfading = false;
+      bgmDecks.forEach(d => d.pause());
+      if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
+    } else {
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      syncBgmLoop();
+    }
+  });
 
   function unlockAudioOnGesture() {
     if (!save.settings.bgm && !previewRecordId) return;
@@ -6278,7 +6293,18 @@
     });
     window.addEventListener('keydown', e => {
       if (e.code === 'Escape' && tourOverlay && !tourOverlay.classList.contains('hidden')) {
+        e.preventDefault();
         closeSpotlightTour(true);
+        return;
+      }
+      // Esc 關掉可以直接關的彈窗（設定、點唱機、手習帳、解禁慶祝）；要做選擇的彈窗不處理
+      if (e.key === 'Escape') {
+        const ESC_CLOSE = [['settingsModal', 'closeSettingsBtn'], ['musicModal', 'closeMusicBtn'], ['guideModal', 'closeGuideBtn'], ['unlockModal', 'unlockCloseBtn']];
+        for (const [mid, bid] of ESC_CLOSE) {
+          const m = document.getElementById(mid);
+          const b = document.getElementById(bid);
+          if (m && b && !m.classList.contains('hidden')) { e.preventDefault(); b.click(); return; }
+        }
       }
     });
   }

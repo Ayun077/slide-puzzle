@@ -2684,3 +2684,27 @@ html[data-lang="ja"] .hud-badge-bar {
 /* 招牌：英文標題換行時金錠框不再被擠出右邊 */
 .ingot-box { flex-shrink: 0; }
 .sign-title-col { min-width: 0; }
+
+/* ==========================================================
+   2026-12-07 健檢：手機觸控熱區、鍵盤焦點、動態降級
+   ========================================================== */
+/* 小按鈕外觀稍微加高，再用 ::after 把可點範圍往上下補到約 44px（只往上下延伸，不搶左右鄰居） */
+.strip-back, .strip-audio-btn, .brass-key, .nudge-btn, .wrench-btn, .coach-mini-btn { position: relative; }
+.strip-back, .strip-audio-btn { display: inline-flex; align-items: center; min-height: 28px; }
+.strip-back::after, .strip-audio-btn::after { content: ""; position: absolute; left: 0; right: 0; top: -8px; bottom: -8px; }
+.brass-key { min-height: 32px; min-width: 32px; }
+.brass-key::after { content: ""; position: absolute; left: 0; right: 0; top: -6px; bottom: -6px; }
+.nudge-btn { min-height: 28px; padding: 1px 9px; }
+.nudge-btn::after { content: ""; position: absolute; left: 0; right: 0; top: -8px; bottom: -8px; }
+.wrench-btn { min-height: 28px; padding: 1px 8px; }
+.wrench-btn::after { content: ""; position: absolute; left: 0; right: 0; top: -8px; bottom: -8px; }
+.coach-mini-btn { min-height: 28px; }
+.coach-mini-btn::after { content: ""; position: absolute; inset: -8px -4px; }
+
+/* 鍵盤操作看得到焦點；名札輸入框改用 focus-visible 的外框 */
+:focus-visible { outline: 2px solid var(--brass-hi); outline-offset: 2px; }
+.showa-input:focus-visible { outline: 2px solid var(--crimson); outline-offset: 1px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
