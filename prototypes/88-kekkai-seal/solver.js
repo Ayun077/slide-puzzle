@@ -895,6 +895,8 @@
     }
 
     const toGridNow = () => Array.from({ length: rows }, (_, r) => Array.from(g.slice(r * cols, r * cols + cols)));
+    // 開局就確定的格子（妖怪本體、靈、墨丸、妖術指定格）：1 圈內、0 圈外、-1 未知
+    if (opts.presetOnly) return toGridNow();
 
     // 預設格先做一次完整檢查
     const badStart = opts.logicOnly ? { deducible: false, contradiction: true, steps: 0 } : [];
@@ -1093,12 +1095,17 @@
     return solveLevel(level, 1, { nextStep: true, given });
   }
 
+  /** 開局就確定的格子（妖怪本體等），天眼通拿來順手補上 */
+  function presetGrid(level) {
+    return solveLevel(level, 1, { presetOnly: true });
+  }
+
   function isDeducible(level) {
     const res = solveLevel(level, 1, { logicOnly: true });
     return !!(res && res.deducible);
   }
 
-  const api = { linksOk, extractBoundary, countCellEdges, isSingleSimpleLoop, satisfiesLevel, solveLevel, isDeducible, nextStep, YOKAI_RULES, getRule, getRuleList, yokaiViews, ruleViolations, TAMAMO_TAILS };
+  const api = { linksOk, extractBoundary, countCellEdges, isSingleSimpleLoop, satisfiesLevel, solveLevel, isDeducible, nextStep, presetGrid, YOKAI_RULES, getRule, getRuleList, yokaiViews, ruleViolations, TAMAMO_TAILS };
   root.KekkaiSolver = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

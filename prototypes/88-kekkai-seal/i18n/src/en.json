@@ -704,5 +704,9 @@
  "天眼通：這張說謊的「{0}」符紙不能剛好說中——它自己若在{1}就說了真話，所以它在{2}。": "Third Eye: the lying \"{0}\" talisman can't be right. If it were {1}, it would tell the truth, so it's {2}.",
  "天眼通：這張說謊的「{0}」符紙不能剛好說中——這格若在{1}，它就說了真話，所以這格在{2}。": "Third Eye: the lying \"{0}\" talisman can't be right. If this cell were {1}, it would tell the truth, so this cell is {2}.",
  "天眼通：金色鳥居那條邊紅線一定要走，所以這格在{0}。": "Third Eye: the red line must take the gold torii edge, so this cell is {0}.",
- "天眼通：青色水流那條邊紅線不能走，所以這格在{0}。": "Third Eye: the red line can't take the blue water edge, so this cell is {0}."
+ "天眼通：青色水流那條邊紅線不能走，所以這格在{0}。": "Third Eye: the red line can't take the blue water edge, so this cell is {0}.",
+ "{0}（妖怪本身等必圈的 {1} 格、推理途中的 {2} 格圈外也一起標好了）": "{0} (Also marked: {1} must-seal cells such as the yokai itself, and {2} outside cells found along the way.)",
+ "{0}（妖怪本身等必圈的 {1} 格也一起圈好了）": "{0} (Also sealed: {1} must-seal cells such as the yokai itself.)",
+ "{0}（推理途中的 {1} 格圈外也一起標好了）": "{0} (Also marked {1} outside cells found along the way.)",
+ "天眼通：妖怪本身和妖術指定的格子一定在圈內，已全部幫你圈好。": "Third Eye: the yokai itself and cells its Hex requires are always inside. All of them are sealed for you."
 }

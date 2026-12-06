@@ -2058,20 +2058,51 @@
       }
       given.push(row);
     }
-    let step = null;
+    // 妖怪本體這類開局就確定的圈內格：不值得花一次天眼通，每次都順手補上
+    const alsoSeal = [];
+    let pre = null;
     try {
-      step = Solver.nextStep(lvl, given);
+      pre = Solver.presetGrid(lvl);
     } catch (e) {
-      step = null;
+      pre = null;
     }
-    if (step && step.r !== undefined && !step.contradiction) {
-      const want = step.value === 1 ? 1 : 2;
-      // 推理器理論上不會錯；萬一和正解不同就退回舊方法
-      if ((lvl.solution[step.r][step.c] === 1 ? 1 : 2) === want) {
-        return { r: step.r, c: step.c, want, reason: hintReason(step) };
+    if (Array.isArray(pre) && pre.length === lvl.rows) {
+      for (let r = 0; r < lvl.rows; r++) {
+        for (let c = 0; c < lvl.cols; c++) {
+          if (pre[r][c] === 1 && grid[r][c] === 0 && lvl.solution[r][c] === 1) alsoSeal.push([r, c]);
+        }
       }
     }
-    return findFallbackHint(lvl);
+    // 過關只需要塗對圈內格：一路往下推，途中推出的圈外格順手標成安全，直到推出一格圈內才算一次天眼通
+    const alsoSafe = [];
+    let firstOut = null;
+    for (let guard = 0; guard < lvl.rows * lvl.cols; guard++) {
+      let step = null;
+      try {
+        step = Solver.nextStep(lvl, given);
+      } catch (e) {
+        step = null;
+      }
+      if (!step || step.r === undefined || step.contradiction) break;
+      // 推理器理論上不會錯；萬一和正解不同就退回舊方法
+      if ((lvl.solution[step.r][step.c] === 1 ? 1 : 0) !== step.value) break;
+      if (step.value === 1) {
+        return { r: step.r, c: step.c, want: 1, alsoSafe, alsoSeal, reason: hintReason(step) };
+      }
+      if (!firstOut) firstOut = step;
+      alsoSafe.push([step.r, step.c]);
+      given[step.r][step.c] = 0;
+    }
+    // 推理都做完了：剩下的只有開局就確定的格子，一次全部補上
+    if (alsoSeal.length) {
+      const [r, c] = alsoSeal[0];
+      return { r, c, want: 1, alsoSafe, alsoSeal, reason: '天眼通：妖怪本身和妖術指定的格子一定在圈內，已全部幫你圈好。' };
+    }
+    const fb = findFallbackHint(lvl);
+    if (fb) return { ...fb, alsoSafe };
+    // 圈內格都塗好了，只剩圈外可推：至少給一格圈外
+    if (firstOut) return { r: firstOut.r, c: firstOut.c, want: 2, alsoSafe: [], reason: hintReason(firstOut) };
+    return null;
   }
 
   /** 把推理器回報的原因寫成一句話 */
@@ -2195,8 +2226,16 @@
     undoStack.push(cloneGrid(grid));
     errorFlashCells.clear();
     grid[pick.r][pick.c] = pick.want;
+    const extra = (pick.alsoSafe || []).filter(([r, c]) => grid[r][c] === 0);
+    extra.forEach(([r, c]) => { grid[r][c] = 2; });
+    const seals = (pick.alsoSeal || []).filter(([r, c]) => grid[r][c] === 0);
+    seals.forEach(([r, c]) => { grid[r][c] = 1; });
+    let full = msg;
+    if (seals.length && extra.length) full = `${msg}（妖怪本身等必圈的 ${seals.length} 格、推理途中的 ${extra.length} 格圈外也一起標好了）`;
+    else if (seals.length) full = `${msg}（妖怪本身等必圈的 ${seals.length} 格也一起圈好了）`;
+    else if (extra.length) full = `${msg}（推理途中的 ${extra.length} 格圈外也一起標好了）`;
     Audio.playHint();
-    showHintToast(msg);
+    showHintToast(full);
     updateHintButton();
     renderBoard({ r: pick.r, c: pick.c });
     updateToolbar();
