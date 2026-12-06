@@ -2263,6 +2263,12 @@
     }
   ];
 
+  // 失敗改為依波數退入場費後，第貳區（四國）起帳單整體 +20% 抵消風險下降；九州三關維持新手難度
+  const LATE_BILL_SCALE = 1.2;
+  STAGES.forEach(st => {
+    if ((st.ch || 0) >= 1) st.bills = st.bills.map(b => Math.round(b * LATE_BILL_SCALE / 50) * 50);
+  });
+
   function isChapterUnlocked(chIdx) {
     if (chIdx <= 0) return true;
     if (STAGES.some(s => s.ch === chIdx && save.clearedStages.includes(s.id))) return true;
