@@ -491,7 +491,10 @@
       boss: '薩摩港稅吏', bossJa: '薩摩の港役人', bossEn: 'Satsuma Port Collector',
       bossQuote: '「進港要繳稅，打珠也一樣。」',
       bossQuoteJa: '「港に入れば税を払う。玉も同じだ。」',
-      bossQuoteEn: '"Ships pay to dock. So do marbles."'
+      bossQuoteEn: '"Ships pay to dock. So do marbles."',
+      bossDefeat: '「……這趟的稅，就免了。」',
+      bossDefeatJa: '「……今回の税は、見逃してやる。」',
+      bossDefeatEn: '"...Fine. This one\'s tax-free."'
     },
     {
       speaker: '道後湯屋女將', speakerJa: '道後湯屋の女将', speakerEn: 'Dogo Onsen Okami',
@@ -501,7 +504,10 @@
       boss: '鳴門渦潮船頭', bossJa: '鳴門の船頭', bossEn: 'Naruto Boatman',
       bossQuote: '「海上的風，不會等你瞄準。」',
       bossQuoteJa: '「海の風は、狙いが定まるのを待ってくれない。」',
-      bossQuoteEn: '"The sea wind won\'t wait for you to aim."'
+      bossQuoteEn: '"The sea wind won\'t wait for you to aim."',
+      bossDefeat: '「風向變了。是你帶來的吧。」',
+      bossDefeatJa: '「風向きが変わった。お前が連れてきたのか。」',
+      bossDefeatEn: '"The wind changed. You brought it, didn\'t you?"'
     },
     {
       speaker: '瀨戶造船老釘師', speakerJa: '瀬戸の船大工釘師', speakerEn: 'Seto Boatwright',
@@ -511,7 +517,10 @@
       boss: '水軍頭目', bossJa: '水軍の頭領', bossEn: 'Pirate Captain',
       bossQuote: '「邊路我封了，看你走哪。」',
       bossQuoteJa: '「端は塞いだ。さて、どこを通る。」',
-      bossQuoteEn: '"I\'ve sealed the edges. Let\'s see which way you go."'
+      bossQuoteEn: '"I\'ve sealed the edges. Let\'s see which way you go."',
+      bossDefeat: '「邊路封了也沒用。走吧，海路讓你。」',
+      bossDefeatJa: '「端を塞いでも無駄だったか。行け、海路は譲る。」',
+      bossDefeatEn: '"Sealing the edges didn\'t help. Go on, the sea route is yours."'
     },
     {
       speaker: '祇園茶屋老闆娘', speakerJa: '祇園茶屋の女将', speakerEn: 'Gion Teahouse Mistress',
@@ -521,7 +530,10 @@
       boss: '花街大老闆', bossJa: '花街の大旦那', bossEn: 'Gion Patron',
       bossQuote: '「簾子後面的大當，不是誰都看得見。」',
       bossQuoteJa: '「御簾の奥の大当りは、誰にでも見えるものじゃない。」',
-      bossQuoteEn: '"Not everyone can see the jackpot behind the curtain."'
+      bossQuoteEn: '"Not everyone can see the jackpot behind the curtain."',
+      bossDefeat: '「簾子後面的東西，讓你看見了。」',
+      bossDefeatJa: '「御簾の奥を、見られてしまったな。」',
+      bossDefeatEn: '"So you saw what\'s behind the curtain."'
     },
     {
       speaker: '箱根湯本老掌櫃', speakerJa: '箱根湯本の番頭', speakerEn: 'Hakone Innkeeper',
@@ -531,7 +543,10 @@
       boss: '關所番頭', bossJa: '関所の番頭', bossEn: 'Checkpoint Warden',
       bossQuote: '「過關要查帳。連擊不夠，就留下一成。」',
       bossQuoteJa: '「関を越えるなら帳改めだ。連鎖が足りねば一割置いていけ。」',
-      bossQuoteEn: '"Passing means an audit. Short on combos? Leave a tenth behind."'
+      bossQuoteEn: '"Passing means an audit. Short on combos? Leave a tenth behind."',
+      bossDefeat: '「帳對得上。過去吧。」',
+      bossDefeatJa: '「帳尻は合っている。通れ。」',
+      bossDefeatEn: '"The books balance. You may pass."'
     },
     {
       speaker: '小樽木匠頭領', speakerJa: '小樽の木工棟梁', speakerEn: 'Otaru Master Carpenter',
@@ -541,7 +556,10 @@
       boss: '大雪山山守', bossJa: '大雪山の山守', bossEn: 'Daisetsu Ranger',
       bossQuote: '「雪一大，珠子也會迷路。」',
       bossQuoteJa: '「雪が深いと、玉も道に迷う。」',
-      bossQuoteEn: '"In deep snow, even a marble loses its way."'
+      bossQuoteEn: '"In deep snow, even a marble loses its way."',
+      bossDefeat: '「雪這麼大，你還是找到路了。」',
+      bossDefeatJa: '「この雪で、よく道を見つけたな。」',
+      bossDefeatEn: '"In this snow, you still found the way."'
     },
     {
       speaker: '下町修錶匠', speakerJa: '下町の時計師', speakerEn: 'Shitamachi Watchmaker',
@@ -551,7 +569,10 @@
       boss: '帝都沙漏吏', bossJa: '帝都の砂時計役人', bossEn: 'Hourglass Auditor',
       bossQuote: '「沙漏翻過來，利息就開始算。」',
       bossQuoteJa: '「砂時計を返せば、利息が回り始める。」',
-      bossQuoteEn: '"Turn the hourglass and the interest starts running."'
+      bossQuoteEn: '"Turn the hourglass and the interest starts running."',
+      bossDefeat: '「沙漏還沒漏完……帳就清了？」',
+      bossDefeatJa: '「砂が落ちきる前に……完済だと？」',
+      bossDefeatEn: '"Paid off before the sand ran out...?"'
     },
     {
       speaker: '淺草町內會長', speakerJa: '浅草の町会長', speakerEn: 'Asakusa Elder',
@@ -561,7 +582,10 @@
       boss: '土藏番', bossJa: '土蔵番', bossEn: 'Storehouse Keeper',
       bossQuote: '「老店的地契在這座土藏裡。進得來，再說。」',
       bossQuoteJa: '「店の権利書はこの土蔵の中だ。入れたら話を聞こう。」',
-      bossQuoteEn: '"The parlor\'s deed is in this storehouse. Get inside first."'
+      bossQuoteEn: '"The parlor\'s deed is in this storehouse. Get inside first."',
+      bossDefeat: '「地契在這。拿回去吧。」',
+      bossDefeatJa: '「権利書はここだ。持って帰れ。」',
+      bossDefeatEn: '"Here\'s the deed. Take it home."'
     },
     {
       speaker: '銀座俱樂部媽媽桑', speakerJa: '銀座クラブのママ', speakerEn: 'Ginza Club Mama',
@@ -571,7 +595,10 @@
       boss: '黑市掮客', bossJa: '闇市の仲買人', bossEn: 'Black-Market Broker',
       bossQuote: '「銀座的風向，只有我說了算。」',
       bossQuoteJa: '「銀座の風向きは、わたしが決める。」',
-      bossQuoteEn: '"In Ginza, I decide which way the wind blows."'
+      bossQuoteEn: '"In Ginza, I decide which way the wind blows."',
+      bossDefeat: '「風向變了，我也該換邊站了。」',
+      bossDefeatJa: '「風向きが変わった。わたしも鞍替えするか。」',
+      bossDefeatEn: '"The wind\'s shifted. Maybe I\'ll switch sides too."'
     },
     {
       speaker: '帝都造幣總裁', speakerJa: '帝都造幣総裁', speakerEn: 'Mint President',
@@ -581,7 +608,10 @@
       boss: '帝都造幣總裁', bossJa: '帝都造幣総裁', bossEn: 'Mint President',
       bossQuote: '「手打的木框，早該進博物館了。」',
       bossQuoteJa: '「手打ちの木枠など、博物館に入るべきものだ。」',
-      bossQuoteEn: '"Hand-set wooden boards belong in a museum."'
+      bossQuoteEn: '"Hand-set wooden boards belong in a museum."',
+      bossDefeat: '「手打的木框……原來還轉得動。」',
+      bossDefeatJa: '「手打ちの木枠が……まだ回るとはな。」',
+      bossDefeatEn: '"Hand-set boards... still turning after all."'
     }
   ];
 
@@ -5798,6 +5828,7 @@
     updatePlayHUD();
     updateCoachUI();
     cgGameplayStart();
+    closeBossIntro(false);
     if (stage.id === 0 && (forceCoach || !save.tutorialDone)) {
       hideBoardRuleBanner();
     } else if (!run.coachStep && !(stage.id === 0 && (save.clearedStages || []).length === 0)) {
@@ -5809,6 +5840,20 @@
     }
   }
 
+  // 首領開場：蓋住盤面，點一下（或空白鍵）才開打，期間不能蓄力
+  let bossIntroOpen = false;
+  const bossIntroVeil = document.getElementById('bossIntroVeil');
+  const arrivalTapHint = document.getElementById('arrivalTapHint');
+  function closeBossIntro(showRule = true) {
+    if (!bossIntroOpen) return;
+    bossIntroOpen = false;
+    if (bossIntroVeil) bossIntroVeil.classList.add('hidden');
+    if (regionArrivalStamp) regionArrivalStamp.classList.add('hidden');
+    if (showRule && run) showBoardRuleBanner(4500);
+  }
+  if (bossIntroVeil) bossIntroVeil.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); closeBossIntro(); });
+  if (regionArrivalStamp) regionArrivalStamp.addEventListener('pointerdown', e => { if (!bossIntroOpen) return; e.preventDefault(); e.stopPropagation(); closeBossIntro(); });
+
   let arrivalStampTimer = null;
   function showRegionArrivalStamp(ch, stage) {
     if (!regionArrivalStamp) return;
@@ -5818,6 +5863,9 @@
     const story = CHAPTER_STORY[ch] || CHAPTER_STORY[0];
     const isBossStage = !!stage;
     regionArrivalStamp.classList.toggle('boss-quote', isBossStage);
+    bossIntroOpen = isBossStage && !!story;
+    if (bossIntroVeil) bossIntroVeil.classList.toggle('hidden', !bossIntroOpen);
+    if (arrivalTapHint) arrivalTapHint.textContent = bossIntroOpen ? L('點一下開打', 'タップで開始', 'Tap to begin') : '';
     if (isBossStage && story) {
       if (arrivalRegionBadge) arrivalRegionBadge.textContent = L('首領關', '大将戦', 'BOSS');
       if (arrivalRegionTitle) arrivalRegionTitle.textContent = stageTitle(stage);
@@ -5832,9 +5880,10 @@
     regionArrivalStamp.style.animation = 'none';
     void regionArrivalStamp.offsetWidth;
     regionArrivalStamp.style.animation = '';
+    if (bossIntroOpen) return;
     arrivalStampTimer = setTimeout(() => {
       regionArrivalStamp.classList.add('hidden');
-    }, isBossStage ? 4200 : 1850);
+    }, 1850);
   }
 
   function assignLuckyPegs() {
@@ -6774,6 +6823,9 @@
 
     const pName = save.playerName || L('昭和打珠師', '昭和打ち師', 'Player');
     const isCampaignFinale = firstClear && run.mode === 'campaign' && run.stage.id === 29;
+    // 首領關過關：結算畫面顯示首領敗陣的一句話
+    const defeatStory = won && run.mode === 'campaign' && run.stage.id % 3 === 2 ? CHAPTER_STORY[run.stage.ch || 0] : null;
+    endBossLine.textContent = defeatStory ? `${T(defeatStory, 'boss')}：${T(defeatStory, 'bossDefeat')}` : '';
     endSeal.textContent = run.mode === 'endless'
       ? L(`第${run.wave}波`, `第${run.wave}波`, `Wave ${run.wave}`)
       : isCampaignFinale
@@ -6820,6 +6872,10 @@
     }
     endModal.classList.remove('hidden');
   }
+
+  const endBossLine = document.createElement('p');
+  endBossLine.className = 'end-boss-line';
+  endDesc.parentNode.insertBefore(endBossLine, endDesc);
 
   // ===================== 同機雙人對戰（VERSUS） =====================
   // 所有對戰操作都經過 vsAction(玩家, 動作, 資料)：日後做線上對戰時，
@@ -7640,7 +7696,7 @@
       const id = Math.random().toString(36).slice(2);
       bc.onmessage = e => { if (e.data && e.data.from !== id) onMsg(e.data.m); };
       setTimeout(() => onStatus('open'), 0);
-      return { send: m => bc.postMessage({ from: id, m }), close: () => bc.close() };
+      return { send: m => bc.postMessage({ from: id, m }), close: () => bc.close(), up: () => true };
     }
     // Supabase Realtime（Phoenix v1 JSON 協定）
     const wsUrl = `${NET_CFG.supabaseUrl.replace(/^http/, 'ws').replace(/\/$/, '')}/realtime/v1/websocket?apikey=${encodeURIComponent(NET_CFG.anonKey)}&vsn=1.0.0`;
@@ -7686,7 +7742,7 @@
     };
     ws.onerror = () => onStatus('error');
     ws.onclose = () => { clearInterval(hb); if (!closed) onStatus('closed'); };
-    return { send, close: () => { closed = true; clearInterval(hb); try { ws.close(); } catch (_) {} } };
+    return { send, close: () => { closed = true; clearInterval(hb); try { ws.close(); } catch (_) {} }, up: () => joined && !closed && ws.readyState === 1 };
   }
 
   function netSend(m) { if (net && net.tr) net.tr.send(m); }
@@ -7743,7 +7799,8 @@
       if (net.role === 'guest' && !net.peer) netSend({ t: 'hello', id: net.id, cos: netMyCos(), lid: net.lid || null });
       else if (net.role === 'host') netSend({ t: 'ping', id: net.id, ts: performance.now() });
       else netSend({ t: 'ping', id: net.id, lid: net.lid || null });
-      if (net.peer && performance.now() - net.lastRx > NET_TIMEOUT_MS) netPeerLost();
+      if (net.peer && performance.now() - net.lastRx > NET_TIMEOUT_MS) { netPeerLost(); return; }
+      ladderStartCheck();
     }, 1000);
   }
 
@@ -7765,9 +7822,23 @@
 
   function netPeerLost() {
     const wasGame = run && run.vs;
+    const claim = ladderForfeitInfo();
+    const selfUp = !!(net && net.tr && net.tr.up && net.tr.up()) && navigator.onLine !== false;
     netLeave(false);
     if (wasGame) backToHubBtn.click();
-    netShow('msg', { title: L('對手已離線', '相手が切断しました', 'Opponent left'), desc: L('連線中斷，對戰結束。', '接続が切れました。', 'The connection was lost.') });
+    let desc = L('連線中斷，對戰結束。', '接続が切れました。', 'The connection was lost.');
+    if (claim && selfUp) {
+      const base = desc;
+      ladderReportRetry(claim.matchId, claim.me, claim.opp, claim.me, 3).then(r => {
+        if (!r || r.status !== 'done' || netModal.classList.contains('hidden') || !netDesc.textContent.startsWith(base)) return;
+        const d = r.delta >= 0 ? `+${r.delta}` : `${r.delta}`;
+        netDesc.textContent = base + ' ' + L(`排位：不戰勝，積分 ${r.before} → ${r.rating}（${d}）・${ladderTierName(r.rating)}`, `ランク：不戦勝 ${r.before} → ${r.rating}（${d}）`, `Ranked: win by forfeit, ${r.before} → ${r.rating} (${d})`);
+      });
+      desc += ' ' + L('排位：若對方 3 分鐘內沒有回報，本場以你不戰勝計分。', 'ランク戦：相手が3分以内に報告しなければ不戦勝として記録されます。', 'Ranked: if they don\'t report within 3 minutes, this counts as your win.');
+    } else if (claim) {
+      desc = L('你的網路中斷，對戰結束。排位賽中途斷線會以落敗計算。', 'あなたの接続が切れました。ランク戦の途中切断は敗北扱いです。', 'Your connection dropped. Leaving a ranked match counts as a loss.');
+    }
+    netShow('msg', { title: selfUp || !claim ? L('對手已離線', '相手が切断しました', 'Opponent left') : L('連線中斷', '接続切れ', 'Disconnected'), desc });
   }
 
   function netSendWelcome() {
@@ -7990,6 +8061,52 @@
     const res = await fetch(`${NET_CFG.supabaseUrl.replace(/\/$/, '')}/rest/v1/rpc/${fn}`, { method: 'POST', headers: h, body: JSON.stringify(body || {}) });
     if (!res.ok) throw new Error(`${fn} ${res.status}`);
     return res.json();
+  }
+
+  // 雙方排位 ID：房主自己知道兩邊，加入者從快照取得
+  function ladderLids() {
+    if (!net || !run || !run.vs) return null;
+    const vs = run.vs;
+    const lids = net.role === 'host' ? [net.lid || null, net.peerLid || null] : (vs.lids || []);
+    return ladderValidId(lids[0]) && ladderValidId(lids[1]) && lids[0] !== lids[1] ? lids : null;
+  }
+  // 開打（第一回合進入發射階段）後向伺服器登記；之後斷線才會被判負
+  function ladderStartCheck() {
+    if (!net || !run || !run.vs || !save.ladder || !save.ladder.secret) return;
+    const vs = run.vs;
+    if (!vs.matchId || vs.ladderStarted === vs.matchId || vs.phase === 'over') return;
+    if (!(vs.phase === 'play' || vs.round > 0)) return;
+    const lids = ladderLids();
+    if (!lids || lids[net.side] !== save.ladder.id) return;
+    vs.ladderStarted = vs.matchId;
+    const body = { p_match: vs.matchId, p_id: save.ladder.id, p_secret: save.ladder.secret, p_opp: lids[1 - net.side] };
+    (async () => {
+      for (let i = 0; i < 3; i++) {
+        try { await ladderRpc('vs_start', body); return; } catch (_) { await new Promise(r => setTimeout(r, 1500)); }
+      }
+    })();
+  }
+  // 已登記開打、還沒結束的排位賽 → 回傳回報需要的資料
+  function ladderForfeitInfo() {
+    if (!net || !run || !run.vs || !save.ladder || !save.ladder.secret) return null;
+    const vs = run.vs;
+    if (!vs.matchId || vs.ladderStarted !== vs.matchId || vs.phase === 'over' || vs.ladderDone === vs.matchId) return null;
+    const lids = ladderLids();
+    if (!lids || lids[net.side] !== save.ladder.id) return null;
+    return { matchId: vs.matchId, me: lids[net.side], opp: lids[1 - net.side] };
+  }
+  function ladderReportRetry(matchId, me, opp, winner, tries) {
+    const lad = save.ladder;
+    return (async () => {
+      for (let i = 0; i < tries; i++) {
+        try {
+          const r = await ladderRpc('vs_report', { p_match: matchId, p_id: me, p_secret: lad.secret, p_opp: opp, p_winner: winner });
+          if (r && r.status === 'done') { lad.rating = r.rating; lad.games = r.games; lad.wins = r.wins; persist(); }
+          return r;
+        } catch (_) { await new Promise(r => setTimeout(r, 1500)); }
+      }
+      return null;
+    })();
   }
 
   let ladderPending = null;
@@ -8460,6 +8577,7 @@
     if (!run || run.gameOver) return;
     if (net && net.role === 'guest' && run.vs) { netGuestStep(dt); return; }
 
+    if (bossIntroOpen) run.charging = false;
     if (run.charging) {
       if (run.plungerPull < 0.22) { run.plungerPull = 0.22; run.plungerDir = 1; }
       run.plungerPull += dt * 0.38 * (run.plungerDir || 1);
@@ -10194,6 +10312,7 @@
 
   plungerBtn.addEventListener('pointerdown', e => {
     e.preventDefault();
+    if (bossIntroOpen) { closeBossIntro(); return; }
     if (run && !run.gameOver && run.dropsLeft > 0) run.charging = true;
   });
 
@@ -10216,6 +10335,7 @@
     }
     if (e.code === 'Space' && run && !gameView.classList.contains('hidden') && draftModal.classList.contains('hidden')) {
       e.preventDefault();
+      if (bossIntroOpen) { if (!e.repeat) closeBossIntro(); return; }
       if (!run.charging && run.dropsLeft > 0) run.charging = true;
     }
   });
@@ -10664,9 +10784,21 @@
     if (save.settings.sfx) sfxBrassPin(2);
   });
 
+  // 排位賽進行中按返回：先確認；確定離開就直接回報自己落敗（對方即可馬上結算）
+  backToHubBtn.addEventListener('click', e => {
+    const claim = ladderForfeitInfo();
+    if (!claim) return;
+    if (!confirm(L('排位賽進行中，現在離開會判你落敗。確定要離開嗎？', 'ランク戦の途中です。今退出すると敗北になります。退出しますか？', 'A ranked match is in progress. Leaving now counts as a loss. Leave anyway?'))) {
+      e.stopImmediatePropagation();
+      return;
+    }
+    run.vs.ladderDone = claim.matchId;
+    ladderReportRetry(claim.matchId, claim.me, claim.opp, claim.opp, 3);
+  }, true);
   backToHubBtn.addEventListener('click', () => {
     cgGameplayStop();
     hubStageView = (run && run.mode !== 'campaign') ? 'challenge' : 'region';
+    closeBossIntro(false);
     run = null;
     gameView.classList.remove('vs-mode');
     setCabinetLayout(false);

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700&family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+SC:wght@700;900&family=Noto+Serif+TC:wght@700;900&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=9" />
+  <link rel="stylesheet" href="./style.css?v=10" />
   <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 </head>
 <body>
@@ -140,10 +140,12 @@
 
         <div class="playfield-bezel" id="playfieldBezel">
           <canvas id="mintCanvas" width="600" height="760"></canvas>
+          <div id="bossIntroVeil" class="boss-intro-veil hidden"></div>
           <div id="regionArrivalStamp" class="region-arrival-stamp hidden">
             <span id="arrivalRegionBadge" class="arrival-badge"></span>
             <strong id="arrivalRegionTitle"></strong>
             <small id="arrivalRegionSub"></small>
+            <em id="arrivalTapHint" class="arrival-tap-hint"></em>
           </div>
           <div id="boardRuleBanner" class="board-rule-banner hidden">
             <div class="board-rule-top">
@@ -413,6 +415,6 @@
   </div>
 
   <script src="./net-config.js?v=3"></script>
-  <script src="./game.js?v=20"></script>
+  <script src="./game.js?v=21"></script>
 </body>
 </html>

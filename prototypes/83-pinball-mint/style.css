@@ -2509,7 +2509,20 @@ html[data-lang="ja"] .hud-badge-bar {
   font-size: 12px;
   line-height: 1.5;
 }
-.region-arrival-stamp.boss-quote { animation-duration: 4.2s; }
+.region-arrival-stamp.boss-quote { animation: bossQuoteIn 0.35s ease forwards; pointer-events: auto; cursor: pointer; padding: 12px 18px; }
+@keyframes bossQuoteIn {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(1.18); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+.boss-intro-veil { position: absolute; inset: 0; z-index: 31; background: rgba(20, 10, 6, 0.5); cursor: pointer; }
+.arrival-tap-hint { display: none; }
+.region-arrival-stamp.boss-quote .arrival-tap-hint {
+  display: block; margin-top: 8px; font-style: normal; font-size: 11px; font-weight: 700; color: #f0d078;
+  animation: tapHintBlink 1.2s ease-in-out infinite;
+}
+@keyframes tapHintBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.end-boss-line { font-weight: 900; color: #7a2a1c; margin: 2px 0 6px; line-height: 1.5; }
+.end-boss-line:empty { display: none; }
 .region-arrival-stamp.boss-quote small { font-size: 12px; line-height: 1.5; }
 .artifact-piece-item {
   flex-direction: column;
