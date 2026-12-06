@@ -24,6 +24,7 @@ const FxLayer = preload("res://scripts/ui/fx_layer.gd")
 const CabinItems = preload("res://scripts/core/cabin_items.gd")
 const AdRules = preload("res://scripts/core/ad_rules.gd")
 const PixelUi = preload("res://scripts/ui/pixel_ui.gd")
+const PixelBoard = preload("res://scripts/ui/pixel_board.gd")
 const ChapterBoss = preload("res://scripts/core/chapter_boss.gd")
 const CabinPerks = preload("res://scripts/core/cabin_perks.gd")
 const Goals = preload("res://scripts/core/goals.gd")
@@ -527,20 +528,20 @@ func _slot_rect(k: int) -> Rect2:
 
 ## 新元素第一次出現：開局顯示一張教學卡（每種只顯示一次）
 const INTROS := {
-	"side": ["新規則：從哪邊滑出就從哪邊進", "往左滑出的方塊會排到暫存區最左邊，其他方向排到最右邊。\n只有剛放進去那一端連續 3 個同色才會消除。"],
+	"side": ["新規則：從哪邊滑出就從哪邊進", "往左滑出的方塊會排到托盤最左邊，其他方向排到最右邊。\n只有剛放進去那一端連續 3 個同色才會消除。"],
 	"lock": ["新方塊：鎖與鑰匙", "帶鎖的方塊點了不會動。\n先讓有鑰匙圖示的同組方塊滑出，鎖就會打開。"],
 	"question": ["新方塊：問號", "四周都被擋住的問號方塊看不到顏色和方向。\n旁邊空出來就會翻開，也可以冒險先點！"],
 	"rotator": ["新方塊：轉向箭頭", "每有一個方塊滑出，帶旋轉標記的方塊就會順時針轉 90°。\n抓準時機再點它！"],
-	"rainbow": ["新方塊：彩虹", "彩虹方塊滑出後直接消失，不佔暫存區。\n是解開僵局的好幫手！"],
+	"rainbow": ["新方塊：彩虹", "彩虹方塊滑出後直接消失，不佔托盤。\n是解開僵局的好幫手！"],
 	"goal_lantern": ["營火之夜：點亮燈籠", "盤面上有幾盞燈籠方塊，在黑暗裡也會發光。\n把燈籠方塊全部滑出去就過關，不用清空盤面！"],
 	"goal_path": ["森林探險：開出山路", "盤面上標記的那一行是山路。\n把那一行的方塊都清掉就過關，不用清空盤面！"],
-	"goal_collect": ["季節祭典：收集顏色", "右上角是這一關要收集的顏色。\n在暫存區消除夠多組這個顏色就過關，不用清空盤面！"],
-	"tie": ["新方塊：綁定", "用繩子綁在一起的兩塊會一起滑出。\n兩塊的路都要通才走得了，點的那塊先進暫存區。"],
+	"goal_collect": ["季節祭典：收集顏色", "右上角是這一關要收集的顏色。\n在托盤消除夠多組這個顏色就過關，不用清空盤面！"],
+	"tie": ["新方塊：綁定", "用繩子綁在一起的兩塊會一起滑出。\n兩塊的路都要通才走得了，點的那塊先進托盤。"],
 	"bomb": ["新方塊：炸彈", "炸彈上的數字是還剩幾步。\n數字歸零時它還在盤面上，就會爆炸失敗！"],
 	"chameleon": ["新方塊：變色龍", "每有一個方塊滑出，變色龍就換成下一個顏色。\n右上角的小水滴是它下一個顏色。"],
 	"boss": ["頭目戰", "點第一塊方塊後，頭目開始「攻擊倒數」。\n倒數歸零前沒有點下一塊方塊，頭目就會攻擊、扣 1 顆愛心。\n每動一塊方塊倒數就重來，越後面的頭目越急！"],
 	"gravity": ["新規則：重力", "方塊滑出後，同一列上面的方塊會往下掉。\n往下的箭頭只有在最底下才走得了。"],
-	"endless": ["無限模式", "方塊會一直從上面掉下來，盤面上方會預告下一排。\n看到用得上的顏色，可以按「提早掉落」叫它馬上下來（加分）。\n暫存區爆滿會丟掉一塊、扣一顆愛心；某一列堆滿或愛心用完就結束。"],
+	"endless": ["無限模式", "方塊會一直從上面掉下來，盤面上方會預告下一排。\n看到用得上的顏色，可以按「提早掉落」叫它馬上下來（加分）。\n托盤爆滿會丟掉一塊、扣一顆愛心；某一列堆滿或愛心用完就結束。"],
 }
 
 
@@ -727,7 +728,7 @@ func _info_text() -> String:
 		if eboard.fever > 0:
 			return tr("分數 %d　·　狂熱中！再 %d 步・分數 ×2　·　最高 %d / %d") % [eboard.score, eboard.fever, eboard.tallest(), EndlessBoard.H]
 		return tr("分數 %d　·　第 %d 波　·　連擊 %d　·　再 %d 步掉下一排　·　最高 %d / %d") % [eboard.score, eboard.wave(), eboard.combo, maxi(0, eboard.interval() - eboard.since), eboard.tallest(), EndlessBoard.H]
-	var txt := tr("剩餘方塊 %d　·　暫存區 %d / %d　·　用時 %s") % [board.remaining(), _shown_buffer.size(), board.capacity, _fmt_ms(_elapsed())]
+	var txt := tr("剩餘方塊 %d　·　托盤 %d / %d　·　用時 %s") % [board.remaining(), _shown_buffer.size(), board.capacity, _fmt_ms(_elapsed())]
 	if Release.ATTEMPT_LIMIT and not is_daily and not is_custom and not is_night and not is_tower and not is_fest:
 		txt += tr("　·　今日剩 %d 次") % maxi(0, SaveData.attempts_left(proto, level_no))
 	return txt
@@ -989,7 +990,7 @@ func _on_tap(i: int) -> void:
 				if res.has("overflow"):  # 2026-11-25 第二版：暫存區爆滿扣愛心，不直接結束
 					_shown_buffer = board.buffer.duplicate()  # 丟掉的那塊不要留在畫面上
 					_buffer_ctrl.queue_redraw()
-					_pop(tr("暫存區爆滿！丟掉一塊、愛心 -1"), Color("#ff7a59"))
+					_pop(tr("托盤爆滿！丟掉一塊、愛心 -1"), Color("#ff7a59"))
 					Sfx.play("bump")
 					Ui.vibrate(120)
 				if bool(res.get("board_clear", false)):
@@ -1103,8 +1104,11 @@ func _do_undo() -> void:
 	if not board.can_undo() or not _spend("undo"):
 		_refresh()
 		return
+	var refunded_before := board.refunded
 	board.undo()
 	_items_used += 1
+	if board.refunded > refunded_before:
+		Ui.toast(self, tr("愛心回來了，不過星星不會跟著回來喔。"), 1.6)
 	_close_overlay()
 	view.hint_block = -1
 	_shown_buffer = board.buffer.duplicate()
@@ -1154,7 +1158,7 @@ func _do_slot() -> void:
 	_update_slot_size()
 	_close_overlay()
 	_shown_buffer = board.buffer.duplicate()
-	Ui.toast(self, tr("這次挑戰暫存區變成 %d 格") % board.capacity)
+	Ui.toast(self, tr("這次挑戰托盤變成 %d 格") % board.capacity)
 	_refresh()
 
 
@@ -1377,8 +1381,12 @@ func _draw_buffer() -> void:
 	var ci := _buffer_ctrl
 	var cap := board.capacity
 	var danger := board.state == ABoard.State.PLAYING and _shown_buffer.size() >= cap - 1
-	var hint := tr("注意！暫存區只剩最後 1 格") if danger else (tr("暫存區　·　由左往右排，連續 3 個同色才消") if board.buffer_rule == "line" else (tr("暫存區　·　同色會自動排在一起，湊 3 個就消") if board.buffer_rule == "group" else tr("暫存區")))
-	ci.draw_string(Ui.font_at(ci, 22), Vector2(0, 22), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, Ui.body_fs(22), Ui.DANGER if danger else Ui.DIM)  # 像素模式小字用內文字型
+	var hint := tr("注意！托盤只剩最後 1 格") if danger else (tr("托盤　·　由左往右排，連續 3 個同色才消") if board.buffer_rule == "line" else (tr("托盤　·　同色會自動排在一起，湊 3 個就消") if board.buffer_rule == "group" else tr("托盤")))
+	var hfont := Ui.font_at(ci, 22)
+	var hfs := Ui.body_fs(22)
+	while hfs > 12 and hfont.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, hfs).x > ci.size.x:  # 長語言（德文等）縮字，不超出畫面（2026-12-06）
+		hfs -= 1
+	ci.draw_string(hfont, Vector2(0, 22), hint, HORIZONTAL_ALIGNMENT_LEFT, ci.size.x, hfs, Ui.DANGER if danger else Ui.DIM)  # 像素模式小字用內文字型
 	for k in cap:
 		var r := _slot_rect(k)
 		ABoardView.draw_slot(ci, r, Ui.DANGER if (_shown_buffer.size() >= cap - 1 and k == cap - 1) else (Ui.ACCENT if k >= ABoard.BUFFER_SIZE else Ui.PANEL))
@@ -1389,7 +1397,11 @@ func _draw_buffer() -> void:
 			var pr := r.grow(-8)
 			if k in _flash_slots:
 				pr = r.grow(2)
-			ABoardView.draw_block(ci, pr, Color("#fffbe8") if k in _flash_slots else _col(int(_shown_buffer[k])), -1)
+			if k in _flash_slots:  # 湊滿 3 個同色：變成帳篷，一起去露營（2026-12-06）
+				ABoardView.draw_block(ci, pr, Color("#fffbe8"), -1)
+				PixelBoard.draw_tent(ci, pr, Color("#e8735a"), Color("#5a3a26"))
+			else:
+				ABoardView.draw_block(ci, pr, _col(int(_shown_buffer[k])), -1)
 			if not k in _flash_slots:
 				ABoardView.draw_cb_mark(ci, pr, _col(int(_shown_buffer[k])), int(_shown_buffer[k]))
 
@@ -1420,11 +1432,11 @@ func _advance_ftue(cleared: bool) -> void:
 			break
 	var same := view.hint_block >= 0 and not board.buffer.is_empty() and board.current_color(view.hint_block) == board.buffer[board.buffer.size() - 1]
 	if not same:
-		_ftue_say(tr("同色的方塊被擋住了，先點發光的方塊讓路！"))
+		_ftue_say(tr("同色的夥伴卡在後面，先請發光的那塊讓個路。"))
 	elif board.buffer.size() >= 2:
 		_ftue_say(tr("湊滿連續 3 個同色就會自動消除！"))
 	else:
-		_ftue_say(tr("再點一塊同色方塊，排進暫存區"))
+		_ftue_say(tr("再點一塊同色方塊，排進托盤"))
 
 
 ## 新手引導的提示字：一直留在盤面正上方（蓋住愛心與資訊列），做完這一步才換下一句
@@ -1747,41 +1759,49 @@ func _check_end() -> void:
 			pl.scale = Vector2(0.6, 0.6)
 			pt.tween_property(pl, "scale", Vector2.ONE, 0.35).set_delay(1.0).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		elif not is_custom:
-			var hl := Ui.label(tr("暫存區還剩 %d 塊・全部消光就是完美過關（+100 分）！") % board.buffer.size(), 18, Ui.DIM)
+			var hl := Ui.label(tr("托盤還剩 %d 塊・全部消光就是完美過關（+100 分）！") % board.buffer.size(), 18, Ui.DIM)
 			hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			hl.custom_minimum_size.x = 480
 			extra.add_child(hl)
+		# 2026-12-06 檢查：過關面板原本 6～8 行字堆在一起 → 營地的新東西（最有感的獎勵）放大放在星星下面，
+		# 分數、撞牆、用時、金幣收成兩行小字
+		var news: Array[String] = []
+		if grown != "":
+			news.append(tr("營地長出了「%s」！") % tr(grown))
+		if landmark >= 0:
+			news.append(tr("一整區都過了！營地蓋好了「%s」") % tr(String(CampGrowth.LANDMARKS[landmark]["name"])))
+		if not newly.is_empty():
+			var unames: Array[String] = []
+			for uk in newly:
+				unames.append(tr(String(Unlocks.NAMES.get(uk, uk))))
+			news.append(tr("解鎖新功能：%s！") % "、".join(unames))
+		if not news.is_empty():
+			var nl := Ui.label("\n".join(news), 26, Ui.GOOD)
+			nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			nl.custom_minimum_size.x = 480
+			extra.add_child(nl)
 		var body := tr("%s 分") % Scoring.comma(score)
 		if perfect:
 			body += tr("（完美 +%d）") % Scoring.PERFECT_BONUS
 		if not is_custom:
 			body += tr("　") + (tr("新紀錄！") if new_best else tr("最佳 %s") % Scoring.comma(SaveData.store.best_score(proto, level_no)))
+		var line2: Array[String] = []
 		if is_push:
-			body += "\n" + tr("%d 步（標準 %d 步）・用時 %s") % [pboard.taps, int(level.get("par", 0)), _fmt_ms(_elapsed())]
+			line2.append(tr("%d 步（標準 %d 步）・用時 %s") % [pboard.taps, int(level.get("par", 0)), _fmt_ms(_elapsed())])
 		else:
-			body += "\n" + tr("撞牆 %d 次・用時 %s") % [board.bumps, _fmt_ms(_elapsed())]
-		if not is_custom and not is_push:
-			body += tr("・收進圖鑑")
+			line2.append(tr("撞牆 %d 次・用時 %s") % [board.bumps, _fmt_ms(_elapsed())])
 		if _coins > 0:
-			body += "\n" + tr("+%d 金幣") % _coins
-			if not Unlocks.is_open(SaveData.store, "store"):  # 早期金幣用途要講清楚（2026-11-27）
-				body += "\n" + tr("金幣可以在商店買提示、撤銷（過第 %d 關開放）") % Unlocks.need("store")
+			line2.append(tr("+%d 金幣") % _coins)
 		elif _repeat_clear:
-			body += "\n" + tr("這關的金幣已經領過了")
+			line2.append(tr("這關的金幣已經領過了"))
+		body += "\n" + "・".join(line2)
+		if _coins > 0 and not Unlocks.is_open(SaveData.store, "store"):  # 早期金幣用途要講清楚（2026-11-27）
+			body += "\n" + tr("金幣可以在商店買提示、撤銷（過第 %d 關開放）") % Unlocks.need("store")
 		if boss_bonus > 0:
 			if bool(_boss.get("mini", false)):
 				body += "\n" + tr("打倒小頭目：+%d 金幣") % boss_bonus
 			else:
 				body += "\n" + tr("打倒第 %d 章頭目：+%d 金幣") % [int(_boss["chapter"]), boss_bonus]
-		if grown != "":
-			body += "\n" + tr("營地長出了「%s」！") % tr(grown)
-		if landmark >= 0:
-			body += "\n" + tr("一整區都過了！營地蓋好了「%s」") % tr(String(CampGrowth.LANDMARKS[landmark]["name"]))
-		if not newly.is_empty():
-			var unames: Array[String] = []
-			for uk in newly:
-				unames.append(tr(String(Unlocks.NAMES.get(uk, uk))))
-			body += "\n" + tr("解鎖新功能：%s！") % "、".join(unames)
 		body += _report_text()
 		_overlay = Ui.overlay(self, title, body, Ui.GOOD, btns, extra)
 		star_row.animate(0.7)
@@ -1795,16 +1815,16 @@ func _check_end() -> void:
 		if board.lose_reason == "boss":
 			why = tr("被%s打倒了！倒數結束前點下一塊方塊，頭目就打不到你") % tr(String(_boss.get("name", "")))
 		if board.lose_reason == "leftover":
-			why = tr("方塊都滑出去了，但暫存區還有方塊沒消掉")
+			why = tr("大家都出發了，托盤上還有幾塊等不到伴。")
 		if board.lose_reason == "buffer":
-			why = tr("暫存區滿了，湊不出連續 3 個同色") if board.buffer_rule == "line" else tr("暫存區滿了，湊不出 3 個同色")
+			why = tr("托盤排滿了，沒有連著三個合得來的。") if board.buffer_rule == "line" else tr("托盤排滿了，沒有三個合得來的。")
 		var btns := []
 		if board.lose_reason == "buffer" and board.capacity == ABoard.BUFFER_SIZE and not is_daily and ((_item_ad_ok() and AdRules.level_offer_ok(level_no, false)) or SaveData.item_count("slot") > 0):
 			var ns := SaveData.item_count("slot")
 			if ns > 0:
-				btns.append([tr("暫存區 +1 格（剩 %d）") % ns, _on_slot_pressed, Ui.ACCENT])
+				btns.append([tr("托盤 +1 格（剩 %d）") % ns, _on_slot_pressed, Ui.ACCENT])
 			else:
-				btns.append([AdRules.ad_label(tr("看廣告，暫存區 +1 格")), _on_slot_pressed, Ui.PANEL])  # 跟「重來」同樣式
+				btns.append([AdRules.ad_label(tr("看廣告，托盤 +1 格")), _on_slot_pressed, Ui.PANEL])  # 跟「重來」同樣式
 		if board.can_undo() and not is_daily and (Release.IN_LEVEL_ADS or SaveData.item_count("undo") > 0):
 			var n := SaveData.item_count("undo")
 			btns.append([(tr("⇦ 撤銷一步（剩 %d）") % n) if n > 0 else tr("⇦ 看廣告撤銷一步"), _on_undo_pressed, Ui.ACCENT if btns.is_empty() else Ui.PANEL])
@@ -1847,7 +1867,7 @@ func _daily_win() -> void:
 		SaveData.add_gold(dc)
 		lines.append(tr("+%d 金幣") % dc)
 		if rec["reward"]:
-			lines.append(tr("連續 %d 天獎勵：撤銷、提示、暫存 +1 各 1 個！") % rec["streak"])
+			lines.append(tr("連續 %d 天獎勵：撤銷、提示、托盤 +1 各 1 個！") % rec["streak"])
 		# 2026-11-25：今日好運＋月曆集章（讓每日挑戰有非玩不可的理由）
 		var got_stamps: Array = DailyBonus.on_complete(SaveData.store, date, SaveData.today())
 		SaveData.save_data()
@@ -2080,7 +2100,7 @@ func _endless_over() -> void:
 		SaveData.add_gold(gold)
 	SaveData.save_data()
 	Leaderboard.submit(LB.ENDLESS, eboard.score, week)
-	var why: String = {"full": tr("有一列堆滿了"), "buffer": tr("暫存區滿了"), "hearts": tr("愛心用完了"), "bomb": tr("炸彈爆炸了"), "leftover": tr("暫存區還有方塊沒消掉")}.get(board.lose_reason, "")
+	var why: String = {"full": tr("有一列堆滿了"), "buffer": tr("托盤滿了"), "hearts": tr("愛心用完了"), "bomb": tr("炸彈爆炸了"), "leftover": tr("托盤還有方塊沒消掉")}.get(board.lose_reason, "")
 	var body := tr("%s 分（消了 %d 組、撐過 %d 排）") % [Scoring.comma(eboard.score), eboard.triples, eboard.rows]
 	body += "\n" + tr("到第 %d 波・最高連擊 %d") % [eboard.wave(), eboard.best_combo]
 	body += "\n" + (tr("本週新紀錄！") if new_best else tr("本週最佳 %s 分") % Scoring.comma(int(e["week_best"])))

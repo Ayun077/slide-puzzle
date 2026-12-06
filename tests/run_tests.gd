@@ -28,9 +28,9 @@ func _init() -> void:
 	_run("A 規則：多方塊互相阻擋", _test_a_buffer_clear)
 	_run("A 規則：勝敗判定", _test_a_win_lose)
 	_run("A 規則：撤銷（含退回愛心）", _test_a_undo)
-	_run("A 規則：一排式暫存區（連續 3 個同色才消）", _test_a_line_rule)
-	_run("A 道具：暫存區 +1 格、星數", _test_a_slot_stars)
-	_run("A 新元素：鎖與鑰匙、問號、轉向箭頭、彩虹、從哪邊進暫存區", _test_a_special)
+	_run("A 規則：一排式托盤（連續 3 個同色才消）", _test_a_line_rule)
+	_run("A 道具：托盤 +1 格、星數", _test_a_slot_stars)
+	_run("A 新元素：鎖與鑰匙、問號、轉向箭頭、彩虹、從哪邊進托盤", _test_a_special)
 	_run("A 解題器：有解/無解判定", _test_a_solver_small)
 	_run("A 提示：從遊戲中途找下一步（主線 20 關）", _test_a_hint)
 	_run("A 生成器：可重現且必定有解", _test_a_generator)
@@ -67,7 +67,7 @@ func _init() -> void:
 	_run("小盤面生成：可重現、加裝新方塊後仍有解（含重力）", _test_quick_gen)
 	_run("森林探險改版：岔路、頭目規則、生成關卡、事件取捨、小遊戲", _test_expedition_v2)
 	_run("無限模式：同一週方塊相同、掉落、堆滿結束", _test_endless)
-	_run("過關要清空暫存區、每日今日規則、家具套組花色、關卡快取", _test_rules_1125)
+	_run("過關要清空托盤、每日今日規則、家具套組花色、關卡快取", _test_rules_1125)
 	_run("雲端存檔與 Google 帳號（模擬）", _test_cloud_1125)
 	_run("每日挑戰的今日好運與月曆集章、無限模式的連擊狂熱波次", _test_daily_endless_1125)
 	_run("玩法調整：完美過關、章末頭目、家具加成、詛咒遺物", _test_play_1125)
@@ -132,7 +132,7 @@ func _test_a_slide_bump() -> void:
 	check(r["type"] == "bump" and int(r["blocker"]) == 1, "撞到 1 號")
 	check(b.hearts == ABoard.MAX_HEARTS - 1 and b.is_alive(0), "撞牆扣 1 顆愛心、方塊彈回原位")
 	r = b.tap(1)
-	check(r["type"] == "exit" and b.buffer == [1], "滑出後進入暫存區")
+	check(r["type"] == "exit" and b.buffer == [1], "滑出後進入托盤")
 	check(b.can_exit(0), "擋路的方塊離開後就能滑出")
 	b.tap(0)
 	check(b.remaining() == 0, "盤面清空")
@@ -162,7 +162,7 @@ func _test_a_buffer_clear() -> void:
 	# 下排四個往上，但 (0,0)、(3,0) 有往下的方塊擋住 0 號和 3 號
 	check(b.tap(1)["type"] == "exit", "1 號滑出")
 	b.tap(2)
-	check(b.buffer.size() == 2, "暫存區 2 格")
+	check(b.buffer.size() == 2, "托盤 2 格")
 	var r := b.tap(4)  # (0,0) 往下會被 0 號擋 → 撞牆
 	check(r["type"] == "bump", "往下的方塊被下面擋住")
 	check(not b.can_exit(0), "0 號被 (0,0) 擋住")
@@ -182,7 +182,7 @@ func _test_a_win_lose() -> void:
 	b = _a(6, 1, 6, [[0, 0, 0, 0], [1, 0, 1, 0], [2, 0, 2, 0], [3, 0, 3, 0], [4, 0, 4, 0], [5, 0, 5, 0]])
 	for i in 5:
 		b.tap(i)
-	check(b.state == ABoard.State.LOST and b.lose_reason == "buffer", "暫存區滿 5 格湊不出三消 → 失敗")
+	check(b.state == ABoard.State.LOST and b.lose_reason == "buffer", "托盤滿 5 格湊不出三消 → 失敗")
 	check(b.tap(5)["type"] == "none", "失敗後不能再操作")
 	# 撞 3 次 → 愛心用完
 	b = _a(2, 1, 2, [[0, 0, 0, 1], [1, 0, 1, 0]])
@@ -198,10 +198,17 @@ func _test_a_undo() -> void:
 	check(not b.can_undo(), "開局不能撤銷")
 	b.tap(0)  # 撞牆
 	check(b.hearts == ABoard.MAX_HEARTS - 1, "撞牆扣愛心")
-	check(b.undo() and b.hearts == ABoard.MAX_HEARTS and b.bumps == 0, "撤銷撞牆會退回愛心")
+	check(b.undo() and b.hearts == ABoard.MAX_HEARTS and b.bumps == 1 and b.refunded == 1, "撤銷撞牆會退回愛心，但記下退回數、撞牆次數不退")
 	b.tap(1)
-	check(b.undo() and b.is_alive(1) and b.buffer.is_empty() and b.moves == 0, "撤銷滑出：方塊回到盤面、暫存區還原")
+	check(b.undo() and b.is_alive(1) and b.buffer.is_empty() and b.moves == 0, "撤銷滑出：方塊回到盤面、托盤還原")
 	check(not b.can_undo(), "撤銷到開局後不能再撤銷")
+	# 撤銷退回的愛心不算星星（2026-12-06）
+	b = _a(3, 3, 2, [[0, 0, 0, 1], [2, 0, 1, 0]])
+	b.tap(0)
+	b.undo()
+	b.tap(1)
+	b.tap(0)
+	check(b.state == ABoard.State.WON and b.hearts == ABoard.MAX_HEARTS and b.stars() == ABoard.MAX_HEARTS - 1, "撞牆後撤銷再過關：愛心滿但少 1 星")
 	# 愛心用完失敗 → 撤銷可以回到遊戲中
 	b = _a(2, 1, 2, [[0, 0, 0, 1], [1, 0, 1, 0]])
 	for i in 3:
@@ -212,7 +219,7 @@ func _test_a_undo() -> void:
 	b = _a(6, 1, 6, [[0, 0, 0, 0], [1, 0, 1, 0], [2, 0, 2, 0], [3, 0, 3, 0], [4, 0, 4, 0], [5, 0, 5, 0]])
 	for i in 5:
 		b.tap(i)
-	check(b.undo() and b.state == ABoard.State.PLAYING and b.buffer.size() == 4, "暫存區滿失敗後撤銷，暫存區回到 4 格")
+	check(b.undo() and b.state == ABoard.State.PLAYING and b.buffer.size() == 4, "托盤滿失敗後撤銷，托盤回到 4 格")
 	b.reset()
 	check(not b.can_undo(), "重來會清空撤銷紀錄")
 
@@ -259,7 +266,7 @@ func _test_a_slot_stars() -> void:
 	for i in 5:
 		b.tap(i)
 	check(b.state == ABoard.State.LOST and b.lose_reason == "buffer", "5 格塞滿失敗")
-	check(b.expand_buffer() and b.capacity == 6 and b.state == ABoard.State.PLAYING, "暫存區 +1 格後回到遊戲中")
+	check(b.expand_buffer() and b.capacity == 6 and b.state == ABoard.State.PLAYING, "托盤 +1 格後回到遊戲中")
 	check(not b.expand_buffer(), "同一次挑戰只能 +1 一次")
 	b.reset()
 	check(b.capacity == ABoard.BUFFER_SIZE, "重來恢復 5 格")
@@ -275,7 +282,7 @@ func _test_a_slot_stars() -> void:
 	s.mark_cleared("a", 1, 1)
 	s.mark_cleared("a", 2, 2)
 	check(s.stars("a", 1) == 3 and s.total_stars("a") == 5 and s.stars("a", 3) == 0, "最佳星數與總星數")
-	check(s.item_count("hint") == 3 and s.item_count("slot") == 1, "新玩家送 3 個提示、1 個暫存 +1")
+	check(s.item_count("hint") == 3 and s.item_count("slot") == 1, "新玩家送 3 個提示、1 個托盤 +1")
 	var old := SaveStore.new()
 	old.from_json('{"version":1,"items":{"undo":2}}')
 	check(old.item_count("undo") == 2 and old.item_count("hint") == 3, "舊存檔保留原有道具，補上新道具")
@@ -335,7 +342,7 @@ func _test_a_special() -> void:
 	var rb := _a(2, 1, 2, [[0, 0, 0, 0], [1, 0, 1, 0, K.RAINBOW, 0]])
 	rb.tap(0)
 	var res := rb.tap(1)
-	check(res["rainbow"] and rb.buffer == [0], "彩虹方塊滑出後不進暫存區")
+	check(res["rainbow"] and rb.buffer == [0], "彩虹方塊滑出後不進托盤")
 	# 問號：四周都有方塊時看不到顏色，旁邊空出來就翻開
 	var q := _a(3, 3, 1, [[1, 0, 0, 0], [0, 1, 0, 3], [1, 1, 0, 0, K.QUESTION, 0], [2, 1, 0, 1], [1, 2, 0, 2]])
 	check(q.is_hidden(2), "問號四周都被擋住 → 看不到顏色")
@@ -468,7 +475,7 @@ func _test_a_custom() -> void:
 			var l2 := ACustom.make_level(rows, "測試", diff)
 			if l1.is_empty() or JSON.stringify(l1) != JSON.stringify(l2) or not _replay_a(l1, l1["solution"]) or l1.get("buffer_rule") != "line":
 				all_ok = false
-	check(all_ok, "同一張圖＋難度產生同一關、預定解可過關、使用一排式暫存區")
+	check(all_ok, "同一張圖＋難度產生同一關、預定解可過關、使用一排式托盤")
 	check(ACustom.make_level(APictures.PICTURES[19]["rows"], "太大", "easy").is_empty(), "超過 54 格的圖不能做成自製關卡")
 	var code := ACustom.encode(drawn, "小花🌸", "hard")
 	var d := ACustom.decode(code)
@@ -499,7 +506,7 @@ func _test_a_picture_gen() -> void:
 				if d.is_empty() or not _replay_a(d, d["construct_solution"]) or not _matches_picture(d):
 					all_ok = false
 					bad.append("%s/%d/%d" % [p["id"], k, mb])
-	check(all_ok, "每張圖 × 6 組參數（兩種暫存區規則）都能生成、預定解可過關、方塊與圖一致 %s" % str(bad))
+	check(all_ok, "每張圖 × 6 組參數（兩種托盤規則）都能生成、預定解可過關、方塊與圖一致 %s" % str(bad))
 
 
 ## 方塊的位置與顏色是否和關卡附的像素圖完全一致
@@ -593,7 +600,16 @@ func _test_a_levels() -> void:
 		check(_replay_a(lv, r["solution"]), "第 %d 關解題器的解重播過關" % i)
 		check(_replay_a(lv, lv.get("solution", [])), "第 %d 關檔案內附的解重播過關" % i)
 		check(_matches_picture(lv), "第 %d 關方塊與像素圖一致" % i)
-		check(String(lv.get("buffer_rule", "")) == ("line" if i < 25 else "side"), "第 %d 關的暫存區規則（1～24 一排、25 起從哪邊進）" % i)
+		if i >= 5:  # 2026-12-06 配色調整：第 5 關起至少 3 色、主色不超過六成（簡單、困難都查）
+			for lvx in [lv, LevelLib.load_level("h", i)]:
+				var cc := {}
+				for bl in lvx["blocks"]:
+					cc[int(bl[2])] = int(cc.get(int(bl[2]), 0)) + 1
+				var topc := 0
+				for c in cc:
+					topc = maxi(topc, int(cc[c]))
+				check(cc.size() >= 3 and float(topc) / lvx["blocks"].size() <= APictures.BALANCE_MAX + 0.001, "第 %d 關（%s）配色：%d 色、主色 %d/%d" % [i, lvx.get("difficulty", "a"), cc.size(), topc, lvx["blocks"].size()])
+		check(String(lv.get("buffer_rule", "")) == ("line" if i < 25 else "side"), "第 %d 關的托盤規則（1～24 一排、25 起從哪邊進）" % i)
 		for bl in lv["blocks"]:
 			if bl.size() > 4:
 				kinds_seen[int(bl[4])] = true
@@ -636,8 +652,8 @@ func _test_push_rules() -> void:
 	check(b.hearts == 3 and b.state == ABoard.State.PLAYING, "推動不扣愛心")
 	check(b.peek_exit(0) == 2, "預覽：這次會把最前面的 2 號推出去")
 	r = b.tap(0)
-	check(r["exit"] == 2 and not b.is_alive(2) and b.buffer == [2] and b.pos[1] == Vector2i(4, 0) and b.pos[0] == Vector2i(3, 0), "頂到邊緣：最前面那塊被推出進暫存區，其餘前進")
-	check(b.undo() and b.is_alive(2) and b.pos[2] == Vector2i(4, 0) and b.pos[0] == Vector2i(2, 0) and b.buffer.is_empty() and b.block_at(Vector2i(4, 0)) == 2, "撤銷：位置、暫存區都還原")
+	check(r["exit"] == 2 and not b.is_alive(2) and b.buffer == [2] and b.pos[1] == Vector2i(4, 0) and b.pos[0] == Vector2i(3, 0), "頂到邊緣：最前面那塊被推出進托盤，其餘前進")
+	check(b.undo() and b.is_alive(2) and b.pos[2] == Vector2i(4, 0) and b.pos[0] == Vector2i(2, 0) and b.buffer.is_empty() and b.block_at(Vector2i(4, 0)) == 2, "撤銷：位置、托盤都還原")
 	b.reset()
 	check(b.pos[0] == Vector2i(0, 0) and b.pos[1] == Vector2i(2, 0) and b.taps == 0, "重來回到初始位置")
 	# 前方淨空 → 自己滑出
@@ -667,7 +683,7 @@ func _test_push_levels() -> void:
 	check(n == 10, "推動模式有 10 關（實際 %d）" % n)
 	for i in range(1, n + 1):
 		var lv := LevelLib.load_level("p", i)
-		check(lv.get("mode") == "push" and lv.get("buffer_rule") == "line", "第 %d 關是推動模式＋一排式暫存區" % i)
+		check(lv.get("mode") == "push" and lv.get("buffer_rule") == "line", "第 %d 關是推動模式＋一排式托盤" % i)
 		var b := PushBoard.new()
 		b.load_level(lv)
 		for k in lv["solution"]:
@@ -689,7 +705,7 @@ func _test_daily_same() -> void:
 	var b := Daily.make("2026-11-22")
 	print("    產生一天的每日挑戰約 %d 毫秒" % ((Time.get_ticks_msec() - t0) / 2))
 	check(not a.is_empty() and Daily.level_hash(a) == Daily.level_hash(b) and JSON.stringify(a) == JSON.stringify(b), "同一天連跑兩次，盤面雜湊完全相同")
-	check(a.get("buffer_rule") == "line" and _replay_a(a, a["solution"]) and _matches_picture(a), "每日挑戰有解、一排式暫存區、與像素圖一致")
+	check(a.get("buffer_rule") == "line" and _replay_a(a, a["solution"]) and _matches_picture(a), "每日挑戰有解、一排式托盤、與像素圖一致")
 	var s := ASolver.new()
 	s.setup(a)
 	check(s.solve()["solvable"], "解題器驗證有解")
@@ -1760,7 +1776,7 @@ func _test_new_kinds() -> void:
 	b.tap(2)
 	r = b.tap(0)
 	check(r["type"] == "exit" and r.has("pair") and not b.is_alive(0) and not b.is_alive(1) and b.state == ABoard.State.WON, "綁定：兩塊一起滑出")
-	check(int(r["slot"]) >= 0 and int(r["pair"]["block"]) == 1, "綁定：點的那塊先進暫存區、搭檔接著進")
+	check(int(r["slot"]) >= 0 and int(r["pair"]["block"]) == 1, "綁定：點的那塊先進托盤、搭檔接著進")
 	var b2 := _a(3, 1, 3, [[1, 0, 0, 3, K.TIED, 1], [2, 0, 1, 3, K.TIED, 1]])
 	check(b2.can_exit(1) and b2.blocker_of(1) == -1, "綁定：搭檔擋在前面不算擋路")
 	# 炸彈：引信 2，先滑出兩塊別的 → 爆炸
@@ -1779,7 +1795,7 @@ func _test_new_kinds() -> void:
 	cb.tap(1)
 	check(cb.current_color(0) == 1, "變色龍：滑出一塊後換成下一個顏色")
 	r = cb.tap(0)
-	check(int(r["color"]) == 1 and cb.buffer == [1, 1], "變色龍：以滑出當下的顏色進暫存區")
+	check(int(r["color"]) == 1 and cb.buffer == [1, 1], "變色龍：以滑出當下的顏色進托盤")
 	# 重力：同一列由下往上 2(←)、1(↑)、0(↑)
 	var g := ABoard.new()
 	g.load_level({"width": 2, "height": 3, "colors": 3, "gravity": true, "blocks": [[0, 0, 0, 0], [0, 1, 1, 0], [0, 2, 2, 3]]})
@@ -1903,7 +1919,7 @@ func _test_expedition_v2() -> void:
 	check(not EX.can_choose(run, "fox", 0) and EX.can_choose(run, "fox", 1), "事件：果子不夠的選項不能選")
 	var f0 := int(run["floor"])
 	EX.choose_event(s, "squirrel", 0)
-	check(int(run["berries"]) == 5 and int(run["mods"]["buffer"]) == -1 and int(run["floor"]) == f0 + 1, "事件：幫松鼠搬家 → 果子 +5、下一關暫存區 −1、往上一層")
+	check(int(run["berries"]) == 5 and int(run["mods"]["buffer"]) == -1 and int(run["floor"]) == f0 + 1, "事件：幫松鼠搬家 → 果子 +5、下一關托盤 −1、往上一層")
 	run["lives"] = 1
 	EX.choose_event(s, "bush", 0)
 	check(int(run["lives"]) == 1 and int(run["berries"]) == 11, "事件：生命不會因事件歸零")
@@ -1978,16 +1994,16 @@ func _test_rules_1125() -> void:
 	a.tap(0)
 	a.tap(1)
 	a.tap(2)
-	check(a.alive == 0 and a.state == ABoard.State.WON and not a.perfect(), "方塊都滑出去、暫存區還有方塊 → 過關但不是完美")
+	check(a.alive == 0 and a.state == ABoard.State.WON and not a.perfect(), "方塊都滑出去、托盤還有方塊 → 過關但不是完美")
 	var w := ABoard.new()
 	w.load_level({"width": 3, "height": 1, "colors": 1, "blocks": [[0, 0, 0, 3], [1, 0, 0, 0], [2, 0, 0, 1]]})
 	w.tap(0)
 	w.tap(1)
 	w.tap(2)
-	check(w.state == ABoard.State.WON and w.perfect(), "方塊和暫存區都清空 → 完美過關")
+	check(w.state == ABoard.State.WON and w.perfect(), "方塊和托盤都清空 → 完美過關")
 	var sv := ASolver.new()
 	sv.setup({"width": 3, "height": 1, "colors": 2, "blocks": [[0, 0, 0, 3], [1, 0, 1, 0], [2, 0, 0, 1]]})
-	check(not sv.solve(10000)["solvable"], "解題器：暫存區消不完的關卡判定無解")
+	check(not sv.solve(10000)["solvable"], "解題器：托盤消不完的關卡判定無解")
 	# 主線關卡在新規則下都還有解（照存好的解重播）
 	var bad := []
 	for mode in ["a", "h", "x"]:
@@ -2292,7 +2308,7 @@ func _test_play_1125() -> void:
 			break
 	var h0: int = eb4.hearts
 	var ores: Dictionary = eb4.tap(tap_i)
-	check(ores.has("overflow") and eb4.hearts == h0 - 1 and eb4.state == EB.State.PLAYING and eb4.buffer.size() == EB.CAPACITY - 1, "暫存區爆滿：丟掉一塊、扣一顆愛心，繼續玩")
+	check(ores.has("overflow") and eb4.hearts == h0 - 1 and eb4.state == EB.State.PLAYING and eb4.buffer.size() == EB.CAPACITY - 1, "托盤爆滿：丟掉一塊、扣一顆愛心，繼續玩")
 	var CI = load("res://scripts/core/cabin_items.gd")
 	var ids_ok := true
 	for id in CP.PERKS:
@@ -2646,10 +2662,10 @@ func _test_ftue_plan() -> void:
 	check(all_free, "前三下是一開始就能滑出的同色方塊")
 	for k in 3:
 		bd.tap(int(order[k]))
-	check(bd.buffer.is_empty() and bd.remaining() == bd.block_count() - 3, "第三下就消除（暫存區清空）")
+	check(bd.buffer.is_empty() and bd.remaining() == bd.block_count() - 3, "第三下就消除（托盤清空）")
 	var sv := ASolver.new()
 	sv.setup(lv)
-	check(sv.replay_ok(order), "照教學順序一路點下去會過關、暫存區消光")
+	check(sv.replay_ok(order), "照教學順序一路點下去會過關、托盤消光")
 	var again: Array = FP.teach_order(lv)
 	check(again == order, "教學順序每次都一樣")
 

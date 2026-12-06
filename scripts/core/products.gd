@@ -44,7 +44,7 @@ const THEME_DUP_GOLD := 1500
 const GOLD_ITEMS := [
 	{"id": "g_hint", "name": "提示 ×3", "item": "hint", "count": 3, "price_gold": 230},
 	{"id": "g_undo", "name": "撤銷 ×3", "item": "undo", "count": 3, "price_gold": 180},
-	{"id": "g_slot", "name": "暫存 +1 ×2", "item": "slot", "count": 2, "price_gold": 240},
+	{"id": "g_slot", "name": "托盤 +1 ×2", "item": "slot", "count": 2, "price_gold": 240},
 ]
 
 ## 小屋主題：換掉屋內牆面與屋外景色，加上應景裝飾（家具照舊擺著）

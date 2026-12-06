@@ -74,7 +74,7 @@ func show() -> void:
 				items.add_child(_gold_item_card(p))
 			_list.add_child(items)
 			if Release.IAP:
-				_list.add_child(_wide_card("items_pack", tr("提示、撤銷、暫存 +1 各 10 個"), "items"))
+				_list.add_child(_wide_card("items_pack", tr("提示、撤銷、托盤 +1 各 10 個"), "items"))
 		"pets":
 			_section(tr("寵物"), tr("會在小屋屋內外走來走去"))
 			var bosses := []
@@ -108,7 +108,7 @@ func show() -> void:
 			_section(tr("相框造型"), tr("過關畫面、圖鑑和小屋的「像素畫相框」"))
 			for p in Products.FRAMES:
 				_list.add_child(_goods_card(p, "frame"))
-			_section(tr("工具盤造型"), tr("關卡的盤子與暫存區"))
+			_section(tr("工具盤造型"), tr("關卡的盤子與托盤"))
 			for p in Products.TRAYS:
 				_list.add_child(_goods_card(p, "tray"))
 		"music":

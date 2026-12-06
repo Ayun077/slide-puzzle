@@ -45,7 +45,7 @@ func _init() -> void:
 		print("%2d %-2s 方塊 %2d  貪婪 %5.1f%%  聰明 %5.1f%%（盤面清空 %5.1f%%）" % [n, tag, sv.n, greedy * 100.0, float(smart["win"]) * 100.0, float(smart["clear"]) * 100.0])
 	var md := "# 聰明自動玩家 vs 貪婪玩家（每關 %d 次）\n\n" % runs
 	md += "由 `tools/smart_player.gd` 產生。聰明玩家規則見 `scripts/core/smart_play.gd`；頭目關用加裝頭目技能後的版本。\n"
-	md += "過關 = 盤面清空且暫存區消光（解題器標準）；「盤面清空」= 遊戲裡算過關但可能沒完美。\n\n"
+	md += "過關 = 盤面清空且托盤消光（解題器標準）；「盤面清空」= 遊戲裡算過關但可能沒完美。\n\n"
 	md += "## 各章平均\n\n| 章 | 貪婪 | 聰明 |\n|---|---|---|\n"
 	var chs := ch_sum.keys()
 	chs.sort()

@@ -205,7 +205,7 @@ func show_endless() -> void:
 	var fun := Ui.label(tr("連擊：連續消除分數一路翻倍（最多 ×5）\n狂熱時間：連擊 %d 次後，%d 步不掉新排、分數 ×2\n波次：每撐過 %d 排 +%d 分") % [3 if tw["id"] == "fever" else EndlessBoard.FEVER_AT, EndlessBoard.FEVER_LEN, EndlessBoard.WAVE_ROWS, EndlessBoard.WAVE_BONUS], 20, Ui.GOOD)
 	fun.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	m._content.add_child(fun)
-	var rules := Ui.label(tr("方塊會一直從上面掉下來：每滑出幾塊就掉一排，越後面掉得越快、顏色越多，還會出現炸彈和變色龍。盤面上方會預告下一排，可以提早叫它掉下來加分。暫存區爆滿會丟掉一塊、扣一顆愛心；有一列堆滿或愛心用完就結束。\n滑出一塊 1 分、消一組 10 分、盤面和暫存區都清空 50 分。同一週所有人遇到的方塊都一樣，看誰撐得最久！"), 22, Ui.TEXT)
+	var rules := Ui.label(tr("方塊會一直從上面掉下來：每滑出幾塊就掉一排，越後面掉得越快、顏色越多，還會出現炸彈和變色龍。盤面上方會預告下一排，可以提早叫它掉下來加分。托盤爆滿會丟掉一塊、扣一顆愛心；有一列堆滿或愛心用完就結束。\n滑出一塊 1 分、消一組 10 分、盤面和托盤都清空 50 分。同一週所有人遇到的方塊都一樣，看誰撐得最久！"), 22, Ui.TEXT)
 	rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	m._content.add_child(rules)
 	var go := Ui.button(tr("開始！"), Vector2(0, 110), Ui.ACCENT)
@@ -250,7 +250,7 @@ const FEAT_NAMES := {"questions": "問號", "rotators": "轉向", "locks": "鎖"
 func _mods_text(mods: Dictionary) -> String:
 	var parts := []
 	if int(mods.get("buffer", 0)) != 0:
-		parts.append(tr("暫存區 %+d 格") % int(mods["buffer"]))
+		parts.append(tr("托盤 %+d 格") % int(mods["buffer"]))
 	if int(mods.get("hearts", 0)) != 0:
 		parts.append(tr("愛心 %+d") % int(mods["hearts"]))
 	if int(mods.get("hint", 0)) > 0:
@@ -643,7 +643,7 @@ func show_bag() -> void:
 		mb.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		mb.pressed.connect(show_market)
 		v.add_child(mb)
-	_food_section(v, food)
+	_food_section(v, food, false)
 
 
 ## 市集（2026-12-01 開發者：「背包跟市集分開」）：賣出自己的稀有物品＋森林商人今天的攤位。入口在大陸地圖的市集小鎮
@@ -706,7 +706,8 @@ func show_market() -> void:
 
 
 ## 食材・料理（2026-11-25）：釣到的魚、煮好的料理（不能交易，交給上門的訪客）＋營火食譜
-func _food_section(v: VBoxContainer, food: Array) -> void:
+## recipes = false（背包頁）：只列手上的魚和料理，食譜清單留在營火料理頁（2026-12-06 檢查：兩頁原本是同一份清單）
+func _food_section(v: VBoxContainer, food: Array, recipes: bool = true) -> void:
 	var st = SaveData.store
 	v.add_child(PageDeco.banner(tr("食材・料理"), "dish_skewer"))
 	var hint := Ui.label(tr("釣到的魚會放進來當食材，在營火邊煮成料理。魚和料理不能交易，訪客上門時可以交給牠。"), 18, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
@@ -725,6 +726,12 @@ func _food_section(v: VBoxContainer, food: Array) -> void:
 			cell.add_child(Ui.label("%s ×%d" % [tr(Market.name_of(id)), int(st.data["bag"][id])], 20, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
 			frow.add_child(cell)
 		v.add_child(frow)
+	if not recipes:
+		var cb := Ui.button(tr("營火料理"), Vector2(360, 72))
+		cb.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		cb.pressed.connect(show_cooking)
+		v.add_child(cb)
+		return
 	var fire: bool = Cooking.can_use(st)
 	if not fire:
 		var nl := Ui.label(tr("小木屋外面擺了營火，才能煮料理"), 20, Ui.ACCENT, HORIZONTAL_ALIGNMENT_LEFT)

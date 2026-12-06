@@ -1294,6 +1294,68 @@ static func size_of(pic: Dictionary) -> Vector2i:
 	return Vector2i(String(rows[0]).length(), rows.size())
 
 
+## ---------- 主線配色調整（2026-12-06 檢查：一半的關卡主色超過六成，暫存區沒東西可算）----------
+## 每個顏色可以拆出的「陰影色」（依序選圖裡還沒用到的那個；都用過了就併進第一個），
+## 兩色在盤面上要分得出來，也不能讓畫走樣（黃色的月亮不能變綠）
+const SHADES := {
+	"C": ["B", "S"], "B": ["C", "K"], "S": ["K", "W"], "K": ["S"], "W": ["S", "E"],
+	"E": ["N", "O"], "N": ["E", "O"], "G": ["L", "Y"], "L": ["G", "Y"], "R": ["O", "P"],
+	"O": ["Y", "R"], "Y": ["O", "E"], "P": ["V", "R"], "V": ["P", "K"],
+}
+const BALANCE_MAX := 0.6     # 主色超過這個比例就拆
+const BALANCE_GOAL := 0.45   # 拆完主色大約剩這個比例
+const BALANCE_MIN_COLORS := 3
+
+
+## 主線關卡用的配色調整版：主色太多（> 60%）或少於 3 色時，把主色最下方的一部分格子換成陰影色，
+## 換的格數是 3 的倍數（三消才清得完）。不用亂數、結果固定；原圖不變（每日挑戰、自製關卡照用原圖）。
+static func balanced(pic: Dictionary) -> Dictionary:
+	var rows: Array = (pic["rows"] as Array).duplicate()
+	for _round in 2:
+		var cs := counts({"rows": rows})
+		var n := 0
+		var top := ""
+		for ch in COLORS:  # 依 COLORS 固定順序，同數量時結果固定
+			if cs.has(ch):
+				n += int(cs[ch])
+				if top == "" or int(cs[ch]) > int(cs[top]):
+					top = ch
+		var d := int(cs[top])
+		var share := float(d) / float(n)
+		if share <= BALANCE_MAX and cs.size() >= BALANCE_MIN_COLORS:
+			break
+		var k := 0
+		if share > BALANCE_MAX:
+			k = int(ceil((d - BALANCE_GOAL * n) / 3.0)) * 3
+		else:
+			k = maxi(3, int(round(d / 9.0)) * 3)
+		k = mini(k, d - 3)
+		if k < 3:
+			break
+		var shade: String = SHADES[top][0]
+		for s in SHADES[top]:
+			if not cs.has(s):
+				shade = s
+				break
+		# 由下往上、由右往左換（像素畫的陰影在右下）
+		var cells: Array[Vector2i] = []
+		for y in rows.size():
+			var row := String(rows[y])
+			for x in row.length():
+				if row[x] == top:
+					cells.append(Vector2i(x, y))
+		cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y > b.y if a.y != b.y else a.x > b.x)
+		for i in k:
+			var c := cells[i]
+			var row := String(rows[c.y])
+			rows[c.y] = row.substr(0, c.x) + shade + row.substr(c.x + 1)
+	if rows == pic["rows"]:
+		return pic
+	var out := pic.duplicate()
+	out["rows"] = rows
+	return out
+
+
 ## 檢查圖是否合法：每列等寬、每色格數為 3 的倍數、總數 ≤ 60
 static func problems(pic: Dictionary) -> Array[String]:
 	var out: Array[String] = []

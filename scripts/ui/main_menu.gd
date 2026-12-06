@@ -37,7 +37,7 @@ const Records = preload("res://scripts/core/records.gd")
 const ItemIcon = preload("res://scripts/ui/item_icon.gd")
 
 const PROTOS := {
-	"a": {"name": "主線關卡", "desc": "每關是一張像素圖。點方塊讓它沿箭頭滑出，依序排進下方 5 格暫存區；\n連續 3 個同色才消除。把整張圖拆完、收進圖鑑！", "scene": "res://scenes/game_a.tscn"},
+	"a": {"name": "主線關卡", "desc": "每關是一張像素圖。點方塊讓它沿箭頭滑出，依序排進下方 5 格托盤；\n連續 3 個同色才消除。把整張圖拆完、收進圖鑑！", "scene": "res://scenes/game_a.tscn"},
 	"h": {"name": "困難", "desc": "", "scene": "res://scenes/game_a.tscn"},
 	"x": {"name": "挑戰", "desc": "", "scene": "res://scenes/game_a.tscn"},
 	"p": {"name": "推動模式", "desc": "點方塊往前推，擋路的那一串會被推動，頂到邊緣的方塊被推出盤面。有步數上限。", "scene": "res://scenes/game_a.tscn"},
@@ -694,7 +694,7 @@ func _pick_frame_picture() -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.custom_minimum_size = Vector2(560, minf(600.0, 160.0 * ceili(levels.size() / 4.0)))
 	scroll.add_child(grid)
-	var body := tr("選一張完美過關（暫存區也清空）的圖掛在牆上。") if levels.size() > 1 else tr("還沒有完美過關的圖。過關時把暫存區也清空，就能把那張圖掛上牆！")
+	var body := tr("選一張完美過關（托盤也清空）的圖掛在牆上。") if levels.size() > 1 else tr("還沒有完美過關的圖。過關時把托盤也清空，就能把那張圖掛上牆！")
 	_dialog = Ui.overlay(self, tr("牆上掛圖"), body, Ui.ACCENT, [[tr("關閉"), _close_dialog]], scroll)
 
 
@@ -1592,7 +1592,7 @@ func _gift_text(r: Dictionary) -> String:
 			"pet": lines.append(tr(String(Products.find(String(r[k])).get("name", ""))))
 			"hint": lines.append("%s ×%d" % [tr("提示"), int(r[k])])
 			"undo": lines.append("%s ×%d" % [tr("撤銷"), int(r[k])])
-			"slot": lines.append("%s ×%d" % [tr("暫存 +1"), int(r[k])])
+			"slot": lines.append("%s ×%d" % [tr("托盤 +1"), int(r[k])])
 	return "
 ".join(lines)
 
@@ -2615,7 +2615,7 @@ func _level_card(proto: String, i: int) -> Control:
 	return b
 
 
-const ITEM_NAMES := {"undo": "撤銷", "hint": "提示", "slot": "暫存 +1"}
+const ITEM_NAMES := {"undo": "撤銷", "hint": "提示", "slot": "托盤 +1"}
 
 
 func show_gallery() -> void:
@@ -3038,7 +3038,7 @@ func _fill_level_times(rows: VBoxContainer, res: Dictionary, mine: int) -> void:
 		if own_line:
 			rows.add_child(Ui.label("%s　%s" % [tr("你"), fmt_ms_tenths(mine)], 24, Ui.GOOD))
 			return
-		var hint := tr("還沒有完美通關的紀錄。\n完美通關 = 盤面清空時暫存區也消光") if mine <= 0 else ""
+		var hint := tr("還沒有完美通關的紀錄。\n完美通關 = 盤面清空時托盤也消光") if mine <= 0 else ""
 		if hint != "":
 			var hl := Ui.label(hint, 20, Ui.DIM)
 			hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

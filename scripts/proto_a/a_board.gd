@@ -53,6 +53,9 @@ var buffer: Array[int] = []
 var capacity := BUFFER_SIZE       # 暫存區格數（道具「暫存區 +1 格」可以在本次挑戰加 1）
 var hearts := MAX_HEARTS
 var bumps := 0
+## 撤銷退回來的愛心數（2026-12-06 檢查：撤銷會退愛心，而星數 = 剩幾顆愛心 → 有撤銷道具就能買到三星）。
+## 愛心照退（撤銷仍能救命），但星數要扣掉這些；撞牆次數也不會因撤銷而變少
+var refunded := 0
 ## 溫和撞擊（2026-12-05 試玩檢查）：新手第 1～3 關點到被擋住的方塊只會撞回來、不扣愛心，
 ## 讓玩家可以「點點看」學規則，不會幾秒內就失敗
 var gentle_bumps := false
@@ -130,6 +133,7 @@ func reset() -> void:
 	capacity = BUFFER_SIZE
 	hearts = MAX_HEARTS
 	bumps = 0
+	refunded = 0
 	moves = 0
 	collected = 0
 	state = State.PLAYING
@@ -430,24 +434,24 @@ func expand_buffer() -> bool:
 	return true
 
 
-## 星數：過關時剩幾顆愛心（撞牆 0／1／2 次 → 3／2／1 星）
+## 星數：過關時剩幾顆愛心（撞牆 0／1／2 次 → 3／2／1 星），撤銷退回來的愛心不算；過關至少 1 星
 func stars() -> int:
-	return hearts if state == State.WON else 0
+	return maxi(1, hearts - refunded) if state == State.WON else 0
 
 
 func can_undo() -> bool:
 	return not history.is_empty()
 
 
-## 撤銷上一步（包含撞牆扣掉的愛心、以及導致失敗的那一步）
+## 撤銷上一步（包含撞牆扣掉的愛心、以及導致失敗的那一步）。退回的愛心記在 refunded，星數會扣掉；撞牆次數不退
 func undo() -> bool:
 	if history.is_empty():
 		return false
 	var s: Dictionary = history.pop_back()
 	alive = s["alive"]
 	buffer = s["buffer"]
+	refunded += maxi(0, int(s["hearts"]) - hearts)
 	hearts = s["hearts"]
-	bumps = s["bumps"]
 	moves = s["moves"]
 	collected = int(s.get("collected", 0))
 	state = s["state"]

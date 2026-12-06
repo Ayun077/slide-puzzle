@@ -21,7 +21,7 @@ const START_LIVES := 3
 const MAX_LIVES := 5
 
 const RELICS := {
-	"stick": {"name": "登山杖", "desc": "每關暫存區 +1 格"},
+	"stick": {"name": "登山杖", "desc": "每關托盤 +1 格"},
 	"compass": {"name": "指南針", "desc": "每關一次免費提示"},
 	"clover": {"name": "幸運草", "desc": "每關多 1 顆愛心"},
 	"thermos": {"name": "保溫瓶", "desc": "失敗一次不扣生命（用掉就沒了）"},
@@ -34,8 +34,8 @@ const RELICS := {
 	"jar": {"name": "蜂蜜罐", "desc": "每消一組回 1 顆愛心"},
 	"slingshot": {"name": "彈弓", "desc": "每關第一次撞牆不扣愛心"},
 	# 詛咒遺物（2026-11-25）：好處很大、但有代價，這一趟都甩不掉。只會出現在寶箱的第三個選項（可以不拿）
-	"lantern": {"name": "鬼火燈籠", "desc": "每關暫存區 +2 格，但愛心少 1 顆", "curse": true},
-	"mask": {"name": "狐狸面具", "desc": "過關果子 ×2、素材 +1，但暫存區少 1 格", "curse": true},
+	"lantern": {"name": "鬼火燈籠", "desc": "每關托盤 +2 格，但愛心少 1 顆", "curse": true},
+	"mask": {"name": "狐狸面具", "desc": "過關果子 ×2、素材 +1，但托盤少 1 格", "curse": true},
 	"mirror": {"name": "碎鏡子", "desc": "每關兩次免費提示，但失敗扣 2 條生命", "curse": true},
 }
 const NODE_NAMES := {"level": "步道", "camp": "營地", "shop": "小販", "event": "事件", "chest": "寶箱", "boss": "頭目", "game": "小遊戲"}
@@ -64,7 +64,7 @@ const EVENTS := {
 		{"label": "穿過去（生命 −1，拿一個遺物）", "eff": {"lives": -1, "relic": 1}},
 		{"label": "繞路", "eff": {}}]},
 	"squirrel": {"title": "松鼠搬家", "text": "一群松鼠正忙著搬家，累得滿頭大汗。", "opts": [
-		{"label": "幫忙搬（果子 +5，下一關暫存區少 1 格）", "eff": {"berries": 5, "mod": {"buffer": -1}}},
+		{"label": "幫忙搬（果子 +5，下一關托盤少 1 格）", "eff": {"berries": 5, "mod": {"buffer": -1}}},
 		{"label": "分一點橡實給牠們（果子 +1）", "eff": {"berries": 1}}]},
 	"fox": {"title": "迷路的狐狸", "text": "一隻小狐狸找不到回家的路。", "opts": [
 		{"label": "買張地圖給牠（果子 −3，拿一個遺物）", "eff": {"berries": -3, "relic": 1}},

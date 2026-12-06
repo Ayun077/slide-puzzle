@@ -40,6 +40,16 @@ func _init() -> void:
 		more_seeds = 8 if which.begins_with("alx=") else 3
 		for part in which.substr(which.find("=") + 1).split(","):
 			_build_a(int(part), int(part), false)
+	elif which.begins_with("ab=") or which.begins_with("hb="):  # 2026-12-06：只重產指定的關（逗號分隔，不多試種子），例如 -- ab=33,41；-- ab=list 列出配色調整會改到的關
+		var lst := which.substr(3)
+		if lst == "list":
+			print(",".join(balanced_levels()))
+		else:
+			for part in lst.split(","):
+				if which.begins_with("ab="):
+					_build_a(int(part), int(part), false)
+				else:
+					_build_diff("h", int(part), int(part))
 	elif which.begins_with("a="):
 		var r := which.substr(2).split("-")
 		_build_a(int(r[0]), int(r[1]), false)
@@ -58,7 +68,7 @@ func _init() -> void:
 		_build_diff("h", int(hr[0]), int(hr[1]))
 	elif which.begins_with("h70"):
 		_build_diff("h", 70)  # 只補第 70 關
-	elif "h" in which:
+	elif "h" in which and not which.begins_with("hb="):
 		_build_diff("h")
 	if "x" in which and not which.begins_with("a"):
 		_build_diff("x")
@@ -68,6 +78,21 @@ func _init() -> void:
 
 
 # ---------------- 原型 A ----------------
+
+## 主線（簡單、困難）用的圖：第 5 關起用配色調整版（2026-12-06 檢查：主色太多的關暫存區沒東西可算）；
+## 第 1～4 關是教學關，照原圖
+static func level_pic(level_no: int) -> Dictionary:
+	var pic: Dictionary = APictures.PICTURES[level_no - 1]
+	return APictures.balanced(pic) if level_no >= A_SMART_FROM else pic
+
+
+## 配色調整會改到的主線關（-- ab／-- hb 只重產這些）
+static func balanced_levels() -> Array[int]:
+	var out: Array[int] = []
+	for n in range(A_SMART_FROM, A_LEVELS + 1):
+		if level_pic(n) != APictures.PICTURES[n - 1]:
+			out.append(n)
+	return out
 
 ## 每 10 關一組的節奏：第 8 關加難、第 9 關喘息、第 10 關困難
 static func a_rhythm(level_no: int) -> String:
@@ -244,7 +269,7 @@ func _build_a(from: int, to: int, report: bool = true) -> void:
 	print("== 原型 A：依像素圖生成第 %d～%d 關 ==" % [from, to])
 	for level_no in range(from, to + 1):
 		var i := level_no - 1
-		var pic: Dictionary = APictures.PICTURES[i]
+		var pic: Dictionary = level_pic(level_no)
 		var target := a_smart_target(level_no)
 		var best := {}
 		var best_diff := 9.0
@@ -322,13 +347,13 @@ func _write_a_report() -> void:
 	md += "每關從多個候選中挑「聰明玩家過關率」最接近目標曲線的一個（第 %d 關起；之前是教學關，沿用舊的貪婪標準），全部 %d 關都經解題器驗證有解。\n" % [A_SMART_FROM, A_LEVELS]
 	md += "新元素從第 5 關起每 5 關登場一個：5 鎖與鑰匙、10 問號、15 彩虹、20 轉向箭頭、25 從哪邊滑出就從哪邊進（side），之後的關卡繼續混合出現。\n\n"
 	md += "- **節奏**：每 10 關一組，第 8 關加難、第 9 關喘息、第 10 關困難\n"
-	md += "- **暫存區規則**：依進入順序排成一排，最右邊連續 3 個同色才消除\n"
-	md += "- **貪婪過關率**：能三消先消、其次接在暫存區最右邊的同色後面，玩 %d 次的過關比例（較接近真人直覺玩法）\n" % A_RANDOM_RUNS
+	md += "- **托盤規則**：依進入順序排成一排，最右邊連續 3 個同色才消除\n"
+	md += "- **貪婪過關率**：能三消先消、其次接在托盤最右邊的同色後面，玩 %d 次的過關比例（較接近真人直覺玩法）\n" % A_RANDOM_RUNS
 	md += "- **聰明過關率**：`scripts/core/smart_play.gd` 往前想一步的玩家（能消先消、接同色、不開新色、看能滑出的同色），玩 %d 次；頭目關含頭目技能\n" % A_SMART_RUNS
 	md += "- **隨機過關率**：每步從能滑出的方塊中隨機選\n"
 	md += "- **平均可滑出**：沿著解，每一步有幾個方塊能滑出（越少越難）\n"
 	md += "- **陷阱數**：還沒輸、但已不可能過關的可到達狀態數（≥ 表示超過窮舉上限）\n\n"
-	md += "| 關 | 圖 | 節奏 | 暫存區 | 新元素 | 盤面 | 顏色 | 方塊數 | 目標聰明 | 聰明過關率 | 目標貪婪 | 貪婪過關率 | 隨機過關率 | 平均可滑出 | 陷阱數 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n"
+	md += "| 關 | 圖 | 節奏 | 托盤 | 新元素 | 盤面 | 顏色 | 方塊數 | 目標聰明 | 聰明過關率 | 目標貪婪 | 貪婪過關率 | 隨機過關率 | 平均可滑出 | 陷阱數 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n"
 	md += "\n".join(rows) + "\n"
 	_write_text("res://docs/reports/proto_a_levels.md", md)
 	print("原型 A 完成")
@@ -454,7 +479,7 @@ func _build_diff(mode: String, from: int = 1, to: int = A_LEVELS) -> void:
 	print("== %s難度：第 %d～%d 關 ==" % [cfg["name"], from, to])
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://levels/%s" % mode))
 	for level_no in range(from, to + 1):
-		var pic: Dictionary = APictures.PICTURES[level_no - 1]
+		var pic: Dictionary = level_pic(level_no)
 		var target := clampf(a_target(level_no) * float(cfg["target"]), 0.02, 1.0)
 		var easy_rate := 1.0
 		if use_smart:

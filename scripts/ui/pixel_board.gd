@@ -549,6 +549,26 @@ static func _pattern(ci: CanvasItem, r: Rect2, style: String, u: int) -> void:
 					ci.draw_rect(Rect2(Vector2(x, y).snapped(Vector2(u, u)), Vector2(u * 2, u * 2)), Color("#c9a227"))
 
 
+## 托盤上閃一下的小帳篷（2026-12-06 露營感：湊滿 3 個同色時變成帳篷，呼應「它們一起去露營」）
+const TENT := [
+	"....A....",
+	"...AAA...",
+	"..AAAAA..",
+	".AAABAAA.",
+	"AAABBBAAA",
+	"AAABBBAAA",
+]
+
+
+static func draw_tent(ci: CanvasItem, r: Rect2, body: Color, door: Color) -> void:
+	_filter(ci)
+	var px := maxf(2.0, floorf(minf(r.size.x / 15.0, r.size.y / 11.0)))
+	var sz := Vector2(9, 6) * px
+	var origin := (r.position + (r.size - sz) / 2.0 + Vector2(0, px)).floor()
+	ci.draw_rect(Rect2(origin + Vector2(-px, 6 * px), Vector2(11 * px, px)), Color(body, body.a * 0.5))  # 地面
+	_grid(ci, TENT, origin, px, {"A": body, "B": door})
+
+
 ## 盤面格點：小方點
 static func draw_dot(ci: CanvasItem, c: Vector2, col: Color) -> void:
 	var u := PixelUi.U

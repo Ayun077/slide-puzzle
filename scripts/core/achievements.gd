@@ -18,7 +18,7 @@ const LIST := [
 	# 2026-11-25 開發者：貼紙擴增到 30 個
 	{"id": "clear_50", "name": "大收藏家", "desc": "主線過 50 關", "glyph": "50", "color": "#5baa5a"},
 	{"id": "stars_30", "name": "星星收集者", "desc": "30 關拿到 3 星", "glyph": "★", "color": "#f5c84c"},
-	{"id": "perfect_1", "name": "完美主義", "desc": "第一次完美過關（暫存區也消光）", "glyph": "完", "color": "#f2c037"},
+	{"id": "perfect_1", "name": "完美主義", "desc": "第一次完美過關（托盤也消光）", "glyph": "完", "color": "#f2c037"},
 	{"id": "perfect_10", "name": "一塊不剩", "desc": "10 關完美過關", "glyph": "10", "color": "#f2c037"},
 	{"id": "boss_1", "name": "打倒頭目", "desc": "打倒第一個章末頭目", "glyph": "劍", "color": "#c3cad3"},
 	{"id": "boss_5", "name": "頭目剋星", "desc": "打倒 5 個章末頭目", "glyph": "盾", "color": "#3b7ddd"},

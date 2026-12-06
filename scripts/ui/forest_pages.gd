@@ -415,7 +415,7 @@ func start_night() -> void:
 
 func _reward_label(r: Dictionary) -> String:
 	var parts := []
-	var names := {"gold": "金幣", "hint": "提示", "undo": "撤銷", "slot": "暫存 +1"}
+	var names := {"gold": "金幣", "hint": "提示", "undo": "撤銷", "slot": "托盤 +1"}
 	for k in r:
 		if k == "frame":
 			parts.append(tr("限定相框「%s」") % tr(String(Products.find(String(r[k])).get("name", ""))))
