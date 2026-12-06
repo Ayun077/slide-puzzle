@@ -2661,3 +2661,281 @@ html[data-lang="ja"] {
 .home-top .top-actions { flex: 0 0 auto; }
 .home-top .top-actions .text-pill-btn { white-space: nowrap; padding-left: 8px; padding-right: 8px; }
 .home-top .top-actions .home-rules-btn { padding: 0; flex: 0 0 32px; min-width: 32px; }
+
+/* =========================================================
+   2026-12-06：外圍系統（百鬼圖鑑的封／無傷印、御朱印帳、紅線事務所外觀）
+   ========================================================= */
+/* 紅線顏色：body 與商品色票共用 data-thread */
+body { --thread: var(--vermilion); }
+[data-thread="kin"] { --thread: #e3b54f; }
+[data-thread="shiro"] { --thread: #f1e9d6; }
+[data-thread="sakura"] { --thread: #f29bb8; }
+[data-thread="kitsune"] { --thread: #6fd0ff; }
+.kekkai-line,
+.kekkai-aura { stroke: var(--thread); }
+.app-shell.purified .kekkai-line,
+.app-shell.purified .kekkai-aura { stroke: var(--gold); }
+
+/* 封印章樣式：過關蓋印、御朱印帳、商品預覽共用 */
+.seal-stamp.style-chin,
+.stamp-swatch.style-chin { border-radius: 50%; }
+.seal-stamp.style-harai,
+.stamp-swatch.style-harai { border-style: double; border-width: 7px; border-radius: 4px; }
+.stamp-swatch.style-harai { border-width: 4px; }
+.seal-stamp.style-neko,
+.stamp-swatch.style-neko { border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%; border-style: dashed; }
+
+.stamp-swatch {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--vermilion);
+  border-radius: 4px;
+  color: var(--vermilion);
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 800;
+  font-style: normal;
+  line-height: 1;
+  transform: rotate(-8deg);
+  background: rgba(230, 57, 70, 0.08);
+}
+.stamp-swatch.tier-3 { border-color: var(--gold); color: var(--gold); background: rgba(233, 196, 106, 0.12); box-shadow: 0 0 10px rgba(233, 196, 106, 0.35); }
+.stamp-swatch.tier-1 { border-color: #8a8fa3; color: #8a8fa3; background: rgba(138, 143, 163, 0.08); }
+
+/* ---------- 百鬼圖鑑 ---------- */
+.yokai-card-marks {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 3px;
+}
+.ymark {
+  font-family: var(--font-serif);
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 2px 4px;
+  border: 1px dashed rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.22);
+}
+.ymark.on { border: 1px solid var(--vermilion); color: var(--vermilion); }
+.ymark.gold.on { border-color: var(--gold); color: var(--gold); }
+.yokai-detail-after {
+  margin-top: 8px;
+  padding: 6px 8px;
+  border-left: 2px solid var(--vermilion);
+  background: rgba(0, 0, 0, 0.25);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.yokai-detail-after-tag {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 0.12em;
+  margin-bottom: 2px;
+}
+.yokai-detail-hint {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.chapter-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.chapter-prog {
+  font-family: var(--font-sans, inherit);
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+.chapter-claimed {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.claim-btn {
+  margin-left: auto;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  background: linear-gradient(180deg, rgba(233, 196, 106, 0.28), rgba(233, 196, 106, 0.1));
+  color: var(--gold);
+  font-family: var(--font-serif);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  animation: claimGlow 1.8s ease-in-out infinite;
+}
+@keyframes claimGlow {
+  0%, 100% { box-shadow: 0 0 0 rgba(233, 196, 106, 0); }
+  50% { box-shadow: 0 0 12px rgba(233, 196, 106, 0.55); }
+}
+.flawless-tag {
+  margin-left: 5px;
+  padding: 0 4px;
+  border: 1px solid var(--gold);
+  font-size: 10px;
+}
+.zukan-prologue-btn {
+  align-self: flex-start;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  font-family: var(--font-serif);
+  font-size: 12px;
+  cursor: pointer;
+}
+.zukan-prologue-btn:hover { color: var(--gold); }
+
+/* 首頁分頁：有獎勵可領或今天還沒蓋印時亮一個紅點 */
+.home-tab { position: relative; }
+.home-tab.has-claim::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  right: calc(50% - 40px);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--vermilion);
+  box-shadow: 0 0 6px var(--vermilion-glow);
+}
+
+/* ---------- 御朱印帳 ---------- */
+.stamp-summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.stamp-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 7px 2px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-panel);
+}
+.stamp-stat strong {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  color: var(--gold);
+}
+.stamp-stat span {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  text-align: center;
+}
+.stamp-page {
+  padding: 12px 10px 10px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #efe5cf, #e2d4b6);
+  color: #3a2a1c;
+  box-shadow: inset 0 0 0 1px rgba(90, 60, 30, 0.25), 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+.stamp-page-title {
+  font-family: var(--font-serif);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  text-align: center;
+  margin-bottom: 8px;
+  color: #6b4a2e;
+}
+.stamp-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+.stamp-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 0;
+  border-right: 1px dashed rgba(90, 60, 30, 0.25);
+}
+.stamp-slot:last-child { border-right: none; }
+.stamp-slot.today { background: rgba(184, 35, 44, 0.08); border-radius: 3px; }
+.stamp-slot.future { opacity: 0.45; }
+.stamp-day {
+  font-family: var(--font-serif);
+  font-size: 12px;
+  font-weight: 800;
+}
+.stamp-slot.today .stamp-day { color: #b8232c; }
+.stamp-date { font-size: 10px; color: #7a5f45; }
+.stamp-page .stamp-swatch {
+  width: 30px;
+  height: 30px;
+  font-size: 15px;
+  border-color: #b8232c;
+  color: #b8232c;
+  background: rgba(184, 35, 44, 0.06);
+}
+.stamp-page .stamp-swatch.tier-3 { border-color: #b8860b; color: #b8860b; background: rgba(184, 134, 11, 0.1); box-shadow: none; }
+.stamp-page .stamp-swatch.tier-1 { border-color: #3a3a48; color: #3a3a48; background: rgba(0, 0, 0, 0.04); }
+.stamp-empty {
+  width: 30px;
+  height: 30px;
+  border: 1.5px dashed rgba(90, 60, 30, 0.35);
+  border-radius: 50%;
+}
+.stamp-legend {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 10.5px;
+  color: #6b4a2e;
+}
+.stamp-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.stamp-legend .stamp-swatch { width: 14px; height: 14px; border-width: 1.5px; transform: none; }
+.stamp-reward {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  min-height: 30px;
+}
+.stamp-reward-text { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+.stamp-go-btn { width: 100%; margin-top: 10px; height: 42px; }
+.stamp-go-btn.hidden { display: none; }
+
+/* ---------- 紅線事務所 ---------- */
+.shop-heading {
+  font-family: var(--font-serif);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+  border-left: 2px solid var(--vermilion);
+  padding-left: 7px;
+  margin: 8px 0 2px;
+}
+.shop-heading:first-child { margin-top: 0; }
+.look-swatch { flex: 0 0 auto; }
+.thread-swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 4px;
+  /* 一個小方框代表紅線圍出的結界 */
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 0 0 8px var(--bg-panel), inset 0 0 0 11px var(--thread), 0 0 8px -2px var(--thread);
+}
+.shrine-up-btn.is-active { border-color: var(--text-muted); color: var(--text-muted); opacity: 1; }
