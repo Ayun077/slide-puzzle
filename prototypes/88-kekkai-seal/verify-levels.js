@@ -104,7 +104,7 @@ for (const level of levels) {
     if (!level[f]) fail(`Level ${level.id}: FAIL - 缺少 ${f}`);
   }
 }
-for (const k of ['ch1Epilogue', 'ch2Epilogue']) {
+for (const k of ['ch1Epilogue', 'ch2Epilogue', 'ch3Epilogue', 'ch4Prologue']) {
   const slides = Array.isArray(STORY_DATA[k]) ? STORY_DATA[k] : [STORY_DATA[k]];
   if (!slides.length || slides.some((x) => !x || !x.text)) fail(`STORY_DATA.${k}: FAIL - 缺少`);
 }
@@ -126,7 +126,7 @@ for (const y of YOKAI_CATALOG) {
   if (!y.taunt || !y.sealLine) fail(`Yokai ${y.id}: FAIL - 缺少現身或封印台詞`);
   if (!Gen.YOKAI_SIZES[y.id]) fail(`Yokai ${y.id}: FAIL - 生成器沒有大小設定`);
 }
-for (const ch of [2, 3]) {
+for (const ch of [2, 3, 4]) {
   const ids = levels.filter((l) => l.chapter === ch).map((l) => l.yokai.id);
   const earlier = new Set(levels.filter((l) => l.chapter < ch).map((l) => l.yokai.id));
   if (new Set(ids).size !== ids.length || ids.some((id) => earlier.has(id))) fail(`第 ${ch} 章妖怪重複：${ids.join(',')}`);

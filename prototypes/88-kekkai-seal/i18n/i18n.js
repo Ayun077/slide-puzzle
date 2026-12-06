@@ -3,13 +3,17 @@
  * - 監看整個 body：文字節點與 title／aria-label／alt 一出現或改變就查表替換
  * - 表的 key 是繁中原文；含 {0} 的 key 當樣板比對，抓到的片段再遞迴翻譯
  * - 帶 data-i18n 的元素（夾 <strong> 的規則說明）整段 innerHTML 一起換
- * 語言存在 localStorage，預設依瀏覽器語言（中文→繁中，其他→英文）。
+ * 語言存在 localStorage，預設依瀏覽器語言（中文→繁中、日文→日文，其他→英文）。
  */
 (function (root) {
   'use strict';
 
   const LANG_KEY = 'kekkai_seal_lang_v1';
-  const SUPPORTED = ['zh', 'en'];
+  const SUPPORTED = ['zh', 'en', 'ja'];
+  // 切換鈕依序輪替：繁中 → English → 日本語 → 繁中
+  const NEXT = { zh: 'en', en: 'ja', ja: 'zh' };
+  const LABEL = { zh: '中文', en: 'EN', ja: '日本語' };
+  const ARIA = { zh: '切換成中文', en: 'Switch to English', ja: '日本語に切り替え' };
   const HAN = /[぀-ヿ㐀-鿿]/;
   // 要送去查表的文字：有漢字／假名，或有全形標點（例如「2／3」）
   const NEEDS = /[぀-ヿ㐀-鿿！-～　-〿・]/;
@@ -20,7 +24,8 @@
       if (SUPPORTED.includes(saved)) return saved;
     } catch (e) {}
     const nav = (root.navigator && (root.navigator.language || '')).toLowerCase();
-    return nav.startsWith('zh') ? 'zh' : 'en';
+    if (nav.startsWith('zh')) return 'zh';
+    return nav.startsWith('ja') ? 'ja' : 'en';
   }
 
   const lang = pickLang();
@@ -47,12 +52,20 @@
   }
 
   const cache = new Map();
+  // 查得到譯文才回傳，查不到回 null（日文譯文也含漢字，不能只看「還有沒有漢字」）
+  function lookup(text) {
+    const r = tr(text);
+    return r !== text || !NEEDS.test(text) || done.has(text) ? r : null;
+  }
+  // 已經是譯文的字串：畫面改字後 MutationObserver 會再看到一次，不能再翻第二次
+  const done = new Set();
   function tr(text) {
     if (!table || !text || !NEEDS.test(text)) return text;
     if (cache.has(text)) return cache.get(text);
     const lead = text.match(/^\s*/)[0];
     const tail = text.match(/\s*$/)[0];
     const core = text.trim();
+    if (done.has(core)) return text;
     let out = null;
     if (Object.prototype.hasOwnProperty.call(table, core)) {
       out = table[core];
@@ -69,20 +82,30 @@
       }
       // 「伸頸」這類加了引號的名稱：翻裡面再換成英文引號
       const q = out === null && core.match(/^「(.+)」$/);
-      if (q && !HAN.test(tr(q[1]))) out = `"${tr(q[1])}" `;
+      const inner = q ? lookup(q[1]) : null;
+      if (inner !== null) out = lang === 'en' ? `"${inner}" ` : `「${inner}」`;
       // 「雙妖同陣・紅繩結緣」這類用・串起來的標籤：逐段翻
-      for (const [sep, join] of [['・', ' · '], ['＆', ' & ']]) {
+      const joins = lang === 'en' ? [['・', ' · '], ['＆', ' & ']] : [['・', '・'], ['＆', '＆']];
+      for (const [sep, join] of joins) {
         if (out !== null || !core.includes(sep)) continue;
-        const parts = core.split(sep).map((p) => tr(p));
-        if (parts.every((p) => !HAN.test(p))) out = parts.join(join);
+        const parts = core.split(sep).map((p) => lookup(p));
+        if (parts.every((p) => p !== null)) out = parts.join(join);
       }
     }
     const res = out === null ? text : lead + out + tail;
     cache.set(text, res);
+    if (out !== null) done.add(out);
     return res;
   }
 
   const ATTRS = ['title', 'aria-label', 'alt', 'placeholder'];
+
+  // 只在譯文不同時才寫回：日文譯文仍有漢字，無條件寫入會讓屬性監看自己觸發自己、卡死頁面
+  function setAttr(el, a, v) {
+    if (!v || !HAN.test(v)) return;
+    const t = tr(v);
+    if (t !== v) el.setAttribute(a, t);
+  }
 
   // SVG 文字帶 data-fit（最大寬度）時，譯文太長就壓縮到那個寬度
   function fitSvgText(el) {
@@ -122,7 +145,7 @@
     }
     for (const a of ATTRS) {
       const v = node.getAttribute(a);
-      if (v && HAN.test(v)) node.setAttribute(a, tr(v));
+      setAttr(node, a, v);
     }
     for (let c = node.firstChild; c; c = c.nextSibling) walk(c);
   }
@@ -148,7 +171,7 @@
   function shallow(el) {
     for (const a of ATTRS) {
       const v = el.getAttribute(a);
-      if (v && HAN.test(v)) el.setAttribute(a, tr(v));
+      setAttr(el, a, v);
     }
     return { nodeType: 0 };
   }
@@ -156,11 +179,12 @@
   function setupToggle(doc) {
     const btn = doc.getElementById('homeLangBtn');
     if (!btn) return;
-    btn.textContent = lang === 'zh' ? 'EN' : '中文';
-    btn.setAttribute('aria-label', lang === 'zh' ? 'English' : '切換成中文');
+    const next = NEXT[lang];
+    btn.textContent = LABEL[next];
+    btn.setAttribute('aria-label', ARIA[next]);
     btn.addEventListener('click', () => {
       try {
-        root.localStorage.setItem(LANG_KEY, lang === 'zh' ? 'en' : 'zh');
+        root.localStorage.setItem(LANG_KEY, next);
       } catch (e) {}
       root.location.reload();
     });

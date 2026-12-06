@@ -429,6 +429,106 @@
       },
       marks: (level) => ({ kind: 'neck', rowsAt: [level.yokai.r], colsAt: [level.yokai.c] })
     },
+    nurikabe: {
+      // 從她直直隔一格的四格（上下左右各跳一格）都必須在圈外
+      name: '隔牆', short: '隔一格的四格要在圈外',
+      desc: '塗壁是一道看不見的牆：從她往上下左右各隔一格的那四格，都必須在結界外——牆後面過不去。',
+      far: (level) => {
+        const { r, c } = level.yokai;
+        return [[r - 2, c], [r + 2, c], [r, c - 2], [r, c + 2]].filter((q) => inBoard(level, q));
+      },
+      watch: (level) => YOKAI_RULES.nurikabe.far(level),
+      presetOutside: (level) => YOKAI_RULES.nurikabe.far(level),
+      partial: (level, get) => YOKAI_RULES.nurikabe.far(level).every(([r, c]) => get(r, c) !== 1),
+      bad: (level, get) => YOKAI_RULES.nurikabe.far(level).filter(([r, c]) => get(r, c) === 1),
+      marks: (level) => ({ kind: 'wall', cells: YOKAI_RULES.nurikabe.far(level) })
+    },
+    nekomata: {
+      // 上下左右恰好兩格在圈內，而且兩格成直角（不能是對面）
+      name: '雙尾', short: '恰好兩格在圈內，且成直角',
+      desc: '貓又有兩條尾巴，從身體的同一個角岔出去：她上下左右恰好兩格在結界內，而且這兩格要相鄰成直角（上＋左、上＋右……），不能是正對面。',
+      dirs: (level) => {
+        const { r, c } = level.yokai;
+        return [[r - 1, c], [r, c + 1], [r + 1, c], [r, c - 1]]; // 順時針：上右下左，相鄰索引成直角
+      },
+      watch: (level) => YOKAI_RULES.nekomata.dirs(level).filter((q) => inBoard(level, q)),
+      corners: (level) => [[0, 1], [1, 2], [2, 3], [3, 0]].filter(([a, b]) => {
+        const d = YOKAI_RULES.nekomata.dirs(level);
+        return inBoard(level, d[a]) && inBoard(level, d[b]);
+      }),
+      genSeed: (level, rng) => {
+        const R = YOKAI_RULES.nekomata;
+        const cs = R.corners(level);
+        if (!cs.length) return [];
+        const [a, b] = cs[Math.floor(rng() * cs.length)];
+        const d = R.dirs(level);
+        return [d[a], d[b]];
+      },
+      state: (level, get) => YOKAI_RULES.nekomata.dirs(level).map((q) => (inBoard(level, q) ? get(q[0], q[1]) : 0)),
+      growOk: (level, get) => {
+        const s = YOKAI_RULES.nekomata.state(level, get);
+        const ones = s.map((v, i) => (v === 1 ? i : -1)).filter((i) => i >= 0);
+        return ones.length < 2 || (ones.length === 2 && (ones[1] - ones[0]) % 2 === 1);
+      },
+      partial: (level, get) => {
+        const R = YOKAI_RULES.nekomata;
+        const s = R.state(level, get);
+        // 存在某個直角組合：已確定在圈內的都在組合裡，組合裡兩格都還可能在圈內
+        return R.corners(level).some(([a, b]) => s.every((v, i) => v !== 1 || i === a || i === b) && s[a] !== 0 && s[b] !== 0);
+      },
+      bad: (level, get) => {
+        const R = YOKAI_RULES.nekomata;
+        const s = R.state(level, get);
+        const ones = s.map((v, i) => (v === 1 ? i : -1)).filter((i) => i >= 0);
+        if (ones.length === 2 && (ones[1] - ones[0]) % 2 === 1) return [];
+        if (ones.length > 2) return ones.map((i) => R.dirs(level)[i]);
+        return yokaiCells(level);
+      },
+      marks: (level) => ({ kind: 'tail', cells: YOKAI_RULES.nekomata.dirs(level).filter((q) => inBoard(level, q)) })
+    },
+    kyorinrin: {
+      // 2×2 大妖：她佔的兩列圈內格數相同、兩行也相同
+      name: '卷軸', short: '她佔的兩列等量、兩行也等量',
+      desc: '經凜々是攤開的經卷：她佔住的兩橫列，圈在結界內的格數必須一樣多；她佔住的兩直行也一樣。',
+      pairs: (level) => {
+        const { r, c, w, h } = level.yokai;
+        const row = (rr) => Array.from({ length: level.cols }, (_, k) => [rr, k]);
+        const col = (cc) => Array.from({ length: level.rows }, (_, k) => [k, cc]);
+        const out = [];
+        if (h >= 2) out.push([row(r), row(r + 1)]);
+        if (w >= 2) out.push([col(c), col(c + 1)]);
+        return out;
+      },
+      watch: (level) => YOKAI_RULES.kyorinrin.pairs(level).flat(2),
+      range: (line, get) => {
+        let lo = 0;
+        let hi = 0;
+        for (const [r, c] of line) {
+          const v = get(r, c);
+          if (v === 1) { lo++; hi++; } else if (v !== 0) hi++;
+        }
+        return [lo, hi];
+      },
+      growOk: (level, get) => YOKAI_RULES.kyorinrin.pairs(level).every(([A, B]) => {
+        const R = YOKAI_RULES.kyorinrin;
+        return Math.abs(R.range(A, get)[0] - R.range(B, get)[0]) <= 1;
+      }),
+      partial: (level, get) => YOKAI_RULES.kyorinrin.pairs(level).every(([A, B]) => {
+        const R = YOKAI_RULES.kyorinrin;
+        const [a0, a1] = R.range(A, get);
+        const [b0, b1] = R.range(B, get);
+        return a0 <= b1 && b0 <= a1;
+      }),
+      bad: (level, get) => {
+        const R = YOKAI_RULES.kyorinrin;
+        const ok = R.pairs(level).every(([A, B]) => R.range(A, get)[0] === R.range(B, get)[0]);
+        return ok ? [] : yokaiCells(level);
+      },
+      marks: (level) => {
+        const { r, c } = level.yokai;
+        return { kind: 'scroll', rowsAt: [r, r + 1], colsAt: [c, c + 1] };
+      }
+    },
     nopperabo: {
       // 舊版「有數字的格子一定在圈外」等於把每張符紙的位置都送給玩家，改成需要推理的計數規則
       name: '無臉', short: '所在的列與行，圈內格數一樣多',

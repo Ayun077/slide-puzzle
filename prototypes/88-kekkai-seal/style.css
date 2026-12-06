@@ -2071,3 +2071,22 @@ html[data-lang="en"] .yokai-appear-art span {
   padding: 0 6px;
 }
 html[data-lang="en"] .act-btn.hint-btn small { margin-left: 4px; }
+
+/* 日文版：漢字改用日本字形 */
+html[data-lang="ja"] {
+  --font-ui: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+  --font-serif: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", serif;
+}
+
+/* 第四章：塗壁的磚牆、經凜々的經卷帶 */
+.rule-wall-mark {
+  fill: rgba(150, 140, 125, 0.18);
+  stroke: rgba(200, 190, 170, 0.55);
+  stroke-width: 1.2;
+}
+.rule-scroll-band {
+  fill: rgba(233, 196, 106, 0.08);
+  stroke: rgba(233, 196, 106, 0.40);
+  stroke-width: 1;
+  stroke-dasharray: 10 3 2 3;
+}
