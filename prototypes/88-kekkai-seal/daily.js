@@ -266,6 +266,33 @@
     return level;
   }
 
+  /** 依妖怪 ID 產生專屬的百鬼圖鑑封印委託（固定種子、唯一解） */
+  function buildCatalogLevel(yokaiId, yMeta, volTitle) {
+    const rng = createRng(hashSeed(`kekkai-catalog:${yokaiId}`));
+    const ySize = Generator.YOKAI_SIZES[yokaiId] || 1;
+    const size = ySize >= 3 ? 7 : ySize === 2 ? 6 : 5;
+    const isGreat = yMeta && yMeta.rank === '大妖';
+    const level = Generator.generatePuzzle(rng, {
+      rows: size,
+      cols: size,
+      yokaiId,
+      cats: ySize >= 2 ? 2 : 1,
+      torii: 1,
+      water: isGreat ? 2 : 1,
+      liars: isGreat ? 1 : 0,
+      fill: 0.45,
+      keepRatio: isGreat ? 0.16 : 0.24,
+      minDeep: isGreat ? 2 : 1
+    });
+    level.id = `catalog-${yokaiId}`;
+    level.chapter = 0;
+    level.chapterTitle = volTitle || '百鬼委託';
+    level.title = `百鬼委託・${yMeta ? yMeta.name : yokaiId}`;
+    level.subtitle = describeRules(level);
+    level.lore = (yMeta && yMeta.lore) || DAILY_LORES[0];
+    return level;
+  }
+
   /** 傳回 dateKey 的前一天（YYYY-MM-DD），以本地日期計算 */
   function previousDateKey(dateKey) {
     const [y, m, d] = dateKey.split('-').map(Number);
@@ -275,7 +302,7 @@
     return `${dt.getFullYear()}-${mm}-${dd}`;
   }
 
-  const api = { hashSeed, createRng, transformLevel, buildDailyLevel, buildEndlessLevel, endlessConfig, previousDateKey };
+  const api = { hashSeed, createRng, transformLevel, buildDailyLevel, buildEndlessLevel, buildCatalogLevel, endlessConfig, previousDateKey };
   root.KekkaiDaily = api;
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;

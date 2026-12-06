@@ -17,10 +17,10 @@
 
   const YOKAI_SIZES = {
     chochin: 1, kasa: 1, kappa: 1, wanyudo: 1,
-    ameonna: 1, nureonna: 1,
+    ameonna: 1, nureonna: 1, zashiki: 1,
     kitsunebi: 1, kudagitsune: 1, nopperabo: 1, jorogumo: 1, rokurokubi: 1, nurikabe: 1, nekomata: 1,
-    yukionna: 2, aoandon: 2, tengu: 2, hannya: 2, raiju: 2, kyorinrin: 2,
-    tamamo: 3
+    yukionna: 2, aoandon: 2, tengu: 2, hannya: 2, raiju: 2, kyorinrin: 2, umibozu: 2, ibaraki: 2,
+    tamamo: 3, gashadokuro: 3, shuten: 3, orochi: 3, otakemaru: 3
   };
 
   function shuffle(arr, rng) {
