@@ -4333,7 +4333,7 @@
       if (seal) seal.textContent = L('名札', '名札', 'Name');
       if (h) h.textContent = L('昭和遊技場 · 名札登記', '昭和遊技場・名札登録', 'Showa Parlor · Player Name');
       if (ps[0]) ps[0].textContent = L('請留下您的打珠師雅號，將刻印於番付手帖與完納證書：', '打ち師の雅号をご記入ください。番付手帖と完納証書に刻印されます：', 'Enter your player name for the ledger and clear certificates:');
-      if (ps[1]) ps[1].textContent = L('規矩很簡單：釘子你來改，珠子自己會發瘋。帳單清得掉，十國就是你的。（第壹台永遠免費）', 'ルールは簡単：釘はあなたが打ち、玉は勝手に暴れる。請求を払いきれば十国はあなたのもの。（第1台はずっと無料）', 'Simple rules: you fix the pegs, the balls go wild. Clear the bills and all ten regions are yours. (Stage 1 is always free)');
+      if (ps[1]) ps[1].textContent = L('玩法：付金錠進台改釘賺錢清帳單，贏金錠升級工坊、制霸日本十國！（第壹關永久免費打錢）', '遊び方：金塊を払い盤面を改造して稼ぎ、各波の請求を突破！第1台はいつでも無料！', 'Pay ingots to enter, mod pegs, clear wave bills & conquer 10 regions! (Stage 1 Free)');
       if (playerNameInput) playerNameInput.placeholder = L('輸入玩家名稱（最多 12 字）', '打ち師名を入力（最大12文字）', 'Player name (max 12 chars)');
       if (saveNameBtn) saveNameBtn.textContent = L('蓋印入場', '捺印して入場', 'Confirm');
       if (randomNameBtn) randomNameBtn.textContent = L('隨機昭和雅號', 'おまかせ雅号', 'Random');
