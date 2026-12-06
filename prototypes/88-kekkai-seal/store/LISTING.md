@@ -1,4 +1,4 @@
-# 《結界師・怪談封印 / Yokai Seal》上架文案（繁中／English／日本語）
+# 《百鬼注連 / Shimenawa》上架文案（繁中／English／日本語）
 
 > 這份是給開發者貼到各平台後台用的，不會部署到網站（build_portfolio 已排除 `store/`）。
 > 內容以 2026-12-06 版本為準：主線 4 章 22 關、妖怪 20 種、每日急件、無盡委託、繁中／英／日三語。
@@ -29,7 +29,7 @@
 ## 一、繁體中文（zh-TW）
 
 ### 名稱（≤30 字）
-`結界師・怪談封印：紅線推理解謎`
+`百鬼注連：紅線推理解謎`
 
 ### 簡短說明（≤80 字）
 `午夜接案，跟毒舌黑貓用一條紅線封印妖怪。每關唯一解、不用猜，純邏輯推理的和風怪談解謎。`
@@ -63,7 +63,7 @@
 ## 二、English（en-US）
 
 ### App Name (≤30 chars)
-`Yokai Seal: Red Thread Logic`
+`Shimenawa: Red Thread Logic`
 
 ### Short Description (≤80 chars)
 `Seal yokai with one red thread. One solution, no guessing, pure logic.`
@@ -98,7 +98,7 @@ Free to play, no in-app purchases. Ads only play when you choose to watch one. A
 ## 三、日本語（ja-JP）
 
 ### アプリ名（30 文字以内）
-`結界師・怪談封印：紅い糸の推理パズル`
+`百鬼注連：紅い糸の推理パズル`
 
 ### 簡単な説明（80 文字以内）
 `真夜中の依頼を受け、毒舌な黒猫と紅い糸一本で妖怪を封じる。答えは必ずひとつ、推理だけで解ける和風怪談パズル。`
@@ -131,7 +131,7 @@ Free to play, no in-app purchases. Ads only play when you choose to watch one. A
 
 ## 四、CrazyGames 後台欄位
 
-- **Title**：`Yokai Seal`
+- **Title**：`Shimenawa: Red Thread Logic`
 - **Category**：Puzzle → Logic
 - **Tags**：`puzzle`、`logic`、`japanese`、`yokai`、`cat`、`daily`、`relaxing`
 - **Short description**：同上英文簡短說明
