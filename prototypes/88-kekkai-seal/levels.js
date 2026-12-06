@@ -99,9 +99,23 @@
   ]
 };
 
+  const YOKAI_VOLUMES = [
+    { vol: 1, title: '卷一・夜路行燈', target: 10 },
+    { vol: 2, title: '卷二・雨夜水魅', target: 10 },
+    { vol: 3, title: '卷三・狐狸嫁娶', target: 10 },
+    { vol: 4, title: '卷四・古物付喪', target: 10 },
+    { vol: 5, title: '卷五・屋敷異聞', target: 10 },
+    { vol: 6, title: '卷六・山野精怪', target: 10 },
+    { vol: 7, title: '卷七・海港怪談', target: 10 },
+    { vol: 8, title: '卷八・怨念惡鬼', target: 10 },
+    { vol: 9, title: '卷九・百獸神異', target: 10 },
+    { vol: 10, title: '卷十・百鬼大妖', target: 10 }
+  ];
+
   const YOKAI_CATALOG = [
   {
     "id": "chochin",
+    "vol": 1,
     "name": "提燈小僧",
     "rank": "妖怪",
     "sizeLabel": "1×1",
@@ -112,6 +126,7 @@
   },
   {
     "id": "kasa",
+    "vol": 4,
     "name": "唐傘小僧",
     "rank": "妖怪",
     "sizeLabel": "1×1",
@@ -122,6 +137,7 @@
   },
   {
     "id": "kappa",
+    "vol": 2,
     "name": "河童",
     "rank": "妖怪",
     "sizeLabel": "1×1",
@@ -132,6 +148,7 @@
   },
   {
     "id": "wanyudo",
+    "vol": 1,
     "name": "輪入道",
     "rank": "妖怪",
     "sizeLabel": "1×1",
@@ -142,6 +159,7 @@
   },
   {
     "id": "yukionna",
+    "vol": 6,
     "name": "雪女",
     "rank": "妖怪",
     "sizeLabel": "2×2",
@@ -152,6 +170,7 @@
   },
   {
     "id": "ameonna",
+    "vol": 2,
     "name": "雨女",
     "rank": "妖怪",
     "sizeLabel": "1×1",
@@ -162,6 +181,7 @@
   },
   {
     "id": "nureonna",
+    "vol": 2,
     "name": "濡女",
     "rank": "妖怪",
     "sizeLabel": "1×1",
@@ -172,6 +192,7 @@
   },
   {
     "id": "aoandon",
+    "vol": 1,
     "name": "青行燈",
     "rank": "妖怪",
     "sizeLabel": "2×2",
@@ -182,6 +203,7 @@
   },
   {
     "id": "tengu",
+    "vol": 10,
     "name": "大天狗",
     "rank": "大妖",
     "sizeLabel": "2×2",
@@ -192,6 +214,7 @@
   },
   {
     "id": "raiju",
+    "vol": 10,
     "name": "雷獸",
     "rank": "大妖",
     "sizeLabel": "2×2",
@@ -202,6 +225,7 @@
   },
   {
     "id": "kitsunebi",
+    "vol": 3,
     "name": "狐火",
     "rank": "妖怪",
     "sizeLabel": "1×1",
@@ -212,6 +236,7 @@
   },
   {
     "id": "kudagitsune",
+    "vol": 3,
     "name": "管狐",
     "rank": "妖怪",
     "sizeLabel": "1×1",
@@ -222,6 +247,7 @@
   },
   {
     "id": "jorogumo",
+    "vol": 6,
     "name": "絡新婦",
     "rank": "妖怪",
     "sizeLabel": "1×1",
@@ -232,6 +258,7 @@
   },
   {
     "id": "rokurokubi",
+    "vol": 5,
     "name": "轆轤首",
     "rank": "妖怪",
     "sizeLabel": "1×1",
@@ -242,6 +269,7 @@
   },
   {
     "id": "nopperabo",
+    "vol": 1,
     "name": "のっぺらぼう",
     "rank": "妖怪",
     "sizeLabel": "1×1",
@@ -252,6 +280,7 @@
   },
   {
     "id": "nurikabe",
+    "vol": 1,
     "name": "塗壁",
     "rank": "妖怪",
     "sizeLabel": "1×1",
@@ -262,6 +291,7 @@
   },
   {
     "id": "nekomata",
+    "vol": 9,
     "name": "貓又",
     "rank": "妖怪",
     "sizeLabel": "1×1",
@@ -272,6 +302,7 @@
   },
   {
     "id": "kyorinrin",
+    "vol": 10,
     "name": "經凜々",
     "rank": "大妖",
     "sizeLabel": "2×2",
@@ -282,6 +313,7 @@
   },
   {
     "id": "hannya",
+    "vol": 10,
     "name": "般若",
     "rank": "大妖",
     "sizeLabel": "2×2",
@@ -292,6 +324,7 @@
   },
   {
     "id": "tamamo",
+    "vol": 10,
     "name": "玉藻前",
     "rank": "大妖",
     "sizeLabel": "3×3",
@@ -299,6 +332,83 @@
     "lore": "擁有九條火焰長尾的絕世大妖狐，其妖力足以扭曲整座街區的空間與法則。",
     "taunt": "「呵呵，你就是那隻貓的新主人？」",
     "sealLine": "「這一次……就算你贏了。」"
+  },
+  {
+    "id": "zashiki",
+    "vol": 5,
+    "name": "座敷童子",
+    "rank": "妖怪",
+    "sizeLabel": "1×1",
+    "img": "assets/zashiki.png",
+    "lore": "住在老宅和室裡的小女孩精靈。聽見她在走廊拍手鞠的聲音時，表示家運正在興旺。",
+    "taunt": "「大哥哥、來陪我拍球嘛——一、二、三！」",
+    "sealLine": "「嘻嘻……今天玩得好開心，明天再見喔。」"
+  },
+  {
+    "id": "umibozu",
+    "vol": 7,
+    "name": "海坊主",
+    "rank": "妖怪",
+    "sizeLabel": "2×2",
+    "img": "assets/umibozu.png",
+    "lore": "深夜從漆黑海面緩緩浮現的巨大僧侶形海妖，會向夜航船隻索討水桶。",
+    "taunt": "「……把水桶，借給貧僧吧……」",
+    "sealLine": "「海浪平息了……貧僧這便退去。」"
+  },
+  {
+    "id": "gashadokuro",
+    "vol": 10,
+    "name": "荒骷髏",
+    "rank": "大妖",
+    "sizeLabel": "3×3",
+    "img": "assets/gashadokuro.png",
+    "lore": "無數戰死者怨氣與白骨凝結而成的巨大骸骨妖，出沒時耳邊會響起「嘎吱、嘎吱」的咬牙聲。",
+    "taunt": "「嘎吱……把你的溫熱氣息，分給我……」",
+    "sealLine": "「骨灰……終於能安眠了……」"
+  },
+  {
+    "id": "shuten",
+    "vol": 10,
+    "name": "酒吞童子",
+    "rank": "大妖",
+    "sizeLabel": "3×3",
+    "img": "assets/shuten.png",
+    "lore": "盤據大江山的百鬼之王，端著烈焰大酒盞豪飲，連神佛都要忌憚三分的鬼族霸主。",
+    "taunt": "「哈哈哈哈！區區紅線，也想鎖住本王的酒興？」",
+    "sealLine": "「好酒……可惜這盞，喝不完囉……」"
+  },
+  {
+    "id": "ibaraki",
+    "vol": 10,
+    "name": "茨木童子",
+    "rank": "大妖",
+    "sizeLabel": "2×2",
+    "img": "assets/ibaraki.png",
+    "lore": "酒吞童子的副手，曾在羅生門被斬斷一臂後又親手奪回的銀髮鬼將。",
+    "taunt": "「想斷我一臂？先接住這把鬼切再說！」",
+    "sealLine": "「切……這條紅線，比刀還利。」"
+  },
+  {
+    "id": "orochi",
+    "vol": 10,
+    "name": "八岐大蛇",
+    "rank": "大妖",
+    "sizeLabel": "3×3",
+    "img": "assets/orochi.png",
+    "lore": "擁有八首八尾、盤踞古國溪谷的太古邪龍，吐息便能喚來連日暴雨與雷雲。",
+    "taunt": "「嘶——八顆頭同時盯著你，你逃得掉嗎？」",
+    "sealLine": "「八首……全數垂下了……」"
+  },
+  {
+    "id": "otakemaru",
+    "vol": 10,
+    "name": "大嶽丸",
+    "rank": "大妖",
+    "sizeLabel": "3×3",
+    "img": "assets/otakemaru.png",
+    "lore": "鈴鹿山的傳說鬼神，身後懸浮三口神通魔劍，能召來黑雲與金雷護體。",
+    "taunt": "「三劍齊發！天雷地火，豈容你結界！」",
+    "sealLine": "「三劍折鋒……鈴鹿山，靜下來了。」"
   }
 ];
 
@@ -3466,9 +3576,10 @@
 ];
 
   root.STORY_DATA = STORY_DATA;
+  root.YOKAI_VOLUMES = YOKAI_VOLUMES;
   root.YOKAI_CATALOG = YOKAI_CATALOG;
   root.KEKKAI_LEVELS = KEKKAI_LEVELS;
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { STORY_DATA, YOKAI_CATALOG, KEKKAI_LEVELS };
+    module.exports = { STORY_DATA, YOKAI_VOLUMES, YOKAI_CATALOG, KEKKAI_LEVELS };
   }
 })(typeof window !== 'undefined' ? window : globalThis);

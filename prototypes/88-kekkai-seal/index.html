@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=52" />
+  <link rel="stylesheet" href="style.css?v=54" />
 </head>
 <body data-theme="kachiiro-yakou">
   <!-- Shared Atmospheric Altar Backdrop (Rotating Japanese Compass + Drifting Spirit Dust) -->
@@ -187,6 +187,12 @@
       </div>
     </section>
 
+    <!-- 夜巡進度列：無盡委託才顯示 -->
+    <section class="night-strip hidden" id="nightStrip">
+      <div class="ns-line" id="nightStripLine"></div>
+      <div class="ns-cap"><span id="nightStripLeft"></span><span id="nightStripRight"></span></div>
+    </section>
+
     <!-- Chapter 1 Companion Cat Whisper -->
     <section class="cat-dialogue-bar hidden" id="catDialogueBar">
       <img class="cat-avatar" src="assets/sumimaru.png" alt="墨丸" />
@@ -350,11 +356,67 @@
   </div>
 
   <!-- Fail / 結界反噬 Overlay -->
+  <!-- 夜巡出發：路線、出發點、今日提燈報酬 -->
+  <div class="overlay" id="nightOverlay">
+    <div class="modal-card washi-card">
+      <div class="modal-header">
+        <h2>夜巡</h2>
+        <button class="icon-btn seal-close" id="closeNightBtn" type="button" aria-label="關閉">✕</button>
+      </div>
+      <div class="washi-scroll">
+        <div class="nr-sec">今夜的路線<small id="nightBest"></small></div>
+        <div class="nr-route"><div class="nr-rope" id="nightRope"></div><div class="nr-nights" id="nightRoute"></div>
+          <div class="nr-cap"><span>紅繩＝上次走到的位置</span><span>第 9 夜過後天亮結案</span></div></div>
+        <div class="nr-sec">出發點</div>
+        <div id="nightStarts"></div>
+        <div class="nr-sec nr-sec-gap">今日提燈報酬<small>每天 0:00 重置</small></div>
+        <div class="nr-rw" id="nightRewards"></div>
+      </div>
+      <div class="nr-foot"><span id="nightRevive"></span><button class="primary-btn" id="nightGoBtn" type="button">出發</button></div>
+    </div>
+  </div>
+
+  <!-- 點亮提燈（第 3／6 夜） -->
+  <div class="overlay" id="lampOverlay">
+    <div class="modal-card victory-card lamp-card">
+      <div class="victory-badge" id="lampBadge"></div>
+      <span class="yl lit big"><b id="lampChar"></b></span>
+      <h2 class="victory-title" id="lampTitle"></h2>
+      <p class="fail-desc" id="lampDesc"></p>
+      <div class="gain-row"><span id="lampGain"></span></div>
+      <div class="lamp-row" id="lampRow"></div>
+      <div class="two-btn">
+        <button class="secondary-btn" id="lampHomeBtn" type="button">先收工</button>
+        <button class="primary-btn" id="lampNextBtn" type="button"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 天亮結案（撐過第 9 夜） -->
+  <div class="overlay" id="dawnOverlay">
+    <div class="dawn-sun"></div><div class="dawn-hill"></div>
+    <div class="dawn-head"><h2>天明</h2><p>九夜巡畢・百鬼退散</p></div>
+    <div class="modal-card victory-card dawn-card">
+      <div class="dawn-stamp">天明</div>
+      <div class="victory-badge">夜巡結案</div>
+      <div class="dawn-stats">
+        <div><b id="dawnNights"></b>夜</div><div><b id="dawnMiss"></b>失誤</div><div><b id="dawnTime"></b>用時</div>
+      </div>
+      <div class="dawn-gain" id="dawnGain"></div>
+      <div class="dawn-btns">
+        <button class="primary-btn" id="dawnHomeBtn" type="button">收工回家</button>
+        <button class="secondary-btn" id="dawnMoreBtn" type="button">繼續逢魔時<small>不再給勾玉，只比最高夜數</small></button>
+      </div>
+    </div>
+  </div>
+
   <div class="overlay" id="failOverlay">
     <div class="modal-card fail-card">
       <div class="fail-badge">靈火燒盡・結界反噬</div>
       <h2 class="fail-title">妖怪掙脫了封印</h2>
       <p class="fail-desc">三盞靈火都燒完了。陣形還留在盤上，補滿靈火後，從閃紅的地方改起。</p>
+      <div class="keep-box hidden" id="failKeep"></div>
+      <div class="unlock-box hidden" id="failUnlock"><div class="no" id="failUnlockNo"></div><div id="failUnlockText"></div></div>
       <div class="modal-actions single">
         <button class="secondary-btn hidden" id="reviveBtn" type="button">燒一張續命符</button>
         <button class="secondary-btn hidden" id="adReviveBtn" type="button">看廣告續命（每次挑戰一次）</button>
@@ -468,15 +530,15 @@
     </div>
   </div>
 
-  <script src="levels.js?v=19"></script>
-  <script src="solver.js?v=20"></script>
-  <script src="generator.js?v=19"></script>
-  <script src="daily.js?v=17"></script>
+  <script src="levels.js?v=21"></script>
+  <script src="solver.js?v=22"></script>
+  <script src="generator.js?v=21"></script>
+  <script src="daily.js?v=18"></script>
   <script src="audio.js?v=12"></script>
   <script src="platform.js?v=1"></script>
-  <script src="game.js?v=57"></script>
-  <script src="i18n/en.js?v=14"></script>
-  <script src="i18n/ja.js?v=14"></script>
+  <script src="game.js?v=59"></script>
+  <script src="i18n/en.js?v=15"></script>
+  <script src="i18n/ja.js?v=15"></script>
   <script src="i18n/i18n.js?v=5"></script>
 </body>
 </html>

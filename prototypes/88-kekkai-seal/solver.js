@@ -640,6 +640,139 @@
         return ins.length > want ? ins.filter(([r, c]) => !isYokaiCell(level, r, c)) : yokaiCells(level);
       },
       marks: (level) => ({ kind: 'tails', cells: [] })
+    },
+    zashiki: {
+      ...((typeof Object !== 'undefined') ? {} : {}),
+      name: '福童', short: '身邊至少兩格在圈內',
+      desc: '座敷童子怕孤單：她上下左右至少兩格要留在結界內陪她拍球。',
+      watch: (level) => yokaiNeighbors(level),
+      genSeed: (level, rng) => {
+        const nb = yokaiNeighbors(level).slice();
+        const out = [];
+        while (out.length < 2 && nb.length) out.push(nb.splice(Math.floor(rng() * nb.length), 1)[0]);
+        return out;
+      },
+      partial: (level, get) => yokaiNeighbors(level).filter(([r, c]) => get(r, c) !== 0).length >= 2,
+      bad: (level, get) => (yokaiNeighbors(level).filter(([r, c]) => get(r, c) === 1).length >= 2 ? [] : yokaiCells(level)),
+      marks: (level) => ({ kind: 'glow', cells: yokaiNeighbors(level) })
+    },
+    umibozu: {
+      name: '海潮', short: '身邊八格都要圈進來',
+      desc: '海坊主周身湧起黑潮：他四周緊鄰的格子都必須納入結界內。',
+      watch: (level) => yokaiNeighbors(level),
+      presetInside: (level) => yokaiNeighbors(level),
+      partial: (level, get) => yokaiNeighbors(level).every(([r, c]) => get(r, c) !== 0),
+      bad: (level, get) => yokaiNeighbors(level).filter(([r, c]) => get(r, c) !== 1),
+      marks: (level) => ({ kind: 'rain', cells: yokaiNeighbors(level) })
+    },
+    gashadokuro: {
+      name: '饑骨', short: '身邊至少一格是三面紅線的死巷',
+      desc: '荒骷髏的怨骨會撐破平直的邊界：四周相鄰格裡，至少要有一格被紅線圍住三邊。',
+      watch: (level) => {
+        const out = [];
+        for (const [r, c] of yokaiNeighbors(level)) {
+          out.push([r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]);
+        }
+        return out.filter(([r, c]) => r >= 0 && r < level.rows && c >= 0 && c < level.cols);
+      },
+      genSeed: (level, rng) => {
+        const nb = yokaiNeighbors(level);
+        return nb.length ? [nb[Math.floor(rng() * nb.length)]] : [];
+      },
+      partial: (level, get) => yokaiNeighbors(level).some(([r, c]) => grudgeState(level, get, r, c) !== 'no'),
+      bad: (level, get) => {
+        const nb = yokaiNeighbors(level);
+        if (nb.some(([r, c]) => grudgeState(level, get, r, c) === 'yes')) return [];
+        return yokaiCells(level).concat(nb.filter(([r, c]) => get(r, c) === 1));
+      },
+      marks: (level) => ({ kind: 'grudge', cells: yokaiNeighbors(level) })
+    },
+    shuten: {
+      name: '鬼酒', short: '身邊至少兩格在圈內',
+      desc: '酒吞童子嗜酒如命：他上下左右至少兩格要留在結界內陪飲。',
+      watch: (level) => yokaiNeighbors(level),
+      genSeed: (level, rng) => {
+        const nb = yokaiNeighbors(level).slice();
+        const out = [];
+        while (out.length < 2 && nb.length) out.push(nb.splice(Math.floor(rng() * nb.length), 1)[0]);
+        return out;
+      },
+      partial: (level, get) => yokaiNeighbors(level).filter(([r, c]) => get(r, c) !== 0).length >= 2,
+      bad: (level, get) => (yokaiNeighbors(level).filter(([r, c]) => get(r, c) === 1).length >= 2 ? [] : yokaiCells(level)),
+      marks: (level) => ({ kind: 'glow', cells: yokaiNeighbors(level) })
+    },
+    ibaraki: {
+      name: '鬼腕', short: '身邊至少一格是三面紅線的死巷',
+      desc: '茨木童子的鬼氣在轉角凝結：四周相鄰格裡，至少要有一格被紅線圍住三邊。',
+      watch: (level) => {
+        const out = [];
+        for (const [r, c] of yokaiNeighbors(level)) {
+          out.push([r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]);
+        }
+        return out.filter(([r, c]) => r >= 0 && r < level.rows && c >= 0 && c < level.cols);
+      },
+      genSeed: (level, rng) => {
+        const nb = yokaiNeighbors(level);
+        return nb.length ? [nb[Math.floor(rng() * nb.length)]] : [];
+      },
+      partial: (level, get) => yokaiNeighbors(level).some(([r, c]) => grudgeState(level, get, r, c) !== 'no'),
+      bad: (level, get) => {
+        const nb = yokaiNeighbors(level);
+        if (nb.some(([r, c]) => grudgeState(level, get, r, c) === 'yes')) return [];
+        return yokaiCells(level).concat(nb.filter(([r, c]) => get(r, c) === 1));
+      },
+      marks: (level) => ({ kind: 'grudge', cells: yokaiNeighbors(level) })
+    },
+    orochi: {
+      name: '八首', short: '除本體外恰好再圈 8 格',
+      desc: '結界內除了八岐大蛇本身，恰好還要再圈住 8 格——一格一顆龍首。牠身邊還藏著狐面假數。',
+      watch: (level) => allCells(level),
+      targetSize: (level) => level.yokai.w * level.yokai.h + 8,
+      liarNear: true,
+      growOk: (level, get) => allCells(level).filter(([r, c]) => get(r, c) === 1).length <= level.yokai.w * level.yokai.h + 8,
+      partial: (level, get) => {
+        const want = level.yokai.w * level.yokai.h + 8;
+        let ones = 0;
+        let open = 0;
+        for (const [r, c] of allCells(level)) {
+          const v = get(r, c);
+          if (v === 1) ones++;
+          else if (v === -1) open++;
+        }
+        return ones <= want && ones + open >= want;
+      },
+      bad: (level, get) => {
+        const want = level.yokai.w * level.yokai.h + 8;
+        const ins = allCells(level).filter(([r, c]) => get(r, c) === 1);
+        if (ins.length === want) return [];
+        return ins.length > want ? ins.filter(([r, c]) => !isYokaiCell(level, r, c)) : yokaiCells(level);
+      },
+      marks: () => ({ kind: 'tails', cells: [] })
+    },
+    otakemaru: {
+      name: '三明劍', short: '所在的列與行，圈內要連成一段',
+      desc: '大嶽丸的三把神通劍震動十字天雷：他所在的每一橫列與每一直行，圈內格子都必須連成一整段。',
+      lines: (level) => {
+        const { rows, cols } = level;
+        const { r, c, w, h } = level.yokai;
+        const out = [];
+        for (let dr = 0; dr < h; dr++) out.push(Array.from({ length: cols }, (_, k) => [r + dr, k]));
+        for (let dc = 0; dc < w; dc++) out.push(Array.from({ length: rows }, (_, k) => [k, c + dc]));
+        return out;
+      },
+      watch: (level) => YOKAI_RULES.otakemaru.lines(level).flat(),
+      partial: (level, get) => YOKAI_RULES.otakemaru.lines(level).every((line) => !runBroken(line.map(([r, c]) => get(r, c)))),
+      bad: (level, get) => {
+        const out = [];
+        for (const line of YOKAI_RULES.otakemaru.lines(level)) {
+          if (runBroken(line.map(([r, c]) => get(r, c)))) out.push(...line.filter(([r, c]) => get(r, c) === 1));
+        }
+        return out;
+      },
+      marks: (level) => {
+        const { r, c, w, h } = level.yokai;
+        return { kind: 'bolt', rowsAt: Array.from({ length: h }, (_, i) => r + i), colsAt: Array.from({ length: w }, (_, i) => c + i) };
+      }
     }
   };
 
