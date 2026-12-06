@@ -64,7 +64,8 @@
     if (cache.has(text)) return cache.get(text);
     const lead = text.match(/^\s*/)[0];
     const tail = text.match(/\s*$/)[0];
-    const core = text.trim();
+    // 中文對話框會在標點後插零寬空白當換行點，查表前拿掉
+    const core = text.trim().replace(/\u200b/g, '');
     if (done.has(core)) return text;
     let out = null;
     if (Object.prototype.hasOwnProperty.call(table, core)) {
