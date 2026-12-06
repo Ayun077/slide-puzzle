@@ -2552,6 +2552,44 @@ html[data-lang="ja"] {
   height: 64px;
   object-fit: contain;
   filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6));
+  cursor: pointer;
+  z-index: 3;
+  transition: transform 0.15s ease;
+}
+.home-case-cat:hover {
+  transform: scale(1.06);
+}
+.home-case-cat.hop {
+  animation: catHop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes catHop {
+  0% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-9px) scale(1.08); }
+  100% { transform: translateY(0) scale(1); }
+}
+.home-cat-bubble {
+  position: absolute;
+  left: 52px;
+  bottom: 44px;
+  max-width: min(56vw, 210px);
+  padding: 5px 10px;
+  background: var(--bg-shell);
+  border: 1px solid rgba(233, 196, 106, 0.55);
+  border-radius: 10px 10px 10px 2px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  color: var(--text-main);
+  font-size: 11px;
+  line-height: 1.38;
+  text-align: left;
+  z-index: 4;
+  pointer-events: none;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.home-cat-bubble.hidden {
+  display: none;
 }
 @keyframes homeCaseFloat {
   0%, 100% { transform: translateY(0); }
@@ -2939,3 +2977,486 @@ body { --thread: var(--vermilion); }
   box-shadow: inset 0 0 0 8px var(--bg-panel), inset 0 0 0 11px var(--thread), 0 0 8px -2px var(--thread);
 }
 .shrine-up-btn.is-active { border-color: var(--text-muted); color: var(--text-muted); opacity: 1; }
+
+/* =========================================================
+   Organic Craft Polish: Breaking Boxy / Grid-Like Edges
+   ========================================================= */
+/* 1. 頂部列膠囊化與圓形朱印 */
+.brand-seal {
+  border-radius: 50%;
+  transform: rotate(-6deg);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.altar-back-btn,
+.icon-btn,
+.level-pill-btn {
+  border-radius: 999px;
+}
+
+.status-pill {
+  border-left: none;
+  padding-left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.status-pill::before {
+  content: '•';
+  opacity: 0.45;
+  font-size: 12px;
+}
+
+/* 2. 墨丸台詞列與妖術列：去豎線改柔和浮游膠囊 */
+.cat-dialogue-bar,
+.yokai-rule-bar {
+  border-left: none;
+  border-radius: 14px;
+  padding: 4px 10px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.cat-avatar {
+  border-radius: 50%;
+}
+
+.cat-badge,
+.yokai-rule-badge {
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+/* 3. 棋盤容器柔和光暈 */
+.board-wrap {
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(233, 196, 106, 0.055), transparent 68%),
+    var(--bg-board);
+  box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.46);
+}
+
+.fuda {
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.48));
+}
+
+.kekkai-line {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 4. 底部操作列高低節奏：正圓工具鈕 ＋ 護符膠囊 ＋ 圓潤御印主鈕 */
+.action-group {
+  align-items: center;
+  gap: 10px;
+}
+
+.action-group .act-btn.util-btn {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.action-group .act-btn.hint-btn {
+  height: 44px;
+  border-radius: 22px;
+  border: 1px solid rgba(233, 196, 106, 0.42);
+  background: linear-gradient(180deg, rgba(233, 196, 106, 0.14), rgba(233, 196, 106, 0.04));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 210, 0.16),
+    0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.action-group .act-btn.cast-btn {
+  height: 50px;
+  border-radius: 14px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 235, 215, 0.28),
+    0 4px 0 rgba(120, 20, 28, 0.78),
+    0 6px 14px rgba(0, 0, 0, 0.38);
+}
+
+.action-group .act-btn.cast-btn.loop-ready {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 225, 0.45),
+    0 4px 0 #7a1922,
+    0 0 18px var(--vermilion-glow);
+}
+
+/* =========================================================
+   Shimenawa Home & Twisted-Rope Washi Board Craft Overhaul
+   ========================================================= */
+/* --- 首頁頂端注連繩＋紙垂 --- */
+.home-shimenawa {
+  width: calc(100% + 28px);
+  margin: -10px -14px -6px;
+  pointer-events: none;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.shimenawa-svg {
+  display: block;
+  width: 100%;
+  height: 46px;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+}
+
+.shide-sway {
+  animation: shideSway 4.2s ease-in-out infinite;
+}
+.shide-delay-1 { animation-delay: -1.1s; }
+.shide-delay-2 { animation-delay: -2.3s; }
+.shide-delay-3 { animation-delay: -3.2s; }
+
+@keyframes shideSway {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(3deg); }
+}
+
+/* --- 首頁：拿掉長方形卡片，改為滿月＋斜掛直式符紙 --- */
+.home-case {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 2px 4px !important;
+  gap: 6px !important;
+}
+
+.home-case-stage {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 148px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.home-moon {
+  position: relative;
+  width: min(46vw, 178px);
+  height: min(46vw, 178px);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 38% 35%, #fff9e6 0%, #f3dfb0 42%, #cbb07a 78%, rgba(203, 176, 122, 0.12) 100%);
+  box-shadow:
+    0 0 28px rgba(243, 223, 176, 0.32),
+    0 0 60px rgba(233, 196, 106, 0.14),
+    inset -8px -10px 22px rgba(90, 68, 36, 0.25);
+  flex-shrink: 0;
+}
+
+.home-moon .home-case-yokai {
+  max-width: 78%;
+  max-height: 78%;
+  width: auto;
+  height: auto;
+}
+
+.home-moon .home-case-cat {
+  left: -10px;
+  bottom: -6px;
+  width: 58px;
+  height: 58px;
+}
+
+.home-moon .home-cat-bubble {
+  left: 44px;
+  bottom: 40px;
+}
+
+.home-case-ofuda {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  background: linear-gradient(170deg, #f6eedb 0%, #e7dac0 100%);
+  color: #2b2118;
+  border: 1px solid rgba(90, 66, 40, 0.55);
+  border-radius: 3px;
+  padding: 16px 10px 12px;
+  min-height: 132px;
+  max-height: 174px;
+  transform: rotate(4.5deg);
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.48),
+    inset 0 0 0 1px rgba(255, 252, 240, 0.6);
+  flex-shrink: 0;
+}
+
+.ofuda-band {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  right: 5px;
+  height: 6px;
+  background: var(--vermilion);
+  opacity: 0.88;
+  border-radius: 1px;
+}
+
+.home-case-ofuda .home-case-no {
+  font-family: var(--font-serif);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #8e1f26;
+  letter-spacing: 0.14em;
+}
+
+.home-case-ofuda .home-case-chapter {
+  font-family: var(--font-serif);
+  font-size: 10px;
+  color: #6b533b;
+  letter-spacing: 0.1em;
+}
+
+.home-case-ofuda .home-case-title {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 800;
+  color: #1f1710;
+  letter-spacing: 0.14em;
+  line-height: 1.25;
+}
+
+/* --- 首頁：「繼續委託／接取委託」大圓印 --- */
+.home-actions .home-start-btn {
+  width: 84px !important;
+  height: 84px !important;
+  border-radius: 50% !important;
+  margin: 0 auto;
+  padding: 6px !important;
+  font-size: 14.5px !important;
+  line-height: 1.18 !important;
+  letter-spacing: 0.16em !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transform: rotate(-3deg);
+  border: 2.5px solid #ff7a70 !important;
+  background: radial-gradient(circle at 35% 30%, #ef4754 0%, #c92a37 72%, #9a1b26 100%) !important;
+  color: #fff6ea !important;
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 240, 215, 0.35),
+    0 5px 0 #6e141c,
+    0 10px 20px rgba(0, 0, 0, 0.48) !important;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.home-actions .home-start-btn:active {
+  transform: rotate(-3deg) translateY(3px) scale(0.95) !important;
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 240, 215, 0.35),
+    0 2px 0 #6e141c,
+    0 4px 10px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* --- 首頁底部分頁：小圖示＋字 --- */
+.home-tab {
+  gap: 2px;
+  padding: 6px 4px;
+}
+
+.home-tab-icon {
+  color: var(--gold);
+  opacity: 0.9;
+  margin-bottom: 1px;
+}
+
+/* --- 盤面：毛邊和紙底板 ＋ 方正無框格 ＋ 淡淡墨線網格 --- */
+.board-washi-sheet {
+  fill: var(--bg-panel);
+  stroke: rgba(233, 196, 106, 0.2);
+  stroke-width: 1.2;
+}
+
+[data-theme="ukiyo-washi"] .board-washi-sheet {
+  fill: #efe5cf;
+  stroke: rgba(110, 82, 52, 0.3);
+}
+
+.cell-rect {
+  stroke: none !important;
+}
+
+.board-ink-grid line {
+  stroke: rgba(233, 196, 106, 0.16);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+[data-theme="ukiyo-washi"] .board-ink-grid line {
+  stroke: rgba(65, 48, 32, 0.22);
+}
+
+/* --- 盤面紅線：兩層交錯扭繩 ＋ 轉角改圓 ＋ 四角紙垂 --- */
+.kekkai-line {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.kekkai-rope-dark {
+  stroke: rgba(95, 12, 20, 0.68);
+  stroke-width: 4.2;
+  stroke-dasharray: 5 5;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.kekkai-rope-light {
+  stroke: rgba(255, 224, 196, 0.58);
+  stroke-width: 2.2;
+  stroke-dasharray: 5 5;
+  stroke-dashoffset: 5;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.app-shell.purified .kekkai-rope-dark {
+  stroke: rgba(135, 92, 18, 0.65);
+}
+
+.app-shell.purified .kekkai-rope-light {
+  stroke: rgba(255, 250, 225, 0.72);
+}
+
+.kekkai-shide {
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
+  animation: boardShideIn 0.32s ease-out;
+}
+
+@keyframes boardShideIn {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; }
+}
+
+/* --- 盤面底部：「結界發動」改圓印、復原與重置改小圓鈕 --- */
+.action-group {
+  align-items: center;
+  gap: 10px;
+}
+
+.action-group .act-btn.util-btn {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.action-group .act-btn.hint-btn {
+  height: 40px;
+  border-radius: 20px;
+}
+
+.action-group .act-btn.cast-btn {
+  flex: 0 0 64px;
+  min-width: 64px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  padding: 4px;
+  font-size: clamp(10.5px, 2.8vw, 12.5px);
+  line-height: 1.12;
+  letter-spacing: 0.08em;
+  transform: rotate(-3deg);
+  box-shadow:
+    inset 0 0 0 3px var(--bg-shell),
+    inset 0 0 0 4px rgba(230, 57, 70, 0.48),
+    0 4px 0 rgba(110, 18, 25, 0.8);
+}
+
+.action-group .act-btn.cast-btn.loop-ready {
+  box-shadow:
+    inset 0 0 0 2.5px rgba(255, 245, 225, 0.5),
+    0 4px 0 #7a1922,
+    0 0 20px var(--vermilion-glow);
+}
+
+.action-group .act-btn.cast-btn:active:not(:disabled) {
+  transform: rotate(-3deg) translateY(2px) scale(0.95);
+}
+
+/* =========================================================
+   2026-12-06：新版首頁修正
+   圓印按鈕的字排成 2×2 印文、拿掉舊長條按鈕的紅線與「受」字、
+   注連繩加粗、墨丸對話框移到滿月下方不遮剪影
+   ========================================================= */
+.shimenawa-svg { height: 54px; }
+
+.home-actions .home-start-btn::before,
+.home-actions .home-start-btn::after { display: none !important; }
+.home-actions .home-start-btn {
+  width: 92px !important;
+  height: 92px !important;
+  padding: 0 24px !important;
+  font-size: 17px !important;
+  line-height: 1.15 !important;
+  letter-spacing: 0.08em !important;
+  word-break: break-all;
+  white-space: normal !important;
+}
+/* 英文、日文字比較長：縮小字級、放寬可用寬度 */
+html[data-lang="en"] .home-actions .home-start-btn {
+  padding: 0 8px !important;
+  font-size: 13px !important;
+  letter-spacing: 0.04em !important;
+  word-break: normal;
+}
+html[data-lang="ja"] .home-actions .home-start-btn {
+  padding: 0 14px !important;
+  font-size: 14px !important;
+  letter-spacing: 0.02em !important;
+}
+
+/* 墨丸的話放在滿月正下方，尾巴朝上指著墨丸 */
+.home-case-stage { padding-bottom: 38px; }
+.home-moon .home-cat-bubble {
+  left: -8px;
+  bottom: auto;
+  top: calc(100% + 6px);
+  max-width: min(72vw, 260px);
+  border-radius: 2px 10px 10px 10px;
+  -webkit-line-clamp: 2;
+}
+
+/* 英文的符紙改橫排，直排會把字母一個個疊起來 */
+html[data-lang="en"] .home-case-ofuda {
+  writing-mode: horizontal-tb;
+  text-orientation: mixed;
+  align-items: flex-start;
+  width: 128px;
+  min-height: 0;
+  max-height: none;
+  padding: 16px 10px 10px;
+  gap: 3px;
+}
+html[data-lang="en"] .home-case-ofuda .home-case-title {
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  text-align: left;
+}
+html[data-lang="en"] .home-case-ofuda .home-case-no,
+html[data-lang="en"] .home-case-ofuda .home-case-chapter { letter-spacing: 0.04em; }
+
+/* 矮螢幕：滿月縮小、委託簡訊收起來，讓墨丸的話有位置 */
+@media (max-height: 700px) {
+  .home-moon { width: 128px; height: 128px; }
+  .home-moon .home-case-cat { width: 46px; height: 46px; left: -12px; }
+  .home-case-ofuda { min-height: 108px; max-height: 138px; padding: 13px 8px 9px; }
+  .home-case-ofuda .home-case-title { font-size: 13.5px; }
+  .home-case-msg { display: none !important; }
+  .home-case-stage { min-height: 0; padding-bottom: 40px; }
+  .shimenawa-svg { height: 44px; }
+}
