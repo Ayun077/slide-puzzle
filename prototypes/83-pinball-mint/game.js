@@ -5489,7 +5489,7 @@
     applyCabinetTheme(theme);
     const inv = buildStarterInventory(stage.ch || 0, mode);
 
-    const pickedMutator = (forceCoach || !save.tutorialDone)
+    const pickedMutator = (forceCoach || !save.tutorialDone || (mode === 'campaign' && (stage.ch || 0) === 0))
       ? null
       : RUN_MUTATORS[Math.floor(Math.random() * RUN_MUTATORS.length)];
     const craftSetBonus = hasArtifactSet('craft') ? 1 : 0;
@@ -5576,10 +5576,8 @@
     updatePlayHUD();
     updateCoachUI();
     cgGameplayStart();
-    if (stage.id === 0 && (forceCoach || !save.tutorialDone) && tourOverlay) {
+    if (stage.id === 0 && (forceCoach || !save.tutorialDone)) {
       hideBoardRuleBanner();
-      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => openSpotlightTour());
-      else openSpotlightTour();
     } else if (!run.coachStep && !(stage.id === 0 && (save.clearedStages || []).length === 0)) {
       showBoardRuleBanner(4500);
       showRegionArrivalStamp(stage.ch || 0);
@@ -5897,9 +5895,9 @@
     pegShop.classList.remove('pulse-highlight');
     plungerBtn.classList.remove('pulse-highlight');
     wrenchBtn.classList.remove('pulse-highlight');
-    if (!run || !run.coachStep || (tourOverlay && !tourOverlay.classList.contains('hidden'))) {
+    if (!run || !run.coachStep || run.coachAwaitLand || (tourOverlay && !tourOverlay.classList.contains('hidden'))) {
       coachBanner.classList.add('hidden');
-      if (run && run.coachStep === 1 && plungerBtn) plungerBtn.classList.add('pulse-highlight');
+      if (run && run.coachStep === 1 && !run.coachAwaitLand && plungerBtn) plungerBtn.classList.add('pulse-highlight');
       return;
     }
     coachBanner.classList.remove('hidden');
@@ -5908,9 +5906,9 @@
     if (s === 1) {
       coachTitle.textContent = L('立刻拉桿發射第一珠！', '今すぐレバーを引いて発射！', 'Pull & Shoot First Ball!');
       coachBody.textContent = L(
-        '盤面已預裝「六葉風車」與「小判砧」！按住右下角「拉桿發射」（或空白鍵）放開，看彈珠撞上風車瞬間 1 變 2 爆金！',
-        '盤面に風車と小判が設置済み！右下の「レバー発射」（またはSpace）を長押しして離すと、分裂＆稼ぎが一瞬で体験できます！',
-        'A Pinwheel & Anvil are pre-installed! Hold Launch (or Space) and release to watch your ball split & cash in!'
+        '按住右下「拉桿發射」（或空白鍵）再放開。風車已經幫你裝好，撞到會 1 變 2。上方「收」追過「標」就過波。',
+        '右下「レバー発射」（またはSpace）を長押しして離そう。風車は設置済み、当たると玉が分裂。上の「収」が「標」を超えたら波クリア。',
+        'Hold Launch (or Space), then release. The pinwheel is pre-installed and splits your ball. Get Cash past the Bill to clear the wave.'
       );
       coachNextBtn.classList.add('hidden');
       plungerBtn.classList.add('pulse-highlight');
@@ -6219,8 +6217,8 @@
       run.balls.push(twin);
       addPopup(490, 120, L('雙珠齊發','二玉発射','DOUBLE!'), '#1f5e63');
     }
-    if (run.coachStep === 1) {
-      run.coachStep = 2;
+    if (run.coachStep === 1 && !run.coachAwaitLand) {
+      run.coachAwaitLand = true;
       updateCoachUI();
     }
     sfxPlungerLaunch(power);
@@ -7702,6 +7700,10 @@
           addPopup(b.x, H - 62, `+${earned}`, earned === 0 ? '#a82b24' : '#1c5e48');
           spawnSpark(b.x, H - 48, '#c9973b', 10);
           run.balls.splice(i, 1);
+          if (run.coachAwaitLand && run.balls.length === 0) {
+            run.coachAwaitLand = false;
+            if (run.coachStep === 1) { run.coachStep = 2; updateCoachUI(); }
+          }
           updatePlayHUD();
           checkWaveAdvance();
         }
@@ -8447,6 +8449,7 @@
   function drawCoachOverlay(c) {
     if (!run || !run.coachStep) return;
     if (run.coachStep === 1) {
+      if (run.coachAwaitLand) return;
       drawCoachCallout(c, 557, 635, 20, L('拉桿蓄力發射!', '長押しで発射!', 'Hold & Launch!'), true);
     } else if (run.coachStep === 2) {
       const target = run.pegs.find(p => p.type === 'empty') || run.pegs.find(p => p.type === 'basic');
