@@ -70,7 +70,10 @@
       color: var(--ink);
       cursor: pointer;
       transition: background .12s, color .12s;
+      position: relative;
     }
+    /* 手機觸控熱區補到 44px 高（外觀不變，只把可點範圍往上下延伸） */
+    .lang-btn::after { content: ""; position: absolute; left: 0; right: 0; top: -11px; bottom: -11px; }
     .lang-btn.on {
       background: var(--ink);
       color: var(--paper);
@@ -276,18 +279,31 @@
     .game-layer { position: fixed; inset: 0; z-index: 1000; display: none; flex-direction: column; background: #111; }
     .game-layer.on { display: flex; }
     .game-layer .bar {
-      flex: none; height: 42px; display: flex; align-items: center; gap: 12px;
-      padding: 0 12px; padding-top: env(safe-area-inset-top);
+      flex: none; box-sizing: border-box; display: flex; align-items: center; gap: 12px;
+      /* 瀏海機：高度加上頂部安全區，內容區仍保有 42px */
+      height: calc(42px + env(safe-area-inset-top, 0px));
+      padding: env(safe-area-inset-top, 0px) 12px 0;
       background: var(--ink); color: var(--paper); font-size: 15px;
     }
     .game-layer .bar button {
       font: inherit; font-weight: 700; color: var(--paper); cursor: pointer;
       border: 0; border-radius: 6px; padding: 5px 12px; background: rgba(255, 255, 255, .14);
+      min-height: 34px; position: relative;
     }
+    .game-layer .bar button::after { content: ""; position: absolute; left: -4px; right: -4px; top: -5px; bottom: -5px; }
     .game-layer .bar button:hover { background: rgba(255, 255, 255, .26); }
     .game-layer .bar .gname { opacity: .85; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     .game-layer iframe { flex: 1; width: 100%; border: 0; display: block; background: #111; }
     body.playing { overflow: hidden; }
+
+    /* 鍵盤操作時看得到焦點（滑鼠點擊不出框） */
+    :focus-visible { outline: 3px solid #b8892b; outline-offset: 3px; }
+    .game-layer .bar button:focus-visible { outline-color: #f1d7a8; outline-offset: 2px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+      .feature:hover .feature-art img, .card:hover .card-art img, .play-btn:hover { transform: none; }
+    }
   </style>
 </head>
 <body>
@@ -413,7 +429,7 @@
 
     <footer>
       <span data-i18n="ft_l">收錄五款最新版本｜HTML5 &amp; Godot Web</span>
-      <span data-i18n="ft_r">本機預覽：python -m http.server 8080</span>
+      <span data-i18n="ft_r">手機、電腦瀏覽器打開就能玩</span>
     </footer>
   </div>
 
@@ -454,7 +470,7 @@
         play: '立即開玩 →',
         back: '‹ 返回大廳',
         ft_l: '收錄五款最新版本｜HTML5 & Godot Web',
-        ft_r: '本機預覽：python -m http.server 8080'
+        ft_r: '手機、電腦瀏覽器打開就能玩'
       },
       en: {
         ed: 'INDIE GAME PORTFOLIO • 2026 EDITION',
@@ -484,7 +500,7 @@
         play: 'Play Now →',
         back: '‹ Lobby',
         ft_l: 'Latest 5 Builds Included | HTML5 & Godot Web',
-        ft_r: 'Local preview: python -m http.server 8080'
+        ft_r: 'Play in any mobile or desktop browser'
       },
       ja: {
         ed: 'インディーゲーム作品集・2026年厳選版',
@@ -514,7 +530,7 @@
         play: '今すぐ遊ぶ →',
         back: '‹ ロビーへ',
         ft_l: '最新5タイトル収録｜HTML5 & Godot Web',
-        ft_r: 'ローカル確認：python -m http.server 8080'
+        ft_r: 'スマホでもPCでもブラウザですぐ遊べます'
       }
     };
 
@@ -553,6 +569,13 @@
           if (u === lobbyUrl || u === lobbyUrl + 'index.html') { closeGame(false); return; }
         } catch (e) { /* 別的網域的遊戲讀不到網址，沒關係 */ }
         frame.focus();
+        // 焦點在遊戲框裡時 Esc 事件不會傳到大廳 → 掛在遊戲自己的視窗上。
+        // 遊戲用 Esc 關了自己的彈窗會 preventDefault，這時不關遊戲層。
+        try {
+          frame.contentWindow.addEventListener('keydown', ev => {
+            if (ev.key === 'Escape' && !ev.defaultPrevented) closeGame(false);
+          });
+        } catch (e) { /* 別的網域讀不到 */ }
       });
       layer.appendChild(frame);
       document.getElementById('gameName').textContent = name;

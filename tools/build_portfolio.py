@@ -65,7 +65,6 @@ def main() -> None:
         "./prototypes/87-darwin-almanac/": "./games/darwin-codex/",
         "./prototypes/88-kekkai-seal/": "./games/kekkai-seal/",
         "./prototypes/block-camp-play/": "./games/block-camp/",
-        "python -m http.server 8080": "https://itch.io / Netlify / Vercel",
     }
     for old, new in replacements.items():
         html = html.replace(old, new)

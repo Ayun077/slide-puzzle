@@ -10,14 +10,19 @@
     html, body { margin: 0; height: 100%; background: #f6ecd9; overflow: hidden; }
     body { display: flex; flex-direction: column; font-family: "Noto Sans TC", system-ui, sans-serif; }
     .bar {
-      flex: none; height: 40px; display: flex; align-items: center; gap: 12px;
-      padding: 0 12px; padding-top: env(safe-area-inset-top);
+      flex: none; box-sizing: border-box; display: flex; align-items: center; gap: 12px;
+      height: calc(44px + env(safe-area-inset-top, 0px));
+      padding: env(safe-area-inset-top, 0px) 12px 0;
       background: #5a3b22; color: #fdf3e1; font-size: 15px;
     }
     .bar a {
       color: #fdf3e1; text-decoration: none; font-weight: 700;
       padding: 4px 10px; border-radius: 6px; background: rgba(255, 255, 255, 0.12);
+      min-height: 36px; box-sizing: border-box; display: inline-flex; align-items: center; position: relative;
     }
+    /* 觸控熱區補到 44px（外觀不變） */
+    .bar a::after { content: ""; position: absolute; left: -4px; right: -4px; top: -4px; bottom: -4px; }
+    .bar a:focus-visible { outline: 3px solid #f1c27a; outline-offset: 2px; }
     .bar a:hover { background: rgba(255, 255, 255, 0.24); }
     .bar .title { opacity: 0.85; }
     iframe { flex: 1; width: 100%; border: 0; display: block; background: #f6ecd9; }
