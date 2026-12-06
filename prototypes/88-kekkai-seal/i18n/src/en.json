@@ -689,5 +689,20 @@
  "蓋印 {0} 天・朱印 {1} 枚": "{0} days stamped · {1} seals",
  "道具": "Items",
  "零失誤三枚、兩次以內兩枚、其餘一枚。發動失敗與天眼通都算失誤，只算當天第一次封印。": "No mistakes: three seals. Two or fewer: two. Otherwise: one. Failed casts and Third Eye hints count as mistakes. Only your first seal of the day counts.",
- "香油": "Offering"
+ "香油": "Offering",
+ "圈內": "inside",
+ "圈外": "outside",
+ "天眼通看穿：這格在{0}。": "Third Eye sees: this cell is {0}.",
+ "天眼通：{0}的妖術「{1}」——這格若在{2}就破功，所以這格在{3}。": "Third Eye: {0}'s Hex \"{1}\" would break if this cell were {2}, so it's {3}.",
+ "天眼通：先假設這格在{0}，往下推幾步就會矛盾，所以這格在{1}。": "Third Eye: suppose this cell were {0}. A few steps later it contradicts itself, so it's {1}.",
+ "天眼通：斷緣符的兩頭一個在圈內、一個在圈外，所以這格在{0}。": "Third Eye: a Severed Knot's ends are one inside, one outside, so this cell is {0}.",
+ "天眼通：看這張「{0}」符紙——這格若在{1}，它四周的數就對不上，所以這格在{2}。": "Third Eye: look at the \"{0}\" talisman. If this cell were {1}, its count couldn't work, so this cell is {2}.",
+ "天眼通：紅線不能在格子的角上交叉，所以這格在{0}。": "Third Eye: the red line can't cross itself at a corner, so this cell is {0}.",
+ "天眼通：紅線只能圍出一整塊，圈外也不能有被關住的格子，所以這格在{0}。": "Third Eye: the red line encloses one single area, and no outside cell may be trapped, so this cell is {0}.",
+ "天眼通：結緣符綁住的兩格要一起在圈內或圈外，所以這格在{0}。": "Third Eye: cells tied by a Bond Knot are inside or outside together, so this cell is {0}.",
+ "天眼通：這張「{0}」符紙自己若在{1}，四周（盤外也算圈外）的數就對不上，所以它在{2}。": "Third Eye: if the \"{0}\" talisman itself were {1}, its count couldn't work (off the board counts as outside), so it's {2}.",
+ "天眼通：這張說謊的「{0}」符紙不能剛好說中——它自己若在{1}就說了真話，所以它在{2}。": "Third Eye: the lying \"{0}\" talisman can't be right. If it were {1}, it would tell the truth, so it's {2}.",
+ "天眼通：這張說謊的「{0}」符紙不能剛好說中——這格若在{1}，它就說了真話，所以這格在{2}。": "Third Eye: the lying \"{0}\" talisman can't be right. If this cell were {1}, it would tell the truth, so this cell is {2}.",
+ "天眼通：金色鳥居那條邊紅線一定要走，所以這格在{0}。": "Third Eye: the red line must take the gold torii edge, so this cell is {0}.",
+ "天眼通：青色水流那條邊紅線不能走，所以這格在{0}。": "Third Eye: the red line can't take the blue water edge, so this cell is {0}."
 }

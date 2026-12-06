@@ -903,29 +903,119 @@
     }
     if (!connectivityOk()) return badStart;
 
+    // 第一層推理：只看本格附近的規則與連通性，排除其中一個值就填上另一個
+    const basic = () => {
+      let changed = true;
+      while (changed) {
+        changed = false;
+        for (let i = 0; i < n; i++) {
+          if (g[i] !== -1) continue;
+          const r = (i / cols) | 0;
+          const c = i - r * cols;
+          g[i] = 0;
+          const ok0 = localOk(r, c) && connectivityOk();
+          g[i] = 1;
+          const ok1 = localOk(r, c) && connectivityOk();
+          g[i] = -1;
+          if (!ok0 && !ok1) return false;
+          if (ok0 !== ok1) { g[i] = ok1 ? 1 : 0; changed = true; }
+        }
+      }
+      return true;
+    };
+
+    /** 這格填了目前的值之後，是哪一條規則先被打破（沒打破回傳 null） */
+    function failCause(r, c) {
+      const i = idx(r, c);
+      const clues = [];
+      if (clueAt[i]) clues.push(clueAt[i]);
+      for (const [nr, nc] of [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]) {
+        if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && clueAt[idx(nr, nc)]) clues.push(clueAt[idx(nr, nc)]);
+      }
+      for (const cl of clues) {
+        if (!clueOk(cl)) return { type: 'clue', r: cl.r, c: cl.c, val: cl.val, liar: !!cl.liar };
+      }
+      for (const e of edgesOfCell[i]) if (!edgeOk(e)) return { type: e.want ? 'torii' : 'water' };
+      for (const lk of linksOfCell[i]) {
+        const va = g[idx(lk.a[0], lk.a[1])];
+        const vb = g[idx(lk.b[0], lk.b[1])];
+        if (va !== -1 && vb !== -1 && !linkOk(lk, va, vb)) return { type: 'link', same: lk.same !== false };
+      }
+      if (ruleWatch[i]) {
+        for (let k = 0; k < ruleList.length; k++) {
+          if ((ruleWatch[i] & (1 << k)) && !ruleList[k].rule.partial(ruleList[k].view, get)) {
+            return { type: 'rule', yokai: ruleList[k].view.yokai.id, rule: ruleList[k].rule.name || '' };
+          }
+        }
+      }
+      if (!pinchOk(r, c)) return { type: 'pinch' };
+      if (!connectivityOk()) return { type: 'loop' };
+      return null;
+    }
+
+    // 天眼通（opts.nextStep）：從玩家目前已確定的格子（opts.given：1 圈內、0 圈外、其餘未知）出發，
+    // 找一格「現在就推得出來」的格子，並說明是哪條規則逼出來的。
+    if (opts.nextStep) {
+      const given = opts.given || [];
+      const near = new Uint8Array(n); // 緊鄰玩家已標格子的未知格，優先提示
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const v = given[r] ? given[r][c] : -1;
+          if (v !== 0 && v !== 1) continue;
+          const i = idx(r, c);
+          if (g[i] !== -1 && g[i] !== v) return { contradiction: true };
+          g[i] = v;
+          for (const [nr, nc] of [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]) {
+            if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) near[idx(nr, nc)] = 1;
+          }
+        }
+      }
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) if (g[idx(r, c)] !== -1 && !localOk(r, c)) return { contradiction: true };
+      }
+      if (!connectivityOk()) return { contradiction: true };
+
+      const RANK = { clue: 0, rule: 1, torii: 1, water: 1, link: 1, pinch: 2, loop: 3 };
+      let best = null;
+      for (let i = 0; i < n; i++) {
+        if (g[i] !== -1) continue;
+        const r = (i / cols) | 0;
+        const c = i - r * cols;
+        for (const v of [0, 1]) {
+          g[i] = v;
+          const cause = failCause(r, c);
+          g[i] = -1;
+          if (!cause) continue;
+          const score = RANK[cause.type] * 10 - near[i];
+          if (!best || score < best.score) best = { r, c, value: 1 - v, assumed: v, depth: 1, cause, score };
+          break;
+        }
+      }
+      if (best) return best;
+
+      // 第一層找不到：假設一格的值往下推，推出矛盾就確定是另一個值
+      for (let i = 0; i < n; i++) {
+        if (g[i] !== -1) continue;
+        const r = (i / cols) | 0;
+        const c = i - r * cols;
+        for (const v of [0, 1]) {
+          const saved = g.slice();
+          g[i] = v;
+          const ok = !failCause(r, c) && basic();
+          g.set(saved);
+          if (!ok) {
+            const score = -near[i];
+            if (!best || score < best.score) best = { r, c, value: 1 - v, assumed: v, depth: 2, cause: { type: 'chain' }, score };
+            break;
+          }
+        }
+      }
+      return best || { none: true };
+    }
+
     // 不猜推理（opts.logicOnly）：模擬玩家「如果這格在外面，那張符就不可能滿足」的推理，
     // 不做任意深度的試誤。全盤都能推出來，才算不用猜。
     if (opts.logicOnly) {
-      // 第一層：只看本格附近的規則與連通性，排除其中一個值就填上另一個
-      const basic = () => {
-        let changed = true;
-        while (changed) {
-          changed = false;
-          for (let i = 0; i < n; i++) {
-            if (g[i] !== -1) continue;
-            const r = (i / cols) | 0;
-            const c = i - r * cols;
-            g[i] = 0;
-            const ok0 = localOk(r, c) && connectivityOk();
-            g[i] = 1;
-            const ok1 = localOk(r, c) && connectivityOk();
-            g[i] = -1;
-            if (!ok0 && !ok1) return false;
-            if (ok0 !== ok1) { g[i] = ok1 ? 1 : 0; changed = true; }
-          }
-        }
-        return true;
-      };
       // 第二層：假設某格的值，用第一層推下去；推出矛盾就確定是另一個值
       let probes = 0;
       let deepSteps = 0; // 需要「假設一格再推」才確定的格數，越多越難
@@ -995,12 +1085,20 @@
   }
 
   /** 不用猜就能一步步推出全盤（推出的結果必然是唯一解） */
+  /**
+   * 天眼通用：given 是玩家已確定的格子（1 圈內、0 圈外、-1 未知），
+   * 回傳 { r, c, value, assumed, depth, cause }；推不出新格子回傳 { none: true }
+   */
+  function nextStep(level, given) {
+    return solveLevel(level, 1, { nextStep: true, given });
+  }
+
   function isDeducible(level) {
     const res = solveLevel(level, 1, { logicOnly: true });
     return !!(res && res.deducible);
   }
 
-  const api = { linksOk, extractBoundary, countCellEdges, isSingleSimpleLoop, satisfiesLevel, solveLevel, isDeducible, YOKAI_RULES, getRule, getRuleList, yokaiViews, ruleViolations, TAMAMO_TAILS };
+  const api = { linksOk, extractBoundary, countCellEdges, isSingleSimpleLoop, satisfiesLevel, solveLevel, isDeducible, nextStep, YOKAI_RULES, getRule, getRuleList, yokaiViews, ruleViolations, TAMAMO_TAILS };
   root.KekkaiSolver = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
