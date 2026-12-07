@@ -8,7 +8,7 @@
 | 項目 | 內容 |
 |---|---|
 | 類型 | 益智（Puzzle）／邏輯（Logic） |
-| 定價 | 免費；無內購 |
+| 定價 | 免費。Google Play 版有一項選購的一次性內購「永久執照」（商品 ID `remove_ads`，去廣告＋一組外觀，預設價 NT$120，待開發者定價）；CrazyGames／網頁版沒有內購 |
 | 廣告 | 只有激勵廣告（玩家自己選擇看廣告換天眼通提示、無盡續命、古社香油錢），沒有強制插頁廣告 |
 | 年齡分級建議 | 輕度恐怖（日本怪談題材、無血腥、無暴力畫面）；Google Play 問卷「恐怖元素：輕微」 |
 | 語言 | 繁體中文、English、日本語（遊戲內主頁右上角切換） |
@@ -23,6 +23,8 @@
 - [ ] 五隻新妖怪（絡新婦、轆轤首、塗壁、貓又、經凜々）的立繪——上架截圖會比較好看
 - [ ] 隱私權政策網址（Google Play 必填）
 - [ ] 廣告帳號與廣告單元 ID（CrazyGames SDK／AdMob）
+- [ ] Google Play 付款商家帳戶與稅務資料；在 Play Console 建立受管理商品 `remove_ads` 並定價
+- [ ] Android 外殼實作購買橋接（約定見 HANDOFF.md「永久執照」一節）
 
 ---
 
@@ -56,7 +58,7 @@
 • 無盡委託：一夜接一夜，看你能撐到第幾夜
 • 百鬼圖鑑：收服的妖怪都會留下怪談檔案
 
-免費遊玩，沒有內購；廣告只在你自己選擇時播放。支援繁體中文、English、日本語。
+免費遊玩；廣告只在你自己選擇時播放。想完全不看廣告，可以一次買斷「永久執照」（選購，不影響任何謎題內容）。支援繁體中文、English、日本語。
 
 ---
 
@@ -91,7 +93,7 @@ FEATURES
 • Endless Nights: one night after another. How far can you last?
 • Yokai Codex: every yokai you seal leaves behind a ghost-story file
 
-Free to play, no in-app purchases. Ads only play when you choose to watch one. Available in English, Traditional Chinese and Japanese.
+Free to play. Ads only play when you choose to watch one. An optional one-time purchase, the Permanent License, removes ads for good and does not gate any puzzle. Available in English, Traditional Chinese and Japanese.
 
 ---
 
@@ -125,7 +127,7 @@ Free to play, no in-app purchases. Ads only play when you choose to watch one. A
 • 終わらない依頼：一夜また一夜、どこまで耐えられるか
 • 百鬼図鑑：封じた妖怪は怪談ファイルとして残る
 
-基本無料、アプリ内課金なし。広告は自分で選んだときだけ再生されます。日本語・English・繁體中文に対応。
+基本無料。広告は自分で選んだときだけ再生されます。買い切りの「永久免許」（任意）で広告をなくせます。謎解きの内容には影響しません。日本語・English・繁體中文に対応。
 
 ---
 
