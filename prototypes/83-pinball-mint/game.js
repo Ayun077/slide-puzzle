@@ -4189,7 +4189,7 @@
     c.restore();
   }
 
-  function buildShowaJapanMapSvg(onSelect, onLocked, onHover) {
+  function buildShowaJapanMapSvg(onSelect, onLocked, onHover, dojo) {
     const NS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('class', 'japan-map-svg');
@@ -4524,11 +4524,15 @@
       }
     });
 
-    // 東北：純裝飾陸地（原本是千兩倍增台的入口，2026-12-06 拿掉）。
-    // 不是關卡，所以不做成木板：沒有厚度、沒有金邊，只畫淡墨地面、山稜和松樹點，看起來就是一般陸地
+    // 東北：對戰道場的入口。不做成關卡木板（沒有厚度、沒有金邊），是一般陸地上蓋一座道場。
+    // dojo = { open: 是否已開放, onOpen, onLocked, hint }
     {
       const vg = document.createElementNS(NS, 'g');
-      vg.setAttribute('pointer-events', 'none');
+      const dojoOpen = !!(dojo && dojo.open);
+      vg.setAttribute('class', `map-dojo ${dojoOpen ? 'open' : 'locked'}`);
+      vg.setAttribute('role', 'button');
+      vg.setAttribute('aria-label', L('對戰道場', '対戦道場', 'Versus Dojo'));
+      vg.style.cursor = 'pointer';
       const vd = 'M 548,294 L 564,242 L 578,202 L 614,198 L 642,222 L 648,266 L 622,318 Z';
       const defs = document.createElementNS(NS, 'defs');
       defs.innerHTML = '<linearGradient id="tohokuLand" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#6b6553"/><stop offset="1" stop-color="#4b4a3d"/></linearGradient>';
@@ -4559,6 +4563,43 @@
         pine.setAttribute('cx', String(px)); pine.setAttribute('cy', String(py)); pine.setAttribute('r', '2.2');
         pine.setAttribute('fill', '#2f4a36'); pine.setAttribute('opacity', '0.85');
         vg.appendChild(pine);
+      });
+      // 道場建築：石台、木柱、反翹屋頂
+      const bx = 600, by = 246;
+      const zoomT = `translate(${bx},${by}) scale(1.5) translate(${-bx},${-by})`;
+      const bld = document.createElementNS(NS, 'g');
+      bld.setAttribute('pointer-events', 'none');
+      bld.setAttribute('transform', zoomT);
+      bld.innerHTML =
+        `<rect x="${bx - 19}" y="${by + 9}" width="38" height="5" rx="1" fill="#3a3328" stroke="#1d1a14" stroke-width="1"/>` +
+        `<rect x="${bx - 14}" y="${by - 4}" width="28" height="13" fill="${dojoOpen ? '#e9dcc0' : '#9c968a'}" stroke="#1d1a14" stroke-width="1"/>` +
+        `<rect x="${bx - 4}" y="${by + 1}" width="8" height="8" fill="#2a2119"/>` +
+        `<path d="M ${bx - 24},${by - 3} Q ${bx - 14},${by - 7} ${bx - 10},${by - 15} L ${bx + 10},${by - 15} Q ${bx + 14},${by - 7} ${bx + 24},${by - 3} Z" fill="${dojoOpen ? '#7a2a22' : '#5a5148'}" stroke="#1d1a14" stroke-width="1.1"/>` +
+        `<path d="M ${bx - 8},${by - 15} L ${bx},${by - 21} L ${bx + 8},${by - 15} Z" fill="${dojoOpen ? '#8e3329' : '#625a50'}" stroke="#1d1a14" stroke-width="1"/>` +
+        `<circle cx="${bx}" cy="${by - 9}" r="2.6" fill="${dojoOpen ? '#e7c46a' : '#8a8274'}"/>`;
+      vg.appendChild(bld);
+      // 名牌
+      const tag = document.createElementNS(NS, 'g');
+      tag.setAttribute('pointer-events', 'none');
+      tag.setAttribute('transform', zoomT);
+      const tagW = 66;
+      tag.innerHTML =
+        `<rect x="${bx - tagW / 2}" y="${by + 18}" width="${tagW}" height="17" rx="3" fill="${dojoOpen ? '#a82b24' : '#4a443c'}" stroke="${dojoOpen ? '#f0d58a' : '#8a8274'}" stroke-width="1.1"/>` +
+        `<text x="${bx}" y="${by + 30.5}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#fff8ea">${dojoOpen ? '' : '🔒 '}${L('對戰道場', '対戦道場', 'Versus')}</text>`;
+      vg.appendChild(tag);
+      if (dojoOpen) {
+        const rip = document.createElementNS(NS, 'circle');
+        rip.setAttribute('cx', String(bx)); rip.setAttribute('cy', String(by));
+        rip.setAttribute('r', '26');
+        rip.setAttribute('class', 'frontier-ripple');
+        rip.setAttribute('pointer-events', 'none');
+        vg.appendChild(rip);
+      }
+      vg.addEventListener('mouseenter', () => { if (dojo && dojo.onHover) dojo.onHover(true); });
+      vg.addEventListener('mouseleave', () => { if (dojo && dojo.onHover) dojo.onHover(false); });
+      vg.addEventListener('click', () => {
+        if (!dojo) return;
+        if (dojoOpen) dojo.onOpen(); else dojo.onLocked();
       });
       svg.appendChild(vg);
     }
@@ -5045,6 +5086,18 @@
             const gm = REGION_GIMMICKS[ch];
             if (cur && gm) {
               statusMsgEl.textContent = `【${L(cur.zh, cur.ja, cur.en)}·${L(gm.zh, gm.ja, gm.en)}】${L(gm.descZh, gm.descJa, gm.descEn)}`;
+            }
+          },
+          {
+            open: clearedCnt >= 2,
+            onOpen: () => { hubStageView = 'versus'; sfxWoodThud(); renderHub(); },
+            onLocked: () => {
+              sfxLockClink();
+              if (statusMsgEl) statusMsgEl.textContent = L('【對戰道場】尚未開放：累計通關 2 關後開放', '【対戦道場】未開放：2盤クリアで開放', 'Versus Dojo: clear 2 stages to unlock');
+            },
+            onHover: on => {
+              if (!statusMsgEl) return;
+              statusMsgEl.textContent = on ? L('【對戰道場】和其他玩家同台對打，搶分奪珠', '【対戦道場】他のプレイヤーと同じ盤で対戦', 'Versus Dojo: battle other players on one board') : defaultFooter;
             }
           }
         );
