@@ -18,7 +18,7 @@
     c.style.left = Math.round((W - w) / 2) + 'px';
     c.style.width = w + 'px';
     c.style.height = h + 'px';
-    var d = window.devicePixelRatio || 1;
+    var d = Math.min(window.devicePixelRatio || 1, 2);  // 2026-12-07 健檢：高 DPR 手機上限 2 倍
     c.width = Math.round(w * d);
     c.height = Math.round(h * d);
     drawForest(W, H, w < W);
