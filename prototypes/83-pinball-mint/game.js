@@ -6027,6 +6027,7 @@
     `;
     startRegionVistaFx(dojoCard.querySelector('.vista-fx-cv'), 5, './vista_dojo.webp');
     hubContent.appendChild(dojoCard);
+    hubContent.appendChild(buildCharmPouch());
     const bw = save.vsBotWins || {};
     const totalBotWins = Object.values(bw).reduce((a, b) => a + (b || 0), 0);
     const netOk = netAvailable();
@@ -6047,7 +6048,7 @@
             sub: vsBotUnlocked(k) ? L(`已勝 ${bw[k] || 0} 場`, `${bw[k] || 0}勝`, `${bw[k] || 0} wins`) : L('先贏名人一場', '名人に1勝で解放', 'Beat the Master'),
             cls: k === 'skilled' ? 'primary' : 'secondary',
             disabled: !vsBotUnlocked(k),
-            onClick: () => startVersus(null, null, k)
+            onClick: () => startVersus(null, null, k, [vsMyCharmIds(), []])
           }))
         })
       },
@@ -6094,6 +6095,52 @@
       });
     }
     appendModeTiles(tiles);
+  }
+
+  // ===== 對戰道場：御守袋（解鎖的自動帶上，點一下關掉／再帶上）=====
+  function buildCharmPouch() {
+    const st = vsCharmState();
+    const testMode = !shopBillingReady();
+    const card = document.createElement('div');
+    card.className = 'charm-pouch full-span-card';
+    const onIds = vsMyCharmIds();
+    card.innerHTML = `<div class="charm-pouch-head"><strong>${L('御守袋', '御守袋', 'Charm Pouch')}</strong><span>${L(`這場帶 ${onIds.length} 個`, `今回 ${onIds.length} 個`, `${onIds.length} equipped`)}</span></div>
+      <div class="charm-pouch-grid"></div>
+      <p class="charm-pouch-note">${testMode
+        ? L('試玩期間：點灰色的御守可以直接解鎖試用。正式上架後依累積消費解鎖。', '試遊期間：灰色の御守はタップで試用解放。', 'Test period: tap a grey charm to try it. After launch, charms unlock by total spend.')
+        : L('累積消費到門檻自動解鎖；點一下可以暫時不帶。', '累計課金で解放。タップで外せます。', 'Unlocks by total spend. Tap to leave one out.')}${testMode && st.unlocked.length ? ` <button type="button" class="charm-pouch-reset">${L('全部重設', 'リセット', 'Reset')}</button>` : ''}</p>`;
+    const grid = card.querySelector('.charm-pouch-grid');
+    Object.keys(VS_CHARMS).forEach(id => {
+      const ch = VS_CHARMS[id];
+      const unlocked = st.unlocked.includes(id);
+      const on = unlocked && !st.off.includes(id);
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = `charm-cell ${on ? 'on' : unlocked ? 'off' : 'locked'}`;
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = 96;
+      drawCharmBadge(cv, id);
+      cell.appendChild(cv);
+      const meta = document.createElement('span');
+      meta.className = 'charm-cell-meta';
+      meta.innerHTML = `<b>${escHtml(L(ch.zh, ch.ja, ch.en))}</b><small>${escHtml(on ? L('帶著', '装備中', 'On') : unlocked ? L('不帶', '外す', 'Off') : charmSpendLabel(ch))}</small>`;
+      cell.appendChild(meta);
+      cell.title = L(...ch.desc(ch.val));
+      cell.addEventListener('click', () => {
+        if (!unlocked) {
+          if (!testMode) { sfxLockClink(); return; }
+          st.unlocked.push(id);
+        } else if (on) st.off.push(id);
+        else st.off = st.off.filter(x => x !== id);
+        sfxWoodThud();
+        persist();
+        renderHub();
+      });
+      grid.appendChild(cell);
+    });
+    const reset = card.querySelector('.charm-pouch-reset');
+    if (reset) reset.addEventListener('click', () => { save.vsCharms = { unlocked: [], off: [] }; persist(); sfxWoodThud(); renderHub(); });
+    return card;
   }
 
   // ===== 商店分頁 =====
@@ -7927,6 +7974,20 @@
       return out;
     });
   }
+  // 自己的御守：unlocked = 已解鎖（之後由伺服器依累積消費給），off = 已解鎖但自己關掉不帶
+  // 付款還沒接上前（shopBillingReady() 為 false）是試玩模式：點未解鎖的格子可以直接解鎖試用
+  function vsCharmState() {
+    if (!save.vsCharms || typeof save.vsCharms !== 'object') save.vsCharms = { unlocked: [], off: [] };
+    const st = save.vsCharms;
+    st.unlocked = (Array.isArray(st.unlocked) ? st.unlocked : []).filter((id, i, a) => VS_CHARMS[id] && a.indexOf(id) === i);
+    st.off = (Array.isArray(st.off) ? st.off : []).filter((id, i, a) => st.unlocked.includes(id) && a.indexOf(id) === i);
+    return st;
+  }
+  // 這一場要帶的御守 id（已解鎖且沒關掉，照商店順序）
+  function vsMyCharmIds() {
+    const st = vsCharmState();
+    return Object.keys(VS_CHARMS).filter(id => st.unlocked.includes(id) && !st.off.includes(id));
+  }
   function vsCharmList(charms, o) { const l = charms && charms[o]; return Array.isArray(l) ? l : (l ? [l] : []); }
   function vsCharmOn(o, id) { return !!(run && run.vs && vsCharmList(run.vs.charms, o).some(c => c.id === id)); }
   function vsCharmVal(o, id) { return vsCharmOn(o, id) ? VS_CHARMS[id].val : null; }
@@ -9236,7 +9297,7 @@
     ladderEnsure().then(l => { if (net) net.lid = l.id; }).catch(() => {});
     net.pinger = setInterval(() => {
       if (!net) return;
-      if (net.role === 'guest' && !net.peer) netSend({ t: 'hello', id: net.id, cos: netMyCos(), lid: net.lid || null });
+      if (net.role === 'guest' && !net.peer) netSend({ t: 'hello', id: net.id, cos: netMyCos(), charms: vsMyCharmIds(), lid: net.lid || null });
       else if (net.role === 'host') netSend({ t: 'ping', id: net.id, ts: performance.now() });
       else netSend({ t: 'ping', id: net.id, lid: net.lid || null });
       if (net.peer && performance.now() - net.lastRx > NET_TIMEOUT_MS) { netPeerLost(); return; }
@@ -9257,7 +9318,7 @@
     }
     netStartCommon('guest', code);
     netShow('joining', { code });
-    netSend({ t: 'hello', id: net.id, cos: netMyCos() });
+    netSend({ t: 'hello', id: net.id, cos: netMyCos(), charms: vsMyCharmIds() });
   }
 
   function netPeerLost() {
@@ -9295,9 +9356,11 @@
         if (!net.peer) {
           net.peer = m.id;
           net.peerCos = vsCosSanitize(m.cos);
+          net.peerCharms = Array.isArray(m.charms) ? m.charms : [];
           net.peerLid = ladderValidId(m.lid);
           netModal.classList.add('hidden');
-          startVersus();
+          // 線上：房主紅方、加入者藍方，各帶自己的御守（伺服器擁有權接上前先信任雙方回報）
+          startVersus(null, null, null, [vsMyCharmIds(), net.peerCharms]);
           gameView.classList.add('net-mode');
         }
         netSendWelcome();
