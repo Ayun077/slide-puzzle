@@ -6142,3 +6142,50 @@ html[data-lang="ja"] .hang-tag-txt { font-size: 11px; letter-spacing: 0; }
 .yokai-detail-box::-webkit-scrollbar { width: 6px; }
 .yokai-detail-box::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.35); border-radius: 3px; }
 .yokai-detail-box::-webkit-scrollbar-thumb { background: #c83c32; border-radius: 3px; }
+
+/* =========================================================
+   勾玉的新去處：盤面和紙、高價紅線、高價封印章
+   ========================================================= */
+/* 盤面和紙：只換紙色（body 與事務所預覽共用 data-paper） */
+body { --paper-c: #314772; --paper-e: #1b2843; }
+[data-paper="sumi"] { --paper-c: #45454c; --paper-e: #1d1d22; }
+[data-paper="matsu"] { --paper-c: #2f5a49; --paper-e: #152e25; }
+[data-paper="ebi"] { --paper-c: #553a68; --paper-e: #281a35; }
+[data-board="ai"] .washi-tone-c { stop-color: var(--paper-c); }
+[data-board="ai"] .washi-tone-e { stop-color: var(--paper-e); }
+.shop-preview { background: linear-gradient(160deg, var(--paper-c) 0%, var(--paper-e) 100%); }
+.shop-paper {
+  align-self: stretch;
+  height: 34px;
+  border-radius: 3px;
+  background: linear-gradient(160deg, var(--paper-c) 0%, var(--paper-e) 100%);
+  box-shadow: inset 0 0 0 1px rgba(233, 196, 106, 0.45), inset 0 0 0 3px rgba(0, 0, 0, 0.25);
+}
+
+/* 螢火線：沒圍成圈也帶著一明一滅的光 */
+[data-thread="hotaru"] { --thread: #d4ee6a; }
+[data-thread="hotaru"] .kekkai-aura { opacity: 0.3; animation: ropeGlow 2.6s ease-in-out infinite; }
+.shop-rope[data-thread="hotaru"] { box-shadow: 0 0 8px 1px rgba(212, 238, 106, 0.75); }
+/* 金襴線：朱線，外頭一圈金暈 */
+[data-thread="kinran"] { --thread: #d8402f; }
+[data-thread="kinran"] .kekkai-aura { stroke: #f3cf7a; opacity: 0.55; stroke-width: 9; filter: blur(2.5px); }
+[data-thread="kinran"] .loop-resonant .kekkai-aura { animation: none; opacity: 0.75; }
+[data-thread="kinran"] .shop-preview-line { filter: drop-shadow(0 0 5px #f3cf7a) drop-shadow(0 0 2px #f3cf7a); }
+.shop-rope[data-thread="kinran"] {
+  background: repeating-linear-gradient(110deg, #d8402f 0 6px, #f3cf7a 6px 9px);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-thread="hotaru"] .kekkai-aura { animation: none; }
+}
+
+/* 百鬼印：雙圈圓印；結界印：框中有框 */
+.seal-stamp.style-hyaku,
+.stamp-swatch.style-hyaku { border-radius: 50%; border-style: double; border-width: 7px; }
+.stamp-swatch.style-hyaku { border-width: 4px; }
+.seal-stamp.style-kekkai { outline: 2px solid currentColor; outline-offset: -11px; }
+.stamp-swatch.style-kekkai { outline: 1px solid currentColor; outline-offset: -5px; }
+
+/* 事務所現在有五個分頁，字縮一點才排得下 */
+#shopTabs { gap: 4px; }
+#shopTabs .washi-tab { font-size: 13px; }
+html[data-lang="en"] #shopTabs .washi-tab { font-size: 11px; }

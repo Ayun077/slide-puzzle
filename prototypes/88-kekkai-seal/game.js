@@ -37,6 +37,13 @@
 
   const HINT_COST = 30;
   // 激勵廣告：古社每天可看 3 次、每次 40 勾玉
+  // 盤面和紙：只換紙的顏色，格線、符紙、妖怪都不變
+  const PAPER_STYLES = [
+    { id: 'ai', name: '藍染', desc: '事務所一直在用的靛藍和紙。', cost: 0 },
+    { id: 'sumi', name: '墨染', desc: '用剩墨染出來的灰黑紙，紅線最顯眼。', cost: 1200 },
+    { id: 'matsu', name: '松葉染', desc: '深山松葉煮出來的綠，夜裡看很靜。', cost: 1500 },
+    { id: 'ebi', name: '葡萄染', desc: '山葡萄染的暗紫，從前只有貴人能用。', cost: 1800 }
+  ];
   const AD_MAGATAMA = 40;
   const AD_DAILY_MAX = 3;
   // 永久執照：一次性買斷，之後所有「看廣告」都直接算看完，並附贈一條線、一顆印
@@ -57,6 +64,8 @@
     { id: 'shiro', name: '白絹線', desc: '神社借來的白絹繩，乾淨俐落。', cost: 300 },
     { id: 'sakura', name: '夜櫻線', desc: '染過櫻花的淡紅，看久了眼睛不累。', cost: 500 },
     { id: 'kitsune', name: '狐火線', desc: '纏著青白狐火的繩，燒不斷。', cost: 500 },
+    { id: 'hotaru', name: '螢火線', desc: '夏夜河邊收來的螢光，整條線一明一滅。', cost: 1200 },
+    { id: 'kinran', name: '金襴線', desc: '朱線外頭裹一層金暈，老字號才用得起。', cost: 1500 },
     { id: 'akebono', name: '曙線', desc: '第一次撐到天亮時拿到的繩，染著黎明的橘紅。', cost: 0, unlock: 'dawn' },
     { id: 'shiju', name: '紫綬線', desc: '掛著永久執照的事務所才領得到的紫繩。', cost: 0, unlock: 'license' }
   ];
@@ -71,6 +80,8 @@
     { id: 'chin', name: '鎮字圓印', char: '鎮', desc: '圓印一蓋，妖怪就安靜了。', cost: 300 },
     { id: 'harai', name: '祓字雙框印', char: '祓', desc: '雙層框的除穢印，蓋起來特別有分量。', cost: 400 },
     { id: 'neko', name: '墨丸爪印', char: '喵', desc: '墨丸自己刻的。蓋歪了不准笑。', cost: 600 },
+    { id: 'hyaku', name: '百鬼印', char: '百', desc: '雙圈圓印，收滿一卷才敢拿出來蓋。', cost: 1000 },
+    { id: 'kekkai', name: '結界印', char: '結', desc: '框中有框，蓋下去像又多圍了一圈。', cost: 1200 },
     { id: 'menkyo', name: '免許印', char: '許', desc: '跟永久執照一起發下來的印，蓋了就算數。', cost: 0, unlock: 'license' }
   ];
 
@@ -243,7 +254,7 @@
     meta.daily.history[meta.daily.lastDate] = meta.daily.seals || 1;
   }
   if (!Array.isArray(meta.look.owned)) meta.look.owned = [];
-  ['shu', 'fu'].forEach((id) => { if (!meta.look.owned.includes(id)) meta.look.owned.push(id); });
+  ['shu', 'fu', 'ai'].forEach((id) => { if (!meta.look.owned.includes(id)) meta.look.owned.push(id); });
   // 執照附贈的外觀跟著執照走：有執照就補上，沒有就收回
   LICENSE_LOOKS.forEach((id) => {
     const i = meta.look.owned.indexOf(id);
@@ -252,6 +263,7 @@
   });
   if (!meta.look.owned.includes(meta.look.thread)) meta.look.thread = 'shu';
   if (!meta.look.owned.includes(meta.look.stamp)) meta.look.stamp = 'fu';
+  if (!meta.look.owned.includes(meta.look.paper)) meta.look.paper = 'ai';
   // 舊存檔剛退還勾玉時立刻寫回，避免舊升級欄位留在存檔裡
   if (meta.refund > 0 && !meta.refundSeen) saveMeta();
   let hintTimer = null;
@@ -296,7 +308,7 @@
       sealedYokai: [],
       flawlessYokai: [],
       chapterClaims: [],
-      look: { thread: 'shu', stamp: 'fu', owned: ['shu', 'fu'] },
+      look: { thread: 'shu', stamp: 'fu', paper: 'ai', owned: ['shu', 'fu', 'ai'] },
       perks: { noAds: false }
     };
     try {
@@ -3042,10 +3054,12 @@
     const thread = (lic && lic.thread) || (shopTry && shopTry.thread) || meta.look.thread || 'shu';
     const stamp = STAMP_STYLES.find((d) => d.id === ((lic && lic.stamp) || (shopTry && shopTry.stamp) || meta.look.stamp)) || STAMP_STYLES[0];
     const th = THREAD_STYLES.find((d) => d.id === thread) || THREAD_STYLES[0];
+    const paper = PAPER_STYLES.find((d) => d.id === ((!lic && shopTry && shopTry.paper) || meta.look.paper)) || PAPER_STYLES[0];
     shopPreview.dataset.thread = thread;
+    shopPreview.dataset.paper = paper.id;
     shopPreviewStamp.className = `stamp-swatch style-${stamp.id} tier-2`;
     shopPreviewStamp.textContent = stamp.char;
-    shopPreviewCap.textContent = `${th.name}・${stamp.name}`;
+    shopPreviewCap.textContent = shopTab === 'paper' ? paper.name : `${th.name}・${stamp.name}`;
   }
 
   function shopBadge(text, cls, disabled, onClick) {
@@ -3094,7 +3108,7 @@
     }
     const grid = document.createElement('div');
     grid.className = 'shop-goods';
-    const defs = shopTab === 'thread' ? THREAD_STYLES : STAMP_STYLES;
+    const defs = shopTab === 'thread' ? THREAD_STYLES : shopTab === 'paper' ? PAPER_STYLES : STAMP_STYLES;
     defs.forEach((def) => grid.appendChild(lookCard(shopTab, def)));
     shrineList.appendChild(grid);
   }
@@ -4254,6 +4268,7 @@
   }
   function applyLook() {
     document.body.dataset.thread = meta.look.thread || 'shu';
+    document.body.dataset.paper = meta.look.paper || 'ai';
   }
 
   /** 事務所的外觀商品卡：點卡片先試穿，按鈕才購入／換上 */
@@ -4270,6 +4285,9 @@
     if (kind === 'thread') {
       sw.className = 'shop-rope';
       sw.dataset.thread = def.id;
+    } else if (kind === 'paper') {
+      sw.className = 'shop-paper';
+      sw.dataset.paper = def.id;
     } else {
       sw.className = `stamp-swatch style-${def.id} tier-2`;
       sw.textContent = def.char;
