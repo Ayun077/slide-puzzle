@@ -5843,14 +5843,14 @@
       c.beginPath(); c.fillStyle = INK; c.arc(24, 32, 2.6, 0, Math.PI * 2); c.fill();
       c.beginPath(); c.moveTo(24, 34); c.lineTo(24, 39); c.stroke();
       c.beginPath(); c.fillStyle = 'rgba(255,255,255,0.6)'; c.arc(19, 20, 3, 0, Math.PI * 2); c.fill();
-    } else if (id === 'charm_guard') {
-      // 堅守札：紙符上一面盾，盾心一顆金釘
-      c.fillStyle = PAPER; c.rect(14, 6, 20, 38); fillStroke();
-      c.beginPath(); c.fillStyle = JADE; c.rect(14, 6, 20, 6); fillStroke();
-      c.lineWidth = 1.8;
-      c.beginPath(); c.fillStyle = BLUE; c.moveTo(17, 17); c.lineTo(31, 17); c.lineTo(31, 27); c.quadraticCurveTo(31, 36, 24, 40); c.quadraticCurveTo(17, 36, 17, 27); c.closePath(); fillStroke();
-      c.beginPath(); c.fillStyle = GOLD; c.arc(24, 27, 3.6, 0, Math.PI * 2); fillStroke();
-      c.beginPath(); c.strokeStyle = PAPER; c.lineWidth = 1.2; c.moveTo(20, 20); c.lineTo(28, 20); c.stroke();
+    } else if (id === 'charm_chest') {
+      // 千兩箱：朱漆木箱、金角、正面「千」字
+      c.beginPath(); c.fillStyle = RED; c.moveTo(8, 20); c.quadraticCurveTo(24, 10, 40, 20); c.lineTo(40, 26); c.lineTo(8, 26); c.closePath(); fillStroke();
+      c.beginPath(); c.fillStyle = '#7a1f1a'; c.rect(8, 26, 32, 16); fillStroke();
+      c.beginPath(); c.fillStyle = GOLD; c.rect(8, 24, 32, 4); fillStroke();
+      [[8, 26], [36, 26], [8, 38], [36, 38]].forEach(([x, y]) => { c.beginPath(); c.fillStyle = GOLD; c.rect(x, y, 4, 4); c.fill(); });
+      c.beginPath(); c.fillStyle = PAPER; c.rect(18, 29, 12, 11); fillStroke();
+      text('千', 24, 35, 9, RED);
     } else if (id === 'charm_free') {
       // 免租符：紙符，上有紅帶，方孔錢被劃掉
       c.fillStyle = PAPER; c.rect(14, 6, 20, 38); fillStroke();
@@ -6212,7 +6212,7 @@
         sheet: shopPaidSheet([L('直接開放師範難度、每場對局覆盤、無限次師傅練習。目前試玩期間這些都免費開放。', '師範・振返り・無制限練習。試遊期間は無料。', 'Grandmaster, match review and unlimited practice. Free during the test period.')], 'NT$150')
       }
     ]);
-    appendModeHeading(L('對戰御守', '対戦御守', 'Versus Charms'));
+    appendModeHeading(L('對戰御守・解鎖的都能同時帶', '対戦御守・解放済みは全て装備可', 'Versus Charms · equip all you unlock'));
     appendModeTiles(Object.keys(VS_CHARMS).map(id => {
       const ch = VS_CHARMS[id];
       return {
@@ -7251,6 +7251,13 @@
     run.cash = Math.min(99999999, run.cash + safeAmt);
     if (run.vs) {
       const o = run.vs.ctx === 1 ? 1 : 0;
+      const chest = vsCharmVal(o, 'chest');
+      if (chest) {
+        const extra = Math.round(safeAmt * chest);
+        run.cash = Math.min(99999999, run.cash + extra);
+        run.vs.cash[o] += extra;
+        run.vs.roundCash[o] += extra;
+      }
       run.vs.cash[o] += safeAmt;
       run.vs.roundCash[o] += safeAmt;
     }
@@ -7822,7 +7829,7 @@
   let vsNextBot = null; // 店內師傅難度（null = 兩個真人）
   function vsNewSeed() { return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`; }
   // ---- 對戰御守（付費小優勢，排位也有效）----
-  // 每方每場帶 1 個。沒有等級：每個御守效果固定，各自有一個帳號累積消費門檻（spend，新台幣；0 = 新手包送），見規格第 10.2 節。
+  // 每方每場六個都能帶（不能重複）。沒有等級：每個御守效果固定，各自有一個帳號累積消費門檻（spend，新台幣；0 = 新手包送），見規格第 10.2 節。
   // 實測校準：node sim/vs-charm.test.mjs 加 BENCH_N=100；目標單一御守勝率 +3～6 個百分點。
   // 線上排位時由伺服器把雙方的御守寫進對局紀錄，賽後重跑一起算；本機不能自己決定對手帶什麼。
   const SPARE_ROUNDS_TXT = [null, ['第 3 回合', '第3回戦', 'round 3'], ['第 2、3 回合', '第2・3回戦', 'rounds 2-3'], ['每回合', '毎回戦', 'every round']];
@@ -7848,10 +7855,10 @@
     bell: { zh: '招福鈴', ja: '招福鈴', en: 'Lucky Bell', val: 3, spend: 50000,
       tip: ['幸運釘賺得多，搶幸運釘的局面最有用。', 'ラッキー釘を狙う展開で強い。', 'Strong when you chase lucky pegs.'],
       desc: v => [`撞到幸運釘拿 x${v}`, `ラッキー釘の報酬 x${v}`, `Lucky peg payout x${v}`] },
-    // 剋奪台：自己的零件要多被撞 val 次才會被對手奪走（沒帶時 VS_STEAL_HITS 次）
-    guard: { zh: '堅守札', ja: '堅守札', en: 'Iron Guard', val: 2, spend: 100000,
-      tip: ['零件比較不會被搶走，適合先佔台再守。', 'パーツを奪われにくい。', 'Your parts are harder to steal.'],
-      desc: v => [`自己的零件要多被撞 ${v} 次才會被奪走`, `自分のパーツは奪取に +${v} 回必要`, `Your parts need ${v} more hit${v > 1 ? 's' : ''} to be stolen`] }
+    // 千兩箱：自己每筆進帳多 val（整場營收 x(1+val)）
+    chest: { zh: '千兩箱', ja: '千両箱', en: 'Treasure Chest', val: 0.06, spend: 100000,
+      tip: ['什麼打法都吃得到，穩穩多賺一點。', 'どんな戦い方でも少し多く稼げる。', 'A steady bonus whatever your style.'],
+      desc: v => [`所有進帳 +${Math.round(v * 100)}%`, `全ての収入 +${Math.round(v * 100)}%`, `All income +${Math.round(v * 100)}%`] }
   };
 
   // 御守徽章：統一金框（沒有等級之分）
@@ -7905,27 +7912,32 @@
   }
   // 累儲門檻文字：0 = 新手包
   function charmSpendLabel(ch) { return ch.spend ? L(`累儲 NT$${ch.spend.toLocaleString()}`, `累計 NT$${ch.spend.toLocaleString()}`, `Spend NT$${ch.spend.toLocaleString()}`) : L('新手包', '初心者パック', 'Starter Pack'); }
-  // 接受 'wide' 或 { id }；存成 { id } 或 null（舊紀錄帶的 lv 直接忽略）
+  // 每方最多帶 VS_CHARM_MAX 個、不能重複。每方接受 null、'wide'、{ id } 或它們的陣列；
+  // 存成 [[{ id }, …], [{ id }, …]]（舊紀錄帶的 lv 直接忽略，超過上限的丟掉）
+  const VS_CHARM_MAX = 6; // 六個御守都能同時帶
   function vsCharmSanitize(c) {
-    if (!Array.isArray(c)) return [null, null];
+    if (!Array.isArray(c)) return [[], []];
     return [0, 1].map(i => {
-      const x = c[i];
-      const id = typeof x === 'string' ? x : (x && x.id);
-      return VS_CHARMS[id] ? { id } : null;
+      const raw = Array.isArray(c[i]) ? c[i] : (c[i] == null ? [] : [c[i]]);
+      const out = [];
+      raw.forEach(x => {
+        const id = typeof x === 'string' ? x : (x && x.id);
+        if (VS_CHARMS[id] && !out.some(o => o.id === id) && out.length < VS_CHARM_MAX) out.push({ id });
+      });
+      return out;
     });
   }
-  function vsCharmOn(o, id) { const c = run && run.vs && run.vs.charms && run.vs.charms[o]; return !!(c && c.id === id); }
+  function vsCharmList(charms, o) { const l = charms && charms[o]; return Array.isArray(l) ? l : (l ? [l] : []); }
+  function vsCharmOn(o, id) { return !!(run && run.vs && vsCharmList(run.vs.charms, o).some(c => c.id === id)); }
   function vsCharmVal(o, id) { return vsCharmOn(o, id) ? VS_CHARMS[id].val : null; }
   function vsSweetGood(o) { const v = vsCharmVal(o, 'wide'); return VS_SWEET_GOOD * (v ? v.w : 1); }
   function vsSweetPerfect(o) { const v = vsCharmVal(o, 'wide'); return VS_SWEET_PERFECT * (v ? v.w : 1); }
   // 這一方這回合有幾顆珠（備用珠御守會多給）
   function vsRoundDrops(o, round, charms) {
-    const c = charms && charms[o];
-    const extra = c && c.id === 'spare' && round >= VS_ROUNDS - VS_CHARMS.spare.val.r ? 1 : 0;
+    const has = vsCharmList(charms, o).some(c => c.id === 'spare');
+    const extra = has && round >= VS_ROUNDS - VS_CHARMS.spare.val.r ? 1 : 0;
     return VS_DROPS + extra;
   }
-  // 這個零件要被撞幾次才易主（堅守札會加）
-  function vsStealHits(owner) { return VS_STEAL_HITS + (vsCharmVal(owner, 'guard') || 0); }
   let vsNextCharms = null;
 
   function startVersus(stageId, seed, botLevel, charms) {
@@ -7970,7 +7982,7 @@
       uiKey: '',
       bot: vsNextBot ? vsMakeBot(1, vsNextBot, run.vsSeed || '') : null, // 店內師傅固定坐藍方
       sweet: [0.6, 0.6], // 拉桿甜蜜區中心：放在這附近放開，這顆珠幣值加成
-      charms: vsNextCharms || [null, null], // 雙方帶的對戰御守
+      charms: vsNextCharms || [[], []], // 雙方帶的對戰御守（每方最多 6 個）
       step: 0,          // 已跑完的固定步數（每步 1/120 秒）
       pending: [],      // 延遲補償排定的發射 { at, o, pwr }
       log: []           // 操作紀錄 { s: 第幾步之後套用, o, type, data }，伺服器重跑用
@@ -8432,7 +8444,7 @@
     addPopup(p.x, p.y - 20, `${L('過路費', '通行料', 'Toll')} +$${toll}`, VS_SIDES[p.owner].col);
     if (!firstTouch) return;
     p.siege = (p.siege || 0) + 1;
-    const needHits = vsStealHits(p.owner);
+    const needHits = VS_STEAL_HITS;
     if (p.siege >= needHits) {
       p.owner = o;
       p.siege = 0;
@@ -8739,12 +8751,12 @@
       if (nameEl) nameEl.textContent = vsSideName(o);
       // 雙方帶的御守與等級，對手也看得到
       const slot = panel.querySelector('.vs-charm-slot');
-      const ch = vs.charms && vs.charms[o];
-      const ck = ch ? ch.id : '';
+      const chs = vsCharmList(vs.charms, o);
+      const ck = chs.map(c => c.id).join(',');
       if (slot && slot.dataset.k !== ck) {
         slot.dataset.k = ck;
         slot.innerHTML = '';
-        if (ch) slot.appendChild(charmBadgeEl(ch.id, 26));
+        chs.forEach(c => slot.appendChild(charmBadgeEl(c.id, 22)));
       }
       panel.querySelector('.vs-cash').textContent = `$${vs.roundCash[o]}`;
       panel.querySelector('.vs-total').textContent = L(`累計 $${vs.cash[o]}`, `累計 $${vs.cash[o]}`, `Total $${vs.cash[o]}`);

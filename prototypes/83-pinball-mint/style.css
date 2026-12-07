@@ -3063,3 +3063,140 @@ html[data-lang="en"] .b-tab::before, html[data-lang="ja"] .b-tab::before { width
 .sub-pill { color: #5a4433; border-radius: 4px; }
 .sub-pill:hover { background: rgba(36, 25, 18, 0.06); }
 .sub-pill.active { background: linear-gradient(180deg, #3a2416, #2b1910); color: #f0d58a; box-shadow: inset 0 0 0 1px #8c6a34; }
+
+/* ===== 方案 C2：番付木札・帳脊掛牌（緊湊縮短版切角木札） ===== */
+.loadout-bar {
+  background: linear-gradient(180deg, #432717, #2b1910);
+  border: 2px solid #1a0d07;
+  box-shadow: inset 0 0 0 1px #c9973b;
+  color: #e9d9b8;
+  padding: 5px 8px;
+  border-radius: 0;
+}
+.loadout-bar strong { color: #f5dc8c; }
+#editNameBtn { color: #f6ecd6; }
+.loadout-bar .inline-tag-btn.keepsake-pill {
+  border-radius: 2px;
+  padding: 2px 8px;
+  background: #f5ead2;
+  color: #2b1910;
+  border: 1.5px solid #c9973b;
+  box-shadow: inset 0 0 0 1px #7d4120;
+  font-weight: 800;
+}
+.loadout-bar #openGuideBtn {
+  border-radius: 2px;
+  padding: 2px 8px;
+  background: #8a231c;
+  color: #fff8ea;
+  border: 1.5px solid #f0d078;
+  box-shadow: none;
+  font-weight: 800;
+}
+
+.brass-tabs {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 4px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0 2px;
+  margin-bottom: -7px;
+  position: relative;
+  z-index: 2;
+}
+.b-tab {
+  flex: 0 1 auto;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 10px 4px 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.1;
+  border-radius: 0;
+  clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 0 100%, 0 5px);
+  background: linear-gradient(180deg, #d8be90, #bfa06c);
+  color: #3a1f10;
+  border: 1.5px solid #5c3a1e;
+  border-bottom: none;
+  box-shadow: none;
+  transform: none;
+}
+.b-tab::before {
+  width: 16px;
+  height: 16px;
+  border-radius: 1px;
+  font-size: 10px;
+  background: #5c3a1e;
+  color: #f6ecd6;
+  border: none;
+}
+.b-tab.active {
+  background: linear-gradient(180deg, #fffaf0, #f5ead2);
+  color: #8a231c;
+  font-weight: 900;
+  padding: 6px 11px 6px 9px;
+  border: 2px solid #2b1910;
+  border-bottom: 2px solid #f5ead2;
+  transform: none;
+  box-shadow: none;
+}
+.b-tab.active::before {
+  background: #a82b24;
+  color: #fff8ea;
+  border: none;
+}
+html[data-lang="en"] .brass-tabs .b-tab,
+html[data-lang="ja"] .brass-tabs .b-tab {
+  padding: 4px 8px 4px 7px;
+  font-size: 10.5px;
+  line-height: 1.1;
+}
+html[data-lang="en"] .brass-tabs .b-tab.active,
+html[data-lang="ja"] .brass-tabs .b-tab.active {
+  padding: 6px 9px 6px 8px;
+}
+html[data-lang="en"] .b-tab::before,
+html[data-lang="ja"] .b-tab::before {
+  width: 15px;
+  height: 15px;
+  font-size: 9.5px;
+}
+@media (max-width: 420px) {
+  .brass-tabs { gap: 3px; }
+  .b-tab { padding: 4px 7px 4px 6px; font-size: 11px; gap: 3px; }
+  .b-tab.active { padding: 5px 8px 6px 7px; }
+}
+
+.hub-content {
+  background: #f5ead2;
+  border: 2px solid #2b1910;
+  box-shadow: inset 0 0 0 2px #f5ead2, inset 0 0 0 3px #c9973b;
+  padding: 8px;
+  position: relative;
+  z-index: 1;
+}
+.sub-filter-bar {
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px dashed #8a5e33;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0 0 6px;
+}
+.sub-pill {
+  color: #5c4028;
+  border: 1px solid transparent;
+  border-radius: 2px;
+}
+.sub-pill.active {
+  background: #2b1910;
+  color: #f5dc8c;
+  border-color: #c9973b;
+  box-shadow: none;
+}
+.vs-charm-slot { display: inline-flex; gap: 2px; }

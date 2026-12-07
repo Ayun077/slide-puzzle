@@ -11,7 +11,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const GAME = readFileSync(join(here, '..', 'game.js'), 'utf8');
 const HTML = readFileSync(join(here, '..', 'index.html'), 'utf8');
 const fresh = () => loadShowaHeadless(GAME, HTML, { save: { tutorialDone: true, playerName: 'test' } });
-const parse = t => (!t || t === 'none' ? null : { id: t.split(':')[0] });
+// 多個御守用 + 連接，例如 wide+toll+spare
+const parse = t => (!t || t === 'none' ? [] : t.split('+').map(id => ({ id })));
 
 // 兩邊都是同一級師傅（藍方內建、紅方測試端代打），只差帶的御守
 function match(stageId, seed, charms, level = 'skilled') {
@@ -33,28 +34,32 @@ function match(stageId, seed, charms, level = 'skilled') {
 let fail = 0;
 // 備用珠只在第 3 回合多 1 顆：第 1 回合不加（第 3 回合由下面的重跑測試覆蓋）
 function spareOk() {
-  const api = fresh(); api.startVersus(10, 'spare', null, [null, { id: 'spare' }]);
+  const api = fresh(); api.startVersus(10, 'spare', null, [null, [{ id: 'spare' }]]);
   const d = api.run.vs.drops;
   return d[0] === 5 && d[1] === 5;
 }
-// 御守沒有等級：舊紀錄的 lv 忽略，未知御守當成沒帶
+// 御守沒有等級：舊紀錄的 lv 忽略，未知御守當成沒帶；每方六個都能帶、不重複
 function sanitizeOk() {
   const api = fresh();
   api.startVersus(10, 'san', null, [{ id: 'wide', lv: 99 }, { id: 'nope' }]);
   const c = api.run.vs.charms;
-  return c[0] && c[0].id === 'wide' && c[0].lv === undefined && c[1] === null;
+  const api2 = fresh();
+  api2.startVersus(10, 'san2', null, [['wide', 'wide', 'toll', 'spare', 'free', 'bell', 'chest', 'nope'], null]);
+  const d = api2.run.vs.charms;
+  return c[0].length === 1 && c[0][0].id === 'wide' && c[0][0].lv === undefined && c[1].length === 0
+    && d[0].map(x => x.id).join() === 'wide,toll,spare,free,bell,chest' && d[1].length === 0;
 }
 if (!spareOk()) { fail++; console.log('NG 備用珠第 1 回合不該加珠'); } else console.log('OK 備用珠第 1 回合不加珠');
-if (!sanitizeOk()) { fail++; console.log('NG 御守檢查'); } else console.log('OK 御守檢查（無等級、未知御守當沒帶）');
+if (!sanitizeOk()) { fail++; console.log('NG 御守檢查'); } else console.log('OK 御守檢查（無等級、未知御守當沒帶、六個都能帶、不重複）');
 
-for (const [red, blue] of [[null, 'wide'], [null, 'spare'], [null, 'toll'], ['toll', 'free'], [null, 'guard'], [null, 'bell']]) {
+for (const [red, blue] of [[null, 'wide'], [null, 'spare'], [null, 'toll'], ['toll', 'free'], [null, 'bell'], [null, 'chest'], [null, 'wide+toll+spare']]) {
   const charms = [parse(red), parse(blue)];
   // 備用珠只在第 3 回合出場：換種子直到打滿三回合
   let seed = `charm-${red}-${blue}`;
   let m = match(10, seed, charms);
   for (let k = 1; blue.startsWith('spare') && m.round < 3 && k < 12; k++) { seed = `charm-${blue}-${k}`; m = match(10, seed, charms); }
   const same = replayVersus(fresh(), { stageId: 10, seed, log: m.log, endStep: m.step, charms });
-  const without = replayVersus(fresh(), { stageId: 10, seed, log: m.log, endStep: m.step, charms: [charms[0], null] });
+  const without = replayVersus(fresh(), { stageId: 10, seed, log: m.log, endStep: m.step, charms: [charms[0], []] });
   const ok = m.phase === 'over'
     && JSON.stringify([same.wins, same.cash]) === JSON.stringify([m.wins, m.cash])
     && JSON.stringify(without.cash) !== JSON.stringify(m.cash);
@@ -66,7 +71,7 @@ const N = Number(process.env.BENCH_N || 0);
 if (N > 0) {
   const stages = [1, 4, 7, 10, 13, 16, 19, 22, 25, 28];
   const red = parse(process.env.RED);
-  const list = (process.env.CHARMS || 'none,wide,spare,toll,guard').split(',');
+  const list = (process.env.CHARMS || 'none,wide,spare,toll,bell,chest').split(',');
   for (const t of list) {
     let w = 0, cash = 0;
     for (let k = 0; k < N; k++) {
