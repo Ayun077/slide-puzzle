@@ -84,6 +84,20 @@ const check = (ok, msg) => { if (!ok) fail++; console.log(`${ok ? 'OK ' : 'NG '}
   const lad = await api.ladderEnsure();
   check(lad.auth && lad.secret === '' && lad.id.startsWith('2222') && srv.calls.some(c => c.path.endsWith('/vs_register_auth')) && !srv.calls.some(c => c.path.endsWith('/vs_register')), '新玩家用登入帳號建排位資料（不再拿密鑰）');
 }
+// 4b. 伺服器還沒跑 account.sql：退回舊的 ID＋密鑰，排位照常
+{
+  const srv = fakeServer();
+  const base = srv.fetch;
+  srv.fetch = async (url, init) => {
+    const u = new URL(url);
+    if (u.pathname === '/rest/v1/rpc/vs_register_auth') return { ok: false, status: 404, json: async () => ({ message: 'not found' }) };
+    if (u.pathname === '/rest/v1/rpc/vs_register') return { ok: true, status: 200, json: async () => ({ id: '33333333-3333-3333-3333-333333333333', secret: 'new-secret', rating: 1000 }) };
+    return base(url, init);
+  };
+  const api = load(srv);
+  const lad = await api.ladderEnsure();
+  check(lad && lad.secret === 'new-secret' && !lad.auth, '伺服器沒有新函式時退回舊註冊');
+}
 // 5
 {
   const srv = fakeServer();

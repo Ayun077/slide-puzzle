@@ -9150,11 +9150,12 @@
         } catch (_) {
           return lad; // 搬家失敗（伺服器還沒更新之類）：照舊用密鑰
         }
-      } else if (uid) {
-        adopt(await ladderRpc('vs_register_auth', { p_name: nm }), '');
+      } else if (uid && await ladderRpc('vs_register_auth', { p_name: nm }).then(r => adopt(r, ''), () => null)) {
+        // 用登入帳號建好了
       } else if (lad && lad.secret) {
         // 登不進去：照舊用密鑰
       } else {
+        // 沒有登入帳號，或伺服器還沒跑 account.sql：用舊的 ID＋密鑰
         const r = await ladderRpc('vs_register', { p_name: nm });
         save.ladder = { id: r.id, secret: r.secret, auth: false, uid: '', name: nm, rating: r.rating || 1000, games: 0, wins: 0 };
         persist();
