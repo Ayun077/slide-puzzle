@@ -3242,9 +3242,20 @@ html[data-lang="ja"] .charm-cell.locked::after { content: '未解放'; }
 /* 御守袋 v4：未解鎖整格灰掉，不另外寫字 */
 .charm-cell.locked { filter: grayscale(1); opacity: 0.5; }
 
-/* 商店儲值回饋：下一個御守不灰、朱字寫門檻；其餘未拿到的照御守袋灰掉 */
-.charm-ladder .charm-cell.next { border-color: var(--crimson); border-style: dashed; }
-.charm-ladder .charm-cell.next small { color: var(--crimson); font-weight: 800; }
+/* 商店儲值回饋路：橫向滑動的一排檔位；御守格較大、金框；下一檔朱色虛線，其餘未拿到的淡掉 */
+.spend-road { display: flex; gap: 5px; overflow-x: auto; padding: 2px 1px 6px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+.spend-cell { flex: 0 0 74px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; padding: 6px 3px 5px; background: #fff8ea; border: 1.5px solid #b59b76; border-radius: 6px; cursor: pointer; font: inherit; color: var(--ink); scroll-snap-align: start; }
+.spend-cell canvas { width: 36px; height: 36px; }
+.spend-cell.charm { flex-basis: 84px; border-color: #8c621d; background: linear-gradient(180deg, #fffaf0, #f6e7c2); }
+.spend-cell.charm canvas { width: 44px; height: 44px; }
+.spend-cell-meta { display: flex; flex-direction: column; align-items: center; line-height: 1.2; min-width: 0; max-width: 100%; }
+.spend-cell-meta b { font-family: var(--font-display); font-size: 11.5px; text-align: center; overflow-wrap: anywhere; }
+.spend-cell-meta small { font-size: 10px; color: #8a6d4b; white-space: nowrap; }
+.spend-cell.locked { opacity: 0.62; }
+.spend-cell.next { border-color: var(--crimson); border-style: dashed; }
+.spend-cell.next small { color: var(--crimson); font-weight: 800; }
+.spend-cell.on { border-color: #1c5e48; background: #f3f8ef; }
+.spend-cell.on small { color: #1c5e48; font-weight: 800; }
 
 /* ===== 排行榜分頁 ===== */
 .b-tab[data-tab="rank"]::before { content: '榜'; }

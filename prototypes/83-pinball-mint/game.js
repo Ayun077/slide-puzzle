@@ -6468,42 +6468,81 @@
     return card;
   }
 
-  // ===== 商店：儲值回饋（御守是買金錠累計到門檻附贈的，不另外賣）=====
+  // ===== 商店：儲值回饋（買金錠累計到門檻附贈的，不另外賣；封頂 NT$50,000）=====
+  // 御守的門檻寫在 VS_CHARMS.spend；這裡是御守以外的回饋。ingot = 金錠數；cos = [類別, id]（對戰外觀鋪的現成品項）
+  // 規格第 10.2 節。之後由伺服器依累積消費發放；已經有的外觀改折金錠（照外觀鋪售價）。
+  const SPEND_REWARDS = [
+    { spend: 300, ingot: 100 }, { spend: 600, cos: ['crest', 'star'] },
+    { spend: 1500, ingot: 200 }, { spend: 2000, cos: ['trail', 'ink'] },
+    { spend: 4000, ingot: 400 }, { spend: 5000, cos: ['seal', 'tenka'] }, { spend: 6500, ingot: 500 },
+    { spend: 10000, cos: ['trail', 'spark'] }, { spend: 12500, ingot: 800 }, { spend: 15000, cos: ['crest', 'ryu'] },
+    { spend: 22000, ingot: 1200 }, { spend: 26000, cos: ['seal', 'muso'] }, { spend: 30000, ingot: 1500 },
+    { spend: 35000, cos: ['trail', 'nishiki'] }, { spend: 40000, ingot: 2000 }, { spend: 45000, cos: ['crest', 'rai'] }
+  ];
+  const SPEND_COS_CAT = { crest: ['珠紋', '玉紋', 'Crest'], trail: ['拖尾', '軌跡', 'Trail'], seal: ['落款', '落款', 'Seal'] };
+  // 全部檔位（御守＋其他回饋），依門檻由低到高
+  function spendLadder() {
+    const tiers = Object.keys(VS_CHARMS).map(id => ({ spend: VS_CHARMS[id].spend, charm: id })).concat(SPEND_REWARDS);
+    return tiers.sort((a, b) => a.spend - b.spend);
+  }
   function buildCharmLadder() {
     const st = vsCharmState();
-    const ids = Object.keys(VS_CHARMS);
-    const nextId = ids.find(id => !st.unlocked.includes(id));
-    const got = ids.filter(id => st.unlocked.includes(id)).length;
-    const how = ch => ch.spend
-      ? L(`累計儲值滿 NT$${ch.spend.toLocaleString()} 自動送`, `累計 NT$${ch.spend.toLocaleString()} で進呈`, `Free at NT$${ch.spend.toLocaleString()} total top-up`)
-      : L('新手包附贈', '初心者パックに付属', 'Comes with the Starter Pack');
+    const spent = Math.max(0, Number(save.spendTotal) || 0); // 累計儲值：接上帳單後由伺服器給
+    const tiers = spendLadder();
+    const cap = tiers[tiers.length - 1].spend;
+    const owns = t => t.charm ? st.unlocked.includes(t.charm) : spent >= t.spend;
+    const next = tiers.find(t => !owns(t));
+    const money = n => `NT$${n.toLocaleString()}`;
+    const at = t => t.spend ? money(t.spend) : L('新手包', '初心者パック', 'Starter');
     const card = document.createElement('div');
     card.className = 'charm-pouch charm-ladder full-span-card';
-    card.innerHTML = `<div class="charm-pouch-head"><strong>${L('買金錠附贈，不另外賣', '金塊購入のおまけ', 'Free with ingot purchases')}</strong><span>${L(`已拿到 ${got}/${ids.length}`, `${got}/${ids.length} 入手`, `${got}/${ids.length} owned`)}</span></div>
-      <div class="charm-pouch-grid"></div>
-      <p class="charm-pouch-note">${L('儲值累計到門檻就自動送一個，不會另外扣錢；拿到的都能同時帶。點御守看效果。', '累計チャージで自動進呈。追加料金なし、全て同時に装備可。タップで効果を表示。', 'Charms arrive automatically as your top-ups add up, at no extra charge. Tap one for details.')}</p>`;
-    const grid = card.querySelector('.charm-pouch-grid');
-    ids.forEach(id => {
-      const ch = VS_CHARMS[id];
-      const own = st.unlocked.includes(id);
+    card.innerHTML = `<div class="charm-pouch-head"><strong>${L('買金錠累計就送，不另外賣', '金塊購入の累計特典', 'Free as your top-ups add up')}</strong><span>${L(`累計 ${money(spent)}`, `累計 ${money(spent)}`, `Total ${money(spent)}`)}</span></div>
+      <div class="spend-road"></div>
+      <p class="charm-pouch-note">${L(`左右滑動看全部 ${tiers.length} 檔。到門檻自動送，不會另外扣錢；最高到 ${money(cap)} 就全部拿齊。`, `全${tiers.length}段。到達で自動進呈、追加料金なし。上限 ${money(cap)}。`, `${tiers.length} tiers, swipe to see all. Granted automatically at no extra charge; everything is yours by ${money(cap)}.`)}</p>`;
+    const road = card.querySelector('.spend-road');
+    let nextCell = null;
+    tiers.forEach(t => {
+      const own = owns(t);
       const cell = document.createElement('button');
       cell.type = 'button';
-      cell.className = `charm-cell ${own ? 'on' : id === nextId ? 'next' : 'locked'}`;
+      cell.className = `spend-cell${t.charm ? ' charm' : ''} ${own ? 'on' : t === next ? 'next' : 'locked'}`;
       const cv = document.createElement('canvas');
       cv.width = cv.height = 96;
-      drawCharmBadge(cv, id);
+      let name, icon, lines;
+      if (t.charm) {
+        const ch = VS_CHARMS[t.charm];
+        drawCharmBadge(cv, t.charm);
+        name = L(ch.zh, ch.ja, ch.en); icon = `charm_${t.charm}`;
+        lines = [`<b>${escHtml(L(...ch.desc(ch.val)))}</b>`, escHtml(L(...ch.tip))];
+      } else if (t.ingot) {
+        icon = t.ingot >= 1200 ? 'ingot3' : t.ingot >= 400 ? 'ingot2' : 'ingot';
+        drawModeIcon(cv, icon);
+        name = L(`金錠 ${t.ingot.toLocaleString()}`, `金塊 ${t.ingot.toLocaleString()}`, `${t.ingot.toLocaleString()} ingots`);
+        lines = [L('直接加進持有的金錠。', '所持金塊に加算。', 'Added straight to your ingots.')];
+      } else {
+        const it = vsCosItem(t.cos[0], t.cos[1]);
+        icon = 'cos';
+        drawModeIcon(cv, icon);
+        name = `${L(...SPEND_COS_CAT[t.cos[0]])}・${L(it.zh, it.ja, it.en)}`;
+        lines = [L('對戰外觀，對手看得到，不影響任何數值。', '対戦用の見た目。性能は変わりません。', 'A versus cosmetic. No stat changes.'),
+          L(`外觀鋪售價 ${it.price} 錠；已經有的話改送等值金錠。`, `装飾屋価格 ${it.price}。所持済みなら同額の金塊。`, `Sells for ${it.price} ingots; if you already own it you get the ingots instead.`)];
+      }
       cell.appendChild(cv);
       const meta = document.createElement('span');
-      meta.className = 'charm-cell-meta';
-      const sub = own ? L('已擁有', '入手済み', 'Owned') : id === nextId ? how(ch) : '';
-      meta.innerHTML = `<b>${escHtml(L(ch.zh, ch.ja, ch.en))}</b>${sub ? `<small>${escHtml(sub)}</small>` : ''}`;
+      meta.className = 'spend-cell-meta';
+      meta.innerHTML = `<b>${escHtml(name)}</b><small>${escHtml(own ? L('已拿到', '入手済み', 'Owned') : at(t))}</small>`;
       cell.appendChild(meta);
       cell.addEventListener('click', () => openModeSheet({
-        icon: `charm_${id}`, title: L(ch.zh, ch.ja, ch.en), badge: own ? L('已擁有', '入手済み', 'Owned') : '', jade: own,
-        sheet: () => ({ info: [`<b>${escHtml(L(...ch.desc(ch.val)))}</b>`, escHtml(L(...ch.tip)), own ? '' : `<span class="mode-sheet-note">${escHtml(how(ch))}</span>`].filter(Boolean) })
+        icon, title: name, badge: own ? L('已拿到', '入手済み', 'Owned') : at(t), jade: own,
+        sheet: () => ({ info: lines.concat(own ? [] : [`<span class="mode-sheet-note">${escHtml(t.spend
+          ? L(`累計儲值滿 ${money(t.spend)} 自動送。`, `累計 ${money(t.spend)} で進呈。`, `Granted at ${money(t.spend)} total top-up.`)
+          : L('新手包附贈。', '初心者パックに付属。', 'Comes with the Starter Pack.'))}</span>`]) })
       }));
-      grid.appendChild(cell);
+      road.appendChild(cell);
+      if (t === next) nextCell = cell;
     });
+    // 一打開就捲到下一檔
+    if (nextCell) requestAnimationFrame(() => { road.scrollLeft = Math.max(0, nextCell.offsetLeft - road.offsetLeft - 8); });
     return card;
   }
 
@@ -6623,8 +6662,8 @@
         sheet: shopPaidSheet([L('直接開放師範難度、每場對局覆盤、無限次師傅練習。目前試玩期間這些都免費開放。', '師範・振返り・無制限練習。試遊期間は無料。', 'Grandmaster, match review and unlimited practice. Free during the test period.')], 'NT$150')
       }
     ]);
-    // 御守不當成標價商品陳列：收成一張「儲值回饋」卡，只在下一個寫門檻，其餘點開才看
-    appendModeHeading(L('儲值回饋・對戰御守', 'チャージ特典・対戦御守', 'Top-up Rewards · Versus Charms'));
+    // 御守不當成標價商品陳列：和金錠、外觀一起排成一條「儲值回饋」路
+    appendModeHeading(L('儲值回饋', 'チャージ特典', 'Top-up Rewards'));
     hubContent.appendChild(buildCharmLadder());
     appendModeHeading(L('外觀與活動', '装飾とイベント', 'Cosmetics & Events'));
     appendModeTiles([
@@ -8298,19 +8337,19 @@
       tip: ['零件擺得多、守得住的人最划算。', 'パーツを多く守る人向け。', 'Best when you hold many parts.'],
       desc: v => [`自己零件的過路費 x${v}`, `自分のパーツの通行料 x${v}`, `Your parts charge ${v}x toll`] },
     // 剋收租印：自己的珠撞到對手零件時，對手收的過路費打折
-    free: { zh: '免租符', ja: '免租札', en: 'Toll Pass', val: 0.6, spend: 5000,
+    free: { zh: '免租符', ja: '免租札', en: 'Toll Pass', val: 0.6, spend: 3000,
       tip: ['專門剋收租印。', '徴収印への対策。', 'Counters the Rent Seal.'],
       desc: v => [`對手向你收的過路費 x${v}`, `相手に払う通行料 x${v}`, `Tolls you pay x${v}`] },
     // 後 r 個回合各多 1 顆珠，這顆的幣值倍率 v（多一顆完整的珠勝率差太多，所以打折）
-    spare: { zh: '備用珠', ja: '予備玉', en: 'Spare Ball', val: { r: 1, v: 0.26 }, spend: 10000,
+    spare: { zh: '備用珠', ja: '予備玉', en: 'Spare Ball', val: { r: 1, v: 0.26 }, spend: 8000,
       tip: ['最後一回合多一顆珠，多一次撞零件、搶台的機會。', '最終回戦に一発多く撃てる。', 'One more shot in the final round.'],
       desc: v => [`${SPARE_ROUNDS_TXT[v.r][0]}多 1 顆珠（幣值 x${v.v}）`, `${SPARE_ROUNDS_TXT[v.r][1]}に玉 +1（価値 x${v.v}）`, `+1 ball in ${SPARE_ROUNDS_TXT[v.r][2]} (value x${v.v})`] },
     // 招福鈴：自己的珠撞到幸運釘時，拿到的錢 x val
-    bell: { zh: '招福鈴', ja: '招福鈴', en: 'Lucky Bell', val: 3, spend: 50000,
+    bell: { zh: '招福鈴', ja: '招福鈴', en: 'Lucky Bell', val: 3, spend: 18000,
       tip: ['幸運釘賺得多，搶幸運釘的局面最有用。', 'ラッキー釘を狙う展開で強い。', 'Strong when you chase lucky pegs.'],
       desc: v => [`撞到幸運釘拿 x${v}`, `ラッキー釘の報酬 x${v}`, `Lucky peg payout x${v}`] },
     // 千兩箱：自己每筆進帳多 val（整場營收 x(1+val)）
-    chest: { zh: '千兩箱', ja: '千両箱', en: 'Treasure Chest', val: 0.06, spend: 100000,
+    chest: { zh: '千兩箱', ja: '千両箱', en: 'Treasure Chest', val: 0.06, spend: 50000,
       tip: ['什麼打法都吃得到，穩穩多賺一點。', 'どんな戦い方でも少し多く稼げる。', 'A steady bonus whatever your style.'],
       desc: v => [`所有進帳 +${Math.round(v * 100)}%`, `全ての収入 +${Math.round(v * 100)}%`, `All income +${Math.round(v * 100)}%`] }
   };
