@@ -3236,3 +3236,6 @@ html[data-lang="ja"] .b-tab::before {
 .charm-cell.locked::after { content: '未解鎖'; position: absolute; top: 3px; right: 3px; font-size: 8.5px; line-height: 1; padding: 2px 3px; color: #fff8ea; background: #6b5440; border-radius: 3px; }
 html[data-lang="en"] .charm-cell.locked::after { content: 'Locked'; }
 html[data-lang="ja"] .charm-cell.locked::after { content: '未解放'; }
+/* 御守袋 v3：不顯示累儲金額，未解鎖直接寫在名稱下，拿掉角落小標 */
+.charm-cell.locked::after { content: none; }
+.charm-cell.locked small { color: #8a6d4b; font-weight: 700; }

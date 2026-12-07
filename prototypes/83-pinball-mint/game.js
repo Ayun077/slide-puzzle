@@ -6123,7 +6123,7 @@
       cell.appendChild(cv);
       const meta = document.createElement('span');
       meta.className = 'charm-cell-meta';
-      meta.innerHTML = `<b>${escHtml(L(ch.zh, ch.ja, ch.en))}</b><small>${escHtml(on ? L('帶著', '装備中', 'On') : unlocked ? L('不帶', '外す', 'Off') : charmSpendLabel(ch))}</small>`;
+      meta.innerHTML = `<b>${escHtml(L(ch.zh, ch.ja, ch.en))}</b><small>${escHtml(on ? L('帶著', '装備中', 'On') : unlocked ? L('不帶', '外す', 'Off') : L('未解鎖', '未解放', 'Locked'))}</small>`;
       cell.appendChild(meta);
       cell.title = L(...ch.desc(ch.val));
       cell.addEventListener('click', () => {
