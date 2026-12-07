@@ -6107,7 +6107,7 @@
     card.innerHTML = `<div class="charm-pouch-head"><strong>${L('御守袋', '御守袋', 'Charm Pouch')}</strong><span>${L(`這場帶 ${onIds.length} 個`, `今回 ${onIds.length} 個`, `${onIds.length} equipped`)}</span></div>
       <div class="charm-pouch-grid"></div>
       <p class="charm-pouch-note">${testMode
-        ? L('試玩期間：點灰色的御守可以直接解鎖試用。正式上架後依累積消費解鎖。', '試遊期間：灰色の御守はタップで試用解放。', 'Test period: tap a grey charm to try it. After launch, charms unlock by total spend.')
+        ? L('試玩期間：點未解鎖的御守可以直接解鎖試用。正式上架後依累積消費解鎖。', '試遊期間：未解放の御守はタップで試用解放。', 'Test period: tap a locked charm to try it. After launch, charms unlock by total spend.')
         : L('累積消費到門檻自動解鎖；點一下可以暫時不帶。', '累計課金で解放。タップで外せます。', 'Unlocks by total spend. Tap to leave one out.')}${testMode && st.unlocked.length ? ` <button type="button" class="charm-pouch-reset">${L('全部重設', 'リセット', 'Reset')}</button>` : ''}</p>`;
     const grid = card.querySelector('.charm-pouch-grid');
     Object.keys(VS_CHARMS).forEach(id => {

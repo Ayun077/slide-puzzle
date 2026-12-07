@@ -3095,9 +3095,9 @@ html[data-lang="en"] .b-tab::before, html[data-lang="ja"] .b-tab::before { width
 }
 
 .brass-tabs {
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-start;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: end;
   gap: 4px;
   background: transparent;
   border: none;
@@ -3108,12 +3108,12 @@ html[data-lang="en"] .b-tab::before, html[data-lang="ja"] .b-tab::before { width
   z-index: 2;
 }
 .b-tab {
-  flex: 0 1 auto;
+  width: 100%;
   flex-direction: row;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  padding: 4px 10px 4px 8px;
+  padding: 4px 4px 4px;
   font-size: 11.5px;
   font-weight: 800;
   line-height: 1.1;
@@ -3139,7 +3139,7 @@ html[data-lang="en"] .b-tab::before, html[data-lang="ja"] .b-tab::before { width
   background: linear-gradient(180deg, #fffaf0, #f5ead2);
   color: #8a231c;
   font-weight: 900;
-  padding: 6px 11px 6px 9px;
+  padding: 5px 4px 6px;
   border: 2px solid #2b1910;
   border-bottom: 2px solid #f5ead2;
   transform: none;
@@ -3220,3 +3220,19 @@ html[data-lang="ja"] .b-tab::before {
 .charm-cell.locked b { color: #8f7a62; }
 .charm-pouch-note { margin: 5px 0 0; font-size: 10.5px; line-height: 1.45; color: #6b5440; }
 .charm-pouch-reset { margin-left: 4px; font: inherit; font-size: 10px; padding: 1px 6px; background: transparent; border: 1px solid #8a6d4b; border-radius: 8px; color: #6b5440; cursor: pointer; }
+/* 御守袋 v2：窄螢幕 3×2、字可換行；未解鎖不用虛線與灰格，改角落小標＋朱字金額 */
+.charm-pouch-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+@media (min-width: 640px) { .charm-pouch-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.charm-cell { position: relative; min-width: 0; padding: 6px 3px 5px; }
+.charm-cell canvas { width: 44px; height: 44px; }
+.charm-cell-meta { min-width: 0; max-width: 100%; }
+.charm-cell-meta b, .charm-cell-meta small { white-space: normal; text-align: center; overflow-wrap: anywhere; }
+.charm-cell-meta b { font-size: 12px; }
+.charm-cell-meta small { font-size: 10px; }
+.charm-cell.locked { background: #fff8ea; border-style: solid; border-color: #b59b76; }
+.charm-cell.locked canvas { filter: none; opacity: 1; }
+.charm-cell.locked b { color: var(--ink); }
+.charm-cell.locked small { color: var(--crimson); font-weight: 800; }
+.charm-cell.locked::after { content: '未解鎖'; position: absolute; top: 3px; right: 3px; font-size: 8.5px; line-height: 1; padding: 2px 3px; color: #fff8ea; background: #6b5440; border-radius: 3px; }
+html[data-lang="en"] .charm-cell.locked::after { content: 'Locked'; }
+html[data-lang="ja"] .charm-cell.locked::after { content: '未解放'; }
