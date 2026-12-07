@@ -381,7 +381,7 @@ body[data-chapter="9"] {
   position: relative;
   border: 1px solid var(--brass);
   overflow: hidden;
-  background: #132838;
+  background: radial-gradient(ellipse 62% 78% at 47% 50%, #23495a 0%, #193541 45%, #0e1f27 100%);
 }
 .japan-map-cv {
   width: 100%;

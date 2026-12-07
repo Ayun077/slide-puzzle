@@ -4064,16 +4064,7 @@
     drawCloud(36, 768, 168);
     drawCloud(610, 26, 176);
 
-    // 6. Double Brass & Lacquer Map Frame
-    g.strokeStyle = '#160d08';
-    g.lineWidth = 6;
-    g.strokeRect(3, 3, W_M - 6, H_M - 6);
-    g.strokeStyle = '#c9973b';
-    g.lineWidth = 2;
-    g.strokeRect(11, 11, W_M - 22, H_M - 22);
-    g.strokeStyle = 'rgba(240, 208, 120, 0.38)';
-    g.lineWidth = 1;
-    g.strokeRect(16, 16, W_M - 32, H_M - 32);
+    // 外框由 .japan-map-inner 的 CSS 邊框負責；畫布會等比縮放置中，這裡再畫框會在寬螢幕變成裡面多一個方框
 
     mapBackdropCache = off;
     return off;
