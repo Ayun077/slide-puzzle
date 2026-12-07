@@ -20,7 +20,7 @@
             desc: "A midnight blackout fills the dark kitchen with thick gas fumes. Your flashlight is in the car; a lighter sits in your pocket.",
             caption: "Blackout kitchen · Heavy gas odor",
             choices: [
-              "Crack a window open in the dark first",
+              "Resist hunting for the leak; feel your way to open the windows first",
               "Reach under the sink to feel the leak"
             ]
           },
@@ -29,7 +29,7 @@
             desc: "It's pitch black inside the cabinet; the hiss is right by your hand. Two seconds of lighter flame and you'd see which fitting is loose.",
             caption: "Pitch-dark cabinet · Only a lighter within reach",
             choices: [
-              "Crawl out for your phone, then squeeze back in and start over",
+              "It's a hassle, but use your phone's flashlight instead",
               "Two seconds on the fitting, then out"
             ]
           }
@@ -80,7 +80,7 @@
             desc: "深夜の停電で台所は真っ暗、シンク下からガス臭。懐中電灯は車で3分だがポケットにライターがある。",
             caption: "停電中の暗い台所・濃いガス臭が充満",
             choices: [
-              "何も触らずまず窓を開けて換気する",
+              "漏れ箇所を探したい気持ちを抑え、手探りでまず窓を開ける",
               "シンク下に手を伸ばして漏れを探す"
             ]
           },
@@ -89,7 +89,7 @@
             desc: "棚の中は真っ暗、シューという音はすぐ手元。ライターを2秒つければ、どこが緩んでいるか分かる。",
             caption: "真っ暗な戸棚の中・手元にはライターだけ",
             choices: [
-              "這い出てスマホを取り、もう一度潜って探し直す",
+              "面倒でもスマホのライトで照らす",
               "2秒だけ継ぎ目を照らして消す"
             ]
           }
@@ -143,7 +143,7 @@
             desc: "Half a case of beer in, six friends heckle the weak fireworks. You balance a mortar tube on your head and the lawn erupts.",
             caption: "Backyard party · Six tipsy friends cheering you on",
             choices: [
-              "Shove the tube onto the loudest heckler's head",
+              "Not falling for it: plop the tube back on the loudest heckler's head",
               "Ride the hype and balance it up top"
             ]
           },
@@ -203,7 +203,7 @@
             desc: "ビール半箱を空け、仲間6人が花火が地味だと煽る。大型の打ち上げ筒を頭に乗せると歓声が湧いた。",
             caption: "裏庭パーティー・6人の酔客が拍手で煽る",
             choices: [
-              "煽った仲間の頭に筒を被せてやり返す",
+              "その手には乗らない、筒をはやし立てた奴の頭に載せ返す",
               "ノリに乗って頭上に乗せポーズを決める"
             ]
           },
@@ -266,7 +266,7 @@
             desc: "You dug up a rusted 105mm WWII shell—the brass casing pays three days' wages. Rent is due, and two coworkers watch you prep.",
             caption: "Scrap shed · Coworkers watching the 105mm shell",
             choices: [
-              "Slide it over: \"You tap it first\"",
+              "Uneasy about it, push the shell over for a coworker to hit first",
               "Decades underwater made it scrap—clamp it up"
             ]
           },
@@ -326,7 +326,7 @@
             desc: "川原で錆びた105mm砲弾を拾った。真鍮殻は日当3日分。家賃の催促中、同僚2人が見守る。",
             caption: "スクラップ小屋・同僚が105mm旧砲弾を囲む",
             choices: [
-              "同僚に押し出し「お前から叩いてみろ」",
+              "どうも気味が悪い、砲弾を同僚に回して先に叩かせる",
               "何十年も水没の鉄塊だ、台に固定する"
             ]
           },
@@ -389,14 +389,14 @@
             desc: "Your boss arrives in two minutes and you're starving, holding a sealed aluminum-lid soup can with no opener and no clean bowls.",
             caption: "Office breakroom · Two minutes to briefing",
             choices: [
-              "Grab two black coffees to survive instead",
+              "Accept going hungry and brew two black coffees instead",
               "Just a foil lid—microwave for 40 seconds"
             ]
           },
           "w05_2": {
             title: "Forty Seconds Left",
-            desc: "The microwave hums while someone next door is already setting up the projector. The soup needs 40 more seconds, and you haven't eaten since morning.",
-            caption: "Breakroom · Colleagues filing into the meeting",
+            desc: "The microwave hums; the soup needs 40 more seconds. Dizzy with hunger, all you can think of is one hot mouthful before the meeting.",
+            caption: "Office breakroom · 40 seconds to go",
             choices: [
               "Stop it, skip lunch and go in hungry",
               "It's only 40 seconds; wait for the ding"
@@ -449,14 +449,14 @@
             desc: "2分後に上司が会議室へ来る。空腹で目が回るが手元にはアルミ蓋のスープ缶だけ、缶切りもない。",
             caption: "会社の給湯室・会議開始まであと2分",
             choices: [
-              "濃い黒コーヒーを2杯淹れて乗り切る",
+              "空腹は我慢して、濃いブラックコーヒー二杯でしのぐ",
               "ただのアルミ蓋だ、40秒温めてみよう"
             ]
           },
           "w05_2": {
             title: "あと四十秒",
-            desc: "レンジが回る間、隣の会議室ではもう誰かがプロジェクターを調整している。スープが温まるまであと40秒。朝から何も食べていない。",
-            caption: "給湯室・同僚が次々と会議室へ",
+            desc: "レンジが回っている。スープが温まるまであと40秒。空腹でふらつき、会議の前に温かいひと口を、としか考えられない。",
+            caption: "会社の給湯室・スープまであと40秒",
             choices: [
               "止めて昼抜き、空腹のまま会議へ",
               "たった40秒、チンと鳴るまで待つ"
@@ -512,7 +512,7 @@
             desc: "Night falls as eight hungry relatives wave meat at the grill. The coals only smolder; a can of 95-octane gas sits in your trunk.",
             caption: "Nighttime BBQ · Eight hungry guests staring at dead coals",
             choices: [
-              "Blast the coals with a hairdryer instead",
+              "Risk being called slow and just blast the charcoal with a hairdryer",
               "Fetch the gas can from your trunk"
             ]
           },
@@ -572,7 +572,7 @@
             desc: "真っ暗な中、腹ペコの親戚8人がコンロを睨む。炭は煙ばかり。トランクには芝刈り用ガソリンがある。",
             caption: "夜のBBQ場・腹を空かせた8人が炭を凝視",
             choices: [
-              "ドライヤーの強風で炭を一気に赤くする",
+              "遅いと言われても、ドライヤーで炭を吹くだけにする",
               "トランクからガソリン缶を運んでくる"
             ]
           },
@@ -635,7 +635,7 @@
             desc: "You have leftover dry ice. Three friends dare you to seal it with warm water in a 2L bottle for a loud cannon boom.",
             caption: "Suburban lot · Three friends awaiting a dry ice bomb",
             choices: [
-              "Skip the cap and stretch a balloon on",
+              "Wary of trouble, leave the cap off and fit a balloon instead",
               "Seal ice and water inside, toss it out"
             ]
           },
@@ -644,7 +644,7 @@
             desc: "The bottle has swollen into a hard white ball, yet five minutes pass without a sound. A friend 20 m away laughs: \"You didn't screw it tight. It leaked.\"",
             caption: "Swollen white bottle · Five minutes of silence",
             choices: [
-              "Stay put and throw rocks while they call you a coward",
+              "Better called a coward: stay put and throw rocks at it",
               "Walk over, pick it up and give it a shake"
             ]
           }
@@ -695,7 +695,7 @@
             desc: "ドライアイスが余った。友人3人が2Lペットボトルにぬるま湯と密閉すると爆竹並みに鳴ると煽る。",
             caption: "郊外の空き地・ドライアイス爆弾を待つ3人の友人",
             choices: [
-              "蓋はせず風船を被せて膨らます",
+              "事故が怖くて蓋は閉めず、興ざめ覚悟で風船をかぶせる",
               "湯と詰め蓋を締め空き地へ放り投げる"
             ]
           },
@@ -704,7 +704,7 @@
             desc: "ボトルはカチカチの白い球に膨らんだが、5分待っても何も起きない。20m先の友人「ちゃんと締めてないから漏れたんだろ」",
             caption: "白く膨張したペットボトル・5分間音沙汰なし",
             choices: [
-              "その場から石を投げ、臆病者と笑われる",
+              "臆病と笑われてもいい、その場から石を投げて試す",
               "近づいて拾い、振ってみる"
             ]
           }
@@ -758,7 +758,7 @@
             desc: "Just as you sink into a hot bath, your boss pings urgently—and your phone hits 2%. Only an old power strip reaches from outside.",
             caption: "Bathroom · Hot tub and a phone at 2% battery",
             choices: [
-              "Use voice reply without touching anything",
+              "Even if the battery might die, skip the cord and reply by voice",
               "Run the strip onto a dry stool"
             ]
           },
@@ -818,7 +818,7 @@
             desc: "熱い湯船に浸かった矢先、上司から急ぎの連絡。電池は2%。外から旧式の延長コードを引くしかない。",
             caption: "自宅浴室・湯船とバッテリー2%のスマホ",
             choices: [
-              "音声入力だけで手早く返信する",
+              "電池が持たないかもしれないが線は引かず、音声入力で返信する",
               "乾いた踏み台に延長コードを置く"
             ]
           },
@@ -881,7 +881,7 @@
             desc: "You light an aerial shell for New Year's, wait five seconds, and get nothing—no spark on the fuse. Friends yell to move spots.",
             caption: "NYE lot · Friends rushing to the next spot",
             choices: [
-              "Dump the dud in a ditch with tongs",
+              "Two hundred wasted hurts, but tong it into the ditch",
               "Looks dead—grab it to relight later"
             ]
           },
@@ -941,7 +941,7 @@
             desc: "大晦日に打ち上げ花火へ点火するも5秒待って無反応、導火線も消えた。仲間は次の場所へ行くと急かす。",
             caption: "年越しの空き地・仲間が次の場所へ移動を急かす",
             choices: [
-              "長いトングで不発玉を側溝へ放り込む",
+              "二百元は惜しいが、長いトングで側溝に落とす",
               "消えたようだ、拾って次で点け直そう"
             ]
           },
@@ -1004,16 +1004,16 @@
             desc: "At -18°C, your fuel line freezes 30 minutes before a big meeting. A tow takes an hour and $90; a hairdryer sits nearby.",
             caption: "Freezing garage -18°C · Fuel vapor seeping at fitting",
             choices: [
-              "Snap a frost photo and work home",
+              "Risk looking lazy: send a photo of the frost and join remotely",
               "Blast it 20 seconds with the hairdryer"
             ]
           },
           "w12_2": {
             title: "The Line Is Almost Thawed",
-            desc: "A while with the hairdryer close to the fuel line and the frost starts to melt. A few more minutes should clear it—the meeting starts in 20.",
+            desc: "A while with the hairdryer close to the fuel line and the frost starts to melt. A few more minutes should clear it; all you want is to make that meeting.",
             caption: "Freezing garage · The frost begins to melt",
             choices: [
-              "Go boil water for hot towels and be late for sure",
+              "Accept being late; go boil water for hot towels",
               "No flame, just hot air; crank it to max"
             ]
           }
@@ -1064,16 +1064,16 @@
             desc: "氷点下18度で燃料管凍結、30分後に会議。レッカーは90ドルだが隅にドライヤーがある。",
             caption: "極寒の車庫 -18°C・燃料管の継ぎ目から油気",
             choices: [
-              "凍結写真を送り在宅勤務に切り替える",
+              "怠けと思われても霜の写真を送り、リモート参加に切り替える",
               "ドライヤーの温風を20秒当ててみる"
             ]
           },
           "w12_2": {
             title: "もうすぐ溶ける燃料管",
-            desc: "ドライヤーを燃料管に近づけてしばらく当てると、霜が溶け始めた。あと数分で通りそうだ。会議は20分後。",
+            desc: "ドライヤーを燃料管に近づけてしばらく当てると、霜が溶け始めた。あと数分で通りそうだ。とにかく会議に間に合わせたい。",
             caption: "寒波の車庫・霜が溶け始める",
             choices: [
-              "家で湯を沸かして蒸しタオルを当てる、会議は確実に遅刻",
+              "遅刻は覚悟して、家で湯を沸かし蒸しタオルを当てる",
               "火じゃなく温風だ、最大にして当て続ける"
             ]
           }
@@ -1127,16 +1127,16 @@
             desc: "The painter upstairs wants 'Ivory White Primer.' The basement bulb is blown amidst thinner cans; fetching a flashlight takes two minutes.",
             caption: "Windowless basement · Dead bulb and heavy thinner fumes",
             choices: [
-              "Yell upstairs for a flashlight beam down",
+              "Brave the scolding and ask the boss to shine a flashlight down",
               "Step into the dark room to look"
             ]
           },
           "w13_2": {
             title: "A Row of Identical Cans",
-            desc: "Seven or eight identical cans line the shelf, labels unreadable in the dark. The boss shouts from upstairs again; two seconds of your lighter would show the words.",
+            desc: "Seven or eight identical cans line the shelf, labels unreadable in the dark. With the boss waiting impatiently upstairs, two seconds of your lighter would show the words.",
             caption: "Pitch black · Paint can labels unreadable",
             choices: [
-              "Haul cans to the hallway light trip by trip and get scolded for being slow",
+              "Better to be called slow: carry two cans to the hallway light to check",
               "Two seconds to read, then blow it out"
             ]
           }
@@ -1187,16 +1187,16 @@
             desc: "上の職人が下塗り材を急かす。地下倉庫は電球切れで真っ暗、塗料とシンナーが並ぶが2階まで2分だ。",
             caption: "窓のない地下倉庫・電球切れと強い溶剤臭",
             choices: [
-              "上の職人に懐中電灯で照らしてもらう",
+              "叱られるのを覚悟で、親方に懐中電灯で照らしてもらう",
               "真っ暗な倉庫に入り白い缶を探してみる"
             ]
           },
           "w13_2": {
             title: "棚に並んだ一列の鉄缶",
-            desc: "棚には同じ形の缶が七、八個。暗くてラベルが読めない。上から親方がまた怒鳴る。ポケットのライターを2秒つければ字が読める。",
+            desc: "棚には同じ形の缶が七、八個。暗くてラベルが読めない。上で急かす親方の顔が浮かぶ。ポケットのライターを2秒つければ字が読める。",
             caption: "一寸先も見えない闇・鉄缶のラベルが判別不能",
             choices: [
-              "廊下の灯りまで何往復も運び、遅いと叱られる",
+              "遅いと言われてもいい、二缶抱えて廊下の灯りで選ぶ",
               "2秒だけつけて読み、すぐ消す"
             ]
           }
@@ -1250,13 +1250,13 @@
             desc: "Market opens in 30 minutes—no fish, no pay. Shouldering your homemade 220V stunner pack at the creek, you realize you're wearing sandals.",
             caption: "Dawn creek · Wearing a homemade 220V stunner pack",
             choices: [
-              "Unhook the wires and use a plain net",
+              "Knowing you'll earn less, strip the wires and net by hand",
               "Market won't wait—wade in and test depth"
             ]
           },
           "w15_2": {
             title: "A School in the Pool",
-            desc: "Your sandals are soaked through. A school of fish sits in the pool two meters ahead, and the morning market opens in 20 minutes.",
+            desc: "Your sandals are soaked through. A school of fish sits in the pool two meters ahead; the morning market opens soon, and no fish means no income.",
             caption: "Dawn stream · Fish just two meters away",
             choices: [
               "Go ashore to check the gear first, even if the fish scatter",
@@ -1310,13 +1310,13 @@
             desc: "30分後に朝市が開く。自作220V電気漁リュックで川へ着いたが、絶縁長靴を忘れ足元はサンダルだ。",
             caption: "早朝の渓流・自作220V昇圧リュックを背負う",
             choices: [
-              "配線を外し竹竿と網だけで普通に掬う",
+              "稼ぎが減ると分かっていても、電線を外して手網ですくう",
               "時間がない、浅瀬へ踏み込み深さを測る"
             ]
           },
           "w15_2": {
             title: "淀みの魚群",
-            desc: "サンダルは水に浸かってびしょ濡れ。2メートル先の淀みにちょうど魚の群れ。朝市まであと20分。",
+            desc: "サンダルは水に浸かってびしょ濡れ。2メートル先の淀みにちょうど魚の群れ。朝市はもうすぐ、魚がなければ稼ぎもない。",
             caption: "早朝の渓流・魚群は二メートル先",
             choices: [
               "先に岸で装備を確かめる、魚が逃げても仕方ない",
@@ -1373,7 +1373,7 @@
             desc: "At -20°C in the dead of night, your truck's fuel tank freezes on a lonely highway. Zero cell bars, and your fingers are numb.",
             caption: "-20°C snowy highway · Truck stalled dead",
             choices: [
-              "Layer up and flag down a passing ride",
+              "Hate to leave the truck, but go flag down a ride",
               "Stack dry wood to light a warming fire"
             ]
           },
@@ -1433,7 +1433,7 @@
             desc: "氷点下20度の荒野でトラックの燃料タンクが凍結した。携帯は圏外、手足も凍え感覚がない。",
             caption: "氷点下20度の雪夜道・トラックが完全停止",
             choices: [
-              "厚着をして道端でヒッチハイクする",
+              "車を置いていくのは惜しいが、道端でヒッチハイクする",
               "乾いた薪で火を熾し車体も温める"
             ]
           },
@@ -1496,16 +1496,16 @@
             desc: "One last shot on the 18th wins $500 and a record. Lightning sirens wail as your buddies pack up and sprint for shelter.",
             caption: "Open green · Friends sprinting off as sirens blare",
             choices: [
-              "Bag the clubs and grab hot coffee",
+              "One stroke from the record, yet bag the clubs and run for the clubhouse",
               "Finish this last ten-second shot first"
             ]
           },
           "w17_2": {
             title: "Alone on the Green",
-            desc: "No rain yet, and the thunder still sounds far off. The ball sits one stroke from the cup. Your friends yell from the shelter: \"Walk off now and it's a forfeit—you still owe the $500!\"",
+            desc: "No rain yet, and the thunder still sounds far off. The ball sits one stroke from the cup—the record and the $500 are right there—while your friends wave at you from the shelter.",
             caption: "Open green · Friends watching from the shelter",
             choices: [
-              "Call it a forfeit, drop the club and jog back",
+              "Hate to do it, but drop the club and run for the shelter",
               "Ten seconds—play this stroke, then go"
             ]
           }
@@ -1556,16 +1556,16 @@
             desc: "最終18番、あと一打で新記録と500ドルだ。雷雨警報が鳴り仲間は避難小屋へ走り出した。",
             caption: "開けたグリーン・仲間が避難し警報が鳴り響く",
             choices: [
-              "クラブをしまい会館へ走る",
+              "記録まであと一打だが、クラブをしまってクラブハウスへ走る",
               "最後の一打だけ打って行く"
             ]
           },
           "w17_2": {
             title: "ひとりきりのグリーン",
-            desc: "雨はまだ降らず、雷もまだ遠い。ボールはカップまであと一打。小屋の仲間が叫ぶ。「今やめたら棄権だぞ、500ドルは払えよ！」",
+            desc: "雨はまだ降らず、雷もまだ遠い。ボールはカップまであと一打。記録も500ドルも目の前だ。仲間が小屋から手を振っている。",
             caption: "開けたグリーン・小屋から見守る仲間",
             choices: [
-              "棄権でいい、クラブを置いて小屋へ戻る",
+              "惜しいがクラブを置き、小屋へ走る",
               "十秒で済む、この一打だけ打っていく"
             ]
           }
@@ -1619,7 +1619,7 @@
             desc: "You weld two gas jet canisters onto a mountain bike's rear rack. Three buddies roll cameras outside for the Jet Bike maiden run.",
             caption: "Garage straightaway · Three buddies filming and cheering",
             choices: [
-              "Offer the maiden ride to your loudest buddy",
+              "Resist the itch and give the maiden run to the loudest buddy",
               "Hop on and star in your own clip"
             ]
           },
@@ -1628,7 +1628,7 @@
             desc: "The main valve is welded on the rear rack; once lit, it runs until the fuel is spent. All three cameras are rolling, and a long downhill lies ahead.",
             caption: "Road outside the garage · A long downhill ahead",
             choices: [
-              "Call cut to rig a shutoff cord; maiden run slips to next week",
+              "Resist the itch, call cut and rig a shutoff cord first",
               "It stops when the fuel's gone; open it up and go"
             ]
           }
@@ -1679,7 +1679,7 @@
             desc: "自転車の荷台に高圧ガス噴射缶を2本溶接した。仲間3人がカメラを構え、初走行の瞬間を待っている。",
             caption: "ガレージ前の直線・3人の仲間が撮影と歓声",
             choices: [
-              "一番うるさい仲間に初乗りの座を譲る",
+              "はやる気持ちを抑え、一番騒いでいる仲間に初走行を譲る",
               "自分で跨がり格好いい動画を撮る"
             ]
           },
@@ -1688,7 +1688,7 @@
             desc: "噴射缶の元栓は後ろの荷台に溶接。点火すれば燃料が尽きるまで止まらない。カメラ3台が回り、前方は長い下り坂。",
             caption: "車庫前の直線・先は長い下り坂",
             choices: [
-              "中止して停止用の引き紐を付ける、初走行は来週に延期",
+              "はやる気持ちを抑えて中止し、先に停止用の引き紐を付ける",
               "燃料が尽きれば止まる、元栓を開けて点火"
             ]
           }

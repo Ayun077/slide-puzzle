@@ -474,10 +474,10 @@ const PENTACLES_CASES = [
       2: {
         title: "同夥在下面喊",
         sceneHint: { bg: "powerline", caption: "電塔頂端・同夥在下面把風", actorX: 0.62, crowdCount: 1 },
-        text: "你跨上橫擔，剪刀逼近銅線。握把包著厚厚的橡膠，同夥喊：「絕緣的啦，剪！這捆夠付半個月房租！」",
+        text: "你跨上橫擔，剪刀逼近銅線。握把包著厚厚的橡膠，同夥喊：「絕緣的啦，剪！」你想，都爬到這麼高了。",
         choices: [
           {
-            label: "空手爬下去，被同夥罵白跑一趟",
+            label: "不甘心白爬一趟，還是下去改天再來",
             hint: "剪刀買新的就好・人沒焦掉就是賺",
             next: "E198",
             actionHint: { type: "safe" }
@@ -582,10 +582,10 @@ const PENTACLES_CASES = [
       2: {
         title: "再十秒就抽滿",
         sceneHint: { bg: "workshop", caption: "車庫・軟管裡的汽油正往上走", actorX: 0.52, crowdCount: 0 },
-        text: "吸塵器嗡嗡運轉，軟管裡看得到汽油在往上走。再撐十秒就滿了，停下來就得重新接管子。",
+        text: "吸塵器嗡嗡運轉，軟管裡看得到汽油在往上走。再撐十秒就滿了，你捨不得現在停手。",
         choices: [
           {
-            label: "拔插頭重來，前面抽的全白費",
+            label: "捨不得也先拔插頭，開門通風",
             hint: "差半秒整個車棚變成火球",
             next: "E204",
             actionHint: { type: "safe" }
@@ -690,7 +690,7 @@ const PENTACLES_CASES = [
       2: {
         title: "快開的列車",
         sceneHint: { bg: "bridge", caption: "車頂邊緣・旅伴催你快上來", actorX: 0.62, crowdCount: 1 },
-        text: "頭探出車頂，上面黑黑的，只有一排電線在頭上一公尺多。旅伴說：「快上來，車要開了！躺平就碰不到！」",
+        text: "頭探出車頂，上面黑黑的，只有一排電線在頭上一公尺多。旅伴說：「快上來，車要開了！」你想，躺平應該就碰不到。",
         choices: [
           {
             label: "還是爬下去，乖乖排隊買票",
@@ -801,7 +801,7 @@ const PENTACLES_CASES = [
         text: "上了高架，車速拉到六十，沙發被風吹得一直往上掀，你和朋友伸手壓得很吃力。再兩個出口就到了。",
         choices: [
           {
-            label: "路肩停車重綁，後面喇叭按不停",
+            label: "嫌麻煩也在路肩停車，重新想辦法",
             hint: "及時靠邊沒讓沙發起飛",
             next: "E216",
             actionHint: { type: "safe" }
@@ -855,7 +855,7 @@ const PENTACLES_CASES = [
         text: "划出十幾公尺，一艘小艇經過，帶起一陣小小的波浪，船底多了一點水。對岸只剩一半距離。",
         choices: [
           {
-            label: "把整船廢鐵推下河，空手划回去",
+            label: "忍痛把鐵塊推下河，空船划回去",
             hint: "棄貨跳船順利游回淺灘",
             next: "E219",
             actionHint: { type: "safe" }
@@ -906,10 +906,10 @@ const PENTACLES_CASES = [
       2: {
         title: "鬆了半圈的螺栓",
         sceneHint: { bg: "ruins", caption: "鐵梯平台・螺栓鬆了半圈", actorX: 0.56, crowdCount: 0 },
-        text: "螺栓轉鬆半圈，接縫處「嘶」了一聲就停了。應該是槽裡殘留的一點點，再轉兩圈就能拆下來交差。",
+        text: "螺栓轉鬆半圈，接縫處「嘶」了一聲就停了。應該是槽裡殘留的一點點，你覺得再兩圈就拆下來了。",
         choices: [
           {
-            label: "爬下去乾等，今天交不了差",
+            label: "覺得不對勁，先爬下去等它散",
             hint: "早跑三秒免於當場窒息",
             next: "E222",
             actionHint: { type: "safe" }
@@ -963,7 +963,7 @@ const PENTACLES_CASES = [
         text: "開了兩百公尺，車裡有一點汽油味，袋子綁得很緊，看起來沒破。開窗吹一下應該就散了，你習慣性摸向口袋裡的菸。",
         choices: [
           {
-            label: "靠邊停車開門檢查，又耽擱十分鐘",
+            label: "嫌麻煩也靠邊停，開車門檢查袋子",
             hint: "地毯臭掉總比整台燒光好",
             next: "E225",
             actionHint: { type: "safe" }
@@ -1122,10 +1122,10 @@ const PENTACLES_CASES = [
       2: {
         title: "只差幾公釐的鎖舌",
         sceneHint: { bg: "table", caption: "臥室床上・鎖舌只差幾公釐", actorX: 0.54, crowdCount: 0 },
-        text: "砂輪片咬進鋼板，鎖舌只差幾公釐，裡面好像有東西在響。保險箱就擺在床上，搬下來要兩個人。",
+        text: "砂輪片咬進鋼板，鎖舌只差幾公釐，裡面好像有東西在響。你滿腦子只想快點看到裡面。",
         choices: [
           {
-            label: "停機清床鋪，重新對位再切半小時",
+            label: "按捺住性子停機，先把床單被子搬開",
             hint: "差點引爆裡面的老彈藥",
             next: "E234",
             actionHint: { type: "safe" }
