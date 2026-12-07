@@ -2839,7 +2839,7 @@ html[data-lang="ja"] .hud-badge-bar {
 .bounty-slip {
   position: relative; display: grid; grid-template-columns: 52px 1fr 58px; align-items: center; gap: 8px;
   padding: 7px 8px 7px 6px; background: #fbf1dc; border: 1px solid #b59b76;
-  box-shadow: 0 2px 3px rgba(0,0,0,0.35); transform: rotate(var(--tilt, 0deg));
+  box-shadow: 0 2px 3px rgba(0,0,0,0.35);
 }
 .bounty-slip::before { content: ''; position: absolute; top: -4px; left: 50%; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f0d078, #8c621d); box-shadow: 0 1px 1px rgba(0,0,0,0.5); }
 .bounty-reward { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 0 4px; border-right: 1px dashed #b59b76; }

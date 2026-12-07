@@ -5290,12 +5290,11 @@
 
       const board = document.createElement('div');
       board.className = 'bounty-board full-span-card';
-      quests.forEach((q, i) => {
+      quests.forEach(q => {
         const { cur, done, claimed } = qState(q);
         const pct = Math.round(cur / q.target * 100);
         const slip = document.createElement('div');
         slip.className = `bounty-slip ${claimed ? 'claimed' : done ? 'ready' : ''}`;
-        slip.style.setProperty('--tilt', `${[-0.6, 0.5, -0.3][i % 3]}deg`);
         slip.innerHTML = `
           <div class="bounty-reward"><canvas width="72" height="44"></canvas><b>+${q.reward}</b></div>
           <div class="bounty-body">
