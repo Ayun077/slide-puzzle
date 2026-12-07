@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=88" />
+  <link rel="stylesheet" href="style.css?v=89" />
 </head>
 <body data-theme="kachiiro-yakou">
   <!-- Shared Atmospheric Altar Backdrop (Rotating Japanese Compass + Drifting Spirit Dust) -->
@@ -321,13 +321,15 @@
         <svg class="shop-preview-board" viewBox="0 0 204 104" aria-hidden="true">
           <path class="shop-preview-line" d="M34 0 H136 V26 H170 V104 H68 V78 H34 Z" />
         </svg>
+        <span class="shop-preview-fuda" aria-hidden="true">2</span>
         <span class="stamp-swatch tier-2" id="shopPreviewStamp">封</span>
         <span class="shop-preview-cap" id="shopPreviewCap"></span>
       </div>
       <div class="washi-tabs" id="shopTabs">
         <button class="washi-tab active" data-tab="thread" type="button">紅線</button>
-        <button class="washi-tab" data-tab="stamp" type="button">封印章</button>
+        <button class="washi-tab" data-tab="stamp" type="button">印章</button>
         <button class="washi-tab" data-tab="paper" type="button">盤面</button>
+        <button class="washi-tab" data-tab="decor" type="button">佈置</button>
         <button class="washi-tab" data-tab="item" type="button">道具</button>
         <button class="washi-tab hidden" data-tab="license" type="button">執照</button>
       </div>
@@ -365,7 +367,7 @@
           <button class="ledger-turn-btn" id="stampNextBtn" type="button">下一週 ›</button>
         </div>
         <div class="ledger-reward" id="stampReward"></div>
-        <p class="ledger-rule">零失誤三枚、兩次以內兩枚、其餘一枚。發動失敗與天眼通都算失誤，只算當天第一次封印。</p>
+        <p class="ledger-rule">零失誤三枚、兩次以內兩枚、其餘一枚。發動失敗與天眼通都算失誤，只算當天第一次封印；沒拿滿三枚可以花勾玉重蓋。</p>
       </div>
       <div class="stamp-foot">
         <button class="primary-btn stamp-go-btn" id="stampGoBtn" type="button">接今日急件</button>
@@ -633,9 +635,9 @@
   <script src="daily.js?v=18"></script>
   <script src="audio.js?v=13"></script>
   <script src="platform.js?v=2"></script>
-  <script src="game.js?v=79"></script>
-  <script src="i18n/en.js?v=24"></script>
-  <script src="i18n/ja.js?v=24"></script>
+  <script src="game.js?v=80"></script>
+  <script src="i18n/en.js?v=25"></script>
+  <script src="i18n/ja.js?v=25"></script>
   <script src="i18n/i18n.js?v=5"></script>
 </body>
 </html>
