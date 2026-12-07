@@ -3307,3 +3307,44 @@ html[data-lang="ja"] .charm-cell.locked::after { content: '未解放'; }
 .brass-tabs .b-tab { white-space: nowrap; }
 /* 緣起物圖鑑：看過的改畫圖樣 */
 .relic-glyph.relic-art { width: 46px; height: 46px; padding: 0; }
+
+/* ===== 對戰外觀鋪：卡片＋動態預覽 ===== */
+.vs-shop-card { max-width: 520px; }
+.vs-shop-cat { display: flex; align-items: baseline; gap: 8px; margin: 14px 0 6px; padding-bottom: 3px; font-size: 15px; border-bottom: 2px solid var(--brass); }
+.vs-shop-cat small { font-family: var(--font-body); font-size: 10.5px; font-weight: 400; color: #7a4a22; }
+.vs-shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; }
+.vs-shop-item { display: flex; flex-direction: column; gap: 4px; padding: 5px 5px 6px; background: #fbf4e4; border: 2px solid #3a2618; box-shadow: inset 0 0 0 2px #fbf4e4, inset 0 0 0 3px #b59b76; }
+.vs-shop-item.equipped { border-color: #b8322a; box-shadow: inset 0 0 0 2px #fbf4e4, inset 0 0 0 3px #b8322a, 0 0 0 2px rgba(184, 50, 42, 0.25); }
+.vs-shop-item.deluxe:not(.owned) { background: linear-gradient(170deg, #fff6dc, #f3deaa); }
+.vs-shop-prev { position: relative; height: 68px; display: grid; place-items: center; overflow: hidden; background: repeating-linear-gradient(90deg, rgba(120, 80, 40, 0.05) 0 2px, transparent 2px 9px), #f3e6cb; border: 1px solid #2b1b12; }
+.vs-shop-prev canvas { width: 120px; height: 68px; background: none !important; border: none !important; }
+.vs-shop-prev.prev-seal { cursor: pointer; background: radial-gradient(circle at 50% 45%, #fffaf0, #ead9b6); }
+.vs-shop-prev .vs-seal { font-size: 17px; margin: 0; }
+.vs-shop-tag { position: absolute; left: 0; top: 0; padding: 1px 5px; font-style: normal; font-size: 9px; font-weight: 900; color: #2b1910; background: linear-gradient(180deg, #f5dc8c, #c9973b); border-right: 1px solid #2b1b12; border-bottom: 1px solid #2b1b12; }
+.vs-shop-item .vs-shop-name { flex: none; text-align: center; font-size: 13px; }
+.vs-shop-act { display: flex; gap: 4px; justify-content: center; }
+.vs-shop-act .enamel-btn { padding: 3px 8px; font-size: 12px; width: auto; flex: 1; min-width: 0; margin: 0; }
+.vs-shop-act .enamel-btn:disabled.active-eq { opacity: 1; }
+
+/* ===== 勝利落款：每一款自己的章 ===== */
+.vs-seal { --seal-rot: -8deg; position: relative; font-family: var(--font-display); font-size: 24px; padding: 4px 14px; transform: rotate(var(--seal-rot)); animation: vsSealStamp 0.42s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+@keyframes vsSealStamp { 0% { transform: rotate(var(--seal-rot)) scale(2.6); opacity: 0; } 60% { opacity: 1; } 100% { transform: rotate(var(--seal-rot)) scale(1); opacity: 1; } }
+/* 天下一：金色圓章＋旋轉後光 */
+.vs-seal.seal-tenka { --seal-rot: -6deg; padding: 14px 8px; border-radius: 50%; color: #7a1f1a; border: 3px double #7a1f1a; background: radial-gradient(circle at 35% 30%, #fff3cf, #e0b64a 60%, #b8862e); }
+.vs-seal.seal-tenka::before { content: ''; position: absolute; inset: -16px; border-radius: 50%; background: repeating-conic-gradient(rgba(224, 182, 74, 0.85) 0 7deg, transparent 7deg 20deg); -webkit-mask-image: radial-gradient(circle, transparent 56%, #000 58%, transparent 100%); mask-image: radial-gradient(circle, transparent 56%, #000 58%, transparent 100%); animation: vsSealSpin 9s linear infinite; pointer-events: none; }
+@keyframes vsSealSpin { to { transform: rotate(360deg); } }
+/* 一本：黑底白字，砸下來 */
+.vs-seal.seal-ippon { --seal-rot: -3deg; color: #fff8ea; background: #17110d; border: 3px solid #17110d; box-shadow: 5px 5px 0 #b8322a; letter-spacing: 0.12em; animation: vsSealSlam 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+@keyframes vsSealSlam { 0% { transform: translateY(-46px) rotate(-14deg) scale(1.5); opacity: 0; } 55% { transform: translateY(3px) rotate(-3deg) scale(1); opacity: 1; } 70% { transform: translateY(0) rotate(-1deg); } 85% { transform: rotate(-4deg); } 100% { transform: rotate(var(--seal-rot)); opacity: 1; } }
+/* 大勝利：紅底金字，金框發光 */
+.vs-seal.seal-daisho { color: #f5dc8c; background: linear-gradient(170deg, #c8402a, #8a231c); border: 3px double #f5dc8c; animation: vsSealStamp 0.42s cubic-bezier(0.2, 1.5, 0.4, 1) both, vsSealGlow 1.5s 0.42s ease-in-out infinite; }
+@keyframes vsSealGlow { 0%, 100% { box-shadow: 0 0 0 2px #7a1f1a, 0 0 4px rgba(245, 220, 140, 0.5); } 50% { box-shadow: 0 0 0 2px #7a1f1a, 0 0 18px rgba(245, 220, 140, 0.95); } }
+/* 無雙：紫底，兩道刀光 */
+.vs-seal.seal-muso { --seal-rot: 0deg; color: #efe2ff; background: linear-gradient(170deg, #3a2060, #1c0f33); border: 2.5px solid #c9a3ff; letter-spacing: 0.1em; }
+.vs-seal.seal-muso::before, .vs-seal.seal-muso::after { content: ''; position: absolute; left: -22px; right: -22px; top: 50%; height: 2px; background: linear-gradient(90deg, transparent, #fff 45%, #c9a3ff 55%, transparent); transform: rotate(24deg) scaleX(0); animation: vsSealSlash 1.8s 0.3s ease-out infinite; pointer-events: none; }
+.vs-seal.seal-muso::after { transform: rotate(-24deg) scaleX(0); animation-delay: 0.5s; --slash-rot: -24deg; }
+@keyframes vsSealSlash { 0% { transform: rotate(var(--slash-rot, 24deg)) scaleX(0); opacity: 0; } 12% { transform: rotate(var(--slash-rot, 24deg)) scaleX(1); opacity: 1; } 30%, 100% { transform: rotate(var(--slash-rot, 24deg)) scaleX(1); opacity: 0; } }
+/* 千兩：小判形，流光掃過 */
+.vs-seal.seal-senryo { --seal-rot: -5deg; padding: 7px 22px; border-radius: 999px; color: #5a3a12; border: 2.5px solid #5a3a12; background: linear-gradient(160deg, #fff3cf, #e0b64a 50%, #a8782a); overflow: hidden; box-shadow: inset 0 0 0 2px rgba(255, 248, 234, 0.55); }
+.vs-seal.seal-senryo::after { content: ''; position: absolute; top: -20%; bottom: -20%; left: -40%; width: 30%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent); transform: skewX(-20deg); animation: vsSealShine 2.2s 0.4s ease-in-out infinite; pointer-events: none; }
+@keyframes vsSealShine { 0% { left: -40%; } 55%, 100% { left: 120%; } }

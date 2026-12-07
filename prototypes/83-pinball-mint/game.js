@@ -5883,16 +5883,32 @@
   }
 
   // ===== 排行榜分頁：自己的位階、位階表、線上前 50 名 =====
-  // 資料來自線上排位（vs_me／vs_leaderboard）。還沒打過排位的人不會因為打開這頁而被建立帳號。
+  // 資料來自線上排位（vs_me／vs_leaderboard），只讀不寫，打開這頁不會建立任何帳號。
   const rankState = { me: null, top: null, loading: false, error: false, stale: true };
   async function rankFetch() {
     if (rankState.loading) return;
     rankState.loading = true; rankState.error = false; rankState.stale = false;
     try {
       const lad = save.ladder && ladderValidId(save.ladder.id) ? save.ladder : null;
+      // 只讀資料：不走 ladderRpc（它會呼叫 authEnsure，沒有登入資料時會匿名註冊一個帳號）。
+      // 已經有登入資料就帶上，沒有就只用公開金鑰，逛排行榜不會建立任何帳號。
+      const read = async (fn, body) => {
+        const h = { 'Content-Type': 'application/json', apikey: NET_CFG.anonKey };
+        const sess = authLoad();
+        const tok = sess && sess.expires_at - Date.now() / 1000 > 60 ? sess.access_token : null;
+        if (tok) h.Authorization = `Bearer ${tok}`;
+        else if (/^eyJ/.test(NET_CFG.anonKey)) h.Authorization = `Bearer ${NET_CFG.anonKey}`;
+        const ctl = new AbortController();
+        const timer = setTimeout(() => ctl.abort(), 8000);
+        try {
+          const res = await fetch(`${NET_CFG.supabaseUrl.replace(/\/$/, '')}/rest/v1/rpc/${fn}`, { method: 'POST', headers: h, body: JSON.stringify(body || {}), signal: ctl.signal });
+          if (!res.ok) throw new Error(`${fn} ${res.status}`);
+          return await res.json();
+        } finally { clearTimeout(timer); }
+      };
       const [me, top] = await Promise.all([
-        lad ? ladderRpc('vs_me', { p_id: lad.id }).catch(() => null) : Promise.resolve(null),
-        ladderRpc('vs_leaderboard', { p_limit: 50 })
+        lad ? read('vs_me', { p_id: lad.id }).catch(() => null) : Promise.resolve(null),
+        read('vs_leaderboard', { p_limit: 50 })
       ]);
       rankState.me = me; rankState.top = top || [];
       if (me && save.ladder) { save.ladder.rating = me.rating; save.ladder.games = me.games; save.ladder.wins = me.wins; persist(); }
@@ -5900,7 +5916,7 @@
       rankState.error = true;
     }
     rankState.loading = false;
-    if (activeTab === 'rank' && !run) renderHub();
+    if (activeTab === 'rank' && !hubView.classList.contains('hidden')) renderHub();
   }
   // 位階徽章：金色菊邊＋位階色圓心＋紅緞帶
   function drawTierCrest(cv, ti) {
@@ -6000,7 +6016,12 @@
     if (!online) empty(L('這個版本沒有連上排位伺服器。', 'この版はランク戦サーバーに接続していません。', 'This build is not connected to the ranking server.'), false);
     else if (rankState.error) empty(L('排位伺服器連線失敗，請稍後按「重新整理」。', 'サーバーに接続できません。しばらくして「更新」を押してください。', 'Could not reach the ranking server. Try Refresh later.'), false);
     else if (!rankState.top) empty(L('讀取中…', '読み込み中…', 'Loading…'), false);
-    else if (!rankState.top.length) empty(L('番付表還是空的。打完一場線上對戰，第一個名字就是你。', '番付表はまだ空です。オンライン対戦を一戦終えれば、最初の名前はあなたです。', 'The board is empty. Finish one online match and the first name is yours.'), true);
+    else if (!rankState.top.length) {
+      // 對戰道場要先通過兩關才開放：還沒開放就不放按鈕，改說明條件
+      const dojoOpen = (save.clearedStages || []).length >= 2;
+      empty(L('番付表還是空的。打完一場線上對戰，第一個名字就是你。', '番付表はまだ空です。オンライン対戦を一戦終えれば、最初の名前はあなたです。', 'The board is empty. Finish one online match and the first name is yours.')
+        + (dojoOpen ? '' : L('<br>（通過前兩關後開放對戰道場）', '<br>（最初の二面を越えると対戦道場が開きます）', '<br>(The Versus Dojo opens after you clear the first two stages)')), dojoOpen);
+    }
     else {
       const list = document.createElement('ol');
       list.className = 'ladder-list rank-list';
@@ -8059,7 +8080,8 @@
       { id: 'sakura', zh: '櫻紋', ja: '桜紋', en: 'Blossom', price: 150, g: '✿' },
       { id: 'fuku', zh: '福字', ja: '福字', en: 'Fortune', price: 200, g: '福' },
       { id: 'sho', zh: '勝字', ja: '勝字', en: 'Victory', price: 250, g: '勝' },
-      { id: 'ryu', zh: '龍字', ja: '龍字', en: 'Dragon', price: 350, g: '龍' }
+      { id: 'ryu', zh: '龍字', ja: '龍字', en: 'Dragon', price: 350, g: '龍' },
+      { id: 'rai', zh: '雷紋', ja: '雷紋', en: 'Thunder', price: 450, g: '雷' }
     ],
     trail: [
       { id: 'plain', zh: '本色', ja: '標準', en: 'Classic', price: 0 },
@@ -8111,18 +8133,64 @@
   function vsCosOwned(cat, id) { return vsCosItem(cat, id).price === 0 || save.vsCos.owned.includes(`${cat}:${id}`); }
   function vsCos(o) { return (run && run.vs && run.vs.cos && run.vs.cos[o]) || vsCosSanitize(null); }
 
+  // 珠紋：珠面圖案＋繞著珠子轉的光環（只改外觀）
   function drawVsCrest(c, crestId, x, y, r) {
-    const g = vsCosItem('crest', crestId).g;
-    if (!g) return;
+    const it = vsCosItem('crest', crestId);
+    if (!it.g) return;
+    const t = performance.now() / 1000;
+    const GOLD = '#f5dc8c', DARK = 'rgba(22, 14, 10, 0.85)', TAU = Math.PI * 2;
     c.save();
-    c.fillStyle = '#fff8ea';
-    c.strokeStyle = 'rgba(22, 14, 10, 0.75)';
-    c.lineWidth = 1.6;
-    c.font = `900 ${Math.round(r * 1.05)}px "Noto Serif TC", serif`;
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.strokeText(g, x, y + 1);
-    c.fillText(g, x, y + 1);
+    c.translate(x, y);
+    c.lineJoin = 'round'; c.lineCap = 'round';
+    const glyph = (col, k) => {
+      c.font = `900 ${Math.round(r * (k || 1.0))}px "Noto Serif TC", serif`;
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.strokeStyle = DARK; c.lineWidth = 1.6; c.strokeText(it.g, 0, 1);
+      c.fillStyle = col; c.fillText(it.g, 0, 1);
+    };
+    const disc = (col, k) => { c.beginPath(); c.arc(0, 0, r * k, 0, TAU); c.fillStyle = col; c.fill(); c.strokeStyle = GOLD; c.lineWidth = 1.2; c.stroke(); };
+    const sparkle = (px, py, sz, col) => { c.beginPath(); c.moveTo(px, py - sz); c.lineTo(px + sz * 0.3, py - sz * 0.3); c.lineTo(px + sz, py); c.lineTo(px + sz * 0.3, py + sz * 0.3); c.lineTo(px, py + sz); c.lineTo(px - sz * 0.3, py + sz * 0.3); c.lineTo(px - sz, py); c.lineTo(px - sz * 0.3, py - sz * 0.3); c.closePath(); c.fillStyle = col; c.fill(); };
+    const R = r + 7.5; // 光環半徑：在紅藍歸屬圈外面
+    if (crestId === 'star') {
+      c.beginPath();
+      for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.36 : r * 0.82; i ? c.lineTo(Math.cos(a) * q, Math.sin(a) * q) : c.moveTo(Math.cos(a) * q, Math.sin(a) * q); }
+      c.closePath(); c.fillStyle = GOLD; c.fill(); c.strokeStyle = DARK; c.lineWidth = 1.1; c.stroke();
+      for (let i = 0; i < 3; i++) { const a = t * 1.7 + i * TAU / 3; sparkle(Math.cos(a) * R, Math.sin(a) * R, 2.2 + Math.sin(t * 6 + i * 2) * 0.9, '#fff8ea'); }
+    } else if (crestId === 'sakura') {
+      for (let i = 0; i < 5; i++) { c.save(); c.rotate(i * TAU / 5); c.beginPath(); c.ellipse(0, -r * 0.44, r * 0.25, r * 0.36, 0, 0, TAU); c.fillStyle = '#f9bfd0'; c.fill(); c.strokeStyle = DARK; c.lineWidth = 0.8; c.stroke(); c.restore(); }
+      c.beginPath(); c.arc(0, 0, r * 0.17, 0, TAU); c.fillStyle = GOLD; c.fill();
+      for (let i = 0; i < 3; i++) { const a = -t * 1.2 + i * TAU / 3; c.save(); c.translate(Math.cos(a) * R, Math.sin(a) * R); c.rotate(a * 2); c.beginPath(); c.ellipse(0, 0, 3, 1.7, 0, 0, TAU); c.fillStyle = '#f9bfd0'; c.fill(); c.strokeStyle = 'rgba(160, 60, 90, 0.7)'; c.lineWidth = 0.6; c.stroke(); c.restore(); }
+    } else if (crestId === 'fuku') {
+      c.save(); c.rotate(Math.PI / 4); c.beginPath(); c.rect(-r * 0.6, -r * 0.6, r * 1.2, r * 1.2); c.fillStyle = '#b8322a'; c.fill(); c.strokeStyle = GOLD; c.lineWidth = 1.2; c.stroke(); c.restore();
+      glyph(GOLD, 0.86);
+      c.setLineDash([3.2, 3.2]); c.lineDashOffset = -t * 12;
+      c.beginPath(); c.arc(0, 0, R - 1, 0, TAU); c.strokeStyle = GOLD; c.lineWidth = 1.8; c.stroke();
+      c.setLineDash([]);
+    } else if (crestId === 'sho') {
+      disc('#241912', 0.82); glyph(GOLD, 0.95);
+      for (let k = 0; k < 2; k++) { const ph = (t * 0.9 + k * 0.5) % 1; c.globalAlpha = (1 - ph) * 0.75; c.beginPath(); c.arc(0, 0, r + 4 + ph * 8, 0, TAU); c.strokeStyle = GOLD; c.lineWidth = 1.8; c.stroke(); }
+      c.globalAlpha = 1;
+    } else if (crestId === 'ryu') {
+      disc('#12402f', 0.84); glyph(GOLD, 0.95);
+      for (let i = 0; i < 2; i++) {
+        const a = t * 2.6 + i * Math.PI;
+        for (let k = 0; k < 7; k++) { c.globalAlpha = 0.12 + k * 0.13; c.beginPath(); c.arc(0, 0, R, a - 1.2 + k * 0.17, a - 1.2 + (k + 1) * 0.17 + 0.02); c.strokeStyle = '#5fe0c0'; c.lineWidth = 1 + k * 0.32; c.stroke(); }
+        c.globalAlpha = 1; c.beginPath(); c.arc(Math.cos(a) * R, Math.sin(a) * R, 2.3, 0, TAU); c.fillStyle = GOLD; c.fill();
+      }
+    } else if (crestId === 'rai') {
+      disc('#24306b', 0.84);
+      c.beginPath();
+      [[-0.12, -0.72], [0.36, -0.72], [0.06, -0.14], [0.44, -0.14], [-0.3, 0.78], [-0.04, 0.1], [-0.42, 0.1]].forEach((q, i) => i ? c.lineTo(q[0] * r, q[1] * r) : c.moveTo(q[0] * r, q[1] * r));
+      c.closePath(); c.fillStyle = GOLD; c.fill(); c.strokeStyle = DARK; c.lineWidth = 0.9; c.stroke();
+      const seed = Math.floor(t * 11);
+      for (let i = 0; i < 4; i++) {
+        if ((seed * 7 + i * 5) % 3 === 0) continue;
+        const a = (seed * 1.9 + i * 1.7) % TAU, nx = Math.cos(a), ny = Math.sin(a), px = -ny, py = nx;
+        c.beginPath(); c.moveTo(nx * (r + 4), ny * (r + 4));
+        [[0.35, 2.4], [0.65, -2], [1, 1.2]].forEach(([f, off]) => c.lineTo(nx * (r + 4 + f * 8) + px * off, ny * (r + 4 + f * 8) + py * off));
+        c.strokeStyle = '#cfeaff'; c.lineWidth = 1.4; c.stroke();
+      }
+    }
     c.restore();
   }
 
@@ -8945,6 +9013,7 @@
       const champ = vs.wins[0] > vs.wins[1] ? 0 : vs.wins[1] > vs.wins[0] ? 1 : (vs.cash[0] > vs.cash[1] ? 0 : vs.cash[1] > vs.cash[0] ? 1 : -1);
       vs.modal = {
         win: champ,
+        sealId: champ >= 0 ? vsCos(champ).seal : '',
         seal: champ >= 0 ? (() => { const it = vsCosItem('seal', vsCos(champ).seal); return L(it.zh, it.ja, it.en); })() : L('和局', '引分', 'DRAW'),
         title: champ >= 0 ? L(`${vsSideName(champ)}獲勝！`, `${vsSideName(champ)}の勝ち！`, `${vsSideName(champ)} wins!`) : L('平分秋色！', '引き分け！', "It's a draw!"),
         lines: [rcLine, winLine, totLine, stealLine],
@@ -8979,7 +9048,13 @@
   function renderVsModal(md) {
     if (!md) { vsModal.classList.add('hidden'); return; }
     vsModalSeal.textContent = md.seal;
-    vsModalSeal.style.color = vsModalSeal.style.borderColor = md.win >= 0 ? VS_SIDES[md.win].col : '';
+    const fancySeal = md.sealId && md.sealId !== 'win' && VS_COS.seal.some(x => x.id === md.sealId);
+    const sealCls = `hanko-seal${md.sealId ? ` vs-seal seal-${fancySeal ? md.sealId : 'win'}` : ''}`;
+    if (vsModalSeal.className !== sealCls || vsModalSeal.dataset.txt !== md.seal) {
+      vsModalSeal.className = 'hanko-seal'; void vsModalSeal.offsetWidth; // 重新蓋一次章
+      vsModalSeal.className = sealCls; vsModalSeal.dataset.txt = md.seal;
+    }
+    vsModalSeal.style.color = vsModalSeal.style.borderColor = (md.win >= 0 && !fancySeal) ? VS_SIDES[md.win].col : '';
     vsModalTitle.textContent = md.title;
     vsModalDesc.innerHTML = md.lines.map(x => String(x).replace(/[<>&]/g, '')).join('<br>');
     vsModalNextBtn.textContent = md.btn;
@@ -9405,6 +9480,30 @@
     vsShopEl.classList.remove('hidden');
     renderVsShop();
   }
+  let vsShopPrevs = [];
+  let vsShopRaf = 0;
+  function vsShopTick() {
+    vsShopRaf = 0;
+    if (!vsShopEl || vsShopEl.classList.contains('hidden')) return;
+    const t = performance.now() / 1000;
+    vsShopPrevs.forEach(pv => {
+      const pc = pv.cv.getContext('2d');
+      pc.setTransform(2, 0, 0, 2, 0, 0);
+      pc.clearRect(0, 0, 120, 68);
+      if (pv.cat === 'crest') {
+        drawMarbleShowa(pc, MARBLES[0], 60, 34, 15);
+        drawVsOwnerRing(pc, 0, 60, 34, 15);
+        drawVsCrest(pc, pv.id, 60, 34, 15);
+      } else {
+        const pos = tt => ({ x: 60 + 42 * Math.cos(tt * 2.1), y: 34 + 17 * Math.sin(tt * 4.2) });
+        const fake = { owner: 0, r: 7, trail: Array.from({ length: 10 }, (_, i) => pos(t - (9 - i) * 0.032)) };
+        drawVsTrail(pc, fake, pv.id);
+        const h = pos(t);
+        drawMarbleShowa(pc, MARBLES[0], h.x, h.y, 7);
+      }
+    });
+    vsShopRaf = requestAnimationFrame(vsShopTick);
+  }
   function renderVsShop() {
     const el = vsShopEl;
     el.querySelector('h2').textContent = L('對戰外觀鋪', '対戦装飾屋', 'Versus Cosmetics');
@@ -9412,35 +9511,48 @@
     el.querySelector('.modal-actions button').textContent = L('關閉', '閉じる', 'Close');
     const body = el.querySelector('.vs-shop-body');
     body.innerHTML = '';
+    vsShopPrevs = [];
     const catName = { crest: L('珠紋', '玉紋', 'Crest'), trail: L('拖尾', '軌跡', 'Trail'), seal: L('勝利落款', '勝利の落款', 'Victory Seal') };
+    const catPitch = {
+      crest: L('整場都跟著珠子走：珠面圖案加一圈會動的光環', '試合中ずっと玉に付く。玉面の紋と動く光輪', 'On your marble all match: an emblem plus a moving aura'),
+      trail: L('珠子飛過留下的軌跡', '玉が通ったあとの軌跡', 'The streak your marble leaves behind'),
+      seal: L('贏的時候蓋在結算畫面上，對手也看得到', '勝ったとき結果画面に押される。相手にも見える', 'Stamped on the result screen when you win. Your opponent sees it too')
+    };
     VS_COS_CATS.forEach(cat => {
       const h = document.createElement('h3');
       h.className = 'vs-shop-cat';
-      h.textContent = catName[cat];
+      h.innerHTML = `${catName[cat]}<small>${catPitch[cat]}</small>`;
       body.appendChild(h);
+      const grid = document.createElement('div');
+      grid.className = 'vs-shop-grid';
       VS_COS[cat].forEach(it => {
-        const row = document.createElement('div');
-        row.className = 'vs-shop-row';
+        const card = document.createElement('div');
         const owned = vsCosOwned(cat, it.id);
-        const prev = document.createElement('canvas');
-        prev.width = 64; prev.height = 30;
-        const pc = prev.getContext('2d');
-        if (cat === 'crest') {
-          drawMarbleShowa(pc, MARBLES[0], 32, 15, 11);
-          drawVsCrest(pc, it.id, 32, 15, 11);
-        } else if (cat === 'trail') {
-          const fake = { owner: 0, r: 7, trail: Array.from({ length: 8 }, (_, i) => ({ x: 6 + i * 6, y: 22 - Math.sin(i * 0.5) * 8 })) };
-          drawVsTrail(pc, fake, it.id);
+        const mine = save.vsCos.equip[0][cat] === it.id;
+        card.className = `vs-shop-item ${owned ? 'owned' : ''} ${mine ? 'equipped' : ''} ${it.price >= 350 ? 'deluxe' : ''}`;
+        const prev = document.createElement('div');
+        prev.className = `vs-shop-prev prev-${cat}`;
+        if (cat === 'seal') {
+          const sl = document.createElement('span');
+          sl.className = `hanko-seal vs-seal seal-${it.id}`;
+          sl.textContent = L(it.zh, it.ja, it.en);
+          prev.appendChild(sl);
+          prev.title = L('點一下重蓋', 'タップで押し直す', 'Tap to stamp again');
+          prev.addEventListener('click', () => { sl.className = 'hanko-seal'; void sl.offsetWidth; sl.className = `hanko-seal vs-seal seal-${it.id}`; sfxWoodThud(); });
         } else {
-          pc.strokeStyle = '#a82b24'; pc.lineWidth = 2; pc.strokeRect(6, 3, 52, 24);
-          pc.fillStyle = '#a82b24'; pc.font = '900 13px "Noto Serif TC", serif'; pc.textAlign = 'center'; pc.textBaseline = 'middle';
-          pc.fillText(L(it.zh, it.ja, it.en), 32, 16);
+          const cv = document.createElement('canvas');
+          cv.width = 240; cv.height = 136;
+          prev.appendChild(cv);
+          vsShopPrevs.push({ cv, cat, id: it.id });
         }
-        row.appendChild(prev);
+        if (it.price >= 350) { const tag = document.createElement('i'); tag.className = 'vs-shop-tag'; tag.textContent = L('上等', '上等', 'DELUXE'); prev.appendChild(tag); }
+        card.appendChild(prev);
         const nm = document.createElement('span');
         nm.className = 'vs-shop-name';
         nm.textContent = L(it.zh, it.ja, it.en);
-        row.appendChild(nm);
+        card.appendChild(nm);
+        const act = document.createElement('div');
+        act.className = 'vs-shop-act';
         if (!owned) {
           const buy = document.createElement('button');
           buy.type = 'button';
@@ -9454,7 +9566,7 @@
             save.vsCos.equip[0][cat] = it.id;
             persist(); sfxChinJara(); renderVsShop();
           });
-          row.appendChild(buy);
+          act.appendChild(buy);
         } else {
           [0, 1].forEach(i => {
             const on = save.vsCos.equip[i][cat] === it.id;
@@ -9464,12 +9576,15 @@
             eb.textContent = i === 0 ? L('我', '自分', 'Me') : L('藍', '青', 'Blue');
             eb.disabled = on;
             eb.addEventListener('click', () => { save.vsCos.equip[i][cat] = it.id; persist(); renderVsShop(); });
-            row.appendChild(eb);
+            act.appendChild(eb);
           });
         }
-        body.appendChild(row);
+        card.appendChild(act);
+        grid.appendChild(card);
       });
+      body.appendChild(grid);
     });
+    if (!vsShopRaf) vsShopRaf = requestAnimationFrame(vsShopTick);
   }
   // ===================== 對戰區塊結束 =====================
 
