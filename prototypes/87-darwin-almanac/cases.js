@@ -875,7 +875,7 @@ const CASES = [
         ],
         choices: [
           {
-            label: "拿桌上訂書機敲玻璃試硬度",
+            label: "怕冷場也只拿訂書機敲玻璃示意",
             meta: "耗時：5 秒｜8 人眼神略顯冷場",
             rationale: "OS：用工具敲兩下大家聽聽聲音就好，不用把西裝弄皺。",
             actionAnim: "gw_read_spec",
@@ -903,7 +903,7 @@ const CASES = [
         ],
         choices: [
           {
-            label: "承認剛才那下就是全部，尷尬地講下去",
+            label: "拉不下臉再撞，改叫最壯的實習生來推",
             meta: "耗時：10 秒｜實習生遲疑著只輕推一下",
             rationale: "OS：自己剛才撞完肩膀有點痛，讓年輕人自己體驗一下好了。",
             actionAnim: "gw_walk_away",
@@ -1133,7 +1133,7 @@ const CASES = [
         ],
         choices: [
           {
-            label: "退到 30 公尺外打廢棄路牌",
+            label: "覺得太近不妥，退到 30 公尺外打路牌",
             meta: "距離：30 公尺｜彈藥消耗：2 發",
             rationale: "OS：打金屬路牌會叮叮噹噹響比較有感。",
             actionAnim: "dc_shoot_cans",
@@ -1314,7 +1314,7 @@ const CASES = [
         step: "STEP 2 / 2",
         icon: "📬",
         title: "四天後門口的退件",
-        desc: "4 天後剛睡醒打開信箱，一個牛皮紙包蓋著紅印：『郵資不足退回』。你這週寄了好幾件，一時想不起是哪一件。",
+        desc: "4 天後剛睡醒打開信箱，一個牛皮紙包蓋著紅印：『郵資不足退回』。你腦袋還沒開機，只覺得這包東西有點眼熟。",
         facts: [
           { label: "寄出後經過天數", value: "4 天" },
           { label: "信封紅色標記", value: "郵資不足退回" },
@@ -1322,14 +1322,14 @@ const CASES = [
         ],
         choices: [
           {
-            label: "上班快遲到，先丟鞋櫃晚上再拆",
+            label: "懶得動腦，先丟鞋櫃晚上再拆",
             meta: "耗時：3 秒｜延後拆封",
             rationale: "OS：剛睡醒懶得拆快遞，先塞鞋櫃出門再說。",
             actionAnim: "pd_notice",
             endingId: "E24",
           },
           {
-            label: "先拆開看是哪件，等等順路補寄",
+            label: "想不起來是什麼，拆開看看再說",
             meta: "耗時：2 秒｜睡眼惺忪",
             rationale: "OS：誰寄來的東西還貼錯郵票被退回來？拆開看看再說。",
             actionAnim: "pd_open_boom",

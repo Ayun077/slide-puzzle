@@ -501,7 +501,7 @@
             title: "Before the 24th-Floor Window",
             desc: "In a 24th-floor conference room, 8 law interns watch you praise the shatterproof glass.",
             choices: [
-              "Tap the glass with a stapler",
+              "Risk a flat moment and just tap the glass with a stapler",
               "Sprint and shoulder-charge the window"
             ]
           },
@@ -509,7 +509,7 @@
             title: "The Glass Holds",
             desc: "THUD! The pane bounces you back intact, but 3 interns in the back were looking at notes and missed it.",
             choices: [
-              "Admit that was the whole demo and awkwardly carry on",
+              "Too embarrassed to charge again; have the burliest intern push it",
               "Charge it again for the back row"
             ]
           }
@@ -550,7 +550,7 @@
             title: "24階会議室の全面窓",
             desc: "24階の展望会議室で、8人の法学生にビルの安全性を熱弁中。目の前には全面ガラス窓。",
             choices: [
-              "ホッチキスで窓を軽く叩く",
+              "場が冷めても、ホチキスでガラスを叩いて見せるだけにする",
               "助走をつけて肩から体当たり"
             ]
           },
@@ -558,7 +558,7 @@
             title: "無傷で跳ね返ったガラス",
             desc: "ドン！ガラスはびくともせず跳ね返された。だが後列の3人はメモを見ていて見逃したようだ。",
             choices: [
-              "今のが全部だと認め、気まずいまま説明を続ける",
+              "もう一度ぶつかるのは気恥ずかしい、一番体格のいい研修生に押させる",
               "後列のためにもう一度体当たり"
             ]
           }
@@ -831,7 +831,7 @@
             title: "Towering Target in the Sand",
             desc: "Shotgun in hand under the Arizona sun, you stand 1.5 meters from an 8-meter Saguaro thick as a pole.",
             choices: [
-              "Back up 30 meters and shoot a sign",
+              "It feels too close; back off 30 meters and shoot the road sign",
               "Blast the cactus trunk from 1.5 meters"
             ]
           },
@@ -880,7 +880,7 @@
             title: "砂漠の巨大な標的",
             desc: "快晴の砂漠で散弾銃を構える。1.5m先には電柱ほど太い高さ8mの巨大サボテン。",
             choices: [
-              "30m離れて錆びた標識を撃つ",
+              "近すぎる気がする、30メートル下がって廃標識を撃つ",
               "1.5mの至近距離から幹を撃つ"
             ]
           },
@@ -1053,10 +1053,10 @@
           },
           pd_2: {
             title: "Returned Four Days Later",
-            desc: "Four days later, groggy from sleep, you find a parcel in your mailbox stamped red: 'POSTAGE DUE.' You mailed several things this week and can't recall which one this is.",
+            desc: "Four days later, groggy from sleep, you find a parcel in your mailbox stamped red: 'POSTAGE DUE.' Your brain hasn't booted yet; the package just looks vaguely familiar.",
             choices: [
-              "Running late; toss it in the cabinet until tonight",
-              "Open it to see which one, then re-mail it on the way"
+              "Too groggy to think; toss it in the cabinet until tonight",
+              "Can't recall what it is; open it and see"
             ]
           }
         },
@@ -1102,10 +1102,10 @@
           },
           pd_2: {
             title: "4日後に戻ってきた小包",
-            desc: "4日後の寝起き、郵便受けに赤い『料金不足・返送』の印が押された小包が届いていた。今週はいくつも出したので、どれだったか思い出せない。",
+            desc: "4日後の寝起き、郵便受けに赤い『料金不足・返送』の印が押された小包が届いていた。頭はまだ働かず、どこか見覚えがある気がするだけだ。",
             choices: [
-              "遅刻しそうだ、下駄箱に置いて夜に開ける",
-              "どれか確かめに開けて、ついでに出し直す"
+              "考えるのも面倒だ、下駄箱に置いて夜に開ける",
+              "何だったか思い出せない、開けて確かめる"
             ]
           }
         },

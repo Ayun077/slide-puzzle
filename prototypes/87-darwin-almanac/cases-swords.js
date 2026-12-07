@@ -458,7 +458,7 @@ const SWORDS_CASES = [
         text: "荒郊爆胎沒帶鐵鎚，輪圈蓋死咬不開。副駕朋友指著你的九公釐佩槍催促：「拿槍柄敲兩下！」",
         choices: [
           {
-            label: "收槍改借副駕登山靴來踹",
+            label: "覺得拿槍敲不妥，改借登山靴來踹",
             hint: "先用朋友的鞋子出氣再說",
             next: "E155",
             actionHint: { type: "safe" }
@@ -531,7 +531,7 @@ const SWORDS_CASES = [
         text: "兩人把割草機抬到腰間，引擎轟轟響，機身比想像中重，一直往一邊偏。樹籬頂端就在眼前，掃過去大概只要一下。",
         choices: [
           {
-            label: "喊太重先放下，樹籬改天用手剪",
+            label: "手痠撐不住，喊停放手往後退開",
             hint: "花盆碎了可以再買・手不能",
             next: "E159",
             actionHint: { type: "safe" }
@@ -566,7 +566,7 @@ const SWORDS_CASES = [
         text: "列車駛入峽谷彎道，前排紛紛開窗拍照。同伴拍肩催促：「探出去跟車頭合影！」",
         choices: [
           {
-            label: "拿外套遮反光，貼緊雙層玻璃拍",
+            label: "不想探頭，拿外套遮反光隔窗拍",
             hint: "靠攝影技巧照樣能出大片",
             next: "E161",
             actionHint: { type: "safe" }
@@ -585,7 +585,7 @@ const SWORDS_CASES = [
         text: "風很大但視野絕佳，車頭和峽谷都在畫面裡。同伴說：「再出來一點就能拍到整列車身！」",
         choices: [
           {
-            label: "縮回來隔著髒玻璃拍，畫面普通",
+            label: "不甘心地縮回來，隔著窗拍",
             hint: "帽子送給峽谷當紀念品",
             next: "E162",
             actionHint: { type: "safe" }
@@ -620,7 +620,7 @@ const SWORDS_CASES = [
         text: "電梯卡在五樓半，同事掰開半公尺門縫已爬出兩人：「別等消防隊了，快爬出來！」",
         choices: [
           {
-            label: "盤腿坐下，在群組發五樓半實況",
+            label: "不敢鑽那道縫，盤腿坐下等消防隊",
             hint: "合法蹺班一個小時的好機會",
             next: "E164",
             actionHint: { type: "safe" }
@@ -636,7 +636,7 @@ const SWORDS_CASES = [
       2: {
         title: "眼前的走廊地毯",
         sceneHint: { bg: "corridor", caption: "半開的電梯門・走廊就在眼前", actorX: 0.62, crowdCount: 2 },
-        text: "已經有兩個人安全爬出去了，走廊地毯就在眼前。電梯停在兩層樓中間，已經悶了二十分鐘。",
+        text: "已經有兩個人安全爬出去了，走廊地毯就在眼前。你不想當最後一個被困在裡面的人。",
         choices: [
           {
             label: "一個人坐回去，悶著等消防隊",
@@ -674,7 +674,7 @@ const SWORDS_CASES = [
         text: "側風把工作帽吹進引擎前兩公尺紅線內。同事催促：「主管快點名了，快去撈！」",
         choices: [
           {
-            label: "站紅線外向帽子敬禮，明天重買",
+            label: "怕被點名也認了，帽子不要明天重買",
             hint: "一頂帽子換自己不被絞成碎片",
             next: "E167",
             actionHint: { type: "safe" }
@@ -690,7 +690,7 @@ const SWORDS_CASES = [
       2: {
         title: "一臂之外的帽子",
         sceneHint: { bg: "highway", caption: "停機坪紅線邊・帽子落在一臂外", actorX: 0.62, crowdCount: 2 },
-        text: "帽子就在一臂外，引擎聲沒有比剛才大。主管正從停機坪另一頭走過來。",
+        text: "帽子就在一臂外，引擎聲沒有比剛才大。你只想在被主管發現前把它撿回來。",
         choices: [
           {
             label: "趴低爬回紅線外，被主管唸",
@@ -744,10 +744,10 @@ const SWORDS_CASES = [
       2: {
         title: "鋸到三分之二",
         sceneHint: { bg: "courtyard", caption: "樹上・屋主在下面看錶", actorX: 0.56, crowdCount: 1 },
-        text: "鏈鋸吃進三分之二，手臂痠得發抖。屋主在下面看錶：「快好了吧？天要黑了。」",
+        text: "鏈鋸吃進三分之二，再幾秒就能收工。屋主在下面看錶：「快好了吧？」",
         choices: [
           {
-            label: "停鋸重新爬位置，拖到天黑被扣錢",
+            label: "明知會拖更久，先停鋸抱住主幹想一想",
             hint: "電鋸砸爛了至少人還掛在樹上",
             next: "E171",
             actionHint: { type: "safe" }
@@ -782,7 +782,7 @@ const SWORDS_CASES = [
         text: "同事拆出未爆安全氣囊接上電瓶線起鬨：「誰敢坐這張彈射椅，今晚宵夜我們包！」",
         choices: [
           {
-            label: "拔掉電瓶線：誰想飛屋頂誰先坐",
+            label: "不拿命換宵夜，先拔掉電瓶線",
             hint: "宵夜我請不起但屋頂我也修不起",
             next: "E173",
             actionHint: { type: "safe" }
@@ -836,7 +836,7 @@ const SWORDS_CASES = [
         text: "高架列車夜色極美，朋友拿運動相機慫恿爬上車頂衝浪，說這支一定破百萬點閱。",
         choices: [
           {
-            label: "把相機黏在窗內，吹冷氣拍縮時",
+            label: "不賭這支影片，把相機黏在窗內拍",
             hint: "吹冷氣拍縮時一樣交差",
             next: "E176",
             actionHint: { type: "safe" }
@@ -855,7 +855,7 @@ const SWORDS_CASES = [
         text: "車頂比想像中平穩，風很大但抓得住。同伴喊：「站起來張開手！」前方遠處有一座橋的輪廓，還很遠。",
         choices: [
           {
-            label: "趴在凹槽裡拍，被同伴笑沒種",
+            label: "寧可被笑，趴在凹槽裡拍就好",
             hint: "後背差五公分被橋削平",
             next: "E177",
             actionHint: { type: "safe" }
@@ -890,7 +890,7 @@ const SWORDS_CASES = [
         text: "粗樹枝卡住碎木機進料口，工頭看錶催促：「拿鋼筋捅下去！關機重開太慢了！」",
         choices: [
           {
-            label: "遞給工頭：「這根你先捅捅看」",
+            label: "不想自己動手，把鋼筋遞給工頭",
             hint: "關掉總開關誰都不準搶快",
             next: "E179",
             actionHint: { type: "safe" }
@@ -944,7 +944,7 @@ const SWORDS_CASES = [
         text: "扣下扳機只傳來一聲悶響。朋友摘下耳罩開玩笑：「卡彈嗎？拿手電筒照槍口看看。」",
         choices: [
           {
-            label: "回嗆朋友：要照你自己站前面照",
+            label: "覺得不對勁，叫朋友要照自己照",
             hint: "靶場第一守則：別對著任何人",
             next: "E182",
             actionHint: { type: "safe" }
@@ -963,7 +963,7 @@ const SWORDS_CASES = [
         text: "拋殼窗看起來沒卡東西，槍也安靜了好幾秒，大概是彈藥受潮的瞎火。朋友說：「看一下槍管有沒有塞住就知道了。」",
         choices: [
           {
-            label: "槍口朝下放桌上乾等，被催快點",
+            label: "耐住性子，槍口朝下放桌上等一分鐘",
             hint: "差三寸就當場穿腦",
             next: "E183",
             actionHint: { type: "safe" }
@@ -1017,7 +1017,7 @@ const SWORDS_CASES = [
         text: "撐著傘伸出窗外，一陣風把傘往上一托，感覺真的有點浮力。樓下用大聲公倒數，下面是草坪和人行道。",
         choices: [
           {
-            label: "藉口傘骨歪了收腳，被樓下噓爆",
+            label: "頂著樓下的倒數，藉口傘骨歪了收腳",
             hint: "腿骨完整比當紳士重要",
             next: "E186",
             actionHint: { type: "safe" }
@@ -1052,7 +1052,7 @@ const SWORDS_CASES = [
         text: "筆直下坡山道視野極佳，車友約定輪流放開雙手張臂拍「自由御風」短片，誰撐最久誰最帥。",
         choices: [
           {
-            label: "握緊騎完，回家再裁掉車把",
+            label: "寧可不帥，握緊車把騎完全程",
             hint: "後期剪輯一樣能騙到讚",
             next: "E188",
             actionHint: { type: "safe" }
@@ -1068,7 +1068,7 @@ const SWORDS_CASES = [
       2: {
         title: "雙手放開的五秒",
         sceneHint: { bg: "highway", caption: "時速九十・朋友在後面比讚", actorX: 0.56, crowdCount: 1 },
-        text: "左手放開後車子很穩，你把右手也鬆開。朋友騎在後面比讚，喊：「撐五秒就算你贏！」",
+        text: "左手放開後車子很穩，你把右手也鬆開。朋友在後面比讚，你覺得自己帥到不行。",
         choices: [
           {
             label: "手放回握把，被朋友笑太快",
@@ -1106,7 +1106,7 @@ const SWORDS_CASES = [
         text: "跑三天的樣本離心結束，面板卻當機鎖死蓋子。同事拿一字起子：「趁熱撬開搶救！」",
         choices: [
           {
-            label: "機器太吵，去泡咖啡等它自己停",
+            label: "心急樣本也忍住，去泡咖啡等它停",
             hint: "實驗室牆壁不想多個大洞",
             next: "E191",
             actionHint: { type: "safe" }
@@ -1121,11 +1121,11 @@ const SWORDS_CASES = [
       },
       2: {
         title: "面板當機的離心機",
-        sceneHint: { bg: "workshop", caption: "實驗室・同事在旁邊等樣本", actorX: 0.54, crowdCount: 1 },
+        sceneHint: { bg: "workshop", caption: "實驗室・同事在旁邊出主意", actorX: 0.54, crowdCount: 1 },
         text: "起子頂進縫隙，蓋子微微鬆動。機器聲音比剛才小很多，面板還是當機。同事說：「轉子應該快停了，現在開剛好。」",
         choices: [
           {
-            label: "再等十分鐘，樣本可能就報銷",
+            label: "擔心樣本也只能再等十分鐘",
             hint: "至少人沒被轉子碎片射穿",
             next: "E192",
             actionHint: { type: "safe" }
@@ -1179,7 +1179,7 @@ const SWORDS_CASES = [
         text: "你用體重往後拉，氣球被拖慢了，腳尖偶爾離地又落回。負責人喊：「繞手腕一圈才抓得住！撐住就好！」",
         choices: [
           {
-            label: "放繩讓氣球飛走，賠償再說",
+            label: "心一橫放開繩子，讓氣球飛走",
             hint: "腳踝扭傷換免於兩百米自由落體",
             next: "E195",
             actionHint: { type: "safe" }

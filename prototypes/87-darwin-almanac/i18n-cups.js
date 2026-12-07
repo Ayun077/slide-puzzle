@@ -15,7 +15,7 @@
             desc: "Friends bet free drinks if you pet the napping lion. You've hopped the first rail while phones film your back.",
             caption: "Predator Rail · Friends filming from behind",
             choices: [
-              "Step back and fake the touch with a wide-angle shot",
+              "Not actually going in: step back and fake the touch with perspective",
               "You're past one fence; get closer for the real thing"
             ]
           },
@@ -75,7 +75,7 @@
             desc: "友人が「寝てるライオンに触れたら全額おごり」と煽る。最初の柵を越え、背後でスマホが回る。",
             caption: "猛獣エリアの柵・スマホを構えて見守る友人たち",
             choices: [
-              "柵の外へ戻り、広角の遠近法で触ったふり",
+              "本当に入る気はない、柵の外に戻って遠近法で触ったふりをする",
               "もう一つ越えた、金網に寄って本物を撮る"
             ]
           },
@@ -137,7 +137,7 @@
             desc: "After a two-hour drive, a crooked 'Beware of Alligators' sign greets you. Your sweaty friend laughs it off as a decade-old prank.",
             caption: "Wetland Bank · Crooked warning sign at the shore",
             choices: [
-              "Post the sign and dare others first",
+              "Choose to believe the sign: take a photo and stay out of the water",
               "Wade into the shallows to cool off"
             ]
           },
@@ -197,7 +197,7 @@
             desc: "2時間走って着いた野川に「ワニ注意」の看板。暑さに参った友人は10年前の脅しだと笑う。",
             caption: "湿地の川辺・岸に立つ警告看板",
             choices: [
-              "看板を撮って誰か跳べと煽る",
+              "あの看板を信じることにして、写真だけ撮り水には入らない",
               "とりあえず浅瀬で足だけ冷やす"
             ]
           },
@@ -381,7 +381,7 @@
             desc: "Three beers in, bills are slapped on the ties—winner takes all if they hold the tracks until a train is 200m away.",
             caption: "Midnight Rails · A faint rumble echoes in the distance",
             choices: [
-              "Put an empty beer can on track",
+              "Better to lose the money: put an empty beer can on the rail instead",
               "Stand center-track and wait for headlights"
             ]
           },
@@ -441,7 +441,7 @@
             desc: "ビール3杯目、枕木に札束を置き列車が200mに迫るまで線路に立つ度胸試しが始まった。",
             caption: "深夜の線路・遠くから微かな振動が伝わる",
             choices: [
-              "空き缶を線路に置いて代役",
+              "金は負けでいい、空き缶を線路に置いて代役にする",
               "線路の中央に立って待つ"
             ]
           },
@@ -503,7 +503,7 @@
             desc: "After a two-hour hike you reach a hidden waterfall; days of rain have turned the pool deep jade. Hikers say people jump here every summer and urge you to show them.",
             caption: "Nine-meter cliff · Opaque jade pool below",
             choices: [
-              "Toss a big rock in first and listen",
+              "Not betting on the depth: drop a big rock first and listen",
               "Climb to the 9m ledge for a look"
             ]
           },
@@ -563,7 +563,7 @@
             desc: "2時間登って秘境の滝へ。連日の雨で滝壺は深い青緑色。夏はよく飛び込む人がいると山仲間が手本を迫る。",
             caption: "高さ9メートルの岩壁・眼下の滝壺は青く濁っている",
             choices: [
-              "まず大きな石を投げて音を聞く",
+              "深さに賭ける気はない、まず大きな石を落として音を聞く",
               "9mの岩棚に登って下を見る"
             ]
           },
@@ -625,7 +625,7 @@
             desc: "Mid-party, someone fills a tiny courtyard pool—jump in from the fourth-floor balcony and drink free for life. Phones are waiting below.",
             caption: "4th-Floor Balcony · Tiny inflatable pool in the courtyard",
             choices: [
-              "Drop a watermelon to test the arc",
+              "Not sure at all: drop a watermelon first to test it",
               "Climb outside the railing and aim"
             ]
           },
@@ -634,7 +634,7 @@
             desc: "One foot on the railing, the blue ring of the pool sits right below. A friend shouts up: \"It's a meter deep! Just aim for the middle!\"",
             caption: "Fourth-floor balcony · Friends counting down below",
             choices: [
-              "Say you need swim trunks, take the stairs and get roasted till dawn",
+              "Better laughed at: say you need swim trunks and take the stairs",
               "Aim dead center and leap, arms spread"
             ]
           }
@@ -685,7 +685,7 @@
             desc: "パーティー中、中庭の小型プールに「4階から跳べたら一生酒代タダ」と20人がスマホを構える。",
             caption: "4階ベランダ・中庭に置かれた小さなビニールプール",
             choices: [
-              "スイカを落として放物線を試す",
+              "自信がない、まずスイカを落として試す",
               "手すりの外へ跨ぎ円に照準を合わせる"
             ]
           },
@@ -694,7 +694,7 @@
             desc: "手すりに片足をかけると、中庭プールの青い輪が真下に見える。下の友人「水深1mあるよ！真ん中狙えば大丈夫！」",
             caption: "四階のベランダ・下で友人が声を揃えて数える",
             choices: [
-              "水着に着替えると言って階段で降り、朝まで笑われる",
+              "笑われてもいい、水着に着替えると言って階段で降りる",
               "真ん中を狙い、両手を広げて跳ぶ"
             ]
           }
@@ -991,7 +991,7 @@
             desc: "You left the handbrake loose; the new car rolls backward down the slope, slowly, about walking speed. Five meters behind it is a brick wall.",
             caption: "Driveway Slope · SUV rolling steadily backward",
             choices: [
-              "Step onto the grass and let insurance handle it",
+              "It hurts to watch the new car go, but jump to the grass and let insurance handle it",
               "It's slow; brace the rear with both hands"
             ]
           },
@@ -1051,7 +1051,7 @@
             desc: "サイドブレーキが甘く、新車が坂を後ろへ転がる。歩く程度の速さ、5m後ろはレンガ塀。",
             caption: "マンション坂道・SUVがゆっくり後退中",
             choices: [
-              "芝生へよけて保険に任せる",
+              "新車は惜しいが芝生へ避け、保険に任せる",
               "まだ遅い、車の後ろを両手で押さえる"
             ]
           },
@@ -1113,7 +1113,7 @@
             desc: "A 40-minute ride to the seawall to film the typhoon. The coast guard is broadcasting for everyone to leave, but the waves all seem to break far out. Your friend says two seconds is enough.",
             caption: "Coastal Seawall · Spray flying over the crest",
             choices: [
-              "Reach a selfie stick over the wall",
+              "The broadcast spooks you: hide behind the wall and poke out a selfie stick",
               "Step onto the first tetrapod for 5s"
             ]
           },
@@ -1173,7 +1173,7 @@
             desc: "原付で40分、台風を撮りに防波堤へ。海保の放送が退避を呼びかけるが、波はずっと沖で砕けている。友人は2秒撮るだけと言う。",
             caption: "海岸防波堤・波しぶきが堤防を越えて飛ぶ",
             choices: [
-              "壁の後ろから自撮り棒だけ伸ばす",
+              "放送を聞いて気味が悪い、壁の裏から自撮り棒だけ出して撮る",
               "1段目の消波ブロックで5秒だけ撮る"
             ]
           },
@@ -1235,7 +1235,7 @@
             desc: "The ice wall opposite glows a dreamy blue; between you lies snow smoothed flat by fresh powder. The guide is busy with another group and not looking.",
             caption: "Alpine Icefield · Sapphire ice wall glinting across the gap",
             choices: [
-              "Shoot telephoto from here and boost the blue later",
+              "Not daring to step on it: zoom in from where you stand",
               "While the guide's busy, walk to the edge for a look"
             ]
           },
@@ -1295,7 +1295,7 @@
             desc: "向かいの氷壁が幻想的に青く光る。間は新雪で平らにならされた雪面。ガイドは別のグループの相手でこちらを見ていない。",
             caption: "高山氷原・対岸の青い氷壁が陽を反射する",
             choices: [
-              "その場から望遠で撮り、後で青を補正",
+              "踏み出す勇気はない、その場から望遠で撮る",
               "ガイドが忙しい隙に雪面の縁まで行く"
             ]
           },
@@ -1357,7 +1357,7 @@
             desc: "A huge bison grazes slowly by the roadside, as placid as a farm cow. Tourists ahead have walked right up; your friends urge you out of the car.",
             caption: "Park Prairie · Other tourists stepping out to film",
             choices: [
-              "Lower the window halfway and shoot from inside",
+              "Not risking it outside: lower the window halfway and shoot",
               "Get out and walk to ten meters for a clear shot"
             ]
           },
@@ -1417,7 +1417,7 @@
             desc: "巨大なバイソンが路肩でのんびり草を食む。牧場の牛のように穏やか。前の観光客はすぐそばまで寄り、友人も降りろと急かす。",
             caption: "公園の草原・他の観光客も降りて撮影中",
             choices: [
-              "窓を半分下ろし、車内から撮る",
+              "車を降りる気はない、窓を半分下げて撮る",
               "降りて草地を歩き、10m手前で撮る"
             ]
           },
@@ -1610,7 +1610,7 @@
             desc: "It's quiet underwater. The light above dims for a moment, and the current starts gently tugging you upward, as if something were stirring the surface.",
             caption: "Five meters down · Everything is quiet",
             choices: [
-              "Ditch the pricey weights and dive deeper; today's dive is wasted",
+              "Hate to lose them, but ditch the weights and dive deeper",
               "Ride the current up to see what's going on"
             ]
           }
@@ -1670,7 +1670,7 @@
             desc: "水中は静か。頭上の光が一瞬暗くなり、水流がそっと体を上へ引き始める。水面で何かがかき回しているようだ。",
             caption: "水深五メートル・辺りは静か",
             choices: [
-              "高価なウエイトを捨てて深みへ逃げる、今日の潜水は無駄",
+              "惜しいがウエイトを外し、深みへ逃げる",
               "流れに乗って浮上し、様子を見る"
             ]
           }

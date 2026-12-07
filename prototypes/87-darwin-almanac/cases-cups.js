@@ -458,7 +458,7 @@ const CUPS_CASES = [
         text: "朋友打賭敢摸那頭打瞌睡的獅子就全買單。你已跨過第一道木欄，身後手機全舉著。",
         choices: [
           {
-            label: "退回木欄外，用廣角借位假裝摸到",
+            label: "不想真的進去，退回欄外借位假裝摸到",
             hint: "不用進籠照樣騙讚・贏下這攤買單",
             next: "E113",
             actionHint: { type: "safe" }
@@ -512,7 +512,7 @@ const CUPS_CASES = [
         text: "開車兩小時到野溪，岸邊插著「小心鱷魚」木牌。朋友笑說這牌子十年前就擺著嚇人。",
         choices: [
           {
-            label: "拍木牌發限動賭誰先跳下去",
+            label: "寧可信那塊木牌，只拍照不下水",
             hint: "把壓力丟回給最愛吹牛的朋友",
             next: "E116",
             actionHint: { type: "safe" }
@@ -620,7 +620,7 @@ const CUPS_CASES = [
         text: "三輪啤酒下肚，大家把鈔票壓在枕木上，賭誰敢站在鐵軌中間撐到火車進兩百公尺再閃。",
         choices: [
           {
-            label: "把空啤酒罐放鐵軌上代打",
+            label: "寧可輸錢，放個空啤酒罐上去代打",
             hint: "鐵罐比我扁得更帥氣",
             next: "E123",
             actionHint: { type: "safe" }
@@ -674,7 +674,7 @@ const CUPS_CASES = [
         text: "爬山兩小時抵達秘境瀑布，連日下雨讓潭水變成深青色。山友說這裡夏天常有人跳水，催你示範。",
         choices: [
           {
-            label: "先丟顆大石頭下去聽聽聲音",
+            label: "不敢賭水深，先丟顆大石頭聽聲音",
             hint: "先讓石頭幫大家測試水底有沒有暗礁",
             next: "E125",
             actionHint: { type: "safe" }
@@ -728,7 +728,7 @@ const CUPS_CASES = [
         text: "頂樓派對喝到一半，有人把中庭充氣泳池注滿水，賭誰敢從四樓跳進去這輩子免出酒錢。",
         choices: [
           {
-            label: "先丟一顆西瓜下去試試拋物線",
+            label: "心裡沒底，先丟顆西瓜下去試試",
             hint: "先讓西瓜替大家示範自由落體",
             next: "E128",
             actionHint: { type: "safe" }
@@ -747,7 +747,7 @@ const CUPS_CASES = [
         text: "單腳踩上欄杆，中庭泳池的藍色圓圈就在正下方。樓下朋友喊：「水有一公尺深！對準中間就好！」",
         choices: [
           {
-            label: "藉口換泳褲走樓梯，被笑到天亮",
+            label: "寧可被笑，藉口換泳褲走樓梯下樓",
             hint: "一秒瞬間移動到一樓裝傻",
             next: "E129",
             actionHint: { type: "safe" }
@@ -890,7 +890,7 @@ const CUPS_CASES = [
         text: "剛下車沒拉緊手煞車，新車順著斜坡往後溜。車速還很慢，跟人散步差不多，後面五公尺就是磚牆。",
         choices: [
           {
-            label: "閃到草皮，讓保險公司去處理",
+            label: "心疼新車也閃到草皮，交給保險",
             hint: "讓保險理賠去跟花圃談判",
             next: "E137",
             actionHint: { type: "safe" }
@@ -944,7 +944,7 @@ const CUPS_CASES = [
         text: "騎四十分鐘機車到海堤拍颱風，岸巡廣播要大家離開。浪看起來都在外海就碎了，朋友說拍兩秒就好。",
         choices: [
           {
-            label: "躲在水泥牆後伸自拍棒出去拍",
+            label: "聽了廣播心裡發毛，躲牆後伸自拍棒拍",
             hint: "一級演員全靠鏡頭角度",
             next: "E140",
             actionHint: { type: "safe" }
@@ -998,7 +998,7 @@ const CUPS_CASES = [
         text: "對面冰壁透出夢幻的藍，中間是一片被新雪蓋得平平的雪面。嚮導在遠處招呼別的團，沒往這邊看。",
         choices: [
           {
-            label: "原地拉長焦拍，回去再修圖調藍",
+            label: "不敢踩上去，原地拉長焦拍",
             hint: "科技解決一切・不用拿命換構圖",
             next: "E143",
             actionHint: { type: "safe" }
@@ -1052,7 +1052,7 @@ const CUPS_CASES = [
         text: "巨大的美洲野牛在路邊慢慢吃草，看起來跟牧場的牛一樣溫和。前面遊客已經走得很近，車上朋友也催你下車。",
         choices: [
           {
-            label: "降半截車窗，隔著車門拍",
+            label: "不想下車冒險，降半截車窗拍",
             hint: "隔著車窗拉近拍・構圖剛剛好",
             next: "E146",
             actionHint: { type: "safe" }
@@ -1179,7 +1179,7 @@ const CUPS_CASES = [
         text: "水下很安靜。頭頂的光線忽然暗了一下，水流開始輕輕把你往上拉，像有什麼東西在攪動水面。",
         choices: [
           {
-            label: "丟掉昂貴配重往深處躲，今天白潛",
+            label: "捨不得也卸掉配重，往深處避開",
             hint: "斷尾求生逃出渦流吸力",
             next: "E153",
             actionHint: { type: "safe" }

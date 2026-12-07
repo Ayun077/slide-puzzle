@@ -21,10 +21,10 @@
           },
           step2: {
             title: "Your Partner Shouts from Below",
-            desc: "You straddle the crossarm and bring the cutters to the copper. The grips are wrapped in thick rubber, and your partner yells, \"They're insulated—cut! That coil covers half a month's rent!\"",
+            desc: "You straddle the crossarm and bring the cutters to the copper. The grips are wrapped in thick rubber, and your partner yells, \"They're insulated—cut!\" You've already climbed this high, you think.",
             caption: "Top of the pylon · Your partner keeping watch below",
             choices: [
-              "Climb down empty-handed and get cursed for a wasted trip",
+              "Hate wasting the climb, but go down and come back another day",
               "Rubber-insulated handles; make the cut"
             ]
           }
@@ -81,10 +81,10 @@
           },
           step2: {
             title: "下で相棒が叫ぶ",
-            desc: "腕金にまたがり、カッターを銅線に近づける。柄は分厚いゴム巻き。相棒が叫ぶ。「絶縁だって、切れ！その一巻きで家賃半月分だ！」",
+            desc: "腕金にまたがり、カッターを銅線に近づける。柄は分厚いゴム巻き。相棒が叫ぶ。「絶縁だって、切れ！」ここまで登ったんだ、と思う。",
             caption: "鉄塔の上・相棒が下で見張っている",
             choices: [
-              "手ぶらで降り、無駄足だと相棒に罵られる",
+              "登り損は悔しいが、降りて日を改める",
               "柄はゴムで絶縁、一気に切る"
             ]
           }
@@ -265,10 +265,10 @@
           },
           step2: {
             title: "Ten Seconds from Full",
-            desc: "The vacuum hums and you can see gasoline climbing the hose. Ten more seconds and it's full—stop now and you'll have to rig the hose all over again.",
+            desc: "The vacuum hums and you can see gasoline climbing the hose. Ten more seconds and it's full—you can't bear to stop now.",
             caption: "Garage · Gasoline climbing the hose",
             choices: [
-              "Pull the plug and start over, wasting everything so far",
+              "Hate to stop, but pull the plug and air the place out",
               "It's flowing nicely; ten more seconds, then off"
             ]
           }
@@ -325,10 +325,10 @@
           },
           step2: {
             title: "あと十秒で満タン",
-            desc: "掃除機がうなり、ホースの中をガソリンが上っていくのが見える。あと十秒で満タン。止めればホースをつなぎ直しだ。",
+            desc: "掃除機がうなり、ホースの中をガソリンが上っていくのが見える。あと十秒で満タン。今やめるのは惜しい。",
             caption: "車庫・ホースの中をガソリンが上っていく",
             choices: [
-              "プラグを抜いてやり直す、ここまでの分は全部無駄",
+              "惜しいがプラグを抜き、換気する",
               "順調だ、あと10秒で満タンにして止める"
             ]
           }
@@ -509,7 +509,7 @@
           },
           step2: {
             title: "The Train About to Leave",
-            desc: "You poke your head above the roof: it's dark up there, just a row of wires a meter or so overhead. Your companion says, \"Hurry up, it's leaving! Lie flat and you won't touch them!\"",
+            desc: "You poke your head above the roof: it's dark up there, just a row of wires a meter or so overhead. Your companion says, \"Hurry up, it's leaving!\" Lying flat should keep you clear, you figure.",
             caption: "Roof edge · Your companion urging you up",
             choices: [
               "Climb back down and queue for a ticket",
@@ -569,7 +569,7 @@
           },
           step2: {
             title: "発車間際の列車",
-            desc: "屋根の上に頭を出す。真っ暗で、頭上一メートルほどに電線が一列あるだけ。連れが言う。「早く上がれ、発車するぞ！寝そべれば当たらない！」",
+            desc: "屋根の上に頭を出す。真っ暗で、頭上一メートルほどに電線が一列あるだけ。連れが言う。「早く上がれ、発車するぞ！」寝そべれば当たらないだろう、と思う。",
             caption: "屋根の縁・連れが早く上がれと急かす",
             choices: [
               "ハシゴを下り、並んで切符を買う",
@@ -756,7 +756,7 @@
             desc: "On the overpass at 60 km/h, the wind keeps lifting the sofa and you and your friend strain to hold it. Two more exits and you're there.",
             caption: "Elevated road · Two arms pinning the sofa down",
             choices: [
-              "Pull onto the shoulder to re-tie it while horns blare behind",
+              "It's a pain, but pull onto the shoulder and rethink",
               "Lean out further to pin it; tell them to speed up"
             ]
           }
@@ -816,7 +816,7 @@
             desc: "高架に上がり時速60km、風でソファが何度もめくれ上がり、二人で押さえるのがやっと。あと出口二つで到着。",
             caption: "高架道路・二人が手を伸ばしてソファを押さえる",
             choices: [
-              "路肩に停めて縛り直す、後ろからクラクションの嵐",
+              "面倒でも路肩に停め、やり方を考え直す",
               "身を乗り出して押さえ、もっと飛ばせと言う"
             ]
           }
@@ -878,7 +878,7 @@
             desc: "Ten-odd meters out, a small boat passes and kicks up a little wake; there's some water in the bottom now. You're halfway across.",
             caption: "Mid-river · Half the distance left",
             choices: [
-              "Shove the whole load of scrap overboard and row back with nothing",
+              "Painful, but shove the iron overboard and row back empty",
               "Bail as you row and make it across in one go"
             ]
           }
@@ -938,7 +938,7 @@
             desc: "十数m漕ぎ出すと、小型艇が通って小さな波が立ち、船底に少し水が入った。対岸まではあと半分。",
             caption: "川の真ん中・対岸まで残り半分",
             choices: [
-              "積んだ鉄くずを全部川に落とし、手ぶらで漕ぎ戻る",
+              "断腸の思いで鉄くずを川に落とし、空の舟で戻る",
               "水をかき出しながら一気に対岸へ"
             ]
           }
@@ -997,10 +997,10 @@
           },
           step2: {
             title: "A Bolt Half a Turn Loose",
-            desc: "Half a turn on the bolt and the seam hisses once, then stops. Probably just a little left in the tank—two more turns and the job is done.",
+            desc: "Half a turn on the bolt and the seam hisses once, then stops. Probably just a little left in the tank; two more turns and it's off, you figure.",
             caption: "Ladder platform · The bolt half a turn loose",
             choices: [
-              "Climb down and just wait; the job won't get done today",
+              "Something feels wrong; climb down and wait for it to clear",
               "Just residue; pull your shirt over your face and finish"
             ]
           }
@@ -1057,10 +1057,10 @@
           },
           step2: {
             title: "半回転ゆるんだボルト",
-            desc: "ボルトを半回転ゆるめると、継ぎ目が一度「シュッ」と鳴って止まった。槽に少し残っていただけだろう。あと二回転で外して仕事は終わる。",
+            desc: "ボルトを半回転ゆるめると、継ぎ目が一度「シュッ」と鳴って止まった。槽に少し残っていただけだろう。あと二回転で外れる、と思う。",
             caption: "はしごの足場・ボルトは半回転ゆるんだ",
             choices: [
-              "降りてただ待つ、今日の仕事は終わらない",
+              "どうもおかしい、降りて散るのを待つ",
               "残りガスだけ、服で口鼻を覆って外す"
             ]
           }
@@ -1122,7 +1122,7 @@
             desc: "Two hundred meters on, there's a faint gas smell in the car. The bags are tied tight and look intact. Crack a window and it'll clear; out of habit you reach for your cigarettes.",
             caption: "On the road · The bag tied in the trunk",
             choices: [
-              "Pull over and open the doors to check, losing ten more minutes",
+              "It's a hassle, but pull over and open the doors to check the bags",
               "Window down to air it; light a smoke and drive on"
             ]
           }
@@ -1182,7 +1182,7 @@
             desc: "200m走ると車内に少しガソリンの匂い。袋はきつく縛ってあり破れていない。窓を開ければ消えるだろう。癖でポケットのタバコに手が伸びる。",
             caption: "走行中・袋はトランクに縛ってある",
             choices: [
-              "路肩に停めてドアを開けて確認、また十分遅れる",
+              "面倒でも路肩に停め、ドアを開けて袋を確かめる",
               "窓を開けて換気、タバコに火をつけて走る"
             ]
           }
@@ -1485,10 +1485,10 @@
           },
           step2: {
             title: "A Few Millimeters from the Bolt",
-            desc: "The grinding disc bites into the steel, only millimeters from the lock bolt, and something rattles inside. The safe sits on the bed—moving it off would take two people.",
+            desc: "The grinding disc bites into the steel, only millimeters from the lock bolt, and something rattles inside. All you can think about is seeing what's in there.",
             caption: "On the bedroom bed · Millimeters from the bolt",
             choices: [
-              "Stop, clear the bedding, realign and cut for another half hour",
+              "Rein yourself in, stop the grinder and clear the sheets and blankets",
               "Millimeters left; lay a towel down and keep cutting"
             ]
           }
@@ -1545,10 +1545,10 @@
           },
           step2: {
             title: "デッドボルトまであと数ミリ",
-            desc: "砥石が鋼板に食い込む。デッドボルトまであと数ミリ、中で何かが鳴っている。金庫はベッドの上、下ろすには二人がかりだ。",
+            desc: "砥石が鋼板に食い込む。デッドボルトまであと数ミリ、中で何かが鳴っている。早く中身を見たい、それしか頭にない。",
             caption: "寝室のベッドの上・ボルトまであと数ミリ",
             choices: [
-              "止めて寝具を片付け、位置を合わせ直してさらに三十分切る",
+              "はやる気持ちを抑えて止め、先に布団とシーツをどかす",
               "あと数ミリ、タオルを敷いて切り続ける"
             ]
           }
