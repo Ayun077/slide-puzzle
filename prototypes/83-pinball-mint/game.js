@@ -4970,6 +4970,7 @@
     hubGemsEl.textContent = save.gems;
     hubPlayerName.textContent = save.playerName || L('昭和打珠師', '昭和打ち師', 'Player');
     if (editNameBtn) editNameBtn.dataset.initial = Array.from(hubPlayerName.textContent.trim())[0] || '客';
+    { const tt = vsTitleText(); if (tt) { const em = document.createElement('em'); em.className = 'name-title'; em.textContent = tt; hubPlayerName.prepend(em); } }
     hubEquippedMarble.textContent = T(mObj, 'name');
     { const lm = hubEquippedMarble.parentElement; if (lm && mObj.baseCol) lm.style.setProperty('--mcol', mObj.baseCol); }
 
@@ -5977,7 +5978,7 @@
       : L('已是最高位階', '最高位です', 'Top tier reached');
     mine.innerHTML =
       `<div class="rank-me-top"><canvas class="rank-crest" width="200" height="200"></canvas>` +
-      `<div class="rank-me-main"><small class="rank-me-label">${L('你的位階', '現在の位', 'Your tier')}・${L(tier.zh, tier.ja, tier.en)}</small><strong>${esc(ladderName())}</strong>` +
+      `<div class="rank-me-main"><small class="rank-me-label">${L('你的位階', '現在の位', 'Your tier')}・${L(tier.zh, tier.ja, tier.en)}${vsTitleText() ? `　<em class="name-title">${esc(vsTitleText())}</em>` : ''}</small><strong>${esc(ladderName())}</strong>` +
       `<b class="rank-me-rating">${rating}<small>${L('分', '', ' pts')}</small></b></div></div>` +
       `<div class="rank-stats">${stats.map(x => `<span><small>${x[0]}</small><b>${x[1]}</b></span>`).join('')}</div>` +
       `<div class="rank-track"><i class="rank-track-fill" style="width:${fill}%"></i>${LADDER_TIERS.map((t, i) => `<span class="rank-step ${i < ti ? 'done' : ''} ${i === ti ? 'cur' : ''}"><i style="background:${t.col}"></i><b>${L(t.zh, t.ja, ['N', 'III', 'II', 'I', 'M', 'GM', 'B'][i])}</b><small>${t.min}</small></span>`).join('')}</div>` +
@@ -5988,7 +5989,7 @@
     // ---- 位階入場費與獎勵（高位在上）----
     ladderGrantRewards();
     const peakTi = LADDER_TIERS.indexOf(ladderTier(Math.max((lad && lad.peak) || 0, games > 0 ? rating : 0)));
-    const catShort = { crest: L('珠紋', '玉紋', 'Crest'), trail: L('拖尾', '軌跡', 'Trail'), seal: L('落款', '落款', 'Seal') };
+    const catShort = { crest: L('珠紋', '玉紋', 'Crest'), trail: L('拖尾', '軌跡', 'Trail'), seal: L('落款', '落款', 'Seal'), title: L('頭銜', '称号', 'Title') };
     const perks = document.createElement('div');
     perks.className = 'rank-perks full-span-card';
     perks.innerHTML = `<div class="rank-perks-head"><strong>${L('位階入場費與獎勵', '位ごとの入場料と報酬', 'Entry fees & tier rewards')}</strong><small>${L(`持有 ${save.gems} 錠`, `所持 ${save.gems}`, `${save.gems} ingots`)}</small></div><ol>` +
@@ -8224,9 +8225,28 @@
       { id: 'r_meijin', zh: '名人', ja: '名人', en: '名人', rank: 4 },
       { id: 'r_tatsujin', zh: '達人', ja: '達人', en: '達人', rank: 5 },
       { id: 'r_bancho', zh: '番長', ja: '番長', en: '番長', rank: 6 }
+    ],
+    // 頭銜：掛在名札前面，大廳、排行榜、對戰名條都會顯示，對手也看得到。帶 rank 的是位階獎勵，買不到
+    title: [
+      { id: 'none', zh: '無頭銜', ja: 'なし', en: 'None', price: 0 },
+      { id: 'joren', zh: '常連客', ja: '常連客', en: 'Regular', price: 150 },
+      { id: 'tamaun', zh: '珠運亨通', ja: '玉運上々', en: 'Lucky Shot', price: 250 },
+      { id: 'kanban', zh: '看板打手', ja: '看板打ち', en: 'Marquee Player', price: 350 },
+      { id: 'yakusha', zh: '千兩役者', ja: '千両役者', en: 'Star of the Show', price: 450 },
+      { id: 't_itto', zh: '一等打手', ja: '一等打ち', en: 'First-Class', rank: 3 },
+      { id: 't_meijin', zh: '打珠名人', ja: '玉打ち名人', en: 'Master', rank: 4 },
+      { id: 't_tatsujin', zh: '遊技達人', ja: '遊技達人', en: 'Grandmaster', rank: 5 },
+      { id: 't_bancho', zh: '帝都番長', ja: '帝都番長', en: 'Boss of Teito', rank: 6 }
     ]
   };
-  const VS_COS_CATS = ['crest', 'trail', 'seal'];
+  const VS_COS_CATS = ['crest', 'trail', 'seal', 'title'];
+  // 頭銜文字（沒掛回傳空字串）。o 省略 = 自己在外觀鋪裝的；給 o = 對戰中那一方
+  function vsTitleText(o) {
+    let id;
+    if (o == null) { vsCosEnsure(); id = save.vsCos.equip[0].title; } else id = vsCos(o).title;
+    const it = vsCosItem('title', id);
+    return it.id === 'none' ? '' : L(it.zh, it.ja, it.en);
+  }
   // 對戰平衡：每顆彈珠的落袋倍率（依模擬對戰勝率調整，讓每顆對基本彈珠約五五波）
   const VS_MARBLE_VAL = { brass: 1, glass: 0.60, iron: 0.64, taichi: 0.75, koban: 0.83, amber: 0.78, jade: 0.79, sakura: 0.87, lucky7: 0.74, shogun: 1.18 };
   function vsMarbleVal(id) { return VS_MARBLE_VAL[id] || 1; }
@@ -9315,7 +9335,11 @@
       const panel = vsBar.querySelector(`[data-side="${o}"]`);
       if (!panel) return;
       const nameEl = panel.querySelector('.vs-side-top strong');
-      if (nameEl) nameEl.textContent = vsSideName(o);
+      if (nameEl) {
+        nameEl.textContent = vsSideName(o);
+        const tt = vsTitleText(o);
+        if (tt) { const em = document.createElement('em'); em.className = 'name-title'; em.textContent = tt; nameEl.appendChild(em); }
+      }
       // 雙方帶的御守與等級，對手也看得到
       const slot = panel.querySelector('.vs-charm-slot');
       const chs = vsCharmList(vs.charms, o);
@@ -9638,11 +9662,12 @@
     const body = el.querySelector('.vs-shop-body');
     body.innerHTML = '';
     vsShopPrevs = [];
-    const catName = { crest: L('珠紋', '玉紋', 'Crest'), trail: L('拖尾', '軌跡', 'Trail'), seal: L('勝利落款', '勝利の落款', 'Victory Seal') };
+    const catName = { crest: L('珠紋', '玉紋', 'Crest'), trail: L('拖尾', '軌跡', 'Trail'), seal: L('勝利落款', '勝利の落款', 'Victory Seal'), title: L('頭銜', '称号', 'Title') };
     const catPitch = {
       crest: L('整場都跟著珠子走：珠面圖案加一圈會動的光環', '試合中ずっと玉に付く。玉面の紋と動く光輪', 'On your marble all match: an emblem plus a moving aura'),
       trail: L('珠子飛過留下的軌跡', '玉が通ったあとの軌跡', 'The streak your marble leaves behind'),
-      seal: L('贏的時候蓋在結算畫面上，對手也看得到', '勝ったとき結果画面に押される。相手にも見える', 'Stamped on the result screen when you win. Your opponent sees it too')
+      seal: L('贏的時候蓋在結算畫面上，對手也看得到', '勝ったとき結果画面に押される。相手にも見える', 'Stamped on the result screen when you win. Your opponent sees it too'),
+      title: L('掛在名札前面：大廳、排行榜、對戰名條都看得到', '名札の前に付く。ロビー・番付・対戦で表示', 'Shown before your name in the lobby, ranking and matches')
     };
     VS_COS_CATS.forEach(cat => {
       const h = document.createElement('h3');
@@ -9665,6 +9690,11 @@
           prev.appendChild(sl);
           prev.title = L('點一下重蓋', 'タップで押し直す', 'Tap to stamp again');
           prev.addEventListener('click', () => { sl.className = 'hanko-seal'; void sl.offsetWidth; sl.className = `hanko-seal vs-seal seal-${it.id}`; sfxWoodThud(); });
+        } else if (cat === 'title') {
+          const tp = document.createElement('span');
+          tp.className = 'vs-title-prev';
+          tp.innerHTML = `${it.id === 'none' ? '' : `<em class="name-title">${escHtml(L(it.zh, it.ja, it.en))}</em>`}<b>${escHtml(ladderName())}</b>`;
+          prev.appendChild(tp);
         } else {
           const cv = document.createElement('canvas');
           cv.width = 240; cv.height = 136;
