@@ -633,14 +633,14 @@
     { bg: 7, zh: '昭和的尾聲，淺草的老遊技場收到一張帝都造幣社的併購帳單。', ja: '昭和の終わり、浅草の古い遊技場に、帝都造幣社から買収の請求書が届いた。', en: 'As the Showa era winds down, an old Asakusa parlor receives a buyout bill from the Imperial Mint Co.' },
     { bg: 7, zh: '那是祖父留下的店。要保住它，就得一台一台把帳單打平。', ja: '祖父が遺した店だ。守るには、請求書を一台ずつ玉で返していくしかない。', en: "It's Grandpa's parlor. To keep it, you'll have to win back every bill, one board at a time." },
     { bg: 0, zh: '你帶著祖父的開元方孔錢南下，先到博多屋台重新練手。', ja: '形見の開元通宝玉を手に南へ。まずは博多の屋台で腕を磨き直す。', en: "With Grandpa's Brass Coin in hand, you head south to retrain at Hakata's stalls." },
-    { bg: 0, whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「釘子是死的，手是活的。先打一台給我看看。」', ja: '「釘は動かん、動くのは手だ。まず一台打ってみせな。」', en: '"The pins don\'t move. Your hands do. Show me a board."' }
+    { bg: 0, face: 'sp0', whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「釘子是死的，手是活的。先打一台給我看看。」', ja: '「釘は動かん、動くのは手だ。まず一台打ってみせな。」', en: '"The pins don\'t move. Your hands do. Show me a board."' }
   ];
   const STORY_EPILOGUE = [
     { bg: 9, zh: '帝都總裁台的齒輪，停了。', ja: '帝都総裁台の歯車が、止まった。', en: "The President's golden gears grind to a halt." },
     { bg: 7, zh: '各地的老店照常開門，祖父的淺草老店也保住了。', ja: '各地の老舗はいつも通り暖簾を掲げ、祖父の浅草の店も守られた。', en: "Old parlors across Japan open as usual, and Grandpa's Asakusa shop is safe." },
     { bg: 7, zh: '今晚，店裡又響起銅釘的聲音。', ja: '今夜、店にまた真鍮釘の音が響く。', en: 'Tonight, brass pins ring in the parlor again.' }
   ];
-  const storyLines = arr => arr.map(l => ({ bg: l.bg, who: l.whoZh ? L(l.whoZh, l.whoJa, l.whoEn) : '', text: L(l.zh, l.ja, l.en) }));
+  const storyLines = arr => arr.map(l => ({ bg: l.bg, face: l.face, who: l.whoZh ? L(l.whoZh, l.whoJa, l.whoEn) : '', text: L(l.zh, l.ja, l.en) }));
 
   const ARTIFACT_LORE = {
     art_sakurajima:  { zh: '博多屋台老闆贈送的火山玄武岩印章，象徵南國職人的第一份肯定。', ja: '博多の親方が贈った溶岩印。南国の職人から認められた最初の証。', en: 'A basalt seal gifted by the Hakata stall owner, marking your first artisan endorsement.' },
@@ -652,6 +652,41 @@
     art_shitamachi:  { zh: '下町修錶匠花十年修好的銅殼懷中錶，每一聲滴答都和彈珠撞釘同拍。', ja: '下町の時計師が十年かけて直した懐中時計。秒針が釘を打つ音と同じ拍を刻む。', en: 'A brass pocket watch restored over ten years; its tick matches the rhythm of brass pins.' },
     art_asakusa:     { zh: '祖父在淺草店門口掛了三十年的迷你雷門燈，照亮每晚最後一局翻盤路。', ja: '浅草の軒先で三十年灯り続けた小提灯。閉店間際の逆転劇を照らし続けてきた。', en: 'Grandpa\'s thirty-year Kaminarimon lantern, lighting every late-night comeback.' },
     art_ginza:       { zh: '帝都造幣社唯一沒能收回的純金紀念幣，後來成了各地老店互相認得的信物。', ja: '帝都造幣社が回収し損ねた唯一の純金貨。今では各地の老舗が互いを見分ける印になった。', en: 'The one gold coin the Imperial Mint Co. never recalled, now a token the old parlors know each other by.' }
+  };
+
+  const MODE_STORY = {
+    challenge: {
+      speaker: '千本鳥居守堂翁', speakerJa: '千本鳥居の堂守', speakerEn: 'Torii Hall Keeper',
+      note: '藏在千本鳥居後的古試煉場，連帝都稅吏的帳本也管不到這兒。各地釘師常來此打「每日番付」與「無盡千本組」磨鍊手藝。',
+      noteJa: '千本鳥居の奥にひっそり佇む古の試練場。帝都の帳簿も届かぬこの場所で、全国の釘師が「本日の番付」と「無尽千本」で腕を磨く。',
+      noteEn: 'Hidden beyond a thousand torii gates outside Imperial tax reach, artisans gather here to test their touch in Daily and Endless trials.',
+      daily: '每日破曉前，守堂翁會親手換上新盤面與指定彈珠；頭一回打通即可領取 90 錠行腳盤纏。',
+      dailyJa: '夜明け前に堂守が新しい盤面と玉を据え替える。初回突破で旅支度の金塊 90 を授かる。',
+      dailyEn: 'Each dawn the keeper sets a fresh board and marble; first clear earns 90 ingots for the road.',
+      endless: '流傳百年的職人耐力試煉——帳單永無止境，每三波換一次盤面、每四波迎來首領考驗，看你能守住老店幾波。',
+      endlessJa: '百年続く職人の持久試練。請求は尽きず、三波ごとに盤が変わり、四波ごとに大将の試練が訪れる。',
+      endlessEn: 'An old endurance rite: endless bills, shifting boards every 3 waves, and boss rules every 4.'
+    },
+    dojo: {
+      title: '東北・奧州對戰道場', titleJa: '東北・奥州対戦道場', titleEn: 'Tohoku Oshu Versus Dojo',
+      sub: '雪松古道場・同台搶孔切磋之地', subJa: '雪松の古道場・同盤切磋の地', subEn: 'Pine-clad northern hall for head-to-head play',
+      speaker: '東北道場・奧州老館主', speakerJa: '東北道場・奥州の老館主', speakerEn: 'Tohoku Dojo Master',
+      note: '隱身東北雪松林間的百年木造道場。不計較帝都帳單，只論誰能在一張台面上搶下更多孔位——據說祖父年輕時也曾在此連戰三夜。',
+      noteJa: '東北の雪松林に建つ百年木造道場。帝都の請求を離れ、一台の盤で誰が穴を制するかだけを競う。祖父も若き日にここで三夜連戦したという。',
+      noteEn: 'Tucked among Tohoku\'s snow pines, this century-old hall settles skill on a single board—Grandpa himself once dueled here for three straight nights.',
+      bot: '東北道場駐有四階師傅陪練：見習、熟手、名人，以及傳聞中曾與祖父戰成平手的奧州師範。',
+      botJa: '東北道場には見習い・熟練・名人、そして祖父と引き分けたと伝わる奥州師範の四名が控えている。',
+      botEn: 'Four Tohoku Dojo masters await: Apprentice, Journeyman, Master, and the Oshu Grandmaster who once drew Grandpa.',
+      local: '拉開東北道場的榻榻米拉門，兩人並肩守在同一個松木框前，用紅藍雙色推桿正面交鋒。',
+      localJa: '東北道場の畳の上、ひとつの松木枠を挟んで赤と青のレバーを握り合う真剣勝負。',
+      localEn: 'Side by side on the Tohoku tatami, two rivals clash on one pine-framed cabinet.',
+      online: '送出四位數竹牌房號，邀遠方同好隔空來到東北道場同台切磋，一較高下。',
+      onlineJa: '四桁の竹札番号を送り、遠くの好敵手を東北道場へ招いて同じ盤で腕を競う。',
+      onlineEn: 'Send a 4-digit bamboo code to invite a distant rival to the Tohoku Dojo board.',
+      ladder: '奧州道場懸掛的百年檜木番付牌——唯有與各地真人同好交手勝出，才能將名號刻上最高席。',
+      ladderJa: '奥州道場に掲げられた百年の檜番付。全国の打ち手と競い勝ち抜いた者だけが名を刻める。',
+      ladderEn: 'The dojo\'s century-old cypress ranking board—climb the tiers against real rivals across Japan.'
+    }
   };
 
   const STAGE_EN = [
@@ -3709,6 +3744,7 @@
 
   // ---------- Hub Logic ----------
   let activeTab = 'stages';
+  let shopView = 'store'; // 商店分頁：'store' 金錠兌換 | 'upgrades' 齒輪改造 | 'marbles' 彈珠收藏
   let codexView = 'quests'; // 手帖懸賞分頁：'quests' 懸賞任務 | 'keepsake' 名物帳
   let hubStageView = (save.settings && save.settings.homeView === 'map') ? 'map' : 'parlor'; // 'parlor' | 'map' | 'region' | 'challenge'
   let parlorDisplayCh = null;
@@ -4673,6 +4709,7 @@
       marbles: L('彈珠收藏', '玉コレクション', 'Marbles'),
       upgrades: L('齒輪改造', '歯車改造', 'Upgrades'),
       codex: L('手帖懸賞', '手帖', 'Codex'),
+      story: L('劇情', '物語', 'Story'),
       shop: L('商店', '売店', 'Shop')
     };
     bTabs.forEach(t => { if (tabNames[t.dataset.tab]) t.textContent = tabNames[t.dataset.tab]; });
@@ -4791,6 +4828,7 @@
       marbles: true,
       upgrades: clearedCnt >= 1,
       codex: clearedCnt >= 1,
+      story: true,
       shop: true
     };
     if (hubKeepsakeBtn) {
@@ -4802,6 +4840,9 @@
       hubKeepsakeBtn.classList.toggle('has-set', kSets > 0);
     }
     if (!tabUnlocked[activeTab]) activeTab = 'stages';
+    if (activeTab === 'shop' && !tabUnlocked[shopView] && shopView !== 'store') shopView = 'store';
+    // 齒輪改造、彈珠收藏收在商店底下
+    const viewTab = activeTab === 'shop' && shopView !== 'store' ? shopView : activeTab;
     bTabs.forEach(t => {
       const ok = tabUnlocked[t.dataset.tab] !== false;
       t.classList.toggle('hidden', !ok);
@@ -4812,7 +4853,7 @@
     hubContent.classList.toggle('stages-layout', activeTab === 'stages');
     hubContent.classList.toggle('parlor-layout', activeTab === 'stages' && hubStageView === 'parlor');
     hubContent.classList.toggle('map-layout', activeTab === 'stages' && hubStageView === 'map');
-    hubContent.classList.toggle('mode-layout', (activeTab === 'stages' && (hubStageView === 'challenge' || hubStageView === 'versus')) || activeTab === 'shop');
+    hubContent.classList.toggle('mode-layout', (activeTab === 'stages' && (hubStageView === 'challenge' || hubStageView === 'versus')) || viewTab === 'shop');
 
     if (activeTab === 'stages') {
       const unlockedChapters = [];
@@ -5097,7 +5138,7 @@
             },
             onHover: on => {
               if (!statusMsgEl) return;
-              statusMsgEl.textContent = on ? L('【對戰道場】和其他玩家同台對打，搶分奪珠', '【対戦道場】他のプレイヤーと同じ盤で対戦', 'Versus Dojo: battle other players on one board') : defaultFooter;
+              statusMsgEl.textContent = on ? L('【東北・對戰道場】和其他玩家同台對打，搶分奪珠', '【東北・対戦道場】他のプレイヤーと同じ盤で対戦', 'Tohoku Versus Dojo: battle other players on one board') : defaultFooter;
             }
           }
         );
@@ -5313,9 +5354,30 @@
       } else {
         renderModeView(hubStageView === 'versus' ? 'versus' : 'challenge');
       }
-    } else if (activeTab === 'shop') {
+    }
+    if (activeTab === 'shop') {
+      const sBar = document.createElement('div');
+      sBar.className = 'sub-filter-bar shop-sub-bar';
+      [
+        { id: 'store', label: L('金錠兌換', '金塊両替', 'Ingots') },
+        { id: 'upgrades', label: L('齒輪改造', '歯車改造', 'Upgrades') },
+        { id: 'marbles', label: L('彈珠收藏', '玉コレクション', 'Marbles') }
+      ].filter(o => o.id === 'store' || tabUnlocked[o.id]).forEach(o => {
+        const b = document.createElement('button');
+        b.className = `sub-pill ${shopView === o.id ? 'active' : ''}`;
+        b.textContent = o.label;
+        b.addEventListener('click', () => { if (shopView !== o.id) { shopView = o.id; sfxWoodThud(); renderHub(); } });
+        sBar.appendChild(b);
+      });
+      hubContent.appendChild(sBar);
+    }
+    if (activeTab === 'stages') {
+      // 上面已處理
+    } else if (activeTab === 'story') {
+      renderStoryTab();
+    } else if (viewTab === 'shop') {
       renderShopTab();
-    } else if (activeTab === 'marbles') {
+    } else if (viewTab === 'marbles') {
       MARBLES.forEach(m => {
         const owned = save.unlockedMarbles.includes(m.id);
         const eq = save.equippedMarble === m.id;
@@ -5355,7 +5417,7 @@
         card.querySelector('.showa-card-inner').appendChild(btn);
         hubContent.appendChild(card);
       });
-    } else if (activeTab === 'upgrades') {
+    } else if (viewTab === 'upgrades') {
       // 工坊總進度
       const lvSum = UPGRADES.reduce((n, u) => n + Math.min(u.max, save.upgrades[u.id] || 0), 0);
       const lvMax = UPGRADES.reduce((n, u) => n + u.max, 0);
@@ -5426,8 +5488,7 @@
       cBar.className = 'sub-filter-bar';
       [
         { id: 'quests', label: L('懸賞任務', '懸賞任務', 'Quests') },
-        { id: 'keepsake', label: L(`名物帳 ${(save.artifacts || []).length}/9`, `名物帳 ${(save.artifacts || []).length}/9`, `Keepsakes ${(save.artifacts || []).length}/9`) },
-        { id: 'story', label: L('劇情回顧', 'あらすじ', 'Story') }
+        { id: 'keepsake', label: L(`名物帳 ${(save.artifacts || []).length}/9`, `名物帳 ${(save.artifacts || []).length}/9`, `Keepsakes ${(save.artifacts || []).length}/9`) }
       ].forEach(opt => {
         const b = document.createElement('button');
         b.className = `sub-pill ${codexView === opt.id ? 'active' : ''}`;
@@ -5453,69 +5514,6 @@
         ${ledgerCell(save.endlessBestWave, 0, L('無盡紀錄','無尽記録','Endless'), L('波','波','W'))}
       </div></div>`;
       hubContent.appendChild(summary);
-      }
-
-      if (codexView === 'story') {
-      // ---- 劇情回顧：序章、十區、終章，看過的可以重播 ----
-      const cleared = save.clearedStages || [];
-      const entries = [{ kind: 'prologue' }];
-      CHAPTER_STORY.forEach((st, ch) => entries.push({ kind: 'chapter', ch }));
-      entries.push({ kind: 'epilogue' });
-      const NUM = ['壹', '貳', '參', '肆', '伍', '陸', '漆', '捌', '玖', '拾'];
-      const info = e => {
-        if (e.kind === 'prologue') return {
-          bg: 7, num: L('序', '序', '0'), title: L('序章・祖父的帳單', '序章・祖父の請求書', 'Prologue'),
-          sub: L('淺草老店收到帝都的併購帳單', '浅草の店に帝都から買収の請求書', 'A buyout bill arrives in Asakusa'),
-          open: true, parts: [{ on: true, t: L('旁白', '語り', 'Narration') }],
-          play: () => ({ badge: L('序章', '序章', 'PROLOGUE'), title: L('老店復興', '老舗復興', 'The Parlor Revived'), lines: storyLines(STORY_PROLOGUE) })
-        };
-        if (e.kind === 'epilogue') {
-          const on = cleared.includes(29);
-          return {
-            bg: 9, num: L('終', '終', 'Fin'), title: L('終章・老店復興', '終章・老舗復興', 'Epilogue'),
-            sub: on ? L('齒輪停了，老店照常開門', '歯車が止まり、老舗は暖簾を掲げる', 'The gears stop; the parlors reopen') : L('打倒帝都總裁台後解鎖', '帝都総裁台を倒すと開放', 'Defeat the President to unlock'),
-            open: on, parts: [{ on, t: L('結局', '結末', 'Ending') }],
-            play: () => ({ badge: L('終章', '終章', 'FINALE'), title: L('老店復興', '老舗復興', 'The Parlor Revived'), lines: storyLines(STORY_EPILOGUE) })
-          };
-        }
-        const ch = e.ch, st = CHAPTER_STORY[ch], ci = CHAPTER_I18N[ch] || CHAPTER_I18N[0];
-        const open = isChapterUnlocked(ch);
-        const bossOn = cleared.includes(ch * 3 + 2);
-        return {
-          bg: ch, num: L(NUM[ch], NUM[ch], String(ch + 1)), title: open ? L(ci.zh, ci.ja, ci.en) : L('？？？', '？？？', '???'),
-          sub: open ? `${T(st, 'speaker')} ／ ${L('首領', '大将', 'Boss')}：${bossOn ? T(st, 'boss') : '？？？'}` : L('解鎖這一區後開放', 'この地域を開放すると解禁', 'Unlock this region first'),
-          open,
-          parts: [{ on: open, t: L('旅途', '旅路', 'Journey') }, { on: bossOn, t: L('首領', '大将', 'Boss') }],
-          play: () => {
-            const lines = [{ who: '', text: T(st, 'note') }];
-            if (bossOn) lines.push({ who: T(st, 'boss'), text: T(st, 'bossQuote') }, { who: T(st, 'boss'), text: T(st, 'bossDefeat') });
-            return { badge: L(`第${NUM[ch]}區`, `第${NUM[ch]}区`, `REGION ${ch + 1}`), title: L(ci.zh, ci.ja, ci.en), lines };
-          }
-        };
-      };
-      const infos = entries.map(info);
-      const openCnt = infos.filter(x => x.open).length;
-      const sBanner = document.createElement('div');
-      sBanner.className = 'section-banner';
-      sBanner.innerHTML = `<span>${L('劇情回顧・老店復興', 'あらすじ・老舗復興', 'Story: The Parlor Revived')}<em class="banner-count">${openCnt}/${infos.length}</em></span><small>${L('點一幕重看', 'タップで再生', 'Tap to replay')}</small>`;
-      hubContent.appendChild(sBanner);
-      const reel = document.createElement('div');
-      reel.className = 'story-reel full-span-card';
-      infos.forEach(x => {
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.className = `story-card ${x.open ? '' : 'locked'}`;
-        card.innerHTML = `<span class="story-thumb" style="background-image:url('./vista_ch${x.bg}.webp')"><b class="story-num">${x.num}</b>${x.open ? '<i class="story-play">▶</i>' : '<i class="story-lock">🔒</i>'}</span>` +
-          `<span class="story-meta"><strong>${x.title}</strong><small>${x.sub}</small><span class="story-parts">${x.parts.map(pt => `<em class="${pt.on ? 'on' : ''}">${pt.t}</em>`).join('')}</span></span>`;
-        card.addEventListener('click', () => {
-          if (!x.open) { sfxLockClink(); return; }
-          sfxWoodThud();
-          const o = x.play();
-          playStory({ bg: x.bg, badge: o.badge, title: o.title, lines: o.lines });
-        });
-        reel.appendChild(card);
-      });
-      hubContent.appendChild(reel);
       }
 
       if (codexView === 'keepsake') {
@@ -5662,6 +5660,70 @@
       }
     }
     updateSidePanels();
+  }
+
+  // ===== 劇情分頁：序章、十區、終章，看過的可以重播 =====
+  function renderStoryTab() {
+      // ---- 劇情回顧：序章、十區、終章，看過的可以重播 ----
+      const cleared = save.clearedStages || [];
+      const entries = [{ kind: 'prologue' }];
+      CHAPTER_STORY.forEach((st, ch) => entries.push({ kind: 'chapter', ch }));
+      entries.push({ kind: 'epilogue' });
+      const NUM = ['壹', '貳', '參', '肆', '伍', '陸', '漆', '捌', '玖', '拾'];
+      const info = e => {
+        if (e.kind === 'prologue') return {
+          bg: 7, num: L('序', '序', '0'), title: L('序章・祖父的帳單', '序章・祖父の請求書', 'Prologue'),
+          sub: L('淺草老店收到帝都的併購帳單', '浅草の店に帝都から買収の請求書', 'A buyout bill arrives in Asakusa'),
+          open: true, parts: [{ on: true, t: L('旁白', '語り', 'Narration') }],
+          play: () => ({ badge: L('序章', '序章', 'PROLOGUE'), title: L('老店復興', '老舗復興', 'The Parlor Revived'), lines: storyLines(STORY_PROLOGUE) })
+        };
+        if (e.kind === 'epilogue') {
+          const on = cleared.includes(29);
+          return {
+            bg: 9, num: L('終', '終', 'Fin'), title: L('終章・老店復興', '終章・老舗復興', 'Epilogue'),
+            sub: on ? L('齒輪停了，老店照常開門', '歯車が止まり、老舗は暖簾を掲げる', 'The gears stop; the parlors reopen') : L('打倒帝都總裁台後解鎖', '帝都総裁台を倒すと開放', 'Defeat the President to unlock'),
+            open: on, parts: [{ on, t: L('結局', '結末', 'Ending') }],
+            play: () => ({ badge: L('終章', '終章', 'FINALE'), title: L('老店復興', '老舗復興', 'The Parlor Revived'), lines: storyLines(STORY_EPILOGUE) })
+          };
+        }
+        const ch = e.ch, st = CHAPTER_STORY[ch], ci = CHAPTER_I18N[ch] || CHAPTER_I18N[0];
+        const open = isChapterUnlocked(ch);
+        const bossOn = cleared.includes(ch * 3 + 2);
+        return {
+          bg: ch, num: L(NUM[ch], NUM[ch], String(ch + 1)), title: open ? L(ci.zh, ci.ja, ci.en) : L('？？？', '？？？', '???'),
+          sub: open ? `${T(st, 'speaker')} ／ ${L('首領', '大将', 'Boss')}：${bossOn ? T(st, 'boss') : '？？？'}` : L('解鎖這一區後開放', 'この地域を開放すると解禁', 'Unlock this region first'),
+          open,
+          parts: [{ on: open, t: L('旅途', '旅路', 'Journey') }, { on: bossOn, t: L('首領', '大将', 'Boss') }],
+          play: () => {
+            const lines = [{ who: '', face: `sp${ch}`, text: T(st, 'note') }];
+            if (bossOn) lines.push({ who: T(st, 'boss'), face: `bs${ch}`, text: T(st, 'bossQuote') }, { who: T(st, 'boss'), face: `bs${ch}`, text: T(st, 'bossDefeat') });
+            return { badge: L(`第${NUM[ch]}區`, `第${NUM[ch]}区`, `REGION ${ch + 1}`), title: L(ci.zh, ci.ja, ci.en), lines };
+          }
+        };
+      };
+      const infos = entries.map(info);
+      const openCnt = infos.filter(x => x.open).length;
+      const sBanner = document.createElement('div');
+      sBanner.className = 'section-banner';
+      sBanner.innerHTML = `<span>${L('劇情回顧・老店復興', 'あらすじ・老舗復興', 'Story: The Parlor Revived')}<em class="banner-count">${openCnt}/${infos.length}</em></span><small>${L('點一幕重看', 'タップで再生', 'Tap to replay')}</small>`;
+      hubContent.appendChild(sBanner);
+      const reel = document.createElement('div');
+      reel.className = 'story-reel full-span-card';
+      infos.forEach(x => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `story-card ${x.open ? '' : 'locked'}`;
+        card.innerHTML = `<span class="story-thumb" style="background-image:url('./vista_ch${x.bg}.webp')"><b class="story-num">${x.num}</b>${x.open ? '<i class="story-play">▶</i>' : '<i class="story-lock">🔒</i>'}</span>` +
+          `<span class="story-meta"><strong>${x.title}</strong><small>${x.sub}</small><span class="story-parts">${x.parts.map(pt => `<em class="${pt.on ? 'on' : ''}">${pt.t}</em>`).join('')}</span></span>`;
+        card.addEventListener('click', () => {
+          if (!x.open) { sfxLockClink(); return; }
+          sfxWoodThud();
+          const o = x.play();
+          playStory({ bg: x.bg, badge: o.badge, title: o.title, lines: o.lines });
+        });
+        reel.appendChild(card);
+      });
+      hubContent.appendChild(reel);
   }
 
   // ===== 天下御免／對戰道場：圖示磚＋下拉細節面板 =====
@@ -5845,6 +5907,7 @@
     badge.classList.toggle('hidden', !t.badge);
     const body = modeSheetEl.querySelector('.mode-sheet-body');
     body.innerHTML = `
+      ${d.story ? `<div class="unlock-story-quote mode-sheet-story">${escHtml(d.story)}</div>` : ''}
       ${(d.info || []).map(x => `<p class="mode-sheet-line">${x}</p>`).join('')}
       ${d.rules ? `<details class="mode-sheet-rules"><summary>${L('規則說明', 'ルール', 'Rules')}</summary><p>${escHtml(d.rules)}</p></details>` : ''}
       <div class="mode-sheet-btns${(d.buttons || []).length > 2 ? ' grid' : ''}"></div>`;
@@ -5860,7 +5923,7 @@
     });
     modeSheetEl.classList.remove('hidden');
   }
-  function goShop() { closeModeSheet(); activeTab = 'shop'; renderHub(); }
+  function goShop() { closeModeSheet(); activeTab = 'shop'; shopView = 'store'; renderHub(); }
 
   function renderModeView(view) {
     if (view === 'challenge') {
@@ -5876,6 +5939,9 @@
             <small>${L(vistaInfo.subZh, vistaInfo.subJa, vistaInfo.subEn)}</small>
           </div>
         </div>
+        <div class="vista-story-strip">
+          <strong>${T(MODE_STORY.challenge, 'speaker')}：</strong><span>${T(MODE_STORY.challenge, 'note')}</span>
+        </div>
       `;
       startRegionVistaFx(vistaCard.querySelector('.vista-fx-cv'), 10, './vista_challenge.webp');
       hubContent.appendChild(vistaCard);
@@ -5890,6 +5956,7 @@
           tag: dailyDone ? L(`今日最高 $${dailyBest}`, `本日最高 $${dailyBest}`, `Best $${dailyBest}`) : L('每天一盤・+90 錠', '毎日一盤・+90', 'One board a day · +90'),
           badge: dailyDone ? L('濟', '済', 'OK') : '+90', jade: !dailyDone,
           sheet: () => ({
+            story: T(MODE_STORY.challenge, 'daily'),
             info: [
               `${L('日期', '日付', 'Date')}：<b>${dc.today}</b>`,
               `${L('試打彈珠', '使用玉', 'Marble')}：<b>${escHtml(T(dc.marble, 'name'))}</b>`,
@@ -5906,6 +5973,7 @@
           tag: L(`最高 ${save.endlessBestWave} 波`, `最高 ${save.endlessBestWave} 波`, `Best W${save.endlessBestWave}`),
           badge: L(`${eFee} 錠`, `${eFee}`, `${eFee}`), jade: eCan,
           sheet: () => ({
+            story: T(MODE_STORY.challenge, 'endless'),
             info: [
               `${L('入場', '入場料', 'Entry')}：<b>${eFee} ${L('錠', '金塊', 'ingots')}</b>　${L(`持有 ${save.gems}`, `所持 ${save.gems}`, `You have ${save.gems}`)}`,
               L('每過 1 波 +20 金錠', '1波ごとに +20', '+20 ingots per wave'),
@@ -5920,7 +5988,19 @@
       ]);
       return;
     }
-    // 對戰道場
+    // 對戰道場（東北）
+    const dojoCard = document.createElement('div');
+    dojoCard.className = 'chapter-vista-card dojo-story-card';
+    dojoCard.innerHTML = `
+      <div class="dojo-banner-head">
+        <span>${L(MODE_STORY.dojo.title, MODE_STORY.dojo.titleJa, MODE_STORY.dojo.titleEn)}</span>
+        <small>${L(MODE_STORY.dojo.sub, MODE_STORY.dojo.subJa, MODE_STORY.dojo.subEn)}</small>
+      </div>
+      <div class="vista-story-strip">
+        <strong>${T(MODE_STORY.dojo, 'speaker')}：</strong><span>${T(MODE_STORY.dojo, 'note')}</span>
+      </div>
+    `;
+    hubContent.appendChild(dojoCard);
     const bw = save.vsBotWins || {};
     const totalBotWins = Object.values(bw).reduce((a, b) => a + (b || 0), 0);
     const netOk = netAvailable();
@@ -5933,6 +6013,7 @@
         tag: L('一個人練對戰', '一人で対戦練習', 'Practice solo'),
         badge: totalBotWins ? L(`勝 ${totalBotWins}`, `${totalBotWins}勝`, `${totalBotWins} W`) : L('免費', '無料', 'Free'),
         sheet: () => ({
+          story: T(MODE_STORY.dojo, 'bot'),
           info: [L('你是紅方，師傅坐藍方，規則和真人對戰一樣。不算排位，不影響金錠。', 'あなたが赤、師匠が青。ランク外。', 'You are Red, the master plays Blue. Unranked.')],
           rules: L('見習：常常零件沒放完就喊好，適合熟悉規則。熟手：會挑好零件。名人：看彈珠往哪裡跑，把零件放在最熱的孔。師範：幾乎拉拉正中，贏名人一場後開放。', '見習い・熟練・名人・師範の順に強くなります。師範は名人に1勝で解放。', 'Apprentice → Journeyman → Master → Grandmaster (beat the Master to unlock).'),
           buttons: Object.keys(VS_BOT_LEVELS).map(k => ({
@@ -5949,6 +6030,7 @@
         tag: L('一台機台兩人搶孔', '一台を二人で', 'Two players, one cabinet'),
         badge: L('免費', '無料', 'Free'),
         sheet: () => ({
+          story: T(MODE_STORY.dojo, 'local'),
           info: [L('兩人共用這台手機，各按自己那側的拉桿。鍵盤：紅 F／藍 J。不影響金錠。', '一台を二人で。キーボード：赤F／青J。', 'Share this device. Keyboard: Red F / Blue J.')],
           rules: vsRules,
           buttons: [{ label: L('開始對戰', '対戦開始', 'Start'), onClick: () => startVersus() }]
@@ -5959,6 +6041,7 @@
         tag: L('房號找朋友對打', '部屋番号で友達と', 'Room code with a friend'),
         badge: netOk ? L('連線', '接続', 'Online') : L('準備中', '準備中', 'Soon'), jade: netOk, dim: !netOk,
         sheet: () => ({
+          story: T(MODE_STORY.dojo, 'online'),
           info: [L('開房拿 4 位數房號，朋友在自己的手機輸入房號加入。你是紅方、朋友是藍方。', '部屋を作って4桁の番号を共有。', 'Create a room and share the 4-digit code.')],
           rules: vsRules,
           buttons: [netOk
@@ -5975,6 +6058,7 @@
         tag: ranked ? L(`${lad.rating} 分・${lad.wins}/${lad.games} 勝`, `${lad.rating}・${lad.wins}/${lad.games}勝`, `${lad.rating} · ${lad.wins}/${lad.games} W`) : L('打一場線上對戰上榜', '1戦で番付入り', 'Play online to rank'),
         badge: ranked ? ladderTierName(lad.rating) : L('未上榜', '未登録', 'Unranked'), jade: true,
         sheet: () => ({
+          story: T(MODE_STORY.dojo, 'ladder'),
           info: [ranked
             ? L(`目前 ${lad.rating} 分・${lad.wins}/${lad.games} 勝・${escHtml(ladderTierName(lad.rating))}`, `現在 ${lad.rating}・${lad.wins}/${lad.games}勝`, `Rating ${lad.rating} · ${lad.wins}/${lad.games} wins`)
             : L('打完一場線上對戰就上榜，起始 1000 分。', 'オンライン対戦1戦で番付入り（初期1000）。', 'Finish one online match to get ranked (start 1000).')],
@@ -6437,6 +6521,8 @@
   const storyText = document.getElementById('storyText');
   const storyNext = document.getElementById('storyNext');
   const storySkipBtn = document.getElementById('storySkipBtn');
+  const storyFace = document.getElementById('storyFace');
+  let storyCurFace = null;
   let storyOpen = false;
   let storyQueue = [];
   let storyIdx = 0;
@@ -6453,6 +6539,7 @@
     storyIdx = 0;
     storyDefBg = opts.bg || 0;
     storyCurBg = -1;
+    storyCurFace = null;
     storyHint = opts.endHint || '';
     storyDone = onDone || null;
     storyBadge.textContent = opts.badge || '';
@@ -6474,6 +6561,15 @@
       storyBg.classList.remove('story-pan');
       void storyBg.offsetWidth;
       storyBg.classList.add('story-pan');
+    }
+    if (storyFace) {
+      const f = line.face || null;
+      if (f !== storyCurFace) {
+        storyCurFace = f;
+        const ok = f && window.drawStoryPortrait ? window.drawStoryPortrait(storyFace, f) : false;
+        storyFace.classList.toggle('hidden', !ok);
+        if (ok) { storyFace.classList.remove('face-in'); void storyFace.offsetWidth; storyFace.classList.add('face-in'); }
+      }
     }
     storyName.textContent = line.who || '';
     storyName.classList.toggle('hidden', !line.who);
@@ -6525,7 +6621,7 @@
       bg: ch,
       badge: L('旅途', '旅路', 'JOURNEY'),
       title: L(ci.zh, ci.ja, ci.en),
-      lines: [{ who: '', text: T(story, 'note') }]
+      lines: [{ who: '', face: `sp${ch}`, text: T(story, 'note') }]
     }, onDone);
   }
 
@@ -6553,7 +6649,7 @@
         bg: ch,
         badge: L('首領關', '大将戦', 'BOSS'),
         title: stageTitle(stage),
-        lines: [{ who: T(story, 'boss'), text: T(story, 'bossQuote') }],
+        lines: [{ who: T(story, 'boss'), face: `bs${ch}`, text: T(story, 'bossQuote') }],
         endHint: L('點一下開打', 'タップで開始', 'Tap to begin')
       }, () => closeBossIntro());
       return;
@@ -7548,7 +7644,7 @@
     endModal.classList.remove('hidden');
     // 首領關過關：結算畫面上方先播首領敗陣台詞，首通帝都總裁台再接結局
     if (defeatStory) {
-      const lines = [{ who: T(defeatStory, 'boss'), text: T(defeatStory, 'bossDefeat') }];
+      const lines = [{ who: T(defeatStory, 'boss'), face: `bs${run.stage.ch || 0}`, text: T(defeatStory, 'bossDefeat') }];
       if (isCampaignFinale) lines.push(...storyLines(STORY_EPILOGUE));
       playStory({
         bg: run.stage.ch || 0,

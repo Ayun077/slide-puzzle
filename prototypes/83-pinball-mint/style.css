@@ -2947,3 +2947,35 @@ html[data-lang="ja"] .hud-badge-bar {
 .story-card.locked { background: #ede3cf; cursor: default; }
 .story-card.locked .story-thumb { filter: grayscale(1) brightness(0.55); }
 .story-card.locked .story-meta strong, .story-card.locked .story-meta small { color: #8f7a62; }
+
+/* 東北對戰道場與模式彈窗劇情 */
+.dojo-story-card { grid-column: 1 / -1; }
+.dojo-banner-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 9px 12px;
+  background: linear-gradient(135deg, #2a4236, #1c2c24);
+  color: #f6ecd6;
+  border-bottom: 2px solid #c9973b;
+}
+.dojo-banner-head span {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+.dojo-banner-head small {
+  font-size: 11px;
+  color: #e6d2a4;
+}
+.mode-sheet-story {
+  margin-bottom: 8px;
+}
+
+/* 劇情人物立繪：站在對話框右上 */
+.story-face { position: absolute; right: 4px; bottom: calc(100% - 4px); width: clamp(150px, 42vw, 220px); height: auto; aspect-ratio: 240 / 300; pointer-events: none; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.55)); }
+.story-face.face-in { animation: storyFaceIn 0.35s ease; }
+@keyframes storyFaceIn { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
