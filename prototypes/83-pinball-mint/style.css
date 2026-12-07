@@ -2930,3 +2930,20 @@ html[data-lang="ja"] .hud-badge-bar {
   display: grid; place-items: center; height: 40px; font-family: var(--font-display); font-size: 15px; font-weight: 900; letter-spacing: 0.1em;
   color: #6e4a16; background: linear-gradient(180deg, #fbe7a6, #d9a842); border: 1.5px solid #6e4a16; box-shadow: inset 0 1px 0 #fff7d6;
 }
+
+/* ---- 劇情回顧 ---- */
+.story-reel { display: flex; flex-direction: column; gap: 7px; }
+.story-card { display: flex; align-items: stretch; gap: 10px; width: 100%; padding: 6px; text-align: left; cursor: pointer; background: #fbf4e4; border: 2px solid #3a2618; box-shadow: inset 0 0 0 2px #fbf4e4, inset 0 0 0 3px #b59b76; font: inherit; color: var(--ink); }
+.story-card:active { transform: translateY(1px); }
+.story-thumb { position: relative; flex: 0 0 112px; height: 64px; background-size: cover; background-position: center; border: 2px solid #241912; }
+.story-num { position: absolute; left: 4px; top: 4px; min-width: 22px; height: 22px; padding: 0 3px; display: grid; place-items: center; background: #a82b24; color: #fff8ea; font-family: var(--font-display); font-size: 12px; border: 1.5px solid #f0d58a; }
+.story-play, .story-lock { position: absolute; right: 5px; bottom: 4px; font-style: normal; font-size: 11px; color: #fff8ea; background: rgba(20, 14, 10, 0.72); padding: 1px 6px; border-radius: 9px; }
+.story-meta { display: flex; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; }
+.story-meta strong { font-family: var(--font-display); font-size: 14px; }
+.story-meta small { font-family: var(--font-body); font-size: 11px; color: #5a4433; line-height: 1.35; }
+.story-parts { display: flex; gap: 4px; }
+.story-parts em { font-style: normal; font-size: 10px; padding: 0 6px; border: 1px solid #b59b76; color: #9a8466; background: #ede3cf; }
+.story-parts em.on { color: #fff8ea; background: #1c5e48; border-color: #0f3a2c; }
+.story-card.locked { background: #ede3cf; cursor: default; }
+.story-card.locked .story-thumb { filter: grayscale(1) brightness(0.55); }
+.story-card.locked .story-meta strong, .story-card.locked .story-meta small { color: #8f7a62; }

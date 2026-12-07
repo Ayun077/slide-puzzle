@@ -5426,7 +5426,8 @@
       cBar.className = 'sub-filter-bar';
       [
         { id: 'quests', label: L('懸賞任務', '懸賞任務', 'Quests') },
-        { id: 'keepsake', label: L(`名物帳 ${(save.artifacts || []).length}/9`, `名物帳 ${(save.artifacts || []).length}/9`, `Keepsakes ${(save.artifacts || []).length}/9`) }
+        { id: 'keepsake', label: L(`名物帳 ${(save.artifacts || []).length}/9`, `名物帳 ${(save.artifacts || []).length}/9`, `Keepsakes ${(save.artifacts || []).length}/9`) },
+        { id: 'story', label: L('劇情回顧', 'あらすじ', 'Story') }
       ].forEach(opt => {
         const b = document.createElement('button');
         b.className = `sub-pill ${codexView === opt.id ? 'active' : ''}`;
@@ -5452,6 +5453,69 @@
         ${ledgerCell(save.endlessBestWave, 0, L('無盡紀錄','無尽記録','Endless'), L('波','波','W'))}
       </div></div>`;
       hubContent.appendChild(summary);
+      }
+
+      if (codexView === 'story') {
+      // ---- 劇情回顧：序章、十區、終章，看過的可以重播 ----
+      const cleared = save.clearedStages || [];
+      const entries = [{ kind: 'prologue' }];
+      CHAPTER_STORY.forEach((st, ch) => entries.push({ kind: 'chapter', ch }));
+      entries.push({ kind: 'epilogue' });
+      const NUM = ['壹', '貳', '參', '肆', '伍', '陸', '漆', '捌', '玖', '拾'];
+      const info = e => {
+        if (e.kind === 'prologue') return {
+          bg: 7, num: L('序', '序', '0'), title: L('序章・祖父的帳單', '序章・祖父の請求書', 'Prologue'),
+          sub: L('淺草老店收到帝都的併購帳單', '浅草の店に帝都から買収の請求書', 'A buyout bill arrives in Asakusa'),
+          open: true, parts: [{ on: true, t: L('旁白', '語り', 'Narration') }],
+          play: () => ({ badge: L('序章', '序章', 'PROLOGUE'), title: L('老店復興', '老舗復興', 'The Parlor Revived'), lines: storyLines(STORY_PROLOGUE) })
+        };
+        if (e.kind === 'epilogue') {
+          const on = cleared.includes(29);
+          return {
+            bg: 9, num: L('終', '終', 'Fin'), title: L('終章・老店復興', '終章・老舗復興', 'Epilogue'),
+            sub: on ? L('齒輪停了，老店照常開門', '歯車が止まり、老舗は暖簾を掲げる', 'The gears stop; the parlors reopen') : L('打倒帝都總裁台後解鎖', '帝都総裁台を倒すと開放', 'Defeat the President to unlock'),
+            open: on, parts: [{ on, t: L('結局', '結末', 'Ending') }],
+            play: () => ({ badge: L('終章', '終章', 'FINALE'), title: L('老店復興', '老舗復興', 'The Parlor Revived'), lines: storyLines(STORY_EPILOGUE) })
+          };
+        }
+        const ch = e.ch, st = CHAPTER_STORY[ch], ci = CHAPTER_I18N[ch] || CHAPTER_I18N[0];
+        const open = isChapterUnlocked(ch);
+        const bossOn = cleared.includes(ch * 3 + 2);
+        return {
+          bg: ch, num: L(NUM[ch], NUM[ch], String(ch + 1)), title: open ? L(ci.zh, ci.ja, ci.en) : L('？？？', '？？？', '???'),
+          sub: open ? `${T(st, 'speaker')} ／ ${L('首領', '大将', 'Boss')}：${bossOn ? T(st, 'boss') : '？？？'}` : L('解鎖這一區後開放', 'この地域を開放すると解禁', 'Unlock this region first'),
+          open,
+          parts: [{ on: open, t: L('旅途', '旅路', 'Journey') }, { on: bossOn, t: L('首領', '大将', 'Boss') }],
+          play: () => {
+            const lines = [{ who: '', text: T(st, 'note') }];
+            if (bossOn) lines.push({ who: T(st, 'boss'), text: T(st, 'bossQuote') }, { who: T(st, 'boss'), text: T(st, 'bossDefeat') });
+            return { badge: L(`第${NUM[ch]}區`, `第${NUM[ch]}区`, `REGION ${ch + 1}`), title: L(ci.zh, ci.ja, ci.en), lines };
+          }
+        };
+      };
+      const infos = entries.map(info);
+      const openCnt = infos.filter(x => x.open).length;
+      const sBanner = document.createElement('div');
+      sBanner.className = 'section-banner';
+      sBanner.innerHTML = `<span>${L('劇情回顧・老店復興', 'あらすじ・老舗復興', 'Story: The Parlor Revived')}<em class="banner-count">${openCnt}/${infos.length}</em></span><small>${L('點一幕重看', 'タップで再生', 'Tap to replay')}</small>`;
+      hubContent.appendChild(sBanner);
+      const reel = document.createElement('div');
+      reel.className = 'story-reel full-span-card';
+      infos.forEach(x => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `story-card ${x.open ? '' : 'locked'}`;
+        card.innerHTML = `<span class="story-thumb" style="background-image:url('./vista_ch${x.bg}.webp')"><b class="story-num">${x.num}</b>${x.open ? '<i class="story-play">▶</i>' : '<i class="story-lock">🔒</i>'}</span>` +
+          `<span class="story-meta"><strong>${x.title}</strong><small>${x.sub}</small><span class="story-parts">${x.parts.map(pt => `<em class="${pt.on ? 'on' : ''}">${pt.t}</em>`).join('')}</span></span>`;
+        card.addEventListener('click', () => {
+          if (!x.open) { sfxLockClink(); return; }
+          sfxWoodThud();
+          const o = x.play();
+          playStory({ bg: x.bg, badge: o.badge, title: o.title, lines: o.lines });
+        });
+        reel.appendChild(card);
+      });
+      hubContent.appendChild(reel);
       }
 
       if (codexView === 'keepsake') {
