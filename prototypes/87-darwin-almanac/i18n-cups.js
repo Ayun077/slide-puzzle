@@ -21,11 +21,11 @@
           },
           step2: {
             title: "Edge of the Dry Moat",
-            desc: "At the last mesh fence, the lion lies on its side, only the tip of its tail flicking now and then. Friends shout: \"It's asleep, just touch the mane!\"",
-            caption: "Inner Fence · The lion's ear twitches slightly",
+            desc: "At the last mesh fence, the lion lies on its side, belly rising and falling. Friends shout: \"It's asleep—just touch the mane and tonight's on us!\"",
+            caption: "Inner Fence · Every phone is recording",
             choices: [
-              "Back to the path for a telephoto close-up",
-              "It's fast asleep; climb over and stroke the mane"
+              "Admit defeat, back to the path for one zoom shot",
+              "You're this close; hop over, one touch and back"
             ]
           }
         },
@@ -81,11 +81,11 @@
           },
           step2: {
             title: "空堀の縁",
-            desc: "最後の金網まで来た。ライオンは横倒しのまま、尾の先だけが時々揺れる。友人「寝てるって！たてがみ触るだけ！」",
-            caption: "内側の柵際・ライオンの耳がぴくりと動く",
+            desc: "最後の金網まで来た。ライオンは横倒しのまま、腹がゆっくり上下している。友人「寝てるって！たてがみ触るだけ、今夜は全部おごる！」",
+            caption: "内側の柵際・全員のスマホが録画中",
             choices: [
-              "遊歩道に戻り、望遠で寄りを撮る",
-              "熟睡中だ、金網を越えてたてがみを撫でる"
+              "負けを認めて遊歩道へ戻り、望遠で一枚",
+              "ここまで来た、越えて一度触って戻る"
             ]
           }
         },

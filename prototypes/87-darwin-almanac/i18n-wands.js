@@ -394,12 +394,12 @@
             ]
           },
           "w05_2": {
-            title: "Crackling Inside the Oven",
-            desc: "A few seconds in, faint popping comes from inside and the rim flickers now and then. The soup needs 40 more seconds.",
-            caption: "Blue sparks and popping inside the microwave",
+            title: "Forty Seconds Left",
+            desc: "The microwave hums while someone next door is already setting up the projector. The soup needs 40 more seconds, and you haven't eaten since morning.",
+            caption: "Breakroom · Colleagues filing into the meeting",
             choices: [
-              "Stop it and get through the meeting on coffee",
-              "Only 40 seconds; watch the countdown"
+              "Stop it, skip lunch and go in hungry",
+              "It's only 40 seconds; wait for the ding"
             ]
           }
         },
@@ -454,12 +454,12 @@
             ]
           },
           "w05_2": {
-            title: "庫内のバチバチ音",
-            desc: "数秒回ると中から小さくパチパチと音がし、缶の縁が時々光る。スープが温まるまであと40秒。",
-            caption: "電子レンジ庫内に青い光と放電音",
+            title: "あと四十秒",
+            desc: "レンジが回る間、隣の会議室ではもう誰かがプロジェクターを調整している。スープが温まるまであと40秒。朝から何も食べていない。",
+            caption: "給湯室・同僚が次々と会議室へ",
             choices: [
-              "止めて、コーヒーで会議を乗り切る",
-              "あと40秒、カウントダウンを見守る"
+              "止めて昼抜き、空腹のまま会議へ",
+              "たった40秒、チンと鳴るまで待つ"
             ]
           }
         },
@@ -1501,12 +1501,12 @@
             ]
           },
           "w17_2": {
-            title: "Tingling Scalp and Titanium Shaft",
-            desc: "No rain yet, thunder rumbling in the distance. As you raise the club, your hair seems to lift a little in the wind, and your friends wave at you from afar.",
-            caption: "Metal club raised · Static tingling on your scalp",
+            title: "Alone on the Green",
+            desc: "No rain yet, and the thunder still sounds far off. The ball sits one stroke from the cup. Your friends yell from the shelter: \"Walk off now and it's a forfeit—you still owe the $500!\"",
+            caption: "Open green · Friends watching from the shelter",
             choices: [
-              "Drop the club and run for the shelter",
-              "It isn't even raining; finish the swing"
+              "Call it a forfeit, drop the club and jog back",
+              "Ten seconds—play this stroke, then go"
             ]
           }
         },
@@ -1561,12 +1561,12 @@
             ]
           },
           "w17_2": {
-            title: "頭皮が逆立つ金属クラブ",
-            desc: "雨はまだ降らず、遠くで雷が鳴る。クラブを振り上げると髪が風で少し逆立つ。仲間が遠くから手を振っている。",
-            caption: "頭上に掲げた金属クラブ・空気が帯電し頭皮が逆立つ",
+            title: "ひとりきりのグリーン",
+            desc: "雨はまだ降らず、雷もまだ遠い。ボールはカップまであと一打。小屋の仲間が叫ぶ。「今やめたら棄権だぞ、500ドルは払えよ！」",
+            caption: "開けたグリーン・小屋から見守る仲間",
             choices: [
-              "クラブを置き、避雷小屋へ走る",
-              "まだ雨も降っていない、この一打を振る"
+              "棄権でいい、クラブを置いて小屋へ戻る",
+              "十秒で済む、この一打だけ打っていく"
             ]
           }
         },

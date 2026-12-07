@@ -1045,7 +1045,7 @@
         nodes: {
           pd_1: {
             title: "Outside the Post Office",
-            desc: "Holding your homemade parcel bomb, you see 6 people in line. Your old stamps are about $0.50 short.",
+            desc: "Holding your homemade special parcel, you see 6 people in line. Your old stamps are about $0.50 short.",
             choices: [
               "Pull a heavy battery to cut weight",
               "Slap on old stamps and drop it"
@@ -1053,10 +1053,10 @@
           },
           pd_2: {
             title: "Returned Four Days Later",
-            desc: "Four days later, groggy from sleep, you find a parcel in your mailbox stamped red: 'POSTAGE DUE.'",
+            desc: "Four days later, groggy from sleep, you find a parcel in your mailbox stamped red: 'POSTAGE DUE.' You mailed several things this week and can't recall which one this is.",
             choices: [
-              "Toss it in the cabinet until tonight",
-              "Tear open the returned parcel right away"
+              "Running late; toss it in the cabinet until tonight",
+              "Open it to see which one, then re-mail it on the way"
             ]
           }
         },
@@ -1102,10 +1102,10 @@
           },
           pd_2: {
             title: "4日後に戻ってきた小包",
-            desc: "4日後の寝起き、郵便受けに赤い『料金不足・返送』の印が押された小包が届いていた。",
+            desc: "4日後の寝起き、郵便受けに赤い『料金不足・返送』の印が押された小包が届いていた。今週はいくつも出したので、どれだったか思い出せない。",
             choices: [
-              "下駄箱に置いて夜に確認する",
-              "寝ぼけたままその場で破り開ける"
+              "遅刻しそうだ、下駄箱に置いて夜に開ける",
+              "どれか確かめに開けて、ついでに出し直す"
             ]
           }
         },

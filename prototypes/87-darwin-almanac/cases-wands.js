@@ -843,16 +843,16 @@ const WANDS_CASES = [
         ],
       },
       w05_2: {
-        title: "爐內的啪啪聲",
-        desc: "微波爐轉了幾秒，裡面傳出細細的「啪啪」聲，罐口邊緣偶爾閃一下。湯還要 40 秒才熱。",
-        sceneHint: { bg: "table", caption: "微波爐內冒出藍光與啪啪聲響" },
+        title: "還剩四十秒",
+        desc: "微波爐轉著，隔壁會議室已經有人在調投影機。湯還要 40 秒才熱，你從早上到現在什麼都沒吃。",
+        sceneHint: { bg: "table", caption: "茶水間・同事陸續走進會議室" },
         facts: [
           { k: "異常徵兆", v: "電弧藍光＋罐身膨脹作響" },
           { k: "距離停止鍵", v: "伸手可及（0.5 秒）" },
         ],
         choices: [
-          { text: "按停，改喝咖啡撐過會議", next: "E82", actionHint: { type: "safe", caption: "按下取消鍵停止加熱" } },
-          { text: "只剩 40 秒，盯著倒數等它熱", next: "E81", actionHint: { type: "blast", caption: "高壓蒸汽炸飛微波爐門" } },
+          { text: "按停不吃了，空著肚子去開會", next: "E82", actionHint: { type: "safe", caption: "按下取消鍵停止加熱" } },
+          { text: "才 40 秒，站在旁邊等它叮", next: "E81", actionHint: { type: "blast", caption: "高壓蒸汽炸飛微波爐門" } },
         ],
       },
     },
@@ -1185,16 +1185,16 @@ const WANDS_CASES = [
         ],
       },
       w17_2: {
-        title: "頭皮發麻的金屬桿",
-        desc: "雨還沒下，遠處雷聲隆隆。你舉起球桿準備揮，頭髮好像被風吹得有點翹，球友在遠處朝你揮手。",
-        sceneHint: { bg: "storm", caption: "金屬桿舉過頭頂・空氣起電頭皮發麻", crowd: 3 },
+        title: "只剩你一個人的果嶺",
+        desc: "雨還沒下，雷聲聽起來還遠。球離洞口只剩一桿，球友在亭子裡喊：「現在走就算你棄權，五百塊照付！」",
+        sceneHint: { bg: "storm", caption: "空曠果嶺・球友在亭子裡看著你", crowd: 3 },
         facts: [
           { k: "身體警訊", v: "頭皮發麻＋金屬桿微震" },
           { k: "反應時間", v: "僅剩 1–2 秒決定" },
         ],
         choices: [
-          { text: "放下球桿，跑回避雷亭", next: "E109", actionHint: { type: "safe", caption: "丟開球桿壓低身體撤離" } },
-          { text: "雨都還沒下，揮完這一桿", next: "E108", actionHint: { type: "spark", caption: "落雷順著高舉金屬桿劈下" } },
+          { text: "算我棄權，丟下球桿跑回亭子", next: "E109", actionHint: { type: "safe", caption: "丟開球桿壓低身體撤離" } },
+          { text: "十秒的事，打完這一桿再走", next: "E108", actionHint: { type: "spark", caption: "落雷順著高舉金屬桿劈下" } },
         ],
       },
     },

@@ -1314,7 +1314,7 @@ const CASES = [
         step: "STEP 2 / 2",
         icon: "📬",
         title: "四天後門口的退件",
-        desc: "4 天後剛睡醒打開信箱，一個牛皮紙包上蓋著紅印：『郵資不足退回』。",
+        desc: "4 天後剛睡醒打開信箱，一個牛皮紙包蓋著紅印：『郵資不足退回』。你這週寄了好幾件，一時想不起是哪一件。",
         facts: [
           { label: "寄出後經過天數", value: "4 天" },
           { label: "信封紅色標記", value: "郵資不足退回" },
@@ -1322,14 +1322,14 @@ const CASES = [
         ],
         choices: [
           {
-            label: "先塞進鞋櫃角落，晚上再處理",
+            label: "上班快遲到，先丟鞋櫃晚上再拆",
             meta: "耗時：3 秒｜延後拆封",
             rationale: "OS：剛睡醒懶得拆快遞，先塞鞋櫃出門再說。",
             actionAnim: "pd_notice",
             endingId: "E24",
           },
           {
-            label: "迷糊沒多想，直接撕開退回郵包",
+            label: "先拆開看是哪件，等等順路補寄",
             meta: "耗時：2 秒｜睡眼惺忪",
             rationale: "OS：誰寄來的東西還貼錯郵票被退回來？拆開看看再說。",
             actionAnim: "pd_open_boom",
