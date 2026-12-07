@@ -44,6 +44,52 @@
     { id: 'matsu', name: '松葉染', desc: '深山松葉煮出來的綠，夜裡看很靜。', cost: 700 },
     { id: 'ebi', name: '葡萄染', desc: '山葡萄染的暗紫，從前只有貴人能用。', cost: 800 }
   ];
+  // 符紙：盤面上數字符的紙色與字色（假數符維持紫色，不受影響）
+  const FUDA_STYLES = [
+    { id: 'fd_shiro', name: '白符', desc: '事務所常備的生紙符。', cost: 0 },
+    { id: 'fd_ki', name: '黃符', desc: '黃紙朱帶的老派符紙，夜裡也看得清。', cost: 400 },
+    { id: 'fd_kuro', name: '墨符', desc: '黑紙金字，收大妖的夜裡才拿出來。', cost: 600 }
+  ];
+  // 封印演出：過關蓋印時多一層效果
+  const FX_STYLES = [
+    { id: 'fx_none', name: '素印', desc: '蓋下去就好，不多做花樣。', cost: 0 },
+    { id: 'fx_kinpun', name: '金粉', desc: '落印時揚起一圈金粉。', cost: 400 },
+    { id: 'fx_sumi', name: '墨濺', desc: '蓋得太用力，墨點濺了一圈。', cost: 400 },
+    { id: 'fx_sakura', name: '櫻吹雪', desc: '結案時飄過一陣花瓣。', cost: 500 }
+  ];
+  // 首頁佈置：圓窗外的月色、注連繩上的紙垂
+  const MOON_STYLES = [
+    { id: 'mn_full', name: '滿月', desc: '圓窗外一直掛著的那一輪。', cost: 0 },
+    { id: 'mn_ao', name: '蒼月', desc: '雨停之後偏青的月色。', cost: 300 },
+    { id: 'mn_aka', name: '赤月', desc: '逢魔時才看得到的紅月。', cost: 400 }
+  ];
+  const SHIDE_STYLES = [
+    { id: 'sd_shiro', name: '白紙垂', desc: '神社分來的白紙。', cost: 0 },
+    { id: 'sd_shu', name: '朱紙垂', desc: '開張那年剩下的紅紙。', cost: 200 },
+    { id: 'sd_kin', name: '金紙垂', desc: '貼過金箔的紙，風一吹會反光。', cost: 300 }
+  ];
+  // 留聲機：首頁要放哪一張唱片（用現有的章節配樂）
+  const RECORD_STYLES = [
+    { id: 'bg_home', track: 'home', name: '事務所的夜', desc: '留聲機裡原本那一張。', cost: 0 },
+    { id: 'bg_ch1', track: 'ch1', name: '深夜電鐵', desc: '末班車開走以後的月台。', cost: 200 },
+    { id: 'bg_ch2', track: 'ch2', name: '雨夜神社', desc: '下了七天沒停的雨。', cost: 200 },
+    { id: 'bg_ch3', track: 'ch3', name: '狐面怪談', desc: '面具後面有人在笑。', cost: 200 },
+    { id: 'bg_boss', track: 'boss', name: '大妖現身', desc: '聽了會不自覺坐直的那一張。', cost: 300 }
+  ];
+  // 朱印重蓋：每日急件沒拿滿三枚時，花勾玉重新挑戰一次
+  const REDO_COST = 60;
+  // 圖鑑外傳：封印過的妖怪，花勾玉多讀一段牠後來的事
+  const GAIDEN_COST = 60;
+  const YOKAI_GAIDEN = {
+    chochin: '被收進書裡以後，牠還是每晚把舌頭伸出頁緣。那一頁翻起來總是濕的，只好拿到窗邊晾。晾到一半巷口的路燈壞了，那一晚整條巷子是牠照的。',
+    wanyudo: '封印之後，舊街口的轉角再也沒人看見火輪。倒是賣烤番薯的老伯說，他的推車最近輪子特別順，炭火也不太會熄。',
+    aoandon: '她在書裡繼續數故事，數到九十九就停下來，等人講第一百個。墨丸有一次差點開口，被你按住了嘴。',
+    nopperabo: '她在書頁裡還是背對著人。有天你在那一頁的角落畫了一張笑臉，隔天笑臉不見了，她卻稍微轉過來了一點。',
+    nurikabe: '塗壁那一頁怎麼翻都翻不過去，得先把書放下，去泡一杯茶。茶喝完再回來，頁角就自己翹起來了。',
+    kappa: '牠被封印的時候，頭頂碟子裡的水一滴也沒灑。現在那一頁摸起來永遠是涼的，夏天墨丸喜歡把下巴擱在上面睡。',
+    ameonna: '雨停以後，神社的參道上多了一把沒人認領的傘。巫女把它收在屋簷下，說是替一個從來不撐傘的人留的。',
+    nureonna: '水邊安靜了，釣客又回來了。只是每到黃昏，水面會自己起一道很長的波紋，從這岸慢慢拖到那岸，像還有人在找誰。'
+  };
   const AD_MAGATAMA = 40;
   const AD_DAILY_MAX = 3;
   // 永久執照：一次性買斷，之後所有「看廣告」都直接算看完，並附贈一條線、一顆印
@@ -84,6 +130,24 @@
     { id: 'kekkai', name: '結界印', char: '結', desc: '框中有框，蓋下去像又多圍了一圈。', cost: 800 },
     { id: 'menkyo', name: '免許印', char: '許', desc: '跟永久執照一起發下來的印，蓋了就算數。', cost: 0, unlock: 'license' }
   ];
+  // 所有可換的外觀種類：商品表與預設值（meta.look[kind] 存目前用的 id）
+  const LOOK_KINDS = {
+    thread: { defs: THREAD_STYLES, base: 'shu' },
+    stamp: { defs: STAMP_STYLES, base: 'fu' },
+    paper: { defs: PAPER_STYLES, base: 'ai' },
+    fuda: { defs: FUDA_STYLES, base: 'fd_shiro' },
+    fx: { defs: FX_STYLES, base: 'fx_none' },
+    moon: { defs: MOON_STYLES, base: 'mn_full' },
+    shide: { defs: SHIDE_STYLES, base: 'sd_shiro' },
+    bgm: { defs: RECORD_STYLES, base: 'bg_home' }
+  };
+  // 事務所各分頁裡有哪幾區
+  const SHOP_SECTIONS = {
+    thread: [['thread', '']],
+    stamp: [['stamp', '封印章'], ['fx', '封印演出']],
+    paper: [['paper', '和紙'], ['fuda', '符紙']],
+    decor: [['moon', '圓窗的月'], ['shide', '紙垂'], ['bgm', '留聲機']]
+  };
 
   // DOM refs
   const ambientCanvas = document.getElementById('ambientCanvas');
@@ -254,7 +318,8 @@
     meta.daily.history[meta.daily.lastDate] = meta.daily.seals || 1;
   }
   if (!Array.isArray(meta.look.owned)) meta.look.owned = [];
-  ['shu', 'fu', 'ai'].forEach((id) => { if (!meta.look.owned.includes(id)) meta.look.owned.push(id); });
+  Object.values(LOOK_KINDS).forEach((k) => { if (!meta.look.owned.includes(k.base)) meta.look.owned.push(k.base); });
+  if (!Array.isArray(meta.gaiden)) meta.gaiden = [];
   // 執照附贈的外觀跟著執照走：有執照就補上，沒有就收回
   LICENSE_LOOKS.forEach((id) => {
     const i = meta.look.owned.indexOf(id);
@@ -263,7 +328,7 @@
   });
   if (!meta.look.owned.includes(meta.look.thread)) meta.look.thread = 'shu';
   if (!meta.look.owned.includes(meta.look.stamp)) meta.look.stamp = 'fu';
-  if (!meta.look.owned.includes(meta.look.paper)) meta.look.paper = 'ai';
+  Object.entries(LOOK_KINDS).forEach(([kind, k]) => { if (!meta.look.owned.includes(meta.look[kind])) meta.look[kind] = k.base; });
   // 舊存檔剛退還勾玉時立刻寫回，避免舊升級欄位留在存檔裡
   if (meta.refund > 0 && !meta.refundSeen) saveMeta();
   let hintTimer = null;
@@ -308,7 +373,8 @@
       sealedYokai: [],
       flawlessYokai: [],
       chapterClaims: [],
-      look: { thread: 'shu', stamp: 'fu', paper: 'ai', owned: ['shu', 'fu', 'ai'] },
+      look: { thread: 'shu', stamp: 'fu', paper: 'ai', fuda: 'fd_shiro', fx: 'fx_none', moon: 'mn_full', shide: 'sd_shiro', bgm: 'bg_home', owned: ['shu', 'fu', 'ai'] },
+      gaiden: [],
       perks: { noAds: false }
     };
     try {
@@ -334,6 +400,7 @@
         flawless: Array.isArray(parsed.flawless) ? parsed.flawless : [],
         chapterClaims: Array.isArray(parsed.chapterClaims) ? parsed.chapterClaims : [],
         look: { ...def.look, ...(parsed.look || {}) },
+        gaiden: Array.isArray(parsed.gaiden) ? parsed.gaiden : [],
         perks: { noAds: !!(parsed.perks && parsed.perks.noAds) }
       };
     } catch {
@@ -359,8 +426,22 @@
     return `${n}／3`;
   }
 
+  /** 今天付了勾玉、正在重蓋朱印（退出再進來還是同一次，失誤照樣累計） */
+  function redoActive() {
+    const r = meta.daily.redo;
+    return !!r && r.date === getTodayKey() && meta.daily.lastDate === getTodayKey();
+  }
+
   function recordDailyTally() {
-    if (!isDailyMode || isWon || meta.daily.lastDate === getTodayKey()) return;
+    if (!isDailyMode || isWon) return;
+    if (meta.daily.lastDate === getTodayKey()) {
+      if (redoActive()) {
+        meta.daily.redo.miss = missCount;
+        meta.daily.redo.hints = hintsUsed;
+        saveMeta();
+      }
+      return;
+    }
     meta.daily.tally = { date: getTodayKey(), miss: missCount, hints: hintsUsed };
     saveMeta();
   }
@@ -887,6 +968,10 @@
         hintsUsed = Number(t.hints) || 0;
       }
     }
+    if (isDailyMode && redoActive()) {
+      missCount = Number(meta.daily.redo.miss) || 0;
+      hintsUsed = Number(meta.daily.redo.hints) || 0;
+    }
     spiritPower = getMaxSpiritPower();
     isWon = false;
     errorFlashCells = new Set();
@@ -1341,7 +1426,7 @@
           const fudaKey = `${lvl.id}:${r},${c}`;
           const fresh = clueCls === 'clue-satisfied' && !fudaStampedPrev.has(fudaKey);
           if (clueCls === 'clue-satisfied') fudaStampedNow.add(fudaKey);
-          const tiltAngle = (((r * 11 + c * 17 + (lvl.id || 1) * 5) % 13) - 6) * 0.5;
+          const tiltAngle = (((r * 11 + c * 17 + (Number(lvl.id) || 1) * 5) % 13) - 6) * 0.5; // 每日／夜巡的 id 是字串，當成 1
           const fudaWrap = createSvgEl('g', {
             transform: `rotate(${tiltAngle.toFixed(2)} ${x + CELL / 2} ${y + CELL / 2})`,
             'pointer-events': 'none'
@@ -1941,7 +2026,7 @@
   function createFudaPaper(cx, cy, liar, clueCls, vermCol, violetCol, goldCol, fresh) {
     const w = 32;
     const h = 46;
-    const g = createSvgEl('g', { transform: `translate(${cx}, ${cy})`, 'pointer-events': 'none', class: `fuda ${clueCls}` });
+    const g = createSvgEl('g', { transform: `translate(${cx}, ${cy})`, 'pointer-events': 'none', class: `fuda ${clueCls}${liar ? ' liar' : ''}` });
     const band = liar ? violetCol : vermCol;
     const edge = clueCls === 'clue-satisfied' ? goldCol : (clueCls === 'clue-error' ? vermCol : 'rgba(60,45,30,0.55)');
     g.appendChild(createSvgEl('rect', {
@@ -2681,6 +2766,7 @@
     let base = 0;
     let dailyBonus = false;
     let dailySeals = 0;
+    let redoResult = null;
     let endlessRecord = false;
     let endlessLamp = null;
     if (isEndlessMode) {
@@ -2726,6 +2812,18 @@
         meta.daily.tally = null;
         base = 100 + 50 * dailySeals;
         dailyBonus = true;
+      } else if (redoActive()) {
+        // 重蓋：只有比原本好才換掉，不再給勾玉
+        const before = meta.daily.seals || 0;
+        const after = dailySealsFor(missCount, hintsUsed);
+        redoResult = { before, after };
+        if (after > before) {
+          meta.daily.seals = after;
+          meta.daily.sealTotal = (meta.daily.sealTotal || 0) + (after - before);
+          if (after === 3) meta.daily.perfectDays = (meta.daily.perfectDays || 0) + 1;
+          meta.daily.history[today] = after;
+        }
+        meta.daily.redo = null;
       }
     } else if (isCatalogMode) {
       const sealedBefore = getSealedYokaiIds();
@@ -2780,6 +2878,10 @@
       }
     } else if (dailyBonus) {
       victoryBannerText.textContent = `每日急件達成・朱印 ${sealMarks(dailySeals)}・勾玉 +${earned}（連續 ${meta.daily.streak} 日）`;
+    } else if (redoResult) {
+      victoryBannerText.textContent = redoResult.after > redoResult.before
+        ? `朱印重蓋成功・今日朱印 ${sealMarks(redoResult.after)}`
+        : `這次沒有比較好・今日朱印維持 ${sealMarks(redoResult.before)}`;
     } else if (isDailyMode) {
       victoryBannerText.textContent = meta.daily.seals
         ? `再次封印・今日朱印 ${sealMarks(meta.daily.seals)}（只算第一次）`
@@ -2859,10 +2961,31 @@
     el.className = `seal-stamp style-${st.id}`;
     el.innerHTML = `<span class="seal-stamp-main">${st.char}</span><span class="seal-stamp-sub">${names.length ? names.join('・') : '結案'}</span>`;
     boardWrap.appendChild(el);
+    playSealFx(boardWrap, meta.look.fx);
     Audio.playStamp();
     boardWrap.classList.remove('stamp-hit');
     void boardWrap.offsetWidth;
     boardWrap.classList.add('stamp-hit');
+  }
+
+  /** 封印演出：在 host 裡放一層粒子（位置用固定公式算，不用亂數），播完自己移除 */
+  function playSealFx(host, id) {
+    host.querySelectorAll('.seal-fx').forEach((n) => n.remove());
+    if (!id || id === 'fx_none') return;
+    const box = document.createElement('div');
+    box.className = `seal-fx ${id}`;
+    const count = id === 'fx_sakura' ? 20 : 18;
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('i');
+      p.style.setProperty('--i', String(i));
+      p.style.setProperty('--a', `${(i * 137.5) % 360}deg`);
+      p.style.setProperty('--d', String(34 + ((i * 29) % 46)));
+      p.style.setProperty('--x', `${(i * 61 + 7) % 100}%`);
+      p.style.setProperty('--s', String(0.7 + ((i * 37) % 10) / 14));
+      box.appendChild(p);
+    }
+    host.appendChild(box);
+    setTimeout(() => box.remove(), 3200);
   }
 
   /** 被封印的妖怪說最後一句話 */
@@ -2878,7 +3001,7 @@
 
   function hideSealStamp() {
     clearTimeout(stampTimer);
-    boardWrap.querySelectorAll('.seal-stamp, .yokai-seal-line').forEach((n) => n.remove());
+    boardWrap.querySelectorAll('.seal-stamp, .yokai-seal-line, .seal-fx').forEach((n) => n.remove());
     boardWrap.classList.remove('stamp-hit');
   }
 
@@ -3059,7 +3182,9 @@
     shopPreview.dataset.paper = paper.id;
     shopPreviewStamp.className = `stamp-swatch style-${stamp.id} tier-2`;
     shopPreviewStamp.textContent = stamp.char;
-    shopPreviewCap.textContent = shopTab === 'paper' ? paper.name : `${th.name}・${stamp.name}`;
+    const fuda = FUDA_STYLES.find((d) => d.id === ((!lic && shopTry && shopTry.fuda) || meta.look.fuda)) || FUDA_STYLES[0];
+    shopPreview.dataset.fuda = fuda.id;
+    shopPreviewCap.textContent = shopTab === 'paper' ? `${paper.name}・${fuda.name}` : `${th.name}・${stamp.name}`;
   }
 
   function shopBadge(text, cls, disabled, onClick) {
@@ -3095,7 +3220,7 @@
       if (t.dataset.tab === 'license') t.classList.toggle('hidden', !showLicense);
       t.classList.toggle('active', t.dataset.tab === shopTab);
     });
-    shopPreview.classList.toggle('hidden', shopTab === 'item');
+    shopPreview.classList.toggle('hidden', shopTab === 'item' || shopTab === 'decor');
     updateShopPreview();
     shrineList.innerHTML = '';
     if (shopTab === 'item') {
@@ -3106,11 +3231,18 @@
       renderShopLicense();
       return;
     }
-    const grid = document.createElement('div');
-    grid.className = 'shop-goods';
-    const defs = shopTab === 'thread' ? THREAD_STYLES : shopTab === 'paper' ? PAPER_STYLES : STAMP_STYLES;
-    defs.forEach((def) => grid.appendChild(lookCard(shopTab, def)));
-    shrineList.appendChild(grid);
+    (SHOP_SECTIONS[shopTab] || []).forEach(([kind, label]) => {
+      if (label) {
+        const h = document.createElement('div');
+        h.className = 'shop-sec';
+        h.textContent = label;
+        shrineList.appendChild(h);
+      }
+      const grid = document.createElement('div');
+      grid.className = 'shop-goods';
+      LOOK_KINDS[kind].defs.forEach((def) => grid.appendChild(lookCard(kind, def)));
+      shrineList.appendChild(grid);
+    });
   }
 
   shopTabs.addEventListener('click', (e) => {
@@ -3333,7 +3465,11 @@
     renderShrineModal();
     shrineOverlay.classList.add('open');
   });
-  closeShrineBtn.addEventListener('click', () => shrineOverlay.classList.remove('open'));
+  closeShrineBtn.addEventListener('click', () => {
+    shrineOverlay.classList.remove('open');
+    // 試聽過別張唱片的話，關掉事務所就換回目前用的那張
+    if (Audio && typeof Audio.setBgmTrack === 'function') Audio.setBgmTrack(homeTrack());
+  });
   shrineOverlay.addEventListener('click', (e) => {
     if (e.target === shrineOverlay) shrineOverlay.classList.remove('open');
   });
@@ -3920,7 +4056,7 @@
     updateHomeUI();
     updateHomeCatBubble(false);
     if (Audio && typeof Audio.setBgmTrack === 'function') {
-      Audio.setBgmTrack('home');
+      Audio.setBgmTrack(homeTrack());
     }
     appShell.classList.add('hidden');
     homeScreen.classList.remove('hidden');
@@ -4003,6 +4139,14 @@
   stampPrevBtn.addEventListener('click', () => { stampWeekOffset--; renderStampBook(); });
   stampNextBtn.addEventListener('click', () => { stampWeekOffset++; renderStampBook(); });
   stampGoBtn.addEventListener('click', () => {
+    const today = getTodayKey();
+    const seals = meta.daily.history[today] || 0;
+    if (seals > 0 && seals < 3 && !redoActive()) {
+      if (meta.magatama < REDO_COST) return;
+      meta.magatama -= REDO_COST;
+      meta.daily.redo = { date: today, miss: 0, hints: 0 };
+      saveMeta();
+    }
     stampOverlay.classList.remove('open');
     homeDailyBtn.click();
   });
@@ -4228,8 +4372,13 @@
     stampNextBtn.disabled = off >= 0;
     renderStampMonth(today, keys);
     const doneToday = !!meta.daily.history[today];
-    stampGoBtn.classList.toggle('hidden', !sideOpen || doneToday);
-    stampGoBtn.parentElement.classList.toggle('hidden', !sideOpen || doneToday);
+    // 今天蓋過但沒滿三枚：同一顆按鈕變成「重蓋朱印」
+    const canRedo = doneToday && (meta.daily.history[today] || 0) < 3;
+    const showGo = sideOpen && (!doneToday || canRedo);
+    stampGoBtn.classList.toggle('hidden', !showGo);
+    stampGoBtn.parentElement.classList.toggle('hidden', !showGo);
+    stampGoBtn.textContent = !doneToday ? '接今日急件' : (redoActive() ? '繼續重蓋朱印' : `重蓋朱印（勾玉 ${REDO_COST}）`);
+    stampGoBtn.disabled = canRedo && !redoActive() && meta.magatama < REDO_COST;
   }
 
   /** 右頁：翻到的那週所在月份，每天一個圓點，蓋了幾枚朱印就多紅 */
@@ -4269,6 +4418,14 @@
   function applyLook() {
     document.body.dataset.thread = meta.look.thread || 'shu';
     document.body.dataset.paper = meta.look.paper || 'ai';
+    document.body.dataset.fuda = meta.look.fuda || 'fd_shiro';
+    document.body.dataset.moon = meta.look.moon || 'mn_full';
+    document.body.dataset.shide = meta.look.shide || 'sd_shiro';
+  }
+  /** 首頁留聲機現在放哪一張 */
+  function homeTrack() {
+    const rec = RECORD_STYLES.find((d) => d.id === meta.look.bgm) || RECORD_STYLES[0];
+    return rec.track;
   }
 
   /** 事務所的外觀商品卡：點卡片先試穿，按鈕才購入／換上 */
@@ -4288,6 +4445,13 @@
     } else if (kind === 'paper') {
       sw.className = 'shop-paper';
       sw.dataset.paper = def.id;
+    } else if (kind === 'fuda') {
+      sw.className = 'shop-fuda';
+      sw.dataset.fuda = def.id;
+      sw.textContent = '3';
+    } else if (kind === 'fx' || kind === 'moon' || kind === 'shide' || kind === 'bgm') {
+      sw.className = `shop-${kind}`;
+      sw.dataset[kind] = def.id;
     } else {
       sw.className = `stamp-swatch style-${def.id} tier-2`;
       sw.textContent = def.char;
@@ -4309,6 +4473,7 @@
       shopTry = null;
       applyLook();
       afterShopChange();
+      if (kind === 'bgm' && Audio && typeof Audio.setBgmTrack === 'function') Audio.setBgmTrack(homeTrack());
     };
     const badge = active
       ? shopBadge('使用中', 'use', true)
@@ -4321,6 +4486,9 @@
     const tryOn = () => {
       shopTry = { ...(shopTry || {}), [kind]: def.id };
       renderShrineModal();
+      // 演出在上面的小盤面播一次；唱片直接試聽
+      if (kind === 'fx') playSealFx(shopPreview, def.id);
+      if (kind === 'bgm' && Audio && typeof Audio.setBgmTrack === 'function') Audio.setBgmTrack(def.track);
     };
     card.addEventListener('click', tryOn);
     card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tryOn(); } });
@@ -4494,7 +4662,25 @@
       const flawNote = flawlessIds.has(y.id) ? '' : '<div class="yokai-detail-hint">無傷封印（不失誤、不用天眼通）可補上金色「無傷」印。</div>';
       yokaiDetailBox.innerHTML = `<strong>【${y.rank}】${y.name}（佔 ${y.sizeLabel} 格）</strong><br/>${y.lore}${y.taunt ? `<br/><span class="yokai-detail-quote">${y.taunt}</span>` : ''}`
         + after.map((t) => `<div class="yokai-detail-after"><span class="yokai-detail-after-tag">後日談</span>${t}</div>`).join('')
+        + (YOKAI_GAIDEN[y.id] && meta.gaiden.includes(y.id) ? `<div class="yokai-detail-after"><span class="yokai-detail-after-tag">外傳</span>${YOKAI_GAIDEN[y.id]}</div>` : '')
         + flawNote;
+      if (YOKAI_GAIDEN[y.id] && !meta.gaiden.includes(y.id)) {
+        const gb = document.createElement('button');
+        gb.type = 'button';
+        gb.className = 'secondary-btn zukan-gaiden-btn';
+        gb.innerHTML = `<span>讀外傳</span>${magatamaHtml(GAIDEN_COST, 'sm')}`;
+        gb.disabled = meta.magatama < GAIDEN_COST;
+        gb.addEventListener('click', () => {
+          if (meta.magatama < GAIDEN_COST || meta.gaiden.includes(y.id)) return;
+          meta.magatama -= GAIDEN_COST;
+          meta.gaiden.push(y.id);
+          saveMeta();
+          Audio.playHint();
+          updateHomeUI();
+          showYokaiDetail(y, unlocked, flawlessIds);
+        });
+        yokaiDetailBox.appendChild(gb);
+      }
     } else if (lvls.length) {
       yokaiDetailBox.innerHTML = `尚未封印此妖怪（主線第 ${LEVELS.indexOf(lvls[0]) + 1} 關亦會現身）。也可直接由此接案封印！`;
     } else {

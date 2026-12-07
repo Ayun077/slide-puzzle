@@ -6147,7 +6147,7 @@ html[data-lang="ja"] .hang-tag-txt { font-size: 11px; letter-spacing: 0; }
    勾玉的新去處：盤面和紙、高價紅線、高價封印章
    ========================================================= */
 /* 盤面和紙：只換紙色（body 與事務所預覽共用 data-paper） */
-body { --paper-c: #314772; --paper-e: #1b2843; }
+body, [data-paper="ai"] { --paper-c: #314772; --paper-e: #1b2843; }
 [data-paper="sumi"] { --paper-c: #45454c; --paper-e: #1d1d22; }
 [data-paper="matsu"] { --paper-c: #2f5a49; --paper-e: #152e25; }
 [data-paper="ebi"] { --paper-c: #553a68; --paper-e: #281a35; }
@@ -6189,3 +6189,188 @@ body { --paper-c: #314772; --paper-e: #1b2843; }
 #shopTabs { gap: 4px; }
 #shopTabs .washi-tab { font-size: 13px; }
 html[data-lang="en"] #shopTabs .washi-tab { font-size: 11px; }
+
+/* =========================================================
+   勾玉的新去處（二）：符紙、封印演出、首頁佈置、留聲機、外傳、朱印重蓋
+   ========================================================= */
+/* --- 符紙：紙色與字色用變數，body 與事務所的色票各自帶 data-fuda --- */
+body, [data-fuda="fd_shiro"] { --fuda-bg: #f1e8d2; --fuda-ink: #2a2219; --fuda-edge: rgba(60, 45, 30, 0.55); }
+[data-fuda="fd_ki"] { --fuda-bg: #ecd27c; --fuda-ink: #3a2412; --fuda-edge: rgba(90, 50, 20, 0.6); }
+[data-fuda="fd_kuro"] { --fuda-bg: #221d19; --fuda-ink: #f0c97a; --fuda-edge: rgba(240, 201, 122, 0.6); }
+.fuda:not(.liar) .fuda-paper { fill: var(--fuda-bg); }
+.fuda.clue-neutral:not(.liar) .fuda-paper { stroke: var(--fuda-edge); }
+.clue-text.on-fuda.clue-neutral:not(.clue-liar),
+.clue-text.on-fuda.clue-satisfied:not(.clue-liar) { fill: var(--fuda-ink); }
+.shop-fuda,
+.shop-preview-fuda {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 34px;
+  padding-top: 4px;
+  border: 1px solid var(--fuda-edge);
+  border-radius: 3px;
+  background: var(--fuda-bg);
+  color: var(--fuda-ink);
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+}
+.shop-fuda::before,
+.shop-preview-fuda::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 2px;
+  height: 3px;
+  background: var(--vermilion);
+  opacity: 0.85;
+}
+.shop-preview-fuda { position: absolute; left: 14px; top: 12px; transform: rotate(-4deg); box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45); }
+
+/* --- 封印演出 --- */
+.seal-fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 6; }
+.seal-fx i { position: absolute; left: 50%; top: 50%; display: block; opacity: 0; }
+.fx_kinpun i {
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 50%;
+  background: #f6d98a;
+  box-shadow: 0 0 6px 1px rgba(243, 207, 122, 0.9);
+  animation: fxBurst 1.2s ease-out forwards;
+  animation-delay: calc(var(--i) * 14ms);
+}
+@keyframes fxBurst {
+  0% { opacity: 1; transform: rotate(var(--a)) translateX(18px) scale(var(--s)); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(calc(var(--d) * 2.4px)) scale(0.3); }
+}
+.fx_sumi i {
+  width: 12px;
+  height: 10px;
+  margin: -5px -6px;
+  border-radius: 58% 42% 55% 45% / 50% 60% 40% 50%;
+  background: #100d0b;
+  animation: fxSplat 1.9s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+  animation-delay: calc(var(--i) * 8ms);
+}
+@keyframes fxSplat {
+  0% { opacity: 0.95; transform: rotate(var(--a)) translateX(20px) scale(0.3); }
+  22% { opacity: 0.95; transform: rotate(var(--a)) translateX(calc(var(--d) * 1.9px)) scale(var(--s)); }
+  75% { opacity: 0.85; transform: rotate(var(--a)) translateX(calc(var(--d) * 1.9px)) scale(var(--s)); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(calc(var(--d) * 1.9px)) scale(var(--s)); }
+}
+.fx_sakura i {
+  left: var(--x);
+  top: -8%;
+  width: 11px;
+  height: 8px;
+  border-radius: 80% 0 80% 0;
+  background: linear-gradient(135deg, #ffd9e6, #f29bb8);
+  animation: fxFall 2.4s linear forwards;
+  animation-delay: calc(var(--i) * 55ms);
+}
+@keyframes fxFall {
+  0% { opacity: 0; top: -8%; transform: translateX(0) rotate(0deg) scale(var(--s)); }
+  10% { opacity: 0.95; }
+  85% { opacity: 0.95; }
+  100% { opacity: 0; top: 108%; transform: translateX(-46px) rotate(420deg) scale(var(--s)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .seal-fx { display: none; }
+}
+.shop-fx {
+  width: 34px;
+  height: 34px;
+  border-radius: 4px;
+  background-color: #1b2843;
+  box-shadow: inset 0 0 0 1px rgba(233, 196, 106, 0.4);
+}
+.shop-fx[data-fx="fx_none"] { background-image: radial-gradient(circle at 50% 50%, transparent 7px, rgba(200, 60, 50, 0.9) 7px 9px, transparent 9px); }
+.shop-fx[data-fx="fx_kinpun"] {
+  background-image:
+    radial-gradient(circle at 22% 28%, #f6d98a 2px, transparent 3px),
+    radial-gradient(circle at 70% 20%, #f6d98a 1.5px, transparent 2.5px),
+    radial-gradient(circle at 80% 62%, #f6d98a 2px, transparent 3px),
+    radial-gradient(circle at 34% 76%, #f6d98a 1.5px, transparent 2.5px),
+    radial-gradient(circle at 52% 48%, #f6d98a 2.5px, transparent 3.5px);
+}
+.shop-fx[data-fx="fx_sumi"] {
+  background-color: #efe5cf;
+  background-image:
+    radial-gradient(ellipse at 28% 30%, #100d0b 3px, transparent 4px),
+    radial-gradient(ellipse at 72% 26%, #100d0b 2px, transparent 3px),
+    radial-gradient(ellipse at 66% 70%, #100d0b 4px, transparent 5px),
+    radial-gradient(ellipse at 30% 74%, #100d0b 2px, transparent 3px);
+}
+.shop-fx[data-fx="fx_sakura"] {
+  background-image:
+    radial-gradient(ellipse at 26% 30%, #f6b3c9 3px, transparent 4px),
+    radial-gradient(ellipse at 68% 22%, #ffd9e6 2.5px, transparent 3.5px),
+    radial-gradient(ellipse at 74% 66%, #f6b3c9 3px, transparent 4px),
+    radial-gradient(ellipse at 36% 72%, #ffd9e6 2.5px, transparent 3.5px);
+}
+
+/* --- 首頁佈置：圓窗的月、紙垂 --- */
+[data-moon="mn_ao"] .home-moon { background: radial-gradient(circle at 40% 36%, #f1f8ff 0%, #b7d0ec 50%, #7391bd 100%); }
+[data-moon="mn_aka"] .home-moon { background: radial-gradient(circle at 40% 36%, #ffe3d2 0%, #e58a68 50%, #9f3a2c 100%); }
+.shop-moon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 36%, #fff6dc 0%, #f1dcab 50%, #cbae76 100%);
+  box-shadow: 0 0 0 2px #3e2618, 0 0 0 3px #8a6040;
+}
+.shop-moon[data-moon="mn_ao"] { background: radial-gradient(circle at 40% 36%, #f1f8ff 0%, #b7d0ec 50%, #7391bd 100%); }
+.shop-moon[data-moon="mn_aka"] { background: radial-gradient(circle at 40% 36%, #ffe3d2 0%, #e58a68 50%, #9f3a2c 100%); }
+[data-shide="sd_shu"] .shide-sway rect { fill: #d8402f; }
+[data-shide="sd_kin"] .shide-sway rect { fill: #e9c46a; }
+.shop-shide {
+  width: 22px;
+  height: 34px;
+  background: #f3ecda;
+  filter: drop-shadow(0 0 0.6px rgba(70, 52, 32, 0.9));
+  clip-path: polygon(10% 0, 60% 0, 60% 25%, 90% 25%, 90% 50%, 50% 50%, 50% 75%, 80% 75%, 80% 100%, 30% 100%, 30% 75%, 0 75%, 0 50%, 40% 50%, 40% 25%, 10% 25%);
+}
+.shop-shide[data-shide="sd_shu"] { background: #d8402f; }
+.shop-shide[data-shide="sd_kin"] { background: #e9c46a; }
+
+/* --- 留聲機的唱片 --- */
+.shop-bgm {
+  --label: #c83c32;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #f3ead6 0 2px, var(--label) 2px 8px, transparent 8px),
+    repeating-radial-gradient(circle, #15110e 0 2px, #2b2520 2px 3px);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+.shop-bgm[data-bgm="bg_ch1"] { --label: #3b5c9a; }
+.shop-bgm[data-bgm="bg_ch2"] { --label: #4a7f6a; }
+.shop-bgm[data-bgm="bg_ch3"] { --label: #b8860b; }
+.shop-bgm[data-bgm="bg_boss"] { --label: #6a3f86; }
+
+/* --- 事務所分區小標、六個分頁 --- */
+.shop-sec {
+  margin: 14px 0 8px;
+  padding-left: 8px;
+  border-left: 3px solid var(--vermilion);
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.shop-sec:first-child { margin-top: 0; }
+#shopTabs { gap: 3px; margin-left: 12px; margin-right: 12px; }
+#shopTabs .washi-tab { font-size: 12.5px; padding-left: 0; padding-right: 0; min-width: 0; }
+html[data-lang="en"] #shopTabs .washi-tab { font-size: 10px; letter-spacing: -0.02em; }
+
+/* --- 圖鑑外傳按鈕、朱印重蓋按鈕 --- */
+.zukan-gaiden-btn { display: inline-flex; align-items: center; gap: 6px; margin: 8px 8px 0 0; min-height: 44px; }
+.zukan-gaiden-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.stamp-go-btn:disabled { opacity: 0.5; cursor: not-allowed; }
