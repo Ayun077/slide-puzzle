@@ -2813,15 +2813,22 @@
   }
 
   // ---------- Illustrators ----------
+  // 金錠條：右上角計數器、商店、圖示都用這一個畫法，外型才會一致
+  // (cx, by) 是底邊中心，w 是底邊寬；線寬沿用呼叫端的 lineWidth
+  function drawIngotBar(c, cx, by, w) {
+    const h = w * 0.5, t = w * 0.107;
+    c.beginPath();
+    c.moveTo(cx - w / 2 + t, by - h); c.lineTo(cx + w / 2 - t, by - h); c.lineTo(cx + w / 2, by); c.lineTo(cx - w / 2, by); c.closePath();
+    c.fillStyle = '#c9973b'; c.fill(); c.stroke();
+    c.fillStyle = '#f5dc8c';
+    c.fillRect(cx - w / 2 + w * 0.214, by - h + w * 0.107, w * 0.571, w * 0.25);
+  }
   function drawIngot() {
     const c = ingotIcon.getContext('2d');
     c.clearRect(0, 0, 32, 22);
-    c.fillStyle = '#c9973b';
     c.strokeStyle = INK;
     c.lineWidth = 2;
-    c.beginPath(); c.moveTo(5, 4); c.lineTo(27, 4); c.lineTo(30, 18); c.lineTo(2, 18); c.closePath(); c.fill(); c.stroke();
-    c.fillStyle = '#f5dc8c';
-    c.fillRect(8, 7, 16, 7);
+    drawIngotBar(c, 16, 18, 28);
   }
 
   function drawRelicSeal(c, relic, x, y, r) {
@@ -3556,6 +3563,7 @@
 
   // ---------- Hub Logic ----------
   let activeTab = 'stages';
+  let codexView = 'quests'; // 手帖懸賞分頁：'quests' 懸賞任務 | 'keepsake' 名物帳
   let hubStageView = (save.settings && save.settings.homeView === 'map') ? 'map' : 'parlor'; // 'parlor' | 'map' | 'region' | 'challenge'
   let parlorDisplayCh = null;
   let parlorDemoRaf = null;
@@ -3583,7 +3591,7 @@
     { swayEnd: 0.32, swayAmp: 2.4, swaySpeed: 1.5, waterStart: 0.64, waterAmp: 3.2, shimmer: 'rgba(249, 115, 22, 0.18)' }, // 7 Kyushu
     { swayEnd: 0.22, swayAmp: 1.4, swaySpeed: 1.3, waterStart: 0.72, waterAmp: 3.0, shimmer: 'rgba(103, 232, 249, 0.22)' }, // 8 Ginza
     { swayEnd: 0.34, swayAmp: 2.4, swaySpeed: 1.4, waterStart: 0.66, waterAmp: 3.0, shimmer: 'rgba(253, 224, 71, 0.20)' }, // 9 Teito
-    { swayEnd: 0.36, swayAmp: 2.8, swaySpeed: 1.6, waterStart: 0.64, waterAmp: 3.4, shimmer: 'rgba(253, 224, 71, 0.22)' }  // 10 Challenge
+    { swayEnd: 0, swayAmp: 0, swaySpeed: 0, waterStart: 1, waterAmp: 0, shimmer: 'rgba(0, 0, 0, 0)' }  // 10 Challenge：鳥居是建築，不做樹梢搖晃與水波
   ];
   function getVistaImage(src) {
     if (!src) return null;
@@ -3627,7 +3635,7 @@
         const sy = (ih - sh) * 0.49;
         vc.drawImage(vistaImg, sx, sy, sw, sh, 0, 0, vw, vh);
 
-        const swayBottom = Math.round(vh * preset.swayEnd);
+        const swayBottom = preset.swayAmp > 0 ? Math.round(vh * preset.swayEnd) : 0;
         for (let y = 0; y < swayBottom; y += 3) {
           const hStrip = Math.min(3, swayBottom - y);
           const falloff = 1 - y / swayBottom;
@@ -3637,7 +3645,7 @@
           vc.drawImage(vistaImg, sx, srcY, sw, srcH, dx, y, vw, hStrip);
         }
 
-        const waterY = Math.round(vh * preset.waterStart);
+        const waterY = preset.waterAmp > 0 ? Math.round(vh * preset.waterStart) : vh;
         for (let y = waterY; y < vh; y += 2) {
           const hStrip = Math.min(2, vh - y);
           const depth = (y - waterY) / Math.max(1, vh - waterY);
@@ -4826,10 +4834,9 @@
         });
         ksCard.addEventListener('click', () => {
           activeTab = 'codex';
+          codexView = 'keepsake';
           sfxWoodThud();
           renderHub();
-          const el = document.getElementById('keepsakeShowcaseBanner');
-          if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
         miniGrid.appendChild(ksCard);
 
@@ -4843,6 +4850,7 @@
         rightCard.addEventListener('click', () => {
           if (claimableQ) {
             activeTab = 'codex';
+            codexView = 'quests';
             sfxWoodThud();
             renderHub();
           } else {
@@ -5231,8 +5239,22 @@
       const cBanner = document.createElement('div');
       cBanner.className = 'section-banner';
       cBanner.innerHTML = `<span>${L(`【${pName}】的番付總覽`, `【${pName}】の番付総覧`, `${pName}'s Ledger`)}</span><small>${L('名札登錄中','名札登録中','Registered')}</small>`;
-      hubContent.appendChild(cBanner);
+      const cBar = document.createElement('div');
+      cBar.className = 'sub-filter-bar';
+      [
+        { id: 'quests', label: L('懸賞任務', '懸賞任務', 'Quests') },
+        { id: 'keepsake', label: L(`名物帳 ${(save.artifacts || []).length}/9`, `名物帳 ${(save.artifacts || []).length}/9`, `Keepsakes ${(save.artifacts || []).length}/9`) }
+      ].forEach(opt => {
+        const b = document.createElement('button');
+        b.className = `sub-pill ${codexView === opt.id ? 'active' : ''}`;
+        b.textContent = opt.label;
+        b.addEventListener('click', () => { if (codexView !== opt.id) { codexView = opt.id; sfxWoodThud(); renderHub(); } });
+        cBar.appendChild(b);
+      });
+      hubContent.appendChild(cBar);
+      if (codexView === 'quests') hubContent.appendChild(cBanner);
 
+      if (codexView === 'quests') {
       // Summary Stats
       const summary = document.createElement('div');
       summary.className = 'showa-card full-span-card';
@@ -5247,7 +5269,9 @@
         </div>
       `;
       hubContent.appendChild(summary);
+      }
 
+      if (codexView === 'keepsake') {
       // Regional Keepsakes Showcase
       const artBanner = document.createElement('div');
       artBanner.id = 'keepsakeShowcaseBanner';
@@ -5261,7 +5285,7 @@
         const totalInSet = setObj.pieces.length;
         const ownedInSet = setObj.pieces.filter(p => (save.artifacts || []).includes(p.id)).length;
         const card = document.createElement('div');
-        card.className = `showa-card artifact-set-card ${setComplete ? 'equipped' : ''}`;
+        card.className = `showa-card artifact-set-card full-span-card ${setComplete ? 'equipped' : ''}`;
         const piecesHtml = setObj.pieces.map(p => {
           const owned = (save.artifacts || []).includes(p.id);
           const lore = ARTIFACT_LORE[p.id];
@@ -5285,7 +5309,9 @@
         });
         hubContent.appendChild(card);
       });
+      }
 
+      if (codexView === 'quests') {
       // Daily Quests
       const qBanner = document.createElement('div');
       qBanner.className = 'section-banner';
@@ -5378,6 +5404,7 @@
         `;
         hubContent.appendChild(card);
       });
+      }
     }
     updateSidePanels();
   }
@@ -5434,13 +5461,12 @@
       c.beginPath(); c.fillStyle = PAPER; c.rect(31, 31, 12, 11); fillStroke();
       text('1', 24, 23, 11, INK); text('2', 11, 33, 9, INK); text('3', 37, 36.5, 8, INK);
     } else if (id === 'ingot' || id === 'ingot2' || id === 'ingot3') {
-      const n = id === 'ingot' ? 1 : id === 'ingot2' ? 2 : 3;
-      const rows = n === 1 ? [[24, 30]] : n === 2 ? [[17, 34], [31, 34], [24, 22]] : [[11, 36], [24, 36], [37, 36], [17, 25], [31, 25], [24, 14]];
-      rows.forEach(([x, y]) => {
-        const w = n === 1 ? 17 : 8, h = n === 1 ? 9 : 5;
-        c.beginPath(); c.fillStyle = GOLD;
-        c.moveTo(x - w * 0.75, y - h); c.lineTo(x + w * 0.75, y - h); c.lineTo(x + w, y + h); c.lineTo(x - w, y + h); c.closePath(); fillStroke();
-      });
+      // 一條／一疊三條／一堆六條，和右上角的金錠同一個畫法
+      const bars = id === 'ingot' ? [[24, 36, 36]]
+        : id === 'ingot2' ? [[14, 42, 20], [34, 42, 20], [24, 31, 20]]
+          : [[10, 44, 14], [24, 44, 14], [38, 44, 14], [17, 36, 14], [31, 36, 14], [24, 28, 14]];
+      c.lineWidth = id === 'ingot' ? 2.4 : 1.8;
+      bars.forEach(([x, y, w]) => drawIngotBar(c, x, y, w));
     } else if (id === 'starter') {
       c.fillStyle = RED; c.rect(9, 20, 30, 22); fillStroke();
       c.beginPath(); c.rect(7, 14, 34, 7); fillStroke();
@@ -5693,11 +5719,14 @@
     };
   }
   function renderShopTab() {
-    const top = document.createElement('div');
-    top.className = 'mode-heading shop-wallet';
-    top.innerHTML = `<canvas width="64" height="64"></canvas><span>${L(`持有金錠 <b>${save.gems}</b>`, `所持金塊 <b>${save.gems}</b>`, `Ingots <b>${save.gems}</b>`)}</span>`;
-    drawModeIcon(top.querySelector('canvas'), 'ingot');
-    hubContent.appendChild(top);
+    // 招牌：和右上角計數器同款金錠，持有數放大
+    const sign = document.createElement('div');
+    sign.className = 'shop-sign';
+    sign.innerHTML = `<canvas width="64" height="44"></canvas>
+      <div class="shop-sign-name"><strong>${L('金錠兌換所', '金塊両替所', 'Ingot Exchange')}</strong><small>${L('昭和遊技場 直營', '昭和遊技場 直営', 'Showa Parlor')}</small></div>
+      <div class="shop-sign-wallet"><small>${L('持有', '所持', 'Owned')}</small><b>${save.gems}</b></div>`;
+    { const c = sign.querySelector('canvas').getContext('2d'); c.scale(2, 2); c.strokeStyle = INK; c.lineWidth = 2; drawIngotBar(c, 16, 18, 28); }
+    hubContent.appendChild(sign);
     if (netHasServer()) {
       authLoad();
       const linked = authLinked();
@@ -5711,22 +5740,51 @@
       acc.addEventListener('click', () => openAccountSheet());
       hubContent.appendChild(acc);
     }
+
+    // 主打：新手包（限購一次）
+    const starter = {
+      icon: 'starter', title: L('新手包', '初心者パック', 'Starter Pack'), badge: 'NT$30',
+      sheet: shopPaidSheet([L('金錠 300・御守任選一個（Lv1）・限定勝利落款', '金塊300・御守1つ（Lv1）・限定落款', '300 ingots · one Lv1 charm · exclusive seal')], 'NT$30')
+    };
+    const hero = document.createElement('button');
+    hero.type = 'button';
+    hero.className = 'shop-hero';
+    hero.innerHTML = `<span class="shop-ribbon">${L('限購一次', '1回限り', 'Once only')}</span>
+      <canvas width="112" height="112"></canvas>
+      <span class="shop-hero-text"><strong>${escHtml(starter.title)}</strong><small>${L('金錠 300 ＋ 對戰御守一個 ＋ 限定落款', '金塊300＋御守＋限定落款', '300 ingots + a charm + exclusive seal')}</small></span>
+      <span class="shop-price">NT$30</span>`;
+    drawModeIcon(hero.querySelector('canvas'), 'starter');
+    hero.addEventListener('click', () => openModeSheet(starter));
+    hubContent.appendChild(hero);
+
+    // 金錠價目牌：越大包越多錠、越划算
     appendModeHeading(L('金錠', '金塊', 'Ingots'));
     const base = SHOP_INGOT_PACKS[0].n / SHOP_INGOT_PACKS[0].price;
-    appendModeTiles(SHOP_INGOT_PACKS.map(p => {
+    const packs = document.createElement('div');
+    packs.className = 'shop-packs';
+    SHOP_INGOT_PACKS.forEach((p, i) => {
       const bonus = Math.round((p.n / p.price / base - 1) * 100);
-      return {
-        icon: p.icon, title: L(`${p.n} 錠`, `${p.n} 金塊`, `${p.n} Ingots`),
-        tag: `NT$${p.price}`, badge: bonus > 0 ? `+${bonus}%` : '', jade: true,
+      const ribbon = i === 1 ? L('人氣', '人気', 'Popular') : i === SHOP_INGOT_PACKS.length - 1 ? L('最划算', '一番お得', 'Best value') : '';
+      const t = {
+        icon: p.icon, title: L(`${p.n} 錠`, `${p.n} 金塊`, `${p.n} Ingots`), badge: `NT$${p.price}`, jade: true,
         sheet: shopPaidSheet([L(`金錠 ${p.n}`, `金塊 ${p.n}`, `${p.n} ingots`) + (bonus > 0 ? L(`（比最小包多 ${bonus}%）`, `（+${bonus}%）`, ` (+${bonus}%)`) : '')], `NT$${p.price}`)
       };
-    }));
-    appendModeHeading(L('特惠', 'お得', 'Deals'));
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = `shop-pack${ribbon ? ' ribboned' : ''}`;
+      el.innerHTML = `${ribbon ? `<span class="shop-ribbon">${ribbon}</span>` : ''}
+        <canvas width="96" height="96"></canvas>
+        <span class="shop-pack-n">${p.n.toLocaleString()}<small>${L('錠', '金塊', '')}</small></span>
+        <span class="shop-pack-bonus">${bonus > 0 ? L(`多送 ${bonus}%`, `+${bonus}%`, `+${bonus}%`) : '&nbsp;'}</span>
+        <span class="shop-price">NT$${p.price}</span>`;
+      drawModeIcon(el.querySelector('canvas'), p.icon);
+      el.addEventListener('click', () => openModeSheet(t));
+      packs.appendChild(el);
+    });
+    hubContent.appendChild(packs);
+
+    appendModeHeading(L('長期方案', '定期プラン', 'Plans'));
     appendModeTiles([
-      {
-        icon: 'starter', title: L('新手包', '初心者パック', 'Starter Pack'), tag: L('限購一次', '1回限り', 'Once only'), badge: 'NT$30',
-        sheet: shopPaidSheet([L('金錠 300・御守任選一個（Lv1）・限定勝利落款', '金塊300・御守1つ（Lv1）・限定落款', '300 ingots · one Lv1 charm · exclusive seal')], 'NT$30')
-      },
       {
         icon: 'monthly', title: L('月卡', '月パス', 'Monthly Card'), tag: L('30 天每天領錠', '30日間毎日', 'Daily ingots for 30 days'), badge: 'NT$150',
         sheet: shopPaidSheet([L('買下立刻拿 300 錠，之後 30 天每天登入領 100 錠（合計 3,300 錠）。', '即時300、以後30日間毎日100。', '300 now, then 100 a day for 30 days.')], 'NT$150')
@@ -5777,6 +5835,7 @@
       const hv = save.settings && save.settings.homeView;
       hubStageView = hv === 'map' ? 'map' : 'parlor';
     }
+    if (activeTab === 'codex') codexView = 'quests';
     renderHub();
   }));
 
@@ -11433,12 +11492,9 @@
   if (hubKeepsakeBtn) {
     hubKeepsakeBtn.addEventListener('click', () => {
       activeTab = 'codex';
+      codexView = 'keepsake';
       sfxWoodThud();
       renderHub();
-      const targetEl = document.getElementById('keepsakeShowcaseBanner');
-      if (targetEl && typeof targetEl.scrollIntoView === 'function') {
-        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
     });
   }
 
