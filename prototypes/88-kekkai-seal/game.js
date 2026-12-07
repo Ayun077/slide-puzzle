@@ -40,9 +40,9 @@
   // 盤面和紙：只換紙的顏色，格線、符紙、妖怪都不變
   const PAPER_STYLES = [
     { id: 'ai', name: '藍染', desc: '事務所一直在用的靛藍和紙。', cost: 0 },
-    { id: 'sumi', name: '墨染', desc: '用剩墨染出來的灰黑紙，紅線最顯眼。', cost: 1200 },
-    { id: 'matsu', name: '松葉染', desc: '深山松葉煮出來的綠，夜裡看很靜。', cost: 1500 },
-    { id: 'ebi', name: '葡萄染', desc: '山葡萄染的暗紫，從前只有貴人能用。', cost: 1800 }
+    { id: 'sumi', name: '墨染', desc: '用剩墨染出來的灰黑紙，紅線最顯眼。', cost: 600 },
+    { id: 'matsu', name: '松葉染', desc: '深山松葉煮出來的綠，夜裡看很靜。', cost: 700 },
+    { id: 'ebi', name: '葡萄染', desc: '山葡萄染的暗紫，從前只有貴人能用。', cost: 800 }
   ];
   const AD_MAGATAMA = 40;
   const AD_DAILY_MAX = 3;
@@ -64,8 +64,8 @@
     { id: 'shiro', name: '白絹線', desc: '神社借來的白絹繩，乾淨俐落。', cost: 300 },
     { id: 'sakura', name: '夜櫻線', desc: '染過櫻花的淡紅，看久了眼睛不累。', cost: 500 },
     { id: 'kitsune', name: '狐火線', desc: '纏著青白狐火的繩，燒不斷。', cost: 500 },
-    { id: 'hotaru', name: '螢火線', desc: '夏夜河邊收來的螢光，整條線一明一滅。', cost: 1200 },
-    { id: 'kinran', name: '金襴線', desc: '朱線外頭裹一層金暈，老字號才用得起。', cost: 1500 },
+    { id: 'hotaru', name: '螢火線', desc: '夏夜河邊收來的螢光，整條線一明一滅。', cost: 700 },
+    { id: 'kinran', name: '金襴線', desc: '朱線外頭裹一層金暈，老字號才用得起。', cost: 800 },
     { id: 'akebono', name: '曙線', desc: '第一次撐到天亮時拿到的繩，染著黎明的橘紅。', cost: 0, unlock: 'dawn' },
     { id: 'shiju', name: '紫綬線', desc: '掛著永久執照的事務所才領得到的紫繩。', cost: 0, unlock: 'license' }
   ];
@@ -80,8 +80,8 @@
     { id: 'chin', name: '鎮字圓印', char: '鎮', desc: '圓印一蓋，妖怪就安靜了。', cost: 300 },
     { id: 'harai', name: '祓字雙框印', char: '祓', desc: '雙層框的除穢印，蓋起來特別有分量。', cost: 400 },
     { id: 'neko', name: '墨丸爪印', char: '喵', desc: '墨丸自己刻的。蓋歪了不准笑。', cost: 600 },
-    { id: 'hyaku', name: '百鬼印', char: '百', desc: '雙圈圓印，收滿一卷才敢拿出來蓋。', cost: 1000 },
-    { id: 'kekkai', name: '結界印', char: '結', desc: '框中有框，蓋下去像又多圍了一圈。', cost: 1200 },
+    { id: 'hyaku', name: '百鬼印', char: '百', desc: '雙圈圓印，收滿一卷才敢拿出來蓋。', cost: 700 },
+    { id: 'kekkai', name: '結界印', char: '結', desc: '框中有框，蓋下去像又多圍了一圈。', cost: 800 },
     { id: 'menkyo', name: '免許印', char: '許', desc: '跟永久執照一起發下來的印，蓋了就算數。', cost: 0, unlock: 'license' }
   ];
 
