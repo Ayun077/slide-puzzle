@@ -3244,29 +3244,59 @@ html[data-lang="ja"] .charm-cell.locked::after { content: '未解放'; }
 
 /* ===== 排行榜分頁 ===== */
 .b-tab[data-tab="rank"]::before { content: '榜'; }
-.rank-me { display: flex; align-items: stretch; gap: 10px; padding: 10px; background: #fffaf0; border: 2px solid #2b1910; }
-.rank-me-tier { flex: 0 0 auto; min-width: 74px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px 10px; color: #fff8ea; }
-.rank-me-tier small { font-size: 10px; opacity: 0.9; }
-.rank-me-tier b { font-family: var(--font-display); font-size: 24px; line-height: 1.1; white-space: nowrap; }
-.rank-me-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; text-align: left; }
-.rank-me-main strong { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rank-me-rating { font-size: 22px; font-variant-numeric: tabular-nums; line-height: 1.1; color: #8a231c; }
-.rank-me-rating small { font-size: 11px; margin-left: 2px; color: #7a4a22; }
-.rank-me-status, .rank-me-next { font-size: 11px; color: #5c3a1e; line-height: 1.4; }
-.rank-bar { display: block; height: 7px; background: rgba(43, 27, 18, 0.16); border: 1px solid rgba(43, 27, 18, 0.35); }
-.rank-bar i { display: block; height: 100%; }
-.rank-tiers { display: flex; flex-wrap: wrap; gap: 5px; }
-.rank-tier-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px 3px 4px; font-size: 11px; background: #f5ead2; border: 1px solid rgba(43, 27, 18, 0.4); color: #3a1f10; }
-.rank-tier-chip i { width: 10px; height: 10px; flex: 0 0 auto; }
-.rank-tier-chip small { color: #7a4a22; font-variant-numeric: tabular-nums; }
-.rank-tier-chip.cur { background: #fffaf0; border: 2px solid #a82b24; padding: 2px 6px 2px 3px; font-weight: 900; }
-.rank-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #3a1f10; font-size: 13px; }
-.rank-list { background: #fffaf0; border: 1.5px solid #5c3a1e; padding: 4px 8px; margin: 0; color: #2b1910; }
+/* 自己的位階：漆板名札 */
+.rank-me { padding: 12px 12px 10px; color: #f6ecd6; border: 2px solid #1a0f09; background: radial-gradient(120% 90% at 0% 0%, rgba(201, 151, 59, 0.22), transparent 60%), repeating-linear-gradient(92deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 7px), linear-gradient(170deg, #4a2a18, #2b1910 70%); box-shadow: inset 0 0 0 2px #2b1910, inset 0 0 0 3.5px #c9973b, 0 3px 0 rgba(36, 25, 18, 0.35); }
+.rank-me-top { display: flex; align-items: center; gap: 12px; }
+.rank-crest { width: 92px; height: 92px; flex: 0 0 auto; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5)); }
+.rank-me-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; text-align: left; }
+.rank-me-label { font-size: 11px; color: #e0b64a; letter-spacing: 0.08em; }
+.rank-me-main strong { font-family: var(--font-display); font-size: 17px; color: #fff8ea; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-me-rating { font-family: var(--font-display); font-size: 34px; line-height: 1.05; font-variant-numeric: tabular-nums; color: #f5dc8c; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); }
+.rank-me-rating small { font-size: 12px; margin-left: 3px; color: #e6d3ae; }
+.rank-stats { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1px; margin-top: 10px; background: rgba(201, 151, 59, 0.45); border: 1px solid rgba(201, 151, 59, 0.6); }
+.rank-stats span { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 2px; background: #2b1910; }
+.rank-stats small { font-size: 10px; color: #cdb98f; }
+.rank-stats b { font-size: 15px; color: #fff8ea; font-variant-numeric: tabular-nums; }
+.rank-stats b small { font-size: 10px; margin-left: 1px; }
+/* 位階階梯 */
+.rank-track { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 12px; padding-top: 2px; }
+.rank-track::before { content: ''; position: absolute; left: 0; right: 0; top: 9px; height: 4px; background: rgba(255, 248, 234, 0.16); }
+.rank-track-fill { position: absolute; left: 0; top: 9px; height: 4px; background: linear-gradient(90deg, #a8782a, #f5dc8c); box-shadow: 0 0 6px rgba(245, 220, 140, 0.6); }
+.rank-step { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; opacity: 0.55; }
+.rank-step i { width: 12px; height: 12px; margin-top: 3px; transform: rotate(45deg); border: 1.5px solid #1a0f09; box-shadow: 0 0 0 1px rgba(255, 248, 234, 0.4); }
+.rank-step b { margin-top: 3px; font-size: 10.5px; color: #f6ecd6; white-space: nowrap; }
+.rank-step small { font-size: 9px; color: #cdb98f; font-variant-numeric: tabular-nums; }
+.rank-step.done { opacity: 0.9; }
+.rank-step.cur { opacity: 1; }
+.rank-step.cur i { width: 16px; height: 16px; margin-top: 1px; box-shadow: 0 0 0 2px #f5dc8c, 0 0 8px rgba(245, 220, 140, 0.9); }
+.rank-step.cur b { margin-top: 1px; color: #f5dc8c; font-weight: 900; }
+.rank-me-next { margin: 8px 0 0; font-size: 11.5px; text-align: center; color: #e6d3ae; }
+.rank-me-next b { color: #f5dc8c; font-size: 14px; }
+/* 番付板 */
+.rank-board { background: #fffaf0; border: 2px solid #3a2618; box-shadow: inset 0 0 0 2px #fffaf0, inset 0 0 0 3px #b59b76; padding: 0 0 6px; }
+.rank-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; background: linear-gradient(180deg, #3a2618, #2b1910); color: #f5dc8c; font-family: var(--font-display); font-size: 13px; border-bottom: 2px solid #c9973b; }
+.rank-refresh { font: inherit; font-size: 11px; padding: 3px 9px; color: #2b1910; background: linear-gradient(180deg, #f5dc8c, #c9973b); border: 1.5px solid #1a0f09; cursor: pointer; }
+.rank-refresh:disabled { opacity: 0.55; cursor: default; }
+.rank-list { margin: 0; padding: 0 8px; color: #2b1910; }
+.rank-list li { padding: 5px 4px; }
+.rank-list li:nth-child(odd):not(.rank-list-head) { background: rgba(181, 155, 118, 0.14); }
 .rank-list li:last-child { border-bottom: none; }
-.rank-list li.me { background: #f6dc9a; font-weight: 900; outline: 1.5px solid #a82b24; }
-.rank-no { flex: 0 0 22px; text-align: right; font-variant-numeric: tabular-nums; color: #7a4a22; font-weight: 900; }
-.rank-note { justify-content: center; color: #7a4a22; padding: 12px 4px !important; }
-.rank-out { margin: 0; font-size: 12px; color: #3a1f10; text-align: center; }
+.rank-list li.rank-list-head { font-size: 10px; color: #7a4a22; border-bottom: 1.5px solid #5c3a1e; padding: 5px 4px 3px; }
+.rank-list-head .ladder-tier { color: #7a4a22; background: none; padding: 0; font-weight: 400; min-width: 34px; text-align: center; }
+.rank-list-head .ladder-name, .rank-list-head .ladder-rating { font-weight: 400; }
+.rank-list .ladder-tier { min-width: 34px; text-align: center; }
+.rank-list .ladder-rating { min-width: 40px; text-align: right; }
+.rank-list .ladder-games { min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
+.rank-list li.me { background: #f6dc9a !important; font-weight: 900; outline: 2px solid #a82b24; outline-offset: -1px; }
+.rank-no { flex: 0 0 24px; text-align: center; font-variant-numeric: tabular-nums; color: #7a4a22; font-weight: 900; }
+.rank-no.medal { height: 24px; line-height: 21px; border-radius: 50%; color: #2b1910; border: 1.5px solid #2b1910; font-size: 12px; }
+.rank-no.m1 { background: radial-gradient(circle at 35% 30%, #fff3cf, #e0b64a 65%, #a8782a); }
+.rank-no.m2 { background: radial-gradient(circle at 35% 30%, #ffffff, #c9ccd3 65%, #8d919b); }
+.rank-no.m3 { background: radial-gradient(circle at 35% 30%, #f3cfa6, #c98a4e 65%, #8a5a2b); }
+.rank-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 16px 14px; text-align: center; }
+.rank-empty-crest { width: 70px; height: 70px; filter: grayscale(1) opacity(0.4); }
+.rank-empty p { margin: 0; font-size: 12.5px; line-height: 1.6; color: #5c3a1e; }
+.rank-out { margin: 6px 10px 2px; font-size: 12px; color: #5c3a1e; text-align: center; }
 @media (max-width: 420px) {
   .brass-tabs .b-tab { padding-left: 3px; padding-right: 3px; font-size: 10.5px; gap: 2px; }
   .brass-tabs .b-tab.active { padding-left: 4px; padding-right: 4px; }
