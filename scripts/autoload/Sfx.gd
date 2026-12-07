@@ -311,6 +311,8 @@ func _next_fetch() -> void:
 		if is_instance_valid(_http):
 			_http.queue_free()
 		_http = HTTPRequest.new()
+		# GitHub Pages 會對 .bin 回 gzip，瀏覽器已經解壓過，Godot 網頁版再解一次就失敗 → 試聽顯示「下載失敗」（2026-12-07）
+		_http.accept_gzip = false
 		add_child(_http)
 		_http.request_completed.connect(_on_music_fetched)
 		var base = JavaScriptBridge.eval("new URL('music/', document.baseURI).href", true)
