@@ -5719,6 +5719,7 @@
     { n: 150, price: 30, icon: 'ingot' }, { n: 825, price: 150, icon: 'ingot' }, { n: 1750, price: 300, icon: 'ingot2' },
     { n: 3750, price: 590, icon: 'ingot2' }, { n: 8250, price: 1190, icon: 'ingot3' }, { n: 17500, price: 2390, icon: 'ingot3' }
   ];
+  const SHOP_MONTHLY = { now: 600, daily: 120, price: 150 }; // 月卡：立刻 600＋每天 120×30＝4,200，約同價直購 825 的 5 倍
   const SHOP_STARTER = { n: 1500, price: 150 }; // 新手包：金錠數與價格（NT$），另含御守一個、限定落款
   function shopBillingReady() { return false; } // 接上 Play 帳單後改成真的檢查
   // 第一次儲值前提醒綁定 Google：訪客帳號的購買只綁在這支手機上
@@ -5811,10 +5812,18 @@
     hubContent.appendChild(packs);
 
     appendModeHeading(L('長期方案', '定期プラン', 'Plans'));
+    // 月卡：總量約為同價直接買的 5 倍
+    const M = SHOP_MONTHLY;
+    const mTotal = M.now + M.daily * 30;
+    const mSame = (SHOP_INGOT_PACKS.find(p => p.price === M.price) || { n: M.price * 5 }).n;
+    const mTimes = Math.round(mTotal / mSame * 10) / 10;
     appendModeTiles([
       {
-        icon: 'monthly', title: L('月卡', '月パス', 'Monthly Card'), tag: L('30 天每天領錠', '30日間毎日', 'Daily ingots for 30 days'), badge: 'NT$150',
-        sheet: shopPaidSheet([L('買下立刻拿 750 錠，之後 30 天每天登入領 250 錠（合計 8,250 錠）。', '即時750、以後30日間毎日250。', '750 now, then 250 a day for 30 days.')], 'NT$150')
+        icon: 'monthly', title: L('月卡', '月パス', 'Monthly Card'), tag: L(`共 ${mTotal.toLocaleString()} 錠・約 ${mTimes} 倍`, `計${mTotal.toLocaleString()}・約${mTimes}倍`, `${mTotal.toLocaleString()} total · ~${mTimes}x`), badge: `NT$${M.price}`,
+        sheet: shopPaidSheet([
+          L(`買下立刻拿 ${M.now} 錠，之後 30 天每天登入領 ${M.daily} 錠，合計 ${mTotal.toLocaleString()} 錠。`, `即時${M.now}、以後30日間毎日${M.daily}、計${mTotal.toLocaleString()}。`, `${M.now} now, then ${M.daily} a day for 30 days: ${mTotal.toLocaleString()} total.`),
+          L(`同樣 NT$${M.price} 直接買是 ${mSame.toLocaleString()} 錠，月卡約 <b>${mTimes} 倍</b>（要每天登入領）。`, `同額の直接購入${mSame.toLocaleString()}の約<b>${mTimes}倍</b>（毎日ログイン）。`, `About <b>${mTimes}x</b> the ${mSame.toLocaleString()} from a direct NT$${M.price} buy (log in daily).`)
+        ], `NT$${M.price}`)
       },
       {
         icon: 'member', title: L('道場會員', '道場会員', 'Dojo Pass'), tag: L('師範＋覆盤', '師範＋振返り', 'Grandmaster + review'), badge: L('月費', '月額', 'Monthly'),
