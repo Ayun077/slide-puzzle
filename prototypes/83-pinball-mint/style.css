@@ -3241,3 +3241,37 @@ html[data-lang="ja"] .charm-cell.locked::after { content: '未解放'; }
 .charm-cell.locked small { color: #8a6d4b; font-weight: 700; }
 /* 御守袋 v4：未解鎖整格灰掉，不另外寫字 */
 .charm-cell.locked { filter: grayscale(1); opacity: 0.5; }
+
+/* ===== 排行榜分頁 ===== */
+.b-tab[data-tab="rank"]::before { content: '榜'; }
+.rank-me { display: flex; align-items: stretch; gap: 10px; padding: 10px; background: #fffaf0; border: 2px solid #2b1910; }
+.rank-me-tier { flex: 0 0 auto; min-width: 74px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px 10px; color: #fff8ea; }
+.rank-me-tier small { font-size: 10px; opacity: 0.9; }
+.rank-me-tier b { font-family: var(--font-display); font-size: 24px; line-height: 1.1; white-space: nowrap; }
+.rank-me-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; text-align: left; }
+.rank-me-main strong { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-me-rating { font-size: 22px; font-variant-numeric: tabular-nums; line-height: 1.1; color: #8a231c; }
+.rank-me-rating small { font-size: 11px; margin-left: 2px; color: #7a4a22; }
+.rank-me-status, .rank-me-next { font-size: 11px; color: #5c3a1e; line-height: 1.4; }
+.rank-bar { display: block; height: 7px; background: rgba(43, 27, 18, 0.16); border: 1px solid rgba(43, 27, 18, 0.35); }
+.rank-bar i { display: block; height: 100%; }
+.rank-tiers { display: flex; flex-wrap: wrap; gap: 5px; }
+.rank-tier-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px 3px 4px; font-size: 11px; background: #f5ead2; border: 1px solid rgba(43, 27, 18, 0.4); color: #3a1f10; }
+.rank-tier-chip i { width: 10px; height: 10px; flex: 0 0 auto; }
+.rank-tier-chip small { color: #7a4a22; font-variant-numeric: tabular-nums; }
+.rank-tier-chip.cur { background: #fffaf0; border: 2px solid #a82b24; padding: 2px 6px 2px 3px; font-weight: 900; }
+.rank-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #3a1f10; font-size: 13px; }
+.rank-list { background: #fffaf0; border: 1.5px solid #5c3a1e; padding: 4px 8px; margin: 0; color: #2b1910; }
+.rank-list li:last-child { border-bottom: none; }
+.rank-list li.me { background: #f6dc9a; font-weight: 900; outline: 1.5px solid #a82b24; }
+.rank-no { flex: 0 0 22px; text-align: right; font-variant-numeric: tabular-nums; color: #7a4a22; font-weight: 900; }
+.rank-note { justify-content: center; color: #7a4a22; padding: 12px 4px !important; }
+.rank-out { margin: 0; font-size: 12px; color: #3a1f10; text-align: center; }
+@media (max-width: 420px) {
+  .brass-tabs .b-tab { padding-left: 3px; padding-right: 3px; font-size: 10.5px; gap: 2px; }
+  .brass-tabs .b-tab.active { padding-left: 4px; padding-right: 4px; }
+}
+/* 分頁數量不固定（手帖要通關後才出現）：一律排成一列 */
+/* 欄寬跟著字數走：四個字的分頁寬一點、兩個字的窄一點，手機上五個分頁才不會折行 */
+.brass-tabs { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: auto; }
+.brass-tabs .b-tab { white-space: nowrap; }

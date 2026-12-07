@@ -628,6 +628,66 @@
     }
   ];
 
+  // 各區引路人的台詞：接在旅途旁白後面，由引路人本人開口（每區兩三句）
+  const CHAPTER_TALK = [
+    [
+      { zh: '「你祖父以前每年都來我這裡吃麵，吃完就去打兩台。」', ja: '「お前の爺さんは毎年うちで麺を食って、食い終わると二台打っていった。」', en: '"Your grandpa came here for noodles every year, then played two boards."' },
+      { zh: '「他那顆方孔錢偏重，往右邊的釘子靠會穩一點。你自己打打看。」', ja: '「あの穴あき銭は重めだ。右の釘に寄せると落ち着く。自分で打って確かめな。」', en: '"That coin of his runs heavy. It settles if you lean on the right pins. Try it yourself."' }
+    ],
+    [
+      { zh: '「拆遷通知上個月就貼在門口了，我還沒撕。」', ja: '「立ち退きの通知は先月から戸口に貼ってある。まだ剥がしていないよ。」', en: '"The eviction notice has been on the door since last month. I haven\'t torn it down."' },
+      { zh: '「這台是我父親那一代打的釘。風大的日子珠子會偏，客人反而愛玩。」', ja: '「この台の釘は父の代のもの。風の強い日は玉が流れるけど、お客はそれを面白がる。」', en: '"My father\'s generation set these pins. On windy days the marbles drift, and the guests like it better that way."' },
+      { zh: '「你打得過，我就把通知撕下來。」', ja: '「あんたが勝てたら、あの通知を剥がすよ。」', en: '"Clear it, and I\'ll take the notice down."' }
+    ],
+    [
+      { zh: '「鳥居台吹了三十年海風，釘子鏽了一半。我只換了鏽掉的那一半。」', ja: '「鳥居台は三十年潮風に吹かれて、釘の半分が錆びた。錆びた半分だけ替えた。」', en: '"Thirty years of sea wind rusted half the pins on the Torii board. I only replaced the rusted half."' },
+      { zh: '「新釘舊釘彈性不一樣，你打幾球就分得出來。」', ja: '「新しい釘と古い釘は弾みが違う。何球か打てば見分けがつく。」', en: '"New pins and old pins bounce differently. A few shots and you\'ll tell them apart."' },
+      { zh: '「手形拿好。水軍那幫人只認這個。」', ja: '「手形は失くすな。水軍の連中はこれしか見ない。」', en: '"Keep the pass safe. It\'s the only thing the pirates respect."' }
+    ],
+    [
+      { zh: '「帝都的人來過三次，價錢一次比一次高。」', ja: '「帝都の人は三度来ました。値は来るたびに上がりました。」', en: '"The capital\'s men came three times. The price went up each time."' },
+      { zh: '「我沒賣，不是嫌錢少。這張台子賣掉了，就沒有人會修。」', ja: '「売らなかったのは、値が低いからではありません。手放せば、この台を直せる人がいなくなる。」', en: '"I didn\'t refuse because the money was short. Once it\'s sold, no one will know how to mend this board."' },
+      { zh: '「你祖父修過它。接下來換你打給我看。」', ja: '「あなたのお祖父さまが直した台です。今度はあなたが打って見せてください。」', en: '"Your grandfather mended it. Now you play it for me."' }
+    ],
+    [
+      { zh: '「關所的番頭以前也是這裡的客人，每逢發薪日都來。」', ja: '「関所の番頭も、昔はここの客でした。給金の日には必ず来たものです。」', en: '"The checkpoint warden used to be a guest here. He came every payday."' },
+      { zh: '「他查帳查得細。連擊夠了，他就沒話說。」', ja: '「あの人の帳改めは細かい。連鎖が足りていれば、何も言えません。」', en: '"He audits closely. Bring enough combos and he\'ll have nothing to say."' },
+      { zh: '「帳我替你對過一遍，數字沒錯。剩下看你的手。」', ja: '「帳面は一度合わせておきました。数字に間違いはない。あとは腕次第です。」', en: '"I went over the books for you. The numbers hold. The rest is your hands."' }
+    ],
+    [
+      { zh: '「這張圖是你祖父二十幾歲畫的。那年冬天木框裂了一整排，他在我這裡住了一個月。」', ja: '「この図はお前の爺さんが二十そこそこで描いた。あの冬は木枠が一列まるごと割れて、うちにひと月泊まっていった。」', en: '"Your grandpa drew this chart in his twenties. A whole row of frames cracked that winter, and he stayed here a month."' },
+      { zh: '「天冷木頭會縮，釘距要放寬一點。圖上都寫著。」', ja: '「寒いと木は縮む。釘の間は少し広く取る。図に全部書いてある。」', en: '"Wood shrinks in the cold, so the pins sit a little wider. It\'s all on the chart."' },
+      { zh: '「框我照圖修好了。圖你也帶走。」', ja: '「枠は図のとおりに直した。図も持っていけ。」', en: '"I fixed the frame to the chart. Take the chart with you too."' }
+    ],
+    [
+      { zh: '「博多的印章、道後的貝殼、祇園的扇子，都比你早到。」', ja: '「博多の印、道後の貝、祇園の扇。どれも君より先に着いたよ。」', en: '"The Hakata seal, the Dogo shell, the Gion fan. They all got here before you."' },
+      { zh: '「每一件都附了一句話：『他打得過』。」', ja: '「どれにも一言添えてあった。『あの子なら勝てる』とね。」', en: '"Each came with the same note: \'He can win.\'"' },
+      { zh: '「沙漏吏算利息算得很快。別看他的沙漏，看你的珠子。」', ja: '「砂時計役人は利息の勘定が速い。砂時計は見るな。自分の玉を見ていなさい。」', en: '"The hourglass auditor counts interest fast. Don\'t watch his hourglass. Watch your marbles."' }
+    ],
+    [
+      { zh: '「你祖父走了以後，這盞燈籠就沒再點過。今天是我叫人點的。」', ja: '「お前の爺さんが逝ってから、この提灯は一度も灯らなかった。今日はわしが灯させた。」', en: '"This lantern hasn\'t been lit since your grandpa passed. I had it lit today."' },
+      { zh: '「地契被帝都收進土藏了。土藏番那個人不壞，只是照規矩辦事。」', ja: '「権利書は帝都が土蔵にしまい込んだ。土蔵番は悪い男じゃない。決まりどおりにやっているだけだ。」', en: '"The capital locked the deed in the storehouse. The keeper isn\'t a bad man. He just follows the rules."' },
+      { zh: '「街坊都在外面。你慢慢打，不用急。」', ja: '「町のみんなは表にいる。急がんでいい、ゆっくり打て。」', en: '"The neighbors are all outside. Take your time."' }
+    ],
+    [
+      { zh: '「總裁每個禮拜四都來，坐最裡面那一桌。」', ja: '「総裁は毎週木曜にいらっしゃるの。いちばん奥の席にね。」', en: '"The President comes every Thursday. He takes the table at the very back."' },
+      { zh: '「他說手打的台子沒有效率。我問他，那你怎麼每次都玩到打烊。」', ja: '「手打ちの台は効率が悪いとおっしゃるから、ではなぜ毎回閉店まで打つの、と訊いたわ。」', en: '"He says hand-set boards are inefficient. So I asked why he plays until closing every time."' },
+      { zh: '「他沒有回答。你去替我問問。」', ja: '「答えはなかった。あなたが代わりに訊いてきて。」', en: '"He didn\'t answer. Go and ask him for me."' }
+    ],
+    [
+      { zh: '「你就是淺草那家店的孫子。那張帳單是我簽的，我記得。」', ja: '「君が浅草のあの店の孫か。あの請求書に署名したのは私だ。覚えている。」', en: '"So you\'re the grandson from the Asakusa parlor. I signed that bill myself. I remember."' },
+      { zh: '「全國三百家老店，我買下了兩百九十家。剩下的十家，都站在你身後。」', ja: '「全国三百の老舗のうち、二百九十は買い取った。残りの十は、みな君の後ろに立っている。」', en: '"Of three hundred old parlors, I bought two hundred and ninety. The last ten are all standing behind you."' },
+      { zh: '「上台吧。這一局打完，帳就兩清。」', ja: '「台に着きたまえ。この一局で、勘定は終わりだ。」', en: '"Take the board. When this game ends, the account is settled."' }
+    ]
+  ];
+  // 旅途一幕的台詞：旁白一句，接著引路人開口
+  function chapterJourneyLines(ch) {
+    const st = CHAPTER_STORY[ch];
+    const lines = [{ who: '', face: `sp${ch}`, text: T(st, 'note') }];
+    (CHAPTER_TALK[ch] || []).forEach(t => lines.push({ who: T(st, 'speaker'), face: `sp${ch}`, text: L(t.zh, t.ja, t.en) }));
+    return lines;
+  }
+
   // 序章與結局（bg = 背景用哪一區的遠景；who 空白 = 旁白）
   const STORY_PROLOGUE = [
     { bg: 7, zh: '昭和的尾聲，淺草的老遊技場收到一張帝都造幣社的併購帳單。', ja: '昭和の終わり、浅草の古い遊技場に、帝都造幣社から買収の請求書が届いた。', en: 'As the Showa era winds down, an old Asakusa parlor receives a buyout bill from the Imperial Mint Co.' },
@@ -637,7 +697,15 @@
   ];
   const STORY_EPILOGUE = [
     { bg: 9, zh: '帝都總裁台的齒輪，停了。', ja: '帝都総裁台の歯車が、止まった。', en: "The President's golden gears grind to a halt." },
+    { bg: 9, face: 'bs9', whoZh: '帝都造幣總裁', whoJa: '帝都造幣総裁', whoEn: 'Mint President', zh: '「帳單作廢。……那張台子，改天讓我也打一局。」', ja: '「請求書は取り下げる。……あの台、いつか私にも一局打たせてくれ。」', en: '"The bill is void. ...That board. Let me play a game on it someday."' },
+    { bg: 8, face: 'sp8', whoZh: '銀座俱樂部媽媽桑', whoJa: '銀座クラブのママ', whoEn: 'Ginza Club Mama', zh: '「禮拜四那一桌，我照樣替他留著。」', ja: '「木曜の奥の席は、これからも空けておくわ。」', en: '"I\'ll keep his Thursday table for him, same as always."' },
+    { bg: 6, face: 'sp6', whoZh: '下町修錶匠', whoJa: '下町の時計師', whoEn: 'Shitamachi Watchmaker', zh: '「牆上的信物我一件一件寄回去了，每一件都附了一句話：『打贏了』。」', ja: '「壁の証はひとつずつ送り返したよ。どれにも一言添えてね。『勝った』と。」', en: '"I sent the keepsakes back one by one. Each with a note: \'He won.\'"' },
+    { bg: 5, face: 'sp5', whoZh: '小樽木匠頭領', whoJa: '小樽の木工棟梁', whoEn: 'Otaru Master Carpenter', zh: '「那張圖留在你店裡吧。木框再裂，寫信來。」', ja: '「あの図は店に置いておけ。また枠が割れたら手紙をよこせ。」', en: '"Keep the chart at your parlor. If a frame cracks again, write to me."' },
+    { bg: 3, face: 'sp3', whoZh: '祇園茶屋老闆娘', whoJa: '祇園茶屋の女将', whoEn: 'Gion Teahouse Mistress', zh: '「祇園的台子有人修了。下次來，換我請你喝茶。」', ja: '「祇園の台にも直し手ができました。次にいらしたら、お茶はこちらで持ちます。」', en: '"Gion\'s board has someone to mend it now. Next time you come, the tea is on me."' },
+    { bg: 1, face: 'sp1', whoZh: '道後湯屋女將', whoJa: '道後湯屋の女将', whoEn: 'Dogo Onsen Okami', zh: '「通知我撕了。」', ja: '「あの通知、剥がしたよ。」', en: '"I tore the notice down."' },
+    { bg: 0, face: 'sp0', whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「麵幫你留著。回程記得繞過來。」', ja: '「麺は取っておく。帰りに寄っていけ。」', en: '"I\'m saving you a bowl. Stop by on your way home."' },
     { bg: 7, zh: '各地的老店照常開門，祖父的淺草老店也保住了。', ja: '各地の老舗はいつも通り暖簾を掲げ、祖父の浅草の店も守られた。', en: "Old parlors across Japan open as usual, and Grandpa's Asakusa shop is safe." },
+    { bg: 7, face: 'sp7', whoZh: '淺草町內會長', whoJa: '浅草の町会長', whoEn: 'Asakusa Elder', zh: '「燈籠今晚不熄。你祖父的位子，現在是你的了。」', ja: '「今夜は提灯を消さん。爺さんの席は、もうお前のものだ。」', en: '"The lantern stays lit tonight. Your grandpa\'s seat is yours now."' },
     { bg: 7, zh: '今晚，店裡又響起銅釘的聲音。', ja: '今夜、店にまた真鍮釘の音が響く。', en: 'Tonight, brass pins ring in the parlor again.' }
   ];
   const storyLines = arr => arr.map(l => ({ bg: l.bg, face: l.face, who: l.whoZh ? L(l.whoZh, l.whoJa, l.whoEn) : '', text: L(l.zh, l.ja, l.en) }));
@@ -4710,7 +4778,8 @@
       upgrades: L('齒輪改造', '歯車改造', 'Upgrades'),
       codex: L('手帖懸賞', '手帖', 'Codex'),
       story: L('劇情', '物語', 'Story'),
-      shop: L('商店', '売店', 'Shop')
+      shop: L('商店', '売店', 'Shop'),
+      rank: L('排行榜', '番付表', 'Ranking')
     };
     bTabs.forEach(t => { if (tabNames[t.dataset.tab]) t.textContent = tabNames[t.dataset.tab]; });
     backToHubBtn.textContent = L('番付', '番付', 'Hub');
@@ -4831,7 +4900,8 @@
       upgrades: clearedCnt >= 1,
       codex: clearedCnt >= 1,
       story: true,
-      shop: true
+      shop: true,
+      rank: true
     };
     if (hubKeepsakeBtn) {
       const kCount = (save.artifacts || []).length;
@@ -5377,6 +5447,8 @@
       // 上面已處理
     } else if (activeTab === 'story') {
       renderStoryTab();
+    } else if (activeTab === 'rank') {
+      renderRankTab();
     } else if (viewTab === 'shop') {
       renderShopTab();
     } else if (viewTab === 'marbles') {
@@ -5697,7 +5769,7 @@
           open,
           parts: [{ on: open, t: L('旅途', '旅路', 'Journey') }, { on: bossOn, t: L('首領', '大将', 'Boss') }],
           play: () => {
-            const lines = [{ who: '', face: `sp${ch}`, text: T(st, 'note') }];
+            const lines = chapterJourneyLines(ch);
             if (bossOn) lines.push({ who: T(st, 'boss'), face: `bs${ch}`, text: T(st, 'bossQuote') }, { who: T(st, 'boss'), face: `bs${ch}`, text: T(st, 'bossDefeat') });
             return { badge: L(`第${NUM[ch]}區`, `第${NUM[ch]}区`, `REGION ${ch + 1}`), title: L(ci.zh, ci.ja, ci.en), lines };
           }
@@ -5726,6 +5798,108 @@
         reel.appendChild(card);
       });
       hubContent.appendChild(reel);
+  }
+
+  // ===== 排行榜分頁：自己的位階、位階表、線上前 50 名 =====
+  // 資料來自線上排位（vs_me／vs_leaderboard）。還沒打過排位的人不會因為打開這頁而被建立帳號。
+  const rankState = { me: null, top: null, loading: false, error: false, stale: true };
+  async function rankFetch() {
+    if (rankState.loading) return;
+    rankState.loading = true; rankState.error = false; rankState.stale = false;
+    try {
+      const lad = save.ladder && ladderValidId(save.ladder.id) ? save.ladder : null;
+      const [me, top] = await Promise.all([
+        lad ? ladderRpc('vs_me', { p_id: lad.id }).catch(() => null) : Promise.resolve(null),
+        ladderRpc('vs_leaderboard', { p_limit: 50 })
+      ]);
+      rankState.me = me; rankState.top = top || [];
+      if (me && save.ladder) { save.ladder.rating = me.rating; save.ladder.games = me.games; save.ladder.wins = me.wins; persist(); }
+    } catch (_) {
+      rankState.error = true;
+    }
+    rankState.loading = false;
+    if (activeTab === 'rank' && !run) renderHub();
+  }
+  function renderRankTab() {
+    const online = netHasServer();
+    if (online && rankState.stale && !rankState.loading) rankFetch();
+    const lad = save.ladder || null;
+    const me = rankState.me;
+    const rating = me ? me.rating : (lad && lad.rating) || 1000;
+    const games = me ? me.games : (lad && lad.games) || 0;
+    const wins = me ? me.wins : (lad && lad.wins) || 0;
+    const tier = ladderTier(rating);
+    const ti = LADDER_TIERS.indexOf(tier);
+    const next = LADDER_TIERS[ti + 1] || null;
+    const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+
+    const banner = document.createElement('div');
+    banner.className = 'section-banner';
+    banner.innerHTML = `<span>${L('線上排位番付', 'オンライン番付', 'Online Ranking')}</span><small>${L('線上雙人對戰的積分', 'オンライン対戦のレート', 'Rating from online versus')}</small>`;
+    hubContent.appendChild(banner);
+
+    // 自己的位階
+    const mine = document.createElement('div');
+    mine.className = 'rank-me full-span-card';
+    let status;
+    if (games > 0 && me && me.rank) status = L(`第 ${me.rank} 名／共 ${me.total} 人　${me.wins} 勝 ${me.losses} 敗${me.draws ? ` ${me.draws} 和` : ''}`, `${me.rank}位／${me.total}人　${me.wins}勝${me.losses}敗${me.draws ? `${me.draws}分` : ''}`, `#${me.rank} of ${me.total}  ${me.wins}W ${me.losses}L${me.draws ? ` ${me.draws}D` : ''}`);
+    else if (games > 0) status = L(`${wins} 勝／${games} 場`, `${wins}勝／${games}戦`, `${wins}W / ${games} games`);
+    else status = L('還沒打過排位，起始 1000 分。線上雙人對戰打完一場就會上榜。', 'まだランク戦の記録がありません（初期 1000）。オンライン対戦を一戦終えると番付に載ります。', 'No ranked games yet (start: 1000). Finish one online match to get on the board.');
+    const pct = next ? Math.max(0, Math.min(100, Math.round((rating - tier.min) / (next.min - tier.min) * 100))) : 100;
+    const toNext = next
+      ? L(`距離「${next.zh}」還差 ${next.min - rating} 分`, `「${next.ja}」まであと ${next.min - rating}`, `${next.min - rating} to ${next.en}`)
+      : L('已是最高位階', '最高位です', 'Top tier reached');
+    mine.innerHTML =
+      `<span class="rank-me-tier" style="background:${tier.col}"><small>${L('你的位階', '現在の位', 'Your tier')}</small><b>${L(tier.zh, tier.ja, tier.en)}</b></span>` +
+      `<span class="rank-me-main"><strong>${esc(ladderName())}</strong><b class="rank-me-rating">${rating}<small>${L('分', '', ' pts')}</small></b><small class="rank-me-status">${status}</small>` +
+      `<span class="rank-bar"><i style="width:${pct}%;background:${tier.col}"></i></span><small class="rank-me-next">${toNext}</small></span>`;
+    hubContent.appendChild(mine);
+
+    // 位階表
+    const tiers = document.createElement('div');
+    tiers.className = 'rank-tiers full-span-card';
+    tiers.innerHTML = LADDER_TIERS.map(t => `<span class="rank-tier-chip ${t === tier ? 'cur' : ''}"><i style="background:${t.col}"></i><b>${L(t.zh, t.ja, t.en)}</b><small>${t.min}+</small></span>`).join('');
+    hubContent.appendChild(tiers);
+
+    // 前 50 名
+    const head = document.createElement('div');
+    head.className = 'rank-head full-span-card';
+    head.innerHTML = `<strong>${L('前 50 名', '上位 50', 'Top 50')}</strong>`;
+    const refresh = document.createElement('button');
+    refresh.type = 'button'; refresh.className = 'sub-pill';
+    refresh.textContent = rankState.loading ? L('讀取中…', '読み込み中…', 'Loading…') : L('重新整理', '更新', 'Refresh');
+    refresh.disabled = rankState.loading || !online;
+    refresh.addEventListener('click', () => { sfxWoodThud(); rankState.stale = true; renderHub(); });
+    head.appendChild(refresh);
+    hubContent.appendChild(head);
+
+    const list = document.createElement('ol');
+    list.className = 'ladder-list rank-list full-span-card';
+    const note = t => { const li = document.createElement('li'); li.className = 'rank-note'; li.textContent = t; list.appendChild(li); };
+    if (!online) note(L('這個版本沒有連上排位伺服器。', 'この版はランク戦サーバーに接続していません。', 'This build is not connected to the ranking server.'));
+    else if (rankState.error) note(L('排位伺服器連線失敗，請稍後按「重新整理」。', 'サーバーに接続できません。しばらくして「更新」を押してください。', 'Could not reach the ranking server. Try Refresh later.'));
+    else if (!rankState.top) note(L('讀取中…', '読み込み中…', 'Loading…'));
+    else if (!rankState.top.length) note(L('目前還沒有人上榜。', 'まだ誰もいません。', 'No one ranked yet.'));
+    else rankState.top.forEach((row, i) => {
+      const li = document.createElement('li');
+      const t = ladderTier(row.rating);
+      const isMe = !!(me && me.rank === i + 1 && me.name === row.name && me.rating === row.rating);
+      if (isMe) li.className = 'me';
+      const noEl = document.createElement('span'); noEl.className = 'rank-no'; noEl.textContent = `${i + 1}`;
+      const tierEl = document.createElement('span'); tierEl.className = 'ladder-tier'; tierEl.textContent = L(t.zh, t.ja, t.en); tierEl.style.background = t.col;
+      const nameEl = document.createElement('span'); nameEl.className = 'ladder-name'; nameEl.textContent = row.name + (isMe ? L('（你）', '（あなた）', ' (you)') : '');
+      const rEl = document.createElement('span'); rEl.className = 'ladder-rating'; rEl.textContent = `${row.rating}`;
+      const gEl = document.createElement('span'); gEl.className = 'ladder-games'; gEl.textContent = L(`${row.wins}/${row.games} 勝`, `${row.wins}/${row.games}勝`, `${row.wins}/${row.games}W`);
+      li.append(noEl, tierEl, nameEl, rEl, gEl);
+      list.appendChild(li);
+    });
+    hubContent.appendChild(list);
+    if (me && me.rank > 50) {
+      const out = document.createElement('p');
+      out.className = 'rank-out full-span-card';
+      out.textContent = L(`你目前第 ${me.rank} 名，還沒進前 50。`, `現在 ${me.rank}位。上位 50 にはまだ入っていません。`, `You are #${me.rank}, outside the top 50.`);
+      hubContent.appendChild(out);
+    }
   }
 
   // ===== 天下御免／對戰道場：圖示磚＋下拉細節面板 =====
@@ -6301,6 +6475,7 @@
       hubStageView = hv === 'map' ? 'map' : 'parlor';
     }
     if (activeTab === 'codex') codexView = 'quests';
+    if (activeTab === 'rank') rankState.stale = true;
     renderHub();
   }));
 
@@ -6690,7 +6865,7 @@
       bg: ch,
       badge: L('旅途', '旅路', 'JOURNEY'),
       title: L(ci.zh, ci.ja, ci.en),
-      lines: [{ who: '', face: `sp${ch}`, text: T(story, 'note') }]
+      lines: chapterJourneyLines(ch)
     }, onDone);
   }
 
