@@ -5911,7 +5911,7 @@
         read('vs_leaderboard', { p_limit: 50 })
       ]);
       rankState.me = me; rankState.top = top || [];
-      if (me && save.ladder) { save.ladder.rating = me.rating; save.ladder.games = me.games; save.ladder.wins = me.wins; persist(); }
+      if (me && save.ladder) { save.ladder.rating = me.rating; save.ladder.games = me.games; save.ladder.wins = me.wins; persist(); ladderGrantRewards(); }
     } catch (_) {
       rankState.error = true;
     }
@@ -5984,6 +5984,23 @@
       `<p class="rank-me-next">${toNext}</p>`;
     drawTierCrest(mine.querySelector('.rank-crest'), ti);
     hubContent.appendChild(mine);
+
+    // ---- 位階入場費與獎勵（高位在上）----
+    ladderGrantRewards();
+    const peakTi = LADDER_TIERS.indexOf(ladderTier(Math.max((lad && lad.peak) || 0, games > 0 ? rating : 0)));
+    const catShort = { crest: L('珠紋', '玉紋', 'Crest'), trail: L('拖尾', '軌跡', 'Trail'), seal: L('落款', '落款', 'Seal') };
+    const perks = document.createElement('div');
+    perks.className = 'rank-perks full-span-card';
+    perks.innerHTML = `<div class="rank-perks-head"><strong>${L('位階入場費與獎勵', '位ごとの入場料と報酬', 'Entry fees & tier rewards')}</strong><small>${L(`持有 ${save.gems} 錠`, `所持 ${save.gems}`, `${save.gems} ingots`)}</small></div><ol>` +
+      LADDER_TIERS.map((t, i) => {
+        const gifts = ladderTierGifts(i);
+        const got = games > 0 && i <= peakTi;
+        return `<li class="${i === ti ? 'cur' : ''}"><span class="ladder-tier" style="background:${t.col}">${L(t.zh, t.ja, t.en)}</span>` +
+          `<span class="rank-perk-fee">${LADDER_FEES[i] ? L(`${LADDER_FEES[i]} 錠／場`, `${LADDER_FEES[i]}／戦`, `${LADDER_FEES[i]}/match`) : L('免入場費', '無料', 'Free')}</span>` +
+          `<span class="rank-perk-gift ${gifts.length && got ? 'got' : ''}">${gifts.length ? gifts.map(g => `${catShort[g.cat]}「${esc(L(g.it.zh, g.it.ja, g.it.en))}」`).join('＋') + (got ? L('・已拿到', '・入手済み', ' · owned') : '') : '—'}</span></li>`;
+      }).reverse().join('') +
+      `</ol><p>${L('入場費在開打時扣，不進對手口袋，贏了也不退。獎勵升上該位階就送，之後掉下來也不收回；外觀鋪買不到。', '入場料は開始時に消費され、相手には渡りません。報酬は昇格時に進呈、降格しても残ります。', 'The fee is spent when the match starts and never goes to your opponent. Rewards are granted on first reaching a tier and are kept.')}</p>`;
+    hubContent.appendChild(perks);
 
     // ---- 前 50 名：番付板 ----
     const board = document.createElement('div');
@@ -6396,8 +6413,10 @@
           story: T(MODE_STORY.dojo, 'online'),
           info: [L('開房拿 4 位數房號，朋友在自己的手機輸入房號加入。你是紅方、朋友是藍方。', '部屋を作って4桁の番号を共有。', 'Create a room and share the 4-digit code.')],
           rules: vsRules,
-          buttons: [netOk
-            ? { label: L('開房／加入', '部屋を作る／参加', 'Host / Join'), onClick: () => netShow('menu') }
+          buttons: [netOk && save.gems < ladderMyFee()
+            ? { label: L(`金錠不足（入場費 ${ladderMyFee()} 錠）`, `金塊不足（入場料 ${ladderMyFee()}）`, `Need ${ladderMyFee()} ingots to enter`), disabled: true, cls: 'secondary' }
+            : netOk
+            ? { label: L('開房／加入', '部屋を作る／参加', 'Host / Join'), sub: ladderMyFee() ? L(`排位入場費 ${ladderMyFee()} 錠`, `入場料 ${ladderMyFee()}`, `Entry fee ${ladderMyFee()}`) : '', onClick: () => netShow('menu') }
             : { label: L('連線伺服器尚未設定', 'サーバー未設定', 'Server not configured'), disabled: true, cls: 'secondary' }]
         })
       }
@@ -6414,7 +6433,7 @@
           info: [ranked
             ? L(`目前 ${lad.rating} 分・${lad.wins}/${lad.games} 勝・${escHtml(ladderTierName(lad.rating))}`, `現在 ${lad.rating}・${lad.wins}/${lad.games}勝`, `Rating ${lad.rating} · ${lad.wins}/${lad.games} wins`)
             : L('打完一場線上對戰就上榜，起始 1000 分。', 'オンライン対戦1戦で番付入り（初期1000）。', 'Finish one online match to get ranked (start 1000).')],
-          rules: L('線上對戰贏了加分、輸了扣分，分數決定階級：見習 → 三等 → 二等 → 一等 → 名人 → 達人 → 番長。', '勝てば加点、負ければ減点。', 'Win to gain, lose to drop. Tiers rise with rating.'),
+          rules: L(`線上對戰贏了加分、輸了扣分，分數決定階級：見習 → 三等 → 二等 → 一等 → 名人 → 達人 → 番長。二等起每場收入場費（${LADDER_FEES.filter(x => x).join('／')} 錠），開打時扣、不進對手口袋；一等以上升階送專屬珠紋與落款。`, '勝てば加点、負ければ減点。', 'Win to gain, lose to drop. Tiers rise with rating.'),
           buttons: [{ label: L('看排行榜', '番付を見る', 'View Ranking'), cls: 'secondary', onClick: () => openLadderBoard() }]
         })
       });
@@ -6472,7 +6491,7 @@
   // 御守的門檻寫在 VS_CHARMS.spend；這裡是御守以外的回饋。ingot = 金錠數；cos = [類別, id]（對戰外觀鋪的現成品項）
   // 規格第 10.2 節。之後由伺服器依累積消費發放；已經有的外觀改折金錠（照外觀鋪售價）。
   const SPEND_REWARDS = [
-    { spend: 300, ingot: 100 }, { spend: 600, cos: ['crest', 'star'] },
+    { spend: 150, ingot: 50 }, { spend: 300, ingot: 100 }, { spend: 600, cos: ['crest', 'star'] },
     { spend: 1500, ingot: 200 }, { spend: 2000, cos: ['trail', 'ink'] },
     { spend: 4000, ingot: 400 }, { spend: 5000, cos: ['seal', 'tenka'] }, { spend: 6500, ingot: 500 },
     { spend: 10000, cos: ['trail', 'spark'] }, { spend: 12500, ingot: 800 }, { spend: 15000, cos: ['crest', 'ryu'] },
@@ -8154,7 +8173,11 @@
       { id: 'fuku', zh: '福字', ja: '福字', en: 'Fortune', price: 200, g: '福' },
       { id: 'sho', zh: '勝字', ja: '勝字', en: 'Victory', price: 250, g: '勝' },
       { id: 'ryu', zh: '龍字', ja: '龍字', en: 'Dragon', price: 350, g: '龍' },
-      { id: 'rai', zh: '雷紋', ja: '雷紋', en: 'Thunder', price: 450, g: '雷' }
+      { id: 'rai', zh: '雷紋', ja: '雷紋', en: 'Thunder', price: 450, g: '雷' },
+      // 位階獎勵：買不到，升上該位階就送（rank = LADDER_TIERS 的索引）
+      { id: 'mei', zh: '名人紋', ja: '名人紋', en: 'Master Crest', rank: 4, g: '名' },
+      { id: 'tatsu', zh: '達人紋', ja: '達人紋', en: 'Grandmaster Crest', rank: 5, g: '達' },
+      { id: 'ban', zh: '番長紋', ja: '番長紋', en: 'Boss Crest', rank: 6, g: '番' }
     ],
     trail: [
       { id: 'plain', zh: '本色', ja: '標準', en: 'Classic', price: 0 },
@@ -8168,7 +8191,11 @@
       { id: 'ippon', zh: '一本', ja: '一本', en: '一本', price: 150 },
       { id: 'daisho', zh: '大勝利', ja: '大勝利', en: '大勝利', price: 200 },
       { id: 'muso', zh: '無雙', ja: '無双', en: '無雙', price: 250 },
-      { id: 'senryo', zh: '千兩', ja: '千両', en: '千兩', price: 300 }
+      { id: 'senryo', zh: '千兩', ja: '千両', en: '千兩', price: 300 },
+      { id: 'r_itto', zh: '一等', ja: '一等', en: '一等', rank: 3 },
+      { id: 'r_meijin', zh: '名人', ja: '名人', en: '名人', rank: 4 },
+      { id: 'r_tatsujin', zh: '達人', ja: '達人', en: '達人', rank: 5 },
+      { id: 'r_bancho', zh: '番長', ja: '番長', en: '番長', rank: 6 }
     ]
   };
   const VS_COS_CATS = ['crest', 'trail', 'seal'];
@@ -9600,7 +9627,7 @@
         const card = document.createElement('div');
         const owned = vsCosOwned(cat, it.id);
         const mine = save.vsCos.equip[0][cat] === it.id;
-        card.className = `vs-shop-item ${owned ? 'owned' : ''} ${mine ? 'equipped' : ''} ${it.price >= 350 ? 'deluxe' : ''}`;
+        card.className = `vs-shop-item ${owned ? 'owned' : ''} ${mine ? 'equipped' : ''} ${it.price >= 350 || it.rank != null ? 'deluxe' : ''}`;
         const prev = document.createElement('div');
         prev.className = `vs-shop-prev prev-${cat}`;
         if (cat === 'seal') {
@@ -9624,7 +9651,13 @@
         card.appendChild(nm);
         const act = document.createElement('div');
         act.className = 'vs-shop-act';
-        if (!owned) {
+        if (!owned && it.rank != null) {
+          const rt = LADDER_TIERS[it.rank];
+          const lk = document.createElement('span');
+          lk.className = 'vs-shop-rank';
+          lk.textContent = L(`升上「${rt.zh}」送`, `「${rt.ja}」昇格で進呈`, `Reach ${rt.en}`);
+          act.appendChild(lk);
+        } else if (!owned) {
           const buy = document.createElement('button');
           buy.type = 'button';
           buy.className = 'enamel-btn primary';
@@ -10203,6 +10236,31 @@
   ];
   function ladderTier(r) { let t = LADDER_TIERS[0]; LADDER_TIERS.forEach(x => { if (r >= x.min) t = x; }); return t; }
   function ladderTierName(r) { const t = ladderTier(r); return L(t.zh, t.ja, t.en); }
+  // 排位入場費（金錠）：依自己目前的位階收，開打時扣、扣了就銷毀，不進對手口袋，贏了也不退（規格第 10.3 節）
+  const LADDER_FEES = [0, 0, 15, 30, 50, 80, 120];
+  function ladderFee(r) { return LADDER_FEES[LADDER_TIERS.indexOf(ladderTier(r))] || 0; }
+  function ladderMyFee() { return save.ladder && save.ladder.id ? ladderFee(save.ladder.rating || 1000) : 0; }
+  // 某位階的獎勵（帶 rank 的對戰外觀）
+  function ladderTierGifts(ti) {
+    const out = [];
+    VS_COS_CATS.forEach(cat => VS_COS[cat].forEach(it => { if (it.rank === ti) out.push({ cat, it }); }));
+    return out;
+  }
+  // 位階獎勵：曾經升到的最高位階以下的都送，掉下來不收回。回傳這次新拿到的
+  function ladderGrantRewards() {
+    if (!save.ladder || !(save.ladder.games > 0)) return [];
+    vsCosEnsure();
+    const peak = Math.max(save.ladder.peak || 0, save.ladder.rating || 0);
+    save.ladder.peak = peak;
+    const top = LADDER_TIERS.indexOf(ladderTier(peak));
+    const got = [];
+    for (let ti = 0; ti <= top; ti++) ladderTierGifts(ti).forEach(g => {
+      const key = `${g.cat}:${g.it.id}`;
+      if (!save.vsCos.owned.includes(key)) { save.vsCos.owned.push(key); got.push(g.it); }
+    });
+    if (got.length) persist();
+    return got;
+  }
   function ladderValidId(x) { return typeof x === 'string' && /^[0-9a-f-]{36}$/i.test(x) ? x : null; }
   function ladderName() { return String(save.playerName || '').trim().slice(0, 12) || L('無名氏', '名無し', 'Anonymous'); }
 
@@ -10236,6 +10294,10 @@
     const lids = ladderLids();
     if (!lids || lids[net.side] !== save.ladder.id) return;
     vs.ladderStarted = vs.matchId;
+    // 入場費：進線上對戰前已擋過金錠不足；這裡萬一不夠就有多少扣多少
+    const fee = Math.min(save.gems, ladderFee(save.ladder.rating || 1000));
+    vs.ladderFeePaid = fee;
+    if (fee > 0) { save.gems -= fee; persist(); hubGemsEl.textContent = save.gems; }
     const body = { p_match: vs.matchId, p_id: save.ladder.id, p_secret: save.ladder.secret || '', p_opp: lids[1 - net.side] };
     (async () => {
       for (let i = 0; i < 3; i++) {
@@ -10319,7 +10381,8 @@
     vs.ladderDone = vs.matchId;
     const me = net.side;
     const md = vs.modal || {};
-    const say = t => { if (run && run.vs === vs) vsLadderLine.textContent = t; };
+    const feeTxt = vs.ladderFeePaid ? L(`　入場費 ${vs.ladderFeePaid} 錠`, `　入場料 ${vs.ladderFeePaid}`, `  Entry fee ${vs.ladderFeePaid}`) : '';
+    const say = t => { if (run && run.vs === vs) vsLadderLine.textContent = t + feeTxt; };
     let lad;
     try { lad = await ladderEnsure(); } catch (_) { say(L('排位伺服器連線失敗，本場不計分。', 'ランク戦サーバーに接続できず、今回は記録されません。', 'Ranked server unreachable; not recorded.')); return; }
     const opp = vs.lids && vs.lids[1 - me];
@@ -10332,13 +10395,15 @@
       if (r && r.status === 'done') {
         save.ladder.rating = r.rating; save.ladder.games = r.games; save.ladder.wins = r.wins;
         persist();
+        const gifts = ladderGrantRewards();
+        const giftTxt = gifts.length ? L(`　位階獎勵：${gifts.map(g => g.zh).join('、')}`, `　昇格報酬：${gifts.map(g => g.ja).join('・')}`, `  Tier reward: ${gifts.map(g => g.en).join(', ')}`) : '';
         const d = r.delta >= 0 ? `+${r.delta}` : `${r.delta}`;
         const tierUp = ladderTier(r.rating) !== ladderTier(r.before);
         say(r.capped
           ? L(`同一對手 24 小時內已達計分上限，本場不加減分（${r.rating}・${ladderTierName(r.rating)}）`, `同じ相手との24時間上限に達したため変動なし（${r.rating}）`, `Daily cap vs this opponent reached; no change (${r.rating})`)
           : L(`排位積分 ${r.before} → ${r.rating}（${d}）・${ladderTierName(r.rating)}${tierUp ? '　階級變動！' : ''}`,
               `ランク ${r.before} → ${r.rating}（${d}）・${ladderTierName(r.rating)}${tierUp ? '　昇降格！' : ''}`,
-              `Rating ${r.before} → ${r.rating} (${d}) · ${ladderTierName(r.rating)}${tierUp ? '  New tier!' : ''}`));
+              `Rating ${r.before} → ${r.rating} (${d}) · ${ladderTierName(r.rating)}${tierUp ? '  New tier!' : ''}`) + giftTxt);
         return;
       }
       if (r && r.status === 'disputed') { say(L('雙方回報結果不一致，本場不計分。', '双方の結果が一致せず、記録されません。', 'Results disagree; not recorded.')); return; }

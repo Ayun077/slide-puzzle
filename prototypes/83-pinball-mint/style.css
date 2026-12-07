@@ -3242,6 +3242,24 @@ html[data-lang="ja"] .charm-cell.locked::after { content: '未解放'; }
 /* 御守袋 v4：未解鎖整格灰掉，不另外寫字 */
 .charm-cell.locked { filter: grayscale(1); opacity: 0.5; }
 
+/* 排行榜：位階入場費與獎勵表 */
+.rank-perks { padding: 8px 10px; background: linear-gradient(180deg, #fbf4e4, #efe2c4); border: 2px solid #3a2618; box-shadow: inset 0 0 0 2px #fbf4e4, inset 0 0 0 3px #c9b08a; white-space: normal; text-align: left; }
+.rank-perks-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.rank-perks-head strong { font-family: var(--font-display); font-size: 14px; color: var(--ink); }
+.rank-perks-head small { font-size: 11px; color: var(--crimson); font-weight: 800; }
+.rank-perks ol { list-style: none; margin: 0; padding: 0; }
+.rank-perks li { display: grid; grid-template-columns: 46px 68px 1fr; align-items: center; gap: 6px; padding: 4px 2px; border-top: 1px dashed #c9b08a; font-size: 11.5px; color: var(--ink); }
+.rank-perks li:first-child { border-top: 0; }
+.rank-perks li.cur { background: rgba(201, 151, 59, 0.2); box-shadow: inset 3px 0 0 var(--crimson); }
+.rank-perks .ladder-tier { color: #fff8ea; font-weight: 800; font-size: 11px; text-align: center; padding: 2px 0; border-radius: 3px; }
+.rank-perk-fee { font-weight: 800; white-space: nowrap; }
+.rank-perk-gift { color: #6b5440; line-height: 1.3; }
+.rank-perk-gift.got { color: #1c5e48; font-weight: 800; }
+.rank-perks p { margin: 6px 0 0; font-size: 10.5px; line-height: 1.45; color: #6b5440; }
+/* 位階落款：黑漆底金字金邊 */
+.vs-seal[class*="seal-r_"] { --seal-rot: -5deg; color: #f5dc8c; background: linear-gradient(170deg, #4a2a18, #2b1910); border: 3px double #c9973b; letter-spacing: 0.1em; }
+.vs-shop-rank { font-size: 11px; font-weight: 800; color: var(--crimson); text-align: center; flex: 1; line-height: 1.3; }
+
 /* 商店儲值回饋路：橫向滑動的一排檔位；御守格較大、金框；下一檔朱色虛線，其餘未拿到的淡掉 */
 .spend-road { display: flex; gap: 5px; overflow-x: auto; padding: 2px 1px 6px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
 .spend-cell { flex: 0 0 74px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; padding: 6px 3px 5px; background: #fff8ea; border: 1.5px solid #b59b76; border-radius: 6px; cursor: pointer; font: inherit; color: var(--ink); scroll-snap-align: start; }
