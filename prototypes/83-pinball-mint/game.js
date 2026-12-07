@@ -9020,7 +9020,7 @@
     try { await authRefreshUser(); } catch (_) {}
     if (flow === 'signin' && save.ladder && save.ladder.auth && save.ladder.uid !== authSession.user.id) save.ladder = null; // 換了帳號：排位資料重新跟伺服器要
     authNotice = authLinked()
-      ? L('已綁定 Google 帳號。換手機時用同一個 Google 帳號登入就能找回。', 'Google アカウントと連携しました。', 'Google account linked. Sign in with it on a new phone to recover.')
+      ? L('綁定成功！', '連携しました！', 'Linked!')
       : '';
     return true;
   }
