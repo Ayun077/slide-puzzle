@@ -5216,19 +5216,19 @@
       if (codexView === 'quests') hubContent.appendChild(cBanner);
 
       if (codexView === 'quests') {
-      // Summary Stats
+      // 番付總覽：四格數字加細進度條
       const summary = document.createElement('div');
-      summary.className = 'showa-card full-span-card';
-      summary.innerHTML = `
-        <div class="showa-card-inner">
-          <div class="stat-grid">
-            <div class="stat-cell"><strong>${save.clearedStages.length}/${STAGES.length}</strong>${L('過關','クリア','Cleared')}</div>
-            <div class="stat-cell"><strong>${save.unlockedMarbles.length}/10</strong>${L('彈珠','玉','Marbles')}</div>
-            <div class="stat-cell"><strong>${save.discoveredRelics.length}/12</strong>${L('緣起物','縁起物','Relics')}</div>
-            <div class="stat-cell"><strong>${save.endlessBestWave}${L('波','波','W')}</strong>${L('無盡紀錄','無尽記録','Endless')}</div>
-          </div>
-        </div>
-      `;
+      summary.className = 'showa-card full-span-card ledger-card';
+      const ledgerCell = (num, max, label, unit) => {
+        const pct = max ? Math.min(100, Math.round(num / max * 100)) : 0;
+        return `<div class="ledger-cell"><strong>${num}<small>${max ? `/${max}` : unit}</small></strong><span>${label}</span>${max ? `<i class="ledger-bar"><b style="width:${pct}%"></b></i>` : '<i class="ledger-bar ledger-bar-none"></i>'}</div>`;
+      };
+      summary.innerHTML = `<div class="showa-card-inner"><div class="ledger-grid">
+        ${ledgerCell(save.clearedStages.length, STAGES.length, L('過關','クリア','Cleared'))}
+        ${ledgerCell(save.unlockedMarbles.length, MARBLES.length, L('彈珠','玉','Marbles'))}
+        ${ledgerCell(save.discoveredRelics.length, RELICS.length, L('緣起物','縁起物','Relics'))}
+        ${ledgerCell(save.endlessBestWave, 0, L('無盡紀錄','無尽記録','Endless'), L('波','波','W'))}
+      </div></div>`;
       hubContent.appendChild(summary);
       }
 
@@ -5273,98 +5273,107 @@
       }
 
       if (codexView === 'quests') {
-      // Daily Quests
+      // ---- 本日懸賞：木板上貼三張懸賞札 ----
+      const quests = getDailyQuests();
+      const qState = q => {
+        const cur = Math.min(q.target, save.dailyStats[q.key] || 0);
+        return { cur, done: cur >= q.target, claimed: save.claimedDailyQuests.includes(q.id) };
+      };
+      const qDone = quests.filter(q => qState(q).done).length;
+      const now = new Date();
+      const left = Math.max(0, new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now);
+      const hh = Math.floor(left / 3600000), mm = Math.floor(left / 60000) % 60;
       const qBanner = document.createElement('div');
       qBanner.className = 'section-banner';
-      qBanner.innerHTML = `<span>${L('本日懸賞任務','本日の懸賞任務','Daily Quests')}</span><small>${getTodayKey()}</small>`;
+      qBanner.innerHTML = `<span>${L('本日懸賞','本日の懸賞','Daily Bounties')}<em class="banner-count">${qDone}/${quests.length}</em></span><small>${L(`${hh} 時 ${mm} 分後換榜`, `あと${hh}時間${mm}分で更新`, `New board in ${hh}h ${mm}m`)}</small>`;
       hubContent.appendChild(qBanner);
 
-      getDailyQuests().forEach(q => {
-        const cur = Math.min(q.target, save.dailyStats[q.key] || 0);
-        const done = cur >= q.target;
-        const claimed = save.claimedDailyQuests.includes(q.id);
-        const card = document.createElement('div');
-        card.className = `showa-card ${claimed ? 'equipped' : ''}`;
-        card.innerHTML = `
-          <div class="showa-card-inner">
-            <div class="card-title-row">
-              <h3>${T(q, 'title')}</h3>
-              <span class="hanko-mini ${claimed ? '' : 'jade'}">${claimed ? L('濟','済','OK') : `+${q.reward}`}</span>
-            </div>
-            <div class="card-info">${T(q, 'desc')} (${cur}/${q.target})</div>
+      const board = document.createElement('div');
+      board.className = 'bounty-board full-span-card';
+      quests.forEach((q, i) => {
+        const { cur, done, claimed } = qState(q);
+        const pct = Math.round(cur / q.target * 100);
+        const slip = document.createElement('div');
+        slip.className = `bounty-slip ${claimed ? 'claimed' : done ? 'ready' : ''}`;
+        slip.style.setProperty('--tilt', `${[-0.6, 0.5, -0.3][i % 3]}deg`);
+        slip.innerHTML = `
+          <div class="bounty-reward"><canvas width="72" height="44"></canvas><b>+${q.reward}</b></div>
+          <div class="bounty-body">
+            <h4>${T(q, 'title')}</h4>
+            <p>${T(q, 'desc')}</p>
+            <div class="bounty-prog"><i class="bounty-bar"><b style="width:${pct}%"></b></i><small>${cur}/${q.target}</small></div>
           </div>
-        `;
-        const btn = document.createElement('button');
-        btn.className = claimed ? 'enamel-btn active-eq' : done ? 'enamel-btn primary' : 'enamel-btn secondary';
-        btn.textContent = claimed ? L('已領賞','受取済','Claimed') : done ? `${L('領取','受取','Claim')} +${q.reward}` : L('進行中','進行中','In Progress');
-        btn.disabled = claimed || !done;
-        btn.addEventListener('click', () => {
-          if (done && !claimed) {
+          <div class="bounty-act"></div>`;
+        const ic = slip.querySelector('canvas').getContext('2d');
+        ic.setTransform(2, 0, 0, 2, 0, 0);
+        drawIngotBar(ic, 18, 20, 26);
+        const act = slip.querySelector('.bounty-act');
+        if (claimed) {
+          act.innerHTML = `<span class="bounty-stamp">${L('済','済','Paid')}</span>`;
+        } else if (done) {
+          const btn = document.createElement('button');
+          btn.className = 'enamel-btn primary bounty-claim';
+          btn.textContent = L('領賞', '受取', 'Claim');
+          btn.addEventListener('click', () => {
             save.gems += q.reward;
             save.claimedDailyQuests.push(q.id);
             persist(); sfxChinJara(); renderHub();
-          }
-        });
-        card.querySelector('.showa-card-inner').appendChild(btn);
-        hubContent.appendChild(card);
+          });
+          act.appendChild(btn);
+        } else {
+          act.innerHTML = `<span class="bounty-pct">${pct}<small>%</small></span>`;
+        }
+        board.appendChild(slip);
       });
+      hubContent.appendChild(board);
 
-      // Achievements
+      // ---- 實績印章帳：可領的排前面，領過蓋朱印 ----
+      const achRows = ACHIEVEMENTS.map(a => ({ a, unlocked: a.check(), claimed: save.claimedAch.includes(a.id) }));
+      const achReady = achRows.filter(r => r.unlocked && !r.claimed).length;
       const aBanner = document.createElement('div');
       aBanner.className = 'section-banner';
-      aBanner.innerHTML = `<span>${L('昭和實績印章帳','昭和実績スタンプ帳','Achievements')}</span><small>${save.claimedAch.length}/${ACHIEVEMENTS.length}</small>`;
+      aBanner.innerHTML = `<span>${L('昭和實績印章帳','昭和実績スタンプ帳','Achievements')}${achReady ? `<em class="banner-count ready">${L(`${achReady} 個可領`, `${achReady}件受取可`, `${achReady} ready`)}</em>` : ''}</span><small>${save.claimedAch.length}/${ACHIEVEMENTS.length}</small>`;
       hubContent.appendChild(aBanner);
 
-      ACHIEVEMENTS.forEach(a => {
-        const unlocked = a.check();
-        const claimed = save.claimedAch.includes(a.id);
-        const card = document.createElement('div');
-        card.className = `showa-card ${claimed ? 'equipped' : ''}`;
-        card.innerHTML = `
-          <div class="showa-card-inner">
-            <div class="card-title-row">
-              <h3>${T(a, 'name')}</h3>
-              <span class="hanko-mini ${claimed ? '' : 'jade'}">${claimed ? L('濟','済','OK') : `+${a.reward}`}</span>
-            </div>
-            <div class="card-info">${T(a, 'desc')}</div>
-          </div>
-        `;
-        const btn = document.createElement('button');
-        btn.className = claimed ? 'enamel-btn active-eq' : unlocked ? 'enamel-btn primary' : 'enamel-btn secondary';
-        btn.textContent = claimed ? L('已蓋印','捺印済','Claimed') : unlocked ? `${L('領取','受取','Claim')} +${a.reward}` : L('未達成','未達成','Locked');
-        btn.disabled = claimed || !unlocked;
-        btn.addEventListener('click', () => {
-          if (unlocked && !claimed) {
+      const achGrid = document.createElement('div');
+      achGrid.className = 'seal-book full-span-card';
+      const rank = r => (r.unlocked && !r.claimed ? 0 : r.claimed ? 2 : 1);
+      achRows.slice().sort((x, y) => rank(x) - rank(y)).forEach(({ a, unlocked, claimed }) => {
+        const cell = document.createElement(unlocked && !claimed ? 'button' : 'div');
+        cell.className = `seal-cell ${claimed ? 'claimed' : unlocked ? 'ready' : 'locked'}`;
+        const glyph = T(a, 'name').trim().charAt(0);
+        cell.innerHTML = `
+          <span class="seal-ring"><span>${glyph}</span></span>
+          <b>${T(a, 'name')}</b>
+          <small>${T(a, 'desc')}</small>
+          <em>${claimed ? L('已蓋印','捺印済','Stamped') : unlocked ? `${L('領','受取','Claim')} +${a.reward}` : `+${a.reward}`}</em>`;
+        if (unlocked && !claimed) {
+          cell.type = 'button';
+          cell.addEventListener('click', () => {
             save.gems += a.reward;
             save.claimedAch.push(a.id);
             persist(); sfxChinJara(); renderHub();
-          }
-        });
-        card.querySelector('.showa-card-inner').appendChild(btn);
-        hubContent.appendChild(card);
+          });
+        }
+        achGrid.appendChild(cell);
       });
+      hubContent.appendChild(achGrid);
 
-      // Relic Codex
+      // ---- 緣起物御守圖鑑：小格子，沒見過的只留問號 ----
       const rBanner = document.createElement('div');
       rBanner.className = 'section-banner';
-      rBanner.innerHTML = `<span>${L('緣起物御守圖鑑','縁起物お守り図鑑','Relic Codex')}</span><small>${L('局內抽取解鎖','プレイ中に入手','In-run Unlock')}</small>`;
+      rBanner.innerHTML = `<span>${L('緣起物御守圖鑑','縁起物お守り図鑑','Relic Codex')}<em class="banner-count">${save.discoveredRelics.length}/${RELICS.length}</em></span><small>${L('波次補給中取得','波の補給で入手','Found in wave drafts')}</small>`;
       hubContent.appendChild(rBanner);
-
+      const relicGrid = document.createElement('div');
+      relicGrid.className = 'relic-book full-span-card';
       RELICS.forEach(rel => {
         const seen = save.discoveredRelics.includes(rel.id);
-        const card = document.createElement('div');
-        card.className = `showa-card ${seen ? '' : 'locked-card'}`;
-        card.innerHTML = `
-          <div class="showa-card-inner">
-            <div class="card-title-row">
-              <h3>${seen ? T(rel, 'name') : L('未發見御守','未発見のお守り','Undiscovered')}</h3>
-              <span class="hanko-mini jade">${seen ? rel.glyph : '?'}</span>
-            </div>
-            <div class="card-info">${seen ? T(rel, 'desc') : L('於波次突破補給中取得後登錄圖鑑。','波クリア補給で入手すると図鑑に登録されます。','Acquire in wave draft to unlock.')}</div>
-          </div>
-        `;
-        hubContent.appendChild(card);
+        const cell = document.createElement('div');
+        cell.className = `relic-cell ${seen ? '' : 'unseen'}`;
+        cell.innerHTML = `<span class="relic-glyph">${seen ? rel.glyph : '？'}</span><b>${seen ? T(rel, 'name') : L('未發見','未発見','Unknown')}</b><small>${seen ? T(rel, 'desc') : L('補給中抽到後登錄','補給で入手すると登録','Draft it to record')}</small>`;
+        relicGrid.appendChild(cell);
       });
+      hubContent.appendChild(relicGrid);
       }
     }
     updateSidePanels();
