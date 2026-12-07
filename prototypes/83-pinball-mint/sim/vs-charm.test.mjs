@@ -1,7 +1,7 @@
 // 對戰御守測試：node sim/vs-charm.test.mjs
-// 1. 帶御守（含等級）的對局，用同樣的御守設定重跑結果相同；拿掉御守重跑結果不同（證明御守真的有算進去）
+// 1. 帶御守的對局，用同樣的御守設定重跑結果相同；拿掉御守重跑結果不同（證明御守真的有算進去）
 // 2. 勝率實測：BENCH_N=100 node sim/vs-charm.test.mjs
-//    CHARMS=none,wide:1,wide:5 指定藍方要測的御守；RED=toll:1 指定紅方帶的御守（測免租符時用）
+//    CHARMS=none,wide,guard 指定藍方要測的御守；RED=toll 指定紅方帶的御守（測免租符時用）
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -11,7 +11,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const GAME = readFileSync(join(here, '..', 'game.js'), 'utf8');
 const HTML = readFileSync(join(here, '..', 'index.html'), 'utf8');
 const fresh = () => loadShowaHeadless(GAME, HTML, { save: { tutorialDone: true, playerName: 'test' } });
-const parse = t => (!t || t === 'none' ? null : { id: t.split(':')[0], lv: Number(t.split(':')[1] || 1) });
+const parse = t => (!t || t === 'none' ? null : { id: t.split(':')[0] });
 
 // 兩邊都是同一級師傅（藍方內建、紅方測試端代打），只差帶的御守
 function match(stageId, seed, charms, level = 'skilled') {
@@ -31,23 +31,23 @@ function match(stageId, seed, charms, level = 'skilled') {
 }
 
 let fail = 0;
-// 備用珠：Lv1～4 第 1 回合不加珠，Lv5 每回合都多 1 顆（後面回合由下面的重跑測試覆蓋）
+// 備用珠只在第 3 回合多 1 顆：第 1 回合不加（第 3 回合由下面的重跑測試覆蓋）
 function spareOk() {
-  const first = lv => { const api = fresh(); api.startVersus(10, 'spare', null, [null, { id: 'spare', lv }]); return api.run.vs.drops; };
-  const a = first(4), b = first(5);
-  return a[0] === 5 && a[1] === 5 && b[0] === 5 && b[1] === 6;
+  const api = fresh(); api.startVersus(10, 'spare', null, [null, { id: 'spare' }]);
+  const d = api.run.vs.drops;
+  return d[0] === 5 && d[1] === 5;
 }
-// 等級要被夾在 1～5，未知御守當成沒帶
+// 御守沒有等級：舊紀錄的 lv 忽略，未知御守當成沒帶
 function sanitizeOk() {
   const api = fresh();
-  api.startVersus(10, 'san', null, [{ id: 'wide', lv: 99 }, { id: 'nope', lv: 3 }]);
+  api.startVersus(10, 'san', null, [{ id: 'wide', lv: 99 }, { id: 'nope' }]);
   const c = api.run.vs.charms;
-  return c[0] && c[0].id === 'wide' && c[0].lv === 5 && c[1] === null;
+  return c[0] && c[0].id === 'wide' && c[0].lv === undefined && c[1] === null;
 }
-if (!spareOk()) { fail++; console.log('NG 備用珠第 1 回合加珠不對'); } else console.log('OK 備用珠第 1 回合加珠（Lv4 不加、Lv5 加）');
-if (!sanitizeOk()) { fail++; console.log('NG 御守等級沒有夾在 1～5'); } else console.log('OK 御守等級檢查');
+if (!spareOk()) { fail++; console.log('NG 備用珠第 1 回合不該加珠'); } else console.log('OK 備用珠第 1 回合不加珠');
+if (!sanitizeOk()) { fail++; console.log('NG 御守檢查'); } else console.log('OK 御守檢查（無等級、未知御守當沒帶）');
 
-for (const [red, blue] of [[null, 'wide:1'], [null, 'wide:5'], [null, 'spare:3'], [null, 'toll:5'], ['toll:3', 'free:5']]) {
+for (const [red, blue] of [[null, 'wide'], [null, 'spare'], [null, 'toll'], ['toll', 'free'], [null, 'guard'], [null, 'bell']]) {
   const charms = [parse(red), parse(blue)];
   // 備用珠只在第 3 回合出場：換種子直到打滿三回合
   let seed = `charm-${red}-${blue}`;
@@ -66,7 +66,7 @@ const N = Number(process.env.BENCH_N || 0);
 if (N > 0) {
   const stages = [1, 4, 7, 10, 13, 16, 19, 22, 25, 28];
   const red = parse(process.env.RED);
-  const list = (process.env.CHARMS || 'none,wide:1,wide:5,spare:1,spare:5,toll:1,toll:5').split(',');
+  const list = (process.env.CHARMS || 'none,wide,spare,toll,guard').split(',');
   for (const t of list) {
     let w = 0, cash = 0;
     for (let k = 0; k < N; k++) {

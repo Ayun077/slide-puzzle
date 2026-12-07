@@ -2627,7 +2627,8 @@ html[data-lang="ja"] .hud-badge-bar {
 .hub-content.stages-layout:not(.map-layout) > .showa-card,
 .hub-content.stages-layout:not(.map-layout) .showa-card-inner,
 .hub-content.stages-layout:not(.map-layout) .card-mid { min-height: auto; }
-.hub-content.stages-layout:not(.map-layout) > .chapter-vista-card { height: clamp(88px, 26vw, 128px); }
+.hub-content.stages-layout:not(.map-layout) > .chapter-vista-card { height: auto; }
+.hub-content.stages-layout:not(.map-layout) > .chapter-vista-card > .vista-inner { flex: none; height: clamp(96px, 26vw, 128px); }
 @media (max-width: 480px) {
   .vista-caption-bar { flex-direction: column; align-items: flex-start; gap: 1px; }
   .vista-caption-bar small {
@@ -2979,3 +2980,86 @@ html[data-lang="ja"] .hud-badge-bar {
 .story-face { position: absolute; right: 4px; bottom: calc(100% - 4px); width: clamp(150px, 42vw, 220px); height: auto; aspect-ratio: 240 / 300; pointer-events: none; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.55)); }
 .story-face.face-in { animation: storyFaceIn 0.35s ease; }
 @keyframes storyFaceIn { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ===== 2026-12-08 大廳頂部整理：名札列、主分頁、子分頁、模式說明條 ===== */
+/* 名札列：米紙牌子，左名札、中目前彈珠、右兩個小籤 */
+.loadout-bar {
+  gap: 6px; padding: 4px 6px; min-height: 30px;
+  background: linear-gradient(180deg, #fbf4e4, #efe2c4);
+  border: 1.5px solid #3a2618; box-shadow: inset 0 0 0 2px #fbf4e4, inset 0 0 0 3px #c9b08a;
+  font-size: 11px;
+}
+#editNameBtn { font-size: 11px; text-decoration: none; color: #6b5440; }
+#editNameBtn strong { font-family: var(--font-display); font-size: 13px; color: var(--crimson); }
+.loadout-mid { display: inline-flex; align-items: center; justify-content: center; gap: 4px; color: #6b5440; }
+.loadout-mid::before {
+  content: ''; flex: 0 0 auto; width: 13px; height: 13px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #fff8ea 0 18%, var(--mcol, #c9973b) 46%, #241912 100%);
+  border: 1px solid #241912;
+}
+.loadout-mid strong { font-family: var(--font-display); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+.loadout-bar .inline-tag-btn.keepsake-pill, .loadout-bar #openGuideBtn {
+  text-decoration: none; font-size: 10.5px; padding: 3px 7px; border-radius: 10px;
+  border: 1.5px solid #3a2618; background: #fbf4e4; color: var(--ink);
+}
+.loadout-bar #openGuideBtn { background: var(--crimson); color: #fff8ea; border-color: #5a1a14; }
+
+/* 主分頁：四格，各帶一個小圓印 */
+.brass-tabs { grid-template-columns: repeat(4, 1fr); gap: 2px; }
+.b-tab { display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 12.5px; padding: 6px 2px 5px; }
+.b-tab::before {
+  flex: 0 0 auto; width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center;
+  font-family: var(--font-display); font-size: 11px; line-height: 1; font-weight: 900;
+  color: #8a6d4b; border: 1.5px solid #b59b76; background: #fbf4e4;
+}
+.b-tab[data-tab="stages"]::before { content: '番'; }
+.b-tab[data-tab="codex"]::before { content: '帖'; }
+.b-tab[data-tab="story"]::before { content: '話'; }
+.b-tab[data-tab="shop"]::before { content: '店'; }
+.b-tab.active::before { color: #fff8ea; background: var(--crimson); border-color: #5a1a14; }
+html[data-lang="en"] .b-tab::before, html[data-lang="ja"] .b-tab::before { width: 16px; height: 16px; font-size: 9.5px; }
+
+/* 子分頁：深色木條上的分段按鈕，選中的那格是米紙 */
+.sub-filter-bar { gap: 2px; padding: 2px; background: #2b1910; border: 1.5px solid #241912; box-shadow: inset 0 0 0 1px rgba(201, 151, 59, 0.45); }
+.sub-pill { border: none; background: transparent; color: #e9d9b8; padding: 5px 4px; font-size: 10.5px; }
+.sub-pill:hover { background: rgba(255, 248, 234, 0.08); }
+.sub-pill.active { background: linear-gradient(180deg, #fbf4e4, #e9d7ad); color: var(--ink); box-shadow: inset 0 0 0 1px var(--brass); font-weight: 900; }
+.sub-filter-bar .region-nav-title { color: var(--ink); }
+
+/* 天下御免／對戰道場遠景下的說明條（原本沒有樣式，深色字壓在深色底上） */
+.vista-story-strip {
+  padding: 6px 9px; font-family: var(--font-body); font-size: 11.5px; line-height: 1.55;
+  white-space: normal; color: var(--ink);
+  background: linear-gradient(180deg, #fbf4e4, #efe2c4); border-top: 1.5px solid var(--brass);
+}
+.vista-story-strip strong { color: var(--crimson); font-family: var(--font-display); }
+.chapter-vista-card > .vista-story-strip { flex: none; }
+.hub-content.mode-layout > .chapter-vista-card { min-height: auto; }
+
+/* 主分頁 v2：手遊式漆木頁籤，圖章在上、字在下，選中的朱漆浮起 */
+.brass-tabs { gap: 4px; padding: 3px; background: #2b1910; border: 1.5px solid #241912; box-shadow: inset 0 0 0 1px rgba(201, 151, 59, 0.5), 0 2px 0 rgba(36, 25, 18, 0.3); }
+.b-tab {
+  flex-direction: column; gap: 2px; padding: 5px 2px 4px; font-size: 11.5px; font-weight: 800; line-height: 1.1;
+  color: #e9d9b8; background: linear-gradient(180deg, #4a2e1d, #36200f); border: 1px solid #5c3c24; border-bottom: 1px solid #1a0d07;
+  border-radius: 6px; box-shadow: inset 0 1px 0 rgba(255, 235, 200, 0.12);
+}
+.b-tab::before { width: 24px; height: 24px; font-size: 13px; color: #f0d58a; background: radial-gradient(circle at 40% 35%, #5a3a22, #2b1910); border: 1.5px solid #8c6a34; }
+.b-tab.active {
+  color: #fff3cf; font-weight: 900; border: 1px solid #f0d58a; border-bottom: 1px solid #f0d58a;
+  background: linear-gradient(180deg, #c23a2e, #8a2019); box-shadow: inset 0 1px 0 rgba(255, 220, 190, 0.45), 0 0 0 1px #5a1a14, 0 3px 6px rgba(0, 0, 0, 0.35);
+  transform: translateY(-1px);
+}
+.b-tab.active::before { color: #8a2019; background: radial-gradient(circle at 40% 35%, #fff3cf, #f0d58a 70%, #c9973b); border-color: #fff3cf; }
+html[data-lang="en"] .b-tab::before, html[data-lang="ja"] .b-tab::before { width: 22px; height: 22px; font-size: 12px; }
+
+/* 名札列 v2：左邊玩家圓章，名字大一點 */
+#editNameBtn { display: inline-flex; align-items: center; gap: 4px; }
+#editNameBtn::before {
+  content: attr(data-initial); flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  font-family: var(--font-display); font-size: 12px; color: #fff3cf; background: radial-gradient(circle at 40% 35%, #c23a2e, #8a2019); border: 1.5px solid #c9973b;
+}
+/* 子分頁 v2：主分頁已是深色，子分頁改淺米色分段，選中為深漆金字，兩層才分得出來 */
+.sub-filter-bar { background: #e9d9b8; border: 1.5px solid #8a6d4b; box-shadow: inset 0 1px 0 #fbf4e4; border-radius: 6px; }
+.sub-pill { color: #5a4433; border-radius: 4px; }
+.sub-pill:hover { background: rgba(36, 25, 18, 0.06); }
+.sub-pill.active { background: linear-gradient(180deg, #3a2416, #2b1910); color: #f0d58a; box-shadow: inset 0 0 0 1px #8c6a34; }
