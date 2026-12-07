@@ -3080,10 +3080,94 @@
     drawIngotBar(c, 16, 18, 28);
   }
 
+  // 緣起物御守的圖樣：程式繪製，設計座標 -10..10，r = 半徑
+  function drawRelicIcon(c, id, x, y, r) {
+    const G = '#f5dc8c', W = '#fff8ea', R = '#d9483b', K = '#241912', B = '#c9973b';
+    c.save();
+    c.translate(x, y);
+    c.scale(r / 10, r / 10);
+    c.lineJoin = 'round'; c.lineCap = 'round';
+    c.lineWidth = 1.1; c.strokeStyle = K;
+    const shape = (pts, col) => { c.beginPath(); pts.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.fillStyle = col; c.fill(); c.stroke(); };
+    const disc = (cx, cy, rx, ry, col, stroke = true) => { c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); c.fillStyle = col; c.fill(); if (stroke) c.stroke(); };
+    const line = (pts, col, w) => { c.beginPath(); pts.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.strokeStyle = col || K; c.lineWidth = w || 1.1; c.stroke(); c.strokeStyle = K; c.lineWidth = 1.1; };
+    if (id === 'maneki') {
+      // 貓耳金鈴，紅繩
+      shape([[-6.2, -2], [-5.4, -7.6], [-1.6, -5.2]], G); shape([[6.2, -2], [5.4, -7.6], [1.6, -5.2]], G);
+      disc(0, 1.6, 7, 6.8, G);
+      line([[-6.6, 0.4], [6.6, 0.4]], R, 1.8);
+      line([[-4.4, 3.6], [4.4, 3.6]], K, 1.2); disc(0, 5.6, 1.2, 1.2, K, false);
+      disc(-2.8, -2.4, 0.8, 0.8, K, false); disc(2.8, -2.4, 0.8, 0.8, K, false);
+    } else if (id === 'fuku_mallet') {
+      c.rotate(-0.5);
+      line([[0, 1], [0, 9]], K, 3.4); line([[0, 1], [0, 9]], W, 1.8);
+      c.beginPath(); c.roundRect(-8, -7, 16, 9, 2.4); c.fillStyle = G; c.fill(); c.stroke();
+      line([[-5, -7], [-5, 2]], K, 1); line([[5, -7], [5, 2]], K, 1);
+      disc(0, -2.5, 2, 2, R);
+    } else if (id === 'daruma_eye') {
+      disc(0, 0.8, 7.4, 8, R);
+      disc(0, -2, 5, 3.9, W);
+      disc(-2.1, -2, 1.3, 1.3, K, false);
+      c.beginPath(); c.arc(2.1, -2, 1.3, 0, Math.PI * 2); c.stroke();
+      line([[-3.6, -4.6], [-0.8, -4]], K, 1.2); line([[3.6, -4.6], [0.8, -4]], K, 1.2);
+      line([[-2.4, 4.6], [0, 6.4], [2.4, 4.6]], G, 1.4);
+    } else if (id === 'koban_pouch') {
+      c.beginPath(); c.moveTo(-3, -3); c.quadraticCurveTo(-10, 2, -6.4, 7.4); c.quadraticCurveTo(0, 10, 6.4, 7.4); c.quadraticCurveTo(10, 2, 3, -3); c.closePath(); c.fillStyle = B; c.fill(); c.stroke();
+      shape([[-3, -3], [-5.4, -8], [-1.8, -6.6], [0, -8.6], [1.8, -6.6], [5.4, -8], [3, -3]], B);
+      line([[-3.4, -3], [3.4, -3]], R, 1.8);
+      disc(0, 3.4, 3.6, 2.6, G); line([[-1.8, 3.4], [1.8, 3.4]], K, 0.9);
+    } else if (id === 'kazaguruma') {
+      line([[0, 0], [3.4, 9.4]], K, 2.4); line([[0, 0], [3.4, 9.4]], B, 1.2);
+      for (let i = 0; i < 4; i++) { c.save(); c.rotate(i * Math.PI / 2); shape([[0, 0], [8.2, 0], [4.1, -4.4]], i % 2 ? W : R); c.restore(); }
+      disc(0, 0, 1.5, 1.5, G);
+    } else if (id === 'kitsune_mask') {
+      shape([[-7.4, -8.6], [-3, -4.4], [3, -4.4], [7.4, -8.6], [6.4, 1], [0, 8.6], [-6.4, 1]], W);
+      shape([[-6.2, -6.6], [-3.8, -4.2], [-5.6, -2.6]], R); shape([[6.2, -6.6], [3.8, -4.2], [5.6, -2.6]], R);
+      line([[-4.8, -0.6], [-1.6, 0.8]], K, 1.4); line([[4.8, -0.6], [1.6, 0.8]], K, 1.4);
+      line([[-5.2, 2.6], [-2.6, 3.4]], R, 1.1); line([[5.2, 2.6], [2.6, 3.4]], R, 1.1);
+      disc(0, 6.4, 1.1, 0.9, K, false);
+      disc(0, -2.2, 0.9, 0.9, R, false);
+    } else if (id === 'brass_polish') {
+      c.beginPath(); c.rect(-6.6, -1.6, 13.2, 8.4); c.fillStyle = G; c.fill(); c.stroke();
+      disc(0, 6.8, 6.6, 2.2, G); c.fillStyle = G; c.fillRect(-6, 5, 12, 2);
+      disc(0, -1.6, 6.6, 2.4, W);
+      c.beginPath(); c.rect(-6.6, 1.2, 13.2, 3); c.fillStyle = R; c.fill();
+      line([[-6.6, -1.6], [-6.6, 6.8]]); line([[6.6, -1.6], [6.6, 6.8]]);
+      shape([[5.6, -9.6], [6.5, -7], [9, -6.2], [6.5, -5.4], [5.6, -2.8], [4.7, -5.4], [2.2, -6.2], [4.7, -7]], W);
+    } else if (id === 'tulip_spring') {
+      line([[0, 1], [0, 9.2]], K, 2.6); line([[0, 1], [0, 9.2]], '#8fc79a', 1.4);
+      c.beginPath(); c.moveTo(0, 7); c.quadraticCurveTo(-6, 6, -6.4, 1.6); c.quadraticCurveTo(-2, 3, 0, 7); c.fillStyle = '#8fc79a'; c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(-5.6, -7.6); c.quadraticCurveTo(-7.4, 1.6, 0, 2.6); c.quadraticCurveTo(7.4, 1.6, 5.6, -7.6); c.lineTo(2.8, -3.4); c.lineTo(0, -8.6); c.lineTo(-2.8, -3.4); c.closePath(); c.fillStyle = R; c.fill(); c.stroke();
+      line([[0, -4], [0, 1.4]], K, 0.9);
+    } else if (id === 'heavy_anvil') {
+      shape([[-8.6, -5.4], [6, -5.4], [9.4, -2.4], [3, -1.2], [2.2, 3], [5.6, 5], [5.6, 8], [-5.6, 8], [-5.6, 5], [-2.2, 3], [-3, -1.2], [-8.6, -2.6]], '#c3c6cf');
+      line([[-7, -3.8], [5, -3.8]], W, 1);
+      shape([[-4.4, -9.6], [-3.6, -7.6], [-1.6, -7], [-3.6, -6.4], [-4.4, -4.4], [-5.2, -6.4], [-7.2, -7], [-5.2, -7.6]], G);
+    } else if (id === 'red_thread') {
+      const loop = sx => { c.beginPath(); c.ellipse(sx * 4.4, -2.2, 4, 2.9, sx * 0.35, 0, Math.PI * 2); c.strokeStyle = K; c.lineWidth = 3.4; c.stroke(); c.strokeStyle = R; c.lineWidth = 2; c.stroke(); };
+      loop(-1); loop(1);
+      [[-1, -4.6], [1, 4.6]].forEach(([sx, ex]) => { c.beginPath(); c.moveTo(0, -1); c.quadraticCurveTo(sx * 4, 4, ex, 8.6); c.strokeStyle = K; c.lineWidth = 3.4; c.stroke(); c.strokeStyle = R; c.lineWidth = 2; c.stroke(); });
+      c.strokeStyle = K; c.lineWidth = 1.1;
+      disc(0, -1.2, 2, 2, G);
+    } else if (id === 'lucky_dice') {
+      const die = (dx, dy, rot, pips, red) => { c.save(); c.translate(dx, dy); c.rotate(rot); c.beginPath(); c.roundRect(-4.6, -4.6, 9.2, 9.2, 1.6); c.fillStyle = W; c.fill(); c.stroke(); pips.forEach(q => disc(q[0], q[1], 0.95, 0.95, red ? R : K, false)); c.restore(); };
+      die(-3.4, 2.6, -0.2, [[-2.2, -2.2], [0, 0], [2.2, 2.2]], false);
+      die(3.6, -3.2, 0.28, [[0, 0]], true);
+    } else if (id === 'golden_ticket') {
+      c.rotate(-0.28);
+      c.beginPath(); c.rect(-9, -5, 18, 10); c.fillStyle = G; c.fill(); c.stroke();
+      c.setLineDash([1.2, 1.4]); line([[3.6, -5], [3.6, 5]], K, 0.9); c.setLineDash([]);
+      disc(-2.6, 0, 2.9, 2.9, R);
+      disc(-9, 0, 1.5, 1.5, K, false); disc(9, 0, 1.5, 1.5, K, false);
+      line([[5.4, -2.4], [7.4, -2.4]], K, 0.9); line([[5.4, 0], [7.4, 0]], K, 0.9); line([[5.4, 2.4], [7.4, 2.4]], K, 0.9);
+    }
+    c.restore();
+  }
+
   function drawRelicSeal(c, relic, x, y, r) {
     c.save();
     c.translate(x, y);
-    c.fillStyle = '#a82b24';
+    c.fillStyle = '#17503d';
     c.strokeStyle = INK;
     c.lineWidth = 2;
     c.beginPath();
@@ -3092,11 +3176,7 @@
     c.strokeStyle = '#f5dc8c';
     c.lineWidth = 1.4;
     c.strokeRect(-r + 3, -r + 3, r * 2 - 6, r * 2 - 6);
-    c.fillStyle = '#fff8ea';
-    c.font = `900 ${Math.round(r * 1.1)}px "Noto Serif TC", serif`;
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillText(relic.glyph, 0, 1);
+    drawRelicIcon(c, relic.id, 0, 0, r * 0.74);
     c.restore();
   }
 
@@ -5727,7 +5807,9 @@
         const seen = save.discoveredRelics.includes(rel.id);
         const cell = document.createElement('div');
         cell.className = `relic-cell ${seen ? '' : 'unseen'}`;
-        cell.innerHTML = `<span class="relic-glyph">${seen ? rel.glyph : '？'}</span><b>${seen ? T(rel, 'name') : L('未發見','未発見','Unknown')}</b><small>${seen ? T(rel, 'desc') : L('補給中抽到後登錄','補給で入手すると登録','Draft it to record')}</small>`;
+        cell.innerHTML = `${seen ? `<canvas class="relic-glyph relic-art" width="96" height="96" data-relic="${rel.id}"></canvas>` : '<span class="relic-glyph">？</span>'}<b>${seen ? T(rel, 'name') : L('未發見','未発見','Unknown')}</b><small>${seen ? T(rel, 'desc') : L('補給中抽到後登錄','補給で入手すると登録','Draft it to record')}</small>`;
+        const art = cell.querySelector('canvas.relic-art');
+        if (art) drawRelicIcon(art.getContext('2d'), rel.id, 48, 48, 37);
         relicGrid.appendChild(cell);
       });
       hubContent.appendChild(relicGrid);
