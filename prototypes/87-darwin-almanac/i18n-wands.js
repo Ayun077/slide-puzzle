@@ -27,9 +27,9 @@
           "w01_2": {
             title: "The Gas Hose in the Dark",
             desc: "It's pitch black inside the cabinet; the hiss is right by your hand. Two seconds of lighter flame and you'd see which fitting is loose.",
-            caption: "Pitch-black cabinet · Faint hissing leak nearby",
+            caption: "Pitch-dark cabinet · Only a lighter within reach",
             choices: [
-              "Use your phone's flash instead",
+              "Crawl out for your phone, then squeeze back in and start over",
               "Two seconds on the fitting, then out"
             ]
           }
@@ -87,9 +87,9 @@
           "w01_2": {
             title: "暗闇のガスホース",
             desc: "棚の中は真っ暗、シューという音はすぐ手元。ライターを2秒つければ、どこが緩んでいるか分かる。",
-            caption: "真っ暗な戸棚内・すぐ近くで微かなガス漏れ音",
+            caption: "真っ暗な戸棚の中・手元にはライターだけ",
             choices: [
-              "代わりにスマホのライトで照らす",
+              "這い出てスマホを取り、もう一度潜って探し直す",
               "2秒だけ継ぎ目を照らして消す"
             ]
           }
@@ -148,11 +148,11 @@
             ]
           },
           "w02_2": {
-            title: "Fuse by Your Temple",
+            title: "Everyone Waits for the Spark",
             desc: "Friends are filming as they hand you the lighter. The tube sits steady on your head; the label says \"fires upward,\" and the fuse is by your ear.",
-            caption: "Phones recording · Fuse inches from your ear",
+            caption: "Backyard party · Six phones recording you",
             choices: [
-              "Plant the tube in a sand bucket and fire from the ground",
+              "Kill the mood and plant the tube back in the sand bucket",
               "It fires upward; light the fuse"
             ]
           }
@@ -208,11 +208,11 @@
             ]
           },
           "w02_2": {
-            title: "耳元すぐそばの導火線",
+            title: "全員が点火を待つ",
             desc: "友人が録画しながらライターを渡す。筒は頭の上で安定し、説明には「上方へ発射」。導火線は耳のすぐ横。",
-            caption: "スマホ録画中・導火線は耳元数センチ",
+            caption: "裏庭パーティー・六台のスマホが撮影中",
             choices: [
-              "筒を砂バケツに挿し、地面から打ち上げる",
+              "場をしらけさせ、筒を砂バケツに戻して地面に置く",
               "上に飛ぶんだ、導火線に火をつける"
             ]
           }
@@ -271,11 +271,11 @@
             ]
           },
           "w04_2": {
-            title: "Sparks and Serial Numbers",
+            title: "Before the Scrapyard Closes",
             desc: "The grinder strips a layer of rust, revealing a clear military serial; the nose assembly is still intact. A coworker urges: \"Hurry, the scrapyard's closing.\"",
-            caption: "Grinder near the fuze seam · Coworker rushing you",
+            caption: "Scrap shed · Coworkers urging you to cut",
             choices: [
-              "Photograph the serial to check prices; no cutting today",
+              "Photograph the serial to check prices; three days' pay can wait",
               "Decades old, it's damp by now; cut it open"
             ]
           }
@@ -331,11 +331,11 @@
             ]
           },
           "w04_2": {
-            title: "火花と製造番号",
+            title: "買取所が閉まる前に",
             desc: "グラインダーで錆を削ると、軍の製造番号がはっきり現れ、先端の部品も原形のまま。同僚「早く切れ、買取所が閉まる」",
-            caption: "信管の継ぎ目に迫るグラインダー・同僚の催促",
+            caption: "くず鉄小屋・同僚が早く切れと急かす",
             choices: [
-              "番号を撮って相場を調べ、今日は切らない",
+              "刻印を撮って相場を調べる、三日分の稼ぎはお預け",
               "何十年も経って湿気ている、切り開く"
             ]
           }
@@ -518,10 +518,10 @@
           },
           "w08_2": {
             title: "Dull Red Beneath the Ash",
-            desc: "You unscrew the gas can; the smell is strong. A dull red glows beneath the charcoal; it seems to need just a little help. A friend laughs: \"You're not really pouring that in, are you?\"",
-            caption: "Gas cap off · Heavy vapor drifting toward embers",
+            desc: "You unscrew the gas can. A dull red glows under the black charcoal—it looks one nudge from catching. Eight people hold raw meat and stare; a friend laughs, \"You're not actually going to pour it, are you?\"",
+            caption: "Night barbecue · Eight people holding raw meat",
             choices: [
-              "Cap the can and toss chips on the coals instead",
+              "Cap the can, toss in chips instead and let everyone starve a while",
               "Just a splash; tip the can over the coals"
             ]
           }
@@ -578,10 +578,10 @@
           },
           "w08_2": {
             title: "灰の下のほのかな赤み",
-            desc: "ガソリン缶を開けると強い匂い。炭の下にわずかに赤い火、あと少しで燃えそうだ。友人が笑う。「まさか本当に注ぐの？」",
-            caption: "タンク開栓・濃いガソリン蒸気が炭火へ向かう",
+            desc: "ガソリン缶の蓋を開ける。黒い炭の下にかすかな赤。あとひと押しで燃えそうだ。八人が生肉を手にこちらを見ている。友人が笑う。「まさか本当にかけないよな？」",
+            caption: "夜のバーベキュー場・八人が生肉を手に火を待つ",
             choices: [
-              "缶を閉め、ポテチを炭にくべる",
+              "缶に蓋をしてポテチを投げ込み、皆をもうしばらく待たせる",
               "ほんの少しだけ、缶を炭に傾ける"
             ]
           }
@@ -640,11 +640,11 @@
             ]
           },
           "w09_2": {
-            title: "Five Minutes of Eerie Silence",
+            title: "Five Minutes of Nothing",
             desc: "The bottle has swollen into a hard white ball, yet five minutes pass without a sound. A friend 20 m away laughs: \"You didn't screw it tight. It leaked.\"",
             caption: "Swollen white bottle · Five minutes of silence",
             choices: [
-              "Stay put and toss a rock at it",
+              "Stay put and throw rocks while they call you a coward",
               "Walk over, pick it up and give it a shake"
             ]
           }
@@ -700,11 +700,11 @@
             ]
           },
           "w09_2": {
-            title: "5分間の不気味な沈黙",
+            title: "五分経っても何も起きない",
             desc: "ボトルはカチカチの白い球に膨らんだが、5分待っても何も起きない。20m先の友人「ちゃんと締めてないから漏れたんだろ」",
             caption: "白く膨張したペットボトル・5分間音沙汰なし",
             choices: [
-              "その場から石を投げてみる",
+              "その場から石を投げ、臆病者と笑われる",
               "近づいて拾い、振ってみる"
             ]
           }
@@ -763,11 +763,11 @@
             ]
           },
           "w10_2": {
-            title: "Wet Fingers and the Power Strip",
+            title: "The Boss's Second Message",
             desc: "The power strip sits on a stool by the tub, less than 10 cm above the water. Plugged in, the phone starts charging. Your boss sends another message.",
-            caption: "Power strip <10 cm from water · Wet hands",
+            caption: "Home bathroom · The phone starts charging",
             choices: [
-              "Get out, dry off, and charge it outside the door",
+              "Climb out of the hot water, dry off and reply from the hallway",
               "Careful not to tug the cord; reply while soaking"
             ]
           }
@@ -823,11 +823,11 @@
             ]
           },
           "w10_2": {
-            title: "濡れた指と電源タップ",
+            title: "上司からの二通目",
             desc: "電源タップは浴槽脇の腰掛けの上、水面から10cmもない。つなぐと充電が始まった。上司からまたメッセージ。",
-            caption: "水面まで10cm未満のタップ・濡れた手",
+            caption: "自宅の浴室・スマホの充電が始まる",
             choices: [
-              "湯から出て拭き、スマホはドアの外で充電",
+              "湯船から出て体を拭き、ドアの外で返信する",
               "コードを引っ張らないよう、浸かったまま返信"
             ]
           }
@@ -888,9 +888,9 @@
           "w11_2": {
             title: "Hands Too Full for a Bag",
             desc: "A good while has passed; the fuse shows no smoke or glow. Friends ahead urge you on. Both your hands are full, and your right jeans pocket is empty.",
-            caption: "Hands full · About to slip it into your jeans pocket",
+            caption: "New Year's lot · Friends calling you to hurry",
             choices: [
-              "Flick it into the sandpit with a long stick",
+              "Put everything down, find a stick to flick it away and make them wait",
               "Looks dead; pocket it and catch up"
             ]
           }
@@ -948,9 +948,9 @@
           "w11_2": {
             title: "塞がった両手とポケット",
             desc: "しばらく経ったが、導火線は煙も火も見えない。前で友人が急かす。両手はふさがり、ジーンズの右ポケットは空いている。",
-            caption: "両手が塞がり・ズボンのポケットへ入れようとしている",
+            caption: "年越しの空き地・友人が前で急かしている",
             choices: [
-              "長い枝で砂場へ弾き飛ばす",
+              "荷物を置いて枝を探し、皆を待たせて弾き飛ばす",
               "消えたようだ、ポケットに入れて追いかける"
             ]
           }
@@ -1009,11 +1009,11 @@
             ]
           },
           "w12_2": {
-            title: "Fumes Drawn Into the Intake",
-            desc: "With the dryer close to the line for a while, the frost starts to melt and a little gasoline smell drifts out. A few more minutes and it should flow.",
-            caption: "Hairdryer by weeping fuel line · Red-hot coils inside",
+            title: "The Line Is Almost Thawed",
+            desc: "A while with the hairdryer close to the fuel line and the frost starts to melt. A few more minutes should clear it—the meeting starts in 20.",
+            caption: "Freezing garage · The frost begins to melt",
             choices: [
-              "Boil a kettle and use hot towels instead",
+              "Go boil water for hot towels and be late for sure",
               "No flame, just hot air; crank it to max"
             ]
           }
@@ -1069,11 +1069,11 @@
             ]
           },
           "w12_2": {
-            title: "吸気口に吸い込まれるガソリン臭",
-            desc: "ドライヤーをしばらく当てると霜が溶け始め、少しガソリンの匂いがする。あと数分で通りそうだ。",
-            caption: "油漏れの管にドライヤー・内部で電熱線が赤熱",
+            title: "もうすぐ溶ける燃料管",
+            desc: "ドライヤーを燃料管に近づけてしばらく当てると、霜が溶け始めた。あと数分で通りそうだ。会議は20分後。",
+            caption: "寒波の車庫・霜が溶け始める",
             choices: [
-              "お湯を沸かし、熱いタオルで温める",
+              "家で湯を沸かして蒸しタオルを当てる、会議は確実に遅刻",
               "火じゃなく温風だ、最大にして当て続ける"
             ]
           }
@@ -1133,10 +1133,10 @@
           },
           "w13_2": {
             title: "A Row of Identical Cans",
-            desc: "Seven or eight identical cans line the shelf; the labels are unreadable in the dark. The air stings a little. Two seconds of lighter flame would let you read them.",
+            desc: "Seven or eight identical cans line the shelf, labels unreadable in the dark. The boss shouts from upstairs again; two seconds of your lighter would show the words.",
             caption: "Pitch black · Paint can labels unreadable",
             choices: [
-              "Carry two cans to the hallway light and check",
+              "Haul cans to the hallway light trip by trip and get scolded for being slow",
               "Two seconds to read, then blow it out"
             ]
           }
@@ -1193,10 +1193,10 @@
           },
           "w13_2": {
             title: "棚に並んだ一列の鉄缶",
-            desc: "棚に同じ缶が七、八個。暗くてラベルが読めない。空気が少しツンとする。ポケットのライターを2秒つければ読める。",
+            desc: "棚には同じ形の缶が七、八個。暗くてラベルが読めない。上から親方がまた怒鳴る。ポケットのライターを2秒つければ字が読める。",
             caption: "一寸先も見えない闇・鉄缶のラベルが判別不能",
             choices: [
-              "2缶抱えて廊下の明かりで選ぶ",
+              "廊下の灯りまで何往復も運び、遅いと叱られる",
               "2秒だけつけて読み、すぐ消す"
             ]
           }
@@ -1255,11 +1255,11 @@
             ]
           },
           "w15_2": {
-            title: "Hot, Frayed Wiring",
-            desc: "Your sandals are soaked; the tape on the wire behind your waist has lifted a bit and feels warm. Two meters ahead, a school of fish circles a pool.",
-            caption: "Sandals soaked · Warm, fraying wire at your waist",
+            title: "A School in the Pool",
+            desc: "Your sandals are soaked through. A school of fish sits in the pool two meters ahead, and the morning market opens in 20 minutes.",
+            caption: "Dawn stream · Fish just two meters away",
             choices: [
-              "Get out and re-tape it, even if the fish leave",
+              "Go ashore to check the gear first, even if the fish scatter",
               "The fish are right there; hit the switch"
             ]
           }
@@ -1315,11 +1315,11 @@
             ]
           },
           "w15_2": {
-            title: "発熱して剥き出しの配線",
-            desc: "サンダルは水に浸かってずぶ濡れ。腰の電線のテープが少しめくれ、触ると温かい。2m先の淀みに魚の群れ。",
-            caption: "サンダル水没・腰元の配線が緩み発熱",
+            title: "淀みの魚群",
+            desc: "サンダルは水に浸かってびしょ濡れ。2メートル先の淀みにちょうど魚の群れ。朝市まであと20分。",
+            caption: "早朝の渓流・魚群は二メートル先",
             choices: [
-              "岸に上がってテープを巻き直す、魚は諦める",
+              "先に岸で装備を確かめる、魚が逃げても仕方ない",
               "魚はすぐそこ、スイッチを押す"
             ]
           }
@@ -1380,9 +1380,9 @@
           "w16_2": {
             title: "Right Beneath the Fuel Tank",
             desc: "The firewood is stacked and will catch at once. The tank sits above the rear wheel; move the fire right under it for two minutes and the fuel should thaw enough to start.",
-            caption: "Kindling stacked right under fuel tank · Ready to light",
+            caption: "Snowy night road · The firewood is stacked",
             choices: [
-              "Keep the fire 10 m away and just warm your hands",
+              "Keep the fire 10 meters off and let the truck stay frozen till dawn",
               "Two minutes and out; move the fire under the tank"
             ]
           }
@@ -1440,9 +1440,9 @@
           "w16_2": {
             title: "燃料タンクの真下という場所",
             desc: "薪を組み、火はすぐつく。燃料タンクは後輪の上。火を真下に移して2分あぶれば、燃料が溶けてエンジンがかかりそうだ。",
-            caption: "車底の燃料タンク真下に薪を配置・点火寸前",
+            caption: "雪の夜道・薪はもう組んである",
             choices: [
-              "火は10m先のまま、手だけ温める",
+              "焚き火は10メートル先のまま、車は朝まで凍らせておく",
               "2分で消す、火をタンクの下へ移す"
             ]
           }
@@ -1624,11 +1624,11 @@
             ]
           },
           "w18_2": {
-            title: "Out-of-Reach Shutoff Valve",
+            title: "Three Cameras Rolling",
             desc: "The main valve is welded on the rear rack; once lit, it runs until the fuel is spent. All three cameras are rolling, and a long downhill lies ahead.",
-            caption: "Hands on handlebars · Fuel shutoff valves behind you",
+            caption: "Road outside the garage · A long downhill ahead",
             choices: [
-              "Call cut and rig a remote shutoff cord first",
+              "Call cut to rig a shutoff cord; maiden run slips to next week",
               "It stops when the fuel's gone; open it up and go"
             ]
           }
@@ -1684,11 +1684,11 @@
             ]
           },
           "w18_2": {
-            title: "手の届かない消火バルブ",
+            title: "三台のカメラが回っている",
             desc: "噴射缶の元栓は後ろの荷台に溶接。点火すれば燃料が尽きるまで止まらない。カメラ3台が回り、前方は長い下り坂。",
-            caption: "ハンドルを握る両手・消火バルブは背後の荷台",
+            caption: "車庫前の直線・先は長い下り坂",
             choices: [
-              "カットをかけ、遠隔で止める紐を付ける",
+              "中止して停止用の引き紐を付ける、初走行は来週に延期",
               "燃料が尽きれば止まる、元栓を開けて点火"
             ]
           }

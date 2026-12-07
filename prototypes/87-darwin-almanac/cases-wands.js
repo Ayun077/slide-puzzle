@@ -731,13 +731,13 @@ const WANDS_CASES = [
       w01_2: {
         title: "黑暗中的瓦斯軟管",
         desc: "櫃子裡伸手不見五指，漏氣的嘶嘶聲就在手邊。打火機只要點 2 秒照一下接頭，就知道是哪裡鬆了。",
-        sceneHint: { bg: "workshop", caption: "漆黑櫥櫃內・聽見細微漏氣嘶聲" },
+        sceneHint: { bg: "workshop", caption: "漆黑櫥櫃內・手邊只有一只打火機" },
         facts: [
           { k: "能見度", v: "0（完全漆黑）" },
           { k: "漏氣聲位置", v: "距離手掌不到 30 公分" },
         ],
         choices: [
-          { text: "改用手機的閃光燈去照", next: "E73", actionHint: { type: "safe", caption: "收起打火機撤出廚房" } },
+          { text: "爬出去找手機，再鑽回來重找一次", next: "E73", actionHint: { type: "safe", caption: "收起打火機撤出廚房" } },
           { text: "點 2 秒照接頭就熄掉", next: "E72", actionHint: { type: "blast", caption: "火花閃現瞬間引發氣爆" } },
         ],
       },
@@ -767,15 +767,15 @@ const WANDS_CASES = [
         ],
       },
       w02_2: {
-        title: "引信近在耳邊",
+        title: "全場等你點火",
         desc: "朋友舉手機錄影，遞來打火機。煙火筒穩穩壓在頭頂，說明寫著「向上發射」，引信就在耳朵旁。",
-        sceneHint: { bg: "courtyard", caption: "手機錄影中・引信距離耳邊僅數公分", crowd: 6 },
+        sceneHint: { bg: "courtyard", caption: "派對後院・六支手機對著你錄影", crowd: 6 },
         facts: [
           { k: "發射後座力", v: "數十公斤瞬間向下反衝" },
           { k: "現場狀態", v: "友人拿打火機與手機等待" },
         ],
         choices: [
-          { text: "把砲筒插進沙桶，改放地面", next: "E76", actionHint: { type: "safe", caption: "收手改用地面鐵桶點燃" } },
+          { text: "掃興地把砲筒插回沙桶放地上", next: "E76", actionHint: { type: "safe", caption: "收手改用地面鐵桶點燃" } },
           { text: "向上發射的，點燃引信", next: "E75", actionHint: { type: "blast", caption: "巨大反作用力瞬間向下轟擊" } },
         ],
       },
@@ -805,15 +805,15 @@ const WANDS_CASES = [
         ],
       },
       w04_2: {
-        title: "火花與序號",
+        title: "收購站打烊前",
         desc: "砂輪機磨掉一層鏽，露出清楚的軍用序號，頭部的零件也還完整。工友催著：「快切，收購站要打烊了。」",
-        sceneHint: { bg: "workshop", caption: "砂輪機靠近引信接縫・工友催促快切", crowd: 2, prop: "anvilBomb" },
+        sceneHint: { bg: "workshop", caption: "廢鐵工棚・工友催你快切", crowd: 2, prop: "anvilBomb" },
         facts: [
           { k: "收購站關門", v: "剩 20 分鐘打烊" },
           { k: "彈頭狀態", v: "金屬引信銅環結構完整" },
         ],
         choices: [
-          { text: "先拍序號查行情，今天不切", next: "E79", actionHint: { type: "safe", caption: "及時拔掉電源停止切割" } },
+          { text: "先拍序號查行情，三天工錢再等等", next: "E79", actionHint: { type: "safe", caption: "及時拔掉電源停止切割" } },
           { text: "幾十年早受潮了，直接切開", next: "E78", actionHint: { type: "blast", caption: "砂輪機火花瞬間引爆彈體" } },
         ],
       },
@@ -882,14 +882,14 @@ const WANDS_CASES = [
       },
       w08_2: {
         title: "炭灰下的暗紅",
-        desc: "擰開汽油桶，油味很重。黑炭底下透出一點暗紅，看起來只差一點火就能燒起來。朋友笑問：「該不會真要直接倒吧？」",
-        sceneHint: { bg: "courtyard", caption: "擰開汽油桶蓋・濃重油氣撲向炭火", crowd: 6 },
+        desc: "擰開汽油桶。黑炭底下透出一點暗紅，看起來只差一點就能燒起來。八個人端著生肉看你，朋友笑問：「該不會真要直接倒吧？」",
+        sceneHint: { bg: "courtyard", caption: "夜晚烤肉區・八個人端著生肉等火", crowd: 6 },
         facts: [
           { k: "汽油閃點", v: "-43°C（常溫即大量氣化）" },
           { k: "巷口超商距離", v: "騎車來回 6 分鐘可買火種塊" },
         ],
         choices: [
-          { text: "蓋回油桶，抓把洋芋片丟進炭堆助燃", next: "E85", actionHint: { type: "safe", caption: "蓋緊油桶改買固體火種" } },
+          { text: "蓋回油桶改丟洋芋片，讓大家再餓一陣", next: "E85", actionHint: { type: "safe", caption: "蓋緊油桶改買固體火種" } },
           { text: "只要一點點，提桶往炭堆倒", next: "E84", actionHint: { type: "blast", caption: "火焰順油柱逆燒引爆油桶" } },
         ],
       },
@@ -919,7 +919,7 @@ const WANDS_CASES = [
         ],
       },
       w09_2: {
-        title: "五分鐘的詭異沉默",
+        title: "五分鐘沒動靜",
         desc: "寶特瓶脹成硬梆梆的白球，等了 5 分鐘都沒動靜。20 公尺外的朋友笑你：「根本沒鎖緊，漏氣了吧。」",
         sceneHint: { bg: "courtyard", caption: "膨脹發白的寶特瓶・五分鐘毫無動靜", crowd: 3 },
         facts: [
@@ -927,7 +927,7 @@ const WANDS_CASES = [
           { k: "等待時間", v: "已過 5 分鐘" },
         ],
         choices: [
-          { text: "站在原地丟石頭試試", next: "E86", actionHint: { type: "safe", caption: "攔住友人保持遠距離等待" } },
+          { text: "站在原地丟石頭，被笑膽小", next: "E86", actionHint: { type: "safe", caption: "攔住友人保持遠距離等待" } },
           { text: "走過去撿起來搖一搖", next: "E87", actionHint: { type: "blast", caption: "高壓瓶身在掌心瞬間炸裂" } },
         ],
       },
@@ -957,15 +957,15 @@ const WANDS_CASES = [
         ],
       },
       w10_2: {
-        title: "濕滑的手指與排插",
+        title: "主管的第二則訊息",
         desc: "延長線排插放在浴缸邊的凳子上，離水面不到 10 公分，接上後手機開始充電了。主管又傳來一則訊息。",
-        sceneHint: { bg: "corridor", caption: "排插距水面不到 10 公分・手指濕滑" },
+        sceneHint: { bg: "corridor", caption: "住宅浴室・手機開始充電" },
         facts: [
           { k: "排插位置", v: "浴缸緣 10 公分（水氣凝結）" },
           { k: "替代方案", v: "擦手去拿 5V 行動電源" },
         ],
         choices: [
-          { text: "起身擦乾，把手機放到門外充", next: "E91", actionHint: { type: "safe", caption: "拔除市電改用行動電源" } },
+          { text: "爬出熱水擦乾，站在門外回訊息", next: "E91", actionHint: { type: "safe", caption: "拔除市電改用行動電源" } },
           { text: "小心別扯到線，邊泡邊回訊息", next: "E90", actionHint: { type: "spark", caption: "手滑把排插連手機拉進浴缸" } },
         ],
       },
@@ -997,13 +997,13 @@ const WANDS_CASES = [
       w11_2: {
         title: "騰不出手的背包",
         desc: "已經過了好一陣子，引信沒冒煙也沒火光。朋友在前面催著快走，你兩手都拿著東西，牛仔褲右邊口袋正好空著。",
-        sceneHint: { bg: "courtyard", caption: "手裡拿滿東西・正準備塞進褲袋", crowd: 3 },
+        sceneHint: { bg: "courtyard", caption: "跨年空地・朋友在前面催你", crowd: 3 },
         facts: [
           { k: "火藥特性", v: "黑火藥引信可能正在內部無煙陰燃" },
           { k: "當前選擇", v: "放地上靜置 15 分鐘 vs 塞進褲袋" },
         ],
         choices: [
-          { text: "拿長樹枝把它挑進沙坑", next: "E94", actionHint: { type: "safe", caption: "驚覺風險放回空地靜置" } },
+          { text: "放下東西找樹枝挑走，讓大家等", next: "E94", actionHint: { type: "safe", caption: "驚覺風險放回空地靜置" } },
           { text: "看來熄了，塞進口袋跟上", next: "E93", actionHint: { type: "blast", caption: "十秒後牛仔褲口袋炸開" } },
         ],
       },
@@ -1033,15 +1033,15 @@ const WANDS_CASES = [
         ],
       },
       w12_2: {
-        title: "吸進氣口的油味",
-        desc: "吹風機貼近油管吹了一會，結霜開始融化，有一點汽油味飄出來。再吹幾分鐘應該就通了。",
-        sceneHint: { bg: "workshop", caption: "吹風機靠近滲油管線・電熱絲發紅" },
+        title: "快融開的油管",
+        desc: "吹風機貼近油管吹了一會，結霜開始融化。再吹幾分鐘應該就通了，會議 20 分鐘後開始。",
+        sceneHint: { bg: "workshop", caption: "寒流車庫・結霜開始融化" },
         facts: [
           { k: "熱源風險", v: "內部電熱絲與碳刷火花" },
           { k: "安全替代", v: "用熱水濕毛巾包裹解凍" },
         ],
         choices: [
-          { text: "改燒壺熱水，用熱毛巾敷", next: "E97", actionHint: { type: "safe", caption: "改用熱毛巾安全解凍" } },
+          { text: "回屋燒水拿熱毛巾敷，會議鐵定遲到", next: "E97", actionHint: { type: "safe", caption: "改用熱毛巾安全解凍" } },
           { text: "沒有明火只是熱風，開最大檔繼續吹", next: "E96", actionHint: { type: "blast", caption: "油氣吸進機身瞬間轟燃" } },
         ],
       },
@@ -1072,14 +1072,14 @@ const WANDS_CASES = [
       },
       w13_2: {
         title: "架上的一排鐵罐",
-        desc: "架上七八個鐵罐長得一模一樣，標籤在黑暗裡看不清。空氣有點刺鼻，口袋的打火機點 2 秒就能看清楚字。",
+        desc: "架上七八個鐵罐長得一模一樣，標籤在黑暗裡看不清。師傅在樓上又喊了一聲，口袋的打火機點 2 秒就能看清楚字。",
         sceneHint: { bg: "corridor", caption: "伸手不見五指・架上鐵罐標籤難辨" },
         facts: [
           { k: "空氣成分", v: "濃重松香水與有機溶劑蒸氣" },
           { k: "辨識方式", v: "抱出門外走廊看 vs 就地點火照亮" },
         ],
         choices: [
-          { text: "抱兩罐到走廊燈下再挑", next: "E100", actionHint: { type: "safe", caption: "抱出走廊才查看標籤" } },
+          { text: "一趟趟抱到走廊燈下挑，被師傅唸慢", next: "E100", actionHint: { type: "safe", caption: "抱出走廊才查看標籤" } },
           { text: "點 2 秒看字就吹熄", next: "E99", actionHint: { type: "blast", caption: "火光引爆密閉室溶劑蒸氣" } },
         ],
       },
@@ -1109,15 +1109,15 @@ const WANDS_CASES = [
         ],
       },
       w15_2: {
-        title: "發燙的破皮導線",
-        desc: "涼鞋踩進水裡濕透了，腰後的電線膠帶有點翹起來，摸起來溫溫的。前面 2 公尺的水窪正好有一群魚。",
-        sceneHint: { bg: "river", caption: "涼鞋已濕透・腰間導線微熱鬆脫" },
+        title: "水窪裡的魚群",
+        desc: "涼鞋踩進水裡濕透了。前面 2 公尺的水窪正好有一群魚，早市再 20 分鐘就開市。",
+        sceneHint: { bg: "river", caption: "清晨溪流・魚群就在兩公尺外" },
         facts: [
           { k: "雙腳狀態", v: "完全浸濕（皮膚電阻驟降）" },
           { k: "導線狀態", v: "接頭絕緣膠帶鬆脫" },
         ],
         choices: [
-          { text: "先上岸重纏膠帶，魚跑了也沒辦法", next: "E103", actionHint: { type: "safe", caption: "關閉電源撤回岸上" } },
+          { text: "先上岸檢查裝備，魚跑了也沒辦法", next: "E103", actionHint: { type: "safe", caption: "關閉電源撤回岸上" } },
           { text: "魚群就在前面，按下電擊開關", next: "E102", actionHint: { type: "spark", caption: "電流透過濕涼鞋瞬間麻痺雙腿" } },
         ],
       },
@@ -1149,13 +1149,13 @@ const WANDS_CASES = [
       w16_2: {
         title: "油箱底下的位置",
         desc: "乾柴堆好了，火一點就著。油箱就在後輪上方，把火堆挪到正下方烤兩分鐘，油融了應該就能發動。",
-        sceneHint: { bg: "highway", caption: "乾柴堆置於車底油箱下方・準備點火" },
+        sceneHint: { bg: "highway", caption: "雪夜公路・乾柴已經堆好" },
         facts: [
           { k: "火堆位置", v: "金屬油箱正下方" },
           { k: "箱內空間", v: "充滿高濃度揮發油氣" },
         ],
         choices: [
-          { text: "火堆留在 10 公尺外，只烤手取暖", next: "E106", actionHint: { type: "safe", caption: "將火堆移至十公尺外保暖" } },
+          { text: "火堆留在 10 公尺外，車就凍到天亮", next: "E106", actionHint: { type: "safe", caption: "將火堆移至十公尺外保暖" } },
           { text: "烤 2 分鐘就熄，把火移到油箱下", next: "E105", actionHint: { type: "blast", caption: "油箱受熱升壓瞬間轟然爆炸" } },
         ],
       },
@@ -1223,15 +1223,15 @@ const WANDS_CASES = [
         ],
       },
       w18_2: {
-        title: "找不到的關火閥門",
+        title: "三台攝影機都在錄",
         desc: "噴射罐的總閥焊在後貨架上，點火後要等燃料燒完才會停。三台攝影機都開始錄了，前面是一段長下坡。",
-        sceneHint: { bg: "highway", caption: "雙手握住龍頭・關火閥門卻在身後", crowd: 3 },
+        sceneHint: { bg: "highway", caption: "車庫外直路・前面是一段長下坡", crowd: 3 },
         facts: [
           { k: "安全缺陷", v: "握把端無緊急切斷開關" },
           { k: "前方彎道距離", v: "約 300 公尺處為磚牆彎道" },
         ],
         choices: [
-          { text: "先喊卡，改裝一條遙控關火拉繩", next: "E112", actionHint: { type: "safe", caption: "發現致命設計缺陷臨時喊停" } },
+          { text: "喊卡改裝關火拉繩，首航延到下週", next: "E112", actionHint: { type: "safe", caption: "發現致命設計缺陷臨時喊停" } },
           { text: "燒完就停了，開閥點火出發", next: "E111", actionHint: { type: "rocket", caption: "煞車失靈高速衝向前方磚牆" } },
         ],
       },

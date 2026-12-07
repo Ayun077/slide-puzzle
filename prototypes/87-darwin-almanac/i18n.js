@@ -509,7 +509,7 @@
             title: "The Glass Holds",
             desc: "THUD! The pane bounces you back intact, but 3 interns in the back were looking at notes and missed it.",
             choices: [
-              "Let the biggest intern push the glass",
+              "Admit that was the whole demo and awkwardly carry on",
               "Charge it again for the back row"
             ]
           }
@@ -558,7 +558,7 @@
             title: "無傷で跳ね返ったガラス",
             desc: "ドン！ガラスはびくともせず跳ね返された。だが後列の3人はメモを見ていて見逃したようだ。",
             choices: [
-              "体格の良い学生に押させる",
+              "今のが全部だと認め、気まずいまま説明を続ける",
               "後列のためにもう一度体当たり"
             ]
           }
@@ -839,7 +839,7 @@
             title: "A 30-cm Gash in the Trunk",
             desc: "Your first blast carves a 30-cm gash. The 8-meter giant groans low, yet still stands upright.",
             choices: [
-              "Save shells and shoot empty sand",
+              "Admit it won't fall; back off and shoot the dirt",
               "Stay at 1.5 meters and fire again"
             ]
           }
@@ -888,7 +888,7 @@
             title: "幹にできた30cmの亀裂",
             desc: "一発目で根元に30cmの亀裂が入り、高さ8mの巨体が低く唸ったが、まだ倒れない。",
             choices: [
-              "弾が惜しいので空き地を撃つ",
+              "倒せないと認め、下がって空き地を撃つ",
               "1.5mのまま2発目を撃ち込む"
             ]
           }
@@ -940,7 +940,7 @@
             title: "Rusted Exhaust Bolt",
             desc: "Under the car, you heave on a rusted bolt; the body rocks slightly and a faint gritty sound comes from the blocks, probably a pebble being crushed.",
             choices: [
-              "Slide out and check the blocks",
+              "Slide out and recheck; no finishing today",
               "One bolt left; grip the wrench and yank"
             ]
           }
@@ -997,7 +997,7 @@
             title: "車の下の錆びたボルト",
             desc: "車の下で錆びたボルトに力を込めると、車体が少し揺れ、ブロックの方から細かい音。小石を踏んだのだろう。",
             choices: [
-              "いったん出てブロックを確かめる",
+              "一度這い出て見直す、今日はもう終わらない",
               "あと1本、レンチを握って思い切り引く"
             ]
           }
