@@ -43,6 +43,21 @@ for (const level of levels) {
   }
 }
 
+// 1b. 難度曲線：第五、六章每關的「試探次數」下限（logicOnly 的 probes），章尾大妖最難、大嶽丸全遊戲最難
+const MIN_PROBES = { 23: 15, 24: 18, 25: 25, 26: 30, 27: 45, 28: 25, 31: 35, 29: 45, 32: 50, 30: 60 };
+let maxProbes = 0;
+let lastProbes = 0;
+for (const level of levels) {
+  const res = solveLevel(level, 1, { logicOnly: true });
+  const probes = res ? res.probes : 0;
+  if (level.id !== 30) maxProbes = Math.max(maxProbes, probes);
+  else lastProbes = probes;
+  const floor = MIN_PROBES[level.id];
+  if (floor && probes < floor) fail(`Level ${level.id}: FAIL - 太簡單（試探 ${probes} 次，下限 ${floor}）`);
+}
+if (lastProbes <= maxProbes) fail(`Level 30: FAIL - 最終關不是全遊戲最難（${lastProbes} ≤ ${maxProbes}）`);
+console.log(`Difficulty floors checked（最終關試探 ${lastProbes} 次，其他關最多 ${maxProbes} 次）`);
+
 // 2. 旋轉／鏡射
 let transforms = 0;
 for (const level of levels) {
@@ -104,7 +119,7 @@ for (const level of levels) {
     if (!level[f]) fail(`Level ${level.id}: FAIL - 缺少 ${f}`);
   }
 }
-for (const k of ['ch1Epilogue', 'ch2Epilogue', 'ch3Epilogue', 'ch4Prologue']) {
+for (const k of ['ch1Epilogue', 'ch2Epilogue', 'ch3Epilogue', 'ch4Prologue', 'ch4Epilogue', 'ch5Prologue', 'ch5Epilogue', 'ch6Prologue']) {
   const slides = Array.isArray(STORY_DATA[k]) ? STORY_DATA[k] : [STORY_DATA[k]];
   if (!slides.length || slides.some((x) => !x || !x.text)) fail(`STORY_DATA.${k}: FAIL - 缺少`);
 }
@@ -126,7 +141,7 @@ for (const y of YOKAI_CATALOG) {
   if (!y.taunt || !y.sealLine) fail(`Yokai ${y.id}: FAIL - 缺少現身或封印台詞`);
   if (!Gen.YOKAI_SIZES[y.id]) fail(`Yokai ${y.id}: FAIL - 生成器沒有大小設定`);
 }
-for (const ch of [2, 3, 4]) {
+for (const ch of [2, 3, 4, 5, 6]) {
   // 雙妖同陣關是複習關，妖怪可以跟前面重複
   const ids = levels.filter((l) => l.chapter === ch && !l.yokai2).map((l) => l.yokai.id);
   const earlier = new Set(levels.filter((l) => l.chapter < ch).map((l) => l.yokai.id));

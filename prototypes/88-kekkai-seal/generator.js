@@ -18,7 +18,7 @@
   const YOKAI_SIZES = {
     chochin: 1, kasa: 1, kappa: 1, wanyudo: 1,
     ameonna: 1, nureonna: 1, zashiki: 1,
-    kitsunebi: 1, kudagitsune: 1, nopperabo: 1, jorogumo: 1, rokurokubi: 1, nurikabe: 1, nekomata: 1,
+    kitsunebi: 1, kudagitsune: 1, nopperabo: 1, jorogumo: 1, rokurokubi: 1, nurikabe: 1, nekomata: 1, kamaitachi: 1,
     yukionna: 2, aoandon: 2, tengu: 2, hannya: 2, raiju: 2, kyorinrin: 2, umibozu: 2, ibaraki: 2,
     tamamo: 3, gashadokuro: 3, shuten: 3, orochi: 3, otakemaru: 3
   };
@@ -397,7 +397,7 @@
   }
 
   /** 可以雙妖同陣的妖怪（排除需要事前準備或固定面積的大妖：天狗、玉藻前） */
-  const PAIRABLE = ['chochin', 'kasa', 'kappa', 'wanyudo', 'ameonna', 'nureonna', 'kitsunebi', 'kudagitsune', 'nopperabo', 'yukionna', 'raiju', 'hannya'];
+  const PAIRABLE = ['chochin', 'kasa', 'kappa', 'wanyudo', 'ameonna', 'nureonna', 'kitsunebi', 'kudagitsune', 'nopperabo', 'yukionna', 'raiju', 'hannya', 'kamaitachi'];
 
   /** 兩條妖術能否共存（管狐不准圈內有 2×2，碰到 2×2 的妖怪本身就違規） */
   function pairOk(a, b) {

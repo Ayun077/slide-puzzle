@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700&family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+SC:wght@700;900&family=Noto+Serif+TC:wght@700;900&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=16" />
+  <link rel="stylesheet" href="./style.css?v=40" />
   <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 </head>
 <body>
@@ -61,17 +61,16 @@
 
         <div class="loadout-bar">
           <button id="editNameBtn" class="inline-tag-btn" type="button">名札：<strong id="hubPlayerName">昭和打珠師</strong> [改]</button>
-          <span class="loadout-mid">珠：<strong id="hubEquippedMarble">開元方孔錢</strong> · 台：<strong id="hubEquippedTheme">昭和喫茶木台</strong></span>
+          <span class="loadout-mid">珠：<strong id="hubEquippedMarble">開元方孔錢</strong></span>
           <button id="hubKeepsakeBtn" class="inline-tag-btn keepsake-pill" type="button">名物 0/9</button>
           <button id="openGuideBtn" class="inline-tag-btn crimson" type="button">新手手習</button>
         </div>
 
         <nav class="brass-tabs">
           <button class="b-tab active" data-tab="stages">關卡番付</button>
-          <button class="b-tab" data-tab="marbles">彈珠收藏</button>
-          <button class="b-tab" data-tab="themes">機台塗裝</button>
-          <button class="b-tab" data-tab="upgrades">齒輪改造</button>
           <button class="b-tab" data-tab="codex">手帖懸賞</button>
+          <button class="b-tab" data-tab="story">劇情</button>
+          <button class="b-tab" data-tab="shop">商店</button>
         </nav>
 
         <main id="hubContent" class="hub-content"></main>
@@ -103,7 +102,7 @@
 
         <div id="vsBar" class="vs-bar hidden">
           <div class="vs-side vs-red" data-side="0">
-            <div class="vs-side-top"><strong>紅方</strong><span class="vs-wins">○○</span></div>
+            <div class="vs-side-top"><span class="vs-who"><strong>紅方</strong><span class="vs-charm-slot"></span></span><span class="vs-wins">○○</span></div>
             <div class="vs-cash">$0</div>
             <div class="vs-side-sub"><span class="vs-balls">珠 5</span><span class="vs-total">累計 $0</span></div>
           </div>
@@ -112,7 +111,7 @@
             <button id="vsReadyBtn" class="enamel-btn primary vs-ready-btn" type="button">佈陣完成</button>
           </div>
           <div class="vs-side vs-blue" data-side="1">
-            <div class="vs-side-top"><strong>藍方</strong><span class="vs-wins">○○</span></div>
+            <div class="vs-side-top"><span class="vs-who"><strong>藍方</strong><span class="vs-charm-slot"></span></span><span class="vs-wins">○○</span></div>
             <div class="vs-cash">$0</div>
             <div class="vs-side-sub"><span class="vs-balls">珠 5</span><span class="vs-total">累計 $0</span></div>
           </div>
@@ -177,11 +176,11 @@
           <div class="vs-plungers">
             <button id="vsPlunger0" class="vs-plunger vs-red" type="button" title="紅方拉桿（鍵盤 F）">
               <span>紅 · F</span>
-              <div class="vs-plunger-meter"><div class="vs-plunger-fill"></div></div>
+              <div class="vs-plunger-meter"><div class="vs-plunger-sweet hidden"></div><div class="vs-plunger-fill"></div></div>
             </button>
             <button id="vsPlunger1" class="vs-plunger vs-blue" type="button" title="藍方拉桿（鍵盤 J）">
               <span>藍 · J</span>
-              <div class="vs-plunger-meter"><div class="vs-plunger-fill"></div></div>
+              <div class="vs-plunger-meter"><div class="vs-plunger-sweet hidden"></div><div class="vs-plunger-fill"></div></div>
             </button>
           </div>
           <button id="plungerBtn" class="plunger-btn" title="按住蓄力，放開彈射！">
@@ -264,6 +263,10 @@
               <span id="lblShake">畫面震動特效</span>
               <button id="shakeToggleBtn" class="inline-tag-btn" type="button">開啟</button>
             </div>
+            <div id="accountRow" class="settings-row hidden">
+              <span id="lblAccount">遊戲帳號 <strong id="accountState">訪客</strong></span>
+              <button id="accountBtn" class="inline-tag-btn" type="button">綁定 Google</button>
+            </div>
           </div>
           <div class="modal-actions" style="margin-top:10px;">
             <button id="openNameFromSetBtn" class="enamel-btn secondary" type="button">修改名札稱號</button>
@@ -282,7 +285,6 @@
           <div id="draftChoices" class="draft-choices"></div>
           <div class="draft-footer">
             <button id="draftRerollBtn" class="enamel-btn secondary" type="button">重抽補給 ($40)</button>
-            <button id="draftCashOutBtn" class="enamel-btn primary hidden" type="button">見好就收領金錠</button>
           </div>
         </div>
       </div>
@@ -352,6 +354,7 @@
           <p id="vsModalDesc"></p>
           <div class="modal-actions">
             <button id="vsModalNextBtn" class="enamel-btn primary" type="button">下一回合</button>
+            <button id="vsModalReviewBtn" class="enamel-btn secondary hidden" type="button">覆盤</button>
             <button id="vsModalHomeBtn" class="enamel-btn secondary" type="button">回番付</button>
           </div>
         </div>
@@ -422,6 +425,7 @@
       </div>
       <button id="storySkipBtn" class="story-skip" type="button">略過</button>
       <div class="story-box">
+        <canvas id="storyFace" class="story-face hidden" width="480" height="600" aria-hidden="true"></canvas>
         <span id="storyName" class="story-name hidden"></span>
         <p id="storyText" class="story-text"></p>
         <em id="storyNext" class="story-next"></em>
@@ -430,6 +434,7 @@
   </div>
 
   <script src="./net-config.js?v=3"></script>
-  <script src="./game.js?v=27"></script>
+  <script src="./portraits.js?v=1"></script>
+  <script src="./game.js?v=70"></script>
 </body>
 </html>

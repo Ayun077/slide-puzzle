@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=55" />
+  <link rel="stylesheet" href="style.css?v=85" />
 </head>
 <body data-theme="kachiiro-yakou">
   <!-- Shared Atmospheric Altar Backdrop (Rotating Japanese Compass + Drifting Spirit Dust) -->
@@ -35,7 +35,7 @@
         <path d="M-8,13 Q210,27 428,13" fill="none" stroke="#b8935e" stroke-width="10" stroke-dasharray="9 7" stroke-linecap="round" />
         <path d="M-8,13 Q210,27 428,13" fill="none" stroke="#7d5f3a" stroke-width="10" stroke-dasharray="9 7" stroke-dashoffset="8" stroke-linecap="round" />
         <path d="M-8,10 Q210,24 428,10" fill="none" stroke="rgba(255,236,200,0.28)" stroke-width="2" />
-        <!-- 4 張垂掛的紙垂 -->
+        <!-- 3 張垂掛的紙垂（最右邊的位置掛法則／設定兩張垂札） -->
         <g class="shide-sway" style="transform-origin: 62px 17px;">
           <rect x="56" y="17" width="9" height="10" rx="0.5" fill="#f3ecda" stroke="rgba(70,52,32,0.28)" stroke-width="0.7" />
           <rect x="61" y="27" width="9" height="10" rx="0.5" fill="#f3ecda" stroke="rgba(70,52,32,0.28)" stroke-width="0.7" />
@@ -54,28 +54,18 @@
           <rect x="260" y="41" width="9" height="10" rx="0.5" fill="#f3ecda" stroke="rgba(70,52,32,0.28)" stroke-width="0.7" />
           <rect x="265" y="51" width="9" height="11" rx="0.5" fill="#f3ecda" stroke="rgba(70,52,32,0.28)" stroke-width="0.7" />
         </g>
-        <g class="shide-sway shide-delay-3" style="transform-origin: 358px 17px;">
-          <rect x="352" y="17" width="9" height="10" rx="0.5" fill="#f3ecda" stroke="rgba(70,52,32,0.28)" stroke-width="0.7" />
-          <rect x="357" y="27" width="9" height="10" rx="0.5" fill="#f3ecda" stroke="rgba(70,52,32,0.28)" stroke-width="0.7" />
-          <rect x="350" y="37" width="9" height="10" rx="0.5" fill="#f3ecda" stroke="rgba(70,52,32,0.28)" stroke-width="0.7" />
-          <rect x="355" y="47" width="9" height="11" rx="0.5" fill="#f3ecda" stroke="rgba(70,52,32,0.28)" stroke-width="0.7" />
-        </g>
       </svg>
     </div>
 
     <header class="home-top">
       <div class="home-rank-group">
-        <span class="home-rank-badge" id="homeRankTitle">見習結界師</span>
-        <span class="home-magatama-pill" id="homeMagatama">勾玉 0</span>
+        <button class="home-rank-badge" id="homeRankTitle" type="button" title="結界師位階稱號"><span class="rank-tag">稱號</span><span id="homeRankName">見習結界師</span></button>
+        <div class="home-rank-popover hidden" id="homeRankPopover" role="dialog" aria-label="結界師位階稱號"></div>
+        <span class="home-magatama-pill" id="homeMagatama" title="勾玉"><svg class="magatama-icon" viewBox="0 0 28 28" aria-hidden="true"><defs><linearGradient id="magaG-home" x1="20%" y1="10%" x2="80%" y2="90%"><stop offset="0%" stop-color="#c2fae8"/><stop offset="52%" stop-color="#38b29b"/><stop offset="100%" stop-color="#14524c"/></linearGradient></defs><path d="M14.5 2.6c4.9 0 8.1 3.2 8.1 6.8 0 3.1-2.1 5.4-4.7 6.3-1.9.6-3.1 1.6-3.1 3 0 1.4 1.1 2.2 2.9 2.4 1.3.1 2 .8 1.5 1.8-.8 1.4-2.8 2.4-5.4 2.4-5.3 0-9.1-4.3-9.1-10.3C4.7 8.1 8.8 2.6 14.5 2.6Z" fill="url(#magaG-home)" stroke="#e9c46a" stroke-width="1.5" stroke-linejoin="round"/><circle cx="14.2" cy="9.2" r="2.2" fill="#0d1322" stroke="#e9c46a" stroke-width="1.05"/><path d="M8.3 11.4c.5-3.4 2.4-5.7 5.2-6.6" fill="none" stroke="#ebfff8" stroke-width="1.4" stroke-linecap="round" opacity="0.72"/></svg><span id="homeMagatamaVal">0</span></span>
       </div>
       <div class="top-actions">
-        <button class="icon-btn text-pill-btn home-rules-btn" id="homeRulesBtn" type="button" title="法則" aria-label="法則">?</button>
-        <button class="icon-btn text-pill-btn home-gear-btn" id="homeGearBtn" type="button" title="設定" aria-label="設定" aria-expanded="false">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="3.2" />
-            <path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" />
-          </svg>
-        </button>
+        <button class="icon-btn text-pill-btn home-rules-btn hang-tag" id="homeRulesBtn" type="button" title="法則" aria-label="法則"><span class="hang-tag-txt">法則</span></button>
+        <button class="icon-btn text-pill-btn home-gear-btn hang-tag" id="homeGearBtn" type="button" title="設定" aria-label="設定" aria-expanded="false"><span class="hang-tag-txt">設定</span></button>
         <div class="home-settings hidden" id="homeSettings">
           <div class="home-settings-row"><span>語言</span><button class="icon-btn text-pill-btn" id="homeLangBtn" type="button">EN</button></div>
           <div class="home-settings-row"><span>音效</span><button class="icon-btn text-pill-btn" id="homeSoundBtn" type="button" aria-label="音效開關">音・開</button></div>
@@ -94,60 +84,106 @@
       <div class="home-moon" aria-hidden="true">
         <img class="home-moon-yokai" id="homeCaseImg" src="assets/tamamo.png" alt="" />
       </div>
+      <!-- 左側事務所矮書櫃 -->
+      <div class="home-perch home-perch-left" id="homePerchLeft" aria-hidden="true">
+        <img src="assets/perch_left.png?v=2" alt="" />
+      </div>
+      <!-- 右側事務所高書架 -->
+      <div class="home-perch home-perch-right" id="homePerchRight" aria-hidden="true">
+        <img src="assets/perch_right.png?v=2" alt="" />
+      </div>
       <button class="home-cat" id="homeCaseCat" type="button" aria-label="墨丸">
-        <img src="assets/sumimaru.png" alt="" />
+        <span class="sumimaru-rig" data-sumimaru-rig="home">
+          <span class="sumi-pose-layer sumi-pose-idle active" data-pose="idle">
+            <img class="sumimaru-tails" src="assets/sumimaru_tails.png" alt="" />
+            <img class="sumimaru-base" src="assets/sumimaru_body_notail.png" alt="" />
+            <svg class="sumimaru-eyes" viewBox="0 0 384 356" aria-hidden="true">
+              <defs>
+                <clipPath id="sumiEyeL-home">
+                  <ellipse cx="60" cy="123" rx="18.2" ry="11.2" transform="rotate(5 60 123)" />
+                </clipPath>
+                <clipPath id="sumiEyeR-home">
+                  <ellipse cx="151.5" cy="111.5" rx="20.5" ry="12.5" transform="rotate(-8 151.5 111.5)" />
+                </clipPath>
+              </defs>
+              <g clip-path="url(#sumiEyeL-home)">
+                <g class="sumi-pupil-g">
+                  <ellipse cx="60" cy="122.5" rx="4.6" ry="9.2" fill="#141210" />
+                  <circle cx="58.3" cy="119.2" r="1.4" fill="#fff6dc" opacity="0.72" />
+                </g>
+              </g>
+              <g clip-path="url(#sumiEyeR-home)">
+                <g class="sumi-pupil-g">
+                  <ellipse cx="151.5" cy="111.5" rx="5.0" ry="10.0" fill="#141210" />
+                  <circle cx="149.7" cy="108.0" r="1.5" fill="#fff6dc" opacity="0.72" />
+                </g>
+              </g>
+              <g class="sumi-blink-g">
+                <ellipse cx="60" cy="123" rx="23.5" ry="15.5" transform="rotate(5 60 123)" fill="#514d4c" />
+                <path d="M40 122 Q59 132 78 124" fill="none" stroke="#141210" stroke-width="4.6" stroke-linecap="round" />
+                <ellipse cx="151.5" cy="111.5" rx="26.5" ry="16.5" transform="rotate(-8 151.5 111.5)" fill="#514d4c" />
+                <path d="M129 113 Q151 122 173 109" fill="none" stroke="#141210" stroke-width="4.8" stroke-linecap="round" />
+              </g>
+            </svg>
+          </span>
+          <img class="sumi-pose-layer" data-pose="stretch" src="assets/sumimaru_stretch.png?v=6" alt="" />
+          <span class="sumi-pose-layer sumi-pose-sleep" data-pose="sleep">
+            <img src="assets/sumimaru_sleep.png" alt="" />
+            <span class="sumi-zzz" aria-hidden="true"><i>Z</i><i>z</i><i>z</i></span>
+          </span>
+          <img class="sumi-pose-layer" data-pose="crouch" src="assets/sumimaru_crouch.png" alt="" />
+          <img class="sumi-pose-layer" data-pose="jump" src="assets/sumimaru_jump.png" alt="" />
+        </span>
       </button>
       <div class="home-cat-bubble" id="homeCatBubble" aria-live="polite"></div>
     </div>
 
-    <!-- 下一件委託：只顯示資訊，點了不會開始 -->
-    <div class="home-next" id="homeNext">
-      <div class="home-next-thumb"><img id="homeNextThumb" src="assets/tamamo.png" alt="" /></div>
-      <div class="home-next-body">
-        <div class="home-next-no" id="homeCaseNo">第 1 件委託</div>
-        <div class="home-next-title" id="homeCaseTitle">末班車的紅線</div>
-        <div class="home-next-meta"><span id="homeCaseChapter">第一章・深夜電鐵</span><span class="home-next-prog" id="homeCaseProg"></span></div>
-      </div>
-    </div>
+    <!-- 下一件委託：整張委託札就是開始鈕，右邊蓋一枚紅字朱印 -->
+    <button class="home-next home-next-btn" id="homeStartBtn" type="button" aria-label="接取委託">
+      <span class="home-next-thumb"><img id="homeNextThumb" src="assets/tamamo.png" alt="" /></span>
+      <span class="home-next-body">
+        <span class="home-next-no" id="homeCaseNo">第 1 件委託</span>
+        <span class="home-next-title" id="homeCaseTitle">末班車的紅線</span>
+        <span class="home-next-meta"><span id="homeCaseChapter">第一章・深夜電鐵</span><span class="home-next-prog" id="homeCaseProg"></span></span>
+      </span>
+      <span class="home-next-go"><b id="homeStartVerb">接取</b><small>委託</small></span>
+    </button>
 
     <div class="home-actions">
-      <button class="primary-btn home-start-btn" id="homeStartBtn" type="button">接取委託</button>
       <div class="home-mode-row" id="homeModeRow">
-        <button class="daily-btn" id="homeDailyBtn" type="button">
-          <span class="daily-tag">每日急件</span>
-          <span class="daily-name" id="homeDailyLabel">今日委託</span>
+        <!-- 每日急件：白紙御札，放今天的妖怪與當日朱印 -->
+        <button class="daily-btn fuda-btn" id="homeDailyBtn" type="button">
+          <span class="fb-tag">每日急件</span>
+          <span class="fb-name" id="homeDailyLabel">今日委託</span>
+          <span class="fb-sub" id="homeDailySub"></span>
+          <span class="fb-stamp" id="homeDailyStamp">未蓋</span>
+          <img class="fb-img" id="homeDailyImg" src="assets/chochin.png" alt="" />
         </button>
-        <button class="daily-btn endless-btn" id="homeEndlessBtn" type="button">
-          <span class="daily-tag">無盡委託</span>
-          <span class="daily-name" id="homeEndlessLabel">一夜接一夜，撐到天亮</span>
+        <!-- 夜巡：夜空札，三盞今日的燈 -->
+        <button class="daily-btn endless-btn night-btn" id="homeEndlessBtn" type="button">
+          <span class="fb-tag">夜巡</span>
+          <span class="fb-name" id="homeEndlessLabel">一夜接一夜</span>
+          <span class="fb-lamps" id="homeEndlessLamps"></span>
         </button>
       </div>
       <button class="home-locked-line" id="homeProgressPill" type="button">第一章結案後開放：每日急件・無盡委託</button>
-      <nav class="home-tabbar">
+      <!-- 底部選單：書櫃層板上擺三樣東西 -->
+      <nav class="home-tabbar shelf-tabbar">
+        <span class="home-tab-plank" aria-hidden="true"></span>
         <button class="home-tab" id="homeZukanBtn" type="button">
-          <svg class="home-tab-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
-            <path d="M8 8h8M8 12h6M8 16h4" />
-            <circle cx="4" cy="6" r="1.5" fill="currentColor" />
-            <circle cx="20" cy="17" r="1.5" fill="currentColor" />
-          </svg>
+          <span class="home-tab-ic" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="9" y="5" width="22" height="30" rx="2" fill="#2c3f73" stroke="#f0c97a" stroke-width="1.4"/><rect x="9" y="5" width="4" height="30" fill="#1c2a4e"/><rect x="16" y="10" width="10" height="16" fill="#efe3c6"/><path d="M18 14h6M18 18h6M18 22h4" stroke="#6b5a43" stroke-width="1.2"/><path d="M21 35v4" stroke="#c83c32" stroke-width="2.2" stroke-linecap="round"/></svg></span>
           <span class="home-tab-name">百鬼圖鑑</span>
           <span class="home-tab-sub" id="homeZukanCount">0 / 0</span>
+          <span class="home-tab-seal hidden" id="homeZukanSeal"></span>
         </button>
         <button class="home-tab" id="homeStampBtn" type="button">
-          <svg class="home-tab-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M10 4h4l-1 6h4a2 2 0 0 1 2 2v2H5v-2a2 2 0 0 1 2-2h4z" />
-            <rect x="6" y="17" width="12" height="3" rx="1" />
-          </svg>
+          <span class="home-tab-ic" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="7" y="6" width="26" height="28" rx="2" fill="#f6eedb" stroke="#8a6a40" stroke-width="1.4"/><path d="M20 6v28" stroke="#b8232c" stroke-width="1.6"/><rect x="11" y="12" width="6" height="6" fill="none" stroke="#b8232c" stroke-width="1.3" transform="rotate(-8 14 15)"/><rect x="23" y="20" width="7" height="7" fill="#c83c32" transform="rotate(-6 26 23)"/><path d="M11 24h5M11 28h5" stroke="#8a6a40" stroke-width="1.1"/></svg></span>
           <span class="home-tab-name">御朱印帳</span>
           <span class="home-tab-sub" id="homeStampSub">今日未蓋印</span>
+          <span class="home-tab-seal hidden" id="homeStampSeal"></span>
         </button>
         <button class="home-tab" id="homeShrineBtn" type="button">
-          <svg class="home-tab-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 2v3M9 5h6M8 20h8" />
-            <rect x="7" y="5" width="10" height="14" rx="4.5" />
-            <path d="M7.5 10h9M7.5 14h9" />
-          </svg>
+          <span class="home-tab-ic" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 3v4" stroke="#f0c97a" stroke-width="1.6"/><rect x="14" y="7" width="12" height="3" rx="1" fill="#2a1b24" stroke="#e9c46a"/><ellipse cx="20" cy="21" rx="10" ry="11" fill="#e87a3d" stroke="#f6d285" stroke-width="1.3"/><ellipse cx="20" cy="21" rx="5.5" ry="8" fill="#ffd98e" opacity=".85"/><path d="M10.5 17h19M10 21h20M10.5 25h19" stroke="#7c281c" stroke-width="1" opacity=".7"/><rect x="14" y="31" width="12" height="3" rx="1" fill="#2a1b24" stroke="#e9c46a"/></svg></span>
           <span class="home-tab-name">事務所</span>
           <span class="home-tab-sub">紅線・印章</span>
         </button>
@@ -169,7 +205,7 @@
         <button class="icon-btn text-pill-btn" id="openRulesBtn" type="button">法則</button>
         <button class="level-pill-btn" id="openLevelsBtn" type="button">
           <span>百鬼錄</span>
-          <span class="level-pill-badge" id="levelIndicator">1/22</span>
+          <span class="level-pill-badge" id="levelIndicator">1/30</span>
         </button>
         <button class="icon-btn text-pill-btn" id="soundToggleBtn" type="button" aria-label="音效開關">音</button>
       </div>
@@ -206,6 +242,19 @@
       <span class="yokai-rule-text" id="yokaiRuleText"></span>
     </section>
 
+    <!-- 新手引導條（第 1 關互動式教學） -->
+    <section class="tutorial-coach hidden" id="tutorialCoach" aria-live="polite">
+      <img class="tut-avatar" src="assets/sumimaru.png" alt="墨丸" />
+      <div class="tut-body">
+        <div class="tut-head">
+          <span class="tut-step-badge" id="tutStepBadge">教學 1/4</span>
+          <button class="tut-skip-btn" id="tutSkipBtn" type="button">略過教學</button>
+        </div>
+        <div class="tut-msg" id="tutMsg"></div>
+      </div>
+      <button class="tut-next-btn hidden" id="tutNextBtn" type="button">下一步</button>
+    </section>
+
     <!-- Dominant Center Altar Board -->
     <section class="board-wrap" id="boardWrap">
       <svg class="board-svg" id="boardSvg" xmlns="http://www.w3.org/2000/svg"></svg>
@@ -222,7 +271,8 @@
           <span class="tap-arrow">→</span>
           <span class="tap-step">清空</span>
         </div>
-        <div class="spirit-power" id="spiritPower" title="剩餘靈火"></div>
+        <div class="seal-checklist" id="sealChecklist" aria-live="polite"></div>
+        <div class="spirit-power hidden" id="spiritPower" title="剩餘靈火"></div>
       </div>
       <div class="action-group">
         <button class="act-btn util-btn" id="undoBtn" type="button" title="復原" aria-label="復原">
@@ -239,8 +289,8 @@
           </svg>
           <span class="sr-only">重置</span>
         </button>
-        <button class="act-btn hint-btn" id="hintBtn" type="button">天眼通</button>
         <button class="act-btn cast-btn" id="castBtn" type="button">結界發動</button>
+        <button class="act-btn hint-btn" id="hintBtn" type="button">天眼通</button>
       </div>
     </footer>
 
@@ -290,23 +340,30 @@
         <h2>御朱印帳<small>每日急件</small></h2>
         <button class="icon-btn seal-close" id="closeStampBtn" type="button" aria-label="關閉">✕</button>
       </div>
-      <div class="washi-scroll stamp-scroll">
-        <div class="stamp-page">
-          <div class="stamp-page-title"><b>本週</b><span id="stampWeekRange"></span></div>
-          <div class="stamp-week" id="stampWeek"></div>
-          <div class="stamp-reward" id="stampReward"></div>
+      <div class="washi-scroll stamp-scroll stamp-desk">
+        <div class="stamp-ledger">
+          <span class="ledger-ribbon" aria-hidden="true"></span>
+          <div class="ledger-pg ledger-l">
+            <div class="ledger-h"><b id="stampWeekTitle">本週</b><small id="stampWeekRange"></small></div>
+            <div class="ledger-week" id="stampWeek"></div>
+          </div>
+          <div class="ledger-pg ledger-r">
+            <div class="ledger-h"><b id="stampMonthTitle">本月</b><small id="stampMonthSub"></small></div>
+            <div class="ledger-month" id="stampMonth"></div>
+            <div class="ledger-legend">
+              <span><i class="s3"></i>三枚</span>
+              <span><i class="s2"></i>兩枚</span>
+              <span><i class="s1"></i>一枚</span>
+            </div>
+            <div class="ledger-tally" id="stampSummary"></div>
+          </div>
         </div>
-        <div class="washi-sec"><span id="stampMonthTitle">本月</span><small id="stampMonthSub"></small></div>
-        <div class="stamp-month" id="stampMonth"></div>
-        <div class="stamp-legend">
-          <span><i class="month-dot s3"></i>三枚</span>
-          <span><i class="month-dot s2"></i>兩枚</span>
-          <span><i class="month-dot s1"></i>一枚</span>
+        <div class="ledger-turn">
+          <button class="ledger-turn-btn" id="stampPrevBtn" type="button">‹ 上一週</button>
+          <button class="ledger-turn-btn" id="stampNextBtn" type="button">下一週 ›</button>
         </div>
-        <div class="washi-sec">紀錄</div>
-        <div class="stamp-summary" id="stampSummary"></div>
-        <div class="washi-sec">朱印怎麼算</div>
-        <p class="stamp-rule">零失誤三枚、兩次以內兩枚、其餘一枚。發動失敗與天眼通都算失誤，只算當天第一次封印。</p>
+        <div class="ledger-reward" id="stampReward"></div>
+        <p class="ledger-rule">零失誤三枚、兩次以內兩枚、其餘一枚。發動失敗與天眼通都算失誤，只算當天第一次封印。</p>
       </div>
       <div class="stamp-foot">
         <button class="primary-btn stamp-go-btn" id="stampGoBtn" type="button">接今日急件</button>
@@ -316,14 +373,47 @@
 
   <!-- Story Prologue / Epilogue Modal -->
   <div class="overlay story-vn" id="storyOverlay">
-    <div class="vn-bg" id="storyBg"></div>
+    <div class="vn-scene" id="storyScene">
+      <div class="vn-bg" id="storyBg"></div>
+      <div class="vn-stage">
+        <div class="vn-portrait sumimaru-rig hidden" id="storyPortrait" data-sumimaru-rig="story" role="img" aria-label="墨丸">
+        <img class="sumimaru-tails" src="assets/sumimaru_tails.png" alt="" />
+        <img class="sumimaru-base" src="assets/sumimaru_body_notail.png" alt="" />
+        <svg class="sumimaru-eyes" viewBox="0 0 384 356" aria-hidden="true">
+          <defs>
+            <clipPath id="sumiEyeL-story">
+              <ellipse cx="60" cy="123" rx="18.2" ry="11.2" transform="rotate(5 60 123)" />
+            </clipPath>
+            <clipPath id="sumiEyeR-story">
+              <ellipse cx="151.5" cy="111.5" rx="20.5" ry="12.5" transform="rotate(-8 151.5 111.5)" />
+            </clipPath>
+          </defs>
+          <g clip-path="url(#sumiEyeL-story)">
+            <g class="sumi-pupil-g">
+              <ellipse cx="60" cy="122.5" rx="4.6" ry="9.2" fill="#141210" />
+              <circle cx="58.3" cy="119.2" r="1.4" fill="#fff6dc" opacity="0.72" />
+            </g>
+          </g>
+          <g clip-path="url(#sumiEyeR-story)">
+            <g class="sumi-pupil-g">
+              <ellipse cx="151.5" cy="111.5" rx="5.0" ry="10.0" fill="#141210" />
+              <circle cx="149.7" cy="108.0" r="1.5" fill="#fff6dc" opacity="0.72" />
+            </g>
+          </g>
+          <g class="sumi-blink-g">
+            <ellipse cx="60" cy="123" rx="23.5" ry="15.5" transform="rotate(5 60 123)" fill="#514d4c" />
+            <path d="M40 122 Q59 132 78 124" fill="none" stroke="#141210" stroke-width="4.6" stroke-linecap="round" />
+            <ellipse cx="151.5" cy="111.5" rx="26.5" ry="16.5" transform="rotate(-8 151.5 111.5)" fill="#514d4c" />
+            <path d="M129 113 Q151 122 173 109" fill="none" stroke="#141210" stroke-width="4.8" stroke-linecap="round" />
+          </g>
+        </svg>
+        </div>
+      </div>
+    </div>
     <div class="vn-flash" id="storyFlash"></div>
     <div class="vn-top">
       <span class="story-counter" id="storyCounter">1 / 3</span>
       <button class="vn-skip" id="storySkipBtn" type="button">略過</button>
-    </div>
-    <div class="vn-stage">
-      <img class="vn-portrait hidden" id="storyPortrait" src="assets/sumimaru.png" alt="墨丸" />
     </div>
     <div class="vn-box" id="storyBox">
       <div class="vn-name" id="storySpeaker">序章・異變</div>
@@ -508,7 +598,10 @@
         </div>
       </div>
       <p class="rules-yokai-note" data-i18n>部分妖怪會施展<strong>妖術</strong>，帶來額外規則，大妖的妖術特別難纏。妖怪現身時與盤面上方的「妖術」欄會說明內容。每日急件與無盡委託還會出現<strong>雙妖同陣</strong>：兩隻妖怪要關進同一個結界，兩條妖術都得成立。</p>
-      <button class="primary-btn" id="confirmRulesBtn" type="button">明白了，開始佈陣</button>
+      <div class="rules-actions">
+        <button class="secondary-btn" id="replayTutorialBtn" type="button">重看新手教學</button>
+        <button class="primary-btn" id="confirmRulesBtn" type="button">明白了，開始佈陣</button>
+      </div>
     </div>
   </div>
 
@@ -523,22 +616,24 @@
       <div class="zukan-tabs washi-tabs">
         <button class="zukan-tab washi-tab active" id="tabGalleryBtn" type="button">妖怪</button>
         <button class="zukan-tab washi-tab" id="tabLevelsBtn" type="button">封印案件</button>
+        <button class="zukan-tab washi-tab" id="tabStoryBtn" type="button">劇情回顧</button>
       </div>
       <div class="yokai-gallery washi-scroll" id="yokaiGallery"></div>
       <div class="yokai-detail-box hidden" id="yokaiDetailBox"></div>
       <div class="level-list washi-scroll hidden" id="levelList"></div>
+      <div class="story-archive washi-scroll hidden" id="storyArchive"></div>
     </div>
   </div>
 
-  <script src="levels.js?v=21"></script>
-  <script src="solver.js?v=22"></script>
-  <script src="generator.js?v=21"></script>
+  <script src="levels.js?v=24"></script>
+  <script src="solver.js?v=25"></script>
+  <script src="generator.js?v=22"></script>
   <script src="daily.js?v=18"></script>
   <script src="audio.js?v=13"></script>
   <script src="platform.js?v=1"></script>
-  <script src="game.js?v=60"></script>
-  <script src="i18n/en.js?v=15"></script>
-  <script src="i18n/ja.js?v=15"></script>
+  <script src="game.js?v=76"></script>
+  <script src="i18n/en.js?v=23"></script>
+  <script src="i18n/ja.js?v=23"></script>
   <script src="i18n/i18n.js?v=5"></script>
 </body>
 </html>
