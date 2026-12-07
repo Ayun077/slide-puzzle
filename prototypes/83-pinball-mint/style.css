@@ -2889,3 +2889,44 @@ html[data-lang="ja"] .hud-badge-bar {
 .relic-cell.unseen { background: #ede3cf; }
 .relic-cell.unseen .relic-glyph { background: #d9c9a8; color: #9a8466; border: 1.5px dashed #9a8466; }
 .relic-cell.unseen b, .relic-cell.unseen small { color: #8f7a62; }
+
+/* ===== 齒輪改造：工坊 ===== */
+.workshop-head {
+  display: flex; flex-direction: column; gap: 6px; padding: 9px 10px;
+  background: repeating-linear-gradient(92deg, rgba(255,220,170,0.05) 0 3px, transparent 3px 12px), linear-gradient(170deg, #4a2a18, #2b1910);
+  border: 2px solid #1d1410; box-shadow: inset 0 0 0 1px #8c621d; color: #f3e6cb;
+}
+.workshop-head-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.workshop-head-title b { font-family: var(--font-display); font-size: 15px; color: var(--brass-hi); letter-spacing: 0.08em; }
+.workshop-head-title small { font-family: var(--font-body); font-size: 10px; color: #d9c39a; }
+.workshop-head-prog { display: flex; align-items: center; gap: 8px; font-family: var(--font-body); font-size: 10.5px; color: #e6d3ae; white-space: nowrap; }
+.workshop-head-prog strong { font-family: var(--font-display); font-size: 14px; color: var(--brass-hi); }
+.workshop-bar { flex: 1; height: 7px; background: #1d1410; border: 1px solid #8c621d; overflow: hidden; }
+.workshop-bar b { display: block; height: 100%; background: linear-gradient(90deg, #8c621d, #f0d078); }
+
+.upg-row {
+  display: grid; grid-template-columns: 50px 1fr 76px; align-items: center; gap: 8px;
+  padding: 7px 8px; background: #fbf4e4; border: 2px solid #3a2618;
+  box-shadow: inset 0 0 0 2px #fbf4e4, inset 0 0 0 3px #d3bf98, 0 2px 0 rgba(58,38,24,0.25);
+}
+.upg-row.maxed { background: #f6f2e2; box-shadow: inset 0 0 0 2px #f6f2e2, inset 0 0 0 3px #c9973b, 0 2px 0 rgba(58,38,24,0.25); }
+.upg-icon { width: 48px; height: 48px; display: block; }
+.upg-body { min-width: 0; }
+.upg-title { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.upg-title h4 { font-family: var(--font-display); font-size: 13.5px; font-weight: 900; color: var(--ink); line-height: 1.25; }
+.upg-title em { font-style: normal; font-family: var(--font-body); font-size: 9.5px; font-weight: 800; color: #8c621d; margin-left: auto; }
+.upg-pips { display: inline-flex; gap: 3px; }
+.upg-pip { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #6e4a16; background: #efe2c6; }
+.upg-pip.on { background: radial-gradient(circle at 35% 35%, #fbe7a6, #c9973b 60%, #8c621d); border-color: #3a2618; }
+.upg-body p { font-family: var(--font-body); font-size: 10.5px; line-height: 1.42; color: #5a4433; margin-top: 2px; }
+.upg-act { display: flex; flex-direction: column; align-items: stretch; gap: 3px; }
+.upg-buy { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 3px; }
+.upg-buy-lbl { font-size: 11px; }
+.upg-buy-cost { display: inline-flex; align-items: center; gap: 3px; font-family: var(--font-display); font-size: 13px; }
+.upg-buy-cost canvas { width: 20px; height: 13px; display: block; }
+.enamel-btn.secondary.upg-buy:disabled { opacity: 0.6; }
+.upg-short { font-family: var(--font-body); font-size: 9.5px; color: var(--crimson); text-align: center; }
+.upg-max {
+  display: grid; place-items: center; height: 40px; font-family: var(--font-display); font-size: 15px; font-weight: 900; letter-spacing: 0.1em;
+  color: #6e4a16; background: linear-gradient(180deg, #fbe7a6, #d9a842); border: 1.5px solid #6e4a16; box-shadow: inset 0 1px 0 #fff7d6;
+}

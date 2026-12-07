@@ -1927,6 +1927,143 @@
     { id: 'feeRebate',     name: '常連入場券', nameJa: '常連入場券',   nameEn: 'VIP Entry Pass', max: 3, baseCost: 200, desc: '各國關卡入場費永久減免（每級 -10%，最高 -30%）', descJa: '各台への入場料を永久割引（Lvごとに-10%）', descEn: 'Reduces stage entry fees by 10% per level' }
   ];
 
+  // ===== 齒輪改造圖示：48 格座標，外圈黃銅齒輪、中間畫各項改造的道具 =====
+  const UPGRADE_GROUPS = [
+    { zh: '盤面機關', ja: '盤面からくり', en: 'Board Gadgets', ids: ['tulipBoost', 'tulipOpening', 'edgeSpring', 'magnetField'] },
+    { zh: '打珠手感', ja: '打ち味', en: 'Shot Feel', ids: ['wrenchUses', 'nudgeCap', 'extraDrops'] },
+    { zh: '補給與經營', ja: '補給と経営', en: 'Supply & Business', ids: ['starForge', 'draftSlots', 'startRelic', 'discountDraft', 'feeRebate'] }
+  ];
+  function drawUpgradeIcon(cv, id, maxed) {
+    const c = cv.getContext('2d');
+    const s = cv.width / 48;
+    c.setTransform(s, 0, 0, s, 0, 0);
+    c.clearRect(0, 0, 48, 48);
+    const RED = '#a82b24', GOLD = '#c9973b', GOLD_HI = '#f5dc8c', PAPER = '#fff8ea', JADE = '#1c5e48', STEEL = '#8b929a', BLUE = '#24508f';
+    // 外圈齒輪
+    c.save();
+    c.translate(24, 24);
+    c.beginPath();
+    const teeth = 12;
+    for (let i = 0; i < teeth * 2; i++) {
+      const a = (i / (teeth * 2)) * Math.PI * 2;
+      const r = i % 2 ? 20.5 : 23;
+      const a2 = a + Math.PI / (teeth * 2);
+      c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      c.lineTo(Math.cos(a2) * r, Math.sin(a2) * r);
+    }
+    c.closePath();
+    const g = c.createLinearGradient(-20, -20, 20, 20);
+    if (maxed) { g.addColorStop(0, '#fbe7a6'); g.addColorStop(0.5, '#d9a842'); g.addColorStop(1, '#8c621d'); }
+    else { g.addColorStop(0, '#e3c27a'); g.addColorStop(0.5, '#b88a3a'); g.addColorStop(1, '#6e4a16'); }
+    c.fillStyle = g; c.fill();
+    c.lineWidth = 1.2; c.strokeStyle = '#3a2618'; c.stroke();
+    c.beginPath(); c.arc(0, 0, 17.5, 0, Math.PI * 2);
+    c.fillStyle = maxed ? '#fbf1dc' : PAPER; c.fill(); c.stroke();
+    c.restore();
+    // 中間道具（畫在 0.68 倍的小框裡）
+    c.save();
+    c.translate(24, 24); c.scale(0.68, 0.68); c.translate(-24, -24);
+    c.lineWidth = 2.6; c.lineJoin = 'round'; c.lineCap = 'round'; c.strokeStyle = INK;
+    const fs = () => { c.fill(); c.stroke(); };
+    const ball = (x, y, r, col) => { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = col || '#d8dde2'; fs(); c.beginPath(); c.arc(x - r * 0.35, y - r * 0.35, r * 0.3, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill(); };
+    const tulip = (open) => {
+      c.beginPath(); c.moveTo(24, 26); c.lineTo(24, 42); c.strokeStyle = JADE; c.stroke(); c.strokeStyle = INK;
+      c.beginPath(); c.fillStyle = JADE; c.ellipse(18, 37, 5, 2.4, -0.5, 0, Math.PI * 2); fs();
+      const sp = open ? 9 : 4;
+      c.fillStyle = RED;
+      c.beginPath(); c.moveTo(24, 28); c.quadraticCurveTo(24 - sp - 6, 22, 24 - sp, 10); c.quadraticCurveTo(21, 16, 24, 28); fs();
+      c.beginPath(); c.moveTo(24, 28); c.quadraticCurveTo(24 + sp + 6, 22, 24 + sp, 10); c.quadraticCurveTo(27, 16, 24, 28); fs();
+      c.beginPath(); c.moveTo(24, 28); c.quadraticCurveTo(19, 18, 24, 9); c.quadraticCurveTo(29, 18, 24, 28); c.fillStyle = '#d4543f'; fs();
+    };
+    if (id === 'wrenchUses') {
+      // 釘子被拔起：釘＋拔釘鉗
+      c.beginPath(); c.moveTo(14, 42); c.lineTo(34, 42); c.stroke();
+      c.beginPath(); c.fillStyle = STEEL; c.rect(22.5, 18, 3, 20); fs();
+      c.beginPath(); c.ellipse(24, 18, 6, 2.2, 0, 0, Math.PI * 2); fs();
+      c.beginPath(); c.fillStyle = RED; c.moveTo(11, 6); c.lineTo(17, 6); c.lineTo(26, 14); c.lineTo(22, 17); c.closePath(); fs();
+      c.beginPath(); c.fillStyle = GOLD; c.moveTo(37, 6); c.lineTo(31, 6); c.lineTo(22, 14); c.lineTo(26, 17); c.closePath(); fs();
+      c.beginPath(); c.fillStyle = PAPER; c.arc(24, 13.5, 1.8, 0, Math.PI * 2); fs();
+    } else if (id === 'tulipBoost') {
+      tulip(true);
+      c.strokeStyle = GOLD; c.lineWidth = 2.4;
+      c.beginPath(); c.moveTo(7, 16); c.lineTo(3, 16); c.moveTo(5, 13.5); c.lineTo(3, 16); c.lineTo(5, 18.5); c.stroke();
+      c.beginPath(); c.moveTo(41, 16); c.lineTo(45, 16); c.moveTo(43, 13.5); c.lineTo(45, 16); c.lineTo(43, 18.5); c.stroke();
+    } else if (id === 'tulipOpening') {
+      tulip(false);
+      // 開幕旗號：小紅旗代表一開局就張開
+      c.beginPath(); c.moveTo(38, 42); c.lineTo(38, 8); c.stroke();
+      c.beginPath(); c.fillStyle = GOLD_HI; c.moveTo(38, 8); c.lineTo(46, 11.5); c.lineTo(38, 15); c.closePath(); fs();
+    } else if (id === 'nudgeCap') {
+      // 彈簧加震動線
+      c.beginPath(); c.moveTo(24, 6); for (let i = 0; i < 6; i++) { c.lineTo(i % 2 ? 16 : 32, 10 + i * 5); } c.lineTo(24, 40); c.strokeStyle = STEEL; c.lineWidth = 3.2; c.stroke();
+      c.strokeStyle = INK; c.lineWidth = 2.6;
+      c.beginPath(); c.fillStyle = GOLD; c.rect(13, 39, 22, 5); fs();
+      c.beginPath(); c.fillStyle = GOLD; c.rect(13, 3, 22, 5); fs();
+      c.strokeStyle = RED; c.lineWidth = 2.2;
+      c.beginPath(); c.moveTo(6, 16); c.lineTo(9, 20); c.lineTo(6, 24); c.moveTo(42, 16); c.lineTo(39, 20); c.lineTo(42, 24); c.stroke();
+    } else if (id === 'edgeSpring') {
+      // 邊溝裡的彈簧把珠彈回去
+      c.beginPath(); c.fillStyle = '#d9c39a'; c.moveTo(6, 22); c.lineTo(6, 44); c.lineTo(30, 44); c.lineTo(30, 22); fs();
+      c.beginPath(); c.moveTo(10, 42); for (let i = 0; i < 5; i++) c.lineTo(i % 2 ? 12 : 24, 39 - i * 3.6); c.strokeStyle = STEEL; c.lineWidth = 2.8; c.stroke();
+      c.strokeStyle = INK; c.lineWidth = 2.6;
+      ball(30, 12, 5.5);
+      c.strokeStyle = RED; c.lineWidth = 2.4;
+      c.beginPath(); c.moveTo(20, 24); c.quadraticCurveTo(22, 14, 27, 13); c.stroke();
+      c.beginPath(); c.moveTo(41, 30); c.lineTo(41, 20); c.moveTo(37.5, 23.5); c.lineTo(41, 19.5); c.lineTo(44.5, 23.5); c.stroke();
+    } else if (id === 'starForge') {
+      // 兩個同款零件合成星
+      c.beginPath(); c.fillStyle = BLUE; c.roundRect(5, 24, 14, 14, 3); fs();
+      c.beginPath(); c.fillStyle = BLUE; c.roundRect(29, 24, 14, 14, 3); fs();
+      c.beginPath(); c.fillStyle = PAPER; c.arc(12, 31, 3, 0, Math.PI * 2); c.arc(36, 31, 3, 0, Math.PI * 2); fs();
+      c.beginPath();
+      for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 4.2 : 9.5; c.lineTo(24 + Math.cos(a) * r, 13 + Math.sin(a) * r); }
+      c.closePath(); c.fillStyle = GOLD_HI; fs();
+    } else if (id === 'draftSlots') {
+      // 四張籤扇開
+      [-27, -9, 9, 27].forEach((deg, i) => {
+        c.save(); c.translate(24, 42); c.rotate(deg * Math.PI / 180);
+        c.beginPath(); c.fillStyle = i === 3 ? RED : PAPER; c.rect(-6, -34, 12, 28); fs();
+        c.restore();
+      });
+      c.beginPath(); c.fillStyle = GOLD; c.arc(24, 42, 3, 0, Math.PI * 2); fs();
+    } else if (id === 'extraDrops') {
+      // 珠匣裡的珠＋加號
+      c.beginPath(); c.fillStyle = '#7a4a2a'; c.rect(4, 24, 30, 18); fs();
+      ball(12, 22, 5); ball(24, 22, 5); ball(18, 15, 5);
+      c.beginPath(); c.fillStyle = RED; c.arc(38, 12, 7.5, 0, Math.PI * 2); fs();
+      c.strokeStyle = PAPER; c.lineWidth = 2.6; c.beginPath(); c.moveTo(34, 12); c.lineTo(42, 12); c.moveTo(38, 8); c.lineTo(38, 16); c.stroke();
+    } else if (id === 'startRelic') {
+      // 御守袋
+      c.beginPath(); c.fillStyle = RED; c.moveTo(15, 12); c.lineTo(33, 12); c.lineTo(35, 42); c.lineTo(13, 42); c.closePath(); fs();
+      c.beginPath(); c.moveTo(18, 12); c.quadraticCurveTo(24, 2, 30, 12); c.strokeStyle = GOLD; c.lineWidth = 3; c.stroke();
+      c.strokeStyle = INK; c.lineWidth = 2.6;
+      c.beginPath(); c.fillStyle = PAPER; c.rect(19, 18, 10, 18); fs();
+      c.fillStyle = RED; c.font = '900 9px "Noto Serif TC", serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('守', 24, 27.5);
+    } else if (id === 'magnetField') {
+      // 馬蹄磁石＋磁場弧線
+      c.lineWidth = 9; c.strokeStyle = INK;
+      c.beginPath(); c.arc(24, 22, 11, Math.PI, 0); c.lineTo(35, 38); c.moveTo(13, 22); c.lineTo(13, 38); c.stroke();
+      c.lineWidth = 5.6; c.strokeStyle = RED;
+      c.beginPath(); c.arc(24, 22, 11, Math.PI, 0); c.lineTo(35, 33); c.moveTo(13, 22); c.lineTo(13, 33); c.stroke();
+      c.strokeStyle = STEEL; c.beginPath(); c.moveTo(13, 34); c.lineTo(13, 38); c.moveTo(35, 34); c.lineTo(35, 38); c.stroke();
+      c.lineWidth = 2; c.strokeStyle = BLUE;
+      c.beginPath(); c.arc(24, 22, 20, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
+      c.beginPath(); c.arc(24, 22, 16, Math.PI * 1.2, Math.PI * 1.8); c.stroke();
+    } else if (id === 'discountDraft') {
+      // 價格吊牌寫「半」
+      c.beginPath(); c.fillStyle = GOLD_HI; c.moveTo(14, 8); c.lineTo(34, 8); c.lineTo(40, 16); c.lineTo(40, 42); c.lineTo(8, 42); c.lineTo(8, 16); c.closePath(); fs();
+      c.beginPath(); c.fillStyle = PAPER; c.arc(24, 15, 2.6, 0, Math.PI * 2); fs();
+      c.fillStyle = RED; c.font = '900 17px "Noto Serif TC", serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('半', 24, 30);
+    } else if (id === 'feeRebate') {
+      // 入場券，右邊撕線
+      c.beginPath(); c.fillStyle = '#e8c87a';
+      c.moveTo(4, 14); c.lineTo(44, 14); c.lineTo(44, 21); c.arc(44, 24, 3, -Math.PI / 2, Math.PI / 2, true); c.lineTo(44, 34); c.lineTo(4, 34); c.lineTo(4, 27); c.arc(4, 24, 3, Math.PI / 2, -Math.PI / 2, true); c.closePath(); fs();
+      c.setLineDash([2, 2.5]); c.lineWidth = 1.6; c.beginPath(); c.moveTo(33, 16); c.lineTo(33, 32); c.stroke(); c.setLineDash([]);
+      c.fillStyle = RED; c.font = '900 10px "Noto Serif TC", serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('常連', 18.5, 24.5);
+      c.fillStyle = JADE; c.font = '900 9px sans-serif'; c.fillText('%', 38.5, 24.5);
+    }
+    c.restore();
+  }
   function upgradeCost(u, lv) {
     return Math.round(u.baseCost * Math.pow(1.65, lv));
   }
@@ -5163,37 +5300,66 @@
         hubContent.appendChild(card);
       });
     } else if (activeTab === 'upgrades') {
-      UPGRADES.forEach(u => {
-        const lv = save.upgrades[u.id] || 0;
-        const maxed = lv >= u.max;
-        const cost = upgradeCost(u, lv);
-        let pips = '<div class="pip-row">';
-        for (let i = 0; i < u.max; i++) pips += `<span class="pip-cell ${i < lv ? 'on' : ''}"></span>`;
-        pips += '</div>';
+      // 工坊總進度
+      const lvSum = UPGRADES.reduce((n, u) => n + Math.min(u.max, save.upgrades[u.id] || 0), 0);
+      const lvMax = UPGRADES.reduce((n, u) => n + u.max, 0);
+      const head = document.createElement('div');
+      head.className = 'workshop-head full-span-card';
+      head.innerHTML = `<div class="workshop-head-title"><b>${L('昭和改造工坊','昭和改造工房','Showa Workshop')}</b><small>${L('改造永久有效，每一局都用得到','改造は永久、全プレイに効果','Upgrades are permanent')}</small></div>
+        <div class="workshop-head-prog"><span>${L('改造進度','改造進捗','Progress')} <strong>${lvSum}</strong>/${lvMax}</span><i class="workshop-bar"><b style="width:${Math.round(lvSum / lvMax * 100)}%"></b></i></div>`;
+      hubContent.appendChild(head);
 
-        const card = document.createElement('div');
-        card.className = 'showa-card';
-        card.innerHTML = `
-          <div class="showa-card-inner">
-            <div class="card-title-row">
-              <h3>${T(u, 'name')}</h3>
-              <span class="hanko-mini jade">${maxed ? L('極限','MAX','MAX') : `${lv}/${u.max}`}</span>
+      UPGRADE_GROUPS.forEach(grp => {
+        const list = grp.ids.map(id => UPGRADES.find(u => u.id === id)).filter(Boolean);
+        const gBanner = document.createElement('div');
+        gBanner.className = 'section-banner';
+        const gDone = list.filter(u => (save.upgrades[u.id] || 0) >= u.max).length;
+        gBanner.innerHTML = `<span>${L(grp.zh, grp.ja, grp.en)}</span><small>${L(`${gDone}/${list.length} 項改滿`, `${gDone}/${list.length} 完了`, `${gDone}/${list.length} maxed`)}</small>`;
+        hubContent.appendChild(gBanner);
+        list.forEach(u => {
+          const lv = save.upgrades[u.id] || 0;
+          const maxed = lv >= u.max;
+          const cost = upgradeCost(u, lv);
+          const afford = save.gems >= cost;
+          const row = document.createElement('div');
+          row.className = `upg-row full-span-card ${maxed ? 'maxed' : ''}`;
+          let pips = '';
+          for (let i = 0; i < u.max; i++) pips += `<span class="upg-pip ${i < lv ? 'on' : ''}"></span>`;
+          row.innerHTML = `
+            <canvas class="upg-icon" width="96" height="96"></canvas>
+            <div class="upg-body">
+              <div class="upg-title"><h4>${T(u, 'name')}</h4><span class="upg-pips">${pips}</span><em>Lv${lv}/${u.max}</em></div>
+              <p>${T(u, 'desc')}</p>
             </div>
-            <div class="card-info">${T(u, 'desc')}${pips}</div>
-          </div>
-        `;
-        const btn = document.createElement('button');
-        btn.className = maxed ? 'enamel-btn active-eq' : 'enamel-btn primary';
-        btn.textContent = maxed ? L('已改裝完畢','改造完了','Maxed') : `${L('改造','改造','Upgrade')} (${cost} ${L('金錠','金塊','Ingots')})`;
-        btn.disabled = maxed || save.gems < cost;
-        btn.addEventListener('click', () => {
-          if (!maxed && save.gems >= cost) {
-            save.gems -= cost; save.upgrades[u.id] = lv + 1;
-            persist(); sfxChinJara(); renderHub();
+            <div class="upg-act"></div>`;
+          drawUpgradeIcon(row.querySelector('canvas'), u.id, maxed);
+          const act = row.querySelector('.upg-act');
+          if (maxed) {
+            act.innerHTML = `<span class="upg-max">${L('改滿','MAX','MAX')}</span>`;
+          } else {
+            const btn = document.createElement('button');
+            btn.className = `enamel-btn ${afford ? 'primary' : 'secondary'} upg-buy`;
+            btn.innerHTML = `<span class="upg-buy-lbl">${L('改造','改造','Upgrade')}</span><span class="upg-buy-cost"><canvas width="40" height="26"></canvas>${cost.toLocaleString()}</span>`;
+            const ic = btn.querySelector('canvas').getContext('2d');
+            ic.setTransform(2, 0, 0, 2, 0, 0); ic.strokeStyle = INK; ic.lineWidth = 1.4;
+            drawIngotBar(ic, 10, 11.5, 16);
+            btn.disabled = !afford;
+            btn.addEventListener('click', () => {
+              if (save.gems >= cost && (save.upgrades[u.id] || 0) < u.max) {
+                save.gems -= cost; save.upgrades[u.id] = lv + 1;
+                persist(); sfxChinJara(); renderHub();
+              }
+            });
+            act.appendChild(btn);
+            if (!afford) {
+              const short = document.createElement('small');
+              short.className = 'upg-short';
+              short.textContent = L(`還差 ${cost - save.gems}`, `あと ${cost - save.gems}`, `Need ${cost - save.gems}`);
+              act.appendChild(short);
+            }
           }
+          hubContent.appendChild(row);
         });
-        card.querySelector('.showa-card-inner').appendChild(btn);
-        hubContent.appendChild(card);
       });
     } else if (activeTab === 'codex') {
       const pName = save.playerName || L('昭和打珠師', '昭和打ち師', 'Player');
