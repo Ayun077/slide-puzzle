@@ -472,12 +472,12 @@ const PENTACLES_CASES = [
         ]
       },
       2: {
-        title: "十公分外的電暈微光",
-        sceneHint: { bg: "powerline", caption: "電塔頂端・剪刀靠近銅線竄出藍紫電弧", actorX: 0.62, crowdCount: 1 },
-        text: "你跨上橫擔，剪刀逼近銅線，霧氣裡的滋滋聲大了一點。握把包著厚厚的橡膠，同夥喊：「絕緣的啦，剪！」",
+        title: "同夥在下面喊",
+        sceneHint: { bg: "powerline", caption: "電塔頂端・同夥在下面把風", actorX: 0.62, crowdCount: 1 },
+        text: "你跨上橫擔，剪刀逼近銅線。握把包著厚厚的橡膠，同夥喊：「絕緣的啦，剪！這捆夠付半個月房租！」",
         choices: [
           {
-            label: "手太冰握不穩，爬下去改天再來",
+            label: "空手爬下去，被同夥罵白跑一趟",
             hint: "剪刀買新的就好・人沒焦掉就是賺",
             next: "E198",
             actionHint: { type: "safe" }
@@ -526,8 +526,8 @@ const PENTACLES_CASES = [
         ]
       },
       2: {
-        title: "路口急煞的慣性瞬間",
-        sceneHint: { bg: "highway", caption: "十字路口・後方半噸鋼箱因離心力甩動", actorX: 0.56, crowdCount: 1 },
+        title: "前面右轉的小巷",
+        sceneHint: { bg: "highway", caption: "十字路口・後方警車燈越來越近", actorX: 0.56, crowdCount: 1 },
         text: "後方閃出警車燈，提款機在車後拖得火花四濺。前面路口右轉就是小巷，甩個尾就能把警車擋在後面。",
         choices: [
           {
@@ -580,12 +580,12 @@ const PENTACLES_CASES = [
         ]
       },
       2: {
-        title: "排風口噴出的冷冽油霧",
-        sceneHint: { bg: "workshop", caption: "吸塵器轟鳴・機身排風口噴出濃厚汽油霧氣", actorX: 0.52, crowdCount: 0 },
-        text: "吸塵器嗡嗡運轉，軟管裡看得到汽油在往上走，排風口吹出一陣涼涼的、味道很重的風。再撐十秒就滿了。",
+        title: "再十秒就抽滿",
+        sceneHint: { bg: "workshop", caption: "車庫・軟管裡的汽油正往上走", actorX: 0.52, crowdCount: 0 },
+        text: "吸塵器嗡嗡運轉，軟管裡看得到汽油在往上走。再撐十秒就滿了，停下來就得重新接管子。",
         choices: [
           {
-            label: "味道太重，先拔插頭通風",
+            label: "拔插頭重來，前面抽的全白費",
             hint: "差半秒整個車棚變成火球",
             next: "E204",
             actionHint: { type: "safe" }
@@ -634,12 +634,12 @@ const PENTACLES_CASES = [
         ]
       },
       2: {
-        title: "車底傳來的金屬刮擦聲",
-        sceneHint: { bg: "workshop", caption: "車底陰影・千斤頂底座發出細微滑動異響", actorX: 0.56, crowdCount: 1 },
-        text: "你滑進車底，扳手卡住生鏽螺絲，得用全身力氣才扳得動。頭頂千斤頂輕輕響了一聲，車身沒什麼動靜。",
+        title: "最後一顆生鏽螺絲",
+        sceneHint: { bg: "workshop", caption: "車底・扳手卡著生鏽螺絲", actorX: 0.56, crowdCount: 1 },
+        text: "你滑進車底，扳手卡住生鏽螺絲，得用全身力氣才扳得動。再一下應該就鬆了。",
         choices: [
           {
-            label: "先滑出來，去借頂車架再修",
+            label: "滑出來去借頂車架，今天修不完",
             hint: "極限滑壘躲過一點四噸重壓",
             next: "E207",
             actionHint: { type: "safe" }
@@ -688,9 +688,9 @@ const PENTACLES_CASES = [
         ]
       },
       2: {
-        title: "汗毛豎起的車頂邊緣",
-        sceneHint: { bg: "bridge", caption: "車頂邊緣・上方高壓線發出刺耳嘶嘶聲", actorX: 0.62, crowdCount: 1 },
-        text: "頭探出車頂，上面黑黑的，只有一排電線在頭上一公尺多。臉和手臂有點刺刺麻麻的，大概是夜風太涼。旅伴說：「快上來，車要開了！」",
+        title: "快開的列車",
+        sceneHint: { bg: "bridge", caption: "車頂邊緣・旅伴催你快上來", actorX: 0.62, crowdCount: 1 },
+        text: "頭探出車頂，上面黑黑的，只有一排電線在頭上一公尺多。旅伴說：「快上來，車要開了！躺平就碰不到！」",
         choices: [
           {
             label: "還是爬下去，乖乖排隊買票",
@@ -742,8 +742,8 @@ const PENTACLES_CASES = [
         ]
       },
       2: {
-        title: "卡在第一截縮口的腰際",
-        sceneHint: { bg: "roof", caption: "金屬煙囪內・管壁滑膩油漬且往下漸窄", actorX: 0.65, crowdCount: 0 },
+        title: "下去一公尺",
+        sceneHint: { bg: "roof", caption: "金屬煙囪內・內壁油油滑滑", actorX: 0.65, crowdCount: 0 },
         text: "下去一公尺，內壁油油滑滑的，腰卡在比較窄的地方。舉直雙手讓肩膀變窄，好像就能順著油滑下去。",
         choices: [
           {
@@ -796,12 +796,12 @@ const PENTACLES_CASES = [
         ]
       },
       2: {
-        title: "迎面吹來的快速道路側風",
-        sceneHint: { bg: "highway", caption: "快速道引道・車頂沙發因風壓開始左右飄移", actorX: 0.54, crowdCount: 1 },
+        title: "再兩個出口",
+        sceneHint: { bg: "highway", caption: "高架道路・兩人伸手壓著沙發", actorX: 0.54, crowdCount: 1 },
         text: "上了高架，車速拉到六十，沙發被風吹得一直往上掀，你和朋友伸手壓得很吃力。再兩個出口就到了。",
         choices: [
           {
-            label: "壓不住了，路肩停車再想辦法",
+            label: "路肩停車重綁，後面喇叭按不停",
             hint: "及時靠邊沒讓沙發起飛",
             next: "E216",
             actionHint: { type: "safe" }
@@ -850,12 +850,12 @@ const PENTACLES_CASES = [
         ]
       },
       2: {
-        title: "漫過船緣的第一道小浪",
-        sceneHint: { bg: "river", caption: "河道中央・一道小波浪直接灌進船艙", actorX: 0.62, crowdCount: 0 },
+        title: "只剩一半的對岸",
+        sceneHint: { bg: "river", caption: "河道中央・對岸只剩一半", actorX: 0.62, crowdCount: 0 },
         text: "划出十幾公尺，一艘小艇經過，帶起一陣小小的波浪，船底多了一點水。對岸只剩一半距離。",
         choices: [
           {
-            label: "把鐵塊推下河，空船划回去",
+            label: "把整船廢鐵推下河，空手划回去",
             hint: "棄貨跳船順利游回淺灘",
             next: "E219",
             actionHint: { type: "safe" }
@@ -904,12 +904,12 @@ const PENTACLES_CASES = [
         ]
       },
       2: {
-        title: "法蘭縫隙噴出的刺鼻氣霧",
-        sceneHint: { bg: "ruins", caption: "鐵梯平台・閥門縫隙嘶地噴出淡黃色嗆鼻氣體", actorX: 0.56, crowdCount: 0 },
-        text: "螺栓轉鬆半圈，接縫處「嘶」地漏出一點氣，有股刺鼻的味道，眼睛有點酸。應該是槽裡殘留的一點點。",
+        title: "鬆了半圈的螺栓",
+        sceneHint: { bg: "ruins", caption: "鐵梯平台・螺栓鬆了半圈", actorX: 0.56, crowdCount: 0 },
+        text: "螺栓轉鬆半圈，接縫處「嘶」了一聲就停了。應該是槽裡殘留的一點點，再轉兩圈就能拆下來交差。",
         choices: [
           {
-            label: "先爬下去，等味道散了再說",
+            label: "爬下去乾等，今天交不了差",
             hint: "早跑三秒免於當場窒息",
             next: "E222",
             actionHint: { type: "safe" }
@@ -958,12 +958,12 @@ const PENTACLES_CASES = [
         ]
       },
       2: {
-        title: "瀰漫座艙的濃烈汽油味",
-        sceneHint: { bg: "highway", caption: "行駛道路・後車廂傳來濃烈刺鼻油氣與水聲", actorX: 0.56, crowdCount: 0 },
+        title: "開了兩百公尺",
+        sceneHint: { bg: "highway", caption: "行駛道路・袋子綁在後車廂", actorX: 0.56, crowdCount: 0 },
         text: "開了兩百公尺，車裡有一點汽油味，袋子綁得很緊，看起來沒破。開窗吹一下應該就散了，你習慣性摸向口袋裡的菸。",
         choices: [
           {
-            label: "靠邊停，開車門檢查袋子",
+            label: "靠邊停車開門檢查，又耽擱十分鐘",
             hint: "地毯臭掉總比整台燒光好",
             next: "E225",
             actionHint: { type: "safe" }
@@ -1012,8 +1012,8 @@ const PENTACLES_CASES = [
         ]
       },
       2: {
-        title: "狂風拍臉的車門階梯",
-        sceneHint: { bg: "bridge", caption: "車門打開・時速八十狂風劈面吹來", actorX: 0.65, crowdCount: 1 },
+        title: "門外的草坡",
+        sceneHint: { bg: "bridge", caption: "車門邊・查票員正走過來", actorX: 0.65, crowdCount: 1 },
         text: "門拉開一半，外面是一大片柔軟的草坡，看起來比彈簧床還軟。損友說：「彎腿護頭滾一圈就好，電影都這樣跳。」",
         choices: [
           {
@@ -1066,12 +1066,12 @@ const PENTACLES_CASES = [
         ]
       },
       2: {
-        title: "半夜三點拍打底盤的浪花",
+        title: "淹到輪框一半",
         sceneHint: { bg: "river", caption: "深夜漲潮・冰冷海水淹至車輪輪框一半", actorX: 0.58, crowdCount: 1 },
         text: "凌晨三點，車外嘩嘩的水聲把你吵醒，輪子周圍都是水，不過才淹到輪框一半。倒車應該就能開回硬沙地。",
         choices: [
           {
-            label: "抓錢包手機，下車涉水上岸",
+            label: "只抓錢包手機涉水上岸，車不要了",
             hint: "先退上岸叫拖吊・人別陷在泥裡",
             next: "E231",
             actionHint: { type: "safe" }
@@ -1120,12 +1120,12 @@ const PENTACLES_CASES = [
         ]
       },
       2: {
-        title: "濺上棉被的第一道火星",
-        sceneHint: { bg: "table", caption: "床墊上方・砂輪機切出漫天橘紅火星", actorX: 0.54, crowdCount: 0 },
-        text: "砂輪片咬進鋼板，火星噴到床單上冒了幾縷煙，拍一拍就沒了。鎖舌只差幾公釐，裡面好像有東西在響。",
+        title: "只差幾公釐的鎖舌",
+        sceneHint: { bg: "table", caption: "臥室床上・鎖舌只差幾公釐", actorX: 0.54, crowdCount: 0 },
+        text: "砂輪片咬進鋼板，鎖舌只差幾公釐，裡面好像有東西在響。保險箱就擺在床上，搬下來要兩個人。",
         choices: [
           {
-            label: "先停機，把床單被子搬開",
+            label: "停機清床鋪，重新對位再切半小時",
             hint: "差點引爆裡面的老彈藥",
             next: "E234",
             actionHint: { type: "safe" }

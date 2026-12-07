@@ -903,7 +903,7 @@ const CASES = [
         ],
         choices: [
           {
-            label: "叫最壯的實習生過來推推看",
+            label: "承認剛才那下就是全部，尷尬地講下去",
             meta: "耗時：10 秒｜實習生遲疑著只輕推一下",
             rationale: "OS：自己剛才撞完肩膀有點痛，讓年輕人自己體驗一下好了。",
             actionAnim: "gw_walk_away",
@@ -1161,7 +1161,7 @@ const CASES = [
         ],
         choices: [
           {
-            label: "太硬浪費子彈，改打旁邊空地",
+            label: "認了打不倒，退後改打旁邊空地",
             meta: "剩餘彈藥：3 發｜後退 10 公尺",
             rationale: "OS：打下去只裂一道縫好無聊，換別的地方打好了。",
             actionAnim: "dc_walk_back",
@@ -1245,7 +1245,7 @@ const CASES = [
         ],
         choices: [
           {
-            label: "先滑出來看看磚塊",
+            label: "先滑出來重看一遍，今天修不完了",
             meta: "先滑出來再重新研究怎麼修",
             rationale: "OS：剛剛那聲好像是水泥裂開的聲音……先出來再說！",
             actionAnim: "cb_crawl_out",
