@@ -3267,6 +3267,8 @@ html[data-lang="ja"] .charm-cell.locked::after { content: '未解放'; }
 .spend-cell.charm { flex-basis: 84px; border-color: #8c621d; background: linear-gradient(180deg, #fffaf0, #f6e7c2); }
 .spend-cell.charm canvas { width: 44px; height: 44px; }
 .spend-cell-meta { display: flex; flex-direction: column; align-items: center; line-height: 1.2; min-width: 0; max-width: 100%; }
+.spend-cell-meta i { font-style: normal; font-size: 9px; line-height: 1; padding: 1.5px 4px; margin-bottom: 2px; color: #fff8ea; background: #6b5440; border-radius: 3px; }
+.spend-cell.charm .spend-cell-meta i { background: #8c621d; }
 .spend-cell-meta b { font-family: var(--font-display); font-size: 11.5px; text-align: center; overflow-wrap: anywhere; }
 .spend-cell-meta small { font-size: 10px; color: #8a6d4b; white-space: nowrap; }
 .spend-cell.locked { opacity: 0.62; }
