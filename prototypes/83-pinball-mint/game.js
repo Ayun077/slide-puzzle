@@ -4524,30 +4524,42 @@
       }
     });
 
-    // 東北：純裝飾陸地（原本是千兩倍增台的入口，2026-12-06 拿掉）
+    // 東北：純裝飾陸地（原本是千兩倍增台的入口，2026-12-06 拿掉）。
+    // 不是關卡，所以不做成木板：沒有厚度、沒有金邊，只畫淡墨地面、山稜和松樹點，看起來就是一般陸地
     {
       const vg = document.createElementNS(NS, 'g');
-      vg.setAttribute('class', 'svg-plate');
       vg.setAttribute('pointer-events', 'none');
       const vd = 'M 548,294 L 564,242 L 578,202 L 614,198 L 642,222 L 648,266 L 622,318 Z';
+      const defs = document.createElementNS(NS, 'defs');
+      defs.innerHTML = '<linearGradient id="tohokuLand" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#6b6553"/><stop offset="1" stop-color="#4b4a3d"/></linearGradient>';
+      vg.appendChild(defs);
       const vShadow = document.createElementNS(NS, 'path');
       vShadow.setAttribute('d', vd);
       vShadow.setAttribute('fill', '#091217');
-      vShadow.setAttribute('transform', 'translate(0, 7)');
-      vShadow.setAttribute('opacity', '0.72');
+      vShadow.setAttribute('transform', 'translate(0, 3)');
+      vShadow.setAttribute('opacity', '0.45');
       vg.appendChild(vShadow);
-      const vWood = document.createElementNS(NS, 'path');
-      vWood.setAttribute('d', vd);
-      vWood.setAttribute('fill', '#4a2e1a');
-      vWood.setAttribute('transform', 'translate(0, 3.5)');
-      vg.appendChild(vWood);
       const vFace = document.createElementNS(NS, 'path');
       vFace.setAttribute('d', vd);
-      vFace.setAttribute('fill', '#3a4a3c');
-      vFace.setAttribute('stroke', '#c9a35a');
-      vFace.setAttribute('stroke-width', '1.6');
-      vFace.setAttribute('class', 'plate-coast-rim');
+      vFace.setAttribute('fill', 'url(#tohokuLand)');
+      vFace.setAttribute('stroke', '#1d1a14');
+      vFace.setAttribute('stroke-width', '1.2');
       vg.appendChild(vFace);
+      // 山稜（奧羽山脈）
+      const ridge = document.createElementNS(NS, 'path');
+      ridge.setAttribute('d', 'M 582,226 l 6,-9 l 6,9 M 596,246 l 7,-10 l 7,10 M 588,268 l 6,-9 l 6,9 M 606,284 l 5,-8 l 5,8 M 616,228 l 5,-8 l 5,8');
+      ridge.setAttribute('fill', 'none');
+      ridge.setAttribute('stroke', 'rgba(232, 220, 190, 0.32)');
+      ridge.setAttribute('stroke-width', '1.4');
+      ridge.setAttribute('stroke-linejoin', 'round');
+      vg.appendChild(ridge);
+      // 松樹點
+      [[570, 280], [576, 288], [628, 260], [620, 300], [604, 212], [636, 240]].forEach(([px, py]) => {
+        const pine = document.createElementNS(NS, 'circle');
+        pine.setAttribute('cx', String(px)); pine.setAttribute('cy', String(py)); pine.setAttribute('r', '2.2');
+        pine.setAttribute('fill', '#2f4a36'); pine.setAttribute('opacity', '0.85');
+        vg.appendChild(pine);
+      });
       svg.appendChild(vg);
     }
 
