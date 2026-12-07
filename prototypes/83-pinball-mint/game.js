@@ -5719,7 +5719,7 @@
     { n: 60, price: 30, icon: 'ingot' }, { n: 330, price: 150, icon: 'ingot' }, { n: 700, price: 300, icon: 'ingot2' },
     { n: 1500, price: 590, icon: 'ingot2' }, { n: 3300, price: 1190, icon: 'ingot3' }, { n: 7000, price: 2390, icon: 'ingot3' }
   ];
-  const SHOP_STARTER = { n: 300, price: 150 }; // 新手包：金錠數與價格（NT$），另含御守一個、限定落款
+  const SHOP_STARTER = { n: 600, price: 150 }; // 新手包：金錠數與價格（NT$），另含御守一個、限定落款
   function shopBillingReady() { return false; } // 接上 Play 帳單後改成真的檢查
   // 第一次儲值前提醒綁定 Google：訪客帳號的購買只綁在這支手機上
   function shopNeedsLink() { return netHasServer() && !authLinked(); }
