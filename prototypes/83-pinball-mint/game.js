@@ -8986,7 +8986,7 @@
     try { localStorage.setItem(AUTH_KEY, JSON.stringify(authSession)); } catch (_) {}
     return authSession.user;
   }
-  function authRedirectTo() { return location.origin + location.pathname; }
+  function authRedirectTo() { return location.origin + location.pathname + location.search; }
   // 把目前的訪客帳號綁上 Google：同一個帳號，資料不變
   async function authLinkGoogle() {
     const s = await authEnsure();
@@ -9043,7 +9043,16 @@
         buttons: linked
           ? [{ label: L('好', 'OK', 'OK'), cls: 'secondary', onClick: () => {} }]
           : [
-              { label: L('綁定 Google 帳號', 'Google と連携', 'Link Google Account'), onClick: () => { authLinkGoogle().catch(() => { authNotice = L('現在連不上伺服器，請稍後再試。', 'サーバーに接続できません。', 'Server unreachable. Try again later.'); openAccountSheet(); }); } },
+              { label: L('綁定 Google 帳號', 'Google と連携', 'Link Google Account'), onClick: () => { authLinkGoogle().catch(e => {
+                authNotice = /provider/i.test((e && e.message) || '')
+                  ? L('Google 綁定還沒開放，請稍後再試。', 'Google 連携はまだ利用できません。', 'Google linking is not available yet.')
+                  : /manual linking/i.test((e && e.message) || '')
+                    ? L('伺服器還沒允許綁定帳號，請稍後再試。', 'サーバーが連携を許可していません。', 'The server does not allow linking yet.')
+                    : e && e.status
+                      ? L('綁定沒有開始，請稍後再試。', '連携を開始できませんでした。', 'Could not start linking. Try again later.')
+                      : L('現在連不上伺服器，請稍後再試。', 'サーバーに接続できません。', 'Server unreachable. Try again later.');
+                openAccountSheet();
+              }); } },
               { label: L('已經綁過？用 Google 登入找回', '連携済みなら Google でログイン', 'Already linked? Sign in with Google'), sub: L('會換掉這支手機目前的訪客帳號', '現在のゲストデータと入れ替わります', 'Replaces the guest account on this device'), cls: 'secondary', onClick: authSignInGoogle }
             ]
       })
