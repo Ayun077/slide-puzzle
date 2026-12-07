@@ -5716,10 +5716,10 @@
   // ===== 商店分頁 =====
   // 金流還沒接（上架後一律走 Google Play 帳單），付費品項先展示、按鈕停用；價格是暫定的新台幣
   const SHOP_INGOT_PACKS = [
-    { n: 60, price: 30, icon: 'ingot' }, { n: 330, price: 150, icon: 'ingot' }, { n: 700, price: 300, icon: 'ingot2' },
-    { n: 1500, price: 590, icon: 'ingot2' }, { n: 3300, price: 1190, icon: 'ingot3' }, { n: 7000, price: 2390, icon: 'ingot3' }
+    { n: 150, price: 30, icon: 'ingot' }, { n: 825, price: 150, icon: 'ingot' }, { n: 1750, price: 300, icon: 'ingot2' },
+    { n: 3750, price: 590, icon: 'ingot2' }, { n: 8250, price: 1190, icon: 'ingot3' }, { n: 17500, price: 2390, icon: 'ingot3' }
   ];
-  const SHOP_STARTER = { n: 600, price: 150 }; // 新手包：金錠數與價格（NT$），另含御守一個、限定落款
+  const SHOP_STARTER = { n: 1500, price: 150 }; // 新手包：金錠數與價格（NT$），另含御守一個、限定落款
   function shopBillingReady() { return false; } // 接上 Play 帳單後改成真的檢查
   // 第一次儲值前提醒綁定 Google：訪客帳號的購買只綁在這支手機上
   function shopNeedsLink() { return netHasServer() && !authLinked(); }
@@ -5778,7 +5778,7 @@
     hero.className = 'shop-hero';
     hero.innerHTML = `<span class="shop-ribbon">${L('限購一次', '1回限り', 'Once only')}</span>
       <canvas width="112" height="112"></canvas>
-      <span class="shop-hero-text"><strong>${escHtml(starter.title)}</strong><small>${L(`金錠 ${sN} ＋ 對戰御守一個 ＋ 限定落款`, `金塊${sN}＋御守＋限定落款`, `${sN} ingots + a charm + exclusive seal`)}</small><em class="shop-hero-bonus">${sBonusTxt}</em></span>
+      <span class="shop-hero-text"><strong>${escHtml(starter.title)}</strong><small>${L(`金錠 ${sN.toLocaleString()} ＋ 對戰御守一個 ＋ 限定落款`, `金塊${sN.toLocaleString()}＋御守＋限定落款`, `${sN.toLocaleString()} ingots + a charm + exclusive seal`)}</small><em class="shop-hero-bonus">${sBonusTxt}</em></span>
       <span class="shop-price">NT$${sP}</span>`;
     drawModeIcon(hero.querySelector('canvas'), 'starter');
     hero.addEventListener('click', () => openModeSheet(starter));
@@ -5803,7 +5803,7 @@
         <canvas width="96" height="96"></canvas>
         <span class="shop-pack-n">${p.n.toLocaleString()}<small>${L('錠', '金塊', '')}</small></span>
         <span class="shop-pack-bonus">${bonus > 0 ? L(`多送 ${bonus}%`, `+${bonus}%`, `+${bonus}%`) : '&nbsp;'}</span>
-        <span class="shop-price">NT$${p.price}</span>`;
+        <span class="shop-price">NT$${p.price.toLocaleString()}</span>`;
       drawModeIcon(el.querySelector('canvas'), p.icon);
       el.addEventListener('click', () => openModeSheet(t));
       packs.appendChild(el);
@@ -5814,7 +5814,7 @@
     appendModeTiles([
       {
         icon: 'monthly', title: L('月卡', '月パス', 'Monthly Card'), tag: L('30 天每天領錠', '30日間毎日', 'Daily ingots for 30 days'), badge: 'NT$150',
-        sheet: shopPaidSheet([L('買下立刻拿 300 錠，之後 30 天每天登入領 100 錠（合計 3,300 錠）。', '即時300、以後30日間毎日100。', '300 now, then 100 a day for 30 days.')], 'NT$150')
+        sheet: shopPaidSheet([L('買下立刻拿 750 錠，之後 30 天每天登入領 250 錠（合計 8,250 錠）。', '即時750、以後30日間毎日250。', '750 now, then 250 a day for 30 days.')], 'NT$150')
       },
       {
         icon: 'member', title: L('道場會員', '道場会員', 'Dojo Pass'), tag: L('師範＋覆盤', '師範＋振返り', 'Grandmaster + review'), badge: L('月費', '月額', 'Monthly'),
