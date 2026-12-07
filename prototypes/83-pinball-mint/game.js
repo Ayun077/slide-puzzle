@@ -5819,7 +5819,7 @@
     const mTimes = Math.round(mTotal / mSame * 10) / 10;
     appendModeTiles([
       {
-        icon: 'monthly', title: L('月卡', '月パス', 'Monthly Card'), tag: L(`共 ${mTotal.toLocaleString()} 錠・約 ${mTimes} 倍`, `計${mTotal.toLocaleString()}・約${mTimes}倍`, `${mTotal.toLocaleString()} total · ~${mTimes}x`), badge: `NT$${M.price}`,
+        icon: 'monthly', title: L('月卡', '月パス', 'Monthly Card'), tag: L(`立刻 ${M.now}・每天 ${M.daily}・約 ${mTimes} 倍`, `即時${M.now}・毎日${M.daily}・約${mTimes}倍`, `${M.now} now · ${M.daily}/day · ~${mTimes}x`), badge: `NT$${M.price}`,
         sheet: shopPaidSheet([
           L(`買下立刻拿 ${M.now} 錠，之後 30 天每天登入領 ${M.daily} 錠，合計 ${mTotal.toLocaleString()} 錠。`, `即時${M.now}、以後30日間毎日${M.daily}、計${mTotal.toLocaleString()}。`, `${M.now} now, then ${M.daily} a day for 30 days: ${mTotal.toLocaleString()} total.`)
         ], `NT$${M.price}`)
