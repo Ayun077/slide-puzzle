@@ -6,8 +6,7 @@
   const ingotIcon = document.getElementById('ingotIcon');
   const hubGemsEl = document.getElementById('hubGems');
   const hubEquippedMarble = document.getElementById('hubEquippedMarble');
-  const hubEquippedTheme = document.getElementById('hubEquippedTheme');
-  const hubPlayerName = document.getElementById('hubPlayerName');
+    const hubPlayerName = document.getElementById('hubPlayerName');
   const editNameBtn = document.getElementById('editNameBtn');
   const hubKeepsakeBtn = document.getElementById('hubKeepsakeBtn');
   const openGuideBtn = document.getElementById('openGuideBtn');
@@ -203,6 +202,7 @@
       tutorialDone: false,
       tutorialBonusUsed: false,
       flowBgmMigrated: true,
+      themesRemovedMigrated: true,
       gems: 80,
       unlockedMarbles: ['brass'],
       equippedMarble: 'brass',
@@ -281,6 +281,15 @@
             // 3x 極速改為免費開放，買過「極速齒輪」的玩家退回 500 金錠
             if ((merged.upgrades.turboGear || 0) >= 1) merged.gems += 500;
             merged.turboFreeMigrated = true;
+          }
+          if (!p.themesRemovedMigrated) {
+            // 機台塗裝拿掉了（盤面固定昭和喫茶木台），買過的照價退回金錠
+            // 這裡比 THEMES 早執行，價格直接寫死
+            const oldPrice = { ginza: 90, asakusa: 120, teito: 140, kyoto: 180, onsen: 220 };
+            (merged.unlockedThemes || []).forEach(id => { merged.gems += oldPrice[id] || 0; });
+            merged.unlockedThemes = ['showa'];
+            merged.equippedTheme = 'showa';
+            merged.themesRemovedMigrated = true;
           }
           if (!p.flowBgmMigrated) {
             merged.settings.bgm = true;
@@ -3563,25 +3572,6 @@
 
   // ---------- Hub Logic ----------
   let activeTab = 'stages';
-  let gearView = 'marbles'; // 珠台收藏分頁：'marbles' 彈珠 | 'themes' 機台塗裝
-  function appendGearBar() {
-    // 機台塗裝和以前一樣，通關 2 關後才開放
-    const themesOpen = (save.clearedStages || []).length >= 2;
-    if (!themesOpen) return;
-    const bar = document.createElement('div');
-    bar.className = 'sub-filter-bar';
-    [
-      { id: 'marbles', label: L(`彈珠 ${save.unlockedMarbles.length}/${MARBLES.length}`, `玉 ${save.unlockedMarbles.length}/${MARBLES.length}`, `Marbles ${save.unlockedMarbles.length}/${MARBLES.length}`) },
-      { id: 'themes', label: L(`機台塗裝 ${save.unlockedThemes.length}/${THEMES.length}`, `盤面塗装 ${save.unlockedThemes.length}/${THEMES.length}`, `Themes ${save.unlockedThemes.length}/${THEMES.length}`) }
-    ].forEach(opt => {
-      const b = document.createElement('button');
-      b.className = `sub-pill ${gearView === opt.id ? 'active' : ''}`;
-      b.textContent = opt.label;
-      b.addEventListener('click', () => { if (gearView !== opt.id) { gearView = opt.id; sfxWoodThud(); renderHub(); } });
-      bar.appendChild(b);
-    });
-    hubContent.appendChild(bar);
-  }
   let codexView = 'quests'; // 手帖懸賞分頁：'quests' 懸賞任務 | 'keepsake' 名物帳
   let hubStageView = (save.settings && save.settings.homeView === 'map') ? 'map' : 'parlor'; // 'parlor' | 'map' | 'region' | 'challenge'
   let parlorDisplayCh = null;
@@ -4492,17 +4482,14 @@
       if (lastTxt && lastTxt.nodeType === 3) lastTxt.textContent = L(' [改]', ' [変更]', ' [Edit]');
     }
     const loadMid = document.querySelector('.loadout-mid');
-    if (loadMid && loadMid.childNodes.length >= 4) {
-      loadMid.childNodes[0].textContent = L('珠：', '玉：', 'Ball: ');
-      loadMid.childNodes[2].textContent = L(' · 台：', '・台：', ' · Board: ');
-    }
+    if (loadMid && loadMid.childNodes.length >= 2) loadMid.childNodes[0].textContent = L('珠：', '玉：', 'Ball: ');
     openGuideBtn.textContent = L('新手手習', '手習帳', 'Guide');
     settingsBtn.textContent = L('設定', '設定', 'Set');
     if (musicMenuBtn) musicMenuBtn.textContent = L('曲目', '曲目', 'BGM');
     updateSignboardVinyl();
     const tabNames = {
       stages: L('關卡番付', '番付', 'Stages'),
-      marbles: L('珠台收藏', '玉と台', 'Collection'),
+      marbles: L('彈珠收藏', '玉コレクション', 'Marbles'),
       upgrades: L('齒輪改造', '歯車改造', 'Upgrades'),
       codex: L('手帖懸賞', '手帖', 'Codex'),
       shop: L('商店', '売店', 'Shop')
@@ -4616,7 +4603,6 @@
     hubGemsEl.textContent = save.gems;
     hubPlayerName.textContent = save.playerName || L('昭和打珠師', '昭和打ち師', 'Player');
     hubEquippedMarble.textContent = T(mObj, 'name');
-    hubEquippedTheme.textContent = T(tObj, 'name');
 
     const clearedCnt = (save.clearedStages || []).length;
     const tabUnlocked = {
@@ -5136,8 +5122,7 @@
       }
     } else if (activeTab === 'shop') {
       renderShopTab();
-    } else if (activeTab === 'marbles' && (gearView === 'marbles' || (save.clearedStages || []).length < 2)) {
-      appendGearBar();
+    } else if (activeTab === 'marbles') {
       MARBLES.forEach(m => {
         const owned = save.unlockedMarbles.includes(m.id);
         const eq = save.equippedMarble === m.id;
@@ -5170,49 +5155,6 @@
           btn.addEventListener('click', () => {
             if (save.gems >= m.price) {
               save.gems -= m.price; save.unlockedMarbles.push(m.id); save.equippedMarble = m.id;
-              persist(); sfxChinJara(); renderHub();
-            }
-          });
-        }
-        card.querySelector('.showa-card-inner').appendChild(btn);
-        hubContent.appendChild(card);
-      });
-    } else if (activeTab === 'marbles' && gearView === 'themes') {
-      appendGearBar();
-      THEMES.forEach(th => {
-        const owned = save.unlockedThemes.includes(th.id);
-        const eq = save.equippedTheme === th.id;
-        const card = document.createElement('div');
-        card.className = `showa-card ${eq ? 'equipped' : ''}`;
-        card.innerHTML = `
-          <div class="showa-card-inner">
-            <div class="card-title-row">
-              <h3>${T(th, 'name')}</h3>
-              <span class="hanko-mini ${eq ? 'jade' : ''}">${eq ? L('使用','使用','Used') : owned ? L('已藏','所持','Owned') : `${th.price}${L('錠','個','g')}`}</span>
-            </div>
-            <div class="card-mid">
-              <canvas class="mini-board-cv" width="50" height="50"></canvas>
-              <div class="card-info">${T(th, 'desc')}</div>
-            </div>
-          </div>
-        `;
-        const tc = card.querySelector('canvas').getContext('2d');
-        tc.fillStyle = th.woodHi; tc.fillRect(0, 0, 50, 50);
-        tc.fillStyle = th.board; tc.fillRect(6, 6, 38, 38);
-        tc.fillStyle = th.pegBasic; tc.beginPath(); tc.arc(25, 25, 6, 0, Math.PI * 2); tc.fill();
-
-        const btn = document.createElement('button');
-        if (eq) {
-          btn.className = 'enamel-btn active-eq'; btn.textContent = L('目前套用中', '適用中', 'Equipped');
-        } else if (owned) {
-          btn.className = 'enamel-btn secondary'; btn.textContent = L('更換塗裝', '変更', 'Equip');
-          btn.addEventListener('click', () => { save.equippedTheme = th.id; persist(); renderHub(); });
-        } else {
-          btn.className = 'enamel-btn primary'; btn.textContent = `${L('購買','購入','Buy')} (${th.price})`;
-          btn.disabled = save.gems < th.price;
-          btn.addEventListener('click', () => {
-            if (save.gems >= th.price) {
-              save.gems -= th.price; save.unlockedThemes.push(th.id); save.equippedTheme = th.id;
               persist(); sfxChinJara(); renderHub();
             }
           });
