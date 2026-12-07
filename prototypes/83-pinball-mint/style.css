@@ -3275,3 +3275,5 @@ html[data-lang="ja"] .charm-cell.locked::after { content: '未解放'; }
 /* 欄寬跟著字數走：四個字的分頁寬一點、兩個字的窄一點，手機上五個分頁才不會折行 */
 .brass-tabs { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: auto; }
 .brass-tabs .b-tab { white-space: nowrap; }
+/* 緣起物圖鑑：看過的改畫圖樣 */
+.relic-glyph.relic-art { width: 46px; height: 46px; padding: 0; }
