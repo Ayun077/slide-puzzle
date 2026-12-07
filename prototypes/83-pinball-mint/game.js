@@ -3563,6 +3563,25 @@
 
   // ---------- Hub Logic ----------
   let activeTab = 'stages';
+  let gearView = 'marbles'; // 珠台收藏分頁：'marbles' 彈珠 | 'themes' 機台塗裝
+  function appendGearBar() {
+    // 機台塗裝和以前一樣，通關 2 關後才開放
+    const themesOpen = (save.clearedStages || []).length >= 2;
+    if (!themesOpen) return;
+    const bar = document.createElement('div');
+    bar.className = 'sub-filter-bar';
+    [
+      { id: 'marbles', label: L(`彈珠 ${save.unlockedMarbles.length}/${MARBLES.length}`, `玉 ${save.unlockedMarbles.length}/${MARBLES.length}`, `Marbles ${save.unlockedMarbles.length}/${MARBLES.length}`) },
+      { id: 'themes', label: L(`機台塗裝 ${save.unlockedThemes.length}/${THEMES.length}`, `盤面塗装 ${save.unlockedThemes.length}/${THEMES.length}`, `Themes ${save.unlockedThemes.length}/${THEMES.length}`) }
+    ].forEach(opt => {
+      const b = document.createElement('button');
+      b.className = `sub-pill ${gearView === opt.id ? 'active' : ''}`;
+      b.textContent = opt.label;
+      b.addEventListener('click', () => { if (gearView !== opt.id) { gearView = opt.id; sfxWoodThud(); renderHub(); } });
+      bar.appendChild(b);
+    });
+    hubContent.appendChild(bar);
+  }
   let codexView = 'quests'; // 手帖懸賞分頁：'quests' 懸賞任務 | 'keepsake' 名物帳
   let hubStageView = (save.settings && save.settings.homeView === 'map') ? 'map' : 'parlor'; // 'parlor' | 'map' | 'region' | 'challenge'
   let parlorDisplayCh = null;
@@ -4483,8 +4502,7 @@
     updateSignboardVinyl();
     const tabNames = {
       stages: L('關卡番付', '番付', 'Stages'),
-      marbles: L('彈珠收藏', '玉蔵', 'Marbles'),
-      themes: L('機台塗裝', '盤面塗装', 'Themes'),
+      marbles: L('珠台收藏', '玉と台', 'Collection'),
       upgrades: L('齒輪改造', '歯車改造', 'Upgrades'),
       codex: L('手帖懸賞', '手帖', 'Codex'),
       shop: L('商店', '売店', 'Shop')
@@ -4606,7 +4624,6 @@
       marbles: true,
       upgrades: clearedCnt >= 1,
       codex: clearedCnt >= 1,
-      themes: clearedCnt >= 2,
       shop: true
     };
     if (hubKeepsakeBtn) {
@@ -5119,7 +5136,8 @@
       }
     } else if (activeTab === 'shop') {
       renderShopTab();
-    } else if (activeTab === 'marbles') {
+    } else if (activeTab === 'marbles' && (gearView === 'marbles' || (save.clearedStages || []).length < 2)) {
+      appendGearBar();
       MARBLES.forEach(m => {
         const owned = save.unlockedMarbles.includes(m.id);
         const eq = save.equippedMarble === m.id;
@@ -5159,7 +5177,8 @@
         card.querySelector('.showa-card-inner').appendChild(btn);
         hubContent.appendChild(card);
       });
-    } else if (activeTab === 'themes') {
+    } else if (activeTab === 'marbles' && gearView === 'themes') {
+      appendGearBar();
       THEMES.forEach(th => {
         const owned = save.unlockedThemes.includes(th.id);
         const eq = save.equippedTheme === th.id;
@@ -5700,6 +5719,7 @@
     { n: 60, price: 30, icon: 'ingot' }, { n: 330, price: 150, icon: 'ingot' }, { n: 700, price: 300, icon: 'ingot2' },
     { n: 1500, price: 590, icon: 'ingot2' }, { n: 3300, price: 1190, icon: 'ingot3' }, { n: 7000, price: 2390, icon: 'ingot3' }
   ];
+  const SHOP_STARTER = { n: 300, price: 150 }; // 新手包：金錠數與價格（NT$），另含御守一個、限定落款
   function shopBillingReady() { return false; } // 接上 Play 帳單後改成真的檢查
   // 第一次儲值前提醒綁定 Google：訪客帳號的購買只綁在這支手機上
   function shopNeedsLink() { return netHasServer() && !authLinked(); }
@@ -5742,17 +5762,24 @@
     }
 
     // 主打：新手包（限購一次）
+    // 多送 %：和最小包的每元錠數比，御守與落款另計
+    const sN = SHOP_STARTER.n, sP = SHOP_STARTER.price;
+    const sBonus = Math.round((sN / sP) / (SHOP_INGOT_PACKS[0].n / SHOP_INGOT_PACKS[0].price) * 100 - 100);
+    const sBonusTxt = sBonus > 0 ? L(`金錠多送 ${sBonus}%`, `金塊 +${sBonus}%`, `+${sBonus}% ingots`) : L('金錠原價', '金塊は通常価格', 'Ingots at base rate');
     const starter = {
-      icon: 'starter', title: L('新手包', '初心者パック', 'Starter Pack'), badge: 'NT$30',
-      sheet: shopPaidSheet([L('金錠 300・御守任選一個（Lv1）・限定勝利落款', '金塊300・御守1つ（Lv1）・限定落款', '300 ingots · one Lv1 charm · exclusive seal')], 'NT$30')
+      icon: 'starter', title: L('新手包', '初心者パック', 'Starter Pack'), badge: `NT$${sP}`,
+      sheet: shopPaidSheet([
+        L(`金錠 ${sN}・御守任選一個（Lv1）・限定勝利落款`, `金塊${sN}・御守1つ（Lv1）・限定落款`, `${sN} ingots · one Lv1 charm · exclusive seal`),
+        L(`${sBonusTxt}（和最小包比），御守與落款另外送。`, `${sBonusTxt}（最小パック比）。御守と落款は別枠。`, `${sBonusTxt} vs. the smallest pack; charm and seal on top.`)
+      ], `NT$${sP}`)
     };
     const hero = document.createElement('button');
     hero.type = 'button';
     hero.className = 'shop-hero';
     hero.innerHTML = `<span class="shop-ribbon">${L('限購一次', '1回限り', 'Once only')}</span>
       <canvas width="112" height="112"></canvas>
-      <span class="shop-hero-text"><strong>${escHtml(starter.title)}</strong><small>${L('金錠 300 ＋ 對戰御守一個 ＋ 限定落款', '金塊300＋御守＋限定落款', '300 ingots + a charm + exclusive seal')}</small></span>
-      <span class="shop-price">NT$30</span>`;
+      <span class="shop-hero-text"><strong>${escHtml(starter.title)}</strong><small>${L(`金錠 ${sN} ＋ 對戰御守一個 ＋ 限定落款`, `金塊${sN}＋御守＋限定落款`, `${sN} ingots + a charm + exclusive seal`)}</small><em class="shop-hero-bonus">${sBonusTxt}</em></span>
+      <span class="shop-price">NT$${sP}</span>`;
     drawModeIcon(hero.querySelector('canvas'), 'starter');
     hero.addEventListener('click', () => openModeSheet(starter));
     hubContent.appendChild(hero);
