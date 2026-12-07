@@ -95,8 +95,15 @@
   // 永久執照：一次性買斷，之後所有「看廣告」都直接算看完，並附贈一條線、一顆印
   const SKU_NO_ADS = 'remove_ads';
   const LICENSE_NAME = '永久執照';
-  const LICENSE_PRICE_FALLBACK = 'NT$120';
+  const LICENSE_PRICE_FALLBACK = 'NT$150';
   const LICENSE_LOOKS = ['shiju', 'menkyo'];
+  // 直購勾玉（消耗型，可重複買）：一律 NT$1 換 20 勾玉，price 是商店還沒回報當地價格時的預設顯示
+  const MAGATAMA_PER_NTD = 20;
+  const MAGATAMA_PACKS = [30, 90, 150, 300].map((ntd) => ({
+    sku: `magatama_${ntd * MAGATAMA_PER_NTD}`,
+    amount: ntd * MAGATAMA_PER_NTD,
+    price: `NT$${ntd}`
+  }));
   const BASE_FREE_HINTS = 1;
   const FLAWLESS_BONUS = 50;
   // 外圍系統：章節全破、御朱印帳一週蓋滿
@@ -3285,7 +3292,8 @@
         <path d="M15.5 17.8l-1.4 3.5 1.8.6-.9 3M28.5 17.8l1.4 3.5-1.8.6.9 3" fill="none" stroke="#fbf5e6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
         <circle cx="22" cy="25.5" r="3.8" fill="none" stroke="#c83c32" stroke-width="1.5"/>
         <path d="M22 23.2v4.6M19.7 25.5h4.6" stroke="#c83c32" stroke-width="1.3" stroke-linecap="round"/>
-      </svg>`
+      </svg>`,
+      magatama: MAGATAMA_SVG
     };
 
     const addRow = (iconKey, name, sub, desc, badge) => {
@@ -3344,6 +3352,43 @@
           afterShopChange();
         });
       }));
+
+    // 直購勾玉：這個平台有賣東西才顯示
+    if (Platform && Platform.canPurchase) {
+      const sec = document.createElement('div');
+      sec.className = 'shop-sec';
+      sec.textContent = '勾玉直購';
+      shrineList.appendChild(sec);
+      MAGATAMA_PACKS.forEach((pack) => {
+        const price = Platform.priceOf(pack.sku) || pack.price;
+        const label = `勾玉 ×${pack.amount}`;
+        const badge = shopBadge(price, 'buy', buying, () => {
+          if (buying) return;
+          buying = true;
+          renderShrineModal();
+          Platform.purchase(pack.sku, label, price)
+            .catch(() => false)
+            .then((ok) => {
+              buying = false;
+              if (ok) {
+                meta.magatama += pack.amount;
+                saveMeta();
+                Audio.playHint();
+                updateHomeUI();
+                updateHintButton();
+                showHintToast(`勾玉 +${pack.amount}`);
+              }
+              renderShrineModal();
+            });
+        });
+        badge.dataset.noI18n = '';
+        addRow('magatama', '勾玉', `×${pack.amount}`, '付款完成後立刻入帳，可重複購買。', badge);
+      });
+      const sec2 = document.createElement('div');
+      sec2.className = 'shop-sec';
+      sec2.textContent = '古社修繕';
+      shrineList.appendChild(sec2);
+    }
 
     SHRINE_DEFS.forEach((def) => {
       const curLv = meta.shrine[def.id] || 0;
