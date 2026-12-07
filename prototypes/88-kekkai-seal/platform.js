@@ -41,11 +41,12 @@
     });
   }
 
-  // ---------- 內購（一次性買斷） ----------
+  // ---------- 內購（一次性買斷 remove_ads、消耗型 magatama_*） ----------
   // Android 外殼要提供：
   //   AndroidBridge.purchase(sku)        → 結束後呼叫 window.__kekkaiPurchaseResult(sku, true/false)
   //   AndroidBridge.queryPurchases()     → 查到後呼叫 window.__kekkaiOwned(['remove_ads', ...])；查不到（離線等）就不要呼叫
-  //   AndroidBridge.getPrice(sku)        → 同步回傳當地價格字串（例如 "NT$120"），還沒查到回傳 ""
+  //   AndroidBridge.getPrice(sku)        → 同步回傳當地價格字串（例如 "NT$150"），還沒查到回傳 ""
+  //   magatama_* 是消耗型：原生端要先 consume 成功，再回報 __kekkaiPurchaseResult(sku, true)；不會出現在已購清單裡
   let pendingPurchase = null;
   root.__kekkaiPurchaseResult = (sku, ok) => {
     const p = pendingPurchase;
@@ -118,7 +119,7 @@
       return '';
     },
 
-    /** 買一項一次性商品：resolve(true) 才算買到 */
+    /** 買一項商品（買斷或消耗型）：resolve(true) 才算買到 */
     purchase(sku, label, price) {
       if (androidCanBuy()) {
         if (pendingPurchase) return Promise.resolve(false);

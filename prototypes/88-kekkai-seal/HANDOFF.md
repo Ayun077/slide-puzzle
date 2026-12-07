@@ -118,4 +118,6 @@
   - `AndroidBridge.queryPurchases()`：查已購清單，查到後呼叫 `window.__kekkaiOwned(["remove_ads"])`（陣列或 JSON 字串；沒買就傳空陣列）。**查不到（離線、Billing 未連上）就不要呼叫**，遊戲會維持原狀。
   - `AndroidBridge.getPrice(sku)`：同步回傳當地價格字串，還沒查到回傳空字串（遊戲會顯示預設價 `LICENSE_PRICE_FALLBACK`）。
 - 遊戲在 Android 每次開啟都會對帳一次：清單有 `remove_ads` 就補發，沒有就收回（退款）。「恢復購買」按鈕走同一條路。
-- 尚未做：真正的 Android 外殼與 Play Billing；價格是暫定值。
+- 定價：永久執照 NT$150（2026-12-08 由 120 調整；程式裡是商店沒回報價格時的預設顯示 `LICENSE_PRICE_FALLBACK`，實際價格要在 Play Console 設）。
+- **直購勾玉**（2026-12-08）：事務所「道具」分頁的「勾玉直購」，一律 NT$1 換 20 勾玉（`MAGATAMA_PER_NTD`），四檔 `magatama_600`／`1800`／`3000`／`6000` = NT$30／90／150／300（`MAGATAMA_PACKS`）。消耗型、可重複買：原生端要先 consume 成功再回報 `__kekkaiPurchaseResult(sku, true)`，遊戲收到 true 才入帳。CrazyGames 版不顯示。
+- 尚未做：真正的 Android 外殼與 Play Billing；Play Console 的商品與價格要開發者自己建。
