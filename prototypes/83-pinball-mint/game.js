@@ -5505,6 +5505,43 @@
       c.moveTo(14, 14); c.lineTo(34, 14); c.lineTo(34, 42); c.lineTo(14, 42); c.closePath(); fillStroke();
       c.beginPath(); c.fillStyle = PAPER; c.rect(19, 20, 10, 16); fillStroke();
       text('守', 24, 28.5, 9, RED);
+    } else if (id === 'charm_wide' || id === 'charm_spare' || id === 'charm_toll') {
+      // 對戰御守：同款御守袋，袋色與紋樣各不同
+      const bag = id === 'charm_wide' ? JADE : id === 'charm_spare' ? BLUE : RED;
+      c.strokeStyle = GOLD; c.lineWidth = 2.2;
+      c.beginPath(); c.arc(24, 8, 4.5, Math.PI * 0.95, Math.PI * 0.05); c.stroke();
+      c.beginPath(); c.moveTo(22, 11); c.lineTo(19, 16); c.moveTo(26, 11); c.lineTo(29, 16); c.stroke();
+      c.strokeStyle = INK; c.lineWidth = 2.4;
+      c.beginPath(); c.fillStyle = bag;
+      c.moveTo(12, 17); c.quadraticCurveTo(24, 10, 36, 17); c.lineTo(36, 43); c.lineTo(12, 43); c.closePath(); fillStroke();
+      c.beginPath(); c.fillStyle = GOLD; c.rect(12, 17, 24, 3.5); fillStroke();
+      c.beginPath(); c.fillStyle = PAPER; c.rect(16, 23, 16, 17); fillStroke();
+      c.lineWidth = 1.8;
+      if (id === 'charm_wide') {
+        // 寬口：上寬下窄的金色漏斗，珠從上方落進去
+        c.beginPath(); c.fillStyle = GOLD; c.moveTo(17.5, 30); c.lineTo(30.5, 30); c.lineTo(26, 38); c.lineTo(22, 38); c.closePath(); fillStroke();
+        c.beginPath(); c.fillStyle = RED; c.arc(24, 26.5, 2.6, 0, Math.PI * 2); fillStroke();
+      } else if (id === 'charm_spare') {
+        // 備用珠：一顆銀珠＋一顆帶「＋」的小金珠
+        c.beginPath(); c.fillStyle = '#c9ccd2'; c.arc(22, 29, 4.6, 0, Math.PI * 2); fillStroke();
+        c.beginPath(); c.fillStyle = '#fff'; c.arc(20.6, 27.6, 1.3, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.fillStyle = GOLD; c.arc(27.5, 35, 3.6, 0, Math.PI * 2); fillStroke();
+        c.beginPath(); c.strokeStyle = INK; c.lineWidth = 1.5; c.moveTo(25.7, 35); c.lineTo(29.3, 35); c.moveTo(27.5, 33.2); c.lineTo(27.5, 36.8); c.stroke();
+      } else {
+        // 收租印：方孔金錢
+        c.beginPath(); c.fillStyle = GOLD; c.arc(24, 31.5, 6.2, 0, Math.PI * 2); fillStroke();
+        c.beginPath(); c.fillStyle = PAPER; c.rect(22, 29.5, 4, 4); fillStroke();
+      }
+    } else if (id === 'charm_free') {
+      // 免租符：紙符，上有紅帶，方孔錢被劃掉
+      c.fillStyle = PAPER; c.rect(14, 6, 20, 38); fillStroke();
+      c.beginPath(); c.fillStyle = RED; c.rect(14, 6, 20, 6); fillStroke();
+      c.strokeStyle = INK; c.lineWidth = 1.4;
+      c.beginPath(); c.moveTo(18, 15); c.lineTo(30, 15); c.moveTo(18, 40); c.lineTo(30, 40); c.stroke();
+      c.lineWidth = 1.8;
+      c.beginPath(); c.fillStyle = GOLD; c.arc(24, 27.5, 6, 0, Math.PI * 2); fillStroke();
+      c.beginPath(); c.fillStyle = PAPER; c.rect(22.2, 25.7, 3.6, 3.6); fillStroke();
+      c.beginPath(); c.strokeStyle = RED; c.lineWidth = 2.6; c.arc(24, 27.5, 8.5, 0, Math.PI * 2); c.moveTo(18, 21.5); c.lineTo(30, 33.5); c.stroke();
     } else if (id === 'cos') {
       c.fillStyle = '#8a6a46'; c.moveTo(38, 6); c.lineTo(42, 10); c.lineTo(22, 30); c.lineTo(18, 26); c.closePath(); fillStroke();
       c.beginPath(); c.fillStyle = INK; c.moveTo(18, 26); c.lineTo(22, 30); c.quadraticCurveTo(16, 40, 6, 42); c.quadraticCurveTo(8, 32, 18, 26); fillStroke();
@@ -5833,8 +5870,12 @@
     appendModeTiles(Object.keys(VS_CHARMS).map(id => {
       const ch = VS_CHARMS[id];
       return {
-        icon: 'charm', title: L(ch.zh, ch.ja, ch.en), tag: L(...ch.desc(ch.lv[0])), badge: 'Lv1',
-        sheet: shopPaidSheet([escHtml(L(...ch.desc(ch.lv[0]))), L(`一場只能帶 1 個。等級最高 Lv${VS_CHARM_MAX_LV}，跟著累積消費開放。`, `1戦1個まで。最大Lv${VS_CHARM_MAX_LV}。`, `One per match. Up to Lv${VS_CHARM_MAX_LV}, unlocked by total spend.`)], L('購買', '購入', 'Buy'))
+        icon: `charm_${id}`, title: L(ch.zh, ch.ja, ch.en), tag: L(...ch.desc(ch.lv[0])), badge: 'Lv1',
+        sheet: shopPaidSheet([
+          escHtml(L(...ch.desc(ch.lv[0]))),
+          charmLevelRowHtml(id),
+          L('一場只能帶 1 個。累積消費到門檻，已擁有的御守一起升級，對戰時雙方都看得到外框。', '1戦1個まで。累計課金で所持御守が一斉に昇級、枠は対戦相手にも見えます。', 'One per match. Total spend levels up all owned charms; both players see the frame.')
+        ], L('購買', '購入', 'Buy'))
       };
     }));
     appendModeHeading(L('外觀與活動', '装飾とイベント', 'Cosmetics & Events'));
@@ -7431,20 +7472,90 @@
   // 實測校準：node sim/vs-charm.test.mjs 加 BENCH_N=100。
   // 線上排位時由伺服器把雙方的御守與等級寫進對局紀錄，賽後重跑一起算；本機不能自己決定對手帶什麼。
   const VS_CHARM_MAX_LV = 5;
+  // 升級門檻（帳號累積消費，新台幣）：Lv1 由新手包取得，之後 1,000／5,000／10,000／100,000；
+  // 門檻看帳號總消費，已擁有的御守一起升。2026-12-07 起各等級加成整體調低約二成。
+  const VS_CHARM_SPEND = [0, 1000, 5000, 10000, 100000];
   const VS_CHARMS = {
     // 甜蜜區寬度倍率 w、正中倍率 p（原本 x1.35）
-    wide: { zh: '寬口拉桿', ja: '広口レバー', en: 'Wide Plunger', lv: [{ w: 1.4, p: 1.45 }, { w: 1.6, p: 1.55 }, { w: 1.8, p: 1.63 }, { w: 1.95, p: 1.7 }, { w: 2.05, p: 1.75 }],
+    wide: { zh: '寬口拉桿', ja: '広口レバー', en: 'Wide Plunger', lv: [{ w: 1.32, p: 1.43 }, { w: 1.48, p: 1.51 }, { w: 1.64, p: 1.57 }, { w: 1.76, p: 1.63 }, { w: 1.84, p: 1.67 }],
       desc: v => [`甜蜜區寬 ${Math.round((v.w - 1) * 100)}%、正中 x${v.p}`, `ゾーン幅 +${Math.round((v.w - 1) * 100)}%・ど真ん中 x${v.p}`, `Zone ${Math.round((v.w - 1) * 100)}% wider, Perfect x${v.p}`] },
     // 第 3 回合多 1 顆珠，這顆的幣值倍率（多一顆完整的珠勝率差太多，實測 +8～32 個百分點，所以打折）
-    spare: { zh: '備用珠', ja: '予備玉', en: 'Spare Ball', lv: [0.35, 0.5, 0.65, 0.8, 0.9],
+    spare: { zh: '備用珠', ja: '予備玉', en: 'Spare Ball', lv: [0.28, 0.4, 0.52, 0.64, 0.72],
       desc: v => [`第 3 回合多 1 顆珠（幣值 x${v}）`, `第3回戦に玉 +1（価値 x${v}）`, `+1 ball in round 3 (value x${v})`] },
     // 自己零件收的過路費倍率
-    toll: { zh: '收租印', ja: '徴収印', en: 'Rent Seal', lv: [1.3, 1.6, 1.9, 2.15, 2.35],
+    toll: { zh: '收租印', ja: '徴収印', en: 'Rent Seal', lv: [1.24, 1.48, 1.72, 1.92, 2.08],
       desc: v => [`自己零件的過路費 x${v}`, `自分のパーツの通行料 x${v}`, `Your parts charge ${v}x toll`] },
     // 剋收租印：自己的珠撞到對手零件時，對手收的過路費打折
-    free: { zh: '免租符', ja: '免租札', en: 'Toll Pass', lv: [0.6, 0.5, 0.4, 0.33, 0.25],
+    free: { zh: '免租符', ja: '免租札', en: 'Toll Pass', lv: [0.68, 0.6, 0.52, 0.46, 0.4],
       desc: v => [`對手向你收的過路費 x${v}`, `相手に払う通行料 x${v}`, `Tolls you pay x${v}`] }
   };
+  // 御守徽章：等級越高外框材質越好（Lv1 素面、Lv2 銅、Lv3 銀、Lv4 金、Lv5 金＋朱漆內線）。
+  // 只換外框材質與角飾，不加光暈或粒子；Lv5 另由 CSS 加一道很慢的反光（.charm-badge.lv5）。
+  const CHARM_FRAMES = [
+    null,
+    { name: ['素', '素', 'Plain'], rim: ['#3a2618'], w: 1.6 },
+    { name: ['銅', '銅', 'Bronze'], rim: ['#6e3b1c', '#c98a55', '#6e3b1c'], w: 2.6, inner: '#c98a55' },
+    { name: ['銀', '銀', 'Silver'], rim: ['#7d838b', '#eef0f2', '#7d838b'], w: 3, inner: '#c4c9cf' },
+    { name: ['金', '金', 'Gold'], rim: ['#8c621d', '#f5dc8c', '#8c621d'], w: 3.2, inner: '#e3bd62', studs: '#f0d078' },
+    { name: ['金朱', '金朱', 'Gold Lacquer'], rim: ['#7a5418', '#fbe7a6', '#7a5418'], w: 3.6, inner: '#a82b24', studs: '#f5dc8c', plate: '#fbf1dc' }
+  ];
+  function drawCharmBadge(cv, id, lv) {
+    const f = CHARM_FRAMES[Math.max(1, Math.min(VS_CHARM_MAX_LV, lv || 1))];
+    const c = cv.getContext('2d');
+    const s = cv.width / 48;
+    c.setTransform(s, 0, 0, s, 0, 0);
+    c.clearRect(0, 0, 48, 48);
+    const inset = f.w / 2 + 0.5;
+    c.beginPath(); c.roundRect(inset, inset, 48 - inset * 2, 48 - inset * 2, 7);
+    c.fillStyle = f.plate || '#f6ecd6'; c.fill();
+    if (f.rim.length > 1) {
+      const g = c.createLinearGradient(0, 0, 48, 48);
+      f.rim.forEach((col, i) => g.addColorStop(i / (f.rim.length - 1), col));
+      c.strokeStyle = g;
+    } else c.strokeStyle = f.rim[0];
+    c.lineWidth = f.w; c.stroke();
+    if (f.inner) {
+      const k = inset + f.w / 2 + 1.6;
+      c.beginPath(); c.roundRect(k, k, 48 - k * 2, 48 - k * 2, 5);
+      c.strokeStyle = f.inner; c.lineWidth = f.inner === '#a82b24' ? 1.4 : 0.9; c.stroke();
+    }
+    if (f.studs) {
+      // 四角小菱形角飾
+      [[6, 6], [42, 6], [6, 42], [42, 42]].forEach(([x, y]) => {
+        c.beginPath(); c.moveTo(x, y - 2.6); c.lineTo(x + 2.6, y); c.lineTo(x, y + 2.6); c.lineTo(x - 2.6, y); c.closePath();
+        c.fillStyle = f.studs; c.fill(); c.strokeStyle = '#5a3b12'; c.lineWidth = 0.7; c.stroke();
+      });
+    }
+    const off = document.createElement('canvas');
+    off.width = off.height = cv.width;
+    drawModeIcon(off, `charm_${id}`);
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    const pad = cv.width * 0.14;
+    c.drawImage(off, pad, pad, cv.width - pad * 2, cv.height - pad * 2);
+  }
+  // DOM 用：包一層 span 方便加 Lv5 反光
+  function charmBadgeEl(id, lv, px) {
+    const wrap = document.createElement('span');
+    wrap.className = `charm-badge lv${lv}`;
+    wrap.style.width = wrap.style.height = `${px}px`;
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = px * 2;
+    drawCharmBadge(cv, id, lv);
+    wrap.appendChild(cv);
+    const ch = VS_CHARMS[id];
+    wrap.title = `${L(ch.zh, ch.ja, ch.en)} Lv${lv}`;
+    return wrap;
+  }
+  // 面板用（HTML 字串）：Lv1～5 外框並排，下方標門檻
+  function charmLevelRowHtml(id) {
+    return `<span class="charm-lv-row">${[1, 2, 3, 4, 5].map(lv => {
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = 80;
+      drawCharmBadge(cv, id, lv);
+      const need = VS_CHARM_SPEND[lv - 1];
+      return `<span class="charm-lv-cell"><span class="charm-badge lv${lv}"><img src="${cv.toDataURL()}" alt="Lv${lv}"></span><b>Lv${lv}</b><small>${need ? `NT$${need.toLocaleString()}` : L('新手包', '初心者', 'Starter')}</small></span>`;
+    }).join('')}</span>`;
+  }
   // 接受 'wide'（視為 Lv1）或 { id, lv }；存成 { id, lv } 或 null
   function vsCharmSanitize(c) {
     if (!Array.isArray(c)) return [null, null];
@@ -8276,6 +8387,15 @@
       if (!panel) return;
       const nameEl = panel.querySelector('.vs-side-top strong');
       if (nameEl) nameEl.textContent = vsSideName(o);
+      // 雙方帶的御守與等級，對手也看得到
+      const slot = panel.querySelector('.vs-charm-slot');
+      const ch = vs.charms && vs.charms[o];
+      const ck = ch ? `${ch.id}:${ch.lv}` : '';
+      if (slot && slot.dataset.k !== ck) {
+        slot.dataset.k = ck;
+        slot.innerHTML = '';
+        if (ch) slot.appendChild(charmBadgeEl(ch.id, ch.lv, 26));
+      }
       panel.querySelector('.vs-cash').textContent = `$${vs.roundCash[o]}`;
       panel.querySelector('.vs-total').textContent = L(`累計 $${vs.cash[o]}`, `累計 $${vs.cash[o]}`, `Total $${vs.cash[o]}`);
       panel.querySelector('.vs-wins').textContent = '●'.repeat(vs.wins[o]) + '○'.repeat(Math.max(0, 2 - vs.wins[o]));

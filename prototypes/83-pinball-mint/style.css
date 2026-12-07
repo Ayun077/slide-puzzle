@@ -2795,3 +2795,20 @@ html[data-lang="ja"] .hud-badge-bar {
 .shop-pack-bonus { font-size: 10.5px; font-weight: 900; color: var(--crimson); min-height: 14px; }
 .shop-pack .shop-price { margin-top: 3px; }
 .shop-hero-bonus { font-style: normal; font-weight: 900; font-size: 12px; color: var(--brass-hi); }
+
+/* 御守徽章：等級外框（Lv5 一道很慢的反光） */
+.charm-badge { position: relative; display: inline-block; flex: 0 0 auto; overflow: hidden; border-radius: 7px; vertical-align: middle; }
+.charm-badge canvas, .charm-badge img { display: block; width: 100%; height: 100%; }
+.charm-badge.lv5::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 246, 214, 0.55) 50%, transparent 65%);
+  background-size: 300% 100%; background-position: 150% 0;
+  animation: charmSheen 7s ease-in-out infinite;
+}
+@keyframes charmSheen { 0%, 70% { background-position: 150% 0; } 100% { background-position: -50% 0; } }
+.vs-who { display: inline-flex; align-items: center; gap: 4px; }
+.vs-charm-slot:empty { display: none; }
+.charm-lv-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 2px 0; }
+.charm-lv-cell { display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 11px; line-height: 1.15; }
+.charm-lv-cell .charm-badge { width: 40px; height: 40px; }
+.charm-lv-cell small { font-size: 9.5px; color: #5a4532; font-family: var(--font-body); }
