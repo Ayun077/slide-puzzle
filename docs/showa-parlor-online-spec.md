@@ -155,6 +155,18 @@ Supabase
 
 ### 3.4 帳號與伺服器記帳
 
+✅ **2026-12-07 完成帳號部分**（錢包與外觀擁有權還沒做）：
+- 沒有載入 supabase-js，改成直接呼叫 Supabase Auth 的 REST，寫在 `game.js`（專案維持零依賴，Android 打包也不用多帶套件）。
+- session 存在 localStorage 的 `showa_auth_v1`，不放進遊戲存檔：「重置存檔」不會弄丟帳號。權杖到期前 60 秒自動換新；換新被拒（帳號被刪等）就開新的訪客帳號。
+- 排位：`supabase/account.sql` 讓 `vs_players` 多一欄 `auth_uid`。綁了帳號的排位資料只認登入身分，舊密鑰失效；舊玩家開遊戲時自動 `vs_claim` 搬家一次；新玩家用 `vs_register_auth` 建檔，不再拿密鑰。登不進去時退回舊的 ID＋密鑰，不擋線上對戰。
+- 綁定 Google：
+  - 入口：設定的「遊戲帳號」列、商店頂部的提示條、每個付費品項的面板（訪客會先看到紅字提醒和「先綁定 Google 帳號」按鈕，購買鈕放第二順位）。
+  - 「綁定」把 Google 加到同一個帳號上（資料不變）；「已經綁過？用 Google 登入找回」給換手機的人用，會換掉這支手機目前的訪客帳號。
+  - 這個 Google 帳號已綁在別的遊戲帳號上時，會提示改用「Google 登入找回」。
+  - Android 版：Google 導回 App 需要深層連結（deep link）或 Credential Manager，打包時再接；目前網頁版用網址導回。
+- 測試：`node prototypes/83-pinball-mint/sim/auth.test.mjs`（假的 Supabase，不連網）。
+
+
 - 開遊戲時呼叫 `signInAnonymously()`，session 存在本機，由 Supabase 套件自動更新。
   - 目前的連線程式是手刻 WebSocket，沒有載入套件。帳號這部分改成載入 `@supabase/supabase-js`，打包進 Android 版，不走外部 CDN。
 - **舊排位帳號搬家**：`vs_claim(old_id, old_secret)` 把舊的 `vs_players` 資料（名稱、積分、戰績）綁到新帳號。只能搬一次。
@@ -247,6 +259,10 @@ Supabase
 | 6 | 確認 Google Play Console 帳號類型：2023 年 11 月以後註冊的**個人帳號**，正式上架前必須先跑封閉測試，至少 12 位測試者、連續 14 天 | 現在就可以查 |
 | 7 | 找 12 位以上的封閉測試玩家，最好有幾位真的會打對戰 | 第一階段後半 |
 | 8 | 用真機實測：兩台手機配對、AI 補位、斷線判輸 | 每次出新的 AAB |
+| 9 | SQL Editor 執行 `prototypes/83-pinball-mint/supabase/account.sql`（`ladder.sql` 之後） | 現在 |
+| 10 | Google 登入：到 Google Cloud Console 建 OAuth 用戶端（網頁應用程式），授權重新導向 URI 填 `https://<專案>.supabase.co/auth/v1/callback`；再到 Supabase → Authentication → Sign In / Providers → Google 填入 Client ID 與 Secret 並開啟 | 現在 |
+| 11 | Supabase → Authentication → Sign In / Providers（或 Auth 設定）開啟「Allow manual linking」，訪客帳號才能綁上 Google | 現在 |
+| 12 | Supabase → Authentication → URL Configuration：Redirect URLs 加入遊戲網址（作品集網址，和本機測試的 `http://localhost:8065/**`） | 現在 |
 
 ---
 
@@ -271,7 +287,7 @@ Supabase
 | 順序 | 項目 | 估計 | 備註 |
 |---|---|---|---|
 | 1 | ✅ 2026-12-06 完成：固定時間步長、帶種子亂數、無畫面重跑、一致性測試 | 1 | 手感要你用真機確認：物理改成每秒 120 步，略比之前細 |
-| 2 | 匿名登入＋`profiles` 與 `vs_claim` 搬家 | 1 | |
+| 2 | ✅ 2026-12-07 完成：匿名登入、`vs_claim` 搬家、綁定 Google 提示（`profiles` 表併入第 3 項） | 1 | 要你跑 `account.sql`、設定 Google 登入 |
 | 3 | 錢包、交易紀錄、外觀擁有權搬上伺服器 | 1～2 | |
 | 4 | 配對佇列＋配對畫面 | 2 | |
 | 5 | Edge Function `verify-match`＋排位改用驗證結果 | 2 | 需要你部署 |

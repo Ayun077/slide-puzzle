@@ -5475,6 +5475,11 @@
       c.beginPath(); c.fillStyle = INK; c.rect(19, 18, 10, 3); fillStroke();
       c.beginPath(); c.fillStyle = GOLD; c.arc(24, 10, 6, 0, Math.PI * 2); fillStroke();
       text('両', 24, 32, 11, '#f5dc8c');
+    } else if (id === 'account') {
+      c.fillStyle = PAPER; c.arc(20, 16, 8, 0, Math.PI * 2); fillStroke();
+      c.beginPath(); c.moveTo(5, 42); c.quadraticCurveTo(6, 26, 20, 26); c.quadraticCurveTo(34, 26, 35, 42); c.closePath(); fillStroke();
+      c.beginPath(); c.fillStyle = GOLD; c.arc(36, 30, 5, 0, Math.PI * 2); fillStroke();
+      c.beginPath(); c.lineWidth = 3; c.strokeStyle = GOLD; c.moveTo(36, 35); c.lineTo(36, 45); c.moveTo(36, 41); c.lineTo(40, 41); c.stroke();
     } else {
       c.fillStyle = PAPER; c.arc(24, 24, 16, 0, Math.PI * 2); fillStroke();
     }
@@ -5670,11 +5675,22 @@
     { n: 1500, price: 590, icon: 'ingot2' }, { n: 3300, price: 1190, icon: 'ingot3' }, { n: 7000, price: 2390, icon: 'ingot3' }
   ];
   function shopBillingReady() { return false; } // 接上 Play 帳單後改成真的檢查
+  // 第一次儲值前提醒綁定 Google：訪客帳號的購買只綁在這支手機上
+  function shopNeedsLink() { return netHasServer() && !authLinked(); }
   function shopPaidSheet(lines, priceLabel) {
-    return () => ({
-      info: lines.concat([`<span class="mode-sheet-note">${L('價格暫定。上架後透過 Google Play 帳單購買。', '価格は仮。リリース後 Google Play で購入。', 'Tentative price. Purchased via Google Play billing after launch.')}</span>`]),
-      buttons: [{ label: shopBillingReady() ? priceLabel : L(`${priceLabel}・上架後開放`, `${priceLabel}・近日`, `${priceLabel} · after launch`), disabled: !shopBillingReady() }]
-    });
+    return () => {
+      const warn = shopNeedsLink();
+      const buy = { label: shopBillingReady() ? priceLabel : L(`${priceLabel}・上架後開放`, `${priceLabel}・近日`, `${priceLabel} · after launch`), disabled: !shopBillingReady(), cls: warn ? 'secondary' : 'primary' };
+      return {
+        info: lines.concat([
+          warn ? `<span class="mode-sheet-warn">${L('你還是訪客帳號：買的東西只綁在這支手機上，換手機或清除資料就沒了。建議先綁定 Google 帳號。', 'ゲストのままだと購入品はこの端末だけに紐付きます。先に Google 連携を。', 'As a guest, purchases stay on this device only. Link Google first.')}</span>` : '',
+          `<span class="mode-sheet-note">${L('價格暫定。上架後透過 Google Play 帳單購買。', '価格は仮。リリース後 Google Play で購入。', 'Tentative price. Purchased via Google Play billing after launch.')}</span>`
+        ].filter(Boolean)),
+        buttons: warn
+          ? [{ label: L('先綁定 Google 帳號', '先に Google 連携', 'Link Google First'), onClick: () => openAccountSheet() }, buy]
+          : [buy]
+      };
+    };
   }
   function renderShopTab() {
     const top = document.createElement('div');
@@ -5682,6 +5698,19 @@
     top.innerHTML = `<canvas width="64" height="64"></canvas><span>${L(`持有金錠 <b>${save.gems}</b>`, `所持金塊 <b>${save.gems}</b>`, `Ingots <b>${save.gems}</b>`)}</span>`;
     drawModeIcon(top.querySelector('canvas'), 'ingot');
     hubContent.appendChild(top);
+    if (netHasServer()) {
+      authLoad();
+      const linked = authLinked();
+      const acc = document.createElement('button');
+      acc.type = 'button';
+      acc.className = `shop-account${linked ? ' linked' : ''}`;
+      acc.innerHTML = `<canvas width="56" height="56"></canvas><span>${linked
+        ? L('已綁定 Google 帳號，購買的東西換手機也找得回來。', 'Google 連携済み。購入品は機種変更後も復元できます。', 'Google linked: purchases are safe across devices.')
+        : L('<b>訪客帳號</b>：購買前先綁定 Google，換手機才找得回來。', '<b>ゲスト</b>：購入前に Google 連携を。', '<b>Guest</b>: link Google before buying so you can recover purchases.')}</span>`;
+      drawModeIcon(acc.querySelector('canvas'), 'account');
+      acc.addEventListener('click', () => openAccountSheet());
+      hubContent.appendChild(acc);
+    }
     appendModeHeading(L('金錠', '金塊', 'Ingots'));
     const base = SHOP_INGOT_PACKS[0].n / SHOP_INGOT_PACKS[0].price;
     appendModeTiles(SHOP_INGOT_PACKS.map(p => {
@@ -8877,6 +8906,151 @@
     if (net && !net.peer) netLeave(false);
   });
   window.addEventListener('pagehide', () => netLeave(true));
+  // ===================== 帳號：匿名登入＋綁定 Google =====================
+  // 不載入 supabase-js，直接呼叫 Supabase Auth 的 REST（專案維持零依賴）。
+  // session 另存一個 key、不放進遊戲存檔：重置存檔不會弄丟帳號，日後的購買也跟著帳號走。
+  const AUTH_KEY = 'showa_auth_v1';
+  let authSession = null; // { access_token, refresh_token, expires_at(秒), user: { id, is_anonymous, providers, email } }
+  let authPending = null;
+  let authNotice = '';    // 綁定結果、錯誤訊息，顯示在帳號面板
+  function authBase() { return String(NET_CFG.supabaseUrl || '').replace(/\/$/, ''); }
+  function authUserOf(u, prev) {
+    if (!u || !u.id) return prev || { id: '', is_anonymous: true, providers: [], email: '' };
+    const providers = (u.identities || []).map(i => i.provider).concat((u.app_metadata && u.app_metadata.providers) || []);
+    return { id: u.id, is_anonymous: !!u.is_anonymous, providers: [...new Set(providers)], email: String(u.email || '') };
+  }
+  function authStore(r) {
+    const nowS = Math.floor(Date.now() / 1000);
+    authSession = {
+      access_token: r.access_token,
+      refresh_token: r.refresh_token,
+      expires_at: Number(r.expires_at) || nowS + (Number(r.expires_in) || 3600),
+      user: authUserOf(r.user, authSession && authSession.user)
+    };
+    try { localStorage.setItem(AUTH_KEY, JSON.stringify(authSession)); } catch (_) {}
+    return authSession;
+  }
+  function authLoad() {
+    if (authSession) return authSession;
+    try {
+      const s = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
+      if (s && s.access_token && s.refresh_token && s.user) authSession = s;
+    } catch (_) {}
+    return authSession;
+  }
+  async function authFetch(path, opts = {}, token) {
+    const h = { 'Content-Type': 'application/json', apikey: NET_CFG.anonKey };
+    if (token) h.Authorization = `Bearer ${token}`;
+    const res = await fetch(authBase() + path, { method: opts.method || 'GET', headers: h, body: opts.body });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const e = new Error(body.msg || body.error_description || body.message || `auth ${res.status}`);
+      e.status = res.status;
+      e.code = body.error_code || body.code || '';
+      throw e;
+    }
+    return body;
+  }
+  // 取得可用的 session：沒有就匿名註冊一個，快過期就換新的
+  function authEnsure() {
+    if (!netHasServer()) return Promise.resolve(null);
+    if (authPending) return authPending;
+    authPending = (async () => {
+      authLoad();
+      const nowS = Date.now() / 1000;
+      if (authSession && authSession.expires_at - nowS > 60) return authSession;
+      if (authSession) {
+        try {
+          return authStore(await authFetch('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: authSession.refresh_token }) }));
+        } catch (e) {
+          if (!(e.status >= 400 && e.status < 500)) throw e; // 斷網之類：保留舊 session，下次再試
+          // 換新權杖被拒（帳號被刪或權杖失效）：已綁 Google 的人可以用 Google 登入找回，這裡先開一個新的訪客帳號
+          authNotice = authLinked()
+            ? L('登入資料失效了，可以用「Google 登入找回」拿回原本的帳號。', 'ログイン情報が失効しました。Google ログインで復元できます。', 'Session expired. Use "Sign in with Google" to recover your account.')
+            : '';
+          authSession = null;
+        }
+      }
+      return authStore(await authFetch('/auth/v1/signup', { method: 'POST', body: JSON.stringify({ data: {}, gotrue_meta_security: {} }) }));
+    })().finally(() => { authPending = null; });
+    return authPending;
+  }
+  function authLinked() {
+    const u = authSession && authSession.user;
+    return !!(u && u.id && (u.providers.includes('google') || !u.is_anonymous));
+  }
+  async function authRefreshUser() {
+    if (!authSession) return null;
+    const u = await authFetch('/auth/v1/user', {}, authSession.access_token);
+    authSession.user = authUserOf(u, authSession.user);
+    try { localStorage.setItem(AUTH_KEY, JSON.stringify(authSession)); } catch (_) {}
+    return authSession.user;
+  }
+  function authRedirectTo() { return location.origin + location.pathname; }
+  // 把目前的訪客帳號綁上 Google：同一個帳號，資料不變
+  async function authLinkGoogle() {
+    const s = await authEnsure();
+    if (!s) throw new Error('no server');
+    const r = await authFetch(`/auth/v1/user/identities/authorize?provider=google&redirect_to=${encodeURIComponent(authRedirectTo())}&skip_http_redirect=true`, {}, s.access_token);
+    if (!r || !r.url) throw new Error('no url');
+    try { sessionStorage.setItem('showa_auth_flow', 'link'); } catch (_) {}
+    location.href = r.url;
+  }
+  // 換手機或重灌：直接用已綁的 Google 帳號登入，取代這支手機目前的訪客帳號
+  function authSignInGoogle() {
+    try { sessionStorage.setItem('showa_auth_flow', 'signin'); } catch (_) {}
+    location.href = `${authBase()}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(authRedirectTo())}`;
+  }
+  // Google 頁面導回來時，權杖放在網址的 # 後面
+  async function authHandleCallback() {
+    const raw = String(location.hash || '').replace(/^#/, '');
+    if (!/(^|&)(access_token|error)=/.test(raw)) return false;
+    const p = new URLSearchParams(raw);
+    let flow = '';
+    try { flow = sessionStorage.getItem('showa_auth_flow') || ''; sessionStorage.removeItem('showa_auth_flow'); } catch (_) {}
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+    if (p.get('error')) {
+      const code = p.get('error_code') || '';
+      authNotice = /identity_already_exists|already/.test(code + (p.get('error_description') || ''))
+        ? L('這個 Google 帳號已經綁在另一個遊戲帳號上。要換成那個帳號，請按「Google 登入找回」。', 'この Google アカウントは別のデータに紐付いています。「Google でログイン」で切替できます。', 'That Google account is linked to another game account. Use "Sign in with Google" to switch.')
+        : L('綁定沒有完成，請再試一次。', '連携できませんでした。もう一度お試しください。', 'Linking did not finish. Please try again.');
+      return true;
+    }
+    authStore({ access_token: p.get('access_token'), refresh_token: p.get('refresh_token'), expires_at: p.get('expires_at'), expires_in: p.get('expires_in') });
+    try { await authRefreshUser(); } catch (_) {}
+    if (flow === 'signin' && save.ladder && save.ladder.auth && save.ladder.uid !== authSession.user.id) save.ladder = null; // 換了帳號：排位資料重新跟伺服器要
+    authNotice = authLinked()
+      ? L('已綁定 Google 帳號。換手機時用同一個 Google 帳號登入就能找回。', 'Google アカウントと連携しました。', 'Google account linked. Sign in with it on a new phone to recover.')
+      : '';
+    return true;
+  }
+  // 帳號面板（設定、商店都會開這個）
+  function openAccountSheet() {
+    const linked = authLinked();
+    const u = authSession && authSession.user;
+    openModeSheet({
+      icon: 'account',
+      title: L('遊戲帳號', 'アカウント', 'Account'),
+      badge: linked ? L('已綁定', '連携済', 'Linked') : L('訪客', 'ゲスト', 'Guest'), jade: linked,
+      sheet: () => ({
+        info: [
+          authNotice ? `<b>${escHtml(authNotice)}</b>` : '',
+          linked
+            ? L(`已綁定 Google${u && u.email ? `（${escHtml(u.email)}）` : ''}。換手機或重灌後，用同一個 Google 帳號登入就能找回排位、金錠和購買的東西。`, `Google 連携済み${u && u.email ? `（${escHtml(u.email)}）` : ''}。機種変更時も同じアカウントで復元できます。`, `Linked to Google${u && u.email ? ` (${escHtml(u.email)})` : ''}. Sign in with it on a new device to recover everything.`)
+            : L('你現在是<b>訪客帳號</b>：排位、金錠和日後購買的東西都只綁在這支手機上。解除安裝、清除資料或換手機就找不回來。', '現在は<b>ゲスト</b>です。アンインストールや機種変更でデータが失われます。', 'You are a <b>guest</b>: everything is tied to this device and is lost if you uninstall or switch phones.'),
+          linked ? '' : L('綁定 Google 帳號後，帳號本身不變，只是多了一個找回的方法。', '連携してもデータはそのまま、復元手段が増えるだけです。', 'Linking keeps the same account; it just adds a way to recover it.')
+        ].filter(Boolean),
+        buttons: linked
+          ? [{ label: L('好', 'OK', 'OK'), cls: 'secondary', onClick: () => {} }]
+          : [
+              { label: L('綁定 Google 帳號', 'Google と連携', 'Link Google Account'), onClick: () => { authLinkGoogle().catch(() => { authNotice = L('現在連不上伺服器，請稍後再試。', 'サーバーに接続できません。', 'Server unreachable. Try again later.'); openAccountSheet(); }); } },
+              { label: L('已經綁過？用 Google 登入找回', '連携済みなら Google でログイン', 'Already linked? Sign in with Google'), sub: L('會換掉這支手機目前的訪客帳號', '現在のゲストデータと入れ替わります', 'Replaces the guest account on this device'), cls: 'secondary', onClick: authSignInGoogle }
+            ]
+      })
+    });
+    authNotice = '';
+  }
+
   // ===================== 線上排位（ELO） =====================
   // 伺服器端見 supabase/ladder.sql：雙方各自回報結果、一致才計分。
   const LADDER_TIERS = [
@@ -8896,7 +9070,10 @@
   async function ladderRpc(fn, body) {
     if (!netHasServer()) throw new Error('no server');
     const h = { 'Content-Type': 'application/json', apikey: NET_CFG.anonKey };
-    if (/^eyJ/.test(NET_CFG.anonKey)) h.Authorization = `Bearer ${NET_CFG.anonKey}`;
+    let tok = null;
+    try { const s = await authEnsure(); tok = s && s.access_token; } catch (_) {} // 登入失敗時退回舊的「ID＋密鑰」驗證
+    if (tok) h.Authorization = `Bearer ${tok}`;
+    else if (/^eyJ/.test(NET_CFG.anonKey)) h.Authorization = `Bearer ${NET_CFG.anonKey}`;
     const res = await fetch(`${NET_CFG.supabaseUrl.replace(/\/$/, '')}/rest/v1/rpc/${fn}`, { method: 'POST', headers: h, body: JSON.stringify(body || {}) });
     if (!res.ok) throw new Error(`${fn} ${res.status}`);
     return res.json();
@@ -8910,15 +9087,17 @@
     return ladderValidId(lids[0]) && ladderValidId(lids[1]) && lids[0] !== lids[1] ? lids : null;
   }
   // 開打（第一回合進入發射階段）後向伺服器登記；之後斷線才會被判負
+  // 有排位資料、而且有辦法證明是本人（舊的密鑰，或已綁到登入帳號）
+  function ladderReady() { return !!(save.ladder && ladderValidId(save.ladder.id) && (save.ladder.secret || save.ladder.auth)); }
   function ladderStartCheck() {
-    if (!net || !run || !run.vs || !save.ladder || !save.ladder.secret) return;
+    if (!net || !run || !run.vs || !ladderReady()) return;
     const vs = run.vs;
     if (!vs.matchId || vs.ladderStarted === vs.matchId || vs.phase === 'over') return;
     if (!(vs.phase === 'play' || vs.round > 0)) return;
     const lids = ladderLids();
     if (!lids || lids[net.side] !== save.ladder.id) return;
     vs.ladderStarted = vs.matchId;
-    const body = { p_match: vs.matchId, p_id: save.ladder.id, p_secret: save.ladder.secret, p_opp: lids[1 - net.side] };
+    const body = { p_match: vs.matchId, p_id: save.ladder.id, p_secret: save.ladder.secret || '', p_opp: lids[1 - net.side] };
     (async () => {
       for (let i = 0; i < 3; i++) {
         try { await ladderRpc('vs_start', body); return; } catch (_) { await new Promise(r => setTimeout(r, 1500)); }
@@ -8927,7 +9106,7 @@
   }
   // 已登記開打、還沒結束的排位賽 → 回傳回報需要的資料
   function ladderForfeitInfo() {
-    if (!net || !run || !run.vs || !save.ladder || !save.ladder.secret) return null;
+    if (!net || !run || !run.vs || !ladderReady()) return null;
     const vs = run.vs;
     if (!vs.matchId || vs.ladderStarted !== vs.matchId || vs.phase === 'over' || vs.ladderDone === vs.matchId) return null;
     const lids = ladderLids();
@@ -8939,7 +9118,7 @@
     return (async () => {
       for (let i = 0; i < tries; i++) {
         try {
-          const r = await ladderRpc('vs_report', { p_match: matchId, p_id: me, p_secret: lad.secret, p_opp: opp, p_winner: winner });
+          const r = await ladderRpc('vs_report', { p_match: matchId, p_id: me, p_secret: lad.secret || '', p_opp: opp, p_winner: winner });
           if (r && r.status === 'done') { lad.rating = r.rating; lad.games = r.games; lad.wins = r.wins; persist(); }
           return r;
         } catch (_) { await new Promise(r => setTimeout(r, 1500)); }
@@ -8949,23 +9128,43 @@
   }
 
   let ladderPending = null;
+  // 排位資料：有登入帳號時綁在帳號上（舊玩家的 ID＋密鑰搬家一次）；登不進去才退回舊的 ID＋密鑰
   function ladderEnsure() {
-    if (save.ladder && ladderValidId(save.ladder.id) && save.ladder.secret) {
-      if (save.ladder.name !== ladderName()) {
-        const nm = ladderName();
-        ladderRpc('vs_rename', { p_id: save.ladder.id, p_secret: save.ladder.secret, p_name: nm })
-          .then(() => { save.ladder.name = nm; persist(); }).catch(() => {});
-      }
-      return Promise.resolve(save.ladder);
-    }
-    if (!ladderPending) {
+    if (ladderPending) return ladderPending;
+    ladderPending = (async () => {
+      let sess = null;
+      try { sess = await authEnsure(); } catch (_) {}
+      const uid = sess && sess.user && sess.user.id;
+      const lad = save.ladder && ladderValidId(save.ladder.id) ? save.ladder : null;
       const nm = ladderName();
-      ladderPending = ladderRpc('vs_register', { p_name: nm }).then(r => {
-        save.ladder = { id: r.id, secret: r.secret, name: nm, rating: r.rating || 1000, games: 0, wins: 0 };
+      const adopt = (r, secret) => {
+        save.ladder = { id: r.id, secret: secret || '', auth: !!uid, uid: uid || '', name: r.name || nm, rating: r.rating || 1000, games: r.games || 0, wins: r.wins || 0 };
         persist();
         return save.ladder;
-      }).finally(() => { ladderPending = null; });
-    }
+      };
+      if (uid && lad && lad.auth && lad.uid === uid) {
+        // 已綁好
+      } else if (uid && lad && lad.secret && !lad.auth) {
+        try {
+          adopt(await ladderRpc('vs_claim', { p_id: lad.id, p_secret: lad.secret }), lad.secret);
+        } catch (_) {
+          return lad; // 搬家失敗（伺服器還沒更新之類）：照舊用密鑰
+        }
+      } else if (uid) {
+        adopt(await ladderRpc('vs_register_auth', { p_name: nm }), '');
+      } else if (lad && lad.secret) {
+        // 登不進去：照舊用密鑰
+      } else {
+        const r = await ladderRpc('vs_register', { p_name: nm });
+        save.ladder = { id: r.id, secret: r.secret, auth: false, uid: '', name: nm, rating: r.rating || 1000, games: 0, wins: 0 };
+        persist();
+      }
+      if (save.ladder.name !== nm) {
+        ladderRpc('vs_rename', { p_id: save.ladder.id, p_secret: save.ladder.secret || '', p_name: nm })
+          .then(() => { save.ladder.name = nm; persist(); }).catch(() => {});
+      }
+      return save.ladder;
+    })().finally(() => { ladderPending = null; });
     return ladderPending;
   }
 
@@ -8989,7 +9188,7 @@
     say(L('排位結算中…', 'ランク集計中…', 'Updating rank…'));
     for (let i = 0; i < 10; i++) {
       let r = null;
-      try { r = await ladderRpc('vs_report', { p_match: vs.matchId, p_id: lad.id, p_secret: lad.secret, p_opp: opp, p_winner: winner }); } catch (_) { r = null; }
+      try { r = await ladderRpc('vs_report', { p_match: vs.matchId, p_id: lad.id, p_secret: lad.secret || '', p_opp: opp, p_winner: winner }); } catch (_) { r = null; }
       if (r && r.status === 'done') {
         save.ladder.rating = r.rating; save.ladder.games = r.games; save.ladder.wins = r.wins;
         persist();
@@ -11562,9 +11761,24 @@
     resetArmed = false;
     resetSaveBtn.textContent = L('重置存檔', 'データ初期化', 'Reset Save');
     applyLocale();
+    renderAccountRow();
     settingsModal.classList.remove('hidden');
   });
   closeSettingsBtn.addEventListener('click', () => settingsModal.classList.add('hidden'));
+  const accountRow = document.getElementById('accountRow');
+  function renderAccountRow() {
+    if (!accountRow) return;
+    accountRow.classList.toggle('hidden', !netHasServer());
+    if (!netHasServer()) return;
+    authLoad();
+    const linked = authLinked();
+    document.getElementById('lblAccount').firstChild.textContent = L('遊戲帳號 ', 'アカウント ', 'Account ');
+    const st = document.getElementById('accountState');
+    st.textContent = linked ? L('已綁定 Google', 'Google 連携済', 'Google linked') : L('訪客（未綁定）', 'ゲスト', 'Guest');
+    st.style.color = linked ? 'var(--jade)' : 'var(--crimson)';
+    document.getElementById('accountBtn').textContent = linked ? L('查看', '確認', 'View') : L('綁定 Google', 'Google 連携', 'Link Google');
+  }
+  document.getElementById('accountBtn').addEventListener('click', () => { settingsModal.classList.add('hidden'); openAccountSheet(); });
   langPills.forEach(p => {
     p.addEventListener('click', () => {
       save.settings.lang = p.dataset.lang;
@@ -11800,9 +12014,20 @@
       VS_CHARMS,
       // 無畫面時特效沒人看，每步清掉，免得記憶體越堆越多
       vsSimStep() { vsSimStep(); if (run) { run.particles.length = 0; run.popups.length = 0; run.rings.length = 0; } },
-      VS_FIXED_DT
+      VS_FIXED_DT,
+      // 帳號測試用
+      authEnsure, authLinked, authHandleCallback, ladderEnsure,
+      get authSession() { return authSession; },
+      get save() { return save; }
     };
     return;
+  }
+  if (netHasServer()) {
+    // 開遊戲就取得帳號（Google 導回來的先處理），舊排位玩家順便搬家；失敗不影響單機遊玩
+    authHandleCallback().catch(() => false).then(back => authEnsure().then(() => {
+      if (save.ladder && save.ladder.secret && !save.ladder.auth) ladderEnsure().catch(() => {});
+      if (back) openAccountSheet();
+    })).catch(() => {});
   }
   requestAnimationFrame(loop);
 })();

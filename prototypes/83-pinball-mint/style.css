@@ -2741,3 +2741,9 @@ html[data-lang="ja"] .hud-badge-bar {
 .mode-sheet-btns { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
 .mode-sheet-btns.grid { display: grid; grid-template-columns: 1fr 1fr; }
 .mode-sheet-btns .enamel-btn small { display: block; font-size: 10px; font-weight: 400; opacity: 0.85; }
+
+/* 帳號提示 */
+.shop-account { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; text-align: left; font: inherit; font-size: 12px; color: var(--ink); background: #fbe9dc; border: 2px dashed var(--crimson); padding: 6px 8px; cursor: pointer; }
+.shop-account.linked { background: #e4efe6; border-color: var(--jade); border-style: solid; }
+.shop-account canvas { width: 28px; height: 28px; flex: 0 0 auto; }
+.mode-sheet-warn { display: block; font-size: 12px; color: var(--crimson); background: #fbe9dc; border-left: 3px solid var(--crimson); padding: 4px 6px; }
