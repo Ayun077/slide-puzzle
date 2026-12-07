@@ -39,6 +39,11 @@
   // 激勵廣告：古社每天可看 3 次、每次 40 勾玉
   const AD_MAGATAMA = 40;
   const AD_DAILY_MAX = 3;
+  // 永久執照：一次性買斷，之後所有「看廣告」都直接算看完，並附贈一條線、一顆印
+  const SKU_NO_ADS = 'remove_ads';
+  const LICENSE_NAME = '永久執照';
+  const LICENSE_PRICE_FALLBACK = 'NT$120';
+  const LICENSE_LOOKS = ['shiju', 'menkyo'];
   const BASE_FREE_HINTS = 1;
   const FLAWLESS_BONUS = 50;
   // 外圍系統：章節全破、御朱印帳一週蓋滿
@@ -52,7 +57,8 @@
     { id: 'shiro', name: '白絹線', desc: '神社借來的白絹繩，乾淨俐落。', cost: 300 },
     { id: 'sakura', name: '夜櫻線', desc: '染過櫻花的淡紅，看久了眼睛不累。', cost: 500 },
     { id: 'kitsune', name: '狐火線', desc: '纏著青白狐火的繩，燒不斷。', cost: 500 },
-    { id: 'akebono', name: '曙線', desc: '第一次撐到天亮時拿到的繩，染著黎明的橘紅。', cost: 0, unlock: 'dawn' }
+    { id: 'akebono', name: '曙線', desc: '第一次撐到天亮時拿到的繩，染著黎明的橘紅。', cost: 0, unlock: 'dawn' },
+    { id: 'shiju', name: '紫綬線', desc: '掛著永久執照的事務所才領得到的紫繩。', cost: 0, unlock: 'license' }
   ];
   // 夜巡（無盡委託）：第 3、6、9 夜各點亮一盞提燈，撐過第 9 夜就天亮結案
   const NIGHT_LAMPS = [3, 6, 9];
@@ -64,7 +70,8 @@
     { id: 'fu', name: '封字方印', char: '封', desc: '事務所的正式印章。', cost: 0 },
     { id: 'chin', name: '鎮字圓印', char: '鎮', desc: '圓印一蓋，妖怪就安靜了。', cost: 300 },
     { id: 'harai', name: '祓字雙框印', char: '祓', desc: '雙層框的除穢印，蓋起來特別有分量。', cost: 400 },
-    { id: 'neko', name: '墨丸爪印', char: '喵', desc: '墨丸自己刻的。蓋歪了不准笑。', cost: 600 }
+    { id: 'neko', name: '墨丸爪印', char: '喵', desc: '墨丸自己刻的。蓋歪了不准笑。', cost: 600 },
+    { id: 'menkyo', name: '免許印', char: '許', desc: '跟永久執照一起發下來的印，蓋了就算數。', cost: 0, unlock: 'license' }
   ];
 
   // DOM refs
@@ -237,6 +244,12 @@
   }
   if (!Array.isArray(meta.look.owned)) meta.look.owned = [];
   ['shu', 'fu'].forEach((id) => { if (!meta.look.owned.includes(id)) meta.look.owned.push(id); });
+  // 執照附贈的外觀跟著執照走：有執照就補上，沒有就收回
+  LICENSE_LOOKS.forEach((id) => {
+    const i = meta.look.owned.indexOf(id);
+    if (meta.perks.noAds && i < 0) meta.look.owned.push(id);
+    if (!meta.perks.noAds && i >= 0) meta.look.owned.splice(i, 1);
+  });
   if (!meta.look.owned.includes(meta.look.thread)) meta.look.thread = 'shu';
   if (!meta.look.owned.includes(meta.look.stamp)) meta.look.stamp = 'fu';
   // 舊存檔剛退還勾玉時立刻寫回，避免舊升級欄位留在存檔裡
@@ -283,7 +296,8 @@
       sealedYokai: [],
       flawlessYokai: [],
       chapterClaims: [],
-      look: { thread: 'shu', stamp: 'fu', owned: ['shu', 'fu'] }
+      look: { thread: 'shu', stamp: 'fu', owned: ['shu', 'fu'] },
+      perks: { noAds: false }
     };
     try {
       const raw = localStorage.getItem(META_KEY);
@@ -307,7 +321,8 @@
         refundSeen: !!parsed.refundSeen && newlyRefunded === 0,
         flawless: Array.isArray(parsed.flawless) ? parsed.flawless : [],
         chapterClaims: Array.isArray(parsed.chapterClaims) ? parsed.chapterClaims : [],
-        look: { ...def.look, ...(parsed.look || {}) }
+        look: { ...def.look, ...(parsed.look || {}) },
+        perks: { noAds: !!(parsed.perks && parsed.perks.noAds) }
       };
     } catch {
       return def;
@@ -2360,7 +2375,10 @@
     });
   }
   function updateFailOverlayText() {
-    if (adReviveBtn) adReviveBtn.classList.toggle('hidden', !canAdRevive());
+    if (adReviveBtn) {
+      adReviveBtn.classList.toggle('hidden', !canAdRevive());
+      adReviveBtn.textContent = hasNoAds() ? '借靈火續命（每次挑戰一次）' : '看廣告續命（每次挑戰一次）';
+    }
     if (reviveBtn) {
       reviveBtn.classList.toggle('hidden', !canRevive());
       reviveBtn.textContent = `燒一張續命符（剩 ${meta.items.revive || 0}）`;
@@ -2397,7 +2415,7 @@
     const freeLeft = Math.max(0, getFreeHints() - hintsUsed);
     hintBtn.innerHTML = freeLeft > 0
       ? `天眼通<br /><small>免費 ${freeLeft}</small>`
-      : (meta.magatama >= HINT_COST ? `天眼通<br /><small>${magatamaHtml(HINT_COST, 'sm')}</small>` : '天眼通<br /><small>看廣告</small>');
+      : (meta.magatama >= HINT_COST ? `天眼通<br /><small>${magatamaHtml(HINT_COST, 'sm')}</small>` : (hasNoAds() ? '天眼通<br /><small>免廣告</small>' : '天眼通<br /><small>看廣告</small>'));
   }
 
   // 天眼通：先改正標錯的格子；再從玩家目前標對的格子出發，用推理器找「現在推得出來」的那一格，
@@ -2568,7 +2586,7 @@
         watchAd('hint').then((ok) => {
           if (!ok || isWon) return;
           const again = findHintCandidate(activeLevel);
-          if (again) applyHint(again, `${again.reason}（看廣告換來的天眼通）`);
+          if (again) applyHint(again, hasNoAds() ? `${again.reason}（永久執照：不用看廣告）` : `${again.reason}（看廣告換來的天眼通）`);
         });
         return;
       }
@@ -2601,7 +2619,11 @@
 
   /** 播激勵廣告；期間暫停背景音樂。回傳 Promise<boolean>（true＝看完） */
   let adPlaying = false;
+  function hasNoAds() {
+    return !!(meta.perks && meta.perks.noAds);
+  }
   function watchAd(reason) {
+    if (hasNoAds()) return Promise.resolve(true);
     if (adPlaying || !Platform) return Promise.resolve(false);
     adPlaying = true;
     const wasMuted = Audio.isMuted();
@@ -3015,8 +3037,10 @@
   let shopTry = null; // { thread, stamp }
 
   function updateShopPreview() {
-    const thread = (shopTry && shopTry.thread) || meta.look.thread || 'shu';
-    const stamp = STAMP_STYLES.find((d) => d.id === ((shopTry && shopTry.stamp) || meta.look.stamp)) || STAMP_STYLES[0];
+    // 執照分頁固定展示附贈的那一組
+    const lic = shopTab === 'license' ? { thread: LICENSE_LOOKS[0], stamp: LICENSE_LOOKS[1] } : null;
+    const thread = (lic && lic.thread) || (shopTry && shopTry.thread) || meta.look.thread || 'shu';
+    const stamp = STAMP_STYLES.find((d) => d.id === ((lic && lic.stamp) || (shopTry && shopTry.stamp) || meta.look.stamp)) || STAMP_STYLES[0];
     const th = THREAD_STYLES.find((d) => d.id === thread) || THREAD_STYLES[0];
     shopPreview.dataset.thread = thread;
     shopPreviewStamp.className = `stamp-swatch style-${stamp.id} tier-2`;
@@ -3050,12 +3074,22 @@
     mg.className = 'shop-magatama';
     mg.innerHTML = magatamaHtml(meta.magatama);
     shrineBalance.append(rank, mg);
-    shopTabs.querySelectorAll('.washi-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === shopTab));
+    // 執照分頁：這個平台不賣、也沒買過的話就不顯示
+    const showLicense = hasNoAds() || !!(Platform && Platform.canPurchase);
+    if (!showLicense && shopTab === 'license') shopTab = 'thread';
+    shopTabs.querySelectorAll('.washi-tab').forEach((t) => {
+      if (t.dataset.tab === 'license') t.classList.toggle('hidden', !showLicense);
+      t.classList.toggle('active', t.dataset.tab === shopTab);
+    });
     shopPreview.classList.toggle('hidden', shopTab === 'item');
     updateShopPreview();
     shrineList.innerHTML = '';
     if (shopTab === 'item') {
       renderShopItems();
+      return;
+    }
+    if (shopTab === 'license') {
+      renderShopLicense();
       return;
     }
     const grid = document.createElement('div');
@@ -3150,8 +3184,10 @@
     const used = meta.adDaily.date === today ? meta.adDaily.n : 0;
     const left = Math.max(0, AD_DAILY_MAX - used);
     addRow('saisen', '香油錢', `今日剩 ${left}/${AD_DAILY_MAX}`,
-      `看一段廣告，參拜的人會多投一點：每次 +${AD_MAGATAMA} 勾玉。`,
-      shopBadge(left <= 0 ? '明天再來' : '看廣告', 'own', left <= 0, () => {
+      hasNoAds()
+        ? `有永久執照，不用看廣告：每次 +${AD_MAGATAMA} 勾玉。`
+        : `看一段廣告，參拜的人會多投一點：每次 +${AD_MAGATAMA} 勾玉。`,
+      shopBadge(left <= 0 ? '明天再來' : (hasNoAds() ? '領取' : '看廣告'), 'own', left <= 0, () => {
         watchAd('magatama').then((ok) => {
           if (!ok) return;
           const d = getTodayKey();
@@ -3176,6 +3212,106 @@
           afterShopChange();
         }));
     });
+  }
+
+  /** 給／收回永久執照（連同附贈外觀）。回傳狀態有沒有變 */
+  function setNoAds(on) {
+    if (hasNoAds() === !!on) return false;
+    meta.perks = { ...(meta.perks || {}), noAds: !!on };
+    LICENSE_LOOKS.forEach((id) => {
+      const i = meta.look.owned.indexOf(id);
+      if (on && i < 0) meta.look.owned.push(id);
+      if (!on && i >= 0) meta.look.owned.splice(i, 1);
+    });
+    if (!meta.look.owned.includes(meta.look.thread)) meta.look.thread = 'shu';
+    if (!meta.look.owned.includes(meta.look.stamp)) meta.look.stamp = 'fu';
+    saveMeta();
+    applyLook();
+    updateHintButton();
+    updateHomeUI();
+    return true;
+  }
+
+  /** 向商店對帳：買過就補發，退款就收回；查不到（回傳 null）就維持原狀 */
+  function syncPurchases() {
+    if (!Platform || !Platform.queryOwned) return Promise.resolve(null);
+    return Platform.queryOwned().then((owned) => {
+      if (owned) setNoAds(owned.includes(SKU_NO_ADS));
+      return owned;
+    });
+  }
+
+  // Android 版每次開啟都對一次帳（重裝後自動找回、退款後收回）
+  if (Platform && Platform.env === 'android') syncPurchases();
+
+  let buying = false;
+  function renderShopLicense() {
+    const owned = hasNoAds();
+    const price = (Platform && Platform.priceOf(SKU_NO_ADS)) || LICENSE_PRICE_FALLBACK;
+    const card = document.createElement('div');
+    card.className = `license-card${owned ? ' is-owned' : ''}`;
+    const head = document.createElement('div');
+    head.className = 'license-head';
+    const nm = document.createElement('div');
+    nm.className = 'license-name';
+    nm.textContent = LICENSE_NAME;
+    const sub = document.createElement('div');
+    sub.className = 'license-sub';
+    sub.textContent = owned ? '已掛在事務所牆上' : '一次買斷，不是訂閱';
+    head.append(nm, sub);
+    const list = document.createElement('ul');
+    list.className = 'license-perks';
+    [
+      '天眼通勾玉不夠時，不用看廣告',
+      '夜巡沒有續命符時，不用看廣告就能續命',
+      `香油錢每天 ${AD_DAILY_MAX} 次，直接領取`,
+      '附贈「紫綬線」與「免許印」'
+    ].forEach((t) => {
+      const li = document.createElement('li');
+      li.textContent = t;
+      list.appendChild(li);
+    });
+    const buy = shopBadge(owned ? '已持有' : price, owned ? 'use' : 'buy', owned || buying, () => {
+      if (buying || hasNoAds() || !Platform) return;
+      buying = true;
+      renderShrineModal();
+      Platform.purchase(SKU_NO_ADS, LICENSE_NAME, price)
+        .catch(() => false)
+        .then((ok) => {
+          buying = false;
+          if (ok) {
+            setNoAds(true);
+            Audio.playHint();
+            showHintToast('墨丸：「執照掛好了。以後沒人來打擾你辦案。」');
+          }
+          renderShrineModal();
+        });
+    });
+    buy.classList.add('license-buy');
+    card.append(head, list, buy);
+    shrineList.appendChild(card);
+
+    const note = document.createElement('div');
+    note.className = 'license-note';
+    note.textContent = '謎題、主線與每日急件不受影響，沒買也能全部玩完。';
+    shrineList.appendChild(note);
+
+    // 換手機或重裝後找回執照（只有接了商店的版本才有得查）
+    if (!owned && Platform && Platform.env === 'android') {
+      const restore = document.createElement('button');
+      restore.type = 'button';
+      restore.className = 'license-restore';
+      restore.textContent = '恢復購買';
+      restore.addEventListener('click', () => {
+        restore.disabled = true;
+        syncPurchases().then((list2) => {
+          if (hasNoAds()) showHintToast('執照找回來了。');
+          else showHintToast(list2 ? '這個帳號沒有購買紀錄。' : '現在連不上商店，晚點再試。');
+          renderShrineModal();
+        });
+      });
+      shrineList.appendChild(restore);
+    }
   }
 
   homeShrineBtn.addEventListener('click', () => {
@@ -4161,7 +4297,7 @@
       : owned
         ? shopBadge('換上', 'own', false, equip)
         : def.unlock
-          ? shopBadge('天亮後取得', 'buy', true)
+          ? shopBadge(def.unlock === 'license' ? '執照附贈' : '天亮後取得', 'buy', true)
           : shopBadge(magatamaHtml(def.cost, 'sm'), 'buy', !afford, equip);
     card.append(sw, nm, ds, badge);
     const tryOn = () => {

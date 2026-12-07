@@ -108,3 +108,14 @@
 
 - 回覆一律繁體中文；程式碼、註解、資源不得出現其他遊戲名稱。
 - 需要開發者本人處理的事（帳號、付款、金鑰、手機試玩、素材授權）列成清單告訴他。
+
+## 七、永久執照（去廣告買斷，2026-12-08）
+
+- 商品 ID `remove_ads`（一次性、非消耗）。事務所第四個分頁「執照」；買了之後 `meta.perks.noAds = true`，`watchAd()` 直接算看完（天眼通缺勾玉、夜巡續命、香油錢），並附贈外觀 `shiju`（紫綬線）、`menkyo`（免許印）。
+- 平台：網頁試玩是標明「模擬購買」的確認視窗（不扣款）；CrazyGames 版不顯示「執照」分頁；Android 走 `AndroidBridge`。
+- **Android 外殼要實作的橋接**（`platform.js`）：
+  - `AndroidBridge.purchase(sku)`：開 Google Play 付款流程，結束後呼叫 `window.__kekkaiPurchaseResult(sku, true/false)`。購買要在原生端 acknowledge。
+  - `AndroidBridge.queryPurchases()`：查已購清單，查到後呼叫 `window.__kekkaiOwned(["remove_ads"])`（陣列或 JSON 字串；沒買就傳空陣列）。**查不到（離線、Billing 未連上）就不要呼叫**，遊戲會維持原狀。
+  - `AndroidBridge.getPrice(sku)`：同步回傳當地價格字串，還沒查到回傳空字串（遊戲會顯示預設價 `LICENSE_PRICE_FALLBACK`）。
+- 遊戲在 Android 每次開啟都會對帳一次：清單有 `remove_ads` 就補發，沒有就收回（退款）。「恢復購買」按鈕走同一條路。
+- 尚未做：真正的 Android 外殼與 Play Billing；價格是暫定值。

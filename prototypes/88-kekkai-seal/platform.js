@@ -41,9 +41,115 @@
     });
   }
 
+  // ---------- 內購（一次性買斷） ----------
+  // Android 外殼要提供：
+  //   AndroidBridge.purchase(sku)        → 結束後呼叫 window.__kekkaiPurchaseResult(sku, true/false)
+  //   AndroidBridge.queryPurchases()     → 查到後呼叫 window.__kekkaiOwned(['remove_ads', ...])；查不到（離線等）就不要呼叫
+  //   AndroidBridge.getPrice(sku)        → 同步回傳當地價格字串（例如 "NT$120"），還沒查到回傳 ""
+  let pendingPurchase = null;
+  root.__kekkaiPurchaseResult = (sku, ok) => {
+    const p = pendingPurchase;
+    if (!p || p.sku !== sku) return;
+    pendingPurchase = null;
+    p.resolve(!!ok);
+  };
+  let pendingOwned = null;
+  root.__kekkaiOwned = (list) => {
+    const cb = pendingOwned;
+    pendingOwned = null;
+    if (!cb) return;
+    let arr = list;
+    if (typeof arr === 'string') {
+      try { arr = JSON.parse(arr); } catch (e) { arr = null; }
+    }
+    cb(Array.isArray(arr) ? arr.map(String) : null);
+  };
+
+  function androidCanBuy() {
+    return detect() === 'android' && typeof root.AndroidBridge.purchase === 'function';
+  }
+
+  function simulatePurchase(label, price) {
+    return new Promise((resolve) => {
+      const doc = root.document;
+      const wrap = doc.createElement('div');
+      wrap.className = 'ad-sim-overlay';
+      wrap.innerHTML = `
+        <div class="ad-sim-card">
+          <div class="ad-sim-kicker">模擬購買</div>
+          <div class="ad-sim-title"></div>
+          <div class="ad-sim-price" data-no-i18n></div>
+          <div class="ad-sim-note">網頁試玩版不會真的扣款；上架後會換成 Google Play 的付款畫面。</div>
+          <div class="ad-sim-actions">
+            <button type="button" class="ad-sim-btn" data-act="cancel">取消</button>
+            <button type="button" class="ad-sim-btn primary" data-act="ok">確認購買</button>
+          </div>
+        </div>`;
+      wrap.querySelector('.ad-sim-title').textContent = label;
+      wrap.querySelector('.ad-sim-price').textContent = price || '';
+      wrap.addEventListener('click', (e) => {
+        const b = e.target.closest('.ad-sim-btn');
+        if (!b) return;
+        wrap.remove();
+        resolve(b.dataset.act === 'ok');
+      });
+      doc.body.appendChild(wrap);
+    });
+  }
+
   const api = {
     get env() {
       return detect();
+    },
+
+    /** 這個平台能不能賣東西（CrazyGames 版不賣） */
+    get canPurchase() {
+      const env = detect();
+      return env === 'web' || androidCanBuy();
+    },
+
+    /** 商店回報的當地價格；查不到回傳空字串，由遊戲顯示預設價 */
+    priceOf(sku) {
+      try {
+        if (androidCanBuy() && typeof root.AndroidBridge.getPrice === 'function') {
+          return String(root.AndroidBridge.getPrice(String(sku)) || '');
+        }
+      } catch (e) {}
+      return '';
+    },
+
+    /** 買一項一次性商品：resolve(true) 才算買到 */
+    purchase(sku, label, price) {
+      if (androidCanBuy()) {
+        if (pendingPurchase) return Promise.resolve(false);
+        return new Promise((resolve) => {
+          pendingPurchase = { sku: String(sku), resolve };
+          try {
+            root.AndroidBridge.purchase(String(sku));
+          } catch (e) {
+            root.__kekkaiPurchaseResult(String(sku), false);
+          }
+        });
+      }
+      if (detect() === 'web') return simulatePurchase(label || String(sku), price);
+      return Promise.resolve(false);
+    },
+
+    /** 向商店查已購清單（恢復購買、退款同步）。查不到回傳 null，呼叫端不要改動已購狀態 */
+    queryOwned() {
+      if (!androidCanBuy() || typeof root.AndroidBridge.queryPurchases !== 'function') return Promise.resolve(null);
+      return new Promise((resolve) => {
+        let done = false;
+        const finish = (v) => { if (!done) { done = true; resolve(v); } };
+        pendingOwned = finish;
+        setTimeout(() => { if (pendingOwned === finish) pendingOwned = null; finish(null); }, 8000);
+        try {
+          root.AndroidBridge.queryPurchases();
+        } catch (e) {
+          pendingOwned = null;
+          finish(null);
+        }
+      });
     },
 
     /** 激勵廣告：resolve(true) 才發獎勵 */
