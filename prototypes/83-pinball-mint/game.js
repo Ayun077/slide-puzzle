@@ -6468,6 +6468,45 @@
     return card;
   }
 
+  // ===== 商店：儲值回饋（御守是買金錠累計到門檻附贈的，不另外賣）=====
+  function buildCharmLadder() {
+    const st = vsCharmState();
+    const ids = Object.keys(VS_CHARMS);
+    const nextId = ids.find(id => !st.unlocked.includes(id));
+    const got = ids.filter(id => st.unlocked.includes(id)).length;
+    const how = ch => ch.spend
+      ? L(`累計儲值滿 NT$${ch.spend.toLocaleString()} 自動送`, `累計 NT$${ch.spend.toLocaleString()} で進呈`, `Free at NT$${ch.spend.toLocaleString()} total top-up`)
+      : L('新手包附贈', '初心者パックに付属', 'Comes with the Starter Pack');
+    const card = document.createElement('div');
+    card.className = 'charm-pouch charm-ladder full-span-card';
+    card.innerHTML = `<div class="charm-pouch-head"><strong>${L('買金錠附贈，不另外賣', '金塊購入のおまけ', 'Free with ingot purchases')}</strong><span>${L(`已拿到 ${got}/${ids.length}`, `${got}/${ids.length} 入手`, `${got}/${ids.length} owned`)}</span></div>
+      <div class="charm-pouch-grid"></div>
+      <p class="charm-pouch-note">${L('儲值累計到門檻就自動送一個，不會另外扣錢；拿到的都能同時帶。點御守看效果。', '累計チャージで自動進呈。追加料金なし、全て同時に装備可。タップで効果を表示。', 'Charms arrive automatically as your top-ups add up, at no extra charge. Tap one for details.')}</p>`;
+    const grid = card.querySelector('.charm-pouch-grid');
+    ids.forEach(id => {
+      const ch = VS_CHARMS[id];
+      const own = st.unlocked.includes(id);
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = `charm-cell ${own ? 'on' : id === nextId ? 'next' : 'locked'}`;
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = 96;
+      drawCharmBadge(cv, id);
+      cell.appendChild(cv);
+      const meta = document.createElement('span');
+      meta.className = 'charm-cell-meta';
+      const sub = own ? L('已擁有', '入手済み', 'Owned') : id === nextId ? how(ch) : '';
+      meta.innerHTML = `<b>${escHtml(L(ch.zh, ch.ja, ch.en))}</b>${sub ? `<small>${escHtml(sub)}</small>` : ''}`;
+      cell.appendChild(meta);
+      cell.addEventListener('click', () => openModeSheet({
+        icon: `charm_${id}`, title: L(ch.zh, ch.ja, ch.en), badge: own ? L('已擁有', '入手済み', 'Owned') : '', jade: own,
+        sheet: () => ({ info: [`<b>${escHtml(L(...ch.desc(ch.val)))}</b>`, escHtml(L(...ch.tip)), own ? '' : `<span class="mode-sheet-note">${escHtml(how(ch))}</span>`].filter(Boolean) })
+      }));
+      grid.appendChild(cell);
+    });
+    return card;
+  }
+
   // ===== 商店分頁 =====
   // 金流還沒接（上架後一律走 Google Play 帳單），付費品項先展示、按鈕停用；價格是暫定的新台幣
   const SHOP_INGOT_PACKS = [
@@ -6584,14 +6623,9 @@
         sheet: shopPaidSheet([L('直接開放師範難度、每場對局覆盤、無限次師傅練習。目前試玩期間這些都免費開放。', '師範・振返り・無制限練習。試遊期間は無料。', 'Grandmaster, match review and unlimited practice. Free during the test period.')], 'NT$150')
       }
     ]);
-    appendModeHeading(L('對戰御守・解鎖的都能同時帶', '対戦御守・解放済みは全て装備可', 'Versus Charms · equip all you unlock'));
-    appendModeTiles(Object.keys(VS_CHARMS).map(id => {
-      const ch = VS_CHARMS[id];
-      return {
-        icon: `charm_${id}`, title: L(ch.zh, ch.ja, ch.en), tag: L(...ch.desc(ch.val)), badge: charmSpendLabel(ch),
-        sheet: () => ({ info: [`<b>${escHtml(L(...ch.desc(ch.val)))}</b>`, escHtml(L(...ch.tip))] })
-      };
-    }));
+    // 御守不當成標價商品陳列：收成一張「儲值回饋」卡，只在下一個寫門檻，其餘點開才看
+    appendModeHeading(L('儲值回饋・對戰御守', 'チャージ特典・対戦御守', 'Top-up Rewards · Versus Charms'));
+    hubContent.appendChild(buildCharmLadder());
     appendModeHeading(L('外觀與活動', '装飾とイベント', 'Cosmetics & Events'));
     appendModeTiles([
       {
@@ -8330,8 +8364,6 @@
     wrap.title = L(ch.zh, ch.ja, ch.en);
     return wrap;
   }
-  // 累儲門檻文字：0 = 新手包
-  function charmSpendLabel(ch) { return ch.spend ? L(`累儲 NT$${ch.spend.toLocaleString()}`, `累計 NT$${ch.spend.toLocaleString()}`, `Spend NT$${ch.spend.toLocaleString()}`) : L('新手包', '初心者パック', 'Starter Pack'); }
   // 每方最多帶 VS_CHARM_MAX 個、不能重複。每方接受 null、'wide'、{ id } 或它們的陣列；
   // 存成 [[{ id }, …], [{ id }, …]]（舊紀錄帶的 lv 直接忽略，超過上限的丟掉）
   const VS_CHARM_MAX = 6; // 六個御守都能同時帶
