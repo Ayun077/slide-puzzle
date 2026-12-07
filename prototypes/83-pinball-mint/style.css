@@ -325,7 +325,7 @@ body[data-chapter="9"] {
 }
 
 .brass-tabs {
-  display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; flex-shrink: 0;
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; flex-shrink: 0;
 }
 .b-tab {
   font-family: inherit; font-weight: 900; font-size: 11px; padding: 5px 1px;
@@ -2703,3 +2703,41 @@ html[data-lang="ja"] .hud-badge-bar {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* 天下御免／對戰道場／商店：圖示磚 */
+.hub-content.stages-layout.mode-layout, .hub-content.mode-layout {
+  overflow-y: auto; align-content: start; grid-template-rows: none; grid-auto-rows: auto;
+}
+.hub-content.mode-layout > .sub-filter-bar, .hub-content.mode-layout > .chapter-vista-card, .mode-heading { grid-column: 1 / -1; }
+.mode-heading { font-weight: 900; font-size: 13px; color: var(--ink); border-bottom: 1.5px solid var(--brass); padding: 6px 2px 2px; text-align: left; }
+.shop-wallet { display: flex; align-items: center; gap: 8px; border-bottom: none; font-size: 14px; }
+.shop-wallet canvas { width: 32px; height: 32px; }
+.shop-wallet b { color: var(--crimson); font-size: 18px; }
+.ingot-box { cursor: pointer; }
+.mode-tile {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 8px 6px 8px; min-height: 104px; font-family: inherit; color: var(--ink); cursor: pointer;
+  background: linear-gradient(180deg, #fbf3e1, #eadbb9); border: 2px solid #2b1b12;
+  box-shadow: inset 0 1px 0 #fff, 0 3px 0 #4a3121;
+}
+.mode-tile:active { transform: translateY(2px); box-shadow: inset 0 1px 0 #fff, 0 1px 0 #4a3121; }
+.mode-tile.dim { opacity: 0.62; }
+.mode-tile canvas { width: 48px; height: 48px; }
+.mode-tile-title { font-weight: 900; font-size: 15px; line-height: 1.2; }
+.mode-tile-tag { font-size: 11px; color: #5a4532; line-height: 1.3; font-family: var(--font-body); text-align: center; }
+.mode-tile-badge { position: absolute; top: 5px; right: 5px; font-size: 10px; }
+.mode-sheet { align-items: flex-end; padding: 0; }
+.mode-sheet-card { position: relative; max-height: 82%; border-bottom: none; padding: 14px 14px 18px; animation: modeSheetUp 0.18s ease-out; }
+@keyframes modeSheetUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.mode-sheet-x { position: absolute; top: 6px; right: 8px; border: none; background: none; font-size: 24px; font-weight: 900; color: var(--ink); cursor: pointer; line-height: 1; }
+.mode-sheet-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; text-align: left; }
+.mode-sheet-head canvas { width: 52px; height: 52px; flex: 0 0 auto; }
+.mode-sheet-head h2 { margin: 0 0 3px; }
+.mode-sheet-line { text-align: left; margin: 0 0 4px !important; }
+.mode-sheet-note { font-size: 11px; color: #7a6450; }
+.mode-sheet-rules { text-align: left; font-size: 12px; margin: 6px 0; border: 1px dashed #8a6d4b; padding: 4px 8px; background: #fff8e8; }
+.mode-sheet-rules summary { font-weight: 900; cursor: pointer; }
+.mode-sheet-rules p { margin: 4px 0 2px !important; }
+.mode-sheet-btns { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.mode-sheet-btns.grid { display: grid; grid-template-columns: 1fr 1fr; }
+.mode-sheet-btns .enamel-btn small { display: block; font-size: 10px; font-weight: 400; opacity: 0.85; }

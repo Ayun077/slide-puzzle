@@ -4478,7 +4478,8 @@
       marbles: L('彈珠收藏', '玉蔵', 'Marbles'),
       themes: L('機台塗裝', '盤面塗装', 'Themes'),
       upgrades: L('齒輪改造', '歯車改造', 'Upgrades'),
-      codex: L('手帖懸賞', '手帖', 'Codex')
+      codex: L('手帖懸賞', '手帖', 'Codex'),
+      shop: L('商店', '売店', 'Shop')
     };
     bTabs.forEach(t => { if (tabNames[t.dataset.tab]) t.textContent = tabNames[t.dataset.tab]; });
     backToHubBtn.textContent = L('番付', '番付', 'Hub');
@@ -4597,7 +4598,8 @@
       marbles: true,
       upgrades: clearedCnt >= 1,
       codex: clearedCnt >= 1,
-      themes: clearedCnt >= 2
+      themes: clearedCnt >= 2,
+      shop: true
     };
     if (hubKeepsakeBtn) {
       const kCount = (save.artifacts || []).length;
@@ -4613,12 +4615,12 @@
       t.classList.toggle('hidden', !ok);
       t.classList.toggle('active', t.dataset.tab === activeTab);
     });
-    if (clearedCnt < 2 && hubStageView === 'challenge') hubStageView = 'parlor';
+    if (clearedCnt < 2 && (hubStageView === 'challenge' || hubStageView === 'versus')) hubStageView = 'parlor';
     hubContent.innerHTML = '';
     hubContent.classList.toggle('stages-layout', activeTab === 'stages');
     hubContent.classList.toggle('parlor-layout', activeTab === 'stages' && hubStageView === 'parlor');
     hubContent.classList.toggle('map-layout', activeTab === 'stages' && hubStageView === 'map');
-    hubContent.classList.toggle('challenge-layout', activeTab === 'stages' && hubStageView === 'challenge');
+    hubContent.classList.toggle('mode-layout', (activeTab === 'stages' && (hubStageView === 'challenge' || hubStageView === 'versus')) || activeTab === 'shop');
 
     if (activeTab === 'stages') {
       const unlockedChapters = [];
@@ -4638,15 +4640,16 @@
         playChapterStory(newlyUnlocked[0], () => openUnlockModal(newlyUnlocked[0]));
       }
 
-      if (hubStageView === 'parlor' || hubStageView === 'map' || hubStageView === 'challenge') {
+      if (hubStageView === 'parlor' || hubStageView === 'map' || hubStageView === 'challenge' || hubStageView === 'versus') {
         const bar = document.createElement('div');
         bar.className = 'sub-filter-bar';
         const navOpts = [
-          { id: 'parlor', label: L('遊技場店面', '遊技場店頭', 'Parlor Front') },
-          { id: 'map', label: L('大日本番付圖 (十區)', '日本番付地図 (十区)', 'Japan Map (10 Regions)') }
+          { id: 'parlor', label: L('遊技場店面', '遊技場店頭', 'Parlor') },
+          { id: 'map', label: L('番付圖', '番付地図', 'Map') }
         ];
         if (clearedCnt >= 2) {
-          navOpts.push({ id: 'challenge', label: L('天下御免 · 挑戰試煉', '天下御免・挑戦試練', 'Challenge Modes') });
+          navOpts.push({ id: 'challenge', label: L('天下御免', '天下御免', 'Challenges') });
+          navOpts.push({ id: 'versus', label: L('對戰道場', '対戦道場', 'Versus') });
         }
         navOpts.forEach(opt => {
           const b = document.createElement('button');
@@ -5043,6 +5046,13 @@
           grindBtn.textContent = L('前往第壹關免費打錢', '第一台で無料稼ぎ', 'Farm Stage 1');
           grindBtn.addEventListener('click', () => startStage(0, 'campaign'));
           lowBanner.appendChild(grindBtn);
+          const shopBtn = document.createElement('button');
+          shopBtn.className = 'enamel-btn secondary';
+          shopBtn.style.width = 'auto';
+          shopBtn.style.padding = '4px 10px';
+          shopBtn.textContent = L('去兌換金錠', '両替所へ', 'Get Ingots');
+          shopBtn.addEventListener('click', () => goShop());
+          lowBanner.appendChild(shopBtn);
           hubContent.appendChild(lowBanner);
         }
 
@@ -5097,169 +5107,10 @@
           hubContent.appendChild(card);
         });
       } else {
-        // Challenge Modes: Daily & Endless
-        const vistaInfo = CHAPTER_VISTA_INFO[CAMPAIGN_CHAPTERS] || CHAPTER_VISTA_INFO[0];
-        const vistaCard = document.createElement('div');
-        vistaCard.className = 'chapter-vista-card';
-        vistaCard.innerHTML = `
-          <div class="vista-inner">
-            <img class="vista-art-img" src="./vista_challenge.webp" alt="" />
-            <canvas class="vista-fx-cv" width="400" height="106"></canvas>
-            <div class="vista-caption-bar">
-              <span>${L(vistaInfo.zh, vistaInfo.ja, vistaInfo.en)}</span>
-              <small>${L(vistaInfo.subZh, vistaInfo.subJa, vistaInfo.subEn)} · ${L('天下御免', '天下御免', 'Challenge')}</small>
-            </div>
-          </div>
-        `;
-        startRegionVistaFx(vistaCard.querySelector('.vista-fx-cv'), 10, './vista_challenge.webp');
-        hubContent.appendChild(vistaCard);
-        const dc = getDailyConfig();
-        const dailyDone = save.dailyClearedDate === dc.today;
-        const dailyBest = save.dailyBest[dc.today] || 0;
-        const dCard = document.createElement('div');
-        dCard.className = 'showa-card full-span-card boss-card';
-        dCard.innerHTML = `
-          <div class="showa-card-inner">
-            <div class="card-title-row">
-              <h3>${L('每日番付','本日の番付','Daily Challenge')} · ${dc.today}</h3>
-              <span class="hanko-mini ${dailyDone ? '' : 'jade'}">${dailyDone ? L('濟','済','OK') : L('+90錠','+90','+90')}</span>
-            </div>
-            <div class="card-info">
-              ${L('試打彈珠','使用玉','Marble')}：<strong>${T(dc.marble, 'name')}</strong> ｜ ${L('盤面','盤面','Board')}：${stageTitle(dc.stage)}<br>
-              ${L('贈送緣起物','縁起物','Relics')}：${dc.relics.map(id => T(RELICS.find(r => r.id === id), 'name')).join('、')} ｜ ${L('今日最高','本日最高','Best')} $${dailyBest}
-            </div>
-            <button class="enamel-btn primary">${dailyDone ? L('再戰今日番付','再挑戦','Play Again') : L('挑戰今日番付 (+90 金錠)','本日の番付に挑む (+90)','Play Daily (+90)')}</button>
-          </div>
-        `;
-        dCard.querySelector('button').addEventListener('click', () => startStage(dc.stage.id, 'daily'));
-        hubContent.appendChild(dCard);
-
-        const eFee = endlessEntryFee();
-        const eCan = save.gems >= eFee;
-        const eCard = document.createElement('div');
-        eCard.className = 'showa-card full-span-card';
-        eCard.innerHTML = `
-          <div class="showa-card-inner">
-            <div class="card-title-row">
-              <h3>${L('無盡千本組 · 試煉台','無尽千本組・試練台','Endless Trial')}</h3>
-              <span class="hanko-mini jade">${L(`最高 ${save.endlessBestWave} 波`, `最高 ${save.endlessBestWave} 波`, `Best W${save.endlessBestWave}`)}</span>
-            </div>
-            <div class="card-info">
-              ${L('無限波次挑戰！每 3 波更換盤面並加贈緣起物，每 4 波觸發首領詞綴。','無限ウェーブ！3波ごとに盤面変更＆縁起物獲得、4波ごとにボス規則発動。','Infinite waves! New board & relic every 3 waves, Boss rule every 4 waves.')}<br>
-              ${L(`入場 ${eFee} 錠 ｜ 結算每波 +20 金錠 ｜ 歷史最高營收 $${save.endlessBestCash}`, `入場 ${eFee} 金塊 ｜ 1波 +20 金塊 ｜ 最高売上 $${save.endlessBestCash}`, `Fee ${eFee} | +20 ingots/wave | Best Cash $${save.endlessBestCash}`)}
-            </div>
-            <button class="enamel-btn" ${eCan ? '' : 'disabled'}>${eCan ? L(`進入無盡挑戰 (入場 ${eFee}錠)`, `無尽に挑む (入場 ${eFee})`, `Enter Endless (${eFee})`) : L(`金錠不足 (需${eFee}錠)`, `金塊不足 (${eFee})`, `Need ${eFee}`)}</button>
-          </div>
-        `;
-        if (eCan) eCard.querySelector('button').addEventListener('click', () => startStage(0, 'endless'));
-        hubContent.appendChild(eCard);
-        // 店內師傅：一個人也能練對戰（不算排位、不影響金錠）
-        const bCard = document.createElement('div');
-        bCard.className = 'showa-card full-span-card vs-card';
-        const bw = save.vsBotWins || {};
-        bCard.innerHTML = `
-          <div class="showa-card-inner">
-            <div class="card-title-row">
-              <h3>${L('店內師傅 · 練習對戰','店の師匠・練習対戦','House Masters · Practice Versus')}</h3>
-              <span class="hanko-mini">${L('免入場','入場無料','Free')}</span>
-            </div>
-            <div class="card-info">
-              ${L('一個人也能練對戰：你是紅方，店裡的師傅坐藍方，規則和真人對戰完全一樣。見習師傅適合熟悉規則，名人師傅會看彈珠往哪裡跑、把零件放在最熱的釘孔；贏過名人後還能挑戰幾乎拉拉正中的師範。不算排位，不影響金錠。',
-                  '一人で対戦練習：あなたは赤、師匠が青。ルールは対人戦と同じ。名人は玉の通り道を読んで配置、名人に勝つと師範が解放。ランク外・金塊変動なし。',
-                  'Practice alone: you are Red, a house master plays Blue with the exact versus rules. The Master reads where balls go and claims the hottest sockets; beat him to unlock the Grandmaster. Unranked, no ingots.')}
-            </div>
-            <div class="vs-bot-row">
-              ${Object.keys(VS_BOT_LEVELS).map(k => vsBotUnlocked(k)
-                ? `<button class="enamel-btn${k === 'skilled' ? ' primary' : ''}" data-bot="${k}">${L(VS_BOT_LEVELS[k].zh, VS_BOT_LEVELS[k].ja, VS_BOT_LEVELS[k].en)}<small>${L(`已勝 ${bw[k] || 0} 場`, `${bw[k] || 0}勝`, `${bw[k] || 0} wins`)}</small></button>`
-                : `<button class="enamel-btn" disabled>${L(VS_BOT_LEVELS[k].zh, VS_BOT_LEVELS[k].ja, VS_BOT_LEVELS[k].en)}<small>${L('先贏名人一場', '名人に1勝で解放', 'Beat the Master once')}</small></button>`).join('')}
-            </div>
-          </div>
-        `;
-        bCard.querySelectorAll('[data-bot]').forEach(b => b.addEventListener('click', () => startVersus(null, null, b.dataset.bot)));
-        hubContent.appendChild(bCard);
-        // 同機雙人對戰
-        const vsCard = document.createElement('div');
-        vsCard.className = 'showa-card full-span-card vs-card';
-        vsCard.innerHTML = `
-          <div class="showa-card-inner">
-            <div class="card-title-row">
-              <h3>${L('同機雙人對戰 · 紅藍擂台','二人対戦・紅白勝負','Local Versus · Red vs Blue')}</h3>
-              <span class="hanko-mini">${L('免入場','入場無料','Free')}</span>
-            </div>
-            <div class="card-info">
-              ${L('兩人共用一台：每回合先輪流選秀挑零件、輪流佈陣，再同時按各自拉桿發射。落袋營收歸發射者；撞到對手零件要付過路費，但被你 3 顆不同的珠子撞到就會被奪過來。三回合兩勝制，不影響金錠。',
-                  '一台を二人で：毎回ドラフトでパーツを指名し交互に配置、同時に発射。相手のパーツに当たると通行料、ただし別々の玉で3回当てると奪取。三回戦二本先取（金塊は変動なし）。',
-                  'Two players, one cabinet: draft parts, place them in turn, then fire together. Hitting a rival part pays a toll — but hit it with 3 different balls and it becomes yours. Best of 3, no ingots.')}
-            </div>
-            <button class="enamel-btn primary">${L('開始對戰（紅 F／藍 J）','対戦開始（赤F／青J）','Start Versus (Red F / Blue J)')}</button>
-          </div>
-        `;
-        vsCard.querySelector('button').addEventListener('click', () => startVersus());
-        hubContent.appendChild(vsCard);
-        // 線上雙人對戰
-        const netOk = netAvailable();
-        const nCard = document.createElement('div');
-        nCard.className = 'showa-card full-span-card vs-card';
-        nCard.innerHTML = `
-          <div class="showa-card-inner">
-            <div class="card-title-row">
-              <h3>${L('線上雙人對戰 · 隔空擂台','オンライン対戦','Online Versus')}</h3>
-              <span class="hanko-mini ${netOk ? 'jade' : ''}">${netOk ? L('連線','接続','Online') : L('準備中','準備中','Soon')}</span>
-            </div>
-            <div class="card-info">
-              ${L('開房取得 4 位數房號，朋友在自己的手機輸入房號加入。規則與同機對戰相同：你是紅方、朋友是藍方。',
-                  '部屋を作って4桁の番号を友達に共有。ルールは二人対戦と同じです。',
-                  'Create a room and share the 4-digit code. Same rules as Local Versus: you are Red, your friend is Blue.')}
-            </div>
-            <button class="enamel-btn primary" ${netOk ? '' : 'disabled'}>${netOk ? L('開房／加入','部屋を作る／参加','Host / Join') : L('連線伺服器尚未設定','サーバー未設定','Server not configured')}</button>
-          </div>
-        `;
-        if (netOk) nCard.querySelector('button').addEventListener('click', () => netShow('menu'));
-        hubContent.appendChild(nCard);
-        // 線上排位番付
-        if (netHasServer()) {
-          const lad = save.ladder && save.ladder.id ? save.ladder : null;
-          const rCard = document.createElement('div');
-          rCard.className = 'showa-card full-span-card vs-card';
-          const tName = lad && lad.games > 0 ? ladderTierName(lad.rating) : L('未上榜', '未登録', 'Unranked');
-          rCard.innerHTML = `
-            <div class="showa-card-inner">
-              <div class="card-title-row">
-                <h3>${L('線上排位番付','オンライン番付','Online Ranking')}</h3>
-                <span class="hanko-mini jade"></span>
-              </div>
-              <div class="card-info">
-                ${lad && lad.games > 0
-                  ? L(`目前 ${lad.rating} 分・${lad.wins}/${lad.games} 勝。線上對戰贏了加分、輸了扣分，分數決定階級。`, `現在 ${lad.rating}・${lad.wins}/${lad.games}勝。勝てば加点、負ければ減点。`, `Rating ${lad.rating} · ${lad.wins}/${lad.games} wins. Win to gain, lose to drop.`)
-                  : L('打完一場線上雙人對戰就會上榜（起始 1000 分）。贏了加分、輸了扣分，分數決定階級：見習 → 三等 → 二等 → 一等 → 名人 → 達人 → 番長。', 'オンライン対戦を1戦すると番付入り（初期1000）。', 'Finish one online match to get ranked (start 1000). Win to gain, lose to drop.')}
-              </div>
-              <button class="enamel-btn secondary">${L('看排行榜','番付を見る','View Ranking')}</button>
-            </div>
-          `;
-          rCard.querySelector('.hanko-mini').textContent = tName;
-          rCard.querySelector('button').addEventListener('click', () => openLadderBoard());
-          hubContent.appendChild(rCard);
-        }
-        // 對戰外觀鋪
-        const sCard = document.createElement('div');
-        sCard.className = 'showa-card full-span-card vs-card';
-        sCard.innerHTML = `
-          <div class="showa-card-inner">
-            <div class="card-title-row">
-              <h3>${L('對戰外觀鋪 · 珠紋／拖尾／落款','対戦装飾屋','Versus Cosmetics')}</h3>
-              <span class="hanko-mini">${L('只換外觀','見た目のみ','Cosmetic')}</span>
-            </div>
-            <div class="card-info">
-              ${L('用金錠買對戰專用的珠紋、拖尾與勝利落款，對手看得到，但不影響任何數值。',
-                  '金塊で対戦用の玉紋・軌跡・勝利の落款を購入。相手にも見えますが性能は変わりません。',
-                  'Spend ingots on versus-only crests, trails and victory seals. Visible to your rival, no stat changes.')}
-            </div>
-            <button class="enamel-btn secondary">${L('逛外觀鋪','装飾屋へ','Browse')}</button>
-          </div>
-        `;
-        sCard.querySelector('button').addEventListener('click', () => openVsShop());
-        hubContent.appendChild(sCard);
+        renderModeView(hubStageView === 'versus' ? 'versus' : 'challenge');
       }
+    } else if (activeTab === 'shop') {
+      renderShopTab();
     } else if (activeTab === 'marbles') {
       MARBLES.forEach(m => {
         const owned = save.unlockedMarbles.includes(m.id);
@@ -5531,6 +5382,366 @@
     updateSidePanels();
   }
 
+  // ===== 天下御免／對戰道場：圖示磚＋下拉細節面板 =====
+  // 磚塊只放圖示、標題、一行短句、狀態章；細節和按鈕收進面板，長規則再收進「規則」摺疊
+  function drawModeIcon(cv, id) {
+    const c = cv.getContext('2d');
+    const s = cv.width / 48;
+    c.setTransform(s, 0, 0, s, 0, 0);
+    c.clearRect(0, 0, 48, 48);
+    c.lineWidth = 2.4;
+    c.lineJoin = 'round';
+    c.lineCap = 'round';
+    c.strokeStyle = INK;
+    const RED = '#a82b24', GOLD = '#c9973b', PAPER = '#fff8ea', JADE = '#1c5e48', BLUE = '#24508f';
+    const fillStroke = () => { c.fill(); c.stroke(); };
+    const text = (t, x, y, sz, col) => { c.fillStyle = col; c.font = `900 ${sz}px "Noto Serif TC", serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, x, y); };
+    c.beginPath();
+    if (id === 'daily') {
+      c.fillStyle = PAPER; c.rect(8, 11, 32, 30); fillStroke();
+      c.beginPath(); c.fillStyle = RED; c.rect(8, 11, 32, 8); fillStroke();
+      c.beginPath(); c.moveTo(16, 7); c.lineTo(16, 14); c.moveTo(32, 7); c.lineTo(32, 14); c.stroke();
+      c.beginPath(); c.strokeStyle = RED; c.lineWidth = 2.2; c.arc(24, 30, 7, 0, Math.PI * 2); c.stroke();
+      text('日', 24, 30.5, 9, RED);
+    } else if (id === 'endless') {
+      c.fillStyle = RED;
+      c.moveTo(4, 12); c.quadraticCurveTo(24, 7, 44, 12); c.lineTo(42, 17); c.quadraticCurveTo(24, 13, 6, 17); c.closePath(); fillStroke();
+      c.beginPath(); c.rect(9, 21, 30, 4); fillStroke();
+      c.beginPath(); c.rect(13, 17, 5, 26); fillStroke();
+      c.beginPath(); c.rect(30, 17, 5, 26); fillStroke();
+    } else if (id === 'bot') {
+      c.fillStyle = PAPER; c.arc(24, 27, 13, 0, Math.PI * 2); fillStroke();
+      c.beginPath(); c.fillStyle = RED; c.rect(11, 17, 26, 6); fillStroke();
+      c.beginPath(); c.moveTo(37, 20); c.lineTo(44, 14); c.moveTo(37, 20); c.lineTo(45, 23); c.strokeStyle = RED; c.lineWidth = 3; c.stroke();
+      c.strokeStyle = INK; c.lineWidth = 2.2;
+      c.beginPath(); c.moveTo(18, 28); c.lineTo(21, 28); c.moveTo(27, 28); c.lineTo(30, 28); c.moveTo(20, 34); c.quadraticCurveTo(24, 37, 28, 34); c.stroke();
+    } else if (id === 'local') {
+      [[15, RED], [33, BLUE]].forEach(([x, col]) => {
+        c.beginPath(); c.fillStyle = PAPER; c.rect(x - 2, 20, 4, 18); fillStroke();
+        c.beginPath(); c.fillStyle = INK; c.rect(x - 6, 37, 12, 5); fillStroke();
+        c.beginPath(); c.fillStyle = col; c.arc(x, 13, 7, 0, Math.PI * 2); fillStroke();
+      });
+    } else if (id === 'online') {
+      c.fillStyle = JADE; c.arc(24, 26, 5, 0, Math.PI * 2); fillStroke();
+      c.strokeStyle = JADE; c.lineWidth = 3;
+      [10, 17].forEach(r => {
+        c.beginPath(); c.arc(24, 26, r, -Math.PI * 0.8, -Math.PI * 0.2); c.stroke();
+        c.beginPath(); c.arc(24, 26, r, Math.PI * 0.2, Math.PI * 0.8); c.stroke();
+      });
+    } else if (id === 'ladder') {
+      c.fillStyle = PAPER; c.rect(5, 26, 12, 16); fillStroke();
+      c.beginPath(); c.fillStyle = GOLD; c.rect(18, 14, 12, 28); fillStroke();
+      c.beginPath(); c.fillStyle = PAPER; c.rect(31, 31, 12, 11); fillStroke();
+      text('1', 24, 23, 11, INK); text('2', 11, 33, 9, INK); text('3', 37, 36.5, 8, INK);
+    } else if (id === 'ingot' || id === 'ingot2' || id === 'ingot3') {
+      const n = id === 'ingot' ? 1 : id === 'ingot2' ? 2 : 3;
+      const rows = n === 1 ? [[24, 30]] : n === 2 ? [[17, 34], [31, 34], [24, 22]] : [[11, 36], [24, 36], [37, 36], [17, 25], [31, 25], [24, 14]];
+      rows.forEach(([x, y]) => {
+        const w = n === 1 ? 17 : 8, h = n === 1 ? 9 : 5;
+        c.beginPath(); c.fillStyle = GOLD;
+        c.moveTo(x - w * 0.75, y - h); c.lineTo(x + w * 0.75, y - h); c.lineTo(x + w, y + h); c.lineTo(x - w, y + h); c.closePath(); fillStroke();
+      });
+    } else if (id === 'starter') {
+      c.fillStyle = RED; c.rect(9, 20, 30, 22); fillStroke();
+      c.beginPath(); c.rect(7, 14, 34, 7); fillStroke();
+      c.beginPath(); c.fillStyle = GOLD; c.rect(21, 14, 6, 28); fillStroke();
+      c.beginPath(); c.moveTo(24, 14); c.quadraticCurveTo(14, 2, 12, 12); c.closePath(); c.moveTo(24, 14); c.quadraticCurveTo(34, 2, 36, 12); c.closePath(); fillStroke();
+    } else if (id === 'monthly') {
+      c.fillStyle = PAPER; c.rect(8, 11, 32, 30); fillStroke();
+      c.beginPath(); c.fillStyle = JADE; c.rect(8, 11, 32, 8); fillStroke();
+      text('30', 24, 31, 13, INK);
+    } else if (id === 'member') {
+      c.fillStyle = INK; c.moveTo(4, 20); c.lineTo(24, 7); c.lineTo(44, 20); c.closePath(); fillStroke();
+      c.beginPath(); c.fillStyle = PAPER; c.rect(10, 20, 28, 21); fillStroke();
+      text('道', 24, 31, 15, RED);
+    } else if (id === 'charm') {
+      c.strokeStyle = GOLD; c.lineWidth = 2.4; c.arc(24, 9, 5, Math.PI, 0); c.stroke();
+      c.strokeStyle = INK; c.beginPath(); c.fillStyle = RED;
+      c.moveTo(14, 14); c.lineTo(34, 14); c.lineTo(34, 42); c.lineTo(14, 42); c.closePath(); fillStroke();
+      c.beginPath(); c.fillStyle = PAPER; c.rect(19, 20, 10, 16); fillStroke();
+      text('守', 24, 28.5, 9, RED);
+    } else if (id === 'cos') {
+      c.fillStyle = '#8a6a46'; c.moveTo(38, 6); c.lineTo(42, 10); c.lineTo(22, 30); c.lineTo(18, 26); c.closePath(); fillStroke();
+      c.beginPath(); c.fillStyle = INK; c.moveTo(18, 26); c.lineTo(22, 30); c.quadraticCurveTo(16, 40, 6, 42); c.quadraticCurveTo(8, 32, 18, 26); fillStroke();
+      c.beginPath(); c.strokeStyle = RED; c.lineWidth = 3; c.arc(34, 36, 6, 0, Math.PI * 2); c.stroke();
+    } else if (id === 'pass') {
+      c.fillStyle = PAPER; c.rect(10, 12, 28, 26); fillStroke();
+      c.beginPath(); c.fillStyle = GOLD; c.rect(6, 9, 4, 32); fillStroke();
+      c.beginPath(); c.rect(38, 9, 4, 32); fillStroke();
+      c.strokeStyle = INK; c.lineWidth = 1.8; c.beginPath();
+      [19, 25, 31].forEach(y => { c.moveTo(15, y); c.lineTo(33, y); }); c.stroke();
+    } else if (id === 'piggy') {
+      c.fillStyle = '#8a6a46'; c.ellipse(24, 31, 15, 12, 0, 0, Math.PI * 2); fillStroke();
+      c.beginPath(); c.fillStyle = INK; c.rect(19, 18, 10, 3); fillStroke();
+      c.beginPath(); c.fillStyle = GOLD; c.arc(24, 10, 6, 0, Math.PI * 2); fillStroke();
+      text('両', 24, 32, 11, '#f5dc8c');
+    } else {
+      c.fillStyle = PAPER; c.arc(24, 24, 16, 0, Math.PI * 2); fillStroke();
+    }
+    c.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  const escHtml = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+  // tile: { icon, title, tag, badge, jade, dim, sheet() → { info, rules, buttons: [{ label, sub, cls, disabled, onClick }] } }
+  function appendModeTiles(tiles) {
+    tiles.forEach(t => {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = `mode-tile${t.dim ? ' dim' : ''}`;
+      el.innerHTML = `<canvas width="96" height="96"></canvas>
+        <span class="mode-tile-title">${escHtml(t.title)}</span>
+        <span class="mode-tile-tag">${escHtml(t.tag || '')}</span>
+        ${t.badge ? `<span class="hanko-mini mode-tile-badge${t.jade ? ' jade' : ''}">${escHtml(t.badge)}</span>` : ''}`;
+      drawModeIcon(el.querySelector('canvas'), t.icon);
+      el.addEventListener('click', () => openModeSheet(t));
+      hubContent.appendChild(el);
+    });
+  }
+  function appendModeHeading(text) {
+    const h = document.createElement('div');
+    h.className = 'mode-heading';
+    h.textContent = text;
+    hubContent.appendChild(h);
+  }
+  let modeSheetEl = null;
+  function closeModeSheet() { if (modeSheetEl) modeSheetEl.classList.add('hidden'); }
+  function openModeSheet(t) {
+    if (!modeSheetEl) {
+      modeSheetEl = document.createElement('div');
+      modeSheetEl.className = 'modal mode-sheet hidden';
+      modeSheetEl.innerHTML = '<div class="modal-card mode-sheet-card"><button type="button" class="mode-sheet-x" aria-label="close">×</button><div class="mode-sheet-head"><canvas width="96" height="96"></canvas><div><h2></h2><span class="hanko-mini"></span></div></div><div class="mode-sheet-body"></div></div>';
+      vsModal.parentNode.appendChild(modeSheetEl);
+      modeSheetEl.addEventListener('click', e => { if (e.target === modeSheetEl) closeModeSheet(); });
+      modeSheetEl.querySelector('.mode-sheet-x').addEventListener('click', closeModeSheet);
+    }
+    const d = t.sheet();
+    drawModeIcon(modeSheetEl.querySelector('.mode-sheet-head canvas'), t.icon);
+    modeSheetEl.querySelector('h2').textContent = t.title;
+    const badge = modeSheetEl.querySelector('.mode-sheet-head .hanko-mini');
+    badge.textContent = t.badge || '';
+    badge.classList.toggle('jade', !!t.jade);
+    badge.classList.toggle('hidden', !t.badge);
+    const body = modeSheetEl.querySelector('.mode-sheet-body');
+    body.innerHTML = `
+      ${(d.info || []).map(x => `<p class="mode-sheet-line">${x}</p>`).join('')}
+      ${d.rules ? `<details class="mode-sheet-rules"><summary>${L('規則說明', 'ルール', 'Rules')}</summary><p>${escHtml(d.rules)}</p></details>` : ''}
+      <div class="mode-sheet-btns${(d.buttons || []).length > 2 ? ' grid' : ''}"></div>`;
+    const row = body.querySelector('.mode-sheet-btns');
+    (d.buttons || []).forEach(b => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `enamel-btn ${b.cls || 'primary'}`;
+      btn.disabled = !!b.disabled;
+      btn.innerHTML = `${escHtml(b.label)}${b.sub ? `<small>${escHtml(b.sub)}</small>` : ''}`;
+      if (!b.disabled && b.onClick) btn.addEventListener('click', () => { closeModeSheet(); b.onClick(); });
+      row.appendChild(btn);
+    });
+    modeSheetEl.classList.remove('hidden');
+  }
+  function goShop() { closeModeSheet(); activeTab = 'shop'; renderHub(); }
+
+  function renderModeView(view) {
+    if (view === 'challenge') {
+      const vistaInfo = CHAPTER_VISTA_INFO[CAMPAIGN_CHAPTERS] || CHAPTER_VISTA_INFO[0];
+      const vistaCard = document.createElement('div');
+      vistaCard.className = 'chapter-vista-card';
+      vistaCard.innerHTML = `
+        <div class="vista-inner">
+          <img class="vista-art-img" src="./vista_challenge.webp" alt="" />
+          <canvas class="vista-fx-cv" width="400" height="106"></canvas>
+          <div class="vista-caption-bar">
+            <span>${L(vistaInfo.zh, vistaInfo.ja, vistaInfo.en)}</span>
+            <small>${L(vistaInfo.subZh, vistaInfo.subJa, vistaInfo.subEn)}</small>
+          </div>
+        </div>
+      `;
+      startRegionVistaFx(vistaCard.querySelector('.vista-fx-cv'), 10, './vista_challenge.webp');
+      hubContent.appendChild(vistaCard);
+      const dc = getDailyConfig();
+      const dailyDone = save.dailyClearedDate === dc.today;
+      const dailyBest = save.dailyBest[dc.today] || 0;
+      const eFee = endlessEntryFee();
+      const eCan = save.gems >= eFee;
+      appendModeTiles([
+        {
+          icon: 'daily', title: L('每日番付', '本日の番付', 'Daily'),
+          tag: dailyDone ? L(`今日最高 $${dailyBest}`, `本日最高 $${dailyBest}`, `Best $${dailyBest}`) : L('每天一盤・+90 錠', '毎日一盤・+90', 'One board a day · +90'),
+          badge: dailyDone ? L('濟', '済', 'OK') : '+90', jade: !dailyDone,
+          sheet: () => ({
+            info: [
+              `${L('日期', '日付', 'Date')}：<b>${dc.today}</b>`,
+              `${L('試打彈珠', '使用玉', 'Marble')}：<b>${escHtml(T(dc.marble, 'name'))}</b>`,
+              `${L('盤面', '盤面', 'Board')}：<b>${escHtml(stageTitle(dc.stage))}</b>`,
+              `${L('贈送緣起物', '縁起物', 'Relics')}：${escHtml(dc.relics.map(id => T(RELICS.find(r => r.id === id), 'name')).join('、'))}`,
+              `${L('今日最高', '本日最高', 'Best today')}：$${dailyBest}`
+            ],
+            rules: L('每天換一張盤面和指定彈珠，送固定的緣起物。第一次過關拿 90 金錠，之後可以重打刷最高分。', '毎日盤面と玉が変わります。初回クリアで金塊90。', 'A new board and marble each day. First clear gives 90 ingots; replay for a high score.'),
+            buttons: [{ label: dailyDone ? L('再戰今日番付', '再挑戦', 'Play Again') : L('挑戰今日番付', '挑戦する', 'Play Daily'), onClick: () => startStage(dc.stage.id, 'daily') }]
+          })
+        },
+        {
+          icon: 'endless', title: L('無盡千本', '無尽千本', 'Endless'),
+          tag: L(`最高 ${save.endlessBestWave} 波`, `最高 ${save.endlessBestWave} 波`, `Best W${save.endlessBestWave}`),
+          badge: L(`${eFee} 錠`, `${eFee}`, `${eFee}`), jade: eCan,
+          sheet: () => ({
+            info: [
+              `${L('入場', '入場料', 'Entry')}：<b>${eFee} ${L('錠', '金塊', 'ingots')}</b>　${L(`持有 ${save.gems}`, `所持 ${save.gems}`, `You have ${save.gems}`)}`,
+              L('每過 1 波 +20 金錠', '1波ごとに +20', '+20 ingots per wave'),
+              `${L('最高', '最高', 'Best')}：${save.endlessBestWave} ${L('波', '波', 'waves')}・$${save.endlessBestCash}`
+            ],
+            rules: L('無限波次：每 3 波換盤面並加贈緣起物，每 4 波出現首領詞綴。', '無限ウェーブ：3波ごとに盤面変更と縁起物、4波ごとにボス規則。', 'Infinite waves: new board and relic every 3 waves, boss rule every 4.'),
+            buttons: eCan
+              ? [{ label: L('進入無盡挑戰', '無尽に挑む', 'Enter Endless'), onClick: () => startStage(0, 'endless') }]
+              : [{ label: L(`金錠不足（需 ${eFee}）`, `金塊不足（${eFee}）`, `Need ${eFee}`), disabled: true, cls: 'secondary' }, { label: L('去兌換金錠', '両替所へ', 'Get Ingots'), onClick: goShop }]
+          })
+        }
+      ]);
+      return;
+    }
+    // 對戰道場
+    const bw = save.vsBotWins || {};
+    const totalBotWins = Object.values(bw).reduce((a, b) => a + (b || 0), 0);
+    const netOk = netAvailable();
+    const vsRules = L('三回合兩勝。每回合先選彈珠、輪流選秀挑零件、輪流佈陣，再同時按各自拉桿發射。落袋營收歸發射者；撞到對手零件要付過路費，但被你 3 顆不同的珠撞到就會被奪過來。拉桿在金色區放開：正中 x1.35、好球 x1.15。',
+      '三回戦二本先取。玉選び→ドラフト→交互配置→同時発射。相手の部品に当たると通行料、別々の玉で3回当てると奪取。金色ゾーンで放すとボーナス。',
+      'Best of 3. Pick a marble, draft parts, place in turn, then fire together. Hitting a rival part pays a toll; hit it with 3 different balls to steal it. Release in the gold zone for a bonus.');
+    const tiles = [
+      {
+        icon: 'bot', title: L('店內師傅', '店の師匠', 'House Masters'),
+        tag: L('一個人練對戰', '一人で対戦練習', 'Practice solo'),
+        badge: totalBotWins ? L(`勝 ${totalBotWins}`, `${totalBotWins}勝`, `${totalBotWins} W`) : L('免費', '無料', 'Free'),
+        sheet: () => ({
+          info: [L('你是紅方，師傅坐藍方，規則和真人對戰一樣。不算排位，不影響金錠。', 'あなたが赤、師匠が青。ランク外。', 'You are Red, the master plays Blue. Unranked.')],
+          rules: L('見習：常常零件沒放完就喊好，適合熟悉規則。熟手：會挑好零件。名人：看彈珠往哪裡跑，把零件放在最熱的孔。師範：幾乎拉拉正中，贏名人一場後開放。', '見習い・熟練・名人・師範の順に強くなります。師範は名人に1勝で解放。', 'Apprentice → Journeyman → Master → Grandmaster (beat the Master to unlock).'),
+          buttons: Object.keys(VS_BOT_LEVELS).map(k => ({
+            label: L(VS_BOT_LEVELS[k].zh, VS_BOT_LEVELS[k].ja, VS_BOT_LEVELS[k].en),
+            sub: vsBotUnlocked(k) ? L(`已勝 ${bw[k] || 0} 場`, `${bw[k] || 0}勝`, `${bw[k] || 0} wins`) : L('先贏名人一場', '名人に1勝で解放', 'Beat the Master'),
+            cls: k === 'skilled' ? 'primary' : 'secondary',
+            disabled: !vsBotUnlocked(k),
+            onClick: () => startVersus(null, null, k)
+          }))
+        })
+      },
+      {
+        icon: 'local', title: L('同機雙人', '二人対戦', 'Local Versus'),
+        tag: L('一台機台兩人搶孔', '一台を二人で', 'Two players, one cabinet'),
+        badge: L('免費', '無料', 'Free'),
+        sheet: () => ({
+          info: [L('兩人共用這台手機，各按自己那側的拉桿。鍵盤：紅 F／藍 J。不影響金錠。', '一台を二人で。キーボード：赤F／青J。', 'Share this device. Keyboard: Red F / Blue J.')],
+          rules: vsRules,
+          buttons: [{ label: L('開始對戰', '対戦開始', 'Start'), onClick: () => startVersus() }]
+        })
+      },
+      {
+        icon: 'online', title: L('線上對戰', 'オンライン', 'Online'),
+        tag: L('房號找朋友對打', '部屋番号で友達と', 'Room code with a friend'),
+        badge: netOk ? L('連線', '接続', 'Online') : L('準備中', '準備中', 'Soon'), jade: netOk, dim: !netOk,
+        sheet: () => ({
+          info: [L('開房拿 4 位數房號，朋友在自己的手機輸入房號加入。你是紅方、朋友是藍方。', '部屋を作って4桁の番号を共有。', 'Create a room and share the 4-digit code.')],
+          rules: vsRules,
+          buttons: [netOk
+            ? { label: L('開房／加入', '部屋を作る／参加', 'Host / Join'), onClick: () => netShow('menu') }
+            : { label: L('連線伺服器尚未設定', 'サーバー未設定', 'Server not configured'), disabled: true, cls: 'secondary' }]
+        })
+      }
+    ];
+    if (netHasServer()) {
+      const lad = save.ladder && save.ladder.id ? save.ladder : null;
+      const ranked = lad && lad.games > 0;
+      tiles.push({
+        icon: 'ladder', title: L('排位番付', 'オンライン番付', 'Ranking'),
+        tag: ranked ? L(`${lad.rating} 分・${lad.wins}/${lad.games} 勝`, `${lad.rating}・${lad.wins}/${lad.games}勝`, `${lad.rating} · ${lad.wins}/${lad.games} W`) : L('打一場線上對戰上榜', '1戦で番付入り', 'Play online to rank'),
+        badge: ranked ? ladderTierName(lad.rating) : L('未上榜', '未登録', 'Unranked'), jade: true,
+        sheet: () => ({
+          info: [ranked
+            ? L(`目前 ${lad.rating} 分・${lad.wins}/${lad.games} 勝・${escHtml(ladderTierName(lad.rating))}`, `現在 ${lad.rating}・${lad.wins}/${lad.games}勝`, `Rating ${lad.rating} · ${lad.wins}/${lad.games} wins`)
+            : L('打完一場線上對戰就上榜，起始 1000 分。', 'オンライン対戦1戦で番付入り（初期1000）。', 'Finish one online match to get ranked (start 1000).')],
+          rules: L('線上對戰贏了加分、輸了扣分，分數決定階級：見習 → 三等 → 二等 → 一等 → 名人 → 達人 → 番長。', '勝てば加点、負ければ減点。', 'Win to gain, lose to drop. Tiers rise with rating.'),
+          buttons: [{ label: L('看排行榜', '番付を見る', 'View Ranking'), cls: 'secondary', onClick: () => openLadderBoard() }]
+        })
+      });
+    }
+    appendModeTiles(tiles);
+  }
+
+  // ===== 商店分頁 =====
+  // 金流還沒接（上架後一律走 Google Play 帳單），付費品項先展示、按鈕停用；價格是暫定的新台幣
+  const SHOP_INGOT_PACKS = [
+    { n: 60, price: 30, icon: 'ingot' }, { n: 330, price: 150, icon: 'ingot' }, { n: 700, price: 300, icon: 'ingot2' },
+    { n: 1500, price: 590, icon: 'ingot2' }, { n: 3300, price: 1190, icon: 'ingot3' }, { n: 7000, price: 2390, icon: 'ingot3' }
+  ];
+  function shopBillingReady() { return false; } // 接上 Play 帳單後改成真的檢查
+  function shopPaidSheet(lines, priceLabel) {
+    return () => ({
+      info: lines.concat([`<span class="mode-sheet-note">${L('價格暫定。上架後透過 Google Play 帳單購買。', '価格は仮。リリース後 Google Play で購入。', 'Tentative price. Purchased via Google Play billing after launch.')}</span>`]),
+      buttons: [{ label: shopBillingReady() ? priceLabel : L(`${priceLabel}・上架後開放`, `${priceLabel}・近日`, `${priceLabel} · after launch`), disabled: !shopBillingReady() }]
+    });
+  }
+  function renderShopTab() {
+    const top = document.createElement('div');
+    top.className = 'mode-heading shop-wallet';
+    top.innerHTML = `<canvas width="64" height="64"></canvas><span>${L(`持有金錠 <b>${save.gems}</b>`, `所持金塊 <b>${save.gems}</b>`, `Ingots <b>${save.gems}</b>`)}</span>`;
+    drawModeIcon(top.querySelector('canvas'), 'ingot');
+    hubContent.appendChild(top);
+    appendModeHeading(L('金錠', '金塊', 'Ingots'));
+    const base = SHOP_INGOT_PACKS[0].n / SHOP_INGOT_PACKS[0].price;
+    appendModeTiles(SHOP_INGOT_PACKS.map(p => {
+      const bonus = Math.round((p.n / p.price / base - 1) * 100);
+      return {
+        icon: p.icon, title: L(`${p.n} 錠`, `${p.n} 金塊`, `${p.n} Ingots`),
+        tag: `NT$${p.price}`, badge: bonus > 0 ? `+${bonus}%` : '', jade: true,
+        sheet: shopPaidSheet([L(`金錠 ${p.n}`, `金塊 ${p.n}`, `${p.n} ingots`) + (bonus > 0 ? L(`（比最小包多 ${bonus}%）`, `（+${bonus}%）`, ` (+${bonus}%)`) : '')], `NT$${p.price}`)
+      };
+    }));
+    appendModeHeading(L('特惠', 'お得', 'Deals'));
+    appendModeTiles([
+      {
+        icon: 'starter', title: L('新手包', '初心者パック', 'Starter Pack'), tag: L('限購一次', '1回限り', 'Once only'), badge: 'NT$30',
+        sheet: shopPaidSheet([L('金錠 300・御守任選一個（Lv1）・限定勝利落款', '金塊300・御守1つ（Lv1）・限定落款', '300 ingots · one Lv1 charm · exclusive seal')], 'NT$30')
+      },
+      {
+        icon: 'monthly', title: L('月卡', '月パス', 'Monthly Card'), tag: L('30 天每天領錠', '30日間毎日', 'Daily ingots for 30 days'), badge: 'NT$150',
+        sheet: shopPaidSheet([L('買下立刻拿 300 錠，之後 30 天每天登入領 100 錠（合計 3,300 錠）。', '即時300、以後30日間毎日100。', '300 now, then 100 a day for 30 days.')], 'NT$150')
+      },
+      {
+        icon: 'member', title: L('道場會員', '道場会員', 'Dojo Pass'), tag: L('師範＋覆盤', '師範＋振返り', 'Grandmaster + review'), badge: L('月費', '月額', 'Monthly'),
+        sheet: shopPaidSheet([L('直接開放師範難度、每場對局覆盤、無限次師傅練習。目前試玩期間這些都免費開放。', '師範・振返り・無制限練習。試遊期間は無料。', 'Grandmaster, match review and unlimited practice. Free during the test period.')], 'NT$150')
+      }
+    ]);
+    appendModeHeading(L('對戰御守', '対戦御守', 'Versus Charms'));
+    appendModeTiles(Object.keys(VS_CHARMS).map(id => {
+      const ch = VS_CHARMS[id];
+      return {
+        icon: 'charm', title: L(ch.zh, ch.ja, ch.en), tag: L(...ch.desc(ch.lv[0])), badge: 'Lv1',
+        sheet: shopPaidSheet([escHtml(L(...ch.desc(ch.lv[0]))), L(`一場只能帶 1 個。等級最高 Lv${VS_CHARM_MAX_LV}，跟著累積消費開放。`, `1戦1個まで。最大Lv${VS_CHARM_MAX_LV}。`, `One per match. Up to Lv${VS_CHARM_MAX_LV}, unlocked by total spend.`)], L('購買', '購入', 'Buy'))
+      };
+    }));
+    appendModeHeading(L('外觀與活動', '装飾とイベント', 'Cosmetics & Events'));
+    appendModeTiles([
+      {
+        icon: 'cos', title: L('對戰外觀鋪', '対戦装飾屋', 'Versus Cosmetics'), tag: L('珠紋・拖尾・落款', '玉紋・軌跡・落款', 'Crests · trails · seals'), badge: L('金錠', '金塊', 'Ingots'), jade: true,
+        sheet: () => ({
+          info: [L('用金錠買對戰專用的外觀，對手看得到，不影響任何數值。', '金塊で対戦用の見た目を購入。性能は変わりません。', 'Spend ingots on versus looks. No stat changes.')],
+          buttons: [{ label: L('逛外觀鋪', '装飾屋へ', 'Browse'), onClick: () => openVsShop() }]
+        })
+      },
+      {
+        icon: 'pass', title: L('賽季通行證', 'シーズンパス', 'Season Pass'), tag: L('每月一個主題', '毎月テーマ', 'Monthly theme'), badge: L('即將推出', '近日', 'Soon'), dim: true,
+        sheet: () => ({ info: [L('每月一個主題。免費線和付費線都有獎勵：御守、彈珠、外觀。', '毎月テーマ。無料・有料の報酬ライン。', 'Monthly theme with free and paid reward tracks.')], buttons: [{ label: L('即將推出', '近日公開', 'Coming soon'), disabled: true, cls: 'secondary' }] })
+      },
+      {
+        icon: 'piggy', title: L('儲錢罐', '貯金壺', 'Piggy Bank'), tag: L('對戰贏了存錠', '勝つと貯まる', 'Wins fill it'), badge: L('即將推出', '近日', 'Soon'), dim: true,
+        sheet: () => ({ info: [L('對戰贏了往罐子裡存金錠，付小錢打開帶走。', '対戦で勝つと金塊が貯まり、少額で開けられます。', 'Versus wins fill the jar; open it for a small price.')], buttons: [{ label: L('即將推出', '近日公開', 'Coming soon'), disabled: true, cls: 'secondary' }] })
+      }
+    ]);
+  }
+
+  // 右上角金錠計數器：點了直接開商店
+  const hubIngotBox = hubGemsEl.closest('.ingot-box');
+  if (hubIngotBox) {
+    hubIngotBox.setAttribute('role', 'button');
+    hubIngotBox.tabIndex = 0;
+    hubIngotBox.addEventListener('click', () => { if (!hubView.classList.contains('hidden')) goShop(); });
+  }
   bTabs.forEach(t => t.addEventListener('click', () => {
     activeTab = t.dataset.tab;
     if (activeTab === 'stages') {
