@@ -147,6 +147,7 @@
   }
 
   const TAMAMO_TAILS = 9;
+  const OROCHI_HEADS = 8; // 八岐大蛇：本體四周緊鄰格恰好圈進 8 格
 
   /** 1×1 妖怪的上下左右（含盤外，盤外視為圈外） */
   function crossOf(level) {
@@ -158,8 +159,8 @@
 
   const YOKAI_RULES = {
     chochin: {
-      name: '燈火', short: '身邊至少兩格在圈內',
-      desc: '提燈小僧的燈要照到人：他上下左右至少兩格在結界內。',
+      name: '燈火', diagram: 'adj_min2', short: '上下左右 ≥ 2 格圈內',
+      desc: '提燈小僧上下左右 4 格裡，至少要有 2 格圈進紅線。',
       watch: (level) => yokaiNeighbors(level),
       genSeed: (level, rng) => {
         const nb = yokaiNeighbors(level).slice();
@@ -172,8 +173,8 @@
       marks: (level) => ({ kind: 'glow', cells: yokaiNeighbors(level) })
     },
     kasa: {
-      name: '單腳跳', short: '正下方那格要在圈內',
-      desc: '唐傘小僧只有一隻腳：他正下方的格子必須在結界內。',
+      name: '單腳跳', diagram: 'below_in', short: '正下方那 1 格必圈內',
+      desc: '唐傘小僧正下方的 1 格（有木屐記號）必須圈進紅線。',
       foot: (level) => {
         const { r, c, h } = level.yokai;
         return r + h < level.rows ? [[r + h, c]] : [];
@@ -185,8 +186,8 @@
       marks: (level) => ({ kind: 'foot', cells: YOKAI_RULES.kasa.foot(level) })
     },
     kappa: {
-      name: '河童相撲', short: '河童本身算「2」',
-      desc: '河童的格子本身就是一個「2」：圍住牠的紅線恰好 2 條邊（上下左右恰好兩格在結界內）。',
+      name: '河童相撲', diagram: 'exact_2', short: '上下左右恰 2 格圈內',
+      desc: '河童本身等於數字「2」：牠上下左右剛好要有 2 格圈進紅線（不能多也不能少）。',
       watch: (level) => yokaiNeighbors(level),
       genSeed: (level, rng) => {
         const nb = yokaiNeighbors(level).slice();
@@ -210,8 +211,8 @@
       marks: () => ({ kind: 'two', cells: [] })
     },
     wanyudo: {
-      name: '車軸', short: '只有相對兩格在圈內',
-      desc: '紅線像車軸一樣穿過輪入道：他上下左右只有「相對的兩格」在結界內（上＋下，或左＋右）。',
+      name: '車軸', diagram: 'axis_opp', short: '僅能上＋下，或左＋右圈內',
+      desc: '輪入道上下左右只能從「相對兩側」連出去（上＋下都在圈內，或左＋右都在圈內）。',
       watch: (level) => yokaiNeighbors(level),
       genSeed: (level, rng) => {
         const x = crossOf(level);
@@ -239,8 +240,8 @@
       marks: (level) => ({ kind: 'axle', cells: yokaiNeighbors(level) })
     },
     yukionna: {
-      name: '雪花', short: '斜對角四格都要在圈內',
-      desc: '雪女的雪花往四個角飄：她斜對角的格子都必須在結界內。',
+      name: '雪花', diagram: 'diag_in', short: '斜對角 4 格都要圈內',
+      desc: '雪女斜對角（左上、右上、左下、右下）的 4 格都必須圈進紅線。',
       watch: (level) => yokaiDiagonals(level),
       presetInside: (level) => yokaiDiagonals(level),
       genSeed: (level, rng) => {
@@ -256,8 +257,8 @@
       marks: (level) => ({ kind: 'snow', cells: yokaiDiagonals(level) })
     },
     ameonna: {
-      name: '雨勢擴散', short: '身邊四格都要圈進來',
-      desc: '雨女上下左右的格子，都必須在結界內。',
+      name: '雨勢擴散', diagram: 'adj_all4', short: '上下左右 4 格都要圈內',
+      desc: '雨女上下左右緊鄰的 4 格（有水滴記號）都必須圈進紅線。',
       watch: (level) => yokaiNeighbors(level),
       presetInside: (level) => yokaiNeighbors(level),
       partial: (level, get) => yokaiNeighbors(level).every(([r, c]) => get(r, c) !== 0),
@@ -265,8 +266,8 @@
       marks: (level) => ({ kind: 'rain', cells: yokaiNeighbors(level) })
     },
     nureonna: {
-      name: '蛇尾', short: '身邊恰好一格在圈內',
-      desc: '濡女上下左右的格子，恰好只有一格在結界內（尾巴只往一個方向伸）。',
+      name: '蛇尾', diagram: 'adj_exact1', short: '上下左右恰 1 格圈內',
+      desc: '濡女上下左右 4 格裡，只能有剛好 1 格圈進紅線（其餘 3 格在線外）。',
       watch: (level) => yokaiNeighbors(level),
       genSeed: (level, rng) => {
         const nb = yokaiNeighbors(level);
@@ -291,8 +292,8 @@
       marks: (level) => ({ kind: 'tail', cells: yokaiNeighbors(level) })
     },
     raiju: {
-      name: '十字電光', short: '所在的列與行，圈內要連成一段',
-      desc: '雷獸所在的每一橫列與每一直行，圈內格子都必須連成一整段（紅線在那一排只能切過兩次）。',
+      name: '十字電光', diagram: 'cross_run', short: '同排、同列圈內不可中斷',
+      desc: '雷獸所在的整橫排與整直列裡，圈進紅線的格子都必須連成連續一整段（不可被圈外格拆成兩段）。',
       lines: (level) => {
         const { rows, cols } = level;
         const { r, c, w, h } = level.yokai;
@@ -316,8 +317,8 @@
       }
     },
     kitsunebi: {
-      name: '鬼火不近', short: '斜對角四格要在圈外',
-      desc: '狐火斜對角的格子，都必須在結界外。',
+      name: '鬼火不近', diagram: 'diag_out', short: '斜對角 4 格都要圈外',
+      desc: '狐火斜對角（左上、右上、左下、右下）的 4 格都必須留在紅線外。',
       watch: (level) => yokaiDiagonals(level),
       presetOutside: (level) => yokaiDiagonals(level),
       partial: (level, get) => yokaiDiagonals(level).every(([r, c]) => get(r, c) !== 1),
@@ -325,8 +326,8 @@
       marks: (level) => ({ kind: 'wisp', cells: yokaiDiagonals(level) })
     },
     kudagitsune: {
-      name: '竹管', short: '圈內不能有 2×2',
-      desc: '管狐住在竹管裡：結界內不能有任何 2×2 全被圈住的方塊，整個結界要細細長長。',
+      name: '竹管', diagram: 'no_2x2', short: '圈內不能有 2×2 正方塊',
+      desc: '整個結界內不能出現任何 2×2 四格全圈住的方塊，紅線路線必須保持細長。',
       watch: (level) => allCells(level),
       partial: (level, get) => fatBlocks(level, get).length === 0,
       bad: (level, get) => fatBlocks(level, get),
@@ -334,8 +335,8 @@
     },
     jorogumo: {
       // 周圍八格（含斜角）依順時針排成一圈，像蛛網的外框
-      name: '蛛網', short: '周圍八格恰好四格在圈內',
-      desc: '絡新婦把網張在身邊：她周圍八格（含斜角）恰好有四格在結界內，一半是網、一半是空。',
+      name: '蛛網', diagram: 'ring8_4', short: '周圍 8 格恰 4 格圈內',
+      desc: '絡新婦周圍一圈 8 格（含斜角）裡，必須剛好有 4 格圈進紅線、4 格留在線外。',
       ring: (level) => {
         const { r, c } = level.yokai;
         return [[r - 1, c], [r - 1, c + 1], [r, c + 1], [r + 1, c + 1], [r + 1, c], [r + 1, c - 1], [r, c - 1], [r - 1, c - 1]]
@@ -369,8 +370,8 @@
     },
     rokurokubi: {
       // 從她往上下左右直直伸出去、連續在圈內的格子，四個方向合計恰好 NECK 格
-      name: '伸頸', short: '往四方直連的圈內格合計 3 格',
-      desc: '轆轤首的脖子會伸長：從她往上下左右直直數出去，連續圈在結界內的格子，四個方向加起來恰好 3 格（碰到圈外或盤邊就停）。',
+      name: '伸頸', diagram: 'neck_3', short: '四方直連圈內格共 3 格',
+      desc: '從轆轤首往上下左右直直延伸、連續沒斷掉的圈內格子，四方向加起來必須剛好 3 格。',
       neck: 3,
       arms: (level) => {
         const { r, c } = level.yokai;
@@ -431,8 +432,8 @@
     },
     nurikabe: {
       // 從她直直隔一格的四格（上下左右各跳一格）都必須在圈外
-      name: '隔牆', short: '隔一格的四格要在圈外',
-      desc: '塗壁是一道看不見的牆：從她往上下左右各隔一格的那四格，都必須在結界外——牆後面過不去。',
+      name: '隔牆', diagram: 'skip1_out', short: '上下左右隔 1 格都要圈外',
+      desc: '從塗壁往上下左右各跳過 1 格的那 4 格（有磚牆記號）都必須留在紅線外。',
       far: (level) => {
         const { r, c } = level.yokai;
         return [[r - 2, c], [r + 2, c], [r, c - 2], [r, c + 2]].filter((q) => inBoard(level, q));
@@ -445,8 +446,8 @@
     },
     nekomata: {
       // 上下左右恰好兩格在圈內，而且兩格成直角（不能是對面）
-      name: '雙尾', short: '恰好兩格在圈內，且成直角',
-      desc: '貓又有兩條尾巴，從身體的同一個角岔出去：她上下左右恰好兩格在結界內，而且這兩格要相鄰成直角（上＋左、上＋右……），不能是正對面。',
+      name: '雙尾', diagram: 'corner_L2', short: '上下左右恰 2 格且成轉角',
+      desc: '貓又上下左右剛好有 2 格圈進紅線，且這 2 格必須相鄰成 L 型直角（如上＋右），不能正對面。',
       dirs: (level) => {
         const { r, c } = level.yokai;
         return [[r - 1, c], [r, c + 1], [r + 1, c], [r, c - 1]]; // 順時針：上右下左，相鄰索引成直角
@@ -488,8 +489,8 @@
     },
     kyorinrin: {
       // 2×2 大妖：她佔的兩列圈內格數相同、兩行也相同
-      name: '卷軸', short: '她佔的兩列等量、兩行也等量',
-      desc: '經凜々是攤開的經卷：她佔住的兩橫列，圈在結界內的格數必須一樣多；她佔住的兩直行也一樣。',
+      name: '卷軸', diagram: 'rect_bal', short: '佔住的兩排等量、兩列等量',
+      desc: '經凜々佔住的兩橫排各自圈內格數必須相等，她佔住的兩直列各自圈內格數也必須相等。',
       pairs: (level) => {
         const { r, c, w, h } = level.yokai;
         const row = (rr) => Array.from({ length: level.cols }, (_, k) => [rr, k]);
@@ -531,8 +532,8 @@
     },
     nopperabo: {
       // 舊版「有數字的格子一定在圈外」等於把每張符紙的位置都送給玩家，改成需要推理的計數規則
-      name: '無臉', short: '所在的列與行，圈內格數一樣多',
-      desc: '看不出無臉妖面向哪一邊：她所在的那一橫列與那一直行，圈在結界內的格子數必須一樣多。',
+      name: '無臉', diagram: 'row_col_eq', short: '所在橫排＝所在直列圈內格數',
+      desc: '無臉妖所在的整橫排「圈內格數」，必須等於她所在的整直列「圈內格數」。',
       lines: (level) => {
         const { rows, cols } = level;
         const { r, c } = level.yokai;
@@ -572,8 +573,8 @@
       marks: (level) => ({ kind: 'mirror', rowsAt: [level.yokai.r], colsAt: [level.yokai.c] })
     },
     tengu: {
-      name: '神隱', short: '霧中那排沒有數字',
-      desc: '天狗的霧遮住了一整排：霧裡看不到任何數字，只能從四周推回來。',
+      name: '神隱', diagram: 'fog_row', short: '迷霧那排不給數字提示',
+      desc: '天狗用白霧遮住其中一排的數字提示，只能靠四周其他數字推算該排位置。',
       watch: () => [],
       prepare: (level, rng) => {
         const { rows, cols } = level;
@@ -594,8 +595,8 @@
       marks: (level) => ({ kind: 'fog', cells: level.fogCells || [] })
     },
     hannya: {
-      name: '怨念', short: '身邊至少一格是三面紅線的死巷',
-      desc: '般若上下左右的格子裡，至少要有一格是「死巷」：它在結界內、只連著般若，被紅線圍住三邊。',
+      name: '怨念', diagram: 'dead_end', short: '鄰格至少 1 格三面封紅線',
+      desc: '般若上下左右相鄰格中，至少要有 1 格在圈內且三面都是紅線（做成凸出的小死巷）。',
       watch: (level) => {
         const out = [];
         for (const [r, c] of yokaiNeighbors(level)) {
@@ -616,8 +617,8 @@
       marks: (level) => ({ kind: 'grudge', cells: yokaiNeighbors(level) })
     },
     tamamo: {
-      name: '九尾', short: '除本體外恰好再圈 9 格',
-      desc: '結界內除了玉藻前本身，恰好還要圈住 9 格——一格一條尾巴。她身邊還藏著一個狐面假數。',
+      name: '九尾', diagram: 'extra_9', short: '除本體外再多圈 9 格＋假符',
+      desc: '紅線內除了玉藻前本體佔格，還必須剛好再多圈 9 格；且她身邊有 1 張紫色假數符（≠）。',
       watch: (level) => allCells(level),
       targetSize: (level) => level.yokai.w * level.yokai.h + TAMAMO_TAILS,
       liarNear: true,
@@ -643,8 +644,8 @@
     },
     zashiki: {
       ...((typeof Object !== 'undefined') ? {} : {}),
-      name: '福童', short: '身邊至少兩格在圈內',
-      desc: '座敷童子怕孤單：她上下左右至少兩格要留在結界內陪她拍球。',
+      name: '福童', diagram: 'adj_min2', short: '上下左右 ≥ 2 格圈內',
+      desc: '座敷童子上下左右 4 格裡，至少要有 2 格圈進紅線。',
       watch: (level) => yokaiNeighbors(level),
       genSeed: (level, rng) => {
         const nb = yokaiNeighbors(level).slice();
@@ -657,8 +658,8 @@
       marks: (level) => ({ kind: 'glow', cells: yokaiNeighbors(level) })
     },
     umibozu: {
-      name: '海潮', short: '身邊八格都要圈進來',
-      desc: '海坊主周身湧起黑潮：他四周緊鄰的格子都必須納入結界內。',
+      name: '海潮', diagram: 'adj_all4', short: '上下左右緊鄰格都要圈內',
+      desc: '海坊主上下左右緊鄰的格子都必須全部圈進紅線。',
       watch: (level) => yokaiNeighbors(level),
       presetInside: (level) => yokaiNeighbors(level),
       partial: (level, get) => yokaiNeighbors(level).every(([r, c]) => get(r, c) !== 0),
@@ -666,8 +667,8 @@
       marks: (level) => ({ kind: 'rain', cells: yokaiNeighbors(level) })
     },
     gashadokuro: {
-      name: '饑骨', short: '身邊至少一格是三面紅線的死巷',
-      desc: '荒骷髏的怨骨會撐破平直的邊界：四周相鄰格裡，至少要有一格被紅線圍住三邊。',
+      name: '饑骨', diagram: 'dead_end', short: '鄰格至少 1 格三面封紅線',
+      desc: '荒骷髏上下左右相鄰格中，至少要有 1 格在圈內且三面都是紅線（做成凸出的小死巷）。',
       watch: (level) => {
         const out = [];
         for (const [r, c] of yokaiNeighbors(level)) {
@@ -688,8 +689,22 @@
       marks: (level) => ({ kind: 'grudge', cells: yokaiNeighbors(level) })
     },
     shuten: {
-      name: '鬼酒', short: '身邊至少兩格在圈內',
-      desc: '酒吞童子嗜酒如命：他上下左右至少兩格要留在結界內陪飲。',
+      name: '鬼酒', diagram: 'adj_min2', short: '上下左右 ≥ 2 格圈內',
+      desc: '酒吞童子上下左右 4 格裡，至少要有 2 格圈進紅線。',
+      watch: (level) => yokaiNeighbors(level),
+      genSeed: (level, rng) => {
+        const nb = yokaiNeighbors(level).slice();
+        const out = [];
+        while (out.length < 2 && nb.length) out.push(nb.splice(Math.floor(rng() * nb.length), 1)[0]);
+        return out;
+      },
+      partial: (level, get) => yokaiNeighbors(level).filter(([r, c]) => get(r, c) !== 0).length >= 2,
+      bad: (level, get) => (yokaiNeighbors(level).filter(([r, c]) => get(r, c) === 1).length >= 2 ? [] : yokaiCells(level)),
+      marks: (level) => ({ kind: 'glow', cells: yokaiNeighbors(level) })
+    },
+    kamaitachi: {
+      name: '旋風', diagram: 'adj_min2', short: '上下左右 ≥ 2 格圈內',
+      desc: '鐮鼬上下左右 4 格裡，至少要有 2 格圈進紅線。',
       watch: (level) => yokaiNeighbors(level),
       genSeed: (level, rng) => {
         const nb = yokaiNeighbors(level).slice();
@@ -702,8 +717,8 @@
       marks: (level) => ({ kind: 'glow', cells: yokaiNeighbors(level) })
     },
     ibaraki: {
-      name: '鬼腕', short: '身邊至少一格是三面紅線的死巷',
-      desc: '茨木童子的鬼氣在轉角凝結：四周相鄰格裡，至少要有一格被紅線圍住三邊。',
+      name: '鬼腕', diagram: 'dead_end', short: '鄰格至少 1 格三面封紅線',
+      desc: '茨木童子上下左右相鄰格中，至少要有 1 格在圈內且三面都是紅線（做成凸出的小死巷）。',
       watch: (level) => {
         const out = [];
         for (const [r, c] of yokaiNeighbors(level)) {
@@ -724,34 +739,37 @@
       marks: (level) => ({ kind: 'grudge', cells: yokaiNeighbors(level) })
     },
     orochi: {
-      name: '八首', short: '除本體外恰好再圈 8 格',
-      desc: '結界內除了八岐大蛇本身，恰好還要再圈住 8 格——一格一顆龍首。牠身邊還藏著狐面假數。',
-      watch: (level) => allCells(level),
-      targetSize: (level) => level.yokai.w * level.yokai.h + 8,
-      liarNear: true,
-      growOk: (level, get) => allCells(level).filter(([r, c]) => get(r, c) === 1).length <= level.yokai.w * level.yokai.h + 8,
+      name: '八首探出', diagram: 'heads_8', short: '本體四周緊鄰格恰 8 格圈內',
+      desc: '八岐大蛇的八顆頭從本體往外探：本體上下左右緊貼的格子裡，剛好 8 格要圈進紅線，其餘都留在圈外。',
+      heads: OROCHI_HEADS,
+      watch: (level) => yokaiNeighbors(level),
+      genSeed: (level, rng) => {
+        const nb = yokaiNeighbors(level).slice();
+        const out = [];
+        while (out.length < OROCHI_HEADS && nb.length) out.push(nb.splice(Math.floor(rng() * nb.length), 1)[0]);
+        return out;
+      },
+      growOk: (level, get) => yokaiNeighbors(level).filter(([r, c]) => get(r, c) === 1).length <= OROCHI_HEADS,
       partial: (level, get) => {
-        const want = level.yokai.w * level.yokai.h + 8;
         let ones = 0;
         let open = 0;
-        for (const [r, c] of allCells(level)) {
+        for (const [r, c] of yokaiNeighbors(level)) {
           const v = get(r, c);
           if (v === 1) ones++;
           else if (v === -1) open++;
         }
-        return ones <= want && ones + open >= want;
+        return ones <= OROCHI_HEADS && ones + open >= OROCHI_HEADS;
       },
       bad: (level, get) => {
-        const want = level.yokai.w * level.yokai.h + 8;
-        const ins = allCells(level).filter(([r, c]) => get(r, c) === 1);
-        if (ins.length === want) return [];
-        return ins.length > want ? ins.filter(([r, c]) => !isYokaiCell(level, r, c)) : yokaiCells(level);
+        const ins = yokaiNeighbors(level).filter(([r, c]) => get(r, c) === 1);
+        if (ins.length === OROCHI_HEADS) return [];
+        return ins.length > OROCHI_HEADS ? ins : yokaiCells(level);
       },
-      marks: () => ({ kind: 'tails', cells: [] })
+      marks: (level) => ({ kind: 'glow', cells: yokaiNeighbors(level) })
     },
     otakemaru: {
-      name: '三明劍', short: '所在的列與行，圈內要連成一段',
-      desc: '大嶽丸的三把神通劍震動十字天雷：他所在的每一橫列與每一直行，圈內格子都必須連成一整段。',
+      name: '三明劍', diagram: 'cross_run', short: '同排、同列圈內不可中斷',
+      desc: '大嶽丸所在的每一橫排與每一直列裡，圈進紅線的格子都必須連成連續一整段。',
       lines: (level) => {
         const { rows, cols } = level;
         const { r, c, w, h } = level.yokai;
@@ -1238,7 +1256,7 @@
     return !!(res && res.deducible);
   }
 
-  const api = { linksOk, extractBoundary, countCellEdges, isSingleSimpleLoop, satisfiesLevel, solveLevel, isDeducible, nextStep, presetGrid, YOKAI_RULES, getRule, getRuleList, yokaiViews, ruleViolations, TAMAMO_TAILS };
+  const api = { linksOk, extractBoundary, countCellEdges, isSingleSimpleLoop, satisfiesLevel, solveLevel, isDeducible, nextStep, presetGrid, YOKAI_RULES, getRule, getRuleList, yokaiViews, ruleViolations, TAMAMO_TAILS, OROCHI_HEADS };
   root.KekkaiSolver = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
