@@ -473,17 +473,17 @@ const CUPS_CASES = [
       },
       2: {
         title: "乾燥壕溝邊緣",
-        sceneHint: { bg: "courtyard", caption: "內側欄杆邊・雄獅耳廓微微一動", actorX: 0.56, crowdCount: 2 },
-        text: "貼到最後一道鐵網邊，獅子側躺不動，只有尾巴尖偶爾甩一下。朋友喊：「牠在睡啦，伸手摸一下鬃毛就好！」",
+        sceneHint: { bg: "courtyard", caption: "內側欄杆邊・朋友的手機全在錄影", actorX: 0.56, crowdCount: 2 },
+        text: "貼到最後一道鐵網邊，獅子側躺不動，肚子一起一伏。朋友喊：「牠在睡啦，摸一下鬃毛就好，這攤我們全包！」",
         choices: [
           {
-            label: "退回步道，換長焦拍特寫交差",
+            label: "認輸退回步道，只用長焦拍一張",
             hint: "遠距抓拍一樣能當限動封面",
             next: "E114",
             actionHint: { type: "safe" }
           },
           {
-            label: "牠睡得很熟，翻過鐵網輕摸鬃毛",
+            label: "都到這了，翻過去碰一下就回來",
             hint: "牠看起來睡得很沉",
             next: "E115",
             actionHint: { type: "fall" }
