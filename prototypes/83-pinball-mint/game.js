@@ -7475,13 +7475,16 @@
   // 升級門檻（帳號累積消費，新台幣）：Lv1 由新手包取得，之後 1,000／5,000／10,000／100,000；
   // 門檻看帳號總消費，已擁有的御守一起升。2026-12-07 起各等級加成整體調低約二成。
   const VS_CHARM_SPEND = [0, 1000, 5000, 10000, 100000];
+  const SPARE_ROUNDS_TXT = [null, ['第 3 回合', '第3回戦', 'round 3'], ['第 2、3 回合', '第2・3回戦', 'rounds 2-3'], ['每回合', '毎回戦', 'every round']];
   const VS_CHARMS = {
     // 甜蜜區寬度倍率 w、正中倍率 p（原本 x1.35）
     wide: { zh: '寬口拉桿', ja: '広口レバー', en: 'Wide Plunger', lv: [{ w: 1.32, p: 1.43 }, { w: 1.48, p: 1.51 }, { w: 1.64, p: 1.57 }, { w: 1.76, p: 1.63 }, { w: 1.84, p: 1.67 }],
       desc: v => [`甜蜜區寬 ${Math.round((v.w - 1) * 100)}%、正中 x${v.p}`, `ゾーン幅 +${Math.round((v.w - 1) * 100)}%・ど真ん中 x${v.p}`, `Zone ${Math.round((v.w - 1) * 100)}% wider, Perfect x${v.p}`] },
-    // 第 3 回合多 1 顆珠，這顆的幣值倍率（多一顆完整的珠勝率差太多，實測 +8～32 個百分點，所以打折）
-    spare: { zh: '備用珠', ja: '予備玉', en: 'Spare Ball', lv: [0.14, 0.2, 0.26, 0.32, 0.38],
-      desc: v => [`第 3 回合多 1 顆珠（幣值 x${v}）`, `第3回戦に玉 +1（価値 x${v}）`, `+1 ball in round 3 (value x${v})`] },
+    // 後 r 個回合各多 1 顆珠，這顆的幣值倍率 v（多一顆完整的珠勝率差太多，實測 +8～32 個百分點，所以打折）。
+    // 只改幣值時各等級勝率一樣（多的那顆好處主要在撞零件、搶台，不在幣值），所以升級改成多給回合：
+    // Lv1～2 第 3 回合、Lv3～4 第 2～3 回合、Lv5 三個回合都有。
+    spare: { zh: '備用珠', ja: '予備玉', en: 'Spare Ball', lv: [{ r: 1, v: 0.14 }, { r: 1, v: 0.26 }, { r: 2, v: 0.14 }, { r: 2, v: 0.26 }, { r: 3, v: 0.2 }],
+      desc: v => [`${SPARE_ROUNDS_TXT[v.r][0]}多 1 顆珠（幣值 x${v.v}）`, `${SPARE_ROUNDS_TXT[v.r][1]}に玉 +1（価値 x${v.v}）`, `+1 ball in ${SPARE_ROUNDS_TXT[v.r][2]} (value x${v.v})`] },
     // 自己零件收的過路費倍率
     toll: { zh: '收租印', ja: '徴収印', en: 'Rent Seal', lv: [1.24, 1.48, 1.72, 1.92, 2.08],
       desc: v => [`自己零件的過路費 x${v}`, `自分のパーツの通行料 x${v}`, `Your parts charge ${v}x toll`] },
@@ -7574,7 +7577,7 @@
   // 這一方這回合有幾顆珠（備用珠御守會多給）
   function vsRoundDrops(o, round, charms) {
     const c = charms && charms[o];
-    const extra = c && c.id === 'spare' && round === VS_ROUNDS - 1 ? 1 : 0;
+    const extra = c && c.id === 'spare' && round >= VS_ROUNDS - VS_CHARMS.spare.lv[Math.max(1, Math.min(VS_CHARM_MAX_LV, c.lv || 1)) - 1].r ? 1 : 0;
     return VS_DROPS + extra;
   }
   let vsNextCharms = null;
@@ -7685,7 +7688,7 @@
   // 備用珠：這回合手上的珠比標準多，最先發的那顆就是備用珠（幣值打折）
   function vsSpareMult(o) {
     const v = vsCharmVal(o, 'spare');
-    return v && run.vs.drops[o] > VS_DROPS ? v : 1;
+    return v && run.vs.drops[o] > VS_DROPS ? v.v : 1;
   }
   function vsShotMult(o, pwr) {
     const vs = run.vs;

@@ -31,12 +31,11 @@ function match(stageId, seed, charms, level = 'skilled') {
 }
 
 let fail = 0;
-// 備用珠：第 1 回合不加珠，第 3 回合才多 1 顆（這裡只檢查第 1 回合不加；第 3 回合由下面的重跑測試覆蓋）
+// 備用珠：Lv1～4 第 1 回合不加珠，Lv5 每回合都多 1 顆（後面回合由下面的重跑測試覆蓋）
 function spareOk() {
-  const api = fresh();
-  api.startVersus(10, 'spare', null, [null, { id: 'spare', lv: 5 }]);
-  const d = api.run.vs.drops;
-  return d[0] === 5 && d[1] === 5;
+  const first = lv => { const api = fresh(); api.startVersus(10, 'spare', null, [null, { id: 'spare', lv }]); return api.run.vs.drops; };
+  const a = first(4), b = first(5);
+  return a[0] === 5 && a[1] === 5 && b[0] === 5 && b[1] === 6;
 }
 // 等級要被夾在 1～5，未知御守當成沒帶
 function sanitizeOk() {
@@ -45,7 +44,7 @@ function sanitizeOk() {
   const c = api.run.vs.charms;
   return c[0] && c[0].id === 'wide' && c[0].lv === 5 && c[1] === null;
 }
-if (!spareOk()) { fail++; console.log('NG 備用珠第 1 回合不該加珠'); } else console.log('OK 備用珠第 1 回合不加珠');
+if (!spareOk()) { fail++; console.log('NG 備用珠第 1 回合加珠不對'); } else console.log('OK 備用珠第 1 回合加珠（Lv4 不加、Lv5 加）');
 if (!sanitizeOk()) { fail++; console.log('NG 御守等級沒有夾在 1～5'); } else console.log('OK 御守等級檢查');
 
 for (const [red, blue] of [[null, 'wide:1'], [null, 'wide:5'], [null, 'spare:3'], [null, 'toll:5'], ['toll:3', 'free:5']]) {
