@@ -137,6 +137,12 @@ const check = (ok, msg) => { if (!ok) fail++; console.log(`${ok ? 'OK ' : 'NG '}
   await new Promise(r => setTimeout(r, 20));
   const rooms = srv.calls.filter(c => c.path.endsWith('/sp_room')).map(c => c.body.p_room);
   check(rooms.includes('1234') && rooms.includes(null), '開房公布房號給好友、收起時送 null');
+
+  // 伺服器回的錯誤訊息要帶到畫面上（以前只剩狀態碼，全部顯示成「連不上伺服器」）
+  srv.gold = 0;
+  let err = null;
+  try { await api.walletRpc('sp_buy', { p_item: 'crest:star' }); } catch (e) { err = e; }
+  check(err && /not enough/.test(err.message) && /御用金不夠/.test(api.walletErrText(err)), '伺服器錯誤訊息帶到提示（御用金不夠）');
 }
 
 // 5. 沒有伺服器
