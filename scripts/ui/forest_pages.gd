@@ -913,20 +913,52 @@ func _do_redeem() -> void:
 	Sfx.play("win")
 	var rw: Dictionary = r["reward"]
 	var parts := []
+	var where := []  # 2026-12-08 開發者：兌換後要說東西放在哪（新玩家兌換完找不到）
+	var Unl = load("res://scripts/core/unlocks.gd")
+	var inames := {"hint": "提示", "undo": "撤銷", "slot": "托盤 +1"}
 	for k in rw:
 		match k:
 			"gold":
 				parts.append(tr("%d 金幣") % int(rw[k]))
 			"items":
-				parts.append(tr("道具"))
+				for ik in rw[k]:
+					parts.append("%s ×%d" % [tr(String(inames.get(ik, ik))), int(rw[k][ik])])
+				where.append(tr("道具在關卡裡下方的按鈕使用"))
 			"furniture":  # 2026-11-25：家具名稱在 CabinItems（以前會變成空白）
 				parts.append(tr(String(CabinItems.find(String(rw[k])).get("name", ""))))
+				where.append(tr("家具已經擺在營地") + _open_note(Unl, "cabin"))
+			"costume":
+				parts.append(tr(String(Products.find(String(rw[k])).get("name", ""))))
+				where.append(tr("到營地的「人物」換上") + _open_note(Unl, "character"))
+			"pet":
+				parts.append(tr(String(Products.find(String(rw[k])).get("name", ""))))
+				where.append(tr("寵物會出現在營地") + _open_note(Unl, "cabin"))
+			"theme":
+				parts.append(tr(String(Products.find(String(rw[k])).get("name", ""))))
+				where.append(tr("主題在營地頁下方切換") + _open_note(Unl, "cabin"))
+			"frame":
+				parts.append(tr(String(Products.find(String(rw[k])).get("name", ""))))
+				where.append(tr("相框在商店的「造型」分頁換上") + _open_note(Unl, "store"))
 			_:
 				parts.append(tr(String(Products.find(String(rw[k])).get("name", ""))))
 	_redeem_edit.text = ""
 	_redeem_edit.release_focus()
 	_redeem_edit.text_changed.emit("")  # 程式清空不會發訊號，下面那行「已輸入幾個字」要自己更新（2026-12-08）
-	Ui.toast(m, tr("兌換成功：%s") % tr("、").join(parts), 2.5)
+	if where.is_empty():
+		Ui.toast(m, tr("兌換成功：%s") % tr("、").join(parts), 2.5)
+	else:  # 有東西要去別的地方找：用對話框（自己按「好」才關），不用一閃就消失的小字
+		_close()
+		_dlg = Ui.overlay(m, tr("兌換成功"), tr("、").join(parts) + "
+
+" + "
+".join(where), Ui.GOOD, [[tr("好"), _close, Ui.ACCENT]])
+
+
+## 兌換提示用：那個功能還沒開就補一句「過第 N 關開放」
+func _open_note(Unl, feat: String) -> String:
+	if Unl.is_open(SaveData.store, feat):
+		return ""
+	return tr("（過第 %d 關開放）") % int(Unl.need(feat))
 
 
 # ---------- 人物（2026-11-23）：上方預覽，下方分頁挑時裝；點一下就試穿，已擁有的直接換上，沒有的可以在這裡買 ----------
@@ -1103,7 +1135,13 @@ func _cos_card(id: String, selected: bool) -> Control:
 		# 頭飾、臉飾放大看頭；服裝看全身
 		var sz := 19.0
 		var foot := Vector2(pv.size.x * 0.5, pv.size.y * 0.97)
-		if slot != "outfit":  # 頭中心在人物腳底上方 3.05 個 s
+		if slot == "hand":
+			# 2026-12-08 開發者：應援棒、紅色圍巾的縮圖跟「原本的樣子」看不出差別（原本放大看臉，配件在胸前被切掉）
+			# → 配件看上半身：脖子到胸口放在格子中間
+			sz = 38.0
+			foot.x = pv.size.x * 0.5 - sz * 0.35  # 應援棒拿在畫面右邊那隻手，人往左挪一點
+			foot.y = pv.size.y * 0.58 + sz * 2.1
+		elif slot != "outfit":  # 頭中心在人物腳底上方 3.05 個 s
 			sz = 26.0 if slot == "head" else 32.0
 			foot.y = pv.size.y * (0.66 if slot == "head" else 0.52) + sz * 3.05
 		load("res://scripts/ui/critters.gd").person(pv, foot, sz, 0.0, 1.0, false, false, look))

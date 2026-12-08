@@ -1780,5 +1780,12 @@
  "沒撞牆！再連消一次（連續兩下都消除）就有三顆星": "¡Sin choques! Elimina en dos toques seguidos para la tercera estrella",
  "那顆有數字的是炸彈，數字是倒數。這次時間很夠，不用急": "El bloque con número es una bomba y el número es la cuenta atrás. Aquí hay tiempo de sobra, sin prisa",
  "綁在一起的兩塊會一起滑出，先看一眼就好": "Dos bloques atados salen juntos. Por ahora, solo conócelos",
- "東西夠了，可以交給牠": "Ya tienes lo que pidió. Entrégaselo"
+ "東西夠了，可以交給牠": "Ya tienes lo que pidió. Entrégaselo",
+ "道具在關卡裡下方的按鈕使用": "Usa los objetos con los botones de abajo en un nivel",
+ "家具已經擺在營地": "El mueble ya está en tu campamento",
+ "到營地的「人物」換上": "Póntelo en «Avatar», en el campamento",
+ "寵物會出現在營地": "Tu mascota aparecerá en el campamento",
+ "主題在營地頁下方切換": "Cambia de tema en la parte baja del campamento",
+ "相框在商店的「造型」分頁換上": "Usa el marco en «Estilo», en la tienda",
+ "（過第 %d 關開放）": " (se abre al superar el nivel %d)"
 }

@@ -89,7 +89,7 @@ func _use_long_locale() -> void:
 
 
 const PAGES := ["main", "cabin", "settings", "credits", "daily", "map", "gallery", "custom", "records",
-	"visitor", "mailbox", "pass", "music", "character", "album", "expedition", "endless", "festival", "bag", "modes", "level", "camp", "camp_gear", "cooking", "fish", "fish_reel", "fish_catch"]
+	"visitor", "mailbox", "pass", "music", "character", "album", "expedition", "endless", "festival", "bag", "modes", "level", "character_hand", "camp", "camp_gear", "cooking", "fish", "fish_reel", "fish_catch"]
 
 
 func _open(menu: Node, pg: String) -> void:
@@ -122,6 +122,11 @@ func _open(menu: Node, pg: String) -> void:
 				g._caught = "trout"
 				g._btn.text = tr("好")
 				g._msg.text = tr("釣到%s！+%d 金幣") % [tr("鱒魚"), 40]
+		"character_hand":  # 人物頁的配件分頁（兌換碼限定的應援棒、紅色圍巾；不會寫回真正的存檔）
+			for cid in ["cos_lightstick", "cos_redscarf"]:
+				load("res://scripts/core/products.gd").give(SaveData.store, cid)
+			menu.forest._ctab = "hand"
+			menu.forest.show_character()
 		"settings": menu.show_settings()
 		"credits": menu.show_credits()
 		"daily": menu.show_daily()

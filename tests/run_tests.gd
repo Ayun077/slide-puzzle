@@ -3302,5 +3302,9 @@ func _test_camp_harvest_landmarks() -> void:
 			pv_s.setup(pv_d)
 			check(pv_s.replay_ok(pv_d["solution"]), "%s 預告關照內建解走得完" % pv_p)
 	check("k != String(level.get(\"preview\", \"\"))" in obs_src and "Ui.toast(self, tr(PREVIEWS[pv])" in obs_src, "預告關只跳一行小字，不佔掉正式登場那關的介紹卡")
+	# 2026-12-08 開發者：兌換後說東西放在哪、配件縮圖看得出差別
+	var rd_fp := FileAccess.get_file_as_string("res://scripts/ui/forest_pages.gd")
+	check("tr(\"到營地的「人物」換上\") + _open_note(Unl, \"character\")" in rd_fp and "tr(\"兌換成功\")" in rd_fp and not ("parts.append(tr(\"道具\"))" in rd_fp), "兌換成功：列出每樣東西、說放在哪、功能還沒開會說第幾關開放")
+	check("if slot == \"hand\":" in rd_fp, "人物頁配件縮圖看上半身（應援棒、圍巾看得到）")
 	check(ABoard.tray_heat(2, 5) == 0 and ABoard.tray_heat(3, 5) == 1 and ABoard.tray_heat(4, 5) == 2 and ABoard.tray_heat(4, 6) == 1, "托盤剩 2 格開始升溫、剩 1 格危險")
 	check(not "剩餘方塊 %d" in obs_src, "關卡中不再顯示剩餘方塊／托盤／用時那一列")

@@ -1858,6 +1858,14 @@ T = {
     "綁在一起的兩塊會一起滑出，先看一眼就好": ("Two blocks tied together slide out as one. Just get to know them for now", "つながった2つのブロックはいっしょに出ていきます。まずは顔合わせ", "Dos bloques atados salen juntos. Por ahora, solo conócelos"),
     # ---------- 2026-12-08 健檢後修改 ----------
     "東西夠了，可以交給牠": ("You have what they asked for. Hand it over", "そろいました。渡してあげよう", "Ya tienes lo que pidió. Entrégaselo"),
+    # ---------- 2026-12-08 健檢後修改 ----------
+    "道具在關卡裡下方的按鈕使用": ("Use items with the buttons at the bottom of a level", "アイテムはステージ下のボタンで使えます", "Usa los objetos con los botones de abajo en un nivel"),
+    "家具已經擺在營地": ("The furniture is already placed at your camp", "家具はキャンプに置かれました", "El mueble ya está en tu campamento"),
+    "到營地的「人物」換上": ("Put it on under \"Avatar\" at camp", "キャンプの「きせかえ」で身につけよう", "Póntelo en «Avatar», en el campamento"),
+    "寵物會出現在營地": ("Your pet will show up at camp", "ペットはキャンプにあらわれます", "Tu mascota aparecerá en el campamento"),
+    "主題在營地頁下方切換": ("Switch themes at the bottom of the camp page", "テーマはキャンプ画面の下で切り替え", "Cambia de tema en la parte baja del campamento"),
+    "相框在商店的「造型」分頁換上": ("Apply the frame under \"Looks\" in the shop", "フレームはショップの「見た目」で使えます", "Usa el marco en «Estilo», en la tienda"),
+    "（過第 %d 關開放）": (" (opens after level %d)", "（ステージ %d クリアで開放）", " (se abre al superar el nivel %d)"),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}
