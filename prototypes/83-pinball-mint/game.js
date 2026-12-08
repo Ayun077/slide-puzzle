@@ -6928,7 +6928,6 @@
       : /gift self/.test(m) ? L('不能送給自己。', '自分には贈れません。', 'You cannot gift yourself.')
       : /gift limit/.test(m) ? L('今天已經送 3 次了，明天再來。', '本日の贈答は3回まで。', 'Gift limit (3 a day) reached.')
       : /they own it/.test(m) ? L('對方已經有這個了。', '相手はもう持っています。', 'They already own it.')
-      : /exchange limit/.test(m) ? L('今天的兌換額度用完了（每天 1,000）。', '本日の両替上限（1,000）です。', 'Daily exchange limit (1,000) reached.')
       : /not ranked/.test(m) ? L('還沒有排位資料。', 'ランク情報がありません。', 'No ranked profile yet.')
       : L('連不上伺服器，請稍後再試。', 'サーバーに接続できません。', 'Server unreachable. Try again later.');
   }
@@ -7033,25 +7032,27 @@
     ladderRpc('sp_gift_opps').then(list => { g.opps = Array.isArray(list) ? list : []; render(); }).catch(() => { g.opps = []; render(); });
   }
 
-  // ---- 御用金換金錠：1 比 1，每天最多 1,000（金錠是單機用的，換了不能換回） ----
-  const XCH_DAILY = 1000;
+  // ---- 御用金換金錠：1 比 1，不設上限（使用者 2026-12-08 拍板；金錠是單機用的，換了不能換回） ----
   function xchTile() {
-    const w = walletState(), left = Math.max(0, XCH_DAILY - (w.xchToday || 0));
+    const all = Math.floor(walletGold() / 10) * 10;
     return {
       icon: 'ingot', title: L('換金錠', '金塊に両替', 'Get Ingots'),
-      tag: L(`御用金 1 換 1・今天還能換 ${left}`, `1対1・本日あと ${left}`, `1:1 · ${left} left today`), badge: '1:1',
+      tag: L('御用金 1 換金錠 1', '御用金1→金塊1', '1 Koban = 1 ingot'), badge: '1:1',
       sheet: () => ({
         info: [
-          L('御用金 1 換金錠 1，每天最多換 1,000。金錠是單機用的（升級、彈珠、唱片、關卡與排位入場費），換了就不能換回來。', '御用金1を金塊1に。1日1,000まで。金塊は一人用（強化・玉・曲・入場料）で、戻せません。', '1 Koban = 1 ingot, up to 1,000 a day. Ingots are for solo play and fees; this cannot be undone.'),
-          L(`持有 <i class="koban-mini"></i><b>${walletGold().toLocaleString()}</b>・今天還能換 <b>${left}</b>`, `所持 <b>${walletGold().toLocaleString()}</b>・本日あと <b>${left}</b>`, `You have <b>${walletGold().toLocaleString()}</b> · <b>${left}</b> left today`)
+          L('御用金 1 換金錠 1，沒有上限。金錠是單機用的（升級、彈珠、唱片、關卡與排位入場費），換了就不能換回來。', '御用金1を金塊1に。上限なし。金塊は一人用（強化・玉・曲・入場料）で、戻せません。', '1 Koban = 1 ingot, no limit. Ingots are for solo play and fees; this cannot be undone.'),
+          L(`持有 <i class="koban-mini"></i><b>${walletGold().toLocaleString()}</b>`, `所持 <b>${walletGold().toLocaleString()}</b>`, `You have <b>${walletGold().toLocaleString()}</b>`)
         ],
-        buttons: [...new Set([100, 500, left])].filter(n => n > 0).map(n => {
-          const ok = n <= left && n <= walletGold();
+        buttons: [100, 500, 1000].map(n => {
+          const ok = n <= walletGold();
           return {
             label: L(`換 ${n.toLocaleString()} 金錠`, `${n.toLocaleString()} 両替`, `Get ${n.toLocaleString()}`), cls: ok ? 'primary' : 'secondary', disabled: !ok,
             onClick: () => walletDo('sp_exchange', { p_n: n, p_dev: walletDev() }, () => { sfxChinJara(); walletToast(L(`金錠 +${n}`, `金塊 +${n}`, `Ingots +${n}`)); renderHub(); })
           };
-        }).concat(left <= 0 ? [{ label: L('今天換完了', '本日は終了', 'Done for today'), disabled: true, cls: 'secondary' }] : [])
+        }).concat(all > 0 && ![100, 500, 1000].includes(all) ? [{
+          label: L(`全部換（${all.toLocaleString()}）`, `全部（${all.toLocaleString()}）`, `All (${all.toLocaleString()})`), cls: 'secondary',
+          onClick: () => walletDo('sp_exchange', { p_n: all, p_dev: walletDev() }, () => { sfxChinJara(); walletToast(L(`金錠 +${all}`, `金塊 +${all}`, `Ingots +${all}`)); renderHub(); })
+        }] : [])
       })
     };
   }
@@ -13904,7 +13905,8 @@
     if (jukeboxVolVal) jukeboxVolVal.textContent = `${save.settings.bgmVol ?? 80}%`;
 
     const unlocked = save.unlockedRecords || ['parlour_funk'];
-    const eqId = activeRecord().id;
+    // 裝著的唱片（不看試聽中的那首）
+    const eqId = (RECORDS.find(r => r.id === save.equippedRecord) || RECORDS[0]).id;
     jukeboxList.innerHTML = '';
     RECORDS.forEach(rec => {
       const owned = unlocked.includes(rec.id);
@@ -13912,8 +13914,9 @@
       const isPrev = previewRecordId === rec.id;
       const isPlaying = (eq && !previewRecordId) || isPrev;
 
+      // 兩層：上層 唱片｜曲名與說明｜試聽鈕（固定大小，不會被擠）；下層 狀態文字＋按鈕
       const row = document.createElement('div');
-      row.className = `jukebox-row${isPlaying ? ' playing' : ''}${owned ? ' owned' : ''}`;
+      row.className = `jukebox-row${isPlaying ? ' playing' : ''}${owned ? ' owned' : ''}${isPrev ? ' previewing' : ''}`;
       const disc = document.createElement('div');
       disc.className = 'jukebox-disc';
       const cv = document.createElement('canvas');
@@ -13933,12 +13936,18 @@
 
       const acts = document.createElement('div');
       acts.className = 'jukebox-acts';
-      if (owned && eq && !isPrev) {
-        const on = document.createElement('span');
-        on.className = 'jukebox-now';
-        on.textContent = save.settings.bgm ? `♪ ${L('播放中', '再生中', 'Playing')}` : L('使用中', '選択中', 'Selected');
-        acts.appendChild(on);
+      const note = document.createElement('span');
+      note.className = 'jukebox-note';
+      acts.appendChild(note);
+      if (owned && eq && previewRecordId) {
+        note.textContent = L('目前的配樂（試聽結束後繼續播）', '現在の BGM（試聴後に再開）', 'Current BGM (resumes after preview)');
+      } else if (owned && eq) {
+        note.classList.add('now');
+        note.innerHTML = save.settings.bgm
+          ? `<i class="jukebox-eq" aria-hidden="true"><b></b><b></b><b></b></i>${L('播放中', '再生中', 'Playing')}`
+          : L('使用中（配樂關閉）', '選択中（BGM オフ）', 'Selected (BGM off)');
       } else if (owned) {
+        note.textContent = L('已收藏', '所持', 'Owned');
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'enamel-btn secondary';
@@ -13957,19 +13966,24 @@
         const prevBtn = document.createElement('button');
         prevBtn.type = 'button';
         prevBtn.className = `jukebox-audition${isPrev ? ' on' : ''}`;
-        prevBtn.textContent = isPrev ? '■' : '▶';
+        prevBtn.innerHTML = isPrev ? '<i class="ja-stop"></i>' : '<i class="ja-play"></i>';
         prevBtn.title = isPrev ? L('停止試聽', '試聴停止', 'Stop preview') : L('試聽', '試聴', 'Preview');
         prevBtn.setAttribute('aria-label', prevBtn.title);
         prevBtn.addEventListener('click', () => {
           toggleRecordPreview(rec.id);
           renderJukeboxList();
         });
-        acts.appendChild(prevBtn);
+        row.insertBefore(prevBtn, meta.nextSibling);
+
+        const short = rec.price - save.gems;
+        if (isPrev) { note.classList.add('now'); note.innerHTML = `<i class="jukebox-eq" aria-hidden="true"><b></b><b></b><b></b></i>${L('試聽中', '試聴中', 'Previewing')}`; }
+        else note.textContent = short > 0 ? L(`還差 ${short} 錠`, `あと ${short}`, `${short} short`) : L('買了就能當配樂', '購入で BGM に', 'Buy to use as BGM');
+        if (short > 0 && !isPrev) note.classList.add('short');
 
         const buyBtn = document.createElement('button');
         buyBtn.type = 'button';
         buyBtn.className = 'enamel-btn primary jukebox-buy';
-        buyBtn.innerHTML = `${L('購買', '購入', 'Buy')} <b>${rec.price}</b>`;
+        buyBtn.innerHTML = `${L('購買', '購入', 'Buy')}<i class="jukebox-ingot" aria-hidden="true"></i><b>${rec.price}</b>`;
         buyBtn.disabled = save.gems < rec.price;
         if (buyBtn.disabled) buyBtn.title = L(`金錠不足（還差 ${rec.price - save.gems}）`, `金塊不足（あと ${rec.price - save.gems}）`, `Need ${rec.price - save.gems} more`);
         buyBtn.addEventListener('click', () => {

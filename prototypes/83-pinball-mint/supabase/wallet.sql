@@ -11,7 +11,7 @@
 --   * 季節限定外觀：sp_items.q（0 春 3–5 月、1 夏 6–8 月、2 秋 9–11 月、3 冬 12–2 月），只有當季買得到，買了永久擁有。
 --   * 送外觀給朋友：每個錢包有 6 碼送禮碼（sp_wallets.code）。用御用金照原價買下送人，每天最多送 3 次，對方已有的不能送。
 --   * 排位入場費改付御用金：sp_pay_fee 依伺服器上的積分算費用（跟 game.js 的 LADDER_FEES 一樣），同一場只扣一次。
---   * 御用金換金錠：1 比 1，每天最多 1,000。金錠在手機上，所以伺服器記「這支手機（裝置碼）累計換了多少」，
+--   * 御用金換金錠：1 比 1，不設上限（使用者 2026-12-08 拍板）。金錠在手機上，所以伺服器記「這支手機（裝置碼）累計換了多少」，
 --     手機收到後自己補差額：回應掉了下次同步會補；換手機、清資料是新的裝置碼，不會重領。
 --
 -- 安全設計：
@@ -408,20 +408,16 @@ returns json language sql stable security definer set search_path = public as $$
     else public.sp_state(p_uid, p_gained) end;
 $$;
 
--- 御用金換金錠：1 比 1，10 的倍數，每天（台北時間）最多 1,000
+-- 御用金換金錠：1 比 1，10 的倍數，不設上限（只看餘額）
 create or replace function public.sp_exchange(p_n int, p_dev text)
 returns json language plpgsql volatile security definer set search_path = public as $$
 declare
   v_uid uuid := public.sp_uid();
   w     public.sp_wallets;
-  v_today bigint;
 begin
   if p_dev is null or p_dev !~ '^[A-Za-z0-9]{8,40}$' then raise exception 'bad device'; end if;
   if p_n is null or p_n < 10 or p_n % 10 <> 0 then raise exception 'bad amount'; end if;
   w := public.sp_wallet_lock(v_uid);
-  select coalesce(-sum(delta), 0) into v_today from public.sp_ledger
-    where uid = v_uid and reason = 'exchange' and created_at >= public.sp_day_start();
-  if v_today + p_n > 1000 then raise exception 'exchange limit'; end if;
   if w.gold < p_n then raise exception 'not enough gold'; end if;
   perform public.sp_add_gold(v_uid, -p_n, 'exchange', p_dev || ':' || md5(random()::text || clock_timestamp()::text));
   return public.sp_state_dev(v_uid, json_build_object('gems', p_n), p_dev);
