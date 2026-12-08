@@ -3242,6 +3242,56 @@ html[data-lang="ja"] .charm-cell.locked::after { content: '未解放'; }
 /* 御守袋 v4：未解鎖整格灰掉，不另外寫字 */
 .charm-cell.locked { filter: grayscale(1); opacity: 0.5; }
 
+/* 排行榜：位階入場費與獎勵表 */
+.rank-perks { padding: 8px 10px; background: linear-gradient(180deg, #fbf4e4, #efe2c4); border: 2px solid #3a2618; box-shadow: inset 0 0 0 2px #fbf4e4, inset 0 0 0 3px #c9b08a; white-space: normal; text-align: left; }
+.rank-perks-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.rank-perks-head strong { font-family: var(--font-display); font-size: 14px; color: var(--ink); }
+.rank-perks-head small { font-size: 11px; color: var(--crimson); font-weight: 800; }
+.rank-perks ol { list-style: none; margin: 0; padding: 0; }
+.rank-perks li { display: grid; grid-template-columns: 46px 68px 1fr; align-items: center; gap: 6px; padding: 4px 2px; border-top: 1px dashed #c9b08a; font-size: 11.5px; color: var(--ink); }
+.rank-perks li:first-child { border-top: 0; }
+.rank-perks li.cur { background: rgba(201, 151, 59, 0.2); box-shadow: inset 3px 0 0 var(--crimson); }
+.rank-perks .ladder-tier { color: #fff8ea; font-weight: 800; font-size: 11px; text-align: center; padding: 2px 0; border-radius: 3px; }
+.rank-perk-fee { font-weight: 800; white-space: nowrap; }
+.rank-perk-gift { color: #6b5440; line-height: 1.3; }
+.rank-perk-gift.got { color: #1c5e48; font-weight: 800; }
+.rank-perks p { margin: 6px 0 0; font-size: 10.5px; line-height: 1.45; color: #6b5440; }
+/* 頭銜：掛在名札前的漆金牌——漆底金框、兩端菱飾、流光掃過；每款自己的漆色（--nt-a／--nt-b） */
+.name-title { --nt-a: #5a3320; --nt-b: #24130b; --nt-ink: #f8e6a8; --nt-rim: #e0b64a; position: relative; display: inline-flex; align-items: center; gap: 4px; font-style: normal; font-family: var(--font-display); font-size: 0.8em; font-weight: 900; letter-spacing: 0.1em; line-height: 1.2; padding: 2px 8px; margin: 0 6px 0 0; vertical-align: 0.06em; white-space: nowrap; color: var(--nt-ink); text-shadow: 0 1px 0 rgba(26, 15, 9, 0.9), 0 0 6px rgba(245, 220, 140, 0.5); border: 1px solid var(--nt-rim); border-radius: 2px; background: linear-gradient(110deg, transparent 38%, rgba(255, 248, 220, 0.55) 50%, transparent 62%) 160% 0 / 260% 100% no-repeat, linear-gradient(175deg, var(--nt-a), var(--nt-b)); box-shadow: inset 0 0 0 1px #1a0f09, inset 0 0 0 2px rgba(245, 220, 140, 0.4), 0 1px 0 rgba(26, 15, 9, 0.7), 0 2px 6px rgba(26, 15, 9, 0.4); animation: ntShine 3.6s ease-in-out infinite; }
+.name-title::before, .name-title::after { content: "◆"; font-size: 0.5em; letter-spacing: 0; color: var(--nt-rim); text-shadow: none; }
+@keyframes ntShine { 0%, 55% { background-position: 160% 0, 0 0; } 100% { background-position: -60% 0, 0 0; } }
+@media (prefers-reduced-motion: reduce) { .name-title { animation: none; } }
+.name-title.nt-joren { --nt-a: #2f6f5a; --nt-b: #123024; }
+.name-title.nt-tamaun { --nt-a: #2a5a8f; --nt-b: #0f2238; }
+.name-title.nt-kanban { --nt-a: #b8402a; --nt-b: #4f110c; }
+.name-title.nt-yakusha { --nt-a: #6b3a8f; --nt-b: #24103a; --nt-rim: #f5dc8c; }
+.name-title.nt-t_itto { --nt-a: #2f62ad; --nt-b: #11264a; }
+.name-title.nt-t_meijin { --nt-a: #7d48a6; --nt-b: #2a1440; }
+.name-title.nt-t_tatsujin { --nt-a: #c8402a; --nt-b: #57120d; --nt-rim: #f5dc8c; }
+/* 番長：整塊金牌、黑字、外圈金光 */
+.name-title.nt-t_bancho { --nt-a: #fff3cf; --nt-b: #c9973b; --nt-ink: #3a1f0c; --nt-rim: #5a3b12; text-shadow: 0 1px 0 rgba(255, 248, 234, 0.8); box-shadow: inset 0 0 0 1px #fff8ea, inset 0 0 0 2px #a8782a, 0 0 0 1px #1a0f09, 0 0 9px rgba(245, 220, 140, 0.85); }
+.vs-shop-back { float: left; margin: 0 0 -30px; padding: 6px 10px; font-size: 12px; color: #241912; background: linear-gradient(180deg, #f0d078, #c28e2c); border: 1.5px solid #160e0a; box-shadow: inset 0 1px 0 #fff5cc, 0 2px 0 rgba(36, 25, 18, 0.35); }
+.vs-title-prev { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px; font-family: var(--font-display); font-size: 13px; color: var(--ink); padding: 0 4px; text-align: center; }
+/* 位階落款：黑漆底金字金邊 */
+.vs-shop-rank { font-size: 11px; font-weight: 800; color: var(--crimson); text-align: center; flex: 1; line-height: 1.3; }
+
+/* 商店儲值回饋路：橫向滑動的一排檔位；御守格較大、金框；下一檔朱色虛線，其餘未拿到的淡掉 */
+.spend-road { display: flex; gap: 5px; overflow-x: auto; padding: 2px 1px 6px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+.spend-cell { flex: 0 0 74px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; padding: 6px 3px 5px; background: #fff8ea; border: 1.5px solid #b59b76; border-radius: 6px; cursor: pointer; font: inherit; color: var(--ink); scroll-snap-align: start; }
+.spend-cell canvas { width: 36px; height: 36px; }
+.spend-cell.charm { flex-basis: 84px; border-color: #8c621d; background: linear-gradient(180deg, #fffaf0, #f6e7c2); }
+.spend-cell.charm canvas { width: 44px; height: 44px; }
+.spend-cell-meta { display: flex; flex-direction: column; align-items: center; line-height: 1.2; min-width: 0; max-width: 100%; }
+.spend-cell-meta i { font-style: normal; font-size: 9px; line-height: 1; padding: 1.5px 4px; margin-bottom: 2px; color: #fff8ea; background: #6b5440; border-radius: 3px; }
+.spend-cell.charm .spend-cell-meta i { background: #8c621d; }
+.spend-cell-meta b { font-family: var(--font-display); font-size: 11.5px; text-align: center; overflow-wrap: anywhere; }
+.spend-cell-meta small { font-size: 10px; color: #8a6d4b; white-space: nowrap; }
+.spend-cell.locked { opacity: 0.62; }
+.spend-cell.next { border-color: var(--crimson); border-style: dashed; }
+.spend-cell.next small { color: var(--crimson); font-weight: 800; }
+.spend-cell.on { border-color: #1c5e48; background: #f3f8ef; }
+.spend-cell.on small { color: #1c5e48; font-weight: 800; }
+
 /* ===== 排行榜分頁 ===== */
 .b-tab[data-tab="rank"]::before { content: '榜'; }
 /* 自己的位階：漆板名札 */
@@ -3348,3 +3398,49 @@ html[data-lang="ja"] .charm-cell.locked::after { content: '未解放'; }
 .vs-seal.seal-senryo { --seal-rot: -5deg; padding: 7px 22px; border-radius: 999px; color: #5a3a12; border: 2.5px solid #5a3a12; background: linear-gradient(160deg, #fff3cf, #e0b64a 50%, #a8782a); overflow: hidden; box-shadow: inset 0 0 0 2px rgba(255, 248, 234, 0.55); }
 .vs-seal.seal-senryo::after { content: ''; position: absolute; top: -20%; bottom: -20%; left: -40%; width: 30%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent); transform: skewX(-20deg); animation: vsSealShine 2.2s 0.4s ease-in-out infinite; pointer-events: none; }
 @keyframes vsSealShine { 0% { left: -40%; } 55%, 100% { left: 120%; } }
+
+/* ===== 落款改版（2026-12-08）：優勝、天下一、大勝利、千兩、位階四款；一本與無雙不動 ===== */
+/* 優勝：朱底白字的正式勝章，雙線白框、兩側金星、落款後留一層墨影 */
+.vs-seal.seal-win { --seal-rot: -7deg; padding: 5px 22px; color: #fff8ea; letter-spacing: 0.16em; background: radial-gradient(120% 140% at 30% 20%, #e0573a, #a82b24 55%, #7a1f1a); border: 3px double #fff8ea; box-shadow: 0 0 0 2.5px #7a1f1a, 4px 5px 0 rgba(36, 25, 18, 0.28); text-shadow: 0 1px 0 #5a120c; }
+.vs-seal.seal-win::before, .vs-seal.seal-win::after { content: '✦'; position: absolute; top: 50%; transform: translateY(-50%); font-size: 0.42em; color: #f5dc8c; letter-spacing: 0; text-shadow: none; }
+.vs-seal.seal-win::before { left: 5px; }
+.vs-seal.seal-win::after { right: 5px; }
+/* 天下一：金幣章，多一圈內環與金屬厚度，後光之外再加反向轉的點線環 */
+.vs-seal.seal-tenka { color: #6e1a14; font-weight: 900; text-shadow: 0 1px 0 rgba(255, 248, 234, 0.75); border: 3px double #7a1f1a; background: radial-gradient(circle at 34% 28%, #fffbe6, #f0cc66 45%, #c9973b 72%, #8c621d); box-shadow: inset 0 0 0 3px rgba(255, 248, 234, 0.6), inset 0 0 0 5px #b8862e, 0 3px 0 #6b4a16, 0 0 16px rgba(240, 204, 102, 0.75); }
+.vs-seal.seal-tenka::after { content: ''; position: absolute; inset: -9px; border-radius: 50%; border: 2px dotted rgba(122, 31, 26, 0.75); animation: vsSealSpin 14s linear infinite reverse; pointer-events: none; }
+/* 大勝利：錦旗，紅錦底金字、左右燕尾、金光脈動 */
+.vs-seal.seal-daisho { --seal-rot: -4deg; padding: 6px 20px; letter-spacing: 0.14em; color: #ffe9a8; background: repeating-linear-gradient(135deg, rgba(245, 220, 140, 0.1) 0 3px, transparent 3px 9px), linear-gradient(170deg, #e2553a, #8a231c 72%); border: 3px double #f5dc8c; text-shadow: 0 1px 0 #5a120c, 0 0 9px rgba(255, 236, 160, 0.85); }
+.vs-seal.seal-daisho::before, .vs-seal.seal-daisho::after { content: ''; position: absolute; top: 24%; bottom: -16%; width: 15px; background: linear-gradient(180deg, #8a231c, #5a120c); z-index: -1; }
+.vs-seal.seal-daisho::before { left: -16px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 55% 50%); }
+.vs-seal.seal-daisho::after { right: -16px; clip-path: polygon(0 0, 100% 0, 45% 50%, 100% 100%, 0 100%); }
+/* 千兩：小判，橫紋刻痕、厚邊、底下一層金屬厚度 */
+.vs-seal.seal-senryo { padding: 8px 24px; color: #4a2d0c; font-weight: 900; text-shadow: 0 1px 0 rgba(255, 248, 234, 0.8); border: 3px solid #7a5215; background: repeating-linear-gradient(0deg, rgba(90, 58, 18, 0.2) 0 1px, transparent 1px 4px), linear-gradient(160deg, #fffbe6, #f0cc66 45%, #b8862e); box-shadow: inset 0 0 0 2px rgba(255, 248, 234, 0.7), inset 0 0 0 3.5px #a8782a, 0 3px 0 #5a3a12, 0 6px 9px rgba(36, 25, 18, 0.35); }
+/* 位階落款：各位階的漆色、金雙框、兩側菱飾；番長是整塊金牌加流光 */
+.vs-seal[class*="seal-r_"] { --seal-rot: -5deg; --tc: #24508f; padding: 6px 22px; color: #f8e6a8; letter-spacing: 0.14em; background: linear-gradient(170deg, var(--tc), #1a0f09 130%); border: 3px double #f5dc8c; box-shadow: 0 0 0 2px #1a0f09, 0 0 12px rgba(245, 220, 140, 0.45); text-shadow: 0 1px 0 #1a0f09; }
+.vs-seal[class*="seal-r_"]::before, .vs-seal[class*="seal-r_"]::after { content: '◆'; position: absolute; top: 50%; transform: translateY(-50%); font-size: 0.36em; letter-spacing: 0; color: #f5dc8c; }
+.vs-seal[class*="seal-r_"]::before { left: 6px; }
+.vs-seal[class*="seal-r_"]::after { right: 6px; }
+.vs-seal.seal-r_meijin { --tc: #6b3a8f; }
+.vs-seal.seal-r_tatsujin { --tc: #b8322a; }
+.vs-seal.seal-r_bancho { color: #3a1f0c; text-shadow: 0 1px 0 rgba(255, 248, 234, 0.8); background: linear-gradient(110deg, transparent 38%, rgba(255, 255, 255, 0.8) 50%, transparent 62%) 160% 0 / 260% 100% no-repeat, linear-gradient(160deg, #fffbe6, #e0b64a 50%, #a8782a); border-color: #5a3b12; box-shadow: 0 0 0 2px #1a0f09, 0 0 16px rgba(245, 220, 140, 0.9); animation: vsSealStamp 0.42s cubic-bezier(0.2, 1.5, 0.4, 1) both, ntShine 3s 0.5s ease-in-out infinite; }
+.vs-seal.seal-r_bancho::before, .vs-seal.seal-r_bancho::after { color: #7a1f1a; }
+/* 儲值回饋路：回饋限定的彈珠與零件，朱漆金框 */
+.spend-cell.gift { flex-basis: 84px; border-color: #8a231c; background: linear-gradient(180deg, #fff6ea, #f3d9c2); box-shadow: inset 0 0 0 1px #f5dc8c; }
+.spend-cell.gift canvas { width: 44px; height: 44px; }
+.spend-cell.gift .spend-cell-meta i { background: #a82b24; }
+
+/* ===== 賽季通行證卡 ===== */
+.pass-card { margin-top: 8px; }
+.pass-bar { height: 7px; margin: 6px 0 2px; background: #e6d6b8; border: 1px solid #b59b76; border-radius: 4px; overflow: hidden; }
+.pass-bar i { display: block; height: 100%; background: linear-gradient(90deg, #c8452b, #e2a53a); }
+.pass-cell { flex-basis: 92px; gap: 4px; }
+.pass-no { font-style: normal; font-size: 10.5px; font-weight: 700; color: #6b5440; }
+.pass-row { display: flex; flex-direction: column; align-items: center; width: 100%; padding: 3px 2px; border-radius: 4px; background: #f3e6cb; line-height: 1.2; }
+.pass-row small { font-size: 9px; color: #7d6650; }
+.pass-row b { font-size: 11.5px; }
+.pass-row.paid { background: linear-gradient(180deg, #fbe7a8, #efc867); }
+.pass-row.paid.shut { background: #e3d9c6; color: #8b7c68; }
+.pass-row.got { opacity: .45; text-decoration: line-through; }
+.pass-act { display: flex; gap: 8px; margin-top: 8px; }
+.pass-act .enamel-btn { flex: 1; }
+.pass-act .enamel-btn.secondary { flex: 0 0 72px; }
