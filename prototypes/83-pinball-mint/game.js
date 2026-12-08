@@ -2011,7 +2011,7 @@
     { id: 'shogun', name: '天下布武印', nameJa: '天下布武印',   nameEn: 'Shogun Seal',  price: 3800, baseCol: '#241c24', hiCol: '#f0d078', r: 12.5, baseVal: 10, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '御守大成', tagJa: '縁起物特化',   tagEn: 'Relic Scaling', stat: '進局贈 1 御守 · 每級御守初值 +6 且過波重抽半價', statJa: '開幕縁起物 +1・各Lvで初値 +6＆引き直し半額', statEn: '+1 start relic · +6 val/lv · 50% off reroll' }
   ];
 
-  // 儲值回饋限定彈珠：只有闖關與無盡能用。用的是通用欄位（初值、每擊加值、底袋倍率、雙發機率），沒有專屬機關
+  // 儲值回饋限定彈珠：闖關、無盡、每日番付、對戰都能用。用的是通用欄位（初值、每擊加值、底袋倍率、雙發機率），沒有專屬機關
   const GIFT_MARBLES = [
     { id: 'kinshachi', gift: true, name: '金鯱鎏金珠', nameJa: '金鯱鍍金玉', nameEn: 'Golden Shachi', price: 0, baseCol: '#d9a520', hiCol: '#fff6c9', r: 12, baseVal: 14, bounce: 0.84, hitBonus: 2, splitChance: 0, slotAdd: 2, gravScale: 1, tag: '全能鎏金', tagJa: '万能鍍金', tagEn: 'All-Rounder', stat: '初值 14 · 每次撞擊多 +$2 · 全底袋倍率 +2', statJa: '初値14・衝突ごとに +$2・全ポケット倍率 +2', statEn: 'Base 14 · +$2 per hit · +2 all slots' },
     { id: 'goyo', gift: true, name: '御用葵紋珠', nameJa: '御用葵紋玉', nameEn: 'Shogunate Crest', price: 0, baseCol: '#2a1a4a', hiCol: '#f5dc8c', r: 12, baseVal: 16, bounce: 0.84, hitBonus: 4, splitChance: 0.25, slotAdd: 3, gravScale: 1, tag: '御用無雙', tagJa: '御用無双', tagEn: 'Peerless', stat: '初值 16 · 每次撞擊多 +$4 · 全底袋倍率 +3 · 25% 雙珠齊發', statJa: '初値16・衝突ごとに +$4・全ポケット倍率 +3・25%で二玉発射', statEn: 'Base 16 · +$4 per hit · +3 all slots · 25% twin-launch' }
@@ -5581,7 +5581,7 @@
           btn.className = 'enamel-btn secondary'; btn.textContent = L('換上此彈珠', '装備する', 'Equip');
           btn.addEventListener('click', () => { save.equippedMarble = m.id; persist(); renderHub(); });
         } else if (m.gift) {
-          btn.className = 'enamel-btn secondary'; btn.textContent = L('儲值回饋限定', '累計特典限定', 'Top-up reward only'); btn.disabled = true;
+          btn.className = 'enamel-btn secondary'; btn.textContent = L('累計好禮限定', '累計特典限定', 'Milestone gift only'); btn.disabled = true;
         } else {
           btn.className = 'enamel-btn primary'; btn.textContent = `${L('鑄造','購入','Buy')} (${m.price} ${L('金錠','金塊','Ingots')})`;
           btn.disabled = save.gems < m.price;
@@ -6414,7 +6414,7 @@
             sub: vsBotUnlocked(k) ? L(`已勝 ${bw[k] || 0} 場`, `${bw[k] || 0}勝`, `${bw[k] || 0} wins`) : L('先贏名人一場', '名人に1勝で解放', 'Beat the Master'),
             cls: k === 'skilled' ? 'primary' : 'secondary',
             disabled: !vsBotUnlocked(k),
-            onClick: () => startVersus(null, null, k, [vsMyCharmIds(), []])
+            onClick: () => startVersus(null, null, k, [vsMyLoadout(), []])
           }))
         })
       },
@@ -6516,9 +6516,9 @@
   // 2026-12-08 使用者拍板：不放商店裡買得到的東西，只有金錠和「回饋才有」的彈珠（GIFT_MARBLES）與零件（GIFT_PART_BASE）。
   // ingot = 金錠數；gmarble = 回饋限定彈珠；gpart = 回饋限定零件。之後由伺服器依累積消費發放。
   const SPEND_REWARDS = [
-    { spend: 150, ingot: 50 }, { spend: 300, ingot: 100 }, { spend: 1500, ingot: 200 }, { spend: 4000, ingot: 400 },
-    { spend: 5000, gpart: 'senryo' }, { spend: 6500, ingot: 500 }, { spend: 10000, gmarble: 'kinshachi' }, { spend: 12500, ingot: 800 },
-    { spend: 22000, ingot: 1200 }, { spend: 25000, gpart: 'raiko' }, { spend: 30000, ingot: 1500 }, { spend: 40000, ingot: 2000 },
+    { spend: 150, ingot: 300 }, { spend: 300, ingot: 600 }, { spend: 1500, ingot: 1200 }, { spend: 4000, ingot: 2400 },
+    { spend: 5000, gpart: 'senryo' }, { spend: 6500, ingot: 3000 }, { spend: 10000, gmarble: 'kinshachi' }, { spend: 12500, ingot: 4800 },
+    { spend: 22000, ingot: 7200 }, { spend: 25000, gpart: 'raiko' }, { spend: 30000, ingot: 9000 }, { spend: 40000, ingot: 12000 },
     { spend: 45000, gmarble: 'goyo' }
   ];
   const SPEND_KIND = {
@@ -6534,26 +6534,26 @@
   // 一檔回饋的顯示資料：{ kind, name, draw(cv), lines }
   function spendRewardInfo(t) {
     const blank = cv => { const c = cv.getContext('2d'); const s = cv.width / 48; c.setTransform(s, 0, 0, s, 0, 0); c.clearRect(0, 0, 48, 48); return c; };
-    const only = L('商店買不到，只有儲值回饋拿得到。', 'ショップでは買えない、特典限定。', 'Not sold anywhere; top-up reward only.');
+    const only = L('商店買不到，只有累計好禮拿得到。', 'ショップでは買えない、特典限定。', 'Not sold anywhere; milestone gift only.');
     if (t.charm) {
       const ch = VS_CHARMS[t.charm];
       return { kind: 'charm', name: L(ch.zh, ch.ja, ch.en), draw: cv => drawCharmBadge(cv, t.charm), lines: [`<b>${escHtml(L(...ch.desc(ch.val)))}</b>`, escHtml(L(...ch.tip))] };
     }
     if (t.ingot) {
-      const icon = t.ingot >= 1000 ? 'ingot3' : t.ingot >= 400 ? 'ingot2' : 'ingot';
+      const icon = t.ingot >= 6000 ? 'ingot3' : t.ingot >= 1200 ? 'ingot2' : 'ingot';
       return { kind: 'ingot', name: t.ingot.toLocaleString(), draw: cv => drawModeIcon(cv, icon), lines: [L(`金錠 ${t.ingot.toLocaleString()}，直接加進持有的金錠。`, `金塊 ${t.ingot.toLocaleString()} を加算。`, `${t.ingot.toLocaleString()} ingots added to your total.`)] };
     }
     if (t.gpart) {
       const pt = PARTS[t.gpart];
       return {
         kind: 'gpart', name: L(pt.name, pt.nameJa, pt.nameEn), draw: cv => drawShowaPeg(blank(cv), t.gpart, 24, 24, 15, THEMES[0], 0, 0.3, false, 1),
-        lines: [`<b>${escHtml(pt.short)}</b>　${escHtml(L(pt.desc, pt.descJa, pt.descEn))}`, L('拿到之後，每次進關卡（闖關、無盡）開局都多帶 1 個。每日番付與對戰不能用。', '入手後、ステージ開始時に毎回1個持ち込み。日替わり・対戦では使えません。', 'Once owned, you start every stage run with one. Not usable in Daily or Versus.'), only]
+        lines: [`<b>${escHtml(pt.short)}</b>　${escHtml(L(pt.desc, pt.descJa, pt.descEn))}`, L('拿到之後，闖關、無盡、每日番付、對戰開局都多帶 1 個。', '入手後、ステージ・無限・日替わり・対戦の開始時に1個持ち込み。', 'Once owned, you start every run and every versus match with one.'), only]
       };
     }
     const m = GIFT_MARBLES.find(x => x.id === t.gmarble);
     return {
       kind: 'gmarble', name: L(m.name, m.nameJa, m.nameEn), draw: cv => drawMarbleShowa(blank(cv), m, 24, 24, 15),
-      lines: [`<b>${escHtml(L(m.tag, m.tagJa, m.tagEn))}</b>　${escHtml(L(m.stat, m.statJa, m.statEn))}`, L('在彈珠分頁換上，闖關與無盡可用；對戰不能用。', '玉タブで装備。ステージ・無限で使用可、対戦不可。', 'Equip it in the Marbles tab for stage and endless runs. Not usable in Versus.'), only]
+      lines: [`<b>${escHtml(L(m.tag, m.tagJa, m.tagEn))}</b>　${escHtml(L(m.stat, m.statJa, m.statEn))}`, L('在彈珠分頁換上，闖關、無盡、每日番付都用它；對戰選彈珠時也選得到。', '玉タブで装備。ステージ・無限・日替わりで使用、対戦でも選べます。', 'Equip it in the Marbles tab for stage, endless and daily runs; also selectable in Versus.'), only]
     };
   }
   function buildCharmLadder() {
@@ -6561,7 +6561,6 @@
     const testMode = !shopBillingReady();
     const spent = Math.max(0, Number(save.spendTotal) || 0); // 累計儲值：接上帳單後由伺服器給
     const tiers = spendLadder();
-    const cap = tiers[tiers.length - 1].spend;
     const owns = t => t.charm ? st.unlocked.includes(t.charm)
       : t.gmarble ? save.unlockedMarbles.includes(t.gmarble)
       : t.gpart ? giftPartsOwned().includes(t.gpart)
@@ -6571,9 +6570,8 @@
     const at = t => t.spend ? money(t.spend) : L('新手包', '初心者パック', 'Starter');
     const card = document.createElement('div');
     card.className = 'charm-pouch charm-ladder full-span-card';
-    card.innerHTML = `<div class="charm-pouch-head"><strong>${L('買金錠累計就送，不另外賣', '金塊購入の累計特典', 'Free as your top-ups add up')}</strong><span>${L(`累計 ${money(spent)}`, `累計 ${money(spent)}`, `Total ${money(spent)}`)}</span></div>
-      <div class="spend-road"></div>
-      <p class="charm-pouch-note">${L(`左右滑動看全部 ${tiers.length} 檔。到門檻自動送，不會另外扣錢；最高到 ${money(cap)} 就全部拿齊。限定彈珠與限定零件商店買不到。`, `全${tiers.length}段。到達で自動進呈、追加料金なし。上限 ${money(cap)}。`, `${tiers.length} tiers, swipe to see all. Granted automatically at no extra charge; everything is yours by ${money(cap)}.`)}${testMode ? L(' 試玩期間：點限定彈珠或零件可以先試用。', ' 試遊期間：限定玉・パーツはタップで試用できます。', ' Test period: tap a gift marble or part to try it.') : ''}</p>`;
+    card.innerHTML = `<div class="charm-pouch-head"><strong>${L('累計好禮', '累計特典', 'Milestone Gifts')}</strong><span>${L(`累計 ${money(spent)}`, `累計 ${money(spent)}`, `Total ${money(spent)}`)}</span></div>
+      <div class="spend-road"></div>`;
     const road = card.querySelector('.spend-road');
     let nextCell = null;
     tiers.forEach(t => {
@@ -6620,6 +6618,124 @@
     });
     // 一打開就捲到下一檔
     if (nextCell) requestAnimationFrame(() => { road.scrollLeft = Math.max(0, nextCell.offsetLeft - road.offsetLeft - 8); });
+    return card;
+  }
+
+  // ===== 儲錢罐：對戰贏了往罐子裡存金錠，付費打開全部帶走（規格第 10.4 節）=====
+  const PIGGY = { cap: 3000, onlineWin: 60, botWin: 15, price: 90 };
+  function piggyState() {
+    if (!save.piggy || typeof save.piggy !== 'object') save.piggy = { n: 0 };
+    save.piggy.n = Math.max(0, Math.min(PIGGY.cap, Math.round(save.piggy.n) || 0));
+    return save.piggy;
+  }
+  function piggyTile() {
+    const pg = piggyState();
+    const test = !shopBillingReady();
+    return {
+      icon: 'piggy', title: L('儲錢罐', '貯金壺', 'Piggy Bank'),
+      tag: L(`已存 ${pg.n.toLocaleString()}／${PIGGY.cap.toLocaleString()} 錠`, `${pg.n.toLocaleString()}／${PIGGY.cap.toLocaleString()}`, `${pg.n.toLocaleString()} / ${PIGGY.cap.toLocaleString()}`),
+      badge: pg.n >= PIGGY.cap ? L('滿了', '満杯', 'Full') : `NT$${PIGGY.price}`,
+      sheet: () => ({
+        info: [
+          L(`線上對戰贏一場存 ${PIGGY.onlineWin} 錠，贏店內師傅存 ${PIGGY.botWin} 錠，最多存到 ${PIGGY.cap.toLocaleString()} 錠。`, `オンライン勝利で ${PIGGY.onlineWin}、師匠に勝つと ${PIGGY.botWin}。上限 ${PIGGY.cap.toLocaleString()}。`, `Online win: +${PIGGY.onlineWin}. Beating a house master: +${PIGGY.botWin}. Holds up to ${PIGGY.cap.toLocaleString()}.`),
+          L(`罐子裡現在有 <b>${pg.n.toLocaleString()}</b> 錠。打開就全部帶走，罐子從零再存。`, `現在 <b>${pg.n.toLocaleString()}</b>。開けると全部受け取り、ゼロから再開。`, `It holds <b>${pg.n.toLocaleString()}</b> now. Opening takes it all and resets the jar.`),
+          `<span class="mode-sheet-note">${L('價格暫定。上架後透過 Google Play 帳單購買。', '価格は仮。リリース後 Google Play で購入。', 'Tentative price. Purchased via Google Play billing after launch.')}</span>`
+        ],
+        buttons: [pg.n <= 0
+          ? { label: L('罐子還是空的', 'まだ空です', 'The jar is empty'), disabled: true, cls: 'secondary' }
+          : test
+            ? { label: L(`試玩期間：打開拿 ${pg.n.toLocaleString()} 錠`, `試遊期間：開けて ${pg.n.toLocaleString()} 受け取る`, `Test period: open for ${pg.n.toLocaleString()}`), onClick: () => { save.gems += pg.n; pg.n = 0; persist(); sfxChinJara(); renderHub(); } }
+            : { label: L(`NT$${PIGGY.price} 打開・上架後開放`, `NT$${PIGGY.price}・近日`, `NT$${PIGGY.price} · after launch`), disabled: true }]
+      })
+    };
+  }
+
+  // ===== 賽季通行證：每月一季，打對戰拿點數升階；免費線人人有，付費線要開通（規格第 10.4 節）=====
+  // paid 最後一階的 'title' = 當月限定頭銜（VS_COS.title 裡帶 pass: 月份 的那一款）
+  const PASS = {
+    step: 100, price: 150, onlineWin: 40, onlineLose: 15, botWin: 15,
+    free: [30, 30, 40, 40, 50, 50, 60, 60, 80, 100],
+    paid: [200, 200, 250, 250, 300, 300, 350, 350, 400, 'title']
+  };
+  const PASS_MONTHS = [['睦月', '睦月', 'Mutsuki'], ['如月', '如月', 'Kisaragi'], ['彌生', '弥生', 'Yayoi'], ['卯月', '卯月', 'Uzuki'], ['皐月', '皐月', 'Satsuki'], ['水無月', '水無月', 'Minazuki'],
+    ['文月', '文月', 'Fumizuki'], ['葉月', '葉月', 'Hazuki'], ['長月', '長月', 'Nagatsuki'], ['神無月', '神無月', 'Kannazuki'], ['霜月', '霜月', 'Shimotsuki'], ['師走', '師走', 'Shiwasu']];
+  function passSeason() { const d = new Date(); return { id: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, m: d.getMonth() + 1 }; }
+  function passState() {
+    const se = passSeason();
+    if (!save.pass || typeof save.pass !== 'object' || save.pass.season !== se.id) save.pass = { season: se.id, pts: 0, paid: false, f: [], p: [] };
+    if (!Array.isArray(save.pass.f)) save.pass.f = [];
+    if (!Array.isArray(save.pass.p)) save.pass.p = [];
+    return save.pass;
+  }
+  // 對戰打完：加通行證點數、往儲錢罐存錠。online = 線上對戰（否則是店內師傅）。回傳要顯示的文字
+  function vsMatchRewards(online, won) {
+    const pts = online ? (won ? PASS.onlineWin : PASS.onlineLose) : (won ? PASS.botWin : 0);
+    const jar = won ? (online ? PIGGY.onlineWin : PIGGY.botWin) : 0;
+    if (pts) { const ps = passState(); ps.pts = Math.min(PASS.step * PASS.free.length, (ps.pts || 0) + pts); }
+    if (jar) { const pg = piggyState(); pg.n = Math.min(PIGGY.cap, pg.n + jar); }
+    if (pts || jar) persist();
+    return [pts ? L(`通行證 +${pts} 點`, `パス +${pts}`, `Pass +${pts}`) : '', jar ? L(`儲錢罐 +${jar} 錠`, `貯金壺 +${jar}`, `Jar +${jar}`) : ''].filter(Boolean).join('　');
+  }
+  function buildPassCard() {
+    const ps = passState(), se = passSeason(), test = !shopBillingReady();
+    const N = PASS.free.length;
+    const lv = Math.min(N, Math.floor(ps.pts / PASS.step));
+    const mn = PASS_MONTHS[se.m - 1];
+    const titleIt = VS_COS.title.find(x => x.pass === se.m);
+    const card = document.createElement('div');
+    card.className = 'charm-pouch pass-card full-span-card';
+    card.innerHTML = `<div class="charm-pouch-head"><strong>${L(`賽季通行證・${mn[0]}`, `シーズンパス・${mn[1]}`, `Season Pass · ${mn[2]}`)}</strong><span>${L(`第 ${lv}/${N} 階・${ps.pts} 點`, `${lv}/${N} 段・${ps.pts}`, `Tier ${lv}/${N} · ${ps.pts} pts`)}</span></div>
+      <div class="pass-bar"><i style="width:${Math.min(100, ps.pts / (PASS.step * N) * 100)}%"></i></div>
+      <div class="spend-road"></div><div class="pass-act"></div>`;
+    const road = card.querySelector('.spend-road');
+    let firstOpen = null;
+    for (let i = 0; i < N; i++) {
+      const reached = lv > i;
+      const fGot = ps.f.includes(i), pGot = ps.p.includes(i);
+      const canF = reached && !fGot, canP = reached && ps.paid && !pGot;
+      const isTitle = PASS.paid[i] === 'title';
+      const paidTxt = isTitle ? L(titleIt.zh, titleIt.ja, titleIt.en) : L(`${PASS.paid[i]} 錠`, `${PASS.paid[i]}`, `${PASS.paid[i]}`);
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = `spend-cell pass-cell ${canF || canP ? 'next' : reached ? 'on' : 'locked'}`;
+      cell.innerHTML = `<i class="pass-no">${L(`第 ${i + 1} 階`, `${i + 1} 段`, `Tier ${i + 1}`)}</i>` +
+        `<span class="pass-row ${fGot ? 'got' : ''}"><small>${L('免費', '無料', 'Free')}</small><b>${L(`${PASS.free[i]} 錠`, `${PASS.free[i]}`, `${PASS.free[i]}`)}</b></span>` +
+        `<span class="pass-row paid ${pGot ? 'got' : ''} ${ps.paid ? '' : 'shut'}"><small>${L('付費', '有料', 'Paid')}</small><b>${escHtml(paidTxt)}</b></span>`;
+      cell.addEventListener('click', () => {
+        if (!canF && !canP) { sfxLockClink(); return; }
+        if (canF) { save.gems += PASS.free[i]; ps.f.push(i); }
+        if (canP) {
+          if (isTitle) { vsCosEnsure(); const key = `title:${titleIt.id}`; if (!save.vsCos.owned.includes(key)) save.vsCos.owned.push(key); save.vsCos.equip[0].title = titleIt.id; }
+          else save.gems += PASS.paid[i];
+          ps.p.push(i);
+        }
+        persist(); sfxChinJara(); renderHub();
+      });
+      road.appendChild(cell);
+      if (!firstOpen && (canF || canP || !reached)) firstOpen = cell;
+    }
+    if (firstOpen) requestAnimationFrame(() => { road.scrollLeft = Math.max(0, firstOpen.offsetLeft - road.offsetLeft - 8); });
+    const act = card.querySelector('.pass-act');
+    const rule = document.createElement('button');
+    rule.type = 'button'; rule.className = 'enamel-btn secondary';
+    rule.textContent = L('規則', 'ルール', 'Rules');
+    rule.addEventListener('click', () => openModeSheet({
+      icon: 'pass', title: L('賽季通行證', 'シーズンパス', 'Season Pass'), badge: `NT$${PASS.price}`,
+      sheet: () => ({ info: [
+        L(`線上對戰贏一場 +${PASS.onlineWin} 點、輸一場 +${PASS.onlineLose} 點，贏店內師傅 +${PASS.botWin} 點。每 ${PASS.step} 點升一階，共 ${N} 階。`, `オンライン勝利 +${PASS.onlineWin}、敗北 +${PASS.onlineLose}、師匠に勝利 +${PASS.botWin}。${PASS.step} ごとに1段、全${N}段。`, `Online win +${PASS.onlineWin}, loss +${PASS.onlineLose}, beating a house master +${PASS.botWin}. One tier per ${PASS.step} points, ${N} tiers.`),
+        L(`免費線每階都能領金錠。開通付費線（NT$${PASS.price}）後，每階再多領一份，滿階送當月限定頭銜「${titleIt.zh}」。`, `無料ラインは毎段金塊。有料ライン（NT$${PASS.price}）は追加報酬と今月限定称号「${titleIt.ja}」。`, `The free track pays ingots every tier. The paid track (NT$${PASS.price}) adds a second reward per tier and this month's exclusive title.`),
+        L('每月 1 日換季，點數與階數重算；已經領的東西不會收回。', '毎月1日にリセット。受け取った報酬は残ります。', 'Resets on the 1st of each month. Claimed rewards are kept.')
+      ] })
+    }));
+    act.appendChild(rule);
+    const buy = document.createElement('button');
+    buy.type = 'button';
+    if (ps.paid) { buy.className = 'enamel-btn active-eq'; buy.textContent = L('付費線已開通', '有料ライン開通済み', 'Paid track active'); buy.disabled = true; }
+    else if (test) {
+      buy.className = 'enamel-btn primary'; buy.textContent = L('試玩期間：先開通付費線', '試遊期間：有料ラインを開通', 'Test period: unlock paid track');
+      buy.addEventListener('click', () => { ps.paid = true; persist(); sfxChinJara(); renderHub(); });
+    } else { buy.className = 'enamel-btn primary'; buy.textContent = L(`開通付費線 NT$${PASS.price}・上架後開放`, `有料ライン NT$${PASS.price}・近日`, `Paid track NT$${PASS.price} · after launch`); buy.disabled = true; }
+    act.appendChild(buy);
     return card;
   }
 
@@ -6739,9 +6855,6 @@
         sheet: shopPaidSheet([L('直接開放師範難度、每場對局覆盤、無限次師傅練習。目前試玩期間這些都免費開放。', '師範・振返り・無制限練習。試遊期間は無料。', 'Grandmaster, match review and unlimited practice. Free during the test period.')], 'NT$150')
       }
     ]);
-    // 御守不當成標價商品陳列：和金錠、外觀一起排成一條「儲值回饋」路
-    appendModeHeading(L('儲值回饋', 'チャージ特典', 'Top-up Rewards'));
-    hubContent.appendChild(buildCharmLadder());
     appendModeHeading(L('外觀與活動', '装飾とイベント', 'Cosmetics & Events'));
     appendModeTiles([
       {
@@ -6751,15 +6864,11 @@
           buttons: [{ label: L('逛外觀鋪', '装飾屋へ', 'Browse'), onClick: () => openVsShop() }]
         })
       },
-      {
-        icon: 'pass', title: L('賽季通行證', 'シーズンパス', 'Season Pass'), tag: L('每月一個主題', '毎月テーマ', 'Monthly theme'), badge: L('即將推出', '近日', 'Soon'), dim: true,
-        sheet: () => ({ info: [L('每月一個主題。免費線和付費線都有獎勵：御守、彈珠、外觀。', '毎月テーマ。無料・有料の報酬ライン。', 'Monthly theme with free and paid reward tracks.')], buttons: [{ label: L('即將推出', '近日公開', 'Coming soon'), disabled: true, cls: 'secondary' }] })
-      },
-      {
-        icon: 'piggy', title: L('儲錢罐', '貯金壺', 'Piggy Bank'), tag: L('對戰贏了存錠', '勝つと貯まる', 'Wins fill it'), badge: L('即將推出', '近日', 'Soon'), dim: true,
-        sheet: () => ({ info: [L('對戰贏了往罐子裡存金錠，付小錢打開帶走。', '対戦で勝つと金塊が貯まり、少額で開けられます。', 'Versus wins fill the jar; open it for a small price.')], buttons: [{ label: L('即將推出', '近日公開', 'Coming soon'), disabled: true, cls: 'secondary' }] })
-      }
+      piggyTile()
     ]);
+    hubContent.appendChild(buildPassCard());
+    // 累計回饋卡放最下面：不放標題、不放說明文字，點格子才看細節
+    hubContent.appendChild(buildCharmLadder());
   }
 
   // 右上角金錠計數器：點了直接開商店
@@ -6835,8 +6944,8 @@
       const kExtra = keys[Math.floor(Math.random() * keys.length)];
       inv[kExtra] = 1;
     }
-    // 儲值回饋限定零件：拿到的每種開局多帶 1 個（每日番付大家條件要一樣，不給）
-    if (mode !== 'daily') (Array.isArray(save.giftParts) ? save.giftParts : []).forEach(k => { if (GIFT_PART_BASE[k]) inv[k] = (inv[k] || 0) + 1; });
+    // 儲值回饋限定零件：拿到的每種開局多帶 1 個（每日番付也給，使用者 2026-12-08 拍板）
+    (Array.isArray(save.giftParts) ? save.giftParts : []).forEach(k => { if (GIFT_PART_BASE[k]) inv[k] = (inv[k] || 0) + 1; });
     return inv;
   }
 
@@ -6939,7 +7048,8 @@
     if (mode === 'daily') {
       const dc = getDailyConfig();
       stage = dc.stage;
-      marble = dc.marble;
+      // 每日番付原本大家用同一顆指定彈珠；裝著回饋限定彈珠的人改用自己那顆（使用者 2026-12-08 拍板）
+      marble = marble && marble.gift ? marble : dc.marble;
       dc.relics.forEach(r => starterRelics.push(r));
     }
 
@@ -8267,7 +8377,20 @@
       { id: 't_itto', zh: '一等打手', ja: '一等打ち', en: 'First-Class', rank: 3 },
       { id: 't_meijin', zh: '打珠名人', ja: '玉打ち名人', en: 'Master', rank: 4 },
       { id: 't_tatsujin', zh: '遊技達人', ja: '遊技達人', en: 'Grandmaster', rank: 5 },
-      { id: 't_bancho', zh: '帝都番長', ja: '帝都番長', en: 'Boss of Teito', rank: 6 }
+      { id: 't_bancho', zh: '帝都番長', ja: '帝都番長', en: 'Boss of Teito', rank: 6 },
+      // 賽季通行證付費線滿階的當月限定頭銜（pass = 月份）
+      { id: 's_01', zh: '睦月之星', ja: '睦月の星', en: 'Star of Mutsuki', pass: 1 },
+      { id: 's_02', zh: '如月之星', ja: '如月の星', en: 'Star of Kisaragi', pass: 2 },
+      { id: 's_03', zh: '彌生之星', ja: '弥生の星', en: 'Star of Yayoi', pass: 3 },
+      { id: 's_04', zh: '卯月之星', ja: '卯月の星', en: 'Star of Uzuki', pass: 4 },
+      { id: 's_05', zh: '皐月之星', ja: '皐月の星', en: 'Star of Satsuki', pass: 5 },
+      { id: 's_06', zh: '水無月之星', ja: '水無月の星', en: 'Star of Minazuki', pass: 6 },
+      { id: 's_07', zh: '文月之星', ja: '文月の星', en: 'Star of Fumizuki', pass: 7 },
+      { id: 's_08', zh: '葉月之星', ja: '葉月の星', en: 'Star of Hazuki', pass: 8 },
+      { id: 's_09', zh: '長月之星', ja: '長月の星', en: 'Star of Nagatsuki', pass: 9 },
+      { id: 's_10', zh: '神無月之星', ja: '神無月の星', en: 'Star of Kannazuki', pass: 10 },
+      { id: 's_11', zh: '霜月之星', ja: '霜月の星', en: 'Star of Shimotsuki', pass: 11 },
+      { id: 's_12', zh: '師走之星', ja: '師走の星', en: 'Star of Shiwasu', pass: 12 }
     ]
   };
   const VS_COS_CATS = ['crest', 'trail', 'seal', 'title'];
@@ -8296,7 +8419,9 @@
       : L(`線上對戰 ${a.n} 連勝`, `オンライン ${a.n} 連勝`, `${a.n} online wins in a row`);
   }
   // 對戰平衡：每顆彈珠的落袋倍率（依模擬對戰勝率調整，讓每顆對基本彈珠約五五波）
-  const VS_MARBLE_VAL = { brass: 1, glass: 0.60, iron: 0.64, taichi: 0.75, koban: 0.83, amber: 0.78, jade: 0.79, sakura: 0.87, lucky7: 0.74, shogun: 1.18 };
+  const VS_MARBLE_VAL = { brass: 1, glass: 0.60, iron: 0.64, taichi: 0.75, koban: 0.83, amber: 0.78, jade: 0.79, sakura: 0.87, lucky7: 0.74, shogun: 1.18,
+    // 回饋限定彈珠：刻意比「五五波」的倍率高一截，沒有跑模擬校準，上線前要用 sim 量過再調
+    kinshachi: 0.78, goyo: 0.65 };
   function vsMarbleVal(id) { return VS_MARBLE_VAL[id] || 1; }
   function vsMarbleValText(id) { const v = vsMarbleVal(id); return `${L('落袋', '入賞', 'Payout')} x${v.toFixed(2)}`; }
   const vsBar = document.getElementById('vsBar');
@@ -8424,7 +8549,7 @@
   // 對戰中每一方本回合使用的彈珠（全部開放、數值相同，不看收藏）
   function vsMarble(o) {
     const id = run && run.vs && run.vs.mar ? run.vs.mar[o] : null;
-    return MARBLES.find(x => x.id === id) || MARBLES[0];
+    return marbleById(id) || MARBLES[0];
   }
   function drawVsOwnerRing(c, o, x, y, r) {
     c.save();
@@ -8520,6 +8645,13 @@
     wrap.style.width = wrap.style.height = `${px}px`;
     const cv = document.createElement('canvas');
     cv.width = cv.height = px * 2;
+    if (GIFT_PART_BASE[id]) {
+      const c = cv.getContext('2d'); const k = cv.width / 48;
+      c.setTransform(k, 0, 0, k, 0, 0);
+      drawShowaPeg(c, id, 24, 24, 14, THEMES[0], 0, 0.3, false, 1);
+      wrap.appendChild(cv); wrap.title = L(PARTS[id].name, PARTS[id].nameJa, PARTS[id].nameEn);
+      return wrap;
+    }
     drawCharmBadge(cv, id);
     wrap.appendChild(cv);
     const ch = VS_CHARMS[id];
@@ -8536,7 +8668,8 @@
       const out = [];
       raw.forEach(x => {
         const id = typeof x === 'string' ? x : (x && x.id);
-        if (VS_CHARMS[id] && !out.some(o => o.id === id) && out.length < VS_CHARM_MAX) out.push({ id });
+        if (GIFT_PART_BASE[id]) { if (!out.some(o => o.id === id)) out.push({ id }); return; } // 回饋限定零件：不佔御守名額
+        if (VS_CHARMS[id] && !out.some(o => o.id === id) && out.filter(o => VS_CHARMS[o.id]).length < VS_CHARM_MAX) out.push({ id });
       });
       return out;
     });
@@ -8555,6 +8688,8 @@
     const st = vsCharmState();
     return Object.keys(VS_CHARMS).filter(id => st.unlocked.includes(id) && !st.off.includes(id));
   }
+  // 這一場帶進對戰的東西：御守＋拿到的回饋限定零件
+  function vsMyLoadout() { return vsMyCharmIds().concat((Array.isArray(save.giftParts) ? save.giftParts : []).filter(k => GIFT_PART_BASE[k])); }
   function vsCharmList(charms, o) { const l = charms && charms[o]; return Array.isArray(l) ? l : (l ? [l] : []); }
   function vsCharmOn(o, id) { return !!(run && run.vs && vsCharmList(run.vs.charms, o).some(c => c.id === id)); }
   function vsCharmVal(o, id) { return vsCharmOn(o, id) ? VS_CHARMS[id].val : null; }
@@ -8577,7 +8712,11 @@
   }
 
   function initVersusState() {
-    const starter = () => ({ ...Object.fromEntries(Object.keys(PARTS).map(k => [k, 0])), split: 1, gold: 1 });
+    const starter = o => {
+      const inv = { ...Object.fromEntries(Object.keys(PARTS).map(k => [k, 0])), split: 1, gold: 1 };
+      vsCharmList(vsNextCharms, o).forEach(c => { if (GIFT_PART_BASE[c.id]) inv[c.id] = 1; }); // 回饋限定零件：開局各 1 個
+      return inv;
+    };
     vsCosEnsure();
     const mine = save.vsCos.equip[0];
     const cos = net
@@ -8592,7 +8731,7 @@
       round: 0,
       placer: 0,
       placeOrder: [0, 1],
-      inv: [starter(), starter()],
+      inv: [starter(0), starter(1)],
       drops: [vsRoundDrops(0, 0, vsNextCharms), vsRoundDrops(1, 0, vsNextCharms)],
       charge: [{ on: false, pull: 0, dir: 1 }, { on: false, pull: 0, dir: 1 }],
       cash: [0, 0],
@@ -8756,7 +8895,7 @@
     if (type === 'marble') {
       if (vs.phase !== 'marble' || vs.marLock[o]) return false;
       if (!net && vs.marLock[0] === false && o === 1) return false; // 同機：紅方先選
-      const mo = MARBLES.find(x => x.id === data.id);
+      const mo = marbleById(data.id);
       if (!mo) return false;
       vs.mar[o] = mo.id;
       vs.marLock[o] = true;
@@ -9219,6 +9358,7 @@
         // 跟師傅對打只記勝場，不算排位、不給金錠
         if (!save.vsBotWins || typeof save.vsBotWins !== 'object') save.vsBotWins = {};
         if (champ === 1 - vs.bot.side) { save.vsBotWins[vs.bot.level] = (save.vsBotWins[vs.bot.level] || 0) + 1; persist(); }
+        vsMatchRewards(false, champ === 1 - vs.bot.side); // 通行證點數、儲錢罐
       }
     } else {
       const firstNext = roundWinner >= 0 ? 1 - roundWinner : vs.placeOrder[1];
@@ -9306,7 +9446,8 @@
     }
     if (who >= 0 && !vsMarbleSel) vsMarbleSel = MARBLES[0].id;
     vsMarbleGrid.innerHTML = '';
-    MARBLES.forEach(mo => {
+    // 回饋限定彈珠：這台手機拿到的才列出來
+    MARBLES.concat(GIFT_MARBLES.filter(g => save.unlockedMarbles.includes(g.id))).forEach(mo => {
       const btn = document.createElement('button');
       btn.type = 'button';
       const syn = isMarbleSynergy(ch, mo.id);
@@ -9318,7 +9459,7 @@
       btn.addEventListener('click', () => { vsMarbleSel = mo.id; run.vs.uiKey = ''; });
       vsMarbleGrid.appendChild(btn);
     });
-    const sel = MARBLES.find(x => x.id === vsMarbleSel);
+    const sel = marbleById(vsMarbleSel);
     vsMarbleOk.classList.toggle('hidden', who < 0);
     vsMarbleOk.textContent = sel ? L(`決定：${T(sel, 'name')}`, `決定：${T(sel, 'name')}`, `Lock in: ${T(sel, 'name')}`) : L('決定', '決定', 'Lock in');
     vsMarbleOk.style.background = who >= 0 ? VS_SIDES[who].col : '';
@@ -9727,10 +9868,11 @@
       const grid = document.createElement('div');
       grid.className = 'vs-shop-grid';
       VS_COS[cat].forEach(it => {
-        const card = document.createElement('div');
         const owned = vsCosOwned(cat, it.id);
+        if (it.pass && !owned && it.pass !== passSeason().m) return; // 通行證頭銜：沒拿到的只列當月那一款
+        const card = document.createElement('div');
         const mine = save.vsCos.equip[0][cat] === it.id;
-        card.className = `vs-shop-item ${owned ? 'owned' : ''} ${mine ? 'equipped' : ''} ${it.price >= 3500 || it.rank != null || it.ach ? 'deluxe' : ''}`;
+        card.className = `vs-shop-item ${owned ? 'owned' : ''} ${mine ? 'equipped' : ''} ${it.price >= 3500 || it.rank != null || it.ach || it.pass ? 'deluxe' : ''}`;
         const prev = document.createElement('div');
         prev.className = `vs-shop-prev prev-${cat}`;
         if (cat === 'seal') {
@@ -9759,7 +9901,12 @@
         card.appendChild(nm);
         const act = document.createElement('div');
         act.className = 'vs-shop-act';
-        if (!owned && it.ach) {
+        if (!owned && it.pass) {
+          const lk = document.createElement('span');
+          lk.className = 'vs-shop-rank';
+          lk.textContent = L('本月通行證付費線滿階送', '今月のパス有料ライン最終段', 'This month\'s paid pass, final tier');
+          act.appendChild(lk);
+        } else if (!owned && it.ach) {
           const lk = document.createElement('span');
           lk.className = 'vs-shop-rank';
           lk.textContent = `${vsAchText(it.ach)}（${Math.min(vsAchProgress(it.ach.k), it.ach.n)}/${it.ach.n}）`;
@@ -9934,7 +10081,7 @@
     ladderEnsure().then(l => { if (net) net.lid = l.id; }).catch(() => {});
     net.pinger = setInterval(() => {
       if (!net) return;
-      if (net.role === 'guest' && !net.peer) netSend({ t: 'hello', id: net.id, cos: netMyCos(), charms: vsMyCharmIds(), lid: net.lid || null });
+      if (net.role === 'guest' && !net.peer) netSend({ t: 'hello', id: net.id, cos: netMyCos(), charms: vsMyLoadout(), lid: net.lid || null });
       else if (net.role === 'host') netSend({ t: 'ping', id: net.id, ts: performance.now() });
       else netSend({ t: 'ping', id: net.id, lid: net.lid || null });
       if (net.peer && performance.now() - net.lastRx > NET_TIMEOUT_MS) { netPeerLost(); return; }
@@ -9955,7 +10102,7 @@
     }
     netStartCommon('guest', code);
     netShow('joining', { code });
-    netSend({ t: 'hello', id: net.id, cos: netMyCos(), charms: vsMyCharmIds() });
+    netSend({ t: 'hello', id: net.id, cos: netMyCos(), charms: vsMyLoadout() });
   }
 
   function netPeerLost() {
@@ -9997,7 +10144,7 @@
           net.peerLid = ladderValidId(m.lid);
           netModal.classList.add('hidden');
           // 線上：房主紅方、加入者藍方，各帶自己的御守（伺服器擁有權接上前先信任雙方回報）
-          startVersus(null, null, null, [vsMyCharmIds(), net.peerCharms]);
+          startVersus(null, null, null, [vsMyLoadout(), net.peerCharms]);
           gameView.classList.add('net-mode');
         }
         netSendWelcome();
@@ -10090,7 +10237,7 @@
     });
     vs.inv = m.vs.inv;
     vs.draft = m.vs.draft || null;
-    if (Array.isArray(m.vs.mar)) vs.mar = m.vs.mar.map(x => (MARBLES.find(mo => mo.id === x) ? x : 'brass'));
+    if (Array.isArray(m.vs.mar)) vs.mar = m.vs.mar.map(x => (marbleById(x) ? x : 'brass'));
     if (Array.isArray(m.vs.marLock)) {
       // 自己剛鎖定、房主還沒收到時，先維持本機狀態
       const mine = net.side;
@@ -10511,7 +10658,9 @@
       if (r && r.status === 'done') {
         save.ladder.rating = r.rating; save.ladder.games = r.games; save.ladder.wins = r.wins;
         persist();
+        let seasonTxt = '';
         if (!r.capped) {
+          seasonTxt = vsMatchRewards(true, winner === lad.id); // 通行證點數、儲錢罐
           // 連勝紀錄（成就頭銜用）：贏了 +1，輸或和局歸零
           if (!save.vsAch || typeof save.vsAch !== 'object') save.vsAch = { streak: 0, best: 0 };
           save.vsAch.streak = winner === lad.id ? (save.vsAch.streak || 0) + 1 : 0;
@@ -10526,7 +10675,7 @@
           ? L(`同一對手 24 小時內已達計分上限，本場不加減分（${r.rating}・${ladderTierName(r.rating)}）`, `同じ相手との24時間上限に達したため変動なし（${r.rating}）`, `Daily cap vs this opponent reached; no change (${r.rating})`)
           : L(`排位積分 ${r.before} → ${r.rating}（${d}）・${ladderTierName(r.rating)}${tierUp ? '　階級變動！' : ''}`,
               `ランク ${r.before} → ${r.rating}（${d}）・${ladderTierName(r.rating)}${tierUp ? '　昇降格！' : ''}`,
-              `Rating ${r.before} → ${r.rating} (${d}) · ${ladderTierName(r.rating)}${tierUp ? '  New tier!' : ''}`) + giftTxt);
+              `Rating ${r.before} → ${r.rating} (${d}) · ${ladderTierName(r.rating)}${tierUp ? '  New tier!' : ''}`) + giftTxt + (seasonTxt ? `　${seasonTxt}` : ''));
         return;
       }
       if (r && r.status === 'disputed') { say(L('雙方回報結果不一致，本場不計分。', '双方の結果が一致せず、記録されません。', 'Results disagree; not recorded.')); return; }
