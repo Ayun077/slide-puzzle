@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700&family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+SC:wght@700;900&family=Noto+Serif+TC:wght@700;900&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=60" />
+  <link rel="stylesheet" href="./style.css?v=62" />
   <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 </head>
 <body>
@@ -49,12 +49,21 @@
                 <span class="sign-vinyl-arm" aria-hidden="true"></span>
               </span>
             </button>
+            <div class="purse-col">
             <div class="ingot-box" title="持有金錠">
               <canvas id="ingotIcon" width="32" height="22"></canvas>
               <div class="ingot-nums">
                 <small>金錠</small>
                 <strong id="hubGems">120</strong>
               </div>
+            </div>
+            <div id="kobanBox" class="ingot-box koban-box hidden" title="持有御用金">
+              <canvas id="kobanIcon" width="32" height="44"></canvas>
+              <div class="ingot-nums">
+                <small>御用金</small>
+                <strong id="hubKoban">0</strong>
+              </div>
+            </div>
             </div>
           </div>
         </header>
@@ -436,6 +445,6 @@
 
   <script src="./net-config.js?v=3"></script>
   <script src="./portraits.js?v=2"></script>
-  <script src="./game.js?v=89"></script>
+  <script src="./game.js?v=90"></script>
 </body>
 </html>
