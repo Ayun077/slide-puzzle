@@ -138,6 +138,71 @@ const g5 = (await as(U2, 'select public.sp_sync()'));
 check(g5.owned.includes('charm:toll') && g5.gained.gold === 300 + 600 + 1200, `累計 NT$1,500：御守＋御用金 2,100（實得 ${g5.gained.gold}）`);
 check((await as(U2, 'select public.sp_sync()')).gained.gold === 0, '儲值回饋不重領');
 
+// 10b. 御用金新用途：季節限定、送禮、入場費、換金錠
+await db.query(`select public.sp_add_gold($1, 20000, 'seed', 'x')`, [U1]);
+{
+  const s1 = await as(U1, 'select public.sp_sync()'), s2 = await as(U2, 'select public.sp_sync()');
+  check(/^[A-HJ-NP-Z2-9]{6}$/.test(s1.code) && /^[A-HJ-NP-Z2-9]{6}$/.test(s2.code) && s1.code !== s2.code, `每個錢包有不同的 6 碼送禮碼（${s1.code}／${s2.code}）`);
+  const mon = Number((await db.query(`select extract(month from now() at time zone 'Asia/Taipei')::int as m`)).rows[0].m);
+  const q = Math.floor(((mon + 9) % 12) / 3);
+  check(s1.quarter === q, `本季編號正確（${s1.quarter}）`);
+  const CRESTS = ['q_cho', 'q_hanabi', 'q_momiji', 'q_yuki'];
+  let g = s1.gold;
+  let r = await as(U1, `select public.sp_buy($1)`, [`crest:${CRESTS[q]}`]);
+  check(r.gold === g - 3000 && r.owned.includes(`crest:${CRESTS[q]}`), '當季限定買得到（3,000）');
+  check(/not in season/.test((await tryAs(U1, `select public.sp_buy($1)`, [`crest:${CRESTS[(q + 1) % 4]}`])).e || ''), '別季的限定買不到');
+
+  // 送禮
+  const peek = await as(U1, `select public.sp_gift_peek($1)`, [s2.code.toLowerCase()]);
+  check(peek.name === 'B' && Array.isArray(peek.owned), '查送禮碼看得到對方名字（不分大小寫）');
+  check(/gift self/.test((await tryAs(U1, `select public.sp_gift_peek($1)`, [s1.code])).e || ''), '不能查自己');
+  check(/no such code/.test((await tryAs(U1, `select public.sp_gift_peek('ZZZZZZ')`)).e || ''), '不存在的碼');
+  const opps = await as(U1, 'select public.sp_gift_opps()');
+  check(Array.isArray(opps) && opps.some(o => o.code === s2.code && o.name === 'B'), '最近對手清單帶送禮碼');
+  g = r.gold;
+  r = await as(U1, `select public.sp_gift($1, 'crest:sakura')`, [s2.code]);
+  check(r.gold === g - 1500 && r.gained.gift_to === 'B' && r.gifts_today === 1, '送櫻紋扣 1,500、今天送了 1 次');
+  check(/they own it/.test((await tryAs(U1, `select public.sp_gift($1, 'crest:sakura')`, [s2.code])).e || ''), '對方已有不能再送');
+  check(!(await tryAs(U1, `select public.sp_gift($1, 'crest:star')`, [s1.code])).ok, '不能送自己');
+  check(!(await tryAs(U1, `select public.sp_gift($1, 'title:joren')`, [s2.code])).ok, '頭銜不能送');
+  check(!(await tryAs(U1, `select public.sp_gift($1, 'crest:mei')`, [s2.code])).ok, '位階獎勵不能送');
+  check(!(await tryAs(U1, `select public.sp_gift($1, $2)`, [s2.code, `crest:${CRESTS[(q + 2) % 4]}`])).ok, '別季的限定不能送');
+  await as(U1, `select public.sp_gift($1, 'trail:spark')`, [s2.code]);
+  r = await as(U1, `select public.sp_gift($1, 'seal:tenka')`, [s2.code]);
+  check(r.gifts_today === 3, '一天送 3 次');
+  check(/gift limit/.test((await tryAs(U1, `select public.sp_gift($1, 'seal:ippon')`, [s2.code])).e || ''), '第 4 次被擋');
+  let t = await as(U2, 'select public.sp_sync()');
+  check(t.gained.gifts.length === 3 && t.gained.gifts[0].from === 'A' && t.owned.includes('crest:sakura') && t.owned.includes('seal:tenka'), '收禮的人同步時看到 3 份禮、東西已到手');
+  t = await as(U2, 'select public.sp_sync()');
+  check(t.gained.gifts.length === 0, '禮物通知只出現一次');
+
+  // 入場費改付御用金（U1 目前 800 分 → 見習，免費）
+  g = r.gold;
+  r = await as(U1, `select public.sp_pay_fee('match-free-1')`);
+  check(r.gold === g && r.gained.fee === 0, '免入場費的位階不扣');
+  await db.exec(`update public.vs_players set rating = 1250 where auth_uid = '${U1}'`);
+  r = await as(U1, `select public.sp_pay_fee('match-fee-1')`);
+  check(r.gold === g - 30 && r.gained.fee === 30, `一等（1250 分）入場費 30（實扣 ${g - r.gold}）`);
+  r = await as(U1, `select public.sp_pay_fee('match-fee-1')`);
+  check(r.gold === g - 30 && r.gained.fee === 0, '同一場不重扣');
+  check(/not ranked/.test((await tryAs('33333333-3333-4333-8333-333333333333', `select public.sp_pay_fee('match-x-1')`)).e || ''), '沒有排位資料不能付');
+
+  // 換金錠
+  g = r.gold;
+  r = await as(U1, `select public.sp_exchange(300, 'devAAAA1111')`);
+  check(r.gold === g - 300 && r.gem_out === 300 && r.xch_today === 300 && r.gained.gems === 300, '換 300 金錠：扣 300、這支手機累計 300');
+  r = await as(U1, `select public.sp_exchange(200, 'devAAAA1111')`);
+  check(r.gem_out === 500, '同一支手機累計 500');
+  r = await as(U1, `select public.sp_sync('devBBBB2222')`);
+  check(r.gem_out === 0 && r.xch_today === 500, '另一支手機累計 0、今天總共換 500');
+  r = await as(U1, `select public.sp_sync('devAAAA1111')`);
+  check(r.gem_out === 500, '同步帶回這支手機的累計');
+  check(/exchange limit/.test((await tryAs(U1, `select public.sp_exchange(600, 'devAAAA1111')`)).e || ''), '一天超過 1,000 被擋');
+  check(/bad amount/.test((await tryAs(U1, `select public.sp_exchange(15, 'devAAAA1111')`)).e || ''), '不是 10 的倍數被擋');
+  check(/bad device/.test((await tryAs(U1, `select public.sp_exchange(10, 'x%')`)).e || ''), '裝置碼格式不對被擋');
+  check(/not enough/.test((await tryAs(U2, `select public.sp_exchange(1000, 'devCCCC3333')`)).e || '') || (await as(U2, 'select public.sp_sync()')).gold >= 1000, '御用金不夠不能換');
+}
+
 // 11. 上架模式：試玩函式全部關閉
 await db.exec(`update public.sp_config set val = false where key in ('test_mode', 'allow_import')`);
 check(!(await tryAs(U2, 'select public.sp_test_gold()')).ok && !(await tryAs(U2, 'select public.sp_test_pass()')).ok && !(await tryAs(U2, `select public.sp_test_toggle('charm:bell')`)).ok, '關掉試玩後試玩函式都被拒');

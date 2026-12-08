@@ -7,6 +7,13 @@
 --   * 無課也拿得到御用金：線上對戰每場（伺服器自己查 vs_matches）、每日前三場加碼、通行證免費線第 5／10 階。
 --   * 擁有物（對戰外觀、頭銜、御守、回饋限定彈珠與零件、當月通行證付費線）都記在這裡，改存檔沒有用。
 --
+-- 2026-12-08 加的御用金用途：
+--   * 季節限定外觀：sp_items.q（0 春 3–5 月、1 夏 6–8 月、2 秋 9–11 月、3 冬 12–2 月），只有當季買得到，買了永久擁有。
+--   * 送外觀給朋友：每個錢包有 6 碼送禮碼（sp_wallets.code）。用御用金照原價買下送人，每天最多送 3 次，對方已有的不能送。
+--   * 排位入場費改付御用金：sp_pay_fee 依伺服器上的積分算費用（跟 game.js 的 LADDER_FEES 一樣），同一場只扣一次。
+--   * 御用金換金錠：1 比 1，每天最多 1,000。金錠在手機上，所以伺服器記「這支手機（裝置碼）累計換了多少」，
+--     手機收到後自己補差額：回應掉了下次同步會補；換手機、清資料是新的裝置碼，不會重領。
+--
 -- 安全設計：
 --   * 表全部開 RLS、不給 policy，前端只能呼叫下面的 security definer 函式，而且要登入（authenticated）。
 --   * 每一筆御用金增減都寫進 sp_ledger；(帳號, 原因, 參照) 唯一，同一件事不會領兩次。
@@ -65,8 +72,24 @@ create table if not exists public.sp_items (
   rank       int,
   pass_month int,
   ach_k      text,
-  ach_n      int
+  ach_n      int,
+  q          int                                  -- 季節限定：0 春 1 夏 2 秋 3 冬（台北時間），只有當季買得到
 );
+alter table public.sp_items add column if not exists q int;
+alter table public.sp_wallets add column if not exists code text;
+create unique index if not exists sp_wallets_code_idx on public.sp_wallets (code) where code is not null;
+
+-- 送禮紀錄：收禮的人下次同步時看到一次（seen）
+create table if not exists public.sp_gifts (
+  id         bigserial primary key,
+  from_uid   uuid not null,
+  to_uid     uuid not null,
+  item       text not null,
+  seen       boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists sp_gifts_to_idx on public.sp_gifts (to_uid) where not seen;
+create index if not exists sp_gifts_from_idx on public.sp_gifts (from_uid, created_at desc);
 
 -- 累計儲值回饋：spend 到了就送（gold = 御用金；item = 擁有物）。spend 0 的新手包御守走購買，不在這裡
 create table if not exists public.sp_spend_tiers (
@@ -82,7 +105,8 @@ alter table public.sp_ledger enable row level security;
 alter table public.sp_owned enable row level security;
 alter table public.sp_items enable row level security;
 alter table public.sp_spend_tiers enable row level security;
-revoke all on public.sp_config, public.sp_wallets, public.sp_ledger, public.sp_owned, public.sp_items, public.sp_spend_tiers from anon, authenticated;
+alter table public.sp_gifts enable row level security;
+revoke all on public.sp_config, public.sp_wallets, public.sp_ledger, public.sp_owned, public.sp_items, public.sp_spend_tiers, public.sp_gifts from anon, authenticated;
 
 -- ---------- 目錄（跟 game.js 的 VS_COS、VS_CHARMS、SPEND_REWARDS 對齊；改價格兩邊都要改）----------
 insert into public.sp_items (item, price, rank, pass_month, ach_k, ach_n) values
@@ -103,6 +127,14 @@ insert into public.sp_items (item, price, rank, pass_month, ach_k, ach_n) values
   ('title:s_07', null, null, 7, null, null), ('title:s_08', null, null, 8, null, null), ('title:s_09', null, null, 9, null, null),
   ('title:s_10', null, null, 10, null, null), ('title:s_11', null, null, 11, null, null), ('title:s_12', null, null, 12, null, null)
 on conflict (item) do update set price = excluded.price, rank = excluded.rank, pass_month = excluded.pass_month, ach_k = excluded.ach_k, ach_n = excluded.ach_n;
+
+-- 季節限定（跟 game.js VS_COS 裡帶 q 的對齊）
+insert into public.sp_items (item, price, q) values
+  ('crest:q_cho', 3000, 0), ('trail:q_fubuki', 3000, 0), ('seal:q_hanami', 2500, 0),
+  ('crest:q_hanabi', 3000, 1), ('trail:q_hotaru', 3000, 1), ('seal:q_matsuri', 2500, 1),
+  ('crest:q_momiji', 3000, 2), ('trail:q_ochiba', 3000, 2), ('seal:q_tsukimi', 2500, 2),
+  ('crest:q_yuki', 3000, 3), ('trail:q_konayuki', 3000, 3), ('seal:q_yukimi', 2500, 3)
+on conflict (item) do update set price = excluded.price, q = excluded.q;
 
 insert into public.sp_spend_tiers (spend, gold, item) values
   (150, 300, null), (300, 600, null), (1000, null, 'charm:toll'), (1500, 1200, null), (3000, null, 'charm:free'),
@@ -132,7 +164,26 @@ declare w public.sp_wallets;
 begin
   insert into public.sp_wallets (uid) values (p_uid) on conflict (uid) do nothing;
   select * into w from public.sp_wallets where uid = p_uid for update;
+  if w.code is null then
+    w.code := public.sp_new_code();
+    update public.sp_wallets set code = w.code where uid = p_uid;
+  end if;
   return w;
+end $$;
+
+-- 6 碼送禮碼（不用 0、O、1、I 這些容易看錯的字）
+create or replace function public.sp_new_code()
+returns text language plpgsql volatile security definer set search_path = public as $$
+declare
+  a text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  v text;
+begin
+  loop
+    v := '';
+    for i in 1..6 loop v := v || substr(a, 1 + floor(random() * length(a))::int, 1); end loop;
+    exit when not exists (select 1 from public.sp_wallets where code = v);
+  end loop;
+  return v;
 end $$;
 
 -- 加減御用金並記帳；同一件事（reason + ref）只會成功一次。回傳實際入帳的數字（重複就回 0）
@@ -161,6 +212,17 @@ end $$;
 -- 台北時間的今天與本月（通行證季別、每日加碼用）
 create or replace function public.sp_today() returns date language sql stable as $$ select (now() at time zone 'Asia/Taipei')::date; $$;
 create or replace function public.sp_season() returns text language sql stable as $$ select to_char(now() at time zone 'Asia/Taipei', 'YYYY-MM'); $$;
+-- 季節限定用的季：0 春（3–5 月）1 夏 2 秋 3 冬（12–2 月）
+create or replace function public.sp_quarter() returns int language sql stable as $$
+  select ((extract(month from now() at time zone 'Asia/Taipei')::int + 9) % 12) / 3;
+$$;
+create or replace function public.sp_day_start() returns timestamptz language sql stable as $$
+  select (public.sp_today()::timestamp) at time zone 'Asia/Taipei';
+$$;
+-- 排位名字（送禮時讓雙方知道是誰）
+create or replace function public.sp_name(p_uid uuid) returns text language sql stable security definer set search_path = public as $$
+  select coalesce((select name from public.vs_players where auth_uid = p_uid), '無名氏');
+$$;
 
 -- 錢包現況（給手機）
 create or replace function public.sp_state(p_uid uuid, p_gained json)
@@ -172,6 +234,10 @@ returns json language sql stable security definer set search_path = public as $$
     'pass_claims', coalesce((select json_agg(l.ref) from public.sp_ledger l where l.uid = p_uid and l.reason in ('pass', 'pass_item') and l.ref like public.sp_season() || ':%'), '[]'::json),
     'test', public.sp_cfg('test_mode'),
     'import_ok', public.sp_cfg('allow_import') and not w.imported,
+    'code', w.code,
+    'quarter', public.sp_quarter(),
+    'xch_today', (select coalesce(-sum(l.delta), 0) from public.sp_ledger l where l.uid = p_uid and l.reason = 'exchange' and l.created_at >= public.sp_day_start()),
+    'gifts_today', (select count(*) from public.sp_gifts g where g.from_uid = p_uid and g.created_at >= public.sp_day_start()),
     'gained', p_gained)
   from public.sp_wallets w where w.uid = p_uid;
 $$;
@@ -181,10 +247,11 @@ $$;
 -- 同步：領線上對戰獎勵、位階與成就獎勵、累計儲值回饋，回傳錢包現況與這次新拿到的東西
 -- 對戰獎勵：每場已結算、沒被「同對手每日上限」擋下的線上對局，贏 10、和 7、輸 5；台北時間每天前 3 場各再 +20；
 --          贏的場次另外往儲錢罐存 60（上限 3,000）。只看最近 14 天的對局。
-create or replace function public.sp_sync()
+create or replace function public.sp_sync(p_dev text)
 returns json language plpgsql volatile security definer set search_path = public as $$
 declare
   v_uid  uuid := public.sp_uid();
+  v_gifts json;
   w      public.sp_wallets;
   p      public.vs_players;
   m      record;
@@ -246,8 +313,16 @@ begin
     if st.item is not null and public.sp_give(v_uid, st.item, 'spend') then v_items := v_items || st.item; end if;
   end loop;
 
-  return public.sp_state(v_uid, json_build_object('gold', v_got, 'piggy', v_pig, 'items', to_json(v_items)));
+  -- 朋友送的禮：回傳一次就標成已看
+  select json_agg(json_build_object('item', g.item, 'from', public.sp_name(g.from_uid)) order by g.id) into v_gifts
+    from public.sp_gifts g where g.to_uid = v_uid and not g.seen;
+  update public.sp_gifts set seen = true where to_uid = v_uid and not seen;
+
+  return public.sp_state_dev(v_uid, json_build_object('gold', v_got, 'piggy', v_pig, 'items', to_json(v_items), 'gifts', coalesce(v_gifts, '[]'::json)), p_dev);
 end $$;
+-- 舊版手機不帶裝置碼
+create or replace function public.sp_sync()
+returns json language plpgsql volatile security definer set search_path = public as $$ begin return public.sp_sync(null::text); end $$;
 
 -- 用御用金買目錄上的東西
 create or replace function public.sp_buy(p_item text)
@@ -256,9 +331,11 @@ declare
   v_uid uuid := public.sp_uid();
   w     public.sp_wallets;
   v_price int;
+  v_q     int;
 begin
-  select price into v_price from public.sp_items where item = p_item;
+  select price, q into v_price, v_q from public.sp_items where item = p_item;
   if v_price is null then raise exception 'not for sale'; end if;
+  if v_q is not null and v_q <> public.sp_quarter() then raise exception 'not in season'; end if;
   w := public.sp_wallet_lock(v_uid);
   if exists (select 1 from public.sp_owned where uid = v_uid and item = p_item) then raise exception 'already owned'; end if;
   if w.gold < v_price then raise exception 'not enough gold'; end if;
@@ -315,11 +392,145 @@ begin
   w := public.sp_wallet_lock(v_uid);
   if not public.sp_cfg('allow_import') then raise exception 'import closed'; end if;
   if w.imported then return public.sp_state(v_uid, null); end if;
-  for it in select s.item from public.sp_items s where s.price is not null and s.item = any(coalesce(p_items, '{}')) loop
+  for it in select s.item from public.sp_items s where s.price is not null and s.q is null and s.item = any(coalesce(p_items, '{}')) loop
     if public.sp_give(v_uid, it.item, 'import') then v_items := v_items || it.item; end if;
   end loop;
   update public.sp_wallets set imported = true where uid = v_uid;
   return public.sp_state(v_uid, json_build_object('items', to_json(v_items)));
+end $$;
+
+-- 錢包現況＋這支手機（裝置碼）累計換了多少金錠
+create or replace function public.sp_state_dev(p_uid uuid, p_gained json, p_dev text)
+returns json language sql stable security definer set search_path = public as $$
+  select case when p_dev ~ '^[A-Za-z0-9]{8,40}$'
+    then (public.sp_state(p_uid, p_gained)::jsonb || jsonb_build_object('gem_out',
+      (select coalesce(-sum(l.delta), 0) from public.sp_ledger l where l.uid = p_uid and l.reason = 'exchange' and l.ref like p_dev || ':%')))::json
+    else public.sp_state(p_uid, p_gained) end;
+$$;
+
+-- 御用金換金錠：1 比 1，10 的倍數，每天（台北時間）最多 1,000
+create or replace function public.sp_exchange(p_n int, p_dev text)
+returns json language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_uid uuid := public.sp_uid();
+  w     public.sp_wallets;
+  v_today bigint;
+begin
+  if p_dev is null or p_dev !~ '^[A-Za-z0-9]{8,40}$' then raise exception 'bad device'; end if;
+  if p_n is null or p_n < 10 or p_n % 10 <> 0 then raise exception 'bad amount'; end if;
+  w := public.sp_wallet_lock(v_uid);
+  select coalesce(-sum(delta), 0) into v_today from public.sp_ledger
+    where uid = v_uid and reason = 'exchange' and created_at >= public.sp_day_start();
+  if v_today + p_n > 1000 then raise exception 'exchange limit'; end if;
+  if w.gold < p_n then raise exception 'not enough gold'; end if;
+  perform public.sp_add_gold(v_uid, -p_n, 'exchange', p_dev || ':' || md5(random()::text || clock_timestamp()::text));
+  return public.sp_state_dev(v_uid, json_build_object('gems', p_n), p_dev);
+end $$;
+
+-- 排位入場費改付御用金：費用照伺服器上的積分算（跟 game.js 的 LADDER_TIERS／LADDER_FEES 一樣），同一場只扣一次
+create or replace function public.sp_pay_fee(p_match text)
+returns json language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_uid  uuid := public.sp_uid();
+  w      public.sp_wallets;
+  p      public.vs_players;
+  v_tiers int[] := array[0, 900, 1050, 1200, 1350, 1500, 1700];
+  v_fees  int[] := array[0, 0, 15, 30, 50, 80, 120];
+  v_fee  int := 0;
+  v_paid bigint;
+begin
+  if p_match is null or length(p_match) < 6 or length(p_match) > 64 then raise exception 'bad match id'; end if;
+  select * into p from public.vs_players where auth_uid = v_uid;
+  if p.id is null then raise exception 'not ranked'; end if;
+  for i in reverse 7..1 loop
+    if p.rating >= v_tiers[i] then v_fee := v_fees[i]; exit; end if;
+  end loop;
+  w := public.sp_wallet_lock(v_uid);
+  if v_fee > 0 then
+    if exists (select 1 from public.sp_ledger where uid = v_uid and reason = 'fee' and ref = p_match) then
+      return public.sp_state(v_uid, json_build_object('fee', 0));
+    end if;
+    if w.gold < v_fee then raise exception 'not enough gold'; end if;
+    v_paid := -public.sp_add_gold(v_uid, -v_fee, 'fee', p_match);
+  end if;
+  return public.sp_state(v_uid, json_build_object('fee', coalesce(v_paid, 0)));
+end $$;
+
+-- 送禮前查對方：名字、已經有哪些外觀（有的不能送）
+create or replace function public.sp_gift_peek(p_code text)
+returns json language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_uid uuid := public.sp_uid();
+  v_to  uuid;
+begin
+  select uid into v_to from public.sp_wallets where code = upper(btrim(coalesce(p_code, '')));
+  if v_to is null then raise exception 'no such code'; end if;
+  if v_to = v_uid then raise exception 'gift self'; end if;
+  return json_build_object('code', upper(btrim(p_code)), 'name', public.sp_name(v_to),
+    'owned', coalesce((select json_agg(o.item) from public.sp_owned o where o.uid = v_to and o.item ~ '^(crest|trail|seal):'), '[]'::json));
+end $$;
+
+-- 最近線上對戰過的對手（送禮用；最多 6 位）。對手還沒有錢包就幫他建一個，才有送禮碼
+create or replace function public.sp_gift_opps()
+returns json language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_uid uuid := public.sp_uid();
+  me    public.vs_players;
+  r     record;
+  v_out json[] := '{}';
+  w     public.sp_wallets;
+begin
+  select * into me from public.vs_players where auth_uid = v_uid;
+  if me.id is null then return '[]'::json; end if;
+  for r in
+    select o.auth_uid, o.name, max(m.created_at) as at
+    from public.vs_matches m
+    join public.vs_players o on o.id = case when m.player_a = me.id then m.player_b else m.player_a end
+    where (m.player_a = me.id or m.player_b = me.id) and o.auth_uid is not null and o.auth_uid <> v_uid
+      and m.created_at > now() - interval '30 days'
+    group by o.auth_uid, o.name
+    order by max(m.created_at) desc
+    limit 6
+  loop
+    insert into public.sp_wallets (uid) values (r.auth_uid) on conflict (uid) do nothing;
+    select * into w from public.sp_wallets where uid = r.auth_uid;
+    if w.code is null then
+      w.code := public.sp_new_code();
+      update public.sp_wallets set code = w.code where uid = r.auth_uid and code is null;
+      select * into w from public.sp_wallets where uid = r.auth_uid;
+    end if;
+    v_out := v_out || json_build_object('code', w.code, 'name', r.name);
+  end loop;
+  return to_json(v_out);
+end $$;
+
+-- 送外觀：照原價扣自己的御用金，東西直接進對方的擁有物；每天最多送 3 次；對方已有、自己送自己都不行
+create or replace function public.sp_gift(p_code text, p_item text)
+returns json language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_uid uuid := public.sp_uid();
+  w     public.sp_wallets;
+  v_to  uuid;
+  v_price int;
+  v_q   int;
+begin
+  select uid into v_to from public.sp_wallets where code = upper(btrim(coalesce(p_code, '')));
+  if v_to is null then raise exception 'no such code'; end if;
+  if v_to = v_uid then raise exception 'gift self'; end if;
+  if p_item !~ '^(crest|trail|seal):' then raise exception 'not for sale'; end if;
+  select price, q into v_price, v_q from public.sp_items where item = p_item;
+  if v_price is null then raise exception 'not for sale'; end if;
+  if v_q is not null and v_q <> public.sp_quarter() then raise exception 'not in season'; end if;
+  w := public.sp_wallet_lock(v_uid);
+  if (select count(*) from public.sp_gifts where from_uid = v_uid and created_at >= public.sp_day_start()) >= 3 then
+    raise exception 'gift limit';
+  end if;
+  if exists (select 1 from public.sp_owned where uid = v_to and item = p_item) then raise exception 'they own it'; end if;
+  if w.gold < v_price then raise exception 'not enough gold'; end if;
+  if public.sp_add_gold(v_uid, -v_price, 'gift', p_item || ':' || v_to::text) = 0 then raise exception 'they own it'; end if;
+  perform public.sp_give(v_to, p_item, 'gift');
+  insert into public.sp_gifts (from_uid, to_uid, item) values (v_uid, v_to, p_item);
+  return public.sp_state(v_uid, json_build_object('gift_to', public.sp_name(v_to), 'gift_item', p_item));
 end $$;
 
 -- ---------- 試玩期間（sp_config.test_mode = true）才能用；上架前關掉 ----------
@@ -387,6 +598,21 @@ revoke execute on function public.sp_wallet_lock(uuid) from public, anon, authen
 revoke execute on function public.sp_add_gold(uuid, bigint, text, text) from public, anon, authenticated;
 revoke execute on function public.sp_give(uuid, text, text) from public, anon, authenticated;
 revoke execute on function public.sp_state(uuid, json) from public, anon, authenticated;
+revoke execute on function public.sp_state_dev(uuid, json, text) from public, anon, authenticated;
+revoke execute on function public.sp_new_code() from public, anon, authenticated;
+revoke execute on function public.sp_name(uuid) from public, anon, authenticated;
+revoke execute on function public.sp_sync(text) from public, anon;
+revoke execute on function public.sp_exchange(int, text) from public, anon;
+revoke execute on function public.sp_pay_fee(text) from public, anon;
+revoke execute on function public.sp_gift_peek(text) from public, anon;
+revoke execute on function public.sp_gift_opps() from public, anon;
+revoke execute on function public.sp_gift(text, text) from public, anon;
+grant execute on function public.sp_sync(text) to authenticated;
+grant execute on function public.sp_exchange(int, text) to authenticated;
+grant execute on function public.sp_pay_fee(text) to authenticated;
+grant execute on function public.sp_gift_peek(text) to authenticated;
+grant execute on function public.sp_gift_opps() to authenticated;
+grant execute on function public.sp_gift(text, text) to authenticated;
 revoke execute on function public.sp_sync() from public, anon;
 revoke execute on function public.sp_buy(text) from public, anon;
 revoke execute on function public.sp_pass_claim(text, text, int) from public, anon;
