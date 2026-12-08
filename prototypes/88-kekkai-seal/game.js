@@ -160,9 +160,7 @@
   };
   // 事務所各分頁裡有哪幾區
   const SHOP_SECTIONS = {
-    thread: [['thread', '']],
-    stamp: [['stamp', '封印章'], ['fx', '封印演出']],
-    paper: [['paper', '和紙'], ['fuda', '符紙']],
+    look: [['thread', '紅線'], ['stamp', '封印章'], ['fx', '封印演出'], ['paper', '和紙'], ['fuda', '符紙']],
     decor: [['moon', '圓窗的月'], ['shide', '紙垂'], ['bgm', '留聲機']]
   };
 
@@ -3228,12 +3226,11 @@
   // Shrine Restoration (古社修繕) Meta Modal
   // =========================================================
   // 事務所分成三頁；試穿中的外觀（還沒買也能先看）
-  let shopTab = 'thread';
+  let shopTab = 'look';
   let shopTry = null; // { thread, stamp }
 
   function updateShopPreview() {
-    // 執照分頁固定展示附贈的那一組
-    const lic = shopTab === 'license' ? { thread: LICENSE_LOOKS[0], stamp: LICENSE_LOOKS[1] } : null;
+    const lic = null;
     const thread = (lic && lic.thread) || (shopTry && shopTry.thread) || meta.look.thread || 'shu';
     const stamp = STAMP_STYLES.find((d) => d.id === ((lic && lic.stamp) || (shopTry && shopTry.stamp) || meta.look.stamp)) || STAMP_STYLES[0];
     const th = THREAD_STYLES.find((d) => d.id === thread) || THREAD_STYLES[0];
@@ -3244,7 +3241,7 @@
     shopPreviewStamp.textContent = stamp.char;
     const fuda = FUDA_STYLES.find((d) => d.id === ((!lic && shopTry && shopTry.fuda) || meta.look.fuda)) || FUDA_STYLES[0];
     shopPreview.dataset.fuda = fuda.id;
-    shopPreviewCap.textContent = shopTab === 'paper' ? `${paper.name}・${fuda.name}` : `${th.name}・${stamp.name}`;
+    shopPreviewCap.textContent = shopTry && (shopTry.paper || shopTry.fuda) && !shopTry.thread && !shopTry.stamp ? `${paper.name}・${fuda.name}` : `${th.name}・${stamp.name}`;
   }
 
   function shopBadge(text, cls, disabled, onClick) {
@@ -3273,22 +3270,15 @@
     mg.className = 'shop-magatama';
     mg.innerHTML = magatamaHtml(meta.magatama);
     shrineBalance.append(rank, mg);
-    // 執照分頁：這個平台不賣、也沒買過的話就不顯示
-    const showLicense = hasNoAds() || !!(Platform && Platform.canPurchase);
-    if (!showLicense && shopTab === 'license') shopTab = 'thread';
-    shopTabs.querySelectorAll('.washi-tab').forEach((t) => {
-      if (t.dataset.tab === 'license') t.classList.toggle('hidden', !showLicense);
-      t.classList.toggle('active', t.dataset.tab === shopTab);
-    });
-    shopPreview.classList.toggle('hidden', shopTab === 'item' || shopTab === 'decor');
+    if (!shopTabs.querySelector(`.washi-tab[data-tab="${shopTab}"]`)) shopTab = 'look';
+    shopTabs.querySelectorAll('.washi-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === shopTab));
+    shopPreview.classList.toggle('hidden', shopTab !== 'look');
     updateShopPreview();
     shrineList.innerHTML = '';
-    if (shopTab === 'item') {
-      renderShopItems();
-      return;
-    }
-    if (shopTab === 'license') {
-      renderShopLicense();
+    if (shopTab === 'item' || shopTab === 'supply') {
+      renderShopItems(shopTab === 'supply');
+      // 永久執照：這個平台不賣、也沒買過的話就不顯示
+      if (shopTab === 'supply' && (hasNoAds() || !!(Platform && Platform.canPurchase))) renderShopLicense();
       return;
     }
     (SHOP_SECTIONS[shopTab] || []).forEach(([kind, label]) => {
@@ -3310,9 +3300,27 @@
     if (!t) return;
     shopTab = t.dataset.tab;
     renderShrineModal();
+    shrineList.scrollTop = 0;
   });
 
-  function renderShopItems() {
+  /** 勾玉不夠時的按鈕：寫出還差多少，點了直接跳到「補給」分頁 */
+  function shortBadge(cost) {
+    const b = shopBadge(`還差 ${cost - meta.magatama}`, 'need', false, () => {
+      shopTab = 'supply';
+      shopTry = null;
+      renderShrineModal();
+      shrineList.scrollTop = 0;
+    });
+    b.title = '勾玉不夠，去補給';
+    return b;
+  }
+  /** 花勾玉的按鈕：買得起就是價錢，買不起就是「還差 N」 */
+  function costBadge(cost, onBuy) {
+    return meta.magatama >= cost ? shopBadge(magatamaHtml(cost, 'sm'), 'buy', false, onBuy) : shortBadge(cost);
+  }
+
+  /** 道具分頁（續命符、古社修繕）與補給分頁（香油錢、勾玉直購）共用同一種列 */
+  function renderShopItems(supply) {
     if (meta.refund > 0 && !meta.refundSeen) {
       const note = document.createElement('div');
       note.className = 'shrine-note';
@@ -3374,23 +3382,23 @@
     };
 
     // 道具：續命符（無盡委託用，可重複購買）
-    const have = meta.items.revive || 0;
-    const full = have >= REVIVE_MAX;
-    const affordRevive = !full && meta.magatama >= REVIVE_COST;
-    addRow('revive', '續命符', `持有 ${have}/${REVIVE_MAX}`,
-      '無盡委託專用：靈火耗盡時保留陣形、靈火回滿，繼續這一夜。每次挑戰限用一張。',
-      shopBadge(full ? '已帶滿' : magatamaHtml(REVIVE_COST, 'sm'), full ? 'own' : 'buy', !affordRevive, () => {
-        if (!affordRevive) return;
-        meta.magatama -= REVIVE_COST;
-        meta.items.revive = have + 1;
-        afterShopChange();
-      }));
+    if (!supply) {
+      const have = meta.items.revive || 0;
+      const full = have >= REVIVE_MAX;
+      addRow('revive', '續命符', `持有 ${have}/${REVIVE_MAX}`,
+        '無盡委託專用：靈火耗盡時保留陣形、靈火回滿，繼續這一夜。每次挑戰限用一張。',
+        full ? shopBadge('已帶滿', 'own', true) : costBadge(REVIVE_COST, () => {
+          meta.magatama -= REVIVE_COST;
+          meta.items.revive = have + 1;
+          afterShopChange();
+        }));
+    }
 
     // 激勵廣告：每天限 AD_DAILY_MAX 次
     const today = getTodayKey();
     const used = meta.adDaily.date === today ? meta.adDaily.n : 0;
     const left = Math.max(0, AD_DAILY_MAX - used);
-    addRow('saisen', '香油錢', `今日剩 ${left}/${AD_DAILY_MAX}`,
+    if (supply) addRow('saisen', '香油錢', `今日剩 ${left}/${AD_DAILY_MAX}`,
       hasNoAds()
         ? `有永久執照，不用看廣告：每次 +${AD_MAGATAMA} 勾玉。`
         : `看一段廣告，參拜的人會多投一點：每次 +${AD_MAGATAMA} 勾玉。`,
@@ -3406,16 +3414,24 @@
         });
       }));
 
-    // 直購勾玉：這個平台有賣東西才顯示
-    if (Platform && Platform.canPurchase) {
+    // 直購勾玉：這個平台有賣東西才顯示。2×2 價格磚，說明只寫一次
+    if (supply && Platform && Platform.canPurchase) {
       const sec = document.createElement('div');
       sec.className = 'shop-sec';
       sec.textContent = '勾玉直購';
-      shrineList.appendChild(sec);
+      const grid = document.createElement('div');
+      grid.className = 'pack-grid';
       MAGATAMA_PACKS.forEach((pack) => {
         const price = Platform.priceOf(pack.sku) || pack.price;
         const label = `勾玉 ×${pack.amount}`;
-        const badge = shopBadge(price, 'buy', buying, () => {
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'pack-tile';
+        tile.disabled = buying;
+        tile.setAttribute('aria-label', `${label} ${price}`);
+        tile.innerHTML = `${magatamaHtml(pack.amount, 'pack')}<span class="pack-price" data-no-i18n></span>`;
+        tile.querySelector('.pack-price').textContent = price;
+        tile.addEventListener('click', () => {
           if (buying) return;
           buying = true;
           renderShrineModal();
@@ -3434,23 +3450,25 @@
               renderShrineModal();
             });
         });
-        badge.dataset.noI18n = '';
-        addRow('magatama', '勾玉', `×${pack.amount}`, '付款完成後立刻入帳，可重複購買。', badge);
+        grid.appendChild(tile);
       });
-      const sec2 = document.createElement('div');
-      sec2.className = 'shop-sec';
-      sec2.textContent = '古社修繕';
-      shrineList.appendChild(sec2);
+      const note = document.createElement('div');
+      note.className = 'pack-note';
+      note.textContent = '付款完成後立刻入帳，可重複購買。';
+      shrineList.append(sec, grid, note);
     }
+    if (supply) return;
 
+    const secShrine = document.createElement('div');
+    secShrine.className = 'shop-sec';
+    secShrine.textContent = '古社修繕';
+    shrineList.appendChild(secShrine);
     SHRINE_DEFS.forEach((def) => {
       const curLv = meta.shrine[def.id] || 0;
       const isMax = curLv >= def.costs.length;
       const cost = isMax ? 0 : def.costs[curLv];
-      const canAfford = !isMax && meta.magatama >= cost;
       addRow('stele', def.name, `Lv.${curLv}/${def.costs.length}`, def.desc,
-        shopBadge(isMax ? '已圓滿' : magatamaHtml(cost, 'sm'), isMax ? 'own' : 'buy', !canAfford, () => {
-          if (!canAfford) return;
+        isMax ? shopBadge('已圓滿', 'own', true) : costBadge(cost, () => {
           meta.magatama -= cost;
           meta.shrine[def.id] = curLv + 1;
           afterShopChange();
@@ -3492,6 +3510,10 @@
   function renderShopLicense() {
     const owned = hasNoAds();
     const price = (Platform && Platform.priceOf(SKU_NO_ADS)) || LICENSE_PRICE_FALLBACK;
+    const licSec = document.createElement('div');
+    licSec.className = 'shop-sec';
+    licSec.textContent = '執照';
+    shrineList.appendChild(licSec);
     const card = document.createElement('div');
     card.className = `license-card${owned ? ' is-owned' : ''}`;
     const head = document.createElement('div');
@@ -4584,7 +4606,7 @@
         ? shopBadge('換上', 'own', false, equip)
         : def.unlock
           ? shopBadge(def.unlock === 'license' ? '執照附贈' : '天亮後取得', 'buy', true)
-          : shopBadge(magatamaHtml(def.cost, 'sm'), 'buy', !afford, equip);
+          : (afford ? shopBadge(magatamaHtml(def.cost, 'sm'), 'buy', false, equip) : shortBadge(def.cost));
     card.append(sw, nm, ds, badge);
     const tryOn = () => {
       shopTry = { ...(shopTry || {}), [kind]: def.id };
