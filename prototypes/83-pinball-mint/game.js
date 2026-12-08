@@ -8530,6 +8530,42 @@
         [[0.35, 2.4], [0.65, -2], [1, 1.2]].forEach(([f, off]) => c.lineTo(nx * (r + 4 + f * 8) + px * off, ny * (r + 4 + f * 8) + py * off));
         c.strokeStyle = '#cfeaff'; c.lineWidth = 1.4; c.stroke();
       }
+    } else if (crestId === 'mei') {
+      // 名人：紫底金字、金色雙環，三枚菱形慢慢繞
+      disc('#5a2f7a', 0.86); glyph(GOLD, 0.9);
+      c.beginPath(); c.arc(0, 0, R - 2, 0, TAU); c.strokeStyle = 'rgba(245, 220, 140, 0.55)'; c.lineWidth = 1; c.stroke();
+      for (let i = 0; i < 3; i++) {
+        const a = t * 0.9 + i * TAU / 3;
+        c.save(); c.translate(Math.cos(a) * R, Math.sin(a) * R); c.rotate(a);
+        c.beginPath(); c.moveTo(0, -3.4); c.lineTo(2.2, 0); c.lineTo(0, 3.4); c.lineTo(-2.2, 0); c.closePath();
+        c.fillStyle = '#e8c8ff'; c.fill(); c.strokeStyle = GOLD; c.lineWidth = 0.8; c.stroke(); c.restore();
+      }
+    } else if (crestId === 'tatsu') {
+      // 達人：朱底金字，外圈一圈跳動的火焰
+      for (let i = 0; i < 10; i++) {
+        const a = i * TAU / 10 + t * 0.6, h = 5 + Math.sin(t * 9 + i * 1.7) * 2.2, w = 0.22;
+        c.beginPath();
+        c.moveTo(Math.cos(a - w) * (r + 1), Math.sin(a - w) * (r + 1));
+        c.quadraticCurveTo(Math.cos(a) * (r + h * 0.6), Math.sin(a) * (r + h * 0.6), Math.cos(a + 0.05) * (r + 1 + h), Math.sin(a + 0.05) * (r + 1 + h));
+        c.quadraticCurveTo(Math.cos(a) * (r + h * 0.4), Math.sin(a) * (r + h * 0.4), Math.cos(a + w) * (r + 1), Math.sin(a + w) * (r + 1));
+        c.closePath(); c.fillStyle = i % 2 ? '#ffb347' : '#ff6a3d'; c.fill();
+      }
+      disc('#a3241d', 0.86); glyph(GOLD, 0.9);
+    } else if (crestId === 'ban') {
+      // 番長：黑底金字、金色光芒放射＋外圈雙金環，最高位階最華麗
+      c.save(); c.rotate(t * 0.5);
+      for (let i = 0; i < 12; i++) {
+        const a = i * TAU / 12, len = (i % 2 ? 5 : 8) + Math.sin(t * 4 + i) * 1.2;
+        c.beginPath();
+        c.moveTo(Math.cos(a - 0.12) * (r + 1), Math.sin(a - 0.12) * (r + 1));
+        c.lineTo(Math.cos(a) * (r + 1 + len), Math.sin(a) * (r + 1 + len));
+        c.lineTo(Math.cos(a + 0.12) * (r + 1), Math.sin(a + 0.12) * (r + 1));
+        c.closePath(); c.fillStyle = i % 2 ? '#f5dc8c' : '#ffd24a'; c.fill();
+      }
+      c.restore();
+      disc('#1a120c', 0.88);
+      c.beginPath(); c.arc(0, 0, r * 0.74, 0, TAU); c.strokeStyle = GOLD; c.lineWidth = 0.9; c.stroke();
+      glyph('#ffd24a', 0.82);
     }
     c.restore();
   }
@@ -13159,23 +13195,36 @@
       const isPlaying = (eq && !previewRecordId) || isPrev;
 
       const row = document.createElement('div');
-      row.className = `jukebox-row ${isPlaying ? 'playing' : ''}`;
+      row.className = `jukebox-row${isPlaying ? ' playing' : ''}${owned ? ' owned' : ''}`;
+      const disc = document.createElement('div');
+      disc.className = 'jukebox-disc';
       const cv = document.createElement('canvas');
-      cv.width = 36; cv.height = 36;
-      drawVinylRecord(cv.getContext('2d'), rec, 18, 18, 15);
-      row.appendChild(cv);
+      cv.width = 88; cv.height = 88;
+      const dc = cv.getContext('2d');
+      dc.scale(2, 2);
+      drawVinylRecord(dc, rec, 22, 22, 20);
+      disc.appendChild(cv);
+      row.appendChild(disc);
 
+      // 說明文字開頭本來就寫了 BPM，拿掉免得跟 BPM 標籤重複
+      const descTxt = String(L(rec.desc, rec.jaDesc, rec.enDesc)).replace(/^\s*\d+\s*BPM\s*/i, '');
       const meta = document.createElement('div');
       meta.className = 'jukebox-meta';
-      meta.innerHTML = `<strong>${L(rec.name, rec.ja, rec.en)}</strong><span>${rec.bpm} BPM · ${L(rec.desc, rec.jaDesc, rec.enDesc)}</span>`;
+      meta.innerHTML = `<strong>${L(rec.name, rec.ja, rec.en)}</strong><span><em class="jukebox-bpm">${rec.bpm} BPM</em>${descTxt}</span>`;
       row.appendChild(meta);
 
       const acts = document.createElement('div');
       acts.className = 'jukebox-acts';
-      if (owned) {
+      if (owned && eq && !isPrev) {
+        const on = document.createElement('span');
+        on.className = 'jukebox-now';
+        on.textContent = save.settings.bgm ? `♪ ${L('播放中', '再生中', 'Playing')}` : L('使用中', '選択中', 'Selected');
+        acts.appendChild(on);
+      } else if (owned) {
         const btn = document.createElement('button');
-        btn.className = eq && !isPrev ? 'enamel-btn active-eq' : 'enamel-btn secondary';
-        btn.textContent = eq && !isPrev ? L('播放中', '再生中', 'Playing') : L('換曲', '選曲', 'Select');
+        btn.type = 'button';
+        btn.className = 'enamel-btn secondary';
+        btn.textContent = L('換這首', '選曲', 'Select');
         btn.addEventListener('click', () => {
           previewRecordId = null;
           save.equippedRecord = rec.id;
@@ -13188,8 +13237,11 @@
         acts.appendChild(btn);
       } else {
         const prevBtn = document.createElement('button');
-        prevBtn.className = `enamel-btn ${isPrev ? 'audition-on' : 'secondary'}`;
-        prevBtn.textContent = isPrev ? L('停止', '停止', 'Stop') : L('試聽', '試聴', 'Preview');
+        prevBtn.type = 'button';
+        prevBtn.className = `jukebox-audition${isPrev ? ' on' : ''}`;
+        prevBtn.textContent = isPrev ? '■' : '▶';
+        prevBtn.title = isPrev ? L('停止試聽', '試聴停止', 'Stop preview') : L('試聽', '試聴', 'Preview');
+        prevBtn.setAttribute('aria-label', prevBtn.title);
         prevBtn.addEventListener('click', () => {
           toggleRecordPreview(rec.id);
           renderJukeboxList();
@@ -13197,9 +13249,11 @@
         acts.appendChild(prevBtn);
 
         const buyBtn = document.createElement('button');
-        buyBtn.className = 'enamel-btn primary';
-        buyBtn.textContent = `${L('購買', '購入', 'Buy')} (${rec.price})`;
+        buyBtn.type = 'button';
+        buyBtn.className = 'enamel-btn primary jukebox-buy';
+        buyBtn.innerHTML = `${L('購買', '購入', 'Buy')} <b>${rec.price}</b>`;
         buyBtn.disabled = save.gems < rec.price;
+        if (buyBtn.disabled) buyBtn.title = L(`金錠不足（還差 ${rec.price - save.gems}）`, `金塊不足（あと ${rec.price - save.gems}）`, `Need ${rec.price - save.gems} more`);
         buyBtn.addEventListener('click', () => {
           if (save.gems >= rec.price) {
             previewRecordId = null;
