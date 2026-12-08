@@ -8,9 +8,12 @@
 --   * 擁有物（對戰外觀、頭銜、御守、回饋限定彈珠與零件、當月通行證付費線）都記在這裡，改存檔沒有用。
 --
 -- 2026-12-08 加的御用金用途：
---   * 季節限定外觀：sp_items.q（0 春 3–5 月、1 夏 6–8 月、2 秋 9–11 月、3 冬 12–2 月），只有當季買得到，買了永久擁有。
+--   * 新外觀 12 款（蝶舞、花火、紅葉、雪華、花吹雪…）：原本做成季節限定，使用者嫌四季輪替太久，改成一般商品隨時可買。
+--     sp_items.q（限定季別）欄位保留但目前沒有商品使用。
 --   * 送外觀給朋友：每個錢包有 6 碼送禮碼（sp_wallets.code）。用御用金照原價買下送人，每天最多送 3 次，對方已有的不能送。
 --   * 排位入場費改付御用金：sp_pay_fee 依伺服器上的積分算費用（跟 game.js 的 LADDER_FEES 一樣），同一場只扣一次。
+--   * 好友名冊（2026-12-08）：輸入送禮碼就互相加為好友（上限 50 人），看得到對方的位階、是否在線、開著的房號。
+--     在線 = 5 分鐘內有同步；房號 = 對方開房後 15 分鐘內、還沒人加入。
 --   * 御用金換金錠：1 比 1，不設上限（使用者 2026-12-08 拍板）。金錠在手機上，所以伺服器記「這支手機（裝置碼）累計換了多少」，
 --     手機收到後自己補差額：回應掉了下次同步會補；換手機、清資料是新的裝置碼，不會重領。
 --
@@ -73,7 +76,7 @@ create table if not exists public.sp_items (
   pass_month int,
   ach_k      text,
   ach_n      int,
-  q          int                                  -- 季節限定：0 春 1 夏 2 秋 3 冬（台北時間），只有當季買得到
+  q          int                                  -- 限定季別（0 春 1 夏 2 秋 3 冬，台北時間）；目前沒有商品使用
 );
 alter table public.sp_items add column if not exists q int;
 alter table public.sp_wallets add column if not exists code text;
@@ -91,6 +94,17 @@ create table if not exists public.sp_gifts (
 create index if not exists sp_gifts_to_idx on public.sp_gifts (to_uid) where not seen;
 create index if not exists sp_gifts_from_idx on public.sp_gifts (from_uid, created_at desc);
 
+-- 好友：雙向各存一列（A 加 B 就寫 A→B 與 B→A）
+create table if not exists public.sp_friends (
+  uid        uuid not null,
+  friend     uuid not null,
+  created_at timestamptz not null default now(),
+  primary key (uid, friend)
+);
+alter table public.sp_wallets add column if not exists seen_at timestamptz;   -- 最後一次同步（好友看在線用）
+alter table public.sp_wallets add column if not exists room text;             -- 開著的線上對戰房號（4 位數）
+alter table public.sp_wallets add column if not exists room_at timestamptz;
+
 -- 累計儲值回饋：spend 到了就送（gold = 御用金；item = 擁有物）。spend 0 的新手包御守走購買，不在這裡
 create table if not exists public.sp_spend_tiers (
   spend int  not null,
@@ -106,7 +120,8 @@ alter table public.sp_owned enable row level security;
 alter table public.sp_items enable row level security;
 alter table public.sp_spend_tiers enable row level security;
 alter table public.sp_gifts enable row level security;
-revoke all on public.sp_config, public.sp_wallets, public.sp_ledger, public.sp_owned, public.sp_items, public.sp_spend_tiers, public.sp_gifts from anon, authenticated;
+alter table public.sp_friends enable row level security;
+revoke all on public.sp_config, public.sp_wallets, public.sp_ledger, public.sp_owned, public.sp_items, public.sp_spend_tiers, public.sp_gifts, public.sp_friends from anon, authenticated;
 
 -- ---------- 目錄（跟 game.js 的 VS_COS、VS_CHARMS、SPEND_REWARDS 對齊；改價格兩邊都要改）----------
 insert into public.sp_items (item, price, rank, pass_month, ach_k, ach_n) values
@@ -128,12 +143,12 @@ insert into public.sp_items (item, price, rank, pass_month, ach_k, ach_n) values
   ('title:s_10', null, null, 10, null, null), ('title:s_11', null, null, 11, null, null), ('title:s_12', null, null, 12, null, null)
 on conflict (item) do update set price = excluded.price, rank = excluded.rank, pass_month = excluded.pass_month, ach_k = excluded.ach_k, ach_n = excluded.ach_n;
 
--- 季節限定（跟 game.js VS_COS 裡帶 q 的對齊）
+-- 四季主題外觀（id 前綴 q_ 是當初做季節限定留下的；現在一般販售，q 一律 null）
 insert into public.sp_items (item, price, q) values
-  ('crest:q_cho', 3000, 0), ('trail:q_fubuki', 3000, 0), ('seal:q_hanami', 2500, 0),
-  ('crest:q_hanabi', 3000, 1), ('trail:q_hotaru', 3000, 1), ('seal:q_matsuri', 2500, 1),
-  ('crest:q_momiji', 3000, 2), ('trail:q_ochiba', 3000, 2), ('seal:q_tsukimi', 2500, 2),
-  ('crest:q_yuki', 3000, 3), ('trail:q_konayuki', 3000, 3), ('seal:q_yukimi', 2500, 3)
+  ('crest:q_cho', 3000, null), ('trail:q_fubuki', 3000, null), ('seal:q_hanami', 2500, null),
+  ('crest:q_hanabi', 3000, null), ('trail:q_hotaru', 3000, null), ('seal:q_matsuri', 2500, null),
+  ('crest:q_momiji', 3000, null), ('trail:q_ochiba', 3000, null), ('seal:q_tsukimi', 2500, null),
+  ('crest:q_yuki', 3000, null), ('trail:q_konayuki', 3000, null), ('seal:q_yukimi', 2500, null)
 on conflict (item) do update set price = excluded.price, q = excluded.q;
 
 insert into public.sp_spend_tiers (spend, gold, item) values
@@ -266,6 +281,7 @@ declare
   v_add  bigint;
 begin
   w := public.sp_wallet_lock(v_uid);
+  update public.sp_wallets set seen_at = now() where uid = v_uid;
   select * into p from public.vs_players where auth_uid = v_uid;
 
   if p.id is not null then
@@ -529,6 +545,71 @@ begin
   return public.sp_state(v_uid, json_build_object('gift_to', public.sp_name(v_to), 'gift_item', p_item));
 end $$;
 
+-- ---------- 好友名冊 ----------
+-- 名冊：自己的送禮碼＋每位好友的名字、積分、在線、開著的房號（在線的排前面）
+create or replace function public.sp_friend_list()
+returns json language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_uid uuid := public.sp_uid();
+  w     public.sp_wallets;
+begin
+  w := public.sp_wallet_lock(v_uid);
+  update public.sp_wallets set seen_at = now() where uid = v_uid;
+  return json_build_object('code', w.code, 'max', 50,
+    'friends', coalesce((select json_agg(x order by x.online desc, x.room is null, x.name) from (
+      select fw.code, public.sp_name(f.friend) as name, p.rating, coalesce(p.games, 0) as games, coalesce(p.wins, 0) as wins,
+        coalesce(fw.seen_at > now() - interval '5 minutes', false) as online,
+        case when fw.room_at > now() - interval '15 minutes' then fw.room end as room
+      from public.sp_friends f
+      join public.sp_wallets fw on fw.uid = f.friend
+      left join public.vs_players p on p.auth_uid = f.friend
+      where f.uid = v_uid) x), '[]'::json));
+end $$;
+
+-- 用送禮碼加好友（直接互相加）。已經是好友就當作成功
+create or replace function public.sp_friend_add(p_code text)
+returns json language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_uid uuid := public.sp_uid();
+  v_to  uuid;
+begin
+  perform public.sp_wallet_lock(v_uid);
+  select uid into v_to from public.sp_wallets where code = upper(btrim(coalesce(p_code, '')));
+  if v_to is null then raise exception 'no such code'; end if;
+  if v_to = v_uid then raise exception 'friend self'; end if;
+  if not exists (select 1 from public.sp_friends where uid = v_uid and friend = v_to) then
+    if (select count(*) from public.sp_friends where uid = v_uid) >= 50 then raise exception 'friend limit'; end if;
+    if (select count(*) from public.sp_friends where uid = v_to) >= 50 then raise exception 'their friends full'; end if;
+    insert into public.sp_friends (uid, friend) values (v_uid, v_to), (v_to, v_uid) on conflict do nothing;
+  end if;
+  return public.sp_friend_list();
+end $$;
+
+-- 刪好友（兩邊都刪）
+create or replace function public.sp_friend_remove(p_code text)
+returns json language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_uid uuid := public.sp_uid();
+  v_to  uuid;
+begin
+  select uid into v_to from public.sp_wallets where code = upper(btrim(coalesce(p_code, '')));
+  if v_to is not null then
+    delete from public.sp_friends where (uid = v_uid and friend = v_to) or (uid = v_to and friend = v_uid);
+  end if;
+  return public.sp_friend_list();
+end $$;
+
+-- 開房時公布房號給好友看（null = 收起來：有人加入或離開房間）
+create or replace function public.sp_room(p_room text)
+returns json language plpgsql volatile security definer set search_path = public as $$
+declare v_uid uuid := public.sp_uid();
+begin
+  if p_room is not null and p_room !~ '^[0-9]{4}$' then raise exception 'bad room'; end if;
+  perform public.sp_wallet_lock(v_uid);
+  update public.sp_wallets set room = p_room, room_at = case when p_room is null then null else now() end, seen_at = now() where uid = v_uid;
+  return json_build_object('ok', true);
+end $$;
+
 -- ---------- 試玩期間（sp_config.test_mode = true）才能用；上架前關掉 ----------
 
 -- 御守、回饋限定彈珠與零件：點一下拿來試用，再點一下收回
@@ -609,6 +690,14 @@ grant execute on function public.sp_pay_fee(text) to authenticated;
 grant execute on function public.sp_gift_peek(text) to authenticated;
 grant execute on function public.sp_gift_opps() to authenticated;
 grant execute on function public.sp_gift(text, text) to authenticated;
+revoke execute on function public.sp_friend_list() from public, anon;
+revoke execute on function public.sp_friend_add(text) from public, anon;
+revoke execute on function public.sp_friend_remove(text) from public, anon;
+revoke execute on function public.sp_room(text) from public, anon;
+grant execute on function public.sp_friend_list() to authenticated;
+grant execute on function public.sp_friend_add(text) to authenticated;
+grant execute on function public.sp_friend_remove(text) to authenticated;
+grant execute on function public.sp_room(text) to authenticated;
 revoke execute on function public.sp_sync() from public, anon;
 revoke execute on function public.sp_buy(text) from public, anon;
 revoke execute on function public.sp_pass_claim(text, text, int) from public, anon;

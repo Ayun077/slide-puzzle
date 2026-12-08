@@ -3597,21 +3597,14 @@ html[data-lang="ja"] .charm-cell.locked::after { content: '未解放'; }
 @keyframes ntBoss { from { box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2.5px rgba(245, 200, 74, 0.8), 0 0 0 1px #1a0f09, 0 0 8px rgba(255, 210, 90, 0.6); } to { box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2.5px rgba(255, 230, 140, 1), 0 0 0 1px #1a0f09, 0 0 16px rgba(255, 210, 90, 1); } }
 @media (prefers-reduced-motion: reduce) { .name-title[class*="nt-t_"] { animation: none; } }
 
-/* ===== 御用金新用途（2026-12-08）：季節限定、送禮、送禮碼 ===== */
+/* ===== 御用金新用途（2026-12-08）：送禮、送禮碼、四季主題落款 ===== */
 .vs-shop-code { display: block; margin-top: 4px; font-size: 12px; }
 .vs-shop-code b { font-family: ui-monospace, Consolas, monospace; font-size: 14px; letter-spacing: 0.12em; padding: 0 6px; margin: 0 2px; color: #2b1910; background: linear-gradient(180deg, #fff3cf, #f0cc66); border: 1px solid #7a5215; border-radius: 3px; }
 .vs-shop-code small { display: block; opacity: 0.7; font-size: 11px; }
-.vs-shop-tag.season { color: #fff8ea; border-color: #2b1b12; }
-.vs-shop-tag.season-0 { background: linear-gradient(180deg, #f29bbf, #c45a7a); }
-.vs-shop-tag.season-1 { background: linear-gradient(180deg, #4a6fd0, #1b2350); }
-.vs-shop-tag.season-2 { background: linear-gradient(180deg, #e2622b, #9a2a14); }
-.vs-shop-tag.season-3 { background: linear-gradient(180deg, #8fbde6, #3a6ea8); }
-.vs-shop-item.offseason { filter: grayscale(0.75); opacity: 0.72; }
-.vs-shop-item.offseason .vs-shop-rank { color: #5a4a3a; }
 .vs-shop-gift { flex: 0 0 auto; padding: 2px 7px; font: 900 12px var(--font-display, serif); color: #7a1f1a; background: linear-gradient(180deg, #fff3cf, #f0cc66); border: 1.5px solid #7a1f1a; border-radius: 4px; cursor: pointer; }
 .vs-shop-gift:active { transform: translateY(1px); }
 
-/* 季節落款 */
+/* 四季主題落款 */
 .vs-seal.seal-q_hanami { --seal-rot: -6deg; color: #8a2346; background: radial-gradient(circle at 30% 30%, #fff5f8, #f9bfd0 75%); border: 2.5px solid #c45a7a; border-radius: 14px; box-shadow: 0 0 0 3px #fff0f5, 0 0 0 4.5px #c45a7a; }
 .vs-seal.seal-q_hanami::after { content: '✿'; position: absolute; right: -10px; top: -11px; font-size: 0.62em; color: #e27a9a; animation: vsSealSpin 6s linear infinite; }
 .vs-seal.seal-q_matsuri { --seal-rot: 4deg; color: #fff8ea; background: linear-gradient(180deg, #1b2350, #3a1d5a); border: 3px solid #f5dc8c; box-shadow: 0 0 10px rgba(255, 140, 200, 0.6), 0 0 18px rgba(120, 200, 255, 0.35); text-shadow: 0 0 6px #ff7ab8; animation: vsSealStamp 0.42s cubic-bezier(0.2, 1.5, 0.4, 1) both, vsSealGlow 1.2s 0.42s ease-in-out infinite; }
@@ -3694,3 +3687,35 @@ html[data-lang="ja"] .charm-cell.locked::after { content: '未解放'; }
   .jukebox-vol-wrap { flex: 1 1 100%; justify-content: flex-start; }
   .jukebox-vol-wrap .showa-range { max-width: none; }
 }
+
+/* ===== 好友名冊（2026-12-08） ===== */
+.friends-card { max-width: 440px; text-align: left; }
+.friends-card h2, .friends-card .hanko-seal { display: block; width: max-content; margin-left: auto; margin-right: auto; }
+.friends-body h4 { margin: 12px 0 6px; font-size: 13px; }
+.fr-code { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: #24150d; color: #f3e6cb; border: 1.5px solid #5c3f29; border-radius: 4px; font-size: 12px; }
+.fr-code b { flex: 1; font: 900 20px ui-monospace, Consolas, monospace; letter-spacing: 0.18em; color: var(--brass-hi, #f5dc8c); }
+.fr-code .enamel-btn { width: auto; margin: 0; padding: 4px 12px; font-size: 12px; }
+.fr-note, .fr-hint { font-size: 12px; line-height: 1.6; color: #6e5844; margin: 6px 0; }
+.fr-hint { font-size: 11px; opacity: 0.85; }
+.fr-list { display: flex; flex-direction: column; gap: 6px; max-height: 42dvh; overflow-y: auto; padding-right: 3px; }
+.fr-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: #fbf4e4; border: 1.5px solid #c9b48e; border-left: 4px solid #c9b48e; border-radius: 4px; }
+.fr-row.online { border-left-color: #1c5e48; }
+.fr-main { flex: 1; min-width: 0; }
+.fr-main b { display: block; font-size: 14px; color: #241912; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fr-main small { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 11px; color: #8a6d4b; margin-top: 2px; }
+.fr-st { display: inline-flex; align-items: center; gap: 4px; font-weight: 900; }
+.fr-st::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.fr-st.on { color: #1c5e48; }
+.fr-st.off { color: #a8957c; }
+.fr-st.room { color: #a82b24; }
+.fr-st.room::before { animation: frPulse 1.2s ease-in-out infinite; }
+@keyframes frPulse { 50% { opacity: 0.25; } }
+.fr-acts { display: flex; align-items: center; gap: 5px; flex: none; }
+.fr-acts .enamel-btn { width: auto; margin: 0; padding: 5px 10px; font-size: 12px; }
+.fr-del { min-width: 28px; height: 28px; padding: 0 6px; font: 900 13px var(--font-display, serif); color: #8a6d4b; background: transparent; border: 1.5px solid #c9b48e; border-radius: 4px; cursor: pointer; }
+.fr-del.sure { color: #fff8ea; background: #a82b24; border-color: #7a1f1a; font-size: 11px; }
+.vs-shop-friends { margin-left: 6px; padding: 1px 8px; font: 800 11px var(--font-display, serif); color: #1c5e48; background: #eef5ee; border: 1px solid #1c5e48; border-radius: 3px; cursor: pointer; }
+.vs-shop-giftto { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; padding: 5px 8px; font-size: 12px; color: #7a1f1a; background: rgba(245, 220, 140, 0.4); border: 1px dashed #a82b24; border-radius: 4px; }
+.vs-shop-giftto-x { padding: 1px 8px; font-size: 11px; background: #fff8ea; border: 1px solid #7a1f1a; border-radius: 3px; cursor: pointer; }
+.vs-shop-gift.hot { color: #fff8ea; background: linear-gradient(180deg, #d04a3a, #8a231c); animation: partQuickUp 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .fr-st.room::before, .vs-shop-gift.hot { animation: none; } }

@@ -4,7 +4,7 @@
 // 3. 買外觀走 sp_buy，價格與餘額看伺服器
 // 4. 連勝頭銜伺服器沒有資料，保留手機判斷的
 // 5. 沒有伺服器的版本維持本機金錠邏輯
-// 6. 換金錠（裝置碼、回應掉了補發）、收禮、季節、入場費改付御用金
+// 6. 換金錠（裝置碼、回應掉了補發）、收禮、入場費改付御用金
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -94,7 +94,7 @@ const check = (ok, msg) => { if (!ok) fail++; console.log(`${ok ? 'OK ' : 'NG '}
   check(api.passState().paid === true && api.passState().p.includes(0), '通行證付費線開通與領獎紀錄來自伺服器');
 }
 
-// 6. 御用金新用途：換金錠、收禮、季節限定、入場費
+// 6. 御用金新用途：換金錠、收禮、入場費
 {
   const srv = fakeServer();
   srv.gold = 2000; srv.imported = true;
@@ -121,8 +121,6 @@ const check = (ok, msg) => { if (!ok) fail++; console.log(`${ok ? 'OK ' : 'NG '}
   await api.walletSync();
   check(api.vsCosOwned('seal', 'tenka'), '朋友送的落款同步後到手');
 
-  // 季節：伺服器說現在是冬（3）
-  check(api.walletQuarter() === 3, '季別以伺服器為準');
 
   // 入場費：預設用金錠；切成御用金而且夠才用御用金
   api.save.ladder = { id: '00000000-0000-4000-8000-000000000001', rating: 1250, games: 5, wins: 3, auth: true };
@@ -133,47 +131,12 @@ const check = (ok, msg) => { if (!ok) fail++; console.log(`${ok ? 'OK ' : 'NG '}
   check(api.ladderCanPayFee() === true, '金錠不夠但御用金夠，也能進排位');
   api.save.feeKoban = false;
   check(api.ladderCanPayFee() === false, '金錠不夠、沒切御用金，擋下');
-}
 
-// 6. 御用金新用途：換金錠、收禮、季節限定、入場費
-{
-  const srv = fakeServer();
-  srv.gold = 2000; srv.imported = true;
-  const api = loadShowaHeadless(GAME, HTML, { save: { gems: 100, tutorialDone: true, playerName: '測試', walletImported: true }, net: NET, fetch: srv.fetch });
-  await api.walletSync();
-  const dev = api.walletDev();
-  check(/^[A-Za-z0-9]{8,40}$/.test(dev) && api.walletDev() === dev && srv.calls.some(c => c.path.endsWith('/sp_sync') && c.body.p_dev === dev), '同步帶裝置碼，碼固定不變');
-  await api.walletRpc('sp_exchange', { p_n: 300, p_dev: dev });
-  check(api.save.gems === 400 && api.walletGold() === 1700, '換 300：金錠 +300、御用金 -300');
-  await api.walletSync();
-  check(api.save.gems === 400, '再同步不重複加金錠');
-  srv.dropNext = true;
-  try { await api.walletRpc('sp_exchange', { p_n: 100, p_dev: dev }); } catch (_) {}
-  check(api.save.gems === 400, '回應掉了：先不加');
-  await api.walletSync();
-  check(api.save.gems === 500, '回應掉了：下次同步補上 100');
-  // 別的手機（新的存檔、新的裝置碼）不會領到這支手機換的
-  const api2 = loadShowaHeadless(GAME, HTML, { save: { gems: 0, tutorialDone: true, walletImported: true }, net: NET, fetch: srv.fetch });
-  await api2.walletSync();
-  check(api2.save.gems === 0 && api2.walletDev() !== dev, '另一支手機不會重領');
-
-  // 收禮
-  srv.gifts.push({ item: 'seal:tenka', from: '阿明' });
-  await api.walletSync();
-  check(api.vsCosOwned('seal', 'tenka'), '朋友送的落款同步後到手');
-
-  // 季節：伺服器說現在是冬（3）
-  check(api.walletQuarter() === 3, '季別以伺服器為準');
-
-  // 入場費：預設用金錠；切成御用金而且夠才用御用金
-  api.save.ladder = { id: '00000000-0000-4000-8000-000000000001', rating: 1250, games: 5, wins: 3, auth: true };
-  check(api.ladderFeeByKoban(30) === false, '預設入場費付金錠');
-  api.save.feeKoban = true;
-  check(api.ladderFeeByKoban(30) === true && api.ladderFeeByKoban(999999) === false, '切成御用金：夠才用御用金');
-  api.save.gems = 0;
-  check(api.ladderCanPayFee() === true, '金錠不夠但御用金夠，也能進排位');
-  api.save.feeKoban = false;
-  check(api.ladderCanPayFee() === false, '金錠不夠、沒切御用金，擋下');
+  // 好友名冊：開房時公布房號、收起來送 null
+  api.friendRoomSet('1234'); api.friendRoomSet(null);
+  await new Promise(r => setTimeout(r, 20));
+  const rooms = srv.calls.filter(c => c.path.endsWith('/sp_room')).map(c => c.body.p_room);
+  check(rooms.includes('1234') && rooms.includes(null), '開房公布房號給好友、收起時送 null');
 }
 
 // 5. 沒有伺服器

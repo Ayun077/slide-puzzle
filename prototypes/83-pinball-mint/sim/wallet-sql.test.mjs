@@ -149,8 +149,9 @@ await db.query(`select public.sp_add_gold($1, 20000, 'seed', 'x')`, [U1]);
   const CRESTS = ['q_cho', 'q_hanabi', 'q_momiji', 'q_yuki'];
   let g = s1.gold;
   let r = await as(U1, `select public.sp_buy($1)`, [`crest:${CRESTS[q]}`]);
-  check(r.gold === g - 3000 && r.owned.includes(`crest:${CRESTS[q]}`), '當季限定買得到（3,000）');
-  check(/not in season/.test((await tryAs(U1, `select public.sp_buy($1)`, [`crest:${CRESTS[(q + 1) % 4]}`])).e || ''), '別季的限定買不到');
+  check(r.gold === g - 3000 && r.owned.includes(`crest:${CRESTS[q]}`), '四季主題珠紋買得到（3,000）');
+  r = await as(U1, `select public.sp_buy($1)`, [`crest:${CRESTS[(q + 1) % 4]}`]);
+  check(r.owned.includes(`crest:${CRESTS[(q + 1) % 4]}`), '不是本季的主題外觀也隨時買得到（不做季節限定）');
 
   // 送禮
   const peek = await as(U1, `select public.sp_gift_peek($1)`, [s2.code.toLowerCase()]);
@@ -159,14 +160,13 @@ await db.query(`select public.sp_add_gold($1, 20000, 'seed', 'x')`, [U1]);
   check(/no such code/.test((await tryAs(U1, `select public.sp_gift_peek('ZZZZZZ')`)).e || ''), '不存在的碼');
   const opps = await as(U1, 'select public.sp_gift_opps()');
   check(Array.isArray(opps) && opps.some(o => o.code === s2.code && o.name === 'B'), '最近對手清單帶送禮碼');
-  g = r.gold;
+  g = (await as(U1, 'select public.sp_sync()')).gold;
   r = await as(U1, `select public.sp_gift($1, 'crest:sakura')`, [s2.code]);
   check(r.gold === g - 1500 && r.gained.gift_to === 'B' && r.gifts_today === 1, '送櫻紋扣 1,500、今天送了 1 次');
   check(/they own it/.test((await tryAs(U1, `select public.sp_gift($1, 'crest:sakura')`, [s2.code])).e || ''), '對方已有不能再送');
   check(!(await tryAs(U1, `select public.sp_gift($1, 'crest:star')`, [s1.code])).ok, '不能送自己');
   check(!(await tryAs(U1, `select public.sp_gift($1, 'title:joren')`, [s2.code])).ok, '頭銜不能送');
   check(!(await tryAs(U1, `select public.sp_gift($1, 'crest:mei')`, [s2.code])).ok, '位階獎勵不能送');
-  check(!(await tryAs(U1, `select public.sp_gift($1, $2)`, [s2.code, `crest:${CRESTS[(q + 2) % 4]}`])).ok, '別季的限定不能送');
   await as(U1, `select public.sp_gift($1, 'trail:spark')`, [s2.code]);
   r = await as(U1, `select public.sp_gift($1, 'seal:tenka')`, [s2.code]);
   check(r.gifts_today === 3, '一天送 3 次');
@@ -202,6 +202,50 @@ await db.query(`select public.sp_add_gold($1, 20000, 'seed', 'x')`, [U1]);
   check(/bad amount/.test((await tryAs(U1, `select public.sp_exchange(15, 'devAAAA1111')`)).e || ''), '不是 10 的倍數被擋');
   check(/bad device/.test((await tryAs(U1, `select public.sp_exchange(10, 'x%')`)).e || ''), '裝置碼格式不對被擋');
   check(/not enough/.test((await tryAs(U2, `select public.sp_exchange(1000, 'devCCCC3333')`)).e || '') || (await as(U2, 'select public.sp_sync()')).gold >= 1000, '御用金不夠不能換');
+}
+
+// 10c. 好友名冊：用好友碼互加、看在線與房號、刪除
+{
+  const c1 = (await as(U1, 'select public.sp_friend_list()')).code, c2 = (await as(U2, 'select public.sp_friend_list()')).code;
+  let f = await as(U1, 'select public.sp_friend_list()');
+  check(Array.isArray(f.friends) && f.friends.length === 0 && f.max === 50, '一開始沒有好友');
+  check(/friend self/.test((await tryAs(U1, `select public.sp_friend_add($1)`, [c1])).e || ''), '不能加自己');
+  check(/no such code/.test((await tryAs(U1, `select public.sp_friend_add('ZZZZZZ')`)).e || ''), '不存在的碼');
+  f = await as(U1, `select public.sp_friend_add($1)`, [c2.toLowerCase()]);
+  check(f.friends.length === 1 && f.friends[0].code === c2 && f.friends[0].name === 'B' && f.friends[0].online === true, '加好友：看得到名字、剛同步過算在線');
+  let g = await as(U2, 'select public.sp_friend_list()');
+  check(g.friends.length === 1 && g.friends[0].code === c1, '對方那邊也自動成為好友');
+  f = await as(U1, `select public.sp_friend_add($1)`, [c2]);
+  check(f.friends.length === 1, '重複加不會多一筆');
+  check(typeof f.friends[0].rating === 'number', '帶積分');
+  // 在線：5 分鐘沒同步就離線
+  await db.exec(`update public.sp_wallets set seen_at = now() - interval '6 minutes' where uid = '${U2}'`);
+  f = await as(U1, 'select public.sp_friend_list()');
+  check(f.friends[0].online === false && f.friends[0].room === null, '6 分鐘沒同步：離線、沒有房號');
+  // 房號：開房公布、15 分鐘後失效、收起來就沒了
+  await as(U2, `select public.sp_room('4321')`);
+  f = await as(U1, 'select public.sp_friend_list()');
+  check(f.friends[0].room === '4321' && f.friends[0].online === true, '好友開房：看得到房號');
+  check(!(await tryAs(U2, `select public.sp_room('12ab')`)).ok, '房號格式不對被拒');
+  await db.exec(`update public.sp_wallets set room_at = now() - interval '16 minutes' where uid = '${U2}'`);
+  f = await as(U1, 'select public.sp_friend_list()');
+  check(f.friends[0].room === null, '開房超過 15 分鐘就不顯示');
+  await as(U2, `select public.sp_room('4321')`);
+  await as(U2, `select public.sp_room(null)`);
+  f = await as(U1, 'select public.sp_friend_list()');
+  check(f.friends[0].room === null, '有人加入（收起房號）後不顯示');
+  // 上限 50
+  await db.exec(`insert into public.sp_friends (uid, friend) select '${U1}', gen_random_uuid() from generate_series(1, 49)`);
+  const U3 = '33333333-3333-4333-8333-333333333333';
+  const c3 = (await as(U3, 'select public.sp_friend_list()')).code;
+  check(/friend limit/.test((await tryAs(U1, `select public.sp_friend_add($1)`, [c3])).e || ''), '好友滿 50 人不能再加');
+  check(/their friends full/.test((await tryAs(U3, `select public.sp_friend_add($1)`, [c1])).e || ''), '對方滿 50 人也不能加');
+  await db.exec(`delete from public.sp_friends where uid = '${U1}' and friend not in ('${U2}')`);
+  // 刪除：兩邊都刪
+  f = await as(U1, `select public.sp_friend_remove($1)`, [c2]);
+  g = await as(U2, 'select public.sp_friend_list()');
+  check(f.friends.length === 0 && g.friends.length === 0, '刪好友：兩邊都刪掉');
+  check(!(await tryAs(U1, 'select count(*) from public.sp_friends')).ok, '前端不能直接讀好友表');
 }
 
 // 11. 上架模式：試玩函式全部關閉
