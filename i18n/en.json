@@ -1762,5 +1762,15 @@
  "用時 %s": "Time %s",
  "今日剩 %d 次": "%d tries left today",
  "更多設定": "More settings",
- "致謝與授權#短": "Credits"
+ "致謝與授權#短": "Credits",
+ "今日委託": "Today's Request",
+ "今日委託#短": "Request",
+ "每天會有一位動物訪客上門，請你幫忙找一樣東西（魚、素材或料理）。\n要什麼、還差什麼、怎麼煮，都寫在營地的「今日委託」裡，東西夠了點一下就交出去。\n謝禮是金幣和一封信，信也收在同一頁。": "Each day an animal visitor drops by and asks for one thing (a fish, a material or a dish).\nWhat they want, what you still need and how to cook it are all under \"Today's Request\" at camp. Once you have it, one tap hands it over.\nYou get coins and a letter in return, and the letters are kept on the same page.",
+ "還差 %d 條，到小池塘釣": "%d more fish needed. Catch them at the pond",
+ "還差 %d 個，營地採收或森林探險會撿到": "%d more needed. Harvest at camp or find them on expeditions",
+ "煮這道還差魚，到小池塘釣": "You need more fish to cook this. Catch some at the pond",
+ "煮這道還差「%s」，營地採收或森林探險會撿到": "You still need \"%s\" to cook this. Harvest at camp or find it on expeditions",
+ "煮好交給牠": "Cook & hand over",
+ "去釣魚": "Go fishing",
+ "收到的信": "Letters"
 }

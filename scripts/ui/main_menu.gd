@@ -4,6 +4,7 @@ extends Control
 
 const Ui = preload("res://scripts/ui/ui.gd")
 const Session = preload("res://scripts/core/session.gd")
+const Visitors = preload("res://scripts/core/visitors.gd")
 const LevelLib = preload("res://scripts/core/level_library.gd")
 const PlayerName = preload("res://scripts/core/player_name.gd")
 const PictureView = preload("res://scripts/ui/picture_view.gd")
@@ -413,10 +414,10 @@ func show_cabin(area: String = "") -> void:
 		var ripe_n := (room.growth_ripe as Array).size()
 		if ripe_n > 0:
 			act_specs.append([tr("採收 %d") % ripe_n, _harvest_all, Color("#d9f0c4")])
-		if st.owns("campfire"):
-			act_specs.append([Ui.short("營火料理"), adventure.show_cooking, Color("#fde2c4")])
+		# 2026-12-08 開發者：營火料理＋信箱＋訪客合成一顆「今日委託」（有新信或東西夠交時變色）
 		var unread := int(st.data["visitors"]["unread"])
-		act_specs.append([tr("信箱") + (" (%d)" % unread if unread > 0 else ""), forest.show_mailbox, Ui.DANGER if unread > 0 else Color("#f3e3d3")])
+		var req_hot: bool = unread > 0 or Visitors.can_deliver(st, SaveData.today()) or (bool(Visitors.state(st, SaveData.today())["done"]) and not bool(Visitors.state(st, SaveData.today())["claimed"]))
+		act_specs.append([Ui.short("今日委託") + (" (%d)" % unread if unread > 0 else ""), forest.show_request, Ui.DANGER if req_hot else Color("#fde2c4")])
 		var nl: String = forest.night_label()
 		if nl != "":
 			act_specs.append([nl, forest.start_night, Color("#c9bfe0")])
@@ -555,10 +556,8 @@ func _on_camp_tap(what: String) -> void:
 		_harvest([int(what.substr(8))])
 	elif what == "pond":
 		forest.start_fishing()
-	elif what == "campfire":
-		adventure.show_cooking()
-	elif what == "mailbox":
-		forest.show_mailbox()
+	elif what in ["campfire", "mailbox"]:
+		forest.show_request()
 	elif what == "house":
 		show_cabin("in")
 

@@ -2538,7 +2538,7 @@ func _test_korean() -> void:
 		for k in ["營火料理#短", "湖邊船屋#短", "樹屋#短", "山頂#短"]:
 			check(d.has(k) and not ("#" in String(d[k])), "%s 有短版「%s」" % [lang, k])
 	var mm_src := FileAccess.get_file_as_string("res://scripts/ui/main_menu.gd")
-	check("Ui.short(spec[1])" in mm_src and "Ui.short(\"營火料理\")" in mm_src, "營地分頁和營火料理按鈕用短版文字")
+	check("Ui.short(spec[1])" in mm_src and "Ui.short(\"今日委託\")" in mm_src, "營地分頁和今日委託按鈕用短版文字")
 	check("Ui.fit_button(b, 12, true)" in FileAccess.get_file_as_string("res://scripts/ui/store_page.gd"), "商店分類按鈕左右內距縮小")
 
 
@@ -3143,7 +3143,7 @@ func _test_camp_harvest_landmarks() -> void:
 	check(not ("show_cabin(\"\")" in hb) and not ("show_cabin(\"out\")" in hb) and not ("camp_tap_any = true" in hb), "主頁橫幅點空地不會打開營地頁（只有點小木屋才進去）")
 	var mmsrc := FileAccess.get_file_as_string("res://scripts/ui/main_menu.gd")
 	var adsrc := FileAccess.get_file_as_string("res://scripts/ui/adventure_pages.gd")
-	check("m.camp_from_home = true" in fp and "func back_from_camp" in mmsrc and "m._header(tr(\"信箱\"), m.back_from_camp)" in fp and "m.back_from_camp(\"\")" in fp and "m._header(tr(\"營火料理\"), m.back_from_camp)" in adsrc, "主頁直接點信箱／營火／池塘：用完回主頁，不跑進營地頁")
+	check("m.camp_from_home = true" in fp and "func back_from_camp" in mmsrc and "m._header(tr(\"今日委託\"), m.back_from_camp)" in fp and "m.back_from_camp(\"\")" in fp, "主頁直接點信箱／營火／池塘：用完回主頁，不跑進營地頁")
 	# 2026-12-02 露營感：帳篷營火一開始就有、舊存檔退錢、露營裝備、夜景、營地頁改名
 	var cmp_SS2 = load("res://scripts/core/save_store.gd")
 	var cmp_fresh = cmp_SS2.new()
@@ -3219,7 +3219,12 @@ func _test_camp_harvest_landmarks() -> void:
 	for cmp_hk in cmp_OB.HELP:
 		cmp_help_txt += String(cmp_OB.HELP[cmp_hk][2])
 	check(not ("屋外營地" in cmp_help_txt) and not ("通行證經驗和一封信" in cmp_help_txt) and not ("小木屋的主人" in cmp_help_txt), "說明文字跟上營地改名、通行證隱藏")
-	check(cmp_OB.HELP.has("cooking") and "cooking" in cmp_OB.HELP_ORDER and "m.help_once.call_deferred(\"cooking\")" in FileAccess.get_file_as_string("res://scripts/ui/adventure_pages.gd"), "營火料理第一次打開有說明卡")
+	check(cmp_OB.HELP.has("cooking") and "cooking" in cmp_OB.HELP_ORDER and "m.help_once.call_deferred(\"cooking\")" in FileAccess.get_file_as_string("res://scripts/ui/forest_pages.gd"), "營火料理第一次打開有說明卡")
+	# 2026-12-08 開發者：料理＋訪客＋背包合成「今日委託」一頁
+	var req_fp := FileAccess.get_file_as_string("res://scripts/ui/forest_pages.gd")
+	var req_mm := FileAccess.get_file_as_string("res://scripts/ui/main_menu.gd")
+	check("func show_request" in req_fp and "m.adventure.request_sections(v)" in req_fp and "_letter_rows(v)" in req_fp, "今日委託頁：訪客、食材食譜、信在同一頁")
+	check("forest.show_request" in req_mm and not ("adventure.show_cooking" in req_mm) and not ("forest.show_mailbox" in req_mm), "營地只剩一顆「今日委託」，不再分營火料理和信箱")
 	check("擺放" in String(cmp_OB.HELP["cabin"][2]) and "拍照" in String(cmp_OB.HELP["cabin"][2]), "營地說明有講擺放和拍照")
 	var cmp_ga := FileAccess.get_file_as_string("res://scripts/ui/game_a.gd")
 	check("ChapterBoss.of(proto, level_no + 1)" in cmp_ga and "tr(\"下一關有頭目！\")" in cmp_ga, "第一次遇到頭目前，先在上一關按「下一關」時看頭目說明（第 5 關只跳鎖的說明）")

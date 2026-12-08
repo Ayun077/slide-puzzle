@@ -124,7 +124,7 @@ func home_banner(h: float = 200.0) -> Control:
 	vb.size = Vector2(150, 136) * k
 	vb.custom_minimum_size = vb.size
 	vb.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	vb.pressed.connect(show_visitor)
+	vb.pressed.connect(show_visitor)  # 開「今日委託」
 	box.add_child(vb)
 	var cv: Control = load("res://scripts/ui/critter_view.gd").new()
 	cv.kind = String(t["visitor"])
@@ -243,37 +243,117 @@ func _task_have(t: Dictionary) -> int:
 	return Cooking.fish_count(SaveData.store) if arg == "any_fish" else Cooking.count(SaveData.store, arg)
 
 
+## 主頁點訪客：直接開「今日委託」（2026-12-08 開發者：料理＋訪客＋背包合成一頁，不再先跳一張對話框）
 func show_visitor() -> void:
-	m.help_once.call_deferred("mailbox")  # 第一次打開跳說明卡（2026-11-30）
+	m.camp_from_home = true
+	show_request()
+
+
+## 委託還差什麼（空字串 = 東西夠了）
+func request_gap(t: Dictionary) -> String:
+	var st = SaveData.store
+	var arg := String(t["arg"])
+	var lack := int(t["need"]) - _task_have(t)
+	if lack <= 0:
+		return ""
+	match String(t["task"]):
+		"fish", "any_fish":
+			return tr("還差 %d 條，到小池塘釣") % lack
+		"mat":
+			return tr("還差 %d 個，營地採收或森林探險會撿到") % lack
+		"dish":
+			if not Cooking.can_use(st):
+				return tr("小木屋外面擺了營火，才能煮料理")
+			var miss := Cooking.missing(st, arg)
+			if miss == "fish":
+				return tr("煮這道還差魚，到小池塘釣")
+			if miss != "":
+				return tr("煮這道還差「%s」，營地採收或森林探險會撿到") % tr(Market.name_of(miss))
+	return ""
+
+
+## 今日委託（2026-12-08）：訪客要什麼、還差什麼、食材與食譜、收到的信，全部在這一頁
+func show_request() -> void:
+	m.help_once.call_deferred("mailbox")
+	m.help_once.call_deferred("cooking")  # 上一張還開著時這張不會跳，下次進來才看到
+	_close()
 	var st = SaveData.store
 	var t := Visitors.today(st, today())
 	var vs := Visitors.state(st, today())
-	var extra := VBoxContainer.new()
-	extra.add_theme_constant_override("separation", 8)
+	st.data["visitors"]["unread"] = 0
+	SaveData.save_data()
+	m._clear()
+	m._content.add_theme_constant_override("separation", 12)
+	m._header(tr("今日委託"), m.back_from_camp)
+	var v: VBoxContainer = m.adventure._scroll_list()
+	var card := VBoxContainer.new()
+	card.add_theme_constant_override("separation", 8)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 12)
 	var cv: Control = load("res://scripts/ui/critter_view.gd").new()
 	cv.kind = String(t["visitor"])
-	cv.custom_minimum_size = Vector2(300, 170)
-	extra.add_child(cv)
-	var body := tr("「你知道嗎？」") + tr(Visitors.fact_text(int(t["fact"]))) + "\n\n" + tr("「可以幫我一個忙嗎？」") + "\n" + task_text(t)
-	if not bool(vs["done"]):
-		body += "\n" + tr("你有 %d / %d") % [mini(_task_have(t), int(t["need"])), int(t["need"])]
-	if load("res://scripts/core/unlocks.gd").is_open(SaveData.store, "pass"):
-		body += "\n" + tr("謝禮：%d 金幣＋一封信＋通行證經驗 %d") % [Visitors.reward_gold(t), SeasonPass.XP_VISITOR]
-	else:  # 通行證先藏起來（2026-12-01 精簡表）
-		body += "\n" + tr("謝禮：%d 金幣＋一封信") % Visitors.reward_gold(t)
-	var btns := []
-	if bool(vs["done"]) and not bool(vs["claimed"]):
-		btns.append([tr("收下謝禮"), _claim_visitor, Ui.ACCENT])
-	elif bool(vs["claimed"]):
-		body += "\n" + tr("今天的委託完成了，明天會有新的訪客")
+	cv.custom_minimum_size = Vector2(150, 140)
+	top.add_child(cv)
+	var tv := VBoxContainer.new()
+	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tv.alignment = BoxContainer.ALIGNMENT_CENTER
+	tv.add_theme_constant_override("separation", 2)
+	tv.add_child(Ui.label(tr(String(t["name"])), 26, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+	var tl := Ui.label(task_text(t), 22, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tv.add_child(tl)
+	var rw := tr("謝禮：%d 金幣＋一封信") % Visitors.reward_gold(t)
+	if load("res://scripts/core/unlocks.gd").is_open(st, "pass"):
+		rw = tr("謝禮：%d 金幣＋一封信＋通行證經驗 %d") % [Visitors.reward_gold(t), SeasonPass.XP_VISITOR]
+	var rl := Ui.label(rw, 18, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
+	rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tv.add_child(rl)
+	top.add_child(tv)
+	card.add_child(top)
+	var note := ""
+	var act_text := ""
+	var act_cb := Callable()
+	if bool(vs["claimed"]):
+		note = tr("今天的委託完成了，明天會有新的訪客")
+	elif bool(vs["done"]):
+		act_text = tr("收下謝禮")
+		act_cb = _claim_visitor
 	elif Visitors.can_deliver(st, today()):
-		btns.append([tr("交給牠"), _deliver_visitor, Ui.ACCENT])
+		act_text = tr("交給牠")
+		act_cb = _deliver_visitor
 	else:
-		btns.append([tr("背包"), func(): _close(); m.adventure.show_bag()])
-	btns.append([tr("信箱"), func(): _close(); show_mailbox()])
-	btns.append([tr("關閉"), _close])
-	_close()
-	_dlg = Ui.overlay(m, tr(String(t["name"])), body, Ui.ACCENT, btns, extra)
+		note = tr("你有 %d / %d") % [mini(_task_have(t), int(t["need"])), int(t["need"])]
+		var gap := request_gap(t)
+		if String(t["task"]) == "dish" and gap == "" and int(t["need"]) - _task_have(t) == 1:
+			act_text = tr("煮好交給牠")  # 材料夠：一顆按鈕煮完直接交
+			act_cb = _cook_and_deliver
+		else:
+			note += "　" + gap
+			if st.owns("pond") and (String(t["task"]) in ["fish", "any_fish"] or (String(t["task"]) == "dish" and Cooking.can_use(st) and Cooking.missing(st, String(t["arg"])) == "fish")):
+				act_text = tr("去釣魚")
+				act_cb = start_fishing
+	if note != "":
+		var nl := Ui.label(note, 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
+		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		card.add_child(nl)
+	if act_text != "":
+		var ab := Ui.button(act_text, Vector2(0, 76), Ui.ACCENT)
+		ab.pressed.connect(act_cb)
+		card.add_child(ab)
+	v.add_child(PageDeco.paper(card))
+	m.adventure.request_sections(v)
+	_letter_rows(v)
+
+
+func _cook_and_deliver() -> void:
+	var t := Visitors.today(SaveData.store, today())
+	if not Cooking.cook(SaveData.store, String(t["arg"])):
+		return
+	SaveData.save_data()
+	if Visitors.can_deliver(SaveData.store, today()):
+		_deliver_visitor()
+	else:
+		show_request()
 
 
 func _deliver_visitor() -> void:
@@ -336,31 +416,21 @@ func _show_letter(letter: Dictionary, fresh: bool, on_close: Callable = Callable
 	_dlg = Ui.overlay(m, tr("收到一封信"), body, Ui.TEXT, [[tr("收進信箱"), close_cb, Ui.ACCENT]], extra)
 
 
+## 信箱併進「今日委託」（2026-12-08）
 func show_mailbox() -> void:
-	m.help_once.call_deferred("mailbox")  # 第一次打開跳說明卡（2026-11-30）
-	_close()
+	show_request()
+
+
+## 收到的信（新的在上面）
+func _letter_rows(v: VBoxContainer) -> void:
 	var st = SaveData.store
-	st.data["visitors"]["unread"] = 0
-	SaveData.save_data()
-	m._clear()
-	m._content.add_theme_constant_override("separation", 14)
-	m._header(tr("信箱"), m.back_from_camp)  # 2026-12-01 信箱搬進營地
 	var letters: Array = st.data["visitors"]["letters"]
-	var hint := tr("訪客的信都收在這裡。") + ("" if st.owns("mailbox") else tr("在營地買「紅色信箱」，信件會插在信箱上。"))
-	var hl := Ui.label(hint, 20, Ui.DIM)
-	hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	m._content.add_child(hl)
+	v.add_child(PageDeco.banner(tr("收到的信"), "stamp"))
 	if letters.is_empty():
-		m._content.add_child(Ui.label(tr("還沒有信。完成訪客的委託就會收到信！"), 24, Ui.DIM))
+		var el := Ui.label(tr("還沒有信。完成訪客的委託就會收到信！"), 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
+		el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(el)
 		return
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	m._content.add_child(scroll)
-	var v := VBoxContainer.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_theme_constant_override("separation", 12)
-	scroll.add_child(v)
 	for i in range(letters.size() - 1, -1, -1):
 		var l: Dictionary = letters[i]
 		var b := Ui.button("", Vector2(0, 110), Color("#fff6e6"))

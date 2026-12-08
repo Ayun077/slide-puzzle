@@ -1836,6 +1836,17 @@ T = {
     "更多設定": ("More settings", "その他の設定", "Más ajustes"),
     # ---------- 2026-12-08 健檢後修改 ----------
     "致謝與授權#短": ("Credits", "クレジット", "Créditos"),
+    # ---------- 2026-12-08 健檢後修改 ----------
+    "今日委託": ("Today's Request", "今日のおねがい", "Encargo de hoy"),
+    "今日委託#短": ("Request", "おねがい", "Encargo"),
+    "每天會有一位動物訪客上門，請你幫忙找一樣東西（魚、素材或料理）。\n要什麼、還差什麼、怎麼煮，都寫在營地的「今日委託」裡，東西夠了點一下就交出去。\n謝禮是金幣和一封信，信也收在同一頁。": ("Each day an animal visitor drops by and asks for one thing (a fish, a material or a dish).\nWhat they want, what you still need and how to cook it are all under \"Today's Request\" at camp. Once you have it, one tap hands it over.\nYou get coins and a letter in return, and the letters are kept on the same page.", "毎日どうぶつのお客さんが来て、ひとつおねがいをします（魚・素材・料理）。\nほしい物、足りない物、作り方は、キャンプの「今日のおねがい」にまとまっています。そろったらタップひとつで渡せます。\nお礼はコインと手紙。手紙も同じページにしまわれます。", "Cada día llega un animal visitante y te pide una cosa (un pez, un material o un plato).\nLo que quiere, lo que te falta y cómo cocinarlo está en «Encargo de hoy», en el campamento. Cuando lo tengas, entrégalo con un toque.\nRecibes monedas y una carta; las cartas se guardan en la misma página."),
+    "還差 %d 條，到小池塘釣": ("%d more fish needed. Catch them at the pond", "あと %d 匹。池で釣ろう", "Faltan %d peces. Pesca en el estanque"),
+    "還差 %d 個，營地採收或森林探險會撿到": ("%d more needed. Harvest at camp or find them on expeditions", "あと %d 個。キャンプの収穫か冒険で手に入るよ", "Faltan %d. Cosecha en el campamento o búscalos en expediciones"),
+    "煮這道還差魚，到小池塘釣": ("You need more fish to cook this. Catch some at the pond", "この料理には魚が足りません。池で釣ろう", "Te falta pescado para este plato. Pesca en el estanque"),
+    "煮這道還差「%s」，營地採收或森林探險會撿到": ("You still need \"%s\" to cook this. Harvest at camp or find it on expeditions", "この料理には「%s」が足りません。キャンプの収穫か冒険で手に入るよ", "Te falta «%s» para este plato. Cosecha en el campamento o búscalo en expediciones"),
+    "煮好交給牠": ("Cook & hand over", "作って渡す", "Cocinar y entregar"),
+    "去釣魚": ("Go fishing", "釣りに行く", "Ir a pescar"),
+    "收到的信": ("Letters", "とどいた手紙", "Cartas recibidas"),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}

@@ -727,9 +727,11 @@ func _food_section(v: VBoxContainer, food: Array, recipes: bool = true) -> void:
 			frow.add_child(cell)
 		v.add_child(frow)
 	if not recipes:
-		var cb := Ui.button(tr("營火料理"), Vector2(360, 72))
+		var cb := Ui.button(tr("今日委託"), Vector2(360, 72))
 		cb.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		cb.pressed.connect(show_cooking)
+		cb.pressed.connect(func() -> void:
+			m.camp_from_home = true
+			m.forest.show_request())
 		v.add_child(cb)
 		return
 	var fire: bool = Cooking.can_use(st)
@@ -772,14 +774,13 @@ var _cook_page := false
 
 
 func show_cooking() -> void:
-	m.help_once.call_deferred("cooking")  # 第一次打開跳說明卡（2026-12-02 開發者：新手引導補營火料理）
-	_close()
+	m.forest.show_request()
+
+
+## 「今日委託」頁下半：手上的素材、食材與食譜（2026-12-08 營火料理頁併進來）
+func request_sections(v: VBoxContainer) -> void:
 	_cook_page = true
 	var st = SaveData.store
-	m._clear()
-	m._content.add_theme_constant_override("separation", 12)
-	m._header(tr("營火料理"), m.back_from_camp)
-	var v := _scroll_list()
 	# 手上的素材（營地採收、森林探險撿到的）
 	var mats := []
 	for id in st.data["bag"]:
@@ -815,7 +816,7 @@ func _cook(id: String) -> void:
 	SaveData.save_data()
 	Sfx.play("win")
 	if _cook_page:
-		show_cooking()
+		m.forest.show_request()
 	else:
 		show_bag()
 	Ui.toast(m, tr("煮好了「%s」！") % tr(Cooking.name_of(id)))
