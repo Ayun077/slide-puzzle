@@ -13904,7 +13904,8 @@
     if (jukeboxVolVal) jukeboxVolVal.textContent = `${save.settings.bgmVol ?? 80}%`;
 
     const unlocked = save.unlockedRecords || ['parlour_funk'];
-    const eqId = activeRecord().id;
+    // 裝著的唱片（不看試聽中的那首）
+    const eqId = (RECORDS.find(r => r.id === save.equippedRecord) || RECORDS[0]).id;
     jukeboxList.innerHTML = '';
     RECORDS.forEach(rec => {
       const owned = unlocked.includes(rec.id);
@@ -13912,8 +13913,9 @@
       const isPrev = previewRecordId === rec.id;
       const isPlaying = (eq && !previewRecordId) || isPrev;
 
+      // 兩層：上層 唱片｜曲名與說明｜試聽鈕（固定大小，不會被擠）；下層 狀態文字＋按鈕
       const row = document.createElement('div');
-      row.className = `jukebox-row${isPlaying ? ' playing' : ''}${owned ? ' owned' : ''}`;
+      row.className = `jukebox-row${isPlaying ? ' playing' : ''}${owned ? ' owned' : ''}${isPrev ? ' previewing' : ''}`;
       const disc = document.createElement('div');
       disc.className = 'jukebox-disc';
       const cv = document.createElement('canvas');
@@ -13933,12 +13935,18 @@
 
       const acts = document.createElement('div');
       acts.className = 'jukebox-acts';
-      if (owned && eq && !isPrev) {
-        const on = document.createElement('span');
-        on.className = 'jukebox-now';
-        on.textContent = save.settings.bgm ? `♪ ${L('播放中', '再生中', 'Playing')}` : L('使用中', '選択中', 'Selected');
-        acts.appendChild(on);
+      const note = document.createElement('span');
+      note.className = 'jukebox-note';
+      acts.appendChild(note);
+      if (owned && eq && previewRecordId) {
+        note.textContent = L('目前的配樂（試聽結束後繼續播）', '現在の BGM（試聴後に再開）', 'Current BGM (resumes after preview)');
+      } else if (owned && eq) {
+        note.classList.add('now');
+        note.innerHTML = save.settings.bgm
+          ? `<i class="jukebox-eq" aria-hidden="true"><b></b><b></b><b></b></i>${L('播放中', '再生中', 'Playing')}`
+          : L('使用中（配樂關閉）', '選択中（BGM オフ）', 'Selected (BGM off)');
       } else if (owned) {
+        note.textContent = L('已收藏', '所持', 'Owned');
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'enamel-btn secondary';
@@ -13957,19 +13965,24 @@
         const prevBtn = document.createElement('button');
         prevBtn.type = 'button';
         prevBtn.className = `jukebox-audition${isPrev ? ' on' : ''}`;
-        prevBtn.textContent = isPrev ? '■' : '▶';
+        prevBtn.innerHTML = isPrev ? '<i class="ja-stop"></i>' : '<i class="ja-play"></i>';
         prevBtn.title = isPrev ? L('停止試聽', '試聴停止', 'Stop preview') : L('試聽', '試聴', 'Preview');
         prevBtn.setAttribute('aria-label', prevBtn.title);
         prevBtn.addEventListener('click', () => {
           toggleRecordPreview(rec.id);
           renderJukeboxList();
         });
-        acts.appendChild(prevBtn);
+        row.insertBefore(prevBtn, meta.nextSibling);
+
+        const short = rec.price - save.gems;
+        if (isPrev) { note.classList.add('now'); note.innerHTML = `<i class="jukebox-eq" aria-hidden="true"><b></b><b></b><b></b></i>${L('試聽中', '試聴中', 'Previewing')}`; }
+        else note.textContent = short > 0 ? L(`還差 ${short} 錠`, `あと ${short}`, `${short} short`) : L('買了就能當配樂', '購入で BGM に', 'Buy to use as BGM');
+        if (short > 0 && !isPrev) note.classList.add('short');
 
         const buyBtn = document.createElement('button');
         buyBtn.type = 'button';
         buyBtn.className = 'enamel-btn primary jukebox-buy';
-        buyBtn.innerHTML = `${L('購買', '購入', 'Buy')} <b>${rec.price}</b>`;
+        buyBtn.innerHTML = `${L('購買', '購入', 'Buy')}<i class="jukebox-ingot" aria-hidden="true"></i><b>${rec.price}</b>`;
         buyBtn.disabled = save.gems < rec.price;
         if (buyBtn.disabled) buyBtn.title = L(`金錠不足（還差 ${rec.price - save.gems}）`, `金塊不足（あと ${rec.price - save.gems}）`, `Need ${rec.price - save.gems} more`);
         buyBtn.addEventListener('click', () => {
