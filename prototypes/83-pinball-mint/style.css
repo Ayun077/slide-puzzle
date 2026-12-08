@@ -3719,3 +3719,31 @@ html[data-lang="ja"] .charm-cell.locked::after { content: '未解放'; }
 .vs-shop-giftto-x { padding: 1px 8px; font-size: 11px; background: #fff8ea; border: 1px solid #7a1f1a; border-radius: 3px; cursor: pointer; }
 .vs-shop-gift.hot { color: #fff8ea; background: linear-gradient(180deg, #d04a3a, #8a231c); animation: partQuickUp 1.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .fr-st.room::before, .vs-shop-gift.hot { animation: none; } }
+
+/* ---- 首頁精簡（2026-12-08）：名札列不再塞「珠」（店面卡已有）；拉桿下兩顆鈕；好友名冊直接攤在首頁 ---- */
+.loadout-bar .loadout-mid { display: none; }
+.parlor-sub-actions .enamel-btn { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.parlor-sub-actions .enamel-btn.hot { border-color: var(--crimson); color: var(--crimson); background: #fff5db; }
+.home-friends {
+  padding: 8px 10px 9px; background: #fbf4e4; border: 1.5px solid #3a2618; box-shadow: 0 2px 0 #4a3121;
+  color: #241912; cursor: pointer;
+}
+.home-friends:hover { background: #f7eedb; }
+.hf-head { display: flex; align-items: baseline; gap: 8px; }
+.hf-head strong { font-family: var(--font-display); font-size: 13px; color: var(--crimson); }
+.hf-head span { font-size: 11px; font-weight: 700; color: #1c5e48; }
+.hf-head em { margin-left: auto; font-style: normal; font-size: 11px; color: #7a583b; }
+.hf-list { display: grid; gap: 4px; margin-top: 6px; }
+.hf-row { display: flex; align-items: center; gap: 6px; min-height: 28px; padding: 2px 6px; background: #f3e7cc; border-left: 3px solid #b9a483; }
+.hf-row.online { border-left-color: #2f8a5f; }
+.hf-row b { font-family: var(--font-display); font-size: 12.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hf-row small { font-size: 10.5px; color: #6b5440; white-space: nowrap; }
+.hf-row .fr-st { margin-left: auto; white-space: nowrap; }
+.hf-row .enamel-btn { padding: 3px 10px; font-size: 12px; min-height: 0; }
+.hf-empty { margin: 6px 0 0; font-size: 11.5px; line-height: 1.5; color: #4f3c2d; }
+.hf-empty b { font-family: var(--font-display); letter-spacing: 0.08em; color: var(--crimson); }
+.hf-more { display: block; margin-top: 4px; font-size: 10.5px; color: #7a583b; text-align: right; }
+.home-friends .hf-row b { flex: 0 1 auto; max-width: 9em; }
+.home-friends .hf-row small { flex: 0 0 auto; }
+.home-friends .hf-row .fr-st { font-family: var(--font-body); font-size: 11px; letter-spacing: 0; }
+.home-friends .hf-row .enamel-btn { flex: 0 0 auto; width: auto; padding: 3px 12px; font-size: 12px; line-height: 1.4; min-height: 0; box-shadow: 0 2px 0 #4a1a14; }

@@ -5142,6 +5142,7 @@
 
         const hero = document.createElement('div');
         hero.className = 'parlor-hero-card';
+        const claimableQ = getDailyQuests().find(q => (save.dailyStats[q.key] || 0) >= q.target && !(save.claimedDailyQuests || []).includes(q.id));
         hero.innerHTML = `
           <div class="parlor-vista-wrap">
             <img class="parlor-vista-img" src="./vista_ch${displayCh}.webp" alt="" />
@@ -5195,8 +5196,10 @@
             }</span>
           </button>
           <div class="parlor-sub-actions">
-            <button id="parlorRegionBtn" class="enamel-btn secondary" type="button">${L(`瀏覽【${ci.zh}】關卡`, `【${ci.ja}】の盤一覧`, `Browse ${ci.en}`)}</button>
-            <button id="parlorMapBtn" class="enamel-btn secondary" type="button">${L('展開全國番付地圖', '全国番付地図を開く', 'Open Japan Map')}</button>
+            <button id="parlorRegionBtn" class="enamel-btn secondary" type="button">${L(`【${ci.zh}】關卡列表`, `【${ci.ja}】の盤一覧`, `${ci.en} stages`)}</button>
+            <button id="parlorFarmBtn" class="enamel-btn secondary${claimableQ ? ' hot' : ''}" type="button">${claimableQ
+              ? L(`懸賞可領 +${claimableQ.reward}`, `懸賞受取 +${claimableQ.reward}`, `Quest +${claimableQ.reward}`)
+              : L(`第壹關打錢台 +${stage0FarmReward()}起`, `第一台で稼ぐ +${stage0FarmReward()}〜`, `Farm Stage 1 +${stage0FarmReward()}`)}</button>
           </div>
         `;
         drawMarbleShowa(hero.querySelector('#parlorMarbleCv').getContext('2d'), mObj, 13, 13, 10, false);
@@ -5239,60 +5242,13 @@
           sfxWoodThud();
           renderHub();
         });
-        hero.querySelector('#parlorMapBtn').addEventListener('click', () => {
-          hubStageView = 'map';
-          if (save.settings) { save.settings.homeView = 'map'; persist(); }
-          sfxWoodThud();
-          renderHub();
+        hero.querySelector('#parlorFarmBtn').addEventListener('click', () => {
+          if (claimableQ) { activeTab = 'codex'; codexView = 'quests'; sfxWoodThud(); renderHub(); }
+          else startStage(0, 'campaign');
         });
         hubContent.appendChild(hero);
 
-        const miniGrid = document.createElement('div');
-        miniGrid.className = 'parlor-mini-grid';
-
-        const ownedKs = save.artifacts || [];
-        const previewPieces = ARTIFACT_SETS.flatMap(s => s.pieces).slice(0, 4);
-        const ksCard = document.createElement('button');
-        ksCard.type = 'button';
-        ksCard.className = 'parlor-mini-card';
-        ksCard.innerHTML = `
-          <div class="parlor-mini-top">
-            <strong>${L('巡業名物架', '巡業名物棚', 'Keepsake Shelf')}</strong>
-            <span>${ownedKs.length}/9</span>
-          </div>
-          <div class="parlor-ks-strip">${previewPieces.map(p => `<canvas data-ks="${p.id}" data-owned="${ownedKs.includes(p.id) ? 1 : 0}" width="24" height="24"></canvas>`).join('')}</div>
-          <small>${L('點擊查看昭和巡業名物帳 ›', 'タップで名物帳を開く ›', 'View Keepsake Ledger ›')}</small>
-        `;
-        ksCard.querySelectorAll('canvas').forEach(cv => {
-          drawKeepsakeIcon(cv.getContext('2d'), cv.dataset.ks, 12, 12, 10, cv.dataset.owned === '1');
-        });
-        ksCard.addEventListener('click', () => {
-          activeTab = 'codex';
-          codexView = 'keepsake';
-          sfxWoodThud();
-          renderHub();
-        });
-        miniGrid.appendChild(ksCard);
-
-        const claimableQ = getDailyQuests().find(q => (save.dailyStats[q.key] || 0) >= q.target && !(save.claimedDailyQuests || []).includes(q.id));
-        const rightCard = document.createElement('button');
-        rightCard.type = 'button';
-        rightCard.className = `parlor-mini-card ${claimableQ ? 'highlight' : ''}`;
-        rightCard.innerHTML = claimableQ
-          ? `<div class="parlor-mini-top"><strong>${L('懸賞可領取！', '懸賞受取可能！', 'Quest Ready!')}</strong><span>+${claimableQ.reward}</span></div><div class="parlor-mini-desc">${T(claimableQ, 'title')}</div><small>${L('點擊前往手帖領金錠 ›', 'タップで金塊を受取 ›', 'Claim in Ledger ›')}</small>`
-          : `<div class="parlor-mini-top"><strong>${L('第壹關打錢台', '第一台無料稼ぎ', 'Free Farm Stage 1')}</strong><span>${L(`+${stage0FarmReward()}起`, `+${stage0FarmReward()}〜`, `+${stage0FarmReward()}+`)}</span></div><div class="parlor-mini-desc">${L('永久免費入場 · 累積起始金錠', 'いつでも入場無料・金塊稼ぎ', 'Always free entry to farm ingots')}</div><small>${L('點擊立刻進台 ›', 'タップでプレイ ›', 'Play Stage 1 ›')}</small>`;
-        rightCard.addEventListener('click', () => {
-          if (claimableQ) {
-            activeTab = 'codex';
-            codexView = 'quests';
-            sfxWoodThud();
-            renderHub();
-          } else {
-            startStage(0, 'campaign');
-          }
-        });
-        miniGrid.appendChild(rightCard);
-        hubContent.appendChild(miniGrid);
+        if (walletOn()) hubContent.appendChild(homeFriendsPanel());
       } else if (hubStageView === 'map') {
 
         const mapCard = document.createElement('div');
@@ -6929,7 +6885,7 @@
     return /not enough/.test(m) ? L('御用金不夠。', '御用金が足りません。', 'Not enough Koban.')
       : /too often/.test(m) ? L('太快了，等一下再試。', '少し待ってから。', 'Too soon. Try again later.')
       : /season over/.test(m) ? L('這一季已經結束。', '今季は終了しました。', 'This season has ended.')
-      : /no such code/.test(m) ? L('查不到這個送禮碼。', 'そのコードは見つかりません。', 'Gift code not found.')
+      : /no such code/.test(m) ? L('查不到這個碼，請確認 6 個英數字。', 'そのコードは見つかりません。', 'Code not found.')
       : /gift self/.test(m) ? L('不能送給自己。', '自分には贈れません。', 'You cannot gift yourself.')
       : /friend self/.test(m) ? L('不能加自己。', '自分は追加できません。', 'You cannot add yourself.')
       : /friend limit/.test(m) ? L('好友已滿 50 人。', '友達は50人までです。', 'Friend list is full (50).')
@@ -7055,9 +7011,55 @@
     clearInterval(friendsTimer);
     friendsTimer = setInterval(() => { if (!friendsEl || friendsEl.classList.contains('hidden')) { clearInterval(friendsTimer); return; } friendsLoad(); }, 15000);
   }
-  function closeFriends() { if (friendsEl) friendsEl.classList.add('hidden'); clearInterval(friendsTimer); }
+  // 首頁直接攤開的好友面板：開房的排最前、再來在線的，最多 4 位；點空白處打開完整名冊
+  // authBooted：開遊戲的登入流程（含 Google 導回）跑完才抓名冊，免得搶先開出匿名帳號蓋掉 Google 登入
+  let friendsAt = 0, homeFriendsTimer = 0, authBooted = false;
+  function homeFriendsPanel() {
+    const el = document.createElement('div');
+    el.className = 'home-friends';
+    const paint = () => {
+      const d = friendsData;
+      const list = d && Array.isArray(d.friends) ? d.friends.slice() : null;
+      const rank = f => f.room ? 0 : f.online ? 1 : 2;
+      if (list) list.sort((x, y) => rank(x) - rank(y));
+      const on = list ? list.filter(f => f.online || f.room).length : 0;
+      const code = (d && d.code) || walletState().code || '';
+      const row = f => {
+        const st = f.room ? `<span class="fr-st room">${L(`開房 ${f.room}`, `部屋 ${f.room}`, `Room ${f.room}`)}</span>`
+          : f.online ? `<span class="fr-st on">${L('在線', 'オンライン', 'Online')}</span>`
+          : `<span class="fr-st off">${L('離線', 'オフライン', 'Offline')}</span>`;
+        const tier = f.rating != null && f.games > 0 ? ladderTierName(f.rating) : L('未排位', '未ランク', 'Unranked');
+        return `<div class="hf-row${f.online || f.room ? ' online' : ''}"><b>${escHtml(f.name)}</b><small>${escHtml(tier)}</small>${st}${f.room ? `<button type="button" class="enamel-btn primary" data-join="${escHtml(String(f.room))}">${L('加入', '参加', 'Join')}</button>` : ''}</div>`;
+      };
+      el.innerHTML = `
+        <div class="hf-head"><strong>${L('好友名冊', '友達名簿', 'Friends')}</strong>
+          <span>${list ? (list.length ? L(`在線 ${on}／${list.length}`, `オンライン ${on}／${list.length}`, `${on}/${list.length} online`) : '') : (d && d.error ? L('連不上伺服器', '接続できません', 'Offline') : L('讀取中…', '読み込み中…', 'Loading…'))}</span>
+          <em>${L('名冊 ›', '名簿 ›', 'All ›')}</em></div>
+        ${list && list.length ? `<div class="hf-list">${list.slice(0, 4).map(row).join('')}</div>`
+          : list ? `<p class="hf-empty">${L(`還沒有好友。把好友碼 <b>${escHtml(code)}</b> 給朋友，或點這裡輸入朋友的碼。`, `まだ友達がいません。コード <b>${escHtml(code)}</b> を交換しよう。`, `No friends yet. Share your code <b>${escHtml(code)}</b> or tap to add one.`)}</p>` : ''}
+        ${list && list.length > 4 ? `<small class="hf-more">${L(`還有 ${list.length - 4} 位 ›`, `ほか ${list.length - 4} 人 ›`, `${list.length - 4} more ›`)}</small>` : ''}`;
+      el.querySelectorAll('[data-join]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); sfxWoodThud(); netJoin(b.dataset.join); }));
+    };
+    const load = () => !authBooted ? Promise.resolve() : ladderRpc('sp_friend_list').then(d => { friendsData = d; friendsAt = Date.now(); if (el.isConnected) paint(); })
+      .catch(() => { if (!friendsData) { friendsData = { error: true }; if (el.isConnected) paint(); } });
+    el.addEventListener('click', () => { sfxWoodThud(); openFriends(); });
+    paint();
+    if (!friendsData || friendsData.error || Date.now() - friendsAt > 20000) load();
+    clearInterval(homeFriendsTimer);
+    homeFriendsTimer = setInterval(() => {
+      if (!el.isConnected) { clearInterval(homeFriendsTimer); return; }
+      if (!document.hidden && (!friendsEl || friendsEl.classList.contains('hidden'))) load();
+    }, 30000);
+    return el;
+  }
+  function closeFriends() {
+    if (friendsEl) friendsEl.classList.add('hidden');
+    clearInterval(friendsTimer);
+    const hp = document.querySelector('.home-friends');
+    if (hp && hp.parentNode) { friendsAt = 0; hp.replaceWith(homeFriendsPanel()); } // 關掉名冊時重抓一次，首頁才是最新的
+  }
   function friendsLoad() {
-    return ladderRpc('sp_friend_list').then(d => { friendsData = d; renderFriends(); })
+    return ladderRpc('sp_friend_list').then(d => { friendsData = d; friendsAt = Date.now(); renderFriends(); })
       .catch(() => { if (!friendsData) { friendsData = { error: true }; renderFriends(); } });
   }
   function friendsDo(fn, body, okText) {
@@ -11399,7 +11401,12 @@
     if (tok) h.Authorization = `Bearer ${tok}`;
     else if (/^eyJ/.test(NET_CFG.anonKey)) h.Authorization = `Bearer ${NET_CFG.anonKey}`;
     const res = await fetch(`${NET_CFG.supabaseUrl.replace(/\/$/, '')}/rest/v1/rpc/${fn}`, { method: 'POST', headers: h, body: JSON.stringify(body || {}) });
-    if (!res.ok) throw new Error(`${fn} ${res.status}`);
+    if (!res.ok) {
+      // 把伺服器的錯誤訊息（例如 friend self、not enough）帶出來，畫面才能顯示對的提示
+      let msg = '';
+      try { const j = await res.json(); msg = (j && (j.message || j.hint || j.details)) || ''; } catch (_) {}
+      throw new Error(`${fn} ${res.status}${msg ? ' ' + msg : ''}`);
+    }
     return res.json();
   }
 
@@ -14405,7 +14412,7 @@
       VS_FIXED_DT,
       // 帳號測試用
       authEnsure, authLinked, authHandleCallback, ladderEnsure,
-      partQuickUpPeg, soloStarUp, pegTapSelectsPart, openFriends, renderFriends, friendRoomSet, walletSync, walletRpc, walletApply, walletGold, walletDev, ladderCanPayFee, ladderFeeByKoban, xchTile, openVsGift, vsCosOwned, vsCharmState, passState, piggyState,
+      partQuickUpPeg, soloStarUp, pegTapSelectsPart, openFriends, renderFriends, friendRoomSet, walletErrText, walletSync, walletRpc, walletApply, walletGold, walletDev, ladderCanPayFee, ladderFeeByKoban, xchTile, openVsGift, vsCosOwned, vsCharmState, passState, piggyState,
       get authSession() { return authSession; },
       get save() { return save; }
     };
@@ -14413,7 +14420,7 @@
   }
   if (netHasServer()) {
     // 開遊戲就取得帳號（Google 導回來的先處理），舊排位玩家順便搬家；失敗不影響單機遊玩
-    authHandleCallback().catch(() => false).then(back => authEnsure().then(() => {
+    authHandleCallback().catch(() => false).then(back => authEnsure().finally(() => { authBooted = true; }).then(() => {
       if (save.ladder && save.ladder.secret && !save.ladder.auth) ladderEnsure().catch(() => {});
       walletSync().then(() => { if (!run && !hubView.classList.contains('hidden')) renderHub(); }).catch(() => {});
       if (back) openAccountSheet();
