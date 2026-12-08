@@ -3552,3 +3552,9 @@ html[data-lang="ja"] .charm-cell.locked::after { content: '未解放'; }
 .endless-me .rank-stats { margin-top: 0; }
 .endless-me .endless-go { display: block; width: 100%; margin-top: 6px; }
 .rank-list .endless-cash { min-width: 76px; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* 錢包操作的提示條 */
+.wallet-toast { position: fixed; left: 50%; bottom: 72px; z-index: 9999; transform: translate(-50%, 12px); max-width: 86vw; padding: 8px 14px; font-size: 12px; font-weight: 700; color: #fff8ea; background: rgba(36, 21, 13, 0.92); border: 1px solid #c9973b; border-radius: 6px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+.wallet-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.vs-shop-testgold { display: block; width: 100%; margin: 4px 0 8px; }
+.pass-row.koban b small { color: #8a5a2b; }

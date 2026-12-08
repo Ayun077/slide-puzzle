@@ -160,7 +160,15 @@ Supabase
 
 ### 3.4 帳號與伺服器記帳
 
-✅ **2026-12-07 完成帳號部分**（錢包與外觀擁有權還沒做）：
+✅ **2026-12-08 完成伺服器記帳**（`supabase/wallet.sql`，測試 `sim/wallet-sql.test.mjs`（PGlite 真跑 SQL）與 `sim/wallet.test.mjs`）：
+- 貨幣拆兩種（決策 1）：金錠留手機給單機與排位入場費；御用金只在伺服器（`sp_wallets`＋`sp_ledger`，帳號＋原因＋參照唯一，不會重複入帳）。
+- 御用金來源：線上對戰每場（贏 10／和 7／輸 5，伺服器自己查 `vs_matches`、被同對手上限擋下的不給）、台北時間每天前 3 場各 +20、通行證免費線第 5／10 階、付費線各階、儲錢罐（線上勝場存 60）、儲值包與累計儲值回饋。用途：對戰外觀（價格只看伺服器 `sp_items`）。
+- 擁有物（外觀、頭銜、御守、回饋限定彈珠與零件、當月通行證付費線）記在 `sp_owned`；位階獎勵與場數／勝場成就頭銜由伺服器依 `vs_players` 發。手機每次同步把伺服器清單蓋回存檔，改存檔撐不過下一次同步。
+- 舊玩家第一次同步會把手機裡買過的外觀搬上去一次（`sp_import`，只收有價格的）。
+- 試玩用函式（`sp_test_*`）與搬家由 `sp_config` 的 `test_mode`、`allow_import` 控制，**上架前兩個都要關**。
+- 還擋不住：對局勝負仍是雙方回報（等第 5 項賽後重跑）、通行證點數由手機算（每季每階只能領一次）、連勝頭銜在手機判斷、線上對戰時對手看到的外觀與御守仍由對方手機告知。
+
+✅ **2026-12-07 完成帳號部分**：
 - 沒有載入 supabase-js，改成直接呼叫 Supabase Auth 的 REST，寫在 `game.js`（專案維持零依賴，Android 打包也不用多帶套件）。
 - session 存在 localStorage 的 `showa_auth_v1`，不放進遊戲存檔：「重置存檔」不會弄丟帳號。權杖到期前 60 秒自動換新；換新被拒（帳號被刪等）就開新的訪客帳號。
 - 排位：`supabase/account.sql` 讓 `vs_players` 多一欄 `auth_uid`。綁了帳號的排位資料只認登入身分，舊密鑰失效；舊玩家開遊戲時自動 `vs_claim` 搬家一次；新玩家用 `vs_register_auth` 建檔，不再拿密鑰。登不進去時退回舊的 ID＋密鑰，不擋線上對戰。
@@ -268,6 +276,8 @@ Supabase
 | 10 | Google 登入：到 Google Cloud Console 建 OAuth 用戶端（網頁應用程式），授權重新導向 URI 填 `https://<專案>.supabase.co/auth/v1/callback`；再到 Supabase → Authentication → Sign In / Providers → Google 填入 Client ID 與 Secret 並開啟 | 現在 |
 | 11 | Supabase → Authentication → Sign In / Providers（或 Auth 設定）開啟「Allow manual linking」，訪客帳號才能綁上 Google | 現在 |
 | 12 | Supabase → Authentication → URL Configuration：Redirect URLs 加入遊戲網址（作品集網址，和本機測試的 `http://localhost:8065/**`） | 現在 |
+| 13 | SQL Editor 執行 `prototypes/83-pinball-mint/supabase/wallet.sql`（`account.sql` 之後）與 `endless.sql` | 現在 |
+| 14 | 上架前在 SQL Editor 執行 `update public.sp_config set val = false where key in ('test_mode', 'allow_import');` | 上架前 |
 
 ---
 
@@ -293,7 +303,7 @@ Supabase
 |---|---|---|---|
 | 1 | ✅ 2026-12-06 完成：固定時間步長、帶種子亂數、無畫面重跑、一致性測試 | 1 | 手感要你用真機確認：物理改成每秒 120 步，略比之前細 |
 | 2 | ✅ 2026-12-07 完成：匿名登入、`vs_claim` 搬家、綁定 Google 提示（`profiles` 表併入第 3 項） | 1 | 要你跑 `account.sql`、設定 Google 登入 |
-| 3 | 錢包、交易紀錄、外觀擁有權搬上伺服器 | 1～2 | |
+| 3 | ✅ 2026-12-08 完成：御用金錢包、交易紀錄、擁有物搬上伺服器 | 1～2 | 要你跑 `wallet.sql` |
 | 4 | 配對佇列＋配對畫面 | 2 | |
 | 5 | Edge Function `verify-match`＋排位改用驗證結果 | 2 | 需要你部署 |
 | 6 | ✅ 2026-12-06 完成：AI 對手（三種難度）、挑戰頁練習入口 | 2 | 配對補位要等第 4 項 |

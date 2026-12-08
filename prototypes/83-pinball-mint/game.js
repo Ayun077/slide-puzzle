@@ -5533,7 +5533,7 @@
       const sBar = document.createElement('div');
       sBar.className = 'sub-filter-bar shop-sub-bar';
       [
-        { id: 'store', label: L('金錠兌換', '金塊両替', 'Ingots') },
+        { id: 'store', label: walletOn() ? L('御用金兌換', '御用金両替', 'Koban') : L('金錠兌換', '金塊両替', 'Ingots') },
         { id: 'upgrades', label: L('齒輪改造', '歯車改造', 'Upgrades') },
         { id: 'marbles', label: L('彈珠收藏', '玉コレクション', 'Marbles') }
       ].filter(o => o.id === 'store' || tabUnlocked[o.id]).forEach(o => {
@@ -6595,7 +6595,7 @@
   // ===== 對戰道場：御守袋（解鎖的自動帶上，點一下關掉／再帶上）=====
   function buildCharmPouch() {
     const st = vsCharmState();
-    const testMode = !shopBillingReady();
+    const testMode = walletTest();
     const card = document.createElement('div');
     card.className = 'charm-pouch full-span-card';
     const onIds = vsMyCharmIds();
@@ -6624,6 +6624,7 @@
       cell.addEventListener('click', () => {
         if (!unlocked) {
           if (!testMode) { sfxLockClink(); return; }
+          if (walletOn()) { walletDo('sp_test_toggle', { p_item: `charm:${id}` }, () => renderHub()); return; }
           st.unlocked.push(id);
         } else if (on) st.off.push(id);
         else st.off = st.off.filter(x => x !== id);
@@ -6634,7 +6635,13 @@
       grid.appendChild(cell);
     });
     const reset = card.querySelector('.charm-pouch-reset');
-    if (reset) reset.addEventListener('click', () => { save.vsCharms = { unlocked: [], off: [] }; persist(); sfxWoodThud(); renderHub(); });
+    if (reset) reset.addEventListener('click', async () => {
+      if (walletOn()) {
+        for (const id of st.unlocked.slice()) { try { await walletRpc('sp_test_toggle', { p_item: `charm:${id}` }); } catch (e) { walletToast(walletErrText(e)); break; } }
+        sfxWoodThud(); renderHub(); return;
+      }
+      save.vsCharms = { unlocked: [], off: [] }; persist(); sfxWoodThud(); renderHub();
+    });
     return card;
   }
 
@@ -6649,7 +6656,7 @@
     { spend: 45000, gmarble: 'goyo' }
   ];
   const SPEND_KIND = {
-    charm: ['御守', '御守', 'Charm'], ingot: ['金錠', '金塊', 'Ingots'],
+    charm: ['御守', '御守', 'Charm'], ingot: ['御用金', '御用金', 'Koban'],
     gmarble: ['限定彈珠', '限定玉', 'Gift Marble'], gpart: ['限定零件', '限定パーツ', 'Gift Part']
   };
   // 全部檔位（御守＋其他回饋），依門檻由低到高
@@ -6685,8 +6692,8 @@
   }
   function buildCharmLadder() {
     const st = vsCharmState();
-    const testMode = !shopBillingReady();
-    const spent = Math.max(0, Number(save.spendTotal) || 0); // 累計儲值：接上帳單後由伺服器給
+    const testMode = walletTest();
+    const spent = Math.max(0, Number(walletOn() ? walletState().spend : save.spendTotal) || 0); // 累計儲值：由伺服器給（Google Play 收據驗證後加）
     const tiers = spendLadder();
     const owns = t => t.charm ? st.unlocked.includes(t.charm)
       : t.gmarble ? save.unlockedMarbles.includes(t.gmarble)
@@ -6721,6 +6728,7 @@
       const tryBtn = !gift || !testMode ? [] : [{
         label: own ? L('試玩期間：收回', '試用をやめる', 'Stop trial') : L('試玩期間：先拿來試用', '試遊期間：試用する', 'Test period: try it'), cls: own ? 'secondary' : 'primary',
         onClick: () => {
+          if (walletOn()) { walletDo('sp_test_toggle', { p_item: t.gmarble ? `marble:${t.gmarble}` : `gpart:${t.gpart}` }, () => { sfxChinJara(); renderHub(); }); return; }
           if (t.gmarble) {
             if (own) { save.unlockedMarbles = save.unlockedMarbles.filter(x => x !== t.gmarble); if (save.equippedMarble === t.gmarble) save.equippedMarble = 'brass'; }
             else { save.unlockedMarbles.push(t.gmarble); save.equippedMarble = t.gmarble; }
@@ -6748,6 +6756,110 @@
     return card;
   }
 
+  // ===== 伺服器記帳（supabase/wallet.sql）=====
+  // 2026-12-08 拍板：金錠留在手機給單機用；御用金只在伺服器記帳，對戰外觀、通行證付費線、儲錢罐、儲值包都用它。
+  // 擁有物（外觀、頭銜、御守、回饋限定彈珠與零件、當月通行證付費線）以伺服器為準：
+  // 每次同步把伺服器的清單蓋回存檔（save.vsCos.owned、save.vsCharms、save.unlockedMarbles、save.giftParts、save.pass、save.piggy），
+  // 改存檔只能撐到下一次同步。沒有連伺服器的版本（netHasServer() 為 false）維持舊的本機邏輯。
+  const WALLET_CATS = ['crest', 'trail', 'seal', 'title'];
+  const PASS_GOLD_FREE = [4, 9]; // 通行證免費線這兩階（第 5、10 階）給御用金，其餘是金錠
+  function walletOn() { return netHasServer(); }
+  function walletState() {
+    if (!save.wallet || typeof save.wallet !== 'object') save.wallet = { gold: 0, piggy: 0, spend: 0, owned: [], passClaims: [], season: '', test: true, synced: 0 };
+    const w = save.wallet;
+    if (!Array.isArray(w.owned)) w.owned = [];
+    if (!Array.isArray(w.passClaims)) w.passClaims = [];
+    return w;
+  }
+  function walletGold() { return walletOn() ? walletState().gold : save.gems; }
+  function walletTest() { return walletOn() ? walletState().test !== false : !shopBillingReady(); }
+  function goldUnit() { return walletOn() ? L('御用金', '御用金', 'Koban') : L('金錠', '金塊', 'Ingots'); }
+  // 伺服器的狀態蓋回存檔
+  function walletApply(st) {
+    if (!st || typeof st !== 'object' || !Array.isArray(st.owned)) return;
+    const w = walletState();
+    w.gold = Number(st.gold) || 0; w.piggy = Number(st.piggy) || 0; w.spend = Number(st.spend) || 0;
+    w.owned = st.owned.slice(); w.passClaims = Array.isArray(st.pass_claims) ? st.pass_claims.slice() : [];
+    w.season = st.season || ''; w.test = st.test !== false; w.synced = Date.now();
+    const has = pre => w.owned.filter(k => k.startsWith(pre)).map(k => k.slice(pre.length));
+    // 對戰外觀：伺服器的＋手機判斷的連勝成就頭銜（伺服器沒有連勝資料）
+    vsCosEnsure();
+    const streakTitles = VS_COS.title.filter(it => it.ach && it.ach.k === 'streak').map(it => `title:${it.id}`);
+    save.vsCos.owned = w.owned.filter(k => WALLET_CATS.includes(k.split(':')[0]))
+      .concat(save.vsCos.owned.filter(k => streakTitles.includes(k) && !w.owned.includes(k)));
+    save.vsCos.equip.forEach(eq => WALLET_CATS.forEach(cat => { if (!vsCosOwned(cat, eq[cat])) eq[cat] = VS_COS[cat][0].id; }));
+    // 御守、回饋限定零件與彈珠
+    const ch = vsCharmState();
+    ch.unlocked = has('charm:').filter(id => VS_CHARMS[id]);
+    ch.off = ch.off.filter(id => ch.unlocked.includes(id));
+    save.giftParts = has('gpart:').filter(id => GIFT_PART_BASE[id]);
+    const giftIds = GIFT_MARBLES.map(m => m.id), gm = has('marble:').filter(id => giftIds.includes(id));
+    save.unlockedMarbles = save.unlockedMarbles.filter(id => !giftIds.includes(id)).concat(gm);
+    if (giftIds.includes(save.equippedMarble) && !gm.includes(save.equippedMarble)) save.equippedMarble = 'brass';
+    // 通行證：付費線開通、付費線與免費線第 5／10 階的領取紀錄
+    const ps = passState();
+    if (w.season === ps.season) {
+      const claimed = tr => w.passClaims.filter(r => r.startsWith(`${ps.season}:${tr}:`)).map(r => Number(r.split(':')[2]));
+      ps.paid = w.owned.includes(`pass:${ps.season}`);
+      ps.p = claimed('p');
+      ps.f = ps.f.filter(i => !PASS_GOLD_FREE.includes(i)).concat(claimed('f'));
+    }
+    piggyState().n = w.piggy;
+    persist();
+  }
+  // 呼叫伺服器的錢包函式，成功就把結果蓋回存檔
+  async function walletRpc(fn, body) {
+    const st = await ladderRpc(fn, body);
+    walletApply(st);
+    return st;
+  }
+  let walletPending = null;
+  // 同步：領線上對戰獎勵、位階獎勵、儲值回饋；第一次順便把手機裡買過的外觀搬上去
+  function walletSync() {
+    if (!walletOn()) return Promise.resolve(null);
+    if (walletPending) return walletPending;
+    walletPending = (async () => {
+      let st = await ladderRpc('sp_sync');
+      if (st && st.import_ok && !save.walletImported) {
+        vsCosEnsure();
+        // 只送買得到的（有價格的）；位階、成就、通行證頭銜伺服器自己會判斷
+        const mine = save.vsCos.owned.filter(k => { const [c, id] = k.split(':'); return WALLET_CATS.includes(c) && vsCosItem(c, id).price > 0; });
+        try { st = await ladderRpc('sp_import', { p_items: mine }); } catch (_) {}
+        save.walletImported = true;
+      }
+      walletApply(st);
+      return st;
+    })().finally(() => { walletPending = null; });
+    return walletPending;
+  }
+  // 畫面要用錢包時：超過 1 分鐘沒同步就背景同步，回來再重畫
+  function walletRefresh(redraw) {
+    if (!walletOn() || walletPending || Date.now() - (walletState().synced || 0) < 60000) return;
+    walletSync().then(() => { if (redraw) redraw(); }).catch(() => {});
+  }
+  // 錢包操作失敗時的提示
+  function walletErrText(e) {
+    const m = String(e && e.message || '');
+    return /not enough/.test(m) ? L('御用金不夠。', '御用金が足りません。', 'Not enough Koban.')
+      : /too often/.test(m) ? L('太快了，等一下再試。', '少し待ってから。', 'Too soon. Try again later.')
+      : /season over/.test(m) ? L('這一季已經結束。', '今季は終了しました。', 'This season has ended.')
+      : L('連不上伺服器，請稍後再試。', 'サーバーに接続できません。', 'Server unreachable. Try again later.');
+  }
+  function walletDo(fn, body, after) {
+    sfxWoodThud();
+    return walletRpc(fn, body).then(st => { if (after) after(st); return st; })
+      .catch(e => { sfxLockClink(); walletToast(walletErrText(e)); return null; });
+  }
+  // 畫面下方的一行提示（幾秒後消失）
+  function walletToast(text) {
+    let el = document.getElementById('walletToast');
+    if (!el) { el = document.createElement('div'); el.id = 'walletToast'; el.className = 'wallet-toast'; document.body.appendChild(el); }
+    el.textContent = text;
+    el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+    clearTimeout(walletToast.t);
+    walletToast.t = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
   // ===== 儲錢罐：對戰贏了往罐子裡存金錠，付費打開全部帶走（規格第 10.4 節）=====
   const PIGGY = { cap: 3000, onlineWin: 60, botWin: 15, price: 90 };
   function piggyState() {
@@ -6757,21 +6869,26 @@
   }
   function piggyTile() {
     const pg = piggyState();
-    const test = !shopBillingReady();
+    const test = walletTest();
+    const u = goldUnit();
     return {
       icon: 'piggy', title: L('儲錢罐', '貯金壺', 'Piggy Bank'),
-      tag: L(`已存 ${pg.n.toLocaleString()}／${PIGGY.cap.toLocaleString()} 錠`, `${pg.n.toLocaleString()}／${PIGGY.cap.toLocaleString()}`, `${pg.n.toLocaleString()} / ${PIGGY.cap.toLocaleString()}`),
+      tag: L(`已存 ${pg.n.toLocaleString()}／${PIGGY.cap.toLocaleString()} ${walletOn() ? '御用金' : '錠'}`, `${pg.n.toLocaleString()}／${PIGGY.cap.toLocaleString()}`, `${pg.n.toLocaleString()} / ${PIGGY.cap.toLocaleString()}`),
       badge: pg.n >= PIGGY.cap ? L('滿了', '満杯', 'Full') : `NT$${PIGGY.price}`,
       sheet: () => ({
         info: [
+          walletOn() ? L(`線上對戰贏一場存 ${PIGGY.onlineWin} 御用金，最多存到 ${PIGGY.cap.toLocaleString()}。`, `オンライン勝利で ${PIGGY.onlineWin}。上限 ${PIGGY.cap.toLocaleString()}。`, `Online win: +${PIGGY.onlineWin}. Holds up to ${PIGGY.cap.toLocaleString()}.`) :
           L(`線上對戰贏一場存 ${PIGGY.onlineWin} 錠，贏店內師傅存 ${PIGGY.botWin} 錠，最多存到 ${PIGGY.cap.toLocaleString()} 錠。`, `オンライン勝利で ${PIGGY.onlineWin}、師匠に勝つと ${PIGGY.botWin}。上限 ${PIGGY.cap.toLocaleString()}。`, `Online win: +${PIGGY.onlineWin}. Beating a house master: +${PIGGY.botWin}. Holds up to ${PIGGY.cap.toLocaleString()}.`),
-          L(`罐子裡現在有 <b>${pg.n.toLocaleString()}</b> 錠。打開就全部帶走，罐子從零再存。`, `現在 <b>${pg.n.toLocaleString()}</b>。開けると全部受け取り、ゼロから再開。`, `It holds <b>${pg.n.toLocaleString()}</b> now. Opening takes it all and resets the jar.`),
+          L(`罐子裡現在有 <b>${pg.n.toLocaleString()}</b> ${u}。打開就全部帶走，罐子從零再存。`, `現在 <b>${pg.n.toLocaleString()}</b>。開けると全部受け取り、ゼロから再開。`, `It holds <b>${pg.n.toLocaleString()}</b> now. Opening takes it all and resets the jar.`),
           `<span class="mode-sheet-note">${L('價格暫定。上架後透過 Google Play 帳單購買。', '価格は仮。リリース後 Google Play で購入。', 'Tentative price. Purchased via Google Play billing after launch.')}</span>`
         ],
         buttons: [pg.n <= 0
           ? { label: L('罐子還是空的', 'まだ空です', 'The jar is empty'), disabled: true, cls: 'secondary' }
           : test
-            ? { label: L(`試玩期間：打開拿 ${pg.n.toLocaleString()} 錠`, `試遊期間：開けて ${pg.n.toLocaleString()} 受け取る`, `Test period: open for ${pg.n.toLocaleString()}`), onClick: () => { save.gems += pg.n; pg.n = 0; persist(); sfxChinJara(); renderHub(); } }
+            ? { label: L(`試玩期間：打開拿 ${pg.n.toLocaleString()} ${u}`, `試遊期間：開けて ${pg.n.toLocaleString()} 受け取る`, `Test period: open for ${pg.n.toLocaleString()}`), onClick: () => {
+                if (walletOn()) { walletDo('sp_test_piggy', null, () => { sfxChinJara(); renderHub(); }); return; }
+                save.gems += pg.n; pg.n = 0; persist(); sfxChinJara(); renderHub();
+              } }
             : { label: L(`NT$${PIGGY.price} 打開・上架後開放`, `NT$${PIGGY.price}・近日`, `NT$${PIGGY.price} · after launch`), disabled: true }]
       })
     };
@@ -6806,14 +6923,15 @@
   // 對戰打完：加通行證點數、往儲錢罐存錠。online = 線上對戰（否則是店內師傅）。回傳要顯示的文字
   function vsMatchRewards(online, won) {
     const pts = online ? (won ? PASS.onlineWin : PASS.onlineLose) : (won ? PASS.botWin : 0);
-    const jar = won ? (online ? PIGGY.onlineWin : PIGGY.botWin) : 0;
+    const jar = won && !walletOn() ? (online ? PIGGY.onlineWin : PIGGY.botWin) : 0;
     passAddPts(pts);
     if (jar) { const pg = piggyState(); pg.n = Math.min(PIGGY.cap, pg.n + jar); }
     if (pts || jar) persist();
     return [pts ? L(`通行證 +${pts} 點`, `パス +${pts}`, `Pass +${pts}`) : '', jar ? L(`儲錢罐 +${jar} 錠`, `貯金壺 +${jar}`, `Jar +${jar}`) : ''].filter(Boolean).join('　');
   }
   function buildPassCard() {
-    const ps = passState(), se = passSeason(), test = !shopBillingReady();
+    const ps = passState(), se = passSeason(), test = walletTest();
+    walletRefresh(() => { if (activeTab === 'shop' && !hubView.classList.contains('hidden')) renderHub(); });
     const N = PASS.free.length;
     const lv = Math.min(N, Math.floor(ps.pts / PASS.step));
     const mn = PASS_MONTHS[se.m - 1];
@@ -6836,12 +6954,25 @@
       cell.type = 'button';
       cell.className = `pass-cell ${canF || canP ? 'next' : reached ? 'on' : 'locked'}${isTitle ? ' last' : ''}`;
       const unit = L('錠', '', '');
+      const goldF = walletOn() && PASS_GOLD_FREE.includes(i), gUnit = L('御用金', '御用金', 'K');
       const mark = (got, open) => got ? '<em class="pass-mark ok">✓</em>' : open ? `<em class="pass-mark go">${L('領', '受取', 'Claim')}</em>` : '';
       cell.innerHTML = `<i class="pass-no">${i + 1}</i>` +
-        `<span class="pass-row ${fGot ? 'got' : ''}"><b>${PASS.free[i]}<small>${unit}</small></b>${mark(fGot, canF)}</span>` +
-        `<span class="pass-row paid ${pGot ? 'got' : ''} ${ps.paid ? '' : 'shut'}">${isTitle ? `<b class="pass-title">${escHtml(paidTxt)}</b>` : `<b>${PASS.paid[i]}<small>${unit}</small></b>`}${mark(pGot, canP)}</span>`;
-      cell.addEventListener('click', () => {
+        `<span class="pass-row ${fGot ? 'got' : ''}${goldF ? ' koban' : ''}"><b>${PASS.free[i]}<small>${goldF ? gUnit : unit}</small></b>${mark(fGot, canF)}</span>` +
+        `<span class="pass-row paid ${pGot ? 'got' : ''} ${ps.paid ? '' : 'shut'}">${isTitle ? `<b class="pass-title">${escHtml(paidTxt)}</b>` : `<b>${PASS.paid[i]}<small>${walletOn() ? gUnit : unit}</small></b>`}${mark(pGot, canP)}</span>`;
+      cell.addEventListener('click', async () => {
         if (!canF && !canP) { sfxLockClink(); return; }
+        if (walletOn()) {
+          // 金錠的那幾階在手機上發；御用金與頭銜由伺服器發
+          const tracks = [];
+          if (canF) { if (PASS_GOLD_FREE.includes(i)) tracks.push('f'); else { save.gems += PASS.free[i]; ps.f.push(i); persist(); } }
+          if (canP) tracks.push('p');
+          for (const tr of tracks) {
+            try { await walletRpc('sp_pass_claim', { p_season: ps.season, p_track: tr, p_tier: i }); } catch (e) { walletToast(walletErrText(e)); }
+          }
+          if (canP && isTitle && vsCosOwned('title', titleIt.id)) { save.vsCos.equip[0].title = titleIt.id; persist(); }
+          sfxChinJara(); renderHub();
+          return;
+        }
         if (canF) { save.gems += PASS.free[i]; ps.f.push(i); }
         if (canP) {
           if (isTitle) { vsCosEnsure(); const key = `title:${titleIt.id}`; if (!save.vsCos.owned.includes(key)) save.vsCos.owned.push(key); save.vsCos.equip[0].title = titleIt.id; }
@@ -6854,7 +6985,9 @@
     }
     const legend = document.createElement('div');
     legend.className = 'pass-legend';
-    legend.innerHTML = `<span><i class="sw free"></i>${L('免費線（金錠）', '無料ライン', 'Free track')}</span><span><i class="sw paid"></i>${L('付費線（金錠／滿階頭銜）', '有料ライン', 'Paid track')}</span>`;
+    legend.innerHTML = walletOn()
+      ? `<span><i class="sw free"></i>${L('免費線（金錠；第 5、10 階御用金）', '無料ライン', 'Free track')}</span><span><i class="sw paid"></i>${L('付費線（御用金／滿階頭銜）', '有料ライン', 'Paid track')}</span>`
+      : `<span><i class="sw free"></i>${L('免費線（金錠）', '無料ライン', 'Free track')}</span><span><i class="sw paid"></i>${L('付費線（金錠／滿階頭銜）', '有料ライン', 'Paid track')}</span>`;
     road.after(legend);
     const act = card.querySelector('.pass-act');
     const rule = document.createElement('button');
@@ -6876,7 +7009,10 @@
     if (ps.paid) { buy.className = 'enamel-btn active-eq'; buy.textContent = L('付費線已開通', '有料ライン開通済み', 'Paid track active'); buy.disabled = true; }
     else if (test) {
       buy.className = 'enamel-btn primary'; buy.textContent = L('試玩期間：先開通付費線', '試遊期間：有料ラインを開通', 'Test period: unlock paid track');
-      buy.addEventListener('click', () => { ps.paid = true; persist(); sfxChinJara(); renderHub(); });
+      buy.addEventListener('click', () => {
+        if (walletOn()) { walletDo('sp_test_pass', null, () => { sfxChinJara(); renderHub(); }); return; }
+        ps.paid = true; persist(); sfxChinJara(); renderHub();
+      });
     } else { buy.className = 'enamel-btn primary'; buy.textContent = L(`開通付費線 NT$${PASS.price}・上架後開放`, `有料ライン NT$${PASS.price}・近日`, `Paid track NT$${PASS.price} · after launch`); buy.disabled = true; }
     act.appendChild(buy);
     return card;
@@ -6909,12 +7045,14 @@
     };
   }
   function renderShopTab() {
+    walletRefresh(() => { if (activeTab === 'shop' && !hubView.classList.contains('hidden')) renderHub(); });
+    const U = goldUnit();
     // 招牌：和右上角計數器同款金錠，持有數放大
     const sign = document.createElement('div');
     sign.className = 'shop-sign';
     sign.innerHTML = `<canvas width="64" height="44"></canvas>
-      <div class="shop-sign-name"><strong>${L('金錠兌換所', '金塊両替所', 'Ingot Exchange')}</strong><small>${L('昭和遊技場 直營', '昭和遊技場 直営', 'Showa Parlor')}</small></div>
-      <div class="shop-sign-wallet"><small>${L('持有', '所持', 'Owned')}</small><b>${save.gems}</b></div>`;
+      <div class="shop-sign-name"><strong>${walletOn() ? L('御用金兌換所', '御用金両替所', 'Koban Exchange') : L('金錠兌換所', '金塊両替所', 'Ingot Exchange')}</strong><small>${L('昭和遊技場 直營', '昭和遊技場 直営', 'Showa Parlor')}</small></div>
+      <div class="shop-sign-wallet"><small>${L('持有', '所持', 'Owned')}</small><b>${walletOn() ? walletGold().toLocaleString() : save.gems}</b>${walletOn() ? `<small>${L('御用金', '御用金', 'Koban')}</small>` : ''}</div>`;
     { const c = sign.querySelector('canvas').getContext('2d'); c.scale(2, 2); c.strokeStyle = INK; c.lineWidth = 2; drawIngotBar(c, 16, 18, 28); }
     hubContent.appendChild(sign);
     if (netHasServer()) {
@@ -6935,11 +7073,13 @@
     // 多送 %：和最小包的每元錠數比，御守與落款另計
     const sN = SHOP_STARTER.n, sP = SHOP_STARTER.price;
     const sBonus = Math.round((sN / sP) / (SHOP_INGOT_PACKS[0].n / SHOP_INGOT_PACKS[0].price) * 100 - 100);
-    const sBonusTxt = sBonus > 0 ? L(`金錠多送 ${sBonus}%`, `金塊 +${sBonus}%`, `+${sBonus}% ingots`) : L('金錠原價', '金塊は通常価格', 'Ingots at base rate');
+    const sBonusTxt = walletOn()
+      ? (sBonus > 0 ? L(`御用金多送 ${sBonus}%`, `御用金 +${sBonus}%`, `+${sBonus}% Koban`) : L('御用金原價', '御用金は通常価格', 'Koban at base rate'))
+      : (sBonus > 0 ? L(`金錠多送 ${sBonus}%`, `金塊 +${sBonus}%`, `+${sBonus}% ingots`) : L('金錠原價', '金塊は通常価格', 'Ingots at base rate'));
     const starter = {
       icon: 'starter', title: L('新手包', '初心者パック', 'Starter Pack'), badge: `NT$${sP}`,
       sheet: shopPaidSheet([
-        L(`金錠 ${sN}・寬口拉桿御守・限定勝利落款`, `金塊${sN}・広口レバー御守・限定落款`, `${sN} ingots · Wide Plunger charm · exclusive seal`),
+        L(`${U} ${sN}・寬口拉桿御守・限定勝利落款`, `金塊${sN}・広口レバー御守・限定落款`, `${sN} ingots · Wide Plunger charm · exclusive seal`),
         L(`${sBonusTxt}（和最小包比），御守與落款另外送。`, `${sBonusTxt}（最小パック比）。御守と落款は別枠。`, `${sBonusTxt} vs. the smallest pack; charm and seal on top.`)
       ], `NT$${sP}`)
     };
@@ -6948,14 +7088,14 @@
     hero.className = 'shop-hero';
     hero.innerHTML = `<span class="shop-ribbon">${L('限購一次', '1回限り', 'Once only')}</span>
       <canvas width="112" height="112"></canvas>
-      <span class="shop-hero-text"><strong>${escHtml(starter.title)}</strong><small>${L(`金錠 ${sN.toLocaleString()} ＋ 對戰御守一個 ＋ 限定落款`, `金塊${sN.toLocaleString()}＋御守＋限定落款`, `${sN.toLocaleString()} ingots + a charm + exclusive seal`)}</small><em class="shop-hero-bonus">${sBonusTxt}</em></span>
+      <span class="shop-hero-text"><strong>${escHtml(starter.title)}</strong><small>${L(`${U} ${sN.toLocaleString()} ＋ 對戰御守一個 ＋ 限定落款`, `金塊${sN.toLocaleString()}＋御守＋限定落款`, `${sN.toLocaleString()} ingots + a charm + exclusive seal`)}</small><em class="shop-hero-bonus">${sBonusTxt}</em></span>
       <span class="shop-price">NT$${sP}</span>`;
     drawModeIcon(hero.querySelector('canvas'), 'starter');
     hero.addEventListener('click', () => openModeSheet(starter));
     hubContent.appendChild(hero);
 
     // 金錠價目牌：越大包越多錠、越划算
-    appendModeHeading(L('金錠', '金塊', 'Ingots'));
+    appendModeHeading(U);
     const base = SHOP_INGOT_PACKS[0].n / SHOP_INGOT_PACKS[0].price;
     const packs = document.createElement('div');
     packs.className = 'shop-packs';
@@ -6963,15 +7103,15 @@
       const bonus = Math.round((p.n / p.price / base - 1) * 100);
       const ribbon = i === 1 ? L('人氣', '人気', 'Popular') : i === SHOP_INGOT_PACKS.length - 1 ? L('最划算', '一番お得', 'Best value') : '';
       const t = {
-        icon: p.icon, title: L(`${p.n} 錠`, `${p.n} 金塊`, `${p.n} Ingots`), badge: `NT$${p.price}`, jade: true,
-        sheet: shopPaidSheet([L(`金錠 ${p.n}`, `金塊 ${p.n}`, `${p.n} ingots`) + (bonus > 0 ? L(`（比最小包多 ${bonus}%）`, `（+${bonus}%）`, ` (+${bonus}%)`) : '')], `NT$${p.price}`)
+        icon: p.icon, title: `${p.n} ${U}`, badge: `NT$${p.price}`, jade: true,
+        sheet: shopPaidSheet([`${U} ${p.n}` + (bonus > 0 ? L(`（比最小包多 ${bonus}%）`, `（+${bonus}%）`, ` (+${bonus}%)`) : '')], `NT$${p.price}`)
       };
       const el = document.createElement('button');
       el.type = 'button';
       el.className = `shop-pack${ribbon ? ' ribboned' : ''}`;
       el.innerHTML = `${ribbon ? `<span class="shop-ribbon">${ribbon}</span>` : ''}
         <canvas width="96" height="96"></canvas>
-        <span class="shop-pack-n">${p.n.toLocaleString()}<small>${L('錠', '金塊', '')}</small></span>
+        <span class="shop-pack-n">${p.n.toLocaleString()}<small>${walletOn() ? L('御用金', '御用金', '') : L('錠', '金塊', '')}</small></span>
         <span class="shop-pack-bonus">${bonus > 0 ? L(`多送 ${bonus}%`, `+${bonus}%`, `+${bonus}%`) : '&nbsp;'}</span>
         <span class="shop-price">NT$${p.price.toLocaleString()}</span>`;
       drawModeIcon(el.querySelector('canvas'), p.icon);
@@ -6990,7 +7130,7 @@
       {
         icon: 'monthly', title: L('月卡', '月パス', 'Monthly Card'), tag: L(`立刻 ${M.now}・每天 ${M.daily}・約 ${mTimes} 倍`, `即時${M.now}・毎日${M.daily}・約${mTimes}倍`, `${M.now} now · ${M.daily}/day · ~${mTimes}x`), badge: `NT$${M.price}`,
         sheet: shopPaidSheet([
-          L(`買下立刻拿 ${M.now} 錠，之後 30 天每天登入領 ${M.daily} 錠，合計 ${mTotal.toLocaleString()} 錠。`, `即時${M.now}、以後30日間毎日${M.daily}、計${mTotal.toLocaleString()}。`, `${M.now} now, then ${M.daily} a day for 30 days: ${mTotal.toLocaleString()} total.`)
+          L(`買下立刻拿 ${M.now} ${U}，之後 30 天每天登入領 ${M.daily}，合計 ${mTotal.toLocaleString()} ${U}。`, `即時${M.now}、以後30日間毎日${M.daily}、計${mTotal.toLocaleString()}。`, `${M.now} now, then ${M.daily} a day for 30 days: ${mTotal.toLocaleString()} total.`)
         ], `NT$${M.price}`)
       },
       {
@@ -10036,11 +10176,21 @@
   function renderVsShop() {
     const el = vsShopEl;
     el.querySelector('h2').textContent = L('對戰外觀鋪', '対戦装飾屋', 'Versus Cosmetics');
-    el.querySelector('.vs-shop-gems').textContent = L(`持有金錠 ${save.gems}　·　「我」＝線上與同機紅方，「藍」＝同機藍方`, `所持金塊 ${save.gems}　·　「自分」＝オンライン／赤、「青」＝二人対戦の青`, `Ingots ${save.gems} · "Me" = online & local Red, "Blue" = local Blue`);
+    walletRefresh(() => { if (vsShopEl && !vsShopEl.classList.contains('hidden')) renderVsShop(); });
+    el.querySelector('.vs-shop-gems').textContent = walletOn()
+      ? L(`持有御用金 ${walletGold().toLocaleString()}　·　「我」＝線上與同機紅方，「藍」＝同機藍方`, `所持御用金 ${walletGold().toLocaleString()}　·　「自分」＝オンライン／赤、「青」＝二人対戦の青`, `Koban ${walletGold().toLocaleString()} · "Me" = online & local Red, "Blue" = local Blue`)
+      : L(`持有金錠 ${save.gems}　·　「我」＝線上與同機紅方，「藍」＝同機藍方`, `所持金塊 ${save.gems}　·　「自分」＝オンライン／赤、「青」＝二人対戦の青`, `Ingots ${save.gems} · "Me" = online & local Red, "Blue" = local Blue`);
     el.querySelector('.modal-actions button').textContent = L('關閉', '閉じる', 'Close');
     const body = el.querySelector('.vs-shop-body');
     body.innerHTML = '';
     vsShopPrevs = [];
+    if (walletOn() && walletTest()) {
+      const tg = document.createElement('button');
+      tg.type = 'button'; tg.className = 'enamel-btn secondary vs-shop-testgold';
+      tg.textContent = L('試玩期間：領 1,000 御用金', '試遊期間：御用金 1,000 を受け取る', 'Test period: get 1,000 Koban');
+      tg.addEventListener('click', () => walletDo('sp_test_gold', null, () => { sfxChinJara(); renderVsShop(); }));
+      body.appendChild(tg);
+    }
     const catName = { crest: L('珠紋', '玉紋', 'Crest'), trail: L('拖尾', '軌跡', 'Trail'), seal: L('勝利落款', '勝利の落款', 'Victory Seal'), title: L('頭銜', '称号', 'Title') };
     const catPitch = {
       crest: '',
@@ -10110,8 +10260,13 @@
           buy.type = 'button';
           buy.className = 'enamel-btn primary';
           buy.textContent = `${L('購買', '購入', 'Buy')} ${it.price}`;
-          buy.disabled = save.gems < it.price;
+          buy.disabled = walletGold() < it.price;
           buy.addEventListener('click', () => {
+            if (walletOn()) {
+              buy.disabled = true;
+              walletDo('sp_buy', { p_item: `${cat}:${it.id}` }, () => { save.vsCos.equip[0][cat] = it.id; persist(); sfxChinJara(); }).then(() => renderVsShop());
+              return;
+            }
             if (save.gems < it.price || vsCosOwned(cat, it.id)) return;
             save.gems -= it.price;
             save.vsCos.owned.push(`${cat}:${it.id}`);
@@ -10698,6 +10853,12 @@
   function ladderGrantRewards() {
     if (!save.ladder || !(save.ladder.games > 0)) return [];
     vsCosEnsure();
+    if (walletOn()) {
+      const got = VS_COS.title.filter(it => it.ach && it.ach.k === 'streak' && vsAchProgress('streak') >= it.ach.n && !save.vsCos.owned.includes(`title:${it.id}`));
+      got.forEach(it => save.vsCos.owned.push(`title:${it.id}`));
+      if (got.length) persist();
+      return got;
+    }
     const peak = Math.max(save.ladder.peak || 0, save.ladder.rating || 0);
     save.ladder.peak = peak;
     const top = LADDER_TIERS.indexOf(ladderTier(peak));
@@ -10856,6 +11017,14 @@
           persist();
         }
         const gifts = ladderGrantRewards();
+        if (walletOn()) {
+          try {
+            const st = await walletSync();
+            const g = st && st.gained;
+            if (g && g.gold > 0) seasonTxt = [seasonTxt, L(`御用金 +${g.gold}`, `御用金 +${g.gold}`, `Koban +${g.gold}`), g.piggy ? L(`儲錢罐 +${g.piggy}`, `貯金壺 +${g.piggy}`, `Jar +${g.piggy}`) : ''].filter(Boolean).join('　');
+            if (g && Array.isArray(g.items)) g.items.forEach(k => { const [c, id] = k.split(':'); if (WALLET_CATS.includes(c)) gifts.push(vsCosItem(c, id)); });
+          } catch (_) { /* 下次同步再領 */ }
+        }
         const giftTxt = gifts.length ? L(`　新拿到：${gifts.map(g => g.zh).join('、')}`, `　獲得：${gifts.map(g => g.ja).join('・')}`, `  Unlocked: ${gifts.map(g => g.en).join(', ')}`) : '';
         const d = r.delta >= 0 ? `+${r.delta}` : `${r.delta}`;
         const tierUp = ladderTier(r.rating) !== ladderTier(r.before);
@@ -13707,6 +13876,7 @@
       VS_FIXED_DT,
       // 帳號測試用
       authEnsure, authLinked, authHandleCallback, ladderEnsure,
+      walletSync, walletRpc, walletApply, walletGold, vsCosOwned, vsCharmState, passState, piggyState,
       get authSession() { return authSession; },
       get save() { return save; }
     };
@@ -13716,6 +13886,7 @@
     // 開遊戲就取得帳號（Google 導回來的先處理），舊排位玩家順便搬家；失敗不影響單機遊玩
     authHandleCallback().catch(() => false).then(back => authEnsure().then(() => {
       if (save.ladder && save.ladder.secret && !save.ladder.auth) ladderEnsure().catch(() => {});
+      walletSync().then(() => { if (!run && !hubView.classList.contains('hidden')) renderHub(); }).catch(() => {});
       if (back) openAccountSheet();
     })).catch(() => {});
   }
