@@ -18,13 +18,22 @@ for (const kv of (process.env.VAL || '').split(',').filter(Boolean)) {
   if (!re.test(seg)) throw new Error('VS_MARBLE_VAL 裡找不到 ' + id);
   GAME = GAME.slice(0, at) + seg.replace(re, `$1${v}`) + GAME.slice(end);
 }
-const CH_TXT = process.env.CHARMS ? '＋御守 ' + process.env.CHARMS : '';
+// SWEET=1.7:1.25:1.9 臨時改拉桿加成（正中:好球:寬口拉桿的正中），不動 game.js
+if (process.env.SWEET) {
+  const [p, g, w] = process.env.SWEET.split(':');
+  const sub = (a, b) => { if (!GAME.includes(a)) throw new Error('找不到 ' + a); GAME = GAME.replace(a, b); };
+  sub('const VS_SWEET_MULT = { perfect: 1.35, good: 1.15 };', `const VS_SWEET_MULT = { perfect: ${p}, good: ${g} };`);
+  if (w) sub('val: { w: 1.48, p: 1.51 }', `val: { w: 1.48, p: ${w} }`);
+}
+// RED_LEVEL=shihan：紅方（基本珠、不帶御守）用別的師傅等級，量「技術追不追得上」
+const RED_LEVEL = process.env.RED_LEVEL || '';
+const CH_TXT = (process.env.CHARMS ? '＋御守 ' + process.env.CHARMS : '') + (RED_LEVEL ? `｜紅 ${RED_LEVEL}` : '') + (process.env.SWEET ? `｜拉桿 ${process.env.SWEET}` : '');
 const fresh = () => loadShowaHeadless(GAME, HTML, { save: { tutorialDone: true, playerName: 'test' } });
 
 function match(stageId, seed, blue, level) {
   const api = fresh();
   api.startVersus(stageId, seed, level, [[], CHARMS]);
-  const red = api.vsMakeBot(0, level, seed + '-red');
+  const red = api.vsMakeBot(0, RED_LEVEL || level, seed + '-red');
   let forced = false;
   while (api.run.vs.step < 120 * 60 * 15) {
     const vs = api.run.vs;
