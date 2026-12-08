@@ -11307,6 +11307,55 @@
       : '';
     return true;
   }
+  // 刪除帳號（Google Play 規定遊戲內要有）：伺服器刪掉這個帳號的所有資料，手機也清掉跟帳號有關的東西。
+  // 單機進度與金錠留著；之後再用線上功能會自動開一個全新的訪客帳號。
+  async function authDeleteAccount() {
+    await ladderRpc('sp_delete_account');
+    authSession = null;
+    try { localStorage.removeItem(AUTH_KEY); } catch (_) {}
+    save.ladder = null;
+    save.walletGemIn = 0;      // 換金錠的累計是跟著帳號記的
+    save.walletImported = true; // 手機裡殘留的外觀不要搬到新帳號
+    const w = walletState();
+    delete w.code;
+    walletApply({ gold: 0, piggy: 0, spend: 0, owned: [], pass_claims: [], season: '', test: w.test });
+    friendsData = null; friendsAt = 0;
+    persist();
+  }
+  function openDeleteAccountSheet() {
+    openModeSheet({
+      icon: 'account',
+      title: L('刪除帳號', 'アカウント削除', 'Delete Account'),
+      sheet: () => ({
+        info: [
+          L('<b>刪除後無法復原。</b>', '<b>削除すると元に戻せません。</b>', '<b>This cannot be undone.</b>'),
+          L('會從伺服器刪掉：排位名札與戰績、御用金、對戰外觀與頭銜、御守、通行證紀錄、好友名單與好友碼、無盡千本紀錄、綁定的 Google 資料。',
+            'サーバーから削除されるもの：番付の名札と戦績、御用金、対戦の外観と称号、お守り、シーズンパスの記録、友達名簿とコード、無尽千本の記録、連携した Google の情報。',
+            'Removed from the server: ranked name and record, Koban, versus cosmetics and titles, charms, Season Pass records, friend list and code, Endless record, and linked Google data.'),
+          L('手機裡的單機進度和金錠會留著。之後再用線上功能，會開一個全新的訪客帳號。',
+            '端末内の一人用の進行状況と金塊は残ります。次にオンライン機能を使うと、新しいゲストアカウントが作られます。',
+            'Single-player progress and ingots on this device are kept. Using online features again creates a brand-new guest account.')
+        ],
+        buttons: [
+          { label: L('取消', 'やめる', 'Cancel'), onClick: () => openAccountSheet() },
+          { label: L('確定刪除帳號', '削除する', 'Delete My Account'), cls: 'secondary', onClick: () => {
+            sfxWoodThud();
+            authDeleteAccount().then(() => {
+              authNotice = L('帳號已刪除。', 'アカウントを削除しました。', 'Account deleted.');
+              renderHub();
+              openAccountSheet();
+            }).catch(e => {
+              sfxLockClink();
+              authNotice = /404|not found|does not exist/i.test(String(e && e.message || ''))
+                ? L('伺服器還沒開放刪除帳號，請稍後再試。', 'サーバーがまだ削除に対応していません。', 'The server does not support deletion yet.')
+                : L('現在連不上伺服器，帳號還沒刪除，請稍後再試。', 'サーバーに接続できず、削除されていません。', 'Server unreachable. Your account was not deleted.');
+              openAccountSheet();
+            });
+          } }
+        ]
+      })
+    });
+  }
   // 帳號面板（設定、商店都會開這個）
   function openAccountSheet() {
     const linked = authLinked();
@@ -11324,7 +11373,7 @@
           linked ? '' : L('綁定 Google 帳號後，帳號本身不變，只是多了一個找回的方法。', '連携してもデータはそのまま、復元手段が増えるだけです。', 'Linking keeps the same account; it just adds a way to recover it.')
         ].filter(Boolean),
         buttons: linked
-          ? [{ label: L('好', 'OK', 'OK'), cls: 'secondary', onClick: () => {} }]
+          ? [{ label: L('好', 'OK', 'OK'), onClick: () => {} }, { label: L('刪除帳號', 'アカウント削除', 'Delete Account'), cls: 'secondary', onClick: () => openDeleteAccountSheet() }]
           : [
               { label: L('綁定 Google 帳號', 'Google と連携', 'Link Google Account'), onClick: () => { authLinkGoogle().catch(e => {
                 authNotice = /provider/i.test((e && e.message) || '')
@@ -11336,7 +11385,8 @@
                       : L('現在連不上伺服器，請稍後再試。', 'サーバーに接続できません。', 'Server unreachable. Try again later.');
                 openAccountSheet();
               }); } },
-              { label: L('已經綁過？用 Google 登入找回', '連携済みなら Google でログイン', 'Already linked? Sign in with Google'), sub: L('會換掉這支手機目前的訪客帳號', '現在のゲストデータと入れ替わります', 'Replaces the guest account on this device'), cls: 'secondary', onClick: authSignInGoogle }
+              { label: L('已經綁過？用 Google 登入找回', '連携済みなら Google でログイン', 'Already linked? Sign in with Google'), sub: L('會換掉這支手機目前的訪客帳號', '現在のゲストデータと入れ替わります', 'Replaces the guest account on this device'), cls: 'secondary', onClick: authSignInGoogle },
+              { label: L('刪除帳號', 'アカウント削除', 'Delete Account'), cls: 'secondary', onClick: () => openDeleteAccountSheet() }
             ]
       })
     });
@@ -14411,7 +14461,7 @@
       vsSimStep() { vsSimStep(); if (run) { run.particles.length = 0; run.popups.length = 0; run.rings.length = 0; } },
       VS_FIXED_DT,
       // 帳號測試用
-      authEnsure, authLinked, authHandleCallback, ladderEnsure,
+      authEnsure, authLinked, authHandleCallback, authDeleteAccount, ladderEnsure,
       partQuickUpPeg, soloStarUp, pegTapSelectsPart, openFriends, renderFriends, friendRoomSet, walletErrText, walletSync, walletRpc, walletApply, walletGold, walletDev, ladderCanPayFee, ladderFeeByKoban, xchTile, openVsGift, vsCosOwned, vsCharmState, passState, piggyState,
       get authSession() { return authSession; },
       get save() { return save; }

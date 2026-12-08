@@ -278,6 +278,7 @@ Supabase
 | 12 | Supabase → Authentication → URL Configuration：Redirect URLs 加入遊戲網址（作品集網址，和本機測試的 `http://localhost:8065/**`） | 現在 |
 | 13 | SQL Editor 執行 `prototypes/83-pinball-mint/supabase/wallet.sql`（`account.sql` 之後）與 `endless.sql` | 現在 |
 | 13b | 2026-12-08 御用金新用途（季節限定外觀、送外觀給朋友、排位入場費改付御用金、御用金換金錠，不設上限）：SQL Editor **重跑一次** `wallet.sql`（可重複執行）。沒重跑前：季節限定買不到、送禮與換金錠會失敗，其他照舊 | 現在 |
+| 13c | 2026-12-08 遊戲內刪除帳號（設定 → 遊戲帳號 → 刪除帳號）：SQL Editor 執行 `prototypes/83-pinball-mint/supabase/delete.sql`（在 `wallet.sql`、`endless.sql` 之後）。沒執行前按刪除會顯示「伺服器還沒開放刪除帳號」，帳號不會被動到 | 上架前 |
 | 14 | 上架前在 SQL Editor 執行 `update public.sp_config set val = false where key in ('test_mode', 'allow_import');` | 上架前 |
 
 ---

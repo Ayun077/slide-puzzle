@@ -255,6 +255,44 @@ check(!(await tryAs(U2, `select public.sp_import(array['crest:rai'])`)).ok, '關
 s = await as(U2, 'select public.sp_sync()');
 check(s.test === false && s.import_ok === false, '同步回報試玩已關');
 
+// 11b. 刪除帳號：只刪自己的，別人的留著；登入帳號也刪掉
+{
+  await db.exec(`create table if not exists auth.users (id uuid primary key)`);
+  await db.exec(sql('endless.sql'));
+  await db.exec(sql('delete.sql'));
+  await db.exec(sql('delete.sql')); // 可重複執行
+  const UA = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', UB = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  await db.exec(`insert into auth.users (id) values ('${UA}'), ('${UB}')`);
+  await as(UA, `select public.vs_register_auth('要刪的人')`);
+  await as(UB, `select public.vs_register_auth('留下的人')`);
+  const ca = (await as(UA, 'select public.sp_friend_list()')).code, cb = (await as(UB, 'select public.sp_friend_list()')).code;
+  await as(UA, 'select public.sp_friend_add($1)', [cb]);
+  await db.exec(`insert into public.sp_ledger (uid, delta, reason, ref) values ('${UA}', 100, 'seed', 'del-a'), ('${UB}', 100, 'seed', 'del-b');
+    update public.sp_wallets set gold = 100 where uid in ('${UA}', '${UB}');
+    insert into public.sp_owned (uid, item, source) values ('${UA}', 'crest:star', 'seed'), ('${UB}', 'crest:star', 'seed');
+    insert into public.sp_gifts (from_uid, to_uid, item) values ('${UA}', '${UB}', 'crest:star');
+    insert into public.endless_scores (auth_uid, name, best_wave, best_cash, runs) values ('${UA}', '要刪的人', 5, 100, 1), ('${UB}', '留下的人', 6, 100, 1);`);
+  check(!(await tryAs(null, 'select public.sp_delete_account()')).ok, '沒登入不能刪帳號');
+  {
+    const r = await db.transaction(async tx => { await tx.exec('set local role anon'); try { await tx.query('select public.sp_delete_account()'); return true; } catch (_) { return false; } });
+    check(!r, 'anon 角色不能呼叫刪帳號');
+  }
+  const d = await as(UA, 'select public.sp_delete_account()');
+  const n = async q => Number((await db.query(q)).rows[0].n);
+  const left = await n(`select (select count(*) from public.sp_wallets where uid = '${UA}') + (select count(*) from public.sp_ledger where uid = '${UA}')
+    + (select count(*) from public.sp_owned where uid = '${UA}') + (select count(*) from public.sp_friends where uid = '${UA}' or friend = '${UA}')
+    + (select count(*) from public.sp_gifts where from_uid = '${UA}' or to_uid = '${UA}') + (select count(*) from public.endless_scores where auth_uid = '${UA}')
+    + (select count(*) from public.vs_players where auth_uid = '${UA}') + (select count(*) from auth.users where id = '${UA}') as n`);
+  check(d.ok === true && left === 0, '刪帳號：錢包、帳本、擁有物、好友、送禮、無盡榜、名札、登入帳號都清掉');
+  const kept = await n(`select (select count(*) from public.sp_wallets where uid = '${UB}') + (select count(*) from public.sp_ledger where uid = '${UB}')
+    + (select count(*) from public.sp_owned where uid = '${UB}') + (select count(*) from public.endless_scores where auth_uid = '${UB}')
+    + (select count(*) from public.vs_players where auth_uid = '${UB}') + (select count(*) from auth.users where id = '${UB}') as n`);
+  check(kept === 6, '別人的資料沒被動到');
+  const fb = await as(UB, 'select public.sp_friend_list()');
+  check(fb.friends.length === 0, '對方的好友名單裡也不再有被刪的人');
+  check((await as(UA, 'select public.sp_delete_account()')).ok === true, '已經刪過再叫一次不會出錯');
+}
+
 // 12. 帳本對得起來：每個錢包的餘額 = 帳本加總
 const bad = (await db.query(`select w.uid from public.sp_wallets w left join (select uid, sum(delta) d from public.sp_ledger group by uid) l on l.uid = w.uid where w.gold <> coalesce(l.d, 0)`)).rows;
 check(bad.length === 0, '餘額與帳本加總一致');

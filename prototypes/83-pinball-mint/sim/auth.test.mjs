@@ -110,4 +110,35 @@ const check = (ok, msg) => { if (!ok) fail++; console.log(`${ok ? 'OK ' : 'NG '}
   const back2 = await api2.authHandleCallback();
   check(back2 && !api2.authSession, 'Google 綁定失敗：不覆蓋帳號');
 }
+// 6. 刪除帳號：呼叫伺服器、清掉手機上的帳號資料；之後再連線是全新的訪客帳號
+{
+  const srv = fakeServer();
+  const base = srv.fetch;
+  srv.fetch = async (url, init) => {
+    const u = new URL(url);
+    if (u.pathname === '/rest/v1/rpc/sp_delete_account') { await base(url, init); return { ok: true, status: 200, json: async () => ({ ok: true }) }; }
+    return base(url, init);
+  };
+  const api = load(srv);
+  await api.ladderEnsure();
+  api.walletApply({ gold: 300, piggy: 60, spend: 0, owned: ['crest:star', 'charm:bell'], pass_claims: [], season: '', test: true, code: 'abc234', gem_out: 50 });
+  const gems = api.save.gems;
+  await api.authDeleteAccount();
+  const call = srv.calls.find(c => c.path.endsWith('/sp_delete_account'));
+  check(call && call.auth === 'Bearer at-1', '刪帳號：帶登入權杖呼叫 sp_delete_account');
+  check(!api.authSession && !api.save.ladder, '刪帳號：手機上的登入資料與排位資料清掉');
+  check(api.save.wallet.gold === 0 && api.save.wallet.owned.length === 0 && !api.save.wallet.code && api.save.vsCos.owned.length === 0 && api.save.walletGemIn === 0, '刪帳號：御用金、擁有物、好友碼、換金錠累計歸零');
+  check(api.save.gems === gems && api.save.walletImported === true, '刪帳號：金錠留著，殘留外觀不會搬到新帳號');
+  const s = await api.authEnsure();
+  check(s.user.id === 'uid-2' && srv.users === 2, '刪帳號後再連線：開新的訪客帳號');
+}
+// 6b. 伺服器刪除失敗：手機上的帳號不動
+{
+  const srv = fakeServer();
+  const api = load(srv);
+  await api.authEnsure();
+  let threw = false;
+  try { await api.authDeleteAccount(); } catch (_) { threw = true; }
+  check(threw && api.authSession && api.authSession.user.id === 'uid-1', '伺服器沒刪成功：手機上的帳號保留');
+}
 process.exit(fail ? 1 : 0);
