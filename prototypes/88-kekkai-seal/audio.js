@@ -6,6 +6,13 @@
     ch1: 'assets/bgm_ch1.m4a',
     ch2: 'assets/bgm_ch2.m4a',
     ch3: 'assets/bgm_ch3.m4a',
+    vol4: 'assets/bgm_vol4.m4a',
+    vol5: 'assets/bgm_vol5.m4a',
+    vol6: 'assets/bgm_vol6.m4a',
+    vol7: 'assets/bgm_vol7.m4a',
+    vol8: 'assets/bgm_vol8.m4a',
+    vol9: 'assets/bgm_vol9.m4a',
+    vol10: 'assets/bgm_vol10.m4a',
     boss: 'assets/bgm_boss.m4a'
   };
   const BGM_VOLUME = 0.32;

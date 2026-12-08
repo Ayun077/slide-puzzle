@@ -125,13 +125,26 @@ for (const level of levels) {
   for (const f of ['catLine', 'catWinLine', 'aftermath']) {
     if (!level[f]) fail(`Level ${level.id}: FAIL - 缺少 ${f}`);
   }
+  if (!Array.isArray(level.intro) || !level.intro.length || level.intro.some((x) => !x || !x.text)) {
+    fail(`Level ${level.id}: FAIL - 缺少 intro`);
+  }
+  if (level.draft) fail(`Level ${level.id}: FAIL - 仍有暫代台詞 draft`);
 }
-for (const k of ['ch1Epilogue', 'ch2Epilogue', 'ch3Epilogue', 'ch4Prologue', 'ch4Epilogue', 'ch7Prologue', 'ch7Epilogue', 'ch10Prologue']) {
+for (const k of [
+  'prologue', 'ch1Epilogue',
+  'ch2Prologue', 'ch2Epilogue',
+  'ch3Prologue', 'ch3Epilogue',
+  'ch4Prologue', 'ch4Epilogue',
+  'ch5Prologue', 'ch5Epilogue',
+  'ch6Prologue', 'ch6Epilogue',
+  'ch7Prologue', 'ch7Epilogue',
+  'ch8Prologue', 'ch8Epilogue',
+  'ch9Prologue', 'ch9Epilogue',
+  'ch10Prologue', 'finale'
+]) {
   const slides = Array.isArray(STORY_DATA[k]) ? STORY_DATA[k] : [STORY_DATA[k]];
   if (!slides.length || slides.some((x) => !x || !x.text)) fail(`STORY_DATA.${k}: FAIL - 缺少`);
 }
-if (!Array.isArray(STORY_DATA.finale) || STORY_DATA.finale.length === 0) fail('STORY_DATA.finale: FAIL - 缺少終章');
-if (!Array.isArray(STORY_DATA.ch2Prologue) || STORY_DATA.ch2Prologue.length === 0) fail('STORY_DATA.ch2Prologue: FAIL - 缺少第二章序章');
 // 5. 妖怪：每關的妖怪都在圖鑑裡、每隻都有圖、生成器知道牠的大小；第二章不重複出場
 const Gen = require(path.join(__dirname, 'generator.js'));
 const catIds = new Set(YOKAI_CATALOG.map((y) => y.id));

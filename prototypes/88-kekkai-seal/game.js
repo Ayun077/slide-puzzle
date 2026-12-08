@@ -84,6 +84,13 @@
     { id: 'bg_ch1', track: 'ch1', name: '深夜電鐵', desc: '末班車開走以後的月台。', cost: 200 },
     { id: 'bg_ch2', track: 'ch2', name: '雨夜神社', desc: '下了七天沒停的雨。', cost: 200 },
     { id: 'bg_ch3', track: 'ch3', name: '狐面怪談', desc: '面具後面有人在笑。', cost: 200 },
+    { id: 'bg_vol4', track: 'vol4', name: '古物付喪', desc: '午夜古董街裡自己響起的琴弦。', cost: 200 },
+    { id: 'bg_vol5', track: 'vol5', name: '屋敷異聞', desc: '木造老宅紙門後的低聲弦音。', cost: 200 },
+    { id: 'bg_vol6', track: 'vol6', name: '山野精怪', desc: '穿過雪林與紅繩的清冽竹笛。', cost: 200 },
+    { id: 'bg_vol7', track: 'vol7', name: '海港怪談', desc: '霧港潮音莊飄出的鬼酒與鼓聲。', cost: 250 },
+    { id: 'bg_vol8', track: 'vol8', name: '怨念惡鬼', desc: '枯井與古寺上空迴盪的遠鐘。', cost: 250 },
+    { id: 'bg_vol9', track: 'vol9', name: '百獸神異', desc: '古國溪谷裡響起的雅樂與龍笛。', cost: 250 },
+    { id: 'bg_vol10', track: 'vol10', name: '百鬼大妖', desc: '大江山鬼門前直衝黎明的急奏。', cost: 300 },
     { id: 'bg_boss', track: 'boss', name: '大妖現身', desc: '聽了會不自覺坐直的那一張。', cost: 300 }
   ];
   // 朱印重蓋：每日急件沒拿滿三枚時，花勾玉重新挑戰一次
@@ -546,7 +553,7 @@
     return idx <= 0 || clearedSet.has(LEVELS[idx].id) || clearedSet.has(LEVELS[idx - 1].id);
   }
 
-  /** 每日急件與無盡委託在第一章結束後開放（先學會基本規則） */
+  /** 每日急件與無盡委託在卷一結束後開放（先學會基本規則） */
   const SIDE_MODES_UNLOCK_IDX = 9;
   function sideModesUnlocked() {
     return LEVELS[SIDE_MODES_UNLOCK_IDX] ? clearedSet.has(LEVELS[SIDE_MODES_UNLOCK_IDX].id) : true;
@@ -1044,7 +1051,7 @@
     if (isDailyMode) levelIndicator.textContent = '每日';
     else if (isEndlessMode) levelIndicator.textContent = `第${endlessRun.stage}夜`;
     else if (isCatalogMode) levelIndicator.textContent = '百鬼委託';
-    else levelIndicator.textContent = `${currentLevelIdx + 1}/${LEVELS.length}`;
+    else levelIndicator.textContent = `第${currentLevelIdx + 1}話`;
     updateNightStrip();
     stageChapter.textContent = lvl.chapterTitle;
     stageTitle.textContent = lvl.title;
@@ -3066,16 +3073,16 @@
     if (isDailyMode) return '返回主頁';
     if (isCatalogMode) return '返回百鬼圖鑑';
     if (isEndlessMode) return `前往第 ${endlessRun.stage + 1} 夜`;
-    return currentLevelIdx < LAST_IDX ? '下一關' : '終章';
+    return currentLevelIdx < LAST_IDX ? '下一話' : '終章';
   }
 
   const asSlides = (x) => (Array.isArray(x) ? x : x ? [x] : []);
 
-  /** 章節結束時的過場：idx 是剛完成的關卡 */
-  // 依章節自動判斷：下一關換章時播 ch{N}Epilogue；每章第一關前播 ch{N}Prologue（若有）
+  /** 卷末過場：idx 是剛完成的話數 */
+  // 依卷別自動判斷：下一話換卷時播 ch{N}Epilogue；每卷第一話前播 ch{N}Prologue（若有）
   const CHAPTER_NEXT_LABEL = {
-    2: '前往第二章', 3: '前往第三章', 4: '前往第四章', 5: '前往第五章', 6: '前往第六章',
-    7: '前往第七章', 8: '前往第八章', 9: '前往第九章', 10: '前往第十章'
+    2: '前往卷二', 3: '前往卷三', 4: '前往卷四', 5: '前往卷五', 6: '前往卷六',
+    7: '前往卷七', 8: '前往卷八', 9: '前往卷九', 10: '前往卷十'
   };
   function chapterInterlude(idx) {
     const cur = LEVELS[idx];
@@ -3610,10 +3617,14 @@
     shrine: 'assets/bg/shrine.jpg',
     inari: 'assets/bg/inari.jpg',
     office: 'assets/bg/office.jpg',
+    mansion: 'assets/bg/mansion.jpg',
+    forest: 'assets/bg/forest.jpg',
     harbor: 'assets/bg/harbor.jpg',
+    temple: 'assets/bg/temple.jpg',
+    valley: 'assets/bg/valley.jpg',
     mountain: 'assets/bg/mountain.jpg'
   };
-  const CHAPTER_BG = { 1: 'train', 2: 'shrine', 3: 'inari', 4: 'office', 5: 'office', 6: 'mountain', 7: 'harbor', 8: 'shrine', 9: 'mountain', 10: 'mountain' };
+  const CHAPTER_BG = { 1: 'train', 2: 'shrine', 3: 'inari', 4: 'office', 5: 'mansion', 6: 'forest', 7: 'harbor', 8: 'temple', 9: 'valley', 10: 'mountain' };
 
   /** 依說話者分類：墨丸、委託簡訊、委託機、旁白 */
   function slideKind(s) {
@@ -3629,8 +3640,12 @@
     const sp = s.speaker || '';
     if (sp.includes('紅線事務所') || sp.includes('委託機')) return 'office';
     if (sp.includes('朧月神社')) return 'shrine';
+    if (/老宅|公寓|戲院|錢湯|屋敷/.test(sp)) return 'mansion';
+    if (/北山|雪林|結緣社|斷橋/.test(sp)) return 'forest';
     if (/霧港|古宅|碼頭|潮音莊/.test(sp)) return 'harbor';
-    if (/大江山|鬼門|山道|古潭/.test(sp)) return 'mountain';
+    if (/古寺|枯井|墓街|藏經閣/.test(sp)) return 'temple';
+    if (/古塚|溪谷|古潭|古國/.test(sp)) return 'valley';
+    if (/大江山|鬼門|山道|山頂/.test(sp)) return 'mountain';
     return CHAPTER_BG[storyOpts.chapter] || 'office';
   }
 
@@ -3770,7 +3785,7 @@
       const open = sideModesUnlocked();
       const doneToday = !!meta.daily.history[getTodayKey()];
       const streak = getActiveStreak();
-      homeStampSub.textContent = !open ? '第一章後開放'
+      homeStampSub.textContent = !open ? '卷一後開放'
         : (doneToday ? '今日已蓋印' : (streak > 0 ? `連續 ${streak} 日` : '今日未蓋印'));
       homeStampBtn.classList.toggle('has-claim', open && (weekClaimable() || !doneToday));
       setTabSeal(homeStampSeal, !open ? '' : weekClaimable() ? '可領' : (!doneToday ? '未蓋' : ''));
@@ -3786,7 +3801,7 @@
     homeModeRow.classList.toggle('hidden', !sideOpen);
     homeProgressPill.classList.toggle('hidden', sideOpen);
     homeProgressPill.classList.remove('notice');
-    homeProgressPill.textContent = '第一章結案後開放：每日急件・無盡委託';
+    homeProgressPill.textContent = '卷一結案後開放：每日急件・無盡委託';
     renderHomeNightCard();
     if (!sideOpen) return;
 
@@ -3855,7 +3870,7 @@
       homeCaseProg.replaceChildren();
       return;
     }
-    homeCaseNo.textContent = `第 ${idx + 1} 件委託`;
+    homeCaseNo.textContent = `第 ${idx + 1} 話`;
     homeCaseChapter.textContent = lvl.chapterTitle || '';
     homeCaseTitle.textContent = lvl.title;
     // 雙妖同陣時挑第一隻有立繪的
@@ -3944,6 +3959,8 @@
     const ch = Number(lvl.chapter || 1);
     if (ch <= 1) return 'ch1';
     if (ch === 2) return 'ch2';
+    if (ch === 3) return 'ch3';
+    if (ch >= 4 && ch <= 10) return `vol${ch}`;
     return 'ch3';
   }
 
@@ -4219,7 +4236,7 @@
   homeDailyBtn.addEventListener('click', () => {
     Audio.ensureContext();
     if (!sideModesUnlocked()) {
-      showLockedNotice('墨丸：「每日急件？見習生先把第一章的妖怪收乾淨再說。」');
+      showLockedNotice('墨丸：「每日急件？見習生先把卷一的妖怪收乾淨再說。」');
       return;
     }
     showGame(0, true); // 每日模式下 loadLevel 會改用當日生成的關卡
@@ -4228,7 +4245,7 @@
   homeEndlessBtn.addEventListener('click', () => {
     Audio.ensureContext();
     if (!sideModesUnlocked()) {
-      showLockedNotice('墨丸：「無盡委託是給正式結界師的，先過完第一章。」');
+      showLockedNotice('墨丸：「無盡委託是給正式結界師的，先過完卷一。」');
       return;
     }
     openNightPanel();
@@ -4298,7 +4315,7 @@
     if (!homeSettings.classList.contains('hidden') && !homeSettings.contains(e.target)) setHomeSettings(false);
   });
   homeProgressPill.addEventListener('click', () => {
-    showLockedNotice('墨丸：「每日急件？見習生先把第一章的妖怪收乾淨再說。」');
+    showLockedNotice('墨丸：「每日急件？見習生先把卷一的妖怪收乾淨再說。」');
   });
 
   // =========================================================
@@ -4471,7 +4488,7 @@
     const claimed = meta.daily.weekClaims.includes(keys[0]);
     const text = document.createElement('span');
     text.className = 'stamp-reward-text';
-    if (!sideOpen) text.textContent = '第一章結案後開放每日急件，之後每天都能來蓋印。';
+    if (!sideOpen) text.textContent = '卷一結案後開放每日急件，之後每天都能來蓋印。';
     else if (off < 0) text.textContent = claimed ? `那週蓋了 ${n} / 7 天・獎勵已領取` : `那週蓋了 ${n} / 7 天`;
     else if (claimed) text.textContent = `本週獎勵已領取（${n} / 7 天）`;
     else if (n >= WEEK_NEED) text.textContent = `本週已蓋 ${n} 天，可以領取獎勵了！`;
@@ -4807,7 +4824,7 @@
         yokaiDetailBox.appendChild(gb);
       }
     } else if (lvls.length) {
-      yokaiDetailBox.innerHTML = `尚未封印此妖怪（主線第 ${LEVELS.indexOf(lvls[0]) + 1} 關亦會現身）。也可直接由此接案封印！`;
+      yokaiDetailBox.innerHTML = `尚未封印此妖怪（主線第 ${LEVELS.indexOf(lvls[0]) + 1} 話亦會現身）。也可直接由此接案封印！`;
     } else {
       yokaiDetailBox.innerHTML = `尚未封印此【${y.rank}】（佔 ${y.sizeLabel} 格）。點擊下方按鈕立即接案收服！`;
     }
@@ -4823,17 +4840,26 @@
   }
 
   const STORY_ARCHIVE_DEFS = [
-    { key: 'prologue', ch: 1, tag: '序章・深夜委託', title: '紅線事務所開張', desc: '午夜零點，舊委託機吐出五封來自地下電鐵的求救訊號。', check: () => true },
-    { key: 'ch1Epilogue', ch: 1, tag: '第一章・尾聲', title: '月台盡頭的九條紅尾', desc: '電鐵線平息後，玉藻前的氣息往雨夜的朧月神社去。', check: () => chapterDone(1) },
-    { key: 'ch2Prologue', ch: 2, tag: '第二章・序幕', title: '朧月神社的七日雨', desc: '見習巫女小鈴捎來求救信，石燈籠一盞盞熄滅。', check: () => chapterDone(1) },
-    { key: 'ch2Epilogue', ch: 2, tag: '第二章・尾聲', title: '第二把鑰匙在黑貓身上', desc: '神木樹洞裡的白狐面具，揭開了墨丸不願提起的秘密。', check: () => chapterDone(2) },
-    { key: 'ch3Epilogue', ch: 3, tag: '第三章・尾聲', title: '裂痕合上的百鬼錄', desc: '玉藻前臨走前留下一句話：「那隻黑貓，以前也是書裡的。」', check: () => chapterDone(3) },
-    { key: 'ch4Prologue', ch: 4, tag: '第四章・序幕', title: '第二個鎖孔與式神契約', desc: '《百鬼錄》深夜自行翻開，墨丸坦白七十年前的真正身分。', check: () => chapterDone(3) },
-    { key: 'ch4Epilogue', ch: 4, tag: '第四章・尾聲', title: '散落霧港的卷十書頁', desc: '書背雖被紅線鎖住，卷十的大妖卻趁隙化霧飄往舊港。', check: () => chapterDone(4) },
-    { key: 'ch7Prologue', ch: 7, tag: '第七章・序幕', title: '霧港潮音莊的急件', desc: '舊港濃霧三夜不散，木屐聲與鬼酒香在古宅深處蔓延。', check: () => chapterDone(6) },
-    { key: 'ch7Epilogue', ch: 7, tag: '第七章・尾聲', title: '酒吞童子與鬼門預兆', desc: '酒盞入卷前，鬼王笑稱大蛇與大嶽丸已在大江山開門相候。', check: () => chapterDone(7) },
-    { key: 'ch10Prologue', ch: 10, tag: '第十章・序幕', title: '逢魔之刻的大江山', desc: '紫紅妖霧籠罩山門鳥居，最後的封印戰在清晨前展開。', check: () => chapterDone(9) },
-    { key: 'finale', ch: 10, tag: '終章・完', title: '天明與百鬼錄歸位', desc: '大嶽丸入卷、晨光微亮，卷十百鬼大妖連同紅線之鎖一同安眠。', check: () => chapterDone(10) }
+    { key: 'prologue', ch: 1, tag: '卷一・序幕', title: '紅線事務所開張', desc: '午夜零點，舊委託機吐出來自地下電鐵的求救訊號。', check: () => true },
+    { key: 'ch1Epilogue', ch: 1, tag: '卷一・尾聲', title: '月台盡頭的九條紅尾', desc: '壓制雷獸後，玉藻前的氣息往城北的朧月神社去。', check: () => chapterDone(1) },
+    { key: 'ch2Prologue', ch: 2, tag: '卷二・序幕', title: '朧月神社的七日雨', desc: '見習巫女小鈴捎來求救信，石燈籠一盞盞熄滅。', check: () => chapterDone(1) },
+    { key: 'ch2Epilogue', ch: 2, tag: '卷二・尾聲', title: '第二把鑰匙在黑貓身上', desc: '大天狗入畫後暴雨停歇，神木樹洞裡的白狐面具揭開墨丸的秘密。', check: () => chapterDone(2) },
+    { key: 'ch3Prologue', ch: 3, tag: '卷三・序幕', title: '狐狸嫁娶的稻荷巷', desc: '整條街的路牌戴上狐面具，數字開始真假難辨。', check: () => chapterDone(2) },
+    { key: 'ch3Epilogue', ch: 3, tag: '卷三・尾聲', title: '裂痕合上的百鬼錄', desc: '玉藻前臨走前留下一句話：「那隻黑貓，以前也是書裡的。」', check: () => chapterDone(3) },
+    { key: 'ch4Prologue', ch: 4, tag: '卷四・序幕', title: '第二個鎖孔與式神契約', desc: '《百鬼錄》深夜自行翻開，墨丸坦白七十年前原是書中貓又。', check: () => chapterDone(3) },
+    { key: 'ch4Epilogue', ch: 4, tag: '卷四・尾聲', title: '震散化霧的後半書頁', desc: '經凜々認可紅線之鎖，但合書最後一秒後半冊化霧飛往全城。', check: () => chapterDone(4) },
+    { key: 'ch5Prologue', ch: 5, tag: '卷五・序幕', title: '舊城老宅的異聞', desc: '黑霧鑽進木造老宅、錢湯與公寓，整疊屋敷委託湧進事務所。', check: () => chapterDone(4) },
+    { key: 'ch5Epilogue', ch: 5, tag: '卷五・尾聲', title: '戲院舞台的斷裂書角', desc: '般若止哭入卷，遺落的斷頁氣味直指北方群山。', check: () => chapterDone(5) },
+    { key: 'ch6Prologue', ch: 6, tag: '卷六・序幕', title: '北山古道的寒風', desc: '山野精怪全被驚動，大江山先鋒已下山開路。', check: () => chapterDone(5) },
+    { key: 'ch6Epilogue', ch: 6, tag: '卷六・尾聲', title: '斷橋鬼將與霧港酒宴', desc: '茨木童子臨入畫前冷笑透露，酒吞童子已在霧港設宴。', check: () => chapterDone(6) },
+    { key: 'ch7Prologue', ch: 7, tag: '卷七・序幕', title: '霧港潮音莊的急件', desc: '舊港濃霧三夜不散，木屐聲與鬼酒香在古宅深處蔓延。', check: () => chapterDone(6) },
+    { key: 'ch7Epilogue', ch: 7, tag: '卷七・尾聲', title: '酒吞童子與鬼門預兆', desc: '酒盞入卷前，鬼王笑稱大蛇與大嶽丸已在大江山撐開鬼門。', check: () => chapterDone(7) },
+    { key: 'ch8Prologue', ch: 8, tag: '卷八・序幕', title: '倒灌古寺街的陰氣', desc: '鬼門裂縫陰氣湧入城郊荒寺、枯井與舊墓街。', check: () => chapterDone(7) },
+    { key: 'ch8Epilogue', ch: 8, tag: '卷八・尾聲', title: '骨灰安眠與出城古道', desc: '荒骷髏入卷後怨霧退去，通往深山溪谷的石階重現。', check: () => chapterDone(8) },
+    { key: 'ch9Prologue', ch: 9, tag: '卷九・序幕', title: '古國溪谷的百獸騷動', desc: '神獸白澤與同族貓又相繼現身，過了古潭便是大江山。', check: () => chapterDone(8) },
+    { key: 'ch9Epilogue', ch: 9, tag: '卷九・尾聲', title: '八首垂落與山頂微光', desc: '八岐大蛇歸卷後暴雨驟歇，山頂鬼門鳥居現身雲海盡頭。', check: () => chapterDone(9) },
+    { key: 'ch10Prologue', ch: 10, tag: '卷十・序幕', title: '逢魔之刻的大江山', desc: '十卷壓軸百鬼列陣，最後的封印戰在黎明前展開。', check: () => chapterDone(9) },
+    { key: 'finale', ch: 10, tag: '卷十・終章', title: '天明與百鬼錄歸位', desc: '大嶽丸入卷、晨光微亮，百頁《百鬼錄》連同紅線之鎖安眠。', check: () => chapterDone(10) }
   ];
 
   /** 第 ch 章的最後一關結案了沒 */
@@ -4926,7 +4952,7 @@
           const b = document.createElement('button');
           b.type = 'button';
           b.className = 'claim-btn';
-          b.textContent = `全章結案・領取 +${CHAPTER_REWARD}`;
+          b.textContent = `全卷結案・領取 +${CHAPTER_REWARD}`;
           b.addEventListener('click', () => claimChapter(ch));
           h.appendChild(b);
         } else if (meta.chapterClaims.includes(ch)) {
@@ -4948,10 +4974,10 @@
       const yLabel = yInfo ? (y2Info ? `${yInfo.name}＆${y2Info.name}` : yInfo.name) : '未封印';
       const tag = cleared ? '已淨化' : (unlocked ? yLabel : '未開放');
       const title = unlocked ? lvl.title : '？？？';
-      const loreText = cleared ? lvl.lore : (unlocked ? '完成此關卡以解鎖怪談檔案。' : '先結案前一件委託。');
+      const loreText = cleared ? lvl.lore : (unlocked ? '完成此話以解鎖怪談檔案。' : '先結案前一件委託。');
       btn.innerHTML = `
         <div class="level-item-top">
-          <span>${String(idx + 1).padStart(2, '0')}. ${title}（${lvl.rows}×${lvl.cols}）</span>
+          <span>第${idx + 1}話・${title}（${lvl.rows}×${lvl.cols}）</span>
           <span class="cleared-tag">${tag}${cleared && meta.flawless.includes(lvl.id) ? '<span class="flawless-tag">無傷</span>' : ''}</span>
         </div>
         <div class="level-item-lore">${loreText}</div>
