@@ -19,6 +19,7 @@ const Solver = require(path.join(DIR, 'solver.js'));
 const Gen = require(path.join(DIR, 'generator.js'));
 const Daily = require(path.join(DIR, 'daily.js'));
 const NEW_YOKAI = require('./new-yokai.js');
+const { STORY_DATA: STORY_100, EPISODE_SCRIPTS } = require('./story-100.js');
 const FRESH = process.argv.includes('--fresh');
 
 // ---------- 圖鑑：補進新小妖 ----------
@@ -33,25 +34,25 @@ for (const y of catalog) if (!Gen.YOKAI_SIZES[y.id]) throw new Error(`generator.
 
 // ---------- 章節表 ----------
 const CHAPTERS = [
-  { title: '第一章・深夜電鐵', boss: 'raiju', sizes: [4, 4, 5, 5, 5, 5, 5, 5, 6, 6],
+  { title: '卷一・夜路行燈', boss: 'raiju', sizes: [4, 4, 5, 5, 5, 5, 5, 5, 6, 6],
     order: ['chochin', 'sodehiki', 'ittan', 'katawa', 'oboroguruma', 'wanyudo', 'aoandon', 'nopperabo', 'nurikabe'] },
-  { title: '第二章・雨夜神社', boss: 'tengu', sizes: [5, 5, 5, 5, 6, 6, 6, 6, 6, 6],
+  { title: '卷二・雨夜水魅', boss: 'tengu', sizes: [5, 5, 5, 5, 6, 6, 6, 6, 6, 6],
     order: ['amefuri', 'azukiarai', 'kawauso', 'gangi', 'kawahime', 'hashihime', 'kappa', 'ameonna', 'nureonna'] },
-  { title: '第三章・狐面怪談', boss: 'tamamo', sizes: [5, 6, 6, 6, 6, 6, 6, 7, 7, 7],
+  { title: '卷三・狐狸嫁娶', boss: 'tamamo', sizes: [5, 6, 6, 6, 6, 6, 6, 7, 7, 7],
     order: ['yako', 'mamedanuki', 'tanukibayashi', 'osaki', 'kiko', 'hakuzosu', 'kuzunoha', 'kitsunebi', 'kudagitsune'] },
-  { title: '第四章・黑貓的鑰匙', boss: 'kyorinrin', sizes: [6, 6, 6, 6, 7, 7, 7, 7, 7, 7],
+  { title: '卷四・古物付喪', boss: 'kyorinrin', sizes: [6, 6, 6, 6, 7, 7, 7, 7, 7, 7],
     order: ['bakezori', 'shirouneri', 'narikama', 'mokugyo', 'abumiguchi', 'biwabokuboku', 'kotofurunushi', 'ungaikyo', 'kasa'] },
-  { title: '第五章・屋敷異聞', boss: 'hannya', sizes: [6, 6, 7, 7, 7, 7, 7, 7, 7, 7],
+  { title: '卷五・屋敷異聞', boss: 'hannya', sizes: [6, 6, 7, 7, 7, 7, 7, 7, 7, 7],
     order: ['akaname', 'makuragaeshi', 'tenjoname', 'yanari', 'keukegen', 'kurabokko', 'mokumokuren', 'zashiki', 'rokurokubi'] },
-  { title: '第六章・山野精怪', boss: 'ibaraki', sizes: [6, 7, 7, 7, 7, 7, 7, 8, 8, 8],
+  { title: '卷六・山野精怪', boss: 'ibaraki', sizes: [6, 7, 7, 7, 7, 7, 7, 8, 8, 8],
     order: ['yamabiko', 'kodama', 'yamawaro', 'yukinko', 'ippondatara', 'satori', 'jorogumo', 'kamaitachi', 'yukionna'] },
-  { title: '第七章・霧港古宅', boss: 'shuten', sizes: [7, 7, 7, 7, 7, 8, 8, 8, 8, 8],
+  { title: '卷七・海港怪談', boss: 'shuten', sizes: [7, 7, 7, 7, 7, 8, 8, 8, 8, 8],
     order: ['shiranui', 'sazaeoni', 'funayurei', 'isoonna', 'ningyo', 'tomokazuki', 'umizato', 'shin', 'umibozu'] },
-  { title: '第八章・怨念惡鬼', boss: 'gashadokuro', sizes: [7, 7, 7, 8, 8, 8, 8, 8, 8, 8],
+  { title: '卷八・怨念惡鬼', boss: 'gashadokuro', sizes: [7, 7, 7, 8, 8, 8, 8, 8, 8, 8],
     order: ['gaki', 'onmoraki', 'itsumade', 'ubume', 'honeonna', 'hinoenma', 'kyokotsu', 'tesso', 'kasha'] },
-  { title: '第九章・百獸神異', boss: 'orochi', sizes: [7, 8, 8, 8, 8, 8, 8, 9, 9, 9],
+  { title: '卷九・百獸神異', boss: 'orochi', sizes: [7, 8, 8, 8, 8, 8, 8, 9, 9, 9],
     order: ['okuriinu', 'baku', 'hihi', 'kudan', 'inugami', 'hakutaku', 'nekomata', 'tsuchigumo', 'omukade'] },
-  { title: '第十章・逢魔大江山', boss: 'otakemaru', sizes: [8, 8, 8, 9, 9, 9, 9, 9, 9, 10],
+  { title: '卷十・百鬼大妖', boss: 'otakemaru', sizes: [8, 8, 8, 9, 9, 9, 9, 9, 9, 10],
     order: ['mikoshi', 'suiko', 'kuko', 'setotaisho', 'futakuchi', 'yamauba', 'ushioni', 'kiyohime', 'nue'] }
 ];
 const used = CHAPTERS.flatMap((c) => c.order.concat(c.boss));
@@ -196,10 +197,14 @@ CHAPTERS.forEach((ch, ci) => {
     if (puzzle.fogCells) level.fogCells = puzzle.fogCells;
     if (old && old.noRule) level.noRule = true;
 
-    // 台詞：同一隻妖怪原本有關卡就沿用；題目重生時墨丸的提示改用暫代句（原句可能在講舊盤面）
+    // 台詞：優先使用 story-100.js 的百話腳本；沒有才沿用舊關卡或暫代句
+    const script = EPISODE_SCRIPTS[yokaiId];
     const draftLine = draftCatLine(level, g, y);
     markTaught(level);
-    if (old) {
+    if (script) {
+      for (const k of TEXT_FIELDS) if (script[k]) level[k] = script[k];
+      level.subtitle = rulesText(level);
+    } else if (old) {
       for (const k of TEXT_FIELDS) if (old[k]) level[k] = old[k];
       if (!kept || !old.catLine) level.catLine = draftLine;
       if (old.draft || !kept) level.draft = true;
@@ -220,14 +225,8 @@ const last = out[99];
 const lastProbes = probesOf(last);
 if (lastProbes <= maxProbes) console.warn(`注意：最終關試探 ${lastProbes} 次，沒有超過其他關的最大值 ${maxProbes}`);
 
-// ---------- 劇情鍵改掛到新的章節（只在第一次搬） ----------
-const story = { ...STORY_DATA };
-if (story.ch6Prologue && !story.ch10Prologue) {
-  // 舊第五章（霧港）→ 第七章；舊第六章（大江山）→ 第十章
-  story.ch7Prologue = story.ch5Prologue; story.ch7Epilogue = story.ch5Epilogue;
-  story.ch10Prologue = story.ch6Prologue;
-  delete story.ch5Prologue; delete story.ch5Epilogue; delete story.ch6Prologue;
-}
+// ---------- 劇情：採用十卷一百話完整劇本 ----------
+const story = { ...STORY_100 };
 
 // ---------- 寫回 levels.js ----------
 const src = fs.readFileSync(path.join(DIR, 'levels.js'), 'utf8');
