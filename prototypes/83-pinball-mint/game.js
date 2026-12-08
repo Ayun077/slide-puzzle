@@ -4970,7 +4970,7 @@
     hubGemsEl.textContent = save.gems;
     hubPlayerName.textContent = save.playerName || L('昭和打珠師', '昭和打ち師', 'Player');
     if (editNameBtn) editNameBtn.dataset.initial = Array.from(hubPlayerName.textContent.trim())[0] || '客';
-    { const tt = vsTitleText(); if (tt) { const em = document.createElement('em'); em.className = 'name-title'; em.textContent = tt; hubPlayerName.prepend(em); } }
+    { const th = vsTitleHtml(); if (th) hubPlayerName.insertAdjacentHTML('afterbegin', th); }
     hubEquippedMarble.textContent = T(mObj, 'name');
     { const lm = hubEquippedMarble.parentElement; if (lm && mObj.baseCol) lm.style.setProperty('--mcol', mObj.baseCol); }
 
@@ -5978,7 +5978,7 @@
       : L('已是最高位階', '最高位です', 'Top tier reached');
     mine.innerHTML =
       `<div class="rank-me-top"><canvas class="rank-crest" width="200" height="200"></canvas>` +
-      `<div class="rank-me-main"><small class="rank-me-label">${L('你的位階', '現在の位', 'Your tier')}・${L(tier.zh, tier.ja, tier.en)}${vsTitleText() ? `　<em class="name-title">${esc(vsTitleText())}</em>` : ''}</small><strong>${esc(ladderName())}</strong>` +
+      `<div class="rank-me-main"><small class="rank-me-label">${L('你的位階', '現在の位', 'Your tier')}・${L(tier.zh, tier.ja, tier.en)}${vsTitleHtml() ? `　${vsTitleHtml()}` : ''}</small><strong>${esc(ladderName())}</strong>` +
       `<b class="rank-me-rating">${rating}<small>${L('分', '', ' pts')}</small></b></div></div>` +
       `<div class="rank-stats">${stats.map(x => `<span><small>${x[0]}</small><b>${x[1]}</b></span>`).join('')}</div>` +
       `<div class="rank-track"><i class="rank-track-fill" style="width:${fill}%"></i>${LADDER_TIERS.map((t, i) => `<span class="rank-step ${i < ti ? 'done' : ''} ${i === ti ? 'cur' : ''}"><i style="background:${t.col}"></i><b>${L(t.zh, t.ja, ['N', 'III', 'II', 'I', 'M', 'GM', 'B'][i])}</b><small>${t.min}</small></span>`).join('')}</div>` +
@@ -6495,13 +6495,13 @@
   // 之後由伺服器依累積消費發放；已經有的品項改折金錠（照售價）。
   const SPEND_REWARDS = [
     { spend: 150, ingot: 50 }, { spend: 300, theme: 'ginza' }, { spend: 500, rec: 'asakusa_swing' }, { spend: 700, ingot: 120 },
-    { spend: 1300, marble: 'glass' }, { spend: 1600, cos: ['crest', 'star'] }, { spend: 2000, cos: ['trail', 'ink'] }, { spend: 2500, rec: 'kyoto_matsuri' },
-    { spend: 3500, theme: 'kyoto' }, { spend: 4000, ingot: 200 }, { spend: 4500, cos: ['seal', 'daisho'] }, { spend: 5000, marble: 'iron' },
-    { spend: 6000, rec: 'hakone_lounge' }, { spend: 7000, cos: ['trail', 'spark'] },
-    { spend: 9000, cos: ['seal', 'muso'] }, { spend: 10000, ingot: 300 },
-    { spend: 12500, cos: ['crest', 'ryu'] }, { spend: 15000, marble: 'taichi' },
-    { spend: 22000, cos: ['trail', 'nishiki'] }, { spend: 26000, cos: ['crest', 'rai'] }, { spend: 30000, marble: 'amber' },
-    { spend: 35000, ingot: 1200 }, { spend: 40000, marble: 'sakura' }, { spend: 45000, marble: 'shogun' }
+    { spend: 1300, marble: 'glass' }, { spend: 1600, rec: 'kyoto_matsuri' }, { spend: 2000, theme: 'kyoto' }, { spend: 2500, ingot: 200 },
+    { spend: 3500, marble: 'iron' }, { spend: 4000, rec: 'hakone_lounge' }, { spend: 4500, ingot: 300 }, { spend: 5000, marble: 'taichi' },
+    { spend: 6000, marble: 'amber' }, { spend: 7000, ingot: 1200 },
+    { spend: 9000, cos: ['crest', 'star'] }, { spend: 10000, cos: ['trail', 'ink'] },
+    { spend: 12500, cos: ['seal', 'daisho'] }, { spend: 15000, marble: 'sakura' },
+    { spend: 22000, cos: ['trail', 'spark'] }, { spend: 26000, cos: ['seal', 'muso'] }, { spend: 30000, cos: ['crest', 'ryu'] },
+    { spend: 35000, marble: 'shogun' }, { spend: 40000, cos: ['trail', 'nishiki'] }, { spend: 45000, cos: ['crest', 'rai'] }
   ];
   const SPEND_KIND = {
     charm: ['御守', '御守', 'Charm'], crest: ['珠紋', '玉紋', 'Crest'], trail: ['拖尾', '軌跡', 'Trail'], seal: ['落款', '落款', 'Seal'],
@@ -8197,12 +8197,12 @@
   const VS_COS = {
     crest: [
       { id: 'none', zh: '無紋', ja: '無地', en: 'Plain', price: 0, g: '' },
-      { id: 'star', zh: '星紋', ja: '星紋', en: 'Star', price: 150, g: '★' },
-      { id: 'sakura', zh: '櫻紋', ja: '桜紋', en: 'Blossom', price: 150, g: '✿' },
-      { id: 'fuku', zh: '福字', ja: '福字', en: 'Fortune', price: 200, g: '福' },
-      { id: 'sho', zh: '勝字', ja: '勝字', en: 'Victory', price: 250, g: '勝' },
-      { id: 'ryu', zh: '龍字', ja: '龍字', en: 'Dragon', price: 350, g: '龍' },
-      { id: 'rai', zh: '雷紋', ja: '雷紋', en: 'Thunder', price: 450, g: '雷' },
+      { id: 'star', zh: '星紋', ja: '星紋', en: 'Star', price: 1500, g: '★' },
+      { id: 'sakura', zh: '櫻紋', ja: '桜紋', en: 'Blossom', price: 1500, g: '✿' },
+      { id: 'fuku', zh: '福字', ja: '福字', en: 'Fortune', price: 2000, g: '福' },
+      { id: 'sho', zh: '勝字', ja: '勝字', en: 'Victory', price: 2500, g: '勝' },
+      { id: 'ryu', zh: '龍字', ja: '龍字', en: 'Dragon', price: 3500, g: '龍' },
+      { id: 'rai', zh: '雷紋', ja: '雷紋', en: 'Thunder', price: 4500, g: '雷' },
       // 位階獎勵：買不到，升上該位階就送（rank = LADDER_TIERS 的索引）
       { id: 'mei', zh: '名人紋', ja: '名人紋', en: 'Master Crest', rank: 4, g: '名' },
       { id: 'tatsu', zh: '達人紋', ja: '達人紋', en: 'Grandmaster Crest', rank: 5, g: '達' },
@@ -8210,29 +8210,29 @@
     ],
     trail: [
       { id: 'plain', zh: '本色', ja: '標準', en: 'Classic', price: 0 },
-      { id: 'ink', zh: '墨染', ja: '墨染', en: 'Ink', price: 150 },
-      { id: 'spark', zh: '火花', ja: '火花', en: 'Sparks', price: 250 },
-      { id: 'nishiki', zh: '錦虹', ja: '錦虹', en: 'Rainbow', price: 400 }
+      { id: 'ink', zh: '墨染', ja: '墨染', en: 'Ink', price: 1500 },
+      { id: 'spark', zh: '火花', ja: '火花', en: 'Sparks', price: 2500 },
+      { id: 'nishiki', zh: '錦虹', ja: '錦虹', en: 'Rainbow', price: 4000 }
     ],
     seal: [
       { id: 'win', zh: '優勝', ja: '優勝', en: 'WIN', price: 0 },
-      { id: 'tenka', zh: '天下一', ja: '天下一', en: '天下一', price: 150 },
-      { id: 'ippon', zh: '一本', ja: '一本', en: '一本', price: 150 },
-      { id: 'daisho', zh: '大勝利', ja: '大勝利', en: '大勝利', price: 200 },
-      { id: 'muso', zh: '無雙', ja: '無双', en: '無雙', price: 250 },
-      { id: 'senryo', zh: '千兩', ja: '千両', en: '千兩', price: 300 },
+      { id: 'tenka', zh: '天下一', ja: '天下一', en: '天下一', price: 1500 },
+      { id: 'ippon', zh: '一本', ja: '一本', en: '一本', price: 1500 },
+      { id: 'daisho', zh: '大勝利', ja: '大勝利', en: '大勝利', price: 2000 },
+      { id: 'muso', zh: '無雙', ja: '無双', en: '無雙', price: 2500 },
+      { id: 'senryo', zh: '千兩', ja: '千両', en: '千兩', price: 3000 },
       { id: 'r_itto', zh: '一等', ja: '一等', en: '一等', rank: 3 },
       { id: 'r_meijin', zh: '名人', ja: '名人', en: '名人', rank: 4 },
       { id: 'r_tatsujin', zh: '達人', ja: '達人', en: '達人', rank: 5 },
       { id: 'r_bancho', zh: '番長', ja: '番長', en: '番長', rank: 6 }
     ],
-    // 頭銜：掛在名札前面，大廳、排行榜、對戰名條都會顯示，對手也看得到。帶 rank 的是位階獎勵，買不到
+    // 頭銜：掛在名札前面，大廳、排行榜、對戰名條都會顯示，對手也看得到。帶 rank 的是位階獎勵、帶 ach 的是對戰成就，都買不到
     title: [
       { id: 'none', zh: '無頭銜', ja: 'なし', en: 'None', price: 0 },
-      { id: 'joren', zh: '常連客', ja: '常連客', en: 'Regular', price: 150 },
-      { id: 'tamaun', zh: '珠運亨通', ja: '玉運上々', en: 'Lucky Shot', price: 250 },
-      { id: 'kanban', zh: '看板打手', ja: '看板打ち', en: 'Marquee Player', price: 350 },
-      { id: 'yakusha', zh: '千兩役者', ja: '千両役者', en: 'Star of the Show', price: 450 },
+      { id: 'joren', zh: '常連客', ja: '常連客', en: 'Regular', ach: { k: 'games', n: 10 } },
+      { id: 'tamaun', zh: '珠運亨通', ja: '玉運上々', en: 'Lucky Shot', ach: { k: 'streak', n: 3 } },
+      { id: 'kanban', zh: '看板打手', ja: '看板打ち', en: 'Marquee Player', ach: { k: 'wins', n: 20 } },
+      { id: 'yakusha', zh: '千兩役者', ja: '千両役者', en: 'Star of the Show', ach: { k: 'streak', n: 5 } },
       { id: 't_itto', zh: '一等打手', ja: '一等打ち', en: 'First-Class', rank: 3 },
       { id: 't_meijin', zh: '打珠名人', ja: '玉打ち名人', en: 'Master', rank: 4 },
       { id: 't_tatsujin', zh: '遊技達人', ja: '遊技達人', en: 'Grandmaster', rank: 5 },
@@ -8246,6 +8246,23 @@
     if (o == null) { vsCosEnsure(); id = save.vsCos.equip[0].title; } else id = vsCos(o).title;
     const it = vsCosItem('title', id);
     return it.id === 'none' ? '' : L(it.zh, it.ja, it.en);
+  }
+  // 頭銜牌的 HTML（每款自己的配色 nt-<id>）
+  function vsTitleHtmlOf(it) { return it.id === 'none' ? '' : `<em class="name-title nt-${it.id}"><span>${escHtml(L(it.zh, it.ja, it.en))}</span></em>`; }
+  function vsTitleHtml(o) {
+    let id;
+    if (o == null) { vsCosEnsure(); id = save.vsCos.equip[0].title; } else id = vsCos(o).title;
+    return vsTitleHtmlOf(vsCosItem('title', id));
+  }
+  // 對戰成就進度：線上場數、勝場、最長連勝
+  function vsAchProgress(k) {
+    const lad = save.ladder || {};
+    return k === 'games' ? (lad.games || 0) : k === 'wins' ? (lad.wins || 0) : ((save.vsAch && save.vsAch.best) || 0);
+  }
+  function vsAchText(a) {
+    return a.k === 'games' ? L(`線上對戰打滿 ${a.n} 場`, `オンライン ${a.n} 戦`, `Play ${a.n} online matches`)
+      : a.k === 'wins' ? L(`線上對戰累計 ${a.n} 勝`, `オンライン通算 ${a.n} 勝`, `Win ${a.n} online matches`)
+      : L(`線上對戰 ${a.n} 連勝`, `オンライン ${a.n} 連勝`, `${a.n} online wins in a row`);
   }
   // 對戰平衡：每顆彈珠的落袋倍率（依模擬對戰勝率調整，讓每顆對基本彈珠約五五波）
   const VS_MARBLE_VAL = { brass: 1, glass: 0.60, iron: 0.64, taichi: 0.75, koban: 0.83, amber: 0.78, jade: 0.79, sakura: 0.87, lucky7: 0.74, shogun: 1.18 };
@@ -9337,8 +9354,8 @@
       const nameEl = panel.querySelector('.vs-side-top strong');
       if (nameEl) {
         nameEl.textContent = vsSideName(o);
-        const tt = vsTitleText(o);
-        if (tt) { const em = document.createElement('em'); em.className = 'name-title'; em.textContent = tt; nameEl.appendChild(em); }
+        const th = vsTitleHtml(o);
+        if (th) nameEl.insertAdjacentHTML('beforeend', th);
       }
       // 雙方帶的御守與等級，對手也看得到
       const slot = panel.querySelector('.vs-charm-slot');
@@ -9623,9 +9640,11 @@
     if (!vsShopEl) {
       vsShopEl = document.createElement('div');
       vsShopEl.className = 'modal vs-shop-modal';
-      vsShopEl.innerHTML = '<div class="modal-card vs-shop-card"><div class="hanko-seal">外觀</div><h2></h2><p class="vs-shop-gems"></p><div class="vs-shop-body"></div><div class="modal-actions"><button class="enamel-btn secondary" type="button"></button></div></div>';
+      vsShopEl.innerHTML = '<div class="modal-card vs-shop-card"><button class="brass-key vs-shop-back" type="button">番付</button><div class="hanko-seal">外觀</div><h2></h2><p class="vs-shop-gems"></p><div class="vs-shop-body"></div><div class="modal-actions"><button class="enamel-btn secondary" type="button"></button></div></div>';
       vsModal.parentNode.appendChild(vsShopEl);
-      vsShopEl.querySelector('.modal-actions button').addEventListener('click', () => { vsShopEl.classList.add('hidden'); renderHub(); });
+      const closeShop = () => { vsShopEl.classList.add('hidden'); renderHub(); };
+      vsShopEl.querySelector('.modal-actions button').addEventListener('click', closeShop);
+      vsShopEl.querySelector('.vs-shop-back').addEventListener('click', () => { sfxWoodThud(); closeShop(); });
     }
     vsShopEl.classList.remove('hidden');
     renderVsShop();
@@ -9664,7 +9683,7 @@
     vsShopPrevs = [];
     const catName = { crest: L('珠紋', '玉紋', 'Crest'), trail: L('拖尾', '軌跡', 'Trail'), seal: L('勝利落款', '勝利の落款', 'Victory Seal'), title: L('頭銜', '称号', 'Title') };
     const catPitch = {
-      crest: L('整場都跟著珠子走：珠面圖案加一圈會動的光環', '試合中ずっと玉に付く。玉面の紋と動く光輪', 'On your marble all match: an emblem plus a moving aura'),
+      crest: '',
       trail: L('珠子飛過留下的軌跡', '玉が通ったあとの軌跡', 'The streak your marble leaves behind'),
       seal: L('贏的時候蓋在結算畫面上，對手也看得到', '勝ったとき結果画面に押される。相手にも見える', 'Stamped on the result screen when you win. Your opponent sees it too'),
       title: L('掛在名札前面：大廳、排行榜、對戰名條都看得到', '名札の前に付く。ロビー・番付・対戦で表示', 'Shown before your name in the lobby, ranking and matches')
@@ -9672,7 +9691,7 @@
     VS_COS_CATS.forEach(cat => {
       const h = document.createElement('h3');
       h.className = 'vs-shop-cat';
-      h.innerHTML = `${catName[cat]}<small>${catPitch[cat]}</small>`;
+      h.innerHTML = `${catName[cat]}${catPitch[cat] ? `<small>${catPitch[cat]}</small>` : ''}`;
       body.appendChild(h);
       const grid = document.createElement('div');
       grid.className = 'vs-shop-grid';
@@ -9680,7 +9699,7 @@
         const card = document.createElement('div');
         const owned = vsCosOwned(cat, it.id);
         const mine = save.vsCos.equip[0][cat] === it.id;
-        card.className = `vs-shop-item ${owned ? 'owned' : ''} ${mine ? 'equipped' : ''} ${it.price >= 350 || it.rank != null ? 'deluxe' : ''}`;
+        card.className = `vs-shop-item ${owned ? 'owned' : ''} ${mine ? 'equipped' : ''} ${it.price >= 3500 || it.rank != null || it.ach ? 'deluxe' : ''}`;
         const prev = document.createElement('div');
         prev.className = `vs-shop-prev prev-${cat}`;
         if (cat === 'seal') {
@@ -9693,7 +9712,7 @@
         } else if (cat === 'title') {
           const tp = document.createElement('span');
           tp.className = 'vs-title-prev';
-          tp.innerHTML = `${it.id === 'none' ? '' : `<em class="name-title">${escHtml(L(it.zh, it.ja, it.en))}</em>`}<b>${escHtml(ladderName())}</b>`;
+          tp.innerHTML = `${vsTitleHtmlOf(it)}<b>${escHtml(ladderName())}</b>`;
           prev.appendChild(tp);
         } else {
           const cv = document.createElement('canvas');
@@ -9701,7 +9720,7 @@
           prev.appendChild(cv);
           vsShopPrevs.push({ cv, cat, id: it.id });
         }
-        if (it.price >= 350) { const tag = document.createElement('i'); tag.className = 'vs-shop-tag'; tag.textContent = L('上等', '上等', 'DELUXE'); prev.appendChild(tag); }
+        if (it.price >= 3500) { const tag = document.createElement('i'); tag.className = 'vs-shop-tag'; tag.textContent = L('上等', '上等', 'DELUXE'); prev.appendChild(tag); }
         card.appendChild(prev);
         const nm = document.createElement('span');
         nm.className = 'vs-shop-name';
@@ -9709,7 +9728,12 @@
         card.appendChild(nm);
         const act = document.createElement('div');
         act.className = 'vs-shop-act';
-        if (!owned && it.rank != null) {
+        if (!owned && it.ach) {
+          const lk = document.createElement('span');
+          lk.className = 'vs-shop-rank';
+          lk.textContent = `${vsAchText(it.ach)}（${Math.min(vsAchProgress(it.ach.k), it.ach.n)}/${it.ach.n}）`;
+          act.appendChild(lk);
+        } else if (!owned && it.rank != null) {
           const rt = LADDER_TIERS[it.rank];
           const lk = document.createElement('span');
           lk.className = 'vs-shop-rank';
@@ -10312,6 +10336,9 @@
     save.ladder.peak = peak;
     const top = LADDER_TIERS.indexOf(ladderTier(peak));
     const got = [];
+    VS_COS.title.forEach(it => {
+      if (it.ach && vsAchProgress(it.ach.k) >= it.ach.n && !save.vsCos.owned.includes(`title:${it.id}`)) { save.vsCos.owned.push(`title:${it.id}`); got.push(it); }
+    });
     for (let ti = 0; ti <= top; ti++) ladderTierGifts(ti).forEach(g => {
       const key = `${g.cat}:${g.it.id}`;
       if (!save.vsCos.owned.includes(key)) { save.vsCos.owned.push(key); got.push(g.it); }
@@ -10453,8 +10480,15 @@
       if (r && r.status === 'done') {
         save.ladder.rating = r.rating; save.ladder.games = r.games; save.ladder.wins = r.wins;
         persist();
+        if (!r.capped) {
+          // 連勝紀錄（成就頭銜用）：贏了 +1，輸或和局歸零
+          if (!save.vsAch || typeof save.vsAch !== 'object') save.vsAch = { streak: 0, best: 0 };
+          save.vsAch.streak = winner === lad.id ? (save.vsAch.streak || 0) + 1 : 0;
+          save.vsAch.best = Math.max(save.vsAch.best || 0, save.vsAch.streak);
+          persist();
+        }
         const gifts = ladderGrantRewards();
-        const giftTxt = gifts.length ? L(`　位階獎勵：${gifts.map(g => g.zh).join('、')}`, `　昇格報酬：${gifts.map(g => g.ja).join('・')}`, `  Tier reward: ${gifts.map(g => g.en).join(', ')}`) : '';
+        const giftTxt = gifts.length ? L(`　新拿到：${gifts.map(g => g.zh).join('、')}`, `　獲得：${gifts.map(g => g.ja).join('・')}`, `  Unlocked: ${gifts.map(g => g.en).join(', ')}`) : '';
         const d = r.delta >= 0 ? `+${r.delta}` : `${r.delta}`;
         const tierUp = ladderTier(r.rating) !== ladderTier(r.before);
         say(r.capped
