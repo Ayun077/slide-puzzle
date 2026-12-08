@@ -3558,3 +3558,22 @@ html[data-lang="ja"] .charm-cell.locked::after { content: '未解放'; }
 .wallet-toast.show { opacity: 1; transform: translate(-50%, 0); }
 .vs-shop-testgold { display: block; width: 100%; margin: 4px 0 8px; }
 .pass-row.koban b small { color: #8a5a2b; }
+
+/* 御用金（小判） */
+.koban-box { margin-left: 4px; }
+.koban-box #kobanIcon { width: 16px; height: 22px; }
+.koban-box .ingot-nums strong { color: #ffe9a8; }
+.koban-mini {
+  display: inline-block; width: 9px; height: 12px; margin: 0 3px 0 1px; vertical-align: -1px;
+  border-radius: 50%; border: 1px solid #5c3a12;
+  background: radial-gradient(circle at 50% 50%, #b8322a 0 28%, transparent 30%), linear-gradient(135deg, #fff1b8, #e3b546 45%, #a8761f);
+}
+.vs-shop-gems .koban-mini { width: 11px; height: 15px; vertical-align: -3px; }
+@media (max-width: 420px) { .koban-box, .ingot-box { padding: 4px 6px; gap: 4px; } }
+.purse-col { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.purse-col .koban-box { margin-left: 0; }
+/* 窄螢幕：金錠與御用金上下疊，標題不被擠成兩行 */
+@media (max-width: 520px) {
+  .purse-col { flex-direction: column; align-items: stretch; gap: 3px; }
+  .purse-col .ingot-box { padding: 2px 6px; justify-content: space-between; }
+}

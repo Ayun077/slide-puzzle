@@ -3084,6 +3084,41 @@
     c.fillStyle = '#f5dc8c';
     c.fillRect(cx - w / 2 + w * 0.214, by - h + w * 0.107, w * 0.571, w * 0.25);
   }
+  // 御用金＝小判：直立橢圓金幣、橫向刻紋、中間朱紅「御」印。cx, cy 中心，w 寬（高約 1.4 倍）
+  function drawKoban(c, cx, cy, w) {
+    const rx = w / 2, ry = w * 0.7;
+    c.save();
+    c.translate(cx, cy);
+    c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    const g = c.createLinearGradient(-rx, -ry, rx, ry);
+    g.addColorStop(0, '#fff1b8'); g.addColorStop(0.45, '#e3b546'); g.addColorStop(1, '#a8761f');
+    c.fillStyle = g; c.fill();
+    c.save(); c.clip();
+    c.strokeStyle = 'rgba(122, 80, 18, 0.45)'; c.lineWidth = Math.max(0.6, w * 0.035);
+    for (let y = -ry + ry * 0.22; y < ry; y += ry * 0.2) { c.beginPath(); c.moveTo(-rx, y); c.lineTo(rx, y); c.stroke(); }
+    c.restore();
+    c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); c.stroke();
+    // 朱印
+    const k = w * 0.46;
+    c.fillStyle = '#b8322a';
+    c.beginPath(); c.rect(-k / 2, -k / 2, k, k); c.fill();
+    if (w >= 18) {
+      c.fillStyle = '#fff4dc';
+      c.font = `900 ${Math.round(k * 0.82)}px "Noto Serif TC", serif`;
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('御', 0, k * 0.04);
+    }
+    c.restore();
+  }
+  function drawKobanIcon() {
+    const cv = document.getElementById('kobanIcon');
+    if (!cv) return;
+    const c = cv.getContext('2d');
+    c.setTransform(2, 0, 0, 2, 0, 0);
+    c.clearRect(0, 0, 16, 22);
+    c.strokeStyle = INK; c.lineWidth = 1.4;
+    drawKoban(c, 8, 11, 13);
+  }
   function drawIngot() {
     const c = ingotIcon.getContext('2d');
     c.clearRect(0, 0, 32, 22);
@@ -4989,6 +5024,7 @@
     applyLocale();
     drawHubBackdrop(hubStageView === 'region' ? activeChapter : (hubStageView === 'challenge' ? 6 : (hubStageView === 'parlor' ? displayCh : 0)), activeTab);
     hubGemsEl.textContent = save.gems;
+    updateHubKoban();
     hubPlayerName.textContent = save.playerName || L('昭和打珠師', '昭和打ち師', 'Player');
     if (editNameBtn) editNameBtn.dataset.initial = Array.from(hubPlayerName.textContent.trim())[0] || '客';
     { const th = vsTitleHtml(); if (th) hubPlayerName.insertAdjacentHTML('afterbegin', th); }
@@ -6279,6 +6315,13 @@
           : [[10, 44, 14], [24, 44, 14], [38, 44, 14], [17, 36, 14], [31, 36, 14], [24, 28, 14]];
       c.lineWidth = id === 'ingot' ? 2.4 : 1.8;
       bars.forEach(([x, y, w]) => drawIngotBar(c, x, y, w));
+    } else if (id === 'koban' || id === 'koban2' || id === 'koban3') {
+      // 御用金：一枚／兩枚交疊／三枚扇開
+      c.lineWidth = 2;
+      const coins = id === 'koban' ? [[24, 25, 24, 0]]
+        : id === 'koban2' ? [[17, 26, 20, -0.22], [31, 25, 20, 0.18]]
+          : [[12, 28, 17, -0.4], [36, 28, 17, 0.4], [24, 24, 19, 0]];
+      coins.forEach(([x, y, w, a]) => { c.save(); c.translate(x, y); c.rotate(a); drawKoban(c, 0, 0, w); c.restore(); });
     } else if (id === 'starter') {
       c.fillStyle = RED; c.rect(9, 20, 30, 22); fillStroke();
       c.beginPath(); c.rect(7, 14, 34, 7); fillStroke();
@@ -6675,7 +6718,9 @@
     }
     if (t.ingot) {
       const icon = t.ingot >= 6000 ? 'ingot3' : t.ingot >= 1200 ? 'ingot2' : 'ingot';
-      return { kind: 'ingot', name: t.ingot.toLocaleString(), draw: cv => drawModeIcon(cv, icon), lines: [L(`金錠 ${t.ingot.toLocaleString()}，直接加進持有的金錠。`, `金塊 ${t.ingot.toLocaleString()} を加算。`, `${t.ingot.toLocaleString()} ingots added to your total.`)] };
+      return { kind: 'ingot', name: t.ingot.toLocaleString(), draw: cv => drawModeIcon(cv, goldIcon(icon)), lines: [walletOn()
+        ? L(`御用金 ${t.ingot.toLocaleString()}，直接加進持有的御用金。`, `御用金 ${t.ingot.toLocaleString()} を加算。`, `${t.ingot.toLocaleString()} Koban added to your total.`)
+        : L(`金錠 ${t.ingot.toLocaleString()}，直接加進持有的金錠。`, `金塊 ${t.ingot.toLocaleString()} を加算。`, `${t.ingot.toLocaleString()} ingots added to your total.`)] };
     }
     if (t.gpart) {
       const pt = PARTS[t.gpart];
@@ -6773,6 +6818,16 @@
   }
   function walletGold() { return walletOn() ? walletState().gold : save.gems; }
   function walletTest() { return walletOn() ? walletState().test !== false : !shopBillingReady(); }
+  // 有伺服器時御用金畫成小判，沒有時照舊畫金錠
+  function goldIcon(id) { return walletOn() ? String(id).replace('ingot', 'koban') : id; }
+  // 大廳招牌右上：金錠旁邊的御用金
+  function updateHubKoban() {
+    const box = document.getElementById('kobanBox');
+    if (!box) return;
+    box.classList.toggle('hidden', !walletOn());
+    const v = document.getElementById('hubKoban');
+    if (v) v.textContent = walletState().gold.toLocaleString();
+  }
   function goldUnit() { return walletOn() ? L('御用金', '御用金', 'Koban') : L('金錠', '金塊', 'Ingots'); }
   // 伺服器的狀態蓋回存檔
   function walletApply(st) {
@@ -6806,6 +6861,7 @@
     }
     piggyState().n = w.piggy;
     persist();
+    updateHubKoban();
   }
   // 呼叫伺服器的錢包函式，成功就把結果蓋回存檔
   async function walletRpc(fn, body) {
@@ -7053,7 +7109,7 @@
     sign.innerHTML = `<canvas width="64" height="44"></canvas>
       <div class="shop-sign-name"><strong>${walletOn() ? L('御用金兌換所', '御用金両替所', 'Koban Exchange') : L('金錠兌換所', '金塊両替所', 'Ingot Exchange')}</strong><small>${L('昭和遊技場 直營', '昭和遊技場 直営', 'Showa Parlor')}</small></div>
       <div class="shop-sign-wallet"><small>${L('持有', '所持', 'Owned')}</small><b>${walletOn() ? walletGold().toLocaleString() : save.gems}</b>${walletOn() ? `<small>${L('御用金', '御用金', 'Koban')}</small>` : ''}</div>`;
-    { const c = sign.querySelector('canvas').getContext('2d'); c.scale(2, 2); c.strokeStyle = INK; c.lineWidth = 2; drawIngotBar(c, 16, 18, 28); }
+    { const c = sign.querySelector('canvas').getContext('2d'); c.scale(2, 2); c.strokeStyle = INK; c.lineWidth = 2; if (walletOn()) drawKoban(c, 16, 11, 14); else drawIngotBar(c, 16, 18, 28); }
     hubContent.appendChild(sign);
     if (netHasServer()) {
       authLoad();
@@ -7103,7 +7159,7 @@
       const bonus = Math.round((p.n / p.price / base - 1) * 100);
       const ribbon = i === 1 ? L('人氣', '人気', 'Popular') : i === SHOP_INGOT_PACKS.length - 1 ? L('最划算', '一番お得', 'Best value') : '';
       const t = {
-        icon: p.icon, title: `${p.n} ${U}`, badge: `NT$${p.price}`, jade: true,
+        icon: goldIcon(p.icon), title: `${p.n} ${U}`, badge: `NT$${p.price}`, jade: true,
         sheet: shopPaidSheet([`${U} ${p.n}` + (bonus > 0 ? L(`（比最小包多 ${bonus}%）`, `（+${bonus}%）`, ` (+${bonus}%)`) : '')], `NT$${p.price}`)
       };
       const el = document.createElement('button');
@@ -7114,7 +7170,7 @@
         <span class="shop-pack-n">${p.n.toLocaleString()}<small>${walletOn() ? L('御用金', '御用金', '') : L('錠', '金塊', '')}</small></span>
         <span class="shop-pack-bonus">${bonus > 0 ? L(`多送 ${bonus}%`, `+${bonus}%`, `+${bonus}%`) : '&nbsp;'}</span>
         <span class="shop-price">NT$${p.price.toLocaleString()}</span>`;
-      drawModeIcon(el.querySelector('canvas'), p.icon);
+      drawModeIcon(el.querySelector('canvas'), goldIcon(p.icon));
       el.addEventListener('click', () => openModeSheet(t));
       packs.appendChild(el);
     });
@@ -10177,8 +10233,8 @@
     const el = vsShopEl;
     el.querySelector('h2').textContent = L('對戰外觀鋪', '対戦装飾屋', 'Versus Cosmetics');
     walletRefresh(() => { if (vsShopEl && !vsShopEl.classList.contains('hidden')) renderVsShop(); });
-    el.querySelector('.vs-shop-gems').textContent = walletOn()
-      ? L(`持有御用金 ${walletGold().toLocaleString()}　·　「我」＝線上與同機紅方，「藍」＝同機藍方`, `所持御用金 ${walletGold().toLocaleString()}　·　「自分」＝オンライン／赤、「青」＝二人対戦の青`, `Koban ${walletGold().toLocaleString()} · "Me" = online & local Red, "Blue" = local Blue`)
+    el.querySelector('.vs-shop-gems').innerHTML = walletOn()
+      ? `<i class="koban-mini"></i>` + L(`持有御用金 ${walletGold().toLocaleString()}　·　「我」＝線上與同機紅方，「藍」＝同機藍方`, `所持御用金 ${walletGold().toLocaleString()}　·　「自分」＝オンライン／赤、「青」＝二人対戦の青`, `Koban ${walletGold().toLocaleString()} · "Me" = online & local Red, "Blue" = local Blue`)
       : L(`持有金錠 ${save.gems}　·　「我」＝線上與同機紅方，「藍」＝同機藍方`, `所持金塊 ${save.gems}　·　「自分」＝オンライン／赤、「青」＝二人対戦の青`, `Ingots ${save.gems} · "Me" = online & local Red, "Blue" = local Blue`);
     el.querySelector('.modal-actions button').textContent = L('關閉', '閉じる', 'Close');
     const body = el.querySelector('.vs-shop-body');
@@ -10259,7 +10315,7 @@
           const buy = document.createElement('button');
           buy.type = 'button';
           buy.className = 'enamel-btn primary';
-          buy.textContent = `${L('購買', '購入', 'Buy')} ${it.price}`;
+          buy.innerHTML = walletOn() ? `${L('購買', '購入', 'Buy')} <i class="koban-mini"></i>${it.price}` : `${L('購買', '購入', 'Buy')} ${it.price}`;
           buy.disabled = walletGold() < it.price;
           buy.addEventListener('click', () => {
             if (walletOn()) {
@@ -13840,6 +13896,7 @@
     });
   }
   drawIngot();
+  drawKobanIcon();
   initBgmSource();
   renderHub();
   syncBgmLoop();
