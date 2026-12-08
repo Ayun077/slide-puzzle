@@ -3257,5 +3257,37 @@ func _test_camp_harvest_landmarks() -> void:
 ", "
 "), "新手引導和無限模式不倒數")
 	check("return not _boss.is_empty() or String(level.get(\"intro\", \"\")) != \"\"" in obs_src and "_wait_tap = true" in obs_src, "只有頭目關和新機制關倒數，其他關點第一塊才計時")
+	# 2026-12-08 開發者：主線連消（連續兩次點擊都消除）＋第 3 顆星條件
+	var ch_d := {"width": 6, "height": 2, "colors": 2, "buffer_rule": "group", "solution": [0, 1, 3, 4, 2, 5],
+		"blocks": [[0, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 0], [2, 0, 0, 0, 0, 0], [3, 0, 1, 0, 0, 0], [4, 0, 1, 0, 0, 0], [5, 0, 1, 0, 0, 0]]}
+	var ch_b := ABoard.new()
+	ch_b.load_level(ch_d)
+	for ch_i in [0, 1, 3, 4]:
+		ch_b.tap(ch_i)
+	check(ch_b.chain == 0 and ch_b.chain_bonus == 0, "還沒消除：連消 0")
+	var ch_r: Dictionary = ch_b.tap(2)
+	check(bool(ch_r["cleared"]) and int(ch_r["chain"]) == 1 and ch_b.chain_bonus == 0, "第一下消除：連消 1，還沒加分")
+	ch_b.chain_star = true
+	ch_r = ch_b.tap(5)
+	check(int(ch_r["chain"]) == 2 and ch_b.best_chain == 2 and ch_b.chain_bonus == ABoard.CHAIN_STEP, "連續第二下也消除：連消 2、加分")
+	check(ch_b.state == ABoard.State.WON and ch_b.stars() == 3, "不撞牆＋連消過 → 三星")
+	ch_b.undo()
+	check(ch_b.chain == 1 and ch_b.best_chain == 1 and ch_b.chain_bonus == 0, "撤銷會把連消退回去")
+	var ch_c := ABoard.new()
+	ch_c.load_level(ch_d)
+	ch_c.chain_star = true
+	for ch_i in [0, 1, 2, 3, 4, 5]:
+		ch_c.tap(ch_i)
+	check(ch_c.state == ABoard.State.WON and ch_c.best_chain == 1 and ch_c.stars() == 2, "不撞牆但沒連消：開了連消條件的關卡只有兩星")
+	ch_c.chain_star = false
+	check(ch_c.stars() == 3, "沒開連消條件的關卡：不撞牆就三星（舊規則）")
+	check(ABoard.chain_feasible(ch_d) and ABoard.chain_star_level(ch_d, 6) and not ABoard.chain_star_level(ch_d, 5), "內建解有連消的關卡才開條件，而且第 6 關起才算")
+	var ch_n := 0
+	for ch_p in ["a", "h"]:
+		for ch_lv in range(1, 101):
+			if ABoard.chain_star_level(LevelLib.load_level(ch_p, ch_lv), ch_lv):
+				ch_n += 1
+	check(ch_n >= 170, "主線兩種難度大多數關卡都有連消走法（%d / 200）" % ch_n)
+	check("board.chain_star = _chain_on and ABoard.chain_star_level(level, level_no)" in obs_src and "+ chain_pts" in obs_src, "遊戲畫面：主線才算連消加分與第 3 顆星")
 	check(ABoard.tray_heat(2, 5) == 0 and ABoard.tray_heat(3, 5) == 1 and ABoard.tray_heat(4, 5) == 2 and ABoard.tray_heat(4, 6) == 1, "托盤剩 2 格開始升溫、剩 1 格危險")
 	check(not "剩餘方塊 %d" in obs_src, "關卡中不再顯示剩餘方塊／托盤／用時那一列")

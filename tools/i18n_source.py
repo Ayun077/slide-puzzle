@@ -1847,6 +1847,12 @@ T = {
     "煮好交給牠": ("Cook & hand over", "作って渡す", "Cocinar y entregar"),
     "去釣魚": ("Go fishing", "釣りに行く", "Ir a pescar"),
     "收到的信": ("Letters", "とどいた手紙", "Cartas recibidas"),
+    # ---------- 2026-12-08 健檢後修改 ----------
+    "連消 ✓": ("Chain ✓", "連続消し ✓", "Cadena ✓"),
+    "三星：不撞牆＋連消一次": ("3 stars: no bumps + one chain", "★3：ぶつからない＋連続消し1回", "3 estrellas: sin choques + una cadena"),
+    "連消！+%d": ("Chain! +%d", "連続消し！+%d", "¡Cadena! +%d"),
+    "（連消 +%d）": (" (chain +%d)", "（連続消し +%d）", " (cadena +%d)"),
+    "沒撞牆！再連消一次（連續兩下都消除）就有三顆星": ("No bumps! Clear on two taps in a row for the third star", "ノーミス！2回つづけて消すと★3つ", "¡Sin choques! Elimina en dos toques seguidos para la tercera estrella"),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}

@@ -16,6 +16,7 @@ const StarRow = preload("res://scripts/ui/star_row.gd")
 const StorePage = preload("res://scripts/ui/store_page.gd")
 const Products = preload("res://scripts/core/products.gd")
 const ABoardView = preload("res://scripts/ui/a_board_view.gd")
+const ABoard = preload("res://scripts/proto_a/a_board.gd")
 const CabinView = preload("res://scripts/ui/cabin_view.gd")
 const CampGrowth = preload("res://scripts/core/camp_growth.gd")
 const Daily = preload("res://scripts/core/daily.gd")
@@ -3037,6 +3038,8 @@ func _level_panel(proto: String, level: int) -> void:
 	box.add_child(StarRow.make(SaveData.stars(proto, level), 40.0))
 	var best := SaveData.store.best_score(proto, level)
 	box.add_child(Ui.label(tr("最佳分數 %s") % (Scoring.comma(best) if best > 0 else "—"), 24, Ui.TEXT))
+	if proto in ["a", "h"] and ABoard.chain_star_level(LevelLib.load_level(proto, level), level):
+		box.add_child(Ui.label(tr("三星：不撞牆＋連消一次"), 20, Ui.DIM))  # 2026-12-08 主線連消
 	_dialog = Ui.overlay(self, tr("第 %d 關") % level, "", Ui.ACCENT, [[tr("開始"), _start.bind(proto, level), Ui.ACCENT],
 		[tr("最快完美通關"), _level_rank.bind(proto, level)], [tr("返回"), _close_dialog]], box)
 

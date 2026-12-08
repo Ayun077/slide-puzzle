@@ -1772,5 +1772,10 @@
  "煮這道還差「%s」，營地採收或森林探險會撿到": "Te falta «%s» para este plato. Cosecha en el campamento o búscalo en expediciones",
  "煮好交給牠": "Cocinar y entregar",
  "去釣魚": "Ir a pescar",
- "收到的信": "Cartas recibidas"
+ "收到的信": "Cartas recibidas",
+ "連消 ✓": "Cadena ✓",
+ "三星：不撞牆＋連消一次": "3 estrellas: sin choques + una cadena",
+ "連消！+%d": "¡Cadena! +%d",
+ "（連消 +%d）": " (cadena +%d)",
+ "沒撞牆！再連消一次（連續兩下都消除）就有三顆星": "¡Sin choques! Elimina en dos toques seguidos para la tercera estrella"
 }

@@ -1772,5 +1772,10 @@
  "煮這道還差「%s」，營地採收或森林探險會撿到": "You still need \"%s\" to cook this. Harvest at camp or find it on expeditions",
  "煮好交給牠": "Cook & hand over",
  "去釣魚": "Go fishing",
- "收到的信": "Letters"
+ "收到的信": "Letters",
+ "連消 ✓": "Chain ✓",
+ "三星：不撞牆＋連消一次": "3 stars: no bumps + one chain",
+ "連消！+%d": "Chain! +%d",
+ "（連消 +%d）": " (chain +%d)",
+ "沒撞牆！再連消一次（連續兩下都消除）就有三顆星": "No bumps! Clear on two taps in a row for the third star"
 }

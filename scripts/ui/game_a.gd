@@ -106,7 +106,8 @@ const OBSERVE_SEC := 3.0
 var _observe := 0.0      # 還剩幾秒看盤面（0 = 已經開始計時）
 var _observe_box: PanelContainer
 var _observe_lbl: Label
-var _wait_tap := false   # 不倒數的關（2026-12-08）：點第一塊方塊才開始計時
+var _wait_tap := false
+var _chain_on := false  # 主線才算連消加分   # 不倒數的關（2026-12-08）：點第一塊方塊才開始計時
 
 
 func _ready() -> void:
@@ -491,6 +492,9 @@ func start() -> void:
 	Ui.fit_label.call_deferred(_title, 20)
 	_boss_hp = -1
 	# 2026-12-05 試玩檢查：新手前 3 關撞到不扣愛心（試著點點看不該被扣愛心）
+	# 2026-12-08 開發者：主線連消——連續兩次點擊都消除就加分，第 3 顆星要至少連消一次（只在確定做得到的關卡）
+	_chain_on = proto in ["a", "h"] and not is_custom and not is_daily and not is_tower and not is_night and not is_fest and not is_endless and not is_push
+	board.chain_star = _chain_on and ABoard.chain_star_level(level, level_no)
 	board.gentle_bumps = proto == "a" and level_no <= GENTLE_LEVELS and not is_custom and not is_daily and not is_tower and not is_night and not is_fest and not is_endless and not is_push
 	if proto == "a" and level_no == 1 and not is_custom and not is_daily and not is_tower and not is_night and not is_fest and not is_endless and not "ftue_l1" in SaveData.store.data["seen_intro"] and level.has("solution") and (level["solution"] as Array).size() >= 3:
 		_ftue_step = 0
@@ -735,6 +739,9 @@ func _info_text() -> String:
 		return tr("分數 %d　·　第 %d 波　·　連擊 %d　·　再 %d 步掉下一排　·　最高 %d / %d") % [eboard.score, eboard.wave(), eboard.combo, maxi(0, eboard.interval() - eboard.since), eboard.tallest(), EndlessBoard.H]
 	# 2026-12-08 開發者：托盤格子本身就看得到，用時只有比速度的每日挑戰在乎 → 主線不再顯示這一列
 	var txt := (tr("用時 %s") % _fmt_ms(_elapsed())) if is_daily else ""
+	if not is_endless and board.chain_star and board.state == ABoard.State.PLAYING:
+		# 第 3 顆星的條件要看得到：還沒連消過就提醒，做到了打勾
+		txt = tr("連消 ✓") if board.best_chain >= 2 else tr("三星：不撞牆＋連消一次")
 	if Release.ATTEMPT_LIMIT and not is_daily and not is_custom and not is_night and not is_tower and not is_fest:
 		txt += (tr("　·　今日剩 %d 次") if txt != "" else tr("今日剩 %d 次")) % maxi(0, SaveData.attempts_left(proto, level_no))
 	return txt
@@ -993,6 +1000,10 @@ func _on_tap(i: int) -> void:
 				Ui.toast(self, tr("蜂蜜罐：愛心 +1"), 1.0)
 			var any_clear := bool(res["cleared"]) or bool(res.get("pair", {}).get("cleared", false))
 			# 2026-11-26 開發者：取消連擊的大字與音效（主線與無限模式都不顯示；無限模式的連擊計分照舊）
+			# 2026-12-08 開發者：主線加連消——只跳一行小字、消除音調高一點，不放大字
+			if _chain_on and int(res.get("chain", 0)) >= 2:
+				Sfx.play("clear", 1.25)
+				Ui.toast(self, tr("連消！+%d") % (ABoard.CHAIN_STEP * (int(res["chain"]) - 1)), 0.8)
 			if _ftue_step >= 0:
 				_advance_ftue(any_clear)
 			if is_endless:
@@ -1697,7 +1708,8 @@ func _check_end() -> void:
 		var stars: int = pboard.push_stars(int(level.get("par", 0))) if is_push else board.stars()
 		# 完美過關（2026-11-25 第二版，開發者定義）：盤面清空時暫存區也消光。選關地圖上變金色圓牌，分數 +100
 		var perfect := not is_custom and board.perfect()
-		var score := Scoring.score(stars, _elapsed()) + (Scoring.PERFECT_BONUS if perfect else 0)
+		var chain_pts: int = board.chain_bonus if _chain_on else 0
+		var score := Scoring.score(stars, _elapsed()) + (Scoring.PERFECT_BONUS if perfect else 0) + chain_pts
 		var new_best := false
 		var btns := []
 		var first_perfect := false
@@ -1817,6 +1829,8 @@ func _check_end() -> void:
 		var body := tr("%s 分") % Scoring.comma(score)
 		if perfect:
 			body += tr("（完美 +%d）") % Scoring.PERFECT_BONUS
+		if chain_pts > 0:
+			body += tr("（連消 +%d）") % chain_pts
 		if not is_custom:
 			body += tr("　") + (tr("新紀錄！") if new_best else tr("最佳 %s") % Scoring.comma(SaveData.store.best_score(proto, level_no)))
 		var line2: Array[String] = []
@@ -1836,6 +1850,8 @@ func _check_end() -> void:
 				body += "\n" + tr("打倒小頭目：+%d 金幣") % boss_bonus
 			else:
 				body += "\n" + tr("打倒第 %d 章頭目：+%d 金幣") % [int(_boss["chapter"]), boss_bonus]
+		if board.chain_star and stars == 2 and board.hearts - board.refunded >= 3:
+			body += "\n" + tr("沒撞牆！再連消一次（連續兩下都消除）就有三顆星")
 		body += _report_text()
 		_overlay = Ui.overlay(self, title, body, Ui.GOOD, btns, extra)
 		star_row.animate(0.7)

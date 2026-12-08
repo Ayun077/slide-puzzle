@@ -60,6 +60,14 @@ var refunded := 0
 ## 讓玩家可以「點點看」學規則，不會幾秒內就失敗
 var gentle_bumps := false
 var moves := 0
+## 主線連消（2026-12-08 開發者）：連續幾次點擊都造成消除；撞牆或沒消除就歸零
+const CHAIN_STEP := 10   # 連消第 2 下 +10、第 3 下 +20…
+const CHAIN_CAP := 100   # 一關的連消加分上限
+const CHAIN_FROM := 6    # 主線第幾關起，第 3 顆星才看連消（前幾關還在學怎麼玩）
+var chain := 0
+var best_chain := 0
+var chain_bonus := 0
+var chain_star := false  # true = 第 3 顆星還要「至少連消一次」（只有驗證過做得到的關卡才開，見 chain_feasible）
 var state: int = State.PLAYING
 var lose_reason := ""
 var history: Array = []  # 每一步之前的狀態快照（撤銷用）
@@ -135,6 +143,9 @@ func reset() -> void:
 	bumps = 0
 	refunded = 0
 	moves = 0
+	chain = 0
+	best_chain = 0
+	chain_bonus = 0
 	collected = 0
 	state = State.PLAYING
 	lose_reason = ""
@@ -305,6 +316,7 @@ func tap(i: int) -> Dictionary:
 		b = blocker_of(who)
 	if b >= 0:
 		bumps += 1
+		chain = 0
 		if gentle_bumps:
 			history.pop_back()  # 盤面沒變，不留撤銷紀錄
 			return {"type": "bump", "block": who, "blocker": b, "dir": current_dir(who), "free": true}
@@ -326,6 +338,14 @@ func tap(i: int) -> Dictionary:
 			lose_reason = "buffer"
 			return res
 		res["pair"] = _exit_one(j, dj, cj)
+	if bool(res["cleared"]) or bool(res.get("pair", {}).get("cleared", false)):
+		chain += 1
+		best_chain = maxi(best_chain, chain)
+		if chain >= 2:
+			chain_bonus = mini(CHAIN_CAP, chain_bonus + CHAIN_STEP * (chain - 1))
+	else:
+		chain = 0
+	res["chain"] = chain
 	if gravity:
 		settle()
 		var falls := []
@@ -435,8 +455,31 @@ func expand_buffer() -> bool:
 
 
 ## 星數：過關時剩幾顆愛心（撞牆 0／1／2 次 → 3／2／1 星），撤銷退回來的愛心不算；過關至少 1 星
+## 2026-12-08：開了 chain_star 的關卡，第 3 顆星還要至少連消一次（連續兩次點擊都消除）
 func stars() -> int:
-	return maxi(1, hearts - refunded) if state == State.WON else 0
+	if state != State.WON:
+		return 0
+	var n := maxi(1, hearts - refunded)
+	return 2 if chain_star and n >= 3 and best_chain < 2 else n
+
+
+## 主線第 n 關的第 3 顆星要不要看連消：第 6 關起，而且這關確定有「不撞牆又連消」的走法
+## （內建解本身就有，或 tools/chain_check.gd 找到後在關卡檔標了 "chain": true）
+static func chain_star_level(d: Dictionary, n: int) -> bool:
+	return n >= CHAIN_FROM and (bool(d.get("chain", false)) or chain_feasible(d))
+
+
+## 這關照內建解走一次會不會出現連消（會 = 一定做得到，第 3 顆星才加連消條件）
+static func chain_feasible(d: Dictionary) -> bool:
+	var sol: Array = d.get("solution", [])
+	if sol.is_empty():
+		return false
+	var b = load("res://scripts/proto_a/a_board.gd").new()
+	b.load_level(d)
+	for i in sol:
+		if b.state != State.PLAYING or String(b.tap(int(i)).get("type", "")) != "exit":
+			return false
+	return b.state == State.WON and b.best_chain >= 2
 
 
 func can_undo() -> bool:
@@ -453,6 +496,9 @@ func undo() -> bool:
 	refunded += maxi(0, int(s["hearts"]) - hearts)
 	hearts = s["hearts"]
 	moves = s["moves"]
+	chain = int(s.get("chain", 0))
+	best_chain = int(s.get("best_chain", 0))
+	chain_bonus = int(s.get("chain_bonus", 0))
 	collected = int(s.get("collected", 0))
 	state = s["state"]
 	lose_reason = s["lose_reason"]
@@ -462,7 +508,7 @@ func undo() -> bool:
 
 
 func _snapshot() -> Dictionary:
-	return {"alive": alive, "buffer": buffer.duplicate(), "hearts": hearts, "bumps": bumps, "moves": moves, "collected": collected, "state": state, "lose_reason": lose_reason}
+	return {"alive": alive, "buffer": buffer.duplicate(), "hearts": hearts, "bumps": bumps, "moves": moves, "chain": chain, "best_chain": best_chain, "chain_bonus": chain_bonus, "collected": collected, "state": state, "lose_reason": lose_reason}
 
 
 ## 托盤多燙：0 還好、1 開始升溫（剩 2 格）、2 危險（剩最後 1 格或滿了）
