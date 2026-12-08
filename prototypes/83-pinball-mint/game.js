@@ -8709,10 +8709,11 @@
       { id: 'daisho', zh: '大勝利', ja: '大勝利', en: '大勝利', price: 2000 },
       { id: 'muso', zh: '無雙', ja: '無双', en: '無雙', price: 2500 },
       { id: 'senryo', zh: '千兩', ja: '千両', en: '千兩', price: 3000 },
-      { id: 'r_itto', zh: '一等', ja: '一等', en: '一等', rank: 3 },
-      { id: 'r_meijin', zh: '名人', ja: '名人', en: '名人', rank: 4 },
-      { id: 'r_tatsujin', zh: '達人', ja: '達人', en: '達人', rank: 5 },
-      { id: 'r_bancho', zh: '番長', ja: '番長', en: '番長', rank: 6 }
+      // 位階落款：不直接寫位階名，改用各自的勝利詞（升上該位階就送）
+      { id: 'r_itto', zh: '見事', ja: '見事', en: '見事', rank: 3 },
+      { id: 'r_meijin', zh: '妙手', ja: '妙手', en: '妙手', rank: 4 },
+      { id: 'r_tatsujin', zh: '神技', ja: '神技', en: '神技', rank: 5 },
+      { id: 'r_bancho', zh: '覇道', ja: '覇道', en: '覇道', rank: 6 }
     ],
     // 頭銜：掛在名札前面，大廳、排行榜、對戰名條都會顯示，對手也看得到。帶 rank 的是位階獎勵、帶 ach 的是對戰成就，都買不到
     title: [

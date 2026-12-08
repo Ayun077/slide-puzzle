@@ -3577,3 +3577,22 @@ html[data-lang="ja"] .charm-cell.locked::after { content: '未解放'; }
   .purse-col { flex-direction: column; align-items: stretch; gap: 3px; }
   .purse-col .ingot-box { padding: 2px 6px; justify-content: space-between; }
 }
+
+/* 位階頭銜（一等／名人／達人／番長）：圓角徽章＋左邊圓形紋章，跟一般方牌頭銜分開；越高階光越強 */
+.name-title[class*="nt-t_"] { gap: 5px; padding: 2px 10px 2px 3px; border-radius: 999px; border: 1.5px solid var(--nt-rim); font-size: 0.84em; box-shadow: inset 0 0 0 1px #1a0f09, inset 0 0 0 2.5px rgba(245, 220, 140, 0.55), 0 0 0 1px #1a0f09, 0 2px 6px rgba(26, 15, 9, 0.45); }
+.name-title[class*="nt-t_"]::after { content: none; }
+.name-title[class*="nt-t_"]::before {
+  display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%;
+  font-size: 0.78em; line-height: 1; color: #3a1f0c; text-shadow: none;
+  background: radial-gradient(circle at 35% 30%, #fffbe6, #e0b64a 55%, #a8782a); box-shadow: 0 0 0 1px #1a0f09, inset 0 0 0 1px rgba(255, 248, 234, 0.7);
+}
+.name-title.nt-t_itto::before { content: "✦"; }
+.name-title.nt-t_meijin::before { content: "❖"; color: #4a1f6a; }
+.name-title.nt-t_meijin { box-shadow: inset 0 0 0 1px #1a0f09, inset 0 0 0 2.5px rgba(232, 200, 255, 0.55), 0 0 0 1px #1a0f09, 0 0 8px rgba(190, 140, 255, 0.7); }
+.name-title.nt-t_tatsujin::before { content: "✹"; color: #a8241a; background: radial-gradient(circle at 40% 35%, #fff3cf, #ffb347 55%, #e0573a); }
+.name-title.nt-t_tatsujin { animation: ntShine 3.6s ease-in-out infinite, ntFlame 1.2s ease-in-out infinite alternate; }
+@keyframes ntFlame { from { box-shadow: inset 0 0 0 1px #1a0f09, inset 0 0 0 2.5px rgba(245, 220, 140, 0.55), 0 0 0 1px #1a0f09, 0 0 6px rgba(255, 120, 50, 0.6); } to { box-shadow: inset 0 0 0 1px #1a0f09, inset 0 0 0 2.5px rgba(245, 220, 140, 0.7), 0 0 0 1px #1a0f09, 0 -2px 12px rgba(255, 150, 60, 0.95); } }
+.name-title.nt-t_bancho { --nt-a: #2b1b10; --nt-b: #0d0805; --nt-ink: #ffe08a; --nt-rim: #f5c84a; padding-right: 12px; text-shadow: 0 1px 0 #000, 0 0 8px rgba(255, 210, 90, 0.9); animation: ntShine 2.4s ease-in-out infinite, ntBoss 1.6s ease-in-out infinite alternate; }
+.name-title.nt-t_bancho::before { content: "♛"; color: #7a1f1a; font-size: 0.86em; }
+@keyframes ntBoss { from { box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2.5px rgba(245, 200, 74, 0.8), 0 0 0 1px #1a0f09, 0 0 8px rgba(255, 210, 90, 0.6); } to { box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2.5px rgba(255, 230, 140, 1), 0 0 0 1px #1a0f09, 0 0 16px rgba(255, 210, 90, 1); } }
+@media (prefers-reduced-motion: reduce) { .name-title[class*="nt-t_"] { animation: none; } }
