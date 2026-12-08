@@ -277,6 +277,7 @@ Supabase
 | 11 | Supabase → Authentication → Sign In / Providers（或 Auth 設定）開啟「Allow manual linking」，訪客帳號才能綁上 Google | 現在 |
 | 12 | Supabase → Authentication → URL Configuration：Redirect URLs 加入遊戲網址（作品集網址，和本機測試的 `http://localhost:8065/**`） | 現在 |
 | 13 | SQL Editor 執行 `prototypes/83-pinball-mint/supabase/wallet.sql`（`account.sql` 之後）與 `endless.sql` | 現在 |
+| 13b | 2026-12-08 御用金新用途（季節限定外觀、送外觀給朋友、排位入場費改付御用金、御用金換金錠）：SQL Editor **重跑一次** `wallet.sql`（可重複執行）。沒重跑前：季節限定買不到、送禮與換金錠會失敗，其他照舊 | 現在 |
 | 14 | 上架前在 SQL Editor 執行 `update public.sp_config set val = false where key in ('test_mode', 'allow_import');` | 上架前 |
 
 ---
