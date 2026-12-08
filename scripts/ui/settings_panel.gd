@@ -10,6 +10,8 @@ const ABoardView = preload("res://scripts/ui/a_board_view.gd")
 signal changed  # 色弱標記等會影響畫面的設定改了（關卡要重畫盤面）
 
 var compact := false  # 關卡中的小視窗：字小一點、按鈕矮一點
+## 2026-12-08 開發者：方塊音色收進「更多設定」二級頁 → "main" 只有音效／音樂／震動／色弱標記，"sounds" 只有方塊音色
+var mode := "main"
 
 
 func _ready() -> void:
@@ -24,6 +26,25 @@ func _build() -> void:
 	var fs := 26 if compact else 28
 	var bh := 68.0 if compact else 80.0
 	var st: Dictionary = SaveData.store.data["settings"]
+	if mode == "sounds":
+		# 方塊音色：點一下就選用並試聽
+		add_child(Ui.label(tr("方塊音色（點一下試聽）"), fs, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+		var sg := GridContainer.new()
+		sg.columns = 2
+		sg.add_theme_constant_override("h_separation", 16)
+		sg.add_theme_constant_override("v_separation", 12)
+		var styles: Array = Sfx.FREE_STYLES.duplicate()
+		for sp in Products.SOUNDS:
+			if Products.owns(SaveData.store, String(sp["id"])):
+				styles.append(String(sp["style"]))  # 商店買的方塊音色組
+		for style in styles:
+			var sb := Ui.button(tr(Sfx.SLIDE_NAMES[style]), Vector2(0, bh - 4), Ui.ACCENT if style == Sfx.slide_style() else Ui.PANEL)
+			sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			sb.add_theme_font_size_override("font_size", 22 if compact else 24)
+			sb.pressed.connect(_set_slide_sound.bind(style))
+			sg.add_child(sb)
+		add_child(sg)
+		return
 	for spec in [["音效", "sound"], ["音樂", "music"], ["震動", "vibration"]]:
 		var row := HBoxContainer.new()
 		var l := Ui.label(tr(spec[0]), fs, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
@@ -39,23 +60,6 @@ func _build() -> void:
 		b.pressed.connect(_toggle.bind(spec[1]))
 		row.add_child(b)
 		add_child(row)
-	# 方塊音色：點一下就選用並試聽
-	add_child(Ui.label(tr("方塊音色（點一下試聽）"), fs, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
-	var sg := GridContainer.new()
-	sg.columns = 2
-	sg.add_theme_constant_override("h_separation", 16)
-	sg.add_theme_constant_override("v_separation", 12)
-	var styles: Array = Sfx.FREE_STYLES.duplicate()
-	for sp in Products.SOUNDS:
-		if Products.owns(SaveData.store, String(sp["id"])):
-			styles.append(String(sp["style"]))  # 商店買的方塊音色組
-	for style in styles:
-		var sb := Ui.button(tr(Sfx.SLIDE_NAMES[style]), Vector2(0, bh - 4), Ui.ACCENT if style == Sfx.slide_style() else Ui.PANEL)
-		sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		sb.add_theme_font_size_override("font_size", 22 if compact else 24)
-		sb.pressed.connect(_set_slide_sound.bind(style))
-		sg.add_child(sb)
-	add_child(sg)
 	# 色弱友善標記：在方塊左下角加上像素小符號
 	var cbrow := HBoxContainer.new()
 	var cbl := Ui.label(tr("色弱標記"), fs, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)

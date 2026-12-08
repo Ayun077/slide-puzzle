@@ -770,7 +770,11 @@ func check_stickers() -> void:
 
 # ---------- 設定 ----------
 
+var _settings_page := ""  # 目前在設定的哪一頁（切換開關後回同一頁）
+
+
 func show_settings() -> void:
+	_settings_page = ""
 	_clear()
 	_content.add_theme_constant_override("separation", 20)
 	_header(tr("設定"), show_main)
@@ -783,24 +787,56 @@ func show_settings() -> void:
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 20)
 	scroll.add_child(box)
-	var help := Ui.button(tr("遊戲說明"), Vector2(0, 76), Ui.ACCENT)  # 2026-11-30：所有功能的說明都能在這裡重看
-	help.pressed.connect(show_help)
-	box.add_child(help)
 	box.add_child(Ui.label(tr("語言"), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
 	var langs := GridContainer.new()
-	langs.columns = 2
-	langs.add_theme_constant_override("h_separation", 16)
-	langs.add_theme_constant_override("v_separation", 16)
+	langs.columns = 3  # 2026-12-08：六個語言排兩列，不再一路往下排大按鈕
+	langs.add_theme_constant_override("h_separation", 10)
+	langs.add_theme_constant_override("v_separation", 10)
 	for code in I18n.LANGS:
-		var b := Ui.button(I18n.NAMES[code], Vector2(0, 88), Ui.ACCENT if code == I18n.current else Ui.PANEL)
+		var b := Ui.button(I18n.NAMES[code], Vector2(0, 68), Ui.ACCENT if code == I18n.current else Ui.PANEL)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # 語言名稱永遠用原文
 		b.pressed.connect(_set_lang.bind(code))
 		langs.add_child(b)
 	box.add_child(langs)
 	var st: Dictionary = SaveData.store.data["settings"]
-	# 音效、音樂、震動、方塊音色、色弱標記：和關卡中的設定視窗共用（scripts/ui/settings_panel.gd，2026-11-27）
+	# 音效、音樂、震動、色弱標記：和關卡中的設定視窗共用（scripts/ui/settings_panel.gd，2026-11-27）
 	box.add_child(load("res://scripts/ui/settings_panel.gd").new())
+	if Release.ONLINE:  # 精簡版還沒接 Play 遊戲服務：不顯示 Google 帳號綁定
+		box.add_child(_account_box())
+	box.add_child(Ui.label(tr("兌換碼"), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+	box.add_child(forest.redeem_row())
+	# 2026-12-08：遊戲說明、更多設定、致謝收成一排次要按鈕（原本每項都是滿版大按鈕，整頁像表單）
+	var links := HBoxContainer.new()
+	links.add_theme_constant_override("separation", 10)
+	for spec in [[tr("遊戲說明"), show_help], [tr("更多設定"), show_settings_more], [Ui.short("致謝與授權"), show_credits]]:
+		var lb := Ui.button(spec[0], Vector2(0, 64), Ui.PANEL)
+		lb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lb.add_theme_font_size_override("font_size", 22)
+		Ui.fit_button(lb, 14, true)
+		lb.pressed.connect(spec[1])
+		links.add_child(lb)
+	box.add_child(links)
+	if _trial_on():
+		var tb := Ui.button("試做關卡（開發用）", Vector2(0, 76), Ui.PANEL)
+		tb.pressed.connect(show_trial)
+		box.add_child(tb)
+
+
+## 更多設定（2026-12-08 開發者：時間提醒與方塊音色放進二級頁）：方塊音色、季節與天氣、時間提醒
+func show_settings_more() -> void:
+	_settings_page = "more"
+	_clear()
+	_content.add_theme_constant_override("separation", 20)
+	_header(tr("更多設定"), show_settings)
+	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 20)
+	_content.add_child(box)
+	var st: Dictionary = SaveData.store.data["settings"]
+	var sounds: VBoxContainer = load("res://scripts/ui/settings_panel.gd").new()
+	sounds.mode = "sounds"
+	box.add_child(sounds)
 	# 季節與天氣自動變化（原本樣子的小屋才看得到）
 	var srow := HBoxContainer.new()
 	var sl := Ui.label(tr("季節與天氣"), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
@@ -826,17 +862,6 @@ func show_settings() -> void:
 	var pd := Ui.label(tr("下班時間：不提醒　休息時間：每玩 10 分鐘提醒一次"), 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
 	pd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(pd)
-	if Release.ONLINE:  # 精簡版還沒接 Play 遊戲服務：不顯示 Google 帳號綁定
-		box.add_child(_account_box())
-	box.add_child(Ui.label(tr("兌換碼"), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
-	box.add_child(forest.redeem_row())
-	var cr := Ui.button(tr("致謝與授權"), Vector2(0, 76), Ui.PANEL)
-	cr.pressed.connect(show_credits)
-	box.add_child(cr)
-	if _trial_on():
-		var tb := Ui.button("試做關卡（開發用）", Vector2(0, 76), Ui.PANEL)
-		tb.pressed.connect(show_trial)
-		box.add_child(tb)
 
 
 # ---------- 試做關卡（2026-11-30 開發者：「先試做重力」；只有網址帶 ?trial 或除錯版才看得到，給開發者試玩用）----------
@@ -1019,7 +1044,7 @@ func _do_restore(cloud: Dictionary) -> void:
 
 func _set_play_mode(m: String) -> void:
 	BreakTimer.set_mode(m)
-	show_settings()
+	show_settings_more()
 	if m == "break":
 		Ui.toast(self, tr("好的，每玩 10 分鐘會提醒你休息一下"))
 
@@ -1036,7 +1061,10 @@ func _toggle_setting(key: String) -> void:
 	ABoardView.colorblind = bool(st.get("colorblind", false))
 	SaveData.save_data()
 	Sfx.refresh_music()
-	show_settings()
+	if _settings_page == "more":
+		show_settings_more()
+	else:
+		show_settings()
 
 
 # ---------- 每日挑戰 ----------

@@ -1760,5 +1760,7 @@
  "營火熄了": "The campfire went out",
  "方塊只會往箭頭的方向走，前面有東西擋住就出不去。\n在下方湊滿連續 3 個同色，它們就會一起去露營。\n先試試看第 1 關「蘋果」吧！": "Blocks only move the way their arrow points — if something is in the way, they are stuck.\nLine up 3 of the same color below and they go camping together.\nTry Level 1 “Apple” first!",
  "用時 %s": "Time %s",
- "今日剩 %d 次": "%d tries left today"
+ "今日剩 %d 次": "%d tries left today",
+ "更多設定": "More settings",
+ "致謝與授權#短": "Credits"
 }
