@@ -5777,6 +5777,7 @@
           btn.textContent = L('領賞', '受取', 'Claim');
           btn.addEventListener('click', () => {
             save.gems += q.reward;
+            passAddPts(PASS.quest);
             save.claimedDailyQuests.push(q.id);
             persist(); sfxChinJara(); renderHub();
           });
@@ -6654,6 +6655,8 @@
   // paid 最後一階的 'title' = 當月限定頭銜（VS_COS.title 裡帶 pass: 月份 的那一款）
   const PASS = {
     step: 100, price: 150, onlineWin: 40, onlineLose: 15, botWin: 15,
+    // 對戰以外也給點（給得比對戰少）：闖關首次過關／重打過關、每日番付當天第一次完納、無盡每波（封頂）、手帖懸賞每領一個
+    firstClear: 20, reClear: 5, daily: 25, endlessWave: 2, endlessCap: 20, quest: 10,
     free: [30, 30, 40, 40, 50, 50, 60, 60, 80, 100],
     paid: [200, 200, 250, 250, 300, 300, 350, 350, 400, 'title']
   };
@@ -6667,11 +6670,18 @@
     if (!Array.isArray(save.pass.p)) save.pass.p = [];
     return save.pass;
   }
+  // 加通行證點數（滿階就不再加）。回傳實際加了幾點
+  function passAddPts(n) {
+    if (!(n > 0)) return 0;
+    const ps = passState(), cap = PASS.step * PASS.free.length, before = ps.pts || 0;
+    ps.pts = Math.min(cap, before + Math.round(n));
+    return ps.pts - before;
+  }
   // 對戰打完：加通行證點數、往儲錢罐存錠。online = 線上對戰（否則是店內師傅）。回傳要顯示的文字
   function vsMatchRewards(online, won) {
     const pts = online ? (won ? PASS.onlineWin : PASS.onlineLose) : (won ? PASS.botWin : 0);
     const jar = won ? (online ? PIGGY.onlineWin : PIGGY.botWin) : 0;
-    if (pts) { const ps = passState(); ps.pts = Math.min(PASS.step * PASS.free.length, (ps.pts || 0) + pts); }
+    passAddPts(pts);
     if (jar) { const pg = piggyState(); pg.n = Math.min(PIGGY.cap, pg.n + jar); }
     if (pts || jar) persist();
     return [pts ? L(`通行證 +${pts} 點`, `パス +${pts}`, `Pass +${pts}`) : '', jar ? L(`儲錢罐 +${jar} 錠`, `貯金壺 +${jar}`, `Jar +${jar}`) : ''].filter(Boolean).join('　');
@@ -6722,7 +6732,9 @@
     rule.addEventListener('click', () => openModeSheet({
       icon: 'pass', title: L('賽季通行證', 'シーズンパス', 'Season Pass'), badge: `NT$${PASS.price}`,
       sheet: () => ({ info: [
-        L(`線上對戰贏一場 +${PASS.onlineWin} 點、輸一場 +${PASS.onlineLose} 點，贏店內師傅 +${PASS.botWin} 點。每 ${PASS.step} 點升一階，共 ${N} 階。`, `オンライン勝利 +${PASS.onlineWin}、敗北 +${PASS.onlineLose}、師匠に勝利 +${PASS.botWin}。${PASS.step} ごとに1段、全${N}段。`, `Online win +${PASS.onlineWin}, loss +${PASS.onlineLose}, beating a house master +${PASS.botWin}. One tier per ${PASS.step} points, ${N} tiers.`),
+        L(`每 ${PASS.step} 點升一階，共 ${N} 階。`, `${PASS.step} ごとに1段、全${N}段。`, `One tier per ${PASS.step} points, ${N} tiers.`),
+        L(`對戰：線上贏一場 +${PASS.onlineWin}、輸一場 +${PASS.onlineLose}，贏店內師傅 +${PASS.botWin}。`, `対戦：オンライン勝利 +${PASS.onlineWin}、敗北 +${PASS.onlineLose}、師匠に勝利 +${PASS.botWin}。`, `Versus: online win +${PASS.onlineWin}, loss +${PASS.onlineLose}, house master win +${PASS.botWin}.`),
+        L(`其他：闖關首次過關 +${PASS.firstClear}、重打過關 +${PASS.reClear}；每日番付當天第一次完納 +${PASS.daily}；無盡每過一波 +${PASS.endlessWave}（一場最多 +${PASS.endlessCap}）；手帖懸賞每領一個 +${PASS.quest}。`, `その他：初クリア +${PASS.firstClear}、再クリア +${PASS.reClear}、日替わり初完納 +${PASS.daily}、無限は1波 +${PASS.endlessWave}（最大 +${PASS.endlessCap}）、手帖の懸賞1件 +${PASS.quest}。`, `Other: first stage clear +${PASS.firstClear}, repeat clear +${PASS.reClear}; first daily clear of the day +${PASS.daily}; endless +${PASS.endlessWave} per wave (max +${PASS.endlessCap}); each codex quest +${PASS.quest}.`),
         L(`免費線每階都能領金錠。開通付費線（NT$${PASS.price}）後，每階再多領一份，滿階送當月限定頭銜「${titleIt.zh}」。`, `無料ラインは毎段金塊。有料ライン（NT$${PASS.price}）は追加報酬と今月限定称号「${titleIt.ja}」。`, `The free track pays ingots every tier. The paid track (NT$${PASS.price}) adds a second reward per tier and this month's exclusive title.`),
         L('每月 1 日換季，點數與階數重算；已經領的東西不會收回。', '毎月1日にリセット。受け取った報酬は残ります。', 'Resets on the 1st of each month. Claimed rewards are kept.')
       ] })
@@ -8166,6 +8178,7 @@
     const shortfall = won ? 0 : Math.max(0, Math.round(currentWaveBill() - run.cash));
     let refundInfo = null;
     let firstClear = false;
+    let dailyFirst = false;
     if (run.mode === 'endless') {
       reward = run.wave * 20;
       if (run.wave > save.endlessBestWave) save.endlessBestWave = run.wave;
@@ -8176,6 +8189,7 @@
       if (run.cash > prev) save.dailyBest[today] = Math.round(run.cash);
       if (won && save.dailyClearedDate !== today) {
         save.dailyClearedDate = today;
+        dailyFirst = true;
         reward = 140;
       } else {
         reward = won ? 65 : Math.max(12, run.wave * 8);
@@ -8213,6 +8227,10 @@
       reward = Math.round(reward * 1.15);
     }
     save.gems += reward;
+    // 賽季通行證點數
+    const passPts = passAddPts(run.mode === 'endless' ? Math.min(PASS.endlessCap, run.wave * PASS.endlessWave)
+      : run.mode === 'daily' ? (dailyFirst ? PASS.daily : 0)
+      : won ? (firstClear ? PASS.firstClear : PASS.reClear) : 0);
 
     let droppedArtifactText = '';
     let endKsInfo = null;
@@ -8293,7 +8311,7 @@
         `Player [${pName}] Total Cash $${Math.round(run.cash)} | Relics: ${run.relics.length}. Return to Hub to upgrade!`
       );
     }
-    endGemReward.textContent = `+${reward} ${L('金錠','金塊','Ingots')}`;
+    endGemReward.textContent = `+${reward} ${L('金錠','金塊','Ingots')}` + (passPts ? `　${L(`通行證 +${passPts} 點`, `パス +${passPts}`, `Pass +${passPts}`)}` : '');
     run.lastReward = reward;
     run.doubledReward = false;
     if (won && (run.stage.boss || run.stage.id === 29)) cgHappytime();
@@ -8420,8 +8438,9 @@
   }
   // 對戰平衡：每顆彈珠的落袋倍率（依模擬對戰勝率調整，讓每顆對基本彈珠約五五波）
   const VS_MARBLE_VAL = { brass: 1, glass: 0.60, iron: 0.64, taichi: 0.75, koban: 0.83, amber: 0.78, jade: 0.79, sakura: 0.87, lucky7: 0.74, shogun: 1.18,
-    // 回饋限定彈珠：刻意比「五五波」的倍率高一截，沒有跑模擬校準，上線前要用 sim 量過再調
-    kinshachi: 0.78, goyo: 0.65 };
+    // 回饋限定彈珠：刻意比「五五波」強。sim/vs-marble.bench.mjs 實測（同級師傅、對基本珠、基準線 53%）：
+    // 金鯱 0.86 → 58%；葵紋 0.95 → 68%，再帶滿六個御守 → 86%（2026-12-08，使用者要葵紋更強）
+    kinshachi: 0.86, goyo: 0.95 };
   function vsMarbleVal(id) { return VS_MARBLE_VAL[id] || 1; }
   function vsMarbleValText(id) { const v = vsMarbleVal(id); return `${L('落袋', '入賞', 'Payout')} x${v.toFixed(2)}`; }
   const vsBar = document.getElementById('vsBar');
