@@ -41,7 +41,7 @@ function render(lang) {
     out += scene(n === 1 ? 'prologue' : `ch${n}Prologue`, `${zhNum}・序幕`);
     data.KEKKAI_LEVELS.filter(l => l.chapter === n).forEach(l => {
       const y = cat[l.yokai && l.yokai.id] || {};
-      out += `<article><h4>${esc(u.ep(l.id))}　${esc(tr(l.title, lang))}<small>${esc(tr(y.name, lang))}・${esc(tr(l.subtitle, lang))}</small></h4>`;
+      out += `<article><div class="ep-hd">${y.id ? `<img class="yk-img" src="assets/${esc(y.id)}.png" alt="${esc(tr(y.name, lang))}" loading="lazy">` : ''}<div><h4>${esc(u.ep(l.id))}　${esc(tr(l.title, lang))}<small>${esc(tr(y.name, lang))}・${esc(tr(l.subtitle, lang))}</small></h4></div></div>`;
       (l.intro || []).forEach(x => { out += line(x.speaker, x.text, 'nar'); });
       out += line('式神・墨丸', l.catLine, 'sumi');
       out += line(y.name, y.taunt, 'yokai');
@@ -70,6 +70,8 @@ nav{display:flex;flex-wrap:wrap;gap:6px 12px;margin-bottom:8px}nav a{color:#e0a0
 h2{margin:48px 0 8px;padding-top:12px;border-top:2px solid #a8322a;color:#f0c890;font-size:23px}
 h3{font-size:16px;color:#c9a27a;margin:0 0 4px}
 h4{margin:0 0 6px;font-size:18px;color:#f0c890}h4 small{display:block;font-size:13px;color:#9a8a78;font-weight:normal}
+.ep-hd{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.yk-img{width:76px;height:76px;object-fit:contain;flex:0 0 76px;background:#241c17;border:1px solid #4a352a;border-radius:10px;padding:4px}
 .scene{background:#211813;border-radius:10px;padding:12px 14px;margin:14px 0}
 article{border-left:3px solid #4a352a;padding:4px 0 4px 14px;margin:22px 0}
 .ln{margin:6px 0}.ln b{display:block;font-size:13px;color:#9a8a78;font-weight:normal}

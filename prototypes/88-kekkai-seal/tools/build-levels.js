@@ -22,11 +22,15 @@ const NEW_YOKAI = require('./new-yokai.js');
 const { STORY_DATA: STORY_100, EPISODE_SCRIPTS } = require('./story-100.js');
 const FRESH = process.argv.includes('--fresh');
 
-// ---------- 圖鑑：補進新小妖 ----------
+// ---------- 圖鑑：補進新小妖（並自動掛上已存在的 assets/<id>.png） ----------
 const catalog = YOKAI_CATALOG.slice();
 for (const [id, vol, name, size, lore, taunt, sealLine] of NEW_YOKAI) {
   if (catalog.some((y) => y.id === id)) continue;
   catalog.push({ id, vol, name, rank: '妖怪', sizeLabel: `${size}×${size}`, img: '', lore, taunt, sealLine });
+}
+for (const y of catalog) {
+  const rel = `assets/${y.id}.png`;
+  if (!y.img && fs.existsSync(path.join(DIR, rel))) y.img = rel;
 }
 catalog.sort((a, b) => a.vol - b.vol);
 const BY_ID = Object.fromEntries(catalog.map((y) => [y.id, y]));
