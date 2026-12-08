@@ -5968,7 +5968,133 @@
     c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillText(txt, 50, 44.5);
   }
+  // ===== 無盡千本排行榜（supabase/endless.sql）=====
+  // 打完一場無盡就上傳（波數、結算金額、花了幾秒）；伺服器只留每個帳號最好的一筆
+  const endlessRank = { me: null, top: null, loading: false, error: false, stale: true };
+  async function endlessSubmit(wave, cash, secs) {
+    if (!netHasServer() || !(wave > 0)) return;
+    try {
+      const r = await ladderRpc('endless_submit', { p_name: ladderName(), p_wave: wave, p_cash: cash, p_secs: secs });
+      endlessRank.stale = true;
+      if (r && r.rank && endDesc && !endModal.classList.contains('hidden')) {
+        endDesc.textContent += L(` 線上無盡榜第 ${r.rank} 名（共 ${r.total} 人）${r.new_best ? '，刷新個人紀錄！' : '。'}`,
+          ` 無尽ランキング ${r.rank}位／${r.total}人${r.new_best ? '・自己ベスト更新！' : ''}`,
+          ` Endless board #${r.rank} of ${r.total}${r.new_best ? ' — new personal best!' : '.'}`);
+      }
+    } catch (_) { /* 連不上就算了，下次打完再傳 */ }
+  }
+  async function endlessFetch() {
+    if (endlessRank.loading) return;
+    endlessRank.loading = true; endlessRank.error = false; endlessRank.stale = false;
+    try {
+      // 只讀：跟 rankFetch 一樣不呼叫 authEnsure，逛排行榜不會建立帳號
+      const h = { 'Content-Type': 'application/json', apikey: NET_CFG.anonKey };
+      const sess = authLoad();
+      const tok = sess && sess.expires_at - Date.now() / 1000 > 60 ? sess.access_token : null;
+      if (tok) h.Authorization = `Bearer ${tok}`;
+      else if (/^eyJ/.test(NET_CFG.anonKey)) h.Authorization = `Bearer ${NET_CFG.anonKey}`;
+      const base = `${NET_CFG.supabaseUrl.replace(/\/$/, '')}/rest/v1/rpc/`;
+      const call = async (fn, body) => {
+        const ctl = new AbortController();
+        const timer = setTimeout(() => ctl.abort(), 8000);
+        try {
+          const res = await fetch(base + fn, { method: 'POST', headers: h, body: JSON.stringify(body || {}), signal: ctl.signal });
+          if (!res.ok) throw new Error(`${fn} ${res.status}`);
+          return await res.json();
+        } finally { clearTimeout(timer); }
+      };
+      const [me, top] = await Promise.all([tok ? call('endless_me').catch(() => null) : Promise.resolve(null), call('endless_board', { p_limit: 50 })]);
+      endlessRank.me = me; endlessRank.top = top || [];
+    } catch (_) { endlessRank.error = true; }
+    endlessRank.loading = false;
+    if (activeTab === 'rank' && !hubView.classList.contains('hidden')) renderHub();
+  }
+  let rankView = 'ladder';
+  function renderRankSwitch() {
+    const sw = document.createElement('div');
+    sw.className = 'rank-switch full-span-card';
+    [['ladder', L('線上排位', 'オンライン番付', 'Online Ranking')], ['endless', L('無盡千本', '無尽千本', 'Endless')]].forEach(([id, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = rankView === id ? 'on' : '';
+      b.textContent = label;
+      b.addEventListener('click', () => { if (rankView === id) return; sfxWoodThud(); rankView = id; renderHub(); });
+      sw.appendChild(b);
+    });
+    hubContent.appendChild(sw);
+  }
+  function renderEndlessRank() {
+    const online = netHasServer();
+    if (online && endlessRank.stale && !endlessRank.loading) endlessFetch();
+    const me = endlessRank.me;
+    const banner = document.createElement('div');
+    banner.className = 'section-banner';
+    banner.innerHTML = `<span>${L('無盡千本番付', '無尽千本番付', 'Endless Ranking')}</span><small>${L('比撐過幾波，同波比營收', '波数で競い、同波なら売上', 'Most waves, then cash')}</small>`;
+    hubContent.appendChild(banner);
+
+    const bestW = Math.max(save.endlessBestWave || 0, me ? me.best_wave : 0);
+    const bestC = Math.max(save.endlessBestCash || 0, me ? Number(me.best_cash) : 0);
+    const mine = document.createElement('div');
+    mine.className = 'rank-me endless-me full-span-card';
+    const stats = [
+      [L('名次', '順位', 'Rank'), me && me.rank ? `${me.rank}<small>/${me.total}</small>` : '—'],
+      [L('最高波數', '最高波', 'Best wave'), bestW],
+      [L('最高營收', '最高売上', 'Best cash'), `$${bestC.toLocaleString()}`]
+    ];
+    mine.innerHTML = `<div class="rank-stats">${stats.map(x => `<span><small>${x[0]}</small><b>${x[1]}</b></span>`).join('')}</div>` +
+      `<p class="rank-me-next">${me ? L(`已上榜・打過 ${me.runs} 場`, `${me.runs}戦`, `${me.runs} runs`)
+        : L('打完一場無盡千本，成績就會自動上榜。', '無尽千本を一戦終えると記録が載ります。', 'Finish an Endless run to get on the board.')}</p>`;
+    const go = document.createElement('button');
+    go.type = 'button'; go.className = 'enamel-btn primary endless-go';
+    go.textContent = L('去打無盡千本', '無尽千本へ', 'Play Endless');
+    go.addEventListener('click', () => { sfxWoodThud(); activeTab = 'stages'; hubStageView = 'challenge'; renderHub(); });
+    mine.appendChild(go);
+    hubContent.appendChild(mine);
+
+    const board = document.createElement('div');
+    board.className = 'rank-board full-span-card';
+    const head = document.createElement('div');
+    head.className = 'rank-head';
+    head.innerHTML = `<strong>${L('無盡番付・前 50 名', '無尽番付・上位 50', 'Endless Top 50')}</strong>`;
+    const refresh = document.createElement('button');
+    refresh.type = 'button'; refresh.className = 'rank-refresh';
+    refresh.textContent = endlessRank.loading ? L('讀取中…', '読み込み中…', 'Loading…') : L('↻ 重新整理', '↻ 更新', '↻ Refresh');
+    refresh.disabled = endlessRank.loading || !online;
+    refresh.addEventListener('click', () => { sfxWoodThud(); endlessRank.stale = true; renderHub(); });
+    head.appendChild(refresh);
+    board.appendChild(head);
+    const note = (text) => { const p = document.createElement('p'); p.className = 'rank-out'; p.textContent = text; board.appendChild(p); };
+    if (!online) note(L('這個版本沒有連上伺服器。', 'サーバー未接続の版です。', 'Not connected to the server.'));
+    else if (endlessRank.error) note(L('連不上排行榜伺服器，請稍後按「重新整理」。', 'サーバーに接続できません。', 'Could not reach the server. Try Refresh later.'));
+    else if (!endlessRank.top) note(L('讀取中…', '読み込み中…', 'Loading…'));
+    else if (!endlessRank.top.length) note(L('榜上還沒有人。打完一場無盡千本，第一個名字就是你。', 'まだ誰もいません。', 'Nobody yet. Finish a run to be first.'));
+    else {
+      const list = document.createElement('ol');
+      list.className = 'ladder-list rank-list';
+      const hd = document.createElement('li');
+      hd.className = 'rank-list-head';
+      hd.innerHTML = `<span class="rank-no">${L('位', '位', '#')}</span><span class="ladder-name">${L('名札', '名札', 'Name')}</span><span class="ladder-rating">${L('波數', '波', 'Wave')}</span><span class="endless-cash">${L('營收', '売上', 'Cash')}</span>`;
+      list.appendChild(hd);
+      endlessRank.top.forEach((row, i) => {
+        const li = document.createElement('li');
+        const isMe = !!(me && me.rank === i + 1 && me.name === row.name);
+        if (isMe) li.className = 'me';
+        const noEl = document.createElement('span'); noEl.className = `rank-no ${i < 3 ? `medal m${i + 1}` : ''}`; noEl.textContent = `${i + 1}`;
+        const nameEl = document.createElement('span'); nameEl.className = 'ladder-name'; nameEl.textContent = row.name + (isMe ? L('（你）', '（あなた）', ' (you)') : '');
+        const wEl = document.createElement('span'); wEl.className = 'ladder-rating'; wEl.textContent = `${row.best_wave}`;
+        const cEl = document.createElement('span'); cEl.className = 'endless-cash'; cEl.textContent = `$${Number(row.best_cash).toLocaleString()}`;
+        li.append(noEl, nameEl, wEl, cEl);
+        list.appendChild(li);
+      });
+      board.appendChild(list);
+      if (me && me.rank > 50) note(L(`你目前第 ${me.rank} 名，還沒進前 50。`, `現在 ${me.rank}位。`, `You are #${me.rank}.`));
+    }
+    hubContent.appendChild(board);
+  }
+
   function renderRankTab() {
+    renderRankSwitch();
+    if (rankView === 'endless') { renderEndlessRank(); return; }
     const online = netHasServer();
     if (online && rankState.stale && !rankState.loading) rankFetch();
     const lad = save.ladder || null;
@@ -6696,9 +6822,10 @@
     card.className = 'charm-pouch pass-card full-span-card';
     card.innerHTML = `<div class="charm-pouch-head"><strong>${L(`賽季通行證・${mn[0]}`, `シーズンパス・${mn[1]}`, `Season Pass · ${mn[2]}`)}</strong><span>${L(`第 ${lv}/${N} 階・${ps.pts} 點`, `${lv}/${N} 段・${ps.pts}`, `Tier ${lv}/${N} · ${ps.pts} pts`)}</span></div>
       <div class="pass-bar"><i style="width:${Math.min(100, ps.pts / (PASS.step * N) * 100)}%"></i></div>
-      <div class="spend-road"></div><div class="pass-act"></div>`;
-    const road = card.querySelector('.spend-road');
-    let firstOpen = null;
+      <p class="pass-hint">${lv >= N ? L('本季已滿階', '今季は最終段に到達', 'Season complete')
+        : L(`再 <b>${PASS.step * (lv + 1) - ps.pts}</b> 點升第 ${lv + 1} 階・對戰、闖關、無盡、每日番付都拿得到點`, `次の段まであと <b>${PASS.step * (lv + 1) - ps.pts}</b>`, `<b>${PASS.step * (lv + 1) - ps.pts}</b> pts to tier ${lv + 1}`)}</p>
+      <div class="pass-grid"></div><div class="pass-act"></div>`;
+    const road = card.querySelector('.pass-grid');
     for (let i = 0; i < N; i++) {
       const reached = lv > i;
       const fGot = ps.f.includes(i), pGot = ps.p.includes(i);
@@ -6707,10 +6834,12 @@
       const paidTxt = isTitle ? L(titleIt.zh, titleIt.ja, titleIt.en) : L(`${PASS.paid[i]} 錠`, `${PASS.paid[i]}`, `${PASS.paid[i]}`);
       const cell = document.createElement('button');
       cell.type = 'button';
-      cell.className = `spend-cell pass-cell ${canF || canP ? 'next' : reached ? 'on' : 'locked'}`;
-      cell.innerHTML = `<i class="pass-no">${L(`第 ${i + 1} 階`, `${i + 1} 段`, `Tier ${i + 1}`)}</i>` +
-        `<span class="pass-row ${fGot ? 'got' : ''}"><small>${L('免費', '無料', 'Free')}</small><b>${L(`${PASS.free[i]} 錠`, `${PASS.free[i]}`, `${PASS.free[i]}`)}</b></span>` +
-        `<span class="pass-row paid ${pGot ? 'got' : ''} ${ps.paid ? '' : 'shut'}"><small>${L('付費', '有料', 'Paid')}</small><b>${escHtml(paidTxt)}</b></span>`;
+      cell.className = `pass-cell ${canF || canP ? 'next' : reached ? 'on' : 'locked'}${isTitle ? ' last' : ''}`;
+      const unit = L('錠', '', '');
+      const mark = (got, open) => got ? '<em class="pass-mark ok">✓</em>' : open ? `<em class="pass-mark go">${L('領', '受取', 'Claim')}</em>` : '';
+      cell.innerHTML = `<i class="pass-no">${i + 1}</i>` +
+        `<span class="pass-row ${fGot ? 'got' : ''}"><b>${PASS.free[i]}<small>${unit}</small></b>${mark(fGot, canF)}</span>` +
+        `<span class="pass-row paid ${pGot ? 'got' : ''} ${ps.paid ? '' : 'shut'}">${isTitle ? `<b class="pass-title">${escHtml(paidTxt)}</b>` : `<b>${PASS.paid[i]}<small>${unit}</small></b>`}${mark(pGot, canP)}</span>`;
       cell.addEventListener('click', () => {
         if (!canF && !canP) { sfxLockClink(); return; }
         if (canF) { save.gems += PASS.free[i]; ps.f.push(i); }
@@ -6722,9 +6851,11 @@
         persist(); sfxChinJara(); renderHub();
       });
       road.appendChild(cell);
-      if (!firstOpen && (canF || canP || !reached)) firstOpen = cell;
     }
-    if (firstOpen) requestAnimationFrame(() => { road.scrollLeft = Math.max(0, firstOpen.offsetLeft - road.offsetLeft - 8); });
+    const legend = document.createElement('div');
+    legend.className = 'pass-legend';
+    legend.innerHTML = `<span><i class="sw free"></i>${L('免費線（金錠）', '無料ライン', 'Free track')}</span><span><i class="sw paid"></i>${L('付費線（金錠／滿階頭銜）', '有料ライン', 'Paid track')}</span>`;
+    road.after(legend);
     const act = card.querySelector('.pass-act');
     const rule = document.createElement('button');
     rule.type = 'button'; rule.className = 'enamel-btn secondary';
@@ -7095,6 +7226,7 @@
       simRng: vsSeed ? makeSeededRng(`vs-${vsSeed}`) : null,
       vsSeed,
       vsFixed: mode === 'versus',
+      t0: Date.now(),
       mode,
       stage, marble, theme,
       mutator: pickedMutator,
@@ -8181,6 +8313,7 @@
     let dailyFirst = false;
     if (run.mode === 'endless') {
       reward = run.wave * 20;
+      endlessSubmit(run.wave, Math.round(run.cash), Math.round((Date.now() - (run.t0 || Date.now())) / 1000));
       if (run.wave > save.endlessBestWave) save.endlessBestWave = run.wave;
       if (run.cash > save.endlessBestCash) save.endlessBestCash = Math.round(run.cash);
     } else if (run.mode === 'daily') {
