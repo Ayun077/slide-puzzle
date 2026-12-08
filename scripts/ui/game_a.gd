@@ -95,7 +95,7 @@ var _vp := Vector2(720, 1280)
 var _top := 0.0
 var _slot := SLOT_MAX
 var _goal_ctrl: Control  # 過關目標小卡（右上角，愛心那一排）
-var _warn_t := 0.0       # 暫存區剩最後 1 格時的脈動計時
+var _warn_t := 0.0       # 托盤升溫的脈動計時（剩 2 格開始）
 var _ftue_step := -1     # 第 1 關新手引導步驟（-1 = 未啟用）
 var _ftue_order: Array = []  # 引導提示的順序：前三下先湊同色消除（scripts/core/ftue_plan.gd，2026-11-27）
 var _tracked_end := false  # 這一局的過關／失敗已經記進數據紀錄（Leaderboard.track）
@@ -106,6 +106,7 @@ const OBSERVE_SEC := 3.0
 var _observe := 0.0      # 還剩幾秒看盤面（0 = 已經開始計時）
 var _observe_box: PanelContainer
 var _observe_lbl: Label
+var _wait_tap := false   # 不倒數的關（2026-12-08）：點第一塊方塊才開始計時
 
 
 func _ready() -> void:
@@ -457,6 +458,7 @@ func start() -> void:
 	_shown_buffer = []
 	_flash_slots = []
 	_end_observe(false)
+	_wait_tap = false
 	_show_intro()
 	_clock_guard = false
 	if not is_tower and not is_daily and not is_endless and not is_custom:
@@ -503,7 +505,10 @@ func start() -> void:
 		else:
 			_ftue_say(tr("試著點發光的方塊，讓它沿箭頭滑出！"))
 	if _ftue_step < 0 and not is_endless:
-		_begin_observe()
+		if _observe_wanted():
+			_begin_observe()
+		else:
+			_wait_tap = true  # 一般關不倒數：點第一塊方塊才開始計時，排行榜的用時算法不變
 	_refresh()
 	# B. 第 2 關開始介紹三個道具（2026-11-30 開發者：「引導太少」）
 	if proto == "a" and level_no == 2 and not is_custom and not is_daily and not is_tower and not is_night and not is_fest and not is_endless and _tip_once("tip_items"):
@@ -722,15 +727,16 @@ static func _fmt_ms(ms: int) -> String:
 	return "%d:%02d" % [ms / 60000, (ms / 1000) % 60]
 
 
-## 資訊列：剩餘方塊、暫存區、用時（＋主線／推動模式的今日剩餘次數）
+## 資訊列：每日挑戰的用時（＋有次數限制時的今日剩餘次數）；無限模式是分數與波次
 func _info_text() -> String:
 	if is_endless:
 		if eboard.fever > 0:
 			return tr("分數 %d　·　狂熱中！再 %d 步・分數 ×2　·　最高 %d / %d") % [eboard.score, eboard.fever, eboard.tallest(), EndlessBoard.H]
 		return tr("分數 %d　·　第 %d 波　·　連擊 %d　·　再 %d 步掉下一排　·　最高 %d / %d") % [eboard.score, eboard.wave(), eboard.combo, maxi(0, eboard.interval() - eboard.since), eboard.tallest(), EndlessBoard.H]
-	var txt := tr("剩餘方塊 %d　·　托盤 %d / %d　·　用時 %s") % [board.remaining(), _shown_buffer.size(), board.capacity, _fmt_ms(_elapsed())]
+	# 2026-12-08 開發者：托盤格子本身就看得到，用時只有比速度的每日挑戰在乎 → 主線不再顯示這一列
+	var txt := (tr("用時 %s") % _fmt_ms(_elapsed())) if is_daily else ""
 	if Release.ATTEMPT_LIMIT and not is_daily and not is_custom and not is_night and not is_tower and not is_fest:
-		txt += tr("　·　今日剩 %d 次") % maxi(0, SaveData.attempts_left(proto, level_no))
+		txt += (tr("　·　今日剩 %d 次") if txt != "" else tr("今日剩 %d 次")) % maxi(0, SaveData.attempts_left(proto, level_no))
 	return txt
 
 
@@ -746,6 +752,8 @@ func _process(_d: float) -> void:
 				_end_observe()
 			else:
 				_observe_lbl.text = _observe_text()
+	elif _wait_tap:
+		_start_ms = Time.get_ticks_msec()  # 還沒點第一塊：用時停在 0:00
 	if not _boss.is_empty() and _boss_go and board.state == ABoard.State.PLAYING and _overlay == null and not busy:
 		var tk: Array = ChapterBoss.tick(_boss_left, _d, _boss_full)
 		_boss_left = float(tk[0])
@@ -753,7 +761,7 @@ func _process(_d: float) -> void:
 			_boss_attack()
 		if _boss_box:
 			_boss_box.queue_redraw()
-	if board.state == ABoard.State.PLAYING and _buffer_ctrl and _shown_buffer.size() >= board.capacity - 1:
+	if board.state == ABoard.State.PLAYING and _buffer_ctrl and _shown_buffer.size() >= board.capacity - 2:
 		_warn_t += _d
 		_buffer_ctrl.queue_redraw()
 	else:
@@ -933,6 +941,7 @@ func _on_tap(i: int) -> void:
 	if _observe > 0.0:  # 看盤面時間：點一下就馬上開始，這一下不動方塊
 		_end_observe()
 		return
+	_wait_tap = false
 	_moving = true
 	# 重力、無限模式的方塊動畫中還在移動，畫面位置和盤面資料對不上 → 不排隊
 	view.queue_ok = not board.gravity and not is_endless and not is_push
@@ -1384,15 +1393,28 @@ func _draw_buffer() -> void:
 	var hint := tr("注意！托盤只剩最後 1 格") if danger else (tr("托盤　·　由左往右排，連續 3 個同色才消") if board.buffer_rule == "line" else (tr("托盤　·　同色會自動排在一起，湊 3 個就消") if board.buffer_rule == "group" else tr("托盤")))
 	var hfont := Ui.font_at(ci, 22)
 	var hfs := Ui.body_fs(22)
-	while hfs > 12 and hfont.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, hfs).x > ci.size.x:  # 長語言（德文等）縮字，不超出畫面（2026-12-06）
+	while hfs > 12 and hfont.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, hfs).x > ci.size.x:  # 長語言（西班牙文等）縮字，不超出畫面（2026-12-06）
 		hfs -= 1
 	ci.draw_string(hfont, Vector2(0, 22), hint, HORIZONTAL_ALIGNMENT_LEFT, ci.size.x, hfs, Ui.DANGER if danger else Ui.DIM)  # 像素模式小字用內文字型
+	# 托盤升溫（2026-12-08 開發者）：剩 2 格（一般是放到第 4 格之前）空格先變暖色、慢慢脈動；
+	# 剩最後 1 格整排變紅、快閃、左右抖，不靠上面那行字提醒
+	var heat := ABoard.tray_heat(_shown_buffer.size(), cap) if board.state == ABoard.State.PLAYING else 0
+	var warm_col := Color("#e8a23a")
 	for k in cap:
 		var r := _slot_rect(k)
-		ABoardView.draw_slot(ci, r, Ui.DANGER if (_shown_buffer.size() >= cap - 1 and k == cap - 1) else (Ui.ACCENT if k >= ABoard.BUFFER_SIZE else Ui.PANEL))
-		if danger and k == cap - 1:
-			var pulse := Color(Ui.DANGER, 0.35 + 0.45 * absf(sin(_warn_t * 6.0)))
-			ci.draw_rect(r.grow(3.0), pulse, false, 4.0)
+		if heat == 2:
+			r.position.x += roundf(sin(_warn_t * 34.0 + k * 1.7) * 2.0)
+		var empty := k >= _shown_buffer.size()
+		var slot_col: Color = Ui.ACCENT if k >= ABoard.BUFFER_SIZE else Ui.PANEL
+		if heat == 2 and (empty or _shown_buffer.size() >= cap):
+			slot_col = Ui.DANGER
+		elif heat == 1 and empty:
+			slot_col = warm_col
+		ABoardView.draw_slot(ci, r, slot_col)
+		if heat == 2:
+			ci.draw_rect(r.grow(3.0), Color(Ui.DANGER, (0.35 + 0.45 * absf(sin(_warn_t * 6.0))) if empty else 0.3), false, 4.0)
+		elif heat == 1 and empty:
+			ci.draw_rect(r.grow(3.0), Color(warm_col, 0.25 + 0.3 * absf(sin(_warn_t * 3.0))), false, 3.0)
 		if k < _shown_buffer.size():
 			var pr := r.grow(-8)
 			if k in _flash_slots:
@@ -1495,6 +1517,11 @@ func _begin_observe() -> void:
 	_observe_box.reset_size()
 	# 蓋在暫存區上（開局是空的），不擋盤面
 	_observe_box.position = Vector2((_vp.x - _observe_box.size.x) * 0.5, _buffer_ctrl.position.y + (_buffer_ctrl.size.y - _observe_box.size.y) * 0.5)
+
+
+## 2026-12-08 開發者：開局 3 秒只在頭目關和有新機制的關保留（其他關每次都等會覺得慢）
+func _observe_wanted() -> bool:
+	return not _boss.is_empty() or String(level.get("intro", "")) != "" or String(level.get("preview", "")) != ""
 
 
 func _observe_text() -> String:
@@ -1758,6 +1785,13 @@ func _check_end() -> void:
 			pl.pivot_offset = Vector2(300, 16)
 			pl.scale = Vector2(0.6, 0.6)
 			pt.tween_property(pl, "scale", Vector2.ONE, 0.35).set_delay(1.0).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			# 2026-12-08：最快完美通關排行從選關卡片搬到這裡（完美過關後才有成績可比）
+			if not is_custom and proto in ["a", "h"]:
+				var rb := Ui.button(tr("查看排行榜"), Vector2(260, 56), Ui.PANEL)
+				rb.add_theme_font_size_override("font_size", 22)
+				rb.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+				rb.pressed.connect(_to_level_rank)
+				extra.add_child(rb)
 		elif not is_custom:
 			var hl := Ui.label(tr("托盤還剩 %d 塊・全部消光就是完美過關（+100 分）！") % board.buffer.size(), 18, Ui.DIM)
 			hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1923,6 +1957,11 @@ func _to_leaderboard() -> void:
 	Session.daily = {}
 	Session.open_select = "leaderboard_endless" if is_endless else "leaderboard"
 	Session.endless = {}
+	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+
+
+func _to_level_rank() -> void:
+	Session.open_select = "rank:%s:%d" % [proto, level_no]
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 
 

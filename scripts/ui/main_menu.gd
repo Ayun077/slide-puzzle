@@ -142,6 +142,10 @@ func _ready() -> void:
 			show_leaderboard(LB.ENDLESS)
 		elif p == "endless":
 			adventure.show_endless()
+		elif p.begins_with("rank:"):  # 過關面板「看排行榜」（2026-12-08）：rank:<模式>:<關卡>
+			var rk := p.split(":")
+			show_select(rk[1])
+			_level_rank(rk[1], int(rk[2]))
 		else:
 			show_select(p)
 	else:
@@ -2996,6 +3000,8 @@ func _import_code() -> void:
 ## 選關卡片（2026-11-27 開發者：「每一關的選關頁面根據每一玩家的第一次完美通關耗時列排行榜」）：
 ## 星數、最佳分數、「最快完美通關」排行榜（只算每位玩家第一次完美過關的耗時，越快越前面）＋開始按鈕。
 ## 有填 Supabase 設定（OnlineConfig）就列全部玩家；沒有設定時只列自己的紀錄
+## 選關卡片（2026-12-08 開發者：排行榜與改名不要擋在「開始」前面）：只留星星、最佳分數、開始；
+## 最快完美通關排行與改名搬到 _level_rank（從這裡按一下、或過關面板「看排行榜」進去才讀取）
 func _level_panel(proto: String, level: int) -> void:
 	_close_dialog()
 	var box := VBoxContainer.new()
@@ -3004,6 +3010,15 @@ func _level_panel(proto: String, level: int) -> void:
 	box.add_child(StarRow.make(SaveData.stars(proto, level), 40.0))
 	var best := SaveData.store.best_score(proto, level)
 	box.add_child(Ui.label(tr("最佳分數 %s") % (Scoring.comma(best) if best > 0 else "—"), 24, Ui.TEXT))
+	_dialog = Ui.overlay(self, tr("第 %d 關") % level, "", Ui.ACCENT, [[tr("開始"), _start.bind(proto, level), Ui.ACCENT],
+		[tr("最快完美通關"), _level_rank.bind(proto, level)], [tr("返回"), _close_dialog]], box)
+
+
+func _level_rank(proto: String, level: int) -> void:
+	_close_dialog()
+	var box := VBoxContainer.new()
+	box.custom_minimum_size = Vector2(508, 0)
+	box.add_theme_constant_override("separation", 8)
 	var online := Leaderboard.level_online()
 	box.add_child(Ui.label(tr("最快完美通關") + ("" if online else "（" + tr("我的紀錄") + "）"), 26, Color("#b8860b")))
 	var rows := VBoxContainer.new()
@@ -3011,7 +3026,7 @@ func _level_panel(proto: String, level: int) -> void:
 	box.add_child(rows)
 	if online:
 		box.add_child(_name_row(proto, level))
-	_dialog = Ui.overlay(self, tr("第 %d 關") % level, "", Ui.ACCENT, [[tr("開始"), _start.bind(proto, level), Ui.ACCENT], [tr("返回"), _close_dialog]], box)
+	_dialog = Ui.overlay(self, tr("第 %d 關") % level, "", Ui.ACCENT, [[tr("返回"), _level_panel.bind(proto, level)]], box)
 	var mine := SaveData.store.perfect_time(proto, level)
 	if not online:
 		_fill_level_times(rows, {"entries": [{"rank": 1, "name": tr("你"), "ms": mine, "me": true}] if mine > 0 else []}, mine)
@@ -3096,7 +3111,7 @@ func _ask_rename(proto: String, level: int) -> void:
 	edit.text_submitted.connect(func(_t: String) -> void: _do_rename(edit, proto, level))
 	_close_dialog()
 	_dialog = Ui.overlay(self, tr("改名"), tr("排行榜上的名字，最多 %d 個字") % PlayerName.NameChars.MAX_LEN, Ui.ACCENT, [
-		[tr("好"), _do_rename.bind(edit, proto, level), Ui.ACCENT], [tr("取消"), _level_panel.bind(proto, level)]], edit)
+		[tr("好"), _do_rename.bind(edit, proto, level), Ui.ACCENT], [tr("取消"), _level_rank.bind(proto, level)]], edit)
 	edit.grab_focus.call_deferred()
 
 
@@ -3154,7 +3169,7 @@ func _do_rename(edit: LineEdit, proto: String, level: int) -> void:
 		Ui.toast(self, _name_reason(String(r["reason"])), 2.5)
 		return
 	Ui.toast(self, tr("已改名為「%s」") % String(r["name"]))
-	_level_panel(proto, level)
+	_level_rank(proto, level)
 
 
 func _name_reason(why: String) -> String:

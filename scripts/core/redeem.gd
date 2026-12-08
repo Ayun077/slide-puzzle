@@ -27,7 +27,7 @@ const CODES := {
 	"81bb6637a63bc11b3af609b03fe6731a8ff3916bdffffc53f37b71c41cfaac99": {"reward": {"frame": "frame_flower", "gold": 200}, "until": ""},
 	"122d8c36143109530fc04ae1ea08dbc6a6bb4b173ae985efefe905a7e9fe71e3": {"reward": {"furniture": "code_motorbike"}, "until": ""},  # 打檔機車（屋外營地）
 	"50bc0e7a82932f9ee830699e72ba0a7bc392e78e73e7d52706b1c5de9cb1e8b9": {"reward": {"costume": "cos_lightstick"}, "until": ""},  # 應援棒（人物配件）
-	"d9a02fa8a654ee8b4cd5c53a4550036eda3ad12c1429950fa0acdc30dc821cde": {"reward": {"gold": 10000}, "until": ""},  # 10000 金幣
+	"d9a02fa8a654ee8b4cd5c53a4550036eda3ad12c1429950fa0acdc30dc821cde": {"reward": {"gold": 1000}, "until": ""},  # 1000 金幣（2026-12-08 開發者：10000 改 1000）
 	"d7b13c16713e9ff312532e89c5b0693d4847d9d4b400a35313fcdb215480addc": {"reward": {"pet": "pet_lop"}, "until": ""},  # 長耳兔
 	"62a2599a6f0450300ced2c6fedf71041a75a972a802a3ffaeb0392240ffaff38": {"reward": {"costume": "cos_redscarf"}, "until": ""},  # 紅色圍巾（人物配件）
 	"42c52b17a7ba59474cb96f646507e5c8af2839d1a77cf96eef8e25cde6a64f37": {"reward": {"furniture": "code_stone_grandpa"}, "until": ""},  # 石頭爺爺庭院裝飾

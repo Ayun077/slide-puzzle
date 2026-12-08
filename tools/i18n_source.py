@@ -1829,6 +1829,9 @@ T = {
     "愛心用完了，方塊們今天不想搬家了。": ("Out of hearts — the blocks decided to stay home today.", "ハートがなくなった…ブロックたちは今日はお引っ越しをやめたみたい。", "Sin corazones: los bloques decidieron no mudarse hoy."),
     "營火熄了": ("The campfire went out", "たき火が消えちゃった", "Se apagó la fogata"),
     "方塊只會往箭頭的方向走，前面有東西擋住就出不去。\n在下方湊滿連續 3 個同色，它們就會一起去露營。\n先試試看第 1 關「蘋果」吧！": ("Blocks only move the way their arrow points — if something is in the way, they are stuck.\nLine up 3 of the same color below and they go camping together.\nTry Level 1 “Apple” first!", "ブロックは矢印の方向にしか進めない。前がふさがっていたら出られないよ。\n下の枠で同じ色を3つ並べると、一緒にキャンプへ出発！\nまずはステージ1「リンゴ」から！", "Los bloques solo avanzan hacia donde apunta su flecha; si algo estorba, no salen.\nJunta 3 del mismo color abajo y se van juntos de campamento.\n¡Prueba primero el nivel 1 «Manzana»!"),
+    # ---------- 2026-12-08 健檢後修改 ----------
+    "用時 %s": ("Time %s", "タイム %s", "Tiempo %s"),
+    "今日剩 %d 次": ("%d tries left today", "今日あと%d回", "%d intentos hoy"),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}

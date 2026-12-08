@@ -855,6 +855,7 @@ func _do_redeem() -> void:
 				parts.append(tr(String(Products.find(String(rw[k])).get("name", ""))))
 	_redeem_edit.text = ""
 	_redeem_edit.release_focus()
+	_redeem_edit.text_changed.emit("")  # 程式清空不會發訊號，下面那行「已輸入幾個字」要自己更新（2026-12-08）
 	Ui.toast(m, tr("兌換成功：%s") % tr("、").join(parts), 2.5)
 
 

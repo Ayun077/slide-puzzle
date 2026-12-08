@@ -1758,5 +1758,7 @@
  "咚！前面被擋住了，換一塊試試。": "¡Pum! Algo bloquea el camino; prueba con otro bloque.",
  "愛心用完了，方塊們今天不想搬家了。": "Sin corazones: los bloques decidieron no mudarse hoy.",
  "營火熄了": "Se apagó la fogata",
- "方塊只會往箭頭的方向走，前面有東西擋住就出不去。\n在下方湊滿連續 3 個同色，它們就會一起去露營。\n先試試看第 1 關「蘋果」吧！": "Los bloques solo avanzan hacia donde apunta su flecha; si algo estorba, no salen.\nJunta 3 del mismo color abajo y se van juntos de campamento.\n¡Prueba primero el nivel 1 «Manzana»!"
+ "方塊只會往箭頭的方向走，前面有東西擋住就出不去。\n在下方湊滿連續 3 個同色，它們就會一起去露營。\n先試試看第 1 關「蘋果」吧！": "Los bloques solo avanzan hacia donde apunta su flecha; si algo estorba, no salen.\nJunta 3 del mismo color abajo y se van juntos de campamento.\n¡Prueba primero el nivel 1 «Manzana»!",
+ "用時 %s": "Tiempo %s",
+ "今日剩 %d 次": "%d intentos hoy"
 }

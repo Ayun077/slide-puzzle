@@ -1415,7 +1415,7 @@ func _test_codes_1125() -> void:
 		check(R.redeem(s, code, d)["ok"], "兌換碼 %s 可以用" % code)
 	check(s.owns("code_motorbike") and s.owns("code_stone_grandpa"), "ZanZan、Ohaiyo 送屋外家具")
 	check(P.owns(s, "cos_lightstick") and P.owns(s, "cos_redscarf") and P.owns(s, "pet_lop") and not P.owns(s, "pet_rabbit"), "ChenShan、Eren 送配件，Hana 送長耳兔")
-	check(s.gold() == g0 + 10004, "Legend 10000 金幣、4 是 4 金幣")
+	check(s.gold() == g0 + 1004, "Legend 1000 金幣、4 是 4 金幣")
 	check(not COL.secret(s, "furniture", "code_motorbike"), "兌換後圖鑑顯示名稱")
 	check(R.redeem(s, "ZanZan", d)["reason"] == "used", "同一個碼只能用一次")
 	var g1 := s.gold()
@@ -3241,11 +3241,16 @@ func _test_camp_harvest_landmarks() -> void:
 	check("if _observe > 0.0:  # 看盤面時間：點一下就馬上開始，這一下不動方塊
 		_end_observe()
 		return
+	_wait_tap = false
 	_moving = true" in obs_src.replace("
 ", "
 "), "看盤面中點方塊不會讓方塊動")
 	check("_start_ms = Time.get_ticks_msec()  # 看盤面中：用時停在 0:00" in obs_src, "看盤面中用時不走")
 	check("if _ftue_step < 0 and not is_endless:
-		_begin_observe()" in obs_src.replace("
+		if _observe_wanted():
+			_begin_observe()" in obs_src.replace("
 ", "
 "), "新手引導和無限模式不倒數")
+	check("return not _boss.is_empty() or String(level.get(\"intro\", \"\")) != \"\"" in obs_src and "_wait_tap = true" in obs_src, "只有頭目關和新機制關倒數，其他關點第一塊才計時")
+	check(ABoard.tray_heat(2, 5) == 0 and ABoard.tray_heat(3, 5) == 1 and ABoard.tray_heat(4, 5) == 2 and ABoard.tray_heat(4, 6) == 1, "托盤剩 2 格開始升溫、剩 1 格危險")
+	check(not "剩餘方塊 %d" in obs_src, "關卡中不再顯示剩餘方塊／托盤／用時那一列")

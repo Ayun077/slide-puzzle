@@ -465,6 +465,13 @@ func _snapshot() -> Dictionary:
 	return {"alive": alive, "buffer": buffer.duplicate(), "hearts": hearts, "bumps": bumps, "moves": moves, "collected": collected, "state": state, "lose_reason": lose_reason}
 
 
+## 托盤多燙：0 還好、1 開始升溫（剩 2 格）、2 危險（剩最後 1 格或滿了）
+static func tray_heat(filled: int, cap: int) -> int:
+	if filled >= cap - 1:
+		return 2
+	return 1 if filled >= cap - 2 else 0
+
+
 ## 把顏色 c 放進暫存區，回傳放入的位置。
 ## line／side 放最右邊（side 且 left = true 時放最左邊）；group：排在同色旁邊
 static func buffer_push(buf: Array[int], c: int, rule: String, left: bool = false) -> int:
