@@ -17,36 +17,220 @@
       box-shadow: 0 12px 32px rgba(0,0,0,0.45);
     }
     h1 { color: #f5dc8c; margin: 0 0 6px; font-size: 24px; }
-    h2 { color: #f0d078; margin: 24px 0 8px; font-size: 17px; border-bottom: 1px solid rgba(201,151,59,0.35); padding-bottom: 4px; }
+    h2 { color: #f0d078; margin: 34px 0 8px; font-size: 19px; border-bottom: 1px solid rgba(201,151,59,0.35); padding-bottom: 4px; }
+    h3 { color: #f0d078; margin: 20px 0 6px; font-size: 15px; }
     .sub { color: #d6c3a1; font-size: 13px; margin-bottom: 18px; }
+    .jump { font-size: 13px; }
     a { color: #f5dc8c; }
-    ul { padding-left: 20px; }
+    ul { padding-left: 20px; margin: 6px 0; }
+    .scroll { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; }
+    th, td { border: 1px solid rgba(201,151,59,0.35); padding: 6px 8px; text-align: left; vertical-align: top; }
+    th { color: #f0d078; background: rgba(201,151,59,0.12); white-space: nowrap; }
+    /* 窄螢幕：表格改成一筆一張卡，欄名寫在每格前面 */
+    @media (max-width: 560px) {
+      body { padding: 16px 10px; }
+      .card { padding: 20px 16px; }
+      table, tbody, tr, td { display: block; }
+      tr:first-child { display: none; }
+      tr { border: 1px solid rgba(201,151,59,0.35); border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; }
+      td { border: 0; padding: 2px 0; }
+      td:first-child { color: #f0d078; font-weight: 700; }
+      td:nth-child(n+2)::before { color: #d6c3a1; font-size: 12px; margin-right: 4px; }
+      .t-zh td:nth-child(2)::before { content: "何時："; }
+      .t-zh td:nth-child(3)::before { content: "用途："; }
+      .t-en td:nth-child(2)::before { content: "When:"; }
+      .t-en td:nth-child(3)::before { content: "Purpose:"; }
+      .t-ja td:nth-child(2)::before { content: "作成時："; }
+      .t-ja td:nth-child(3)::before { content: "目的："; }
+    }
   </style>
 </head>
 <body>
   <main class="card">
     <h1>昭和遊技場 Showa Parlor — 隱私權政策 (Privacy Policy)</h1>
-    <div class="sub">最後更新日期 / Last Updated: 2026-11-30</div>
+    <div class="sub">最後更新日期 / Last Updated / 最終更新日：2026-12-08</div>
+    <div class="jump"><a href="#zh">繁體中文</a> · <a href="#en">English</a> · <a href="#ja">日本語</a></div>
 
-    <h2>繁體中文版</h2>
-    <p>感謝您遊玩《昭和遊技場》（Showa Parlor）。我們非常重視您的隱私權，本遊戲採純單機／本機儲存設計，說明如下：</p>
+    <!-- ==================== 繁體中文 ==================== -->
+    <h2 id="zh">繁體中文版</h2>
+    <p>本政策說明《昭和遊技場》（Showa Parlor，套件名稱 <code>com.shiba077.showaparlor</code>）會處理哪些資料、用在哪裡，以及您可以怎麼要求刪除。單機關卡可以離線遊玩；線上對戰、排行榜、好友與帳號功能需要連線，也只有這些功能會把資料送到伺服器。</p>
+
+    <h3>一、存放在伺服器上的資料</h3>
+    <div class="scroll">
+    <table class="t-zh">
+      <tr><th>資料</th><th>什麼時候產生</th><th>用途</th></tr>
+      <tr><td>遊戲帳號代碼</td><td>第一次連線時自動建立訪客帳號。這是一串隨機代碼，不含您的姓名。</td><td>辨識您的排位、錢包與好友資料</td></tr>
+      <tr><td>Google 帳號的電子郵件、名稱與頭像網址</td><td>只有在您選擇「綁定 Google 帳號」時，由 Google 提供。</td><td>換手機或重新安裝後找回帳號。遊戲只會用到電子郵件。</td></tr>
+      <tr><td>名札（暱稱）</td><td>您自己輸入，最多 12 個字。</td><td>顯示在排行榜、對戰對手與好友的畫面上，其他玩家看得到</td></tr>
+      <tr><td>對戰與排行紀錄</td><td>進行線上對戰、排位賽，或無盡千本上榜時。</td><td>計算積分與位階、製作排行榜、判定勝負</td></tr>
+      <tr><td>御用金與擁有物</td><td>取得或使用御用金、對戰外觀、頭銜、通行證獎勵時。</td><td>記帳，避免重複入帳或遺失</td></tr>
+      <tr><td>好友與送禮資料</td><td>使用好友名冊或送禮時：好友碼、好友名單、送禮紀錄、最後上線時間與開著的房號。</td><td>加好友、顯示在線狀態、一鍵加入房間</td></tr>
+      <tr><td>安裝代碼</td><td>遊戲在您的裝置上隨機產生的一串字，不是手機的硬體識別碼。</td><td>記錄御用金換成金錠時發到哪一台裝置，避免重複發放</td></tr>
+      <tr><td>連線紀錄</td><td>連線到伺服器時自動產生：IP 位址與時間。</td><td>維持連線、排查問題、防止濫用</td></tr>
+      <tr><td>購買紀錄</td><td>遊戲內購買開放後，您完成一筆購買時：Google Play 的訂單編號與商品名稱。</td><td>發放商品、計算累計好禮、處理退款</td></tr>
+    </table>
+    </div>
+    <p>付款由 Google Play 處理，我們不會取得您的信用卡號或付款帳戶資料。</p>
+
+    <h3>二、只存在您裝置上的資料</h3>
+    <p>單機關卡進度、金錠、零件與彈珠、音量與語言設定只存在您的裝置上，不會上傳。清除 App 資料或移除 App 會一併刪除這些資料，我們無法替您復原。</p>
+
+    <h3>三、第三方服務</h3>
     <ul>
-      <li><strong>個人資料收集：</strong>本遊戲不會主動收集、儲存、傳輸或分享您的姓名、電子郵件、電話號碼、精確位置、裝置識別碼或其他個人識別資訊。</li>
-      <li><strong>遊戲存檔儲存：</strong>您的關卡進度、金錠餘額、自訂名札與音效設定僅儲存在您裝置本身的本機儲存空間（<code>localStorage</code> / App 沙盒）中，不會上傳至任何遠端伺服器。</li>
-      <li><strong>第三方服務與廣告 (Google AdMob)：</strong>本 Android 應用程式串接 <strong>Google AdMob</strong> 提供玩家自願點擊觀看的「獎勵式廣告」（用於復活、金錠加倍或解鎖 3x 極速）。Google AdMob 可能會依 <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google 隱私權政策</a> 收集裝置廣告識別碼 (Advertising ID)、概略位置、效能診斷與廣告互動資訊，以提供個人化或非個人化廣告；網頁平台版本則依 CrazyGames / itch.io 各自之隱私權政策處理。</li>
-      <li><strong>兒童隱私：</strong>本遊戲不包含真實金錢賭博（Real-Money Gambling），亦不會刻意收集未滿 13 歲兒童之個人資料。</li>
-      <li><strong>聯絡我們：</strong>若對本隱私權政策有任何疑問，歡迎透過開發者頁面聯繫我們。</li>
+      <li><strong>Supabase：</strong>帳號、資料庫與對戰連線的雲端主機，第一節列出的資料存放在這裡。請參考 <a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase 隱私權政策</a>。</li>
+      <li><strong>Google AdMob：</strong>Android 版的獎勵式廣告，由您自己選擇是否觀看（用於復活或金錠加倍）。AdMob 會依 <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google 隱私權政策</a>收集廣告識別碼、IP 位址（可推算概略位置）、廣告互動與診斷資訊，用來提供與衡量廣告。您可以在 Android 的「設定 → Google → 廣告」重設或刪除廣告 ID。</li>
+      <li><strong>Google 帳號登入：</strong>只在您選擇綁定時使用。</li>
+      <li><strong>Google Fonts：</strong>遊戲畫面的字型從 Google 的伺服器下載，Google 會因此收到您的 IP 位址。</li>
+      <li><strong>Google Play：</strong>遊戲內購買開放後，付款與退款由 Google Play 處理。</li>
+    </ul>
+    <p>網頁試玩版不含 AdMob，其餘相同。</p>
+
+    <h3>四、資料的分享</h3>
+    <ul>
+      <li>我們不出售您的個人資料。</li>
+      <li>其他玩家看得到您的名札、頭銜與對戰外觀、位階與積分、戰績；您的好友另外看得到您是否在線與開著的房號。</li>
+      <li>第三節列出的服務會依各自的功能處理資料。</li>
+      <li>法律要求時，我們可能依法提供資料。</li>
     </ul>
 
-    <h2>English Version</h2>
-    <p>Thank you for playing <strong>Showa Parlor</strong>. We respect your privacy. This game is designed as an offline-first experience:</p>
+    <h3>五、保存期限與刪除</h3>
     <ul>
-      <li><strong>No Personal Data Collection:</strong> Showa Parlor does not collect, store, transmit, or share your name, email address, phone number, precise location, or personal identifiers.</li>
-      <li><strong>Local Save Storage:</strong> Your stage progress, in-game ingots, nickname label, and audio settings are stored strictly locally on your device (<code>localStorage</code> / app sandbox) and are never uploaded to our servers.</li>
-      <li><strong>Third-Party Services &amp; Ads (Google AdMob):</strong> The Android app integrates <strong>Google AdMob</strong> for optional user-initiated rewarded ads (e.g., extra balls, 2x ingots, or 3x speed). Google AdMob may collect Advertising ID, approximate location, diagnostics, and ad interaction data in accordance with <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's Privacy Policy</a>. Web builds follow CrazyGames / itch.io policies.</li>
-      <li><strong>No Real-Money Gambling:</strong> All ingots, stakes, and rewards in the game are purely virtual currency with zero real-world monetary value.</li>
-      <li><strong>Contact:</strong> For privacy questions, please reach out via our Google Play developer contact page.</li>
+      <li>伺服器上的帳號資料會保存到您要求刪除為止。</li>
+      <li><strong>要求刪除帳號：</strong>請寄信到 Google Play 商店頁面上列出的開發者電子郵件，並附上您的 6 碼好友碼（在遊戲首頁的好友名冊可以看到）。我們會在收到後 30 天內刪除您的帳號代碼、綁定的 Google 資料、名札、排位與排行紀錄、御用金與擁有物、好友與送禮資料。</li>
+      <li>為了處理退款與帳務爭議並符合法律規定，購買紀錄可能在帳號刪除後另外保存必要的期間。</li>
+      <li>刪除後無法復原，御用金與已購買的物品也會一併消失。</li>
+      <li>裝置上的資料：清除 App 資料或移除 App 即可刪除。</li>
     </ul>
+
+    <h3>六、兒童</h3>
+    <p>本遊戲不以未滿 13 歲的兒童為對象，也不會刻意收集兒童的個人資料。如果您發現兒童提供了資料，請與我們聯絡，我們會刪除。</p>
+
+    <h3>七、遊戲內貨幣</h3>
+    <p>金錠、御用金與所有獎勵都是遊戲內的虛擬物品，不能兌換現金、實體獎品或任何有現實價值的東西。本遊戲不提供真實金錢賭博。</p>
+
+    <h3>八、政策變更與聯絡方式</h3>
+    <p>政策有變更時，我們會更新本頁上方的日期。有任何問題，請透過 Google Play 商店頁面上的開發者電子郵件與我們聯絡。</p>
+
+    <!-- ==================== English ==================== -->
+    <h2 id="en">English Version</h2>
+    <p>This policy explains what data <strong>Showa Parlor</strong> (package <code>com.shiba077.showaparlor</code>) handles, what it is used for, and how you can ask us to delete it. Single-player stages work offline. Online versus, leaderboards, friends and account features need a connection, and only those features send data to our server.</p>
+
+    <h3>1. Data stored on our server</h3>
+    <div class="scroll">
+    <table class="t-en">
+      <tr><th>Data</th><th>When it is created</th><th>Purpose</th></tr>
+      <tr><td>Game account ID</td><td>A guest account is created automatically the first time you connect. It is a random ID and does not contain your name.</td><td>Links your ranking, wallet and friends to you</td></tr>
+      <tr><td>Google account email, name and avatar URL</td><td>Only if you choose "Link Google account". Provided by Google.</td><td>Recovering your account on a new phone or after reinstalling. The game only uses the email.</td></tr>
+      <tr><td>Player name (nickname)</td><td>Typed by you, up to 12 characters.</td><td>Shown on leaderboards and to opponents and friends. Other players can see it.</td></tr>
+      <tr><td>Match and ranking records</td><td>When you play online versus or ranked matches, or post an Endless score.</td><td>Calculating rating and tier, building leaderboards, deciding results</td></tr>
+      <tr><td>Koban balance and owned items</td><td>When you earn or spend Koban, versus cosmetics, titles or pass rewards.</td><td>Bookkeeping, so nothing is credited twice or lost</td></tr>
+      <tr><td>Friends and gifts</td><td>When you use the friend list or send a gift: friend code, friend list, gift records, last-seen time and your open room number.</td><td>Adding friends, showing who is online, joining a room in one tap</td></tr>
+      <tr><td>Install code</td><td>A random string the game generates on your device. It is not a hardware identifier.</td><td>Recording which device received ingots exchanged from Koban, so they are not issued twice</td></tr>
+      <tr><td>Connection logs</td><td>Created automatically when you connect: IP address and time.</td><td>Keeping the connection working, troubleshooting, preventing abuse</td></tr>
+      <tr><td>Purchase records</td><td>Once in-app purchases are available, when you complete a purchase: the Google Play order ID and product name.</td><td>Delivering the product, counting spending rewards, handling refunds</td></tr>
+    </table>
+    </div>
+    <p>Payments are processed by Google Play. We never receive your card number or payment account details.</p>
+
+    <h3>2. Data that stays on your device</h3>
+    <p>Single-player progress, ingots, parts and marbles, and volume and language settings are stored only on your device and are not uploaded. Clearing the app's data or uninstalling the app deletes them, and we cannot restore them.</p>
+
+    <h3>3. Third-party services</h3>
+    <ul>
+      <li><strong>Supabase:</strong> cloud hosting for accounts, the database and versus connections. The data in section 1 is stored there. See the <a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase Privacy Policy</a>.</li>
+      <li><strong>Google AdMob:</strong> rewarded ads in the Android app, shown only when you choose to watch one (to revive or double ingots). AdMob collects the advertising ID, IP address (which can indicate approximate location), ad interactions and diagnostics under <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's Privacy Policy</a> to serve and measure ads. You can reset or delete your advertising ID in Android under Settings → Google → Ads.</li>
+      <li><strong>Google Sign-In:</strong> used only if you choose to link your account.</li>
+      <li><strong>Google Fonts:</strong> the game's fonts are downloaded from Google's servers, so Google receives your IP address.</li>
+      <li><strong>Google Play:</strong> once in-app purchases are available, payments and refunds are handled by Google Play.</li>
+    </ul>
+    <p>The web demo has no AdMob. Everything else is the same.</p>
+
+    <h3>4. Sharing</h3>
+    <ul>
+      <li>We do not sell your personal data.</li>
+      <li>Other players can see your player name, title and versus cosmetics, tier and rating, and match record. Your friends can also see whether you are online and your open room number.</li>
+      <li>The services in section 3 process data as needed for their function.</li>
+      <li>We may disclose data when the law requires it.</li>
+    </ul>
+
+    <h3>5. Retention and deletion</h3>
+    <ul>
+      <li>Account data on our server is kept until you ask us to delete it.</li>
+      <li><strong>To request account deletion:</strong> email the developer address shown on the Google Play store page and include your 6-character friend code (shown in the friend list on the home screen). Within 30 days of receiving your request we will delete your account ID, linked Google data, player name, ranking and leaderboard records, Koban and owned items, and friend and gift data.</li>
+      <li>Purchase records may be kept after deletion for as long as needed to handle refunds and billing disputes and to comply with the law.</li>
+      <li>Deletion cannot be undone. Your Koban and purchased items are removed with the account.</li>
+      <li>Data on your device: clear the app's data or uninstall the app.</li>
+    </ul>
+
+    <h3>6. Children</h3>
+    <p>This game is not directed at children under 13, and we do not knowingly collect personal data from children. If you believe a child has provided data, contact us and we will delete it.</p>
+
+    <h3>7. In-game currency</h3>
+    <p>Ingots, Koban and all rewards are virtual items inside the game. They cannot be exchanged for cash, physical prizes or anything of real-world value. The game does not offer real-money gambling.</p>
+
+    <h3>8. Changes and contact</h3>
+    <p>When this policy changes, we update the date at the top of this page. For any questions, contact us at the developer email shown on the Google Play store page.</p>
+
+    <!-- ==================== 日本語 ==================== -->
+    <h2 id="ja">日本語版</h2>
+    <p>本ポリシーは、『昭和遊技場』（Showa Parlor、パッケージ名 <code>com.shiba077.showaparlor</code>）が取り扱うデータ、その利用目的、削除を依頼する方法を説明するものです。一人用ステージはオフラインで遊べます。オンライン対戦、ランキング、友達、アカウント機能は通信が必要で、サーバーにデータを送るのはこれらの機能だけです。</p>
+
+    <h3>1. サーバーに保存するデータ</h3>
+    <div class="scroll">
+    <table class="t-ja">
+      <tr><th>データ</th><th>作成されるとき</th><th>利用目的</th></tr>
+      <tr><td>ゲームアカウント ID</td><td>初めて接続したときにゲストアカウントが自動で作成されます。ランダムな ID で、お名前は含みません。</td><td>ランク、ウォレット、友達情報をお客様に紐づけるため</td></tr>
+      <tr><td>Google アカウントのメールアドレス、名前、アイコン画像の URL</td><td>「Google アカウント連携」を選んだ場合のみ、Google から提供されます。</td><td>機種変更や再インストール後にアカウントを復元するため。ゲームで使うのはメールアドレスだけです。</td></tr>
+      <tr><td>名札（ニックネーム）</td><td>ご自身で入力（最大 12 文字）。</td><td>ランキング、対戦相手、友達の画面に表示され、他のプレイヤーに見えます</td></tr>
+      <tr><td>対戦・ランキングの記録</td><td>オンライン対戦、ランク戦を行ったとき、無尽千本の記録を登録したとき。</td><td>レートと階級の計算、ランキングの作成、勝敗の判定</td></tr>
+      <tr><td>御用金と所持アイテム</td><td>御用金、対戦用の外観、称号、パス報酬を獲得または使用したとき。</td><td>二重付与や消失を防ぐための記帳</td></tr>
+      <tr><td>友達と贈り物の情報</td><td>友達名簿や贈り物を使ったとき：友達コード、友達一覧、贈り物の記録、最終接続時刻、開いているルーム番号。</td><td>友達追加、オンライン状態の表示、ワンタップでのルーム参加</td></tr>
+      <tr><td>インストールコード</td><td>ゲームが端末上で生成するランダムな文字列です。端末のハードウェア識別子ではありません。</td><td>御用金から交換した金塊をどの端末に付与したかを記録し、二重付与を防ぐため</td></tr>
+      <tr><td>接続ログ</td><td>サーバーに接続したときに自動で記録：IP アドレスと時刻。</td><td>接続の維持、不具合の調査、不正利用の防止</td></tr>
+      <tr><td>購入記録</td><td>アプリ内購入の提供開始後、購入が完了したとき：Google Play の注文 ID と商品名。</td><td>商品の付与、累計特典の計算、返金対応</td></tr>
+    </table>
+    </div>
+    <p>お支払いは Google Play が処理します。クレジットカード番号や支払いアカウントの情報を当方が受け取ることはありません。</p>
+
+    <h3>2. 端末内だけに保存するデータ</h3>
+    <p>一人用ステージの進行状況、金塊、パーツと玉、音量と言語の設定は端末内だけに保存され、送信されません。アプリのデータを消去するかアンインストールすると削除され、当方で復元することはできません。</p>
+
+    <h3>3. 第三者サービス</h3>
+    <ul>
+      <li><strong>Supabase：</strong>アカウント、データベース、対戦通信のクラウドサーバーです。第 1 項のデータはここに保存されます。<a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase のプライバシーポリシー</a>をご覧ください。</li>
+      <li><strong>Google AdMob：</strong>Android 版のリワード広告です。ご自身が視聴を選んだときだけ表示されます（復活または金塊 2 倍）。AdMob は <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google のプライバシーポリシー</a>に基づき、広告 ID、IP アドレス（おおよその位置が推定されることがあります）、広告の操作、診断情報を収集し、広告の配信と測定に使用します。広告 ID は Android の「設定 → Google → 広告」でリセットまたは削除できます。</li>
+      <li><strong>Google ログイン：</strong>アカウント連携を選んだ場合のみ使用します。</li>
+      <li><strong>Google Fonts：</strong>ゲーム画面のフォントを Google のサーバーから読み込むため、Google に IP アドレスが送信されます。</li>
+      <li><strong>Google Play：</strong>アプリ内購入の提供開始後、支払いと返金は Google Play が処理します。</li>
+    </ul>
+    <p>ウェブ体験版には AdMob は含まれません。それ以外は同じです。</p>
+
+    <h3>4. データの共有</h3>
+    <ul>
+      <li>個人データを販売することはありません。</li>
+      <li>他のプレイヤーには、名札、称号と対戦用の外観、階級とレート、戦績が見えます。友達にはさらに、オンラインかどうかと開いているルーム番号が見えます。</li>
+      <li>第 3 項のサービスは、それぞれの機能に必要な範囲でデータを処理します。</li>
+      <li>法令に基づく場合、データを開示することがあります。</li>
+    </ul>
+
+    <h3>5. 保存期間と削除</h3>
+    <ul>
+      <li>サーバー上のアカウントデータは、削除のご依頼があるまで保存します。</li>
+      <li><strong>アカウント削除の依頼方法：</strong>Google Play ストアページに記載の開発者メールアドレス宛てに、6 桁の友達コード（ホーム画面の友達名簿に表示）を添えてご連絡ください。受領後 30 日以内に、アカウント ID、連携した Google の情報、名札、ランクとランキングの記録、御用金と所持アイテム、友達と贈り物の情報を削除します。</li>
+      <li>返金や請求に関する紛争への対応、および法令遵守のため、購入記録はアカウント削除後も必要な期間保存することがあります。</li>
+      <li>削除は取り消せません。御用金と購入済みのアイテムもアカウントと一緒に失われます。</li>
+      <li>端末内のデータ：アプリのデータを消去するか、アンインストールしてください。</li>
+    </ul>
+
+    <h3>6. お子様について</h3>
+    <p>本ゲームは 13 歳未満のお子様を対象としておらず、お子様の個人データを意図的に収集することはありません。お子様がデータを提供したことに気づかれた場合はご連絡ください。削除します。</p>
+
+    <h3>7. ゲーム内通貨</h3>
+    <p>金塊、御用金、すべての報酬はゲーム内の仮想アイテムです。現金、景品、その他の現実の価値を持つものと交換することはできません。本ゲームはリアルマネーの賭博を提供しません。</p>
+
+    <h3>8. 変更とお問い合わせ</h3>
+    <p>本ポリシーを変更した場合は、このページ上部の日付を更新します。ご質問は、Google Play ストアページに記載の開発者メールアドレスまでお願いします。</p>
   </main>
 </body>
 </html>
