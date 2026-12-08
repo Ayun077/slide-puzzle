@@ -1877,6 +1877,11 @@
     lantern: { id: 'lantern', name: '赤提燈',   nameJa: '赤提灯',       nameEn: 'Red Lantern',   short: '點燈蓄熱', desc: '每次撞擊越點越旺，現金加成不斷攀升', descJa: '衝突ごとに灯りが増し、獲得現金が上昇', descEn: 'Heats up each hit for escalating cash' }
   };
 
+  // 儲值回饋限定零件（商店與關卡獎勵都拿不到）。值 = 外形沿用哪一種零件；效果在撞擊判定裡各自寫
+  const GIFT_PART_BASE = { senryo: 'gold', raiko: 'mult' };
+  Object.defineProperty(PARTS, 'senryo', { enumerable: false, value: { id: 'senryo', name: '千兩砧', nameJa: '千両の金床', nameEn: 'Senryo Anvil', short: '+$45', desc: '每次撞擊幣值 +$45，是小判砧的 2.5 倍（升星倍率提升）', descJa: '衝突ごとに玉価値 +$45（小判の金床の2.5倍・星数で上昇）', descEn: '+$45 ball value per hit, 2.5x the Koban Anvil (scales with stars)' } });
+  Object.defineProperty(PARTS, 'raiko', { enumerable: false, value: { id: 'raiko', name: '雷神太鼓', nameJa: '雷神太鼓', nameEn: 'Thunder Drum', short: 'x1.9', desc: '彈飛彈珠並讓幣值 x1.9（二星 x2.3、三星 x2.8）', descJa: '玉を弾き返し玉価値 x1.9（★2 x2.3・★3 x2.8）', descEn: 'Bounces & multiplies ball value x1.9 (★2 x2.3, ★3 x2.8)' } });
+
   const RELICS = [
     { id: 'maneki',        name: '招財貓鈴',   nameJa: '招き猫の鈴',     nameEn: 'Maneki Bell',    glyph: '鈴', desc: '單珠每累計撞擊 5 次，立即獲得 +$25 現金。', descJa: '1玉が5回衝突するたび、即座に +$25 現金獲得。', descEn: '+$25 cash every 5 hits on a single ball.' },
     { id: 'fuku_mallet',   name: '打出小槌',   nameJa: '打出の小槌',     nameEn: 'Lucky Mallet',   glyph: '槌', desc: '中央大當袋倍率額外 +2。', descJa: '中央の大当り袋の倍率が追加 +2。', descEn: 'Center jackpot slot gains +2 multiplier.' },
@@ -2005,6 +2010,13 @@
     { id: 'lucky7', name: '七福赤金珠', nameJa: '七福赤金玉',   nameEn: 'Lucky Seven',  price: 2800, baseCol: '#9e1f1b', hiCol: '#fde047', r: 12,   baseVal: 12, bounce: 0.83, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '七連暴擊', tagJa: '七連鎖爆撃',   tagEn: 'Lucky 7',       stat: '每 7 連擊爆 +$77 現金且幣值 x1.35', statJa: '7連鎖ごとに +$77 現金＆価値 x1.35', statEn: 'Every 7 combos: +$77 cash & x1.35 val' },
     { id: 'shogun', name: '天下布武印', nameJa: '天下布武印',   nameEn: 'Shogun Seal',  price: 3800, baseCol: '#241c24', hiCol: '#f0d078', r: 12.5, baseVal: 10, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '御守大成', tagJa: '縁起物特化',   tagEn: 'Relic Scaling', stat: '進局贈 1 御守 · 每級御守初值 +6 且過波重抽半價', statJa: '開幕縁起物 +1・各Lvで初値 +6＆引き直し半額', statEn: '+1 start relic · +6 val/lv · 50% off reroll' }
   ];
+
+  // 儲值回饋限定彈珠：只有闖關與無盡能用。用的是通用欄位（初值、每擊加值、底袋倍率、雙發機率），沒有專屬機關
+  const GIFT_MARBLES = [
+    { id: 'kinshachi', gift: true, name: '金鯱鎏金珠', nameJa: '金鯱鍍金玉', nameEn: 'Golden Shachi', price: 0, baseCol: '#d9a520', hiCol: '#fff6c9', r: 12, baseVal: 14, bounce: 0.84, hitBonus: 2, splitChance: 0, slotAdd: 2, gravScale: 1, tag: '全能鎏金', tagJa: '万能鍍金', tagEn: 'All-Rounder', stat: '初值 14 · 每次撞擊多 +$2 · 全底袋倍率 +2', statJa: '初値14・衝突ごとに +$2・全ポケット倍率 +2', statEn: 'Base 14 · +$2 per hit · +2 all slots' },
+    { id: 'goyo', gift: true, name: '御用葵紋珠', nameJa: '御用葵紋玉', nameEn: 'Shogunate Crest', price: 0, baseCol: '#2a1a4a', hiCol: '#f5dc8c', r: 12, baseVal: 16, bounce: 0.84, hitBonus: 4, splitChance: 0.25, slotAdd: 3, gravScale: 1, tag: '御用無雙', tagJa: '御用無双', tagEn: 'Peerless', stat: '初值 16 · 每次撞擊多 +$4 · 全底袋倍率 +3 · 25% 雙珠齊發', statJa: '初値16・衝突ごとに +$4・全ポケット倍率 +3・25%で二玉発射', statEn: 'Base 16 · +$4 per hit · +3 all slots · 25% twin-launch' }
+  ];
+  function marbleById(id) { return MARBLES.find(m => m.id === id) || GIFT_MARBLES.find(m => m.id === id); }
 
   const THEMES = [
     { id: 'showa',   name: '昭和喫茶木台',   nameJa: '昭和喫茶木台',     nameEn: 'Showa Kissaten', price: 0,   woodHi: '#6e3f24', woodLo: '#361c0f', board: '#ecd9b7', boardDark: '#d6be92', ray: 'rgba(184, 51, 42, 0.08)',  rail: '#7d4120', pegBasic: '#c9973b', trail: 'rgba(168, 43, 36, 0.28)',  darkText: false, desc: '胡桃木紋框配米黃漆底與朝日放射紋。', descJa: '胡桃木枠に生成り漆盤面と朝日の放射紋。', descEn: 'Walnut frame with cream lacquer & rising sun rays.' },
@@ -3229,6 +3241,8 @@
   }
 
   function drawShowaPeg(c, type, x, y, r, th, hits = 0, spin = 0, pulse = false, level = 1) {
+    const giftType = GIFT_PART_BASE[type] ? type : null;
+    if (giftType) type = GIFT_PART_BASE[type]; // 回饋限定零件：外形沿用，最後加金環
     c.save();
     c.translate(x, y);
 
@@ -3394,6 +3408,13 @@
       c.fillRect(-r * 0.45, r * 0.78, r * 0.9, r * 0.24);
       c.fillStyle = '#fde047';
       c.beginPath(); c.arc(0, 0, r * 0.28, 0, Math.PI * 2); c.fill();
+    }
+
+    if (giftType) {
+      c.strokeStyle = '#fde047'; c.lineWidth = 2;
+      c.beginPath(); c.arc(0, 0, r * 1.3, 0, Math.PI * 2); c.stroke();
+      c.strokeStyle = '#8c621d'; c.lineWidth = 1; c.setLineDash([2.5, 2.5]);
+      c.beginPath(); c.arc(0, 0, r * 1.3 + 2.2, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
     }
 
     // Star pips on upgraded parts (★2 / ★3)
@@ -4961,7 +4982,7 @@
     draftModal.classList.add('hidden');
     endModal.classList.add('hidden');
 
-    const mObj = MARBLES.find(m => m.id === save.equippedMarble) || MARBLES[0];
+    const mObj = marbleById(save.equippedMarble) || MARBLES[0];
     const tObj = THEMES.find(t => t.id === save.equippedTheme) || THEMES[0];
     applyCabinetTheme(tObj);
     updateAudioButtons();
@@ -5382,7 +5403,7 @@
         hubContent.appendChild(qmBar);
 
         const activeMarbleId = pendingLoanerMarbleId || save.equippedMarble || 'brass';
-        const activeMObj = MARBLES.find(x => x.id === activeMarbleId) || MARBLES[0];
+        const activeMObj = marbleById(activeMarbleId) || MARBLES[0];
         const synActive = isMarbleSynergy(activeChapter, activeMarbleId);
         const synReason = REGION_SYNERGY_REASON[activeChapter];
         const recoNames = recoIds.map(id => {
@@ -5533,7 +5554,7 @@
     } else if (viewTab === 'shop') {
       renderShopTab();
     } else if (viewTab === 'marbles') {
-      MARBLES.forEach(m => {
+      MARBLES.concat(GIFT_MARBLES).forEach(m => {
         const owned = save.unlockedMarbles.includes(m.id);
         const eq = save.equippedMarble === m.id;
         const card = document.createElement('div');
@@ -5542,7 +5563,7 @@
           <div class="showa-card-inner">
             <div class="card-title-row">
               <h3>${T(m, 'name')}</h3>
-              <span class="hanko-mini ${eq ? 'jade' : ''}">${eq ? L('裝填','装備','Used') : owned ? L('已藏','所持','Owned') : `${m.price}${L('錠','個','g')}`}</span>
+              <span class="hanko-mini ${eq ? 'jade' : ''}">${eq ? L('裝填','装備','Used') : owned ? L('已藏','所持','Owned') : m.gift ? L('回饋限定','特典限定','Gift') : `${m.price}${L('錠','個','g')}`}</span>
             </div>
             <div class="card-mid">
               <canvas class="velvet-well" width="48" height="48"></canvas>
@@ -5559,6 +5580,8 @@
         } else if (owned) {
           btn.className = 'enamel-btn secondary'; btn.textContent = L('換上此彈珠', '装備する', 'Equip');
           btn.addEventListener('click', () => { save.equippedMarble = m.id; persist(); renderHub(); });
+        } else if (m.gift) {
+          btn.className = 'enamel-btn secondary'; btn.textContent = L('儲值回饋限定', '累計特典限定', 'Top-up reward only'); btn.disabled = true;
         } else {
           btn.className = 'enamel-btn primary'; btn.textContent = `${L('鑄造','購入','Buy')} (${m.price} ${L('金錠','金塊','Ingots')})`;
           btn.disabled = save.gems < m.price;
@@ -6489,72 +6512,60 @@
   }
 
   // ===== 商店：儲值回饋（買金錠累計到門檻附贈的，不另外賣；封頂 NT$50,000）=====
-  // 御守的門檻寫在 VS_CHARMS.spend；這裡是御守以外的回饋，全部是遊戲裡原本就有的品項：
-  // ingot = 金錠數；cos = [類別, id] 對戰外觀；rec = 唱片；theme = 台面；marble = 彈珠。
-  // 排法：越後面越值錢（照各自的金錠售價由低到高），前段不放比後段好的東西。規格第 10.2 節。
-  // 之後由伺服器依累積消費發放；已經有的品項改折金錠（照售價）。
+  // 御守的門檻寫在 VS_CHARMS.spend；這裡是御守以外的回饋。規格第 10.2 節。
+  // 2026-12-08 使用者拍板：不放商店裡買得到的東西，只有金錠和「回饋才有」的彈珠（GIFT_MARBLES）與零件（GIFT_PART_BASE）。
+  // ingot = 金錠數；gmarble = 回饋限定彈珠；gpart = 回饋限定零件。之後由伺服器依累積消費發放。
   const SPEND_REWARDS = [
-    { spend: 150, ingot: 50 }, { spend: 300, theme: 'ginza' }, { spend: 500, rec: 'asakusa_swing' }, { spend: 700, ingot: 120 },
-    { spend: 1300, marble: 'glass' }, { spend: 1600, rec: 'kyoto_matsuri' }, { spend: 2000, theme: 'kyoto' }, { spend: 2500, ingot: 200 },
-    { spend: 3500, marble: 'iron' }, { spend: 4000, rec: 'hakone_lounge' }, { spend: 4500, ingot: 300 }, { spend: 5000, marble: 'taichi' },
-    { spend: 6000, marble: 'amber' }, { spend: 7000, ingot: 1200 },
-    { spend: 9000, cos: ['crest', 'star'] }, { spend: 10000, cos: ['trail', 'ink'] },
-    { spend: 12500, cos: ['seal', 'daisho'] }, { spend: 15000, marble: 'sakura' },
-    { spend: 22000, cos: ['trail', 'spark'] }, { spend: 26000, cos: ['seal', 'muso'] }, { spend: 30000, cos: ['crest', 'ryu'] },
-    { spend: 35000, marble: 'shogun' }, { spend: 40000, cos: ['trail', 'nishiki'] }, { spend: 45000, cos: ['crest', 'rai'] }
+    { spend: 150, ingot: 50 }, { spend: 300, ingot: 100 }, { spend: 1500, ingot: 200 }, { spend: 4000, ingot: 400 },
+    { spend: 5000, gpart: 'senryo' }, { spend: 6500, ingot: 500 }, { spend: 10000, gmarble: 'kinshachi' }, { spend: 12500, ingot: 800 },
+    { spend: 22000, ingot: 1200 }, { spend: 25000, gpart: 'raiko' }, { spend: 30000, ingot: 1500 }, { spend: 40000, ingot: 2000 },
+    { spend: 45000, gmarble: 'goyo' }
   ];
   const SPEND_KIND = {
-    charm: ['御守', '御守', 'Charm'], crest: ['珠紋', '玉紋', 'Crest'], trail: ['拖尾', '軌跡', 'Trail'], seal: ['落款', '落款', 'Seal'],
-    rec: ['唱片', 'レコード', 'Record'], theme: ['台面', '台枠', 'Cabinet'], marble: ['彈珠', '玉', 'Marble'], ingot: ['金錠', '金塊', 'Ingots']
+    charm: ['御守', '御守', 'Charm'], ingot: ['金錠', '金塊', 'Ingots'],
+    gmarble: ['限定彈珠', '限定玉', 'Gift Marble'], gpart: ['限定零件', '限定パーツ', 'Gift Part']
   };
   // 全部檔位（御守＋其他回饋），依門檻由低到高
   function spendLadder() {
     const tiers = Object.keys(VS_CHARMS).map(id => ({ spend: VS_CHARMS[id].spend, charm: id })).concat(SPEND_REWARDS);
     return tiers.sort((a, b) => a.spend - b.spend);
   }
-  // 一檔回饋的顯示資料：{ kind, name, draw(cv), lines, price（金錠售價，御守沒有） }
+  function giftPartsOwned() { if (!Array.isArray(save.giftParts)) save.giftParts = []; return save.giftParts; }
+  // 一檔回饋的顯示資料：{ kind, name, draw(cv), lines }
   function spendRewardInfo(t) {
     const blank = cv => { const c = cv.getContext('2d'); const s = cv.width / 48; c.setTransform(s, 0, 0, s, 0, 0); c.clearRect(0, 0, 48, 48); return c; };
-    const dup = p => L(`原本售價 ${p} 錠；已經有的話改送等值金錠。`, `通常価格 ${p}。所持済みなら同額の金塊。`, `Normally ${p} ingots; if you already own it you get the ingots instead.`);
+    const only = L('商店買不到，只有儲值回饋拿得到。', 'ショップでは買えない、特典限定。', 'Not sold anywhere; top-up reward only.');
     if (t.charm) {
       const ch = VS_CHARMS[t.charm];
       return { kind: 'charm', name: L(ch.zh, ch.ja, ch.en), draw: cv => drawCharmBadge(cv, t.charm), lines: [`<b>${escHtml(L(...ch.desc(ch.val)))}</b>`, escHtml(L(...ch.tip))] };
     }
     if (t.ingot) {
-      const icon = t.ingot >= 1000 ? 'ingot3' : t.ingot >= 200 ? 'ingot2' : 'ingot';
-      return { kind: 'ingot', name: t.ingot.toLocaleString(), price: t.ingot, draw: cv => drawModeIcon(cv, icon), lines: [L(`金錠 ${t.ingot.toLocaleString()}，直接加進持有的金錠。`, `金塊 ${t.ingot.toLocaleString()} を加算。`, `${t.ingot.toLocaleString()} ingots added to your total.`)] };
+      const icon = t.ingot >= 1000 ? 'ingot3' : t.ingot >= 400 ? 'ingot2' : 'ingot';
+      return { kind: 'ingot', name: t.ingot.toLocaleString(), draw: cv => drawModeIcon(cv, icon), lines: [L(`金錠 ${t.ingot.toLocaleString()}，直接加進持有的金錠。`, `金塊 ${t.ingot.toLocaleString()} を加算。`, `${t.ingot.toLocaleString()} ingots added to your total.`)] };
     }
-    if (t.cos) {
-      const it = vsCosItem(t.cos[0], t.cos[1]);
-      return { kind: t.cos[0], name: L(it.zh, it.ja, it.en), price: it.price, draw: cv => drawModeIcon(cv, 'cos'), lines: [L('對戰外觀，對手看得到，不影響任何數值。', '対戦用の見た目。性能は変わりません。', 'A versus cosmetic. No stat changes.'), dup(it.price)] };
-    }
-    if (t.rec) {
-      const r = RECORDS.find(x => x.id === t.rec);
-      return { kind: 'rec', name: L(r.name.split(' · ')[0], r.ja.split('・')[0], r.en), price: r.price, draw: cv => drawVinylRecord(blank(cv), r, 24, 24, 19), lines: [escHtml(L(r.name, r.ja, r.en)), L('留聲機唱片，換一首店裡放的音樂。', '蓄音機のレコード。店の曲が変わります。', 'A record for the parlor gramophone.'), dup(r.price)] };
-    }
-    if (t.theme) {
-      const th = THEMES.find(x => x.id === t.theme);
+    if (t.gpart) {
+      const pt = PARTS[t.gpart];
       return {
-        kind: 'theme', name: L(th.name, th.nameJa, th.nameEn), price: th.price, lines: [escHtml(L(th.desc, th.descJa, th.descEn)), dup(th.price)],
-        draw: cv => {
-          const c = blank(cv);
-          c.lineWidth = 1.6; c.strokeStyle = '#241912';
-          c.beginPath(); c.roundRect(8, 5, 32, 38, 5); c.fillStyle = th.woodHi; c.fill(); c.stroke();
-          c.beginPath(); c.roundRect(12, 9, 24, 30, 3); c.fillStyle = th.board; c.fill(); c.stroke();
-          c.fillStyle = th.pegBasic;
-          [[18, 16], [30, 16], [24, 22], [18, 28], [30, 28], [24, 34]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 1.7, 0, Math.PI * 2); c.fill(); });
-        }
+        kind: 'gpart', name: L(pt.name, pt.nameJa, pt.nameEn), draw: cv => drawShowaPeg(blank(cv), t.gpart, 24, 24, 15, THEMES[0], 0, 0.3, false, 1),
+        lines: [`<b>${escHtml(pt.short)}</b>　${escHtml(L(pt.desc, pt.descJa, pt.descEn))}`, L('拿到之後，每次進關卡（闖關、無盡）開局都多帶 1 個。每日番付與對戰不能用。', '入手後、ステージ開始時に毎回1個持ち込み。日替わり・対戦では使えません。', 'Once owned, you start every stage run with one. Not usable in Daily or Versus.'), only]
       };
     }
-    const m = MARBLES.find(x => x.id === t.marble);
-    return { kind: 'marble', name: L(m.name, m.nameJa, m.nameEn), price: m.price, draw: cv => drawMarbleShowa(blank(cv), m, 24, 24, 15), lines: [`<b>${escHtml(L(m.tag, m.tagJa, m.tagEn))}</b>　${escHtml(L(m.stat, m.statJa, m.statEn))}`, dup(m.price)] };
+    const m = GIFT_MARBLES.find(x => x.id === t.gmarble);
+    return {
+      kind: 'gmarble', name: L(m.name, m.nameJa, m.nameEn), draw: cv => drawMarbleShowa(blank(cv), m, 24, 24, 15),
+      lines: [`<b>${escHtml(L(m.tag, m.tagJa, m.tagEn))}</b>　${escHtml(L(m.stat, m.statJa, m.statEn))}`, L('在彈珠分頁換上，闖關與無盡可用；對戰不能用。', '玉タブで装備。ステージ・無限で使用可、対戦不可。', 'Equip it in the Marbles tab for stage and endless runs. Not usable in Versus.'), only]
+    };
   }
   function buildCharmLadder() {
     const st = vsCharmState();
+    const testMode = !shopBillingReady();
     const spent = Math.max(0, Number(save.spendTotal) || 0); // 累計儲值：接上帳單後由伺服器給
     const tiers = spendLadder();
     const cap = tiers[tiers.length - 1].spend;
-    const owns = t => t.charm ? st.unlocked.includes(t.charm) : spent >= t.spend;
+    const owns = t => t.charm ? st.unlocked.includes(t.charm)
+      : t.gmarble ? save.unlockedMarbles.includes(t.gmarble)
+      : t.gpart ? giftPartsOwned().includes(t.gpart)
+      : spent >= t.spend;
     const next = tiers.find(t => !owns(t));
     const money = n => `NT$${n.toLocaleString()}`;
     const at = t => t.spend ? money(t.spend) : L('新手包', '初心者パック', 'Starter');
@@ -6562,15 +6573,16 @@
     card.className = 'charm-pouch charm-ladder full-span-card';
     card.innerHTML = `<div class="charm-pouch-head"><strong>${L('買金錠累計就送，不另外賣', '金塊購入の累計特典', 'Free as your top-ups add up')}</strong><span>${L(`累計 ${money(spent)}`, `累計 ${money(spent)}`, `Total ${money(spent)}`)}</span></div>
       <div class="spend-road"></div>
-      <p class="charm-pouch-note">${L(`左右滑動看全部 ${tiers.length} 檔，越後面越好。到門檻自動送，不會另外扣錢；最高到 ${money(cap)} 就全部拿齊。`, `全${tiers.length}段。到達で自動進呈、追加料金なし。上限 ${money(cap)}。`, `${tiers.length} tiers, swipe to see all. Granted automatically at no extra charge; everything is yours by ${money(cap)}.`)}</p>`;
+      <p class="charm-pouch-note">${L(`左右滑動看全部 ${tiers.length} 檔。到門檻自動送，不會另外扣錢；最高到 ${money(cap)} 就全部拿齊。限定彈珠與限定零件商店買不到。`, `全${tiers.length}段。到達で自動進呈、追加料金なし。上限 ${money(cap)}。`, `${tiers.length} tiers, swipe to see all. Granted automatically at no extra charge; everything is yours by ${money(cap)}.`)}${testMode ? L(' 試玩期間：點限定彈珠或零件可以先試用。', ' 試遊期間：限定玉・パーツはタップで試用できます。', ' Test period: tap a gift marble or part to try it.') : ''}</p>`;
     const road = card.querySelector('.spend-road');
     let nextCell = null;
     tiers.forEach(t => {
       const own = owns(t);
       const info = spendRewardInfo(t);
+      const gift = !!(t.gmarble || t.gpart);
       const cell = document.createElement('button');
       cell.type = 'button';
-      cell.className = `spend-cell${t.charm ? ' charm' : ''} ${own ? 'on' : t === next ? 'next' : 'locked'}`;
+      cell.className = `spend-cell${t.charm ? ' charm' : ''}${gift ? ' gift' : ''} ${own ? 'on' : t === next ? 'next' : 'locked'}`;
       const cv = document.createElement('canvas');
       cv.width = cv.height = 96;
       info.draw(cv);
@@ -6580,11 +6592,28 @@
       meta.innerHTML = `<i>${escHtml(L(...SPEND_KIND[info.kind]))}</i><b>${escHtml(info.name)}</b><small>${escHtml(own ? L('已拿到', '入手済み', 'Owned') : at(t))}</small>`;
       cell.appendChild(meta);
       const title = t.charm ? info.name : `${L(...SPEND_KIND[info.kind])}・${info.name}`;
+      // 試玩期間（還沒接帳單）：限定彈珠與零件可以先解鎖試用，也可以收回
+      const tryBtn = !gift || !testMode ? [] : [{
+        label: own ? L('試玩期間：收回', '試用をやめる', 'Stop trial') : L('試玩期間：先拿來試用', '試遊期間：試用する', 'Test period: try it'), cls: own ? 'secondary' : 'primary',
+        onClick: () => {
+          if (t.gmarble) {
+            if (own) { save.unlockedMarbles = save.unlockedMarbles.filter(x => x !== t.gmarble); if (save.equippedMarble === t.gmarble) save.equippedMarble = 'brass'; }
+            else { save.unlockedMarbles.push(t.gmarble); save.equippedMarble = t.gmarble; }
+          } else {
+            const gp = giftPartsOwned();
+            if (own) save.giftParts = gp.filter(x => x !== t.gpart); else gp.push(t.gpart);
+          }
+          persist(); sfxChinJara(); renderHub();
+        }
+      }];
       cell.addEventListener('click', () => openModeSheet({
         draw: info.draw, title, badge: own ? L('已拿到', '入手済み', 'Owned') : at(t), jade: own,
-        sheet: () => ({ info: info.lines.concat(own ? [] : [`<span class="mode-sheet-note">${escHtml(t.spend
-          ? L(`累計儲值滿 ${money(t.spend)} 自動送。`, `累計 ${money(t.spend)} で進呈。`, `Granted at ${money(t.spend)} total top-up.`)
-          : L('新手包附贈。', '初心者パックに付属。', 'Comes with the Starter Pack.'))}</span>`]) })
+        sheet: () => ({
+          info: info.lines.concat(own ? [] : [`<span class="mode-sheet-note">${escHtml(t.spend
+            ? L(`累計儲值滿 ${money(t.spend)} 自動送。`, `累計 ${money(t.spend)} で進呈。`, `Granted at ${money(t.spend)} total top-up.`)
+            : L('新手包附贈。', '初心者パックに付属。', 'Comes with the Starter Pack.'))}</span>`]),
+          buttons: tryBtn
+        })
       }));
       road.appendChild(cell);
       if (t === next) nextCell = cell;
@@ -6806,13 +6835,15 @@
       const kExtra = keys[Math.floor(Math.random() * keys.length)];
       inv[kExtra] = 1;
     }
+    // 儲值回饋限定零件：拿到的每種開局多帶 1 個（每日番付大家條件要一樣，不給）
+    if (mode !== 'daily') (Array.isArray(save.giftParts) ? save.giftParts : []).forEach(k => { if (GIFT_PART_BASE[k]) inv[k] = (inv[k] || 0) + 1; });
     return inv;
   }
 
   function renderPartDrawer() {
     if (!run) return;
     pegShop.innerHTML = '';
-    const keys = Object.keys(PARTS);
+    const keys = Object.keys(PARTS).concat(Object.keys(GIFT_PART_BASE));
     const visibleKeys = keys.filter(k => (run.inventory[k] || 0) > 0);
     ['gold', 'split', 'mult', 'piggy', 'abacus'].forEach(k => {
       if (visibleKeys.length < 5 && !visibleKeys.includes(k)) visibleKeys.push(k);
@@ -6878,7 +6909,7 @@
     if (previewRecordId) stopRecordPreview(false);
     ensureDailyFresh();
     let stage = STAGES[stageId];
-    let marble = MARBLES.find(m => m.id === save.equippedMarble) || MARBLES[0];
+    let marble = marbleById(save.equippedMarble) || MARBLES[0];
     if (mode === 'versus') marble = MARBLES[0];
     let isLoaner = false;
     if (pendingLoanerMarbleId && mode !== 'daily' && mode !== 'versus') {
@@ -7537,7 +7568,7 @@
 
   function updateSidePanels() {
     if (!sidePanelLeft || !sidePanelRight) return;
-    const mObj = run ? run.marble : (MARBLES.find(m => m.id === save.equippedMarble) || MARBLES[0]);
+    const mObj = run ? run.marble : (marbleById(save.equippedMarble) || MARBLES[0]);
     const st = run ? run.stage : STAGES[0];
     const gm = REGION_GIMMICKS[st.ch || 0];
     const boss = run ? currentBoss() : st.boss;
@@ -11361,14 +11392,14 @@
               b.y = p.y + ny * minD;
 
               const dot = b.vx * nx + b.vy * ny;
-              const bounce = p.type === 'mult' ? 1.16 : m.bounce;
+              const bounce = p.type === 'mult' || p.type === 'raiko' ? 1.16 : m.bounce;
               b.vx = (b.vx - 2 * dot * nx) * bounce + (simRand() - 0.5) * 16;
               b.vy = (b.vy - 2 * dot * ny) * bounce;
               if (ny < -0.94 && Math.abs(nx) < 0.12) {
                 b.vx += (simRand() < 0.5 ? -1 : 1) * 32;
               }
 
-              const maxHits = p.type === 'mult' ? 3 : p.type === 'fan' ? 2 : 4;
+              const maxHits = p.type === 'mult' || p.type === 'raiko' ? 3 : p.type === 'fan' ? 2 : 4;
               const hitCount = b.pegHits[p.id] || 0;
               if (hitCount >= maxHits) b.vy = Math.max(b.vy, 90);
 
@@ -11478,6 +11509,16 @@
                   addRunCash(baseGain);
                   addPopup(p.x, p.y, `+${baseGain + hitAdd}`, INK);
                   sfxBrassPin(b.combos);
+                } else if (p.type === 'senryo') {
+                  const add = Math.round(45 * starMul);
+                  b.val = Math.min(9999, b.val + add);
+                  addPopup(p.x, p.y, `+${add}`, '#a82b24');
+                  sfxBrassPin(b.combos + 5);
+                } else if (p.type === 'raiko') {
+                  const multVal = p.level === 3 ? 2.8 : p.level === 2 ? 2.3 : 1.9;
+                  b.val = Math.min(9999, Math.round(b.val * multVal));
+                  addPopup(p.x, p.y, `x${multVal}`, '#a82b24');
+                  sfxWoodThud();
                 } else if (p.type === 'gold') {
                   const add = Math.round(18 * starMul);
                   b.val = Math.min(9999, b.val + add);

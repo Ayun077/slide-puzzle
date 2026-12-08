@@ -3424,3 +3424,7 @@ html[data-lang="ja"] .charm-cell.locked::after { content: '未解放'; }
 .vs-seal.seal-r_tatsujin { --tc: #b8322a; }
 .vs-seal.seal-r_bancho { color: #3a1f0c; text-shadow: 0 1px 0 rgba(255, 248, 234, 0.8); background: linear-gradient(110deg, transparent 38%, rgba(255, 255, 255, 0.8) 50%, transparent 62%) 160% 0 / 260% 100% no-repeat, linear-gradient(160deg, #fffbe6, #e0b64a 50%, #a8782a); border-color: #5a3b12; box-shadow: 0 0 0 2px #1a0f09, 0 0 16px rgba(245, 220, 140, 0.9); animation: vsSealStamp 0.42s cubic-bezier(0.2, 1.5, 0.4, 1) both, ntShine 3s 0.5s ease-in-out infinite; }
 .vs-seal.seal-r_bancho::before, .vs-seal.seal-r_bancho::after { color: #7a1f1a; }
+/* 儲值回饋路：回饋限定的彈珠與零件，朱漆金框 */
+.spend-cell.gift { flex-basis: 84px; border-color: #8a231c; background: linear-gradient(180deg, #fff6ea, #f3d9c2); box-shadow: inset 0 0 0 1px #f5dc8c; }
+.spend-cell.gift canvas { width: 44px; height: 44px; }
+.spend-cell.gift .spend-cell-meta i { background: #a82b24; }
