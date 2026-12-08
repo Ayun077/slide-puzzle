@@ -20,7 +20,18 @@
     ameonna: 1, nureonna: 1, zashiki: 1,
     kitsunebi: 1, kudagitsune: 1, nopperabo: 1, jorogumo: 1, rokurokubi: 1, nurikabe: 1, nekomata: 1, kamaitachi: 1,
     yukionna: 2, aoandon: 2, tengu: 2, hannya: 2, raiju: 2, kyorinrin: 2, umibozu: 2, ibaraki: 2,
-    tamamo: 3, gashadokuro: 3, shuten: 3, orochi: 3, otakemaru: 3
+    tamamo: 3, gashadokuro: 3, shuten: 3, orochi: 3, otakemaru: 3,
+    // 沒有妖術的小妖（卷一～卷九補滿用，資料在 tools/new-yokai.js）
+    katawa: 1, sodehiki: 1, ittan: 1, azukiarai: 1, kawahime: 1, amefuri: 1, hashihime: 1, kawauso: 1,
+    gangi: 1, suiko: 1, hakuzosu: 1, kuzunoha: 1, yako: 1, kiko: 1, osaki: 1, tanukibayashi: 1,
+    mamedanuki: 1, kuko: 1, biwabokuboku: 1, kotofurunushi: 1, ungaikyo: 1, bakezori: 1, narikama: 1, mokugyo: 1,
+    shirouneri: 1, abumiguchi: 1, setotaisho: 1, akaname: 1, tenjoname: 1, makuragaeshi: 1, yanari: 1, kurabokko: 1,
+    keukegen: 1, futakuchi: 1, yamawaro: 1, kodama: 1, yamabiko: 1, satori: 1, ippondatara: 1, yukinko: 1,
+    funayurei: 1, isoonna: 1, tomokazuki: 1, ningyo: 1, sazaeoni: 1, umizato: 1, shiranui: 1, honeonna: 1,
+    hinoenma: 1, ubume: 1, itsumade: 1, gaki: 1, tesso: 1, onmoraki: 1, kyokotsu: 1, kiyohime: 1,
+    inugami: 1, hakutaku: 1, kudan: 1, hihi: 1, okuriinu: 1, baku: 1,
+    oboroguruma: 2, mikoshi: 2, mokumokuren: 2, yamauba: 2, shin: 2, ushioni: 2, kasha: 2, tsuchigumo: 2,
+    omukade: 2, nue: 2
   };
 
   function shuffle(arr, rng) {

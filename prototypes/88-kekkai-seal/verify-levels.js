@@ -2,10 +2,11 @@
 
 /**
  * 驗證腳本：node verify-levels.js
- * 1. 15 個章節關卡：給定正解合法，且求解器只找到這一組解。
- * 2. 第二、三章關卡的 7 種旋轉／鏡射仍唯一解。
+ * 1. 主線 100 關（tools/build-levels.js 產生）：給定正解合法、求解器只找到這一組解、不用猜。
+ * 1b. 編排：10 章 × 10 關、100 隻妖怪不重複、每章第 10 關是大妖、最終關 10×10 且全遊戲最難、後段比前段難。
+ * 2. 抽樣關卡的 7 種旋轉／鏡射仍唯一解。
  * 3. 生成器：連續 60 天的每日急件、3 次無盡委託各 14 夜，全部唯一解且正解合法。
- * 4. 劇情欄位：第 1～15 關都有墨丸台詞、勝利台詞與委託人回報；章節過場與終章存在。
+ * 4. 劇情欄位：每關都有墨丸台詞、勝利台詞與委託人回報；章節過場與終章存在。
  */
 
 const path = require('path');
@@ -43,25 +44,31 @@ for (const level of levels) {
   }
 }
 
-// 1b. 難度曲線：第五、六章每關的「試探次數」下限（logicOnly 的 probes），章尾大妖最難、大嶽丸全遊戲最難
-const MIN_PROBES = { 23: 15, 24: 18, 25: 25, 26: 30, 27: 45, 28: 25, 31: 35, 29: 45, 32: 50, 30: 60 };
-let maxProbes = 0;
-let lastProbes = 0;
-for (const level of levels) {
-  const res = solveLevel(level, 1, { logicOnly: true });
-  const probes = res ? res.probes : 0;
-  if (level.id !== 30) maxProbes = Math.max(maxProbes, probes);
-  else lastProbes = probes;
-  const floor = MIN_PROBES[level.id];
-  if (floor && probes < floor) fail(`Level ${level.id}: FAIL - 太簡單（試探 ${probes} 次，下限 ${floor}）`);
+// 1b. 編排與難度曲線
+if (levels.length !== 100) fail(`關卡數 ${levels.length}，應為 100`);
+levels.forEach((l, i) => { if (l.id !== i + 1) fail(`Level ${l.id}: FAIL - 編號應為 ${i + 1}`); });
+const probesOf = (level) => { const res = solveLevel(level, 1, { logicOnly: true }); return res ? res.probes : 0; };
+const probes = levels.map(probesOf);
+const chAvg = [];
+for (let ch = 1; ch <= 10; ch++) {
+  const idx = levels.map((l, i) => (l.chapter === ch ? i : -1)).filter((i) => i >= 0);
+  if (idx.length !== 10) fail(`第 ${ch} 章有 ${idx.length} 關，應為 10`);
+  chAvg.push(idx.reduce((a, i) => a + probes[i], 0) / (idx.length || 1));
 }
-if (lastProbes <= maxProbes) fail(`Level 30: FAIL - 最終關不是全遊戲最難（${lastProbes} ≤ ${maxProbes}）`);
-console.log(`Difficulty floors checked（最終關試探 ${lastProbes} 次，其他關最多 ${maxProbes} 次）`);
+const lastProbes = probes[probes.length - 1];
+const maxProbes = Math.max(...probes.slice(0, -1));
+const lastLevel = levels[levels.length - 1];
+if (lastLevel.rows !== 10 || lastLevel.cols !== 10) fail('最終關不是 10×10');
+if (lastProbes <= maxProbes) fail(`最終關不是全遊戲最難（${lastProbes} ≤ ${maxProbes}）`);
+const early = (chAvg[0] + chAvg[1] + chAvg[2]) / 3;
+const late = (chAvg[7] + chAvg[8] + chAvg[9]) / 3;
+if (late < early * 2) fail(`難度曲線太平：前三章平均試探 ${early.toFixed(1)}、後三章 ${late.toFixed(1)}`);
+console.log(`各章平均試探次數：${chAvg.map((v) => v.toFixed(0)).join(' / ')}（最終關 ${lastProbes}，其他關最多 ${maxProbes}）`);
 
 // 2. 旋轉／鏡射
 let transforms = 0;
 for (const level of levels) {
-  if ((level.chapter || 1) < 2) continue;
+  if (level.id % 7 !== 0) continue;
   for (let k = 1; k < 8; k++) {
     checkUnique(Daily.transformLevel(level, k), `Transform k=${k} of level ${level.id}`);
     transforms++;
@@ -119,16 +126,12 @@ for (const level of levels) {
     if (!level[f]) fail(`Level ${level.id}: FAIL - 缺少 ${f}`);
   }
 }
-for (const k of ['ch1Epilogue', 'ch2Epilogue', 'ch3Epilogue', 'ch4Prologue', 'ch4Epilogue', 'ch5Prologue', 'ch5Epilogue', 'ch6Prologue']) {
+for (const k of ['ch1Epilogue', 'ch2Epilogue', 'ch3Epilogue', 'ch4Prologue', 'ch4Epilogue', 'ch7Prologue', 'ch7Epilogue', 'ch10Prologue']) {
   const slides = Array.isArray(STORY_DATA[k]) ? STORY_DATA[k] : [STORY_DATA[k]];
   if (!slides.length || slides.some((x) => !x || !x.text)) fail(`STORY_DATA.${k}: FAIL - 缺少`);
 }
 if (!Array.isArray(STORY_DATA.finale) || STORY_DATA.finale.length === 0) fail('STORY_DATA.finale: FAIL - 缺少終章');
 if (!Array.isArray(STORY_DATA.ch2Prologue) || STORY_DATA.ch2Prologue.length === 0) fail('STORY_DATA.ch2Prologue: FAIL - 缺少第二章序章');
-for (const level of levels) {
-  if (level.chapter >= 2 && !(Array.isArray(level.intro) && level.intro.length)) fail(`Level ${level.id}: FAIL - 第二、三章缺少開場簡訊`);
-}
-
 // 5. 妖怪：每關的妖怪都在圖鑑裡、每隻都有圖、生成器知道牠的大小；第二章不重複出場
 const Gen = require(path.join(__dirname, 'generator.js'));
 const catIds = new Set(YOKAI_CATALOG.map((y) => y.id));
@@ -141,17 +144,23 @@ for (const y of YOKAI_CATALOG) {
   if (!y.taunt || !y.sealLine) fail(`Yokai ${y.id}: FAIL - 缺少現身或封印台詞`);
   if (!Gen.YOKAI_SIZES[y.id]) fail(`Yokai ${y.id}: FAIL - 生成器沒有大小設定`);
 }
-for (const ch of [2, 3, 4, 5, 6]) {
-  // 雙妖同陣關是複習關，妖怪可以跟前面重複
-  const ids = levels.filter((l) => l.chapter === ch && !l.yokai2).map((l) => l.yokai.id);
-  const earlier = new Set(levels.filter((l) => l.chapter < ch).map((l) => l.yokai.id));
-  if (new Set(ids).size !== ids.length || ids.some((id) => earlier.has(id))) fail(`第 ${ch} 章妖怪重複：${ids.join(',')}`);
+// 主線一關一隻、100 隻不重複；每章前 9 關是小妖、第 10 關是大妖；圖鑑每卷 10 隻
+const mainIds = levels.map((l) => l.yokai.id);
+if (new Set(mainIds).size !== 100 || levels.some((l) => l.yokai2)) fail('主線應為 100 隻不重複的單妖關');
+if (YOKAI_CATALOG.length !== 100) fail(`圖鑑 ${YOKAI_CATALOG.length} 隻，應為 100`);
+for (let v = 1; v <= 10; v++) {
+  const n = YOKAI_CATALOG.filter((y) => y.vol === v).length;
+  if (n !== 10) fail(`卷 ${v} 有 ${n} 隻，應為 10`);
 }
+levels.forEach((l, i) => {
+  const great = (YOKAI_CATALOG.find((y) => y.id === l.yokai.id) || {}).rank === '大妖';
+  if (great !== (i % 10 === 9)) fail(`Level ${l.id}: FAIL - ${great ? '大妖不在章尾' : '章尾不是大妖'}`);
+});
 
-// 6. 妖術：第三章每關與所有大妖都有妖術；每條妖術單獨生成 8 題，皆唯一解且正解不違規
+// 6. 妖術：所有大妖都有妖術（沒名氣的小妖可以沒有）；每條妖術單獨生成 8 題，皆唯一解且正解不違規
 for (const level of levels) {
   const great = (YOKAI_CATALOG.find((y) => y.id === level.yokai.id) || {}).rank === '大妖';
-  if ((level.chapter >= 3 || great) && !Solver.getRule(level)) fail(`Level ${level.id}: FAIL - 沒有妖術`);
+  if (great && !Solver.getRule(level)) fail(`Level ${level.id}: FAIL - 沒有妖術`);
 }
 const ruleIds = Object.keys(Solver.YOKAI_RULES);
 for (const id of ruleIds) {

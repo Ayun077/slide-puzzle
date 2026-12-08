@@ -11,7 +11,17 @@
   const Platform = window.KekkaiPlatform;
   const Solver = window.KekkaiSolver;
 
-  const STORAGE_KEY = 'kekkai_seal_cleared_v1';
+  // v2：主線改成 100 關後的通關紀錄（關卡編號重排）；v1 是 32 關時期的，開啟時轉一次
+  const STORAGE_KEY = 'kekkai_seal_cleared_v2';
+  const LEGACY_CLEARED_KEY = 'kekkai_seal_cleared_v1';
+  // 32 關時期：關卡編號 → 那一關的妖怪（雙妖關有兩隻）
+  const LEGACY_LEVEL_YOKAI = {
+    1: ['chochin'], 2: ['kasa'], 3: ['kappa'], 4: ['wanyudo'], 5: ['yukionna'], 6: ['ameonna'], 7: ['nureonna'], 8: ['aoandon'],
+    9: ['tengu'], 10: ['raiju'], 11: ['kitsunebi'], 12: ['kudagitsune'], 13: ['nopperabo'], 14: ['hannya'], 15: ['tamamo'],
+    16: ['jorogumo'], 17: ['rokurokubi'], 18: ['nurikabe'], 19: ['nekomata'], 20: ['kyorinrin'], 21: ['nurikabe', 'nekomata'],
+    22: ['nekomata', 'rokurokubi'], 23: ['zashiki'], 24: ['umibozu'], 25: ['ibaraki'], 26: ['gashadokuro'], 27: ['shuten'],
+    28: ['kamaitachi'], 29: ['orochi'], 30: ['otakemaru'], 31: ['tengu', 'kamaitachi'], 32: ['hannya', 'raiju']
+  };
   const THEME_KEY = 'kekkai_seal_theme_v1';
   const PROLOGUE_KEY = 'kekkai_seal_prologue_seen_v1';
   const META_KEY = 'kekkai_seal_meta_v1';
@@ -318,6 +328,7 @@
   let isWon = false;
   let clearedSet = loadCleared();
   let meta = loadMeta();
+  migrateLegacyProgress();
   // 御朱印帳是後來加的：舊存檔至少補上最後一次蓋印的那天
   if (!meta.daily.history || typeof meta.daily.history !== 'object') meta.daily.history = {};
   if (!Array.isArray(meta.daily.weekClaims)) meta.daily.weekClaims = [];
@@ -358,6 +369,43 @@
     } catch {
       return new Set();
     }
+  }
+
+  /**
+   * 32 關 → 100 關：舊存檔封印過的妖怪全部留在圖鑑；單妖關的結案紀錄搬到「同一隻妖怪」的新關卡。
+   * 章節獎勵重新計算（每章的內容都不一樣了），關卡開場簡訊的已讀紀錄清掉。只做一次。
+   */
+  function migrateLegacyProgress() {
+    try {
+      if (localStorage.getItem(STORAGE_KEY) !== null) return;
+      const raw = localStorage.getItem(LEGACY_CLEARED_KEY);
+      if (!raw) return;
+      const newIdOf = (yid) => {
+        const l = LEVELS.find((x) => x.yokai && x.yokai.id === yid && !x.yokai2);
+        return l ? l.id : null;
+      };
+      const sealed = new Set(Array.isArray(meta.sealedYokai) ? meta.sealedYokai : []);
+      const moveIds = (ids, onMoved) => {
+        (Array.isArray(ids) ? ids : []).forEach((id) => {
+          const ys = LEGACY_LEVEL_YOKAI[id];
+          if (!ys) return;
+          onMoved(ys, ys.length === 1 ? newIdOf(ys[0]) : null);
+        });
+      };
+      moveIds(JSON.parse(raw), (ys, nid) => {
+        ys.forEach((y) => sealed.add(y));
+        if (nid !== null) clearedSet.add(nid);
+      });
+      const flawless = [];
+      moveIds(meta.flawless, (ys, nid) => { if (nid !== null && !flawless.includes(nid)) flawless.push(nid); });
+      meta.flawless = flawless;
+      meta.sealedYokai = Array.from(sealed);
+      meta.chapterClaims = [];
+      const seen = JSON.parse(localStorage.getItem(STORY_SEEN_KEY) || '[]').filter((k) => !/^intro-|^ch[56]/.test(k));
+      localStorage.setItem(STORY_SEEN_KEY, JSON.stringify(seen));
+      saveCleared();
+      saveMeta();
+    } catch {}
   }
 
   function saveCleared() {
@@ -405,6 +453,8 @@
         adDaily: { date: '', n: 0, ...(parsed.adDaily || {}) },
         refundSeen: !!parsed.refundSeen && newlyRefunded === 0,
         flawless: Array.isArray(parsed.flawless) ? parsed.flawless : [],
+        sealedYokai: Array.isArray(parsed.sealedYokai) ? parsed.sealedYokai : [],
+        flawlessYokai: Array.isArray(parsed.flawlessYokai) ? parsed.flawlessYokai : [],
         chapterClaims: Array.isArray(parsed.chapterClaims) ? parsed.chapterClaims : [],
         look: { ...def.look, ...(parsed.look || {}) },
         gaiden: Array.isArray(parsed.gaiden) ? parsed.gaiden : [],
@@ -499,7 +549,7 @@
   }
 
   /** 每日急件與無盡委託在第一章結束後開放（先學會基本規則） */
-  const SIDE_MODES_UNLOCK_IDX = 4;
+  const SIDE_MODES_UNLOCK_IDX = 9;
   function sideModesUnlocked() {
     return LEVELS[SIDE_MODES_UNLOCK_IDX] ? clearedSet.has(LEVELS[SIDE_MODES_UNLOCK_IDX].id) : true;
   }
@@ -564,10 +614,10 @@
     const sealed = getSealedYokaiIds().size;
     // 位階看實力：封印的妖怪、奉納碑、無盡委託的最高夜數
     const score = sealed * 2 + (meta.shrine.stele || 0) * 2 + Math.floor((meta.endless.best || 0) / 3);
-    if (score >= 22) return '陰陽大結界師';
-    if (score >= 15) return '鎮魂結界師';
-    if (score >= 9) return '破邪結界師';
-    if (score >= 4) return '巡夜結界師';
+    if (score >= 150) return '陰陽大結界師';
+    if (score >= 90) return '鎮魂結界師';
+    if (score >= 40) return '破邪結界師';
+    if (score >= 10) return '巡夜結界師';
     return '見習結界師';
   }
 
@@ -3025,7 +3075,10 @@
 
   /** 章節結束時的過場：idx 是剛完成的關卡 */
   // 依章節自動判斷：下一關換章時播 ch{N}Epilogue；每章第一關前播 ch{N}Prologue（若有）
-  const CHAPTER_NEXT_LABEL = { 2: '前往第二章', 3: '前往第三章', 4: '前往第四章', 5: '前往第五章', 6: '前往第六章' };
+  const CHAPTER_NEXT_LABEL = {
+    2: '前往第二章', 3: '前往第三章', 4: '前往第四章', 5: '前往第五章', 6: '前往第六章',
+    7: '前往第七章', 8: '前往第八章', 9: '前往第九章', 10: '前往第十章'
+  };
   function chapterInterlude(idx) {
     const cur = LEVELS[idx];
     const nxt = LEVELS[idx + 1];
@@ -3538,7 +3591,7 @@
     harbor: 'assets/bg/harbor.jpg',
     mountain: 'assets/bg/mountain.jpg'
   };
-  const CHAPTER_BG = { 1: 'train', 2: 'shrine', 3: 'inari', 4: 'office', 5: 'harbor', 6: 'mountain' };
+  const CHAPTER_BG = { 1: 'train', 2: 'shrine', 3: 'inari', 4: 'office', 5: 'office', 6: 'mountain', 7: 'harbor', 8: 'shrine', 9: 'mountain', 10: 'mountain' };
 
   /** 依說話者分類：墨丸、委託簡訊、委託機、旁白 */
   function slideKind(s) {
@@ -3825,15 +3878,20 @@
       '「那些從書裡逃出來的傢伙，全衝著我來的。」',
       '「紅線拉好了嗎？本貓可不打算回書裡。」'
     ],
-    5: [
+    7: [
       '「海霧裡滿滿的鬼酒味……霧港古宅肯定藏著大家伙。」',
       '「走廊上的木屐聲聽起來不大，別忘了留格福氣給他。」',
       '「浪聲這麼重，紅線可別被海風吹偏了喔。」'
     ],
-    6: [
+    10: [
       '「大江山的山風好冷……最後幾把鎖都在前頭了。」',
       '「聽到旋風聲了嗎？鐮鼬就躲在山道轉角等我們呢。」',
       '「天快亮了，主人，一起把卷十最後的妖氣收乾淨吧！」'
+    ],
+    any: [
+      '「委託機又在吐紙條了，主人，該出門了。」',
+      '「這一卷還有幾頁是空的，今晚補上幾隻吧。」',
+      '「紅線帶了嗎？本貓的罐頭錢全靠你了。」'
     ],
     cleared: [
       '「百鬼錄都封好了！順便去每日急件賺點勾玉吧？」',
@@ -3869,10 +3927,10 @@
 
   const RANK_TIERS = [
     { score: 0, title: '見習結界師' },
-    { score: 4, title: '巡夜結界師' },
-    { score: 9, title: '破邪結界師' },
-    { score: 15, title: '鎮魂結界師' },
-    { score: 22, title: '陰陽大結界師' }
+    { score: 10, title: '巡夜結界師' },
+    { score: 40, title: '破邪結界師' },
+    { score: 90, title: '鎮魂結界師' },
+    { score: 150, title: '陰陽大結界師' }
   ];
   function renderRankPopover() {
     if (!homeRankPopover) return;
@@ -3905,7 +3963,7 @@
     if (!homeCatBubble) return;
     const nextIdx = LEVELS.findIndex((l) => !clearedSet.has(l.id));
     const chKey = nextIdx === -1 ? 'cleared' : String(LEVELS[nextIdx].chapter || 1);
-    const pool = isPoke ? HOME_CAT_LINES.poke : (HOME_CAT_LINES[chKey] || HOME_CAT_LINES[1]);
+    const pool = isPoke ? HOME_CAT_LINES.poke : (HOME_CAT_LINES[chKey] || HOME_CAT_LINES.any);
     homeCatCursor = (homeCatCursor + 1) % pool.length;
     const line = pool[homeCatCursor];
     homeCatBubble.textContent = line.replace(/([，。！？、…」])(?=[^，。！？、…」])/g, '$1\u200b');
@@ -4744,17 +4802,23 @@
 
   const STORY_ARCHIVE_DEFS = [
     { key: 'prologue', ch: 1, tag: '序章・深夜委託', title: '紅線事務所開張', desc: '午夜零點，舊委託機吐出五封來自地下電鐵的求救訊號。', check: () => true },
-    { key: 'ch1Epilogue', ch: 1, tag: '第一章・尾聲', title: '月台盡頭的九條紅尾', desc: '電鐵線平息後，玉藻前的氣息往雨夜的朧月神社去。', check: () => !!LEVELS[4] && clearedSet.has(LEVELS[4].id) },
-    { key: 'ch2Prologue', ch: 2, tag: '第二章・序幕', title: '朧月神社的七日雨', desc: '見習巫女小鈴捎來求救信，石燈籠一盞盞熄滅。', check: () => !!LEVELS[4] && clearedSet.has(LEVELS[4].id) },
-    { key: 'ch2Epilogue', ch: 2, tag: '第二章・尾聲', title: '第二把鑰匙在黑貓身上', desc: '神木樹洞裡的白狐面具，揭開了墨丸不願提起的秘密。', check: () => !!LEVELS[9] && clearedSet.has(LEVELS[9].id) },
-    { key: 'ch3Epilogue', ch: 3, tag: '第三章・尾聲', title: '裂痕合上的百鬼錄', desc: '玉藻前臨走前留下一句話：「那隻黑貓，以前也是書裡的。」', check: () => !!LEVELS[14] && clearedSet.has(LEVELS[14].id) },
-    { key: 'ch4Prologue', ch: 4, tag: '第四章・序幕', title: '第二個鎖孔與式神契約', desc: '《百鬼錄》深夜自行翻開，墨丸坦白七十年前的真正身分。', check: () => !!LEVELS[14] && clearedSet.has(LEVELS[14].id) },
-    { key: 'ch4Epilogue', ch: 4, tag: '第四章・尾聲', title: '散落霧港的卷十書頁', desc: '書背雖被紅線鎖住，卷十的大妖卻趁隙化霧飄往舊港。', check: () => !!LEVELS[21] && clearedSet.has(LEVELS[21].id) },
-    { key: 'ch5Prologue', ch: 5, tag: '第五章・序幕', title: '霧港潮音莊的急件', desc: '舊港濃霧三夜不散，木屐聲與鬼酒香在古宅深處蔓延。', check: () => !!LEVELS[21] && clearedSet.has(LEVELS[21].id) },
-    { key: 'ch5Epilogue', ch: 5, tag: '第五章・尾聲', title: '酒吞童子與鬼門預兆', desc: '酒盞入卷前，鬼王笑稱大蛇與大嶽丸已在大江山開門相候。', check: () => !!LEVELS[26] && clearedSet.has(LEVELS[26].id) },
-    { key: 'ch6Prologue', ch: 6, tag: '第六章・序幕', title: '逢魔之刻的大江山', desc: '紫紅妖霧籠罩山門鳥居，最後的封印戰在清晨前展開。', check: () => !!LEVELS[26] && clearedSet.has(LEVELS[26].id) },
-    { key: 'finale', ch: 6, tag: '終章・完', title: '天明與百鬼錄歸位', desc: '大嶽丸入卷、晨光微亮，卷十百鬼大妖連同紅線之鎖一同安眠。', check: () => !!LEVELS[LEVELS.length - 1] && clearedSet.has(LEVELS[LEVELS.length - 1].id) }
+    { key: 'ch1Epilogue', ch: 1, tag: '第一章・尾聲', title: '月台盡頭的九條紅尾', desc: '電鐵線平息後，玉藻前的氣息往雨夜的朧月神社去。', check: () => chapterDone(1) },
+    { key: 'ch2Prologue', ch: 2, tag: '第二章・序幕', title: '朧月神社的七日雨', desc: '見習巫女小鈴捎來求救信，石燈籠一盞盞熄滅。', check: () => chapterDone(1) },
+    { key: 'ch2Epilogue', ch: 2, tag: '第二章・尾聲', title: '第二把鑰匙在黑貓身上', desc: '神木樹洞裡的白狐面具，揭開了墨丸不願提起的秘密。', check: () => chapterDone(2) },
+    { key: 'ch3Epilogue', ch: 3, tag: '第三章・尾聲', title: '裂痕合上的百鬼錄', desc: '玉藻前臨走前留下一句話：「那隻黑貓，以前也是書裡的。」', check: () => chapterDone(3) },
+    { key: 'ch4Prologue', ch: 4, tag: '第四章・序幕', title: '第二個鎖孔與式神契約', desc: '《百鬼錄》深夜自行翻開，墨丸坦白七十年前的真正身分。', check: () => chapterDone(3) },
+    { key: 'ch4Epilogue', ch: 4, tag: '第四章・尾聲', title: '散落霧港的卷十書頁', desc: '書背雖被紅線鎖住，卷十的大妖卻趁隙化霧飄往舊港。', check: () => chapterDone(4) },
+    { key: 'ch7Prologue', ch: 7, tag: '第七章・序幕', title: '霧港潮音莊的急件', desc: '舊港濃霧三夜不散，木屐聲與鬼酒香在古宅深處蔓延。', check: () => chapterDone(6) },
+    { key: 'ch7Epilogue', ch: 7, tag: '第七章・尾聲', title: '酒吞童子與鬼門預兆', desc: '酒盞入卷前，鬼王笑稱大蛇與大嶽丸已在大江山開門相候。', check: () => chapterDone(7) },
+    { key: 'ch10Prologue', ch: 10, tag: '第十章・序幕', title: '逢魔之刻的大江山', desc: '紫紅妖霧籠罩山門鳥居，最後的封印戰在清晨前展開。', check: () => chapterDone(9) },
+    { key: 'finale', ch: 10, tag: '終章・完', title: '天明與百鬼錄歸位', desc: '大嶽丸入卷、晨光微亮，卷十百鬼大妖連同紅線之鎖一同安眠。', check: () => chapterDone(10) }
   ];
+
+  /** 第 ch 章的最後一關結案了沒 */
+  function chapterDone(ch) {
+    const lv = LEVELS.filter((l) => l.chapter === ch);
+    return lv.length > 0 && clearedSet.has(lv[lv.length - 1].id);
+  }
 
   function renderStoryArchive() {
     if (!storyArchive) return;
