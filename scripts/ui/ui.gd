@@ -18,7 +18,7 @@ const BG := Color("#f4ead5")       # 紙張底色
 const BG2 := Color("#eadbbd")      # 凹下去的區塊（暫存區格子、卡片內底）
 const PANEL := Color("#fff9ee")    # 一般按鈕、卡片
 const TEXT := Color("#4a3420")     # 深咖啡字
-const DIM := Color("#8a7255")      # 次要文字
+const DIM := Color("#7a6248")      # 次要文字（2026-12-08 全像素字之後筆畫變細，加深一點才看得清楚）
 const ACCENT := Color("#e8823a")   # 主要按鈕（暖橘）
 const DANGER := Color("#d9534f")
 const GOOD := Color("#5baa5a")
@@ -114,6 +114,9 @@ static func _embedded(name: String) -> FontFile:
 ## 像素字「俐方體11號」是 12 格點陣，只有 24、36… 這種整數倍才方正；16～22 號的小字筆畫粗細不均，看久了很累。
 ## 所以字級小於 PIXEL_MIN 的文字改用 Noto Sans（平滑），標題、大按鈕維持像素字。
 const PIXEL_MIN := 24
+## 2026-12-08 開發者：「兩套字體混用，二選一」→ 全部用像素字。小字不再換黑體，改成一律放大到 24 號
+## （俐方體的整數倍，筆畫才方正；原本小字是 18～20 號 +3，所以只大 1～3 號）。改回 false 就是原本的「標題像素＋內文黑體」。
+const ONE_FONT := true
 static var _body_font: Font
 static var _tree_hooked := false
 
@@ -253,6 +256,8 @@ static func _bump_text(c: Control) -> void:
 		return
 	c.set_meta("_fs_base", cur)
 	var want := cur + TEXT_BUMP if cur < PIXEL_MIN else cur
+	if ONE_FONT and cur < PIXEL_MIN and load("res://scripts/ui/pixel_person.gd").enabled:
+		want = PIXEL_MIN
 	c.set_meta("_fs_set", want)
 	if want != cur:
 		c.add_theme_font_size_override(key, want)
@@ -267,6 +272,54 @@ static func set_fit_fs(c: Control, fs: int) -> void:
 	c.add_theme_font_size_override("font_size", fs)
 
 
+## 2026-12-08 開發者（多語言排版）：英文、西文這種字比中文長很多的語言
+static func long_lang() -> bool:
+	var loc := TranslationServer.get_locale()
+	return not (loc.begins_with("zh") or loc.begins_with("ja") or loc.begins_with("ko"))
+
+
+## 格子頁的欄數：長語言少一欄（4 → 3、5 → 4），名字才放得下
+static func grid_cols(n: int) -> int:
+	return n - 1 if n >= 4 and long_lang() else n
+
+
+## 少一欄之後每格可以多寬：原本 n 欄、每格 w
+static func grid_cell_w(w: float, n: int) -> float:
+	return floorf(w * n / grid_cols(n))
+
+
+## 價格按鈕：金幣圖示＋數字，不寫「金幣／coins／monedas」（各語言一樣寬）
+static func price_button(price: int, min_size: Vector2, color: Color = PANEL) -> Button:
+	var b := button("", min_size, color)
+	b.add_child(price_tag(price, 22, ink_for(color) if color != PANEL else TEXT))
+	return b
+
+
+## 金幣圖示＋數字（置中的一小排；放進按鈕或卡片裡）
+static func price_tag(price: int, fs: int = 20, color: Color = TEXT) -> Control:
+	var cc := CenterContainer.new()
+	cc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 6)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ic := TextureRect.new()
+	ic.texture = load("res://scripts/ui/pixel_ui.gd").icon_scaled("coin", 24)
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(ic)
+	var l := label(load("res://scripts/core/scoring.gd").comma(price), fs, color)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(l)
+	cc.add_child(h)
+	return cc
+
+
+## 縮字的下限（2026-12-08 開發者：「縮字設下限，到下限就換行，不要裁切」）
+const FIT_FLOOR := 16
+
+
 ## 單行標籤放不下時縮小字級（最小 min_fs），放得下時回到原本（放大後）的字級。文字常變的資訊列用
 static func fit_label(l: Label, min_fs: int = 14) -> void:
 	if l.size.x < 1.0:
@@ -274,10 +327,17 @@ static func fit_label(l: Label, min_fs: int = 14) -> void:
 	if not l.has_meta("_fs_base"):
 		l.set_meta("_fs_base", l.get_theme_font_size("font_size"))
 	var fs := body_fs(int(l.get_meta("_fs_base")))
-	while fs > min_fs and font_at(l, fs).get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > l.size.x - 4.0:
+	var floor_fs := mini(fs, maxi(min_fs, FIT_FLOOR))
+	while fs > floor_fs and font_at(l, fs).get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > l.size.x - 4.0:
 		fs -= 1
 	if fs != l.get_theme_font_size("font_size"):
 		set_fit_fs(l, fs)
+	# 縮到下限還放不下：換行（最多兩行），不裁切
+	if l.autowrap_mode == TextServer.AUTOWRAP_OFF and font_at(l, fs).get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > l.size.x - 4.0:
+		l.custom_minimum_size.x = maxf(l.custom_minimum_size.x, l.size.x)
+		l.clip_text = false
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.max_lines_visible = 2
 
 
 ## 窄格子裡的名稱（家具、時裝、寵物、貼紙…）：放不下先縮小字級，縮到 min_fs 還放不下才截斷加「…」。
@@ -331,10 +391,16 @@ static func _fit_button_now(b: Button, min_fs: int) -> void:
 	if b.icon:
 		room -= b.icon.get_width() + b.get_theme_constant("h_separation")
 	var fs := body_fs(int(b.get_meta("_fs_base")))
-	while fs > min_fs and font_at(b, fs).get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
+	var floor_fs := mini(fs, maxi(min_fs, FIT_FLOOR))
+	while fs > floor_fs and font_at(b, fs).get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
 		fs -= 1
 	if fs != b.get_theme_font_size("font_size"):
 		set_fit_fs(b, fs)
+	# 縮到下限還放不下：按鈕文字換行（按鈕會長高），不裁切
+	if b.autowrap_mode == TextServer.AUTOWRAP_OFF and font_at(b, fs).get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
+		b.custom_minimum_size.x = maxf(b.custom_minimum_size.x, b.size.x)
+		b.clip_text = false
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
 ## 整頁檢查：沒設換行、但文字比 max_w 寬的標籤和按鈕改成自動換行（在橫排裡的順便撐滿剩下的寬度），
@@ -380,7 +446,7 @@ static func _pick_text_font(c: Control) -> void:
 		return
 	var rich := c is RichTextLabel
 	var size_key := "normal_font_size" if rich else "font_size"
-	var small := int(c.get_meta("_fs_base", c.get_theme_font_size(size_key))) < PIXEL_MIN
+	var small := int(c.get_meta("_fs_base", c.get_theme_font_size(size_key))) < PIXEL_MIN and not ONE_FONT
 	var keys: Array = ["normal_font", "bold_font"] if rich else ["font"]
 	# 用 meta 記住「這個覆寫是我們加的」：換語言後 body_font() 是新的字型物件，舊的覆寫也要換掉
 	# （2026-11-25 修：原本比對 == body_font()，換語言後認不出舊覆寫，小字一直留著前一個語言的字型）
@@ -400,6 +466,8 @@ static func _pick_text_font(c: Control) -> void:
 
 ## 這個字級實際會用的字型：像素模式下小於 PIXEL_MIN 會換成內文字型（比像素字寬），量文字寬度要用這個
 static func font_at(c: Control, fs: int) -> Font:
+	if ONE_FONT and not c.has_theme_font_override("font"):
+		return font()
 	if _tree_hooked and c.get_meta("_body_font", false):
 		return body_font()  # 小字放大後字級可能 ≥ PIXEL_MIN，但仍是內文字型
 	if _tree_hooked and not c.has_theme_font_override("font"):

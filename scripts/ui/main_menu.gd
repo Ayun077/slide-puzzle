@@ -350,8 +350,16 @@ func show_cabin(area: String = "") -> void:
 	tabs.columns = 4
 	tabs.add_theme_constant_override("h_separation", 8)
 	tabs.add_theme_constant_override("v_separation", 8)
+	# 2026-12-08 開發者：「營地頁太擠」→ 還沒開的空間只露出下一個（其他等開了再出現），一排就放得下
+	var shown_locked := 0
+	var tab_n := 0
 	for spec in _cabin_areas():
 		var open := _area_open(spec[0])
+		if not open:
+			shown_locked += 1
+			if shown_locked > 1:
+				continue
+		tab_n += 1
 		var label: String = Ui.short(spec[1])  # 「湖邊船屋」這類長名稱分頁上用短版
 		var tb := Ui.button(label, Vector2(0, 54), Ui.ACCENT if _cabin_area == spec[0] else (Ui.PANEL if open else Ui.BG2))
 		if not open:
@@ -361,6 +369,7 @@ func show_cabin(area: String = "") -> void:
 		Ui.fit_button(tb, 14, true)  # 英文「Lakeside boathouse」這類長名稱不要把整頁撐寬
 		tb.pressed.connect(_cabin_tab.bind(spec[0]))
 		tabs.add_child(tb)
+	tabs.columns = clampi(tab_n, 1, 4) if tab_n <= 4 else ceili(tab_n / 2.0)
 	_content.add_child(tabs)
 	var room: Control = CabinView.new()
 	_room = room
@@ -409,6 +418,7 @@ func show_cabin(area: String = "") -> void:
 	var acts := GridContainer.new()  # 超過 4 個按鈕時排成兩排（英文一排六個字太小，2026-11-25）
 	acts.add_theme_constant_override("h_separation", 8)
 	acts.add_theme_constant_override("v_separation", 8)
+	# 2026-12-08 開發者：動作按鈕原本一顆一個粉彩色、沒有主次 → 只有「採收」和「委託有事」上色，其他同一個底色
 	var act_specs := []
 	if _cabin_area == "out":
 		# 2026-12-01 收斂入口：採收、營火料理、信箱、營火之夜都在屋外營地
@@ -418,25 +428,25 @@ func show_cabin(area: String = "") -> void:
 		# 2026-12-08 開發者：營火料理＋信箱＋訪客合成一顆「今日委託」（有新信或東西夠交時變色）
 		var unread := int(st.data["visitors"]["unread"])
 		var req_hot: bool = unread > 0 or Visitors.can_deliver(st, SaveData.today()) or (bool(Visitors.state(st, SaveData.today())["done"]) and not bool(Visitors.state(st, SaveData.today())["claimed"]))
-		act_specs.append([Ui.short("今日委託") + (" (%d)" % unread if unread > 0 else ""), forest.show_request, Ui.DANGER if req_hot else Color("#fde2c4")])
+		act_specs.append([Ui.short("今日委託") + (" (%d)" % unread if unread > 0 else ""), forest.show_request, Ui.DANGER if req_hot else Ui.PANEL])
 		var nl: String = forest.night_label()
 		if nl != "":
-			act_specs.append([nl, forest.start_night, Color("#c9bfe0")])
+			act_specs.append([nl, forest.start_night, Ui.PANEL])
 	if _cabin_area in ["out", "boat", "lake"] and (st.owns("pond") or _cabin_area != "out"):
 		var Fishing = load("res://scripts/core/fishing.gd")
-		act_specs.append([tr("釣魚 %d") % Fishing.left(st, SaveData.today()), forest.start_fishing, Color("#cfe8f5")])
+		act_specs.append([tr("釣魚 %d") % Fishing.left(st, SaveData.today()), forest.start_fishing, Ui.PANEL])
 	if st.owns("musicbox"):
-		act_specs.append([tr("音樂盒"), forest.show_music, Color("#fbe0ea")])
-	act_specs.append([tr("拍照"), func(): forest.take_photo(_room), Color("#fff3c4")])
+		act_specs.append([tr("音樂盒"), forest.show_music, Ui.PANEL])
+	act_specs.append([tr("拍照"), func(): forest.take_photo(_room), Ui.PANEL])
 	if _cabin_area == "in" and st.owns("frame"):
-		act_specs.append([tr("牆上掛圖"), _pick_frame_picture, Color("#f6e3c0")])
+		act_specs.append([tr("牆上掛圖"), _pick_frame_picture, Ui.PANEL])
 	act_specs.append([tr("相簿"), forest.show_album, Ui.PANEL])
 	if Unlocks.is_open(st, "character"):  # 2026-12-01：人物從主頁底部搬進營地
 		act_specs.append([Ui.short("人物"), func() -> void:
 			_mark_guide_seen("character")
-			forest.show_character(), Color("#e3f0d2")])
+			forest.show_character(), Ui.PANEL])
 	if PixelUi.on() and _count_area_items(_cabin_area) > 0:  # 家具自由擺放（2026-11-25）
-		act_specs.append([tr("擺放"), _start_layout, Color("#f6e3c0")])
+		act_specs.append([tr("擺放"), _start_layout, Ui.PANEL])
 	var char_new: bool = Unlocks.is_open(st, "character") and not ("unlock_character" in st.data["seen_intro"])
 	for spec in act_specs:
 		var ab := Ui.button(spec[0], Vector2(0, 58), spec[2])
@@ -537,7 +547,7 @@ func _camp_goal(body: VBoxContainer) -> void:
 		txt = tr("所有地標都蓋好了！營地完成")
 	else:
 		txt = tr("下一個地標：「%s」・%s %d/%d 關") % [tr(String(nx["name"])), tr(String(nx["theme"])), int(nx["have"]), int(nx["total"])]
-	var gl := Ui.label(txt, 21, Ui.ACCENT)
+	var gl := Ui.label(txt, 21, Ui.TEXT)
 	gl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(gl)
 	if not nx.is_empty():
@@ -736,8 +746,10 @@ func _shop_card(it: Dictionary, pic: Array = []) -> Control:
 	var src := CabinItems.source(it)
 	var fish_only := src != ""
 	var how := {"fish": "釣魚才拿得到", "fest": "祭典限定", "exp": "森林探險登頂獎勵", "pass": "通行證獎勵", "code": "兌換碼限定", "iap": "贊助包限定"}
-	var btxt := tr("已擺放") if owned else ((tr(String(how[src])) if fish_only else "%d %s" % [price, tr("金幣")]))
+	var btxt := tr("已擺放") if owned else ((tr(String(how[src])) if fish_only else ""))
 	var b := Ui.button(btxt, Vector2(0, 58), Ui.GOOD if owned else (Ui.ACCENT if can and not fish_only else Ui.PANEL))
+	if not owned and not fish_only:  # 2026-12-08：價格用金幣圖示＋數字，不寫「金幣／monedas」
+		b.add_child(Ui.price_tag(price, 22, Ui.ink_for(Ui.ACCENT) if can else Ui.DIM))
 	b.add_theme_font_size_override("font_size", 18 if fish_only else 20)
 	b.disabled = owned or not can or fish_only
 	Ui.fit_button(b)  # 2026-11-25：「通行證第 10 級獎勵」太長把三欄撐寬、整頁跑版；放不下就縮字或截斷
@@ -1146,7 +1158,7 @@ func show_daily() -> void:
 	var rv := VBoxContainer.new()
 	rv.add_theme_constant_override("separation", 4)
 	rc.add_child(rv)
-	rv.add_child(Ui.label(tr("今日規則：%s") % tr(String(rule["name"])), 30, Ui.ACCENT))
+	rv.add_child(Ui.label(tr("今日規則：%s") % tr(String(rule["name"])), 30, Ui.TEXT))
 	var rd := Ui.label(tr(String(rule["desc"])), 20, Ui.TEXT)
 	rd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rv.add_child(rd)
@@ -1171,7 +1183,7 @@ func show_daily() -> void:
 	box.add_child(play)
 	# 2026-11-27 開發者：「通行證加上每日挑戰的經驗值」→ 每天第一次完成給的通行證經驗寫在按鈕下面
 	if Unlocks.is_open(SaveData.store, "pass"):
-		var xp_l := Ui.label(tr("每天第一次完成：通行證經驗 +%d") % SeasonPass.XP_DAILY + (tr("（今天已領）") if not rec.is_empty() else ""), 22, Ui.DIM if not rec.is_empty() else Ui.ACCENT)
+		var xp_l := Ui.label(tr("每天第一次完成：通行證經驗 +%d") % SeasonPass.XP_DAILY + (tr("（今天已領）") if not rec.is_empty() else ""), 22, Ui.DIM if not rec.is_empty() else Ui.DIM)
 		xp_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(xp_l)
 	box.add_child(_daily_perks(today))
@@ -1184,7 +1196,7 @@ func show_daily() -> void:
 	var dd: Dictionary = SaveData.store.data["daily"]
 	var streak := SaveData.store.current_streak(today)
 	var reward_in := SaveStore_STREAK_EVERY - streak % SaveStore_STREAK_EVERY
-	box.add_child(Ui.label(tr("連續 %d 天　最佳 %d 天　再 %d 天領道具") % [streak, int(dd["best_streak"]), reward_in], 24, Ui.ACCENT))
+	box.add_child(Ui.label(tr("連續 %d 天　最佳 %d 天　再 %d 天領道具") % [streak, int(dd["best_streak"]), reward_in], 24, Ui.TEXT))
 	box.add_child(_calendar(today))
 	var lb := Ui.button(tr("排行榜") if Release.ONLINE else tr("我的紀錄"), Vector2(0, 80))
 	lb.pressed.connect(show_leaderboard.bind(LB.DAILY))
@@ -1336,7 +1348,7 @@ func show_leaderboard(board_id: String) -> void:
 		_content.add_child(si)
 		return
 	if not r["me"].is_empty():
-		_content.add_child(Ui.label(tr("你的名次：第 %d 名（共 %d 人）") % [r["me"]["rank"], r["total"]], 26, Ui.ACCENT))
+		_content.add_child(Ui.label(tr("你的名次：第 %d 名（共 %d 人）") % [r["me"]["rank"], r["total"]], 26, Ui.TEXT))
 	else:
 		_content.add_child(Ui.label(tr("你還沒有成績") + (tr("，完成今天的每日挑戰就會上榜") if board_id == LB.DAILY else ""), 24, Ui.DIM))
 	var scroll := ScrollContainer.new()
@@ -1390,7 +1402,7 @@ func _show_records() -> void:
 	for r in rows:
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", 4)
-		v.add_child(Ui.label(r[0], 28, Ui.ACCENT, HORIZONTAL_ALIGNMENT_LEFT))
+		v.add_child(Ui.label(r[0], 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
 		for line in r[1]:
 			var l := Ui.label(line, 22, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1552,11 +1564,13 @@ func show_main() -> void:
 		if not _guide_dot(db, feat) and bool(sp[4]):
 			_add_badge(db)
 		dock.add_child(db)
+	# 2026-12-08 開發者：「新玩家主頁下半 55% 全空」→ 中段放一張卡：還有沒開的功能就是「下一個目標」（圖示、還差幾關、
+	# 進度條、那個功能是什麼）；都開了就放今天訪客要什麼，點了進「今日委託」
 	var nx := Unlocks.next_locked(SaveData.store)
 	if not nx.is_empty():
-		var hint := Ui.label(tr("再過 %d 關解鎖「%s」") % [int(nx[1]) - cleared, tr(String(Unlocks.NAMES.get(nx[0], nx[0])))], 20, Ui.DIM)
-		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		col.add_child(hint)
+		col.add_child(_home_goal_card(nx, cleared))
+	elif fe == null and Unlocks.is_open(SaveData.store, "cabin") and not bool(Visitors.state(SaveData.store, SaveData.today())["claimed"]):  # 祭典期間上面多一列，放不下就不放
+		col.add_child(_home_request_card())
 	var gap := Control.new()  # 小圖示列貼在畫面最下面（像底部選單），中間不留一大塊空白
 	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(gap)
@@ -1961,13 +1975,76 @@ func _dock_btn(title: String, icon: String, cb: Callable, bg: Color, edge: Color
 	return b
 
 
+## 主頁中段「下一個目標」卡（2026-12-08）：nx = [功能, 要過幾關]
+func _home_goal_card(nx: Array, cleared: int) -> Control:
+	var feat := String(nx[0])
+	var need := int(nx[1])
+	var spec: Array = Onboarding.UNLOCK_GUIDE.get(feat, ["star", ""])
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	var ic: Control = load("res://scripts/ui/icon_view.gd").new()
+	ic.kind = String(spec[0])
+	if ic.kind == "star":
+		ic.color = Color("#f5c84c")
+	ic.custom_minimum_size = Vector2(64, 64)
+	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(ic)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 6)
+	var hint := Ui.label(tr("再過 %d 關解鎖「%s」") % [need - cleared, tr(String(Unlocks.NAMES.get(feat, feat)))], 24, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(hint)
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(0, 14)
+	bar.max_value = need
+	bar.value = cleared
+	v.add_child(bar)
+	var what := tr(String(spec[1])).split("\n")[0] if String(spec[1]) != "" else ""
+	if what != "":
+		var wl := Ui.label(what, 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
+		wl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(wl)
+	row.add_child(v)
+	return load("res://scripts/ui/page_deco.gd").paper(row)
+
+
+## 主頁中段「今日委託」卡（2026-12-08）：功能都開了之後，這格放今天訪客要什麼
+func _home_request_card() -> Control:
+	var st = SaveData.store
+	var t: Dictionary = Visitors.today(st, SaveData.today())
+	var b := Ui.button("", Vector2(0, 84), Ui.PANEL)
+	b.pressed.connect(forest.show_visitor)
+	var row := HBoxContainer.new()
+	row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	row.offset_left = 14
+	row.offset_right = -14
+	row.add_theme_constant_override("separation", 12)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var cv: Control = load("res://scripts/ui/critter_view.gd").new()
+	cv.kind = String(t["visitor"])
+	cv.custom_minimum_size = Vector2(96, 78)
+	cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(cv)
+	var ready: bool = Visitors.can_deliver(st, SaveData.today()) or bool(Visitors.state(st, SaveData.today())["done"])
+	var sl := Ui.label(tr("今日委託") + "　" + (tr("東西夠了，可以交給牠") if ready else forest.task_text(t)), 22, Ui.GOOD if ready else Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+	sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sl.clip_text = true
+	sl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(sl)
+	b.add_child(row)
+	return b
+
+
 ## 主頁玩法小格（2026-12-01）：上面圖示、中間名稱、下面一行狀態（今日規則、本週玩法、最高層）
 func _mode_chip(title: String, sub: String, icon: String, cb: Callable, bg: Color, edge: Color) -> Button:
 	var b := _dock_btn(title, icon, cb, bg, edge)
 	b.custom_minimum_size = Vector2(0, 150)
 	var v: VBoxContainer = b.get_child(0)
 	(v.get_child(1) as Label).add_theme_font_size_override("font_size", 22)
-	var s := Ui.label(sub, 17, Ui.ACCENT)
+	var s := Ui.label(sub, 17, Ui.DIM)
 	Ui.fit_clip(s, 12)
 	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(s)
@@ -2258,7 +2335,7 @@ func show_select(proto: String) -> void:
 		if SaveData.is_cleared(proto, i):
 			cleared += 1
 		score_sum += SaveData.store.best_score(proto, i)
-	_content.add_child(Ui.label(tr("已過關 %d / %d　★ %d / %d　%s 分") % [cleared, n, SaveData.total_stars(proto), n * 3, Scoring.comma(score_sum)], 24, Ui.ACCENT))
+	_content.add_child(Ui.label(tr("已過關 %d / %d　★ %d / %d　%s 分") % [cleared, n, SaveData.total_stars(proto), n * 3, Scoring.comma(score_sum)], 24, Ui.TEXT))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -2333,7 +2410,7 @@ func show_map(mode: String = "") -> void:
 	for i in range(1, n + 1):
 		if SaveData.is_cleared(mm, i):
 			cleared += 1
-	_content.add_child(Ui.label(tr("已過關 %d / %d　★ %d / %d　%s 分") % [cleared, n, SaveData.total_stars(mm), n * 3, Scoring.comma(SaveData.store.total_score())], 22, Ui.ACCENT))
+	_content.add_child(Ui.label(tr("已過關 %d / %d　★ %d / %d　%s 分") % [cleared, n, SaveData.total_stars(mm), n * 3, Scoring.comma(SaveData.store.total_score())], 22, Ui.TEXT))
 	if _map_region < 0 or Themes.first_level(_map_region) > n:
 		_map_region = -1
 		var ws := ScrollContainer.new()
@@ -2700,7 +2777,7 @@ func show_gallery() -> void:
 				three += 1
 		list.add_child(_series_header(se, got, entries.size(), three))
 		var grid := GridContainer.new()
-		grid.columns = 4
+		grid.columns = Ui.grid_cols(4)  # 2026-12-08：長語言 3 欄
 		grid.add_theme_constant_override("h_separation", 12)
 		grid.add_theme_constant_override("v_separation", 12)
 		list.add_child(grid)
@@ -2796,7 +2873,7 @@ func _series_header(se: Dictionary, got: int, total: int, three: int = 0) -> Con
 	v.add_child(row)
 	var row3 := HBoxContainer.new()
 	row3.add_theme_constant_override("separation", 12)
-	var l3 := Ui.label(tr("★ 全部 3 星　%d / %d") % [three, total], 22, Ui.ACCENT, HORIZONTAL_ALIGNMENT_LEFT)
+	var l3 := Ui.label(tr("★ 全部 3 星　%d / %d") % [three, total], 22, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
 	l3.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row3.add_child(l3)
 	row3.add_child(_series_reward_widget(String(se["id"]) + "_3star", se["reward3"], three >= total, tr("全三星送 ")))
@@ -2854,7 +2931,7 @@ func _claim_reward(key: String, reward: Dictionary) -> void:
 func _gallery_cell(i: int, d: Dictionary) -> Control:
 	var done := SaveData.is_cleared("a", i)
 	var cell := VBoxContainer.new()
-	cell.custom_minimum_size = Vector2(146, 0)
+	cell.custom_minimum_size = Vector2(Ui.grid_cell_w(146, 4), 0)
 	var frame := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
 	sb.anti_aliasing = false  # 像素風：不要平滑邊緣

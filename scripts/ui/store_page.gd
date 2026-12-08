@@ -326,7 +326,7 @@ func _gold_item_card(p: Dictionary) -> Control:
 	v.add_child(Ui.label(tr(p["name"]), 22, Ui.TEXT))
 	v.add_child(Ui.label(tr("目前 %d 個") % SaveData.item_count(String(p["item"])), 18, Ui.DIM))
 	var price := int(p["price_gold"])
-	var b := Ui.button("%d %s" % [price, tr("金幣")], Vector2(0, 60), Ui.PALETTE[2] if SaveData.store.gold() >= price else Ui.PANEL)
+	var b := Ui.price_button(price, Vector2(0, 60), Ui.PALETTE[2] if SaveData.store.gold() >= price else Ui.PANEL)  # 2026-12-08：金幣圖示＋數字
 	b.add_theme_font_size_override("font_size", 20)
 	Ui.fit_button(b, 13)  # 西文「240 monedas」三張並排會擠：縮字，不撐寬整頁
 	b.pressed.connect(_buy_gold_item.bind(String(p["id"])))
@@ -520,7 +520,7 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 			how = tr("限定：只有「%s」才有，金幣買不到") % tr(String(Products.find(String(p["iap"]))["name"]))
 		elif kind == "record":
 			how = tr(load("res://scripts/core/records.gd").source_of(id))
-		var rl := Ui.label(how, 18, Ui.ACCENT, HORIZONTAL_ALIGNMENT_LEFT)
+		var rl := Ui.label(how, 18, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
 		rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		v.add_child(rl)
 		return c
@@ -544,7 +544,7 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
 		var price := int(p["price_gold"])
-		var gb := Ui.button("%s %s" % [Scoring.comma(price), tr("金幣")], Vector2(0, 60), Ui.PALETTE[2] if st.gold() >= price else Ui.PANEL)
+		var gb := Ui.price_button(price, Vector2(0, 60), Ui.PALETTE[2] if st.gold() >= price else Ui.PANEL)
 		gb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		gb.add_theme_font_size_override("font_size", 20)
 		gb.pressed.connect(_confirm_gold.bind(id))

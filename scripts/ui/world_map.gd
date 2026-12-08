@@ -17,7 +17,7 @@ const ChapterBoss = preload("res://scripts/core/chapter_boss.gd")
 const CabinItems = preload("res://scripts/core/cabin_items.gd")
 const PixelPets = preload("res://scripts/ui/pixel_pets.gd")
 
-const CELL := 8.0           # 一格像素 = 8px
+const CELL := 6.0           # 一格像素 = 6px（2026-12-08 開發者：「地圖粗顆粒配細字」→ 8 改 6，跟介面一格 3px 是整數倍）
 const BAND := 380.0         # 每個主題區佔的高度
 const PAD := 40.0           # 上下留白
 const PLATE := Vector2(210, 78)  # 名牌固定大小（英文、西文長名稱由 fit_clip 縮小或截斷）

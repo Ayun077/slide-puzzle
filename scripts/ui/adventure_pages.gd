@@ -106,7 +106,7 @@ func show_expedition() -> void:
 		var names := []
 		for id in run["relics"]:
 			names.append(tr(String(Exp.RELICS[id]["name"])))
-		var rl := Ui.label(tr("遺物：%s") % tr("、").join(names), 20, Ui.ACCENT)
+		var rl := Ui.label(tr("遺物：%s") % tr("、").join(names), 20, Ui.DIM)
 		rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		m._content.add_child(rl)
 	# 2026-11-25：原本一排小圓點，改成一座像素山（之字形步道、頭目旗、山頂、自己的小人）
@@ -190,14 +190,14 @@ func show_endless() -> void:
 	m._content.add_theme_constant_override("separation", 16)
 	m._header(tr("無限模式"), m.show_challenges)  # 2026-12-01：入口收進「冒險」
 	var e: Dictionary = SaveData.store.data["endless"]
-	m._content.add_child(Ui.label(tr("本週最佳 %s 分") % Scoring.comma(_endless_week_best()), 34, Ui.ACCENT))
+	m._content.add_child(Ui.label(tr("本週最佳 %s 分") % Scoring.comma(_endless_week_best()), 34, Ui.TEXT))
 	m._content.add_child(Ui.label(tr("歷史最佳 %s 分・玩了 %d 局") % [Scoring.comma(int(e.get("best", 0))), int(e.get("games", 0))], 24, Ui.DIM))
 	# 2026-11-25：本週玩法＋連擊、狂熱、波次的說明
 	var tw: Dictionary = EndlessBoard.twist_of(endless_week())
 	var tv := VBoxContainer.new()
 	tv.add_theme_constant_override("separation", 4)
 	# 置中，和整頁其他文字一致（2026-11-25 開發者：版面沒對齊）
-	tv.add_child(Ui.label(tr("本週玩法：%s") % tr(String(tw["name"])), 28, Ui.ACCENT))
+	tv.add_child(Ui.label(tr("本週玩法：%s") % tr(String(tw["name"])), 28, Ui.TEXT))
 	var td := Ui.label(tr(String(tw["desc"])), 20, Ui.TEXT)
 	td.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tv.add_child(td)
@@ -613,7 +613,7 @@ func show_bag() -> void:
 			continue
 		mine.append([id, int(st.data["bag"][id])])
 	if not baits.is_empty():
-		var bl := Ui.label(tr("魚餌（不能交易，到池塘釣魚時使用）"), 20, Ui.ACCENT, HORIZONTAL_ALIGNMENT_LEFT)
+		var bl := Ui.label(tr("魚餌（不能交易，到池塘釣魚時使用）"), 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
 		bl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		v.add_child(bl)
 		var brow := HFlowContainer.new()
@@ -687,7 +687,7 @@ func show_market() -> void:
 	var stall := VBoxContainer.new()
 	stall.add_theme_constant_override("separation", 0)
 	stall.add_child(PageDeco.awning())
-	stall.add_child(PageDeco.banner(tr("今天的市集"), "coin", tr("森林商人的攤位")))
+	stall.add_child(PageDeco.banner(tr("今天的市集"), "stall", tr("森林商人的攤位")))
 	v.add_child(stall)
 	var sold: Array = Market.state(st, d)["sold_out"]
 	for it in Market.listings(d):

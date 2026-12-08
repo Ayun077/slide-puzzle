@@ -39,7 +39,7 @@ func show() -> void:
 				got += 1
 		list.add_child(Ui.label(tr("%s　%d / %d") % [tr(String(g["title"])), got, g["ids"].size()], 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
 		var grid := GridContainer.new()
-		grid.columns = 4
+		grid.columns = Ui.grid_cols(4)  # 2026-12-08：長語言 3 欄
 		grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER  # 置中（2026-11-25 開發者：小屋主題以下偏右）
 		grid.add_theme_constant_override("h_separation", 12)
 		grid.add_theme_constant_override("v_separation", 12)
@@ -52,14 +52,15 @@ func _cell(st, kind: String, id: String) -> Control:
 	var have := Collection.has(st, kind, id)
 	var hidden := Collection.secret(st, kind, id)
 	var v := VBoxContainer.new()
-	v.custom_minimum_size = Vector2(CELL, 0)
+	var cw := Ui.grid_cell_w(CELL, 4)
+	v.custom_minimum_size = Vector2(cw, 0)
 	v.add_theme_constant_override("separation", 4)
 	var r := Collection.rarity(kind, id)
 	var frame := PanelContainer.new()
 	var fs := ItemIcon.rarity_style(0 if hidden else r, not have)  # 邊框顏色＝稀有度；沒拿到的淡一點
 	fs.set_content_margin_all(5 + r)
 	frame.add_theme_stylebox_override("panel", fs)
-	frame.custom_minimum_size = Vector2(CELL, 118)
+	frame.custom_minimum_size = Vector2(cw, 118)
 	if hidden:
 		frame.add_child(Ui.label("？", 48, Ui.DIM))
 	else:
@@ -70,7 +71,7 @@ func _cell(st, kind: String, id: String) -> Control:
 	v.add_child(frame)
 	var nl := Ui.label(tr("？？？") if hidden else tr(Collection.name_of(kind, id)), 18, Ui.TEXT if have else Ui.DIM)
 	nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	nl.custom_minimum_size.x = CELL
+	nl.custom_minimum_size.x = cw
 	v.add_child(nl)
 	if not hidden:
 		var rl := Ui.label(tr(String(load("res://scripts/core/market.gd").RARITY_NAMES[r])), 15, ItemIcon.RARITY_COL[r].darkened(0.15) if r > 0 else Ui.DIM)

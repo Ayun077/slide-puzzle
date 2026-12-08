@@ -1,6 +1,6 @@
 extends Node
 ## 介面多語言檢查（2026-11-26）：每種語言 × 商店每個分類截圖，找出超出畫面寬度的元件，並量各分類的每幀時間。
-##   godot --path . -- --tool=store_check --pixel [--out=<資料夾>] [--langs=en,es]
+##   godot --path . -- --tool=store_check --pixel [--out=<資料夾>] [--langs=en,es,long]（long = 英文加長 40% 的假語言）
 ## 加 --pages：改成檢查主選單其他各頁（主頁、小屋、設定、圖鑑、通行證、探險…）
 ## 截圖預設存到 docs/screenshots/store_check/，加 --out= 可改到別的資料夾。
 
@@ -40,7 +40,10 @@ func _ready() -> void:
 		if a.begins_with("--only="):
 			only = a.substr(7)
 	for lang in langs:
-		I18n.set_language(String(lang), false)
+		if String(lang) == "long":
+			_use_long_locale()
+		else:
+			I18n.set_language(String(lang), false)
 		if pages:
 			for pg in PAGES:
 				if only != "" and not String(pg) in only.split(","):
@@ -51,6 +54,38 @@ func _ready() -> void:
 			await _check_tab(String(lang), String(t[0]))
 	print("介面檢查完成：問題 %d 個" % _issues)
 	get_tree().quit(0)
+
+
+## 假語言（2026-12-08 開發者）：--langs=long → 英文每個字串再加長 40%，提前抓出「再長一點就破版」的地方。
+## 加的是原字串裡的字母（不動 %d、%s 這些格式符號），地區代碼借用沒在用的 "eo"。
+var _long: Translation
+
+
+static func stretch(text: String) -> String:
+	var letters := ""
+	for ch in text:
+		if (ch >= "a" and ch <= "z") or (ch >= "A" and ch <= "Z"):
+			letters += ch
+	if letters == "":
+		return text
+	var n := ceili(text.length() * 0.4)
+	var pad := ""
+	while pad.length() < n:
+		pad += letters
+	return text + " " + pad.left(n)
+
+
+func _use_long_locale() -> void:
+	if _long == null:
+		_long = Translation.new()
+		_long.locale = "eo"
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/en.json"))
+		for k in d:
+			_long.add_message(k, stretch(String(d[k])))
+		TranslationServer.add_translation(_long)
+	I18n.current = "long"
+	TranslationServer.set_locale("eo")
+	load("res://scripts/ui/ui.gd").reset_font()
 
 
 const PAGES := ["main", "cabin", "settings", "credits", "daily", "map", "gallery", "custom", "records",

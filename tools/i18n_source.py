@@ -1856,6 +1856,8 @@ T = {
     # ---------- 2026-12-08 健檢後修改 ----------
     "那顆有數字的是炸彈，數字是倒數。這次時間很夠，不用急": ("The block with a number is a bomb, and the number counts down. There's plenty of time here, so no rush", "数字のあるブロックは爆弾で、数字はカウントダウン。今回は余裕たっぷりなので急がなくて大丈夫", "El bloque con número es una bomba y el número es la cuenta atrás. Aquí hay tiempo de sobra, sin prisa"),
     "綁在一起的兩塊會一起滑出，先看一眼就好": ("Two blocks tied together slide out as one. Just get to know them for now", "つながった2つのブロックはいっしょに出ていきます。まずは顔合わせ", "Dos bloques atados salen juntos. Por ahora, solo conócelos"),
+    # ---------- 2026-12-08 健檢後修改 ----------
+    "東西夠了，可以交給牠": ("You have what they asked for. Hand it over", "そろいました。渡してあげよう", "Ya tienes lo que pidió. Entrégaselo"),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}

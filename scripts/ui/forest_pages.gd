@@ -513,7 +513,7 @@ func show_pass() -> void:
 		_pass_pixel(p, lvl, xp, season_nm)
 		return
 	m._content.add_child(Ui.label(tr("%s通行證・一個月一期　到 %s（還剩 %d 天）") % [season_nm, SeasonPass.period_end(d), SeasonPass.days_left(d)], 24, Ui.DIM))
-	m._content.add_child(Ui.label(tr("等級 %d / %d　經驗 %d") % [lvl, SeasonPass.TIERS, xp], 30, Ui.ACCENT))
+	m._content.add_child(Ui.label(tr("等級 %d / %d　經驗 %d") % [lvl, SeasonPass.TIERS, xp], 30, Ui.TEXT))
 	var bar := ProgressBar.new()
 	bar.custom_minimum_size = Vector2(0, 26)
 	bar.max_value = SeasonPass.XP_PER_TIER
@@ -579,7 +579,7 @@ func _pass_pixel(p: Dictionary, lvl: int, xp: int, season_nm: String) -> void:
 	top.add_child(tv)
 	var maxed := lvl >= SeasonPass.TIERS
 	var into := SeasonPass.XP_PER_TIER if maxed else xp % SeasonPass.XP_PER_TIER
-	tv.add_child(Ui.label(tr("等級 %d / %d") % [lvl, SeasonPass.TIERS], 28, Ui.ACCENT, HORIZONTAL_ALIGNMENT_LEFT))
+	tv.add_child(Ui.label(tr("等級 %d / %d") % [lvl, SeasonPass.TIERS], 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
 	var bar := Control.new()
 	bar.custom_minimum_size = Vector2(0, 30)
 	bar.draw.connect(func():
@@ -876,7 +876,7 @@ func redeem_row() -> Control:
 	_redeem_edit.clear_button_enabled = true
 	_redeem_edit.text_submitted.connect(func(_t: String) -> void: _do_redeem())
 	h.add_child(_redeem_edit)
-	var b := Ui.button(tr("兌換"), Vector2(130, 72), Ui.ACCENT)
+	var b := Ui.button(tr("兌換"), Vector2(130, 72), Ui.ACCENT)  # 130 是最小寬度，字長會自己變寬
 	b.pressed.connect(_do_redeem)
 	h.add_child(b)
 	_redeem_hint = Ui.label(tr("點一下上面的框，就可以輸入"), 18, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
@@ -972,7 +972,7 @@ func show_character() -> void:
 	_ctabs.add_theme_constant_override("separation", 8)
 	m._content.add_child(_ctabs)
 	_cgrid = GridContainer.new()
-	_cgrid.columns = 5
+	_cgrid.columns = Ui.grid_cols(5)  # 2026-12-08：長語言 4 欄
 	_cgrid.add_theme_constant_override("h_separation", 8)
 	_cgrid.add_theme_constant_override("v_separation", 8)
 	m._content.add_child(_cgrid)
@@ -1063,7 +1063,7 @@ func _char_refresh() -> void:
 		nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(nl)
 		var enough: bool = SaveData.store.gold() >= price
-		var bb := Ui.button("%s %s" % [Scoring.comma(price), tr("金幣")], Vector2(200, 56), Ui.PALETTE[2] if enough else Ui.PANEL)
+		var bb := Ui.price_button(price, Vector2(200, 56), Ui.PALETTE[2] if enough else Ui.PANEL)
 		bb.add_theme_font_size_override("font_size", 20)
 		bb.pressed.connect(_buy_costume.bind(id))
 		row.add_child(bb)
@@ -1078,7 +1078,7 @@ func _char_refresh() -> void:
 func _cos_card(id: String, selected: bool) -> Control:
 	var owned := id == "" or Products.owns(SaveData.store, id)
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(124, 178)
+	b.custom_minimum_size = Vector2(Ui.grid_cell_w(124, 5), 178)
 	b.focus_mode = Control.FOCUS_NONE
 	var st := Ui.card_style(Color("#fde7c8") if selected else (Ui.PANEL if owned else Color("#efe6d6")), 16)
 	if selected:
@@ -1123,6 +1123,10 @@ func _cos_card(id: String, selected: bool) -> Control:
 	var sl := Ui.label(sub, 16, col)
 	Ui.fit_clip(sl, 12)  # 2026-11-30：西文「2,600 monedas」超出格子
 	sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if id != "" and not owned:  # 2026-12-08：價格改金幣圖示＋數字（各語言一樣寬）
+		sl.text = " "
+		var pt: Control = Ui.price_tag(int(Products.find(id)["price_gold"]), 18, Ui.DIM)
+		sl.add_child(pt)
 	v.add_child(sl)
 	b.pressed.connect(_pick_costume.bind(id))
 	return b
@@ -1142,7 +1146,7 @@ func _set_body(key: String) -> void:
 func _pet_card(id: String) -> Control:
 	var on := Products.pet_on(SaveData.store, id)
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(124, 178)
+	b.custom_minimum_size = Vector2(Ui.grid_cell_w(124, 5), 178)
 	b.focus_mode = Control.FOCUS_NONE
 	var st := Ui.card_style(Color("#eef6e8") if on else Color("#e9e2d6"), 16)
 	if on:
