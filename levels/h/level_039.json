@@ -141,8 +141,8 @@
 			3,
 			0,
 			3,
-			0,
-			0
+			7,
+			42
 		],
 		[
 			4,
@@ -427,5 +427,6 @@
 		"greedy_win_rate": 0.103,
 		"target_smart": 0.33,
 		"smart_win_rate": 0.387
-	}
+	},
+	"preview": "bomb"
 }

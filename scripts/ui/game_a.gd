@@ -575,12 +575,23 @@ func _auto_intro() -> String:
 			ABoard.Kind.CHAMELEON:
 				found.append("chameleon")
 	for k in ["tie", "bomb", "chameleon"]:
-		if k in found and not k in SaveData.store.data["seen_intro"]:
+		# 預告關（level.preview）只放一顆讓人先看過，不跳正式的介紹卡，留給正式登場那一關
+		if k in found and not k in SaveData.store.data["seen_intro"] and k != String(level.get("preview", "")):
 			return k
 	return ""
 
 
+## 機制提前（2026-12-08 開發者）：新機制正式登場的前一章尾端，先放一顆不會出事的，只跳一行小字
+const PREVIEWS := {
+	"bomb": "那顆有數字的是炸彈，數字是倒數。這次時間很夠，不用急",
+	"tie": "綁在一起的兩塊會一起滑出，先看一眼就好",
+}
+
+
 func _show_intro() -> void:
+	var pv := String(level.get("preview", ""))
+	if PREVIEWS.has(pv) and not pv in SaveData.store.data["seen_intro"]:
+		Ui.toast(self, tr(PREVIEWS[pv]), 4.0)
 	var key := String(level.get("intro", ""))
 	if key == "" or key in SaveData.store.data["seen_intro"]:
 		key = _auto_intro()

@@ -133,8 +133,8 @@
 			3,
 			3,
 			0,
-			0,
-			0
+			7,
+			42
 		],
 		[
 			3,
@@ -433,5 +433,6 @@
 		"states": 60018,
 		"traps_complete": false,
 		"solver_nodes": 1349
-	}
+	},
+	"preview": "bomb"
 }

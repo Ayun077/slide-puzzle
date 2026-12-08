@@ -1777,5 +1777,7 @@
  "三星：不撞牆＋連消一次": "3 stars: no bumps + one chain",
  "連消！+%d": "Chain! +%d",
  "（連消 +%d）": " (chain +%d)",
- "沒撞牆！再連消一次（連續兩下都消除）就有三顆星": "No bumps! Clear on two taps in a row for the third star"
+ "沒撞牆！再連消一次（連續兩下都消除）就有三顆星": "No bumps! Clear on two taps in a row for the third star",
+ "那顆有數字的是炸彈，數字是倒數。這次時間很夠，不用急": "The block with a number is a bomb, and the number counts down. There's plenty of time here, so no rush",
+ "綁在一起的兩塊會一起滑出，先看一眼就好": "Two blocks tied together slide out as one. Just get to know them for now"
 }

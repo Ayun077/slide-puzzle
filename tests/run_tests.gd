@@ -3289,5 +3289,18 @@ func _test_camp_harvest_landmarks() -> void:
 				ch_n += 1
 	check(ch_n >= 170, "主線兩種難度大多數關卡都有連消走法（%d / 200）" % ch_n)
 	check("board.chain_star = _chain_on and ABoard.chain_star_level(level, level_no)" in obs_src and "+ chain_pts" in obs_src, "遊戲畫面：主線才算連消加分與第 3 顆星")
+	# 2026-12-08 開發者：機制提前——炸彈（41 關正式教）先在 39 關放一顆不會爆的、綁定（61 關）先在 59 關放一組
+	for pv_p in ["a", "h"]:
+		var pv39: Dictionary = LevelLib.load_level(pv_p, 39)
+		var pv_bombs := (pv39["blocks"] as Array).filter(func(b): return int(b[4]) == ABoard.Kind.BOMB)
+		check(String(pv39.get("preview", "")) == "bomb" and pv_bombs.size() == 1 and int(pv_bombs[0][5]) >= (pv39["blocks"] as Array).size(), "%s 第 39 關：一顆引信比整關還長的炸彈" % pv_p)
+		var pv59: Dictionary = LevelLib.load_level(pv_p, 59)
+		var pv_ties := (pv59["blocks"] as Array).filter(func(b): return int(b[4]) == ABoard.Kind.TIED)
+		check(String(pv59.get("preview", "")) == "tie" and pv_ties.size() == 2, "%s 第 59 關：一組綁定方塊" % pv_p)
+		for pv_d in [pv39, pv59]:
+			var pv_s = load("res://scripts/proto_a/a_solver.gd").new()
+			pv_s.setup(pv_d)
+			check(pv_s.replay_ok(pv_d["solution"]), "%s 預告關照內建解走得完" % pv_p)
+	check("k != String(level.get(\"preview\", \"\"))" in obs_src and "Ui.toast(self, tr(PREVIEWS[pv])" in obs_src, "預告關只跳一行小字，不佔掉正式登場那關的介紹卡")
 	check(ABoard.tray_heat(2, 5) == 0 and ABoard.tray_heat(3, 5) == 1 and ABoard.tray_heat(4, 5) == 2 and ABoard.tray_heat(4, 6) == 1, "托盤剩 2 格開始升溫、剩 1 格危險")
 	check(not "剩餘方塊 %d" in obs_src, "關卡中不再顯示剩餘方塊／托盤／用時那一列")
