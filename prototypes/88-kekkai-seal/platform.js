@@ -9,6 +9,9 @@
   function detect() {
     if (root.CrazyGames && root.CrazyGames.SDK) return 'crazygames';
     if (root.AndroidBridge && typeof root.AndroidBridge.showRewardedAd === 'function') return 'android';
+    // 上架的 App 外殼還沒接 AdMob 與 Google Play 付款（2026-12-09 首版）：
+    // 不能跑網頁試玩的「模擬購買／模擬廣告」，改成不賣東西、原本要看廣告的獎勵直接給。
+    if (root.Capacitor && typeof root.Capacitor.isNativePlatform === 'function' && root.Capacitor.isNativePlatform()) return 'app-lite';
     return 'web';
   }
 
@@ -178,6 +181,7 @@
           }
         });
       }
+      if (env === 'app-lite') return Promise.resolve(true); // 首版 App 沒有廣告：直接給獎勵
       return simulate(reason);
     },
 

@@ -120,7 +120,10 @@
 - 遊戲在 Android 每次開啟都會對帳一次：清單有 `remove_ads` 就補發，沒有就收回（退款）。「恢復購買」按鈕走同一條路。
 - 定價：永久執照 NT$150（2026-12-08 由 120 調整；程式裡是商店沒回報價格時的預設顯示 `LICENSE_PRICE_FALLBACK`，實際價格要在 Play Console 設）。
 - **直購勾玉**（2026-12-08）：事務所「道具」分頁的「勾玉直購」，一律 NT$1 換 20 勾玉（`MAGATAMA_PER_NTD`），四檔 `magatama_600`／`1800`／`3000`／`6000` = NT$30／90／150／300（`MAGATAMA_PACKS`）。消耗型、可重複買：原生端要先 consume 成功再回報 `__kekkaiPurchaseResult(sku, true)`，遊戲收到 true 才入帳。CrazyGames 版不顯示。
-- 尚未做：真正的 Android 外殼與 Play Billing；Play Console 的商品與價格要開發者自己建。
+- Android 外殼（`prototypes/kekkai-seal-android`，1.0.1）已接 Play Billing 9.1.0 與 AdMob 激勵廣告，原生碼在 `MainActivity.java`（上面四個介面全實作：勾玉先 consume 再發、執照 acknowledge、ITEM_ALREADY_OWNED 會補處理）。
+  - AdMob 目前是 Google 官方測試 ID，寫在 `android/app/src/main/res/values/strings.xml` 的 `admob_app_id`、`admob_rewarded_id`，上架前換成正式 ID。
+  - Play Console 的商品（`remove_ads`、`magatama_600/1800/3000/6000`）要開發者自己建，建好前價格顯示預設值、按購買會失敗回 false。
+  - 沒有 AndroidBridge 的 App 外殼（舊版）會落到 `app-lite`：不賣東西、廣告獎勵直接給，避免出現網頁試玩的模擬購買。
 
 ## 八、主線 100 關（2026-12-08）
 
