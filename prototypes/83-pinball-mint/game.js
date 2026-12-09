@@ -5158,7 +5158,7 @@
               <canvas id="parlorMarbleCv" width="26" height="26"></canvas>
               <div class="parlor-counter-txt">
                 <strong>${T(mObj, 'name')}</strong>
-                <span>${T(mObj, 'stat')}</span>
+                <span>${escHtml(T(mObj, 'stat')).replace(/\s*·\s*/g, '<br>')}</span>
               </div>
             </div>
             ${regArtInfo ? `
@@ -7380,10 +7380,21 @@
     const hero = document.createElement('button');
     hero.type = 'button';
     hero.className = 'shop-hero';
-    hero.innerHTML = `<span class="shop-ribbon">${L('限購一次', '1回限り', 'Once only')}${sOff > 0 ? `・${sOff}% OFF` : ''}</span>
-      <canvas width="112" height="112"></canvas>
-      <span class="shop-hero-text"><strong>${escHtml(starter.title)}</strong><small>${L(`${U} ${sN.toLocaleString()} ＋ 對戰御守一個 ＋ 限定落款`, `金塊${sN.toLocaleString()}＋御守＋限定落款`, `${sN.toLocaleString()} ingots + a charm + exclusive seal`)}</small><em class="shop-hero-bonus">${sBonusTxt}</em></span>
-      <span class="shop-price">NT$${sP}</span>`;
+    // 版面：左上「限購一次」、右上折扣章；內容一行一樣；下面一排放原價（劃掉）＋售價。字級放大的手機也不會被拆成怪行
+    const sOrig = Math.round(sN * SHOP_INGOT_PACKS[0].price / SHOP_INGOT_PACKS[0].n);
+    hero.innerHTML = `<span class="shop-ribbon">${L('限購一次', '1回限り', 'Once only')}</span>
+      ${sOff > 0 ? `<span class="shop-off-stamp"><b>${sOff}%</b>OFF</span>` : ''}
+      <span class="shop-hero-main">
+        <canvas width="112" height="112"></canvas>
+        <span class="shop-hero-text"><strong>${escHtml(starter.title)}</strong>
+          <span class="shop-hero-list">
+            <span>${U} ${sN.toLocaleString()}</span>
+            <span>${L('對戰御守・寬口拉桿', '対戦御守・広口レバー', 'Wide Plunger charm')}</span>
+            <span>${L('限定勝利落款', '限定落款', 'Exclusive win seal')}</span>
+          </span>
+        </span>
+      </span>
+      <span class="shop-hero-buy">${sOff > 0 ? `<s>${L('原價', '通常', 'Was')} NT$${sOrig}</s>` : ''}<span class="shop-price">NT$${sP}</span></span>`;
     drawModeIcon(hero.querySelector('canvas'), 'starter');
     hero.addEventListener('click', () => openModeSheet(starter));
     hubContent.appendChild(hero);
