@@ -3949,7 +3949,7 @@
   let activeTab = 'stages';
   let shopView = 'store'; // 商店分頁：'store' 金錠兌換 | 'upgrades' 齒輪改造 | 'marbles' 彈珠收藏
   let codexView = 'quests'; // 手帖懸賞分頁：'quests' 懸賞任務 | 'keepsake' 名物帳
-  let hubStageView = (save.settings && save.settings.homeView === 'map') ? 'map' : 'parlor'; // 'parlor' | 'map' | 'region' | 'challenge'
+  let hubStageView = 'parlor'; // 'parlor' | 'map' | 'region' | 'challenge' | 'versus'；首頁一律是店面
   let parlorDisplayCh = null;
   let parlorDemoRaf = null;
   let activeVistaFxRafs = [];
@@ -4897,13 +4897,13 @@
     const ingotBox = document.querySelector('.ingot-box');
     if (ingotBox) ingotBox.title = L('持有金錠', '所持金塊', 'Ingots');
     if (editNameBtn && editNameBtn.firstChild) {
-      editNameBtn.firstChild.textContent = L('名札：', '名札：', 'Name: ');
+      editNameBtn.firstChild.textContent = ''; // 招牌上只放圓章＋名字，標籤省掉
       const lastTxt = editNameBtn.lastChild;
       if (lastTxt && lastTxt.nodeType === 3) lastTxt.textContent = L(' [改]', ' [変更]', ' [Edit]');
     }
     const loadMid = document.querySelector('.loadout-mid');
     if (loadMid && loadMid.childNodes.length >= 2) loadMid.childNodes[0].textContent = L('珠：', '玉：', 'Ball: ');
-    openGuideBtn.textContent = L('新手手習', '手習帳', 'Guide');
+    openGuideBtn.textContent = L('手習', '手習帳', 'Guide');
     settingsBtn.textContent = L('設定', '設定', 'Set');
     if (musicMenuBtn) musicMenuBtn.textContent = L('曲目', '曲目', 'BGM');
     updateSignboardVinyl();
@@ -4965,6 +4965,7 @@
 
     settingsTitle.textContent = L('機台設定帳', '機台設定帳', 'Cabinet Settings');
     lblLang.textContent = L('顯示語言', '表示言語', 'Language');
+    { const ls = document.getElementById('lblSound'); if (ls) ls.textContent = L('聲音開關', 'サウンド', 'Sound'); }
     if (lblBgmVol && lblBgmVol.firstChild) lblBgmVol.firstChild.textContent = L('配樂音量 ', 'BGM音量 ', 'BGM Vol ');
     if (lblSfxVol && lblSfxVol.firstChild) lblSfxVol.firstChild.textContent = L('音效音量 ', '効果音音量 ', 'SFX Vol ');
     bgmVolVal.textContent = `${save.settings.bgmVol ?? 80}%`;
@@ -5082,32 +5083,24 @@
         playChapterStory(newlyUnlocked[0], () => openUnlockModal(newlyUnlocked[0]));
       }
 
-      if (hubStageView === 'parlor' || hubStageView === 'map' || hubStageView === 'challenge' || hubStageView === 'versus') {
+      // 店面不再有子分頁；番付圖、天下御免、對戰道場是從店面點進去的頁面，頂端只留一條「返回店面」
+      if (hubStageView === 'map' || hubStageView === 'challenge' || hubStageView === 'versus') {
         const bar = document.createElement('div');
-        bar.className = 'sub-filter-bar';
-        const navOpts = [
-          { id: 'parlor', label: L('遊技場店面', '遊技場店頭', 'Parlor') },
-          { id: 'map', label: L('番付圖', '番付地図', 'Map') }
-        ];
-        if (clearedCnt >= 2) {
-          navOpts.push({ id: 'challenge', label: L('天下御免', '天下御免', 'Challenges') });
-          navOpts.push({ id: 'versus', label: L('對戰道場', '対戦道場', 'Versus') });
-        }
-        navOpts.forEach(opt => {
-          const b = document.createElement('button');
-          b.className = `sub-pill ${hubStageView === opt.id ? 'active' : ''}`;
-          b.textContent = opt.label;
-          b.addEventListener('click', () => {
-            hubStageView = opt.id;
-            if (opt.id === 'parlor' || opt.id === 'map') {
-              if (!save.settings) save.settings = {};
-              save.settings.homeView = opt.id;
-              persist();
-            }
-            renderHub();
-          });
-          bar.appendChild(b);
-        });
+        bar.className = 'sub-filter-bar back-bar';
+        const back = document.createElement('button');
+        back.className = 'sub-pill';
+        back.type = 'button';
+        back.textContent = L('‹ 店面', '‹ 店頭', '‹ Parlor');
+        back.addEventListener('click', () => { hubStageView = 'parlor'; sfxWoodThud(); renderHub(); });
+        const ttl = document.createElement('span');
+        ttl.className = 'region-nav-title';
+        ttl.textContent = hubStageView === 'map'
+          ? L('番付圖', '番付地図', 'Map')
+          : hubStageView === 'challenge'
+            ? L('天下御免', '天下御免', 'Challenges')
+            : L('對戰道場', '対戦道場', 'Versus');
+        bar.appendChild(back);
+        bar.appendChild(ttl);
         hubContent.appendChild(bar);
       }
 
@@ -5131,13 +5124,6 @@
         const regArtSt = fStages.find(st => getStageArtifact(st.id));
         const regArtInfo = regArtSt ? getStageArtifact(regArtSt.id) : null;
         const regArtOwned = !!(regArtInfo && (save.artifacts || []).includes(regArtInfo.piece.id));
-        const stageKs = getStageArtifact(displayStage.id);
-        const stageKsNeeded = !!(stageKs && !(save.artifacts || []).includes(stageKs.piece.id));
-        const sealText = stageKsNeeded
-          ? L('名物挑戰！', '名物挑戦！', 'Keepsake!')
-          : displayStage.boss
-            ? L('首領決戰！', 'ボス戦！', 'Boss!')
-            : L('推薦出陣', 'おすすめ', 'Featured');
         const showPaging = unlockedChapters.length >= 2;
 
         const hero = document.createElement('div');
@@ -5156,17 +5142,16 @@
             ${showPaging ? `<button id="parlorPrevChBtn" class="parlor-vista-nav prev" type="button" title="上一地區">‹</button><button id="parlorNextChBtn" class="parlor-vista-nav next" type="button" title="下一地區">›</button>` : ''}
             <div class="parlor-vista-overlay">
               <div class="parlor-vista-top">
-                <span class="parlor-region-badge">${L(ci.zh, ci.ja, ci.en)}</span>
+                <button id="parlorMapBtn" class="parlor-map-btn" type="button">${L('番付圖', '番付地図', 'Map')}</button>
                 <span class="parlor-clear-pill">${L(`本區制霸 ${fCleared}/3`, `制覇 ${fCleared}/3`, `${fCleared}/3 Clear`)}</span>
               </div>
-              <div class="parlor-vista-bottom">
+              <div class="parlor-vista-bottom" id="parlorVistaBottom">
                 <strong>${L(vi.zh, vi.ja, vi.en)} · ${L(gm.zh, gm.ja, gm.en)}</strong>
                 <small>${L(gm.descZh, gm.descJa, gm.descEn)}</small>
               </div>
             </div>
-            <span class="parlor-sticker-seal">${sealText}</span>
           </div>
-          <div class="parlor-counter-row">
+          <div class="parlor-counter-row compact">
             <div class="parlor-counter-item">
               <canvas id="parlorMarbleCv" width="26" height="26"></canvas>
               <div class="parlor-counter-txt">
@@ -5176,17 +5161,18 @@
               ${ownedRecoId ? `<button id="parlorQuickSwapBtn" class="parlor-quick-swap" type="button">${L('一鍵換珠', '相性玉へ', 'Swap')}</button>` : ''}
             </div>
             ${regArtInfo ? `
-              <div class="parlor-counter-item right">
+              <div class="parlor-counter-item right${tabUnlocked.codex ? ' tappable' : ''}" id="parlorKsItem">
                 <canvas id="parlorKsCv" width="26" height="26"></canvas>
                 <div class="parlor-counter-txt">
                   <strong>${T(regArtInfo.piece, 'name')}</strong>
-                  <span>${regArtOwned ? L('★本區名物已藏', '★所持済', '★Owned') : L(`名物目標 $${regArtInfo.piece.minScore}`, `目標 $${regArtInfo.piece.minScore}`, `Goal $${regArtInfo.piece.minScore}`)}</span>
+                  <span>${regArtOwned ? L('★本區名物已藏', '★所持済', '★Owned') : L(`名物目標 $${regArtInfo.piece.minScore}`, `目標 $${regArtInfo.piece.minScore}`, `Goal $${regArtInfo.piece.minScore}`)} · ${(save.artifacts || []).length}/9</span>
                 </div>
               </div>
             ` : ''}
           </div>
+          <div class="parlor-cta-row">
           <button id="parlorPlayBtn" class="enamel-btn primary parlor-plunger-cta" type="button">
-            <span class="plunger-knob-tag">${L('拉桿進台', '発射', 'LAUNCH')}</span>
+            <span class="plunger-knob-tag">${displayStage.boss && canAffordNext ? L('首領戰', 'ボス戦', 'BOSS') : L('拉桿進台', '発射', 'LAUNCH')}</span>
             <span>${
               canAffordNext
                 ? (fFee === 0
@@ -5195,12 +5181,9 @@
                 : L(`金錠不足 (需 ${fFee}錠) · 進第壹關打錢`, `金塊不足 (必要 ${fFee}) · 第一台無料`, `Need ${fFee} · Farm Stage 1`)
             }</span>
           </button>
-          <div class="parlor-sub-actions">
-            <button id="parlorRegionBtn" class="enamel-btn secondary" type="button">${L(`【${ci.zh}】關卡列表`, `【${ci.ja}】の盤一覧`, `${ci.en} stages`)}</button>
-            <button id="parlorFarmBtn" class="enamel-btn secondary${claimableQ ? ' hot' : ''}" type="button">${claimableQ
-              ? L(`懸賞可領 +${claimableQ.reward}`, `懸賞受取 +${claimableQ.reward}`, `Quest +${claimableQ.reward}`)
-              : L(`第壹關打錢台 +${stage0FarmReward()}起`, `第一台で稼ぐ +${stage0FarmReward()}〜`, `Farm Stage 1 +${stage0FarmReward()}`)}</button>
+          <button id="parlorRegionBtn" class="enamel-btn secondary parlor-list-btn" type="button">${L('關卡<br>列表', '盤<br>一覧', 'All<br>stages')}</button>
           </div>
+          ${claimableQ ? `<button id="parlorFarmBtn" class="enamel-btn secondary hot parlor-quest-btn" type="button">${L(`懸賞可領 +${claimableQ.reward} 錠 ›`, `懸賞受取 +${claimableQ.reward} ›`, `Quest reward +${claimableQ.reward} ›`)}</button>` : ''}
         `;
         drawMarbleShowa(hero.querySelector('#parlorMarbleCv').getContext('2d'), mObj, 13, 13, 10, false);
         const pKsCv = hero.querySelector('#parlorKsCv');
@@ -5242,11 +5225,36 @@
           sfxWoodThud();
           renderHub();
         });
-        hero.querySelector('#parlorFarmBtn').addEventListener('click', () => {
-          if (claimableQ) { activeTab = 'codex'; codexView = 'quests'; sfxWoodThud(); renderHub(); }
-          else startStage(0, 'campaign');
+        const farmBtn = hero.querySelector('#parlorFarmBtn');
+        if (farmBtn) farmBtn.addEventListener('click', () => { activeTab = 'codex'; codexView = 'quests'; sfxWoodThud(); renderHub(); });
+        hero.querySelector('#parlorMapBtn').addEventListener('click', e => {
+          e.stopPropagation();
+          hubStageView = 'map';
+          sfxWoodThud();
+          renderHub();
         });
+        // 機關說明平常只顯示一行，點一下展開全文
+        const vBottom = hero.querySelector('#parlorVistaBottom');
+        vBottom.addEventListener('click', () => vBottom.classList.toggle('expanded'));
+        const ksItem = hero.querySelector('#parlorKsItem');
+        if (ksItem && tabUnlocked.codex) {
+          ksItem.addEventListener('click', () => { activeTab = 'codex'; codexView = 'keepsake'; sfxWoodThud(); renderHub(); });
+        }
         hubContent.appendChild(hero);
+
+        // 對戰道場、天下御免：店面下方兩張入口（原本是子分頁）
+        const modes = document.createElement('div');
+        modes.className = 'parlor-mode-row';
+        if (clearedCnt >= 2) {
+          modes.innerHTML = `
+            <button type="button" class="parlor-mode-card versus" data-go="versus"><b>${L('對戰道場', '対戦道場', 'Versus Dojo')}</b><small>${L('排位・線上・店內師傅', 'ランク・オンライン・師匠', 'Ranked · Online · Bots')}</small></button>
+            <button type="button" class="parlor-mode-card" data-go="challenge"><b>${L('天下御免', '天下御免', 'Challenges')}</b><small>${L('每日番付・無盡千本', '本日の番付・無尽千本', 'Daily · Endless')}</small></button>`;
+          modes.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { hubStageView = b.dataset.go; sfxWoodThud(); renderHub(); }));
+        } else {
+          const left = 2 - clearedCnt;
+          modes.innerHTML = `<div class="parlor-mode-locked">${L(`再過 ${left} 關，開放「對戰道場」與「天下御免」`, `あと ${left} 盤クリアで「対戦道場」「天下御免」開放`, `Clear ${left} more to unlock Versus & Challenges`)}</div>`;
+        }
+        hubContent.appendChild(modes);
 
         if (walletOn()) hubContent.appendChild(homeFriendsPanel());
       } else if (hubStageView === 'map') {
@@ -5319,8 +5327,8 @@
 
         const mapBtn = document.createElement('button');
         mapBtn.className = 'sub-pill';
-        mapBtn.textContent = L('‹ 日本全圖', '‹ 全国図', '‹ Map');
-        mapBtn.addEventListener('click', () => { hubStageView = 'map'; renderHub(); });
+        mapBtn.textContent = L('‹ 店面', '‹ 店頭', '‹ Parlor');
+        mapBtn.addEventListener('click', () => { hubStageView = 'parlor'; parlorDisplayCh = activeChapter; sfxWoodThud(); renderHub(); });
 
         const prevBtn = document.createElement('button');
         prevBtn.className = 'sub-pill';
@@ -5341,16 +5349,10 @@
           renderHub();
         });
 
-        const trialBtn = document.createElement('button');
-        trialBtn.className = 'sub-pill';
-        trialBtn.textContent = L('挑戰', '挑戦', 'Trial');
-        trialBtn.addEventListener('click', () => { hubStageView = 'challenge'; renderHub(); });
-
         bar.appendChild(mapBtn);
         bar.appendChild(prevBtn);
         bar.appendChild(titleSpan);
         bar.appendChild(nextBtn);
-        bar.appendChild(trialBtn);
         hubContent.appendChild(bar);
 
         // Quick-Marble Bar + Regional Affinity Badge + Shopkeeper Loaner Marble
@@ -5404,16 +5406,8 @@
         const synNote = document.createElement('div');
         synNote.className = `qm-synergy-note ${synActive ? 'active' : ''}`;
         synNote.innerHTML = synActive
-          ? L(
-              `<strong>相性◎已啟動（${T(activeMObj, 'name')}）：</strong>${synReason ? synReason.zh : ''}`,
-              `<strong>相性◎発動中（${T(activeMObj, 'name')}）：</strong>${synReason ? synReason.ja : ''}`,
-              `<strong>Synergy Active (${T(activeMObj, 'name')}):</strong> ${synReason ? synReason.en : ''}`
-            )
-          : L(
-              `本區相性推薦：<strong>${recoNames}</strong> — ${synReason ? synReason.zh : ''}`,
-              `推奨相性玉：<strong>${recoNames}</strong> — ${synReason ? synReason.ja : ''}`,
-              `Recommended: <strong>${recoNames}</strong> — ${synReason ? synReason.en : ''}`
-            );
+          ? `<strong>${L('相性◎', '相性◎', 'Synergy◎')}</strong> ${synReason ? L(synReason.shortZh, synReason.shortJa, synReason.shortEn) : ''}`
+          : L(`本區推薦：<strong>${recoNames}</strong>`, `推奨玉：<strong>${recoNames}</strong>`, `Best here: <strong>${recoNames}</strong>`);
         hubContent.appendChild(synNote);
 
         const vistaInfo = CHAPTER_VISTA_INFO[activeChapter] || CHAPTER_VISTA_INFO[0];
@@ -5474,7 +5468,7 @@
           const canAfford = save.gems >= fee;
           const repeatEst = st.id === 0 ? stage0FarmReward() : Math.round(st.reward * 0.55);
           const card = document.createElement('div');
-          card.className = `showa-card ${st.boss ? 'boss-card full-span-card' : ''} ${stUnlocked ? '' : 'locked-card'}`;
+          card.className = `showa-card stage-card-compact ${st.boss ? 'boss-card full-span-card' : ''} ${stUnlocked ? '' : 'locked-card'}`;
           card.innerHTML = `
             <div class="showa-card-inner">
               <div class="card-title-row">
@@ -5485,9 +5479,9 @@
                 <canvas class="mini-board-cv" width="64" height="82"></canvas>
                 <div class="card-info">
                   <div class="stage-locale-tag" data-ch="${st.ch}">${stageLocale(st.id)}</div>
-                  <div>${st.boss ? `${L('首領','ボス','Boss')} ${T(BOSS_INFO[st.boss], 'tag')}` : `${L('首波','初回','Bill')} $${st.bills[0]}`}</div>
-                  ${st.boss ? `<div class="boss-rule-inline">${T(BOSS_INFO[st.boss], 'desc')}</div>` : ''}
-                  <div>${L('最高','最高','Best')} $${best} · ${st.bills.length}${L('波','波','W')} · ${fee === 0 ? L('免費入場','無料','Free') : L(`入場 ${fee}錠`, `入場 ${fee}`, `Fee ${fee}`)}</div>
+                  ${st.boss ? `<div class="card-boss-line">${L('首領','ボス','Boss')} ${T(BOSS_INFO[st.boss], 'tag')}</div>` : ''}
+                  <div>${fee === 0 ? L('免費入場','無料','Free') : L(`入場 ${fee}錠`, `入場 ${fee}`, `Fee ${fee}`)}${best > 0 ? ` · ${L('最高','最高','Best')} $${best}` : ''}</div>
+                  <div class="card-more">${st.boss ? `<div class="boss-rule-inline">${T(BOSS_INFO[st.boss], 'desc')}</div>` : ''}<div>${L('首波','初回','Bill')} $${st.bills[0]} · ${st.bills.length}${L('波','波','W')}</div></div>
                   ${(() => {
                     const artDrop = getStageArtifact(st.id);
                     if (!artDrop) return '';
@@ -5514,6 +5508,7 @@
           }
           const btn = card.querySelector('button');
           if (stUnlocked && canAfford) btn.addEventListener('click', () => startStage(st.id, 'campaign'));
+          card.querySelector('.card-mid').addEventListener('click', () => card.classList.toggle('expanded'));
           hubContent.appendChild(card);
         });
       } else {
@@ -7033,10 +7028,9 @@
       };
       el.innerHTML = `
         <div class="hf-head"><strong>${L('好友名冊', '友達名簿', 'Friends')}</strong>
-          <span>${list ? (list.length ? L(`在線 ${on}／${list.length}`, `オンライン ${on}／${list.length}`, `${on}/${list.length} online`) : '') : (d && d.error ? L('連不上伺服器', '接続できません', 'Offline') : L('讀取中…', '読み込み中…', 'Loading…'))}</span>
-          <em>${L('名冊 ›', '名簿 ›', 'All ›')}</em></div>
-        ${list && list.length ? `<div class="hf-list">${list.slice(0, 4).map(row).join('')}</div>`
-          : list ? `<p class="hf-empty">${L(`還沒有好友。把好友碼 <b>${escHtml(code)}</b> 給朋友，或點這裡輸入朋友的碼。`, `まだ友達がいません。コード <b>${escHtml(code)}</b> を交換しよう。`, `No friends yet. Share your code <b>${escHtml(code)}</b> or tap to add one.`)}</p>` : ''}
+          <span>${list ? (list.length ? L(`在線 ${on}／${list.length}`, `オンライン ${on}／${list.length}`, `${on}/${list.length} online`) : L(`好友碼 <b>${escHtml(code)}</b>`, `コード <b>${escHtml(code)}</b>`, `Code <b>${escHtml(code)}</b>`)) : (d && d.error ? L('連不上伺服器', '接続できません', 'Offline') : L('讀取中…', '読み込み中…', 'Loading…'))}</span>
+          <em>${list && !list.length ? L('加好友 ›', '友達追加 ›', 'Add ›') : L('名冊 ›', '名簿 ›', 'All ›')}</em></div>
+        ${list && list.length ? `<div class="hf-list">${list.slice(0, 4).map(row).join('')}</div>` : ''}
         ${list && list.length > 4 ? `<small class="hf-more">${L(`還有 ${list.length - 4} 位 ›`, `ほか ${list.length - 4} 人 ›`, `${list.length - 4} more ›`)}</small>` : ''}`;
       el.querySelectorAll('[data-join]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); sfxWoodThud(); netJoin(b.dataset.join); }));
     };
@@ -7476,8 +7470,8 @@
   bTabs.forEach(t => t.addEventListener('click', () => {
     activeTab = t.dataset.tab;
     if (activeTab === 'stages') {
-      const hv = save.settings && save.settings.homeView;
-      hubStageView = hv === 'map' ? 'map' : 'parlor';
+      hubStageView = 'parlor';
+      parlorDisplayCh = null;
     }
     if (activeTab === 'codex') codexView = 'quests';
     if (activeTab === 'rank') rankState.stale = true;
@@ -7690,7 +7684,8 @@
       if (save.gems < fee) {
         alert(L(`荷包比珠匣還空（這台要 ${fee} 錠）。博多屋台的老闆說第一台永遠不收錢，去打打零工吧。`, `財布が玉箱より軽い（この台は ${fee} 必要）。博多屋台の親父いわく、第1台はずっとタダだ。ひと稼ぎしておいで。`, `Your wallet is emptier than your ball tray (this table needs ${fee}). The Hakata stall owner says Stage 1 is always free. Go earn a little.`));
         run = null;
-        hubStageView = 'region';
+        hubStageView = 'parlor';
+        parlorDisplayCh = 0;
         activeChapter = 0;
         renderHub();
         return;
@@ -8086,7 +8081,8 @@
     unlockGoBtn.addEventListener('click', () => {
       closeUnlockModal();
       activeChapter = unlockTargetChapter;
-      hubStageView = 'region';
+      parlorDisplayCh = unlockTargetChapter;
+      hubStageView = 'parlor';
       activeTab = 'stages';
       sfxWoodThud();
       renderHub();
@@ -14295,7 +14291,8 @@
   }, true);
   backToHubBtn.addEventListener('click', () => {
     cgGameplayStop();
-    hubStageView = (run && run.mode !== 'campaign') ? 'challenge' : 'region';
+    hubStageView = (run && run.mode !== 'campaign') ? 'challenge' : 'parlor';
+    if (hubStageView === 'parlor') parlorDisplayCh = null;
     closeBossIntro(false);
     run = null;
     gameView.classList.remove('vs-mode');
@@ -14377,7 +14374,8 @@
   }
   modalHubBtn.addEventListener('click', () => {
     runWithMidgameAd(() => {
-      hubStageView = (run && run.mode !== 'campaign') ? 'challenge' : 'region';
+      hubStageView = (run && run.mode !== 'campaign') ? 'challenge' : 'parlor';
+      if (hubStageView === 'parlor') parlorDisplayCh = null;
       run = null;
       renderHub();
     });

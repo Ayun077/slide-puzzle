@@ -3747,3 +3747,92 @@ html[data-lang="ja"] .charm-cell.locked::after { content: '未解放'; }
 .home-friends .hf-row small { flex: 0 0 auto; }
 .home-friends .hf-row .fr-st { font-family: var(--font-body); font-size: 11px; letter-spacing: 0; }
 .home-friends .hf-row .enamel-btn { flex: 0 0 auto; width: auto; padding: 3px 12px; font-size: 12px; line-height: 1.4; min-height: 0; box-shadow: 0 2px 0 #4a1a14; }
+
+/* ===== 2026-12-09 主頁精簡三階段 ===== */
+/* 一、頂部三層併一層：樂／音收進設定，名札放進招牌，招牌壓成一列 */
+.signboard { padding: 2px; }
+.signboard-inner { padding: 3px 8px; gap: 6px; }
+.sign-title-col { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
+.sign-title-col h1 { font-size: 17px; line-height: 1.15; white-space: nowrap; }
+.sign-sub { display: none; }
+#editNameBtn.sign-name-btn {
+  align-self: flex-start; max-width: 100%; padding: 0; gap: 3px; background: none; border: none; box-shadow: none;
+  font-size: 10.5px; color: #d6c09d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
+}
+#editNameBtn.sign-name-btn strong { font-family: var(--font-display); font-size: 12px; color: #f5dc8c; overflow: hidden; text-overflow: ellipsis; }
+#editNameBtn.sign-name-btn::before { width: 15px; height: 15px; font-size: 9px; border-width: 1px; }
+.signboard .sign-vinyl-disc-wrap, .signboard .sign-vinyl-disc-wrap canvas { width: 38px; height: 38px; }
+.signboard .sign-vinyl-arm { height: 16px; }
+.purse-col, .signboard .purse-col { flex-direction: row; align-items: center; gap: 4px; }
+.purse-col .ingot-box, .purse-col .koban-box { padding: 2px 6px; gap: 4px; justify-content: flex-start; }
+.purse-col #ingotIcon { width: 22px; height: 15px; }
+.purse-col #kobanIcon { width: 11px; height: 15px; }
+.purse-col .ingot-nums small { font-size: 8.5px; }
+.purse-col .ingot-nums strong { font-size: 13px; }
+.sound-toggle.on { background: #2b1910; color: #f5dc8c; border-color: #c9973b; }
+
+/* 二、主分頁移到最下面，掛在內容框底下（頁籤朝下） */
+.brass-tabs.bottom-tabs {
+  grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  align-items: start; margin-bottom: 0; margin-top: -7px; padding: 0 2px;
+}
+.bottom-tabs .b-tab {
+  flex-direction: column; gap: 2px; padding: 5px 2px 6px; font-size: 11px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px));
+  border: 1.5px solid #5c3a1e; border-top: none;
+}
+.bottom-tabs .b-tab.active { padding: 6px 2px 8px; border: 2px solid #2b1910; border-top: 2px solid #f5ead2; }
+.bottom-tabs .b-tab::before { width: 18px; height: 18px; font-size: 11px; }
+html[data-lang="en"] .brass-tabs.bottom-tabs .b-tab, html[data-lang="ja"] .brass-tabs.bottom-tabs .b-tab { padding: 5px 2px 6px; font-size: 10px; }
+html[data-lang="en"] .brass-tabs.bottom-tabs .b-tab.active, html[data-lang="ja"] .brass-tabs.bottom-tabs .b-tab.active { padding: 6px 2px 8px; }
+@media (max-width: 420px) {
+  .bottom-tabs .b-tab, .bottom-tabs .b-tab.active { padding-left: 1px; padding-right: 1px; font-size: 10.5px; }
+}
+/* 番付圖／天下御免／對戰道場頂端只有「‹ 店面」＋標題 */
+.sub-filter-bar.back-bar { display: flex; align-items: center; gap: 6px; }
+.back-bar .sub-pill { flex: 0 0 auto; padding: 5px 12px; }
+.back-bar .region-nav-title { flex: 1; text-align: center; margin-right: 60px; font-family: var(--font-display); font-weight: 900; }
+
+/* 三、店面卡：只留制霸章、機關說明一行、拉桿旁放「列表」、下方兩張模式入口 */
+.parlor-map-btn {
+  font-family: var(--font-display); font-size: 12px; font-weight: 900; cursor: pointer;
+  background: rgba(168, 43, 36, 0.92); border: 1.5px solid #f0d078; color: #fff8ea; padding: 2px 9px;
+}
+.parlor-map-btn::after { content: ' ›'; }
+.parlor-vista-bottom { cursor: pointer; }
+.parlor-vista-bottom small { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.parlor-vista-bottom.expanded small { display: block; }
+.parlor-counter-row.compact .parlor-counter-item { padding: 3px 6px; }
+.parlor-counter-item.tappable { cursor: pointer; }
+.parlor-counter-item.tappable:hover { background: #fbf2de; }
+.parlor-cta-row { display: flex; gap: 6px; align-items: stretch; }
+.parlor-cta-row .parlor-plunger-cta { flex: 1; min-width: 0; }
+.parlor-cta-row .parlor-list-btn { flex: 0 0 auto; width: auto; padding: 3px 10px; font-size: 11px; line-height: 1.2; }
+.parlor-quest-btn.hot { border-color: var(--crimson); color: var(--crimson); background: #fff5db; }
+.parlor-mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.parlor-mode-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 7px 10px; text-align: left;
+  font-family: inherit; cursor: pointer; color: #e9d9b8;
+  background: linear-gradient(180deg, #432717, #2b1910); border: 2px solid #1a0d07; box-shadow: inset 0 0 0 1px #c9973b, 0 2px 0 rgba(36, 25, 18, 0.35);
+}
+.parlor-mode-card b { font-family: var(--font-display); font-size: 14px; color: #f5dc8c; }
+.parlor-mode-card b::after { content: ' ›'; }
+.parlor-mode-card small { font-size: 10.5px; opacity: 0.9; }
+.parlor-mode-card.versus { background: linear-gradient(180deg, #b8332a, #8a2019); }
+.parlor-mode-card.versus b { color: #fff3cf; }
+.parlor-mode-card:active { transform: translateY(1px); }
+.parlor-mode-locked { grid-column: 1 / -1; padding: 5px 8px; font-size: 11px; text-align: center; color: #6b5440; border: 1.5px dashed #b59b76; }
+.hf-head span b { font-family: var(--font-display); letter-spacing: 0.08em; color: var(--crimson); }
+
+/* 關卡列表：卡片只留產地、入場、名物；首波、波數、首領規則點卡片才展開 */
+.stage-card-compact .card-mid { cursor: pointer; }
+.stage-card-compact .card-more { display: none; font-size: 10.5px; color: #6b5440; }
+.stage-card-compact.expanded .card-more { display: block; }
+.stage-card-compact .card-info::after { content: '▾'; display: block; font-size: 10px; line-height: 1; color: #a08a6a; }
+.stage-card-compact.expanded .card-info::after { content: '▴'; }
+.stage-card-compact .card-boss-line { color: var(--crimson); font-weight: 700; }
+.hub-content:not(.mode-layout) > .chapter-vista-card .vista-caption-bar small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.parlor-cta-row .plunger-knob-tag { white-space: nowrap; flex: 0 0 auto; }
+.parlor-cta-row .parlor-plunger-cta { gap: 6px; padding: 7px 8px; font-size: 12.5px; line-height: 1.25; }
+.sign-title-col h1 { overflow: hidden; text-overflow: ellipsis; }
+html[data-lang="en"] .sign-title-col h1 { font-size: 11px; letter-spacing: 0; }
