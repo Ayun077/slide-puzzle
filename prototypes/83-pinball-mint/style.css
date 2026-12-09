@@ -3852,3 +3852,5 @@ html[data-lang="en"] .sign-title-col h1 { font-size: 11px; letter-spacing: 0; }
 /* 改造工坊標題不斷行，說明文字縮到右邊自己換行 */
 .workshop-head-title b { flex: 0 0 auto; white-space: nowrap; }
 .workshop-head-title small { min-width: 0; text-align: right; }
+/* 好友搜尋結果 */
+.fr-found { display: grid; gap: 6px; margin: 6px 0 4px; }

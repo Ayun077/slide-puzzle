@@ -587,6 +587,33 @@ begin
   return public.sp_friend_list();
 end $$;
 
+-- 用名字找人加好友（2026-12-09）：名字不唯一，回傳最多 8 位讓玩家看位階分辨；
+-- 完全同名排最前，再來是名字開頭相同、名字包含。輸入剛好是好友碼也找得到
+create or replace function public.sp_friend_find(p_q text)
+returns json language plpgsql stable security definer set search_path = public as $$
+declare
+  v_uid uuid := public.sp_uid();
+  v_q   text := left(btrim(coalesce(p_q, '')), 12);
+  v_pat text;
+begin
+  if v_q = '' then return '[]'::json; end if;
+  v_pat := replace(replace(replace(v_q, '\', '\\'), '%', '\%'), '_', '\_');
+  return coalesce((select json_agg(x) from (
+    select w.code, p.name, p.rating, coalesce(p.games, 0) as games,
+      coalesce(w.seen_at > now() - interval '5 minutes', false) as online,
+      exists (select 1 from public.sp_friends f where f.uid = v_uid and f.friend = w.uid) as friend
+    from public.vs_players p
+    join public.sp_wallets w on w.uid = p.auth_uid
+    where p.auth_uid is not null and p.auth_uid <> v_uid and w.code is not null
+      and (p.name ilike '%' || v_pat || '%' or w.code = upper(v_q))
+    order by (lower(p.name) = lower(v_q) or w.code = upper(v_q)) desc,
+      (p.name ilike v_pat || '%') desc, (w.seen_at > now() - interval '5 minutes') desc nulls last,
+      p.games desc, p.name
+    limit 8) x), '[]'::json);
+end $$;
+revoke execute on function public.sp_friend_find(text) from public, anon;
+grant execute on function public.sp_friend_find(text) to authenticated;
+
 -- 刪好友（兩邊都刪）
 create or replace function public.sp_friend_remove(p_code text)
 returns json language plpgsql volatile security definer set search_path = public as $$
