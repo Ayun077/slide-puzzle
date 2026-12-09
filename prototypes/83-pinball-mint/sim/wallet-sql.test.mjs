@@ -211,6 +211,14 @@ await db.query(`select public.sp_add_gold($1, 20000, 'seed', 'x')`, [U1]);
   check(Array.isArray(f.friends) && f.friends.length === 0 && f.max === 50, '一開始沒有好友');
   check(/friend self/.test((await tryAs(U1, `select public.sp_friend_add($1)`, [c1])).e || ''), '不能加自己');
   check(/no such code/.test((await tryAs(U1, `select public.sp_friend_add('ZZZZZZ')`)).e || ''), '不存在的碼');
+  // 用名字找人（2026-12-09）
+  let found = await as(U1, `select public.sp_friend_find('B')`);
+  check(Array.isArray(found) && found.length === 1 && found[0].code === c2 && found[0].name === 'B' && found[0].friend === false, '用名字找得到對方、還不是好友');
+  check((await as(U1, `select public.sp_friend_find('A')`)).length === 0, '找不到自己');
+  check((await as(U1, `select public.sp_friend_find($1)`, [c2.toLowerCase()]))[0].code === c2, '輸入好友碼也找得到');
+  check((await as(U1, `select public.sp_friend_find('%')`)).length === 0, '萬用字元 % 不會列出所有人');
+  check((await as(U1, `select public.sp_friend_find('   ')`)).length === 0, '空白不搜尋');
+  check(!(await tryAs(null, `select public.sp_friend_find('B')`)).ok, '沒登入不能搜尋');
   f = await as(U1, `select public.sp_friend_add($1)`, [c2.toLowerCase()]);
   check(f.friends.length === 1 && f.friends[0].code === c2 && f.friends[0].name === 'B' && f.friends[0].online === true, '加好友：看得到名字、剛同步過算在線');
   let g = await as(U2, 'select public.sp_friend_list()');
