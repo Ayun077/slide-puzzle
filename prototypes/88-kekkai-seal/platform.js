@@ -197,4 +197,28 @@
   };
 
   root.KekkaiPlatform = api;
+
+  // ---------- 廣告同意（歐盟／英國等地區，Google UMP；2026-12-10） ----------
+  // Android 外殼在啟動時跳同意視窗；這裡只在 Google 說「需要提供重新選擇入口」時，於設定選單顯示「廣告同意」那一列。
+  // AndroidBridge.privacyOptionsRequired() → 同步回傳 true/false；AndroidBridge.showPrivacyOptions() → 開 Google 的選項表單
+  function refreshAdPrivacyRow() {
+    const row = root.document && root.document.getElementById('homeAdPrivacyRow');
+    if (!row) return;
+    let need = false;
+    try {
+      need = detect() === 'android' && typeof root.AndroidBridge.privacyOptionsRequired === 'function'
+        && String(root.AndroidBridge.privacyOptionsRequired()) === 'true';
+    } catch (e) { need = false; }
+    row.classList.toggle('hidden', !need);
+  }
+  if (root.document) {
+    root.document.addEventListener('click', (e) => {
+      const t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest('#homeGearBtn')) refreshAdPrivacyRow();
+      if (t.closest('#homeAdPrivacyBtn')) {
+        try { root.AndroidBridge.showPrivacyOptions(); } catch (err) {}
+      }
+    }, true);
+  }
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -6882,3 +6882,5 @@ html[data-lang="en"] .home-next-go b { font-size: 12px; letter-spacing: 0; }
 html[data-lang="en"] #shrineOverlay #shopTabs .washi-tab { font-size: 10.5px; letter-spacing: 0; }
 /* 2026-12-09：盤面圓印「結界發動」在手機上被拆成「結界發／動」，改成兩字一行 */
 html:not([data-lang="en"]) .action-group .act-btn.cast-btn { padding-left: 14px; padding-right: 14px; line-height: 1.2; }
+/* 2026-12-10：設定選單的隱私權政策連結長得跟按鈕一樣 */
+#homePrivacyLink { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
