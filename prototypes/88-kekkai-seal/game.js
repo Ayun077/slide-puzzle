@@ -2061,9 +2061,13 @@
     eyeSvg.appendChild(blinkG);
     g.appendChild(eyeSvg);
     // 避 badge
-    g.appendChild(createSvgEl('rect', { x: -8, y: 12, width: 16, height: 12, rx: 5, ry: 5, fill: warned ? vermCol : bgShellCol, stroke: goldCol, 'stroke-width': 1 }));
-    const lbl = createSvgEl('text', { x: 0, y: 18.5, 'font-size': 9, 'font-weight': 800, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: warned ? '#ffffff' : goldCol });
-    lbl.textContent = '避';
+    // 「避」：英文版換成 OUT，徽章跟著加寬
+    const avoidTxt = trText('避');
+    const avoidW = avoidTxt.length > 1 ? 22 : 16;
+    g.appendChild(createSvgEl('rect', { x: -avoidW / 2, y: 12, width: avoidW, height: 12, rx: 5, ry: 5, fill: warned ? vermCol : bgShellCol, stroke: goldCol, 'stroke-width': 1 }));
+    const lbl = createSvgEl('text', { x: 0, y: 18.5, 'font-size': avoidTxt.length > 1 ? 7 : 9, 'font-weight': 800, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: warned ? '#ffffff' : goldCol });
+    lbl.setAttribute('data-no-i18n', '');
+    lbl.textContent = avoidTxt;
     g.appendChild(lbl);
     return g;
   }
@@ -2133,9 +2137,13 @@
     g.appendChild(createSvgEl('path', { d: 'M-5.5,-7 L-2.5,-6 M5.5,-7 L2.5,-6', stroke: vermCol, 'stroke-width': 1.4, 'stroke-linecap': 'round', fill: 'none' }));
     g.appendChild(createSvgEl('path', { d: 'M-6,2.2 Q0,4.6 6,2.2', stroke: vermCol, 'stroke-width': 1.4, fill: 'none' }));
     g.appendChild(createSvgEl('path', { d: 'M0,-12 L0,-9 M-1.5,-10.5 L1.5,-10.5', stroke: vermCol, 'stroke-width': 1, fill: 'none' }));
-    g.appendChild(createSvgEl('rect', { x: -8, y: 12, width: 16, height: 12, rx: 5, ry: 5, fill: warned ? vermCol : bgShellCol, stroke: goldCol, 'stroke-width': 1 }));
-    const lbl = createSvgEl('text', { x: 0, y: 18.5, 'font-size': 9, 'font-weight': 800, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: warned ? '#ffffff' : goldCol });
-    lbl.textContent = '避';
+    // 「避」：英文版換成 OUT，徽章跟著加寬
+    const avoidTxt = trText('避');
+    const avoidW = avoidTxt.length > 1 ? 22 : 16;
+    g.appendChild(createSvgEl('rect', { x: -avoidW / 2, y: 12, width: avoidW, height: 12, rx: 5, ry: 5, fill: warned ? vermCol : bgShellCol, stroke: goldCol, 'stroke-width': 1 }));
+    const lbl = createSvgEl('text', { x: 0, y: 18.5, 'font-size': avoidTxt.length > 1 ? 7 : 9, 'font-weight': 800, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: warned ? '#ffffff' : goldCol });
+    lbl.setAttribute('data-no-i18n', '');
+    lbl.textContent = avoidTxt;
     g.appendChild(lbl);
     return g;
   }
@@ -2403,7 +2411,7 @@
       tutNextBtn.textContent = '下一步';
       tutNextBtn.classList.remove('hidden');
     } else if (tutStep === 5) {
-      tutMsg.textContent = '【步驟 5｜檢查過關條件】看看下方四個條件：圈住妖怪、墨丸在外、數字全達標、一圈到底——全亮金燈就代表成功！卡關時也能按右下角「天眼通」拿提示。';
+      tutMsg.textContent = '【步驟 5｜檢查過關條件】看看下方三個條件：「單一閉合」是一圈到底、「妖怪入陣」是圈住妖怪又讓墨丸留在外面、「符數」是數字全達標——全亮金燈就代表成功！卡關時也能按右下角「天眼通」拿提示。';
       tutNextBtn.textContent = '下一步';
       tutNextBtn.classList.remove('hidden');
     } else {
@@ -5510,7 +5518,7 @@
     },
     {
       speaker: '00:02・紅線事務所',
-      text: '「第一封求救委託來自深夜的末班電鐵月台。準備好後，點擊『開始委託』，展開今晚的百鬼封印吧。」'
+      text: '「第一封求救委託來自深夜的末班電鐵月台。準備好後，點擊『接取委託』，展開今晚的百鬼封印吧。」'
     }
   ];
   let prologueSeen = false;
