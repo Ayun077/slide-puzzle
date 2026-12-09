@@ -1,0 +1,11 @@
+# 上架金鑰與密碼：絕對不要進 git（2026-12-10）
+keystore/
+android/keystore.properties
+*.jks
+*.keystore
+# 產生物
+node_modules/
+android/build/
+android/app/build/
+android/.gradle/
+android/local.properties

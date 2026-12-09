@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=93" />
+  <link rel="stylesheet" href="style.css?v=94" />
 </head>
 <body data-theme="kachiiro-yakou">
   <!-- Shared Atmospheric Altar Backdrop (Rotating Japanese Compass + Drifting Spirit Dust) -->
@@ -75,6 +75,8 @@
           <div class="home-settings-row"><span>聲音</span><button class="icon-btn text-pill-btn" id="homeSoundBtn" type="button" aria-label="音效開關">音・開</button></div>
           <div class="home-settings-row vol-row"><span>音樂</span><input class="vol-slider" id="bgmVolSlider" type="range" min="0" max="100" step="5" value="70" aria-label="音樂音量" /><span class="vol-val" id="bgmVolVal">70%</span></div>
           <div class="home-settings-row vol-row"><span>音效</span><input class="vol-slider" id="sfxVolSlider" type="range" min="0" max="100" step="5" value="85" aria-label="音效音量" /><span class="vol-val" id="sfxVolVal">85%</span></div>
+          <div class="home-settings-row"><span>隱私權</span><a class="icon-btn text-pill-btn" id="homePrivacyLink" href="https://shimenawa-game.netlify.app/privacy.html" target="_blank" rel="noopener">政策</a></div>
+          <div class="home-settings-row hidden" id="homeAdPrivacyRow"><span>廣告同意</span><button class="icon-btn text-pill-btn" id="homeAdPrivacyBtn" type="button">重新選擇</button></div>
         </div>
       </div>
     </header>
@@ -679,10 +681,10 @@
   <script src="generator.js?v=23"></script>
   <script src="daily.js?v=18"></script>
   <script src="audio.js?v=15"></script>
-  <script src="platform.js?v=3"></script>
+  <script src="platform.js?v=4"></script>
   <script src="game.js?v=88"></script>
-  <script src="i18n/en.js?v=32"></script>
-  <script src="i18n/ja.js?v=32"></script>
+  <script src="i18n/en.js?v=33"></script>
+  <script src="i18n/ja.js?v=33"></script>
   <script src="i18n/i18n.js?v=5"></script>
 </body>
 </html>
