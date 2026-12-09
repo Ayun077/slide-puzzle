@@ -5148,7 +5148,7 @@
                 <span class="parlor-clear-pill">${L(`本區制霸 ${fCleared}/3`, `制覇 ${fCleared}/3`, `${fCleared}/3 Clear`)}</span>
               </div>
               <div class="parlor-vista-bottom" id="parlorVistaBottom">
-                <strong>${L(vi.zh, vi.ja, vi.en)} · ${L(gm.zh, gm.ja, gm.en)}</strong>
+                <strong>${L(gm.zh, gm.ja, gm.en)}<i class="vista-more">ⓘ</i></strong>
                 <small>${L(gm.descZh, gm.descJa, gm.descEn)}</small>
               </div>
             </div>
@@ -5158,7 +5158,6 @@
               <canvas id="parlorMarbleCv" width="26" height="26"></canvas>
               <div class="parlor-counter-txt">
                 <strong>${T(mObj, 'name')}</strong>
-                <span>${escHtml(T(mObj, 'stat')).replace(/\s*·\s*/g, '<br>')}</span>
               </div>
             </div>
             ${regArtInfo ? `
@@ -5166,7 +5165,7 @@
                 <canvas id="parlorKsCv" width="26" height="26"></canvas>
                 <div class="parlor-counter-txt">
                   <strong>${T(regArtInfo.piece, 'name')}</strong>
-                  <span>${regArtOwned ? L('★本區名物已藏', '★所持済', '★Owned') : L(`名物目標 $${regArtInfo.piece.minScore}`, `目標 $${regArtInfo.piece.minScore}`, `Goal $${regArtInfo.piece.minScore}`)} · ${(save.artifacts || []).length}/9</span>
+                  <span>${regArtOwned ? L('★已收藏', '★所持済', '★Owned') : `$${regArtInfo.piece.minScore}`}</span>
                 </div>
               </div>
             ` : ''}
@@ -5177,9 +5176,9 @@
             <span>${
               canAffordNext
                 ? (fFee === 0
-                    ? L(`${stageTitle(displayStage)}（免費）`, `${stageTitle(displayStage)}（無料）`, `${stageTitle(displayStage)} (Free)`)
-                    : L(`${stageTitle(displayStage)}（入場 ${fFee}錠）`, `${stageTitle(displayStage)}（入場 ${fFee}）`, `${stageTitle(displayStage)} (${fFee})`))
-                : L(`金錠不足 (需 ${fFee}錠) · 進第壹關打錢`, `金塊不足 (必要 ${fFee}) · 第一台無料`, `Need ${fFee} · Farm Stage 1`)
+                    ? `${stageTitle(displayStage)}<small class="cta-fee">${L('免費', '無料', 'Free')}</small>`
+                    : `${stageTitle(displayStage)}<small class="cta-fee"><i class="pu ingot"></i>${fFee}</small>`)
+                : L(`金錠不足・先打第壹關`, `金塊不足・第一台へ`, `Need ${fFee} · Play Stage 1`)
             }</span>
           </button>
           <button id="parlorRegionBtn" class="enamel-btn secondary parlor-list-btn" type="button">${L('關卡<br>列表', '盤<br>一覧', 'All<br>stages')}</button>
@@ -5248,12 +5247,12 @@
         modes.className = 'parlor-mode-row';
         if (clearedCnt >= 2) {
           modes.innerHTML = `
-            <button type="button" class="parlor-mode-card versus" data-go="versus"><b>${L('對戰道場', '対戦道場', 'Versus Dojo')}</b><small>${L('排位・線上・店內師傅', 'ランク・オンライン・師匠', 'Ranked · Online · Bots')}</small></button>
-            <button type="button" class="parlor-mode-card" data-go="challenge"><b>${L('天下御免', '天下御免', 'Challenges')}</b><small>${L('每日番付・無盡千本', '本日の番付・無尽千本', 'Daily · Endless')}</small></button>`;
+            <button type="button" class="parlor-mode-card versus" data-go="versus"><b>${L('對戰道場', '対戦道場', 'Versus Dojo')}</b></button>
+            <button type="button" class="parlor-mode-card" data-go="challenge"><b>${L('天下御免', '天下御免', 'Challenges')}</b></button>`;
           modes.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { hubStageView = b.dataset.go; sfxWoodThud(); renderHub(); }));
         } else {
           const left = 2 - clearedCnt;
-          modes.innerHTML = `<div class="parlor-mode-locked">${L(`再過 ${left} 關，開放「對戰道場」與「天下御免」`, `あと ${left} 盤クリアで「対戦道場」「天下御免」開放`, `Clear ${left} more to unlock Versus & Challenges`)}</div>`;
+          modes.innerHTML = `<div class="parlor-mode-locked">${L(`對戰道場・天下御免：再過 ${left} 關開放`, `対戦・天下御免：あと ${left} 盤`, `Versus & Challenges: ${left} more`)}</div>`;
         }
         hubContent.appendChild(modes);
 
@@ -6090,7 +6089,7 @@
 
     const banner = document.createElement('div');
     banner.className = 'section-banner';
-    banner.innerHTML = `<span>${L('線上排位番付', 'オンライン番付', 'Online Ranking')}</span><small>${L('線上雙人對戰的積分', 'オンライン対戦のレート', 'Rating from online versus')}</small>`;
+    banner.innerHTML = `<span>${L('線上排位番付', 'オンライン番付', 'Online Ranking')}</span>`;
     hubContent.appendChild(banner);
 
     // ---- 自己的位階：漆板名札＋徽章＋位階階梯 ----
@@ -6130,7 +6129,7 @@
           `<span class="rank-perk-fee">${LADDER_FEES[i] ? L(`${LADDER_FEES[i]} 錠／場`, `${LADDER_FEES[i]}／戦`, `${LADDER_FEES[i]}/match`) : L('免入場費', '無料', 'Free')}</span>` +
           `<span class="rank-perk-gift ${gifts.length && got ? 'got' : ''}">${gifts.length ? gifts.map(g => `${catShort[g.cat]}「${esc(L(g.it.zh, g.it.ja, g.it.en))}」`).join('＋') + (got ? L('・已拿到', '・入手済み', ' · owned') : '') : '—'}</span></li>`;
       }).reverse().join('') +
-      `</ol><p>${L('入場費在開打時扣，不進對手口袋，贏了也不退。獎勵升上該位階就送，之後掉下來也不收回；外觀鋪買不到。', '入場料は開始時に消費され、相手には渡りません。報酬は昇格時に進呈、降格しても残ります。', 'The fee is spent when the match starts and never goes to your opponent. Rewards are granted on first reaching a tier and are kept.')}</p>`;
+      `</ol>`;
     hubContent.appendChild(perks);
 
     // ---- 前 50 名：番付板 ----
@@ -7023,7 +7022,7 @@
       };
       el.innerHTML = `
         <div class="hf-head"><strong>${L('好友名冊', '友達名簿', 'Friends')}</strong>
-          <span>${list ? (list.length ? L(`在線 ${on}／${list.length}`, `オンライン ${on}／${list.length}`, `${on}/${list.length} online`) : L('輸入名字就能加', '名前で追加できます', 'Add by name')) : (d && d.error ? L('連不上伺服器', '接続できません', 'Offline') : L('讀取中…', '読み込み中…', 'Loading…'))}</span>
+          <span>${list ? (list.length ? L(`在線 ${on}／${list.length}`, `オンライン ${on}／${list.length}`, `${on}/${list.length} online`) : '') : (d && d.error ? L('連不上伺服器', '接続できません', 'Offline') : L('讀取中…', '読み込み中…', 'Loading…'))}</span>
           <em>${list && !list.length ? L('加好友 ›', '友達追加 ›', 'Add ›') : L('名冊 ›', '名簿 ›', 'All ›')}</em></div>
         ${list && list.length ? `<div class="hf-list">${list.slice(0, 4).map(row).join('')}</div>` : ''}
         ${list && list.length > 4 ? `<small class="hf-more">${L(`還有 ${list.length - 4} 位 ›`, `ほか ${list.length - 4} 人 ›`, `${list.length - 4} more ›`)}</small>` : ''}`;
@@ -7128,7 +7127,7 @@
     const all = Math.floor(walletGold() / 10) * 10;
     return {
       icon: 'ingot', title: L('換金錠', '金塊に両替', 'Get Ingots'),
-      tag: L('御用金 1 換金錠 1', '御用金1→金塊1', '1 Koban = 1 ingot'), badge: '1:1',
+      tag: L('御用金換金錠', '御用金→金塊', 'Koban → ingots'), badge: '1:1',
       sheet: () => ({
         info: [
           L('御用金 1 換金錠 1，沒有上限。金錠是單機用的（升級、彈珠、唱片、關卡與排位入場費），換了就不能換回來。', '御用金1を金塊1に。上限なし。金塊は一人用（強化・玉・曲・入場料）で、戻せません。', '1 Koban = 1 ingot, no limit. Ingots are for solo play and fees; this cannot be undone.'),
@@ -7234,7 +7233,7 @@
     card.innerHTML = `<div class="charm-pouch-head"><strong>${L(`賽季通行證・${mn[0]}`, `シーズンパス・${mn[1]}`, `Season Pass · ${mn[2]}`)}</strong><span>${L(`第 ${lv}/${N} 階・${ps.pts} 點`, `${lv}/${N} 段・${ps.pts}`, `Tier ${lv}/${N} · ${ps.pts} pts`)}</span></div>
       <div class="pass-bar"><i style="width:${Math.min(100, ps.pts / (PASS.step * N) * 100)}%"></i></div>
       <p class="pass-hint">${lv >= N ? L('本季已滿階', '今季は最終段に到達', 'Season complete')
-        : L(`再 <b>${PASS.step * (lv + 1) - ps.pts}</b> 點升第 ${lv + 1} 階`, `次の段まであと <b>${PASS.step * (lv + 1) - ps.pts}</b>`, `<b>${PASS.step * (lv + 1) - ps.pts}</b> pts to tier ${lv + 1}`)}<small>${L('對戰、闖關、無盡、每日番付都拿得到點', '対戦・ステージ・無限・日替わりで獲得', 'Earn from versus, stages, endless and daily')}</small></p>
+        : L(`再 <b>${PASS.step * (lv + 1) - ps.pts}</b> 點升第 ${lv + 1} 階`, `次の段まであと <b>${PASS.step * (lv + 1) - ps.pts}</b>`, `<b>${PASS.step * (lv + 1) - ps.pts}</b> pts to tier ${lv + 1}`)}</p>
       <div class="pass-grid"></div><div class="pass-act"></div>`;
     const road = card.querySelector('.pass-grid');
     for (let i = 0; i < N; i++) {
@@ -7366,7 +7365,8 @@
     // 主打：新手包（限購一次）
     // 折扣：和最小包比每單位的價錢便宜幾成（多送 100% = 50% OFF），御守與落款另計
     const sN = SHOP_STARTER.n, sP = SHOP_STARTER.price;
-    const sOff = Math.round((1 - (sP / sN) / (SHOP_INGOT_PACKS[0].price / SHOP_INGOT_PACKS[0].n)) * 100);
+    const sRef = SHOP_INGOT_PACKS.find(p => p.price === sP) || SHOP_INGOT_PACKS[0];
+    const sOff = Math.round((1 - (sP / sN) / (sRef.price / sRef.n)) * 100);
     const sBonusTxt = sOff > 0
       ? (walletOn() ? L(`御用金 ${sOff}% OFF`, `御用金 ${sOff}% OFF`, `Koban ${sOff}% off`) : L(`金錠 ${sOff}% OFF`, `金塊 ${sOff}% OFF`, `Ingots ${sOff}% off`))
       : (walletOn() ? L('御用金原價', '御用金は通常価格', 'Koban at base rate') : L('金錠原價', '金塊は通常価格', 'Ingots at base rate'));
@@ -7381,7 +7381,6 @@
     hero.type = 'button';
     hero.className = 'shop-hero';
     // 版面：左上「限購一次」、右上折扣章；內容一行一樣；下面一排放原價（劃掉）＋售價。字級放大的手機也不會被拆成怪行
-    const sOrig = Math.round(sN * SHOP_INGOT_PACKS[0].price / SHOP_INGOT_PACKS[0].n);
     hero.innerHTML = `<span class="shop-ribbon">${L('限購一次', '1回限り', 'Once only')}</span>
       ${sOff > 0 ? `<span class="shop-off-stamp"><b>${sOff}%</b>OFF</span>` : ''}
       <span class="shop-hero-main">
@@ -7394,7 +7393,7 @@
           </span>
         </span>
       </span>
-      <span class="shop-hero-buy">${sOff > 0 ? `<s>${L('原價', '通常', 'Was')} NT$${sOrig}</s>` : ''}<span class="shop-price">NT$${sP}</span></span>`;
+      <span class="shop-hero-buy">${sRef.price === sP ? `<em class="shop-hero-ref">${L(`同價平常 ${sRef.n.toLocaleString()}`, `通常 ${sRef.n.toLocaleString()}`, `Usually ${sRef.n.toLocaleString()}`)}</em>` : ''}<span class="shop-price">NT$${sP}</span></span>`;
     drawModeIcon(hero.querySelector('canvas'), 'starter');
     hero.addEventListener('click', () => openModeSheet(starter));
     hubContent.appendChild(hero);
@@ -7433,7 +7432,7 @@
     const mTimes = Math.round(mTotal / mSame * 10) / 10;
     appendModeTiles([
       {
-        icon: 'monthly', title: L('月卡', '月パス', 'Monthly Card'), tag: L(`立刻 ${M.now}・每天 ${M.daily}・約 ${mTimes} 倍`, `即時${M.now}・毎日${M.daily}・約${mTimes}倍`, `${M.now} now · ${M.daily}/day · ~${mTimes}x`), badge: `NT$${M.price}`,
+        icon: 'monthly', title: L('月卡', '月パス', 'Monthly Card'), tag: L(`划算約 ${mTimes} 倍`, `約${mTimes}倍お得`, `${M.now} now · ${M.daily}/day · ~${mTimes}x`), badge: `NT$${M.price}`,
         sheet: shopPaidSheet([
           L(`買下立刻拿 ${M.now} ${U}，之後 30 天每天登入領 ${M.daily}，合計 ${mTotal.toLocaleString()} ${U}。`, `即時${M.now}、以後30日間毎日${M.daily}、計${mTotal.toLocaleString()}。`, `${M.now} now, then ${M.daily} a day for 30 days: ${mTotal.toLocaleString()} total.`)
         ], `NT$${M.price}`)
