@@ -3888,3 +3888,29 @@ html[data-lang="en"] .sign-title-col h1 { font-size: 11px; letter-spacing: 0; }
 .pass-legend { flex-wrap: wrap; gap: 4px 12px; align-items: center; }
 .pass-legend span { display: inline-flex; align-items: center; gap: 4px; }
 .pass-legend .sw { margin-right: 0; }
+
+/* 2026-12-09：主頁內容左右內距對稱。原本左 8px、右 0（右邊留給捲軸），手機的捲軸不佔寬度，整塊看起來偏右、右框被卡片蓋住 */
+#hubContent { padding-left: 6px; padding-right: 6px; }
+
+/* 2026-12-09 新手包重排：右上折扣章、內容逐行、原價劃掉＋售價一排 */
+.shop-hero { flex-direction: column; align-items: stretch; gap: 8px; padding: 26px 12px 10px; }
+.shop-hero-main { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.shop-hero-text { min-width: 0; gap: 4px; }
+.shop-hero-text strong { font-size: 20px; line-height: 1.1; }
+.shop-hero-list { display: flex; flex-direction: column; gap: 2px; font-family: var(--font-body); font-size: 12.5px; font-weight: 700; color: #fbe7c8; }
+.shop-hero-list span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shop-hero-list span::before { content: '・'; color: var(--brass-hi); }
+.shop-off-stamp {
+  position: absolute; top: 6px; right: 8px; z-index: 1; width: 58px; height: 58px; border-radius: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1;
+  font-family: var(--font-display); font-weight: 900; font-size: 11px; letter-spacing: 0.05em; color: #7e1f19;
+  background: radial-gradient(circle at 40% 35%, #fff1b8, #f0c860 70%, #c9973b); border: 2px solid #2b1b12;
+  box-shadow: 0 0 0 2px #f5dc8c inset, 0 2px 0 rgba(0,0,0,.35); transform: rotate(-12deg);
+}
+.shop-off-stamp b { font-size: 19px; letter-spacing: 0; }
+.shop-hero-buy { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.shop-hero-buy s { font-family: var(--font-body); font-size: 12px; font-weight: 700; color: #f0bfae; text-decoration-thickness: 2px; white-space: nowrap; }
+.shop-hero .shop-price { font-size: 17px; padding: 5px 18px; white-space: nowrap; }
+/* 價目牌價格按鈕：數字長（NT$1,190）時不超出按鈕 */
+.shop-pack .shop-price { padding-left: 4px; padding-right: 4px; letter-spacing: -0.02em; }
+
