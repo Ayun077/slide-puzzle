@@ -6069,9 +6069,9 @@ html[data-lang="ja"] .hang-tag-txt { font-size: 11px; letter-spacing: 0; }
     linear-gradient(0deg, transparent calc(50% - 1.5px), rgba(62, 38, 24, 0.55) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px));
 }
 .home-perch { z-index: 1; }
-.home-cat { z-index: 2; height: clamp(64px, 44%, 110px); }
-.home-perch-left { left: -6px; height: clamp(60px, 50%, 130px); }
-.home-perch-right { right: -6px; height: clamp(76px, 62%, 160px); }
+.home-cat { z-index: 2; height: clamp(56px, 36%, 92px); }
+.home-perch-left { left: -6px; height: clamp(58px, 38%, 100px); }
+.home-perch-right { right: -6px; height: clamp(70px, 46%, 120px); }  /* 2026-12-09 開發者：書櫃太大擋到月亮→書櫃與墨丸一起縮小，仍比墨丸高 */
 
 /* =========================================================
    永久執照（去廣告買斷）：事務所「執照」分頁、附贈外觀、模擬購買視窗
