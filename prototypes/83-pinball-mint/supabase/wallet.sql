@@ -151,11 +151,13 @@ insert into public.sp_items (item, price, q) values
   ('crest:q_yuki', 3000, null), ('trail:q_konayuki', 3000, null), ('seal:q_yukimi', 2500, null)
 on conflict (item) do update set price = excluded.price, q = excluded.q;
 
+-- 2026-12-09 門檻全部 x0.2（封頂 NT$10,000）；先清掉舊門檻，免得重跑時留下舊列
+delete from public.sp_spend_tiers;
 insert into public.sp_spend_tiers (spend, gold, item) values
-  (150, 300, null), (300, 600, null), (1000, null, 'charm:toll'), (1500, 1200, null), (3000, null, 'charm:free'),
-  (4000, 2400, null), (5000, null, 'gpart:senryo'), (6500, 3000, null), (8000, null, 'charm:spare'),
-  (10000, null, 'marble:kinshachi'), (12500, 4800, null), (18000, null, 'charm:bell'), (22000, 7200, null),
-  (25000, null, 'gpart:raiko'), (30000, 9000, null), (40000, 12000, null), (45000, null, 'marble:goyo'), (50000, null, 'charm:chest')
+  (30, 300, null), (60, 600, null), (200, null, 'charm:toll'), (300, 1200, null), (600, null, 'charm:free'),
+  (800, 2400, null), (1000, null, 'gpart:senryo'), (1300, 3000, null), (1600, null, 'charm:spare'),
+  (2000, null, 'marble:kinshachi'), (2500, 4800, null), (3600, null, 'charm:bell'), (4400, 7200, null),
+  (5000, null, 'gpart:raiko'), (6000, 9000, null), (8000, 12000, null), (9000, null, 'marble:goyo'), (10000, null, 'charm:chest')
 on conflict (spend) do update set gold = excluded.gold, item = excluded.item;
 
 -- ---------- 內部工具 ----------
