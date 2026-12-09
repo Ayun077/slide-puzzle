@@ -1884,6 +1884,9 @@ T = {
     "完美通關排行": ("Perfect clear ranking", "パーフェクトクリアランキング", "Ranking de despejes perfectos"),
     "成績＝第一次完美通關用時減掉連消加分（每 1 分算 1 秒），只列前 10 名和你": ("Score = time of your first perfect clear minus your chain bonus (1 point = 1 second). Showing the top 10 and you", "成績＝初めてのパーフェクトクリアのタイムから連続消しボーナスを引いたもの（1点＝1秒）。上位10人とあなたを表示", "Resultado = tiempo de tu primer despeje perfecto menos tu bonus de cadena (1 punto = 1 segundo). Se muestran los 10 mejores y tú"),
     "（連消 −%d 秒）": (" (chain −%ds)", "（連続消し −%d秒）", " (cadena −%d s)"),
+    "連鎖 ×%d": ("Chain ×%d", "連鎖 ×%d", "Cadena ×%d"),
+    "同色、同方向排在一起的方塊，會整串一起滑出！": ("Same-color blocks lined up in the same direction slide out together as a train!", "同じ色・同じ向きで並んだブロックは、列ごといっしょに滑り出ます！", "¡Los bloques del mismo color en fila y en la misma dirección salen juntos como un tren!"),
+    "連鎖！消除後，剛好能湊成一組的方塊會自動滑出": ("Chain! After a clear, a block that completes a set slides out on its own", "連鎖！消したあと、ちょうどそろうブロックが自動で滑り出します", "¡Cadena! Tras un despeje, el bloque que completa un grupo sale solo"),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}

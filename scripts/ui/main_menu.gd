@@ -964,10 +964,10 @@ func show_trial() -> void:
 	_header("試做關卡", show_settings)
 	var box := _scroll_box()
 	box.add_child(_wrap_label("還沒放進主線的試做關卡。玩完請告訴 Claude 感想。", 22, Ui.DIM))
-	# 連消改版試玩（2026-12-09）：三個開關，主線與無限模式都套用（下一關開始生效）
-	box.add_child(_wrap_label("連消改版（主線、無限模式都會套用，下一次開始關卡生效）", 24, Ui.TEXT))
+	# 連消改版試玩（2026-12-09）：串滑出（主線＋無限）與連鎖（無限）已正式上線，這裡只剩還在試的「連擊不斷」
+	box.add_child(_wrap_label("連消改版試玩（下一次開始關卡生效；開著時不記完美通關成績）", 24, Ui.TEXT))
 	var cf: Dictionary = SaveData.combo_flags()
-	for spec in [["train", "串滑出：點後面那塊，前方同色同方向的整串一起出去"], ["react", "連鎖：消除後，能直接湊成一組的方塊自動滑出（最多 3 次）"], ["keep", "連擊：托盤多一對也不算斷"]]:
+	for spec in [["keep", "連擊：托盤多一對也不算斷"]]:
 		var key: String = spec[0]
 		var on := int(cf.get(key, 0)) != 0
 		var cb := Ui.button(("［開］" if on else "［關］") + String(spec[1]), Vector2(0, 76), Ui.ACCENT if on else Ui.PANEL)

@@ -1803,5 +1803,8 @@
  "（過第 %d 關開放）": " (se abre al superar el nivel %d)",
  "完美通關排行": "Ranking de despejes perfectos",
  "成績＝第一次完美通關用時減掉連消加分（每 1 分算 1 秒），只列前 10 名和你": "Resultado = tiempo de tu primer despeje perfecto menos tu bonus de cadena (1 punto = 1 segundo). Se muestran los 10 mejores y tú",
- "（連消 −%d 秒）": " (cadena −%d s)"
+ "（連消 −%d 秒）": " (cadena −%d s)",
+ "連鎖 ×%d": "Cadena ×%d",
+ "同色、同方向排在一起的方塊，會整串一起滑出！": "¡Los bloques del mismo color en fila y en la misma dirección salen juntos como un tren!",
+ "連鎖！消除後，剛好能湊成一組的方塊會自動滑出": "¡Cadena! Tras un despeje, el bloque que completa un grupo sale solo"
 }

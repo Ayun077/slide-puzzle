@@ -423,8 +423,9 @@ func start() -> void:
 		return
 	var cf: Dictionary = SaveData.combo_flags()
 	if not is_push:
-		board.train_exit = bool(cf.get("train", false))
-		board.chain_react = int(cf.get("react", 0))
+		# 2026-12-09 開發者定案：主線、無限都上串滑出，無限再加連鎖（補對）；連擊不斷只留在試做頁開關
+		board.train_exit = true
+		board.chain_react = 2 if is_endless else 0
 		board.combo_keep = bool(cf.get("keep", false))
 	view.keep = {}
 	if is_endless:
@@ -1015,13 +1016,15 @@ func _on_tap(i: int) -> void:
 				await _anim_exit(res)
 			else:
 				await _anim_train([res] + train_es)
+				if _tip_once("tip_train"):
+					Ui.toast(self, tr("同色、同方向排在一起的方塊，會整串一起滑出！"), 2.4)
 			if res.has("pair"):
 				Sfx.play_slide()
 				await _anim_exit(res["pair"])
 			for e: Dictionary in reacts:
 				# 連鎖：停一下讓玩家看到是哪一塊，再自動滑出（第 k 次 ×(k+1)）
 				var k := int(e["react"])
-				_pop("連鎖 ×%d" % (k + 1), Color("#ffd35a"))
+				_pop(tr("連鎖 ×%d") % (k + 1), Color("#ffd35a"))
 				Sfx.play("clear", 1.0 + 0.15 * k)
 				view.pressed_block = -1
 				await get_tree().create_timer(0.22).timeout
@@ -1029,6 +1032,8 @@ func _on_tap(i: int) -> void:
 				Sfx.play_slide()
 				await _anim_exit(e)
 			view.keep = {}
+			if not reacts.is_empty() and _tip_once("tip_react"):
+				Ui.toast(self, tr("連鎖！消除後，剛好能湊成一組的方塊會自動滑出"), 2.4)
 			if board.combo_keep and int(res.get("streak", 0)) >= 2 and int(res.get("clears", 0)) > 0:
 				Ui.toast(self, "連擊 %d" % int(res["streak"]), 0.8)
 			await _anim_falls()
@@ -1189,7 +1194,8 @@ func _do_hint() -> void:
 	if is_push:
 		r = PSolver.new().solve(pboard, 3000)
 	else:
-		r = FlagSolver.new().solve_from(board, 40000) if board.train_exit or board.chain_react > 0 else ASolver.new().solve_from(board, 300000)
+		# 串滑出只是多了新走法，舊解題器（只會單塊滑出）找到的解照樣成立；連鎖會自動動到別的方塊，才要用認得新規則的搜尋
+		r = FlagSolver.new().solve_from(board, 40000) if board.chain_react > 0 else ASolver.new().solve_from(board, 300000)
 	if r["solvable"]:
 		if not _spend("hint"):
 			return
@@ -1796,7 +1802,7 @@ func _check_end() -> void:
 				first_perfect = SaveData.store.mark_perfect(proto, level_no)
 				# 選關排行榜：只記第一次完美過關的耗時（2026-11-27）
 				# 2026-12-09：連消加分一起記，排行成績 = 用時 − 連消加分；開著連消試玩旗標（規則不同）時不記
-				var trial_rules := board.train_exit or board.chain_react > 0 or board.combo_keep
+				var trial_rules := board.combo_keep
 				if not trial_rules and SaveData.store.record_perfect_time(proto, level_no, _elapsed(), chain_pts):
 					Leaderboard.submit_level_time(proto, level_no, _elapsed(), chain_pts)
 			new_best = SaveData.record_score(proto, level_no, score)

@@ -1803,5 +1803,8 @@
  "（過第 %d 關開放）": " (opens after level %d)",
  "完美通關排行": "Perfect clear ranking",
  "成績＝第一次完美通關用時減掉連消加分（每 1 分算 1 秒），只列前 10 名和你": "Score = time of your first perfect clear minus your chain bonus (1 point = 1 second). Showing the top 10 and you",
- "（連消 −%d 秒）": " (chain −%ds)"
+ "（連消 −%d 秒）": " (chain −%ds)",
+ "連鎖 ×%d": "Chain ×%d",
+ "同色、同方向排在一起的方塊，會整串一起滑出！": "Same-color blocks lined up in the same direction slide out together as a train!",
+ "連鎖！消除後，剛好能湊成一組的方塊會自動滑出": "Chain! After a clear, a block that completes a set slides out on its own"
 }
