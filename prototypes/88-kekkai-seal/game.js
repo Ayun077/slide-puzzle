@@ -65,7 +65,43 @@
     { id: 'fx_none', name: '素印', desc: '蓋下去就好，不多做花樣。', cost: 0 },
     { id: 'fx_kinpun', name: '金粉', desc: '落印時揚起一圈金粉。', cost: 400 },
     { id: 'fx_sumi', name: '墨濺', desc: '蓋得太用力，墨點濺了一圈。', cost: 400 },
-    { id: 'fx_sakura', name: '櫻吹雪', desc: '結案時飄過一陣花瓣。', cost: 500 }
+    { id: 'fx_sakura', name: '櫻吹雪', desc: '結案時飄過一陣花瓣。', cost: 500 },
+    { id: 'fx_paw', name: '貓爪拍印', desc: '結案時伸出一隻黑貓爪，「啪」一下把朱印拍下去。', cost: 600 }
+  ];
+  // 墨丸裝扮、事務所擺設、盤面紙貓分身、零食
+  const CAT_ACC_STYLES = [
+    { id: 'acc_none', name: '紅繩金鈴', desc: '老宮司親手繫上的封印鈴，扯了會被咬。', cost: 0 },
+    { id: 'acc_ribbon', name: '巫女蝴蝶結', desc: '小鈴送的紅白結，走起路來叮噹作響。', cost: 300 },
+    { id: 'acc_raincoat', name: '小黃雨衣', desc: '超討厭下雨卻硬被套上的斗篷，耳朵還露在外面。', cost: 400 },
+    { id: 'acc_foxmask', name: '祭典狐面', desc: '側戴在耳邊的小狐面，嘴硬說是「辦案偽裝」。', cost: 500 },
+    { id: 'acc_glasses', name: '老宮司的舊眼鏡', desc: '鏡框大到一直滑落鼻尖，戴上講話更毒舌。', cost: 500 },
+    { id: 'acc_kabuto', name: '紙盔武士兜', desc: '用廢符紙摺成的小頭盔，很有手工感。', cost: 600 },
+    { id: 'acc_nekomata', name: '七十年前・妖貓原貌', desc: '雙尾燃起青白幽火的原本姿態，卷四結案後開放。', cost: 1200, requireChapter: 4 }
+  ];
+  const CAT_FURN_STYLES = [
+    { id: 'furn_none', name: '空地', desc: '只有書櫃跟地板，墨丸愛躺哪就躺哪。', cost: 0 },
+    { id: 'furn_fishbowl', name: '小魚乾陶碗', desc: '裝滿炙烤小魚乾的粗陶碗，點一下會護食哈氣。', cost: 300 },
+    { id: 'furn_mokugyo', name: '木魚貓抓板', desc: '雕成木魚形狀的抓板，抓起來會叩叩叩地響。', cost: 400 },
+    { id: 'furn_kappa', name: '百鬼錄涼枕', desc: '攤在河童那一頁的冰涼枕頭，夏天最搶手。', cost: 500 },
+    { id: 'furn_teaser', name: '紙垂逗貓棒', desc: '垂在半空的注連紙垂，輕輕一碰墨丸就撲上來。', cost: 600 },
+    { id: 'furn_kotatsu', name: '事務所暖桌', desc: '冬天必備被爐，墨丸常鑽進去只露兩條尾巴。', cost: 800 }
+  ];
+  const PAPER_CAT_STYLES = [
+    { id: 'pc_classic', name: '素紙貓', desc: '墨丸照規矩剪出來的白紙式神。', cost: 0 },
+    { id: 'pc_gold', name: '金箔摺紙貓', desc: '用金箔和紙摺出的高級分身，閃得有點誇張。', cost: 400 },
+    { id: 'pc_ink', name: '炭墨塗鴉貓', desc: '蘸濃墨隨手刷出來的黑貓剪影，意外有氣勢。', cost: 400 },
+    { id: 'pc_crooked', name: '歪耳失敗作', desc: '耳朵剪歪、尾巴太短，墨丸堅持這是藝術。', cost: 500 }
+  ];
+  const CAT_SNACKS = [
+    { id: 'niboshi', name: '炙烤小魚乾', cost: 50, max: 9, bond: 5, buffType: 'freeHint', buffName: '下關免費天眼通 +1', desc: '墨丸的最愛。餵食後羈絆 +5、吐露一句秘辛，下一關多 1 次免費天眼通。' },
+    { id: 'dango', name: '抹茶糰子', cost: 80, max: 9, bond: 8, buffType: 'magaBonus', buffName: '下關勾玉 +30%', desc: '微苦回甘的茶點。餵食後羈絆 +8、吐露一句秘辛，下一關過關勾玉 +30%。' },
+    { id: 'catnip', name: '貓薄荷香包', cost: 100, max: 9, bond: 12, buffType: 'double', buffName: '下關天眼通+1＆勾玉+30%', desc: '讓雙尾貓又理智斷線的禁藥。羈絆 +12，同時獲得免費天眼通與勾玉加成。' }
+  ];
+  const CAT_BOND_TIERS = [
+    { min: 0, lv: 1, title: '毒舌前輩' },
+    { min: 25, lv: 2, title: '嘴硬搭檔' },
+    { min: 70, lv: 3, title: '第二把鑰匙' },
+    { min: 150, lv: 4, title: '生死之交' }
   ];
   // 首頁佈置：圓窗外的月色、注連繩上的紙垂
   const MOON_STYLES = [
@@ -136,6 +172,7 @@
     { id: 'kitsune', name: '狐火線', desc: '纏著青白狐火的繩，燒不斷。', cost: 500 },
     { id: 'hotaru', name: '螢火線', desc: '夏夜河邊收來的螢光，整條線一明一滅。', cost: 700 },
     { id: 'kinran', name: '金襴線', desc: '朱線外頭裹一層金暈，老字號才用得起。', cost: 800 },
+    { id: 'sumi_paw', name: '墨跡線', desc: '像毛筆沾墨拖過，線尾偶爾冒出小小貓爪印。', cost: 500 },
     { id: 'akebono', name: '曙線', desc: '第一次撐到天亮時拿到的繩，染著黎明的橘紅。', cost: 0, unlock: 'dawn' },
     { id: 'shiju', name: '紫綬線', desc: '掛著永久執照的事務所才領得到的紫繩。', cost: 0, unlock: 'license' }
   ];
@@ -163,12 +200,16 @@
     fx: { defs: FX_STYLES, base: 'fx_none' },
     moon: { defs: MOON_STYLES, base: 'mn_full' },
     shide: { defs: SHIDE_STYLES, base: 'sd_shiro' },
-    bgm: { defs: RECORD_STYLES, base: 'bg_home' }
+    bgm: { defs: RECORD_STYLES, base: 'bg_home' },
+    catAcc: { defs: CAT_ACC_STYLES, base: 'acc_none' },
+    catFurn: { defs: CAT_FURN_STYLES, base: 'furn_none' },
+    paperCat: { defs: PAPER_CAT_STYLES, base: 'pc_classic' }
   };
   // 事務所各分頁裡有哪幾區
   const SHOP_SECTIONS = {
     look: [['thread', '紅線'], ['stamp', '封印章'], ['fx', '封印演出'], ['paper', '和紙'], ['fuda', '符紙']],
-    decor: [['moon', '圓窗的月'], ['shide', '紙垂'], ['bgm', '留聲機']]
+    decor: [['moon', '圓窗的月'], ['shide', '紙垂'], ['bgm', '留聲機']],
+    sumimaru: [['catAcc', '墨丸裝扮'], ['catFurn', '事務所擺設'], ['paperCat', '盤面紙貓分身']]
   };
 
   // DOM refs
@@ -205,6 +246,10 @@
   const homeCaseImg = document.getElementById('homeCaseImg');
   const homeCaseCat = document.getElementById('homeCaseCat');
   const homeCatBubble = document.getElementById('homeCatBubble');
+  const homeCatFurniture = document.getElementById('homeCatFurniture');
+  const homeCatTray = document.getElementById('homeCatTray');
+  const catBondPill = document.getElementById('catBondPill');
+  const catFeedPop = document.getElementById('catFeedPop');
   const homeCaseTitle = document.getElementById('homeCaseTitle');
   const homeNextThumb = document.getElementById('homeNextThumb');
   const homeCaseProg = document.getElementById('homeCaseProg');
@@ -221,6 +266,8 @@
   const shopPreview = document.getElementById('shopPreview');
   const shopPreviewStamp = document.getElementById('shopPreviewStamp');
   const shopPreviewCap = document.getElementById('shopPreviewCap');
+  const shopCatPreview = document.getElementById('shopCatPreview');
+  const shopCatMeta = document.getElementById('shopCatMeta');
   const shopTabs = document.getElementById('shopTabs');
   const stampWeekRange = document.getElementById('stampWeekRange');
   const stampWeekTitle = document.getElementById('stampWeekTitle');
@@ -423,7 +470,8 @@
     const def = {
       magatama: 0,
       shrine: { stele: 0 },
-      items: { revive: 0 },
+      items: { revive: 0, niboshi: 0, dango: 0, catnip: 0 },
+      cat: { bond: 0, pets: 0, fed: 0, buff: null },
       daily: { lastDate: '', streak: 0, seals: 0, sealTotal: 0, perfectDays: 0, tally: null, history: {}, weekClaims: [] },
       // lamps：曾點亮到第幾盞（決定可選的出發點）；lampGot：今天各盞燈的獎勵是否已領
       endless: { best: 0, lamps: 0, dawns: 0, last: 0, lastStart: 1, lampDate: '', lampGot: [0, 0, 0] },
@@ -433,7 +481,7 @@
       sealedYokai: [],
       flawlessYokai: [],
       chapterClaims: [],
-      look: { thread: 'shu', stamp: 'fu', paper: 'ai', fuda: 'fd_shiro', fx: 'fx_none', moon: 'mn_full', shide: 'sd_shiro', bgm: 'bg_home', owned: ['shu', 'fu', 'ai'] },
+      look: { thread: 'shu', stamp: 'fu', paper: 'ai', fuda: 'fd_shiro', fx: 'fx_none', moon: 'mn_full', shide: 'sd_shiro', bgm: 'bg_home', catAcc: 'acc_none', catFurn: 'furn_none', paperCat: 'pc_classic', owned: ['shu', 'fu', 'ai'] },
       gaiden: [],
       perks: { noAds: false }
     };
@@ -452,6 +500,7 @@
         magatama: (Number(parsed.magatama) || 0) + newlyRefunded,
         shrine: { stele: Number(oldShrine.stele) || 0 },
         items: { ...def.items, ...(parsed.items || {}) },
+        cat: { ...def.cat, ...(parsed.cat || {}) },
         daily: { ...def.daily, ...(parsed.daily || {}) },
         endless: { ...def.endless, ...(parsed.endless || {}) },
         refund,
@@ -513,7 +562,33 @@
   }
 
   function getFreeHints() {
-    return BASE_FREE_HINTS;
+    const buff = meta.cat && meta.cat.buff;
+    const extra = (buff && buff.left > 0 && (buff.type === 'freeHint' || buff.type === 'double')) ? 1 : 0;
+    return BASE_FREE_HINTS + extra;
+  }
+
+  function getCatBondInfo() {
+    const bond = (meta.cat && meta.cat.bond) || 0;
+    let tier = CAT_BOND_TIERS[0];
+    let next = CAT_BOND_TIERS[1] || null;
+    for (let i = 0; i < CAT_BOND_TIERS.length; i++) {
+      if (bond >= CAT_BOND_TIERS[i].min) {
+        tier = CAT_BOND_TIERS[i];
+        next = CAT_BOND_TIERS[i + 1] || null;
+      }
+    }
+    const span = next ? (next.min - tier.min) : 1;
+    const pct = next ? Math.min(100, Math.round(((bond - tier.min) / span) * 100)) : 100;
+    return { bond, lv: tier.lv, title: tier.title, nextMin: next ? next.min : null, pct };
+  }
+
+  function addCatBond(pts) {
+    if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null };
+    const before = getCatBondInfo().lv;
+    meta.cat.bond = (meta.cat.bond || 0) + pts;
+    const after = getCatBondInfo();
+    saveMeta();
+    return after.lv > before ? after : null;
   }
 
   // 結界反噬時保留已佈下的陣（章節與每日都是預設）；
@@ -2007,6 +2082,48 @@
   // =========================================================
   // High-Detail Japanese Vector Symbols
   // =========================================================
+  function getSumimaruBodySrc(accId) {
+    if (accId === 'acc_raincoat' || accId === 'acc_ribbon' || accId === 'acc_foxmask' || accId === 'acc_glasses' || accId === 'acc_kabuto' || accId === 'acc_nekomata') {
+      return `assets/sumi_wear/sumimaru_body_${accId}.png`;
+    }
+    return 'assets/sumimaru_body_notail.png';
+  }
+
+  function getSumimaruTailsSrc(accId) {
+    return accId === 'acc_nekomata' ? 'assets/sumi_wear/sumimaru_tails_nekomata.png' : 'assets/sumimaru_tails.png';
+  }
+
+  function getSumimaruPoseSrc(pose, accId) {
+    if (accId && accId !== 'acc_none') {
+      return `assets/sumi_wear/sumimaru_${pose}_${accId}.png`;
+    }
+    return `assets/sumimaru_${pose}.png`;
+  }
+
+  function syncSumimaruAccessories(overrideAccId) {
+    const accId = overrideAccId || (meta && meta.look && meta.look.catAcc) || 'acc_none';
+    const bodySrc = getSumimaruBodySrc(accId);
+    const tailsSrc = getSumimaruTailsSrc(accId);
+    document.querySelectorAll('[data-sumimaru-rig]').forEach((rig) => {
+      const baseImg = rig.querySelector('.sumimaru-base');
+      const tailsImg = rig.querySelector('.sumimaru-tails');
+      if (baseImg && baseImg.getAttribute('src') !== bodySrc) baseImg.setAttribute('src', bodySrc);
+      if (tailsImg && tailsImg.getAttribute('src') !== tailsSrc) tailsImg.setAttribute('src', tailsSrc);
+      ['stretch', 'sleep', 'crouch', 'jump'].forEach((pose) => {
+        const layerEl = rig.querySelector(`.sumi-pose-layer[data-pose="${pose}"]`);
+        if (!layerEl) return;
+        const imgEl = layerEl.tagName === 'IMG' ? layerEl : layerEl.querySelector('img');
+        const nextSrc = getSumimaruPoseSrc(pose, accId);
+        if (imgEl && imgEl.getAttribute('src') !== nextSrc) imgEl.setAttribute('src', nextSrc);
+      });
+      const layer = rig.querySelector('.sumimaru-acc-layer');
+      if (layer && layer.innerHTML) layer.innerHTML = '';
+      const tailLayer = rig.querySelector('.sumimaru-tail-acc');
+      if (tailLayer && tailLayer.innerHTML) tailLayer.innerHTML = '';
+      rig.dataset.acc = accId;
+    });
+  }
+
   /** Black Cat (墨丸): twin tails, crimson collar + gold bell, 避 seal */
   let sumimaruBoardSeq = 0;
   function createCatIcon(cx, cy, warned, vermCol, goldCol, bgShellCol) {
@@ -2014,9 +2131,20 @@
     if (warned) {
       g.appendChild(createSvgEl('rect', { x: -24, y: -23, width: 48, height: 42, rx: 8, ry: 8, fill: 'none', stroke: vermCol, 'stroke-width': 2 }));
     }
+    const curAcc = (meta && meta.look && meta.look.catAcc) || 'acc_none';
     g.appendChild(
       createSvgEl('image', {
-        href: 'assets/sumimaru_base.png',
+        href: getSumimaruTailsSrc(curAcc),
+        x: -22,
+        y: -23,
+        width: 44,
+        height: 40,
+        preserveAspectRatio: 'xMidYMid meet'
+      })
+    );
+    g.appendChild(
+      createSvgEl('image', {
+        href: getSumimaruBodySrc(curAcc),
         x: -22,
         y: -23,
         width: 44,
@@ -2121,22 +2249,36 @@
     if (warned) {
       g.appendChild(createSvgEl('rect', { x: -24, y: -23, width: 48, height: 42, rx: 8, ry: 8, fill: 'none', stroke: vermCol, 'stroke-width': 2 }));
     }
-    const paper = '#f3ecdc';
-    const ink = '#3a3128';
+    const styleId = (meta && meta.look && meta.look.paperCat) || 'pc_classic';
+    const isGold = styleId === 'pc_gold';
+    const isInk = styleId === 'pc_ink';
+    const isCrooked = styleId === 'pc_crooked';
+    const paper = isGold ? '#f4d984' : (isInk ? '#2a2625' : '#f3ecdc');
+    const ink = isGold ? '#7a5216' : (isInk ? '#121010' : '#3a3128');
+    const eyeCol = isInk ? '#f4c85c' : vermCol;
     // 尾巴
     g.appendChild(createSvgEl('path', {
-      d: 'M8,9 Q18,9 16,0 Q15.4,-3.5 18.5,-5.5 L19.8,-3.6 Q17.6,-2 18.6,1 Q20,11.5 8.5,12 Z',
+      d: isCrooked
+        ? 'M8,9 Q14,8 13,2 L15,1 Q17,10 8.5,12 Z'
+        : 'M8,9 Q18,9 16,0 Q15.4,-3.5 18.5,-5.5 L19.8,-3.6 Q17.6,-2 18.6,1 Q20,11.5 8.5,12 Z',
       fill: paper, stroke: ink, 'stroke-width': 1.1, 'stroke-linejoin': 'round'
     }));
     // 坐姿的貓身與兩耳
     g.appendChild(createSvgEl('path', {
-      d: 'M-9,-6 L-11,-19 L-4.5,-12.5 L4.5,-12.5 L11,-19 L9,-6 C9.5,-1.5 7.5,1 6,2 L10.5,9 Q11.5,12 8,12 L-8,12 Q-11.5,12 -10.5,9 L-6,2 C-7.5,1 -9.5,-1.5 -9,-6 Z',
+      d: isCrooked
+        ? 'M-9,-6 L-13,-16 L-4.5,-12 L4.5,-12.5 L8.5,-21 L9,-6 C9.5,-1.5 7.5,1 6,2 L10.5,9 Q11.5,12 8,12 L-8,12 Q-11.5,12 -10.5,9 L-6,2 C-7.5,1 -9.5,-1.5 -9,-6 Z'
+        : 'M-9,-6 L-11,-19 L-4.5,-12.5 L4.5,-12.5 L11,-19 L9,-6 C9.5,-1.5 7.5,1 6,2 L10.5,9 Q11.5,12 8,12 L-8,12 Q-11.5,12 -10.5,9 L-6,2 C-7.5,1 -9.5,-1.5 -9,-6 Z',
       fill: paper, stroke: ink, 'stroke-width': 1.2, 'stroke-linejoin': 'round'
     }));
-    // 朱砂畫的眼睛、項圈與額上咒印
-    g.appendChild(createSvgEl('path', { d: 'M-5.5,-7 L-2.5,-6 M5.5,-7 L2.5,-6', stroke: vermCol, 'stroke-width': 1.4, 'stroke-linecap': 'round', fill: 'none' }));
-    g.appendChild(createSvgEl('path', { d: 'M-6,2.2 Q0,4.6 6,2.2', stroke: vermCol, 'stroke-width': 1.4, fill: 'none' }));
-    g.appendChild(createSvgEl('path', { d: 'M0,-12 L0,-9 M-1.5,-10.5 L1.5,-10.5', stroke: vermCol, 'stroke-width': 1, fill: 'none' }));
+    // 眼睛、項圈與額上咒印
+    if (isCrooked) {
+      g.appendChild(createSvgEl('circle', { cx: -4, cy: -6.5, r: 1.4, fill: eyeCol }));
+      g.appendChild(createSvgEl('path', { d: 'M3,-7.5 L6,-5.5 M6,-7.5 L3,-5.5', stroke: eyeCol, 'stroke-width': 1.2, 'stroke-linecap': 'round' }));
+    } else {
+      g.appendChild(createSvgEl('path', { d: 'M-5.5,-7 L-2.5,-6 M5.5,-7 L2.5,-6', stroke: eyeCol, 'stroke-width': 1.4, 'stroke-linecap': 'round', fill: 'none' }));
+    }
+    g.appendChild(createSvgEl('path', { d: 'M-6,2.2 Q0,4.6 6,2.2', stroke: eyeCol, 'stroke-width': 1.4, fill: 'none' }));
+    g.appendChild(createSvgEl('path', { d: 'M0,-12 L0,-9 M-1.5,-10.5 L1.5,-10.5', stroke: eyeCol, 'stroke-width': 1, fill: 'none' }));
     // 「避」：英文版換成 OUT，徽章跟著加寬
     const avoidTxt = trText('避');
     const avoidW = avoidTxt.length > 1 ? 22 : 16;
@@ -2490,6 +2632,15 @@
       }
     } else {
       showHintToast(`墨丸：「${res.failReason}」`);
+    }
+    if (missCount >= 2 && tutStep === 0 && catDialogueBar && catDialogueText) {
+      const comfort = [
+        '「喂……別急著亂畫啦，先把數字最大的符紙周圍數清楚。」',
+        '「連錯兩次了吧？深呼吸一口，先看『避』格有沒有被不小心圍進去。」',
+        '「卡住的話就用『天眼通』嘛，本貓才不會笑你。」'
+      ];
+      catDialogueText.textContent = comfort[(missCount - 2) % comfort.length];
+      catDialogueBar.classList.remove('hidden', 'collapsed');
     }
   });
 
@@ -2928,8 +3079,20 @@
     // 每日急件的 3 枚朱印已經代表無傷，不另加無傷獎勵
     const gotFlawless = flawless && base > 0 && !isDailyMode;
     if (gotFlawless) base += flawlessBonus;
+    // 墨丸零食加持：過關勾玉 +30% 並消耗一次加持
+    const catBuff = meta.cat && meta.cat.buff;
+    let snackBonus = 0;
+    if (catBuff && catBuff.left > 0) {
+      if ((catBuff.type === 'magaBonus' || catBuff.type === 'double') && base > 0) {
+        snackBonus = Math.round(base * 0.3);
+        base += snackBonus;
+      }
+      catBuff.left -= 1;
+      if (catBuff.left <= 0) meta.cat.buff = null;
+    }
     const earned = base;
     meta.magatama += earned;
+    addCatBond(3);
     if (isEndlessMode) endlessRun.earned += earned;
     // 百鬼圖鑑的「已封印」與「無傷」印：任何模式封印都記錄進圖鑑
     if (!Array.isArray(meta.sealedYokai)) meta.sealedYokai = [];
@@ -3064,7 +3227,24 @@
     if (!id || id === 'fx_none') return;
     const box = document.createElement('div');
     box.className = `seal-fx ${id}`;
-    const count = id === 'fx_sakura' ? 20 : 18;
+    if (id === 'fx_paw') {
+      const paw = document.createElement('div');
+      paw.className = 'seal-fx-paw';
+      paw.innerHTML = `<svg viewBox="0 0 120 140" aria-hidden="true">
+        <path d="M36,140 L34,74 Q32,52 44,44 Q60,34 76,44 Q88,52 86,74 L84,140 Z" fill="#1b1919" stroke="#0d0c0c" stroke-width="2"/>
+        <ellipse cx="44" cy="40" rx="9" ry="12" transform="rotate(-14 44 40)" fill="#1b1919"/>
+        <ellipse cx="60" cy="34" rx="9.5" ry="13" fill="#1b1919"/>
+        <ellipse cx="76" cy="40" rx="9" ry="12" transform="rotate(14 76 40)" fill="#1b1919"/>
+        <ellipse cx="31" cy="54" rx="7.5" ry="10.5" transform="rotate(-28 31 54)" fill="#1b1919"/>
+        <ellipse cx="60" cy="64" rx="13" ry="10" fill="#d97f85"/>
+        <circle cx="44" cy="41" r="4.3" fill="#d97f85"/>
+        <circle cx="60" cy="35" r="4.6" fill="#d97f85"/>
+        <circle cx="76" cy="41" r="4.3" fill="#d97f85"/>
+        <circle cx="31" cy="54" r="3.6" fill="#d97f85"/>
+      </svg>`;
+      box.appendChild(paw);
+    }
+    const count = id === 'fx_sakura' ? 20 : (id === 'fx_paw' ? 14 : 18);
     for (let i = 0; i < count; i++) {
       const p = document.createElement('i');
       p.style.setProperty('--i', String(i));
@@ -3229,15 +3409,80 @@
   nextInlineBtn.addEventListener('click', handleNextLevel);
   nextLevelBtn.addEventListener('click', handleNextLevel);
 
-  // Sound toggle
+  // Sound & Volume Controls
+  const bgmVolSlider = document.getElementById('bgmVolSlider');
+  const sfxVolSlider = document.getElementById('sfxVolSlider');
+  const bgmVolVal = document.getElementById('bgmVolVal');
+  const sfxVolVal = document.getElementById('sfxVolVal');
+  const stageAudioPop = document.getElementById('stageAudioPop');
+  const stageMuteBtn = document.getElementById('stageMuteBtn');
+  const stageBgmSlider = document.getElementById('stageBgmSlider');
+  const stageSfxSlider = document.getElementById('stageSfxSlider');
+  const stageBgmVal = document.getElementById('stageBgmVal');
+  const stageSfxVal = document.getElementById('stageSfxVal');
+
+  function syncAudioUI() {
+    const muted = Audio.isMuted();
+    const bgmPct = Math.round((Audio.getBgmVolume ? Audio.getBgmVolume() : 0.72) * 100);
+    const sfxPct = Math.round((Audio.getSfxVolume ? Audio.getSfxVolume() : 0.85) * 100);
+    soundToggleBtn.textContent = muted ? '靜' : '音';
+    homeSoundBtn.textContent = muted ? '音・關' : '音・開';
+    if (stageMuteBtn) stageMuteBtn.textContent = muted ? '音・關' : '音・開';
+    if (bgmVolSlider) bgmVolSlider.value = String(bgmPct);
+    if (stageBgmSlider) stageBgmSlider.value = String(bgmPct);
+    if (bgmVolVal) bgmVolVal.textContent = `${bgmPct}%`;
+    if (stageBgmVal) stageBgmVal.textContent = `${bgmPct}%`;
+    if (sfxVolSlider) sfxVolSlider.value = String(sfxPct);
+    if (stageSfxSlider) stageSfxSlider.value = String(sfxPct);
+    if (sfxVolVal) sfxVolVal.textContent = `${sfxPct}%`;
+    if (stageSfxVal) stageSfxVal.textContent = `${sfxPct}%`;
+  }
+
   function toggleSound() {
     const nextMuted = !Audio.isMuted();
     Audio.setMuted(nextMuted);
-    soundToggleBtn.textContent = nextMuted ? '靜' : '音';
-    homeSoundBtn.textContent = nextMuted ? '音・關' : '音・開';
+    syncAudioUI();
   }
-  soundToggleBtn.addEventListener('click', toggleSound);
-  homeSoundBtn.addEventListener('click', toggleSound);
+
+  if (homeSoundBtn) homeSoundBtn.addEventListener('click', toggleSound);
+  if (stageMuteBtn) stageMuteBtn.addEventListener('click', toggleSound);
+  if (soundToggleBtn) {
+    soundToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!stageAudioPop) { toggleSound(); return; }
+      const willOpen = stageAudioPop.classList.contains('hidden');
+      if (willOpen) syncAudioUI();
+      stageAudioPop.classList.toggle('hidden', !willOpen);
+    });
+  }
+  if (stageAudioPop) {
+    stageAudioPop.addEventListener('click', (e) => e.stopPropagation());
+    document.addEventListener('click', (e) => {
+      if (!stageAudioPop.classList.contains('hidden') && !stageAudioPop.contains(e.target) && !soundToggleBtn.contains(e.target)) {
+        stageAudioPop.classList.add('hidden');
+      }
+    });
+  }
+  [bgmVolSlider, stageBgmSlider].forEach((sl) => {
+    if (!sl) return;
+    sl.addEventListener('input', () => {
+      const v = Number(sl.value) / 100;
+      if (Audio.setBgmVolume) Audio.setBgmVolume(v);
+      syncAudioUI();
+    });
+  });
+  [sfxVolSlider, stageSfxSlider].forEach((sl) => {
+    if (!sl) return;
+    sl.addEventListener('input', () => {
+      const v = Number(sl.value) / 100;
+      if (Audio.setSfxVolume) Audio.setSfxVolume(v);
+      syncAudioUI();
+    });
+    sl.addEventListener('change', () => {
+      if (!Audio.isMuted()) Audio.playClear();
+    });
+  });
+  syncAudioUI();
 
   // Rules Modal
   openRulesBtn.addEventListener('click', () => rulesOverlay.classList.add('open'));
@@ -3277,6 +3522,28 @@
     const fuda = FUDA_STYLES.find((d) => d.id === ((!lic && shopTry && shopTry.fuda) || meta.look.fuda)) || FUDA_STYLES[0];
     shopPreview.dataset.fuda = fuda.id;
     shopPreviewCap.textContent = shopTry && (shopTry.paper || shopTry.fuda) && !shopTry.thread && !shopTry.stamp ? `${paper.name}・${fuda.name}` : `${th.name}・${stamp.name}`;
+
+    if (shopCatPreview && shopCatMeta) {
+      const accId = (shopTry && shopTry.catAcc) || meta.look.catAcc || 'acc_none';
+      const accDef = CAT_ACC_STYLES.find((d) => d.id === accId) || CAT_ACC_STYLES[0];
+      const furnDef = CAT_FURN_STYLES.find((d) => d.id === ((shopTry && shopTry.catFurn) || meta.look.catFurn)) || CAT_FURN_STYLES[0];
+      const pcDef = PAPER_CAT_STYLES.find((d) => d.id === ((shopTry && shopTry.paperCat) || meta.look.paperCat)) || PAPER_CAT_STYLES[0];
+      const info = getCatBondInfo();
+      const buff = meta.cat && meta.cat.buff && meta.cat.buff.left > 0 ? meta.cat.buff : null;
+      const shopRig = shopCatPreview.querySelector('[data-sumimaru-rig="shop"]');
+      if (shopRig) {
+        const baseImg = shopRig.querySelector('.sumimaru-base');
+        const tailsImg = shopRig.querySelector('.sumimaru-tails');
+        if (baseImg) baseImg.setAttribute('src', getSumimaruBodySrc(accId));
+        if (tailsImg) tailsImg.setAttribute('src', getSumimaruTailsSrc(accId));
+        shopRig.dataset.acc = accId;
+      }
+      shopCatMeta.innerHTML = `
+        <div class="scm-row"><b>羈絆 Lv.${info.lv}・${info.title}</b><span>${info.nextMin ? `${info.bond}/${info.nextMin}` : 'MAX'}</span></div>
+        <div class="scm-bar"><i style="width:${info.pct}%"></i></div>
+        <div class="scm-sub">裝扮：${accDef.name}｜擺設：${furnDef.name}｜紙貓：${pcDef.name}</div>
+        ${buff ? `<div class="scm-buff">✦ 加持中：${buff.name}</div>` : ''}`;
+    }
   }
 
   function shopBadge(text, cls, disabled, onClick) {
@@ -3308,6 +3575,7 @@
     if (!shopTabs.querySelector(`.washi-tab[data-tab="${shopTab}"]`)) shopTab = 'look';
     shopTabs.querySelectorAll('.washi-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === shopTab));
     shopPreview.classList.toggle('hidden', shopTab !== 'look');
+    if (shopCatPreview) shopCatPreview.classList.toggle('hidden', shopTab !== 'sumimaru');
     updateShopPreview();
     shrineList.innerHTML = '';
     if (shopTab === 'item' || shopTab === 'supply') {
@@ -3328,6 +3596,78 @@
       LOOK_KINDS[kind].defs.forEach((def) => grid.appendChild(lookCard(kind, def)));
       shrineList.appendChild(grid);
     });
+    if (shopTab === 'sumimaru') renderCatSnacksSection();
+  }
+
+  const sumiIconImg = (id) => `<img src="assets/sumi_icons/${id}.png" alt="" />`;
+  const SUMI_SWATCH_SVGS = {
+    acc_none: sumiIconImg('acc_none'),
+    acc_ribbon: sumiIconImg('acc_ribbon'),
+    acc_raincoat: sumiIconImg('acc_raincoat'),
+    acc_foxmask: sumiIconImg('acc_foxmask'),
+    acc_glasses: sumiIconImg('acc_glasses'),
+    acc_kabuto: sumiIconImg('acc_kabuto'),
+    acc_nekomata: sumiIconImg('acc_nekomata_icon'),
+    furn_none: sumiIconImg('furn_none'),
+    furn_fishbowl: sumiIconImg('furn_fishbowl'),
+    furn_mokugyo: sumiIconImg('furn_mokugyo'),
+    furn_kappa: sumiIconImg('furn_kappa'),
+    furn_teaser: sumiIconImg('furn_teaser'),
+    furn_kotatsu: sumiIconImg('furn_kotatsu'),
+    pc_classic: sumiIconImg('pc_classic'),
+    pc_gold: sumiIconImg('pc_gold'),
+    pc_ink: sumiIconImg('pc_ink'),
+    pc_crooked: sumiIconImg('pc_crooked'),
+    fx_paw: sumiIconImg('fx_paw')
+  };
+  const SUMI_SNACK_SVGS = {
+    niboshi: sumiIconImg('niboshi'),
+    dango: sumiIconImg('dango'),
+    catnip: sumiIconImg('catnip')
+  };
+
+  function renderCatSnacksSection() {
+    const sec = document.createElement('div');
+    sec.className = 'shop-sec';
+    sec.textContent = '墨丸零食鋪（餵食增進羈絆並觸發隱藏秘辛）';
+    shrineList.appendChild(sec);
+    CAT_SNACKS.forEach((snack) => {
+      const have = (meta.items && meta.items[snack.id]) || 0;
+      const full = have >= snack.max;
+      const row = document.createElement('div');
+      row.className = 'shop-item';
+      const ic = document.createElement('span');
+      ic.className = 'shop-item-ic';
+      ic.innerHTML = SUMI_SNACK_SVGS[snack.id] || '';
+      const info = document.createElement('div');
+      info.className = 'shop-item-info';
+      const nm = document.createElement('div');
+      nm.className = 'shop-item-name';
+      nm.textContent = snack.name;
+      const sb = document.createElement('span');
+      sb.className = 'shop-item-sub';
+      sb.textContent = `持有 ${have}/${snack.max}`;
+      nm.appendChild(sb);
+      const ds = document.createElement('div');
+      ds.className = 'shop-item-desc';
+      ds.textContent = snack.desc;
+      info.append(nm, ds);
+      const actions = document.createElement('div');
+      actions.className = 'shop-snack-actions';
+      if (have > 0) {
+        actions.appendChild(shopBadge('餵食', 'own', false, () => {
+          if (feedSumimaru(snack.id, true)) renderShrineModal();
+        }));
+      }
+      actions.appendChild(full ? shopBadge('已帶滿', 'own', true) : costBadge(snack.cost, () => {
+        meta.magatama -= snack.cost;
+        if (!meta.items) meta.items = {};
+        meta.items[snack.id] = have + 1;
+        afterShopChange();
+      }));
+      row.append(ic, info, actions);
+      shrineList.appendChild(row);
+    });
   }
 
   shopTabs.addEventListener('click', (e) => {
@@ -3338,9 +3678,9 @@
     shrineList.scrollTop = 0;
   });
 
-  /** 勾玉不夠時的按鈕：寫出還差多少，點了直接跳到「補給」分頁 */
+  /** 勾玉不夠時的按鈕：顯示原價，點了直接跳到「補給」分頁 */
   function shortBadge(cost) {
-    const b = shopBadge(`還差 ${cost - meta.magatama}`, 'need', false, () => {
+    const b = shopBadge(magatamaHtml(cost, 'sm'), 'need', false, () => {
       shopTab = 'supply';
       shopTry = null;
       renderShrineModal();
@@ -3807,6 +4147,9 @@
     const sealedCount = getSealedYokaiIds().size;
     if (homeRankName) homeRankName.textContent = getRankTitle();
     if (homeMagatamaVal) homeMagatamaVal.textContent = String(meta.magatama);
+    updateCatTrayUI();
+    renderHomeFurniture();
+    syncSumimaruAccessories();
     homeZukanCount.textContent = `${sealedCount} / ${YOKAI_CATALOG.length}`;
     homeZukanBtn.classList.toggle('has-claim', anyChapterClaimable());
     setTabSeal(homeZukanSeal, anyChapterClaimable() ? '可領' : '');
@@ -3964,6 +4307,51 @@
       '「今天的魚乾加倍了嗎？沒有的話去打無盡委託！」',
       '「紅線當鎖這招真不賴……本貓勉強誇你一句。」'
     ],
+    5: [
+      '「老宅木板縫裡全是黒霧味，踩起來黏黏的真噁心。」',
+      '「那些躲在澡堂跟走廊裡的傢伙，本貓一聞就找得到。」'
+    ],
+    6: [
+      '「北山冷死了！紅繩拿穩一點，本貓尾巴都快結霜了。」',
+      '「山野精怪比城裡野蠻得多，別跟牠們客氣。」'
+    ],
+    8: [
+      '「枯井底下的怨氣衝得本貓鼻頭發酸……快點淨化完回去吧。」',
+      '「就算以前住同一本書裡，變成惡鬼的傢伙也得乖乖入畫。」'
+    ],
+    9: [
+      '「前面那個雙尾的傢伙……哼，別把本貓跟野貓又混為一談！」',
+      '「白澤老頭的眼睛真討厭，好像什麼都看穿了一樣。」'
+    ],
+    petHead: [
+      '「呼嚕……才、才沒有覺得很舒服！」',
+      '「只准摸額頭三下！再多要收十顆勾玉喔！」',
+      '「嗯……你的手掌比暖桌還熱一點點啦。」',
+      '「毛被你摸平了啦……算了，看在你最近辦案很辛苦。」'
+    ],
+    petBelly: [
+      '「別戳肚皮啦，毛亂掉本貓還要舔半天！」',
+      '「幹嘛戳肚子！這可是式神的要害——再戳我要咬人囉！」',
+      '「喂！那裡很癢啦，喵！」'
+    ],
+    petTail: [
+      '「不准扯項圈跟雙尾！這顆金鈴可是……總之不能碰！」',
+      '「七十年前老宮司也沒這麼沒禮貌地抓本貓尾巴！」',
+      '「雙尾可是『第二把鑰匙』的證明……才不是給你當毛線球玩的！」',
+      '「（鈴鐺輕輕叮了一聲）……剛才那是風吹的，才不是本貓害羞！」'
+    ],
+    bondHigh: [
+      '「……等百鬼錄全數歸位以後，本貓應該也不用回去睡大覺了吧？」',
+      '「這間紅線事務所雖然破破舊舊的，但待在你旁邊還算不壞。」',
+      '「七十年前我以為人類都只會使喚式神……算了，你勉強算例外。」'
+    ],
+    furn: {
+      furn_kotatsu: ['「暖桌裡面的空間歸本貓，你只准把腳伸進來半隻！」', '「呼……被爐才是人間最偉大的結界，誰都別想叫我出來。」'],
+      furn_mokugyo: ['「叩、叩、叩！抓木魚比念經有效多了，對吧？」', '「新磨好的爪子，等會連大妖的紙邊都能劃破喔。」'],
+      furn_fishbowl: ['「盯什麼盯！這碗小魚乾全是本貓的加班費！」', '「嘎吱嘎吱……嗯？想分一口？等你先無傷過一關再說！」'],
+      furn_kappa: ['「借河童那一頁來涼一下下巴，他才不會介意呢。」', '「冰冰涼涼的剛剛好……別吵，本貓在冥想。」'],
+      furn_teaser: ['「我才不會上那種幼稚紙垂的當……（猛撲）……剛才那是測試反應速度！」', '「晃這麼快幹嘛啦！再晃一次本貓就咬斷它喔！」']
+    },
     poke: [
       '「幹嘛戳本貓？摸一下要收十顆勾玉喔！」',
       '「呼嚕……才、才沒有覺得很舒服！」',
@@ -3976,6 +4364,18 @@
       '「有空戳本貓，不如快點去把那隻妖怪收進書裡！」'
     ]
   };
+  const SUMIMARU_SNACK_SECRETS = [
+    '「其實『墨丸』這名字，是七十年前我剛被拉出《百鬼錄》、身上沾滿沒乾的墨汁時老宮司隨口取的。超土對吧……」',
+    '「脖子這顆金鈴平常不會響喔！只有大妖靠近，或者本貓……不小心講真話害羞時才會叮一聲。」',
+    '「盤面上多出來的『避』格紙貓是我剪的啦。有時候不小心剪歪耳朵，你可不准笑出來！」',
+    '「其實我超討厭下雨，可是每次你撐傘走夜路的時候，躲在你大衣領子裡還滿暖和的。」',
+    '「每次打開河童那一頁都很涼，夏天我最喜歡把下巴擱在上面睡午覺。河童本人？大概不敢有意見吧。」',
+    '「上個月座敷童子偷偷跑出來跟我搶暖桌位子，結果兩隻一起睡著，害你找了半天。」',
+    '「青行燈講到第九十九個故事時，我差點嘴快接了第一百個……幸好你手快把我的嘴捂住了！」',
+    '「有一次跟卷九的貓又碰面，我們用貓語吵了整整三分鐘。才沒有承認我是牠失散的遠親呢！」',
+    '「你別看我平常嘴硬，每次你在盤面上連錯兩次的時候，我比誰都還急著想幫你指路。」',
+    '「老宮司當年把第二把鑰匙藏在我身上時說：『小黑貓，等下一個肯替妖怪收尾的人出現再醒來吧。』……應該就是你吧。」'
+  ];
   let homeCatCursor = 0;
 
   function pickStageBgm(lvl) {
@@ -4027,19 +4427,165 @@
   }
 
   let homeCatBubbleTimer = null;
-  function updateHomeCatBubble(isPoke = false) {
-    if (!homeCatBubble) return;
-    const nextIdx = LEVELS.findIndex((l) => !clearedSet.has(l.id));
-    const chKey = nextIdx === -1 ? 'cleared' : String(LEVELS[nextIdx].chapter || 1);
-    const pool = isPoke ? HOME_CAT_LINES.poke : (HOME_CAT_LINES[chKey] || HOME_CAT_LINES.any);
-    homeCatCursor = (homeCatCursor + 1) % pool.length;
-    const line = pool[homeCatCursor];
+  function showHomeCatLine(line) {
+    if (!homeCatBubble || !line) return;
     homeCatBubble.textContent = line.replace(/([，。！？、…」])(?=[^，。！？、…」])/g, '$1\u200b');
     homeCatBubble.classList.remove('hidden', 'is-faded');
+    homeCatBubble.classList.remove('pop');
+    void homeCatBubble.offsetWidth;
+    homeCatBubble.classList.add('pop');
     clearTimeout(homeCatBubbleTimer);
     homeCatBubbleTimer = setTimeout(() => {
       homeCatBubble.classList.add('is-faded');
-    }, 5000);
+    }, 5200);
+  }
+
+  function updateHomeCatBubble(isPoke = false, zone = '') {
+    if (!homeCatBubble) return;
+    const nextIdx = LEVELS.findIndex((l) => !clearedSet.has(l.id));
+    const chKey = nextIdx === -1 ? 'cleared' : String(LEVELS[nextIdx].chapter || 1);
+    const bondLv = getCatBondInfo().lv;
+    let pool;
+    if (isPoke) {
+      if (zone === 'head') pool = HOME_CAT_LINES.petHead;
+      else if (zone === 'belly') pool = HOME_CAT_LINES.petBelly;
+      else if (zone === 'tail') pool = HOME_CAT_LINES.petTail;
+      else pool = HOME_CAT_LINES.poke;
+    } else if (bondLv >= 3 && Math.random() < 0.35) {
+      pool = HOME_CAT_LINES.bondHigh;
+    } else {
+      pool = HOME_CAT_LINES[chKey] || HOME_CAT_LINES.any;
+    }
+    homeCatCursor = (homeCatCursor + 1) % pool.length;
+    showHomeCatLine(pool[homeCatCursor]);
+  }
+
+  function spawnCatFloatIcon(txt, targetEl) {
+    const stage = homeCaseCat && homeCaseCat.parentElement;
+    if (!stage || !targetEl) return;
+    const sr = stage.getBoundingClientRect();
+    const tr = targetEl.getBoundingClientRect();
+    const el = document.createElement('span');
+    el.className = 'cat-pet-float';
+    el.textContent = txt;
+    el.style.left = `${(tr.left - sr.left + tr.width * 0.5).toFixed(1)}px`;
+    el.style.top = `${(tr.top - sr.top + 8).toFixed(1)}px`;
+    stage.appendChild(el);
+    setTimeout(() => el.remove(), 950);
+  }
+
+  function updateCatTrayUI() {
+    if (!catBondPill) return;
+    const info = getCatBondInfo();
+    const buff = meta.cat && meta.cat.buff && meta.cat.buff.left > 0 ? meta.cat.buff : null;
+    catBondPill.innerHTML = `<span>🐾 Lv.${info.lv} <span>${info.title}</span></span>${buff ? `<span class="cat-buff-dot" title="${buff.name}">✦</span>` : ''}`;
+  }
+
+  function renderCatFeedPop() {
+    if (!catFeedPop) return;
+    const info = getCatBondInfo();
+    const buff = meta.cat && meta.cat.buff && meta.cat.buff.left > 0 ? meta.cat.buff : null;
+    const ownedSnacks = CAT_SNACKS.filter((s) => (meta.items[s.id] || 0) > 0);
+    catFeedPop.innerHTML = `
+      <div class="cfp-head"><b>墨丸羈絆 Lv.${info.lv}・${info.title}</b><span>${info.nextMin ? `${info.bond}/${info.nextMin}` : 'MAX'}</span></div>
+      <div class="cfp-bar"><i style="width:${info.pct}%"></i></div>
+      ${buff ? `<div class="cfp-buff">✦ 加持中：${buff.name}</div>` : ''}
+      <div class="cfp-snacks">
+        ${ownedSnacks.length
+          ? ownedSnacks.map((s) => `<button type="button" class="cfp-btn" data-feed-snack="${s.id}"><span>${s.name} ×${meta.items[s.id]}</span><small>${s.buffName}</small></button>`).join('')
+          : '<div class="cfp-empty">背包裡沒有零食了，去事務所「墨丸」分頁買點小魚乾吧！</div>'}
+      </div>
+      <button type="button" class="cfp-shop-go" id="cfpGoShopBtn">前往墨丸商店 →</button>`;
+  }
+
+  function feedSumimaru(snackId, fromShop = false) {
+    const snack = CAT_SNACKS.find((s) => s.id === snackId);
+    if (!snack || (meta.items[snackId] || 0) <= 0) return false;
+    meta.items[snackId] -= 1;
+    if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null };
+    meta.cat.fed = (meta.cat.fed || 0) + 1;
+    meta.cat.buff = { type: snack.buffType, left: 1, name: snack.buffName };
+    const lvUp = addCatBond(snack.bond);
+    Audio.playVictory ? Audio.playHint() : null;
+    const secret = SUMIMARU_SNACK_SECRETS[Math.floor(Math.random() * SUMIMARU_SNACK_SECRETS.length)];
+    const msg = lvUp ? `【羈絆升至 Lv.${lvUp.lv} ${lvUp.title}！】${secret}` : secret;
+    if (fromShop) {
+      showHintToast(`餵食${snack.name}（${snack.buffName}）— 墨丸：${secret}`);
+    } else {
+      showHomeCatLine(msg);
+      spawnCatFloatIcon('🐟', homeCaseCat);
+      triggerHomeCatPokeJump();
+    }
+    updateCatTrayUI();
+    renderCatFeedPop();
+    return true;
+  }
+
+  if (catBondPill && catFeedPop) {
+    catBondPill.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = catFeedPop.classList.contains('hidden');
+      if (willOpen) renderCatFeedPop();
+      catFeedPop.classList.toggle('hidden', !willOpen);
+    });
+    catFeedPop.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const feedBtn = e.target.closest('[data-feed-snack]');
+      if (feedBtn) {
+        feedSumimaru(feedBtn.dataset.feedSnack, false);
+        return;
+      }
+      if (e.target.closest('#cfpGoShopBtn')) {
+        catFeedPop.classList.add('hidden');
+        shopTab = 'sumimaru';
+        shopTry = null;
+        renderShrineModal();
+        shrineOverlay.classList.add('open');
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!catFeedPop.classList.contains('hidden') && !catFeedPop.contains(e.target) && !catBondPill.contains(e.target)) {
+        catFeedPop.classList.add('hidden');
+      }
+    });
+  }
+
+  const FURN_SVGS = {
+    furn_kotatsu: sumiIconImg('furn_kotatsu'),
+    furn_mokugyo: sumiIconImg('furn_mokugyo'),
+    furn_fishbowl: sumiIconImg('furn_fishbowl'),
+    furn_kappa: sumiIconImg('furn_kappa'),
+    furn_teaser: sumiIconImg('furn_teaser')
+  };
+
+  function renderHomeFurniture() {
+    if (!homeCatFurniture) return;
+    const furnId = (meta && meta.look && meta.look.catFurn) || 'furn_none';
+    if (furnId === 'furn_none' || !FURN_SVGS[furnId]) {
+      homeCatFurniture.classList.add('hidden');
+      homeCatFurniture.innerHTML = '';
+      homeCatFurniture.dataset.furn = 'furn_none';
+      return;
+    }
+    homeCatFurniture.classList.remove('hidden');
+    homeCatFurniture.dataset.furn = furnId;
+    homeCatFurniture.innerHTML = FURN_SVGS[furnId];
+  }
+
+  if (homeCatFurniture) {
+    homeCatFurniture.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const furnId = (meta && meta.look && meta.look.catFurn) || 'furn_none';
+      if (furnId === 'furn_none') return;
+      Audio.playHint();
+      homeCatFurniture.classList.remove('is-active-furn');
+      void homeCatFurniture.offsetWidth;
+      homeCatFurniture.classList.add('is-active-furn');
+      if (furnId === 'furn_teaser') triggerHomeCatPokeJump();
+      const pool = (HOME_CAT_LINES.furn && HOME_CAT_LINES.furn[furnId]) || HOME_CAT_LINES.poke;
+      showHomeCatLine(pool[Math.floor(Math.random() * pool.length)]);
+      spawnCatFloatIcon(furnId === 'furn_fishbowl' ? '🐟' : '✦', homeCatFurniture);
+    });
   }
 
   if (homeCaseCat) {
@@ -4047,11 +4593,33 @@
       e.stopPropagation();
       e.preventDefault();
       Audio.playClear();
-      triggerHomeCatPokeJump();
-      updateHomeCatBubble(true);
-      homeCatBubble.classList.remove('pop');
-      void homeCatBubble.offsetWidth;
-      homeCatBubble.classList.add('pop');
+      const rect = homeCaseCat.getBoundingClientRect();
+      const rx = rect.width ? (e.clientX - rect.left) / rect.width : 0.5;
+      const ry = rect.height ? (e.clientY - rect.top) / rect.height : 0.5;
+      const facing = homeCaseCat.dataset.facing || 'left';
+      // 依點擊區域判斷摸頭 / 摸尾巴 / 摸肚子
+      const onTail = facing === 'left' ? rx > 0.65 : rx < 0.35;
+      let zone = 'belly';
+      if (onTail) zone = 'tail';
+      else if (ry < 0.45) zone = 'head';
+
+      if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null };
+      meta.cat.pets = (meta.cat.pets || 0) + 1;
+      addCatBond(1);
+      updateCatTrayUI();
+
+      if (zone === 'tail') {
+        triggerHomeCatPokeJump();
+      } else if (zone === 'head') {
+        homeCaseCat.classList.remove('tilt', 'puff', 'hop');
+        void homeCaseCat.offsetWidth;
+        homeCaseCat.classList.add('tilt');
+      } else {
+        homeCaseCat.classList.remove('tilt', 'puff', 'hop');
+        void homeCaseCat.offsetWidth;
+        homeCaseCat.classList.add('puff');
+      }
+      updateHomeCatBubble(true, zone);
     });
   }
 
@@ -4593,6 +5161,12 @@
     document.body.dataset.fuda = meta.look.fuda || 'fd_shiro';
     document.body.dataset.moon = meta.look.moon || 'mn_full';
     document.body.dataset.shide = meta.look.shide || 'sd_shiro';
+    document.body.dataset.catAcc = meta.look.catAcc || 'acc_none';
+    document.body.dataset.catFurn = meta.look.catFurn || 'furn_none';
+    document.body.dataset.paperCat = meta.look.paperCat || 'pc_classic';
+    syncSumimaruAccessories();
+    renderHomeFurniture();
+    if (activeLevel && appShell && !appShell.classList.contains('hidden')) renderBoard();
   }
   /** 首頁留聲機現在放哪一張 */
   function homeTrack() {
@@ -4621,9 +5195,10 @@
       sw.className = 'shop-fuda';
       sw.dataset.fuda = def.id;
       sw.textContent = '3';
-    } else if (kind === 'fx' || kind === 'moon' || kind === 'shide' || kind === 'bgm') {
+    } else if (kind === 'fx' || kind === 'moon' || kind === 'shide' || kind === 'bgm' || kind === 'catAcc' || kind === 'catFurn' || kind === 'paperCat') {
       sw.className = `shop-${kind}`;
       sw.dataset[kind] = def.id;
+      if (SUMI_SWATCH_SVGS[def.id]) sw.innerHTML = SUMI_SWATCH_SVGS[def.id];
     } else {
       sw.className = `stamp-swatch style-${def.id} tier-2`;
       sw.textContent = def.char;
@@ -4634,10 +5209,11 @@
     const ds = document.createElement('div');
     ds.className = 'shop-good-desc';
     ds.textContent = def.desc;
+    const reqLocked = !owned && def.requireChapter && !chapterDone(def.requireChapter);
     const equip = () => {
       if (active) return;
       if (!owned) {
-        if (def.unlock || meta.magatama < def.cost) return;
+        if (def.unlock || reqLocked || meta.magatama < def.cost) return;
         meta.magatama -= def.cost;
         meta.look.owned.push(def.id);
       }
@@ -4653,7 +5229,9 @@
         ? shopBadge('換上', 'own', false, equip)
         : def.unlock
           ? shopBadge(def.unlock === 'license' ? '執照附贈' : '天亮後取得', 'buy', true)
-          : (afford ? shopBadge(magatamaHtml(def.cost, 'sm'), 'buy', false, equip) : shortBadge(def.cost));
+          : reqLocked
+            ? shopBadge(`卷${def.requireChapter}通關開放`, 'buy', true)
+            : (afford ? shopBadge(magatamaHtml(def.cost, 'sm'), 'buy', false, equip) : shortBadge(def.cost));
     card.append(sw, nm, ds, badge);
     const tryOn = () => {
       shopTry = { ...(shopTry || {}), [kind]: def.id };
@@ -4826,6 +5404,57 @@
     return el;
   }
 
+  const SUMIMARU_ZUKAN_NOTES = {
+    chochin: '「半夜把舌頭伸出書頁真的很噁心，拿去窗邊晾乾剛剛好。」',
+    wanyudo: '「滾來滾去吵死了！不過烤番薯阿伯說輪子變順，勉為其難給過。」',
+    aoandon: '「講到第九十九個故事時我差點插嘴……還好主人捂得快。」',
+    nopperabo: '「背對著人倒也清靜。那天我在她頁角踩了一個爪印，她居然回頭看我。」',
+    nurikabe: '「死賴在頁面上翻不過去，非得等主人去泡茶才肯挪屁股。」',
+    kappa: '「頭頂的水沒灑出來太棒了，夏天那一頁冰冰涼涼，正好拿來墊下巴。」',
+    ameonna: '「雨停前別靠本貓太近！我最討厭濕答答的毛了。」',
+    nureonna: '「水氣重得要命，書頁都快捲邊了，收進去以後記得夾重物。」',
+    tamamo: '「九條尾巴了不起喔？本貓兩條尾巴照樣能鎖住整本書！」',
+    zashiki: '「半夜常偷跑出來跟本貓搶暖桌位子，看在點心的份上讓牠半格。」',
+    yukionna: '「冷氣開太強了吧！靠近那一頁鬍鬚都要結霜了。」',
+    nekomata: '「少套近乎！本貓現在是領薪水的正牌式神，才跟野貓又不同路。」',
+    kyorinrin: '「滿腦子只想把我塞回舊紙堆的傢伙，看到牠我毛就豎起來。」',
+    shuten: '「大江山酒氣衝天，害本貓聞了差點打噴嚏。」',
+    ibaraki: '「脾氣比本貓還暴躁，幸好紅線夠結實。」',
+    orochi: '「八顆頭佔了半張桌，害本貓連伸懶腰的地方都沒了。」',
+    otake: '「這傢伙威壓重到我脖子上的金鈴差點響不停……主人你很行嘛。」',
+    hakutaku: '「眼睛那麼多顆，盯得本貓偷偷舔爪子都不好意思了。」',
+    tsuchigumo: '「毛茸茸又八條腿，看起來就很難纏——還好沒纏到我尾巴。」',
+    raiju: '「打雷時跑得比我還快，結果還不是乖乖進了紅線圈。」',
+    daitengu: '「扇子一揮差點把我的紙貓分身全吹飛！」',
+    jorogumo: '「吐出來的絲跟紅線一樣煩人，但還是本貓這邊贏了。」',
+    hannya: '「哭聲聽起來有點慘……算了，進了書裡至少不會再吵到鄰居。」',
+    gashadokuro: '「骨頭喀啦喀啦響，半夜聽了以為誰在啃魚骨。」',
+    baku: '「專門吃惡夢？那順便把本貓夢到沒魚乾的噩夢吃掉吧。」',
+    kitsunebi: '「亮晶晶的當小夜燈不錯，但別燒到我的鬍鬚。」',
+    kasa: '「跳來跳去的舊傘，剛好拿來替本貓遮雨……才不要用咧！」'
+  };
+
+  function getSumimaruZukanNote(y) {
+    if (SUMIMARU_ZUKAN_NOTES[y.id]) return SUMIMARU_ZUKAN_NOTES[y.id];
+    const byRank = {
+      '大妖': [
+        '「這傢伙壓迫感超重，進書的那一刻連我脖子上的鈴鐺都安靜了。」',
+        '「大妖果然難封，還好主人的紅線沒漏半針。」'
+      ],
+      '妖': [
+        '「在書頁裡還挺安分的，偶爾翻過去會聽到一點動靜。」',
+        '「只要別半夜從紙縫鑽出來嚇本貓，留著當室友也無所謂。」'
+      ],
+      '怪': [
+        '「小角色一個，但還是得盯緊別讓牠把書角咬破。」',
+        '「收服這種的最適合當飯前熱身，結案後記得加菜喔。」'
+      ]
+    };
+    const pool = byRank[y.rank] || byRank['怪'];
+    const idx = (y.name || '').length % pool.length;
+    return pool[idx];
+  }
+
   function showYokaiDetail(y, unlocked, flawlessIds) {
     yokaiDetailBox.classList.remove('hidden');
     const lvls = levelsWithYokai(y.id);
@@ -4835,6 +5464,7 @@
       yokaiDetailBox.innerHTML = `<strong>【${y.rank}】${y.name}（佔 ${y.sizeLabel} 格）</strong><br/>${y.lore}${y.taunt ? `<br/><span class="yokai-detail-quote">${y.taunt}</span>` : ''}`
         + after.map((t) => `<div class="yokai-detail-after"><span class="yokai-detail-after-tag">後日談</span>${t}</div>`).join('')
         + (YOKAI_GAIDEN[y.id] && meta.gaiden.includes(y.id) ? `<div class="yokai-detail-after"><span class="yokai-detail-after-tag">外傳</span>${YOKAI_GAIDEN[y.id]}</div>` : '')
+        + `<div class="yokai-detail-sumi"><span class="yokai-detail-sumi-tag">🐾 墨丸備註</span>${getSumimaruZukanNote(y)}</div>`
         + flawNote;
       if (YOKAI_GAIDEN[y.id] && !meta.gaiden.includes(y.id)) {
         const gb = document.createElement('button');

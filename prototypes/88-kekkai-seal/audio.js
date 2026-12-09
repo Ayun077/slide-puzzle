@@ -15,16 +15,76 @@
     vol10: 'assets/bgm_vol10.m4a',
     boss: 'assets/bgm_boss.m4a'
   };
-  const BGM_VOLUME = 0.32;
+  const BGM_MAX_VOLUME = 0.45;
+  const AUDIO_PREF_KEY = 'kekkai_seal_audio_v1';
 
   class KekkaiAudioEngine {
     constructor() {
       this.ctx = null;
+      this.sfxGain = null;
       this.muted = false;
+      this.bgmVolume = 0.72;
+      this.sfxVolume = 0.85;
       this.bgmPool = {};
       this.currentTrack = 'home';
       this.fadeTimer = null;
       this.bgmStarted = false;
+      this.loadPrefs();
+    }
+
+    loadPrefs() {
+      try {
+        const raw = root.localStorage && root.localStorage.getItem(AUDIO_PREF_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (typeof p.muted === 'boolean') this.muted = p.muted;
+        if (typeof p.bgmVolume === 'number') this.bgmVolume = Math.max(0, Math.min(1, p.bgmVolume));
+        if (typeof p.sfxVolume === 'number') this.sfxVolume = Math.max(0, Math.min(1, p.sfxVolume));
+      } catch {}
+    }
+
+    savePrefs() {
+      try {
+        if (root.localStorage) {
+          root.localStorage.setItem(AUDIO_PREF_KEY, JSON.stringify({
+            muted: this.muted,
+            bgmVolume: this.bgmVolume,
+            sfxVolume: this.sfxVolume
+          }));
+        }
+      } catch {}
+    }
+
+    effectiveBgmVolume() {
+      return BGM_MAX_VOLUME * this.bgmVolume;
+    }
+
+    getBgmVolume() {
+      return this.bgmVolume;
+    }
+
+    setBgmVolume(v) {
+      const clamped = Math.max(0, Math.min(1, Number(v) || 0));
+      this.bgmVolume = clamped;
+      this.savePrefs();
+      const target = this.effectiveBgmVolume();
+      const cur = this.bgmPool[this.currentTrack];
+      if (!this.muted && cur && !cur.paused && !this.fadeTimer) {
+        cur.volume = target;
+      }
+    }
+
+    getSfxVolume() {
+      return this.sfxVolume;
+    }
+
+    setSfxVolume(v) {
+      const clamped = Math.max(0, Math.min(1, Number(v) || 0));
+      this.sfxVolume = clamped;
+      this.savePrefs();
+      if (this.sfxGain && this.ctx) {
+        this.sfxGain.gain.setValueAtTime(clamped, this.ctx.currentTime);
+      }
     }
 
     getTrackAudio(trackKey) {
@@ -47,7 +107,7 @@
       if (this.muted) return;
       const audio = this.getTrackAudio(this.currentTrack);
       if (audio && audio.paused) {
-        audio.volume = BGM_VOLUME;
+        audio.volume = this.effectiveBgmVolume();
         audio.play().then(() => {
           this.bgmStarted = true;
         }).catch(() => {});
@@ -98,7 +158,7 @@
         if (prevAudio && startPrevVol > 0) {
           prevAudio.volume = Math.max(0, startPrevVol * (1 - t));
         }
-        nextAudio.volume = BGM_VOLUME * t;
+        nextAudio.volume = this.effectiveBgmVolume() * t;
         if (step >= steps) {
           clearInterval(this.fadeTimer);
           this.fadeTimer = null;
@@ -106,7 +166,7 @@
             prevAudio.pause();
             prevAudio.volume = 0;
           }
-          nextAudio.volume = BGM_VOLUME;
+          nextAudio.volume = this.effectiveBgmVolume();
         }
       }, stepMs);
     }
@@ -118,6 +178,9 @@
         const AudioCtx = root.AudioContext || root.webkitAudioContext;
         if (!AudioCtx) return null;
         this.ctx = new AudioCtx();
+        this.sfxGain = this.ctx.createGain();
+        this.sfxGain.gain.value = this.sfxVolume;
+        this.sfxGain.connect(this.ctx.destination);
         // 每個音效自動帶一點隨機音高（50ms 內同一個音效的幾個音共用同一個偏移，約 ±10%），連點不會像同一顆錄音
         const makeOsc = this.ctx.createOscillator.bind(this.ctx);
         let jitter = { at: -1, cents: 0 };
@@ -129,6 +192,11 @@
           return o;
         };
       }
+      if (!this.sfxGain && this.ctx) {
+        this.sfxGain = this.ctx.createGain();
+        this.sfxGain.gain.value = this.sfxVolume;
+        this.sfxGain.connect(this.ctx.destination);
+      }
       if (this.ctx.state === 'suspended') {
         this.ctx.resume().catch(() => {});
       }
@@ -137,6 +205,7 @@
 
     setMuted(muted) {
       this.muted = !!muted;
+      this.savePrefs();
       if (this.fadeTimer) {
         clearInterval(this.fadeTimer);
         this.fadeTimer = null;
@@ -166,7 +235,7 @@
       osc.frequency.exponentialRampToValueAtTime(55, now + 0.18);
       g.gain.setValueAtTime(0.32, now);
       g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
-      osc.connect(g).connect(ctx.destination);
+      osc.connect(g).connect(this.sfxGain);
       osc.start(now);
       osc.stop(now + 0.28);
 
@@ -186,7 +255,7 @@
       lp.frequency.value = 1800;
       src.buffer = buf;
       ng.gain.setValueAtTime(0.12, now);
-      src.connect(lp).connect(ng).connect(ctx.destination);
+      src.connect(lp).connect(ng).connect(this.sfxGain);
       src.start(now);
     }
 
@@ -204,7 +273,7 @@
       osc1.frequency.exponentialRampToValueAtTime(170, now + 0.045);
       gain1.gain.setValueAtTime(0.18, now);
       gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
-      osc1.connect(gain1).connect(ctx.destination);
+      osc1.connect(gain1).connect(this.sfxGain);
       osc1.start(now);
       osc1.stop(now + 0.06);
 
@@ -216,7 +285,7 @@
       osc2.frequency.exponentialRampToValueAtTime(95, now + 0.14);
       gain2.gain.setValueAtTime(0.09, now);
       gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-      osc2.connect(gain2).connect(ctx.destination);
+      osc2.connect(gain2).connect(this.sfxGain);
       osc2.start(now);
       osc2.stop(now + 0.16);
     }
@@ -234,7 +303,7 @@
       osc.frequency.exponentialRampToValueAtTime(220, now + 0.05);
       gain.gain.setValueAtTime(0.1, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
-      osc.connect(gain).connect(ctx.destination);
+      osc.connect(gain).connect(this.sfxGain);
       osc.start(now);
       osc.stop(now + 0.06);
     }
@@ -252,7 +321,7 @@
       osc.frequency.exponentialRampToValueAtTime(420, now + 0.035);
       gain.gain.setValueAtTime(0.06, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-      osc.connect(gain).connect(ctx.destination);
+      osc.connect(gain).connect(this.sfxGain);
       osc.start(now);
       osc.stop(now + 0.045);
     }
@@ -270,7 +339,7 @@
       osc.frequency.exponentialRampToValueAtTime(52, now + 0.16);
       gain.gain.setValueAtTime(0.2, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-      osc.connect(gain).connect(ctx.destination);
+      osc.connect(gain).connect(this.sfxGain);
       osc.start(now);
       osc.stop(now + 0.19);
     }
@@ -290,7 +359,7 @@
         gain.gain.setValueAtTime(0.001, now + i * 0.06);
         gain.gain.linearRampToValueAtTime(0.11, now + i * 0.06 + 0.01);
         gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.35);
-        osc.connect(gain).connect(ctx.destination);
+        osc.connect(gain).connect(this.sfxGain);
         osc.start(now + i * 0.06);
         osc.stop(now + i * 0.06 + 0.36);
       });
@@ -317,7 +386,7 @@
           gain.gain.setValueAtTime(0.001, t);
           gain.gain.linearRampToValueAtTime(0.055 / (idx + 1), t + 0.008);
           gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.42);
-          osc.connect(gain).connect(ctx.destination);
+          osc.connect(gain).connect(this.sfxGain);
           osc.start(t);
           osc.stop(t + 0.44);
         });
@@ -338,7 +407,7 @@
         const nGain = ctx.createGain();
         nGain.gain.setValueAtTime(0.08, t);
         nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
-        noise.connect(filter).connect(nGain).connect(ctx.destination);
+        noise.connect(filter).connect(nGain).connect(this.sfxGain);
         noise.start(t);
       });
 
@@ -353,7 +422,7 @@
         gain.gain.setValueAtTime(0.001, t);
         gain.gain.linearRampToValueAtTime(0.1, t + 0.012);
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
-        osc.connect(gain).connect(ctx.destination);
+        osc.connect(gain).connect(this.sfxGain);
         osc.start(t);
         osc.stop(t + 0.56);
       });

@@ -2449,7 +2449,7 @@ html[data-lang="ja"] {
 }
 /* 頂列在英文／日文下不折行：位階過長就省略 */
 .home-top { gap: 8px; }
-.home-rank-group { flex: 1 1 auto; min-width: 0; }
+.home-rank-group { flex: 1 1 auto; min-width: 0; flex-wrap: wrap; row-gap: 5px; }
 .home-rank-badge { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .home-magatama-pill { white-space: nowrap; flex: 0 0 auto; }
 .home-top .top-actions { flex: 0 0 auto; }
@@ -4574,6 +4574,15 @@ button.home-rank-badge {
 .rank-tier.cur { background: rgba(233, 196, 106, 0.18); color: var(--gold); font-weight: 700; }
 
 /* 墨丸雙尾自動擺動 & 骨架走步 */
+.sumi-tails-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transform-origin: 70% 80%;
+  animation: sumiTailSway 2.8s ease-in-out infinite;
+}
 .sumimaru-tails {
   position: absolute;
   inset: 0;
@@ -4582,10 +4591,14 @@ button.home-rank-badge {
   object-fit: contain;
   object-position: 50% 100%;
   pointer-events: none;
-  transform-origin: 70% 80%;
 }
-.sumimaru-tails {
-  animation: sumiTailSway 2.8s ease-in-out infinite;
+.sumimaru-tail-acc {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
 }
 @keyframes sumiTailSway {
   0%, 100% { transform: rotate(-6deg); }
@@ -6422,3 +6435,450 @@ html[data-lang="ja"] .home-next-title {
 }
 .home-next-meta { flex-wrap: wrap; row-gap: 3px; }
 html[data-lang="en"] .home-next-go b { font-size: 12px; letter-spacing: 0; }
+
+
+/* =========================================================
+   墨丸設定擴充・裝扮疊層／事務所擺設／羈絆餵食／貓爪拍印／圖鑑備註
+   ========================================================= */
+.sumimaru-acc-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+  overflow: visible;
+}
+[data-sumimaru-rig][data-acc="acc_nekomata"] .sumi-acc-nekomata {
+  animation: nekoFirePulse 1.9s ease-in-out infinite;
+}
+@keyframes nekoFirePulse {
+  0%, 100% { filter: drop-shadow(0 0 6px rgba(125, 244, 220, 0.75)); opacity: 0.9; }
+  50% { filter: drop-shadow(0 0 13px rgba(165, 255, 240, 0.98)); opacity: 1; }
+}
+
+/* 首頁墨丸專屬擺設 */
+.home-cat-furniture {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 78px;
+  height: 58px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 2;
+  transition: transform 0.2s ease;
+}
+.home-cat-furniture[data-furn="furn_teaser"] {
+  bottom: auto;
+  top: 4px;
+  left: 24%;
+  width: 52px;
+  height: 76px;
+  transform-origin: top center;
+}
+.home-cat-furniture[data-furn="furn_kotatsu"] { width: 92px; height: 64px; }
+.home-cat-furniture[data-furn="furn_fishbowl"] { left: 26%; width: 62px; height: 46px; }
+.home-cat-furniture[data-furn="furn_mokugyo"] { left: 73%; width: 66px; height: 52px; }
+.home-cat-furniture[data-furn="furn_kappa"] { left: 72%; width: 70px; height: 48px; }
+.home-cat-furniture:active { transform: translateX(-50%) scale(0.95); }
+.home-cat-furniture.is-active-furn { animation: furnBounce 0.45s ease-out; }
+.home-cat-furniture[data-furn="furn_teaser"].is-active-furn { animation: teaserSwing 0.9s ease-in-out; }
+@keyframes furnBounce {
+  0% { transform: translateX(-50%) scale(1); }
+  40% { transform: translateX(-50%) scale(1.1) translateY(-4px); }
+  100% { transform: translateX(-50%) scale(1); }
+}
+@keyframes teaserSwing {
+  0%, 100% { transform: translateX(-50%) rotate(0deg); }
+  25% { transform: translateX(-50%) rotate(15deg); }
+  55% { transform: translateX(-50%) rotate(-13deg); }
+  80% { transform: translateX(-50%) rotate(7deg); }
+}
+
+/* 首頁左下角墨丸羈絆與餵食托盤 */
+.home-cat-tray {
+  position: relative;
+  flex-basis: 100%;
+  z-index: 25;
+}
+.cat-bond-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(233, 196, 106, 0.45);
+  background: rgba(16, 20, 34, 0.78);
+  color: #f3e6c8;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+.cat-buff-dot {
+  color: #7ef6df;
+  font-size: 12px;
+  animation: nekoFirePulse 1.8s ease-in-out infinite;
+}
+.cat-feed-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 224px;
+  padding: 10px 11px;
+  border-radius: 8px;
+  border: 1.5px solid #c79e63;
+  background: linear-gradient(180deg, #2c1f15, #1b130d);
+  color: #f3e6c8;
+  box-shadow: inset 0 0 0 3px #1a110b, inset 0 0 0 4px rgba(240, 201, 122, 0.22), 0 10px 26px rgba(0, 0, 0, 0.6);
+  font-size: 12px;
+}
+.cfp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-size: 12px; color: #f6e7c4; }
+.cfp-head span { font-size: 11px; color: #e9c46a; }
+.cfp-bar { height: 5px; border-radius: 999px; background: rgba(255, 240, 210, 0.14); overflow: hidden; margin-bottom: 7px; }
+.cfp-bar i { display: block; height: 100%; background: linear-gradient(90deg, #e9c46a, #c84b36); border-radius: 999px; }
+.cfp-buff { font-size: 11px; font-weight: 700; color: #7ef6df; background: rgba(56, 178, 155, 0.18); padding: 3px 7px; border-radius: 6px; margin-bottom: 7px; }
+.cfp-snacks { display: flex; flex-direction: column; gap: 5px; }
+.cfp-btn {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  width: 100%; padding: 6px 8px; border-radius: 7px;
+  border: 1px solid rgba(240, 201, 122, 0.35); background: rgba(255, 240, 210, 0.08);
+  color: #f6e7c4; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.cfp-btn small { font-size: 10px; font-weight: 400; color: #d6c2a2; }
+.cfp-empty { font-size: 11px; line-height: 1.45; color: #d6c2a2; padding: 4px 0; }
+.cfp-shop-go {
+  margin-top: 7px; width: 100%; padding: 5px 8px; border-radius: 6px;
+  border: 1px dashed rgba(240, 201, 122, 0.55); background: transparent;
+  color: #f0c97a; font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer;
+}
+
+/* 摸貓／餵食浮出小圖示 */
+.cat-pet-float {
+  position: absolute;
+  pointer-events: none;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffe29a;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+  z-index: 9;
+  animation: catPetFloat 0.9s ease-out forwards;
+}
+@keyframes catPetFloat {
+  0% { opacity: 0; transform: translate(-50%, 4px) scale(0.75); }
+  25% { opacity: 1; transform: translate(-50%, -8px) scale(1.1); }
+  100% { opacity: 0; transform: translate(-50%, -28px) scale(0.95); }
+}
+
+/* 商店「墨丸」分頁預覽卡與商品縮圖 */
+.shop-cat-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 16px 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(138, 102, 58, 0.35);
+  background: linear-gradient(135deg, rgba(24, 30, 50, 0.92), rgba(38, 28, 44, 0.92));
+  color: #f3e6c8;
+}
+.shop-cat-preview.hidden { display: none; }
+.shop-cat-stage { width: 64px; height: 60px; flex-shrink: 0; position: relative; }
+.shop-cat-stage .sumimaru-rig { width: 100%; height: 100%; }
+.shop-cat-meta { flex: 1; min-width: 0; font-size: 12px; }
+.scm-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.scm-row span { font-size: 11px; color: #e9c46a; }
+.scm-bar { height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); overflow: hidden; margin-bottom: 5px; }
+.scm-bar i { display: block; height: 100%; background: linear-gradient(90deg, #e9c46a, #e87a3d); border-radius: 999px; }
+.scm-sub { font-size: 11px; color: rgba(243, 230, 200, 0.8); line-height: 1.35; }
+.scm-buff { margin-top: 3px; font-size: 11px; font-weight: 700; color: #7ef6df; }
+.shop-snack-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+
+.shop-catAcc, .shop-catFurn, .shop-paperCat {
+  width: 46px; height: 46px; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(138, 102, 58, 0.35);
+  background: rgba(246, 238, 220, 0.72);
+  margin: 0 auto 4px;
+  padding: 3px;
+}
+.shop-catAcc img, .shop-catFurn img, .shop-paperCat img, .shop-fx[data-fx="fx_paw"] img, .home-cat-furniture img, .shop-item-ic img {
+  width: 100%; height: 100%; object-fit: contain; display: block;
+}
+.shop-paperCat[data-paper-cat="pc_gold"] { background: linear-gradient(135deg, #f3dca0, #cfa349); }
+.shop-paperCat[data-paper-cat="pc_ink"] { background: #262222; }
+
+/* 音量滑桿與關卡內音量彈窗 */
+.vol-row { gap: 6px; }
+.vol-slider {
+  width: 78px;
+  height: 4px;
+  accent-color: #c84b36;
+  cursor: pointer;
+}
+.vol-val {
+  min-width: 32px;
+  text-align: right;
+  font-size: 11px;
+  font-weight: 700;
+  color: #e9d8b6;
+}
+.altar-header .top-actions { position: relative; }
+.stage-audio-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 184px;
+  padding: 11px 13px;
+  border-radius: 8px;
+  border: 1.5px solid #c79e63;
+  background: linear-gradient(180deg, #2c1f15, #1b130d);
+  color: #e9d8b6;
+  box-shadow: inset 0 0 0 3px #1a110b, inset 0 0 0 4px rgba(240, 201, 122, 0.28), 0 10px 24px rgba(0, 0, 0, 0.65);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.stage-audio-pop.hidden { display: none; }
+.stage-audio-pop .home-settings-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #e9d8b6; }
+.stage-audio-pop .text-pill-btn {
+  background: rgba(255, 240, 210, 0.12);
+  border: 1px solid rgba(240, 201, 122, 0.45);
+  color: #f6e7c4;
+}
+
+/* 墨跡線（紅線樣式） */
+[data-thread="sumi_paw"] { --thread: #241f1f; }
+[data-thread="sumi_paw"] .kekkai-rope-shadow { stroke: rgba(235, 224, 198, 0.55); stroke-width: 6.5; }
+[data-thread="sumi_paw"] .kekkai-aura { stroke: #181414; opacity: 0.32; stroke-width: 9; filter: blur(2px); }
+.shop-rope[data-thread="sumi_paw"] { background: #241f1f; box-shadow: 0 0 0 1px rgba(240, 224, 190, 0.5), 0 0 6px rgba(0, 0, 0, 0.45); }
+
+/* 貓爪拍印（封印演出） */
+.seal-fx.fx_paw { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 16; }
+.seal-fx-paw {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 96px;
+  height: 112px;
+  transform: translate(-50%, -180%) rotate(-12deg) scale(1.25);
+  opacity: 0;
+  animation: catPawSlam 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.seal-fx.fx_paw i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #1d1919;
+  opacity: 0;
+  animation: fxInkBurst 0.9s 0.24s ease-out forwards;
+}
+@keyframes catPawSlam {
+  0% { opacity: 0; transform: translate(-50%, -175%) rotate(-18deg) scale(1.3); }
+  22% { opacity: 1; transform: translate(-50%, -52%) rotate(-8deg) scale(1); }
+  45% { opacity: 1; transform: translate(-50%, -50%) rotate(-8deg) scale(0.97); }
+  100% { opacity: 0; transform: translate(-50%, -155%) rotate(-14deg) scale(1.05); }
+}
+@keyframes fxInkBurst {
+  0% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.6); }
+  100% { opacity: 0; transform: translate(calc(-50% + cos(var(--a)) * var(--d) * 1px), calc(-50% + sin(var(--a)) * var(--d) * 1px)) scale(0.2); }
+}
+.shop-fx[data-fx="fx_paw"] { padding: 3px; }
+
+/* 百鬼圖鑑「墨丸備註」 */
+.yokai-detail-sumi {
+  margin-top: 8px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px dashed rgba(90, 68, 44, 0.45);
+  background: rgba(242, 232, 206, 0.55);
+  font-size: 12px;
+  line-height: 1.5;
+  color: #3c2f22;
+}
+.yokai-detail-sumi-tag {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #241f1f;
+  color: #f6e7c4;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+@media (max-width: 390px) {
+  #shopTabs { gap: 4px; margin-left: 12px; margin-right: 12px; }
+  #shopTabs .washi-tab { font-size: 13px; letter-spacing: 0.04em; }
+}
+
+
+/* =========================================================
+   紅線事務所：提案 C・夜祭屋台・暖簾燈火市集 UI + 試穿瞳孔顯影
+   ========================================================= */
+.shop-cat-stage .sumi-pose-idle {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.shop-cat-stage .sumimaru-base {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  z-index: 2;
+}
+.shop-cat-stage .sumimaru-eyes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+#shrineOverlay .modal-card {
+  background: radial-gradient(circle at 50% 0%, #241928 0%, #101526 55%, #0b0f1c 100%);
+  border: 1.5px solid #cfa44c;
+  color: #f3e6c8;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78), inset 0 0 0 1px rgba(255, 236, 180, 0.14);
+}
+#shrineOverlay .modal-header {
+  background: #170e14;
+  border-bottom: 1px solid rgba(207, 164, 76, 0.35);
+}
+#shrineOverlay .modal-header h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #f6e7c4;
+}
+.shop-lantern-orb {
+  width: 15px;
+  height: 20px;
+  border-radius: 8px;
+  background: radial-gradient(circle, #ffd98e 22%, #e86f33 88%);
+  box-shadow: 0 0 12px rgba(232, 122, 61, 0.85);
+  border-top: 2.5px solid #2a1b24;
+  border-bottom: 2.5px solid #2a1b24;
+  flex-shrink: 0;
+}
+#shrineOverlay .shrine-balance {
+  border-bottom: 1px solid rgba(233, 196, 106, 0.2);
+}
+#shrineOverlay .shop-rank { color: #e9c46a; }
+#shrineOverlay .shop-magatama {
+  background: rgba(16, 22, 40, 0.85);
+  border: 1px solid rgba(233, 196, 106, 0.45);
+  color: #f3e6c8;
+}
+
+/* 暖簾（のれん）5 頁籤 */
+#shrineOverlay #shopTabs {
+  gap: 5px;
+  padding: 0 14px 8px;
+  margin: 0;
+  border-bottom: none;
+  background: linear-gradient(180deg, rgba(23, 14, 20, 0.85), transparent);
+}
+#shrineOverlay #shopTabs .washi-tab {
+  min-height: 40px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  background: linear-gradient(180deg, #253052, #1b2440);
+  border: 1px solid rgba(233, 196, 106, 0.3);
+  border-top: 0;
+  border-radius: 0 0 7px 7px;
+  color: #c4cde0;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+#shrineOverlay #shopTabs .washi-tab.active {
+  background: linear-gradient(180deg, #c83c32, #8e1e19);
+  border-color: #f3c85c;
+  color: #fff6e0;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(200, 60, 50, 0.45);
+}
+
+#shrineOverlay .shop-cat-preview {
+  background: linear-gradient(135deg, rgba(36, 28, 46, 0.92), rgba(19, 25, 44, 0.96));
+  border: 1px solid rgba(233, 196, 106, 0.42);
+}
+#shrineOverlay .shop-sec {
+  color: #e9c46a;
+  border-left: 3px solid #c83c32;
+  padding-left: 8px;
+}
+#shrineOverlay .shop-good,
+#shrineOverlay .shop-item,
+#shrineOverlay .license-card,
+#shrineOverlay .pack-tile {
+  background: linear-gradient(180deg, #1a2138, #121729);
+  border: 1px solid rgba(233, 196, 106, 0.32);
+  color: #f3e6c8;
+  box-shadow: inset 0 1px 0 rgba(255, 236, 180, 0.1);
+}
+#shrineOverlay .shop-good.is-active,
+#shrineOverlay .shop-good.is-trying {
+  border-color: #e87a3d;
+  box-shadow: 0 0 14px rgba(232, 122, 61, 0.25), inset 0 1px 0 rgba(255, 236, 180, 0.16);
+}
+#shrineOverlay .shop-good-name,
+#shrineOverlay .shop-item-name,
+#shrineOverlay .license-name { color: #fff3d6; }
+#shrineOverlay .shop-good-desc,
+#shrineOverlay .shop-item-desc,
+#shrineOverlay .shop-item-sub,
+#shrineOverlay .license-sub,
+#shrineOverlay .license-perks,
+#shrineOverlay .license-note,
+#shrineOverlay .pack-note { color: #aeb8d0; }
+
+#shrineOverlay .shop-catAcc,
+#shrineOverlay .shop-catFurn,
+#shrineOverlay .shop-paperCat,
+#shrineOverlay .shop-item-ic {
+  background: rgba(255, 240, 210, 0.08);
+  border-color: rgba(233, 196, 106, 0.28);
+}
+#shrineOverlay .shop-badge.buy,
+#shrineOverlay .shop-badge.need {
+  background: rgba(16, 22, 40, 0.75);
+  border: 1px solid #e9c46a;
+  color: #e9c46a;
+}
+#shrineOverlay .shop-badge.own {
+  background: rgba(233, 196, 106, 0.16);
+  border: 1px solid #e9c46a;
+  color: #f6e7c4;
+}
+#shrineOverlay .shop-badge.use {
+  background: #c83c32;
+  border-color: #c83c32;
+  color: #fff;
+}
+
+
+/* 七十年前・妖貓原貌：閉眼眼瞼改為玄墨靛藍＋淡青妖氣光暈 */
+[data-sumimaru-rig][data-acc="acc_nekomata"] .sumi-blink-g ellipse {
+  fill: #242236;
+}
+[data-sumimaru-rig][data-acc="acc_nekomata"] {
+  filter: drop-shadow(0 0 8px rgba(126, 246, 223, 0.5));
+}
+
+/* 2026-12-09：英文版事務所分頁（Sumimaru 太長擠到隔壁）——最後一條 #shrineOverlay 規則蓋掉了先前的英文縮字 */
+html[data-lang="en"] #shrineOverlay #shopTabs .washi-tab { font-size: 10.5px; letter-spacing: 0; }
+/* 2026-12-09：盤面圓印「結界發動」在手機上被拆成「結界發／動」，改成兩字一行 */
+html:not([data-lang="en"]) .action-group .act-btn.cast-btn { padding-left: 14px; padding-right: 14px; line-height: 1.2; }
