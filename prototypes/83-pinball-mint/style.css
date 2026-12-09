@@ -3836,3 +3836,19 @@ html[data-lang="en"] .brass-tabs.bottom-tabs .b-tab.active, html[data-lang="ja"]
 .parlor-cta-row .parlor-plunger-cta { gap: 6px; padding: 7px 8px; font-size: 12.5px; line-height: 1.25; }
 .sign-title-col h1 { overflow: hidden; text-overflow: ellipsis; }
 html[data-lang="en"] .sign-title-col h1 { font-size: 11px; letter-spacing: 0; }
+
+/* =========================================================
+   2026-12-09：手機字體放大（Android 系統字級 115% 以上）時商店跑版
+   御用金方案三欄被數字撐出畫面 → 主頁內容整塊可以左右滑。
+   格線欄位允許縮到 0、單位換到數字下一行、主頁內容不再橫向捲動。
+   ========================================================= */
+.hub-content { grid-template-columns: repeat(2, minmax(0, 1fr)); overflow-x: hidden; }
+.hub-content > * { min-width: 0; }
+.shop-packs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.shop-pack { min-width: 0; }
+.shop-pack-n { font-size: clamp(15px, 5.4vw, 20px); text-align: center; }
+.shop-pack-n small { display: block; margin: 1px 0 0; }
+.shop-pack .shop-price { max-width: 100%; white-space: nowrap; font-size: clamp(11px, 3.6vw, 14px); }
+/* 改造工坊標題不斷行，說明文字縮到右邊自己換行 */
+.workshop-head-title b { flex: 0 0 auto; white-space: nowrap; }
+.workshop-head-title small { min-width: 0; text-align: right; }
