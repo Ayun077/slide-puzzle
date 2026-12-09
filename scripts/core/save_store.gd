@@ -35,6 +35,8 @@ static func defaults() -> Dictionary:
 		"welcome_gift": [],                                # 新手見面禮已領的日期（最多 3 天，見 welcome_gift.gd）
 		"nickname": "",                                    # 玩家自訂的排行榜名字（空 = 用自動暱稱，見 player_name.gd）
 		"nickname_uid": "",                                # 上面這個名字已經設定到哪個訪客身分（換裝置／身分時自動補設定）
+		"online_off": false,                               # 玩家關掉「線上排行與匿名統計」（2026-12-09：以前沒列在這裡，讀檔時被丟掉，重開遊戲又開始上傳）
+		"iap_tokens": [],                                  # 已經發放過的付款代號（Iap.gd；同上，以前讀檔會丟掉，可能重複發放）
 		"guide_last": -1,                                 # 上一次跳「新功能」說明卡時的過關數（控制節奏，見 onboarding.gd guide_plan）
 		"series_claimed": [],                             # 已領過獎勵的圖鑑系列 id
 		"daily": {"records": {}, "streak": 0, "best_streak": 0, "last_date": "", "tries": {}},  # 每日挑戰（日期為 UTC）

@@ -3479,6 +3479,11 @@ func _test_chain_rank() -> void:
 	var MM = load("res://scripts/ui/main_menu.gd")
 	check(MM.rank_text(58400, 20) == "0:38.4" + TranslationServer.translate("（連消 −%d 秒）") % 20 and MM.rank_text(42000, 0) == "0:42.0", "排行顯示：排行成績，後面註明連消扣了幾秒")
 	check(LBS.LEVEL_TOP == 10, "排行只列前 10 名")
+	var off := SaveStore.new()
+	off.data["online_off"] = true
+	off.data["iap_tokens"] = ["tok-1"]
+	var off2 := SaveStore.new()
+	check(off2.from_json(off.to_json()) and bool(off2.data.get("online_off", false)) and off2.data.get("iap_tokens", []) == ["tok-1"], "關掉線上排行、已發放的付款代號重開遊戲後還在")
 	var sql := FileAccess.get_file_as_string("res://docs/supabase/player_names.sql")
 	var up := FileAccess.get_file_as_string("res://docs/supabase/chain_rank.sql")
 	check("order by greatest(t.ms - t.chain * 1000, 0)" in sql and "order by greatest(t.ms - t.chain * 1000, 0)" in up and "p_limit int default 10" in up, "伺服器排行也看用時 − 連消加分、預設前 10 名")
