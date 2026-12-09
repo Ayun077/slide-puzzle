@@ -1931,8 +1931,10 @@
     { shortZh: '造幣×1.45+2連擊震波', shortJa: '造幣×1.45＋2連鎖波', shortEn: 'Mint Gear ×1.45 + Wave',
       zh: '【風土共鳴】造幣金齒輪鑄印倍率升為 ×1.45（原 ×1.25），並額外 +2 連擊釋放金波。', ja: '【風土共鳴】造幣歯車の乗算が ×1.45（通常×1.25）＆ +2連鎖。', en: 'Resonance: Mint Gears boost ball value by ×1.45 (up from ×1.25) & +2 combos.' }
   ];
+  // 2026-12-09 使用者拍板：拿掉關卡相性（玩起來像硬加的設定）。各區不再有推薦彈珠與風土共鳴加成，
+  // 上面兩張表先留著不用；闖關、對戰、師傅選珠都走這裡，一律回 false。
   function isMarbleSynergy(ch, marbleId) {
-    return (REGION_MARBLE_RECO[ch] || []).includes(marbleId);
+    return false;
   }
 
   const RUN_MUTATORS = [
@@ -5120,7 +5122,7 @@
           const rm = MARBLES.find(m => m.id === id);
           return rm ? T(rm, 'name') : id;
         }).join(' / ');
-        const ownedRecoId = !synOk ? recoIds.find(id => (save.unlockedMarbles || []).includes(id)) : null;
+        const ownedRecoId = null;
         const regArtSt = fStages.find(st => getStageArtifact(st.id));
         const regArtInfo = regArtSt ? getStageArtifact(regArtSt.id) : null;
         const regArtOwned = !!(regArtInfo && (save.artifacts || []).includes(regArtInfo.piece.id));
@@ -5155,10 +5157,9 @@
             <div class="parlor-counter-item">
               <canvas id="parlorMarbleCv" width="26" height="26"></canvas>
               <div class="parlor-counter-txt">
-                <strong>${T(mObj, 'name')} ${synOk ? `<span class="parlor-syn-badge">${L('風土共鳴◎', '風土共鳴◎', 'Synergy◎')}</span>` : ''}</strong>
-                <span>${synOk ? L(sr.shortZh, sr.shortJa, sr.shortEn) : L(`本區推薦：${recoNames}`, `推奨玉：${recoNames}`, `Best: ${recoNames}`)}</span>
+                <strong>${T(mObj, 'name')}</strong>
+                <span>${T(mObj, 'stat')}</span>
               </div>
-              ${ownedRecoId ? `<button id="parlorQuickSwapBtn" class="parlor-quick-swap" type="button">${L('一鍵換珠', '相性玉へ', 'Swap')}</button>` : ''}
             </div>
             ${regArtInfo ? `
               <div class="parlor-counter-item right${tabUnlocked.codex ? ' tappable' : ''}" id="parlorKsItem">
@@ -5366,7 +5367,7 @@
           const chip = document.createElement('button');
           chip.type = 'button';
           chip.className = `qm-chip ${isActive ? 'active' : ''}`;
-          chip.innerHTML = `<canvas width="18" height="18"></canvas><span>${T(m, 'name')}</span>${isReco ? `<span class="qm-reco-tag">${L('相性佳','相性◎','Best')}</span>` : ''}`;
+          chip.innerHTML = `<canvas width="18" height="18"></canvas><span>${T(m, 'name')}</span>`;
           drawMarbleShowa(chip.querySelector('canvas').getContext('2d'), m, 9, 9, 7);
           chip.addEventListener('click', () => {
             pendingLoanerMarbleId = null;
@@ -5377,8 +5378,7 @@
           });
           qmBar.appendChild(chip);
         });
-        const loanCandidate = recoIds.map(id => MARBLES.find(m => m.id === id)).find(m => m && !save.unlockedMarbles.includes(m.id))
-          || MARBLES.find(m => !save.unlockedMarbles.includes(m.id));
+        const loanCandidate = MARBLES.find(m => !save.unlockedMarbles.includes(m.id));
         if (loanCandidate) {
           const loanOn = pendingLoanerMarbleId === loanCandidate.id;
           const lChip = document.createElement('button');
@@ -5408,7 +5408,7 @@
         synNote.innerHTML = synActive
           ? `<strong>${L('相性◎', '相性◎', 'Synergy◎')}</strong> ${synReason ? L(synReason.shortZh, synReason.shortJa, synReason.shortEn) : ''}`
           : L(`本區推薦：<strong>${recoNames}</strong>`, `推奨玉：<strong>${recoNames}</strong>`, `Best here: <strong>${recoNames}</strong>`);
-        hubContent.appendChild(synNote);
+        if (synActive) hubContent.appendChild(synNote); // 相性已拿掉：不再顯示「本區推薦」
 
         const vistaInfo = CHAPTER_VISTA_INFO[activeChapter] || CHAPTER_VISTA_INFO[0];
         const gmInfo = REGION_GIMMICKS[activeChapter] || REGION_GIMMICKS[0];
@@ -7234,7 +7234,7 @@
     card.innerHTML = `<div class="charm-pouch-head"><strong>${L(`賽季通行證・${mn[0]}`, `シーズンパス・${mn[1]}`, `Season Pass · ${mn[2]}`)}</strong><span>${L(`第 ${lv}/${N} 階・${ps.pts} 點`, `${lv}/${N} 段・${ps.pts}`, `Tier ${lv}/${N} · ${ps.pts} pts`)}</span></div>
       <div class="pass-bar"><i style="width:${Math.min(100, ps.pts / (PASS.step * N) * 100)}%"></i></div>
       <p class="pass-hint">${lv >= N ? L('本季已滿階', '今季は最終段に到達', 'Season complete')
-        : L(`再 <b>${PASS.step * (lv + 1) - ps.pts}</b> 點升第 ${lv + 1} 階・對戰、闖關、無盡、每日番付都拿得到點`, `次の段まであと <b>${PASS.step * (lv + 1) - ps.pts}</b>`, `<b>${PASS.step * (lv + 1) - ps.pts}</b> pts to tier ${lv + 1}`)}</p>
+        : L(`再 <b>${PASS.step * (lv + 1) - ps.pts}</b> 點升第 ${lv + 1} 階`, `次の段まであと <b>${PASS.step * (lv + 1) - ps.pts}</b>`, `<b>${PASS.step * (lv + 1) - ps.pts}</b> pts to tier ${lv + 1}`)}<small>${L('對戰、闖關、無盡、每日番付都拿得到點', '対戦・ステージ・無限・日替わりで獲得', 'Earn from versus, stages, endless and daily')}</small></p>
       <div class="pass-grid"></div><div class="pass-act"></div>`;
     const road = card.querySelector('.pass-grid');
     for (let i = 0; i < N; i++) {
@@ -7246,12 +7246,13 @@
       const cell = document.createElement('button');
       cell.type = 'button';
       cell.className = `pass-cell ${canF || canP ? 'next' : reached ? 'on' : 'locked'}${isTitle ? ' last' : ''}`;
-      const unit = L('錠', '', '');
-      const goldF = walletOn() && PASS_GOLD_FREE.includes(i), gUnit = L('御用金', '御用金', 'K');
+      // 單位改畫小圖示（金錠＝金條、御用金＝小判），不再寫「御用金」三個字被擠成兩行
+      const unit = '<i class="pu ingot"></i>';
+      const goldF = walletOn() && PASS_GOLD_FREE.includes(i), gUnit = '<i class="pu koban"></i>';
       const mark = (got, open) => got ? '<em class="pass-mark ok">✓</em>' : open ? `<em class="pass-mark go">${L('領', '受取', 'Claim')}</em>` : '';
       cell.innerHTML = `<i class="pass-no">${i + 1}</i>` +
         `<span class="pass-row ${fGot ? 'got' : ''}${goldF ? ' koban' : ''}"><b>${PASS.free[i]}<small>${goldF ? gUnit : unit}</small></b>${mark(fGot, canF)}</span>` +
-        `<span class="pass-row paid ${pGot ? 'got' : ''} ${ps.paid ? '' : 'shut'}">${isTitle ? `<b class="pass-title">${escHtml(paidTxt)}</b>` : `<b>${PASS.paid[i]}<small>${walletOn() ? gUnit : unit}</small></b>`}${mark(pGot, canP)}</span>`;
+        `<span class="pass-row paid ${pGot ? 'got' : ''} ${ps.paid ? '' : 'shut'}">${isTitle ? `<b class="pass-title"><small>${L('頭銜', '称号', 'Title')}</small>${escHtml(paidTxt)}</b>` : `<b>${PASS.paid[i]}<small>${walletOn() ? gUnit : unit}</small></b>`}${mark(pGot, canP)}</span>`;
       cell.addEventListener('click', async () => {
         if (!canF && !canP) { sfxLockClink(); return; }
         if (walletOn()) {
@@ -7279,8 +7280,8 @@
     const legend = document.createElement('div');
     legend.className = 'pass-legend';
     legend.innerHTML = walletOn()
-      ? `<span><i class="sw free"></i>${L('免費線（金錠；第 5、10 階御用金）', '無料ライン', 'Free track')}</span><span><i class="sw paid"></i>${L('付費線（御用金／滿階頭銜）', '有料ライン', 'Paid track')}</span>`
-      : `<span><i class="sw free"></i>${L('免費線（金錠）', '無料ライン', 'Free track')}</span><span><i class="sw paid"></i>${L('付費線（金錠／滿階頭銜）', '有料ライン', 'Paid track')}</span>`;
+      ? `<span><i class="sw free"></i>${L('上：免費線', '上：無料', 'Top: free')}</span><span><i class="sw paid"></i>${L('下：付費線', '下：有料', 'Bottom: paid')}</span><span><i class="pu ingot"></i>${L('金錠', '金塊', 'Ingot')}</span><span><i class="pu koban"></i>${L('御用金', '御用金', 'Koban')}</span>`
+      : `<span><i class="sw free"></i>${L('上：免費線', '上：無料', 'Top: free')}</span><span><i class="sw paid"></i>${L('下：付費線', '下：有料', 'Bottom: paid')}</span><span><i class="pu ingot"></i>${L('金錠', '金塊', 'Ingot')}</span>`;
     road.after(legend);
     const act = card.querySelector('.pass-act');
     const rule = document.createElement('button');
@@ -7363,12 +7364,12 @@
     }
 
     // 主打：新手包（限購一次）
-    // 多送 %：和最小包的每元錠數比，御守與落款另計
+    // 折扣：和最小包比每單位的價錢便宜幾成（多送 100% = 50% OFF），御守與落款另計
     const sN = SHOP_STARTER.n, sP = SHOP_STARTER.price;
-    const sBonus = Math.round((sN / sP) / (SHOP_INGOT_PACKS[0].n / SHOP_INGOT_PACKS[0].price) * 100 - 100);
-    const sBonusTxt = walletOn()
-      ? (sBonus > 0 ? L(`御用金多送 ${sBonus}%`, `御用金 +${sBonus}%`, `+${sBonus}% Koban`) : L('御用金原價', '御用金は通常価格', 'Koban at base rate'))
-      : (sBonus > 0 ? L(`金錠多送 ${sBonus}%`, `金塊 +${sBonus}%`, `+${sBonus}% ingots`) : L('金錠原價', '金塊は通常価格', 'Ingots at base rate'));
+    const sOff = Math.round((1 - (sP / sN) / (SHOP_INGOT_PACKS[0].price / SHOP_INGOT_PACKS[0].n)) * 100);
+    const sBonusTxt = sOff > 0
+      ? (walletOn() ? L(`御用金 ${sOff}% OFF`, `御用金 ${sOff}% OFF`, `Koban ${sOff}% off`) : L(`金錠 ${sOff}% OFF`, `金塊 ${sOff}% OFF`, `Ingots ${sOff}% off`))
+      : (walletOn() ? L('御用金原價', '御用金は通常価格', 'Koban at base rate') : L('金錠原價', '金塊は通常価格', 'Ingots at base rate'));
     const starter = {
       icon: 'starter', title: L('新手包', '初心者パック', 'Starter Pack'), badge: `NT$${sP}`,
       sheet: shopPaidSheet([
@@ -7379,7 +7380,7 @@
     const hero = document.createElement('button');
     hero.type = 'button';
     hero.className = 'shop-hero';
-    hero.innerHTML = `<span class="shop-ribbon">${L('限購一次', '1回限り', 'Once only')}</span>
+    hero.innerHTML = `<span class="shop-ribbon">${L('限購一次', '1回限り', 'Once only')}${sOff > 0 ? `・${sOff}% OFF` : ''}</span>
       <canvas width="112" height="112"></canvas>
       <span class="shop-hero-text"><strong>${escHtml(starter.title)}</strong><small>${L(`${U} ${sN.toLocaleString()} ＋ 對戰御守一個 ＋ 限定落款`, `金塊${sN.toLocaleString()}＋御守＋限定落款`, `${sN.toLocaleString()} ingots + a charm + exclusive seal`)}</small><em class="shop-hero-bonus">${sBonusTxt}</em></span>
       <span class="shop-price">NT$${sP}</span>`;
@@ -8025,9 +8026,9 @@
     if (unlockMetaBox) {
       const sr = REGION_SYNERGY_REASON[chapterIdx];
       unlockMetaBox.innerHTML = L(
-        `<div><strong>風土機關：</strong>${gm.zh} — ${gm.descZh}</div><div><strong>推薦相性彈珠：</strong>${recos}${sr ? `（${sr.shortZh}）` : ''}</div>`,
-        `<div><strong>風土からくり：</strong>${gm.ja} — ${gm.descJa}</div><div><strong>相性◎おすすめ玉：</strong>${recos}${sr ? `（${sr.shortJa}）` : ''}</div>`,
-        `<div><strong>Board Rule:</strong> ${gm.en} — ${gm.descEn}</div><div><strong>Synergy Marbles:</strong> ${recos}${sr ? ` (${sr.shortEn})` : ''}</div>`
+        `<div><strong>風土機關：</strong>${gm.zh} — ${gm.descZh}</div>`,
+        `<div><strong>風土からくり：</strong>${gm.ja} — ${gm.descJa}</div>`,
+        `<div><strong>Board Rule:</strong> ${gm.en} — ${gm.descEn}</div>`
       );
     }
     if (unlockGoBtn) unlockGoBtn.textContent = L('立刻前往新地區', 'すぐ新地域へ', 'Go to Region');
@@ -12780,7 +12781,8 @@
           }
 
           const minSlot = Math.min(...run.stage.slots);
-          if ((b.recycleLeft || (b.hasRecycle ? 1 : 0)) > 0 && (baseSlot <= minSlot || baseSlot === 0)) {
+          // 看袋子原本的倍數：狐面把兩側墊高、或關卡改了倍數，最低倍袋照樣算（以前用加成後的倍數比，戴狐面時永遠不會觸發）
+          if ((b.recycleLeft || (b.hasRecycle ? 1 : 0)) > 0 && (run.stage.slots[slotIdx] <= minSlot || baseSlot === 0)) {
             const popX = b.x;
             const addB = b.recycleBonus || 10;
             b.recycleLeft = Math.max(0, (b.recycleLeft || 1) - 1);
@@ -13260,6 +13262,8 @@
 
     // Bottom Enamel Sign Pockets + Physical Dividers + Center Tulip Petals
     const slotW = (CHUTE_X - 22) / 5;
+    const rcMin = Math.min(...run.stage.slots);
+    const rcOn = run.balls.some(b => b.hasRecycle && (b.recycleLeft || 0) > 0);
     run.stage.slots.forEach((mult, idx) => {
       const isCenter = idx === 2;
       let baseSlot = mult;
@@ -13326,6 +13330,20 @@
       ctx.strokeStyle = isJackpot ? '#f0d078' : 'rgba(243, 230, 203, 0.5)';
       ctx.lineWidth = 1.2;
       ctx.strokeRect(px + 3, py + 3, pw - 6, ph - 6);
+      // 場上有帶返魂印的珠：會觸發重射的袋子亮綠框，看得出掉哪裡會重射
+      if (rcOn && (mult <= rcMin || baseSlot === 0)) {
+        const pulse = 0.55 + 0.45 * Math.sin(performance.now() / 160);
+        ctx.save();
+        ctx.strokeStyle = `rgba(120, 230, 170, ${pulse})`;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(px - 2, py - 2, pw + 4, ph + 4);
+        ctx.fillStyle = '#1c5e48'; ctx.strokeStyle = '#f5dc8c'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(px + pw - 2, py + 2, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff8ea'; ctx.font = '900 9px "Noto Serif TC", serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(L('返', '返', 'R'), px + pw - 2, py + 2.5);
+        ctx.restore();
+      }
 
       ctx.fillStyle = baseSlot === 0 ? '#8c765c' : (isJackpot ? '#f5dc8c' : '#f3e6cb');
       ctx.font = '900 15px "Noto Serif TC", serif';
