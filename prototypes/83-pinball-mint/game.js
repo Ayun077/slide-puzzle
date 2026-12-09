@@ -5633,12 +5633,6 @@
               }
             });
             act.appendChild(btn);
-            if (!afford) {
-              const short = document.createElement('small');
-              short.className = 'upg-short';
-              short.textContent = L(`還差 ${cost - save.gems}`, `あと ${cost - save.gems}`, `Need ${cost - save.gems}`);
-              act.appendChild(short);
-            }
           }
           hubContent.appendChild(row);
         });
@@ -14130,17 +14124,15 @@
         });
         row.insertBefore(prevBtn, meta.nextSibling);
 
-        const short = rec.price - save.gems;
         if (isPrev) { note.classList.add('now'); note.innerHTML = `<i class="jukebox-eq" aria-hidden="true"><b></b><b></b><b></b></i>${L('試聽中', '試聴中', 'Previewing')}`; }
-        else note.textContent = short > 0 ? L(`還差 ${short} 錠`, `あと ${short}`, `${short} short`) : L('買了就能當配樂', '購入で BGM に', 'Buy to use as BGM');
-        if (short > 0 && !isPrev) note.classList.add('short');
+        else note.textContent = L('買了就能當配樂', '購入で BGM に', 'Buy to use as BGM');
 
         const buyBtn = document.createElement('button');
         buyBtn.type = 'button';
         buyBtn.className = 'enamel-btn primary jukebox-buy';
         buyBtn.innerHTML = `${L('購買', '購入', 'Buy')}<i class="jukebox-ingot" aria-hidden="true"></i><b>${rec.price}</b>`;
         buyBtn.disabled = save.gems < rec.price;
-        if (buyBtn.disabled) buyBtn.title = L(`金錠不足（還差 ${rec.price - save.gems}）`, `金塊不足（あと ${rec.price - save.gems}）`, `Need ${rec.price - save.gems} more`);
+        if (buyBtn.disabled) buyBtn.title = L('金錠不足', '金塊不足', 'Not enough ingots');
         buyBtn.addEventListener('click', () => {
           if (save.gems >= rec.price) {
             previewRecordId = null;
