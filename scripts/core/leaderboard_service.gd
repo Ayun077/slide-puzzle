@@ -46,11 +46,21 @@ func load_board(_board_id: String, _date: String = "") -> Dictionary:
 ## 這個排行榜是「時間越短越好」，每位玩家每關只算第一次完美過關（不是最佳）。
 ## key = "a:12"（模式:關卡）。精簡版（Release.ONLINE = false）只有自己的成績；
 ## 之後接線上後端（例如網頁版用的伺服器）時，實作 submit_level_time／load_level_times 就好，畫面不用改。
-func submit_level_time(_key: String, _ms: int) -> void:
+## 2026-12-09 開發者：「把關卡通關時間跟連擊分合算，重新排行」→ 排名看 rank_ms（用時減掉連消加分，每 1 分算 1 秒）；
+## chain = 那一次完美過關拿到的連消加分（ABoard.chain_bonus，0～100）。畫面只列前 LEVEL_TOP 名和自己
+const CHAIN_MS := 1000
+const LEVEL_TOP := 10
+
+
+static func rank_ms(ms: int, chain: int) -> int:
+	return maxi(0, ms - chain * CHAIN_MS)
+
+
+func submit_level_time(_key: String, _ms: int, _chain: int = 0) -> void:
 	pass
 
 
-## 回傳 {signed_in, entries: [{rank, name, ms, me}]（最快的在前）, me: {rank, ms}（沒有成績時為空）, total}
+## 回傳 {signed_in, entries: [{rank, name, ms, chain, rank_ms, me}]（成績最好的在前）, me: {rank, ms, chain, rank_ms}（沒有成績時為空）, total}
 func load_level_times(_key: String) -> Dictionary:
 	return {"signed_in": false, "entries": [], "me": {}, "total": 0}
 

@@ -1795,8 +1795,10 @@ func _check_end() -> void:
 			if perfect:
 				first_perfect = SaveData.store.mark_perfect(proto, level_no)
 				# 選關排行榜：只記第一次完美過關的耗時（2026-11-27）
-				if SaveData.store.record_perfect_time(proto, level_no, _elapsed()):
-					Leaderboard.submit_level_time(proto, level_no, _elapsed())
+				# 2026-12-09：連消加分一起記，排行成績 = 用時 − 連消加分；開著連消試玩旗標（規則不同）時不記
+				var trial_rules := board.train_exit or board.chain_react > 0 or board.combo_keep
+				if not trial_rules and SaveData.store.record_perfect_time(proto, level_no, _elapsed(), chain_pts):
+					Leaderboard.submit_level_time(proto, level_no, _elapsed(), chain_pts)
 			new_best = SaveData.record_score(proto, level_no, score)
 			# 金幣依分數給，而且每關（每個難度）只有第一次過關才給（2026-11-23 修正重來會重複拿金幣）
 			_coins = Scoring.level_coins(score) if first_clear else 0

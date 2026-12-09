@@ -3204,7 +3204,7 @@ func _level_panel(proto: String, level: int) -> void:
 	if proto in ["a", "h"] and ABoard.chain_star_level(LevelLib.load_level(proto, level), level):
 		box.add_child(Ui.label(tr("三星：不撞牆＋連消一次"), 20, Ui.DIM))  # 2026-12-08 主線連消
 	_dialog = Ui.overlay(self, tr("第 %d 關") % level, "", Ui.ACCENT, [[tr("開始"), _start.bind(proto, level), Ui.ACCENT],
-		[tr("最快完美通關"), _level_rank.bind(proto, level)], [tr("返回"), _close_dialog]], box)
+		[tr("完美通關排行"), _level_rank.bind(proto, level)], [tr("返回"), _close_dialog]], box)
 
 
 func _level_rank(proto: String, level: int) -> void:
@@ -3213,7 +3213,11 @@ func _level_rank(proto: String, level: int) -> void:
 	box.custom_minimum_size = Vector2(508, 0)
 	box.add_theme_constant_override("separation", 8)
 	var online := Leaderboard.level_online()
-	box.add_child(Ui.label(tr("最快完美通關") + ("" if online else "（" + tr("我的紀錄") + "）"), 26, Color("#b8860b")))
+	box.add_child(Ui.label(tr("完美通關排行") + ("" if online else "（" + tr("我的紀錄") + "）"), 26, Color("#b8860b")))
+	# 2026-12-09 開發者：「把關卡通關時間跟連擊分合算，重新排行，只顯示前十名及自己」
+	var rule := Ui.label(tr("成績＝第一次完美通關用時減掉連消加分（每 1 分算 1 秒），只列前 10 名和你"), 18, Ui.DIM)
+	rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(rule)
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 4)
 	box.add_child(rows)
@@ -3221,16 +3225,23 @@ func _level_rank(proto: String, level: int) -> void:
 		box.add_child(_name_row(proto, level))
 	_dialog = Ui.overlay(self, tr("第 %d 關") % level, "", Ui.ACCENT, [[tr("返回"), _level_panel.bind(proto, level)]], box)
 	var mine := SaveData.store.perfect_time(proto, level)
+	var my_chain := SaveData.store.perfect_chain(proto, level)
 	if not online:
-		_fill_level_times(rows, {"entries": [{"rank": 1, "name": tr("你"), "ms": mine, "me": true}] if mine > 0 else []}, mine)
+		_fill_level_times(rows, {"entries": [{"rank": 1, "name": tr("你"), "ms": mine, "chain": my_chain, "me": true}] if mine > 0 else []}, mine, my_chain)
 		return
 	rows.add_child(Ui.label(tr("讀取中…"), 22, Ui.DIM))
 	var res: Dictionary = await Leaderboard.load_level_times(proto, level)
 	if is_instance_valid(rows):
-		_fill_level_times(rows, res, mine)
+		_fill_level_times(rows, res, mine, my_chain)
 
 
-func _fill_level_times(rows: VBoxContainer, res: Dictionary, mine: int) -> void:
+## 一筆成績的顯示：排行成績（用時 − 連消加分），有連消加分時後面註明扣了幾秒
+static func rank_text(ms: int, chain: int) -> String:
+	var t := fmt_ms_tenths(LB.rank_ms(ms, chain))
+	return t + (TranslationServer.translate("（連消 −%d 秒）") % chain if chain > 0 else "")
+
+
+func _fill_level_times(rows: VBoxContainer, res: Dictionary, mine: int, my_chain: int = 0) -> void:
 	for c in rows.get_children():
 		c.queue_free()
 	var entries: Array = res.get("entries", [])
@@ -3244,7 +3255,7 @@ func _fill_level_times(rows: VBoxContainer, res: Dictionary, mine: int) -> void:
 	var own_line := not bool(res.get("offline", false)) and not bool(res.get("signed_in", true)) and mine > 0
 	if entries.is_empty():
 		if own_line:
-			rows.add_child(Ui.label("%s　%s" % [tr("你"), fmt_ms_tenths(mine)], 24, Ui.GOOD))
+			rows.add_child(Ui.label("%s　%s" % [tr("你"), rank_text(mine, my_chain)], 24, Ui.GOOD))
 			return
 		var hint := tr("還沒有完美通關的紀錄。\n完美通關 = 盤面清空時托盤也消光") if mine <= 0 else ""
 		if hint != "":
@@ -3252,18 +3263,18 @@ func _fill_level_times(rows: VBoxContainer, res: Dictionary, mine: int) -> void:
 			hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			rows.add_child(hl)
 		return
-	for e in entries.slice(0, 10):
+	for e in entries.slice(0, LB.LEVEL_TOP):
 		var me := bool(e.get("me", false))
 		var who := String(e["name"])
 		if me and who != tr("你"):
 			who += "（" + tr("你") + "）"
-		var line := Ui.label("%d.　%s　%s" % [int(e["rank"]), who, fmt_ms_tenths(int(e["ms"]))], 24, Ui.GOOD if me else Ui.TEXT)
+		var line := Ui.label("%d.　%s　%s" % [int(e["rank"]), who, rank_text(int(e["ms"]), int(e.get("chain", 0)))], 24, Ui.GOOD if me else Ui.TEXT)
 		rows.add_child(line)
 	var my: Dictionary = res.get("me", {})
-	if not my.is_empty() and int(my["rank"]) > mini(10, entries.size()):
-		rows.add_child(Ui.label("…　%d.　%s　%s" % [int(my["rank"]), tr("你"), fmt_ms_tenths(int(my["ms"]))], 24, Ui.GOOD))
+	if not my.is_empty() and int(my["rank"]) > mini(LB.LEVEL_TOP, entries.size()):
+		rows.add_child(Ui.label("…　%d.　%s　%s" % [int(my["rank"]), tr("你"), rank_text(int(my["ms"]), int(my.get("chain", 0)))], 24, Ui.GOOD))
 	elif own_line:
-		rows.add_child(Ui.label("…　%s　%s" % [tr("你"), fmt_ms_tenths(mine)], 24, Ui.GOOD))
+		rows.add_child(Ui.label("…　%s　%s" % [tr("你"), rank_text(mine, my_chain)], 24, Ui.GOOD))
 
 
 

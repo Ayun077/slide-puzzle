@@ -95,6 +95,7 @@ func _init() -> void:
 	_run("營地長東西、主線難度帶", _test_camp_growth_and_band)
 	_run("營地採收、地標、入口收進營地", _test_camp_harvest_landmarks)
 	_run("連消改版原型：串滑出、連鎖、連擊（旗標）", _test_combo_proto)
+	_run("關卡排行：用時減連消加分、只列前 10 名", _test_chain_rank)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
@@ -3452,3 +3453,34 @@ func _test_combo_proto() -> void:
 		replay_ok = replay_ok and fb.perfect()
 	check(restored, "開旗標的提示：搜尋完盤面回到原狀")
 	check(solved >= 10 and replay_ok, "開旗標的提示：前 12 關至少 10 關算得出解，照著點都完美過關（%d 關）" % solved)
+
+
+## 2026-12-09 關卡排行：成績 = 第一次完美通關用時 − 連消加分（每 1 分算 1 秒），只列前 10 名和自己
+func _test_chain_rank() -> void:
+	const LBS = preload("res://scripts/core/leaderboard_service.gd")
+	var SL = load("res://scripts/core/supabase_leaderboard.gd")
+	check(LBS.rank_ms(58400, 20) == 38400 and LBS.rank_ms(5000, 100) == 0 and LBS.rank_ms(42000, 0) == 42000, "排行成績 = 用時 − 連消加分 × 1 秒，最少 0")
+	var st := SaveStore.new()
+	check(st.record_perfect_time("a", 7, 58400, 20) and st.perfect_chain("a", 7) == 20 and st.perfect_chain("a", 8) == 0, "存檔記下第一次完美那一次的連消加分")
+	check(not st.record_perfect_time("a", 7, 30000, 90) and st.perfect_chain("a", 7) == 20, "之後再完美不覆蓋連消加分")
+	var rt := SaveStore.new()
+	check(rt.from_json(st.to_json()) and rt.perfect_chain("a", 7) == 20, "連消加分存檔往返")
+	var path := "user://test_chain_rank.json"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var lb := MockLeaderboard.new(path)
+	lb.submit_level_time("a:7", 58400, 20)
+	var r: Dictionary = lb.load_level_times("a:7")
+	check(int(r["entries"][0]["chain"]) == 20 and int(r["entries"][0]["rank_ms"]) == 38400 and int(r["me"]["rank_ms"]) == 38400, "本機排行帶連消加分與排行成績")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	check(not SL.insert_body("a:7", 58400, 0, "n:1:2:3").has("chain") and int(SL.insert_body("a:7", 58400, 20, "n:1:2:3")["chain"]) == 20, "上傳：連消加分 0 時不送（伺服器還沒更新也收得到）")
+	var b: Dictionary = SL.parse_board({"entries": [{"rank": 1, "name": "n:0:0:1", "ms": 50000, "chain": 30, "me": false}, {"rank": 2, "name": "n:0:0:2", "ms": 30000, "me": true}],
+		"me": {"rank": 2, "ms": 30000}, "total": 2})
+	check(int(b["entries"][0]["rank_ms"]) == 20000 and int(b["entries"][1]["chain"]) == 0 and int(b["me"]["rank_ms"]) == 30000, "解析排行：有連消加分的算排行成績，舊伺服器沒有 chain 當 0")
+	var MM = load("res://scripts/ui/main_menu.gd")
+	check(MM.rank_text(58400, 20) == "0:38.4" + TranslationServer.translate("（連消 −%d 秒）") % 20 and MM.rank_text(42000, 0) == "0:42.0", "排行顯示：排行成績，後面註明連消扣了幾秒")
+	check(LBS.LEVEL_TOP == 10, "排行只列前 10 名")
+	var sql := FileAccess.get_file_as_string("res://docs/supabase/player_names.sql")
+	var up := FileAccess.get_file_as_string("res://docs/supabase/chain_rank.sql")
+	check("order by greatest(t.ms - t.chain * 1000, 0)" in sql and "order by greatest(t.ms - t.chain * 1000, 0)" in up and "p_limit int default 10" in up, "伺服器排行也看用時 − 連消加分、預設前 10 名")
+	var gsrc := FileAccess.get_file_as_string("res://scripts/ui/game_a.gd")
+	check("record_perfect_time(proto, level_no, _elapsed(), chain_pts)" in gsrc and "not trial_rules and" in gsrc, "完美過關記錄帶連消加分；開著連消試玩規則時不記")

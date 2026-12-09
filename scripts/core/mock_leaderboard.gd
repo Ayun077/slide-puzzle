@@ -54,8 +54,11 @@ func my_score(board_id: String, date: String = "") -> int:
 	return int(mine.get(board_id, -1))
 
 
+const LEVEL_CHAIN := "level_chain"  # 和 LEVEL_TIME 同一次的連消加分
+
+
 ## 關卡最快完美過關：只記第一次（之後再送不覆蓋）；模擬版不產生假玩家，只有自己
-func submit_level_time(key: String, ms: int) -> void:
+func submit_level_time(key: String, ms: int, chain: int = 0) -> void:
 	if not signed_in or ms <= 0:
 		return
 	if not mine.get(LEVEL_TIME) is Dictionary:
@@ -63,6 +66,9 @@ func submit_level_time(key: String, ms: int) -> void:
 	if mine[LEVEL_TIME].has(key):
 		return
 	mine[LEVEL_TIME][key] = ms
+	if not mine.get(LEVEL_CHAIN) is Dictionary:
+		mine[LEVEL_CHAIN] = {}
+	mine[LEVEL_CHAIN][key] = chain
 	var f := FileAccess.open(save_path, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(mine))
@@ -75,8 +81,10 @@ func load_level_times(key: String) -> Dictionary:
 	var ms := int(d.get(key, -1)) if d is Dictionary else -1
 	if ms <= 0:
 		return {"signed_in": true, "entries": [], "me": {}, "total": 0}
-	var e := {"rank": 1, "name": String(TranslationServer.translate("你")), "ms": ms, "me": true}
-	return {"signed_in": true, "entries": [e], "me": {"rank": 1, "ms": ms}, "total": 1}
+	var cd = mine.get(LEVEL_CHAIN, {})
+	var chain := int(cd.get(key, 0)) if cd is Dictionary else 0
+	var e := {"rank": 1, "name": String(TranslationServer.translate("你")), "ms": ms, "chain": chain, "rank_ms": rank_ms(ms, chain), "me": true}
+	return {"signed_in": true, "entries": [e], "me": {"rank": 1, "ms": ms, "chain": chain, "rank_ms": rank_ms(ms, chain)}, "total": 1}
 
 
 func load_board(board_id: String, date: String = "") -> Dictionary:

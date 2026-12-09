@@ -1800,5 +1800,8 @@
  "伺服器暫時無法刪除，請稍後再試": "El servidor no puede borrar ahora. Inténtalo más tarde.",
  "廣告隱私選項": "Opciones de privacidad de anuncios",
  "付款還在處理中，完成後會自動發放": "Tu pago aún se está procesando. Recibirás el artículo automáticamente al completarse.",
- "（過第 %d 關開放）": " (se abre al superar el nivel %d)"
+ "（過第 %d 關開放）": " (se abre al superar el nivel %d)",
+ "完美通關排行": "Ranking de despejes perfectos",
+ "成績＝第一次完美通關用時減掉連消加分（每 1 分算 1 秒），只列前 10 名和你": "Resultado = tiempo de tu primer despeje perfecto menos tu bonus de cadena (1 punto = 1 segundo). Se muestran los 10 mejores y tú",
+ "（連消 −%d 秒）": " (cadena −%d s)"
 }

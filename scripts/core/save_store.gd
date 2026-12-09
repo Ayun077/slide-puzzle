@@ -62,6 +62,7 @@ static func defaults() -> Dictionary:
 		"growth_seen": [],                                                             # 營地裡已經看過長出來的主線關卡（camp_growth.gd，2026-12-01）
 		"perfect": [],                                                                 # 完美過關（盤面清空時暫存區也消光）的關卡 "a:12"（2026-11-25）
 		"perfect_ms": {},                                                              # 每關第一次完美過關的耗時（毫秒）"a:12" → ms；選關排行榜用（2026-11-27）
+		"perfect_chain": {},                                                           # 第一次完美過關那一次的連消加分 "a:12" → 分；排行成績 = 用時 − 連消加分（2026-12-09）
 		"level_order": 2,                                                              # 主線關卡順序版本（2 = 2026-12 主題重排後；舊存檔讀進來時換算編號）
 	}
 
@@ -129,14 +130,24 @@ func perfect_count(proto: String) -> int:
 
 ## 第一次完美過關的耗時（2026-11-27 開發者：選關頁依「第一次完美通關耗時」排行）：
 ## 只記第一次，之後再完美也不改（練熟了重玩不算）；回傳有沒有記下
-func record_perfect_time(proto: String, level: int, ms: int) -> bool:
+## 2026-12-09：同一次的連消加分也記下來（排行成績 = 用時 − 連消加分，見 LeaderboardService.rank_ms）
+func record_perfect_time(proto: String, level: int, ms: int, chain: int = 0) -> bool:
 	if not data.get("perfect_ms") is Dictionary:
 		data["perfect_ms"] = {}
 	var key := "%s:%d" % [proto, level]
 	if data["perfect_ms"].has(key) or ms <= 0:
 		return false
 	data["perfect_ms"][key] = ms
+	if not data.get("perfect_chain") is Dictionary:
+		data["perfect_chain"] = {}
+	data["perfect_chain"][key] = chain
 	return true
+
+
+## 第一次完美過關那一次的連消加分（沒有紀錄回傳 0）
+func perfect_chain(proto: String, level: int) -> int:
+	var d = data.get("perfect_chain", {})
+	return int(d.get("%s:%d" % [proto, level], 0)) if d is Dictionary else 0
 
 
 ## 第一次完美過關的耗時（毫秒）；沒有紀錄（還沒完美、或改版前就完美過）回傳 -1

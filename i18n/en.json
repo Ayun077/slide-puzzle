@@ -1800,5 +1800,8 @@
  "伺服器暫時無法刪除，請稍後再試": "The server can't delete right now. Please try again later.",
  "廣告隱私選項": "Ad privacy options",
  "付款還在處理中，完成後會自動發放": "Your payment is still processing. Your item will be delivered automatically when it completes.",
- "（過第 %d 關開放）": " (opens after level %d)"
+ "（過第 %d 關開放）": " (opens after level %d)",
+ "完美通關排行": "Perfect clear ranking",
+ "成績＝第一次完美通關用時減掉連消加分（每 1 分算 1 秒），只列前 10 名和你": "Score = time of your first perfect clear minus your chain bonus (1 point = 1 second). Showing the top 10 and you",
+ "（連消 −%d 秒）": " (chain −%ds)"
 }

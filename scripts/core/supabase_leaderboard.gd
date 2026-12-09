@@ -19,29 +19,29 @@ func _init(base_url: String, api_key: String, host: Node) -> void:
 			uploaded = d
 
 
-func submit_level_time(level_key: String, ms: int) -> void:
-	super.submit_level_time(level_key, ms)  # 本機也留一份（離線時顯示）
-	_upload(level_key, ms)
+func submit_level_time(level_key: String, ms: int, chain: int = 0) -> void:
+	super.submit_level_time(level_key, ms, chain)  # 本機也留一份（離線時顯示）
+	_upload(level_key, ms, chain)
 
 
-## 把存檔裡還沒上傳的第一次完美耗時補上傳（times = SaveStore.data["perfect_ms"]）
-func sync_pending(times: Dictionary) -> void:
+## 把存檔裡還沒上傳的第一次完美耗時補上傳（times = SaveStore.data["perfect_ms"]、chains = data["perfect_chain"]）
+func sync_pending(times: Dictionary, chains: Dictionary = {}) -> void:
 	for k in times:
 		if not uploaded.has(String(k)) and int(times[k]) > 0:
-			await _upload(String(k), int(times[k]))
+			await _upload(String(k), int(times[k]), int(chains.get(k, 0)))
 
 
-func _upload(level_key: String, ms: int) -> void:
+func _upload(level_key: String, ms: int, chain: int = 0) -> void:
 	if uploaded.has(level_key) or ms < 3000:  # 3 秒以下伺服器也不收
 		return
 	if not await client.ensure_session():
 		return
-	var r: Dictionary = await _insert(level_key, ms)
+	var r: Dictionary = await _insert(level_key, ms, chain)
 	if int(r["code"]) == 401:  # 權杖被打回：換新再傳一次
 		client.drop_access_token()
 		if not await client.ensure_session():
 			return
-		r = await _insert(level_key, ms)
+		r = await _insert(level_key, ms, chain)
 	if r["ok"] or int(r["code"]) == 409 or rejected(r):  # 409 = 已經有這關的成績（只算第一次）
 		uploaded[level_key] = true
 		var f := FileAccess.open(uploaded_path, FileAccess.WRITE)
@@ -49,10 +49,18 @@ func _upload(level_key: String, ms: int) -> void:
 			f.store_string(JSON.stringify(uploaded))
 
 
-func _insert(level_key: String, ms: int) -> Dictionary:
+## chain 是 0 時不送這一欄：伺服器還沒跑 docs/supabase/chain_rank.sql 時照樣收得到（有連消加分的會等跑完再補傳）
+func _insert(level_key: String, ms: int, chain: int = 0) -> Dictionary:
 	return await client.request(HTTPClient.METHOD_POST, "/rest/v1/level_times",
-		{"level_key": level_key, "ms": ms, "name": client.my_name()}, true,
+		insert_body(level_key, ms, chain, client.my_name()), true,
 		["Prefer: resolution=ignore-duplicates,return=minimal"])
+
+
+static func insert_body(level_key: String, ms: int, chain: int, name: String) -> Dictionary:
+	var body := {"level_key": level_key, "ms": ms, "name": name}
+	if chain > 0:
+		body["chain"] = clampi(chain, 0, 100)
+	return body
 
 
 ## 改名（伺服器 set_name，見 docs/supabase/player_names.sql）：回傳 {ok, reason, name}
@@ -111,7 +119,7 @@ static func parse_set_name(r: Dictionary, name: String) -> Dictionary:
 func load_level_times(level_key: String) -> Dictionary:
 	var local := super.load_level_times(level_key)
 	local["offline"] = true
-	var body := {"p_key": level_key, "p_limit": 50}
+	var body := {"p_key": level_key, "p_limit": LEVEL_TOP}
 	var path := "/rest/v1/rpc/level_board"
 	var r := {"ok": false, "code": 0, "data": null}
 	# 2026-11-28 開發者手機上「連不上排行榜」：登入的路一步不通就換下一條，至少讓排行看得到
@@ -160,9 +168,13 @@ static func parse_board(d) -> Dictionary:
 	var raw: Array = d["entries"] if d.get("entries") is Array else []
 	for e in raw:
 		if e is Dictionary:
+			var ems := int(e.get("ms", 0))
+			var ech := int(e.get("chain", 0)) if e.get("chain") != null else 0  # 伺服器還沒更新時沒有 chain
 			out["entries"].append({"rank": int(e.get("rank", 0)), "name": SupabaseClient.display_name(String(e.get("name", ""))),
-				"ms": int(e.get("ms", 0)), "me": e.get("me") == true})  # 沒登入讀時 me 是 null
+				"ms": ems, "chain": ech, "rank_ms": rank_ms(ems, ech), "me": e.get("me") == true})  # 沒登入讀時 me 是 null
 	if d.get("me") is Dictionary:
-		out["me"] = {"rank": int(d["me"].get("rank", 0)), "ms": int(d["me"].get("ms", 0))}
+		var mms := int(d["me"].get("ms", 0))
+		var mch := int(d["me"].get("chain", 0)) if d["me"].get("chain") != null else 0
+		out["me"] = {"rank": int(d["me"].get("rank", 0)), "ms": mms, "chain": mch, "rank_ms": rank_ms(mms, mch)}
 	out["total"] = int(d.get("total", out["entries"].size()))
 	return out

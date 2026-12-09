@@ -73,7 +73,8 @@ func delete_online_data() -> Dictionary:
 func _sync_pending() -> void:
 	var t = SaveData.store.data.get("perfect_ms", {})
 	if t is Dictionary and not t.is_empty():
-		await (service as SupabaseLeaderboard).sync_pending(t)
+		var c = SaveData.store.data.get("perfect_chain", {})
+		await (service as SupabaseLeaderboard).sync_pending(t, c if c is Dictionary else {})
 	_sync_name()
 
 
@@ -167,8 +168,8 @@ func load_board(board_id: String, date: String = "") -> Dictionary:
 
 
 ## 關卡最快完美過關（第一次完美的耗時，毫秒）
-func submit_level_time(proto: String, level: int, ms: int) -> void:
-	service.submit_level_time("%s:%d" % [proto, level], ms)
+func submit_level_time(proto: String, level: int, ms: int, chain: int = 0) -> void:
+	service.submit_level_time("%s:%d" % [proto, level], ms, chain)
 
 
 func load_level_times(proto: String, level: int) -> Dictionary:

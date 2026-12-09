@@ -35,3 +35,10 @@
 3. 想多擋一些字詞：改 `banned_words.txt` → `python tools/supabase_names.py` → 執行 `banned_words.sql`。
 4. 有人取了不當名字：`delete from public.player_names where name = '那個名字';`（他會變回自動暱稱）。
 5. 字型重建（字變多）後也要重跑 `tools/supabase_names.py` 並重新執行 `player_names.sql`，測試會檢查兩邊一致。
+
+## 排行成績＝用時 − 連消加分（2026-12-09）
+
+1. SQL Editor 貼上 `chain_rank.sql` 整份按 Run：`level_times` 加 `chain` 欄位（0～100，舊成績當 0）、`level_board` 改依「用時 − 連消加分 × 1 秒」排名，預設只回前 10 名＋自己。
+2. 這段也併進了 `player_names.sql`（`tools/supabase_names.py` 產生），之後重跑 player_names.sql 不會改回舊排法。
+3. 還沒跑之前：連消加分 0 的成績照常上傳；有連消加分的會留在手機上，跑完 SQL 後下次開遊戲自動補傳。
+4. 連消加分是玩家端算的，伺服器只擋 0～100 的範圍。

@@ -1880,6 +1880,10 @@ T = {
     "廣告隱私選項": ("Ad privacy options", "広告のプライバシー設定", "Opciones de privacidad de anuncios"),
     "付款還在處理中，完成後會自動發放": ("Your payment is still processing. Your item will be delivered automatically when it completes.", "お支払いを処理中です。完了すると自動でお届けします。", "Tu pago aún se está procesando. Recibirás el artículo automáticamente al completarse."),
     "（過第 %d 關開放）": (" (opens after level %d)", "（ステージ %d クリアで開放）", " (se abre al superar el nivel %d)"),
+    # 2026-12-09 關卡排行改成「用時 − 連消加分」
+    "完美通關排行": ("Perfect clear ranking", "パーフェクトクリアランキング", "Ranking de despejes perfectos"),
+    "成績＝第一次完美通關用時減掉連消加分（每 1 分算 1 秒），只列前 10 名和你": ("Score = time of your first perfect clear minus your chain bonus (1 point = 1 second). Showing the top 10 and you", "成績＝初めてのパーフェクトクリアのタイムから連続消しボーナスを引いたもの（1点＝1秒）。上位10人とあなたを表示", "Resultado = tiempo de tu primer despeje perfecto menos tu bonus de cadena (1 punto = 1 segundo). Se muestran los 10 mejores y tú"),
+    "（連消 −%d 秒）": (" (chain −%ds)", "（連続消し −%d秒）", " (cadena −%d s)"),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}
