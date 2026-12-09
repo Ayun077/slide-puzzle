@@ -7318,7 +7318,10 @@
     { n: 3750, price: 590, icon: 'ingot2' }, { n: 8250, price: 1190, icon: 'ingot3' }, { n: 17500, price: 2390, icon: 'ingot3' }
   ];
   const SHOP_MONTHLY = { now: 600, daily: 120, price: 150 }; // 月卡：立刻 600＋每天 120×30＝4,200，約同價直購 825 的 5 倍
-  const SHOP_STARTER = { n: 1500, price: 150 }; // 新手包：金錠數與價格（NT$），另含御守一個、限定落款
+  // 新手包：御用金數與價格（NT$），另含御守一個、限定落款。
+  // 估價（御用金）：落款比照季節限定落款 2,500；御守不單賣，保守比照外觀鋪最低價 1,500。
+  // 總價值換成 NT$ 用同價御用金包的匯率（NT$150＝825），算出來約 NT$1,000、85% OFF。
+  const SHOP_STARTER = { n: 1500, price: 150, charmVal: 1500, sealVal: 2500 };
   function shopBillingReady() { return false; } // 接上 Play 帳單後改成真的檢查
   // 第一次儲值前提醒綁定 Google：訪客帳號的購買只綁在這支手機上
   function shopNeedsLink() { return netHasServer() && !authLinked(); }
@@ -7363,18 +7366,17 @@
     }
 
     // 主打：新手包（限購一次）
-    // 折扣：和最小包比每單位的價錢便宜幾成（多送 100% = 50% OFF），御守與落款另計
+    // 折扣：整包估價（御用金＋御守＋落款，見 SHOP_STARTER）對售價打幾折
     const sN = SHOP_STARTER.n, sP = SHOP_STARTER.price;
     const sRef = SHOP_INGOT_PACKS.find(p => p.price === sP) || SHOP_INGOT_PACKS[0];
-    const sOff = Math.round((1 - (sP / sN) / (sRef.price / sRef.n)) * 100);
-    const sBonusTxt = sOff > 0
-      ? (walletOn() ? L(`御用金 ${sOff}% OFF`, `御用金 ${sOff}% OFF`, `Koban ${sOff}% off`) : L(`金錠 ${sOff}% OFF`, `金塊 ${sOff}% OFF`, `Ingots ${sOff}% off`))
-      : (walletOn() ? L('御用金原價', '御用金は通常価格', 'Koban at base rate') : L('金錠原價', '金塊は通常価格', 'Ingots at base rate'));
+    const sWorth = Math.round((sN + SHOP_STARTER.charmVal + SHOP_STARTER.sealVal) * sRef.price / sRef.n / 10) * 10;
+    const sOff = Math.round((1 - sP / sWorth) * 100);
+    const sBonusTxt = L(`整包價值約 NT$${sWorth.toLocaleString()}，${sOff}% OFF`, `価値 約NT$${sWorth.toLocaleString()}・${sOff}% OFF`, `Worth ~NT$${sWorth.toLocaleString()}, ${sOff}% off`);
     const starter = {
       icon: 'starter', title: L('新手包', '初心者パック', 'Starter Pack'), badge: `NT$${sP}`,
       sheet: shopPaidSheet([
         L(`${U} ${sN}・寬口拉桿御守・限定勝利落款`, `金塊${sN}・広口レバー御守・限定落款`, `${sN} ingots · Wide Plunger charm · exclusive seal`),
-        L(`${sBonusTxt}（和最小包比），御守與落款另外送。`, `${sBonusTxt}（最小パック比）。御守と落款は別枠。`, `${sBonusTxt} vs. the smallest pack; charm and seal on top.`)
+        L(`${sBonusTxt}（御守比照外觀鋪最低價、落款比照季節限定落款估算）。`, `${sBonusTxt}（御守・落款は外観屋の価格で概算）。`, `${sBonusTxt} (charm and seal priced like shop items).`)
       ], `NT$${sP}`)
     };
     const hero = document.createElement('button');
@@ -7393,7 +7395,7 @@
           </span>
         </span>
       </span>
-      <span class="shop-hero-buy">${sRef.price === sP ? `<em class="shop-hero-ref">${L(`同價平常 ${sRef.n.toLocaleString()}`, `通常 ${sRef.n.toLocaleString()}`, `Usually ${sRef.n.toLocaleString()}`)}</em>` : ''}<span class="shop-price">NT$${sP}</span></span>`;
+      <span class="shop-hero-buy">${sOff > 0 ? `<em class="shop-hero-ref">${L(`價值約 NT$${sWorth.toLocaleString()}`, `価値 約NT$${sWorth.toLocaleString()}`, `Worth ~NT$${sWorth.toLocaleString()}`)}</em>` : ''}<span class="shop-price">NT$${sP}</span></span>`;
     drawModeIcon(hero.querySelector('canvas'), 'starter');
     hero.addEventListener('click', () => openModeSheet(starter));
     hubContent.appendChild(hero);
