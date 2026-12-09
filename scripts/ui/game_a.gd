@@ -10,6 +10,7 @@ const Session = preload("res://scripts/core/session.gd")
 const LevelLib = preload("res://scripts/core/level_library.gd")
 const ABoard = preload("res://scripts/proto_a/a_board.gd")
 const ASolver = preload("res://scripts/proto_a/a_solver.gd")
+const FlagSolver = preload("res://scripts/proto_a/a_flag_solver.gd")
 const PushBoard = preload("res://scripts/proto_a/a_push_board.gd")
 const EndlessBoard = preload("res://scripts/proto_a/a_endless_board.gd")
 const PSolver = preload("res://scripts/proto_a/a_push_solver.gd")
@@ -65,7 +66,7 @@ var _buffer_ctrl: Control
 var _fly_ctrl: Control
 var _shown_buffer: Array = []
 var _flash_slots: Array = []
-var _fly := {}  # 飛行中的方塊 {rect, color, dir}
+var _flies: Array = []  # 飛行中的方塊 [{rect, color, dir}, ...]（串滑出時好幾塊一起飛）
 var _overlay: Control
 var fx: FxLayer
 var _coins := 0  # 這次過關拿到的金幣（雙倍廣告用）
@@ -416,10 +417,16 @@ func start() -> void:
 		_overlay.queue_free()
 		_overlay = null
 	_set_busy(false)
-	_fly = {}
+	_flies = []
 	if level.is_empty():
 		_title.text = tr("找不到關卡")
 		return
+	var cf: Dictionary = SaveData.combo_flags()
+	if not is_push:
+		board.train_exit = bool(cf.get("train", false))
+		board.chain_react = int(cf.get("react", 0))
+		board.combo_keep = bool(cf.get("keep", false))
+	view.keep = {}
 	if is_endless:
 		eboard.start_game(String(Session.endless["week"]))
 	else:
@@ -999,10 +1006,31 @@ func _on_tap(i: int) -> void:
 		"exit":
 			Sfx.play_slide()
 			_hold_falls(res.get("falls", []))
-			await _anim_exit(res)
+			var more: Array = res.get("more", [])
+			var train_es := more.filter(func(e: Dictionary) -> bool: return not e.has("react"))
+			var reacts := more.filter(func(e: Dictionary) -> bool: return e.has("react"))
+			for e: Dictionary in reacts:
+				view.keep[int(e["block"])] = true
+			if train_es.is_empty():
+				await _anim_exit(res)
+			else:
+				await _anim_train([res] + train_es)
 			if res.has("pair"):
 				Sfx.play_slide()
 				await _anim_exit(res["pair"])
+			for e: Dictionary in reacts:
+				# 連鎖：停一下讓玩家看到是哪一塊，再自動滑出（第 k 次 ×(k+1)）
+				var k := int(e["react"])
+				_pop("連鎖 ×%d" % (k + 1), Color("#ffd35a"))
+				Sfx.play("clear", 1.0 + 0.15 * k)
+				view.pressed_block = -1
+				await get_tree().create_timer(0.22).timeout
+				view.keep.erase(int(e["block"]))
+				Sfx.play_slide()
+				await _anim_exit(e)
+			view.keep = {}
+			if board.combo_keep and int(res.get("streak", 0)) >= 2 and int(res.get("clears", 0)) > 0:
+				Ui.toast(self, "連擊 %d" % int(res["streak"]), 0.8)
 			await _anim_falls()
 			if res.has("bomb"):
 				_explode(int(res["bomb"]))
@@ -1144,7 +1172,7 @@ func _do_undo() -> void:
 	view.hint_block = -1
 	_shown_buffer = board.buffer.duplicate()
 	_flash_slots = []
-	_fly = {}
+	_flies = []
 	view.hidden_block = -1
 	_set_busy(false)
 	_refresh()
@@ -1161,7 +1189,7 @@ func _do_hint() -> void:
 	if is_push:
 		r = PSolver.new().solve(pboard, 3000)
 	else:
-		r = ASolver.new().solve_from(board, 300000)
+		r = FlagSolver.new().solve_from(board, 40000) if board.train_exit or board.chain_react > 0 else ASolver.new().solve_from(board, 300000)
 	if r["solvable"]:
 		if not _spend("hint"):
 			return
@@ -1259,7 +1287,24 @@ func _set_bump(v: float, d: Vector2) -> void:
 	view.queue_redraw()
 
 
-func _anim_exit(res: Dictionary) -> void:
+## 串滑出：整串幾乎同時飛出（每塊晚 0.06 秒，落進托盤的順序和盤面規則一樣）
+func _anim_train(es: Array) -> void:
+	_set_busy(true)
+	Ui.toast(self, "一串 %d 塊！" % es.size(), 0.8)
+	for k in es.size():
+		if k > 0:
+			Sfx.play_slide()
+			await get_tree().create_timer(0.06).timeout
+		if k == es.size() - 1:
+			await _anim_exit(es[k], true)
+		else:
+			_anim_exit(es[k], true)
+	while not _flies.is_empty():
+		await get_tree().process_frame
+	_set_busy(false)
+
+
+func _anim_exit(res: Dictionary, keep_busy := false) -> void:
 	_set_busy(true)
 	var i := int(res["block"])
 	view.hidden_block = i
@@ -1280,14 +1325,15 @@ func _anim_exit(res: Dictionary) -> void:
 	else:
 		var sr := _slot_rect(int(res["slot"]))
 		end_r = Rect2(_buffer_ctrl.position + sr.position + Vector2(8, 8), sr.size - Vector2(16, 16))
-	_fly = {"rect": start_r, "color": int(res["color"]), "dir": exit_dir, "rainbow": bool(res.get("rainbow", false)), "trail": Vector2.ZERO}
+	var fly := {"rect": start_r, "color": int(res["color"]), "dir": exit_dir, "rainbow": bool(res.get("rainbow", false)), "trail": Vector2.ZERO}
+	_flies.append(fly)
 	view.queue_redraw()
 	var slide_t := 0.04 + start_r.position.distance_to(out_r.position) / 4500.0  # 2026-11-30 手感：整段約快 3 成
 	var tw := create_tween()
-	tw.tween_method(func(v: float): _set_fly(start_r, out_r, v), 0.0, 1.0, slide_t)
+	tw.tween_method(func(v: float): _set_fly(fly, start_r, out_r, v), 0.0, 1.0, slide_t)
 	if bool(res.get("rainbow", false)) or exit_dir == 2:
 		# 往下的方塊本來就朝著暫存區：直接落進去
-		tw.tween_method(func(v: float): _set_fly(out_r, end_r, v), 0.0, 1.0, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_method(func(v: float): _set_fly(fly, out_r, end_r, v), 0.0, 1.0, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	else:
 		# 2026-11-25（開發者：往四個方向飛出，最後卻都往下飛）：照自己的方向一路飛出畫面，
 		# 再從同一側回到暫存區——往左的從左邊滑進來、往右的從右邊、往上的從暫存區上方落下來
@@ -1306,13 +1352,13 @@ func _anim_exit(res: Dictionary) -> void:
 				entry.position.x = _vp.x + end_r.size.x * 0.2
 			_:
 				entry.position.y = end_r.position.y - 150.0
-		tw.tween_callback(func(): _fly["trail"] = d)
-		tw.tween_method(func(v: float): _set_fly(out_r, off_r, v), 0.0, 1.0, 0.03 + out_r.position.distance_to(off_r.position) / 6000.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_callback(func(): fly["trail"] = d)
+		tw.tween_method(func(v: float): _set_fly(fly, out_r, off_r, v), 0.0, 1.0, 0.03 + out_r.position.distance_to(off_r.position) / 6000.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_callback(func():
-			_fly["trail"] = (end_r.position - entry.position).normalized()
+			fly["trail"] = (end_r.position - entry.position).normalized()
 			_fly_ctrl.modulate.a = 0.0 if exit_dir == 0 else 1.0)
 		tw.tween_method(func(v: float):
-			_set_fly(entry, end_r, v)
+			_set_fly(fly, entry, end_r, v)
 			if exit_dir == 0:
 				_fly_ctrl.modulate.a = minf(1.0, v * 2.5), 0.0, 1.0, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	view.queue_redraw()
@@ -1322,7 +1368,7 @@ func _anim_exit(res: Dictionary) -> void:
 		for c in [Color("#e8735a"), Color("#f5c84c"), Color("#8dbf5a"), Color("#6baed6"), Color("#8e7cc3")]:
 			fx.burst(out_r.get_center(), c, 5, 380.0)
 		Sfx.play("clear", 1.3)
-	_fly = {}
+	_flies.erase(fly)
 	_fly_ctrl.queue_redraw()
 	view.hidden_block = -1
 	_shown_buffer = res["buffer_before"]
@@ -1340,7 +1386,8 @@ func _anim_exit(res: Dictionary) -> void:
 		await get_tree().create_timer(0.1).timeout
 		_flash_slots = []
 		_shown_buffer = (res["buffer_after"] as Array).duplicate() if res.has("buffer_after") else board.buffer.duplicate()
-	_set_busy(false)
+	if not keep_busy:
+		_set_busy(false)
 
 
 ## 推動模式：被推的方塊從原位滑到新位置；有方塊被推出盤面時接著播滑出動畫
@@ -1376,8 +1423,8 @@ func _set_push_t(v: float) -> void:
 	view.queue_redraw()
 
 
-func _set_fly(a: Rect2, b: Rect2, v: float) -> void:
-	_fly["rect"] = Rect2(a.position.lerp(b.position, v), a.size.lerp(b.size, v))
+func _set_fly(fly: Dictionary, a: Rect2, b: Rect2, v: float) -> void:
+	fly["rect"] = Rect2(a.position.lerp(b.position, v), a.size.lerp(b.size, v))
 	_fly_ctrl.queue_redraw()
 
 
@@ -1386,8 +1433,11 @@ func _col(idx: int) -> Color:
 
 
 func _draw_fly() -> void:
-	if _fly.is_empty():
-		return
+	for f: Dictionary in _flies:
+		_draw_one_fly(f)
+
+
+func _draw_one_fly(_fly: Dictionary) -> void:
 	var rb := bool(_fly.get("rainbow", false))
 	# 飛行中的殘影（兩道淡淡的色塊拖在後面）
 	var tr_dir: Vector2 = _fly.get("trail", Vector2.ZERO)

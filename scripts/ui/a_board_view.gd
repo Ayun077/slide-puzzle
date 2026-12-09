@@ -26,6 +26,7 @@ var board: ABoard
 var palette: Array[Color] = []
 var cell := 80.0
 var hidden_block := -1               # 播放滑出動畫時隱藏的方塊
+var keep := {}                       # 已經離開盤面、但還沒播到動畫的方塊（連鎖自動滑出用，2026-12-09）
 var bump_block := -1
 var bump_offset := Vector2.ZERO
 var hint_block := -1
@@ -120,7 +121,7 @@ func _draw() -> void:
 	if pressed_block >= 0 and board.is_alive(pressed_block) and not board.is_hidden(pressed_block):
 		_draw_path(pressed_block)  # 還沒翻開的問號不顯示路線
 	for i in board.block_count():
-		if not board.is_alive(i) or i == hidden_block:
+		if (not board.is_alive(i) and not keep.has(i)) or i == hidden_block:
 			continue
 		var r := cell_rect(board.pos[i]).grow(-cell * 0.06)
 		if i == bump_block:

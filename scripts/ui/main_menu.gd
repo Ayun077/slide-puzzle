@@ -953,7 +953,8 @@ func _trial_on() -> bool:
 	if OS.is_debug_build():
 		return true
 	if OS.has_feature("web"):
-		return String(JavaScriptBridge.eval("location.search", true)).contains("trial")
+		var q := String(JavaScriptBridge.eval("location.search", true))
+		return q.contains("trial") or q.contains("combo")
 	return false
 
 
@@ -963,6 +964,23 @@ func show_trial() -> void:
 	_header("試做關卡", show_settings)
 	var box := _scroll_box()
 	box.add_child(_wrap_label("還沒放進主線的試做關卡。玩完請告訴 Claude 感想。", 22, Ui.DIM))
+	# 連消改版試玩（2026-12-09）：三個開關，主線與無限模式都套用（下一關開始生效）
+	box.add_child(_wrap_label("連消改版（主線、無限模式都會套用，下一次開始關卡生效）", 24, Ui.TEXT))
+	var cf: Dictionary = SaveData.combo_flags()
+	for spec in [["train", "串滑出：點後面那塊，前方同色同方向的整串一起出去"], ["react", "連鎖：消除後，能直接湊成一組的方塊自動滑出（最多 3 次）"], ["keep", "連擊：托盤多一對也不算斷"]]:
+		var key: String = spec[0]
+		var on := int(cf.get(key, 0)) != 0
+		var cb := Ui.button(("［開］" if on else "［關］") + String(spec[1]), Vector2(0, 76), Ui.ACCENT if on else Ui.PANEL)
+		cb.add_theme_font_size_override("font_size", 20)
+		cb.pressed.connect(func() -> void:
+			var f: Dictionary = SaveData.combo_flags().duplicate()
+			if int(f.get(key, 0)) != 0:
+				f.erase(key)
+			else:
+				f[key] = 2 if key == "react" else true
+			SaveData.set_combo_flags(f)
+			show_trial())
+		box.add_child(cb)
 	var files := Array(DirAccess.get_files_at(TRIAL_DIR))
 	files.sort()
 	for f in files:

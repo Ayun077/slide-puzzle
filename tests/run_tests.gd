@@ -3430,3 +3430,25 @@ func _test_combo_proto() -> void:
 			taps += 1
 		scores.append([eb.score, eb.rows, eb.best_streak, taps])
 	check(scores[0] == scores[1] and int(scores[0][3]) > 20, "無限模式開連消旗標：同一週結果相同、不會卡住")
+	# 開旗標時的提示：搜尋完盤面要回到原狀，給的解照著點一定完美過關
+	const FS = preload("res://scripts/proto_a/a_flag_solver.gd")
+	var solved := 0
+	var replay_ok := true
+	var restored := true
+	for n in range(1, 13):
+		var d := LevelLib.load_level("a", n)
+		var fb := ABoard.new()
+		fb.load_level(d)
+		fb.train_exit = true
+		fb.chain_react = 2
+		var a0: int = fb.alive
+		var fr: Dictionary = FS.new().solve_from(fb, 40000)
+		restored = restored and fb.alive == a0 and fb.buffer.is_empty() and not fb.can_undo() and fb.state == ABoard.State.PLAYING
+		if not bool(fr["solvable"]):
+			continue
+		solved += 1
+		for i in fr["solution"]:
+			fb.tap(int(i))
+		replay_ok = replay_ok and fb.perfect()
+	check(restored, "開旗標的提示：搜尋完盤面回到原狀")
+	check(solved >= 10 and replay_ok, "開旗標的提示：前 12 關至少 10 關算得出解，照著點都完美過關（%d 關）" % solved)

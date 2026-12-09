@@ -19,10 +19,25 @@ func _ready() -> void:
 		var q = JavaScriptBridge.eval("window.location.search", true)
 		if q is String and "test=1" in q:
 			test_unlock = true
+		# 連消改版試玩（2026-12-09）：?combo=1 三個都開、?combo=0 都關（會記在存檔，之後不帶參數也維持）
+		if q is String and "combo=1" in q:
+			set_combo_flags({"train": true, "react": 2, "keep": true})
+		elif q is String and "combo=0" in q:
+			set_combo_flags({})
 	# CrazyGames 版：存檔以 Data Module 為準（SDK 通常在遊戲載完前就好了；還沒好就等一下再同步）
 	set_process(false)
 	if _portal() and not _cloud_sync(false):
 		set_process(true)
+
+
+## 連消改版試玩旗標 {train, react, keep}（見 ABoard 的 train_exit／chain_react／combo_keep）；沒設 = 全關
+func combo_flags() -> Dictionary:
+	return (store.data["settings"].get("combo_proto", {}) as Dictionary)
+
+
+func set_combo_flags(f: Dictionary) -> void:
+	store.data["settings"]["combo_proto"] = f.duplicate()
+	save_data()
 
 
 # ---------- CrazyGames Data Module（PortalSave） ----------
