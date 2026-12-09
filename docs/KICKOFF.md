@@ -232,7 +232,7 @@ godot --headless --path . --script res://tests/run_tests.gd
    - 安裝 Android SDK（Android Studio 或 command-line tools），含 platform-tools、build-tools、platforms;android-36
    - 在 編輯器設定 → 匯出 → Android 填入 Java SDK 路徑與 Android SDK 路徑（目前設定的 `C:\Users\USER\AppData\Local/Android/Sdk` 不存在）
    - 完成後告訴我，我會用 `export_presets.cfg` 裡的「Android Debug APK」預設匯出
-3. `export_presets.cfg` 的套件名稱已定為 `com.blockcamp.game`（2026-12-10 開發者改定；原本是 com.blockforest.game，上架後就不能改）。
+3. `export_presets.cfg` 的套件名稱維持 `com.blockforest.game`（2026-11-25 定；2026-12-10 曾想改 com.blockcamp.game，但 Play Console 的 App 已綁定舊名稱，改回）。
 
 ### 待開發者處理（里程碑 3）
 畫面與規則都在電腦上用模擬排行榜做完了，確定沒問題後再依序處理：
