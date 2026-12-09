@@ -1904,15 +1904,19 @@
 
     // Level 1 interactive tutorial cell ring + coach sync
     updateTutorialUI(evalRes);
-    if (tutStep > 0 && tutStep < 4 && !isWon) {
+    if (tutStep > 0 && tutStep <= 4 && !isWon) {
       let targets = [];
       if (tutStep === 1 && lvl.yokai) {
         for (let dr = 0; dr < lvl.yokai.h; dr++) for (let dc = 0; dc < lvl.yokai.w; dc++) targets.push([lvl.yokai.r + dr, lvl.yokai.c + dc]);
       } else if (tutStep === 2 && (lvl.clues || []).length) {
         const cl = lvl.clues.find((x) => x.val === 2) || lvl.clues[0];
         targets.push([cl.r, cl.c]);
-      } else if (tutStep === 3 && (lvl.cats || []).length) {
-        targets.push(lvl.cats[0]);
+      } else if (tutStep === 3) {
+        for (const [sr, sc] of [[1, 2], [2, 1]]) {
+          if (sr < lvl.rows && sc < lvl.cols && grid[sr][sc] !== 1) targets.push([sr, sc]);
+        }
+      } else if (tutStep === 4 && (lvl.cats || []).length) {
+        for (const [cr, cc] of lvl.cats) targets.push([cr, cc]);
       }
       for (const [tr, tc] of targets) {
         boardSvg.appendChild(createSvgEl('rect', {
@@ -2364,47 +2368,62 @@
     if (tutStep <= 0 || isWon || currentLevelIdx !== 0 || isDailyMode || isEndlessMode || isCatalogMode) {
       tutorialCoach.classList.add('hidden');
       castBtn.classList.remove('tut-spotlight');
+      if (sealChecklist) sealChecklist.classList.remove('tut-spotlight');
       return;
     }
     const lvl = activeLevel;
+    const clue2 = lvl && (lvl.clues || []).find((x) => x.val === 2);
     // Auto-advance Step 1 -> Step 2 once yokai cell is sealed
     if (tutStep === 1 && lvl && lvl.yokai && grid[lvl.yokai.r][lvl.yokai.c] === 1) {
       tutStep = 2;
     }
-    // Auto-advance Step 1..3 -> Step 4 once all conditions are met
-    if (tutStep < 4 && evalRes && evalRes.solved) {
+    // Auto-advance Step 2 -> Step 3 once clue "2" cell is sealed
+    if (tutStep === 2 && clue2 && grid[clue2.r][clue2.c] === 1) {
+      tutStep = 3;
+    }
+    // Auto-advance Step 3 -> Step 4 once the 2x2 loop is completed
+    if (tutStep === 3 && ((evalRes && evalRes.solved) || (grid[1] && grid[2] && grid[1][1] === 1 && grid[1][2] === 1 && grid[2][1] === 1 && grid[2][2] === 1))) {
       tutStep = 4;
     }
     tutorialCoach.classList.remove('hidden');
-    castBtn.classList.toggle('tut-spotlight', tutStep === 4);
-    tutStepBadge.textContent = `教學 ${tutStep}/4`;
+    if (sealChecklist) sealChecklist.classList.toggle('tut-spotlight', tutStep === 5);
+    castBtn.classList.toggle('tut-spotlight', tutStep === 6);
+    tutStepBadge.textContent = `教學 ${tutStep}/6`;
     if (tutStep === 1) {
-      tutMsg.textContent = '歡迎來到紅線事務所！點一下發光的妖怪格子，拉出紅線把它圈進結界裡。';
+      tutMsg.textContent = '【步驟 1｜圈住妖怪】點一下發光的「提燈小僧」格子，紅線會在格子四周拉起，把妖怪關進結界裡！';
       tutNextBtn.classList.add('hidden');
     } else if (tutStep === 2) {
-      tutMsg.textContent = '符紙上的數字＝四周的紅線條數，達標會蓋朱印！同格點第 2 下可標「安全（圈外）」。';
+      tutMsg.textContent = '【步驟 2｜看懂數字】格子裡的數字＝「這格四周要有幾條紅線」，達標就會蓋上朱印！點一下發光的「2」格子，把它也圈進結界。';
+      tutNextBtn.classList.add('hidden');
+    } else if (tutStep === 3) {
+      tutMsg.textContent = '【步驟 3｜一圈到底】結界必須連成「單一完整封閉的圈」，不能分成兩塊！點一下發光的兩個空格，把中間連成 2×2 結界。';
+      tutNextBtn.classList.add('hidden');
+    } else if (tutStep === 4) {
+      tutMsg.textContent = '【步驟 4｜墨丸在外＆標記安全】墨丸所在的格子一定要留在紅線外！同格點第 2 下可標「安全（圈外）」幫助推理，點第 3 下清除。';
       tutNextBtn.textContent = '下一步';
       tutNextBtn.classList.remove('hidden');
-    } else if (tutStep === 3) {
-      tutMsg.textContent = '墨丸（避）要留在紅線外！把封印區連成「一圈到底」，讓下方條件全亮金燈。';
-      tutNextBtn.textContent = '開始自由解謎';
+    } else if (tutStep === 5) {
+      tutMsg.textContent = '【步驟 5｜檢查過關條件】看看下方四個條件：圈住妖怪、墨丸在外、數字全達標、一圈到底——全亮金燈就代表成功！卡關時也能按右下角「天眼通」拿提示。';
+      tutNextBtn.textContent = '下一步';
       tutNextBtn.classList.remove('hidden');
     } else {
-      tutMsg.textContent = '條件全亮金燈了！點一下發光的「結界發動」印章收服妖怪吧！';
+      tutMsg.textContent = '【步驟 6｜結界發動】所有條件都達成囉！點一下發光的「結界發動」印章，收服提燈小僧吧！';
       tutNextBtn.classList.add('hidden');
     }
   }
 
   if (tutNextBtn) {
     tutNextBtn.addEventListener('click', () => {
-      if (tutStep === 2) { tutStep = 3; renderBoard(); }
-      else if (tutStep === 3) { tutStep = 0; localStorage.setItem(TUTORIAL_SEEN_KEY, '1'); renderBoard(); }
+      if (tutStep === 4) { tutStep = 5; renderBoard(); }
+      else if (tutStep === 5) { tutStep = 6; renderBoard(); }
     });
   }
   if (tutSkipBtn) {
     tutSkipBtn.addEventListener('click', () => {
       tutStep = 0;
       localStorage.setItem(TUTORIAL_SEEN_KEY, '1');
+      if (sealChecklist) sealChecklist.classList.remove('tut-spotlight');
+      castBtn.classList.remove('tut-spotlight');
       renderBoard();
     });
   }
@@ -2426,6 +2445,7 @@
       if (tutStep > 0) {
         tutStep = 0;
         localStorage.setItem(TUTORIAL_SEEN_KEY, '1');
+        if (sealChecklist) sealChecklist.classList.remove('tut-spotlight');
         castBtn.classList.remove('tut-spotlight');
         if (tutorialCoach) tutorialCoach.classList.add('hidden');
       }
@@ -3637,6 +3657,7 @@
 
   /** 這張投影片用哪張背景：講到事務所、神社、霧港、大江山就換場，其他用章節背景 */
   function slideBg(s) {
+    if (storyOpts && storyOpts.bg) return storyOpts.bg;
     const sp = s.speaker || '';
     if (sp.includes('紅線事務所') || sp.includes('委託機')) return 'office';
     if (sp.includes('朧月神社')) return 'shrine';
@@ -4224,6 +4245,7 @@
       try { localStorage.setItem(PROLOGUE_KEY, '1'); } catch {}
       playStorySlides(STORY_DATA.prologue, {
         chapter: 1,
+        bg: 'office',
         skipLabel: '略過序章',
         nextLabel: '踏入深夜電鐵',
         onFinish: () => enterStoryLevel(targetIdx)
@@ -5471,4 +5493,37 @@
   loadLevel(0);
   hideYokaiAppear();
   showHome();
+
+  // 初次登入遊戲：在紅線事務所播放開場劇情提要
+  const FIRST_LOGIN_SYNOPSIS = [
+    {
+      speaker: '00:00・紅線事務所',
+      text: '舊城區暗巷裡的除靈鋪「紅線事務所」只在午夜營業。剛過零點，書架上的古卷《百鬼錄》忽然裂開——封印其中的百隻妖怪四散逃往夜街、水畔、古宅與深山。'
+    },
+    {
+      speaker: '式神・墨丸',
+      text: '「別睡了主人！桌上的委託機已經瘋狂吐出成疊求救訊號，全城都開始鬧鬼了。我聞到九尾狐火的氣味……咱們得順著妖氣，從近郊一路追回大江山！」'
+    },
+    {
+      speaker: '式神・墨丸',
+      text: '「你負責用『注連紅線』把妖怪圈進結界收服，我會在現場盯著牠們的位置。記住——千萬別手滑把我也封進紅線裡！」'
+    },
+    {
+      speaker: '00:02・紅線事務所',
+      text: '「第一封求救委託來自深夜的末班電鐵月台。準備好後，點擊『開始委託』，展開今晚的百鬼封印吧。」'
+    }
+  ];
+  let prologueSeen = false;
+  try { prologueSeen = localStorage.getItem(PROLOGUE_KEY) === '1'; } catch {}
+  if (!prologueSeen && clearedSet.size === 0) {
+    playStorySlides(FIRST_LOGIN_SYNOPSIS, {
+      chapter: 1,
+      bg: 'office',
+      skipLabel: '略過提要',
+      nextLabel: '進入事務所',
+      onFinish: () => {
+        try { localStorage.setItem(PROLOGUE_KEY, '1'); } catch {}
+      }
+    });
+  }
 })();
