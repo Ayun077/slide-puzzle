@@ -909,6 +909,12 @@ func _add_privacy_rows(box: VBoxContainer) -> void:
 	db.pressed.connect(_confirm_delete_online)
 	brow.add_child(db)
 	box.add_child(brow)
+	# 歐洲等地區：讓玩家重新選擇廣告同意（AdMob／Google 規定要有入口；其他地區不顯示）
+	if AdManager.privacy_options_required():
+		var ab := Ui.button(tr("廣告隱私選項"), Vector2(0, 76), Ui.PANEL)
+		ab.add_theme_font_size_override("font_size", 24)
+		ab.pressed.connect(AdManager.show_privacy_options)
+		box.add_child(ab)
 
 
 func _toggle_online() -> void:

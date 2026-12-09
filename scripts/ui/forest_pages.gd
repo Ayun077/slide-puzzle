@@ -749,7 +749,7 @@ func _claim_pass(track: String, k: int) -> void:
 
 func _buy_pass() -> void:
 	_close()
-	_dlg = Ui.overlay(m, tr("確認購買"), tr("「%s」　%s\n（測試版：模擬付款，不會扣款）") % [tr("季節通行證"), Iap.price_label("pass")], Ui.TEXT,
+	_dlg = Ui.overlay(m, tr("確認購買"), Iap.confirm_text(tr("季節通行證"), "pass"), Ui.TEXT,
 		[[tr("購買"), _do_buy_pass, Ui.ACCENT], [tr("取消"), _close]])
 
 

@@ -2901,6 +2901,27 @@ func _test_player_name() -> void:
 	check(sc.has_account() and FileAccess.file_exists("user://test_supabase_session.json"), "刪除前：有訪客身分")
 	sc.forget_session()
 	check(not sc.has_account() and not FileAccess.file_exists("user://test_supabase_session.json"), "刪除後：訪客身分與存檔都清掉")
+	# Google Play 付款回應（2026-12-09）
+	var PB = load("res://scripts/core/play_billing.gd")
+	var Pr = load("res://scripts/core/products.gd")
+	for id in Pr.LAUNCH_IAP:
+		check(PB.is_consumable(id) != bool(Pr.find(id).get("once", false)), "付款：%s 不是永久就是消耗型" % id)
+	check(PB.parse_prices({"response_code": 0, "product_details": [{"product_id": "no_ads", "one_time_purchase_offer_details_list": [{"formatted_price": "$4.99"}]}]}) == {"no_ads": "$4.99"}, "付款：讀在地價格")
+	check(PB.parse_prices({"response_code": 6}).is_empty(), "付款：查價失敗不給價格")
+	var buy := {"purchase_token": "t1", "purchase_state": 1, "product_ids": ["coins_m"], "is_acknowledged": false}
+	check(PB.plan(buy, []) == {"deliver": ["coins_m"], "token": "t1", "consume": true, "acknowledge": false}, "付款：金幣袋發放並消耗")
+	check(PB.plan(buy, ["t1"])["deliver"].is_empty() and PB.plan(buy, ["t1"])["consume"], "付款：發過的不再發，但還是補消耗")
+	var perm := {"purchase_token": "t2", "purchase_state": 1, "product_ids": ["no_ads"], "is_acknowledged": false}
+	check(PB.plan(perm, [])["acknowledge"] and not PB.plan(perm, [])["consume"], "付款：永久商品要確認、不消耗")
+	perm["is_acknowledged"] = true
+	check(not PB.plan(perm, [])["acknowledge"], "付款：已確認的不重複確認")
+	check(PB.plan({"purchase_token": "t3", "purchase_state": 2, "product_ids": ["pass"]}, [])["deliver"].is_empty(), "付款：等待付款中的不發放")
+	var toks := []
+	for i in 205:
+		toks = PB.remember(toks, "k%d" % i)
+	check(toks.size() == PB.MAX_TOKENS and toks[-1] == "k204", "付款：憑證只留最近 200 筆")
+	var AC = load("res://scripts/core/ad_config.gd")
+	check(AC.unit("rewarded", true) == AC.TEST_REWARDED and AC.unit("interstitial", true) == AC.TEST_INTERSTITIAL, "廣告：除錯版一律用測試廣告")
 	# 伺服器 SQL 跟遊戲用同一份字表（字型重建後忘記重跑 tools/supabase_names.py 會在這裡抓到）
 	var sql := FileAccess.get_file_as_string("res://docs/supabase/player_names.sql")
 	check(("strpos('%s', ch)" % NC.CHARS) in sql, "player_names.sql 的字表和 name_chars.gd 一樣")

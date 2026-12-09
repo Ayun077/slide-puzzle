@@ -1,11 +1,10 @@
 extends Node
-## 廣告管理（目前是「模擬模式」：顯示 1.2 秒假廣告後直接給獎勵）
-##
-## 上架前接 AdMob：
-##   1. 安裝 Godot 4 的 AdMob 外掛（例如 poingstudios/godot-admob-plugin）
-##   2. 把 _play_rewarded() 換成外掛的「載入 + 顯示激勵廣告」，
-##      在「使用者獲得獎勵」回呼裡呼叫 on_reward
-##   遊戲其他地方都只呼叫 show_rewarded()，不需要改。
+## 廣告管理
+## - Android：AdMob（addons/admob，2026-12-09 接上；實際播放在 scripts/ui/admob_android.gd，廣告單元 ID 在 scripts/core/ad_config.gd）
+## - CrazyGames 網頁版：CrazyGames SDK（見下方）
+## - 電腦（開發測試）：模擬模式，顯示 1.2 秒假廣告後直接給獎勵
+## - Android 但外掛沒載入：沒有廣告（不提供看廣告按鈕，也不會白給獎勵）
+## 遊戲其他地方都只呼叫 show_rewarded()／show_interstitial()，不需要改。
 ##
 ## 廣告版位（里程碑 2 才會接上，全部是玩家「自己選擇看」的激勵廣告）：
 ##   continue    失敗時繼續
@@ -38,6 +37,7 @@ var _gameplay := false
 var _ad_muted := false
 var _sdk_muted := false
 var _poll := 0.0
+var _admob: Node  # Android 的 AdMob（admob_android.gd）；沒有外掛時是 null
 
 
 const PLACEMENT_NAMES := {
@@ -54,6 +54,23 @@ const PLACEMENT_NAMES := {
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if OS.has_feature("android") and Release.ADS and Engine.has_singleton("PoingGodotAdMob"):
+		_admob = load("res://scripts/ui/admob_android.gd").new()
+		add_child(_admob)
+
+
+func _android() -> bool:
+	return OS.has_feature("android")
+
+
+## 歐洲等地區要能在設定裡重新選擇廣告同意（Google 規定）
+func privacy_options_required() -> bool:
+	return _admob != null and _admob.privacy_options_required()
+
+
+func show_privacy_options() -> void:
+	if _admob:
+		_admob.show_privacy_options()
 
 
 func _portal() -> bool:
@@ -72,6 +89,8 @@ func is_busy() -> bool:
 func can_offer_rewarded() -> bool:
 	if not Release.ADS:
 		return false
+	if _android():
+		return _admob != null
 	if not _portal():
 		return true
 	return AdRules.can_offer_rewarded(Time.get_ticks_msec(), _last_rewarded_ms, unavailable)
@@ -103,7 +122,11 @@ func show_interstitial() -> void:
 	print("[Ad] interstitial")
 	if _portal():
 		await _play_sdk("midgame")  # 頻率由 SDK 控制（太早的請求會被忽略）
-	else:
+	elif _admob:
+		_set_ad_mute(true)
+		await _admob.show_interstitial()
+		_set_ad_mute(false)
+	elif not _android():
 		await _play_mock("interstitial")
 	_busy = false
 
@@ -113,6 +136,13 @@ func _play_rewarded(placement: String) -> bool:
 		return true
 	if _portal():
 		return await _play_sdk("rewarded")
+	if _android():
+		if _admob == null:
+			return false
+		_set_ad_mute(true)
+		var ok: bool = await _admob.show_rewarded()
+		_set_ad_mute(false)
+		return ok
 	await _play_mock(placement)
 	return true
 

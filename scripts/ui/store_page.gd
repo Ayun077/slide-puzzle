@@ -573,7 +573,7 @@ func _close_dialog() -> void:
 func _confirm_money(id: String) -> void:
 	var p := Products.find(id)
 	_close_dialog()
-	_dlg = Ui.overlay(m, tr("確認購買"), tr("「%s」　%s\n（測試版：模擬付款，不會扣款）") % [tr(p["name"]), Iap.price_label(id)], Ui.TEXT,
+	_dlg = Ui.overlay(m, tr("確認購買"), Iap.confirm_text(tr(p["name"]), id), Ui.TEXT,
 		[[tr("購買"), _do_money.bind(id), Ui.ACCENT], [tr("取消"), _close_dialog]])
 
 
@@ -639,5 +639,7 @@ func _apply_skin() -> void:
 
 
 func _restore() -> void:
-	var n := Iap.restore()
+	var n: int = await Iap.restore()
+	if not is_instance_valid(m):
+		return
 	Ui.toast(m, tr("已恢復 %d 項購買") % maxi(0, n))

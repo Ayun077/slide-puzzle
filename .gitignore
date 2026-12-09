@@ -6,3 +6,8 @@
 *.tmp
 export_credentials.cfg
 *.lnk
+
+# 上架金鑰（簽署 AAB 用）絕對不能進 repo：遺失或外流都無法補救
+keystore/
+*.jks
+*.keystore

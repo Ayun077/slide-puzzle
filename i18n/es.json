@@ -1798,5 +1798,7 @@
  "線上紀錄已刪除": "Datos en línea borrados",
  "連不上伺服器，請稍後再試": "No se puede conectar al servidor. Inténtalo más tarde.",
  "伺服器暫時無法刪除，請稍後再試": "El servidor no puede borrar ahora. Inténtalo más tarde.",
+ "廣告隱私選項": "Opciones de privacidad de anuncios",
+ "付款還在處理中，完成後會自動發放": "Tu pago aún se está procesando. Recibirás el artículo automáticamente al completarse.",
  "（過第 %d 關開放）": " (se abre al superar el nivel %d)"
 }
