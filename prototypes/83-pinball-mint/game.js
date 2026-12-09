@@ -8598,6 +8598,7 @@
       hasRecycle: false,
       recycleLeft: 0,
       recycleBonus: 0,
+      recycleUsed: 0,
       anvilUsed: false,
       taxed: false,
       gimmickUsed: false,
@@ -12255,7 +12256,7 @@
                 x: px + (pIdx === 0 ? 14 : -14), y: py,
                 vx: -b.vx * 0.85 + (pIdx === 0 ? 90 : -90), vy: b.vy,
                 r: b.r, val: Math.max(4, Math.round(b.val * mirrorRate)), combos: b.combos,
-                splitUsed: b.splitUsed, hasRecycle: run.synergyActive ? true : b.hasRecycle, recycleLeft: run.synergyActive ? Math.max(1, b.recycleLeft || 0) : (b.recycleLeft ? 1 : 0), recycleBonus: b.recycleBonus || 10, anvilUsed: b.anvilUsed, taxed: b.taxed,
+                splitUsed: b.splitUsed, hasRecycle: run.synergyActive ? true : b.hasRecycle, recycleLeft: run.synergyActive ? Math.max(1, b.recycleLeft || 0) : (b.recycleLeft ? 1 : 0), recycleBonus: b.recycleBonus || 10, recycleUsed: b.recycleUsed || 0, anvilUsed: b.anvilUsed, taxed: b.taxed,
                 gimmickUsed: true, gatePassed: b.gatePassed, steamCount: 0, mintBoost: b.mintBoost || 1,
                 inPlay: true, anchorX: px, anchorY: py, anchorTime: 0, escapeCount: 0, phaseTimer: 0,
                 pegCd: {}, pegHits: {}, trail: []
@@ -12576,9 +12577,10 @@
                 } else if (p.type === 'recycle') {
                   const charges = p.level >= 2 ? 2 : 1;
                   const bonus = p.level === 3 ? 45 : p.level === 2 ? 25 : 10;
-                  b.recycleLeft = Math.max(b.recycleLeft || 0, charges);
+                  // 一顆珠整趟最多重射 charges 次：重射後再撞到只會補到上限，已用掉的不再回來（以前每撞一次就補滿，可無限重射）
+                  b.recycleLeft = Math.max(b.recycleLeft || 0, charges - (b.recycleUsed || 0));
                   b.recycleBonus = Math.max(b.recycleBonus || 0, bonus);
-                  b.hasRecycle = true;
+                  b.hasRecycle = b.recycleLeft > 0;
                   addPopup(p.x, p.y, p.level >= 2 ? `${L('返魂×', '返魂×', 'RECYCLE×')}${b.recycleLeft}` : L('返魂', '返魂', 'RECYCLE'), '#1c5e48');
                   sfxBrassPin(b.combos + 2);
                 } else if (p.type === 'gong') {
@@ -12646,7 +12648,7 @@
                       owner: b.owner || 0,
                       x: b.x + (cIdx === 0 ? 6 : -6), y: b.y,
                       vx: -b.vx * 0.85 + (cIdx === 0 ? 75 : -75), vy: b.vy,
-                      r: b.r, val: cloneVal, combos: b.combos, splitUsed: true, hasRecycle: b.hasRecycle, recycleLeft: b.recycleLeft ? 1 : 0, recycleBonus: b.recycleBonus || 0,
+                      r: b.r, val: cloneVal, combos: b.combos, splitUsed: true, hasRecycle: b.hasRecycle, recycleLeft: b.recycleLeft ? 1 : 0, recycleBonus: b.recycleBonus || 0, recycleUsed: b.recycleUsed || 0,
                       anvilUsed: b.anvilUsed, taxed: b.taxed, gimmickUsed: b.gimmickUsed, gatePassed: b.gatePassed,
                       steamCount: b.steamCount || 0, mintBoost: b.mintBoost || 1, inPlay: true,
                       anchorX: b.x, anchorY: b.y, anchorTime: 0, escapeCount: 0, phaseTimer: 0,
@@ -12732,6 +12734,7 @@
             const popX = b.x;
             const addB = b.recycleBonus || 10;
             b.recycleLeft = Math.max(0, (b.recycleLeft || 1) - 1);
+            b.recycleUsed = (b.recycleUsed || 0) + 1;
             b.hasRecycle = b.recycleLeft > 0;
             b.val = Math.min(9999, b.val + addB);
             b.inPlay = false;
