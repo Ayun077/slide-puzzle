@@ -7319,9 +7319,9 @@
   ];
   const SHOP_MONTHLY = { now: 600, daily: 120, price: 150 }; // 月卡：立刻 600＋每天 120×30＝4,200，約同價直購 825 的 5 倍
   // 新手包：御用金數與價格（NT$），另含御守一個、限定落款。
-  // 估價（御用金）：落款比照季節限定落款 2,500；御守不單賣，保守比照外觀鋪最低價 1,500。
-  // 總價值換成 NT$ 用同價御用金包的匯率（NT$150＝825），算出來約 NT$1,000、85% OFF。
-  const SHOP_STARTER = { n: 1500, price: 150, charmVal: 1500, sealVal: 2500 };
+  // 估價（御用金）：使用者定整包約 NT$600 → 御守 600＋落款 1,200（加上 1,500 御用金共 3,300）。
+  // 總價值換成 NT$ 用同價御用金包的匯率（NT$150＝825），算出來約 NT$600、75% OFF。
+  const SHOP_STARTER = { n: 1500, price: 150, charmVal: 600, sealVal: 1200 };
   function shopBillingReady() { return false; } // 接上 Play 帳單後改成真的檢查
   // 第一次儲值前提醒綁定 Google：訪客帳號的購買只綁在這支手機上
   function shopNeedsLink() { return netHasServer() && !authLinked(); }
@@ -7376,7 +7376,7 @@
       icon: 'starter', title: L('新手包', '初心者パック', 'Starter Pack'), badge: `NT$${sP}`,
       sheet: shopPaidSheet([
         L(`${U} ${sN}・寬口拉桿御守・限定勝利落款`, `金塊${sN}・広口レバー御守・限定落款`, `${sN} ingots · Wide Plunger charm · exclusive seal`),
-        L(`${sBonusTxt}（御守比照外觀鋪最低價、落款比照季節限定落款估算）。`, `${sBonusTxt}（御守・落款は外観屋の価格で概算）。`, `${sBonusTxt} (charm and seal priced like shop items).`)
+        L(`${sBonusTxt}（含御守與限定落款的估價）。`, `${sBonusTxt}（御守・落款の概算込み）。`, `${sBonusTxt} (charm and seal value included).`)
       ], `NT$${sP}`)
     };
     const hero = document.createElement('button');
