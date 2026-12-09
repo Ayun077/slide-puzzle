@@ -6986,10 +6986,11 @@
 
   // ---- 好友名冊：用好友碼（＝送禮碼）互加；看位階、在線、開著的房號（點「加入」直接進房）、送禮 ----
   const FRIEND_MAX = 50;
-  let friendsEl = null, friendsData = null, friendsRecent = null, friendsTimer = 0, friendsDel = null, friendsInput = '';
+  let friendsEl = null, friendsData = null, friendsRecent = null, friendsTimer = 0, friendsDel = null, friendsInput = '', friendsFound = null;
   function friendRoomSet(code) { if (walletOn()) ladderRpc('sp_room', { p_room: code }).catch(() => {}); }
   function openFriends() {
     if (!walletOn()) { walletToast(L('要連上伺服器才能用好友名冊。', 'サーバー接続が必要です。', 'Needs the server.')); return; }
+    friendsFound = null;
     if (!friendsEl) {
       friendsEl = document.createElement('div');
       friendsEl.className = 'modal friends-modal';
@@ -7028,7 +7029,7 @@
       };
       el.innerHTML = `
         <div class="hf-head"><strong>${L('好友名冊', '友達名簿', 'Friends')}</strong>
-          <span>${list ? (list.length ? L(`在線 ${on}／${list.length}`, `オンライン ${on}／${list.length}`, `${on}/${list.length} online`) : L(`好友碼 <b>${escHtml(code)}</b>`, `コード <b>${escHtml(code)}</b>`, `Code <b>${escHtml(code)}</b>`)) : (d && d.error ? L('連不上伺服器', '接続できません', 'Offline') : L('讀取中…', '読み込み中…', 'Loading…'))}</span>
+          <span>${list ? (list.length ? L(`在線 ${on}／${list.length}`, `オンライン ${on}／${list.length}`, `${on}/${list.length} online`) : L('輸入名字就能加', '名前で追加できます', 'Add by name')) : (d && d.error ? L('連不上伺服器', '接続できません', 'Offline') : L('讀取中…', '読み込み中…', 'Loading…'))}</span>
           <em>${list && !list.length ? L('加好友 ›', '友達追加 ›', 'Add ›') : L('名冊 ›', '名簿 ›', 'All ›')}</em></div>
         ${list && list.length ? `<div class="hf-list">${list.slice(0, 4).map(row).join('')}</div>` : ''}
         ${list && list.length > 4 ? `<small class="hf-more">${L(`還有 ${list.length - 4} 位 ›`, `ほか ${list.length - 4} 人 ›`, `${list.length - 4} more ›`)}</small>` : ''}`;
@@ -7086,30 +7087,33 @@
     };
     const body = friendsEl.querySelector('.friends-body');
     body.innerHTML = `
-      <div class="fr-code"><span>${L('我的好友碼', '私のコード', 'My code')}</span><b>${escHtml(code || '……')}</b><button type="button" class="enamel-btn secondary fr-copy"${code ? '' : ' disabled'}>${L('複製', 'コピー', 'Copy')}</button></div>
-      <p class="fr-note">${L('把好友碼給朋友，或輸入朋友的碼，加了就互相成為好友。同一組碼也用來送禮。', 'コードを交換すると互いに友達になります。贈り物にも使えます。', 'Swap codes to become friends. The same code is used for gifts.')}</p>
-      <div class="vs-gift-code fr-add"><input type="text" maxlength="6" autocomplete="off" spellcheck="false" placeholder="${L('朋友的 6 碼', '友達の6桁', "Friend's 6-char code")}" value="${escHtml(friendsInput)}"><button type="button" class="enamel-btn primary">${L('加好友', '追加', 'Add')}</button></div>
+      <p class="fr-note">${L('輸入朋友的排位名字找人，同名的看位階分辨，加了就互相成為好友。', '友達のランク名で検索。追加すると互いに友達になります。', "Search a friend's ladder name. Adding makes you friends both ways.")}</p>
+      <div class="vs-gift-code fr-add"><input type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="${L('朋友的名字（或好友碼）', '友達の名前（またはコード）', "Friend's name (or code)")}" value="${escHtml(friendsInput)}"><button type="button" class="enamel-btn primary">${L('搜尋', '検索', 'Search')}</button></div>
+      ${friendsFound ? (friendsFound.length ? `<div class="fr-found">${friendsFound.map(o => {
+        const t = o.rating != null && o.games > 0 ? `${ladderTierName(o.rating)}・${o.rating}` : L('尚未排位', '未ランク', 'Unranked');
+        return `<div class="fr-row"><div class="fr-main"><b>${escHtml(o.name)}</b><small>${escHtml(t)}${o.online ? `<span class="fr-st on">${L('在線', 'オンライン', 'Online')}</span>` : ''}</small></div>
+          <div class="fr-acts">${o.friend ? `<span class="fr-st">${L('已是好友', '友達', 'Friend')}</span>` : `<button type="button" class="enamel-btn primary" data-add="${escHtml(o.code)}">${L('加好友', '追加', 'Add')}</button>`}</div></div>`;
+      }).join('')}</div>` : `<p class="fr-note">${L('找不到這個名字的玩家。對方要先在排位登記名札才找得到。', '見つかりません。', 'No player with that name.')}</p>`) : ''}
       ${recent.length ? `<h4>${L('最近的對手', '最近の対戦相手', 'Recent opponents')}</h4><div class="vs-gift-opps">${recent.map(o => `<button type="button" class="enamel-btn secondary" data-add="${escHtml(o.code)}">＋ ${escHtml(o.name)}</button>`).join('')}</div>` : ''}
       <h4>${L(`好友（${list ? list.length : 0}／${FRIEND_MAX}）`, `友達（${list ? list.length : 0}／${FRIEND_MAX}）`, `Friends (${list ? list.length : 0}/${FRIEND_MAX})`)}</h4>
       ${list == null
         ? `<p class="fr-note">${d && d.error ? L('連不上伺服器，稍後再試。', 'サーバーに接続できません。', 'Server unreachable.') : L('讀取中…', '読み込み中…', 'Loading…')}</p>`
         : list.length ? `<div class="fr-list">${list.map(row).join('')}</div>`
-        : `<p class="fr-note">${L('還沒有好友。輸入朋友的好友碼，或從最近的對手加起。', 'まだ友達がいません。', 'No friends yet. Enter a code or add a recent opponent.')}</p>`}
-      <p class="fr-hint">${L('朋友開房後，名冊上會出現「加入」，點了直接進房（每 15 秒自動更新）。', '友達が部屋を作ると「参加」が出ます（15秒ごとに更新）。', 'When a friend hosts, a Join button appears (refreshes every 15 s).')}</p>`;
+        : `<p class="fr-note">${L('還沒有好友。輸入朋友的名字，或從最近的對手加起。', 'まだ友達がいません。', 'No friends yet. Search a name or add a recent opponent.')}</p>`}
+      <p class="fr-hint">${L('朋友開房後，名冊上會出現「加入」，點了直接進房（每 15 秒自動更新）。', '友達が部屋を作ると「参加」が出ます（15秒ごとに更新）。', 'When a friend hosts, a Join button appears (refreshes every 15 s).')}${code ? '<br>' + L(`我的好友碼 ${escHtml(code)}（同名太多時，朋友也可以直接輸入碼）`, `私のコード ${escHtml(code)}`, `My code ${escHtml(code)}`) : ''}</p>`;
     const inp = body.querySelector('.fr-add input');
-    inp.addEventListener('input', () => { friendsInput = inp.value.toUpperCase(); });
-    body.querySelector('.fr-add button').addEventListener('click', () => {
-      const c = String(inp.value || '').trim().toUpperCase();
-      if (!/^[A-Z0-9]{6}$/.test(c)) { walletToast(L('好友碼是 6 個英數字。', 'コードは英数字6桁です。', 'Codes are 6 letters/digits.')); return; }
-      friendsDo('sp_friend_add', { p_code: c }, L('已加為好友', '友達に追加しました', 'Friend added')).then(() => { friendsInput = ''; renderFriends(); });
-    });
-    const cp = body.querySelector('.fr-copy');
-    cp.addEventListener('click', () => {
-      const done = () => walletToast(L(`已複製好友碼 ${code}`, `コード ${code} をコピー`, `Copied ${code}`));
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done).catch(() => walletToast(code));
-      else walletToast(code);
-    });
-    body.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => friendsDo('sp_friend_add', { p_code: b.dataset.add }, L('已加為好友', '友達に追加しました', 'Friend added'))));
+    inp.addEventListener('input', () => { friendsInput = inp.value; });
+    const search = () => {
+      const q = String(inp.value || '').trim();
+      if (!q) { walletToast(L('先輸入朋友的名字。', '名前を入力してください。', 'Enter a name first.')); return; }
+      sfxWoodThud();
+      ladderRpc('sp_friend_find', { p_q: q }).then(r => { friendsFound = Array.isArray(r) ? r : []; renderFriends(); })
+        .catch(e => { sfxLockClink(); walletToast(walletErrText(e)); });
+    };
+    body.querySelector('.fr-add button').addEventListener('click', search);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') search(); });
+    body.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => friendsDo('sp_friend_add', { p_code: b.dataset.add }, L('已加為好友', '友達に追加しました', 'Friend added'))
+      .then(() => { friendsInput = ''; friendsFound = null; renderFriends(); })));
     body.querySelectorAll('.fr-row').forEach(r => {
       const f = (list || []).find(x => x.code === r.dataset.code);
       if (!f) return;
