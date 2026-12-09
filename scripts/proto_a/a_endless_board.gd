@@ -149,6 +149,8 @@ func tap(i: int) -> Dictionary:
 	# 暫存區爆滿：丟掉剛放進去的那一塊、扣一顆愛心，還有愛心就繼續（2026-11-25 第二版）
 	if state == State.LOST and lose_reason == "buffer" and hearts > 1:
 		var last: Dictionary = res.get("pair", {}) if not res.get("pair", {}).is_empty() else res
+		if res.has("more"):
+			last = (res["more"] as Array).back()
 		var sl := int(last.get("slot", -1))
 		if sl >= 0 and sl < buffer.size():
 			res["overflow"] = buffer[sl]
@@ -165,7 +167,8 @@ func tap(i: int) -> Dictionary:
 			res["fever_end"] = true
 	else:
 		since += 1
-	for e: Dictionary in [res, res.get("pair", {})]:
+	var nth := 0  # 這一下的第幾組消除（新連擊規則用）
+	for e: Dictionary in [res, res.get("pair", {})] + (res.get("more", []) as Array):
 		if e.is_empty():
 			continue
 		exits += 1
@@ -175,18 +178,26 @@ func tap(i: int) -> Dictionary:
 			res["defused"] = true
 		if bool(e["cleared"]):
 			triples += 1
-			combo = combo + 1 if _gap <= COMBO_GAP else 1
+			if combo_keep:
+				# 連消改版：連擊照 ABoard.streak（有消除或托盤多一對都不算斷），不看間隔
+				nth += 1
+				combo = int(res["streak_before"]) + nth
+			else:
+				combo = combo + 1 if _gap <= COMBO_GAP else 1
 			_gap = 0
 			best_combo = maxi(best_combo, combo)
-			score += 10 * mini(combo, COMBO_MAX) * mul
+			# 連鎖自動滑出的第 k 次再乘 (k + 1)
+			score += 10 * mini(combo, COMBO_MAX) * mul * (1 + int(e.get("react", 0)))
 			res["combo"] = combo
 			if combo >= fever_at() and fever == 0:
 				fever = FEVER_LEN
 				res["fever"] = true
-		else:
+		elif not combo_keep:
 			_gap += 1
 			if _gap > COMBO_GAP:
 				combo = 0
+	if combo_keep:
+		combo = streak
 	if state == State.WON and buffer.is_empty():
 		state = State.PLAYING  # 清空不算結束：獎勵分數，馬上再掉一排
 		score += 50 * mul
@@ -320,13 +331,16 @@ func spawn_row() -> Array[int]:
 		wave_up = true  # 撐過一波
 		score += WAVE_BONUS
 	var keep_buf := buffer.duplicate()
-	var keep := [hearts, bumps, moves, capacity]
+	var keep := [hearts, bumps, moves, capacity, streak, best_streak, max_clears]
 	load_level({"width": W, "height": H, "colors": maxi(k, num_colors), "blocks": blocks, "gravity": true, "buffer_rule": "group"})
 	buffer = keep_buf
 	hearts = keep[0]
 	bumps = keep[1]
 	moves = keep[2]
 	capacity = keep[3]
+	streak = keep[4]
+	best_streak = keep[5]
+	max_clears = keep[6]
 	for i in range(first_new, pos.size()):
 		out.append(i)
 	if full:

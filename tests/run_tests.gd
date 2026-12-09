@@ -94,6 +94,7 @@ func _init() -> void:
 	_run("新功能說明卡節奏：一次一張、隔 2 關、其他亮紅點", _test_guide_pace)
 	_run("營地長東西、主線難度帶", _test_camp_growth_and_band)
 	_run("營地採收、地標、入口收進營地", _test_camp_harvest_landmarks)
+	_run("連消改版原型：串滑出、連鎖、連擊（旗標）", _test_combo_proto)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("結果：" + ("全部通過" if _fails == 0 else "有測試失敗"))
@@ -3339,3 +3340,93 @@ func _test_camp_harvest_landmarks() -> void:
 	check("if slot == \"hand\":" in rd_fp, "人物頁配件縮圖看上半身（應援棒、圍巾看得到）")
 	check(ABoard.tray_heat(2, 5) == 0 and ABoard.tray_heat(3, 5) == 1 and ABoard.tray_heat(4, 5) == 2 and ABoard.tray_heat(4, 6) == 1, "托盤剩 2 格開始升溫、剩 1 格危險")
 	check(not "剩餘方塊 %d" in obs_src, "關卡中不再顯示剩餘方塊／托盤／用時那一列")
+
+
+func _test_combo_proto() -> void:
+	# 串滑出：同一列三塊同色朝上，點最下面那塊
+	var col := [[0, 0, 0, 0], [0, 1, 0, 0], [0, 2, 0, 0], [2, 2, 1, 0]]
+	var off := _a(3, 3, 2, col)
+	check(off.tap(2)["type"] == "bump", "旗標關：點後面那塊照樣撞到前面")
+	var on := _a(3, 3, 2, col)
+	on.train_exit = true
+	check(on.train_of(2) == [2, 1, 0] and on.tap_ok(2) and not off.tap_ok(2), "串滑出：後面那塊連同前方同色同方向的方塊一起算")
+	var r := on.tap(2)
+	check(r["type"] == "exit" and int(r["block"]) == 0 and (r["more"] as Array).size() == 2 and int(r["clears"]) == 1, "串滑出：最前面先出去、三塊一起進托盤並消除")
+	check(on.buffer.is_empty() and on.remaining() == 1 and on.max_clears == 1, "串滑出：托盤消光、只剩別的方塊")
+	var head := _a(3, 3, 2, col)
+	head.train_exit = true
+	head.tap(0)
+	check(head.buffer == [0] and head.remaining() == 3, "串滑出：點最前面那塊只出去一塊")
+	var mixed := _a(3, 3, 2, [[0, 0, 1, 0], [0, 1, 0, 0], [0, 2, 0, 0]])
+	mixed.train_exit = true
+	var mr := mixed.tap(2)
+	check(mixed.train_of(2) == [2, 1] and mr["type"] == "bump" and int(mr["blocker"]) == 0, "串滑出：前方換顏色就斷開，串的最前面被擋住照樣撞牆")
+	var turn := _a(3, 3, 2, [[0, 0, 0, 1], [0, 1, 0, 0], [0, 2, 0, 0]])
+	turn.train_exit = true
+	check(turn.train_of(2) == [2, 1], "串滑出：方向不同不串")
+	# 連鎖（補對）：消掉一組後，會直接湊滿的方塊自動滑出
+	var rk := _a(3, 2, 3, [[0, 0, 0, 0], [1, 0, 1, 0], [2, 0, 2, 0], [2, 1, 2, 1]])
+	rk.chain_react = 2
+	rk.buffer.assign([0, 0, 1, 1])
+	var rr := rk.tap(0)
+	var more: Array = rr.get("more", [])
+	check(more.size() == 1 and int(more[0]["block"]) == 1 and int(more[0]["react"]) == 1 and int(rr["clears"]) == 2, "連鎖：消掉一組後，補得成一組的方塊自動滑出再消")
+	check(rk.buffer.is_empty() and rk.is_alive(2) and rk.streak == 2, "連鎖：湊不成的方塊不會自己跑出去")
+	var cap := _a(6, 2, 6, [[0, 0, 0, 0], [1, 0, 1, 0], [2, 0, 2, 0], [3, 0, 3, 0], [4, 0, 4, 0], [5, 1, 5, 0]])
+	cap.chain_react = 2
+	cap.capacity = 11
+	cap.buffer.assign([0, 0, 1, 1, 2, 2, 3, 3, 4, 4])
+	var cr := cap.tap(0)
+	check((cr["more"] as Array).size() == ABoard.REACT_MAX and int(cr["clears"]) == 1 + ABoard.REACT_MAX and cap.is_alive(4), "連鎖：一下最多自動滑出 3 次")
+	var same := _a(3, 2, 2, [[0, 0, 0, 0], [1, 0, 0, 0], [2, 0, 0, 0], [2, 1, 1, 0]])
+	same.chain_react = 1
+	same.buffer.assign([0, 0])
+	var sr := same.tap(0)
+	check((sr["more"] as Array).size() == 1 and int(sr["more"][0]["block"]) == 1 and same.buffer == [0] and same.is_alive(2), "連鎖（同色版）：剛消掉的顏色滑出一塊，沒湊滿就停")
+	var none := _a(3, 2, 3, [[0, 0, 0, 0], [1, 0, 1, 0], [2, 1, 2, 0]])
+	none.buffer.assign([0, 0, 1, 1])
+	none.tap(0)
+	check(none.is_alive(1) and none.buffer == [1, 1], "旗標關：消除後不會自動滑出")
+	# 連擊：消除 → 托盤多一對 → 消除
+	var blocks := [[0, 0, 0, 0], [1, 0, 1, 0], [2, 0, 1, 0], [3, 0, 2, 0]]
+	for keep in [false, true]:
+		var cb := _a(4, 1, 3, blocks)
+		cb.combo_keep = keep
+		cb.buffer.assign([0, 0, 1])
+		cb.tap(0)
+		cb.tap(1)
+		cb.tap(2)
+		if keep:
+			check(cb.best_streak == 2 and cb.streak == 2, "連擊：中間那下讓托盤多一對，不算斷（2 連擊）")
+			cb.undo()
+			check(cb.streak == 1 and cb.best_streak == 1, "撤銷會退回連擊數")
+		else:
+			check(cb.best_streak == 1 and cb.streak == 1, "旗標關：中間沒消除就斷")
+	check(ABoard.pair_count([0, 0, 1, 1, 2] as Array[int], "group") == 2 and ABoard.pair_count([0, 0, 1, 0] as Array[int], "line") == 1, "托盤有幾對")
+	# 無限模式開旗標：同一週結果固定、可以一直玩下去
+	const EB = preload("res://scripts/proto_a/a_endless_board.gd")
+	var scores := []
+	for t in 2:
+		var eb = EB.new()
+		eb.train_exit = true
+		eb.chain_react = 2
+		eb.combo_keep = true
+		eb.start_game("2026-12-07")
+		var taps := 0
+		while eb.state == EB.State.PLAYING and taps < 120:
+			if eb.spawn_due():
+				eb.spawn_row()
+				continue
+			var pick := -1
+			for i in eb.block_count():
+				if eb.tap_ok(i):
+					pick = i
+					break
+			if pick < 0:
+				break
+			var er: Dictionary = eb.tap(pick)
+			if er["type"] != "exit":
+				break
+			taps += 1
+		scores.append([eb.score, eb.rows, eb.best_streak, taps])
+	check(scores[0] == scores[1] and int(scores[0][3]) > 20, "無限模式開連消旗標：同一週結果相同、不會卡住")

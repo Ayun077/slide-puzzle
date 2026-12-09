@@ -68,6 +68,19 @@ var chain := 0
 var best_chain := 0
 var chain_bonus := 0
 var chain_star := false  # true = 第 3 顆星還要「至少連消一次」（只有驗證過做得到的關卡才開，見 chain_feasible）
+## 連消改版原型（2026-12-09，開發者：「最多只能連消一次，而且要隔幾塊才能再連消」）。旗標預設全關，關了跟以前完全一樣
+##   train_exit  串滑出：點的方塊和它前方緊接著、同色同方向的方塊整串一起滑出（最前面那塊的路要通），一次進 2～3 塊
+##   chain_react 連鎖：這一下有消除時，盤面上「現在路是通的」方塊自動滑出一塊，又消除就再來，最多 REACT_MAX 次
+##               1 = 同色（剛消掉的顏色，字面版）；2 = 補對（滑進去會直接湊滿 3 個的方塊，同色優先）
+##   combo_keep  連擊：有消除、或讓托盤多出一對，都不算斷（關掉 = 只有連續消除才算）
+var train_exit := false
+var chain_react := 0
+var combo_keep := false
+const REACT_MAX := 3
+const TRAIN_KINDS: Array[int] = [Kind.NORMAL, Kind.KEY, Kind.QUESTION, Kind.BOMB]  # 能串在一起的方塊（顏色方向不會變、不綁定）
+var streak := 0       # 目前連擊（累計消掉幾組，規則見 combo_keep）
+var best_streak := 0
+var max_clears := 0   # 單次點擊最多消幾組
 var state: int = State.PLAYING
 var lose_reason := ""
 var history: Array = []  # 每一步之前的狀態快照（撤銷用）
@@ -146,6 +159,9 @@ func reset() -> void:
 	chain = 0
 	best_chain = 0
 	chain_bonus = 0
+	streak = 0
+	best_streak = 0
+	max_clears = 0
 	collected = 0
 	state = State.PLAYING
 	lose_reason = ""
@@ -310,13 +326,17 @@ func tap(i: int) -> Dictionary:
 		return {"type": "locked", "block": i}
 	history.append(_snapshot())
 	var who := i
-	var b := blocker_of(i)
+	var train: Array = train_of(i) if train_exit else [i]
+	var b := blocker_of(int(train.back()))
+	if train.size() > 1:
+		who = int(train.back())
 	if b < 0 and partner[i] >= 0:
 		who = partner[i]
 		b = blocker_of(who)
 	if b >= 0:
 		bumps += 1
 		chain = 0
+		streak = 0
 		if gentle_bumps:
 			history.pop_back()  # 盤面沒變，不留撤銷紀錄
 			return {"type": "bump", "block": who, "blocker": b, "dir": current_dir(who), "free": true}
@@ -330,7 +350,15 @@ func tap(i: int) -> Dictionary:
 	var dj := current_dir(j) if j >= 0 else 0
 	var cj := current_color(j) if j >= 0 else 0
 	var old_pos := pos.duplicate()
-	var res := _exit_one(i, current_dir(i), current_color(i))
+	var pairs0 := pair_count(buffer, buffer_rule)
+	var streak0 := streak
+	# 串滑出：最前面那塊先出去，後面的跟著（顏色方向都不會變，先記下來）
+	var res := _exit_one(int(train.back()), current_dir(int(train.back())), current_color(int(train.back())))
+	var more: Array = []
+	for k in range(train.size() - 2, -1, -1):
+		if buffer.size() >= capacity:
+			break  # 托盤滿了，後面的留在盤面上
+		more.append(_exit_one(int(train[k]), current_dir(int(train[k])), current_color(int(train[k]))))
 	if j >= 0:
 		if buffer.size() >= capacity:
 			alive &= ~(1 << j)  # 第一塊就把暫存區塞滿了，第二塊進不去
@@ -338,7 +366,41 @@ func tap(i: int) -> Dictionary:
 			lose_reason = "buffer"
 			return res
 		res["pair"] = _exit_one(j, dj, cj)
-	if bool(res["cleared"]) or bool(res.get("pair", {}).get("cleared", false)):
+	var clears := 0
+	var last_color := -1
+	for e: Dictionary in [res, res.get("pair", {})] + more:
+		if not e.is_empty() and bool(e["cleared"]):
+			clears += 1
+			last_color = int(e["color"])
+	# 連鎖：有消除就自動滑出一塊（重力關先讓方塊落好再挑）
+	if chain_react > 0 and clears > 0:
+		for step in REACT_MAX:
+			if alive == 0 or buffer.size() >= capacity:
+				break
+			if gravity:
+				settle()
+			var t := react_target(last_color)
+			if t < 0:
+				break
+			var e := _exit_one(t, current_dir(t), current_color(t))
+			e["react"] = step + 1
+			more.append(e)
+			if not bool(e["cleared"]):
+				break
+			clears += 1
+			last_color = int(e["color"])
+	if not more.is_empty():
+		res["more"] = more
+	res["clears"] = clears
+	res["streak_before"] = streak0
+	max_clears = maxi(max_clears, clears)
+	if clears > 0:
+		streak += clears
+	elif not (combo_keep and pair_count(buffer, buffer_rule) > pairs0):
+		streak = 0
+	best_streak = maxi(best_streak, streak)
+	res["streak"] = streak
+	if clears > 0:
 		chain += 1
 		best_chain = maxi(best_chain, chain)
 		if chain >= 2:
@@ -368,6 +430,77 @@ func tap(i: int) -> Dictionary:
 		state = State.LOST
 		lose_reason = "buffer"
 	return res
+
+
+## 串滑出：方塊 i 和它前方緊接著、同色同方向的方塊（由後往前排，i 在第一個）。不能串的方塊只回傳 [i]
+func train_of(i: int) -> Array:
+	var out := [i]
+	if partner[i] >= 0 or not (kind[i] in TRAIN_KINDS):
+		return out
+	var d := current_dir(i)
+	var c := current_color(i)
+	var cur := i
+	while true:
+		var nx := block_at(pos[cur] + DIRS[d])
+		if nx < 0 or partner[nx] >= 0 or not (kind[nx] in TRAIN_KINDS) or current_dir(nx) != d or current_color(nx) != c:
+			break
+		out.append(nx)
+		cur = nx
+	return out
+
+
+## 這一下點方塊 i 會不會滑出（串滑出時看最前面那塊；鎖住、撞牆都算不會）
+func tap_ok(i: int) -> bool:
+	if not is_alive(i) or is_locked(i):
+		return false
+	if train_exit and partner[i] < 0:
+		return blocker_of(int(train_of(i).back())) < 0
+	return can_exit(i)
+
+
+## 連鎖要自動滑出哪一塊：路是通的、不綁定、不是彩虹（彩虹不進托盤）；
+## 同色模式只挑剛消掉的顏色、而且托盤至少留 1 格；補對模式只挑滑進去會直接消除的（同色優先）。
+## 同條件挑最上面、再來最左邊，玩家看得出是哪一塊。沒有回傳 -1
+func react_target(last_color: int) -> int:
+	var best := -1
+	var best_key := 0
+	for t in pos.size():
+		if not is_alive(t) or partner[t] >= 0 or kind[t] == Kind.RAINBOW or not can_exit(t):
+			continue
+		var c := current_color(t)
+		var pref := 0
+		if chain_react == 1:
+			if c != last_color or buffer.size() >= capacity - 1:
+				continue
+		else:
+			var tmp := buffer.duplicate()
+			var left := buffer_rule == "side" and current_dir(t) == 3
+			buffer_push(tmp, c, buffer_rule, left)
+			if clear_slots(tmp, c, buffer_rule, left).is_empty():
+				continue
+			pref = 0 if c == last_color else 1
+		var key := pref * 1000000 + pos[t].y * 1000 + pos[t].x
+		if best < 0 or key < best_key:
+			best = t
+			best_key = key
+	return best
+
+
+## 托盤裡有幾「對」（再一個就能消）：group 看每色是否有 2 個；line／side 看相鄰兩格同色的數量
+static func pair_count(buf: Array[int], rule: String) -> int:
+	var n := 0
+	if rule == "group":
+		var cnt := {}
+		for c in buf:
+			cnt[c] = int(cnt.get(c, 0)) + 1
+		for c in cnt:
+			if int(cnt[c]) >= 2:
+				n += 1
+		return n
+	for k in range(buf.size() - 1):
+		if buf[k] == buf[k + 1]:
+			n += 1
+	return n
 
 
 ## 過關目標達成了沒（沒有目標 = 要清空盤面，由 alive == 0 判斷）
@@ -499,6 +632,9 @@ func undo() -> bool:
 	chain = int(s.get("chain", 0))
 	best_chain = int(s.get("best_chain", 0))
 	chain_bonus = int(s.get("chain_bonus", 0))
+	streak = int(s.get("streak", 0))
+	best_streak = int(s.get("best_streak", 0))
+	max_clears = int(s.get("max_clears", 0))
 	collected = int(s.get("collected", 0))
 	state = s["state"]
 	lose_reason = s["lose_reason"]
@@ -508,7 +644,7 @@ func undo() -> bool:
 
 
 func _snapshot() -> Dictionary:
-	return {"alive": alive, "buffer": buffer.duplicate(), "hearts": hearts, "bumps": bumps, "moves": moves, "chain": chain, "best_chain": best_chain, "chain_bonus": chain_bonus, "collected": collected, "state": state, "lose_reason": lose_reason}
+	return {"alive": alive, "buffer": buffer.duplicate(), "hearts": hearts, "bumps": bumps, "moves": moves, "chain": chain, "best_chain": best_chain, "chain_bonus": chain_bonus, "streak": streak, "best_streak": best_streak, "max_clears": max_clears, "collected": collected, "state": state, "lose_reason": lose_reason}
 
 
 ## 托盤多燙：0 還好、1 開始升溫（剩 2 格）、2 危險（剩最後 1 格或滿了）
