@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=92" />
+  <link rel="stylesheet" href="style.css?v=93" />
 </head>
 <body data-theme="kachiiro-yakou">
   <!-- Shared Atmospheric Altar Backdrop (Rotating Japanese Compass + Drifting Spirit Dust) -->
@@ -62,13 +62,19 @@
         <button class="home-rank-badge" id="homeRankTitle" type="button" title="結界師位階稱號"><span class="rank-tag">稱號</span><span id="homeRankName">見習結界師</span></button>
         <div class="home-rank-popover hidden" id="homeRankPopover" role="dialog" aria-label="結界師位階稱號"></div>
         <span class="home-magatama-pill" id="homeMagatama" title="勾玉"><svg class="magatama-icon" viewBox="0 0 28 28" aria-hidden="true"><defs><linearGradient id="magaG-home" x1="20%" y1="10%" x2="80%" y2="90%"><stop offset="0%" stop-color="#c2fae8"/><stop offset="52%" stop-color="#38b29b"/><stop offset="100%" stop-color="#14524c"/></linearGradient></defs><path d="M14.5 2.6c4.9 0 8.1 3.2 8.1 6.8 0 3.1-2.1 5.4-4.7 6.3-1.9.6-3.1 1.6-3.1 3 0 1.4 1.1 2.2 2.9 2.4 1.3.1 2 .8 1.5 1.8-.8 1.4-2.8 2.4-5.4 2.4-5.3 0-9.1-4.3-9.1-10.3C4.7 8.1 8.8 2.6 14.5 2.6Z" fill="url(#magaG-home)" stroke="#e9c46a" stroke-width="1.5" stroke-linejoin="round"/><circle cx="14.2" cy="9.2" r="2.2" fill="#0d1322" stroke="#e9c46a" stroke-width="1.05"/><path d="M8.3 11.4c.5-3.4 2.4-5.7 5.2-6.6" fill="none" stroke="#ebfff8" stroke-width="1.4" stroke-linecap="round" opacity="0.72"/></svg><span id="homeMagatamaVal">0</span></span>
+        <div class="home-cat-tray" id="homeCatTray">
+          <button class="cat-bond-pill" id="catBondPill" type="button" title="墨丸羈絆與餵食">🐾 Lv.1</button>
+          <div class="cat-feed-pop hidden" id="catFeedPop" role="dialog" aria-label="餵食墨丸"></div>
+        </div>
       </div>
       <div class="top-actions">
         <button class="icon-btn text-pill-btn home-rules-btn hang-tag" id="homeRulesBtn" type="button" title="法則" aria-label="法則"><span class="hang-tag-txt">法則</span></button>
         <button class="icon-btn text-pill-btn home-gear-btn hang-tag" id="homeGearBtn" type="button" title="設定" aria-label="設定" aria-expanded="false"><span class="hang-tag-txt">設定</span></button>
         <div class="home-settings hidden" id="homeSettings">
           <div class="home-settings-row"><span>語言</span><button class="icon-btn text-pill-btn" id="homeLangBtn" type="button">EN</button></div>
-          <div class="home-settings-row"><span>音效</span><button class="icon-btn text-pill-btn" id="homeSoundBtn" type="button" aria-label="音效開關">音・開</button></div>
+          <div class="home-settings-row"><span>聲音</span><button class="icon-btn text-pill-btn" id="homeSoundBtn" type="button" aria-label="音效開關">音・開</button></div>
+          <div class="home-settings-row vol-row"><span>音樂</span><input class="vol-slider" id="bgmVolSlider" type="range" min="0" max="100" step="5" value="70" aria-label="音樂音量" /><span class="vol-val" id="bgmVolVal">70%</span></div>
+          <div class="home-settings-row vol-row"><span>音效</span><input class="vol-slider" id="sfxVolSlider" type="range" min="0" max="100" step="5" value="85" aria-label="音效音量" /><span class="vol-val" id="sfxVolVal">85%</span></div>
         </div>
       </div>
     </header>
@@ -92,10 +98,14 @@
       <div class="home-perch home-perch-right" id="homePerchRight" aria-hidden="true">
         <img src="assets/perch_right.png?v=2" alt="" />
       </div>
+      <button class="home-cat-furniture hidden" id="homeCatFurniture" type="button" aria-label="墨丸擺設"></button>
       <button class="home-cat" id="homeCaseCat" type="button" aria-label="墨丸">
         <span class="sumimaru-rig" data-sumimaru-rig="home">
           <span class="sumi-pose-layer sumi-pose-idle active" data-pose="idle">
-            <img class="sumimaru-tails" src="assets/sumimaru_tails.png" alt="" />
+            <span class="sumi-tails-wrap">
+              <img class="sumimaru-tails" src="assets/sumimaru_tails.png" alt="" />
+              <svg class="sumimaru-tail-acc" viewBox="0 0 384 356" aria-hidden="true"></svg>
+            </span>
             <img class="sumimaru-base" src="assets/sumimaru_body_notail.png" alt="" />
             <svg class="sumimaru-eyes" viewBox="0 0 384 356" aria-hidden="true">
               <defs>
@@ -207,7 +217,12 @@
           <span>百鬼錄</span>
           <span class="level-pill-badge" id="levelIndicator">1/30</span>
         </button>
-        <button class="icon-btn text-pill-btn" id="soundToggleBtn" type="button" aria-label="音效開關">音</button>
+        <button class="icon-btn text-pill-btn" id="soundToggleBtn" type="button" aria-label="音量設定">音</button>
+        <div class="stage-audio-pop hidden" id="stageAudioPop" role="dialog" aria-label="音量設定">
+          <div class="home-settings-row"><span>聲音</span><button class="icon-btn text-pill-btn" id="stageMuteBtn" type="button">音・開</button></div>
+          <div class="home-settings-row vol-row"><span>音樂</span><input class="vol-slider" id="stageBgmSlider" type="range" min="0" max="100" step="5" value="70" aria-label="音樂音量" /><span class="vol-val" id="stageBgmVal">70%</span></div>
+          <div class="home-settings-row vol-row"><span>音效</span><input class="vol-slider" id="stageSfxSlider" type="range" min="0" max="100" step="5" value="85" aria-label="音效音量" /><span class="vol-val" id="stageSfxVal">85%</span></div>
+        </div>
       </div>
     </header>
 
@@ -312,7 +327,7 @@
   <div class="overlay" id="shrineOverlay">
     <div class="modal-card washi-card">
       <div class="modal-header">
-        <h2>紅線事務所</h2>
+        <h2><span class="shop-lantern-orb" aria-hidden="true"></span>紅線事務所</h2>
         <button class="icon-btn seal-close" id="closeShrineBtn" type="button" aria-label="關閉">✕</button>
       </div>
       <div class="shrine-balance" id="shrineBalance"></div>
@@ -325,9 +340,38 @@
         <span class="stamp-swatch tier-2" id="shopPreviewStamp">封</span>
         <span class="shop-preview-cap" id="shopPreviewCap"></span>
       </div>
+      <div class="shop-cat-preview hidden" id="shopCatPreview">
+        <div class="shop-cat-stage">
+          <span class="sumimaru-rig" data-sumimaru-rig="shop">
+            <span class="sumi-pose-layer sumi-pose-idle active" data-pose="idle">
+              <span class="sumi-tails-wrap">
+                <img class="sumimaru-tails" src="assets/sumimaru_tails.png" alt="" />
+                <svg class="sumimaru-tail-acc" viewBox="0 0 384 356" aria-hidden="true"></svg>
+              </span>
+              <img class="sumimaru-base" src="assets/sumimaru_body_notail.png" alt="" />
+              <svg class="sumimaru-eyes" viewBox="0 0 384 356" aria-hidden="true">
+                <defs>
+                  <clipPath id="sumiEyeL-shop"><ellipse cx="60" cy="123" rx="18.2" ry="11.2" transform="rotate(5 60 123)" /></clipPath>
+                  <clipPath id="sumiEyeR-shop"><ellipse cx="151.5" cy="111.5" rx="20.5" ry="12.5" transform="rotate(-8 151.5 111.5)" /></clipPath>
+                </defs>
+                <g clip-path="url(#sumiEyeL-shop)"><g class="sumi-pupil-g"><ellipse cx="60" cy="122.5" rx="4.6" ry="9.2" fill="#141210" /><circle cx="58.3" cy="119.2" r="1.4" fill="#fff6dc" opacity="0.72" /></g></g>
+                <g clip-path="url(#sumiEyeR-shop)"><g class="sumi-pupil-g"><ellipse cx="151.5" cy="111.5" rx="5.0" ry="10.0" fill="#141210" /><circle cx="149.7" cy="108.0" r="1.5" fill="#fff6dc" opacity="0.72" /></g></g>
+                <g class="sumi-blink-g">
+                  <ellipse cx="60" cy="123" rx="23.5" ry="15.5" transform="rotate(5 60 123)" fill="#514d4c" />
+                  <path d="M40 122 Q59 132 78 124" fill="none" stroke="#141210" stroke-width="4.6" stroke-linecap="round" />
+                  <ellipse cx="151.5" cy="111.5" rx="26.5" ry="16.5" transform="rotate(-8 151.5 111.5)" fill="#514d4c" />
+                  <path d="M129 113 Q151 122 173 109" fill="none" stroke="#141210" stroke-width="4.8" stroke-linecap="round" />
+                </g>
+              </svg>
+            </span>
+          </span>
+        </div>
+        <div class="shop-cat-meta" id="shopCatMeta"></div>
+      </div>
       <div class="washi-tabs" id="shopTabs">
         <button class="washi-tab active" data-tab="look" type="button">外觀</button>
         <button class="washi-tab" data-tab="decor" type="button">佈置</button>
+        <button class="washi-tab" data-tab="sumimaru" type="button">墨丸</button>
         <button class="washi-tab" data-tab="item" type="button">道具</button>
         <button class="washi-tab" data-tab="supply" type="button">補給</button>
       </div>
@@ -379,7 +423,10 @@
       <div class="vn-bg" id="storyBg"></div>
       <div class="vn-stage">
         <div class="vn-portrait sumimaru-rig hidden" id="storyPortrait" data-sumimaru-rig="story" role="img" aria-label="墨丸">
-        <img class="sumimaru-tails" src="assets/sumimaru_tails.png" alt="" />
+        <span class="sumi-tails-wrap">
+          <img class="sumimaru-tails" src="assets/sumimaru_tails.png" alt="" />
+          <svg class="sumimaru-tail-acc" viewBox="0 0 384 356" aria-hidden="true"></svg>
+        </span>
         <img class="sumimaru-base" src="assets/sumimaru_body_notail.png" alt="" />
         <svg class="sumimaru-eyes" viewBox="0 0 384 356" aria-hidden="true">
           <defs>
@@ -631,11 +678,11 @@
   <script src="solver.js?v=25"></script>
   <script src="generator.js?v=23"></script>
   <script src="daily.js?v=18"></script>
-  <script src="audio.js?v=14"></script>
+  <script src="audio.js?v=15"></script>
   <script src="platform.js?v=3"></script>
-  <script src="game.js?v=86"></script>
-  <script src="i18n/en.js?v=31"></script>
-  <script src="i18n/ja.js?v=31"></script>
+  <script src="game.js?v=88"></script>
+  <script src="i18n/en.js?v=32"></script>
+  <script src="i18n/ja.js?v=32"></script>
   <script src="i18n/i18n.js?v=5"></script>
 </body>
 </html>
