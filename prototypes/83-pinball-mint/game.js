@@ -6652,15 +6652,15 @@
     return card;
   }
 
-  // ===== 商店：儲值回饋（買金錠累計到門檻附贈的，不另外賣；封頂 NT$50,000）=====
+  // ===== 商店：儲值回饋（買金錠累計到門檻附贈的，不另外賣；封頂 NT$10,000；2026-12-09 全部門檻 x0.2）=====
   // 御守的門檻寫在 VS_CHARMS.spend；這裡是御守以外的回饋。規格第 10.2 節。
   // 2026-12-08 使用者拍板：不放商店裡買得到的東西，只有金錠和「回饋才有」的彈珠（GIFT_MARBLES）與零件（GIFT_PART_BASE）。
   // ingot = 金錠數；gmarble = 回饋限定彈珠；gpart = 回饋限定零件。之後由伺服器依累積消費發放。
   const SPEND_REWARDS = [
-    { spend: 150, ingot: 300 }, { spend: 300, ingot: 600 }, { spend: 1500, ingot: 1200 }, { spend: 4000, ingot: 2400 },
-    { spend: 5000, gpart: 'senryo' }, { spend: 6500, ingot: 3000 }, { spend: 10000, gmarble: 'kinshachi' }, { spend: 12500, ingot: 4800 },
-    { spend: 22000, ingot: 7200 }, { spend: 25000, gpart: 'raiko' }, { spend: 30000, ingot: 9000 }, { spend: 40000, ingot: 12000 },
-    { spend: 45000, gmarble: 'goyo' }
+    { spend: 30, ingot: 300 }, { spend: 60, ingot: 600 }, { spend: 300, ingot: 1200 }, { spend: 800, ingot: 2400 },
+    { spend: 1000, gpart: 'senryo' }, { spend: 1300, ingot: 3000 }, { spend: 2000, gmarble: 'kinshachi' }, { spend: 2500, ingot: 4800 },
+    { spend: 4400, ingot: 7200 }, { spend: 5000, gpart: 'raiko' }, { spend: 6000, ingot: 9000 }, { spend: 8000, ingot: 12000 },
+    { spend: 9000, gmarble: 'goyo' }
   ];
   const SPEND_KIND = {
     charm: ['御守', '御守', 'Charm'], ingot: ['御用金', '御用金', 'Koban'],
@@ -9403,23 +9403,23 @@
       tip: ['拉桿比較好拉準，新手最好上手。', 'レバーが合わせやすく初心者向け。', 'Easier to time; great for beginners.'],
       desc: v => [`甜蜜區寬 ${Math.round((v.w - 1) * 100)}%、正中 x${v.p}`, `ゾーン幅 +${Math.round((v.w - 1) * 100)}%・ど真ん中 x${v.p}`, `Zone ${Math.round((v.w - 1) * 100)}% wider, Perfect x${v.p}`] },
     // 自己零件收的過路費倍率
-    toll: { zh: '收租印', ja: '徴収印', en: 'Rent Seal', val: 1.48, spend: 1000,
+    toll: { zh: '收租印', ja: '徴収印', en: 'Rent Seal', val: 1.48, spend: 200,
       tip: ['零件擺得多、守得住的人最划算。', 'パーツを多く守る人向け。', 'Best when you hold many parts.'],
       desc: v => [`自己零件的過路費 x${v}`, `自分のパーツの通行料 x${v}`, `Your parts charge ${v}x toll`] },
     // 剋收租印：自己的珠撞到對手零件時，對手收的過路費打折
-    free: { zh: '免租符', ja: '免租札', en: 'Toll Pass', val: 0.6, spend: 3000,
+    free: { zh: '免租符', ja: '免租札', en: 'Toll Pass', val: 0.6, spend: 600,
       tip: ['專門剋收租印。', '徴収印への対策。', 'Counters the Rent Seal.'],
       desc: v => [`對手向你收的過路費 x${v}`, `相手に払う通行料 x${v}`, `Tolls you pay x${v}`] },
     // 後 r 個回合各多 1 顆珠，這顆的幣值倍率 v（多一顆完整的珠勝率差太多，所以打折）
-    spare: { zh: '備用珠', ja: '予備玉', en: 'Spare Ball', val: { r: 1, v: 0.26 }, spend: 8000,
+    spare: { zh: '備用珠', ja: '予備玉', en: 'Spare Ball', val: { r: 1, v: 0.26 }, spend: 1600,
       tip: ['最後一回合多一顆珠，多一次撞零件、搶台的機會。', '最終回戦に一発多く撃てる。', 'One more shot in the final round.'],
       desc: v => [`${SPARE_ROUNDS_TXT[v.r][0]}多 1 顆珠（幣值 x${v.v}）`, `${SPARE_ROUNDS_TXT[v.r][1]}に玉 +1（価値 x${v.v}）`, `+1 ball in ${SPARE_ROUNDS_TXT[v.r][2]} (value x${v.v})`] },
     // 招福鈴：自己的珠撞到幸運釘時，拿到的錢 x val
-    bell: { zh: '招福鈴', ja: '招福鈴', en: 'Lucky Bell', val: 3, spend: 18000,
+    bell: { zh: '招福鈴', ja: '招福鈴', en: 'Lucky Bell', val: 3, spend: 3600,
       tip: ['幸運釘賺得多，搶幸運釘的局面最有用。', 'ラッキー釘を狙う展開で強い。', 'Strong when you chase lucky pegs.'],
       desc: v => [`撞到幸運釘拿 x${v}`, `ラッキー釘の報酬 x${v}`, `Lucky peg payout x${v}`] },
     // 千兩箱：自己每筆進帳多 val（整場營收 x(1+val)）
-    chest: { zh: '千兩箱', ja: '千両箱', en: 'Treasure Chest', val: 0.06, spend: 50000,
+    chest: { zh: '千兩箱', ja: '千両箱', en: 'Treasure Chest', val: 0.06, spend: 10000,
       tip: ['什麼打法都吃得到，穩穩多賺一點。', 'どんな戦い方でも少し多く稼げる。', 'A steady bonus whatever your style.'],
       desc: v => [`所有進帳 +${Math.round(v * 100)}%`, `全ての収入 +${Math.round(v * 100)}%`, `All income +${Math.round(v * 100)}%`] }
   };
