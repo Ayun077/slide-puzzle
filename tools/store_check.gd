@@ -88,7 +88,7 @@ func _use_long_locale() -> void:
 	load("res://scripts/ui/ui.gd").reset_font()
 
 
-const PAGES := ["main", "cabin", "settings", "credits", "daily", "map", "gallery", "custom", "records",
+const PAGES := ["main", "cabin", "settings", "settings_more", "credits", "daily", "map", "gallery", "custom", "records",
 	"visitor", "mailbox", "pass", "music", "character", "album", "expedition", "endless", "festival", "bag", "modes", "level", "character_hand", "camp", "camp_gear", "cooking", "fish", "fish_reel", "fish_catch"]
 
 
@@ -128,6 +128,7 @@ func _open(menu: Node, pg: String) -> void:
 			menu.forest._ctab = "hand"
 			menu.forest.show_character()
 		"settings": menu.show_settings()
+		"settings_more": menu.show_settings_more()  # 更多設定：方塊音色、季節、時間提醒、隱私與線上（2026-12-09）
 		"credits": menu.show_credits()
 		"daily": menu.show_daily()
 		"map": menu.show_map("a")

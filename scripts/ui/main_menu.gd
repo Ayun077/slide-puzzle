@@ -25,6 +25,7 @@ const Dates = preload("res://scripts/core/dates.gd")
 const LB = preload("res://scripts/core/leaderboard_service.gd")
 const Release = preload("res://scripts/core/release.gd")
 const Credits = preload("res://scripts/core/credits.gd")
+const OnlineConfig = preload("res://scripts/core/online_config.gd")
 const ForestPages = preload("res://scripts/ui/forest_pages.gd")
 const AdventurePages = preload("res://scripts/ui/adventure_pages.gd")
 const FrameSkin = preload("res://scripts/ui/frame_skin.gd")
@@ -874,6 +875,67 @@ func show_settings_more() -> void:
 	var pd := Ui.label(tr("下班時間：不提醒　休息時間：每玩 10 分鐘提醒一次"), 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
 	pd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(pd)
+	_add_privacy_rows(box)
+
+
+# ---------- 隱私與線上（2026-12-09 上架前：Google Play 要求能關掉資料收集、能在遊戲內刪除線上資料、要有隱私權政策） ----------
+
+func _add_privacy_rows(box: VBoxContainer) -> void:
+	if not OnlineConfig.ready():
+		return
+	var orow := HBoxContainer.new()
+	var ol := Ui.label(tr("線上排行與匿名統計"), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+	ol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	orow.add_child(ol)
+	var on := not Leaderboard.online_off()
+	var obtn := Ui.button(tr("開") if on else tr("關"), Vector2(150, 76), Ui.GOOD if on else Ui.PANEL)
+	obtn.pressed.connect(_toggle_online)
+	orow.add_child(obtn)
+	box.add_child(orow)
+	var od := Ui.label(tr("開著時會上傳最快完美通關時間、暱稱與匿名遊玩統計；關掉後排行榜只顯示自己的紀錄"), 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
+	od.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(od)
+	var brow := HBoxContainer.new()
+	brow.add_theme_constant_override("separation", 12)
+	var pb := Ui.button(tr("隱私權政策"), Vector2(0, 76), Ui.PANEL)
+	pb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pb.add_theme_font_size_override("font_size", 24)
+	pb.pressed.connect(func() -> void: OS.shell_open(OnlineConfig.PRIVACY_URL))
+	brow.add_child(pb)
+	var db := Ui.button(tr("刪除線上紀錄"), Vector2(0, 76), Ui.PANEL)
+	db.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	db.add_theme_font_size_override("font_size", 24)
+	db.add_theme_color_override("font_color", Ui.DANGER)
+	db.pressed.connect(_confirm_delete_online)
+	brow.add_child(db)
+	box.add_child(brow)
+
+
+func _toggle_online() -> void:
+	Leaderboard.set_online(Leaderboard.online_off())
+	show_settings_more()
+
+
+func _confirm_delete_online() -> void:
+	var body := tr("伺服器上你的訪客代碼、暱稱、排行成績與遊玩統計會全部刪除，無法復原。") + "\n\n" + tr("這支手機上的關卡進度、金幣與收藏不受影響。刪除後會自動關閉上傳。")
+	_close_dialog()
+	_dialog = Ui.overlay(self, tr("刪除線上紀錄？"), body, Ui.DANGER, [[tr("取消"), _close_dialog], [tr("刪除"), _do_delete_online]])
+
+
+func _do_delete_online() -> void:
+	_close_dialog()
+	Ui.toast(self, tr("刪除中……"))
+	var r: Dictionary = await Leaderboard.delete_online_data()
+	if not is_inside_tree():
+		return
+	if r["ok"]:
+		Ui.toast(self, tr("線上紀錄已刪除"))
+	elif String(r["reason"]) == "offline":
+		Ui.toast(self, tr("連不上伺服器，請稍後再試"))
+	else:
+		Ui.toast(self, tr("伺服器暫時無法刪除，請稍後再試"))
+	if _settings_page == "more":
+		show_settings_more()
 
 
 # ---------- 試做關卡（2026-11-30 開發者：「先試做重力」；只有網址帶 ?trial 或除錯版才看得到，給開發者試玩用）----------

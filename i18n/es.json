@@ -1787,5 +1787,16 @@
  "寵物會出現在營地": "Tu mascota aparecerá en el campamento",
  "主題在營地頁下方切換": "Cambia de tema en la parte baja del campamento",
  "相框在商店的「造型」分頁換上": "Usa el marco en «Estilo», en la tienda",
+ "線上排行與匿名統計": "Ranking en línea y estadísticas anónimas",
+ "開著時會上傳最快完美通關時間、暱稱與匿名遊玩統計；關掉後排行榜只顯示自己的紀錄": "Si está activado, se suben tus mejores tiempos perfectos, tu apodo y estadísticas anónimas. Si está desactivado, el ranking solo muestra tus récords.",
+ "隱私權政策": "Política de privacidad",
+ "刪除線上紀錄": "Borrar datos en línea",
+ "刪除線上紀錄？": "¿Borrar los datos en línea?",
+ "伺服器上你的訪客代碼、暱稱、排行成績與遊玩統計會全部刪除，無法復原。": "Se borrarán del servidor tu ID de invitado, apodo, récords del ranking y estadísticas. No se puede deshacer.",
+ "這支手機上的關卡進度、金幣與收藏不受影響。刪除後會自動關閉上傳。": "Tu progreso, monedas y colección en este dispositivo se conservan. La subida se desactivará.",
+ "刪除中……": "Borrando…",
+ "線上紀錄已刪除": "Datos en línea borrados",
+ "連不上伺服器，請稍後再試": "No se puede conectar al servidor. Inténtalo más tarde.",
+ "伺服器暫時無法刪除，請稍後再試": "El servidor no puede borrar ahora. Inténtalo más tarde.",
  "（過第 %d 關開放）": " (se abre al superar el nivel %d)"
 }

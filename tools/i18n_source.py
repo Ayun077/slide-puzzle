@@ -1865,6 +1865,18 @@ T = {
     "寵物會出現在營地": ("Your pet will show up at camp", "ペットはキャンプにあらわれます", "Tu mascota aparecerá en el campamento"),
     "主題在營地頁下方切換": ("Switch themes at the bottom of the camp page", "テーマはキャンプ画面の下で切り替え", "Cambia de tema en la parte baja del campamento"),
     "相框在商店的「造型」分頁換上": ("Apply the frame under \"Looks\" in the shop", "フレームはショップの「見た目」で使えます", "Usa el marco en «Estilo», en la tienda"),
+    # ---------- 2026-12-09 上架前：隱私與線上紀錄 ----------
+    "線上排行與匿名統計": ("Online rankings & anonymous stats", "オンラインランキングと匿名統計", "Ranking en línea y estadísticas anónimas"),
+    "開著時會上傳最快完美通關時間、暱稱與匿名遊玩統計；關掉後排行榜只顯示自己的紀錄": ("When on, your fastest perfect clears, nickname and anonymous play stats are uploaded. When off, rankings show only your own records.", "オンのときは最速パーフェクトクリアのタイム、ニックネーム、匿名のプレイ統計を送信します。オフにするとランキングは自分の記録だけになります。", "Si está activado, se suben tus mejores tiempos perfectos, tu apodo y estadísticas anónimas. Si está desactivado, el ranking solo muestra tus récords."),
+    "隱私權政策": ("Privacy Policy", "プライバシーポリシー", "Política de privacidad"),
+    "刪除線上紀錄": ("Delete online records", "オンライン記録を削除", "Borrar datos en línea"),
+    "刪除線上紀錄？": ("Delete online records?", "オンライン記録を削除しますか？", "¿Borrar los datos en línea?"),
+    "伺服器上你的訪客代碼、暱稱、排行成績與遊玩統計會全部刪除，無法復原。": ("Your guest ID, nickname, ranking scores and play stats will be deleted from the server. This can't be undone.", "サーバー上のゲストID、ニックネーム、ランキング記録、プレイ統計がすべて削除されます。元には戻せません。", "Se borrarán del servidor tu ID de invitado, apodo, récords del ranking y estadísticas. No se puede deshacer."),
+    "這支手機上的關卡進度、金幣與收藏不受影響。刪除後會自動關閉上傳。": ("Your level progress, coins and collection on this device are kept. Uploading will be switched off.", "この端末のステージ進行、コイン、コレクションはそのまま残ります。削除後は送信が自動でオフになります。", "Tu progreso, monedas y colección en este dispositivo se conservan. La subida se desactivará."),
+    "刪除中……": ("Deleting…", "削除中…", "Borrando…"),
+    "線上紀錄已刪除": ("Online records deleted", "オンライン記録を削除しました", "Datos en línea borrados"),
+    "連不上伺服器，請稍後再試": ("Can't reach the server. Please try again later.", "サーバーにつながりません。しばらくしてからお試しください。", "No se puede conectar al servidor. Inténtalo más tarde."),
+    "伺服器暫時無法刪除，請稍後再試": ("The server can't delete right now. Please try again later.", "現在サーバーで削除できません。しばらくしてからお試しください。", "El servidor no puede borrar ahora. Inténtalo más tarde."),
     "（過第 %d 關開放）": (" (opens after level %d)", "（ステージ %d クリアで開放）", " (se abre al superar el nivel %d)"),
 }
 

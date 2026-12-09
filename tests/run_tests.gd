@@ -2891,6 +2891,16 @@ func _test_player_name() -> void:
 	check(SL.parse_set_name({"ok": true, "data": {"ok": false, "reason": "banned"}}, "x") == {"ok": false, "reason": "banned", "name": "x"}, "伺服器不收：帶回原因")
 	check(SL.parse_set_name({"ok": false, "code": 0, "data": null}, "x")["reason"] == "offline", "連不上 → offline")
 	check(SL.parse_set_name({"ok": true, "data": {"ok": true, "reason": "", "name": "a b"}}, "a  b")["name"] == "a b", "成功時用伺服器整理過的名字")
+	# 刪除線上紀錄（2026-12-09）
+	check(SL.parse_delete({"ok": true, "code": 200, "data": {"ok": true}})["ok"], "刪除成功")
+	check(SL.parse_delete({"ok": false, "code": 0, "data": null})["reason"] == "offline", "刪除：連不上 → offline")
+	check(SL.parse_delete({"ok": false, "code": 404, "data": {"code": "PGRST202"}})["reason"] == "server", "刪除：伺服器沒裝函式 → server")
+	var sc = load("res://scripts/core/supabase_client.gd").new("https://x.invalid", "k", null, "user://test_supabase_session.json")
+	sc.session = {"refresh_token": "r", "user_id": "u"}
+	sc._store({"access_token": "a", "refresh_token": "r", "expires_in": 3600, "user": {"id": "u"}})
+	check(sc.has_account() and FileAccess.file_exists("user://test_supabase_session.json"), "刪除前：有訪客身分")
+	sc.forget_session()
+	check(not sc.has_account() and not FileAccess.file_exists("user://test_supabase_session.json"), "刪除後：訪客身分與存檔都清掉")
 	# 伺服器 SQL 跟遊戲用同一份字表（字型重建後忘記重跑 tools/supabase_names.py 會在這裡抓到）
 	var sql := FileAccess.get_file_as_string("res://docs/supabase/player_names.sql")
 	check(("strpos('%s', ch)" % NC.CHARS) in sql, "player_names.sql 的字表和 name_chars.gd 一樣")

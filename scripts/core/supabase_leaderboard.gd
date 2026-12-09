@@ -69,6 +69,37 @@ func set_name(name: String) -> Dictionary:
 	return parse_set_name(r, name)
 
 
+## 刪除線上紀錄（伺服器 bf_delete_account，見 docs/supabase/delete.sql）：回傳 {ok, reason}
+## reason：offline = 連不上；server = 伺服器還沒裝刪除函式或拒絕。成功後忘掉訪客身分。
+## 已上傳清單 uploaded 刻意保留：之後重新開啟上傳時，不會把舊成績用新身分再傳一次。
+func delete_account() -> Dictionary:
+	if not client.has_account():
+		client.forget_session()
+		return {"ok": true, "reason": ""}  # 從沒連線過：伺服器上本來就沒有資料
+	if not await client.ensure_session():
+		return {"ok": false, "reason": "offline"}
+	var r: Dictionary = await client.request(HTTPClient.METHOD_POST, "/rest/v1/rpc/bf_delete_account", {})
+	if int(r["code"]) == 401:
+		client.drop_access_token()
+		if not await client.ensure_session():
+			return {"ok": false, "reason": "offline"}
+		r = await client.request(HTTPClient.METHOD_POST, "/rest/v1/rpc/bf_delete_account", {})
+	var res := parse_delete(r)
+	if res["ok"]:
+		client.forget_session()
+	return res
+
+
+## bf_delete_account 的回應 → {ok, reason}
+static func parse_delete(r: Dictionary) -> Dictionary:
+	var d = r.get("data")
+	if r.get("ok", false) and d is Dictionary and d.get("ok") == true:
+		return {"ok": true, "reason": ""}
+	if int(r.get("code", 0)) == 0:
+		return {"ok": false, "reason": "offline"}
+	return {"ok": false, "reason": "server"}
+
+
 ## set_name 的回應 → {ok, reason, name}
 static func parse_set_name(r: Dictionary, name: String) -> Dictionary:
 	var d = r.get("data")

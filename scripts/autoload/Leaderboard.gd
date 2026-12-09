@@ -13,20 +13,60 @@ const Release = preload("res://scripts/core/release.gd")
 
 var service: LeaderboardService
 var analytics: Analytics  # 數據紀錄（不含個人資料）（沒有線上設定時是 null）
+const EVENTS_QUEUE := "user://events_queue.json"  # Analytics 的預設排隊檔
 
 
 func _ready() -> void:
-	if OnlineConfig.ready():
+	_setup(true)
+
+
+## 2026-12-09 上架前：玩家可以關掉「線上排行與匿名統計」（存檔 online_off）；關掉時什麼都不上傳，排行只顯示自己的紀錄
+func _setup(launching: bool = false) -> void:
+	analytics = null
+	if OnlineConfig.ready() and not online_off():
 		# 2026-11-27 開發者選 Supabase：所有平台（網頁、itch、CrazyGames、手機）共用關卡最快完美通關排行榜
 		service = SupabaseLeaderboard.new(OnlineConfig.SUPABASE_URL, OnlineConfig.SUPABASE_KEY, self)
 		var plat := OS.get_name().to_lower() + ("-cg" if Release.PORTAL else "")
 		analytics = Analytics.new((service as SupabaseLeaderboard).client, plat, String(ProjectSettings.get_setting("application/config/version", "")))
 		_sync_pending.call_deferred()
-		_track_open.call_deferred()
+		if launching:
+			_track_open.call_deferred()
+	elif OnlineConfig.ready():
+		service = MockLeaderboard.new()  # 玩家關掉線上：只顯示自己的紀錄
 	elif OS.has_feature("android"):
 		service = PlayGamesLeaderboard.new()
 	else:
 		service = MockLeaderboard.new()
+
+
+func online_off() -> bool:
+	return bool(SaveData.store.data.get("online_off", false))
+
+
+## 設定頁的開關：開＝連線上排行並送匿名統計；關＝完全不上傳
+func set_online(on: bool) -> void:
+	SaveData.store.data["online_off"] = not on
+	SaveData.save_data()
+	_setup()
+
+
+## 刪除線上紀錄：伺服器上的訪客身分、名字、成績、統計全刪，成功後自動關掉上傳。回傳 {ok, reason}
+## 沒有開線上時（關掉或沒有設定）也要刪得掉：臨時建一個連線用的實例。
+func delete_online_data() -> Dictionary:
+	if not OnlineConfig.ready():
+		return {"ok": true, "reason": ""}
+	var s: SupabaseLeaderboard = service if service is SupabaseLeaderboard else SupabaseLeaderboard.new(OnlineConfig.SUPABASE_URL, OnlineConfig.SUPABASE_KEY, self)
+	var r: Dictionary = await s.delete_account()
+	if r["ok"]:
+		if analytics:
+			analytics.queue = []  # 還沒送出的統計也不送了
+		if FileAccess.file_exists(EVENTS_QUEUE):
+			DirAccess.remove_absolute(EVENTS_QUEUE)
+		SaveData.store.data["nickname_uid"] = ""
+		SaveData.store.data["online_off"] = true
+		SaveData.save_data()
+		_setup()
+	return r
 
 
 ## 啟動時把還沒上傳的第一次完美耗時補上去（之前離線、或改版前就有的紀錄）

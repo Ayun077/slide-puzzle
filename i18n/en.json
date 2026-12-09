@@ -1787,5 +1787,16 @@
  "寵物會出現在營地": "Your pet will show up at camp",
  "主題在營地頁下方切換": "Switch themes at the bottom of the camp page",
  "相框在商店的「造型」分頁換上": "Apply the frame under \"Looks\" in the shop",
+ "線上排行與匿名統計": "Online rankings & anonymous stats",
+ "開著時會上傳最快完美通關時間、暱稱與匿名遊玩統計；關掉後排行榜只顯示自己的紀錄": "When on, your fastest perfect clears, nickname and anonymous play stats are uploaded. When off, rankings show only your own records.",
+ "隱私權政策": "Privacy Policy",
+ "刪除線上紀錄": "Delete online records",
+ "刪除線上紀錄？": "Delete online records?",
+ "伺服器上你的訪客代碼、暱稱、排行成績與遊玩統計會全部刪除，無法復原。": "Your guest ID, nickname, ranking scores and play stats will be deleted from the server. This can't be undone.",
+ "這支手機上的關卡進度、金幣與收藏不受影響。刪除後會自動關閉上傳。": "Your level progress, coins and collection on this device are kept. Uploading will be switched off.",
+ "刪除中……": "Deleting…",
+ "線上紀錄已刪除": "Online records deleted",
+ "連不上伺服器，請稍後再試": "Can't reach the server. Please try again later.",
+ "伺服器暫時無法刪除，請稍後再試": "The server can't delete right now. Please try again later.",
  "（過第 %d 關開放）": " (opens after level %d)"
 }

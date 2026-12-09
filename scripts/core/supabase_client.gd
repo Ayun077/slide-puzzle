@@ -95,6 +95,18 @@ func drop_access_token() -> void:
 	session = {"refresh_token": String(session.get("refresh_token", "")), "user_id": String(session.get("user_id", ""))}
 
 
+## 忘掉這個訪客身分（伺服器上的帳號已刪除）：清掉記憶體與存檔裡的權杖，下次連線會是全新的訪客
+func forget_session() -> void:
+	session = {}
+	if FileAccess.file_exists(session_path):
+		DirAccess.remove_absolute(session_path)
+
+
+## 有沒有登入過（有換新權杖）：沒有就代表伺服器上沒有這個人的任何資料
+func has_account() -> bool:
+	return String(session.get("refresh_token", "")) != ""
+
+
 func user_id() -> String:
 	return String(session.get("user_id", ""))
 

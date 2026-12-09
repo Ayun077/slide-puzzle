@@ -6,6 +6,8 @@ extends RefCounted
 
 const SUPABASE_URL := "https://gziupwujmjdbysjgcuza.supabase.co"
 const SUPABASE_KEY := "sb_publishable_WfHyp5N1sg_M4Tn_3lEs_g_yEXOFifn"
+## 隱私權政策（2026-12-09；原始檔 docs/play/privacy.html，放在開發者網站 netlify-site）
+const PRIVACY_URL := "https://candid-medovik-a8c730.netlify.app/privacy-block-camp.html"
 
 
 static func ready() -> bool:
