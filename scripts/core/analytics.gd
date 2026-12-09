@@ -25,7 +25,12 @@ func _init(supabase_client, platform_name: String, version: String, queue_path: 
 	if FileAccess.file_exists(path):
 		var d = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if d is Array:
-			queue = d
+			# JSON 讀回來的數字都是小數，再送出去會寫成「0.0」，伺服器的整數欄位不收（400）、整批被丟掉（2026-12-09 查到）
+			for e in d:
+				if e is Dictionary:
+					for k in ["level", "value", "extra"]:
+						e[k] = int(e.get(k, 0))
+					queue.append(e)
 
 
 ## 一筆事件（送出的欄位和 events 表一樣）

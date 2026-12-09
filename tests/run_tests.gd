@@ -2838,6 +2838,7 @@ func _test_analytics() -> void:
 	check(a.queue.size() == 1, "不認得的事件種類不記")
 	var b = AN.new(null, "test", "1", path)
 	check(b.queue.size() == 1 and b.queue[0]["kind"] == "win", "連不上時事件存在本機，下次啟動還在")
+	check(not ".0" in JSON.stringify(b.queue), "存在本機的事件讀回來，送出時數字還是整數（伺服器不收 0.0）")
 	for i in AN.MAX_QUEUE + 20:
 		b.track("open")
 	check(b.queue.size() == AN.MAX_QUEUE, "最多留 %d 筆" % AN.MAX_QUEUE)
