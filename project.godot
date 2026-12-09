@@ -12,6 +12,10 @@ config_version=5
 
 compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
+[admob]
+
+general/android/app_id="ca-app-pub-2436862438288197~8981373912"
+
 [application]
 
 config/name="Block Forest"
