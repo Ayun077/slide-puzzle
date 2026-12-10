@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<title>百鬼注連 百鬼圖鑑／御朱印帳 夜色版型稿</title>
+<style>
+  body{margin:0;padding:24px;background:#05070c;color:#EDE8DC;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;display:flex;flex-direction:column;align-items:center;gap:18px}
+  h1{margin:0;font-family:"Shippori Mincho","Noto Serif TC",serif;font-size:26px;color:#E9C46A;letter-spacing:.12em}
+  .note{max-width:1100px;font-size:14px;color:#8E9BB0;line-height:1.8;text-align:center;margin:0}
+  .note b{color:#EDE8DC}
+  .row{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
+  .col{display:flex;flex-direction:column;align-items:center;gap:10px;width:412px}
+  .col h2{margin:0;font-family:"Shippori Mincho","Noto Serif TC",serif;font-size:19px;color:#E9C46A}
+  .col p{margin:0;font-size:13px;color:#8E9BB0;line-height:1.6;text-align:center}
+  .shot,iframe{width:412px;height:860px;border:0;border-radius:24px;outline:6px solid #1b2232;background:#0E131F;display:block}
+</style>
+</head>
+<body>
+<h1>百鬼圖鑑／御朱印帳　夜色版型稿</h1>
+<p class="note">問題出在哪：首頁已經是<b>深夜的事務所</b>（夜色、木頭繪馬牌、書櫃、燈光），圖鑑和朱印帳卻還是<b>一大張亮米白紙</b>，上面放著網頁風格的卡片，看起來像換了一款遊戲。<br>改法：面板改成<b>黑漆木櫃</b>，木框用和首頁繪馬同一種金茶色；背景讓事務所透出來。圖鑑每隻妖怪改成一塊<b>繪馬木牌</b>；朱印帳則畫成一本<b>攤開在桌上的實體御朱印帳</b>，只有這本書本身是紙，其他都融入夜色。<br><small>※ 這些圖都是載入遊戲本體後套上新樣式截下來的。重新截圖：透過 localhost:8066 開這個檔案，網址加 ?scene=zukan-new（或 zukan-now、stamp-now、stamp-new）。</small></p>
+
+<div class="row">
+  <div class="col"><h2>百鬼圖鑑・現在</h2><p>亮米白紙配淺色卡片，和首頁的夜色反差太大。</p><img class="shot" src="圖鑑朱印帳截圖/zukan-now.png" alt=""><iframe data-scene="zukan-now" hidden></iframe></div>
+  <div class="col"><h2>百鬼圖鑑・改後</h2><p>黑漆木櫃面板；每隻妖怪是一塊掛著紅繩的繪馬，圖像放在泛黃的符紙小窗裡；還沒封印的是暗色木牌加剪影。</p><img class="shot" src="圖鑑朱印帳截圖/zukan-new.png" alt=""><iframe data-scene="zukan-new" hidden></iframe></div>
+</div>
+<div class="row">
+  <div class="col"><h2>御朱印帳・現在</h2><p>同樣是一整張亮紙，日曆和數字格子看起來像網頁表單。</p><img class="shot" src="圖鑑朱印帳截圖/stamp-now.png" alt=""><iframe data-scene="stamp-now" hidden></iframe></div>
+  <div class="col"><h2>御朱印帳・改後</h2><p>本週是一本攤開的御朱印帳（藍色錦緞封面、摺頁、每天一頁蓋印）；月曆改成夜色上的朱印點；紀錄改成小繪馬木牌。</p><img class="shot" src="圖鑑朱印帳截圖/stamp-new.png" alt=""><iframe data-scene="stamp-new" hidden></iframe></div>
+</div>
+
+<script>
+const wait = (t) => new Promise((r) => setTimeout(r, t));
+
+const NIGHT_CSS = `
+/* ===== 共用：黑漆木櫃面板，背景透出事務所 ===== */
+#levelsOverlay.open,#stampOverlay.open{
+  background:linear-gradient(180deg,rgba(6,9,18,.70),rgba(6,9,18,.88)),url(assets/bg/office.jpg) center top/cover;backdrop-filter:none}
+#levelsOverlay .washi-card,#stampOverlay .washi-card{
+  background:
+    repeating-linear-gradient(90deg,rgba(255,235,200,.018) 0 2px,transparent 2px 11px),
+    linear-gradient(180deg,#2c1f15 0%,#21170f 55%,#180f09 100%);
+  border:1.5px solid #c79e63;border-radius:8px;color:#f3e7d0;
+  box-shadow:inset 0 0 0 4px #1a110b,inset 0 0 0 5px rgba(240,201,122,.32),0 22px 50px rgba(0,0,0,.75)}
+#levelsOverlay .washi-card::before,#stampOverlay .washi-card::before,
+#levelsOverlay .washi-card::after,#stampOverlay .washi-card::after{display:none}
+#levelsOverlay .modal-header,#stampOverlay .modal-header{
+  background:transparent;border-bottom:1px solid rgba(199,158,99,.35);box-shadow:none}
+#levelsOverlay .modal-header::after,#stampOverlay .modal-header::after{display:none}
+#levelsOverlay .modal-header h2,#stampOverlay .modal-header h2{color:#f0c97a;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+#levelsOverlay .modal-header h2 small,#stampOverlay .modal-header h2 small{color:#c9a46a}
+.washi-scroll{scrollbar-color:#c79e63 rgba(0,0,0,.25)}
+.washi-scroll::-webkit-scrollbar-thumb{background:#c79e63}
+.washi-scroll::-webkit-scrollbar-track{background:rgba(0,0,0,.25)}
+
+/* 分段標題：掛著的木札 */
+#levelsOverlay .washi-sec,#stampOverlay .washi-sec{color:#f0c97a}
+#levelsOverlay .washi-sec small,#stampOverlay .washi-sec small{color:#a89070}
+#levelsOverlay .washi-sec::before,#stampOverlay .washi-sec::before{background:#c83c32}
+
+#levelsOverlay .washi-scroll,#stampOverlay .washi-scroll,#levelsOverlay .washi-tabs,#stampOverlay .stamp-foot{background:transparent}
+.zukan-progress span{color:#e9d8b6}
+.zukan-progress span:first-child{color:#f0c97a}
+#levelsOverlay .yokai-card .yokai-card-seal{position:absolute;left:auto;right:4px;top:16px;z-index:3}
+#levelsOverlay.open,#stampOverlay.open,#levelsOverlay .modal-card,#stampOverlay .modal-card{opacity:1;animation:none;transform:none}
+.washi-tab:not(.active){opacity:1}
+.stamp-stat{min-height:64px;padding:16px 2px 6px}
+.stamp-stat strong{font-size:20px}
+.stamp-stat span{font-size:10.5px}
+.stamp-week .stamp-day{color:#5a4530}
+.stamp-week .stamp-date{color:#8a7458}
+/* ===== 百鬼圖鑑 ===== */
+.zukan-progress{color:#c9b28a}
+.zukan-bar{background:rgba(0,0,0,.4);box-shadow:inset 0 0 0 1px rgba(199,158,99,.35)}
+.zukan-bar i{background:linear-gradient(90deg,#8f1f22,#c83c32)}
+/* 分頁：木牌 */
+.washi-tabs{border-bottom-color:#c83c32}
+.washi-tab{background:linear-gradient(180deg,#6e4c33,#4a3121);color:#e9d8b6;border-color:#8a6a40}
+.washi-tab.active{background:linear-gradient(180deg,#b3332f,#7d1c1c);color:#fff3e0;border-color:#c79e63}
+/* 卷別：小木片 */
+.zukan-vol-tab{background:#2a1d14;color:#c9b28a;border:1px solid rgba(199,158,99,.45)}
+.zukan-vol-tab.active{background:#4a3121;color:#f0c97a;border-color:#f0c97a}
+/* 妖怪卡：繪馬木牌 */
+.zukan-grid{gap:10px 8px}
+.yokai-card{position:relative;border:none;border-radius:0;padding:20px 6px 8px;overflow:visible;
+  background:transparent;box-shadow:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.55))}
+.yokai-card::before{content:"";position:absolute;inset:0;z-index:0;
+  clip-path:polygon(50% 0,100% 13%,100% 100%,0 100%,0 13%);
+  background:
+    repeating-linear-gradient(0deg,rgba(28,16,8,.16) 0 1px,transparent 1px 13px),
+    linear-gradient(180deg,#7c5436 0%,#523522 55%,#3e2618 100%)}
+.yokai-card::after{content:"";position:absolute;left:50%;top:5px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;z-index:2;
+  background:#1b1008;box-shadow:0 0 0 1.5px #c79e63,0 -6px 0 -2px #c83c32}
+.yokai-card > *{position:relative;z-index:1}
+.yokai-card-img-wrap{background:radial-gradient(circle at 50% 40%,#f6ecd2,#e3d1a8);border:1px solid #c79e63;border-radius:2px;
+  box-shadow:inset 0 0 10px rgba(120,90,40,.35);margin:4px 2px 6px}
+.yokai-card-name{color:#f3e7d0;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.yokai-card-rank{color:#c9a46a}
+.yokai-card-seal{top:22px;right:8px;background:#c83c32;color:#fff3e0;border-color:#fff3e0;transform:rotate(8deg)}
+.yokai-card.locked::before{background:
+    repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 13px),
+    linear-gradient(180deg,#3a2a1e 0%,#2a1d14 100%)}
+.yokai-card.locked .yokai-card-img-wrap{background:#1a110b;border-color:rgba(199,158,99,.35);box-shadow:inset 0 0 12px rgba(0,0,0,.6)}
+.yokai-card.locked .yokai-card-img{filter:brightness(0) invert(.18) sepia(.4);opacity:.9}
+.yokai-card.locked .yokai-card-name{color:#8a7458}
+.yokai-card.locked .yokai-card-rank{color:#6d5a42}
+
+/* ===== 御朱印帳 ===== */
+/* 本週：攤開的實體御朱印帳（藍色錦緞封面＋摺頁） */
+.stamp-page{background:
+    repeating-linear-gradient(45deg,rgba(233,196,106,.16) 0 2px,transparent 2px 9px),
+    repeating-linear-gradient(-45deg,rgba(233,196,106,.10) 0 2px,transparent 2px 9px),
+    linear-gradient(180deg,#1f2c55,#16203f);
+  border:1px solid #c79e63;border-radius:4px;padding:8px;box-shadow:0 8px 18px rgba(0,0,0,.55)}
+.stamp-page-title{color:#f0c97a;padding:2px 4px 8px}
+.stamp-page-title span,.stamp-page-title small{color:#c9b28a}
+.stamp-week{gap:0;background:#f4ead2;border-radius:2px;padding:8px 0 6px;box-shadow:inset 0 0 18px rgba(120,90,40,.25)}
+.stamp-slot{border-right:1px solid rgba(90,66,40,.22);
+  background:linear-gradient(90deg,rgba(90,66,40,.10),transparent 18%,transparent 82%,rgba(90,66,40,.08))}
+.stamp-slot:last-child{border-right:none}
+.stamp-cell{border:none;background:transparent;box-shadow:none}
+.stamp-slot.today .stamp-cell{border:1.5px dashed #c83c32;background:rgba(200,60,50,.05)}
+.stamp-reward{color:#e9d8b6}
+.stamp-reward .stamp-reward-text{color:#e9d8b6}
+/* 月曆：夜色上的朱印點 */
+.stamp-month{background:rgba(0,0,0,.28);border:1px solid rgba(199,158,99,.35);box-shadow:none}
+.stamp-month .month-head{color:#c9b28a}
+.stamp-month .month-dot:not(.s1):not(.s2):not(.s3){background:transparent;border-color:rgba(199,158,99,.4)}
+.stamp-month .month-dot.s3{background:#c83c32;border-color:#c83c32;box-shadow:0 0 8px rgba(200,60,50,.55)}
+.stamp-month .month-dot.s2{background:#a8473f;border-color:#a8473f}
+.stamp-month .month-dot.s1{background:#6e3a33;border-color:#8a4a40}
+.stamp-month .month-dot.today{border-color:#f0c97a;box-shadow:0 0 0 2px rgba(240,201,122,.25)}
+.stamp-legend{color:#a89070}
+/* 紀錄：小繪馬木牌 */
+.stamp-stat{position:relative;border:none;border-radius:0;padding-top:14px;
+  clip-path:polygon(50% 0,100% 18%,100% 100%,0 100%,0 18%);
+  background:repeating-linear-gradient(0deg,rgba(28,16,8,.16) 0 1px,transparent 1px 12px),linear-gradient(180deg,#7c5436,#3e2618);
+  box-shadow:none}
+.stamp-stat strong{color:#f0c97a}
+.stamp-stat span{color:#e9d8b6}
+.stamp-rule{color:#a89070}
+.stamp-foot{background:transparent;border-top:1px solid rgba(199,158,99,.35)}
+`;
+
+const SAVE = () => {
+  const d = new Date();
+  const k = (o) => { const x = new Date(d); x.setDate(d.getDate() - o); return x.toISOString().slice(0, 10); };
+  return {
+    magatama: 420,
+    sealedYokai: ['chochin', 'wanyudo', 'kappa', 'ameonna', 'nureonna', 'kitsunebi', 'kasa'],
+    flawlessYokai: ['chochin', 'kappa'],
+    daily: { lastDate: k(0), streak: 3, seals: 3, sealTotal: 8, perfectDays: 1, history: { [k(0)]: 3, [k(1)]: 2, [k(2)]: 3, [k(5)]: 1 } },
+    endless: { best: 5, dawns: 0 }
+  };
+};
+
+async function open(d, scene) {
+  await wait(1200);
+  const zukan = scene.startsWith('zukan');
+  d.getElementById(zukan ? 'homeZukanBtn' : 'homeStampBtn').click();
+  if (scene.endsWith('new')) {
+    const st = d.createElement('style'); st.textContent = NIGHT_CSS.replace(/:([^;{}]+)(?=[;}])/g, ':$1 !important'); d.head.appendChild(st);
+  }
+}
+
+const only = new URLSearchParams(location.search).get('scene');
+if (only) {
+  // 單張模式（給 Chrome 無頭截圖用）：寫入示範存檔後載入遊戲本體
+  document.body.style.cssText = 'padding:0;margin:0;display:block;background:#0E131F';
+  const f = document.querySelector(`iframe[data-scene="${only}"]`);
+  document.body.innerHTML = '';
+  document.body.appendChild(f);
+  f.hidden = false; f.style.cssText = 'border-radius:0;outline:none;display:block';
+  f.addEventListener('load', async () => {
+    const w = f.contentWindow;
+    if (!w.__seeded) {
+      w.localStorage.setItem('kekkai_seal_cleared_v1', JSON.stringify(w.KEKKAI_LEVELS.slice(0, 7).map((l) => l.id)));
+      w.localStorage.setItem('kekkai_seal_meta_v1', JSON.stringify(SAVE()));
+      w.localStorage.setItem('kekkai_seal_lang_v1', 'zh');
+      w.sessionStorage.setItem('seeded', '1');
+      if (!w.sessionStorage.getItem('reloaded')) { w.sessionStorage.setItem('reloaded', '1'); w.location.reload(); return; }
+    }
+    await open(f.contentDocument, only);
+  });
+  f.src = '../index.html';
+} else {
+  document.querySelectorAll('iframe[data-scene]').forEach((f) => f.remove());
+}
+</script>
+</body>
+</html>

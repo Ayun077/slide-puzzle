@@ -6505,7 +6505,6 @@ html[data-lang="en"] .home-next-go b { font-size: 12px; letter-spacing: 0; }
   filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
 }
 .home-cat-furniture[data-furn="furn_kotatsu"] { width: 92px; height: 64px; }
-.home-cat-furniture[data-furn="furn_fishbowl"] { width: 62px; height: 46px; }
 .home-cat-furniture[data-furn="furn_mokugyo"] { width: 66px; height: 52px; }
 .home-cat-furniture[data-furn="furn_kappa"] { width: 70px; height: 48px; }
 .home-cat-furniture:active:not(.is-dragging) { transform: translateX(-50%) scale(0.95); }
