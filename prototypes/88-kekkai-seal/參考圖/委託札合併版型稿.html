@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<title>百鬼注連 委託卡與繼續委託合併版型稿</title>
+<style>
+  body{margin:0;padding:24px;background:#05070c;color:#EDE8DC;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;display:flex;flex-direction:column;align-items:center;gap:18px}
+  h1{margin:0;font-family:"Shippori Mincho","Noto Serif TC",serif;font-size:26px;color:#E9C46A;letter-spacing:.12em}
+  .note{max-width:1100px;font-size:14px;color:#8E9BB0;line-height:1.8;text-align:center;margin:0}
+  .row{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
+  .col{display:flex;flex-direction:column;align-items:center;gap:10px;width:412px}
+  .col h2{margin:0;font-family:"Shippori Mincho","Noto Serif TC",serif;font-size:19px;color:#E9C46A}
+  iframe{width:412px;height:860px;border:0;border-radius:24px;outline:6px solid #1b2232;background:#0E131F;display:block}
+</style>
+</head>
+<body>
+<h1>委託卡＋繼續委託　合併版型稿</h1>
+<p class="note">要透過 localhost:8066 開啟；只看單一畫面時在網址後加 ?scene=now（或 mg-a、mg-b、mg-c）。</p>
+<div class="row">
+  <div class="col"><h2>現在</h2><iframe data-scene="now"></iframe></div>
+  <div class="col"><h2>甲・委託札＋朱印鈕</h2><iframe data-scene="mg-a"></iframe></div>
+  <div class="col"><h2>乙・上紙下紅</h2><iframe data-scene="mg-b"></iframe></div>
+  <div class="col"><h2>丙・紅漆大札</h2><iframe data-scene="mg-c"></iframe></div>
+</div>
+
+<script>
+const wait = (t) => new Promise((r) => setTimeout(r, t));
+
+const BASE = `
+#homeNext,#homeStartBtn{display:none}
+.mk-case{position:relative;display:flex;align-items:center;width:calc(100% - 12px);margin:0 6px;border:none;cursor:pointer;text-align:left;font:inherit;padding:0}
+.mk-case .th{flex:none;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 40% 36%,#fff6dc 0%,#e3cc98 100%)}
+.mk-case .th img{width:86%;height:86%;object-fit:contain;filter:brightness(0) drop-shadow(0 0 4px rgba(230,57,70,.6))}
+.mk-case .no{font:800 12px var(--font-serif);letter-spacing:.12em}
+.mk-case .tt{font:800 20px var(--font-serif);letter-spacing:.04em;line-height:1.25}
+.mk-case .mt{display:flex;align-items:center;gap:8px;font-size:11.5px}
+.mk-case .pg{display:inline-flex;gap:3px}
+.mk-case .pg i{width:10px;height:4px;border-radius:2px;background:#cdbb97}
+.mk-case .pg i.on{background:#e63946}
+@keyframes mkGlow{0%,100%{box-shadow:0 6px 0 #6e121a,0 10px 22px rgba(230,57,70,.3)}50%{box-shadow:0 6px 0 #6e121a,0 10px 30px rgba(230,57,70,.55)}}
+`;
+
+const CSS = {
+now: '',
+
+/* ========== 甲：和紙委託札，右邊一塊朱印鈕 ========== */
+'mg-a': `
+.mg-a{min-height:92px;padding:12px 12px 12px 16px;gap:12px;border-radius:12px;color:#2a1d10;
+  background:linear-gradient(90deg,#f3ead6,#e6d9bd);box-shadow:0 6px 16px rgba(0,0,0,.55),0 0 0 2px rgba(230,57,70,.0)}
+.mg-a::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;border-radius:12px 0 0 12px;background:#e63946}
+.mg-a .th{width:54px;height:54px}
+.mg-a .body{flex:1;min-width:0}
+.mg-a .no{color:#b8232c}
+.mg-a .mt{color:#6b5a43;margin-top:2px}
+.mg-a .go{flex:none;width:74px;height:68px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  color:#fff7ec;background:radial-gradient(120% 140% at 50% 0%,#ff6b74 0%,#e63946 45%,#a3202b 100%);
+  box-shadow:inset 0 0 0 2px rgba(255,235,205,.35),0 4px 0 #6e121a;transform:rotate(-2deg)}
+.mg-a .go b{font:800 19px var(--font-serif);letter-spacing:.14em;padding-left:.14em}
+.mg-a .go small{font:700 10px var(--font-serif);letter-spacing:.2em;opacity:.85}
+`,
+
+/* ========== 乙：上半和紙資訊、下半整條紅色開始帶 ========== */
+'mg-b': `
+.mg-b{flex-direction:column;align-items:stretch;border-radius:14px;overflow:hidden;
+  box-shadow:0 6px 0 #6e121a,0 10px 22px rgba(230,57,70,.3);animation:mkGlow 2.6s ease-in-out infinite}
+.mg-b .top{display:flex;align-items:center;gap:12px;padding:10px 14px 8px 16px;color:#2a1d10;background:linear-gradient(90deg,#f3ead6,#e6d9bd)}
+.mg-b .th{width:46px;height:46px}
+.mg-b .no{color:#b8232c}
+.mg-b .mt{color:#6b5a43;margin-top:1px}
+.mg-b .bar{display:flex;align-items:center;justify-content:center;gap:10px;height:50px;color:#fff7ec;
+  background:radial-gradient(120% 160% at 50% 0%,#ff6b74 0%,#e63946 45%,#a3202b 100%);font:800 21px var(--font-serif);letter-spacing:.3em;padding-left:.3em}
+.mg-b .bar i{font-style:normal;font-size:18px;letter-spacing:0}
+`,
+
+/* ========== 丙：一整塊紅漆大札，頭像與資訊在札上 ========== */
+'mg-c': `
+.mg-c{min-height:96px;padding:12px 16px 12px 14px;gap:14px;border-radius:16px;color:#fff7ec;
+  background:radial-gradient(120% 140% at 30% 0%,#ff6b74 0%,#e63946 45%,#a3202b 100%);
+  box-shadow:inset 0 0 0 2px rgba(255,235,205,.3),0 6px 0 #6e121a,0 10px 22px rgba(230,57,70,.3);animation:mkGlow 2.6s ease-in-out infinite}
+.mg-c .th{width:64px;height:64px;box-shadow:0 0 0 3px rgba(255,235,205,.55),0 4px 10px rgba(0,0,0,.35)}
+.mg-c .body{flex:1;min-width:0}
+.mg-c .no{color:#ffe2b8;opacity:.95}
+.mg-c .tt{font-size:22px;text-shadow:0 2px 6px rgba(110,18,26,.6)}
+.mg-c .mt{color:#ffe7d6;margin-top:3px}
+.mg-c .pg i{background:rgba(255,235,205,.35)}
+.mg-c .pg i.on{background:#fff3e0}
+.mg-c .go{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;font:800 18px var(--font-serif);letter-spacing:.12em}
+.mg-c .go i{font-style:normal;font-size:26px;line-height:1}
+`
+};
+
+function markup(scene, d) {
+  const q = (id) => d.getElementById(id);
+  const no = q('homeCaseNo').textContent;
+  const tt = q('homeCaseTitle').textContent;
+  const ch = q('homeCaseChapter').textContent;
+  const img = q('homeNextThumb').getAttribute('src');
+  const pg = q('homeCaseProg').innerHTML || '<i class="on"></i><i class="on"></i><i></i><i></i><i></i>';
+  const info = `<div class="no">${no}</div><div class="tt">${tt}</div><div class="mt"><span>${ch}</span><span class="pg">${pg}</span></div>`;
+  const th = `<span class="th"><img src="${img}" alt=""></span>`;
+  if (scene === 'mg-a') return `<button class="mk-case mg-a" type="button">${th}<span class="body">${info}</span><span class="go"><b>繼續</b><small>委託</small></span></button>`;
+  if (scene === 'mg-b') return `<button class="mk-case mg-b" type="button"><span class="top">${th}<span class="body">${info}</span></span><span class="bar">繼續委託<i>›</i></span></button>`;
+  if (scene === 'mg-c') return `<button class="mk-case mg-c" type="button">${th}<span class="body">${info}</span><span class="go"><i>›</i>繼續</span></button>`;
+  return null;
+}
+
+const save = () => {
+  const d = new Date();
+  const k = (o) => { const x = new Date(d); x.setDate(d.getDate() - o); return x.toISOString().slice(0, 10); };
+  return { magatama: 420, sealedYokai: ['chochin', 'wanyudo', 'kappa', 'ameonna', 'nureonna', 'kitsunebi', 'kasa'], flawlessYokai: ['chochin', 'kappa'],
+    daily: { lastDate: k(1), streak: 2, seals: 2, sealTotal: 9, perfectDays: 1, history: { [k(1)]: 2, [k(2)]: 3 } },
+    endless: { best: 5, dawns: 0, lamps: 1, lampDate: d.toISOString().slice(0, 10), lampGot: [1, 0, 0] } };
+};
+
+async function render(f) {
+  const w = f.contentWindow; const d = f.contentDocument;
+  if (!w.sessionStorage.getItem('seeded')) {
+    w.localStorage.setItem('kekkai_seal_cleared_v1', JSON.stringify(w.KEKKAI_LEVELS.slice(0, 7).map((l) => l.id)));
+    w.localStorage.setItem('kekkai_seal_meta_v1', JSON.stringify(save()));
+    w.localStorage.setItem('kekkai_seal_lang_v1', 'zh');
+    w.sessionStorage.setItem('seeded', '1');
+    w.location.reload();
+    return;
+  }
+  await wait(900);
+  const scene = f.dataset.scene;
+  if (scene === 'now') return;
+  const st = d.createElement('style');
+  st.textContent = (BASE + CSS[scene]).replace(/:([^;{}]+)(?=[;}])/g, ':$1 !important');
+  d.head.appendChild(st);
+  const holder = d.createElement('div');
+  holder.innerHTML = markup(scene, d);
+  const actions = d.querySelector('.home-actions');
+  actions.insertBefore(holder.firstElementChild, actions.firstChild);
+}
+
+const only = new URLSearchParams(location.search).get('scene');
+if (only) {
+  const f = document.querySelector(`iframe[data-scene="${only}"]`);
+  document.body.innerHTML = ''; document.body.style.cssText = 'padding:0;margin:0;background:#0E131F';
+  document.body.appendChild(f); f.style.cssText = 'border-radius:0;outline:none';
+}
+for (const f of document.querySelectorAll('iframe[data-scene]')) {
+  f.addEventListener('load', () => render(f));
+  f.src = '../index.html';
+}
+</script>
+</body>
+</html>

@@ -80,7 +80,6 @@
   ];
   const CAT_FURN_STYLES = [
     { id: 'furn_none', name: '空地', desc: '只有書櫃跟地板，墨丸愛躺哪就躺哪。', cost: 0 },
-    { id: 'furn_fishbowl', name: '小魚乾陶碗', desc: '裝滿炙烤小魚乾的粗陶碗，點一下會護食哈氣。', cost: 300 },
     { id: 'furn_mokugyo', name: '木魚貓抓板', desc: '雕成木魚形狀的抓板，抓起來會叩叩叩地響。', cost: 400 },
     { id: 'furn_kappa', name: '百鬼錄涼枕', desc: '攤在河童那一頁的冰涼枕頭，夏天最搶手。', cost: 500 },
     { id: 'furn_teaser', name: '紙垂逗貓棒', desc: '垂在半空的注連紙垂，輕輕一碰墨丸就撲上來。', cost: 600 },
@@ -93,7 +92,6 @@
     { id: 'pc_crooked', name: '歪耳失敗作', desc: '耳朵剪歪、尾巴太短，墨丸堅持這是藝術。', cost: 500 }
   ];
   const CAT_SNACKS = [
-    { id: 'niboshi', name: '炙烤小魚乾', cost: 50, max: 9, bond: 5, buffType: 'freeHint', buffName: '下關免費天眼通 +1', desc: '墨丸的最愛。餵食後羈絆 +5、吐露一句秘辛，下一關多 1 次免費天眼通。' },
     { id: 'dango', name: '抹茶糰子', cost: 80, max: 9, bond: 8, buffType: 'magaBonus', buffName: '下關勾玉 +30%', desc: '微苦回甘的茶點。餵食後羈絆 +8、吐露一句秘辛，下一關過關勾玉 +30%。' },
     { id: 'catnip', name: '貓薄荷香包', cost: 100, max: 9, bond: 12, buffType: 'double', buffName: '下關天眼通+1＆勾玉+30%', desc: '讓雙尾貓又理智斷線的禁藥。羈絆 +12，同時獲得免費天眼通與勾玉加成。' }
   ];
@@ -396,6 +394,21 @@
     if (meta.perks.noAds && i < 0) meta.look.owned.push(id);
     if (!meta.perks.noAds && i >= 0) meta.look.owned.splice(i, 1);
   });
+  // 2026-12-10 小魚乾下架（陶碗家具＋零食）：買過的照原價退還勾玉
+  {
+    let fishRefund = 0;
+    const bi = meta.look.owned.indexOf('furn_fishbowl');
+    if (bi >= 0) { meta.look.owned.splice(bi, 1); fishRefund += 300; }
+    if (meta.look.catFurn === 'furn_fishbowl') meta.look.catFurn = 'furn_none';
+    if (meta.look.furnPos) delete meta.look.furnPos.furn_fishbowl;
+    fishRefund += (Number(meta.items.niboshi) || 0) * 50;
+    delete meta.items.niboshi;
+    if (fishRefund > 0) {
+      meta.magatama += fishRefund;
+      meta.fishRefund = (Number(meta.fishRefund) || 0) + fishRefund;
+      saveMeta();
+    }
+  }
   if (!meta.look.owned.includes(meta.look.thread)) meta.look.thread = 'shu';
   if (!meta.look.owned.includes(meta.look.stamp)) meta.look.stamp = 'fu';
   Object.entries(LOOK_KINDS).forEach(([kind, k]) => { if (!meta.look.owned.includes(meta.look[kind])) meta.look[kind] = k.base; });
@@ -470,7 +483,7 @@
     const def = {
       magatama: 0,
       shrine: { stele: 0 },
-      items: { revive: 0, niboshi: 0, dango: 0, catnip: 0 },
+      items: { revive: 0, dango: 0, catnip: 0 },
       cat: { bond: 0, pets: 0, fed: 0, buff: null },
       daily: { lastDate: '', streak: 0, seals: 0, sealTotal: 0, perfectDays: 0, tally: null, history: {}, weekClaims: [] },
       // lamps：曾點亮到第幾盞（決定可選的出發點）；lampGot：今天各盞燈的獎勵是否已領
@@ -506,6 +519,7 @@
         refund,
         adDaily: { date: '', n: 0, ...(parsed.adDaily || {}) },
         refundSeen: !!parsed.refundSeen && newlyRefunded === 0,
+        fishRefund: Number(parsed.fishRefund) || 0,
         flawless: Array.isArray(parsed.flawless) ? parsed.flawless : [],
         sealedYokai: Array.isArray(parsed.sealedYokai) ? parsed.sealedYokai : [],
         flawlessYokai: Array.isArray(parsed.flawlessYokai) ? parsed.flawlessYokai : [],
@@ -3701,7 +3715,6 @@
     acc_kabuto: sumiIconImg('acc_kabuto'),
     acc_nekomata: sumiIconImg('acc_nekomata_icon'),
     furn_none: sumiIconImg('furn_none'),
-    furn_fishbowl: sumiIconImg('furn_fishbowl'),
     furn_mokugyo: sumiIconImg('furn_mokugyo'),
     furn_kappa: sumiIconImg('furn_kappa'),
     furn_teaser: sumiIconImg('furn_teaser'),
@@ -3713,7 +3726,6 @@
     fx_paw: sumiIconImg('fx_paw')
   };
   const SUMI_SNACK_SVGS = {
-    niboshi: sumiIconImg('niboshi'),
     dango: sumiIconImg('dango'),
     catnip: sumiIconImg('catnip')
   };
@@ -3723,6 +3735,14 @@
     sec.className = 'shop-sec';
     sec.textContent = '墨丸零食鋪（餵食增進羈絆並觸發隱藏秘辛）';
     shrineList.appendChild(sec);
+    if (meta.fishRefund > 0) {
+      const note = document.createElement('div');
+      note.className = 'shrine-note';
+      note.textContent = `小魚乾陶碗與炙烤小魚乾已下架，買過的 ${meta.fishRefund} 勾玉已全數退還。`;
+      shrineList.appendChild(note);
+      meta.fishRefund = 0;
+      saveMeta();
+    }
     CAT_SNACKS.forEach((snack) => {
       const have = (meta.items && meta.items[snack.id]) || 0;
       const full = have >= snack.max;
@@ -4396,7 +4416,7 @@
     ],
     cleared: [
       '「百鬼錄都封好了！順便去每日急件賺點勾玉吧？」',
-      '「今天的魚乾加倍了嗎？沒有的話去打無盡委託！」',
+      '「今天的罐頭加倍了嗎？沒有的話去打無盡委託！」',
       '「紅線當鎖這招真不賴……本貓勉強誇你一句。」'
     ],
     5: [
@@ -4445,7 +4465,6 @@
     furn: {
       furn_kotatsu: ['「暖桌裡面的空間歸本貓，你只准把腳伸進來半隻！」', '「呼……被爐才是人間最偉大的結界，誰都別想叫我出來。」'],
       furn_mokugyo: ['「叩、叩、叩！抓木魚比念經有效多了，對吧？」', '「新磨好的爪子，等會連大妖的紙邊都能劃破喔。」'],
-      furn_fishbowl: ['「盯什麼盯！這碗小魚乾全是本貓的加班費！」', '「嘎吱嘎吱……嗯？想分一口？等你先無傷過一關再說！」'],
       furn_kappa: ['「借河童那一頁來涼一下下巴，他才不會介意呢。」', '「冰冰涼涼的剛剛好……別吵，本貓在冥想。」'],
       furn_teaser: ['「我才不會上那種幼稚紙垂的當……（猛撲）……剛才那是測試反應速度！」', '「晃這麼快幹嘛啦！再晃一次本貓就咬斷它喔！」']
     },
@@ -4590,7 +4609,7 @@
       <div class="cfp-snacks">
         ${ownedSnacks.length
           ? ownedSnacks.map((s) => `<button type="button" class="cfp-btn" data-feed-snack="${s.id}"><span>${s.name} ×${meta.items[s.id]}</span><small>${s.buffName}</small></button>`).join('')
-          : '<div class="cfp-empty">背包裡沒有零食了，去事務所「墨丸」分頁買點小魚乾吧！</div>'}
+          : '<div class="cfp-empty">背包裡沒有零食了，去事務所「墨丸」分頁買一點吧！</div>'}
       </div>
       <button type="button" class="cfp-shop-go" id="cfpGoShopBtn">前往墨丸商店 →</button>`;
   }
@@ -4610,7 +4629,7 @@
       showHintToast(`餵食${snack.name}（${snack.buffName}）— 墨丸：${secret}`);
     } else {
       showHomeCatLine(msg);
-      spawnCatFloatIcon('🐟', homeCaseCat);
+      spawnCatFloatIcon('✦', homeCaseCat);
       triggerHomeCatPokeJump();
     }
     updateCatTrayUI();
@@ -4650,13 +4669,11 @@
   const FURN_SVGS = {
     furn_kotatsu: sumiIconImg('furn_kotatsu'),
     furn_mokugyo: sumiIconImg('furn_mokugyo'),
-    furn_fishbowl: sumiIconImg('furn_fishbowl'),
     furn_kappa: sumiIconImg('furn_kappa'),
     furn_teaser: sumiIconImg('furn_teaser')
   };
 
   const FURN_DEFAULTS = {
-    furn_fishbowl: { xPct: 0.26, surface: 'ground', canPerch: true },
     furn_mokugyo:  { xPct: 0.73, surface: 'ground', canPerch: true },
     furn_kappa:    { xPct: 0.72, surface: 'ground', canPerch: true },
     furn_kotatsu:  { xPct: 0.50, surface: 'ground', canPerch: false },
@@ -4980,7 +4997,7 @@
       if (furnId === 'furn_teaser') triggerHomeCatPokeJump();
       const pool = (HOME_CAT_LINES.furn && HOME_CAT_LINES.furn[furnId]) || HOME_CAT_LINES.poke;
       showHomeCatLine(pool[Math.floor(Math.random() * pool.length)]);
-      spawnCatFloatIcon(furnId === 'furn_fishbowl' ? '🐟' : '✦', homeCatFurniture);
+      spawnCatFloatIcon('✦', homeCatFurniture);
     });
   }
 
@@ -5949,7 +5966,7 @@
     jorogumo: '「吐出來的絲跟紅線一樣煩人，但還是本貓這邊贏了。」',
     hannya: '「哭聲聽起來有點慘……算了，進了書裡至少不會再吵到鄰居。」',
     gashadokuro: '「骨頭喀啦喀啦響，半夜聽了以為誰在啃魚骨。」',
-    baku: '「專門吃惡夢？那順便把本貓夢到沒魚乾的噩夢吃掉吧。」',
+    baku: '「專門吃惡夢？那順便把本貓夢到罐頭被搶走的噩夢吃掉吧。」',
     kitsunebi: '「亮晶晶的當小夜燈不錯，但別燒到我的鬍鬚。」',
     kasa: '「跳來跳去的舊傘，剛好拿來替本貓遮雨……才不要用咧！」'
   };

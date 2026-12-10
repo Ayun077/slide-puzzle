@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<title>百鬼注連 無盡委託（夜巡）版型稿 v2</title>
+<style>
+  body{margin:0;padding:24px;background:#05070c;color:#EDE8DC;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;display:flex;flex-direction:column;align-items:center;gap:18px}
+  h1{margin:0;font-family:"Shippori Mincho","Noto Serif TC",serif;font-size:26px;color:#E9C46A;letter-spacing:.12em}
+  .note{max-width:1100px;font-size:14px;color:#8E9BB0;line-height:1.8;text-align:center;margin:0}
+  .note b{color:#EDE8DC}
+  .row{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
+  .col{display:flex;flex-direction:column;align-items:center;gap:10px;width:412px}
+  .col h2{margin:0;font-family:"Shippori Mincho","Noto Serif TC",serif;font-size:19px;color:#E9C46A}
+  .col p{margin:0;font-size:13px;color:#8E9BB0;line-height:1.6;text-align:center}
+  .shot,iframe{width:412px;height:860px;border:0;border-radius:24px;outline:6px solid #1b2232;background:#0E131F}
+</style>
+</head>
+<body>
+<h1>無盡委託 → 夜巡　版型稿 v2</h1>
+<p class="note">每支手機都是<b>從遊戲本體截下來的畫面</b>（index.html＋style.css），新增的元件也都沿用遊戲原本的元件樣式：選單用和紙面板，結算用深藍卡片加金框或朱紅框，按鈕用朱印按鈕和木牌按鈕。<br>已拍板的規則：天亮在第 9 夜；三盞燈的獎勵是 +30／+50／+100，每天只有第一次點亮會發；從第 4 或第 7 夜出發時，後兩盞燈的獎勵減半；第一次天亮送絲線色「曙」。<br><small>※ 截圖放在「無盡模式截圖」資料夾，直接開這個檔案就看得到。盤面是借用第 1 關的盤面來示意。<br>要重新截圖時，透過 localhost:8066 開啟這個檔案並在網址後面加 ?scene=home（或 start、play、lamp、dawn、fail），就會即時載入遊戲本體。</small></p>
+
+<div class="row">
+  <div class="col"><h2>① 首頁入口</h2><p>無盡委託木牌的副標改成顯示今天點亮了幾盞燈，例如「今日 1／3 盞燈」。</p><img class="shot" src="無盡模式截圖/home.png" alt=""><iframe data-scene="home" hidden></iframe></div>
+  <div class="col"><h2>② 夜巡出發</h2><p>點無盡委託木牌後，跳出和紙面板（和事務所同一款），可以看路線、選出發點、查看今日報酬。</p><img class="shot" src="無盡模式截圖/start.png" alt=""><iframe data-scene="start" hidden></iframe></div>
+  <div class="col"><h2>③ 遊戲中</h2><p>標題下方加一條路線進度列，下一盞燈還差幾夜一看就知道；墨丸的台詞也會配合提醒。</p><img class="shot" src="無盡模式截圖/play.png" alt=""><iframe data-scene="play" hidden></iframe></div>
+</div>
+<div class="row">
+  <div class="col"><h2>④ 點亮提燈（第 3／6 夜）</h2><p>撐過燈關那一夜時，改用金框的結算卡片（和過關卡同款）。其他夜數照舊顯示原本的過關橫幅。</p><img class="shot" src="無盡模式截圖/lamp.png" alt=""><iframe data-scene="lamp" hidden></iframe></div>
+  <div class="col"><h2>⑤ 天亮結案（第 9 夜）</h2><p>背景換成黎明配色並蓋上「天明」朱印，卡片仍是遊戲原本的樣式。</p><img class="shot" src="無盡模式截圖/dawn.png" alt=""><iframe data-scene="dawn" hidden></iframe></div>
+  <div class="col"><h2>⑥ 夜巡中斷</h2><p>沿用原本的靈火燒盡彈窗，只多兩區：這輪保留下來的東西，以及下次可以從第幾夜出發。</p><img class="shot" src="無盡模式截圖/fail.png" alt=""><iframe data-scene="fail" hidden></iframe></div>
+</div>
+
+<script>
+const wait = (t) => new Promise((r) => setTimeout(r, t));
+
+/* 注入到遊戲頁面的新元件樣式：全部用遊戲自己的 CSS 變數 */
+const EXTRA_CSS = `
+/* 提燈：沿用符紙的米白紙＋朱紅帶 */
+.yl{position:relative;display:inline-block;width:26px;height:32px;border-radius:9px 9px 10px 10px;background:#e8dcc0;border:1.5px solid #8a6a40;
+  box-shadow:inset 0 3px 0 var(--vermilion),inset 0 -3px 0 var(--vermilion);opacity:.55}
+.yl::before,.yl::after{content:"";position:absolute;left:7px;right:7px;height:3px;background:#2a1d10;border-radius:1px}
+.yl::before{top:-4px}.yl::after{bottom:-4px}
+.yl.lit{opacity:1;background:radial-gradient(circle at 50% 45%,#fff6d8 0%,#ffcf7a 55%,#e08a3a 100%);border-color:#8a3d12;
+  box-shadow:inset 0 3px 0 var(--vermilion),inset 0 -3px 0 var(--vermilion),0 0 14px 3px rgba(255,180,80,.55)}
+.yl.sun{border-radius:50%;width:28px;height:28px;box-shadow:none;background:#e8dcc0}
+.yl.sun::before,.yl.sun::after{display:none}
+.yl.sun.lit{background:radial-gradient(circle,#fff6dc,#ffd98a 60%,#f0a050);box-shadow:0 0 14px 3px rgba(255,200,110,.6)}
+.yl b{position:absolute;inset:0;display:grid;place-items:center;font:800 11px var(--font-serif);color:#6b2a08}
+.yl.sm{width:16px;height:20px;border-radius:5px 5px 6px 6px;box-shadow:inset 0 2px 0 var(--vermilion),inset 0 -2px 0 var(--vermilion)}
+.yl.sm::before,.yl.sm::after{left:4px;right:4px;height:2px}
+.yl.sm::before{top:-3px}.yl.sm::after{bottom:-3px}
+.yl.sm.lit{box-shadow:inset 0 2px 0 var(--vermilion),inset 0 -2px 0 var(--vermilion),0 0 9px 2px rgba(255,180,80,.6)}
+.yl.sm.sun{width:17px;height:17px}
+
+/* ② 出發面板內容（放在和紙面板裡） */
+.nr-sec{display:flex;align-items:center;gap:8px;font:800 15px var(--font-serif);letter-spacing:.1em;color:#2a1d10;margin:2px 0 10px}
+.nr-sec::before{content:"";width:4px;height:16px;background:var(--vermilion)}
+.nr-sec small{margin-left:auto;font:600 11.5px var(--font-ui);color:#6b5a43;letter-spacing:0}
+.nr-route{background:#fbf6ea;border:1px solid rgba(90,66,40,.3);border-radius:4px;padding:16px 8px 10px;margin-bottom:14px;position:relative}
+.nr-rope{position:absolute;left:22px;right:22px;top:36px;height:3px;background:linear-gradient(90deg,var(--vermilion) 0 36%,rgba(90,66,40,.2) 36%)}
+.nr-nights{position:relative;display:grid;grid-template-columns:repeat(9,1fr);justify-items:center;align-items:start}
+.nr-n{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:52px}
+.nr-n i{margin-top:9px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:700 10px var(--font-ui);font-style:normal;
+  background:#fbf6ea;border:1.5px solid rgba(90,66,40,.4);color:#6b5a43}
+.nr-n.done i{background:var(--vermilion);border-color:var(--vermilion);color:#fff}
+.nr-n small{font-size:10px;color:#6b5a43;white-space:nowrap}
+.nr-cap{display:flex;justify-content:space-between;font-size:11px;color:#6b5a43;margin-top:6px;padding:0 4px}
+.nr-cap b{color:#b8232c}
+.nr-st{display:flex;align-items:center;gap:10px;padding:9px 10px;margin-bottom:7px;border-radius:4px;background:rgba(255,255,255,.4);border:1px solid rgba(90,66,40,.3);color:#2a1d10}
+.nr-st.on{border:2px solid var(--vermilion);background:#fff8ee}
+.nr-st.lock{opacity:.5}
+.nr-st .no{width:42px;height:42px;flex:none;display:grid;place-items:center;text-align:center;line-height:1.1;font:800 12px var(--font-serif);border:1.5px solid #6b5a43;border-radius:3px}
+.nr-st.on .no{border-color:#b8232c;color:#b8232c}
+.nr-st .t{flex:1;min-width:0}
+.nr-st .t b{display:block;font:800 14px var(--font-serif)}
+.nr-st .t span{font-size:11px;color:#6b5a43}
+.nr-st .r{font-size:11px;font-weight:700;color:#7a5a12;text-align:right}
+.nr-rw{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:4px}
+.nr-rw div{display:flex;flex-direction:column;align-items:center;gap:6px;padding:9px 4px 8px;border:1px dashed rgba(90,66,40,.45);border-radius:3px;font-size:11px;color:#6b5a43}
+.nr-rw div b{font:800 14px var(--font-serif);color:#2a1d10}
+.nr-rw div.got{border-style:solid;background:rgba(230,57,70,.07)}
+.nr-rw div.got b{color:#b8232c}
+.nr-foot{display:flex;gap:10px;align-items:center;padding-top:10px}
+.nr-foot .primary-btn{flex:1;height:44px;font-size:15px}
+.nr-foot span{font-size:12px;color:#6b5a43;white-space:nowrap}
+
+/* ③ 遊戲中的路線進度列 */
+.night-strip{margin:2px 12px 6px;padding:8px 12px 7px;background:var(--bg-panel);border:1px solid var(--border-subtle);border-radius:6px}
+.ns-line{display:flex;align-items:center}
+.ns-line .d{flex:1;height:2px;background:var(--border-strong)}
+.ns-line .d.done{background:var(--vermilion)}
+.ns-line .p{flex:none;width:8px;height:8px;border-radius:50%;background:var(--border-strong)}
+.ns-line .p.done{background:var(--vermilion)}
+.ns-line .p.cur{width:12px;height:12px;background:#fff;box-shadow:0 0 0 3px var(--vermilion-glow)}
+.ns-cap{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--text-muted)}
+.ns-cap b{color:var(--gold)}
+
+/* ④ 點亮提燈卡 */
+.lamp-card > .yl{width:72px;height:88px;border-radius:22px 22px 26px 26px;margin:6px auto 4px;
+  box-shadow:inset 0 7px 0 var(--vermilion),inset 0 -7px 0 var(--vermilion),0 0 46px 14px rgba(255,180,80,.42)}
+.lamp-card > .yl::before,.lamp-card > .yl::after{left:18px;right:18px;height:7px}
+.lamp-card > .yl::before{top:-8px}.lamp-card > .yl::after{bottom:-8px}
+.lamp-card > .yl b{font-size:28px}
+.gain-row{display:flex;justify-content:center;gap:8px}
+.gain-row span{padding:6px 12px;background:var(--bg-panel);border:1px solid var(--border-subtle);font-size:13px;color:var(--text-main)}
+.gain-row b{color:var(--gold);font:800 17px var(--font-serif)}
+.lamp-row{display:flex;justify-content:center;align-items:center;gap:14px;padding:2px 0 4px}
+.two-btn{display:grid;grid-template-columns:1fr 1.3fr;gap:8px}
+
+/* ⑤ 天亮 */
+#dawnOverlay{background:linear-gradient(180deg,#151d33 0%,#3e3352 28%,#b8685a 58%,#f0b878 78%,#fbe1b0 100%);flex-direction:column;justify-content:flex-end;padding:0 16px 22px;backdrop-filter:none}
+.dawn-sun{position:absolute;left:50%;top:300px;transform:translateX(-50%);width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,#fff6dc 0%,#ffd98a 45%,rgba(255,190,110,0) 70%)}
+.dawn-hill{position:absolute;left:0;right:0;top:390px;height:120px;background:radial-gradient(60% 100% at 25% 100%,#2c2236 60%,transparent 61%),radial-gradient(70% 100% at 80% 100%,#231b2c 60%,transparent 61%)}
+.dawn-head{position:absolute;left:0;right:0;top:90px;text-align:center}
+.dawn-head h2{margin:0;font:800 44px var(--font-serif);letter-spacing:.3em;color:#fff3dc;text-shadow:0 2px 14px rgba(120,40,30,.6)}
+.dawn-head p{margin:6px 0 0;font:700 13px var(--font-serif);letter-spacing:.14em;color:#fde6c8}
+.dawn-stamp{position:absolute;right:30px;top:452px;z-index:2;width:84px;height:84px;border-radius:50%;display:grid;place-items:center;transform:rotate(-10deg);
+  font:800 24px var(--font-serif);color:#fff;background:var(--vermilion);box-shadow:inset 0 0 0 3px rgba(255,240,215,.55),0 4px 12px rgba(0,0,0,.35)}
+#dawnOverlay .modal-card{position:relative}
+.dawn-stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:11px;color:var(--text-muted);padding-right:60px}
+.dawn-stats b{display:block;font:800 19px var(--font-serif);color:var(--text-main)}
+.dawn-gain{font-size:13px;line-height:1.8;color:var(--text-main);text-align:left;background:var(--bg-panel);border:1px solid var(--border-subtle);border-left:2px solid var(--gold);padding:8px 12px}
+.dawn-gain b{color:var(--gold)}
+.dawn-btns{display:flex;flex-direction:column;gap:8px}
+.dawn-btns .secondary-btn{height:auto;padding:8px 0}
+.dawn-btns small{display:block;font:600 11px var(--font-ui);color:var(--text-muted);letter-spacing:0;margin-top:2px}
+
+/* ⑥ 中斷 */
+.keep-box{text-align:left;background:var(--bg-panel);border:1px solid var(--border-subtle);border-left:2px solid var(--gold);padding:8px 12px;font-size:12.5px;line-height:1.9;color:var(--text-main)}
+.keep-box div{display:flex;justify-content:space-between}
+.keep-box b{color:var(--gold)}
+.keep-box span:last-child{color:var(--text-muted)}
+.unlock-box{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 10px;border:1px dashed var(--gold);font-size:12px;line-height:1.6;color:var(--text-main)}
+.unlock-box .no{width:40px;height:40px;flex:none;display:grid;place-items:center;text-align:center;line-height:1.1;font:800 11px var(--font-serif);border:1.5px solid var(--gold);color:var(--gold)}
+`;
+
+const ROUTE = (cur, litCount) => {
+  // 9 夜路線：第 3、6、9 夜是提燈
+  let h = '';
+  for (let n = 1; n <= 9; n++) {
+    const done = n < cur;
+    if (n % 3 === 0) {
+      const lit = n / 3 <= litCount;
+      h += `<span class="yl sm${n === 9 ? ' sun' : ''}${lit ? ' lit' : ''}"></span>`;
+    } else {
+      h += `<span class="p${done ? ' done' : n === cur ? ' cur' : ''}"></span>`;
+    }
+    if (n < 9) h += `<span class="d${n < cur ? ' done' : ''}"></span>`;
+  }
+  return h;
+};
+
+async function enterGame(d) {
+  d.getElementById('homeStartBtn').click();
+  await wait(700);
+  for (let i = 0; i < 5; i++) {
+    const so = d.getElementById('storyOverlay');
+    if (so && so.classList.contains('open')) { d.getElementById('storySkipBtn').click(); await wait(500); }
+  }
+  await wait(3200); // 等妖怪現身橫幅播完
+  const setT = (id, t) => { const e = d.getElementById(id); if (e) e.textContent = t; };
+  setT('stageChapter', '無盡委託');
+  setT('statusPill', '佈陣中');
+  setT('stageTitle', '第 5 夜・廢校的鐘聲');
+  setT('stageSubtitle', '圈住妖怪，並讓每張符紙上的數字都生效');
+  setT('levelIndicator', '第5夜');
+  const bar = d.getElementById('catDialogueBar');
+  bar.classList.remove('hidden', 'collapsed');
+  setT('catDialogueText', '「再撐一夜就到第二盞燈了，別在這裡把靈火燒光喔。」');
+  const strip = d.createElement('section');
+  strip.className = 'night-strip';
+  strip.innerHTML = `<div class="ns-line">${ROUTE(5, 1)}</div><div class="ns-cap"><span>壱之燈 已點亮</span><span>再撐 <b>1 夜</b> 點亮弐之燈 +50</span></div>`;
+  d.querySelector('.altar-title-strip').after(strip);
+}
+
+const SCENES = {
+  async home(d) {
+    const row = d.getElementById('homeModeRow');
+    row.classList.remove('hidden'); row.style.display = '';
+    d.getElementById('homeProgressPill').style.display = 'none';
+    d.getElementById('homeDailyLabel').textContent = '今日委託';
+    d.getElementById('homeEndlessLabel').textContent = '今日 1／3 盞燈・最高第 8 夜';
+  },
+
+  async start(d) {
+    await SCENES.home(d);
+    const ov = d.createElement('div');
+    ov.className = 'overlay open';
+    ov.innerHTML = `
+      <div class="modal-card washi-card">
+        <div class="modal-header"><h2>夜巡</h2><button class="icon-btn seal-close" type="button">✕</button></div>
+        <div class="washi-scroll">
+          <div class="nr-sec">今夜的路線<small>最高紀錄 第 8 夜</small></div>
+          <div class="nr-route"><div class="nr-rope"></div><div class="nr-nights">
+            ${[1,2,3,4,5,6,7,8,9].map((n) => n % 3 === 0
+              ? `<div class="nr-n"><span class="yl${n === 9 ? ' sun' : ''}${n === 3 ? ' lit' : ''}"><b>${['壱','弐','明'][n/3-1]}</b></span><small>${n === 9 ? '天亮' : '第' + n + '夜'}</small></div>`
+              : `<div class="nr-n${n <= 2 ? ' done' : ''}"><i>${n}</i></div>`).join('')}
+          </div><div class="nr-cap"><span>紅繩＝上次走到的位置</span><span>第 9 夜過後 <b>天亮結案</b></span></div></div>
+
+          <div class="nr-sec">出發點</div>
+          <div class="nr-st"><div class="no">第1夜</div><div class="t"><b>從頭巡起</b><span>5×5 暖身開始，三盞燈全額</span></div><div class="r">全額</div></div>
+          <div class="nr-st on"><div class="no">第4夜</div><div class="t"><b>從鳥居巷出發</b><span>壱之燈視為已點亮（不發獎勵）</span></div><div class="r">後兩盞<br>半額</div></div>
+          <div class="nr-st lock"><div class="no">第7夜</div><div class="t"><b>從水路口出發</b><span>點亮過弐之燈後開放</span></div><div class="r">未開放</div></div>
+
+          <div class="nr-sec" style="margin-top:12px">今日提燈報酬<small>每天 0:00 重置</small></div>
+          <div class="nr-rw">
+            <div class="got"><span class="yl sm lit"></span><b>+30 ✓</b>壱之燈</div>
+            <div><span class="yl sm"></span><b>+25</b>弐之燈（半額）</div>
+            <div><span class="yl sm sun"></span><b>+50</b>天明（半額）</div>
+          </div>
+        </div>
+        <div class="nr-foot"><span>續命符 ×2</span><button class="primary-btn" type="button">出　發</button></div>
+      </div>`;
+    d.body.appendChild(ov);
+  },
+
+  async play(d) { await enterGame(d); },
+
+  async lamp(d) {
+    await enterGame(d);
+    d.getElementById('stageTitle').textContent = '第 6 夜・橋下的哭聲';
+    d.getElementById('levelIndicator').textContent = '第6夜';
+    const ov = d.createElement('div');
+    ov.className = 'overlay open';
+    ov.innerHTML = `
+      <div class="modal-card victory-card lamp-card">
+        <div class="victory-badge">第 6 夜結案</div>
+        <span class="yl lit"><b>弐</b></span>
+        <h2 class="victory-title">弐之燈　點亮</h2>
+        <p class="fail-desc">巷子盡頭亮了起來，離天亮還有三夜。</p>
+        <div class="gain-row"><span>勾玉 <b>+50</b></span></div>
+        <div class="lamp-row"><span class="yl sm lit"></span><span class="yl sm lit"></span><span class="yl sm sun"></span></div>
+        <div class="two-btn"><button class="secondary-btn" type="button">先收工</button><button class="primary-btn" type="button">前往第 7 夜</button></div>
+      </div>`;
+    d.body.appendChild(ov);
+  },
+
+  async dawn(d) {
+    await enterGame(d);
+    const ov = d.createElement('div');
+    ov.className = 'overlay open';
+    ov.id = 'dawnOverlay';
+    ov.innerHTML = `
+      <div class="dawn-sun"></div><div class="dawn-hill"></div>
+      <div class="dawn-head"><h2>天明</h2><p>九夜巡畢・百鬼退散</p></div>
+      <div class="dawn-stamp">天明</div>
+      <div class="modal-card victory-card">
+        <div class="victory-badge">夜巡結案</div>
+        <div class="dawn-stats"><div><b>9</b>夜</div><div><b>2</b>失誤</div><div><b>14:32</b>用時</div></div>
+        <div class="dawn-gain">天明之燈 <b>+100 勾玉</b><br>御朱印帳記一筆「天明」<br>首次天亮：解鎖絲線色 <b>「曙」</b></div>
+        <div class="dawn-btns">
+          <button class="primary-btn" type="button">收工回家</button>
+          <button class="secondary-btn" type="button">繼續逢魔時<small>不再給勾玉，只比最高夜數</small></button>
+        </div>
+      </div>`;
+    d.body.appendChild(ov);
+  },
+
+  async fail(d) {
+    await enterGame(d);
+    const ov = d.getElementById('failOverlay');
+    ov.querySelector('.fail-badge').textContent = '靈火燒盡・夜巡中斷';
+    ov.querySelector('.fail-title').textContent = '第 5 夜　中斷';
+    ov.querySelector('.fail-desc').textContent = '靈火燃盡。墨丸把你拖回事務所了。';
+    ov.querySelector('.fail-desc').insertAdjacentHTML('afterend', `
+      <div class="keep-box">
+        <div><span>壱之燈（今日首次）</span><b>+30 勾玉</b></div>
+        <div><span>這一輪</span><span>第 1 → 5 夜</span></div>
+        <div><span>最高紀錄</span><span>第 8 夜（未刷新）</span></div>
+      </div>
+      <div class="unlock-box"><div class="no">第4夜</div><div>下次可以直接<b style="color:var(--gold)">從第 4 夜出發</b>，不用再打 5×5 暖身。</div></div>`);
+    const rv = d.getElementById('reviveBtn');
+    rv.classList.remove('hidden'); rv.textContent = '燒一張續命符（剩 2），繼續這一夜';
+    d.getElementById('retryFailBtn').textContent = '回到夜巡選出發點';
+    ov.classList.add('open');
+  }
+};
+
+// ?scene=xxx：只顯示單一畫面（拿來截圖）
+const only = new URLSearchParams(location.search).get('scene');
+if (only) {
+  document.body.style.cssText = 'padding:0;margin:0;display:block;background:#0E131F';
+  for (const el of [...document.body.children]) if (el.tagName !== 'SCRIPT' && !el.querySelector('iframe[data-scene="' + only + '"]')) el.remove();
+  const keep = document.querySelector('iframe[data-scene="' + only + '"]');
+  document.querySelectorAll('.shot').forEach((i) => i.remove());
+  document.body.prepend(keep); keep.style.cssText = 'border-radius:0;outline:none;display:block';
+  for (const el of [...document.body.children]) if (el !== keep && el.tagName !== 'SCRIPT') el.remove();
+}
+if (!only) document.querySelectorAll('iframe[data-scene]').forEach((f) => f.remove());
+else { const f = document.querySelector('iframe[data-scene]'); f.hidden = false; f.src = '../index.html'; }
+for (const f of document.querySelectorAll('iframe[data-scene]')) {
+  f.addEventListener('load', async () => {
+    const d = f.contentDocument;
+    const st = d.createElement('style'); st.textContent = EXTRA_CSS; d.head.appendChild(st);
+    await wait(600);
+    try { await SCENES[f.dataset.scene](d); } catch (e) { console.error(f.dataset.scene, e); }
+  });
+}
+</script>
+</body>
+</html>
