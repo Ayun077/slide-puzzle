@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=95" />
+  <link rel="stylesheet" href="style.css?v=97" />
 </head>
 <body data-theme="kachiiro-yakou">
   <!-- Shared Atmospheric Altar Backdrop (Rotating Japanese Compass + Drifting Spirit Dust) -->
@@ -75,6 +75,8 @@
           <div class="home-settings-row"><span>聲音</span><button class="icon-btn text-pill-btn" id="homeSoundBtn" type="button" aria-label="音效開關">音・開</button></div>
           <div class="home-settings-row vol-row"><span>音樂</span><input class="vol-slider" id="bgmVolSlider" type="range" min="0" max="100" step="5" value="70" aria-label="音樂音量" /><span class="vol-val" id="bgmVolVal">70%</span></div>
           <div class="home-settings-row vol-row"><span>音效</span><input class="vol-slider" id="sfxVolSlider" type="range" min="0" max="100" step="5" value="85" aria-label="音效音量" /><span class="vol-val" id="sfxVolVal">85%</span></div>
+          <div class="home-settings-row"><span>戳擊音</span><button class="icon-btn text-pill-btn" id="homePokeSfxBtn" type="button">短喵</button></div>
+          <div class="home-settings-row hidden" id="homeCloudRow"><span>帳號</span><button class="icon-btn text-pill-btn" id="homeCloudBtn" type="button">綁定 Google</button></div>
           <div class="home-settings-row"><span>隱私權</span><a class="icon-btn text-pill-btn" id="homePrivacyLink" href="https://shimenawa-game.netlify.app/privacy.html" target="_blank" rel="noopener">政策</a></div>
           <div class="home-settings-row hidden" id="homeAdPrivacyRow"><span>廣告同意</span><button class="icon-btn text-pill-btn" id="homeAdPrivacyBtn" type="button">重新選擇</button></div>
         </div>
@@ -97,9 +99,26 @@
         <img src="assets/perch_left.png?v=2" alt="" />
       </div>
       <!-- 右側事務所高書架 -->
-      <div class="home-perch home-perch-right" id="homePerchRight" aria-hidden="true">
-        <img src="assets/perch_right.png?v=2" alt="" />
+      <div class="home-perch home-perch-right" id="homePerchRight">
+        <img src="assets/perch_right.png?v=2" alt="" aria-hidden="true" />
+        <!-- 留聲機：點了換首頁的配樂（事務所買到的唱片） -->
+        <button class="home-gramophone" id="homeGramophone" type="button" aria-label="留聲機" title="留聲機">
+          <svg viewBox="0 0 100 112" aria-hidden="true">
+            <path d="M58 62 L52 24 Q50 8 66 4 Q92 -2 97 22 Q99 38 82 44 Q70 48 62 62 Z" fill="#8f2a22" stroke="#e9c46a" stroke-width="2.4" stroke-linejoin="round" />
+            <path d="M66 10 Q88 6 92 24 Q93 34 82 38" fill="none" stroke="#f0c987" stroke-width="1.6" opacity="0.55" stroke-linecap="round" />
+            <ellipse cx="82" cy="23" rx="9" ry="14" transform="rotate(-24 82 23)" fill="#2a0d0a" stroke="#e9c46a" stroke-width="1.6" />
+            <rect x="57" y="58" width="7" height="22" rx="2" fill="#c9a24c" stroke="#6b4a1c" stroke-width="1.2" />
+            <g class="rec-disc"><ellipse cx="40" cy="78" rx="30" ry="7.5" fill="#15110f" stroke="#3a302a" stroke-width="1" /><ellipse cx="40" cy="78" rx="20" ry="5" fill="none" stroke="#2e2622" stroke-width="0.8" /><ellipse cx="40" cy="78" rx="7" ry="2" fill="#b8232c" /><ellipse class="rec-glint" cx="27" cy="76.5" rx="6" ry="1.3" fill="#fff6dc" opacity="0.28" /></g>
+            <path d="M62 74 L48 77" stroke="#e9c46a" stroke-width="2" stroke-linecap="round" />
+            <path d="M6 82 H76 V102 Q76 106 72 106 H10 Q6 106 6 102 Z" fill="#5a3620" stroke="#2a180c" stroke-width="1.6" />
+            <path d="M10 87 H72" stroke="#7d4f2e" stroke-width="1.4" />
+            <rect x="12" y="92" width="58" height="9" rx="1.5" fill="#4a2c18" stroke="#e9c46a" stroke-width="0.9" opacity="0.9" />
+            <circle cx="70" cy="95" r="2.6" fill="#e9c46a" />
+            <path d="M12 106 V110 M70 106 V110" stroke="#2a180c" stroke-width="3" stroke-linecap="round" />
+          </svg>
+        </button>
       </div>
+      <div class="home-record-pop hidden" id="homeRecordPop" role="dialog" aria-label="留聲機"></div>
       <button class="home-cat-furniture hidden" id="homeCatFurniture" type="button" aria-label="墨丸擺設"></button>
       <button class="home-cat" id="homeCaseCat" type="button" aria-label="墨丸">
         <span class="sumimaru-rig" data-sumimaru-rig="home">
@@ -333,6 +352,14 @@
         <button class="icon-btn seal-close" id="closeShrineBtn" type="button" aria-label="關閉">✕</button>
       </div>
       <div class="shrine-balance" id="shrineBalance"></div>
+      <!-- 分頁列固定在餘額下方：各分頁的預覽區高度不同，放在分頁列下面才不會讓分頁列上下跳 -->
+      <div class="washi-tabs" id="shopTabs">
+        <button class="washi-tab active" data-tab="look" type="button">外觀</button>
+        <button class="washi-tab" data-tab="decor" type="button">佈置</button>
+        <button class="washi-tab" data-tab="sumimaru" type="button">墨丸</button>
+        <button class="washi-tab" data-tab="item" type="button">道具</button>
+        <button class="washi-tab" data-tab="supply" type="button">補給</button>
+      </div>
       <!-- 試穿：點哪條線、哪個印章，這塊小盤面就換成那個樣子 -->
       <div class="shop-preview" id="shopPreview">
         <svg class="shop-preview-board" viewBox="0 0 204 104" aria-hidden="true">
@@ -369,13 +396,6 @@
           </span>
         </div>
         <div class="shop-cat-meta" id="shopCatMeta"></div>
-      </div>
-      <div class="washi-tabs" id="shopTabs">
-        <button class="washi-tab active" data-tab="look" type="button">外觀</button>
-        <button class="washi-tab" data-tab="decor" type="button">佈置</button>
-        <button class="washi-tab" data-tab="sumimaru" type="button">墨丸</button>
-        <button class="washi-tab" data-tab="item" type="button">道具</button>
-        <button class="washi-tab" data-tab="supply" type="button">補給</button>
       </div>
       <div class="shrine-list washi-scroll" id="shrineList"></div>
     </div>
@@ -680,11 +700,12 @@
   <script src="solver.js?v=25"></script>
   <script src="generator.js?v=23"></script>
   <script src="daily.js?v=18"></script>
-  <script src="audio.js?v=16"></script>
+  <script src="audio.js?v=17"></script>
   <script src="platform.js?v=4"></script>
-  <script src="game.js?v=90"></script>
-  <script src="i18n/en.js?v=34"></script>
-  <script src="i18n/ja.js?v=34"></script>
+  <script src="game.js?v=91"></script>
+  <script src="cloud.js?v=2"></script>
+  <script src="i18n/en.js?v=35"></script>
+  <script src="i18n/ja.js?v=35"></script>
   <script src="i18n/i18n.js?v=5"></script>
 </body>
 </html>

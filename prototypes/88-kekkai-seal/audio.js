@@ -16,6 +16,109 @@
     boss: 'assets/bgm_boss.m4a'
   };
   const BGM_MAX_VOLUME = 0.45;
+
+  // ---------- 戳墨丸音效方案（全部即時合成，不用外部音檔） ----------
+  const ZONE_PITCH = { head: 1, belly: 0.86, tail: 1.18 };
+  function env(ctx, out, t, peak, attack, len) {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + len);
+    g.connect(out);
+    return g;
+  }
+  function noiseBuf(ctx, sec) {
+    const n = Math.max(1, Math.floor(ctx.sampleRate * sec));
+    const b = ctx.createBuffer(1, n, ctx.sampleRate);
+    const d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    return b;
+  }
+  const POKE_SFX = {
+    // A 短喵：三角波往上滑再落下
+    mew(ctx, out, zone) {
+      const t = ctx.currentTime;
+      const base = 760 * (ZONE_PITCH[zone] || 1);
+      const len = zone === 'tail' ? 0.12 : 0.17;
+      const o = ctx.createOscillator();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(base * 0.82, t);
+      o.frequency.exponentialRampToValueAtTime(base * 1.25, t + len * 0.35);
+      o.frequency.exponentialRampToValueAtTime(base * 0.9, t + len);
+      o.connect(env(ctx, out, t, 0.07, 0.02, len));
+      o.start(t); o.stop(t + len + 0.02);
+    },
+    // B 呼嚕：低頻鋸齒波加每秒 26 下的顫動，像喉嚨在滾
+    purr(ctx, out, zone) {
+      const t = ctx.currentTime;
+      const len = zone === 'tail' ? 0.28 : 0.42;
+      const o = ctx.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(58 * (ZONE_PITCH[zone] || 1), t);
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.value = 420;
+      const trem = ctx.createGain();
+      trem.gain.value = 0.5;
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = 26;
+      const lfoAmt = ctx.createGain();
+      lfoAmt.gain.value = 0.5;
+      lfo.connect(lfoAmt).connect(trem.gain);
+      o.connect(lp).connect(trem).connect(env(ctx, out, t, 0.22, 0.05, len));
+      o.start(t); lfo.start(t);
+      o.stop(t + len + 0.02); lfo.stop(t + len + 0.02);
+    },
+    // C 項圈鈴：墨丸脖子上的小鈴鐺，兩個高泛音、叮鈴兩下
+    bell(ctx, out, zone) {
+      const t0 = ctx.currentTime;
+      const base = 2350 * (ZONE_PITCH[zone] || 1);
+      const hits = zone === 'tail' ? [0, 0.06, 0.12] : [0, 0.075];
+      hits.forEach((dt, i) => {
+        const t = t0 + dt;
+        [1, 1.51, 2.37].forEach((m, j) => {
+          const o = ctx.createOscillator();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(base * m * (i % 2 ? 1.03 : 1), t);
+          o.connect(env(ctx, out, t, [0.05, 0.025, 0.012][j], 0.003, 0.32 - j * 0.07));
+          o.start(t); o.stop(t + 0.34);
+        });
+      });
+    },
+    // D 木魚：短促的木頭聲，正弦掉音高＋一點帶通雜訊當敲擊感
+    moku(ctx, out, zone) {
+      const t = ctx.currentTime;
+      const base = 620 * (ZONE_PITCH[zone] || 1);
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(base, t);
+      o.frequency.exponentialRampToValueAtTime(base * 0.78, t + 0.09);
+      o.connect(env(ctx, out, t, 0.28, 0.002, 0.13));
+      o.start(t); o.stop(t + 0.15);
+      const n = ctx.createBufferSource();
+      n.buffer = noiseBuf(ctx, 0.03);
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass'; bp.frequency.value = base * 2.2; bp.Q.value = 6;
+      n.connect(bp).connect(env(ctx, out, t, 0.18, 0.001, 0.03));
+      n.start(t);
+    },
+    // E 墨滴：水滴「啵」一聲往上彈，配戳擊的墨暈
+    ink(ctx, out, zone) {
+      const t = ctx.currentTime;
+      const base = 380 * (ZONE_PITCH[zone] || 1);
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(base, t);
+      o.frequency.exponentialRampToValueAtTime(base * 3.1, t + 0.07);
+      o.connect(env(ctx, out, t, 0.16, 0.004, 0.1));
+      o.start(t); o.stop(t + 0.12);
+      const o2 = ctx.createOscillator();
+      o2.type = 'sine';
+      o2.frequency.setValueAtTime(base * 2.6, t + 0.05);
+      o2.frequency.exponentialRampToValueAtTime(base * 3.6, t + 0.11);
+      o2.connect(env(ctx, out, t + 0.05, 0.05, 0.004, 0.09));
+      o2.start(t + 0.05); o2.stop(t + 0.15);
+    }
+  };
   const AUDIO_PREF_KEY = 'kekkai_seal_audio_v1';
 
   class KekkaiAudioEngine {
@@ -25,6 +128,7 @@
       this.muted = false;
       this.bgmVolume = 0.72;
       this.sfxVolume = 0.85;
+      this.pokeSfx = 'mew';
       this.bgmPool = {};
       this.currentTrack = 'home';
       this.fadeTimer = null;
@@ -40,6 +144,7 @@
         if (typeof p.muted === 'boolean') this.muted = p.muted;
         if (typeof p.bgmVolume === 'number') this.bgmVolume = Math.max(0, Math.min(1, p.bgmVolume));
         if (typeof p.sfxVolume === 'number') this.sfxVolume = Math.max(0, Math.min(1, p.sfxVolume));
+        if (typeof p.pokeSfx === 'string') this.pokeSfx = p.pokeSfx;
       } catch {}
     }
 
@@ -49,7 +154,8 @@
           root.localStorage.setItem(AUDIO_PREF_KEY, JSON.stringify({
             muted: this.muted,
             bgmVolume: this.bgmVolume,
-            sfxVolume: this.sfxVolume
+            sfxVolume: this.sfxVolume,
+            pokeSfx: this.pokeSfx
           }));
         }
       } catch {}
@@ -327,24 +433,16 @@
     }
 
     /** 戳墨丸：短短一聲貓叫似的滑音（摸頭高一點、扯尾巴急一點） */
-    playMew(zone) {
+    /**
+     * 戳墨丸的音效：五套方案，玩家在 sfx-lab.html 試聽挑選（存在音效設定裡）。
+     * mew 短喵／purr 呼嚕／bell 項圈鈴／moku 木魚／ink 墨滴
+     */
+    playMew(zone, style) {
       const ctx = this.ensureContext();
       if (!ctx) return;
-      const now = ctx.currentTime;
-      const base = zone === 'head' ? 760 : (zone === 'tail' ? 880 : 680);
-      const len = zone === 'tail' ? 0.12 : 0.17;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(base * 0.82, now);
-      osc.frequency.exponentialRampToValueAtTime(base * 1.25, now + len * 0.35);
-      osc.frequency.exponentialRampToValueAtTime(base * 0.9, now + len);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.07, now + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + len);
-      osc.connect(gain).connect(this.sfxGain);
-      osc.start(now);
-      osc.stop(now + len + 0.02);
+      const st = style || this.pokeSfx || 'mew';
+      const fn = POKE_SFX[st] || POKE_SFX.mew;
+      fn(ctx, this.sfxGain, zone || 'head');
     }
 
     /** Low muted taiko thud */
@@ -450,6 +548,7 @@
     }
   }
 
+  KekkaiAudioEngine.POKE_SFX_IDS = Object.keys(POKE_SFX);
   root.KekkaiAudio = new KekkaiAudioEngine();
 
   // 切到別的分頁／App 退到背景：音樂停下，回來再接著播

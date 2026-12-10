@@ -82,7 +82,7 @@ function scanJs(src) {
   }
 }
 
-for (const f of ['game.js', 'solver.js', 'daily.js', 'levels.js', 'platform.js']) {
+for (const f of ['game.js', 'solver.js', 'daily.js', 'levels.js', 'platform.js', 'cloud.js']) {
   scanJs(fs.readFileSync(path.join(DIR, f), 'utf8'));
 }
 
