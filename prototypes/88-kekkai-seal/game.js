@@ -3572,25 +3572,6 @@
   });
   syncAudioUI();
 
-  // 戳墨丸的音效方案：點一下換下一套並試聽（設定跟著音效偏好存）
-  const POKE_SFX_NAMES = { mew: '短喵', purr: '呼嚕', bell: '鈴鐺', moku: '木魚', ink: '墨滴' };
-  const homePokeSfxBtn = document.getElementById('homePokeSfxBtn');
-  const syncPokeSfxBtn = () => {
-    if (homePokeSfxBtn) homePokeSfxBtn.textContent = POKE_SFX_NAMES[Audio.pokeSfx] || POKE_SFX_NAMES.mew;
-  };
-  if (homePokeSfxBtn) {
-    homePokeSfxBtn.addEventListener('click', () => {
-      const ids = Object.keys(POKE_SFX_NAMES);
-      const next = ids[(ids.indexOf(Audio.pokeSfx) + 1) % ids.length];
-      Audio.pokeSfx = next;
-      if (Audio.savePrefs) Audio.savePrefs();
-      syncPokeSfxBtn();
-      if (Audio.playMew) Audio.playMew('head', next);
-      if (window.KekkaiPokeSfx && Audio.ctx) window.KekkaiPokeSfx.warm(Audio.ctx.sampleRate, next);
-    });
-  }
-  syncPokeSfxBtn();
-
   // Rules Modal
   openRulesBtn.addEventListener('click', () => rulesOverlay.classList.add('open'));
   // Esc 關掉可直接關的彈窗（法則、百鬼錄、紅線事務所、御朱印帳、夜巡出發）；劇情、勝負結算等要做選擇的不處理
@@ -4467,7 +4448,7 @@
       furn_kotatsu: ['「暖桌裡面的空間歸本貓，你只准把腳伸進來半隻！」', '「呼……被爐才是人間最偉大的結界，誰都別想叫我出來。」'],
       furn_mokugyo: ['「叩、叩、叩！抓木魚比念經有效多了，對吧？」', '「新磨好的爪子，等會連大妖的紙邊都能劃破喔。」'],
       furn_kappa: ['「借河童那一頁來涼一下下巴，他才不會介意呢。」', '「冰冰涼涼的剛剛好……別吵，本貓在冥想。」'],
-      furn_teaser: ['「我才不會上那種幼稚紙垂的當……（猛撲）……剛才那是測試反應速度！」', '「晃這麼快幹嘛啦！再晃一次本貓就咬斷它喔！」']
+      furn_teaser: ['「我才不會上那種幼稚紙垂的當……（猛撲）……剛才那是測試反應速度！」', '「晃這麼快幹嘛啦！再晃一次本貓就咬斷它喔！」', '「哼，這種紙片本貓閉著眼睛都抓得到……喂，別往左邊晃，那邊是書櫃！」', '「這才不是玩！是在練習抓逃走的妖怪紙垂，懂不懂？」', '「……再一次。就一次。本貓剛剛只是腳滑。」']
     },
     poke: [
       '「幹嘛戳本貓？摸一下要收十顆勾玉喔！」',

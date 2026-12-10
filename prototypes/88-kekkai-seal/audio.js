@@ -17,8 +17,7 @@
   };
   const BGM_MAX_VOLUME = 0.45;
 
-  // 戳墨丸音效方案在 poke-sfx.js（KekkaiPokeSfx），逐點合成、比振盪器自然
-  const POKE_SFX_IDS = ['mew', 'purr', 'bell', 'moku', 'ink'];
+  // 戳墨丸的音效在 poke-sfx.js（KekkaiPokeSfx）：項圈小鈴，逐點合成
   const AUDIO_PREF_KEY = 'kekkai_seal_audio_v1';
 
   class KekkaiAudioEngine {
@@ -28,7 +27,6 @@
       this.muted = false;
       this.bgmVolume = 0.72;
       this.sfxVolume = 0.85;
-      this.pokeSfx = 'mew';
       this.bgmPool = {};
       this.currentTrack = 'home';
       this.fadeTimer = null;
@@ -44,7 +42,6 @@
         if (typeof p.muted === 'boolean') this.muted = p.muted;
         if (typeof p.bgmVolume === 'number') this.bgmVolume = Math.max(0, Math.min(1, p.bgmVolume));
         if (typeof p.sfxVolume === 'number') this.sfxVolume = Math.max(0, Math.min(1, p.sfxVolume));
-        if (typeof p.pokeSfx === 'string') this.pokeSfx = p.pokeSfx;
       } catch {}
     }
 
@@ -54,8 +51,7 @@
           root.localStorage.setItem(AUDIO_PREF_KEY, JSON.stringify({
             muted: this.muted,
             bgmVolume: this.bgmVolume,
-            sfxVolume: this.sfxVolume,
-            pokeSfx: this.pokeSfx
+            sfxVolume: this.sfxVolume
           }));
         }
       } catch {}
@@ -198,7 +194,7 @@
           return o;
         };
         // 戳擊音先算好，第一下就不會慢半拍
-        if (root.KekkaiPokeSfx) root.KekkaiPokeSfx.warm(this.ctx.sampleRate, this.pokeSfx || 'mew');
+        if (root.KekkaiPokeSfx) root.KekkaiPokeSfx.warm(this.ctx.sampleRate);
       }
       if (!this.sfxGain && this.ctx) {
         this.sfxGain = this.ctx.createGain();
@@ -336,16 +332,14 @@
 
     /** 戳墨丸：短短一聲貓叫似的滑音（摸頭高一點、扯尾巴急一點） */
     /**
-     * 戳墨丸的音效：五套方案，玩家在 sfx-lab.html 試聽挑選（存在音效設定裡）。
-     * mew 短喵／purr 呼嚕／bell 項圈鈴／moku 木魚／ink 墨滴
+     * 戳墨丸的音效：墨丸項圈上的小鈴（2026-12-10 開發者試聽後只留鈴鐺）
      */
-    playMew(zone, style) {
+    playMew(zone) {
       const ctx = this.ensureContext();
       if (!ctx) return;
-      const st = style || this.pokeSfx || 'mew';
       const P = typeof window !== 'undefined' ? window.KekkaiPokeSfx : null;
       if (!P) return;
-      P.play(ctx, this.sfxGain, POKE_SFX_IDS.includes(st) ? st : 'mew', zone || 'head');
+      P.play(ctx, this.sfxGain, zone || 'head');
     }
 
     /** Low muted taiko thud */
@@ -451,7 +445,6 @@
     }
   }
 
-  KekkaiAudioEngine.POKE_SFX_IDS = POKE_SFX_IDS;
   root.KekkaiAudio = new KekkaiAudioEngine();
 
   // 切到別的分頁／App 退到背景：音樂停下，回來再接著播
