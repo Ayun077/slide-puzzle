@@ -12033,6 +12033,284 @@
     }
   }
 
+  // 珠子撞釘：從 stepPhysics 拆出來。stepPhysics 有八百多行，JavaScript 引擎一直最佳化失敗、反覆重編，
+  // 這段最熱的迴圈獨立成小函式才跑得快（伺服器重跑對戰要在時間上限內）。內容與原本逐字相同。
+  function collidePegs(b, m, subDt, comboExtra) {
+    for (const p of run.pegs) {
+      if (p.type === 'empty') continue;
+
+      if (p.type === 'magnet' && (b.pegHits[p.id] || 0) === 0) {
+        const mdx = p.x - b.x;
+        const mdy = p.y - b.y;
+        const md = Math.hypot(mdx, mdy);
+        const magReach = 92 + upg('magnetField') * 26;
+        const magPull = 400 + upg('magnetField') * 90;
+        if (md < magReach && md > b.r + p.r + 4) {
+          const upScale = mdy < 0 ? 0.35 : 1;
+          b.vx += (mdx / md) * magPull * subDt;
+          b.vy += (mdy / md) * magPull * upScale * subDt;
+        }
+      }
+
+      const dx = b.x - p.x;
+      const dy = b.y - p.y;
+      const minD = b.r + p.r;
+      // 橫向或縱向距離已經超過半徑和就一定碰不到（hypot 不會小於 |dx|、|dy|），
+      // 直接跳過省掉 Math.hypot；結果和原本逐一計算完全相同，伺服器重跑才跑得進時間上限
+      if (dx >= minD || dx <= -minD || dy >= minD || dy <= -minD) continue;
+      const dist = Math.hypot(dx, dy);
+      if (dist < minD && dist > 0.01) {
+        const nx = dx / dist;
+        const ny = dy / dist;
+        b.x = p.x + nx * minD;
+        b.y = p.y + ny * minD;
+
+        const dot = b.vx * nx + b.vy * ny;
+        const bounce = p.type === 'mult' || p.type === 'raiko' ? 1.16 : m.bounce;
+        b.vx = (b.vx - 2 * dot * nx) * bounce + (simRand() - 0.5) * 16;
+        b.vy = (b.vy - 2 * dot * ny) * bounce;
+        if (ny < -0.94 && Math.abs(nx) < 0.12) {
+          b.vx += (simRand() < 0.5 ? -1 : 1) * 32;
+        }
+
+        const maxHits = p.type === 'mult' || p.type === 'raiko' ? 3 : p.type === 'fan' ? 2 : 4;
+        const hitCount = b.pegHits[p.id] || 0;
+        if (hitCount >= maxHits) b.vy = Math.max(b.vy, 90);
+
+        if ((b.pegCd[p.id] || 0) <= 0 && hitCount < maxHits) {
+          b.pegCd[p.id] = 0.18;
+          b.pegHits[p.id] = hitCount + 1;
+          if (run.vsReview) vsReviewHit(b, p);
+
+          p.flash = 10;
+          if (p.type === 'split') p.spinVel = 15;
+          b.combos += 1;
+          if (b.combos === 10 || b.combos === 15 || b.combos === 20) {
+            run.slowMoTimer = Math.max(run.slowMoTimer || 0, 0.24);
+            run.slowMoScale = 0.38;
+            run.feverFlash = 0.9;
+            run.shake = Math.max(run.shake || 0, 5);
+            run.rings.push({ x: b.x, y: b.y, r: b.r + 4, maxR: 88, color: '#fde047', life: 1 });
+            spawnSpark(b.x, b.y, '#fde047', 12);
+            addPopup(b.x, b.y - 18, `${b.combos}${L('連擊!!','連鎖!!',' COMBO!!')}`, '#fde047');
+            sfxShowaJackpot(1);
+          }
+
+          const starMul = p.level === 3 ? 2.6 : p.level === 2 ? 1.75 : 1;
+
+          if (p.type !== 'pin') {
+            if (run.vs) versusToll(b, p);
+            run.rings.push({ x: p.x, y: p.y, r: p.r, maxR: p.r + 22, color: run.theme.rail, life: 1 });
+            spawnSpark(p.x + nx * p.r, p.y + ny * p.r, m.baseCol, 4);
+            if (!b.anvilUsed && hasRelic('heavy_anvil')) {
+              b.anvilUsed = true;
+              const anvilMul = relicLv('heavy_anvil') === 3 ? 3.0 : relicLv('heavy_anvil') === 2 ? 2.3 : 1.8;
+              b.val = Math.min(9999, Math.round(b.val * anvilMul));
+              addPopup(p.x, p.y - 16, `${L('鐵砧x', '金床x', 'ANVIL x')}${anvilMul}`, '#a82b24');
+            }
+          }
+
+          // Relic & Marble hit triggers
+          if (hasRelic('maneki') && b.combos % 5 === 0) {
+            const mkLv = relicLv('maneki');
+            const mkCash = mkLv === 3 ? 85 : mkLv === 2 ? 50 : 25;
+            addRunCash(mkCash);
+            addPopup(b.x, b.y, `${L('貓鈴+$', '猫鈴+$', 'CAT+$')}${mkCash}`, '#1c5e48');
+          }
+          if (m.id === 'glass' && b.combos % 4 === 0 && (b.glassLifts || 0) < 3) {
+            b.glassLifts = (b.glassLifts || 0) + 1;
+            b.vy = Math.min(b.vy, -290);
+            b.val = Math.min(9999, Math.round(b.val * 1.10));
+            addPopup(b.x, b.y - 10, L('彈躍 x1.10', '弾躍 x1.10', 'LIFT x1.10'), '#a82b24');
+          }
+          if (m.id === 'koban' && p.type !== 'pin' && p.type !== 'basic') {
+            const kbCash = 30 * (p.level || 1);
+            addRunCash(kbCash);
+            addPopup(b.x, b.y - 10, `+$${kbCash}`, '#deb02c');
+          }
+          if (m.id === 'lucky7' && b.combos % 7 === 0) {
+            addRunCash(77);
+            b.val = Math.min(9999, Math.round(b.val * 1.35));
+            run.hitStop = Math.max(run.hitStop || 0, 0.042);
+            triggerHaptic([18, 24, 38]);
+            addPopup(b.x, b.y, L('七福+$77', '七福+$77', '7x +$77'), '#a82b24');
+          }
+          if (m.id === 'iron' && p.type !== 'pin') {
+            b.val = Math.min(9999, b.val + 6);
+          }
+
+          let hitAdd = m.hitBonus;
+          if (b.combos >= 4 && comboExtra > 0) hitAdd += comboExtra;
+          if (hitAdd > 0 && p.type !== 'pin') addRunCash(hitAdd);
+
+          // 淺草: 雷門大提燈 (every 6 non-pin peg hits triggers fireworks bonus; 2x faster with synergy)
+          if (p.type !== 'pin' && run.gimmick && run.gimmick.ch === 7) {
+            run.gimmick.lanternHits += run.synergyActive ? 2 : 1;
+            if (run.gimmick.lanternHits >= 6) {
+              run.gimmick.lanternHits = 0;
+              const fwBonus = 65 * (run.wave + 1);
+              const fwGot = addGimmickCash(fwBonus);
+              run.shake = 7;
+              run.rings.push({ x: 278, y: 134, r: 22, maxR: 130, color: '#fde047', life: 1 });
+              spawnSpark(278, 134, '#fde047', 16);
+              addPopup(278, 134, `${L('雷門+$', '雷門+$', 'GATE+$')}${fwGot}`, '#d13429');
+              sfxChinJara();
+            }
+          }
+
+          if (p.lucky) {
+            p.lucky = false;
+            const luckyAmt = ((run.mutator && run.mutator.id === 'golden_fever') ? 50 : 35) * (run.vs ? (vsCharmVal(run.vs.ctx === 1 ? 1 : 0, 'bell') || 1) : 1);
+            addRunCash(luckyAmt);
+            spawnSpark(p.x, p.y, '#fde047', 12);
+            addPopup(p.x, p.y - 16, `${L('幸運釘+$', '幸運釘+$', 'LUCKY+$')}${luckyAmt}`, '#d48d1d');
+            sfxChinJara();
+          }
+
+          if (p.type === 'pin') {
+            const bpLv = relicLv('brass_polish');
+            const bpAdd = bpLv === 3 ? 18 : bpLv === 2 ? 11 : bpLv === 1 ? 5 : 0;
+            const mutPinAdd = (run.mutator && run.mutator.id === 'hot_brass') ? 3 : 0;
+            let g = 2 + run.basicBonus + bpAdd + mutPinAdd;
+            if (m.id === 'amber') {
+              b.val = Math.min(9999, b.val + 8);
+              if (simRand() < 0.35) g += 20;
+            }
+            addRunCash(g);
+            sfxBrassPin(b.combos);
+          } else if (p.type === 'basic') {
+            const baseGain = (m.id === 'iron' ? 18 : 6) + run.basicBonus;
+            addRunCash(baseGain);
+            addPopup(p.x, p.y, `+${baseGain + hitAdd}`, INK);
+            sfxBrassPin(b.combos);
+          } else if (p.type === 'senryo') {
+            const add = Math.round(45 * starMul);
+            b.val = Math.min(9999, b.val + add);
+            addPopup(p.x, p.y, `+${add}`, '#a82b24');
+            sfxBrassPin(b.combos + 5);
+          } else if (p.type === 'raiko') {
+            const multVal = p.level === 3 ? 2.8 : p.level === 2 ? 2.3 : 1.9;
+            b.val = Math.min(9999, Math.round(b.val * multVal));
+            addPopup(p.x, p.y, `x${multVal}`, '#a82b24');
+            sfxWoodThud();
+          } else if (p.type === 'gold') {
+            const add = Math.round(18 * starMul);
+            b.val = Math.min(9999, b.val + add);
+            addPopup(p.x, p.y, `+${add}`, '#a82b24');
+            sfxBrassPin(b.combos + 3);
+          } else if (p.type === 'mult') {
+            const multVal = p.level === 3 ? 2.1 : p.level === 2 ? 1.75 : 1.45;
+            b.val = Math.min(9999, Math.round(b.val * multVal));
+            addPopup(p.x, p.y, `x${multVal}`, '#a82b24');
+            sfxWoodThud();
+          } else if (p.type === 'magnet') {
+            const rtLv = relicLv('red_thread');
+            if (rtLv > 0) {
+              const rtCash = rtLv === 3 ? 90 : rtLv === 2 ? 55 : 28;
+              const rtVal = rtLv === 3 ? 40 : rtLv === 2 ? 24 : 12;
+              addRunCash(Math.round(rtCash * starMul));
+              b.val = Math.min(9999, b.val + Math.round(rtVal * starMul));
+              addPopup(p.x, p.y, `${L('紅線+$', '赤糸+$', 'THREAD+$')}${rtCash}`, '#a82b24');
+            } else {
+              const g = Math.round(8 * starMul);
+              addRunCash(g);
+              addPopup(p.x, p.y, `+${g}`, '#255c8a');
+            }
+            sfxBrassPin(b.combos);
+          } else if (p.type === 'recycle') {
+            const charges = p.level >= 2 ? 2 : 1;
+            const bonus = p.level === 3 ? 45 : p.level === 2 ? 25 : 10;
+            // 一顆珠整趟最多重射 charges 次：重射後再撞到只會補到上限，已用掉的不再回來（以前每撞一次就補滿，可無限重射）
+            b.recycleLeft = Math.max(b.recycleLeft || 0, charges - (b.recycleUsed || 0));
+            b.recycleBonus = Math.max(b.recycleBonus || 0, bonus);
+            b.hasRecycle = b.recycleLeft > 0;
+            addPopup(p.x, p.y, p.level >= 2 ? `${L('返魂×', '返魂×', 'RECYCLE×')}${b.recycleLeft}` : L('返魂', '返魂', 'RECYCLE'), '#1c5e48');
+            sfxBrassPin(b.combos + 2);
+          } else if (p.type === 'gong') {
+            p.hits += 1;
+            sfxWoodThud();
+            const deLv = relicLv('daruma_eye');
+            const req = deLv >= 2 ? 2 : deLv === 1 ? 3 : 4;
+            if (p.hits >= req) {
+              p.hits = 0;
+              const boost = Math.round(15 * starMul * (deLv >= 3 ? 1.5 : 1));
+              run.balls.forEach(ob => { ob.val = Math.min(9999, ob.val + boost); });
+              run.shake = 6;
+              addPopup(p.x, p.y, `${L('銅鑼+', '銅鑼+', 'GONG+')}${boost}`, '#a82b24');
+              sfxChinJara();
+            }
+          } else if (p.type === 'piggy') {
+            p.hits += 1;
+            sfxBrassPin(b.combos);
+            const deLv = relicLv('daruma_eye');
+            const req = deLv >= 2 ? 1 : deLv === 1 ? 2 : 3;
+            if (p.hits >= req) {
+              p.hits = 0;
+              const g = Math.round(90 * starMul * (deLv >= 3 ? 1.5 : 1));
+              addRunCash(g);
+              run.tulipOpen = Math.min(3, run.tulipOpen + 1);
+              run.shake = 6;
+              addPopup(p.x, p.y, `${L('達摩+', '達磨+', 'DARUMA+')}${g}`, '#a82b24');
+              sfxChinJara();
+            }
+          } else if (p.type === 'abacus') {
+            const add = Math.round(4 * Math.min(12, b.combos) * starMul);
+            b.val = Math.min(9999, b.val + add);
+            addPopup(p.x, p.y, `${L('算盤+', '算盤+', 'ABACUS+')}${add}`, '#5c3419');
+            sfxBrassPin(b.combos);
+          } else if (p.type === 'fan') {
+            if ((b.totalFanHits || 0) < 3) {
+              b.totalFanHits = (b.totalFanHits || 0) + 1;
+              b.vy = -480;
+              b.vx += (simRand() - 0.5) * 110;
+            }
+            const add = Math.round(20 * starMul);
+            b.val = Math.min(9999, b.val + add);
+            addPopup(p.x, p.y, `${L('順風+', '順風+', 'WIND+')}${add}`, '#a82b24');
+            sfxPinwheel();
+          } else if (p.type === 'lantern') {
+            const gain = Math.round((12 + p.charge) * starMul);
+            p.charge = Math.min(90, p.charge + 6);
+            addRunCash(gain);
+            addPopup(p.x, p.y, `${L('點燈+$', '点灯+$', 'LANTERN+$')}${gain}`, '#c8342b');
+            sfxBrassPin(b.combos + 1);
+          } else if (p.type === 'split' && !b.splitUsed && run.balls.length < 24) {
+            b.splitUsed = true;
+            save.dailyStats.mergesOrSplits = (save.dailyStats.mergesOrSplits || 0) + 1;
+            const kzLv = relicLv('kazaguruma');
+            const kzAdd = kzLv === 3 ? 11 : kzLv === 2 ? 6 : kzLv === 1 ? 3 : 0;
+            const baseV = b.val + kzAdd;
+            const taichiDilute = m.id === 'taichi' ? 0.78 : 1;
+            const motherRate = (p.level >= 3 ? 0.38 : p.level === 2 ? 0.50 : 0.45) * taichiDilute;
+            const cloneRate = (p.level >= 3 ? 0.34 : p.level === 2 ? 0.46 : 0.42) * taichiDilute;
+            b.val = Math.max(3, Math.round((baseV + (p.level >= 2 ? 2 : 0)) * motherRate));
+            const cloneVal = Math.max(3, Math.round(baseV * cloneRate));
+            const countNew = (p.level >= 3 ? 2 : 1) + (m.id === 'taichi' ? 1 : 0);
+            for (let cIdx = 0; cIdx < countNew; cIdx++) {
+              run.balls.push({
+                owner: b.owner || 0,
+                x: b.x + (cIdx === 0 ? 6 : -6), y: b.y,
+                vx: -b.vx * 0.85 + (cIdx === 0 ? 75 : -75), vy: b.vy,
+                r: b.r, val: cloneVal, combos: b.combos, splitUsed: true, hasRecycle: b.hasRecycle, recycleLeft: b.recycleLeft ? 1 : 0, recycleBonus: b.recycleBonus || 0, recycleUsed: b.recycleUsed || 0,
+                anvilUsed: b.anvilUsed, taxed: b.taxed, gimmickUsed: b.gimmickUsed, gatePassed: b.gatePassed,
+                steamCount: b.steamCount || 0, mintBoost: b.mintBoost || 1, inPlay: true,
+                anchorX: b.x, anchorY: b.y, anchorTime: 0, escapeCount: 0, phaseTimer: 0,
+                pegCd: { [p.id]: 0.22 }, pegHits: { [p.id]: 1 }, trail: []
+              });
+            }
+            addPopup(p.x, p.y, p.level >= 3 ? L('三珠分流','三玉分裂','TRIPLE!') : L('分流','分裂','SPLIT!'), '#1f5e63');
+            if (p.level >= 3) {
+              run.hitStop = Math.max(run.hitStop || 0, 0.038);
+              triggerHaptic([15, 20, 28]);
+            }
+            sfxPinwheel();
+          }
+          updatePlayHUD();
+        }
+      }
+    }
+  }
+
   function stepPhysics(dt) {
     if (!run || run.gameOver) return;
     if (net && net.role === 'guest' && run.vs) { netGuestStep(dt); return; }
@@ -12459,276 +12737,7 @@
             sfxChinJara();
           }
 
-          for (const p of run.pegs) {
-            if (p.type === 'empty') continue;
-
-            if (p.type === 'magnet' && (b.pegHits[p.id] || 0) === 0) {
-              const mdx = p.x - b.x;
-              const mdy = p.y - b.y;
-              const md = Math.hypot(mdx, mdy);
-              const magReach = 92 + upg('magnetField') * 26;
-              const magPull = 400 + upg('magnetField') * 90;
-              if (md < magReach && md > b.r + p.r + 4) {
-                const upScale = mdy < 0 ? 0.35 : 1;
-                b.vx += (mdx / md) * magPull * subDt;
-                b.vy += (mdy / md) * magPull * upScale * subDt;
-              }
-            }
-
-            const dx = b.x - p.x;
-            const dy = b.y - p.y;
-            const dist = Math.hypot(dx, dy);
-            const minD = b.r + p.r;
-            if (dist < minD && dist > 0.01) {
-              const nx = dx / dist;
-              const ny = dy / dist;
-              b.x = p.x + nx * minD;
-              b.y = p.y + ny * minD;
-
-              const dot = b.vx * nx + b.vy * ny;
-              const bounce = p.type === 'mult' || p.type === 'raiko' ? 1.16 : m.bounce;
-              b.vx = (b.vx - 2 * dot * nx) * bounce + (simRand() - 0.5) * 16;
-              b.vy = (b.vy - 2 * dot * ny) * bounce;
-              if (ny < -0.94 && Math.abs(nx) < 0.12) {
-                b.vx += (simRand() < 0.5 ? -1 : 1) * 32;
-              }
-
-              const maxHits = p.type === 'mult' || p.type === 'raiko' ? 3 : p.type === 'fan' ? 2 : 4;
-              const hitCount = b.pegHits[p.id] || 0;
-              if (hitCount >= maxHits) b.vy = Math.max(b.vy, 90);
-
-              if ((b.pegCd[p.id] || 0) <= 0 && hitCount < maxHits) {
-                b.pegCd[p.id] = 0.18;
-                b.pegHits[p.id] = hitCount + 1;
-                if (run.vsReview) vsReviewHit(b, p);
-
-                p.flash = 10;
-                if (p.type === 'split') p.spinVel = 15;
-                b.combos += 1;
-                if (b.combos === 10 || b.combos === 15 || b.combos === 20) {
-                  run.slowMoTimer = Math.max(run.slowMoTimer || 0, 0.24);
-                  run.slowMoScale = 0.38;
-                  run.feverFlash = 0.9;
-                  run.shake = Math.max(run.shake || 0, 5);
-                  run.rings.push({ x: b.x, y: b.y, r: b.r + 4, maxR: 88, color: '#fde047', life: 1 });
-                  spawnSpark(b.x, b.y, '#fde047', 12);
-                  addPopup(b.x, b.y - 18, `${b.combos}${L('連擊!!','連鎖!!',' COMBO!!')}`, '#fde047');
-                  sfxShowaJackpot(1);
-                }
-
-                const starMul = p.level === 3 ? 2.6 : p.level === 2 ? 1.75 : 1;
-
-                if (p.type !== 'pin') {
-                  if (run.vs) versusToll(b, p);
-                  run.rings.push({ x: p.x, y: p.y, r: p.r, maxR: p.r + 22, color: run.theme.rail, life: 1 });
-                  spawnSpark(p.x + nx * p.r, p.y + ny * p.r, m.baseCol, 4);
-                  if (!b.anvilUsed && hasRelic('heavy_anvil')) {
-                    b.anvilUsed = true;
-                    const anvilMul = relicLv('heavy_anvil') === 3 ? 3.0 : relicLv('heavy_anvil') === 2 ? 2.3 : 1.8;
-                    b.val = Math.min(9999, Math.round(b.val * anvilMul));
-                    addPopup(p.x, p.y - 16, `${L('鐵砧x', '金床x', 'ANVIL x')}${anvilMul}`, '#a82b24');
-                  }
-                }
-
-                // Relic & Marble hit triggers
-                if (hasRelic('maneki') && b.combos % 5 === 0) {
-                  const mkLv = relicLv('maneki');
-                  const mkCash = mkLv === 3 ? 85 : mkLv === 2 ? 50 : 25;
-                  addRunCash(mkCash);
-                  addPopup(b.x, b.y, `${L('貓鈴+$', '猫鈴+$', 'CAT+$')}${mkCash}`, '#1c5e48');
-                }
-                if (m.id === 'glass' && b.combos % 4 === 0 && (b.glassLifts || 0) < 3) {
-                  b.glassLifts = (b.glassLifts || 0) + 1;
-                  b.vy = Math.min(b.vy, -290);
-                  b.val = Math.min(9999, Math.round(b.val * 1.10));
-                  addPopup(b.x, b.y - 10, L('彈躍 x1.10', '弾躍 x1.10', 'LIFT x1.10'), '#a82b24');
-                }
-                if (m.id === 'koban' && p.type !== 'pin' && p.type !== 'basic') {
-                  const kbCash = 30 * (p.level || 1);
-                  addRunCash(kbCash);
-                  addPopup(b.x, b.y - 10, `+$${kbCash}`, '#deb02c');
-                }
-                if (m.id === 'lucky7' && b.combos % 7 === 0) {
-                  addRunCash(77);
-                  b.val = Math.min(9999, Math.round(b.val * 1.35));
-                  run.hitStop = Math.max(run.hitStop || 0, 0.042);
-                  triggerHaptic([18, 24, 38]);
-                  addPopup(b.x, b.y, L('七福+$77', '七福+$77', '7x +$77'), '#a82b24');
-                }
-                if (m.id === 'iron' && p.type !== 'pin') {
-                  b.val = Math.min(9999, b.val + 6);
-                }
-
-                let hitAdd = m.hitBonus;
-                if (b.combos >= 4 && comboExtra > 0) hitAdd += comboExtra;
-                if (hitAdd > 0 && p.type !== 'pin') addRunCash(hitAdd);
-
-                // 淺草: 雷門大提燈 (every 6 non-pin peg hits triggers fireworks bonus; 2x faster with synergy)
-                if (p.type !== 'pin' && run.gimmick && run.gimmick.ch === 7) {
-                  run.gimmick.lanternHits += run.synergyActive ? 2 : 1;
-                  if (run.gimmick.lanternHits >= 6) {
-                    run.gimmick.lanternHits = 0;
-                    const fwBonus = 65 * (run.wave + 1);
-                    const fwGot = addGimmickCash(fwBonus);
-                    run.shake = 7;
-                    run.rings.push({ x: 278, y: 134, r: 22, maxR: 130, color: '#fde047', life: 1 });
-                    spawnSpark(278, 134, '#fde047', 16);
-                    addPopup(278, 134, `${L('雷門+$', '雷門+$', 'GATE+$')}${fwGot}`, '#d13429');
-                    sfxChinJara();
-                  }
-                }
-
-                if (p.lucky) {
-                  p.lucky = false;
-                  const luckyAmt = ((run.mutator && run.mutator.id === 'golden_fever') ? 50 : 35) * (run.vs ? (vsCharmVal(run.vs.ctx === 1 ? 1 : 0, 'bell') || 1) : 1);
-                  addRunCash(luckyAmt);
-                  spawnSpark(p.x, p.y, '#fde047', 12);
-                  addPopup(p.x, p.y - 16, `${L('幸運釘+$', '幸運釘+$', 'LUCKY+$')}${luckyAmt}`, '#d48d1d');
-                  sfxChinJara();
-                }
-
-                if (p.type === 'pin') {
-                  const bpLv = relicLv('brass_polish');
-                  const bpAdd = bpLv === 3 ? 18 : bpLv === 2 ? 11 : bpLv === 1 ? 5 : 0;
-                  const mutPinAdd = (run.mutator && run.mutator.id === 'hot_brass') ? 3 : 0;
-                  let g = 2 + run.basicBonus + bpAdd + mutPinAdd;
-                  if (m.id === 'amber') {
-                    b.val = Math.min(9999, b.val + 8);
-                    if (simRand() < 0.35) g += 20;
-                  }
-                  addRunCash(g);
-                  sfxBrassPin(b.combos);
-                } else if (p.type === 'basic') {
-                  const baseGain = (m.id === 'iron' ? 18 : 6) + run.basicBonus;
-                  addRunCash(baseGain);
-                  addPopup(p.x, p.y, `+${baseGain + hitAdd}`, INK);
-                  sfxBrassPin(b.combos);
-                } else if (p.type === 'senryo') {
-                  const add = Math.round(45 * starMul);
-                  b.val = Math.min(9999, b.val + add);
-                  addPopup(p.x, p.y, `+${add}`, '#a82b24');
-                  sfxBrassPin(b.combos + 5);
-                } else if (p.type === 'raiko') {
-                  const multVal = p.level === 3 ? 2.8 : p.level === 2 ? 2.3 : 1.9;
-                  b.val = Math.min(9999, Math.round(b.val * multVal));
-                  addPopup(p.x, p.y, `x${multVal}`, '#a82b24');
-                  sfxWoodThud();
-                } else if (p.type === 'gold') {
-                  const add = Math.round(18 * starMul);
-                  b.val = Math.min(9999, b.val + add);
-                  addPopup(p.x, p.y, `+${add}`, '#a82b24');
-                  sfxBrassPin(b.combos + 3);
-                } else if (p.type === 'mult') {
-                  const multVal = p.level === 3 ? 2.1 : p.level === 2 ? 1.75 : 1.45;
-                  b.val = Math.min(9999, Math.round(b.val * multVal));
-                  addPopup(p.x, p.y, `x${multVal}`, '#a82b24');
-                  sfxWoodThud();
-                } else if (p.type === 'magnet') {
-                  const rtLv = relicLv('red_thread');
-                  if (rtLv > 0) {
-                    const rtCash = rtLv === 3 ? 90 : rtLv === 2 ? 55 : 28;
-                    const rtVal = rtLv === 3 ? 40 : rtLv === 2 ? 24 : 12;
-                    addRunCash(Math.round(rtCash * starMul));
-                    b.val = Math.min(9999, b.val + Math.round(rtVal * starMul));
-                    addPopup(p.x, p.y, `${L('紅線+$', '赤糸+$', 'THREAD+$')}${rtCash}`, '#a82b24');
-                  } else {
-                    const g = Math.round(8 * starMul);
-                    addRunCash(g);
-                    addPopup(p.x, p.y, `+${g}`, '#255c8a');
-                  }
-                  sfxBrassPin(b.combos);
-                } else if (p.type === 'recycle') {
-                  const charges = p.level >= 2 ? 2 : 1;
-                  const bonus = p.level === 3 ? 45 : p.level === 2 ? 25 : 10;
-                  // 一顆珠整趟最多重射 charges 次：重射後再撞到只會補到上限，已用掉的不再回來（以前每撞一次就補滿，可無限重射）
-                  b.recycleLeft = Math.max(b.recycleLeft || 0, charges - (b.recycleUsed || 0));
-                  b.recycleBonus = Math.max(b.recycleBonus || 0, bonus);
-                  b.hasRecycle = b.recycleLeft > 0;
-                  addPopup(p.x, p.y, p.level >= 2 ? `${L('返魂×', '返魂×', 'RECYCLE×')}${b.recycleLeft}` : L('返魂', '返魂', 'RECYCLE'), '#1c5e48');
-                  sfxBrassPin(b.combos + 2);
-                } else if (p.type === 'gong') {
-                  p.hits += 1;
-                  sfxWoodThud();
-                  const deLv = relicLv('daruma_eye');
-                  const req = deLv >= 2 ? 2 : deLv === 1 ? 3 : 4;
-                  if (p.hits >= req) {
-                    p.hits = 0;
-                    const boost = Math.round(15 * starMul * (deLv >= 3 ? 1.5 : 1));
-                    run.balls.forEach(ob => { ob.val = Math.min(9999, ob.val + boost); });
-                    run.shake = 6;
-                    addPopup(p.x, p.y, `${L('銅鑼+', '銅鑼+', 'GONG+')}${boost}`, '#a82b24');
-                    sfxChinJara();
-                  }
-                } else if (p.type === 'piggy') {
-                  p.hits += 1;
-                  sfxBrassPin(b.combos);
-                  const deLv = relicLv('daruma_eye');
-                  const req = deLv >= 2 ? 1 : deLv === 1 ? 2 : 3;
-                  if (p.hits >= req) {
-                    p.hits = 0;
-                    const g = Math.round(90 * starMul * (deLv >= 3 ? 1.5 : 1));
-                    addRunCash(g);
-                    run.tulipOpen = Math.min(3, run.tulipOpen + 1);
-                    run.shake = 6;
-                    addPopup(p.x, p.y, `${L('達摩+', '達磨+', 'DARUMA+')}${g}`, '#a82b24');
-                    sfxChinJara();
-                  }
-                } else if (p.type === 'abacus') {
-                  const add = Math.round(4 * Math.min(12, b.combos) * starMul);
-                  b.val = Math.min(9999, b.val + add);
-                  addPopup(p.x, p.y, `${L('算盤+', '算盤+', 'ABACUS+')}${add}`, '#5c3419');
-                  sfxBrassPin(b.combos);
-                } else if (p.type === 'fan') {
-                  if ((b.totalFanHits || 0) < 3) {
-                    b.totalFanHits = (b.totalFanHits || 0) + 1;
-                    b.vy = -480;
-                    b.vx += (simRand() - 0.5) * 110;
-                  }
-                  const add = Math.round(20 * starMul);
-                  b.val = Math.min(9999, b.val + add);
-                  addPopup(p.x, p.y, `${L('順風+', '順風+', 'WIND+')}${add}`, '#a82b24');
-                  sfxPinwheel();
-                } else if (p.type === 'lantern') {
-                  const gain = Math.round((12 + p.charge) * starMul);
-                  p.charge = Math.min(90, p.charge + 6);
-                  addRunCash(gain);
-                  addPopup(p.x, p.y, `${L('點燈+$', '点灯+$', 'LANTERN+$')}${gain}`, '#c8342b');
-                  sfxBrassPin(b.combos + 1);
-                } else if (p.type === 'split' && !b.splitUsed && run.balls.length < 24) {
-                  b.splitUsed = true;
-                  save.dailyStats.mergesOrSplits = (save.dailyStats.mergesOrSplits || 0) + 1;
-                  const kzLv = relicLv('kazaguruma');
-                  const kzAdd = kzLv === 3 ? 11 : kzLv === 2 ? 6 : kzLv === 1 ? 3 : 0;
-                  const baseV = b.val + kzAdd;
-                  const taichiDilute = m.id === 'taichi' ? 0.78 : 1;
-                  const motherRate = (p.level >= 3 ? 0.38 : p.level === 2 ? 0.50 : 0.45) * taichiDilute;
-                  const cloneRate = (p.level >= 3 ? 0.34 : p.level === 2 ? 0.46 : 0.42) * taichiDilute;
-                  b.val = Math.max(3, Math.round((baseV + (p.level >= 2 ? 2 : 0)) * motherRate));
-                  const cloneVal = Math.max(3, Math.round(baseV * cloneRate));
-                  const countNew = (p.level >= 3 ? 2 : 1) + (m.id === 'taichi' ? 1 : 0);
-                  for (let cIdx = 0; cIdx < countNew; cIdx++) {
-                    run.balls.push({
-                      owner: b.owner || 0,
-                      x: b.x + (cIdx === 0 ? 6 : -6), y: b.y,
-                      vx: -b.vx * 0.85 + (cIdx === 0 ? 75 : -75), vy: b.vy,
-                      r: b.r, val: cloneVal, combos: b.combos, splitUsed: true, hasRecycle: b.hasRecycle, recycleLeft: b.recycleLeft ? 1 : 0, recycleBonus: b.recycleBonus || 0, recycleUsed: b.recycleUsed || 0,
-                      anvilUsed: b.anvilUsed, taxed: b.taxed, gimmickUsed: b.gimmickUsed, gatePassed: b.gatePassed,
-                      steamCount: b.steamCount || 0, mintBoost: b.mintBoost || 1, inPlay: true,
-                      anchorX: b.x, anchorY: b.y, anchorTime: 0, escapeCount: 0, phaseTimer: 0,
-                      pegCd: { [p.id]: 0.22 }, pegHits: { [p.id]: 1 }, trail: []
-                    });
-                  }
-                  addPopup(p.x, p.y, p.level >= 3 ? L('三珠分流','三玉分裂','TRIPLE!') : L('分流','分裂','SPLIT!'), '#1f5e63');
-                  if (p.level >= 3) {
-                    run.hitStop = Math.max(run.hitStop || 0, 0.038);
-                    triggerHaptic([15, 20, 28]);
-                  }
-                  sfxPinwheel();
-                }
-                updatePlayHUD();
-              }
-            }
-          }
+          collidePegs(b, m, subDt, comboExtra);
         }
 
         // Subtle golden flash on center jackpot dive without slowing framerate
