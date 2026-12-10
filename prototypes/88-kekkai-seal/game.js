@@ -3586,6 +3586,7 @@
       if (Audio.savePrefs) Audio.savePrefs();
       syncPokeSfxBtn();
       if (Audio.playMew) Audio.playMew('head', next);
+      if (window.KekkaiPokeSfx && Audio.ctx) window.KekkaiPokeSfx.warm(Audio.ctx.sampleRate, next);
     });
   }
   syncPokeSfxBtn();
