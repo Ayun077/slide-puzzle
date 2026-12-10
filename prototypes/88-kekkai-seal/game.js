@@ -481,7 +481,7 @@
       sealedYokai: [],
       flawlessYokai: [],
       chapterClaims: [],
-      look: { thread: 'shu', stamp: 'fu', paper: 'ai', fuda: 'fd_shiro', fx: 'fx_none', moon: 'mn_full', shide: 'sd_shiro', bgm: 'bg_home', catAcc: 'acc_none', catFurn: 'furn_none', paperCat: 'pc_classic', owned: ['shu', 'fu', 'ai'] },
+      look: { thread: 'shu', stamp: 'fu', paper: 'ai', fuda: 'fd_shiro', fx: 'fx_none', moon: 'mn_full', shide: 'sd_shiro', bgm: 'bg_home', catAcc: 'acc_none', catFurn: 'furn_none', furnPos: {}, paperCat: 'pc_classic', owned: ['shu', 'fu', 'ai'] },
       gaiden: [],
       perks: { noAds: false }
     };
@@ -510,7 +510,11 @@
         sealedYokai: Array.isArray(parsed.sealedYokai) ? parsed.sealedYokai : [],
         flawlessYokai: Array.isArray(parsed.flawlessYokai) ? parsed.flawlessYokai : [],
         chapterClaims: Array.isArray(parsed.chapterClaims) ? parsed.chapterClaims : [],
-        look: { ...def.look, ...(parsed.look || {}) },
+        look: {
+          ...def.look,
+          ...(parsed.look || {}),
+          furnPos: { ...(parsed.look && parsed.look.furnPos && typeof parsed.look.furnPos === 'object' ? parsed.look.furnPos : {}) }
+        },
         gaiden: Array.isArray(parsed.gaiden) ? parsed.gaiden : [],
         perks: { noAds: !!(parsed.perks && parsed.perks.noAds) }
       };
@@ -3492,6 +3496,7 @@
 
   function syncAudioUI() {
     const muted = Audio.isMuted();
+    syncGramophone();
     const bgmPct = Math.round((Audio.getBgmVolume ? Audio.getBgmVolume() : 0.72) * 100);
     const sfxPct = Math.round((Audio.getSfxVolume ? Audio.getSfxVolume() : 0.85) * 100);
     soundToggleBtn.textContent = muted ? '靜' : '音';
@@ -3552,6 +3557,24 @@
     });
   });
   syncAudioUI();
+
+  // 戳墨丸的音效方案：點一下換下一套並試聽（設定跟著音效偏好存）
+  const POKE_SFX_NAMES = { mew: '短喵', purr: '呼嚕', bell: '鈴鐺', moku: '木魚', ink: '墨滴' };
+  const homePokeSfxBtn = document.getElementById('homePokeSfxBtn');
+  const syncPokeSfxBtn = () => {
+    if (homePokeSfxBtn) homePokeSfxBtn.textContent = POKE_SFX_NAMES[Audio.pokeSfx] || POKE_SFX_NAMES.mew;
+  };
+  if (homePokeSfxBtn) {
+    homePokeSfxBtn.addEventListener('click', () => {
+      const ids = Object.keys(POKE_SFX_NAMES);
+      const next = ids[(ids.indexOf(Audio.pokeSfx) + 1) % ids.length];
+      Audio.pokeSfx = next;
+      if (Audio.savePrefs) Audio.savePrefs();
+      syncPokeSfxBtn();
+      if (Audio.playMew) Audio.playMew('head', next);
+    });
+  }
+  syncPokeSfxBtn();
 
   // Rules Modal
   openRulesBtn.addEventListener('click', () => rulesOverlay.classList.add('open'));
@@ -4632,6 +4655,111 @@
     furn_teaser: sumiIconImg('furn_teaser')
   };
 
+  const FURN_DEFAULTS = {
+    furn_fishbowl: { xPct: 0.26, surface: 'ground', canPerch: true },
+    furn_mokugyo:  { xPct: 0.73, surface: 'ground', canPerch: true },
+    furn_kappa:    { xPct: 0.72, surface: 'ground', canPerch: true },
+    furn_kotatsu:  { xPct: 0.50, surface: 'ground', canPerch: false },
+    furn_teaser:   { xPct: 0.24, yPct: 0.28, handheld: true }
+  };
+
+  function getFurnPos(furnId) {
+    const def = FURN_DEFAULTS[furnId] || { xPct: 0.5, surface: 'ground', canPerch: false };
+    const saved = (meta && meta.look && meta.look.furnPos && meta.look.furnPos[furnId]) || null;
+    return saved ? { ...def, ...saved } : { ...def };
+  }
+
+  function getPerchSurfaces(stage) {
+    const sw = stage ? stage.clientWidth : 0;
+    const out = {};
+    const leftEl = document.getElementById('homePerchLeft');
+    const rightEl = document.getElementById('homePerchRight');
+    if (leftEl && leftEl.offsetWidth > 0 && leftEl.offsetHeight > 0) {
+      out.left_perch = {
+        minX: Math.max(0, leftEl.offsetLeft + 10),
+        maxX: Math.min(sw, leftEl.offsetLeft + leftEl.offsetWidth - 10),
+        bottom: Math.round(leftEl.offsetHeight * 0.89)
+      };
+    }
+    if (rightEl && rightEl.offsetWidth > 0 && rightEl.offsetHeight > 0) {
+      out.right_perch = {
+        minX: Math.max(0, rightEl.offsetLeft + 10),
+        maxX: Math.min(sw, rightEl.offsetLeft + rightEl.offsetWidth - 10),
+        bottom: Math.round(rightEl.offsetHeight * 0.95)
+      };
+    }
+    return out;
+  }
+
+  const furnDrag = {
+    active: false,
+    pointerId: null,
+    moved: false,
+    startClientX: 0,
+    startClientY: 0,
+    lastClientX: 0,
+    lastClientY: 0,
+    lastTime: 0,
+    grabOffsetX: 0,
+    grabOffsetY: 0,
+    curX: 0,
+    curY: 0,
+    curBottom: 2,
+    tilt: 0,
+    targetTilt: 0,
+    rafId: 0,
+    suppressClick: false,
+    lastLineAt: 0
+  };
+
+  function applyFurniturePosition(furnId) {
+    if (!homeCatFurniture || !furnId || furnId === 'furn_none') return;
+    const stage = homeCatFurniture.parentElement;
+    const sw = stage ? stage.clientWidth : 0;
+    const sh = stage ? stage.clientHeight : 0;
+    const pos = getFurnPos(furnId);
+
+    if (furnId === 'furn_teaser') {
+      homeCatFurniture.style.bottom = 'auto';
+      if (sw > 0 && sh > 0) {
+        const fw = homeCatFurniture.offsetWidth || 62;
+        const fh = homeCatFurniture.offsetHeight || 84;
+        const cx = Math.max(fw * 0.25, Math.min(sw - fw * 0.25, (pos.xPct ?? 0.24) * sw));
+        const cy = Math.max(fh * 0.25, Math.min(sh - fh * 0.25, (pos.yPct ?? 0.28) * sh));
+        homeCatFurniture.style.left = `${cx.toFixed(1)}px`;
+        homeCatFurniture.style.top = `${cy.toFixed(1)}px`;
+      } else {
+        homeCatFurniture.style.left = `${((pos.xPct ?? 0.24) * 100).toFixed(1)}%`;
+        homeCatFurniture.style.top = `${((pos.yPct ?? 0.28) * 100).toFixed(1)}%`;
+      }
+      if (!furnDrag.active) homeCatFurniture.style.setProperty('--teaser-tilt', '0deg');
+      return;
+    }
+
+    homeCatFurniture.style.top = 'auto';
+    homeCatFurniture.style.setProperty('--teaser-tilt', '0deg');
+    if (sw > 0) {
+      const fw = homeCatFurniture.offsetWidth || 72;
+      const halfW = fw * 0.5;
+      const surfaces = getPerchSurfaces(stage);
+      const surf = (pos.canPerch && (pos.surface === 'left_perch' || pos.surface === 'right_perch')) ? surfaces[pos.surface] : null;
+      if (surf) {
+        const minX = Math.max(halfW + 4, surf.minX);
+        const maxX = Math.min(sw - halfW - 4, surf.maxX);
+        const cx = Math.max(minX, Math.min(maxX, (pos.xPct ?? 0.5) * sw));
+        homeCatFurniture.style.left = `${cx.toFixed(1)}px`;
+        homeCatFurniture.style.bottom = `${surf.bottom}px`;
+      } else {
+        const cx = Math.max(halfW + 4, Math.min(sw - halfW - 4, (pos.xPct ?? 0.5) * sw));
+        homeCatFurniture.style.left = `${cx.toFixed(1)}px`;
+        homeCatFurniture.style.bottom = '2px';
+      }
+    } else {
+      homeCatFurniture.style.left = `${((pos.xPct ?? 0.5) * 100).toFixed(1)}%`;
+      homeCatFurniture.style.bottom = '2px';
+    }
+  }
+
   function renderHomeFurniture() {
     if (!homeCatFurniture) return;
     const furnId = (meta && meta.look && meta.look.catFurn) || 'furn_none';
@@ -4642,13 +4770,207 @@
       return;
     }
     homeCatFurniture.classList.remove('hidden');
-    homeCatFurniture.dataset.furn = furnId;
-    homeCatFurniture.innerHTML = FURN_SVGS[furnId];
+    if (homeCatFurniture.dataset.furn !== furnId || !homeCatFurniture.firstElementChild) {
+      homeCatFurniture.dataset.furn = furnId;
+      homeCatFurniture.innerHTML = FURN_SVGS[furnId];
+    }
+    if (!furnDrag.active) applyFurniturePosition(furnId);
   }
 
+  window.addEventListener('resize', () => {
+    const id = meta && meta.look && meta.look.catFurn;
+    if (id && id !== 'furn_none' && !furnDrag.active) applyFurniturePosition(id);
+  });
+
   if (homeCatFurniture) {
+    function stopTeaserTiltLoop() {
+      if (furnDrag.rafId) {
+        cancelAnimationFrame(furnDrag.rafId);
+        furnDrag.rafId = 0;
+      }
+    }
+    function startTeaserTiltLoop() {
+      if (furnDrag.rafId) return;
+      const tickTilt = () => {
+        if (!furnDrag.active) {
+          furnDrag.rafId = 0;
+          return;
+        }
+        furnDrag.tilt += (furnDrag.targetTilt - furnDrag.tilt) * 0.28;
+        furnDrag.targetTilt *= 0.86;
+        homeCatFurniture.style.setProperty('--teaser-tilt', `${furnDrag.tilt.toFixed(2)}deg`);
+        furnDrag.rafId = requestAnimationFrame(tickTilt);
+      };
+      furnDrag.rafId = requestAnimationFrame(tickTilt);
+    }
+
+    homeCatFurniture.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      const furnId = (meta && meta.look && meta.look.catFurn) || 'furn_none';
+      if (furnId === 'furn_none') return;
+      const stage = homeCatFurniture.parentElement;
+      if (!stage) return;
+      e.stopPropagation();
+
+      const sr = stage.getBoundingClientRect();
+      const fr = homeCatFurniture.getBoundingClientRect();
+      const curCenterX = fr.left - sr.left + fr.width * 0.5;
+      const curCenterY = fr.top - sr.top + fr.height * 0.5;
+      const ptrStageX = e.clientX - sr.left;
+      const ptrStageY = e.clientY - sr.top;
+
+      furnDrag.active = true;
+      furnDrag.pointerId = e.pointerId;
+      furnDrag.moved = false;
+      furnDrag.startClientX = e.clientX;
+      furnDrag.startClientY = e.clientY;
+      furnDrag.lastClientX = e.clientX;
+      furnDrag.lastClientY = e.clientY;
+      furnDrag.lastTime = performance.now();
+      furnDrag.grabOffsetX = ptrStageX - curCenterX;
+      furnDrag.grabOffsetY = ptrStageY - curCenterY;
+      furnDrag.curX = curCenterX;
+      furnDrag.curY = curCenterY;
+      furnDrag.curBottom = Math.max(2, sr.bottom - fr.bottom);
+      furnDrag.tilt = 0;
+      furnDrag.targetTilt = 0;
+
+      try { homeCatFurniture.setPointerCapture(e.pointerId); } catch {}
+    });
+
+    homeCatFurniture.addEventListener('pointermove', (e) => {
+      if (!furnDrag.active || e.pointerId !== furnDrag.pointerId) return;
+      const furnId = (meta && meta.look && meta.look.catFurn) || 'furn_none';
+      const stage = homeCatFurniture.parentElement;
+      if (!stage || furnId === 'furn_none') return;
+
+      if (!furnDrag.moved) {
+        if (Math.hypot(e.clientX - furnDrag.startClientX, e.clientY - furnDrag.startClientY) <= 6) return;
+        furnDrag.moved = true;
+        homeCatFurniture.classList.remove('is-active-furn', 'is-settling');
+        homeCatFurniture.classList.add('is-dragging');
+        if (furnId === 'furn_teaser') startTeaserTiltLoop();
+      }
+
+      const sr = stage.getBoundingClientRect();
+      const sw = sr.width || stage.clientWidth || 360;
+      const sh = sr.height || stage.clientHeight || 210;
+      const fw = homeCatFurniture.offsetWidth || (furnId === 'furn_teaser' ? 62 : 72);
+      const fh = homeCatFurniture.offsetHeight || (furnId === 'furn_teaser' ? 84 : 58);
+      const ptrStageX = e.clientX - sr.left;
+      const ptrStageY = e.clientY - sr.top;
+      const now = performance.now();
+      const dt = Math.max(0.008, (now - furnDrag.lastTime) / 1000);
+      const dx = e.clientX - furnDrag.lastClientX;
+      const dy = e.clientY - furnDrag.lastClientY;
+      furnDrag.lastClientX = e.clientX;
+      furnDrag.lastClientY = e.clientY;
+      furnDrag.lastTime = now;
+
+      if (furnId === 'furn_teaser') {
+        const cx = Math.max(fw * 0.25, Math.min(sw - fw * 0.25, ptrStageX + fw * 0.30));
+        const cy = Math.max(fh * 0.25, Math.min(sh - fh * 0.25, ptrStageY - fh * 0.32));
+        furnDrag.curX = cx;
+        furnDrag.curY = cy;
+        homeCatFurniture.style.left = `${cx.toFixed(1)}px`;
+        homeCatFurniture.style.top = `${cy.toFixed(1)}px`;
+        homeCatFurniture.style.bottom = 'auto';
+
+        const vx = dx / dt;
+        const speed = Math.hypot(dx, dy) / dt;
+        furnDrag.targetTilt = Math.max(-34, Math.min(34, vx * 0.045));
+
+        const tipX = cx + fw * 0.26;
+        const tipBottom = sh - (cy + fh * 0.22);
+        const pounced = attractHomeCatToTeaser(tipX, tipBottom, speed);
+        if (pounced) {
+          if (Audio.playMew) Audio.playMew('head');
+          else Audio.playHint();
+          spawnCatFloatIcon('✦', homeCatFurniture);
+          if (now - furnDrag.lastLineAt > 3500) {
+            furnDrag.lastLineAt = now;
+            const pool = (HOME_CAT_LINES.furn && HOME_CAT_LINES.furn.furn_teaser) || HOME_CAT_LINES.poke;
+            showHomeCatLine(pool[Math.floor(Math.random() * pool.length)]);
+          }
+        }
+      } else {
+        const halfW = fw * 0.5;
+        const cx = Math.max(halfW + 4, Math.min(sw - halfW - 4, ptrStageX - furnDrag.grabOffsetX));
+        const bottomY = Math.max(2, Math.min(sh - fh, sh - (ptrStageY - furnDrag.grabOffsetY) - fh * 0.5));
+        furnDrag.curX = cx;
+        furnDrag.curBottom = bottomY;
+        homeCatFurniture.style.left = `${cx.toFixed(1)}px`;
+        homeCatFurniture.style.bottom = `${bottomY.toFixed(1)}px`;
+        homeCatFurniture.style.top = 'auto';
+      }
+    });
+
+    function finishFurnitureDrag(e) {
+      if (!furnDrag.active || (e.pointerId !== undefined && e.pointerId !== furnDrag.pointerId)) return;
+      const wasMoved = furnDrag.moved;
+      const furnId = (meta && meta.look && meta.look.catFurn) || 'furn_none';
+      const stage = homeCatFurniture.parentElement;
+      furnDrag.active = false;
+      furnDrag.pointerId = null;
+      furnDrag.moved = false;
+      stopTeaserTiltLoop();
+      try {
+        if (e.pointerId !== undefined && homeCatFurniture.hasPointerCapture(e.pointerId)) {
+          homeCatFurniture.releasePointerCapture(e.pointerId);
+        }
+      } catch {}
+
+      if (!wasMoved) return;
+      furnDrag.suppressClick = true;
+      setTimeout(() => { furnDrag.suppressClick = false; }, 0);
+
+      homeCatFurniture.classList.remove('is-dragging');
+      homeCatFurniture.style.setProperty('--teaser-tilt', '0deg');
+
+      if (!stage || furnId === 'furn_none') return;
+      const sw = stage.clientWidth || 360;
+      const sh = stage.clientHeight || 210;
+      if (!meta.look.furnPos || typeof meta.look.furnPos !== 'object') meta.look.furnPos = {};
+
+      if (furnId === 'furn_teaser') {
+        meta.look.furnPos.furn_teaser = {
+          xPct: Math.max(0.08, Math.min(0.92, furnDrag.curX / sw)),
+          yPct: Math.max(0.12, Math.min(0.88, furnDrag.curY / sh))
+        };
+        saveMeta();
+        applyFurniturePosition(furnId);
+      } else {
+        const def = FURN_DEFAULTS[furnId] || { canPerch: false };
+        const surfaces = getPerchSurfaces(stage);
+        let surface = 'ground';
+        if (def.canPerch) {
+          if (surfaces.left_perch && furnDrag.curX >= surfaces.left_perch.minX - 18 && furnDrag.curX <= surfaces.left_perch.maxX + 18 && furnDrag.curBottom >= surfaces.left_perch.bottom * 0.45) {
+            surface = 'left_perch';
+          } else if (surfaces.right_perch && furnDrag.curX >= surfaces.right_perch.minX - 18 && furnDrag.curX <= surfaces.right_perch.maxX + 18 && furnDrag.curBottom >= surfaces.right_perch.bottom * 0.45) {
+            surface = 'right_perch';
+          }
+        }
+        meta.look.furnPos[furnId] = {
+          xPct: Math.max(0.05, Math.min(0.95, furnDrag.curX / sw)),
+          surface
+        };
+        saveMeta();
+        homeCatFurniture.classList.add('is-settling');
+        applyFurniturePosition(furnId);
+        if (Audio.playSafe) Audio.playSafe();
+        else Audio.playHint();
+        setTimeout(() => {
+          homeCatFurniture.classList.remove('is-settling');
+        }, 250);
+      }
+    }
+
+    homeCatFurniture.addEventListener('pointerup', finishFurnitureDrag);
+    homeCatFurniture.addEventListener('pointercancel', finishFurnitureDrag);
+
     homeCatFurniture.addEventListener('click', (e) => {
       e.stopPropagation();
+      if (furnDrag.suppressClick) return;
       const furnId = (meta && meta.look && meta.look.catFurn) || 'furn_none';
       if (furnId === 'furn_none') return;
       Audio.playHint();
@@ -4661,6 +4983,86 @@
       spawnCatFloatIcon(furnId === 'furn_fishbowl' ? '🐟' : '✦', homeCatFurniture);
     });
   }
+
+  // ---------- 首頁留聲機：換首頁配樂（只列出已經有的唱片；更多唱片在事務所「佈置」分頁） ----------
+  function ownedRecords() {
+    return RECORD_STYLES.filter((d) => d.cost === 0 || (meta.look.owned || []).includes(d.id));
+  }
+  function syncGramophone() {
+    const g = document.getElementById('homeGramophone');
+    if (g) g.classList.toggle('is-playing', !Audio.isMuted());
+  }
+  function renderRecordPop() {
+    const pop = document.getElementById('homeRecordPop');
+    if (!pop) return;
+    const owned = ownedRecords();
+    const cur = meta.look.bgm || 'bg_home';
+    pop.innerHTML = `<div class="hrp-head">留聲機<span>${owned.length} / ${RECORD_STYLES.length} 張</span></div>
+      <div class="hrp-list">${owned.map((d) => `<button class="hrp-rec${d.id === cur ? ' is-on' : ''}" type="button" data-rec="${d.id}"><i></i><b>${d.name}</b>${d.id === cur ? '<em>播放中</em>' : ''}</button>`).join('')}</div>
+      ${Audio.isMuted() ? '<div class="hrp-note">聲音關著，到「設定」打開才聽得到。</div>' : ''}
+      ${owned.length < RECORD_STYLES.length ? '<button class="hrp-shop" type="button" data-rec-shop="1">去事務所挑唱片</button>' : ''}`;
+  }
+  function placeRecordPop() {
+    const pop = document.getElementById('homeRecordPop');
+    const g = document.getElementById('homeGramophone');
+    const stage = pop && pop.parentElement;
+    if (!pop || !g || !stage) return;
+    const sr = stage.getBoundingClientRect();
+    const gr = g.getBoundingClientRect();
+    const w = pop.offsetWidth || 214;
+    const left = Math.max(6, Math.min(sr.width - w - 6, gr.left + gr.width / 2 - sr.left - w / 2));
+    pop.style.left = `${Math.round(left)}px`;
+    pop.style.bottom = `${Math.round(sr.bottom - gr.top + 8)}px`;
+    pop.style.top = 'auto';
+  }
+  function setRecordPop(open) {
+    const pop = document.getElementById('homeRecordPop');
+    if (!pop) return;
+    if (open) {
+      renderRecordPop();
+      pop.classList.remove('hidden');
+      placeRecordPop();
+    } else {
+      pop.classList.add('hidden');
+    }
+  }
+  (() => {
+    const g = document.getElementById('homeGramophone');
+    const pop = document.getElementById('homeRecordPop');
+    if (!g || !pop) return;
+    g.addEventListener('click', (e) => {
+      e.stopPropagation();
+      g.classList.remove('is-tapped');
+      void g.offsetWidth;
+      g.classList.add('is-tapped');
+      setRecordPop(pop.classList.contains('hidden'));
+    });
+    pop.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const rec = e.target.closest('[data-rec]');
+      if (rec) {
+        const def = RECORD_STYLES.find((d) => d.id === rec.dataset.rec);
+        if (!def || meta.look.bgm === def.id) return;
+        meta.look.bgm = def.id;
+        saveMeta();
+        if (typeof Audio.setBgmTrack === 'function') Audio.setBgmTrack(def.track);
+        renderRecordPop();
+        return;
+      }
+      if (e.target.closest('[data-rec-shop]')) {
+        setRecordPop(false);
+        shopTab = 'decor';
+        shopTry = null;
+        renderShrineModal();
+        shrineOverlay.classList.add('open');
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!pop.classList.contains('hidden') && !pop.contains(e.target) && !g.contains(e.target)) setRecordPop(false);
+    });
+    window.addEventListener('resize', () => { if (!pop.classList.contains('hidden')) placeRecordPop(); });
+    syncGramophone();
+  })();
 
   // 戳擊回饋：點下去的位置漾開一圈墨暈＋幾滴墨點
   function spawnCatPokeRipple(clientX, clientY) {
@@ -5917,6 +6319,7 @@
   let triggerHomeCatPokeJump = () => {};
   let triggerHomeCatPokePose = () => false;
   let isHomeCatAsleep = () => false;
+  let attractHomeCatToTeaser = () => false;
   function initHomeCatRoam() {
     if (!homeCaseCat) return;
     const stage = homeCaseCat.parentElement;
@@ -6091,6 +6494,44 @@
       return true;
     };
     isHomeCatAsleep = () => state === 'sleep' || state === 'settle';
+
+    let lastTeaserPounceAt = 0;
+    attractHomeCatToTeaser = (tipX, tipBottom, speed) => {
+      const now = performance.now();
+      const m = getMetrics();
+      const catCenterX = x + m.cw * 0.5;
+      if (state === 'sleep' || state === 'settle') {
+        state = 'idle';
+        setPose('idle');
+        stateEndAt = now + 3600;
+      }
+      if (state === 'idle' || state === 'stretch' || state === 'poked') {
+        dir = tipX >= catCenterX ? -1 : 1;
+        if ((now - lastTeaserPounceAt >= 1350) && (speed > 180 || Math.hypot(tipX - catCenterX, tipBottom - (-y + 42)) < 145)) {
+          lastTeaserPounceAt = now;
+          let target;
+          if (perchLeftEl && perchLeftEl.offsetWidth > 0 && tipX >= perchLeftEl.offsetLeft - 14 && tipX <= perchLeftEl.offsetLeft + perchLeftEl.offsetWidth + 14 && tipBottom > Math.abs(m.leftTopY) * 0.55) {
+            target = { toX: m.leftLandX, toY: m.leftTopY, nextPlatform: 'left_perch', apexExtra: 42 };
+          } else if (perchRightEl && perchRightEl.offsetWidth > 0 && tipX >= perchRightEl.offsetLeft - 14 && tipX <= perchRightEl.offsetLeft + perchRightEl.offsetWidth + 14 && tipBottom > Math.abs(m.rightTopY) * 0.55) {
+            target = { toX: m.rightLandX, toY: m.rightTopY, nextPlatform: 'right_perch', apexExtra: 44 };
+          } else {
+            target = {
+              toX: Math.max(0, Math.min(m.maxX, tipX - m.cw * 0.5)),
+              toY: 0,
+              nextPlatform: 'ground',
+              apexExtra: Math.min(72, Math.max(34, tipBottom * 0.52))
+            };
+          }
+          pendingAction = { type: 'arc', ...target, dur: 0.46 };
+          dir = target.toX >= x ? -1 : 1;
+          state = 'crouch';
+          setPose('crouch');
+          stateEndAt = now + 110;
+          return true;
+        }
+      }
+      return false;
+    };
 
     triggerHomeCatPokeJump = () => {
       if (state === 'air' || state === 'crouch') return;
