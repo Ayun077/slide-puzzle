@@ -6884,3 +6884,102 @@ html[data-lang="en"] #shrineOverlay #shopTabs .washi-tab { font-size: 10.5px; le
 html:not([data-lang="en"]) .action-group .act-btn.cast-btn { padding-left: 14px; padding-right: 14px; line-height: 1.2; }
 /* 2026-12-10：設定選單的隱私權政策連結長得跟按鈕一樣 */
 #homePrivacyLink { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+
+/* 2026-12-10：主頁戳墨丸的墨暈回饋 */
+.cat-poke-ripple {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 8;
+}
+.cat-poke-ripple::before {
+  content: '';
+  position: absolute;
+  left: -22px;
+  top: -22px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid rgba(240, 201, 122, 0.85);
+  box-shadow: 0 0 10px rgba(240, 201, 122, 0.45);
+  animation: catPokeRing 0.55s ease-out forwards;
+}
+.cat-poke-ripple i {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f0c97a;
+  animation: catPokeDot 0.6s ease-out forwards;
+}
+@keyframes catPokeRing {
+  0% { transform: scale(0.25); opacity: 0.95; }
+  100% { transform: scale(1.25); opacity: 0; }
+}
+@keyframes catPokeDot {
+  0% { transform: rotate(var(--a)) translateX(4px) scale(1); opacity: 1; }
+  100% { transform: rotate(var(--a)) translateX(30px) scale(0.3); opacity: 0; }
+}
+
+/* 2026-12-10：封印成功後盤面墨丸的對話泡泡 */
+.board-cat-say {
+  position: absolute;
+  z-index: 18;
+  max-width: min(78%, 240px);
+  padding: 6px 11px;
+  border-radius: 10px;
+  background: #f6ecd6;
+  color: #2a1d10;
+  border: 1.5px solid #2a1d10;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  transform-origin: var(--tail-x, 50%) 100%;
+  animation: boardCatSayPop 0.32s cubic-bezier(0.22, 1.4, 0.36, 1);
+  transition: opacity 0.5s ease;
+}
+html[data-lang="en"] .board-cat-say,
+html[data-lang="ja"] .board-cat-say { word-break: normal; overflow-wrap: break-word; }
+.board-cat-say::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--tail-x, 50%) - 6px);
+  bottom: -7px;
+  width: 10px;
+  height: 10px;
+  background: #f6ecd6;
+  border-right: 1.5px solid #2a1d10;
+  border-bottom: 1.5px solid #2a1d10;
+  transform: rotate(45deg);
+}
+.board-cat-say.below { transform-origin: var(--tail-x, 50%) 0; }
+.board-cat-say.below::after {
+  bottom: auto;
+  top: -7px;
+  transform: rotate(225deg);
+}
+.board-cat-say.is-faded { opacity: 0; }
+@keyframes boardCatSayPop {
+  0% { transform: scale(0.6); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.board-sumimaru.is-talking {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: boardCatTalk 0.6s ease-out;
+}
+@keyframes boardCatTalk {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  25% { transform: translateY(0) scale(1.08, 0.9); }
+  55% { transform: translateY(-5px) scale(0.96, 1.05); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat-poke-ripple::before, .cat-poke-ripple i, .board-cat-say, .board-sumimaru.is-talking { animation: none; }
+}

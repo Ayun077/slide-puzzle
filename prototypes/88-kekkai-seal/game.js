@@ -2127,7 +2127,9 @@
   /** Black Cat (墨丸): twin tails, crimson collar + gold bell, 避 seal */
   let sumimaruBoardSeq = 0;
   function createCatIcon(cx, cy, warned, vermCol, goldCol, bgShellCol) {
-    const g = createSvgEl('g', { transform: `translate(${cx}, ${cy - 3})`, 'pointer-events': 'none' });
+    const outer = createSvgEl('g', { transform: `translate(${cx}, ${cy - 3})`, 'pointer-events': 'none' });
+    const g = createSvgEl('g', { class: 'board-sumimaru' });
+    outer.appendChild(g);
     if (warned) {
       g.appendChild(createSvgEl('rect', { x: -24, y: -23, width: 48, height: 42, rx: 8, ry: 8, fill: 'none', stroke: vermCol, 'stroke-width': 2 }));
     }
@@ -2197,7 +2199,7 @@
     lbl.setAttribute('data-no-i18n', '');
     lbl.textContent = avoidTxt;
     g.appendChild(lbl);
-    return g;
+    return outer;
   }
 
   /** 紙垂（Shide）：結界四角垂掛的白色鋸齒和紙 */
@@ -3153,6 +3155,8 @@
     renderBoard();
     Audio.playVictory();
     playVictoryTrace();
+    clearTimeout(boardCatSayTimer);
+    boardCatSayTimer = setTimeout(() => showBoardCatSay(lvl, flawless), TRACE_MS + 650);
     showSealLine(lvl);
     spawnVictoryParticles();
     updateToolbar();
@@ -3183,6 +3187,67 @@
 
   const TRACE_MS = 1300;
   let stampTimer = null;
+  let boardCatSayTimer = null;
+
+  // 封印成功後，盤面上的墨丸本人冒一句話（跟下方對話列的關卡台詞分開，短短一句）
+  const BOARD_CAT_WIN_LINES = {
+    flawless: [
+      '「一次就封好，乾淨俐落。」',
+      '「零失誤？今晚的罐頭你請。」',
+      '「漂亮，本貓連毛都沒亂。」',
+      '「這手紅線，老宮司看了也會點頭。」'
+    ],
+    normal: [
+      '「封住了。下次手別抖。」',
+      '「呼……紅線差點勒到本貓。」',
+      '「收工！記得先把本貓放出來。」',
+      '「好啦，算你過關。」'
+    ],
+    shaky: [
+      '「繞了好幾圈，總算封上了。」',
+      '「本貓的心臟差點停掉……」',
+      '「下次先想清楚再拉線啦。」'
+    ]
+  };
+
+  function showBoardCatSay(lvl, flawless) {
+    if (!isWon || activeLevel !== lvl) return;
+    const first = (lvl.cats || [])[0];
+    if (!first || !boardSvg.getScreenCTM) return;
+    const ctm = boardSvg.getScreenCTM();
+    if (!ctm) return;
+    const pt = boardSvg.createSVGPoint();
+    pt.x = PAD + first[1] * CELL + CELL / 2;
+    pt.y = PAD + first[0] * CELL + 6;
+    const sp = pt.matrixTransform(ctm);
+    const wr = boardWrap.getBoundingClientRect();
+    const pool = flawless ? BOARD_CAT_WIN_LINES.flawless
+      : (missCount + hintsUsed >= 3 ? BOARD_CAT_WIN_LINES.shaky : BOARD_CAT_WIN_LINES.normal);
+    boardWrap.querySelectorAll('.board-cat-say').forEach((n) => n.remove());
+    const el = document.createElement('div');
+    el.className = 'board-cat-say';
+    el.textContent = pool[Math.floor(Math.random() * pool.length)].replace(/([，。！？、…」])(?=[^，。！？、…」])/g, '$1\u200b');
+    boardWrap.appendChild(el);
+    // 泡泡尖角對準墨丸頭頂；左右夾在盤面內
+    const bw = el.offsetWidth;
+    const bh = el.offsetHeight;
+    const cx = sp.x - wr.left;
+    const left = Math.max(4, Math.min(wr.width - bw - 4, cx - bw / 2));
+    let top = sp.y - wr.top - bh - 10;
+    const below = top < 2;
+    if (below) top = sp.y - wr.top + CELL * ctm.a * 0.8;
+    el.style.left = `${left.toFixed(1)}px`;
+    el.style.top = `${top.toFixed(1)}px`;
+    el.style.setProperty('--tail-x', `${Math.max(14, Math.min(bw - 14, cx - left)).toFixed(1)}px`);
+    el.classList.toggle('below', below);
+    const catG = boardSvg.querySelector('.board-sumimaru');
+    if (catG) {
+      catG.classList.remove('is-talking');
+      void catG.getBBox();
+      catG.classList.add('is-talking');
+    }
+    boardCatSayTimer = setTimeout(() => el.classList.add('is-faded'), 3600);
+  }
 
   /** 過關演出：金光沿紅線走一圈，走完後蓋上「封」印 */
   function playVictoryTrace() {
@@ -3206,7 +3271,7 @@
   }
 
   function showSealStamp() {
-    hideSealStamp();
+    hideSealStamp(true);
     const lvl = activeLevel;
     const names = Solver.yokaiViews(lvl).map((v) => YOKAI_BY_ID[v.yokai.id]).filter(Boolean).map((y) => y.name);
     const st = getStampStyle();
@@ -3269,8 +3334,12 @@
     setTimeout(() => el.remove(), 3600);
   }
 
-  function hideSealStamp() {
+  function hideSealStamp(keepCatSay = false) {
     clearTimeout(stampTimer);
+    if (!keepCatSay) {
+      clearTimeout(boardCatSayTimer);
+      boardWrap.querySelectorAll('.board-cat-say').forEach((n) => n.remove());
+    }
     boardWrap.querySelectorAll('.seal-stamp, .yokai-seal-line, .seal-fx').forEach((n) => n.remove());
     boardWrap.classList.remove('stamp-hit');
   }
@@ -4329,6 +4398,11 @@
       '「嗯……你的手掌比暖桌還熱一點點啦。」',
       '「毛被你摸平了啦……算了，看在你最近辦案很辛苦。」'
     ],
+    wake: [
+      '「……嗯？誰？本貓剛剛才沒有睡著。」',
+      '「吵醒式神是要付代價的，懂嗎？」',
+      '「呼哇……有委託了嗎？」'
+    ],
     petBelly: [
       '「別戳肚皮啦，毛亂掉本貓還要舔半天！」',
       '「幹嘛戳肚子！這可是式神的要害——再戳我要咬人囉！」',
@@ -4478,7 +4552,7 @@
     if (!catBondPill) return;
     const info = getCatBondInfo();
     const buff = meta.cat && meta.cat.buff && meta.cat.buff.left > 0 ? meta.cat.buff : null;
-    catBondPill.innerHTML = `<span>🐾 Lv.${info.lv} <span>${info.title}</span></span>${buff ? `<span class="cat-buff-dot" title="${buff.name}">✦</span>` : ''}`;
+    catBondPill.innerHTML = `<span>Lv.${info.lv} <span>${info.title}</span></span>${buff ? `<span class="cat-buff-dot" title="${buff.name}">✦</span>` : ''}`;
   }
 
   function renderCatFeedPop() {
@@ -4588,11 +4662,35 @@
     });
   }
 
+  // 戳擊回饋：點下去的位置漾開一圈墨暈＋幾滴墨點
+  function spawnCatPokeRipple(clientX, clientY) {
+    const stage = homeCaseCat && homeCaseCat.parentElement;
+    if (!stage) return;
+    const sr = stage.getBoundingClientRect();
+    const el = document.createElement('span');
+    el.className = 'cat-poke-ripple';
+    el.style.left = `${(clientX - sr.left).toFixed(1)}px`;
+    el.style.top = `${(clientY - sr.top).toFixed(1)}px`;
+    for (let i = 0; i < 5; i++) {
+      const d = document.createElement('i');
+      d.style.setProperty('--a', `${i * 72 + 18}deg`);
+      el.appendChild(d);
+    }
+    stage.appendChild(el);
+    setTimeout(() => el.remove(), 700);
+  }
+
+  function catPokeHaptic(ms) {
+    try {
+      if (navigator.vibrate && !Audio.isMuted()) navigator.vibrate(ms);
+    } catch (err) { /* 不支援就算了 */ }
+  }
+
+  let lastCatPokeAt = 0;
   if (homeCaseCat) {
     homeCaseCat.addEventListener('click', (e) => {
       e.stopPropagation();
       e.preventDefault();
-      Audio.playClear();
       const rect = homeCaseCat.getBoundingClientRect();
       const rx = rect.width ? (e.clientX - rect.left) / rect.width : 0.5;
       const ry = rect.height ? (e.clientY - rect.top) / rect.height : 0.5;
@@ -4603,20 +4701,40 @@
       if (onTail) zone = 'tail';
       else if (ry < 0.45) zone = 'head';
 
+      const px = e.clientX || (rect.left + rect.width / 2);
+      const py = e.clientY || (rect.top + rect.height / 2);
+      spawnCatPokeRipple(px, py);
+      Audio.playMew ? Audio.playMew(zone) : Audio.playClear();
+      catPokeHaptic(zone === 'tail' ? 22 : 12);
+
       if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null };
       meta.cat.pets = (meta.cat.pets || 0) + 1;
       addCatBond(1);
       updateCatTrayUI();
 
+      const now = performance.now();
+      const tooFast = now - lastCatPokeAt < 260;
+      lastCatPokeAt = now;
+      const wasAsleep = isHomeCatAsleep();
+
+      homeCaseCat.classList.remove('tilt', 'puff', 'hop');
+      void homeCaseCat.offsetWidth;
+      if (wasAsleep) {
+        // 睡著被戳醒：先縮成一團，再慢慢回到待機
+        triggerHomeCatPokePose('crouch', 900);
+        homeCaseCat.classList.add('puff');
+        showHomeCatLine(HOME_CAT_LINES.wake[Math.floor(Math.random() * HOME_CAT_LINES.wake.length)]);
+        return;
+      }
       if (zone === 'tail') {
         triggerHomeCatPokeJump();
       } else if (zone === 'head') {
-        homeCaseCat.classList.remove('tilt', 'puff', 'hop');
-        void homeCaseCat.offsetWidth;
+        // 摸頭：低頭縮脖子讓你摸
+        if (!tooFast) triggerHomeCatPokePose('crouch', 1100);
         homeCaseCat.classList.add('tilt');
       } else {
-        homeCaseCat.classList.remove('tilt', 'puff', 'hop');
-        void homeCaseCat.offsetWidth;
+        // 戳肚子：嚇得整隻伸長
+        if (!tooFast) triggerHomeCatPokePose('stretch', 1000);
         homeCaseCat.classList.add('puff');
       }
       updateHomeCatBubble(true, zone);
@@ -5797,6 +5915,8 @@
   // Home Screen Sumimaru Roaming & High-Perch Jumping
   // =========================================================
   let triggerHomeCatPokeJump = () => {};
+  let triggerHomeCatPokePose = () => false;
+  let isHomeCatAsleep = () => false;
   function initHomeCatRoam() {
     if (!homeCaseCat) return;
     const stage = homeCaseCat.parentElement;
@@ -5959,6 +6079,19 @@
       }
     }
 
+    // 戳擊：換成指定姿勢一小段時間再回到待機（所有裝扮都有 crouch／stretch 圖）
+    let pokePose = 'crouch';
+    triggerHomeCatPokePose = (pose, ms) => {
+      if (state === 'air' || state === 'crouch' || state === 'land') return false;
+      pendingAction = null;
+      pokePose = pose;
+      state = 'poked';
+      setPose(pose);
+      stateEndAt = performance.now() + ms;
+      return true;
+    };
+    isHomeCatAsleep = () => state === 'sleep' || state === 'settle';
+
     triggerHomeCatPokeJump = () => {
       if (state === 'air' || state === 'crouch') return;
       const m = getMetrics();
@@ -6061,6 +6194,14 @@
               setPose('idle');
               stateEndAt = now + 4000 + Math.random() * 3500;
             }
+          }
+        } else if (state === 'poked') {
+          setPose(pokePose);
+          tilt = 0;
+          if (now >= stateEndAt) {
+            state = 'idle';
+            setPose('idle');
+            stateEndAt = now + 3200 + Math.random() * 3000;
           }
         } else if (state === 'wake') {
           setPose('crouch');

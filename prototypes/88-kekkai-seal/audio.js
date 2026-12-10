@@ -326,6 +326,27 @@
       osc.stop(now + 0.045);
     }
 
+    /** 戳墨丸：短短一聲貓叫似的滑音（摸頭高一點、扯尾巴急一點） */
+    playMew(zone) {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const base = zone === 'head' ? 760 : (zone === 'tail' ? 880 : 680);
+      const len = zone === 'tail' ? 0.12 : 0.17;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(base * 0.82, now);
+      osc.frequency.exponentialRampToValueAtTime(base * 1.25, now + len * 0.35);
+      osc.frequency.exponentialRampToValueAtTime(base * 0.9, now + len);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.07, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + len);
+      osc.connect(gain).connect(this.sfxGain);
+      osc.start(now);
+      osc.stop(now + len + 0.02);
+    }
+
     /** Low muted taiko thud */
     playError() {
       const ctx = this.ensureContext();
