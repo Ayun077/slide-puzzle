@@ -4684,7 +4684,7 @@
     if (rightEl && rightEl.offsetWidth > 0 && rightEl.offsetHeight > 0) {
       out.right_perch = {
         minX: Math.max(0, rightEl.offsetLeft + 10),
-        maxX: Math.min(sw, rightEl.offsetLeft + rightEl.offsetWidth - 10),
+        maxX: Math.min(sw, rightEl.offsetLeft + rightEl.offsetWidth * 0.5), // 右半邊是留聲機
         bottom: Math.round(rightEl.offsetHeight * 0.95)
       };
     }
@@ -6384,7 +6384,7 @@
       let rightLandX = maxX;
       if (perchRightEl && perchRightEl.offsetHeight > 0) {
         rightTopY = -(perchRightEl.offsetHeight * 0.98) + pawPad;
-        rightLandX = Math.max(0, Math.min(maxX, perchRightEl.offsetLeft + perchRightEl.offsetWidth * 0.48 - cw * 0.5));
+        rightLandX = Math.max(0, Math.min(maxX, perchRightEl.offsetLeft + perchRightEl.offsetWidth * 0.24 - cw * 0.5)); // 右半邊放留聲機，墨丸坐左半邊
       }
 
       return { sw, cw, maxX, leftTopY, leftLandX, rightTopY, rightLandX };

@@ -7063,12 +7063,12 @@ html[data-lang="ja"] .board-cat-say { word-break: normal; overflow-wrap: break-w
 
 #shrineOverlay .washi-tabs { margin-top: 10px; }
 
-/* ---------- 首頁留聲機（2026-12-10）：放在右邊書櫃左側的地板上，點了換配樂 ---------- */
+/* ---------- 首頁留聲機（2026-12-10）：擺在右邊書櫃頂的右半邊（原本放地板會跟家具擠在一起），點了換配樂 ---------- */
 .home-gramophone {
   position: absolute;
-  right: calc(100% - 4px);
-  bottom: 1px;
-  width: clamp(50px, 50%, 66px);
+  right: 12%;
+  bottom: 96%;
+  width: clamp(40px, 38%, 50px);
   aspect-ratio: 100 / 112;
   padding: 0;
   border: 0;
