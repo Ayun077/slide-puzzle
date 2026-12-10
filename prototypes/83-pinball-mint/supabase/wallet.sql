@@ -27,15 +27,19 @@
 --   * 通行證點數由手機算：改過的用戶端可以一次領完當季的通行證獎勵（每季每階只能領一次，上限固定）。
 --   * 連勝成就頭銜（tamaun、yakusha）伺服器沒有連勝資料，仍在手機上判斷。
 --
--- 上架前要做：
+-- 2026-12-11 起預設關閉（正式上架）：
+--   test_mode    試玩用的免費解鎖（御守、通行證、撲滿、金錠）
+--   allow_import 「把手機裡買過的外觀搬上伺服器」：手機說有什麼就給什麼，改過的用戶端能白拿整份外觀目錄
+-- 已經建好的資料庫不會被下面的 insert 改到，要另外跑一次：
 --   update public.sp_config set val = false where key in ('test_mode', 'allow_import');
---   （test_mode 關掉試玩用的免費解鎖；allow_import 關掉「把手機裡買過的外觀搬上伺服器」）
+-- 本機測試要打開時：
+--   update public.sp_config set val = true where key = 'test_mode';
 
 create table if not exists public.sp_config (
   key text primary key,
   val boolean not null
 );
-insert into public.sp_config (key, val) values ('test_mode', true), ('allow_import', true) on conflict (key) do nothing;
+insert into public.sp_config (key, val) values ('test_mode', false), ('allow_import', false) on conflict (key) do nothing;
 
 create table if not exists public.sp_wallets (
   uid         uuid primary key,
