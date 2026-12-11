@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+JP:wght@500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=49" />
+  <link rel="stylesheet" href="./style.css?v=51" />
 </head>
 <body>
   <!-- 介面小圖示：復古版畫墨線＋錯位套印向量圖 -->
@@ -83,6 +83,7 @@
 
   <!-- 固定 450×800（與手機 720×1280 同為 9:16）的遊戲畫面，依視窗等比縮放 -->
   <div id="frame">
+  <div id="lampGlow" class="lamp-glow" aria-hidden="true"></div>
   <div class="app">
     <!-- 極簡頂部 HUD -->
     <header class="board hud-top">
@@ -255,11 +256,32 @@
         <button id="introBtn" class="poster-btn" type="button">蓋章上工</button>
         <button id="dailyBtn" class="poster-btn daily" type="button">◆ 今日特勤（5 天挑戰）</button>
         <p class="daily-sub" id="dailySub"></p>
+        <div id="officeRow" class="office-row hidden">
+          <button id="officeBtn" class="office-btn" type="button">人事檔案室<i id="officeDot" class="of-dot hidden"></i></button>
+          <span id="officeLine" class="office-line"></span>
+        </div>
+        <p id="holTag" class="hol-tag hidden"></p>
         <button id="proBannerBtn" class="pro-banner hidden" type="button">★ 總務長豪華包：永久免廣告＋自由選案</button>
         <div class="np-foot poster-foot">
           <span class="muted" id="introGallery"></span>
           <select id="langSel" class="lang-sel" aria-label="Language"></select>
         </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- 人事檔案室：保戶檔案櫃、判例集、合訂本、履歷、魔王來函、辦公桌布置 -->
+  <div id="officeModal" class="modal paper-modal hidden">
+    <div class="paper-wrap">
+      <article class="newspaper office-paper">
+        <header class="np-mast">
+          <div class="np-meta"><span>魔王城總務處</span><span id="ofRank">新進理賠員</span><span>閒人勿入</span></div>
+          <div class="np-title office-title">人事檔案室</div>
+          <div class="np-band"><span>魔物保險公司</span><span id="ofCash">年終獎金 0</span></div>
+        </header>
+        <div id="ofTabs" class="of-tabs" role="tablist"></div>
+        <div id="ofBody" class="of-body"></div>
+        <div class="np-foot"><span class="muted" id="ofFoot"></span><button id="ofClose" class="btn" type="button">回到海報</button></div>
       </article>
     </div>
   </div>
@@ -309,7 +331,7 @@
         <header class="np-mast">
           <div class="np-meta"><span>第 666 期</span><span id="npDate">魔王曆 二週目 週五</span><span>每份 1 G</span></div>
           <div class="np-title">魔界日報</div>
-          <div class="np-band"><span>號外</span><span>本報記者　城門口現場報導</span></div>
+          <div class="np-band"><span id="npBand">號外</span><span>本報記者　城門口現場報導</span></div>
         </header>
         <div class="np-kicker" id="npKicker">號外</div>
         <h2 class="np-headline" id="endTitle">-</h2>
@@ -346,10 +368,11 @@
   <script src="./cards.js?v=9"></script>
   <script src="./events.js?v=8"></script>
   <script src="./portraits.js?v=7"></script>
-  <script src="./i18n/zh-Hans.js?v=12"></script>
-  <script src="./i18n/en.js?v=12"></script>
-  <script src="./i18n/ja.js?v=12"></script>
-  <script src="./i18n/ko.js?v=12"></script>
-  <script src="./game.js?v=49"></script>
+  <script src="./office.js?v=2"></script>
+  <script src="./i18n/zh-Hans.js?v=14"></script>
+  <script src="./i18n/en.js?v=14"></script>
+  <script src="./i18n/ja.js?v=14"></script>
+  <script src="./i18n/ko.js?v=14"></script>
+  <script src="./game.js?v=51"></script>
 </body>
 </html>

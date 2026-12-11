@@ -64,6 +64,10 @@ const WHO = { ...DATA.WHO, ...EV.WHO };
 const ARCS = [...DATA.ARCS.map(a => ({ ...a, pool: 'claim' })), ...EV.EVENTS.map(a => ({ ...a, pool: 'event' }))];
 const { fired_g, fired_c, fired_t, ...restEndings } = DATA.ENDINGS;
 const ENDINGS = { fired_g, fired_c, fired_t, ...EV.ENDINGS, ...restEndings };
+// 外圍系統（人事檔案室）資料：職級解鎖事件與節慶故事線也放進 ARCS，平常抽卡時另外過濾
+const OFFICE = L(window.DESK_OFFICE || { AFTER: {}, CAREER: [{ xp: 0, title: '', gain: '' }], RANK_RELICS: {}, RANK_IDS: [], RANK_ARCS: [], MAIL: [], DECOR_CATS: {}, DECOR: [], HOLIDAYS: [] });
+OFFICE.RANK_ARCS.forEach(a => ARCS.push({ ...a, pool: 'event' }));
+OFFICE.HOLIDAYS.forEach(h => h.arcs.forEach(a => ARCS.push({ ...a, pool: 'event', holiday: h.id })));
 const { makeRng } = window.ProtoAI;
 const $ = id => document.getElementById(id);
 
@@ -366,10 +370,16 @@ const IDENTITIES = L([
   { id: 'kin', name: '魔王的遠房親戚', unlock: 'fired_g', unlockCheck: (k, s) => k === 'fired_g' || (!k.startsWith('fired') && s.reserve >= RESERVE_GOAL), desc: '帶著零用錢上班：現金 +2；勇者特別想打你：勇者 +1。', fx: { g: 2, t: 1 } },
   { id: 'mimic', name: '退休寶箱怪', unlock: 'fired_c', unlockCheck: (k, s) => k === 'fired_c' || (!k.startsWith('fired') && s.m.c >= 8), desc: '魔物都認識你：保戶 +2；現金拿去買新鎖了：現金 −2。', fx: { c: 2, g: -2 } },
   { id: 'auditor', name: '王牌稽查員', unlockCheck: (k, s) => s.fraudsCaught >= 2, desc: '每週免費藍章 +1、每週多 1 件可疑申請；初始現金 −1。', fx: { g: -1 } },
-  { id: 'chief', name: '魔王城總務長', unlockCheck: k => !k.startsWith('fired'), desc: '開局自帶 5G 防禦準備金（直接從正式專員起跳）；初始勇者 +1。', fx: { t: 1 } }
+  { id: 'chief', name: '魔王城總務長', unlockCheck: k => !k.startsWith('fired'), desc: '開局自帶 5G 防禦準備金（直接從正式專員起跳）；初始勇者 +1。', fx: { t: 1 } },
+  // 職級解鎖的身份（資料在 office.js，已翻譯）：不靠結局解鎖，loadIds() 依職級補上
+  ...OFFICE.RANK_IDS.map(i => ({ ...i, unlockCheck: () => false }))
 ]);
 function loadIds() {
-  try { return new Set(['rookie', ...JSON.parse(localStorage.getItem(ID_KEY) || '[]')]); } catch (_) { return new Set(['rookie']); }
+  let ids;
+  try { ids = new Set(['rookie', ...JSON.parse(localStorage.getItem(ID_KEY) || '[]')]); } catch (_) { ids = new Set(['rookie']); }
+  const r = careerRank();
+  OFFICE.RANK_IDS.forEach(i => { if (r >= i.rank) ids.add(i.id); });
+  return ids;
 }
 let pickedId = 'rookie';
 let pinnedProject = 'random';
@@ -438,6 +448,9 @@ const WEEK_NEWS = L([
   { id: 'subsidy', kicker: '城內', head: '總務處發放理賠補助　鼓勵留住保戶', lede: '總務處認為近期退保率偏高，撥出一筆週轉金補貼各窗口。', body: '每天營運成本 −1（最低 0），但週一勇者 +1。', mod: { upkeepExtra: -1, mondayT: 1 }, pics: ['king:smug', 'intern:happy'], props: ['coins'], bg: 'castle', cap: '總務處推著金幣車巡視窗口。' },
   { id: 'holiday', kicker: '生活', head: '魔界三連休　保戶心情大好', lede: '難得的魔界連假，魔物們忙著烤肉野餐，暫時不太計較小細節。', body: '每天保費 +1，突襲門檻提高 1 點。', mod: { incomeBonus: 1, raidOffset: -1 }, pics: ['slime:happy', 'mimic:happy'], props: ['ribbon'], bg: 'dungeon', cap: '史萊姆與寶箱怪在地城廣場野餐。' }
 ]);
+
+// 節慶頭條只在節慶期間的第 1 週出現；合訂本與續玩存檔要查得到
+const ALL_NEWS = [...WEEK_NEWS, ...OFFICE.HOLIDAYS.map(h => h.news)];
 
 // ---------- 主線進度：防禦準備金 & 職等晉升 ----------
 const RESERVE_GOAL = 24;
@@ -548,7 +561,7 @@ function sortLeastSeen(list, keyFn, prefix, rng) {
 // 跨局全局防重複洗牌：永遠優先抽累計出現次數最少（從沒看過優先）的故事線
 function pickRunArcs(rng) {
   const take = (pool, must, n) => {
-    const list = ARCS.filter(a => a.pool === pool);
+    const list = ARCS.filter(a => a.pool === pool && arcOpen(a));
     const mustSorted = sortLeastSeen(list.filter(a => must.includes(a.id)), a => a.id, 'arc', rng);
     const first = mustSorted[0];
     const others = sortLeastSeen(list.filter(a => a !== first), a => a.id, 'arc', rng);
@@ -557,6 +570,188 @@ function pickRunArcs(rng) {
   const picked = [...take('claim', STARTERS.claim, ARCS_PER_RUN.claim), ...take('event', STARTERS.event, ARCS_PER_RUN.event)];
   bumpSeen('arc', picked.map(a => a.id));
   return picked;
+}
+
+// ---------- 外圍系統：人事檔案室（跨局存檔 monsterDesk.office） ----------
+// who：每位角色 { s 見過, p 理賠過, c 識破詐保 }；done：走完的故事線；cases／used：判例（被鑽漏洞的申請書、援引次數）
+// xp 年資、cash 年終獎金、runs 局數；owned／on 辦公桌布置；mail 今天的魔王來函
+const OFFICE_KEY = 'monsterDesk.office';
+let officeCache = null;
+function loadOffice() {
+  if (officeCache) return officeCache;
+  let o = null;
+  try { o = JSON.parse(localStorage.getItem(OFFICE_KEY) || 'null'); } catch (_) {}
+  if (!o || typeof o !== 'object') {
+    // 第一次開檔案室的舊玩家：依已剪下的結局補發年資與獎金
+    const n = loadEndings().size;
+    o = { xp: n * 2, cash: n * 10, runs: n };
+  }
+  o.who = o.who || {}; o.done = o.done || []; o.cases = o.cases || {}; o.used = o.used || {};
+  o.owned = o.owned || []; o.on = o.on || {};
+  o.xp = o.xp || 0; o.cash = o.cash || 0; o.runs = o.runs || 0;
+  officeCache = o;
+  return o;
+}
+function saveOffice() { try { localStorage.setItem(OFFICE_KEY, JSON.stringify(loadOffice())); } catch (_) {} }
+function careerRank(xp = loadOffice().xp) {
+  let r = 0;
+  OFFICE.CAREER.forEach((c, i) => { if (xp >= c.xp) r = i; });
+  return r;
+}
+const relicOpen = id => careerRank() >= (OFFICE.RANK_RELICS[id] || 0);
+const arcOpen = a => !a.holiday && careerRank() >= (a.rank || 0);
+const MAIN_ARC_WHO = new Set(ARCS.map(a => a.who));
+
+function officeWho(key, field) {
+  if (!key || !WHO[key]) return;
+  const o = loadOffice();
+  const w = o.who[key] || (o.who[key] = { s: 0, p: 0, c: 0 });
+  w[field] = (w[field] || 0) + 1;
+  saveOffice();
+}
+function officeArcDone(id) {
+  const o = loadOffice();
+  if (!o.done.includes(id)) { o.done.push(id); saveOffice(); }
+}
+// 判例：記下是哪一張申請書鑽了漏洞（存參照，換語言也能顯示對應譯文）
+function caseRef(item) {
+  if (item.kind === 'arc') return `a:${item.arc.id}:${state.arcs[item.arc.id].node}`;
+  if (item.kind === 'raid') return `r:${RAIDS.indexOf(item.card)}`;
+  if (item.kind === 'rare') return `x:${item.card.id}:${item.card.who || ''}`;
+  return null;
+}
+function officeCase(k, item) {
+  const ref = caseRef(item);
+  if (!ref || !CLAUSES[k]) return;
+  const o = loadOffice();
+  const list = o.cases[k] || (o.cases[k] = []);
+  if (!list.includes(ref)) { list.push(ref); if (list.length > 8) list.shift(); saveOffice(); }
+}
+function officeUsed(k) {
+  if (!CLAUSES[k]) return;
+  const o = loadOffice();
+  o.used[k] = (o.used[k] || 0) + 1;
+  saveOffice();
+}
+function resolveCase(ref) {
+  const [t, a, b] = ref.split(':');
+  if (t === 'a') {
+    const arc = ARCS.find(x => x.id === a);
+    const n = arc && arc.nodes[b];
+    return n ? { who: n.who || arc.who, text: n.text } : null;
+  }
+  if (t === 'r') { const r = RAIDS[Number(a)]; return r ? { who: r.who, text: r.text } : null; }
+  if (t === 'x') { const r = RARES.find(x => x.id === a); return r ? { who: b || r.who, text: r.text } : null; }
+  return null;
+}
+function afterOpen(k) {
+  const o = loadOffice();
+  if (o.done.some(id => { const a = ARCS.find(x => x.id === id); return a && a.who === k; })) return true;
+  return !MAIN_ARC_WHO.has(k) && ((o.who[k] || {}).p || 0) >= 3;
+}
+
+// 節慶：網址 ?holiday=xmas／halloween／lunar 可強制指定，?holiday=none 關閉
+function activeHoliday() {
+  const q = new URLSearchParams(location.search).get('holiday');
+  if (q) return OFFICE.HOLIDAYS.find(h => h.id === q) || null;
+  const d = new Date();
+  const t = `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return OFFICE.HOLIDAYS.find(h => (h.from <= h.to ? (t >= h.from && t <= h.to) : (t >= h.from || t <= h.to))) || null;
+}
+
+// 魔王來函：每天依日期固定一封，任何一局結算時達成就能領
+function hashStr(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+function todayMail() {
+  const o = loadOffice();
+  const day = todayKey();
+  if (!o.mail || o.mail.day !== day) {
+    const pick = OFFICE.MAIL[hashStr(`${day}#mail`) % OFFICE.MAIL.length];
+    o.mail = { day, id: pick.id, done: false, claimed: false, read: false };
+    saveOffice();
+  }
+  return { ...o.mail, letter: OFFICE.MAIL.find(m => m.id === o.mail.id) || OFFICE.MAIL[0] };
+}
+const MAIL_CHECK = {
+  m_fraud: s => s.fraudsCaught >= 2,
+  m_clause: s => s.clauseUsedTotal >= 3,
+  m_survive: (s, k) => !k.startsWith('fired'),
+  m_clients: s => s.m.c >= 8,
+  m_calm: (s, k) => !k.startsWith('fired') && s.m.t <= 3,
+  m_order: s => s.directivesDone >= 1,
+  m_learn: s => s.learned.size >= 3,
+  m_arcs: s => Object.values(s.arcs).filter(a => a.done && a.started).length >= 2,
+  m_project: s => Object.values(PROJECTS).some(p => s.flags[p.flag]),
+  m_daily: (s, k) => k === 'daily_win',
+  m_gentle: (s, k) => !k.startsWith('fired') && (s.denyTotal || 0) <= 3,
+  m_reserve: s => s.reserve >= RESERVE_GOAL
+};
+const MAIL_REWARD = { cash: 40, xp: 1 };
+const RANK_UP_CASH = 50;
+
+// 年資與年終獎金：被開除 1／撐到結局 2，每完成 1 個委託 +1，剪到新結局 +1
+// 同一局可能因求情復職、無盡模式而結算不只一次：只補發比上次多的部分
+function runAward(kind, isNew) {
+  const fired = kind.startsWith('fired');
+  const stars = fired ? 0 : state.goals.filter(g => g.check(state)).length;
+  return {
+    xp: (fired ? 1 : 2) + stars + (isNew ? 1 : 0),
+    cash: (fired ? 10 : 25) + stars * 10 + (isNew ? 15 : 0)
+  };
+}
+// 加年資並處理升職；回傳升上的職級（可能一次升好幾級）
+function gainXp(n) {
+  const o = loadOffice();
+  const before = careerRank(o.xp);
+  o.xp += n;
+  const after = careerRank(o.xp);
+  const ups = [];
+  for (let r = before + 1; r <= after; r++) { o.cash += RANK_UP_CASH; ups.push(OFFICE.CAREER[r]); }
+  saveOffice();
+  return ups;
+}
+function rankUpHtml(ups) {
+  return ups.map(c => `<div class="np-unlock">${T('升職！現在是「{0}」，年終獎金 +{1}', c.title, RANK_UP_CASH)}${c.gain ? `<br><small>${T('解鎖：{0}', c.gain)}</small>` : ''}</div>`).join('');
+}
+function officeRunEnd(kind, isNew) {
+  const o = loadOffice();
+  const award = runAward(kind, isNew);
+  const given = state.officeGiven || { xp: 0, cash: 0 };
+  const dx = Math.max(0, award.xp - given.xp), dc = Math.max(0, award.cash - given.cash);
+  if (!state.officeGiven) o.runs += 1;
+  state.officeGiven = { xp: Math.max(award.xp, given.xp), cash: Math.max(award.cash, given.cash) };
+  o.cash += dc;
+  const ups = dx ? gainXp(dx) : [];
+  let html = '';
+  if (dx || dc) {
+    const r = careerRank();
+    const next = OFFICE.CAREER[r + 1];
+    const prog = next ? T('{0}・年資 {1}/{2}', OFFICE.CAREER[r].title, loadOffice().xp, next.xp) : T('{0}・年資 {1}', OFFICE.CAREER[r].title, loadOffice().xp);
+    html += `<div class="np-office">${T('人事室：年資 +{0}、年終獎金 +{1}（{2}）', dx, dc, prog)}</div>`;
+  }
+  html += rankUpHtml(ups);
+  const m = todayMail();
+  if (!m.done && MAIL_CHECK[m.id] && MAIL_CHECK[m.id](state, kind)) {
+    loadOffice().mail.done = true;
+    saveOffice();
+    html += `<div class="np-unlock">${T('魔王來函「{0}」達成！回到海報的人事檔案室領取。', m.letter.task)}</div>`;
+  }
+  saveOffice();
+  return html;
+}
+
+// 辦公桌布置：每類第一件是預設；豪華版限定的跟著豪華包走
+function decorOwned(it) {
+  if (it.pro) return PLATFORM.isPro();
+  if (!it.price) return true;
+  return loadOffice().owned.includes(it.id);
+}
+function decorOn(cat) {
+  const o = loadOffice();
+  const it = OFFICE.DECOR.find(d => d.id === o.on[cat] && d.cat === cat);
+  return it && decorOwned(it) ? it.id : (OFFICE.DECOR.find(d => d.cat === cat) || {}).id;
+}
+function applyDecor() {
+  Object.keys(OFFICE.DECOR_CATS).forEach(c => { document.documentElement.dataset[`d${c[0].toUpperCase()}${c.slice(1)}`] = decorOn(c) || ''; });
 }
 
 // ---------- 3D 實體理賠辦公桌、廣播跑馬燈與展開抽屜 ----------
@@ -849,7 +1044,8 @@ function saveActiveRun(phase = 'card', extra = {}) {
       denyTotal: state.denyTotal || 0, denyStreak: state.denyStreak || 0,
       denyByWho: state.denyByWho || {}, grudgeWho: state.grudgeWho || null,
       isFirstRun: !!state.isFirstRun, rookieRun: !!state.rookieRun, revived: !!state.revived, endless: !!state.endless,
-      daily: !!state.daily, dailyKey: state.dailyKey || null,
+      daily: !!state.daily, dailyKey: state.dailyKey || null, holiday: state.holiday || null,
+      officeGiven: state.officeGiven || null,
       queue: state.queue.map(encodeQueueItem).filter(Boolean)
     };
     localStorage.setItem(RUN_SAVE_KEY, JSON.stringify(snap));
@@ -873,7 +1069,7 @@ function resumeActiveRun() {
   const rng = makeRng(String(Date.now()));
   const runArcs = raw.runArcIds.map(id => ARCS.find(a => a.id === id)).filter(Boolean);
   const goals = raw.goalIds.map(id => GOALS.find(g => g.id === id)).filter(Boolean);
-  const news = WEEK_NEWS.find(n => n.id === raw.newsId) || WEEK_NEWS[0];
+  const news = ALL_NEWS.find(n => n.id === raw.newsId) || WEEK_NEWS[0];
   const directive = DIRECTIVES.find(d => d.text === raw.dirText) || DIRECTIVES[0];
   const usedDirectives = (raw.usedDirTexts || []).map(t => DIRECTIVES.find(d => d.text === t)).filter(Boolean);
   const queue = (raw.queue || []).map(decodeQueueItem).filter(Boolean);
@@ -900,7 +1096,8 @@ function resumeActiveRun() {
     denyByWho: raw.denyByWho || {}, grudgeWho: raw.grudgeWho || null,
     isFirstRun: !!raw.isFirstRun, rookieRun: !!raw.rookieRun, revived: !!raw.revived, endless: !!raw.endless,
     daily: !!raw.daily, dailyKey: raw.dailyKey || null,
-    dailyMod: raw.daily ? getTodayMod(raw.dailyKey || todayKey()) : null
+    dailyMod: raw.daily ? getTodayMod(raw.dailyKey || todayKey()) : null,
+    holiday: raw.holiday || null, officeGiven: raw.officeGiven || null
   };
   ['introModal', 'endModal', 'weekModal', 'relicModal'].forEach(id => $(id).classList.add('hidden'));
   const boardEl = document.querySelector('.board');
@@ -1128,6 +1325,15 @@ function initGame(seedOverride = null) {
   const rng = makeRng(seed);
   const isFirstRun = !seedOverride && !store.get(ONBOARD_KEY) && loadEndings().size === 0;
   let runArcs = pickRunArcs(rng);
+  // 節慶期間：把 1 條事件換成節慶故事線（新手第一局與今日特勤不換）
+  const hol = activeHoliday();
+  const holArcs = hol && !isFirstRun && !(seedOverride && seedOverride.startsWith('daily-'))
+    ? sortLeastSeen(ARCS.filter(a => a.holiday === hol.id), a => a.id, 'arc', rng) : [];
+  if (holArcs.length) {
+    const idx = runArcs.map(a => a.pool).lastIndexOf('event');
+    if (idx >= 0) runArcs[idx] = holArcs[0]; else runArcs.push(holArcs[0]);
+    bumpSeen('arc', [holArcs[0].id]);
+  }
   if (isFirstRun) {
     ['mimic', 'dragon', 'hero'].forEach(reqId => {
       if (!runArcs.some(a => a.id === reqId)) {
@@ -1165,7 +1371,7 @@ function initGame(seedOverride = null) {
     raidsSeen: 0, raidsThisWeek: 0, directive: null, usedDirectives: [], directivesDone: 0,
     weekStart: { ...START }, weekStartReserve: 0, learnedThisWeek: 0, clauseUsedThisWeek: 0, clauseUsedTotal: 0,
     siegeFreeClause: false, lastWeekNote: '', formNo: 0,
-    weekOffer: null, weekPickedClause: null,
+    weekOffer: null, weekPickedClause: null, holiday: holArcs.length ? hol.id : null,
     clients: rng.shuffle(CLIENT_POOL.filter(k => !['dragon', 'vampire'].includes(k))).slice(0, START.c)
   };
   ['endModal', 'weekModal', 'relicModal'].forEach(id => $(id).classList.add('hidden'));
@@ -1191,10 +1397,10 @@ const dayIndex = () => (state.week - 1) * 5 + state.day;
 // ---------- 辦公桌小物配給單（含每次配給限 1 次重抽） ----------
 function openRelicModal(isOnboarding, summaryHtml = '', rerolled = false, prevIds = []) {
   const owned = new Set(state.relics);
-  const allUnowned = RELICS.filter(r => !owned.has(r.id));
+  const allUnowned = RELICS.filter(r => !owned.has(r.id) && relicOpen(r.id));
   const fresh = allUnowned.filter(r => !prevIds.includes(r.id));
   const avail = state.rng.shuffle(fresh.length >= 2 ? fresh : allUnowned);
-  const count = isOnboarding ? 3 : (state.lastDirectiveOk ? 3 : 2);
+  const count = (isOnboarding ? 3 : (state.lastDirectiveOk ? 3 : 2)) + (state.identity === 'veteran' && !isOnboarding ? 1 : 0);
   const picks = avail.slice(0, count);
   if (!picks.length) { isOnboarding ? startDay() : startWeek(); return; }
 
@@ -1291,7 +1497,7 @@ function startWeek() {
     const alive = state.runArcs.filter(a => !state.arcs[a.id].done).length;
     if (alive < 6) {
       const usedIds = new Set(state.runArcs.map(a => a.id));
-      const fresh = sortLeastSeen(ARCS.filter(a => !usedIds.has(a.id)), a => a.id, 'arc', state.rng).slice(0, 8);
+      const fresh = sortLeastSeen(ARCS.filter(a => !usedIds.has(a.id) && arcOpen(a)), a => a.id, 'arc', state.rng).slice(0, 8);
       if (fresh.length) {
         fresh.forEach(a => {
           state.runArcs.push(a);
@@ -1451,9 +1657,11 @@ function startFirstWeekColdOpen() {
   state.usedDirectives.push(state.directive);
   bumpSeen('dir', [state.directive.text]);
   const newsPool = sortLeastSeen(WEEK_NEWS.filter(n => !state.usedNews.includes(n.id)), n => n.id, 'news', state.rng);
-  state.news = newsPool[0];
+  const holNews = state.holiday && (OFFICE.HOLIDAYS.find(h => h.id === state.holiday) || {}).news;
+  state.news = holNews || newsPool[0];
   state.usedNews.push(state.news.id);
   bumpSeen('news', [state.news.id]);
+  if (holNews) showToast(T('{0}限定', (OFFICE.HOLIDAYS.find(h => h.id === state.holiday) || {}).name), holNews.head, holNews.body);
   state.weekStart = { ...state.m };
   state.weekStartReserve = state.reserve;
   state.learnedThisWeek = 0;
@@ -1748,6 +1956,10 @@ function showCard() {
   if (!item) return;
   state.waitingNext = false;
   const card = cardOf(item);
+  if (item.kind !== 'coldopen' && item.kind !== 'finale') {
+    officeWho(card.whoKey, 's');
+    if (item.kind === 'rush' && item.card.b) officeWho(item.card.b.who, 's');
+  }
   if (item.kind !== 'fraud' && !card.noVerify && CLIENT_POOL.includes(card.whoKey)) {
     ensureClientInRoster(card.whoKey);
   }
@@ -1987,6 +2199,7 @@ function choose(side, stampPt = null) {
     const isFraud = item.kind === 'fraud';
     if (isFraud) {
       state.fraudsCaught += 1;
+      officeWho(card.whoKey, 'c');
       state.fraudsThisWeek += 1;
       const dm = state.dailyMod && state.dailyMod.fx;
       const baseCash = (dm && dm.fraudCash) ? dm.fraudCash : 2;
@@ -2019,7 +2232,9 @@ function choose(side, stampPt = null) {
     if (item.kind === 'arc') state.arcs[item.arc.id].done = true;
   } else {
     opt = effective(card, side);
+    if (side === 'right' && item.kind !== 'fraud' && item.kind !== 'rush') officeWho(card.whoKey, 'p');
     if (opt.viaClause) {
+      officeUsed(opt.key);
       state.clauseUsedThisWeek += 1;
       state.clauseUsedTotal += 1;
       opt.fx.g = (opt.fx.g || 0) + 1;
@@ -2123,6 +2338,7 @@ function choose(side, stampPt = null) {
     metaHtml = clientNote() + fraudNote + clauseBonusNote + denyWarn;
     if (relicRes.notes.length) metaHtml += relicRes.notes.map(t => `<span class="relic-trig">${t}</span>`).join('');
     if (opt.learn) {
+      officeCase(opt.learn, item);
       if (!state.learned.has(opt.learn)) {
         state.learned.add(opt.learn);
         state.learnedThisWeek += 1;
@@ -2140,7 +2356,7 @@ function choose(side, stampPt = null) {
         st.node = opt.next; st.nextDay = dayIndex() + 1;
         metaHtml += `<span class="cont">${T('這件事還沒完……')}</span>`;
         if (PROJECTS[item.arc.id] && !popProjId) popProjId = item.arc.id;
-      } else st.done = true;
+      } else { st.done = true; officeArcDone(item.arc.id); }
     }
   }
 
@@ -2733,6 +2949,10 @@ function ending(kind, sub) {
   const done = state.goals.map(g => ({ g, ok: !kind.startsWith('fired') && g.check(state) }));
   const stars = done.filter(d => d.ok).length;
   state.grade = grade(kind, stars);
+  const officeNote = officeRunEnd(kind, isNew);
+  const hol = state.holiday && OFFICE.HOLIDAYS.find(h => h.id === state.holiday);
+  $('npBand').textContent = hol ? hol.band : T('號外');
+  $('endModal').classList.toggle('holiday-ed', !!hol);
   $('npDate').textContent = T('魔王曆 第 {0} 週・{1}', state.week, DAY_NAMES[Math.min(state.day, 4)]);
   $('npKicker').textContent = n.kicker;
   $('endTitle').textContent = n.head;
@@ -2752,7 +2972,7 @@ function ending(kind, sub) {
     <div class="np-grade">${T('年度考績')}　<b>${state.grade}</b></div>
     <div>${METER_NAME.g} <b>${g}</b>・${METER_NAME.c} <b>${c}</b>・${METER_NAME.t} <b>${t}</b></div>
     <div class="np-sub-stats">${scoreTxt}${rankTxt}</div>
-    ${done.length ? `<div class="np-goals">${done.map(d => `<div>${d.ok ? '■' : '□'} ${d.g.text}</div>`).join('')}</div>` : ''}${fired ? '' : bestNote}${unlockNote}`;
+    ${done.length ? `<div class="np-goals">${done.map(d => `<div>${d.ok ? '■' : '□'} ${d.g.text}</div>`).join('')}</div>` : ''}${fired ? '' : bestNote}${unlockNote}${officeNote}`;
   $('npNew').classList.toggle('hidden', !isNew);
   renderGallery(got, kind);
   const endRev = $('endReviveBtn');
@@ -2849,6 +3069,223 @@ document.querySelectorAll('.paper-modal').forEach(m => {
   new MutationObserver(() => fitPaper(m)).observe(m, { attributes: true, attributeFilter: ['class'] });
 });
 
+// ---------- 人事檔案室（海報上的外圍系統入口） ----------
+const OF_TABS = L([
+  { id: 'files', name: '檔案櫃' }, { id: 'cases', name: '判例集' }, { id: 'papers', name: '合訂本' },
+  { id: 'career', name: '履歷' }, { id: 'mail', name: '來函' }, { id: 'decor', name: '布置' }
+]);
+const ofState = { tab: 'files', who: null, paper: null };
+// 檔案卡上的三枚小印只放得下一個字：各語言自己挑字，說明寫在頁尾（見＝見過…）
+const SEAL_LANGS = { en: ['S', 'P', 'C'], ja: ['見', '払', '破'], ko: ['봄', '보', '적'], 'zh-Hans': ['见', '赔', '识'] };
+const SEALS = SEAL_LANGS[LANG] || ['見', '賠', '識'];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function mailBadge() {
+  const m = todayMail();
+  return !m.read || (m.done && !m.claimed);
+}
+function openOffice(tab = null) {
+  if (tab) ofState.tab = tab;
+  ofState.paper = null;
+  renderOffice();
+  $('officeModal').classList.remove('hidden');
+  $('ofBody').scrollTop = 0;
+  SFX.tick();
+}
+function closeOffice() {
+  $('officeModal').classList.add('hidden');
+  renderIntro();
+}
+function renderOffice() {
+  const o = loadOffice();
+  const r = careerRank();
+  $('ofRank').textContent = OFFICE.CAREER[r].title;
+  $('ofCash').textContent = T('年終獎金 {0}', o.cash);
+  $('ofTabs').innerHTML = OF_TABS.map(t => `<button type="button" class="${t.id === ofState.tab ? 'on' : ''}" data-tab="${t.id}">${t.name}${t.id === 'mail' && mailBadge() ? '<i class="of-dot"></i>' : ''}</button>`).join('');
+  const body = { files: ofFiles, cases: ofCases, papers: ofPapers, career: ofCareer, mail: ofMail, decor: ofDecor }[ofState.tab] || ofFiles;
+  $('ofBody').innerHTML = body();
+  $('ofFoot').textContent = { files: T('見＝見過・賠＝理賠過・識＝識破詐保'), cases: T('被鑽過的漏洞都會記在這裡'), papers: T('點一下看過的報紙可以重看'), career: T('每局結算累積年資'), mail: T('每天換一封'), decor: T('布置在窗口立刻生效') }[ofState.tab] || '';
+}
+
+function ofFiles() {
+  const o = loadOffice();
+  const keys = Object.keys(WHO);
+  const met = keys.filter(k => (o.who[k] || {}).s).length;
+  const aft = keys.filter(afterOpen).length;
+  const sel = ofState.who && WHO[ofState.who] ? ofState.who : null;
+  let detail = `<p class="of-hint">${T('點一張檔案卡看詳細紀錄')}</p>`;
+  if (sel) {
+    const w = o.who[sel] || { s: 0, p: 0, c: 0 };
+    const known = w.s > 0;
+    const story = afterOpen(sel)
+      ? `<p class="of-after"><b>${T('後日談')}</b>${OFFICE.AFTER[sel] || ''}</p>`
+      : `<p class="of-lock">${MAIN_ARC_WHO.has(sel) ? T('走完以牠為主角的故事線後，解鎖後日談。') : T('理賠過 3 次後，解鎖後日談。')}</p>`;
+    detail = `<div class="of-detail"><span class="of-ava big${known ? '' : ' unknown'}">${portrait(sel, known ? 'happy' : null)}</span><div>
+      <b>${known ? WHO[sel].name : T('？？？')}</b>
+      <small>${known ? T('見過 {0} 次・理賠 {1} 次・識破 {2} 次', w.s, w.p || 0, w.c || 0) : T('還沒來過窗口')}</small>
+      ${known ? story : ''}</div></div>`;
+  }
+  const grid = keys.map(k => {
+    const w = o.who[k] || { s: 0, p: 0, c: 0 };
+    const known = w.s > 0;
+    return `<button type="button" class="of-file${known ? '' : ' unknown'}${k === sel ? ' on' : ''}" data-who="${k}">
+      <span class="of-ava">${portrait(k, null)}</span>
+      <b>${known ? WHO[k].name : T('？？？')}</b>
+      <span class="of-seals"><i class="${w.s ? 'on' : ''}">${SEALS[0]}</i><i class="${w.p ? 'on' : ''}">${SEALS[1]}</i><i class="${w.c ? 'on' : ''}">${SEALS[2]}</i></span>
+      ${afterOpen(k) ? `<em>${T('後日談')}</em>` : ''}</button>`;
+  }).join('');
+  return `<div class="of-count">${T('建檔 {0}/{1}・後日談 {2}/{3}', met, keys.length, aft, keys.length)}</div>${detail}<div class="of-grid">${grid}</div>`;
+}
+
+function ofCases() {
+  const o = loadOffice();
+  const total = Object.values(o.cases).reduce((n, l) => n + l.length, 0);
+  const rows = Object.entries(CLAUSES).map(([k, c]) => {
+    const list = (o.cases[k] || []).map(resolveCase).filter(Boolean);
+    const used = o.used[k] || 0;
+    const cases = list.length
+      ? `<ul>${list.map(x => `<li><b>${WHO[x.who] ? WHO[x.who].name : ''}</b>${esc(x.text)}</li>`).join('')}</ul>`
+      : `<p class="of-none">${T('還沒有魔物鑽過這條漏洞。')}</p>`;
+    return `<div class="of-case${list.length ? '' : ' none'}"><div class="of-case-h"><b>${c.name}</b><span>${T('判例 {0}・援引 {1} 次', list.length, used)}</span></div><p class="of-case-d">${c.desc}</p>${cases}</div>`;
+  }).join('');
+  return `<div class="of-count">${T('累計判例 {0} 件', total)}</div>${rows}`;
+}
+
+function ofPapers() {
+  if (ofState.paper) return ofReprint();
+  const seen = loadSeen();
+  const got = loadEndings();
+  const news = ALL_NEWS.map(n => {
+    const ok = (seen[`news:${n.id}`] || 0) > 0;
+    const hol = OFFICE.HOLIDAYS.find(h => h.news.id === n.id);
+    return `<button type="button" class="of-paper${ok ? '' : ' lock'}" ${ok ? `data-paper="n:${n.id}"` : 'disabled'}><i>${ok ? n.kicker : '？'}</i><span>${ok ? n.head : (hol ? T('{0}限定頭條', hol.name) : T('還沒看過'))}</span></button>`;
+  }).join('');
+  const ends = Object.keys(ENDINGS).map(k => {
+    const ok = got.has(k);
+    const head = (NEWS[k] && NEWS[k].head) || ENDINGS[k].title;
+    return `<button type="button" class="of-paper${ok ? '' : ' lock'}" ${ok ? `data-paper="e:${k}"` : 'disabled'}><i>${ok ? ((NEWS[k] && NEWS[k].kicker) || T('頭條')) : '？'}</i><span>${ok ? head : T('還沒剪到')}</span></button>`;
+  }).join('');
+  const nSeen = ALL_NEWS.filter(n => (seen[`news:${n.id}`] || 0) > 0).length;
+  return `<div class="of-sec">${T('週一早報 {0}/{1}', nSeen, ALL_NEWS.length)}</div><div class="of-papers">${news}</div>
+    <div class="of-sec">${T('結局頭版 {0}/{1}', got.size, Object.keys(ENDINGS).length)}</div><div class="of-papers">${ends}</div>`;
+}
+function ofReprint() {
+  const [t, id] = ofState.paper.split(':');
+  let n, text, band;
+  if (t === 'n') {
+    n = ALL_NEWS.find(x => x.id === id);
+    if (!n) { ofState.paper = null; return ofPapers(); }
+    text = `<p>${n.lede}</p><p class="np-lead">${n.body}</p>`;
+    band = T('晨間版・重印');
+  } else {
+    const e = ENDINGS[id];
+    if (!e) { ofState.paper = null; return ofPapers(); }
+    n = NEWS[id] || { kicker: T('頭條'), head: e.title, pics: ['king'], bg: 'castle', cap: '' };
+    text = `<p>${e.desc}</p>`;
+    band = T('號外・重印');
+  }
+  return `<button type="button" class="btn of-back" data-back="1">${T('← 回到合訂本')}</button>
+    <div class="of-reprint"><div class="np-band"><span>${T('魔界日報')}</span><span>${band}</span></div>
+    <div class="np-kicker">${n.kicker}</div><h3 class="np-headline">${n.head}</h3>
+    <div class="np-body"><figure class="np-photo"><div>${newsPhoto(n.pics, n.bg, n.snow, n.props)}</div><figcaption>${n.cap || ''}</figcaption></figure><div class="np-text">${text}</div></div></div>`;
+}
+
+function ofCareer() {
+  const o = loadOffice();
+  const r = careerRank();
+  const cur = OFFICE.CAREER[r], next = OFFICE.CAREER[r + 1];
+  const pct = next ? Math.round(((o.xp - cur.xp) / (next.xp - cur.xp)) * 100) : 100;
+  const list = OFFICE.CAREER.map((c, i) => `<li class="${i < r ? 'done' : i === r ? 'now' : 'lock'}"><b>${c.title}</b><small>${T('年資 {0}', c.xp)}</small>${c.gain ? `<span>${c.gain}</span>` : ''}</li>`).join('');
+  return `<div class="of-rank-now"><b>${cur.title}</b><span>${next ? T('年資 {0}/{1}，下一級「{2}」', o.xp, next.xp, next.title) : T('年資 {0}・已是最高職級', o.xp)}</span>
+      <div class="of-bar"><i style="width:${pct}%"></i></div></div>
+    <ol class="of-ranks">${list}</ol>
+    <p class="of-rule">${T('每局結算：被開除 +1、撐到結局 +2；每完成 1 個委託 +1、剪到新結局 +1。每升一級，年終獎金 +{0}。', RANK_UP_CASH)}</p>
+    <p class="of-rule">${T('累計上班 {0} 局・剪報 {1}/{2}', o.runs, loadEndings().size, Object.keys(ENDINGS).length)}</p>`;
+}
+
+function ofMail() {
+  const m = todayMail();
+  if (!m.read) { loadOffice().mail.read = true; saveOffice(); }
+  const status = m.claimed
+    ? `<div class="of-status done">${T('已領取。明天會有新的來函。')}</div>`
+    : (m.done
+      ? `<button type="button" class="btn primary of-claim" data-claim="1">${T('領取：年終獎金 +{0}・年資 +{1}', MAIL_REWARD.cash, MAIL_REWARD.xp)}</button>`
+      : `<div class="of-status">${T('尚未達成（任何一局結算時達成都算）')}</div>`);
+  return `<div class="of-letter"><div class="of-letter-h"><span>${T('魔王來函')}</span><span>${m.day}</span></div>
+    <p class="of-letter-t">${m.letter.text}</p><p class="of-sig">${T('——魔王')}</p>
+    <div class="of-task"><b>${T('本日交辦')}</b>${m.letter.task}</div>${status}</div>`;
+}
+function claimMail() {
+  const o = loadOffice();
+  if (!o.mail || !o.mail.done || o.mail.claimed) return;
+  o.mail.claimed = true;
+  o.cash += MAIL_REWARD.cash;
+  saveOffice();
+  const ups = gainXp(MAIL_REWARD.xp);
+  SFX.goal();
+  showToast(T('魔王來函'), T('年終獎金 +{0}・年資 +{1}', MAIL_REWARD.cash, MAIL_REWARD.xp), ups.length ? T('升職！現在是「{0}」', ups[ups.length - 1].title) : T('魔王：「下不為例。」'));
+  renderOffice();
+}
+
+function ofDecor() {
+  const o = loadOffice();
+  const r = careerRank();
+  const pv = `<div class="of-pv"><div class="pv-card"><span class="pv-stamp ok">${T('核准')}</span><span class="pv-stamp deny">${T('駁回')}</span><span class="pv-stamp clause">${T('依條款')}</span></div><div class="pv-lamp"></div></div>`;
+  const cats = Object.entries(OFFICE.DECOR_CATS).map(([c, name]) => {
+    const on = decorOn(c);
+    const items = OFFICE.DECOR.filter(d => d.cat === c).map(d => {
+      let tag, cls = '';
+      if (d.id === on) { tag = T('使用中'); cls = ' on'; }
+      else if (decorOwned(d)) tag = T('換上');
+      else if (d.rank && r < d.rank) { tag = T('「{0}」解鎖', OFFICE.CAREER[d.rank].title); cls = ' lock'; }
+      else if (d.pro) { tag = T('豪華版限定'); cls = ' pro'; }
+      else { tag = T('{0} 獎金', d.price); cls = o.cash >= d.price ? ' buy' : ' poor'; }
+      return `<button type="button" class="of-item${cls}" data-decor="${d.id}"><b>${d.name}</b><small>${d.desc}</small><span>${tag}</span></button>`;
+    }).join('');
+    return `<div class="of-cat"><div class="of-sec">${name}</div><div class="of-items">${items}</div></div>`;
+  }).join('');
+  return `<div class="of-count">${T('年終獎金 {0}・結算、來函、升職都會發', o.cash)}</div>${pv}${cats}`;
+}
+function pickDecor(id) {
+  const d = OFFICE.DECOR.find(x => x.id === id);
+  if (!d) return;
+  const o = loadOffice();
+  if (!decorOwned(d)) {
+    if (d.rank && careerRank() < d.rank) { showToast(T('還不能用'), T('升到「{0}」才能布置', OFFICE.CAREER[d.rank].title), ''); return; }
+    if (d.pro) { PLATFORM.buyPro(() => { o.on[d.cat] = d.id; saveOffice(); applyDecor(); renderOffice(); }); return; }
+    if (o.cash < d.price) { showToast(T('獎金不夠'), T('還差 {0}', d.price - o.cash), T('多上幾次班、領魔王來函都能拿獎金')); SFX.tick(); return; }
+    o.cash -= d.price;
+    o.owned.push(d.id);
+    SFX.coin(-2);
+  } else SFX.tick();
+  o.on[d.cat] = d.id;
+  saveOffice();
+  applyDecor();
+  renderOffice();
+}
+
+$('ofTabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-tab]');
+  if (!b) return;
+  ofState.tab = b.dataset.tab;
+  ofState.paper = null;
+  renderOffice();
+  $('ofBody').scrollTop = 0;
+  SFX.tick();
+});
+$('ofBody').addEventListener('click', e => {
+  const who = e.target.closest('[data-who]');
+  if (who) { ofState.who = who.dataset.who; renderOffice(); SFX.tick(); return; }
+  const paper = e.target.closest('[data-paper]');
+  if (paper) { ofState.paper = paper.dataset.paper; renderOffice(); $('ofBody').scrollTop = 0; SFX.tick(); return; }
+  if (e.target.closest('[data-back]')) { ofState.paper = null; renderOffice(); SFX.tick(); return; }
+  if (e.target.closest('[data-claim]')) { claimMail(); return; }
+  const dec = e.target.closest('[data-decor]');
+  if (dec) pickDecor(dec.dataset.decor);
+});
+$('ofClose').addEventListener('click', closeOffice);
+$('officeBtn').addEventListener('click', () => openOffice());
+
 // ---------- 開場：雙色木刻海報封面 ----------
 function posterSvg() {
   const king = portrait('king', 'stern').replace('<svg viewBox', '<svg x="8" y="8" width="108" height="108" viewBox');
@@ -2899,6 +3336,21 @@ function renderIntro() {
       ? T('今日特規「{0}」（已通關・結餘 +{1}G）', modToday.name, cleared)
       : T('今日特規「{0}」：{1}（目標 {2}G）', modToday.name, modToday.desc, modToday.quota);
   }
+  // 人事檔案室：玩完第一局才出現，避免新手第一眼看到太多系統
+  const of = loadOffice();
+  const showOffice = veteran || of.runs > 0;
+  $('officeRow').classList.toggle('hidden', !showOffice);
+  if (showOffice) {
+    const r = careerRank();
+    const next = OFFICE.CAREER[r + 1];
+    $('officeLine').textContent = next
+      ? T('{0}・年資 {1}/{2}・獎金 {3}', OFFICE.CAREER[r].title, of.xp, next.xp, of.cash)
+      : T('{0}・年資 {1}・獎金 {2}', OFFICE.CAREER[r].title, of.xp, of.cash);
+    $('officeDot').classList.toggle('hidden', !mailBadge());
+  }
+  const hol = activeHoliday();
+  $('holTag').classList.toggle('hidden', !hol || !showOffice);
+  if (hol) $('holTag').textContent = T('{0}限定事件登場中', hol.name);
   const bestSc = Number(store.get(BEST_SCORE_KEY) || 0);
   const bestTxt = bestSc > 0 ? T('｜最高 {0}分', bestSc.toLocaleString()) : '';
   $('introGallery').textContent = T('剪報簿：{0}/{1}{2}', loadEndings().size, Object.keys(ENDINGS).length, bestTxt);
@@ -3098,11 +3550,12 @@ if ($('reviveBtn')) $('reviveBtn').addEventListener('click', () => reviveRun());
 document.addEventListener('keydown', e => {
   // Esc 關掉設定窗／總務長豪華包說明（不關必選的開場與小物抽選）
   if (e.key === 'Escape') {
-    for (const id of ['setModal', 'proModal']) {
+    for (const id of ['proModal', 'setModal', 'officeModal']) {
       const m = $(id);
       if (m && !m.classList.contains('hidden')) {
         e.preventDefault();
         if (id === 'setModal') $('setClose').click();
+        else if (id === 'officeModal') closeOffice();
         else { const c = $('proActions').querySelector('button:last-child'); if (c) c.click(); } // 廣告模擬播放中沒有按鈕，不打斷
         return;
       }
@@ -3141,6 +3594,19 @@ $('introBtn').addEventListener('click', () => {
     if (Object.keys(idf).length) { changeMeters(idf); state.weekStart = { ...state.m }; }
     state.identity = pickedId;
     if (pickedId === 'chief') addReserve(5);
+    if (pickedId === 'manager') {
+      // 分部經理：到職自帶 1 件隨機小物（不佔首日配給）
+      const pool = RELICS.filter(r => relicOpen(r.id) && !['skull', 'abacus', 'inkPad'].includes(r.id));
+      const r = state.rng.pick(pool);
+      if (r) {
+        state.relics.push(r.id);
+        if (r.id === 'crowPerch' && state.m.t >= 5) changeMeters({ t: -1 });
+        if (r.id === 'knife') changeMeters({ g: 1 });
+        if (r.id === 'vipBell') addReserve(2);
+        renderRelics(r.id);
+        showToast(T('分部經理到任'), T('從舊辦公室帶來「{0}」', r.name), r.desc);
+      }
+    }
     $('introModal').classList.add('hidden');
     startMusic();
     PLATFORM.gameplayStart();
@@ -3224,6 +3690,7 @@ document.title = T(document.title);
   });
 });
 
+applyDecor();
 initGame();
 renderIntro();
 if (music.on) startMusic();

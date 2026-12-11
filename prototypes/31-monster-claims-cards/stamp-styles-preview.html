@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>蓋章按鈕 5 種設計版本預覽</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font: "Noto Serif TC", Georgia, serif;
+      --ink: #241c15;
+      --bad: #9e2a22;
+      --good: #2d6a45;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: #140f0b;
+      color: #f4ede0;
+      padding: 20px 14px 48px;
+      display: grid;
+      justify-items: center;
+      gap: 20px;
+    }
+    header {
+      max-width: 440px;
+      text-align: center;
+      display: grid;
+      gap: 6px;
+    }
+    header h1 { font-size: 18px; color: #ffe484; letter-spacing: 1px; }
+    header p { font-size: 12.5px; color: #c9bca8; line-height: 1.5; }
+
+    .wrap {
+      width: 100%;
+      max-width: 430px;
+      display: grid;
+      gap: 22px;
+    }
+    .demo-card {
+      position: relative;
+      background: linear-gradient(#f6f0e0, #e8dcc2);
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+      border-radius: 3px;
+      padding: 12px 14px 14px;
+      box-shadow: 0 12px 24px rgba(0,0,0,.55), 3px 4px 0 rgba(14,10,7,.5);
+      display: grid;
+      gap: 10px;
+    }
+    .demo-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1.5px solid rgba(36,28,21,.22);
+      padding-bottom: 5px;
+    }
+    .demo-head b { font-size: 13.5px; color: var(--ink); }
+    .demo-head span { font-size: 11px; color: #6e5c49; }
+
+    .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .choice {
+      font-family: inherit;
+      cursor: pointer;
+      display: grid;
+      gap: 4px;
+      text-align: center;
+      align-items: center;
+      justify-items: center;
+      user-select: none;
+    }
+    .choice .lbl { display: block; font-weight: 900; line-height: 1.25; }
+    .fx { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; font-size: 11.5px; font-weight: 900; }
+    .fx span {
+      padding: 1px 5px;
+      border: 1px solid currentColor;
+      border-radius: 2px;
+      background: rgba(255,253,246,.82);
+    }
+    .fx .neg { color: var(--bad); }
+    .fx .pos { color: var(--good); }
+
+    .toast {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: #241c15; color: #ffe484; border: 1.5px solid #d9a75c;
+      padding: 6px 14px; font-size: 12.5px; font-weight: 700; border-radius: 3px;
+      box-shadow: 0 6px 16px rgba(0,0,0,.6); opacity: 0; pointer-events: none;
+      transition: opacity .15s;
+    }
+    .toast.show { opacity: 1; }
+
+    /* ================= 版本 1：復古火漆印章籤 ================= */
+    .v1 .choice {
+      position: relative;
+      padding: 10px 8px 9px 14px;
+      font-size: 14.5px;
+      border: 1.5px solid rgba(36,28,21,.35);
+      border-radius: 4px;
+      background: linear-gradient(180deg, #fcf8ed 0%, #efe3ca 100%);
+      box-shadow: 0 2px 0 rgba(36,28,21,.22);
+      transition: transform .08s, box-shadow .08s;
+    }
+    .v1 .choice::before {
+      content: "印";
+      position: absolute; left: 6px; top: 50%; transform: translateY(-50%) rotate(-10deg);
+      width: 18px; height: 18px; border-radius: 50%;
+      font-size: 10px; line-height: 18px; color: #fff7e6; font-weight: 900;
+      box-shadow: inset 0 -1px 0 rgba(0,0,0,.35), 0 1px 2px rgba(0,0,0,.3);
+    }
+    .v1 .left { color: var(--bad); border-color: rgba(158,42,34,.5); }
+    .v1 .left::before { content: "駁"; background: radial-gradient(circle at 35% 35%, #c4443a, #7d1b14); }
+    .v1 .right { color: var(--good); border-color: rgba(45,106,69,.5); }
+    .v1 .right::before { content: "准"; background: radial-gradient(circle at 35% 35%, #468a60, #1c4a2e); }
+    .v1 .choice:hover { filter: brightness(1.03); }
+    .v1 .choice:active { transform: translateY(2px); box-shadow: 0 0 0 rgba(36,28,21,.2); }
+
+    /* ================= 版本 2：立體木柄橡皮章塊 ================= */
+    .v2 .choice {
+      padding: 10px 8px 9px;
+      font-size: 15px;
+      border: 2px solid var(--ink);
+      border-radius: 4px;
+      transition: transform .07s, box-shadow .07s;
+    }
+    .v2 .left {
+      color: #fff6f2;
+      background: linear-gradient(180deg, #b53a31 0%, #8e231c 100%);
+      box-shadow: 0 4px 0 #4d120e, 0 6px 10px rgba(0,0,0,.22);
+    }
+    .v2 .right {
+      color: #f3fbf5;
+      background: linear-gradient(180deg, #3b8056 0%, #245738 100%);
+      box-shadow: 0 4px 0 #143320, 0 6px 10px rgba(0,0,0,.22);
+    }
+    .v2 .fx span { background: rgba(20,14,10,.28); border-color: rgba(255,255,255,.45); color: #fff6e6; }
+    .v2 .fx .neg { color: #ffd4cf; }
+    .v2 .fx .pos { color: #c8f5d6; }
+    .v2 .choice:hover { filter: brightness(1.07); }
+    .v2 .choice:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+
+    /* ================= 版本 3：復古打孔票券存根 ================= */
+    .v3 .choice {
+      position: relative;
+      padding: 10px 10px 9px;
+      font-size: 14.5px;
+      border-radius: 2px;
+      border: 1.5px solid currentColor;
+      background: #faf3e2;
+      background-image: repeating-linear-gradient(-45deg, transparent 0 6px, rgba(36,28,21,.025) 6px 12px);
+      box-shadow: 2px 2px 0 rgba(36,28,21,.25);
+      transition: transform .08s, background .12s;
+    }
+    .v3 .choice::after {
+      content: "";
+      position: absolute; inset: 3px;
+      border: 1px dashed currentColor; opacity: .45; pointer-events: none;
+    }
+    .v3 .left { color: var(--bad); }
+    .v3 .right { color: var(--good); }
+    .v3 .choice:hover { background-color: #fff9eb; }
+    .v3 .choice:active { transform: translate(2px, 2px); box-shadow: none; }
+
+    /* ================= 版本 4：深色印泥台＋象牙金字 ================= */
+    .v4 .choice {
+      padding: 10px 8px 9px;
+      font-size: 14.5px;
+      color: #f7ebd2;
+      border: 1.5px solid #d9a75c;
+      border-radius: 3px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.15), 0 3px 0 rgba(16,11,8,.45);
+      transition: transform .08s, filter .12s;
+    }
+    .v4 .left { background: linear-gradient(180deg, #4b1d1a 0%, #2d110f 100%); border-color: #c9685e; }
+    .v4 .right { background: linear-gradient(180deg, #1b3f2b 0%, #102619 100%); border-color: #6ab586; }
+    .v4 .fx span { background: rgba(0,0,0,.35); border-color: rgba(255,240,210,.3); }
+    .v4 .fx .neg { color: #ffaba3; }
+    .v4 .fx .pos { color: #9be6b4; }
+    .v4 .choice:hover { filter: brightness(1.12); }
+    .v4 .choice:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(16,11,8,.45); }
+
+    /* ================= 版本 5：極簡官印公文欄 ================= */
+    .v5 .choice {
+      padding: 9px 8px;
+      font-size: 14.5px;
+      border: none;
+      border-top: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      border-radius: 0;
+      background: rgba(255,251,241,.4);
+      transition: background .12s, transform .08s;
+    }
+    .v5 .left { color: var(--bad); }
+    .v5 .right { color: var(--good); }
+    .v5 .left:hover { background: rgba(158,42,34,.1); }
+    .v5 .right:hover { background: rgba(45,106,69,.1); }
+    .v5 .choice:active { transform: scale(.97); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>蓋章按鈕 5 種設計版本預覽</h1>
+    <p>模擬實際羊皮紙申請書底色，可直接點擊體驗按下手感與懸停效果；挑好喜歡的版本跟我說編號即可套用。</p>
+  </header>
+
+  <div class="wrap">
+    <section class="demo-card v1">
+      <div class="demo-head"><b>版本 1｜復古火漆印章籤</b><span>左側浮雕火漆小章＋羊皮紙卡</span></div>
+      <div class="choices">
+        <button class="choice left" onclick="ping('版本 1・左鍵')"><span class="lbl">← 我去當寶箱怪好了</span></button>
+        <button class="choice right" onclick="ping('版本 1・右鍵')"><span class="lbl">蓋章到職 →</span></button>
+      </div>
+      <div class="choices">
+        <button class="choice left" onclick="ping('版本 1・駁回')"><span class="lbl">← 不需要</span><span class="fx"><span class="neg">保戶 -1</span></span></button>
+        <button class="choice right" onclick="ping('版本 1・理賠')"><span class="lbl">買情報 →</span><span class="fx"><span class="neg">預算 -1</span><span class="pos">勇者 -2</span></span></button>
+      </div>
+    </section>
+
+    <section class="demo-card v2">
+      <div class="demo-head"><b>版本 2｜立體木柄橡皮章塊</b><span>飽和紅綠實體按鍵＋厚底座下沉感</span></div>
+      <div class="choices">
+        <button class="choice left" onclick="ping('版本 2・左鍵')"><span class="lbl">← 我去當寶箱怪好了</span></button>
+        <button class="choice right" onclick="ping('版本 2・右鍵')"><span class="lbl">蓋章到職 →</span></button>
+      </div>
+      <div class="choices">
+        <button class="choice left" onclick="ping('版本 2・駁回')"><span class="lbl">← 不需要</span><span class="fx"><span class="neg">保戶 -1</span></span></button>
+        <button class="choice right" onclick="ping('版本 2・理賠')"><span class="lbl">買情報 →</span><span class="fx"><span class="neg">預算 -1</span><span class="pos">勇者 -2</span></span></button>
+      </div>
+    </section>
+
+    <section class="demo-card v3">
+      <div class="demo-head"><b>版本 3｜復古打孔票券存根</b><span>斜紋紙底＋內縮虛線裁切邊</span></div>
+      <div class="choices">
+        <button class="choice left" onclick="ping('版本 3・左鍵')"><span class="lbl">← 我去當寶箱怪好了</span></button>
+        <button class="choice right" onclick="ping('版本 3・右鍵')"><span class="lbl">蓋章到職 →</span></button>
+      </div>
+      <div class="choices">
+        <button class="choice left" onclick="ping('版本 3・駁回')"><span class="lbl">← 不需要</span><span class="fx"><span class="neg">保戶 -1</span></span></button>
+        <button class="choice right" onclick="ping('版本 3・理賠')"><span class="lbl">買情報 →</span><span class="fx"><span class="neg">預算 -1</span><span class="pos">勇者 -2</span></span></button>
+      </div>
+    </section>
+
+    <section class="demo-card v4">
+      <div class="demo-head"><b>版本 4｜深色印泥台＋象牙金字</b><span>高對比深紅／深綠印泥盒質感</span></div>
+      <div class="choices">
+        <button class="choice left" onclick="ping('版本 4・左鍵')"><span class="lbl">← 我去當寶箱怪好了</span></button>
+        <button class="choice right" onclick="ping('版本 4・右鍵')"><span class="lbl">蓋章到職 →</span></button>
+      </div>
+      <div class="choices">
+        <button class="choice left" onclick="ping('版本 4・駁回')"><span class="lbl">← 不需要</span><span class="fx"><span class="neg">保戶 -1</span></span></button>
+        <button class="choice right" onclick="ping('版本 4・理賠')"><span class="lbl">買情報 →</span><span class="fx"><span class="neg">預算 -1</span><span class="pos">勇者 -2</span></span></button>
+      </div>
+    </section>
+
+    <section class="demo-card v5">
+      <div class="demo-head"><b>版本 5｜極簡官印公文欄</b><span>上下雙線公文印欄・最乾淨無框線干擾</span></div>
+      <div class="choices">
+        <button class="choice left" onclick="ping('版本 5・左鍵')"><span class="lbl">← 我去當寶箱怪好了</span></button>
+        <button class="choice right" onclick="ping('版本 5・右鍵')"><span class="lbl">蓋章到職 →</span></button>
+      </div>
+      <div class="choices">
+        <button class="choice left" onclick="ping('版本 5・駁回')"><span class="lbl">← 不需要</span><span class="fx"><span class="neg">保戶 -1</span></span></button>
+        <button class="choice right" onclick="ping('版本 5・理賠')"><span class="lbl">買情報 →</span><span class="fx"><span class="neg">預算 -1</span><span class="pos">勇者 -2</span></span></button>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script>
+    let t;
+    function ping(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = '已點擊：' + msg;
+      el.classList.add('show');
+      clearTimeout(t);
+      t = setTimeout(() => el.classList.remove('show'), 1100);
+    }
+  </script>
+</body>
+</html>

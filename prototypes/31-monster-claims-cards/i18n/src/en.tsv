@@ -1746,3 +1746,280 @@
 1745	Swipe the form left to stamp DENY, right to stamp APPROVED. Green arrows mean the company earns, red arrows mean it pays — the more dots, the longer the Demon King remembers.
 1746	Press ← to stamp DENY, → to stamp APPROVED (or drag the form). Green arrows mean the company earns, red arrows mean it pays — the more dots, the longer the Demon King remembers.
 1747	Next! There's a slime in line melting the carpet. (Tap the form or press Space)
+1748	Mimi now works as a waiting-room chair at a dentist. She gets opened just as often, but now somebody pays a registration fee.
+1749	The union won a sign that reads "Please knock before opening." Adventurers knock, then open it anyway.
+1750	The Slime Family moved to a dungeon with sturdier grass. The family split from 4 to 31; the household register was reprinted three times.
+1751	The Skeleton General published the photos of his wrecked room as a book titled "4th Time This Month." It sells well in the Starter Village.
+1752	Balos found his 3 favorite coins, locked them in a safe, then swallowed the key.
+1753	The tavern launched a "Hidden Treasure Cocktail." Adventurers have to pay before the lid comes off.
+1754	The Count installed remote-controlled curtains. Now heroes look for the remote first.
+1755	The carvings on Old Oak were registered as Demon Realm cultural heritage. Heroes who want to carve more must fill out a form.
+1756	The Ghost Lady moved into a new house. The landlord can't see her, so he's never collected rent.
+1757	The Trapsmith turned the pit into a real elevator and charges per ride. The treasury earns more than ever.
+1758	The Demon Lord's mother visits the window once a week. She says it's to check the policy. It's to drop off lunch.
+1759	The Guild now offers counseling for adventurers knocked out by the Skeleton General. More sign up for it than for monster hunting.
+1760	Alvin is still reading his claim reply. He falls asleep around page 3.
+1761	The Demon Lord's desk now has a drawer just for your reports. The drawer has no keyhole.
+1762	The Inspector Imp's audit report runs 66 pages. The conclusion is one line: "Snacks confiscated."
+1763	The nest on the Gargoyle's head hatched nine pigeons. He's now the most popular statue in the castle.
+1764	The Ordinary Crate put a sign on itself: "I am not a mimic." Heroes read it and are even surer they should hit it three times.
+1765	The Skeleton Grunt bought a revival fast pass. After being knocked out, the wait is only 20 minutes now.
+1766	The Magic Mirror sold the hero's line-practice recordings to a bard. The royalties beat any claim payout.
+1767	The Fire Slime wears an anti-sneeze mask now. The bridge was rebuilt — in stone this time.
+1768	The Lost Goblin opened a candy shop in the Starter Village. It still gets lost on the way home, but doesn't mind anymore.
+1769	Since learning to file, the intern hasn't eaten a single document. Only a stapler, once.
+1770	The reporter turned your interview into a weekend column, "The One Behind the Window." The photo is of a stamp.
+1771	The Reincarnated Hero has topped the sales chart three months running. He says he did this in his past life too — the clients there just breathed less fire.
+1772	The Dungeon Day Tour added a night course. The most popular stop is your claims window.
+1773	The union signed a labor deal with the Demon Castle: no sieges on weekends, double on public holidays.
+1774	The Mayor spent the festival booth fees on a road. It leads straight to the Demon Castle gate. He hasn't thought this through.
+1775	The Skeleton Accountant finally patched the hole in the ledger. With another ledger.
+1776	The cafeteria's slime jelly became the signature dish. The Slime Family wants royalties.
+1777	The bard's new song, "Ballad of the Denial," is the tavern's most requested. The chorus is just stamping sounds.
+1778	The merchant now sells chests that are "honestly empty," fair to young and old. Sales are terrible.
+1779	The Hero's Mom pays her premium on time every month, with a note: "Please look after my son. He keeps forgetting his potions."
+1780	New Claims Clerk
+1781	Window Regular
+1782	Desk items "Diamond Gold Stamp" and "Demon Gossip Board" join the supply pool
+1783	Senior Clerk
+1784	New identity "Old Hand" · desk item "Golden Bell" joins the supply pool
+1785	Claims Team Lead
+1786	New event "Annual Review" · desk item "Slime Crown" joins the supply pool
+1787	Branch Manager
+1788	New identity "Branch Manager"
+1789	Demon Lord's Aide
+1790	New event "The Demon Lord's Aide" · decor "Royal Purple Lamp"
+1791	Old Hand
+1792	Seen it all: +1 desk item option at weekend supply; poached once: starting Cash −1.
+1793	Brought the old desk along: start with 1 random desk item; clients stayed with the old branch: Clients −1.
+1794	"Annual personnel review. Your file is the third thickest in the castle. To make Team Lead you still need a letter of recommendation."
+1795	Write one myself
+1796	The imp recognizes your handwriting instantly and stamps the letter "SUSPICIOUS." Resubmission fee is on you.
+1797	Ask Mimi to write it
+1798	Mimi wrote three pages and ate the third. Adventurers heard a mimic can write and came to gawk.
+1799	"You passed the review. Your year-end bonus… the hole in the ledger got bigger, so it's half pay. The other half is a 'handwritten thank-you note from the Demon Lord.'"
+1800	I want cash
+1801	The Skeleton Accountant pulls out his own gold tooth for you. Clients hear the company is paying out in teeth; one cancels.
+1802	The note is fine
+1803	You frame the note and hang it at the window. Heroes see the Demon Lord's signature, assume the place is heavily guarded, and go around. Framing fee is on you.
+1804	"I need an aide. Duties: stamp things for me, hold off heroes, chat with my mother. Think it over."
+1805	I prefer the window
+1806	The Demon Lord is silent for three seconds. "Fine. The window needs you more." He takes back this month's allowance.
+1807	Do both, double pay
+1808	You start running between both jobs. While the window is empty, a hero sneaks in and fills out a claim form.
+1809	"So you're the new aide? My son was scared of the dark as a child. He still is. Keep that secret — and sell him 'fear-of-the-dark insurance.'"
+1810	Your secret is safe
+1811	She looks disappointed. "Keeping secrets and selling insurance are two different things, dear." Clients hear even the Demon Lord's mother got turned down; one cancels.
+1812	Insure it, from the aide's salary
+1813	Night-lights go up in every corridor of the castle. Heroes think there's a lantern festival and decide to come back another day.
+1814	Catch 2 frauds in one run
+1815	Too many fake claims lately. Catch two for me.
+1816	Use the Legal Blue Stamp 3 times in one run
+1817	Clauses aren't printed for decoration. Use them.
+1818	Reach an ending without getting fired
+1819	I'm tired of personnel-change notices. Make it to the end.
+1820	End a run with 8+ clients
+1821	Too few clients; the gate looks deserted. Show me 8 at settlement.
+1822	No firing, Heroes 3 or lower at the ending
+1823	Deal with the heroes. Keep them at 3 or below by settlement.
+1824	Complete 1 Demon Lord's Order
+1825	Somebody ignored last week's order. Not you, I trust.
+1826	Learn 3 clauses in one run
+1827	Legal says new hires never read the clauses. Read three and show them.
+1828	Finish 2 storylines in one run
+1829	Finish what you start, not half of it. Close two cases completely.
+1830	Close 1 key project
+1831	I could use some good news. Pull off something big.
+1832	Clear today's Daily Shift
+1833	I'll be checking today's special shift results personally.
+1834	No firing, Deny 3 times or fewer in one run
+1835	The protection society complained again. Fewer DENY stamps this week.
+1836	Save 24G in Defense Reserve
+1837	The walls need fixing. Fill the reserve. Don't make me say it twice.
+1838	Stamp Style
+1839	Ink Pad
+1840	Claim Form Paper
+1841	Desk Lamp
+1842	Square Office Stamp
+1843	Standard issue from General Affairs.
+1844	Rounded Personal Seal
+1845	Feels more like signing your name.
+1846	Oval Official Seal
+1847	The style reserved for official Demon Castle documents.
+1848	Wax Seal
+1849	Smells faintly of burnt wax when it lands.
+1850	Standard Ink
+1851	Faded Old Ink
+1852	So patchy it looks 300 years old.
+1853	Gold Dust Ink
+1854	Every denial sparkles.
+1855	Glow-in-the-Dark Ink
+1856	Even with the lights off, you can see who got denied.
+1857	Cream Claim Form
+1858	Blue-Lined Ledger Paper
+1859	The Skeleton Accountant's favorite paper.
+1860	Parchment
+1861	Reportedly donated by a sheep who wishes to remain anonymous.
+1862	Demon Black Letter
+1863	Black with a gold frame. Monsters tremble a little when they receive one.
+1864	Warm Yellow Lamp
+1865	Moonlight Blue Lamp
+1866	The color of working late into the night.
+1867	Candlestick
+1868	When the wind blows, the words on the form dance.
+1869	Royal Purple Lamp
+1870	For the Demon Lord's aide only. Everything it lights looks very dignified.
+1871	Demon Realm Christmas
+1872	Christmas Edition
+1873	Holiday
+1874	Demon Realm Christmas — Every Mimic Wrapped in a Bow
+1875	Stockings hang everywhere in the castle. Mimics are mistaken for gift boxes and unwrapped from dawn to dusk.
+1876	Premiums +1 per day, but Heroes +1 on Monday.
+1877	The Demon Lord hangs a stocking beside the throne.
+1878	"It's Christmas, and everyone thinks I'm a gift box. I got unwrapped 60 times today, and somebody tied a bow on my head. Filing for emotional distress."
+1879	It's the holidays, deal with it
+1880	Mimi bites through the bow, sulks with her back to the window all night, and cancels the next day.
+1881	Pay for ribbon removal
+1882	Mimi spends the payout on an even bigger bow: "If I'm getting unwrapped anyway, I might as well look good."
+1883	Mimi reads the clause and quietly tucks the bow into her mouth.
+1884	"The union is holding a gift exchange in the castle, with every mimic posing as a gift box. Will you insure us against 'unwrapping'?"
+1885	Too risky, decline
+1886	The mimics run it themselves and have a great time being unwrapped — until claims time, when nobody's covered.
+1887	Insure it, priced per opening
+1888	Adventurers hear the castle is giving away free gifts and line up dragging sleds.
+1889	"Mother insists on hanging a stocking by the throne. She says someone comes down the chimney. …Could heroes come down the chimney too?"
+1890	Seal the chimney
+1891	The chimney is sealed — and so is the whole castle's heating. Construction: 1G.
+1892	Sell "Chimney Intrusion Insurance"
+1893	No hero came. Santa did, and the skeleton guards locked him in the dungeon as an intruder.
+1894	"My son writes to Santa every year. This year he wished for 'no heroes.' Can your insurance company make that come true?"
+1895	That's not covered
+1896	She tucks the letter back into her apron. "Then I'll knit him a sweater no blade can pierce." Clients find the window cold; one cancels.
+1897	Castle-wide overtime watch
+1898	Monsters guard the gates in shifts until dawn. The Demon Lord wakes to find a receipt in his stocking: "Heroes −2."
+1899	Halloween Night
+1900	Halloween Edition
+1901	Halloween Night — Fake Monsters Fill the Starter Village
+1902	Adventurers are busy in costume trick-or-treating; real monsters blend right in and nobody notices.
+1903	Raid threshold +1, but choices that lose clients lose 1 more.
+1904	The Ghost Lady (left) states she is not in costume.
+1905	"On Halloween some kids dressed as ghosts came trick-or-treating, thought I was a classmate, and dragged me door to door all night. A real ghost has her pride. Filing for emotional distress."
+1906	At least you got lots of candy
+1907	Every piece of candy fell right through her hands. She didn't get to eat one, and cancels in a huff.
+1908	Pay for dignity repair
+1909	She uses the payout on a custom vest that says "I'm the real one." The kids say it's a very convincing costume.
+1910	The Ghost Lady sighs and drifts back down the hall. "Black and white — even ghosts are scared of it."
+1911	"The Starter Village wants to run a haunted house and borrow a few real monsters as staff. If an adventurer gets scared half to death, who pays?"
+1912	Monsters aren't props
+1913	The Mayor dresses up as a zombie himself. Adventurers find it boring and head to a real dungeon for thrills.
+1914	Lend them, with insurance
+1915	The haunted house has a huge line; three adventurers get so scared they switch class to priest on the spot. Premiums come in — but other adventurers hear dungeons are even scarier.
+1916	"Vampire costumes are all the rage in the Starter Village. The streets are full of knockoffs of me. I went to buy tomato juice and the clerk said, 'Wow, great costume.'"
+1917	Take it as a compliment
+1918	The Count turns his cape inside out, announces he's going as a werewolf this year, and cancels while he's at it.
+1919	File image rights for the Count
+1920	The image rights are granted. The Count gets ten percent of every cape sold. Heroes are too busy trying on capes to go out.
+1921	Demon Realm New Year
+1922	New Year Edition
+1923	Demon Realm New Year — Heroes Go Door to Door for Red Envelopes
+1924	Over the holiday, heroes pause the monster hunting and make New Year visits to every dungeon instead.
+1925	Heroes −1 on Monday, but cash-spending choices cost 1 more.
+1926	Balos the Dragon guards his gold and won't open the door.
+1927	"It's New Year, and the hero came asking me for a red envelope. Says dragons have to give one in the Year of the Dragon. I don't want to give a single coin."
+1928	Refuse and shut the door
+1929	The hero pastes a "Stingy Dragon" New Year couplet on the cave entrance. Every passing adventurer stops to read it.
+1930	The company covers the envelope
+1931	The hero takes the envelope, bows a New Year greeting, and pockets one coin on the way out for luck.
+1932	Balos points to Clause 5. The hero doesn't quite get it, but it sounds very reasonable, and he leaves sheepishly.
+1933	"How many tables for the New Year's Eve feast? Every monster in the castle wants to come, and the budget covers ten."
+1934	Ten tables, in shifts
+1935	The Skeleton Grunt is in the last shift and only gets soup. He has no stomach, so he doesn't mind; a goblin does mind, and cancels.
+1936	Add an open banquet
+1937	The banquet stretches from the gate to the dungeon. A passing hero smells the food, sits down for a bowl, and only then remembers he came to fight the Demon Lord.
+1938	"Everyone's setting off firecrackers for New Year, and they keep using me to light them. I only sneezed, and the whole street caught fire."
+1939	Who told you to sneeze so accurately
+1940	The Fire Slime curls up, hurt, looking even more like a firecracker. It cancels.
+1941	Pay the firefighting costs
+1942	The Fire Slime buys a fireproof scarf with the payout. The next day it gets used to light firecrackers again.
+1943	The clause says the sneeze was its own doing. You buy it a bowl of rice dumplings out of pocket, and it sadly puffs out a tiny firework.
+1944	Promoted! You're now "{0}". Bonus +{1}
+1945	Unlocked: {0}
+1946	{0} · Seniority {1}/{2}
+1947	{0} · Seniority {1}
+1948	Personnel: Seniority +{0}, Bonus +{1} ({2})
+1949	Demon Lord's letter "{0}" done! Claim it in the Personnel Archive on the poster.
+1950	{0} Special
+1951	◆ Daily Shift · {0} [{1}]
+1952	◆ Dual Rush
+1953	▲ {0} is holding a grudge and is storming back to the window!
+1954	▲ Too many denials sparked outrage! The Monster Union is marching to your desk!
+1955	◆ Shift · {0}
+1956	◆ Take on today's Daily Shift (5 days, daily rules) →
+1957	Files
+1958	Cases
+1959	Archive
+1960	Career
+1961	Letter
+1962	Decor
+1963	Bonus {0}
+1964	S = seen · P = paid · C = caught as fraud
+1965	Every loophole you've been hit with is recorded here
+1966	Tap a paper you've seen to read it again
+1967	Each run's settlement adds Seniority
+1968	A new letter every day
+1969	Decor takes effect at your window right away
+1970	Tap a file card for details
+1971	Epilogue
+1972	Finish a storyline starring them to unlock their epilogue.
+1973	Pay out 3 claims to unlock their epilogue.
+1974	Seen {0} · Paid {1} · Caught {2}
+1975	Hasn't come to the window yet
+1976	S
+1977	C
+1978	Filed {0}/{1} · Epilogues {2}/{3}
+1979	No monster has found this loophole yet.
+1980	Precedents {0} · Invoked {1}×
+1981	{0} precedents on record
+1982	{0} special headline
+1983	Not seen yet
+1984	Monday Papers {0}/{1}
+1985	Ending Front Pages {0}/{1}
+1986	Morning Edition · Reprint
+1987	Extra · Reprint
+1988	← Back to the Archive
+1989	Seniority {0}
+1990	Seniority {0}/{1}, next rank "{2}"
+1991	Seniority {0} · Top rank reached
+1992	Each settlement: fired +1, reached an ending +2; +1 per commission completed, +1 for a new ending. Each promotion pays a +{0} bonus.
+1993	{0} shifts worked · Clippings {1}/{2}
+1994	Claimed. A new letter arrives tomorrow.
+1995	Claim: Bonus +{0} · Seniority +{1}
+1996	Not done yet (any run's settlement counts)
+1997	Letter from the Demon Lord
+1998	— The Demon Lord
+1999	Today's Task
+2000	Bonus +{0} · Seniority +{1}
+2001	Promoted! You're now "{0}"
+2002	Demon Lord: "Don't expect this every time."
+2003	In use
+2004	Use
+2005	Unlocks at "{0}"
+2006	Pro only
+2007	{0} bonus
+2008	Bonus {0} · earned from settlements, letters and promotions
+2009	Not available yet
+2010	Reach "{0}" to use this decor
+2011	Not enough bonus
+2012	Need {0} more
+2013	Work more shifts and claim the Demon Lord's letters to earn bonus
+2014	{0} · Seniority {1}/{2} · Bonus {3}
+2015	{0} · Seniority {1} · Bonus {2}
+2016	{0} special events are live
+2017	◆ Daily Shift Begins
+2018	Branch Manager Arrives
+2019	Brought "{0}" from the old office
+2020	◆ Daily Shift (5-day challenge)
+2021	Personnel Archive
+2022	Staff Only
+2023	Bonus 0
+2024	Back to Poster
