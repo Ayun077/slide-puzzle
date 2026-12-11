@@ -1609,3 +1609,11 @@ html[data-d-lamp="l_king"] .of-pv .pv-lamp { mix-blend-mode: normal; background:
 .half-action .fx-tag.neg { color: #9e2a22; }
 .half-action .fx-tag.pos { color: #2d6a45; }
 .half-action .fx-ico { width: 13px; height: 13px; flex: none; }
+
+/* 2026-12-11 應徵身份改成浮在海報上的下拉清單：展開不再拉長海報（原本會觸發整張縮小、跑版） */
+.id-picker { position: relative; z-index: 6; }
+.id-list {
+  position: absolute; left: -4px; right: -4px; top: calc(100% + 3px); margin-top: 0;
+  max-height: 340px; overflow-y: auto; overscroll-behavior: contain; padding: 6px;
+  background: #efe5cf; border: 2px solid var(--ink); box-shadow: 4px 5px 0 rgba(36,28,21,.45);
+}
