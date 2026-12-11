@@ -149,6 +149,8 @@
   const endDesc = document.getElementById('endDesc');
   const endGemReward = document.getElementById('endGemReward');
   const modalHubBtn = document.getElementById('modalHubBtn');
+  // 結算拿到的金錠：回番付工坊時從結算框位置飛進右上金錠計數器（只是畫面效果，入帳早就完成）
+  let pendingIngotFly = null;
   const modalRetryBtn = document.getElementById('modalRetryBtn');
   const modalReviveAdBtn = document.getElementById('modalReviveAdBtn');
   const modalDoubleAdBtn = document.getElementById('modalDoubleAdBtn');
@@ -5025,7 +5027,14 @@
     updateAudioButtons();
     applyLocale();
     drawHubBackdrop(hubStageView === 'region' ? activeChapter : (hubStageView === 'challenge' ? 6 : (hubStageView === 'parlor' ? displayCh : 0)), activeTab);
-    hubGemsEl.textContent = save.gems;
+    if (pendingIngotFly) {
+      const fly = pendingIngotFly;
+      pendingIngotFly = null;
+      hubGemsEl.textContent = Math.max(0, save.gems - fly.amount);
+      requestAnimationFrame(() => playIngotFly(fly));
+    } else {
+      hubGemsEl.textContent = save.gems;
+    }
     updateHubKoban();
     hubPlayerName.textContent = save.playerName || L('昭和打珠師', '昭和打ち師', 'Player');
     if (editNameBtn) editNameBtn.dataset.initial = Array.from(hubPlayerName.textContent.trim())[0] || '客';
@@ -7465,6 +7474,73 @@
 
   // 右上角金錠計數器：點了直接開商店
   const hubIngotBox = hubGemsEl.closest('.ingot-box');
+
+  /** 記下這局要飛的金錠：要在結算框還開著時量位置 */
+  function queueIngotFly() {
+    if (!run || !(run.lastReward > 0)) return;
+    const amount = run.lastReward * (run.doubledReward ? 2 : 1);
+    const r = endGemReward.getBoundingClientRect();
+    const x = r.width ? r.left + r.width / 2 : window.innerWidth / 2;
+    const y = r.height ? r.top + r.height / 2 : window.innerHeight / 2;
+    pendingIngotFly = { amount, x, y };
+  }
+
+  /** 金錠一顆顆從 (x,y) 噴開再飛進計數器；每到一顆數字往上跳、計數器彈一下，最後一顆補齊實際持有數 */
+  function playIngotFly({ amount, x, y }) {
+    const finalVal = save.gems;
+    const startVal = Math.max(0, finalVal - amount);
+    const target = (ingotIcon && ingotIcon.getBoundingClientRect()) || (hubIngotBox && hubIngotBox.getBoundingClientRect());
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!target || !target.width || hubView.classList.contains('hidden') || reduce || !document.body.animate) {
+      hubGemsEl.textContent = finalVal;
+      return;
+    }
+    const tx = target.left + target.width / 2;
+    const ty = target.top + target.height / 2;
+    const count = Math.max(4, Math.min(12, Math.ceil(amount / 15)));
+    let src = '';
+    try { src = ingotIcon.toDataURL(); } catch (_) { src = ''; }
+    const layer = document.createElement('div');
+    layer.className = 'ingot-fly-layer';
+    document.body.appendChild(layer);
+    let landed = 0;
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement(src ? 'img' : 'span');
+      el.className = 'ingot-fly';
+      if (src) { el.src = src; el.alt = ''; }
+      layer.appendChild(el);
+      // 先往四周噴開一點，再沿弧線收進計數器
+      const ang = (i / count) * Math.PI * 2 + Math.random() * 0.6;
+      const spread = 28 + Math.random() * 34;
+      const bx = x + Math.cos(ang) * spread;
+      const by = y + Math.sin(ang) * spread * 0.7;
+      const mx = (bx + tx) / 2 + (Math.random() - 0.5) * 60;
+      const my = Math.min(by, ty) - 40 - Math.random() * 50;
+      const anim = el.animate([
+        { transform: `translate(${x}px, ${y}px) translate(-50%, -50%) scale(0.4)`, opacity: 0 },
+        { transform: `translate(${bx}px, ${by}px) translate(-50%, -50%) scale(1.15)`, opacity: 1, offset: 0.28 },
+        { transform: `translate(${mx}px, ${my}px) translate(-50%, -50%) scale(1)`, opacity: 1, offset: 0.62 },
+        { transform: `translate(${tx}px, ${ty}px) translate(-50%, -50%) scale(0.55)`, opacity: 0.9 }
+      ], { duration: 760, delay: i * 70, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'both' });
+      anim.onfinish = () => {
+        el.remove();
+        landed += 1;
+        hubGemsEl.textContent = landed >= count ? finalVal : startVal + Math.round(amount * landed / count);
+        if (hubIngotBox) {
+          hubIngotBox.classList.remove('ingot-hit');
+          void hubIngotBox.offsetWidth;
+          hubIngotBox.classList.add('ingot-hit');
+        }
+        if (landed >= count) {
+          sfxChinJara();
+          layer.remove();
+          setTimeout(() => { if (hubIngotBox) hubIngotBox.classList.remove('ingot-hit'); }, 400);
+        } else {
+          sfxBrassPin(landed * 3);
+        }
+      };
+    }
+  }
   if (hubIngotBox) {
     hubIngotBox.setAttribute('role', 'button');
     hubIngotBox.tabIndex = 0;
@@ -14352,6 +14428,7 @@
     });
   }
   modalHubBtn.addEventListener('click', () => {
+    queueIngotFly();
     runWithMidgameAd(() => {
       hubStageView = (run && run.mode !== 'campaign') ? 'challenge' : 'parlor';
       if (hubStageView === 'parlor') parlorDisplayCh = null;
