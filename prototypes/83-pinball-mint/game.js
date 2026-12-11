@@ -4138,7 +4138,8 @@
         const sy = (ih - sh) * 0.49;
         vc.drawImage(vistaImg, sx, sy, sw, sh, 0, 0, vw, vh);
 
-        const swayBottom = preset.swayAmp > 0 ? Math.round(vh * preset.swayEnd) : 0;
+        // 風景圖是一整張畫，整條橫切晃動會連塔和房子一起晃（2026-12-11 拿掉），只留水面閃光
+        const swayBottom = 0;
         for (let y = 0; y < swayBottom; y += 3) {
           const hStrip = Math.min(3, swayBottom - y);
           const falloff = 1 - y / swayBottom;
@@ -4149,7 +4150,7 @@
         }
 
         const waterY = preset.waterAmp > 0 ? Math.round(vh * preset.waterStart) : vh;
-        for (let y = waterY; y < vh; y += 2) {
+        for (let y = vh; y < vh; y += 2) {
           const hStrip = Math.min(2, vh - y);
           const depth = (y - waterY) / Math.max(1, vh - waterY);
           const dx = (Math.sin(y * 0.26 - t * 2.9) * 0.72 + Math.sin(y * 0.12 + t * 1.8) * 0.28) * preset.waterAmp * depth;
