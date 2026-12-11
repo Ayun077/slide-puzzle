@@ -476,10 +476,69 @@ const DAILY_MODS = L([
   { id: 'hero_surge', name: '勇者狂潮', quota: 12, desc: '開局勇者 6（突襲爆表），但每日保費 +1G！', fx: { startT: 6, incomeBonus: 1 } },
   { id: 'vip_chaos', name: '大戶修羅場', quota: 14, desc: '每天 1 件 VIP 大單（+2G），但拒保多掉 1 位、每晚勇者 +1！', fx: { vipEveryDay: true, denyExtra: 1, nightT: 1 } }
 ]);
+// 2026-12-11：每天抽兩條特規疊在一起（6 條 → 15 種組合），同一天大家抽到的一樣
+const DAILY_PAIRS = DAILY_MODS.flatMap((a, i) => DAILY_MODS.slice(i + 1).map(b => [a, b]));
+function mergeMods(a, b) {
+  const fa = a.fx, fb = b.fx, fx = {};
+  ['fraudEveryDay', 'rushEveryDay', 'vipEveryDay'].forEach(k => { if (fa[k] || fb[k]) fx[k] = true; });
+  ['payExtra', 'denyExtra', 'incomeBonus'].forEach(k => { const v = (fa[k] || 0) + (fb[k] || 0); if (v) fx[k] = v; });
+  const nt = Math.max(fa.nightT || 0, fb.nightT || 0); if (nt) fx.nightT = 1;  // 兩條都加勇者時只算一次，不然撐不過週三
+  if (fa.misjudgeC || fb.misjudgeC) fx.misjudgeC = Math.min(fa.misjudgeC || 0, fb.misjudgeC || 0);
+  ['fraudCash', 'upkeep', 'freeClauses', 'startT'].forEach(k => { if (fa[k] != null || fb[k] != null) fx[k] = Math.max(fa[k] ?? -99, fb[k] ?? -99); });
+  if (fa.startG != null || fb.startG != null) fx.startG = Math.min(fa.startG ?? 99, fb.startG ?? 99);
+  return { id: `${a.id}+${b.id}`, name: `${a.name}＋${b.name}`, desc: `${a.desc} ${b.desc}`, quota: Math.round((a.quota + b.quota) / 2), fx };
+}
 function getTodayMod(key = todayKey()) {
   let h = 0;
   for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
-  return DAILY_MODS[h % DAILY_MODS.length];
+  const [a, b] = DAILY_PAIRS[h % DAILY_PAIRS.length];
+  return mergeMods(a, b);
+}
+// 今日特勤紀錄：每天只算第一次（開始就算數，中途放棄記失敗），之後可以練習但不記成績
+const DAILY_LOG_KEY = 'monsterDesk.dailyLog';
+const DAILY_BONUS = 30, DAILY_STREAK_STEP = 10, DAILY_STREAK_CAP = 5;
+function loadDailyLog() {
+  try { return JSON.parse(localStorage.getItem(DAILY_LOG_KEY) || '{}') || {}; } catch (_) { return {}; }
+}
+function saveDailyLog(log) { try { localStorage.setItem(DAILY_LOG_KEY, JSON.stringify(log)); } catch (_) {} }
+function dayKeyOffset(n) {
+  const d = new Date(); d.setDate(d.getDate() - n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function dailyResult(key, log = loadDailyLog()) {
+  const r = log[key];
+  if (!r) {
+    const old = store.get(DAILY_KEY_PREFIX + key);  // 舊版只存最佳結餘
+    return old !== null && old !== undefined ? { r: 'win', s: Number(old) } : null;
+  }
+  if (r.r === 'play') {  // 開了但沒打完：還有存檔就是進行中，否則算放棄
+    const run = loadActiveRun();
+    return run && run.daily && run.dailyKey === key ? r : { r: 'fail' };
+  }
+  return r;
+}
+function dailyStreak() {
+  const log = loadDailyLog();
+  let n = 0;
+  for (let i = 0; i < 400; i++) {
+    const r = dailyResult(dayKeyOffset(i), log);
+    if (r && r.r === 'win') n += 1;
+    else if (i === 0 && (!r || r.r === 'play')) continue;  // 今天還沒打完不算斷
+    else break;
+  }
+  return n;
+}
+function dailyCalHtml() {
+  const log = loadDailyLog();
+  const cells = [];
+  for (let i = 6; i >= 0; i--) {
+    const r = dailyResult(dayKeyOffset(i), log);
+    const cls = !r ? 'none' : r.r;
+    const mark = !r ? '' : (r.r === 'win' ? '✓' : (r.r === 'fail' ? '✗' : '…'));
+    cells.push(`<i class="dc ${cls}${i === 0 ? ' today' : ''}">${mark}</i>`);
+  }
+  const st = dailyStreak();
+  return `<span class="dcal">${cells.join('')}</span>${st > 1 ? `<b class="dstreak">${T('連勤 {0} 天', st)}</b>` : ''}`;
 }
 const RANKS = L([
   { min: 0, title: '實習生', bonusTxt: '' },
@@ -560,11 +619,21 @@ function sortLeastSeen(list, keyFn, prefix, rng) {
 }
 
 // 跨局全局防重複洗牌：永遠優先抽累計出現次數最少（從沒看過優先）的故事線
-function pickRunArcs(rng) {
+// 故事線最長要走幾步（今日特勤只有 5 天，只抽 3 步內走得完的）
+function arcDepth(a, n = 'start', seen = new Set()) {
+  const nd = a.nodes && a.nodes[n];
+  if (!nd || seen.has(n)) return 0;
+  const s2 = new Set(seen); s2.add(n);
+  let m = 0;
+  ['left', 'right', 'clause'].forEach(k => { const o = nd[k]; if (o && o.next) m = Math.max(m, arcDepth(a, o.next, s2)); });
+  return 1 + m;
+}
+function pickRunArcs(rng, maxDepth = 0) {
   const take = (pool, must, n) => {
-    const list = ARCS.filter(a => a.pool === pool && arcOpen(a));
+    const list = ARCS.filter(a => a.pool === pool && arcOpen(a) && (!maxDepth || arcDepth(a) <= maxDepth));
     const mustSorted = sortLeastSeen(list.filter(a => must.includes(a.id)), a => a.id, 'arc', rng);
     const first = mustSorted[0];
+    if (!first) return sortLeastSeen(list, a => a.id, 'arc', rng).slice(0, n);
     const others = sortLeastSeen(list.filter(a => a !== first), a => a.id, 'arc', rng);
     return [first, ...others.slice(0, n - 1)];
   };
@@ -1051,7 +1120,7 @@ function saveActiveRun(phase = 'card', extra = {}) {
       denyTotal: state.denyTotal || 0, denyStreak: state.denyStreak || 0,
       denyByWho: state.denyByWho || {}, grudgeWho: state.grudgeWho || null,
       isFirstRun: !!state.isFirstRun, rookieRun: !!state.rookieRun, revived: !!state.revived, endless: !!state.endless,
-      daily: !!state.daily, dailyKey: state.dailyKey || null, holiday: state.holiday || null,
+      daily: !!state.daily, dailyKey: state.dailyKey || null, dailyPractice: !!state.dailyPractice, holiday: state.holiday || null,
       officeGiven: state.officeGiven || null,
       sieged: !!state.sieged, inSiege: !!state.inSiege, halfDay: state.halfDay ?? -1, internLeft: state.internLeft || 0, freeRerolls: state.freeRerolls || 0,
       queue: state.queue.map(encodeQueueItem).filter(Boolean)
@@ -1105,7 +1174,7 @@ function resumeActiveRun() {
     isFirstRun: !!raw.isFirstRun, rookieRun: !!raw.rookieRun, revived: !!raw.revived, endless: !!raw.endless,
     daily: !!raw.daily, dailyKey: raw.dailyKey || null,
     dailyMod: raw.daily ? getTodayMod(raw.dailyKey || todayKey()) : null,
-    holiday: raw.holiday || null, officeGiven: raw.officeGiven || null,
+    holiday: raw.holiday || null, officeGiven: raw.officeGiven || null, dailyPractice: !!raw.dailyPractice,
     sieged: !!raw.sieged, inSiege: !!raw.inSiege, halfDay: raw.halfDay ?? -1, internLeft: raw.internLeft || 0, freeRerolls: raw.freeRerolls || 0
   };
   ['introModal', 'endModal', 'weekModal', 'relicModal'].forEach(id => $(id).classList.add('hidden'));
@@ -1333,7 +1402,8 @@ function initGame(seedOverride = null) {
   const seed = seedOverride || new URLSearchParams(location.search).get('seed') || String(Date.now());
   const rng = makeRng(seed);
   const isFirstRun = !seedOverride && !store.get(ONBOARD_KEY) && loadEndings().size === 0;
-  let runArcs = pickRunArcs(rng);
+  const isDailySeed = !!(seedOverride && seedOverride.startsWith('daily-'));
+  let runArcs = pickRunArcs(rng, isDailySeed ? 3 : 0);
   // 節慶期間：把 1 條事件換成節慶故事線（新手第一局與今日特勤不換）
   const hol = activeHoliday();
   const holArcs = hol && !isFirstRun && !(seedOverride && seedOverride.startsWith('daily-'))
@@ -1804,7 +1874,7 @@ function startDay(isColdOpen = false) {
   const ready = state.runArcs.filter(a => !state.arcs[a.id].done && state.arcs[a.id].nextDay <= di);
   const ordered = pool => {
     let list = ready.filter(a => a.pool === pool);
-    if (di === 0) list = list.filter(a => STARTERS[pool].includes(a.id));
+    if (di === 0) { const st = list.filter(a => STARTERS[pool].includes(a.id)); list = st.length || !state.daily ? st : list.slice(0, 1); }
     const isProj = a => !!PROJECTS[a.id];
     const ongoingProj = state.rng.shuffle(list.filter(a => state.arcs[a.id].started && isProj(a)));
     const ongoing = state.rng.shuffle(list.filter(a => state.arcs[a.id].started && !isProj(a)));
@@ -1946,11 +2016,19 @@ function endWeek() {
   }
   if (state.daily) {
     const surplus = state.m.g - quota;
-    const prev = Number(store.get(DAILY_KEY_PREFIX + state.dailyKey) || -1);
-    if (surplus > prev) store.set(DAILY_KEY_PREFIX + state.dailyKey, String(surplus));
+    let extra = T('（練習，不列入紀錄）');
+    if (!state.dailyPractice) {
+      const log = loadDailyLog();
+      log[state.dailyKey] = { r: 'win', s: surplus };
+      saveDailyLog(log);
+      const st = dailyStreak();
+      const bonus = DAILY_BONUS + DAILY_STREAK_STEP * Math.min(Math.max(0, st - 1), DAILY_STREAK_CAP);
+      const o = loadOffice(); o.cash += bonus; saveOffice();
+      extra = T('特勤獎金 +{0}（連勤 {1} 天）', bonus, st);
+    }
     state.over = true;
     playTone(700, 0.28);
-    ending('daily_win', T('今日特勤（{0}・{1}）通關！繳清 {2}G 後結餘 {3}G。', state.dailyKey, state.dailyMod.name, quota, surplus));
+    ending('daily_win', T('今日特勤（{0}・{1}）通關！繳清 {2}G 後結餘 {3}G。', state.dailyKey, state.dailyMod.name, quota, surplus) + extra);
     return;
   }
   changeMeters({ g: -quota + 3 });
@@ -3064,6 +3142,10 @@ function startEndlessOvertime() {
 }
 
 function ending(kind, sub) {
+  if (state && state.daily && !state.dailyPractice && kind !== 'daily_win' && state.dailyKey) {
+    const log = loadDailyLog();
+    if (!log[state.dailyKey] || log[state.dailyKey].r === 'play') { log[state.dailyKey] = { r: 'fail' }; saveDailyLog(log); }
+  }
   clearToasts();
   hideTapTip();
   clearActiveRun();
@@ -3142,7 +3224,8 @@ function ending(kind, sub) {
       }
     }
     if (showDaily) {
-      endBtn.textContent = T('◆ 挑戰今日特勤（5 天每日特規）→');
+      const dr = dailyResult(todayKey());
+      endBtn.textContent = dr && dr.r !== 'play' ? T('◆ 今日特勤（已出勤・可練習）') : T('◆ 挑戰今日特勤（5 天每日特規）→');
       endBtn.onclick = () => startDailyShift();
     }
   }
@@ -3558,10 +3641,14 @@ function renderIntro() {
   if (dSub) {
     const dk = todayKey();
     const modToday = getTodayMod(dk);
-    const cleared = store.get(DAILY_KEY_PREFIX + dk);
-    dSub.textContent = cleared !== null && cleared !== undefined
-      ? T('今日特規「{0}」（已通關・結餘 +{1}G）', modToday.name, cleared)
-      : T('今日特規「{0}」：{1}（目標 {2}G）', modToday.name, modToday.desc, modToday.quota);
+    const res = dailyResult(dk);
+    const line = !res || res.r === 'play'
+      ? T('今日特規「{0}」：{1}（目標 {2}G）', modToday.name, modToday.desc, modToday.quota)
+      : (res.r === 'win' ? T('今天已出勤：通關・結餘 +{0}G', res.s) : T('今天已出勤：沒撐過'));
+    dSub.innerHTML = `${esc(line)}<span class="dcal-row">${dailyCalHtml()}</span>`;
+    const done = res && res.r !== 'play';
+    $('dailyBtn').textContent = done ? T('◆ 今日特勤（已出勤・可練習）') : T('◆ 今日特勤（5 天挑戰）');
+    $('dailyBtn').classList.toggle('practice', !!done);
   }
   // 人事檔案室：玩完第一局才出現，避免新手第一眼看到太多系統
   const of = loadOffice();
@@ -3593,8 +3680,12 @@ function startDailyShift() {
   clearActiveRun();
   const dk = todayKey();
   const dm = getTodayMod(dk);
+  const log = loadDailyLog();
+  const practice = !!dailyResult(dk, log);
+  if (!practice) { log[dk] = { r: 'play' }; saveDailyLog(log); }
   initGame(`daily-${dk}`);
   state.daily = true;
+  state.dailyPractice = practice;
   state.dailyKey = dk;
   state.dailyMod = dm;
   state.isFirstRun = false;
@@ -3612,7 +3703,7 @@ function startDailyShift() {
   PLATFORM.gameplayStart();
   renderRelics();
   startDay(false);
-  showToast(T('◆ 今日特勤開始'), `「${dm.name}」`, T('{0}（週五目標 {1}G）', dm.desc, dm.quota));
+  showToast(practice ? T('◆ 特勤練習（不列入紀錄）') : T('◆ 今日特勤開始'), `「${dm.name}」`, T('{0}（週五目標 {1}G）', dm.desc, dm.quota));
 }
 
 // ---------- 輸入與卡片拖曳手感 ----------
