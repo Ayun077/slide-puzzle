@@ -1467,7 +1467,7 @@ function startSiege() {
   return `<span class="cont siege-note">${T('▲ 勇者破門！撐過三波守城戰就能把他們趕出去（每局一次）。')}</span>`;
 }
 // 賠一半：只在要賠 2G 以上的申請出現、每天限 1 次；賠的錢砍半（無條件進位），
-// 但不會多一位保戶、不推進結局專案，而且對方會記一筆（兩次就記仇上門）
+// 但不會多一位保戶、勇者 +1、不推進結局專案，而且對方會記一筆（兩次就記仇上門）
 function canHalf(item, card) {
   if (!['arc', 'raid', 'fraud', 'rare'].includes(item.kind) || !card.right) return false;
   if (state.isFirstRun && state.week === 1) return false;
@@ -1479,6 +1479,7 @@ function halfOpt(card) {
   const r = effective(card, 'right');
   const fx = { ...r.fx, g: -Math.ceil(-r.fx.g / 2) };
   if ((fx.c || 0) > 0) fx.c = 0;
+  fx.t = (fx.t || 0) + 1;  // 2026-12-11：傳出「理賠打對折」，勇者拿去當宣傳
   return { ...r, fx, set: null, label: T('賠一半'), after: `${T('（只賠一半）')}${r.after || ''}` };
 }
 
