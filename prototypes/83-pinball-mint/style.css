@@ -4132,3 +4132,10 @@ html[data-lang="en"] .end-conquer .conquer-stamp { writing-mode: horizontal-tb; 
 .home-friends .hf-card small { font-size: 12.5px; }
 .home-friends .hf-card .fr-st { font-size: 12.5px; }
 .home-friends .hf-card .enamel-btn { margin-top: 6px; padding: 4px 0; font-size: 13px; }
+/* 好友卡片改成每排 3 張的格子，最多 3×5（2026-12-11） */
+.hub-content > .home-friends { margin-top: 4px; }
+.home-friends .hf-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
+.home-friends .hf-card { flex-basis: auto; min-width: 0; }
+.home-friends .hf-empty-slot { align-items: center; justify-content: center; min-height: 92px; background: transparent; border: 1.5px dashed #c9b48e; border-top: 1.5px dashed #c9b48e; color: #8a6d4b; }
+.home-friends .hf-empty-slot b { font-size: 22px; color: #a08560; }
+.home-friends .hf-empty-slot small { color: #8a6d4b; }

@@ -7200,7 +7200,8 @@
         <div class="hf-head"><strong>${L('好友名冊', '友達名簿', 'Friends')}</strong>
           <span>${list ? (list.length ? L(`在線 ${on}／${list.length}`, `オンライン ${on}／${list.length}`, `${on}/${list.length} online`) : '') : (d && d.error ? L('連不上伺服器', '接続できません', 'Offline') : L('讀取中…', '読み込み中…', 'Loading…'))}</span>
           <em>${list && !list.length ? L('加好友 ›', '友達追加 ›', 'Add ›') : L('名冊 ›', '名簿 ›', 'All ›')}</em></div>
-        ${list && list.length ? `<div class="hf-cards">${list.slice(0, 12).map(row).join('')}</div>` : ''}`;
+        ${list ? `<div class="hf-cards">${list.slice(0, 15).map(row).join('')}${list.length < 3 ? Array.from({ length: 3 - list.length }, () => `<div class="hf-card hf-empty-slot"><b>＋</b><small>${L('加好友', '友達追加', 'Add friend')}</small></div>`).join('') : ''}</div>` : ''}
+        ${list && list.length > 15 ? `<small class="hf-more">${L(`還有 ${list.length - 15} 位 ›`, `ほか ${list.length - 15} 人 ›`, `${list.length - 15} more ›`)}</small>` : ''}`;
       el.querySelectorAll('[data-join]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); sfxWoodThud(); netJoin(b.dataset.join); }));
     };
     const load = () => !authBooted ? Promise.resolve() : ladderRpc('sp_friend_list').then(d => { friendsData = d; friendsAt = Date.now(); if (el.isConnected) paint(); })
