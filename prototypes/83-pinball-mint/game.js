@@ -2262,6 +2262,17 @@
   }
 
   // Helper to generate dense Showa brass guide pins ('pin') + modifiable sockets ('basic'/'empty')
+  // 金孔（2026-12-11）：怎麼擺都差不多的台，挑一個孔標金色，裝在上面的零件效果 ×1.5，讓「擺對」有明顯回報
+  // 只用在單人闖關；對戰台不標
+  const GOLD_SOCKETS = { 7: [365, 185], 18: [476, 210], 21: [185, 275], 25: [140, 325] };
+  const GOLD_MUL = 1.5;
+  // 倍率型零件（太鼓、雷鼓）：金孔把「多出來的倍率」放大 1.5 倍，例如 ×1.45 → ×1.68
+  function goldMul(p, v) { return p.gold ? Math.round((1 + (v - 1) * GOLD_MUL) * 100) / 100 : v; }
+  function markGoldSocket(pegs, stage, mode) {
+    const g = mode !== 'versus' && stage && GOLD_SOCKETS[stage.id];
+    if (g) pegs.forEach(p => { if (p.type !== 'pin' && p.x === g[0] && p.y === g[1]) p.gold = true; });
+    return pegs;
+  }
   function makeNailForest(sockets, walls = [], extraPins = []) {
     const list = [];
     sockets.forEach(s => list.push({ ...s, r: 14 }));
@@ -8063,7 +8074,7 @@
       tulipCd: 0,
       bulbTimer: 0,
       gimmick: { ch: stage.ch || 0, cd: 0, lanternHits: 0, drumFlash: 0, fanFlash: [0, 0], prismFlash: [0, 0], gearFlash: [0, 0], gateFlash: 0, vortexFlash: 0, ventFlash: [0, 0] },
-      pegs: (mode === 'versus' ? vsExpandSockets(stage.buildPegs(), stage) : stage.buildPegs()).map((p, idx) => ({ ...p, id: idx, level: 1, charge: 0, hits: 0, flash: 0, spin: 0, spinVel: 0, lucky: false })),
+      pegs: markGoldSocket(mode === 'versus' ? vsExpandSockets(stage.buildPegs(), stage) : stage.buildPegs(), stage, mode).map((p, idx) => ({ ...p, id: idx, level: 1, charge: 0, hits: 0, flash: 0, spin: 0, spinVel: 0, lucky: false })),
       movers: stage.movers.map(mv => ({ ...mv })),
       balls: [],
       particles: [],
@@ -8082,6 +8093,7 @@
       isLoanerMarble: isLoaner,
       gameOver: false
     };
+    { const gp = run.pegs.find(p => p.gold); if (gp) addPopup(gp.x, gp.y - 24, L("金孔：零件效果 ×1.5", "金穴：部品効果 ×1.5", "Gold socket: parts ×1.5"), "#8a5a12"); }
 
     starterRelics.forEach(rid => grantRelic(rid));
     // 第壹關是免費刷錢關，不吃掉名匠釘拔券
@@ -12116,7 +12128,7 @@
     if (run.mode === 'endless' && run.wave % 3 === 0) {
       const nextSt = STAGES[(run.wave / 3) % STAGES.length];
       run.stage = nextSt;
-      run.pegs = nextSt.buildPegs().map((p, idx) => ({ ...p, id: idx, level: 1, charge: 0, hits: 0, flash: 0, spin: 0, spinVel: 0 }));
+      run.pegs = markGoldSocket(nextSt.buildPegs(), nextSt, run.mode).map((p, idx) => ({ ...p, id: idx, level: 1, charge: 0, hits: 0, flash: 0, spin: 0, spinVel: 0 }));
       run.movers = nextSt.movers.map(mv => ({ ...mv }));
     }
 
@@ -12498,7 +12510,7 @@
             sfxShowaJackpot(1);
           }
 
-          const starMul = p.level === 3 ? 2.6 : p.level === 2 ? 1.75 : 1;
+          const starMul = (p.level === 3 ? 2.6 : p.level === 2 ? 1.75 : 1) * (p.gold && p.type !== 'basic' ? GOLD_MUL : 1);
 
           if (p.type !== 'pin') {
             if (run.vs) versusToll(b, p);
@@ -12591,7 +12603,7 @@
             addPopup(p.x, p.y, `+${add}`, '#a82b24');
             sfxBrassPin(b.combos + 5);
           } else if (p.type === 'raiko') {
-            const multVal = p.level === 3 ? 2.8 : p.level === 2 ? 2.3 : 1.9;
+            const multVal = goldMul(p, p.level === 3 ? 2.8 : p.level === 2 ? 2.3 : 1.9);
             b.val = Math.min(9999, Math.round(b.val * multVal));
             addPopup(p.x, p.y, `x${multVal}`, '#a82b24');
             sfxWoodThud();
@@ -12601,7 +12613,7 @@
             addPopup(p.x, p.y, `+${add}`, '#a82b24');
             sfxBrassPin(b.combos + 3);
           } else if (p.type === 'mult') {
-            const multVal = p.level === 3 ? 2.1 : p.level === 2 ? 1.75 : 1.45;
+            const multVal = goldMul(p, p.level === 3 ? 2.1 : p.level === 2 ? 1.75 : 1.45);
             b.val = Math.min(9999, Math.round(b.val * multVal));
             addPopup(p.x, p.y, `x${multVal}`, '#a82b24');
             sfxWoodThud();
@@ -12621,7 +12633,7 @@
             sfxBrassPin(b.combos);
           } else if (p.type === 'recycle') {
             const charges = p.level >= 2 ? 2 : 1;
-            const bonus = p.level === 3 ? 45 : p.level === 2 ? 25 : 10;
+            const bonus = Math.round((p.level === 3 ? 45 : p.level === 2 ? 25 : 10) * (p.gold ? GOLD_MUL : 1));
             // 一顆珠整趟最多重射 charges 次：重射後再撞到只會補到上限，已用掉的不再回來（以前每撞一次就補滿，可無限重射）
             b.recycleLeft = Math.max(b.recycleLeft || 0, charges - (b.recycleUsed || 0));
             b.recycleBonus = Math.max(b.recycleBonus || 0, bonus);
@@ -13643,6 +13655,21 @@
         return;
       }
       const rad = p.type === 'plank' ? p.r : p.flash > 0 ? p.r + 2.5 : p.r;
+      if (p.gold) {
+        // 金孔：底下一圈金色台座＋「金×1.5」小字
+        ctx.save();
+        ctx.fillStyle = 'rgba(222, 176, 44, 0.55)';
+        ctx.strokeStyle = '#8a5a12';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.font = '900 12px "Noto Serif TC", serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255, 248, 234, 0.9)';
+        ctx.strokeText(L('金×1.5', '金×1.5', 'Gold×1.5'), p.x, p.y + p.r + 7);
+        ctx.fillStyle = '#7a4a0c';
+        ctx.fillText(L('金×1.5', '金×1.5', 'Gold×1.5'), p.x, p.y + p.r + 7);
+        ctx.restore();
+      }
       drawShowaPeg(ctx, p.type, p.x, p.y, rad, th, p.hits, p.spin, hasStock, p.level || 1, p.dir || 1);
       if (p.lucky) {
         const lPulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.008);
@@ -13744,7 +13771,7 @@
         }
         ctx.stroke();
         ctx.fillStyle = '#fde047';
-        ctx.font = '900 9px "Noto Serif TC", serif';
+        ctx.font = '900 12px "Noto Serif TC", serif';
         ctx.textAlign = 'center';
         ctx.fillText(`${L('簧x', 'バネx', 'SPRx')}${cnt}`, px + pw / 2, py - 18);
         ctx.restore();
