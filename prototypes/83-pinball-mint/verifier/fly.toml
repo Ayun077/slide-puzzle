@@ -3,7 +3,7 @@
 # 部署：
 #   cd prototypes/83-pinball-mint
 #   fly deploy --config verifier/fly.toml --dockerfile verifier/Dockerfile
-app = "showa-verifier"
+app = "showa-parlor-verifier"
 primary_region = "nrt"
 
 [build]

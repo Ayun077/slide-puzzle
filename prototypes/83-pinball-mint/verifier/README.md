@@ -50,7 +50,7 @@
    cd D:\小遊戲\prototypes\83-pinball-mint
    ```
    ```powershell
-   fly apps create 你取的名字
+   fly apps create 你取的名字（目前用的是 showa-parlor-verifier，已建立）
    ```
 4. 設定金鑰（會存在 Fly.io，不會進 git）：
    ```powershell
