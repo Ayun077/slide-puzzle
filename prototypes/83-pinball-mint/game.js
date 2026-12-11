@@ -2236,7 +2236,9 @@
     // 至少是「最前線那關」入場費的六成：刷兩次第壹關就夠進最前線一關（2026-12-11）
     const front = STAGES.find(st => (st.ch || 0) < CAMPAIGN_CHAPTERS && !save.clearedStages.includes(st.id))
       || STAGES.filter(st => (st.ch || 0) < CAMPAIGN_CHAPTERS).slice(-1)[0];
-    return Math.max(80 + unlockedCh * 25, Math.round(stageEntryFee(front) * 0.6));
+    // 用原價算（不扣常連入場券），不然買了折扣反而讓第壹關變少
+    const frontBase = front && front.id !== 0 ? (STAGE_ENTRY_FEES[front.id] ?? (40 + front.ch * 120)) : 0;
+    return Math.max(80 + unlockedCh * 25, Math.round(frontBase * 0.6));
   }
 
 
