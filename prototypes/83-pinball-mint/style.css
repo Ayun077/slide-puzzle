@@ -4074,3 +4074,16 @@ html[data-lang="en"] .end-conquer .conquer-stamp { writing-mode: horizontal-tb; 
   }
   .signboard .sign-keys .sign-key { flex: 1; }
 }
+
+/* 名札彈窗的頭銜選擇 */
+.name-title-pick { margin: 8px 0 2px; text-align: left; }
+.ntp-head { font-size: 12px; font-weight: 900; color: #5c3419; margin-bottom: 4px; }
+.ntp-row { display: flex; flex-wrap: wrap; gap: 5px; max-height: 132px; overflow-y: auto; }
+.ntp-chip {
+  border: 1px solid rgba(92, 52, 25, 0.35); background: rgba(255, 250, 235, 0.7); border-radius: 3px;
+  padding: 3px 5px; min-height: 30px; cursor: pointer; display: inline-flex; align-items: center;
+}
+.ntp-chip.on { border-color: #a82b24; box-shadow: 0 0 0 2px rgba(168, 43, 36, 0.35); background: #fff6e0; }
+.ntp-chip .name-title { margin: 0; }
+.ntp-none { font-size: 12px; color: #5c3419; padding: 0 6px; }
+.ntp-tip { font-size: 11px; color: #7a5a3a; margin: 4px 0 0; }
