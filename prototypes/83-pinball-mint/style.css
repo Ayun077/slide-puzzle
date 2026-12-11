@@ -4139,3 +4139,17 @@ html[data-lang="en"] .end-conquer .conquer-stamp { writing-mode: horizontal-tb; 
 .home-friends .hf-empty-slot { align-items: center; justify-content: center; min-height: 92px; background: transparent; border: 1.5px dashed #c9b48e; border-top: 1.5px dashed #c9b48e; color: #8a6d4b; }
 .home-friends .hf-empty-slot b { font-size: 22px; color: #a08560; }
 .home-friends .hf-empty-slot small { color: #8a6d4b; }
+/* 好友名冊：標題列維持原本的框，卡片移到框外下方、縮小成每排 4 張（2026-12-11） */
+.hub-content > .home-friends { padding: 0; background: transparent; border: none; box-shadow: none; }
+.hub-content > .home-friends:hover { background: transparent; }
+.home-friends .hf-head { padding: 8px 10px 9px; background: #fbf4e4; border: 1.5px solid #3a2618; box-shadow: 0 2px 0 #4a3121; }
+.home-friends .hf-head:hover { background: #f7eedb; }
+.home-friends .hf-head strong { font-size: 13px; }
+.home-friends .hf-head span, .home-friends .hf-head em { font-size: 11px; }
+.home-friends .hf-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.home-friends .hf-card { gap: 1px; padding: 5px 6px 6px; }
+.home-friends .hf-card b { font-size: 12.5px; }
+.home-friends .hf-card small, .home-friends .hf-card .fr-st { font-size: 10.5px; }
+.home-friends .hf-card .enamel-btn { margin-top: 3px; padding: 2px 0; font-size: 11px; }
+.home-friends .hf-empty-slot { min-height: 52px; }
+.home-friends .hf-empty-slot b { font-size: 16px; }
