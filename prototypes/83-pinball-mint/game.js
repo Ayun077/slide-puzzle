@@ -7193,14 +7193,14 @@
           : f.online ? `<span class="fr-st on">${L('在線', 'オンライン', 'Online')}</span>`
           : `<span class="fr-st off">${L('離線', 'オフライン', 'Offline')}</span>`;
         const tier = f.rating != null && f.games > 0 ? ladderTierName(f.rating) : L('未排位', '未ランク', 'Unranked');
-        return `<div class="hf-row${f.online || f.room ? ' online' : ''}"><b>${escHtml(f.name)}</b><small>${escHtml(tier)}</small>${st}${f.room ? `<button type="button" class="enamel-btn primary" data-join="${escHtml(String(f.room))}">${L('加入', '参加', 'Join')}</button>` : ''}</div>`;
+        // 主頁改成橫向小卡片（2026-12-11）：名字、位階、狀態；開房的多一顆「加入」
+        return `<div class="hf-card${f.online || f.room ? ' online' : ''}${f.room ? ' room' : ''}"><b>${escHtml(f.name)}</b><small>${escHtml(tier)}</small>${st}${f.room ? `<button type="button" class="enamel-btn primary" data-join="${escHtml(String(f.room))}">${L('加入', '参加', 'Join')}</button>` : ''}</div>`;
       };
       el.innerHTML = `
         <div class="hf-head"><strong>${L('好友名冊', '友達名簿', 'Friends')}</strong>
           <span>${list ? (list.length ? L(`在線 ${on}／${list.length}`, `オンライン ${on}／${list.length}`, `${on}/${list.length} online`) : '') : (d && d.error ? L('連不上伺服器', '接続できません', 'Offline') : L('讀取中…', '読み込み中…', 'Loading…'))}</span>
           <em>${list && !list.length ? L('加好友 ›', '友達追加 ›', 'Add ›') : L('名冊 ›', '名簿 ›', 'All ›')}</em></div>
-        ${list && list.length ? `<div class="hf-list">${list.slice(0, 4).map(row).join('')}</div>` : ''}
-        ${list && list.length > 4 ? `<small class="hf-more">${L(`還有 ${list.length - 4} 位 ›`, `ほか ${list.length - 4} 人 ›`, `${list.length - 4} more ›`)}</small>` : ''}`;
+        ${list && list.length ? `<div class="hf-cards">${list.slice(0, 12).map(row).join('')}</div>` : ''}`;
       el.querySelectorAll('[data-join]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); sfxWoodThud(); netJoin(b.dataset.join); }));
     };
     const load = () => !authBooted ? Promise.resolve() : ladderRpc('sp_friend_list').then(d => { friendsData = d; friendsAt = Date.now(); if (el.isConnected) paint(); })
