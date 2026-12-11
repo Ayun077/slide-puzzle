@@ -26,6 +26,8 @@ await db.exec(`
 `);
 for (const f of ['ladder.sql', 'account.sql', 'wallet.sql']) await db.exec(sql(f));
 await db.exec(sql('wallet.sql')); // 可重複執行
+// wallet.sql 預設關閉試玩與搬家（準備上架），這份測試要測試玩函式，先手動打開
+await db.exec(`update public.sp_config set val = true where key in ('test_mode', 'allow_import')`);
 
 let fail = 0;
 const check = (ok, msg) => { if (!ok) fail++; console.log(`${ok ? 'OK ' : 'NG '} ${msg}`); };
@@ -135,7 +137,8 @@ check(s.gold === g4 + 120 && s.piggy === 0, '打開儲錢罐');
 // 10. 累計儲值回饋（之後由收據加 spend_total）
 await db.exec(`update public.sp_wallets set spend_total = 1500 where uid = '${U2}'`);
 const g5 = (await as(U2, 'select public.sp_sync()'));
-check(g5.owned.includes('charm:toll') && g5.gained.gold === 300 + 600 + 1200, `累計 NT$1,500：御守＋御用金 2,100（實得 ${g5.gained.gold}）`);
+// 門檻 x0.2 後（bac411b）NT$1,500 會過 30／60／300／800／1300 五個御用金門檻
+check(g5.owned.includes('charm:toll') && g5.gained.gold === 300 + 600 + 1200 + 2400 + 3000, `累計 NT$1,500：御守＋御用金 7,500（實得 ${g5.gained.gold}）`);
 check((await as(U2, 'select public.sp_sync()')).gained.gold === 0, '儲值回饋不重領');
 
 // 10b. 御用金新用途：季節限定、送禮、入場費、換金錠
