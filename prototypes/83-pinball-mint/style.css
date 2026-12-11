@@ -3983,3 +3983,76 @@ span.ingot-fly { border-radius: 4px; background: linear-gradient(180deg, #ffe28a
   40% { transform: scale(1.14); }
   100% { transform: scale(1); }
 }
+
+/* ===== 2026-12-11 招牌上的手習／設定鍵、地區制霸 ===== */
+/* 手習、設定收進招牌右側，主頁不再孤零零掛在外框頂列 */
+/* 錢包兩格壓成一行，下面接一排鍵，不多佔招牌寬度 */
+.signboard .purse-col { display: grid; grid-template-columns: auto auto; gap: 3px 4px; align-items: stretch; }
+.signboard .purse-col .ingot-box, .signboard .purse-col .koban-box { padding: 1px 6px; }
+.signboard .purse-col .ingot-nums { display: flex; align-items: baseline; gap: 3px; }
+.sign-keys { display: flex; grid-column: 1 / -1; gap: 3px; }
+.sign-keys .sign-key { flex: 1; }
+.sign-key {
+  font-family: var(--font-display); font-size: 10.5px; font-weight: 900; letter-spacing: 0.08em;
+  color: var(--brass-hi); background: rgba(20, 10, 5, 0.55);
+  border: 1px solid rgba(201, 151, 59, 0.7); border-radius: 2px;
+  padding: 1px 6px; min-height: 19px; line-height: 1.2; cursor: pointer; position: relative;
+}
+.sign-key::after { content: ""; position: absolute; inset: -3px -4px; }
+.sign-key:active { background: rgba(201, 151, 59, 0.25); }
+.parlor-bg:has(#hubView:not(.hidden)) #openGuideBtn,
+.parlor-bg:has(#hubView:not(.hidden)) #settingsBtn { display: none; }
+
+/* 制霸頭銜：朱漆底金邊 */
+.name-title[class*="nt-c_"] { --nt-a: #a82b24; --nt-b: #4a0f0a; --nt-rim: #f5dc8c; --nt-ink: #fff3d6; }
+
+/* 主頁風景卡：制霸後角落蓋朱印、燈籠全亮、制霸牌變金 */
+.vista-conquer-seal {
+  position: absolute; right: 9px; bottom: 9px; z-index: 5; pointer-events: none;
+  width: 40px; height: 40px; display: grid; place-items: center;
+  font-family: var(--font-display); font-size: 13px; font-weight: 900; line-height: 1.05; letter-spacing: 0;
+  writing-mode: vertical-rl; color: #fff3e6;
+  background: rgba(168, 43, 36, 0.88); border: 2px solid #fbf4e4; outline: 1px solid rgba(168, 43, 36, 0.9);
+  box-shadow: inset 0 0 0 3px rgba(168, 43, 36, 0.88), inset 0 0 0 4px rgba(251, 244, 228, 0.7), 0 2px 6px rgba(0, 0, 0, 0.45);
+  transform: rotate(-10deg); opacity: 0.92;
+}
+html[data-lang="en"] .vista-conquer-seal { writing-mode: horizontal-tb; font-size: 11px; }
+.parlor-vista-wrap.conquered .p-lantern {
+  box-shadow: 0 0 8px 3px rgba(255, 196, 90, 0.85), 0 2px 6px rgba(253, 224, 71, 0.7);
+  filter: brightness(1.15) saturate(1.1);
+}
+.parlor-clear-pill.done {
+  background: linear-gradient(180deg, #fde68a, #c9973b); color: #3a1a0c;
+  border-color: #fff3c4; font-family: var(--font-display); font-weight: 900; letter-spacing: 0.06em;
+  box-shadow: 0 0 8px rgba(253, 224, 71, 0.55);
+}
+
+/* 地圖：已制霸的區塊海岸線金光更亮 */
+.plate-conquer-seal { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5)); }
+
+/* 結算框：打完一區最後一關時蓋下制霸朱印 */
+.end-conquer {
+  display: flex; align-items: center; gap: 10px; text-align: left;
+  margin: 2px 0 8px; padding: 7px 10px; background: rgba(168, 43, 36, 0.08);
+  border: 1px dashed rgba(168, 43, 36, 0.55);
+}
+.end-conquer .conquer-stamp {
+  flex-shrink: 0; width: 52px; height: 52px; display: grid; place-items: center;
+  font-family: var(--font-display); font-size: 16px; font-weight: 900; line-height: 1.05;
+  writing-mode: vertical-rl; color: #fff3e6; background: #a82b24;
+  box-shadow: inset 0 0 0 3px #a82b24, inset 0 0 0 4.5px #fbf4e4;
+  transform: rotate(-10deg); opacity: 0;
+}
+html[data-lang="en"] .end-conquer .conquer-stamp { writing-mode: horizontal-tb; font-size: 13px; }
+.end-conquer.go .conquer-stamp { animation: conquerStampIn 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards; }
+.end-conquer .conquer-txt b { display: block; font-size: 14px; font-weight: 900; color: #6e1d16; }
+.end-conquer .conquer-txt small { display: block; margin-top: 3px; font-family: var(--font-body); font-size: 11px; color: #4f3c2d; line-height: 1.6; }
+.end-conquer .conquer-txt .name-title { margin: 0 0 0 4px; font-size: 11px; }
+@keyframes conquerStampIn {
+  0% { opacity: 0; transform: scale(2.6) rotate(-22deg); }
+  55% { opacity: 1; transform: scale(0.92) rotate(-8deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-10deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .end-conquer.go .conquer-stamp { animation: none; opacity: 1; }
+}
