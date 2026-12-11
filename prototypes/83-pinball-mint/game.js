@@ -2813,6 +2813,68 @@
   }
 
   // 地區制霸：一區 3 關全過，當下發制霸賞＋送頭銜。舊的九州／四國／京阪制霸成就併進這裡（領過的不重發金錠）
+  // ---- 系統逐步解鎖（2026-12-11）：前兩區只有零件與基本彈珠，其他一項一項開，第一次開時跳一張說明卡 ----
+  // 主線定位是「教學＋養成」，四國制霸開放對戰道場
+  const FEATURES = [
+    { id: 'relics', icon: 'seal:緣', cond: () => (save.clearedStages || []).includes(1),
+      zh: ['緣起物', '過關後的「波次補給」開始會出現緣起物：拿了整局有效的小護身符，同一個再拿會升階。湊齊特定組合還有套組加成。'],
+      ja: ['縁起物', '波クリア後の補給に縁起物が出るようになりました。1プレイ中ずっと効くお守りで、重ねて取ると昇格します。'],
+      en: ['Relics', 'Wave drafts can now offer relics: run-long charms that level up when picked again.'] },
+    { id: 'upgrades', icon: 'seal:改', cond: () => regionConquered(0),
+      zh: ['齒輪改造', '商店多了「齒輪改造」：用金錠買永久升級，例如多拔釘、入場費打折（常連入場券）。卡關時先來這裡看看。'],
+      ja: ['歯車改造', '売店に「歯車改造」が追加。金塊で永久強化（釘抜き回数、入場料割引など）。詰まったらまずここへ。'],
+      en: ['Upgrades', 'The shop now has Upgrades: permanent boosts bought with ingots (more pulls, entry discounts...). Check here when stuck.'] },
+    { id: 'marbles', icon: 'seal:珠', cond: () => regionConquered(1),
+      zh: ['彈珠收藏', '全部彈珠開放購買。每種彈珠擅長的打法不同，地區卡片上的「推薦珠」和這張台最合。'],
+      ja: ['玉コレクション', '全ての玉が購入可能に。玉ごとに得意な打ち方が違います。'],
+      en: ['Marbles', 'All marbles are now for sale. Each suits a different style; check the recommended marble per region.'] },
+    { id: 'twists', icon: 'seal:變', cond: () => regionConquered(1),
+      zh: ['開局變異與店內事件', '之後開局可能抽到「變異」（整局規則小改），波與波之間也會出現事件讓你選擇要不要賭一把。'],
+      ja: ['変異とイベント', '開始時に「変異」が付くことがあり、波の合間にイベントも起きます。'],
+      en: ['Twists & events', 'Runs may start with a twist, and events can appear between waves.'] },
+    { id: 'versus', icon: 'online', cond: () => regionConquered(1) || !!(save.ladder && save.ladder.games),
+      zh: ['對戰道場', '對戰道場開放了！和師傅或真人搶同一張台的孔位，先擺好零件的人先賺。主線學到的擺法在這裡最派得上用場。'],
+      ja: ['対戦道場', '対戦道場が開放！同じ台の穴を奪い合います。本編で覚えた置き方が活きます。'],
+      en: ['Versus Dojo', 'Versus is open! Fight over the same board\'s sockets against masters or players.'] },
+    { id: 'challenge', icon: 'endless', cond: () => regionConquered(2),
+      zh: ['天下御免與排行榜', '每日番付、無盡千本開放，成績會上排行榜。'],
+      ja: ['天下御免と番付表', '日替わり番付・無尽千本が開放。成績は番付表へ。'],
+      en: ['Challenges & ranking', 'Daily and Endless modes are open, with leaderboards.'] }
+  ];
+  const FEATURE_WHERE = { relics: ['打過第 2 關', '第2台クリア', 'Clear stage 2'], upgrades: ['九州制霸', '九州制覇', 'Conquer Kyushu'], marbles: ['四國制霸', '四国制覇', 'Conquer Shikoku'],
+    twists: ['四國制霸', '四国制覇', 'Conquer Shikoku'], versus: ['四國制霸', '四国制覇', 'Conquer Shikoku'], challenge: ['瀨戶制霸', '瀬戸制覇', 'Conquer Seto'] };
+  function featureOn(id) {
+    const f = FEATURES.find(x => x.id === id);
+    if (!f) return true;
+    if (Array.isArray(save.featSeen) && save.featSeen.includes(id)) return true;
+    return !!f.cond();
+  }
+  function featureWhere(id) { const w = FEATURE_WHERE[id]; return w ? L(w[0], w[1], w[2]) : ''; }
+  // 第一次有這個欄位時：有進度的老玩家把已達成的全部當作看過，不連跳說明卡
+  function featureMigrate() {
+    if (Array.isArray(save.featSeen)) return;
+    save.featSeen = (save.clearedStages || []).length > 0 ? FEATURES.filter(f => f.cond()).map(f => f.id) : [];
+    if (save.ladder && save.ladder.games && !save.featSeen.includes('versus')) save.featSeen.push('versus');
+  }
+  // 回主頁時：剛達成、還沒看過的系統跳說明卡（一次一張，關掉後下一次回主頁再跳下一張）
+  let featureRetry = 0;
+  function featureAnnounce() {
+    featureMigrate();
+    const f = FEATURES.find(x => !save.featSeen.includes(x.id) && x.cond());
+    if (!f) return;
+    if (run || hubView.classList.contains('hidden')) return;
+    // 有別的視窗（新國解禁、劇情、結算）開著就等它關掉再跳
+    if (storyOpen || document.querySelector('.modal:not(.hidden)')) {
+      if (featureRetry++ < 40) setTimeout(featureAnnounce, 1200);
+      return;
+    }
+    featureRetry = 0;
+    save.featSeen.push(f.id);
+    persist();
+    const t = L(f.zh[0], f.ja[0], f.en[0]), d = L(f.zh[1], f.ja[1], f.en[1]);
+    openModeSheet({ icon: f.icon, title: t, badge: L('新開放', '新開放', 'New'), sheet: () => ({ info: [d], buttons: [{ label: L('知道了', 'OK', 'Got it'), onClick: () => { renderHub(); } }] }) });
+  }
+
   const REGION_CONQUER_REWARD = [70, 110, 130, 160, 190, 220, 250, 280, 320, 360];
   const REGION_CONQUER_LEGACY_ACH = { 0: 'ach_ch1', 1: 'ach_shikoku', 3: 'ach_gion' };
   const REGION_SHORT = [['九州', '九州', 'Kyushu'], ['四國', '四国', 'Shikoku'], ['瀨戶', '瀬戸', 'Seto'], ['京阪', '京阪', 'Kansai'], ['箱根', '箱根', 'Hakone'],
@@ -5075,6 +5137,8 @@
   }
 
   function renderHub() {
+    featureMigrate();
+    setTimeout(() => { if (!run && !hubView.classList.contains('hidden')) featureAnnounce(); }, 1200);
     stopParlorDemo();
     ensureDailyFresh();
     if (previewRecordId && musicModal.classList.contains('hidden')) {
@@ -5118,11 +5182,11 @@
     const tabUnlocked = {
       stages: true,
       marbles: true,
-      upgrades: clearedCnt >= 1,
+      upgrades: featureOn('upgrades'),
       codex: clearedCnt >= 1,
       story: true,
       shop: true,
-      rank: true
+      rank: featureOn('challenge')
     };
     if (hubKeepsakeBtn) {
       const kCount = (save.artifacts || []).length;
@@ -5328,18 +5392,18 @@
         // 對戰道場、天下御免：店面下方兩張入口（原本是子分頁）
         const modes = document.createElement('div');
         modes.className = 'parlor-mode-row';
-        if (clearedCnt >= 2) {
-          modes.innerHTML = `
-            <button type="button" class="parlor-mode-card versus" data-go="versus"><b>${L('對戰道場', '対戦道場', 'Versus Dojo')}</b></button>
-            <button type="button" class="parlor-mode-card" data-go="challenge"><b>${L('天下御免', '天下御免', 'Challenges')}</b></button>`;
+        {
+          const vOn = featureOn('versus'), cOn = featureOn('challenge');
+          const card = (go, on, name, cls) => on
+            ? `<button type="button" class="parlor-mode-card${cls}" data-go="${go}"><b>${name}</b></button>`
+            : `<button type="button" class="parlor-mode-card locked${cls}" data-lock="${go}"><b>${name}</b><small>${L(`${featureWhere(go)}後開放`, `${featureWhere(go)}で開放`, `${featureWhere(go)} to unlock`)}</small></button>`;
+          modes.innerHTML = card('versus', vOn, L('對戰道場', '対戦道場', 'Versus Dojo'), ' versus') + card('challenge', cOn, L('天下御免', '天下御免', 'Challenges'), '');
           modes.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { hubStageView = b.dataset.go; sfxWoodThud(); renderHub(); }));
-        } else {
-          const left = 2 - clearedCnt;
-          modes.innerHTML = `<div class="parlor-mode-locked">${L(`對戰道場・天下御免：再過 ${left} 關開放`, `対戦・天下御免：あと ${left} 盤`, `Versus & Challenges: ${left} more`)}</div>`;
+          modes.querySelectorAll('[data-lock]').forEach(b => b.addEventListener('click', () => { sfxWoodThud(); walletToast(L(`${featureWhere(b.dataset.lock)}後開放`, `${featureWhere(b.dataset.lock)}で開放`, `${featureWhere(b.dataset.lock)} to unlock`)); }));
         }
         hubContent.appendChild(modes);
 
-        if (walletOn()) hubContent.appendChild(homeFriendsPanel());
+        if (walletOn() && featureOn('versus')) hubContent.appendChild(homeFriendsPanel());
       } else if (hubStageView === 'map') {
 
         const mapCard = document.createElement('div');
@@ -5623,7 +5687,13 @@
     } else if (viewTab === 'shop') {
       renderShopTab();
     } else if (viewTab === 'marbles') {
-      MARBLES.concat(GIFT_MARBLES).forEach(m => {
+      if (!featureOn('marbles')) {
+        const note = document.createElement('div');
+        note.className = 'feature-lock-note';
+        note.textContent = L(`其他彈珠：${featureWhere('marbles')}後開放`, `他の玉：${featureWhere('marbles')}で開放`, `More marbles: ${featureWhere('marbles')}`);
+        hubContent.appendChild(note);
+      }
+      MARBLES.concat(GIFT_MARBLES).filter(m => featureOn('marbles') || m.id === 'brass' || m.id === 'glass' || save.unlockedMarbles.includes(m.id)).forEach(m => {
         const owned = save.unlockedMarbles.includes(m.id);
         const eq = save.equippedMarble === m.id;
         const card = document.createElement('div');
@@ -6430,6 +6500,11 @@
       c.beginPath(); c.fillStyle = GOLD; c.arc(24, 27.5, 6, 0, Math.PI * 2); fillStroke();
       c.beginPath(); c.fillStyle = PAPER; c.rect(22.2, 25.7, 3.6, 3.6); fillStroke();
       c.beginPath(); c.strokeStyle = RED; c.lineWidth = 2.6; c.arc(24, 27.5, 8.5, 0, Math.PI * 2); c.moveTo(18, 21.5); c.lineTo(30, 33.5); c.stroke();
+    } else if (typeof id === 'string' && id.startsWith('seal:')) {
+      // 朱印字樣（新開放說明卡用）
+      c.fillStyle = PAPER; c.arc(24, 24, 17, 0, Math.PI * 2); fillStroke();
+      c.beginPath(); c.strokeStyle = RED; c.lineWidth = 2; c.arc(24, 24, 13, 0, Math.PI * 2); c.stroke();
+      text(id.slice(5), 24, 25, 15, RED);
     } else if (id === 'kugi') {
       c.fillStyle = PAPER; c.arc(24, 24, 17, 0, Math.PI * 2); fillStroke();
       c.beginPath(); c.strokeStyle = RED; c.lineWidth = 2; c.arc(24, 24, 13, 0, Math.PI * 2); c.stroke();
@@ -7428,6 +7503,17 @@
       };
     };
   }
+  // 商店第一屏只放新手包、兩個金錠價位、月卡；其餘收進「更多商品」（2026-12-11）
+  let shopShowMore = false;
+  function shopMoreButton(open) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'shop-more-btn';
+    b.textContent = open ? L('收起 ▲', '閉じる ▲', 'Show less ▲')
+      : L('更多商品：道場會員・闖關道具・外觀鋪・儲錢罐・通行證・儲值回饋 ▼', 'その他：会員・アイテム・装飾・貯金箱・パス・特典 ▼', 'More: Dojo Pass, items, cosmetics, piggy bank, pass, rewards ▼');
+    b.addEventListener('click', () => { shopShowMore = !open; sfxWoodThud(); renderHub(); });
+    hubContent.appendChild(b);
+  }
   function renderShopTab() {
     walletRefresh(() => { if (activeTab === 'shop' && !hubView.classList.contains('hidden')) renderHub(); });
     const U = goldUnit();
@@ -7492,8 +7578,9 @@
     appendModeHeading(U);
     const base = SHOP_INGOT_PACKS[0].n / SHOP_INGOT_PACKS[0].price;
     const packs = document.createElement('div');
-    packs.className = 'shop-packs';
+    packs.className = shopShowMore ? 'shop-packs' : 'shop-packs two';
     SHOP_INGOT_PACKS.forEach((p, i) => {
+      if (!shopShowMore && i > 1) return; // 第一屏只放最常買的兩個小價位（NT$30、人氣 NT$150）
       const bonus = Math.round((p.n / p.price / base - 1) * 100);
       const ribbon = i === 1 ? L('人氣', '人気', 'Popular') : i === SHOP_INGOT_PACKS.length - 1 ? L('最划算', '一番お得', 'Best value') : '';
       const t = {
@@ -7526,7 +7613,11 @@
         sheet: shopPaidSheet([
           L(`買下立刻拿 ${M.now} ${U}，之後 30 天每天登入領 ${M.daily}，合計 ${mTotal.toLocaleString()} ${U}。`, `即時${M.now}、以後30日間毎日${M.daily}、計${mTotal.toLocaleString()}。`, `${M.now} now, then ${M.daily} a day for 30 days: ${mTotal.toLocaleString()} total.`)
         ], `NT$${M.price}`)
-      },
+      }
+    ]);
+    if (!shopShowMore) { shopMoreButton(false); return; }
+    appendModeHeading(L('會員', '会員', 'Membership'));
+    appendModeTiles([
       {
         icon: 'member', title: L('道場會員', '道場会員', 'Dojo Pass'), tag: L('師範＋覆盤', '師範＋振返り', 'Grandmaster + review'), badge: L('月費', '月額', 'Monthly'),
         sheet: shopPaidSheet([L('直接開放師範難度、每場對局覆盤、無限次師傅練習。目前試玩期間這些都免費開放。', '師範・振返り・無制限練習。試遊期間は無料。', 'Grandmaster, match review and unlimited practice. Free during the test period.')], 'NT$150')
@@ -7551,6 +7642,7 @@
     hubContent.appendChild(buildPassCard());
     // 累計回饋卡放最下面：不放標題、不放說明文字，點格子才看細節
     hubContent.appendChild(buildCharmLadder());
+    shopMoreButton(true);
   }
 
   // 名匠釘拔（稀有緣起物）：用金錠買，下次闖關開局直接帶著；一次一局，最多存 3 張
@@ -7917,7 +8009,7 @@
     applyCabinetTheme(theme);
     const inv = buildStarterInventory(stage.ch || 0, mode);
 
-    const pickedMutator = (forceCoach || !save.tutorialDone || mode === 'versus' || (mode === 'campaign' && (stage.ch || 0) === 0))
+    const pickedMutator = (forceCoach || !save.tutorialDone || mode === 'versus' || (mode === 'campaign' && (stage.ch || 0) === 0) || !featureOn('twists'))
       ? null
       : RUN_MUTATORS[Math.floor(Math.random() * RUN_MUTATORS.length)];
     const craftSetBonus = hasArtifactSet('craft') ? 1 : 0;
@@ -8902,6 +8994,7 @@
     ];
 
     const count = (hasRelic('golden_ticket') || (save.upgrades.draftSlots || 0) >= 1) ? 4 : 3;
+    if (!featureOn('relics')) { unownedRelics.length = 0; upgradeRelics.length = 0; }
     const picks = [];
     if (upgradeRelics.length > 0 && (unownedRelics.length === 0 || Math.random() < 0.45)) {
       picks.push(upgradeRelics[Math.floor(Math.random() * upgradeRelics.length)]);
@@ -12043,7 +12136,7 @@
     assignLuckyPegs();
     persist();
     updatePlayHUD();
-    if (eventModal && run.wave >= 1 && !(run.stage.id === 0 && (save.clearedStages || []).length === 0) && (run.eventsSeen || 0) < 2 && Math.random() < 0.50) {
+    if (eventModal && run.wave >= 1 && featureOn('twists') && !(run.stage.id === 0 && (save.clearedStages || []).length === 0) && (run.eventsSeen || 0) < 2 && Math.random() < 0.50) {
       openParlorEvent(() => openWaveDraft());
     } else {
       openWaveDraft();
@@ -14887,7 +14980,9 @@
       authEnsure, authLinked, authHandleCallback, authDeleteAccount, ladderEnsure,
       partQuickUpPeg, soloStarUp, pegTapSelectsPart, openFriends, renderFriends, friendRoomSet, walletErrText, walletSync, walletRpc, walletApply, walletGold, walletDev, ladderCanPayFee, ladderFeeByKoban, xchTile, openVsGift, vsCosOwned, vsCharmState, passState, piggyState,
       get authSession() { return authSession; },
-      get save() { return save; }
+      get save() { return save; },
+      // 闖關模擬（逐關平衡檢查用）
+      startStage, stepPhysics, launchFromPlunger, STAGES, stageEntryFee
     };
     return;
   }

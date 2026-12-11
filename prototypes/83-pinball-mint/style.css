@@ -4087,3 +4087,19 @@ html[data-lang="en"] .end-conquer .conquer-stamp { writing-mode: horizontal-tb; 
 .ntp-chip .name-title { margin: 0; }
 .ntp-none { font-size: 12px; color: #5c3419; padding: 0 6px; }
 .ntp-tip { font-size: 11px; color: #7a5a3a; margin: 4px 0 0; }
+
+/* 商店「更多商品」展開鍵（2026-12-11） */
+.shop-more-btn {
+  display: block; width: 100%; margin: 10px 0 4px; padding: 10px 12px;
+  font-family: var(--font-display); font-size: 13px; font-weight: 900; line-height: 1.4;
+  color: #5c3419; background: rgba(255, 248, 234, 0.85);
+  border: 1.5px dashed rgba(92, 52, 25, 0.55); border-radius: 4px; cursor: pointer;
+}
+.shop-more-btn:active { background: rgba(240, 208, 120, 0.4); }
+.shop-packs.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.shop-more-btn { grid-column: 1 / -1; }
+
+/* 逐步解鎖：還沒開放的入口（2026-12-11） */
+.parlor-mode-card.locked { opacity: 0.62; filter: grayscale(0.6); display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.parlor-mode-card.locked small { font-size: 11px; font-weight: 700; opacity: 0.95; }
+.feature-lock-note { grid-column: 1 / -1; font-size: 12px; color: #5c3419; background: rgba(255, 248, 234, 0.8); border: 1px dashed rgba(92, 52, 25, 0.45); border-radius: 4px; padding: 6px 10px; }
