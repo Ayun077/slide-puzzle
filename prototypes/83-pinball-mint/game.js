@@ -2799,11 +2799,30 @@
     return pool.sort(() => rng() - 0.5).slice(0, 3);
   }
 
+  // 地區制霸：一區 3 關全過，當下發制霸賞＋送頭銜。舊的九州／四國／京阪制霸成就併進這裡（領過的不重發金錠）
+  const REGION_CONQUER_REWARD = [70, 110, 130, 160, 190, 220, 250, 280, 320, 360];
+  const REGION_CONQUER_LEGACY_ACH = { 0: 'ach_ch1', 1: 'ach_shikoku', 3: 'ach_gion' };
+  const REGION_SHORT = [['九州', '九州', 'Kyushu'], ['四國', '四国', 'Shikoku'], ['瀨戶', '瀬戸', 'Seto'], ['京阪', '京阪', 'Kansai'], ['箱根', '箱根', 'Hakone'],
+    ['蝦夷', '蝦夷', 'Ezo'], ['下町', '下町', 'Alley'], ['淺草', '浅草', 'Asakusa'], ['銀座', '銀座', 'Ginza'], ['帝都', '帝都', 'Teito']];
+  function regionShort(ch) { const r = REGION_SHORT[ch] || REGION_SHORT[0]; return L(r[0], r[1], r[2]); }
+  function nextRegionTarget() { for (let c = 0; c < CAMPAIGN_CHAPTERS; c++) if (!regionConquered(c)) return c; return -1; }
+  function regionConquered(ch) {
+    const st = STAGES.filter(s => s.ch === ch);
+    return st.length > 0 && st.every(s => save.clearedStages.includes(s.id));
+  }
+  function conqueredCount() { let n = 0; for (let c = 0; c < CAMPAIGN_CHAPTERS; c++) if (regionConquered(c)) n++; return n; }
+  /** 剛制霸就記下來並發金錠，回傳這次發的錠數；已發過或還沒制霸回傳 -1 */
+  function grantRegionConquest(ch) {
+    if (!Array.isArray(save.conqueredRegions)) save.conqueredRegions = [];
+    if (save.conqueredRegions.includes(ch) || !regionConquered(ch)) return -1;
+    save.conqueredRegions.push(ch);
+    const legacy = REGION_CONQUER_LEGACY_ACH[ch];
+    const amt = legacy && (save.claimedAch || []).includes(legacy) ? 0 : (REGION_CONQUER_REWARD[ch] || 0);
+    save.gems += amt;
+    return amt;
+  }
   const ACHIEVEMENTS = [
     { id: 'ach_first',    name: '初陣完納',     nameJa: '初陣完納',     nameEn: 'First Clear',     reward: 30,  desc: '通關任意 1 個關卡', descJa: '任意の台を 1 つクリア', descEn: 'Clear any 1 stage', check: () => save.clearedStages.length >= 1 },
-    { id: 'ach_ch1',      name: '九州制霸',     nameJa: '九州制覇',     nameEn: 'Kyushu Clear',    reward: 70,  desc: '通關第壹區「九州」全部 3 關', descJa: '第一区「九州」の全3台をクリア', descEn: 'Clear all 3 stages in Kyushu', check: () => [0,1,2].every(id => save.clearedStages.includes(id)) },
-    { id: 'ach_shikoku',  name: '四國遍路',     nameJa: '四国遍路',     nameEn: 'Shikoku Clear',   reward: 110, desc: '通關第貳區「四國」全部 3 關', descJa: '第二区「四国」の全3台をクリア', descEn: 'Clear all 3 stages in Shikoku', check: () => [3,4,5].every(id => save.clearedStages.includes(id)) },
-    { id: 'ach_gion',     name: '京阪名匠',     nameJa: '京阪名匠',     nameEn: 'Kansai Clear',    reward: 160, desc: '通關第肆區「京阪」全部 3 關', descJa: '第四区「京阪」の全3台をクリア', descEn: 'Clear all 3 stages in Kansai', check: () => [9,10,11].every(id => save.clearedStages.includes(id)) },
     { id: 'ach_alljapan', name: '全國巡業',     nameJa: '全国巡業',     nameEn: 'Japan Tour',      reward: 240, desc: '累計通關日本各地 15 個關卡', descJa: '全国各地で累計 15 台をクリア', descEn: 'Clear 15 total stages', check: () => save.clearedStages.length >= 15 },
     { id: 'ach_tycoon',   name: '帝都總裁',     nameJa: '帝都総裁',     nameEn: 'Teito Tycoon',    reward: 450, desc: '擊破最終關卡「帝都總裁台」', descJa: '最終台「帝都総裁台」を撃破', descEn: 'Beat the final stage Teito Tycoon', check: () => save.clearedStages.includes(29) },
     { id: 'ach_3k',       name: '千兩大盡',     nameJa: '千両大尽',     nameEn: 'High Roller',     reward: 45,  desc: '單局累計營收達 $3,000', descJa: '1プレイで累計売上 $3,000 達成', descEn: 'Reach $3,000 cash in one run', check: () => save.stats.maxCashRun >= 3000 },
@@ -4639,7 +4658,7 @@
 
       const glaze = document.createElementNS(NS, 'path');
       glaze.setAttribute('d', combinedD);
-      glaze.setAttribute('fill', unlocked ? 'rgba(24, 14, 8, 0.14)' : 'rgba(38, 28, 18, 0.44)');
+      glaze.setAttribute('fill', !unlocked ? 'rgba(38, 28, 18, 0.44)' : allClear ? 'rgba(255, 228, 160, 0.06)' : 'rgba(24, 14, 8, 0.3)');
       glaze.setAttribute('pointer-events', 'none');
       clipG.appendChild(glaze);
       g.appendChild(clipG);
@@ -4731,19 +4750,36 @@
           g.appendChild(dia);
         });
         if (allClear) {
-          const seal = document.createElementNS(NS, 'circle');
-          seal.setAttribute('cx', t.lx + 34); seal.setAttribute('cy', t.ly - 14);
-          seal.setAttribute('r', '9'); seal.setAttribute('fill', '#a82b24');
-          seal.setAttribute('stroke', '#fbf4e4'); seal.setAttribute('stroke-width', '1.4');
-          seal.setAttribute('pointer-events', 'none');
-          g.appendChild(seal);
-          const sTxt = document.createElementNS(NS, 'text');
-          sTxt.setAttribute('x', t.lx + 34); sTxt.setAttribute('y', t.ly - 10);
-          sTxt.setAttribute('text-anchor', 'middle'); sTxt.setAttribute('font-size', '10');
-          sTxt.setAttribute('font-weight', '900'); sTxt.setAttribute('fill', '#fff8ea');
-          sTxt.setAttribute('pointer-events', 'none');
-          sTxt.textContent = L('制', '済', 'OK');
-          g.appendChild(sTxt);
+          // 制霸朱印：方形印、斜蓋在地名右上
+          const sx = t.lx + 46, sy = t.ly - 36;
+          const sealG = document.createElementNS(NS, 'g');
+          sealG.setAttribute('class', 'plate-conquer-seal');
+          sealG.setAttribute('transform', `rotate(-12 ${sx} ${sy})`);
+          sealG.setAttribute('pointer-events', 'none');
+          const sq = document.createElementNS(NS, 'rect');
+          sq.setAttribute('x', sx - 24); sq.setAttribute('y', sy - 24);
+          sq.setAttribute('width', 48); sq.setAttribute('height', 48); sq.setAttribute('rx', 4);
+          sq.setAttribute('fill', 'rgba(168, 43, 36, 0.92)');
+          sq.setAttribute('stroke', '#fbf4e4'); sq.setAttribute('stroke-width', '1.6');
+          sealG.appendChild(sq);
+          const inner = document.createElementNS(NS, 'rect');
+          inner.setAttribute('x', sx - 19.5); inner.setAttribute('y', sy - 19.5);
+          inner.setAttribute('width', 39); inner.setAttribute('height', 39);
+          inner.setAttribute('fill', 'none'); inner.setAttribute('stroke', 'rgba(251, 244, 228, 0.75)'); inner.setAttribute('stroke-width', '1');
+          sealG.appendChild(inner);
+          const word = L('制霸', '制覇', 'WON');
+          const chars = word.length === 2 ? [...word] : [word];
+          chars.forEach((chr, i) => {
+            const tx = document.createElementNS(NS, 'text');
+            tx.setAttribute('x', sx); tx.setAttribute('y', chars.length === 2 ? sy - 2.5 + i * 17 : sy + 5);
+            tx.setAttribute('text-anchor', 'middle');
+            tx.setAttribute('font-size', chars.length === 2 ? '16' : '12');
+            tx.setAttribute('font-weight', '900');
+            tx.setAttribute('fill', '#fff8ea');
+            tx.textContent = chr;
+            sealG.appendChild(tx);
+          });
+          g.appendChild(sealG);
         }
       }
 
@@ -4909,6 +4945,9 @@
     if (loadMid && loadMid.childNodes.length >= 2) loadMid.childNodes[0].textContent = L('珠：', '玉：', 'Ball: ');
     openGuideBtn.textContent = L('手習', '手習帳', 'Guide');
     settingsBtn.textContent = L('設定', '設定', 'Set');
+    const hgb = document.getElementById('hubGuideBtn'), hsb = document.getElementById('hubSettingsBtn');
+    if (hgb) hgb.textContent = L('手習', '手習', 'Guide');
+    if (hsb) hsb.textContent = L('設定', '設定', 'Set');
     if (musicMenuBtn) musicMenuBtn.textContent = L('曲目', '曲目', 'BGM');
     updateSignboardVinyl();
     const tabNames = {
@@ -5122,6 +5161,7 @@
         const sr = REGION_SYNERGY_REASON[displayCh] || REGION_SYNERGY_REASON[0];
         const fStages = STAGES.filter(st => st.ch === displayCh);
         const fCleared = fStages.filter(st => (save.clearedStages || []).includes(st.id)).length;
+        const fConquered = fStages.length > 0 && fCleared >= fStages.length;
         const displayStage = fStages.find(st => isStageUnlocked(st) && !(save.clearedStages || []).includes(st.id)) || fStages[fStages.length - 1] || frontierStage;
         const fFee = stageEntryFee(displayStage);
         const canAffordNext = save.gems >= fFee;
@@ -5141,8 +5181,9 @@
         hero.className = 'parlor-hero-card';
         const claimableQ = getDailyQuests().find(q => (save.dailyStats[q.key] || 0) >= q.target && !(save.claimedDailyQuests || []).includes(q.id));
         hero.innerHTML = `
-          <div class="parlor-vista-wrap">
+          <div class="parlor-vista-wrap${fConquered ? ' conquered' : ''}">
             <img class="parlor-vista-img" src="./vista_ch${displayCh}.webp" alt="" />
+            ${fConquered ? `<span class="vista-conquer-seal" aria-hidden="true">${L('制霸', '制覇', 'WON')}</span>` : ''}
             <canvas id="parlorVistaFxCv" class="vista-fx-cv" width="390" height="150"></canvas>
             <canvas id="parlorDemoCv" class="parlor-demo-cv" width="390" height="150"></canvas>
             <div class="parlor-glass-sheen" aria-hidden="true"></div>
@@ -5154,7 +5195,7 @@
             <div class="parlor-vista-overlay">
               <div class="parlor-vista-top">
                 <button id="parlorMapBtn" class="parlor-map-btn" type="button">${L('番付圖', '番付地図', 'Map')}</button>
-                <span class="parlor-clear-pill">${L(`本區制霸 ${fCleared}/3`, `制覇 ${fCleared}/3`, `${fCleared}/3 Clear`)}</span>
+                <span class="parlor-clear-pill${fConquered ? ' done' : ''}">${fConquered ? L(`${regionShort(displayCh)}制霸`, `${regionShort(displayCh)}制覇`, `${regionShort(displayCh)} Champ`) : L(`本區制霸 ${fCleared}/3`, `制覇 ${fCleared}/3`, `${fCleared}/3 Clear`)}</span>
               </div>
               <div class="parlor-vista-bottom" id="parlorVistaBottom">
                 <strong>${L(gm.zh, gm.ja, gm.en)}<i class="vista-more">ⓘ</i></strong>
@@ -5280,7 +5321,7 @@
           </div>
           <div class="map-footer-bar">
             <span id="mapStatusMsg">${defaultFooter}</span>
-            <strong>${L('終點：拾·帝都', '終点：十·帝都', 'Finale: 10.Teito')}</strong>
+            <strong>${L(`全國制霸 ${conqueredCount()}/${CAMPAIGN_CHAPTERS}`, `全国制覇 ${conqueredCount()}/${CAMPAIGN_CHAPTERS}`, `Conquered ${conqueredCount()}/${CAMPAIGN_CHAPTERS}`)}</strong>
           </div>
         `;
         drawShowaJapanMap(mapCard.querySelector('canvas'), unlockedChapters.length);
@@ -5428,7 +5469,7 @@
               ? L(` · ★名物「${regArt.piece.name}」已藏`, ` · ★名物「${regArt.piece.nameJa}」所持`, ` · ★${regArt.piece.nameEn} Owned`)
               : L(` · 名物「${regArt.piece.name}」$${regArt.piece.minScore}`, ` · 名物「${regArt.piece.nameJa}」$${regArt.piece.minScore}`, ` · ${regArt.piece.nameEn} ($${regArt.piece.minScore})`))
           : '';
-        const vistaBadge = L(`制霸 ${chClearedCount}/3`, `制覇 ${chClearedCount}/3`, `${chClearedCount}/3 Clear`) + regArtBadge;
+        const vistaBadge = (chClearedCount >= 3 ? L('★ 制霸', '★ 制覇', '★ Champ') : L(`制霸 ${chClearedCount}/3`, `制覇 ${chClearedCount}/3`, `${chClearedCount}/3 Clear`)) + regArtBadge;
         const vistaCard = document.createElement('div');
         vistaCard.className = 'chapter-vista-card';
         vistaCard.innerHTML = `
@@ -7477,8 +7518,8 @@
 
   /** 記下這局要飛的金錠：要在結算框還開著時量位置 */
   function queueIngotFly() {
-    if (!run || !(run.lastReward > 0)) return;
-    const amount = run.lastReward * (run.doubledReward ? 2 : 1);
+    if (!run || !(run.lastReward > 0 || run.conquerBonus > 0)) return;
+    const amount = run.lastReward * (run.doubledReward ? 2 : 1) + (run.conquerBonus || 0);
     const r = endGemReward.getBoundingClientRect();
     const x = r.width ? r.left + r.width / 2 : window.innerWidth / 2;
     const y = r.height ? r.top + r.height / 2 : window.innerHeight / 2;
@@ -8908,6 +8949,7 @@
     let refundInfo = null;
     let firstClear = false;
     let dailyFirst = false;
+    let conquerInfo = null;
     if (run.mode === 'endless') {
       reward = run.wave * 20;
       endlessSubmit(run.wave, Math.round(run.cash), Math.round((Date.now() - (run.t0 || Date.now())) / 1000));
@@ -8949,6 +8991,10 @@
       if (run.cash > prevBest) save.bestScores[run.stage.id] = Math.round(run.cash);
       firstClear = won && !alreadyCleared;
       if (won && !alreadyCleared) save.clearedStages.push(run.stage.id);
+      if (firstClear && (run.stage.ch || 0) < CAMPAIGN_CHAPTERS) {
+        const amt = grantRegionConquest(run.stage.ch || 0);
+        if (amt >= 0) conquerInfo = { ch: run.stage.ch || 0, amt };
+      }
     }
 
     if (run.cash > save.stats.maxCashRun) save.stats.maxCashRun = Math.round(run.cash);
@@ -9005,6 +9051,9 @@
         endArtifactBox.classList.add('hidden');
       }
     }
+
+    renderEndConquer(conquerInfo);
+    run.conquerBonus = conquerInfo ? conquerInfo.amt : 0;
 
     const pName = save.playerName || L('昭和打珠師', '昭和打ち師', 'Player');
     const isCampaignFinale = firstClear && run.mode === 'campaign' && run.stage.id === 29;
@@ -9063,8 +9112,35 @@
         badge: isCampaignFinale ? L('終章', '終章', 'FINALE') : L('首領敗陣', '大将撃破', 'BOSS DOWN'),
         title: isCampaignFinale ? L('老店復興', '老舗復興', 'The Parlor Revived') : stageTitle(run.stage),
         lines
-      });
+      }, conquerInfo ? playConquerStamp : null);
+    } else if (conquerInfo) {
+      setTimeout(playConquerStamp, 420);
     }
+  }
+
+  // 結算框裡的制霸朱印：剛好打完一區最後一關時出現
+  function renderEndConquer(info) {
+    let el = document.getElementById('endConquerBox');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'endConquerBox';
+      el.className = 'end-conquer hidden';
+      const ref = endModal.querySelector('.ingot-reward');
+      ref.parentNode.insertBefore(el, ref);
+    }
+    if (!info) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+    const nm = regionShort(info.ch);
+    const t = L(`${nm}制霸`, `${nm}制覇`, `${nm} Champ`);
+    el.innerHTML = `<span class="conquer-stamp">${L('制霸', '制覇', 'WON')}</span>
+      <div class="conquer-txt"><b>${L(`${nm} 3 關全數制霸`, `${nm} 全3台制覇`, `${nm}: all 3 stages cleared`)}</b>
+      <small>${info.amt > 0 ? L(`制霸賞 +${info.amt} 錠・`, `制覇賞 +${info.amt}・`, `Bonus +${info.amt} ingots · `) : ''}${L('頭銜', '称号', 'Title')}<em class="name-title nt-c_${info.ch}"><span>${escHtml(t)}</span></em></small></div>`;
+    el.classList.remove('hidden', 'go');
+  }
+  function playConquerStamp() {
+    const el = document.getElementById('endConquerBox');
+    if (!el || el.classList.contains('hidden') || endModal.classList.contains('hidden')) return;
+    el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+    setTimeout(() => { sfxChinJara(); triggerHaptic(40); }, 260);
   }
 
 
@@ -9152,7 +9228,9 @@
       { id: 's_09', zh: '長月之星', ja: '長月の星', en: 'Star of Nagatsuki', pass: 9 },
       { id: 's_10', zh: '神無月之星', ja: '神無月の星', en: 'Star of Kannazuki', pass: 10 },
       { id: 's_11', zh: '霜月之星', ja: '霜月の星', en: 'Star of Shimotsuki', pass: 11 },
-      { id: 's_12', zh: '師走之星', ja: '師走の星', en: 'Star of Shiwasu', pass: 12 }
+      { id: 's_12', zh: '師走之星', ja: '師走の星', en: 'Star of Shiwasu', pass: 12 },
+      // 地區制霸頭銜：該區 3 關全過就有（region = 地區編號），手機自己判斷，伺服器不管
+      ...REGION_SHORT.map(([zh, ja, en], ch) => ({ id: `c_${ch}`, zh: `${zh}制霸`, ja: `${ja}制覇`, en: `${en} Champ`, region: ch }))
     ]
   };
   const VS_COS_CATS = ['crest', 'trail', 'seal', 'title'];
@@ -9214,7 +9292,11 @@
     const eq = Array.isArray(save.vsCos.equip) ? save.vsCos.equip : [];
     save.vsCos.equip = [0, 1].map(i => vsCosSanitize(eq[i]));
   }
-  function vsCosOwned(cat, id) { return vsCosItem(cat, id).price === 0 || save.vsCos.owned.includes(`${cat}:${id}`); }
+  function vsCosOwned(cat, id) {
+    const it = vsCosItem(cat, id);
+    if (it.region != null) return regionConquered(it.region);
+    return it.price === 0 || save.vsCos.owned.includes(`${cat}:${id}`);
+  }
   function vsCos(o) { return (run && run.vs && run.vs.cos && run.vs.cos[o]) || vsCosSanitize(null); }
 
   // 季節外觀的小圖案（珠紋、拖尾共用）
@@ -10795,9 +10877,10 @@
       VS_COS[cat].forEach(it => {
         const owned = vsCosOwned(cat, it.id);
         if (it.pass && !owned && it.pass !== passSeason().m) return; // 通行證頭銜：沒拿到的只列當月那一款
+        if (it.region != null && !owned && it.region !== nextRegionTarget()) return; // 制霸頭銜：沒拿到的只列下一個要打的地區
         const card = document.createElement('div');
         const mine = save.vsCos.equip[0][cat] === it.id;
-        card.className = `vs-shop-item ${owned ? 'owned' : ''} ${mine ? 'equipped' : ''} ${it.price >= 3500 || it.rank != null || it.ach || it.pass ? 'deluxe' : ''}`;
+        card.className = `vs-shop-item ${owned ? 'owned' : ''} ${mine ? 'equipped' : ''} ${it.price >= 3500 || it.rank != null || it.ach || it.pass || it.region != null ? 'deluxe' : ''}`;
         const prev = document.createElement('div');
         prev.className = `vs-shop-prev prev-${cat}`;
         if (cat === 'seal') {
@@ -10826,7 +10909,12 @@
         card.appendChild(nm);
         const act = document.createElement('div');
         act.className = 'vs-shop-act';
-        if (!owned && it.pass) {
+        if (!owned && it.region != null) {
+          const lk = document.createElement('span');
+          lk.className = 'vs-shop-rank';
+          lk.textContent = L(`制霸「${regionShort(it.region)}」3 關送`, `「${regionShort(it.region)}」3台制覇で進呈`, `Clear all 3 in ${regionShort(it.region)}`);
+          act.appendChild(lk);
+        } else if (!owned && it.pass) {
           const lk = document.createElement('span');
           lk.className = 'vs-shop-rank';
           lk.textContent = L('本月通行證付費線滿階送', '今月のパス有料ライン最終段', 'This month\'s paid pass, final tier');
@@ -14447,6 +14535,20 @@
       if (run) startStage(run.stage.id, run.mode);
     });
   });
+
+  // 主頁的手習、設定改放在招牌上（外框頂列那兩顆在主頁藏起來，進台後照舊）
+  const hubGuideBtn = document.getElementById('hubGuideBtn');
+  const hubSettingsBtn = document.getElementById('hubSettingsBtn');
+  if (hubGuideBtn) hubGuideBtn.addEventListener('click', () => openGuideBtn.click());
+  if (hubSettingsBtn) hubSettingsBtn.addEventListener('click', () => settingsBtn.click());
+
+  // 改版前就打完的地區：補記制霸、補發制霸賞（舊成就領過的不重發金錠）
+  {
+    let backPay = 0;
+    for (let c = 0; c < CAMPAIGN_CHAPTERS; c++) { const a = grantRegionConquest(c); if (a > 0) backPay += a; }
+    persist();
+    if (backPay > 0) setTimeout(() => walletToast(L(`補發制霸賞 +${backPay} 錠`, `制覇賞の補填 +${backPay}`, `Conquest bonus +${backPay} ingots`)), 900);
+  }
 
   const stripBack = document.querySelector('.strip-back');
   if (stripBack && !location.pathname.includes('83-pinball-mint')) {
