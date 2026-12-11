@@ -4488,6 +4488,13 @@
       '「哼，本貓要去冷靜一下，別跟過來。」',
       '「你手很閒的話，去圈妖怪啦！」'
     ],
+    // 生氣期間還在戳：照樣回嘴，只是口氣很差
+    huffing: [
+      '「還戳！本貓正在生氣耶，看不出來嗎？」',
+      '「哼！（把頭撇開）」',
+      '「……再戳也沒用，本貓現在不想被摸。」',
+      '「喵嘶——！說了等一下啦！」'
+    ],
     poke: [
       '「幹嘛戳本貓？摸一下要收十顆勾玉喔！」',
       '「呼嚕……才、才沒有覺得很舒服！」',
@@ -5126,7 +5133,7 @@
   }
 
   let lastCatPokeAt = 0;
-  // 連戳偵測：4 秒內戳到第 6 下就生氣跳開，8 秒內再戳都不理（也不加羈絆）
+  // 連戳偵測：4 秒內戳到第 6 下就生氣跳開；8 秒內再戳會回嘴但不加羈絆
   const CAT_POKE_WINDOW = 4000;
   const CAT_POKE_LIMIT = 6;
   const CAT_HUFF_MS = 8000;
@@ -5149,7 +5156,18 @@
       const px = e.clientX || (rect.left + rect.width / 2);
       const py = e.clientY || (rect.top + rect.height / 2);
       const pokeNow = performance.now();
-      if (pokeNow < catHuffUntil) return; // 還在生氣：不理你
+      if (pokeNow < catHuffUntil) {
+        // 還在生氣：照樣有反應（縮一下、叫一聲、回嘴），只是不加羈絆
+        spawnCatPokeRipple(px, py);
+        Audio.playMew ? Audio.playMew('tail') : Audio.playClear();
+        catPokeHaptic(16);
+        homeCaseCat.classList.remove('tilt', 'puff', 'hop');
+        void homeCaseCat.offsetWidth;
+        homeCaseCat.classList.add('puff');
+        const pool = HOME_CAT_LINES.huffing;
+        showHomeCatLine(pool[Math.floor(Math.random() * pool.length)]);
+        return;
+      }
       catPokeTimes = catPokeTimes.filter((t) => pokeNow - t < CAT_POKE_WINDOW);
       catPokeTimes.push(pokeNow);
       if (catPokeTimes.length >= CAT_POKE_LIMIT) {
