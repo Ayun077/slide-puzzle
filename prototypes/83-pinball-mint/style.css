@@ -4116,3 +4116,19 @@ html[data-lang="en"] .end-conquer .conquer-stamp { writing-mode: horizontal-tb; 
 .hf-card .enamel-btn { width: 100%; margin: 3px 0 0; padding: 2px 0; font-size: 11.5px; line-height: 1.4; min-height: 0; box-shadow: 0 2px 0 #4a1a14; }
 /* 完整名冊：清單不再自己捲，跟著整張卡片捲，最後一位不會被切掉 */
 .friends-card .fr-list { max-height: none; overflow: visible; }
+/* 主頁：好友名冊貼到店面最下方的空白處（2026-12-11） */
+.hub-content:has(> .home-friends) { display: flex; flex-direction: column; }
+.hub-content:has(> .home-friends) > * { flex: none; }
+.hub-content > .home-friends { margin-top: auto; }
+.home-friends .hf-card { flex-basis: 96px; padding: 7px 8px 8px; }
+.home-friends .hf-card b { font-size: 13.5px; }
+/* 好友小卡片：字放大、留白（2026-12-11） */
+.home-friends { padding: 10px 12px 12px; }
+.home-friends .hf-head strong { font-size: 15px; }
+.home-friends .hf-head span, .home-friends .hf-head em { font-size: 12.5px; }
+.home-friends .hf-cards { gap: 10px; margin-top: 10px; }
+.home-friends .hf-card { flex-basis: 108px; gap: 4px; padding: 10px 10px 11px; }
+.home-friends .hf-card b { font-size: 16px; }
+.home-friends .hf-card small { font-size: 12.5px; }
+.home-friends .hf-card .fr-st { font-size: 12.5px; }
+.home-friends .hf-card .enamel-btn { margin-top: 6px; padding: 4px 0; font-size: 13px; }
