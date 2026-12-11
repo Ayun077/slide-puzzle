@@ -4153,3 +4153,10 @@ html[data-lang="en"] .end-conquer .conquer-stamp { writing-mode: horizontal-tb; 
 .home-friends .hf-card .enamel-btn { margin-top: 3px; padding: 2px 0; font-size: 11px; }
 .home-friends .hf-empty-slot { min-height: 52px; }
 .home-friends .hf-empty-slot b { font-size: 16px; }
+/* 好友小卡片再縮：名字＋狀態兩行（2026-12-11） */
+.home-friends .hf-card { padding: 4px 6px 5px; }
+.home-friends .hf-line { display: flex; align-items: center; gap: 4px; width: 100%; min-width: 0; }
+.home-friends .hf-line .enamel-btn { width: auto; flex: none; margin: 0 0 0 auto; padding: 0 6px; font-size: 10.5px; line-height: 1.6; box-shadow: 0 1px 0 #4a1a14; }
+.home-friends .hf-empty-slot { min-height: 40px; flex-direction: row; gap: 3px; }
+.home-friends .hf-empty-slot b { font-size: 13px; }
+.hf-more-in { font-size: 11px; color: #7a583b; font-weight: 400; }

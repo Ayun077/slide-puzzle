@@ -7194,7 +7194,8 @@
           : `<span class="fr-st off">${L('離線', 'オフライン', 'Offline')}</span>`;
         const tier = f.rating != null && f.games > 0 ? ladderTierName(f.rating) : L('未排位', '未ランク', 'Unranked');
         // 主頁改成橫向小卡片（2026-12-11）：名字、位階、狀態；開房的多一顆「加入」
-        return `<div class="hf-card${f.online || f.room ? ' online' : ''}${f.room ? ' room' : ''}"><b>${escHtml(f.name)}</b><small>${escHtml(tier)}</small>${st}${f.room ? `<button type="button" class="enamel-btn primary" data-join="${escHtml(String(f.room))}">${L('加入', '参加', 'Join')}</button>` : ''}</div>`;
+        const st2 = f.room ? '<span class="fr-st room"></span>' : st;
+        return `<div class="hf-card${f.online || f.room ? ' online' : ''}${f.room ? ' room' : ''}" title="${escHtml(tier)}"><b>${escHtml(f.name)}</b><span class="hf-line">${st2}${f.room ? `<button type="button" class="enamel-btn primary" data-join="${escHtml(String(f.room))}">${L('加入', '参加', 'Join')}</button>` : ''}</span></div>`;
       };
       el.innerHTML = `
         <div class="hf-head"><strong>${L('好友名冊', '友達名簿', 'Friends')}</strong>
@@ -7203,6 +7204,16 @@
         ${list ? `<div class="hf-cards">${list.slice(0, 15).map(row).join('')}${list.length < 4 ? Array.from({ length: 4 - list.length }, () => `<div class="hf-card hf-empty-slot"><b>＋</b><small>${L('加好友', '友達追加', 'Add friend')}</small></div>`).join('') : ''}</div>` : ''}
         ${list && list.length > 15 ? `<small class="hf-more">${L(`還有 ${list.length - 15} 位 ›`, `ほか ${list.length - 15} 人 ›`, `${list.length - 15} more ›`)}</small>` : ''}`;
       el.querySelectorAll('[data-join]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); sfxWoodThud(); netJoin(b.dataset.join); }));
+      // 主頁不出捲軸：放不下的卡片藏起來，改顯示「還有 N 位」
+      requestAnimationFrame(() => {
+        const box = el.parentNode, cards = [...el.querySelectorAll('.hf-card:not(.hf-empty-slot)')];
+        if (!box || !cards.length) return;
+        let hid = 0;
+        while (box.scrollHeight > box.clientHeight + 1 && cards.length) { cards.pop().remove(); hid++; }
+        el.querySelectorAll('.hf-more').forEach(m => m.remove());
+        const more = (list ? Math.max(0, list.length - 15) : 0) + hid;
+        if (more > 0) el.querySelector('.hf-head span').insertAdjacentHTML('beforeend', `<small class="hf-more-in">${L(`・另 ${more} 位`, `・ほか ${more} 人`, ` · +${more}`)}</small>`);
+      });
     };
     const load = () => !authBooted ? Promise.resolve() : ladderRpc('sp_friend_list').then(d => { friendsData = d; friendsAt = Date.now(); if (el.isConnected) paint(); })
       .catch(() => { if (!friendsData) { friendsData = { error: true }; if (el.isConnected) paint(); } });
