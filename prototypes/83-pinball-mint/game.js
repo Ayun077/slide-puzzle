@@ -1876,9 +1876,14 @@
     gong:    { id: 'gong',    name: '開運銅鑼', nameJa: '開運ドラ',     nameEn: 'Lucky Gong',    short: '全體+15', desc: '撞滿 4 次敲鑼，場上全珠幣值暴漲', descJa: '4回衝突でドラを鳴らし全玉の価値を大幅強化', descEn: '4 hits ring gong, boosting all active balls' },
     abacus:  { id: 'abacus',  name: '算盤珠夾', nameJa: 'そろばん釘',   nameEn: 'Abacus Pin',    short: '連擊計價', desc: '依彈珠連擊數每擊 +$4 疊加幣值', descJa: '玉の連鎖数に応じ1打 +$4 を加算', descEn: 'Adds +$4 value per ball combo count' },
     fan:     { id: 'fan',     name: '招財團扇', nameJa: '招財うちわ',   nameEn: 'Fortune Fan',   short: '上升氣流', desc: '向上吹飛彈珠再打一輪，幣值 +$20', descJa: '玉を上へ吹き上げ再挑戦、玉価値 +$20', descEn: 'Blows ball upward +$20 value' },
+    plank:   { id: 'plank',   name: '導板',     nameJa: '導き板',       nameEn: 'Guide Plank',   short: '改道',    desc: '斜放的木板，彈珠碰到就順著滑向另一邊；本身不加錢。再點一次盤面上的導板可翻轉方向', descJa: '斜めの板で玉の進路を変える（加算なし）。盤面の導き板をもう一度タップで向きを反転', descEn: 'A slanted plank that steers balls; adds no value. Tap a placed plank again to flip it' },
     lantern: { id: 'lantern', name: '赤提燈',   nameJa: '赤提灯',       nameEn: 'Red Lantern',   short: '點燈蓄熱', desc: '每次撞擊越點越旺，現金加成不斷攀升', descJa: '衝突ごとに灯りが増し、獲得現金が上昇', descEn: 'Heats up each hit for escalating cash' }
   };
 
+  // 導板：只改方向不賺錢；長度隨星數變長（半長），角度固定 30 度
+  const PLANK_HL = [26, 32, 38];
+  // 隨機發零件時不發導板（導板只從波次補給挑）
+  const randomPartKeys = () => Object.keys(PARTS).filter(k => k !== 'plank');
   // 儲值回饋限定零件（商店與關卡獎勵都拿不到）。值 = 外形沿用哪一種零件；效果在撞擊判定裡各自寫
   const GIFT_PART_BASE = { senryo: 'gold', raiko: 'mult' };
   Object.defineProperty(PARTS, 'senryo', { enumerable: false, value: { id: 'senryo', name: '千兩砧', nameJa: '千両の金床', nameEn: 'Senryo Anvil', short: '+$45', desc: '每次撞擊幣值 +$45，是小判砧的 2.5 倍（升星倍率提升）', descJa: '衝突ごとに玉価値 +$45（小判の金床の2.5倍・星数で上昇）', descEn: '+$45 ball value per hit, 2.5x the Koban Anvil (scales with stars)' } });
@@ -1896,6 +1901,7 @@
     { id: 'heavy_anvil',   name: '鍛冶鐵砧',   nameJa: '鍛冶の鉄砧',     nameEn: 'Forge Anvil',    glyph: '砧', desc: '每顆彈珠首次撞擊大零件時，幣值直接 x1.8。', descJa: '各玉が大パーツに初衝突時、玉価値が即 x1.8。', descEn: 'First major part hit per ball boosts value x1.8.' },
     { id: 'red_thread',    name: '結緣紅線',   nameJa: '縁結びの紅糸',   nameEn: 'Red Thread',     glyph: '緣', desc: '吸金磁石撞擊改為 +$28 現金且彈珠幣值 +$12。', descJa: '招財磁石の衝突が +$28 現金＆玉価値 +$12 に変化。', descEn: 'Gold Magnet hits grant +$28 cash & +$12 value.' },
     { id: 'lucky_dice',    name: '丁半壺骰',   nameJa: '丁半の壺骰',     nameEn: 'Cho-Han Dice',   glyph: '骰', desc: '彈珠落袋時有 30% 機率觸發「丁半大吉 x1.5」。', descJa: '玉の入賞時に30%の確率で「丁半大吉 x1.5」発動。', descEn: '30% chance on pocket drop for x1.5 payout.' },
+    { id: 'kugi_nuki',     name: '名匠釘拔',   nameJa: '名匠の釘抜き',   nameEn: 'Master Nail Puller', glyph: '拔', rare: true, desc: '「拔釘」也能拔掉細銅釘（每顆耗 2 次，下一波復原）；每波拔釘 +1。', descJa: '「釘抜き」で小銅釘も抜ける（1本につき2回消費・次の波で復元）。各波の釘抜き +1。', descEn: 'Pull can remove fine pins (2 pulls each, restored next wave). +1 pull per wave.' },
     { id: 'golden_ticket', name: '福引特等券', nameJa: '福引特等券',     nameEn: 'Golden Ticket',  glyph: '券', desc: '波次補給顯示 4 張，且每波首次重抽免費。', descJa: '波クリア補給が4択になり、各波初回引き直し無料。', descEn: 'Draft shows 4 choices & 1st reroll/wave is free.' }
   ];
 
@@ -3297,11 +3303,31 @@
     c.restore();
   }
 
-  function drawShowaPeg(c, type, x, y, r, th, hits = 0, spin = 0, pulse = false, level = 1) {
+  function drawShowaPeg(c, type, x, y, r, th, hits = 0, spin = 0, pulse = false, level = 1, dir = 1) {
     const giftType = GIFT_PART_BASE[type] ? type : null;
     if (giftType) type = GIFT_PART_BASE[type]; // 回饋限定零件：外形沿用，最後加金環
     c.save();
     c.translate(x, y);
+
+    if (type === 'plank') {
+      // 木板＋中間一顆銅鉚釘（釘在原本的釘孔上）；二星金邊、三星朱邊
+      const hl = PLANK_HL[Math.min(3, level) - 1] * (r / 14);
+      const th2 = Math.max(4, r * 0.55);
+      c.rotate(dir * Math.PI / 6);
+      c.fillStyle = 'rgba(22, 14, 10, 0.32)';
+      c.beginPath(); c.roundRect(-hl + 2, -th2 / 2 + 3, hl * 2, th2, th2 / 2); c.fill();
+      c.fillStyle = '#a8702f';
+      c.strokeStyle = level >= 3 ? '#a82b24' : level >= 2 ? '#f0d078' : INK;
+      c.lineWidth = level >= 2 ? 2.4 : 1.8;
+      c.beginPath(); c.roundRect(-hl, -th2 / 2, hl * 2, th2, th2 / 2); c.fill(); c.stroke();
+      c.strokeStyle = 'rgba(245, 220, 160, 0.55)';
+      c.lineWidth = 1;
+      c.beginPath(); c.moveTo(-hl + th2 * 0.6, -th2 * 0.15); c.lineTo(hl - th2 * 0.6, -th2 * 0.15); c.stroke();
+      c.fillStyle = '#d4a23c'; c.strokeStyle = INK; c.lineWidth = 1.2;
+      c.beginPath(); c.arc(0, 0, Math.max(1.6, th2 * 0.32), 0, Math.PI * 2); c.fill(); c.stroke();
+      c.restore();
+      return;
+    }
 
     if (type === 'pin') {
       c.fillStyle = 'rgba(22, 14, 10, 0.28)';
@@ -6396,6 +6422,10 @@
       c.beginPath(); c.fillStyle = GOLD; c.arc(24, 27.5, 6, 0, Math.PI * 2); fillStroke();
       c.beginPath(); c.fillStyle = PAPER; c.rect(22.2, 25.7, 3.6, 3.6); fillStroke();
       c.beginPath(); c.strokeStyle = RED; c.lineWidth = 2.6; c.arc(24, 27.5, 8.5, 0, Math.PI * 2); c.moveTo(18, 21.5); c.lineTo(30, 33.5); c.stroke();
+    } else if (id === 'kugi') {
+      c.fillStyle = PAPER; c.arc(24, 24, 17, 0, Math.PI * 2); fillStroke();
+      c.beginPath(); c.strokeStyle = RED; c.lineWidth = 2; c.arc(24, 24, 13, 0, Math.PI * 2); c.stroke();
+      text('拔', 24, 25, 15, RED);
     } else if (id === 'cos') {
       c.fillStyle = '#8a6a46'; c.moveTo(38, 6); c.lineTo(42, 10); c.lineTo(22, 30); c.lineTo(18, 26); c.closePath(); fillStroke();
       c.beginPath(); c.fillStyle = INK; c.moveTo(18, 26); c.lineTo(22, 30); c.quadraticCurveTo(16, 40, 6, 42); c.quadraticCurveTo(8, 32, 18, 26); fillStroke();
@@ -7494,6 +7524,8 @@
         sheet: shopPaidSheet([L('直接開放師範難度、每場對局覆盤、無限次師傅練習。目前試玩期間這些都免費開放。', '師範・振返り・無制限練習。試遊期間は無料。', 'Grandmaster, match review and unlimited practice. Free during the test period.')], 'NT$150')
       }
     ]);
+    appendModeHeading(L('闖關道具', '攻略アイテム', 'Run Items'));
+    appendModeTiles([kugiTicketTile()]);
     appendModeHeading(L('外觀與活動', '装飾とイベント', 'Cosmetics & Events'));
     appendModeTiles([
       {
@@ -7511,6 +7543,40 @@
     hubContent.appendChild(buildPassCard());
     // 累計回饋卡放最下面：不放標題、不放說明文字，點格子才看細節
     hubContent.appendChild(buildCharmLadder());
+  }
+
+  // 名匠釘拔（稀有緣起物）：用金錠買，下次闖關開局直接帶著；一次一局，最多存 3 張
+  const KUGI_TICKET_PRICE = 150;
+  const KUGI_TICKET_MAX = 3;
+  function kugiTicketTile() {
+    const r = RELICS.find(x => x.id === 'kugi_nuki');
+    const have = save.kugiTicket || 0;
+    return {
+      icon: 'kugi', title: T(r, 'name'), tag: have > 0 ? L(`持有 ${have} 張`, `所持 ${have}`, `Own ${have}`) : L('稀有緣起物', '希少な縁起物', 'Rare relic'), badge: `${KUGI_TICKET_PRICE} ${L('錠', '金塊', 'ingots')}`,
+      sheet: () => ({
+        info: [
+          T(r, 'desc'),
+          L('闖關時只會偶爾在補給裡出現。在這裡買下，下一次闖關開局就直接帶著（用掉 1 張，只算那一局）。',
+            '攻略中の補給ではまれにしか出ません。ここで買うと次の攻略開始時に装備されます（1枚1回）。',
+            'Rarely offered in drafts. Buy here to start your next campaign run with it (one run per ticket).'),
+          L(`目前持有 ${have} 張（最多 ${KUGI_TICKET_MAX} 張）。`, `所持 ${have} 枚（最大 ${KUGI_TICKET_MAX}）。`, `You own ${have} (max ${KUGI_TICKET_MAX}).`)
+        ],
+        buttons: [{
+          label: L(`買 1 張（${KUGI_TICKET_PRICE} 錠）`, `1枚購入（${KUGI_TICKET_PRICE}）`, `Buy 1 (${KUGI_TICKET_PRICE})`),
+          disabled: have >= KUGI_TICKET_MAX || save.gems < KUGI_TICKET_PRICE,
+          onClick: () => {
+            if ((save.kugiTicket || 0) >= KUGI_TICKET_MAX || save.gems < KUGI_TICKET_PRICE) return;
+            save.gems -= KUGI_TICKET_PRICE;
+            save.kugiTicket = (save.kugiTicket || 0) + 1;
+            persist();
+            sfxChinJara();
+            closeModeSheet();
+            renderHub();
+            walletToast(L(`買下${T(r, 'name')}，下一次闖關開局帶著`, `${T(r, 'name')}を購入。次の攻略で装備`, `Bought. Equipped at your next campaign run`));
+          }
+        }]
+      })
+    };
   }
 
   // 右上角金錠計數器：點了直接開商店
@@ -7627,6 +7693,7 @@
     if (!save.discoveredRelics.includes(id)) save.discoveredRelics.push(id);
     if (run.relics.length > save.stats.maxRelicsRun) save.stats.maxRelicsRun = run.relics.length;
     if (id === 'tulip_spring') run.tulipOpen = Math.max(run.tulipOpen, 1 + run.relicLevels[id]);
+    if (id === 'kugi_nuki') run.wrenchLeft = (run.wrenchLeft || 0) + 1;
     persist();
   }
 
@@ -7657,7 +7724,7 @@
       const k2 = ['gold', 'mult', 'fan'][Math.floor(Math.random() * 3)];
       inv[k2] = Math.max(2, (inv[k2] || 0) + 1);
     } else if (stageCh === 0 && mode !== 'daily') {
-      const keys = Object.keys(PARTS).filter(k => inv[k] === 0);
+      const keys = randomPartKeys().filter(k => inv[k] === 0);
       const kExtra = keys[Math.floor(Math.random() * keys.length)];
       inv[kExtra] = 1;
     }
@@ -7723,7 +7790,7 @@
 
   // 「升★」捷徑的對象：盤面上這款零件剛好一個、還沒滿★3（對戰只看自己擺的，而且要輪到自己擺）
   function partQuickUpPeg(k) {
-    if (!run || !run.pegs) return null;
+    if (!run || !run.pegs || k === 'plank') return null;
     let mine = run.pegs.filter(p => p.type === k);
     if (run.vs) {
       const vs = run.vs;
@@ -7740,7 +7807,8 @@
     if ((run.inventory[peg.type] || 0) <= 0) return false;
     run.selectedPeg = peg.type;
     const pt = PARTS[peg.type];
-    addPopup(peg.x, peg.y, (peg.level || 1) >= 3
+    if (peg.type === 'plank') addPopup(peg.x, peg.y, L('已選導板・再點翻轉', '導き板選択・もう一度で反転', 'Plank selected · tap to flip'), '#2b1910');
+    else addPopup(peg.x, peg.y, (peg.level || 1) >= 3
       ? L(`已選${pt ? T(pt, 'name') : ''}・已滿★3`, `${pt ? T(pt, 'name') : ''}選択・★3済`, `${pt ? T(pt, 'name') : 'Part'} selected · ★3`)
       : L(`已選${pt ? T(pt, 'name') : ''}・再點升星`, `${pt ? T(pt, 'name') : ''}選択・もう一度で★上げ`, `${pt ? T(pt, 'name') : 'Part'} selected · tap again to upgrade`), '#2b1910');
     sfxWoodThud();
@@ -7848,7 +7916,7 @@
     const mutPullBonus = (pickedMutator && pickedMutator.id === 'craftsman_day') ? 1 : 0;
     const mutTulipBonus = (pickedMutator && pickedMutator.id === 'tulip_bloom') ? 2 : (pickedMutator && pickedMutator.id === 'lucky_wind') ? 1 : 0;
     if (pickedMutator && pickedMutator.id === 'craftsman_day') {
-      const pKeys = Object.keys(PARTS);
+      const pKeys = randomPartKeys();
       const rk = pKeys[Math.floor(Math.random() * pKeys.length)];
       inv[rk] = (inv[rk] || 0) + 1;
     }
@@ -7915,6 +7983,10 @@
     };
 
     starterRelics.forEach(rid => grantRelic(rid));
+    if (mode === 'campaign' && (save.kugiTicket || 0) > 0 && !hasRelic('kugi_nuki')) {
+      save.kugiTicket -= 1;
+      grantRelic('kugi_nuki');
+    }
     gameView.classList.toggle('vs-mode', mode === 'versus');
     setCabinetLayout(mode === 'versus');
     vsBar.classList.toggle('hidden', mode !== 'versus');
@@ -8599,8 +8671,12 @@
     wrenchBtn.classList.toggle('active', !!run.wrenchMode);
     wrenchBtn.disabled = run.wrenchLeft <= 0;
     drawerHint.textContent = run.wrenchMode
-      ? L('點已裝零件拆回（退還全部星數）', '設置済パーツを押して回収（星数返還）', 'Tap an installed part to remove (refunds stars)')
-      : L('手頭零件（點孔安裝 / 同款升星）', '所持パーツ（穴へ設置 / 同種で星上げ）', 'Parts (Tap socket to install / stack to upgrade)');
+      ? (hasRelic('kugi_nuki')
+        ? L('點已裝零件拆回；點細銅釘拔掉（耗 2 次）', 'パーツを回収／小銅釘を抜く（2回消費）', 'Tap a part to remove, or a fine pin (2 pulls)')
+        : L('點已裝零件拆回（退還全部星數）', '設置済パーツを押して回収（星数返還）', 'Tap an installed part to remove (refunds stars)'))
+      : run.selectedPeg === 'plank'
+        ? L('點空釘孔放導板；再點盤面上的導板翻轉方向', '空き穴に導き板／もう一度で反転', 'Tap a socket to place; tap a plank to flip')
+        : L('手頭零件（點孔安裝 / 同款升星）', '所持パーツ（穴へ設置 / 同種で星上げ）', 'Parts (Tap socket to install / stack to upgrade)');
 
     if (nudgeCountVal) nudgeCountVal.textContent = `${L('晃', '揺', 'N')}${run.nudgesLeft || 0}`;
     if (nudgeLeftBtn) {
@@ -8778,17 +8854,20 @@
     heavy_anvil:   [null, ['首擊大零件幣值倍率升至 x2.3', '大パーツ初撃の価値倍率 x2.3', 'First modded peg hit x2.3 value'], ['首擊大零件幣值倍率升至 x3.0', '大パーツ初撃の価値倍率 x3.0', 'First modded peg hit x3.0 value']],
     red_thread:    [null, ['吸金磁石改為 +$55 現金且幣值 +$24', '招財磁石が +$55 現金＆価値 +$24 に強化', 'Gold Magnet grants +$55 cash & +$24 val'], ['吸金磁石改為 +$90 現金且幣值 +$40', '招財磁石が +$90 現金＆価値 +$40 に強化', 'Gold Magnet grants +$90 cash & +$40 val']],
     lucky_dice:    [null, ['落袋 45% 機率觸發「丁半 x1.7」', '入賞時45%で「丁半 x1.7」発動', '45% chance on pocket for Cho-Han x1.7'], ['落袋 60% 機率觸發「丁半 x2.0」', '入賞時60%で「丁半 x2.0」発動', '60% chance on pocket for Cho-Han x2.0']],
+    kugi_nuki:     [null, ['每波拔釘改為 +2', '各波の釘抜き +2', '+2 pulls per wave'], ['每波拔釘改為 +3', '各波の釘抜き +3', '+3 pulls per wave']],
     golden_ticket: [null, ['每波前 2 次重抽免費，且過波贈 +$120', '各波2回まで引き直し無料＆波クリア +$120', '2 free rerolls/wave & +$120 wave bonus'], ['全場重抽永久免費，且過波贈 +$250', '全波で引き直し永久無料＆波クリア +$250', 'Unlimited free rerolls & +$250 wave bonus']]
   };
 
   function buildDraftPicks() {
     const partAmt = (run && run.mode === 'campaign' && (run.stage.ch || 0) >= 3) ? 3 : 2;
-    const partPool = Object.keys(PARTS).map(k => ({
-      kind: 'part', key: k, amt: partAmt,
-      title: `${T(PARTS[k], 'name')} ×${partAmt}`,
-      desc: L(`補充 ${partAmt} 個【${PARTS[k].name}】(${PARTS[k].desc})`, `【${T(PARTS[k], 'name')}】×${partAmt} を補充（${T(PARTS[k], 'desc')}）`, `+${partAmt} ${T(PARTS[k], 'name')} (${T(PARTS[k], 'desc')})`)
-    }));
-    const unownedRelics = RELICS.filter(r => relicLv(r.id) === 0).map(r => ({
+    // 導板一次只給 1 片：它會佔掉一個釘孔，多了反而把盤面塞滿
+    const partPool = Object.keys(PARTS).map(k => { const n = k === 'plank' ? 1 : partAmt; return {
+      kind: 'part', key: k, amt: n,
+      title: `${T(PARTS[k], 'name')} ×${n}`,
+      desc: L(`補充 ${n} 個【${PARTS[k].name}】(${PARTS[k].desc})`, `【${T(PARTS[k], 'name')}】×${n} を補充（${T(PARTS[k], 'desc')}）`, `+${n} ${T(PARTS[k], 'name')} (${T(PARTS[k], 'desc')})`)
+    }; });
+    // 稀有緣起物（名匠釘拔）：每次補給只有 15% 機會進候選
+    const unownedRelics = RELICS.filter(r => relicLv(r.id) === 0 && (!r.rare || Math.random() < 0.15)).map(r => ({
       kind: 'relic', relic: r,
       title: `${L('緣起物','縁起物','Relic')} · ${T(r, 'name')}`,
       desc: T(r, 'desc')
@@ -8891,14 +8970,14 @@
               }
             }
           } else {
-            const pKeys = Object.keys(PARTS);
+            const pKeys = randomPartKeys();
             for (let k = 0; k < 2; k++) {
               const rk = pKeys[Math.floor(Math.random() * pKeys.length)];
               run.inventory[rk] = (run.inventory[rk] || 0) + 1;
             }
           }
         } else if (pk.kind === 'wild_mystery_box') {
-          const pKeys = Object.keys(PARTS);
+          const pKeys = randomPartKeys();
           for (let k = 0; k < 3; k++) {
             const rk = pKeys[Math.floor(Math.random() * pKeys.length)];
             run.inventory[rk] = (run.inventory[rk] || 0) + 1;
@@ -11945,7 +12024,8 @@
     const craftSetBonus = hasArtifactSet('craft') ? 1 : 0;
     const mutPullBonus = (run.mutator && run.mutator.id === 'craftsman_day') ? 1 : 0;
     const mutTulipBonus = (run.mutator && run.mutator.id === 'tulip_bloom') ? 2 : (run.mutator && run.mutator.id === 'lucky_wind') ? 1 : 0;
-    run.wrenchLeft = 1 + (save.upgrades.wrenchUses || 0) + (run.marble.id === 'brass' ? 1 : 0) + craftSetBonus + mutPullBonus;
+    run.wrenchLeft = 1 + (save.upgrades.wrenchUses || 0) + (run.marble.id === 'brass' ? 1 : 0) + craftSetBonus + mutPullBonus + relicLv('kugi_nuki');
+    run.pegs.forEach(p => { if (p.pulled) p.pulled = false; }); // 拔掉的細釘下一波復原
     run.nudgesLeft = 2 + (save.upgrades.nudgeCap || 0);
     run.edgeSpringsLeft = [save.upgrades.edgeSpring || 0, save.upgrades.edgeSpring || 0];
     const tsLv = relicLv('tulip_spring');
@@ -12245,9 +12325,18 @@
 
   // 珠子撞釘：從 stepPhysics 拆出來。stepPhysics 有八百多行，JavaScript 引擎一直最佳化失敗、反覆重編，
   // 這段最熱的迴圈獨立成小函式才跑得快（伺服器重跑對戰要在時間上限內）。內容與原本逐字相同。
+  // 導板：斜 30 度的木板，當作會讓珠子順著滑的斜坡；不算撞擊、不加錢
+  function collidePlank(b, p) {
+    const hl = PLANK_HL[Math.min(3, p.level || 1) - 1];
+    const ex = hl * 0.866, ey = hl * 0.5 * (p.dir || 1);
+    if (Math.abs(b.x - p.x) > ex + b.r + 6 || Math.abs(b.y - p.y) > hl * 0.5 + b.r + 6) return;
+    resolveSegmentCollision(b, p.x - ex, p.y - ey, p.x + ex, p.y + ey, 0.55, 'wood', true);
+  }
+
   function collidePegs(b, m, subDt, comboExtra) {
     for (const p of run.pegs) {
-      if (p.type === 'empty') continue;
+      if (p.type === 'empty' || p.pulled) continue;
+      if (p.type === 'plank') { collidePlank(b, p); continue; }
 
       if (p.type === 'magnet' && (b.pegHits[p.id] || 0) === 0) {
         const mdx = p.x - b.x;
@@ -13445,8 +13534,13 @@
     // Pegs & Dense Nail Forest
     const hasStock = (run.inventory[run.selectedPeg] || 0) > 0;
     run.pegs.forEach(p => {
-      const rad = p.flash > 0 ? p.r + 2.5 : p.r;
-      drawShowaPeg(ctx, p.type, p.x, p.y, rad, th, p.hits, p.spin, hasStock, p.level || 1);
+      if (p.pulled) {
+        ctx.fillStyle = 'rgba(36, 25, 18, 0.45)';
+        ctx.beginPath(); ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2); ctx.fill();
+        return;
+      }
+      const rad = p.type === 'plank' ? p.r : p.flash > 0 ? p.r + 2.5 : p.r;
+      drawShowaPeg(ctx, p.type, p.x, p.y, rad, th, p.hits, p.spin, hasStock, p.level || 1, p.dir || 1);
       if (p.lucky) {
         const lPulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.008);
         ctx.save();
@@ -13946,6 +14040,24 @@
     }
 
     const peg = run.pegs.find(p => p.type !== 'pin' && Math.hypot(pos.x - p.x, pos.y - p.y) <= p.r + 12);
+    // 名匠釘拔：拔釘模式下點細銅釘，耗 2 次拔掉（下一波復原）
+    if (!peg && run.wrenchMode && hasRelic('kugi_nuki')) {
+      const pin = run.pegs.find(p => p.type === 'pin' && !p.pulled && Math.hypot(pos.x - p.x, pos.y - p.y) <= p.r + 10);
+      if (pin) {
+        if (run.wrenchLeft >= 2) {
+          pin.pulled = true;
+          run.wrenchLeft -= 2;
+          run.wrenchMode = false;
+          addPopup(pin.x, pin.y, L('拔細釘', '小釘抜き', 'PIN OUT'), '#1c5e48');
+          sfxWoodThud();
+          renderPartDrawer();
+          updatePlayHUD();
+        } else {
+          addPopup(pin.x, pin.y, L('細釘要 2 次拔釘', '小釘は釘抜き2回', 'Needs 2 pulls'), '#a82b24');
+        }
+        return;
+      }
+    }
     if (!peg) {
       // Mobile one-hand tap-to-nudge when tapping open playfield while balls are falling
       if (!run.wrenchMode && run.balls.some(b => b.inPlay)) {
@@ -13974,6 +14086,12 @@
     }
 
     if (pegTapSelectsPart(peg)) return;
+    if (peg.type === 'plank' && run.selectedPeg === 'plank') {
+      peg.dir = -(peg.dir || 1);
+      addPopup(peg.x, peg.y - 16, L('翻轉', '反転', 'FLIP'), '#2b1910');
+      sfxWoodThud();
+      return;
+    }
     const stock = run.inventory[run.selectedPeg] || 0;
     if (stock <= 0) return;
 
@@ -13990,6 +14108,7 @@
       run.inventory[peg.type] = (run.inventory[peg.type] || 0) + (peg.level || 1);
     }
     peg.type = run.selectedPeg;
+    if (peg.type === 'plank') peg.dir = peg.x < 278 ? 1 : -1;
     peg.level = 1;
     peg.hits = 0;
     peg.charge = 0;
