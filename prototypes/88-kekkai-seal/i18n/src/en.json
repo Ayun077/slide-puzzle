@@ -2464,5 +2464,20 @@
  "小魚乾陶碗與炙烤小魚乾已下架，買過的 {0} 勾玉已全數退還。": "The Dried Fish Bowl and Grilled Dried Fish have been retired. The {0} magatama you spent on them has been fully refunded.",
  "「哼，這種紙片本貓閉著眼睛都抓得到……喂，別往左邊晃，那邊是書櫃！」": "\"Hmph, I could catch this paper strip with my eyes closed... Hey, don't swing it left, that's the bookshelf!\"",
  "「這才不是玩！是在練習抓逃走的妖怪紙垂，懂不懂？」": "\"This isn't playing! I'm practicing catching runaway yokai streamers, got it?\"",
- "「……再一次。就一次。本貓剛剛只是腳滑。」": "\"...Again. Just once more. My paw slipped, that's all.\""
+ "「……再一次。就一次。本貓剛剛只是腳滑。」": "\"...Again. Just once more. My paw slipped, that's all.\"",
+ "「你手很閒的話，去圈妖怪啦！」": "\"If your hands are that bored, go seal some yokai!\"",
+ "「哼，本貓要去冷靜一下，別跟過來。」": "\"Hmph. I'm going to cool off. Don't follow me.\"",
+ "「夠了喔！本貓的毛不是給你戳著玩的！」": "\"Enough! My fur is not your poking toy!\"",
+ "「戳戳戳……再戳本貓就搬去書櫃上住！」": "\"Poke, poke, poke... one more and I'm moving onto the bookshelf!\"",
+ "【步驟 1｜結界是什麼】妖怪一定要關進結界，所以它的格子開局就封好了——四周那圈紅線就是結界。你要做的只有一件事：決定還有哪些格子要一起圈進來，紅線會自己沿著外緣長出來。": "[Step 1 | What's a barrier] The yokai must always be sealed in, so its cell starts sealed—the red thread around it is the barrier. Your only job: decide which other cells join it. The red thread grows along the outer edge by itself.",
+ "【步驟 2｜符紙要壓幾邊】符紙是釘住結界的鎮符，數字＝它要被紅線壓住幾條邊。壓太少，妖怪會從那裡撐開結界；壓太多，符紙會被勒破。發光的「2」現在被壓住 {0} 邊——點它，把它圈進結界看看。": "[Step 2 | How many sides] Talismans pin the barrier down. The number = how many of its sides the red thread must press. Too few, and the yokai pries the barrier open there; too many, and the talisman tears. The glowing \"2\" is pressed on {0} sides now—tap it to bring it inside the barrier.",
+ "【步驟 3｜一圈到底】「2」現在被壓住 {0} 邊（太多，符紙變紅了），而且結界分成兩塊。把發光的兩格也圈進來：兩塊連成一圈，中間的紅線就會消失，「2」剛好剩 2 邊。": "[Step 3 | One single loop] The \"2\" is now pressed on {0} sides (too many—it turned red), and the barrier is split in two. Bring in the two glowing cells: the pieces join into one loop, the thread between them disappears, and the \"2\" ends up with exactly 2 sides.",
+ "【步驟 4｜墨丸在外】墨丸是你的式神，不能被封進去，所以牠的格子開局就標成「安全（圈外）」。其他你確定在圈外的格子，也可以點第 2 下標成安全幫自己推理，點第 3 下清除。": "[Step 4 | Sumimaru stays out] Sumimaru is your familiar and must never be sealed, so its cell starts marked \"safe (outside)\". For any other cell you're sure is outside, tap a 2nd time to mark it safe as a reasoning aid; a 3rd tap clears it.",
+ "墨丸一定要待在結界外，這格已經幫你標好了。": "Sumimaru must stay outside the barrier—this cell is already marked for you.",
+ "妖怪一定要關在結界裡，這格已經幫你封好了。": "The yokai must be sealed inside—this cell is already sealed for you.",
+ "墨丸和牠剪出來的紙貓式神都必須留在<strong>紅線外部</strong>，開局就自動標成安全區。": "Sumimaru and the paper-cat familiars it cuts out must stay <strong>outside the red thread</strong>; their cells start marked safe.",
+ "整隻妖怪必須完整包在<strong>紅線內部</strong>，開局就自動封好，不用再點。": "The whole yokai must be enclosed <strong>inside the red thread</strong>; its cells start sealed, no tapping needed.",
+ "格子上的<strong>符紙</strong>是釘住結界的鎮符，數字＝它要被紅線<strong>壓住幾條邊</strong>：壓太少，妖怪會從那裡撐開結界；壓太多，符紙會被勒破。剛好時蓋上朱印，每張符都蓋印，結界才穩——光圈住妖怪不夠。": "<strong>Talismans</strong> on cells pin the barrier down. The number = how many of its <strong>sides the red thread must press</strong>: too few and the yokai pries the barrier open there; too many and the talisman tears. When it's exact it gets stamped, and the barrier holds only when every talisman is stamped—enclosing the yokai isn't enough.",
+ "【步驟 3｜一圈到底】結界必須連成一整圈，不能分成兩塊。把發光的格子也圈進來，讓「2」剛好被壓住 2 邊（現在 {0} 邊）。": "[Step 3 | One single loop] The barrier must be one whole loop, not split in two. Bring in the glowing cells so the \"2\" is pressed on exactly 2 sides (now {0}).",
+ "【步驟 3｜一圈到底】「2」現在被壓住 {0} 邊，太多了，符紙變紅。把發光的格子也圈進來：圈內相鄰的兩格之間不會有紅線，「2」被壓住的邊就會變少。結界也要連成一整圈，不能分成兩塊。": "[Step 3 | One single loop] The \"2\" is pressed on {0} sides—too many, so it turned red. Bring in the glowing cells: there's no red thread between two neighboring cells inside the barrier, so the \"2\" gets pressed on fewer sides. The barrier must also be one whole loop, not split in two."
 }
