@@ -3532,7 +3532,8 @@ function renderIntro() {
     `<button class="id-cur${idsOpen ? ' open' : ''}" data-act="toggle" aria-expanded="${idsOpen}"><em>${T('應徵身份')}</em><b>${curId.name}</b><span>${curId.desc}</span><i>${idsOpen ? '▴' : '▾'}</i></button>` +
     (idsOpen ? `<div class="id-list">${ids.map(i =>
       `<button class="clause-btn${i.id === pickedId ? ' on' : ''}" data-id="${i.id}"><b>${i.name}</b><span>${i.desc}</span></button>`).join('')}</div>` : '');
-  $('introIds').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+  $('introIds').querySelectorAll('button').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
     if (b.dataset.act === 'toggle') idsOpen = !idsOpen;
     else { pickedId = b.dataset.id; idsOpen = false; }
     SFX.tick(); renderIntro();
@@ -3813,6 +3814,10 @@ if ($('resumeBtn')) {
   });
 }
 $('halfBtn').addEventListener('click', () => choose('half'));
+// 點海報其他地方就收起應徵身份清單
+$('introModal').addEventListener('click', e => {
+  if (idsOpen && !e.target.closest('#introIds')) { idsOpen = false; renderIntro(); }
+});
 $('internBtn').addEventListener('click', () => choose('intern'));
 $('introBtn').addEventListener('click', () => {
   if ($('introBtn').disabled) return;
