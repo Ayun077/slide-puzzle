@@ -1111,6 +1111,13 @@
     }
     const lvl = activeLevel;
     grid = Array.from({ length: lvl.rows }, () => Array(lvl.cols).fill(0));
+    // 妖怪一定在圈內、墨丸一定在圈外：開局就幫玩家定好，不必再點
+    for (let r = 0; r < lvl.rows; r++) {
+      for (let c = 0; c < lvl.cols; c++) {
+        const lv = lockedCellVal(lvl, r, c);
+        if (lv) grid[r][c] = lv;
+      }
+    }
     undoStack = [];
     hintsUsed = 0;
     missCount = 0;
@@ -2419,6 +2426,13 @@
     return null;
   }
 
+  /** 開局就確定、不能改的格子：妖怪本體＝1（封印），墨丸＝2（圈外）；其他回傳 0 */
+  function lockedCellVal(lvl, r, c) {
+    if (yokaiAt(lvl, r, c)) return 1;
+    if ((lvl.cats || []).some(([cr, cc]) => cr === r && cc === c)) return 2;
+    return 0;
+  }
+
   function isInsideYokai(lvl, r, c) {
     return !!yokaiAt(lvl, r, c);
   }
@@ -2434,6 +2448,7 @@
 
   function applyCellValue(r, c, newVal) {
     const lvl = activeLevel;
+    if (lockedCellVal(lvl, r, c)) return false;
     const hitYokai = yokaiAt(lvl, r, c);
     if (hitYokai && (hitYokai.w > 1 || hitYokai.h > 1)) {
       const { r: yr, c: yc, w, h } = hitYokai;
@@ -2487,6 +2502,12 @@
     Audio.ensureContext();
     // 單點循環：空白 → 封印 → 安全 → 空白；右鍵直接切換安全區。
     // 拖曳時沿用第一格決定的狀態，一筆塗完一整片。
+    const locked = lockedCellVal(activeLevel, cell.r, cell.c);
+    if (locked) {
+      // 點到妖怪／墨丸：提醒一下這格已經定好了，不開始塗
+      showHintToast(locked === 1 ? '妖怪一定要關在結界裡，這格已經幫你封好了。' : '墨丸一定要待在結界外，這格已經幫你標好了。');
+      return;
+    }
     const cur = grid[cell.r][cell.c];
     if (e.button === 2) dragTargetVal = cur === 2 ? 0 : 2;
     else dragTargetVal = (cur + 1) % 3;
@@ -2543,13 +2564,13 @@
     }
     const lvl = activeLevel;
     const clue2 = lvl && (lvl.clues || []).find((x) => x.val === 2);
-    // Auto-advance Step 1 -> Step 2 once yokai cell is sealed
-    if (tutStep === 1 && lvl && lvl.yokai && grid[lvl.yokai.r][lvl.yokai.c] === 1) {
-      tutStep = 2;
-    }
     // Auto-advance Step 2 -> Step 3 once clue "2" cell is sealed
     if (tutStep === 2 && clue2 && grid[clue2.r][clue2.c] === 1) {
       tutStep = 3;
+    }
+    // 玩家把「2」又改掉了：退回步驟 2
+    if (tutStep === 3 && clue2 && grid[clue2.r][clue2.c] !== 1) {
+      tutStep = 2;
     }
     // Auto-advance Step 3 -> Step 4 once the 2x2 loop is completed
     if (tutStep === 3 && ((evalRes && evalRes.solved) || (grid[1] && grid[2] && grid[1][1] === 1 && grid[1][2] === 1 && grid[2][1] === 1 && grid[2][2] === 1))) {
@@ -2559,17 +2580,26 @@
     if (sealChecklist) sealChecklist.classList.toggle('tut-spotlight', tutStep === 5);
     castBtn.classList.toggle('tut-spotlight', tutStep === 6);
     tutStepBadge.textContent = `教學 ${tutStep}/6`;
+    // 「2」這張符現在被紅線壓住幾邊：教學直接把數到的邊數講出來
+    let pressed = 0;
+    if (clue2) {
+      const er = evalRes || evaluateBoard();
+      if (er && er.H && er.V) pressed = countCellEdges(er.H, er.V, clue2.r, clue2.c);
+    }
     if (tutStep === 1) {
-      tutMsg.textContent = '【步驟 1｜圈住妖怪】點一下發光的「提燈小僧」格子，紅線會在格子四周拉起，把妖怪關進結界裡！';
-      tutNextBtn.classList.add('hidden');
+      tutMsg.textContent = '【步驟 1｜結界是什麼】妖怪一定要關進結界，所以它的格子開局就封好了——四周那圈紅線就是結界。你要做的只有一件事：決定還有哪些格子要一起圈進來，紅線會自己沿著外緣長出來。';
+      tutNextBtn.textContent = '下一步';
+      tutNextBtn.classList.remove('hidden');
     } else if (tutStep === 2) {
-      tutMsg.textContent = '【步驟 2｜看懂數字】格子裡的數字＝「這格四周要有幾條紅線」，達標就會蓋上朱印！點一下發光的「2」格子，把它也圈進結界。';
+      tutMsg.textContent = `【步驟 2｜符紙要壓幾邊】符紙是釘住結界的鎮符，數字＝它要被紅線壓住幾條邊。壓太少，妖怪會從那裡撐開結界；壓太多，符紙會被勒破。發光的「2」現在被壓住 ${pressed} 邊——點它，把它圈進結界看看。`;
       tutNextBtn.classList.add('hidden');
     } else if (tutStep === 3) {
-      tutMsg.textContent = '【步驟 3｜一圈到底】結界必須連成「單一完整封閉的圈」，不能分成兩塊！點一下發光的兩個空格，把中間連成 2×2 結界。';
+      tutMsg.textContent = pressed > 2
+        ? `【步驟 3｜一圈到底】「2」現在被壓住 ${pressed} 邊，太多了，符紙變紅。把發光的格子也圈進來：圈內相鄰的兩格之間不會有紅線，「2」被壓住的邊就會變少。結界也要連成一整圈，不能分成兩塊。`
+        : `【步驟 3｜一圈到底】結界必須連成一整圈，不能分成兩塊。把發光的格子也圈進來，讓「2」剛好被壓住 2 邊（現在 ${pressed} 邊）。`;
       tutNextBtn.classList.add('hidden');
     } else if (tutStep === 4) {
-      tutMsg.textContent = '【步驟 4｜墨丸在外＆標記安全】墨丸所在的格子一定要留在紅線外！同格點第 2 下可標「安全（圈外）」幫助推理，點第 3 下清除。';
+      tutMsg.textContent = '【步驟 4｜墨丸在外】墨丸是你的式神，不能被封進去，所以牠的格子開局就標成「安全（圈外）」。其他你確定在圈外的格子，也可以點第 2 下標成安全幫自己推理，點第 3 下清除。';
       tutNextBtn.textContent = '下一步';
       tutNextBtn.classList.remove('hidden');
     } else if (tutStep === 5) {
@@ -2584,7 +2614,8 @@
 
   if (tutNextBtn) {
     tutNextBtn.addEventListener('click', () => {
-      if (tutStep === 4) { tutStep = 5; renderBoard(); }
+      if (tutStep === 1) { tutStep = 2; renderBoard(); }
+      else if (tutStep === 4) { tutStep = 5; renderBoard(); }
       else if (tutStep === 5) { tutStep = 6; renderBoard(); }
     });
   }
@@ -4450,6 +4481,13 @@
       furn_kappa: ['「借河童那一頁來涼一下下巴，他才不會介意呢。」', '「冰冰涼涼的剛剛好……別吵，本貓在冥想。」'],
       furn_teaser: ['「我才不會上那種幼稚紙垂的當……（猛撲）……剛才那是測試反應速度！」', '「晃這麼快幹嘛啦！再晃一次本貓就咬斷它喔！」', '「哼，這種紙片本貓閉著眼睛都抓得到……喂，別往左邊晃，那邊是書櫃！」', '「這才不是玩！是在練習抓逃走的妖怪紙垂，懂不懂？」', '「……再一次。就一次。本貓剛剛只是腳滑。」']
     },
+    // 短時間連戳太多次：墨丸生氣跳開，一陣子不給摸
+    annoyed: [
+      '「夠了喔！本貓的毛不是給你戳著玩的！」',
+      '「戳戳戳……再戳本貓就搬去書櫃上住！」',
+      '「哼，本貓要去冷靜一下，別跟過來。」',
+      '「你手很閒的話，去圈妖怪啦！」'
+    ],
     poke: [
       '「幹嘛戳本貓？摸一下要收十顆勾玉喔！」',
       '「呼嚕……才、才沒有覺得很舒服！」',
@@ -5088,6 +5126,12 @@
   }
 
   let lastCatPokeAt = 0;
+  // 連戳偵測：4 秒內戳到第 6 下就生氣跳開，8 秒內再戳都不理（也不加羈絆）
+  const CAT_POKE_WINDOW = 4000;
+  const CAT_POKE_LIMIT = 6;
+  const CAT_HUFF_MS = 8000;
+  let catPokeTimes = [];
+  let catHuffUntil = 0;
   if (homeCaseCat) {
     homeCaseCat.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -5104,6 +5148,24 @@
 
       const px = e.clientX || (rect.left + rect.width / 2);
       const py = e.clientY || (rect.top + rect.height / 2);
+      const pokeNow = performance.now();
+      if (pokeNow < catHuffUntil) return; // 還在生氣：不理你
+      catPokeTimes = catPokeTimes.filter((t) => pokeNow - t < CAT_POKE_WINDOW);
+      catPokeTimes.push(pokeNow);
+      if (catPokeTimes.length >= CAT_POKE_LIMIT) {
+        catPokeTimes = [];
+        catHuffUntil = pokeNow + CAT_HUFF_MS;
+        lastCatPokeAt = pokeNow;
+        homeCaseCat.classList.remove('tilt', 'puff', 'hop');
+        void homeCaseCat.offsetWidth;
+        homeCaseCat.classList.add('puff');
+        Audio.playMew ? Audio.playMew('tail') : Audio.playClear();
+        catPokeHaptic(30);
+        triggerHomeCatPokeJump();
+        const pool = HOME_CAT_LINES.annoyed;
+        showHomeCatLine(pool[Math.floor(Math.random() * pool.length)]);
+        return;
+      }
       spawnCatPokeRipple(px, py);
       Audio.playMew ? Audio.playMew(zone) : Audio.playClear();
       catPokeHaptic(zone === 'tail' ? 22 : 12);

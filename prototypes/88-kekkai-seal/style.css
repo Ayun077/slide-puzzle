@@ -6868,6 +6868,9 @@ html[data-lang="en"] .home-next-go b { font-size: 12px; letter-spacing: 0; }
 #shrineOverlay .license-perks,
 #shrineOverlay .license-note,
 #shrineOverlay .pack-note { color: #aeb8d0; }
+/* 子元素自己寫了 color: var(--ink)（淺色紙底用的深墨），深色事務所要個別蓋掉 */
+#shrineOverlay .license-perks li { color: #e6ddc8; }
+#shrineOverlay .pack-tile .magatama-val.pack { color: #fff3d6; }
 
 #shrineOverlay .shop-catAcc,
 #shrineOverlay .shop-catFurn,
