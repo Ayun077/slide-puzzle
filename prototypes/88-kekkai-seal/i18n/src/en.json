@@ -2479,5 +2479,9 @@
  "整隻妖怪必須完整包在<strong>紅線內部</strong>，開局就自動封好，不用再點。": "The whole yokai must be enclosed <strong>inside the red thread</strong>; its cells start sealed, no tapping needed.",
  "格子上的<strong>符紙</strong>是釘住結界的鎮符，數字＝它要被紅線<strong>壓住幾條邊</strong>：壓太少，妖怪會從那裡撐開結界；壓太多，符紙會被勒破。剛好時蓋上朱印，每張符都蓋印，結界才穩——光圈住妖怪不夠。": "<strong>Talismans</strong> on cells pin the barrier down. The number = how many of its <strong>sides the red thread must press</strong>: too few and the yokai pries the barrier open there; too many and the talisman tears. When it's exact it gets stamped, and the barrier holds only when every talisman is stamped—enclosing the yokai isn't enough.",
  "【步驟 3｜一圈到底】結界必須連成一整圈，不能分成兩塊。把發光的格子也圈進來，讓「2」剛好被壓住 2 邊（現在 {0} 邊）。": "[Step 3 | One single loop] The barrier must be one whole loop, not split in two. Bring in the glowing cells so the \"2\" is pressed on exactly 2 sides (now {0}).",
- "【步驟 3｜一圈到底】「2」現在被壓住 {0} 邊，太多了，符紙變紅。把發光的格子也圈進來：圈內相鄰的兩格之間不會有紅線，「2」被壓住的邊就會變少。結界也要連成一整圈，不能分成兩塊。": "[Step 3 | One single loop] The \"2\" is pressed on {0} sides—too many, so it turned red. Bring in the glowing cells: there's no red thread between two neighboring cells inside the barrier, so the \"2\" gets pressed on fewer sides. The barrier must also be one whole loop, not split in two."
+ "【步驟 3｜一圈到底】「2」現在被壓住 {0} 邊，太多了，符紙變紅。把發光的格子也圈進來：圈內相鄰的兩格之間不會有紅線，「2」被壓住的邊就會變少。結界也要連成一整圈，不能分成兩塊。": "[Step 3 | One single loop] The \"2\" is pressed on {0} sides—too many, so it turned red. Bring in the glowing cells: there's no red thread between two neighboring cells inside the barrier, so the \"2\" gets pressed on fewer sides. The barrier must also be one whole loop, not split in two.",
+ "「還戳！本貓正在生氣耶，看不出來嗎？」": "\"Still poking?! Can't you see I'm mad?\"",
+ "「哼！（把頭撇開）」": "\"Hmph! (turns its head away)\"",
+ "「……再戳也沒用，本貓現在不想被摸。」": "\"...Poking won't help. I don't feel like being petted right now.\"",
+ "「喵嘶——！說了等一下啦！」": "\"Hsssss! I said wait a minute!\""
 }
