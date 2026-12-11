@@ -5548,7 +5548,8 @@
           const best = save.bestScores[st.id] || 0;
           const fee = stageEntryFee(st);
           const canAfford = save.gems >= fee;
-          const repeatEst = st.id === 0 ? stage0FarmReward() : Math.round(st.reward * 0.55);
+          // 和結算一致：重打給 max(入場費+35, 首通的 72%)
+          const repeatEst = st.id === 0 ? stage0FarmReward() : Math.max(fee + 35, Math.round(st.reward * 0.72));
           const card = document.createElement('div');
           card.className = `showa-card stage-card-compact ${st.boss ? 'boss-card full-span-card' : ''} ${stUnlocked ? '' : 'locked-card'}`;
           card.innerHTML = `
@@ -7563,7 +7564,7 @@
       sheet: () => ({
         info: [
           T(r, 'desc'),
-          L('闖關時只會偶爾在補給裡出現。在這裡買下，下一次闖關開局就直接帶著（用掉 1 張，只算那一局）。',
+          L('闖關時只會偶爾在補給裡出現。在這裡買下，下一次闖關開局就直接帶著（用掉 1 張，只算那一局；第壹關不會用掉）。',
             '攻略中の補給ではまれにしか出ません。ここで買うと次の攻略開始時に装備されます（1枚1回）。',
             'Rarely offered in drafts. Buy here to start your next campaign run with it (one run per ticket).'),
           L(`目前持有 ${have} 張（最多 ${KUGI_TICKET_MAX} 張）。`, `所持 ${have} 枚（最大 ${KUGI_TICKET_MAX}）。`, `You own ${have} (max ${KUGI_TICKET_MAX}).`)
@@ -7990,7 +7991,8 @@
     };
 
     starterRelics.forEach(rid => grantRelic(rid));
-    if (mode === 'campaign' && (save.kugiTicket || 0) > 0 && !hasRelic('kugi_nuki')) {
+    // 第壹關是免費刷錢關，不吃掉名匠釘拔券
+    if (mode === 'campaign' && stage.id !== 0 && (save.kugiTicket || 0) > 0 && !hasRelic('kugi_nuki')) {
       save.kugiTicket -= 1;
       grantRelic('kugi_nuki');
     }
@@ -8593,7 +8595,7 @@
           <div class="side-title">${L('昭和遊技場 · 巡業情報','昭和遊技場・案内','Showa Parlor · Tour')}</div>
           <div class="side-kv"><span>${L('通關進度','クリア数','Stages')}</span><strong>${save.clearedStages.length}/${STAGES.length}</strong></div>
           <div class="side-kv"><span>${L('解鎖彈珠','所持玉','Marbles')}</span><strong>${save.unlockedMarbles.length}/10</strong></div>
-          <div class="side-kv"><span>${L('緣起圖鑑','縁起物','Relics')}</span><strong>${save.discoveredRelics.length}/12</strong></div>
+          <div class="side-kv"><span>${L('緣起圖鑑','縁起物','Relics')}</span><strong>${save.discoveredRelics.length}/${RELICS.length}</strong></div>
           <div class="side-kv"><span>${L('地方名物','地方名物','Keepsakes')}</span><strong>${(save.artifacts || []).length}/9</strong></div>
         </div>
         <div class="side-card">
@@ -8805,7 +8807,7 @@
         + (!run.vs && hasArtifactSet('folk') ? 3 : 0)
         + (run.mutator && run.mutator.id === 'hot_brass' ? 2 : 0)
         + (m.id === 'shogun' ? Object.values(run.relicLevels || {}).reduce((a, b) => a + b, 0) * 6 : 0)
-        + (m.id === 'brass' ? run.pegs.filter(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin').length * 2 : 0),
+        + (m.id === 'brass' ? run.pegs.filter(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && p.type !== 'plank').length * 2 : 0),
       combos: 0,
       splitUsed: false,
       hasRecycle: false,
@@ -8966,7 +8968,7 @@
           addRunCash(rainCash);
           run.extraLuckyNextWave = (run.extraLuckyNextWave || 0) + 1;
         } else if (pk.kind === 'wild_overclock') {
-          const modded = run.pegs.filter(pg => pg.type !== 'empty' && pg.type !== 'basic' && pg.type !== 'pin' && (pg.level || 1) < 3);
+          const modded = run.pegs.filter(pg => pg.type !== 'empty' && pg.type !== 'basic' && pg.type !== 'pin' && pg.type !== 'plank' && (pg.level || 1) < 3);
           if (modded.length > 0) {
             for (let k = 0; k < Math.min(2, modded.length); k++) {
               const idx = Math.floor(Math.random() * modded.length);
@@ -12073,11 +12075,11 @@
         title: L('黑市零件商', '闇パーツ職人', 'Back-Alley Tinkerer'),
         desc: L('支付目前營收 18%，立即把盤面上 1 顆已裝零件免費升星（上限 ★3）！', '現売上の18%を支払い、盤面の装着パーツ1個を即星アップ！', 'Pay 18% of current cash to immediately star-up 1 modded peg on board!'),
         accept: L('改裝升星 (-18% 營收)', '強化する (-18%)', 'Upgrade Peg (-18% Cash)'),
-        can: () => run.pegs.some(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && (p.level || 1) < 3),
+        can: () => run.pegs.some(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && p.type !== 'plank' && (p.level || 1) < 3),
         apply: () => {
           const cost = Math.round(run.cash * 0.18);
           run.cash = Math.max(0, run.cash - cost);
-          const targets = run.pegs.filter(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && (p.level || 1) < 3);
+          const targets = run.pegs.filter(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && p.type !== 'plank' && (p.level || 1) < 3);
           if (targets.length) {
             const p = targets[Math.floor(Math.random() * targets.length)];
             p.level = (p.level || 1) + 1;
@@ -12184,10 +12186,10 @@
         title: L('釘師傅偷調釘距', '釘師の特別調整', 'Master Nail Tuning'),
         desc: L('支付目前營收 22%，隨機挑場上 1 種「★1 零件」整批全部升為 ★2！', '現売上の22%を支払い、盤面上の同種★1パーツ1種類をまとめて★2へ！', 'Pay 22% cash to upgrade ALL ★1 pegs of one random type on board to ★2!'),
         accept: L('整批調校 (-22% 營收)', '一括強化 (-22%)', 'Batch Upgrade (-22%)'),
-        can: () => run.cash >= 100 && run.pegs.some(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && (p.level || 1) === 1),
+        can: () => run.cash >= 100 && run.pegs.some(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && p.type !== 'plank' && (p.level || 1) === 1),
         apply: () => {
           run.cash = Math.max(0, run.cash - Math.round(run.cash * 0.22));
-          const lv1Pegs = run.pegs.filter(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && (p.level || 1) === 1);
+          const lv1Pegs = run.pegs.filter(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && p.type !== 'plank' && (p.level || 1) === 1);
           const types = [...new Set(lv1Pegs.map(p => p.type))];
           if (types.length) {
             const pickType = types[Math.floor(Math.random() * types.length)];
@@ -12239,7 +12241,7 @@
         title: L('黑市當鋪 · 典當御守換極三星', '闇質屋・お守り質入れ', 'Black-Market Pawnshop'),
         desc: L('典當身上隨機 1 級御守，立刻換取當波帳單 45% 現金＋將場上 1 顆零件直升 ★3 極三星！', 'ランダムな縁起物Lv-1を質入れし、請求45%分の現金＋盤面パーツ1個を即★3へ！', 'Pawn 1 random Relic level for 45% wave-bill cash + instant ★3 peg upgrade!'),
         accept: L('典當換 ★3 (御守 -1 級)', '質入れ (★3昇格)', 'Pawn (-1 Relic Lv -> ★3)'),
-        can: () => Object.values(run.relicLevels || {}).some(v => v > 0) && run.pegs.some(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && (p.level || 1) < 3),
+        can: () => Object.values(run.relicLevels || {}).some(v => v > 0) && run.pegs.some(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && p.type !== 'plank' && (p.level || 1) < 3),
         apply: () => {
           const ownedIds = Object.keys(run.relicLevels || {}).filter(id => (run.relicLevels[id] || 0) > 0);
           if (ownedIds.length) {
@@ -12251,7 +12253,7 @@
             }
           }
           addRunCash(Math.round(currentWaveBill() * 0.45));
-          const targets = run.pegs.filter(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && (p.level || 1) < 3);
+          const targets = run.pegs.filter(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && p.type !== 'plank' && (p.level || 1) < 3);
           if (targets.length) {
             const p = targets[Math.floor(Math.random() * targets.length)];
             p.level = 3; p.spinVel = 18;
