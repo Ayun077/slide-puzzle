@@ -2400,7 +2400,7 @@
     },
     // Chapter 1: 四國
     {
-      id: 3, ch: 1, name: '肆 · 道後湯屋台', bills: [790, 2050, 4100], reward: 185,
+      id: 3, ch: 1, name: '肆 · 道後湯屋台', bills: [630, 1640, 3280], reward: 185,
       slots: [2, 3, 6, 3, 2], walls: [],
       movers: [{ x: 278, y: 405, w: 110, h: 15, minX: 130, maxX: 426, speed: 145, dir: 1 }], boss: null,
       buildPegs() {
@@ -2458,10 +2458,10 @@
       slots: [2, 4, 8, 4, 2], walls: [[22, 195, 195, 290], [536, 325, 361, 420], [22, 465, 185, 560]], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
-          { x: 245, y: 185, type: 'empty' }, { x: 365, y: 185, type: 'basic' },
+          { x: 368, y: 350, type: 'empty' }, { x: 365, y: 185, type: 'basic' },
           { x: 265, y: 275, type: 'basic' }, { x: 385, y: 275, type: 'empty' },
           { x: 165, y: 370, type: 'empty' }, { x: 278, y: 370, type: 'empty' },
-          { x: 225, y: 465, type: 'basic' }, { x: 345, y: 475, type: 'empty' },
+          { x: 225, y: 465, type: 'basic' }, { x: 152, y: 455, type: 'empty' },
           { x: 278, y: 545, type: 'empty' }, { x: 405, y: 545, type: 'basic' }
         ], this.walls);
       }
@@ -2500,8 +2500,8 @@
       buildPegs() {
         return makeNailForest([
           { x: 145, y: 185, type: 'empty' }, { x: 411, y: 185, type: 'empty' },
-          { x: 115, y: 320, type: 'basic' }, { x: 278, y: 335, type: 'empty' }, { x: 441, y: 320, type: 'basic' },
-          { x: 175, y: 405, type: 'empty' }, { x: 278, y: 405, type: 'basic' }, { x: 381, y: 405, type: 'empty' },
+          { x: 115, y: 320, type: 'basic' }, { x: 278, y: 335, type: 'empty' }, { x: 440, y: 245, type: 'basic' },
+          { x: 175, y: 405, type: 'empty' }, { x: 278, y: 405, type: 'basic' }, { x: 476, y: 385, type: 'empty' },
           { x: 165, y: 555, type: 'empty' }, { x: 391, y: 555, type: 'empty' }
         ], this.walls);
       }
@@ -2560,7 +2560,7 @@
     },
     // Chapter 5: 蝦夷 (北海道)
     {
-      id: 15, ch: 5, name: '拾陸 · 小樽運河燈', bills: [5350, 13000, 24700], reward: 800,
+      id: 15, ch: 5, name: '拾陸 · 小樽運河燈', bills: [4280, 10400, 19760], reward: 800,
       slots: [2, 4, 10, 4, 2], walls: [[155, 225, 155, 355], [401, 225, 401, 355]],
       movers: [{ x: 278, y: 445, w: 108, h: 15, minX: 130, maxX: 426, speed: 185, dir: 1 }], boss: null,
       buildPegs() {
@@ -2592,31 +2592,31 @@
       buildPegs() {
         return makeNailForest([
           { x: 180, y: 185, type: 'empty' }, { x: 278, y: 185, type: 'basic' }, { x: 376, y: 185, type: 'empty' },
-          { x: 225, y: 270, type: 'basic' }, { x: 331, y: 270, type: 'basic' },
+          { x: 225, y: 270, type: 'basic' }, { x: 440, y: 210, type: 'basic' },
           { x: 155, y: 375, type: 'empty' }, { x: 278, y: 375, type: 'empty' }, { x: 401, y: 375, type: 'empty' },
-          { x: 205, y: 530, type: 'empty' }, { x: 351, y: 530, type: 'empty' }
+          { x: 205, y: 530, type: 'empty' }, { x: 404, y: 490, type: 'empty' }
         ], this.walls);
       }
     },
     // Chapter 6: 下町 (東京前哨)
     {
-      id: 18, ch: 6, name: '拾玖 · 夕日鳥居台', bills: [3000, 7400, 14100], reward: 1060,
+      id: 18, ch: 6, name: '拾玖 · 夕日鳥居台', bills: [3300, 8150, 15500], reward: 1060,
       slots: [2, 4, 10, 4, 2], walls: [], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
-          { x: 240, y: 255, type: 'basic' }, { x: 316, y: 255, type: 'empty' },
-          { x: 185, y: 345, type: 'empty' }, { x: 278, y: 345, type: 'basic' }, { x: 371, y: 345, type: 'empty' },
+          { x: 296, y: 175, type: 'basic' }, { x: 316, y: 255, type: 'empty' },
+          { x: 185, y: 345, type: 'empty' }, { x: 278, y: 345, type: 'basic' }, { x: 476, y: 210, type: 'empty' },
           { x: 140, y: 425, type: 'basic' }, { x: 232, y: 425, type: 'empty' }, { x: 324, y: 425, type: 'empty' }, { x: 416, y: 425, type: 'basic' },
           { x: 165, y: 520, type: 'empty' }, { x: 278, y: 520, type: 'basic' }, { x: 391, y: 520, type: 'empty' }
         ], this.walls);
       }
     },
     {
-      id: 19, ch: 6, name: '貳拾 · 兩國雙漏斗', bills: [5750, 14000, 26800], reward: 1200,
+      id: 19, ch: 6, name: '貳拾 · 兩國雙漏斗', bills: [4600, 11200, 21440], reward: 1200,
       slots: [2, 3, 11, 3, 2], walls: [[22, 225, 195, 355], [536, 225, 361, 355]], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
-          { x: 165, y: 185, type: 'basic' }, { x: 278, y: 185, type: 'empty' }, { x: 391, y: 185, type: 'basic' },
+          { x: 80, y: 210, type: 'basic' }, { x: 278, y: 185, type: 'empty' }, { x: 476, y: 455, type: 'basic' },
           { x: 225, y: 265, type: 'empty' }, { x: 331, y: 265, type: 'empty' },
           { x: 278, y: 365, type: 'empty' },
           { x: 175, y: 435, type: 'basic' }, { x: 278, y: 435, type: 'empty' }, { x: 381, y: 435, type: 'basic' },
@@ -2645,8 +2645,8 @@
       buildPegs() {
         return makeNailForest([
           { x: 140, y: 190, type: 'basic' }, { x: 232, y: 190, type: 'empty' }, { x: 324, y: 190, type: 'empty' }, { x: 416, y: 190, type: 'basic' },
-          { x: 185, y: 275, type: 'empty' }, { x: 278, y: 275, type: 'basic' }, { x: 371, y: 275, type: 'empty' },
-          { x: 155, y: 510, type: 'empty' }, { x: 240, y: 510, type: 'basic' }, { x: 316, y: 510, type: 'basic' }, { x: 401, y: 510, type: 'empty' }
+          { x: 185, y: 275, type: 'empty' }, { x: 278, y: 275, type: 'basic' }, { x: 260, y: 350, type: 'empty' },
+          { x: 155, y: 510, type: 'empty' }, { x: 240, y: 510, type: 'basic' }, { x: 316, y: 510, type: 'basic' }, { x: 368, y: 350, type: 'empty' }
         ], this.walls);
       }
     },
@@ -2704,9 +2704,9 @@
       boss: null,
       buildPegs() {
         return makeNailForest([
-          { x: 175, y: 185, type: 'basic' }, { x: 278, y: 185, type: 'empty' }, { x: 381, y: 185, type: 'basic' },
+          { x: 175, y: 185, type: 'basic' }, { x: 278, y: 185, type: 'empty' }, { x: 296, y: 455, type: 'basic' },
           { x: 140, y: 325, type: 'empty' }, { x: 278, y: 325, type: 'empty' }, { x: 416, y: 325, type: 'empty' },
-          { x: 195, y: 455, type: 'basic' }, { x: 361, y: 455, type: 'basic' },
+          { x: 116, y: 455, type: 'basic' }, { x: 361, y: 455, type: 'basic' },
           { x: 155, y: 580, type: 'empty' }, { x: 401, y: 580, type: 'empty' }
         ], this.walls);
       }
