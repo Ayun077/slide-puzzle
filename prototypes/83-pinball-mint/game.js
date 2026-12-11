@@ -2214,9 +2214,11 @@
   }
 
   // 失敗退費：依已過波數退回入場費 20%→80%（最後一波前倒下退最多），永遠低於入場費，不會變成刷錢手段
-  function failRefund(fee, wavesCleared, totalWaves) {
+  // 還沒打過的關（2026-12-11）：最少退 60%，打越多波退越多，撐到最後一波才倒下全退——闖新關輸了不再大虧
+  function failRefund(fee, wavesCleared, totalWaves, firstTry = false) {
     if (!fee) return 0;
     const span = Math.max(1, totalWaves - 1);
+    if (firstTry) return Math.round(fee * Math.min(1, 0.6 + 0.4 * Math.min(wavesCleared, span) / span));
     const pct = Math.min(0.8, 0.2 + 0.6 * Math.min(wavesCleared, span) / span);
     return Math.max(Math.min(40, Math.round(fee * 0.30)), Math.round(fee * pct));
   }
@@ -2231,7 +2233,10 @@
     for (let ch = 1; ch < CAMPAIGN_CHAPTERS; ch++) {
       if (typeof isChapterUnlocked === 'function' && isChapterUnlocked(ch)) unlockedCh = ch;
     }
-    return 80 + unlockedCh * 25;
+    // 至少是「最前線那關」入場費的六成：刷兩次第壹關就夠進最前線一關（2026-12-11）
+    const front = STAGES.find(st => (st.ch || 0) < CAMPAIGN_CHAPTERS && !save.clearedStages.includes(st.id))
+      || STAGES.filter(st => (st.ch || 0) < CAMPAIGN_CHAPTERS).slice(-1)[0];
+    return Math.max(80 + unlockedCh * 25, Math.round(stageEntryFee(front) * 0.6));
   }
 
 
@@ -9062,8 +9067,8 @@
         if (run.stage.id === 0) {
           reward = Math.max(20, run.wave * 20);
         } else {
-          reward = failRefund(fee, run.wave, run.stage.bills.length);
-          refundInfo = { fee, cleared: run.wave, total: run.stage.bills.length };
+          reward = failRefund(fee, run.wave, run.stage.bills.length, !alreadyCleared);
+          refundInfo = { fee, cleared: run.wave, total: run.stage.bills.length, first: !alreadyCleared };
         }
       }
       const prevBest = save.bestScores[run.stage.id] || 0;
@@ -9149,7 +9154,7 @@
         : (won ? L('本局帳單全數清償', '請求全額完納！', 'All Bills Cleared!') : L(`今晚的帳單贏了你 $${shortfall}`, `今夜の請求書に $${shortfall} 届かず`, `The bill won by $${shortfall}`));
     if (!won && run.mode !== 'endless') {
       const refundLine = refundInfo ? L(
-        `入場費 ${refundInfo.fee} 錠，過了 ${refundInfo.cleared}/${refundInfo.total} 波，老闆退你 ${reward} 錠。撐得越久退越多。`,
+        `入場費 ${refundInfo.fee} 錠，過了 ${refundInfo.cleared}/${refundInfo.total} 波，老闆退你 ${reward} 錠。${refundInfo.first ? '第一次闖這關最少退六成，' : ''}撐得越久退越多。`,
         `入場料 ${refundInfo.fee}、${refundInfo.cleared}/${refundInfo.total} 波突破で ${reward} 返金。粘るほど戻りが増える。`,
         `Entry ${refundInfo.fee}, cleared ${refundInfo.cleared}/${refundInfo.total} waves: ${reward} refunded. Last longer, get more back.`
       ) : '';
