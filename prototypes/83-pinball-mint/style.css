@@ -3967,3 +3967,19 @@ html[data-lang="en"] .sign-title-col h1 { font-size: 11px; letter-spacing: 0; }
 .parlor-counter-item { align-items: center; }
 .parlor-mode-card { justify-content: center; }
 .shop-hero-ref { font-style: normal; font-size: 12px; font-weight: 700; color: #f0bfae; white-space: nowrap; }
+
+/* 2026-12-11：結算金錠飛進右上計數器 */
+.ingot-fly-layer { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
+.ingot-fly {
+  position: absolute; left: 0; top: 0; width: 30px; height: 21px;
+  filter: drop-shadow(0 0 6px rgba(255, 214, 102, 0.85));
+  will-change: transform, opacity;
+}
+span.ingot-fly { border-radius: 4px; background: linear-gradient(180deg, #ffe28a, #c9952e); }
+.ingot-box.ingot-hit { animation: ingotHit 0.32s ease-out; }
+.ingot-box.ingot-hit #hubGems { color: #ffe08a; text-shadow: 0 0 8px rgba(255, 214, 102, 0.9); }
+@keyframes ingotHit {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
