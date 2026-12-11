@@ -382,6 +382,7 @@ function loadIds() {
   return ids;
 }
 let pickedId = 'rookie';
+let idsOpen = false;
 let pinnedProject = 'random';
 const ARCS_PER_RUN = { claim: 6, event: 6 };
 const METER_NAME = L({ g: '現金', c: '保戶', t: '勇者' });
@@ -3308,10 +3309,18 @@ function renderIntro() {
   $('introBtn').disabled = false;
   const ids = IDENTITIES.filter(i => loadIds().has(i.id));
   if (!ids.some(i => i.id === pickedId)) pickedId = 'rookie';
+  // 2026-12-11：身份清單收成一行，點開才展開，避免把開工按鈕擠到畫面外
   $('introIds').classList.toggle('hidden', ids.length < 2);
-  $('introIds').innerHTML = ids.length < 2 ? '' : `<div class="np-box-title">${T('應徵身份')}</div>` + ids.map(i =>
-    `<button class="clause-btn${i.id === pickedId ? ' on' : ''}" data-id="${i.id}"><b>${i.name}</b><span>${i.desc}</span></button>`).join('');
-  $('introIds').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { pickedId = b.dataset.id; SFX.tick(); renderIntro(); }));
+  const curId = ids.find(i => i.id === pickedId) || ids[0];
+  $('introIds').innerHTML = ids.length < 2 ? '' :
+    `<button class="id-cur${idsOpen ? ' open' : ''}" data-act="toggle" aria-expanded="${idsOpen}"><em>${T('應徵身份')}</em><b>${curId.name}</b><span>${curId.desc}</span><i>${idsOpen ? '▴' : '▾'}</i></button>` +
+    (idsOpen ? `<div class="id-list">${ids.map(i =>
+      `<button class="clause-btn${i.id === pickedId ? ' on' : ''}" data-id="${i.id}"><b>${i.name}</b><span>${i.desc}</span></button>`).join('')}</div>` : '');
+  $('introIds').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.act === 'toggle') idsOpen = !idsOpen;
+    else { pickedId = b.dataset.id; idsOpen = false; }
+    SFX.tick(); renderIntro();
+  }));
   const proBtn = $('proBannerBtn');
   if (proBtn) {
     const showPro = PLATFORM.canBuyPro() && !PLATFORM.isPro() && loadEndings().size > 0;  // 2026-12-05：先讓玩家玩完一輪再推
@@ -3322,6 +3331,7 @@ function renderIntro() {
   const rBtn = $('resumeBtn');
   if (rBtn) {
     rBtn.classList.toggle('hidden', !saved);
+    $('introBtn').classList.toggle('sub', !!saved);  // 有存檔時「繼續上班」才是主按鈕
     if (saved) rBtn.textContent = T('繼續上班（第 {0} 週・{1}）', saved.week || 1, DAY_NAMES[Math.min(saved.day || 0, 4)]);
   }
   const veteran = loadEndings().size > 0;
