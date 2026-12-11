@@ -2594,7 +2594,7 @@
           { x: 180, y: 185, type: 'empty' }, { x: 278, y: 185, type: 'basic' }, { x: 376, y: 185, type: 'empty' },
           { x: 225, y: 270, type: 'basic' }, { x: 440, y: 210, type: 'basic' },
           { x: 155, y: 375, type: 'empty' }, { x: 278, y: 375, type: 'empty' }, { x: 401, y: 375, type: 'empty' },
-          { x: 205, y: 530, type: 'empty' }, { x: 404, y: 490, type: 'empty' }
+          { x: 205, y: 530, type: 'empty' }, { x: 332, y: 245, type: 'empty' }
         ], this.walls);
       }
     },
