@@ -14158,8 +14158,40 @@
 
   function openNameModal() {
     playerNameInput.value = save.playerName || '';
+    renderNameTitlePick();
     nameModal.classList.remove('hidden');
     setTimeout(() => playerNameInput.focus(), 40);
+  }
+
+  // 名札彈窗裡直接換頭銜：列出已拿到的頭銜（含「不掛」），點一下就換，不用跑去對戰外觀鋪
+  function renderNameTitlePick() {
+    const box = document.getElementById('nameTitlePick');
+    if (!box) return;
+    vsCosEnsure();
+    const cur = save.vsCos.equip[0].title;
+    const owned = VS_COS.title.filter(it => it.id === 'none' || vsCosOwned('title', it.id));
+    box.innerHTML = `<div class="ntp-head">${L('頭銜', '称号', 'Title')}</div>`;
+    const row = document.createElement('div');
+    row.className = 'ntp-row';
+    owned.forEach(it => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ntp-chip' + (it.id === cur ? ' on' : '');
+      b.innerHTML = it.id === 'none' ? `<span class="ntp-none">${L('不掛', 'なし', 'None')}</span>` : vsTitleHtmlOf(it);
+      b.addEventListener('click', () => {
+        if (save.vsCos.equip[0].title === it.id) return;
+        save.vsCos.equip[0].title = it.id;
+        persist(); sfxWoodThud(); renderHub(); renderNameTitlePick();
+      });
+      row.appendChild(b);
+    });
+    box.appendChild(row);
+    if (owned.length <= 1) {
+      const tip = document.createElement('p');
+      tip.className = 'ntp-tip';
+      tip.textContent = L('制霸一個地區、或在對戰外觀鋪就能拿到頭銜。', '地域を制覇するか、対戦装飾屋で称号を入手できます。', 'Conquer a region or visit Versus Cosmetics to earn titles.');
+      box.appendChild(tip);
+    }
   }
 
   function submitPlayerName() {
