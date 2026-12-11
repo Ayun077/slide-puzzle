@@ -7,11 +7,66 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+JP:wght@500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=52" />
+  <link rel="stylesheet" href="./style.css?v=53" />
 </head>
 <body>
   <!-- 介面小圖示：復古版畫墨線＋錯位套印向量圖 -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <!-- 人事檔案室圖示（同畫風：墨線＋錯位色塊） -->
+    <symbol id="i-cabinet" viewBox="0 0 32 32">
+      <rect x="7" y="4" width="20" height="26" fill="#a9733a"/>
+      <rect x="6" y="3" width="20" height="26" fill="none" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M6 11.7 H26 M6 20.3 H26" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M13 7.5 H19 M13 16 H19 M13 24.5 H19" stroke="#241c15" stroke-width="2.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-gavel" viewBox="0 0 32 32">
+      <rect x="11" y="5" width="13" height="8" rx="1.5" transform="rotate(35 17.5 9)" fill="#a9733a"/>
+      <rect x="10" y="4" width="13" height="8" rx="1.5" transform="rotate(35 16.5 8)" fill="none" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M14.5 13.5 L6 25" stroke="#241c15" stroke-width="3" stroke-linecap="round"/>
+      <path d="M15 28 H29" stroke="#241c15" stroke-width="2.6" stroke-linecap="round"/>
+      <rect x="18" y="23" width="9" height="4" fill="#9e2a22" stroke="#241c15" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="i-paper" viewBox="0 0 32 32">
+      <path d="M6 5 H27 V27 Q27 30 24 30 H7 Z" fill="#e8dcc0"/>
+      <path d="M5 4 H26 V26 Q26 29 23 29 H8 Q5 29 5 26 Z" fill="none" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="8" y="7.5" width="15" height="4" fill="#9e2a22"/>
+      <rect x="8" y="14" width="7" height="7" fill="#241c15" opacity=".75"/>
+      <path d="M17.5 15 H23 M17.5 18.5 H23 M8 24.5 H23" stroke="#241c15" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-briefcase" viewBox="0 0 32 32">
+      <rect x="5" y="10" width="24" height="18" rx="2" fill="#7a4e24"/>
+      <rect x="4" y="9" width="24" height="18" rx="2" fill="none" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M12 9 V6 Q12 4.5 13.5 4.5 H18.5 Q20 4.5 20 6 V9 M4 16 H28" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="14" y="14" width="4" height="4.5" fill="#d4a24c" stroke="#241c15" stroke-width="1.6"/>
+    </symbol>
+    <symbol id="i-letter" viewBox="0 0 32 32">
+      <rect x="5" y="8" width="25" height="19" fill="#efe3c6"/>
+      <rect x="3.5" y="7" width="25" height="19" fill="none" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M3.5 7 L16 17.5 L28.5 7" fill="none" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="16" cy="18" r="4.6" fill="#9e2a22" stroke="#241c15" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="i-lamp" viewBox="0 0 32 32">
+      <path d="M8 10 L19 3 L23 10 Z" fill="#2d6a45"/>
+      <path d="M7 9.5 L18 3 L22 9.5 Z" fill="none" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M15 9.5 L11 22 M7 28 H21 M11 22 L14 28" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M10 12 Q12 18 7 21" stroke="#e0b450" stroke-width="2" fill="none" stroke-dasharray="2 2"/>
+    </symbol>
+    <symbol id="i-eye" viewBox="0 0 32 32">
+      <path d="M3 16 Q16 4 29 16 Q16 28 3 16 Z" fill="#f6eedb" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="16" cy="16" r="5" fill="#241c15"/><circle cx="17.6" cy="14.4" r="1.6" fill="#f6eedb"/>
+    </symbol>
+    <symbol id="i-scroll" viewBox="0 0 32 32">
+      <rect x="8" y="6" width="18" height="21" fill="#e8dcc0"/>
+      <path d="M7 5 H25 V26 H7 Z" fill="none" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M4.5 5 Q4.5 2.5 7 2.5 H25 Q27.5 2.5 27.5 5 Q27.5 7.5 25 7.5 H7 Q4.5 7.5 4.5 5 Z M4.5 26 Q4.5 23.5 7 23.5 H25 Q27.5 23.5 27.5 26 Q27.5 28.5 25 28.5 H7 Q4.5 28.5 4.5 26 Z" fill="#a9733a" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M11 12 H21 M11 16 H21 M11 20 H17" stroke="#241c15" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 32 32">
+      <path d="M10 14 V10 Q10 4 16 4 Q22 4 22 10 V14" fill="none" stroke="#241c15" stroke-width="2.8" stroke-linecap="round"/>
+      <rect x="7" y="14" width="19" height="15" rx="2" fill="#a9733a"/>
+      <rect x="6" y="13" width="19" height="15" rx="2" fill="none" stroke="#241c15" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M15.5 18.5 V23" stroke="#241c15" stroke-width="2.8" stroke-linecap="round"/>
+    </symbol>
     <symbol id="i-gold" viewBox="0 0 32 32">
       <path d="M12 7 h10 l-3 5 h-4 z" fill="#b8893a"/>
       <path d="M15 12 Q5 17 7 25 Q9 30 17 30 Q25 30 27 25 Q29 17 19 12 Z" fill="#d4a24c"/>
@@ -279,7 +334,7 @@
         <header class="np-mast">
           <div class="np-meta"><span>魔王城總務處</span><span id="ofRank">新進理賠員</span><span>閒人勿入</span></div>
           <div class="np-title office-title">人事檔案室</div>
-          <div class="np-band"><span>魔物保險公司</span><span id="ofCash">年終獎金 0</span></div>
+          <div class="np-band"><span>魔物保險公司</span><span id="ofCash" class="of-cash">0</span></div>
         </header>
         <div id="ofTabs" class="of-tabs" role="tablist"></div>
         <div id="ofBody" class="of-body"></div>
@@ -371,10 +426,10 @@
   <script src="./events.js?v=8"></script>
   <script src="./portraits.js?v=7"></script>
   <script src="./office.js?v=2"></script>
-  <script src="./i18n/zh-Hans.js?v=14"></script>
-  <script src="./i18n/en.js?v=14"></script>
-  <script src="./i18n/ja.js?v=14"></script>
-  <script src="./i18n/ko.js?v=14"></script>
-  <script src="./game.js?v=52"></script>
+  <script src="./i18n/zh-Hans.js?v=15"></script>
+  <script src="./i18n/en.js?v=15"></script>
+  <script src="./i18n/ja.js?v=15"></script>
+  <script src="./i18n/ko.js?v=15"></script>
+  <script src="./game.js?v=53"></script>
 </body>
 </html>
