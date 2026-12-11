@@ -3986,11 +3986,8 @@ span.ingot-fly { border-radius: 4px; background: linear-gradient(180deg, #ffe28a
 
 /* ===== 2026-12-11 招牌上的手習／設定鍵、地區制霸 ===== */
 /* 手習、設定收進招牌右側，主頁不再孤零零掛在外框頂列 */
-/* 錢包兩格壓成一行，下面接一排鍵，不多佔招牌寬度 */
-.signboard .purse-col { display: grid; grid-template-columns: auto auto; gap: 3px 4px; align-items: stretch; }
-.signboard .purse-col .ingot-box, .signboard .purse-col .koban-box { padding: 1px 6px; }
-.signboard .purse-col .ingot-nums { display: flex; align-items: baseline; gap: 3px; }
-.sign-keys { display: flex; grid-column: 1 / -1; gap: 3px; }
+
+.sign-keys { display: flex; gap: 3px; }
 .sign-keys .sign-key { flex: 1; }
 .sign-key {
   font-family: var(--font-display); font-size: 10.5px; font-weight: 900; letter-spacing: 0.08em;
@@ -4055,4 +4052,25 @@ html[data-lang="en"] .end-conquer .conquer-stamp { writing-mode: horizontal-tb; 
 }
 @media (prefers-reduced-motion: reduce) {
   .end-conquer.go .conquer-stamp { animation: none; opacity: 1; }
+}
+/* 招牌排成格子：寬的時候手習／設定擺在「昭和遊技場」右邊的空位，窄（手機）的時候擺在錢包下面 */
+.signboard { container-type: inline-size; }
+.signboard .signboard-inner {
+  display: grid; align-items: center; column-gap: 6px; row-gap: 1px;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  grid-template-areas: "h1 keys vinyl purse" "name name vinyl purse";
+}
+.signboard .sign-title-col { display: contents; }
+.signboard .sign-title-col h1 { grid-area: h1; min-width: 0; }
+.signboard #editNameBtn { grid-area: name; justify-self: start; max-width: 100%; min-width: 0; }
+.signboard .sign-vinyl-btn { grid-area: vinyl; }
+.signboard .purse-col { grid-area: purse; }
+.signboard .sign-keys { grid-area: keys; }
+@container (max-width: 399px) {
+  .signboard .signboard-inner {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "h1 vinyl purse" "name name keys";
+    row-gap: 3px;
+  }
+  .signboard .sign-keys .sign-key { flex: 1; }
 }
