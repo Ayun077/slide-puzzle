@@ -3072,14 +3072,14 @@ document.querySelectorAll('.paper-modal').forEach(m => {
 
 // ---------- 人事檔案室（海報上的外圍系統入口） ----------
 const OF_TABS = L([
-  { id: 'files', name: '檔案櫃' }, { id: 'cases', name: '判例集' }, { id: 'papers', name: '合訂本' },
-  { id: 'career', name: '履歷' }, { id: 'mail', name: '來函' }, { id: 'decor', name: '布置' }
+  { id: 'files', name: '檔案櫃', icon: 'i-cabinet' }, { id: 'cases', name: '判例集', icon: 'i-gavel' }, { id: 'papers', name: '合訂本', icon: 'i-paper' },
+  { id: 'career', name: '履歷', icon: 'i-briefcase' }, { id: 'mail', name: '來函', icon: 'i-letter' }, { id: 'decor', name: '布置', icon: 'i-lamp' }
 ]);
 const ofState = { tab: 'files', who: null, paper: null };
-// 檔案卡上的三枚小印只放得下一個字：各語言自己挑字，說明寫在頁尾（見＝見過…）
-const SEAL_LANGS = { en: ['S', 'P', 'C'], ja: ['見', '払', '破'], ko: ['봄', '보', '적'], 'zh-Hans': ['见', '赔', '识'] };
-const SEALS = SEAL_LANGS[LANG] || ['見', '賠', '識'];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// 2026-12-11：檔案室減字，數字一律配圖示（見過＝眼睛、理賠＝金袋、識破＝放大鏡、後日談＝卷軸）
+const ic = (id, cls = '') => `<svg class="ic${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#${id}"/></svg>`;
+const num = (id, n, tip) => `<span class="of-num" title="${esc(tip)}">${ic(id)}${n}</span>`;
 
 function mailBadge() {
   const m = todayMail();
@@ -3101,11 +3101,12 @@ function renderOffice() {
   const o = loadOffice();
   const r = careerRank();
   $('ofRank').textContent = OFFICE.CAREER[r].title;
-  $('ofCash').textContent = T('年終獎金 {0}', o.cash);
-  $('ofTabs').innerHTML = OF_TABS.map(t => `<button type="button" class="${t.id === ofState.tab ? 'on' : ''}" data-tab="${t.id}">${t.name}${t.id === 'mail' && mailBadge() ? '<i class="of-dot"></i>' : ''}</button>`).join('');
+  $('ofCash').innerHTML = `${ic('i-gold')}${o.cash}`;
+  $('ofCash').title = T('年終獎金 {0}', o.cash);
+  $('ofTabs').innerHTML = OF_TABS.map(t => `<button type="button" class="${t.id === ofState.tab ? 'on' : ''}" data-tab="${t.id}">${ic(t.icon)}<span>${t.name}</span>${t.id === 'mail' && mailBadge() ? '<i class="of-dot"></i>' : ''}</button>`).join('');
   const body = { files: ofFiles, cases: ofCases, papers: ofPapers, career: ofCareer, mail: ofMail, decor: ofDecor }[ofState.tab] || ofFiles;
   $('ofBody').innerHTML = body();
-  $('ofFoot').textContent = { files: T('見＝見過・賠＝理賠過・識＝識破詐保'), cases: T('被鑽過的漏洞都會記在這裡'), papers: T('點一下看過的報紙可以重看'), career: T('每局結算累積年資'), mail: T('每天換一封'), decor: T('布置在窗口立刻生效') }[ofState.tab] || '';
+  $('ofFoot').textContent = '';
 }
 
 function ofFiles() {
@@ -3113,29 +3114,29 @@ function ofFiles() {
   const keys = Object.keys(WHO);
   const met = keys.filter(k => (o.who[k] || {}).s).length;
   const aft = keys.filter(afterOpen).length;
-  const sel = ofState.who && WHO[ofState.who] ? ofState.who : null;
-  let detail = `<p class="of-hint">${T('點一張檔案卡看詳細紀錄')}</p>`;
+  if (!ofState.who || !WHO[ofState.who]) ofState.who = keys.find(k => (o.who[k] || {}).s) || null;
+  const sel = ofState.who;
+  let detail = '';
   if (sel) {
     const w = o.who[sel] || { s: 0, p: 0, c: 0 };
     const known = w.s > 0;
     const story = afterOpen(sel)
-      ? `<p class="of-after"><b>${T('後日談')}</b>${OFFICE.AFTER[sel] || ''}</p>`
-      : `<p class="of-lock">${MAIN_ARC_WHO.has(sel) ? T('走完以牠為主角的故事線後，解鎖後日談。') : T('理賠過 3 次後，解鎖後日談。')}</p>`;
+      ? `<p class="of-after">${ic('i-scroll')}${OFFICE.AFTER[sel] || ''}</p>`
+      : `<p class="of-lock">${ic('i-lock')}${MAIN_ARC_WHO.has(sel) ? T('走完牠的主線') : T('理賠 3 次')}</p>`;
     detail = `<div class="of-detail"><span class="of-ava big${known ? '' : ' unknown'}">${portrait(sel, known ? 'happy' : null)}</span><div>
       <b>${known ? WHO[sel].name : T('？？？')}</b>
-      <small>${known ? T('見過 {0} 次・理賠 {1} 次・識破 {2} 次', w.s, w.p || 0, w.c || 0) : T('還沒來過窗口')}</small>
-      ${known ? story : ''}</div></div>`;
+      ${known ? `<div class="of-nums">${num('i-eye', w.s, T('見過'))}${num('i-gold', w.p || 0, T('理賠'))}${num('i-search', w.c || 0, T('識破'))}</div>${story}` : ''}</div></div>`;
   }
   const grid = keys.map(k => {
     const w = o.who[k] || { s: 0, p: 0, c: 0 };
     const known = w.s > 0;
     return `<button type="button" class="of-file${known ? '' : ' unknown'}${k === sel ? ' on' : ''}" data-who="${k}">
       <span class="of-ava">${portrait(k, null)}</span>
-      <b>${known ? WHO[k].name : T('？？？')}</b>
-      <span class="of-seals"><i class="${w.s ? 'on' : ''}">${SEALS[0]}</i><i class="${w.p ? 'on' : ''}">${SEALS[1]}</i><i class="${w.c ? 'on' : ''}">${SEALS[2]}</i></span>
-      ${afterOpen(k) ? `<em>${T('後日談')}</em>` : ''}</button>`;
+      <b>${known ? WHO[k].name : '？'}</b>
+      <span class="of-seals"><i class="${w.s ? 'on' : ''}">${ic('i-eye')}</i><i class="${w.p ? 'on' : ''}">${ic('i-gold')}</i><i class="${w.c ? 'on' : ''}">${ic('i-search')}</i></span>
+      ${afterOpen(k) ? `<em>${ic('i-scroll')}</em>` : ''}</button>`;
   }).join('');
-  return `<div class="of-count">${T('建檔 {0}/{1}・後日談 {2}/{3}', met, keys.length, aft, keys.length)}</div>${detail}<div class="of-grid">${grid}</div>`;
+  return `<div class="of-nums top">${num('i-cabinet', `${met}/${keys.length}`, T('建檔'))}${num('i-scroll', `${aft}/${keys.length}`, T('後日談'))}</div>${detail}<div class="of-grid">${grid}</div>`;
 }
 
 function ofCases() {
@@ -3145,11 +3146,10 @@ function ofCases() {
     const list = (o.cases[k] || []).map(resolveCase).filter(Boolean);
     const used = o.used[k] || 0;
     const cases = list.length
-      ? `<ul>${list.map(x => `<li><b>${WHO[x.who] ? WHO[x.who].name : ''}</b>${esc(x.text)}</li>`).join('')}</ul>`
-      : `<p class="of-none">${T('還沒有魔物鑽過這條漏洞。')}</p>`;
-    return `<div class="of-case${list.length ? '' : ' none'}"><div class="of-case-h"><b>${c.name}</b><span>${T('判例 {0}・援引 {1} 次', list.length, used)}</span></div><p class="of-case-d">${c.desc}</p>${cases}</div>`;
+      ? `<ul>${list.map(x => `<li><span class="of-ava mini">${WHO[x.who] ? portrait(x.who, null) : ''}</span><p>${esc(x.text)}</p></li>`).join('')}</ul>` : '';
+    return `<div class="of-case${list.length ? '' : ' none'}" title="${esc(c.desc)}"><div class="of-case-h"><b>${c.name}</b><span>${num('i-gavel', list.length, T('判例'))}${num('i-stamp', used, T('援引'))}</span></div>${cases}</div>`;
   }).join('');
-  return `<div class="of-count">${T('累計判例 {0} 件', total)}</div>${rows}`;
+  return `<div class="of-nums top">${num('i-gavel', total, T('判例'))}</div>${rows}`;
 }
 
 function ofPapers() {
@@ -3159,16 +3159,16 @@ function ofPapers() {
   const news = ALL_NEWS.map(n => {
     const ok = (seen[`news:${n.id}`] || 0) > 0;
     const hol = OFFICE.HOLIDAYS.find(h => h.news.id === n.id);
-    return `<button type="button" class="of-paper${ok ? '' : ' lock'}" ${ok ? `data-paper="n:${n.id}"` : 'disabled'}><i>${ok ? n.kicker : '？'}</i><span>${ok ? n.head : (hol ? T('{0}限定頭條', hol.name) : T('還沒看過'))}</span></button>`;
+    return `<button type="button" class="of-paper${ok ? '' : ' lock'}" ${ok ? `data-paper="n:${n.id}"` : 'disabled'}><i>${ok ? n.kicker : '？'}</i><span>${ok ? n.head : (hol ? hol.name : '')}</span></button>`;
   }).join('');
   const ends = Object.keys(ENDINGS).map(k => {
     const ok = got.has(k);
     const head = (NEWS[k] && NEWS[k].head) || ENDINGS[k].title;
-    return `<button type="button" class="of-paper${ok ? '' : ' lock'}" ${ok ? `data-paper="e:${k}"` : 'disabled'}><i>${ok ? ((NEWS[k] && NEWS[k].kicker) || T('頭條')) : '？'}</i><span>${ok ? head : T('還沒剪到')}</span></button>`;
+    return `<button type="button" class="of-paper${ok ? '' : ' lock'}" ${ok ? `data-paper="e:${k}"` : 'disabled'}><i>${ok ? ((NEWS[k] && NEWS[k].kicker) || T('頭條')) : '？'}</i><span>${ok ? head : ''}</span></button>`;
   }).join('');
   const nSeen = ALL_NEWS.filter(n => (seen[`news:${n.id}`] || 0) > 0).length;
-  return `<div class="of-sec">${T('週一早報 {0}/{1}', nSeen, ALL_NEWS.length)}</div><div class="of-papers">${news}</div>
-    <div class="of-sec">${T('結局頭版 {0}/{1}', got.size, Object.keys(ENDINGS).length)}</div><div class="of-papers">${ends}</div>`;
+  return `<div class="of-sec">${ic('i-paper')}${T('週一早報')}<em>${nSeen}/${ALL_NEWS.length}</em></div><div class="of-papers">${news}</div>
+    <div class="of-sec">${ic('i-paper')}${T('結局頭版')}<em>${got.size}/${Object.keys(ENDINGS).length}</em></div><div class="of-papers">${ends}</div>`;
 }
 function ofReprint() {
   const [t, id] = ofState.paper.split(':');
@@ -3196,25 +3196,28 @@ function ofCareer() {
   const r = careerRank();
   const cur = OFFICE.CAREER[r], next = OFFICE.CAREER[r + 1];
   const pct = next ? Math.round(((o.xp - cur.xp) / (next.xp - cur.xp)) * 100) : 100;
-  const list = OFFICE.CAREER.map((c, i) => `<li class="${i < r ? 'done' : i === r ? 'now' : 'lock'}"><b>${c.title}</b><small>${T('年資 {0}', c.xp)}</small>${c.gain ? `<span>${c.gain}</span>` : ''}</li>`).join('');
-  return `<div class="of-rank-now"><b>${cur.title}</b><span>${next ? T('年資 {0}/{1}，下一級「{2}」', o.xp, next.xp, next.title) : T('年資 {0}・已是最高職級', o.xp)}</span>
-      <div class="of-bar"><i style="width:${pct}%"></i></div></div>
-    <ol class="of-ranks">${list}</ol>
-    <p class="of-rule">${T('每局結算：被開除 +1、撐到結局 +2；每完成 1 個委託 +1、剪到新結局 +1。每升一級，年終獎金 +{0}。', RANK_UP_CASH)}</p>
-    <p class="of-rule">${T('累計上班 {0} 局・剪報 {1}/{2}', o.runs, loadEndings().size, Object.keys(ENDINGS).length)}</p>`;
+  const list = OFFICE.CAREER.map((c, i) => `<li class="${i < r ? 'done' : i === r ? 'now' : 'lock'}"><b>${c.title}</b><small>${c.xp}</small></li>`).join('');
+  const nextBox = next
+    ? `<div class="of-next">${ic('i-lock')}<div><b>${next.title}</b>${next.gain ? `<span>${next.gain}</span>` : ''}</div></div>`
+    : '';
+  return `<div class="of-rank-now">${ic('i-briefcase')}<div><b>${cur.title}</b>
+      <div class="of-bar"><i style="width:${pct}%"></i><span>${next ? `${o.xp}/${next.xp}` : o.xp}</span></div></div></div>
+    ${nextBox}
+    <ol class="of-ranks">${list}</ol>`;
 }
 
 function ofMail() {
   const m = todayMail();
   if (!m.read) { loadOffice().mail.read = true; saveOffice(); }
+  const reward = `${ic('i-gold')}+${MAIL_REWARD.cash}　${ic('i-briefcase')}+${MAIL_REWARD.xp}`;
   const status = m.claimed
-    ? `<div class="of-status done">${T('已領取。明天會有新的來函。')}</div>`
+    ? `<div class="of-status done">✓ ${T('已領取')}</div>`
     : (m.done
-      ? `<button type="button" class="btn primary of-claim" data-claim="1">${T('領取：年終獎金 +{0}・年資 +{1}', MAIL_REWARD.cash, MAIL_REWARD.xp)}</button>`
-      : `<div class="of-status">${T('尚未達成（任何一局結算時達成都算）')}</div>`);
+      ? `<button type="button" class="btn primary of-claim" data-claim="1">${T('領取')}　${reward}</button>`
+      : `<div class="of-status">${T('未達成')}　<span class="of-rw">${reward}</span></div>`);
   return `<div class="of-letter"><div class="of-letter-h"><span>${T('魔王來函')}</span><span>${m.day}</span></div>
     <p class="of-letter-t">${m.letter.text}</p><p class="of-sig">${T('——魔王')}</p>
-    <div class="of-task"><b>${T('本日交辦')}</b>${m.letter.task}</div>${status}</div>`;
+    <div class="of-task">${ic('i-stamp')}<b>${m.letter.task}</b></div>${status}</div>`;
 }
 function claimMail() {
   const o = loadOffice();
@@ -3236,16 +3239,16 @@ function ofDecor() {
     const on = decorOn(c);
     const items = OFFICE.DECOR.filter(d => d.cat === c).map(d => {
       let tag, cls = '';
-      if (d.id === on) { tag = T('使用中'); cls = ' on'; }
-      else if (decorOwned(d)) tag = T('換上');
-      else if (d.rank && r < d.rank) { tag = T('「{0}」解鎖', OFFICE.CAREER[d.rank].title); cls = ' lock'; }
-      else if (d.pro) { tag = T('豪華版限定'); cls = ' pro'; }
-      else { tag = T('{0} 獎金', d.price); cls = o.cash >= d.price ? ' buy' : ' poor'; }
-      return `<button type="button" class="of-item${cls}" data-decor="${d.id}"><b>${d.name}</b><small>${d.desc}</small><span>${tag}</span></button>`;
+      if (d.id === on) { tag = '✓'; cls = ' on'; }
+      else if (decorOwned(d)) tag = '';
+      else if (d.rank && r < d.rank) { tag = `${ic('i-lock')}${OFFICE.CAREER[d.rank].title}`; cls = ' lock'; }
+      else if (d.pro) { tag = T('豪華版'); cls = ' pro'; }
+      else { tag = `${ic('i-gold')}${d.price}`; cls = o.cash >= d.price ? ' buy' : ' poor'; }
+      return `<button type="button" class="of-item${cls}" data-decor="${d.id}" title="${esc(d.desc)}"><i class="sw sw-${d.id}"></i><b>${d.name}</b><span>${tag}</span></button>`;
     }).join('');
     return `<div class="of-cat"><div class="of-sec">${name}</div><div class="of-items">${items}</div></div>`;
   }).join('');
-  return `<div class="of-count">${T('年終獎金 {0}・結算、來函、升職都會發', o.cash)}</div>${pv}${cats}`;
+  return `${pv}${cats}`;
 }
 function pickDecor(id) {
   const d = OFFICE.DECOR.find(x => x.id === id);
