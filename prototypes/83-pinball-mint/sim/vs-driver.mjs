@@ -7,7 +7,8 @@ export function driverRng(seed) {
 }
 
 // 假玩家：依階段送出合法操作，打完整場（最多 15 分鐘的模擬時間）
-export function playScripted(api, stageId, seed) {
+// opts.guestHold = false：藍方不用延遲補償（真實線上只有房主會送 chargeHold，賽後驗證測試要用這個）
+export function playScripted(api, stageId, seed, opts = {}) {
   const r = driverRng('drv-' + seed);
   const MARBLES = ['brass', 'glass', 'iron', 'taichi', 'koban', 'amber', 'jade', 'sakura', 'lucky7', 'shogun'];
   api.startVersus(stageId, seed);
@@ -45,7 +46,7 @@ export function playScripted(api, stageId, seed) {
             charge[o] = null;
           }
         } else if (vs.drops[o] > 0 && r() < 0.02) {
-          if (api.vsAction(o, 'chargeStart', {})) charge[o] = { endAt: vs.step + 20 + Math.floor(r() * 120), hold: r() < 0.3 };
+          if (api.vsAction(o, 'chargeStart', {})) charge[o] = { endAt: vs.step + 20 + Math.floor(r() * 120), hold: r() < 0.3 && (o === 0 || opts.guestHold !== false) };
         }
       }
     } else if (vs.phase === 'round') {

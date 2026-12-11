@@ -1,0 +1,18 @@
+# Fly.io 設定：一台常駐的小機器，不對外開網址（沒有 [http_service]），只往外連 Supabase。
+# app 名稱全 Fly.io 不能重複，第一次部署前改成你自己的（例如 showa-verifier-你的代號）。
+# 部署：
+#   cd prototypes/83-pinball-mint
+#   fly deploy --config verifier/fly.toml --dockerfile verifier/Dockerfile
+app = "showa-verifier"
+primary_region = "nrt"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  POLL_MS = "3000"
+
+[[vm]]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1

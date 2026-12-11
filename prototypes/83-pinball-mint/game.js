@@ -10106,6 +10106,8 @@
           if (!sl || sl.by >= 0) return false;
           sl.by = o; d.idx += 1; run.vs.uiKey = '';
         }
+        // 記下自己送了什麼、當時看到房主第幾步：賽後上傳，伺服器比對房主的紀錄有沒有竄改
+        if (net.sent && net.sent.acts.length < 4000) net.sent.acts.push({ s: net.snapStep | 0, type, data: { ...data } });
         netSend({ t: 'act', type, data });
         return true;
       }
@@ -10116,6 +10118,9 @@
 
   // 對戰模擬一律用固定步長推進：畫面更新再快再慢，同一份操作紀錄都跑出同一個結果
   const VS_FIXED_DT = 1 / 120;
+  // 對戰模擬版本：只要改到會影響對戰結果的程式（物理、規則、亂數用法），就要加 1。
+  // 賽後驗證伺服器只裁定同版本的對局，版本不同時退回「雙方回報一致才計分」。
+  const VS_SIM_VER = 1;
   let vsAcc = 0;
   function vsSimStep() {
     const vs = run.vs;
@@ -11211,6 +11216,8 @@
       startStage(m.stageId, 'versus');
       gameView.classList.add('net-mode');
       net.lastSeq = -1;
+      net.sent = { mid: null, acts: [] };
+      net.snapStep = 0;
       run.inventory = Object.fromEntries(Object.keys(PARTS).map(k => [k, 0]));
       renderPartDrawer();
     } else if (m.t === 'snap' && run && run.vs && net.peer) {
@@ -11245,7 +11252,8 @@
         charge: vs.charge.map(c => [c.on ? 1 : 0, Math.round(c.pull * 100)]),
         sweet: vs.sweet,
         charms: vs.charms,
-        modal: vs.modal || null
+        modal: vs.modal || null,
+        s: vs.step
       },
       b: run.balls.map(b => [b.nid, Math.round(b.x), Math.round(b.y), Math.round(b.vx), Math.round(b.vy), b.r, b.owner || 0, b.hasRecycle ? 1 : 0, b.combos || 0, b.inPlay ? 1 : 0]),
       p: run.pegs.map(p => [p.type, p.level || 1, p.owner == null ? -1 : p.owner, p.charge || 0, p.hits || 0, p.lucky ? 1 : 0, p.siege || 0]),
@@ -11278,7 +11286,15 @@
       if (keepMine) vs.marLock[mine] = true;
     }
     if (Array.isArray(m.vs.syn)) vs.syn = m.vs.syn;
-    if (m.vs.mid) vs.matchId = String(m.vs.mid).slice(0, 64);
+    if (m.vs.mid) {
+      const mid = String(m.vs.mid).slice(0, 64);
+      // 換了一場（再戰）就重新記錄自己送出的操作
+      if (!net.sent) net.sent = { mid, acts: [] };
+      else if (!net.sent.mid) net.sent.mid = mid;
+      else if (net.sent.mid !== mid) net.sent = { mid, acts: [] };
+      vs.matchId = mid;
+    }
+    if (Number.isFinite(m.vs.s)) net.snapStep = m.vs.s;
     if (Array.isArray(m.vs.lids)) vs.lids = m.vs.lids.map(ladderValidId);
     if (m.vs.steals) vs.steals = m.vs.steals;
     if (Array.isArray(m.vs.charms)) vs.charms = vsCharmSanitize(m.vs.charms);
@@ -11687,6 +11703,25 @@
   vsLadderLine.className = 'vs-ladder-line';
   vsModalDesc.insertAdjacentElement('afterend', vsLadderLine);
 
+  // 賽後上傳操作紀錄給驗證伺服器：房主交整份紀錄（種子、盤面、御守、每個操作），加入者交自己送出的操作。
+  // 伺服器還沒裝 verify.sql 時呼叫會失敗，照舊走雙方回報
+  async function ladderUploadLog(vs, lad) {
+    const host = net.role === 'host';
+    const payload = host
+      ? { v: VS_SIM_VER, seed: String(run.vsSeed || ''), stage: run.stage.id, charms: vs.charms, log: vs.log, end: vs.step, claim: vs.modal ? vs.modal.win : null }
+      : { v: VS_SIM_VER, acts: net.sent && net.sent.mid === vs.matchId ? net.sent.acts : [], charms: vsMyLoadout() };
+    for (let i = 0; i < 3; i++) {
+      try {
+        await ladderRpc('vs_upload_log', { p_match: vs.matchId, p_id: lad.id, p_secret: lad.secret || '', p_role: host ? 'host' : 'guest', p_payload: payload });
+        return true;
+      } catch (e) {
+        if (/function|does not exist|PGRST202/i.test(String(e && e.message))) return false;
+        await new Promise(r => setTimeout(r, 1500));
+      }
+    }
+    return false;
+  }
+
   async function ladderOnOver() {
     if (!net || !run || !run.vs) return;
     const vs = run.vs;
@@ -11703,7 +11738,9 @@
     if (!opp || !vs.lids[me] || vs.lids[me] !== lad.id) { say(L('對手未加入排位，本場不計分。', '相手がランク戦未登録のため記録されません。', 'Opponent not ranked; not recorded.')); return; }
     const winner = md.win === 0 || md.win === 1 ? vs.lids[md.win] : null;
     say(L('排位結算中…', 'ランク集計中…', 'Updating rank…'));
-    for (let i = 0; i < 10; i++) {
+    await ladderUploadLog(vs, lad);
+    let verifying = false;
+    for (let i = 0; i < 30; i++) {
       let r = null;
       try { r = await ladderRpc('vs_report', { p_match: vs.matchId, p_id: lad.id, p_secret: lad.secret || '', p_opp: opp, p_winner: winner }); } catch (_) { r = null; }
       if (r && r.status === 'done') {
@@ -11711,10 +11748,12 @@
         persist();
         let seasonTxt = '';
         if (!r.capped) {
-          seasonTxt = vsMatchRewards(true, winner === lad.id); // 通行證點數、儲錢罐
+          // 勝負以伺服器結算為準（賽後驗證可能推翻這支手機看到的結果）
+          const won = r.winner !== undefined ? r.winner === lad.id : winner === lad.id;
+          seasonTxt = vsMatchRewards(true, won); // 通行證點數、儲錢罐
           // 連勝紀錄（成就頭銜用）：贏了 +1，輸或和局歸零
           if (!save.vsAch || typeof save.vsAch !== 'object') save.vsAch = { streak: 0, best: 0 };
-          save.vsAch.streak = winner === lad.id ? (save.vsAch.streak || 0) + 1 : 0;
+          save.vsAch.streak = won ? (save.vsAch.streak || 0) + 1 : 0;
           save.vsAch.best = Math.max(save.vsAch.best || 0, save.vsAch.streak);
           persist();
         }
@@ -11738,9 +11777,16 @@
         return;
       }
       if (r && r.status === 'disputed') { say(L('雙方回報結果不一致，本場不計分。', '双方の結果が一致せず、記録されません。', 'Results disagree; not recorded.')); return; }
+      if (r && r.status === 'void') { say(L('伺服器重跑對局時發現紀錄有問題，本場不計分。', 'サーバー検証で記録に問題が見つかり、今回は記録されません。', 'Server replay found a problem with the record; not recorded.')); return; }
+      if (r && r.status === 'verifying') {
+        verifying = true;
+        say(L('伺服器重跑驗證中…', 'サーバーで検証中…', 'Server is verifying the match…'));
+      } else if (i >= 9 && !verifying) break;
       await new Promise(res => setTimeout(res, 2500));
     }
-    say(L('對手未回報結果，本場暫不計分。', '相手の報告がなく、今回は記録されません。', 'Opponent did not report; not recorded.'));
+    say(verifying
+      ? L('伺服器還在驗證，結果稍後會計入排位。', 'サーバー検証中です。結果は後ほどランクに反映されます。', 'Still verifying; your rating will update later.')
+      : L('對手未回報結果，本場暫不計分。', '相手の報告がなく、今回は記録されません。', 'Opponent did not report; not recorded.'));
   }
 
   // 排行榜視窗
@@ -14625,6 +14671,8 @@
       // 無畫面時特效沒人看，每步清掉，免得記憶體越堆越多
       vsSimStep() { vsSimStep(); if (run) { run.particles.length = 0; run.popups.length = 0; run.rings.length = 0; } },
       VS_FIXED_DT,
+      VS_SIM_VER,
+      GIFT_PART_BASE,
       // 帳號測試用
       authEnsure, authLinked, authHandleCallback, ladderEnsure,
       partQuickUpPeg, soloStarUp, pegTapSelectsPart, openFriends, renderFriends, friendRoomSet, walletErrText, walletSync, walletRpc, walletApply, walletGold, walletDev, ladderCanPayFee, ladderFeeByKoban, xchTile, openVsGift, vsCosOwned, vsCharmState, passState, piggyState,
