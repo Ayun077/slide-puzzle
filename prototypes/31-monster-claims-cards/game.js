@@ -751,8 +751,10 @@ function decorOn(cat) {
   const it = OFFICE.DECOR.find(d => d.id === o.on[cat] && d.cat === cat);
   return it && decorOwned(it) ? it.id : (OFFICE.DECOR.find(d => d.cat === cat) || {}).id;
 }
-function applyDecor() {
-  Object.keys(OFFICE.DECOR_CATS).forEach(c => { document.documentElement.dataset[`d${c[0].toUpperCase()}${c.slice(1)}`] = decorOn(c) || ''; });
+function applyDecor(tryId = null) {
+  // tryId：布置頁「試穿」中的物品，只暫時套用，不存檔
+  const t = tryId && OFFICE.DECOR.find(d => d.id === tryId);
+  Object.keys(OFFICE.DECOR_CATS).forEach(c => { document.documentElement.dataset[`d${c[0].toUpperCase()}${c.slice(1)}`] = (t && t.cat === c ? t.id : decorOn(c)) || ''; });
 }
 
 // ---------- 3D 實體理賠辦公桌、廣播跑馬燈與展開抽屜 ----------
@@ -3075,7 +3077,7 @@ const OF_TABS = L([
   { id: 'files', name: '檔案櫃', icon: 'i-cabinet' }, { id: 'cases', name: '判例集', icon: 'i-gavel' }, { id: 'papers', name: '合訂本', icon: 'i-paper' },
   { id: 'career', name: '履歷', icon: 'i-briefcase' }, { id: 'mail', name: '來函', icon: 'i-letter' }, { id: 'decor', name: '布置', icon: 'i-lamp' }
 ]);
-const ofState = { tab: 'files', who: null, paper: null };
+const ofState = { tab: 'files', who: null, paper: null, tryOn: null };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // 2026-12-11：檔案室減字，數字一律配圖示（見過＝眼睛、理賠＝金袋、識破＝放大鏡、後日談＝卷軸）
 const ic = (id, cls = '') => `<svg class="ic${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#${id}"/></svg>`;
@@ -3093,7 +3095,13 @@ function openOffice(tab = null) {
   $('ofBody').scrollTop = 0;
   SFX.tick();
 }
+function endTryOn() {
+  if (!ofState.tryOn) return;
+  ofState.tryOn = null;
+  applyDecor();
+}
 function closeOffice() {
+  endTryOn();
   $('officeModal').classList.add('hidden');
   renderIntro();
 }
@@ -3244,28 +3252,53 @@ function ofDecor() {
       else if (d.rank && r < d.rank) { tag = `${ic('i-lock')}${OFFICE.CAREER[d.rank].title}`; cls = ' lock'; }
       else if (d.pro) { tag = T('豪華版'); cls = ' pro'; }
       else { tag = `${ic('i-gold')}${d.price}`; cls = o.cash >= d.price ? ' buy' : ' poor'; }
+      if (d.id === ofState.tryOn) cls += ' trying';
       return `<button type="button" class="of-item${cls}" data-decor="${d.id}" title="${esc(d.desc)}"><i class="sw sw-${d.id}"></i><b>${d.name}</b><span>${tag}</span></button>`;
     }).join('');
     return `<div class="of-cat"><div class="of-sec">${name}</div><div class="of-items">${items}</div></div>`;
   }).join('');
-  return `${pv}${cats}`;
+  const t = ofState.tryOn && OFFICE.DECOR.find(d => d.id === ofState.tryOn);
+  let bar = `<div class="of-trybar idle">${T('點一件看看效果')}</div>`;
+  if (t) {
+    let act;
+    if (t.rank && r < t.rank) act = `<span class="of-trylock">${ic('i-lock')}${OFFICE.CAREER[t.rank].title}</span>`;
+    else if (t.pro) act = `<button type="button" class="btn primary" data-buy="${t.id}">${T('豪華版')}</button>`;
+    else act = `<button type="button" class="btn primary${o.cash >= t.price ? '' : ' poor'}" data-buy="${t.id}">${ic('i-gold')}${t.price}</button>`;
+    bar = `<div class="of-trybar"><div><b>${t.name}</b><small>${t.desc}</small></div>${act}</div>`;
+  }
+  return `<div class="of-pvwrap">${pv}${bar}</div>${cats}`;
 }
 function pickDecor(id) {
   const d = OFFICE.DECOR.find(x => x.id === id);
   if (!d) return;
+  if (!decorOwned(d)) {  // 還沒買：先試穿
+    ofState.tryOn = ofState.tryOn === d.id ? null : d.id;
+    applyDecor(ofState.tryOn);
+    SFX.tick();
+    renderOffice();
+    return;
+  }
   const o = loadOffice();
-  if (!decorOwned(d)) {
-    if (d.rank && careerRank() < d.rank) { showToast(T('還不能用'), T('升到「{0}」才能布置', OFFICE.CAREER[d.rank].title), ''); return; }
-    if (d.pro) { PLATFORM.buyPro(() => { o.on[d.cat] = d.id; saveOffice(); applyDecor(); renderOffice(); }); return; }
-    if (o.cash < d.price) { showToast(T('獎金不夠'), T('還差 {0}', d.price - o.cash), T('多上幾次班、領魔王來函都能拿獎金')); SFX.tick(); return; }
-    o.cash -= d.price;
-    o.owned.push(d.id);
-    SFX.coin(-2);
-  } else SFX.tick();
   o.on[d.cat] = d.id;
   saveOffice();
+  ofState.tryOn = null;
   applyDecor();
+  SFX.tick();
   renderOffice();
+}
+function buyDecor(id) {
+  const d = OFFICE.DECOR.find(x => x.id === id);
+  if (!d || decorOwned(d)) return;
+  const o = loadOffice();
+  const done = () => { const o2 = loadOffice(); o2.on[d.cat] = d.id; saveOffice(); ofState.tryOn = null; applyDecor(); renderOffice(); };
+  if (d.rank && careerRank() < d.rank) { showToast(T('還不能用'), T('升到「{0}」才能布置', OFFICE.CAREER[d.rank].title), ''); return; }
+  if (d.pro) { PLATFORM.buyPro(done); return; }
+  if (o.cash < d.price) { showToast(T('獎金不夠'), T('還差 {0}', d.price - o.cash), T('多上幾次班、領魔王來函都能拿獎金')); SFX.tick(); return; }
+  o.cash -= d.price;
+  o.owned.push(d.id);
+  saveOffice();
+  SFX.coin(-2);
+  done();
 }
 
 $('ofTabs').addEventListener('click', e => {
@@ -3273,6 +3306,7 @@ $('ofTabs').addEventListener('click', e => {
   if (!b) return;
   ofState.tab = b.dataset.tab;
   ofState.paper = null;
+  endTryOn();
   renderOffice();
   $('ofBody').scrollTop = 0;
   SFX.tick();
@@ -3284,6 +3318,8 @@ $('ofBody').addEventListener('click', e => {
   if (paper) { ofState.paper = paper.dataset.paper; renderOffice(); $('ofBody').scrollTop = 0; SFX.tick(); return; }
   if (e.target.closest('[data-back]')) { ofState.paper = null; renderOffice(); SFX.tick(); return; }
   if (e.target.closest('[data-claim]')) { claimMail(); return; }
+  const buy = e.target.closest('[data-buy]');
+  if (buy) { buyDecor(buy.dataset.buy); return; }
   const dec = e.target.closest('[data-decor]');
   if (dec) pickDecor(dec.dataset.decor);
 });
