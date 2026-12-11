@@ -1617,3 +1617,14 @@ html[data-d-lamp="l_king"] .of-pv .pv-lamp { mix-blend-mode: normal; background:
   max-height: 340px; overflow-y: auto; overscroll-behavior: contain; padding: 6px;
   background: #efe5cf; border: 2px solid var(--ink); box-shadow: 4px 5px 0 rgba(36,28,21,.45);
 }
+
+/* 2026-12-11 今日特勤：一週出勤章、連勤、練習場 */
+.dcal-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px; }
+.dcal { display: inline-flex; gap: 3px; }
+.dcal .dc { width: 17px; height: 17px; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 900; border-radius: 50%; border: 1px dashed rgba(36,28,21,.35); color: transparent; }
+.dcal .dc.win { border: 1.5px solid var(--bad); color: var(--bad); background: rgba(158,42,34,.08); transform: rotate(-8deg); }
+.dcal .dc.fail { border: 1px solid rgba(36,28,21,.5); color: #6a5a48; }
+.dcal .dc.play { border: 1px solid #8a5612; color: #8a5612; }
+.dcal .dc.today { outline: 1.5px solid var(--ink); outline-offset: 1px; }
+.dstreak { font-size: 11.5px; color: var(--bad); }
+.poster-btn.daily.practice { background: linear-gradient(135deg, #6b5a48 0%, #85715a 100%); }
