@@ -129,12 +129,12 @@ revoke all on public.sp_config, public.sp_wallets, public.sp_ledger, public.sp_o
 
 -- ---------- 目錄（跟 game.js 的 VS_COS、VS_CHARMS、SPEND_REWARDS 對齊；改價格兩邊都要改）----------
 insert into public.sp_items (item, price, rank, pass_month, ach_k, ach_n) values
-  ('crest:star', 1500, null, null, null, null), ('crest:sakura', 1500, null, null, null, null),
+  ('crest:star', 800, null, null, null, null), ('crest:sakura', 800, null, null, null, null),
   ('crest:fuku', 2000, null, null, null, null), ('crest:sho', 2500, null, null, null, null),
   ('crest:ryu', 3500, null, null, null, null), ('crest:rai', 4500, null, null, null, null),
   ('crest:mei', null, 4, null, null, null), ('crest:tatsu', null, 5, null, null, null), ('crest:ban', null, 6, null, null, null),
-  ('trail:ink', 1500, null, null, null, null), ('trail:spark', 2500, null, null, null, null), ('trail:nishiki', 4000, null, null, null, null),
-  ('seal:tenka', 1500, null, null, null, null), ('seal:ippon', 1500, null, null, null, null), ('seal:daisho', 2000, null, null, null, null),
+  ('trail:ink', 800, null, null, null, null), ('trail:spark', 2500, null, null, null, null), ('trail:nishiki', 4000, null, null, null, null),
+  ('seal:tenka', 800, null, null, null, null), ('seal:ippon', 800, null, null, null, null), ('seal:daisho', 2000, null, null, null, null),
   ('seal:muso', 2500, null, null, null, null), ('seal:senryo', 3000, null, null, null, null),
   ('seal:r_itto', null, 3, null, null, null), ('seal:r_meijin', null, 4, null, null, null),
   ('seal:r_tatsujin', null, 5, null, null, null), ('seal:r_bancho', null, 6, null, null, null),

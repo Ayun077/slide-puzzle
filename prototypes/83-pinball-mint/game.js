@@ -2843,7 +2843,7 @@
       zh: ['開局變異與店內事件', '之後開局可能抽到「變異」（整局規則小改），波與波之間也會出現事件讓你選擇要不要賭一把。'],
       ja: ['変異とイベント', '開始時に「変異」が付くことがあり、波の合間にイベントも起きます。'],
       en: ['Twists & events', 'Runs may start with a twist, and events can appear between waves.'] },
-    { id: 'versus', icon: 'online', cond: () => regionConquered(1) || !!(save.ladder && save.ladder.games),
+    { id: 'versus', icon: 'online', cond: () => (save.clearedStages || []).length >= 2 || !!(save.ladder && save.ladder.games),
       zh: ['對戰道場', '對戰道場開放了！和師傅或真人搶同一張台的孔位，先擺好零件的人先賺。主線學到的擺法在這裡最派得上用場。'],
       ja: ['対戦道場', '対戦道場が開放！同じ台の穴を奪い合います。本編で覚えた置き方が活きます。'],
       en: ['Versus Dojo', 'Versus is open! Fight over the same board\'s sockets against masters or players.'] },
@@ -2853,7 +2853,7 @@
       en: ['Challenges & ranking', 'Daily and Endless modes are open, with leaderboards.'] }
   ];
   const FEATURE_WHERE = { relics: ['打過第 2 關', '第2台クリア', 'Clear stage 2'], upgrades: ['九州制霸', '九州制覇', 'Conquer Kyushu'], marbles: ['四國制霸', '四国制覇', 'Conquer Shikoku'],
-    twists: ['四國制霸', '四国制覇', 'Conquer Shikoku'], versus: ['四國制霸', '四国制覇', 'Conquer Shikoku'], challenge: ['瀨戶制霸', '瀬戸制覇', 'Conquer Seto'] };
+    twists: ['四國制霸', '四国制覇', 'Conquer Shikoku'], versus: ['打過 2 關', '2盤クリア', 'Clear 2 stages'], challenge: ['瀨戶制霸', '瀬戸制覇', 'Conquer Seto'] };
   function featureOn(id) {
     const f = FEATURES.find(x => x.id === id);
     if (!f) return true;
@@ -7633,9 +7633,9 @@
     const mTimes = Math.round(mTotal / mSame * 10) / 10;
     appendModeTiles([
       {
-        icon: 'monthly', title: L('月卡', '月パス', 'Monthly Card'), tag: L(`划算約 ${mTimes} 倍`, `約${mTimes}倍お得`, `${M.now} now · ${M.daily}/day · ~${mTimes}x`), badge: `NT$${M.price}`,
+        icon: 'monthly', title: L('月卡', '月パス', 'Monthly Card'), tag: L(`立刻 ${M.now}・每天 ${M.daily}・共 ${mTotal.toLocaleString()}`, `即時${M.now}・毎日${M.daily}・計${mTotal.toLocaleString()}`, `${M.now} now · ${M.daily}/day · ${mTotal.toLocaleString()} total`), badge: `NT$${M.price}`,
         sheet: shopPaidSheet([
-          L(`買下立刻拿 ${M.now} ${U}，之後 30 天每天登入領 ${M.daily}，合計 ${mTotal.toLocaleString()} ${U}。`, `即時${M.now}、以後30日間毎日${M.daily}、計${mTotal.toLocaleString()}。`, `${M.now} now, then ${M.daily} a day for 30 days: ${mTotal.toLocaleString()} total.`)
+          L(`買下立刻拿 ${M.now} ${U}，之後 30 天每天登入領 ${M.daily}，合計 ${mTotal.toLocaleString()} ${U}（同價直購的 ${mTimes} 倍）。`, `即時${M.now}、以後30日間毎日${M.daily}、計${mTotal.toLocaleString()}（同額購入の${mTimes}倍）。`, `${M.now} now, then ${M.daily} a day for 30 days: ${mTotal.toLocaleString()} total (${mTimes}x the same-price pack).`)
         ], `NT$${M.price}`)
       }
     ]);
@@ -9368,8 +9368,8 @@
   const VS_COS = {
     crest: [
       { id: 'none', zh: '無紋', ja: '無地', en: 'Plain', price: 0, g: '' },
-      { id: 'star', zh: '星紋', ja: '星紋', en: 'Star', price: 1500, g: '★' },
-      { id: 'sakura', zh: '櫻紋', ja: '桜紋', en: 'Blossom', price: 1500, g: '✿' },
+      { id: 'star', zh: '星紋', ja: '星紋', en: 'Star', price: 800, g: '★' },
+      { id: 'sakura', zh: '櫻紋', ja: '桜紋', en: 'Blossom', price: 800, g: '✿' },
       { id: 'fuku', zh: '福字', ja: '福字', en: 'Fortune', price: 2000, g: '福' },
       { id: 'sho', zh: '勝字', ja: '勝字', en: 'Victory', price: 2500, g: '勝' },
       { id: 'ryu', zh: '龍字', ja: '龍字', en: 'Dragon', price: 3500, g: '龍' },
@@ -9386,7 +9386,7 @@
     ],
     trail: [
       { id: 'plain', zh: '本色', ja: '標準', en: 'Classic', price: 0 },
-      { id: 'ink', zh: '墨染', ja: '墨染', en: 'Ink', price: 1500 },
+      { id: 'ink', zh: '墨染', ja: '墨染', en: 'Ink', price: 800 },
       { id: 'spark', zh: '火花', ja: '火花', en: 'Sparks', price: 2500 },
       { id: 'nishiki', zh: '錦虹', ja: '錦虹', en: 'Rainbow', price: 4000 },
       { id: 'q_fubuki', zh: '花吹雪', ja: '花吹雪', en: 'Petal Storm', price: 3000 },
@@ -9396,8 +9396,8 @@
     ],
     seal: [
       { id: 'win', zh: '優勝', ja: '優勝', en: 'WIN', price: 0 },
-      { id: 'tenka', zh: '天下一', ja: '天下一', en: '天下一', price: 1500 },
-      { id: 'ippon', zh: '一本', ja: '一本', en: '一本', price: 1500 },
+      { id: 'tenka', zh: '天下一', ja: '天下一', en: '天下一', price: 800 },
+      { id: 'ippon', zh: '一本', ja: '一本', en: '一本', price: 800 },
       { id: 'daisho', zh: '大勝利', ja: '大勝利', en: '大勝利', price: 2000 },
       { id: 'muso', zh: '無雙', ja: '無双', en: '無雙', price: 2500 },
       { id: 'senryo', zh: '千兩', ja: '千両', en: '千兩', price: 3000 },
