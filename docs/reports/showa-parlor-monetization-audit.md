@@ -188,3 +188,83 @@ const PIGGY = { cap: 3000, onlineWin: 60, botWin: 15, price: 90 };
 - Google Play Console 建立應用程式內商品（ID 與價格），商品 ID 要和程式對上。
 - Play Billing 的授權測試帳號清單。
 - 確認昭和的 AdMob 應用程式與廣告單元在 Play Console 的狀態。
+
+---
+
+## 第二批：接上 Google Play 帳單（2026-12-13）
+
+報告裡「最大的一項」做完了。收銀機現在是接好的，剩下的是你在 Play Console 那邊的設定。
+
+### 怎麼設計的
+
+手機自己說「我買了」不能信，所以切成兩半：
+
+```
+玩家付款 → 手機拿到 purchaseToken
+         → sp_purchase_claim 把收據記成「待查證」（一毛錢都不加）
+         → 查證伺服器拿 Google Play Developer API 核對
+         → sp_purchase_done 才真正入帳
+```
+
+`purchaseToken` 是 `sp_purchases` 的主鍵，同一張收據重送、或被別人撿去用都拿不到第二份。
+手機沒有加錢的權限（`sp_purchase_next`、`sp_purchase_done` 只有 service_role 叫得動），
+所以改存檔、改 `game.js`、攔封包改金額都沒有用。
+
+Google 暫時答不出來（5xx、權限還沒生效）或付款還沒完成（超商代碼那種）會**留著下次再問**，
+不會把玩家真的付過的錢誤判成假收據。
+
+### 改了哪些檔案
+
+| 檔案 | 做了什麼 |
+|---|---|
+| `prototypes/showa-parlor-android/package.json` | 加 `cordova-plugin-purchase` 13.20.1（零相依套件，不抽成，自己做伺服器驗證） |
+| `game.js` | `IAP_PRODUCTS` 目錄、`iapInit/iapBuy/iapApprove/iapAwait`、`shopBillingReady()` 改成真的檢查、價格改用 Google Play 的在地化字串、月卡每日份自動領 |
+| `supabase/wallet.sql` | `sp_products`、`sp_purchases` 兩張表，`sp_purchase_claim/next/done`、`sp_monthly_claim`，`sp_state` 多回傳月卡／會員／待查證筆數 |
+| `verifier/billing.mjs` | 服務帳戶簽 JWT 換 token、查收據、判定、跟 Google 確認收到（新檔） |
+| `verifier/server.mjs` | 主迴圈加一條查收據的節奏（沒設金鑰就只跑排位驗證） |
+| `sim/billing.test.mjs` | 查證邏輯測試（假 Google、假 Supabase，新檔） |
+| `sim/wallet-sql.test.mjs` | 加帳單那一段的資料庫測試，並比對 `game.js` 與 `sp_products` 的商品 ID |
+| `verifier/README.md` | 「Google Play 帳單」一節：Play Console 怎麼建商品、怎麼給 API 權限、金鑰怎麼交給伺服器 |
+
+### 商品（11 個）
+
+月卡與道場會員**不是自動續訂的訂閱**，是 30 天的消耗品，到期前再買會往後接。
+這樣不用處理續訂、退訂、寬限期，Play Console 也只要建一般商品。
+
+### 同批調降的兩個倍率（你 12-13 決定的）
+
+| 項目 | 原本 | 現在 | 倍率變化 |
+|---|---|---|---|
+| 月卡 | 立刻 600＋每天 120×30＝4,200 | 立刻 500＋每天 50×30＝**2,000** | 同價包的 5.1 倍 → **2.4 倍** |
+| 儲錢罐 | 上限 3,000、贏一場存 60 | 上限 **1,000**、贏一場存 **30** | 直購的 5.3 倍 → 約 **2.2 倍** |
+
+月卡原本比標著「最划算」的最大包還划算 4 倍，三個大額包形同陳列品；現在大額包回到有意義的位置。
+儲錢罐存滿從 50 場線上勝利縮到約 34 場，開罐變成比較常發生的事。
+
+### 測試
+
+`sim/billing.test.mjs` 27 項全過（含退款、假收據、Google 掛掉、JWT 簽章與快取）。
+`sim/wallet-sql.test.mjs` 用 PGlite 真的跑一次 Postgres，帳單那一段 16 項全過。
+
+> 註：`wallet-sql.test.mjs` 沒設 `PGLITE_DIR` 就會 SKIP 並印 PASS。12-12 改外觀價格那次就是這樣漏掉的——
+> 那批改動其實讓 5 個測試紅了（期望值還寫 1,500），這次補裝 PGlite 才抓到，已一併修好。
+> **以後改 SQL 或價格，要記得帶 `PGLITE_DIR` 跑。**
+
+### 還是要你本人處理
+
+1. **Play Console 建 11 個應用程式內產品**，ID 必須跟 `sp_products` 一字不差，建完要按「啟用」。
+2. **開 Google Play Developer API 權限**：連結 Cloud 專案 → 建服務帳戶 → 下載 JSON →
+   回 Play Console 邀請那個服務帳戶並給「查看財務資料」「管理訂單和訂閱」。權限最久要等一天生效。
+3. **把金鑰放進 Fly secrets**（`PLAY_SERVICE_ACCOUNT_B64`、`PLAY_PACKAGE`），不要進 git。
+4. **Supabase 重跑 `supabase/wallet.sql`**。
+5. **重新打包**：`cd prototypes/showa-parlor-android && npm install && npm run cap:sync`，
+   沒做的話 App 裡沒有帳單功能，商店照舊顯示「上架後開放」。
+6. 用授權測試帳號在封閉測試軌道走一次真實購買。
+
+詳細步驟寫在 `verifier/README.md` 的「Google Play 帳單」一節。
+
+### 我沒辦法替你驗的部分
+
+整條路徑的最後一哩——真的向 Google 要一張收據再查證——需要 Play Console 的商品與服務帳戶金鑰，
+我手上沒有，也不該有。所以 `verifier/billing.mjs` 對 Google API 的部分是用假的 Google 測的：
+網址組法、JWT 簽章、各種回應碼的判定都驗過了，但「Google 真的這樣回」只能等你拿測試帳號跑一次才算數。

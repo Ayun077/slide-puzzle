@@ -7026,6 +7026,14 @@
         save.walletImported = true;
       }
       walletApply(st);
+      // 月卡今天還沒領就順手領（伺服器會擋重領；舊版伺服器沒有這支就算了）
+      if (st && st.monthly_ready && !walletSync.claiming) {
+        walletSync.claiming = true;
+        try {
+          const st2 = await ladderRpc('sp_monthly_claim');
+          if (st2) { st = st2; walletApply(st2); walletToast(L(`月卡今日份 +${SHOP_MONTHLY.daily} 御用金`, `月パス本日分 +${SHOP_MONTHLY.daily}`, `Monthly card: +${SHOP_MONTHLY.daily} Koban`)); }
+        } catch (_) {} finally { walletSync.claiming = false; }
+      }
       const gf = st && st.gained && Array.isArray(st.gained.gifts) ? st.gained.gifts : [];
       if (gf.length) {
         const names = gf.map(g => { const [c, id] = String(g.item).split(':'); return WALLET_CATS.includes(c) ? L(vsCosItem(c, id).zh, vsCosItem(c, id).ja, vsCosItem(c, id).en) : g.item; });
@@ -7340,7 +7348,8 @@
   function ladderCanPayFee() { const f = ladderMyFee(); return f <= 0 || save.gems >= f || ladderFeeByKoban(f); }
 
   // ===== 儲錢罐：對戰贏了往罐子裡存金錠，付費打開全部帶走（規格第 10.4 節）=====
-  const PIGGY = { cap: 3000, onlineWin: 60, botWin: 15, price: 90 };
+  // 2026-12-13 調降：原本 cap 3,000／一場 60（NT$90 開出約等於直購 NT$480，5.3 倍）
+  const PIGGY = { cap: 1000, onlineWin: 30, botWin: 8, price: 90 };
   function piggyState() {
     if (!save.piggy || typeof save.piggy !== 'object') save.piggy = { n: 0 };
     save.piggy.n = Math.max(0, Math.min(PIGGY.cap, Math.round(save.piggy.n) || 0));
@@ -7359,7 +7368,9 @@
           walletOn() ? L(`線上對戰贏一場存 ${PIGGY.onlineWin} 御用金，最多存到 ${PIGGY.cap.toLocaleString()}。`, `オンライン勝利で ${PIGGY.onlineWin}。上限 ${PIGGY.cap.toLocaleString()}。`, `Online win: +${PIGGY.onlineWin}. Holds up to ${PIGGY.cap.toLocaleString()}.`) :
           L(`線上對戰贏一場存 ${PIGGY.onlineWin} 錠，贏店內師傅存 ${PIGGY.botWin} 錠，最多存到 ${PIGGY.cap.toLocaleString()} 錠。`, `オンライン勝利で ${PIGGY.onlineWin}、師匠に勝つと ${PIGGY.botWin}。上限 ${PIGGY.cap.toLocaleString()}。`, `Online win: +${PIGGY.onlineWin}. Beating a house master: +${PIGGY.botWin}. Holds up to ${PIGGY.cap.toLocaleString()}.`),
           L(`罐子裡現在有 <b>${pg.n.toLocaleString()}</b> ${u}。打開就全部帶走，罐子從零再存。`, `現在 <b>${pg.n.toLocaleString()}</b>。開けると全部受け取り、ゼロから再開。`, `It holds <b>${pg.n.toLocaleString()}</b> now. Opening takes it all and resets the jar.`),
-          `<span class="mode-sheet-note">${L('價格暫定。上架後透過 Google Play 帳單購買。', '価格は仮。リリース後 Google Play で購入。', 'Tentative price. Purchased via Google Play billing after launch.')}</span>`
+          `<span class="mode-sheet-note">${shopBillingReady()
+            ? L('透過 Google Play 帳單付款，入帳前會先由伺服器核對收據。', 'Google Play で決済し、サーバーがレシートを確認してから反映されます。', 'Paid through Google Play; the server checks the receipt before crediting.')
+            : L('價格暫定。上架後透過 Google Play 帳單購買。', '価格は仮。リリース後 Google Play で購入。', 'Tentative price. Purchased via Google Play billing after launch.')}</span>`
         ],
         buttons: [pg.n <= 0
           ? { label: L('罐子還是空的', 'まだ空です', 'The jar is empty'), disabled: true, cls: 'secondary' }
@@ -7368,7 +7379,12 @@
                 if (walletOn()) { walletDo('sp_test_piggy', null, () => { sfxChinJara(); renderHub(); }); return; }
                 save.gems += pg.n; pg.n = 0; persist(); sfxChinJara(); renderHub();
               } }
-            : { label: L(`NT$${PIGGY.price} 打開・上架後開放`, `NT$${PIGGY.price}・近日`, `NT$${PIGGY.price} · after launch`), disabled: true }]
+            : shopBillingReady()
+              ? { label: iapBusy === 'piggy_open'
+                    ? L('結帳中…', '処理中…', 'Processing…')
+                    : L(`${iapPriceLabel('piggy_open', PIGGY.price)} 打開`, `${iapPriceLabel('piggy_open', PIGGY.price)} で開ける`, `Open for ${iapPriceLabel('piggy_open', PIGGY.price)}`),
+                  disabled: !!iapBusy || shopNeedsLink(), onClick: () => iapBuy('piggy_open') }
+              : { label: L(`${iapPriceLabel('piggy_open', PIGGY.price)} 打開・上架後開放`, `${iapPriceLabel('piggy_open', PIGGY.price)}・近日`, `${iapPriceLabel('piggy_open', PIGGY.price)} · after launch`), disabled: true }]
       })
     };
   }
@@ -7493,33 +7509,151 @@
         if (walletOn()) { walletDo('sp_test_pass', null, () => { sfxChinJara(); renderHub(); }); return; }
         ps.paid = true; persist(); sfxChinJara(); renderHub();
       });
-    } else { buy.className = 'enamel-btn primary'; buy.textContent = L(`開通付費線 NT$${PASS.price}・上架後開放`, `有料ライン NT$${PASS.price}・近日`, `Paid track NT$${PASS.price} · after launch`); buy.disabled = true; }
+    } else if (shopBillingReady()) {
+      const pp = iapPriceLabel('pass_paid', PASS.price);
+      buy.className = 'enamel-btn primary';
+      buy.textContent = iapBusy === 'pass_paid' ? L('結帳中…', '処理中…', 'Processing…') : L(`開通付費線 ${pp}`, `有料ライン ${pp}`, `Paid track ${pp}`);
+      buy.disabled = !!iapBusy || shopNeedsLink();
+      buy.addEventListener('click', () => iapBuy('pass_paid'));
+    } else {
+      const pp = iapPriceLabel('pass_paid', PASS.price);
+      buy.className = 'enamel-btn primary';
+      buy.textContent = L(`開通付費線 ${pp}・上架後開放`, `有料ライン ${pp}・近日`, `Paid track ${pp} · after launch`);
+      buy.disabled = true;
+    }
     act.appendChild(buy);
     return card;
   }
 
   // ===== 商店分頁 =====
-  // 金流還沒接（上架後一律走 Google Play 帳單），付費品項先展示、按鈕停用；價格是暫定的新台幣
+  // 付費品項一律走 Google Play 帳單（見下面的 IAP_PRODUCTS）；這裡的新台幣只是沒接到商店時的備援顯示
   const SHOP_INGOT_PACKS = [
     { n: 150, price: 30, icon: 'ingot' }, { n: 825, price: 150, icon: 'ingot' }, { n: 1750, price: 300, icon: 'ingot2' },
     { n: 3750, price: 590, icon: 'ingot2' }, { n: 8250, price: 1190, icon: 'ingot3' }, { n: 17500, price: 2390, icon: 'ingot3' }
   ];
-  const SHOP_MONTHLY = { now: 600, daily: 120, price: 150 }; // 月卡：立刻 600＋每天 120×30＝4,200，約同價直購 825 的 5 倍
+  const SHOP_MONTHLY = { now: 500, daily: 50, price: 150 }; // 月卡：立刻 500＋每天 50×30＝2,000，約同價直購 825 的 2.4 倍
+  // 2026-12-13 調降：原本 600＋120×30＝4,200（5.1 倍），月卡比最大包還划算 4 倍，三個大額包形同陳列品
   // 新手包：御用金數與價格（NT$），另含御守一個、限定落款。
   // 估價（御用金）：使用者定整包約 NT$600 → 御守 600＋落款 1,200（加上 1,500 御用金共 3,300）。
   // 總價值換成 NT$ 用同價御用金包的匯率（NT$150＝825），算出來約 NT$600、75% OFF。
   const SHOP_STARTER = { n: 1500, price: 150, charmVal: 600, sealVal: 1200 };
-  function shopBillingReady() { return false; } // 接上 Play 帳單後改成真的檢查
+  // ---------- Google Play 帳單（cordova-plugin-purchase，掛在 window.CdvPurchase）----------
+  // 流程：手機付完款拿到 purchaseToken → sp_purchase_claim 記成待查證 → 查證伺服器拿 Google Play
+  //       Developer API 核對 → sp_purchase_done 才入帳。手機這邊一毛錢都不加，改存檔也沒用。
+  // 這份目錄要跟 supabase/wallet.sql 的 sp_products 一致（商品 ID、新台幣定價），改了兩邊都要改。
+  const IAP_PRODUCTS = [
+    { id: 'gold_150',   nt: 30 },   { id: 'gold_825',   nt: 150 },  { id: 'gold_1750',  nt: 300 },
+    { id: 'gold_3750',  nt: 590 },  { id: 'gold_8250',  nt: 1190 }, { id: 'gold_17500', nt: 2390 },
+    { id: 'starter_pack', nt: 150, once: true },
+    { id: 'monthly_card', nt: 150 },
+    { id: 'dojo_pass',    nt: 150 },
+    { id: 'piggy_open',   nt: 90 },
+    { id: 'pass_paid',    nt: 150 }
+  ];
+  let iapReady = false;      // 商店目錄抓到了，可以賣
+  let iapBusy = '';          // 正在結帳的商品 ID
+  const iapPrices = {};      // 商品 ID → Google Play 給的在地化價格字串（例如 NT$150、¥600）
+
+  function iapPlugin() { const C = globalThis.CdvPurchase; return C && C.store ? C : null; }
+  function shopBillingReady() { return iapReady && !!iapPlugin(); }
+  // 有接到商店就用 Google Play 的在地化價格，沒有就顯示我們自己的新台幣定價
+  function iapPriceLabel(id, nt) { return iapPrices[id] || `NT$${Number(nt || 0).toLocaleString()}`; }
+  function iapRepaint() { if (activeTab === 'shop' && !run && !hubView.classList.contains('hidden')) renderHub(); }
+
+  function iapInit() {
+    const C = iapPlugin();
+    if (!C || iapInit.done) return;
+    iapInit.done = true;
+    const store = C.store, P = C.Platform.GOOGLE_PLAY;
+    store.verbosity = C.LogLevel.WARNING;
+    store.register(IAP_PRODUCTS.map(x => ({
+      id: x.id, type: x.once ? C.ProductType.NON_CONSUMABLE : C.ProductType.CONSUMABLE, platform: P
+    })));
+    store.when()
+      .productUpdated(() => { iapReadPrices(store); iapRepaint(); })
+      .approved(tr => iapApprove(tr))
+      .finished(() => { iapBusy = ''; iapRepaint(); });
+    store.error(e => {
+      iapBusy = '';
+      // 使用者自己按取消不用再吵他
+      if (!e || e.code !== C.ErrorCode.PAYMENT_CANCELLED) {
+        walletToast(L('購買沒有完成，請稍後再試。', '購入が完了しませんでした。', 'The purchase did not go through.'));
+      }
+      iapRepaint();
+    });
+    store.initialize([P])
+      .then(() => { iapReady = true; iapReadPrices(store); iapRepaint(); })
+      .catch(() => { iapInit.done = false; });
+  }
+  function iapReadPrices(store) {
+    IAP_PRODUCTS.forEach(x => {
+      const prod = store.get(x.id);
+      const offer = prod && typeof prod.getOffer === 'function' ? prod.getOffer() : null;
+      const price = offer && offer.pricingPhases && offer.pricingPhases[0] && offer.pricingPhases[0].price;
+      if (price) iapPrices[x.id] = price;
+    });
+  }
+
+  // 付款完成：先把收據記到伺服器（待查證），記成功才 finish（消耗）。
+  // 沒記成功就不 finish，CdvPurchase 下次開遊戲會把這筆再送一次，錢不會白花。
+  async function iapApprove(tr) {
+    const id = tr && tr.products && tr.products[0] && tr.products[0].id;
+    const np = (tr && tr.nativePurchase) || {};
+    const token = np.purchaseToken || np.token || '';
+    if (!id || !token) { try { tr.finish(); } catch (_) {} return; }
+    try {
+      await ladderRpc('sp_purchase_claim', { p_product: id, p_token: token, p_order: np.orderId || null });
+    } catch (e) {
+      walletToast(walletErrText(e));
+      return;
+    }
+    try { tr.finish(); } catch (_) {}
+    walletToast(L('收到了，正在對帳…', '受け取りました。確認中…', 'Received. Confirming…'));
+    iapAwait();
+  }
+  // 等查證伺服器處理完（約一分鐘內）。查完 sp_sync 就會把御用金帶回來。
+  function iapAwait(left) {
+    const n = left == null ? 12 : left;
+    walletSync().then(st => {
+      if (st && Number(st.pending_buys) > 0) {
+        if (n > 0) { setTimeout(() => iapAwait(n - 1), 5000); return; }
+        walletToast(L('還在對帳，稍後重開遊戲就會入帳。', '確認中です。後ほど反映されます。', 'Still confirming; it will arrive shortly.'));
+      } else {
+        walletToast(L('入帳完成。', '受け取り完了。', 'All set.'));
+      }
+      renderHub();
+    }).catch(() => {});
+  }
+
+  function iapBuy(id) {
+    const C = iapPlugin();
+    if (!shopBillingReady() || !C || iapBusy) return;
+    const prod = C.store.get(id);
+    const offer = prod && typeof prod.getOffer === 'function' ? prod.getOffer() : null;
+    if (!offer) { walletToast(L('這個商品現在拿不到，請稍後再試。', '商品を取得できません。', 'That product is unavailable right now.')); return; }
+    iapBusy = id;
+    iapRepaint();
+    Promise.resolve(C.store.order(offer)).catch(() => { iapBusy = ''; iapRepaint(); });
+  }
+
   // 第一次儲值前提醒綁定 Google：訪客帳號的購買只綁在這支手機上
   function shopNeedsLink() { return netHasServer() && !authLinked(); }
-  function shopPaidSheet(lines, priceLabel) {
+  // 付費品項的說明頁。productId 要在 IAP_PRODUCTS 裡；nt 是沒接到商店時的備援價格。
+  function shopPaidSheet(lines, nt, productId) {
     return () => {
       const warn = shopNeedsLink();
-      const buy = { label: shopBillingReady() ? priceLabel : L(`${priceLabel}・上架後開放`, `${priceLabel}・近日`, `${priceLabel} · after launch`), disabled: !shopBillingReady(), cls: warn ? 'secondary' : 'primary' };
+      const price = iapPriceLabel(productId, nt);
+      const ready = shopBillingReady();
+      const buy = ready
+        ? { label: iapBusy === productId ? L('結帳中…', '処理中…', 'Processing…') : price,
+            disabled: !!iapBusy || warn, cls: 'primary', onClick: () => iapBuy(productId) }
+        : { label: L(`${price}・上架後開放`, `${price}・近日`, `${price} · after launch`), disabled: true, cls: 'secondary' };
       return {
         info: lines.concat([
           warn ? `<span class="mode-sheet-warn">${L('你還是訪客帳號：買的東西只綁在這支手機上，換手機或清除資料就沒了。建議先綁定 Google 帳號。', 'ゲストのままだと購入品はこの端末だけに紐付きます。先に Google 連携を。', 'As a guest, purchases stay on this device only. Link Google first.')}</span>` : '',
-          `<span class="mode-sheet-note">${L('價格暫定。上架後透過 Google Play 帳單購買。', '価格は仮。リリース後 Google Play で購入。', 'Tentative price. Purchased via Google Play billing after launch.')}</span>`
+          ready
+            ? `<span class="mode-sheet-note">${L('透過 Google Play 帳單付款，入帳前會先由伺服器核對收據。', 'Google Play で決済し、サーバーがレシートを確認してから反映されます。', 'Paid through Google Play; the server checks the receipt before crediting.')}</span>`
+            : `<span class="mode-sheet-note">${L('價格暫定。上架後透過 Google Play 帳單購買。', '価格は仮。リリース後 Google Play で購入。', 'Tentative price. Purchased via Google Play billing after launch.')}</span>`
         ].filter(Boolean)),
         buttons: warn
           ? [{ label: L('先綁定 Google 帳號', '先に Google 連携', 'Link Google First'), onClick: () => openAccountSheet() }, buy]
@@ -7571,11 +7705,11 @@
     const sOff = Math.round((1 - sP / sWorth) * 100);
     const sBonusTxt = L(`整包價值約 NT$${sWorth.toLocaleString()}，${sOff}% OFF`, `価値 約NT$${sWorth.toLocaleString()}・${sOff}% OFF`, `Worth ~NT$${sWorth.toLocaleString()}, ${sOff}% off`);
     const starter = {
-      icon: 'starter', title: L('新手包', '初心者パック', 'Starter Pack'), badge: `NT$${sP}`,
+      icon: 'starter', title: L('新手包', '初心者パック', 'Starter Pack'), badge: iapPriceLabel('starter_pack', sP),
       sheet: shopPaidSheet([
         L(`${U} ${sN}・寬口拉桿御守・限定勝利落款`, `金塊${sN}・広口レバー御守・限定落款`, `${sN} ingots · Wide Plunger charm · exclusive seal`),
         L(`${sBonusTxt}（含御守與限定落款的估價）。`, `${sBonusTxt}（御守・落款の概算込み）。`, `${sBonusTxt} (charm and seal value included).`)
-      ], `NT$${sP}`)
+      ], sP, 'starter_pack')
     };
     const hero = document.createElement('button');
     hero.type = 'button';
@@ -7593,7 +7727,7 @@
           </span>
         </span>
       </span>
-      <span class="shop-hero-buy">${sOff > 0 ? `<em class="shop-hero-ref">${L(`價值約 NT$${sWorth.toLocaleString()}`, `価値 約NT$${sWorth.toLocaleString()}`, `Worth ~NT$${sWorth.toLocaleString()}`)}</em>` : ''}<span class="shop-price">NT$${sP}</span></span>`;
+      <span class="shop-hero-buy">${sOff > 0 ? `<em class="shop-hero-ref">${L(`價值約 NT$${sWorth.toLocaleString()}`, `価値 約NT$${sWorth.toLocaleString()}`, `Worth ~NT$${sWorth.toLocaleString()}`)}</em>` : ''}<span class="shop-price">${escHtml(iapPriceLabel('starter_pack', sP))}</span></span>`;
     drawModeIcon(hero.querySelector('canvas'), 'starter');
     hero.addEventListener('click', () => openModeSheet(starter));
     hubContent.appendChild(hero);
@@ -7608,8 +7742,8 @@
       const bonus = Math.round((p.n / p.price / base - 1) * 100);
       const ribbon = i === 1 ? L('人氣', '人気', 'Popular') : i === SHOP_INGOT_PACKS.length - 1 ? L('最划算', '一番お得', 'Best value') : '';
       const t = {
-        icon: goldIcon(p.icon), title: `${p.n} ${U}`, badge: `NT$${p.price}`, jade: true,
-        sheet: shopPaidSheet([`${U} ${p.n}` + (bonus > 0 ? L(`（比最小包多 ${bonus}%）`, `（+${bonus}%）`, ` (+${bonus}%)`) : '')], `NT$${p.price}`)
+        icon: goldIcon(p.icon), title: `${p.n} ${U}`, badge: iapPriceLabel(`gold_${p.n}`, p.price), jade: true,
+        sheet: shopPaidSheet([`${U} ${p.n}` + (bonus > 0 ? L(`（比最小包多 ${bonus}%）`, `（+${bonus}%）`, ` (+${bonus}%)`) : '')], p.price, `gold_${p.n}`)
       };
       const el = document.createElement('button');
       el.type = 'button';
@@ -7618,7 +7752,7 @@
         <canvas width="96" height="96"></canvas>
         <span class="shop-pack-n">${p.n.toLocaleString()}<small>${walletOn() ? L('御用金', '御用金', '') : L('錠', '金塊', '')}</small></span>
         <span class="shop-pack-bonus">${bonus > 0 ? L(`多送 ${bonus}%`, `+${bonus}%`, `+${bonus}%`) : '&nbsp;'}</span>
-        <span class="shop-price">NT$${p.price.toLocaleString()}</span>`;
+        <span class="shop-price">${escHtml(iapPriceLabel(`gold_${p.n}`, p.price))}</span>`;
       drawModeIcon(el.querySelector('canvas'), goldIcon(p.icon));
       el.addEventListener('click', () => openModeSheet(t));
       packs.appendChild(el);
@@ -7633,18 +7767,21 @@
     const mTimes = Math.round(mTotal / mSame * 10) / 10;
     appendModeTiles([
       {
-        icon: 'monthly', title: L('月卡', '月パス', 'Monthly Card'), tag: L(`立刻 ${M.now}・每天 ${M.daily}・共 ${mTotal.toLocaleString()}`, `即時${M.now}・毎日${M.daily}・計${mTotal.toLocaleString()}`, `${M.now} now · ${M.daily}/day · ${mTotal.toLocaleString()} total`), badge: `NT$${M.price}`,
+        icon: 'monthly', title: L('月卡', '月パス', 'Monthly Card'), tag: L(`立刻 ${M.now}・每天 ${M.daily}・共 ${mTotal.toLocaleString()}`, `即時${M.now}・毎日${M.daily}・計${mTotal.toLocaleString()}`, `${M.now} now · ${M.daily}/day · ${mTotal.toLocaleString()} total`), badge: iapPriceLabel('monthly_card', M.price),
         sheet: shopPaidSheet([
           L(`買下立刻拿 ${M.now} ${U}，之後 30 天每天登入領 ${M.daily}，合計 ${mTotal.toLocaleString()} ${U}（同價直購的 ${mTimes} 倍）。`, `即時${M.now}、以後30日間毎日${M.daily}、計${mTotal.toLocaleString()}（同額購入の${mTimes}倍）。`, `${M.now} now, then ${M.daily} a day for 30 days: ${mTotal.toLocaleString()} total (${mTimes}x the same-price pack).`)
-        ], `NT$${M.price}`)
+        ], M.price, 'monthly_card')
       }
     ]);
     if (!shopShowMore) { shopMoreButton(false); return; }
     appendModeHeading(L('會員', '会員', 'Membership'));
     appendModeTiles([
       {
-        icon: 'member', title: L('道場會員', '道場会員', 'Dojo Pass'), tag: L('師範＋覆盤', '師範＋振返り', 'Grandmaster + review'), badge: L('月費', '月額', 'Monthly'),
-        sheet: shopPaidSheet([L('直接開放師範難度、每場對局覆盤、無限次師傅練習。目前試玩期間這些都免費開放。', '師範・振返り・無制限練習。試遊期間は無料。', 'Grandmaster, match review and unlimited practice. Free during the test period.')], 'NT$150')
+        icon: 'member', title: L('道場會員', '道場会員', 'Dojo Pass'), tag: L('師範＋覆盤・30 天', '師範＋振返り・30日', 'Grandmaster + review · 30 days'), badge: iapPriceLabel('dojo_pass', 150),
+        sheet: shopPaidSheet([
+          L('直接開放師範難度、每場對局覆盤、無限次師傅練習，效期 30 天。', '師範・振返り・無制限練習が30日間。', 'Grandmaster difficulty, match review and unlimited practice for 30 days.'),
+          L('不會自動續訂，到期前再買一次會往後接。目前試玩期間這些都免費開放。', '自動更新はありません。試遊期間は無料開放中。', 'It does not auto-renew; buying again extends it. Free during the test period.')
+        ], 150, 'dojo_pass')
       }
     ]);
     appendModeHeading(L('闖關道具', '攻略アイテム', 'Run Items'));
@@ -14980,6 +15117,7 @@
   }
   drawIngot();
   drawKobanIcon();
+  iapInit();
   initBgmSource();
   renderHub();
   syncBgmLoop();

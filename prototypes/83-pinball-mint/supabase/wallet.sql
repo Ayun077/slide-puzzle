@@ -267,7 +267,7 @@ $$;
 
 -- 同步：領線上對戰獎勵、位階與成就獎勵、累計儲值回饋，回傳錢包現況與這次新拿到的東西
 -- 對戰獎勵：每場已結算、沒被「同對手每日上限」擋下的線上對局，贏 10、和 7、輸 5；台北時間每天前 3 場各再 +20；
---          贏的場次另外往儲錢罐存 60（上限 3,000）。只看最近 14 天的對局。
+--          贏的場次另外往儲錢罐存 30（上限 1,000）。只看最近 14 天的對局。
 create or replace function public.sp_sync(p_dev text)
 returns json language plpgsql volatile security definer set search_path = public as $$
 declare
@@ -306,7 +306,7 @@ begin
           v_got := v_got + public.sp_add_gold(v_uid, 20, 'match_daily', ((m.created_at at time zone 'Asia/Taipei')::date)::text || ':' || m.match_id);
         end if;
         if m.winner_id = p.id then
-          update public.sp_wallets set piggy = least(3000, piggy + 60) where uid = v_uid;
+          update public.sp_wallets set piggy = least(1000, piggy + 30) where uid = v_uid;
           v_pig := v_pig + 60;
         end if;
       end if;
@@ -747,3 +747,223 @@ grant execute on function public.sp_test_toggle(text) to authenticated;
 grant execute on function public.sp_test_pass() to authenticated;
 grant execute on function public.sp_test_piggy() to authenticated;
 grant execute on function public.sp_test_gold() to authenticated;
+
+-- ================= Google Play 帳單（2026-12-13）=================
+-- 流程：手機付完款拿到 purchaseToken → sp_purchase_claim 記成 pending（token 當主鍵，重放無效）
+--       → verifier 伺服器拿 Google Play Developer API 查證這張收據 → sp_purchase_done 才真正入帳。
+-- 手機自己不會加半點御用金；沒查證過的購買一毛都不給。查證伺服器見 verifier/README.md。
+
+alter table public.sp_wallets add column if not exists member_until  timestamptz;  -- 道場會員到期（null＝不是會員）
+alter table public.sp_wallets add column if not exists monthly_until timestamptz;  -- 月卡到期
+alter table public.sp_wallets add column if not exists monthly_last  date;         -- 月卡今天領過沒（台北時間）
+
+-- 商品目錄：productId 對應到給什麼。價格（nt）只用來累計儲值回饋，實際金額以 Google Play 為準。
+create table if not exists public.sp_products (
+  product text primary key,
+  kind    text not null,                       -- gold / starter / monthly / member / piggy / pass
+  gold    int  not null default 0,
+  days    int  not null default 0,             -- monthly、member 的天數
+  daily   int  not null default 0,             -- monthly 每天可領多少
+  items   text[] not null default '{}',
+  nt      int  not null default 0,
+  once    boolean not null default false       -- 一輩子只能買一次
+);
+alter table public.sp_products enable row level security;
+
+-- 每一筆購買。token 是 Google Play 的 purchaseToken，當主鍵＝同一張收據重送也只算一次。
+create table if not exists public.sp_purchases (
+  token      text primary key,
+  uid        uuid not null,
+  product    text not null,
+  order_id   text,
+  status     text not null default 'pending',  -- pending / granted / rejected
+  reason     text,
+  tries      int  not null default 0,
+  claimed_at timestamptz not null default now(),
+  done_at    timestamptz
+);
+create index if not exists sp_purchases_pending_idx on public.sp_purchases (claimed_at) where status = 'pending';
+alter table public.sp_purchases enable row level security;
+
+-- 目錄（跟 game.js 的 IAP_PRODUCTS 對齊；改了兩邊都要改）
+insert into public.sp_products (product, kind, gold, days, daily, items, nt, once) values
+  ('gold_150',    'gold',     150, 0,   0,   '{}',                              30,   false),
+  ('gold_825',    'gold',     825, 0,   0,   '{}',                              150,  false),
+  ('gold_1750',   'gold',    1750, 0,   0,   '{}',                              300,  false),
+  ('gold_3750',   'gold',    3750, 0,   0,   '{}',                              590,  false),
+  ('gold_8250',   'gold',    8250, 0,   0,   '{}',                              1190, false),
+  ('gold_17500',  'gold',   17500, 0,   0,   '{}',                              2390, false),
+  ('starter_pack','starter', 1500, 0,   0,   '{charm:wide,seal:hatsu}',         150,  true),
+  ('monthly_card','monthly',  500, 30,  50,  '{}',                              150,  false),
+  ('dojo_pass',   'member',     0, 30,  0,   '{}',                              150,  false),
+  ('piggy_open',  'piggy',      0, 0,   0,   '{}',                              90,   false),
+  ('pass_paid',   'pass',       0, 0,   0,   '{}',                              150,  false)
+on conflict (product) do update set
+  kind = excluded.kind, gold = excluded.gold, days = excluded.days, daily = excluded.daily,
+  items = excluded.items, nt = excluded.nt, once = excluded.once;
+
+-- 新手包的限定落款：買不到也抽不到，只有新手包會給
+insert into public.sp_items (item, price, rank, pass_month, ach_k, ach_n) values ('seal:hatsu', null, null, null, null, null)
+on conflict (item) do update set price = excluded.price;
+
+-- ---------- 手機呼叫：記下一筆待查證的購買 ----------
+-- 回傳目前狀態；入帳要等伺服器查證完，手機再 sp_sync 一次就看得到。
+create or replace function public.sp_purchase_claim(p_product text, p_token text, p_order text)
+returns json language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_uid uuid := public.sp_uid();
+  v_own uuid;
+begin
+  if v_uid is null then raise exception 'not signed in'; end if;
+  if p_token is null or length(p_token) < 8 then raise exception 'bad token'; end if;
+  if not exists (select 1 from public.sp_products where product = p_product) then raise exception 'unknown product'; end if;
+
+  select uid into v_own from public.sp_purchases where token = p_token;
+  if v_own is not null then
+    -- 同一張收據重送：自己的就當成功（手機可能沒收到回應又送一次），別人的直接擋掉
+    if v_own <> v_uid then raise exception 'token belongs to another account'; end if;
+    return public.sp_state(v_uid, null);
+  end if;
+
+  perform public.sp_wallet_lock(v_uid);
+  insert into public.sp_purchases (token, uid, product, order_id) values (p_token, v_uid, p_product, p_order);
+  return public.sp_state(v_uid, null);
+end $$;
+
+-- ---------- 查證伺服器呼叫（service_role 專用）----------
+create or replace function public.sp_purchase_next(p_limit int)
+returns json language sql volatile security definer set search_path = public as $$
+  with picked as (
+    update public.sp_purchases p set tries = p.tries + 1
+    where p.token in (
+      select token from public.sp_purchases
+      where status = 'pending' and tries < 20
+      order by claimed_at limit greatest(1, least(coalesce(p_limit, 5), 50))
+    )
+    returning p.token, p.uid, p.product, p.order_id, p.tries
+  )
+  select coalesce(json_agg(json_build_object(
+    'token', token, 'uid', uid, 'product', product, 'order_id', order_id, 'tries', tries)), '[]'::json) from picked;
+$$;
+
+create or replace function public.sp_purchase_done(p_token text, p_ok boolean, p_reason text)
+returns json language plpgsql volatile security definer set search_path = public as $$
+declare
+  pu  public.sp_purchases;
+  pr  public.sp_products;
+  w   public.sp_wallets;
+  it  text;
+  v_paid int := 0;
+begin
+  select * into pu from public.sp_purchases where token = p_token;
+  if pu.token is null then raise exception 'unknown token'; end if;
+  if pu.status <> 'pending' then
+    return json_build_object('token', p_token, 'status', pu.status, 'skipped', true);
+  end if;
+
+  if not p_ok then
+    update public.sp_purchases set status = 'rejected', reason = left(coalesce(p_reason, 'rejected'), 200), done_at = now()
+    where token = p_token;
+    return json_build_object('token', p_token, 'status', 'rejected');
+  end if;
+
+  select * into pr from public.sp_products where product = pu.product;
+  if pr.product is null then
+    update public.sp_purchases set status = 'rejected', reason = 'unknown product', done_at = now() where token = p_token;
+    return json_build_object('token', p_token, 'status', 'rejected');
+  end if;
+
+  -- 限購一次的，之前成功過就不再給
+  if pr.once and exists (
+    select 1 from public.sp_purchases q
+    where q.uid = pu.uid and q.product = pu.product and q.status = 'granted' and q.token <> p_token) then
+    update public.sp_purchases set status = 'rejected', reason = 'already owned', done_at = now() where token = p_token;
+    return json_build_object('token', p_token, 'status', 'rejected');
+  end if;
+
+  w := public.sp_wallet_lock(pu.uid);
+
+  if pr.gold > 0 then
+    perform public.sp_add_gold(pu.uid, pr.gold, 'buy_gold', pu.product || ':' || p_token);
+  end if;
+
+  foreach it in array pr.items loop
+    perform public.sp_give(pu.uid, it, 'purchase');
+  end loop;
+
+  if pr.kind = 'monthly' then
+    update public.sp_wallets
+      set monthly_until = greatest(coalesce(monthly_until, now()), now()) + make_interval(days => pr.days)
+      where uid = pu.uid;
+  elsif pr.kind = 'member' then
+    update public.sp_wallets
+      set member_until = greatest(coalesce(member_until, now()), now()) + make_interval(days => pr.days)
+      where uid = pu.uid;
+  elsif pr.kind = 'piggy' then
+    v_paid := w.piggy;
+    if v_paid > 0 then
+      perform public.sp_add_gold(pu.uid, v_paid, 'piggy', p_token);
+      update public.sp_wallets set piggy = 0 where uid = pu.uid;
+    end if;
+  elsif pr.kind = 'pass' then
+    perform public.sp_give(pu.uid, 'pass:' || public.sp_season(), 'purchase');
+  end if;
+
+  if pr.nt > 0 then
+    update public.sp_wallets set spend_total = spend_total + pr.nt where uid = pu.uid;
+  end if;
+
+  update public.sp_purchases set status = 'granted', reason = null, done_at = now() where token = p_token;
+  return json_build_object('token', p_token, 'status', 'granted', 'gold', pr.gold + v_paid);
+end $$;
+
+-- ---------- 月卡每天領 ----------
+create or replace function public.sp_monthly_claim()
+returns json language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_uid uuid := public.sp_uid();
+  w     public.sp_wallets;
+  v_d   int;
+begin
+  w := public.sp_wallet_lock(v_uid);
+  if w.monthly_until is null or w.monthly_until <= now() then raise exception 'no monthly card'; end if;
+  if w.monthly_last is not null and w.monthly_last >= public.sp_today() then raise exception 'already claimed today'; end if;
+  select daily into v_d from public.sp_products where kind = 'monthly' limit 1;
+  v_d := coalesce(v_d, 0);
+  if v_d <= 0 then raise exception 'nothing to claim'; end if;
+  perform public.sp_add_gold(v_uid, v_d, 'monthly', public.sp_today()::text);
+  update public.sp_wallets set monthly_last = public.sp_today() where uid = v_uid;
+  return public.sp_state(v_uid, json_build_object('gold', v_d));
+end $$;
+
+-- ---------- 狀態多回傳月卡／會員（覆蓋 wallet.sql 前面那一版）----------
+create or replace function public.sp_state(p_uid uuid, p_gained json)
+returns json language sql stable security definer set search_path = public as $$
+  select json_build_object(
+    'gold', w.gold, 'piggy', w.piggy, 'spend', w.spend_total, 'peak', w.peak_rating,
+    'owned', coalesce((select json_agg(o.item order by o.item) from public.sp_owned o where o.uid = p_uid), '[]'::json),
+    'season', public.sp_season(),
+    'pass_claims', coalesce((select json_agg(l.ref) from public.sp_ledger l where l.uid = p_uid and l.reason in ('pass', 'pass_item') and l.ref like public.sp_season() || ':%'), '[]'::json),
+    'test', public.sp_cfg('test_mode'),
+    'import_ok', public.sp_cfg('allow_import') and not w.imported,
+    'code', w.code,
+    'quarter', public.sp_quarter(),
+    'xch_today', (select coalesce(-sum(l.delta), 0) from public.sp_ledger l where l.uid = p_uid and l.reason = 'exchange' and l.created_at >= public.sp_day_start()),
+    'gifts_today', (select count(*) from public.sp_gifts g where g.from_uid = p_uid and g.created_at >= public.sp_day_start()),
+    'member_until',  w.member_until,
+    'monthly_until', w.monthly_until,
+    'monthly_ready', (w.monthly_until is not null and w.monthly_until > now()
+                      and (w.monthly_last is null or w.monthly_last < public.sp_today())),
+    'pending_buys', (select count(*) from public.sp_purchases q where q.uid = p_uid and q.status = 'pending'),
+    'gained', p_gained)
+  from public.sp_wallets w where w.uid = p_uid;
+$$;
+
+-- ---------- 權限 ----------
+-- sp_purchase_next／sp_purchase_done 不給手機，只有拿 service_role 的查證伺服器能呼叫
+revoke execute on function public.sp_purchase_claim(text, text, text) from public, anon;
+revoke execute on function public.sp_purchase_next(int) from public, anon, authenticated;
+revoke execute on function public.sp_purchase_done(text, boolean, text) from public, anon, authenticated;
+revoke execute on function public.sp_monthly_claim() from public, anon;
+grant execute on function public.sp_purchase_claim(text, text, text) to authenticated;
+grant execute on function public.sp_monthly_claim() to authenticated;
