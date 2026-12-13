@@ -1628,3 +1628,85 @@ html[data-d-lamp="l_king"] .of-pv .pv-lamp { mix-blend-mode: normal; background:
 .dcal .dc.today { outline: 1.5px solid var(--ink); outline-offset: 1px; }
 .dstreak { font-size: 11.5px; color: var(--bad); }
 .poster-btn.daily.practice { background: linear-gradient(135deg, #6b5a48 0%, #85715a 100%); }
+
+/* 2026-12-11 週一保單設計日 */
+.policy-picker { margin: 8px 0 6px; }
+.policy-picker > p { margin: 0 0 5px; font-size: 13px; }
+.pol-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.pol-card { position: relative; text-align: left; padding: 7px 6px 6px; border: 1.5px dashed rgba(36,28,21,.45); background: rgba(255,250,238,.5); font: inherit; color: var(--ink); cursor: pointer; display: flex; flex-direction: column; gap: 3px; }
+.pol-card b { font-size: 12.5px; }
+.pol-card span { font-size: 11px; line-height: 1.35; color: #4a3d30; }
+.pol-card i { position: absolute; top: -7px; right: -5px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 900; }
+.pol-card.on { border: 2px solid var(--bad); background: rgba(158,42,34,.07); }
+.pol-card.on i { background: var(--bad); color: #fff6e6; transform: rotate(-10deg); }
+.pol-chip { display: inline-flex; align-items: center; padding: 1px 6px; margin: 2px 2px 0 0; font-size: 11px; border: 1px solid #8a5612; color: #8a5612; background: rgba(245,211,90,.18); border-radius: 3px; white-space: nowrap; }
+
+/* 2026-12-11 小物三派系 */
+.relic-chip.sch-audit { box-shadow: inset 0 -3px 0 #9e2a22; }
+.relic-chip.sch-law { box-shadow: inset 0 -3px 0 #264c73; }
+.relic-chip.sch-care { box-shadow: inset 0 -3px 0 #4f8a5b; }
+.sch-sum { display: inline-flex; align-items: center; padding: 1px 6px; margin: 2px 2px 0 0; font-size: 11px; border-radius: 9px; border: 1px dashed currentColor; white-space: nowrap; opacity: .75; }
+.sch-sum.live { border-style: solid; opacity: 1; font-weight: 700; }
+.sch-sum.sch-audit, .sch.sch-audit { color: #9e2a22; }
+.sch-sum.sch-law, .sch.sch-law { color: #264c73; }
+.sch-sum.sch-care, .sch.sch-care { color: #3f7a4b; }
+.relic-opt .sch { display: inline-block; font-style: normal; font-size: 11px; font-weight: 700; margin-left: 6px; padding: 0 5px; border: 1px solid currentColor; border-radius: 9px; }
+.relic-opt .sch-hint { display: block; font-size: 11px; color: #8a5612; font-weight: 700; margin: 2px 0; }
+
+/* 2026-12-11 結算頁：年終獎金領雙倍 */
+.dbl-bonus { display: block; width: 100%; margin: 6px 0; padding: 9px 10px; font-weight: 800; background: linear-gradient(135deg, #f5d35a, #d9a53a); border: 2px solid var(--ink); color: var(--ink); box-shadow: 3px 3px 0 rgba(36,28,21,.45); }
+
+/* 2026-12-11 新布置：豪華（魔王璽印、水晶吊燈）＋節慶組 */
+html[data-d-stamp="s_seal"] .stamp, html[data-d-stamp="s_seal"] .pv-stamp {
+  border-style: double; border-width: 5px; border-radius: 3px; padding: 6px 14px;
+  box-shadow: 0 0 0 1px rgba(184,137,58,.9), inset 0 0 0 1px rgba(184,137,58,.7);
+}
+html[data-d-stamp="s_spring"] .stamp, html[data-d-stamp="s_spring"] .pv-stamp {
+  border-radius: 2px; padding: 8px 12px; background: rgba(214,48,40,.1);
+  outline: 2px solid currentColor; outline-offset: 2px;
+}
+html[data-d-ink="i_holly"] .stamp, html[data-d-ink="i_holly"] .pv-stamp {
+  mix-blend-mode: normal; color: #b8241c !important; border-color: #2f7a3a !important;
+  text-shadow: 1px 1px 0 rgba(47,122,58,.55);
+}
+html[data-d-paper="p_xmas"] .card, html[data-d-paper="p_xmas"] .pv-card {
+  background:
+    repeating-linear-gradient(45deg, transparent 0 14px, rgba(184,36,28,.07) 14px 18px, transparent 18px 32px, rgba(47,122,58,.07) 32px 36px),
+    linear-gradient(#fbf4e4, #efe2c6);
+  box-shadow: 0 14px 28px rgba(0,0,0,.45), inset 0 0 0 4px #b8241c, inset 0 0 0 7px #f6ecd2, inset 0 0 0 9px #2f7a3a;
+}
+html[data-d-paper="p_pumpkin"] .card, html[data-d-paper="p_pumpkin"] .pv-card {
+  background:
+    radial-gradient(ellipse at 50% 120%, rgba(60,30,10,.35), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(120,60,10,.08) 0 2px, transparent 2px 26px),
+    linear-gradient(#f8d9a8, #eab877);
+  box-shadow: 0 14px 28px rgba(0,0,0,.5), inset 0 0 0 3px #3a2416;
+}
+html[data-d-paper="p_red"] .card, html[data-d-paper="p_red"] .pv-card {
+  color: #3a1410;
+  background:
+    radial-gradient(rgba(245,211,90,.55) 1px, transparent 1.6px) 0 0 / 11px 11px,
+    linear-gradient(#e8665a, #c8382e);
+  box-shadow: 0 14px 28px rgba(0,0,0,.5), inset 0 0 0 3px #8a1c14, inset 0 0 0 5px #f5d35a;
+}
+html[data-d-paper="p_red"] .stamp, html[data-d-paper="p_red"] .pv-stamp { mix-blend-mode: normal; background: rgba(255,246,226,.85); }
+html[data-d-lamp="l_crystal"] .lamp-glow, html[data-d-lamp="l_crystal"] .pv-lamp {
+  background: conic-gradient(from 0deg at 50% 0%, rgba(255,120,120,.14), rgba(255,230,120,.14), rgba(120,255,170,.14), rgba(120,190,255,.14), rgba(220,140,255,.14), rgba(255,120,120,.14)), radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.3), transparent 60%);
+  mix-blend-mode: screen;
+}
+html[data-d-lamp="l_jack"] .lamp-glow, html[data-d-lamp="l_jack"] .pv-lamp {
+  background: radial-gradient(ellipse at 50% 100%, rgba(255,140,30,.32), transparent 62%), rgba(90,40,0,.12);
+  mix-blend-mode: screen; animation: candleFlicker 3.4s ease-in-out infinite;
+}
+html[data-d-lamp="l_crystal"] .of-pv .pv-lamp { mix-blend-mode: normal; background: conic-gradient(from 0deg at 50% 0%, rgba(255,120,120,.3), rgba(255,230,120,.3), rgba(120,255,170,.3), rgba(120,190,255,.3), rgba(220,140,255,.3), rgba(255,120,120,.3)); }
+html[data-d-lamp="l_jack"] .of-pv .pv-lamp { mix-blend-mode: normal; background: radial-gradient(ellipse at 50% 100%, rgba(255,140,30,.6), transparent 62%), rgba(90,40,0,.25); }
+.sw-s_seal { background: none; border: 4px double var(--bad); border-radius: 3px; box-shadow: 0 0 0 1px #b8893a; }
+.sw-s_spring { background: rgba(214,48,40,.12); border: 2.5px solid var(--bad); transform: rotate(45deg) scale(.82); }
+.sw-i_holly { border-radius: 50%; background: conic-gradient(#b8241c 0 50%, #2f7a3a 50% 100%); }
+.sw-p_xmas { background: repeating-linear-gradient(45deg, #b8241c 0 4px, #f6ecd2 4px 8px, #2f7a3a 8px 12px, #f6ecd2 12px 16px); }
+.sw-p_pumpkin { background: repeating-linear-gradient(90deg, #eab877 0 6px, #c98a3e 6px 7px); }
+.sw-p_red { background: radial-gradient(#f5d35a 1px, transparent 1.6px) 0 0 / 6px 6px, #c8382e; }
+.sw-l_crystal { border-radius: 50%; border-width: 1px; background: conic-gradient(#ff9a9a, #ffe27a, #8ff0b0, #8fc4ff, #d9a0ff, #ff9a9a); }
+.sw-l_jack { border-radius: 50%; border-width: 1px; background: radial-gradient(circle at 50% 60%, #ffd27a 10%, #e0761c 70%); }
+.of-item.set span { color: #2f7a3a; font-weight: 800; }
+.policy-picker.in-modal > p small { display: block; }
