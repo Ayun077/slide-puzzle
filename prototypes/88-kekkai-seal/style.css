@@ -6062,7 +6062,8 @@ html[data-lang="ja"] .hang-tag-txt { font-size: 11px; letter-spacing: 0; }
   box-shadow: 0 -1px 0 rgba(240, 201, 122, 0.28), 0 8px 14px rgba(0, 0, 0, 0.6);
 }
 .home-moon {
-  height: min(232px, 94%);
+  top: 6px;
+  height: min(232px, calc(100% - 28px)); /* 下緣連木框一起留在地板上方，不被地板蓋住 */
   z-index: 0;
   box-shadow:
     0 0 0 7px #3e2618,
@@ -6492,17 +6493,20 @@ html[data-lang="en"] .home-next-go b { font-size: 12px; letter-spacing: 0; }
 }
 .home-cat-furniture[data-furn="furn_teaser"] {
   bottom: auto;
-  top: 28%;
-  left: 24%;
   width: 62px;
   height: 84px;
-  z-index: 3;
+  z-index: 1; /* 擱在書櫃上時在墨丸後面 */
   transform-origin: 20% 82%;
   transform: translate(-50%, -50%) rotate(var(--teaser-tilt, 0deg));
 }
 .home-cat-furniture[data-furn="furn_teaser"].is-dragging {
   transform: translate(-50%, -50%) rotate(var(--teaser-tilt, 0deg)) scale(1.07);
   filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
+  z-index: 6;
+}
+.home-cat-furniture[data-furn="furn_teaser"].is-returning {
+  z-index: 6;
+  transition: left 0.38s ease-in-out, top 0.38s ease-in-out, transform 0.2s ease;
 }
 .home-cat-furniture[data-furn="furn_kotatsu"] { width: 92px; height: 64px; }
 .home-cat-furniture[data-furn="furn_mokugyo"] { width: 66px; height: 52px; }
@@ -6549,6 +6553,7 @@ html[data-lang="en"] .home-next-go b { font-size: 12px; letter-spacing: 0; }
   font-size: 12px;
   animation: nekoFirePulse 1.8s ease-in-out infinite;
 }
+.cfp-daily { margin: 5px 0 2px; font-size: 10.5px; line-height: 1.5; color: #cdb58a; }
 .cat-feed-pop {
   position: absolute;
   top: calc(100% + 6px);
@@ -7817,3 +7822,12 @@ html[data-lang="en"] .app-shell .stage-chapter { font-size: 10.5px; letter-spaci
   .pair-card .yokai-appear-art, .pair-card .yokai-appear-art img { width: 72px; height: 72px; }
 }
 .pair-card .yokai-appear-rank { text-align: center; letter-spacing: 0.12em; }
+
+/* --- 圖鑑外傳「供詞」：墨丸問話的筆錄；解鎖前只露出開頭幾句，最後一句淡掉 --- */
+.yokai-testimony-title { display: block; margin-bottom: 4px; font-family: var(--font-serif); font-size: 14px; letter-spacing: 0.06em; color: #f0c97a; }
+.yokai-testimony p { margin: 6px 0 0; line-height: 1.6; }
+.yokai-testimony p b { margin-right: 7px; font-size: 11px; color: #ff9b9b; }
+.yokai-testimony p.is-cat { color: #c9b48c; }
+.yokai-testimony p.is-cat b { color: #f0c97a; }
+.yokai-testimony .is-struck { opacity: 0.8; text-decoration: line-through; text-decoration-color: rgba(200, 60, 50, 0.75); text-decoration-thickness: 1px; }
+.yokai-testimony.is-locked p:last-child::after { content: '……'; opacity: 0.45; }
