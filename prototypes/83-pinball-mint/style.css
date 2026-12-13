@@ -2444,7 +2444,6 @@ html[data-lang="ja"] .hud-badge-bar {
 .vs-draft-item.taken-0 em { background: #b8322a; }
 .vs-draft-item.taken-1 em { background: #24508f; }
 @media (max-width: 600px) { .vs-draft-pool { grid-template-columns: repeat(3, 1fr); } }
-.vs-shop-card { max-width: 460px; max-height: 86vh; overflow-y: auto; }
 .vs-shop-gems { font-size: 12px; }
 .vs-shop-cat { margin: 10px 0 4px; font-size: 14px; border-bottom: 1px solid var(--brass); text-align: left; }
 .vs-shop-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
@@ -3365,7 +3364,6 @@ html[data-lang="ja"] .charm-cell.locked::after { content: '未解放'; }
 .name-title.nt-t_tatsujin { --nt-a: #c8402a; --nt-b: #57120d; --nt-rim: #f5dc8c; }
 /* 番長：整塊金牌、黑字、外圈金光 */
 .name-title.nt-t_bancho { --nt-a: #fff3cf; --nt-b: #c9973b; --nt-ink: #3a1f0c; --nt-rim: #5a3b12; text-shadow: 0 1px 0 rgba(255, 248, 234, 0.8); box-shadow: inset 0 0 0 1px #fff8ea, inset 0 0 0 2px #a8782a, 0 0 0 1px #1a0f09, 0 0 9px rgba(245, 220, 140, 0.85); }
-.vs-shop-back { float: left; margin: 0 0 -30px; padding: 6px 10px; font-size: 12px; color: #241912; background: linear-gradient(180deg, #f0d078, #c28e2c); border: 1.5px solid #160e0a; box-shadow: inset 0 1px 0 #fff5cc, 0 2px 0 rgba(36, 25, 18, 0.35); }
 .vs-title-prev { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px; font-family: var(--font-display); font-size: 13px; color: var(--ink); padding: 0 4px; text-align: center; }
 /* 位階落款：黑漆底金字金邊 */
 .vs-shop-rank { font-size: 11px; font-weight: 800; color: var(--crimson); text-align: center; flex: 1; line-height: 1.3; }
@@ -3454,7 +3452,6 @@ html[data-lang="ja"] .charm-cell.locked::after { content: '未解放'; }
 .relic-glyph.relic-art { width: 46px; height: 46px; padding: 0; }
 
 /* ===== 對戰外觀鋪：卡片＋動態預覽 ===== */
-.vs-shop-card { max-width: 520px; }
 .vs-shop-cat { display: flex; align-items: baseline; gap: 8px; margin: 14px 0 6px; padding-bottom: 3px; font-size: 15px; border-bottom: 2px solid var(--brass); }
 .vs-shop-cat small { font-family: var(--font-body); font-size: 10.5px; font-weight: 400; color: #7a4a22; }
 .vs-shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; }
@@ -4140,17 +4137,6 @@ html[data-lang="en"] .end-conquer .conquer-stamp { writing-mode: horizontal-tb; 
 .ntp-none { font-size: 12px; color: #5c3419; padding: 0 6px; }
 .ntp-tip { font-size: 11px; color: #7a5a3a; margin: 4px 0 0; }
 
-/* 商店「更多商品」展開鍵（2026-12-11） */
-.shop-more-btn {
-  display: block; width: 100%; margin: 10px 0 4px; padding: 10px 12px;
-  font-family: var(--font-display); font-size: 13px; font-weight: 900; line-height: 1.4;
-  color: #5c3419; background: rgba(255, 248, 234, 0.85);
-  border: 1.5px dashed rgba(92, 52, 25, 0.55); border-radius: 4px; cursor: pointer;
-}
-.shop-more-btn:active { background: rgba(240, 208, 120, 0.4); }
-.shop-packs.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.shop-more-btn { grid-column: 1 / -1; }
-
 /* 逐步解鎖：還沒開放的入口（2026-12-11） */
 .parlor-mode-card.locked { opacity: 0.62; filter: grayscale(0.6); display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .parlor-mode-card.locked small { font-size: 11px; font-weight: 700; opacity: 0.95; }
@@ -4261,3 +4247,82 @@ html[data-lang="en"] .end-conquer .conquer-stamp { writing-mode: horizontal-tb; 
   font-size: 11px;
   white-space: normal;
 }
+
+/* ===== 2026-12-13 商店不再收合；月卡＝定期券、道場會員＝門人木札 ===== */
+.plan-card {
+  grid-column: 1 / -1; position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0;
+  padding: 10px 12px; font: inherit; color: var(--ink); text-align: left; cursor: pointer;
+  border: 2px solid #2b1b12; box-shadow: 0 3px 0 #4a3121;
+}
+.plan-card:active { transform: translateY(2px); box-shadow: 0 1px 0 #4a3121; }
+.plan-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.plan-foot em { font-style: normal; font-family: var(--font-body); font-size: 12px; font-weight: 700; }
+.plan-foot .shop-price { font-size: 15px; padding: 4px 16px; white-space: nowrap; }
+.plan-left { margin-left: auto; padding: 1px 8px; font-size: 11px; font-weight: 900; color: #fff8ea; background: var(--crimson); white-space: nowrap; }
+/* 定期券：淡綠地紋紙、深綠券頭、兩側剪票缺口 */
+.plan-card.teiki {
+  padding-top: 0; overflow: hidden;
+  background:
+    radial-gradient(circle at 0 58%, #2b1b12 0 7px, transparent 7.5px),
+    radial-gradient(circle at 100% 58%, #2b1b12 0 7px, transparent 7.5px),
+    repeating-linear-gradient(60deg, rgba(28, 94, 72, .10) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(-60deg, rgba(28, 94, 72, .10) 0 1px, transparent 1px 7px),
+    linear-gradient(180deg, #f3f3dc, #dfe8cd);
+}
+.teiki-head { display: flex; align-items: baseline; gap: 8px; margin: 0 -12px; padding: 6px 12px; color: #fff8ea; background: linear-gradient(180deg, #26765b, #1c5e48); border-bottom: 2px solid #2b1b12; }
+.teiki-head b, .fuda-head b { font-family: var(--font-display); font-size: 18px; letter-spacing: .1em; white-space: nowrap; }
+.teiki-head small, .fuda-head small { min-width: 0; font-family: var(--font-body); font-size: 11px; opacity: .88; }
+.teiki-route { display: flex; align-items: flex-end; justify-content: space-between; gap: 4px; padding: 2px 10px; }
+.teiki-route > span { display: flex; flex-direction: column; align-items: center; min-width: 0; line-height: 1.1; }
+.teiki-route small { font-family: var(--font-body); font-size: 11px; color: #3f5a48; white-space: nowrap; }
+.teiki-route b { font-family: var(--font-display); font-size: 25px; font-weight: 900; color: #1c3d30; font-variant-numeric: tabular-nums; }
+.teiki-route .sum b { font-size: 31px; color: var(--crimson); }
+.teiki-route i { font-style: normal; font-size: 17px; font-weight: 900; color: #5c7a66; padding-bottom: 4px; }
+.teiki .plan-foot em { color: var(--crimson); }
+/* 門人木札：深色板壁上掛三塊白木札 */
+.plan-card.fuda {
+  color: #f5e6c4; border-color: #1a0d07;
+  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, .22) 0 1px, transparent 1px 46px), repeating-linear-gradient(91deg, rgba(255, 220, 170, .05) 0 2px, transparent 2px 9px), linear-gradient(180deg, #6a3d23, #3d2112);
+}
+.fuda-head { display: flex; align-items: baseline; gap: 8px; }
+.fuda-head b { color: var(--brass-hi); }
+.fuda-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-top: 9px; border-top: 3px solid #23110a; }
+.fuda-tag {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 13px 4px 7px; color: #2b1910;
+  background: repeating-linear-gradient(88deg, rgba(140, 90, 40, .13) 0 1px, transparent 1px 6px), linear-gradient(180deg, #f2d9a8, #dcb878);
+  border: 1.5px solid #23110a; box-shadow: 0 3px 4px rgba(0, 0, 0, .45), inset 0 1px 0 #fff0cf;
+}
+/* 掛繩與釘孔 */
+.fuda-tag::before { content: ''; position: absolute; top: -10px; left: 50%; width: 2px; height: 16px; margin-left: -1px; background: #a82b24; }
+.fuda-tag::after { content: ''; position: absolute; top: 4px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #3d2112; }
+.fuda-tag b { font-family: var(--font-display); font-size: 21px; font-weight: 900; line-height: 1.15; letter-spacing: .08em; }
+.fuda-tag small { font-family: var(--font-body); font-size: 11px; color: #5a3a1c; }
+.fuda .plan-foot em { color: #dcc39a; }
+html[data-lang="en"] .fuda-tag b { font-size: 15px; letter-spacing: 0; }
+/* 單獨一個商品時橫著排，不留半邊空格 */
+.mode-tile.wide { grid-column: 1 / -1; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; column-gap: 10px; min-height: 0; padding: 8px 12px; text-align: left; }
+.mode-tile.wide canvas { grid-row: 1 / 3; }
+.mode-tile.wide .mode-tile-title { grid-column: 2; align-self: end; }
+.mode-tile.wide .mode-tile-tag { grid-column: 2; align-self: start; text-align: left; }
+.mode-tile.wide .mode-tile-badge { position: static; grid-column: 3; grid-row: 1 / 3; }
+
+/* 對戰外觀鋪：商店底下的一頁 */
+.vs-shop-page { grid-column: 1 / -1; min-width: 0; }
+.vs-shop-page .vs-shop-gems { margin: 2px 0 6px; text-align: center; line-height: 1.6; }
+
+/* 御用金計數器的「＋」：點了直接兌換金錠 */
+.koban-plus { display: grid; place-items: center; width: 17px; height: 17px; flex: 0 0 auto; font-family: var(--font-body); font-size: 13px; font-weight: 900; line-height: 1; color: #2b1910; background: linear-gradient(180deg, var(--brass-hi), var(--brass)); border: 1px solid #5c3a12; }
+/* 兩欄按鈕剩單顆時佔滿整列 */
+.mode-sheet-btns.grid .enamel-btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* 券頭副標太長就截掉，不折成好幾行（英文） */
+.teiki-head small, .fuda-head small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html[data-lang="en"] .teiki-head b, html[data-lang="en"] .fuda-head b { letter-spacing: 0; }
+/* 360px 左右的窄機：「＋」佔了寬度，計數器與招牌字各縮一點，店名不被截斷 */
+@container (max-width: 345px) {
+  .signboard .signboard-inner { column-gap: 4px; }
+  .signboard .sign-title-col h1 { font-size: 15.5px; letter-spacing: 0; }
+  .signboard .purse-col { gap: 3px; }
+  .signboard .purse-col .ingot-box { padding: 2px 4px; gap: 3px; }
+  .signboard .koban-plus { width: 15px; height: 15px; font-size: 11px; }
+}
+@container (max-width: 345px) { html[data-lang="en"] .signboard .sign-title-col h1 { font-size: 11px; } }
