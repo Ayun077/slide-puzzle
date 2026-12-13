@@ -6416,7 +6416,7 @@
     return read < others.length ? { read, total: others.length } : null;
   }
 
-  /** 圖鑑裡的外傳：供詞在解鎖前先露出標題與第一句 */
+  /** 圖鑑裡的外傳：供詞是墨丸問話的筆錄，解鎖前先露出標題與開頭幾句 */
   function gaidenHtml(y) {
     const g = YOKAI_GAIDEN[y.id];
     if (!g) return '';
@@ -6427,8 +6427,8 @@
     return `<div class="yokai-detail-after yokai-testimony${read ? '' : ' is-locked'}">`
       + `<span class="yokai-detail-after-tag">${g.finale ? '卷末供詞' : '供詞'}</span>`
       + `<b class="yokai-testimony-title">${g.title}</b>`
-      + `<p class="yokai-testimony-hook">${g.hook}</p>`
-      + (read ? `<p>${g.text}</p>${g.cat ? `<p class="yokai-testimony-cat"><span>墨丸</span>${g.cat}</p>` : ''}` : '')
+      + (read ? g.lines : g.lines.slice(0, g.peek)).map(([who, text, struck]) =>
+        `<p class="${who === 'c' ? 'is-cat' : 'is-yokai'}"><b>${who === 'c' ? '墨丸' : y.name}</b><span${struck ? ' class="is-struck"' : ''}>${text}</span></p>`).join('')
       + '</div>';
   }
 

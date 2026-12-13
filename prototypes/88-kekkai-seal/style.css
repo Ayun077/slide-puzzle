@@ -7823,10 +7823,11 @@ html[data-lang="en"] .app-shell .stage-chapter { font-size: 10.5px; letter-spaci
 }
 .pair-card .yokai-appear-rank { text-align: center; letter-spacing: 0.12em; }
 
-/* --- 圖鑑外傳「供詞」：解鎖前露出標題與第一句，後面淡掉 --- */
-.yokai-testimony-title { display: block; font-family: var(--font-serif); font-size: 14px; letter-spacing: 0.06em; color: #f0c97a; }
-.yokai-testimony p { margin: 5px 0 0; line-height: 1.7; }
-.yokai-testimony .yokai-testimony-hook { font-family: var(--font-serif); font-size: 13px; color: #fff1d2; }
-.yokai-testimony.is-locked .yokai-testimony-hook::after { content: '……'; opacity: 0.45; }
-.yokai-testimony-cat { padding-top: 6px; border-top: 1px dashed rgba(199, 158, 99, 0.35); }
-.yokai-testimony-cat span { margin-right: 6px; font-weight: 700; color: #f0c97a; }
+/* --- 圖鑑外傳「供詞」：墨丸問話的筆錄；解鎖前只露出開頭幾句，最後一句淡掉 --- */
+.yokai-testimony-title { display: block; margin-bottom: 4px; font-family: var(--font-serif); font-size: 14px; letter-spacing: 0.06em; color: #f0c97a; }
+.yokai-testimony p { margin: 6px 0 0; line-height: 1.6; }
+.yokai-testimony p b { margin-right: 7px; font-size: 11px; color: #ff9b9b; }
+.yokai-testimony p.is-cat { color: #c9b48c; }
+.yokai-testimony p.is-cat b { color: #f0c97a; }
+.yokai-testimony .is-struck { opacity: 0.8; text-decoration: line-through; text-decoration-color: rgba(200, 60, 50, 0.75); text-decoration-thickness: 1px; }
+.yokai-testimony.is-locked p:last-child::after { content: '……'; opacity: 0.45; }
