@@ -14,7 +14,8 @@ var url := ""
 var key := ""
 var host: Node
 var session_path := "user://supabase_session.json"
-var session := {}  # access_token, refresh_token, expires_at（unix 秒）, user_id
+var session := {}  # access_token, refresh_token, expires_at（unix 秒）, user_id, google（綁過 Google）, email
+var link_lost := false  # 綁過 Google 的登入被伺服器拒絕（帳號刪了、權杖撤銷）：已經換成新的訪客，要請玩家重新綁定
 var _signing := false
 
 
@@ -65,10 +66,16 @@ func ensure_session() -> bool:
 		return await session_done
 	_signing = true
 	var ok := false
-	if String(session.get("refresh_token", "")) != "":
+	var renew := true  # 要不要拿新的訪客身分
+	if has_account():
 		var r := await request(HTTPClient.METHOD_POST, "/auth/v1/token?grant_type=refresh_token", {"refresh_token": session["refresh_token"]}, false)
 		ok = r["ok"] and _store(r["data"])
-	if not ok:
+		# 只有伺服器明確拒絕才換新身分；斷線、太久沒回應、伺服器忙都保留原本的，不然會失去綁好的 Google 帳號（2026-12-13）
+		renew = not ok and refresh_refused(int(r["code"]))
+		if renew:
+			link_lost = link_lost or linked()
+			session = {}
+	if renew:
 		var r2 := await request(HTTPClient.METHOD_POST, "/auth/v1/signup", {}, false)  # 訪客登入（後台要開 Allow anonymous sign-ins）
 		ok = r2["ok"] and _store(r2["data"])
 	_signing = false
@@ -80,8 +87,9 @@ func _store(d) -> bool:
 	var s := parse_session(d, Time.get_unix_time_from_system())
 	if s.is_empty():
 		return false
-	if String(s["user_id"]) == "":
-		s["user_id"] = String(session.get("user_id", ""))  # 換新權杖的回應沒帶使用者時沿用
+	if String(s["user_id"]) == "":  # 換新權杖的回應沒帶使用者時沿用
+		for k in ["user_id", "google", "email"]:
+			s[k] = session.get(k, s[k])
 	session = s
 	var f := FileAccess.open(session_path, FileAccess.WRITE)
 	if f:
@@ -92,7 +100,8 @@ func _store(d) -> bool:
 ## 伺服器說存取權杖不能用（401，例如手機時鐘不準、權杖被撤銷）：丟掉存取權杖，
 ## 留著換新用的 refresh_token（同一個訪客身分）；換新也失敗時 ensure_session 會重新拿訪客身分
 func drop_access_token() -> void:
-	session = {"refresh_token": String(session.get("refresh_token", "")), "user_id": String(session.get("user_id", ""))}
+	session = session.duplicate()
+	session.erase("access_token")
 
 
 ## 忘掉這個訪客身分（伺服器上的帳號已刪除）：清掉記憶體與存檔裡的權杖，下次連線會是全新的訪客
@@ -105,6 +114,43 @@ func forget_session() -> void:
 ## 有沒有登入過（有換新權杖）：沒有就代表伺服器上沒有這個人的任何資料
 func has_account() -> bool:
 	return String(session.get("refresh_token", "")) != ""
+
+
+## 這個身分有沒有綁 Google
+func linked() -> bool:
+	return has_account() and bool(session.get("google", false))
+
+
+func email() -> String:
+	return String(session.get("email", ""))
+
+
+## 用 Google 登入完拿到的一次性代碼換成登入權杖（PKCE）。回傳 {ok, code}；失敗時原本的身分不變
+func exchange_code(auth_code: String, verifier: String) -> Dictionary:
+	while _signing:  # 正在換新舊權杖：等它做完，免得舊身分的回應晚到蓋掉新的
+		await session_done
+	_signing = true
+	var r := await request(HTTPClient.METHOD_POST, "/auth/v1/token?grant_type=pkce", {"auth_code": auth_code, "code_verifier": verifier}, false)
+	var ok: bool = r["ok"] and _store(r["data"])
+	if ok:
+		link_lost = false
+	_signing = false
+	session_done.emit(ok)
+	return {"ok": ok, "code": int(r["code"])}
+
+
+## 用登入身分發請求；權杖被打回（401）就換新再試一次
+func signed_request(method: int, path: String, body = null) -> Dictionary:
+	var off := {"ok": false, "code": 0, "data": null}
+	if not await ensure_session():
+		return off
+	var r := await request(method, path, body)
+	if int(r["code"]) == 401:
+		drop_access_token()
+		if not await ensure_session():
+			return off
+		r = await request(method, path, body)
+	return r
 
 
 func user_id() -> String:
@@ -123,10 +169,23 @@ static func parse_session(d, now: float) -> Dictionary:
 	if not d is Dictionary or String(d.get("access_token", "")) == "":
 		return {}
 	var uid := ""
+	var google := false
+	var mail := ""
 	if d.get("user") is Dictionary:
-		uid = String(d["user"].get("id", ""))
-	return {"access_token": String(d["access_token"]), "refresh_token": String(d.get("refresh_token", "")),
+		var u: Dictionary = d["user"]
+		uid = String(u.get("id", ""))
+		var meta = u.get("app_metadata")
+		google = meta is Dictionary and meta.get("providers") is Array and "google" in meta["providers"]
+		for i in (u["identities"] if u.get("identities") is Array else []):
+			google = google or (i is Dictionary and String(i.get("provider", "")) == "google")
+		mail = String(u["email"]) if u.get("email") is String else ""
+	return {"google": google, "email": mail, "access_token": String(d["access_token"]), "refresh_token": String(d.get("refresh_token", "")),
 		"expires_at": now + float(d.get("expires_in", 3600)), "user_id": uid}
+
+
+## 換新權杖被伺服器明確拒絕（帳號刪了、權杖撤銷）；0 = 斷線、429 = 太頻繁、5xx = 伺服器忙，都不算
+static func refresh_refused(code: int) -> bool:
+	return code in [400, 401, 403, 404, 422]
 
 
 ## 權杖還能用嗎（提早 60 秒換新）

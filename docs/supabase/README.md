@@ -42,3 +42,16 @@
 2. 這段也併進了 `player_names.sql`（`tools/supabase_names.py` 產生），之後重跑 player_names.sql 不會改回舊排法。
 3. 還沒跑之前：連消加分 0 的成績照常上傳；有連消加分的會留在手機上，跑完 SQL 後下次開遊戲自動補傳。
 4. 連消加分是玩家端算的，伺服器只擋 0～100 的範圍。
+
+## 綁定 Google 帳號與雲端存檔（2026-12-13，只有 Android 版）
+
+1. **SQL Editor** 貼上 `cloud_save.sql` 整份按 Run。
+2. **Google Cloud Console → 憑證**：可以沿用昭和遊技場那個「網頁應用程式」OAuth 用戶端。在「已授權的重新導向 URI」加一行
+   `https://gziupwujmjdbysjgcuza.supabase.co/auth/v1/callback`。
+3. **Authentication → Sign In / Providers → Google**：打開，貼上同一組 Client ID 和 Client Secret（密鑰只貼在後台，不要給 Claude、不要放進遊戲）。
+4. **Authentication → Sign In / Providers**：打開 **Allow manual linking**（訪客身分才能接上 Google，排行成績不會斷）。
+5. **Authentication → URL Configuration → Redirect URLs** 加 `com.blockforest.game://auth-callback`。
+6. 隱私權政策重新部署（`docs/play/privacy.html`），Play Console 的資料安全表單補「電子郵件地址、使用者 ID、遊戲進度」。
+
+登入用系統瀏覽器開 Google 頁面，完成後由 `com.blockforest.game://auth-callback` 回到遊戲；
+`addons/google_login_link` 會在匯出 Android 版時把這個網址寫進 AndroidManifest。

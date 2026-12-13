@@ -153,6 +153,13 @@ func _ready() -> void:
 			show_select(p)
 	else:
 		show_main()
+	Account.changed.connect(_refresh_account_box)
+	Account.sign_in_result.connect(_on_sign_in_result)
+	Account.cloud_waiting.connect(_on_cloud_waiting)
+	_on_cloud_waiting.call_deferred()  # 在關卡裡收到的，回主頁才處理
+	if Session.menu_toast != "":
+		Ui.toast(self, Session.menu_toast)
+		Session.menu_toast = ""
 
 
 ## 手機拖動捲動（2026-11-24 開發者反映 APK 很難滑）：
@@ -784,6 +791,7 @@ func check_stickers() -> void:
 # ---------- 設定 ----------
 
 var _settings_page := ""  # 目前在設定的哪一頁（切換開關後回同一頁）
+var _account_slot: VBoxContainer  # 設定頁放 Google 帳號區塊的位置
 
 
 func show_settings() -> void:
@@ -815,8 +823,10 @@ func show_settings() -> void:
 	var st: Dictionary = SaveData.store.data["settings"]
 	# 音效、音樂、震動、色弱標記：和關卡中的設定視窗共用（scripts/ui/settings_panel.gd，2026-11-27）
 	box.add_child(load("res://scripts/ui/settings_panel.gd").new())
-	if Release.ONLINE:  # 精簡版還沒接 Play 遊戲服務：不顯示 Google 帳號綁定
-		box.add_child(_account_box())
+	if Release.ACCOUNT:
+		_account_slot = VBoxContainer.new()
+		_account_slot.add_child(_account_box())
+		box.add_child(_account_slot)
 	box.add_child(Ui.label(tr("兌換碼"), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
 	box.add_child(forest.redeem_row())
 	# 2026-12-08：遊戲說明、更多設定、致謝收成一排次要按鈕（原本每項都是滿版大按鈕，整頁像表單）
@@ -923,7 +933,8 @@ func _toggle_online() -> void:
 
 
 func _confirm_delete_online() -> void:
-	var body := tr("伺服器上你的訪客代碼、暱稱、排行成績與遊玩統計會全部刪除，無法復原。") + "\n\n" + tr("這支手機上的關卡進度、金幣與收藏不受影響。刪除後會自動關閉上傳。")
+	var linked := tr("雲端存檔和 Google 綁定也會一起刪除。") + "\n\n" if Account.is_signed_in() else ""
+	var body := linked + tr("伺服器上你的訪客代碼、暱稱、排行成績與遊玩統計會全部刪除，無法復原。") + "\n\n" + tr("這支手機上的關卡進度、金幣與收藏不受影響。刪除後會自動關閉上傳。")
 	_close_dialog()
 	_dialog = Ui.overlay(self, tr("刪除線上紀錄？"), body, Ui.DANGER, [[tr("取消"), _close_dialog], [tr("刪除"), _do_delete_online]])
 
@@ -1044,27 +1055,33 @@ func _wrap_label(text: String, size: int, color: Color) -> Label:
 	return l
 
 
-## 設定頁的 Google 帳號區塊（2026-11-25）：綁定後存檔會自動備份到雲端，換手機登入同一個帳號就能讀回
+## 設定頁的 Google 帳號區塊（2026-11-25，2026-12-13 接上伺服器）：綁定後存檔自動備份，換手機登入同一個帳號就能讀回
 func _account_box() -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	v.add_child(Ui.label(tr("Google 帳號"), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
 	var desc := ""
-	if not Account.is_available():
-		desc = tr("即將推出：綁定 Google 帳號後，存檔會備份到雲端，換手機也能接著玩")
-	elif not Account.is_signed_in():
-		desc = tr("綁定 Google 帳號後，存檔會自動備份到雲端，換手機或重灌時登入同一個帳號就能讀回")
+	if not Account.is_signed_in():
+		desc = tr("登入失效了，請重新綁定，雲端的存檔還在") if Account.link_lost() else tr("綁定 Google 帳號後，存檔會自動備份到雲端，換手機或重灌時登入同一個帳號就能讀回")
 		var b := Ui.button(tr("綁定 Google 帳號"), Vector2(0, 84), Ui.ACCENT)
 		b.pressed.connect(_bind_google)
 		v.add_child(b)
 	else:
-		desc = tr("已綁定：%s・離開遊戲時會自動備份存檔") % Account.player_name()
+		desc = tr("已綁定：%s") % Account.player_name() + "\n"
+		var at := Account.last_backup()
+		if at == 0:
+			desc += tr("還沒備份")
+		else:
+			desc += tr("上次備份：%s") % _local_time(at)
+			if not Account.up_to_date():
+				desc += "　" + tr("有新進度，連線後會自動備份")
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
-		for spec in [["備份到雲端", _cloud_upload, Ui.ACCENT], ["從雲端讀回", _cloud_fetch, Ui.PANEL]]:
+		for spec in [["立刻備份", _cloud_upload, Ui.ACCENT], ["從雲端讀回", _cloud_fetch, Ui.PANEL], ["登出", _confirm_sign_out, Ui.PANEL]]:
 			var cb := Ui.button(tr(String(spec[0])), Vector2(0, 76), spec[2])
 			cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			cb.add_theme_font_size_override("font_size", 24)
+			Ui.fit_button(cb, 14, true)
 			cb.pressed.connect(spec[1])
 			row.add_child(cb)
 		v.add_child(row)
@@ -1076,52 +1093,104 @@ func _account_box() -> Control:
 	return v
 
 
+func _local_time(unix: int) -> String:
+	return Time.get_datetime_string_from_unix_time(unix + int(Time.get_time_zone_from_system()["bias"]) * 60, true).substr(0, 16)
+
+
+## 帳號狀態變了：只換設定頁的那一塊，捲動位置不動
+func _refresh_account_box() -> void:
+	if is_instance_valid(_account_slot) and not _account_slot.is_queued_for_deletion():
+		for c in _account_slot.get_children():
+			c.queue_free()
+		_account_slot.add_child(_account_box())
+
+
 func _bind_google() -> void:
-	if not await Account.sign_in():
-		Ui.toast(self, tr("沒有綁定成功，請稍後再試"))
-		return
-	show_settings()
-	var cloud: Dictionary = await Account.fetch()
-	if cloud["ok"] and CloudSave.ahead(CloudSave.summary(SaveData.store), cloud["summary"]) == "cloud":
-		_confirm_restore(cloud)  # 雲端的進度比較多（換手機的情況）：問要不要讀回
-	else:
-		await Account.upload()
-		Ui.toast(self, tr("綁定好了！存檔已經備份到雲端"))
+	Ui.toast(self, tr("正在打開 Google 登入頁……"))
+	Account.sign_in()
+
+
+func _on_sign_in_result(result: String) -> void:
+	match result:
+		"done":
+			if Account.waiting.is_empty():  # 有兩份存檔要選時，選擇視窗已經開了
+				Ui.toast(self, tr("綁定好了！存檔會自動備份到雲端"))
+		"cancel":
+			Ui.toast(self, tr("已取消綁定"))
+		"offline":
+			Ui.toast(self, tr("連不上伺服器，請稍後再試"))
+		_:
+			Ui.toast(self, tr("沒有綁定成功，請稍後再試"))
 
 
 func _cloud_upload() -> void:
-	var ok: bool = await Account.upload()
-	Ui.toast(self, tr("存檔已經備份到雲端") if ok else tr("備份失敗，請稍後再試"))
+	var ok: bool = await Account.backup()
+	if is_inside_tree() and Account.waiting.is_empty():
+		Ui.toast(self, tr("存檔已經備份到雲端") if ok else tr("備份失敗，請稍後再試"))
 
 
 func _cloud_fetch() -> void:
-	var cloud: Dictionary = await Account.fetch()
-	if not cloud["ok"]:
-		Ui.toast(self, tr("雲端還沒有存檔"))
+	var r: Dictionary = await Account.fetch()
+	if not is_inside_tree():
 		return
-	_confirm_restore(cloud)
-
-
-## 讀回前讓玩家比較兩邊的進度再決定
-func _confirm_restore(cloud: Dictionary) -> void:
-	var here := CloudSave.summary(SaveData.store)
-	var there: Dictionary = cloud["summary"]
-	var fmt := tr("過了 %d 關・總分 %s・金幣 %s")
-	var when := Time.get_datetime_string_from_unix_time(int(there["saved_at"]) + int(Time.get_time_zone_from_system()["bias"]) * 60, true).substr(0, 16)
-	var body := tr("雲端存檔（%s）：") % when + "\n" + fmt % [int(there["cleared"]), _comma(int(there["score"])), _comma(int(there["gold"]))]
-	body += "\n\n" + tr("這支手機：") + "\n" + fmt % [int(here["cleared"]), _comma(int(here["score"])), _comma(int(here["gold"]))]
-	body += "\n\n" + tr("讀回後，這支手機的進度會被雲端存檔取代。")
-	_close_dialog()
-	_dialog = Ui.overlay(self, tr("從雲端讀回存檔？"), body, Ui.ACCENT, [[tr("讀回"), _do_restore.bind(cloud)], [tr("取消"), _close_dialog]])
-
-
-func _do_restore(cloud: Dictionary) -> void:
-	_close_dialog()
-	if Account.restore(cloud):
-		Ui.toast(self, tr("已經讀回雲端存檔"))
-		show_main()
+	if not r["ok"]:
+		Ui.toast(self, tr("連不上伺服器，請稍後再試"))
+	elif not r["found"]:
+		Ui.toast(self, tr("雲端還沒有存檔"))
 	else:
+		_close_dialog()
+		_dialog = Ui.overlay(self, tr("從雲端讀回存檔？"), _compare_text(r["cloud"]["summary"]) + "\n\n" + tr("讀回後，這支手機的進度會被雲端存檔取代。"),
+			Ui.ACCENT, [[tr("讀回"), _use_cloud.bind(r["cloud"], r["rev"]), Ui.ACCENT], [tr("取消"), _close_dialog]])
+
+
+## 兩邊的進度並排，讓玩家比較
+func _compare_text(there: Dictionary) -> String:
+	var here := CloudSave.summary(SaveData.store)
+	var fmt := tr("過了 %d 關・總分 %s・金幣 %s")
+	return tr("雲端存檔（%s）：") % _local_time(int(there["saved_at"])) + "\n" + fmt % [int(there["cleared"]), _comma(int(there["score"])), _comma(int(there["gold"]))] \
+		+ "\n\n" + tr("這支手機：") + "\n" + fmt % [int(here["cleared"]), _comma(int(here["score"])), _comma(int(here["gold"]))]
+
+
+## 雲端有別支手機的進度：這支沒有新進度就直接換過去，兩邊都有就請玩家選
+func _on_cloud_waiting() -> void:
+	if Account.waiting.is_empty():
+		return
+	var w: Dictionary = Account.waiting
+	if String(w["action"]) == "adopt" and Account.still_safe_to_adopt():
+		_use_cloud(w["cloud"], w["rev"])
+		return
+	_close_dialog()
+	_dialog = Ui.overlay(self, tr("要用哪一份存檔？"), _compare_text(w["cloud"]["summary"]) + "\n\n" + tr("兩邊都有新進度，沒選的那一份會被取代。"),
+		Ui.ACCENT, [[tr("用雲端存檔"), _use_cloud.bind(w["cloud"], w["rev"])], [tr("用這支手機的"), _keep_local.bind(w["rev"])]])
+
+
+func _use_cloud(cloud: Dictionary, rev: int) -> void:
+	_close_dialog()
+	if not Account.use_cloud(cloud, rev):
 		Ui.toast(self, tr("讀回失敗，存檔沒有變動"))
+		return
+	Session.menu_toast = tr("已經讀回雲端存檔")
+	get_tree().reload_current_scene()  # 造型、主題、相框都跟著新的存檔重新套用
+
+
+func _keep_local(rev: int) -> void:
+	_close_dialog()
+	var ok: bool = await Account.keep_local(rev)
+	if is_inside_tree() and Account.waiting.is_empty():
+		Ui.toast(self, tr("存檔已經備份到雲端") if ok else tr("備份失敗，請稍後再試"))
+
+
+func _confirm_sign_out() -> void:
+	_close_dialog()
+	_dialog = Ui.overlay(self, tr("在這支手機登出？"), tr("手機上的進度和雲端存檔都會留著，只是不再自動備份。"),
+		Ui.ACCENT, [[tr("登出"), _do_sign_out], [tr("取消"), _close_dialog]])
+
+
+func _do_sign_out() -> void:
+	_close_dialog()
+	var ok: bool = await Account.sign_out()
+	if is_inside_tree() and Account.waiting.is_empty():
+		Ui.toast(self, tr("已登出") if ok else tr("最新進度還沒備份，請連線後再登出"))
 
 
 func _set_play_mode(m: String) -> void:

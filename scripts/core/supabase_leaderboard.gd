@@ -10,9 +10,9 @@ var uploaded_path := "user://supabase_uploaded.json"
 var uploaded := {}  # 已經上傳成功的 "a:12" → true
 
 
-func _init(base_url: String, api_key: String, host: Node) -> void:
+func _init(shared_client: SupabaseClient) -> void:
 	super("user://supabase_local.json")
-	client = SupabaseClient.new(base_url, api_key, host)
+	client = shared_client
 	if FileAccess.file_exists(uploaded_path):
 		var d = JSON.parse_string(FileAccess.get_file_as_string(uploaded_path))
 		if d is Dictionary:

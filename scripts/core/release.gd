@@ -7,7 +7,7 @@ extends RefCounted
 ## - ADS（廣告）：插頁廣告不播；「看廣告換道具／再挑戰一次／金幣 ×2」的按鈕拿掉。
 ##   每關每天 3 次的限制原本就是為了讓玩家看廣告換次數，沒有廣告就不限次數
 ## - ONLINE（Play 遊戲服務）：排行榜改成「我的紀錄」（只有自己的成績，不顯示電腦上的假玩家）、
-##   設定頁不顯示 Google 帳號綁定
+##   （Google 帳號綁定另外看 ACCOUNT）
 ## 邏輯（Products、SaveStore、模擬服務）都還在，測試照常跑；只有畫面入口看開關。
 
 ## 2026-12-09 接好 Google Play 付款與 AdMob（addons/）：Android 版打開付費與廣告；網頁、電腦版照舊關閉
@@ -23,6 +23,8 @@ static var ADS: bool = PORTAL or OS.has_feature("android")
 static var ATTEMPT_LIMIT: bool = false
 static var IN_LEVEL_ADS: bool = ADS and not PORTAL
 const ONLINE := false
+## 2026-12-13 綁定 Google 帳號＋雲端存檔：Android 版才有；電腦上加 --account 可以用模擬帳號看畫面
+static var ACCOUNT: bool = OS.has_feature("android") or "--account" in OS.get_cmdline_user_args()
 
 ## 分享照片時附的遊戲連結（2026-12-01）；入口站版（PORTAL）規定不能放外部連結，分享時不帶
 const SHARE_URL := "https://shiba077.itch.io/blockforest"

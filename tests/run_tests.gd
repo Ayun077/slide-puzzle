@@ -69,6 +69,7 @@ func _init() -> void:
 	_run("無限模式：同一週方塊相同、掉落、堆滿結束", _test_endless)
 	_run("過關要清空托盤、每日今日規則、家具套組花色、關卡快取", _test_rules_1125)
 	_run("雲端存檔與 Google 帳號（模擬）", _test_cloud_1125)
+	_run("綁定 Google 帳號與雲端存檔對齊", _test_google_account)
 	_run("每日挑戰的今日好運與月曆集章、無限模式的連擊狂熱波次", _test_daily_endless_1125)
 	_run("玩法調整：完美過關、章末頭目、家具加成、詛咒遺物", _test_play_1125)
 	_run("各玩法的過關目標：燈籠、山路、收集顏色", _test_goals)
@@ -2069,15 +2070,81 @@ func _test_cloud_1125() -> void:
 		if FileAccess.file_exists(f):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
 	var acc = MA.new(st, cl)
-	check(acc.is_available() and not acc.is_signed_in() and not acc.save_cloud(text) and acc.load_cloud() == "", "沒綁定前不能上傳、讀不到雲端")
-	check(acc.sign_in() and acc.is_signed_in() and acc.player_name() != "", "模擬帳號綁定成功")
-	check(acc.load_cloud() == "" and acc.save_cloud(text) and acc.load_cloud() == text, "綁定後上傳、讀回同一份")
+	check(acc.is_available() and not acc.is_signed_in() and not acc.save_cloud(text, 0)["ok"] and not acc.load_cloud()["ok"], "沒綁定前不能上傳、讀不到雲端")
+	check(acc.sign_in() == "done" and acc.is_signed_in() and acc.player_name() != "", "模擬帳號綁定成功")
+	check(acc.load_cloud()["ok"] and not acc.load_cloud()["found"], "剛綁定：雲端還沒有存檔")
+	check(int(acc.save_cloud(text, 0)["rev"]) == 1 and String(acc.load_cloud()["text"]) == text, "綁定後上傳、讀回同一份")
+	check(acc.save_cloud(text, 0)["conflict"] and int(acc.save_cloud(text, 1)["rev"]) == 2, "版本對不上就不蓋掉別支手機的存檔")
 	var acc2 = MA.new(st, cl)
-	check(acc2.is_signed_in() and acc2.load_cloud() == text, "重開遊戲：綁定狀態和雲端存檔都還在")
+	check(acc2.is_signed_in() and int(acc2.load_cloud()["rev"]) == 2, "重開遊戲：綁定狀態和雲端存檔都還在")
 	for f in [st, cl]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
 	var src := FileAccess.get_file_as_string("res://project.godot")
 	check(src.contains('Account="*res://scripts/autoload/Account.gd"'), "Account 有登記成自動載入")
+
+
+## 2026-12-13：Google 綁定（Supabase）：誰新誰舊的判斷、導回網址、斷線不能弄丟身分
+func _test_google_account() -> void:
+	var CS = load("res://scripts/core/cloud_save.gd")
+	var GA = load("res://scripts/core/google_account.gd")
+	var SC = load("res://scripts/core/supabase_client.gd")
+	# 兩邊誰新
+	var st := {"rev": 3, "hash": "old", "sent": "old"}
+	check(CS.decide("x", false, "x", 9, {}) == "same", "對齊：內容一樣")
+	check(CS.decide("new", false, "old", 3, st) == "upload", "離線玩過、雲端沒變 → 上傳")
+	check(CS.decide("marks", false, "other", 4, st) == "adopt", "這支沒玩、別支手機玩過 → 換成雲端的")
+	check(CS.decide("new", true, "other", 4, st) == "ask", "兩支手機都玩過 → 問玩家")
+	check(CS.decide("new", false, "mine", 4, {"rev": 3, "hash": "old", "sent": "mine"}) == "upload", "上次其實傳到了、只是沒收到回應 → 不問，接著傳")
+	# 指紋
+	var a := SaveStore.new()
+	a.mark_cleared("a", 1, 3)
+	var h: String = CS.fingerprint(a.to_json())
+	var b := SaveStore.new()
+	b.from_json(a.to_json())
+	check(h != "" and CS.fingerprint(b.to_json()) == h, "存檔往返後指紋不變")
+	b.data["settings"]["music_vol"] = 5
+	b.data["nickname_uid"] = "u"
+	check(CS.fingerprint(b.to_json()) == h, "只改音量不算新進度")
+	b.data["unlocked"].append("x")
+	check(CS.fingerprint(b.to_json()) != h and CS.fingerprint(b.to_json(), false) == CS.fingerprint(a.to_json(), false), "解鎖標記會備份，但不算玩出新進度")
+	b.add_gold(1)
+	check(CS.fingerprint(b.to_json(), false) != CS.fingerprint(a.to_json(), false) and CS.fingerprint("壞掉") == "", "多 1 金幣就算新進度；讀不懂回傳空的")
+	# 讀回時保留這支手機的設定
+	var phone := SaveStore.new()
+	phone.data["settings"]["lang"] = "ja"
+	phone.data["online_off"] = true
+	check(CS.is_new(phone) and CS.restore(phone, CS.pack(a, 1)) and phone.is_cleared("a", 1) and phone.data["settings"]["lang"] == "ja" and phone.data["online_off"], "讀回進度，但語言和線上開關照這支手機的")
+	var paid := SaveStore.new()
+	paid.data["iap_tokens"] = ["t"]
+	check(not CS.is_new(paid) and not CS.is_new(phone), "買過東西或過過關就不算新手機，不會直接被蓋掉")
+	# PKCE（RFC 7636 附錄 B 的範例）與網址
+	check(GA.challenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk") == "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM", "驗證碼換算符合標準")
+	var v: String = GA.make_verifier()
+	check(v.length() == 96 and v != GA.make_verifier(), "驗證碼夠長、每次不同")
+	check("redirect_to=com.blockforest.game%3A%2F%2Fauth-callback" in GA.login_path(v) and not v in GA.link_path(v), "登入網址帶導回位置，不會洩漏驗證碼")
+	var cb: String = GA.CALLBACK
+	check(GA.parse_callback(cb + "?code=ab-1") == {"code": "ab-1", "error": ""}, "導回網址：成功")
+	check(GA.parse_callback(cb + "?error=server_error&error_code=identity_already_exists#error=server_error")["error"] == "identity_already_exists", "導回網址：這個 Google 綁過了")
+	check(GA.parse_callback(cb + "#error=access_denied&error_description=x")["error"] == "access_denied", "導回網址：玩家取消")
+	check(GA.parse_callback("") == {} and GA.parse_callback("https://x.invalid/?code=1") == {} and GA.parse_callback(cb) == {}, "不是登入導回的網址不處理")
+	# 身分
+	var user := {"id": "u", "email": "a@example.com", "app_metadata": {"providers": ["google"]}}
+	var s: Dictionary = SC.parse_session({"access_token": "t", "refresh_token": "r", "user": user}, 0.0)
+	check(s["google"] and s["email"] == "a@example.com" and not SC.parse_session({"access_token": "t", "user": {"id": "u"}}, 0.0)["google"], "看得出身分有沒有綁 Google")
+	check(not SC.refresh_refused(0) and not SC.refresh_refused(429) and not SC.refresh_refused(503) and SC.refresh_refused(400), "斷線、伺服器忙時保留身分；明確拒絕才換新的")
+	var path := "user://test_google_session.json"
+	var c = SC.new("https://x.invalid", "k", null, path)
+	c._store({"access_token": "t", "refresh_token": "r", "expires_in": 3600, "user": user})
+	c._store({"access_token": "t2", "refresh_token": "r2", "expires_in": 3600})
+	c.drop_access_token()
+	check(c.linked() and c.user_id() == "u" and c.email() == "a@example.com", "換新權杖、丟掉過期權杖後還是同一個綁好的帳號")
+	c.forget_session()
+	check(not c.linked(), "登出後沒有綁定")
+	# 匯出時登記導回網址
+	var link = load("res://addons/google_login_link/plugin.gd")
+	check(link != null and "google_login_link/plugin.cfg" in FileAccess.get_file_as_string("res://project.godot"), "匯出外掛有啟用")
+	var sql := FileAccess.get_file_as_string("res://docs/supabase/cloud_save.sql")
+	check("bf_save_get" in sql and "bf_save_put" in sql and "not linked" in sql, "有雲端存檔 SQL")
 
 
 ## 2026-11-25：每日挑戰的好處（今日好運、月曆集章）；無限模式的連擊、狂熱、波次、本週玩法

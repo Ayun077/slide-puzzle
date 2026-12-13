@@ -12,11 +12,14 @@ const Unlocks = preload("res://scripts/core/unlocks.gd")
 const Release = preload("res://scripts/core/release.gd")
 
 var service: LeaderboardService
+var client: SupabaseLeaderboard.SupabaseClient  # 整個遊戲共用一個（排行榜、統計、Google 綁定）：各開各的會互相搶著換新權杖（沒有線上設定時是 null）
 var analytics: Analytics  # 數據紀錄（不含個人資料）（沒有線上設定時是 null）
 const EVENTS_QUEUE := "user://events_queue.json"  # Analytics 的預設排隊檔
 
 
 func _ready() -> void:
+	if OnlineConfig.ready():
+		client = SupabaseLeaderboard.SupabaseClient.new(OnlineConfig.SUPABASE_URL, OnlineConfig.SUPABASE_KEY, self)
 	_setup(true)
 
 
@@ -25,9 +28,9 @@ func _setup(launching: bool = false) -> void:
 	analytics = null
 	if OnlineConfig.ready() and not online_off():
 		# 2026-11-27 開發者選 Supabase：所有平台（網頁、itch、CrazyGames、手機）共用關卡最快完美通關排行榜
-		service = SupabaseLeaderboard.new(OnlineConfig.SUPABASE_URL, OnlineConfig.SUPABASE_KEY, self)
+		service = SupabaseLeaderboard.new(client)
 		var plat := OS.get_name().to_lower() + ("-cg" if Release.PORTAL else "")
-		analytics = Analytics.new((service as SupabaseLeaderboard).client, plat, String(ProjectSettings.get_setting("application/config/version", "")))
+		analytics = Analytics.new(client, plat, String(ProjectSettings.get_setting("application/config/version", "")))
 		_sync_pending.call_deferred()
 		if launching:
 			_track_open.call_deferred()
@@ -55,7 +58,7 @@ func set_online(on: bool) -> void:
 func delete_online_data() -> Dictionary:
 	if not OnlineConfig.ready():
 		return {"ok": true, "reason": ""}
-	var s: SupabaseLeaderboard = service if service is SupabaseLeaderboard else SupabaseLeaderboard.new(OnlineConfig.SUPABASE_URL, OnlineConfig.SUPABASE_KEY, self)
+	var s: SupabaseLeaderboard = service if service is SupabaseLeaderboard else SupabaseLeaderboard.new(client)
 	var r: Dictionary = await s.delete_account()
 	if r["ok"]:
 		if analytics:
@@ -66,7 +69,14 @@ func delete_online_data() -> Dictionary:
 		SaveData.store.data["online_off"] = true
 		SaveData.save_data()
 		_setup()
+		Account.forget()  # 雲端存檔和 Google 綁定也跟著帳號刪掉了
 	return r
+
+
+## 換了身分或讀回雲端存檔之後：成績和名字重新跟伺服器對一次
+func resync() -> void:
+	if level_online():
+		_sync_pending()
 
 
 ## 啟動時把還沒上傳的第一次完美耗時補上去（之前離線、或改版前就有的紀錄）
