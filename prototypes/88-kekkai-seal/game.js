@@ -6407,7 +6407,7 @@
     return pool[idx];
   }
 
-  /** 卷末供詞要先聽完同卷其餘供詞；全書最後一則（last）還要聽完前九卷的卷末。可以聽時回傳 null */
+  /** 卷末供詞要先聽完同卷其餘供詞；墨丸那條線的最後一則（last，卷九鵺）還要聽完前面各卷的卷末。可以聽時回傳 null */
   function gaidenGate(y) {
     const g = YOKAI_GAIDEN[y.id];
     if (!g || !g.finale) return null;
@@ -6415,7 +6415,7 @@
     const read = others.filter((o) => meta.gaiden.includes(o.id)).length;
     if (read < others.length) return { read, total: others.length };
     if (!g.last) return null;
-    const finales = Object.keys(YOKAI_GAIDEN).filter((id) => id !== y.id && YOKAI_GAIDEN[id].finale);
+    const finales = YOKAI_CATALOG.filter((o) => o.vol < y.vol && YOKAI_GAIDEN[o.id] && YOKAI_GAIDEN[o.id].finale).map((o) => o.id);
     const heard = finales.filter((id) => meta.gaiden.includes(id)).length;
     return heard < finales.length ? { read: heard, total: finales.length, last: true } : null;
   }
@@ -6454,7 +6454,7 @@
         const gcost = gaidenCost();
         const testimony = typeof YOKAI_GAIDEN[y.id] !== 'string';
         const gate = gaidenGate(y);
-        if (gate && gate.last) gb.textContent = `先聽完前九卷的卷末供詞（${gate.read}/${gate.total}）`;
+        if (gate && gate.last) gb.textContent = `先聽完前八卷的卷末供詞（${gate.read}/${gate.total}）`;
         else if (gate) gb.textContent = `先聽完本卷其餘供詞（${gate.read}/${gate.total}）`;
         else gb.innerHTML = (testimony ? '<span>聽供詞</span>' : '<span>讀外傳</span>') + (gcost > 0 ? magatamaHtml(gcost, 'sm') : '');
         gb.disabled = !!gate || meta.magatama < gcost;
