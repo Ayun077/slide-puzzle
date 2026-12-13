@@ -7836,6 +7836,7 @@
     if (pts || jar) persist();
     return [pts ? L(`通行證 +${pts} 點`, `パス +${pts}`, `Pass +${pts}`) : '', jar ? L(`儲錢罐 +${jar} 錠`, `貯金壺 +${jar}`, `Jar +${jar}`) : ''].filter(Boolean).join('　');
   }
+  // 版面是「集印帳」（2026-12-13 使用者選定 A 版）：升一階蓋一個朱印，白底免費、金底付費
   function buildPassCard() {
     const ps = passState(), se = passSeason(), test = walletTest();
     walletRefresh(() => { if (activeTab === 'shop' && !hubView.classList.contains('hidden')) renderHub(); });
@@ -7844,11 +7845,8 @@
     const mn = PASS_MONTHS[se.m - 1];
     const titleIt = VS_COS.title.find(x => x.pass === se.m);
     const card = document.createElement('div');
-    card.className = 'charm-pouch pass-card full-span-card';
-    card.innerHTML = `<div class="charm-pouch-head"><strong>${L(`賽季通行證・${mn[0]}`, `シーズンパス・${mn[1]}`, `Season Pass · ${mn[2]}`)}</strong><span>${L(`第 ${lv}/${N} 階・${ps.pts} 點`, `${lv}/${N} 段・${ps.pts}`, `Tier ${lv}/${N} · ${ps.pts} pts`)}</span></div>
-      <div class="pass-bar"><i style="width:${Math.min(100, ps.pts / (PASS.step * N) * 100)}%"></i></div>
-      <p class="pass-hint">${lv >= N ? L('本季已滿階', '今季は最終段に到達', 'Season complete')
-        : L(`再 <b>${PASS.step * (lv + 1) - ps.pts}</b> 點升第 ${lv + 1} 階`, `次の段まであと <b>${PASS.step * (lv + 1) - ps.pts}</b>`, `<b>${PASS.step * (lv + 1) - ps.pts}</b> pts to tier ${lv + 1}`)}</p>
+    card.className = 'pass-card full-span-card';
+    card.innerHTML = `<div class="pass-head"><strong>${L(`${mn[0]}・集印帳`, `${mn[1]}・集印帳`, `${mn[2]} Stamp Book`)}</strong><span>${L(`${lv}／${N} 印・${ps.pts} 點`, `${lv}／${N} 印・${ps.pts}`, `${lv}/${N} · ${ps.pts} pts`)}</span></div>
       <div class="pass-grid"></div><div class="pass-act"></div>`;
     const road = card.querySelector('.pass-grid');
     for (let i = 0; i < N; i++) {
@@ -7859,14 +7857,16 @@
       const paidTxt = isTitle ? L(titleIt.zh, titleIt.ja, titleIt.en) : L(`${PASS.paid[i]} 錠`, `${PASS.paid[i]}`, `${PASS.paid[i]}`);
       const cell = document.createElement('button');
       cell.type = 'button';
-      cell.className = `pass-cell ${canF || canP ? 'next' : reached ? 'on' : 'locked'}${isTitle ? ' last' : ''}`;
-      // 單位改畫小圖示（金錠＝金條、御用金＝小判），不再寫「御用金」三個字被擠成兩行
-      const unit = '<i class="pu ingot"></i>';
-      const goldF = walletOn() && PASS_GOLD_FREE.includes(i), gUnit = '<i class="pu koban"></i>';
-      const mark = (got, open) => got ? '<em class="pass-mark ok">✓</em>' : open ? `<em class="pass-mark go">${L('領', '受取', 'Claim')}</em>` : '';
-      cell.innerHTML = `<i class="pass-no">${i + 1}</i>` +
-        `<span class="pass-row ${fGot ? 'got' : ''}${goldF ? ' koban' : ''}"><b>${PASS.free[i]}<small>${goldF ? gUnit : unit}</small></b>${mark(fGot, canF)}</span>` +
-        `<span class="pass-row paid ${pGot ? 'got' : ''} ${ps.paid ? '' : 'shut'}">${isTitle ? `<b class="pass-title"><small>${L('頭銜', '称号', 'Title')}</small>${escHtml(paidTxt)}</b>` : `<b>${PASS.paid[i]}<small>${walletOn() ? gUnit : unit}</small></b>`}${mark(pGot, canP)}</span>`;
+      cell.className = 'pass-cell';
+      const goldF = walletOn() && PASS_GOLD_FREE.includes(i);
+      const unit = k => `<i class="pu ${k ? 'koban' : 'ingot'}"></i>`;
+      const open = canF || canP;
+      // 朱印：紅底「領」＝有東西可拿，空心「濟」＝這一階能拿的都拿了
+      const top = open ? `<em class="pass-stamp go">${L('領', '受取', 'GET')}</em>` : reached ? `<em class="pass-stamp">${L('濟', '済', 'OK')}</em>` : i + 1;
+      cell.innerHTML = `<span class="pass-sq">${top}</span>` +
+        `<span class="pass-row${fGot ? ' got' : ''}">${PASS.free[i]}${unit(goldF)}</span>` +
+        `<span class="pass-row paid${pGot ? ' got' : ''}${isTitle ? ' title' : ''}">${isTitle ? escHtml(paidTxt) : `${PASS.paid[i]}${unit(walletOn())}`}</span>`;
+      cell.setAttribute('aria-label', L(`第 ${i + 1} 階：免費 ${PASS.free[i]}，付費線 ${paidTxt}${open ? '，可領取' : ''}`, `${i + 1}段：無料 ${PASS.free[i]}、有料 ${paidTxt}`, `Tier ${i + 1}: free ${PASS.free[i]}, paid ${paidTxt}${open ? ', ready to claim' : ''}`));
       cell.addEventListener('click', async () => {
         if (!canF && !canP) { sfxLockClink(); return; }
         if (walletOn()) {
@@ -7891,12 +7891,6 @@
       });
       road.appendChild(cell);
     }
-    const legend = document.createElement('div');
-    legend.className = 'pass-legend';
-    legend.innerHTML = walletOn()
-      ? `<span><i class="sw free"></i>${L('上：免費線', '上：無料', 'Top: free')}</span><span><i class="sw paid"></i>${L('下：付費線', '下：有料', 'Bottom: paid')}</span><span><i class="pu ingot"></i>${L('金錠', '金塊', 'Ingot')}</span><span><i class="pu koban"></i>${L('御用金', '御用金', 'Koban')}</span>`
-      : `<span><i class="sw free"></i>${L('上：免費線', '上：無料', 'Top: free')}</span><span><i class="sw paid"></i>${L('下：付費線', '下：有料', 'Bottom: paid')}</span><span><i class="pu ingot"></i>${L('金錠', '金塊', 'Ingot')}</span>`;
-    road.after(legend);
     const act = card.querySelector('.pass-act');
     const rule = document.createElement('button');
     rule.type = 'button'; rule.className = 'enamel-btn secondary';
@@ -7904,7 +7898,7 @@
     rule.addEventListener('click', () => openModeSheet({
       icon: 'pass', title: L('賽季通行證', 'シーズンパス', 'Season Pass'), badge: `NT$${PASS.price}`,
       sheet: () => ({ info: [
-        L(`每 ${PASS.step} 點升一階，共 ${N} 階。`, `${PASS.step} ごとに1段、全${N}段。`, `One tier per ${PASS.step} points, ${N} tiers.`),
+        L(`每 ${PASS.step} 點升一階、蓋一個印，共 ${N} 階。白底是免費獎勵，金底是付費線獎勵。`, `${PASS.step} ごとに1段で印をひとつ、全${N}段。白は無料、金は有料ライン。`, `One stamp per ${PASS.step} points, ${N} tiers. White rows are free, gold rows are the paid track.`),
         L(`對戰：線上贏一場 +${PASS.onlineWin}、輸一場 +${PASS.onlineLose}，贏店內師傅 +${PASS.botWin}。`, `対戦：オンライン勝利 +${PASS.onlineWin}、敗北 +${PASS.onlineLose}、師匠に勝利 +${PASS.botWin}。`, `Versus: online win +${PASS.onlineWin}, loss +${PASS.onlineLose}, house master win +${PASS.botWin}.`),
         L(`其他：闖關首次過關 +${PASS.firstClear}、重打過關 +${PASS.reClear}；每日番付當天第一次完納 +${PASS.daily}；無盡每過一波 +${PASS.endlessWave}（一場最多 +${PASS.endlessCap}）；手帖懸賞每領一個 +${PASS.quest}。`, `その他：初クリア +${PASS.firstClear}、再クリア +${PASS.reClear}、日替わり初完納 +${PASS.daily}、無限は1波 +${PASS.endlessWave}（最大 +${PASS.endlessCap}）、手帖の懸賞1件 +${PASS.quest}。`, `Other: first stage clear +${PASS.firstClear}, repeat clear +${PASS.reClear}; first daily clear of the day +${PASS.daily}; endless +${PASS.endlessWave} per wave (max +${PASS.endlessCap}); each codex quest +${PASS.quest}.`),
         L(`免費線每階都能領金錠。開通付費線（NT$${PASS.price}）後，每階再多領一份，滿階送當月限定頭銜「${titleIt.zh}」。`, `無料ラインは毎段金塊。有料ライン（NT$${PASS.price}）は追加報酬と今月限定称号「${titleIt.ja}」。`, `The free track pays ingots every tier. The paid track (NT$${PASS.price}) adds a second reward per tier and this month's exclusive title.`),
@@ -7914,6 +7908,11 @@
     act.appendChild(rule);
     const buy = document.createElement('button');
     buy.type = 'button';
+    const back = PASS.paid.slice(0, lv).reduce((a, x) => a + (Number(x) || 0), 0);
+    const total = PASS.paid.reduce((a, x) => a + (Number(x) || 0), 0);
+    const buySub = back > 0
+      ? L(`現在開通立刻補領 ${back.toLocaleString()} ${goldUnit()}`, `今なら ${back.toLocaleString()} ${goldUnit()} をすぐ受取`, `Claim ${back.toLocaleString()} ${goldUnit()} right away`)
+      : L(`整季 ${total.toLocaleString()} ${goldUnit()}＋限定頭銜`, `計 ${total.toLocaleString()} ${goldUnit()}＋限定称号`, `${total.toLocaleString()} ${goldUnit()} + exclusive title`);
     if (ps.paid) { buy.className = 'enamel-btn active-eq'; buy.textContent = L('付費線已開通', '有料ライン開通済み', 'Paid track active'); buy.disabled = true; }
     else if (test) {
       buy.className = 'enamel-btn primary'; buy.textContent = L('試玩期間：先開通付費線', '試遊期間：有料ラインを開通', 'Test period: unlock paid track');
@@ -7933,6 +7932,7 @@
       buy.textContent = L(`開通付費線 ${pp}・上架後開放`, `有料ライン ${pp}・近日`, `Paid track ${pp} · after launch`);
       buy.disabled = true;
     }
+    if (!ps.paid) { const sm = document.createElement('small'); sm.textContent = buySub; buy.appendChild(sm); }
     act.appendChild(buy);
     return card;
   }
