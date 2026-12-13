@@ -1546,6 +1546,13 @@
 
     // Layer 0: 毛邊和紙底板（整張盤面鋪在和紙上）
     const washiPad = 10;
+    // 木框：跟主頁圓窗同一組木色（深木＋淺木邊＋金線）
+    [['wood-dark', 15.5, 9], ['wood-light', 19.4, 1.8], ['wood-gold', 20.8, 0.9]].forEach(([cls, off, sw]) => {
+      boardSvg.appendChild(createSvgEl('rect', {
+        x: PAD - off, y: PAD - off, width: cols * CELL + off * 2, height: rows * CELL + off * 2,
+        rx: 5, fill: 'none', 'stroke-width': sw, class: `board-wood ${cls}`, 'pointer-events': 'none'
+      }));
+    });
     boardSvg.appendChild(
       createSvgEl('rect', {
         x: PAD - washiPad,

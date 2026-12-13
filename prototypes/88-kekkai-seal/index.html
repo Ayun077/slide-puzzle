@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=104" />
+  <link rel="stylesheet" href="style.css?v=105" />
 </head>
 <body data-theme="kachiiro-yakou">
   <!-- Shared Atmospheric Altar Backdrop (Rotating Japanese Compass + Drifting Spirit Dust) -->
@@ -225,19 +225,38 @@
        Immersive Kekkai Altar Gameplay Stage
        ========================================================= -->
   <main class="app-shell hidden" id="appShell">
-    <!-- Minimal Floating Header -->
+    <!-- 頂端注連繩：跟主頁同一條（2026-12-13 關卡頁與主頁統一風格） -->
+    <div class="stage-shimenawa" aria-hidden="true">
+      <svg class="shimenawa-svg" viewBox="0 0 420 46" preserveAspectRatio="none">
+        <path d="M-8,10 Q210,20 428,10" fill="none" stroke="#5a4228" stroke-width="13" stroke-linecap="round" />
+        <path d="M-8,10 Q210,20 428,10" fill="none" stroke="#b8935e" stroke-width="10" stroke-dasharray="9 7" stroke-linecap="round" />
+        <path d="M-8,10 Q210,20 428,10" fill="none" stroke="#7d5f3a" stroke-width="10" stroke-dasharray="9 7" stroke-dashoffset="8" stroke-linecap="round" />
+        <path d="M-8,7 Q210,17 428,7" fill="none" stroke="rgba(255,236,200,0.28)" stroke-width="2" />
+        <g class="shide-sway" style="transform-origin: 57px 15px;"><rect x="53" y="15" width="7.5" height="8.5" rx="0.5" fill="#f3ecda" stroke="rgba(70,52,32,0.28)" stroke-width="0.7" /><rect x="57" y="23" width="7.5" height="8.5" rx="0.5" fill="#f3ecda" stroke="rgba(70,52,32,0.28)" stroke-width="0.7" /><rect x="52" y="31" width="7.5" height="8.5" rx="0.5" fill="#f3ecda" stroke="rgba(70,52,32,0.28)" stroke-width="0.7" /></g>
+        <g class="shide-sway shide-delay-1" style="transform-origin: 272px 16px;"><rect x="268" y="16" width="7.5" height="8.5" rx="0.5" fill="#f3ecda" stroke="rgba(70,52,32,0.28)" stroke-width="0.7" /><rect x="272" y="24" width="7.5" height="8.5" rx="0.5" fill="#f3ecda" stroke="rgba(70,52,32,0.28)" stroke-width="0.7" /><rect x="267" y="32" width="7.5" height="8.5" rx="0.5" fill="#f3ecda" stroke="rgba(70,52,32,0.28)" stroke-width="0.7" /></g>
+      </svg>
+    </div>
+
     <header class="altar-header">
-      <button class="altar-back-btn" id="backHomeBtn" type="button" title="返回主頁">
+      <button class="stage-tag stage-tag-home" id="backHomeBtn" type="button" title="返回主頁" aria-label="返回主頁">
         <span class="brand-seal">封</span>
-        <span class="altar-back-label">主頁</span>
+        <span class="stage-tag-txt">主頁</span>
       </button>
+      <section class="altar-title-strip">
+        <div class="altar-title-left">
+          <div class="altar-meta-row">
+            <span class="stage-no" id="levelIndicator">1/30</span>
+            <span class="stage-chapter" id="stageChapter">卷一・夜路行燈</span>
+          </div>
+          <h1 class="stage-title" id="stageTitle">末班車的紅線</h1>
+          <span class="status-pill" id="statusPill">佈陣中</span>
+          <p class="stage-subtitle" id="stageSubtitle">點選格子劃定封印區，以單一閉合紅線封住妖怪</p>
+        </div>
+      </section>
       <div class="top-actions">
-        <button class="icon-btn text-pill-btn" id="openRulesBtn" type="button">法則</button>
-        <button class="level-pill-btn" id="openLevelsBtn" type="button">
-          <span>百鬼錄</span>
-          <span class="level-pill-badge" id="levelIndicator">1/30</span>
-        </button>
-        <button class="icon-btn text-pill-btn" id="soundToggleBtn" type="button" aria-label="音量設定">音</button>
+        <button class="stage-tag" id="openRulesBtn" type="button" title="法則" aria-label="法則"><span class="stage-tag-txt">法則</span></button>
+        <button class="stage-tag" id="openLevelsBtn" type="button" title="百鬼錄" aria-label="百鬼錄"><span class="stage-tag-txt">百鬼錄</span></button>
+        <button class="stage-tag stage-tag-txt" id="soundToggleBtn" type="button" aria-label="音量設定">音</button>
         <div class="stage-audio-pop hidden" id="stageAudioPop" role="dialog" aria-label="音量設定">
           <div class="home-settings-row"><span>聲音</span><button class="icon-btn text-pill-btn" id="stageMuteBtn" type="button">音・開</button></div>
           <div class="home-settings-row vol-row"><span>音樂</span><input class="vol-slider" id="stageBgmSlider" type="range" min="0" max="100" step="5" value="70" aria-label="音樂音量" /><span class="vol-val" id="stageBgmVal">70%</span></div>
@@ -245,18 +264,6 @@
         </div>
       </div>
     </header>
-
-    <!-- Borderless Floating Altar Title + Vertical Calligraphy -->
-    <section class="altar-title-strip">
-      <div class="altar-title-left">
-        <div class="altar-meta-row">
-          <span class="stage-chapter" id="stageChapter">卷一・夜路行燈</span>
-          <span class="status-pill" id="statusPill">佈陣中</span>
-        </div>
-        <h1 class="stage-title" id="stageTitle">末班車的紅線</h1>
-        <p class="stage-subtitle" id="stageSubtitle">點選格子劃定封印區，以單一閉合紅線封住妖怪</p>
-      </div>
-    </section>
 
     <!-- 夜巡進度列：無盡委託才顯示 -->
     <section class="night-strip hidden" id="nightStrip">
@@ -315,7 +322,8 @@
         <div class="spirit-power hidden" id="spiritPower" title="剩餘靈火"></div>
       </div>
       <div class="item-pop hidden" id="itemPop" role="dialog" aria-label="道具袋"></div>
-      <div class="action-group">
+      <div class="action-group stage-shelf">
+        <span class="stage-plank" aria-hidden="true"></span>
         <button class="act-btn util-btn" id="undoBtn" type="button" title="復原" aria-label="復原">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M9 14L4 9l5-5" />
@@ -726,7 +734,7 @@
   <script src="poke-sfx.js?v=2"></script>
   <script src="audio.js?v=19"></script>
   <script src="platform.js?v=4"></script>
-  <script src="game.js?v=101"></script>
+  <script src="game.js?v=102"></script>
   <script src="cloud.js?v=2"></script>
   <script src="i18n/en.js?v=42"></script>
   <script src="i18n/ja.js?v=41"></script>
