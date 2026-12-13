@@ -58,8 +58,13 @@ for (const [red, blue] of [[null, 'wide'], [null, 'spare'], [null, 'toll'], ['to
   let seed = `charm-${red}-${blue}`;
   let m = match(10, seed, charms);
   for (let k = 1; blue.startsWith('spare') && m.round < 3 && k < 12; k++) { seed = `charm-${blue}-${k}`; m = match(10, seed, charms); }
+  let without = replayVersus(fresh(), { stageId: 10, seed, log: m.log, endStep: m.step, charms: [charms[0], []] });
+  // 招福鈴只在撞到幸運釘時生效：那一場剛好沒撞到就換種子（三個種子都沒差別才算壞掉）
+  for (let k = 1; blue === 'bell' && JSON.stringify(without.cash) === JSON.stringify(m.cash) && k <= 3; k++) {
+    seed = `charm-bell-${k}`; m = match(10, seed, charms);
+    without = replayVersus(fresh(), { stageId: 10, seed, log: m.log, endStep: m.step, charms: [charms[0], []] });
+  }
   const same = replayVersus(fresh(), { stageId: 10, seed, log: m.log, endStep: m.step, charms });
-  const without = replayVersus(fresh(), { stageId: 10, seed, log: m.log, endStep: m.step, charms: [charms[0], []] });
   const ok = m.phase === 'over'
     && JSON.stringify([same.wins, same.cash]) === JSON.stringify([m.wins, m.cash])
     && JSON.stringify(without.cash) !== JSON.stringify(m.cash);

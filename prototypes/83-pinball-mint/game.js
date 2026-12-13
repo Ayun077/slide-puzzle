@@ -688,6 +688,11 @@
       { zh: '「上台吧。這一局打完，帳就兩清。」', ja: '「台に着きたまえ。この一局で、勘定は終わりだ。」', en: '"Take the board. When this game ends, the account is settled."' }
     ]
   ];
+  // 首領說話時名字前面標出身分，第一次見面就知道他是哪一區的對手
+  function bossWho(ch) {
+    const ci = CHAPTER_I18N[ch] || CHAPTER_I18N[0], rg = x => String(x).split(/[·・.]/).pop().trim(), n = T(CHAPTER_STORY[ch], 'boss');
+    return L(`${rg(ci.zh)}首領・${n}`, `${rg(ci.ja)}の大将・${n}`, `${rg(ci.en)} Boss: ${n}`);
+  }
   // 旅途一幕的台詞：旁白一句，接著引路人開口
   function chapterJourneyLines(ch) {
     const st = CHAPTER_STORY[ch];
@@ -1826,15 +1831,26 @@
     try {
       const ac = getAudio();
       const now = ac.currentTime;
+      // 低音：機台木箱被拍一下的悶響
       const o = ac.createOscillator();
       const g = ac.createGain();
       o.type = 'triangle';
-      o.frequency.setValueAtTime(110, now);
-      o.frequency.exponentialRampToValueAtTime(48, now + 0.085);
-      g.gain.setValueAtTime(0.08 * sfxScale(), now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      o.frequency.setValueAtTime(150, now);
+      o.frequency.exponentialRampToValueAtTime(46, now + 0.16);
+      g.gain.setValueAtTime(0.26 * sfxScale(), now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
       o.connect(g); g.connect(ac.destination);
-      o.start(now); o.stop(now + 0.095);
+      o.start(now); o.stop(now + 0.21);
+      // 手掌拍在木頭上的短促雜音
+      const len = Math.floor(ac.sampleRate * 0.05);
+      const buf = ac.createBuffer(1, len, ac.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+      const n = ac.createBufferSource(); n.buffer = buf;
+      const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1500;
+      const ng = ac.createGain(); ng.gain.value = 0.22 * sfxScale();
+      n.connect(f); f.connect(ng); ng.connect(ac.destination);
+      n.start(now);
     } catch (_) {}
   }
 
@@ -2134,21 +2150,21 @@
 
   const MARBLES = [
     { id: 'brass',  name: '開元方孔錢', nameJa: '開元通宝玉',   nameEn: 'Brass Coin',   price: 0,   baseCol: '#c9973b', hiCol: '#f5dc8c', r: 12,   baseVal: 11, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '均衡改裝', tagJa: '改造特化',     tagEn: 'Modder',        stat: '每波免費拔釘 +1 · 每裝 1 零件初值 +2', statJa: '各波釘抜き +1・装着パーツ毎に初値 +2', statEn: '+1 pull/wave · +2 base val per modded peg' },
-    { id: 'glass',  name: '昭和紅白玉', nameJa: '昭和紅白玉',   nameEn: 'Showa Glass',  price: 140, baseCol: '#a82b24', hiCol: '#f7ebd2', r: 10.5, baseVal: 10, bounce: 0.97, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '高彈連擊', tagJa: '高反発連鎖',   tagEn: 'Bounce',        stat: '每 4 連擊上抬並幣值 x1.10（至多 3 次）· 12 連以上落袋 x1.35', statJa: '4連鎖毎に上昇＆価値 x1.10（最大3回）・12連鎖以上で入賞 x1.35', statEn: 'Lift & x1.10 val/4 combos (max 3) · x1.35 at 12+' },
+    { id: 'glass',  name: '昭和紅白玉', nameJa: '昭和紅白玉',   nameEn: 'Showa Glass',  price: 140, baseCol: '#a82b24', hiCol: '#f7ebd2', r: 10.5, baseVal: 10, bounce: 0.97, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 0.77,    tag: '高彈連擊', tagJa: '高反発連鎖',   tagEn: 'Bounce',        stat: '每 4 連擊上抬並幣值 x1.10（至多 3 次）· 12 連以上落袋 x1.35', statJa: '4連鎖毎に上昇＆価値 x1.10（最大3回）・12連鎖以上で入賞 x1.35', statEn: 'Lift & x1.10 val/4 combos (max 3) · x1.35 at 12+' },
     { id: 'iron',   name: '重磅黑鐵丸', nameJa: '重砲黒鉄丸',   nameEn: 'Heavy Iron',   price: 220, baseCol: '#3f444a', hiCol: '#9aa1ab', r: 14,   baseVal: 13, bounce: 0.68, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1.18, tag: '重壓破風', tagJa: '重砲耐風',     tagEn: 'Crusher',       stat: '免疫風雪 · 大銅釘賞金 x3 · 撞大釘/零件球值 +$6', statJa: '風雪無効・大銅釘賞金3倍・大釘衝突で玉価値 +$6', statEn: 'Wind-immune · 3x brass peg · +$6 val/big hit' },
-    { id: 'taichi', name: '陰陽雙核珠', nameJa: '陰陽双核玉',   nameEn: 'Taichi Twin',  price: 380, baseCol: '#1f5e63', hiCol: '#f3e6cb', r: 11,   baseVal: 11, bounce: 0.82, hitBonus: 0, splitChance: 0.35, slotAdd: 0, gravScale: 1,    tag: '人海分裂', tagJa: '分裂人海',     tagEn: 'Swarm',         stat: '35% 雙珠齊發（副珠 65% 初值）· 風車多生 +1 顆分身球', statJa: '35%で二玉発射（副玉65%）＆風車で分身 +1 玉', statEn: '35% twin-launch (65% val) · +1 extra ball on Split' },
-    { id: 'koban',  name: '慶長小判珠', nameJa: '慶長小判玉',   nameEn: 'Koban Gold',   price: 620, baseCol: '#deb02c', hiCol: '#fff0a3', r: 12,   baseVal: 11, bounce: 0.80, hitBonus: 3, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '零件印鈔', tagJa: 'パーツ直稼ぎ', tagEn: 'Cash Engine',   stat: '撞擊改裝零件即進帳 +$30 × 星數 現金', statJa: '改造パーツ衝突ごとに即 +$30 × 星数の現金', statEn: '+$30 x stars instant cash per modded part' },
-    { id: 'amber',  name: '琥珀松脂珠', nameJa: '琥珀松脂玉',   nameEn: 'Amber Resin',  price: 950, baseCol: '#c76d1d', hiCol: '#ffe29a', r: 12,   baseVal: 11, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.93, tag: '細釘養球', tagJa: '小釘育成',     tagEn: 'Pin Scaler',    stat: '細銅釘幣值 +$8 且 35% 額外生金 +$20', statJa: '小銅釘で玉価値 +$8＆35%で追加 +$20 現金', statEn: 'Fine pins +$8 val & 35% chance +$20 cash' },
-    { id: 'jade',   name: '古渡翠玉珠', nameJa: '古渡翡翠玉',   nameEn: 'Antique Jade', price: 1400, baseCol: '#1c5e48', hiCol: '#98d6be', r: 12,   baseVal: 12, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 3, gravScale: 1,    tag: '全袋穩賺', tagJa: '全袋強化',     tagEn: 'Slot Master',   stat: '唯一全底袋倍率 +3 · 落邊袋 45% 自動開花瓣', statJa: '唯一の全ポケット倍率 +3・端入賞45%で開花', statEn: 'Unique +3 all slots · 45% side-slot petal' },
-    { id: 'sakura', name: '夜櫻硝子玉', nameJa: '夜桜硝子玉',   nameEn: 'Yozakura',     price: 2000, baseCol: '#b84b68', hiCol: '#ffe6ec', r: 11,   baseVal: 11, bounce: 0.86, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.82, tag: '花瓣爆發', tagJa: '花弁爆発',     tagEn: 'Tulip Burst',   stat: '開瓣落袋 x1.65 · 50% 保留花瓣不消耗', statJa: '開花時入賞 x1.65・50%で花弁を消費しない', statEn: 'x1.65 if tulip open · 50% keep petal' },
-    { id: 'lucky7', name: '七福赤金珠', nameJa: '七福赤金玉',   nameEn: 'Lucky Seven',  price: 2800, baseCol: '#9e1f1b', hiCol: '#fde047', r: 12,   baseVal: 12, bounce: 0.83, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '七連暴擊', tagJa: '七連鎖爆撃',   tagEn: 'Lucky 7',       stat: '每 7 連擊爆 +$77 現金且幣值 x1.35', statJa: '7連鎖ごとに +$77 現金＆価値 x1.35', statEn: 'Every 7 combos: +$77 cash & x1.35 val' },
-    { id: 'shogun', name: '天下布武印', nameJa: '天下布武印',   nameEn: 'Shogun Seal',  price: 3800, baseCol: '#241c24', hiCol: '#f0d078', r: 12.5, baseVal: 10, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '御守大成', tagJa: '縁起物特化',   tagEn: 'Relic Scaling', stat: '進局贈 1 御守 · 每級御守初值 +6 且過波重抽半價', statJa: '開幕縁起物 +1・各Lvで初値 +6＆引き直し半額', statEn: '+1 start relic · +6 val/lv · 50% off reroll' }
+    { id: 'taichi', name: '陰陽雙核珠', nameJa: '陰陽双核玉',   nameEn: 'Taichi Twin',  price: 380, baseCol: '#1f5e63', hiCol: '#f3e6cb', r: 11,   baseVal: 11, bounce: 0.82, hitBonus: 0, splitChance: 0.35, slotAdd: 0, gravScale: 1, payMult: 1.25,    tag: '人海分裂', tagJa: '分裂人海',     tagEn: 'Swarm',         stat: '35% 雙珠齊發（副珠 65% 初值）· 風車多生 +1 顆分身球', statJa: '35%で二玉発射（副玉65%）＆風車で分身 +1 玉', statEn: '35% twin-launch (65% val) · +1 extra ball on Split' },
+    { id: 'koban',  name: '慶長小判珠', nameJa: '慶長小判玉',   nameEn: 'Koban Gold',   price: 620, baseCol: '#deb02c', hiCol: '#fff0a3', r: 12,   baseVal: 11, bounce: 0.80, hitBonus: 3, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.3,    tag: '零件印鈔', tagJa: 'パーツ直稼ぎ', tagEn: 'Cash Engine',   stat: '撞擊改裝零件即進帳 +$30 × 星數 現金', statJa: '改造パーツ衝突ごとに即 +$30 × 星数の現金', statEn: '+$30 x stars instant cash per modded part' },
+    { id: 'amber',  name: '琥珀松脂珠', nameJa: '琥珀松脂玉',   nameEn: 'Amber Resin',  price: 950, baseCol: '#c76d1d', hiCol: '#ffe29a', r: 12,   baseVal: 11, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.93, payMult: 1.05, tag: '細釘養球', tagJa: '小釘育成',     tagEn: 'Pin Scaler',    stat: '細銅釘幣值 +$8 且 35% 額外生金 +$20', statJa: '小銅釘で玉価値 +$8＆35%で追加 +$20 現金', statEn: 'Fine pins +$8 val & 35% chance +$20 cash' },
+    { id: 'jade',   name: '古渡翠玉珠', nameJa: '古渡翡翠玉',   nameEn: 'Antique Jade', price: 1400, baseCol: '#1c5e48', hiCol: '#98d6be', r: 12,   baseVal: 12, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 3, gravScale: 1, payMult: 1.3,    tag: '全袋穩賺', tagJa: '全袋強化',     tagEn: 'Slot Master',   stat: '唯一全底袋倍率 +3 · 落邊袋 45% 自動開花瓣', statJa: '唯一の全ポケット倍率 +3・端入賞45%で開花', statEn: 'Unique +3 all slots · 45% side-slot petal' },
+    { id: 'sakura', name: '夜櫻硝子玉', nameJa: '夜桜硝子玉',   nameEn: 'Yozakura',     price: 2000, baseCol: '#b84b68', hiCol: '#ffe6ec', r: 11,   baseVal: 11, bounce: 0.86, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.82, payMult: 1.35, tag: '花瓣爆發', tagJa: '花弁爆発',     tagEn: 'Tulip Burst',   stat: '開瓣落袋 x1.65 · 50% 保留花瓣不消耗', statJa: '開花時入賞 x1.65・50%で花弁を消費しない', statEn: 'x1.65 if tulip open · 50% keep petal' },
+    { id: 'lucky7', name: '七福赤金珠', nameJa: '七福赤金玉',   nameEn: 'Lucky Seven',  price: 2800, baseCol: '#9e1f1b', hiCol: '#fde047', r: 12,   baseVal: 12, bounce: 0.83, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.55,    tag: '七連暴擊', tagJa: '七連鎖爆撃',   tagEn: 'Lucky 7',       stat: '每 7 連擊爆 +$77 現金且幣值 x1.35', statJa: '7連鎖ごとに +$77 現金＆価値 x1.35', statEn: 'Every 7 combos: +$77 cash & x1.35 val' },
+    { id: 'shogun', name: '天下布武印', nameJa: '天下布武印',   nameEn: 'Shogun Seal',  price: 3800, baseCol: '#241c24', hiCol: '#f0d078', r: 12.5, baseVal: 10, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.5,    tag: '御守大成', tagJa: '縁起物特化',   tagEn: 'Relic Scaling', stat: '進局贈 1 御守 · 每級御守初值 +6 且過波重抽半價', statJa: '開幕縁起物 +1・各Lvで初値 +6＆引き直し半額', statEn: '+1 start relic · +6 val/lv · 50% off reroll' }
   ];
 
   // 儲值回饋限定彈珠：闖關、無盡、每日番付、對戰都能用。用的是通用欄位（初值、每擊加值、底袋倍率、雙發機率），沒有專屬機關
   const GIFT_MARBLES = [
-    { id: 'kinshachi', gift: true, name: '金鯱鎏金珠', nameJa: '金鯱鍍金玉', nameEn: 'Golden Shachi', price: 0, baseCol: '#d9a520', hiCol: '#fff6c9', r: 12, baseVal: 14, bounce: 0.84, hitBonus: 2, splitChance: 0, slotAdd: 2, gravScale: 1, tag: '全能鎏金', tagJa: '万能鍍金', tagEn: 'All-Rounder', stat: '初值 14 · 每次撞擊多 +$2 · 全底袋倍率 +2', statJa: '初値14・衝突ごとに +$2・全ポケット倍率 +2', statEn: 'Base 14 · +$2 per hit · +2 all slots' },
-    { id: 'goyo', gift: true, name: '御用葵紋珠', nameJa: '御用葵紋玉', nameEn: 'Shogunate Crest', price: 0, baseCol: '#2a1a4a', hiCol: '#f5dc8c', r: 12, baseVal: 16, bounce: 0.84, hitBonus: 4, splitChance: 0.25, slotAdd: 3, gravScale: 1, tag: '御用無雙', tagJa: '御用無双', tagEn: 'Peerless', stat: '初值 16 · 每次撞擊多 +$4 · 全底袋倍率 +3 · 25% 雙珠齊發', statJa: '初値16・衝突ごとに +$4・全ポケット倍率 +3・25%で二玉発射', statEn: 'Base 16 · +$4 per hit · +3 all slots · 25% twin-launch' }
+    { id: 'kinshachi', gift: true, name: '金鯱鎏金珠', nameJa: '金鯱鍍金玉', nameEn: 'Golden Shachi', price: 0, baseCol: '#d9a520', hiCol: '#fff6c9', r: 12, baseVal: 14, bounce: 0.84, hitBonus: 2, splitChance: 0, slotAdd: 2, gravScale: 1, payMult: 1.5, tag: '全能鎏金', tagJa: '万能鍍金', tagEn: 'All-Rounder', stat: '初值 14 · 每次撞擊多 +$2 · 全底袋倍率 +2', statJa: '初値14・衝突ごとに +$2・全ポケット倍率 +2', statEn: 'Base 14 · +$2 per hit · +2 all slots' },
+    { id: 'goyo', gift: true, name: '御用葵紋珠', nameJa: '御用葵紋玉', nameEn: 'Shogunate Crest', price: 0, baseCol: '#2a1a4a', hiCol: '#f5dc8c', r: 12, baseVal: 16, bounce: 0.84, hitBonus: 4, splitChance: 0.25, slotAdd: 3, gravScale: 1, payMult: 1.3, tag: '御用無雙', tagJa: '御用無双', tagEn: 'Peerless', stat: '初值 16 · 每次撞擊多 +$4 · 全底袋倍率 +3 · 25% 雙珠齊發', statJa: '初値16・衝突ごとに +$4・全ポケット倍率 +3・25%で二玉発射', statEn: 'Base 16 · +$4 per hit · +3 all slots · 25% twin-launch' }
   ];
   // ---- 主線御守（2026-12-13 使用者拍板：強力御守是給主線用的，不進對戰）----
   // 累計好禮拿到就永久擁有，主線闖關開局自動帶上；對戰、無盡、每日番付都不帶（那三個有排名）。伺服器項目名 relic:<id>
@@ -2576,7 +2592,7 @@
       }
     },
     {
-      id: 2, ch: 0, name: '參 · 薩摩黑船砲', bills: [420, 1150, 2400, 3900], reward: 160,
+      id: 2, ch: 0, name: '參 · 薩摩黑船砲', bills: [340, 820, 1500, 2350], reward: 160,
       slots: [1, 2, 7, 2, 1], walls: [[22, 240, 210, 365], [536, 240, 346, 365], [210, 415, 92, 530], [346, 415, 464, 530]], movers: [], boss: 'tax',
       buildPegs() {
         return makeNailForest([
@@ -2584,7 +2600,7 @@
           { x: 240, y: 265, type: 'empty' }, { x: 316, y: 265, type: 'empty' },
           { x: 278, y: 388, type: 'empty' },
           { x: 212, y: 505, type: 'basic' }, { x: 278, y: 490, type: 'empty' }, { x: 344, y: 505, type: 'basic' },
-          { x: 142, y: 565, type: 'empty' }, { x: 414, y: 565, type: 'empty' }
+          { x: 62, y: 560, type: 'empty' }, { x: 494, y: 560, type: 'empty' }
         ], this.walls);
       }
     },
@@ -2602,8 +2618,8 @@
       }
     },
     {
-      id: 4, ch: 1, name: '伍 · 讚岐金刀比羅', bills: [840, 2100, 4250], reward: 225,
-      slots: [4, 2, 6, 2, 4], walls: [[278, 250, 195, 395], [278, 250, 361, 395]], movers: [], boss: null,
+      id: 4, ch: 1, name: '伍 · 讚岐金刀比羅', bills: [620, 1500, 2750], reward: 225,
+      slots: [4, 2, 6, 2, 4], walls: [[278, 250, 222, 335], [278, 250, 334, 335]], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
           { x: 150, y: 185, type: 'empty' }, { x: 278, y: 185, type: 'basic' }, { x: 406, y: 185, type: 'empty' },
@@ -2659,7 +2675,7 @@
       }
     },
     {
-      id: 8, ch: 2, name: '玖 · 海賊水軍砦', bills: [1250, 3050, 5950, 9400], reward: 425,
+      id: 8, ch: 2, name: '玖 · 海賊水軍砦', bills: [1000, 2420, 4330, 6580], reward: 425,
       slots: [2, 3, 9, 3, 2], walls: [[22, 225, 165, 335], [536, 225, 391, 335]],
       movers: [{ x: 278, y: 450, w: 108, h: 15, minX: 130, maxX: 426, speed: 175, dir: -1 }], boss: 'edgetrap',
       buildPegs() {
@@ -2674,8 +2690,8 @@
     // Chapter 3: 京阪
     {
       id: 9, ch: 3, name: '拾 · 道頓堀水門', bills: [2750, 6650, 12750], reward: 400,
-      slots: [2, 4, 8, 4, 2], walls: [[22, 235, 160, 330], [536, 235, 396, 330]],
-      movers: [{ x: 278, y: 420, w: 104, h: 14, minX: 135, maxX: 421, speed: 165, dir: 1 }], boss: null,
+      slots: [2, 4, 8, 4, 2], walls: [[22, 340, 92, 392], [536, 340, 464, 392]],
+      movers: [{ x: 278, y: 420, w: 104, h: 14, minX: 160, maxX: 396, speed: 165, dir: 1 }], boss: null,
       buildPegs() {
         return makeNailForest([
           { x: 170, y: 185, type: 'empty' }, { x: 278, y: 185, type: 'basic' }, { x: 386, y: 185, type: 'empty' },
@@ -2686,13 +2702,13 @@
       }
     },
     {
-      id: 10, ch: 3, name: '拾壹 · 清水大舞台', bills: [1900, 4600, 8950], reward: 470,
+      id: 10, ch: 3, name: '拾壹 · 清水大舞台', bills: [2000, 5250, 10330], reward: 470,
       slots: [1, 4, 9, 4, 1], walls: [[278, 210, 165, 315], [278, 210, 391, 315]],
       movers: [{ x: 278, y: 485, w: 108, h: 15, minX: 130, maxX: 426, speed: 165, dir: 1 }], boss: null,
       buildPegs() {
         return makeNailForest([
           { x: 145, y: 185, type: 'empty' }, { x: 411, y: 185, type: 'empty' },
-          { x: 115, y: 320, type: 'basic' }, { x: 278, y: 335, type: 'empty' }, { x: 440, y: 245, type: 'basic' },
+          { x: 115, y: 385, type: 'basic' }, { x: 278, y: 160, type: 'empty' }, { x: 440, y: 245, type: 'basic' },
           { x: 175, y: 405, type: 'empty' }, { x: 278, y: 405, type: 'basic' }, { x: 476, y: 385, type: 'empty' },
           { x: 165, y: 555, type: 'empty' }, { x: 391, y: 555, type: 'empty' }
         ], this.walls);
@@ -2713,7 +2729,7 @@
     },
     // Chapter 4: 箱根
     {
-      id: 12, ch: 4, name: '拾參 · 登山鐵道橋', bills: [2450, 5900, 11350], reward: 575,
+      id: 12, ch: 4, name: '拾參 · 登山鐵道橋', bills: [2290, 5250, 9670], reward: 575,
       slots: [2, 4, 9, 4, 2], walls: [[22, 205, 175, 310], [536, 365, 381, 470]], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
@@ -2725,7 +2741,7 @@
       }
     },
     {
-      id: 13, ch: 4, name: '拾肆 · 蘆之湖海賊船', bills: [2350, 5700, 11000], reward: 670,
+      id: 13, ch: 4, name: '拾肆 · 蘆之湖海賊船', bills: [3330, 8330, 16670], reward: 670,
       slots: [3, 3, 9, 3, 3], walls: [[135, 445, 225, 540], [421, 445, 331, 540]],
       movers: [{ x: 278, y: 260, w: 104, h: 14, minX: 130, maxX: 426, speed: 175, dir: 1 }], boss: null,
       buildPegs() {
@@ -2733,7 +2749,7 @@
           { x: 160, y: 185, type: 'empty' }, { x: 278, y: 185, type: 'basic' }, { x: 396, y: 185, type: 'empty' },
           { x: 150, y: 345, type: 'basic' }, { x: 278, y: 345, type: 'empty' }, { x: 406, y: 345, type: 'basic' },
           { x: 278, y: 430, type: 'empty' },
-          { x: 105, y: 545, type: 'empty' }, { x: 278, y: 545, type: 'basic' }, { x: 451, y: 545, type: 'empty' }
+          { x: 75, y: 400, type: 'empty' }, { x: 278, y: 510, type: 'basic' }, { x: 481, y: 400, type: 'empty' }
         ], this.walls);
       }
     },
@@ -2752,7 +2768,7 @@
     },
     // Chapter 5: 蝦夷 (北海道)
     {
-      id: 15, ch: 5, name: '拾陸 · 小樽運河燈', bills: [4280, 10400, 19760], reward: 800,
+      id: 15, ch: 5, name: '拾陸 · 小樽運河燈', bills: [3250, 8250, 15750], reward: 800,
       slots: [2, 4, 10, 4, 2], walls: [[155, 225, 155, 355], [401, 225, 401, 355]],
       movers: [{ x: 278, y: 445, w: 108, h: 15, minX: 130, maxX: 426, speed: 185, dir: 1 }], boss: null,
       buildPegs() {
@@ -2765,21 +2781,21 @@
       }
     },
     {
-      id: 16, ch: 5, name: '拾柒 · 函館五稜郭', bills: [4550, 11200, 21200], reward: 910,
+      id: 16, ch: 5, name: '拾柒 · 函館五稜郭', bills: [3250, 8250, 16080], reward: 910,
       slots: [2, 4, 11, 4, 2], walls: [[22, 480, 135, 580], [536, 480, 421, 580]], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
           { x: 278, y: 185, type: 'empty' },
           { x: 205, y: 265, type: 'basic' }, { x: 278, y: 265, type: 'empty' }, { x: 351, y: 265, type: 'basic' },
-          { x: 140, y: 355, type: 'empty' }, { x: 215, y: 355, type: 'basic' }, { x: 341, y: 355, type: 'basic' }, { x: 416, y: 355, type: 'empty' },
+          { x: 140, y: 355, type: 'empty' }, { x: 240, y: 362, type: 'basic' }, { x: 316, y: 362, type: 'basic' }, { x: 416, y: 355, type: 'empty' },
           { x: 205, y: 445, type: 'empty' }, { x: 278, y: 445, type: 'empty' }, { x: 351, y: 445, type: 'empty' },
           { x: 278, y: 525, type: 'basic' }
         ], this.walls);
       }
     },
     {
-      id: 17, ch: 5, name: '拾捌 · 吹雪大雪山', bills: [5350, 13100, 24950, 37550], reward: 1090,
-      slots: [2, 4, 12, 4, 2], walls: [[22, 225, 165, 330], [536, 225, 391, 330]],
+      id: 17, ch: 5, name: '拾捌 · 吹雪大雪山', bills: [4170, 10000, 18750, 30830], reward: 1090,
+      slots: [2, 4, 12, 4, 2], walls: [[22, 225, 145, 315], [536, 225, 411, 315]],
       movers: [{ x: 278, y: 445, w: 112, h: 15, minX: 130, maxX: 426, speed: 205, dir: -1 }], boss: 'blizzard',
       buildPegs() {
         return makeNailForest([
@@ -2792,7 +2808,7 @@
     },
     // Chapter 6: 下町 (東京前哨)
     {
-      id: 18, ch: 6, name: '拾玖 · 夕日鳥居台', bills: [3300, 8150, 15500], reward: 1060,
+      id: 18, ch: 6, name: '拾玖 · 夕日鳥居台', bills: [3420, 8830, 17330], reward: 1060,
       slots: [2, 4, 10, 4, 2], walls: [], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
@@ -2804,11 +2820,11 @@
       }
     },
     {
-      id: 19, ch: 6, name: '貳拾 · 兩國雙漏斗', bills: [4600, 11200, 21440], reward: 1200,
+      id: 19, ch: 6, name: '貳拾 · 兩國雙漏斗', bills: [3330, 8830, 17920], reward: 1200,
       slots: [2, 3, 11, 3, 2], walls: [[22, 225, 195, 355], [536, 225, 361, 355]], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
-          { x: 80, y: 210, type: 'basic' }, { x: 278, y: 185, type: 'empty' }, { x: 476, y: 455, type: 'basic' },
+          { x: 80, y: 210, type: 'basic' }, { x: 278, y: 185, type: 'empty' }, { x: 476, y: 210, type: 'basic' },
           { x: 225, y: 265, type: 'empty' }, { x: 331, y: 265, type: 'empty' },
           { x: 278, y: 365, type: 'empty' },
           { x: 175, y: 435, type: 'basic' }, { x: 278, y: 435, type: 'empty' }, { x: 381, y: 435, type: 'basic' },
@@ -2817,7 +2833,7 @@
       }
     },
     {
-      id: 20, ch: 6, name: '貳拾壹 · 下町沙漏吏', bills: [4550, 11200, 21400, 32050], reward: 1440,
+      id: 20, ch: 6, name: '貳拾壹 · 下町沙漏吏', bills: [3000, 8080, 15830, 24170], reward: 1440,
       slots: [2, 3, 12, 3, 2], walls: [[22, 240, 210, 365], [536, 240, 346, 365], [210, 415, 92, 530], [346, 415, 464, 530]], movers: [], boss: 'tax',
       buildPegs() {
         return makeNailForest([
@@ -2825,7 +2841,7 @@
           { x: 240, y: 265, type: 'empty' }, { x: 316, y: 265, type: 'empty' },
           { x: 278, y: 388, type: 'empty' },
           { x: 212, y: 505, type: 'basic' }, { x: 278, y: 490, type: 'empty' }, { x: 344, y: 505, type: 'basic' },
-          { x: 142, y: 565, type: 'empty' }, { x: 414, y: 565, type: 'empty' }
+          { x: 62, y: 560, type: 'empty' }, { x: 494, y: 560, type: 'empty' }
         ], this.walls);
       }
     },
@@ -2843,19 +2859,19 @@
       }
     },
     {
-      id: 22, ch: 7, name: '貳拾參 · 金龍雙分流', bills: [4900, 11950, 22950], reward: 1580,
+      id: 22, ch: 7, name: '貳拾參 · 金龍雙分流', bills: [4170, 10670, 21250], reward: 1580,
       slots: [4, 2, 11, 2, 4], walls: [[278, 250, 195, 395], [278, 250, 361, 395]], movers: [], boss: null,
       buildPegs() {
         return makeNailForest([
           { x: 150, y: 185, type: 'empty' }, { x: 278, y: 185, type: 'basic' }, { x: 406, y: 185, type: 'empty' },
           { x: 118, y: 280, type: 'basic' }, { x: 438, y: 280, type: 'basic' },
           { x: 100, y: 380, type: 'empty' }, { x: 168, y: 445, type: 'empty' }, { x: 388, y: 445, type: 'empty' }, { x: 456, y: 380, type: 'empty' },
-          { x: 120, y: 510, type: 'basic' }, { x: 215, y: 510, type: 'empty' }, { x: 341, y: 510, type: 'empty' }, { x: 436, y: 510, type: 'basic' }
+          { x: 120, y: 510, type: 'basic' }, { x: 60, y: 470, type: 'empty' }, { x: 496, y: 470, type: 'empty' }, { x: 436, y: 510, type: 'basic' }
         ], this.walls);
       }
     },
     {
-      id: 23, ch: 7, name: '貳拾肆 · 黑漆鐵土藏', bills: [7250, 17900, 34400, 51850], reward: 1890,
+      id: 23, ch: 7, name: '貳拾肆 · 黑漆鐵土藏', bills: [7920, 22500, 47500, 70830], reward: 1890,
       slots: [2, 4, 12, 4, 2], walls: [[22, 205, 165, 315], [536, 205, 391, 315]],
       movers: [
         { x: 205, y: 360, w: 98, h: 15, minX: 125, maxX: 430, speed: 185, dir: 1 },
@@ -2873,7 +2889,7 @@
     },
     // Chapter 8: 銀座
     {
-      id: 24, ch: 8, name: '貳拾伍 · 銀座風車廊', bills: [5950, 14600, 28100], reward: 1840,
+      id: 24, ch: 8, name: '貳拾伍 · 銀座風車廊', bills: [5830, 15830, 32500], reward: 1840,
       slots: [2, 4, 12, 4, 2], walls: [],
       movers: [{ x: 278, y: 355, w: 105, h: 15, minX: 125, maxX: 430, speed: 195, dir: 1 }], boss: null,
       buildPegs() {
@@ -2886,7 +2902,7 @@
       }
     },
     {
-      id: 25, ch: 8, name: '貳拾陸 · 瓦斯三重門', bills: [6000, 14850, 28550], reward: 2080,
+      id: 25, ch: 8, name: '貳拾陸 · 瓦斯三重門', bills: [7920, 20420, 45000], reward: 2080,
       slots: [2, 4, 12, 4, 2], walls: [],
       movers: [
         { x: 210, y: 260, w: 92, h: 14, minX: 120, maxX: 435, speed: 175, dir: 1 },
@@ -2904,7 +2920,7 @@
       }
     },
     {
-      id: 26, ch: 8, name: '貳拾柒 · 柳蔭黑市風', bills: [6300, 15500, 30050, 44900], reward: 2430,
+      id: 26, ch: 8, name: '貳拾柒 · 柳蔭黑市風', bills: [6250, 16670, 34170, 53330], reward: 2430,
       slots: [2, 4, 13, 4, 2], walls: [[22, 230, 175, 340], [536, 230, 381, 340]], movers: [], boss: 'wind',
       buildPegs() {
         return makeNailForest([
@@ -2918,24 +2934,24 @@
     },
     // Chapter 9: 帝都 (Final Chapter)
     {
-      id: 27, ch: 9, name: '貳拾捌 · 齒輪迷宮', bills: [7750, 19200, 37450], reward: 2480,
+      id: 27, ch: 9, name: '貳拾捌 · 齒輪迷宮', bills: [12080, 31670, 73330], reward: 2480,
       slots: [2, 4, 13, 4, 2], walls: [],
       movers: [
-        { x: 180, y: 320, w: 105, h: 15, minX: 125, maxX: 430, speed: 200, dir: 1 },
+        { x: 180, y: 303, w: 105, h: 15, minX: 125, maxX: 430, speed: 200, dir: 1 },
         { x: 370, y: 470, w: 105, h: 15, minX: 125, maxX: 430, speed: 220, dir: -1 }
       ],
       boss: null,
       buildPegs() {
         return makeNailForest([
           { x: 155, y: 185, type: 'empty' }, { x: 238, y: 185, type: 'basic' }, { x: 318, y: 185, type: 'basic' }, { x: 401, y: 185, type: 'empty' },
-          { x: 195, y: 255, type: 'empty' }, { x: 361, y: 255, type: 'empty' },
+          { x: 195, y: 238, type: 'empty' }, { x: 361, y: 238, type: 'empty' },
           { x: 145, y: 395, type: 'basic' }, { x: 278, y: 395, type: 'empty' }, { x: 411, y: 395, type: 'basic' },
           { x: 215, y: 535, type: 'empty' }, { x: 341, y: 535, type: 'empty' }
         ], this.walls);
       }
     },
     {
-      id: 28, ch: 9, name: '貳拾玖 · 雙層天橋', bills: [8400, 20800, 40800], reward: 2800,
+      id: 28, ch: 9, name: '貳拾玖 · 雙層天橋', bills: [12920, 30830, 70000], reward: 2800,
       slots: [3, 4, 14, 4, 3],
       walls: [[22, 210, 155, 300], [536, 210, 401, 300], [22, 475, 135, 565], [536, 475, 421, 565]],
       movers: [], boss: null,
@@ -2945,22 +2961,22 @@
           { x: 215, y: 280, type: 'basic' }, { x: 341, y: 280, type: 'basic' },
           { x: 165, y: 375, type: 'empty' }, { x: 278, y: 375, type: 'empty' }, { x: 391, y: 375, type: 'empty' },
           { x: 215, y: 465, type: 'empty' }, { x: 341, y: 465, type: 'empty' },
-          { x: 278, y: 535, type: 'basic' }
+          { x: 278, y: 520, type: 'basic' }
         ], this.walls);
       }
     },
     {
-      id: 29, ch: 9, name: '參拾 · 帝都總裁台', bills: [11400, 28500, 56000, 84000], reward: 3500,
+      id: 29, ch: 9, name: '參拾 · 帝都總裁台', bills: [19170, 50000, 105000, 220830], reward: 3500,
       slots: [2, 5, 16, 5, 2], walls: [[22, 200, 160, 305], [536, 200, 396, 305]],
       movers: [
-        { x: 190, y: 360, w: 96, h: 15, minX: 125, maxX: 430, speed: 210, dir: 1 },
+        { x: 240, y: 310, w: 96, h: 15, minX: 215, maxX: 341, speed: 210, dir: 1 },
         { x: 365, y: 505, w: 96, h: 15, minX: 125, maxX: 430, speed: 230, dir: -1 }
       ],
       boss: 'tycoon',
       buildPegs() {
         return makeNailForest([
           { x: 195, y: 185, type: 'empty' }, { x: 278, y: 185, type: 'basic' }, { x: 361, y: 185, type: 'empty' },
-          { x: 225, y: 270, type: 'basic' }, { x: 331, y: 270, type: 'basic' },
+          { x: 225, y: 248, type: 'basic' }, { x: 331, y: 248, type: 'basic' },
           { x: 155, y: 435, type: 'empty' }, { x: 278, y: 435, type: 'empty' }, { x: 401, y: 435, type: 'empty' },
           { x: 215, y: 565, type: 'empty' }, { x: 341, y: 565, type: 'empty' }
         ], this.walls);
@@ -6023,7 +6039,7 @@
             </div>
             <div class="card-mid">
               <canvas class="velvet-well" width="48" height="48"></canvas>
-              <div class="card-info"><span class="marble-tag">${T(m, 'tag')}</span>${T(m, 'stat')}${owned ? `<small class="marble-cur">${L('目前','現在','Now')}：${L('初值','初値','Base')} ${tm.baseVal} · ${L('每擊','衝突毎','Per hit')} +$${tm.hitBonus} · ${L('全袋','全袋','Slots')} +${tm.slotAdd} · ${L('落袋','入賞','Payout')} x${tm.valMult}</small>` : ''}</div>
+              <div class="card-info"><span class="marble-tag">${T(m, 'tag')}</span>${T(m, 'stat')}${m.payMult && !owned ? `<small class="marble-cur">${L('基本落袋倍率', '基本入賞倍率', 'Base payout')} x${m.payMult}</small>` : ''}${owned ? `<small class="marble-cur">${L('目前','現在','Now')}：${L('初值','初値','Base')} ${tm.baseVal} · ${L('每擊','衝突毎','Per hit')} +$${tm.hitBonus} · ${L('全袋','全袋','Slots')} +${tm.slotAdd} · ${L('落袋','入賞','Payout')} x${Number((tm.valMult * (tm.payMult || 1)).toFixed(2))}</small>` : ''}</div>
             </div>
           </div>
         `;
@@ -6366,7 +6382,7 @@
           parts: [{ on: open, t: L('旅途', '旅路', 'Journey') }, { on: bossOn, t: L('首領', '大将', 'Boss') }],
           play: () => {
             const lines = chapterJourneyLines(ch);
-            if (bossOn) lines.push({ who: T(st, 'boss'), face: `bs${ch}`, text: T(st, 'bossQuote') }, { who: T(st, 'boss'), face: `bs${ch}`, text: T(st, 'bossDefeat') });
+            if (bossOn) lines.push({ who: bossWho(ch), face: `bs${ch}`, text: T(st, 'bossQuote') }, { who: bossWho(ch), face: `bs${ch}`, text: T(st, 'bossDefeat') });
             return { badge: L(`第${NUM[ch]}區`, `第${NUM[ch]}区`, `REGION ${ch + 1}`), title: L(ci.zh, ci.ja, ci.en), lines };
           }
         };
@@ -8643,6 +8659,9 @@
       particles: [],
       coins: [],
       pillars: [],
+      lands: [],
+      slams: [],
+      waveHold: 0,
       rings: [],
       popups: [],
       shake: 0,
@@ -8862,7 +8881,7 @@
         bg: ch,
         badge: L('首領關', '大将戦', 'BOSS'),
         title: stageTitle(stage),
-        lines: [{ who: T(story, 'boss'), face: `bs${ch}`, text: T(story, 'bossQuote') }],
+        lines: [{ who: bossWho(ch), face: `bs${ch}`, text: T(story, 'bossQuote') }],
         endHint: L('點一下開打', 'タップで開始', 'Tap to begin')
       }, () => closeBossIntro());
       return;
@@ -9062,10 +9081,10 @@
         btn: L('下一步', '次へ', 'Next')
       },
       {
-        target: '.nudge-box',
+        target: '#nudgeDeck',
         title: L('落珠時拍台微晃，往中央大當灌！', '落下中に台揺らしで中央大当りへ！', 'Nudge Mid-Drop Toward Center Jackpot!'),
         body: L(
-          '彈珠下落途中可按「左拍／右拍」（或 A／D）微調落點救珠；穿過盤面下方的「開」字環還能張開中央大當花瓣！',
+          '彈珠下落途中可拍盤面下方的「左拍／右拍」大拍板（或 A／D）救珠，哪一側發亮就拍哪一側；穿過盤面下方的「開」字環還能張開中央大當花瓣！',
           '落下中に「左揺／右揺」（A／D）で微調整！下の「開」リングを通ると中央の大当り花弁が開きます！',
           'Tap Left/Right Nudge (or A/D) while balls fall to steer them! Pass the lower "開" ring to open the center jackpot tulip!'
         ),
@@ -9386,15 +9405,18 @@
         ? L('點空釘孔放導板；再點盤面上的導板翻轉方向', '空き穴に導き板／もう一度で反転', 'Tap a socket to place; tap a plank to flip')
         : L('手頭零件（點孔安裝 / 同款升星）', '所持パーツ（穴へ設置 / 同種で星上げ）', 'Parts (Tap socket to install / stack to upgrade)');
 
-    if (nudgeCountVal) nudgeCountVal.textContent = `${L('晃', '揺', 'N')}${run.nudgesLeft || 0}`;
-    if (nudgeLeftBtn) {
-      nudgeLeftBtn.textContent = L('‹ 左拍', '‹ 左揺', '‹ Nudge');
-      nudgeLeftBtn.disabled = (run.nudgesLeft || 0) <= 0 || run.gameOver;
+    const nLeft = run.nudgesLeft || 0;
+    if (run.nudgeWave !== run.wave) { run.nudgeWave = run.wave; run.nudgeMax = 0; }
+    run.nudgeMax = Math.max(run.nudgeMax || 0, nLeft);
+    const nKey = `${nLeft}/${run.nudgeMax}/${L('zh', 'ja', 'en')}`;
+    if (nudgeCountVal && nudgeCountVal.dataset.k !== nKey) {
+      nudgeCountVal.dataset.k = nKey;
+      nudgeCountVal.innerHTML = `<span>${L('拍台', '台叩き', 'Nudge')} ${nLeft}</span><span class="nudge-lamps">${Array.from({ length: Math.min(10, run.nudgeMax) }, (_, i) => `<b class="${i < nLeft ? 'on' : ''}"></b>`).join('')}</span>`;
+      nudgeLeftBtn.innerHTML = `<i>‹</i>${L('左拍', '左へ', 'Left')}`;
+      nudgeRightBtn.innerHTML = `${L('右拍', '右へ', 'Right')}<i>›</i>`;
     }
-    if (nudgeRightBtn) {
-      nudgeRightBtn.textContent = L('右拍 ›', '右揺 ›', 'Nudge ›');
-      nudgeRightBtn.disabled = (run.nudgesLeft || 0) <= 0 || run.gameOver;
-    }
+    if (nudgeLeftBtn) nudgeLeftBtn.disabled = nLeft <= 0 || run.gameOver;
+    if (nudgeRightBtn) nudgeRightBtn.disabled = nLeft <= 0 || run.gameOver;
 
     const lang = (save && save.settings && save.settings.lang) || 'zh-Hant';
     const relicKey = `${run.mainCharms.join(',')}|${run.relics.map(rid => `${rid}:${relicLv(rid)}`).join(',')}|${lang}`;
@@ -9459,12 +9481,12 @@
     const m = Math.max(1, mult || 1);
     const count = Math.min(26, 5 + m * 2) + (big ? 8 : 0);
     for (let i = 0; i < count; i++) {
-      const spread = big ? 120 : 82;
+      const spread = big ? 300 : 150;
       run.coins.push({
         x: x + (fxRand() - 0.5) * 16,
         y: H - 44 - fxRand() * 8,
         vx: (fxRand() - 0.5) * spread,
-        vy: -(210 + fxRand() * (big ? 230 : 150)),
+        vy: -(260 + fxRand() * (big ? 330 : 190)),
         rot: fxRand() * Math.PI,
         rotV: (fxRand() - 0.5) * 14,
         life: 0.75 + fxRand() * 0.45,
@@ -9479,6 +9501,89 @@
       maxLife: 1
     });
     if (big) run.rings.push({ x, y: H - 56, r: 24, maxR: 190, color: '#f7d774', life: 1 });
+  }
+
+  // 袋口閃光＋跳出來的大字金額。tier：0 落空、1 一般袋、2 高倍袋、3 中央大當
+  function spawnLanding(slotIdx, earned, mult, saved) {
+    const tier = earned <= 0 ? 0 : slotIdx === 2 ? 3 : mult >= 5 ? 2 : 1;
+    run.lands.push({ slot: slotIdx, earned, mult, tier, saved: !!saved, t: 0, dur: tier === 3 ? 1.35 : 0.95 });
+    if (run.lands.length > 8) run.lands.shift();
+  }
+
+  function stepLandings(dt) {
+    run.lands = run.lands.filter(l => { l.t += dt; return l.t < l.dur; });
+    run.slams = run.slams.filter(s => { s.life -= dt * 4.5; return s.life > 0; });
+  }
+
+  // 袋子本身亮起來（畫在袋子上面、金幣下面）
+  function drawLandingFlash(c) {
+    const slotW = (CHUTE_X - 22) / 5;
+    run.lands.forEach(l => {
+      const k = 1 - Math.min(1, l.t / 0.55);
+      if (k <= 0) return;
+      const x = 22 + l.slot * slotW + 4, w = slotW - 8;
+      c.save();
+      c.globalAlpha = k;
+      if (l.tier === 0) {
+        c.fillStyle = 'rgba(90, 80, 70, 0.75)';
+        c.fillRect(x, H - 92, w, 72);
+      } else {
+        const gr = c.createLinearGradient(0, H - 20, 0, H - 190 - l.tier * 60);
+        gr.addColorStop(0, '#fffbe0'); gr.addColorStop(0.3, 'rgba(253, 210, 60, 0.85)'); gr.addColorStop(1, 'rgba(253, 210, 60, 0)');
+        c.fillStyle = gr;
+        c.fillRect(x, H - 190 - l.tier * 60, w, 170 + l.tier * 60);
+        c.strokeStyle = l.tier === 3 ? '#a82b24' : '#fff3c0';
+        c.lineWidth = 5;
+        c.strokeRect(x, H - 66, w, 44);
+      }
+      c.restore();
+    });
+  }
+
+  // 大字金額：先放大彈出再上飄，大當再加一行「大當」
+  function drawLandingText(c) {
+    const slotW = (CHUTE_X - 22) / 5;
+    run.lands.forEach((l, i) => {
+      const p = l.t / l.dur;
+      const pop = l.t < 0.12 ? 0.5 + (l.t / 0.12) * 0.75 : l.t < 0.22 ? 1.25 - ((l.t - 0.12) / 0.1) * 0.25 : 1;
+      const size = [20, 28, 36, 46][l.tier];
+      const txt = l.tier === 0 ? L('落空', 'はずれ', 'MISS') : `+$${l.earned.toLocaleString('en-US')}`;
+      c.save();
+      c.globalAlpha = p > 0.7 ? (1 - p) / 0.3 : 1;
+      c.font = `900 ${size}px "Noto Serif TC", serif`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.lineJoin = 'round';
+      const half = c.measureText(txt).width / 2 + 8;
+      const x = Math.max(24 + half, Math.min(CHUTE_X - 4 - half, 22 + (l.slot + 0.5) * slotW));
+      const y = H - 128 - (i % 3) * 8 - p * 34;
+      c.translate(x, y);
+      c.scale(pop, pop);
+      const line = (t, dy, fill, edge, lw) => { c.lineWidth = lw; c.strokeStyle = edge; c.strokeText(t, 0, dy); c.fillStyle = fill; c.fillText(t, 0, dy); };
+      if (l.tier === 0) line(txt, 0, '#8c7a66', '#fbf5e6', 5);
+      else if (l.tier === 1) line(txt, 0, '#ffe27a', '#3a1a0c', 7);
+      else line(txt, 0, '#ffe27a', '#a82b24', 9);
+      if (l.tier === 3) { c.font = `900 27px "Noto Serif TC", serif`; line(l.saved ? L('拍進大當！', '叩いて大当り！', 'NUDGED IN!') : L('大當！', '大当り！', 'JACKPOT!'), -42, '#fff8ea', '#a82b24', 8); }
+      else if (l.saved && l.tier > 0) { c.font = `900 17px "Noto Serif TC", serif`; line(L('拍得好', 'ナイス叩き', 'Nice nudge'), -size * 0.5 - 14, '#fff8ea', '#3a1a0c', 5); }
+      c.restore();
+    });
+  }
+
+  // 拍台那一側的衝擊線
+  function drawSlams(c) {
+    run.slams.forEach(s => {
+      const a = Math.max(0, s.life), side = s.dir < 0 ? CHUTE_X - 6 : 26, d = s.dir;
+      c.save();
+      c.globalAlpha = a;
+      c.strokeStyle = '#fde047';
+      c.lineCap = 'round';
+      for (let i = -3; i <= 3; i++) {
+        const y = 420 + i * 34, len = (1 - a) * 60 + 26 - Math.abs(i) * 5;
+        c.lineWidth = 6 - Math.abs(i);
+        c.beginPath(); c.moveTo(side + d * (1 - a) * 30, y); c.lineTo(side + d * ((1 - a) * 30 + len), y + i * 7); c.stroke();
+      }
+      c.restore();
+    });
   }
 
   function addPopup(x, y, text, color) {
@@ -9978,7 +10083,7 @@
     endModal.classList.remove('hidden');
     // 首領關過關：結算畫面上方先播首領敗陣台詞，首通帝都總裁台再接結局
     if (defeatStory) {
-      const lines = [{ who: T(defeatStory, 'boss'), face: `bs${run.stage.ch || 0}`, text: T(defeatStory, 'bossDefeat') }];
+      const lines = [{ who: bossWho(run.stage.ch || 0), face: `bs${run.stage.ch || 0}`, text: T(defeatStory, 'bossDefeat') }];
       if (isCampaignFinale) lines.push(...storyLines(STORY_EPILOGUE));
       playStory({
         bg: run.stage.ch || 0,
@@ -10993,7 +11098,7 @@
   const VS_FIXED_DT = 1 / 120;
   // 對戰模擬版本：只要改到會影響對戰結果的程式（物理、規則、亂數用法），就要加 1。
   // 賽後驗證伺服器只裁定同版本的對局，版本不同時退回「雙方回報一致才計分」。
-  const VS_SIM_VER = 2; // 2：第七關（海上大鳥居）盤面重排
+  const VS_SIM_VER = 3; // 2：第七關（海上大鳥居）盤面重排；3：第 3、5、10、11、14、17、18、20、21、23、28、29、30 關的死孔與被擋住的機關換位置
   let vsAcc = 0;
   function vsSimStep() {
     const vs = run.vs;
@@ -12248,6 +12353,7 @@
     run.coins = run.coins.filter(cn => { cn.vy += 760 * dt; cn.x += cn.vx * dt; cn.y += cn.vy * dt; cn.rot += cn.rotV * dt; cn.life -= dt; return cn.life > 0; });
     run.pillars = run.pillars.filter(pl => { pl.life -= dt * 1.9; return pl.life > 0; });
     run.popups = run.popups.filter(pp => { pp.x += pp.vx * dt; pp.y -= 1.05; pp.life -= 1; return pp.life > 0; });
+    stepLandings(dt);
   }
 
   netHostBtn.addEventListener('click', () => netHost());
@@ -13981,6 +14087,7 @@
             addPopup(b.x, H - 84, `${L('丁半','丁半','DICE ')}x${ldMult}`, '#a82b24');
           }
           if (m.valMult && m.valMult > 1) earned = Math.round(earned * m.valMult); // 研磨等級加成
+          if (!run.vs && m.payMult) earned = Math.round(earned * m.payMult); // 彈珠落袋倍率（對戰另有 VS_MARBLE_VAL）
           const rakeV = slotIdx === 2 ? mainCharmVal('rake') : null; // 金運熊手（主線御守）
           if (rakeV) {
             earned = Math.round(earned * rakeV.mult) + rakeV.cash;
@@ -14015,7 +14122,7 @@
           } else {
             sfxBrassPin(6);
           }
-          addPopup(b.x, H - 62, `+${earned}`, earned === 0 ? '#a82b24' : '#1c5e48');
+          spawnLanding(slotIdx, earned, mult, b.nudged && slotIdx >= 1 && slotIdx <= 3);
           spawnSpark(b.x, H - 48, '#c9973b', 10);
           if (earned > 0) spawnSlotBurst(b.x, mult, slotIdx === 2);
           run.balls.splice(i, 1);
@@ -14024,7 +14131,9 @@
             if (run.coachStep === 1) { run.coachStep = 2; updateCoachUI(); }
           }
           updatePlayHUD();
-          checkWaveAdvance();
+          // 這一波最後一顆：先讓落袋特效演完再跳過波補給（以前同一刻就跳出來，把特效整個蓋掉）
+          if (!run.vs && !globalThis.__SHOWA_HEADLESS && run.dropsLeft <= 0 && !run.balls.length) run.waveHold = slotIdx === 2 ? 1.15 : 0.85;
+          else checkWaveAdvance();
         }
       }
     }
@@ -14045,6 +14154,7 @@
     run.coins = run.coins.filter(cn => { cn.vy += 760 * dt; cn.x += cn.vx * dt; cn.y += cn.vy * dt; cn.rot += cn.rotV * dt; cn.life -= dt; return cn.life > 0; });
     run.pillars = run.pillars.filter(pl => { pl.life -= dt * 1.9; return pl.life > 0; });
     run.popups = run.popups.filter(pp => { pp.x += pp.vx * dt; pp.y -= 1.05; pp.life -= 1; return pp.life > 0; });
+    stepLandings(dt);
     if (run.shake > 0) run.shake = Math.max(0, run.shake - 0.5);
   }
 
@@ -14724,6 +14834,7 @@
       ctx.globalAlpha = 1;
     });
 
+    drawLandingFlash(ctx);
     // 落袋噴出的小判（橢圓金幣，隨翻轉改變寬度）
     run.coins.forEach(cn => {
       const a = Math.min(1, cn.life / 0.42);
@@ -14737,12 +14848,12 @@
       ctx.strokeStyle = '#9a6b1c';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.ellipse(0, 0, 5.2, 3.4, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 9, 6, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = 'rgba(255, 249, 214, 0.75)';
       ctx.beginPath();
-      ctx.ellipse(-1.4, -1, 1.9, 1.1, 0, 0, Math.PI * 2);
+      ctx.ellipse(-2.4, -1.8, 3.2, 1.9, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
       ctx.globalAlpha = 1;
@@ -14761,6 +14872,9 @@
       ctx.restore();
     });
 
+    drawSlams(ctx);
+    drawLandingText(ctx);
+
     // Live On-Board Combo Stamp
     const maxCombo = run.balls.reduce((mx, b) => Math.max(mx, b.combos || 0), 0);
     if (maxCombo >= 3) {
@@ -14771,12 +14885,12 @@
       ctx.strokeStyle = maxCombo >= 12 ? '#fde047' : '#f0d078';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(36, 54, 108, 28, 6);
+      ctx.roundRect(CHUTE_X / 2 - 43, 46, 108, 28, 6); // 放在拱頂正中：左上角會被拱形邊框切掉
       ctx.fill(); ctx.stroke();
       ctx.fillStyle = maxCombo >= 12 ? '#fde047' : '#fff8ea';
       ctx.font = '900 13px "Noto Serif TC", serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(near7 ? `${L('連擊','連鎖','COMBO')} x${maxCombo}!` : `${L('連擊','連鎖','COMBO')} x${maxCombo}`, 90, 68);
+      ctx.fillText(near7 ? `${L('連擊','連鎖','COMBO')} x${maxCombo}!` : `${L('連擊','連鎖','COMBO')} x${maxCombo}`, CHUTE_X / 2 + 11, 60);
       ctx.restore();
     }
 
@@ -14889,13 +15003,23 @@
     run.nudgesLeft -= 1;
     run.nudgeCd = Math.max(0.35, 0.65 - (save.upgrades.nudgeCap || 0) * 0.08);
     run.nudgeKickX = dir * 9;
+    run.slams = [{ dir, life: 1 }];
+    if (save.settings.shake !== false) {
+      run.hitStop = Math.max(run.hitStop || 0, 0.05); // 拍下去那一瞬間停一拍，手感才重
+      gameView.classList.remove('slam-l', 'slam-r');
+      void gameView.offsetWidth;
+      gameView.classList.add(dir < 0 ? 'slam-l' : 'slam-r');
+    }
+    const padBtn = dir < 0 ? nudgeLeftBtn : nudgeRightBtn;
+    if (padBtn) { padBtn.classList.add('hit'); setTimeout(() => padBtn.classList.remove('hit'), 130); }
     // 天狗羽扇：拍台本身也能賺錢，而且托得更高
     const tuLv = relicLv('tengu_uchiwa');
     const tuLift = tuLv > 0 ? (tuLv === 3 ? 118 : tuLv === 2 ? 92 : 64) : 0;
     activeBalls.forEach(b => {
       b.vx += dir * 195;
       b.vy -= 68 + tuLift;
-      spawnSpark(b.x, b.y, '#fde047', 6);
+      b.nudged = true;
+      spawnSpark(b.x, b.y, '#fde047', 9);
     });
     if (tuLv > 0) {
       const tuCash = tuLv === 3 ? 55 : tuLv === 2 ? 30 : 15;
@@ -14903,7 +15027,7 @@
       addPopup(CHUTE_X / 2, 352, `${L('羽扇+$', '羽団扇+$', 'FAN+$')}${tuCash}`, '#1c5e48');
     }
     addPopup(CHUTE_X / 2 + dir * 70, 320, dir < 0 ? L('‹ 左拍!', '‹ 左揺れ!', '‹ Nudge!') : L('右拍! ›', '右揺れ! ›', 'Nudge! ›'), '#fde047');
-    triggerHaptic(12);
+    triggerHaptic(34);
     sfxCabinetNudge();
     updatePlayHUD();
   }
@@ -14915,8 +15039,33 @@
     }
   }
 
-  if (nudgeLeftBtn) nudgeLeftBtn.addEventListener('click', () => nudgeCabinet(-1));
-  if (nudgeRightBtn) nudgeRightBtn.addEventListener('click', () => nudgeCabinet(1));
+  // 手指一碰到就拍（不等放開），反應才跟得上珠子
+  [[nudgeLeftBtn, -1], [nudgeRightBtn, 1]].forEach(([btn, dir]) => {
+    if (!btn) return;
+    btn.addEventListener('pointerdown', e => { e.preventDefault(); if (e.button > 0) return; nudgeCabinet(dir); });
+    btn.addEventListener('click', e => { if (e.detail === 0) nudgeCabinet(dir); }); // 鍵盤／輔助工具觸發的點擊
+  });
+  // 拍板提示：有珠在場轉紅；珠子在下半場偏向哪一側，就讓「往中央拍」的那一塊發亮
+  function updateNudgeHint() {
+    if (!nudgeLeftBtn || run.vs) return;
+    let live = false, aim = 0, low = 0;
+    if ((run.nudgesLeft || 0) > 0 && !run.gameOver) {
+      const mid = (22 + CHUTE_X) / 2;
+      run.balls.forEach(b => {
+        if (!b.inPlay) return;
+        live = true;
+        if (b.y > 430 && b.y < H - 70 && b.y > low && Math.abs(b.x - mid) > 62) { low = b.y; aim = b.x < mid ? 1 : -1; }
+      });
+      if ((run.nudgeCd || 0) > 0) aim = 0;
+    }
+    const key = `${live}|${aim}`;
+    if (run.nudgeHintKey === key) return;
+    run.nudgeHintKey = key;
+    [[nudgeLeftBtn, -1], [nudgeRightBtn, 1]].forEach(([btn, dir]) => {
+      btn.classList.toggle('live', live);
+      btn.classList.toggle('aim', aim === dir);
+    });
+  }
   window.addEventListener('keydown', e => {
     if (!run || gameView.classList.contains('hidden')) return;
     if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) return;
@@ -14939,7 +15088,11 @@
       } else {
         stepPhysics(dt);
       }
-      renderPlay();
+      if (run && run.waveHold > 0) {
+        run.waveHold -= dt;
+        if (run.waveHold <= 0) { run.waveHold = 0; checkWaveAdvance(); }
+      }
+      if (run) { updateNudgeHint(); renderPlay(); }
       if (run && run.vs) { updateVersusUI(false); if (net) netTick(); }
     }
     requestAnimationFrame(loop);
@@ -15307,7 +15460,7 @@
       {
         title: L('3. 拉桿蓄力與拍台微調', '3. レバー発射と台揺らし', '3. Launch & Mid-Drop Nudge'),
         desc: L(
-          '按住右下「拉桿發射」或空白鍵蓄力出珠；彈珠下落中可點「‹ 左拍 / 右拍 ›」（或 A/D、左右鍵）微晃機台救珠或改向！',
+          '按住右下「拉桿發射」或空白鍵蓄力出珠；彈珠下落中拍盤面下方的「左拍／右拍」（或 A/D、左右鍵），發亮的那一側能把珠子拍回中央！',
           '右下の「レバー発射」またはSpace長押しで発射！落下中に「‹ 左揺 / 右揺 ›」（A/D・左右キー）で軌道微調整！',
           'Hold Launch (or Space) to shoot! Press Nudge buttons (or A/D, Left/Right) mid-drop to steer!'
         ),

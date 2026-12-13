@@ -893,31 +893,41 @@ body[data-chapter="9"] {
 .rack-coin {
   width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #160e0a;
 }
-.nudge-box {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  flex-shrink: 0;
-}
+/* 拍台列：盤面正下方的兩塊大拍板 */
+.nudge-deck { display: flex; align-items: stretch; gap: 6px; flex-shrink: 0; height: 50px; }
 .nudge-btn {
-  background: linear-gradient(180deg, #4b2d1b, #2b180e);
-  color: #f7ebd2;
-  border: 1px solid #c9973b;
-  padding: 1px 5px;
-  font-size: 9.5px;
-  font-weight: 900;
-  font-family: inherit;
-  cursor: pointer;
+  position: relative; flex: 1; min-width: 0;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-family: inherit; font-size: 17px; font-weight: 900; letter-spacing: 0.06em;
+  color: #f7ebd2; background: #6b3a1f; border: 2px solid #160e0a;
+  box-shadow: inset 0 2px 0 #95592f, inset 0 -6px 0 #43210f;
+  cursor: pointer; user-select: none; touch-action: none;
 }
-.nudge-btn:hover:not(:disabled) { filter: brightness(1.18); }
-.nudge-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.nudge-btn i { font-style: normal; font-size: 22px; line-height: 1; color: var(--brass-hi); }
+/* 有珠子在場：拍板轉紅 */
+.nudge-btn.live { background: #a82b24; box-shadow: inset 0 2px 0 #d2564a, inset 0 -6px 0 #6f1813; }
+/* 珠子快掉進邊袋：能把它拍回中央的那一側亮起來 */
+.nudge-btn.aim { background: #f0c649; color: #3a1a0c; border-color: #fff3c0; box-shadow: inset 0 -6px 0 #b9861f, 0 0 14px rgba(253, 224, 71, 0.75); animation: nudgeAim 0.36s ease-in-out infinite alternate; }
+.nudge-btn.aim i { color: #a82b24; }
+.nudge-btn:active:not(:disabled), .nudge-btn.hit { transform: translateY(4px); box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.5); animation: none; }
+.nudge-btn:disabled { background: #33221a; color: #8d7861; box-shadow: none; cursor: not-allowed; }
+.nudge-btn:disabled i { color: #8d7861; }
+@keyframes nudgeAim { from { transform: scale(1); } to { transform: scale(1.035); } }
 .nudge-count {
-  color: var(--brass-hi);
-  font-weight: 900;
-  font-size: 9.5px;
-  min-width: 20px;
-  text-align: center;
+  flex: 0 0 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  background: #23140d; border: 1.5px solid #4f3524;
+  color: var(--brass-hi); font-weight: 900; font-size: 11px; line-height: 1;
 }
+.nudge-lamps { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
+.nudge-lamps b { width: 8px; height: 8px; border-radius: 50%; background: #4a3324; border: 1px solid #160e0a; }
+.nudge-lamps b.on { background: #fde047; box-shadow: 0 0 5px rgba(253, 224, 71, 0.8); }
+/* 拍下去整台歪一下再彈回 */
+.game-view.slam-l .playfield-bezel { animation: slamL 0.3s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.game-view.slam-r .playfield-bezel { animation: slamR 0.3s cubic-bezier(0.2, 0.9, 0.3, 1); }
+@keyframes slamL { 0% { transform: none; } 18% { transform: translateX(-11px) rotate(-1.3deg); } 55% { transform: translateX(4px) rotate(0.4deg); } 100% { transform: none; } }
+@keyframes slamR { 0% { transform: none; } 18% { transform: translateX(11px) rotate(1.3deg); } 55% { transform: translateX(-4px) rotate(-0.4deg); } 100% { transform: none; } }
+@media (max-height: 700px) { .nudge-deck { height: 42px; } .nudge-btn { font-size: 15px; } }
+@media (prefers-reduced-motion: reduce) { .nudge-btn.aim { animation: none; } .game-view.slam-l .playfield-bezel, .game-view.slam-r .playfield-bezel { animation: none; } }
 .jukebox-ctrl-row {
   display: flex;
   align-items: center;
@@ -2375,7 +2385,7 @@ html[data-lang="ja"] .hud-badge-bar {
 /* ===== 同機雙人對戰 ===== */
 .vs-plungers { display: none; }
 .game-view.vs-mode .plunger-btn,
-.game-view.vs-mode .nudge-box,
+.game-view.vs-mode .nudge-deck,
 .game-view.vs-mode #wrenchBtn,
 .game-view.vs-mode .odo-drums-row,
 .game-view.vs-mode .marble-rack { display: none !important; }
@@ -2514,7 +2524,6 @@ html[data-lang="ja"] .hud-badge-bar {
   background: transparent; color: var(--brass-hi);
   border: 1px solid rgba(201, 151, 59, 0.55); box-shadow: none;
 }
-.nudge-btn { background: transparent; border: 1px solid rgba(201, 151, 59, 0.45); }
 
 /* HUD 標籤：同一種底色，只用左側色條區分種類 */
 .gimmick-tag, .mutator-tag, .synergy-tag, .boss-tag {
@@ -2764,13 +2773,11 @@ html[data-lang="ja"] .hud-badge-bar {
    2026-12-07 健檢：手機觸控熱區、鍵盤焦點、動態降級
    ========================================================== */
 /* 小按鈕外觀稍微加高，再用 ::after 把可點範圍往上下補到約 44px（只往上下延伸，不搶左右鄰居） */
-.strip-back, .strip-audio-btn, .brass-key, .nudge-btn, .wrench-btn, .coach-mini-btn { position: relative; }
+.strip-back, .strip-audio-btn, .brass-key, .wrench-btn, .coach-mini-btn { position: relative; }
 .strip-back, .strip-audio-btn { display: inline-flex; align-items: center; min-height: 28px; }
 .strip-back::after, .strip-audio-btn::after { content: ""; position: absolute; left: 0; right: 0; top: -8px; bottom: -8px; }
 .brass-key { min-height: 32px; min-width: 32px; }
 .brass-key::after { content: ""; position: absolute; left: 0; right: 0; top: -6px; bottom: -6px; }
-.nudge-btn { min-height: 28px; padding: 1px 9px; }
-.nudge-btn::after { content: ""; position: absolute; left: 0; right: 0; top: -8px; bottom: -8px; }
 .wrench-btn { min-height: 28px; padding: 1px 8px; }
 .wrench-btn::after { content: ""; position: absolute; left: 0; right: 0; top: -8px; bottom: -8px; }
 .coach-mini-btn { min-height: 28px; }
