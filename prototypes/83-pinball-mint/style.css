@@ -2410,6 +2410,19 @@ html[data-lang="ja"] .hud-badge-bar {
 .vs-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; }
 .vs-phase-text { font-size: 10.5px; color: #f3e6cb; line-height: 1.3; }
 .vs-ready-btn { padding: 4px 10px; font-size: 12px; color: #fff8ea; border-color: #160e0a; }
+/* 拔河條：紅藍兩邊比本回合營收，--share 是紅方佔的寬度 */
+.vs-tug {
+  --share: 50%; grid-column: 1 / -1; position: relative; height: 18px; overflow: hidden; border: 2px solid #160e0a;
+  background: linear-gradient(90deg, #c23a30 0 var(--share), #2f62a8 var(--share) 100%);
+}
+.vs-tug::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: rgba(255, 248, 234, 0.35); }
+.vs-tug-knot { position: absolute; left: var(--share); top: -2px; bottom: -2px; width: 8px; margin-left: -4px; background: var(--brass-hi); border: 1px solid #160e0a; z-index: 1; }
+.vs-tug-note { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; color: #fff8ea; text-shadow: 0 0 3px #160e0a, 0 0 3px #160e0a, 0 1px 2px #160e0a; white-space: nowrap; }
+.vs-tug.last { border-color: var(--brass-hi); }
+.vs-side.hurt { animation: vsHurt 0.35s; }
+.vs-side.hurt .vs-cash { color: #ffd766; }
+@keyframes vsHurt { 0%, 100% { transform: none; } 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
+@media (prefers-reduced-motion: reduce) { .vs-side.hurt { animation: none; } }
 .vs-plunger {
   width: 64px; flex: 0 0 64px; min-height: 40px; font-family: inherit; font-size: 12px; font-weight: 900;
   display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 3px;
@@ -2756,7 +2769,7 @@ html[data-lang="ja"] .hud-badge-bar {
 .vs-rv-tab { font: inherit; font-size: 12px; font-weight: 900; padding: 3px 9px; border: 1.5px solid #2b1b12; background: #f3e6cb; color: #2b1b12; border-radius: 3px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
 .vs-rv-tab.on { background: #2b1b12; color: #f3e6cb; }
 .vs-rv-tab i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-.vs-rv-cv { display: block; width: 100%; max-width: 300px; margin: 6px auto; border: 2px solid #2b1b12; }
+.vs-rv-cv { display: block; width: 100%; max-width: 321px; margin: 6px auto; border: 2px solid #2b1b12; }
 .vs-rv-legend { font-size: 11px; color: #4f3c2d; text-align: center; margin-bottom: 6px; }
 .vs-rv-shots { text-align: left; font-size: 12px; margin: 6px 0; }
 .vs-rv-rate { margin-left: 6px; color: #4f3c2d; }

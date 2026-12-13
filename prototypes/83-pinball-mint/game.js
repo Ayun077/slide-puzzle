@@ -7333,9 +7333,9 @@
     const bw = save.vsBotWins || {};
     const totalBotWins = Object.values(bw).reduce((a, b) => a + (b || 0), 0);
     const netOk = netAvailable();
-    const vsRules = L('三回合兩勝。每回合先選彈珠、輪流選秀挑零件、輪流佈陣，再同時按各自拉桿發射。落袋營收歸發射者；撞到對手零件要付過路費，但被你 3 顆不同的珠撞到就會被奪過來。拉桿在金色區放開：正中 x1.35、好球 x1.15。',
-      '三回戦二本先取。玉選び→ドラフト→交互配置→同時発射。相手の部品に当たると通行料、別々の玉で3回当てると奪取。金色ゾーンで放すとボーナス。',
-      'Best of 3. Pick a marble, draft parts, place in turn, then fire together. Hitting a rival part pays a toll; hit it with 3 different balls to steal it. Release in the gold zone for a bonus.');
+    const vsRules = L('三回合兩勝。每回合先選彈珠、輪流選秀挑零件、輪流佈陣，再同時按各自拉桿發射。落袋營收歸發射者；撞到對手零件，過路費直接從你本回合的營收扣，但被你 3 顆不同的珠撞到就會被奪過來。拉桿在金色區放開：正中 x1.35、好球 x1.15。',
+      '三回戦二本先取。玉選び→ドラフト→交互配置→同時発射。相手の部品に当たると今回の稼ぎから通行料を払い、別々の玉で3回当てると奪取。金色ゾーンで放すとボーナス。',
+      'Best of 3. Pick a marble, draft parts, place in turn, then fire together. Hitting a rival part takes a toll out of your round earnings; hit it with 3 different balls to steal it. Release in the gold zone for a bonus.');
     const tiles = [
       {
         icon: 'bot', title: L('店內師傅', '店の師匠', 'House Masters'),
@@ -10365,7 +10365,7 @@
   const VS_KEYS = ['KeyF', 'KeyJ'];
   const VS_ROUNDS = 3;
   const VS_DROPS = 5;
-  const VS_TOLL_PER_STAR = 8;
+  const VS_TOLL_PER_STAR = 30; // 過路費：每星幾錢，直接從撞到的人本回合營收扣（2026-12-14 由 8 調高）
   const VS_SIDES = [
     { zh: '紅方', ja: '赤組', en: 'Red', col: '#b8322a', hi: '#ffd9cf', trail: 'rgba(184, 50, 42, 0.34)', key: 'F' },
     { zh: '藍方', ja: '青組', en: 'Blue', col: '#24508f', hi: '#d5e6ff', trail: 'rgba(36, 80, 143, 0.34)', key: 'J' }
@@ -10792,11 +10792,11 @@
       tip: ['拉桿比較好拉準，新手最好上手。', 'レバーが合わせやすく初心者向け。', 'Easier to time; great for beginners.'],
       desc: v => [`甜蜜區寬 ${Math.round((v.w - 1) * 100)}%、正中 x${v.p}`, `ゾーン幅 +${Math.round((v.w - 1) * 100)}%・ど真ん中 x${v.p}`, `Zone ${Math.round((v.w - 1) * 100)}% wider, Perfect x${v.p}`] },
     // 自己零件收的過路費倍率
-    toll: { zh: '收租印', ja: '徴収印', en: 'Rent Seal', val: 1.48, spend: 200,
+    toll: { zh: '收租印', ja: '徴収印', en: 'Rent Seal', val: 1.15, spend: 200,
       tip: ['零件擺得多、守得住的人最划算。', 'パーツを多く守る人向け。', 'Best when you hold many parts.'],
       desc: v => [`自己零件的過路費 x${v}`, `自分のパーツの通行料 x${v}`, `Your parts charge ${v}x toll`] },
     // 剋收租印：自己的珠撞到對手零件時，對手收的過路費打折
-    free: { zh: '免租符', ja: '免租札', en: 'Toll Pass', val: 0.6, spend: 600,
+    free: { zh: '免租符', ja: '免租札', en: 'Toll Pass', val: 0.85, spend: 600,
       tip: ['專門剋收租印。', '徴収印への対策。', 'Counters the Rent Seal.'],
       desc: v => [`對手向你收的過路費 x${v}`, `相手に払う通行料 x${v}`, `Tolls you pay x${v}`] },
     // 後 r 個回合各多 1 顆珠，這顆的幣值倍率 v（多一顆完整的珠勝率差太多，所以打折）
@@ -11158,7 +11158,6 @@
         run.inventory = { ...vs.inv[o] };
         Object.keys(run.inventory).forEach(k => { run.inventory[k] = 0; });
         renderPartDrawer();
-        addPopup(CHUTE_X / 2, 130, L('開打！', '勝負開始！', 'FIGHT!'), '#a82b24');
         sfxShowaJackpot(1);
       }
       updatePlayHUD();
@@ -11215,11 +11214,17 @@
       bot.seen.set(b, { ...b.pegHits });
     });
   }
-  function vsBotMarble(bot, cfg) {
-    const ch = run.stage.ch || 0;
-    const syn = MARBLES.filter(m => isMarbleSynergy(ch, m.id));
-    if (syn.length && bot.rng() < cfg.syn) return syn[Math.floor(bot.rng() * syn.length)].id;
-    return MARBLES[Math.floor(bot.rng() * MARBLES.length)].id;
+  // 對戰只能用自己買到的彈珠（2026-12-13 使用者拍板）；回饋限定珠要在這台手機拿到才列出來
+  function vsOwnedMarbles() {
+    const own = MARBLES.filter(m => save.unlockedMarbles.includes(m.id))
+      .concat(GIFT_MARBLES.filter(g => save.unlockedMarbles.includes(g.id)));
+    return own.length ? own : [MARBLES[0]];
+  }
+  // 師傅也從玩家買到的那幾顆裡挑（不用回饋限定珠），兩邊用的彈珠才對等
+  function vsBotMarble(bot) {
+    const pool = MARBLES.filter(m => save.unlockedMarbles.includes(m.id));
+    const list = pool.length ? pool : [MARBLES[0]];
+    return list[Math.floor(bot.rng() * list.length)].id;
   }
   function vsBotPick(bot, cfg, d) {
     const free = d.pool.map((x, i) => (x.by < 0 ? i : -1)).filter(i => i >= 0);
@@ -11280,7 +11285,7 @@
     const think = () => { bot.wait = vsBotRange(bot, cfg.think); };
     if (vs.phase === 'marble') {
       if (vs.marLock[o] || (o === 1 && !vs.marLock[0])) return; // 同機規則：紅方先選
-      vsAction(o, 'marble', { id: vsBotMarble(bot, cfg) });
+      vsAction(o, 'marble', { id: vsBotMarble(bot) });
       think();
     } else if (vs.phase === 'draft') {
       const d = vs.draft;
@@ -11339,7 +11344,7 @@
   const VS_FIXED_DT = 1 / 120;
   // 對戰模擬版本：只要改到會影響對戰結果的程式（物理、規則、亂數用法），就要加 1。
   // 賽後驗證伺服器只裁定同版本的對局，版本不同時退回「雙方回報一致才計分」。
-  const VS_SIM_VER = 4; // 2：第七關（海上大鳥居）盤面重排；3：第 3、5、10、11、14、17、18、20、21、23、28、29、30 關的死孔與被擋住的機關換位置；4：球進盤面超過 25 秒會逐漸加重重力（久不落袋的保險）
+  const VS_SIM_VER = 5; // 5：過路費調高並從對手本回合營收扣； 2：第七關（海上大鳥居）盤面重排；3：第 3、5、10、11、14、17、18、20、21、23、28、29、30 關的死孔與被擋住的機關換位置；4：球進盤面超過 25 秒會逐漸加重重力（久不落袋的保險）
   let vsAcc = 0;
   function vsSimStep() {
     const vs = run.vs;
@@ -11424,6 +11429,14 @@
     run.vs.ctx = p.owner;
     addRunCash(toll);
     run.vs.ctx = prev;
+    // 撞到的人付錢：從本回合營收扣，扣到 0 為止（零件主人照收全額，開局第一撞才不會白撞）
+    const paid = Math.min(toll, run.vs.roundCash[o]);
+    if (paid > 0) {
+      run.vs.roundCash[o] -= paid;
+      run.vs.cash[o] -= paid;
+      run.cash -= paid;
+      addPopup(p.x + 46, p.y - 4, `-$${paid}`, VS_SIDES[o].col);
+    }
     addPopup(p.x, p.y - 20, `${L('過路費', '通行料', 'Toll')} +$${toll}`, VS_SIDES[p.owner].col);
     if (!firstTouch) return;
     p.siege = (p.siege || 0) + 1;
@@ -11507,6 +11520,124 @@
       c.strokeRect(x0 - 4, y0 - 4, bw + 8, bh + 8);
       c.restore();
     });
+  }
+
+  // ===== 戰況演出（只讀對戰狀態，不進模擬、不碰對局亂數；線上加入者靠快照也看得到）=====
+  const vsTugEl = document.getElementById('vsTug');
+  const vsTugNote = document.getElementById('vsTugNote');
+  function vsShowState() {
+    return run.vsShow || (run.vsShow = { lead: -1, share: 0.5, cash: [0, 0], steals: [0, 0], phase: '', last: false, banner: null, flash: null, hurt: [0, 0] });
+  }
+  function vsBanner(text, sub, o, pri, dur = 1.1) {
+    const sh = vsShowState();
+    if (sh.banner && sh.banner.pri > pri) return; // 重要的字還在場上，小事不蓋過去
+    sh.banner = { text, sub, o, pri, t: 0, dur };
+  }
+  // 領先要拉開一點才算數，避免兩邊差幾塊錢時一直喊逆轉
+  function vsLeadGap(a, b) { return Math.max(40, Math.round(Math.max(a, b) * 0.04)); }
+  function stepVsShow(dt) {
+    const vs = run.vs;
+    const sh = vsShowState();
+    const [a, b] = vs.roundCash;
+    if (sh.phase !== vs.phase) {
+      if (vs.phase === 'play') {
+        sh.lead = -1; sh.last = false; sh.cash = [a, b]; sh.steals = vs.steals.slice();
+        const mp = vs.wins[0] > vs.wins[1] ? 0 : 1;
+        if (vs.round >= VS_ROUNDS - 1) vsBanner(L('決勝回合！', '最終決戦！', 'FINAL ROUND!'), L('這回合定輸贏', 'この回で決着', 'This one decides it'), -1, 3, 1.5);
+        else if (vs.wins[0] !== vs.wins[1]) vsBanner(L('開打！', '勝負！', 'FIGHT!'), L(`${vsSideName(mp)}再贏一回合就獲勝`, `${vsSideName(mp)}が王手`, `${vsSideName(mp)} is on match point`), mp, 3, 1.5);
+        else vsBanner(L('開打！', '勝負！', 'FIGHT!'), '', -1, 3);
+      }
+      sh.phase = vs.phase;
+    }
+    if (vs.phase === 'play') {
+      [0, 1].forEach(o => { if (vs.roundCash[o] < sh.cash[o]) sh.hurt[o] = 0.35; });
+      sh.cash = [a, b];
+      [0, 1].forEach(o => {
+        if (vs.steals[o] > sh.steals[o]) {
+          sh.flash = { o, t: 0.45 };
+          vsBanner(L('奪台！', '奪取！', 'STOLEN!'), L(`${vsSideName(o)}搶下對手的零件`, `${vsSideName(o)}が台を奪った`, `${vsSideName(o)} takes a rival part`), o, 1);
+          triggerHaptic([30, 20, 40]);
+        }
+      });
+      sh.steals = vs.steals.slice();
+      const gap = Math.abs(a - b);
+      const ahead = gap >= vsLeadGap(a, b) ? (a > b ? 0 : 1) : -1;
+      if (ahead >= 0 && ahead !== sh.lead) {
+        if (sh.lead >= 0 && !(sh.flipCd > 0)) { // 兩次逆轉至少隔 2 秒，互咬時才不會一直喊
+          sh.flipCd = 2;
+          vsBanner(L('逆轉！', '逆転！', 'COMEBACK!'), L(`${vsSideName(ahead)}領先 $${gap}`, `${vsSideName(ahead)}が $${gap} リード`, `${vsSideName(ahead)} leads by $${gap}`), ahead, 2);
+          sfxChinJara();
+        }
+        sh.lead = ahead;
+      }
+      if (!sh.last && vs.drops[0] + vs.drops[1] === 0 && run.balls.length) {
+        sh.last = true;
+        const behind = a < b ? 0 : 1;
+        vsBanner(L('最後一搏！', '最後の勝負！', 'LAST BALLS!'),
+          gap ? L(`${vsSideName(behind)}還差 $${gap}`, `${vsSideName(behind)}あと $${gap}`, `${vsSideName(behind)} needs $${gap}`) : L('目前平手', '同点', 'All square'), gap ? behind : -1, 2, 1.3);
+      }
+    }
+    // 拔河條：看兩邊差距占領先者多少
+    const top = Math.max(a, b);
+    const want = top > 0 ? 0.5 + ((a - b) / Math.max(200, top)) * 0.42 : 0.5;
+    sh.flipCd = Math.max(0, (sh.flipCd || 0) - dt);
+    sh.share += (want - sh.share) * Math.min(1, dt * 7);
+    if (sh.banner) { sh.banner.t += dt; if (sh.banner.t >= sh.banner.dur) sh.banner = null; }
+    if (sh.flash) { sh.flash.t -= dt; if (sh.flash.t <= 0) sh.flash = null; }
+    if (vsTugEl) {
+      const pct = `${(sh.share * 100).toFixed(1)}%`;
+      if (sh.pct !== pct) { sh.pct = pct; vsTugEl.style.setProperty('--share', pct); }
+      const gap = Math.abs(a - b);
+      const who = vsSideName(a > b ? 0 : 1);
+      const note = !top ? L('本回合戰況', '今回の戦況', 'This round')
+        : !gap ? L('平手', '同点', 'Tied')
+          : L(`${who}領先 $${gap}`, `${who} +$${gap}`, `${who} +$${gap}`);
+      if (vsTugNote.textContent !== note) vsTugNote.textContent = note;
+      vsTugEl.classList.toggle('last', vs.phase === 'play' && sh.last);
+    }
+    [0, 1].forEach(o => {
+      sh.hurt[o] = Math.max(0, sh.hurt[o] - dt);
+      const panel = vsBar.querySelector(`[data-side="${o}"]`);
+      if (panel) panel.classList.toggle('hurt', sh.hurt[o] > 0);
+    });
+  }
+  // 決勝慢動作：全場只剩最後一顆、快落袋、差距追得上時放慢畫面。
+  // 只改「每個畫面推進幾步」，每一步的模擬不變，重跑結果相同；線上對戰不放慢，兩邊才同步。
+  function vsPace() {
+    if (net || !run.vs || run.vs.phase !== 'play' || run.vs.drops[0] + run.vs.drops[1] > 0 || run.balls.length !== 1) return 1;
+    const b = run.balls[0];
+    const [x, y] = run.vs.roundCash;
+    const close = Math.abs(x - y) <= Math.max(300, Math.max(x, y) * 0.3);
+    return close && b.inPlay && b.vy > 0 && b.y > H - 190 ? 0.4 : 1;
+  }
+  function drawVsShow(c) {
+    const sh = run.vsShow;
+    if (!sh) return;
+    if (sh.flash) {
+      c.save();
+      c.globalAlpha = 0.28 * Math.min(1, sh.flash.t / 0.45);
+      c.fillStyle = VS_SIDES[sh.flash.o].col;
+      c.fillRect(-VS_PAD, 0, W + VS_PAD, H);
+      c.restore();
+    }
+    const bn = sh.banner;
+    if (!bn) return;
+    const inT = Math.min(1, bn.t / 0.14);
+    const outT = Math.min(1, (bn.dur - bn.t) / 0.25);
+    c.save();
+    c.globalAlpha = Math.max(0, Math.min(inT, outT)) * 0.94;
+    c.translate(VS_MIRROR / 2, 112); // 放在拱頂：底下就是釘子，壓下去會擋住球路
+    c.scale(0.78, 0.78);
+    c.fillStyle = bn.o >= 0 ? VS_SIDES[bn.o].col : '#2b1910';
+    c.beginPath(); // 斜切的長條告示
+    c.moveTo(-222, -36); c.lineTo(234, -36); c.lineTo(222, 36); c.lineTo(-234, 36); c.closePath(); c.fill();
+    c.strokeStyle = '#e3bd62'; c.lineWidth = 3; c.stroke();
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff8ea';
+    const k = 1 + (1 - inT) * 0.6;
+    c.save(); c.translate(0, bn.sub ? -10 : 0); c.scale(k, k);
+    c.font = '900 34px "Noto Serif TC", serif'; c.fillText(bn.text, 0, 0); c.restore();
+    if (bn.sub) { c.font = '900 17px "Noto Serif TC", serif'; c.fillStyle = '#ffe9a8'; c.fillText(bn.sub, 0, 21, 430); }
+    c.restore();
   }
 
   function drawVersusPegOwners(c) {
@@ -11644,31 +11775,31 @@
     if (vs.phase !== 'marble') { vsMarbleEl.classList.add('hidden'); return; }
     vsMarbleEl.classList.remove('hidden');
     const who = vsMarbleChooser();
-    const ch = run.stage.ch || 0;
     vsMarbleTitle.textContent = L(`第 ${vs.round + 1} 回合 · 選彈珠`, `第${vs.round + 1}回戦・玉選び`, `Round ${vs.round + 1} · Pick a Marble`);
     vsMarbleTitle.style.color = who >= 0 ? VS_SIDES[who].col : '';
     if (who < 0) {
       vsMarbleDesc.textContent = L('已決定，等待對手選彈珠…', '決定済み。相手を待っています…', 'Locked in. Waiting for your rival…');
     } else if (net) {
-      vsMarbleDesc.textContent = L(`你是${vsSideName(who)}：全部彈珠開放，對手看不到你選什麼。標「共鳴」的彈珠在這張台有地區加成。${vs.marLock[1 - who] ? '（對手已決定）' : ''}`,
-        `あなたは${vsSideName(who)}：全玉解放、相手には見えません。「共鳴」は地域ボーナス付き。`, `You are ${vsSideName(who)}: all marbles open, hidden from your rival. "Synergy" marbles get this region's bonus.`);
+      vsMarbleDesc.textContent = L(`你是${vsSideName(who)}：從你買到的彈珠裡挑一顆，對手看不到你選什麼。${vs.marLock[1 - who] ? '（對手已決定）' : ''}`,
+        `あなたは${vsSideName(who)}：手持ちの玉から1つ。相手には見えません。`, `You are ${vsSideName(who)}: pick one of your own marbles. Your rival can't see it.`);
     } else if (vs.bot) {
-      vsMarbleDesc.textContent = L(`選一顆彈珠：${vsSideName(vs.bot.side)}看不到你選什麼。標「共鳴」的彈珠在這張台有地區加成。`,
-        `玉を選んでください（${vsSideName(vs.bot.side)}には見えません）。「共鳴」は地域ボーナス付き。`, `Pick a marble (${vsSideName(vs.bot.side)} can't see it). "Synergy" marbles get this region's bonus.`);
+      vsMarbleDesc.textContent = L(`從你買到的彈珠裡挑一顆：${vsSideName(vs.bot.side)}看不到你選什麼，師傅也只用你有的這幾顆。`,
+        `手持ちの玉から1つ（${vsSideName(vs.bot.side)}には見えません。師匠もあなたの手持ちから選びます）。`, `Pick one of your own marbles (${vsSideName(vs.bot.side)} can't see it, and only uses the ones you own).`);
     } else {
-      vsMarbleDesc.textContent = L(`輪到${vsSideName(who)}選彈珠（${who === 0 ? '藍方請先別看' : '紅方請先別看'}）。標「共鳴」的彈珠在這張台有地區加成。`,
-        `${vsSideName(who)}の玉選び（相手は見ないで）。「共鳴」は地域ボーナス付き。`, `${vsSideName(who)} picks (no peeking!). "Synergy" marbles get this region's bonus.`);
+      vsMarbleDesc.textContent = L(`輪到${vsSideName(who)}選彈珠（${who === 0 ? '藍方請先別看' : '紅方請先別看'}），只列這台手機買到的彈珠。`,
+        `${vsSideName(who)}の玉選び（相手は見ないで）。この端末の手持ちの玉だけです。`, `${vsSideName(who)} picks (no peeking!). Only marbles owned on this device.`);
     }
-    if (who >= 0 && !vsMarbleSel) vsMarbleSel = MARBLES[0].id;
+    const pool = vsOwnedMarbles();
+    if (who >= 0 && !pool.some(mo => mo.id === vsMarbleSel)) {
+      vsMarbleSel = pool.some(mo => mo.id === save.equippedMarble) ? save.equippedMarble : pool[0].id;
+    }
     vsMarbleGrid.innerHTML = '';
-    // 回饋限定彈珠：這台手機拿到的才列出來
-    MARBLES.concat(GIFT_MARBLES.filter(g => save.unlockedMarbles.includes(g.id))).forEach(mo => {
+    pool.forEach(mo => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      const syn = isMarbleSynergy(ch, mo.id);
-      btn.className = 'vs-marble-item' + (vsMarbleSel === mo.id && who >= 0 ? ' sel' : '') + (syn ? ' syn' : '');
+      btn.className = 'vs-marble-item' + (vsMarbleSel === mo.id && who >= 0 ? ' sel' : '');
       btn.disabled = who < 0;
-      btn.innerHTML = `<canvas width="34" height="34"></canvas><strong>${T(mo, 'name')}</strong><small>${vsMarbleValText(mo.id)}</small>${syn ? `<em>${L('共鳴', '共鳴', 'Synergy')}</em>` : ''}`;
+      btn.innerHTML = `<canvas width="34" height="34"></canvas><strong>${T(mo, 'name')}</strong><small>${vsMarbleValText(mo.id)}</small>`;
       btn.title = T(mo, 'stat');
       drawMarbleShowa(btn.querySelector('canvas').getContext('2d'), mo, 17, 17, 12);
       btn.addEventListener('click', () => { vsMarbleSel = mo.id; run.vs.uiKey = ''; });
@@ -11777,7 +11908,7 @@
     renderVsDraft();
     renderVsMarble();
     if (vs.phase === 'marble') {
-      vsPhaseText.textContent = L('選彈珠中：全部彈珠開放', '玉選び中：全玉解放', 'Picking marbles: all unlocked');
+      vsPhaseText.textContent = L('選彈珠中：從買到的彈珠裡挑一顆', '玉選び中：手持ちの玉から1つ', 'Pick one of your own marbles');
       vsReadyBtn.classList.add('hidden');
     } else if (vs.phase === 'draft') {
       vsPhaseText.textContent = L('選秀中：輪流從共用池挑零件', 'ドラフト中：交互にパーツを指名', 'Draft: take turns picking parts');
@@ -11897,12 +12028,82 @@
     if (!tips.length) tips.push(L('拉桿和佈陣都很穩，這局的差距主要是彈珠的運氣。再來一局！', '操作も配置も安定。差は運です。もう一戦！', 'Solid pulls and placement — the gap was mostly luck. Again!'));
     return { tips, spot, a, b };
   }
+  // 覆盤用的對戰機台外框：不看全域 cabL（覆盤開著時機台可能已切回單人版面），直接用對戰的尺寸
+  function traceVsReviewArch(c) {
+    const l = VS_MIRROR - (W - 21), dl = VS_MIRROR - (W - 155);
+    c.beginPath();
+    c.moveTo(l, H - 21);
+    c.lineTo(l, 155);
+    c.arc(dl, 155, 134, Math.PI, Math.PI * 1.5);
+    c.lineTo(W - 155, 21);
+    c.arc(W - 155, 155, 134, -Math.PI * 0.5, 0);
+    c.lineTo(W - 21, H - 21);
+    c.closePath();
+  }
+  // 盤面骨架：兩側發射道隔板、三角橡膠、這張台的導軌、底下五個袋子
+  function drawVsReviewFrame(c) {
+    const lx = VS_MIRROR - CHUTE_X; // 紅方發射道隔板 x=22
+    c.lineCap = 'round';
+    [[lx, lx + 10], [CHUTE_X, CHUTE_X - 10]].forEach(([x, fx]) => {
+      c.strokeStyle = '#2b1b12'; c.lineWidth = 6;
+      c.beginPath(); c.moveTo(x, 145); c.lineTo(x, H - 22); c.stroke();
+      c.strokeStyle = '#c9973b'; c.lineWidth = 2.5;
+      c.beginPath(); c.moveTo(x, 145); c.lineTo(x, H - 22); c.stroke();
+      c.strokeStyle = '#a82b24'; c.lineWidth = 3.5;
+      c.beginPath(); c.moveTo(x, 145); c.lineTo(fx, 72); c.stroke();
+    });
+    c.fillStyle = '#d9c39a';
+    c.strokeStyle = '#2b1b12';
+    c.lineWidth = 2.5;
+    c.beginPath(); c.moveTo(22, 340); c.lineTo(50, 405); c.lineTo(22, 470); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(CHUTE_X, 340); c.lineTo(CHUTE_X - 28, 405); c.lineTo(CHUTE_X, 470); c.closePath(); c.fill(); c.stroke();
+    const st = run && run.stage;
+    if (st && st.walls) {
+      st.walls.forEach(([x1, y1, x2, y2]) => {
+        c.strokeStyle = '#2b1b12'; c.lineWidth = 10;
+        c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+        c.strokeStyle = '#d9c39a'; c.lineWidth = 5;
+        c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+      });
+    }
+    const slotW = (CHUTE_X - 22) / 5;
+    const slots = st && st.slots ? st.slots : [2, 3, 13, 3, 2];
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    slots.forEach((mult, idx) => {
+      const px = 22 + idx * slotW + 12, py = H - 62, pw = slotW - 24, ph = 36;
+      c.fillStyle = idx === 2 ? '#a82b24' : '#2b1b12';
+      c.fillRect(px, py, pw, ph);
+      c.fillStyle = '#fff8ea';
+      c.font = '900 17px "Noto Serif TC", serif';
+      c.fillText(idx === 2 ? `${L('大當', '大当', 'JP')} x${mult}` : `x${mult}`, px + pw / 2, py + ph / 2 + 1);
+      if (idx > 0) {
+        const dx = 22 + idx * slotW;
+        c.fillStyle = '#d9c39a';
+        c.strokeStyle = '#2b1b12';
+        c.lineWidth = 2;
+        c.fillRect(dx - 4, H - 92, 8, 70);
+        c.strokeRect(dx - 4, H - 92, 8, 70);
+      }
+    });
+    c.lineCap = 'butt';
+  }
   function drawVsReview(cv, rv, round, side, spot) {
     const c = cv.getContext('2d');
-    const sc = cv.width / W;
-    c.setTransform(sc, 0, 0, sc, 0, 0);
+    // 對戰機台往左加寬 VS_PAD（紅方發射道在 x<22），畫布照這個寬度畫，紅方的線才不會被切到左邊框上
+    const VW = W + VS_PAD;
+    const sc = cv.width / VW;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, cv.width, cv.height);
+    c.setTransform(sc, 0, 0, sc, VS_PAD * sc, 0);
+    c.fillStyle = '#4a3120';
+    c.fillRect(-VS_PAD, 0, VW, H);
+    c.save();
+    traceVsReviewArch(c);
+    c.clip();
     c.fillStyle = '#f3e6cb';
-    c.fillRect(0, 0, W, H);
+    c.fillRect(-VS_PAD, 0, VW, H);
+    drawVsReviewFrame(c);
     const r = round >= 0 ? round : rv.boards.length - 1;
     const board = rv.boards[r];
     const heat = vsReviewHeat(rv, round);
@@ -11967,6 +12168,15 @@
       c.strokeStyle = '#f0c030';
       c.stroke();
     }
+    c.restore();
+    c.strokeStyle = '#160d08';
+    c.lineWidth = 7;
+    traceVsReviewArch(c);
+    c.stroke();
+    c.strokeStyle = '#c9973b';
+    c.lineWidth = 3.5;
+    traceVsReviewArch(c);
+    c.stroke();
     c.setTransform(1, 0, 0, 1, 0, 0);
   }
   function renderVsReview() {
@@ -11994,7 +12204,7 @@
     vsReviewEl.querySelector('.vs-rv-body').innerHTML = `
       <div class="vs-rv-tabs">${roundTabs}</div>
       <div class="vs-rv-tabs">${sideTabs}</div>
-      <canvas class="vs-rv-cv" width="${W / 2}" height="${H / 2}"></canvas>
+      <canvas class="vs-rv-cv" width="${(W + VS_PAD) / 2}" height="${H / 2}"></canvas>
       <div class="vs-rv-legend">${L('線＝彈珠路徑　光暈＝撞釘熱點　圓點：<span class="vs-rv-dot perfect"></span>正中 <span class="vs-rv-dot good"></span>好球 <span class="vs-rv-dot miss"></span>失手', '線＝軌跡　光＝ヒット熱点', 'Lines = ball paths · glow = peg hits')}</div>
       ${row(me)}${row(1 - me)}
       <div class="vs-rv-tips"><b>${L('教練講評', 'コーチの講評', 'Coach notes')}</b><ul>${tips.map(t => `<li>${String(t).replace(/[<>&]/g, '')}</li>`).join('')}</ul></div>`;
@@ -15136,6 +15346,7 @@
 
     drawSlams(ctx);
     drawLandingText(ctx);
+    if (run.vs) drawVsShow(ctx);
 
     // Live On-Board Combo Stamp
     const maxCombo = run.balls.reduce((mx, b) => Math.max(mx, b.combos || 0), 0);
@@ -15342,7 +15553,7 @@
     if (run && !gameView.classList.contains('hidden')) {
       run.feverFlash = Math.max(0, (run.feverFlash || 0) - dt * 2.2);
       if (run.vsFixed && run.vs && !(net && net.role === 'guest')) {
-        vsAdvance(dt);
+        vsAdvance(dt * vsPace());
       } else if ((run.hitStop || 0) > 0) {
         run.hitStop = Math.max(0, run.hitStop - dt);
       } else if ((run.slowMoTimer || 0) > 0) {
@@ -15355,6 +15566,7 @@
         run.waveHold -= dt;
         if (run.waveHold <= 0) { run.waveHold = 0; checkWaveAdvance(); }
       }
+      if (run && run.vs) stepVsShow(dt);
       if (run) { updateNudgeHint(); renderPlay(); }
       if (run && run.vs) { updateVersusUI(false); if (net) netTick(); }
     }
@@ -16240,6 +16452,8 @@
     globalThis.__SHOWA_HEADLESS.api = {
       get run() { return run; },
       startVersus,
+      openVsReview,
+      renderVsMarble,
       vsAction,
       vsAdvance,
       vsMakeBot,
@@ -16249,7 +16463,7 @@
       // 無畫面時特效沒人看，每步清掉，免得記憶體越堆越多
       vsSimStep() { vsSimStep(); if (run) { run.particles.length = 0; run.popups.length = 0; run.rings.length = 0; run.coins.length = 0; run.pillars.length = 0; } },
       VS_FIXED_DT,
-      VS_SIM_VER,
+      VS_SIM_VER, VS_TOLL_PER_STAR, stepVsShow, vsPace,
       GIFT_PART_BASE,
       // 帳號測試用
       authEnsure, authLinked, authHandleCallback, authDeleteAccount, ladderEnsure,
