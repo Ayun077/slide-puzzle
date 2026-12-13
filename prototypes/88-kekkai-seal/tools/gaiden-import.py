@@ -5,7 +5,7 @@
   python tools/gaiden-import.py 草稿.txt --write   寫入，並跑 extract / build
 
 草稿格式：
-  #妖怪id|預覽行數|中文標題|英文標題|日文標題        卷末那則在最後再加 |finale
+  #妖怪id|預覽行數|中文標題|英文標題|日文標題        卷末那則在最後再加 |finale（全書最後一則改寫 |last）
   c|中文|英文|日文                                   c＝墨丸、y＝妖怪
   y|中文|英文|日文|X                                 最後加 X＝被墨丸劃掉的句子
 「……」不用附新譯文，照寫「……|...|……」即可。
@@ -41,7 +41,7 @@ def parse(path):
             if len(cells) not in (5, 6):
                 sys.exit(f'第 {n} 行標題格式不對：{line}')
             cur = tales[cells[0][1:]] = {
-                'peek': int(cells[1]), 'title': cells[2:5], 'finale': len(cells) == 6, 'lines': []}
+                'peek': int(cells[1]), 'title': cells[2:5], 'finale': len(cells) == 6, 'last': cells[-1] == 'last', 'lines': []}
         else:
             if cur is None or cells[0] not in ('c', 'y') or len(cells) not in (4, 5):
                 sys.exit(f'第 {n} 行格式不對：{line}')
@@ -53,6 +53,8 @@ def block(tale_id, t):
     out = [f'    {tale_id}: {{', f"      title: {quote(t['title'][0])},"]
     if t['finale']:
         out.append('      finale: true,')
+    if t['last']:
+        out.append('      last: true,')
     out += [f"      peek: {t['peek']},", '      lines: [']
     out.append(',\n'.join(
         f"        ['{c[0]}', {quote(c[1])}{', 1' if len(c) == 5 else ''}]" for c in t['lines']))
