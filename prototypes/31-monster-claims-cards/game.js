@@ -460,7 +460,7 @@ const RELICS = L([
   { id: 'piggy', name: '寶箱怪存錢筒', desc: '每累積 2 次讓保戶增加的選擇自動獲「現金 +1」。' },
   { id: 'incense', name: '安眠薰香爐', desc: '突襲理賠門檻提高 2 點（勇者 7 才 1 件突襲）。' },
   { id: 'knife', name: '黑曜石裁紙刀', desc: '魔王指令達成額外 +2、未達成免扣（領取時現金 +1）。' },
-  { id: 'ledger', name: '會計骷髏的帳本', desc: '每週五結算若現金介於 5～8，額外獲「現金 +1」。' },
+  { id: 'ledger', name: '會計骷髏的帳本', desc: '帳做得漂亮：每週五交給魔王的軍費少 1G。' },
   { id: 'goldStamp', name: '純金鑲鑽大印章', desc: '每次蓋章額外獲 +120 業績分；主動蓋法務藍章時連擊數 +2。' },
   { id: 'memeBoard', name: '魔界八卦佈告欄', desc: '處理「魔界大小事」額外獲 +200 業績分；每日打烊依保戶數加贈口碑分。' },
   { id: 'vipBell', name: '黃金搖鈴', desc: 'VIP 大單與抓詐保的業績分翻倍（×2）；領取時立即獲防禦準備金 +2G。' },
@@ -524,6 +524,9 @@ const ALL_NEWS = [...WEEK_NEWS, ...OFFICE.HOLIDAYS.map(h => h.news)];
 // ---------- 主線進度：防禦準備金 & 職等晉升 ----------
 const RESERVE_GOAL = 24;
 function weekQuota(w = state ? state.week : 1) {
+  return Math.max(1, baseQuota(w) - (hasRelic('ledger') ? 1 : 0));  // 會計骷髏的帳本：做帳少交 1G
+}
+function baseQuota(w) {
   if (state && state.dailyMod) return state.dailyMod.quota;
   // 2026-12-04：簡單「挑傷害小的那邊」策略就能 SSS 通關、現金從沒低於 2 → 軍費調高
   if (w <= 1) return 10;
@@ -2169,10 +2172,6 @@ function judgeDirective() {
     html += `<p class="good">${T('【史萊姆王冠】保戶滿 7 位皇室分紅：現金 +1')}</p>`;
   }
   checkInstantGoals();
-  if (hasRelic('ledger') && state.m.g >= 5 && state.m.g <= 8 && !checkLose()) {
-    changeMeters({ g: 1 });
-    html += `<p class="good">${T('【會計骷髏的帳本】帳目平衡獎金：現金 +1')}</p>`;
-  }
   return html;
 }
 
@@ -2207,10 +2206,6 @@ function endWeek() {
   if (hasRelic('slimeCrown') && state.m.c >= 7 && !checkLose()) {
     changeMeters({ g: 1 });
     note += `<p class="good">${T('【史萊姆王冠】保戶滿 7 位皇室分紅：現金 +1')}</p>`;
-  }
-  if (hasRelic('ledger') && state.m.g >= 5 && state.m.g <= 8 && !checkLose()) {
-    changeMeters({ g: 1 });
-    note += `<p class="good">${T('【會計骷髏的帳本】帳目平衡獎金：現金 +1')}</p>`;
   }
   if (checkLose()) { ending(state.loseKind, T('撐到第 {0} 週{1}。', state.week, DAY_NAMES[Math.min(state.day, 4)])); return; }
   if (state.week < WEEKS || state.endless) {
