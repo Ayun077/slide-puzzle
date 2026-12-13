@@ -2432,7 +2432,14 @@ html[data-lang="ja"] .hud-badge-bar {
 .vs-plunger.vs-blue { background: linear-gradient(180deg, #2f62a8, #173764); }
 .vs-plunger:disabled { opacity: 0.4; cursor: not-allowed; }
 .vs-plunger-meter { width: 100%; height: 8px; background: #1a0d07; border: 1px solid var(--brass); overflow: hidden; }
-.vs-plunger-fill { height: 100%; width: 0%; background: var(--brass-hi); }
+.vs-plunger-fill { height: 100%; width: 100%; background: var(--brass-hi); transform: scaleX(0); transform-origin: 0 50%; will-change: transform; }
+.vs-plunger-sec { min-height: 20px; font-size: 16px; line-height: 20px; font-variant-numeric: tabular-nums; }
+.vs-plunger-sec.hot { color: #ffd766; }
+.game-view.vs-mode #speedBtn { display: none !important; } /* 對戰固定一倍速，不顯示單機的倍速鈕 */
+.vs-event-note { display: grid; gap: 1px; margin: 6px 0; padding: 6px 8px; background: #2b1910; border: 2px solid #c9973b; color: #fff8ea; text-align: center; }
+.vs-event-note small { font-size: 12px; color: #e3bd62; }
+.vs-event-note strong { font-size: 18px; }
+.vs-event-note span { font-size: 14px; }
 @media (max-width: 600px) {
   .vs-cash { font-size: 15px; }
   .vs-phase-text { font-size: 9.5px; }
@@ -2765,22 +2772,18 @@ html[data-lang="ja"] .hud-badge-bar {
 
 /* 對局覆盤 */
 .vs-review-card { max-width: 440px; max-height: 92vh; overflow-y: auto; }
-.vs-rv-tabs { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin: 4px 0; }
-.vs-rv-tab { font: inherit; font-size: 12px; font-weight: 900; padding: 3px 9px; border: 1.5px solid #2b1b12; background: #f3e6cb; color: #2b1b12; border-radius: 3px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
-.vs-rv-tab.on { background: #2b1b12; color: #f3e6cb; }
-.vs-rv-tab i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-.vs-rv-cv { display: block; width: 100%; max-width: 321px; margin: 6px auto; border: 2px solid #2b1b12; }
-.vs-rv-legend { font-size: 11px; color: #4f3c2d; text-align: center; margin-bottom: 6px; }
-.vs-rv-shots { text-align: left; font-size: 12px; margin: 6px 0; }
-.vs-rv-rate { margin-left: 6px; color: #4f3c2d; }
-.vs-rv-dots { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
-.vs-rv-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; border: 1px solid #2b1b12; vertical-align: middle; }
-.vs-rv-dot.perfect { background: #d9a520; }
-.vs-rv-dot.good { background: #7fa86a; }
-.vs-rv-dot.miss { background: #f3e6cb; }
-.vs-rv-tips { text-align: left; font-size: 12px; background: #fff8e8; border: 1px dashed #2b1b12; padding: 6px 8px; margin-top: 6px; }
-.vs-rv-tips ul { margin: 4px 0 0 16px; padding: 0; }
-.vs-rv-tips li { margin: 3px 0; line-height: 1.45; }
+.vs-review-card .vs-rv-head { margin: 4px 0 0; font-size: 20px; font-weight: 900; color: #a82b24; }
+.vs-review-card .vs-rv-head.won { color: #1c5e48; }
+.vs-rv-sub { margin: 2px 0 8px; font-size: 14px; }
+.vs-rv-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.vs-rv-table th { text-align: left; font-weight: 700; padding: 4px 6px; }
+.vs-rv-table td { text-align: right; font-weight: 900; padding: 4px 6px; white-space: nowrap; }
+.vs-rv-table tbody tr { border-top: 1px solid #cdb07a; }
+.vs-rv-table tr.key { background: #ffe9a8; }
+.vs-rv-table tr.sum { border-top: 2px solid #2b1b12; }
+.vs-rv-tip { margin: 10px 0 6px; padding: 8px; text-align: left; font-size: 14px; line-height: 1.5; background: #fff8e8; border: 2px solid #2b1b12; }
+.vs-rv-tip b { display: block; }
+.vs-rv-cv { display: block; width: 62%; max-width: 230px; margin: 6px auto; }
 
 /* ==========================================================
    2026-12-07 健檢：手機觸控熱區、鍵盤焦點、動態降級

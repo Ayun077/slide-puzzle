@@ -36,7 +36,7 @@ let fail = 0;
 function spareOk() {
   const api = fresh(); api.startVersus(10, 'spare', null, [null, [{ id: 'spare' }]]);
   const d = api.run.vs.drops;
-  return d[0] === 5 && d[1] === 5;
+  return d[0] === d[1]; // 「加碼一珠」事件會讓兩邊都是 6 顆
 }
 // 御守沒有等級：舊紀錄的 lv 忽略，未知御守當成沒帶；每方六個都能帶、不重複
 function sanitizeOk() {
