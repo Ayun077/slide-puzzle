@@ -1,4 +1,4 @@
-// 2026-12-13 第二批試玩回饋：落袋特效、彈珠研磨 0～3 級（主線用）、累儲三個主線御守
+// 2026-12-13 第二批試玩回饋：落袋特效、彈珠研磨 0～3 級（主線用）、累儲五個主線御守
 // node sim/feedback-2.test.mjs
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -103,12 +103,12 @@ const load = (save = {}) => loadShowaHeadless(GAME, HTML, {
   check(run.coins.length === 0 && run.pillars.length === 0, '特效會自己消失，不會越堆越多');
 }
 
-// ---- 6. 三個強力御守：主線用，不在對戰御守裡 ----
-const IDS = ['hammer', 'bulwark', 'rake'];
+// ---- 6. 五個強力御守：主線用，不在對戰御守裡 ----
+const IDS = ['banner', 'pouch', 'hammer', 'bulwark', 'rake'];
 {
   const api = load();
   const M = api.MAIN_CHARMS, V = api.VS_CHARMS;
-  check(Object.keys(M).join() === IDS.join() && IDS.every(id => !V[id]), '三個御守在主線御守表，對戰御守表裡沒有');
+  check(Object.keys(M).join() === IDS.join() && IDS.every(id => !V[id]), '五個御守在主線御守表，對戰御守表裡沒有');
   check(Object.keys(V).length === 6, `對戰御守回到 ${Object.keys(V).length} 種`);
   IDS.forEach(id => {
     const ch = M[id], d = ch.desc(ch.val);
@@ -127,7 +127,7 @@ const IDS = ['hammer', 'bulwark', 'rake'];
     if (mode === 'versus') api.startVersus(0, 'mc', 'skilled'); else api.startStage(0, mode);
     return api.run.mainCharms.length;
   };
-  check(start('campaign') === 3, '主線開局三個都帶上');
+  check(start('campaign') === 5, '主線開局五個都帶上');
   check(start('campaign', []) === 0, '沒拿到就沒有');
   check(start('versus') === 0 && start('endless') === 0 && start('daily') === 0, '對戰、無盡、每日番付都不帶');
 }
@@ -154,6 +154,18 @@ const IDS = ['hammer', 'bulwark', 'rake'];
   };
   const plain = drop([], 2), raked = drop(['rake'], 2);
   check(plain.gain > 0 && raked.gain === Math.round(plain.gain * 1.6) + 100, `金運熊手：中央大當 $${plain.gain} → $${raked.gain}`);
+  const first = drop(['banner'], 2);
+  check(first.gain === plain.gain * 2 && first.run.bannerUsed, `開張旗：每波第一顆 $${plain.gain} → $${first.gain}`);
+  {
+    const { api, run, b } = fire(['banner']);
+    run.pegs = []; run.movers = []; run.bannerUsed = true;
+    const c0 = run.cash;
+    Object.assign(b, { inPlay: true, x: 22 + (534 - 22) / 5 * 2.5, y: 690, vx: 0, vy: 500, val: 100, recycleLeft: 0, hasRecycle: false });
+    for (let i = 0; i < 240 && run.balls.length; i++) api.stepPhysics(1 / 120);
+    check(run.cash - c0 === plain.gain, '開張旗：同一波第二顆起是原價');
+  }
+  const balls = (mode, own) => { const api = load({ mainCharms: own }); api.startStage(1, mode); return api.run.dropsLeft; };
+  check(balls('campaign', ['pouch']) === balls('campaign', []) + 1 && balls('endless', ['pouch']) === balls('endless', []), `添玉囊：主線每波 ${balls('campaign', [])} → ${balls('campaign', ['pouch'])} 顆，無盡不變`);
   const slots = plain.run.stage.slots, worst = slots.indexOf(Math.min(...slots));
   const lost = drop([], worst), saved = drop(['bulwark'], worst);
   check(lost.used === 0 && lost.balls === 0 && saved.used === 1 && saved.balls === 1, `鐵壁柵：最低倍袋（x${slots[worst]}）的珠彈回重射`);
