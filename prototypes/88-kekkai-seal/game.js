@@ -6411,7 +6411,7 @@
   function gaidenGate(y) {
     const g = YOKAI_GAIDEN[y.id];
     if (!g || !g.finale) return null;
-    const others = YOKAI_CATALOG.filter((o) => o.vol === y.vol && o.id !== y.id && YOKAI_GAIDEN[o.id]);
+    const others = YOKAI_CATALOG.filter((o) => o.vol === y.vol && o.id !== y.id && YOKAI_GAIDEN[o.id] && YOKAI_GAIDEN[o.id].lines);
     const read = others.filter((o) => meta.gaiden.includes(o.id)).length;
     return read < others.length ? { read, total: others.length } : null;
   }
