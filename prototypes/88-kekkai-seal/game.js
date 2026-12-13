@@ -6506,6 +6506,7 @@
     { key: 'ch8Prologue', ch: 8, tag: '卷八・序幕', title: '倒灌古寺街的陰氣', desc: '鬼門裂縫陰氣湧入城郊荒寺、枯井與舊墓街。', check: () => chapterDone(7) },
     { key: 'ch8Epilogue', ch: 8, tag: '卷八・尾聲', title: '骨灰安眠與出城古道', desc: '荒骷髏入卷後怨霧退去，通往深山溪谷的石階重現。', check: () => chapterDone(8) },
     { key: 'ch9Prologue', ch: 9, tag: '卷九・序幕', title: '古國溪谷的百獸騷動', desc: '神獸白澤與同族貓又相繼現身，過了古潭便是大江山。', check: () => chapterDone(8) },
+    { key: 'ch9Nekomata', ch: 9, tag: '卷九・第 87 話', title: '兩條尾巴的訣別', desc: '貓又問墨丸，是不是真的要跟著你走到底。', check: () => clearedSet.has(87) },
     { key: 'ch9Epilogue', ch: 9, tag: '卷九・尾聲', title: '八首垂落與山頂微光', desc: '八岐大蛇歸卷後暴雨驟歇，山頂鬼門鳥居現身雲海盡頭。', check: () => chapterDone(9) },
     { key: 'ch10Prologue', ch: 10, tag: '卷十・序幕', title: '逢魔之刻的大江山', desc: '十卷壓軸百鬼列陣，最後的封印戰在黎明前展開。', check: () => chapterDone(9) },
     { key: 'finale', ch: 10, tag: '卷十・終章', title: '天明與百鬼錄歸位', desc: '大嶽丸入卷、晨光微亮，百頁《百鬼錄》連同紅線之鎖安眠。', check: () => chapterDone(10) }
@@ -7257,7 +7258,7 @@
   const FIRST_LOGIN_SYNOPSIS = [
     {
       speaker: '00:00・紅線事務所',
-      text: '舊城區暗巷裡的除靈鋪「紅線事務所」只在午夜營業。上禮拜，神社裡那本封著百隻妖怪的古卷《百鬼錄》被撕開一道口子，妖怪開始一批一批溜進城裡。'
+      text: '舊城區暗巷裡的除靈鋪「紅線事務所」只在午夜營業。上禮拜，神社裡那本封著百隻妖怪的古卷《百鬼錄》被撕開一道口子，城裡的妖怪開始一批一批鬧了起來。'
     },
     {
       speaker: '式神・墨丸',
