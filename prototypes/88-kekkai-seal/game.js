@@ -1476,7 +1476,7 @@
       if (Solver.getRuleList(lvl).length) pills.push({ lbl: '妖術', ok: !ruleBroken });
       if ((lvl.links || []).length) pills.push({ lbl: '紅繩', ok: !linkBroken });
       if ((lvl.fixedEdges || []).length || (lvl.blockedEdges || []).length) pills.push({ lbl: '禁區鳥居', ok: edgesOk });
-      sealChecklist.innerHTML = pills.map((it) => `<span class="seal-chk${it.ok ? ' ok' : ''}">${it.ok ? '✓ ' : ''}${it.lbl}</span>`).join('');
+      sealChecklist.innerHTML = pills.map((it) => `<span class="seal-chk${it.ok ? ' ok' : ''}">${it.ok ? '<span>✓ </span>' : ''}<span>${it.lbl}</span></span>`).join('');
     }
     const curRuleList = Solver.getRuleList(lvl);
     if (curRuleList.length) setRuleBarText(curRuleList.map((x) => x.rule));
@@ -2776,9 +2776,7 @@
     if (have <= 0) return;
     if (id === 'katashiro') {
       if (katashiroOn) return;
-      meta.items.katashiro = have - 1;
-      katashiroOn = true;
-      saveMeta();
+      katashiroOn = true; // 真的擋下失敗才扣庫存；沒用到就重來或離開，紙人還在
       Audio.playHint();
       showHintToast('身代紙人掛上了。下一次結界發動失敗由它替你受，不算你的失誤。');
     } else if (id === 'kagami') {
@@ -2982,6 +2980,8 @@
     // 身代紙人替你受這一下：錯的地方照樣閃給你看，但不算失誤、不扣靈火
     if (katashiroOn) {
       katashiroOn = false;
+      meta.items.katashiro = Math.max(0, (meta.items.katashiro || 0) - 1);
+      saveMeta();
       updateItemBtn();
       showHintToast(`身代紙人碎了，替你擋下這一次：「${res.failReason}」（不算失誤）`);
       return;

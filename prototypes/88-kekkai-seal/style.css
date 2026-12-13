@@ -7350,7 +7350,7 @@ body.light-theme .memo-mark.memo-pin line { stroke: #9f6a16; }
   font-family: var(--font-serif); font-size: 17px; font-weight: 800;
 }
 .cb-id { flex: 1 1 auto; min-width: 0; }
-.cb-id b { display: block; font-size: 14px; font-family: var(--font-serif); }
+.cb-id b { display: block; font-size: 14px; font-family: var(--font-serif); color: var(--text-main); }
 .cb-id small { display: block; font-size: 10.5px; color: var(--text-muted); }
 .cb-first { flex: 0 0 auto; font-size: 10.5px; color: var(--gold); }
 .cb-intro { margin-top: 7px; font-size: 12px; line-height: 1.75; color: var(--text-main); }
