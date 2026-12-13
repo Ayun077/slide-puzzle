@@ -155,3 +155,11 @@
 ## 除錯
 - `?debug=1`：`__desk.state()`、`__desk.choose('left'|'right')`、`__desk.go()`（開始這一週）、`__desk.resetEndings()`（清空結局圖鑑）。
 - `?seed=XXX`：固定本局卡池、週報新聞、委託和抽卡順序。
+
+## 外觀第五版（2026-12-13）
+
+- `theme.css` 疊在 `style.css` 之後：粉圓字、彩色條紋牆、大隻魔物、橘色櫃檯、白色對話框。拿掉 `index.html` 那一行 `<link>` 就回到舊外觀。
+- 牆色看 `#card` 的 `data-tone`（事件類型）；可疑申請跟一般申請同色，不洩漏答案。
+- 襯線字只留給《魔界日報》的報頭與標題。
+- 文字原則：畫面上能用數字或圖示表達的，就不寫句子。
+- Android 殼要實作 `AndroidBridge.buySku(sku)`；沒實作時節慶組會買不成，不會免費送。
