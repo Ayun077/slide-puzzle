@@ -185,9 +185,9 @@ await db.query(`select public.sp_add_gold($1, 20000, 'seed', 'x')`, [U1]);
   check(r.gold === g && r.gained.fee === 0, '免入場費的位階不扣');
   await db.exec(`update public.vs_players set rating = 1250 where auth_uid = '${U1}'`);
   r = await as(U1, `select public.sp_pay_fee('match-fee-1')`);
-  check(r.gold === g - 30 && r.gained.fee === 30, `一等（1250 分）入場費 30（實扣 ${g - r.gold}）`);
+  check(r.gold === g - 6 && r.gained.fee === 6, `一等（1250 分）入場費 30 錠＝6 御用金（實扣 ${g - r.gold}）`);
   r = await as(U1, `select public.sp_pay_fee('match-fee-1')`);
-  check(r.gold === g - 30 && r.gained.fee === 0, '同一場不重扣');
+  check(r.gold === g - 6 && r.gained.fee === 0, '同一場不重扣');
   check(/not ranked/.test((await tryAs('33333333-3333-4333-8333-333333333333', `select public.sp_pay_fee('match-x-1')`)).e || ''), '沒有排位資料不能付');
 
   // 換金錠

@@ -4237,3 +4237,35 @@ html[data-lang="ja"] .pass-stamp.go, html[data-lang="en"] .pass-stamp { font-siz
 .pass-act .enamel-btn { flex: 1; }
 .pass-act .enamel-btn.secondary { flex: 0 0 72px; }
 .pass-act .enamel-btn small { display: block; margin-top: 1px; font-family: var(--font-body); font-size: 11px; font-weight: 700; }
+
+/* ===== 彈窗左上角「‹ 返回」（2026-12-13）：黏在卡片頂端，清單再長都按得到 ===== */
+.modal-back {
+  position: sticky; top: 0; z-index: 5; float: left; margin: -4px 0 -32px -2px;
+  min-height: 32px; padding: 3px 12px; font-family: var(--font-display); font-size: 13px; font-weight: 900;
+  color: #fff8ea; background: #3b2114; border: 1.5px solid var(--brass); border-radius: 2px; cursor: pointer;
+  box-shadow: 0 2px 0 #1a0d07;
+}
+.modal-back:active { transform: translateY(1px); box-shadow: none; }
+/* 外觀鋪：自己的鈕寬、2P 窄，拿下用描邊跟「使用」分開 */
+.vs-shop-act .vs-shop-eq-0 { flex: 2 1 0; }
+.vs-shop-act .vs-shop-eq-1 { flex: 1 1 0; padding: 3px 4px; }
+.vs-shop-act .enamel-btn.active-eq:not(:disabled) { cursor: pointer; }
+
+/* ===== 序章紙芝居（2026-12-13）：木框裡一張張抽換的剪紙畫 ===== */
+.story-stage { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; margin: 12px 0 26px; container-type: size; }
+.story-stage.hidden { display: none; }
+.story-stage-frame {
+  position: relative; width: min(100cqw, 100cqh); aspect-ratio: 1; padding: 12px;
+  background: linear-gradient(135deg, #6d4024, #4a2916 55%, #5c3419); border: 2px solid #1d0f07;
+  box-shadow: inset 0 0 0 2px rgba(240, 208, 120, 0.35), inset 0 0 0 5px rgba(18, 9, 5, 0.35), 0 16px 34px rgba(0, 0, 0, 0.6);
+}
+.story-stage-frame::before, .story-stage-frame::after { content: ''; position: absolute; top: 10%; bottom: 10%; width: 3px; background: linear-gradient(180deg, #f0d078, #8c621d); }
+.story-stage-frame::before { left: 3px; } .story-stage-frame::after { right: 3px; }
+.story-stage-win { position: relative; width: 100%; height: 100%; overflow: hidden; background: #17110d; box-shadow: inset 0 0 0 2px #17110d; }
+.story-stage-win canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.story-stage-win canvas.out { animation: kamiOut 0.5s ease-in forwards; z-index: 2; }
+.story-stage-win canvas.in { animation: kamiIn 0.5s ease-out; }
+@keyframes kamiOut { to { transform: translateX(102%); } }
+@keyframes kamiIn { from { filter: brightness(0.45); } to { filter: none; } }
+.story-scene.has-stage .story-bg { filter: blur(7px) brightness(0.42); }
+@media (prefers-reduced-motion: reduce) { .story-stage-win canvas.out, .story-stage-win canvas.in { animation-duration: 0.01s; } }
