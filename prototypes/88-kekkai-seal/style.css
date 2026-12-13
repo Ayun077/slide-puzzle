@@ -7369,3 +7369,343 @@ body.light-theme .memo-mark.memo-pin line { stroke: #9f6a16; }
   font-family: var(--font-serif); font-size: 12px; font-weight: 700;
   cursor: pointer;
 }
+
+/* =========================================================
+   2026-12-13：關卡頁與主頁統一風格
+   注連繩＋和紙垂札（頁首）、和紙委託札（妖術）、墨丸對話框、
+   圓窗木框（棋盤）、木層板＋朱印（底部操作列）
+   ========================================================= */
+.app-shell {
+  --washi: linear-gradient(90deg, #f3ead6 0%, #e6d9bd 100%);
+  --washi-v: linear-gradient(180deg, #f6eedb, #e3d3b0);
+  --washi-ink: #2a1d10;
+  --washi-sub: #6b5a43;
+  --shu: #c83c32;
+  --shu-deep: #b8232c;
+  padding: 0 10px 8px;
+  gap: 7px;
+  overflow-x: clip;
+}
+
+/* --- 頁首：繩子、垂札、題字 --- */
+.stage-shimenawa {
+  flex-shrink: 0;
+  width: calc(100% + 20px);
+  height: 22px;
+  margin: 0 -10px;
+  pointer-events: none;
+}
+.stage-shimenawa .shimenawa-svg { height: 46px; }
+.app-shell .altar-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 62px;
+  padding: 0 2px;
+  border: none;
+  z-index: 5;
+}
+.app-shell .altar-header .top-actions { display: flex; gap: 6px; flex: 0 0 auto; }
+.stage-tag {
+  position: relative;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 62px;
+  padding: 11px 0 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: none;
+  border-radius: 0 0 3px 3px;
+  color: var(--washi-ink);
+  background: var(--washi-v);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  transform-origin: 50% -10px;
+  transform: rotate(0.9deg);
+}
+.stage-tag:nth-of-type(2) { transform: none; }
+.stage-tag:nth-of-type(3) { transform: rotate(-0.9deg); }
+.stage-tag::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--shu); }
+.stage-tag::after { content: ''; position: absolute; left: 50%; top: -9px; width: 1.5px; height: 9px; margin-left: -0.75px; background: #c79e63; }
+.stage-tag:hover { background: linear-gradient(180deg, #fffaf0, #eee0c0); }
+.stage-tag:focus-visible { outline: 2px solid #f0c97a; outline-offset: 2px; }
+.stage-tag .stage-tag-txt,
+.stage-tag.stage-tag-txt {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font: 800 13px var(--font-serif);
+  letter-spacing: 0.08em;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.stage-tag.stage-tag-txt { font-size: 15px; letter-spacing: 0; }
+html[data-lang="en"] .stage-tag .stage-tag-txt,
+html[data-lang="en"] .stage-tag.stage-tag-txt { text-orientation: mixed; font-size: 11px; letter-spacing: 0.02em; }
+html[data-lang="ja"] .stage-tag .stage-tag-txt { font-size: 11.5px; letter-spacing: 0; }
+.stage-tag-home { padding: 9px 0 3px; gap: 3px; }
+.stage-tag-home .brand-seal {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--shu);
+  border-radius: 3px;
+  color: var(--shu);
+  background: rgba(255, 238, 232, 0.6);
+  font: 800 11.5px/1 var(--font-serif);
+  box-shadow: none;
+}
+.stage-tag-home .stage-tag-txt { font-size: 12px; letter-spacing: 0.04em; }
+
+.app-shell .altar-title-strip { flex: 1 1 auto; min-width: 0; padding: 4px 0 0; }
+.app-shell .altar-title-left { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.app-shell .altar-meta-row { order: 0; display: flex; justify-content: center; align-items: baseline; gap: 7px; white-space: nowrap; }
+.stage-no { font: 800 11.5px var(--font-serif); color: #ff7b74; letter-spacing: 0.06em; }
+.app-shell .stage-chapter { font-size: 11px; letter-spacing: 0.1em; overflow: hidden; text-overflow: ellipsis; }
+.app-shell .stage-title {
+  order: 0;
+  position: relative;
+  max-width: 100%;
+  padding-bottom: 4px;
+  font-size: 18px;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+  text-wrap: balance;
+}
+.app-shell .stage-title::after {
+  content: '';
+  position: absolute;
+  left: -12px;
+  right: -12px;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--vermilion) 22%, var(--vermilion) 78%, transparent);
+}
+html[data-lang="en"] .app-shell .stage-title { font-size: 14.5px; letter-spacing: 0; }
+.app-shell .status-pill { font-size: 11px; line-height: 1.4; padding: 0; }
+.app-shell .status-pill::before { display: none; }
+
+/* --- 墨丸：跟主頁同一種對話框，黑貓後面墊一輪月 --- */
+.app-shell .cat-dialogue-bar,
+.app-shell .tutorial-coach {
+  gap: 9px;
+  padding: 6px 11px 6px 8px;
+  border: 1px solid rgba(233, 196, 106, 0.55);
+  border-radius: 13px;
+  background: rgba(18, 24, 38, 0.94);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+.app-shell .cat-dialogue-text { font-size: 12.5px; line-height: 1.48; color: var(--text-main); }
+.app-shell .cat-avatar,
+.app-shell .tut-avatar {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  padding: 3px;
+  border-radius: 50%;
+  object-fit: contain;
+  opacity: 1;
+  filter: none;
+  background: radial-gradient(circle at 40% 36%, #fff6dc 0%, #e3cc98 100%);
+  box-shadow: 0 0 0 1.5px #3e2618, 0 0 0 2.5px #8a6040;
+}
+.app-shell .cat-badge {
+  padding: 1px 6px;
+  border: 1px solid rgba(233, 196, 106, 0.6);
+  border-radius: 3px;
+  background: rgba(233, 196, 106, 0.12);
+  color: var(--gold);
+}
+
+/* --- 妖術：和紙委託札 --- */
+.app-shell .yokai-rule-bar {
+  position: relative;
+  gap: 10px;
+  padding: 7px 10px 7px 15px;
+  border: none;
+  border-radius: 9px;
+  overflow: hidden;
+  color: var(--washi-ink);
+  background: var(--washi);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+.app-shell .yokai-rule-bar::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--vermilion); }
+.app-shell .yokai-rule-bar .yokai-rule-badge {
+  padding: 3px 7px;
+  border: none;
+  border-radius: 0;
+  background: var(--shu-deep);
+  color: #fff3e0;
+  font: 800 12px var(--font-serif);
+  letter-spacing: 0.08em;
+}
+.app-shell .yokai-rule-text { position: relative; flex: 1 1 auto; min-width: 0; color: var(--washi-ink); font-size: 12.5px; line-height: 1.5; }
+.app-shell .yokai-rule-text b { color: var(--washi-ink); }
+.app-shell .yokai-rule-row { padding-right: 30px; }
+.app-shell .yokai-rule-row + .yokai-rule-row { border-top-color: rgba(90, 60, 30, 0.35); }
+.app-shell .yokai-rule-text .rule-more { position: absolute; right: 0; bottom: 0; margin: 0; font-size: 11px; color: var(--washi-sub); opacity: 1; }
+.app-shell .yokai-rule-state { border-radius: 2px; font-family: var(--font-serif); font-weight: 800; }
+.app-shell .yokai-rule-state.ok { color: var(--shu-deep); background: rgba(255, 238, 232, 0.7); border: 1.5px solid var(--shu); }
+.app-shell .yokai-rule-state.pending { color: var(--washi-sub); background: none; border: 1px dashed #a08c6a; }
+
+/* --- 夜巡進度列 --- */
+.app-shell .night-strip { margin: 0; border: 1px solid rgba(240, 201, 122, 0.45); border-radius: 8px; background: linear-gradient(180deg, #1b2547, #10172c); }
+
+/* --- 棋盤：拿掉黑漆托盤，換成主頁圓窗的木框 --- */
+.app-shell .board-wrap,
+[data-board="ai"] .app-shell .board-wrap {
+  padding: 0;
+  border-radius: 0;
+  background: radial-gradient(ellipse at 50% 50%, rgba(243, 223, 176, 0.17), rgba(233, 196, 106, 0.05) 52%, transparent 72%);
+  box-shadow: none;
+}
+.board-wood.wood-dark { stroke: #3e2618; }
+.board-wood.wood-light { stroke: #8a6040; }
+.board-wood.wood-gold { stroke: rgba(240, 201, 122, 0.45); }
+
+/* --- 底部：筆、道具、檢查印 --- */
+.app-shell .toolbar { gap: 6px; }
+.app-shell .brush-switch { border: none; border-radius: 3px; background: #3e2618; box-shadow: 0 0 0 1px #8a6040, 0 2px 5px rgba(0, 0, 0, 0.5); }
+.app-shell .brush-switch .bs-btn { padding: 5px 10px; color: #d9c49a; font-size: 12px; font-weight: 800; }
+.app-shell .brush-switch .bs-btn + .bs-btn { border-left: 1px solid #8a6040; }
+.app-shell .brush-switch .bs-btn.is-on { color: var(--washi-ink); background: var(--washi-v); box-shadow: inset 0 3px 0 var(--shu); }
+.app-shell .tap-legend { font-size: 11px; color: #c9b28a; }
+.app-shell .tool-chip {
+  padding: 5px 11px;
+  border: none;
+  border-radius: 3px;
+  color: #3a2412;
+  background: linear-gradient(180deg, #d9b47a, #b88a4f);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.55), 0 2px 0 #5a3a1c, 0 4px 6px rgba(0, 0, 0, 0.4);
+  font-size: 12px;
+  font-weight: 800;
+}
+.app-shell .tool-chip:not(.has-item) { filter: saturate(0.6) brightness(0.8); }
+.app-shell .tool-chip.is-guarded { box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.55), 0 2px 0 #5a3a1c, 0 0 0 2px var(--shu), 0 0 10px rgba(230, 57, 70, 0.5); }
+.app-shell .seal-checklist { justify-content: center; flex: 1 1 100%; gap: 5px; }
+.app-shell .seal-chk {
+  padding: 2px 7px;
+  border: 1px dashed rgba(201, 178, 138, 0.6);
+  border-radius: 2px;
+  color: #c9b28a;
+  background: none;
+  font: 700 11px/1.35 var(--font-serif);
+}
+.app-shell .seal-chk.ok { border: 1px solid var(--shu); color: var(--shu-deep); background: #f3ead6; font-weight: 800; }
+
+/* --- 木層板：工具都擺在板子上，跟主頁的書櫃同一塊 --- */
+.app-shell .stage-shelf {
+  position: relative;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 12px;
+  padding: 2px 0 15px;
+}
+.stage-plank {
+  position: absolute;
+  left: -16px;
+  right: -16px;
+  bottom: 4px;
+  height: 11px;
+  background: linear-gradient(180deg, #8a6040 0, #6e4c33 30%, #3e2618 100%);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+.app-shell .stage-shelf .act-btn { z-index: 1; }
+.app-shell .stage-shelf .act-btn.util-btn {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 48px;
+  min-height: 48px;
+  padding: 6px 0 0;
+  border: none;
+  border-radius: 3px 3px 1px 1px;
+  color: var(--washi-ink);
+  background: linear-gradient(180deg, var(--shu) 0 6px, transparent 6px), var(--washi-v);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
+}
+.app-shell .stage-shelf .act-btn.util-btn:disabled { opacity: 1; color: #a8977a; filter: brightness(0.72); }
+.app-shell .stage-shelf .act-btn.hint-btn { height: 48px; min-height: 48px; min-width: 88px; border-radius: 4px 4px 1px 1px; font-size: 13px; box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.55), inset 0 -2px 0 rgba(70, 40, 15, 0.35), 0 4px 6px rgba(0, 0, 0, 0.5); }
+.app-shell .stage-shelf .act-btn.hint-btn small { font-size: 11px; opacity: 1; }
+/* 結界發動：還沒齊備是主頁那枚紅框朱印；條件全滿才整塊轉朱紅 */
+.app-shell .stage-shelf .act-btn.cast-btn,
+.app-shell .stage-shelf .act-btn.cast-btn.loop-ready {
+  flex: 0 0 78px;
+  width: 78px;
+  min-width: 78px;
+  height: 66px;
+  margin: 0 4px 2px;
+  padding: 0 8px 0 11px;
+  border: 2.5px solid var(--shu);
+  border-radius: 6px;
+  color: var(--shu);
+  background: #f6e9dc;
+  box-shadow: inset 0 0 0 2px rgba(255, 245, 235, 0.8), inset 0 0 0 3.5px rgba(200, 60, 50, 0.55), 0 4px 8px rgba(0, 0, 0, 0.5);
+  text-shadow: none;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  transform: rotate(-3deg);
+  animation: none;
+}
+.app-shell .stage-shelf .act-btn.cast-btn.seal-ready,
+.app-shell .stage-shelf .act-btn.cast-btn.loop-ready.seal-ready {
+  color: #fff3e0;
+  background: linear-gradient(180deg, #e04a42, #b8232c);
+  box-shadow: inset 0 0 0 2px rgba(255, 240, 215, 0.2), inset 0 0 0 3.5px rgba(255, 240, 215, 0.65), 0 4px 8px rgba(0, 0, 0, 0.5), 0 0 20px rgba(230, 57, 70, 0.7);
+  animation: castReadyPulse 1.6s ease-in-out infinite;
+}
+.app-shell .stage-shelf .act-btn.cast-btn:active:not(:disabled) { transform: rotate(-3deg) translateY(2px) scale(0.97); }
+html[data-lang="en"] .app-shell .stage-shelf .act-btn.cast-btn { font-size: 14px; letter-spacing: 0.02em; padding: 0 6px; line-height: 1.15; }
+
+/* --- 封印後的操作列：和紙札 --- */
+.app-shell .victory-bar {
+  position: relative;
+  padding: 9px 12px 11px 17px;
+  border: none;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--washi);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+.app-shell .victory-bar::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--vermilion); }
+.app-shell .victory-bar-banner { color: var(--shu-deep); font-size: 14px; font-weight: 800; }
+.app-shell .victory-bar .act-btn { border: 1.5px solid #8a6040; border-radius: 4px; color: var(--washi-ink); background: rgba(255, 250, 238, 0.6); box-shadow: none; font-family: var(--font-serif); font-weight: 800; }
+.app-shell .victory-bar .next-inline-btn { border-radius: 4px; }
+
+@media (max-height: 700px) {
+  .app-shell { gap: 4px; padding-bottom: 4px; }
+  .app-shell .altar-header { min-height: 54px; }
+  .stage-tag { height: 56px; padding-top: 9px; }
+  .app-shell .stage-shelf { padding-bottom: 13px; }
+  .stage-plank { bottom: 3px; height: 10px; }
+  .app-shell .stage-shelf .act-btn.cast-btn,
+  .app-shell .stage-shelf .act-btn.cast-btn.loop-ready { height: 56px; }
+}
+
+/* 盤面提示：同墨丸的對話框 */
+.app-shell .hint-toast { border: 1px solid rgba(233, 196, 106, 0.55); border-radius: 13px; background: rgba(18, 24, 38, 0.96); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.52); }
+/* 外文較長：紙札只留字、題字上方縮小 */
+html:not([data-lang="en"]):not([data-lang="ja"]) .stage-tag-home .brand-seal { display: grid; }
+html[data-lang="en"] .stage-tag-home .brand-seal,
+html[data-lang="ja"] .stage-tag-home .brand-seal { display: none; }
+.app-shell .altar-meta-row { max-width: 100%; }
+.app-shell .stage-no { flex: 0 0 auto; }
+.app-shell .stage-chapter { min-width: 0; }
+html[data-lang="en"] .app-shell .altar-meta-row { gap: 5px; }
+html[data-lang="en"] .app-shell .stage-no,
+html[data-lang="en"] .app-shell .stage-chapter { font-size: 10.5px; letter-spacing: 0; }
+/* 妖術即時計數：和紙底上改用深色墨 */
+.app-shell .rule-counter { margin: 3px 0 0; border-radius: 2px; color: var(--washi-sub); font-family: var(--font-serif); }
+.app-shell .rule-counter.ok { color: #1f6b48; }
+.app-shell .rule-counter.over { color: var(--shu-deep); }
+@media (max-height: 700px) {
+  .app-shell .cat-dialogue-bar .cat-badge { display: none; }
+  .app-shell .cat-dialogue-text { font-size: 12px; line-height: 1.4; }
+}
