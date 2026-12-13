@@ -29,6 +29,7 @@
   const CHUTE_X = 536;      // Main playfield x: 22..536 (width 514), shooter chute x: 536..578
   // 對戰模式：機台往左加寬 42px，原本 x=22 的左牆變成紅方發射道的隔板，
   // 盤面（22..536）不動，整台以 x=279 左右對稱（右彈道 536..578 ↔ 左彈道 -20..22）
+  const BALL_SPEED = 2; // 珠子固定二倍速，單機和對戰都一樣（拉桿與倒數照真實時間走）
   const VS_PAD = 42;
   const VS_MIRROR = CHUTE_X + 22; // 558：x → 558 - x 即左右鏡像
   let cabL = 21;    // 機台外框左緣（對戰時 -21）
@@ -70,7 +71,6 @@
   const plungerBtn = document.getElementById('plungerBtn');
   const plungerFill = document.getElementById('plungerFill');
   const gameHelpBtn = document.getElementById('gameHelpBtn');
-  const speedBtn = document.getElementById('speedBtn');
   const restartStageBtn = document.getElementById('restartStageBtn');
   const eventModal = document.getElementById('eventModal');
   const eventSeal = document.getElementById('eventSeal');
@@ -243,7 +243,7 @@
       dailyStats: { ballsLaunched: 0, cashEarned: 0, mergesOrSplits: 0, wavesCleared: 0 },
       claimedDailyQuests: [],
       stats: { maxCashRun: 0, star3Built: 0, maxRelicsRun: 0, maxJackpotsRun: 0 },
-      settings: { sfx: true, bgm: true, bgmVol: 80, sfxVol: 85, shake: true, mixAudio: false, preferredSpeed: 1, homeView: 'parlor', lang: detectBrowserLang() }
+      settings: { sfx: true, bgm: true, bgmVol: 80, sfxVol: 85, shake: true, mixAudio: false, homeView: 'parlor', lang: detectBrowserLang() }
     };
   }
 
@@ -7333,9 +7333,9 @@
     const bw = save.vsBotWins || {};
     const totalBotWins = Object.values(bw).reduce((a, b) => a + (b || 0), 0);
     const netOk = netAvailable();
-    const vsRules = L('三回合兩勝。每回合翻一張雙方同享的事件，再選彈珠、輪流選秀挑零件、輪流佈陣，再同時按各自拉桿發射，每顆珠限時 5 秒。落袋營收歸發射者；撞到對手零件，過路費直接從你本回合的營收扣，但被你 3 顆不同的珠撞到就會被奪過來。拉桿在金色區放開：正中 x1.35、好球 x1.15。',
-      '三回戦二本先取。毎回イベント1つ、1球5秒以内。玉選び→ドラフト→交互配置→同時発射。相手の部品に当たると今回の稼ぎから通行料を払い、別々の玉で3回当てると奪取。金色ゾーンで放すとボーナス。',
-      'Best of 3. Each round has a shared event and a 5-second shot clock. Pick a marble, draft parts, place in turn, then fire together. Hitting a rival part takes a toll out of your round earnings; hit it with 3 different balls to steal it. Release in the gold zone for a bonus.');
+    const vsRules = L('三回合兩勝。每回合翻一張雙方同享的事件，再選彈珠、輪流選秀挑零件、輪流佈陣，再同時按各自拉桿發射，每顆珠限時 5 秒。落袋營收歸發射者；撞到對手零件，過路費直接從你本回合的營收扣，但被你 3 顆不同的珠撞到就會被奪過來。拉桿的金色區就是會直接打中你零件的力道：正中 x1.35、好球 x1.15，零件要放在虛線圈的洞才瞄得到。',
+      '三回戦二本先取。毎回イベント1つ、1球5秒以内。玉選び→ドラフト→交互配置→同時発射。相手の部品に当たると今回の稼ぎから通行料を払い、別々の玉で3回当てると奪取。金色ゾーンは自分の部品に直接当たる力加減。点線の穴に置くと狙えます。',
+      'Best of 3. Each round has a shared event and a 5-second shot clock. Pick a marble, draft parts, place in turn, then fire together. Hitting a rival part takes a toll out of your round earnings; hit it with 3 different balls to steal it. Gold zones are the pulls that hit your own parts directly: place parts in dashed holes to light them.');
     const tiles = [
       {
         icon: 'bot', title: L('店內師傅', '店の師匠', 'House Masters'),
@@ -8823,8 +8823,7 @@
       inv[rk] = (inv[rk] || 0) + 1;
     }
 
-    const prefSpd = (save.settings && save.settings.preferredSpeed) || 1;
-    const initSpeed = prefSpd === 3 ? 3 : (prefSpd === 2 ? 2 : 1);
+    const initSpeed = BALL_SPEED;
 
     const vsSeed = mode === 'versus' ? (vsNextSeed || vsNewSeed()) : null;
     vsNextSeed = null;
@@ -8871,7 +8870,8 @@
       bulbTimer: 0,
       gimmick: { ch: stage.ch || 0, cd: 0, lanternHits: 0, drumFlash: 0, fanFlash: [0, 0], prismFlash: [0, 0], gearFlash: [0, 0], gateFlash: 0, vortexFlash: 0, ventFlash: [0, 0] },
       pegs: markGoldSocket(mode === 'versus' ? vsExpandSockets(stage.buildPegs(), stage) : stage.buildPegs(), stage, mode).map((p, idx) => ({ ...p, id: idx, level: 1, charge: 0, hits: 0, flash: 0, spin: 0, spinVel: 0, lucky: false })),
-      movers: stage.movers.map(mv => ({ ...mv })),
+      // 對戰拿掉高處的移動擋板：它會把拉桿瞄得到的洞幾乎全擋住
+      movers: stage.movers.filter(mv => mode !== 'versus' || mv.y >= 300).map(mv => ({ ...mv })),
       balls: [],
       particles: [],
       coins: [],
@@ -9550,8 +9550,7 @@
           <div class="side-title">${L('操作指引','操作ガイド','Controls')}</div>
           <div class="side-body">
             • ${L('點擊地圖大區選關，付入場費進台', '地図から地域を選んで入場', 'Pick a region on map to play')}<br>
-            • ${L('Space 發射 ｜ A/D 拍台微晃', 'Space発射 ｜ A/D 台揺らし', 'Space: Launch | A/D: Nudge')}<br>
-            • ${L('右上倍速鍵可切 1x／2x／3x', '右上の倍速キーで 1x／2x／3x 切替', 'Speed key (top right): 1x / 2x / 3x')}
+            • ${L('Space 發射 ｜ A/D 拍台微晃', 'Space発射 ｜ A/D 台揺らし', 'Space: Launch | A/D: Nudge')}
           </div>
         </div>
       `;
@@ -9616,7 +9615,6 @@
 
     renderDrums(cashDrums, run.cash, 4);
     renderDrums(billDrums, run.week ? weekNextTier(run.cash, run.week.tiers) : currentWaveBill(), 4);
-    speedBtn.textContent = `${run.speed}x`;
     plungerBtn.disabled = run.dropsLeft <= 0 || run.gameOver || !draftModal.classList.contains('hidden');
 
     wrenchBtn.textContent = `${L('拔釘','釘抜','Pull')} ${run.wrenchLeft}`;
@@ -10980,7 +10978,6 @@
       ctx: 0,
       uiKey: '',
       bot: vsNextBot ? vsMakeBot(1, vsNextBot, run.vsSeed || '') : null, // 店內師傅固定坐藍方
-      sweet: [0.6, 0.6], // 拉桿甜蜜區中心：放在這附近放開，這顆珠幣值加成
       charms: vsNextCharms || [[], []], // 雙方帶的對戰御守（每方最多 6 個）
       event: null,      // 這回合的事件 id
       evUsed: [],
@@ -11047,12 +11044,125 @@
     renderPartDrawer();
   }
 
-  // ---- 拉桿甜蜜區：讓發射有技術成分 ----
-  // 每顆珠發射後甜蜜區換位置（對局亂數，可重跑）；放開時離中心越近，這顆珠的幣值加成越多
+  // ---- 拉桿金色區：由零件擺的位置決定 ----
+  // 用跟實際珠子同一套碰撞推算「這個力道會先撞到哪顆釘」。會直接打中自己零件的那段力道就是金色區，
+  // 打中對手零件的那段標成對手的顏色（沒有加成，但撞得到就能搶）。
   const VS_SWEET_PERFECT = 0.035;
   const VS_SWEET_GOOD = 0.09;
   const VS_SWEET_MULT = { perfect: 1.35, good: 1.15 };
-  function vsNewSweet() { return Math.round((0.35 + simRand() * 0.55) * 1000) / 1000; }
+  const VS_AIM_STEP = 0.01;
+  // 會把珠子彈開或吸走的風土機關：撞到就不再往下推算
+  const VS_AIM_STOPS = {
+    0: [[128, 565, 24], [428, 565, 24]], 1: [[278, 392, 50]], 3: [[126, 305, 24], [430, 305, 24]],
+    6: [[278, 300, 21]], 9: [[198, 345, 22], [358, 345, 22]]
+  };
+  // 回傳第一顆撞到的釘；passed 收途中穿過的空洞，path 收畫瞄準線用的點
+  function vsTraceRows(br) {
+    // 依高度分格，每一步只比對附近的釘
+    const rows = [];
+    run.pegs.forEach(p => {
+      for (let k = Math.max(0, Math.floor((p.y - p.r - br) / 40)); k <= Math.floor((p.y + p.r + br) / 40); k++) (rows[k] || (rows[k] = [])).push(p);
+    });
+    return rows;
+  }
+  function vsTrace(o, pwr, passed, path, rows) {
+    const m = vsMarble(o);
+    if (!rows) rows = vsTraceRows(m.r);
+    const pad = m.r + 6;
+    const ex = getPlungerExit(pwr);
+    const b = { x: ex.x, y: ex.y, vx: ex.vx, vy: ex.vy, r: m.r };
+    if (o === 0) { b.x = VS_MIRROR - b.x; b.vx = -b.vx; }
+    const dt = VS_FIXED_DT / 3;
+    const grav = 680 * (m.gravScale || 1) * ((run.mutator && run.mutator.id === 'lucky_wind') ? 0.92 : (run.week && run.week.rule.grav) || vsEv('grav', 1));
+    const stops = VS_AIM_STOPS[run.gimmick ? run.gimmick.ch : (run.stage.ch || 0)] || [];
+    const keep = run.simRng;
+    run.simRng = () => 0.5; // 推算不可以動到對局的亂數
+    let hit = null;
+    for (let i = 0; i < 620 && !hit; i++) {
+      if (path && i % 12 === 0) path.push([b.x, b.y]);
+      b.vy += grav * dt;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      bounceDome(b);
+      if (b.x > CHUTE_X - pad) {
+        resolveSegmentCollision(b, CHUTE_X, 145, CHUTE_X, H - 22, 0.78, null);
+        resolveSegmentCollision(b, CHUTE_X, 22, CHUTE_X, 145, 0.8, null);
+      }
+      if (stops.some(([x, y, r]) => (b.x - x) * (b.x - x) + (b.y - y) * (b.y - y) < (r + b.r) * (r + b.r))) break;
+      if (b.y > 320) {
+        resolveSegmentCollision(b, 22, 340, 50, 405, 1.05, null);
+        resolveSegmentCollision(b, 50, 405, 22, 470, 1.05, null);
+        resolveSegmentCollision(b, CHUTE_X, 340, CHUTE_X - 28, 405, 1.05, null);
+        resolveSegmentCollision(b, CHUTE_X - 28, 405, CHUTE_X, 470, 1.05, null);
+      }
+      for (const w of run.stage.walls) {
+        if (b.x < Math.min(w[0], w[2]) - pad || b.x > Math.max(w[0], w[2]) + pad || b.y < Math.min(w[1], w[3]) - pad || b.y > Math.max(w[1], w[3]) + pad) continue;
+        resolveSegmentCollision(b, w[0], w[1], w[2], w[3], m.bounce, null, true);
+      }
+      // 移動擋板掃得到的範圍：擋不擋得到要看時機，不往下推算
+      if (b.y > H - 100 || run.movers.some(v => Math.abs(b.y - v.y) < pad && b.x > v.minX - v.w / 2 - pad && b.x < v.maxX + v.w / 2 + pad)) break;
+      for (const p of rows[Math.floor(b.y / 40)] || []) {
+        const dx = b.x - p.x, dy = b.y - p.y, d = b.r + p.r;
+        if (dx >= d || dx <= -d || dy >= d || dy <= -d) continue;
+        if (p.pulled || dx * dx + dy * dy >= d * d) continue;
+        if (p.type === 'empty') { if (passed) passed.add(p.id); continue; }
+        hit = p;
+        break;
+      }
+    }
+    if (path) path.push([b.x, b.y]);
+    run.simRng = keep;
+    return hit;
+  }
+  let vsAimCache = [null, null];
+  function vsAimKey(o) {
+    let k = `${run.stage.id}|${run.vs.mar[o]}|${run.vs.event}|${run.stage.walls.length}`;
+    for (const p of run.pegs) k += `,${p.type}${p.owner == null ? '' : p.owner}`;
+    return k;
+  }
+  // 盤面沒變就用上次算好的。zones＝目前瞄得到的零件；holes＝放了零件就瞄得到的洞
+  function vsAim(o) {
+    const key = vsAimKey(o);
+    if (vsAimCache[o] && vsAimCache[o].run === run && vsAimCache[o].key === key) return vsAimCache[o];
+    const runs = {}; // 釘 id → 連續力道區段 [起, 迄]
+    const add = (id, i) => {
+      const list = runs[id] || (runs[id] = []);
+      const last = list[list.length - 1];
+      if (last && last[1] === i - 1) last[1] = i; else list.push([i, i]);
+    };
+    const rows = vsTraceRows(vsMarble(o).r);
+    const n = Math.round(0.78 / VS_AIM_STEP);
+    for (let i = 0; i <= n; i++) {
+      const passed = new Set();
+      const hit = vsTrace(o, 0.22 + i * VS_AIM_STEP, passed, null, rows);
+      passed.forEach(id => add(id, i));
+      if (hit) add(hit.id, i);
+    }
+    const zones = [];
+    const holes = [];
+    run.pegs.forEach(p => {
+      if (p.type === 'pin') return;
+      const list = (runs[p.id] || []).filter(x => x[1] - x[0] >= 2); // 太窄的不算，按不準
+      if (!list.length) return;
+      holes.push(p.id);
+      if (p.owner == null || !isModPeg(p)) return;
+      const best = list.reduce((a, x) => (x[1] - x[0] > a[1] - a[0] ? x : a));
+      const lo = 0.22 + (best[0] - 0.5) * VS_AIM_STEP, hi = 0.22 + (best[1] + 0.5) * VS_AIM_STEP;
+      zones.push({ id: p.id, owner: p.owner, type: p.type, level: p.level || 1, c: (lo + hi) / 2, half: Math.min(VS_SWEET_GOOD, (hi - lo) / 2) });
+    });
+    zones.sort((a, b) => a.c - b.c);
+    return (vsAimCache[o] = { run, key, zones, holes });
+  }
+  // 自己零件的金色區；寬口拉桿、好手氣會把它放寬
+  function vsZones(o) {
+    const w = vsSweetGood(o) / VS_SWEET_GOOD;
+    return vsAim(o).zones.filter(z => z.owner === o).map(z => ({ ...z, half: z.half * w, perfect: Math.min(vsSweetPerfect(o), z.half * w * 0.5) }));
+  }
+  function vsNearZone(o, pwr) {
+    let best = null;
+    vsZones(o).forEach(z => { if (!best || Math.abs(pwr - z.c) < Math.abs(pwr - best.c)) best = z; });
+    return best;
+  }
   // 備用珠：這回合手上的珠比標準多，最先發的那顆就是備用珠（幣值打折）
   function vsSpareMult(o) {
     const v = vsCharmVal(o, 'spare');
@@ -11061,16 +11171,15 @@
   function vsShotMult(o, pwr) {
     const vs = run.vs;
     const spare = vsSpareMult(o);
-    const target = vs.sweet[o];
-    const d = Math.abs(pwr - target);
-    vs.sweet[o] = vsNewSweet();
-    const grade = d <= vsSweetPerfect(o) ? 'perfect' : d <= vsSweetGood(o) ? 'good' : null;
-    if (run.vsReview) run.vsReview.shots.push({ o, round: vs.round, pwr: Math.round(pwr * 1000) / 1000, sweet: target, grade: grade || 'miss' });
+    const z = vsNearZone(o, pwr);
+    const d = z ? Math.abs(pwr - z.c) : 9;
+    const grade = !z ? null : d <= z.perfect ? 'perfect' : d <= z.half ? 'good' : null;
+    if (run.vsReview) run.vsReview.shots.push({ o, round: vs.round, pwr: Math.round(pwr * 1000) / 1000, sweet: z ? z.c : null, grade: grade || 'miss' });
     if (!grade) return spare;
     const wv = vsCharmVal(o, 'wide');
     const mult = grade === 'perfect' && wv ? wv.p : VS_SWEET_MULT[grade];
     const label = grade === 'perfect' ? L('正中！', 'ど真ん中！', 'PERFECT!') : L('好球', 'ナイス', 'GOOD');
-    addPopup(o === 0 ? VS_MIRROR - 490 : 490, 160, `${label} x${mult}`, VS_SIDES[o].col);
+    addPopup(o === 0 ? VS_MIRROR - 490 : 490, 160, `${label}${T(PARTS[z.type], 'name')} x${mult}`, VS_SIDES[o].col);
     return mult * spare;
   }
 
@@ -11187,7 +11296,6 @@
         versusSetPlacer(vs.placeOrder[1]);
       } else {
         vs.phase = 'play';
-        vs.sweet = [vsNewSweet(), vsNewSweet()];
         vs.clock = [0, 1].map(() => VS_SHOT_STEPS + 120); // 開打告示那一秒不算
         run.inventory = { ...vs.inv[o] };
         Object.keys(run.inventory).forEach(k => { run.inventory[k] = 0; });
@@ -11217,6 +11325,7 @@
     const bw = save.vsBotWins || {};
     return (bw.master || 0) >= 1 || (bw.shihan || 0) >= 1;
   }
+  const VS_BOT_AIM_W = 3; // 放零件時，拉桿瞄得到的洞加幾分
   const VS_BOT_PART_VALUE = { mult: 9, gold: 8, split: 8, gong: 7, lantern: 7, piggy: 6, abacus: 5, magnet: 4, fan: 4, recycle: 3 };
   function vsMakeBot(side, level, seed) {
     return {
@@ -11284,6 +11393,7 @@
     const cands = run.pegs.filter(p => p.type !== 'pin' && (!isModPeg(p) || (p.owner === o && p.type === part && (p.level || 1) < 3)));
     if (!cands.length) return null;
     const smart = bot.rng() < cfg.smart;
+    const holes = smart ? vsAim(o).holes : [];
     // 好位置＝自己的珠常撞、對手的珠少撞：對手撞到你的零件也吃得到零件效果，撞滿 3 次還會被奪走
     const opp = cfg.opp || 0.8;
     const heatOf = p => { const h = bot.heat[p.id] || [0, 0]; return h[o] - opp * h[1 - o]; };
@@ -11296,7 +11406,7 @@
         const heat = heatOf(p) / maxHeat;
         // 還沒看過彈珠時：自己發射道那半邊比較常被自己的珠撞到
         const lean = (o === 1 ? p.x - VS_MIRROR / 2 : VS_MIRROR / 2 - p.x) / 250;
-        sc = heat * (cfg.heatW || 6) + lean * 2 + (isModPeg(p) ? cfg.upgrade * (0.5 + Math.max(0, heat)) : 0) + sc * 0.6;
+        sc = heat * (cfg.heatW || 6) + lean * 2 + (holes.includes(p.id) ? VS_BOT_AIM_W : 0) + (isModPeg(p) ? cfg.upgrade * (0.5 + Math.max(0, heat)) : 0) + sc * 0.6;
       }
       if (sc > bestS) { bestS = sc; best = p; }
     });
@@ -11333,8 +11443,14 @@
       if (!mv || !vsAction(o, 'place', mv)) vsAction(o, 'ready', {});
       think();
     } else if (vs.phase === 'play' && vs.drops[o] > 0) {
-      // 瞄準甜蜜區，手抖程度看難度
-      bot.aim = Math.max(0.23, Math.min(0.99, run.vs.sweet[o] + (bot.rng() * 2 - 1) * cfg.aimErr));
+      // 瞄自己最好的零件；差一下就能奪台時，會挑對手的零件打。手抖程度看難度
+      const need = vsEv('steal', VS_STEAL_HITS);
+      const raid = bot.rng() < cfg.smart ? vsAim(o).zones.find(z => z.owner !== o && (run.pegs.find(p => p.id === z.id).siege || 0) >= need - 1) : null;
+      const own = vsZones(o);
+      const at = raid ? raid.c
+        : own.length ? own.reduce((a, z) => (z.level + z.half > a.level + a.half ? z : a)).c
+          : 0.3 + bot.rng() * 0.6;
+      bot.aim = Math.max(0.23, Math.min(0.99, at + (bot.rng() * 2 - 1) * cfg.aimErr));
       vsAction(o, 'chargeStart', {});
     }
   }
@@ -11378,7 +11494,7 @@
   const VS_FIXED_DT = 1 / 120;
   // 對戰模擬版本：只要改到會影響對戰結果的程式（物理、規則、亂數用法），就要加 1。
   // 賽後驗證伺服器只裁定同版本的對局，版本不同時退回「雙方回報一致才計分」。
-  const VS_SIM_VER = 6; // 6：回合事件、每顆珠限時 5 秒、蓄力不再被特效停格打斷；5：過路費調高並從對手本回合營收扣； 2：第七關（海上大鳥居）盤面重排；3：第 3、5、10、11、14、17、18、20、21、23、28、29、30 關的死孔與被擋住的機關換位置；4：球進盤面超過 25 秒會逐漸加重重力（久不落袋的保險）
+  const VS_SIM_VER = 7; // 7：金色區改由零件位置決定、珠子二倍速；6：回合事件、每顆珠限時 5 秒、蓄力不再被特效停格打斷；5：過路費調高並從對手本回合營收扣； 2：第七關（海上大鳥居）盤面重排；3：第 3、5、10、11、14、17、18、20、21、23、28、29、30 關的死孔與被擋住的機關換位置；4：球進盤面超過 25 秒會逐漸加重重力（久不落袋的保險）
   let vsAcc = 0;
   // 限時：時間到就用當下的力道射出（還沒拉桿就是最小力道，吃不到金色區）
   function vsStepClock() {
@@ -11398,6 +11514,11 @@
       launchFromPlunger(pwr, o, vsShotMult(o, pwr));
     });
   }
+  // 二倍速＝同樣大小的步子一次走兩步，珠子的路徑跟一倍速完全相同
+  function vsStepBalls(dt) {
+    const vs = run.vs;
+    for (let k = 0; k < BALL_SPEED && run && run.vs === vs && !run.gameOver; k++) stepPhysics(dt);
+  }
   function vsSimStep() {
     const vs = run.vs;
     if (vs.bot && !run.gameOver) vsBotThink(vs.bot);
@@ -11415,9 +11536,9 @@
       run.hitStop = Math.max(0, run.hitStop - VS_FIXED_DT);
     } else if ((run.slowMoTimer || 0) > 0) {
       run.slowMoTimer = Math.max(0, run.slowMoTimer - VS_FIXED_DT);
-      stepPhysics(VS_FIXED_DT * (run.slowMoScale || 0.35));
+      vsStepBalls(VS_FIXED_DT * (run.slowMoScale || 0.35));
     } else {
-      stepPhysics(VS_FIXED_DT);
+      vsStepBalls(VS_FIXED_DT);
     }
     if (run && run.vs === vs) vs.step += 1;
   }
@@ -11536,37 +11657,172 @@
     if (run.vs.drops[0] > 0) { const m0 = vsMarble(0); drawMarbleShowa(c, m0, mx, knobY - 14 - m0.r, m0.r); drawVsOwnerRing(c, 0, mx, knobY - 14 - m0.r, m0.r); drawVsCrest(c, vsCos(0).crest, mx, knobY - 14 - m0.r, m0.r); }
   }
 
-  // 蓄力時在盤面下方畫大力道條（拉桿按鈕在手機上太小，看不清甜蜜區）
+  // 這一方是不是由這台裝置的玩家操作（師傅、線上對手不畫瞄準線）
+  function vsLocalSide(o) { return net ? net.side === o : !(run.vs.bot && run.vs.bot.side === o); }
+  // 盤面下方的大力道條：佈陣時就看得到零件會點亮哪一段，蓄力時用來抓時機
   function drawVsPowerBars(c) {
     const vs = run.vs;
-    if (vs.phase !== 'play' || !vs.sweet) return;
+    if (vs.phase !== 'play' && vs.phase !== 'place') return;
     vs.charge.forEach((ch, o) => {
-      if (!ch.on) return;
-      const bw = 220;
-      const bh = 18;
-      const x0 = o === 0 ? 40 : 518 - bw;
-      const y0 = 612;
+      if (vs.phase === 'play' ? !ch.on : !(vs.placer === o && vsLocalSide(o))) return;
+      if ((net || vs.bot) && !vsLocalSide(o)) return; // 對手的力道看旁邊的拉桿鈕就好，盤面留給自己
+      drawVsGauge(c, o, ch, vsAim(o).zones.filter(z => z.owner !== o), vsZones(o));
+    });
+  }
+  function vsPill(c, x, y, w, h) {
+    const r = h / 2;
+    c.beginPath();
+    c.arc(x + r, y + r, r, Math.PI / 2, Math.PI * 1.5);
+    c.arc(x + w - r, y + r, r, -Math.PI / 2, Math.PI / 2);
+    c.closePath();
+  }
+  // 蓄力條：黃銅框的玻璃管，管裡是被拉開的彈簧，游標是拉桿頭；金片＝自己的零件，對手色片＝對手的零件
+  function drawVsGauge(c, o, ch, rivals, mine) {
+    const solo = !!(net || run.vs.bot);
+    const bw = solo ? 372 : 206, bh = 28;
+    const x0 = solo ? VS_MIRROR / 2 - bw / 2 : o === 0 ? 48 : 510 - bw;
+    const y0 = 604;
+    const cy = y0 + bh / 2;
+    const lane = y0 + bh - 6; // 彈簧走管子下緣，不蓋住金片
+    const col = VS_SIDES[o].col;
+    const sx = v => x0 + (Math.max(0, Math.min(0.78, v - 0.22)) / 0.78) * bw; // 力道範圍 0.22～1
+    const inZone = z => ch.on && Math.abs(ch.pull - z.c) <= z.half;
+    const live = mine.find(inZone) || rivals.find(inZone);
+    c.save();
+    // 外框：黃銅，進到區內時發光
+    c.save();
+    if (live) { c.shadowColor = live.owner === o ? '#ffd766' : VS_SIDES[live.owner].col; c.shadowBlur = 16; }
+    const brass = c.createLinearGradient(0, y0 - 7, 0, y0 + bh + 7);
+    brass.addColorStop(0, '#f7e3a1'); brass.addColorStop(0.28, '#c9973b'); brass.addColorStop(0.7, '#8a5f1f'); brass.addColorStop(1, '#d9b35c');
+    c.fillStyle = brass;
+    vsPill(c, x0 - 19, y0 - 7, bw + 38, bh + 14);
+    c.fill();
+    c.restore();
+    c.lineWidth = 2; c.strokeStyle = '#2b1910'; c.stroke();
+    // 兩端鉚釘
+    [x0 - 11, x0 + bw + 11].forEach(x => {
+      c.beginPath(); c.arc(x, cy, 3.2, 0, Math.PI * 2); c.fillStyle = '#5c3d14'; c.fill();
+      c.beginPath(); c.arc(x - 0.8, cy - 0.8, 1.3, 0, Math.PI * 2); c.fillStyle = '#fff0bd'; c.fill();
+    });
+    // 管內
+    c.save();
+    vsPill(c, x0 - 5, y0, bw + 10, bh);
+    c.clip();
+    const well = c.createLinearGradient(0, y0, 0, y0 + bh);
+    well.addColorStop(0, '#0f0704'); well.addColorStop(1, '#3a2315');
+    c.fillStyle = well;
+    c.fillRect(x0 - 5, y0, bw + 10, bh);
+    rivals.forEach(z => {
+      c.globalAlpha = 0.8;
+      c.fillStyle = VS_SIDES[z.owner].col;
+      c.fillRect(sx(z.c - z.half), y0, sx(z.c + z.half) - sx(z.c - z.half), bh);
+    });
+    c.globalAlpha = 1;
+    mine.forEach(z => {
+      const l = sx(z.c - z.half), w = sx(z.c + z.half) - l;
+      const g = c.createLinearGradient(l, 0, l + w, 0);
+      g.addColorStop(0, '#a8761f'); g.addColorStop(0.5, '#f6cf58'); g.addColorStop(1, '#a8761f');
+      c.fillStyle = g;
+      c.fillRect(l, y0, w, bh);
+      c.fillStyle = '#fffbe0'; // 正中
+      c.fillRect(sx(z.c - z.perfect), y0, sx(z.c + z.perfect) - sx(z.c - z.perfect), bh);
+    });
+    // 刻度
+    c.strokeStyle = 'rgba(255, 240, 200, 0.45)';
+    c.lineWidth = 1;
+    for (let i = 1; i < 10; i++) {
+      const x = x0 + (bw * i) / 10;
+      c.beginPath(); c.moveTo(x, y0 + bh); c.lineTo(x, y0 + bh - (i === 5 ? 7 : 4)); c.stroke();
+    }
+    // 彈簧：拉得越開圈距越大
+    if (ch.on) {
+      const end = sx(ch.pull);
+      const turns = solo ? 20 : 11;
+      const step = (end - x0 + 5) / turns;
+      [['#2b1910', 3.6], ['#e9eef2', 1.6]].forEach(([st, lw]) => {
+        c.strokeStyle = st; c.lineWidth = lw; c.lineJoin = 'round';
+        c.beginPath(); c.moveTo(x0 - 5, lane);
+        for (let i = 0; i < turns; i++) {
+          c.lineTo(x0 - 5 + step * (i + 0.25), lane - 3.6);
+          c.lineTo(x0 - 5 + step * (i + 0.75), lane + 3.6);
+        }
+        c.lineTo(end, lane);
+        c.stroke();
+      });
+    }
+    // 玻璃反光
+    c.fillStyle = 'rgba(255, 255, 255, 0.2)';
+    c.fillRect(x0 - 5, y0 + 2, bw + 10, 4);
+    c.restore();
+    c.lineWidth = 1.5; c.strokeStyle = '#2b1910';
+    vsPill(c, x0 - 5, y0, bw + 10, bh); c.stroke();
+    // 零件徽章：立在各自那一段上面，拉到時放大
+    const pins = rivals.concat(mine).sort((p, q) => p.c - q.c).map(z => ({ z, x: sx(z.c) }));
+    for (let k = 0; k < 4; k++) for (let i = 1; i < pins.length; i++) {
+      const lack = 27 - (pins[i].x - pins[i - 1].x); // 太近就往兩邊讓開，尖角仍指著原本的位置
+      if (lack > 0) { pins[i - 1].x -= lack / 2; pins[i].x += lack / 2; }
+    }
+    pins.sort((p, q) => (p.z === live) - (q.z === live)).forEach(({ z, x }) => {
+      const on = z === live;
+      const r = on ? 15 : 10;
+      const y = y0 - 21 - (on ? 5 : 0);
+      c.fillStyle = '#2b1910';
+      c.beginPath(); c.moveTo(x - 5, y + r - 1); c.lineTo(x + 5, y + r - 1); c.lineTo(sx(z.c), y0 - 1); c.closePath(); c.fill();
+      c.beginPath(); c.arc(x, y, r + 4, 0, Math.PI * 2); c.fillStyle = z.owner === o ? '#f0c030' : VS_SIDES[z.owner].col; c.fill();
+      c.lineWidth = 1.5; c.strokeStyle = '#2b1910'; c.stroke();
+      drawShowaPeg(c, z.type, x, y, r, run.theme, 0, 0, false, 1);
+    });
+    if (ch.on) {
+      // 拉桿頭
+      const x = sx(ch.pull);
+      c.strokeStyle = '#2b1910'; c.lineWidth = 6; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(x, y0 - 2); c.lineTo(x, y0 + bh + 8); c.stroke();
+      c.strokeStyle = '#f4f0e4'; c.lineWidth = 2.6; c.stroke();
+      const knob = c.createRadialGradient(x - 3, y0 + bh + 9, 1, x, y0 + bh + 12, 9);
+      knob.addColorStop(0, '#ffffff'); knob.addColorStop(0.35, col); knob.addColorStop(1, '#2b1910');
+      c.beginPath(); c.arc(x, y0 + bh + 12, 8.5, 0, Math.PI * 2); c.fillStyle = knob; c.fill();
+      c.lineWidth = 1.8; c.strokeStyle = '#2b1910'; c.stroke();
+    } else if (!mine.length) {
+      c.fillStyle = '#fff8ea'; c.font = `900 ${solo ? 17 : 13}px "Noto Serif TC", serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(L('零件放虛線圈，這裡會亮金色', '点線の穴に置くと金色に光る', 'Use dashed holes to light this'), x0 + bw / 2, cy + 1);
+    }
+    c.restore();
+  }
+  // 佈陣：虛線圈標出拉桿瞄得到的洞；蓄力：瞄準線指出現在放開會先撞到誰
+  function drawVsAim(c) {
+    const vs = run.vs;
+    if (vs.phase === 'place' && vsLocalSide(vs.placer)) {
+      const holes = vsAim(vs.placer).holes;
       c.save();
-      c.globalAlpha = 0.92;
-      c.fillStyle = 'rgba(26, 13, 7, 0.82)';
-      c.fillRect(x0 - 4, y0 - 4, bw + 8, bh + 8);
-      const sx = v => x0 + ((v - 0.22) / 0.78) * bw; // 力道範圍 0.22～1
-      c.fillStyle = 'rgba(255, 214, 102, 0.55)';
-      const sg = vsSweetGood(o);
-      const sp = vsSweetPerfect(o);
-      c.fillRect(sx(vs.sweet[o] - sg), y0, sx(vs.sweet[o] + sg) - sx(vs.sweet[o] - sg), bh);
-      c.fillStyle = '#fff3b0';
-      c.fillRect(sx(vs.sweet[o] - sp), y0, sx(vs.sweet[o] + sp) - sx(vs.sweet[o] - sp), bh);
+      c.setLineDash([5, 4]);
+      run.pegs.forEach(p => {
+        if (isModPeg(p) || !holes.includes(p.id)) return;
+        c.beginPath(); c.arc(p.x, p.y, p.r + 8, 0, Math.PI * 2);
+        c.lineWidth = 4; c.strokeStyle = 'rgba(43, 27, 18, 0.55)'; c.stroke();
+        c.lineWidth = 2.4; c.strokeStyle = '#f0c030'; c.stroke();
+      });
+      c.restore();
+    }
+    if (vs.phase !== 'play') return;
+    vs.charge.forEach((ch, o) => {
+      if (!ch.on || !vsLocalSide(o)) return;
+      const path = [];
+      const hit = vsTrace(o, Math.max(0.22, ch.pull), null, path);
+      c.save();
+      c.lineWidth = 1.4;
+      c.strokeStyle = '#2b1910';
       c.fillStyle = VS_SIDES[o].col;
-      c.globalAlpha = 0.75;
-      c.fillRect(x0, y0 + 5, sx(ch.pull) - x0, bh - 10);
-      c.globalAlpha = 1;
-      c.strokeStyle = '#fff8ea';
-      c.lineWidth = 3;
-      c.beginPath(); c.moveTo(sx(ch.pull), y0 - 5); c.lineTo(sx(ch.pull), y0 + bh + 5); c.stroke();
-      c.strokeStyle = '#c9a35a';
-      c.lineWidth = 1.5;
-      c.strokeRect(x0 - 4, y0 - 4, bw + 8, bh + 8);
+      path.forEach(([x, y], i) => {
+        c.globalAlpha = 0.95 - 0.5 * (i / path.length);
+        c.beginPath(); c.arc(x, y, 3.8, 0, Math.PI * 2); c.fill(); c.stroke();
+      });
+      if (hit) {
+        const own = isModPeg(hit) ? hit.owner : -1;
+        c.globalAlpha = 1;
+        c.beginPath(); c.arc(hit.x, hit.y, hit.r + 9, 0, Math.PI * 2);
+        c.lineWidth = own >= 0 ? 7 : 3; c.strokeStyle = '#2b1910'; c.stroke();
+        c.lineWidth = own >= 0 ? 4 : 1.5; c.strokeStyle = own === o ? '#f0c030' : own >= 0 ? VS_SIDES[own].col : '#f3e6cb'; c.stroke();
+      }
       c.restore();
     });
   }
@@ -11947,7 +12203,7 @@
     if (!run || !run.vs) return;
     const vs = run.vs;
     const key = [vs.phase, vs.placer, vs.marLock.join(), vsMarbleSel, vs.draft ? vs.draft.idx + ':' + vs.draft.pool.map(x => x.k + x.by).join() : '', vs.cash.join(), vs.roundCash.join(), vs.wins.join(), vs.drops.join(), vs.round, vs.event,
-      (vs.sweet || []).join()].join('|');
+      vs.phase === 'play' ? run.pegs.map(p => p.type + p.owner).join() : ''].join('|');
     if (!force && key === vs.uiKey) return;
     vs.uiKey = key;
     [0, 1].forEach(o => {
@@ -11977,11 +12233,13 @@
       if (btn) {
         btn.disabled = vs.phase !== 'play' || vs.drops[o] <= 0 || (net && net.side !== o) || (vs.bot && vs.bot.side === o);
         const sw = btn.querySelector('.vs-plunger-sweet');
-        if (sw && vs.sweet) {
-          sw.style.left = `${((vs.sweet[o] - vsSweetGood(o)) * 100).toFixed(1)}%`;
-          sw.style.width = `${(vsSweetGood(o) * 200).toFixed(1)}%`;
-          sw.style.setProperty('--perfect', `${(VS_SWEET_PERFECT / VS_SWEET_GOOD * 50).toFixed(1)}%`);
+        if (sw) {
           sw.classList.toggle('hidden', vs.phase !== 'play');
+          if (vs.phase === 'play') {
+            const pc = v => `${(Math.max(0, Math.min(1, v)) * 100).toFixed(1)}%`;
+            const bands = vsAim(o).zones.filter(z => z.owner !== o).map(z => [z, VS_SIDES[1 - o].col]).concat(vsZones(o).map(z => [z, '#f0c030']));
+            sw.style.background = bands.map(([z, col]) => `linear-gradient(90deg, transparent ${pc(z.c - z.half)}, ${col} ${pc(z.c - z.half)}, ${col} ${pc(z.c + z.half)}, transparent ${pc(z.c + z.half)})`).reverse().join(',') || 'none';
+          }
         }
       }
     });
@@ -11999,17 +12257,17 @@
       vsPhaseText.textContent = L(`等待${vsSideName(vs.placer)}佈陣…`, `${vsSideName(vs.placer)}の配置待ち…`, `Waiting for ${vsSideName(vs.placer)}…`);
       vsReadyBtn.classList.add('hidden');
     } else if (vs.phase === 'place') {
-      vsPhaseText.textContent = L(`${vsSideName(vs.placer)}佈陣中：選零件點釘孔（對手零件被你 ${vsEv('steal', VS_STEAL_HITS)} 顆珠撞到就奪過來）`, `${vsSideName(vs.placer)}配置中：パーツを選び釘穴へ`, `${vsSideName(vs.placer)} placing: pick a part, tap a socket`);
+      vsPhaseText.textContent = L(`${vsSideName(vs.placer)}佈陣中：放虛線圈的洞，拉桿才瞄得到（對手零件被你 ${vsEv('steal', VS_STEAL_HITS)} 顆珠撞到就奪過來）`, `${vsSideName(vs.placer)}配置中：点線の穴ならレバーで狙えます`, `${vsSideName(vs.placer)} placing: dashed holes can be aimed at`);
       vsReadyBtn.classList.remove('hidden');
       vsReadyBtn.textContent = L(`${vsSideName(vs.placer)}佈陣完成`, `${vsSideName(vs.placer)}配置完了`, `${vsSideName(vs.placer)} Ready`);
       vsReadyBtn.style.background = VS_SIDES[vs.placer].col;
     } else {
       vsPhaseText.textContent = vs.phase === 'play'
         ? (net
-          ? L(`你是${vsSideName(net.side)}：按住拉桿或空白鍵蓄力，放開發射！`, `あなたは${vsSideName(net.side)}：長押しで発射！`, `You are ${vsSideName(net.side)}: hold to charge, release to fire!`)
+          ? L(`你是${vsSideName(net.side)}：在金色區放開，打中自己零件有加成`, `あなたは${vsSideName(net.side)}：金色ゾーンで放すと自分の部品に命中`, `You are ${vsSideName(net.side)}: release in gold to hit your own part`)
           : vs.bot
-            ? L(`按住紅色拉桿（或空白鍵），在金色區放開：正中 x1.35、好球 x1.15。和${vsSideName(vs.bot.side)}比營收。`, `赤レバー長押し、金色ゾーンで放す：ど真ん中 x1.35・ナイス x1.15。`, `Hold the red plunger (or Space), release in the gold zone: Perfect x1.35, Good x1.15.`)
-            : L('按住各自拉桿，在金色區放開：正中 x1.35、好球 x1.15（鍵盤：紅 F／藍 J）', '各自のレバーを長押し、金色ゾーンで放す（赤F／青J）', 'Hold your plunger, release in the gold zone (Red F / Blue J)'))
+            ? L('按住紅色拉桿，在金色區放開：打中自己零件 x1.15～1.35。藍色區是對手的零件', '赤レバー長押し。金色＝自分の部品 x1.15〜1.35、青＝相手の部品', 'Hold the red plunger. Gold = your part (x1.15-1.35), blue = rival part')
+            : L('在金色區放開：打中自己零件 x1.15～1.35（鍵盤：紅 F／藍 J）', '各自のレバーを長押し、金色ゾーンで放す（赤F／青J）', 'Hold your plunger, release in the gold zone (Red F / Blue J)'))
         : L('結算中…', '精算中…', 'Scoring…');
       vsReadyBtn.classList.add('hidden');
     }
@@ -12046,14 +12304,17 @@
   function vsReviewStats(rv, o) {
     const sh = rv.shots.filter(x => x.o === o);
     const miss = sh.filter(x => x.grade === 'miss');
-    return { total: sh.length, per: sh.filter(x => x.grade === 'perfect').length, miss: miss.length, early: miss.filter(x => x.pwr < x.sweet).length };
+    return { total: sh.length, per: sh.filter(x => x.grade === 'perfect').length, miss: miss.length, early: miss.filter(x => x.sweet != null && x.pwr < x.sweet).length, blind: miss.filter(x => x.sweet == null).length };
   }
-  // 整場下來自己的珠最常撞、對手比較少撞的三個洞（跟強的師傅挑位置用同一條規則）
+  // 先挑拉桿瞄得到的洞，再看自己的珠常撞、對手少撞（跟強的師傅挑位置用同一條規則）
   function vsReviewSpots(rv, me) {
     const board = rv.boards[rv.boards.length - 1];
     const sum = {};
     rv.heat.forEach(hr => { for (const id in hr || {}) sum[id] = (sum[id] || 0) + hr[id][me] - 0.8 * hr[id][1 - me]; });
-    return board.pegs.filter(p => p.type !== 'pin' && sum[p.id] > 0).sort((x, y) => sum[y.id] - sum[x.id]).slice(0, 3);
+    const holes = vsAim(me).holes;
+    const top = Math.max(1, ...Object.values(sum));
+    const score = p => (sum[p.id] || 0) / top * 6 + (holes.includes(p.id) ? VS_BOT_AIM_W : 0);
+    return board.pegs.filter(p => p.type !== 'pin' && score(p) > 0).sort((x, y) => score(y) - score(x)).slice(0, 3);
   }
   // 勝負解析：輸了看輸掉的回合、贏了看贏的回合，把錢拆成三項，差最多的那項就是關鍵
   function vsReviewAnalyze(rv, me, champ) {
@@ -12207,11 +12468,15 @@
     const row = k => `<tr class="${k === z.key.k ? 'key' : ''}"><th>${NAMES[k]}</th><td>${money(z.a[k])}</td><td>${money(z.b[k])}</td></tr>`;
     // 建議只給一條，挑跟關鍵有關、而且下一場做得到的
     const pct = x => Math.round((x.per / Math.max(1, x.total)) * 100);
-    const aim = z.mine.early * 2 >= z.mine.miss ? L('多半放太早，再多拉一點', '早く放しがち。もう少し引く', 'you mostly release too early') : L('多半放太晚，早一點放', '遅く放しがち。早めに放す', 'you mostly release too late');
-    const lever = z.mine.miss * 3 >= z.mine.total && (z.key.k === 'pocket' || !z.spots.length);
-    const tip = lever
-      ? L(`拉桿有 ${z.mine.miss} 次沒進金色區，${aim}。`, `${z.mine.miss}回ゾーンを外した。${aim}。`, `${z.mine.miss} pulls missed the gold zone: ${aim}.`)
-      : z.spots.length ? L(`零件優先放這 ${z.spots.length} 個洞：你的珠最常經過，對手比較少碰到。`, `部品はこの${z.spots.length}つの穴へ。あなたの玉がよく通る場所です。`, `Place parts in these ${z.spots.length} holes: your balls pass here most, your rival's less.`)
+    const aim = z.mine.early * 2 >= z.mine.miss - z.mine.blind ? L('多半放太早，再多拉一點', '早く放しがち。もう少し引く', 'you mostly release too early') : L('多半放太晚，早一點放', '遅く放しがち。早めに放す', 'you mostly release too late');
+    const wild = z.mine.miss - z.mine.blind;
+    const blind = z.mine.blind * 3 >= z.mine.total && z.spots.length;
+    const lever = !blind && wild * 3 >= z.mine.total && (z.key.k === 'pocket' || !z.spots.length);
+    const tip = blind
+      ? L(`有 ${z.mine.blind} 發沒有零件可瞄。下一場先放這 ${z.spots.length} 個洞，金色區才會出現。`, `${z.mine.blind}発は狙う部品がなかった。次はこの${z.spots.length}つの穴に置くとゾーンが出ます。`, `${z.mine.blind} shots had no part to aim at. Use these ${z.spots.length} holes to get gold zones.`)
+      : lever
+      ? L(`拉桿有 ${wild} 次沒進金色區，${aim}。`, `${wild}回ゾーンを外した。${aim}。`, `${wild} pulls missed the gold zone: ${aim}.`)
+      : z.spots.length ? L(`零件優先放這 ${z.spots.length} 個洞：你的珠容易打到，對手比較少碰到。`, `部品はこの${z.spots.length}つの穴へ。あなたの玉がよく通る場所です。`, `Place parts in these ${z.spots.length} holes: your balls pass here most, your rival's less.`)
         : L('這場差距主要是落袋運氣。', '今回は入賞の運の差です。', 'This one mostly came down to pocket luck.');
     vsReviewEl.querySelector('.vs-rv-body').innerHTML = `
       <p class="vs-rv-head${won ? ' won' : ''}">${head}</p>
@@ -12709,7 +12974,6 @@
         mar: vs.marLock[0] && vs.marLock[1] ? vs.mar : [vs.phase === 'marble' ? null : vs.mar[0], vs.mar[1]], // 盲選：雙方決定前不送出房主的選擇
         drops: vs.drops, cash: vs.cash, roundCash: vs.roundCash, wins: vs.wins, nextFirst: vs.nextFirst,
         charge: vs.charge.map(c => [c.on ? 1 : 0, Math.round(c.pull * 100)]),
-        sweet: vs.sweet,
         ev: vs.event,
         clk: vs.clock,
         au: vs.autos,
@@ -12760,7 +13024,6 @@
     if (Array.isArray(m.vs.lids)) vs.lids = m.vs.lids.map(ladderValidId);
     if (m.vs.steals) vs.steals = m.vs.steals;
     if (Array.isArray(m.vs.charms)) vs.charms = vsCharmSanitize(m.vs.charms);
-    if (Array.isArray(m.vs.sweet)) vs.sweet = m.vs.sweet.map(x => Math.max(0.22, Math.min(1, Number(x) || 0.6)));
     if (Array.isArray(m.vs.cos)) vs.cos = m.vs.cos.map(vsCosSanitize);
     if (VS_EVENTS.some(e => e.id === m.vs.ev)) vs.event = m.vs.ev;
     if (Array.isArray(m.vs.clk)) vs.clock = [0, 1].map(o => Math.max(0, Math.min(VS_SHOT_STEPS + 120, Number(m.vs.clk[o]) || 0)));
@@ -12826,7 +13089,7 @@
     stepVersusCharge(dt);
     if (run.vs.phase === 'play') run.vs.clock = run.vs.clock.map(x => Math.max(0, x - dt / VS_FIXED_DT));
     run.balls.forEach(b => {
-      if (b.inPlay) { b.vy += 680 * dt; b.x += b.vx * dt; b.y += b.vy * dt; }
+      if (b.inPlay) { const bd = dt * BALL_SPEED; b.vy += 680 * bd; b.x += b.vx * bd; b.y += b.vy * bd; }
       b.trail.push({ x: b.x, y: b.y });
       if (b.trail.length > 8) b.trail.shift();
     });
@@ -14039,6 +14302,47 @@
     }
   }
 
+  function bounceDome(b) {
+    // Top curved arch dome redirection
+    if (b.y < 145) {
+      if (b.x > W - 155) {
+        const cx = W - 155; const cy = 155;
+        const rad = 134;
+        const dx = b.x - cx; const dy = b.y - cy;
+        const d = Math.hypot(dx, dy);
+        if (d > rad - b.r && d > 0.01) {
+          const nx = dx / d; const ny = dy / d;
+          b.x = cx + nx * (rad - b.r);
+          b.y = cy + ny * (rad - b.r);
+          const dot = b.vx * nx + b.vy * ny;
+          if (dot > 0) {
+            b.vx = (b.vx - 2 * dot * nx) * 0.92;
+            b.vy = (b.vy - 2 * dot * ny) * 0.92;
+          }
+        }
+      } else if (b.x < domeL) {
+        const cx = domeL; const cy = 155;
+        const rad = 134;
+        const dx = b.x - cx; const dy = b.y - cy;
+        const d = Math.hypot(dx, dy);
+        if (d > rad - b.r && d > 0.01) {
+          const nx = dx / d; const ny = dy / d;
+          b.x = cx + nx * (rad - b.r);
+          b.y = cy + ny * (rad - b.r);
+          const dot = b.vx * nx + b.vy * ny;
+          if (dot > 0) {
+            b.vx = (b.vx - 2 * dot * nx) * 0.9;
+            b.vy = (b.vy - 2 * dot * ny) * 0.9;
+          }
+        }
+      }
+    }
+
+    if (b.y < b.r + 22) { b.y = b.r + 22; b.vy = Math.abs(b.vy) * 0.85; }
+    if (b.x < b.r + 22) { b.x = b.r + 22; b.vx = Math.abs(b.vx) * 0.82; }
+    if (b.x > W - b.r - 22) { b.x = W - b.r - 22; b.vx = -Math.abs(b.vx) * 0.82; }
+  }
+
   function stepPhysics(dt) {
     if (!run || run.gameOver) return;
     if (net && net.role === 'guest' && run.vs) { netGuestStep(dt); return; }
@@ -14054,8 +14358,8 @@
       plungerFill.style.width = '0%';
     }
 
-    const subSteps = 3;
     const spd = run.vs ? 1 : run.speed;
+    const subSteps = 3 * spd; // 倍速靠多走幾步，不是跨大步：珠子的路徑和難度才會跟一倍速一樣
     const subDt = (dt * spd) / subSteps;
     let m = run.marble;
     const comboExtra = 0;
@@ -14167,50 +14471,14 @@
           b.vx *= damp;
           if (b.vy < 0) b.vy *= damp;
         }
-        if (b.inPlay && m.id !== 'iron' && (boss === 'wind' || boss === 'tycoon' || boss === 'blizzard')) {
+        // 對戰不吹風：金色區要瞄得準，珠子就不能被吹偏
+        if (!run.vs && b.inPlay && m.id !== 'iron' && (boss === 'wind' || boss === 'tycoon' || boss === 'blizzard')) {
           b.vx += Math.sin(run.bulbTimer * 0.7) * 210 * subDt;
         }
         b.x += b.vx * subDt;
         b.y += b.vy * subDt;
 
-        // Top curved arch dome redirection
-        if (b.y < 145) {
-          if (b.x > W - 155) {
-            const cx = W - 155; const cy = 155;
-            const rad = 134;
-            const dx = b.x - cx; const dy = b.y - cy;
-            const d = Math.hypot(dx, dy);
-            if (d > rad - b.r && d > 0.01) {
-              const nx = dx / d; const ny = dy / d;
-              b.x = cx + nx * (rad - b.r);
-              b.y = cy + ny * (rad - b.r);
-              const dot = b.vx * nx + b.vy * ny;
-              if (dot > 0) {
-                b.vx = (b.vx - 2 * dot * nx) * 0.92;
-                b.vy = (b.vy - 2 * dot * ny) * 0.92;
-              }
-            }
-          } else if (b.x < domeL) {
-            const cx = domeL; const cy = 155;
-            const rad = 134;
-            const dx = b.x - cx; const dy = b.y - cy;
-            const d = Math.hypot(dx, dy);
-            if (d > rad - b.r && d > 0.01) {
-              const nx = dx / d; const ny = dy / d;
-              b.x = cx + nx * (rad - b.r);
-              b.y = cy + ny * (rad - b.r);
-              const dot = b.vx * nx + b.vy * ny;
-              if (dot > 0) {
-                b.vx = (b.vx - 2 * dot * nx) * 0.9;
-                b.vy = (b.vy - 2 * dot * ny) * 0.9;
-              }
-            }
-          }
-        }
-
-        if (b.y < b.r + 22) { b.y = b.r + 22; b.vy = Math.abs(b.vy) * 0.85; }
-        if (b.x < b.r + 22) { b.x = b.r + 22; b.vx = Math.abs(b.vx) * 0.82; }
-        if (b.x > W - b.r - 22) { b.x = W - b.r - 22; b.vx = -Math.abs(b.vx) * 0.82; }
+        bounceDome(b);
 
         if (!b.inPlay && b.x < CHUTE_X - b.r - 4) b.inPlay = true;
 
@@ -15311,7 +15579,7 @@
       }
     }
 
-    if (run.vs) { drawVersusPegOwners(ctx); drawVsHint(ctx); }
+    if (run.vs) { drawVersusPegOwners(ctx); drawVsAim(ctx); drawVsHint(ctx); }
 
     // Trails & Marbles
     run.balls.forEach(b => {
@@ -15780,15 +16048,6 @@
       run.plungerDir = 1;
       launchFromPlunger(pwr);
     }
-  });
-
-  speedBtn.addEventListener('click', () => {
-    if (!run) return;
-    run.speed = run.speed >= 3 ? 1 : run.speed + 1;
-    if (!save.settings) save.settings = {};
-    save.settings.preferredSpeed = run.speed;
-    persist();
-    updatePlayHUD();
   });
 
   if (hubKeepsakeBtn) {
@@ -16496,7 +16755,7 @@
       // 無畫面時特效沒人看，每步清掉，免得記憶體越堆越多
       vsSimStep() { vsSimStep(); if (run) { run.particles.length = 0; run.popups.length = 0; run.rings.length = 0; run.coins.length = 0; run.pillars.length = 0; } },
       VS_FIXED_DT,
-      VS_SIM_VER, VS_TOLL_PER_STAR, VS_EVENTS, VS_SHOT_STEPS, stepVsShow, vsPace, vsReviewAnalyze,
+      VS_SIM_VER, VS_TOLL_PER_STAR, VS_EVENTS, VS_SHOT_STEPS, vsTrace, vsAim, vsZones, stepVsShow, vsPace, vsReviewAnalyze,
       GIFT_PART_BASE,
       // 帳號測試用
       authEnsure, authLinked, authHandleCallback, authDeleteAccount, ladderEnsure,

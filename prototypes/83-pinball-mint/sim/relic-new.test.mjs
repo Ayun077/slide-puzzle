@@ -128,7 +128,7 @@ const load = () => loadShowaHeadless(GAME, HTML, { save: { tutorialDone: true, p
     return run.cash;
   };
   let withR = 0, without = 0;
-  for (let s = 0; s < 3; s++) {
+  for (let s = 0; s < 24; s++) { // 只抽 3 組時全看運氣，會誤判
     without += playOneWave({}, s);
     withR += playOneWave({ kiwami_seal: 3, koi_nobori: 3, ebisu_hook: 3 }, s);
   }
