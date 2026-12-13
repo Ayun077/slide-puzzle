@@ -7822,3 +7822,11 @@ html[data-lang="en"] .app-shell .stage-chapter { font-size: 10.5px; letter-spaci
   .pair-card .yokai-appear-art, .pair-card .yokai-appear-art img { width: 72px; height: 72px; }
 }
 .pair-card .yokai-appear-rank { text-align: center; letter-spacing: 0.12em; }
+
+/* --- 圖鑑外傳「供詞」：解鎖前露出標題與第一句，後面淡掉 --- */
+.yokai-testimony-title { display: block; font-family: var(--font-serif); font-size: 14px; letter-spacing: 0.06em; color: #f0c97a; }
+.yokai-testimony p { margin: 5px 0 0; line-height: 1.7; }
+.yokai-testimony .yokai-testimony-hook { font-family: var(--font-serif); font-size: 13px; color: #fff1d2; }
+.yokai-testimony.is-locked .yokai-testimony-hook::after { content: '……'; opacity: 0.45; }
+.yokai-testimony-cat { padding-top: 6px; border-top: 1px dashed rgba(199, 158, 99, 0.35); }
+.yokai-testimony-cat span { margin-right: 6px; font-weight: 700; color: #f0c97a; }

@@ -6407,6 +6407,31 @@
     return pool[idx];
   }
 
+  /** 卷末供詞要先聽完同卷其餘供詞；可以聽時回傳 null */
+  function gaidenGate(y) {
+    const g = YOKAI_GAIDEN[y.id];
+    if (!g || !g.finale) return null;
+    const others = YOKAI_CATALOG.filter((o) => o.vol === y.vol && o.id !== y.id && YOKAI_GAIDEN[o.id]);
+    const read = others.filter((o) => meta.gaiden.includes(o.id)).length;
+    return read < others.length ? { read, total: others.length } : null;
+  }
+
+  /** 圖鑑裡的外傳：供詞在解鎖前先露出標題與第一句 */
+  function gaidenHtml(y) {
+    const g = YOKAI_GAIDEN[y.id];
+    if (!g) return '';
+    const read = meta.gaiden.includes(y.id);
+    if (typeof g === 'string') {
+      return read ? `<div class="yokai-detail-after"><span class="yokai-detail-after-tag">外傳</span>${g}</div>` : '';
+    }
+    return `<div class="yokai-detail-after yokai-testimony${read ? '' : ' is-locked'}">`
+      + `<span class="yokai-detail-after-tag">${g.finale ? '卷末供詞' : '供詞'}</span>`
+      + `<b class="yokai-testimony-title">${g.title}</b>`
+      + `<p class="yokai-testimony-hook">${g.hook}</p>`
+      + (read ? `<p>${g.text}</p>${g.cat ? `<p class="yokai-testimony-cat"><span>墨丸</span>${g.cat}</p>` : ''}` : '')
+      + '</div>';
+  }
+
   function showYokaiDetail(y, unlocked, flawlessIds) {
     yokaiDetailBox.classList.remove('hidden');
     const lvls = levelsWithYokai(y.id);
@@ -6415,7 +6440,7 @@
       const flawNote = flawlessIds.has(y.id) ? '' : '<div class="yokai-detail-hint">無傷封印（不失誤、不用天眼通）可補上金色「無傷」印。</div>';
       yokaiDetailBox.innerHTML = `<strong>【${y.rank}】${y.name}（佔 ${y.sizeLabel} 格）</strong><br/>${y.lore}${y.taunt ? `<br/><span class="yokai-detail-quote">${y.taunt}</span>` : ''}`
         + after.map((t) => `<div class="yokai-detail-after"><span class="yokai-detail-after-tag">後日談</span>${t}</div>`).join('')
-        + (YOKAI_GAIDEN[y.id] && meta.gaiden.includes(y.id) ? `<div class="yokai-detail-after"><span class="yokai-detail-after-tag">外傳</span>${YOKAI_GAIDEN[y.id]}</div>` : '')
+        + gaidenHtml(y)
         + `<div class="yokai-detail-sumi"><span class="yokai-detail-sumi-tag">墨丸備註</span>${getSumimaruZukanNote(y)}</div>`
         + flawNote;
       if (YOKAI_GAIDEN[y.id] && !meta.gaiden.includes(y.id)) {
@@ -6423,16 +6448,21 @@
         gb.type = 'button';
         gb.className = 'secondary-btn zukan-gaiden-btn';
         const gcost = gaidenCost();
-        gb.innerHTML = gcost > 0 ? `<span>讀外傳</span>${magatamaHtml(gcost, 'sm')}` : '<span>讀外傳</span>';
-        gb.disabled = meta.magatama < gcost;
+        const testimony = typeof YOKAI_GAIDEN[y.id] !== 'string';
+        const gate = gaidenGate(y);
+        if (gate) gb.textContent = `先聽完本卷其餘供詞（${gate.read}/${gate.total}）`;
+        else gb.innerHTML = (testimony ? '<span>聽供詞</span>' : '<span>讀外傳</span>') + (gcost > 0 ? magatamaHtml(gcost, 'sm') : '');
+        gb.disabled = !!gate || meta.magatama < gcost;
         gb.addEventListener('click', () => {
-          if (meta.magatama < gcost || meta.gaiden.includes(y.id)) return;
+          if (gate || meta.magatama < gcost || meta.gaiden.includes(y.id)) return;
           meta.magatama -= gcost;
           meta.gaiden.push(y.id);
           saveMeta();
           Audio.playHint();
           updateHomeUI();
           showYokaiDetail(y, unlocked, flawlessIds);
+          const story = yokaiDetailBox.querySelector('.yokai-testimony');
+          if (story) yokaiDetailBox.scrollTop += story.getBoundingClientRect().top - yokaiDetailBox.getBoundingClientRect().top - 8;
         });
         yokaiDetailBox.appendChild(gb);
       }
