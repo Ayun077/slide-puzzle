@@ -1,0 +1,35 @@
+/* 方案 C 地城夜班：火把、石牆、發光招牌 */
+:root { --font: "Huninn", sans-serif; --font-ui: "Huninn", sans-serif; --sign: "WDXL Lubrifont TC", "Huninn", sans-serif; --ink: #140d24; --night: #1d1433; --night-2: #150e27; --sun: #ffb638; --good: #1c8f74; --bad: #c9364f; --blue: #4257c9; }
+body, #frame { background: #1d1433; }
+.hud-meters .meter { background: #2e2150; border-color: #5a4590; }
+.hud-meters .meter .name, .hud-meters .meter .name b { color: #fff; }
+.hud-meters .meter .icon { background: #f5e3bd; border-radius: 50%; box-shadow: 0 0 12px rgba(255,182,56,.55); }
+.hud-meters .meter .icon svg { width: 24px; height: 24px; margin: 3px; }
+.hud-meters .meter .effect, .hud-meters .meter .effect.pos { color: #74e6bd; } .hud-meters .meter .effect.neg { color: #ff9aa8; }
+.hud-meters .meter.danger { background: #5c1730; } .hud-meters .meter.danger .name b { color: #ffd0d7; }
+.card { --glow: #ffb850; border-color: #0d0819; border-radius: 12px;
+  background: radial-gradient(circle at 50% 30%, var(--glow) 0, rgba(255,160,70,.5) 24%, transparent 56%),
+    linear-gradient(90deg, transparent 47px, #241a3e 47px 50px) 0 0 / 50px 60px, linear-gradient(90deg, transparent 22px, #241a3e 22px 25px, transparent 25px) 0 30px / 50px 60px,
+    repeating-linear-gradient(180deg, #4a3a78 0 27px, #241a3e 27px 30px) !important; }
+.card[data-tone="event"] { --glow: #ffd95e; } .card[data-tone="raid"], .card[data-tone="rush"], .card[data-tone="siege"] { --glow: #ff7a52; }
+.card[data-tone="finale"], .card[data-tone="coldopen"] { --glow: #ff7fae; } .card[data-tone="rare"], .card[data-tone="mate"] { --glow: #6fc4ff; }
+.card .action-area { background: linear-gradient(#6b432b, #4f2f1f); border-radius: 0 0 9px 9px; }
+.kind-tag, .kind-tag.event, .kind-tag.raid, .kind-tag.finale, .kind-tag.coldopen, .kind-tag.rush { background: #140d24 !important; border: 2px solid var(--glow) !important; color: var(--glow); box-shadow: 0 0 12px var(--glow); border-radius: 6px; font-size: 14px; }
+.form-head .no { background: rgba(20,13,36,.75); color: #fff; }
+.who { font-size: 16px; border-radius: 6px; color: var(--sun); }
+.text { background: #fbe9c6; border-radius: 10px; font-family: var(--font-ui); }
+.choice { border-radius: 10px; font-size: 18px; }
+.choice.left { box-shadow: 0 5px 0 #6d1527, 0 0 18px rgba(255,80,110,.45); border-color: #ff8fa0; }
+.choice.right { box-shadow: 0 5px 0 #0d5443, 0 0 18px rgba(60,240,190,.35); border-color: #7df0cd; }
+.clients-row .client, .bell-btn { box-shadow: 0 0 8px rgba(255,182,56,.4); }
+.desk-tray { border-color: #5a4590; border-radius: 10px; }
+.next-btn { border-radius: 10px; font-size: 19px; box-shadow: 0 5px 0 #a35f00, 0 0 20px rgba(255,182,56,.5); }
+.poster-card { background: radial-gradient(circle at 50% 22%, #5b3f95, #221640 70%); border-color: #7a5fc0; color: #fff; }
+.poster-title { color: var(--sun); -webkit-text-stroke: 0; font-size: 62px; text-shadow: 0 0 8px #ff8a00, 0 0 26px rgba(255,120,0,.8); }
+.poster-hook, .poster-more .daily-sub, .office-line, .poster-foot, .poster-foot * { color: #f3e6ff; } .poster-foot .lang-sel { color: var(--ink); }
+.poster-art-wrap { border-color: var(--sun); box-shadow: 0 0 20px rgba(255,160,40,.45); border-radius: 10px; }
+.poster-art-wrap svg > rect { fill: #6a529f; } .poster-art-wrap svg > rect:first-child { fill: #7a60b3; } .poster-art-wrap svg > rect:nth-last-child(2) { fill: #6b432b; }
+.poster-btn, .poster-btn.resume, .poster-more .poster-btn.daily { border-radius: 10px; font-size: 24px; } .poster-more .poster-btn.daily, .poster-btn.sub { font-size: 17px; }
+.id-cur, .mail-row { color: var(--ink); background: #fbe9c6; } .hol-tag { color: #ff9fb0; }
+.shutter { background: repeating-linear-gradient(180deg, #3a2c60 0 26px, #2a1f49 26px 52px); }
+.poster-title { font-family: var(--sign) !important; }

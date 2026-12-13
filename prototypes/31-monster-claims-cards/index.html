@@ -9,6 +9,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Fredoka:wght@500;600&family=Jua&family=M+PLUS+Rounded+1c:wght@500;800&family=ZCOOL+KuaiLe&family=Noto+Serif+JP:wght@900&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css?v=61" />
   <link rel="stylesheet" href="./theme.css?v=7" />
+  <script>
+    // 外觀方案試看：網址加 ?look=b / c / d；不加就是目前這版
+    (() => { const k = (new URLSearchParams(location.search).get('look') || '').toLowerCase(); if (!/^[bcd]$/.test(k)) return;
+      document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&family=WDXL+Lubrifont+TC&family=Noto+Sans+TC:wght@500;900&display=swap"><link rel="stylesheet" href="./looks/' + k + '.css?v=3">'); })();
+  </script>
 </head>
 <body>
   <!-- 介面小圖示：復古版畫墨線＋錯位套印向量圖 -->
