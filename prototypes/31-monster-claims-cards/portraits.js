@@ -55,13 +55,15 @@ function eyes(y, gap = 13, style = 'round', cx = 50) {
 function glasses(y, gap = 13, cx = 50) {
   return `<circle cx="${cx - gap}" cy="${y}" r="7.5" fill="rgba(255,255,255,.35)" ${S}/><circle cx="${cx + gap}" cy="${y}" r="7.5" fill="rgba(255,255,255,.35)" ${S}/><path d="M${cx - gap + 7.5} ${y} h${2 * gap - 15}" ${S}/>`;
 }
-function mouth(y, style = 'smile', cx = 50) {
+// 嘴巴包在 <g class="mouth"> 裡：錯位套色時整組略過，不然會疊成兩張嘴
+const mouth = (...a) => `<g class="mouth">${mouthShape(...a)}</g>`;
+function mouthShape(y, style = 'smile', cx = 50) {
   if (mood) style = mood.m;
   if (style === 'o') return `<ellipse cx="${cx}" cy="${y}" rx="4" ry="5" fill="${INK}"/>`;
   if (style === 'flat') return `<path d="M${cx - 6} ${y} h12" ${S}/>`;
   if (style === 'sad') return `<path d="M${cx - 7} ${y + 3} q7 -7 14 0" fill="none" ${S}/>`;
   if (style === 'fang') return `<path d="M${cx - 9} ${y} q9 7 18 0" fill="none" ${S}/><path d="M${cx - 5} ${y + 2} l2 6 l2 -5 M${cx + 5} ${y + 2} l-2 6 l-2 -5" fill="#fff" stroke="${INK}" stroke-width="2"/>`;
-  if (style === 'grin') return `<path d="M${cx - 10} ${y - 2} q10 12 20 0 z" fill="${INK}"/><path d="M${cx - 6} ${y + 1} h12" stroke="#fff" stroke-width="2"/>`;
+  if (style === 'grin') return `<path d="M${cx - 10} ${y - 3} h20 q-1 12 -10 12 q-9 0 -10 -12 z" fill="#c8383f" ${S}/>`;
   if (style === 'wavy') return `<path d="M${cx - 8} ${y} q2 -3 4 0 q2 3 4 0 q2 -3 4 0 q2 3 4 0" fill="none" ${S}/>`;
   return `<path d="M${cx - 7} ${y} q7 7 14 0" fill="none" ${S}/>`;
 }
@@ -193,12 +195,15 @@ function restyle(svg, style) {
 
 // 橡皮章錯位套印：微錯位填色＋上層銳利墨線（移除雜亂虛線圓與粗網點）
 function woodcutLayer(svg, useFilter) {
-  const offsetFill = svg
+  const mouths = [];
+  const body = svg.replace(/<g class="mouth">.*?<\/g>/gs, m => { mouths.push(m); return `@m${mouths.length - 1}@`; });
+  const offsetFill = body
+    .replace(/@m\d+@/g, '')
     .replace(/stroke="#241c15" stroke-width="3"/g, 'stroke="none"')
     .replace(/fill="#fff"/g, 'fill="#fbf5e8"');
-  const inkLines = svg.replace(/fill="(?!none)([^"]+)"/g, (m, c) =>
+  const inkLines = body.replace(/fill="(?!none)([^"]+)"/g, (m, c) =>
     (c === INK || c === '#fff') ? m : 'fill="none"'
-  );
+  ).replace(/@m(\d+)@/g, (_, i) => mouths[i]);
   const inner = `<g transform="translate(1.8 1.8)">${offsetFill}</g>${inkLines}`;
   return useFilter ? `<g filter="url(#fx-woodcut)">${inner}</g>` : inner;
 }
