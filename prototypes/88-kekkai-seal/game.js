@@ -106,7 +106,7 @@
     { id: 'furn_none', name: '空地', desc: '只有書櫃跟地板，墨丸愛躺哪就躺哪。', cost: 0 },
     { id: 'furn_mokugyo', name: '木魚貓抓板', desc: '雕成木魚形狀的抓板，抓起來會叩叩叩地響。', cost: 400 },
     { id: 'furn_kappa', name: '百鬼錄涼枕', desc: '攤在河童那一頁的冰涼枕頭，夏天最搶手。', cost: 500 },
-    { id: 'furn_teaser', name: '紙垂逗貓棒', desc: '垂在半空的注連紙垂，輕輕一碰墨丸就撲上來。', cost: 600 },
+    { id: 'furn_teaser', name: '紙垂逗貓棒', desc: '平常擱在矮書櫃上，拿起來晃一晃墨丸就撲上來。', cost: 600 },
     { id: 'furn_kotatsu', name: '事務所暖桌', desc: '冬天必備被爐，墨丸常鑽進去只露兩條尾巴。', cost: 800 }
   ];
   const PAPER_CAT_STYLES = [
@@ -116,14 +116,17 @@
     { id: 'pc_crooked', name: '歪耳失敗作', desc: '耳朵剪歪、尾巴太短，墨丸堅持這是藝術。', cost: 500 }
   ];
   const CAT_SNACKS = [
-    { id: 'dango', name: '抹茶糰子', cost: 80, max: 9, bond: 8, buffType: 'magaBonus', buffName: '下關勾玉 +30%', desc: '微苦回甘的茶點。餵食後羈絆 +8、吐露一句秘辛，下一關過關勾玉 +30%。' },
-    { id: 'catnip', name: '貓薄荷香包', cost: 100, max: 9, bond: 12, buffType: 'double', buffName: '下關天眼通+1＆勾玉+30%', desc: '讓雙尾貓又理智斷線的禁藥。羈絆 +12，同時獲得免費天眼通與勾玉加成。' }
+    { id: 'dango', name: '抹茶糰子', cost: 80, max: 9, bond: 3, buffType: 'magaBonus', buffName: '下關勾玉 +30%', desc: '微苦回甘的茶點。餵食後羈絆 +3、吐露一句秘辛，下一關過關勾玉 +30%。' },
+    { id: 'catnip', name: '貓薄荷香包', cost: 100, max: 9, bond: 5, buffType: 'double', buffName: '下關天眼通+1＆勾玉+30%', desc: '讓雙尾貓又理智斷線的禁藥。羈絆 +5，同時獲得免費天眼通與勾玉加成。' }
   ];
+  // 羈絆要細水長流：主線每話第一次結案 +3（不限），其他來源每天有上限
+  const CAT_BOND_CLEAR = 3;
+  const CAT_BOND_DAILY = { pet: 3, feed: 10, play: 6 };
   const CAT_BOND_TIERS = [
     { min: 0, lv: 1, title: '毒舌前輩' },
-    { min: 25, lv: 2, title: '嘴硬搭檔' },
-    { min: 70, lv: 3, title: '第二把鑰匙' },
-    { min: 150, lv: 4, title: '生死之交' }
+    { min: 80, lv: 2, title: '嘴硬搭檔' },
+    { min: 250, lv: 3, title: '第二把鑰匙' },
+    { min: 600, lv: 4, title: '生死之交' }
   ];
   // 首頁佈置：圓窗外的月色、注連繩上的紙垂
   const MOON_STYLES = [
@@ -427,7 +430,10 @@
     const bi = meta.look.owned.indexOf('furn_fishbowl');
     if (bi >= 0) { meta.look.owned.splice(bi, 1); fishRefund += 300; }
     if (meta.look.catFurn === 'furn_fishbowl') meta.look.catFurn = 'furn_none';
-    if (meta.look.furnPos) delete meta.look.furnPos.furn_fishbowl;
+    if (meta.look.furnPos) {
+      delete meta.look.furnPos.furn_fishbowl;
+      delete meta.look.furnPos.furn_teaser; // 逗貓棒改成固定擱在書櫃上
+    }
     fishRefund += (Number(meta.items.niboshi) || 0) * 50;
     delete meta.items.niboshi;
     if (fishRefund > 0) {
@@ -629,8 +635,21 @@
     return { bond, lv: tier.lv, title: tier.title, nextMin: next ? next.min : null, pct };
   }
 
-  function addCatBond(pts) {
+  /** 今天各來源已經加過的羈絆（隔天歸零） */
+  function getCatBondToday() {
+    const day = meta.cat && meta.cat.bondDay;
+    const today = getTodayKey();
+    return day && day.date === today ? day : { date: today, pet: 0, feed: 0, play: 0 };
+  }
+
+  /** source：pet 撫摸／feed 零食／play 重溫與其他模式，受每日上限；不給 source 就不限 */
+  function addCatBond(pts, source) {
     if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null };
+    if (source) {
+      const day = getCatBondToday();
+      pts = Math.max(0, Math.min(pts, CAT_BOND_DAILY[source] - (day[source] || 0)));
+      meta.cat.bondDay = { ...day, [source]: (day[source] || 0) + pts };
+    }
     const before = getCatBondInfo().lv;
     meta.cat.bond = (meta.cat.bond || 0) + pts;
     const after = getCatBondInfo();
@@ -3323,6 +3342,7 @@
     // 勾玉獎勵：章節關首次通關 100、重玩 10；每日急件當天首次 100＋朱印×50（150～250）、再玩不給。
     // 無傷獎勵只在有拿到基本獎勵時加，避免重玩刷勾玉。
     let base = 0;
+    let firstStoryClear = false; // 主線第一次結案
     let dailyBonus = false;
     let dailySeals = 0;
     let redoResult = null;
@@ -3390,6 +3410,7 @@
       base = isFirstSeal ? 80 : 15;
     } else {
       const isFirstClear = !clearedSet.has(lvl.id);
+      firstStoryClear = isFirstClear;
       clearedSet.add(lvl.id);
       saveCleared();
       base = isFirstClear ? 100 : 10;
@@ -3410,7 +3431,8 @@
     }
     const earned = base;
     meta.magatama += earned;
-    addCatBond(3);
+    if (firstStoryClear) addCatBond(CAT_BOND_CLEAR);
+    else addCatBond(1, 'play');
     if (isEndlessMode) endlessRun.earned += earned;
     // 百鬼圖鑑的「已封印」與「無傷」印：任何模式封印都記錄進圖鑑
     if (!Array.isArray(meta.sealedYokai)) meta.sealedYokai = [];
@@ -4950,10 +4972,12 @@
     if (!catFeedPop) return;
     const info = getCatBondInfo();
     const buff = meta.cat && meta.cat.buff && meta.cat.buff.left > 0 ? meta.cat.buff : null;
+    const today = getCatBondToday();
     const ownedSnacks = CAT_SNACKS.filter((s) => (meta.items[s.id] || 0) > 0);
     catFeedPop.innerHTML = `
       <div class="cfp-head"><b>墨丸羈絆 Lv.${info.lv}・${info.title}</b><span>${info.nextMin ? `${info.bond}/${info.nextMin}` : 'MAX'}</span></div>
       <div class="cfp-bar"><i style="width:${info.pct}%"></i></div>
+      ${info.nextMin ? `<div class="cfp-daily">今日：撫摸 ${today.pet}/${CAT_BOND_DAILY.pet}・零食 ${today.feed}/${CAT_BOND_DAILY.feed}・委託 ${today.play}/${CAT_BOND_DAILY.play}</div>` : ''}
       ${buff ? `<div class="cfp-buff">✦ 加持中：${buff.name}</div>` : ''}
       <div class="cfp-snacks">
         ${ownedSnacks.length
@@ -4970,7 +4994,7 @@
     if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null };
     meta.cat.fed = (meta.cat.fed || 0) + 1;
     meta.cat.buff = { type: snack.buffType, left: 1, name: snack.buffName };
-    const lvUp = addCatBond(snack.bond);
+    const lvUp = addCatBond(snack.bond, 'feed');
     Audio.playVictory ? Audio.playHint() : null;
     const secret = SUMIMARU_SNACK_SECRETS[Math.floor(Math.random() * SUMIMARU_SNACK_SECRETS.length)];
     const msg = lvUp ? `【羈絆升至 Lv.${lvUp.lv} ${lvUp.title}！】${secret}` : secret;
@@ -5026,7 +5050,7 @@
     furn_mokugyo:  { xPct: 0.73, surface: 'ground', canPerch: true },
     furn_kappa:    { xPct: 0.72, surface: 'ground', canPerch: true },
     furn_kotatsu:  { xPct: 0.50, surface: 'ground', canPerch: false },
-    furn_teaser:   { xPct: 0.24, yPct: 0.28, handheld: true }
+    furn_teaser:   { handheld: true } // 沒在玩時固定擱在左邊矮書櫃上（見 getTeaserRest）
   };
 
   function getFurnPos(furnId) {
@@ -5055,6 +5079,20 @@
       };
     }
     return out;
+  }
+
+  /** 逗貓棒閒置的位置：流蘇頂著左邊矮書櫃的櫃頂 */
+  function getTeaserRest(stage) {
+    const fw = homeCatFurniture.offsetWidth || 62;
+    const fh = homeCatFurniture.offsetHeight || 84;
+    const shelf = document.getElementById('homePerchLeft');
+    const left = shelf ? shelf.offsetLeft : 0;
+    const w = (shelf && shelf.offsetWidth) || 120;
+    const h = (shelf && shelf.offsetHeight) || 70;
+    return {
+      x: left + w * 0.1 + fw * 0.5,
+      y: stage.clientHeight - h * 0.87 - fh * 0.5 + 11
+    };
   }
 
   const furnDrag = {
@@ -5088,15 +5126,9 @@
     if (furnId === 'furn_teaser') {
       homeCatFurniture.style.bottom = 'auto';
       if (sw > 0 && sh > 0) {
-        const fw = homeCatFurniture.offsetWidth || 62;
-        const fh = homeCatFurniture.offsetHeight || 84;
-        const cx = Math.max(fw * 0.25, Math.min(sw - fw * 0.25, (pos.xPct ?? 0.24) * sw));
-        const cy = Math.max(fh * 0.25, Math.min(sh - fh * 0.25, (pos.yPct ?? 0.28) * sh));
-        homeCatFurniture.style.left = `${cx.toFixed(1)}px`;
-        homeCatFurniture.style.top = `${cy.toFixed(1)}px`;
-      } else {
-        homeCatFurniture.style.left = `${((pos.xPct ?? 0.24) * 100).toFixed(1)}%`;
-        homeCatFurniture.style.top = `${((pos.yPct ?? 0.28) * 100).toFixed(1)}%`;
+        const rest = getTeaserRest(stage);
+        homeCatFurniture.style.left = `${rest.x.toFixed(1)}px`;
+        homeCatFurniture.style.top = `${rest.y.toFixed(1)}px`;
       }
       if (!furnDrag.active) homeCatFurniture.style.setProperty('--teaser-tilt', '0deg');
       return;
@@ -5295,16 +5327,13 @@
 
       if (!stage || furnId === 'furn_none') return;
       const sw = stage.clientWidth || 360;
-      const sh = stage.clientHeight || 210;
       if (!meta.look.furnPos || typeof meta.look.furnPos !== 'object') meta.look.furnPos = {};
 
       if (furnId === 'furn_teaser') {
-        meta.look.furnPos.furn_teaser = {
-          xPct: Math.max(0.08, Math.min(0.92, furnDrag.curX / sw)),
-          yPct: Math.max(0.12, Math.min(0.88, furnDrag.curY / sh))
-        };
-        saveMeta();
+        // 放手就飛回書櫃上，不留在半空
+        homeCatFurniture.classList.add('is-returning');
         applyFurniturePosition(furnId);
+        setTimeout(() => homeCatFurniture.classList.remove('is-returning'), 420);
       } else {
         const def = FURN_DEFAULTS[furnId] || { canPerch: false };
         const surfaces = getPerchSurfaces(stage);
@@ -5512,7 +5541,7 @@
 
       if (!meta.cat) meta.cat = { bond: 0, pets: 0, fed: 0, buff: null };
       meta.cat.pets = (meta.cat.pets || 0) + 1;
-      addCatBond(1);
+      addCatBond(1, 'pet');
       updateCatTrayUI();
 
       const now = performance.now();
@@ -6387,7 +6416,7 @@
       yokaiDetailBox.innerHTML = `<strong>【${y.rank}】${y.name}（佔 ${y.sizeLabel} 格）</strong><br/>${y.lore}${y.taunt ? `<br/><span class="yokai-detail-quote">${y.taunt}</span>` : ''}`
         + after.map((t) => `<div class="yokai-detail-after"><span class="yokai-detail-after-tag">後日談</span>${t}</div>`).join('')
         + (YOKAI_GAIDEN[y.id] && meta.gaiden.includes(y.id) ? `<div class="yokai-detail-after"><span class="yokai-detail-after-tag">外傳</span>${YOKAI_GAIDEN[y.id]}</div>` : '')
-        + `<div class="yokai-detail-sumi"><span class="yokai-detail-sumi-tag">🐾 墨丸備註</span>${getSumimaruZukanNote(y)}</div>`
+        + `<div class="yokai-detail-sumi"><span class="yokai-detail-sumi-tag">墨丸備註</span>${getSumimaruZukanNote(y)}</div>`
         + flawNote;
       if (YOKAI_GAIDEN[y.id] && !meta.gaiden.includes(y.id)) {
         const gb = document.createElement('button');
@@ -6848,9 +6877,10 @@
       // Compute exact top surface Y (negative upward from floor y=0) & landing X
       let leftTopY = -66;
       let leftLandX = 0;
+      const teaserOnShelf = meta.look.catFurn === 'furn_teaser'; // 左半邊擱著逗貓棒，墨丸坐右邊一點
       if (perchLeftEl && perchLeftEl.offsetHeight > 0) {
         leftTopY = -(perchLeftEl.offsetHeight * 0.91) + pawPad;
-        leftLandX = Math.max(0, Math.min(maxX, perchLeftEl.offsetLeft + perchLeftEl.offsetWidth * 0.50 - cw * 0.5));
+        leftLandX = Math.max(0, Math.min(maxX, perchLeftEl.offsetLeft + perchLeftEl.offsetWidth * (teaserOnShelf ? 0.74 : 0.5) - cw * 0.5));
       }
 
       let rightTopY = -88;
