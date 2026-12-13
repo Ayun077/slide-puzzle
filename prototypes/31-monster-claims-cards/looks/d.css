@@ -1,0 +1,34 @@
+/* 方案 D 漫畫格：黑白網點、集中線，只用紅與黃 */
+:root { --font: "Noto Sans TC", "Microsoft JhengHei", sans-serif; --font-ui: var(--font); --ink: #111; --night: #fff; --night-2: #fff; --sun: #ffe100; --good: #111; --bad: #e8112d; --blue: #111; }
+body { background: #fff; }
+#frame { background: #fff radial-gradient(#b9b9b9 1.4px, transparent 1.6px) 0 0 / 8px 8px; }
+.goal-lbl, .goal-val, .goal-val b { color: #111; font-weight: 900; }
+.siege-road { background: #fff; border: 2px solid #111; } .goal-bar .rank-track { background: #fff; border-radius: 0; }
+.hud-meters .meter { border: 3px solid #111; border-radius: 0; transform: skewX(-5deg); } .hud-meters .meter .name b { font-weight: 900; font-size: 28px; }
+.quota-countdown { border-radius: 0; font-weight: 900; transform: skewX(-8deg); } .gear-btn { border-radius: 0; }
+.card { border: 4px solid #111; border-radius: 0;
+  background: radial-gradient(circle at 50% 34%, #fff 0 26%, rgba(255,255,255,0) 46%), repeating-conic-gradient(from 0deg at 50% 34%, #111 0 1deg, #fff 1deg 4.2deg, #111 4.2deg 4.7deg, #fff 4.7deg 9deg) !important; }
+.card[data-tone="event"], .card[data-tone="rare"], .card[data-tone="mate"] { background: radial-gradient(circle at 50% 34%, var(--sun) 0 26%, rgba(255,225,0,0) 48%), repeating-conic-gradient(from 0deg at 50% 34%, #111 0 1deg, var(--sun) 1deg 5deg, #111 5deg 5.5deg, var(--sun) 5.5deg 9deg) !important; }
+.card[data-tone="raid"], .card[data-tone="rush"], .card[data-tone="siege"], .card[data-tone="finale"] { background: radial-gradient(circle at 50% 34%, #fff 0 24%, rgba(255,255,255,0) 44%), repeating-conic-gradient(from 0deg at 50% 34%, var(--bad) 0 4deg, #fff 4deg 9deg) !important; }
+.card .action-area { background: #fff; border-top: 4px solid #111; border-radius: 0; }
+.kind-tag, .kind-tag.event, .kind-tag.raid, .kind-tag.finale, .kind-tag.coldopen, .kind-tag.rush { border-radius: 0; font-weight: 900; transform: skewX(-8deg); font-size: 15px; }
+.form-head .no { background: #fff; border: 2px solid #111; border-radius: 0; font-weight: 700; }
+.who { border-radius: 0; font-weight: 900; font-size: 17px; transform: skewX(-6deg); background: var(--bad); }
+.text { border: 4px solid #111; border-radius: 48% / 34%; font-weight: 900; font-size: 18px; padding: 22px 26px 18px; }
+.choices { gap: 6px; }
+.choice { border: 4px solid #111; border-radius: 0; font-size: 19px; font-weight: 900; min-height: 84px; }
+.choice.left { box-shadow: none; background: var(--bad); clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%); }
+.choice.right { box-shadow: none; background: #111; clip-path: polygon(6% 0, 100% 0, 100% 100%, 0 100%); }
+.verify-btn, .clause-action, .half-action, .intern-action, .next-btn, .desk-tray, .btn, .btn.primary, .card-after, .pol-card, .relic-opt, .newspaper, .tray-drawer-btn { border-radius: 0 !important; font-weight: 900; }
+.desk-tray { background: #fff; border: 4px solid #111; } .tray-drawer-btn, .desk-tray .desk-guide { background: #111; color: #fff; }
+.poster-card { background: #fff radial-gradient(#e8112d 2px, transparent 2.3px) 0 0 / 10px 10px; border: 5px solid #111; border-radius: 0; }
+.poster-title { font-weight: 900; font-size: 50px; color: #fff; -webkit-text-stroke: 0; background: #111; transform: rotate(-2deg) skewX(-6deg); padding: 4px 0 8px; margin-bottom: 14px; }
+.poster-art-wrap { border: 4px solid #111; border-radius: 0; background: #fff; } .poster-art-wrap svg > rect { fill: #fff; } .poster-art-wrap svg > rect:first-child { fill: var(--sun); } .poster-art-wrap svg > rect:nth-child(-n+9):not(:first-child) { fill: #ffd000; }
+.poster-hook { background: #fff; font-weight: 900; border: 3px solid #111; padding: 5px; }
+.poster-btn, .poster-btn.resume, .poster-more .poster-btn.daily, .office-btn, .pro-banner, .id-cur, .mail-row { border-radius: 0; font-weight: 900; }
+.poster-btn { font-size: 28px; } .poster-btn.resume { background: var(--bad); } .poster-btn.sub { font-size: 19px; } .poster-more .poster-btn.daily { background: #111; }
+.daily-sub, .office-line, .hol-tag { background: #fff; padding: 2px 4px; font-weight: 700; } .id-cur, .mail-row { background: #fff; border: 3px solid #111; }
+.shutter { border-radius: 0; background: repeating-linear-gradient(180deg, #111 0 26px, #fff 26px 52px); } .shutter-sign { border-radius: 0; }
+.verify-btn { top: 50px; background: var(--sun); }
+.who { margin-bottom: -6px; z-index: 3; }
+.text { margin-top: 0; }
