@@ -708,9 +708,9 @@
     { scene: 6, bg: 7, zh: '全國三百家老店，已經有兩百九十家賣給了帝都。剩下十家還沒簽字——每一家都還留著一張能打的台。', ja: '全国三百の老舗のうち、二百九十は帝都に売られた。残る十軒はまだ署名していない。どこにも、まだ打てる台が一台残っている。', en: 'Of three hundred old parlors, two hundred and ninety have sold to the capital. Ten have not signed, and each still keeps one playable board.' },
     { scene: 7, bg: 7, zh: '在那些台上把營收打出來，就能一張一張把帳單贖回來。打不出來，店就歸帝都。', ja: 'その台で売上を立てれば、請求書は一枚ずつ取り戻せる。立たなければ、店は帝都のものになる。', en: 'Earn on those boards and you can buy back the bills, one by one. Fall short, and the parlor is theirs.' },
     { scene: 8, bg: 0, zh: '第一站是博多。祖父每年都來這裡的屋台吃一碗麵，吃完就去打兩台。', ja: '最初は博多。祖父は毎年この屋台で麺を一杯すすり、それから二台打っていった。', en: 'First stop: Hakata. Grandpa came to this stall for a bowl of noodles every year, then played two boards.' },
-    { bg: 0, face: 'sp0', whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「你長得像你爺爺。……他那張帳單，我也收到抄本了。」', ja: '「お前、爺さんに似とるな。……あの請求書の写しは、うちにも届いとる。」', en: '"You look like your grandpa. ...A copy of that bill reached me too."' },
-    { bg: 0, face: 'sp0', whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「規矩很簡單：台上賺到的錢先還當波的帳單，還不完就收攤。」', ja: '「決まりは単純だ。台で稼いだ金でその波の請求を返す。返せなければ、そこで店じまいだ。」', en: '"The rule is simple. What you earn on the board pays that wave\'s bill. Come up short and you close."' },
-    { bg: 0, face: 'sp0', whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「釘子是死的，手是活的。先打一台給我看看。」', ja: '「釘は動かん、動くのは手だ。まず一台打ってみせな。」', en: '"The pins don\'t move. Your hands do. Show me a board."' }
+    { scene: 8, bg: 0, face: 'sp0', whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「你長得像你爺爺。……他那張帳單，我也收到抄本了。」', ja: '「お前、爺さんに似とるな。……あの請求書の写しは、うちにも届いとる。」', en: '"You look like your grandpa. ...A copy of that bill reached me too."' },
+    { scene: 8, bg: 0, face: 'sp0', whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「規矩很簡單：台上賺到的錢先還當波的帳單，還不完就收攤。」', ja: '「決まりは単純だ。台で稼いだ金でその波の請求を返す。返せなければ、そこで店じまいだ。」', en: '"The rule is simple. What you earn on the board pays that wave\'s bill. Come up short and you close."' },
+    { scene: 8, bg: 0, face: 'sp0', whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「釘子是死的，手是活的。先打一台給我看看。」', ja: '「釘は動かん、動くのは手だ。まず一台打ってみせな。」', en: '"The pins don\'t move. Your hands do. Show me a board."' }
   ];
   const STORY_EPILOGUE = [
     { bg: 9, zh: '帝都總裁台的齒輪，停了。', ja: '帝都総裁台の歯車が、止まった。', en: "The President's golden gears grind to a halt." },
@@ -721,9 +721,9 @@
     { bg: 3, face: 'sp3', whoZh: '祇園茶屋老闆娘', whoJa: '祇園茶屋の女将', whoEn: 'Gion Teahouse Mistress', zh: '「祇園的台子有人修了。下次來，換我請你喝茶。」', ja: '「祇園の台にも直し手ができました。次にいらしたら、お茶はこちらで持ちます。」', en: '"Gion\'s board has someone to mend it now. Next time you come, the tea is on me."' },
     { bg: 1, face: 'sp1', whoZh: '道後湯屋女將', whoJa: '道後湯屋の女将', whoEn: 'Dogo Onsen Okami', zh: '「通知我撕了。」', ja: '「あの通知、剥がしたよ。」', en: '"I tore the notice down."' },
     { bg: 0, face: 'sp0', whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「麵幫你留著。回程記得繞過來。」', ja: '「麺は取っておく。帰りに寄っていけ。」', en: '"I\'m saving you a bowl. Stop by on your way home."' },
-    { bg: 7, zh: '各地的老店照常開門，祖父的淺草老店也保住了。', ja: '各地の老舗はいつも通り暖簾を掲げ、祖父の浅草の店も守られた。', en: "Old parlors across Japan open as usual, and Grandpa's Asakusa shop is safe." },
-    { bg: 7, face: 'sp7', whoZh: '淺草町內會長', whoJa: '浅草の町会長', whoEn: 'Asakusa Elder', zh: '「燈籠今晚不熄。你祖父的位子，現在是你的了。」', ja: '「今夜は提灯を消さん。爺さんの席は、もうお前のものだ。」', en: '"The lantern stays lit tonight. Your grandpa\'s seat is yours now."' },
-    { bg: 7, zh: '今晚，店裡又響起銅釘的聲音。', ja: '今夜、店にまた真鍮釘の音が響く。', en: 'Tonight, brass pins ring in the parlor again.' }
+    { scene: 20, bg: 7, zh: '各地的老店照常開門，祖父的淺草老店也保住了。', ja: '各地の老舗はいつも通り暖簾を掲げ、祖父の浅草の店も守られた。', en: "Old parlors across Japan open as usual, and Grandpa's Asakusa shop is safe." },
+    { scene: 20, bg: 7, face: 'sp7', whoZh: '淺草町內會長', whoJa: '浅草の町会長', whoEn: 'Asakusa Elder', zh: '「燈籠今晚不熄。你祖父的位子，現在是你的了。」', ja: '「今夜は提灯を消さん。爺さんの席は、もうお前のものだ。」', en: '"The lantern stays lit tonight. Your grandpa\'s seat is yours now."' },
+    { scene: 20, bg: 7, zh: '今晚，店裡又響起銅釘的聲音。', ja: '今夜、店にまた真鍮釘の音が響く。', en: 'Tonight, brass pins ring in the parlor again.' }
   ];
   const storyLines = arr => arr.map(l => ({ scene: l.scene, bg: l.bg, face: l.face, who: l.whoZh ? L(l.whoZh, l.whoJa, l.whoEn) : '', text: L(l.zh, l.ja, l.en) }));
 
@@ -6342,7 +6342,7 @@
       const NUM = ['壹', '貳', '參', '肆', '伍', '陸', '漆', '捌', '玖', '拾'];
       const info = e => {
         if (e.kind === 'prologue') return {
-          bg: 7, num: L('序', '序', '0'), title: L('序章・祖父的帳單', '序章・祖父の請求書', 'Prologue'),
+          scene: 1, bg: 7, num: L('序', '序', '0'), title: L('序章・祖父的帳單', '序章・祖父の請求書', 'Prologue'),
           sub: L('淺草老店收到帝都的併購帳單', '浅草の店に帝都から買収の請求書', 'A buyout bill arrives in Asakusa'),
           open: true, parts: [{ on: true, t: L('旁白', '語り', 'Narration') }],
           play: () => ({ badge: L('序章', '序章', 'PROLOGUE'), title: L('老店復興', '老舗復興', 'The Parlor Revived'), lines: storyLines(STORY_PROLOGUE) })
@@ -6350,7 +6350,7 @@
         if (e.kind === 'epilogue') {
           const on = cleared.includes(29);
           return {
-            bg: 9, num: L('終', '終', 'Fin'), title: L('終章・老店復興', '終章・老舗復興', 'Epilogue'),
+            scene: 20, bg: 9, num: L('終', '終', 'Fin'), title: L('終章・老店復興', '終章・老舗復興', 'Epilogue'),
             sub: on ? L('齒輪停了，老店照常開門', '歯車が止まり、老舗は暖簾を掲げる', 'The gears stop; the parlors reopen') : L('打倒帝都總裁台後解鎖', '帝都総裁台を倒すと開放', 'Defeat the President to unlock'),
             open: on, parts: [{ on, t: L('結局', '結末', 'Ending') }],
             play: () => ({ badge: L('終章', '終章', 'FINALE'), title: L('老店復興', '老舗復興', 'The Parlor Revived'), lines: storyLines(STORY_EPILOGUE) })
@@ -6385,6 +6385,9 @@
         card.className = `story-card ${x.open ? '' : 'locked'}`;
         card.innerHTML = `<span class="story-thumb" style="background-image:url('./vista_ch${x.bg}.webp')"><b class="story-num">${x.num}</b>${x.open ? '<i class="story-play">▶</i>' : '<i class="story-lock">🔒</i>'}</span>` +
           `<span class="story-meta"><strong>${x.title}</strong><small>${x.sub}</small><span class="story-parts">${x.parts.map(pt => `<em class="${pt.on ? 'on' : ''}">${pt.t}</em>`).join('')}</span></span>`;
+        // 縮圖跟劇情裡同一套剪影畫；畫不出來就留著原本的遠景圖
+        const tc = document.createElement('canvas');
+        if (window.drawStoryScene && window.drawStoryScene(tc, x.scene || 10 + x.bg, save.settings.lang)) card.querySelector('.story-thumb').prepend(tc);
         card.addEventListener('click', () => {
           if (!x.open) { sfxLockClink(); return; }
           sfxWoodThud();
@@ -8710,13 +8713,14 @@
   let storyCurFace = null;
   const storyStage = document.getElementById('storyStage');
   let storyCurScene = 0;
-  // 序章紙芝居：有 scene 的台詞在木框裡換一張畫（舊的往旁邊抽走），沒有的收起木框
+  // 劇情畫面：每句台詞在木框裡配一張剪影畫，換畫時舊的往旁邊抽走。
+  // line.scene 沒寫就用該區的畫（10＋章節），見 story-art.js
   function storySetScene(n) {
     if (!storyStage || n === storyCurScene) return;
     storyCurScene = n;
     const win = storyStage.querySelector('.story-stage-win');
-    const cv = n && window.drawPrologueScene ? document.createElement('canvas') : null;
-    const ok = !!cv && window.drawPrologueScene(cv, n, save.settings.lang);
+    const cv = n && window.drawStoryScene ? document.createElement('canvas') : null;
+    const ok = !!cv && window.drawStoryScene(cv, n, save.settings.lang);
     storyStage.classList.toggle('hidden', !ok);
     storyScene.classList.toggle('has-stage', ok);
     if (!ok) { win.innerHTML = ''; return; }
@@ -8766,7 +8770,7 @@
       void storyBg.offsetWidth;
       storyBg.classList.add('story-pan');
     }
-    storySetScene(line.scene || 0);
+    storySetScene(line.scene || 10 + bg);
     if (storyFace) {
       const f = line.face || null;
       if (f !== storyCurFace) {
