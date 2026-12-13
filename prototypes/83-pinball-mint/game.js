@@ -2016,7 +2016,7 @@
     { id: 'heavy_anvil',   name: '鍛冶鐵砧',   nameJa: '鍛冶の鉄砧',     nameEn: 'Forge Anvil',    glyph: '砧', desc: '每顆彈珠首次撞擊大零件時，幣值直接 x1.8。', descJa: '各玉が大パーツに初衝突時、玉価値が即 x1.8。', descEn: 'First major part hit per ball boosts value x1.8.' },
     { id: 'red_thread',    name: '結緣紅線',   nameJa: '縁結びの紅糸',   nameEn: 'Red Thread',     glyph: '緣', desc: '吸金磁石撞擊改為 +$28 現金且彈珠幣值 +$12。', descJa: '招財磁石の衝突が +$28 現金＆玉価値 +$12 に変化。', descEn: 'Gold Magnet hits grant +$28 cash & +$12 value.' },
     { id: 'lucky_dice',    name: '丁半壺骰',   nameJa: '丁半の壺骰',     nameEn: 'Cho-Han Dice',   glyph: '骰', desc: '彈珠落袋時有 30% 機率觸發「丁半大吉 x1.5」。', descJa: '玉の入賞時に30%の確率で「丁半大吉 x1.5」発動。', descEn: '30% chance on pocket drop for x1.5 payout.' },
-    { id: 'kugi_nuki',     name: '名匠釘拔',   nameJa: '名匠の釘抜き',   nameEn: 'Master Nail Puller', glyph: '拔', rare: true, desc: '「拔釘」也能拔掉細銅釘（每顆耗 2 次，下一波復原）；每波拔釘 +1。', descJa: '「釘抜き」で小銅釘も抜ける（1本につき2回消費・次の波で復元）。各波の釘抜き +1。', descEn: 'Pull can remove fine pins (2 pulls each, restored next wave). +1 pull per wave.' },
+    { id: 'kugi_nuki',     name: '名匠釘拔',   nameJa: '名匠の釘抜き',   nameEn: 'Master Nail Puller', glyph: '拔', unlockWave: 10, desc: '「拔釘」也能拔掉細銅釘（每顆耗 2 次，下一波復原）；每波拔釘 +1。', descJa: '「釘抜き」で小銅釘も抜ける（1本につき2回消費・次の波で復元）。各波の釘抜き +1。', descEn: 'Pull can remove fine pins (2 pulls each, restored next wave). +1 pull per wave.' },
     { id: 'golden_ticket', name: '福引特等券', nameJa: '福引特等券',     nameEn: 'Golden Ticket',  glyph: '券', desc: '波次補給顯示 4 張，且每波首次重抽免費。', descJa: '波クリア補給が4択になり、各波初回引き直し無料。', descEn: 'Draft shows 4 choices & 1st reroll/wave is free.' },
     // 2026-12-13 追加 8 種（使用者回報 13 種太快收集完）。效果都掛在既有的撞擊／落袋／過波／拍台鉤子上
     { id: 'tanuki_drum',   name: '狸囃子腹鼓', nameJa: '狸囃子の腹鼓',   nameEn: 'Tanuki Drum',    glyph: '鼓', desc: '每波配給的彈珠 +1 顆（拿到當下立刻補 1 顆）。', descJa: '各波の配給玉 +1個（取得時にも即+1）。', descEn: '+1 ball per wave (and +1 right away).' },
@@ -4348,7 +4348,7 @@
 
   // ---------- Hub Logic ----------
   let activeTab = 'stages';
-  // 商店分頁：'upgrades' 齒輪改造 | 'marbles' 彈珠收藏 | 'store' 金錠／御用金兌換
+  // 商店分頁：'upgrades' 齒輪改造 | 'marbles' 彈珠收藏 | 'cosmetics' 對戰外觀鋪 | 'store' 金錠／御用金兌換
   // 2026-12-13 使用者回報：點商店直接看到儲值觀感不好，預設改成落在「齒輪改造」（還沒解鎖就落在彈珠收藏），
   // 兌換所移到最後一頁，只有自己點計數器或金錠不足時才直接帶過去。
   let shopView = 'marbles';
@@ -5425,7 +5425,8 @@
     const rng = makeSeededRng('daily-' + today);
     const stageIdx = Math.floor(rng() * STAGES.length);
     const marbleIdx = Math.floor(rng() * MARBLES.length);
-    const relicPool = [...RELICS].sort(() => rng() - 0.5);
+    // 番付全員同一組緣起物：要解鎖的不放進來，免得有人沒解鎖卻先拿到
+    const relicPool = [...RELICS].sort(() => rng() - 0.5).filter(r => !r.unlockWave);
     return {
       today,
       stage: STAGES[stageIdx],
@@ -5480,6 +5481,7 @@
     const tabUnlocked = {
       stages: true,
       marbles: true,
+      cosmetics: true,
       upgrades: featureOn('upgrades'),
       codex: clearedCnt >= 1,
       story: true,
@@ -5500,6 +5502,7 @@
     // 齒輪改造、彈珠收藏收在商店底下
     const viewTab = activeTab === 'shop' && shopView !== 'store' ? shopView : activeTab;
     if (activeTab === 'shop') markShopSeen(shopView);
+    if (viewTab !== 'cosmetics') vsShopGiftTo = null; // 離開外觀鋪就不再記著要送誰
     bTabs.forEach(t => {
       const ok = tabUnlocked[t.dataset.tab] !== false;
       t.classList.toggle('hidden', !ok);
@@ -5969,6 +5972,7 @@
       [
         { id: 'upgrades', label: L('齒輪改造', '歯車改造', 'Upgrades') },
         { id: 'marbles', label: L('彈珠收藏', '玉コレクション', 'Marbles') },
+        { id: 'cosmetics', label: L('對戰外觀', '対戦装飾', 'Looks') },
         { id: 'store', label: walletOn() ? L('御用金兌換', '御用金両替', 'Koban') : L('金錠兌換', '金塊両替', 'Ingots') }
       ].forEach(o => {
         // 沒解鎖的也列出來（上鎖），讓玩家知道商店底下還有這一頁可以變強
@@ -5992,6 +5996,8 @@
       renderRankTab();
     } else if (viewTab === 'shop') {
       renderShopTab();
+    } else if (viewTab === 'cosmetics') {
+      mountVsShop();
     } else if (viewTab === 'marbles') {
       if (!featureOn('marbles')) {
         const note = document.createElement('div');
@@ -6309,9 +6315,10 @@
       relicGrid.className = 'relic-book full-span-card';
       RELICS.forEach(rel => {
         const seen = save.discoveredRelics.includes(rel.id);
+        const shut = !seen && !relicUnlocked(rel); // 要解鎖的直接寫出名字與條件
         const cell = document.createElement('div');
         cell.className = `relic-cell ${seen ? '' : 'unseen'}`;
-        cell.innerHTML = `${seen ? `<canvas class="relic-glyph relic-art" width="96" height="96" data-relic="${rel.id}"></canvas>` : '<span class="relic-glyph">？</span>'}<b>${seen ? T(rel, 'name') : L('未發見','未発見','Unknown')}</b><small>${seen ? T(rel, 'desc') : L('補給中抽到後登錄','補給で入手すると登録','Draft it to record')}</small>`;
+        cell.innerHTML = `${seen ? `<canvas class="relic-glyph relic-art" width="96" height="96" data-relic="${rel.id}"></canvas>` : '<span class="relic-glyph">？</span>'}<b>${seen || shut ? T(rel, 'name') : L('未發見','未発見','Unknown')}</b><small>${seen ? T(rel, 'desc') : shut ? L(`無盡千本打到第 ${rel.unlockWave} 波解鎖（最高 ${save.endlessBestWave || 0} 波）`, `無尽千本 ${rel.unlockWave} 波で解放（最高 ${save.endlessBestWave || 0} 波）`, `Reach Endless wave ${rel.unlockWave} (best ${save.endlessBestWave || 0})`) : L('補給中抽到後登錄','補給で入手すると登録','Draft it to record')}</small>`;
         const art = cell.querySelector('canvas.relic-art');
         if (art) drawRelicIcon(art.getContext('2d'), rel.id, 48, 48, 37);
         relicGrid.appendChild(cell);
@@ -6917,14 +6924,6 @@
       c.fillStyle = PAPER; c.arc(24, 24, 17, 0, Math.PI * 2); fillStroke();
       c.beginPath(); c.strokeStyle = RED; c.lineWidth = 2; c.arc(24, 24, 13, 0, Math.PI * 2); c.stroke();
       text(id.slice(5), 24, 25, 15, RED);
-    } else if (id === 'kugi') {
-      c.fillStyle = PAPER; c.arc(24, 24, 17, 0, Math.PI * 2); fillStroke();
-      c.beginPath(); c.strokeStyle = RED; c.lineWidth = 2; c.arc(24, 24, 13, 0, Math.PI * 2); c.stroke();
-      text('拔', 24, 25, 15, RED);
-    } else if (id === 'cos') {
-      c.fillStyle = '#8a6a46'; c.moveTo(38, 6); c.lineTo(42, 10); c.lineTo(22, 30); c.lineTo(18, 26); c.closePath(); fillStroke();
-      c.beginPath(); c.fillStyle = INK; c.moveTo(18, 26); c.lineTo(22, 30); c.quadraticCurveTo(16, 40, 6, 42); c.quadraticCurveTo(8, 32, 18, 26); fillStroke();
-      c.beginPath(); c.strokeStyle = RED; c.lineWidth = 3; c.arc(34, 36, 6, 0, Math.PI * 2); c.stroke();
     } else if (id === 'pass') {
       c.fillStyle = PAPER; c.rect(10, 12, 28, 26); fillStroke();
       c.beginPath(); c.fillStyle = GOLD; c.rect(6, 9, 4, 32); fillStroke();
@@ -6952,7 +6951,7 @@
     tiles.forEach(t => {
       const el = document.createElement('button');
       el.type = 'button';
-      el.className = `mode-tile${t.dim ? ' dim' : ''}`;
+      el.className = `mode-tile${t.dim ? ' dim' : ''}${t.wide ? ' wide' : ''}`;
       el.innerHTML = `<canvas width="96" height="96"></canvas>
         <span class="mode-tile-title">${escHtml(t.title)}</span>
         <span class="mode-tile-tag">${escHtml(t.tag || '')}</span>
@@ -7061,7 +7060,7 @@
               `${L('入場', '入場料', 'Entry')}：<b>${eFee} ${L('錠', '金塊', 'ingots')}</b>　${L(`持有 ${save.gems}`, `所持 ${save.gems}`, `You have ${save.gems}`)}`,
               L('每過 1 波 +20 金錠', '1波ごとに +20', '+20 ingots per wave'),
               `${L('最高', '最高', 'Best')}：${save.endlessBestWave} ${L('波', '波', 'waves')}・$${save.endlessBestCash}`
-            ],
+            ].concat(RELICS.filter(r => !relicUnlocked(r)).map(r => L(`打到第 ${r.unlockWave} 波：解鎖緣起物<b>「${r.name}」</b>`, `${r.unlockWave} 波到達で縁起物<b>「${r.nameJa}」</b>解放`, `Reach wave ${r.unlockWave}: unlock the relic <b>${r.nameEn}</b>`))),
             rules: L('無限波次：每 3 波換盤面並加贈緣起物，每 4 波出現首領詞綴。', '無限ウェーブ：3波ごとに盤面変更と縁起物、4波ごとにボス規則。', 'Infinite waves: new board and relic every 3 waves, boss rule every 4.'),
             buttons: eCan
               ? [{ label: L('進入無盡挑戰', '無尽に挑む', 'Enter Endless'), onClick: () => startStage(0, 'endless') }]
@@ -7379,6 +7378,7 @@
     w.gold = Number(st.gold) || 0; w.piggy = Number(st.piggy) || 0; w.spend = Number(st.spend) || 0;
     w.owned = st.owned.slice(); w.passClaims = Array.isArray(st.pass_claims) ? st.pass_claims.slice() : [];
     w.season = st.season || ''; w.test = st.test !== false; w.synced = Date.now();
+    w.monthlyUntil = st.monthly_until || ''; w.memberUntil = st.member_until || '';
     if (st.code) w.code = String(st.code);
     w.xchToday = Number(st.xch_today) || 0; w.giftsToday = Number(st.gifts_today) || 0;
     // 換金錠：伺服器記這支手機累計換了多少，手機補上還沒拿到的差額（回應掉了也會在下次同步補）
@@ -7555,7 +7555,7 @@
           sfxChinJara();
           walletToast(L(`已把「${name}」送給 ${g.peek.name}`, `「${name}」を ${g.peek.name} に贈りました`, `Sent "${name}" to ${g.peek.name}`));
           vsGiftEl.classList.add('hidden');
-          if (vsShopEl && !vsShopEl.classList.contains('hidden')) renderVsShop();
+          if (vsShopOpen()) renderVsShop();
         }).then(() => { g.busy = false; if (!vsGiftEl.classList.contains('hidden')) render(); });
       });
     };
@@ -7749,7 +7749,7 @@
         }).concat(all > 0 && ![100, 500, 1000].includes(all) ? [{
           label: L(`全部換（${all.toLocaleString()}）`, `全部（${all.toLocaleString()}）`, `All (${all.toLocaleString()})`), cls: 'secondary',
           onClick: () => walletDo('sp_exchange', { p_n: all, p_dev: walletDev() }, () => { sfxChinJara(); walletToast(L(`金錠 +${all}`, `金塊 +${all}`, `Ingots +${all}`)); renderHub(); })
-        }] : [])
+        }] : []).concat([{ label: L('去御用金兌換所', '御用金両替所へ', 'Open the Koban Exchange'), cls: 'secondary', onClick: goShop }])
       })
     };
   }
@@ -8073,16 +8073,19 @@
       };
     };
   }
-  // 商店第一屏只放新手包、兩個金錠價位、月卡；其餘收進「更多商品」（2026-12-11）
-  let shopShowMore = false;
-  function shopMoreButton(open) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'shop-more-btn';
-    b.textContent = open ? L('收起 ▲', '閉じる ▲', 'Show less ▲')
-      : L('更多商品：道場會員・闖關道具・外觀鋪・儲錢罐・通行證・儲值回饋 ▼', 'その他：会員・アイテム・装飾・貯金箱・パス・特典 ▼', 'More: Dojo Pass, items, cosmetics, piggy bank, pass, rewards ▼');
-    b.addEventListener('click', () => { shopShowMore = !open; sfxWoodThud(); renderHub(); });
-    hubContent.appendChild(b);
+  // 方案卡（月卡、道場會員）：整列寬的票券／木札，不用小圖示磚
+  function appendPlanCard(cls, t, html) {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = `plan-card ${cls}`;
+    el.innerHTML = html;
+    el.addEventListener('click', () => openModeSheet(t));
+    hubContent.appendChild(el);
+  }
+  // 月卡／會員還剩幾天（伺服器給的到期時間；沒買或過期＝0）
+  function planDaysLeft(until) {
+    const ms = until ? Date.parse(until) - Date.now() : 0;
+    return ms > 0 ? Math.ceil(ms / 86400000) : 0;
   }
   function renderShopTab() {
     walletRefresh(() => { if (activeTab === 'shop' && !hubView.classList.contains('hidden')) renderHub(); });
@@ -8148,9 +8151,8 @@
     appendModeHeading(U);
     const base = SHOP_INGOT_PACKS[0].n / SHOP_INGOT_PACKS[0].price;
     const packs = document.createElement('div');
-    packs.className = shopShowMore ? 'shop-packs' : 'shop-packs two';
+    packs.className = 'shop-packs';
     SHOP_INGOT_PACKS.forEach((p, i) => {
-      if (!shopShowMore && i > 1) return; // 第一屏只放最常買的兩個小價位（NT$30、人氣 NT$150）
       const bonus = Math.round((p.n / p.price / base - 1) * 100);
       const ribbon = i === 1 ? L('人氣', '人気', 'Popular') : i === SHOP_INGOT_PACKS.length - 1 ? L('最划算', '一番お得', 'Best value') : '';
       const t = {
@@ -8177,79 +8179,44 @@
     const mTotal = M.now + M.daily * 30;
     const mSame = (SHOP_INGOT_PACKS.find(p => p.price === M.price) || { n: M.price * 5 }).n;
     const mTimes = Math.round(mTotal / mSame * 10) / 10;
-    appendModeTiles([
-      {
-        icon: 'monthly', title: L('月卡', '月パス', 'Monthly Card'), tag: L(`立刻 ${M.now}・每天 ${M.daily}・共 ${mTotal.toLocaleString()}`, `即時${M.now}・毎日${M.daily}・計${mTotal.toLocaleString()}`, `${M.now} now · ${M.daily}/day · ${mTotal.toLocaleString()} total`), badge: iapPriceLabel('monthly_card', M.price),
-        sheet: shopPaidSheet([
-          L(`買下立刻拿 ${M.now} ${U}，之後 30 天每天登入領 ${M.daily}，合計 ${mTotal.toLocaleString()} ${U}（同價直購的 ${mTimes} 倍）。`, `即時${M.now}、以後30日間毎日${M.daily}、計${mTotal.toLocaleString()}（同額購入の${mTimes}倍）。`, `${M.now} now, then ${M.daily} a day for 30 days: ${mTotal.toLocaleString()} total (${mTimes}x the same-price pack).`)
-        ], M.price, 'monthly_card')
-      }
-    ]);
-    if (!shopShowMore) { shopMoreButton(false); return; }
-    appendModeHeading(L('會員', '会員', 'Membership'));
-    appendModeTiles([
-      {
-        icon: 'member', title: L('道場會員', '道場会員', 'Dojo Pass'), tag: L('師範＋覆盤・30 天', '師範＋振返り・30日', 'Grandmaster + review · 30 days'), badge: iapPriceLabel('dojo_pass', 150),
-        sheet: shopPaidSheet([
-          L('直接開放師範難度、每場對局覆盤、無限次師傅練習，效期 30 天。', '師範・振返り・無制限練習が30日間。', 'Grandmaster difficulty, match review and unlimited practice for 30 days.'),
-          L('不會自動續訂，到期前再買一次會往後接。目前試玩期間這些都免費開放。', '自動更新はありません。試遊期間は無料開放中。', 'It does not auto-renew; buying again extends it. Free during the test period.')
-        ], 150, 'dojo_pass')
-      }
-    ]);
-    appendModeHeading(L('闖關道具', '攻略アイテム', 'Run Items'));
-    appendModeTiles([kugiTicketTile()]);
-    appendModeHeading(L('外觀與活動', '装飾とイベント', 'Cosmetics & Events'));
-    appendModeTiles([
-      {
-        icon: 'cos', title: L('對戰外觀鋪', '対戦装飾屋', 'Versus Cosmetics'), tag: L('珠紋・拖尾・落款', '玉紋・軌跡・落款', 'Crests · trails · seals'), badge: walletOn() ? L('御用金', '御用金', 'Koban') : L('金錠', '金塊', 'Ingots'), jade: true,
-        sheet: () => ({
-          info: walletOn()
-            ? [L('用御用金買對戰專用的外觀，對手看得到，不影響任何數值。', '御用金で対戦用の見た目を購入。性能は変わりません。', 'Spend Koban on versus looks. No stat changes.'),
-               L('按「送」可以買來送朋友（每天 3 次）。', '「贈」で友達に贈れます（1日3回）。', 'Tap Gift to send one to a friend (3 a day).')]
-            : [L('用金錠買對戰專用的外觀，對手看得到，不影響任何數值。', '金塊で対戦用の見た目を購入。性能は変わりません。', 'Spend ingots on versus looks. No stat changes.')],
-          buttons: [{ label: L('逛外觀鋪', '装飾屋へ', 'Browse'), onClick: () => openVsShop() }]
-        })
-      },
-      piggyTile()
-    ].concat(walletOn() ? [xchTile()] : []));
+    const w = walletState();
+    const mLeft = planDaysLeft(w.monthlyUntil), dLeft = planDaysLeft(w.memberUntil);
+    const leftTag = n => n > 0 ? `<span class="plan-left">${L(`剩 ${n} 天`, `残り${n}日`, `${n} days left`)}</span>` : '';
+    const mPrice = iapPriceLabel('monthly_card', M.price), dPrice = iapPriceLabel('dojo_pass', 150);
+    // 月卡＝昭和的鐵道定期券：地紋紙、起訖站寫「今天 → 30 天」
+    appendPlanCard('teiki', {
+      icon: 'monthly', title: L('月卡', '月パス', 'Monthly Card'), badge: mPrice,
+      sheet: shopPaidSheet([
+        L(`買下立刻拿 ${M.now} ${U}，之後 30 天每天登入領 ${M.daily}，合計 ${mTotal.toLocaleString()} ${U}（同價直購的 ${mTimes} 倍）。`, `即時${M.now}、以後30日間毎日${M.daily}、計${mTotal.toLocaleString()}（同額購入の${mTimes}倍）。`, `${M.now} now, then ${M.daily} a day for 30 days: ${mTotal.toLocaleString()} total (${mTimes}x the same-price pack).`)
+      ], M.price, 'monthly_card')
+    }, `<span class="teiki-head"><b>${L('月卡', '月パス', 'Monthly Card')}</b><small>${L('定期券・三十日通用', '定期乗車券・三十日間有効', 'Valid for 30 days')}</small>${leftTag(mLeft)}</span>
+      <span class="teiki-route">
+        <span><small>${L('立刻領', '即時', 'Right away')}</small><b>${M.now}</b></span>
+        <i>${L('＋', '＋', '+')}</i>
+        <span><small>${L('每天登入領', '毎日', 'Every day')}</small><b>${M.daily}</b></span>
+        <i>＝</i>
+        <span class="sum"><small>${L('30 天合計', '30日合計', '30-day total')}</small><b>${mTotal.toLocaleString()}</b></span>
+      </span>
+      <span class="plan-foot"><em>${L(`同價直購的 ${mTimes} 倍`, `同額購入の ${mTimes} 倍`, `${mTimes}x the same-price pack`)}</em><span class="shop-price">${escHtml(mPrice)}</span></span>`);
+    // 道場會員＝掛在道場牆上的門人木札
+    appendPlanCard('fuda', {
+      icon: 'member', title: L('道場會員', '道場会員', 'Dojo Pass'), badge: dPrice,
+      sheet: shopPaidSheet([
+        L('直接開放師範難度、每場對局覆盤、無限次師傅練習，效期 30 天。', '師範・振返り・無制限練習が30日間。', 'Grandmaster difficulty, match review and unlimited practice for 30 days.'),
+        L('不會自動續訂，到期前再買一次會往後接。目前試玩期間這些都免費開放。', '自動更新はありません。試遊期間は無料開放中。', 'It does not auto-renew; buying again extends it. Free during the test period.')
+      ], 150, 'dojo_pass')
+    }, `<span class="fuda-head"><b>${L('道場會員', '道場会員', 'Dojo Pass')}</b><small>${L('東北對戰道場・門人三十日', '東北対戦道場・門人三十日', '30 days as a dojo member')}</small>${leftTag(dLeft)}</span>
+      <span class="fuda-row">${[
+        [L('師範', '師範', 'Master'), L('最高難度', '最高難度', 'Top difficulty')],
+        [L('覆盤', '振返り', 'Review'), L('每場都能看', '毎試合', 'Every match')],
+        [L('練習', '練習', 'Practice'), L('不限次數', '無制限', 'Unlimited')]
+      ].map(([a, b]) => `<span class="fuda-tag"><b>${a}</b><small>${b}</small></span>`).join('')}</span>
+      <span class="plan-foot"><em>${L('不會自動續訂', '自動更新なし', 'No auto-renewal')}</em><span class="shop-price">${escHtml(dPrice)}</span></span>`);
+    appendModeHeading(L('活動', 'イベント', 'Events'));
+    appendModeTiles([{ ...piggyTile(), wide: true }]);
     hubContent.appendChild(buildPassCard());
     // 累計回饋卡放最下面：不放標題、不放說明文字，點格子才看細節
     hubContent.appendChild(buildCharmLadder());
-    shopMoreButton(true);
-  }
-
-  // 名匠釘拔（稀有緣起物）：用金錠買，下次闖關開局直接帶著；一次一局，最多存 3 張
-  const KUGI_TICKET_PRICE = 150;
-  const KUGI_TICKET_MAX = 3;
-  function kugiTicketTile() {
-    const r = RELICS.find(x => x.id === 'kugi_nuki');
-    const have = save.kugiTicket || 0;
-    return {
-      icon: 'kugi', title: T(r, 'name'), tag: have > 0 ? L(`持有 ${have} 張`, `所持 ${have}`, `Own ${have}`) : L('稀有緣起物', '希少な縁起物', 'Rare relic'), badge: `${KUGI_TICKET_PRICE} ${L('錠', '金塊', 'ingots')}`,
-      sheet: () => ({
-        info: [
-          T(r, 'desc'),
-          L('闖關時只會偶爾在補給裡出現。在這裡買下，下一次闖關開局就直接帶著（用掉 1 張，只算那一局；第壹關不會用掉）。',
-            '攻略中の補給ではまれにしか出ません。ここで買うと次の攻略開始時に装備されます（1枚1回）。',
-            'Rarely offered in drafts. Buy here to start your next campaign run with it (one run per ticket).'),
-          L(`目前持有 ${have} 張（最多 ${KUGI_TICKET_MAX} 張）。`, `所持 ${have} 枚（最大 ${KUGI_TICKET_MAX}）。`, `You own ${have} (max ${KUGI_TICKET_MAX}).`)
-        ],
-        buttons: [{
-          label: L(`買 1 張（${KUGI_TICKET_PRICE} 錠）`, `1枚購入（${KUGI_TICKET_PRICE}）`, `Buy 1 (${KUGI_TICKET_PRICE})`),
-          disabled: have >= KUGI_TICKET_MAX || save.gems < KUGI_TICKET_PRICE,
-          onClick: () => {
-            if ((save.kugiTicket || 0) >= KUGI_TICKET_MAX || save.gems < KUGI_TICKET_PRICE) return;
-            save.gems -= KUGI_TICKET_PRICE;
-            save.kugiTicket = (save.kugiTicket || 0) + 1;
-            persist();
-            sfxChinJara();
-            closeModeSheet();
-            renderHub();
-            walletToast(L(`買下${T(r, 'name')}，下一次闖關開局帶著`, `${T(r, 'name')}を購入。次の攻略で装備`, `Bought. Equipped at your next campaign run`));
-          }
-        }]
-      })
-    };
   }
 
   // 右上角金錠計數器：點了直接開商店
@@ -8326,13 +8293,13 @@
     hubIngotBox.tabIndex = 0;
     hubIngotBox.addEventListener('click', () => { if (!hubView.classList.contains('hidden')) goShop(); });
   }
-  // 御用金計數器：一樣點了開商店（御用金兌換所）；鍵盤 Enter／空白也能開
+  // 御用金計數器（帶「＋」）：點了直接跳兌換金錠；鍵盤 Enter／空白也能開
   const hubKobanBox = document.getElementById('kobanBox');
   if (hubKobanBox) {
     hubKobanBox.setAttribute('role', 'button');
     hubKobanBox.tabIndex = 0;
-    hubKobanBox.addEventListener('click', () => { if (!hubView.classList.contains('hidden')) goShop(); });
-    hubKobanBox.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !hubView.classList.contains('hidden')) { e.preventDefault(); goShop(); } });
+    hubKobanBox.addEventListener('click', () => { if (!hubView.classList.contains('hidden')) openModeSheet(xchTile()); });
+    hubKobanBox.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !hubView.classList.contains('hidden')) { e.preventDefault(); openModeSheet(xchTile()); } });
   }
   bTabs.forEach(t => t.addEventListener('click', () => {
     activeTab = t.dataset.tab;
@@ -8352,6 +8319,9 @@
   function relicLv(id) {
     return (run && run.relicLevels && run.relicLevels[id]) || 0;
   }
+
+  // 要先解鎖的緣起物（名匠釘拔）：無盡千本最高紀錄到 unlockWave 波才會出現在補給、開局贈送與老闆事件裡
+  function relicUnlocked(r) { return !r.unlockWave || (save.endlessBestWave || 0) >= r.unlockWave; }
 
   function hasRelic(id) {
     return relicLv(id) > 0;
@@ -8579,7 +8549,7 @@
 
     const relicDrops = mode === 'versus' ? 0 : (save.upgrades.startRelic || 0) + (marble.id === 'shogun' ? 1 : 0);
     for (let rIdx = 0; rIdx < relicDrops; rIdx++) {
-      const unpicked = RELICS.filter(r => !starterRelics.includes(r.id));
+      const unpicked = RELICS.filter(r => !starterRelics.includes(r.id) && relicUnlocked(r));
       if (unpicked.length) starterRelics.push(unpicked[Math.floor(Math.random() * unpicked.length)].id);
     }
 
@@ -8668,7 +8638,7 @@
     { const gp = run.pegs.find(p => p.gold); if (gp) addPopup(gp.x, gp.y - 24, L("金孔：零件效果 ×1.5", "金穴：部品効果 ×1.5", "Gold socket: parts ×1.5"), "#8a5a12"); }
 
     starterRelics.forEach(rid => grantRelic(rid));
-    // 第壹關是免費刷錢關，不吃掉名匠釘拔券
+    // 名匠釘拔券 2026-12-13 起不再販售（改成無盡解鎖）；之前買的照樣用得掉。第壹關不吃券
     if (mode === 'campaign' && stage.id !== 0 && (save.kugiTicket || 0) > 0 && !hasRelic('kugi_nuki')) {
       save.kugiTicket -= 1;
       grantRelic('kugi_nuki');
@@ -9624,8 +9594,7 @@
       title: `${T(PARTS[k], 'name')} ×${n}`,
       desc: L(`補充 ${n} 個【${PARTS[k].name}】(${PARTS[k].desc})`, `【${T(PARTS[k], 'name')}】×${n} を補充（${T(PARTS[k], 'desc')}）`, `+${n} ${T(PARTS[k], 'name')} (${T(PARTS[k], 'desc')})`)
     }; });
-    // 稀有緣起物（名匠釘拔）：每次補給只有 15% 機會進候選
-    const unownedRelics = RELICS.filter(r => relicLv(r.id) === 0 && (!r.rare || Math.random() < 0.15)).map(r => ({
+    const unownedRelics = RELICS.filter(r => relicLv(r.id) === 0 && relicUnlocked(r)).map(r => ({
       kind: 'relic', relic: r,
       title: `${L('緣起物','縁起物','Relic')} · ${T(r, 'name')}`,
       desc: T(r, 'desc')
@@ -9792,7 +9761,9 @@
     if (run.mode === 'endless') {
       reward = run.wave * 20;
       endlessSubmit(run.wave, Math.round(run.cash), Math.round((Date.now() - (run.t0 || Date.now())) / 1000));
+      const newRelic = RELICS.find(r => r.unlockWave && !relicUnlocked(r) && run.wave >= r.unlockWave);
       if (run.wave > save.endlessBestWave) save.endlessBestWave = run.wave;
+      run.unlockedRelic = newRelic || null;
       if (run.cash > save.endlessBestCash) save.endlessBestCash = Math.round(run.cash);
     } else if (run.mode === 'daily') {
       const today = getTodayKey();
@@ -9936,6 +9907,10 @@
         `打ち師【${pName}】累計売上 $${Math.round(run.cash)}｜所持縁起物 ${run.relics.length} 個。番付工房で新玉購入や懸賞受取ができます。`,
         `Player [${pName}] Total Cash $${Math.round(run.cash)} | Relics: ${run.relics.length}. Return to Hub to upgrade!`
       );
+    }
+    if (run.unlockedRelic) {
+      const ur = run.unlockedRelic;
+      endDesc.textContent = L(`解鎖緣起物「${ur.name}」！之後的補給會出現。`, `縁起物「${ur.nameJa}」解放！これからの補給に出現します。`, `Relic unlocked: ${ur.nameEn}! It now appears in drafts.`) + ' ' + endDesc.textContent;
     }
     endGemReward.textContent = `+${reward} ${L('金錠','金塊','Ingots')}` + (passPts ? `　${L(`通行證 +${passPts} 點`, `パス +${passPts}`, `Pass +${passPts}`)}` : '');
     run.lastReward = reward;
@@ -11649,27 +11624,26 @@
     vsReviewEl.classList.remove('hidden');
   }
   // ---- 對戰外觀鋪 ----
+  // 2026-12-13 使用者指示：從彈窗改成商店底下的一頁，跟齒輪改造、彈珠收藏、兌換所並列
   let vsShopEl = null;
   let vsShopGiftTo = null; // 從好友名冊按「送禮」進來：{ code, name }
-  function openVsShop() {
+  function vsShopOpen() { return !!vsShopEl && vsShopEl.isConnected && !hubView.classList.contains('hidden'); }
+  function openVsShop() { activeTab = 'shop'; shopView = 'cosmetics'; renderHub(); }
+  function mountVsShop() {
     vsCosEnsure();
     if (!vsShopEl) {
       vsShopEl = document.createElement('div');
-      vsShopEl.className = 'modal vs-shop-modal';
-      vsShopEl.innerHTML = '<div class="modal-card vs-shop-card"><button class="brass-key vs-shop-back" type="button">番付</button><div class="hanko-seal">外觀</div><h2></h2><p class="vs-shop-gems"></p><div class="vs-shop-body"></div><div class="modal-actions"><button class="enamel-btn secondary" type="button"></button></div></div>';
-      vsModal.parentNode.appendChild(vsShopEl);
-      const closeShop = () => { vsShopEl.classList.add('hidden'); vsShopGiftTo = null; renderHub(); };
-      vsShopEl.querySelector('.modal-actions button').addEventListener('click', closeShop);
-      vsShopEl.querySelector('.vs-shop-back').addEventListener('click', () => { sfxWoodThud(); closeShop(); });
+      vsShopEl.className = 'vs-shop-page full-span-card';
+      vsShopEl.innerHTML = '<p class="vs-shop-gems"></p><div class="vs-shop-body"></div>';
     }
-    vsShopEl.classList.remove('hidden');
+    hubContent.appendChild(vsShopEl);
     renderVsShop();
   }
   let vsShopPrevs = [];
   let vsShopRaf = 0;
   function vsShopTick() {
     vsShopRaf = 0;
-    if (!vsShopEl || vsShopEl.classList.contains('hidden')) return;
+    if (!vsShopOpen()) return;
     const t = performance.now() / 1000;
     vsShopPrevs.forEach(pv => {
       const pc = pv.cv.getContext('2d');
@@ -11691,14 +11665,13 @@
   }
   function renderVsShop() {
     const el = vsShopEl;
-    el.querySelector('h2').textContent = L('對戰外觀鋪', '対戦装飾屋', 'Versus Cosmetics');
-    walletRefresh(() => { if (vsShopEl && !vsShopEl.classList.contains('hidden')) renderVsShop(); });
+    walletRefresh(() => { if (vsShopOpen()) renderVsShop(); });
+    updateHubKoban();
     el.querySelector('.vs-shop-gems').innerHTML = walletOn()
       ? `<i class="koban-mini"></i>` + L(`持有御用金 ${walletGold().toLocaleString()}　·　「我」＝線上與同機紅方，「藍」＝同機藍方`, `所持御用金 ${walletGold().toLocaleString()}　·　「自分」＝オンライン／赤、「青」＝二人対戦の青`, `Koban ${walletGold().toLocaleString()} · "Me" = online & local Red, "Blue" = local Blue`)
         + (vsShopGiftTo ? `<span class="vs-shop-giftto">${L(`挑一件送給 <b>${escHtml(vsShopGiftTo.name)}</b>：按外觀下面的「送」`, `<b>${escHtml(vsShopGiftTo.name)}</b> への贈り物を選んで「贈」`, `Pick a gift for <b>${escHtml(vsShopGiftTo.name)}</b> and tap Gift`)}<button type="button" class="vs-shop-giftto-x">${L('取消', '取消', 'Cancel')}</button></span>` : '')
         + (walletState().code ? `<span class="vs-shop-code">${L('我的好友碼', '私のコード', 'My code')} <b>${walletState().code}</b><button type="button" class="vs-shop-friends">${L('好友名冊 ›', '友達名簿 ›', 'Friends ›')}</button><small>${L('朋友輸入這個碼就能加你、送你外觀', '友達がこのコードで追加・贈答できます', 'Friends use it to add you and send gifts')}</small></span>` : '')
       : L(`持有金錠 ${save.gems}　·　「我」＝線上與同機紅方，「藍」＝同機藍方`, `所持金塊 ${save.gems}　·　「自分」＝オンライン／赤、「青」＝二人対戦の青`, `Ingots ${save.gems} · "Me" = online & local Red, "Blue" = local Blue`);
-    el.querySelector('.modal-actions button').textContent = L('關閉', '閉じる', 'Close');
     { const x = el.querySelector('.vs-shop-giftto-x'); if (x) x.addEventListener('click', () => { vsShopGiftTo = null; renderVsShop(); }); }
     { const fb = el.querySelector('.vs-shop-friends'); if (fb) fb.addEventListener('click', () => openFriends()); }
     const body = el.querySelector('.vs-shop-body');
@@ -11797,7 +11770,7 @@
             save.gems -= it.price;
             save.vsCos.owned.push(`${cat}:${it.id}`);
             save.vsCos.equip[0][cat] = it.id;
-            persist(); sfxChinJara(); renderVsShop();
+            persist(); sfxChinJara(); renderHub();
           });
           act.appendChild(buy);
         } else {
@@ -12822,10 +12795,10 @@
         title: L('常客下戰帖', '常連からの挑戦', 'Patron Wager'),
         desc: L('下波帳單 +20%，但立刻隨機獲得 1 個緣起物（或升級現有御守）！', '次波の請求 +20%、代わりに即座に縁起物+1（または強化）！', 'Next wave bill +20%, but gain/upgrade 1 random Relic immediately!'),
         accept: L('接戰 (+1 御守)', '受けて立つ (+1)', 'Accept (+1 Relic)'),
-        can: () => RELICS.some(r => relicLv(r.id) < 3),
+        can: () => RELICS.some(r => relicLv(r.id) < 3 && relicUnlocked(r)),
         apply: () => {
           run.eventBillMult = 1.20;
-          const pool = RELICS.filter(r => relicLv(r.id) < 3);
+          const pool = RELICS.filter(r => relicLv(r.id) < 3 && relicUnlocked(r));
           if (pool.length) {
             const pick = pool[Math.floor(Math.random() * pool.length)];
             grantRelic(pick.id);
@@ -15805,7 +15778,7 @@
       // 闖關模擬（逐關平衡檢查用）
       startStage, stepPhysics, launchFromPlunger, STAGES, stageEntryFee,
       // 緣起物御守測試用
-      RELICS, RELIC_UP_DESC, grantRelic, relicLv, nudgeCabinet,
+      RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, nudgeCabinet,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble
     };
     return;
