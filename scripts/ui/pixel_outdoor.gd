@@ -77,9 +77,10 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 	if _has("lanterns"):
 		_lanterns(Vector2i(int(w * 0.32), int(h * 0.3)), Vector2i(int(w * 0.84) if _has("tree") else w - 1, int(h * 0.3)), maxi(3, int(h * 0.07)))
 	if _has("tent"):
-		var sz := PS.size_of("tent")
-		PS.blit(img, "tent", int(w * 0.56) - (sz.x >> 1), hz + int(h * 0.14) - sz.y, false, INK)
-		lights.append([Vector2i(int(w * 0.56), hz + int(h * 0.14) - 3), maxi(12, int(h * 0.15)), Color("#ffc46b"), 0.65])
+		# 2026-12-13 開發者：「露營元素偏少」→ 帳篷放大成主角，往前站一點
+		var sz := PS.size_of("tent_big")
+		PS.blit(img, "tent_big", int(w * 0.56) - (sz.x >> 1), _tent_y() - sz.y, false, INK)
+		lights.append([Vector2i(int(w * 0.56), _tent_y() - 5), maxi(16, int(h * 0.2)), Color("#ffc46b"), 0.65])
 	_camp_gear()
 	if _has("flowers"):
 		_flowers(int(w * 0.02), hz + int(h * 0.1), int(w * 0.14), maxi(3, int(h * 0.08)))
@@ -92,17 +93,20 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 		var sz := PS.size_of("logs")
 		PS.blit(img, "logs", int(w * 0.36) - (sz.x >> 1), int(h * 0.9) - sz.y, false, INK)
 	if _has("campfire"):
-		var sz := PS.size_of("campfire")
+		var sz := PS.size_of("firepit")
 		var cx := int(w * 0.56)
 		var fy := int(h * 0.88)
-		PS.blit(img, "campfire", cx - (sz.x >> 1), fy - sz.y, false, INK)
-		anchors["fire"] = Vector2i(cx, fy - 2)
+		PS.blit(img, "firepit", cx - (sz.x >> 1), fy - sz.y, false, INK)
+		anchors["fire"] = Vector2i(cx, fy - 3)
 		lights.append([Vector2i(cx, fy - 5), maxi(14, int(h * 0.2)), Color("#ffa64d"), 0.6])
 	if _has("smores"):  # 插在營火旁、棉花糖伸到火上（商店小圖單獨畫也要畫得出來，所以不放在營火裡面）
-		PS.blit(img, "smores", int(w * 0.56) + 1, int(h * 0.88) - 10, false, INK)
+		PS.blit(img, "smores", int(w * 0.56) + 3, int(h * 0.88) - 12, false, INK)
 	if _has("camp_chair"):
 		var sz := PS.size_of("camp_chair")
 		PS.blit(img, "camp_chair", int(w * 0.67) - (sz.x >> 1), int(h * 0.9) - sz.y, true, INK)
+	if _has("cooler"):
+		var sz := PS.size_of("cooler")
+		PS.blit(img, "cooler", int(w * 0.48) - (sz.x >> 1), int(h * 0.99) - sz.y, false, INK)
 	if theme == "desert":
 		var cs := PS.size_of("cactus")
 		PS.blit(img, "cactus", int(w * 0.47) - (cs.x >> 1), int(h * 0.93) - cs.y, false, Color("#2f5a2a"))
@@ -115,21 +119,36 @@ func paint(target: Image, opts: Dictionary) -> Dictionary:
 	return anchors
 
 
+## 帳篷腳踩的那條線
+func _tent_y() -> int:
+	return hz + int(h * 0.19)
+
+
 ## 帳篷旁的露營裝備：天幕在右邊、營燈在左邊、睡袋鋪在門口（2026-12-02）
 func _camp_gear() -> void:
 	var tx := int(w * 0.56)
-	var ty := hz + int(h * 0.14)
+	var ty := _tent_y()
 	if _has("tarp"):
-		var sz := PS.size_of("tarp")
-		PS.blit(img, "tarp", tx + 13, ty + 1 - sz.y, false, INK)
+		var sz := PS.size_of("tarp_big")
+		PS.blit(img, "tarp_big", tx + 22, ty + 1 - sz.y, false, INK)
 	if _has("camp_lantern"):
 		var sz := PS.size_of("camp_lantern")
-		var lx := tx - 16
+		var lx := tx - 24
 		PS.blit(img, "camp_lantern", lx - (sz.x >> 1), ty + 1 - sz.y, false, INK)
 		lights.append([Vector2i(lx, ty + 1 - sz.y + 4), maxi(10, int(h * 0.13)), Color("#ffe27a"), 0.6])
 	if _has("sleeping_bag"):
 		var sz := PS.size_of("sleeping_bag")
-		PS.blit(img, "sleeping_bag", tx - (sz.x >> 1) + 2, ty + 2, false, INK)
+		PS.blit(img, "sleeping_bag", tx - sz.x - 7, ty + 3, false, INK)
+	# 2026-12-13：折疊桌在天幕底下、背包靠著帳篷右腳、路牌立在小路旁
+	if _has("camp_table"):
+		var sz := PS.size_of("camp_table")
+		PS.blit(img, "camp_table", tx + 32, ty + 3 - sz.y, false, INK)
+	if _has("backpack"):
+		var sz := PS.size_of("backpack")
+		PS.blit(img, "backpack", tx + 17, ty + 5 - sz.y, false, INK)
+	if _has("camp_sign"):
+		var sz := PS.size_of("camp_sign")
+		PS.blit(img, "camp_sign", int(w * 0.385) - (sz.x >> 1), hz + int(h * 0.26) - sz.y, false, INK)
 
 
 ## 晚上：整片調暗成夜色（真的晚上才調，傍晚不調），再把燈、營火、窗戶的光暈疊上去；大顆的星星交給 CabinView 閃

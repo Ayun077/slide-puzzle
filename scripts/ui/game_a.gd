@@ -58,6 +58,7 @@ var palette: Array[Color] = []
 var _title: Label
 var _hearts: Label
 var _info: Label
+var _fire: Control     # 連擊營火（camp_fire.gd）
 var _combo_lbl: Label  # 連擊跳字（同時只留最新一個）
 var _thumb: Control
 var _undo_btn: Button
@@ -239,6 +240,12 @@ func _build() -> void:
 		_goal_ctrl.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		_goal_ctrl.draw.connect(_draw_goal)
 		add_child(_goal_ctrl)
+	# 2026-12-13 開發者：「露營元素偏少」→ 愛心右邊生一堆營火，連擊越高火越大；有關卡目標、無限模式時那一格有別的東西就不放
+	if not is_endless and not is_push and _goal_ctrl == null:
+		_fire = load("res://scripts/ui/camp_fire.gd").new()
+		_fire.position = Vector2(_vp.x - 118, _top + 78)
+		_fire.size = Vector2(88, 100)
+		add_child(_fire)
 	_info = Ui.label("", 18, Ui.DIM)
 	_info.position = Vector2(118, _top + 148)
 	_info.size = Vector2(_vp.x - 130, 36)
@@ -634,6 +641,8 @@ func _refresh() -> void:
 	if _heart_px and not is_push:
 		_hearts.text = ""
 		_heart_px.queue_redraw()
+	if _fire:
+		_fire.set_state(board.streak, board.state == ABoard.State.WON, board.state == ABoard.State.LOST)
 	if _goal_ctrl:
 		_goal_ctrl.queue_redraw()
 	var playing := board.state == ABoard.State.PLAYING

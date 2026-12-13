@@ -4,7 +4,7 @@ extends RefCounted
 ## 每個碼每個存檔只能用一次，可設定截止日（含當天）。
 ## 新增兌換碼：python -c "import hashlib;print(hashlib.sha256(b'slidebit|新碼大寫').hexdigest())"
 ## 目前的碼（原文記錄在 docs/KICKOFF.md）：SLIDEBIT2026、CABINLIFE、FORESTFRIENDS、
-## 2026-11-23 開發者新增：Medjed、Andy、Tora、Sake、Bliznetsy、Autumn、Moon、NaiNai、Shiba
+## 2026-11-23 開發者新增：Medjed、Andy、Tora、Sake、Bliznetsy、Nico（原 Autumn，2026-12-13 改）、Moon、NaiNai、Shiba
 ## 2026-11-25 開發者新增：ZanZan、ChenShan、Legend、Hana、Eren、Ohaiyo、4
 ## 2026-11-26 開發者新增：Abnernn
 ## 正式上線後建議改由伺服器驗證（可以隨時新增、限量、停用）。
@@ -18,7 +18,7 @@ const CODES := {
 	"9882e7b282808056944c8cbab31d73501139783699d9a2700fe3b93dcfaa7db3": {"reward": {"pet": "pet_tiger"}, "until": ""},  # 小老虎
 	"156091464f16f9fe559a2b5298b8847de34ec378a3359085c07d669d42f36e8c": {"reward": {"unlock": "unl_salmon"}, "until": ""},  # 池塘多了鮭魚
 	"064032b566e6b0db683f4481bf97c6aa8ff70193bdaee17914c9f5f0fcd072ea": {"reward": {"pet": "pet_bluesheep"}, "until": ""},  # 淺藍色綿羊
-	"809efaae9507588eff5e1efead015eb5f067cfac4589fa228cb8b42000e4de80": {"reward": {"pet": "pet_orangecat"}, "until": ""},  # 小橘貓
+	"53a2bdf2961d9a6c1cbfb12094d1357eaad3e07d75ad3722c3da1eab046578eb": {"reward": {"pet": "pet_orangecat"}, "until": ""},  # 小橘貓（2026-12-13 開發者：Autumn 改成 Nico）
 	"081bc771b73038e06a6f63eb5591c43aa2b087bb70101883cc4be878dced4c7f": {"reward": {"pet": "pet_calico"}, "until": ""},  # 三花貓
 	"52e625d9f9405c835ca1a0d6c8a6ac7880147466031a12942908ab2b2406889b": {"reward": {"pet": "pet_gorilla"}, "until": ""},  # 主頁轉圈跳舞的猩猩
 	"d649f2782c12c390c0ae5d6a00f83b66737a1900293b60314fb8f5625bed0879": {"reward": {"pet": "pet_shiba"}, "until": ""},  # 柴犬

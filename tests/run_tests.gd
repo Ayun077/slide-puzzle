@@ -1443,7 +1443,7 @@ func _test_code_pets() -> void:
 	var s := SaveStore.new()
 	var d := "2026-11-23"
 	var want := {"Medjed": ["desert", "pet_medjed"], "Andy": ["cos_beard"], "Tora": ["pet_tiger"], "Sake": ["unl_salmon"], "Bliznetsy": ["pet_bluesheep"],
-		"Autumn": ["pet_orangecat"], "Moon": ["pet_calico"], "NaiNai": ["pet_gorilla"], "Shiba": ["pet_shiba"]}
+		"Nico": ["pet_orangecat"], "Moon": ["pet_calico"], "NaiNai": ["pet_gorilla"], "Shiba": ["pet_shiba"]}
 	for code in want:
 		check(R.redeem(s, code, d)["ok"], "兌換碼 %s 可以用" % code)
 		for id in want[code]:
@@ -2390,9 +2390,10 @@ func _test_monetize_1126() -> void:
 	var s2 := SaveStore.new()
 	g0 = s2.gold()
 	check(CI.source(CI.find("dev_statue")) == "iap" and CI.is_legend("dev_statue"), "感謝雕像是贊助包限定家具")
-	check(P.grant(s2, "supporter") and bool(s2.data["shop"]["no_ads"]) and s2.owns("dev_statue") and s2.gold() == g0 + 8000, "贊助包發放移除廣告、金幣、雕像")
+	check(P.grant(s2, "supporter") and not bool(s2.data["shop"]["no_ads"]) and s2.owns("dev_statue") and s2.gold() == g0 + 4000 and s2.item_count("hint") >= 10, "贊助包發放金幣、道具、雕像")
+	check(int(P.find("supporter")["price_twd"]) == 150, "贊助包 150 元")
 	check(not P.can_buy(s2, "supporter"), "贊助包只能買一次")
-	check(not P.can_buy(s2, "no_ads") and P.can_buy(s2, "bundle_sakura"), "買了贊助包就不用再買移除廣告")
+	check(P.can_buy(s2, "no_ads") and P.can_buy(s2, "bundle_sakura"), "贊助包不含移除廣告，還是可以另外買")
 	var rt := SaveStore.new()
 	rt.from_json(s2.to_json())
 	check(rt.owns("dev_statue") and P.owns(rt, "supporter"), "贊助包存檔往返")
@@ -3190,9 +3191,22 @@ func _test_camp_harvest_landmarks() -> void:
 	check(cmp_old.from_json(JSON.stringify(cmp_od)) and cmp_old.owns("campfire") and cmp_old.owns("tent") and cmp_old.gold() == 10 + 240, "舊存檔補發營火、買過的帳篷退 240 金幣")
 	var cmp_again = cmp_SS2.new()
 	check(cmp_again.from_json(cmp_old.to_json()) and cmp_again.gold() == cmp_old.gold(), "退錢只退一次")
+	# 2026-12-13 露營椅、營燈也變成一開始就有：starter_camp 1 的存檔補營燈、買過的椅子退 110
+	var cmp_v1: Dictionary = cmp_fresh.data.duplicate(true)
+	cmp_v1["starter_camp"] = 1
+	cmp_v1["cabin"] = ["tent", "campfire", "camp_chair"]
+	cmp_v1["gold"] = 10
+	var cmp_s1 = cmp_SS2.new()
+	check(cmp_s1.from_json(JSON.stringify(cmp_v1)) and cmp_s1.owns("camp_lantern") and cmp_s1.owns("tarp") and cmp_s1.owns("camp_table") and cmp_s1.gold() == 10 + 110 and cmp_s1.data["cabin"].count("tent") == 1, "舊存檔補營燈、天幕、折疊桌，買過的露營椅退金幣，帳篷不重複退")
+	var cmp_fire = load("res://scripts/ui/camp_fire.gd")
+	check(cmp_fire.level_of(0, false, false) == 1 and cmp_fire.level_of(3, false, false) == 4 and cmp_fire.level_of(99, false, false) == 5 and cmp_fire.level_of(0, true, false) == 5 and cmp_fire.level_of(2, false, true) == 0, "連擊營火：連擊越高火越大、過關最大、失敗熄掉")
+	# 兌換碼 Autumn 改成 Nico
+	var cmp_R = load("res://scripts/core/redeem.gd")
+	var cmp_rs = cmp_SS2.new()
+	check(not bool(cmp_R.redeem(cmp_rs, "Autumn", "2026-12-13")["ok"]) and bool(cmp_R.redeem(cmp_rs, "nico", "2026-12-13")["ok"]) and load("res://scripts/core/products.gd").owns(cmp_rs, "pet_orangecat"), "兌換碼 Nico 給小橘貓，Autumn 失效")
 	var cmp_CI = load("res://scripts/core/cabin_items.gd")
 	var cmp_PD = load("res://scripts/ui/pixel_deco.gd")
-	for cmp_gid in ["camp_chair", "camp_lantern", "sleeping_bag", "smores", "tarp"]:
+	for cmp_gid in ["camp_chair", "camp_lantern", "sleeping_bag", "smores", "tarp", "camp_table", "cooler", "backpack", "camp_sign"]:
 		check(not cmp_CI.find(cmp_gid).is_empty() and String(cmp_CI.find(cmp_gid)["area"]) == "out" and int(cmp_CI.find(cmp_gid)["price"]) > 0 and cmp_PD.has(cmp_gid), "露營裝備「%s」在商店賣、有像素圖" % cmp_gid)
 	var cmp_CVs = load("res://scripts/ui/cabin_view.gd")
 	cmp_CVs.clock_hour = 21

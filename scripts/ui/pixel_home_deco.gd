@@ -156,10 +156,24 @@ static func draw_back(ci: Control, kind: String, t: float) -> void:
 	_draw_dynamic(ci, kind, t, gw, gh)
 
 
+## 一棵像素松樹（三層）：腳底 (x, y)、高 hh
+static func _pine(img: Image, x: int, y: int, hh: int, col: Color) -> void:
+	_rect(img, x - 1, y - 3, 2, 3, Color("#7d5530"))
+	for i in hh - 3:
+		var hw := 1 + (i % maxi(3, (hh - 3) / 3)) + i / 5
+		for dx in range(-hw, hw + 1):
+			_pp(img, x + dx, y - hh + i, col.lightened(0.1) if dx < 0 else col.darkened(0.12))
+
+
 static func _paint_static(img: Image, kind: String) -> void:
 	var gw := img.get_width()
 	var gh := img.get_height()
 	match kind:
+		"camp":  # 底下一排松林、草地，角落一頂小帳篷
+			for k in 13:
+				_pine(img, 4 + k * 15 + (k * 7) % 5, gh - 4, 20 + (k * 11) % 9, Color("#bcd0a4"))
+			_ground(img, 5, Color("#b9cf94"), Color("#cfe0ae"), 1.2)
+			PS.put(img, "tent", gw - 22, gh - 2, false, INK)
 		"petals":  # 櫻花：上角開花的樹枝、下緣落花
 			for side in 2:
 				var pts := _branch(img, side, int(gw * 0.42), Color("#7a4a3a"))
@@ -308,6 +322,21 @@ static func _paint_static(img: Image, kind: String) -> void:
 
 static func _draw_dynamic(ci: Control, kind: String, t: float, gw: int, gh: int) -> void:
 	match kind:
+		"camp":  # 營地燈串：三段垂下來的電線，暖黃燈泡慢慢一亮一暗（2026-12-13 開發者：「露營元素偏少」）
+			var seg := gw / 3.0
+			for x in gw:
+				_cell(ci, x, 1 + roundi(sin(PI * fmod(x / seg, 1.0)) * 5.0), Color("#8b6a4a"))
+			var k := 0
+			var bx := 6
+			while bx < gw - 4:
+				var y := 2 + roundi(sin(PI * fmod(bx / seg, 1.0)) * 5.0)
+				var glow := 0.55 + 0.45 * sin(t * 1.3 + k * 1.9)
+				_cell(ci, bx - 1, y, Color("#6e4529"), 3, 1)
+				_cell(ci, bx - 2, y + 1, Color(1.0, 0.83, 0.35, 0.18 + 0.2 * glow), 5, 4)
+				_cell(ci, bx - 1, y + 1, Color("#f5b941").lerp(Color("#ffe27a"), glow), 3, 3)
+				_cell(ci, bx - 1, y + 1, Color("#fff6c8"))
+				bx += 13
+				k += 1
 		"snow":  # 燈串：四段垂下來的電線，燈泡輪流閃
 			var cols := [Color("#e5484d"), Color("#f5c84c"), Color("#3fa34d"), Color("#3b7ddd")]
 			var seg := gw / 4.0

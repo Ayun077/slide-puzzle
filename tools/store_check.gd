@@ -101,7 +101,7 @@ func _open(menu: Node, pg: String) -> void:
 			menu.show_cabin("out")  # 屋外營地：長出來的東西、採收泡泡、地標（2026-12-01）
 		"camp_gear":  # 露營裝備全部擺上去的營地（2026-12-02）
 			SaveData.store.data["growth_seen"] = (SaveData.store.data["cleared"]["a"] as Array).duplicate()
-			for gid in ["camp_chair", "camp_lantern", "sleeping_bag", "smores", "tarp", "lanterns", "logs", "mailbox", "flowers"]:
+			for gid in ["camp_chair", "camp_lantern", "sleeping_bag", "smores", "tarp", "camp_table", "cooler", "backpack", "camp_sign", "lanterns", "logs", "mailbox", "flowers"]:
 				if not gid in SaveData.store.data["cabin"]:
 					SaveData.store.data["cabin"].append(gid)
 			menu.show_cabin("out")

@@ -52,7 +52,9 @@ static func check(store, main_total: int) -> Array:
 			bosses += 1
 	var legend := false
 	var CI = load("res://scripts/core/cabin_items.gd")
+	var bought := 0  # 2026-12-13 後來加送的露營裝備不算自己擺的，免得一開局就拿到「布置達人」
 	for id in store.data["cabin"]:
+		bought += 0 if String(id) in CI.STARTER_2 else 1
 		legend = legend or CI.is_legend(String(id))
 	var shop: Dictionary = store.data["shop"]
 	var cond := {
@@ -66,7 +68,7 @@ static func check(store, main_total: int) -> Array:
 		"series_1": store.data["series_claimed"].size() >= 1,
 		"artist": store.data["custom"].size() >= 1,
 		"push_5": store.data["cleared"]["p"].size() >= 5,
-		"cabin_5": store.data["cabin"].size() >= 5,
+		"cabin_5": bought >= 5,
 		"score_100k": store.total_score() >= 100000,
 		"clear_50": cleared_a >= 50,
 		"stars_30": three >= 30,
@@ -79,7 +81,7 @@ static func check(store, main_total: int) -> Array:
 		"daily_30": dd["records"].size() >= 30,
 		"streak_30": int(dd["best_streak"]) >= 30,
 		"fish_10": store.data["fishing"]["caught"].size() >= 10,
-		"cabin_20": store.data["cabin"].size() >= 20,
+		"cabin_20": bought >= 20,
 		"legend_1": legend,
 		"summit": int(store.data["expedition"].get("best", 0)) >= load("res://scripts/core/expedition.gd").FLOORS,
 		"pet_1": shop.get("pets", []).size() >= 1,

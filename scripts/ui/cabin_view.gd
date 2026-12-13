@@ -1,4 +1,5 @@
 extends Control
+const CampFire = preload("res://scripts/ui/camp_fire.gd")
 const AADraw = preload("res://scripts/ui/aa_draw.gd")
 const PixelPerson = preload("res://scripts/ui/pixel_person.gd")
 const PixelPets = preload("res://scripts/ui/pixel_pets.gd")
@@ -1112,8 +1113,7 @@ func _pixel_out_dyn(a: Dictionary, px: int) -> void:
 		draw_rect(Rect2(s.x * px, s.y * px, px, px), Color(1, 1, 0.9, 0.4 + 0.6 * b))
 	if a.has("fire"):
 		var f: Vector2i = a["fire"]
-		var k := int(_t * 7.0) % 3
-		PixelSprites.draw(self, "flame", Vector2((f.x - 4) * px, (f.y - 6 - (1 if k == 0 else 0)) * px), px, k == 2)
+		CampFire.draw_flame(self, f, px, _t, 5, 11)  # 2026-12-13 火堆放大
 
 
 ## 擴建空間與章節風景會動的部分（商店小圖也用）

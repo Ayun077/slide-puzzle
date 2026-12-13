@@ -4,7 +4,7 @@ extends RefCounted
 ## card / edge：每日挑戰卡片與下方入口的底色、邊框；tint：背景疊色；deco：背景飄落的裝飾
 
 const STYLES := {
-	"": {"tiles": ["#e8823a", "#8e7cc3", "#4fa89b", "#e8b84a", "#a8754a", "#fff9ee"], "card": "#fff3dc", "edge": "#e8823a", "tint": "", "deco": ""},
+	"": {"tiles": ["#e8823a", "#8e7cc3", "#4fa89b", "#e8b84a", "#a8754a", "#fff9ee"], "card": "#fff3dc", "edge": "#e8823a", "tint": "", "deco": "camp"},
 	"sweets": {"tiles": ["#f48fb1", "#b39ddb", "#4db6ac", "#ffca7a", "#e57fa0", "#fff3f8"], "card": "#fff0f6", "edge": "#f48fb1", "tint": "#f7c6d9", "deco": "sprinkles"},
 	"halloween": {"tiles": ["#e8823a", "#7e57c2", "#5d4a7a", "#e8b84a", "#4a3a63", "#fff3e0"], "card": "#fde7cf", "edge": "#7e57c2", "tint": "#6b4fa0", "deco": "bats"},
 	"sakura": {"tiles": ["#e89ab8", "#b39ddb", "#81b88a", "#f2b8c6", "#c27b97", "#fff6f8"], "card": "#fff3f7", "edge": "#e89ab8", "tint": "#f7c6d9", "deco": "petals"},

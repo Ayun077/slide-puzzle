@@ -136,8 +136,8 @@ func show() -> void:
 					_list.add_child(_wide_card(id, _bundle_desc(id), "star"))
 			if Products.can_buy(st, "supporter"):
 				_section(tr("支持開發者"))
-				_list.add_child(_wide_card("supporter", tr("移除廣告＋8,000 金幣＋小屋專屬「開發者感謝雕像」。
-方塊露營是一個人開發的小遊戲，喜歡的話可以請我喝杯咖啡，謝謝你！"), "noads"))
+				_list.add_child(_wide_card("supporter", tr("4,000 金幣＋提示、撤銷、托盤 +1 各 10 個＋小屋專屬「開發者感謝雕像」。
+方塊露營是一個人開發的小遊戲，喜歡的話可以請我喝杯咖啡，謝謝你！"), "star"))
 			_section(tr("金幣"))
 			var coins := HBoxContainer.new()
 			coins.add_theme_constant_override("separation", 12)
