@@ -107,7 +107,11 @@ const load = () => loadShowaHeadless(GAME, HTML, { save: { tutorialDone: true, p
 
 // ---- 6. 極印鎚／鯉幟／惠比壽釣針：整波打下來真的有多賺 ----
 {
+  // 關卡會用 Math.random 抽詞綴與起手御守；兩組對照要拿同一串亂數，比的才是御守本身
+  const realRandom = Math.random;
+  const pinRandom = seed => { let x = (20261213 + seed * 7919) >>> 0; Math.random = () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; }; };
   const playOneWave = (relicLevels, seed) => {
+    pinRandom(seed);
     const api = load();
     api.startStage(0, 'campaign');
     const run = api.run;
@@ -128,6 +132,7 @@ const load = () => loadShowaHeadless(GAME, HTML, { save: { tutorialDone: true, p
     without += playOneWave({}, s);
     withR += playOneWave({ kiwami_seal: 3, koi_nobori: 3, ebisu_hook: 3 }, s);
   }
+  Math.random = realRandom;
   check(withR > without, `三種御守 Lv.3 的營收比沒帶高（${without} → ${withR}）`);
 }
 

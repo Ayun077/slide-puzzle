@@ -160,8 +160,8 @@ delete from public.sp_spend_tiers;
 insert into public.sp_spend_tiers (spend, gold, item) values
   (30, 300, null), (60, 600, null), (200, null, 'charm:toll'), (300, 1200, null), (600, null, 'charm:free'),
   (800, 2400, null), (1000, null, 'gpart:senryo'), (1300, 3000, null), (1600, null, 'charm:spare'),
-  (2000, null, 'marble:kinshachi'), (2500, 4800, null), (3600, null, 'charm:bell'), (4400, 7200, null),
-  (5000, null, 'gpart:raiko'), (6000, 9000, null), (8000, 12000, null), (9000, null, 'marble:goyo'), (10000, null, 'charm:chest')
+  (2000, null, 'marble:kinshachi'), (2500, null, 'charm:hammer'), (3600, null, 'charm:bell'), (4400, null, 'charm:bulwark'),
+  (5000, null, 'gpart:raiko'), (6000, 9000, null), (8000, null, 'charm:rake'), (9000, null, 'marble:goyo'), (10000, null, 'charm:chest')
 on conflict (spend) do update set gold = excluded.gold, item = excluded.item;
 
 -- ---------- 內部工具 ----------

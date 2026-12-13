@@ -3859,6 +3859,31 @@ html[data-lang="en"] .brass-tabs.bottom-tabs .b-tab.active, html[data-lang="ja"]
 .hf-head span b { font-family: var(--font-display); letter-spacing: 0.08em; color: var(--crimson); }
 
 /* 關卡列表：卡片只留產地、入場、名物；首波、波數、首領規則點卡片才展開 */
+/* 關卡列表（2026-12-13 使用者回報「第三關排版跑掉」）：
+   原本前兩關擠成兩欄、第三關（首領關）單獨整排通欄，寬度一變，標題與名物標籤就折成好幾行。
+   改成三張一律整排：上面標題列，下面「小盤面＋說明」靠左、進台按鈕靠右，三張長得一樣。 */
+.hub-content.stages-layout .stage-card-compact { grid-column: 1 / -1; }
+.stage-card-compact .showa-card-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "title title" "mid btn";
+  column-gap: 8px;
+  row-gap: 3px;
+  align-items: center;
+}
+.stage-card-compact .card-title-row { grid-area: title; }
+.stage-card-compact .card-mid { grid-area: mid; align-items: flex-start; }
+.stage-card-compact .card-info { flex: 1; min-width: 0; }
+.stage-card-compact > .showa-card-inner > .enamel-btn {
+  grid-area: btn;
+  width: auto;
+  min-width: 108px;
+  max-width: 40vw;
+  align-self: stretch;
+  white-space: normal;
+}
+.stages-layout .stage-card-compact .mini-board-cv { max-height: 62px; }
+.stage-card-compact .artifact-drop-pill { display: block; width: fit-content; max-width: 100%; }
 .stage-card-compact .card-mid { cursor: pointer; }
 .stage-card-compact .card-more { display: none; font-size: 10.5px; color: #6b5440; }
 .stage-card-compact.expanded .card-more { display: block; }
@@ -4187,3 +4212,52 @@ html[data-lang="en"] .end-conquer .conquer-stamp { writing-mode: horizontal-tb; 
 .home-friends .hf-empty-slot { min-height: 40px; flex-direction: row; gap: 3px; }
 .home-friends .hf-empty-slot b { font-size: 13px; }
 .hf-more-in { font-size: 11px; color: #7a583b; font-weight: 400; }
+
+/* 彈珠研磨（2026-12-13 使用者回報「彈珠要能升級」）：卡片上的等級徽章與研磨列 */
+.marble-lv {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 3px;
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: #2a1a08;
+  background: linear-gradient(180deg, #f5dc8c, #d4a23c);
+  border: 1px solid #8a5f1c;
+  vertical-align: 2px;
+}
+.marble-cur {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #1c5e48;
+}
+.marble-polish-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(107, 36, 28, 0.28);
+}
+.marble-polish-row small {
+  flex: 1;
+  min-width: 140px;
+  font-family: var(--font-body);
+  font-size: 10px;
+  line-height: 1.45;
+  color: #6b5134;
+}
+.marble-polish-row.maxed small { color: #1c5e48; font-weight: 800; }
+.marble-polish-row .polish-btn {
+  width: auto;
+  min-width: 128px;
+  padding: 7px 10px;
+  font-size: 11px;
+  white-space: normal;
+}

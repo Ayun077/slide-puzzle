@@ -211,6 +211,7 @@
       gems: 80,
       unlockedMarbles: ['brass'],
       equippedMarble: 'brass',
+      marbleLv: {},
       unlockedThemes: ['showa'],
       equippedTheme: 'showa',
       unlockedRecords: ['parlour_funk'],
@@ -275,6 +276,7 @@
             ...base,
             ...p,
             upgrades: { ...base.upgrades, ...(p.upgrades || {}) },
+            marbleLv: { ...base.marbleLv, ...(p.marbleLv || {}) },
             stats: { ...base.stats, ...(p.stats || {}) },
             settings: { ...base.settings, ...(p.settings || {}) }
           };
@@ -1854,6 +1856,79 @@
     } catch (_) {}
   }
 
+  // ---- 補給／老闆事件的開場音（2026-12-13 使用者回報：這兩個畫面太安靜）----
+  // 波次補給＝木拍板「啪」一聲，接招財鈴三連清響
+  function sfxDraftOpen() {
+    if (!save.settings.sfx || sfxScale() <= 0) return;
+    try {
+      const ac = getAudio();
+      const now = ac.currentTime;
+      const sv = sfxScale();
+      // 拍板：兩塊硬木對擊，高頻起手、瞬間衰減
+      [1180, 742].forEach((f, i) => {
+        const o = ac.createOscillator();
+        const g = ac.createGain();
+        o.type = 'square';
+        o.frequency.setValueAtTime(f, now);
+        o.frequency.exponentialRampToValueAtTime(f * 0.42, now + 0.034);
+        g.gain.setValueAtTime((i === 0 ? 0.075 : 0.05) * sv, now);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.046);
+        o.connect(g); g.connect(ac.destination);
+        o.start(now); o.stop(now + 0.05);
+      });
+      // 招財鈴：三連清響，每一下再高一點，帶一層金屬泛音
+      [0, 1, 2].forEach(i => {
+        const t0 = now + 0.1 + i * 0.105;
+        const base = 2093 + i * 98;
+        [[1, 0.042], [2.71, 0.016]].forEach(pair => {
+          const o = ac.createOscillator();
+          const g = ac.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(base * pair[0], t0);
+          g.gain.setValueAtTime(pair[1] * sv, t0);
+          g.gain.exponentialRampToValueAtTime(0.0006, t0 + 0.33);
+          o.connect(g); g.connect(ac.destination);
+          o.start(t0); o.stop(t0 + 0.34);
+        });
+      });
+    } catch (_) {}
+  }
+
+  // 老闆事件＝算盤珠一路撥過去，收在一記低沉太鼓
+  function sfxParlorEvent() {
+    if (!save.settings.sfx || sfxScale() <= 0) return;
+    try {
+      const ac = getAudio();
+      const now = ac.currentTime;
+      const sv = sfxScale();
+      // 算盤：七顆木珠沿檔桿撥動
+      for (let i = 0; i < 7; i++) {
+        const t0 = now + i * 0.034;
+        const f = 880 + i * 58;
+        const o = ac.createOscillator();
+        const g = ac.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(f, t0);
+        o.frequency.exponentialRampToValueAtTime(f * 0.5, t0 + 0.026);
+        g.gain.setValueAtTime(0.03 * sv, t0);
+        g.gain.exponentialRampToValueAtTime(0.0006, t0 + 0.03);
+        o.connect(g); g.connect(ac.destination);
+        o.start(t0); o.stop(t0 + 0.034);
+      }
+      // 太鼓：撥完算盤後一記悶響，宣告老闆開口
+      const dt = now + 0.27;
+      const d = ac.createOscillator();
+      const dg = ac.createGain();
+      d.type = 'sine';
+      d.frequency.setValueAtTime(128, dt);
+      d.frequency.exponentialRampToValueAtTime(42, dt + 0.34);
+      dg.gain.setValueAtTime(0.16 * sv, dt);
+      dg.gain.exponentialRampToValueAtTime(0.001, dt + 0.36);
+      d.connect(dg); dg.connect(ac.destination);
+      d.start(dt); d.stop(dt + 0.37);
+    } catch (_) {}
+  }
+
   function sfxShowaJackpot(intensity = 1) {
     if (!save.settings.sfx) return;
     try {
@@ -2075,6 +2150,40 @@
     { id: 'goyo', gift: true, name: '御用葵紋珠', nameJa: '御用葵紋玉', nameEn: 'Shogunate Crest', price: 0, baseCol: '#2a1a4a', hiCol: '#f5dc8c', r: 12, baseVal: 16, bounce: 0.84, hitBonus: 4, splitChance: 0.25, slotAdd: 3, gravScale: 1, tag: '御用無雙', tagJa: '御用無双', tagEn: 'Peerless', stat: '初值 16 · 每次撞擊多 +$4 · 全底袋倍率 +3 · 25% 雙珠齊發', statJa: '初値16・衝突ごとに +$4・全ポケット倍率 +3・25%で二玉発射', statEn: 'Base 16 · +$4 per hit · +3 all slots · 25% twin-launch' }
   ];
   function marbleById(id) { return MARBLES.find(m => m.id === id) || GIFT_MARBLES.find(m => m.id === id); }
+
+  // ---- 彈珠研磨（2026-12-13 使用者回報：彈珠要能升級，最多三級）----
+  // 每顆彈珠都能磨到 Lv.3；Lv.2 是小補，Lv.3 很貴但一次把初值、每擊加給、底袋倍率和落袋幣值全部拉上去
+  const MARBLE_LV_MAX = 3;
+  const MARBLE_LV_BONUS = {
+    1: { baseVal: 0, hitBonus: 0, slotAdd: 0, valMult: 1 },
+    2: { baseVal: 3, hitBonus: 1, slotAdd: 1, valMult: 1.08 },
+    3: { baseVal: 9, hitBonus: 3, slotAdd: 2, valMult: 1.25 }
+  };
+  function marbleLv(id) {
+    const raw = (save.marbleLv || {})[id];
+    const lv = Math.floor(Number(raw) || 1);
+    return Math.max(1, Math.min(MARBLE_LV_MAX, lv));
+  }
+  // 升到 toLv 要幾顆金錠：Lv.2 便宜，Lv.3 大約是 Lv.2 的四倍
+  function marbleUpCost(m, toLv) {
+    const base = m.gift ? 1200 : (m.price || 0);
+    if (toLv <= 2) return Math.max(100, Math.round(base * 0.5) + 100);
+    return Math.max(450, Math.round(base * 1.6) + 450);
+  }
+  // 回傳「已經把研磨等級算進去」的彈珠副本，原始資料表不動
+  function tunedMarble(m, lvOverride) {
+    if (!m) return m;
+    const lv = Math.max(1, Math.min(MARBLE_LV_MAX, Math.floor(Number(lvOverride) || marbleLv(m.id))));
+    const b = MARBLE_LV_BONUS[lv];
+    return {
+      ...m,
+      lv,
+      baseVal: m.baseVal + b.baseVal,
+      hitBonus: (m.hitBonus || 0) + b.hitBonus,
+      slotAdd: (m.slotAdd || 0) + b.slotAdd,
+      valMult: b.valMult
+    };
+  }
 
   const THEMES = [
     { id: 'showa',   name: '昭和喫茶木台',   nameJa: '昭和喫茶木台',     nameEn: 'Showa Kissaten', price: 0,   woodHi: '#6e3f24', woodLo: '#361c0f', board: '#ecd9b7', boardDark: '#d6be92', ray: 'rgba(184, 51, 42, 0.08)',  rail: '#7d4120', pegBasic: '#c9973b', trail: 'rgba(168, 43, 36, 0.28)',  darkText: false, desc: '胡桃木紋框配米黃漆底與朝日放射紋。', descJa: '胡桃木枠に生成り漆盤面と朝日の放射紋。', descEn: 'Walnut frame with cream lacquer & rising sun rays.' },
@@ -5785,7 +5894,7 @@
           // 和結算一致：重打給 max(入場費+35, 首通的 72%)
           const repeatEst = st.id === 0 ? stage0FarmReward() : Math.max(fee + 35, Math.round(st.reward * 0.72));
           const card = document.createElement('div');
-          card.className = `showa-card stage-card-compact ${st.boss ? 'boss-card full-span-card' : ''} ${stUnlocked ? '' : 'locked-card'}`;
+          card.className = `showa-card stage-card-compact ${st.boss ? 'boss-card' : ''} ${stUnlocked ? '' : 'locked-card'}`;
           card.innerHTML = `
             <div class="showa-card-inner">
               <div class="card-title-row">
@@ -5871,17 +5980,19 @@
       MARBLES.concat(GIFT_MARBLES).filter(m => featureOn('marbles') || m.id === 'brass' || m.id === 'glass' || save.unlockedMarbles.includes(m.id)).forEach(m => {
         const owned = save.unlockedMarbles.includes(m.id);
         const eq = save.equippedMarble === m.id;
+        const lv = marbleLv(m.id);
+        const tm = tunedMarble(m, lv);
         const card = document.createElement('div');
         card.className = `showa-card ${eq ? 'equipped' : ''}`;
         card.innerHTML = `
           <div class="showa-card-inner">
             <div class="card-title-row">
-              <h3>${T(m, 'name')}</h3>
+              <h3>${T(m, 'name')}${owned && lv > 1 ? `<em class="marble-lv">Lv.${lv}</em>` : ''}</h3>
               <span class="hanko-mini ${eq ? 'jade' : ''}">${eq ? L('裝填','装備','Used') : owned ? L('已藏','所持','Owned') : m.gift ? L('回饋限定','特典限定','Gift') : `${m.price}${L('錠','個','g')}`}</span>
             </div>
             <div class="card-mid">
               <canvas class="velvet-well" width="48" height="48"></canvas>
-              <div class="card-info"><span class="marble-tag">${T(m, 'tag')}</span>${T(m, 'stat')}</div>
+              <div class="card-info"><span class="marble-tag">${T(m, 'tag')}</span>${T(m, 'stat')}${owned ? `<small class="marble-cur">${L('目前','現在','Now')}：${L('初值','初値','Base')} ${tm.baseVal} · ${L('每擊','衝突毎','Per hit')} +$${tm.hitBonus} · ${L('全袋','全袋','Slots')} +${tm.slotAdd} · ${L('落袋','入賞','Payout')} x${tm.valMult}</small>` : ''}</div>
             </div>
           </div>
         `;
@@ -5907,6 +6018,44 @@
           });
         }
         card.querySelector('.showa-card-inner').appendChild(btn);
+
+        // 研磨：擁有的彈珠都能磨到 Lv.3，Lv.2→Lv.3 貴很多但數值跳得大
+        if (owned) {
+          const row = document.createElement('div');
+          row.className = 'marble-polish-row';
+          if (lv >= MARBLE_LV_MAX) {
+            row.innerHTML = `<small>${L('研磨已達 Lv.3 頂階', '研磨 Lv.3 最大', 'Polished to Lv.3 (max)')}</small>`;
+            row.classList.add('maxed');
+          } else {
+            const nextLv = lv + 1;
+            const cost = marbleUpCost(m, nextLv);
+            const nb = MARBLE_LV_BONUS[nextLv];
+            const cb = MARBLE_LV_BONUS[lv];
+            const dVal = nb.baseVal - cb.baseVal;
+            const dHit = nb.hitBonus - cb.hitBonus;
+            const dSlot = nb.slotAdd - cb.slotAdd;
+            row.innerHTML = `<small>${L(
+              `磨到 Lv.${nextLv}：初值 +${dVal} · 每擊 +$${dHit} · 全底袋 +${dSlot} · 落袋幣值 x${nb.valMult}`,
+              `Lv.${nextLv}へ：初値 +${dVal}・衝突毎 +$${dHit}・全ポケット +${dSlot}・入賞 x${nb.valMult}`,
+              `To Lv.${nextLv}: base +${dVal} · per hit +$${dHit} · all slots +${dSlot} · payout x${nb.valMult}`
+            )}</small>`;
+            const up = document.createElement('button');
+            up.className = 'enamel-btn secondary polish-btn';
+            up.textContent = `${L('研磨','研磨','Polish')} Lv.${nextLv} (${cost} ${L('金錠','金塊','Ingots')})`;
+            up.disabled = save.gems < cost;
+            up.addEventListener('click', () => {
+              if (save.gems < cost) return;
+              save.gems -= cost;
+              save.marbleLv = { ...(save.marbleLv || {}), [m.id]: nextLv };
+              persist();
+              sfxChinJara();
+              renderHub();
+            });
+            row.appendChild(up);
+          }
+          card.querySelector('.showa-card-inner').appendChild(row);
+        }
+
         hubContent.appendChild(card);
       });
     } else if (viewTab === 'upgrades') {
@@ -6651,6 +6800,45 @@
         c.beginPath(); c.fillStyle = GOLD; c.arc(24, 31.5, 6.2, 0, Math.PI * 2); fillStroke();
         c.beginPath(); c.fillStyle = PAPER; c.rect(22, 29.5, 4, 4); fillStroke();
       }
+    } else if (id === 'charm_hammer') {
+      // 奪印鎚：木槌砸下朱印
+      c.beginPath(); c.fillStyle = PAPER; c.arc(17, 36, 9, 0, Math.PI * 2); fillStroke();
+      c.beginPath(); c.strokeStyle = RED; c.lineWidth = 1.8; c.arc(17, 36, 6, 0, Math.PI * 2); c.stroke();
+      text('奪', 17, 37, 8, RED);
+      c.strokeStyle = INK; c.lineWidth = 2.4;
+      c.beginPath(); c.fillStyle = '#8a6a46'; c.save(); c.translate(29, 18); c.rotate(0.5);
+      c.rect(-11, -6, 22, 12); fillStroke();
+      c.beginPath(); c.fillStyle = GOLD; c.rect(-11, -6, 4, 12); fillStroke();
+      c.beginPath(); c.rect(7, -6, 4, 12); fillStroke();
+      c.restore();
+      c.beginPath(); c.fillStyle = '#6b4a28'; c.save(); c.translate(29, 18); c.rotate(0.5);
+      c.rect(-2.4, 5, 4.8, 18); fillStroke(); c.restore();
+    } else if (id === 'charm_bulwark') {
+      // 鐵壁柵：鐵灰盾牌上三根立柵
+      c.beginPath(); c.fillStyle = '#5b6068';
+      c.moveTo(24, 6); c.lineTo(40, 13); c.lineTo(40, 28); c.quadraticCurveTo(40, 40, 24, 44);
+      c.quadraticCurveTo(8, 40, 8, 28); c.lineTo(8, 13); c.closePath(); fillStroke();
+      c.beginPath(); c.fillStyle = '#868d98';
+      c.moveTo(24, 10); c.lineTo(36, 15.5); c.lineTo(36, 27.5); c.quadraticCurveTo(36, 36.5, 24, 40);
+      c.quadraticCurveTo(12, 36.5, 12, 27.5); c.lineTo(12, 15.5); c.closePath(); c.fill();
+      c.strokeStyle = INK; c.lineWidth = 1.8;
+      [17.5, 24, 30.5].forEach(x => { c.beginPath(); c.fillStyle = GOLD; c.rect(x - 2, 15, 4, 20); fillStroke(); });
+      c.beginPath(); c.fillStyle = GOLD; c.rect(13, 21, 22, 3.4); fillStroke();
+    } else if (id === 'charm_rake') {
+      // 金運熊手：竹耙、紅繩與兩枚小判
+      c.strokeStyle = '#8a6a46'; c.lineWidth = 3.4;
+      c.beginPath(); c.moveTo(24, 44); c.lineTo(24, 22); c.stroke();
+      c.strokeStyle = INK; c.lineWidth = 2;
+      c.beginPath(); c.fillStyle = '#c9a063';
+      c.moveTo(10, 8); c.quadraticCurveTo(24, 2, 38, 8); c.lineTo(34, 22); c.lineTo(14, 22); c.closePath(); fillStroke();
+      c.lineWidth = 1.4;
+      [14, 19, 24, 29, 34].forEach((x, i) => {
+        c.beginPath(); c.moveTo(x, 22); c.lineTo(11 + i * 4.2, 8.5); c.stroke();
+      });
+      c.lineWidth = 1.8;
+      c.beginPath(); c.fillStyle = RED; c.rect(13, 22, 22, 4); fillStroke();
+      c.beginPath(); c.fillStyle = GOLD; c.ellipse(16, 33, 5.4, 3.5, -0.35, 0, Math.PI * 2); fillStroke();
+      c.beginPath(); c.fillStyle = GOLD; c.ellipse(33, 36, 5.4, 3.5, 0.3, 0, Math.PI * 2); fillStroke();
     } else if (id === 'charm_bell') {
       // 招福鈴：金鈴＋紅繩
       c.strokeStyle = RED; c.lineWidth = 2.6;
@@ -6942,11 +7130,11 @@
     const card = document.createElement('div');
     card.className = 'charm-pouch full-span-card';
     const onIds = vsMyCharmIds();
-    card.innerHTML = `<div class="charm-pouch-head"><strong>${L('御守袋', '御守袋', 'Charm Pouch')}</strong><span>${L(`這場帶 ${onIds.length} 個`, `今回 ${onIds.length} 個`, `${onIds.length} equipped`)}</span></div>
+    card.innerHTML = `<div class="charm-pouch-head"><strong>${L('御守袋', '御守袋', 'Charm Pouch')}</strong><span>${L(`這場帶 ${onIds.length}/${VS_CHARM_MAX} 個`, `今回 ${onIds.length}/${VS_CHARM_MAX} 個`, `${onIds.length}/${VS_CHARM_MAX} equipped`)}</span></div>
       <div class="charm-pouch-grid"></div>
       <p class="charm-pouch-note">${testMode
         ? L('試玩期間：點未解鎖的御守可以直接解鎖試用。正式上架後依累積消費解鎖。', '試遊期間：未解放の御守はタップで試用解放。', 'Test period: tap a locked charm to try it. After launch, charms unlock by total spend.')
-        : L('累積消費到門檻自動解鎖；點一下可以暫時不帶。', '累計課金で解放。タップで外せます。', 'Unlocks by total spend. Tap to leave one out.')}${testMode && st.unlocked.length ? ` <button type="button" class="charm-pouch-reset">${L('全部重設', 'リセット', 'Reset')}</button>` : ''}</p>`;
+        : L(`累積消費到門檻自動解鎖；一場最多帶 ${VS_CHARM_MAX} 個，點一下可以取下換別的。`, `累計課金で解放。一度に ${VS_CHARM_MAX} 個まで、タップで付け外し。`, `Unlocks by total spend. Up to ${VS_CHARM_MAX} per match — tap to swap.`)}${testMode && st.unlocked.length ? ` <button type="button" class="charm-pouch-reset">${L('全部重設', 'リセット', 'Reset')}</button>` : ''}</p>`;
     const grid = card.querySelector('.charm-pouch-grid');
     Object.keys(VS_CHARMS).forEach(id => {
       const ch = VS_CHARMS[id];
@@ -6970,7 +7158,14 @@
           if (walletOn()) { walletDo('sp_test_toggle', { p_item: `charm:${id}` }, () => renderHub()); return; }
           st.unlocked.push(id);
         } else if (on) st.off.push(id);
-        else st.off = st.off.filter(x => x !== id);
+        else {
+          if (vsMyCharmIds().length >= VS_CHARM_MAX) {
+            sfxLockClink();
+            walletToast(L(`一場最多帶 ${VS_CHARM_MAX} 個御守，先把其中一個取下。`, `一度に ${VS_CHARM_MAX} 個まで。先に外してください。`, `Only ${VS_CHARM_MAX} charms per match — take one off first.`));
+            return;
+          }
+          st.off = st.off.filter(x => x !== id);
+        }
         sfxWoodThud();
         persist();
         renderHub();
@@ -6993,9 +7188,10 @@
   // 2026-12-08 使用者拍板：不放商店裡買得到的東西，只有金錠和「回饋才有」的彈珠（GIFT_MARBLES）與零件（GIFT_PART_BASE）。
   // ingot = 金錠數；gmarble = 回饋限定彈珠；gpart = 回饋限定零件。之後由伺服器依累積消費發放。
   const SPEND_REWARDS = [
+    // 2026-12-13 使用者拍板：NT$2,500 / 4,400 / 8,000 這三檔金錠換成三個強力御守（奪印鎚、鐵壁柵、金運熊手），門檻寫在 VS_CHARMS
     { spend: 30, ingot: 300 }, { spend: 60, ingot: 600 }, { spend: 300, ingot: 1200 }, { spend: 800, ingot: 2400 },
-    { spend: 1000, gpart: 'senryo' }, { spend: 1300, ingot: 3000 }, { spend: 2000, gmarble: 'kinshachi' }, { spend: 2500, ingot: 4800 },
-    { spend: 4400, ingot: 7200 }, { spend: 5000, gpart: 'raiko' }, { spend: 6000, ingot: 9000 }, { spend: 8000, ingot: 12000 },
+    { spend: 1000, gpart: 'senryo' }, { spend: 1300, ingot: 3000 }, { spend: 2000, gmarble: 'kinshachi' },
+    { spend: 5000, gpart: 'raiko' }, { spend: 6000, ingot: 9000 },
     { spend: 9000, gmarble: 'goyo' }
   ];
   const SPEND_KIND = {
@@ -8304,6 +8500,7 @@
       if (lm) { marble = lm; isLoaner = true; }
       pendingLoanerMarbleId = null;
     }
+    if (mode !== 'versus') marble = tunedMarble(marble); // 對戰維持原廠數值，免得研磨變成付費勝場
     const theme = THEMES.find(t => t.id === save.equippedTheme) || THEMES[0];
     const starterRelics = [];
 
@@ -8399,6 +8596,8 @@
       movers: stage.movers.map(mv => ({ ...mv })),
       balls: [],
       particles: [],
+      coins: [],
+      pillars: [],
       rings: [],
       popups: [],
       shake: 0,
@@ -8966,7 +9165,7 @@
 
   function updateSidePanels() {
     if (!sidePanelLeft || !sidePanelRight) return;
-    const mObj = run ? run.marble : (marbleById(save.equippedMarble) || MARBLES[0]);
+    const mObj = run ? run.marble : tunedMarble(marbleById(save.equippedMarble) || MARBLES[0]);
     const st = run ? run.stage : STAGES[0];
     const gm = REGION_GIMMICKS[st.ch || 0];
     const boss = run ? currentBoss() : st.boss;
@@ -9162,6 +9361,41 @@
       const spd = 45 + Math.random() * 130;
       run.particles.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 0.4, maxLife: 0.4, color });
     }
+  }
+
+  // ---- 落袋小判噴泉＋光柱（2026-12-13 使用者回報：彈珠落袋底部太平淡）----
+  // 倍率越高噴越多小判，袋口同時升起一道金色光柱
+  // 這裡只影響畫面，所以用自己的亂數（不碰 simRand，免得動到對戰重播與關卡模擬的結果）
+  let fxSeed = 2463534242;
+  function fxRand() {
+    fxSeed = (Math.imul(fxSeed, 1664525) + 1013904223) >>> 0;
+    return fxSeed / 4294967296;
+  }
+  function spawnSlotBurst(x, mult, big) {
+    if (!run) return;
+    const m = Math.max(1, mult || 1);
+    const count = Math.min(26, 5 + m * 2) + (big ? 8 : 0);
+    for (let i = 0; i < count; i++) {
+      const spread = big ? 120 : 82;
+      run.coins.push({
+        x: x + (fxRand() - 0.5) * 16,
+        y: H - 44 - fxRand() * 8,
+        vx: (fxRand() - 0.5) * spread,
+        vy: -(210 + fxRand() * (big ? 230 : 150)),
+        rot: fxRand() * Math.PI,
+        rotV: (fxRand() - 0.5) * 14,
+        life: 0.75 + fxRand() * 0.45,
+        maxLife: 1.2
+      });
+    }
+    run.pillars.push({
+      x,
+      w: big ? 50 : 24 + Math.min(18, m * 2),
+      h: big ? 230 : 120 + Math.min(80, m * 10),
+      life: big ? 1 : 0.8,
+      maxLife: 1
+    });
+    if (big) run.rings.push({ x, y: H - 56, r: 24, maxR: 190, color: '#f7d774', life: 1 });
   }
 
   function addPopup(x, y, text, color) {
@@ -9469,6 +9703,7 @@
       ? L(`下波首領詞綴【${BOSS_INFO[boss].tag}】：${BOSS_INFO[boss].desc}`, `次波ボス規則【${T(BOSS_INFO[boss], 'tag')}】：${T(BOSS_INFO[boss], 'desc')}`, `Boss Rule [${T(BOSS_INFO[boss], 'tag')}]: ${T(BOSS_INFO[boss], 'desc')}`)
       : L('挑選一組機台零件、緣起物御守或強化，迎接下一波更高帳單！', 'パーツ・縁起物お守り・強化から1つ選び、次の波へ備えましょう！', 'Pick a part, relic, or boost for the next wave!');
     renderDraftChoices();
+    sfxDraftOpen();
     draftModal.classList.remove('hidden');
   }
 
@@ -10138,6 +10373,18 @@
     bell: { zh: '招福鈴', ja: '招福鈴', en: 'Lucky Bell', val: 3, spend: 3600,
       tip: ['幸運釘賺得多，搶幸運釘的局面最有用。', 'ラッキー釘を狙う展開で強い。', 'Strong when you chase lucky pegs.'],
       desc: v => [`撞到幸運釘拿 x${v}`, `ラッキー釘の報酬 x${v}`, `Lucky peg payout x${v}`] },
+    // 奪印鎚：自己的珠撞對手零件，撞滿 val 顆不同的珠就奪台（原本要 3 顆）
+    hammer: { zh: '奪印鎚', ja: '奪印槌', en: 'Steal Hammer', val: 2, spend: 2500,
+      tip: ['少撞一顆就能把對手的零件搬過來，搶台打法最吃這個。', '1玉少なく奪える。奪取狙いに。', 'Steal rival parts one ball sooner.'],
+      desc: v => [`撞 ${v} 顆不同的珠就奪台（原本 ${VS_STEAL_HITS} 顆）`, `${v}玉で奪取（通常 ${VS_STEAL_HITS}玉）`, `Steal with ${v} different balls (normally ${VS_STEAL_HITS})`] },
+    // 鐵壁柵：自己的零件要多撞 val.add 顆才會被奪走，且自己收的過路費再 x val.mult
+    bulwark: { zh: '鐵壁柵', ja: '鉄壁柵', en: 'Iron Bulwark', val: { add: 1, mult: 1.3 }, spend: 4400,
+      tip: ['零件守得住就一直收錢，正好剋奪印鎚。', '部品を守り切って稼ぐ。奪印槌への対策。', 'Hold your parts and keep collecting; counters the Steal Hammer.'],
+      desc: v => [`自己零件要多撞 ${v.add} 顆才被奪走 · 過路費再 x${v.mult}`, `奪取に +${v.add}玉必要・通行料 x${v.mult}`, `Parts need ${v.add} more ball to steal · tolls x${v.mult}`] },
+    // 金運熊手：正中發射的那顆珠幣值 x val.p，並立刻進帳 val.cash
+    rake: { zh: '金運熊手', ja: '金運熊手', en: 'Golden Rake', val: { p: 1.95, cash: 150 }, spend: 8000,
+      tip: ['拉桿拉得準的人，一正中就直接進帳，是最吃技術的一個。', 'ど真ん中を決められる人ほど強い。', 'The most skill-hungry charm: land Perfect shots and cash in.'],
+      desc: v => [`正中那顆珠幣值 x${v.p}，並立刻 +$${v.cash}`, `ど真ん中の玉 x${v.p}＋即 $${v.cash}`, `Perfect shots x${v.p} and +$${v.cash} instantly`] },
     // 千兩箱：自己每筆進帳多 val（整場營收 x(1+val)）
     chest: { zh: '千兩箱', ja: '千両箱', en: 'Treasure Chest', val: 0.06, spend: 10000,
       tip: ['什麼打法都吃得到，穩穩多賺一點。', 'どんな戦い方でも少し多く稼げる。', 'A steady bonus whatever your style.'],
@@ -10202,7 +10449,7 @@
   }
   // 每方最多帶 VS_CHARM_MAX 個、不能重複。每方接受 null、'wide'、{ id } 或它們的陣列；
   // 存成 [[{ id }, …], [{ id }, …]]（舊紀錄帶的 lv 直接忽略，超過上限的丟掉）
-  const VS_CHARM_MAX = 6; // 六個御守都能同時帶
+  const VS_CHARM_MAX = 6; // 共 9 種御守，一場最多同時帶 6 個（要自己取捨）
   function vsCharmSanitize(c) {
     if (!Array.isArray(c)) return [[], []];
     return [0, 1].map(i => {
@@ -10367,7 +10614,16 @@
     if (run.vsReview) run.vsReview.shots.push({ o, round: vs.round, pwr: Math.round(pwr * 1000) / 1000, sweet: target, grade: grade || 'miss' });
     if (!grade) return spare;
     const wv = vsCharmVal(o, 'wide');
-    const mult = grade === 'perfect' && wv ? wv.p : VS_SWEET_MULT[grade];
+    const rk = grade === 'perfect' ? vsCharmVal(o, 'rake') : null;
+    let mult = grade === 'perfect' && wv ? wv.p : VS_SWEET_MULT[grade];
+    if (rk) {
+      mult = Math.max(mult, rk.p);
+      const prevCtx = vs.ctx;
+      vs.ctx = o;
+      addRunCash(rk.cash);
+      vs.ctx = prevCtx;
+      addPopup(o === 0 ? VS_MIRROR - 490 : 490, 196, `${L('熊手','熊手','RAKE')} +$${rk.cash}`, VS_SIDES[o].col);
+    }
     const label = grade === 'perfect' ? L('正中！', 'ど真ん中！', 'PERFECT!') : L('好球', 'ナイス', 'GOOD');
     addPopup(o === 0 ? VS_MIRROR - 490 : 490, 160, `${label} x${mult}`, VS_SIDES[o].col);
     return mult * spare;
@@ -10750,7 +11006,8 @@
       }
       return;
     }
-    const toll = Math.round(VS_TOLL_PER_STAR * (p.level || 1) * (vsCharmVal(p.owner, 'toll') || 1) * (vsCharmVal(o, 'free') || 1));
+    const bulwark = vsCharmVal(p.owner, 'bulwark');
+    const toll = Math.round(VS_TOLL_PER_STAR * (p.level || 1) * (vsCharmVal(p.owner, 'toll') || 1) * (vsCharmVal(o, 'free') || 1) * (bulwark ? bulwark.mult : 1));
     const prev = run.vs.ctx;
     run.vs.ctx = p.owner;
     addRunCash(toll);
@@ -10758,7 +11015,7 @@
     addPopup(p.x, p.y - 20, `${L('過路費', '通行料', 'Toll')} +$${toll}`, VS_SIDES[p.owner].col);
     if (!firstTouch) return;
     p.siege = (p.siege || 0) + 1;
-    const needHits = VS_STEAL_HITS;
+    const needHits = Math.max(1, (vsCharmVal(o, 'hammer') || VS_STEAL_HITS) + (bulwark ? bulwark.add : 0));
     if (p.siege >= needHits) {
       p.owner = o;
       p.siege = 0;
@@ -11916,6 +12173,8 @@
     });
     run.rings = run.rings.filter(rg => { rg.r += (rg.maxR - rg.r) * 0.25; rg.life -= 0.09; return rg.life > 0; });
     run.particles = run.particles.filter(pt => { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt; return pt.life > 0; });
+    run.coins = run.coins.filter(cn => { cn.vy += 760 * dt; cn.x += cn.vx * dt; cn.y += cn.vy * dt; cn.rot += cn.rotV * dt; cn.life -= dt; return cn.life > 0; });
+    run.pillars = run.pillars.filter(pl => { pl.life -= dt * 1.9; return pl.life > 0; });
     run.popups = run.popups.filter(pp => { pp.x += pp.vx * dt; pp.y -= 1.05; pp.life -= 1; return pp.life > 0; });
   }
 
@@ -12637,7 +12896,7 @@
           const pickId = pool[Math.floor(Math.random() * pool.length)];
           const mObj = MARBLES.find(x => x.id === pickId);
           if (mObj) {
-            run.marble = mObj;
+            run.marble = tunedMarble(mObj);
             run.eventBillMult = 1.10;
             addPopup(CHUTE_X / 2, 170, `${L('秘藏急援：','秘蔵貸与：','SECRET: ')}${T(mObj, 'name')}!`, '#a82b24');
           }
@@ -12749,6 +13008,7 @@
       sfxWoodThud();
       onDone();
     };
+    sfxParlorEvent();
     eventModal.classList.remove('hidden');
   }
 
@@ -13628,6 +13888,7 @@
             earned = Math.round(earned * ldMult);
             addPopup(b.x, H - 84, `${L('丁半','丁半','DICE ')}x${ldMult}`, '#a82b24');
           }
+          if (m.valMult && m.valMult > 1) earned = Math.round(earned * m.valMult); // 研磨等級加成
           if (run.vs) earned = Math.round(earned * vsMarbleVal(m.id)); // 對戰：彈珠落袋倍率
           addRunCash(earned);
           // 惠比壽釣針：補中央大當與兩側邊袋之間那兩個沒人要的袋
@@ -13653,6 +13914,7 @@
           }
           addPopup(b.x, H - 62, `+${earned}`, earned === 0 ? '#a82b24' : '#1c5e48');
           spawnSpark(b.x, H - 48, '#c9973b', 10);
+          if (earned > 0) spawnSlotBurst(b.x, mult, slotIdx === 2);
           run.balls.splice(i, 1);
           if (run.coachAwaitLand && run.balls.length === 0) {
             run.coachAwaitLand = false;
@@ -13677,6 +13939,8 @@
     });
     run.rings = run.rings.filter(rg => { rg.r += (rg.maxR - rg.r) * 0.25; rg.life -= 0.09; return rg.life > 0; });
     run.particles = run.particles.filter(pt => { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt; return pt.life > 0; });
+    run.coins = run.coins.filter(cn => { cn.vy += 760 * dt; cn.x += cn.vx * dt; cn.y += cn.vy * dt; cn.rot += cn.rotV * dt; cn.life -= dt; return cn.life > 0; });
+    run.pillars = run.pillars.filter(pl => { pl.life -= dt * 1.9; return pl.life > 0; });
     run.popups = run.popups.filter(pp => { pp.x += pp.vx * dt; pp.y -= 1.05; pp.life -= 1; return pp.life > 0; });
     if (run.shake > 0) run.shake = Math.max(0, run.shake - 0.5);
   }
@@ -14020,6 +14284,24 @@
       ctx.beginPath(); ctx.roundRect(mv.x - mv.w / 2, mv.y - mv.h / 2, mv.w, mv.h, 7); ctx.fill(); ctx.stroke();
     });
 
+    // 落袋光柱（畫在釘子與彈珠之後面，像是從袋口往上透出來的光）
+    run.pillars.forEach(pl => {
+      const a = Math.max(0, pl.life / pl.maxLife);
+      const top = H - 40 - pl.h * (1 - a * 0.25);
+      const gr = ctx.createLinearGradient(0, H - 36, 0, top);
+      gr.addColorStop(0, `rgba(247, 215, 116, ${0.52 * a})`);
+      gr.addColorStop(0.45, `rgba(253, 224, 71, ${0.26 * a})`);
+      gr.addColorStop(1, 'rgba(253, 224, 71, 0)');
+      ctx.fillStyle = gr;
+      ctx.beginPath();
+      ctx.moveTo(pl.x - pl.w / 2, H - 36);
+      ctx.lineTo(pl.x + pl.w / 2, H - 36);
+      ctx.lineTo(pl.x + pl.w * 0.9, top);
+      ctx.lineTo(pl.x - pl.w * 0.9, top);
+      ctx.closePath();
+      ctx.fill();
+    });
+
     // Shockwave rings
     run.rings.forEach(rg => {
       ctx.strokeStyle = rg.color;
@@ -14336,6 +14618,30 @@
       ctx.fillStyle = pt.color;
       ctx.globalAlpha = pt.life / pt.maxLife;
       ctx.fillRect(pt.x - 2.5, pt.y - 2.5, 5, 5);
+      ctx.globalAlpha = 1;
+    });
+
+    // 落袋噴出的小判（橢圓金幣，隨翻轉改變寬度）
+    run.coins.forEach(cn => {
+      const a = Math.min(1, cn.life / 0.42);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.translate(cn.x, cn.y);
+      const squash = Math.abs(Math.cos(cn.rot));
+      ctx.scale(0.35 + squash * 0.65, 1);
+      ctx.rotate(Math.sin(cn.rot) * 0.35);
+      ctx.fillStyle = '#f2c34a';
+      ctx.strokeStyle = '#9a6b1c';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 5.2, 3.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255, 249, 214, 0.75)';
+      ctx.beginPath();
+      ctx.ellipse(-1.4, -1, 1.9, 1.1, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
       ctx.globalAlpha = 1;
     });
 
@@ -15419,7 +15725,7 @@
       VS_BOT_LEVELS,
       VS_CHARMS,
       // 無畫面時特效沒人看，每步清掉，免得記憶體越堆越多
-      vsSimStep() { vsSimStep(); if (run) { run.particles.length = 0; run.popups.length = 0; run.rings.length = 0; } },
+      vsSimStep() { vsSimStep(); if (run) { run.particles.length = 0; run.popups.length = 0; run.rings.length = 0; run.coins.length = 0; run.pillars.length = 0; } },
       VS_FIXED_DT,
       VS_SIM_VER,
       GIFT_PART_BASE,
@@ -15431,7 +15737,8 @@
       // 闖關模擬（逐關平衡檢查用）
       startStage, stepPhysics, launchFromPlunger, STAGES, stageEntryFee,
       // 緣起物御守測試用
-      RELICS, RELIC_UP_DESC, grantRelic, relicLv, nudgeCabinet
+      RELICS, RELIC_UP_DESC, grantRelic, relicLv, nudgeCabinet,
+      MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble
     };
     return;
   }
