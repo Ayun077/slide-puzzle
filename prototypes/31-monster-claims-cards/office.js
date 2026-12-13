@@ -101,19 +101,33 @@ const DECOR = [
   { id: 's_round', cat: 'stamp', name: '圓角私章', price: 60, desc: '蓋起來比較像在簽名。' },
   { id: 's_oval', cat: 'stamp', name: '橢圓官印', price: 90, desc: '魔王城正式公文才用的款式。' },
   { id: 's_wax', cat: 'stamp', name: '火漆封印', price: 120, desc: '蓋下去會聞到一股燒焦的蠟味。' },
+  { id: 's_seal', cat: 'stamp', name: '魔王璽印', price: 0, pro: true, desc: '雙框金邊，蓋下去連魔王都要多看一眼。' },
+  { id: 's_spring', cat: 'stamp', name: '春字斗方章', price: 0, set: 'lunar', desc: '菱形大章，蓋下去像貼春聯。' },
   { id: 'i_std', cat: 'ink', name: '標準印泥', price: 0, desc: '總務處標準配發。' },
   { id: 'i_faded', cat: 'ink', name: '褪色舊印泥', price: 60, desc: '斑駁得像三百年前蓋的。' },
   { id: 'i_gold', cat: 'ink', name: '金粉印泥', price: 90, desc: '每一個駁回都閃閃發亮。' },
   { id: 'i_glow', cat: 'ink', name: '夜光印泥', price: 0, pro: true, desc: '關燈也看得見誰被駁回。' },
+  { id: 'i_holly', cat: 'ink', name: '冬青紅綠印泥', price: 0, set: 'xmas', desc: '紅綠相間，連駁回都有過節的味道。' },
   { id: 'p_cream', cat: 'paper', name: '米黃申請書', price: 0, desc: '總務處標準配發。' },
   { id: 'p_ledger', cat: 'paper', name: '藍線帳冊紙', price: 60, desc: '會計骷髏最愛的紙。' },
   { id: 'p_vellum', cat: 'paper', name: '羊皮紙', price: 90, desc: '據說是某隻不願具名的羊捐的。' },
   { id: 'p_black', cat: 'paper', name: '魔界黑函', price: 0, pro: true, desc: '黑底金框，收到的魔物都會先抖一下。' },
+  { id: 'p_xmas', cat: 'paper', name: '聖誕包裝紙', price: 0, set: 'xmas', desc: '每張申請書都像禮物，寶箱怪看了很不是滋味。' },
+  { id: 'p_pumpkin', cat: 'paper', name: '南瓜燈籠紙', price: 0, set: 'halloween', desc: '橘底黑紋，幽靈小姐說這是她最上相的背景。' },
+  { id: 'p_red', cat: 'paper', name: '紅紙灑金', price: 0, set: 'lunar', desc: '大紅灑金，駁回也要喜氣洋洋。' },
   { id: 'l_warm', cat: 'lamp', name: '暖黃檯燈', price: 0, desc: '總務處標準配發。' },
   { id: 'l_moon', cat: 'lamp', name: '月光藍檯燈', price: 60, desc: '加班到深夜的顏色。' },
   { id: 'l_candle', cat: 'lamp', name: '燭台', price: 90, desc: '風一吹，申請書上的字就會跳舞。' },
-  { id: 'l_king', cat: 'lamp', name: '魔王紫檯燈', price: 150, rank: 5, desc: '魔王特助專用。照到的地方都很有威嚴。' }
+  { id: 'l_king', cat: 'lamp', name: '魔王紫檯燈', price: 150, rank: 5, desc: '魔王特助專用。照到的地方都很有威嚴。' },
+  { id: 'l_crystal', cat: 'lamp', name: '水晶吊燈', price: 0, pro: true, desc: '從王座廳拆下來的。光一晃，申請書上全是彩虹。' },
+  { id: 'l_jack', cat: 'lamp', name: '南瓜燈', price: 0, set: 'halloween', desc: '橘光從南瓜眼睛裡透出來，照得申請書陰森森的。' }
 ];
+// 節慶布置組：節慶期間才上架（跟節慶卡池同時），買下永久保留；Play 內購商品 ID 是 set_<id>
+const DECOR_SETS = {
+  xmas: { name: '聖誕布置組', price: 'NT$30' },
+  halloween: { name: '萬聖布置組', price: 'NT$30' },
+  lunar: { name: '新春布置組', price: 'NT$30' }
+};
 
 // 節慶限定：日期區間（月-日，含頭尾）內，每局把 1 條事件換成節慶故事線，第 1 週早報改成節慶頭條，結局頭版加印特刊
 const HOLIDAYS = [
@@ -177,5 +191,5 @@ const HOLIDAYS = [
     ] }
 ];
 
-return { AFTER, CAREER, RANK_RELICS, RANK_IDS, RANK_ARCS, MAIL, DECOR_CATS, DECOR, HOLIDAYS };
+return { AFTER, CAREER, RANK_RELICS, RANK_IDS, RANK_ARCS, MAIL, DECOR_CATS, DECOR, DECOR_SETS, HOLIDAYS };
 })();
