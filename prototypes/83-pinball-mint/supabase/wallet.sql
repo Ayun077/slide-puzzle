@@ -14,7 +14,7 @@
 --   * 排位入場費改付御用金：sp_pay_fee 依伺服器上的積分算費用（跟 game.js 的 LADDER_FEES 一樣），同一場只扣一次。
 --   * 好友名冊（2026-12-08）：輸入送禮碼就互相加為好友（上限 50 人），看得到對方的位階、是否在線、開著的房號。
 --     在線 = 5 分鐘內有同步；房號 = 對方開房後 15 分鐘內、還沒人加入。
---   * 御用金換金錠：1 比 1，不設上限（使用者 2026-12-08 拍板）。金錠在手機上，所以伺服器記「這支手機（裝置碼）累計換了多少」，
+--   * 御用金換金錠：1 比 5，不設上限（使用者 2026-12-13 從 1:1 改）。倍率由手機端乘，這裡只記花掉的御用金。金錠在手機上，所以伺服器記「這支手機（裝置碼）累計換了多少」，
 --     手機收到後自己補差額：回應掉了下次同步會補；換手機、清資料是新的裝置碼，不會重領。
 --
 -- 安全設計：
@@ -249,7 +249,7 @@ $$;
 create or replace function public.sp_state(p_uid uuid, p_gained json)
 returns json language sql stable security definer set search_path = public as $$
   select json_build_object(
-    'gold', w.gold, 'piggy', w.piggy, 'spend', w.spend_total, 'peak', w.peak_rating,
+    'fee_rate', 5, 'gold', w.gold, 'piggy', w.piggy, 'spend', w.spend_total, 'peak', w.peak_rating,
     'owned', coalesce((select json_agg(o.item order by o.item) from public.sp_owned o where o.uid = p_uid), '[]'::json),
     'season', public.sp_season(),
     'pass_claims', coalesce((select json_agg(l.ref) from public.sp_ledger l where l.uid = p_uid and l.reason in ('pass', 'pass_item') and l.ref like public.sp_season() || ':%'), '[]'::json),
@@ -430,7 +430,7 @@ returns json language sql stable security definer set search_path = public as $$
     else public.sp_state(p_uid, p_gained) end;
 $$;
 
--- 御用金換金錠：1 比 1，10 的倍數，不設上限（只看餘額）
+-- 御用金換金錠：p_n 是要花的御用金（手機端 ×5 變金錠），10 的倍數，不設上限（只看餘額）
 create or replace function public.sp_exchange(p_n int, p_dev text)
 returns json language plpgsql volatile security definer set search_path = public as $$
 declare
@@ -445,7 +445,7 @@ begin
   return public.sp_state_dev(v_uid, json_build_object('gems', p_n), p_dev);
 end $$;
 
--- 排位入場費改付御用金：費用照伺服器上的積分算（跟 game.js 的 LADDER_TIERS／LADDER_FEES 一樣），同一場只扣一次
+-- 排位入場費改付御用金：1 御用金抵 5 金錠，費用照伺服器上的積分算（跟 game.js 的 LADDER_TIERS／LADDER_FEES 一樣），同一場只扣一次
 create or replace function public.sp_pay_fee(p_match text)
 returns json language plpgsql volatile security definer set search_path = public as $$
 declare
@@ -463,6 +463,7 @@ begin
   for i in reverse 7..1 loop
     if p.rating >= v_tiers[i] then v_fee := v_fees[i]; exit; end if;
   end loop;
+  v_fee := ceil(v_fee / 5.0); -- 御用金 1 抵 5 金錠（手機端看 sp_state 的 fee_rate）
   w := public.sp_wallet_lock(v_uid);
   if v_fee > 0 then
     if exists (select 1 from public.sp_ledger where uid = v_uid and reason = 'fee' and ref = p_match) then
@@ -940,7 +941,7 @@ end $$;
 create or replace function public.sp_state(p_uid uuid, p_gained json)
 returns json language sql stable security definer set search_path = public as $$
   select json_build_object(
-    'gold', w.gold, 'piggy', w.piggy, 'spend', w.spend_total, 'peak', w.peak_rating,
+    'fee_rate', 5, 'gold', w.gold, 'piggy', w.piggy, 'spend', w.spend_total, 'peak', w.peak_rating,
     'owned', coalesce((select json_agg(o.item order by o.item) from public.sp_owned o where o.uid = p_uid), '[]'::json),
     'season', public.sp_season(),
     'pass_claims', coalesce((select json_agg(l.ref) from public.sp_ledger l where l.uid = p_uid and l.reason in ('pass', 'pass_item') and l.ref like public.sp_season() || ':%'), '[]'::json),

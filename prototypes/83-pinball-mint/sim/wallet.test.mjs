@@ -103,14 +103,14 @@ const check = (ok, msg) => { if (!ok) fail++; console.log(`${ok ? 'OK ' : 'NG '}
   const dev = api.walletDev();
   check(/^[A-Za-z0-9]{8,40}$/.test(dev) && api.walletDev() === dev && srv.calls.some(c => c.path.endsWith('/sp_sync') && c.body.p_dev === dev), '同步帶裝置碼，碼固定不變');
   await api.walletRpc('sp_exchange', { p_n: 300, p_dev: dev });
-  check(api.save.gems === 400 && api.walletGold() === 1700, '換 300：金錠 +300、御用金 -300');
+  check(api.save.gems === 1600 && api.walletGold() === 1700, '換 300：金錠 +1,500、御用金 -300');
   await api.walletSync();
-  check(api.save.gems === 400, '再同步不重複加金錠');
+  check(api.save.gems === 1600, '再同步不重複加金錠');
   srv.dropNext = true;
   try { await api.walletRpc('sp_exchange', { p_n: 100, p_dev: dev }); } catch (_) {}
-  check(api.save.gems === 400, '回應掉了：先不加');
+  check(api.save.gems === 1600, '回應掉了：先不加');
   await api.walletSync();
-  check(api.save.gems === 500, '回應掉了：下次同步補上 100');
+  check(api.save.gems === 2100, '回應掉了：下次同步補上 500');
   // 別的手機（新的存檔、新的裝置碼）不會領到這支手機換的
   const api2 = loadShowaHeadless(GAME, HTML, { save: { gems: 0, tutorialDone: true, walletImported: true }, net: NET, fetch: srv.fetch });
   await api2.walletSync();

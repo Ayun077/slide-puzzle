@@ -700,14 +700,14 @@
   // 序章（2026-12-13 使用者回報劇情太薄：開場沒交代就有人跳出來）。
   // 這裡要把三件事講清楚才進第一關：為什麼要打、輸了會失去什麼、第一個開口的人是誰。
   const STORY_PROLOGUE = [
-    { bg: 7, zh: '昭和末年的冬天。淺草仲見世後面那條巷子裡，祖父的遊技場已經熄燈三個月了。', ja: '昭和の終わりの冬。浅草・仲見世の裏通りで、祖父の遊技場は三か月前から灯が消えている。', en: 'Winter, late Showa. In the alley behind Asakusa\'s Nakamise, Grandpa\'s parlor has sat dark for three months.' },
-    { bg: 7, zh: '鐵捲門上貼著帝都造幣社的收購通知：全店作價清償，限期半年。簽了字，這塊地明年就是他們的新廠房。', ja: 'シャッターには帝都造幣社の買収通知。全店一括清算、期限は半年。署名すれば、この土地は来年には新工場になる。', en: 'A buyout notice from the Imperial Mint Co. is pasted on the shutter: settle in full within six months. Sign, and the lot becomes their new factory.' },
-    { bg: 7, zh: '祖父當了四十年釘師。台上每一根銅釘都是他一根一根敲進去的——機器排出來的釘陣，彈珠走起來不是這個聲音。', ja: '祖父は四十年の釘師だった。台の真鍮釘は一本ずつ手で打たれたもの。機械が並べた釘では、玉の音がこうはならない。', en: 'Grandpa set pins for forty years. Every brass pin on his board went in by hand; a machine-set board simply does not sound like this.' },
-    { bg: 7, zh: '你沒有錢贖回店面。你有的只有兩樣東西：祖父留下的開元方孔錢，和他寫在帳本背面的一行字。', ja: '店を買い戻す金はない。手元にあるのは二つだけ——形見の開元通宝玉と、帳面の裏に残された一行。', en: 'You have no money to buy the parlor back. You have two things: Grandpa\'s brass coin marble, and one line he left on the back of the ledger.' },
-    { bg: 7, zh: '「帳單是一台一台打平的。」', ja: '「請求書は、一台ずつ返していくものだ。」', en: '"A bill gets paid one board at a time."' },
-    { bg: 7, zh: '全國三百家老店，已經有兩百九十家賣給了帝都。剩下十家還沒簽字——每一家都還留著一張能打的台。', ja: '全国三百の老舗のうち、二百九十は帝都に売られた。残る十軒はまだ署名していない。どこにも、まだ打てる台が一台残っている。', en: 'Of three hundred old parlors, two hundred and ninety have sold to the capital. Ten have not signed, and each still keeps one playable board.' },
-    { bg: 7, zh: '在那些台上把營收打出來，就能一張一張把帳單贖回來。打不出來，店就歸帝都。', ja: 'その台で売上を立てれば、請求書は一枚ずつ取り戻せる。立たなければ、店は帝都のものになる。', en: 'Earn on those boards and you can buy back the bills, one by one. Fall short, and the parlor is theirs.' },
-    { bg: 0, zh: '第一站是博多。祖父每年都來這裡的屋台吃一碗麵，吃完就去打兩台。', ja: '最初は博多。祖父は毎年この屋台で麺を一杯すすり、それから二台打っていった。', en: 'First stop: Hakata. Grandpa came to this stall for a bowl of noodles every year, then played two boards.' },
+    { scene: 1, bg: 7, zh: '昭和末年的冬天。淺草仲見世後面那條巷子裡，祖父的遊技場已經熄燈三個月了。', ja: '昭和の終わりの冬。浅草・仲見世の裏通りで、祖父の遊技場は三か月前から灯が消えている。', en: 'Winter, late Showa. In the alley behind Asakusa\'s Nakamise, Grandpa\'s parlor has sat dark for three months.' },
+    { scene: 2, bg: 7, zh: '鐵捲門上貼著帝都造幣社的收購通知：全店作價清償，限期半年。簽了字，這塊地明年就是他們的新廠房。', ja: 'シャッターには帝都造幣社の買収通知。全店一括清算、期限は半年。署名すれば、この土地は来年には新工場になる。', en: 'A buyout notice from the Imperial Mint Co. is pasted on the shutter: settle in full within six months. Sign, and the lot becomes their new factory.' },
+    { scene: 3, bg: 7, zh: '祖父當了四十年釘師。台上每一根銅釘都是他一根一根敲進去的——機器排出來的釘陣，彈珠走起來不是這個聲音。', ja: '祖父は四十年の釘師だった。台の真鍮釘は一本ずつ手で打たれたもの。機械が並べた釘では、玉の音がこうはならない。', en: 'Grandpa set pins for forty years. Every brass pin on his board went in by hand; a machine-set board simply does not sound like this.' },
+    { scene: 4, bg: 7, zh: '你沒有錢贖回店面。你有的只有兩樣東西：祖父留下的開元方孔錢，和他寫在帳本背面的一行字。', ja: '店を買い戻す金はない。手元にあるのは二つだけ——形見の開元通宝玉と、帳面の裏に残された一行。', en: 'You have no money to buy the parlor back. You have two things: Grandpa\'s brass coin marble, and one line he left on the back of the ledger.' },
+    { scene: 5, bg: 7, zh: '「帳單是一台一台打平的。」', ja: '「請求書は、一台ずつ返していくものだ。」', en: '"A bill gets paid one board at a time."' },
+    { scene: 6, bg: 7, zh: '全國三百家老店，已經有兩百九十家賣給了帝都。剩下十家還沒簽字——每一家都還留著一張能打的台。', ja: '全国三百の老舗のうち、二百九十は帝都に売られた。残る十軒はまだ署名していない。どこにも、まだ打てる台が一台残っている。', en: 'Of three hundred old parlors, two hundred and ninety have sold to the capital. Ten have not signed, and each still keeps one playable board.' },
+    { scene: 7, bg: 7, zh: '在那些台上把營收打出來，就能一張一張把帳單贖回來。打不出來，店就歸帝都。', ja: 'その台で売上を立てれば、請求書は一枚ずつ取り戻せる。立たなければ、店は帝都のものになる。', en: 'Earn on those boards and you can buy back the bills, one by one. Fall short, and the parlor is theirs.' },
+    { scene: 8, bg: 0, zh: '第一站是博多。祖父每年都來這裡的屋台吃一碗麵，吃完就去打兩台。', ja: '最初は博多。祖父は毎年この屋台で麺を一杯すすり、それから二台打っていった。', en: 'First stop: Hakata. Grandpa came to this stall for a bowl of noodles every year, then played two boards.' },
     { bg: 0, face: 'sp0', whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「你長得像你爺爺。……他那張帳單，我也收到抄本了。」', ja: '「お前、爺さんに似とるな。……あの請求書の写しは、うちにも届いとる。」', en: '"You look like your grandpa. ...A copy of that bill reached me too."' },
     { bg: 0, face: 'sp0', whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「規矩很簡單：台上賺到的錢先還當波的帳單，還不完就收攤。」', ja: '「決まりは単純だ。台で稼いだ金でその波の請求を返す。返せなければ、そこで店じまいだ。」', en: '"The rule is simple. What you earn on the board pays that wave\'s bill. Come up short and you close."' },
     { bg: 0, face: 'sp0', whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「釘子是死的，手是活的。先打一台給我看看。」', ja: '「釘は動かん、動くのは手だ。まず一台打ってみせな。」', en: '"The pins don\'t move. Your hands do. Show me a board."' }
@@ -725,7 +725,7 @@
     { bg: 7, face: 'sp7', whoZh: '淺草町內會長', whoJa: '浅草の町会長', whoEn: 'Asakusa Elder', zh: '「燈籠今晚不熄。你祖父的位子，現在是你的了。」', ja: '「今夜は提灯を消さん。爺さんの席は、もうお前のものだ。」', en: '"The lantern stays lit tonight. Your grandpa\'s seat is yours now."' },
     { bg: 7, zh: '今晚，店裡又響起銅釘的聲音。', ja: '今夜、店にまた真鍮釘の音が響く。', en: 'Tonight, brass pins ring in the parlor again.' }
   ];
-  const storyLines = arr => arr.map(l => ({ bg: l.bg, face: l.face, who: l.whoZh ? L(l.whoZh, l.whoJa, l.whoEn) : '', text: L(l.zh, l.ja, l.en) }));
+  const storyLines = arr => arr.map(l => ({ scene: l.scene, bg: l.bg, face: l.face, who: l.whoZh ? L(l.whoZh, l.whoJa, l.whoEn) : '', text: L(l.zh, l.ja, l.en) }));
 
   const ARTIFACT_LORE = {
     art_sakurajima:  { zh: '博多屋台老闆贈送的火山玄武岩印章，象徵南國職人的第一份肯定。', ja: '博多の親方が贈った溶岩印。南国の職人から認められた最初の証。', en: 'A basalt seal gifted by the Hakata stall owner, marking your first artisan endorsement.' },
@@ -2633,13 +2633,15 @@
     // Chapter 2: 瀨戶
     {
       id: 6, ch: 2, name: '柒 · 海上大鳥居', bills: [850, 2100, 4150], reward: 280,
-      slots: [2, 3, 7, 3, 2], walls: [[278, 220, 165, 325], [278, 220, 391, 325]], movers: [], boss: null,
+      slots: [2, 3, 7, 3, 2], walls: [[22, 205, 140, 285], [536, 205, 416, 285]], movers: [], boss: null,
       buildPegs() {
+        // 2026-12-13 重排：拿掉擋在正中央的屋頂，兩側迴廊把珠子導向會移動的鳥居，鳥居下方的孔都打得到
         return makeNailForest([
-          { x: 155, y: 185, type: 'basic' }, { x: 401, y: 185, type: 'basic' },
-          { x: 115, y: 330, type: 'empty' }, { x: 278, y: 340, type: 'empty' }, { x: 441, y: 330, type: 'empty' },
-          { x: 185, y: 430, type: 'empty' }, { x: 278, y: 430, type: 'basic' }, { x: 371, y: 430, type: 'empty' },
-          { x: 155, y: 530, type: 'basic' }, { x: 278, y: 530, type: 'empty' }, { x: 401, y: 530, type: 'basic' }
+          { x: 180, y: 180, type: 'basic' }, { x: 278, y: 180, type: 'empty' }, { x: 376, y: 180, type: 'basic' },
+          { x: 222, y: 245, type: 'empty' }, { x: 334, y: 245, type: 'empty' },
+          { x: 165, y: 370, type: 'empty' }, { x: 278, y: 360, type: 'basic' }, { x: 391, y: 370, type: 'empty' },
+          { x: 222, y: 430, type: 'empty' }, { x: 334, y: 430, type: 'empty' },
+          { x: 165, y: 525, type: 'basic' }, { x: 278, y: 500, type: 'empty' }, { x: 391, y: 525, type: 'basic' }
         ], this.walls);
       }
     },
@@ -5378,6 +5380,7 @@
       if (closeGuideBtn) closeGuideBtn.textContent = L('關閉手習帳', '閉じる', 'Close');
     }
     if (closeMusicBtn) closeMusicBtn.textContent = L('關閉', '閉じる', 'Close');
+    document.querySelectorAll('.modal-back').forEach(b => { b.textContent = modalBackText(); });
     if (draftModal) {
       const seal = draftModal.querySelector('.hanko-seal');
       const h = draftModal.querySelector('h2');
@@ -6967,6 +6970,16 @@
     h.textContent = text;
     hubContent.appendChild(h);
   }
+  // 彈窗左上角的「‹ 返回」：捲到哪裡都看得到，等同按最下面的關閉
+  function modalBackText() { return L('‹ 返回', '‹ 戻る', '‹ Back'); }
+  function addModalBack(modal, onBack) {
+    const card = modal && modal.querySelector('.modal-card');
+    if (!card) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'modal-back'; b.textContent = modalBackText();
+    b.addEventListener('click', () => { sfxWoodThud(); onBack(); });
+    card.prepend(b);
+  }
   let modeSheetEl = null;
   function closeModeSheet() { if (modeSheetEl) modeSheetEl.classList.add('hidden'); }
   let modeSheetTile = null;
@@ -7131,12 +7144,12 @@
         sheet: () => ({
           story: T(MODE_STORY.dojo, 'online'),
           info: [L('開房拿 4 位數房號，朋友在自己的手機輸入房號加入。你是紅方、朋友是藍方。', '部屋を作って4桁の番号を共有。', 'Create a room and share the 4-digit code.')]
-            .concat(netOk && walletOn() && ladderMyFee() > 0 ? [L(`排位入場費 ${ladderMyFee()}：目前用<b>${ladderFeeKoban() ? '御用金' : '金錠'}</b>付${ladderFeeKoban() && walletGold() < ladderMyFee() ? '（御用金不夠，這場會改扣金錠）' : ''}。`, `入場料 ${ladderMyFee()}：<b>${ladderFeeKoban() ? '御用金' : '金塊'}</b>で支払い。`, `Entry fee ${ladderMyFee()}: paying with <b>${ladderFeeKoban() ? 'Koban' : 'ingots'}</b>.`)] : []),
+            .concat(netOk && walletOn() && ladderMyFee() > 0 ? [L(`排位入場費 ${ladderFeeKoban() ? feeInKoban(ladderMyFee()) : ladderMyFee()}：目前用<b>${ladderFeeKoban() ? '御用金' : '金錠'}</b>付${ladderFeeKoban() && walletGold() < feeInKoban(ladderMyFee()) ? '（御用金不夠，這場會改扣金錠）' : ''}。`, `入場料 ${ladderFeeKoban() ? feeInKoban(ladderMyFee()) : ladderMyFee()}：<b>${ladderFeeKoban() ? '御用金' : '金塊'}</b>で支払い。`, `Entry fee ${ladderFeeKoban() ? feeInKoban(ladderMyFee()) : ladderMyFee()}: paying with <b>${ladderFeeKoban() ? 'Koban' : 'ingots'}</b>.`)] : []),
           rules: vsRules,
           buttons: [netOk && !ladderCanPayFee()
             ? { label: L(`金錠不足（入場費 ${ladderMyFee()} 錠）`, `金塊不足（入場料 ${ladderMyFee()}）`, `Need ${ladderMyFee()} ingots to enter`), disabled: true, cls: 'secondary' }
             : netOk
-            ? { label: L('開房／加入', '部屋を作る／参加', 'Host / Join'), sub: ladderMyFee() ? (ladderFeeByKoban(ladderMyFee()) ? L(`排位入場費 ${ladderMyFee()} 御用金`, `入場料 御用金 ${ladderMyFee()}`, `Entry fee ${ladderMyFee()} Koban`) : L(`排位入場費 ${ladderMyFee()} 錠`, `入場料 ${ladderMyFee()}`, `Entry fee ${ladderMyFee()}`)) : '', onClick: () => netShow('menu') }
+            ? { label: L('開房／加入', '部屋を作る／参加', 'Host / Join'), sub: ladderMyFee() ? (ladderFeeByKoban(ladderMyFee()) ? L(`排位入場費 ${feeInKoban(ladderMyFee())} 御用金`, `入場料 御用金 ${feeInKoban(ladderMyFee())}`, `Entry fee ${feeInKoban(ladderMyFee())} Koban`) : L(`排位入場費 ${ladderMyFee()} 錠`, `入場料 ${ladderMyFee()}`, `Entry fee ${ladderMyFee()}`)) : '', onClick: () => netShow('menu') }
             : { label: L('連線伺服器尚未設定', 'サーバー未設定', 'Server not configured'), disabled: true, cls: 'secondary' }]
             .concat(netOk && walletOn() && ladderMyFee() > 0 ? [{
               label: ladderFeeKoban() ? L('入場費改回金錠付', '入場料を金塊に戻す', 'Pay fees with ingots') : L('入場費改用御用金付', '入場料を御用金で払う', 'Pay fees with Koban'), cls: 'secondary',
@@ -7380,11 +7393,12 @@
     w.season = st.season || ''; w.test = st.test !== false; w.synced = Date.now();
     w.monthlyUntil = st.monthly_until || ''; w.memberUntil = st.member_until || '';
     if (st.code) w.code = String(st.code);
+    w.feeRate = Number(st.fee_rate) || 1; // 入場費 1 御用金抵幾錠（伺服器還沒更新就是 1）
     w.xchToday = Number(st.xch_today) || 0; w.giftsToday = Number(st.gifts_today) || 0;
     // 換金錠：伺服器記這支手機累計換了多少，手機補上還沒拿到的差額（回應掉了也會在下次同步補）
     if (st.gem_out != null) {
       const out = Number(st.gem_out) || 0, got = Number(save.walletGemIn) || 0;
-      if (out > got) { save.gems += out - got; hubGemsEl.textContent = save.gems; }
+      if (out > got) { save.gems += (out - got) * XCH_RATE; hubGemsEl.textContent = save.gems; }
       save.walletGemIn = Math.max(got, out);
     }
     const has = pre => w.owned.filter(k => k.startsWith(pre)).map(k => k.slice(pre.length));
@@ -7514,6 +7528,7 @@
       vsGiftEl.innerHTML = '<div class="modal-card vs-gift-card"><div class="hanko-seal">贈</div><h2></h2><div class="vs-gift-body"></div><div class="modal-actions"><button class="enamel-btn secondary" type="button"></button></div></div>';
       vsModal.parentNode.appendChild(vsGiftEl);
       vsGiftEl.querySelector('.modal-actions button').addEventListener('click', () => vsGiftEl.classList.add('hidden'));
+      addModalBack(vsGiftEl, () => vsGiftEl.classList.add('hidden'));
       vsGiftEl.addEventListener('click', e => { if (e.target === vsGiftEl) vsGiftEl.classList.add('hidden'); });
     }
     const key = `${cat}:${it.id}`;
@@ -7585,6 +7600,7 @@
       friendsEl.innerHTML = '<div class="modal-card friends-card"><div class="hanko-seal">友</div><h2></h2><div class="friends-body"></div><div class="modal-actions"><button class="enamel-btn secondary" type="button"></button></div></div>';
       vsModal.parentNode.appendChild(friendsEl);
       friendsEl.querySelector('.modal-actions button').addEventListener('click', closeFriends);
+      addModalBack(friendsEl, closeFriends);
       friendsEl.addEventListener('click', e => { if (e.target === friendsEl) closeFriends(); });
     }
     friendsDel = null;
@@ -7729,34 +7745,38 @@
     });
   }
 
-  // ---- 御用金換金錠：1 比 1，不設上限（使用者 2026-12-08 拍板；金錠是單機用的，換了不能換回） ----
+  // ---- 御用金換金錠：1 比 5，不設上限（使用者 2026-12-13 從 1:1 改成 1:5；金錠是單機用的，換了不能換回） ----
+  // 伺服器只記「這支手機累計花了多少御用金去換」，乘幾倍由這裡算，所以改匯率不用動資料庫
+  const XCH_RATE = 5;
+  function xchBtn(n, cls, isAll) {
+    const ok = n > 0 && n <= walletGold(), get = (n * XCH_RATE).toLocaleString();
+    return {
+      label: isAll ? L(`全部換成 ${get} 金錠`, `全部 ${get} 金塊に`, `All for ${get} ingots`) : L(`換 ${get} 金錠`, `金塊 ${get}`, `Get ${get} ingots`),
+      sub: L(`花 ${n.toLocaleString()} 御用金`, `御用金 ${n.toLocaleString()}`, `${n.toLocaleString()} Koban`),
+      cls: ok ? cls : 'secondary', disabled: !ok,
+      onClick: () => walletDo('sp_exchange', { p_n: n, p_dev: walletDev() }, () => { sfxChinJara(); walletToast(L(`金錠 +${get}`, `金塊 +${get}`, `Ingots +${get}`)); renderHub(); })
+    };
+  }
   function xchTile() {
     const all = Math.floor(walletGold() / 10) * 10;
     return {
       icon: 'ingot', title: L('換金錠', '金塊に両替', 'Get Ingots'),
-      tag: L('御用金換金錠', '御用金→金塊', 'Koban → ingots'), badge: '1:1',
+      tag: L('御用金換金錠', '御用金→金塊', 'Koban → ingots'), badge: `1:${XCH_RATE}`,
       sheet: () => ({
         info: [
-          L('御用金 1 換金錠 1，沒有上限。金錠是單機用的（升級、彈珠、唱片、關卡與排位入場費），換了就不能換回來。', '御用金1を金塊1に。上限なし。金塊は一人用（強化・玉・曲・入場料）で、戻せません。', '1 Koban = 1 ingot, no limit. Ingots are for solo play and fees; this cannot be undone.'),
+          L(`御用金 1 換金錠 ${XCH_RATE}，沒有上限。金錠是單機用的（升級、彈珠、唱片、關卡與排位入場費），換了就不能換回來。`, `御用金1を金塊${XCH_RATE}に。上限なし。金塊は一人用（強化・玉・曲・入場料）で、戻せません。`, `1 Koban = ${XCH_RATE} ingots, no limit. Ingots are for solo play and fees; this cannot be undone.`),
           L(`持有 <i class="koban-mini"></i><b>${walletGold().toLocaleString()}</b>`, `所持 <b>${walletGold().toLocaleString()}</b>`, `You have <b>${walletGold().toLocaleString()}</b>`)
         ],
-        buttons: [100, 500, 1000].map(n => {
-          const ok = n <= walletGold();
-          return {
-            label: L(`換 ${n.toLocaleString()} 金錠`, `${n.toLocaleString()} 両替`, `Get ${n.toLocaleString()}`), cls: ok ? 'primary' : 'secondary', disabled: !ok,
-            onClick: () => walletDo('sp_exchange', { p_n: n, p_dev: walletDev() }, () => { sfxChinJara(); walletToast(L(`金錠 +${n}`, `金塊 +${n}`, `Ingots +${n}`)); renderHub(); })
-          };
-        }).concat(all > 0 && ![100, 500, 1000].includes(all) ? [{
-          label: L(`全部換（${all.toLocaleString()}）`, `全部（${all.toLocaleString()}）`, `All (${all.toLocaleString()})`), cls: 'secondary',
-          onClick: () => walletDo('sp_exchange', { p_n: all, p_dev: walletDev() }, () => { sfxChinJara(); walletToast(L(`金錠 +${all}`, `金塊 +${all}`, `Ingots +${all}`)); renderHub(); })
-        }] : []).concat([{ label: L('去御用金兌換所', '御用金両替所へ', 'Open the Koban Exchange'), cls: 'secondary', onClick: goShop }])
+        buttons: [20, 100, 200].map(n => xchBtn(n, 'primary')).concat(all > 200 ? [xchBtn(all, 'secondary', true)] : []).concat([{ label: L('去御用金兌換所', '御用金両替所へ', 'Open the Koban Exchange'), cls: 'secondary', onClick: goShop }])
       })
     };
   }
 
   // ---- 排位入場費改付御用金（玩家自己切換；御用金不夠就照舊扣金錠） ----
   function ladderFeeKoban() { return walletOn() && !!save.feeKoban; }
-  function ladderFeeByKoban(fee) { return fee > 0 && ladderFeeKoban() && walletGold() >= fee; }
+  // 用御用金付入場費：照兌換率折算、無條件進位，折算率以伺服器給的為準
+  function feeInKoban(fee) { return Math.ceil(fee / (walletState().feeRate || 1)); }
+  function ladderFeeByKoban(fee) { return fee > 0 && ladderFeeKoban() && walletGold() >= feeInKoban(fee); }
   function ladderCanPayFee() { const f = ladderMyFee(); return f <= 0 || save.gems >= f || ladderFeeByKoban(f); }
 
   // ===== 儲錢罐：對戰贏了往罐子裡存金錠，付費打開全部帶走（規格第 10.4 節）=====
@@ -8688,6 +8708,23 @@
   const storySkipBtn = document.getElementById('storySkipBtn');
   const storyFace = document.getElementById('storyFace');
   let storyCurFace = null;
+  const storyStage = document.getElementById('storyStage');
+  let storyCurScene = 0;
+  // 序章紙芝居：有 scene 的台詞在木框裡換一張畫（舊的往旁邊抽走），沒有的收起木框
+  function storySetScene(n) {
+    if (!storyStage || n === storyCurScene) return;
+    storyCurScene = n;
+    const win = storyStage.querySelector('.story-stage-win');
+    const cv = n && window.drawPrologueScene ? document.createElement('canvas') : null;
+    const ok = !!cv && window.drawPrologueScene(cv, n, save.settings.lang);
+    storyStage.classList.toggle('hidden', !ok);
+    storyScene.classList.toggle('has-stage', ok);
+    if (!ok) { win.innerHTML = ''; return; }
+    win.querySelectorAll('.out').forEach(o => o.remove());
+    const old = win.lastElementChild;
+    if (old) { old.className = 'out'; setTimeout(() => old.remove(), 520); cv.className = 'in'; }
+    win.appendChild(cv);
+  }
   let storyOpen = false;
   let storyQueue = [];
   let storyIdx = 0;
@@ -8705,6 +8742,8 @@
     storyDefBg = opts.bg || 0;
     storyCurBg = -1;
     storyCurFace = null;
+    storyCurScene = -1;
+    if (storyStage) storyStage.querySelector('.story-stage-win').innerHTML = '';
     storyHint = opts.endHint || '';
     storyDone = onDone || null;
     storyBadge.textContent = opts.badge || '';
@@ -8727,6 +8766,7 @@
       void storyBg.offsetWidth;
       storyBg.classList.add('story-pan');
     }
+    storySetScene(line.scene || 0);
     if (storyFace) {
       const f = line.face || null;
       if (f !== storyCurFace) {
@@ -8742,6 +8782,10 @@
     storyNext.textContent = '';
     storyFull = line.text || '';
     let n = 0;
+    // 先用整句量好高度，打字時對話框才不會一路長高、把上面的畫擠小
+    storyText.style.minHeight = '';
+    storyText.textContent = storyFull;
+    storyText.style.minHeight = `${storyText.offsetHeight}px`;
     storyText.textContent = '';
     if (storyTyping) clearInterval(storyTyping);
     storyTyping = setInterval(() => {
@@ -9138,6 +9182,9 @@
           const b = document.getElementById(bid);
           if (m && b && !m.classList.contains('hidden')) { e.preventDefault(); b.click(); return; }
         }
+        // 其他有「‹ 返回」的彈窗（好友、送禮、排行榜、覆盤、名札、線上房間）
+        const back = [...document.querySelectorAll('.modal:not(.hidden) .modal-back')].pop();
+        if (back) { e.preventDefault(); back.click(); }
       }
     });
   }
@@ -10942,7 +10989,7 @@
   const VS_FIXED_DT = 1 / 120;
   // 對戰模擬版本：只要改到會影響對戰結果的程式（物理、規則、亂數用法），就要加 1。
   // 賽後驗證伺服器只裁定同版本的對局，版本不同時退回「雙方回報一致才計分」。
-  const VS_SIM_VER = 1;
+  const VS_SIM_VER = 2; // 2：第七關（海上大鳥居）盤面重排
   let vsAcc = 0;
   function vsSimStep() {
     const vs = run.vs;
@@ -11612,7 +11659,9 @@
       vsReviewEl.className = 'modal vs-review-modal';
       vsReviewEl.innerHTML = '<div class="modal-card vs-review-card"><div class="hanko-seal">覆盤</div><h2></h2><div class="vs-rv-body"></div><div class="modal-actions"><button class="enamel-btn secondary" type="button"></button></div></div>';
       vsModal.parentNode.appendChild(vsReviewEl);
-      vsReviewEl.querySelector('.modal-actions button').addEventListener('click', () => { vsReviewEl.classList.add('hidden'); vsModal.classList.remove('hidden'); });
+      const closeReview = () => { vsReviewEl.classList.add('hidden'); vsModal.classList.remove('hidden'); };
+      vsReviewEl.querySelector('.modal-actions button').addEventListener('click', closeReview);
+      addModalBack(vsReviewEl, closeReview);
     }
     vsReviewEl.querySelector('.hanko-seal').textContent = L('覆盤', '振返り', 'REVIEW');
     vsReviewEl.querySelector('h2').textContent = L('對局覆盤', '対局の振り返り', 'Match Review');
@@ -11668,10 +11717,10 @@
     walletRefresh(() => { if (vsShopOpen()) renderVsShop(); });
     updateHubKoban();
     el.querySelector('.vs-shop-gems').innerHTML = walletOn()
-      ? `<i class="koban-mini"></i>` + L(`持有御用金 ${walletGold().toLocaleString()}　·　「我」＝線上與同機紅方，「藍」＝同機藍方`, `所持御用金 ${walletGold().toLocaleString()}　·　「自分」＝オンライン／赤、「青」＝二人対戦の青`, `Koban ${walletGold().toLocaleString()} · "Me" = online & local Red, "Blue" = local Blue`)
+      ? `<i class="koban-mini"></i>` + L(`持有御用金 ${walletGold().toLocaleString()}　·　「2P」＝同一台手機雙人對戰時，藍方用的外觀`, `所持御用金 ${walletGold().toLocaleString()}　·　「2P」＝一台で二人対戦するときの青側`, `Koban ${walletGold().toLocaleString()} · "2P" = Blue side in same-device matches`)
         + (vsShopGiftTo ? `<span class="vs-shop-giftto">${L(`挑一件送給 <b>${escHtml(vsShopGiftTo.name)}</b>：按外觀下面的「送」`, `<b>${escHtml(vsShopGiftTo.name)}</b> への贈り物を選んで「贈」`, `Pick a gift for <b>${escHtml(vsShopGiftTo.name)}</b> and tap Gift`)}<button type="button" class="vs-shop-giftto-x">${L('取消', '取消', 'Cancel')}</button></span>` : '')
         + (walletState().code ? `<span class="vs-shop-code">${L('我的好友碼', '私のコード', 'My code')} <b>${walletState().code}</b><button type="button" class="vs-shop-friends">${L('好友名冊 ›', '友達名簿 ›', 'Friends ›')}</button><small>${L('朋友輸入這個碼就能加你、送你外觀', '友達がこのコードで追加・贈答できます', 'Friends use it to add you and send gifts')}</small></span>` : '')
-      : L(`持有金錠 ${save.gems}　·　「我」＝線上與同機紅方，「藍」＝同機藍方`, `所持金塊 ${save.gems}　·　「自分」＝オンライン／赤、「青」＝二人対戦の青`, `Ingots ${save.gems} · "Me" = online & local Red, "Blue" = local Blue`);
+      : L(`持有金錠 ${save.gems}　·　「2P」＝同一台手機雙人對戰時，藍方用的外觀`, `所持金塊 ${save.gems}　·　「2P」＝一台で二人対戦するときの青側`, `Ingots ${save.gems} · "2P" = Blue side in same-device matches`);
     { const x = el.querySelector('.vs-shop-giftto-x'); if (x) x.addEventListener('click', () => { vsShopGiftTo = null; renderVsShop(); }); }
     { const fb = el.querySelector('.vs-shop-friends'); if (fb) fb.addEventListener('click', () => openFriends()); }
     const body = el.querySelector('.vs-shop-body');
@@ -11774,14 +11823,21 @@
           });
           act.appendChild(buy);
         } else {
+          // 使用中的再按一次就拿下（換回該類的預設款）；「2P」是同一台手機雙人對戰時藍方用的
+          const base = VS_COS[cat][0].id;
           [0, 1].forEach(i => {
             const on = save.vsCos.equip[i][cat] === it.id;
+            const isBase = it.id === base;
             const eb = document.createElement('button');
             eb.type = 'button';
             eb.className = `enamel-btn ${on ? 'active-eq' : 'secondary'} vs-shop-eq vs-shop-eq-${i}`;
-            eb.textContent = i === 0 ? L('我', '自分', 'Me') : L('藍', '青', 'Blue');
-            eb.disabled = on;
-            eb.addEventListener('click', () => { save.vsCos.equip[i][cat] = it.id; persist(); renderVsShop(); });
+            eb.textContent = i === 0
+              ? (on ? (isBase ? L('使用中', '使用中', 'In use') : L('拿下', '外す', 'Remove')) : L('使用', '使う', 'Use'))
+              : (on && !isBase ? L('2P 拿下', '2P 外す', '2P off') : '2P');
+            eb.title = i === 0 ? L('自己用的外觀', '自分の装飾', 'Your own look') : L('同一台手機雙人對戰時，藍方用的外觀', '一台で二人対戦するときの青側', 'Blue side in same-device matches');
+            eb.disabled = on && isBase;
+            eb.setAttribute('aria-pressed', String(on));
+            eb.addEventListener('click', () => { save.vsCos.equip[i][cat] = on ? base : it.id; persist(); sfxWoodThud(); renderVsShop(); });
             act.appendChild(eb);
           });
         }
@@ -12495,7 +12551,7 @@
       if (fee > 0) { save.gems -= fee; persist(); hubGemsEl.textContent = save.gems; }
     };
     if (ladderFeeByKoban(feeAll)) {
-      vs.ladderFeePaid = feeAll; vs.ladderFeeKoban = true;
+      vs.ladderFeePaid = feeInKoban(feeAll); vs.ladderFeeKoban = true;
       walletRpc('sp_pay_fee', { p_match: vs.matchId }).catch(payGems);
     } else payGems();
     const body = { p_match: vs.matchId, p_id: save.ladder.id, p_secret: save.ladder.secret || '', p_opp: lids[1 - net.side] };
@@ -12668,7 +12724,9 @@
       ladderEl.className = 'modal ladder-modal';
       ladderEl.innerHTML = '<div class="modal-card ladder-card"><div class="hanko-seal">番付</div><h2></h2><p class="ladder-me"></p><ol class="ladder-list"></ol><p class="ladder-tiers"></p><div class="modal-actions"><button class="enamel-btn secondary" type="button"></button></div></div>';
       vsModal.parentNode.appendChild(ladderEl);
-      ladderEl.querySelector('.modal-actions button').addEventListener('click', () => { ladderEl.classList.add('hidden'); renderHub(); });
+      const closeLadder = () => { ladderEl.classList.add('hidden'); renderHub(); };
+      ladderEl.querySelector('.modal-actions button').addEventListener('click', closeLadder);
+      addModalBack(ladderEl, closeLadder);
     }
     ladderEl.classList.remove('hidden');
     ladderEl.querySelector('h2').textContent = L('線上排位番付', 'オンライン番付', 'Online Ranking');
@@ -15481,6 +15539,9 @@
     settingsModal.classList.remove('hidden');
   });
   closeSettingsBtn.addEventListener('click', () => settingsModal.classList.add('hidden'));
+  [[settingsModal, closeSettingsBtn], [musicModal, closeMusicBtn], [guideModal, closeGuideBtn], [netModal, netCloseBtn]].forEach(([m, btn]) => addModalBack(m, () => btn.click()));
+  // 名札彈窗：沒改名就直接返回；第一次取名還沒有名字時用預設名
+  addModalBack(nameModal, () => { if (save.playerName) nameModal.classList.add('hidden'); else submitPlayerName(); });
   const accountRow = document.getElementById('accountRow');
   function renderAccountRow() {
     if (!accountRow) return;
