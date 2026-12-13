@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=100" />
+  <link rel="stylesheet" href="style.css?v=103" />
 </head>
 <body data-theme="kachiiro-yakou">
   <!-- Shared Atmospheric Altar Backdrop (Rotating Japanese Compass + Drifting Spirit Dust) -->
@@ -299,16 +299,22 @@
     <!-- Minimal Bottom Dock (Playing Mode) -->
     <footer class="toolbar" id="playToolbar">
       <div class="toolbar-upper">
-        <div class="tap-legend" aria-label="點格子的順序">
+        <div class="brush-switch" id="brushSwitch" role="group" aria-label="筆的模式">
+          <button class="bs-btn is-on" type="button" data-brush="ink">墨筆</button>
+          <button class="bs-btn" type="button" data-brush="memo">記號</button>
+        </div>
+        <div class="tap-legend" id="tapLegend" aria-label="點格子的順序">
           <span class="tap-step"><span class="brush-mark mark-seal"></span>封印</span>
           <span class="tap-arrow">→</span>
           <span class="tap-step"><span class="brush-mark mark-safe"></span>安全</span>
           <span class="tap-arrow">→</span>
           <span class="tap-step">清空</span>
         </div>
+        <button class="tool-chip" id="itemBtn" type="button" aria-haspopup="true" aria-expanded="false">道具</button>
         <div class="seal-checklist" id="sealChecklist" aria-live="polite"></div>
         <div class="spirit-power hidden" id="spiritPower" title="剩餘靈火"></div>
       </div>
+      <div class="item-pop hidden" id="itemPop" role="dialog" aria-label="道具袋"></div>
       <div class="action-group">
         <button class="act-btn util-btn" id="undoBtn" type="button" title="復原" aria-label="復原">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -654,8 +660,8 @@
           <div class="rule-item">
             <div class="rule-icon-box" id="ruleIconFlame"></div>
             <div>
-              <div class="rule-item-title">靈火與天眼通</div>
-              <div class="rule-item-desc" data-i18n>紅線閉合但不符法則時發動，會消耗 1 盞靈火；紅線沒閉合不會扣。天眼通每關免費一次，之後每次消耗 30 勾玉。無盡委託靈火耗盡就從第 1 夜重來，可以先到古社請一張「續命符」。</div>
+              <div class="rule-item-title">發動失敗、靈火與天眼通</div>
+              <div class="rule-item-desc" data-i18n>紅線閉合但不符法則時發動，<strong>算一次失誤</strong>（紅線沒閉合不算）；失誤會吃掉無傷獎勵與每日朱印。天眼通每關免費一次，之後每次消耗 30 勾玉。<strong>靈火只在夜巡（無盡委託）才有</strong>：三盞，失誤一次滅一盞，滅光就從第 1 夜重來，可以先到事務所請一張「續命符」。</div>
             </div>
           </div>
           <div class="rule-item">
@@ -663,6 +669,20 @@
             <div>
               <div class="rule-item-title">每日急件的朱印</div>
               <div class="rule-item-desc" data-i18n>每日急件第一次封印時結算朱印：發動失敗與天眼通各算一次失誤，<strong>零失誤 3 枚、兩次以內 2 枚、其餘 1 枚</strong>。退出重來不會清掉失誤，重玩也不改成績。</div>
+            </div>
+          </div>
+          <div class="rule-item">
+            <div class="rule-icon-box rule-icon-seal" aria-hidden="true">記</div>
+            <div>
+              <div class="rule-item-title">記號筆（盤面左下角）</div>
+              <div class="rule-item-desc" data-i18n>切到「記號」之後，點空格會留下<strong>？（還在猜）</strong>，再點變成<strong>釘（已確定）</strong>——釘住的格子墨筆塗不到，不怕拖曳時手滑改掉；點符紙則是把<strong>數過的數字劃掉</strong>。記號不進判定、不扣勾玉、也不算失誤，過關後自動收起。</div>
+            </div>
+          </div>
+          <div class="rule-item">
+            <div class="rule-icon-box rule-icon-seal" aria-hidden="true">具</div>
+            <div>
+              <div class="rule-item-title">隨身道具（盤面右下角「道具」）</div>
+              <div class="rule-item-desc" data-i18n><strong>身代紙人</strong>替你擋下一次發動失敗（不算失誤）；<strong>照膽鏡</strong>只說「現在有幾格塗錯」，不說是哪幾格；<strong>淨鹽</strong>把塗錯的格子洗回空白，但不會告訴你正解。道具不算天眼通，不過價錢都比無傷獎勵貴——是拿來救急的，不是拿來刷勾玉的。到事務所「道具」分頁補貨。</div>
             </div>
           </div>
         </div>
@@ -686,23 +706,27 @@
       <div class="zukan-tabs washi-tabs">
         <button class="zukan-tab washi-tab active" id="tabGalleryBtn" type="button">妖怪</button>
         <button class="zukan-tab washi-tab" id="tabLevelsBtn" type="button">封印案件</button>
+        <button class="zukan-tab washi-tab" id="tabClientsBtn" type="button">委託人</button>
         <button class="zukan-tab washi-tab" id="tabStoryBtn" type="button">劇情回顧</button>
       </div>
       <div class="yokai-gallery washi-scroll" id="yokaiGallery"></div>
       <div class="yokai-detail-box hidden" id="yokaiDetailBox"></div>
       <div class="level-list washi-scroll hidden" id="levelList"></div>
+      <div class="client-book washi-scroll hidden" id="clientBook"></div>
       <div class="story-archive washi-scroll hidden" id="storyArchive"></div>
     </div>
   </div>
 
   <script src="levels.js?v=28"></script>
+  <script src="gaiden.js?v=1"></script>
+  <script src="clients.js?v=1"></script>
   <script src="solver.js?v=25"></script>
   <script src="generator.js?v=23"></script>
   <script src="daily.js?v=18"></script>
   <script src="poke-sfx.js?v=2"></script>
   <script src="audio.js?v=19"></script>
   <script src="platform.js?v=4"></script>
-  <script src="game.js?v=97"></script>
+  <script src="game.js?v=99"></script>
   <script src="cloud.js?v=2"></script>
   <script src="i18n/en.js?v=39"></script>
   <script src="i18n/ja.js?v=39"></script>
