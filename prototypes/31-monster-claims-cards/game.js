@@ -451,16 +451,16 @@ const RELIC_ICONS = {
 };
 
 const RELICS = L([
-  { id: 'skull', name: '骷髏紙鎮', desc: '每週前 2 次讓保戶減少的選擇，少退保 1 位；並看穿「保戶」精確增減。' },
-  { id: 'lens', name: '稽查放大鏡', desc: '抓包無保單升級為「現金 +3、勇者 −1、準備金 +3」，可疑申請書浮現墨漬，並看穿「勇者」精確增減。' },
-  { id: 'slimePot', name: '招財史萊姆盆栽', desc: '保戶達 8 位以上時，每天打烊保費額外 +1；並看穿「保戶」精確增減。' },
+  { id: 'skull', name: '骷髏紙鎮', desc: '每週前 2 次讓保戶減少的選擇，少退保 1 位。' },
+  { id: 'lens', name: '稽查放大鏡', desc: '抓包無保單升級為「現金 +3、勇者 −1、準備金 +3」，可疑申請書浮現墨漬。' },
+  { id: 'slimePot', name: '招財史萊姆盆栽', desc: '保戶達 8 位以上時，每天打烊保費額外 +1。' },
   { id: 'inkPad', name: '雙層法務印泥', desc: '每週法務藍章免費額度 +2、蓋藍章獲「現金 +1」，並標示可學新條款的「新判例」選項。' },
-  { id: 'crowPerch', name: '公關烏鴉架', desc: '週末勇者升級減為 +1（領取時勇者 ≥ 5 立即 −1）；並看穿「勇者」精確增減。' },
+  { id: 'crowPerch', name: '公關烏鴉架', desc: '週末勇者升級減為 +1（領取時勇者 ≥ 5 立即 −1）。' },
   { id: 'abacus', name: '哥布林算盤', desc: '每週前 2 次花費現金 2 以上的選項減免 1 點。' },
-  { id: 'piggy', name: '寶箱怪存錢筒', desc: '每累積 2 次讓保戶增加的選擇自動獲「現金 +1」；並看穿「保戶」精確增減。' },
-  { id: 'incense', name: '安眠薰香爐', desc: '突襲理賠門檻提高 2 點（勇者 7 才 1 件突襲）；並看穿「勇者」精確增減。' },
+  { id: 'piggy', name: '寶箱怪存錢筒', desc: '每累積 2 次讓保戶增加的選擇自動獲「現金 +1」。' },
+  { id: 'incense', name: '安眠薰香爐', desc: '突襲理賠門檻提高 2 點（勇者 7 才 1 件突襲）。' },
   { id: 'knife', name: '黑曜石裁紙刀', desc: '魔王指令達成額外 +2、未達成免扣（領取時現金 +1）。' },
-  { id: 'ledger', name: '會計骷髏的帳本', desc: '一次看穿「保戶・勇者」的精確增減；每週五結算若現金介於 5～8，額外獲「現金 +1」。' },
+  { id: 'ledger', name: '會計骷髏的帳本', desc: '每週五結算若現金介於 5～8，額外獲「現金 +1」。' },
   { id: 'goldStamp', name: '純金鑲鑽大印章', desc: '每次蓋章額外獲 +120 業績分；主動蓋法務藍章時連擊數 +2。' },
   { id: 'memeBoard', name: '魔界八卦佈告欄', desc: '處理「魔界大小事」額外獲 +200 業績分；每日打烊依保戶數加贈口碑分。' },
   { id: 'vipBell', name: '黃金搖鈴', desc: 'VIP 大單與抓詐保的業績分翻倍（×2）；領取時立即獲防禦準備金 +2G。' },
@@ -497,13 +497,7 @@ function policyMod(k) {
 }
 
 const METER_ICON = { g: 'i-gold', c: 'i-monster', t: 'i-hero' };
-// 現金永遠顯示精確金額；保戶與勇者只提示方向與幅度（•／••），拿到對應小物才看得到精確數字
-function canSeeExact(k) {
-  if (k === 'g' || hasRelic('ledger')) return true;
-  if (k === 'c') return hasRelic('skull') || hasRelic('piggy') || hasRelic('slimePot');
-  if (k === 't') return hasRelic('crowPerch') || hasRelic('incense') || hasRelic('lens');
-  return false;
-}
+// 2026-12-13：選項上一律不顯示數字（現金也一樣），只給方向箭頭；兩個箭頭＝影響大
 
 const NOT_CLIENT = new Set(['hero', 'guild', 'union', 'mayor', 'tour', 'heroMom', 'isekai', 'bard', 'merchant', 'king', 'mom', 'imp', 'accountant', 'intern', 'chef', 'reporter']);
 const CLIENT_POOL = Object.keys(WHO).filter(k => !NOT_CLIENT.has(k) && k !== 'mimicUnion');
@@ -2292,9 +2286,6 @@ function fxText(fx, opt = null) {
     const d = fx[k];
     const bad = k === 't' ? d > 0 : d < 0;
     const tone = bad ? 'neg' : 'pos';
-    if (canSeeExact(k)) {
-      return `<span class="fx-tag ${tone}" title="${METER_NAME[k]}"><svg class="fx-ico"><use href="#${METER_ICON[k]}"/></svg>${d > 0 ? '+' : '−'}${Math.abs(d)}</span>`;
-    }
     const dir = d > 0 ? '↑' : '↓';
     const mag = Math.abs(d) >= 2 ? dir : '';  // 兩個箭頭＝影響大
     return `<span class="fx-tag fuzzy ${tone}" title="${T('{0}{1}', METER_NAME[k], d > 0 ? T('上升') : T('下降'))}"><svg class="fx-ico"><use href="#${METER_ICON[k]}"/></svg>${dir}${mag}</span>`;

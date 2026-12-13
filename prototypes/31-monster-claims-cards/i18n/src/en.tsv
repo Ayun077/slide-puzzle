@@ -2221,3 +2221,10 @@
 2220	M,T,W,T,F
 2221	Week {0}
 2222	Pay
+2223	First 2 choices each week that lose Clients lose 1 fewer.
+2224	Fraud busts upgrade to Cash +3, Heroes −1, Reserve +3; suspect forms show ink stains.
+2225	When Clients reach 8+, daily closing premiums gain +1 extra.
+2226	Weekend hero level-up drops to +1 (if Heroes ≥ 5 on pickup, −1 now).
+2227	Every 2 choices that gain Clients grant Cash +1.
+2228	Raises Raid Claim hero threshold by 2 (1 raid at Heroes 7).
+2229	Friday closing grants Cash +1 if Cash is 5–8.
