@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=105" />
+  <link rel="stylesheet" href="style.css?v=106" />
 </head>
 <body data-theme="kachiiro-yakou">
   <!-- Shared Atmospheric Altar Backdrop (Rotating Japanese Compass + Drifting Spirit Dust) -->
@@ -324,20 +324,6 @@
       <div class="item-pop hidden" id="itemPop" role="dialog" aria-label="道具袋"></div>
       <div class="action-group stage-shelf">
         <span class="stage-plank" aria-hidden="true"></span>
-        <button class="act-btn util-btn" id="undoBtn" type="button" title="復原" aria-label="復原">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 14L4 9l5-5" />
-            <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
-          </svg>
-          <span class="sr-only">復原</span>
-        </button>
-        <button class="act-btn util-btn" id="resetBtn" type="button" title="重置" aria-label="重置">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-            <path d="M3 3v5h5" />
-          </svg>
-          <span class="sr-only">重置</span>
-        </button>
         <button class="act-btn cast-btn" id="castBtn" type="button">結界發動</button>
         <button class="act-btn hint-btn" id="hintBtn" type="button">天眼通</button>
       </div>
@@ -511,7 +497,7 @@
 
   <!-- Victory Lore Overlay -->
   <div class="overlay" id="victoryOverlay">
-    <div class="modal-card victory-card">
+    <div class="modal-card washi-card letter-card victory-card">
       <div class="victory-badge">結界發動・委託結案</div>
       <h2 class="victory-title" id="victoryTitle">末班車的紅線</h2>
       <div class="aftermath-box hidden" id="victoryAftermathBox">
@@ -552,7 +538,7 @@
 
   <!-- 點亮提燈（第 3／6 夜） -->
   <div class="overlay" id="lampOverlay">
-    <div class="modal-card victory-card lamp-card">
+    <div class="modal-card washi-card letter-card victory-card lamp-card">
       <div class="victory-badge" id="lampBadge"></div>
       <span class="yl lit big"><b id="lampChar"></b></span>
       <h2 class="victory-title" id="lampTitle"></h2>
@@ -570,7 +556,7 @@
   <div class="overlay" id="dawnOverlay">
     <div class="dawn-sun"></div><div class="dawn-hill"></div>
     <div class="dawn-head"><h2>天明</h2><p>九夜巡畢・百鬼退散</p></div>
-    <div class="modal-card victory-card dawn-card">
+    <div class="modal-card washi-card letter-card victory-card dawn-card">
       <div class="dawn-stamp">天明</div>
       <div class="victory-badge">夜巡結案</div>
       <div class="dawn-stats">
@@ -585,7 +571,7 @@
   </div>
 
   <div class="overlay" id="failOverlay">
-    <div class="modal-card fail-card">
+    <div class="modal-card washi-card letter-card fail-card">
       <div class="fail-badge">靈火燒盡・結界反噬</div>
       <h2 class="fail-title">妖怪掙脫了封印</h2>
       <p class="fail-desc">三盞靈火都燒完了。陣形還留在盤上，補滿靈火後，從閃紅的地方改起。</p>
@@ -601,10 +587,10 @@
 
   <!-- Illustrated Rules / 結界法則圖鑑 Modal -->
   <div class="overlay" id="rulesOverlay">
-    <div class="modal-card rules-card">
+    <div class="modal-card washi-card rules-card">
       <div class="modal-header">
         <h2>結界法則圖鑑</h2>
-        <button class="icon-btn" id="closeRulesBtn" type="button" aria-label="關閉">✕</button>
+        <button class="icon-btn seal-close" id="closeRulesBtn" type="button" aria-label="關閉">✕</button>
       </div>
       <div class="rules-body">
         <div class="rule-hero">
@@ -617,7 +603,7 @@
           </svg>
           <div class="rule-hero-text">
             <strong>核心法則：點格成線 ＋ 蓋印發動</strong>
-            <p data-i18n>點一下格子劃為「封印區」，再點一下標成「安全區」，第三下清空；封印區外圍會自動連成紅線。形成<strong>單一閉合紅線</strong>後，按右下角 <strong>結界發動</strong> 印章！</p>
+            <p data-i18n>點一下格子劃為「封印區」，再點一下標成「安全區」，第三下清空；封印區外圍會自動連成紅線。形成<strong>單一閉合紅線</strong>後，按下方 <strong>結界發動</strong> 印章！</p>
             <p class="rule-sub" data-i18n>格子上的<strong>符紙</strong>是釘住結界的鎮符，數字＝它要被紅線<strong>壓住幾條邊</strong>：壓太少，妖怪會從那裡撐開結界；壓太多，符紙會被勒破。剛好時蓋上朱印，每張符都蓋印，結界才穩——光圈住妖怪不夠。</p>
           </div>
         </div>
@@ -694,8 +680,8 @@
             </div>
           </div>
         </div>
+        <p class="rules-yokai-note" data-i18n>部分妖怪會施展<strong>妖術</strong>，帶來額外規則，大妖的妖術特別難纏。妖怪現身時與盤面上方的「妖術」欄會說明內容。每日急件與無盡委託還會出現<strong>雙妖同陣</strong>：兩隻妖怪要關進同一個結界，兩條妖術都得成立。</p>
       </div>
-      <p class="rules-yokai-note" data-i18n>部分妖怪會施展<strong>妖術</strong>，帶來額外規則，大妖的妖術特別難纏。妖怪現身時與盤面上方的「妖術」欄會說明內容。每日急件與無盡委託還會出現<strong>雙妖同陣</strong>：兩隻妖怪要關進同一個結界，兩條妖術都得成立。</p>
       <div class="rules-actions">
         <button class="secondary-btn" id="replayTutorialBtn" type="button">重看新手教學</button>
         <button class="primary-btn" id="confirmRulesBtn" type="button">明白了，開始佈陣</button>
@@ -734,10 +720,10 @@
   <script src="poke-sfx.js?v=2"></script>
   <script src="audio.js?v=19"></script>
   <script src="platform.js?v=4"></script>
-  <script src="game.js?v=102"></script>
+  <script src="game.js?v=103"></script>
   <script src="cloud.js?v=2"></script>
-  <script src="i18n/en.js?v=42"></script>
-  <script src="i18n/ja.js?v=41"></script>
+  <script src="i18n/en.js?v=43"></script>
+  <script src="i18n/ja.js?v=42"></script>
   <script src="i18n/i18n.js?v=5"></script>
 </body>
 </html>

@@ -7605,7 +7605,7 @@ html[data-lang="en"] .app-shell .stage-title { font-size: 14.5px; letter-spacing
   align-items: flex-end;
   justify-content: center;
   gap: 12px;
-  padding: 2px 0 15px;
+  padding: 2px 14px 15px;
 }
 .stage-plank {
   position: absolute;
@@ -7618,40 +7618,28 @@ html[data-lang="en"] .app-shell .stage-title { font-size: 14.5px; letter-spacing
   pointer-events: none;
 }
 .app-shell .stage-shelf .act-btn { z-index: 1; }
-.app-shell .stage-shelf .act-btn.util-btn {
-  flex: 0 0 44px;
-  width: 44px;
-  height: 48px;
-  min-height: 48px;
-  padding: 6px 0 0;
-  border: none;
-  border-radius: 3px 3px 1px 1px;
-  color: var(--washi-ink);
-  background: linear-gradient(180deg, var(--shu) 0 6px, transparent 6px), var(--washi-v);
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
-}
-.app-shell .stage-shelf .act-btn.util-btn:disabled { opacity: 1; color: #a8977a; filter: brightness(0.72); }
-.app-shell .stage-shelf .act-btn.hint-btn { height: 48px; min-height: 48px; min-width: 88px; border-radius: 4px 4px 1px 1px; font-size: 13px; box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.55), inset 0 -2px 0 rgba(70, 40, 15, 0.35), 0 4px 6px rgba(0, 0, 0, 0.5); }
-.app-shell .stage-shelf .act-btn.hint-btn small { font-size: 11px; opacity: 1; }
+.app-shell .stage-shelf .act-btn.hint-btn { flex: 1 1 0; min-width: 0; height: 56px; min-height: 56px; border-radius: 4px 4px 1px 1px; font-size: 16px; letter-spacing: 0.12em; box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.55), inset 0 -2px 0 rgba(70, 40, 15, 0.35), 0 4px 6px rgba(0, 0, 0, 0.5); }
+.app-shell .stage-shelf .act-btn.hint-btn small { font-size: 12px; opacity: 1; letter-spacing: 0.04em; }
 /* 結界發動：還沒齊備是主頁那枚紅框朱印；條件全滿才整塊轉朱紅 */
 .app-shell .stage-shelf .act-btn.cast-btn,
 .app-shell .stage-shelf .act-btn.cast-btn.loop-ready {
-  flex: 0 0 78px;
-  width: 78px;
-  min-width: 78px;
-  height: 66px;
-  margin: 0 4px 2px;
-  padding: 0 8px 0 11px;
+  flex: 1.25 1 0;
+  width: auto;
+  min-width: 0;
+  height: 62px;
+  margin: 0 0 1px;
+  padding: 0 4px 0 0.2em;
+  white-space: nowrap;
   border: 2.5px solid var(--shu);
   border-radius: 6px;
   color: var(--shu);
   background: #f6e9dc;
   box-shadow: inset 0 0 0 2px rgba(255, 245, 235, 0.8), inset 0 0 0 3.5px rgba(200, 60, 50, 0.55), 0 4px 8px rgba(0, 0, 0, 0.5);
   text-shadow: none;
-  font-size: 17px;
+  font-size: 21px;
   font-weight: 800;
-  letter-spacing: 0.14em;
-  transform: rotate(-3deg);
+  letter-spacing: 0.2em;
+  transform: rotate(-1deg);
   animation: none;
 }
 .app-shell .stage-shelf .act-btn.cast-btn.seal-ready,
@@ -7661,8 +7649,8 @@ html[data-lang="en"] .app-shell .stage-title { font-size: 14.5px; letter-spacing
   box-shadow: inset 0 0 0 2px rgba(255, 240, 215, 0.2), inset 0 0 0 3.5px rgba(255, 240, 215, 0.65), 0 4px 8px rgba(0, 0, 0, 0.5), 0 0 20px rgba(230, 57, 70, 0.7);
   animation: castReadyPulse 1.6s ease-in-out infinite;
 }
-.app-shell .stage-shelf .act-btn.cast-btn:active:not(:disabled) { transform: rotate(-3deg) translateY(2px) scale(0.97); }
-html[data-lang="en"] .app-shell .stage-shelf .act-btn.cast-btn { font-size: 14px; letter-spacing: 0.02em; padding: 0 6px; line-height: 1.15; }
+.app-shell .stage-shelf .act-btn.cast-btn:active:not(:disabled) { transform: rotate(-1deg) translateY(2px) scale(0.98); }
+html[data-lang="en"] .app-shell .stage-shelf .act-btn.cast-btn { font-size: 17px; letter-spacing: 0.02em; padding: 0 6px; }
 
 /* --- 封印後的操作列：和紙札 --- */
 .app-shell .victory-bar {
@@ -7686,7 +7674,7 @@ html[data-lang="en"] .app-shell .stage-shelf .act-btn.cast-btn { font-size: 14px
   .app-shell .stage-shelf { padding-bottom: 13px; }
   .stage-plank { bottom: 3px; height: 10px; }
   .app-shell .stage-shelf .act-btn.cast-btn,
-  .app-shell .stage-shelf .act-btn.cast-btn.loop-ready { height: 56px; }
+  .app-shell .stage-shelf .act-btn.cast-btn.loop-ready { height: 54px; }
 }
 
 /* 盤面提示：同墨丸的對話框 */
@@ -7709,3 +7697,123 @@ html[data-lang="en"] .app-shell .stage-chapter { font-size: 10.5px; letter-spaci
   .app-shell .cat-dialogue-bar .cat-badge { display: none; }
   .app-shell .cat-dialogue-text { font-size: 12px; line-height: 1.4; }
 }
+
+/* =========================================================
+   2026-12-13：其餘彈窗換成和紙（妖怪現身、法則圖鑑、封印失敗、怪談檔案、點燈、天明）
+   卡片上把文字／底色變數換成墨色系，裡面的舊樣式就會跟著變
+   ========================================================= */
+.letter-card,
+.rules-card.washi-card,
+.yokai-appear-card {
+  --text-main: #2a1d10;
+  --text-muted: #6b5a43;
+  --gold: #8a5a12;
+  --cyan-bright: #1f5a7a;
+  --bg-panel: rgba(255, 252, 243, 0.62);
+  --border-subtle: rgba(90, 66, 40, 0.3);
+  --border-strong: rgba(90, 66, 40, 0.55);
+}
+/* 信札：上緣一條朱紅，跟垂札同一張紙 */
+.letter-card {
+  position: relative;
+  height: auto;
+  max-height: 86dvh;
+  padding: 24px 18px 18px;
+  gap: 12px;
+  overflow: hidden auto;
+  text-align: center;
+}
+.letter-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 8px; background: #c83c32; }
+.letter-card .victory-badge,
+.letter-card .fail-badge {
+  padding: 4px 13px;
+  border: none;
+  background: #b8232c;
+  color: #fff3e0;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.letter-card .victory-title,
+.letter-card .fail-title { font-size: 23px; font-weight: 800; color: #2a1d10; }
+.letter-card .fail-title { color: #b8232c; }
+.letter-card .fail-desc { font-size: 13.5px; color: #6b5a43; }
+.letter-card .lore-box,
+.letter-card .aftermath-box,
+.letter-card .keep-box,
+.letter-card .dawn-gain { border-left: 4px solid #c83c32; border-radius: 4px; }
+.letter-card .aftermath-box { border-left-color: #8a6040; }
+.letter-card .lore-box-label,
+.letter-card .aftermath-label { font-size: 12px; font-weight: 800; color: #b8232c; }
+.letter-card .unlock-box { border-color: #8a6040; border-radius: 4px; }
+.letter-card .gain-row span { border-radius: 4px; }
+.letter-card .gain-row b { color: #b8232c; }
+.letter-card .secondary-btn,
+.rules-card .secondary-btn {
+  border: 1.5px solid #8a6040;
+  border-radius: 5px;
+  color: #2a1d10;
+  background: rgba(255, 250, 238, 0.65);
+  box-shadow: 0 2px 4px rgba(60, 40, 15, 0.2);
+  font-weight: 800;
+}
+.letter-card .secondary-btn:hover,
+.rules-card .secondary-btn:hover { border-color: #c83c32; background: #fffaf0; }
+.letter-card .modal-actions .primary-btn,
+.letter-card .modal-actions .secondary-btn,
+.letter-card .two-btn > button { min-height: 46px; height: auto; padding: 6px 8px; font-size: 14.5px; }
+.dawn-card { overflow: visible; }
+.dawn-card::before { border-radius: 6px 6px 0 0; }
+
+/* 法則圖鑑 */
+.rules-card .rules-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 15px 12px 8px 14px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--vermilion) rgba(90, 66, 40, 0.14);
+}
+.rules-card .rule-hero,
+.rules-card .rule-item { border-radius: 6px; }
+.rules-card .rule-hero-text { font-size: 12.5px; }
+.rules-card .rule-hero-text .rule-sub { color: #7a4a0c; }
+.rules-card .rule-item-title { font-size: 13.5px; font-weight: 800; }
+.rules-card .rule-item-desc { font-size: 12px; line-height: 1.55; }
+.rules-card .rule-item-desc strong,
+.rules-card .rule-hero-text strong { color: #b8232c; }
+/* 圖示格維持盤面的藍染底，金色鳥居、青色水流才看得清楚 */
+.rules-card .rule-icon-box { border: 1.5px solid #8a6040; border-radius: 4px; background: radial-gradient(circle at 50% 45%, #314772, #1b2843); }
+.rules-card .rule-icon-seal { color: #b8232c; background: #f6e9dc; border-color: #c83c32; font-weight: 800; }
+.rules-card .rule-diagram { border: 2px solid #8a6040; border-radius: 4px; background: radial-gradient(circle at 50% 45%, #314772, #1b2843); }
+.rules-card .rule-num-demo { fill: #f1e8d2; }
+.rules-card .rules-yokai-note { margin: 2px 2px 6px; padding: 0; }
+.rules-card .rule-hero { align-items: flex-start; }
+.rules-card .rules-actions { flex: none; margin: 0; padding: 10px 14px 14px; border-top: 1px solid rgba(90, 66, 40, 0.3); }
+.rules-card .rules-actions > button { height: auto; min-height: 44px; padding: 5px 8px; line-height: 1.25; }
+
+/* 妖怪現身 */
+.app-shell .yokai-appear { inset: -8px -10px; background: radial-gradient(ellipse at 50% 50%, rgba(5, 8, 15, 0.78) 45%, rgba(5, 8, 15, 0) 100%); }
+.yokai-appear-card {
+  border: none;
+  border-left: 7px solid #c83c32;
+  border-radius: 8px;
+  background:
+    repeating-linear-gradient(83deg, rgba(120, 95, 55, 0.05) 0 1px, transparent 1px 7px),
+    linear-gradient(175deg, #f6eedb 0%, #e6d9bd 100%);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 250, 235, 0.6);
+}
+.yokai-appear-card .yokai-appear-rank { color: #b8232c; font-family: var(--font-serif); font-size: 12px; font-weight: 800; }
+.yokai-appear-card .yokai-appear-line { color: #7a4a0c; font-weight: 700; }
+.yokai-appear-card .yokai-appear-rule b { color: #b8232c; }
+.yokai-appear-card .yokai-appear-art img { filter: drop-shadow(0 3px 5px rgba(60, 40, 15, 0.4)); }
+.yokai-appear-card .pair-half + .pair-half { border-left: 1px dashed rgba(90, 66, 40, 0.35); padding-left: 10px; }
+/* 天明：山腳往下漸淡，不再切成一條平線 */
+.dawn-hill::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 46vh; background: linear-gradient(90deg, #2c2236 45%, #231b2c 62%); -webkit-mask-image: linear-gradient(180deg, #000, transparent); mask-image: linear-gradient(180deg, #000, transparent); }
+/* 劇情對話框：跟主頁墨丸的對話框同一種金邊；說話人是朱紅札 */
+#storyOverlay .vn-box:not([data-kind="msg"]):not([data-kind="machine"]) { border: 1px solid rgba(233, 196, 106, 0.55); border-radius: 13px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55); }
+#storyOverlay .vn-box:not([data-kind="msg"]):not([data-kind="machine"]) .vn-name { padding: 3px 11px; border: none; border-radius: 2px; background: #b8232c; color: #fff3e0; font-weight: 800; text-shadow: none; }
+#storyOverlay .vn-skip { border: none; border-radius: 3px; background: linear-gradient(180deg, #f6eedb, #e3d3b0); color: #2a1d10; box-shadow: inset 0 3px 0 #c83c32, 0 3px 6px rgba(0, 0, 0, 0.5); font-weight: 800; }
+@media (max-height: 700px) {
+  .pair-card .yokai-appear-rule { display: none; }
+  .pair-card .yokai-appear-art, .pair-card .yokai-appear-art img { width: 72px; height: 72px; }
+}
+.pair-card .yokai-appear-rank { text-align: center; letter-spacing: 0.12em; }
