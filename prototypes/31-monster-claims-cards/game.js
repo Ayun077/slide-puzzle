@@ -604,15 +604,19 @@ function dailyStreak() {
 }
 function dailyCalHtml() {
   const log = loadDailyLog();
+  const names = T('日,一,二,三,四,五,六').split(',');
   const cells = [];
+  let any = false;
   for (let i = 6; i >= 0; i--) {
     const r = dailyResult(dayKeyOffset(i), log);
-    const cls = !r ? 'none' : r.r;
+    if (r) any = true;
+    const d = new Date(); d.setDate(d.getDate() - i);
     const mark = !r ? '' : (r.r === 'win' ? '✓' : (r.r === 'fail' ? '✗' : '…'));
-    cells.push(`<i class="dc ${cls}${i === 0 ? ' today' : ''}">${mark}</i>`);
+    cells.push(`<i class="dc ${r ? r.r : 'none'}${i === 0 ? ' today' : ''}"><small>${names[d.getDay()]}</small>${mark}</i>`);
   }
+  if (!any) return '';  // 還沒出勤過就不顯示空格子
   const st = dailyStreak();
-  return `<span class="dcal">${cells.join('')}</span>${st > 1 ? `<b class="dstreak">${T('連勤 {0} 天', st)}</b>` : ''}`;
+  return `<span class="dcal-row"><span class="dcal">${cells.join('')}</span>${st > 1 ? `<b class="dstreak">${T('連勤 {0} 天', st)}</b>` : ''}</span>`;
 }
 const RANKS = L([
   { min: 0, title: '實習生', bonusTxt: '' },
@@ -665,6 +669,8 @@ function upkeep() {
   if (state && state.dailyMod && state.dailyMod.fx.upkeep != null) return state.dailyMod.fx.upkeep;
   return Math.max(0, (state.week >= 2 ? 2 : 1) + mod('upkeepExtra'));
 }
+// 勇者到幾點開始突襲（保單、新聞、小物都會改門檻）
+function raidFrom() { return Math.max(0, 4 - mod('raidOffset') + (hasRelic('incense') ? 2 : 0)); }
 function raidCount() {
   if (mod('noRaids')) return 0;
   const shift = hasRelic('incense') ? -2 : 0;
@@ -1121,17 +1127,8 @@ function showTapTip(title, body) {
   tapTipTimer = setTimeout(hideTapTip, 3800);
 }
 document.addEventListener('click', e => {
-  const target = e.target.closest('.relic-chip, .proj-pin, .client, .meter, .goals-mini span, #rankBar');
+  const target = e.target.closest('.relic-chip, .proj-pin, .client, .meter, .goals-mini span');
   if (!target) { hideTapTip(); return; }
-  if (target.id === 'rankBar') {
-    const cur = RANKS[state.rankIdx] || RANKS[0];
-    const nxt = RANKS[state.rankIdx + 1];
-    const body = nxt
-      ? T('目前職等「{0}」（{1}/{2}G），再存 {3}G 晉升「{4}」（{5}）', cur.title, state.reserve, RESERVE_GOAL, nxt.min - state.reserve, nxt.title, nxt.bonusTxt)
-      : T('已晉升最高職等「{0}」！超額業績將計入個人最高紀錄。', cur.title);
-    showTapTip(T('防禦準備金與職等'), body);
-    return;
-  }
   if (target.classList.contains('meter')) {
     const k = target.dataset.meter;
     const eff = target.querySelector('.effect');
@@ -1355,38 +1352,9 @@ function breakCombo() {
 }
 
 // ---------- 主線進度條：防禦準備金 & 職等晉升 ----------
-function renderRank(promoted = false, delta = 0) {
-  const r = state.m ? state.m.g : 0;
-  const quota = weekQuota();
-  const pct = Math.min(100, (r / quota) * 100);
+function renderRank() {
+  if (state.m) renderMeterText();
   const rank = RANKS[state.rankIdx] || RANKS[0];
-  if ($('rankFill')) $('rankFill').style.width = `${pct}%`;
-  if ($('v-r')) $('v-r').textContent = r;
-  if ($('v-rq')) $('v-rq').textContent = quota;
-  if ($('quotaLabel')) {
-    $('quotaLabel').textContent = state.daily ? T('特勤軍費') : (state.endless ? T('本週軍費') : (state.week === 1 ? T('週五軍費') : T('決戰軍費')));
-  }
-  const badge = $('rankBadge');
-  if (badge) {
-    badge.textContent = rank.title;
-    badge.className = `rank-badge${r >= quota ? ' maxed' : ''}${promoted ? ' promoted' : ''}`;
-  }
-  if ($('rankBar')) $('rankBar').classList.toggle('maxed', r >= quota);
-  if ($('castlePin')) $('castlePin').classList.toggle('ready', r >= quota);
-  const heroPin = $('heroPin');
-  if (heroPin && state.m) {
-    const tPct = Math.min(84, Math.max(4, (state.m.t / 10) * 84));
-    heroPin.style.left = `${tPct}%`;
-    heroPin.classList.toggle('danger', state.m.t >= 6);
-    if ($('heroTrail')) $('heroTrail').style.width = `${tPct}%`;
-  }
-  if (delta > 0 && $('reservePop')) {
-    const pop = $('reservePop');
-    pop.textContent = `+${delta}G`;
-    pop.classList.remove('hidden', 'show');
-    void pop.offsetWidth;
-    pop.classList.add('show');
-  }
   if (desk3d()) desk3d().setNameplate(rank.title);
 }
 function addReserve(amount) {
@@ -1417,7 +1385,7 @@ function addReserve(amount) {
     addScore(400);
     showToast(T('職等晉升'), T('晉升為「{0}」！', rk.title), extraBonus);
   }
-  renderRank(promoted, amount);
+  renderRank();
 }
 
 // ---------- 本局委託即時領獎 ----------
@@ -2328,7 +2296,7 @@ function fxText(fx, opt = null) {
       return `<span class="fx-tag ${tone}" title="${METER_NAME[k]}"><svg class="fx-ico"><use href="#${METER_ICON[k]}"/></svg>${d > 0 ? '+' : '−'}${Math.abs(d)}</span>`;
     }
     const dir = d > 0 ? '↑' : '↓';
-    const mag = Math.abs(d) >= 2 ? '••' : '•';
+    const mag = Math.abs(d) >= 2 ? dir : '';  // 兩個箭頭＝影響大
     return `<span class="fx-tag fuzzy ${tone}" title="${T('{0}{1}', METER_NAME[k], d > 0 ? T('上升') : T('下降'))}"><svg class="fx-ico"><use href="#${METER_ICON[k]}"/></svg>${dir}${mag}</span>`;
   });
   if (hasRelic('inkPad') && opt && opt.learn && !state.learned.has(opt.learn)) {
@@ -2497,8 +2465,8 @@ function showCard() {
     updateGuide(T('懷疑牠沒投保？看下方「保戶名冊」，沒在名單就按右上角「查無保戶」！'));
   } else if (state.isFirstRun && state.week === 1 && state.day <= 1) {
     updateGuide(IS_TOUCH
-      ? T('卡片往左滑蓋「駁回」、往右滑蓋「核准」。綠箭頭是公司賺，紅箭頭是公司賠——點點越多，魔王越會記住你。')
-      : T('按 ← 蓋「駁回」、按 → 蓋「核准」（也可以拖卡片）。綠箭頭是公司賺，紅箭頭是公司賠——點點越多，魔王越會記住你。'));
+      ? T('卡片往左滑蓋「駁回」、往右滑蓋「核准」。綠的對你好，紅的對你壞，兩個箭頭影響更大。')
+      : T('按 ← 蓋「駁回」、按 → 蓋「核准」（也可以拖卡片）。綠的對你好，紅的對你壞，兩個箭頭影響更大。'));
   } else {
     updateGuide('');
   }
@@ -3057,7 +3025,7 @@ function changeMeters(fx, src = null) {
   if ((changed.g || 0) > 0) state.reserve += changed.g;
   syncClients(src, changed.c || 0);
   renderMeters(changed);
-  renderRank(false, changed.g || 0);
+  renderRank();
 }
 
 function syncClients(src, d) {
@@ -3094,6 +3062,21 @@ function renderClients() {
     || `<span class="muted">${T('沒有任何魔物投保')}</span>`;
 }
 
+function renderMeterText() {
+  // 三格各回答一個問題：錢還差多少、每晚賺多少、勇者多近了
+  const quota = weekQuota(), short = quota - state.m.g, net = income() - upkeep(), rc = raidCount();
+  $('m-g').style.width = `${Math.min(100, (state.m.g / quota) * 100)}%`;
+  $('cap-g').textContent = `/${quota}`;
+  $('e-g').textContent = short > 0 ? T('週五還差 {0}', short) : T('週五夠交了');
+  $('e-g').className = `effect${short > 0 ? '' : ' pos'}`;
+  $('e-g').title = T('週五打烊要交 {0}G 給魔王，不夠就被開除。平常歸零也會被開除。', quota);
+  $('e-c').textContent = net >= 0 ? T('每晚賺 {0}', net) : T('每晚賠 {0}', -net);
+  $('e-c').className = `effect${net > 0 ? ' pos' : (net < 0 ? ' neg' : '')}`;
+  $('e-c').title = T('保戶越多，每晚收越多保費。今晚收 {0}G、開銷 {1}G。保戶跑光就倒閉。', income(), upkeep());
+  $('e-t').textContent = rc ? T('每天突襲 {0} 件', rc) : T('滿 10 就輸');
+  $('e-t').className = `effect${rc > 0 ? ' neg' : ''}`;
+  $('e-t').title = mod('noRaids') ? T('這週不會突襲。滿 10 就打進公司，遊戲結束。') : T('{0} 以上每天都來突襲。滿 10 就打進公司，遊戲結束。', raidFrom());
+}
 function renderMeters(changed = {}) {
   ['g', 'c', 't'].forEach(k => {
     const v = state.m[k];
@@ -3106,19 +3089,7 @@ function renderMeters(changed = {}) {
     const d = changed[k];
     if (d) meter.classList.add((k === 't' ? d < 0 : d > 0) ? 'flash-up' : 'flash-down');
   });
-  const net = income() - upkeep();
-  $('e-g').textContent = T('打烊{0}', net >= 0 ? `+${net}` : `−${-net}`);
-  $('e-g').className = `effect${net > 0 ? ' pos' : (net < 0 ? ' neg' : '')}`;
-  $('e-g').title = T('每天打烊淨收支 {0}・歸零被開除', net >= 0 ? `+${net}` : `−${-net}`);
-  const inc = income();
-  $('e-c').textContent = inc > 0 ? T('保費+{0}', inc) : T('無保費');
-  $('e-c').className = `effect${inc >= 2 ? ' pos' : (inc === 0 ? ' neg' : '')}`;
-  $('e-c').title = T('每 2 位保戶每天 +1G・歸零被開除');
-  const rc = raidCount();
-  const thr = hasRelic('incense') ? 6 : 4;
-  $('e-t').textContent = rc ? T('突襲×{0}', rc) : T('{0}起突襲', thr);
-  $('e-t').className = `effect${rc > 0 ? ' neg' : ''}`;
-  $('e-t').title = rc ? T('每天 {0} 件突襲・滿 10 打進公司', rc) : T('{0} 以上開始突襲・滿 10 打進公司', thr);
+  renderMeterText();
   renderClients();
   setTimeout(() => document.querySelectorAll('.meter').forEach(m => m.classList.remove('flash-up', 'flash-down')), 700);
 }
@@ -3161,15 +3132,6 @@ function renderGoals() {
 function renderTop() {
   renderCalendar();
   renderRank();
-  const qc = $('quotaCountdown');
-  if (qc) {
-    const daysLeft = Math.max(1, 5 - (state.day || 0));
-    qc.textContent = state.daily
-      ? T('特勤檢定・剩 {0} 天', daysLeft)
-      : (state.endless
-        ? T('查帳・剩 {0} 天', daysLeft)
-        : (state.week === 1 ? T('週五檢定・剩 {0} 天', daysLeft) : T('勇者攻城・剩 {0} 天', daysLeft)));
-  }
   $('directiveText').textContent = state.directive ? T('魔王指令：{0}', state.directive.text) : '';
   $('newsMini').textContent = state.news ? T('本週新聞：{0}', state.news.body) : '';
   const cl = state.learned.size
@@ -3182,33 +3144,12 @@ function renderTop() {
 function renderCalendar() {
   const today = Math.min(state.day, 4);
   const el = $('calStrip');
-  if (state.daily) {
-    const label = T('今日特勤・{0}', DAY_NAMES[today]);
-    el.innerHTML = `<span class="cal-endless">${T('◆ 特勤・{0}', DAY_NAMES[today])}</span>`;
-    el.title = label;
-    el.setAttribute('aria-label', label);
-    return;
-  }
-  if (state.endless) {
-    const label = T('無盡模式・第 {0} 週{1}', state.week, DAY_NAMES[today]);
-    el.innerHTML = `<span class="cal-endless">${T('無盡 W{0}・{1}', state.week, DAY_NAMES[today])}</span>`;
-    el.title = label;
-    el.setAttribute('aria-label', label);
-    return;
-  }
-  let html = '';
-  for (let w = 1; w <= WEEKS; w++) {
-    const cls = w < state.week ? 'past' : w === state.week ? 'now' : '';
-    let cells = '';
-    for (let d = 0; d < 5; d++) {
-      const st = w < state.week || (w === state.week && d < today) ? 'done' : (w === state.week && d === today ? 'today' : '');
-      const last = w === WEEKS && d === 4;
-      cells += `<i class="${st}${last ? ' last' : ''}">${last ? '<svg><use href="#i-sword"/></svg>' : ''}</i>`;
-    }
-    html += `<span class="cal-page ${cls}"><b></b>${cells}</span>`;
-  }
-  const label = T('第 {0} 週・{1}', state.week, DAY_NAMES[today]);
-  el.innerHTML = html;
+  const days = T('一,二,三,四,五').split(',');
+  const siege = !state.daily && !state.endless && state.week === WEEKS;
+  const head = state.daily ? T('特勤') : T('第 {0} 週', state.week);
+  el.innerHTML = `<b class="wk">${head}</b>` + days.map((d, i) =>
+    `<span class="wd${i < today ? ' done' : ''}${i === today ? ' today' : ''}${i === 4 ? ' fri' : ''}">${d}${i === 4 ? `<em>${siege ? T('決戰') : T('交錢')}</em>` : ''}</span>`).join('');
+  const label = `${head}・${DAY_NAMES[today]}`;
   el.title = label;
   el.setAttribute('aria-label', label);
 }
@@ -3861,7 +3802,7 @@ function renderIntro() {
     const line = !res || res.r === 'play'
       ? T('{0}・目標 {1}G', modToday.name, modToday.quota)
       : (res.r === 'win' ? T('今天已出勤：通關・結餘 +{0}G', res.s) : T('今天已出勤：沒撐過'));
-    dSub.innerHTML = `${esc(line)}<span class="dcal-row">${dailyCalHtml()}</span>`;
+    dSub.innerHTML = `${esc(line)}${dailyCalHtml()}`;
     const done = res && res.r !== 'play';
     $('dailyBtn').textContent = done ? T('◆ 今日特勤（已出勤・可練習）') : T('◆ 今日特勤（5 天挑戰）');
     $('dailyBtn').classList.toggle('practice', !!done);
