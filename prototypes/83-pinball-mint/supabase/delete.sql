@@ -28,6 +28,9 @@ begin
   if to_regclass('public.endless_scores') is not null then
     execute 'delete from public.endless_scores where auth_uid = $1' using v_uid;
   end if;
+  if to_regclass('public.weekly_scores') is not null then
+    execute 'delete from public.weekly_scores where auth_uid = $1' using v_uid;
+  end if;
   delete from public.vs_players where auth_uid = v_uid;
   delete from auth.users where id = v_uid;
 

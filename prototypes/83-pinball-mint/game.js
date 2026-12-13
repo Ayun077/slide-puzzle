@@ -173,7 +173,9 @@
   // 單機照舊用 Math.random。只影響畫面的特效（火花、飄字）一律用 Math.random，不能改用這個。
   function simRand() { return (run && run.simRng) ? run.simRng() : Math.random(); }
   // 單機升級在對戰中一律不生效（對戰要公平，也不能讓房主自己的存檔影響結果）
-  function upg(k) { return (run && run.vs) ? 0 : ((save.upgrades && save.upgrades[k]) || 0); }
+  function upg(k) { return (run && run.vs) ? 0 : (upNow()[k] || 0); }
+  // 本週名台全員用同一套公定改造，個人的齒輪改造不算
+  function upNow() { return run && run.mode === 'weekly' ? WEEK_UPS : (save.upgrades || {}); }
 
   function makeSeededRng(seedStr) {
     let h = 2166136261 >>> 0;
@@ -750,9 +752,12 @@
       note: '藏在千本鳥居後的古試煉場，連帝都稅吏的帳本也管不到這兒。各地釘師常來此打「每日番付」與「無盡千本組」磨鍊手藝。',
       noteJa: '千本鳥居の奥にひっそり佇む古の試練場。帝都の帳簿も届かぬこの場所で、全国の釘師が「本日の番付」と「無尽千本」で腕を磨く。',
       noteEn: 'Hidden beyond a thousand torii gates outside Imperial tax reach, artisans gather here to test their touch in Daily and Endless trials.',
-      daily: '每日破曉前，守堂翁會親手換上新盤面與指定彈珠；頭一回打通即可領取 90 錠行腳盤纏。',
-      dailyJa: '夜明け前に堂守が新しい盤面と玉を据え替える。初回突破で旅支度の金塊 90 を授かる。',
-      dailyEn: 'Each dawn the keeper sets a fresh board and marble; first clear earns 90 ingots for the road.',
+      weekly: '每逢星期一，守堂翁從各地老店借來一張台，掛上這週的怪規矩。全國釘師打的是同一張盤、同一顆珠，誰的手巧一看便知。',
+      weeklyJa: '月曜ごとに堂守が各地の老舗から一台を借り、その週だけの決まりを掛ける。盤も玉も全員同じ、腕の差だけが残る。',
+      weeklyEn: 'Every Monday the keeper borrows one table from an old parlor and hangs up an odd house rule. Same board, same marble for everyone; only the hands differ.',
+      daily: '每日破曉前，守堂翁會親手換上新盤面與指定彈珠；頭一回打通即可領取 140 錠行腳盤纏。',
+      dailyJa: '夜明け前に堂守が新しい盤面と玉を据え替える。初回突破で旅支度の金塊 140 を授かる。',
+      dailyEn: 'Each dawn the keeper sets a fresh board and marble; first clear earns 140 ingots for the road.',
       endless: '流傳百年的職人耐力試煉——帳單永無止境，每三波換一次盤面、每四波迎來首領考驗，看你能守住老店幾波。',
       endlessJa: '百年続く職人の持久試練。請求は尽きず、三波ごとに盤が変わり、四波ごとに大将の試練が訪れる。',
       endlessEn: 'An old endurance rite: endless bills, shifting boards every 3 waves, and boss rules every 4.'
@@ -2096,6 +2101,64 @@
     { id: 'risk_jackpot',  name: '大當豪賭局', nameJa: '大当り勝負', nameEn: 'All-In Center', desc: '左右邊袋倍率 -1（最低 x1），中央大當倍率 +3', descJa: '両端枠倍率 -1（最低1）・中央大当り +3', descEn: 'Edge slots -1 (min 1), Center slot +3' }
   ];
 
+  // 本週名台專用規則：一週一條，效果比平常的變異大，畫面上的標籤與說明沿用變異那一套
+  const WEEK_RULES = [
+    { id: 'wk_moon', name: '月面台', nameJa: '月面台', nameEn: 'Moon Table', desc: '重力少三成，彈珠飄得久、撞得多', descJa: '重力3割減。玉がゆっくり落ち、よく当たる', descEn: '30% less gravity: balls float longer and hit more', grav: 0.7 },
+    { id: 'wk_few', name: '一球入魂', nameJa: '一球入魂', nameEn: 'Make It Count', desc: '每波少 3 顆彈珠，落袋現金 ×1.9', descJa: '各波の玉 -3個、入賞現金 ×1.9', descEn: '3 fewer balls per wave, pockets pay ×1.9', drops: -3, pay: 1.9 },
+    { id: 'wk_rain', name: '玉雨', nameJa: '玉の雨', nameEn: 'Ball Rain', desc: '每波多 4 顆彈珠，落袋現金 ×0.8', descJa: '各波の玉 +4個、入賞現金 ×0.8', descEn: '4 extra balls per wave, pockets pay ×0.8', drops: 4, pay: 0.8 },
+    { id: 'wk_gold', name: '滿天金釘', nameJa: '満天の金釘', nameEn: 'Lucky Sky', desc: '每波多 5 顆幸運釘，每顆賞金 $80', descJa: '各波の幸運釘 +5個、1つ $80', descEn: '5 extra Lucky Pegs per wave, $80 each', lucky: 5, luckyPay: 80 },
+    { id: 'wk_center', name: '只認中袋', nameJa: '中央勝負', nameEn: 'Center or Bust', desc: '左右邊袋固定 ×1，中袋倍率 +6', descJa: '両端の枠は ×1、中央枠は倍率 +6', descEn: 'Edge pockets pay ×1, center pocket +6', center: 6 },
+    { id: 'wk_nudge', name: '拍台大會', nameJa: '台叩き大会', nameEn: 'Nudge Fest', desc: '每波多拍 6 次，每拍一次 +$30', descJa: '各波の台叩き +6回、1回ごとに +$30', descEn: '6 extra nudges per wave, +$30 for each one', nudges: 6, nudgePay: 30 },
+    { id: 'wk_parts', name: '零件大放送', nameJa: '部品大放出', nameEn: 'Parts Giveaway', desc: '開局多 5 個零件，之後每波再送 2 個', descJa: '開幕パーツ +5個、以降は各波 +2個', descEn: '5 extra parts at the start, 2 more every wave', parts: 5, waveParts: 2 }
+  ];
+  const WEEK_WAVES = 5;
+  const WEEK_BILLS = [650, 1700, 3800, 7200, 12000]; // 不用來判定破產，只給「本波帳單幾成」的補給當基準
+  const WEEK_UPS = Object.freeze({ extraDrops: 1, wrenchUses: 1, nudgeCap: 1, draftSlots: 1, tulipBoost: 1 });
+  const WEEK_REWARDS = [80, 140, 220];
+  // 達標分數用的強弱係數（sim/week-fit.bench.mjs 用自動玩家跑出來的，改盤面或彈珠數值後要重跑）
+  // 2026-12-13：420 組（盤面×彈珠×規則）各 10 局，組合誤差 0.156（ln），自動玩家最大單局 $569,777。
+  // tier 是「達標分數 ÷ 預測營收」：0.75 大約是自動玩家四分之三打得到、1.3 是四分之一、2.2 要很好的一局。
+  const WEEK_FIT = {
+    base: 26195,
+    stage: [0.72, 0.85, 0.48, 1.39, 0.33, 0.99, 0.58, 0.89, 0.93, 0.81, 1.86, 1.08, 0.68, 1.10, 0.95,
+            0.91, 0.97, 3.80, 0.58, 0.68, 0.96, 0.84, 0.89, 1.20, 1.89, 0.85, 0.79, 1.21, 1.82, 4.14],
+    marble: { brass: 0.72, glass: 0.94, iron: 0.84, taichi: 0.98, koban: 0.98, amber: 1.00, jade: 1.13, sakura: 1.24, lucky7: 1.16, shogun: 1.11 },
+    rule: { wk_moon: 1.01, wk_few: 0.99, wk_rain: 0.98, wk_gold: 0.98, wk_center: 1.00, wk_nudge: 1.03, wk_parts: 1.03 },
+    tier: [0.75, 1.3, 2.2]
+  };
+  // 台灣時間星期一零點換台。key 是那個星期一的日期，伺服器用同一個算法對
+  function weekInfo(ms = Date.now()) {
+    const DAY = 864e5, tw = ms + 8 * 36e5;
+    const idx = Math.floor((Math.floor(tw / DAY) + 3) / 7); // 1970-01-01 是星期四
+    const start = (idx * 7 - 3) * DAY;
+    return { idx, key: new Date(start).toISOString().slice(0, 10), endsAt: start + 7 * DAY - 8 * 36e5 };
+  }
+  function getWeekConfig(ms) {
+    const w = weekInfo(ms);
+    const rng = makeSeededRng('week-' + w.key);
+    const stage = STAGES[(w.idx * 7 + 4) % STAGES.length]; // 30 週內不重複
+    const marble = MARBLES[(w.idx * 3 + 1) % MARBLES.length];
+    const rule = WEEK_RULES[w.idx % WEEK_RULES.length];
+    const pool = RELICS.filter(r => !r.unlockWave).map(r => [rng(), r.id]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    const f = WEEK_FIT.base * (WEEK_FIT.stage[stage.id] || 1) * (WEEK_FIT.marble[marble.id] || 1) * (WEEK_FIT.rule[rule.id] || 1);
+    return { ...w, stage, marble, rule, relics: pool.slice(0, 2), tiers: WEEK_FIT.tier.map(t => Math.max(500, Math.round(f * t / 500) * 500)) };
+  }
+  // 這週的個人紀錄：換週就歸零（best 最高營收、got 已領到第幾段）
+  function weekState() {
+    const key = weekInfo().key;
+    if (!save.week || typeof save.week !== 'object' || save.week.key !== key) save.week = { key, best: 0, got: 0 };
+    return save.week;
+  }
+  function weekLeftText(endsAt) {
+    const h = Math.max(1, Math.ceil((endsAt - Date.now()) / 36e5)), d = Math.floor(h / 24);
+    return d > 0 ? L(`剩 ${d} 天 ${h % 24} 小時`, `残り ${d}日${h % 24}時間`, `${d}d ${h % 24}h left`) : L(`剩 ${h} 小時`, `残り ${h}時間`, `${h}h left`);
+  }
+  function weekNextTier(cash, tiers) { return tiers.find(t => cash < t) || tiers[tiers.length - 1]; }
+  function weekGiveParts(inv, n) {
+    const keys = ['split', 'gold', 'mult', 'piggy', 'abacus', 'fan'];
+    for (let i = 0; i < n; i++) { const k = keys[Math.floor(Math.random() * keys.length)]; inv[k] = (inv[k] || 0) + 1; }
+  }
+
   const ARTIFACT_SETS = [
     {
       id: 'folk',
@@ -2135,6 +2198,7 @@
     }
   ];
   function hasArtifactSet(setId) {
+    if (run && run.mode === 'weekly') return false; // 本週名台比同一套條件，名物加成不算
     const s = ARTIFACT_SETS.find(x => x.id === setId);
     return !!(s && s.pieces.every(p => (save.artifacts || []).includes(p.id)));
   }
@@ -5721,6 +5785,7 @@
             ? `<button type="button" class="parlor-mode-card${cls}" data-go="${go}"><b>${name}</b></button>`
             : `<button type="button" class="parlor-mode-card locked${cls}" data-lock="${go}"><b>${name}</b><small>${L(`${featureWhere(go)}後開放`, `${featureWhere(go)}で開放`, `${featureWhere(go)} to unlock`)}</small></button>`;
           modes.innerHTML = card('versus', vOn, L('對戰道場', '対戦道場', 'Versus Dojo'), ' versus') + card('challenge', cOn, L('天下御免', '天下御免', 'Challenges'), '');
+          if (cOn) modes.querySelector('[data-go="challenge"]').insertAdjacentHTML('beforeend', `<small>${L('本週', '今週', 'Week')}：${escHtml(T(getWeekConfig().rule, 'name'))}</small>`);
           modes.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { hubStageView = b.dataset.go; sfxWoodThud(); renderHub(); }));
           modes.querySelectorAll('[data-lock]').forEach(b => b.addEventListener('click', () => { sfxWoodThud(); walletToast(L(`${featureWhere(b.dataset.lock)}後開放`, `${featureWhere(b.dataset.lock)}で開放`, `${featureWhere(b.dataset.lock)} to unlock`)); }));
         }
@@ -6491,39 +6556,79 @@
       }
     } catch (_) { /* 連不上就算了，下次打完再傳 */ }
   }
+  function boardReader() {
+    // 只讀：跟 rankFetch 一樣不呼叫 authEnsure，逛排行榜不會建立帳號
+    const h = { 'Content-Type': 'application/json', apikey: NET_CFG.anonKey };
+    const sess = authLoad();
+    const tok = sess && sess.expires_at - Date.now() / 1000 > 60 ? sess.access_token : null;
+    if (tok) h.Authorization = `Bearer ${tok}`;
+    else if (/^eyJ/.test(NET_CFG.anonKey)) h.Authorization = `Bearer ${NET_CFG.anonKey}`;
+    const base = `${NET_CFG.supabaseUrl.replace(/\/$/, '')}/rest/v1/rpc/`;
+    const call = async (fn, body) => {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 8000);
+      try {
+        const res = await fetch(base + fn, { method: 'POST', headers: h, body: JSON.stringify(body || {}), signal: ctl.signal });
+        if (!res.ok) throw new Error(`${fn} ${res.status}`);
+        return await res.json();
+      } finally { clearTimeout(timer); }
+    };
+    return { tok, call };
+  }
   async function endlessFetch() {
     if (endlessRank.loading) return;
     endlessRank.loading = true; endlessRank.error = false; endlessRank.stale = false;
     try {
-      // 只讀：跟 rankFetch 一樣不呼叫 authEnsure，逛排行榜不會建立帳號
-      const h = { 'Content-Type': 'application/json', apikey: NET_CFG.anonKey };
-      const sess = authLoad();
-      const tok = sess && sess.expires_at - Date.now() / 1000 > 60 ? sess.access_token : null;
-      if (tok) h.Authorization = `Bearer ${tok}`;
-      else if (/^eyJ/.test(NET_CFG.anonKey)) h.Authorization = `Bearer ${NET_CFG.anonKey}`;
-      const base = `${NET_CFG.supabaseUrl.replace(/\/$/, '')}/rest/v1/rpc/`;
-      const call = async (fn, body) => {
-        const ctl = new AbortController();
-        const timer = setTimeout(() => ctl.abort(), 8000);
-        try {
-          const res = await fetch(base + fn, { method: 'POST', headers: h, body: JSON.stringify(body || {}), signal: ctl.signal });
-          if (!res.ok) throw new Error(`${fn} ${res.status}`);
-          return await res.json();
-        } finally { clearTimeout(timer); }
-      };
+      const { tok, call } = boardReader();
       const [me, top] = await Promise.all([tok ? call('endless_me').catch(() => null) : Promise.resolve(null), call('endless_board', { p_limit: 50 })]);
       endlessRank.me = me; endlessRank.top = top || [];
     } catch (_) { endlessRank.error = true; }
     endlessRank.loading = false;
     if (activeTab === 'rank' && !hubView.classList.contains('hidden')) renderHub();
   }
+  // ===== 本週名台排行榜（supabase/weekly.sql）=====
+  const weekRank = { me: null, top: null, last: null, loading: false, error: false, stale: true, key: '' };
+  async function weeklySubmit(key, cash, secs) {
+    if (!netHasServer() || !(cash > 0)) return;
+    try {
+      const r = await ladderRpc('weekly_submit', { p_name: ladderName(), p_week: key, p_cash: cash, p_secs: secs });
+      weekRank.stale = true;
+      if (r && r.rank && endDesc && run && run.week && !endModal.classList.contains('hidden')) {
+        endDesc.textContent += L(` 本週第 ${r.rank} 名（共 ${r.total} 人）。`, ` 今週 ${r.rank}位／${r.total}人。`, ` Rank #${r.rank} of ${r.total} this week.`);
+      }
+    } catch (_) { /* 連不上就算了，下次打完再傳 */ }
+  }
+  async function weeklyFetch() {
+    if (weekRank.loading || !netHasServer()) return;
+    weekRank.loading = true; weekRank.error = false; weekRank.stale = false;
+    const key = weekInfo().key;
+    try {
+      const { tok, call } = boardReader();
+      const [me, top, last] = await Promise.all([tok ? call('weekly_me').catch(() => null) : Promise.resolve(null), call('weekly_board', { p_back: 0, p_limit: 50 }), call('weekly_board', { p_back: 1, p_limit: 3 })]);
+      weekRank.me = me; weekRank.top = top || []; weekRank.last = last || []; weekRank.key = key;
+      weekGrantTitles(me && me.best_rank);
+    } catch (_) { weekRank.error = true; }
+    weekRank.loading = false;
+    if (activeTab === 'rank' && rankView === 'weekly' && !hubView.classList.contains('hidden')) renderHub();
+  }
+  // 歷週最好的名次換頭銜；伺服器留著每週成績，換手機重裝也領得回來
+  function weekGrantTitles(best) {
+    if (!(best > 0)) return;
+    vsCosEnsure();
+    const got = VS_COS.title.filter(it => it.week && best <= it.week && !save.vsCos.owned.includes(`title:${it.id}`));
+    if (!got.length) return;
+    got.forEach(it => save.vsCos.owned.push(`title:${it.id}`));
+    persist();
+    const it = got[0], nm = L(it.zh, it.ja, it.en);
+    walletToast(L(`名台番付第 ${best} 名，送你頭銜「${nm}」`, `名台番付 ${best}位、称号「${nm}」を進呈`, `Weekly Table #${best}: title "${nm}" unlocked`));
+  }
   let rankView = 'ladder';
   function renderRankSwitch() {
     const sw = document.createElement('div');
-    sw.className = 'rank-switch full-span-card';
+    sw.className = `rank-switch full-span-card${featureOn('challenge') ? ' three' : ''}`;
     // 無盡千本要等天下御免解鎖才有得比，沒開就不顯示那一格
     const views = featureOn('challenge')
-      ? [['ladder', L('線上排位', 'オンライン番付', 'Online Ranking')], ['endless', L('無盡千本', '無尽千本', 'Endless')]]
+      ? [['ladder', L('線上排位', 'オンライン番付', 'Online Ranking')], ['weekly', L('本週名台', '今週の名台', 'Weekly')], ['endless', L('無盡千本', '無尽千本', 'Endless')]]
       : [['ladder', L('線上排位', 'オンライン番付', 'Online Ranking')]];
     if (!featureOn('challenge') && rankView !== 'ladder') rankView = 'ladder';
     views.forEach(([id, label]) => {
@@ -6605,9 +6710,82 @@
     hubContent.appendChild(board);
   }
 
+  function renderWeekRank() {
+    const online = netHasServer(), wk = getWeekConfig(), ws = weekState();
+    if (online && (weekRank.stale || (weekRank.top && weekRank.key !== wk.key)) && !weekRank.loading) weeklyFetch();
+    const me = weekRank.me && weekRank.me.rank && weekRank.me.week === wk.key ? weekRank.me : null;
+    const banner = document.createElement('div');
+    banner.className = 'section-banner';
+    banner.innerHTML = `<span>${L('本週名台番付', '今週の名台番付', 'Weekly Table')}</span><small>${escHtml(stageTitle(wk.stage))}・${escHtml(T(wk.rule, 'name'))}・${weekLeftText(wk.endsAt)}</small>`;
+    hubContent.appendChild(banner);
+
+    const mine = document.createElement('div');
+    mine.className = 'rank-me endless-me full-span-card';
+    const best = Math.max(ws.best, me ? Number(me.cash) : 0);
+    const stats = [
+      [L('名次', '順位', 'Rank'), me ? `${me.rank}<small>/${me.total}</small>` : '—'],
+      [L('本週最高', '今週の最高', 'Best'), `$${best.toLocaleString()}`],
+      [L('達標', '達成', 'Goals'), `${ws.got}<small>/3</small>`]
+    ];
+    mine.innerHTML = `<div class="rank-stats">${stats.map(x => `<span><small>${x[0]}</small><b>${x[1]}</b></span>`).join('')}</div>
+      <div class="week-titles">${VS_COS.title.filter(t => t.week).map(t => `<span>${vsTitleHtmlOf(t)}<small>${t.week === 1 ? L('第 1 名', '1位', '#1') : L(`前 ${t.week} 名`, `${t.week}位以内`, `Top ${t.week}`)}</small></span>`).join('')}</div>
+      <p class="rank-me-next">${L('星期一零點（台灣時間）結算，照名次送頭銜，拿到就一直是你的。', '月曜0時（台湾時間）締め。順位に応じた称号はずっと残ります。', 'Settles Monday 00:00 Taiwan time. Titles you earn are yours to keep.')}</p>`;
+    const go = document.createElement('button');
+    go.type = 'button'; go.className = 'enamel-btn primary endless-go';
+    go.textContent = L('去打本週名台', '今週の名台へ', 'Play Weekly Table');
+    go.addEventListener('click', () => { sfxWoodThud(); startStage(wk.stage.id, 'weekly'); });
+    mine.appendChild(go);
+    hubContent.appendChild(mine);
+
+    const board = document.createElement('div');
+    board.className = 'rank-board full-span-card';
+    const head = document.createElement('div');
+    head.className = 'rank-head';
+    head.innerHTML = `<strong>${L('本週前 50 名', '今週の上位 50', 'Top 50 This Week')}</strong>`;
+    const refresh = document.createElement('button');
+    refresh.type = 'button'; refresh.className = 'rank-refresh';
+    refresh.textContent = weekRank.loading ? L('讀取中…', '読み込み中…', 'Loading…') : L('↻ 重新整理', '↻ 更新', '↻ Refresh');
+    refresh.disabled = weekRank.loading || !online;
+    refresh.addEventListener('click', () => { sfxWoodThud(); weekRank.stale = true; renderHub(); });
+    head.appendChild(refresh);
+    board.appendChild(head);
+    const note = (text) => { const p = document.createElement('p'); p.className = 'rank-out'; p.textContent = text; board.appendChild(p); };
+    const rows = (list, mark) => {
+      const ol = document.createElement('ol');
+      ol.className = 'ladder-list rank-list';
+      list.forEach((row, i) => {
+        const li = document.createElement('li');
+        const isMe = !!(mark && me && me.rank === i + 1 && me.name === row.name);
+        if (isMe) li.className = 'me';
+        const noEl = document.createElement('span'); noEl.className = `rank-no ${i < 3 ? `medal m${i + 1}` : ''}`; noEl.textContent = `${i + 1}`;
+        const nameEl = document.createElement('span'); nameEl.className = 'ladder-name'; nameEl.textContent = row.name + (isMe ? L('（你）', '（あなた）', ' (you)') : '');
+        const cEl = document.createElement('span'); cEl.className = 'endless-cash'; cEl.textContent = `$${Number(row.cash).toLocaleString()}`;
+        li.append(noEl, nameEl, cEl);
+        ol.appendChild(li);
+      });
+      board.appendChild(ol);
+    };
+    if (!online) note(L('這個版本沒有連上伺服器。', 'サーバー未接続の版です。', 'Not connected to the server.'));
+    else if (weekRank.error) note(L('連不上排行榜伺服器，請稍後按「重新整理」。達標金錠照樣領得到。', 'サーバーに接続できません。達成報酬は受け取れます。', 'Could not reach the server. Try Refresh later; goal rewards still work.'));
+    else if (!weekRank.top) note(L('讀取中…', '読み込み中…', 'Loading…'));
+    else {
+      if (!weekRank.top.length) note(L('這週還沒有人上榜，打完一場就是第 1 名。', '今週はまだ誰もいません。', 'Nobody yet this week. Finish a run to be first.'));
+      else rows(weekRank.top, true);
+      if (me && me.rank > 50) note(L(`你目前第 ${me.rank} 名，還沒進前 50。`, `現在 ${me.rank}位。`, `You are #${me.rank}.`));
+      if (weekRank.last && weekRank.last.length) {
+        const h = document.createElement('div'); h.className = 'rank-head';
+        h.innerHTML = `<strong>${L('上週前三名', '先週の上位3人', 'Top 3 Last Week')}</strong>`;
+        board.appendChild(h);
+        rows(weekRank.last, false);
+      }
+    }
+    hubContent.appendChild(board);
+  }
+
   function renderRankTab() {
     renderRankSwitch();
     if (rankView === 'endless') { renderEndlessRank(); return; }
+    if (rankView === 'weekly') { renderWeekRank(); return; }
     const online = netHasServer();
     if (online && rankState.stale && !rankState.loading) rankFetch();
     const lad = save.ladder || null;
@@ -6755,6 +6933,13 @@
       c.beginPath(); c.moveTo(16, 7); c.lineTo(16, 14); c.moveTo(32, 7); c.lineTo(32, 14); c.stroke();
       c.beginPath(); c.strokeStyle = RED; c.lineWidth = 2.2; c.arc(24, 30, 7, 0, Math.PI * 2); c.stroke();
       text('日', 24, 30.5, 9, RED);
+    } else if (id === 'weekly') {
+      // 掛著金牌的彈珠台
+      c.fillStyle = JADE; c.rect(9, 6, 30, 36); fillStroke();
+      c.beginPath(); c.fillStyle = PAPER; c.arc(24, 22, 11, Math.PI, 0); c.lineTo(35, 36); c.lineTo(13, 36); c.closePath(); fillStroke();
+      c.fillStyle = INK; [[19, 20], [29, 20], [24, 26], [18, 30], [30, 30]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 1.5, 0, Math.PI * 2); c.fill(); });
+      c.beginPath(); c.fillStyle = GOLD; c.arc(37, 37, 8, 0, Math.PI * 2); fillStroke();
+      text('週', 37, 37.5, 9, INK);
     } else if (id === 'endless') {
       c.fillStyle = RED;
       c.moveTo(4, 12); c.quadraticCurveTo(24, 7, 44, 12); c.lineTo(42, 17); c.quadraticCurveTo(24, 13, 6, 17); c.closePath(); fillStroke();
@@ -6976,7 +7161,7 @@
       el.className = `mode-tile${t.dim ? ' dim' : ''}${t.wide ? ' wide' : ''}`;
       el.innerHTML = `<canvas width="96" height="96"></canvas>
         <span class="mode-tile-title">${escHtml(t.title)}</span>
-        <span class="mode-tile-tag">${escHtml(t.tag || '')}</span>
+        <span class="mode-tile-tag">${t.tagHtml ? (t.tag || '') : escHtml(t.tag || '')}</span>
         ${t.badge ? `<span class="hanko-mini mode-tile-badge${t.jade ? ' jade' : ''}">${escHtml(t.badge)}</span>` : ''}`;
       drawModeIcon(el.querySelector('canvas'), t.icon);
       el.addEventListener('click', () => (t.open ? t.open() : openModeSheet(t)));
@@ -7062,13 +7247,37 @@
       const dc = getDailyConfig();
       const dailyDone = save.dailyClearedDate === dc.today;
       const dailyBest = save.dailyBest[dc.today] || 0;
+      const wk = getWeekConfig(), ws = weekState();
       const eFee = endlessEntryFee();
       const eCan = save.gems >= eFee;
       appendModeTiles([
         {
+          icon: 'weekly', wide: true, title: L('本週名台', '今週の名台', 'Weekly Table'),
+          // 每一段各自不斷行，窄螢幕只會在「・」處換行，不會把規則名稱拆成兩半
+          tag: [stageTitle(wk.stage), T(wk.rule, 'name'), weekLeftText(wk.endsAt)].map(x => `<span class="nb">${escHtml(x)}</span>`).join('・'),
+          tagHtml: true,
+          badge: ws.got >= 3 ? L('滿貫', '満貫', 'ALL') : `+${WEEK_REWARDS[ws.got]}`, jade: ws.got < 3,
+          sheet: () => ({
+            story: T(MODE_STORY.challenge, 'weekly'),
+            info: [
+              `${L('盤面', '盤面', 'Board')}：<b>${escHtml(stageTitle(wk.stage))}</b>`,
+              `${L('本週規則', '今週のルール', 'Rule')}：<b>${escHtml(T(wk.rule, 'name'))}</b>　${escHtml(T(wk.rule, 'desc'))}`,
+              `${L('指定彈珠', '使用玉', 'Marble')}：<b>${escHtml(T(wk.marble, 'name'))}</b>`,
+              `${L('贈送緣起物', '縁起物', 'Relics')}：${escHtml(wk.relics.map(id => T(RELICS.find(r => r.id === id), 'name')).join('、'))}`,
+              `<span class="week-goals">${wk.tiers.map((t, i) => `<span class="${i < ws.got ? 'done' : ''}"><b>$${t.toLocaleString()}</b><small>${i < ws.got ? L('已領', '受取済', 'Claimed') : `+${WEEK_REWARDS[i]} ${L('錠', '金塊', 'ingots')}`}</small></span>`).join('')}</span>`,
+              `${L('本週最高', '今週の最高', 'Best this week')}：<b>$${ws.best.toLocaleString()}</b>　${weekLeftText(wk.endsAt)}`
+            ],
+            rules: L('免入場費，這週想打幾次都行。五波全部打完，不會中途破產，比五波加起來的總營收。所有人用同一張盤、同一顆彈珠、同樣的改造，你自己買的改造、御守、名物和回饋彈珠都不算。三段目標每週各領一次金錠；星期一零點（台灣時間）換台，前 10 名送頭銜。', '入場料なし、何度でも挑戦可。途中で破産せず、5波の合計売上を競います。盤面・玉・改造は全員同じで、自分の強化や御守、名物は効きません。目標3段は毎週1回ずつ受取。月曜0時（台湾時間）に台が替わり、上位10名に称号。', 'Free entry, unlimited tries. You always play all five waves; your score is the total cash. Everyone gets the same board, marble and upgrades, so your own upgrades, charms and keepsakes do not apply. Each goal pays once a week. The table changes Monday 00:00 Taiwan time, and the top 10 earn titles.'),
+            buttons: [
+              { label: L('開打', '挑戦する', 'Play'), onClick: () => startStage(wk.stage.id, 'weekly') },
+              { label: L('看排行', '番付を見る', 'Ranking'), cls: 'secondary', onClick: () => { activeTab = 'rank'; rankView = 'weekly'; renderHub(); } }
+            ]
+          })
+        },
+        {
           icon: 'daily', title: L('每日番付', '本日の番付', 'Daily'),
-          tag: dailyDone ? L(`今日最高 $${dailyBest}`, `本日最高 $${dailyBest}`, `Best $${dailyBest}`) : L('每天一盤・+90 錠', '毎日一盤・+90', 'One board a day · +90'),
-          badge: dailyDone ? L('濟', '済', 'OK') : '+90', jade: !dailyDone,
+          tag: dailyDone ? L(`今日最高 $${dailyBest}`, `本日最高 $${dailyBest}`, `Best $${dailyBest}`) : L('每天一盤・+140 錠', '毎日一盤・+140', 'One board a day · +140'),
+          badge: dailyDone ? L('濟', '済', 'OK') : '+140', jade: !dailyDone,
           sheet: () => ({
             story: T(MODE_STORY.challenge, 'daily'),
             info: [
@@ -7078,7 +7287,7 @@
               `${L('贈送緣起物', '縁起物', 'Relics')}：${escHtml(dc.relics.map(id => T(RELICS.find(r => r.id === id), 'name')).join('、'))}`,
               `${L('今日最高', '本日最高', 'Best today')}：$${dailyBest}`
             ],
-            rules: L('每天換一張盤面和指定彈珠，送固定的緣起物。第一次過關拿 90 金錠，之後可以重打刷最高分。', '毎日盤面と玉が変わります。初回クリアで金塊90。', 'A new board and marble each day. First clear gives 90 ingots; replay for a high score.'),
+            rules: L('每天換一張盤面和指定彈珠，送固定的緣起物。第一次過關拿 140 金錠，之後可以重打刷最高分。', '毎日盤面と玉が変わります。初回クリアで金塊140。', 'A new board and marble each day. First clear gives 140 ingots; replay for a high score.'),
             buttons: [{ label: dailyDone ? L('再戰今日番付', '再挑戦', 'Play Again') : L('挑戰今日番付', '挑戦する', 'Play Daily'), onClick: () => startStage(dc.stage.id, 'daily') }]
           })
         },
@@ -7421,9 +7630,9 @@
       save.walletGemIn = Math.max(got, out);
     }
     const has = pre => w.owned.filter(k => k.startsWith(pre)).map(k => k.slice(pre.length));
-    // 對戰外觀：伺服器的＋手機判斷的連勝成就頭銜（伺服器沒有連勝資料）
+    // 對戰外觀：伺服器的＋手機判斷的連勝成就與名台名次頭銜（錢包伺服器沒有這兩種資料）
     vsCosEnsure();
-    const streakTitles = VS_COS.title.filter(it => it.ach && it.ach.k === 'streak').map(it => `title:${it.id}`);
+    const streakTitles = VS_COS.title.filter(it => it.week || (it.ach && it.ach.k === 'streak')).map(it => `title:${it.id}`);
     save.vsCos.owned = w.owned.filter(k => WALLET_CATS.includes(k.split(':')[0]))
       .concat(save.vsCos.owned.filter(k => streakTitles.includes(k) && !w.owned.includes(k)));
     save.vsCos.equip.forEach(eq => WALLET_CATS.forEach(cat => { if (!vsCosOwned(cat, eq[cat])) eq[cat] = VS_COS[cat][0].id; }));
@@ -8385,6 +8594,7 @@
   function buildStarterInventory(stageCh = 0, mode = 'campaign') {
     const inv = {};
     Object.keys(PARTS).forEach(k => { inv[k] = 0; });
+    if (mode === 'weekly') { inv.split = 2; inv.gold = 1; inv.mult = 1; return inv; } // 全員一樣：改造、回饋零件都不算
     if (mode === 'daily') {
       inv.split = 2; inv.gold = 1; inv.mult = 1;
     } else if (mode === 'campaign') {
@@ -8521,6 +8731,7 @@
     if (!run) return 0;
     let base = 0;
     if (run.mode === 'endless') base = Math.round(300 * Math.pow(1.58, run.wave));
+    else if (run.week) base = WEEK_BILLS[Math.min(run.wave, WEEK_WAVES - 1)];
     else if (run.mode === 'daily') {
       const dailyBills = [650, 1850, 4400, 8800];
       base = dailyBills[Math.min(run.wave, dailyBills.length - 1)];
@@ -8552,7 +8763,7 @@
     let marble = marbleById(save.equippedMarble) || MARBLES[0];
     if (mode === 'versus') marble = MARBLES[0];
     let isLoaner = false;
-    if (pendingLoanerMarbleId && mode !== 'daily' && mode !== 'versus') {
+    if (pendingLoanerMarbleId && mode !== 'daily' && mode !== 'weekly' && mode !== 'versus') {
       const lm = MARBLES.find(m => m.id === pendingLoanerMarbleId);
       if (lm) { marble = lm; isLoaner = true; }
       pendingLoanerMarbleId = null;
@@ -8560,6 +8771,8 @@
     if (mode === 'campaign') marble = tunedMarble(marble); // 研磨只用在主線；對戰、無盡與每日番付有排名，維持原廠數值
     const theme = THEMES.find(t => t.id === save.equippedTheme) || THEMES[0];
     const starterRelics = [];
+    const week = mode === 'weekly' ? getWeekConfig() : null;
+    const ups = week ? WEEK_UPS : (save.upgrades || {});
 
     if ((mode === 'campaign' || mode === 'endless') && !forceCoach) {
       const fee = mode === 'endless' ? endlessEntryFee() : stageEntryFee(stage);
@@ -8586,7 +8799,9 @@
       dc.relics.forEach(r => starterRelics.push(r));
     }
 
-    const relicDrops = mode === 'versus' ? 0 : (save.upgrades.startRelic || 0) + (marble.id === 'shogun' ? 1 : 0);
+    if (week) { stage = week.stage; marble = week.marble; week.relics.forEach(r => starterRelics.push(r)); }
+
+    const relicDrops = mode === 'versus' || week ? 0 : (ups.startRelic || 0) + (marble.id === 'shogun' ? 1 : 0);
     for (let rIdx = 0; rIdx < relicDrops; rIdx++) {
       const unpicked = RELICS.filter(r => !starterRelics.includes(r.id) && relicUnlocked(r));
       if (unpicked.length) starterRelics.push(unpicked[Math.floor(Math.random() * unpicked.length)].id);
@@ -8595,10 +8810,11 @@
     applyCabinetTheme(theme);
     const inv = buildStarterInventory(stage.ch || 0, mode);
 
-    const pickedMutator = (forceCoach || !save.tutorialDone || mode === 'versus' || (mode === 'campaign' && (stage.ch || 0) === 0) || !featureOn('twists'))
+    const pickedMutator = week ? week.rule : (forceCoach || !save.tutorialDone || mode === 'versus' || (mode === 'campaign' && (stage.ch || 0) === 0) || !featureOn('twists'))
       ? null
       : RUN_MUTATORS[Math.floor(Math.random() * RUN_MUTATORS.length)];
-    const craftSetBonus = hasArtifactSet('craft') ? 1 : 0;
+    const craftSetBonus = !week && hasArtifactSet('craft') ? 1 : 0;
+    if (week && week.rule.parts) weekGiveParts(inv, week.rule.parts);
     const mutPullBonus = (pickedMutator && pickedMutator.id === 'craftsman_day') ? 1 : 0;
     const mutTulipBonus = (pickedMutator && pickedMutator.id === 'tulip_bloom') ? 2 : (pickedMutator && pickedMutator.id === 'lucky_wind') ? 1 : 0;
     if (pickedMutator && pickedMutator.id === 'craftsman_day') {
@@ -8623,18 +8839,19 @@
       synergyActive: isMarbleSynergy(stage.ch || 0, marble.id),
       extraLuckyNextWave: 0,
       wave: 0,
-      dropsLeft: 5 + (save.upgrades.extraDrops || 0) + (mode === 'campaign' && !forceCoach && mainCharmsOwned().includes('pouch') ? MAIN_CHARMS.pouch.val : 0), // 添玉囊（主線御守）
+      week,
+      dropsLeft: 5 + (ups.extraDrops || 0) + ((week && week.rule.drops) || 0) + (mode === 'campaign' && !forceCoach && mainCharmsOwned().includes('pouch') ? MAIN_CHARMS.pouch.val : 0), // 添玉囊（主線御守）
       ballsThisWave: 0,
       cash: 0,
       basicBonus: 0,
       inventory: inv,
       selectedPeg: 'split',
       wrenchMode: false,
-      wrenchLeft: 1 + (save.upgrades.wrenchUses || 0) + (marble.id === 'brass' ? 1 : 0) + craftSetBonus + mutPullBonus,
-      nudgesLeft: 2 + (save.upgrades.nudgeCap || 0),
+      wrenchLeft: 1 + (ups.wrenchUses || 0) + (marble.id === 'brass' ? 1 : 0) + craftSetBonus + mutPullBonus,
+      nudgesLeft: 2 + (ups.nudgeCap || 0) + ((week && week.rule.nudges) || 0),
       nudgeCd: 0,
       nudgeKickX: 0,
-      edgeSpringsLeft: [save.upgrades.edgeSpring || 0, save.upgrades.edgeSpring || 0],
+      edgeSpringsLeft: [ups.edgeSpring || 0, ups.edgeSpring || 0],
       relics: [],
       relicLevels: {},
       mainCharms: mode === 'campaign' && !forceCoach ? Object.keys(MAIN_CHARMS).filter(id => mainCharmsOwned().includes(id)) : [],
@@ -8649,7 +8866,7 @@
       plungerPull: 0,
       plungerDir: 1,
       charging: false,
-      tulipOpen: (save.upgrades.tulipOpening || 0) + craftSetBonus + mutTulipBonus,
+      tulipOpen: (ups.tulipOpening || 0) + craftSetBonus + mutTulipBonus,
       tulipCd: 0,
       bulbTimer: 0,
       gimmick: { ch: stage.ch || 0, cd: 0, lanternHits: 0, drumFlash: 0, fanFlash: [0, 0], prismFlash: [0, 0], gearFlash: [0, 0], gateFlash: 0, vortexFlash: 0, ventFlash: [0, 0] },
@@ -8904,7 +9121,7 @@
     run.pegs.forEach(p => { p.lucky = false; });
     const pool = run.pegs.filter(p => p.type !== 'empty');
     if (!pool.length) return;
-    let count = 2 + ((run.mutator && run.mutator.id === 'golden_fever') ? 1 : 0) + (run.extraLuckyNextWave || 0);
+    let count = 2 + ((run.mutator && run.mutator.id === 'golden_fever') ? 1 : 0) + (run.extraLuckyNextWave || 0) + ((run.week && run.week.rule.lucky) || 0);
     run.extraLuckyNextWave = 0;
     count = Math.min(count, pool.length);
     if (run.vs) {
@@ -9343,12 +9560,14 @@
 
   function updatePlayHUD() {
     if (!run) return;
-    const totalWaves = run.mode === 'endless' ? '∞' : (run.mode === 'daily' ? 4 : run.stage.bills.length);
+    const totalWaves = run.week ? WEEK_WAVES : run.mode === 'endless' ? '∞' : (run.mode === 'daily' ? 4 : run.stage.bills.length);
     stageShortTitle.textContent = run.mode === 'endless'
       ? `${L('無盡','無尽','Endless')} · ${stageTitle(run.stage)}`
       : run.mode === 'daily'
           ? `${L('每日','本日','Daily')} · ${stageTitle(run.stage)}`
-          : stageTitle(run.stage);
+          : run.week
+            ? `${L('名台','名台','Weekly')} · ${stageTitle(run.stage)}`
+            : stageTitle(run.stage);
     waveVal.textContent = L(`第 ${run.wave + 1}/${totalWaves} 波`, `第 ${run.wave + 1}/${totalWaves} 波`, `Wave ${run.wave + 1}/${totalWaves}`);
 
     const boss = currentBoss();
@@ -9363,7 +9582,7 @@
       gimmickTag.classList.add('hidden');
     }
     if (mutatorTag && run.mutator) {
-      mutatorTag.textContent = L(`變異·${run.mutator.name}`, `変異·${run.mutator.nameJa}`, `Mod: ${run.mutator.nameEn}`);
+      mutatorTag.textContent = run.week ? L(`本週·${run.mutator.name}`, `今週·${run.mutator.nameJa}`, `Week: ${run.mutator.nameEn}`) : L(`變異·${run.mutator.name}`, `変異·${run.mutator.nameJa}`, `Mod: ${run.mutator.nameEn}`);
       mutatorTag.title = T(run.mutator, 'desc');
       mutatorTag.classList.remove('hidden');
       showBadges = true;
@@ -9390,7 +9609,7 @@
     if (hudBadgeBar) hudBadgeBar.classList.toggle('hidden', !showBadges);
 
     renderDrums(cashDrums, run.cash, 4);
-    renderDrums(billDrums, currentWaveBill(), 4);
+    renderDrums(billDrums, run.week ? weekNextTier(run.cash, run.week.tiers) : currentWaveBill(), 4);
     speedBtn.textContent = `${run.speed}x`;
     plungerBtn.disabled = run.dropsLeft <= 0 || run.gameOver || !draftModal.classList.contains('hidden');
 
@@ -9750,7 +9969,7 @@
       title: `${T(PARTS[k], 'name')} ×${n}`,
       desc: L(`補充 ${n} 個【${PARTS[k].name}】(${PARTS[k].desc})`, `【${T(PARTS[k], 'name')}】×${n} を補充（${T(PARTS[k], 'desc')}）`, `+${n} ${T(PARTS[k], 'name')} (${T(PARTS[k], 'desc')})`)
     }; });
-    const unownedRelics = RELICS.filter(r => relicLv(r.id) === 0 && relicUnlocked(r)).map(r => ({
+    const unownedRelics = RELICS.filter(r => relicLv(r.id) === 0 && (run && run.week ? !r.unlockWave : relicUnlocked(r))).map(r => ({
       kind: 'relic', relic: r,
       title: `${L('緣起物','縁起物','Relic')} · ${T(r, 'name')}`,
       desc: T(r, 'desc')
@@ -9775,7 +9994,7 @@
       { kind: 'wild_mystery_box', title: L('萬用·昭和福袋','万能·昭和福袋','Wild: Showa Lucky Bag'), desc: L('隨機獲得 3 個改裝零件 + 1 次免費拔釘','ランダムパーツ3個＋無料釘抜き +1回','Gain 3 random parts + 1 free peg pull') }
     ];
 
-    const count = (hasRelic('golden_ticket') || (save.upgrades.draftSlots || 0) >= 1) ? 4 : 3;
+    const count = (hasRelic('golden_ticket') || (upNow().draftSlots || 0) >= 1) ? 4 : 3;
     if (!featureOn('relics')) { unownedRelics.length = 0; upgradeRelics.length = 0; }
     const picks = [];
     if (upgradeRelics.length > 0 && (unownedRelics.length === 0 || Math.random() < 0.45)) {
@@ -9797,10 +10016,10 @@
 
   function draftRerollCost() {
     const gtLv = relicLv('golden_ticket');
-    let freeLimit = gtLv >= 3 ? 999 : gtLv === 2 ? 2 : (gtLv === 1 || (save.upgrades.draftSlots || 0) >= 2) ? 1 : 0;
+    let freeLimit = gtLv >= 3 ? 999 : gtLv === 2 ? 2 : (gtLv === 1 || (upNow().draftSlots || 0) >= 2) ? 1 : 0;
     if (hasArtifactSet('imperial')) freeLimit = Math.max(freeLimit, 1);
     if (run.rerollsUsed < freeLimit) return 0;
-    const discLv = save.upgrades.discountDraft || 0;
+    const discLv = upNow().discountDraft || 0;
     const raw = 40 + run.rerollsUsed * (discLv >= 2 ? 15 : 30);
     let cost = Math.max(5, Math.round(raw * Math.pow(0.5, discLv)));
     if (run.marble && run.marble.id === 'shogun') cost = Math.max(5, Math.round(cost * 0.5));
@@ -9914,7 +10133,18 @@
     let firstClear = false;
     let dailyFirst = false;
     let conquerInfo = null;
-    if (run.mode === 'endless') {
+    let weekRes = null;
+    if (run.week) {
+      const cash = Math.round(run.cash), reach = run.week.tiers.filter(t => cash >= t).length;
+      const ws = weekState(), same = ws.key === run.week.key; // 打到一半跨週：照樣傳榜讓伺服器判斷，獎勵不發
+      weekRes = { cash, reach, record: same && cash > ws.best, from: same ? ws.got : 3 };
+      if (same) {
+        ws.best = Math.max(ws.best, cash);
+        for (let i = ws.got; i < reach; i++) reward += WEEK_REWARDS[i];
+        ws.got = Math.max(ws.got, reach);
+      }
+      weeklySubmit(run.week.key, cash, Math.round((Date.now() - (run.t0 || Date.now())) / 1000));
+    } else if (run.mode === 'endless') {
       reward = run.wave * 20;
       endlessSubmit(run.wave, Math.round(run.cash), Math.round((Date.now() - (run.t0 || Date.now())) / 1000));
       const newRelic = RELICS.find(r => r.unlockWave && !relicUnlocked(r) && run.wave >= r.unlockWave);
@@ -9970,7 +10200,7 @@
     }
     save.gems += reward;
     // 賽季通行證點數
-    const passPts = passAddPts(run.mode === 'endless' ? Math.min(PASS.endlessCap, run.wave * PASS.endlessWave)
+    const passPts = passAddPts(weekRes ? (weekRes.from < 1 && weekRes.reach >= 1 ? PASS.daily : 0) : run.mode === 'endless' ? Math.min(PASS.endlessCap, run.wave * PASS.endlessWave)
       : run.mode === 'daily' ? (dailyFirst ? PASS.daily : 0)
       : won ? (firstClear ? PASS.firstClear : PASS.reClear) : 0);
 
@@ -10064,6 +10294,13 @@
         `Player [${pName}] Total Cash $${Math.round(run.cash)} | Relics: ${run.relics.length}. Return to Hub to upgrade!`
       );
     }
+    if (weekRes) {
+      endSeal.textContent = L(['參加', '達標', '大達標', '滿貫'][weekRes.reach], ['参加', '達成', '大達成', '満貫'][weekRes.reach], ['DONE', 'GOAL', 'GOAL 2', 'ALL'][weekRes.reach]);
+      endTitle.textContent = weekRes.record ? L('本週新紀錄', '今週の自己ベスト', 'New Weekly Best') : L('本週名台結算', '今週の名台 精算', 'Weekly Table Result');
+      const next = run.week.tiers[weekRes.reach];
+      endDesc.textContent = L(`五波總營收 $${weekRes.cash}，本週最高 $${weekState().best}。`, `5波の売上 $${weekRes.cash}、今週の最高 $${weekState().best}。`, `Five-wave total $${weekRes.cash}. Best this week $${weekState().best}.`)
+        + (next ? L(`再多 $${next - weekRes.cash} 就到下一段 $${next}。`, `次の $${next} まであと $${next - weekRes.cash}。`, ` $${next - weekRes.cash} more to reach $${next}.`) : L('三段目標全到了，剩下就是名次。', '目標は全部達成。あとは順位だけ。', ' All goals reached. Only the ranking is left.'));
+    }
     if (run.unlockedRelic) {
       const ur = run.unlockedRelic;
       endDesc.textContent = L(`解鎖緣起物「${ur.name}」！之後的補給會出現。`, `縁起物「${ur.nameJa}」解放！これからの補給に出現します。`, `Relic unlocked: ${ur.nameEn}! It now appears in drafts.`) + ' ' + endDesc.textContent;
@@ -10074,7 +10311,7 @@
     if (won && (run.stage.boss || run.stage.id === 29)) cgHappytime();
     if (modalReviveAdBtn) {
       modalReviveAdBtn.disabled = false;
-      modalReviveAdBtn.classList.toggle('hidden', !(cgAdsAvailable && !won && !run.revivedOnce));
+      modalReviveAdBtn.classList.toggle('hidden', !(cgAdsAvailable && !won && !run.week && !run.revivedOnce));
     }
     if (modalDoubleAdBtn) {
       modalDoubleAdBtn.disabled = false;
@@ -10194,6 +10431,10 @@
       { id: 't_meijin', zh: '打珠名人', ja: '玉打ち名人', en: 'Master', rank: 4 },
       { id: 't_tatsujin', zh: '遊技達人', ja: '遊技達人', en: 'Grandmaster', rank: 5 },
       { id: 't_bancho', zh: '帝都番長', ja: '帝都番長', en: 'Boss of Teito', rank: 6 },
+      // 本週名台的名次頭銜（week = 幾名以內）
+      { id: 'w_1', zh: '名台之主', ja: '名台の主', en: 'Table Champion', week: 1 },
+      { id: 'w_3', zh: '名台三傑', ja: '名台三傑', en: 'Weekly Top 3', week: 3 },
+      { id: 'w_10', zh: '名台十傑', ja: '名台十傑', en: 'Weekly Top 10', week: 10 },
       // 賽季通行證付費線滿階的當月限定頭銜（pass = 月份）
       { id: 's_01', zh: '睦月之星', ja: '睦月の星', en: 'Star of Mutsuki', pass: 1 },
       { id: 's_02', zh: '如月之星', ja: '如月の星', en: 'Star of Kisaragi', pass: 2 },
@@ -11098,7 +11339,7 @@
   const VS_FIXED_DT = 1 / 120;
   // 對戰模擬版本：只要改到會影響對戰結果的程式（物理、規則、亂數用法），就要加 1。
   // 賽後驗證伺服器只裁定同版本的對局，版本不同時退回「雙方回報一致才計分」。
-  const VS_SIM_VER = 3; // 2：第七關（海上大鳥居）盤面重排；3：第 3、5、10、11、14、17、18、20、21、23、28、29、30 關的死孔與被擋住的機關換位置
+  const VS_SIM_VER = 4; // 2：第七關（海上大鳥居）盤面重排；3：第 3、5、10、11、14、17、18、20、21、23、28、29、30 關的死孔與被擋住的機關換位置；4：球進盤面超過 25 秒會逐漸加重重力（久不落袋的保險）
   let vsAcc = 0;
   function vsSimStep() {
     const vs = run.vs;
@@ -11895,6 +12136,11 @@
           const lk = document.createElement('span');
           lk.className = 'vs-shop-rank';
           lk.textContent = L(`制霸「${regionShort(it.region)}」3 關送`, `「${regionShort(it.region)}」3台制覇で進呈`, `Clear all 3 in ${regionShort(it.region)}`);
+          act.appendChild(lk);
+        } else if (!owned && it.week) {
+          const lk = document.createElement('span');
+          lk.className = 'vs-shop-rank';
+          lk.textContent = it.week === 1 ? L('本週名台第 1 名送', '今週の名台 1位で進呈', 'Finish #1 on the Weekly Table') : L(`本週名台前 ${it.week} 名送`, `今週の名台 ${it.week}位以内で進呈`, `Finish top ${it.week} on the Weekly Table`);
           act.appendChild(lk);
         } else if (!owned && it.pass) {
           const lk = document.createElement('span');
@@ -12877,14 +13123,14 @@
     if (!run || run.gameOver || run.dropsLeft > 0 || run.balls.length > 0) return;
     if (run.vs) { versusRoundEnd(); return; }
     const waveBill = currentWaveBill();
-    if (run.cash < waveBill) {
+    if (run.cash < waveBill && !run.week) { // 本週名台不會破產，五波打完比總營收
       finishRun(false);
       return;
     }
 
     // Overkill bonus carryover for clearing well above the bill
     const surplus = run.cash - waveBill;
-    if (surplus > 0 && run.wave + 1 < (run.mode === 'endless' ? 9999 : (run.mode === 'daily' ? 4 : run.stage.bills.length))) {
+    if (surplus > 0 && !run.week && run.wave + 1 < (run.mode === 'endless' ? 9999 : (run.mode === 'daily' ? 4 : run.stage.bills.length))) {
       const overkillBonus = Math.min(Math.round(waveBill * 0.35), Math.round(surplus * 0.15));
       if (overkillBonus >= 10) {
         addRunCash(overkillBonus);
@@ -12913,7 +13159,7 @@
     save.dailyStats.wavesCleared = (save.dailyStats.wavesCleared || 0) + 1;
     run.wave += 1;
 
-    const maxWaves = run.mode === 'endless' ? 9999 : (run.mode === 'daily' ? 4 : run.stage.bills.length);
+    const maxWaves = run.week ? WEEK_WAVES : run.mode === 'endless' ? 9999 : (run.mode === 'daily' ? 4 : run.stage.bills.length);
     if (run.wave >= maxWaves) {
       finishRun(true);
       return;
@@ -12930,7 +13176,7 @@
     run.eventBillMult = 1;
     run.eventSlotBonus = 0;
     run.eventEdgeZero = false;
-    run.dropsLeft = 5 + (save.upgrades.extraDrops || 0) + relicLv('tanuki_drum') + (mainCharmVal('pouch') || 0);
+    run.dropsLeft = 5 + (upNow().extraDrops || 0) + ((run.week && run.week.rule.drops) || 0) + relicLv('tanuki_drum') + (mainCharmVal('pouch') || 0);
     run.ballsThisWave = 0;
     run.hammerUsed = 0;
     run.bannerUsed = false;
@@ -12938,17 +13184,18 @@
     const craftSetBonus = hasArtifactSet('craft') ? 1 : 0;
     const mutPullBonus = (run.mutator && run.mutator.id === 'craftsman_day') ? 1 : 0;
     const mutTulipBonus = (run.mutator && run.mutator.id === 'tulip_bloom') ? 2 : (run.mutator && run.mutator.id === 'lucky_wind') ? 1 : 0;
-    run.wrenchLeft = 1 + (save.upgrades.wrenchUses || 0) + (run.marble.id === 'brass' ? 1 : 0) + craftSetBonus + mutPullBonus + relicLv('kugi_nuki');
+    run.wrenchLeft = 1 + (upNow().wrenchUses || 0) + (run.marble.id === 'brass' ? 1 : 0) + craftSetBonus + mutPullBonus + relicLv('kugi_nuki');
     run.pegs.forEach(p => { if (p.pulled) p.pulled = false; }); // 拔掉的細釘下一波復原
-    run.nudgesLeft = 2 + (save.upgrades.nudgeCap || 0) + relicLv('oni_gawara');
-    run.edgeSpringsLeft = [save.upgrades.edgeSpring || 0, save.upgrades.edgeSpring || 0];
+    run.nudgesLeft = 2 + (upNow().nudgeCap || 0) + relicLv('oni_gawara') + ((run.week && run.week.rule.nudges) || 0);
+    if (run.week && run.week.rule.waveParts) weekGiveParts(run.inventory, run.week.rule.waveParts);
+    run.edgeSpringsLeft = [upNow().edgeSpring || 0, upNow().edgeSpring || 0];
     const tsLv = relicLv('tulip_spring');
-    const tulipInit = Math.max(tsLv > 0 ? 1 + tsLv : 0, (save.upgrades.tulipOpening || 0) + craftSetBonus + mutTulipBonus);
+    const tulipInit = Math.max(tsLv > 0 ? 1 + tsLv : 0, (upNow().tulipOpening || 0) + craftSetBonus + mutTulipBonus);
     if (tulipInit > 0) run.tulipOpen = Math.max(run.tulipOpen, tulipInit);
     assignLuckyPegs();
     persist();
     updatePlayHUD();
-    if (eventModal && run.wave >= 1 && featureOn('twists') && !(run.stage.id === 0 && (save.clearedStages || []).length === 0) && (run.eventsSeen || 0) < 2 && Math.random() < 0.50) {
+    if (eventModal && !run.week && run.wave >= 1 && featureOn('twists') && !(run.stage.id === 0 && (save.clearedStages || []).length === 0) && (run.eventsSeen || 0) < 2 && Math.random() < 0.50) {
       openParlorEvent(() => openWaveDraft());
     } else {
       openWaveDraft();
@@ -13401,7 +13648,7 @@
 
           if (p.lucky) {
             p.lucky = false;
-            const luckyAmt = ((run.mutator && run.mutator.id === 'golden_fever') ? 50 : 35) * (run.vs ? (vsCharmVal(run.vs.ctx === 1 ? 1 : 0, 'bell') || 1) : 1);
+            const luckyAmt = ((run.mutator && run.mutator.id === 'golden_fever') ? 50 : (run.week && run.week.rule.luckyPay) || 35) * (run.vs ? (vsCharmVal(run.vs.ctx === 1 ? 1 : 0, 'bell') || 1) : 1);
             addRunCash(luckyAmt);
             spawnSpark(p.x, p.y, '#fde047', 12);
             addPopup(p.x, p.y - 16, `${L('幸運釘+$', '幸運釘+$', 'LUCKY+$')}${luckyAmt}`, '#d48d1d');
@@ -13670,8 +13917,18 @@
           if (run.vs && (b.owner || 0) === 0) { b.x = VS_MIRROR - b.x; b.vx = -b.vx; }
           continue;
         }
-        const mutGravScale = (run.mutator && run.mutator.id === 'lucky_wind') ? 0.92 : 1;
-        b.vy += 680 * (m.gravScale || 1) * mutGravScale * subDt;
+        const mutGravScale = (run.mutator && run.mutator.id === 'lucky_wind') ? 0.92 : (run.week && run.week.rule.grav) || 1;
+        // 久不落袋的保險（2026-12-13 模擬抓到一顆玻璃珠 180 秒都沒下來）：
+        // 進盤面滿 25 秒後重力慢慢加重、橫向與上衝的速度慢慢收斂，再怎麼彈也會在幾秒內掉進袋子，
+        // 不會讓整波卡住。正常一顆珠 3～8 秒就落袋，碰不到這段。
+        b.aliveT = (b.aliveT || 0) + subDt;
+        const tired = b.inPlay ? Math.max(0, b.aliveT - 25) : 0;
+        b.vy += 680 * (m.gravScale || 1) * mutGravScale * (1 + tired * 0.35) * subDt;
+        if (tired > 0) {
+          const damp = Math.exp(-tired * 0.08 * subDt);
+          b.vx *= damp;
+          if (b.vy < 0) b.vy *= damp;
+        }
         if (b.inPlay && m.id !== 'iron' && (boss === 'wind' || boss === 'tycoon' || boss === 'blizzard')) {
           b.vx += Math.sin(run.bulbTimer * 0.7) * 210 * subDt;
         }
@@ -14016,6 +14273,10 @@
             if (slotIdx === 0 || slotIdx === 4) mult = Math.max(1, mult - 1);
             else if (slotIdx === 2) mult += 3;
           }
+          if (run.week && run.week.rule.center) {
+            if (slotIdx === 0 || slotIdx === 4) mult = Math.min(1, mult);
+            else if (slotIdx === 2) mult += run.week.rule.center;
+          }
           if (run.gimmick && run.gimmick.ch === 8) {
             const neonIdx = Math.floor(run.bulbTimer * 0.55) % 5;
             if (slotIdx === neonIdx) {
@@ -14074,6 +14335,7 @@
 
           let earned = Math.round(b.val * mult);
           if (run.mutator && run.mutator.id === 'heavy_tax') earned = Math.round(earned * 1.30);
+          if (run.week && run.week.rule.pay) earned = Math.round(earned * run.week.rule.pay);
           if (m.id === 'sakura' && run.tulipOpen > 0) earned = Math.round(earned * 1.65);
           if (m.id === 'glass' && b.combos >= 12) {
             earned = Math.round(earned * 1.35);
@@ -14612,7 +14874,7 @@
       if (isCenter) {
         const fmLv = relicLv('fuku_mallet');
         if (fmLv > 0) totalM += (fmLv === 3 ? 7 : fmLv === 2 ? 4 : 2);
-        if (run.tulipOpen > 0) totalM += 2 + (save.upgrades.tulipBoost || 0);
+        if (run.tulipOpen > 0) totalM += 2 + (upNow().tulipBoost || 0);
       }
       const isJackpot = mult >= 5;
       const px = 22 + idx * slotW + 12;
@@ -14621,7 +14883,7 @@
       const ph = 36;
 
       if (isCenter) {
-        const openAngle = run.tulipOpen > 0 ? (0.55 + (save.upgrades.tulipBoost || 0) * 0.08) : 0.12;
+        const openAngle = run.tulipOpen > 0 ? (0.55 + (upNow().tulipBoost || 0) * 0.08) : 0.12;
         [-1, 1].forEach(dir => {
           ctx.save();
           ctx.translate(22 + 2.5 * slotW + dir * 24, H - 86);
@@ -14700,7 +14962,7 @@
     if (run.charging && run.dropsLeft > 0) {
       const pwr = Math.max(0.22, run.plungerPull);
       const exState = getPlungerExit(pwr);
-      const mutGravScale = (run.mutator && run.mutator.id === 'lucky_wind') ? 0.92 : 1;
+      const mutGravScale = (run.mutator && run.mutator.id === 'lucky_wind') ? 0.92 : (run.week && run.week.rule.grav) || 1;
       const grav = 680 * (m.gravScale || 1) * mutGravScale;
       const br = m.r;
       let tEnd = 0.90;
@@ -15001,7 +15263,7 @@
       return;
     }
     run.nudgesLeft -= 1;
-    run.nudgeCd = Math.max(0.35, 0.65 - (save.upgrades.nudgeCap || 0) * 0.08);
+    run.nudgeCd = Math.max(0.35, 0.65 - (upNow().nudgeCap || 0) * 0.08);
     run.nudgeKickX = dir * 9;
     run.slams = [{ dir, life: 1 }];
     if (save.settings.shake !== false) {
@@ -15026,6 +15288,7 @@
       addRunCash(tuCash);
       addPopup(CHUTE_X / 2, 352, `${L('羽扇+$', '羽団扇+$', 'FAN+$')}${tuCash}`, '#1c5e48');
     }
+    if (run.week && run.week.rule.nudgePay) addRunCash(run.week.rule.nudgePay);
     addPopup(CHUTE_X / 2 + dir * 70, 320, dir < 0 ? L('‹ 左拍!', '‹ 左揺れ!', '‹ Nudge!') : L('右拍! ›', '右揺れ! ›', 'Nudge! ›'), '#fde047');
     triggerHaptic(34);
     sfxCabinetNudge();
@@ -15997,6 +16260,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, stageEntryFee,
       // 緣起物御守測試用
       RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, nudgeCabinet,
+      getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble
     };
     return;
@@ -16007,6 +16271,7 @@
       if (save.ladder && save.ladder.secret && !save.ladder.auth) ladderEnsure().catch(() => {});
       walletSync().then(() => { if (!run && !hubView.classList.contains('hidden')) renderHub(); }).catch(() => {});
       if (back) openAccountSheet();
+      if (save.week) weeklyFetch(); // 打過本週名台的人，開遊戲時順便看上週名次有沒有頭銜可拿
     })).catch(() => {});
   }
   requestAnimationFrame(loop);

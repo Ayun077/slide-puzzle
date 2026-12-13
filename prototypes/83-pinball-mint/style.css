@@ -4278,3 +4278,22 @@ html[data-lang="ja"] .pass-stamp.go, html[data-lang="en"] .pass-stamp { font-siz
 .story-thumb canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 55%; }
 .story-scene.has-stage .story-bg { filter: blur(7px) brightness(0.42); }
 @media (prefers-reduced-motion: reduce) { .story-stage-win canvas.out, .story-stage-win canvas.in { animation-duration: 0.01s; } }
+
+/* 本週名台 */
+.rank-switch.three { grid-template-columns: repeat(3, 1fr); }
+.week-goals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.week-goals > span { display: flex; flex-direction: column; align-items: center; padding: 6px 2px; border: 1.5px solid #3a2618; background: #fff8ea; }
+.week-goals small { font-size: 12px; color: #1c5e48; font-weight: 700; }
+.week-goals .done { opacity: 0.6; }
+/* 三個名次頭銜一排三個：360 寬也要排得下，所以字隨螢幕縮（原本第三個會被切掉） */
+.week-titles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 8px 0 4px; }
+.week-titles > span { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+.week-titles .name-title { max-width: 100%; font-size: clamp(10.5px, 3vw, 12.8px); padding: 2px 4px; letter-spacing: 0; white-space: normal; line-height: 1.2; text-align: center; }
+.week-titles small { font-size: clamp(10.5px, 3vw, 12px); }
+.parlor-mode-card:not(.locked) small { display: block; font-size: 12px; }
+.name-title.nt-w_1 { --nt-a: #f7dd8a; --nt-b: #b87f22; --nt-ink: #3a1f0c; --nt-rim: #8a1f18; text-shadow: 0 1px 0 rgba(255, 248, 234, 0.7); }
+.name-title.nt-w_3 { --nt-a: #1f7a5c; --nt-b: #0d3527; --nt-rim: #f5dc8c; }
+.name-title.nt-w_10 { --nt-a: #5b6b78; --nt-b: #222c34; --nt-rim: #d9e2ea; }
+
+/* 本週名台小字：每一段各自不斷行，窄螢幕只在「・」處換行 */
+.mode-tile-tag .nb { white-space: nowrap; }
