@@ -3600,7 +3600,6 @@
  "黃昏曬太陽？第七天，她喊完，你跟下面說，塗掉吧。": "Sunbathing at dusk? On the seventh day, when she'd finished calling, you said to the man below, blot it out.",
  "你說的是：『再聽見一次，我就會回去了。』": "What you said was, 'If I hear it once more, I'll go home.'",
  "塗掉以後，她再喊，你連耳朵都不動了。可是她沒停過。我聽了七十年。": "After it was blotted out, she called and your ears didn't even twitch. But she never stopped. I listened for seventy years.",
- "咿，天快黑了。你聽。": "Eee, it's almost dark. Listen.",
  "聽什麼？山腳那麼遠，本貓什麼都——": "Listen to what? The foot of the mountain's miles off, I can't hear a—",
  "今天不遠。在樓下。有人提著燈，一間一間敲門，問有沒有看見一隻黑貓。": "Not far today. It's downstairs. Someone with a lantern is knocking on door after door, asking if anyone's seen a black cat.",
  "她喊了。第一聲，窗台上那碟墨，動了一下。": "She's calling. The first call: that dish of ink on the windowsill stirred.",
@@ -3632,7 +3631,6 @@
  "茶在妳左邊。撕書。": "Tea's on your left. The book.",
  "你去翻我的那一頁。數數看，尾巴有幾條。": "Go and look at my old page. Count the tails.",
  "……六、七、八。八條。": "...Six, seven, eight. Eight.",
- "當年那位畫師，畫到天快亮，打了個呵欠，就收筆了。": "The painter worked till almost dawn. Then he yawned, and put down his brush.",
  "就為了少一條尾巴，妳把整本書撕開？": "You ripped the whole book open over one missing tail?",
  "我是九尾狐。少一條，叫八尾狐。世上沒有那種東西。我對著那一頁，看了七十年。": "I am a nine-tailed fox. One short, and I'm an eight-tailed fox. There is no such thing. I stared at that page for seventy years.",
  "妳可以好好說啊。": "You could have just said so.",
@@ -3747,5 +3745,8 @@
  "算。我等過，我知道。今天等不到，就等明天，一天一天等下去，人就變成我這樣了。": "I said yes. I've waited, so I know. Not today, so you wait for tomorrow. Wait day after day, and you turn into me.",
  "貓大人，換您了。手伸過來，隨便說一句話就好。": "Your turn, Mr. Cat. Put your paw here and say something. Anything at all.",
  "您那一格，有塗改的痕跡。放心，我改考卷，不問學生為什麼塗改。": "Your answer box shows signs of correction. Don't worry. When I grade, I never ask a student why.",
- "先聽完前八卷的卷末供詞（{0}/{1}）": "Hear the final testimony of Vols. 1–8 first ({0}/{1})"
+ "先聽完前八卷的卷末供詞（{0}/{1}）": "Hear the final testimony of Vols. 1–8 first ({0}/{1})",
+ "……喊七十年，嗓子早該啞了。": "...Seventy years of calling. Her voice must be long gone.",
+ "啞了，還是喊。咿，天快黑了。你聽。": "Gone, and still she calls. Eee, it's almost dark. Listen.",
+ "當年那位畫師，畫到第八條，墨用完了，就收筆了。": "The painter got as far as the eighth. Then he ran out of ink, and put down his brush."
 }
