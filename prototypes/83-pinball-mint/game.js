@@ -7333,9 +7333,9 @@
     const bw = save.vsBotWins || {};
     const totalBotWins = Object.values(bw).reduce((a, b) => a + (b || 0), 0);
     const netOk = netAvailable();
-    const vsRules = L('三回合兩勝。每回合先選彈珠、輪流選秀挑零件、輪流佈陣，再同時按各自拉桿發射。落袋營收歸發射者；撞到對手零件，過路費直接從你本回合的營收扣，但被你 3 顆不同的珠撞到就會被奪過來。拉桿在金色區放開：正中 x1.35、好球 x1.15。',
-      '三回戦二本先取。玉選び→ドラフト→交互配置→同時発射。相手の部品に当たると今回の稼ぎから通行料を払い、別々の玉で3回当てると奪取。金色ゾーンで放すとボーナス。',
-      'Best of 3. Pick a marble, draft parts, place in turn, then fire together. Hitting a rival part takes a toll out of your round earnings; hit it with 3 different balls to steal it. Release in the gold zone for a bonus.');
+    const vsRules = L('三回合兩勝。每回合翻一張雙方同享的事件，再選彈珠、輪流選秀挑零件、輪流佈陣，再同時按各自拉桿發射，每顆珠限時 5 秒。落袋營收歸發射者；撞到對手零件，過路費直接從你本回合的營收扣，但被你 3 顆不同的珠撞到就會被奪過來。拉桿在金色區放開：正中 x1.35、好球 x1.15。',
+      '三回戦二本先取。毎回イベント1つ、1球5秒以内。玉選び→ドラフト→交互配置→同時発射。相手の部品に当たると今回の稼ぎから通行料を払い、別々の玉で3回当てると奪取。金色ゾーンで放すとボーナス。',
+      'Best of 3. Each round has a shared event and a 5-second shot clock. Pick a marble, draft parts, place in turn, then fire together. Hitting a rival part takes a toll out of your round earnings; hit it with 3 different balls to steal it. Release in the gold zone for a bonus.');
     const tiles = [
       {
         icon: 'bot', title: L('店內師傅', '店の師匠', 'House Masters'),
@@ -9121,7 +9121,7 @@
     run.pegs.forEach(p => { p.lucky = false; });
     const pool = run.pegs.filter(p => p.type !== 'empty');
     if (!pool.length) return;
-    let count = 2 + ((run.mutator && run.mutator.id === 'golden_fever') ? 1 : 0) + (run.extraLuckyNextWave || 0) + ((run.week && run.week.rule.lucky) || 0);
+    let count = 2 + ((run.mutator && run.mutator.id === 'golden_fever') ? 1 : 0) + (run.extraLuckyNextWave || 0) + ((run.week && run.week.rule.lucky) || 0) + vsEv('lucky', 0);
     run.extraLuckyNextWave = 0;
     count = Math.min(count, pool.length);
     if (run.vs) {
@@ -9584,6 +9584,12 @@
     if (mutatorTag && run.mutator) {
       mutatorTag.textContent = run.week ? L(`本週·${run.mutator.name}`, `今週·${run.mutator.nameJa}`, `Week: ${run.mutator.nameEn}`) : L(`變異·${run.mutator.name}`, `変異·${run.mutator.nameJa}`, `Mod: ${run.mutator.nameEn}`);
       mutatorTag.title = T(run.mutator, 'desc');
+      mutatorTag.classList.remove('hidden');
+      showBadges = true;
+    } else if (mutatorTag && vsEvent()) {
+      const ev = vsEvent();
+      mutatorTag.textContent = L(`本回合·${ev.zh}`, `今回·${ev.ja}`, `Round: ${ev.en}`);
+      mutatorTag.title = L(...ev.desc);
       mutatorTag.classList.remove('hidden');
       showBadges = true;
     } else if (mutatorTag) {
@@ -10371,6 +10377,20 @@
     { zh: '藍方', ja: '青組', en: 'Blue', col: '#24508f', hi: '#d5e6ff', trail: 'rgba(36, 80, 143, 0.34)', key: 'J' }
   ];
   const VS_ROUND_PARTS = ['gold', 'split', 'mult', 'piggy', 'gong', 'lantern', 'abacus', 'fan', 'magnet'];
+  const VS_SHOT_STEPS = 600; // 每顆珠限時 5 秒（每秒 120 步），時間到自動射出
+  // 回合事件：每回合開始翻一張、雙方同享，同一場不重複。數值由 vsEv() 讀，沒有的欄位用預設值
+  const VS_EVENTS = [
+    { id: 'center', center: 4, zh: '大當祭', ja: '大当祭', en: 'Jackpot Fair', desc: ['中袋倍率 +4', '中央枠の倍率 +4', 'Center pocket +4'] },
+    { id: 'toll', toll: 2, zh: '租金漲價', ja: '通行料値上げ', en: 'Rent Hike', desc: ['過路費 ×2', '通行料 ×2', 'Tolls ×2'] },
+    { id: 'moon', grav: 0.75, zh: '月夜台', ja: '月夜台', en: 'Moonlit Table', desc: ['重力變輕，珠子飄更久、撞更多', '重力が軽く、玉がよく当たる', 'Low gravity, more hits'] },
+    { id: 'gold', lucky: 4, zh: '滿天金釘', ja: '満天の金釘', en: 'Lucky Sky', desc: ['幸運釘多 4 顆', 'ラッキー釘 +4', '4 extra lucky pegs'] },
+    { id: 'steal', steal: 2, zh: '奪台日', ja: '奪取の日', en: 'Raid Day', desc: ['撞對手零件 2 次就奪走', '2回当てれば奪取', 'Steal parts in 2 hits'] },
+    { id: 'sweet', sweet: 1.6, zh: '好手氣', ja: '絶好調', en: 'Hot Hands', desc: ['金色區變寬 60%', 'ゾーン幅 +60%', 'Gold zone 60% wider'] },
+    { id: 'ball', balls: 1, zh: '加碼一珠', ja: '玉ひとつ追加', en: 'Bonus Ball', desc: ['每人多 1 顆珠', '各自の玉 +1', '+1 ball each'] }
+  ];
+  function vsEvent() { return (run && run.vs && VS_EVENTS.find(e => e.id === run.vs.event)) || null; }
+  function vsEv(key, def) { const e = vsEvent(); return e && e[key] != null ? e[key] : def; }
+  function vsEventText() { const e = vsEvent(); return e ? `${L(e.zh, e.ja, e.en)}：${L(...e.desc)}` : ''; }
   const VS_DRAFT_POOL = 5;   // 每回合選秀池：先手 1 → 後手 2 → 先手 1，剩 1 個作廢
   const VS_STEAL_HITS = 3;   // 對手零件被「不同顆」珠子撞到 3 次就易主（自己的珠子撞到會重置）
   // 對戰外觀（只改外觀，不影響數值）。價格單位：金錠
@@ -10904,8 +10924,8 @@
   function vsCharmList(charms, o) { const l = charms && charms[o]; return Array.isArray(l) ? l : (l ? [l] : []); }
   function vsCharmOn(o, id) { return !!(run && run.vs && vsCharmList(run.vs.charms, o).some(c => c.id === id)); }
   function vsCharmVal(o, id) { return vsCharmOn(o, id) ? VS_CHARMS[id].val : null; }
-  function vsSweetGood(o) { const v = vsCharmVal(o, 'wide'); return VS_SWEET_GOOD * (v ? v.w : 1); }
-  function vsSweetPerfect(o) { const v = vsCharmVal(o, 'wide'); return VS_SWEET_PERFECT * (v ? v.w : 1); }
+  function vsSweetGood(o) { const v = vsCharmVal(o, 'wide'); return VS_SWEET_GOOD * (v ? v.w : 1) * vsEv('sweet', 1); }
+  function vsSweetPerfect(o) { const v = vsCharmVal(o, 'wide'); return VS_SWEET_PERFECT * (v ? v.w : 1) * vsEv('sweet', 1); }
   // 這一方這回合有幾顆珠（備用珠御守會多給）
   function vsRoundDrops(o, round, charms) {
     const has = vsCharmList(charms, o).some(c => c.id === 'spare');
@@ -10913,6 +10933,7 @@
     return VS_DROPS + extra;
   }
   let vsNextCharms = null;
+  let vsHintNext = null;
 
   function startVersus(stageId, seed, botLevel, charms) {
     vsModal.classList.add('hidden');
@@ -10961,12 +10982,18 @@
       bot: vsNextBot ? vsMakeBot(1, vsNextBot, run.vsSeed || '') : null, // 店內師傅固定坐藍方
       sweet: [0.6, 0.6], // 拉桿甜蜜區中心：放在這附近放開，這顆珠幣值加成
       charms: vsNextCharms || [[], []], // 雙方帶的對戰御守（每方最多 6 個）
+      event: null,      // 這回合的事件 id
+      evUsed: [],
+      clock: [VS_SHOT_STEPS, VS_SHOT_STEPS], // 這顆珠還剩幾步要射出
+      autos: [0, 0],    // 超時自動射出幾次（線上加入者靠它知道自己的蓄力被收走了）
       step: 0,          // 已跑完的固定步數（每步 1/120 秒）
       pending: [],      // 延遲補償排定的發射 { at, o, pwr }
       log: []           // 操作紀錄 { s: 第幾步之後套用, o, type, data }，伺服器重跑用
     };
     // 覆盤資料：只記錄、不參與模擬，也不放進 run.vs（快照與重跑都不受影響）
-    run.vsReview = { paths: [], live: new Map(), heat: [], shots: [], steal: [] };
+    run.vsReview = { heat: [], shots: [], steal: [], money: [] };
+    run.vsHint = vsHintNext && vsHintNext.stage === run.stage.id ? vsHintNext : null; // 覆盤選「照建議再戰」帶過來的洞位
+    vsHintNext = null;
     if (vsLadderLine) vsLadderLine.textContent = '';
     run.dropsLeft = run.vs.drops[0] + run.vs.drops[1];
     versusStartMarble(0);
@@ -10990,6 +11017,11 @@
     const vs = run.vs;
     vs.phase = 'marble';
     vs.nextFirst = first;
+    const left = VS_EVENTS.filter(e => !vs.evUsed.includes(e.id));
+    vs.event = left[Math.floor(simRand() * left.length)].id;
+    vs.evUsed.push(vs.event);
+    vs.drops = [0, 1].map(o => vsRoundDrops(o, vs.round, vs.charms) + vsEv('balls', 0));
+    run.dropsLeft = vs.drops[0] + vs.drops[1];
     vs.marLock = [false, false];
     vs.placer = first;
     vsMarbleSel = null;
@@ -11024,7 +11056,7 @@
   // 備用珠：這回合手上的珠比標準多，最先發的那顆就是備用珠（幣值打折）
   function vsSpareMult(o) {
     const v = vsCharmVal(o, 'spare');
-    return v && run.vs.drops[o] > VS_DROPS ? v.v : 1;
+    return v && run.vs.drops[o] > VS_DROPS + vsEv('balls', 0) ? v.v : 1;
   }
   function vsShotMult(o, pwr) {
     const vs = run.vs;
@@ -11046,6 +11078,7 @@
     if (!run || !run.vs || run.gameOver) return false;
     const vs = run.vs;
     vs.log.push({ s: vs.step, o, type, data: { ...data } });
+    if (type === 'chargeEnd' || type === 'chargeHold') { if (vs.charge[o].on) vs.clock[o] = VS_SHOT_STEPS; }
     if (type === 'chargeHold') {
       // 線上延遲補償：先收桿，指定步數後才真正發射（取代原本的 setTimeout，結果才可重現）
       const c = vs.charge[o];
@@ -11155,6 +11188,7 @@
       } else {
         vs.phase = 'play';
         vs.sweet = [vsNewSweet(), vsNewSweet()];
+        vs.clock = [0, 1].map(() => VS_SHOT_STEPS + 120); // 開打告示那一秒不算
         run.inventory = { ...vs.inv[o] };
         Object.keys(run.inventory).forEach(k => { run.inventory[k] = 0; });
         renderPartDrawer();
@@ -11344,8 +11378,26 @@
   const VS_FIXED_DT = 1 / 120;
   // 對戰模擬版本：只要改到會影響對戰結果的程式（物理、規則、亂數用法），就要加 1。
   // 賽後驗證伺服器只裁定同版本的對局，版本不同時退回「雙方回報一致才計分」。
-  const VS_SIM_VER = 5; // 5：過路費調高並從對手本回合營收扣； 2：第七關（海上大鳥居）盤面重排；3：第 3、5、10、11、14、17、18、20、21、23、28、29、30 關的死孔與被擋住的機關換位置；4：球進盤面超過 25 秒會逐漸加重重力（久不落袋的保險）
+  const VS_SIM_VER = 6; // 6：回合事件、每顆珠限時 5 秒、蓄力不再被特效停格打斷；5：過路費調高並從對手本回合營收扣； 2：第七關（海上大鳥居）盤面重排；3：第 3、5、10、11、14、17、18、20、21、23、28、29、30 關的死孔與被擋住的機關換位置；4：球進盤面超過 25 秒會逐漸加重重力（久不落袋的保險）
   let vsAcc = 0;
+  // 限時：時間到就用當下的力道射出（還沒拉桿就是最小力道，吃不到金色區）
+  function vsStepClock() {
+    const vs = run.vs;
+    if (vs.phase !== 'play') return;
+    [0, 1].forEach(o => {
+      if (vs.drops[o] <= 0) return;
+      vs.clock[o] -= 1;
+      if (vs.clock[o] > 0) return;
+      const c = vs.charge[o];
+      const pwr = Math.max(0.22, c.on ? c.pull : 0);
+      c.on = false;
+      c.pull = 0;
+      vs.clock[o] = VS_SHOT_STEPS;
+      vs.autos[o] += 1;
+      addPopup(o === 0 ? VS_MIRROR - 490 : 490, 190, L('時間到！', '時間切れ！', "TIME'S UP!"), VS_SIDES[o].col);
+      launchFromPlunger(pwr, o, vsShotMult(o, pwr));
+    });
+  }
   function vsSimStep() {
     const vs = run.vs;
     if (vs.bot && !run.gameOver) vsBotThink(vs.bot);
@@ -11356,6 +11408,9 @@
         due.forEach(p => launchFromPlunger(p.pwr, p.o, p.mult || 1));
       }
     }
+    // 蓄力和倒數不吃特效停格、慢動作：珠子一撞零件就停一下的話，力道條會一頓一頓
+    stepVersusCharge(VS_FIXED_DT);
+    vsStepClock();
     if ((run.hitStop || 0) > 0) {
       run.hitStop = Math.max(0, run.hitStop - VS_FIXED_DT);
     } else if ((run.slowMoTimer || 0) > 0) {
@@ -11364,23 +11419,14 @@
     } else {
       stepPhysics(VS_FIXED_DT);
     }
-    if (run && run.vs === vs) { vsReviewSample(vs); vs.step += 1; }
+    if (run && run.vs === vs) vs.step += 1;
   }
-  // 每 4 步記一次珠子位置（覆盤用的軌跡），一顆珠最多記 360 點
-  function vsReviewSample(vs) {
+  // 錢從哪來：money[回合][o] = { pocket 落袋, tollIn 收到的過路費, tollOut 付出的過路費 }
+  function vsReviewMoney(o, key, amt) {
     const rv = run.vsReview;
-    if (!rv || vs.step % 4 || vs.phase !== 'play') return;
-    run.balls.forEach(b => {
-      if (!b.inPlay && b.y > 640) return;
-      let tr = rv.live.get(b);
-      if (!tr) {
-        if (rv.paths.length >= 240) return;
-        tr = { o: b.owner || 0, round: vs.round, pts: [] };
-        rv.live.set(b, tr);
-        rv.paths.push(tr);
-      }
-      if (tr.pts.length < 720) tr.pts.push(Math.round(b.x), Math.round(b.y));
-    });
+    if (!rv || !run.vs || !(amt > 0)) return;
+    const m = rv.money[run.vs.round] || (rv.money[run.vs.round] = [0, 1].map(() => ({ pocket: 0, tollIn: 0, tollOut: 0 })));
+    m[o][key] += amt;
   }
   // 撞釘紀錄：heat[回合][釘孔] = [紅撞幾次, 藍撞幾次]；steal[回合][o] = o 的珠撞到對手零件幾次
   function vsReviewHit(b, p) {
@@ -11424,23 +11470,26 @@
       }
       return;
     }
-    const toll = Math.round(VS_TOLL_PER_STAR * (p.level || 1) * (vsCharmVal(p.owner, 'toll') || 1) * (vsCharmVal(o, 'free') || 1));
+    const toll = Math.round(VS_TOLL_PER_STAR * vsEv('toll', 1) * (p.level || 1) * (vsCharmVal(p.owner, 'toll') || 1) * (vsCharmVal(o, 'free') || 1));
     const prev = run.vs.ctx;
     run.vs.ctx = p.owner;
+    const had = run.vs.roundCash[p.owner];
     addRunCash(toll);
     run.vs.ctx = prev;
+    vsReviewMoney(p.owner, 'tollIn', run.vs.roundCash[p.owner] - had);
     // 撞到的人付錢：從本回合營收扣，扣到 0 為止（零件主人照收全額，開局第一撞才不會白撞）
     const paid = Math.min(toll, run.vs.roundCash[o]);
     if (paid > 0) {
       run.vs.roundCash[o] -= paid;
       run.vs.cash[o] -= paid;
       run.cash -= paid;
+      vsReviewMoney(o, 'tollOut', paid);
       addPopup(p.x + 46, p.y - 4, `-$${paid}`, VS_SIDES[o].col);
     }
     addPopup(p.x, p.y - 20, `${L('過路費', '通行料', 'Toll')} +$${toll}`, VS_SIDES[p.owner].col);
     if (!firstTouch) return;
     p.siege = (p.siege || 0) + 1;
-    if (p.siege >= VS_STEAL_HITS) {
+    if (p.siege >= vsEv('steal', VS_STEAL_HITS)) {
       p.owner = o;
       p.siege = 0;
       p.level = Math.max(1, (p.level || 1) - 1);
@@ -11451,7 +11500,7 @@
       addPopup(p.x, p.y - 38, L('奪台！', '奪取！', 'STOLEN!'), VS_SIDES[o].col);
       sfxChinJara();
     } else {
-      addPopup(p.x, p.y - 38, `${L('攻台', '攻略', 'Siege')} ${p.siege}/${VS_STEAL_HITS}`, VS_SIDES[o].col);
+      addPopup(p.x, p.y - 38, `${L('攻台', '攻略', 'Siege')} ${p.siege}/${vsEv('steal', VS_STEAL_HITS)}`, VS_SIDES[o].col);
     }
   }
 
@@ -11543,9 +11592,9 @@
       if (vs.phase === 'play') {
         sh.lead = -1; sh.last = false; sh.cash = [a, b]; sh.steals = vs.steals.slice();
         const mp = vs.wins[0] > vs.wins[1] ? 0 : 1;
-        if (vs.round >= VS_ROUNDS - 1) vsBanner(L('決勝回合！', '最終決戦！', 'FINAL ROUND!'), L('這回合定輸贏', 'この回で決着', 'This one decides it'), -1, 3, 1.5);
-        else if (vs.wins[0] !== vs.wins[1]) vsBanner(L('開打！', '勝負！', 'FIGHT!'), L(`${vsSideName(mp)}再贏一回合就獲勝`, `${vsSideName(mp)}が王手`, `${vsSideName(mp)} is on match point`), mp, 3, 1.5);
-        else vsBanner(L('開打！', '勝負！', 'FIGHT!'), '', -1, 3);
+        if (vs.round >= VS_ROUNDS - 1) vsBanner(L('決勝回合！', '最終決戦！', 'FINAL ROUND!'), vsEventText(), -1, 3, 1.8);
+        else if (vs.wins[0] !== vs.wins[1]) vsBanner(L(`${vsSideName(mp)}聽牌！`, `${vsSideName(mp)}が王手！`, `${vsSideName(mp)}: MATCH POINT`), vsEventText(), mp, 3, 1.8);
+        else vsBanner(L('開打！', '勝負！', 'FIGHT!'), vsEventText(), -1, 3, 1.8);
       }
       sh.phase = vs.phase;
     }
@@ -11595,6 +11644,15 @@
       if (vsTugNote.textContent !== note) vsTugNote.textContent = note;
       vsTugEl.classList.toggle('last', vs.phase === 'play' && sh.last);
     }
+    vsPlungerBtns.forEach((btn, o) => {
+      if (!btn) return;
+      const fill = btn.querySelector('.vs-plunger-fill');
+      if (fill) fill.style.transform = `scaleX(${vs.charge[o].on ? vs.charge[o].pull.toFixed(4) : 0})`;
+      const sec = btn.querySelector('.vs-plunger-sec');
+      const left = vs.phase === 'play' && vs.drops[o] > 0 ? Math.min(5, Math.ceil(vs.clock[o] / 120)) : 0;
+      const txt = left ? L(`${left} 秒`, `${left}秒`, `${left}s`) : '';
+      if (sec && sec.textContent !== txt) { sec.textContent = txt; sec.classList.toggle('hot', left > 0 && left <= 2); }
+    });
     [0, 1].forEach(o => {
       sh.hurt[o] = Math.max(0, sh.hurt[o] - dt);
       const panel = vsBar.querySelector(`[data-side="${o}"]`);
@@ -11620,6 +11678,22 @@
       c.fillRect(-VS_PAD, 0, W + VS_PAD, H);
       c.restore();
     }
+    // 發射道上的倒數圈：圈越短時間越少，剩 2 秒變紅
+    const vs = run.vs;
+    if (vs.phase === 'play') [0, 1].forEach(o => {
+      if (vs.drops[o] <= 0) return;
+      const k = Math.max(0, Math.min(1, vs.clock[o] / VS_SHOT_STEPS));
+      const hot = vs.clock[o] <= 240;
+      const x = o === 0 ? VS_MIRROR - 557 : 557;
+      c.save();
+      c.fillStyle = hot ? '#a82b24' : '#2b1910';
+      c.beginPath(); c.arc(x, 606, 15, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = hot ? '#ffd766' : '#e3bd62'; c.lineWidth = 3.5;
+      c.beginPath(); c.arc(x, 606, 13, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); c.stroke();
+      c.fillStyle = '#fff8ea'; c.font = '900 16px "Noto Serif TC", serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(String(Math.max(1, Math.min(5, Math.ceil(vs.clock[o] / 120)))), x, 607);
+      c.restore();
+    });
     const bn = sh.banner;
     if (!bn) return;
     const inT = Math.min(1, bn.t / 0.14);
@@ -11654,8 +11728,9 @@
         c.globalAlpha = 1;
         c.lineWidth = 1.5;
         c.strokeStyle = INK;
-        for (let k = 0; k < VS_STEAL_HITS; k++) {
-          const px = p.x + (k - (VS_STEAL_HITS - 1) / 2) * 9;
+        const need = vsEv('steal', VS_STEAL_HITS);
+        for (let k = 0; k < need; k++) {
+          const px = p.x + (k - (need - 1) / 2) * 9;
           const py = p.y + p.r + 12;
           c.fillStyle = k < p.siege ? VS_SIDES[1 - p.owner].col : '#f3e6cb';
           c.beginPath(); c.arc(px, py, 3.4, 0, Math.PI * 2); c.fill(); c.stroke();
@@ -11770,11 +11845,19 @@
     if (vs.bot) { const me = 1 - vs.bot.side; return vs.marLock[me] ? -1 : me; }
     return !vs.marLock[0] ? 0 : (!vs.marLock[1] ? 1 : -1);
   }
+  // 選珠、選秀時都看得到這回合的事件，才能照著挑
+  function renderVsEventNote(el) {
+    const note = el.querySelector('.vs-event-note');
+    const ev = vsEvent();
+    if (!note || !ev) return;
+    note.innerHTML = `<small>${L('本回合事件', '今回のイベント', 'This round')}</small><strong>${L(ev.zh, ev.ja, ev.en)}</strong><span>${L(...ev.desc)}</span>`;
+  }
   function renderVsMarble() {
     const vs = run.vs;
     if (vs.phase !== 'marble') { vsMarbleEl.classList.add('hidden'); return; }
     vsMarbleEl.classList.remove('hidden');
     const who = vsMarbleChooser();
+    renderVsEventNote(vsMarbleEl);
     vsMarbleTitle.textContent = L(`第 ${vs.round + 1} 回合 · 選彈珠`, `第${vs.round + 1}回戦・玉選び`, `Round ${vs.round + 1} · Pick a Marble`);
     vsMarbleTitle.style.color = who >= 0 ? VS_SIDES[who].col : '';
     if (who < 0) {
@@ -11834,6 +11917,7 @@
     if (vs.phase !== 'draft' || !d) { vsDraftEl.classList.add('hidden'); return; }
     vsDraftEl.classList.remove('hidden');
     const picker = d.order[d.idx];
+    renderVsEventNote(vsDraftEl);
     const canPick = net ? net.side === picker : !(vs.bot && vs.bot.side === picker);
     const solo = net || vs.bot;
     let run1 = 0;
@@ -11862,8 +11946,8 @@
   function updateVersusUI(force) {
     if (!run || !run.vs) return;
     const vs = run.vs;
-    const key = [vs.phase, vs.placer, vs.marLock.join(), vsMarbleSel, vs.draft ? vs.draft.idx + ':' + vs.draft.pool.map(x => x.k + x.by).join() : '', vs.cash.join(), vs.roundCash.join(), vs.wins.join(), vs.drops.join(), vs.round,
-      vs.charge.map(c => c.on ? Math.round(c.pull * 20) : -1).join(), (vs.sweet || []).join()].join('|');
+    const key = [vs.phase, vs.placer, vs.marLock.join(), vsMarbleSel, vs.draft ? vs.draft.idx + ':' + vs.draft.pool.map(x => x.k + x.by).join() : '', vs.cash.join(), vs.roundCash.join(), vs.wins.join(), vs.drops.join(), vs.round, vs.event,
+      (vs.sweet || []).join()].join('|');
     if (!force && key === vs.uiKey) return;
     vs.uiKey = key;
     [0, 1].forEach(o => {
@@ -11892,8 +11976,6 @@
       const btn = vsPlungerBtns[o];
       if (btn) {
         btn.disabled = vs.phase !== 'play' || vs.drops[o] <= 0 || (net && net.side !== o) || (vs.bot && vs.bot.side === o);
-        const fill = btn.querySelector('.vs-plunger-fill');
-        if (fill) fill.style.width = vs.charge[o].on ? `${Math.round(vs.charge[o].pull * 100)}%` : '0%';
         const sw = btn.querySelector('.vs-plunger-sweet');
         if (sw && vs.sweet) {
           sw.style.left = `${((vs.sweet[o] - vsSweetGood(o)) * 100).toFixed(1)}%`;
@@ -11917,7 +11999,7 @@
       vsPhaseText.textContent = L(`等待${vsSideName(vs.placer)}佈陣…`, `${vsSideName(vs.placer)}の配置待ち…`, `Waiting for ${vsSideName(vs.placer)}…`);
       vsReadyBtn.classList.add('hidden');
     } else if (vs.phase === 'place') {
-      vsPhaseText.textContent = L(`${vsSideName(vs.placer)}佈陣中：選零件點釘孔（對手零件被你 3 顆珠撞到就奪過來）`, `${vsSideName(vs.placer)}配置中：パーツを選び釘穴へ`, `${vsSideName(vs.placer)} placing: pick a part, tap a socket`);
+      vsPhaseText.textContent = L(`${vsSideName(vs.placer)}佈陣中：選零件點釘孔（對手零件被你 ${vsEv('steal', VS_STEAL_HITS)} 顆珠撞到就奪過來）`, `${vsSideName(vs.placer)}配置中：パーツを選び釘穴へ`, `${vsSideName(vs.placer)} placing: pick a part, tap a socket`);
       vsReadyBtn.classList.remove('hidden');
       vsReadyBtn.textContent = L(`${vsSideName(vs.placer)}佈陣完成`, `${vsSideName(vs.placer)}配置完了`, `${vsSideName(vs.placer)} Ready`);
       vsReadyBtn.style.background = VS_SIDES[vs.placer].col;
@@ -11961,72 +12043,40 @@
     return !!(vsPerkUnlocked('review') && rv && rv.shots.length && rv.boards && rv.boards.length);
   }
   let vsReviewEl = null;
-  const vsReviewView = { round: -1, side: -1 };
-  function vsReviewStats(rv, o, round) {
-    const sh = rv.shots.filter(x => x.o === o && (round < 0 || x.round === round));
-    const n = sh.length || 1;
-    const per = sh.filter(x => x.grade === 'perfect').length;
-    const good = sh.filter(x => x.grade === 'good').length;
-    const early = sh.filter(x => x.grade === 'miss' && x.pwr < x.sweet).length;
-    let steal = 0;
-    rv.steal.forEach((st, r) => { if (st && (round < 0 || r === round)) steal += st[o]; });
-    return { shots: sh, total: sh.length, per, good, miss: sh.length - per - good, early, perRate: per / n, goodRate: (per + good) / n, steal };
+  function vsReviewStats(rv, o) {
+    const sh = rv.shots.filter(x => x.o === o);
+    const miss = sh.filter(x => x.grade === 'miss');
+    return { total: sh.length, per: sh.filter(x => x.grade === 'perfect').length, miss: miss.length, early: miss.filter(x => x.pwr < x.sweet).length };
   }
-  function vsReviewHeat(rv, round) {
-    const out = {};
-    rv.heat.forEach((hr, r) => {
-      if (!hr || (round >= 0 && r !== round)) return;
-      for (const id in hr) { const t = out[id] || (out[id] = [0, 0]); t[0] += hr[id][0]; t[1] += hr[id][1]; }
-    });
-    return out;
+  // 整場下來自己的珠最常撞、對手比較少撞的三個洞（跟強的師傅挑位置用同一條規則）
+  function vsReviewSpots(rv, me) {
+    const board = rv.boards[rv.boards.length - 1];
+    const sum = {};
+    rv.heat.forEach(hr => { for (const id in hr || {}) sum[id] = (sum[id] || 0) + hr[id][me] - 0.8 * hr[id][1 - me]; });
+    return board.pegs.filter(p => p.type !== 'pin' && sum[p.id] > 0).sort((x, y) => sum[y.id] - sum[x.id]).slice(0, 3);
   }
-  // 你的珠最常撞、但回合結束時不是你零件的孔：下次可以把零件放這裡
-  function vsReviewMissedSpot(rv, o, round) {
-    const r = round >= 0 ? round : rv.boards.length - 1;
-    const board = rv.boards[r];
-    if (!board) return null;
-    const heat = vsReviewHeat(rv, round);
-    let best = null;
-    board.pegs.forEach(p => {
-      if (p.type === 'pin' || (isModPeg(p) && p.owner === o)) return;
-      const h = heat[p.id] ? heat[p.id][o] : 0;
-      if (h > 0 && (!best || h > best.h)) best = { p, h };
-    });
-    return best;
-  }
-  function vsReviewTips(rv, me, round) {
+  // 勝負解析：輸了看輸掉的回合、贏了看贏的回合，把錢拆成三項，差最多的那項就是關鍵
+  function vsReviewAnalyze(rv, me, champ) {
     const op = 1 - me;
-    const a = vsReviewStats(rv, me, round);
-    const b = vsReviewStats(rv, op, round);
-    const pct = x => Math.round(x * 100);
-    const opName = vsSideName(op);
-    const tips = [];
-    if (a.total && a.perRate + 0.15 < b.perRate) {
-      tips.push(L(`拉桿是最大差距：你的正中率 ${pct(a.perRate)}%，${opName} ${pct(b.perRate)}%。正中一顆就是 x1.35，比換零件還有感。`,
-        `レバーが最大の差：あなたのど真ん中率 ${pct(a.perRate)}%、${opName} ${pct(b.perRate)}%。`,
-        `Plunger is the biggest gap: your perfect rate ${pct(a.perRate)}% vs ${opName} ${pct(b.perRate)}%.`));
-    }
-    if (a.total && a.miss / a.total >= 0.4) {
-      const lateOrEarly = a.early * 2 >= a.miss
-        ? L('大多放太早，多撐一下再放', '早すぎが多い、もう少し引いて', 'mostly too early — hold a bit longer')
-        : L('大多放太晚，力道回落前就要放', '遅すぎが多い、戻る前に放す', 'mostly too late — release before it falls back');
-      tips.push(L(`有 ${a.miss} 拉沒進金色區（共 ${a.total} 拉）：${lateOrEarly}。`, `${a.total}回中 ${a.miss}回ゾーン外：${lateOrEarly}。`, `${a.miss} of ${a.total} pulls missed the gold zone: ${lateOrEarly}.`));
-    }
-    if (b.steal >= 6 && b.steal > a.steal * 1.3) {
-      tips.push(L(`${opName}的珠撞了你的零件 ${b.steal} 次（你只撞到對方 ${a.steal} 次）：撞到就吃得到效果，撞滿還會奪台。零件往你發射道那側、對手少經過的孔放。`,
-        `${opName}があなたの部品に ${b.steal} 回当てた（あなたは ${a.steal} 回）。部品は自分側へ。`,
-        `${opName} hit your parts ${b.steal} times (you hit theirs ${a.steal}). Place parts on your side, off their lanes.`));
-    } else if (a.steal >= 6 && a.steal > b.steal * 1.3) {
-      tips.push(L(`你的珠撞了對方零件 ${a.steal} 次，很會借力。繼續瞄對方零件附近，撞滿 3 次就能奪台。`, `相手の部品に ${a.steal} 回命中、奪取を狙おう。`, `You hit their parts ${a.steal} times — keep aiming there to steal them.`));
-    }
-    const spot = vsReviewMissedSpot(rv, me, round);
-    if (spot && spot.h >= 4) {
-      tips.push(L(`盤面上的金圈：你的珠撞了 ${spot.h} 次，回合結束時卻不是你的零件。下回合優先把零件放這裡。`,
-        `金の円：あなたの玉が ${spot.h} 回当たったのに自分の部品ではない穴。次はここへ。`,
-        `Gold ring: your balls hit it ${spot.h} times but it wasn't your part. Place there next time.`));
-    }
-    if (!tips.length) tips.push(L('拉桿和佈陣都很穩，這局的差距主要是彈珠的運氣。再來一局！', '操作も配置も安定。差は運です。もう一戦！', 'Solid pulls and placement — the gap was mostly luck. Again!'));
-    return { tips, spot, a, b };
+    const want = champ < 0 ? null : champ;
+    let rounds = rv.boards.map((_, i) => i).filter(i => want == null || rv.boards[i].win === want);
+    if (!rounds.length) rounds = rv.boards.map((_, i) => i);
+    const part = o => {
+      const t = { pocket: 0, toll: 0, hits: 0, total: 0 };
+      rounds.forEach(i => {
+        const m = (rv.money[i] || [])[o] || { pocket: 0, tollIn: 0, tollOut: 0 };
+        const cash = rv.boards[i].cash[o];
+        t.pocket += m.pocket;
+        t.toll += m.tollIn - m.tollOut;
+        t.hits += cash - m.pocket - m.tollIn + m.tollOut;
+        t.total += cash;
+      });
+      return t;
+    };
+    const a = part(me), b = part(op);
+    const diffs = ['pocket', 'hits', 'toll'].map(k => ({ k, d: a[k] - b[k] }));
+    diffs.sort((x, y) => (champ === me ? y.d - x.d : x.d - y.d));
+    return { rounds, a, b, key: diffs[0], spots: vsReviewSpots(rv, me), mine: vsReviewStats(rv, me), theirs: vsReviewStats(rv, op) };
   }
   // 覆盤用的對戰機台外框：不看全域 cabL（覆盤開著時機台可能已切回單人版面），直接用對戰的尺寸
   function traceVsReviewArch(c) {
@@ -12088,146 +12138,115 @@
     });
     c.lineCap = 'butt';
   }
-  function drawVsReview(cv, rv, round, side, spot) {
+  // 建議洞位的記號：覆盤小圖和下一場佈陣時的盤面共用
+  function drawVsSpot(c, x, y, n, r) {
+    c.save();
+    c.lineWidth = 7; c.strokeStyle = '#2b1b12';
+    c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.stroke();
+    c.lineWidth = 4; c.strokeStyle = '#f0c030'; c.stroke();
+    c.fillStyle = '#a82b24'; c.beginPath(); c.arc(x + r * 0.8, y - r * 0.8, 12, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#fff8ea'; c.font = '900 17px "Noto Serif TC", serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(String(n), x + r * 0.8, y - r * 0.8 + 1);
+    c.restore();
+  }
+  function drawVsReview(cv, rv, spots) {
     const c = cv.getContext('2d');
-    // 對戰機台往左加寬 VS_PAD（紅方發射道在 x<22），畫布照這個寬度畫，紅方的線才不會被切到左邊框上
+    // 對戰機台往左加寬 VS_PAD（紅方發射道在 x<22）
     const VW = W + VS_PAD;
     const sc = cv.width / VW;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, cv.width, cv.height);
     c.setTransform(sc, 0, 0, sc, VS_PAD * sc, 0);
-    c.fillStyle = '#4a3120';
-    c.fillRect(-VS_PAD, 0, VW, H);
     c.save();
     traceVsReviewArch(c);
     c.clip();
     c.fillStyle = '#f3e6cb';
     c.fillRect(-VS_PAD, 0, VW, H);
     drawVsReviewFrame(c);
-    const r = round >= 0 ? round : rv.boards.length - 1;
-    const board = rv.boards[r];
-    const heat = vsReviewHeat(rv, round);
-    const sides = side >= 0 ? [side] : [0, 1];
-    let maxH = 1;
-    for (const id in heat) sides.forEach(o => { maxH = Math.max(maxH, heat[id][o]); });
-    // 彈珠路徑
-    c.lineWidth = 1.6;
-    c.lineJoin = 'round';
-    const shown = rv.paths.filter(tr => (round < 0 || tr.round === round) && sides.includes(tr.o) && tr.pts.length >= 4);
-    const pa = Math.max(0.07, Math.min(0.3, 5 / Math.max(1, shown.length)));
-    shown.forEach(tr => {
-      c.strokeStyle = VS_SIDES[tr.o].col;
-      c.globalAlpha = pa;
-      c.beginPath();
-      c.moveTo(tr.pts[0], tr.pts[1]);
-      for (let i = 2; i < tr.pts.length; i += 2) c.lineTo(tr.pts[i], tr.pts[i + 1]);
-      c.stroke();
+    rv.boards[rv.boards.length - 1].pegs.forEach(p => {
+      c.beginPath(); c.arc(p.x, p.y, p.type === 'pin' ? 4 : 7, 0, Math.PI * 2);
+      c.fillStyle = p.type === 'pin' ? '#8a6a46' : '#cdb07a';
+      c.fill(); c.lineWidth = 1.4; c.strokeStyle = '#2b1b12'; c.stroke();
     });
-    c.globalAlpha = 1;
-    // 熱點光暈
-    board.pegs.forEach(p => {
-      sides.forEach(o => {
-        const h = heat[p.id] ? heat[p.id][o] : 0;
-        if (!h) return;
-        const k = h / maxH;
-        const g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, 14 + 26 * k);
-        g.addColorStop(0, VS_SIDES[o].col + 'dd');
-        g.addColorStop(1, VS_SIDES[o].col + '00');
-        c.globalAlpha = 0.35 + 0.65 * k;
-        c.fillStyle = g;
-        c.beginPath(); c.arc(p.x, p.y, 14 + 26 * k, 0, Math.PI * 2); c.fill();
-      });
-    });
-    c.globalAlpha = 1;
-    // 釘孔與零件（回合結束時的歸屬）
-    board.pegs.forEach(p => {
-      const mod = isModPeg(p);
-      c.beginPath();
-      c.arc(p.x, p.y, mod ? Math.max(13, p.r) : Math.max(3, Math.min(p.r, 6)), 0, Math.PI * 2);
-      c.fillStyle = mod ? VS_SIDES[p.owner === 1 ? 1 : 0].col : p.type === 'empty' ? '#f3e6cb' : '#8a6a46';
-      c.fill();
-      c.lineWidth = 1.4;
-      c.strokeStyle = '#2b1b12';
-      c.stroke();
-      if (mod) {
-        c.fillStyle = '#fff';
-        const pt = PARTS[p.type];
-        const ch = pt ? L(pt.name, pt.nameJa, pt.nameEn).charAt(0) : '●';
-        c.font = 'bold 17px sans-serif';
-        c.textAlign = 'center';
-        c.textBaseline = 'middle';
-        c.fillText(ch, p.x, p.y + 1);
-        if (p.level > 1) { c.font = 'bold 13px sans-serif'; c.fillStyle = '#2b1b12'; c.fillText('★' + p.level, p.x, p.y + p.r + 12); }
-      }
-    });
-    if (spot) {
-      c.lineWidth = 9;
-      c.strokeStyle = '#2b1b12';
-      c.beginPath(); c.arc(spot.p.x, spot.p.y, 26, 0, Math.PI * 2); c.stroke();
-      c.lineWidth = 6;
-      c.strokeStyle = '#f0c030';
-      c.stroke();
-    }
+    spots.forEach((p, i) => drawVsSpot(c, p.x, p.y, i + 1, 24));
     c.restore();
-    c.strokeStyle = '#160d08';
-    c.lineWidth = 7;
-    traceVsReviewArch(c);
-    c.stroke();
     c.strokeStyle = '#c9973b';
-    c.lineWidth = 3.5;
+    c.lineWidth = 5;
     traceVsReviewArch(c);
     c.stroke();
     c.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  // 佈陣時把上一場覆盤的建議洞位標在盤面上
+  function drawVsHint(c) {
+    const h = run.vsHint;
+    if (!h || run.vs.phase !== 'place' || run.vs.placer !== h.side) return;
+    h.ids.forEach((id, i) => {
+      const p = run.pegs.find(q => q.id === id);
+      if (p && !isModPeg(p)) drawVsSpot(c, p.x, p.y, i + 1, 20 + Math.sin(performance.now() / 220) * 2);
+    });
   }
   function renderVsReview() {
     const rv = run && run.vsReview;
     if (!vsReviewEl || !rv || !rv.boards) return;
     const me = vsMySide(0);
-    const { round, side } = vsReviewView;
-    const roundsPlayed = rv.boards.length;
-    const tabBtn = (val, txt, cur, kind) => `<button type="button" class="vs-rv-tab${val === cur ? ' on' : ''}" data-${kind}="${val}">${txt}</button>`;
-    const roundTabs = [tabBtn(-1, L('整場', '全体', 'All'), round, 'round')]
-      .concat(Array.from({ length: roundsPlayed }, (_, i) => {
-        const bd = rv.boards[i];
-        const mark = bd.win >= 0 ? `<i style="background:${VS_SIDES[bd.win].col}"></i>` : '';
-        return tabBtn(i, L(`第${i + 1}回`, `第${i + 1}戦`, `R${i + 1}`) + mark, round, 'round');
-      })).join('');
-    const sideTabs = [tabBtn(-1, L('雙方', '両方', 'Both'), side, 'side'), tabBtn(0, vsSideName(0), side, 'side'), tabBtn(1, vsSideName(1), side, 'side')].join('');
-    const { tips, spot } = vsReviewTips(rv, me, round);
-    const row = o => {
-      const st = vsReviewStats(rv, o, round);
-      const dots = st.shots.map(x => `<span class="vs-rv-dot ${x.grade}" title="${Math.round(x.pwr * 100)} / ${Math.round(x.sweet * 100)}"></span>`).join('');
-      return `<div class="vs-rv-shots"><b style="color:${VS_SIDES[o].col}">${vsSideName(o)}</b>
-        <span class="vs-rv-rate">${L(`正中 ${st.per}・好球 ${st.good}・失手 ${st.miss}`, `ど真ん中 ${st.per}・ナイス ${st.good}・ミス ${st.miss}`, `Perfect ${st.per} · Good ${st.good} · Miss ${st.miss}`)}</span>
-        <div class="vs-rv-dots">${dots}</div></div>`;
-    };
+    const op = 1 - me;
+    const champ = run.vs.modal ? run.vs.modal.win : -1;
+    const z = vsReviewAnalyze(rv, me, champ);
+    const solo = !!(net || run.vs.bot);
+    const meName = solo ? L('你', 'あなた', 'You') : vsSideName(me);
+    const opName = vsSideName(op);
+    const NAMES = { pocket: L('彈珠落袋', '入賞', 'Pockets'), hits: L('撞釘、零件、機關', '釘・部品・仕掛け', 'Pegs & parts'), toll: L('過路費（收－付）', '通行料（収－払）', 'Tolls (net)') };
+    const money = v => `${v < 0 ? '-' : ''}$${Math.abs(Math.round(v))}`;
+    const gap = Math.abs(Math.round(z.key.d));
+    const won = champ === me;
+    const head = champ < 0 ? L(`平手，差最多的是：${NAMES[z.key.k]}`, `引き分け。最大の差：${NAMES[z.key.k]}`, `Draw. Biggest gap: ${NAMES[z.key.k]}`)
+      : won ? L(`${meName}贏在：${NAMES[z.key.k]}`, `${meName}の勝因：${NAMES[z.key.k]}`, `${meName} won on: ${NAMES[z.key.k]}`)
+        : L(`${meName}輸在：${NAMES[z.key.k]}`, `${meName}の敗因：${NAMES[z.key.k]}`, `${meName} lost on: ${NAMES[z.key.k]}`);
+    const list = z.rounds.map(i => i + 1).join(L('、', '・', ', '));
+    const sub = L(`${champ < 0 ? '' : won ? '贏下的' : '輸掉的'}第 ${list} 回合，這一項比${opName}${z.key.d >= 0 ? '多賺' : '少賺'} $${gap}。`, `第${list}回戦で $${gap} ${z.key.d >= 0 ? '多い' : '少ない'}。`, `Round ${list} only: $${gap} ${z.key.d >= 0 ? 'ahead' : 'behind'} here.`);
+    const row = k => `<tr class="${k === z.key.k ? 'key' : ''}"><th>${NAMES[k]}</th><td>${money(z.a[k])}</td><td>${money(z.b[k])}</td></tr>`;
+    // 建議只給一條，挑跟關鍵有關、而且下一場做得到的
+    const pct = x => Math.round((x.per / Math.max(1, x.total)) * 100);
+    const aim = z.mine.early * 2 >= z.mine.miss ? L('多半放太早，再多拉一點', '早く放しがち。もう少し引く', 'you mostly release too early') : L('多半放太晚，早一點放', '遅く放しがち。早めに放す', 'you mostly release too late');
+    const lever = z.mine.miss * 3 >= z.mine.total && (z.key.k === 'pocket' || !z.spots.length);
+    const tip = lever
+      ? L(`拉桿有 ${z.mine.miss} 次沒進金色區，${aim}。`, `${z.mine.miss}回ゾーンを外した。${aim}。`, `${z.mine.miss} pulls missed the gold zone: ${aim}.`)
+      : z.spots.length ? L(`零件優先放這 ${z.spots.length} 個洞：你的珠最常經過，對手比較少碰到。`, `部品はこの${z.spots.length}つの穴へ。あなたの玉がよく通る場所です。`, `Place parts in these ${z.spots.length} holes: your balls pass here most, your rival's less.`)
+        : L('這場差距主要是落袋運氣。', '今回は入賞の運の差です。', 'This one mostly came down to pocket luck.');
     vsReviewEl.querySelector('.vs-rv-body').innerHTML = `
-      <div class="vs-rv-tabs">${roundTabs}</div>
-      <div class="vs-rv-tabs">${sideTabs}</div>
-      <canvas class="vs-rv-cv" width="${(W + VS_PAD) / 2}" height="${H / 2}"></canvas>
-      <div class="vs-rv-legend">${L('線＝彈珠路徑　光暈＝撞釘熱點　圓點：<span class="vs-rv-dot perfect"></span>正中 <span class="vs-rv-dot good"></span>好球 <span class="vs-rv-dot miss"></span>失手', '線＝軌跡　光＝ヒット熱点', 'Lines = ball paths · glow = peg hits')}</div>
-      ${row(me)}${row(1 - me)}
-      <div class="vs-rv-tips"><b>${L('教練講評', 'コーチの講評', 'Coach notes')}</b><ul>${tips.map(t => `<li>${String(t).replace(/[<>&]/g, '')}</li>`).join('')}</ul></div>`;
-    drawVsReview(vsReviewEl.querySelector('canvas'), rv, round, side, side < 0 || side === me ? spot : null);
-    vsReviewEl.querySelectorAll('[data-round]').forEach(b => b.addEventListener('click', () => { vsReviewView.round = +b.dataset.round; renderVsReview(); }));
-    vsReviewEl.querySelectorAll('[data-side]').forEach(b => b.addEventListener('click', () => { vsReviewView.side = +b.dataset.side; renderVsReview(); }));
+      <p class="vs-rv-head${won ? ' won' : ''}">${head}</p>
+      <p class="vs-rv-sub">${sub}</p>
+      <table class="vs-rv-table"><thead><tr><th></th><td style="color:${VS_SIDES[me].col}">${meName}</td><td style="color:${VS_SIDES[op].col}">${opName}</td></tr></thead>
+        <tbody>${['pocket', 'hits', 'toll'].map(row).join('')}
+        <tr class="sum"><th>${L('合計', '合計', 'Total')}</th><td>${money(z.a.total)}</td><td>${money(z.b.total)}</td></tr>
+        <tr><th>${L('整場拉桿正中率', '全体のど真ん中率', 'Perfect pulls (match)')}</th><td>${pct(z.mine)}%</td><td>${pct(z.theirs)}%</td></tr></tbody></table>
+      <p class="vs-rv-tip"><b>${L('下一場這樣打', '次はこうしよう', 'Next match')}</b>${tip}</p>
+      ${z.spots.length ? `<canvas class="vs-rv-cv" width="${W + VS_PAD}" height="${H}"></canvas>` : ''}`;
+    const cv = vsReviewEl.querySelector('canvas');
+    if (cv && z.spots.length) drawVsReview(cv, rv, z.spots);
+    vsReviewEl.hint = z.spots.length ? { stage: run.stage.id, side: me, ids: z.spots.map(p => p.id) } : null;
   }
   function openVsReview() {
     if (!vsReviewReady()) return;
     if (!vsReviewEl) {
       vsReviewEl = document.createElement('div');
       vsReviewEl.className = 'modal vs-review-modal';
-      vsReviewEl.innerHTML = '<div class="modal-card vs-review-card"><div class="hanko-seal">覆盤</div><h2></h2><div class="vs-rv-body"></div><div class="modal-actions"><button class="enamel-btn secondary" type="button"></button></div></div>';
+      vsReviewEl.innerHTML = '<div class="modal-card vs-review-card"><div class="hanko-seal"></div><h2></h2><div class="vs-rv-body"></div><div class="modal-actions"><button class="enamel-btn primary vs-rv-again" type="button"></button><button class="enamel-btn secondary vs-rv-back" type="button"></button></div></div>';
       vsModal.parentNode.appendChild(vsReviewEl);
       const closeReview = () => { vsReviewEl.classList.add('hidden'); vsModal.classList.remove('hidden'); };
-      vsReviewEl.querySelector('.modal-actions button').addEventListener('click', closeReview);
+      vsReviewEl.querySelector('.vs-rv-back').addEventListener('click', closeReview);
+      vsReviewEl.querySelector('.vs-rv-again').addEventListener('click', () => {
+        if (!run || !run.vs) return;
+        vsHintNext = vsReviewEl.hint;
+        vsReviewEl.classList.add('hidden');
+        vsInput(vsMySide(run.vs.placer), 'rematch');
+      });
       addModalBack(vsReviewEl, closeReview);
     }
     vsReviewEl.querySelector('.hanko-seal').textContent = L('覆盤', '振返り', 'REVIEW');
-    vsReviewEl.querySelector('h2').textContent = L('對局覆盤', '対局の振り返り', 'Match Review');
-    vsReviewEl.querySelector('.modal-actions button').textContent = L('回結算', '結果へ', 'Back');
-    vsReviewView.round = -1;
-    vsReviewView.side = -1;
+    vsReviewEl.querySelector('h2').textContent = L('勝負關鍵', '勝負の分かれ目', 'What Decided It');
+    vsReviewEl.querySelector('.vs-rv-again').textContent = L('照建議再戰', '助言どおり再戦', 'Rematch with tips');
+    vsReviewEl.querySelector('.vs-rv-back').textContent = L('回結算', '結果へ', 'Back');
     renderVsReview();
     vsModal.classList.add('hidden');
     vsReviewEl.classList.remove('hidden');
@@ -12691,6 +12710,9 @@
         drops: vs.drops, cash: vs.cash, roundCash: vs.roundCash, wins: vs.wins, nextFirst: vs.nextFirst,
         charge: vs.charge.map(c => [c.on ? 1 : 0, Math.round(c.pull * 100)]),
         sweet: vs.sweet,
+        ev: vs.event,
+        clk: vs.clock,
+        au: vs.autos,
         charms: vs.charms,
         modal: vs.modal || null,
         s: vs.step
@@ -12740,6 +12762,13 @@
     if (Array.isArray(m.vs.charms)) vs.charms = vsCharmSanitize(m.vs.charms);
     if (Array.isArray(m.vs.sweet)) vs.sweet = m.vs.sweet.map(x => Math.max(0.22, Math.min(1, Number(x) || 0.6)));
     if (Array.isArray(m.vs.cos)) vs.cos = m.vs.cos.map(vsCosSanitize);
+    if (VS_EVENTS.some(e => e.id === m.vs.ev)) vs.event = m.vs.ev;
+    if (Array.isArray(m.vs.clk)) vs.clock = [0, 1].map(o => Math.max(0, Math.min(VS_SHOT_STEPS + 120, Number(m.vs.clk[o]) || 0)));
+    if (Array.isArray(m.vs.au)) {
+      // 房主那邊判定超時、已經替我射出：收掉本機還在拉的桿
+      if ((Number(m.vs.au[net.side]) || 0) > vs.autos[net.side]) vs.charge[net.side] = { on: false, pull: 0, dir: 1 };
+      vs.autos = [0, 1].map(o => Number(m.vs.au[o]) || 0);
+    }
     m.vs.charge.forEach((c, o) => {
       if (o === net.side && vs.charge[o].on) return; // 自己正在蓄力：以本機手感為準
       vs.charge[o] = { on: !!c[0], pull: c[1] / 100, dir: 1 };
@@ -12795,6 +12824,7 @@
   function netGuestStep(dt) {
     run.bulbTimer += dt * (run.tulipOpen > 0 ? 10 : 3);
     stepVersusCharge(dt);
+    if (run.vs.phase === 'play') run.vs.clock = run.vs.clock.map(x => Math.max(0, x - dt / VS_FIXED_DT));
     run.balls.forEach(b => {
       if (b.inPlay) { b.vy += 680 * dt; b.x += b.vx * dt; b.y += b.vy * dt; }
       b.trail.push({ x: b.x, y: b.y });
@@ -14024,8 +14054,6 @@
       plungerFill.style.width = '0%';
     }
 
-    if (run.vs) stepVersusCharge(dt);
-
     const subSteps = 3;
     const spd = run.vs ? 1 : run.speed;
     const subDt = (dt * spd) / subSteps;
@@ -14127,7 +14155,7 @@
           if (run.vs && (b.owner || 0) === 0) { b.x = VS_MIRROR - b.x; b.vx = -b.vx; }
           continue;
         }
-        const mutGravScale = (run.mutator && run.mutator.id === 'lucky_wind') ? 0.92 : (run.week && run.week.rule.grav) || 1;
+        const mutGravScale = (run.mutator && run.mutator.id === 'lucky_wind') ? 0.92 : (run.week && run.week.rule.grav) || vsEv('grav', 1);
         // 久不落袋的保險（2026-12-13 模擬抓到一顆玻璃珠 180 秒都沒下來）：
         // 進盤面滿 25 秒後重力慢慢加重、橫向與上衝的速度慢慢收斂，再怎麼彈也會在幾秒內掉進袋子，
         // 不會讓整波卡住。正常一顆珠 3～8 秒就落袋，碰不到這段。
@@ -14487,6 +14515,7 @@
             if (slotIdx === 0 || slotIdx === 4) mult = Math.min(1, mult);
             else if (slotIdx === 2) mult += run.week.rule.center;
           }
+          if (run.vs && slotIdx === 2) mult += vsEv('center', 0);
           if (run.gimmick && run.gimmick.ch === 8) {
             const neonIdx = Math.floor(run.bulbTimer * 0.55) % 5;
             if (slotIdx === neonIdx) {
@@ -14572,7 +14601,9 @@
             addPopup(b.x, H - 120, `${L('開張', '開店', 'OPENING')} x${bannerV}`, '#a82b24');
           }
           if (run.vs) earned = Math.round(earned * vsMarbleVal(m.id)); // 對戰：彈珠落袋倍率
+          const vsHad = run.vs ? run.vs.roundCash[run.vs.ctx] : 0;
           addRunCash(earned);
+          if (run.vs) vsReviewMoney(run.vs.ctx, 'pocket', run.vs.roundCash[run.vs.ctx] - vsHad);
           // 惠比壽釣針：補中央大當與兩側邊袋之間那兩個沒人要的袋
           if (hasRelic('ebisu_hook') && (slotIdx === 1 || slotIdx === 3)) {
             const ehLv = relicLv('ebisu_hook');
@@ -15085,6 +15116,7 @@
         const fmLv = relicLv('fuku_mallet');
         if (fmLv > 0) totalM += (fmLv === 3 ? 7 : fmLv === 2 ? 4 : 2);
         if (run.tulipOpen > 0) totalM += 2 + (upNow().tulipBoost || 0);
+        totalM += vsEv('center', 0);
       }
       const isJackpot = mult >= 5;
       const px = 22 + idx * slotW + 12;
@@ -15172,7 +15204,7 @@
     if (run.charging && run.dropsLeft > 0) {
       const pwr = Math.max(0.22, run.plungerPull);
       const exState = getPlungerExit(pwr);
-      const mutGravScale = (run.mutator && run.mutator.id === 'lucky_wind') ? 0.92 : (run.week && run.week.rule.grav) || 1;
+      const mutGravScale = (run.mutator && run.mutator.id === 'lucky_wind') ? 0.92 : (run.week && run.week.rule.grav) || vsEv('grav', 1);
       const grav = 680 * (m.gravScale || 1) * mutGravScale;
       const br = m.r;
       let tEnd = 0.90;
@@ -15279,7 +15311,7 @@
       }
     }
 
-    if (run.vs) drawVersusPegOwners(ctx);
+    if (run.vs) { drawVersusPegOwners(ctx); drawVsHint(ctx); }
 
     // Trails & Marbles
     run.balls.forEach(b => {
@@ -15791,6 +15823,7 @@
   }
   if (mutatorTag) {
     mutatorTag.addEventListener('click', () => {
+      if (vsEvent()) { const ev = vsEvent(); vsBanner(L(ev.zh, ev.ja, ev.en), L(...ev.desc), -1, 2, 2); return; }
       if (!run || !boardRuleBanner) return;
       if (boardRuleBanner.classList.contains('hidden')) showBoardRuleBanner(0);
       else hideBoardRuleBanner();
@@ -16463,7 +16496,7 @@
       // 無畫面時特效沒人看，每步清掉，免得記憶體越堆越多
       vsSimStep() { vsSimStep(); if (run) { run.particles.length = 0; run.popups.length = 0; run.rings.length = 0; run.coins.length = 0; run.pillars.length = 0; } },
       VS_FIXED_DT,
-      VS_SIM_VER, VS_TOLL_PER_STAR, stepVsShow, vsPace,
+      VS_SIM_VER, VS_TOLL_PER_STAR, VS_EVENTS, VS_SHOT_STEPS, stepVsShow, vsPace, vsReviewAnalyze,
       GIFT_PART_BASE,
       // 帳號測試用
       authEnsure, authLinked, authHandleCallback, authDeleteAccount, ladderEnsure,

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700&family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+SC:wght@700;900&family=Noto+Serif+TC:wght@700;900&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=96" />
+  <link rel="stylesheet" href="./style.css?v=97" />
   <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 </head>
 <body>
@@ -193,10 +193,12 @@
           <div class="vs-plungers">
             <button id="vsPlunger0" class="vs-plunger vs-red" type="button" title="紅方拉桿（鍵盤 F）">
               <span>紅 · F</span>
+              <b class="vs-plunger-sec"></b>
               <div class="vs-plunger-meter"><div class="vs-plunger-sweet hidden"></div><div class="vs-plunger-fill"></div></div>
             </button>
             <button id="vsPlunger1" class="vs-plunger vs-blue" type="button" title="藍方拉桿（鍵盤 J）">
               <span>藍 · J</span>
+              <b class="vs-plunger-sec"></b>
               <div class="vs-plunger-meter"><div class="vs-plunger-sweet hidden"></div><div class="vs-plunger-fill"></div></div>
             </button>
           </div>
@@ -361,6 +363,7 @@
         <div class="modal-card vs-marble-card">
           <div class="hanko-seal">選珠</div>
           <h2 id="vsMarbleTitle">選彈珠</h2>
+          <div class="vs-event-note"></div>
           <p id="vsMarbleDesc"></p>
           <div id="vsMarbleGrid" class="vs-marble-grid"></div>
           <p class="vs-marble-stat"></p>
@@ -374,6 +377,7 @@
         <div class="modal-card vs-draft-card">
           <div class="hanko-seal">選秀</div>
           <h2 id="vsDraftTitle">選秀</h2>
+          <div class="vs-event-note"></div>
           <p id="vsDraftDesc"></p>
           <div id="vsDraftPool" class="vs-draft-pool"></div>
         </div>
@@ -469,6 +473,6 @@
   <script src="./net-config.js?v=3"></script>
   <script src="./portraits.js?v=2"></script>
   <script src="./story-art.js?v=1"></script>
-  <script src="./game.js?v=138"></script>
+  <script src="./game.js?v=139"></script>
 </body>
 </html>

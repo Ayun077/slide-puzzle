@@ -40,18 +40,18 @@ for (const [stage, lv] of [[4, 'novice'], [13, 'skilled'], [22, 'master'], [7, '
   console.log(`${ok ? 'OK ' : 'NG '} 盤面 ${stage} ${lv}：${m.phase} 勝場 ${m.wins} 營收 ${m.cash.map(Math.round)}｜師傅操作 ${blueActs} 筆｜重跑 ${again.wins} ${again.cash.map(Math.round)}`);
 }
 
-// 1b. 覆盤資料：每一拉都有紀錄、有軌跡和熱點，而且拿掉覆盤紀錄跑出同一個結果
+// 1b. 覆盤資料：每一拉都有紀錄、有收入明細和熱點，而且拿掉覆盤紀錄跑出同一個結果
 {
   const m = botMatch(10, 'review-1', 'shihan', 'skilled');
   const plain = botMatch(10, 'review-1', 'shihan', 'skilled', true);
   const rv = m.api.run.vsReview;
   const pulls = m.log.filter(a => a.type === 'chargeEnd').length;
   const heatN = rv.heat.reduce((n, hr) => n + (hr ? Object.keys(hr).length : 0), 0);
-  const ok = rv.shots.length === pulls && rv.paths.length > 10 && heatN > 10 && rv.boards.length === m.api.run.vs.round
+  const ok = rv.shots.length === pulls && rv.money.length > 0 && heatN > 10 && rv.boards.length === m.api.run.vs.round
     && JSON.stringify([plain.wins, plain.cash, plain.step]) === JSON.stringify([m.wins, m.cash, m.step]);
   if (!ok) fail++;
   const g = k => rv.shots.filter(x => x.grade === k).length;
-  console.log(`${ok ? 'OK ' : 'NG '} 覆盤紀錄：${rv.shots.length}/${pulls} 拉（正中 ${g('perfect')} 好球 ${g('good')} 失手 ${g('miss')}）軌跡 ${rv.paths.length} 條、熱點 ${heatN} 孔、盤面 ${rv.boards.length} 份｜有無覆盤結果相同 ${JSON.stringify(plain.cash) === JSON.stringify(m.cash)}`);
+  console.log(`${ok ? 'OK ' : 'NG '} 覆盤紀錄：${rv.shots.length}/${pulls} 拉（正中 ${g('perfect')} 好球 ${g('good')} 失手 ${g('miss')}）熱點 ${heatN} 孔、盤面 ${rv.boards.length} 份｜有無覆盤結果相同 ${JSON.stringify(plain.cash) === JSON.stringify(m.cash)}`);
 }
 
 // 2. 難度差距：同一批種子，藍方換成見習／名人，紅方都是熟手
