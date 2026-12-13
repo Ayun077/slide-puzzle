@@ -58,6 +58,7 @@ var palette: Array[Color] = []
 var _title: Label
 var _hearts: Label
 var _info: Label
+var _combo_lbl: Label  # 連擊跳字（同時只留最新一個）
 var _thumb: Control
 var _undo_btn: Button
 var _hint_btn: Button
@@ -1050,7 +1051,7 @@ func _on_tap(i: int) -> void:
 				var combo_txt := tr("連擊 ×%d！") % st
 				if _chain_on:
 					combo_txt += tr("（連消 +%d）") % (ABoard.CHAIN_STEP * (st - 1))
-				Ui.toast(self, combo_txt, 0.9)
+				_combo_pop(combo_txt)
 			if _ftue_step >= 0:
 				_advance_ftue(any_clear)
 			if is_endless:
@@ -2298,6 +2299,32 @@ var _pops := 0  # 畫面上同時有幾個大字（往下錯開）
 
 
 ## 畫面中間跳出大字（彈出放大 → 往上飄、淡出）
+## 連擊跳字：放在愛心下方的資訊列，不蓋住盤面（2026-12-13 開發者：橫幅會擋住方塊）；跳字時資訊列先讓位
+func _combo_pop(text: String) -> void:
+	if is_instance_valid(_combo_lbl):
+		_combo_lbl.queue_free()
+	var l := Ui.label(text, 30, Color("#ffd35a"))
+	_combo_lbl = l
+	l.add_theme_color_override("font_outline_color", Color("#3a2414"))
+	l.add_theme_constant_override("outline_size", 10)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.z_index = 50
+	add_child(l)
+	var ms := l.get_combined_minimum_size()
+	l.size = ms
+	l.position = _info.position + (_info.size - ms) * 0.5
+	l.pivot_offset = ms * 0.5
+	l.scale = Vector2(0.5, 0.5)
+	_info.modulate.a = 0.0
+	var tw := l.create_tween()
+	tw.tween_property(l, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(0.8)
+	tw.tween_property(l, "modulate:a", 0.0, 0.25)
+	tw.tween_callback(func():
+		_info.modulate.a = 1.0
+		l.queue_free())
+
+
 func _pop(text: String, col: Color) -> void:
 	var l := Ui.label(text, 46, col)
 	l.add_theme_color_override("font_outline_color", Color("#3a2414"))
