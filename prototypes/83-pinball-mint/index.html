@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700&family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+SC:wght@700;900&family=Noto+Serif+TC:wght@700;900&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=93" />
+  <link rel="stylesheet" href="./style.css?v=94" />
   <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 </head>
 <body>
@@ -143,11 +143,6 @@
             <span class="tray-lbl">珠匣</span>
             <div id="relicStrip" class="relic-strip"></div>
           </div>
-          <div class="nudge-box">
-            <button id="nudgeLeftBtn" class="nudge-btn" type="button" title="向左拍台微晃 (A / ←)">‹ 左拍</button>
-            <span id="nudgeCountVal" class="nudge-count">晃2</span>
-            <button id="nudgeRightBtn" class="nudge-btn" type="button" title="向右拍台微晃 (D / →)">右拍 ›</button>
-          </div>
           <div id="marbleRack" class="marble-rack"></div>
         </div>
 
@@ -177,6 +172,13 @@
               <button id="coachNextBtn" class="coach-next-btn hidden" type="button">下一步</button>
             </div>
           </div>
+        </div>
+
+        <!-- 拍台列：緊貼盤面下緣、左右各一塊大拍板，拇指不用離開發射鈕附近 -->
+        <div id="nudgeDeck" class="nudge-deck">
+          <button id="nudgeLeftBtn" class="nudge-btn left" type="button" title="拍機台左側，珠子往左彈 (A / ←)"></button>
+          <span id="nudgeCountVal" class="nudge-count"></span>
+          <button id="nudgeRightBtn" class="nudge-btn right" type="button" title="拍機台右側，珠子往右彈 (D / →)"></button>
         </div>
 
         <footer class="mech-drawer">
@@ -466,6 +468,6 @@
   <script src="./net-config.js?v=3"></script>
   <script src="./portraits.js?v=2"></script>
   <script src="./story-art.js?v=1"></script>
-  <script src="./game.js?v=135"></script>
+  <script src="./game.js?v=136"></script>
 </body>
 </html>
