@@ -4251,7 +4251,7 @@ html[data-lang="ja"] .pass-stamp.go, html[data-lang="en"] .pass-stamp { font-siz
 .vs-shop-act .vs-shop-eq-1 { flex: 1 1 0; padding: 3px 4px; }
 .vs-shop-act .enamel-btn.active-eq:not(:disabled) { cursor: pointer; }
 
-/* ===== 序章紙芝居（2026-12-13）：木框裡一張張抽換的剪紙畫 ===== */
+/* ===== 劇情紙芝居（2026-12-13）：木框裡一張張抽換的剪影畫 ===== */
 .story-stage { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; margin: 12px 0 26px; container-type: size; }
 .story-stage.hidden { display: none; }
 .story-stage-frame {
@@ -4267,5 +4267,7 @@ html[data-lang="ja"] .pass-stamp.go, html[data-lang="en"] .pass-stamp { font-siz
 .story-stage-win canvas.in { animation: kamiIn 0.5s ease-out; }
 @keyframes kamiOut { to { transform: translateX(102%); } }
 @keyframes kamiIn { from { filter: brightness(0.45); } to { filter: none; } }
+.story-scene.has-stage .story-face { width: clamp(96px, 29vw, 132px); z-index: 3; }
+.story-thumb canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 55%; }
 .story-scene.has-stage .story-bg { filter: blur(7px) brightness(0.42); }
 @media (prefers-reduced-motion: reduce) { .story-stage-win canvas.out, .story-stage-win canvas.in { animation-duration: 0.01s; } }
