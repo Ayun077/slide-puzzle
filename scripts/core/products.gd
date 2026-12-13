@@ -34,10 +34,10 @@ const IAP := [
 	{"id": "bundle_sakura", "name": "櫻花小兔套組", "price_twd": 90, "once": true, "tag": "限定・金幣買不到",
 		"grant": {"pet": "pet_sakurabunny", "theme": "sakura"}},
 	# 2026-11-26 開發者：贊助包——小屋專屬紀念擺飾（開發者感謝雕像，cabin_items.gd）
-	# 2026-12-13 開發者：調整成 150 元的內容及價格（原 290 元：移除廣告＋8,000 金幣＋雕像）。移除廣告單買就是 150 元，
-	# 所以拿掉；4,000 金幣（約 NT$110）＋道具各 10 個（NT$60）＋雕像
-	{"id": "supporter", "name": "開發者贊助包", "price_twd": 150, "once": true, "tag": "請開發者喝杯咖啡",
-		"grant": {"gold": 4000, "items": {"hint": 10, "undo": 10, "slot": 10}, "furniture": "dev_statue"}},
+	# 2026-12-13 開發者：調整成 150 元的內容及價格（原 290 元：移除廣告＋8,000 金幣＋雕像）。
+	# 同日再改：「保留移除廣告，價格改為200」。移除廣告（NT$150）＋4,000 金幣（約 NT$110）＋道具各 10 個（NT$60）＋雕像
+	{"id": "supporter", "name": "開發者贊助包", "price_twd": 200, "once": true, "tag": "請開發者喝杯咖啡",
+		"grant": {"no_ads": true, "gold": 4000, "items": {"hint": 10, "undo": 10, "slot": 10}, "furniture": "dev_statue"}},
 ]
 ## 限定套組裡的主題已經有了：改送這麼多金幣
 const THEME_DUP_GOLD := 1500

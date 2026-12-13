@@ -1533,7 +1533,7 @@ T = {
     '限定套組': ('Limited bundles', '限定セット', 'Lotes limitados'),
     '套組裡的寵物只有這裡買得到': ('The pets in these bundles are only available here', 'セットのペットはここでしか手に入らない', 'Las mascotas de estos lotes solo están aquí'),
     '支持開發者': ('Support the developer', '開発者を応援', 'Apoya al desarrollador'),
-    '4,000 金幣＋提示、撤銷、托盤 +1 各 10 個＋小屋專屬「開發者感謝雕像」。\n方塊露營是一個人開發的小遊戲，喜歡的話可以請我喝杯咖啡，謝謝你！': ("4,000 coins + 10 each of Hint, Undo and Tray +1 + an exclusive cabin “Developer's Thank-You Statue”.\nBlock Camp is made by one person. If you enjoy it, you can buy me a coffee. Thank you!", '4,000コイン＋ヒント・元に戻す・トレイ +1 を各10個＋小屋限定「開発者の感謝の像」。\nブロックキャンプはひとりで作っているゲームです。気に入ったらコーヒーを一杯おごってください。ありがとう！', '4.000 monedas + 10 de cada (pista, deshacer y bandeja +1) + la «Estatua de agradecimiento» exclusiva para la cabaña.\nBlock Camp lo hace una sola persona. Si te gusta, invítame un café. ¡Gracias!'),
+    '移除廣告＋4,000 金幣＋提示、撤銷、托盤 +1 各 10 個＋小屋專屬「開發者感謝雕像」。\n方塊露營是一個人開發的小遊戲，喜歡的話可以請我喝杯咖啡，謝謝你！': ("No ads + 4,000 coins + 10 each of Hint, Undo and Tray +1 + an exclusive cabin “Developer's Thank-You Statue”.\nBlock Camp is made by one person. If you enjoy it, you can buy me a coffee. Thank you!", '広告なし＋4,000コイン＋ヒント・元に戻す・トレイ +1 を各10個＋小屋限定「開発者の感謝の像」。\nブロックキャンプはひとりで作っているゲームです。気に入ったらコーヒーを一杯おごってください。ありがとう！', 'Sin anuncios + 4.000 monedas + 10 de cada (pista, deshacer y bandeja +1) + la «Estatua de agradecimiento» exclusiva para la cabaña.\nBlock Camp lo hace una sola persona. Si te gusta, invítame un café. ¡Gracias!'),
     '限定寵物「%s」': ('Limited pet “%s”', '限定ペット「%s」', 'Mascota limitada «%s»'),
     '小屋主題「%s」': ('Cabin theme “%s”', '小屋テーマ「%s」', 'Tema de cabaña «%s»'),
     '%s 金幣': ('%s coins', '%sコイン', '%s monedas'),
