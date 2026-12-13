@@ -367,8 +367,6 @@
   const playToolbar = document.getElementById('playToolbar');
   const victoryToolbar = document.getElementById('victoryToolbar');
   const victoryBannerText = document.getElementById('victoryBannerText');
-  const undoBtn = document.getElementById('undoBtn');
-  const resetBtn = document.getElementById('resetBtn');
   const hintBtn = document.getElementById('hintBtn');
   const castBtn = document.getElementById('castBtn');
 
@@ -402,7 +400,6 @@
   let marks = [];
   let doneClues = new Set(); // 玩家自己劃掉的符紙（「這張我數過了」）
   let brushMode = 'ink'; // 'ink' = 塗封印／安全；'memo' = 下記號
-  let undoStack = [];
   let spiritPower = 3;
   let isWon = false;
   let clearedSet = loadCleared();
@@ -455,7 +452,6 @@
   let isDragging = false;
   let memoDrag = false; // 這一筆是在下記號，不是在塗墨
   let dragTargetVal = 0;
-  let strokeSnapshotTaken = false;
   let activePointerId = null;
 
   function loadCleared() {
@@ -889,9 +885,6 @@
     return el;
   }
 
-  function cloneGrid(g) {
-    return g.map((row) => row.slice());
-  }
 
   function extractBoundary(g, rows, cols) {
     const H = Array.from({ length: rows + 1 }, () => Array(cols).fill(false));
@@ -1179,7 +1172,6 @@
     setBrushMode('ink');
     updateItemBtn();
     closeItemPop();
-    undoStack = [];
     hintsUsed = 0;
     missCount = 0;
     if (Platform) Platform.gameplayStart();
@@ -1264,7 +1256,6 @@
       Audio.setBgmTrack(pickStageBgm(lvl));
     }
     renderBoard();
-    updateToolbar();
 
     // 換到新的關卡才播放妖怪現身（重置、重玩不播）
     if (lvl.id !== lastAppearId) {
@@ -2559,10 +2550,6 @@
         }
       }
       if (!changed) return false;
-      if (!strokeSnapshotTaken) {
-        pushUndo();
-        strokeSnapshotTaken = true;
-      }
       errorFlashCells.clear();
       for (let dr = 0; dr < h; dr++) {
         for (let dc = 0; dc < w; dc++) {
@@ -2573,22 +2560,16 @@
       else if (newVal === 2) Audio.playSafe();
       else Audio.playClear();
       renderBoard(null, { r, c, val: newVal });
-      updateToolbar();
       return true;
     }
 
     if (grid[r][c] === newVal) return false;
-    if (!strokeSnapshotTaken) {
-      pushUndo();
-      strokeSnapshotTaken = true;
-    }
     errorFlashCells.clear();
     grid[r][c] = newVal;
     if (newVal === 1) Audio.playSeal();
     else if (newVal === 2) Audio.playSafe();
     else Audio.playClear();
     renderBoard(null, { r, c, val: newVal });
-    updateToolbar();
     return true;
   }
 
@@ -2620,7 +2601,6 @@
     if (e.button === 2) dragTargetVal = cur === 2 ? 0 : 2;
     else dragTargetVal = (cur + 1) % 3;
     isDragging = true;
-    strokeSnapshotTaken = false;
     activePointerId = e.pointerId;
     try { boardSvg.setPointerCapture(e.pointerId); } catch {}
     applyCellValue(cell.r, cell.c, dragTargetVal);
@@ -2638,7 +2618,6 @@
     if (!isDragging) return;
     isDragging = false;
     memoDrag = false;
-    strokeSnapshotTaken = false;
     if (activePointerId !== null) {
       try { boardSvg.releasePointerCapture(activePointerId); } catch {}
       activePointerId = null;
@@ -2647,15 +2626,6 @@
 
   boardSvg.addEventListener('pointerup', endDrag);
   boardSvg.addEventListener('pointercancel', endDrag);
-
-  function updateToolbar() {
-    undoBtn.disabled = undoStack.length === 0 || isWon;
-  }
-
-  /** 一步的快照：墨（grid）、記號（marks）、劃掉的符紙都一起記，復原才不會只回一半 */
-  function pushUndo() {
-    undoStack.push({ g: cloneGrid(grid), m: cloneGrid(marks), d: new Set(doneClues) });
-  }
 
   // ---------- 記號（第二支筆）----------
   // 玩家在大盤面上需要「先記下來、等一下再決定」的地方：
@@ -2689,15 +2659,10 @@
     if (lockedCellVal(activeLevel, r, c)) return false;
     if (clueAt(r, c)) return false; // 符紙格改用「劃掉」來記
     if (marks[r][c] === val) return false;
-    if (!strokeSnapshotTaken) {
-      pushUndo();
-      strokeSnapshotTaken = true;
-    }
     marks[r][c] = val;
     if (val === 0) Audio.playClear();
     else Audio.playSafe();
     renderBoard();
-    updateToolbar();
     return true;
   }
 
@@ -2705,13 +2670,11 @@
     const { r, c } = cell;
     // 符紙：點一下劃掉（數過了），再點一下恢復
     if (clueAt(r, c)) {
-      pushUndo();
       const key = `${r},${c}`;
       if (doneClues.has(key)) doneClues.delete(key);
       else doneClues.add(key);
       Audio.playClear();
       renderBoard();
-      updateToolbar();
       return;
     }
     if (lockedCellVal(activeLevel, r, c)) {
@@ -2721,7 +2684,6 @@
     dragTargetVal = (marks[r][c] + 1) % 3;
     isDragging = true;
     memoDrag = true;
-    strokeSnapshotTaken = false;
     activePointerId = e.pointerId;
     try { boardSvg.setPointerCapture(e.pointerId); } catch {}
     applyMarkValue(r, c, dragTargetVal);
@@ -2811,14 +2773,12 @@
         closeItemPop();
         return;
       }
-      pushUndo();
       meta.items.shio = have - 1;
       bad.forEach(([r, c]) => { grid[r][c] = 0; });
       errorFlashCells = new Set(bad.map(([r, c]) => `${r},${c}`));
       saveMeta();
       Audio.playClear();
       renderBoard();
-      updateToolbar();
       showHintToast(`淨鹽洗掉了 ${bad.length} 格塗錯的地方（正解是什麼，鹽可不會講）。`);
     }
     updateItemBtn();
@@ -2854,20 +2814,6 @@
     });
   }
 
-
-  undoBtn.addEventListener('click', () => {
-    if (undoStack.length === 0 || isWon) return;
-    const snap = undoStack.pop();
-    grid = snap.g;
-    marks = snap.m;
-    doneClues = snap.d;
-    errorFlashCells.clear();
-    Audio.playClear();
-    renderBoard();
-    updateToolbar();
-  });
-
-  resetBtn.addEventListener('click', () => loadLevel(currentLevelIdx, currentMode()));
 
   function updateTutorialUI(evalRes) {
     if (!tutorialCoach) return;
@@ -2918,7 +2864,7 @@
       tutNextBtn.textContent = '下一步';
       tutNextBtn.classList.remove('hidden');
     } else if (tutStep === 5) {
-      tutMsg.textContent = '【步驟 5｜檢查過關條件】看看下方三個條件：「單一閉合」是一圈到底、「妖怪入陣」是圈住妖怪又讓墨丸留在外面、「符數」是數字全達標——全亮金燈就代表成功！卡關時也能按右下角「天眼通」拿提示。';
+      tutMsg.textContent = '【步驟 5｜檢查過關條件】看看下方三個條件：「單一閉合」是一圈到底、「妖怪入陣」是圈住妖怪又讓墨丸留在外面、「符數」是數字全達標——全部蓋上紅印就代表成功！卡關時也能按下方「天眼通」拿提示。';
       tutNextBtn.textContent = '下一步';
       tutNextBtn.classList.remove('hidden');
     } else {
@@ -3029,7 +2975,6 @@
       failOverlay.classList.remove('open');
       updateSpiritPowerUI();
       renderBoard();
-      updateToolbar();
       return;
     }
     if (isEndlessMode) {
@@ -3064,7 +3009,6 @@
       failOverlay.classList.remove('open');
       updateSpiritPowerUI();
       renderBoard();
-      updateToolbar();
       showHintToast('墨丸：「續命符燒掉了。這一夜再輸，就真的要從頭來了。」');
     });
   }
@@ -3084,7 +3028,6 @@
         failOverlay.classList.remove('open');
         updateSpiritPowerUI();
         renderBoard();
-        updateToolbar();
         showHintToast('墨丸：「靈火借到了。這一夜再輸，就真的要從頭來了。」');
       });
     });
@@ -3314,7 +3257,6 @@
   function applyHint(pick, msg) {
     hintsUsed++;
     recordDailyTally();
-    pushUndo();
     errorFlashCells.clear();
     grid[pick.r][pick.c] = pick.want;
     const extra = (pick.alsoSafe || []).filter(([r, c]) => grid[r][c] === 0);
@@ -3329,7 +3271,6 @@
     showHintToast(full);
     updateHintButton();
     renderBoard({ r: pick.r, c: pick.c });
-    updateToolbar();
   }
 
   /** 播激勵廣告；期間暫停背景音樂。回傳 Promise<boolean>（true＝看完） */
@@ -3534,7 +3475,6 @@
     boardCatSayTimer = setTimeout(() => showBoardCatSay(lvl, flawless), TRACE_MS + 650);
     showSealLine(lvl);
     spawnVictoryParticles();
-    updateToolbar();
   }
 
   /** 依迴路頂點順序排出一條封閉路徑（SVG path d） */
