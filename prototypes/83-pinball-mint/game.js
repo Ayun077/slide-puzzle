@@ -212,6 +212,7 @@
       unlockedMarbles: ['brass'],
       equippedMarble: 'brass',
       marbleLv: {},
+      mainCharms: [],
       unlockedThemes: ['showa'],
       equippedTheme: 'showa',
       unlockedRecords: ['parlour_funk'],
@@ -2149,31 +2150,46 @@
     { id: 'kinshachi', gift: true, name: '金鯱鎏金珠', nameJa: '金鯱鍍金玉', nameEn: 'Golden Shachi', price: 0, baseCol: '#d9a520', hiCol: '#fff6c9', r: 12, baseVal: 14, bounce: 0.84, hitBonus: 2, splitChance: 0, slotAdd: 2, gravScale: 1, tag: '全能鎏金', tagJa: '万能鍍金', tagEn: 'All-Rounder', stat: '初值 14 · 每次撞擊多 +$2 · 全底袋倍率 +2', statJa: '初値14・衝突ごとに +$2・全ポケット倍率 +2', statEn: 'Base 14 · +$2 per hit · +2 all slots' },
     { id: 'goyo', gift: true, name: '御用葵紋珠', nameJa: '御用葵紋玉', nameEn: 'Shogunate Crest', price: 0, baseCol: '#2a1a4a', hiCol: '#f5dc8c', r: 12, baseVal: 16, bounce: 0.84, hitBonus: 4, splitChance: 0.25, slotAdd: 3, gravScale: 1, tag: '御用無雙', tagJa: '御用無双', tagEn: 'Peerless', stat: '初值 16 · 每次撞擊多 +$4 · 全底袋倍率 +3 · 25% 雙珠齊發', statJa: '初値16・衝突ごとに +$4・全ポケット倍率 +3・25%で二玉発射', statEn: 'Base 16 · +$4 per hit · +3 all slots · 25% twin-launch' }
   ];
+  // ---- 主線御守（2026-12-13 使用者拍板：三個強力御守是給主線用的，不進對戰）----
+  // 累計好禮拿到就永久擁有，主線闖關開局自動帶上；對戰、無盡、每日番付都不帶（那三個有排名）。伺服器項目名 relic:<id>
+  const MAIN_CHARMS = {
+    hammer: { glyph: '奪', zh: '奪印鎚', ja: '奪印槌', en: 'Seal Hammer', val: 2, spend: 2500,
+      tip: ['零件越早升星，後面幾波賺得越多。', '早く星を上げるほど後の波で稼げる。', 'Earlier stars pay off every later wave.'],
+      desc: v => [`每波前 ${v} 次撞到零件，該零件當場 +1 星（最高 ★3）`, `各波で最初の ${v} 回、当たったパーツが即 +1星（最大★3）`, `First ${v} part hits each wave give that part +1 star (max ★3)`] },
+    bulwark: { glyph: '柵', zh: '鐵壁柵', ja: '鉄壁柵', en: 'Iron Bulwark', val: 2, spend: 4400,
+      tip: ['手氣差的珠不會白白浪費，帳單緊的關卡最有感。', '外れ玉が無駄にならず、請求の厳しい台で頼れる。', 'Bad drops are not wasted; shines on tight bills.'],
+      desc: v => [`每波有 ${v} 次，珠落入最低倍或封鎖袋時免費彈回重射`, `各波 ${v} 回、最低倍率・封鎖袋に落ちた玉を無料で再発射`, `${v} times per wave, a ball in the worst or locked pocket relaunches free`] },
+    rake: { glyph: '熊', zh: '金運熊手', ja: '金運熊手', en: 'Golden Rake', val: { mult: 1.6, cash: 100 }, spend: 8000,
+      tip: ['瞄準中央大當的打法，一進袋就翻一截。', '中央の大当りを狙う人ほど強い。', 'Aim for the center jackpot and cash in.'],
+      desc: v => [`落入中央大當袋時進帳 x${v.mult}，再加 $${v.cash}`, `中央の大当り袋で収入 x${v.mult}、さらに +$${v.cash}`, `Center jackpot pays x${v.mult}, plus $${v.cash}`] }
+  };
+  function mainCharmsOwned() { if (!Array.isArray(save.mainCharms)) save.mainCharms = []; return save.mainCharms; }
+  // 這一局有帶就回傳效果值，沒帶回傳 null
+  function mainCharmVal(id) { return run && run.mainCharms && run.mainCharms.includes(id) ? MAIN_CHARMS[id].val : null; }
   function marbleById(id) { return MARBLES.find(m => m.id === id) || GIFT_MARBLES.find(m => m.id === id); }
 
-  // ---- 彈珠研磨（2026-12-13 使用者回報：彈珠要能升級，最多三級）----
-  // 每顆彈珠都能磨到 Lv.3；Lv.2 是小補，Lv.3 很貴但一次把初值、每擊加給、底袋倍率和落袋幣值全部拉上去
+  // ---- 彈珠研磨（2026-12-13 使用者拍板：從 0 級開始、最多 3 級，用在主線闖關）----
+  // Lv.1、Lv.2 是小補；Lv.3 很貴，但一次把初值、每擊加給、底袋倍率和落袋幣值全部拉上去
   const MARBLE_LV_MAX = 3;
-  const MARBLE_LV_BONUS = {
-    1: { baseVal: 0, hitBonus: 0, slotAdd: 0, valMult: 1 },
-    2: { baseVal: 3, hitBonus: 1, slotAdd: 1, valMult: 1.08 },
-    3: { baseVal: 9, hitBonus: 3, slotAdd: 2, valMult: 1.25 }
-  };
-  function marbleLv(id) {
-    const raw = (save.marbleLv || {})[id];
-    const lv = Math.floor(Number(raw) || 1);
-    return Math.max(1, Math.min(MARBLE_LV_MAX, lv));
-  }
-  // 升到 toLv 要幾顆金錠：Lv.2 便宜，Lv.3 大約是 Lv.2 的四倍
+  const MARBLE_LV_BONUS = [
+    { baseVal: 0, hitBonus: 0, slotAdd: 0, valMult: 1 },
+    { baseVal: 2, hitBonus: 1, slotAdd: 0, valMult: 1.05 },
+    { baseVal: 5, hitBonus: 2, slotAdd: 1, valMult: 1.12 },
+    { baseVal: 13, hitBonus: 5, slotAdd: 3, valMult: 1.4 }
+  ];
+  function clampMarbleLv(v) { return Math.max(0, Math.min(MARBLE_LV_MAX, Math.floor(Number(v) || 0))); }
+  function marbleLv(id) { return clampMarbleLv((save.marbleLv || {})[id]); }
+  // 升到 toLv 要幾顆金錠：Lv.3 是 Lv.2 的三倍以上
   function marbleUpCost(m, toLv) {
     const base = m.gift ? 1200 : (m.price || 0);
-    if (toLv <= 2) return Math.max(100, Math.round(base * 0.5) + 100);
-    return Math.max(450, Math.round(base * 1.6) + 450);
+    if (toLv <= 1) return Math.round(base * 0.25) + 80;
+    if (toLv === 2) return Math.round(base * 0.6) + 200;
+    return Math.round(base * 2) + 1000;
   }
   // 回傳「已經把研磨等級算進去」的彈珠副本，原始資料表不動
   function tunedMarble(m, lvOverride) {
     if (!m) return m;
-    const lv = Math.max(1, Math.min(MARBLE_LV_MAX, Math.floor(Number(lvOverride) || marbleLv(m.id))));
+    const lv = lvOverride == null ? marbleLv(m.id) : clampMarbleLv(lvOverride);
     const b = MARBLE_LV_BONUS[lv];
     return {
       ...m,
@@ -5987,7 +6003,7 @@
         card.innerHTML = `
           <div class="showa-card-inner">
             <div class="card-title-row">
-              <h3>${T(m, 'name')}${owned && lv > 1 ? `<em class="marble-lv">Lv.${lv}</em>` : ''}</h3>
+              <h3>${T(m, 'name')}${owned ? `<em class="marble-lv">Lv.${lv}</em>` : ''}</h3>
               <span class="hanko-mini ${eq ? 'jade' : ''}">${eq ? L('裝填','装備','Used') : owned ? L('已藏','所持','Owned') : m.gift ? L('回饋限定','特典限定','Gift') : `${m.price}${L('錠','個','g')}`}</span>
             </div>
             <div class="card-mid">
@@ -6019,12 +6035,12 @@
         }
         card.querySelector('.showa-card-inner').appendChild(btn);
 
-        // 研磨：擁有的彈珠都能磨到 Lv.3，Lv.2→Lv.3 貴很多但數值跳得大
+        // 研磨：擁有的彈珠從 Lv.0 磨到 Lv.3，Lv.2→Lv.3 貴很多但數值跳得大；只在主線生效
         if (owned) {
           const row = document.createElement('div');
           row.className = 'marble-polish-row';
           if (lv >= MARBLE_LV_MAX) {
-            row.innerHTML = `<small>${L('研磨已達 Lv.3 頂階', '研磨 Lv.3 最大', 'Polished to Lv.3 (max)')}</small>`;
+            row.innerHTML = `<small>${L('研磨已達 Lv.3 頂階（主線闖關生效）', '研磨 Lv.3 最大（ステージ専用）', 'Polished to Lv.3, max (stages only)')}</small>`;
             row.classList.add('maxed');
           } else {
             const nextLv = lv + 1;
@@ -6035,9 +6051,9 @@
             const dHit = nb.hitBonus - cb.hitBonus;
             const dSlot = nb.slotAdd - cb.slotAdd;
             row.innerHTML = `<small>${L(
-              `磨到 Lv.${nextLv}：初值 +${dVal} · 每擊 +$${dHit} · 全底袋 +${dSlot} · 落袋幣值 x${nb.valMult}`,
-              `Lv.${nextLv}へ：初値 +${dVal}・衝突毎 +$${dHit}・全ポケット +${dSlot}・入賞 x${nb.valMult}`,
-              `To Lv.${nextLv}: base +${dVal} · per hit +$${dHit} · all slots +${dSlot} · payout x${nb.valMult}`
+              `主線用・磨到 Lv.${nextLv}：初值 +${dVal} · 每擊 +$${dHit} ·${dSlot ? ` 全底袋 +${dSlot} ·` : ''} 落袋幣值 x${nb.valMult}`,
+              `ステージ用・Lv.${nextLv}へ：初値 +${dVal}・衝突毎 +$${dHit}${dSlot ? `・全ポケット +${dSlot}` : ''}・入賞 x${nb.valMult}`,
+              `Stages · To Lv.${nextLv}: base +${dVal} · per hit +$${dHit} ·${dSlot ? ` all slots +${dSlot} ·` : ''} payout x${nb.valMult}`
             )}</small>`;
             const up = document.createElement('button');
             up.className = 'enamel-btn secondary polish-btn';
@@ -7130,11 +7146,11 @@
     const card = document.createElement('div');
     card.className = 'charm-pouch full-span-card';
     const onIds = vsMyCharmIds();
-    card.innerHTML = `<div class="charm-pouch-head"><strong>${L('御守袋', '御守袋', 'Charm Pouch')}</strong><span>${L(`這場帶 ${onIds.length}/${VS_CHARM_MAX} 個`, `今回 ${onIds.length}/${VS_CHARM_MAX} 個`, `${onIds.length}/${VS_CHARM_MAX} equipped`)}</span></div>
+    card.innerHTML = `<div class="charm-pouch-head"><strong>${L('御守袋', '御守袋', 'Charm Pouch')}</strong><span>${L(`這場帶 ${onIds.length} 個`, `今回 ${onIds.length} 個`, `${onIds.length} equipped`)}</span></div>
       <div class="charm-pouch-grid"></div>
       <p class="charm-pouch-note">${testMode
         ? L('試玩期間：點未解鎖的御守可以直接解鎖試用。正式上架後依累積消費解鎖。', '試遊期間：未解放の御守はタップで試用解放。', 'Test period: tap a locked charm to try it. After launch, charms unlock by total spend.')
-        : L(`累積消費到門檻自動解鎖；一場最多帶 ${VS_CHARM_MAX} 個，點一下可以取下換別的。`, `累計課金で解放。一度に ${VS_CHARM_MAX} 個まで、タップで付け外し。`, `Unlocks by total spend. Up to ${VS_CHARM_MAX} per match — tap to swap.`)}${testMode && st.unlocked.length ? ` <button type="button" class="charm-pouch-reset">${L('全部重設', 'リセット', 'Reset')}</button>` : ''}</p>`;
+        : L('累積消費到門檻自動解鎖；點一下可以暫時不帶。', '累計課金で解放。タップで外せます。', 'Unlocks by total spend. Tap to leave one out.')}${testMode && st.unlocked.length ? ` <button type="button" class="charm-pouch-reset">${L('全部重設', 'リセット', 'Reset')}</button>` : ''}</p>`;
     const grid = card.querySelector('.charm-pouch-grid');
     Object.keys(VS_CHARMS).forEach(id => {
       const ch = VS_CHARMS[id];
@@ -7158,14 +7174,7 @@
           if (walletOn()) { walletDo('sp_test_toggle', { p_item: `charm:${id}` }, () => renderHub()); return; }
           st.unlocked.push(id);
         } else if (on) st.off.push(id);
-        else {
-          if (vsMyCharmIds().length >= VS_CHARM_MAX) {
-            sfxLockClink();
-            walletToast(L(`一場最多帶 ${VS_CHARM_MAX} 個御守，先把其中一個取下。`, `一度に ${VS_CHARM_MAX} 個まで。先に外してください。`, `Only ${VS_CHARM_MAX} charms per match — take one off first.`));
-            return;
-          }
-          st.off = st.off.filter(x => x !== id);
-        }
+        else st.off = st.off.filter(x => x !== id);
         sfxWoodThud();
         persist();
         renderHub();
@@ -7188,19 +7197,20 @@
   // 2026-12-08 使用者拍板：不放商店裡買得到的東西，只有金錠和「回饋才有」的彈珠（GIFT_MARBLES）與零件（GIFT_PART_BASE）。
   // ingot = 金錠數；gmarble = 回饋限定彈珠；gpart = 回饋限定零件。之後由伺服器依累積消費發放。
   const SPEND_REWARDS = [
-    // 2026-12-13 使用者拍板：NT$2,500 / 4,400 / 8,000 這三檔金錠換成三個強力御守（奪印鎚、鐵壁柵、金運熊手），門檻寫在 VS_CHARMS
+    // 2026-12-13 使用者拍板：NT$2,500 / 4,400 / 8,000 這三檔是三個主線御守（奪印鎚、鐵壁柵、金運熊手），門檻寫在 MAIN_CHARMS
     { spend: 30, ingot: 300 }, { spend: 60, ingot: 600 }, { spend: 300, ingot: 1200 }, { spend: 800, ingot: 2400 },
     { spend: 1000, gpart: 'senryo' }, { spend: 1300, ingot: 3000 }, { spend: 2000, gmarble: 'kinshachi' },
     { spend: 5000, gpart: 'raiko' }, { spend: 6000, ingot: 9000 },
     { spend: 9000, gmarble: 'goyo' }
   ];
   const SPEND_KIND = {
-    charm: ['御守', '御守', 'Charm'], ingot: ['御用金', '御用金', 'Koban'],
+    charm: ['對戰御守', '対戦御守', 'VS Charm'], mcharm: ['主線御守', 'ステージ御守', 'Stage Charm'], ingot: ['御用金', '御用金', 'Koban'],
     gmarble: ['限定彈珠', '限定玉', 'Gift Marble'], gpart: ['限定零件', '限定パーツ', 'Gift Part']
   };
   // 全部檔位（御守＋其他回饋），依門檻由低到高
   function spendLadder() {
-    const tiers = Object.keys(VS_CHARMS).map(id => ({ spend: VS_CHARMS[id].spend, charm: id })).concat(SPEND_REWARDS);
+    const tiers = Object.keys(VS_CHARMS).map(id => ({ spend: VS_CHARMS[id].spend, charm: id }))
+      .concat(Object.keys(MAIN_CHARMS).map(id => ({ spend: MAIN_CHARMS[id].spend, mcharm: id })), SPEND_REWARDS);
     return tiers.sort((a, b) => a.spend - b.spend);
   }
   function giftPartsOwned() { if (!Array.isArray(save.giftParts)) save.giftParts = []; return save.giftParts; }
@@ -7211,6 +7221,11 @@
     if (t.charm) {
       const ch = VS_CHARMS[t.charm];
       return { kind: 'charm', name: L(ch.zh, ch.ja, ch.en), draw: cv => drawCharmBadge(cv, t.charm), lines: [`<b>${escHtml(L(...ch.desc(ch.val)))}</b>`, escHtml(L(...ch.tip))] };
+    }
+    if (t.mcharm) {
+      const ch = MAIN_CHARMS[t.mcharm];
+      return { kind: 'mcharm', name: L(ch.zh, ch.ja, ch.en), draw: cv => drawCharmBadge(cv, t.mcharm), lines: [`<b>${escHtml(L(...ch.desc(ch.val)))}</b>`, escHtml(L(...ch.tip)),
+        L('拿到之後主線闖關每局自動帶上；對戰、無盡、每日番付不會帶。', '入手後、ステージ挑戦で毎回自動装備。対戦・無限・日替わりでは使えません。', 'Auto-equipped in every stage run. Not used in Versus, Endless or Daily.'), only] };
     }
     if (t.ingot) {
       const icon = t.ingot >= 6000 ? 'ingot3' : t.ingot >= 1200 ? 'ingot2' : 'ingot';
@@ -7239,6 +7254,7 @@
     const owns = t => t.charm ? st.unlocked.includes(t.charm)
       : t.gmarble ? save.unlockedMarbles.includes(t.gmarble)
       : t.gpart ? giftPartsOwned().includes(t.gpart)
+      : t.mcharm ? mainCharmsOwned().includes(t.mcharm)
       : spent >= t.spend;
     const next = tiers.find(t => !owns(t));
     const money = n => `NT$${n.toLocaleString()}`;
@@ -7252,7 +7268,7 @@
     tiers.forEach(t => {
       const own = owns(t);
       const info = spendRewardInfo(t);
-      const gift = !!(t.gmarble || t.gpart);
+      const gift = !!(t.gmarble || t.gpart || t.mcharm);
       const cell = document.createElement('button');
       cell.type = 'button';
       cell.className = `spend-cell${t.charm ? ' charm' : ''}${gift ? ' gift' : ''} ${own ? 'on' : t === next ? 'next' : 'locked'}`;
@@ -7269,10 +7285,13 @@
       const tryBtn = !gift || !testMode ? [] : [{
         label: own ? L('試玩期間：收回', '試用をやめる', 'Stop trial') : L('試玩期間：先拿來試用', '試遊期間：試用する', 'Test period: try it'), cls: own ? 'secondary' : 'primary',
         onClick: () => {
-          if (walletOn()) { walletDo('sp_test_toggle', { p_item: t.gmarble ? `marble:${t.gmarble}` : `gpart:${t.gpart}` }, () => { sfxChinJara(); renderHub(); }); return; }
+          if (walletOn()) { walletDo('sp_test_toggle', { p_item: t.gmarble ? `marble:${t.gmarble}` : t.mcharm ? `relic:${t.mcharm}` : `gpart:${t.gpart}` }, () => { sfxChinJara(); renderHub(); }); return; }
           if (t.gmarble) {
             if (own) { save.unlockedMarbles = save.unlockedMarbles.filter(x => x !== t.gmarble); if (save.equippedMarble === t.gmarble) save.equippedMarble = 'brass'; }
             else { save.unlockedMarbles.push(t.gmarble); save.equippedMarble = t.gmarble; }
+          } else if (t.mcharm) {
+            const mc = mainCharmsOwned();
+            if (own) save.mainCharms = mc.filter(x => x !== t.mcharm); else mc.push(t.mcharm);
           } else {
             const gp = giftPartsOwned();
             if (own) save.giftParts = gp.filter(x => x !== t.gpart); else gp.push(t.gpart);
@@ -7351,6 +7370,7 @@
     const ch = vsCharmState();
     ch.unlocked = has('charm:').filter(id => VS_CHARMS[id]);
     ch.off = ch.off.filter(id => ch.unlocked.includes(id));
+    save.mainCharms = has('relic:').filter(id => MAIN_CHARMS[id]);
     save.giftParts = has('gpart:').filter(id => GIFT_PART_BASE[id]);
     const giftIds = GIFT_MARBLES.map(m => m.id), gm = has('marble:').filter(id => giftIds.includes(id));
     save.unlockedMarbles = save.unlockedMarbles.filter(id => !giftIds.includes(id)).concat(gm);
@@ -8500,7 +8520,7 @@
       if (lm) { marble = lm; isLoaner = true; }
       pendingLoanerMarbleId = null;
     }
-    if (mode !== 'versus') marble = tunedMarble(marble); // 對戰維持原廠數值，免得研磨變成付費勝場
+    if (mode === 'campaign') marble = tunedMarble(marble); // 研磨只用在主線；對戰、無盡與每日番付有排名，維持原廠數值
     const theme = THEMES.find(t => t.id === save.equippedTheme) || THEMES[0];
     const starterRelics = [];
 
@@ -8580,6 +8600,9 @@
       edgeSpringsLeft: [save.upgrades.edgeSpring || 0, save.upgrades.edgeSpring || 0],
       relics: [],
       relicLevels: {},
+      mainCharms: mode === 'campaign' && !forceCoach ? Object.keys(MAIN_CHARMS).filter(id => mainCharmsOwned().includes(id)) : [],
+      hammerUsed: 0,
+      bulwarkUsed: 0,
       rerollsUsed: 0,
       jackpotsHit: 0,
       coachStep: (forceCoach || !save.tutorialDone) ? 1 : 0,
@@ -9172,6 +9195,7 @@
     const selPart = run ? PARTS[run.selectedPeg] : null;
 
     if (run) {
+      const mainCharmsHtml = run.mainCharms.map(id => `<div class="side-kv"><span>${MAIN_CHARMS[id].glyph}·${L(MAIN_CHARMS[id].zh, MAIN_CHARMS[id].ja, MAIN_CHARMS[id].en)}</span><strong>${L('主線','ステージ','Stage')}</strong></div>`).join('');
       const relicsHtml = run.relics.length
         ? run.relics.map(rid => {
             const r = RELICS.find(x => x.id === rid);
@@ -9192,7 +9216,7 @@
           </div>` : ''}
         <div class="side-card">
           <div class="side-title">${L('持有緣起物御守','所持縁起物','Active Relics')} (${run.relics.length})</div>
-          ${relicsHtml}
+          ${mainCharmsHtml}${relicsHtml}
         </div>
       `;
       sidePanelRight.innerHTML = `
@@ -9323,10 +9347,19 @@
     }
 
     const lang = (save && save.settings && save.settings.lang) || 'zh-Hant';
-    const relicKey = `${run.relics.map(rid => `${rid}:${relicLv(rid)}`).join(',')}|${lang}`;
+    const relicKey = `${run.mainCharms.join(',')}|${run.relics.map(rid => `${rid}:${relicLv(rid)}`).join(',')}|${lang}`;
     if (relicStrip.dataset.key !== relicKey) {
       relicStrip.dataset.key = relicKey;
       relicStrip.innerHTML = '';
+      run.mainCharms.forEach(id => {
+        const ch = MAIN_CHARMS[id];
+        const chip = document.createElement('span');
+        chip.className = 'relic-chip relic-upgraded';
+        chip.textContent = `${ch.glyph}·${L(ch.zh, ch.ja, ch.en)}`;
+        chip.title = L(...ch.desc(ch.val));
+        chip.addEventListener('click', () => addPopup(CHUTE_X / 2, 110, chip.title, '#2b1910'));
+        relicStrip.appendChild(chip);
+      });
       run.relics.forEach(rid => {
         const rel = RELICS.find(r => r.id === rid);
         if (!rel) return;
@@ -10373,18 +10406,6 @@
     bell: { zh: '招福鈴', ja: '招福鈴', en: 'Lucky Bell', val: 3, spend: 3600,
       tip: ['幸運釘賺得多，搶幸運釘的局面最有用。', 'ラッキー釘を狙う展開で強い。', 'Strong when you chase lucky pegs.'],
       desc: v => [`撞到幸運釘拿 x${v}`, `ラッキー釘の報酬 x${v}`, `Lucky peg payout x${v}`] },
-    // 奪印鎚：自己的珠撞對手零件，撞滿 val 顆不同的珠就奪台（原本要 3 顆）
-    hammer: { zh: '奪印鎚', ja: '奪印槌', en: 'Steal Hammer', val: 2, spend: 2500,
-      tip: ['少撞一顆就能把對手的零件搬過來，搶台打法最吃這個。', '1玉少なく奪える。奪取狙いに。', 'Steal rival parts one ball sooner.'],
-      desc: v => [`撞 ${v} 顆不同的珠就奪台（原本 ${VS_STEAL_HITS} 顆）`, `${v}玉で奪取（通常 ${VS_STEAL_HITS}玉）`, `Steal with ${v} different balls (normally ${VS_STEAL_HITS})`] },
-    // 鐵壁柵：自己的零件要多撞 val.add 顆才會被奪走，且自己收的過路費再 x val.mult
-    bulwark: { zh: '鐵壁柵', ja: '鉄壁柵', en: 'Iron Bulwark', val: { add: 1, mult: 1.3 }, spend: 4400,
-      tip: ['零件守得住就一直收錢，正好剋奪印鎚。', '部品を守り切って稼ぐ。奪印槌への対策。', 'Hold your parts and keep collecting; counters the Steal Hammer.'],
-      desc: v => [`自己零件要多撞 ${v.add} 顆才被奪走 · 過路費再 x${v.mult}`, `奪取に +${v.add}玉必要・通行料 x${v.mult}`, `Parts need ${v.add} more ball to steal · tolls x${v.mult}`] },
-    // 金運熊手：正中發射的那顆珠幣值 x val.p，並立刻進帳 val.cash
-    rake: { zh: '金運熊手', ja: '金運熊手', en: 'Golden Rake', val: { p: 1.95, cash: 150 }, spend: 8000,
-      tip: ['拉桿拉得準的人，一正中就直接進帳，是最吃技術的一個。', 'ど真ん中を決められる人ほど強い。', 'The most skill-hungry charm: land Perfect shots and cash in.'],
-      desc: v => [`正中那顆珠幣值 x${v.p}，並立刻 +$${v.cash}`, `ど真ん中の玉 x${v.p}＋即 $${v.cash}`, `Perfect shots x${v.p} and +$${v.cash} instantly`] },
     // 千兩箱：自己每筆進帳多 val（整場營收 x(1+val)）
     chest: { zh: '千兩箱', ja: '千両箱', en: 'Treasure Chest', val: 0.06, spend: 10000,
       tip: ['什麼打法都吃得到，穩穩多賺一點。', 'どんな戦い方でも少し多く稼げる。', 'A steady bonus whatever your style.'],
@@ -10449,7 +10470,7 @@
   }
   // 每方最多帶 VS_CHARM_MAX 個、不能重複。每方接受 null、'wide'、{ id } 或它們的陣列；
   // 存成 [[{ id }, …], [{ id }, …]]（舊紀錄帶的 lv 直接忽略，超過上限的丟掉）
-  const VS_CHARM_MAX = 6; // 共 9 種御守，一場最多同時帶 6 個（要自己取捨）
+  const VS_CHARM_MAX = 6; // 六個御守都能同時帶
   function vsCharmSanitize(c) {
     if (!Array.isArray(c)) return [[], []];
     return [0, 1].map(i => {
@@ -10614,16 +10635,7 @@
     if (run.vsReview) run.vsReview.shots.push({ o, round: vs.round, pwr: Math.round(pwr * 1000) / 1000, sweet: target, grade: grade || 'miss' });
     if (!grade) return spare;
     const wv = vsCharmVal(o, 'wide');
-    const rk = grade === 'perfect' ? vsCharmVal(o, 'rake') : null;
-    let mult = grade === 'perfect' && wv ? wv.p : VS_SWEET_MULT[grade];
-    if (rk) {
-      mult = Math.max(mult, rk.p);
-      const prevCtx = vs.ctx;
-      vs.ctx = o;
-      addRunCash(rk.cash);
-      vs.ctx = prevCtx;
-      addPopup(o === 0 ? VS_MIRROR - 490 : 490, 196, `${L('熊手','熊手','RAKE')} +$${rk.cash}`, VS_SIDES[o].col);
-    }
+    const mult = grade === 'perfect' && wv ? wv.p : VS_SWEET_MULT[grade];
     const label = grade === 'perfect' ? L('正中！', 'ど真ん中！', 'PERFECT!') : L('好球', 'ナイス', 'GOOD');
     addPopup(o === 0 ? VS_MIRROR - 490 : 490, 160, `${label} x${mult}`, VS_SIDES[o].col);
     return mult * spare;
@@ -11006,8 +11018,7 @@
       }
       return;
     }
-    const bulwark = vsCharmVal(p.owner, 'bulwark');
-    const toll = Math.round(VS_TOLL_PER_STAR * (p.level || 1) * (vsCharmVal(p.owner, 'toll') || 1) * (vsCharmVal(o, 'free') || 1) * (bulwark ? bulwark.mult : 1));
+    const toll = Math.round(VS_TOLL_PER_STAR * (p.level || 1) * (vsCharmVal(p.owner, 'toll') || 1) * (vsCharmVal(o, 'free') || 1));
     const prev = run.vs.ctx;
     run.vs.ctx = p.owner;
     addRunCash(toll);
@@ -11015,8 +11026,7 @@
     addPopup(p.x, p.y - 20, `${L('過路費', '通行料', 'Toll')} +$${toll}`, VS_SIDES[p.owner].col);
     if (!firstTouch) return;
     p.siege = (p.siege || 0) + 1;
-    const needHits = Math.max(1, (vsCharmVal(o, 'hammer') || VS_STEAL_HITS) + (bulwark ? bulwark.add : 0));
-    if (p.siege >= needHits) {
+    if (p.siege >= VS_STEAL_HITS) {
       p.owner = o;
       p.siege = 0;
       p.level = Math.max(1, (p.level || 1) - 1);
@@ -11027,7 +11037,7 @@
       addPopup(p.x, p.y - 38, L('奪台！', '奪取！', 'STOLEN!'), VS_SIDES[o].col);
       sfxChinJara();
     } else {
-      addPopup(p.x, p.y - 38, `${L('攻台', '攻略', 'Siege')} ${p.siege}/${needHits}`, VS_SIDES[o].col);
+      addPopup(p.x, p.y - 38, `${L('攻台', '攻略', 'Siege')} ${p.siege}/${VS_STEAL_HITS}`, VS_SIDES[o].col);
     }
   }
 
@@ -12752,6 +12762,8 @@
     run.eventEdgeZero = false;
     run.dropsLeft = 5 + (save.upgrades.extraDrops || 0) + relicLv('tanuki_drum');
     run.ballsThisWave = 0;
+    run.hammerUsed = 0;
+    run.bulwarkUsed = 0;
     const craftSetBonus = hasArtifactSet('craft') ? 1 : 0;
     const mutPullBonus = (run.mutator && run.mutator.id === 'craftsman_day') ? 1 : 0;
     const mutTulipBonus = (run.mutator && run.mutator.id === 'tulip_bloom') ? 2 : (run.mutator && run.mutator.id === 'lucky_wind') ? 1 : 0;
@@ -13125,6 +13137,14 @@
             spawnSpark(b.x, b.y, '#fde047', 12);
             addPopup(b.x, b.y - 18, `${b.combos}${L('連擊!!','連鎖!!',' COMBO!!')}`, '#fde047');
             sfxShowaJackpot(1);
+          }
+
+          // 奪印鎚（主線御守）：每波前幾次撞到的零件當場升星，這一下就照新星數算
+          if (run.hammerUsed < (mainCharmVal('hammer') || 0) && isModPeg(p) && (p.level || 1) < 3) {
+            run.hammerUsed += 1;
+            p.level = (p.level || 1) + 1;
+            p.spinVel = 18;
+            addPopup(p.x, p.y - 30, `${L('奪印','奪印','SEAL')} ★${p.level}`, '#a82b24');
           }
 
           const starMul = (p.level === 3 ? 2.6 : p.level === 2 ? 1.75 : 1) * (p.gold && p.type !== 'basic' ? GOLD_MUL : 1);
@@ -13853,7 +13873,14 @@
 
           const minSlot = Math.min(...run.stage.slots);
           // 看袋子原本的倍數：狐面把兩側墊高、或關卡改了倍數，最低倍袋照樣算（以前用加成後的倍數比，戴狐面時永遠不會觸發）
-          if ((b.recycleLeft || (b.hasRecycle ? 1 : 0)) > 0 && (run.stage.slots[slotIdx] <= minSlot || baseSlot === 0)) {
+          const worstSlot = run.stage.slots[slotIdx] <= minSlot || baseSlot === 0;
+          // 鐵壁柵（主線御守）：珠子自己沒有返魂印時才用掉一次
+          if (worstSlot && !((b.recycleLeft || (b.hasRecycle ? 1 : 0)) > 0) && run.bulwarkUsed < (mainCharmVal('bulwark') || 0)) {
+            run.bulwarkUsed += 1;
+            b.recycleLeft = 1;
+            addPopup(CHUTE_X / 2, H - 120, L('鐵壁柵！', '鉄壁柵！', 'BULWARK!'), '#24508f');
+          }
+          if ((b.recycleLeft || (b.hasRecycle ? 1 : 0)) > 0 && worstSlot) {
             const popX = b.x;
             const addB = b.recycleBonus || 10;
             b.recycleLeft = Math.max(0, (b.recycleLeft || 1) - 1);
@@ -13889,6 +13916,11 @@
             addPopup(b.x, H - 84, `${L('丁半','丁半','DICE ')}x${ldMult}`, '#a82b24');
           }
           if (m.valMult && m.valMult > 1) earned = Math.round(earned * m.valMult); // 研磨等級加成
+          const rakeV = slotIdx === 2 ? mainCharmVal('rake') : null; // 金運熊手（主線御守）
+          if (rakeV) {
+            earned = Math.round(earned * rakeV.mult) + rakeV.cash;
+            addPopup(b.x, H - 108, `${L('熊手','熊手','RAKE')} x${rakeV.mult} +$${rakeV.cash}`, '#a82b24');
+          }
           if (run.vs) earned = Math.round(earned * vsMarbleVal(m.id)); // 對戰：彈珠落袋倍率
           addRunCash(earned);
           // 惠比壽釣針：補中央大當與兩側邊袋之間那兩個沒人要的袋
@@ -15723,7 +15755,7 @@
       vsMakeBot,
       vsBotThink,
       VS_BOT_LEVELS,
-      VS_CHARMS,
+      VS_CHARMS, MAIN_CHARMS, mainCharmVal, spendLadder, spendRewardInfo,
       // 無畫面時特效沒人看，每步清掉，免得記憶體越堆越多
       vsSimStep() { vsSimStep(); if (run) { run.particles.length = 0; run.popups.length = 0; run.rings.length = 0; run.coins.length = 0; run.pillars.length = 0; } },
       VS_FIXED_DT,

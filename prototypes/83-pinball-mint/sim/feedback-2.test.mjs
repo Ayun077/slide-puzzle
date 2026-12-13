@@ -1,4 +1,4 @@
-// 2026-12-13 第二批試玩回饋：落袋特效、彈珠研磨三級、累儲三個強力御守
+// 2026-12-13 第二批試玩回饋：落袋特效、彈珠研磨 0～3 級（主線用）、累儲三個主線御守
 // node sim/feedback-2.test.mjs
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -22,20 +22,16 @@ const load = (save = {}) => loadShowaHeadless(GAME, HTML, {
   const api = load();
   check(api.MARBLE_LV_MAX === 3, `研磨上限 Lv.${api.MARBLE_LV_MAX}（目標 3）`);
 
-  const b1 = api.MARBLE_LV_BONUS[1], b2 = api.MARBLE_LV_BONUS[2], b3 = api.MARBLE_LV_BONUS[3];
-  check(b1.baseVal === 0 && b1.hitBonus === 0 && b1.slotAdd === 0 && b1.valMult === 1, 'Lv.1 沒有任何加成');
-  check(b2.baseVal < b3.baseVal && b2.hitBonus < b3.hitBonus && b2.slotAdd < b3.slotAdd && b2.valMult < b3.valMult,
-    `Lv.3 四項都比 Lv.2 高（初值 ${b2.baseVal}→${b3.baseVal}、每擊 ${b2.hitBonus}→${b3.hitBonus}、全袋 ${b2.slotAdd}→${b3.slotAdd}、落袋 x${b2.valMult}→x${b3.valMult}）`);
-  // 二升三的「跳幅」要比一升二大，不然沒有「很貴但值得」的感覺
-  check((b3.baseVal - b2.baseVal) > b2.baseVal && (b3.hitBonus - b2.hitBonus) > b2.hitBonus,
-    'Lv.2→Lv.3 的跳幅大於 Lv.1→Lv.2');
-
-  api.MARBLES.forEach(m => {
-    const c2 = api.marbleUpCost(m, 2);
-    const c3 = api.marbleUpCost(m, 3);
-    if (c3 < c2 * 3) { fail++; console.log(`NG  ${m.name}：Lv.3 不夠貴（${c2} → ${c3}）`); }
-  });
-  console.log(`OK  每顆彈珠的 Lv.3 價格都至少是 Lv.2 的 3 倍（例：開元方孔錢 ${api.marbleUpCost(api.MARBLES[0], 2)} → ${api.marbleUpCost(api.MARBLES[0], 3)}）`);
+  const B = api.MARBLE_LV_BONUS;
+  check(api.marbleLv('brass') === 0, `新彈珠從 Lv.${api.marbleLv('brass')} 開始`);
+  check(B.length === 4 && B[0].baseVal === 0 && B[0].hitBonus === 0 && B[0].slotAdd === 0 && B[0].valMult === 1, 'Lv.0 沒有任何加成，共 0～3 四階');
+  const keys = ['baseVal', 'hitBonus', 'slotAdd', 'valMult'];
+  check([1, 2, 3].every(l => keys.every(k => B[l][k] >= B[l - 1][k]) && B[l].baseVal > B[l - 1].baseVal), '每升一級數值都往上');
+  check(keys.every(k => B[3][k] - B[2][k] > B[2][k] - B[0][k]), 'Lv.2→Lv.3 一次的漲幅，四項都大於 Lv.0→Lv.2 加起來');
+  const bad = api.MARBLES.concat(api.GIFT_MARBLES).filter(m => !(api.marbleUpCost(m, 1) < api.marbleUpCost(m, 2) && api.marbleUpCost(m, 3) >= api.marbleUpCost(m, 2) * 3));
+  check(bad.length === 0, `每顆彈珠 Lv.3 的價格都至少是 Lv.2 的 3 倍${bad.map(m => m.id)}`);
+  const last = api.MARBLES[api.MARBLES.length - 1];
+  [api.MARBLES[0], last].forEach(m => console.log(`    ${m.name}：${[1, 2, 3].map(l => api.marbleUpCost(m, l)).join(' → ')} 金錠`));
 }
 
 // ---- 2. 研磨實際生效：開局拿到的彈珠數值有被套用，而且不會動到原始資料表 ----
@@ -71,17 +67,21 @@ const load = (save = {}) => loadShowaHeadless(GAME, HTML, {
     }
     return Math.round(run.cash);
   };
-  const c1 = playWave(1), c2 = playWave(2), c3 = playWave(3);
+  const c = [0, 1, 2, 3].map(l => playWave(l));
   Math.random = realRandom;
-  check(c2 > c1 && c3 > c2, `營收隨研磨等級上升（Lv.1 $${c1} → Lv.2 $${c2} → Lv.3 $${c3}）`);
+  check(c[1] > c[0] && c[2] > c[1] && c[3] > c[2], `營收隨研磨等級上升（${c.map((v, l) => `Lv.${l} $${v}`).join(' → ')}）`);
 }
 
-// ---- 4. 對戰不吃研磨（免得變成付費勝場）----
+// ---- 4. 研磨只在主線生效：對戰、無盡、每日番付都是原廠數值 ----
 {
-  const api = load({ marbleLv: { brass: 3 } });
-  const raw = api.MARBLES.find(m => m.id === 'brass');
-  api.startVersus(0, 'marble-lv', 'skilled');
-  check(api.run.marble.baseVal === raw.baseVal, `對戰仍是原廠數值（初值 ${api.run.marble.baseVal}）`);
+  const mk = () => load({ marbleLv: { brass: 3 } });
+  const raw = mk().MARBLES.find(m => m.id === 'brass').baseVal;
+  let api = mk(); api.startVersus(0, 'marble-lv', 'skilled');
+  check(api.run.marble.baseVal === raw && !api.run.marble.lv, '對戰是原廠數值');
+  api = mk(); api.startStage(0, 'endless');
+  check(api.run.marble.baseVal === raw && !api.run.marble.lv, '無盡是原廠數值');
+  api = mk(); api.startStage(0, 'daily');
+  check(!api.run.marble.lv && !api.run.marble.valMult, '每日番付是原廠數值');
 }
 
 // ---- 5. 落袋小判噴泉＋光柱 ----
@@ -103,44 +103,73 @@ const load = (save = {}) => loadShowaHeadless(GAME, HTML, {
   check(run.coins.length === 0 && run.pillars.length === 0, '特效會自己消失，不會越堆越多');
 }
 
-// ---- 6. 累儲三個強力御守：資料、門檻、不再是金錠 ----
+// ---- 6. 三個強力御守：主線用，不在對戰御守裡 ----
+const IDS = ['hammer', 'bulwark', 'rake'];
 {
   const api = load();
-  const C = api.VS_CHARMS;
-  ['hammer', 'bulwark', 'rake'].forEach(id => {
-    const ch = C[id];
-    if (!ch) { fail++; console.log(`NG  少了御守 ${id}`); return; }
-    const ok = ch.zh && ch.ja && ch.en && ch.spend > 0 && typeof ch.desc === 'function' && Array.isArray(ch.tip) && ch.tip.length === 3;
-    check(ok, `${ch.zh}（NT$${ch.spend}）三語名稱、說明與提示齊全`);
-    const d = ch.desc(ch.val);
-    check(Array.isArray(d) && d.length === 3 && d.every(x => x), `${ch.zh} 的效果文案三語都有`);
-  });
-  check(C.hammer.spend === 2500 && C.bulwark.spend === 4400 && C.rake.spend === 8000,
-    `門檻接在原本的金錠檔位上（${C.hammer.spend} / ${C.bulwark.spend} / ${C.rake.spend}）`);
-  check(Object.keys(C).length === 9, `對戰御守共 ${Object.keys(C).length} 種`);
-
-  // 這三檔不能再同時發金錠
-  const spends = [2500, 4400, 8000];
-  spends.forEach(sp => {
-    const line = SQL.split('\n').find(l => l.includes(`(${sp},`));
-    check(!!line && line.includes(`(${sp}, null, 'charm:`), `wallet.sql 的 NT$${sp} 改成御守，不再發金錠`);
-  });
-  ['charm:hammer', 'charm:bulwark', 'charm:rake'].forEach(it => {
-    check(SQL.includes(`'${it}'`), `wallet.sql 有 ${it}`);
+  const M = api.MAIN_CHARMS, V = api.VS_CHARMS;
+  check(Object.keys(M).join() === IDS.join() && IDS.every(id => !V[id]), '三個御守在主線御守表，對戰御守表裡沒有');
+  check(Object.keys(V).length === 6, `對戰御守回到 ${Object.keys(V).length} 種`);
+  IDS.forEach(id => {
+    const ch = M[id], d = ch.desc(ch.val);
+    check(ch.zh && ch.ja && ch.en && ch.tip.length === 3 && d.length === 3 && d.every(Boolean), `${ch.zh}（NT$${ch.spend}）三語齊全：${d[0]}`);
+    check(SQL.includes(`(${ch.spend}, null, 'relic:${id}')`), `wallet.sql 的 NT$${ch.spend} 發 relic:${id}`);
+    const tier = api.spendLadder().find(t => t.mcharm === id);
+    check(tier && tier.spend === ch.spend && api.spendRewardInfo(tier).kind === 'mcharm', `累計好禮有「${ch.zh}」這一檔`);
+    check(!SQL.includes(`charm:${id}`), `wallet.sql 沒有殘留的對戰版 ${id}`);
   });
 }
 
-// ---- 7. 奪印鎚／鐵壁柵：奪台門檻真的有變 ----
+// ---- 7. 只有主線帶得到 ----
 {
-  const api = load();
-  const C = api.VS_CHARMS;
-  check(C.hammer.val === 2, `奪印鎚：撞 ${C.hammer.val} 顆就奪台`);
-  check(C.bulwark.val.add === 1 && C.bulwark.val.mult > 1, `鐵壁柵：多撐 ${C.bulwark.val.add} 顆、過路費 x${C.bulwark.val.mult}`);
-  check(C.rake.val.p > 1.35 && C.rake.val.cash > 0, `金運熊手：正中 x${C.rake.val.p}、+$${C.rake.val.cash}`);
-  // 兩個相剋的御守同時帶時，門檻會互相抵銷回 3
-  const hit = (atk, def) => Math.max(1, (atk ? C.hammer.val : 3) + (def ? C.bulwark.val.add : 0));
-  check(hit(true, false) === 2 && hit(false, true) === 4 && hit(true, true) === 3,
-    `奪印鎚 2 顆、鐵壁柵 4 顆、兩個都有回到 3 顆`);
+  const start = (mode, owned = IDS) => {
+    const api = load({ mainCharms: owned });
+    if (mode === 'versus') api.startVersus(0, 'mc', 'skilled'); else api.startStage(0, mode);
+    return api.run.mainCharms.length;
+  };
+  check(start('campaign') === 3, '主線開局三個都帶上');
+  check(start('campaign', []) === 0, '沒拿到就沒有');
+  check(start('versus') === 0 && start('endless') === 0 && start('daily') === 0, '對戰、無盡、每日番付都不帶');
+}
+
+// ---- 8. 效果實際生效 ----
+{
+  const fire = charms => {
+    const api = load({ mainCharms: charms });
+    api.startStage(1, 'campaign');
+    const run = api.run;
+    run.mutator = null; run.relicLevels = {}; run.tulipOpen = 0;
+    run.dropsLeft = 9;
+    api.launchFromPlunger(0.6);
+    return { api, run, b: run.balls[0] };
+  };
+  // 落袋：把珠放到袋口上方往下掉，走真正的落袋判定
+  const drop = (charms, slot) => {
+    const { api, run, b } = fire(charms);
+    run.pegs = []; run.movers = [];
+    const before = run.cash;
+    Object.assign(b, { inPlay: true, x: 22 + (534 - 22) / 5 * (slot + 0.5), y: 690, vx: 0, vy: 500, val: 100, recycleLeft: 0, hasRecycle: false });
+    for (let i = 0; i < 240 && run.balls.length && run.bulwarkUsed === 0; i++) api.stepPhysics(1 / 120);
+    return { gain: run.cash - before, used: run.bulwarkUsed, balls: run.balls.length, run };
+  };
+  const plain = drop([], 2), raked = drop(['rake'], 2);
+  check(plain.gain > 0 && raked.gain === Math.round(plain.gain * 1.6) + 100, `金運熊手：中央大當 $${plain.gain} → $${raked.gain}`);
+  const slots = plain.run.stage.slots, worst = slots.indexOf(Math.min(...slots));
+  const lost = drop([], worst), saved = drop(['bulwark'], worst);
+  check(lost.used === 0 && lost.balls === 0 && saved.used === 1 && saved.balls === 1, `鐵壁柵：最低倍袋（x${slots[worst]}）的珠彈回重射`);
+
+  const hit = charms => {
+    const { api, run, b } = fire(charms);
+    const pegs = run.pegs.filter(p => p.type === 'basic' || p.type === 'empty').slice(0, 3);
+    pegs.forEach(p => {
+      p.type = 'gold'; p.level = 1;
+      Object.assign(b, { inPlay: true, x: p.x, y: p.y - p.r - b.r - 1, vx: 0, vy: 200, pegCd: {}, pegHits: {} });
+      for (let i = 0; i < 6 && !b.pegHits[p.id]; i++) api.stepPhysics(1 / 120);
+    });
+    return pegs.map(p => p.level).join();
+  };
+  const h0 = hit([]), h1 = hit(['hammer']);
+  check(h0 === '1,1,1' && h1 === '2,2,1', `奪印鎚：每波前 2 次撞到的零件升星（${h0} → ${h1}）`);
 }
 
 console.log(fail === 0 ? '\n全部通過' : `\n失敗 ${fail} 項`);
