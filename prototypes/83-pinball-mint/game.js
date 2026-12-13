@@ -2150,9 +2150,15 @@
     { id: 'kinshachi', gift: true, name: '金鯱鎏金珠', nameJa: '金鯱鍍金玉', nameEn: 'Golden Shachi', price: 0, baseCol: '#d9a520', hiCol: '#fff6c9', r: 12, baseVal: 14, bounce: 0.84, hitBonus: 2, splitChance: 0, slotAdd: 2, gravScale: 1, tag: '全能鎏金', tagJa: '万能鍍金', tagEn: 'All-Rounder', stat: '初值 14 · 每次撞擊多 +$2 · 全底袋倍率 +2', statJa: '初値14・衝突ごとに +$2・全ポケット倍率 +2', statEn: 'Base 14 · +$2 per hit · +2 all slots' },
     { id: 'goyo', gift: true, name: '御用葵紋珠', nameJa: '御用葵紋玉', nameEn: 'Shogunate Crest', price: 0, baseCol: '#2a1a4a', hiCol: '#f5dc8c', r: 12, baseVal: 16, bounce: 0.84, hitBonus: 4, splitChance: 0.25, slotAdd: 3, gravScale: 1, tag: '御用無雙', tagJa: '御用無双', tagEn: 'Peerless', stat: '初值 16 · 每次撞擊多 +$4 · 全底袋倍率 +3 · 25% 雙珠齊發', statJa: '初値16・衝突ごとに +$4・全ポケット倍率 +3・25%で二玉発射', statEn: 'Base 16 · +$4 per hit · +3 all slots · 25% twin-launch' }
   ];
-  // ---- 主線御守（2026-12-13 使用者拍板：三個強力御守是給主線用的，不進對戰）----
+  // ---- 主線御守（2026-12-13 使用者拍板：強力御守是給主線用的，不進對戰）----
   // 累計好禮拿到就永久擁有，主線闖關開局自動帶上；對戰、無盡、每日番付都不帶（那三個有排名）。伺服器項目名 relic:<id>
   const MAIN_CHARMS = {
+    banner: { glyph: '旗', zh: '開張旗', ja: '開店旗', en: 'Opening Banner', val: 2, spend: 150,
+      tip: ['第一顆先養大再進袋，賺得最多。', '最初の一玉を育ててから入賞させるのがコツ。', 'Grow your first ball before it lands.'],
+      desc: v => [`每波第一顆有進帳的珠，進帳 x${v}`, `各波で最初に入賞した玉の収入 x${v}`, `The first paying ball each wave earns x${v}`] },
+    pouch: { glyph: '囊', zh: '添玉囊', ja: '添え玉袋', en: 'Spare Pouch', val: 1, spend: 450,
+      tip: ['多一顆珠就多一次機會，每一關都用得到。', '一玉増えるだけで、どの台でも余裕が出る。', 'One more ball is one more chance on every table.'],
+      desc: v => [`每波多 ${v} 顆珠`, `各波の玉数 +${v}`, `+${v} ball every wave`] },
     hammer: { glyph: '奪', zh: '奪印鎚', ja: '奪印槌', en: 'Seal Hammer', val: 2, spend: 2500,
       tip: ['零件越早升星，後面幾波賺得越多。', '早く星を上げるほど後の波で稼げる。', 'Earlier stars pay off every later wave.'],
       desc: v => [`每波前 ${v} 次撞到零件，該零件當場 +1 星（最高 ★3）`, `各波で最初の ${v} 回、当たったパーツが即 +1星（最大★3）`, `First ${v} part hits each wave give that part +1 star (max ★3)`] },
@@ -6816,6 +6822,28 @@
         c.beginPath(); c.fillStyle = GOLD; c.arc(24, 31.5, 6.2, 0, Math.PI * 2); fillStroke();
         c.beginPath(); c.fillStyle = PAPER; c.rect(22, 29.5, 4, 4); fillStroke();
       }
+    } else if (id === 'charm_banner') {
+      // 開張旗：竹竿掛紅幟，白圈裡一個「開」字
+      c.strokeStyle = INK; c.lineWidth = 2;
+      c.beginPath(); c.fillStyle = '#c9a063'; c.rect(9, 4, 4, 41); fillStroke();
+      c.beginPath(); c.fillStyle = '#c9a063'; c.rect(9, 6, 29, 3.4); fillStroke();
+      c.beginPath(); c.fillStyle = RED;
+      c.moveTo(15, 9.4); c.lineTo(37, 9.4); c.lineTo(37, 41); c.lineTo(26, 36); c.lineTo(15, 41); c.closePath(); fillStroke();
+      c.beginPath(); c.fillStyle = PAPER; c.arc(26, 22, 8, 0, Math.PI * 2); c.fill();
+      text('開', 26, 23, 11, RED);
+      c.beginPath(); c.fillStyle = GOLD; c.arc(11, 5, 2.8, 0, Math.PI * 2); fillStroke();
+    } else if (id === 'charm_pouch') {
+      // 添玉囊：束口布囊，袋口冒出三顆彈珠
+      c.strokeStyle = INK; c.lineWidth = 2;
+      [[17, 12, RED], [31, 12, GOLD], [24, 9, BLUE]].forEach(([x, y, col]) => {
+        c.beginPath(); c.fillStyle = col; c.arc(x, y, 5.4, 0, Math.PI * 2); fillStroke();
+        c.beginPath(); c.fillStyle = 'rgba(255,255,255,0.65)'; c.arc(x - 1.7, y - 1.8, 1.4, 0, Math.PI * 2); c.fill();
+      });
+      c.beginPath(); c.fillStyle = JADE;
+      c.moveTo(15, 18); c.quadraticCurveTo(4, 30, 10, 41); c.quadraticCurveTo(24, 47, 38, 41); c.quadraticCurveTo(44, 30, 33, 18); c.closePath(); fillStroke();
+      c.beginPath(); c.fillStyle = GOLD; c.rect(13, 16, 22, 4); fillStroke();
+      c.beginPath(); c.fillStyle = PAPER; c.arc(24, 32, 7, 0, Math.PI * 2); fillStroke();
+      text('+1', 24, 33, 8, RED);
     } else if (id === 'charm_hammer') {
       // 奪印鎚：木槌砸下朱印
       c.beginPath(); c.fillStyle = PAPER; c.arc(17, 36, 9, 0, Math.PI * 2); fillStroke();
@@ -7197,7 +7225,7 @@
   // 2026-12-08 使用者拍板：不放商店裡買得到的東西，只有金錠和「回饋才有」的彈珠（GIFT_MARBLES）與零件（GIFT_PART_BASE）。
   // ingot = 金錠數；gmarble = 回饋限定彈珠；gpart = 回饋限定零件。之後由伺服器依累積消費發放。
   const SPEND_REWARDS = [
-    // 2026-12-13 使用者拍板：NT$2,500 / 4,400 / 8,000 這三檔是三個主線御守（奪印鎚、鐵壁柵、金運熊手），門檻寫在 MAIN_CHARMS
+    // 2026-12-13 使用者拍板：NT$150 / 450 / 2,500 / 4,400 / 8,000 這五檔是主線御守（開張旗、添玉囊、奪印鎚、鐵壁柵、金運熊手），門檻寫在 MAIN_CHARMS
     { spend: 30, ingot: 300 }, { spend: 60, ingot: 600 }, { spend: 300, ingot: 1200 }, { spend: 800, ingot: 2400 },
     { spend: 1000, gpart: 'senryo' }, { spend: 1300, ingot: 3000 }, { spend: 2000, gmarble: 'kinshachi' },
     { spend: 5000, gpart: 'raiko' }, { spend: 6000, ingot: 9000 },
@@ -8586,7 +8614,7 @@
       synergyActive: isMarbleSynergy(stage.ch || 0, marble.id),
       extraLuckyNextWave: 0,
       wave: 0,
-      dropsLeft: 5 + (save.upgrades.extraDrops || 0),
+      dropsLeft: 5 + (save.upgrades.extraDrops || 0) + (mode === 'campaign' && !forceCoach && mainCharmsOwned().includes('pouch') ? MAIN_CHARMS.pouch.val : 0), // 添玉囊（主線御守）
       ballsThisWave: 0,
       cash: 0,
       basicBonus: 0,
@@ -8602,6 +8630,7 @@
       relicLevels: {},
       mainCharms: mode === 'campaign' && !forceCoach ? Object.keys(MAIN_CHARMS).filter(id => mainCharmsOwned().includes(id)) : [],
       hammerUsed: 0,
+      bannerUsed: false,
       bulwarkUsed: 0,
       rerollsUsed: 0,
       jackpotsHit: 0,
@@ -12760,9 +12789,10 @@
     run.eventBillMult = 1;
     run.eventSlotBonus = 0;
     run.eventEdgeZero = false;
-    run.dropsLeft = 5 + (save.upgrades.extraDrops || 0) + relicLv('tanuki_drum');
+    run.dropsLeft = 5 + (save.upgrades.extraDrops || 0) + relicLv('tanuki_drum') + (mainCharmVal('pouch') || 0);
     run.ballsThisWave = 0;
     run.hammerUsed = 0;
+    run.bannerUsed = false;
     run.bulwarkUsed = 0;
     const craftSetBonus = hasArtifactSet('craft') ? 1 : 0;
     const mutPullBonus = (run.mutator && run.mutator.id === 'craftsman_day') ? 1 : 0;
@@ -13920,6 +13950,12 @@
           if (rakeV) {
             earned = Math.round(earned * rakeV.mult) + rakeV.cash;
             addPopup(b.x, H - 108, `${L('熊手','熊手','RAKE')} x${rakeV.mult} +$${rakeV.cash}`, '#a82b24');
+          }
+          const bannerV = mainCharmVal('banner'); // 開張旗（主線御守）：每波第一顆有進帳的珠
+          if (bannerV && !run.bannerUsed && earned > 0) {
+            run.bannerUsed = true;
+            earned = Math.round(earned * bannerV);
+            addPopup(b.x, H - 120, `${L('開張', '開店', 'OPENING')} x${bannerV}`, '#a82b24');
           }
           if (run.vs) earned = Math.round(earned * vsMarbleVal(m.id)); // 對戰：彈珠落袋倍率
           addRunCash(earned);
