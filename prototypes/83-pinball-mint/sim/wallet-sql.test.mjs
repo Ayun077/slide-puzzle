@@ -67,7 +67,7 @@ check(!(await tryAs(U1, 'select public.sp_test_gold()')).ok, '10 分鐘內不能
 await db.exec(`update public.sp_ledger set created_at = now() - interval '11 minutes' where reason = 'test'`);
 s = await as(U1, 'select public.sp_test_gold()');
 s = await as(U1, `select public.sp_buy('crest:star')`);
-check(s.gold === 500 && s.owned.includes('crest:star'), '買星紋扣 1,500');
+check(s.gold === 1200 && s.owned.includes('crest:star'), '買星紋扣 800');
 check(!(await tryAs(U1, `select public.sp_buy('crest:star')`)).ok, '已擁有不能重買');
 
 // 6. 搬家只能一次、只收買得到的東西
@@ -92,7 +92,7 @@ const before = s.gold;
 s = await as(U1, 'select public.sp_sync()');
 // m1 贏 10、m2 輸 5、m3 和 7、m4 贏 10；前三場各 +20
 check(s.gold - before === 10 + 5 + 7 + 10 + 60 && s.gained.gold === 92, `對局獎勵 +92（實得 ${s.gold - before}）`);
-check(s.piggy === 120, `兩場勝利存進儲錢罐 120（實得 ${s.piggy}）`);
+check(s.piggy === 60, `兩場勝利存進儲錢罐 60（實得 ${s.piggy}）`);
 // 位階：1250 分 = 一等（索引 3）→ 一等落款與頭銜；12 場 → 常連客；7 勝 < 20 → 沒有看板打手
 check(s.owned.includes('seal:r_itto') && s.owned.includes('title:t_itto') && !s.owned.includes('crest:mei'), '一等位階獎勵有、名人的沒有');
 check(s.owned.includes('title:joren') && !s.owned.includes('title:kanban'), '場數成就頭銜有、勝場不夠的沒有');
@@ -105,7 +105,7 @@ s = await as(U1, 'select public.sp_sync()');
 check(s.owned.includes('seal:r_itto') && s.peak === 1250, '掉分不收回位階獎勵');
 // 對手那邊：輸 m1/m4/m5(capped)、贏 m2、和 m3
 s = await as(U2, 'select public.sp_sync()');
-check(s.gold === 5 + 10 + 7 + 5 + 60 && s.piggy === 60, `對手的對局獎勵正確（${s.gold}、罐 ${s.piggy}）`);
+check(s.gold === 5 + 10 + 7 + 5 + 60 && s.piggy === 30, `對手的對局獎勵正確（${s.gold}、罐 ${s.piggy}）`);
 
 // 8. 通行證：免費線只有第 5、10 階給御用金；付費線要先開通；同一階不重領；過季不能領
 const season = (await db.query(`select public.sp_season() as s`)).rows[0].s;
@@ -132,7 +132,7 @@ check(!s.owned.includes('charm:toll'), '試玩收回御守');
 check(!(await tryAs(U1, `select public.sp_test_toggle('crest:rai')`)).ok, '試玩切換不能拿外觀');
 const g4 = s.gold;
 s = await as(U1, 'select public.sp_test_piggy()');
-check(s.gold === g4 + 120 && s.piggy === 0, '打開儲錢罐');
+check(s.gold === g4 + 60 && s.piggy === 0, '打開儲錢罐');
 
 // 10. 累計儲值回饋（之後由收據加 spend_total）
 await db.exec(`update public.sp_wallets set spend_total = 1500 where uid = '${U2}'`);
@@ -165,7 +165,7 @@ await db.query(`select public.sp_add_gold($1, 20000, 'seed', 'x')`, [U1]);
   check(Array.isArray(opps) && opps.some(o => o.code === s2.code && o.name === 'B'), '最近對手清單帶送禮碼');
   g = (await as(U1, 'select public.sp_sync()')).gold;
   r = await as(U1, `select public.sp_gift($1, 'crest:sakura')`, [s2.code]);
-  check(r.gold === g - 1500 && r.gained.gift_to === 'B' && r.gifts_today === 1, '送櫻紋扣 1,500、今天送了 1 次');
+  check(r.gold === g - 800 && r.gained.gift_to === 'B' && r.gifts_today === 1, '送櫻紋扣 800、今天送了 1 次');
   check(/they own it/.test((await tryAs(U1, `select public.sp_gift($1, 'crest:sakura')`, [s2.code])).e || ''), '對方已有不能再送');
   check(!(await tryAs(U1, `select public.sp_gift($1, 'crest:star')`, [s1.code])).ok, '不能送自己');
   check(!(await tryAs(U1, `select public.sp_gift($1, 'title:joren')`, [s2.code])).ok, '頭銜不能送');
@@ -304,7 +304,101 @@ check(s.test === false && s.import_ok === false, '同步回報試玩已關');
   check((await as(UA, 'select public.sp_delete_account()')).ok === true, '已經刪過再叫一次不會出錯');
 }
 
-// 12. 帳本對得起來：每個錢包的餘額 = 帳本加總
+// 12. Google Play 帳單（2026-12-13）
+{
+  const UP = '55555555-5555-4555-8555-555555555555';
+  // service_role 身分（查證伺服器）呼叫
+  const svc = async (q, params) => { const r = await db.query(q, params); return r.rows[0] ? Object.values(r.rows[0])[0] : null; };
+  await as(UP, 'select public.sp_sync()');                       // 先開一個錢包
+  const before = (await as(UP, 'select public.sp_sync()')).gold;
+
+  // 手機記下收據：只會變成待查證，不會加錢
+  let s = await as(UP, `select public.sp_purchase_claim('gold_825', 'tok-aaaaaaaa', 'GPA.1')`);
+  check(s.gold === before && Number(s.pending_buys) === 1, '記下收據：還沒入帳，待查證 1 筆');
+
+  // 同一張收據重送：不會變成兩筆
+  s = await as(UP, `select public.sp_purchase_claim('gold_825', 'tok-aaaaaaaa', 'GPA.1')`);
+  check(Number(s.pending_buys) === 1, '同一張收據重送只算一筆');
+
+  // 別人的收據搶不走
+  check(!(await tryAs(U1, `select public.sp_purchase_claim('gold_825', 'tok-aaaaaaaa', 'GPA.1')`)).ok, '別人的收據不能認領');
+  // 目錄上沒有的商品
+  check(!(await tryAs(UP, `select public.sp_purchase_claim('gold_999999', 'tok-bbbbbbbb', null)`)).ok, '目錄沒有的商品不能認領');
+  // 手機不能自己呼叫查證／入帳
+  check(!(await tryAs(UP, `select public.sp_purchase_next(5)`)).ok, '手機不能呼叫 sp_purchase_next');
+  check(!(await tryAs(UP, `select public.sp_purchase_done('tok-aaaaaaaa', true, null)`)).ok, '手機不能呼叫 sp_purchase_done');
+
+  // 查證伺服器（service_role）領單、入帳
+  const jobs = await svc('select public.sp_purchase_next(10)');
+  check(Array.isArray(jobs) && jobs.some(j => j.token === 'tok-aaaaaaaa' && j.product === 'gold_825'), '查證伺服器領得到待查證的收據');
+  await svc(`select public.sp_purchase_done('tok-aaaaaaaa', true, null)`);
+  s = await as(UP, 'select public.sp_sync()');
+  // 累計儲值到 NT$150 會順便過 30／60 兩個回饋門檻（+300、+600）
+  check(s.gold === before + 825 + 900 && Number(s.pending_buys) === 0 && s.spend === 150,
+    `入帳：+825 御用金＋儲值回饋 900、累計儲值 150（實得 ${s.gold - before}／${s.spend}）`);
+  const afterFirst = s.gold;
+
+  // 入帳過的不會再入一次
+  await svc(`select public.sp_purchase_done('tok-aaaaaaaa', true, null)`);
+  check((await as(UP, 'select public.sp_sync()')).gold === afterFirst, '同一張收據不會入帳兩次');
+
+  // 假收據被退回，不給東西
+  await as(UP, `select public.sp_purchase_claim('gold_150', 'tok-cccccccc', null)`);
+  await svc(`select public.sp_purchase_done('tok-cccccccc', false, 'Google 查無這張收據')`);
+  s = await as(UP, 'select public.sp_sync()');
+  check(s.gold === afterFirst && s.spend === 150 && Number(s.pending_buys) === 0, '假收據退回：一毛都沒加、累計儲值沒動');
+
+  // 新手包限購一次
+  await as(UP, `select public.sp_purchase_claim('starter_pack', 'tok-dddddddd', null)`);
+  await svc(`select public.sp_purchase_done('tok-dddddddd', true, null)`);
+  s = await as(UP, 'select public.sp_sync()');
+  check(s.owned.includes('charm:wide') && s.owned.includes('seal:hatsu'), '新手包：御守＋限定落款都給了');
+  const afterStarter = s.gold;
+  await as(UP, `select public.sp_purchase_claim('starter_pack', 'tok-eeeeeeee', null)`);
+  await svc(`select public.sp_purchase_done('tok-eeeeeeee', true, null)`);
+  check((await as(UP, 'select public.sp_sync()')).gold === afterStarter, '新手包買第二次不會再給');
+
+  // 月卡：買下給 500，之後每天 50，同一天只能領一次
+  await as(UP, `select public.sp_purchase_claim('monthly_card', 'tok-ffffffff', null)`);
+  await svc(`select public.sp_purchase_done('tok-ffffffff', true, null)`);
+  s = await as(UP, 'select public.sp_sync()');
+  check(s.gold === afterStarter + 500 && s.monthly_ready === true, '月卡：立刻 500，今天還能領每日份');
+  s = await as(UP, 'select public.sp_monthly_claim()');
+  check(s.gold === afterStarter + 550 && s.monthly_ready === false, '月卡每日 +50，領過就不能再領');
+  check(!(await tryAs(UP, 'select public.sp_monthly_claim()')).ok, '同一天不能領第二次');
+
+  // 道場會員：30 天
+  await as(UP, `select public.sp_purchase_claim('dojo_pass', 'tok-gggggggg', null)`);
+  await svc(`select public.sp_purchase_done('tok-gggggggg', true, null)`);
+  s = await as(UP, 'select public.sp_sync()');
+  const days = (new Date(s.member_until) - Date.now()) / 86400000;
+  check(days > 29 && days < 31, `道場會員 30 天（實得 ${days.toFixed(1)} 天）`);
+
+  // 儲錢罐：開了把裡面的錢全部帶走
+  await db.exec(`update public.sp_wallets set piggy = 640 where uid = '${UP}'`);
+  const beforePiggy = (await as(UP, 'select public.sp_sync()')).gold;
+  await as(UP, `select public.sp_purchase_claim('piggy_open', 'tok-hhhhhhhh', null)`);
+  await svc(`select public.sp_purchase_done('tok-hhhhhhhh', true, null)`);
+  s = await as(UP, 'select public.sp_sync()');
+  check(s.gold === beforePiggy + 640 && s.piggy === 0, '儲錢罐：開了拿走 640，罐子歸零');
+
+  // 通行證付費線
+  await as(UP, `select public.sp_purchase_claim('pass_paid', 'tok-iiiiiiii', null)`);
+  await svc(`select public.sp_purchase_done('tok-iiiiiiii', true, null)`);
+  s = await as(UP, 'select public.sp_sync()');
+  check(s.owned.includes('pass:' + s.season), '通行證付費線開通');
+
+  // 目錄要跟 game.js 的 IAP_PRODUCTS 對得起來
+  const game = readFileSync(join(here, '..', 'game.js'), 'utf8');
+  const ids = (await db.query('select product from public.sp_products order by product')).rows.map(r => r.product);
+  const miss = ids.filter(id => !new RegExp(`id: '${id}'`).test(game));
+  check(miss.length === 0, `sp_products 的商品 game.js 都有（缺：${miss.join('、') || '無'}）`);
+  const inGame = [...game.matchAll(/\{ id: '([a-z_0-9]+)',\s+nt:/g)].map(m => m[1]);
+  const extra = inGame.filter(id => !ids.includes(id));
+  check(inGame.length > 0 && extra.length === 0, `game.js 的商品 sp_products 都有（多：${extra.join('、') || '無'}）`);
+}
+
+// 13. 帳本對得起來：每個錢包的餘額 = 帳本加總
 const bad = (await db.query(`select w.uid from public.sp_wallets w left join (select uid, sum(delta) d from public.sp_ledger group by uid) l on l.uid = w.uid where w.gold <> coalesce(l.d, 0)`)).rows;
 check(bad.length === 0, '餘額與帳本加總一致');
 

@@ -8,6 +8,8 @@
 //                                這把鑰匙權限很大，只能放在伺服器的環境變數，不能進 git、不能放進遊戲
 //   POLL_MS                      多久問一次，預設 3000
 //   PORT                         有設就開一個健康檢查網址（Render 之類的平台需要）
+//   PLAY_SERVICE_ACCOUNT         （選用）Google Play 服務帳戶金鑰 JSON；有設才會順便查證內購收據，
+//                                見 verifier/billing.mjs 與 README 的「Google Play 帳單」一節
 //
 // 本機試跑：SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node verifier/server.mjs
 import { readFileSync } from 'node:fs';
@@ -16,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { loadShowaHeadless } from '../sim/headless.mjs';
 import { verifyMatch } from '../sim/verify-core.mjs';
+import { runBillingOnce, playFromEnv } from './billing.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -65,8 +68,17 @@ async function main() {
   const pollMs = Math.max(1000, Number(process.env.POLL_MS) || 3000);
   const rpc = makeRpc({ url, key });
   const load = makeLoader();
-  const stats = { started: new Date().toISOString(), rounds: 0, verified: 0, errors: 0, lastOk: null, lastError: null };
+  const stats = { started: new Date().toISOString(), rounds: 0, verified: 0, errors: 0, lastOk: null, lastError: null,
+                  billing: 'off', purchases: 0, billingErrors: 0, lastBillingError: null };
   const log = msg => console.log(new Date().toISOString(), msg);
+
+  // 內購收據查證：沒設服務帳戶就不跑，排位驗證照常
+  let play = null;
+  try { play = playFromEnv(); } catch (e) { log(`帳單設定讀不出來，先跳過：${e && e.message}`); }
+  if (play) { stats.billing = 'on'; log('帳單查證已開啟'); }
+  else log('沒有 PLAY_SERVICE_ACCOUNT，這輪不查內購收據');
+  const billingMs = Math.max(3000, Number(process.env.BILLING_POLL_MS) || 10000);
+  let billingAt = 0;
 
   if (process.env.PORT) {
     createServer((req, res) => {
@@ -88,6 +100,18 @@ async function main() {
       stats.errors++;
       stats.lastError = `${new Date().toISOString()} ${e && e.message}`;
       log(`poll failed: ${e && e.message}`);
+    }
+    // 內購收據：自己一套節奏，不跟著排位驗證的頻率
+    if (play && Date.now() - billingAt >= billingMs) {
+      billingAt = Date.now();
+      try {
+        const got = await runBillingOnce({ rpc, play, log });
+        stats.purchases += got.filter(x => x.act === 'grant').length;
+      } catch (e) {
+        stats.billingErrors++;
+        stats.lastBillingError = `${new Date().toISOString()} ${e && e.message}`;
+        log(`帳單查證失敗：${e && e.message}`);
+      }
     }
     // 這輪有領到就馬上再問一次（可能還有排隊的），沒有才等
     if (!n) await new Promise(r => setTimeout(r, pollMs));

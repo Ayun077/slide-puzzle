@@ -33,7 +33,10 @@
 
   // 古社修繕：只留「獎勵實力」的永久升級，不再賣「讓謎題變簡單」的東西
   const SHRINE_DEFS = [
-    { id: 'stele', name: '百鬼奉納碑', desc: '無傷封印（沒有發動失敗、沒用天眼通）的勾玉獎勵 +25 / 級，並提升結界師位階。', costs: [100, 220, 360] }
+    { id: 'stele', name: '百鬼奉納碑', desc: '無傷封印（沒有發動失敗、沒用天眼通）的勾玉獎勵 +25 / 級，並提升結界師位階。', costs: [100, 220, 360] },
+    { id: 'shoin', name: '社務所書庫', desc: '百鬼圖鑑「外傳」的閱讀費每級 −20 勾玉，滿級後免費看。', costs: [120, 260, 420] },
+    { id: 'kura', name: '紅線蔵', desc: '道具的持有上限每級 +1（續命符、身代紙人、照膽鏡、淨鹽都算）。', costs: [140, 300, 480] },
+    { id: 'ema', name: '繪馬掛', desc: '每日急件「重蓋朱印」的費用每級 −20 勾玉，滿級後免費重蓋。', costs: [110, 240, 400] }
   ];
   // 舊版升級（免費天眼通、勾玉加成、靈火上限）已移除，讀檔時把花掉的勾玉退還
   const RETIRED_SHRINE = {
@@ -41,9 +44,30 @@
     bell: [120, 240, 400],
     tree: [150, 300, 480]
   };
-  // 可重複購買的道具
-  const REVIVE_COST = 150;
-  const REVIVE_MAX = 3;
+  // 可重複購買的道具：field = 能不能在盤面上直接用（續命符是靈火耗盡時才拿得出來）
+  const ITEM_DEFS = [
+    {
+      id: 'revive', name: '續命符', cost: 150, base: 3, field: false,
+      desc: '夜巡專用：靈火耗盡時保留陣形、靈火回滿，繼續這一夜。每次挑戰限用一張。'
+    },
+    {
+      id: 'katashiro', name: '身代紙人', cost: 120, base: 3, field: true,
+      short: '擋一次失誤',
+      desc: '先掛在盤面上。下一次結界發動失敗由紙人替你受：不算失誤——主線保住無傷獎勵、每日保住朱印、夜巡不扣靈火。'
+    },
+    {
+      id: 'kagami', name: '照膽鏡', cost: 70, base: 5, field: true,
+      short: '只說錯幾格',
+      desc: '照一次目前的盤面，告訴你「已經塗下去的格子裡有幾格是錯的」，但不說是哪幾格。'
+    },
+    {
+      id: 'shio', name: '淨鹽', cost: 240, base: 2, field: true,
+      short: '洗掉塗錯的',
+      desc: '把塗錯的格子通通洗回空白。錯在哪會自己現形，但不會告訴你正解該塗什麼。'
+    }
+  ];
+  const ITEM_BY_ID = Object.fromEntries(ITEM_DEFS.map((d) => [d.id, d]));
+  const REVIVE_COST = ITEM_BY_ID.revive.cost;
 
   const HINT_COST = 30;
   // 激勵廣告：古社每天可看 3 次、每次 40 勾玉
@@ -131,16 +155,10 @@
   const REDO_COST = 60;
   // 圖鑑外傳：封印過的妖怪，花勾玉多讀一段牠後來的事
   const GAIDEN_COST = 60;
-  const YOKAI_GAIDEN = {
-    chochin: '被收進書裡以後，牠還是每晚把舌頭伸出頁緣。那一頁翻起來總是濕的，只好拿到窗邊晾。晾到一半巷口的路燈壞了，那一晚整條巷子是牠照的。',
-    wanyudo: '封印之後，舊街口的轉角再也沒人看見火輪。倒是賣烤番薯的老伯說，他的推車最近輪子特別順，炭火也不太會熄。',
-    aoandon: '她在書裡繼續數故事，數到九十九就停下來，等人講第一百個。墨丸有一次差點開口，被你按住了嘴。',
-    nopperabo: '她在書頁裡還是背對著人。有天你在那一頁的角落畫了一張笑臉，隔天笑臉不見了，她卻稍微轉過來了一點。',
-    nurikabe: '塗壁那一頁怎麼翻都翻不過去，得先把書放下，去泡一杯茶。茶喝完再回來，頁角就自己翹起來了。',
-    kappa: '牠被封印的時候，頭頂碟子裡的水一滴也沒灑。現在那一頁摸起來永遠是涼的，夏天墨丸喜歡把下巴擱在上面睡。',
-    ameonna: '雨停以後，神社的參道上多了一把沒人認領的傘。巫女把它收在屋簷下，說是替一個從來不撐傘的人留的。',
-    nureonna: '水邊安靜了，釣客又回來了。只是每到黃昏，水面會自己起一道很長的波紋，從這岸慢慢拖到那岸，像還有人在找誰。'
-  };
+  const YOKAI_GAIDEN = window.KEKKAI_GAIDEN || {}; // 外傳文案在 gaiden.js
+  // 委託人名簿（clients.js）：結案後登記，之後隨主線進度長出回訪
+  const CLIENTS = (window.KEKKAI_CLIENTS && window.KEKKAI_CLIENTS.CLIENTS) || [];
+  const CLIENT_REWARD = (window.KEKKAI_CLIENTS && window.KEKKAI_CLIENTS.CLIENT_REWARD) || 50;
   const AD_MAGATAMA = 40;
   const AD_DAILY_MAX = 3;
   // 永久執照：一次性買斷，之後所有「看廣告」都直接算看完，並附贈一條線、一顆印
@@ -257,6 +275,11 @@
   const homeZukanCount = document.getElementById('homeZukanCount');
   const backHomeBtn = document.getElementById('backHomeBtn');
 
+  const brushSwitch = document.getElementById('brushSwitch');
+  const tapLegend = document.getElementById('tapLegend');
+  const itemBtn = document.getElementById('itemBtn');
+  const itemPop = document.getElementById('itemPop');
+
   const shrineOverlay = document.getElementById('shrineOverlay');
   const closeShrineBtn = document.getElementById('closeShrineBtn');
   const shrineBalance = document.getElementById('shrineBalance');
@@ -327,6 +350,8 @@
   const homeRankPopover = document.getElementById('homeRankPopover');
   const tabStoryBtn = document.getElementById('tabStoryBtn');
   const storyArchive = document.getElementById('storyArchive');
+  const tabClientsBtn = document.getElementById('tabClientsBtn');
+  const clientBook = document.getElementById('clientBook');
 
   const MAGATAMA_SVG = '<svg class="magatama-icon" viewBox="0 0 28 28" aria-hidden="true"><path d="M14.5 2.6c4.9 0 8.1 3.2 8.1 6.8 0 3.1-2.1 5.4-4.7 6.3-1.9.6-3.1 1.6-3.1 3 0 1.4 1.1 2.2 2.9 2.4 1.3.1 2 .8 1.5 1.8-.8 1.4-2.8 2.4-5.4 2.4-5.3 0-9.1-4.3-9.1-10.3C4.7 8.1 8.8 2.6 14.5 2.6Z" fill="#38b29b" stroke="#e9c46a" stroke-width="1.5" stroke-linejoin="round"/><circle cx="14.2" cy="9.2" r="2.2" fill="#0d1322" stroke="#e9c46a" stroke-width="1.05"/><path d="M8.3 11.4c.5-3.4 2.4-5.7 5.2-6.6" fill="none" stroke="#ebfff8" stroke-width="1.4" stroke-linecap="round" opacity="0.72"/></svg>';
   function magatamaHtml(val, extraClass = '') {
@@ -373,6 +398,10 @@
   let hintsUsed = 0;
   let missCount = 0; // 本關發動失敗（扣靈火）的次數；反噬補滿靈火也不會歸零
   let grid = []; // 0 = unknown, 1 = sealed (inside), 2 = safe (outside)
+  // 記號層：0 = 無、1 =「？」待定、2 =「釘」已確定（墨筆塗不到，防手滑）；只給玩家看，不進判定
+  let marks = [];
+  let doneClues = new Set(); // 玩家自己劃掉的符紙（「這張我數過了」）
+  let brushMode = 'ink'; // 'ink' = 塗封印／安全；'memo' = 下記號
   let undoStack = [];
   let spiritPower = 3;
   let isWon = false;
@@ -388,6 +417,7 @@
   if (!Array.isArray(meta.look.owned)) meta.look.owned = [];
   Object.values(LOOK_KINDS).forEach((k) => { if (!meta.look.owned.includes(k.base)) meta.look.owned.push(k.base); });
   if (!Array.isArray(meta.gaiden)) meta.gaiden = [];
+  if (!Array.isArray(meta.clients)) meta.clients = [];
   // 執照附贈的外觀跟著執照走：有執照就補上，沒有就收回
   LICENSE_LOOKS.forEach((id) => {
     const i = meta.look.owned.indexOf(id);
@@ -423,6 +453,7 @@
 
   // Drag painting state
   let isDragging = false;
+  let memoDrag = false; // 這一筆是在下記號，不是在塗墨
   let dragTargetVal = 0;
   let strokeSnapshotTaken = false;
   let activePointerId = null;
@@ -482,8 +513,8 @@
   function loadMeta() {
     const def = {
       magatama: 0,
-      shrine: { stele: 0 },
-      items: { revive: 0, dango: 0, catnip: 0 },
+      shrine: { stele: 0, shoin: 0, kura: 0, ema: 0 },
+      items: { revive: 0, katashiro: 0, kagami: 0, shio: 0, dango: 0, catnip: 0 },
       cat: { bond: 0, pets: 0, fed: 0, buff: null },
       daily: { lastDate: '', streak: 0, seals: 0, sealTotal: 0, perfectDays: 0, tally: null, history: {}, weekClaims: [] },
       // lamps：曾點亮到第幾盞（決定可選的出發點）；lampGot：今天各盞燈的獎勵是否已領
@@ -496,6 +527,7 @@
       chapterClaims: [],
       look: { thread: 'shu', stamp: 'fu', paper: 'ai', fuda: 'fd_shiro', fx: 'fx_none', moon: 'mn_full', shide: 'sd_shiro', bgm: 'bg_home', catAcc: 'acc_none', catFurn: 'furn_none', furnPos: {}, paperCat: 'pc_classic', owned: ['shu', 'fu', 'ai'] },
       gaiden: [],
+      clients: [], // 已領過謝禮的委託人
       perks: { noAds: false }
     };
     try {
@@ -511,7 +543,7 @@
       const newlyRefunded = refund - (Number(parsed.refund) || 0);
       return {
         magatama: (Number(parsed.magatama) || 0) + newlyRefunded,
-        shrine: { stele: Number(oldShrine.stele) || 0 },
+        shrine: Object.fromEntries(SHRINE_DEFS.map((d) => [d.id, Number(oldShrine[d.id]) || 0])),
         items: { ...def.items, ...(parsed.items || {}) },
         cat: { ...def.cat, ...(parsed.cat || {}) },
         daily: { ...def.daily, ...(parsed.daily || {}) },
@@ -530,6 +562,7 @@
           furnPos: { ...(parsed.look && parsed.look.furnPos && typeof parsed.look.furnPos === 'object' ? parsed.look.furnPos : {}) }
         },
         gaiden: Array.isArray(parsed.gaiden) ? parsed.gaiden : [],
+        clients: Array.isArray(parsed.clients) ? parsed.clients : [],
         perks: { noAds: !!(parsed.perks && parsed.perks.noAds) }
       };
     } catch {
@@ -708,10 +741,32 @@
     return isDailyMode;
   }
 
+  /** 道具持有上限：基本量＋「紅線蔵」等級 */
+  function itemMax(def) {
+    const d = typeof def === 'string' ? ITEM_BY_ID[def] : def;
+    if (!d) return 0;
+    return d.base + (meta.shrine.kura || 0);
+  }
+
+  /** 古社修繕的總等級（位階積分用） */
+  function shrineTotalLv() {
+    return SHRINE_DEFS.reduce((n, d) => n + (meta.shrine[d.id] || 0), 0);
+  }
+
+  /** 圖鑑外傳的閱讀費：社務所書庫每級減 20 */
+  function gaidenCost() {
+    return Math.max(0, GAIDEN_COST - 20 * (meta.shrine.shoin || 0));
+  }
+
+  /** 每日急件重蓋朱印的費用：繪馬掛每級減 20 */
+  function redoCost() {
+    return Math.max(0, REDO_COST - 20 * (meta.shrine.ema || 0));
+  }
+
   function getRankTitle() {
     const sealed = getSealedYokaiIds().size;
-    // 位階看實力：封印的妖怪、奉納碑、無盡委託的最高夜數
-    const score = sealed * 2 + (meta.shrine.stele || 0) * 2 + Math.floor((meta.endless.best || 0) / 3);
+    // 位階看實力：封印的妖怪、古社修繕、無盡委託的最高夜數
+    const score = sealed * 2 + shrineTotalLv() * 2 + Math.floor((meta.endless.best || 0) / 3);
     if (score >= 150) return '陰陽大結界師';
     if (score >= 90) return '鎮魂結界師';
     if (score >= 40) return '破邪結界師';
@@ -1118,6 +1173,12 @@
         if (lv) grid[r][c] = lv;
       }
     }
+    marks = Array.from({ length: lvl.rows }, () => Array(lvl.cols).fill(0));
+    doneClues = new Set();
+    katashiroOn = false;
+    setBrushMode('ink');
+    updateItemBtn();
+    closeItemPop();
     undoStack = [];
     hintsUsed = 0;
     missCount = 0;
@@ -1415,7 +1476,7 @@
       if (Solver.getRuleList(lvl).length) pills.push({ lbl: '妖術', ok: !ruleBroken });
       if ((lvl.links || []).length) pills.push({ lbl: '紅繩', ok: !linkBroken });
       if ((lvl.fixedEdges || []).length || (lvl.blockedEdges || []).length) pills.push({ lbl: '禁區鳥居', ok: edgesOk });
-      sealChecklist.innerHTML = pills.map((it) => `<span class="seal-chk${it.ok ? ' ok' : ''}">${it.ok ? '✓ ' : ''}${it.lbl}</span>`).join('');
+      sealChecklist.innerHTML = pills.map((it) => `<span class="seal-chk${it.ok ? ' ok' : ''}">${it.ok ? '<span>✓ </span>' : ''}<span>${it.lbl}</span></span>`).join('');
     }
     const curRuleList = Solver.getRuleList(lvl);
     if (curRuleList.length) setRuleBarText(curRuleList.map((x) => x.rule));
@@ -1560,6 +1621,29 @@
           );
         }
 
+        // 玩家自己下的記號：？＝還在猜、釘＝已確定（墨筆塗不到）。過關後收起來
+        const mk = (marks[r] && marks[r][c]) || 0;
+        if (mk && !isWon) {
+          if (mk === 1) {
+            const q = createSvgEl('text', {
+              x: x + CELL / 2,
+              y: y + CELL / 2 + 8,
+              'font-size': 22,
+              class: 'memo-mark memo-q',
+              'pointer-events': 'none'
+            });
+            q.textContent = '？';
+            cellGroup.appendChild(q);
+          } else {
+            const pin = createSvgEl('g', { class: 'memo-mark memo-pin', 'pointer-events': 'none' });
+            pin.appendChild(createSvgEl('line', {
+              x1: x + CELL - 10.5, y1: y + 10.5, x2: x + CELL - 5, y2: y + 16
+            }));
+            pin.appendChild(createSvgEl('circle', { cx: x + CELL - 11.5, cy: y + 9.5, r: 4.2 }));
+            cellGroup.appendChild(pin);
+          }
+        }
+
         // 墨丸只有一隻：第一個「避」是墨丸本人，其餘是牠剪出來的貓形式神
         if (catSet.has(`${r},${c}`)) {
           const first = (lvl.cats || [])[0];
@@ -1615,6 +1699,14 @@
             fudaWrap.appendChild(txt);
           }
           cellGroup.appendChild(fudaWrap);
+          // 玩家把這張符紙劃掉了：「數過了，別再回頭數」。斜線畫在淡掉的符紙外面才看得清楚
+          if (doneClues.has(`${r},${c}`) && !isWon) {
+            fudaWrap.classList.add('clue-struck');
+            cellGroup.appendChild(createSvgEl('line', {
+              x1: x + CELL / 2 - 15, y1: y + CELL / 2 + 6, x2: x + CELL / 2 + 15, y2: y + CELL / 2 - 10,
+              class: 'clue-strike', 'pointer-events': 'none'
+            }));
+          }
         }
       }
     }
@@ -2449,6 +2541,7 @@
   function applyCellValue(r, c, newVal) {
     const lvl = activeLevel;
     if (lockedCellVal(lvl, r, c)) return false;
+    if (marks[r] && marks[r][c] === 2) return false; // 自己釘住的格子，拖曳不會改到
     const hitYokai = yokaiAt(lvl, r, c);
     if (hitYokai && (hitYokai.w > 1 || hitYokai.h > 1)) {
       const { r: yr, c: yc, w, h } = hitYokai;
@@ -2460,7 +2553,7 @@
       }
       if (!changed) return false;
       if (!strokeSnapshotTaken) {
-        undoStack.push(cloneGrid(grid));
+        pushUndo();
         strokeSnapshotTaken = true;
       }
       errorFlashCells.clear();
@@ -2479,7 +2572,7 @@
 
     if (grid[r][c] === newVal) return false;
     if (!strokeSnapshotTaken) {
-      undoStack.push(cloneGrid(grid));
+      pushUndo();
       strokeSnapshotTaken = true;
     }
     errorFlashCells.clear();
@@ -2500,12 +2593,20 @@
     if (!cell) return;
 
     Audio.ensureContext();
+    if (brushMode === 'memo') {
+      handleMemoDown(e, cell);
+      return;
+    }
     // 單點循環：空白 → 封印 → 安全 → 空白；右鍵直接切換安全區。
     // 拖曳時沿用第一格決定的狀態，一筆塗完一整片。
     const locked = lockedCellVal(activeLevel, cell.r, cell.c);
     if (locked) {
       // 點到妖怪／墨丸：提醒一下這格已經定好了，不開始塗
       showHintToast(locked === 1 ? '妖怪一定要關在結界裡，這格已經幫你封好了。' : '墨丸一定要待在結界外，這格已經幫你標好了。');
+      return;
+    }
+    if (marks[cell.r][cell.c] === 2) {
+      showHintToast('這格被你釘住了。切到「記號」再點一下就能拔釘。');
       return;
     }
     const cur = grid[cell.r][cell.c];
@@ -2522,12 +2623,14 @@
     if (!isDragging || isWon || e.pointerId !== activePointerId) return;
     const cell = getCellFromPointer(e);
     if (!cell) return;
-    applyCellValue(cell.r, cell.c, dragTargetVal);
+    if (memoDrag) applyMarkValue(cell.r, cell.c, dragTargetVal);
+    else applyCellValue(cell.r, cell.c, dragTargetVal);
   });
 
   function endDrag() {
     if (!isDragging) return;
     isDragging = false;
+    memoDrag = false;
     strokeSnapshotTaken = false;
     if (activePointerId !== null) {
       try { boardSvg.releasePointerCapture(activePointerId); } catch {}
@@ -2542,10 +2645,215 @@
     undoBtn.disabled = undoStack.length === 0 || isWon;
   }
 
+  /** 一步的快照：墨（grid）、記號（marks）、劃掉的符紙都一起記，復原才不會只回一半 */
+  function pushUndo() {
+    undoStack.push({ g: cloneGrid(grid), m: cloneGrid(marks), d: new Set(doneClues) });
+  }
+
+  // ---------- 記號（第二支筆）----------
+  // 玩家在大盤面上需要「先記下來、等一下再決定」的地方：
+  //   ？＝這格還在猜　釘＝已經推出來了，別再被手滑改掉　符紙劃掉＝這張我數過了
+  // 記號完全不進判定、不扣勾玉、不算失誤。
+  function clueAt(r, c) {
+    return (activeLevel.clues || []).find((x) => x.r === r && x.c === c) || null;
+  }
+
+  function setBrushMode(mode) {
+    brushMode = mode === 'memo' ? 'memo' : 'ink';
+    if (brushSwitch) {
+      brushSwitch.querySelectorAll('.bs-btn').forEach((b) => b.classList.toggle('is-on', b.dataset.brush === brushMode));
+    }
+    if (tapLegend) {
+      tapLegend.innerHTML = brushMode === 'memo'
+        ? '<span class="tap-step"><span class="brush-mark mark-q">？</span>待定</span>'
+          + '<span class="tap-arrow">→</span>'
+          + '<span class="tap-step"><span class="brush-mark mark-pin"></span>釘住</span>'
+          + '<span class="tap-arrow">→</span><span class="tap-step">清掉</span>'
+        : '<span class="tap-step"><span class="brush-mark mark-seal"></span>封印</span>'
+          + '<span class="tap-arrow">→</span>'
+          + '<span class="tap-step"><span class="brush-mark mark-safe"></span>安全</span>'
+          + '<span class="tap-arrow">→</span><span class="tap-step">清空</span>';
+    }
+    if (boardSvg) boardSvg.classList.toggle('memo-brush', brushMode === 'memo');
+    if (playToolbar) playToolbar.classList.toggle('memo-brush', brushMode === 'memo');
+  }
+
+  function applyMarkValue(r, c, val) {
+    if (lockedCellVal(activeLevel, r, c)) return false;
+    if (clueAt(r, c)) return false; // 符紙格改用「劃掉」來記
+    if (marks[r][c] === val) return false;
+    if (!strokeSnapshotTaken) {
+      pushUndo();
+      strokeSnapshotTaken = true;
+    }
+    marks[r][c] = val;
+    if (val === 0) Audio.playClear();
+    else Audio.playSafe();
+    renderBoard();
+    updateToolbar();
+    return true;
+  }
+
+  function handleMemoDown(e, cell) {
+    const { r, c } = cell;
+    // 符紙：點一下劃掉（數過了），再點一下恢復
+    if (clueAt(r, c)) {
+      pushUndo();
+      const key = `${r},${c}`;
+      if (doneClues.has(key)) doneClues.delete(key);
+      else doneClues.add(key);
+      Audio.playClear();
+      renderBoard();
+      updateToolbar();
+      return;
+    }
+    if (lockedCellVal(activeLevel, r, c)) {
+      showHintToast('妖怪和墨丸的格子一開始就定好了，不必做記號。');
+      return;
+    }
+    dragTargetVal = (marks[r][c] + 1) % 3;
+    isDragging = true;
+    memoDrag = true;
+    strokeSnapshotTaken = false;
+    activePointerId = e.pointerId;
+    try { boardSvg.setPointerCapture(e.pointerId); } catch {}
+    applyMarkValue(r, c, dragTargetVal);
+  }
+
+  // ---------- 盤面上的道具袋 ----------
+  let katashiroOn = false; // 這一關掛著身代紙人沒有
+
+  /** 目前盤面：已經塗下去的格子裡有幾格跟正解不同、還有幾格沒塗 */
+  function countWrongCells() {
+    const lvl = activeLevel;
+    if (!lvl || !lvl.solution) return null;
+    let wrong = 0;
+    let blank = 0;
+    for (let r = 0; r < lvl.rows; r++) {
+      for (let c = 0; c < lvl.cols; c++) {
+        if (lockedCellVal(lvl, r, c)) continue;
+        const want = lvl.solution[r][c] === 1 ? 1 : 2;
+        if (grid[r][c] === 0) blank++;
+        else if (grid[r][c] !== want) wrong++;
+      }
+    }
+    return { wrong, blank };
+  }
+
+  function updateItemBtn() {
+    if (!itemBtn) return;
+    const n = ITEM_DEFS.filter((d) => d.field).reduce((t, d) => t + (meta.items[d.id] || 0), 0);
+    itemBtn.textContent = katashiroOn ? '道具・紙人' : (n > 0 ? `道具 ${n}` : '道具');
+    itemBtn.classList.toggle('has-item', n > 0 || katashiroOn);
+    itemBtn.classList.toggle('is-guarded', katashiroOn);
+  }
+
+  function closeItemPop() {
+    if (!itemPop) return;
+    itemPop.classList.add('hidden');
+    if (itemBtn) itemBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  function renderItemPop() {
+    if (!itemPop) return;
+    const rows = ITEM_DEFS.filter((d) => d.field).map((d) => {
+      const have = meta.items[d.id] || 0;
+      const guarded = d.id === 'katashiro' && katashiroOn;
+      const dis = have <= 0 || guarded;
+      return `<button type="button" class="ip-row${dis ? ' is-off' : ''}" data-item="${d.id}"${dis ? ' disabled' : ''}>`
+        + `<span class="ip-name">${d.name}<small>${d.short || ''}</small></span>`
+        + `<span class="ip-n">${guarded ? '已掛上' : `×${have}`}</span></button>`;
+    }).join('');
+    itemPop.innerHTML = `<div class="ip-head">道具袋</div>${rows}`
+      + '<div class="ip-note">道具不算天眼通；回事務所「道具」分頁補貨。</div>';
+    itemPop.classList.remove('hidden');
+    if (itemBtn) itemBtn.setAttribute('aria-expanded', 'true');
+  }
+
+  function useFieldItem(id) {
+    if (isWon) return;
+    const have = meta.items[id] || 0;
+    if (have <= 0) return;
+    if (id === 'katashiro') {
+      if (katashiroOn) return;
+      katashiroOn = true; // 真的擋下失敗才扣庫存；沒用到就重來或離開，紙人還在
+      Audio.playHint();
+      showHintToast('身代紙人掛上了。下一次結界發動失敗由它替你受，不算你的失誤。');
+    } else if (id === 'kagami') {
+      const res = countWrongCells();
+      if (!res) return;
+      meta.items.kagami = have - 1;
+      saveMeta();
+      Audio.playHint();
+      showHintToast(res.wrong === 0
+        ? `照膽鏡：目前塗下去的格子沒有一格是錯的${res.blank > 0 ? `，還有 ${res.blank} 格沒塗。` : '。'}`
+        : `照膽鏡：塗下去的格子裡有 ${res.wrong} 格是錯的${res.blank > 0 ? `，另外還有 ${res.blank} 格沒塗。` : '。'}`);
+    } else if (id === 'shio') {
+      const lvl = activeLevel;
+      const bad = [];
+      for (let r = 0; r < lvl.rows; r++) {
+        for (let c = 0; c < lvl.cols; c++) {
+          if (lockedCellVal(lvl, r, c)) continue;
+          const want = lvl.solution[r][c] === 1 ? 1 : 2;
+          if (grid[r][c] !== 0 && grid[r][c] !== want) bad.push([r, c]);
+        }
+      }
+      if (!bad.length) {
+        Audio.playError();
+        showHintToast('淨鹽：目前沒有塗錯的格子，鹽先收著吧。');
+        closeItemPop();
+        return;
+      }
+      pushUndo();
+      meta.items.shio = have - 1;
+      bad.forEach(([r, c]) => { grid[r][c] = 0; });
+      errorFlashCells = new Set(bad.map(([r, c]) => `${r},${c}`));
+      saveMeta();
+      Audio.playClear();
+      renderBoard();
+      updateToolbar();
+      showHintToast(`淨鹽洗掉了 ${bad.length} 格塗錯的地方（正解是什麼，鹽可不會講）。`);
+    }
+    updateItemBtn();
+    closeItemPop();
+  }
+
+  if (itemBtn && itemPop) {
+    itemBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (itemPop.classList.contains('hidden')) renderItemPop();
+      else closeItemPop();
+    });
+    itemPop.addEventListener('click', (e) => {
+      const row = e.target.closest('.ip-row');
+      if (!row || row.disabled) return;
+      useFieldItem(row.dataset.item);
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (itemPop.classList.contains('hidden')) return;
+      if (itemPop.contains(e.target) || itemBtn.contains(e.target)) return;
+      closeItemPop();
+    });
+  }
+
+  if (brushSwitch) {
+    brushSwitch.addEventListener('click', (e) => {
+      const b = e.target.closest('.bs-btn');
+      if (!b || isWon) return;
+      setBrushMode(b.dataset.brush);
+      Audio.ensureContext();
+      Audio.playClear();
+      if (brushMode === 'memo') showHintToast('記號筆：點空格記「？」，再點變「釘」（墨筆塗不到）；點符紙可以把數過的劃掉。');
+    });
+  }
+
 
   undoBtn.addEventListener('click', () => {
     if (undoStack.length === 0 || isWon) return;
-    grid = undoStack.pop();
+    const snap = undoStack.pop();
+    grid = snap.g;
+    marks = snap.m;
+    doneClues = snap.d;
     errorFlashCells.clear();
     Audio.playClear();
     renderBoard();
@@ -2661,9 +2969,6 @@
       return;
     }
 
-    missCount++;
-    if (isEndlessMode) endlessRun.misses++;
-    recordDailyTally();
     Audio.playError();
     errorFlashCells = res.badCells;
     renderBoard();
@@ -2671,6 +2976,20 @@
     boardWrap.classList.remove('shake');
     void boardWrap.offsetWidth;
     boardWrap.classList.add('shake');
+
+    // 身代紙人替你受這一下：錯的地方照樣閃給你看，但不算失誤、不扣靈火
+    if (katashiroOn) {
+      katashiroOn = false;
+      meta.items.katashiro = Math.max(0, (meta.items.katashiro || 0) - 1);
+      saveMeta();
+      updateItemBtn();
+      showHintToast(`身代紙人碎了，替你擋下這一次：「${res.failReason}」（不算失誤）`);
+      return;
+    }
+
+    missCount++;
+    if (isEndlessMode) endlessRun.misses++;
+    recordDailyTally();
 
     if (isEndlessMode) {
       spiritPower = Math.max(0, spiritPower - 1);
@@ -2988,7 +3307,7 @@
   function applyHint(pick, msg) {
     hintsUsed++;
     recordDailyTally();
-    undoStack.push(cloneGrid(grid));
+    pushUndo();
     errorFlashCells.clear();
     grid[pick.r][pick.c] = pick.want;
     const extra = (pick.alsoSafe || []).filter(([r, c]) => grid[r][c] === 0);
@@ -3854,6 +4173,56 @@
         <circle cx="22" cy="25.5" r="3.8" fill="none" stroke="#c83c32" stroke-width="1.5"/>
         <path d="M22 23.2v4.6M19.7 25.5h4.6" stroke="#c83c32" stroke-width="1.3" stroke-linecap="round"/>
       </svg>`,
+      // 身代紙人：剪成人形的白紙，胸口一道朱線
+      katashiro: `<svg viewBox="0 0 44 44" aria-hidden="true">
+        <path d="M22 4.5a4 4 0 0 1 4 4v1.2l6.5 2.4c1 .4 1.6 1.3 1.6 2.3v6.1a1.8 1.8 0 0 1-2.4 1.7l-4.2-1.5v18.8a1.5 1.5 0 0 1-1.5 1.5h-8a1.5 1.5 0 0 1-1.5-1.5V20.7l-4.2 1.5A1.8 1.8 0 0 1 9.9 20.5v-6.1c0-1 .6-1.9 1.6-2.3L18 9.7V8.5a4 4 0 0 1 4-4Z" fill="#fbf6ea" stroke="#8d7a5d" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M17 26.5h10" stroke="#c83c32" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="19.4" cy="14.2" r="1.1" fill="#3c2b1c"/>
+        <circle cx="24.6" cy="14.2" r="1.1" fill="#3c2b1c"/>
+      </svg>`,
+      // 照膽鏡：銅鏡，鏡面映出一點光
+      kagami: `<svg viewBox="0 0 44 44" aria-hidden="true">
+        <path d="M21 29.5h2.4l1.6 11.2h-5.6Z" fill="#8a6a3a" stroke="#4e3a1d" stroke-width="1.2" stroke-linejoin="round"/>
+        <circle cx="22" cy="18" r="13" fill="#caa75f" stroke="#6b4f23" stroke-width="1.6"/>
+        <circle cx="22" cy="18" r="9.4" fill="#dff1f4" stroke="#6b4f23" stroke-width="1.1"/>
+        <path d="M16.5 22.5c1.8-5.2 5.2-8 10.2-8.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+        <circle cx="26.5" cy="12.6" r="1.7" fill="#fff"/>
+      </svg>`,
+      // 淨鹽：三角盛鹽與碟子
+      shio: `<svg viewBox="0 0 44 44" aria-hidden="true">
+        <path d="M22 10.5 33 31H11Z" fill="#fbfbf6" stroke="#9aa3ad" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M22 14.5 29.5 28h-15Z" fill="#eef3f7" opacity="0.9"/>
+        <ellipse cx="22" cy="32.5" rx="15" ry="3.6" fill="#b9c3cc" stroke="#6d7781" stroke-width="1.3"/>
+        <path d="M15 8.5l.9-2 .9 2 2 .9-2 .9-.9 2-.9-2-2-.9ZM29 6l.7-1.5.7 1.5 1.5.7-1.5.7-.7 1.5-.7-1.5L27.3 6.7Z" fill="#e9c46a"/>
+      </svg>`,
+      // 社務所書庫：擺著卷軸的書架
+      shoin: `<svg viewBox="0 0 44 44" aria-hidden="true">
+        <rect x="6" y="7" width="32" height="30" rx="2" fill="#6f4a2b" stroke="#3c2616" stroke-width="1.6"/>
+        <path d="M6 21h32M6 29h32" stroke="#3c2616" stroke-width="1.4"/>
+        <rect x="9.5" y="10" width="4" height="9" fill="#e4d6b4"/>
+        <rect x="14.5" y="10" width="3.4" height="9" fill="#c83c32"/>
+        <rect x="19" y="11.5" width="4" height="7.5" fill="#dcc98f"/>
+        <rect x="9.5" y="23" width="3.6" height="5" fill="#dcc98f"/>
+        <rect x="14" y="23" width="4.4" height="5" fill="#e4d6b4"/>
+        <circle cx="27" cy="25.5" r="3.4" fill="#f3e3bd" stroke="#3c2616" stroke-width="1.1"/>
+        <path d="M24 33.5h12" stroke="#e9c46a" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>`,
+      // 紅線蔵：捲滿紅線的線軸
+      kura: `<svg viewBox="0 0 44 44" aria-hidden="true">
+        <rect x="9" y="6" width="26" height="4.5" rx="1.4" fill="#8a6a3a" stroke="#4e3a1d" stroke-width="1.3"/>
+        <rect x="9" y="33.5" width="26" height="4.5" rx="1.4" fill="#8a6a3a" stroke="#4e3a1d" stroke-width="1.3"/>
+        <rect x="13" y="10.5" width="18" height="23" fill="#c83c32" stroke="#7e221b" stroke-width="1.3"/>
+        <path d="M13 15h18M13 20h18M13 25h18M13 30h18" stroke="#e8655a" stroke-width="1.2"/>
+        <path d="M31 22c5 1.5 6.5 5 5 9" fill="none" stroke="#e8655a" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>`,
+      // 繪馬掛：五角形繪馬
+      ema: `<svg viewBox="0 0 44 44" aria-hidden="true">
+        <path d="M6 32h32" stroke="#6f4a2b" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M22 5.5 32 12v13H12V12Z" fill="#e9d6ac" stroke="#6f4a2b" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M22 5.5 32 12H12Z" fill="#c83c32" stroke="#6f4a2b" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M16.5 17h11M16.5 21h8" stroke="#6f4a2b" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M18 25v7M26 25v7" stroke="#b03a2e" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>`,
       magatama: MAGATAMA_SVG
     };
 
@@ -3881,17 +4250,23 @@
       shrineList.appendChild(row);
     };
 
-    // 道具：續命符（無盡委託用，可重複購買）
+    // 道具：全部可重複購買，持有上限受「紅線蔵」影響
     if (!supply) {
-      const have = meta.items.revive || 0;
-      const full = have >= REVIVE_MAX;
-      addRow('revive', '續命符', `持有 ${have}/${REVIVE_MAX}`,
-        '無盡委託專用：靈火耗盡時保留陣形、靈火回滿，繼續這一夜。每次挑戰限用一張。',
-        full ? shopBadge('已帶滿', 'own', true) : costBadge(REVIVE_COST, () => {
-          meta.magatama -= REVIVE_COST;
-          meta.items.revive = have + 1;
-          afterShopChange();
-        }));
+      const secItem = document.createElement('div');
+      secItem.className = 'shop-sec';
+      secItem.textContent = '隨身道具';
+      shrineList.appendChild(secItem);
+      ITEM_DEFS.forEach((def) => {
+        const have = meta.items[def.id] || 0;
+        const max = itemMax(def);
+        const full = have >= max;
+        addRow(def.id, def.name, `持有 ${have}/${max}`, def.desc,
+          full ? shopBadge('已帶滿', 'own', true) : costBadge(def.cost, () => {
+            meta.magatama -= def.cost;
+            meta.items[def.id] = have + 1;
+            afterShopChange();
+          }));
+      });
     }
 
     // 激勵廣告：每天限 AD_DAILY_MAX 次
@@ -3967,7 +4342,7 @@
       const curLv = meta.shrine[def.id] || 0;
       const isMax = curLv >= def.costs.length;
       const cost = isMax ? 0 : def.costs[curLv];
-      addRow('stele', def.name, `Lv.${curLv}/${def.costs.length}`, def.desc,
+      addRow(def.id, def.name, `Lv.${curLv}/${def.costs.length}`, def.desc,
         isMax ? shopBadge('已圓滿', 'own', true) : costBadge(cost, () => {
           meta.magatama -= cost;
           meta.shrine[def.id] = curLv + 1;
@@ -4546,13 +4921,13 @@
   function renderRankPopover() {
     if (!homeRankPopover) return;
     const sealed = getSealedYokaiIds().size;
-    const stele = meta.shrine.stele || 0;
+    const shrineLv = shrineTotalLv();
     const bestNight = meta.endless.best || 0;
-    const score = sealed * 2 + stele * 2 + Math.floor(bestNight / 3);
+    const score = sealed * 2 + shrineLv * 2 + Math.floor(bestNight / 3);
     const cur = getRankTitle();
     homeRankPopover.innerHTML = `
       <div class="rank-pop-title">結界師位階稱號（非玩家名稱）</div>
-      <div class="rank-pop-desc">依實力自動進階：封印妖怪×2＋奉納碑×2＋夜巡最高夜÷3（目前積分 <b>${score}</b>）</div>
+      <div class="rank-pop-desc">依實力自動進階：封印妖怪×2＋古社修繕×2＋夜巡最高夜÷3（目前積分 <b>${score}</b>）</div>
       ${RANK_TIERS.map((t) => `<div class="rank-tier${t.title === cur ? ' cur' : ''}"><span>${t.title}</span><span>${t.score}+ 分</span></div>`).join('')}`;
   }
   if (homeRankTitle && homeRankPopover) {
@@ -5481,8 +5856,8 @@
     const today = getTodayKey();
     const seals = meta.daily.history[today] || 0;
     if (seals > 0 && seals < 3 && !redoActive()) {
-      if (meta.magatama < REDO_COST) return;
-      meta.magatama -= REDO_COST;
+      if (meta.magatama < redoCost()) return;
+      meta.magatama -= redoCost();
       meta.daily.redo = { date: today, miss: 0, hints: 0 };
       saveMeta();
     }
@@ -5716,8 +6091,10 @@
     const showGo = sideOpen && (!doneToday || canRedo);
     stampGoBtn.classList.toggle('hidden', !showGo);
     stampGoBtn.parentElement.classList.toggle('hidden', !showGo);
-    stampGoBtn.textContent = !doneToday ? '接今日急件' : (redoActive() ? '繼續重蓋朱印' : `重蓋朱印（勾玉 ${REDO_COST}）`);
-    stampGoBtn.disabled = canRedo && !redoActive() && meta.magatama < REDO_COST;
+    stampGoBtn.textContent = !doneToday
+      ? '接今日急件'
+      : (redoActive() ? '繼續重蓋朱印' : (redoCost() > 0 ? `重蓋朱印（勾玉 ${redoCost()}）` : '重蓋朱印（免費）'));
+    stampGoBtn.disabled = canRedo && !redoActive() && meta.magatama < redoCost();
   }
 
   /** 右頁：翻到的那週所在月份，每天一個圓點，蓋了幾枚朱印就多紅 */
@@ -6069,11 +6446,12 @@
         const gb = document.createElement('button');
         gb.type = 'button';
         gb.className = 'secondary-btn zukan-gaiden-btn';
-        gb.innerHTML = `<span>讀外傳</span>${magatamaHtml(GAIDEN_COST, 'sm')}`;
-        gb.disabled = meta.magatama < GAIDEN_COST;
+        const gcost = gaidenCost();
+        gb.innerHTML = gcost > 0 ? `<span>讀外傳</span>${magatamaHtml(gcost, 'sm')}` : '<span>讀外傳</span>';
+        gb.disabled = meta.magatama < gcost;
         gb.addEventListener('click', () => {
-          if (meta.magatama < GAIDEN_COST || meta.gaiden.includes(y.id)) return;
-          meta.magatama -= GAIDEN_COST;
+          if (meta.magatama < gcost || meta.gaiden.includes(y.id)) return;
+          meta.magatama -= gcost;
           meta.gaiden.push(y.id);
           saveMeta();
           Audio.playHint();
@@ -6164,23 +6542,92 @@
     });
   }
 
+  // ---------- 委託人名簿 ----------
+  /** 第 n 話結案了沒（主線 id 就是話數） */
+  function levelCleared(n) {
+    return clearedSet.has(n);
+  }
+
+  /** 名簿上還有幾則沒讀過的新回訪（含剛登記、還沒領謝禮的人） */
+  function clientNewCount() {
+    let n = 0;
+    CLIENTS.forEach((cl) => {
+      if (!levelCleared(cl.first)) return;
+      if (!meta.clients.includes(cl.id)) n += 1;
+    });
+    return n;
+  }
+
+  function renderClientBook() {
+    if (!clientBook) return;
+    clientBook.innerHTML = '';
+    const known = CLIENTS.filter((cl) => levelCleared(cl.first));
+    const head = document.createElement('div');
+    head.className = 'cb-head';
+    head.textContent = `名簿上登記了 ${known.length} / ${CLIENTS.length} 位委託人。結案之後他們還會再捎消息來。`;
+    clientBook.appendChild(head);
+
+    CLIENTS.forEach((cl) => {
+      const open = levelCleared(cl.first);
+      const card = document.createElement('div');
+      card.className = `cb-card${open ? '' : ' locked'}`;
+      const notes = open ? cl.notes.filter((nt) => levelCleared(nt.need)) : [];
+      card.innerHTML = `
+        <div class="cb-top">
+          <span class="cb-mark">${open ? cl.mark : '？'}</span>
+          <span class="cb-id">
+            <b>${open ? cl.name : '？？？'}</b>
+            <small>${open ? cl.role : `卷${cl.vol}・第 ${cl.first} 話的委託人`}</small>
+          </span>
+          <span class="cb-first">第 ${cl.first} 話</span>
+        </div>
+        <div class="cb-intro">${open ? cl.intro : '這件委託還沒結案，名簿上還是空白的。'}</div>
+        ${notes.map((nt) => `<div class="cb-note"><span class="cb-when">${nt.when}</span>${nt.text}</div>`).join('')}
+        ${open && notes.length < cl.notes.length
+          ? `<div class="cb-more">還有 ${cl.notes.length - notes.length} 則消息沒寄到——繼續往下接案吧。</div>`
+          : ''}`;
+      if (open && !meta.clients.includes(cl.id)) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cb-claim';
+        btn.innerHTML = `<span>收下謝禮</span>${magatamaHtml(CLIENT_REWARD, 'sm')}`;
+        btn.addEventListener('click', () => {
+          if (meta.clients.includes(cl.id)) return;
+          meta.clients.push(cl.id);
+          meta.magatama += CLIENT_REWARD;
+          saveMeta();
+          Audio.playHint();
+          updateHomeUI();
+          renderClientBook();
+        });
+        card.appendChild(btn);
+      }
+      clientBook.appendChild(card);
+    });
+  }
+
   function switchZukanTab(tab) {
     const isGallery = tab === 'gallery';
     const isLevels = tab === 'levels';
     const isStory = tab === 'story';
+    const isClients = tab === 'clients';
     tabGalleryBtn.classList.toggle('active', isGallery);
     tabLevelsBtn.classList.toggle('active', isLevels);
     if (tabStoryBtn) tabStoryBtn.classList.toggle('active', isStory);
+    if (tabClientsBtn) tabClientsBtn.classList.toggle('active', isClients);
     yokaiGallery.classList.toggle('hidden', !isGallery);
     levelList.classList.toggle('hidden', !isLevels);
     if (storyArchive) storyArchive.classList.toggle('hidden', !isStory);
+    if (clientBook) clientBook.classList.toggle('hidden', !isClients);
     if (!isGallery) yokaiDetailBox.classList.add('hidden');
     if (isStory) renderStoryArchive();
+    if (isClients) renderClientBook();
   }
 
   tabGalleryBtn.addEventListener('click', () => switchZukanTab('gallery'));
   tabLevelsBtn.addEventListener('click', () => switchZukanTab('levels'));
   if (tabStoryBtn) tabStoryBtn.addEventListener('click', () => switchZukanTab('story'));
+  if (tabClientsBtn) tabClientsBtn.addEventListener('click', () => switchZukanTab('clients'));
 
   function renderLevelList() {
     levelList.innerHTML = '';

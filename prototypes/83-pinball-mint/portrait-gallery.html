@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>立繪總覽</title>
+<style>
+  body { margin: 0; padding: 16px; background: #1b1512; color: #f1e6cf; font-family: "Noto Serif TC", serif; }
+  h1 { font-size: 18px; margin: 0 0 12px; }
+  #g { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; max-width: 900px; }
+  canvas { width: 100%; aspect-ratio: 240/300; display: block; }
+  .cap { text-align: center; font-size: 12px; color: #9c8c6e; margin-top: 3px; }
+</style>
+</head>
+<body>
+<h1>劇情人物立繪總覽（前十張：各區人物／後九張：各區首領）</h1>
+<div id="g"></div>
+<script src="portraits.js"></script>
+<script>
+  const NAMES = { sp0: '博多屋台老闆', bs0: '薩摩港稅吏', sp1: '道後湯屋女將', bs1: '鳴門渦潮船頭', sp2: '瀨戶造船老釘師', bs2: '水軍頭目', sp3: '祇園茶屋老闆娘', bs3: '花街大老闆', sp4: '箱根湯本老掌櫃', bs4: '關所番頭', sp5: '小樽木匠頭領', bs5: '大雪山山守', sp6: '下町修錶匠', bs6: '帝都沙漏吏', sp7: '淺草町內會長', bs7: '土藏番', sp8: '銀座俱樂部媽媽桑', bs8: '黑市掮客', sp9: '帝都造幣總裁' };
+  const g = document.getElementById('g');
+  ['sp', 'bs'].forEach(pre => { for (let i = 0; i < 10; i++) {
+    const id = pre + i; if (id === 'bs9') continue;
+    const d = document.createElement('div'); const cv = document.createElement('canvas'); cv.width = 480; cv.height = 600;
+    d.appendChild(cv); const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = id + ' ' + NAMES[id]; d.appendChild(cap); g.appendChild(d);
+    try { window.drawStoryPortrait(cv, id); } catch (e) { console.error(id, e); }
+  } });
+</script>
+</body>
+</html>

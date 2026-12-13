@@ -1356,6 +1356,18 @@ body[data-chapter="9"] {
   font-size: 11.5px;
   font-weight: 700;
 }
+.settings-row.settings-note {
+  background: #f3e8cf;
+  border-top: none;
+  margin-top: -8px;
+  padding: 5px 8px;
+}
+.settings-row.settings-note small {
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #5d4428;
+}
 .lang-bar {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -3085,12 +3097,27 @@ html[data-lang="ja"] .hud-badge-bar {
 .b-tab[data-tab="story"]::before { content: '話'; }
 .b-tab[data-tab="shop"]::before { content: '店'; }
 .b-tab.active::before { color: #fff8ea; background: var(--crimson); border-color: #5a1a14; }
+/* 剛解鎖還沒打開過的商店頁：分頁右上角閃紅點，提示可以進去強化 */
+.b-tab.has-new { position: relative; }
+.b-tab.has-new::after {
+  content: ''; position: absolute; top: 3px; right: 6px; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--crimson); border: 1px solid #fff8ea; box-shadow: 0 0 0 1px #5a1a14;
+  animation: tabNewPulse 1.5s ease-in-out infinite;
+}
+@keyframes tabNewPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.72; } }
 html[data-lang="en"] .b-tab::before, html[data-lang="ja"] .b-tab::before { width: 16px; height: 16px; font-size: 9.5px; }
 
 /* 子分頁：深色木條上的分段按鈕，選中的那格是米紙 */
 .sub-filter-bar { gap: 2px; padding: 2px; background: #2b1910; border: 1.5px solid #241912; box-shadow: inset 0 0 0 1px rgba(201, 151, 59, 0.45); }
 .sub-pill { border: none; background: transparent; color: #e9d9b8; padding: 5px 4px; font-size: 10.5px; }
 .sub-pill:hover { background: rgba(255, 248, 234, 0.08); }
+/* 還沒解鎖的商店子分頁：灰掉但照樣列出來，點了會說要怎麼解鎖 */
+.jukebox-mix-note {
+  grid-column: 1 / -1; background: #f3e8cf; border: 1.5px solid #3a2618; padding: 6px 8px;
+  font-family: var(--font-body); font-size: 10.5px; font-weight: 700; line-height: 1.5; color: #5d4428;
+}
+.sub-pill.locked { color: #9d8a68; font-size: 9.5px; }
+.sub-pill.locked:hover { background: rgba(255, 248, 234, 0.04); }
 .sub-pill.active { background: linear-gradient(180deg, #fbf4e4, #e9d7ad); color: var(--ink); box-shadow: inset 0 0 0 1px var(--brass); font-weight: 900; }
 .sub-filter-bar .region-nav-title { color: var(--ink); }
 
@@ -3832,6 +3859,31 @@ html[data-lang="en"] .brass-tabs.bottom-tabs .b-tab.active, html[data-lang="ja"]
 .hf-head span b { font-family: var(--font-display); letter-spacing: 0.08em; color: var(--crimson); }
 
 /* 關卡列表：卡片只留產地、入場、名物；首波、波數、首領規則點卡片才展開 */
+/* 關卡列表（2026-12-13 使用者回報「第三關排版跑掉」）：
+   原本前兩關擠成兩欄、第三關（首領關）單獨整排通欄，寬度一變，標題與名物標籤就折成好幾行。
+   改成三張一律整排：上面標題列，下面「小盤面＋說明」靠左、進台按鈕靠右，三張長得一樣。 */
+.hub-content.stages-layout .stage-card-compact { grid-column: 1 / -1; }
+.stage-card-compact .showa-card-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "title title" "mid btn";
+  column-gap: 8px;
+  row-gap: 3px;
+  align-items: center;
+}
+.stage-card-compact .card-title-row { grid-area: title; }
+.stage-card-compact .card-mid { grid-area: mid; align-items: flex-start; }
+.stage-card-compact .card-info { flex: 1; min-width: 0; }
+.stage-card-compact > .showa-card-inner > .enamel-btn {
+  grid-area: btn;
+  width: auto;
+  min-width: 108px;
+  max-width: 40vw;
+  align-self: stretch;
+  white-space: normal;
+}
+.stages-layout .stage-card-compact .mini-board-cv { max-height: 62px; }
+.stage-card-compact .artifact-drop-pill { display: block; width: fit-content; max-width: 100%; }
 .stage-card-compact .card-mid { cursor: pointer; }
 .stage-card-compact .card-more { display: none; font-size: 10.5px; color: #6b5440; }
 .stage-card-compact.expanded .card-more { display: block; }
@@ -4160,3 +4212,52 @@ html[data-lang="en"] .end-conquer .conquer-stamp { writing-mode: horizontal-tb; 
 .home-friends .hf-empty-slot { min-height: 40px; flex-direction: row; gap: 3px; }
 .home-friends .hf-empty-slot b { font-size: 13px; }
 .hf-more-in { font-size: 11px; color: #7a583b; font-weight: 400; }
+
+/* 彈珠研磨（2026-12-13 使用者回報「彈珠要能升級」）：卡片上的等級徽章與研磨列 */
+.marble-lv {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 3px;
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: #2a1a08;
+  background: linear-gradient(180deg, #f5dc8c, #d4a23c);
+  border: 1px solid #8a5f1c;
+  vertical-align: 2px;
+}
+.marble-cur {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #1c5e48;
+}
+.marble-polish-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(107, 36, 28, 0.28);
+}
+.marble-polish-row small {
+  flex: 1 1 100%;
+  min-width: 0;
+  font-family: var(--font-body);
+  font-size: 10px;
+  line-height: 1.45;
+  color: #6b5134;
+}
+.marble-polish-row.maxed small { color: #1c5e48; font-weight: 800; }
+.marble-polish-row .polish-btn {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 4px;
+  font-size: 11px;
+  white-space: normal;
+}
