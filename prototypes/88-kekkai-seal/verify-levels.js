@@ -139,7 +139,7 @@ for (const k of [
   'ch6Prologue', 'ch6Epilogue',
   'ch7Prologue', 'ch7Epilogue',
   'ch8Prologue', 'ch8Epilogue',
-  'ch9Prologue', 'ch9Epilogue',
+  'ch9Prologue', 'ch9Nekomata', 'ch9Epilogue',
   'ch10Prologue', 'finale'
 ]) {
   const slides = Array.isArray(STORY_DATA[k]) ? STORY_DATA[k] : [STORY_DATA[k]];
