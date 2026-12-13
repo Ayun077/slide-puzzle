@@ -1356,6 +1356,18 @@ body[data-chapter="9"] {
   font-size: 11.5px;
   font-weight: 700;
 }
+.settings-row.settings-note {
+  background: #f3e8cf;
+  border-top: none;
+  margin-top: -8px;
+  padding: 5px 8px;
+}
+.settings-row.settings-note small {
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #5d4428;
+}
 .lang-bar {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -3085,12 +3097,27 @@ html[data-lang="ja"] .hud-badge-bar {
 .b-tab[data-tab="story"]::before { content: '話'; }
 .b-tab[data-tab="shop"]::before { content: '店'; }
 .b-tab.active::before { color: #fff8ea; background: var(--crimson); border-color: #5a1a14; }
+/* 剛解鎖還沒打開過的商店頁：分頁右上角閃紅點，提示可以進去強化 */
+.b-tab.has-new { position: relative; }
+.b-tab.has-new::after {
+  content: ''; position: absolute; top: 3px; right: 6px; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--crimson); border: 1px solid #fff8ea; box-shadow: 0 0 0 1px #5a1a14;
+  animation: tabNewPulse 1.5s ease-in-out infinite;
+}
+@keyframes tabNewPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.72; } }
 html[data-lang="en"] .b-tab::before, html[data-lang="ja"] .b-tab::before { width: 16px; height: 16px; font-size: 9.5px; }
 
 /* 子分頁：深色木條上的分段按鈕，選中的那格是米紙 */
 .sub-filter-bar { gap: 2px; padding: 2px; background: #2b1910; border: 1.5px solid #241912; box-shadow: inset 0 0 0 1px rgba(201, 151, 59, 0.45); }
 .sub-pill { border: none; background: transparent; color: #e9d9b8; padding: 5px 4px; font-size: 10.5px; }
 .sub-pill:hover { background: rgba(255, 248, 234, 0.08); }
+/* 還沒解鎖的商店子分頁：灰掉但照樣列出來，點了會說要怎麼解鎖 */
+.jukebox-mix-note {
+  grid-column: 1 / -1; background: #f3e8cf; border: 1.5px solid #3a2618; padding: 6px 8px;
+  font-family: var(--font-body); font-size: 10.5px; font-weight: 700; line-height: 1.5; color: #5d4428;
+}
+.sub-pill.locked { color: #9d8a68; font-size: 9.5px; }
+.sub-pill.locked:hover { background: rgba(255, 248, 234, 0.04); }
 .sub-pill.active { background: linear-gradient(180deg, #fbf4e4, #e9d7ad); color: var(--ink); box-shadow: inset 0 0 0 1px var(--brass); font-weight: 900; }
 .sub-filter-bar .region-nav-title { color: var(--ink); }
 
