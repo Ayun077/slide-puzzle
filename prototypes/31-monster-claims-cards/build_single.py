@@ -31,6 +31,12 @@ def main() -> None:
     html, n = re.subn(r'<link rel="stylesheet" href="\./style\.css\?v=\d+" />',
                       lambda _: f"<style>\n{css}\n</style>", html)
     assert n == 1, "找不到 style.css"
+    # 外觀層（theme.css、comic.css）照原本順序內嵌
+    for name in ("theme.css", "comic.css"):
+        layer = read(HERE / name)
+        html, n = re.subn(rf'<link rel="stylesheet" href="\./{re.escape(name)}\?v=\d+" />',
+                          lambda _: f"<style>\n{layer}\n</style>", html)
+        assert n == 1, f"找不到 {name}"
 
     # JS：本地檔案依原本順序內嵌，外部 CDN（如 Three.js）保留原標籤
     def inline_script(m: re.Match) -> str:
