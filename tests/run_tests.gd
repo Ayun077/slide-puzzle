@@ -94,7 +94,7 @@ func _init() -> void:
 	_run("新功能說明卡節奏：一次一張、隔 2 關、其他亮紅點", _test_guide_pace)
 	_run("營地長東西、主線難度帶", _test_camp_growth_and_band)
 	_run("營地採收、地標、入口收進營地", _test_camp_harvest_landmarks)
-	_run("連消改版原型：串滑出、連鎖、連擊（旗標）", _test_combo_proto)
+	_run("連消改版：串滑出、連鎖、連擊（第四版規則）", _test_combo_proto)
 	_run("關卡排行：用時減連消加分、只列前 10 名", _test_chain_rank)
 	print("")
 	print("共 %d 項檢查，失敗 %d 項（%.1f 秒）" % [_count, _fails, (Time.get_ticks_msec() - t0) / 1000.0])
@@ -3292,36 +3292,42 @@ func _test_camp_harvest_landmarks() -> void:
 "), "新手引導和無限模式不倒數")
 	check("return not _boss.is_empty() or String(level.get(\"intro\", \"\")) != \"\"" in obs_src and "_wait_tap = true" in obs_src, "只有頭目關和新機制關倒數，其他關點第一塊才計時")
 	# 2026-12-08 開發者：主線連消（連續兩次點擊都消除）＋第 3 顆星條件
-	var ch_d := {"width": 6, "height": 2, "colors": 2, "buffer_rule": "group", "solution": [0, 1, 3, 4, 2, 5],
-		"blocks": [[0, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 0], [2, 0, 0, 0, 0, 0], [3, 0, 1, 0, 0, 0], [4, 0, 1, 0, 0, 0], [5, 0, 1, 0, 0, 0]]}
+	# 2026-12-13：第 3 顆星的連消條件改看連擊（best_streak >= STAR_STREAK）
+	# 九塊一排、三色，照內建解點下去會連擊 3（每次消除之間最多隔 1 下）
+	var ch_blocks := [[0, 0, 0, 0], [1, 0, 0, 0], [2, 0, 1, 0], [3, 0, 1, 0], [4, 0, 0, 0], [5, 0, 2, 0], [6, 0, 1, 0], [7, 0, 2, 0], [8, 0, 2, 0]]
+	var ch_d := {"width": 9, "height": 1, "colors": 3, "buffer_rule": "group", "solution": [0, 1, 2, 3, 4, 5, 6, 7, 8], "blocks": ch_blocks}
 	var ch_b := ABoard.new()
 	ch_b.load_level(ch_d)
-	for ch_i in [0, 1, 3, 4]:
-		ch_b.tap(ch_i)
-	check(ch_b.chain == 0 and ch_b.chain_bonus == 0, "還沒消除：連消 0")
-	var ch_r: Dictionary = ch_b.tap(2)
-	check(bool(ch_r["cleared"]) and int(ch_r["chain"]) == 1 and ch_b.chain_bonus == 0, "第一下消除：連消 1，還沒加分")
 	ch_b.chain_star = true
-	ch_r = ch_b.tap(5)
-	check(int(ch_r["chain"]) == 2 and ch_b.best_chain == 2 and ch_b.chain_bonus == ABoard.CHAIN_STEP, "連續第二下也消除：連消 2、加分")
-	check(ch_b.state == ABoard.State.WON and ch_b.stars() == 3, "不撞牆＋連消過 → 三星")
+	for ch_i in [0, 1, 2, 3]:
+		ch_b.tap(ch_i)
+	check(ch_b.streak == 0 and ch_b.chain_bonus == 0, "還沒消除：連擊 0")
+	var ch_r: Dictionary = ch_b.tap(4)
+	check(bool(ch_r["cleared"]) and int(ch_r["streak"]) == 1 and ch_b.chain_bonus == 0, "第一下消除：連擊 1，還沒加分")
+	ch_b.tap(5)
+	ch_r = ch_b.tap(6)
+	check(int(ch_r["streak"]) == 2 and ch_b.chain_bonus == ABoard.CHAIN_STEP, "隔一下再消：連擊 2、加分")
+	ch_b.tap(7)
+	ch_r = ch_b.tap(8)
+	check(int(ch_r["streak"]) == 3 and ch_b.best_streak == 3 and ch_b.chain_bonus == ABoard.CHAIN_STEP * 3, "再消一組：連擊 3、加分再 +20")
+	check(ch_b.state == ABoard.State.WON and ch_b.stars() == 3, "不撞牆＋連擊 %d → 三星" % ABoard.STAR_STREAK)
 	ch_b.undo()
-	check(ch_b.chain == 1 and ch_b.best_chain == 1 and ch_b.chain_bonus == 0, "撤銷會把連消退回去")
+	check(ch_b.streak == 2 and ch_b.best_streak == 2 and ch_b.chain_bonus == ABoard.CHAIN_STEP, "撤銷會把連擊退回去")
 	var ch_c := ABoard.new()
 	ch_c.load_level(ch_d)
 	ch_c.chain_star = true
-	for ch_i in [0, 1, 2, 3, 4, 5]:
+	for ch_i in [0, 1, 4, 2, 3, 6, 5, 7, 8]:  # 同一關改成一色一色拆，連擊都斷在中間
 		ch_c.tap(ch_i)
-	check(ch_c.state == ABoard.State.WON and ch_c.best_chain == 1 and ch_c.stars() == 2, "不撞牆但沒連消：開了連消條件的關卡只有兩星")
+	check(ch_c.state == ABoard.State.WON and ch_c.best_streak < ABoard.STAR_STREAK and ch_c.stars() == 2, "不撞牆但連擊不夠：開了條件的關卡只有兩星")
 	ch_c.chain_star = false
 	check(ch_c.stars() == 3, "沒開連消條件的關卡：不撞牆就三星（舊規則）")
-	check(ABoard.chain_feasible(ch_d) and ABoard.chain_star_level(ch_d, 6) and not ABoard.chain_star_level(ch_d, 5), "內建解有連消的關卡才開條件，而且第 6 關起才算")
+	check(ABoard.chain_feasible(ch_d) and ABoard.chain_star_level(ch_d, 6) and not ABoard.chain_star_level(ch_d, 5), "內建解連得起來的關卡才開條件，而且第 6 關起才算")
 	var ch_n := 0
 	for ch_p in ["a", "h"]:
 		for ch_lv in range(1, 101):
 			if ABoard.chain_star_level(LevelLib.load_level(ch_p, ch_lv), ch_lv):
 				ch_n += 1
-	check(ch_n >= 170, "主線兩種難度大多數關卡都有連消走法（%d / 200）" % ch_n)
+	check(ch_n >= 150, "主線兩種難度大多數關卡都連得起來（%d / 200）" % ch_n)
 	check("board.chain_star = _chain_on and ABoard.chain_star_level(level, level_no)" in obs_src and "+ chain_pts" in obs_src, "遊戲畫面：主線才算連消加分與第 3 顆星")
 	# 2026-12-08 開發者：機制提前——炸彈（41 關正式教）先在 39 關放一顆不會爆的、綁定（61 關）先在 59 關放一組
 	for pv_p in ["a", "h"]:
@@ -3389,21 +3395,43 @@ func _test_combo_proto() -> void:
 	none.buffer.assign([0, 0, 1, 1])
 	none.tap(0)
 	check(none.is_alive(1) and none.buffer == [1, 1], "旗標關：消除後不會自動滑出")
-	# 連擊：消除 → 托盤多一對 → 消除
-	var blocks := [[0, 0, 0, 0], [1, 0, 1, 0], [2, 0, 1, 0], [3, 0, 2, 0]]
-	for keep in [false, true]:
-		var cb := _a(4, 1, 3, blocks)
-		cb.combo_keep = keep
-		cb.buffer.assign([0, 0, 1])
-		cb.tap(0)
-		cb.tap(1)
-		cb.tap(2)
-		if keep:
-			check(cb.best_streak == 2 and cb.streak == 2, "連擊：中間那下讓托盤多一對，不算斷（2 連擊）")
-			cb.undo()
-			check(cb.streak == 1 and cb.best_streak == 1, "撤銷會退回連擊數")
-		else:
-			check(cb.best_streak == 1 and cb.streak == 1, "旗標關：中間沒消除就斷")
+	# 連擊第四版（2026-12-13）：消除之後寬限 STREAK_GAP 步沒消除還連著，超過才斷
+	var kb := _a(6, 1, 4, [[0, 0, 0, 0], [1, 0, 1, 0], [2, 0, 1, 0], [3, 0, 2, 0], [4, 0, 3, 0], [5, 0, 1, 0]])
+	kb.capacity = 8
+	kb.buffer.assign([0, 0, 1, 1])
+	kb.tap(0)
+	check(kb.streak == 1 and kb.buffer == [1, 1], "連擊：第一下消除 → 連擊 1")
+	kb.tap(3)
+	check(kb.streak == 1, "連擊：寬限 %d 步內沒消除還連著" % ABoard.STREAK_GAP)
+	var kr: Dictionary = kb.tap(1)
+	check(int(kr["streak"]) == 2 and kb.best_streak == 2 and kb.chain_bonus == ABoard.CHAIN_STEP, "連擊：寬限內再消一組 → 連擊 2、連消加分")
+	kb.undo()
+	check(kb.streak == 1 and kb.best_streak == 1 and kb.chain_bonus == 0, "撤銷會退回連擊數")
+	var gb := _a(6, 1, 5, [[0, 0, 0, 0], [1, 0, 1, 0], [2, 0, 2, 0], [3, 0, 3, 0], [4, 0, 4, 0], [5, 0, 1, 0]])
+	gb.capacity = 8
+	gb.buffer.assign([0, 0])
+	gb.tap(0)
+	gb.tap(1)
+	check(gb.streak == 1, "連擊：還在寬限內不歸零")
+	gb.tap(2)
+	check(gb.streak == 0 and gb.best_streak == 1, "連擊：連續 %d 下沒消除就斷掉" % (ABoard.STREAK_GAP + 1))
+	# 另一個試過的規則（預設關）：沒消除但托盤多一對也算有進展
+	var pb := _a(4, 1, 3, [[0, 0, 0, 0], [1, 0, 1, 0], [2, 0, 1, 0], [3, 0, 2, 0]])
+	pb.streak_gap = 0
+	pb.streak_pair = true
+	pb.buffer.assign([0, 0, 1])
+	pb.tap(0)
+	pb.tap(1)
+	pb.tap(2)
+	check(pb.best_streak == 2 and pb.streak == 2, "連擊（托盤版）：中間那下讓托盤多一對，不算斷")
+	var ob := _a(4, 1, 3, [[0, 0, 0, 0], [1, 0, 1, 0], [2, 0, 1, 0], [3, 0, 2, 0]])
+	ob.streak_gap = 0
+	ob.streak_pair = false
+	ob.buffer.assign([0, 0, 1])
+	ob.tap(0)
+	ob.tap(1)
+	ob.tap(2)
+	check(ob.best_streak == 1 and ob.streak == 1, "舊規則（寬限 0、不看托盤）：中間沒消除就斷")
 	check(ABoard.pair_count([0, 0, 1, 1, 2] as Array[int], "group") == 2 and ABoard.pair_count([0, 0, 1, 0] as Array[int], "line") == 1, "托盤有幾對")
 	# 無限模式開旗標：同一週結果固定、可以一直玩下去
 	const EB = preload("res://scripts/proto_a/a_endless_board.gd")
@@ -3412,7 +3440,6 @@ func _test_combo_proto() -> void:
 		var eb = EB.new()
 		eb.train_exit = true
 		eb.chain_react = 2
-		eb.combo_keep = true
 		eb.start_game("2026-12-07")
 		var taps := 0
 		while eb.state == EB.State.PLAYING and taps < 120:

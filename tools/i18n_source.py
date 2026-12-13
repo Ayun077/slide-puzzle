@@ -1849,10 +1849,11 @@ T = {
     "收到的信": ("Letters", "とどいた手紙", "Cartas recibidas"),
     # ---------- 2026-12-08 健檢後修改 ----------
     "連消 ✓": ("Chain ✓", "連続消し ✓", "Cadena ✓"),
-    "三星：不撞牆＋連消一次": ("3 stars: no bumps + one chain", "★3：ぶつからない＋連続消し1回", "3 estrellas: sin choques + una cadena"),
-    "連消！+%d": ("Chain! +%d", "連続消し！+%d", "¡Cadena! +%d"),
     "（連消 +%d）": (" (chain +%d)", "（連続消し +%d）", " (cadena +%d)"),
-    "沒撞牆！再連消一次（連續兩下都消除）就有三顆星": ("No bumps! Clear on two taps in a row for the third star", "ノーミス！2回つづけて消すと★3つ", "¡Sin choques! Elimina en dos toques seguidos para la tercera estrella"),
+    # ---------- 2026-12-13 連擊第四版（主線第 3 顆星改看連擊） ----------
+    "三星：不撞牆＋連擊 ×%d": ("3 stars: no bumps + a ×%d combo", "★3：ぶつからない＋%d コンボ", "3 estrellas: sin choques + combo ×%d"),
+    "連擊 ×%d 進行中": ("Combo ×%d going", "コンボ ×%d つづいてる", "Combo ×%d en marcha"),
+    "沒撞牆！連擊 ×%d（連續消除，中間最多隔 %d 下）就有三顆星": ("No bumps! A ×%d combo (clear again within %d taps) earns the third star", "ノーミス！%d コンボ（%d 手以内にまた消す）で★3つ", "¡Sin choques! Un combo ×%d (vuelve a eliminar en %d toques) da la tercera estrella"),
     # ---------- 2026-12-08 健檢後修改 ----------
     "那顆有數字的是炸彈，數字是倒數。這次時間很夠，不用急": ("The block with a number is a bomb, and the number counts down. There's plenty of time here, so no rush", "数字のあるブロックは爆弾で、数字はカウントダウン。今回は余裕たっぷりなので急がなくて大丈夫", "El bloque con número es una bomba y el número es la cuenta atrás. Aquí hay tiempo de sobra, sin prisa"),
     "綁在一起的兩塊會一起滑出，先看一眼就好": ("Two blocks tied together slide out as one. Just get to know them for now", "つながった2つのブロックはいっしょに出ていきます。まずは顔合わせ", "Dos bloques atados salen juntos. Por ahora, solo conócelos"),

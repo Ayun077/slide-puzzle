@@ -1,5 +1,5 @@
 extends SceneTree
-## 連消改版模擬（2026-12-09）：比較串滑出、連鎖、連擊旗標開關前後，亂按和會規劃的玩家差多少。
+## 連消改版模擬（2026-12-09；2026-12-13 第四版改成比較連擊規則的寬鬆程度）：亂按和會規劃的玩家差多少。
 ##   godot --headless --path . --script res://tools/combo_sim.gd -- [--runs=4] [--weeks=30] [--only=main|endless] [--out=<md>]
 ## 主線：levels/a 全部關卡，每關亂按 runs 次、會規劃 runs/2 次（至少 1 次）
 ## 無限：weeks 個不同的週代號，每週兩種玩家各一局（最多 200 排）
@@ -9,13 +9,16 @@ extends SceneTree
 const ABoard = preload("res://scripts/proto_a/a_board.gd")
 const EB = preload("res://scripts/proto_a/a_endless_board.gd")
 
+## 2026-12-13 第四版：串滑出、連鎖都已上線（主線 react 0、無限 react 2），這裡只比連擊規則的寬鬆程度。
+## gap = 幾步沒消除還不算斷、pair = 托盤多一對也不算斷
 const CONFIGS := [
-	{"name": "現況", "train": false, "react": 0, "keep": false},
-	{"name": "串滑出", "train": true, "react": 0, "keep": false},
-	{"name": "連鎖（補對）", "train": false, "react": 2, "keep": false},
-	{"name": "串滑出＋連鎖（同色）", "train": true, "react": 1, "keep": false},
-	{"name": "串滑出＋連鎖（補對）", "train": true, "react": 2, "keep": false},
-	{"name": "全部（＋連擊不斷）", "train": true, "react": 2, "keep": true},
+	{"name": "上線中（連擊要連續消除）", "gap": 0, "pair": false},
+	{"name": "寬限 1 步（定案）", "gap": 1, "pair": false},
+	{"name": "寬限 2 步", "gap": 2, "pair": false},
+	{"name": "多一對不算斷", "gap": 0, "pair": true},
+	{"name": "多一對＋寬限 1 步", "gap": 1, "pair": true},
+	{"name": "多一對＋寬限 2 步", "gap": 2, "pair": true},
+	{"name": "多一對＋寬限 3 步", "gap": 3, "pair": true},
 ]
 
 
@@ -26,10 +29,11 @@ func _arg(key: String, def: String) -> String:
 	return def
 
 
-func _flags(b, cfg: Dictionary) -> void:
-	b.train_exit = bool(cfg["train"])
-	b.chain_react = int(cfg["react"])
-	b.combo_keep = bool(cfg["keep"])
+func _flags(b, cfg: Dictionary, endless: bool) -> void:
+	b.train_exit = true          # 已上線
+	b.chain_react = 2 if endless else 0  # 連鎖（補對）只有無限模式
+	b.streak_gap = int(cfg["gap"])
+	b.streak_pair = bool(cfg["pair"])
 
 
 ## 把目前盤面複製成一個新的 ABoard（只留還在的方塊，顏色、方向、引信換算成現在的值）。回傳 [複本, 原編號 → 複本編號]
@@ -51,7 +55,8 @@ func _copy(b) -> Array:
 	c.hearts = b.hearts
 	c.train_exit = b.train_exit
 	c.chain_react = b.chain_react
-	c.combo_keep = b.combo_keep
+	c.streak_gap = b.streak_gap
+	c.streak_pair = b.streak_pair
 	return [c, map]
 
 
@@ -121,7 +126,7 @@ func _random(b, rng: RandomNumberGenerator) -> int:
 func _play_level(d: Dictionary, cfg: Dictionary, smart: bool, rng: RandomNumberGenerator) -> Dictionary:
 	var b = ABoard.new()
 	b.load_level(d)
-	_flags(b, cfg)
+	_flags(b, cfg, false)
 	var guard := 0
 	while b.state == ABoard.State.PLAYING and guard < 500:
 		guard += 1
@@ -134,9 +139,10 @@ func _play_level(d: Dictionary, cfg: Dictionary, smart: bool, rng: RandomNumberG
 
 func _play_endless(week: String, cfg: Dictionary, smart: bool, rng: RandomNumberGenerator) -> Dictionary:
 	var eb = EB.new()
-	_flags(eb, cfg)
+	_flags(eb, cfg, true)
 	eb.start_game(week)
 	var guard := 0
+	var fevers := 0
 	while eb.state == ABoard.State.PLAYING and eb.rows < 200 and guard < 5000:
 		guard += 1
 		if eb.spawn_due():
@@ -145,8 +151,9 @@ func _play_endless(week: String, cfg: Dictionary, smart: bool, rng: RandomNumber
 		var i := _plan(eb, rng, true) if smart else _random(eb, rng)
 		if i < 0:
 			break
-		eb.tap(i)
-	return {"rows": eb.rows, "score": eb.score, "streak": eb.best_streak, "combo": eb.best_combo, "clears": eb.max_clears, "taps": guard}
+		if bool(eb.tap(i).get("fever", false)):
+			fevers += 1
+	return {"rows": eb.rows, "score": eb.score, "streak": eb.best_streak, "combo": eb.best_combo, "clears": eb.max_clears, "taps": guard, "fevers": fevers}
 
 
 func _avg(a: Array, key: String) -> float:
@@ -197,8 +204,8 @@ func _init() -> void:
 	if only != "main":
 		lines.append("## 無限模式（%d 個週代號，每週兩種玩家各一局，最多 200 排）" % weeks)
 		lines.append("")
-		lines.append("| 規則 | 亂按排數 | 會規劃排數 | 排數倍數 | 亂按分數 | 會規劃分數 | 分數倍數 | 最大連擊（亂按／規劃） | 單下最多消幾組（規劃） |")
-		lines.append("|---|---|---|---|---|---|---|---|---|")
+		lines.append("| 規則 | 亂按排數 | 會規劃排數 | 排數倍數 | 亂按分數 | 會規劃分數 | 分數倍數 | 最大連擊（亂按／規劃） | 單下最多消幾組（規劃） | 一局狂熱幾次（亂按／規劃） |")
+		lines.append("|---|---|---|---|---|---|---|---|---|---|")
 		for cfg: Dictionary in CONFIGS:
 			var by := {false: [], true: []}
 			for smart in [false, true]:
@@ -210,8 +217,9 @@ func _init() -> void:
 			var sr := _avg(by[true], "rows")
 			var rs := _avg(by[false], "score")
 			var ss := _avg(by[true], "score")
-			lines.append("| %s | %.1f | %.1f | %.2f | %.0f | %.0f | %.2f | %.1f／%.1f | %.2f |" % [cfg["name"], rr, sr, sr / maxf(rr, 0.1), rs, ss, ss / maxf(rs, 0.1),
-				_avg(by[false], "streak"), _avg(by[true], "streak"), _avg(by[true], "clears")])
+			lines.append("| %s | %.1f | %.1f | %.2f | %.0f | %.0f | %.2f | %.1f／%.1f | %.2f | %.1f／%.1f |" % [cfg["name"], rr, sr, sr / maxf(rr, 0.1), rs, ss, ss / maxf(rs, 0.1),
+				_avg(by[false], "streak"), _avg(by[true], "streak"), _avg(by[true], "clears"),
+				_avg(by[false], "fevers"), _avg(by[true], "fevers")])
 			print(lines.back())
 		lines.append("")
 	lines.append("（%.0f 秒）" % ((Time.get_ticks_msec() - t0) / 1000.0))

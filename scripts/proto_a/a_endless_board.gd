@@ -13,7 +13,7 @@ extends "res://scripts/proto_a/a_board.gd"
 ## 計分：每滑出一塊 1 分、每消一組 10 分、盤面清空 50 分。
 ##
 ## 2026-11-25 加趣味（開發者：無限模式還不夠有趣）：
-## - 連擊：上一次消除之後 COMBO_GAP 次滑出內又消一組 → 連擊 +1，這一組的分數 × 連擊數（最多 × 5）
+## - 連擊：照 ABoard 的 streak 算（2026-12-13 第四版，主線、無限同一套規則），這一組的分數 × 連擊數（最多 × 5）
 ## - 狂熱：連擊到 fever_at() → 接下來 FEVER_LEN 次滑出不掉新排、分數加倍（喘口氣、衝分數）
 ## - 波次：每掉 WAVE_ROWS 排進入下一波，撐過一波 +WAVE_BONUS 分，畫面會宣告
 ## - 本週玩法：每週輪一種變化（彩虹週、順風週、爆竹週、狂熱週），同一週所有人一樣，排行榜照樣公平
@@ -34,7 +34,6 @@ const W := 6
 const H := 9
 const START_ROWS := 3
 const CAPACITY := 6
-const COMBO_GAP := 3
 const COMBO_MAX := 5
 const FEVER_AT := 4
 const FEVER_LEN := 8
@@ -64,7 +63,6 @@ var _bag_colors := 0
 var combo := 0         # 目前連擊數
 var best_combo := 0
 var fever := 0         # 狂熱時間還剩幾次滑出（0 = 沒有）
-var _gap := 99         # 上次消除之後滑出了幾次
 var wave_up := false   # 剛剛進入下一波（畫面宣告後清掉）
 var twist := {}
 var next_row: Array = []  # 下一排：[[列, 顏色, 方向, 種類, 參數], ...]（預告用）
@@ -99,7 +97,6 @@ func start_game(week_id: String) -> void:
 	combo = 0
 	best_combo = 0
 	fever = 0
-	_gap = 99
 	wave_up = false
 	twist = twist_of(week_id)
 	next_row = []
@@ -178,13 +175,9 @@ func tap(i: int) -> Dictionary:
 			res["defused"] = true
 		if bool(e["cleared"]):
 			triples += 1
-			if combo_keep:
-				# 連消改版：連擊照 ABoard.streak（有消除或托盤多一對都不算斷），不看間隔
-				nth += 1
-				combo = int(res["streak_before"]) + nth
-			else:
-				combo = combo + 1 if _gap <= COMBO_GAP else 1
-			_gap = 0
+			# 2026-12-13 第四版：連擊一律照 ABoard.streak（有消除、托盤多一對、或還在寬限步數內都不算斷）
+			nth += 1
+			combo = int(res["streak_before"]) + nth
 			best_combo = maxi(best_combo, combo)
 			# 連鎖自動滑出的第 k 次再乘 (k + 1)
 			score += 10 * mini(combo, COMBO_MAX) * mul * (1 + int(e.get("react", 0)))
@@ -192,12 +185,7 @@ func tap(i: int) -> Dictionary:
 			if combo >= fever_at() and fever == 0:
 				fever = FEVER_LEN
 				res["fever"] = true
-		elif not combo_keep:
-			_gap += 1
-			if _gap > COMBO_GAP:
-				combo = 0
-	if combo_keep:
-		combo = streak
+	combo = streak
 	if state == State.WON and buffer.is_empty():
 		state = State.PLAYING  # 清空不算結束：獎勵分數，馬上再掉一排
 		score += 50 * mul

@@ -421,12 +421,11 @@ func start() -> void:
 	if level.is_empty():
 		_title.text = tr("找不到關卡")
 		return
-	var cf: Dictionary = SaveData.combo_flags()
 	if not is_push:
-		# 2026-12-09 開發者定案：主線、無限都上串滑出，無限再加連鎖（補對）；連擊不斷只留在試做頁開關
+		# 2026-12-09 開發者定案：主線、無限都上串滑出，無限再加連鎖（補對）
+		# 2026-12-13：連擊第四版（寬限步數＋托盤多一對不算斷）成為正式規則，不再是試做旗標
 		board.train_exit = true
 		board.chain_react = 2 if is_endless else 0
-		board.combo_keep = bool(cf.get("keep", false))
 	view.keep = {}
 	if is_endless:
 		eboard.start_game(String(Session.endless["week"]))
@@ -758,9 +757,11 @@ func _info_text() -> String:
 		return tr("分數 %d　·　第 %d 波　·　連擊 %d　·　再 %d 步掉下一排　·　最高 %d / %d") % [eboard.score, eboard.wave(), eboard.combo, maxi(0, eboard.interval() - eboard.since), eboard.tallest(), EndlessBoard.H]
 	# 2026-12-08 開發者：托盤格子本身就看得到，用時只有比速度的每日挑戰在乎 → 主線不再顯示這一列
 	var txt := (tr("用時 %s") % _fmt_ms(_elapsed())) if is_daily else ""
-	if not is_endless and board.chain_star and board.state == ABoard.State.PLAYING:
-		# 第 3 顆星的條件要看得到：還沒連消過就提醒，做到了打勾
-		txt = tr("連消 ✓") if board.best_chain >= 2 else tr("三星：不撞牆＋連消一次")
+	if not is_endless and board.state == ABoard.State.PLAYING and board.streak >= 2:
+		txt = tr("連擊 ×%d 進行中") % board.streak  # 連擊還連著就看得到（2026-12-13）
+	elif not is_endless and board.chain_star and board.state == ABoard.State.PLAYING:
+		# 第 3 顆星的條件要看得到：還沒連擊夠就提醒，做到了打勾
+		txt = tr("連消 ✓") if board.best_streak >= ABoard.STAR_STREAK else tr("三星：不撞牆＋連擊 ×%d") % ABoard.STAR_STREAK
 	if Release.ATTEMPT_LIMIT and not is_daily and not is_custom and not is_night and not is_tower and not is_fest:
 		txt += (tr("　·　今日剩 %d 次") if txt != "" else tr("今日剩 %d 次")) % maxi(0, SaveData.attempts_left(proto, level_no))
 	return txt
@@ -1034,8 +1035,6 @@ func _on_tap(i: int) -> void:
 			view.keep = {}
 			if not reacts.is_empty() and _tip_once("tip_react"):
 				Ui.toast(self, tr("連鎖！消除後，剛好能湊成一組的方塊會自動滑出"), 2.4)
-			if board.combo_keep and int(res.get("streak", 0)) >= 2 and int(res.get("clears", 0)) > 0:
-				Ui.toast(self, "連擊 %d" % int(res["streak"]), 0.8)
 			await _anim_falls()
 			if res.has("bomb"):
 				_explode(int(res["bomb"]))
@@ -1043,11 +1042,15 @@ func _on_tap(i: int) -> void:
 				board.hearts += 1
 				Ui.toast(self, tr("蜂蜜罐：愛心 +1"), 1.0)
 			var any_clear := bool(res["cleared"]) or bool(res.get("pair", {}).get("cleared", false))
-			# 2026-11-26 開發者：取消連擊的大字與音效（主線與無限模式都不顯示；無限模式的連擊計分照舊）
-			# 2026-12-08 開發者：主線加連消——只跳一行小字、消除音調高一點，不放大字
-			if _chain_on and int(res.get("chain", 0)) >= 2:
-				Sfx.play("clear", 1.25)
-				Ui.toast(self, tr("連消！+%d") % (ABoard.CHAIN_STEP * (int(res["chain"]) - 1)), 0.8)
+			# 2026-11-26 開發者：取消連擊的大字與音效；2026-12-08 主線加連消，只跳一行小字、消除音調高一點
+			# 2026-12-13 第四版：連擊看得到才有感——連擊 ≥2 就跳字、消除音調隨連擊一路升上去
+			var st := int(res.get("streak", 0))
+			if st >= 2 and int(res.get("clears", 0)) > 0:
+				Sfx.play("clear", minf(1.1 + 0.12 * (st - 2), 1.7))
+				var combo_txt := tr("連擊 ×%d！") % st
+				if _chain_on:
+					combo_txt += tr("（連消 +%d）") % (ABoard.CHAIN_STEP * (st - 1))
+				Ui.toast(self, combo_txt, 0.9)
 			if _ftue_step >= 0:
 				_advance_ftue(any_clear)
 			if is_endless:
@@ -1801,9 +1804,8 @@ func _check_end() -> void:
 			if perfect:
 				first_perfect = SaveData.store.mark_perfect(proto, level_no)
 				# 選關排行榜：只記第一次完美過關的耗時（2026-11-27）
-				# 2026-12-09：連消加分一起記，排行成績 = 用時 − 連消加分；開著連消試玩旗標（規則不同）時不記
-				var trial_rules := board.combo_keep
-				if not trial_rules and SaveData.store.record_perfect_time(proto, level_no, _elapsed(), chain_pts):
+				# 2026-12-09：連消加分一起記，排行成績 = 用時 − 連消加分
+				if SaveData.store.record_perfect_time(proto, level_no, _elapsed(), chain_pts):
 					Leaderboard.submit_level_time(proto, level_no, _elapsed(), chain_pts)
 			new_best = SaveData.record_score(proto, level_no, score)
 			# 金幣依分數給，而且每關（每個難度）只有第一次過關才給（2026-11-23 修正重來會重複拿金幣）
@@ -1920,7 +1922,7 @@ func _check_end() -> void:
 			else:
 				body += "\n" + tr("打倒第 %d 章頭目：+%d 金幣") % [int(_boss["chapter"]), boss_bonus]
 		if board.chain_star and stars == 2 and board.hearts - board.refunded >= 3:
-			body += "\n" + tr("沒撞牆！再連消一次（連續兩下都消除）就有三顆星")
+			body += "\n" + tr("沒撞牆！連擊 ×%d（連續消除，中間最多隔 %d 下）就有三顆星") % [ABoard.STAR_STREAK, ABoard.STREAK_GAP]
 		body += _report_text()
 		_overlay = Ui.overlay(self, title, body, Ui.GOOD, btns, extra)
 		star_row.animate(0.7)

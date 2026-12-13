@@ -64,6 +64,7 @@ var moves := 0
 const CHAIN_STEP := 10   # 連消第 2 下 +10、第 3 下 +20…
 const CHAIN_CAP := 100   # 一關的連消加分上限
 const CHAIN_FROM := 6    # 主線第幾關起，第 3 顆星才看連消（前幾關還在學怎麼玩）
+const STAR_STREAK := 3   # 第 3 顆星要的連擊數（2026-12-13：連擊規則放寬後，2 連擊幾乎自動達成，改要 3）
 var chain := 0
 var best_chain := 0
 var chain_bonus := 0
@@ -72,14 +73,26 @@ var chain_star := false  # true = 第 3 顆星還要「至少連消一次」（�
 ##   train_exit  串滑出：點的方塊和它前方緊接著、同色同方向的方塊整串一起滑出（最前面那塊的路要通），一次進 2～3 塊
 ##   chain_react 連鎖：這一下有消除時，盤面上「現在路是通的」方塊自動滑出一塊，又消除就再來，最多 REACT_MAX 次
 ##               1 = 同色（剛消掉的顏色，字面版）；2 = 補對（滑進去會直接湊滿 3 個的方塊，同色優先）
-##   combo_keep  連擊：有消除、或讓托盤多出一對，都不算斷（關掉 = 只有連續消除才算）
 var train_exit := false
 var chain_react := 0
-var combo_keep := false
 const REACT_MAX := 3
 const TRAIN_KINDS: Array[int] = [Kind.NORMAL, Kind.KEY, Kind.QUESTION, Kind.BOMB]  # 能串在一起的方塊（顏色方向不會變、不綁定）
-var streak := 0       # 目前連擊（累計消掉幾組，規則見 combo_keep）
+## 連擊第四版（2026-12-13，開發者：「連擊還是不夠好，太難觸發」）：
+## 舊規則主線要「連續兩下都消除」、無限另有一套隔 3 步的 COMBO_GAP，兩邊不一致而且主線幾乎連不起來
+## （量測：會規劃的玩家平均最大連擊 1.74、只有 11% 的局連到 3）。現在兩邊共用一套：
+##   - 有消除 → streak 加上這一下消掉的組數
+##   - 沒消除 → 這一下讓托盤多出一對（streak_pair）也算有進展，連擊續著、寬限步數重算
+##   - 都沒有 → 還在 streak_gap 步寬限內就續著，超過才歸零；撞牆一律歸零
+## streak_gap = 0 且 streak_pair = false 就是舊的主線規則（模擬工具用來比較）
+## 2026-12-13 模擬（tools/combo_sim.gd，主線 100 關）：會規劃的玩家平均最大連擊 1.74 →
+## 寬限 1 步 3.76（連擊 ≥3 的局 11% → 69%）、再加「多一對」8.11（93%，等於整關不會斷，太寬）
+## → 採用寬限 1 步、不看托盤配對（規則最好懂：消除後下一下沒消到還留著，再下一下消到就接上）
+const STREAK_GAP := 1
+var streak_gap := STREAK_GAP
+var streak_pair := false  # 另一個試過的規則：沒消除但托盤多一對也不算斷（3.48／60%，和寬限 1 步接近）
+var streak := 0       # 目前連擊（累計消掉幾組）
 var best_streak := 0
+var _streak_idle := 0  # 上次有進展之後，連續幾下沒消除
 var max_clears := 0   # 單次點擊最多消幾組
 var state: int = State.PLAYING
 var lose_reason := ""
@@ -161,6 +174,7 @@ func reset() -> void:
 	chain_bonus = 0
 	streak = 0
 	best_streak = 0
+	_streak_idle = 0
 	max_clears = 0
 	collected = 0
 	state = State.PLAYING
@@ -337,6 +351,7 @@ func tap(i: int) -> Dictionary:
 		bumps += 1
 		chain = 0
 		streak = 0
+		_streak_idle = 0
 		if gentle_bumps:
 			history.pop_back()  # 盤面沒變，不留撤銷紀錄
 			return {"type": "bump", "block": who, "blocker": b, "dir": current_dir(who), "free": true}
@@ -396,15 +411,21 @@ func tap(i: int) -> Dictionary:
 	max_clears = maxi(max_clears, clears)
 	if clears > 0:
 		streak += clears
-	elif not (combo_keep and pair_count(buffer, buffer_rule) > pairs0):
-		streak = 0
+		_streak_idle = 0
+	elif streak_pair and pair_count(buffer, buffer_rule) > pairs0:
+		_streak_idle = 0  # 沒消除，但托盤多一對：算有進展，連擊續著
+	else:
+		_streak_idle += 1
+		if _streak_idle > streak_gap:
+			streak = 0
 	best_streak = maxi(best_streak, streak)
 	res["streak"] = streak
 	if clears > 0:
 		chain += 1
 		best_chain = maxi(best_chain, chain)
-		if chain >= 2:
-			chain_bonus = mini(CHAIN_CAP, chain_bonus + CHAIN_STEP * (chain - 1))
+		# 2026-12-13：連消加分改看連擊（streak），不再要求「連續兩下都消除」
+		if streak >= 2:
+			chain_bonus = mini(CHAIN_CAP, chain_bonus + CHAIN_STEP * (streak - 1))
 	else:
 		chain = 0
 	res["chain"] = chain
@@ -588,12 +609,13 @@ func expand_buffer() -> bool:
 
 
 ## 星數：過關時剩幾顆愛心（撞牆 0／1／2 次 → 3／2／1 星），撤銷退回來的愛心不算；過關至少 1 星
-## 2026-12-08：開了 chain_star 的關卡，第 3 顆星還要至少連消一次（連續兩次點擊都消除）
+## 2026-12-08：開了 chain_star 的關卡，第 3 顆星還要至少連消一次
+## 2026-12-13：連消條件改看連擊（best_streak ≥ STAR_STREAK），和新的連擊規則一致（原本看 best_chain 太難達成）
 func stars() -> int:
 	if state != State.WON:
 		return 0
 	var n := maxi(1, hearts - refunded)
-	return 2 if chain_star and n >= 3 and best_chain < 2 else n
+	return 2 if chain_star and n >= 3 and best_streak < STAR_STREAK else n
 
 
 ## 主線第 n 關的第 3 顆星要不要看連消：第 6 關起，而且這關確定有「不撞牆又連消」的走法
@@ -609,10 +631,11 @@ static func chain_feasible(d: Dictionary) -> bool:
 		return false
 	var b = load("res://scripts/proto_a/a_board.gd").new()
 	b.load_level(d)
+	b.train_exit = true  # 2026-12-13：照正式規則模擬
 	for i in sol:
 		if b.state != State.PLAYING or String(b.tap(int(i)).get("type", "")) != "exit":
 			return false
-	return b.state == State.WON and b.best_chain >= 2
+	return b.state == State.WON and b.best_streak >= STAR_STREAK
 
 
 func can_undo() -> bool:
@@ -634,6 +657,7 @@ func undo() -> bool:
 	chain_bonus = int(s.get("chain_bonus", 0))
 	streak = int(s.get("streak", 0))
 	best_streak = int(s.get("best_streak", 0))
+	_streak_idle = int(s.get("streak_idle", 0))
 	max_clears = int(s.get("max_clears", 0))
 	collected = int(s.get("collected", 0))
 	state = s["state"]
@@ -644,7 +668,7 @@ func undo() -> bool:
 
 
 func _snapshot() -> Dictionary:
-	return {"alive": alive, "buffer": buffer.duplicate(), "hearts": hearts, "bumps": bumps, "moves": moves, "chain": chain, "best_chain": best_chain, "chain_bonus": chain_bonus, "streak": streak, "best_streak": best_streak, "max_clears": max_clears, "collected": collected, "state": state, "lose_reason": lose_reason}
+	return {"alive": alive, "buffer": buffer.duplicate(), "hearts": hearts, "bumps": bumps, "moves": moves, "chain": chain, "best_chain": best_chain, "chain_bonus": chain_bonus, "streak": streak, "best_streak": best_streak, "streak_idle": _streak_idle, "max_clears": max_clears, "collected": collected, "state": state, "lose_reason": lose_reason}
 
 
 ## 托盤多燙：0 還好、1 開始升溫（剩 2 格）、2 危險（剩最後 1 格或滿了）

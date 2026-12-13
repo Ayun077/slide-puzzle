@@ -428,5 +428,6 @@
 		"target_smart": 0.33,
 		"smart_win_rate": 0.387
 	},
-	"preview": "bomb"
+	"preview": "bomb",
+	"chain": true
 }

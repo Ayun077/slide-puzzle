@@ -292,5 +292,6 @@
 		"greedy_win_rate": 0.1,
 		"target_smart": 0.14,
 		"smart_win_rate": 0.327
-	}
+	},
+	"chain": true
 }

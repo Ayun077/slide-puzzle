@@ -434,5 +434,6 @@
 		"traps_complete": false,
 		"solver_nodes": 1349
 	},
-	"preview": "bomb"
+	"preview": "bomb",
+	"chain": true
 }

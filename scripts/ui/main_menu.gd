@@ -964,23 +964,7 @@ func show_trial() -> void:
 	_header("試做關卡", show_settings)
 	var box := _scroll_box()
 	box.add_child(_wrap_label("還沒放進主線的試做關卡。玩完請告訴 Claude 感想。", 22, Ui.DIM))
-	# 連消改版試玩（2026-12-09）：串滑出（主線＋無限）與連鎖（無限）已正式上線，這裡只剩還在試的「連擊不斷」
-	box.add_child(_wrap_label("連消改版試玩（下一次開始關卡生效；開著時不記完美通關成績）", 24, Ui.TEXT))
-	var cf: Dictionary = SaveData.combo_flags()
-	for spec in [["keep", "連擊：托盤多一對也不算斷"]]:
-		var key: String = spec[0]
-		var on := int(cf.get(key, 0)) != 0
-		var cb := Ui.button(("［開］" if on else "［關］") + String(spec[1]), Vector2(0, 76), Ui.ACCENT if on else Ui.PANEL)
-		cb.add_theme_font_size_override("font_size", 20)
-		cb.pressed.connect(func() -> void:
-			var f: Dictionary = SaveData.combo_flags().duplicate()
-			if int(f.get(key, 0)) != 0:
-				f.erase(key)
-			else:
-				f[key] = 2 if key == "react" else true
-			SaveData.set_combo_flags(f)
-			show_trial())
-		box.add_child(cb)
+	# 2026-12-13：連消改版（串滑出、連鎖、連擊）全部成為正式規則，試玩旗標開關撤掉
 	var files := Array(DirAccess.get_files_at(TRIAL_DIR))
 	files.sort()
 	for f in files:
@@ -3202,7 +3186,7 @@ func _level_panel(proto: String, level: int) -> void:
 	var best := SaveData.store.best_score(proto, level)
 	box.add_child(Ui.label(tr("最佳分數 %s") % (Scoring.comma(best) if best > 0 else "—"), 24, Ui.TEXT))
 	if proto in ["a", "h"] and ABoard.chain_star_level(LevelLib.load_level(proto, level), level):
-		box.add_child(Ui.label(tr("三星：不撞牆＋連消一次"), 20, Ui.DIM))  # 2026-12-08 主線連消
+		box.add_child(Ui.label(tr("三星：不撞牆＋連擊 ×%d") % ABoard.STAR_STREAK, 20, Ui.DIM))  # 2026-12-08 主線連消、2026-12-13 改看連擊
 	_dialog = Ui.overlay(self, tr("第 %d 關") % level, "", Ui.ACCENT, [[tr("開始"), _start.bind(proto, level), Ui.ACCENT],
 		[tr("完美通關排行"), _level_rank.bind(proto, level)], [tr("返回"), _close_dialog]], box)
 

@@ -491,5 +491,6 @@
 		"states": 60040,
 		"traps_complete": false,
 		"solver_nodes": 162
-	}
+	},
+	"chain": true
 }

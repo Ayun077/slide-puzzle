@@ -1,5 +1,5 @@
 extends SceneTree
-## 主線連消檢查（2026-12-08）：找出每一關「不撞牆過關而且至少連消一次」的走法。
+## 主線連消檢查（2026-12-08；2026-12-13 改看連擊 best_streak、照串滑出規則模擬）：找出每一關「不撞牆過關而且至少連消一次」的走法。
 ##   godot --headless --path . --script res://tools/chain_check.gd [-- --write]
 ## 內建解本身就有連消的關卡不用標；內建解沒有、但把其中一步挪前挪後就有的，加 --write 會在關卡檔寫上 "chain": true。
 ## 有連消走法的關卡，第 3 顆星才加「至少連消一次」的條件（ABoard.chain_feasible）。
@@ -8,10 +8,11 @@ extends SceneTree
 func _wins_with_chain(ABoard, d: Dictionary, sol: Array) -> bool:
 	var b = ABoard.new()
 	b.load_level(d)
+	b.train_exit = true  # 2026-12-13：照正式規則模擬（串滑出已上線）
 	for i in sol:
 		if b.state != ABoard.State.PLAYING or String(b.tap(int(i)).get("type", "")) != "exit":
 			return false
-	return b.state == ABoard.State.WON and b.best_chain >= 2
+	return b.state == ABoard.State.WON and b.best_streak >= ABoard.STAR_STREAK
 
 
 func _init() -> void:

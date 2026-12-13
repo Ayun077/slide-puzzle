@@ -19,10 +19,8 @@ func _ready() -> void:
 		var q = JavaScriptBridge.eval("window.location.search", true)
 		if q is String and "test=1" in q:
 			test_unlock = true
-		# 連消改版試玩（2026-12-09）：?combo=1 開「連擊不斷」、?combo=0 關（會記在存檔，之後不帶參數也維持）；串滑出、連鎖已是正式規則
-		if q is String and "combo=1" in q:
-			set_combo_flags({"keep": true})
-		elif q is String and "combo=0" in q:
+		# 2026-12-13：連消改版（串滑出、連鎖、連擊）全部成為正式規則，?combo=0 只負責清掉舊存檔留下的旗標
+		if q is String and "combo=0" in q:
 			set_combo_flags({})
 	# CrazyGames 版：存檔以 Data Module 為準（SDK 通常在遊戲載完前就好了；還沒好就等一下再同步）
 	set_process(false)
@@ -30,7 +28,7 @@ func _ready() -> void:
 		set_process(true)
 
 
-## 連消改版試玩旗標，現在只剩 {keep}（ABoard.combo_keep）；舊存檔的 train／react 不再讀（已是正式規則）
+## 連消改版試玩旗標：串滑出、連鎖、連擊都已是正式規則，舊存檔留下的旗標一律不再讀（留著函式是為了 ?combo=0 清掉）
 func combo_flags() -> Dictionary:
 	return (store.data["settings"].get("combo_proto", {}) as Dictionary)
 

@@ -325,6 +325,5 @@
 		"traps_complete": false,
 		"solver_nodes": 30
 	},
-	"preview": "tie",
-	"chain": true
+	"preview": "tie"
 }
