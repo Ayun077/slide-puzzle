@@ -33,7 +33,7 @@
 
   // 古社修繕：只留「獎勵實力」的永久升級，不再賣「讓謎題變簡單」的東西
   const SHRINE_DEFS = [
-    { id: 'stele', name: '百鬼奉納碑', desc: '無傷封印（沒有發動失敗、沒用天眼通）的勾玉獎勵 +25 / 級，並提升結界師位階。', costs: [100, 220, 360] },
+    { id: 'stele', name: '百鬼奉納碑', desc: '一次封好（沒有發動失敗、沒用天眼通）的勾玉獎勵 +25 / 級，並提升結界師位階。', costs: [100, 220, 360] },
     { id: 'shoin', name: '社務所書庫', desc: '百鬼圖鑑「外傳」的閱讀費每級 −20 勾玉，滿級後免費看。', costs: [120, 260, 420] },
     { id: 'kura', name: '紅線蔵', desc: '道具的持有上限每級 +1（續命符、身代紙人、照膽鏡、淨鹽都算）。', costs: [140, 300, 480] },
     { id: 'ema', name: '繪馬掛', desc: '每日急件「重蓋朱印」的費用每級 −20 勾玉，滿級後免費重蓋。', costs: [110, 240, 400] }
@@ -53,7 +53,7 @@
     {
       id: 'katashiro', name: '身代紙人', cost: 120, base: 3, field: true,
       short: '擋一次失誤',
-      desc: '先掛在盤面上。下一次結界發動失敗由紙人替你受：不算失誤——主線保住無傷獎勵、每日保住朱印、夜巡不扣靈火。'
+      desc: '先掛在盤面上。下一次結界發動失敗由紙人替你受：不算失誤——主線保住「一次封好」的獎勵、每日保住朱印、夜巡不扣靈火。'
     },
     {
       id: 'kagami', name: '照膽鏡', cost: 70, base: 5, field: true,
@@ -3449,7 +3449,7 @@
     playToolbar.classList.add('hidden');
     victoryToolbar.classList.remove('hidden');
 
-    const flawlessNote = gotFlawless ? '・無傷' : '';
+    const flawlessNote = gotFlawless ? '・一次封好' : '';
     if (isEndlessMode) {
       const st = endlessRun.stage;
       if (endlessLamp) {
@@ -5705,7 +5705,7 @@
     document.getElementById('lampChar').textContent = LAMP_CHARS[info.idx];
     document.getElementById('lampTitle').textContent = `${LAMP_NAMES[info.idx]} 點亮`;
     document.getElementById('lampDesc').textContent = LAMP_LINES[info.idx];
-    document.getElementById('lampGain').innerHTML = info.earned > 0 ? `勾玉 <b>+${info.earned}</b>${info.flawless ? '（含無傷加成）' : ''}` : '今日已領過這盞燈';
+    document.getElementById('lampGain').innerHTML = info.earned > 0 ? `勾玉 <b>+${info.earned}</b>${info.flawless ? '（含一次封好加成）' : ''}` : '今日已領過這盞燈';
     document.getElementById('lampRow').innerHTML = [0, 1, 2].map((i) => lampEl(i, i <= info.idx, true)).join('');
     document.getElementById('lampNextBtn').textContent = `前往第 ${endlessRun.stage + 1} 夜`;
     lampOverlay.classList.add('open');
@@ -5725,7 +5725,7 @@
     const mmss = `${Math.floor(sec / 60) % 60}:${String(sec % 60).padStart(2, '0')}`;
     document.getElementById('dawnTime').textContent = hh > 0 ? `${hh}:${mmss.padStart(5, '0')}` : mmss;
     const lines = [
-      info.earned > 0 ? `天明之燈 勾玉 +${info.earned}${info.flawless ? '（含無傷加成）' : ''}` : '天明之燈（今日已領過）',
+      info.earned > 0 ? `天明之燈 勾玉 +${info.earned}${info.flawless ? '（含一次封好加成）' : ''}` : '天明之燈（今日已領過）',
       `御朱印帳記下第 ${meta.endless.dawns} 次天亮`
     ];
     if (info.newThread) lines.push('首次天亮：事務所多了一捲「曙線」');
@@ -5880,7 +5880,7 @@
     return sealed;
   }
 
-  /** 曾經無傷封印過的妖怪 */
+  /** 曾經一次封好（沒失誤、沒用天眼通）的妖怪 */
   function getFlawlessYokaiIds() {
     const out = new Set(Array.isArray(meta.flawlessYokai) ? meta.flawlessYokai : []);
     LEVELS.forEach((lvl) => {
@@ -6223,7 +6223,12 @@
     pFill.style.width = `${total ? (sealedIds.size / total) * 100 : 0}%`;
     pBar.appendChild(pFill);
     const pGold = document.createElement('span');
-    pGold.textContent = `無傷 ${YOKAI_CATALOG.filter((y) => flawlessIds.has(y.id)).length}`;
+    pGold.className = 'zk-gold-count';
+    const pSeal = document.createElement('i');
+    pSeal.className = 'zk-gold-mark';
+    pSeal.textContent = '封';
+    pGold.title = '一次封好';
+    pGold.append(pSeal, String(YOKAI_CATALOG.filter((y) => flawlessIds.has(y.id)).length));
     zukanProgress.append(pLabel, pBar, pGold);
     yokaiGallery.innerHTML = '';
     yokaiDetailBox.classList.add('hidden');
@@ -6346,8 +6351,7 @@
         ? `<img src="${y.img}" alt="${unlocked ? y.name : '未封印妖怪'}" />`
         : '<span class="zk-ek-noimg">？</span>'}
       <span class="zk-ek-name">${unlocked ? y.name : '？？？'}</span>
-      ${unlocked ? '<span class="zk-ek-seal">封</span>' : ''}
-      ${flawlessIds.has(y.id) ? '<span class="zk-ek-gold">無傷</span>' : ''}
+      ${unlocked ? `<span class="zk-ek-seal${flawlessIds.has(y.id) ? ' gold' : ''}">封</span>` : ''}
     `;
     el.addEventListener('click', () => {
       el.parentElement.querySelectorAll('.zk-ek.sel').forEach((e) => e.classList.remove('sel'));
@@ -6442,7 +6446,7 @@
     const lvls = levelsWithYokai(y.id);
     if (unlocked) {
       const after = lvls.filter((l) => clearedSet.has(l.id) && l.aftermath).map((l) => l.aftermath);
-      const flawNote = flawlessIds.has(y.id) ? '' : '<div class="yokai-detail-hint">無傷封印（不失誤、不用天眼通）可補上金色「無傷」印。</div>';
+      const flawNote = flawlessIds.has(y.id) ? '' : '<div class="yokai-detail-hint">沒失誤、也沒用天眼通，「封」會變成金印。</div>';
       yokaiDetailBox.innerHTML = `<strong>【${y.rank}】${y.name}（佔 ${y.sizeLabel} 格）</strong><br/>${y.lore}${y.taunt ? `<br/><span class="yokai-detail-quote">${y.taunt}</span>` : ''}`
         + after.map((t) => `<div class="yokai-detail-after"><span class="yokai-detail-after-tag">後日談</span>${t}</div>`).join('')
         + gaidenHtml(y)
@@ -6697,7 +6701,7 @@
       btn.innerHTML = `
         <div class="level-item-top">
           <span>第${idx + 1}話・${title}（${lvl.rows}×${lvl.cols}）</span>
-          <span class="cleared-tag">${tag}${cleared && meta.flawless.includes(lvl.id) ? '<span class="flawless-tag">無傷</span>' : ''}</span>
+          <span class="cleared-tag">${tag}${cleared && meta.flawless.includes(lvl.id) ? '<i class="zk-gold-mark" title="一次封好">封</i>' : ''}</span>
         </div>
         <div class="level-item-lore">${loreText}</div>
       `;

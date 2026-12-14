@@ -2558,12 +2558,6 @@ body { --thread: var(--vermilion); }
   0%, 100% { box-shadow: 0 0 0 rgba(233, 196, 106, 0); }
   50% { box-shadow: 0 0 12px rgba(233, 196, 106, 0.55); }
 }
-.flawless-tag {
-  margin-left: 5px;
-  padding: 0 4px;
-  border: 1px solid var(--gold);
-  font-size: 10px;
-}
 .zukan-prologue-btn {
   align-self: flex-start;
   height: 30px;
@@ -5520,7 +5514,7 @@ html[data-lang="en"] .zk-ek-name { text-orientation: mixed; font-size: 12px; let
 .zk-ek-seal {
   position: absolute;
   left: 8px;
-  bottom: 26px;
+  top: 14px;
   width: 26px;
   height: 26px;
   display: grid;
@@ -5531,18 +5525,24 @@ html[data-lang="en"] .zk-ek-name { text-orientation: mixed; font-size: 12px; let
   font: 800 13px var(--font-serif);
   transform: rotate(-8deg);
 }
-.zk-ek-gold {
-  position: absolute;
-  left: 6px;
-  top: 14px;
-  padding: 4px 2px;
-  writing-mode: vertical-rl;
-  border: 1.5px solid #b8862a;
-  color: #9a6c14;
-  background: rgba(255, 236, 180, 0.55);
-  font: 800 10px var(--font-serif);
-  letter-spacing: 0.1em;
+.zk-ek-seal.gold {
+  border-color: #a87516;
+  color: #fff6d8;
+  background: linear-gradient(135deg, #d9a93c, #a87516);
+  box-shadow: 0 1px 3px rgba(90, 60, 10, 0.45);
 }
+.zk-gold-count { display: inline-flex; align-items: center; gap: 5px; }
+.zk-gold-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  background: linear-gradient(135deg, #e6bd58, #a87516);
+  color: #2a1d10;
+  font: 800 10px var(--font-serif);
+  transform: rotate(-6deg);
+}
+.cleared-tag .zk-gold-mark { margin-left: 6px; vertical-align: 1px; }
 .zk-ek.sel::after {
   content: '';
   position: absolute;
