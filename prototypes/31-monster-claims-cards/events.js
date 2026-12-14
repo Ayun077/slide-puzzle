@@ -266,7 +266,7 @@ const RARE_EVENTS = [
   { id: 'rare_grudge', cond: 'denySame', who: 'dragon', noVerify: true, mood: 'angry',
     text: '「你已經連續拒我兩次了！今天不給個交代，我就拆了你的招牌！」',
     left: { label: '請保全架出去', fx: { c: -1, t: 2 }, after: '大吵一架驚動整條街！保戶心寒退保，勇者循著火藥味逼近。' },
-    right: { label: '賠禮道歉＋補貼 2G', fx: { g: -2 }, after: '掏出 2G 賠禮才把對方安撫下來，好險招牌保住了。' } }
+    right: { label: '賠禮道歉＋補貼', fx: { g: -2 }, after: '掏出 2G 賠禮才把對方安撫下來，好險招牌保住了。' } }
 ];
 
 const ENDINGS = {
