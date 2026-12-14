@@ -449,10 +449,10 @@
   if (meta.refund > 0 && !meta.refundSeen) saveMeta();
   let hintTimer = null;
   let errorFlashCells = new Set();
-  const LINK_SEEN_KEY = 'kekkai_seal_link_seen_v1';
   const SEAL_SEEN_KEY = 'kekkai_seal_daily_seal_seen_v1';
   const TUTORIAL_SEEN_KEY = 'kekkai_seal_tutorial_v1';
-  let tutStep = 0; // 0 = off, 1..4 = interactive Level 1 onboarding
+  const COACH2_SEEN_KEY = 'kekkai_seal_coach2_v1'; // 第 2 話的推理帶路
+  const TIPS_SEEN_KEY = 'kekkai_seal_tips_v1'; // 已經講解過的機關
 
   // Drag painting state
   let isDragging = false;
@@ -616,6 +616,8 @@
 
   function getFreeHints() {
     const buff = meta.cat && meta.cat.buff;
+    // 前 5 話還在學規則：天眼通不限次數
+    if (isStoryMode() && currentLevelIdx < 5) return 99;
     const extra = (buff && buff.left > 0 && (buff.type === 'freeHint' || buff.type === 'double')) ? 1 : 0;
     return BASE_FREE_HINTS + extra;
   }
@@ -1034,9 +1036,11 @@
 
     let clueViolated = false;
     let talismanOk = 0;
+    let firstBadClue = null; // 失敗時拿來當例子講給玩家聽
     const talismanTotal = (lvl.clues || []).length;
     for (const clue of lvl.clues || []) {
       const cnt = countCellEdges(H, V, clue.r, clue.c);
+      if ((!firstBadClue || (!firstBadClue.cnt && cnt)) && (clue.liar ? cnt === clue.val : cnt !== clue.val)) firstBadClue = { val: clue.val, liar: !!clue.liar, cnt };
       if (clue.liar ? cnt !== clue.val : cnt === clue.val) talismanOk++;
       if (clue.liar) {
         if (cnt === clue.val) {
@@ -1081,25 +1085,25 @@
     } else if (!hasEdges) {
       statusText = '紅線未拉・妖怪在偷笑';
     } else if (!singleLoop) {
-      statusText = '紅線未閉合';
+      statusText = '還沒連成一塊';
       statusClass = 'warn';
     } else {
-      statusText = '紅線閉合・可嘗試發動';
+      statusText = '已連成一塊';
       statusClass = 'ready';
     }
     // 數字就是「封印符」：每張符都生效，結界才成立。
     // 進度直接顯示出來，讓玩家知道光圈住妖怪還不夠。
     if (!isWon && hasEdges && talismanTotal > 0) {
       statusText = singleLoop
-        ? `紅線閉合・封印符 ${talismanOk}／${talismanTotal}`
-        : `紅線未閉合・封印符 ${talismanOk}／${talismanTotal}`;
+        ? `已連成一塊・符紙 ${talismanOk}／${talismanTotal}`
+        : `還沒連成一塊・符紙 ${talismanOk}／${talismanTotal}`;
     }
 
     // 發動失敗時才使用的原因說明
     if (!hasEdges) {
-      failReason = '線都還沒拉，你要用空氣封印嗎？先點格子圈出封印區。';
+      failReason = '線都還沒拉，你要用空氣封印嗎？先點格子圈起來。';
     } else if (!singleLoop) {
-      failReason = '紅線斷成兩圈或打結了，要一圈到底才算數。';
+      failReason = '圈起來的格子要連成一塊：中間不能有洞，也不能只有角碰到角。';
     } else if (!catsOk) {
       const firstCat = (lvl.cats || [])[0];
       const meTrapped = firstCat && trappedCats.some(([r, c]) => r === firstCat[0] && c === firstCat[1]);
@@ -1121,10 +1125,10 @@
     } else if (waterCrossed) {
       failReason = '紅線泡到水了，青色水流（✕）那條邊不能走。';
     } else if (!cluesOk) {
-      const hasLiar = (lvl.clues || []).some((cl) => cl.liar);
-      failReason = hasLiar
-        ? `封印符只生效 ${talismanOk}／${talismanTotal} 張：符上的數字＝四周紅線條數。紫色狐面符是假的，條數要「不等於」它。`
-        : `封印符只生效 ${talismanOk}／${talismanTotal} 張：符上的數字＝四周紅線條數，光圈住妖怪不夠。`;
+      const left = talismanTotal - talismanOk;
+      failReason = firstBadClue.liar
+        ? `有符紙條數不對。狐面符在說謊，寫 ${firstBadClue.val} 的那張偏偏就有 ${firstBadClue.cnt} 條紅線，要讓它不是這個數。`
+        : `閃紅的 ${left} 張符紙條數不對。像寫 ${firstBadClue.val} 的那張，現在有 ${firstBadClue.cnt} 條紅線。`;
     }
 
     if (!isWon && solved) {
@@ -1175,8 +1179,11 @@
     } else {
       currentLevelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
       activeLevel = LEVELS[currentLevelIdx];
+      // 第 1 話之前先做三個小練習（看過教學的人不會再遇到）
+      if (currentLevelIdx === 0 && !seenFlag(TUTORIAL_SEEN_KEY) && drillIdx < DRILLS.length) activeLevel = DRILLS[drillIdx];
     }
     const lvl = activeLevel;
+    setupCoach(lvl);
     grid = Array.from({ length: lvl.rows }, () => Array(lvl.cols).fill(0));
     // 妖怪一定在圈內、墨丸一定在圈外：開局就幫玩家定好，不必再點
     for (let r = 0; r < lvl.rows; r++) {
@@ -1223,27 +1230,21 @@
     if (isDailyMode) levelIndicator.textContent = '每日';
     else if (isEndlessMode) levelIndicator.textContent = `第${endlessRun.stage}夜`;
     else if (isCatalogMode) levelIndicator.textContent = '百鬼委託';
+    else if (isDrill()) levelIndicator.textContent = `練習 ${drillIdx + 1}／${DRILLS.length}`;
     else levelIndicator.textContent = `第${currentLevelIdx + 1}話`;
     updateNightStrip();
     stageChapter.textContent = lvl.chapterTitle;
     stageTitle.textContent = lvl.title;
     // 委託簡訊在現身卡與開場劇情已經講過，盤面上方不再常駐；
     // 僅第 1 關（且無妖術）保留操作提示，其餘關卡收合以放大棋盤呼吸感
-    stageSubtitle.textContent = '圈住妖怪，並讓每張符紙上的數字都生效';
-    const showSubtitle = !isDailyMode && !isEndlessMode && currentLevelIdx === 0 && Solver.getRuleList(lvl).length === 0;
+    stageSubtitle.textContent = '讓每張符紙都蓋上章';
+    const showSubtitle = !isDrill() && !isDailyMode && !isEndlessMode && currentLevelIdx === 0 && Solver.getRuleList(lvl).length === 0;
     stageSubtitle.classList.toggle('hidden', !showSubtitle);
 
     if (lvl.catLine && !isDailyMode && !isEndlessMode) {
-      // 主線的紅繩關已經解說過，每日／無盡就不再重講
-      if ((lvl.links || []).length) localStorage.setItem(LINK_SEEN_KEY, '1');
       catDialogueText.textContent = lvl.catLine;
       catDialogueBar.classList.remove('hidden');
       catDialogueBar.classList.add('collapsed');
-    } else if ((lvl.links || []).length && !localStorage.getItem(LINK_SEEN_KEY)) {
-      // 第一次遇到結緣符：墨丸解釋一次，之後規則說明裡查得到
-      localStorage.setItem(LINK_SEEN_KEY, '1');
-      catDialogueText.textContent = '「看到那條紅繩了嗎？綁在一起的兩格是一家人——要嘛一起圈進來，要嘛一起留在外面。繩子中間斷掉的是斷緣符，兩頭剛好相反：一個在裡面、一個在外面。」';
-      catDialogueBar.classList.remove('hidden', 'collapsed');
     } else if (isDailyMode && meta.daily.lastDate !== getTodayKey() && !localStorage.getItem(SEAL_SEEN_KEY)) {
       // 第一次玩計分版每日急件：說明朱印怎麼算
       localStorage.setItem(SEAL_SEEN_KEY, '1');
@@ -1264,11 +1265,6 @@
       yokaiRuleBar.classList.add('hidden');
     }
 
-    if (currentLevelIdx === 0 && !isDailyMode && !isEndlessMode && !isCatalogMode && !localStorage.getItem(TUTORIAL_SEEN_KEY)) {
-      tutStep = 1;
-    } else if (currentLevelIdx !== 0 || isDailyMode || isEndlessMode || isCatalogMode) {
-      tutStep = 0;
-    }
     updateSpiritPowerUI();
     updateHintButton();
     if (Audio && typeof Audio.setBgmTrack === 'function') {
@@ -1277,7 +1273,9 @@
     renderBoard();
 
     // 換到新的關卡才播放妖怪現身（重置、重玩不播）
-    if (lvl.id !== lastAppearId) {
+    if (isDrill()) {
+      hideYokaiAppear();
+    } else if (lvl.id !== lastAppearId) {
       lastAppearId = lvl.id;
       showYokaiAppear(lvl);
     }
@@ -1461,7 +1459,7 @@
   let fudaStampedPrev = new Set();
   let fudaStampedNow = new Set();
 
-  function renderBoard(pulseCell = null, rippleCell = null) {
+  function renderBoard(pulseCell = null, rippleCell = null, lookCell = null) {
     const lvl = activeLevel;
     fudaStampedNow = new Set();
     const { rows, cols } = lvl;
@@ -1474,18 +1472,16 @@
     const { H, V, adj, hasEdges, singleLoop, solved, spiritsOk, catsOk, edgesOk, cluesOk, ruleBroken, linkBroken, talismanOk, talismanTotal, statusText, statusClass } = evalRes;
     statusPill.textContent = statusText;
     statusPill.className = `status-pill ${statusClass}`;
-    castBtn.classList.toggle('loop-ready', hasEdges && singleLoop && !isWon);
-    castBtn.classList.toggle('seal-ready', solved && !isWon);
+    const castOk = !isWon && (!isDrill() || drillGoalMet());
+    castBtn.classList.toggle('loop-ready', hasEdges && singleLoop && castOk);
+    castBtn.classList.toggle('seal-ready', solved && castOk);
     appShell.classList.toggle('loop-resonant', hasEdges && singleLoop);
     if (sealChecklist) {
-      const pills = [
-        { lbl: '單一閉合', ok: hasEdges && singleLoop },
-        { lbl: '妖怪入陣', ok: spiritsOk && catsOk }
-      ];
-      if (talismanTotal > 0) pills.push({ lbl: `符數 ${talismanOk}/${talismanTotal}`, ok: cluesOk });
+      const pills = [{ lbl: '連成一塊', ok: hasEdges && singleLoop }];
+      if (talismanTotal > 0) pills.push({ lbl: `符紙 ${talismanOk}/${talismanTotal}`, ok: cluesOk });
       if (Solver.getRuleList(lvl).length) pills.push({ lbl: '妖術', ok: !ruleBroken });
       if ((lvl.links || []).length) pills.push({ lbl: '紅繩', ok: !linkBroken });
-      if ((lvl.fixedEdges || []).length || (lvl.blockedEdges || []).length) pills.push({ lbl: '禁區鳥居', ok: edgesOk });
+      if ((lvl.fixedEdges || []).length || (lvl.blockedEdges || []).length) pills.push({ lbl: '鳥居水流', ok: edgesOk });
       sealChecklist.innerHTML = pills.map((it) => `<span class="seal-chk${it.ok ? ' ok' : ''}">${it.ok ? '<span>✓ </span>' : ''}<span>${it.lbl}</span></span>`).join('');
     }
     const curRuleList = Solver.getRuleList(lvl);
@@ -1678,7 +1674,7 @@
           if (clue.liar) {
             clueCls = edgeCnt === clue.val && hasAnyEdgeAround(grid, r, c, rows, cols) ? 'clue-error' : 'clue-liar';
           } else {
-            if (edgeCnt === clue.val && (st === 1 || edgeCnt > 0 || (clue.val === 0 && st === 2))) {
+            if (edgeCnt === clue.val) {
               clueCls = 'clue-satisfied';
             } else if (edgeCnt > clue.val) {
               clueCls = 'clue-error';
@@ -1715,6 +1711,7 @@
             txt.textContent = String(clue.val);
             fudaWrap.appendChild(txt);
           }
+          if (!clue.liar && clueCls !== 'clue-satisfied') fudaWrap.appendChild(createFudaPips(x + CELL / 2, y + CELL / 2 + 13, clue.val, edgeCnt));
           cellGroup.appendChild(fudaWrap);
           // 玩家把這張符紙劃掉了：「數過了，別再回頭數」。斜線畫在淡掉的符紙外面才看得清楚
           if (doneClues.has(`${r},${c}`) && !isWon) {
@@ -2111,31 +2108,19 @@
     }
     boardSvg.appendChild(toriiGroup);
 
-    // Level 1 interactive tutorial cell ring + coach sync
-    updateTutorialUI(evalRes);
-    if (tutStep > 0 && tutStep <= 4 && !isWon) {
-      let targets = [];
-      if (tutStep === 1 && lvl.yokai) {
-        for (let dr = 0; dr < lvl.yokai.h; dr++) for (let dc = 0; dc < lvl.yokai.w; dc++) targets.push([lvl.yokai.r + dr, lvl.yokai.c + dc]);
-      } else if (tutStep === 2 && (lvl.clues || []).length) {
-        const cl = lvl.clues.find((x) => x.val === 2) || lvl.clues[0];
-        targets.push([cl.r, cl.c]);
-      } else if (tutStep === 3) {
-        for (const [sr, sc] of [[1, 2], [2, 1]]) {
-          if (sr < lvl.rows && sc < lvl.cols && grid[sr][sc] !== 1) targets.push([sr, sc]);
-        }
-      } else if (tutStep === 4 && (lvl.cats || []).length) {
-        for (const [cr, cc] of lvl.cats) targets.push([cr, cc]);
-      }
-      for (const [tr, tc] of targets) {
+    // 教學框：框出現在講的那幾格、那幾條邊
+    const coach = updateCoachUI(evalRes) || (lookCell && { rings: [lookCell] });
+    if (coach) {
+      for (const [tr, tc] of coach.rings || []) {
         boardSvg.appendChild(createSvgEl('rect', {
-          x: PAD + tc * CELL + 3,
-          y: PAD + tr * CELL + 3,
-          width: CELL - 6,
-          height: CELL - 6,
-          rx: 9,
-          class: 'tut-cell-ring',
-          'pointer-events': 'none'
+          x: PAD + tc * CELL + 3, y: PAD + tr * CELL + 3, width: CELL - 6, height: CELL - 6, rx: 9,
+          class: 'tut-cell-ring', 'pointer-events': 'none'
+        }));
+      }
+      for (const e of coach.edges || []) {
+        const { x1, y1, x2, y2 } = edgeCoords(e);
+        boardSvg.appendChild(createSvgEl('circle', {
+          cx: (x1 + x2) / 2, cy: (y1 + y2) / 2, r: CELL * 0.36, class: 'tut-cell-ring', 'pointer-events': 'none'
         }));
       }
     }
@@ -2379,6 +2364,19 @@
     return g;
   }
 
+  /** 符紙下緣的小點：實心＝已有的紅線、空心＝還缺、紅色＝多出來的 */
+  function createFudaPips(cx, cy, need, have) {
+    const g = createSvgEl('g', { 'pointer-events': 'none', class: 'fuda-pips' });
+    const n = Math.max(need, have);
+    for (let i = 0; i < n; i++) {
+      g.appendChild(createSvgEl('circle', {
+        cx: cx + (i - (n - 1) / 2) * 7, cy, r: 2.5,
+        class: i >= need ? 'pip over' : (i < have ? 'pip on' : 'pip')
+      }));
+    }
+    return g;
+  }
+
   /** 貓形式神：墨丸剪出來的紙貓，規則與墨丸相同（避） */
   function createPaperCatIcon(cx, cy, warned, vermCol, goldCol, bgShellCol) {
     const g = createSvgEl('g', { transform: `translate(${cx}, ${cy - 3})`, 'pointer-events': 'none' });
@@ -2588,6 +2586,7 @@
     if (newVal === 1) Audio.playSeal();
     else if (newVal === 2) Audio.playSafe();
     else Audio.playClear();
+    if (isDrill() || coachLv) hideHintToast();
     renderBoard(null, { r, c, val: newVal });
     return true;
   }
@@ -2665,9 +2664,9 @@
           + '<span class="tap-arrow">→</span>'
           + '<span class="tap-step"><span class="brush-mark mark-pin"></span>釘住</span>'
           + '<span class="tap-arrow">→</span><span class="tap-step">清掉</span>'
-        : '<span class="tap-step"><span class="brush-mark mark-seal"></span>封印</span>'
+        : '<span class="tap-step"><span class="brush-mark mark-seal"></span>圈</span>'
           + '<span class="tap-arrow">→</span>'
-          + '<span class="tap-step"><span class="brush-mark mark-safe"></span>安全</span>'
+          + '<span class="tap-step"><span class="brush-mark mark-safe"></span>不圈</span>'
           + '<span class="tap-arrow">→</span><span class="tap-step">清空</span>';
     }
     if (boardSvg) boardSvg.classList.toggle('memo-brush', brushMode === 'memo');
@@ -2834,102 +2833,231 @@
   }
 
 
-  function updateTutorialUI(evalRes) {
-    if (!tutorialCoach) return;
-    if (tutStep <= 0 || isWon || currentLevelIdx !== 0 || isDailyMode || isEndlessMode || isCatalogMode) {
-      tutorialCoach.classList.add('hidden');
-      castBtn.classList.remove('tut-spotlight');
-      if (sealChecklist) sealChecklist.classList.remove('tut-spotlight');
-      return;
+  // ---------- 新手教學 ----------
+  // 一、第 1 話之前的三個 3×3 小練習：一次只教一件事，做對就按「結界發動」過關，不算失誤。
+  // 二、第 1、2 話有墨丸帶著想。
+  // 三、之後每種機關第一次出現時講一句，按「知道了」收起。
+  const DRILL_YOKAI = { id: 'chochin', w: 1, h: 1 };
+  const DRILLS = [
+    { id: 'drill-1', title: '拉一圈紅線', rows: 3, cols: 3, clues: [], yokai: { ...DRILL_YOKAI, r: 1, c: 0 }, goal: [1, 1] },
+    { id: 'drill-2', title: '數字是什麼', rows: 3, cols: 3, clues: [{ r: 1, c: 1, val: 2 }], yokai: { ...DRILL_YOKAI, r: 1, c: 0 } },
+    { id: 'drill-3', title: '圈外也要數', rows: 3, cols: 3, clues: [{ r: 0, c: 1, val: 1 }, { r: 0, c: 2, val: 1 }, { r: 2, c: 0, val: 0 }], yokai: { ...DRILL_YOKAI, r: 1, c: 1 } }
+  ].map((d) => ({ ...d, chapter: 1, chapterTitle: '開工前練習', cats: [], fixedEdges: [], blockedEdges: [], noRule: true }));
+  let drillIdx = 0;
+  let coachLv = 0; // 1、2＝正在帶第幾話
+  let coachSub = 0; // 帶路到第幾句
+  let tipQueue = []; // 這一關要介紹的新機關
+
+  function seenFlag(key) {
+    try { return localStorage.getItem(key) === '1'; } catch { return true; }
+  }
+  function setFlag(key) {
+    try { localStorage.setItem(key, '1'); } catch {}
+  }
+  function isDrill() {
+    return DRILLS.includes(activeLevel);
+  }
+  function isStoryMode() {
+    return !isDailyMode && !isEndlessMode && !isCatalogMode;
+  }
+
+  /** 這一關用到哪些機關 */
+  function levelFeatures(lvl) {
+    const links = lvl.links || [];
+    return {
+      torii: (lvl.fixedEdges || []).length > 0,
+      water: (lvl.blockedEdges || []).length > 0,
+      liar: (lvl.clues || []).some((c) => c.liar),
+      link: links.some((x) => x.same !== false),
+      cut: links.some((x) => x.same === false),
+      fog: (lvl.fogCells || []).length > 0,
+      rule: Solver.getRuleList(lvl).length > 0
+    };
+  }
+
+  function loadTips() {
+    try { return new Set(JSON.parse(localStorage.getItem(TIPS_SEEN_KEY) || '[]')); } catch { return new Set(); }
+  }
+
+  function setupCoach(lvl) {
+    coachLv = 0;
+    coachSub = 0;
+    tipQueue = [];
+    const story = isStoryMode();
+    appShell.classList.toggle('is-drill', isDrill());
+    // 前幾話先不擺記號筆與道具，畫面上只留學規則要用的東西
+    appShell.classList.toggle('is-early', story && clearedSet.size < 4);
+    if (isDrill()) return;
+    if (story && currentLevelIdx === 0 && !seenFlag(TUTORIAL_SEEN_KEY)) coachLv = 1;
+    else if (story && currentLevelIdx === 1 && !seenFlag(COACH2_SEEN_KEY) && !clearedSet.has(lvl.id)) coachLv = 2;
+    if (coachLv) return;
+    // 已經過過同類關卡的老玩家不再講
+    const known = loadTips();
+    for (const l of LEVELS) {
+      if (!clearedSet.has(l.id)) continue;
+      const f = levelFeatures(l);
+      for (const k of Object.keys(f)) if (f[k]) known.add(k);
     }
+    const feat = levelFeatures(lvl);
+    if (story && currentLevelIdx === 2 && !clearedSet.has(lvl.id)) feat.hint = true;
+    tipQueue = Object.keys(feat).filter((k) => feat[k] && !known.has(k));
+  }
+
+  function tipState(key) {
     const lvl = activeLevel;
-    const clue2 = lvl && (lvl.clues || []).find((x) => x.val === 2);
-    // Auto-advance Step 2 -> Step 3 once clue "2" cell is sealed
-    if (tutStep === 2 && clue2 && grid[clue2.r][clue2.c] === 1) {
-      tutStep = 3;
-    }
-    // 玩家把「2」又改掉了：退回步驟 2
-    if (tutStep === 3 && clue2 && grid[clue2.r][clue2.c] !== 1) {
-      tutStep = 2;
-    }
-    // Auto-advance Step 3 -> Step 4 once the 2x2 loop is completed
-    if (tutStep === 3 && ((evalRes && evalRes.solved) || (grid[1] && grid[2] && grid[1][1] === 1 && grid[1][2] === 1 && grid[2][1] === 1 && grid[2][2] === 1))) {
-      tutStep = 4;
-    }
-    tutorialCoach.classList.remove('hidden');
-    if (sealChecklist) sealChecklist.classList.toggle('tut-spotlight', tutStep === 5);
-    castBtn.classList.toggle('tut-spotlight', tutStep === 6);
-    tutStepBadge.textContent = `教學 ${tutStep}/6`;
-    // 「2」這張符現在被紅線壓住幾邊：教學直接把數到的邊數講出來
-    let pressed = 0;
-    if (clue2) {
-      const er = evalRes || evaluateBoard();
-      if (er && er.H && er.V) pressed = countCellEdges(er.H, er.V, clue2.r, clue2.c);
-    }
-    if (tutStep === 1) {
-      tutMsg.textContent = '【步驟 1｜結界是什麼】妖怪一定要關進結界，所以它的格子開局就封好了——四周那圈紅線就是結界。你要做的只有一件事：決定還有哪些格子要一起圈進來，紅線會自己沿著外緣長出來。';
-      tutNextBtn.textContent = '下一步';
-      tutNextBtn.classList.remove('hidden');
-    } else if (tutStep === 2) {
-      tutMsg.textContent = `【步驟 2｜符紙要壓幾邊】符紙是釘住結界的鎮符，數字＝它要被紅線壓住幾條邊。壓太少，妖怪會從那裡撐開結界；壓太多，符紙會被勒破。發光的「2」現在被壓住 ${pressed} 邊——點它，把它圈進結界看看。`;
-      tutNextBtn.classList.add('hidden');
-    } else if (tutStep === 3) {
-      tutMsg.textContent = pressed > 2
-        ? `【步驟 3｜一圈到底】「2」現在被壓住 ${pressed} 邊，太多了，符紙變紅。把發光的格子也圈進來：圈內相鄰的兩格之間不會有紅線，「2」被壓住的邊就會變少。結界也要連成一整圈，不能分成兩塊。`
-        : `【步驟 3｜一圈到底】結界必須連成一整圈，不能分成兩塊。把發光的格子也圈進來，讓「2」剛好被壓住 2 邊（現在 ${pressed} 邊）。`;
-      tutNextBtn.classList.add('hidden');
-    } else if (tutStep === 4) {
-      tutMsg.textContent = '【步驟 4｜墨丸在外】墨丸是你的式神，不能被封進去，所以牠的格子開局就標成「安全（圈外）」。其他你確定在圈外的格子，也可以點第 2 下標成安全幫自己推理，點第 3 下清除。';
-      tutNextBtn.textContent = '下一步';
-      tutNextBtn.classList.remove('hidden');
-    } else if (tutStep === 5) {
-      tutMsg.textContent = '【步驟 5｜檢查過關條件】看看下方三個條件：「單一閉合」是一圈到底、「妖怪入陣」是圈住妖怪又讓墨丸留在外面、「符數」是數字全達標——全部蓋上紅印就代表成功！卡關時也能按下方「天眼通」拿提示。';
-      tutNextBtn.textContent = '下一步';
-      tutNextBtn.classList.remove('hidden');
-    } else {
-      tutMsg.textContent = '【步驟 6｜結界發動】所有條件都達成囉！點一下發光的「結界發動」印章，收服提燈小僧吧！';
-      tutNextBtn.classList.add('hidden');
+    const links = (same) => (lvl.links || []).filter((x) => (x.same !== false) === same).flatMap((x) => [x.a, x.b]);
+    switch (key) {
+      case 'hint':
+        return { msg: '接下來換你自己推。看不出來就按「天眼通」，它會告訴你下一格和原因。前 5 話不限次數。', spot: 'hint' };
+      case 'torii':
+        return { msg: '新東西：鳥居。紅線一定要走這條邊，所以鳥居兩側的格子，一個圈、一個不圈。鳥居在盤面最外緣的話，裡面那格一定要圈。', edges: lvl.fixedEdges };
+      case 'water':
+        return { msg: '新東西：水流。這條邊不能有紅線，所以兩側的格子要嘛都圈，要嘛都不圈。', edges: lvl.blockedEdges };
+      case 'liar':
+        return { msg: '新東西：狐面符，它在說謊。紅線條數是幾條都行，就是不能等於它寫的數字。', rings: lvl.clues.filter((c) => c.liar).map((c) => [c.r, c.c]) };
+      case 'link':
+        return { msg: '新東西：紅繩。綁在一起的兩格，要圈就一起圈，不圈就都不圈。', rings: links(true) };
+      case 'cut':
+        return { msg: '新東西：斷掉的紅繩。兩頭的格子，一個圈、一個不圈。', rings: links(false) };
+      case 'fog':
+        return { msg: '新東西：白霧。霧裡不給數字，用旁邊的數字推就好。', rings: lvl.fogCells };
+      default:
+        return { msg: '有些妖怪會多加一條規矩，叫「妖術」。這一關的寫在盤面上方，點一下看完整說明，做到了會顯示「已達標」。', spot: 'rule' };
     }
   }
 
-  if (tutNextBtn) {
-    tutNextBtn.addEventListener('click', () => {
-      if (tutStep === 1) { tutStep = 2; renderBoard(); }
-      else if (tutStep === 4) { tutStep = 5; renderBoard(); }
-      else if (tutStep === 5) { tutStep = 6; renderBoard(); }
-    });
+  /** 現在該講哪一句、框哪裡；沒有要講的就回傳 null */
+  function coachState(res) {
+    if (isWon) return null;
+    const on = (r, c) => grid[r] && grid[r][c] === 1;
+    const cnt = (r, c) => countCellEdges(res.H, res.V, r, c);
+    const castMsg = { spot: 'cast' };
+    if (isDrill()) {
+      const badge = '練習';
+      if (drillIdx === 0) {
+        if (on(1, 1) && res.singleLoop) return { badge, msg: '紅線自己圍過去了。你只要選格子，不用畫線。按「結界發動」過關。', ...castMsg };
+        if (grid[1][1] === 2) return { badge, msg: '多點了一下，變成「不圈」的記號。再點兩下就圈回來。', rings: [[1, 1]] };
+        return { badge, msg: '紅線圍住妖怪，就是結界。點一下發光的格子，把它也圈進來。', rings: [[1, 1]] };
+      }
+      if (drillIdx === 1) {
+        const n = cnt(1, 1);
+        if (res.solved) return { badge, msg: '剛好 2 條，符紙蓋章了！每張符紙都蓋到章就過關。按「結界發動」。', ...castMsg };
+        if (!on(1, 1)) return { badge, msg: `數字＝這一格的四個邊，要有幾條紅線。這張要 2 條，現在 ${n} 條。先點它，把它圈進來。`, rings: [[1, 1]] };
+        if (n > 2) return { badge, msg: `現在 ${n} 條，太多了。把隔壁也圈進來，兩格中間的那條線就會消失。`, rings: [[1, 2]] };
+        return { badge, msg: res.singleLoop ? `這張要 2 條，現在 ${n} 條。再調整看看。` : '圈起來的格子要連成一塊，不能分開。' };
+      }
+      if (res.solved) return { badge, msg: '對了！圈它下面那格，線就剛好貼到它的邊上。按「結界發動」。', ...castMsg };
+      if (coachSub === 0) return { badge, msg: '沒圈的格子，數字一樣要算。左下角的 0：四邊都不能有線，所以它旁邊的格子都不圈。', rings: [[2, 0]], next: '下一步' };
+      return { badge, msg: '右上角的 1 還缺 1 條線。圈它旁邊的哪一格，線才會貼到它？', rings: [[0, 2]] };
+    }
+    if (coachLv === 1) {
+      const badge = '第 1 話';
+      if (res.solved) return { badge, msg: '六張符紙都蓋章了。按「結界發動」，收服提燈小僧！', ...castMsg };
+      if (coachSub === 0) return { badge, msg: '正式上工！我跟紙貓身上有「避」字，一定留在紅線外面。', rings: activeLevel.cats, next: '下一步' };
+      const n = cnt(2, 2);
+      if (!on(2, 2)) return { badge, msg: `這張 2 的四邊要有 2 條線，現在 ${n} 條。先把它圈進來。`, rings: [[2, 2]] };
+      const gap = [[1, 2], [2, 1]].filter(([r, c]) => !on(r, c));
+      if (!res.singleLoop) return { badge, msg: '紅線變成兩塊了。結界只能有一塊，把中間的格子圈進來連起來。', rings: gap };
+      if (gap.length) return { badge, msg: `連成一塊了！這張 2 現在 ${n} 條，還多 1 條。再圈一格，讓它少一條。`, rings: gap };
+      return { badge, msg: '還有符紙沒蓋章，多圈的格子點一下就能取消。看符紙下面的小點：空心是還缺線，紅色是太多。' };
+    }
+    if (coachLv === 2) {
+      const badge = '第 2 話';
+      if (res.solved) return { badge, msg: '全部蓋章了，你自己推出來的。按「結界發動」！', ...castMsg };
+      if (coachSub === 0) return { badge, msg: '先找 0 下手。0 的四邊都不能有線，所以框起來的這一片全都不圈。', rings: [[0, 2], [1, 2], [1, 3], [0, 3], [2, 3], [2, 2]], next: '下一步' };
+      if (coachSub === 1) return { badge, msg: '怕忘記的話，在不圈的格子連點兩下，會留一個圓圈記號。不做記號也能過關。', next: '下一步' };
+      if (!on(0, 0)) return { badge, msg: '再看左上角的 3。不圈它的話，最多只有 2 條線，湊不滿 3，所以它一定要圈。', rings: [[0, 0]] };
+      if (!on(3, 3)) return { badge, msg: '右下角的 3 也在角落，同樣的道理。', rings: [[3, 3]] };
+      return { badge, msg: '剩下的看符紙下面的小點：空心是還缺線，紅色是太多。最後把全部連成一塊。' };
+    }
+    if (tipQueue.length) return { badge: '墨丸', ...tipState(tipQueue[0]), next: '知道了', tip: true };
+    return null;
   }
-  if (tutSkipBtn) {
-    tutSkipBtn.addEventListener('click', () => {
-      tutStep = 0;
-      localStorage.setItem(TUTORIAL_SEEN_KEY, '1');
-      if (sealChecklist) sealChecklist.classList.remove('tut-spotlight');
-      castBtn.classList.remove('tut-spotlight');
-      renderBoard();
-    });
+
+  function updateCoachUI(evalRes) {
+    const st = coachState(evalRes);
+    const spot = st && st.spot;
+    tutorialCoach.classList.toggle('hidden', !st);
+    appShell.classList.toggle('has-coach', !!st);
+    castBtn.classList.toggle('tut-spotlight', spot === 'cast');
+    hintBtn.classList.toggle('tut-spotlight', spot === 'hint');
+    yokaiRuleBar.classList.toggle('tut-spotlight', spot === 'rule');
+    if (!st) return null;
+    tutStepBadge.textContent = st.badge;
+    if (tutMsg.dataset.zh !== st.msg) {
+      tutMsg.dataset.zh = st.msg;
+      tutMsg.textContent = st.msg;
+    }
+    tutNextBtn.textContent = st.next || '';
+    tutNextBtn.classList.toggle('hidden', !st.next);
+    tutSkipBtn.classList.toggle('hidden', !!st.tip);
+    return st;
   }
-  if (replayTutorialBtn) {
-    replayTutorialBtn.addEventListener('click', () => {
-      rulesOverlay.classList.remove('open');
-      localStorage.removeItem(TUTORIAL_SEEN_KEY);
-      tutStep = 1;
-      showGame(0, 'story');
-    });
+
+  function drillGoalMet() {
+    const goal = activeLevel.goal;
+    return !goal || grid[goal[0]][goal[1]] === 1;
   }
+
+  /** 練習關按下「結界發動」：做對就換下一題，沒做對只提醒，不算失誤 */
+  function castDrill(res) {
+    if (!res.solved || !drillGoalMet()) {
+      Audio.playError();
+      showHintToast(res.solved ? '先把發光的格子圈進來。' : res.failReason);
+      return;
+    }
+    Audio.playSafe();
+    drillIdx += 1;
+    loadLevel(0);
+  }
+
+  /** 過關：這一話的帶路與新機關介紹不再出現 */
+  function finishCoach() {
+    if (coachLv === 1) setFlag(TUTORIAL_SEEN_KEY);
+    if (coachLv === 2) setFlag(COACH2_SEEN_KEY);
+    coachLv = 0;
+    while (tipQueue.length) dismissTip();
+  }
+
+  function dismissTip() {
+    const known = loadTips();
+    known.add(tipQueue.shift());
+    try { localStorage.setItem(TIPS_SEEN_KEY, JSON.stringify([...known])); } catch {}
+  }
+
+  tutNextBtn.addEventListener('click', () => {
+    if (!isDrill() && !coachLv && tipQueue.length) dismissTip();
+    else coachSub += 1;
+    renderBoard();
+  });
+  tutSkipBtn.addEventListener('click', () => {
+    setFlag(TUTORIAL_SEEN_KEY);
+    setFlag(COACH2_SEEN_KEY);
+    if (isDrill()) {
+      loadLevel(0);
+      return;
+    }
+    coachLv = 0;
+    renderBoard();
+  });
+  replayTutorialBtn.addEventListener('click', () => {
+    rulesOverlay.classList.remove('open');
+    try { localStorage.removeItem(TUTORIAL_SEEN_KEY); } catch {}
+    drillIdx = 0;
+    showGame(0, 'story');
+  });
 
   // Explicit Cast Button
   castBtn.addEventListener('click', () => {
     if (isWon) return;
     Audio.ensureContext();
     const res = evaluateBoard();
+    if (isDrill()) {
+      castDrill(res);
+      return;
+    }
     if (res.solved) {
-      if (tutStep > 0) {
-        tutStep = 0;
-        localStorage.setItem(TUTORIAL_SEEN_KEY, '1');
-        if (sealChecklist) sealChecklist.classList.remove('tut-spotlight');
-        castBtn.classList.remove('tut-spotlight');
-        if (tutorialCoach) tutorialCoach.classList.add('hidden');
-      }
+      finishCoach();
       triggerVictory();
       return;
     }
@@ -2975,10 +3103,10 @@
     } else {
       showHintToast(`墨丸：「${res.failReason}」`);
     }
-    if (missCount >= 2 && tutStep === 0 && catDialogueBar && catDialogueText) {
+    if (missCount >= 2 && !coachLv && catDialogueBar && catDialogueText) {
       const comfort = [
-        '「喂……別急著亂畫啦，先把數字最大的符紙周圍數清楚。」',
-        '「連錯兩次了吧？深呼吸一口，先看『避』格有沒有被不小心圍進去。」',
+        '「喂……別急著亂畫啦。先找 0，它旁邊的格子都不用圈。」',
+        '「連錯兩次了吧？看符紙下面的小點：空的是還缺線，紅的是太多。」',
         '「卡住的話就用『天眼通』嘛，本貓才不會笑你。」'
       ];
       catDialogueText.textContent = comfort[(missCount - 2) % comfort.length];
@@ -3091,7 +3219,7 @@
   function updateHintButton() {
     const freeLeft = Math.max(0, getFreeHints() - hintsUsed);
     hintBtn.innerHTML = freeLeft > 0
-      ? `天眼通<br /><small>免費 ${freeLeft}</small>`
+      ? (freeLeft > 50 ? '天眼通<br /><small>免費</small>' : `天眼通<br /><small>免費 ${freeLeft}</small>`)
       : (meta.magatama >= HINT_COST ? `天眼通<br /><small>${magatamaHtml(HINT_COST, 'sm')}</small>` : (hasNoAds() ? '天眼通<br /><small>免廣告</small>' : '天眼通<br /><small>看廣告</small>'));
   }
 
@@ -3140,7 +3268,7 @@
       // 推理器理論上不會錯；萬一和正解不同就退回舊方法
       if ((lvl.solution[step.r][step.c] === 1 ? 1 : 0) !== step.value) break;
       if (step.value === 1) {
-        return { r: step.r, c: step.c, want: 1, alsoSafe, alsoSeal, reason: hintReason(step) };
+        return { r: step.r, c: step.c, want: 1, alsoSafe, alsoSeal, reason: hintReason(step), look: hintLook(step) };
       }
       if (!firstOut) firstOut = step;
       alsoSafe.push([step.r, step.c]);
@@ -3154,46 +3282,54 @@
     const fb = findFallbackHint(lvl);
     if (fb) return { ...fb, alsoSafe };
     // 圈內格都塗好了，只剩圈外可推：至少給一格圈外
-    if (firstOut) return { r: firstOut.r, c: firstOut.c, want: 2, alsoSafe: [], reason: hintReason(firstOut) };
+    if (firstOut) return { r: firstOut.r, c: firstOut.c, want: 2, alsoSafe: [], reason: hintReason(firstOut), look: hintLook(firstOut) };
     return null;
+  }
+
+  /** 提示講到的那張符紙（不是被填的那格時才要另外框） */
+  function hintLook(step) {
+    const cs = step.cause || {};
+    return cs.type === 'clue' && (cs.r !== step.r || cs.c !== step.c) ? [cs.r, cs.c] : null;
   }
 
   /** 把推理器回報的原因寫成一句話 */
   function hintReason(step) {
-    const side = step.value === 1 ? '圈內' : '圈外';
-    const other = step.assumed === 1 ? '圈內' : '圈外';
+    const act = step.value === 1 ? '要圈' : '不能圈'; // 這格該怎麼辦
+    const other = step.assumed === 1 ? '圈了' : '沒圈'; // 反過來做會怎樣
     const cs = step.cause || {};
     switch (cs.type) {
-      case 'clue':
-        if (cs.r === step.r && cs.c === step.c) {
-          return cs.liar
-            ? `天眼通：這張說謊的「${cs.val}」符紙不能剛好說中——它自己若在${other}就說了真話，所以它在${side}。`
-            : `天眼通：這張「${cs.val}」符紙自己若在${other}，四周（盤外也算圈外）的數就對不上，所以它在${side}。`;
+      case 'clue': {
+        const self = cs.r === step.r && cs.c === step.c;
+        if (cs.liar) {
+          return self
+            ? `天眼通：這張狐面符寫 ${cs.val}，代表不能剛好 ${cs.val} 條。它自己這格${other}，就會剛好 ${cs.val} 條，所以${act}。`
+            : `天眼通：看框起來的狐面符 ${cs.val}，它不能剛好 ${cs.val} 條。發亮這格${other}，就會剛好 ${cs.val} 條，所以${act}。`;
         }
-        return cs.liar
-          ? `天眼通：這張說謊的「${cs.val}」符紙不能剛好說中——這格若在${other}，它就說了真話，所以這格在${side}。`
-          : `天眼通：看這張「${cs.val}」符紙——這格若在${other}，它四周的數就對不上，所以這格在${side}。`;
+        return self
+          ? `天眼通：這張 ${cs.val} 自己這格${other}的話，紅線不可能剛好 ${cs.val} 條，所以${act}。`
+          : `天眼通：看框起來的 ${cs.val}。發亮這格${other}的話，它的紅線不可能剛好 ${cs.val} 條，所以${act}。`;
+      }
       case 'rule': {
         const y = YOKAI_BY_ID[cs.yokai];
         const who = y ? y.name : '妖怪';
-        return `天眼通：${who}的妖術「${cs.rule}」——這格若在${other}就破功，所以這格在${side}。`;
+        return `天眼通：看${who}的妖術「${cs.rule}」。發亮這格${other}就違反了，所以${act}。`;
       }
       case 'torii':
-        return `天眼通：金色鳥居那條邊紅線一定要走，所以這格在${side}。`;
+        return `天眼通：鳥居那條邊一定要有紅線，所以發亮這格${act}。`;
       case 'water':
-        return `天眼通：青色水流那條邊紅線不能走，所以這格在${side}。`;
+        return `天眼通：水流那條邊不能有紅線，所以發亮這格${act}。`;
       case 'link':
         return cs.same
-          ? `天眼通：結緣符綁住的兩格要一起在圈內或圈外，所以這格在${side}。`
-          : `天眼通：斷緣符的兩頭一個在圈內、一個在圈外，所以這格在${side}。`;
+          ? `天眼通：紅繩綁住的兩格要圈就一起圈，所以發亮這格${act}。`
+          : `天眼通：斷掉的紅繩兩頭，一個圈、一個不圈，所以發亮這格${act}。`;
       case 'pinch':
-        return `天眼通：紅線不能在格子的角上交叉，所以這格在${side}。`;
+        return `天眼通：圈起來的格子不能只有角碰到角，所以發亮這格${act}。`;
       case 'loop':
-        return `天眼通：紅線只能圍出一整塊，圈外也不能有被關住的格子，所以這格在${side}。`;
+        return `天眼通：圈起來的格子要連成一塊、中間不能有洞，所以發亮這格${act}。`;
       case 'chain':
-        return `天眼通：先假設這格在${other}，往下推幾步就會矛盾，所以這格在${side}。`;
+        return `天眼通：先假設發亮這格${other}，往下推幾步就會矛盾，所以${act}。`;
       default:
-        return `天眼通看穿：這格在${side}。`;
+        return `天眼通：發亮這格${act}。`;
     }
   }
 
@@ -3230,13 +3366,13 @@
           const firstCat = (lvl.cats || [])[0];
           const isSumimaru = firstCat && firstCat[0] === r && firstCat[1] === c;
           reason = catSet.has(`${r},${c}`)
-            ? (isSumimaru ? '式神墨丸（避）不可被封入結界，此格屬於安全區。' : '墨丸的貓形式神（避）不可被封入結界，此格屬於安全區。')
-            : '妖怪必須被完整包在紅線內，此格屬於封印區。';
+            ? (isSumimaru ? '式神墨丸（避）不可被封入結界，這格在圈外。' : '墨丸的貓形式神（避）不可被封入結界，這格在圈外。')
+            : '妖怪必須被完整包在紅線內，這格在圈內。';
         } else {
           // 先接著玩家已塗的格子往外延伸，其次靠近數字的格子
           const touch = touchesSealed(r, c);
           priority = touch ? 2 - touch * 0.1 : (nearClue(r, c) ? 3 : 3.5);
-          reason = '天眼通看穿：這格屬於「封印區」。';
+          reason = '天眼通看穿：這格在圈內。';
         }
         if (!best || priority < best.priority) {
           best = { r, c, want, priority, reason };
@@ -3289,7 +3425,7 @@
     Audio.playHint();
     showHintToast(full);
     updateHintButton();
-    renderBoard({ r: pick.r, c: pick.c });
+    renderBoard({ r: pick.r, c: pick.c }, null, pick.look);
   }
 
   /** 播激勵廣告；期間暫停背景音樂。回傳 Promise<boolean>（true＝看完） */
