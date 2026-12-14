@@ -3,110 +3,136 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>鬼切一閃：極簡線條居合</title>
+  <title>鬼切一閃：血月一閃</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <div id="app" class="app-shell" data-theme="paper">
+  <div id="app" class="app-shell" data-theme="bloodmoon">
     <!-- Top HUD -->
     <header class="hud">
       <div class="hud-row">
         <div class="wave-badge" id="wave-badge">第1幕 · 1/8</div>
         <div class="talisman-strip" id="talisman-strip" aria-label="已裝備刀鐔"></div>
         <div class="hud-actions">
-          <button type="button" class="text-btn" id="btn-theme" aria-label="切換畫風色調" title="切換畫風色調">紙墨</button>
+          <button type="button" class="text-btn" id="btn-exit-dojo" hidden>離道場</button>
+          <button type="button" class="text-btn" id="btn-theme" aria-label="切換畫風色調" title="切換畫風色調">血月</button>
           <button type="button" class="icon-btn" id="btn-guide" aria-label="奧義與規則" title="奧義與規則">書</button>
           <button type="button" class="icon-btn" id="btn-mute" aria-label="切換音效" title="切換音效">音</button>
         </div>
       </div>
       <div class="hud-bars">
         <div class="hp-wrap">
-          <span class="bar-label">體</span>
+          <span class="bar-label diamond-mark crimson">◆</span>
           <div class="hp-track">
             <div class="hp-fill" id="hp-fill"></div>
             <span class="hp-text" id="hp-text">100 / 100</span>
           </div>
         </div>
         <div class="ap-wrap" aria-label="氣力">
-          <span class="bar-label">氣</span>
+          <span class="bar-label diamond-mark azure">◆</span>
           <div class="ap-pips" id="ap-pips"></div>
         </div>
       </div>
     </header>
 
-    <!-- Battle Canvas (Side-view Left-vs-Right Duel) -->
+    <!-- Battle Canvas (Blood-Moon Flat-Vector Stage) -->
     <main class="stage-wrap">
       <canvas id="battle-canvas"></canvas>
       <div class="phase-pill" id="phase-pill">拔刀回合</div>
+      <div class="tut-banner" id="tut-banner" hidden>
+        <div class="tut-head">
+          <span class="tut-step" id="tut-step">教學 1/4</span>
+          <button type="button" class="tut-skip" id="btn-skip-tut">跳過教學</button>
+        </div>
+        <p class="tut-text" id="tut-text"></p>
+      </div>
       <div class="ougi-banner" id="ougi-banner" aria-hidden="true">
         <span class="ougi-sub" id="ougi-sub">三連奧義</span>
         <strong class="ougi-title" id="ougi-title">奧義・一閃</strong>
       </div>
     </main>
 
-    <!-- Minimalist Combo & Stolen Scabbard Strip -->
-    <section class="scabbard-tray" aria-label="刀紋連段與奪技">
-      <div class="chain-box">
-        <div class="chain-trail" id="chain-trail">
-          <span class="chain-empty">出招起手 → 接同色刀紋觸發奧義</span>
-        </div>
+    <!-- Scabbard Weapon & Combo Strip + Dual-Blade Swap + Mini Breathe -->
+    <section class="scabbard-tray" aria-label="雙刀切換與吐納">
+      <div class="weapon-box">
+        <button type="button" class="swap-btn" id="btn-swap-weapon" title="0費切換副刀（不推進倒數）">
+          <span class="weapon-name" id="weapon-name">無銘鬼切</span>
+          <span class="swap-tag">⇄ 切刀</span>
+        </button>
+        <div class="combo-pips" id="combo-pips"></div>
       </div>
-      <div class="stolen-box">
-        <span class="tray-label">奪技 <span id="stolen-count">0/2</span></span>
-        <div class="stolen-slots" id="stolen-slots">
-          <div class="stolen-slot empty">空</div>
-          <div class="stolen-slot empty">空</div>
-        </div>
-      </div>
+      <button type="button" class="breathe-mini" id="btn-breathe">
+        <span>吐納 +3氣</span>
+        <small>倒數-1</small>
+      </button>
     </section>
 
-    <!-- Bottom Circular Action-RPG Thumb Dock -->
+    <!-- Bottom 3-Button Blind-Tap Action Dock -->
     <section class="thumb-dock" id="thumb-dock">
-      <div class="player-dock" id="player-dock">
-        <div class="stolen-dock" id="stolen-dock"></div>
-        <div class="action-row">
-          <div class="skill-grid" id="skill-grid"></div>
-          <button type="button" class="end-turn-btn" id="btn-end-turn">
-            <span class="end-title">納刀</span>
-            <span class="end-sub">待機見切</span>
-          </button>
-        </div>
-      </div>
-
-      <button type="button" class="parry-pad" id="parry-pad" hidden>
-        <span class="parry-ring-deco"></span>
-        <span class="parry-kanji">一閃・見切</span>
-        <span class="parry-hint" id="parry-hint">抓準光圈重合瞬間點擊</span>
+      <button type="button" class="stolen-ougi-btn" id="btn-stolen-ougi" disabled>
+        <span class="stolen-badge">奪技奧義</span>
+        <span class="stolen-main" id="stolen-ougi-name">見切奪取妖怪絕招</span>
+        <span class="stolen-cost" id="stolen-ougi-sub">空鞘</span>
       </button>
+
+      <div class="main-pads">
+        <button type="button" class="slash-pad" id="btn-slash">
+          <span class="pad-kanji">斬</span>
+          <span class="pad-sub" id="slash-step-name">1段・一文字斬</span>
+          <span class="pad-ap" id="slash-ap">消耗 1 氣</span>
+        </button>
+
+        <button type="button" class="parry-pad" id="parry-pad">
+          <span class="parry-ring-deco"></span>
+          <span class="parry-text-col">
+            <span class="parry-kanji">見切</span>
+            <span class="parry-hint" id="parry-hint">等「！！」閃光壓秒點擊</span>
+          </span>
+        </button>
+      </div>
     </section>
 
     <!-- Title Overlay -->
     <div class="overlay" id="overlay-title">
       <div class="panel title-panel">
-        <div class="seal-mark">橫向對峙・簡約線畫</div>
+        <div class="seal-mark">血月一閃・幾何剪影</div>
         <h1 class="game-title">鬼切一閃</h1>
         <p class="game-subtitle">見切奪取百鬼招・刀紋相扣一閃斬</p>
         <div class="primer-list">
           <div class="primer-item">
             <span class="primer-num">壹</span>
             <div>
-              <strong>看圈見切：</strong>妖怪揮砍時點擊「一閃・見切」，光圈重合瞬間見切成功，<strong>回滿氣力 + 回血 + 奪取妖技</strong>。
+              <strong>盲按【斬】盯緊怪物：</strong>連點左下【斬】自動打出 <code>1→2→3(奧義)</code> 連段；每刀全場妖怪倒數 <strong>-1</strong>，眼睛不用低頭找牌！
             </div>
           </div>
           <div class="primer-item">
             <span class="primer-num">貳</span>
             <div>
-              <strong>破偽識破：</strong>精英與鬼王會混入<strong>紫閃「偽」假動作</strong>，別被騙刀，等紅閃「！」再出鞘。
+              <strong>屏息等「！！」按【見切】：</strong>怪物倒數歸 0 舉刀蓄力，頭上炸出<strong>「！！」閃光</strong>瞬間按見切＝回滿 6 氣＋偷走妖技！（長按格擋會持續耗氣）
             </div>
           </div>
           <div class="primer-item">
             <span class="primer-num">參</span>
             <div>
-              <strong>圓鍵連段：</strong>出招後，左接頭相符的圓鍵會發光；串聯 <strong>0 費奪技</strong> 打出 3～4 連極奧義！
+              <strong>一鍵轟出【奪技奧義】：</strong>見切偷到絕招後上方金鍵亮起，一鍵放出巨輪輾壓、天降落雷等專屬奧義打暈吹飛！
             </div>
           </div>
         </div>
-        <button type="button" class="primary-btn" id="btn-start">拔刀討伐（8 戰）</button>
+        <div class="title-actions">
+          <button type="button" class="primary-btn" id="btn-tutorial">新手教學（4 步實戰秒懂）</button>
+          <button type="button" class="secondary-btn" id="btn-start">直接拔刀討伐（8 戰）</button>
+          <button type="button" class="secondary-btn hub-entry-btn" id="btn-open-hub">據點整備・鍛刀／修行／道場／圖鑑</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Story Cut-In Overlay -->
+    <div class="overlay" id="overlay-story" hidden>
+      <div class="panel story-panel">
+        <div class="seal-mark" id="story-act">第一幕・宵闇</div>
+        <h2 class="story-speaker" id="story-speaker">無名浪人・蒼刃</h2>
+        <p class="story-line" id="story-line"></p>
+        <button type="button" class="primary-btn" id="btn-story-next">拔刀迎戰</button>
       </div>
     </div>
 
@@ -129,8 +155,8 @@
         </div>
         <div class="guide-body">
           <div class="guide-block">
-            <h3>右上角可即時切換三種線條畫風</h3>
-            <p><strong>紙墨</strong>（宣紙黑線）／<strong>幽線</strong>（深靛白線）／<strong>原畫</strong>（暖褐動畫稿），可隨時點擊切換體驗。</p>
+            <h3>右上角可切換三種視覺色調</h3>
+            <p><strong>血月</strong>（幾何平面剪影）／<strong>紙墨</strong>（宣紙黑線）／<strong>幽線</strong>（深靛白線）。</p>
           </div>
           <div class="guide-block">
             <h3>刀紋接頭規則</h3>
@@ -143,11 +169,15 @@
             </div>
           </div>
           <div class="guide-block">
+            <h3>連續倒數與氣力引擎</h3>
+            <p>本作無「結束回合」：每次出招或按「吐納」都會讓未暈眩的妖怪倒數 <strong>-1</strong>。氣力不會自動回復，<strong>完美見切是唯一免費回滿氣力並保留連段</strong>的引擎！</p>
+          </div>
+          <div class="guide-block">
             <h3>連段昇華表</h3>
             <ul>
               <li><strong>2 連「連斬」</strong>：傷害 ×1.35，依尾招觸發破甲（赤）、延遲（蒼）或吸血（紫）。</li>
-              <li><strong>3 連「奧義一閃」</strong>：傷害 ×1.75，附帶全體震盪波。</li>
-              <li><strong>4+ 連「極・鬼切一閃」</strong>：傷害 ×2.25，全體破勢暈眩！</li>
+              <li><strong>3 連「奧義一閃」</strong>：傷害 ×1.75，震盪全體並令目標<strong>氣絕 2 動</strong>（凍結倒數且受傷 ×1.5）。</li>
+              <li><strong>4+ 連「極・鬼切一閃」</strong>：傷害 ×2.25，<strong>全體氣絕 2 動</strong>！</li>
             </ul>
           </div>
         </div>
@@ -161,13 +191,37 @@
         <h2 class="result-title" id="result-title">鬼王伏誅</h2>
         <p class="panel-desc" id="result-desc"></p>
         <div class="stats-grid" id="result-stats"></div>
-        <button type="button" class="primary-btn" id="btn-restart">再戰百鬼夜行</button>
+        <div class="title-actions">
+          <button type="button" class="primary-btn" id="btn-restart">再戰百鬼夜行</button>
+          <button type="button" class="secondary-btn hub-entry-btn" id="btn-result-hub">前往據點整備（銘刻新刀／領圖鑑）</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Meta Hub Overlay (Weapons / Shigoto / Dojo / Codex) -->
+    <div class="overlay" id="overlay-hub" hidden>
+      <div class="panel hub-panel">
+        <div class="modal-head">
+          <div>
+            <h2>鬼切據點整備</h2>
+            <div class="hub-crystals" id="hub-crystals">鬼火魂晶：45</div>
+          </div>
+          <button type="button" class="close-btn" id="btn-close-hub" aria-label="關閉">✕</button>
+        </div>
+        <div class="hub-tabs" id="hub-tabs">
+          <button type="button" class="hub-tab active" data-tab="weapons">雙刀鍛造</button>
+          <button type="button" class="hub-tab" data-tab="shigoto">仕事修行</button>
+          <button type="button" class="hub-tab" data-tab="dojo">見切道場</button>
+          <button type="button" class="hub-tab" data-tab="codex">奪技圖鑑</button>
+        </div>
+        <div class="hub-body" id="hub-body"></div>
       </div>
     </div>
   </div>
 
   <script src="./audio.js"></script>
   <script src="./data.js"></script>
+  <script src="./meta.js"></script>
   <script src="./game.js"></script>
 </body>
 </html>
