@@ -7,7 +7,7 @@ FROM node:22-slim
 WORKDIR /app
 COPY game.js index.html ./
 COPY sim/headless.mjs sim/verify-core.mjs ./sim/
-COPY verifier/server.mjs ./verifier/
+COPY verifier/server.mjs verifier/billing.mjs ./verifier/
 ENV NODE_ENV=production
 USER node
 CMD ["node", "--max-old-space-size=384", "verifier/server.mjs"]

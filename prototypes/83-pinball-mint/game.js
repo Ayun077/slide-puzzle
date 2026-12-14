@@ -903,13 +903,13 @@
   // ---------- 6 Purchasable Vinyl Records (Flow Music + Unique Built-in Grooves) ----------
   const RECORDS = [
     {
-      id: 'parlour_funk', price: 0, bpm: 112, labelCol: '#a82b24', ringCol: '#f0d078',
+      id: 'parlour_funk', price: 0, bpm: 114, labelCol: '#a82b24', ringCol: '#f0d078',
       name: '銀座遊技場 · 黃金放克', ja: '銀座遊技場・黄金ファンク', en: 'Ginza Parlour Funk',
-      desc: '112 BPM 昭和爵士放克，彈性貝斯與木琴律動。',
-      jaDesc: '112 BPM 昭和ジャズファンク。弾むベースとマリンバの鼓動。',
-      enDesc: '112 BPM Showa jazz-funk with bouncy bass & marimba.',
+      desc: '114 BPM 昭和歌謠大樂團放克，亮麗小號、鐵琴與三味線齊鳴。',
+      jaDesc: '114 BPM 昭和歌謡ビッグバンドファンク。トランペット、ヴィブラフォンと三味線の競演。',
+      enDesc: '114 BPM Showa kayokyoku big-band funk with trumpet, vibraphone & shamisen.',
       riff: [[523.25,0,440,523.25,0,587.33,440,0],[392,440,0,349.23,0,329.63,349.23,0]],
-      prompt: 'Groovy 1970s Japanese Showa retro pachinko parlor and casino lounge jazz-funk instrumental, bouncy syncopated upright and electric bassline, crisp vintage Wurlitzer and Hammond organ stabs, playful warm marimba and vibraphone melody, tight pocket drums with crisp hi-hats and light conga bounce, smooth muted brass swells, 110 BPM, upbeat tactile arcade machine rhythm yet warm and smooth for long listening, no shrill highs, instrumental only, no vocals'
+      prompt: 'Joyful, charismatic 1970s Japanese Showa retro parlor and kayokyoku big-band jazz-funk instrumental at 114 BPM, pure studio ensemble instruments only. Opens with a snappy 2-bar vibraphone and upright bass pickup straight into an irresistibly catchy, nostalgic Japanese-inflected melody played by bright trumpet and sparkling vibraphone with playful shamisen accents, propelled by a bouncy funk bassline, crisp snare pocket, and warm vintage string swells. Middle bridge features a witty jazz piano and shamisen duet before a dazzling, triumphant full big-band finale. Pure studio jazz-funk recording, about 2 minutes 30 seconds.'
     },
     {
       id: 'asakusa_swing', price: 100, bpm: 118, labelCol: '#1c5e48', ringCol: '#f5dc8c',
@@ -921,67 +921,67 @@
       prompt: 'Upbeat 1960s Japanese Showa big-band swing casino instrumental, walking upright acoustic bass, crisp ride cymbal swing, warm vibraphone melody, punchy muted brass stabs, vintage Hammond organ comping, 118 BPM, joyful retro parlor energy yet smooth and warm, instrumental only, no vocals'
     },
     {
-      id: 'neon_citypop', price: 130, bpm: 120, labelCol: '#1f5e63', ringCol: '#98d6be',
-      name: '新宿霓虹 · 都會王道放克', ja: '新宿ネオン・シティファンク', en: 'Shinjuku Neon Funk',
-      desc: '120 BPM 日系王道和弦都會放克，亮麗銅管與合成主音疾馳。',
-      jaDesc: '120 BPM 王道進行シティファンク。華やかなブラスとシンセリード。',
-      enDesc: '120 BPM Tokyo Royal-Road city-funk with punchy brass & lead synth.',
+      id: 'neon_citypop', price: 130, bpm: 112, labelCol: '#1f5e63', ringCol: '#98d6be',
+      name: '新宿霓虹 · 深夜都會藍調', ja: '新宿ネオン・ミッドナイト', en: 'Shinjuku Midnight Pop',
+      desc: '112 BPM 1982 新宿深夜都會放克，弱音小號與電鋼琴、抒情吉他獨奏。',
+      jaDesc: '112 BPM 82年新宿ミッドナイト。ミュートトランペットとエレピ、ギターソロ。',
+      enDesc: '112 BPM 1982 Shinjuku midnight city-pop with muted trumpet, Rhodes & guitar solo.',
       riff: [[659.25,0,587.33,523.25,0,440,523.25,0],[587.33,523.25,0,440,392,0,440,0]],
-      prompt: 'Glamorous, emotionally catchy 1984 Tokyo Shinjuku midnight city-pop jazz-funk instrumental at 120 BPM using classic Japanese Royal Road chord progressions (IV-V-iii-vi) for an unforgettable, bittersweet yet exhilarating hook. A bold, singing lead melody carried by a punchy bright brass horn section and gleaming analog lead synthesizer, propelled by funky electric slap bass, sparkling Fender Rhodes, crisp funky rhythm guitar chucks, and tight energetic disco-funk drums with dynamic fills. Vivid neon-lit Tokyo skyline energy with a strong, hummable main theme that hits immediately, strictly instrumental, no vocals, no singing, about 2 minutes 30 seconds.'
+      prompt: 'Soulful, nostalgic 1982 Tokyo Shinjuku midnight city-pop instrumental at 112 BPM in an intimate late-night analog studio recording. Opens quietly with warm, moody Fender Rhodes chords and a lone electric bassline evoking neon reflections on wet Tokyo streets. Builds into a relaxed, deeply groovy pocket with clean muted funk guitar, warm melodic bass, and a simple, bittersweet, unforgettable singing lead melody played by a warm analog synth and velvety muted trumpet with plenty of breathing room between phrases. In the middle bridge, the drums strip back to shimmering Rhodes and lush emotional strings, followed by a lyrical, unhurried electric guitar solo with warm chorus effect, before swelling into a heartfelt final chorus and a gentle Rhodes outro. Pure studio instrumentals only, warm vintage analog tape tone, about 2 minutes 30 seconds.'
     },
     {
-      id: 'ginza_bossa', price: 140, bpm: 96, labelCol: '#8c621d', ringCol: '#fff0a3',
+      id: 'ginza_bossa', price: 140, bpm: 108, labelCol: '#8c621d', ringCol: '#fff0a3',
       name: '琥珀純喫茶 · 手風琴香頌', ja: '琥珀純喫茶・アコーディオン', en: 'Kissaten Accordion Chanson',
-      desc: '96 BPM 昭和純喫茶爵士香頌，法式手風琴與爵士鋼琴對唱。',
-      jaDesc: '96 BPM 昭和純喫茶シャンソン。アコーディオンとピアノの掛け合い。',
-      enDesc: '96 BPM Showa kissaten jazz-chanson with French accordion & piano.',
+      desc: '108 BPM 昭和純喫茶爵士香頌，法式手風琴、吉普賽吉他與弱音小號深情對話。',
+      jaDesc: '108 BPM 昭和純喫茶シャンソン。アコーディオンとギター、ミュートトランペットの二重奏。',
+      enDesc: '108 BPM Showa kissaten jazz-chanson with French accordion, guitar & muted trumpet.',
       riff: [[392,0,440,523.25,0,440,392,349.23],[329.63,0,349.23,392,0,349.23,0,0]],
-      prompt: 'Nostalgic 1960s Tokyo Showa retro kissaten cafe jazz-chanson instrumental at 96 BPM. Expressive French musette accordion leading a charming, memorable vintage melody in playful call-and-response with warm acoustic jazz piano, supported by gentle brushed snare drums, strolling upright double bass, and delicate acoustic rhythm guitar. Cozy amber-lit coffeehouse elegance with unmistakable European-meets-Showa Tokyo character, steady warm groove for looping, strictly instrumental, no vocals, no singing, about 2 minutes 30 seconds.'
+      prompt: 'Charming, unforgettable 1960s Tokyo Showa kissaten cafe jazz-chanson instrumental at 108 BPM, pure acoustic ensemble instruments only. Opens with a crisp 2-bar acoustic guitar and upright bass pickup into a lively Parisian-meets-Showa musette accordion melody, shifting to a tender piano and muted trumpet bridge before a joyful vintage climax.'
     },
     {
-      id: 'kyoto_matsuri', price: 160, bpm: 132, labelCol: '#b84b68', ringCol: '#ffe6ec',
+      id: 'kyoto_matsuri', price: 160, bpm: 124, labelCol: '#b84b68', ringCol: '#ffe6ec',
       name: '祇園夜祭 · 和風律動', ja: '祇園夜祭・和風グルーヴ', en: 'Gion Matsuri Fusion',
-      desc: '132 BPM 祇園祭典搖滾融合，津輕三味線、篠笛與和太鼓齊鳴。',
-      jaDesc: '132 BPM 祇園祭フュージョン。津軽三味線と篠笛・和太鼓の競演。',
-      enDesc: '132 BPM Gion festival fusion with Tsugaru shamisen, shinobue & taiko.',
+      desc: '124 BPM 祇園祭典搖滾融合，津輕三味線、篠笛與和太鼓齊鳴。',
+      jaDesc: '124 BPM 祇園祭フュージョン。津軽三味線と篠笛・和太鼓、箏の橋渡し。',
+      enDesc: '124 BPM Gion festival fusion with Tsugaru shamisen, shinobue, koto & taiko.',
       riff: [[587.33,523.25,0,440,349.23,0,440,523.25],[587.33,0,440,392,349.23,329.63,293.66,0]],
-      prompt: 'Fierce, energetic Japanese Gion night festival fusion instrumental at 132 BPM. Front-and-center aggressive Tsugaru shamisen with hard percussive bachi picking trading catchy melodic riffs with a bright soaring shinobue bamboo flute, propelled by booming taiko drums, crisp kane festival bell ostinato, and a tight driving funk electric bassline. Joyful lantern-lit street festival energy, immediate rhythmic hook from the first second, steady groove throughout for seamless looping, strictly instrumental, no vocals, no singing, about 2 minutes 30 seconds.'
+      prompt: 'Energetic Japanese Gion night festival fusion instrumental at 124 BPM. Aggressive Tsugaru shamisen and soaring shinobue bamboo flute driven by booming taiko drums and tight funk bass, featuring an atmospheric koto and solo shinobue bridge before an explosive taiko finale.'
     },
     {
-      id: 'teito_boss', price: 200, bpm: 128, labelCol: '#3f444a', ringCol: '#f0d078',
+      id: 'teito_boss', price: 200, bpm: 122, labelCol: '#3f444a', ringCol: '#f0d078',
       name: '帝都大金庫 · 怪盜爵士', ja: '帝都大金庫・怪盗ジャズ', en: 'Teito Heist Spy-Jazz',
-      desc: '128 BPM D小調怪盜放克爵士，上低音薩克斯與邦哥鼓疾走。',
-      jaDesc: '128 BPM Dマイナー怪盗ジャズ。バリトンサックスとボンゴの疾走。',
-      enDesc: '128 BPM D-minor heist spy-jazz with baritone sax, brass stabs & bongos.',
+      desc: '122 BPM D小調怪盜放克爵士，薩克斯風、銅管與潛行貝斯疾走。',
+      jaDesc: '122 BPM Dマイナー怪盗ジャズ。サックスとブラス、潜行ベースとローズの対比。',
+      enDesc: '122 BPM D-minor heist spy-jazz with sax, brass stabs, bongos & stealth bass.',
       riff: [[440,523.25,587.33,0,659.25,587.33,523.25,440],[392,440,523.25,0,440,392,329.63,0]],
-      prompt: 'Dramatic 1970s Japanese Lupin-III-style heist spy-jazz funk instrumental in D minor at 128 BPM. Snarling baritone saxophone and punchy brass section horn stabs playing an iconic sly chromatic spy motif, frantic driving bongos and congas, funky percussive Clavinet comping, taut walking and slap bassline, and crisp jazz-funk drum breaks. High-stakes midnight vault caper tension with swagger, strong melodic hook right from bar one, consistent energy for looping, strictly instrumental, no vocals, no singing, about 2 minutes 30 seconds.'
+      prompt: 'Dramatic 1970s Japanese Lupin-III-style heist spy-jazz funk instrumental in D minor at 122 BPM. Tenor & baritone sax with punchy brass horn stabs, Clavinet, congas and bongos, dropping into a stealthy upright bass and Fender Rhodes breakdown before a dramatic strings and horn climax.'
     },
     {
-      id: 'shonan_aor', price: 150, bpm: 126, labelCol: '#0e7490', ringCol: '#fde047',
-      name: '湘南海岸 · 夕陽融合爵士', ja: '湘南海岸・サンセットフュージョン', en: 'Shonan Sunset Fusion',
-      desc: '126 BPM 日系濱海融合爵士，高音薩克斯風與清亮電吉他飆奏。',
-      jaDesc: '126 BPM 80年代シーサイドフュージョン。アルトサックスとギター。',
-      enDesc: '126 BPM Japanese seaside jazz-fusion with alto sax & clean guitar.',
+      id: 'shonan_aor', price: 150, bpm: 114, labelCol: '#0e7490', ringCol: '#fde047',
+      name: '湘南海岸 · 夕陽海岸 AOR', ja: '湘南海岸・夕陽AOR', en: 'Shonan Sunset AOR',
+      desc: '114 BPM 1982 湘南海岸兜風 AOR，放克吉他開場接絲滑薩克斯風與類比合成器。',
+      jaDesc: '114 BPM 82年湘南サンセットAOR。カッティングギターとサックス、シンセの疾走。',
+      enDesc: '114 BPM 1982 Shonan highway AOR with muted funk guitar, sax & analog synth.',
       riff: [[523.25,0,587.33,659.25,0,587.33,523.25,440],[392,440,523.25,0,440,392,0,0]],
-      prompt: 'Joyful, exhilarating 1980s Japanese seaside jazz-fusion instrumental at 126 BPM in F major. An irresistibly catchy, soaring lead melody played by a bright expressive alto saxophone trading dazzling melodic hooks with a crisp, singing clean electric guitar, sparkling vibraphone and subtle steel-drum tropical accents, hyper-tight slap bassline, lush Rhodes electric piano chords, and crisp upbeat fusion drums. Pure sunlit coastal highway euphoria with a memorable, hummable chorus melody from start to finish, strictly instrumental, no vocals, no singing, about 2 minutes 30 seconds.'
+      prompt: 'Breezy, iconic 1982 Japanese Shonan Pacific Coast highway sunset City-Pop AOR instrumental at 114 BPM, pure studio instruments only. Opens with a tight 2-bar rhythmic muted funk guitar and snare pickup straight into a smooth, driving seaside groove, with an unforgettable nostalgic melody carried by silky saxophone and warm analog polysynth over shimmering electric piano, punchy melodic bass, and crisp AOR drums.'
     },
     {
-      id: 'kamogawa_rain', price: 170, bpm: 96, labelCol: '#115e59', ringCol: '#e6d3ae',
+      id: 'kamogawa_rain', price: 170, bpm: 92, labelCol: '#115e59', ringCol: '#e6d3ae',
       name: '鴨川雨夜 · 京都華爾滋', ja: '鴨川雨夜・京都ワルツ', en: 'Kamogawa Rain Waltz',
-      desc: '96 BPM 3/4 拍京都雨夜華爾滋，小提琴與鋼琴深情對唱配古箏。',
-      jaDesc: '96 BPM 3/4拍子の京都雨夜ワルツ。バイオリンとピアノ、箏の調べ。',
-      enDesc: '96 BPM 3/4 Kyoto rainy jazz waltz with solo violin, grand piano & koto.',
+      desc: '92 BPM 3/4 拍京都雨夜華爾滋，長笛、小提琴與鋼琴深情對唱配古箏。',
+      jaDesc: '92 BPM 3/4拍子の京都雨夜ワルツ。フルート、バイオリン、ピアノと箏の調べ。',
+      enDesc: '92 BPM 3/4 Kyoto rainy jazz waltz with alto flute, violin, grand piano & koto.',
       riff: [[392,0,440,523.25,0,440,392,349.23],[329.63,0,349.23,392,0,349.23,0,0]],
-      prompt: 'Heartfelt, exquisitely melodic late-night Kyoto rainy riverside jazz waltz in 3/4 time at 96 BPM in D minor. A deeply moving, lyrical, unforgettable main melody sung by an expressive solo violin in tender duet with a crystal-clear resonant grand piano, gracefully decorated with delicate acoustic koto plucks, warm walking upright double bass, and soft romantic brushed snare waltz rhythm. Evokes warm paper lanterns shimmering on wet Kyoto cobblestones in gentle rain—cinematic, nostalgic, and richly melodic rather than sparse ambient, strictly instrumental, no vocals, no singing, about 2 minutes 30 seconds.'
+      prompt: 'Poetic late-night Kyoto rainy riverside jazz waltz in 3/4 time at 92 BPM in E minor. Opens with 2 bars of gentle grand piano and upright bass before settling into brushed snare waltz rhythm with alto flute, solo violin, lush strings, and delicate koto harmonics.'
     },
     {
-      id: 'shibuya_soul', price: 185, bpm: 92, labelCol: '#7c2d12', ringCol: '#fde68a',
+      id: 'shibuya_soul', price: 185, bpm: 112, labelCol: '#7c2d12', ringCol: '#fde68a',
       name: '澀谷黃昏 · 都會靈魂', ja: '渋谷黄昏・アーバンソウル', en: 'Shibuya Dusk Soul',
-      desc: '92 BPM 70年代昭和日劇片尾靈魂樂，大編制弦樂與 Wah-Wah 吉他。',
-      jaDesc: '92 BPM 70年代昭和スウィートソウル。重厚なストリングスとワウギター。',
-      enDesc: '92 BPM 70s Tokyo sweet-soul with sweeping strings, wah guitar & tenor sax.',
+      desc: '112 BPM 昭和都會爵士放克，原聲鋼琴、鐵琴與長笛俏皮對唱配小號間奏。',
+      jaDesc: '112 BPM 昭和アーバンジャズファンク。ピアノと鉄琴、フルートの掛け合い。',
+      enDesc: '112 BPM Showa urban jazz-funk with acoustic piano, vibraphone, flute & trumpet.',
       riff: [[440,0,523.25,587.33,0,523.25,440,392],[349.23,392,440,0,392,349.23,0,0]],
-      prompt: 'Lush 1970s Japanese Showa dusk sweet-soul instrumental at 92 BPM evoking classic Tokyo TV drama ending themes. Sweeping, dramatic analog string orchestra carrying a deeply nostalgic, emotional melody, answered by expressive wah-wah electric guitar licks, warm tenor saxophone swells, buttery Fender Rhodes chords, deep pocket soul drums, and rounded melodic bassline. Golden-hour Shibuya sunset warmth and poignant cinematic soul, strictly instrumental, no vocals, no singing, about 2 minutes 30 seconds.'
+      prompt: 'Playful, ultra-catchy 1970s Japanese Showa retro jazz-funk instrumental at 112 BPM, pure studio acoustic and electric jazz instruments only. Sparkling acoustic jazz piano, bright vibraphone, and nimble flute over bouncy walking bass, light congas, and crisp pocket drums, with a warm Rhodes and mellow trumpet bridge.'
     },
     {
       id: 'hakone_lounge', price: 220, bpm: 104, labelCol: '#2c5347', ringCol: '#c4f1df',
@@ -1402,7 +1402,7 @@
       bgmDecks.forEach(d => { d.src = bgmCustomUrl; d.load(); });
     } else {
       bgmSourceMode = 'checking';
-      const url = `./bgm_${rec.id}.mp3?v=9`;
+      const url = `./bgm_${rec.id}.mp3?v=14`;
       bgmDecks.forEach(d => { d.src = url; d.load(); });
     }
     applyBgmDeckVolumes();
