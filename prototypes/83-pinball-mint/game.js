@@ -767,7 +767,7 @@
       endlessEn: 'An old endurance rite: endless bills, shifting boards every 3 waves, and boss rules every 4.'
     },
     dojo: {
-      title: '東北・奧州對戰道場', titleJa: '東北・奥州対戦道場', titleEn: 'Tohoku Oshu Versus Dojo',
+      title: '東北・天下一番道場', titleJa: '東北・天下一番道場', titleEn: 'Tohoku Oshu Versus Dojo',
       sub: '雪松古道場・同台搶孔切磋之地', subJa: '雪松の古道場・同盤切磋の地', subEn: 'Pine-clad northern hall for head-to-head play',
       speaker: '東北道場・奧州老館主', speakerJa: '東北道場・奥州の老館主', speakerEn: 'Tohoku Dojo Master',
       note: '隱身東北雪松林間的百年木造道場。不計較帝都帳單，只論誰能在一張台面上搶下更多孔位——據說祖父年輕時也曾在此連戰三夜。',
@@ -3095,8 +3095,8 @@
   // 主線定位是「教學＋養成」，四國制霸開放對戰道場
   const FEATURES = [
     { id: 'relics', icon: 'seal:緣', cond: () => (save.clearedStages || []).includes(1),
-      zh: ['緣起物御守', '過波後的「補給」會出現御守\n效果持續整局，下一局重來\n重複拿會升級，最高 Lv.3\n看過的收進「任務」圖鑑'],
-      ja: ['縁起物お守り', '波クリア後の補給にお守りが出現\n効果はそのプレイ中ずっと\n重ねて取ると最大Lv.3まで強化\n見たものは「任務」に記録'],
+      zh: ['緣起物御守', '過波後的「補給」會出現御守\n效果持續整局，下一局重來\n重複拿會升級，最高 Lv.3\n看過的收進「手帖」圖鑑'],
+      ja: ['縁起物お守り', '波クリア後の補給にお守りが出現\n効果はそのプレイ中ずっと\n重ねて取ると最大Lv.3まで強化\n見たものは「手帖」に記録'],
       en: ['Relics', 'Wave drafts now offer relics\nThey last the whole run\nDuplicates level up, max Lv.3\nSeen ones are logged in the Codex'] },
     { id: 'upgrades', icon: 'seal:改', cond: () => regionConquered(0), go: 'shop:upgrades',
       zh: ['齒輪改造：卡關就來這裡變強', '用金錠買永久強化，在「商店」第一頁\n推薦先買：拔釘次數、常連入場券、開局花瓣\n打不過時，買一兩級再挑戰'],
@@ -3111,11 +3111,11 @@
       ja: ['変異とイベント', '開始時に「変異」が付くことがあり、波の合間にイベントも起きます。'],
       en: ['Twists & events', 'Runs may start with a twist, and events can appear between waves.'] },
     { id: 'versus', icon: 'online', cond: () => (save.clearedStages || []).length >= 2 || !!(save.ladder && save.ladder.games), go: 'versus',
-      zh: ['對戰開放：兩個人搶同一張台', '兩人在同一張台上，各擺零件、同時發射\n三回合兩勝，比每回合營收\n先找「店內師傅」練習，不用網路也不扣金錠'],
-      ja: ['対戦道場が開放：同じ台を奪い合う', '同じ台に部品を置き合い、同時に発射\n3回戦2本先取、各回の売上で勝負\nまずは「店の師匠」で練習（通信不要・無料）'],
+      zh: ['天下一番開放：兩個人搶同一張台', '兩人在同一張台上，各擺零件、同時發射\n三回合兩勝，比每回合營收\n先找「店內師傅」練習，不用網路也不扣金錠'],
+      ja: ['天下一番が開放：同じ台を奪い合う', '同じ台に部品を置き合い、同時に発射\n3回戦2本先取、各回の売上で勝負\nまずは「店の師匠」で練習（通信不要・無料）'],
       en: ['Versus Dojo is open: two players, one board', 'Two players share one board and fire together\nBest of 3, highest cash wins each round\nPractice with House Masters first (offline, free)'] },
     { id: 'challenge', icon: 'endless', cond: () => regionConquered(3), go: 'challenge',
-      zh: ['挑戰開放：每日挑戰與無盡千本', '每日挑戰：全部玩家同一張台，每天更換\n無盡千本：帳單越來越高，看你撐到第幾波\n成績會上「排行」\n建議先買一輪齒輪改造再來'],
+      zh: ['挑戰開放：每日番付與無盡千本', '每日番付：全部玩家同一張台，每天更換\n無盡千本：帳單越來越高，看你撐到第幾波\n成績會上「排行」\n建議先買一輪齒輪改造再來'],
       ja: ['チャレンジが開放：日替わり番付と無尽千本', '日替わり番付：全員同じ台、毎日更新\n無尽千本：請求が増え続ける耐久戦\n記録は「順位」に掲載\n先に歯車改造を買うのがおすすめ'],
       en: ['Challenges are open: Daily & Endless', 'Daily: same board for everyone, new each day\nEndless: bills keep climbing\nBoth post to the Ranking tab\nBuy some Upgrades first'] }
   ];
@@ -3172,7 +3172,7 @@
   function featureGoLabel(go) {
     if (go === 'shop:upgrades') return L('帶我去齒輪改造', '歯車改造へ', 'Open Upgrades');
     if (go === 'shop:marbles') return L('帶我去彈珠收藏', '玉コレクションへ', 'Open Marbles');
-    if (go === 'versus') return L('帶我去對戰', '対戦道場へ', 'Open Versus');
+    if (go === 'versus') return L('帶我去天下一番', '天下一番へ', 'Open Versus');
     if (go === 'challenge') return L('帶我去挑戰', 'チャレンジへ', 'Open Challenges');
     return L('帶我去', '移動', 'Go');
   }
@@ -5295,7 +5295,7 @@
       const dojoOpen = !!(dojo && dojo.open);
       vg.setAttribute('class', `map-dojo ${dojoOpen ? 'open' : 'locked'}`);
       vg.setAttribute('role', 'button');
-      vg.setAttribute('aria-label', L('對戰道場', '対戦道場', 'Versus Dojo'));
+      vg.setAttribute('aria-label', L('天下一番', '天下一番', 'Versus Dojo'));
       vg.style.cursor = 'pointer';
       const vd = 'M 548,294 L 564,242 L 578,202 L 614,198 L 642,222 L 648,266 L 622,318 Z';
       const defs = document.createElementNS(NS, 'defs');
@@ -5349,7 +5349,7 @@
       const tagW = 66;
       tag.innerHTML =
         `<rect x="${bx - tagW / 2}" y="${by + 18}" width="${tagW}" height="17" rx="3" fill="${dojoOpen ? '#a82b24' : '#4a443c'}" stroke="${dojoOpen ? '#f0d58a' : '#8a8274'}" stroke-width="1.1"/>` +
-        `<text x="${bx}" y="${by + 30.5}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#fff8ea">${dojoOpen ? '' : '🔒 '}${L('對戰道場', '対戦道場', 'Versus')}</text>`;
+        `<text x="${bx}" y="${by + 30.5}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#fff8ea">${dojoOpen ? '' : '🔒 '}${L('天下一番', '天下一番', 'Versus')}</text>`;
       vg.appendChild(tag);
       if (dojoOpen) {
         const rip = document.createElementNS(NS, 'circle');
@@ -5440,7 +5440,7 @@
       stages: L('關卡', 'ステージ', 'Stages'),
       marbles: L('彈珠收藏', '玉コレクション', 'Marbles'),
       upgrades: L('齒輪改造', '歯車改造', 'Upgrades'),
-      codex: L('任務', '任務', 'Quests'),
+      codex: L('手帖懸賞', '手帖', 'Codex'),
       story: L('劇情', '物語', 'Story'),
       shop: L('商店', '売店', 'Shop'),
       rank: L('排行', '順位', 'Ranking')
@@ -5654,7 +5654,7 @@
           ? L('地圖', '地図', 'Map')
           : hubStageView === 'challenge'
             ? L('挑戰', 'チャレンジ', 'Challenges')
-            : L('對戰', '対戦', 'Versus');
+            : L('天下一番', '天下一番', 'Versus');
         bar.appendChild(back);
         bar.appendChild(ttl);
         hubContent.appendChild(bar);
@@ -5806,7 +5806,7 @@
           const card = (go, on, name, cls) => on
             ? `<button type="button" class="parlor-mode-card${cls}" data-go="${go}"><b>${name}</b></button>`
             : `<button type="button" class="parlor-mode-card locked${cls}" data-lock="${go}"><b>${name}</b><small>${L(`${featureWhere(go)}後開放`, `${featureWhere(go)}で開放`, `${featureWhere(go)} to unlock`)}</small></button>`;
-          modes.innerHTML = card('versus', vOn, uiIcon('versus') + L('對戰', '対戦', 'Versus'), ' versus') + card('challenge', cOn, uiIcon('challenge') + L('挑戰', 'チャレンジ', 'Challenges'), '');
+          modes.innerHTML = card('versus', vOn, uiIcon('versus') + L('天下一番', '天下一番', 'Versus'), ' versus') + card('challenge', cOn, uiIcon('challenge') + L('挑戰', 'チャレンジ', 'Challenges'), '');
           if (cOn) modes.querySelector('[data-go="challenge"]').insertAdjacentHTML('beforeend', `<small>${L('本週', '今週', 'Week')}：${escHtml(T(getWeekConfig().rule, 'name'))}</small>`);
           modes.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { hubStageView = b.dataset.go; sfxWoodThud(); renderHub(); }));
           modes.querySelectorAll('[data-lock]').forEach(b => b.addEventListener('click', () => { sfxWoodThud(); walletToast(L(`${featureWhere(b.dataset.lock)}後開放`, `${featureWhere(b.dataset.lock)}で開放`, `${featureWhere(b.dataset.lock)} to unlock`)); }));
@@ -5864,11 +5864,11 @@
             onOpen: () => { hubStageView = 'versus'; sfxWoodThud(); renderHub(); },
             onLocked: () => {
               sfxLockClink();
-              if (statusMsgEl) statusMsgEl.textContent = L('【對戰道場】尚未開放：累計通關 2 關後開放', '【対戦道場】未開放：2盤クリアで開放', 'Versus Dojo: clear 2 stages to unlock');
+              if (statusMsgEl) statusMsgEl.textContent = L('【天下一番】尚未開放：累計通關 2 關後開放', '【天下一番】未開放：2盤クリアで開放', 'Versus Dojo: clear 2 stages to unlock');
             },
             onHover: on => {
               if (!statusMsgEl) return;
-              statusMsgEl.textContent = on ? L('【東北・對戰道場】和其他玩家同台對打，搶分奪珠', '【東北・対戦道場】他のプレイヤーと同じ盤で対戦', 'Tohoku Versus Dojo: battle other players on one board') : defaultFooter;
+              statusMsgEl.textContent = on ? L('【東北・天下一番】和其他玩家同台對打，搶分奪珠', '【東北・天下一番】他のプレイヤーと同じ盤で対戦', 'Tohoku Versus Dojo: battle other players on one board') : defaultFooter;
             }
           }
         );
@@ -6807,6 +6807,40 @@
     hubContent.appendChild(board);
   }
 
+  // 木紋貼圖（固定算式，不用亂數）：light 正面檜木、back 還沒翻過來的背面、beam 橫樑
+  const woodCache = {};
+  function woodTexture(kind) {
+    if (woodCache[kind] !== undefined) return woodCache[kind];
+    let url = '';
+    try {
+      const beam = kind === 'beam', W = beam ? 480 : 160, H = beam ? 60 : 320;
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const c = cv.getContext('2d');
+      const [base, dark, lite] = { light: ['#d9ab68', '#7a4716', '#f7dca6'], back: ['#5b3a22', '#24130a', '#85583a'], beam: ['#4a2a16', '#160a05', '#7d4d2b'] }[kind];
+      c.fillStyle = base; c.fillRect(0, 0, W, H);
+      const hash = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
+      const across = beam ? H : W, along = beam ? W : H;
+      const knot = across * 0.68, knotAt = along * 0.62; // 一個節眼，木紋繞著它走
+      for (let i = 0; i < across * 1.3; i++) {
+        const p0 = hash(i) * across, w = 0.4 + hash(i + 300) * 1.5;
+        c.strokeStyle = hash(i + 700) > 0.36 ? dark : lite;
+        c.globalAlpha = 0.05 + hash(i + 900) * 0.2;
+        c.lineWidth = w;
+        c.beginPath();
+        for (let q = 0; q <= along; q += 8) {
+          const d = (q - knotAt) / 30, off = p0 - knot;
+          const p = p0 + Math.sin(q * 0.012 + p0 * 0.035) * 4 + (beam ? 0 : Math.sign(off || 1) * 9 * Math.exp(-d * d) * Math.exp(-Math.abs(off) / 26));
+          if (beam) c.lineTo(q, p); else c.lineTo(p, q);
+        }
+        c.stroke();
+      }
+      if (!beam) { c.globalAlpha = 0.5; c.fillStyle = dark; c.beginPath(); c.ellipse(knot, knotAt, 3.4, 8, 0, 0, Math.PI * 2); c.fill(); }
+      c.globalAlpha = 1;
+      url = cv.toDataURL('image/png');
+    } catch (err) { url = ''; }
+    return (woodCache[kind] = url);
+  }
+
   function renderRankTab() {
     renderRankSwitch();
     if (rankView === 'endless') { renderEndlessRank(); return; }
@@ -6824,50 +6858,41 @@
     const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
     const goVersus = () => { sfxWoodThud(); activeTab = 'stages'; hubStageView = 'versus'; renderHub(); };
 
-    const banner = document.createElement('div');
-    banner.className = 'section-banner';
-    banner.innerHTML = `<span>${L('線上排位', 'オンライン番付', 'Online Ranking')}</span>`;
-    hubContent.appendChild(banner);
-
-    // ---- 自己的位階：漆板名札＋徽章＋位階階梯 ----
-    const mine = document.createElement('div');
-    mine.className = 'rank-me full-span-card';
-    const stats = games > 0 && me && me.rank
-      ? [[L('名次', '順位', 'Rank'), `${me.rank}<small>/${me.total}</small>`], [L('勝', '勝', 'W'), me.wins], [L('敗', '敗', 'L'), me.losses], [L('勝率', '勝率', 'Win%'), `${Math.round(me.wins / Math.max(1, me.games) * 100)}<small>%</small>`]]
-      : games > 0
-        ? [[L('場數', '対戦', 'Games'), games], [L('勝', '勝', 'W'), wins], [L('勝率', '勝率', 'Win%'), `${Math.round(wins / Math.max(1, games) * 100)}<small>%</small>`]]
-        : [[L('名次', '順位', 'Rank'), '—'], [L('勝', '勝', 'W'), 0], [L('敗', '敗', 'L'), 0], [L('勝率', '勝率', 'Win%'), '—']];
-    const frac = next ? Math.max(0, Math.min(1, (rating - tier.min) / (next.min - tier.min))) : 0;
-    const fill = Math.round((ti + 0.5 + frac) / LADDER_TIERS.length * 1000) / 10;
-    const toNext = next
-      ? L(`再 <b>${next.min - rating}</b> 分升上「${next.zh}」`, `あと <b>${next.min - rating}</b> で「${next.ja}」`, `<b>${next.min - rating}</b> more to ${next.en}`)
-      : L('已是最高位階', '最高位です', 'Top tier reached');
-    mine.innerHTML =
-      `<div class="rank-me-top"><canvas class="rank-crest" width="200" height="200"></canvas>` +
-      `<div class="rank-me-main"><small class="rank-me-label">${L('你的位階', '現在の位', 'Your tier')}・${L(tier.zh, tier.ja, tier.en)}${vsTitleHtml() ? `　${vsTitleHtml()}` : ''}</small><strong>${esc(ladderName())}</strong>` +
-      `<b class="rank-me-rating">${rating}<small>${L('分', '', ' pts')}</small></b></div></div>` +
-      `<div class="rank-stats">${stats.map(x => `<span><small>${x[0]}</small><b>${x[1]}</b></span>`).join('')}</div>` +
-      `<div class="rank-track"><i class="rank-track-fill" style="width:${fill}%"></i>${LADDER_TIERS.map((t, i) => `<span class="rank-step ${i < ti ? 'done' : ''} ${i === ti ? 'cur' : ''}"><i style="background:${t.col}"></i><b>${L(t.zh, t.ja, ['N', 'III', 'II', 'I', 'M', 'GM', 'B'][i])}</b><small>${t.min}</small></span>`).join('')}</div>` +
-      `<p class="rank-me-next">${toNext}</p>`;
-    drawTierCrest(mine.querySelector('.rank-crest'), ti);
-    hubContent.appendChild(mine);
-
-    // ---- 位階入場費與獎勵（高位在上）----
+    // ---- 自己的位階：道場牆上的木名札 ----
     ladderGrantRewards();
     const peakTi = LADDER_TIERS.indexOf(ladderTier(Math.max((lad && lad.peak) || 0, games > 0 ? rating : 0)));
     const catShort = { crest: L('珠紋', '玉紋', 'Crest'), trail: L('拖尾', '軌跡', 'Trail'), seal: L('落款', '落款', 'Seal'), title: L('頭銜', '称号', 'Title') };
-    const perks = document.createElement('div');
-    perks.className = 'rank-perks full-span-card';
-    perks.innerHTML = `<div class="rank-perks-head"><strong>${L('位階入場費與獎勵', '位ごとの入場料と報酬', 'Entry fees & tier rewards')}</strong><small>${L(`持有 ${save.gems} 錠`, `所持 ${save.gems}`, `${save.gems} ingots`)}</small></div><ol>` +
-      LADDER_TIERS.map((t, i) => {
-        const gifts = ladderTierGifts(i);
-        const got = games > 0 && i <= peakTi;
-        return `<li class="${i === ti ? 'cur' : ''}"><span class="ladder-tier" style="background:${t.col}">${L(t.zh, t.ja, t.en)}</span>` +
-          `<span class="rank-perk-fee">${LADDER_FEES[i] ? L(`${LADDER_FEES[i]} 錠／場`, `${LADDER_FEES[i]}／戦`, `${LADDER_FEES[i]}/match`) : L('免入場費', '無料', 'Free')}</span>` +
-          `<span class="rank-perk-gift ${gifts.length && got ? 'got' : ''}">${gifts.length ? gifts.map(g => `${catShort[g.cat]}「${esc(L(g.it.zh, g.it.ja, g.it.en))}」`).join('＋') + (got ? L('・已拿到', '・入手済み', ' · owned') : '') : '—'}</span></li>`;
-      }).reverse().join('') +
-      `</ol>`;
-    hubContent.appendChild(perks);
+    const frac = next ? Math.max(0, Math.min(1, (rating - tier.min) / (next.min - tier.min))) : 1;
+    const losses = me ? me.losses : Math.max(0, games - wins);
+    const record = games > 0
+      ? (me && me.rank ? `<span>${L(`第 <b>${me.rank}</b> 名`, `<b>${me.rank}</b> 位`, `#<b>${me.rank}</b>`)}</span>` : '') +
+        `<span>${L(`<b>${wins}</b> 勝 <b>${losses}</b> 敗`, `<b>${wins}</b> 勝 <b>${losses}</b> 敗`, `<b>${wins}</b>W <b>${losses}</b>L`)}</span><span>${L('勝率', '勝率', 'Win')} <b>${Math.round(wins / Math.max(1, games) * 100)}%</b></span>`
+      : `<span>${L('還沒出賽', 'まだ対戦なし', 'No matches yet')}</span>`;
+    const mine = document.createElement('div');
+    mine.className = 'dojo-me full-span-card';
+    mine.style.setProperty('--wood', `url(${woodTexture('light')})`);
+    mine.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
+    mine.style.setProperty('--wood-beam', `url(${woodTexture('beam')})`);
+    mine.innerHTML =
+      `<div class="dm-top"><div class="dm-plate" style="--tc:${tier.col}"><b>${L(tier.zh, tier.ja, tier.en)}</b></div>` +
+      `<div class="dm-main"><strong>${esc(ladderName())}</strong>${vsTitleHtml() ? `<small>${vsTitleHtml()}</small>` : ''}` +
+      `<b class="dm-rating">${rating}<small>${L('分', '', ' pts')}</small></b>` +
+      `<div class="dm-bar"><i style="width:${Math.round(frac * 100)}%"></i></div>` +
+      `<p>${next ? L(`再 <b>${next.min - rating}</b> 分升「${next.zh}」`, `あと <b>${next.min - rating}</b> で「${next.ja}」`, `<b>${next.min - rating}</b> more to ${next.en}`) : L('已是最高位階', '最高位です', 'Top tier reached')}</p></div></div>` +
+      `<div class="dm-record">${record}</div>` +
+      `<div class="dm-rail">${LADDER_TIERS.map((t, i) => `<button type="button" class="dm-tag ${i <= ti ? 'up' : ''} ${i === ti ? 'cur' : ''}" style="--tc:${t.col}" data-i="${i}" aria-label="${L(t.zh, t.ja, t.en)} ${t.min}"><b>${L(t.zh, t.ja, ['N', 'III', 'II', 'I', 'M', 'GM', 'B'][i])}</b></button>`).join('')}</div>` +
+      `<div class="dm-perk"></div>`;
+    const pickTag = i => {
+      const t = LADDER_TIERS[i], gifts = ladderTierGifts(i), got = games > 0 && i <= peakTi;
+      mine.querySelectorAll('.dm-tag').forEach((el, j) => el.classList.toggle('pick', i === j));
+      mine.querySelector('.dm-perk').innerHTML =
+        `<b>${L(t.zh, t.ja, t.en)}</b><span>${t.min}${L(' 分', '', ' pts')}</span>` +
+        `<span class="dm-fee">${LADDER_FEES[i] ? `${uiIcon('ingot')}${LADDER_FEES[i]}${L('／場', '／戦', '/match')}` : L('免入場費', '入場無料', 'Free entry')}</span>` +
+        (gifts.length ? `<em class="${got ? 'got' : ''}">${gifts.map(g => `${catShort[g.cat]}「${esc(L(g.it.zh, g.it.ja, g.it.en))}」`).join(' ')}${got ? ' ✓' : ''}</em>` : '');
+    };
+    mine.querySelectorAll('.dm-tag').forEach(el => el.addEventListener('click', () => { sfxWoodThud(); pickTag(+el.dataset.i); }));
+    pickTag(next ? ti + 1 : ti);
+    hubContent.appendChild(mine);
 
     // ---- 前 50 名：番付板 ----
     const board = document.createElement('div');
@@ -6886,12 +6911,11 @@
     const empty = (text, withBtn) => {
       const box = document.createElement('div');
       box.className = 'rank-empty';
-      box.innerHTML = `<canvas class="rank-empty-crest" width="140" height="140"></canvas><p>${text}</p>`;
-      drawTierCrest(box.querySelector('canvas'), LADDER_TIERS.length - 1);
+      box.innerHTML = `<div class="rank-empty-tag" style="--wood:url(${woodTexture('light')})"><b>${L('空位', '空席', 'Open')}</b></div><p>${text}</p>`;
       if (withBtn) {
         const btn = document.createElement('button');
         btn.type = 'button'; btn.className = 'enamel-btn';
-        btn.textContent = L('前往對戰道場', '対戦道場へ', 'Go to Versus Dojo');
+        btn.textContent = L('前往天下一番', '天下一番へ', 'Go to Versus Dojo');
         btn.addEventListener('click', goVersus);
         box.appendChild(btn);
       }
@@ -6904,7 +6928,7 @@
       // 對戰道場要先通過兩關才開放：還沒開放就不放按鈕，改說明條件
       const dojoOpen = (save.clearedStages || []).length >= 2;
       empty(L('排行還是空的。打完一場線上對戰，第一個名字就是你。', '番付表はまだ空です。オンライン対戦を一戦終えれば、最初の名前はあなたです。', 'The board is empty. Finish one online match and the first name is yours.')
-        + (dojoOpen ? '' : L('<br>（通過前兩關後開放對戰道場）', '<br>（最初の二面を越えると対戦道場が開きます）', '<br>(The Versus Dojo opens after you clear the first two stages)')), dojoOpen);
+        + (dojoOpen ? '' : L('<br>（通過前兩關後開放天下一番）', '<br>（最初の二面を越えると天下一番が開きます）', '<br>(The Versus Dojo opens after you clear the first two stages)')), dojoOpen);
     }
     else {
       const list = document.createElement('ol');
@@ -7300,7 +7324,7 @@
           })
         },
         {
-          icon: 'daily', title: L('每日挑戰', '本日の番付', 'Daily'),
+          icon: 'daily', title: L('每日番付', '本日の番付', 'Daily'),
           tag: dailyDone ? L(`今日最高 $${dailyBest}`, `本日最高 $${dailyBest}`, `Best $${dailyBest}`) : L('每天一盤・+140 錠', '毎日一盤・+140', 'One board a day · +140'),
           badge: dailyDone ? L('濟', '済', 'OK') : '+140', jade: !dailyDone,
           sheet: () => ({
@@ -8173,8 +8197,8 @@
       sheet: () => ({ info: [
         L(`每 ${PASS.step} 點升一階，共 ${N} 階。白底免費、金底付費`, `${PASS.step} ごとに1段で印をひとつ、全${N}段。白は無料、金は有料ライン。`, `One stamp per ${PASS.step} points, ${N} tiers. White rows are free, gold rows are the paid track.`),
         tipsHtml(L(
-          `線上對戰：贏 +${PASS.onlineWin}、輸 +${PASS.onlineLose}\n贏店內師傅 +${PASS.botWin}\n闖關：首次 +${PASS.firstClear}、重打 +${PASS.reClear}\n每日挑戰第一次完納 +${PASS.daily}\n無盡每波 +${PASS.endlessWave}（一場最多 +${PASS.endlessCap}）\n任務每個 +${PASS.quest}`,
-          `オンライン対戦：勝ち +${PASS.onlineWin}、負け +${PASS.onlineLose}\n師匠に勝利 +${PASS.botWin}\nステージ：初回 +${PASS.firstClear}、再クリア +${PASS.reClear}\n日替わり初完納 +${PASS.daily}\n無限1波 +${PASS.endlessWave}（最大 +${PASS.endlessCap}）\n任務1件 +${PASS.quest}`,
+          `線上對戰：贏 +${PASS.onlineWin}、輸 +${PASS.onlineLose}\n贏店內師傅 +${PASS.botWin}\n闖關：首次 +${PASS.firstClear}、重打 +${PASS.reClear}\n每日番付第一次完納 +${PASS.daily}\n無盡每波 +${PASS.endlessWave}（一場最多 +${PASS.endlessCap}）\n手帖懸賞每個 +${PASS.quest}`,
+          `オンライン対戦：勝ち +${PASS.onlineWin}、負け +${PASS.onlineLose}\n師匠に勝利 +${PASS.botWin}\nステージ：初回 +${PASS.firstClear}、再クリア +${PASS.reClear}\n日替わり初完納 +${PASS.daily}\n無限1波 +${PASS.endlessWave}（最大 +${PASS.endlessCap}）\n手帖の懸賞1件 +${PASS.quest}`,
           `Online versus: win +${PASS.onlineWin}, loss +${PASS.onlineLose}\nBeat a house master +${PASS.botWin}\nStages: first clear +${PASS.firstClear}, repeat +${PASS.reClear}\nFirst daily clear +${PASS.daily}\nEndless: +${PASS.endlessWave} per wave (max +${PASS.endlessCap})\nEach quest +${PASS.quest}`)),
         L(`付費線 NT$${PASS.price}：每階多領一份，滿階送當月頭銜「${titleIt.zh}」`, `無料ラインは毎段金塊。有料ライン（NT$${PASS.price}）は追加報酬と今月限定称号「${titleIt.ja}」。`, `The free track pays ingots every tier. The paid track (NT$${PASS.price}) adds a second reward per tier and this month's exclusive title.`),
         L('每月 1 日重新計算，已領的不收回', '毎月1日にリセット。受け取った報酬は残ります。', 'Resets on the 1st of each month. Claimed rewards are kept.')
@@ -8480,7 +8504,7 @@
         L('師範難度、對局覆盤、無限師傅練習，30 天', '師範・振返り・無制限練習が30日間。', 'Grandmaster difficulty, match review and unlimited practice for 30 days.'),
         L('不會自動續訂，到期前再買一次會往後接。目前試玩期間這些都免費開放。', '自動更新はありません。試遊期間は無料開放中。', 'It does not auto-renew; buying again extends it. Free during the test period.')
       ], 150, 'dojo_pass')
-    }, `<span class="fuda-head"><b>${L('道場會員', '道場会員', 'Dojo Pass')}</b><small>${L('東北對戰道場・門人三十日', '東北対戦道場・門人三十日', '30 days as a dojo member')}</small>${leftTag(dLeft)}</span>
+    }, `<span class="fuda-head"><b>${L('道場會員', '道場会員', 'Dojo Pass')}</b><small>${L('天下一番・門人三十日', '天下一番・門人三十日', '30 days as a dojo member')}</small>${leftTag(dLeft)}</span>
       <span class="fuda-row">${[
         [L('師範', '師範', 'Master'), L('最高難度', '最高難度', 'Top difficulty')],
         [L('覆盤', '振返り', 'Review'), L('每場都能看', '毎試合', 'Every match')],
@@ -8796,7 +8820,7 @@
       if (lm) { marble = lm; isLoaner = true; }
       pendingLoanerMarbleId = null;
     }
-    if (mode === 'campaign') marble = tunedMarble(marble); // 研磨只用在主線；對戰、無盡與每日挑戰有排名，維持原廠數值
+    if (mode === 'campaign') marble = tunedMarble(marble); // 研磨只用在主線；對戰、無盡與每日番付有排名，維持原廠數值
     const theme = THEMES.find(t => t.id === save.equippedTheme) || THEMES[0];
     const starterRelics = [];
     const week = mode === 'weekly' ? getWeekConfig() : null;
@@ -9469,165 +9493,124 @@
     });
   }
 
-  // ---- 介面圖示：和改造齒輪、模式卡同一套畫法（粗墨線＋朱紅、金、米白），取代難認的單字標籤 ----
+  // ---- 介面圖示：單色剪影，顏色跟著所在位置的文字（CSS 遮罩＋currentColor）----
+  // k.* 塗實、k.cut.* 挖空；48×48 座標
   const UI_ICONS = {
-    stages(c, k) { // 彈珠台
-      k.box(9, 4, 30, 40, k.JADE, 3);
-      c.beginPath(); c.arc(24, 20, 11, Math.PI, 0); c.lineTo(35, 39); c.lineTo(13, 39); c.closePath(); k.fs(k.PAPER);
-      [[18, 19], [30, 19], [24, 25], [18, 31], [30, 31]].forEach(([x, y]) => k.dot(x, y, 1.9, k.INK));
-      k.ball(24, 14, 3.6, k.RED);
+    stages(k) { // 彈珠台
+      k.box(8, 3, 32, 42, 5); k.cut.poly([[13, 40], [13, 20], [16, 12], [24, 8], [32, 12], [35, 20], [35, 40]]);
+      k.dot(24, 16, 4); [[18, 25], [30, 25], [24, 31]].forEach(p => k.dot(p[0], p[1], 2.6)); k.box(17, 36, 3, 5); k.box(28, 36, 3, 5);
     },
-    codex(c, k) { // 任務單：打勾清單
-      k.box(9, 6, 30, 38, k.PAPER, 2);
-      k.box(17, 2, 14, 8, k.GOLD, 2);
-      [18, 27, 36].forEach((y, i) => {
-        k.line([[25, y], [34, y]], k.INK, 2.6);
-        if (i < 2) k.line([[14, y], [17, y + 3], [22, y - 4]], k.RED, 3); else k.line([[14, y], [21, y]], '#b9a27c', 2.6);
-      });
+    codex(k) { // 任務單
+      k.box(8, 7, 32, 38, 3); k.cut.box(15, 1, 18, 12, 3); k.box(17, 2, 14, 8, 2);
+      [19, 28, 37].forEach(y => { k.cut.line([[13, y], [16, y + 3], [21, y - 3]], 3); k.cut.line([[26, y], [34, y]], 3); });
     },
-    story(c, k) { // 翻開的書
-      c.beginPath(); c.moveTo(24, 13); c.quadraticCurveTo(14, 6, 4, 10); c.lineTo(4, 38); c.quadraticCurveTo(14, 34, 24, 41); c.closePath(); k.fs(k.PAPER);
-      c.beginPath(); c.moveTo(24, 13); c.quadraticCurveTo(34, 6, 44, 10); c.lineTo(44, 38); c.quadraticCurveTo(34, 34, 24, 41); c.closePath(); k.fs(k.PAPER);
-      k.line([[9, 17], [19, 19]], k.RED, 2.4); k.line([[9, 24], [19, 26]], k.INK, 2); k.line([[29, 19], [39, 17]], k.INK, 2); k.line([[29, 26], [39, 24]], k.INK, 2);
+    story(k) { // 翻開的書
+      k.poly([[3, 9], [13, 8], [22.5, 13], [22.5, 42], [13, 37], [3, 38]]); k.poly([[45, 9], [35, 8], [25.5, 13], [25.5, 42], [35, 37], [45, 38]]);
     },
-    shop(c, k) { // 掛布棚的店面
-      k.box(8, 20, 32, 23, k.PAPER, 0);
-      k.box(26, 27, 9, 16, '#7a4a2a', 0);
-      k.box(12, 27, 10, 9, k.HI, 0);
-      for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(4 + i * 8, 6); c.lineTo(12 + i * 8, 6); c.lineTo(12 + i * 8, 19); c.arc(8 + i * 8, 19, 4, 0, Math.PI); c.closePath(); k.fs(i % 2 ? k.PAPER : k.RED); }
+    shop(k) { // 掛布棚的店面
+      k.box(8, 18, 32, 26); k.cut.box(4, 16, 40, 10);
+      for (let i = 0; i < 5; i++) { k.box(4 + i * 8.2, 5, 7, 14); k.dot(7.5 + i * 8.2, 19, 3.5); }
+      k.cut.box(26, 29, 9, 15); k.cut.box(13, 30, 9, 7);
     },
-    rank(c, k) { // 頒獎台
-      k.box(4, 29, 13, 15, k.PAPER, 0); k.box(31, 33, 13, 11, k.PAPER, 0); k.box(17, 22, 14, 22, k.GOLD, 0);
-      k.star(24, 12, 9.5, k.HI);
+    rank(k) { k.box(3, 30, 13, 15); k.box(17.5, 23, 13, 22); k.box(32, 35, 13, 10); k.star(24, 11, 10); },
+    help(k) { k.dot(24, 24, 21); k.cut.text('?', 24, 26, 34); },
+    gear(k) {
+      const pts = [];
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; [[-0.32, 15], [-0.2, 22], [0.2, 22], [0.32, 15]].forEach(([d, r]) => pts.push([24 + Math.cos(a + d) * r, 24 + Math.sin(a + d) * r])); }
+      k.poly(pts); k.cut.dot(24, 24, 7);
     },
-    help(c, k) { c.beginPath(); c.arc(24, 24, 19, 0, Math.PI * 2); k.fs(k.HI); k.text('?', 24, 25.5, 30, k.RED); },
-    gear(c, k) {
-      c.beginPath();
-      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; [[-0.3, 14], [-0.2, 21], [0.2, 21], [0.3, 14]].forEach(([d, r]) => c.lineTo(24 + Math.cos(a + d) * r, 24 + Math.sin(a + d) * r)); }
-      c.closePath(); k.fs(k.HI);
-      c.beginPath(); c.arc(24, 24, 6, 0, Math.PI * 2); k.fs('#5a3a22');
+    home(k) { k.poly([[24, 3], [46, 23], [2, 23]]); k.box(9, 25, 30, 19); k.cut.box(19.5, 30, 9, 14); },
+    retry(k) { k.arc(24, 26, 15, -Math.PI * 0.2, Math.PI * 1.3, 6.5); k.poly([[24, 1], [24, 21], [8, 11]]); },
+    cash(k) { k.dot(24, 24, 21); k.cut.ring(24, 24, 16.5, 2.2); k.cut.text('$', 24, 25.5, 27); },
+    goal(k) { k.box(8, 3, 5, 42, 2); k.poly([[16, 5], [44, 15], [16, 26]]); },
+    balls(k) { k.dot(13, 34, 10.5); k.dot(35, 34, 10.5); k.dot(24, 14.5, 10.5); },
+    pull(k) { // 釘子往上拔
+      k.box(4, 8, 24, 8, 3); k.poly([[12, 18], [20, 18], [20, 35], [16, 43], [12, 35]]); k.arrow(38, 44, 38, 8);
     },
-    home(c, k) { // 離開機台：回店門口
-      k.box(11, 21, 26, 22, k.PAPER, 0); k.box(20, 28, 9, 15, '#7a4a2a', 0);
-      c.beginPath(); c.moveTo(24, 4); c.lineTo(45, 23); c.lineTo(3, 23); c.closePath(); k.fs(k.RED);
+    nudgeL(k) { k.dot(36, 24, 11); k.arrow(23, 24, 1, 24); },
+    nudgeR(k) { k.dot(12, 24, 11); k.arrow(25, 24, 47, 24); },
+    nudge(k) { // 機台歪一下
+      k.turn(24, 24, 0.2, () => { k.box(-11, -19, 22, 38, 4); k.cut.box(-7, -14, 14, 19, 5); });
+      k.line([[4, 13], [8, 19], [4, 25]], 3.6); k.line([[44, 23], [40, 29], [44, 35]], 3.6);
     },
-    retry(c, k) { // 重來
-      const arc = (w, col) => { c.lineWidth = w; c.strokeStyle = col; c.beginPath(); c.arc(24, 25, 14, -Math.PI * 0.25, Math.PI * 1.35); c.stroke(); };
-      arc(10, k.INK); arc(5.5, k.HI); c.lineWidth = 3;
-      c.beginPath(); c.moveTo(22, 2); c.lineTo(22, 21); c.lineTo(8, 10); c.closePath(); k.fs(k.HI);
+    launch(k) { // 彈簧把珠往上射
+      k.poly([[24, 0], [35, 12], [13, 12]]); k.dot(24, 22.5, 8); k.line([[14, 46], [34, 42.5], [14, 38.5], [34, 35]], 3.6);
     },
-    cash(c, k) { // 本波賺到的錢
-      k.coin(18, 33, 12); k.coin(28, 19, 15); k.text('$', 28, 20, 21, k.RED);
+    tulip(k) { k.poly([[8, 4], [17, 13], [24, 2], [31, 13], [40, 4], [40, 20], [34, 28], [24, 31], [14, 28], [8, 20]]); k.box(22, 31, 4, 15); k.poly([[26, 45], [29, 36], [41, 32], [37, 42]]); },
+    dice(k) { k.box(5, 5, 38, 38, 8); [[15, 15], [33, 15], [24, 24], [15, 33], [33, 33]].forEach(p => k.cut.dot(p[0], p[1], 4)); },
+    boss(k) { // 鬼面
+      k.dot(24, 27, 18); k.poly([[6, 1], [18, 10], [8, 22]]); k.poly([[42, 1], [30, 10], [40, 22]]);
+      k.cut.poly([[12, 20], [21, 25], [14, 29]]); k.cut.poly([[36, 20], [27, 25], [34, 29]]); k.cut.box(15, 34, 18, 5, 2);
     },
-    goal(c, k) { // 目標旗
-      k.line([[12, 4], [12, 45]], k.INK, 6.5); k.line([[12, 5], [12, 44]], k.HI, 2.6);
-      c.beginPath(); c.moveTo(15, 5); c.lineTo(43, 14); c.lineTo(15, 25); c.closePath(); k.fs('#e0574b');
+    match(k) { k.ring(16.5, 24, 11, 6.5); k.cut.ring(31.5, 24, 11, 10.5); k.ring(31.5, 24, 11, 6.5); },
+    edit(k) { k.turn(24, 24, Math.PI / 4, () => { k.box(-5, -24, 10, 25, 2); k.box(-5, 3.5, 10, 4); k.poly([[-5, 10], [5, 10], [0, 24]]); }); },
+    gimmick(k) { // 機關：風車
+      for (let i = 0; i < 4; i++) k.turn(24, 24, i * Math.PI / 2, () => k.poly([[1, -5], [1, -22], [12, -20], [17, -10]]));
+      k.dot(24, 24, 4.5);
     },
-    balls(c, k) { k.ball(15, 32, 10, k.HI); k.ball(34, 32, 10, k.HI); k.ball(24.5, 15, 10, k.HI); },
-    pull(c, k) { // 拔釘：釘子往上拔出孔
-      c.beginPath(); c.ellipse(18, 41, 14, 4.5, 0, 0, Math.PI * 2); k.fs('#5a3a22');
-      c.beginPath(); c.moveTo(14, 16); c.lineTo(22, 16); c.lineTo(22, 33); c.lineTo(18, 41); c.lineTo(14, 33); c.closePath(); k.fs(k.PAPER);
-      k.box(7, 8, 22, 8, k.GOLD, 3);
-      k.arrow(38, 40, 38, 12, '#e0574b');
+    map(k) { // 摺疊地圖
+      k.poly([[3, 9], [15, 4], [15, 39], [3, 44]]); k.poly([[18, 4], [30, 9], [30, 44], [18, 39]]); k.poly([[33, 9], [45, 4], [45, 39], [33, 44]]);
+      k.cut.line([[7, 35], [12, 29]], 3); k.cut.line([[21, 25], [27, 27]], 3); k.cut.dot(39, 17, 3.6);
     },
-    nudgeL(c, k) { k.ball(35, 24, 10, k.HI); k.arrow(22, 24, 4, 24, k.PAPER); },
-    nudgeR(c, k) { k.ball(13, 24, 10, k.HI); k.arrow(26, 24, 44, 24, k.PAPER); },
-    nudge(c, k) { // 拍台：機台歪一下
-      c.save(); c.translate(24, 25); c.rotate(0.2); k.box(-11, -18, 22, 36, '#e0574b', 3); k.box(-7, -12, 14, 18, k.PAPER, 2); c.restore();
-      k.line([[4, 15], [8, 20], [4, 25]], k.HI, 3); k.line([[44, 23], [40, 28], [44, 33]], k.HI, 3);
+    versus(k) { // 兩支拉桿
+      [13, 35].forEach(x => { k.dot(x, 13, 10); k.box(x - 2.5, 22, 5, 14); k.box(x - 9, 37, 18, 8, 2); });
     },
-    launch(c, k) { // 拉桿彈簧把珠往上射
-      k.line([[14, 45], [34, 41], [14, 37], [34, 33]], k.INK, 6.5); k.line([[14, 45], [34, 41], [14, 37], [34, 33]], k.PAPER, 3);
-      k.ball(24, 24, 8, k.HI);
-      c.beginPath(); c.moveTo(24, 1); c.lineTo(34, 12); c.lineTo(14, 12); c.closePath(); k.fs(k.PAPER);
+    challenge(k) { // 獎盃
+      k.ring(12, 14, 7, 4); k.ring(36, 14, 7, 4); k.cut.box(11, 0, 26, 24);
+      k.poly([[12, 3], [36, 3], [35, 18], [30, 26], [24, 29], [18, 26], [13, 18]]); k.box(21, 28, 6, 9); k.box(12, 38, 24, 7, 2); k.cut.star(24, 14, 7);
     },
-    tulip(c, k) { // 中央花瓣
-      k.line([[24, 28], [24, 45]], k.JADE, 4.5);
-      c.beginPath(); c.moveTo(24, 43); c.quadraticCurveTo(36, 42, 39, 32); c.quadraticCurveTo(27, 33, 24, 43); k.fs(k.JADE);
-      c.beginPath(); c.moveTo(8, 6); c.lineTo(17, 14); c.lineTo(24, 4); c.lineTo(31, 14); c.lineTo(40, 6); c.quadraticCurveTo(42, 31, 24, 31); c.quadraticCurveTo(6, 31, 8, 6); c.closePath(); k.fs('#d8443a');
+    marble(k) { k.dot(24, 24, 20); k.cut.arc(24, 24, 13, Math.PI * 1.05, Math.PI * 1.45, 4); },
+    fan(k) { // 摺扇
+      for (let i = 0; i < 5; i++) { const g = 0.05, p = Math.PI * 0.72 / 5, a0 = -Math.PI * 0.86 + i * p + g / 2, a1 = a0 + p - g, at = (r, a) => [24 + Math.cos(a) * r, 43 + Math.sin(a) * r]; k.poly([at(6, a0), at(36, a0), at(37, (a0 + a1) / 2), at(36, a1), at(6, a1)]); }
+      k.cut.arc(24, 43, 17, -Math.PI, 0, 2.6); k.dot(24, 43, 3.6);
     },
-    dice(c, k) { k.box(7, 7, 34, 34, k.PAPER, 7); k.dot(24, 24, 5, k.RED); [[15, 15], [33, 15], [15, 33], [33, 33]].forEach(([x, y]) => k.dot(x, y, 3.2, k.INK)); },
-    boss(c, k) { // 鬼面
-      c.beginPath(); c.moveTo(9, 18); c.lineTo(8, 2); c.lineTo(18, 11); c.lineTo(30, 11); c.lineTo(40, 2); c.lineTo(39, 18); c.closePath(); k.fs(k.HI);
-      c.beginPath(); c.arc(24, 27, 17, 0, Math.PI * 2); k.fs('#d8443a');
-      k.line([[14, 20], [21, 24]], k.INK, 3.4); k.line([[34, 20], [27, 24]], k.INK, 3.4); k.dot(18, 27, 2.4, k.INK); k.dot(30, 27, 2.4, k.INK);
-      k.box(15, 33, 18, 6, k.PAPER, 0);
-    },
-    match(c, k) { // 相性：兩珠相扣
-      c.lineWidth = 9; c.strokeStyle = k.INK; [[17, 24], [31, 24]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 11, 0, Math.PI * 2); c.stroke(); });
-      c.lineWidth = 4.5; [[17, '#e0574b'], [31, k.HI]].forEach(([x, col]) => { c.strokeStyle = col; c.beginPath(); c.arc(x, 24, 11, 0, Math.PI * 2); c.stroke(); });
-    },
-    edit(c, k) { // 毛筆
-      c.save(); c.translate(24, 24); c.rotate(Math.PI / 4); k.box(-4.5, -23, 9, 27, k.HI, 2); k.box(-5.5, 4, 11, 5, k.RED, 0);
-      c.beginPath(); c.moveTo(-5, 9); c.lineTo(5, 9); c.lineTo(0, 23); c.closePath(); k.fs(k.PAPER); c.restore();
-    },
-    gimmick(c, k) { // 機關：會轉的風車
-      for (let i = 0; i < 4; i++) { c.save(); c.translate(24, 24); c.rotate(i * Math.PI / 2); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -21); c.quadraticCurveTo(17, -19, 14, -4); c.closePath(); k.fs(i % 2 ? k.PAPER : '#4fae8c'); c.restore(); }
-      c.beginPath(); c.arc(24, 24, 4.5, 0, Math.PI * 2); k.fs(k.HI);
-    },
-    map(c, k) { // 摺疊地圖＋路線
-      [[4, 9, 16, 5], [16, 5, 30, 9], [30, 9, 44, 5]].forEach(([x1, y1, x2, y2], i) => { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.lineTo(x2, y2 + 34); c.lineTo(x1, y1 + 34); c.closePath(); k.fs(i === 1 ? '#ead7ae' : k.PAPER); });
-      c.setLineDash([3, 5]); k.line([[10, 34], [20, 27], [27, 30], [36, 18]], k.JADE, 3.2); c.setLineDash([]);
-      k.dot(36, 16, 4.6, k.RED);
-    },
-    versus(c, k) { // 紅藍兩支拉桿
-      [[14, '#e0574b'], [34, '#3c6fc0']].forEach(([x, col]) => { k.box(x - 3, 20, 6, 18, k.PAPER, 0); k.box(x - 8, 36, 16, 7, '#7a4a2a', 1); k.ball(x, 13, 8.5, col); });
-    },
-    challenge(c, k) { // 獎盃
-      c.lineWidth = 8; c.strokeStyle = INK; [[11, 1], [37, -1]].forEach(([x]) => { c.beginPath(); c.arc(x, 15, 6.5, 0, Math.PI * 2); c.stroke(); });
-      c.lineWidth = 3.4; c.strokeStyle = k.HI; [[11], [37]].forEach(([x]) => { c.beginPath(); c.arc(x, 15, 6.5, 0, Math.PI * 2); c.stroke(); });
-      k.box(20, 27, 8, 11, k.GOLD, 0); k.box(12, 37, 24, 7, '#7a4a2a', 1);
-      c.beginPath(); c.moveTo(11, 5); c.lineTo(37, 5); c.quadraticCurveTo(38, 30, 24, 30); c.quadraticCurveTo(10, 30, 11, 5); c.closePath(); k.fs(k.HI);
-      k.star(24, 15, 6, k.RED);
-    },
-    marble(c, k) { k.ball(24, 24, 18, '#d8443a'); },
-    fan(c, k) { // 外觀：摺扇
-      c.beginPath(); c.moveTo(24, 42); c.arc(24, 42, 34, -Math.PI * 0.86, -Math.PI * 0.14); c.closePath(); k.fs(k.PAPER);
-      c.beginPath(); c.arc(24, 42, 34, -Math.PI * 0.86, -Math.PI * 0.14); c.arc(24, 42, 22, -Math.PI * 0.14, -Math.PI * 0.86, true); c.closePath(); k.fs(k.RED);
-      [0.32, 0.5, 0.68].forEach(a => k.line([[24, 42], [24 + Math.cos(-Math.PI * a) * 33, 42 + Math.sin(-Math.PI * a) * 33]], k.INK, 1.8));
-      k.dot(24, 42, 3.4, k.GOLD);
-    },
-    ingot(c, k) {
-      c.beginPath(); c.moveTo(11, 13); c.lineTo(37, 13); c.lineTo(45, 37); c.lineTo(3, 37); c.closePath(); k.fs(k.GOLD);
-      c.beginPath(); c.moveTo(15, 18); c.lineTo(33, 18); c.lineTo(36, 29); c.lineTo(12, 29); c.closePath(); c.fillStyle = k.HI; c.fill();
-    }
+    ingot(k) { k.poly([[12, 11], [36, 11], [46, 38], [2, 38]]); k.cut.poly([[16, 16], [32, 16], [35, 25], [13, 25]]); k.poly([[18.5, 18.5], [29.5, 18.5], [31.5, 22.5], [16.5, 22.5]]); }
   };
-  function paintUiIcon(c, id) {
-    const k = {
-      INK, RED: '#a82b24', GOLD: '#c9973b', HI: '#f5d77a', PAPER: '#fff8ea', JADE: '#2c7a60',
-      fs(col) { c.fillStyle = col; c.strokeStyle = INK; c.lineWidth = 3; c.fill(); c.stroke(); },
-      box(x, y, w, h, col, r) { c.beginPath(); c.roundRect(x, y, w, h, r || 0); k.fs(col); },
-      dot(x, y, r, col) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = col; c.fill(); },
-      ball(x, y, r, col) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); k.fs(col); k.dot(x - r * 0.35, y - r * 0.35, r * 0.26, '#fff'); },
-      coin(x, y, r) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); k.fs(k.HI); },
-      line(pts, col, w) { c.beginPath(); pts.forEach(p => c.lineTo(p[0], p[1])); c.strokeStyle = col; c.lineWidth = w; c.stroke(); },
-      text(t, x, y, sz, col) { c.fillStyle = col; c.font = `900 ${sz}px Georgia, serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, x, y); },
-      star(x, y, r, col) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); k.fs(col); },
-      arrow(x1, y1, x2, y2, col) { // 粗箭頭（先墨線再填色）
-        const a = Math.atan2(y2 - y1, x2 - x1), len = Math.hypot(x2 - x1, y2 - y1);
-        c.save(); c.translate(x1, y1); c.rotate(a);
-        c.beginPath(); c.moveTo(0, -3.5); c.lineTo(len - 9, -3.5); c.lineTo(len - 9, -9); c.lineTo(len, 0); c.lineTo(len - 9, 9); c.lineTo(len - 9, 3.5); c.lineTo(0, 3.5); c.closePath(); k.fs(col);
-        c.restore();
-      }
+  function uiIconPen(c) {
+    const make = mode => {
+      const paint = () => { c.globalCompositeOperation = mode; c.fillStyle = c.strokeStyle = '#000'; };
+      return {
+        poly(pts) { paint(); c.beginPath(); pts.forEach(p => c.lineTo(p[0], p[1])); c.closePath(); c.fill(); },
+        box(x, y, w, h, r) { paint(); c.beginPath(); c.roundRect(x, y, w, h, r || 0); c.fill(); },
+        dot(x, y, r) { paint(); c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); },
+        arc(x, y, r, a0, a1, w) { paint(); c.lineWidth = w; c.beginPath(); c.arc(x, y, r, a0, a1); c.stroke(); },
+        ring(x, y, r, w) { this.arc(x, y, r, 0, Math.PI * 2, w); },
+        line(pts, w) { paint(); c.lineWidth = w; c.beginPath(); pts.forEach(p => c.lineTo(p[0], p[1])); c.stroke(); },
+        text(t, x, y, sz) { paint(); c.font = `900 ${sz}px Georgia, serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, x, y); },
+        star(x, y, r) { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; p.push([x + Math.cos(a) * q, y + Math.sin(a) * q]); } this.poly(p); },
+        arrow(x1, y1, x2, y2) {
+          const a = Math.atan2(y2 - y1, x2 - x1), n = Math.hypot(x2 - x1, y2 - y1);
+          this.turn(x1, y1, a, () => this.poly([[0, -3.5], [n - 11, -3.5], [n - 11, -10], [n, 0], [n - 11, 10], [n - 11, 3.5], [0, 3.5]]));
+        },
+        turn(x, y, a, fn) { c.save(); c.translate(x, y); c.rotate(a); fn(); c.restore(); }
+      };
     };
+    const k = make('source-over');
+    k.cut = make('destination-out');
     c.lineJoin = 'round'; c.lineCap = 'round';
-    UI_ICONS[id](c, k);
+    return k;
   }
-  const uiIconCache = {};
-  function uiIcon(id) {
-    if (!(id in uiIconCache)) {
-      let url = '';
-      try {
-        const cv = document.createElement('canvas');
-        cv.width = cv.height = 144;
-        const c = cv.getContext('2d');
-        c.scale(3, 3);
-        paintUiIcon(c, id);
-        url = cv.toDataURL('image/png');
-      } catch (err) { url = ''; }
-      uiIconCache[id] = url;
+  const uiIconCv = {}, uiIconUrl = {};
+  // 畫布版（盤面上用），col 不給就是黑色剪影
+  function uiIconCanvas(id, col) {
+    const key = `${id}|${col || ''}`;
+    if (!uiIconCv[key]) {
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = 144;
+      const c = cv.getContext('2d');
+      c.scale(3, 3);
+      UI_ICONS[id](uiIconPen(c));
+      if (col) { c.globalCompositeOperation = 'source-in'; c.fillStyle = col; c.fillRect(0, 0, 48, 48); }
+      uiIconCv[key] = cv;
     }
-    return uiIconCache[id] ? `<img class="ui-ico" src="${uiIconCache[id]}" alt="">` : '';
+    return uiIconCv[key];
+  }
+  function uiIcon(id) {
+    if (!(id in uiIconUrl)) {
+      try { uiIconUrl[id] = uiIconCanvas(id).toDataURL('image/png'); } catch (err) { uiIconUrl[id] = ''; }
+    }
+    const u = uiIconUrl[id];
+    return u ? `<i class="ui-ico" aria-hidden="true" style="-webkit-mask-image:url(${u});mask-image:url(${u})"></i>` : '';
   }
   // 按鈕放圖示：label 給報讀與長按提示；text 是圖示旁邊還要留的字（數字、短名）
   function setIcon(el, id, label, text, after) {
@@ -15566,7 +15549,7 @@
     ctx.strokeStyle = run.tulipOpen > 0 ? '#fde047' : '#a82b24';
     ctx.lineWidth = 3.5;
     ctx.beginPath(); ctx.arc(278, 565, 19, 0, Math.PI * 2); ctx.stroke();
-    ctx.save(); ctx.translate(278 - 13, 565 - 13.5); ctx.scale(26 / 48, 26 / 48); paintUiIcon(ctx, 'tulip'); ctx.restore();
+    ctx.drawImage(uiIconCanvas('tulip', '#a82b24'), 278 - 12, 565 - 12, 24, 24);
 
     // Deflector rails
     run.stage.walls.forEach(([x1, y1, x2, y2]) => {
@@ -16580,7 +16563,7 @@
           c.beginPath(); c.arc(28, 28, 16, 0, Math.PI * 2); c.stroke();
           c.fillStyle = '#a82b24'; c.font = '900 15px "Noto Serif TC", serif';
           c.textAlign = 'center'; c.textBaseline = 'middle';
-          c.save(); c.translate(17, 17); c.scale(22 / 48, 22 / 48); paintUiIcon(c, 'tulip'); c.restore();
+          c.drawImage(uiIconCanvas('tulip', '#a82b24'), 18, 18, 20, 20);
         }
       },
       {
