@@ -4455,3 +4455,31 @@ html[data-lang="en"] .dm-tag b, html[data-lang="en"] .dm-plate b { writing-mode:
 .signboard .purse-col .ingot-box:not(.koban-box) { justify-content: center; }
 /* 入口牌小字隨螢幕縮，340 寬的「京阪制霸後開放」也排得下（2026-12-15） */
 .parlor-mode-card .pm-text small { font-size: clamp(9.5px, 2.9vw, 11px); }
+
+/* ===== 畫風統一（2026-12-15）：月卡、道場會員、名物帳都改成主頁那種米色紙卡＋深棕墨框，拿掉綠票券與深色木板 ===== */
+.plan-card.teiki, .plan-card.fuda {
+  padding-top: 0; overflow: hidden; color: var(--ink); border-color: #2b1b12;
+  background: linear-gradient(180deg, #fbf3e1, #eadbb9);
+  box-shadow: inset 0 1px 0 #fff, 0 3px 0 #4a3121;
+}
+.teiki-head, .fuda-head {
+  display: flex; align-items: baseline; gap: 8px; margin: 0 -12px; padding: 6px 12px;
+  color: #fff8ea; background: #2b1b12; border-bottom: 2px solid #2b1b12;
+}
+.teiki-head b, .fuda-head b { color: var(--brass-hi); }
+.teiki-route small { color: #5a4532; }
+.teiki-route b { color: var(--ink); }
+.teiki-route i { color: #8a6d4b; }
+.teiki .plan-foot em, .fuda .plan-foot em { color: var(--crimson); }
+.fuda-row { padding-top: 0; border-top: 0; gap: 6px; }
+.fuda-tag {
+  padding: 7px 4px 6px; color: var(--ink);
+  background: #fff8ea; border: 1.5px solid #2b1b12; box-shadow: 0 2px 0 #4a3121;
+}
+.fuda-tag::before, .fuda-tag::after { content: none; }
+.fuda-tag small { color: #5a4532; }
+
+/* 名物帳：收到的不再整列塗綠，改成白紙＋朱色左線；套裝效果啟動改朱框 */
+.artifact-piece-item { background: #f3e8cf; border-color: #b59a74; color: #5c4632; }
+.artifact-piece-item.owned { background: #fff8ea; border-color: #2b1b12; border-left: 4px solid var(--crimson); color: var(--ink); }
+.artifact-set-bonus.active { background: #fff8ea; color: var(--crimson); border: 1.5px solid var(--crimson); font-weight: 700; }

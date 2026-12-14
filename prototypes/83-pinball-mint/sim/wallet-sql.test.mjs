@@ -76,7 +76,7 @@ check(s.owned.includes('trail:ink') && !s.owned.includes('crest:mei') && !s.owne
 s = await as(U1, `select public.sp_import(array['trail:spark'])`);
 check(!s.owned.includes('trail:spark'), '第二次搬家沒有作用');
 
-// 7. 線上對局獎勵：贏 10＋每日 20、儲錢罐 60；同一場不重領；被上限擋下的不給
+// 7. 線上對局獎勵：贏 10＋每日 20（儲錢罐 2026-12-15 拿掉，勝場不再存）；同一場不重領；被上限擋下的不給
 await db.exec(`
   insert into public.vs_players (id, name, secret_hash, auth_uid, rating, games, wins) values
     ('aaaaaaaa-0000-4000-8000-000000000001', 'A', 'x', '${U1}', 1250, 12, 7),
@@ -92,7 +92,7 @@ const before = s.gold;
 s = await as(U1, 'select public.sp_sync()');
 // m1 贏 10、m2 輸 5、m3 和 7、m4 贏 10；前三場各 +20
 check(s.gold - before === 10 + 5 + 7 + 10 + 60 && s.gained.gold === 92, `對局獎勵 +92（實得 ${s.gold - before}）`);
-check(s.piggy === 60, `兩場勝利存進儲錢罐 60（實得 ${s.piggy}）`);
+check(s.piggy === 0, `勝場不再存進儲錢罐（實得 ${s.piggy}）`);
 // 位階：1250 分 = 一等（索引 3）→ 一等落款與頭銜；12 場 → 常連客；7 勝 < 20 → 沒有看板打手
 check(s.owned.includes('seal:r_itto') && s.owned.includes('title:t_itto') && !s.owned.includes('crest:mei'), '一等位階獎勵有、名人的沒有');
 check(s.owned.includes('title:joren') && !s.owned.includes('title:kanban'), '場數成就頭銜有、勝場不夠的沒有');
@@ -105,7 +105,7 @@ s = await as(U1, 'select public.sp_sync()');
 check(s.owned.includes('seal:r_itto') && s.peak === 1250, '掉分不收回位階獎勵');
 // 對手那邊：輸 m1/m4/m5(capped)、贏 m2、和 m3
 s = await as(U2, 'select public.sp_sync()');
-check(s.gold === 5 + 10 + 7 + 5 + 60 && s.piggy === 30, `對手的對局獎勵正確（${s.gold}、罐 ${s.piggy}）`);
+check(s.gold === 5 + 10 + 7 + 5 + 60 && s.piggy === 0, `對手的對局獎勵正確（${s.gold}、罐 ${s.piggy}）`);
 
 // 8. 通行證：免費線只有第 5、10 階給御用金；付費線要先開通；同一階不重領；過季不能領
 const season = (await db.query(`select public.sp_season() as s`)).rows[0].s;
@@ -131,6 +131,7 @@ s = await as(U1, `select public.sp_test_toggle('charm:toll')`);
 check(!s.owned.includes('charm:toll'), '試玩收回御守');
 check(!(await tryAs(U1, `select public.sp_test_toggle('crest:rai')`)).ok, '試玩切換不能拿外觀');
 const g4 = s.gold;
+await db.exec(`update public.sp_wallets set piggy = 60 where uid = '${U1}'`); // 舊存檔罐裡還有錢時仍能打開
 s = await as(U1, 'select public.sp_test_piggy()');
 check(s.gold === g4 + 60 && s.piggy === 0, '打開儲錢罐');
 

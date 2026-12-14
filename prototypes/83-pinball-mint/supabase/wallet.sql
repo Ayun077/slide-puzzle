@@ -305,10 +305,7 @@ begin
         if v_day < 3 then
           v_got := v_got + public.sp_add_gold(v_uid, 20, 'match_daily', ((m.created_at at time zone 'Asia/Taipei')::date)::text || ':' || m.match_id);
         end if;
-        if m.winner_id = p.id then
-          update public.sp_wallets set piggy = least(1000, piggy + 30) where uid = v_uid;
-          v_pig := v_pig + 60;
-        end if;
+        -- 儲錢罐 2026-12-15 拿掉：勝場不再往罐子存
       end if;
     end loop;
 
