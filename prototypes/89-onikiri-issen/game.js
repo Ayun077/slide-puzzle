@@ -233,13 +233,13 @@
   function layoutSideDuelPositions() {
     const count = state.enemies.length;
     if (count === 0) return;
-    const groundY = viewH * 0.72;
+    const groundY = viewH * 0.84;
     state.enemies.forEach((en, i) => {
       if (count === 1) {
         en.x = viewW * 0.76;
         en.y = groundY - (en.isBoss ? 22 : 12);
       } else {
-        en.x = viewW * (i === 0 ? 0.67 : 0.85);
+        en.x = viewW * (i === 0 ? 0.60 : 0.87);
         en.y = groundY - (i === 0 ? 10 : 18);
       }
     });
@@ -853,7 +853,7 @@
       state.ap = state.maxAp;
       const heal = 6 + (hasTalisman('blood_moon') && state.hp < state.maxHp * 0.4 ? 8 : 0);
       state.hp = Math.min(state.maxHp, state.hp + heal);
-      spawnFloat(viewW * 0.24, viewH * 0.52, `氣滿 +${heal} 體`, t.azure, 13);
+      spawnFloat(viewW * 0.24, viewH * 0.56, `氣滿 +${heal}血`, t.azure, 13);
 
       // Steal enemy's signature Ultimate & unlock Codex!
       if (en.steal) {
@@ -1514,7 +1514,7 @@
     const isIai = state.phase === PHASE.ENEMY_QUEUE || state.phase === PHASE.ENEMY_TELEGRAPH;
 
     const x = viewW * 0.21 + slashOffset + hurtShake;
-    const groundY = viewH * 0.73;
+    const groundY = viewH * 0.84;
     const y = groundY - 20 + bob + (isIai ? 3 : 0);
 
     const samKey = (state.playerSlashTimer > 0 && isSpriteReady('samurai_slash'))
@@ -1809,7 +1809,7 @@
 
     const x = en.x + shakeX + lungeX + en.kbX + windupX + windupShake;
     const y = en.y + bob + en.kbY;
-    const groundY = viewH * 0.73;
+    const groundY = viewH * 0.84;
     const scale = en.isBoss ? 1.05 : 0.78;
 
     ctx.save();
@@ -1823,15 +1823,17 @@
     }
 
     const sprKey = 'yokai_' + en.key;
-    if (isSpriteReady(sprKey) && t.id === 'bloodmoon') {
+    const useSprite = isSpriteReady(sprKey) && t.id === 'bloodmoon';
+    const aliveCount = state.enemies.filter((e) => e.alive).length;
+    const spriteH = viewH * (en.isBoss ? 0.44 : (aliveCount > 1 ? 0.29 : 0.34));
+    if (useSprite) {
       const im = SPRITES[sprKey];
-      const targetH = viewH * (en.isBoss ? 0.46 : 0.34);
-      const targetW = targetH * (im.naturalWidth / im.naturalHeight);
+      const targetW = spriteH * (im.naturalWidth / im.naturalHeight);
       ctx.save();
       ctx.translate(x, groundY + 6 + en.kbY);
       if (en.kbX !== 0) ctx.rotate(Math.min(0.45, en.kbX * 0.0035));
       if (en.hurtTimer > 0) ctx.globalAlpha = 0.6;
-      ctx.drawImage(im, -targetW * 0.5, -targetH, targetW, targetH);
+      ctx.drawImage(im, -targetW * 0.5, -spriteH, targetW, spriteH);
       ctx.restore();
     } else {
       ctx.save();
@@ -1863,7 +1865,7 @@
     ctx.textAlign = 'center';
     ctx.fillText(`${en.name} ${en.hp}`, x, by + 16);
 
-    const cdY = y - (en.isBoss ? 64 : 46);
+    const cdY = useSprite ? (groundY + 6 + en.kbY - spriteH - 14) : (y - (en.isBoss ? 64 : 46));
     if (en.stunTurns > 0) {
       for (let k = 0; k < 3; k++) {
         const ang = state.animTime * 4.5 + (Math.PI * 2 * k) / 3;
@@ -2098,9 +2100,13 @@
       if (!f.active) continue;
       ctx.save();
       ctx.globalAlpha = Math.min(1, (f.life / f.maxLife) * 1.4);
-      ctx.fillStyle = f.color || t.ink;
       ctx.font = `700 ${f.size}px "Noto Serif TC", serif`;
       ctx.textAlign = 'center';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#07090e';
+      ctx.lineWidth = 3;
+      ctx.strokeText(f.text, f.x, f.y);
+      ctx.fillStyle = f.color || t.ink;
       ctx.fillText(f.text, f.x, f.y);
       ctx.restore();
     }
