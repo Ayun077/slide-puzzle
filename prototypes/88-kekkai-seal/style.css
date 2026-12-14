@@ -8294,3 +8294,26 @@ html[data-lang="en"] .yokai-rule-copy b { margin-right: 0.35em; }
 #rulesOverlay .rule-sec { margin: 12px 2px 7px; font-family: var(--hand); font-size: 17px; color: #faf1d8; }
 #rulesOverlay .rule-more-box { margin: 10px 0 2px; }
 #rulesOverlay .rule-more-box summary { padding: 8px 4px; font-family: var(--hand); font-size: 16px; color: #faf1d8; cursor: pointer; }
+
+/* 符紙：手繪短冊 */
+body, [data-fuda="fd_shiro"] { --fuda-bg: #f6ecd2; --fuda-ink: #17100d; --fuda-line: #17100d; --fuda-back: #d9c79c; }
+[data-fuda="fd_ki"] { --fuda-bg: #ecc95f; --fuda-ink: #2a180a; --fuda-line: #17100d; --fuda-back: #c79a35; }
+[data-fuda="fd_kuro"] { --fuda-bg: #221d19; --fuda-ink: #f0c97a; --fuda-line: #c9a052; --fuda-back: #4a3d30; }
+.fuda { filter: none; }
+.fuda path { stroke-linejoin: round; stroke-linecap: round; }
+.fuda .fuda-shadow { fill: rgba(0, 0, 0, 0.38); }
+.fuda .fuda-paper, .fuda.clue-neutral:not(.liar) .fuda-paper { stroke: var(--fuda-line); stroke-width: 2.4; }
+.fuda .fuda-curl { fill: var(--fuda-back); stroke: var(--fuda-line); stroke-width: 1.6; }
+.fuda .fuda-band { fill: #c83c32; }
+.fuda .fuda-rule { fill: none; stroke: var(--fuda-line); stroke-width: 1.3; }
+.fuda.liar .fuda-paper { fill: #e6daf0; stroke: #17100d; }
+.fuda.liar .fuda-curl { fill: #b9a3cc; stroke: #17100d; }
+.fuda.liar .fuda-band { fill: #7a55a5; }
+.fuda.clue-error .fuda-paper, .fuda.clue-error .fuda-curl { stroke: #d4232f; }
+.fuda-stamp rect { fill: #c83c32; stroke: #17100d; stroke-width: 1.3; }
+.fuda-stamp path { fill: none; stroke: #fff3de; stroke-width: 1.7; }
+.clue-text.on-fuda { font-family: inherit; font-weight: 700; }
+.clue-text.on-fuda.clue-error { fill: #c01f2a; animation: none; }
+[data-fuda="fd_kuro"] .fuda:not(.liar) ~ .clue-text.on-fuda.clue-error { fill: #ff6a5e; }
+.shop-fuda, .shop-preview-fuda, #shrineOverlay .shop-fuda { border: 2px solid var(--fuda-line); border-radius: 1px 2px 7px 1px; font-family: inherit; font-weight: 700; font-size: 18px; }
+.shop-fuda::before, .shop-preview-fuda::before { left: 0; right: 0; top: 0; height: 5px; background: #c83c32; border-bottom: 1px solid var(--fuda-line); opacity: 1; }

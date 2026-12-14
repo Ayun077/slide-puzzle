@@ -1690,13 +1690,13 @@
             transform: `rotate(${tiltAngle.toFixed(2)} ${x + CELL / 2} ${y + CELL / 2})`,
             'pointer-events': 'none'
           });
-          fudaWrap.appendChild(createFudaPaper(x + CELL / 2, y + CELL / 2, clue.liar, clueCls, vermCol, violetCol, goldCol, fresh));
+          fudaWrap.appendChild(createFudaPaper(x + CELL / 2, y + CELL / 2, clue.liar, clueCls, fresh));
           if (clue.liar) {
             fudaWrap.appendChild(createFoxBadge(x + CELL - 13, y + 13, violetCol, vermCol));
             const txt = createSvgEl('text', {
               x: x + CELL / 2,
-              y: y + CELL / 2 - 2,
-              'font-size': 18,
+              y: y + CELL / 2 + 2,
+              'font-size': 17,
               class: `clue-text on-fuda ${clueCls}`
             });
             txt.textContent = `≠${clue.val}`;
@@ -1704,14 +1704,14 @@
           } else {
             const txt = createSvgEl('text', {
               x: x + CELL / 2,
-              y: y + CELL / 2 - 2,
-              'font-size': 22,
+              y: y + CELL / 2 - 1,
+              'font-size': 27,
               class: `clue-text on-fuda ${clueCls}`
             });
             txt.textContent = String(clue.val);
             fudaWrap.appendChild(txt);
           }
-          if (!clue.liar && clueCls !== 'clue-satisfied') fudaWrap.appendChild(createFudaPips(x + CELL / 2, y + CELL / 2 + 13, clue.val, edgeCnt));
+          if (!clue.liar && clueCls !== 'clue-satisfied') fudaWrap.appendChild(createFudaPips(x + CELL / 2, y + CELL / 2 + 15.5, clue.val, edgeCnt));
           cellGroup.appendChild(fudaWrap);
           // 玩家把這張符紙劃掉了：「數過了，別再回頭數」。斜線畫在淡掉的符紙外面才看得清楚
           if (doneClues.has(`${r},${c}`) && !isWon) {
@@ -2342,24 +2342,23 @@
   }
 
   /** 符紙：直式長條紙、上緣朱帶，生效時蓋上朱印 */
-  function createFudaPaper(cx, cy, liar, clueCls, vermCol, violetCol, goldCol, fresh) {
-    const w = 32;
-    const h = 46;
+  function createFudaPaper(cx, cy, liar, clueCls, fresh) {
+    // 手繪短冊：粗墨線、上緣色帶、右下紙角微捲。紙色與線色吃 --fuda-* 變數（事務所可換）
     const g = createSvgEl('g', { transform: `translate(${cx}, ${cy})`, 'pointer-events': 'none', class: `fuda ${clueCls}${liar ? ' liar' : ''}` });
-    const band = liar ? violetCol : vermCol;
-    const edge = clueCls === 'clue-satisfied' ? goldCol : (clueCls === 'clue-error' ? vermCol : 'rgba(60,45,30,0.55)');
-    g.appendChild(createSvgEl('rect', {
-      x: -w / 2, y: -h / 2, width: w, height: h, rx: 3.5, ry: 3.5,
-      fill: liar ? '#ece3f1' : '#f1e8d2',
-      stroke: edge, 'stroke-width': clueCls === 'clue-satisfied' || clueCls === 'clue-error' ? 2 : 1,
-      class: 'fuda-paper'
-    }));
-    g.appendChild(createSvgEl('rect', { x: -w / 2 + 3, y: -h / 2 + 3, width: w - 6, height: 4, fill: band, opacity: 0.85 }));
-    g.appendChild(createSvgEl('line', { x1: -w / 2 + 3, y1: h / 2 - 5, x2: w / 2 - 3, y2: h / 2 - 5, stroke: band, 'stroke-width': 0.8, opacity: 0.6 }));
+    const add = (d, cls) => g.appendChild(createSvgEl('path', { d, class: cls }));
+    add('M-13.5,-19.1 L16.5,-20.6 L18,23.4 L11,25.9 L-14.5,24.9 Z', 'fuda-shadow');
+    add('M-15.5,-22 L14.8,-23 L16,20 Q12,21 10,24 L-16,22.5 Z', 'fuda-paper');
+    add('M16,20 Q11,19 10,24 Z', 'fuda-curl');
+    add('M-14.2,-20.8 L13.6,-21.7 L13.8,-16 L-14.4,-15.2 Z', 'fuda-band');
+    add('M-15,-15 L14.4,-15.8', 'fuda-rule');
     if (clueCls === 'clue-satisfied') {
       // 生效朱印
-      g.appendChild(createSvgEl('rect', { x: 5, y: h / 2 - 13, width: 8, height: 8, fill: 'none', stroke: vermCol, 'stroke-width': 1.4, class: fresh ? 'fuda-stamp fresh' : 'fuda-stamp' }));
-      g.appendChild(createSvgEl('circle', { cx: 9, cy: h / 2 - 9, r: 1.4, fill: vermCol, class: fresh ? 'fuda-stamp fresh' : 'fuda-stamp' }));
+      const at = createSvgEl('g', { transform: 'translate(14 19) rotate(-8)' });
+      const stamp = createSvgEl('g', { class: fresh ? 'fuda-stamp fresh' : 'fuda-stamp' });
+      stamp.appendChild(createSvgEl('rect', { x: -5.2, y: -5.2, width: 10.4, height: 10.4 }));
+      stamp.appendChild(createSvgEl('path', { d: 'M-2.6,0.2 L-0.6,2.4 L2.9,-2.4' }));
+      at.appendChild(stamp);
+      g.appendChild(at);
     }
     return g;
   }
