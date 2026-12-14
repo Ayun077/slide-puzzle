@@ -15,6 +15,19 @@
 
   const THEMES = [
     {
+      id: 'bloodmoon',
+      label: '血月',
+      bg: '#0b1121',
+      ink: '#f3f5f8',
+      muted: 'rgba(139, 155, 176, 0.3)',
+      accent: '#df3527',
+      gold: '#f5a623',
+      azure: '#67d5f7',
+      violet: '#b66dff',
+      ring: '#ffffff',
+      flash: 'rgba(255, 255, 255, 0.34)'
+    },
+    {
       id: 'paper',
       label: '紙墨',
       bg: '#f5f0e6',
@@ -24,6 +37,7 @@
       gold: '#b87e00',
       azure: '#1f6fa3',
       violet: '#783db8',
+      ring: '#1c1a1e',
       flash: 'rgba(28, 26, 30, 0.16)'
     },
     {
@@ -36,19 +50,8 @@
       gold: '#f0be3d',
       azure: '#5cb4ec',
       violet: '#ba82ff',
+      ring: '#ede7da',
       flash: 'rgba(255, 255, 255, 0.22)'
-    },
-    {
-      id: 'sketch',
-      label: '原畫',
-      bg: '#efe6d4',
-      ink: '#3b2c22',
-      muted: 'rgba(59, 44, 34, 0.24)',
-      accent: '#c83728',
-      gold: '#b37300',
-      azure: '#246894',
-      violet: '#72409e',
-      flash: 'rgba(59, 44, 34, 0.16)'
     }
   ];
 
@@ -100,18 +103,14 @@
     return THEMES[themeIdx];
   }
 
-  // Object pools for minimalist line-art VFX
   const PARTICLE_POOL = Array.from({ length: 64 }, () => ({
-    active: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, maxLife: 0.36, size: 2, color: '#d93829'
+    active: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, maxLife: 0.36, size: 2, color: '#ffffff'
   }));
   const SLASH_POOL = Array.from({ length: 12 }, () => ({
-    active: false, x1: 0, y1: 0, x2: 0, y2: 0, life: 0, maxLife: 0.22, width: 4, color: '#d93829'
+    active: false, x1: 0, y1: 0, x2: 0, y2: 0, life: 0, maxLife: 0.24, width: 6, color: '#ffffff'
   }));
   const FLOAT_POOL = Array.from({ length: 18 }, () => ({
-    active: false, x: 0, y: 0, vy: -34, text: '', color: '#1c1a1e', size: 15, life: 0, maxLife: 0.85
-  }));
-  const WIND_LINES = Array.from({ length: 5 }, (_, i) => ({
-    x: i * 90, y: 60 + i * 32, len: 36 + (i % 3) * 18, speed: 24 + i * 6
+    active: false, x: 0, y: 0, vy: -34, text: '', color: '#ffffff', size: 15, life: 0, maxLife: 0.85
   }));
 
   const state = {
@@ -166,14 +165,14 @@
   function layoutSideDuelPositions() {
     const count = state.enemies.length;
     if (count === 0) return;
-    const groundY = viewH * 0.67;
+    const groundY = viewH * 0.72;
     state.enemies.forEach((en, i) => {
       if (count === 1) {
         en.x = viewW * 0.76;
-        en.y = groundY - (en.isBoss ? 14 : 4);
+        en.y = groundY - (en.isBoss ? 22 : 12);
       } else {
         en.x = viewW * (i === 0 ? 0.67 : 0.85);
-        en.y = groundY - (i === 0 ? 2 : 10);
+        en.y = groundY - (i === 0 ? 10 : 18);
       }
     });
   }
@@ -199,7 +198,7 @@
     }
   }
 
-  function spawnSlash(x1, y1, x2, y2, color, width = 4, maxLife = 0.22) {
+  function spawnSlash(x1, y1, x2, y2, color, width = 5, maxLife = 0.24) {
     for (let i = 0; i < SLASH_POOL.length; i++) {
       const s = SLASH_POOL[i];
       if (!s.active) {
@@ -375,7 +374,7 @@
       Audio.playSlash(skill.out);
       state.trauma = Math.min(1, state.trauma + 0.24);
       if (ougiTier === 2) {
-        spawnFloat(viewW * 0.48, viewH * 0.46, '連斬！', t.gold, 16);
+        spawnFloat(viewW * 0.48, viewH * 0.44, '連斬！', t.gold, 16);
       }
     }
 
@@ -405,10 +404,10 @@
       for (let h = 0; h < Math.max(1, skill.hits); h++) {
         const ox = (Math.random() - 0.5) * 28;
         const oy = (Math.random() - 0.5) * 24;
-        spawnSlash(en.x - 46 + ox, en.y + 22 + oy, en.x + 42 + ox, en.y - 34 + oy, connColor, ougiTier >= 3 ? 6 : 3.5, 0.22);
+        spawnSlash(en.x - 48 + ox, en.y + 24 + oy, en.x + 44 + ox, en.y - 36 + oy, ougiTier >= 3 ? '#ffffff' : connColor, ougiTier >= 3 ? 7 : 4, 0.24);
       }
-      spawnBurst(en.x, en.y - 12, connColor, ougiTier >= 3 ? 16 : 9, 180);
-      spawnFloat(en.x, en.y - 26, `-${dmg}`, ougiTier >= 3 ? t.accent : t.ink, ougiTier >= 3 ? 20 : 16);
+      spawnBurst(en.x, en.y - 10, connColor, ougiTier >= 3 ? 16 : 9, 180);
+      spawnFloat(en.x, en.y - 28, `-${dmg}`, ougiTier >= 3 ? t.gold : t.ink, ougiTier >= 3 ? 20 : 16);
 
       if (en.isBoss && !en.phase2 && en.hp > 0 && en.hp <= en.maxHp * 0.5) {
         en.phase2 = true;
@@ -420,7 +419,7 @@
 
       if (en.hp <= 0) {
         en.alive = false;
-        spawnBurst(en.x, en.y - 10, t.accent, 20, 220);
+        spawnBurst(en.x, en.y - 10, t.accent, 22, 230);
       }
     });
 
@@ -432,7 +431,7 @@
           other.hp = Math.max(0, other.hp - splash);
           other.hurtTimer = 0.2;
           spawnBurst(other.x, other.y - 12, t.gold, 10, 150);
-          spawnFloat(other.x, other.y - 22, `-${splash}`, t.accent, 15);
+          spawnFloat(other.x, other.y - 22, `-${splash}`, t.gold, 15);
           if (other.hp <= 0) other.alive = false;
         }
       });
@@ -441,7 +440,7 @@
     const healAmt = skill.lifesteal + (ougiTier === 2 && skill.out === 'violet' ? 8 : 0);
     if (healAmt > 0) {
       state.hp = Math.min(state.maxHp, state.hp + healAmt);
-      spawnFloat(viewW * 0.22, viewH * 0.54, `+${healAmt} 體`, t.azure, 14);
+      spawnFloat(viewW * 0.24, viewH * 0.54, `+${healAmt} 體`, t.azure, 14);
     }
 
     renderAll();
@@ -569,8 +568,8 @@
     s.resolved = true;
     en.lunge = 1;
     const t = theme();
-    const clashX = viewW * 0.49;
-    const clashY = viewH * 0.56;
+    const clashX = viewW * 0.54;
+    const clashY = viewH * 0.58;
 
     if (outcome === 'PERFECT') {
       state.waveParryPerfect++;
@@ -581,23 +580,24 @@
       state.invertFrames = 2;
       state.trauma = Math.min(1, state.trauma + 0.72);
       state.playerSlashTimer = 0.26;
-      state.clashStarTimer = 0.25;
+      state.clashStarTimer = 0.28;
 
-      spawnSlash(viewW * 0.14, viewH * 0.76, viewW * 0.86, viewH * 0.34, t.accent, 6.5, 0.26);
-      spawnSlash(viewW * 0.82, viewH * 0.72, viewW * 0.18, viewH * 0.38, t.ink, 3.5, 0.2);
-      spawnBurst(clashX, clashY, t.accent, 18, 230);
-      spawnFloat(clashX, clashY - 26, '見切！', t.accent, 23);
+      // Blinding pure-white tapered diagonal slash beam across clash point
+      spawnSlash(clashX - 110, clashY - 95, clashX + 120, clashY + 95, '#ffffff', 9, 0.28);
+      spawnSlash(clashX - 75, clashY + 70, clashX + 85, clashY - 75, t.accent, 4, 0.22);
+      spawnBurst(clashX, clashY, '#ffffff', 18, 250);
+      spawnFloat(clashX, clashY - 34, '一閃・見切！', '#ffffff', 22);
 
       state.ap = state.maxAp;
       const heal = 6 + (hasTalisman('blood_moon') && state.hp < state.maxHp * 0.4 ? 8 : 0);
       state.hp = Math.min(state.maxHp, state.hp + heal);
-      spawnFloat(viewW * 0.22, viewH * 0.52, `氣滿 +${heal} 體`, t.azure, 13);
+      spawnFloat(viewW * 0.24, viewH * 0.52, `氣滿 +${heal} 體`, t.azure, 13);
 
       if (en.steal) {
         if (state.stolenSkills.length >= 2) state.stolenSkills.shift();
         state.stolenSkills.push({ ...en.steal });
         Audio.playSteal();
-        spawnFloat(en.x, en.y - 46, `奪【${en.steal.name}】`, t.gold, 14);
+        spawnFloat(en.x, en.y - 48, `奪【${en.steal.name}】`, t.gold, 14);
       }
 
       if (hasTalisman('crimson_seal') && state.waveParryPerfect === 2) {
@@ -623,8 +623,8 @@
       state.hp = Math.max(0, state.hp - dmg);
       state.playerHurtTimer = 0.25;
       state.trauma = Math.min(1, state.trauma + 0.65);
-      spawnBurst(viewW * 0.22, viewH * 0.62, t.accent, 14, 170);
-      spawnFloat(viewW * 0.22, viewH * 0.5, `-${dmg}`, t.accent, 21);
+      spawnBurst(viewW * 0.24, viewH * 0.62, t.accent, 14, 170);
+      spawnFloat(viewW * 0.24, viewH * 0.5, `-${dmg}`, t.accent, 21);
     }
 
     renderAll();
@@ -748,7 +748,7 @@
     els.resultTitle.textContent = victory ? '鬼王伏誅・一閃封神' : '武士殞落';
     els.resultDesc.textContent = victory
       ? '你以完美見切奪盡百鬼絕招，成功斬滅酒吞童子！'
-      : `止步於第 ${state.waveIndex + 1} 戰（${Data.WAVES[state.waveIndex].actName}）。抓準收縮圈與假動作節奏再戰！`;
+      : `止步於第 ${state.waveIndex + 1} 戰（${Data.WAVES[state.waveIndex].actName}）。抓準純白光圈與假動作節奏再戰！`;
 
     const parryRate = state.stats.totalAttacksIncoming > 0
       ? Math.round((state.stats.perfectParries / state.stats.totalAttacksIncoming) * 100)
@@ -766,7 +766,20 @@
 
   function renderConnectorDot(connKey) {
     const c = Data.CONNECTORS[connKey];
-    return `<span class="conn-dot ${c.id}">${c.symbol}</span>`;
+    return `<span class="conn-dot ${c.id}"><span>${c.symbol}</span></span>`;
+  }
+
+  function skillSvg(connKey) {
+    if (connKey === 'crimson') {
+      return `<svg class="skill-svg" viewBox="0 0 36 36" fill="none"><path d="M8 28 L28 8" stroke="#df3527" stroke-width="3" stroke-linecap="round"/><path d="M11 25 L26 10" stroke="#f3f5f8" stroke-width="1.5" stroke-linecap="round"/><path d="M6 25 L11 30" stroke="#d4893b" stroke-width="2.5"/></svg>`;
+    }
+    if (connKey === 'azure') {
+      return `<svg class="skill-svg" viewBox="0 0 36 36" fill="none"><path d="M10 10 Q26 16 14 28" stroke="#67d5f7" stroke-width="3" stroke-linecap="round"/><path d="M16 14 L26 24" stroke="#f3f5f8" stroke-width="2" stroke-linecap="round"/></svg>`;
+    }
+    if (connKey === 'violet') {
+      return `<svg class="skill-svg" viewBox="0 0 36 36" fill="none"><path d="M8 10 L28 14 L10 20 L28 24 L12 29" stroke="#b66dff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 12 L25 26" stroke="#f3f5f8" stroke-width="1.4"/></svg>`;
+    }
+    return `<svg class="skill-svg" viewBox="0 0 36 36" fill="none"><path d="M6 30 L30 6" stroke="#f5a623" stroke-width="3.2" stroke-linecap="round"/><circle cx="18" cy="18" r="7" stroke="#ffffff" stroke-width="1.5"/></svg>`;
   }
 
   function renderAll() {
@@ -808,7 +821,7 @@
       if (state.waveParryLockout <= 0) {
         els.parryHint.textContent = s && s.hasFeint
           ? '注意紫閃「偽」假動作！等紅閃「！」再點'
-          : '抓準光圈重合瞬間點擊';
+          : '抓準純白光圈重合瞬間點擊！';
       }
     }
 
@@ -831,7 +844,7 @@
       els.stolenSlots.appendChild(div);
     }
 
-    // Circular minimalist blade skill orbs
+    // 3 Blade Skill Cards
     els.skillGrid.innerHTML = '';
     state.baseSkills.forEach((sk) => {
       const ready = state.chain.length > 0 && canChainWith(sk) && state.ap >= sk.ap;
@@ -843,38 +856,45 @@
       btn.innerHTML = `
         <div class="skill-top">
           <span class="skill-ap">${sk.ap}氣</span>
-          <span class="conn-pair">${renderConnectorDot(sk.in)}›${renderConnectorDot(sk.out)}</span>
+          <span>${sk.dmg}傷</span>
         </div>
+        ${skillSvg(sk.out)}
         <div class="skill-name">${sk.name}</div>
-        <div class="skill-meta">${sk.dmg}傷</div>
+        <div class="gem-row">${renderConnectorDot(sk.in)}<span>›</span>${renderConnectorDot(sk.out)}</div>
       `;
       btn.addEventListener('click', () => useSkill(sk, false));
       els.skillGrid.appendChild(btn);
     });
 
-    // Floating stolen skill pills
+    // Golden Rotated Diamond Stolen Skill Slot on Right
     els.stolenDock.innerHTML = '';
-    for (let i = 0; i < 2; i++) {
-      const sk = state.stolenSkills[i];
-      if (!sk) {
-        const ph = document.createElement('div');
-        ph.className = 'stolen-placeholder';
-        ph.textContent = '見切奪技槽';
-        els.stolenDock.appendChild(ph);
-      } else {
-        const ready = state.chain.length > 0 && canChainWith(sk);
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'stolen-btn';
-        btn.disabled = state.phase !== PHASE.PLAYER_TURN;
-        if (ready) btn.dataset.combo = 'ready';
-        btn.innerHTML = `
-          <span class="skill-ap free">0氣</span>
-          <span>${sk.name}</span>
-          <span class="conn-pair">${renderConnectorDot(sk.in)}›${renderConnectorDot(sk.out)}</span>
-        `;
-        btn.addEventListener('click', () => useSkill(sk, true, i));
-        els.stolenDock.appendChild(btn);
+    if (state.stolenSkills.length === 0) {
+      const ph = document.createElement('div');
+      ph.className = 'stolen-placeholder';
+      ph.innerHTML = '<span>見切<br>奪技</span>';
+      els.stolenDock.appendChild(ph);
+    } else {
+      const sk = state.stolenSkills[0];
+      const ready = state.chain.length > 0 && canChainWith(sk);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'stolen-btn';
+      btn.disabled = state.phase !== PHASE.PLAYER_TURN;
+      if (ready) btn.dataset.combo = 'ready';
+      btn.innerHTML = `
+        <div class="stolen-inner">
+          <span class="stolen-sub">0氣奪技</span>
+          <span class="stolen-name">${sk.name}</span>
+          <span class="stolen-sub">${Data.CONNECTORS[sk.in].symbol}›${Data.CONNECTORS[sk.out].symbol}</span>
+        </div>
+      `;
+      btn.addEventListener('click', () => useSkill(sk, true, 0));
+      els.stolenDock.appendChild(btn);
+      if (state.stolenSkills.length > 1) {
+        const extra = document.createElement('span');
+        extra.className = 'stolen-extra';
+        extra.textContent = `+1 (${state.stolenSkills[1].name})`;
+        els.stolenDock.appendChild(extra);
       }
     }
 
@@ -913,13 +933,6 @@
     state.enemies.forEach((en) => {
       en.hurtTimer = Math.max(0, en.hurtTimer - dt);
       en.lunge = Math.max(0, en.lunge - dt * 3.5);
-    });
-
-    WIND_LINES.forEach((w) => {
-      w.x -= w.speed * dt;
-      if (w.x + w.len < 0) {
-        w.x = viewW + 20;
-      }
     });
 
     if (state.phase === PHASE.ENEMY_TELEGRAPH && state.currentStrike && !state.currentStrike.resolved) {
@@ -977,314 +990,390 @@
     }
   }
 
-  // Minimalist Line-Art Background
   function drawBackground() {
     const t = theme();
-    ctx.fillStyle = t.bg;
-    ctx.fillRect(0, 0, viewW, viewH);
 
-    ctx.save();
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-
-    // Crisp minimalist moon circle
-    ctx.strokeStyle = t.muted;
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(viewW * 0.52, viewH * 0.25, 42, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Minimalist mountain ridge curves
-    const groundY = viewH * 0.72;
-    ctx.beginPath();
-    ctx.moveTo(0, groundY);
-    ctx.quadraticCurveTo(viewW * 0.28, groundY - 68, viewW * 0.62, groundY - 22);
-    ctx.quadraticCurveTo(viewW * 0.82, groundY - 52, viewW, groundY - 12);
-    ctx.stroke();
-
-    // Subtle drifting wind strokes
-    WIND_LINES.forEach((w) => {
-      ctx.beginPath();
-      ctx.moveTo(w.x, w.y);
-      ctx.lineTo(w.x + w.len, w.y);
-      ctx.stroke();
-    });
-
-    // Clean ground horizon line
-    ctx.strokeStyle = t.ink;
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(16, groundY);
-    ctx.lineTo(viewW - 16, groundY);
-    ctx.stroke();
-
-    ctx.restore();
-  }
-
-  // Expressive Side-Profile Line-Art Samurai (Left side facing right)
-  function drawSamurai() {
-    const t = theme();
-    const bob = Math.sin(state.animTime * 2.8) * 2;
-    const slashOffset = state.playerSlashTimer > 0 ? 48 * (state.playerSlashTimer / 0.24) : 0;
-    const hurtShake = state.playerHurtTimer > 0 ? (Math.random() - 0.5) * 8 : 0;
-    const isIai = state.phase === PHASE.ENEMY_QUEUE || state.phase === PHASE.ENEMY_TELEGRAPH;
-
-    const x = viewW * 0.21 + slashOffset + hurtShake;
-    const groundY = viewH * 0.72;
-    const y = groundY - 28 + bob + (isIai ? 4 : 0);
-
-    ctx.save();
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-
-    // Afterimage stroke during slash lunge
-    if (slashOffset > 6) {
+    if (t.id !== 'bloodmoon') {
+      // Minimalist line-art fallback for paper/night
+      ctx.fillStyle = t.bg;
+      ctx.fillRect(0, 0, viewW, viewH);
+      ctx.save();
       ctx.strokeStyle = t.muted;
       ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.moveTo(x - slashOffset, y - 16);
-      ctx.lineTo(x - 10, y - 16);
-      ctx.moveTo(x - slashOffset + 8, y + 6);
-      ctx.lineTo(x - 6, y + 6);
+      ctx.arc(viewW * 0.5, viewH * 0.25, 42, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = t.ink;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(16, viewH * 0.72);
+      ctx.lineTo(viewW - 16, viewH * 0.72);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    // Blood-Moon Graphic Flat Vector Stage (Samurai Jack style)
+    const sky = ctx.createLinearGradient(0, 0, 0, viewH);
+    sky.addColorStop(0, '#0b1121');
+    sky.addColorStop(0.58, '#17233b');
+    sky.addColorStop(1, '#2c1d30');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    // Huge Crimson Blood Moon
+    ctx.fillStyle = '#df3527';
+    ctx.beginPath();
+    ctx.arc(viewW * 0.5, viewH * 0.24, Math.min(viewW, viewH) * 0.21, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Distant Pagoda Silhouette
+    ctx.fillStyle = '#121b2e';
+    const pgX = viewW * 0.14;
+    const pgY = viewH * 0.52;
+    ctx.fillRect(pgX - 18, pgY - 26, 36, 48);
+    ctx.beginPath();
+    ctx.moveTo(pgX - 28, pgY - 24);
+    ctx.lineTo(pgX, pgY - 42);
+    ctx.lineTo(pgX + 28, pgY - 24);
+    ctx.closePath();
+    ctx.fill();
+
+    // Torii Gate Silhouette (Mid-left)
+    ctx.fillStyle = '#07090e';
+    const tx = viewW * 0.34;
+    const ty = viewH * 0.36;
+    ctx.fillRect(tx - 38, ty + 6, 8, viewH * 0.32);
+    ctx.fillRect(tx + 30, ty + 6, 8, viewH * 0.32);
+    ctx.beginPath();
+    ctx.moveTo(tx - 54, ty);
+    ctx.quadraticCurveTo(tx, ty + 10, tx + 54, ty);
+    ctx.lineTo(tx + 50, ty + 10);
+    ctx.lineTo(tx - 50, ty + 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillRect(tx - 44, ty + 20, 88, 6);
+
+    // Shrine Roof Silhouette (Right)
+    ctx.fillStyle = '#07090e';
+    ctx.beginPath();
+    ctx.moveTo(viewW * 0.64, viewH * 0.42);
+    ctx.quadraticCurveTo(viewW * 0.82, viewH * 0.34, viewW, viewH * 0.22);
+    ctx.lineTo(viewW, viewH * 0.72);
+    ctx.lineTo(viewW * 0.68, viewH * 0.72);
+    ctx.closePath();
+    ctx.fill();
+
+    // Pine Branch Overhang (Top-left)
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(viewW * 0.36, 0);
+    ctx.lineTo(viewW * 0.22, viewH * 0.08);
+    ctx.lineTo(viewW * 0.14, viewH * 0.16);
+    ctx.lineTo(0, viewH * 0.22);
+    ctx.closePath();
+    ctx.fill();
+
+    // Angular Pure-Black Foreground Ground Slope
+    const groundY = viewH * 0.72;
+    ctx.fillStyle = '#050609';
+    ctx.beginPath();
+    ctx.moveTo(0, groundY + 14);
+    ctx.lineTo(viewW * 0.44, groundY - 4);
+    ctx.lineTo(viewW, groundY + 4);
+    ctx.lineTo(viewW, viewH);
+    ctx.lineTo(0, viewH);
+    ctx.closePath();
+    ctx.fill();
+
+    // Sharp grass tuft
+    ctx.beginPath();
+    ctx.moveTo(viewW * 0.74, groundY + 4);
+    ctx.lineTo(viewW * 0.72, groundY - 12);
+    ctx.lineTo(viewW * 0.75, groundY);
+    ctx.lineTo(viewW * 0.77, groundY - 16);
+    ctx.lineTo(viewW * 0.78, groundY + 4);
+    ctx.fill();
+  }
+
+  // Dynamic Low-Crouch Graphic Flat-Vector Samurai
+  function drawSamurai() {
+    const t = theme();
+    const bob = Math.sin(state.animTime * 2.6) * 1.8;
+    const slashOffset = state.playerSlashTimer > 0 ? 52 * (state.playerSlashTimer / 0.24) : 0;
+    const hurtShake = state.playerHurtTimer > 0 ? (Math.random() - 0.5) * 9 : 0;
+    const isIai = state.phase === PHASE.ENEMY_QUEUE || state.phase === PHASE.ENEMY_TELEGRAPH;
+
+    const x = viewW * 0.23 + slashOffset + hurtShake;
+    const groundY = viewH * 0.73;
+    const y = groundY - 26 + bob + (isIai ? 4 : 0);
+
+    ctx.save();
+
+    if (slashOffset > 8) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x - slashOffset, y - 14);
+      ctx.lineTo(x - 10, y - 14);
       ctx.stroke();
     }
 
-    // Shadow line on ground
-    ctx.strokeStyle = t.muted;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(x - 18, groundY + 4);
-    ctx.lineTo(x + 18, groundY + 4);
-    ctx.stroke();
+    const bodyFill = t.id === 'bloodmoon' ? '#06070a' : t.ink;
+    const facetFill = t.id === 'bloodmoon' ? '#222e42' : t.muted;
 
-    // Flowing cloak outline
-    ctx.fillStyle = t.bg;
-    ctx.strokeStyle = state.playerHurtTimer > 0 ? t.accent : t.ink;
-    ctx.lineWidth = 2.2;
+    // Wide Hakama Legs (Low combat crouch)
+    ctx.fillStyle = bodyFill;
     ctx.beginPath();
-    ctx.moveTo(x - 20, groundY);
-    ctx.quadraticCurveTo(x - 14, y - 10, x + 2, y - 14);
-    ctx.quadraticCurveTo(x + 16, y - 6, x + 14, groundY);
+    ctx.moveTo(x - 10, y - 2);
+    ctx.lineTo(x - 36, groundY + 10);
+    ctx.lineTo(x - 16, groundY + 10);
+    ctx.lineTo(x + 2, y + 6);
+    ctx.lineTo(x + 18, groundY + 12);
+    ctx.lineTo(x + 34, groundY + 12);
+    ctx.lineTo(x + 16, y - 4);
     ctx.closePath();
     ctx.fill();
-    ctx.stroke();
 
-    // Flowing scarf tail
-    const scarfWave = Math.sin(state.animTime * 5) * 4;
+    // Billowing Tattered Cloak (Left trailing wing)
+    const cloakWave = Math.sin(state.animTime * 5) * 4;
     ctx.beginPath();
-    ctx.moveTo(x - 8, y - 12);
-    ctx.quadraticCurveTo(x - 24, y - 14 + scarfWave, x - 34, y - 6 + scarfWave);
-    ctx.stroke();
-
-    // Kasa straw hat (side-profile sweeping arc)
-    ctx.fillStyle = t.bg;
-    ctx.beginPath();
-    ctx.moveTo(x - 24, y - 15);
-    ctx.quadraticCurveTo(x, y - 34, x + 26, y - 14);
-    ctx.quadraticCurveTo(x, y - 18, x - 24, y - 15);
-    ctx.fill();
-    ctx.stroke();
-
-    // Glowing eye under hat brim
-    ctx.fillStyle = t.accent;
-    ctx.beginPath();
-    ctx.arc(x + 10, y - 12, 2.2, 0, Math.PI * 2);
+    ctx.moveTo(x - 4, y - 22);
+    ctx.lineTo(x - 46, y - 16 + cloakWave);
+    ctx.lineTo(x - 32, y - 6 + cloakWave);
+    ctx.lineTo(x - 42, y + 2 + cloakWave);
+    ctx.lineTo(x - 10, y + 2);
+    ctx.closePath();
     ctx.fill();
 
-    // Katana & scabbard (iai crouch vs ready vs slash)
-    ctx.strokeStyle = state.playerSlashTimer > 0 ? t.accent : t.ink;
-    ctx.lineWidth = 2.2;
+    // Torso & highlight facet
     ctx.beginPath();
+    ctx.moveTo(x - 12, y - 22);
+    ctx.lineTo(x + 16, y - 18);
+    ctx.lineTo(x + 14, y + 4);
+    ctx.lineTo(x - 12, y + 2);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = facetFill;
+    ctx.beginPath();
+    ctx.moveTo(x - 2, y - 20);
+    ctx.lineTo(x + 13, y - 17);
+    ctx.lineTo(x + 6, y - 4);
+    ctx.closePath();
+    ctx.fill();
+
+    // Conical Kasa Straw Hat
+    ctx.fillStyle = bodyFill;
+    ctx.beginPath();
+    ctx.moveTo(x - 28, y - 22);
+    ctx.lineTo(x + 2, y - 40);
+    ctx.lineTo(x + 30, y - 20);
+    ctx.closePath();
+    ctx.fill();
+
+    // Kasa highlight ribs
+    ctx.strokeStyle = facetFill;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(x + 2, y - 40); ctx.lineTo(x - 10, y - 22);
+    ctx.moveTo(x + 2, y - 40); ctx.lineTo(x + 14, y - 21);
+    ctx.stroke();
+
+    // Scabbard & Katana (Iai draw pose)
+    ctx.strokeStyle = bodyFill;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(x - 32, y + 10);
+    ctx.lineTo(x + 14, y - 6);
+    ctx.stroke();
+
+    // Ochre katana hilt
+    ctx.strokeStyle = '#d4893b';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(x + 12, y - 6);
+    ctx.lineTo(x + 26, y - 11);
+    ctx.stroke();
+
+    // Drawn white katana flash when slashing
     if (state.playerSlashTimer > 0) {
-      ctx.moveTo(x - 4, y + 2);
-      ctx.lineTo(x + 42, y - 12);
-    } else if (isIai) {
-      ctx.moveTo(x - 24, y + 10);
-      ctx.lineTo(x + 18, y + 2);
-    } else {
-      ctx.moveTo(x - 18, y + 12);
-      ctx.lineTo(x + 26, y - 6);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x + 24, y - 11);
+      ctx.lineTo(x + 68, y - 24);
+      ctx.stroke();
     }
-    ctx.stroke();
 
     ctx.restore();
   }
 
-  // Bespoke Minimalist Line-Art Yokai Silhouettes (Right side facing left)
-  function drawYokaiArt(en, x, y, t) {
-    const strokeCol = en.hurtTimer > 0 ? t.accent : t.ink;
-    ctx.strokeStyle = strokeCol;
-    ctx.fillStyle = t.bg;
-    ctx.lineWidth = 2.1;
+  // Vibrant Flat-Shaded Glowing Yokai
+  function drawYokaiArt(en, x, y) {
+    const hurt = en.hurtTimer > 0;
+    ctx.save();
 
     switch (en.key) {
       case 'lantern': {
-        // Floating paper lantern with ribs & single flame
+        // Glowing mint-cyan lantern spirit
+        ctx.fillStyle = hurt ? '#ffffff' : '#8cf2d4';
         ctx.beginPath();
         ctx.ellipse(x, y, 20, 26, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.stroke();
-        // Ribs
-        ctx.lineWidth = 1.2;
+        ctx.fillStyle = '#07090e';
+        ctx.fillRect(x - 12, y - 29, 24, 5);
+        ctx.fillRect(x - 10, y + 24, 20, 5);
+        // Sharp glowing yellow eyes
+        ctx.fillStyle = '#ffe047';
         ctx.beginPath();
-        ctx.moveTo(x - 18, y - 9); ctx.lineTo(x + 18, y - 9);
-        ctx.moveTo(x - 18, y + 9); ctx.lineTo(x + 18, y + 9);
-        ctx.stroke();
-        // Cheeky grin & eye
-        ctx.strokeStyle = t.accent;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(x - 5, y - 2, 3, 0, Math.PI * 2);
-        ctx.moveTo(x - 10, y + 8); ctx.quadraticCurveTo(x - 2, y + 14, x + 6, y + 7);
-        ctx.stroke();
-        break;
-      }
-      case 'hone_onna': {
-        // Tall slender silhouette with flowing hair strokes & mask
-        ctx.beginPath();
-        ctx.moveTo(x - 14, y + 30);
-        ctx.quadraticCurveTo(x - 8, y - 16, x, y - 28);
-        ctx.quadraticCurveTo(x + 12, y - 14, x + 16, y + 30);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(x - 2, y - 22, 11, 0, Math.PI * 2);
+        ctx.moveTo(x - 12, y - 5); ctx.lineTo(x - 2, y); ctx.lineTo(x - 10, y + 4);
+        ctx.moveTo(x + 12, y - 5); ctx.lineTo(x + 2, y); ctx.lineTo(x + 10, y + 4);
         ctx.fill();
-        ctx.stroke();
-        ctx.strokeStyle = t.accent;
-        ctx.beginPath();
-        ctx.moveTo(x - 32, y + 2); ctx.lineTo(x - 10, y - 4);
-        ctx.stroke();
         break;
       }
       case 'kasha': {
-        // Spinning spoke wheel + fierce cat-demon head + flame arcs
-        const spin = state.animTime * 2.2;
+        // Layered flat-shaded fiery wheel + demon cat
+        const spin = state.animTime * 2.4;
+        ctx.fillStyle = hurt ? '#ffffff' : '#ff3b1f';
         ctx.beginPath();
-        ctx.arc(x + 4, y + 4, 24, 0, Math.PI * 2);
+        ctx.arc(x, y + 6, 32, 0, Math.PI * 2);
         ctx.fill();
-        ctx.stroke();
+        ctx.fillStyle = '#ff8c1a';
+        ctx.beginPath();
+        ctx.arc(x, y + 6, 25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0b1121';
+        ctx.beginPath();
+        ctx.arc(x, y + 6, 17, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ff8c1a';
+        ctx.lineWidth = 3;
         for (let i = 0; i < 6; i++) {
           const a = spin + (Math.PI * 2 * i) / 6;
           ctx.beginPath();
-          ctx.moveTo(x + 4, y + 4);
-          ctx.lineTo(x + 4 + Math.cos(a) * 24, y + 4 + Math.sin(a) * 24);
+          ctx.moveTo(x, y + 6);
+          ctx.lineTo(x + Math.cos(a) * 18, y + 6 + Math.sin(a) * 18);
           ctx.stroke();
         }
-        // Flame arcs
-        ctx.strokeStyle = t.accent;
+        // Demon cat head perched on top
+        ctx.fillStyle = hurt ? '#ffffff' : '#d93829';
         ctx.beginPath();
-        ctx.arc(x + 4, y + 4, 30, Math.PI * 0.9, Math.PI * 1.65);
-        ctx.stroke();
-        // Demon ears & eye
-        ctx.strokeStyle = strokeCol;
-        ctx.beginPath();
-        ctx.moveTo(x - 14, y - 18); ctx.lineTo(x - 22, y - 34); ctx.lineTo(x - 6, y - 24);
-        ctx.stroke();
-        ctx.fillStyle = t.accent;
-        ctx.beginPath();
-        ctx.arc(x - 10, y - 12, 2.5, 0, Math.PI * 2);
+        ctx.arc(x - 2, y - 22, 14, 0, Math.PI * 2);
         ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(x - 14, y - 28); ctx.lineTo(x - 20, y - 44); ctx.lineTo(x - 5, y - 34);
+        ctx.moveTo(x + 10, y - 28); ctx.lineTo(x + 16, y - 44); ctx.lineTo(x + 2, y - 34);
+        ctx.fill();
+        ctx.fillStyle = '#ffe047';
+        ctx.beginPath();
+        ctx.arc(x - 8, y - 24, 2.8, 0, Math.PI * 2);
+        ctx.arc(x + 2, y - 24, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+      }
+      case 'hone_onna': {
+        ctx.fillStyle = hurt ? '#ffffff' : '#d6d9e8';
+        ctx.beginPath();
+        ctx.moveTo(x - 14, y + 28);
+        ctx.lineTo(x - 6, y - 22);
+        ctx.lineTo(x + 10, y - 22);
+        ctx.lineTo(x + 16, y + 28);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#8b5cf6';
+        ctx.beginPath();
+        ctx.arc(x - 2, y - 24, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffe047';
+        ctx.fillRect(x - 9, y - 26, 5, 3);
         break;
       }
       case 'armored_oni': {
-        // Horned kabuto helmet + broad shoulder lines + odachi
+        ctx.fillStyle = hurt ? '#ffffff' : '#4a627a';
         ctx.beginPath();
-        ctx.moveTo(x - 20, y + 30);
-        ctx.lineTo(x - 16, y - 14);
-        ctx.lineTo(x + 18, y - 14);
-        ctx.lineTo(x + 22, y + 30);
+        ctx.moveTo(x - 22, y + 30);
+        ctx.lineTo(x - 18, y - 18);
+        ctx.lineTo(x + 20, y - 18);
+        ctx.lineTo(x + 24, y + 30);
         ctx.closePath();
         ctx.fill();
-        ctx.stroke();
-        // Crescent kabuto crest
-        ctx.strokeStyle = t.gold;
+        ctx.fillStyle = '#f5a623';
         ctx.beginPath();
-        ctx.moveTo(x - 16, y - 24);
-        ctx.quadraticCurveTo(x, y - 14, x + 16, y - 24);
-        ctx.stroke();
-        // Vertical odachi
-        ctx.strokeStyle = strokeCol;
-        ctx.beginPath();
-        ctx.moveTo(x - 24, y + 26); ctx.lineTo(x - 24, y - 34);
-        ctx.stroke();
+        ctx.moveTo(x - 18, y - 28);
+        ctx.lineTo(x, y - 16);
+        ctx.lineTo(x + 18, y - 28);
+        ctx.lineTo(x, y - 22);
+        ctx.closePath();
+        ctx.fill();
         break;
       }
       case 'raiju': {
-        // Crouched jagged lightning beast
+        ctx.fillStyle = hurt ? '#ffffff' : '#38bdf8';
         ctx.beginPath();
         ctx.moveTo(x - 26, y + 18);
-        ctx.lineTo(x - 14, y - 14);
-        ctx.lineTo(x - 2, y - 6);
-        ctx.lineTo(x + 12, y - 22);
-        ctx.lineTo(x + 24, y + 18);
+        ctx.lineTo(x - 12, y - 20);
+        ctx.lineTo(x + 4, y - 8);
+        ctx.lineTo(x + 18, y - 26);
+        ctx.lineTo(x + 26, y + 18);
         ctx.closePath();
         ctx.fill();
-        ctx.stroke();
-        ctx.strokeStyle = t.azure;
+        ctx.fillStyle = '#ffe047';
         ctx.beginPath();
-        ctx.moveTo(x - 22, y - 20); ctx.lineTo(x - 8, y - 28); ctx.lineTo(x - 14, y - 36);
-        ctx.stroke();
+        ctx.arc(x - 10, y - 4, 3, 0, Math.PI * 2);
+        ctx.fill();
         break;
       }
       case 'futakuchi': {
-        // Twin-faced mask strokes
+        ctx.fillStyle = hurt ? '#ffffff' : '#a855f7';
         ctx.beginPath();
-        ctx.arc(x - 6, y, 18, 0, Math.PI * 2);
+        ctx.arc(x - 4, y, 20, 0, Math.PI * 2);
         ctx.fill();
-        ctx.stroke();
+        ctx.fillStyle = '#f43f5e';
         ctx.beginPath();
-        ctx.arc(x + 12, y - 10, 14, -Math.PI * 0.6, Math.PI * 0.6);
-        ctx.stroke();
-        ctx.fillStyle = t.accent;
-        ctx.beginPath();
-        ctx.arc(x - 12, y - 4, 2.5, 0, Math.PI * 2);
+        ctx.arc(x + 12, y - 12, 12, 0, Math.PI * 2);
         ctx.fill();
         break;
       }
       case 'tengu': {
-        // Winged silhouette + long tengu nose line
+        ctx.fillStyle = hurt ? '#ffffff' : '#dc2626';
         ctx.beginPath();
-        ctx.moveTo(x + 8, y - 12);
-        ctx.quadraticCurveTo(x + 38, y - 42, x + 30, y + 8);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(x - 2, y - 8, 16, 0, Math.PI * 2);
+        ctx.moveTo(x + 6, y - 10);
+        ctx.lineTo(x + 40, y - 38);
+        ctx.lineTo(x + 30, y + 14);
+        ctx.closePath();
         ctx.fill();
-        ctx.stroke();
-        // Long nose pointing left
-        ctx.strokeStyle = t.accent;
         ctx.beginPath();
-        ctx.moveTo(x - 16, y - 8); ctx.lineTo(x - 32, y - 5);
-        ctx.stroke();
+        ctx.arc(x - 2, y - 8, 17, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(x - 32, y - 10, 18, 6);
         break;
       }
       case 'shuten':
       default: {
-        // Towering Oni Lord with twin horns & geometric aura
-        ctx.lineWidth = 2.5;
+        ctx.fillStyle = hurt ? '#ffffff' : '#b91c1c';
         ctx.beginPath();
         ctx.moveTo(x - 28, y + 36);
-        ctx.lineTo(x - 22, y - 24);
-        ctx.lineTo(x + 24, y - 24);
+        ctx.lineTo(x - 22, y - 26);
+        ctx.lineTo(x + 24, y - 26);
         ctx.lineTo(x + 30, y + 36);
         ctx.closePath();
         ctx.fill();
-        ctx.stroke();
-        // Twin towering horns
-        ctx.strokeStyle = t.accent;
+        ctx.fillStyle = '#f5a623';
         ctx.beginPath();
-        ctx.moveTo(x - 14, y - 24); ctx.lineTo(x - 28, y - 54);
-        ctx.moveTo(x + 14, y - 24); ctx.lineTo(x + 28, y - 54);
-        ctx.stroke();
-        // Glowing eyes
-        ctx.fillStyle = t.accent;
+        ctx.moveTo(x - 14, y - 26); ctx.lineTo(x - 28, y - 56); ctx.lineTo(x - 4, y - 26);
+        ctx.moveTo(x + 14, y - 26); ctx.lineTo(x + 28, y - 56); ctx.lineTo(x + 4, y - 26);
+        ctx.fill();
+        ctx.fillStyle = '#ffe047';
         ctx.beginPath();
-        ctx.arc(x - 10, y - 10, 3, 0, Math.PI * 2);
-        ctx.arc(x + 4, y - 10, 3, 0, Math.PI * 2);
+        ctx.arc(x - 10, y - 10, 3.5, 0, Math.PI * 2);
+        ctx.arc(x + 6, y - 10, 3.5, 0, Math.PI * 2);
         ctx.fill();
         break;
       }
     }
+
+    ctx.restore();
   }
 
   function drawEnemy(en, idx) {
@@ -1296,56 +1385,51 @@
     const lungeX = -en.lunge * 44;
     const x = en.x + shakeX + lungeX;
     const y = en.y + bob;
-    const groundY = viewH * 0.72;
+    const groundY = viewH * 0.73;
 
     ctx.save();
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
 
-    // Minimalist ground shadow & target indicator
-    ctx.strokeStyle = isTarget ? t.accent : t.muted;
-    ctx.lineWidth = isTarget ? 2.2 : 1.4;
-    ctx.beginPath();
-    ctx.moveTo(x - 22, groundY + 4);
-    ctx.lineTo(x + 22, groundY + 4);
-    ctx.stroke();
-
-    drawYokaiArt(en, x, y, t);
-
-    // Armor hex badge
-    if (en.armor) {
-      ctx.strokeStyle = t.azure;
-      ctx.lineWidth = 1.5;
+    if (isTarget) {
+      ctx.strokeStyle = t.gold;
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(x, y, en.isBoss ? 42 : 34, -0.4, Math.PI * 0.9);
+      ctx.ellipse(x, groundY + 6, 26, 5, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
 
-    // Minimalist HP line + Name below ground
-    const bw = en.isBoss ? 86 : 58;
+    drawYokaiArt(en, x, y);
+
+    if (en.armor) {
+      ctx.strokeStyle = t.azure;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, y, en.isBoss ? 44 : 36, -0.4, Math.PI * 0.9);
+      ctx.stroke();
+    }
+
+    const bw = en.isBoss ? 86 : 60;
     const bx = x - bw / 2;
-    const by = groundY + 12;
-    ctx.fillStyle = t.muted;
-    ctx.fillRect(bx, by, bw, 3);
+    const by = groundY + 14;
+    ctx.fillStyle = '#1d2536';
+    ctx.fillRect(bx, by, bw, 4);
     ctx.fillStyle = en.vulnerable ? t.gold : t.accent;
-    ctx.fillRect(bx, by, bw * (en.hp / en.maxHp), 3);
+    ctx.fillRect(bx, by, bw * (en.hp / en.maxHp), 4);
 
     ctx.fillStyle = t.ink;
     ctx.font = '700 11px "Noto Serif TC", serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`${en.name} ${en.hp}`, x, by + 15);
+    ctx.fillText(`${en.name} ${en.hp}`, x, by + 16);
 
-    // Cooldown ring badge above enemy
-    const cdY = y - (en.isBoss ? 62 : 46);
-    ctx.fillStyle = t.bg;
+    const cdY = y - (en.isBoss ? 64 : 48);
+    ctx.fillStyle = '#07090e';
     ctx.strokeStyle = en.cd <= 1 ? t.accent : t.ink;
-    ctx.lineWidth = en.cd <= 1 ? 2 : 1.4;
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.arc(x, cdY, 11, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = en.cd <= 1 ? t.accent : t.ink;
+    ctx.fillStyle = en.cd <= 1 ? t.accent : '#ffffff';
     ctx.font = '700 11px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -1362,10 +1446,10 @@
     if (!en) return;
 
     const t = theme();
-    const cx = viewW * 0.49;
-    const cy = viewH * 0.56;
-    const targetR = 32;
-    const startR = 118;
+    const cx = viewW * 0.54;
+    const cy = viewH * 0.58;
+    const targetR = 30;
+    const startR = 114;
     const progress = Math.min(1.08, s.elapsed / s.totalDur);
     const curR = startR - (startR - targetR) * progress;
     const inPerfect = !s.inFeint && (s.totalDur - s.elapsed <= s.perfectWindow);
@@ -1373,30 +1457,33 @@
     ctx.save();
     ctx.lineCap = 'round';
 
-    // Crisp horizontal tension line connecting enemy and samurai
-    ctx.strokeStyle = s.inFeint ? t.violet : t.muted;
-    ctx.lineWidth = 1.4;
-    ctx.setLineDash([4, 5]);
-    ctx.beginPath();
-    ctx.moveTo(viewW * 0.23, viewH * 0.6);
-    ctx.lineTo(en.x - 16, en.y - 6);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Target ring
-    ctx.strokeStyle = inPerfect ? t.accent : t.muted;
-    ctx.lineWidth = inPerfect ? 3.2 : 1.8;
+    // Target pure-white concentric ring
+    ctx.strokeStyle = inPerfect ? '#ffffff' : 'rgba(255,255,255,0.65)';
+    ctx.lineWidth = inPerfect ? 4 : 2.5;
     ctx.beginPath();
     ctx.arc(cx, cy, targetR, 0, Math.PI * 2);
     ctx.stroke();
 
     // Shrinking ring
     const shudder = s.inFeint ? (Math.random() - 0.5) * 6 : 0;
-    ctx.strokeStyle = s.inFeint ? t.violet : (inPerfect ? t.accent : t.ink);
-    ctx.lineWidth = s.inFeint ? 3.2 : (inPerfect ? 4 : 2.2);
+    ctx.strokeStyle = s.inFeint ? t.violet : (inPerfect ? t.accent : t.ring);
+    ctx.lineWidth = s.inFeint ? 3.5 : (inPerfect ? 4.5 : 2.5);
     ctx.beginPath();
     ctx.arc(cx + shudder, cy + shudder, Math.max(10, curR), 0, Math.PI * 2);
     ctx.stroke();
+
+    // Radial spark ticks around ring
+    if (inPerfect) {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 8; i++) {
+        const a = (Math.PI * 2 * i) / 8;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * (targetR + 6), cy + Math.sin(a) * (targetR + 6));
+        ctx.lineTo(cx + Math.cos(a) * (targetR + 14), cy + Math.sin(a) * (targetR + 14));
+        ctx.stroke();
+      }
+    }
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -1405,11 +1492,11 @@
       ctx.font = '700 20px "Noto Serif TC", serif';
       ctx.fillText('偽', cx, cy);
     } else if (inPerfect) {
-      ctx.fillStyle = t.accent;
-      ctx.font = '700 26px "Noto Serif TC", serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 24px "Noto Serif TC", serif';
       ctx.fillText('！', cx, cy);
     } else if (s.totalHits > 1) {
-      ctx.fillStyle = t.ink;
+      ctx.fillStyle = '#ffffff';
       ctx.font = '700 12px sans-serif';
       ctx.fillText(`${s.hitIdx + 1}/${s.totalHits}`, cx, cy);
     }
@@ -1420,18 +1507,15 @@
   function drawVfx() {
     const t = theme();
 
-    // Parry clash 4-point star
     if (state.clashStarTimer > 0) {
-      const k = state.clashStarTimer / 0.25;
-      const cx = viewW * 0.49;
-      const cy = viewH * 0.56;
-      const r = 46 * k;
+      const k = state.clashStarTimer / 0.28;
+      const cx = viewW * 0.54;
+      const cy = viewH * 0.58;
       ctx.save();
-      ctx.strokeStyle = t.accent;
-      ctx.lineWidth = 2.4 * k;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3 * k;
       ctx.beginPath();
-      ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy);
-      ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy + r);
+      ctx.arc(cx, cy, 42 * (1.2 - k * 0.4), 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
@@ -1469,7 +1553,7 @@
       if (!f.active) continue;
       ctx.save();
       ctx.globalAlpha = Math.min(1, (f.life / f.maxLife) * 1.4);
-      ctx.fillStyle = f.color;
+      ctx.fillStyle = f.color || t.ink;
       ctx.font = `700 ${f.size}px "Noto Serif TC", serif`;
       ctx.textAlign = 'center';
       ctx.fillText(f.text, f.x, f.y);
@@ -1508,7 +1592,6 @@
     requestAnimationFrame(loop);
   }
 
-  // Event bindings
   els.btnStart.addEventListener('click', startNewRun);
   els.btnRestart.addEventListener('click', startNewRun);
   els.btnEndTurn.addEventListener('click', endPlayerTurn);

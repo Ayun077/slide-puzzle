@@ -3,38 +3,38 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>鬼切一閃：極簡線條居合</title>
+  <title>鬼切一閃：血月一閃</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <div id="app" class="app-shell" data-theme="paper">
+  <div id="app" class="app-shell" data-theme="bloodmoon">
     <!-- Top HUD -->
     <header class="hud">
       <div class="hud-row">
         <div class="wave-badge" id="wave-badge">第1幕 · 1/8</div>
         <div class="talisman-strip" id="talisman-strip" aria-label="已裝備刀鐔"></div>
         <div class="hud-actions">
-          <button type="button" class="text-btn" id="btn-theme" aria-label="切換畫風色調" title="切換畫風色調">紙墨</button>
+          <button type="button" class="text-btn" id="btn-theme" aria-label="切換畫風色調" title="切換畫風色調">血月</button>
           <button type="button" class="icon-btn" id="btn-guide" aria-label="奧義與規則" title="奧義與規則">書</button>
           <button type="button" class="icon-btn" id="btn-mute" aria-label="切換音效" title="切換音效">音</button>
         </div>
       </div>
       <div class="hud-bars">
         <div class="hp-wrap">
-          <span class="bar-label">體</span>
+          <span class="bar-label diamond-mark crimson">◆</span>
           <div class="hp-track">
             <div class="hp-fill" id="hp-fill"></div>
             <span class="hp-text" id="hp-text">100 / 100</span>
           </div>
         </div>
         <div class="ap-wrap" aria-label="氣力">
-          <span class="bar-label">氣</span>
+          <span class="bar-label diamond-mark azure">◆</span>
           <div class="ap-pips" id="ap-pips"></div>
         </div>
       </div>
     </header>
 
-    <!-- Battle Canvas (Side-view Left-vs-Right Duel) -->
+    <!-- Battle Canvas (Blood-Moon Flat-Vector Stage) -->
     <main class="stage-wrap">
       <canvas id="battle-canvas"></canvas>
       <div class="phase-pill" id="phase-pill">拔刀回合</div>
@@ -44,7 +44,7 @@
       </div>
     </main>
 
-    <!-- Minimalist Combo & Stolen Scabbard Strip -->
+    <!-- Geometric Combo & Scabbard Strip -->
     <section class="scabbard-tray" aria-label="刀紋連段與奪技">
       <div class="chain-box">
         <div class="chain-trail" id="chain-trail">
@@ -60,15 +60,17 @@
       </div>
     </section>
 
-    <!-- Bottom Circular Action-RPG Thumb Dock -->
+    <!-- Bottom Geometric Action-RPG Dock -->
     <section class="thumb-dock" id="thumb-dock">
       <div class="player-dock" id="player-dock">
-        <div class="stolen-dock" id="stolen-dock"></div>
         <div class="action-row">
           <div class="skill-grid" id="skill-grid"></div>
+          <div class="stolen-dock" id="stolen-dock"></div>
+        </div>
+        <div class="dock-bottom">
           <button type="button" class="end-turn-btn" id="btn-end-turn">
-            <span class="end-title">納刀</span>
-            <span class="end-sub">待機見切</span>
+            <span class="end-title">納刀待機</span>
+            <span class="end-sub">結束回合・準備見切</span>
           </button>
         </div>
       </div>
@@ -76,21 +78,21 @@
       <button type="button" class="parry-pad" id="parry-pad" hidden>
         <span class="parry-ring-deco"></span>
         <span class="parry-kanji">一閃・見切</span>
-        <span class="parry-hint" id="parry-hint">抓準光圈重合瞬間點擊</span>
+        <span class="parry-hint" id="parry-hint">抓準純白光圈重合瞬間點擊！</span>
       </button>
     </section>
 
     <!-- Title Overlay -->
     <div class="overlay" id="overlay-title">
       <div class="panel title-panel">
-        <div class="seal-mark">橫向對峙・簡約線畫</div>
+        <div class="seal-mark">血月一閃・幾何剪影</div>
         <h1 class="game-title">鬼切一閃</h1>
         <p class="game-subtitle">見切奪取百鬼招・刀紋相扣一閃斬</p>
         <div class="primer-list">
           <div class="primer-item">
             <span class="primer-num">壹</span>
             <div>
-              <strong>看圈見切：</strong>妖怪揮砍時點擊「一閃・見切」，光圈重合瞬間見切成功，<strong>回滿氣力 + 回血 + 奪取妖技</strong>。
+              <strong>看圈見切：</strong>妖怪襲來時點擊「一閃・見切」，純白光圈重合瞬間見切成功，<strong>回滿氣力 + 回血 + 奪取妖技</strong>。
             </div>
           </div>
           <div class="primer-item">
@@ -102,7 +104,7 @@
           <div class="primer-item">
             <span class="primer-num">參</span>
             <div>
-              <strong>圓鍵連段：</strong>出招後，左接頭相符的圓鍵會發光；串聯 <strong>0 費奪技</strong> 打出 3～4 連極奧義！
+              <strong>刀紋奧義：</strong>出招後，接頭菱形相符的刀技會發光；串聯右側<strong>金色菱形奪技</strong>打出 3～4 連極奧義！
             </div>
           </div>
         </div>
@@ -129,8 +131,8 @@
         </div>
         <div class="guide-body">
           <div class="guide-block">
-            <h3>右上角可即時切換三種線條畫風</h3>
-            <p><strong>紙墨</strong>（宣紙黑線）／<strong>幽線</strong>（深靛白線）／<strong>原畫</strong>（暖褐動畫稿），可隨時點擊切換體驗。</p>
+            <h3>右上角可切換三種視覺色調</h3>
+            <p><strong>血月</strong>（幾何平面剪影）／<strong>紙墨</strong>（宣紙黑線）／<strong>幽線</strong>（深靛白線）。</p>
           </div>
           <div class="guide-block">
             <h3>刀紋接頭規則</h3>
