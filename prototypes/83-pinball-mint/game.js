@@ -2219,22 +2219,22 @@
   let pendingLoanerMarbleId = null;
 
   const MARBLES = [
-    { id: 'brass',  name: '開元方孔錢', nameJa: '開元通宝玉',   nameEn: 'Brass Coin',   price: 0,   baseCol: '#c9973b', hiCol: '#f5dc8c', r: 12,   baseVal: 11, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '均衡改裝', tagJa: '改造特化',     tagEn: 'Modder',        stat: '每波拔釘 +1 · 每裝 1 個零件，初值 +2', statJa: '各波の釘抜き +1・部品1個ごとに初値 +2', statEn: '+1 pull per wave · +2 base value per part' },
-    { id: 'glass',  name: '昭和紅白玉', nameJa: '昭和紅白玉',   nameEn: 'Showa Glass',  price: 140, baseCol: '#a82b24', hiCol: '#f7ebd2', r: 10.5, baseVal: 10, bounce: 0.97, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 0.77,    tag: '高彈連擊', tagJa: '高反発連鎖',   tagEn: 'Bounce',        stat: '每 4 連擊：彈高、幣值 x1.1（最多 3 次） · 滿 12 連擊：落袋 x1.35', statJa: '4連鎖ごと：上昇＆価値 x1.1（最大3回）・12連鎖以上：入賞 x1.35', statEn: 'Every 4 combos: lift & x1.1 value (max 3) · 12+ combos: pockets x1.35' },
-    { id: 'iron',   name: '重磅黑鐵丸', nameJa: '重砲黒鉄丸',   nameEn: 'Heavy Iron',   price: 220, baseCol: '#3f444a', hiCol: '#9aa1ab', r: 14,   baseVal: 13, bounce: 0.68, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1.18, tag: '重壓破風', tagJa: '重砲耐風',     tagEn: 'Crusher',       stat: '不怕風雪 · 大銅釘賞金 x3 · 撞大銅釘或零件，幣值 +6', statJa: '風雪無効・大銅釘の賞金 x3・大銅釘か部品で玉価値 +6', statEn: 'Immune to wind · Big pegs pay x3 · +6 value per big peg or part' },
-    { id: 'taichi', name: '陰陽雙核珠', nameJa: '陰陽双核玉',   nameEn: 'Taichi Twin',  price: 380, baseCol: '#1f5e63', hiCol: '#f3e6cb', r: 11,   baseVal: 11, bounce: 0.82, hitBonus: 0, splitChance: 0.35, slotAdd: 0, gravScale: 1, payMult: 1.25,    tag: '人海分裂', tagJa: '分裂人海',     tagEn: 'Swarm',         stat: '35% 一次射 2 顆（第 2 顆 65% 初值） · 撞風車多分 1 顆', statJa: '35%で2玉発射（2玉目は初値65%）・風車で分身 +1', statEn: '35% to launch 2 balls (2nd at 65%) · +1 ball from pinwheels' },
-    { id: 'koban',  name: '慶長小判珠', nameJa: '慶長小判玉',   nameEn: 'Koban Gold',   price: 620, baseCol: '#deb02c', hiCol: '#fff0a3', r: 12,   baseVal: 11, bounce: 0.80, hitBonus: 3, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.3,    tag: '零件印鈔', tagJa: 'パーツ直稼ぎ', tagEn: 'Cash Engine',   stat: '撞到零件立刻 +$30（★2 兩倍、★3 三倍）', statJa: '部品に当たると即 +$30（★2は2倍、★3は3倍）', statEn: '+$30 cash per part hit (x2 at ★2, x3 at ★3)' },
-    { id: 'amber',  name: '琥珀松脂珠', nameJa: '琥珀松脂玉',   nameEn: 'Amber Resin',  price: 950, baseCol: '#c76d1d', hiCol: '#ffe29a', r: 12,   baseVal: 11, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.93, payMult: 1.05, tag: '細釘養球', tagJa: '小釘育成',     tagEn: 'Pin Scaler',    stat: '撞細銅釘：幣值 +8 · 另有 35% 機率 +$20', statJa: '小銅釘：玉価値 +8・35%で +$20', statEn: 'Fine pins: +8 value · 35% chance of +$20' },
-    { id: 'jade',   name: '古渡翠玉珠', nameJa: '古渡翡翠玉',   nameEn: 'Antique Jade', price: 1400, baseCol: '#1c5e48', hiCol: '#98d6be', r: 12,   baseVal: 12, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 3, gravScale: 1, payMult: 1.3,    tag: '全袋穩賺', tagJa: '全袋強化',     tagEn: 'Slot Master',   stat: '全部底袋倍率 +3 · 落邊袋 45% 開花瓣', statJa: '全ポケット倍率 +3・端の入賞45%で開花', statEn: '+3 on every pocket · 45% petal from edge pockets' },
-    { id: 'sakura', name: '夜櫻硝子玉', nameJa: '夜桜硝子玉',   nameEn: 'Yozakura',     price: 2000, baseCol: '#b84b68', hiCol: '#ffe6ec', r: 11,   baseVal: 11, bounce: 0.86, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.82, payMult: 1.35, tag: '花瓣爆發', tagJa: '花弁爆発',     tagEn: 'Tulip Burst',   stat: '花瓣開著時落袋 x1.65 · 50% 不消耗花瓣', statJa: '開花中の入賞 x1.65・50%で花弁を消費しない', statEn: 'Pockets x1.65 while petals are open · 50% to keep the petal' },
-    { id: 'lucky7', name: '七福赤金珠', nameJa: '七福赤金玉',   nameEn: 'Lucky Seven',  price: 2800, baseCol: '#9e1f1b', hiCol: '#fde047', r: 12,   baseVal: 12, bounce: 0.83, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.55,    tag: '七連暴擊', tagJa: '七連鎖爆撃',   tagEn: 'Lucky 7',       stat: '每 7 連擊：+$77 · 同時幣值 x1.35', statJa: '7連鎖ごと：+$77・玉価値も x1.35', statEn: 'Every 7 combos: +$77 · Also x1.35 value' },
-    { id: 'shogun', name: '天下布武印', nameJa: '天下布武印',   nameEn: 'Shogun Seal',  price: 3800, baseCol: '#241c24', hiCol: '#f0d078', r: 12.5, baseVal: 10, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.5,    tag: '御守大成', tagJa: '縁起物特化',   tagEn: 'Relic Scaling', stat: '開局送 1 個御守 · 御守每 1 級，初值 +6 · 補給重抽半價', statJa: '開幕に縁起物 +1・縁起物1Lvごとに初値 +6・引き直し半額', statEn: 'Start with 1 relic · +6 base per relic level · Half-price rerolls' }
+    { id: 'brass',  name: '開元方孔錢', nameJa: '開元通宝玉',   nameEn: 'Brass Coin',   price: 0,   baseCol: '#c9973b', hiCol: '#f5dc8c', r: 12,   baseVal: 11, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '均衡改裝', tagJa: '改造特化',     tagEn: 'Modder',        line: '零件裝越多，珠子越值錢', lineJa: '部品を付けるほど玉の価値アップ', lineEn: 'More parts, more valuable ball', stat: '每波拔釘 +1 · 每裝 1 個零件，初值 +2', statJa: '各波の釘抜き +1・部品1個ごとに初値 +2', statEn: '+1 pull per wave · +2 base value per part' },
+    { id: 'glass',  name: '昭和紅白玉', nameJa: '昭和紅白玉',   nameEn: 'Showa Glass',  price: 140, baseCol: '#a82b24', hiCol: '#f7ebd2', r: 10.5, baseVal: 10, bounce: 0.97, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 0.77,    tag: '高彈連擊', tagJa: '高反発連鎖',   tagEn: 'Bounce',        line: '連擊越多，賺越多', lineJa: '連鎖が続くほど稼げる', lineEn: 'Longer combos, more cash', stat: '每 4 連擊：彈高、幣值 x1.1（最多 3 次） · 滿 12 連擊：落袋 x1.35', statJa: '4連鎖ごと：上昇＆価値 x1.1（最大3回）・12連鎖以上：入賞 x1.35', statEn: 'Every 4 combos: lift & x1.1 value (max 3) · 12+ combos: pockets x1.35' },
+    { id: 'iron',   name: '重磅黑鐵丸', nameJa: '重砲黒鉄丸',   nameEn: 'Heavy Iron',   price: 220, baseCol: '#3f444a', hiCol: '#9aa1ab', r: 14,   baseVal: 13, bounce: 0.68, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1.18, tag: '重壓破風', tagJa: '重砲耐風',     tagEn: 'Crusher',       line: '不怕風，撞大銅釘賺 3 倍', lineJa: '風に強く、大銅釘の賞金3倍', lineEn: 'Ignores wind, big pegs pay triple', stat: '不怕風雪 · 大銅釘賞金 x3 · 撞大銅釘或零件，幣值 +6', statJa: '風雪無効・大銅釘の賞金 x3・大銅釘か部品で玉価値 +6', statEn: 'Immune to wind · Big pegs pay x3 · +6 value per big peg or part' },
+    { id: 'taichi', name: '陰陽雙核珠', nameJa: '陰陽双核玉',   nameEn: 'Taichi Twin',  price: 380, baseCol: '#1f5e63', hiCol: '#f3e6cb', r: 11,   baseVal: 11, bounce: 0.82, hitBonus: 0, splitChance: 0.35, slotAdd: 0, gravScale: 1, payMult: 1.25,    tag: '人海分裂', tagJa: '分裂人海',     tagEn: 'Swarm',         line: '有時一次射出 2 顆', lineJa: 'ときどき2玉同時に発射', lineEn: 'Sometimes fires 2 balls at once', stat: '35% 一次射 2 顆（第 2 顆 65% 初值） · 撞風車多分 1 顆', statJa: '35%で2玉発射（2玉目は初値65%）・風車で分身 +1', statEn: '35% to launch 2 balls (2nd at 65%) · +1 ball from pinwheels' },
+    { id: 'koban',  name: '慶長小判珠', nameJa: '慶長小判玉',   nameEn: 'Koban Gold',   price: 620, baseCol: '#deb02c', hiCol: '#fff0a3', r: 12,   baseVal: 11, bounce: 0.80, hitBonus: 3, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.3,    tag: '零件印鈔', tagJa: 'パーツ直稼ぎ', tagEn: 'Cash Engine',   line: '撞到零件就直接給錢', lineJa: '部品に当たるたび現金', lineEn: 'Cash every time it hits a part', stat: '撞到零件立刻 +$30（★2 兩倍、★3 三倍）', statJa: '部品に当たると即 +$30（★2は2倍、★3は3倍）', statEn: '+$30 cash per part hit (x2 at ★2, x3 at ★3)' },
+    { id: 'amber',  name: '琥珀松脂珠', nameJa: '琥珀松脂玉',   nameEn: 'Amber Resin',  price: 950, baseCol: '#c76d1d', hiCol: '#ffe29a', r: 12,   baseVal: 11, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.93, payMult: 1.05, tag: '細釘養球', tagJa: '小釘育成',     tagEn: 'Pin Scaler',    line: '撞越多細銅釘，珠子越值錢', lineJa: '小銅釘に当たるほど玉の価値アップ', lineEn: 'Gains value from every fine pin', stat: '撞細銅釘：幣值 +8 · 另有 35% 機率 +$20', statJa: '小銅釘：玉価値 +8・35%で +$20', statEn: 'Fine pins: +8 value · 35% chance of +$20' },
+    { id: 'jade',   name: '古渡翠玉珠', nameJa: '古渡翡翠玉',   nameEn: 'Antique Jade', price: 1400, baseCol: '#1c5e48', hiCol: '#98d6be', r: 12,   baseVal: 12, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 3, gravScale: 1, payMult: 1.3,    tag: '全袋穩賺', tagJa: '全袋強化',     tagEn: 'Slot Master',   line: '每個袋口的倍率都提高', lineJa: '全ポケットの倍率アップ', lineEn: 'Every pocket pays more', stat: '全部底袋倍率 +3 · 落邊袋 45% 開花瓣', statJa: '全ポケット倍率 +3・端の入賞45%で開花', statEn: '+3 on every pocket · 45% petal from edge pockets' },
+    { id: 'sakura', name: '夜櫻硝子玉', nameJa: '夜桜硝子玉',   nameEn: 'Yozakura',     price: 2000, baseCol: '#b84b68', hiCol: '#ffe6ec', r: 11,   baseVal: 11, bounce: 0.86, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.82, payMult: 1.35, tag: '花瓣爆發', tagJa: '花弁爆発',     tagEn: 'Tulip Burst',   line: '花瓣開著時進袋，賺更多', lineJa: '開花中の入賞で大きく稼ぐ', lineEn: 'Pays more while petals are open', stat: '花瓣開著時落袋 x1.65 · 50% 不消耗花瓣', statJa: '開花中の入賞 x1.65・50%で花弁を消費しない', statEn: 'Pockets x1.65 while petals are open · 50% to keep the petal' },
+    { id: 'lucky7', name: '七福赤金珠', nameJa: '七福赤金玉',   nameEn: 'Lucky Seven',  price: 2800, baseCol: '#9e1f1b', hiCol: '#fde047', r: 12,   baseVal: 12, bounce: 0.83, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.55,    tag: '七連暴擊', tagJa: '七連鎖爆撃',   tagEn: 'Lucky 7',       line: '每 7 連擊，大賺一筆', lineJa: '7連鎖ごとに大きく稼ぐ', lineEn: 'Big payout every 7 combos', stat: '每 7 連擊：+$77 · 同時幣值 x1.35', statJa: '7連鎖ごと：+$77・玉価値も x1.35', statEn: 'Every 7 combos: +$77 · Also x1.35 value' },
+    { id: 'shogun', name: '天下布武印', nameJa: '天下布武印',   nameEn: 'Shogun Seal',  price: 3800, baseCol: '#241c24', hiCol: '#f0d078', r: 12.5, baseVal: 10, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.5,    tag: '御守大成', tagJa: '縁起物特化',   tagEn: 'Relic Scaling', line: '御守越多，珠子越值錢', lineJa: '縁起物が多いほど玉の価値アップ', lineEn: 'More relics, more valuable ball', stat: '開局送 1 個御守 · 御守每 1 級，初值 +6 · 補給重抽半價', statJa: '開幕に縁起物 +1・縁起物1Lvごとに初値 +6・引き直し半額', statEn: 'Start with 1 relic · +6 base per relic level · Half-price rerolls' }
   ];
 
   // 儲值回饋限定彈珠：闖關、無盡、每日番付、對戰都能用。用的是通用欄位（初值、每擊加值、底袋倍率、雙發機率），沒有專屬機關
   const GIFT_MARBLES = [
-    { id: 'kinshachi', gift: true, name: '金鯱鎏金珠', nameJa: '金鯱鍍金玉', nameEn: 'Golden Shachi', price: 0, baseCol: '#d9a520', hiCol: '#fff6c9', r: 12, baseVal: 14, bounce: 0.84, hitBonus: 2, splitChance: 0, slotAdd: 2, gravScale: 1, payMult: 1.5, tag: '全能鎏金', tagJa: '万能鍍金', tagEn: 'All-Rounder', stat: '初值 14 · 每次撞擊多 +$2 · 全底袋倍率 +2', statJa: '初値14・衝突ごとに +$2・全ポケット倍率 +2', statEn: 'Base 14 · +$2 per hit · +2 all slots' },
-    { id: 'goyo', gift: true, name: '御用葵紋珠', nameJa: '御用葵紋玉', nameEn: 'Shogunate Crest', price: 0, baseCol: '#2a1a4a', hiCol: '#f5dc8c', r: 12, baseVal: 16, bounce: 0.84, hitBonus: 4, splitChance: 0.25, slotAdd: 3, gravScale: 1, payMult: 1.3, tag: '御用無雙', tagJa: '御用無双', tagEn: 'Peerless', stat: '初值 16 · 每次撞擊多 +$4 · 全底袋倍率 +3 · 25% 雙珠齊發', statJa: '初値16・衝突ごとに +$4・全ポケット倍率 +3・25%で二玉発射', statEn: 'Base 16 · +$4 per hit · +3 all slots · 25% twin-launch' }
+    { id: 'kinshachi', gift: true, name: '金鯱鎏金珠', nameJa: '金鯱鍍金玉', nameEn: 'Golden Shachi', price: 0, baseCol: '#d9a520', hiCol: '#fff6c9', r: 12, baseVal: 14, bounce: 0.84, hitBonus: 2, splitChance: 0, slotAdd: 2, gravScale: 1, payMult: 1.5, tag: '全能鎏金', tagJa: '万能鍍金', tagEn: 'All-Rounder', line: '初值、撞擊、袋口都更賺', lineJa: '初値・衝突・入賞すべて強化', lineEn: 'Better value, hits and pockets', stat: '初值 14 · 每次撞擊多 +$2 · 全底袋倍率 +2', statJa: '初値14・衝突ごとに +$2・全ポケット倍率 +2', statEn: 'Base 14 · +$2 per hit · +2 all slots' },
+    { id: 'goyo', gift: true, name: '御用葵紋珠', nameJa: '御用葵紋玉', nameEn: 'Shogunate Crest', price: 0, baseCol: '#2a1a4a', hiCol: '#f5dc8c', r: 12, baseVal: 16, bounce: 0.84, hitBonus: 4, splitChance: 0.25, slotAdd: 3, gravScale: 1, payMult: 1.3, tag: '御用無雙', tagJa: '御用無双', tagEn: 'Peerless', line: '樣樣都更賺，偶爾一次射 2 顆', lineJa: 'すべて強化、ときどき2玉発射', lineEn: 'Better at everything, sometimes fires 2', stat: '初值 16 · 每次撞擊多 +$4 · 全底袋倍率 +3 · 25% 雙珠齊發', statJa: '初値16・衝突ごとに +$4・全ポケット倍率 +3・25%で二玉発射', statEn: 'Base 16 · +$4 per hit · +3 all slots · 25% twin-launch' }
   ];
   // ---- 主線御守（2026-12-13 使用者拍板：強力御守是給主線用的，不進對戰）----
   // 累計好禮拿到就永久擁有，主線闖關開局自動帶上；對戰、無盡、每日番付都不帶（那三個有排名）。伺服器項目名 relic:<id>
@@ -6124,8 +6124,9 @@
             </div>
             <div class="card-mid marble-mid">
               <canvas class="velvet-well" width="48" height="48"></canvas>
-              <div class="card-info"><span class="marble-tag">${T(m, 'tag')}</span>${marbleTips(m)}${m.payMult && !owned ? `<small class="marble-cur">${L('基本落袋倍率', '基本入賞倍率', 'Base payout')} x${m.payMult}</small>` : ''}${owned ? `<small class="marble-cur">${L('目前','現在','Now')}：${L('初值','初値','Base')} ${tm.baseVal}${tm.hitBonus ? ` · ${L('每擊','衝突毎','Per hit')} +$${tm.hitBonus}` : ''}${tm.slotAdd ? ` · ${L('全袋','全袋','Slots')} +${tm.slotAdd}` : ''} · ${L('落袋','入賞','Payout')} x${Number((tm.valMult * (tm.payMult || 1)).toFixed(2))}</small>` : ''}</div>
+              <div class="card-info">${marbleLine(m)}</div>
             </div>
+            <details class="marble-more"><summary>${L('詳細數值', '詳しい数値', 'Details')}</summary>${marbleTips(m)}${m.payMult && !owned ? `<small class="marble-cur">${L('基本落袋倍率', '基本入賞倍率', 'Base payout')} x${m.payMult}</small>` : ''}${owned ? `<small class="marble-cur">${L('目前','現在','Now')}：${L('初值','初値','Base')} ${tm.baseVal}${tm.hitBonus ? ` · ${L('每擊','衝突毎','Per hit')} +$${tm.hitBonus}` : ''}${tm.slotAdd ? ` · ${L('全袋','全袋','Slots')} +${tm.slotAdd}` : ''} · ${L('落袋','入賞','Payout')} x${Number((tm.valMult * (tm.payMult || 1)).toFixed(2))}</small>` : ''}</details>
           </div>
         `;
         const mcv = card.querySelector('canvas');
@@ -6167,11 +6168,13 @@
             const dVal = nb.baseVal - cb.baseVal;
             const dHit = nb.hitBonus - cb.hitBonus;
             const dSlot = nb.slotAdd - cb.slotAdd;
-            row.innerHTML = `<small>${L(
+            const upNote = L(
               `主線用・磨到 Lv.${nextLv}：初值 +${dVal} · 每擊 +$${dHit} ·${dSlot ? ` 全底袋 +${dSlot} ·` : ''} 落袋幣值 x${nb.valMult}`,
               `ステージ用・Lv.${nextLv}へ：初値 +${dVal}・衝突毎 +$${dHit}${dSlot ? `・全ポケット +${dSlot}` : ''}・入賞 x${nb.valMult}`,
               `Stages · To Lv.${nextLv}: base +${dVal} · per hit +$${dHit} ·${dSlot ? ` all slots +${dSlot} ·` : ''} payout x${nb.valMult}`
-            )}</small>`;
+            );
+            row.innerHTML = `<small>${L('研磨後更強（主線限定）', '研磨で強化（ステージ専用）', 'Polish to power up (stages only)')}</small>`;
+            card.querySelector('.marble-more').insertAdjacentHTML('beforeend', `<small class="marble-cur">${upNote}</small>`);
             const up = document.createElement('button');
             up.className = 'enamel-btn secondary polish-btn';
             up.textContent = `${L('研磨','研磨','Polish')} Lv.${nextLv} (${cost} ${L('金錠','金塊','Ingots')})`;
@@ -7532,7 +7535,7 @@
     const m = GIFT_MARBLES.find(x => x.id === t.gmarble);
     return {
       kind: 'gmarble', name: L(m.name, m.nameJa, m.nameEn), draw: cv => drawMarbleShowa(blank(cv), m, 24, 24, 15),
-      lines: [`<b>${escHtml(L(m.tag, m.tagJa, m.tagEn))}</b>${marbleTips(m)}`, L('到彈珠分頁換上。所有模式都能用', '玉タブで装備。ステージ・無限・日替わりで使用、対戦でも選べます。', 'Equip it in the Marbles tab for stage, endless and daily runs; also selectable in Versus.'), only]
+      lines: [`${marbleLine(m)}<details class="marble-more"><summary>${L('詳細數值', '詳しい数値', 'Details')}</summary>${marbleTips(m)}</details>`, L('到彈珠分頁換上。所有模式都能用', '玉タブで装備。ステージ・無限・日替わりで使用、対戦でも選べます。', 'Equip it in the Marbles tab for stage, endless and daily runs; also selectable in Versus.'), only]
     };
   }
   function buildCharmLadder() {
@@ -9471,6 +9474,8 @@
     return li.length > 1 ? `<ul class="tips">${li.map(x => `<li>${escHtml(x)}</li>`).join('')}</ul>` : escHtml(li[0] || '');
   }
   function setTips(el, text) { if (el) el.innerHTML = tipsHtml(text); }
+  // 彈珠介紹：平常只給一句話（line），數字全部收在「詳細數值」裡
+  function marbleLine(m) { return `<span class="marble-line">${escHtml(T(m, 'line'))}</span>`; }
   // 彈珠特性：資料裡用「 · 」（日文「・」）分隔，一項一條
   function marbleTips(m) { return `<ul class="tips">${T(m, 'stat').split(/ · |・/).map(x => `<li>${escHtml(x)}</li>`).join('')}</ul>`; }
 
@@ -9646,7 +9651,7 @@
       sidePanelRight.innerHTML = `
         <div class="side-card">
           <div class="side-title">${L('裝填彈珠','装備中の玉','Equipped Marble')}</div>
-          <div class="side-body"><strong>${T(mObj, 'name')}</strong>${marbleTips(mObj)}</div>
+          <div class="side-body"><strong>${T(mObj, 'name')}</strong>${marbleLine(mObj)}</div>
         </div>
         ${selPart ? `
           <div class="side-card">
@@ -9682,7 +9687,7 @@
       sidePanelRight.innerHTML = `
         <div class="side-card">
           <div class="side-title">${L('目前裝填彈珠','装備中の玉','Equipped Marble')}</div>
-          <div class="side-body"><strong>${T(mObj, 'name')}</strong>${marbleTips(mObj)}</div>
+          <div class="side-body"><strong>${T(mObj, 'name')}</strong>${marbleLine(mObj)}</div>
         </div>
         <div class="side-card dark">
           <div class="side-title">${L('操作指引','操作ガイド','Controls')}</div>
@@ -12277,7 +12282,7 @@
       btn.className = 'vs-marble-item' + (vsMarbleSel === mo.id && who >= 0 ? ' sel' : '');
       btn.disabled = who < 0;
       btn.innerHTML = `<canvas width="102" height="102" style="width:34px;height:34px"></canvas><strong>${T(mo, 'name')}</strong><small>${vsMarbleValText(mo.id)}</small>`;
-      btn.title = T(mo, 'stat');
+      btn.title = T(mo, 'line');
       drawMarbleShowa(btn.querySelector('canvas').getContext('2d'), mo, 51, 51, 36);
       btn.addEventListener('click', () => { vsMarbleSel = mo.id; run.vs.uiKey = ''; });
       vsMarbleGrid.appendChild(btn);
@@ -12288,7 +12293,7 @@
     vsMarbleOk.style.background = who >= 0 ? VS_SIDES[who].col : '';
     vsMarbleOk.dataset.side = who;
     let info = vsMarbleEl.querySelector('.vs-marble-stat');
-    if (sel && info) info.innerHTML = `<b>${escHtml(T(sel, 'name'))}</b>（${L('對戰', '対戦', 'Versus')}${vsMarbleValText(sel.id)}）${marbleTips(sel)}`;
+    if (sel && info) info.innerHTML = marbleLine(sel);
   }
   vsMarbleOk.addEventListener('click', () => {
     if (!run || !run.vs) return;

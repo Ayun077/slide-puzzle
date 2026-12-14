@@ -4331,3 +4331,8 @@ ul.tips li::before { content: ''; position: absolute; left: 1px; top: 0.55em; wi
 #endDesc { white-space: pre-line; }
 /* 彈珠卡：隔壁卡比較高時，圖示與說明仍貼齊上緣（以前會被擠到卡片中間） */
 .marble-mid { margin-bottom: auto; align-items: flex-start; }
+/* 彈珠介紹：一句話為主，數值收合 */
+.marble-line { display: block; font-size: 14px; font-weight: 700; line-height: 1.4; }
+.marble-more { font-family: var(--font-body); margin: 6px 0 auto; font-size: 11px; text-align: left; }
+.marble-more summary { cursor: pointer; color: #7a5a35; padding: 6px 0; }
+.marble-mid:has(+ .marble-more) { margin-bottom: 0; }
