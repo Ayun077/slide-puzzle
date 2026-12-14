@@ -496,16 +496,16 @@
   ];
 
   const REGION_GIMMICKS = [
-    { ch: 0, zh: '櫻島火口泉', ja: '桜島噴泉', en: 'Sakura Vent',    shortZh: '火山噴泉', shortJa: '噴泉', shortEn: 'Vents',  col: '#d95b2b', descZh: '盤面下方左右雙火山噴口：落珠觸碰即向上猛烈噴射並獲得 +$18', descJa: '盤面下部の双火口噴泉：触れると上へ跳ね上げ +$18', descEn: 'Lower dual vents launch falling balls upward +$18' },
-    { ch: 1, zh: '鳴門大渦潮', ja: '鳴門大渦', en: 'Naruto Vortex',  shortZh: '鳴門渦潮', shortJa: '渦潮', shortEn: 'Vortex', col: '#1f6f8b', descZh: '盤面中央藍色漩渦：吸引鄰近彈珠捲入，彈出時 +2 連擊並得 +$24', descJa: '盤面中央の青い渦潮：玉を吸い込み +2連鎖 & +$24', descEn: 'Center blue vortex pulls balls in for +2 combo & +$24' },
-    { ch: 2, zh: '嚴島潮汐門', ja: '厳島鳥居', en: 'Sea Torii',      shortZh: '潮汐鳥居', shortJa: '鳥居', shortEn: 'Torii',  col: '#c8342b', descZh: '中上層左右巡航的朱紅大鳥居：彈珠穿過即令該珠基礎價值 ×1.35', descJa: '中上段を巡航する朱の大鳥居：通過で珠値 ×1.35', descEn: 'Moving upper Torii gate: passing through boosts ball value x1.35' },
-    { ch: 3, zh: '花街舞扇賞', ja: '花街舞扇', en: 'Gion Fans',      shortZh: '花街舞扇', shortJa: '舞扇', shortEn: 'Fans',   col: '#c94c6b', descZh: '盤面左右兩側紅舞扇：反彈彈珠並得 +$35，同時張開中央大當花瓣', descJa: '左右の舞扇：玉を弾き返して +$35・大当り花弁を開放', descEn: 'Side fans bounce balls +$35 and open the center jackpot tulip' },
-    { ch: 4, zh: '湯本溫泉煙', ja: '湯本湯煙', en: 'Onsen Steam',    shortZh: '溫泉湯煙', shortJa: '湯煙', shortEn: 'Steam',  col: '#3f8a78', descZh: '盤面左右兩側溫泉蒸氣帶：緩緩托升落珠並每次 +$10（單珠最多4次）', descJa: '左右の湯煙上昇気流：玉を浮かせて +$10（1玉最大4回）', descEn: 'Side steam zones gently lift balls +$10 (max 4 ticks/ball)' },
-    { ch: 5, zh: '北國冰稜鏡', ja: '北国氷鏡', en: 'Ice Prism',      shortZh: '冰晶分珠', shortJa: '氷鏡', shortEn: 'Prism',  col: '#2d7fa3', descZh: '盤面中層雙冰晶稜鏡：彈珠觸碰立即折射分裂出一顆 65% 價值分身珠', descJa: '中段の双氷稜鏡：接触で 65% 価値の分身玉を複製', descEn: 'Mid-board ice prisms clone a 65% value ball on contact' },
-    { ch: 6, zh: '江戶祭太鼓', ja: '江戸太鼓', en: 'Taiko Drum',     shortZh: '祭典太鼓', shortJa: '太鼓', shortEn: 'Taiko',  col: '#b83227', descZh: '盤面中央紅框大太鼓：撞擊彈飛並釋放震波，震響周圍銅釘最高 +$40', descJa: '中央の祭太鼓：衝撃波で周囲の釘を鳴らし最大 +$40', descEn: 'Center drum emits shockwaves across nearby pegs up to +$40' },
-    { ch: 7, zh: '雷門大提燈', ja: '雷門提灯', en: 'Kaminari Gate',  shortZh: '雷門提燈', shortJa: '提灯', shortEn: 'Lantern',col: '#d13429', descZh: '盤面頂部雷門大提燈：擊中大釘累計 6 次，立即引爆隅田煙火賞金', descJa: '頂上の雷門提灯：6打毎に隅田川花火ボーナス発動', descEn: 'Top lantern charges on 6 peg hits to trigger Sumida fireworks' },
-    { ch: 8, zh: '銀座霓虹燈', ja: '銀座霓虹', en: 'Ginza Neon',     shortZh: '霓虹聚光', shortJa: '霓虹', shortEn: 'Neon',   col: '#b02d6e', descZh: '底部五個入袋口有霓虹聚光燈巡迴掃描：落入發光袋口額外 +3 倍倍率', descJa: '底ポケットを巡る霓虹スポット：入賞で追加 +3倍', descEn: 'Moving spotlight on bottom pockets grants +x3 bonus multiplier' },
-    { ch: 9, zh: '造幣金齒輪', ja: '造幣歯車', en: 'Mint Gears',     shortZh: '造幣齒輪', shortJa: '歯車', shortEn: 'Gears',  col: '#b8861e', descZh: '盤面中層雙旋轉金齒輪：觸碰彈射得 +$45，並令該珠價值永久 ×1.25', descJa: '中段の双金歯車：接触で +$45＆珠値 ×1.25 強化', descEn: 'Twin spinning gold gears award +$45 & x1.25 ball value' }
+    { ch: 0, zh: '櫻島火口泉', ja: '桜島噴泉', en: 'Sakura Vent',    shortZh: '火山噴泉', shortJa: '噴泉', shortEn: 'Vents',  col: '#d95b2b', descZh: '碰到下方火山口：往上噴、+$18', descJa: '盤面下部の双火口噴泉：触れると上へ跳ね上げ +$18', descEn: 'Lower dual vents launch falling balls upward +$18' },
+    { ch: 1, zh: '鳴門大渦潮', ja: '鳴門大渦', en: 'Naruto Vortex',  shortZh: '鳴門渦潮', shortJa: '渦潮', shortEn: 'Vortex', col: '#1f6f8b', descZh: '捲進中央漩渦：+2 連擊、+$24', descJa: '盤面中央の青い渦潮：玉を吸い込み +2連鎖 & +$24', descEn: 'Center blue vortex pulls balls in for +2 combo & +$24' },
+    { ch: 2, zh: '嚴島潮汐門', ja: '厳島鳥居', en: 'Sea Torii',      shortZh: '潮汐鳥居', shortJa: '鳥居', shortEn: 'Torii',  col: '#c8342b', descZh: '穿過移動鳥居：幣值 x1.35', descJa: '中上段を巡航する朱の大鳥居：通過で珠値 ×1.35', descEn: 'Moving upper Torii gate: passing through boosts ball value x1.35' },
+    { ch: 3, zh: '花街舞扇賞', ja: '花街舞扇', en: 'Gion Fans',      shortZh: '花街舞扇', shortJa: '舞扇', shortEn: 'Fans',   col: '#c94c6b', descZh: '碰到兩側舞扇：+$35、張開中央花瓣', descJa: '左右の舞扇：玉を弾き返して +$35・大当り花弁を開放', descEn: 'Side fans bounce balls +$35 and open the center jackpot tulip' },
+    { ch: 4, zh: '湯本溫泉煙', ja: '湯本湯煙', en: 'Onsen Steam',    shortZh: '溫泉湯煙', shortJa: '湯煙', shortEn: 'Steam',  col: '#3f8a78', descZh: '經過兩側蒸氣：往上托、每次 +$10（每珠最多 4 次）', descJa: '左右の湯煙上昇気流：玉を浮かせて +$10（1玉最大4回）', descEn: 'Side steam zones gently lift balls +$10 (max 4 ticks/ball)' },
+    { ch: 5, zh: '北國冰稜鏡', ja: '北国氷鏡', en: 'Ice Prism',      shortZh: '冰晶分珠', shortJa: '氷鏡', shortEn: 'Prism',  col: '#2d7fa3', descZh: '碰到冰稜鏡：多分出 1 顆（65% 幣值）', descJa: '中段の双氷稜鏡：接触で 65% 価値の分身玉を複製', descEn: 'Mid-board ice prisms clone a 65% value ball on contact' },
+    { ch: 6, zh: '江戶祭太鼓', ja: '江戸太鼓', en: 'Taiko Drum',     shortZh: '祭典太鼓', shortJa: '太鼓', shortEn: 'Taiko',  col: '#b83227', descZh: '撞中央太鼓：震響周圍銅釘，最高 +$40', descJa: '中央の祭太鼓：衝撃波で周囲の釘を鳴らし最大 +$40', descEn: 'Center drum emits shockwaves across nearby pegs up to +$40' },
+    { ch: 7, zh: '雷門大提燈', ja: '雷門提灯', en: 'Kaminari Gate',  shortZh: '雷門提燈', shortJa: '提灯', shortEn: 'Lantern',col: '#d13429', descZh: '撞大釘累計 6 次：放煙火、給賞金', descJa: '頂上の雷門提灯：6打毎に隅田川花火ボーナス発動', descEn: 'Top lantern charges on 6 peg hits to trigger Sumida fireworks' },
+    { ch: 8, zh: '銀座霓虹燈', ja: '銀座霓虹', en: 'Ginza Neon',     shortZh: '霓虹聚光', shortJa: '霓虹', shortEn: 'Neon',   col: '#b02d6e', descZh: '落入發光的袋口：倍率 +3', descJa: '底ポケットを巡る霓虹スポット：入賞で追加 +3倍', descEn: 'Moving spotlight on bottom pockets grants +x3 bonus multiplier' },
+    { ch: 9, zh: '造幣金齒輪', ja: '造幣歯車', en: 'Mint Gears',     shortZh: '造幣齒輪', shortJa: '歯車', shortEn: 'Gears',  col: '#b8861e', descZh: '碰到金齒輪：+$45、幣值 x1.25', descJa: '中段の双金歯車：接触で +$45＆珠値 ×1.25 強化', descEn: 'Twin spinning gold gears award +$45 & x1.25 ball value' }
   ];
 
   // 劇情《老店復興》：每區一段旅途說明（新區解鎖彈窗）＋首領開場一句（boss = 說話者）
@@ -2008,15 +2008,15 @@
   // ---------- Catalogs: 10 Parts, 21 Relics, 10 Marbles, 6 Themes, 8 Upgrades ----------
   const PARTS = {
     gold:    { id: 'gold',    name: '小判砧',   nameJa: '小判の金床',   nameEn: 'Koban Anvil',   short: '+$18',   desc: '每次撞擊幣值 +$18（升星倍率提升）', descJa: '衝突ごとに玉価値 +$18（星数で倍率上昇）', descEn: '+$18 ball value per hit (scales with stars)' },
-    split:   { id: 'split',   name: '六葉風車', nameJa: '六枚風車',     nameEn: 'Pinwheel',      short: '1變2',   desc: '撞到就把彈珠分裂，每顆珠只分裂一次（★3 分成三珠）。分裂過的珠子撞到別的風車，幣值 +$18（升星更多）', descJa: '当たると玉が分裂、1玉につき1回（★3で三玉化）。分裂済みの玉が別の風車に当たると玉価値 +$18（星で上昇）', descEn: 'Splits a ball once (★3 makes three). A ball that already split gains +$18 value from each other pinwheel (more with stars)' },
+    split:   { id: 'split',   name: '六葉風車', nameJa: '六枚風車',     nameEn: 'Pinwheel',      short: '1變2',   desc: '1 顆變 2 顆（★3 變 3 顆），每珠一次。之後撞別的風車，幣值 +18', descJa: '1玉が2玉に（★3は3玉）、1玉1回。以降は別の風車で玉価値 +18', descEn: 'One ball becomes 2 (★3: 3), once per ball. Then +18 value per other pinwheel' },
     mult:    { id: 'mult',    name: '太鼓反彈', nameJa: '太鼓バンパー', nameEn: 'Taiko Bumper',  short: 'x1.45',  desc: '彈飛彈珠並讓幣值倍乘（升星倍率更猛）', descJa: '玉を弾き返し玉価値を乗算（星数で強化）', descEn: 'Bounces & multiplies ball value (★2/★3 stronger)' },
     piggy:   { id: 'piggy',   name: '達摩甕',   nameJa: '達磨の甕',     nameEn: 'Daruma Jar',    short: '+$90',   desc: '撞 3 次爆賞金並張開大當花瓣', descJa: '3回衝突で賞金爆発＆大当り花弁を開放', descEn: '3 hits burst cash & open center tulip' },
     magnet:  { id: 'magnet',  name: '吸金磁石', nameJa: '招財磁石',     nameEn: 'Gold Magnet',   short: '牽引+$8', desc: '吸引附近彈珠靠攏，擦過生金', descJa: '付近の玉を引き寄せ接触で小銭獲得', descEn: 'Pulls nearby balls & grants cash on graze' },
-    recycle: { id: 'recycle', name: '返魂彈簧', nameJa: '返魂バネ',     nameEn: 'Rebirth Spring',short: '保底重射', desc: '賦予返魂印，落入最低倍／封鎖袋免費重射（升星增次數與幣值）', descJa: '返魂印を付与し、最低倍率／封鎖袋で無料再発射（星で強化）', descEn: 'Rebirth mark: free relaunch from lowest/locked slot (scales w/ stars)' },
+    recycle: { id: 'recycle', name: '返魂彈簧', nameJa: '返魂バネ',     nameEn: 'Rebirth Spring',short: '保底重射', desc: '蓋返魂印：落入最低倍或封鎖袋，免費重射', descJa: '返魂印を付与し、最低倍率／封鎖袋で無料再発射（星で強化）', descEn: 'Rebirth mark: free relaunch from lowest/locked slot (scales w/ stars)' },
     gong:    { id: 'gong',    name: '開運銅鑼', nameJa: '開運ドラ',     nameEn: 'Lucky Gong',    short: '全體+15', desc: '撞滿 4 次敲鑼，場上全珠幣值暴漲', descJa: '4回衝突でドラを鳴らし全玉の価値を大幅強化', descEn: '4 hits ring gong, boosting all active balls' },
     abacus:  { id: 'abacus',  name: '算盤珠夾', nameJa: 'そろばん釘',   nameEn: 'Abacus Pin',    short: '連擊計價', desc: '依彈珠連擊數每擊 +$4 疊加幣值', descJa: '玉の連鎖数に応じ1打 +$4 を加算', descEn: 'Adds +$4 value per ball combo count' },
     fan:     { id: 'fan',     name: '招財團扇', nameJa: '招財うちわ',   nameEn: 'Fortune Fan',   short: '上升氣流', desc: '向上吹飛彈珠再打一輪，幣值 +$20', descJa: '玉を上へ吹き上げ再挑戦、玉価値 +$20', descEn: 'Blows ball upward +$20 value' },
-    plank:   { id: 'plank',   name: '導板',     nameJa: '導き板',       nameEn: 'Guide Plank',   short: '改道',    desc: '斜放的木板，彈珠碰到就順著滑向另一邊；本身不加錢。再點一次盤面上的導板可翻轉方向', descJa: '斜めの板で玉の進路を変える（加算なし）。盤面の導き板をもう一度タップで向きを反転', descEn: 'A slanted plank that steers balls; adds no value. Tap a placed plank again to flip it' },
+    plank:   { id: 'plank',   name: '導板',     nameJa: '導き板',       nameEn: 'Guide Plank',   short: '改道',    desc: '把珠子導向另一邊，不加錢。再點一次可翻轉', descJa: '玉を反対側へ流す（加算なし）。もう一度タップで反転', descEn: 'A slanted plank that steers balls; adds no value. Tap a placed plank again to flip it' },
     lantern: { id: 'lantern', name: '赤提燈',   nameJa: '赤提灯',       nameEn: 'Red Lantern',   short: '點燈蓄熱', desc: '每次撞擊越點越旺，現金加成不斷攀升', descJa: '衝突ごとに灯りが増し、獲得現金が上昇', descEn: 'Heats up each hit for escalating cash' }
   };
 
@@ -2070,25 +2070,25 @@
   ];
   const REGION_SYNERGY_REASON = [
     { shortZh: '火山餘震+2連擊+$15', shortJa: '噴火余震+2連鎖+$15', shortEn: 'Aftershock +2 Combo & +$15',
-      zh: '【風土共鳴】櫻島噴泉觸發「火山餘震」：該球額外 +2 連擊並再爆 +$15 賞金。', ja: '【風土共鳴】噴泉で火山余震が発動：+2連鎖＆追加賞金 +$15。', en: 'Resonance: Sakurajima Vents trigger an Aftershock (+2 combos & +$15).' },
+      zh: '【風土共鳴】碰到噴泉再 +2 連擊、+$15', ja: '【風土共鳴】噴泉で火山余震が発動：+2連鎖＆追加賞金 +$15。', en: 'Resonance: Sakurajima Vents trigger an Aftershock (+2 combos & +$15).' },
     { shortZh: '渦潮開瓣+重置分裂', shortJa: '渦潮開花＋分裂再発動', shortEn: 'Vortex Petal + Reset Split',
-      zh: '【風土共鳴】捲入鳴門大渦潮時額外張開 1 層大當花瓣，並重置本球分裂冷卻。', ja: '【風土共鳴】鳴門大渦潮で大当り花弁が1層開き、分裂が再使用可能に。', en: 'Resonance: Naruto Vortex opens +1 Tulip petal & resets ball Split.' },
+      zh: '【風土共鳴】捲進漩渦再開 1 層花瓣，並可再次分裂', ja: '【風土共鳴】鳴門大渦潮で大当り花弁が1層開き、分裂が再使用可能に。', en: 'Resonance: Naruto Vortex opens +1 Tulip petal & resets ball Split.' },
     { shortZh: '鳥居×1.65+直接開瓣', shortJa: '鳥居×1.65＋花弁開放', shortEn: 'Torii ×1.65 + Open Petal',
-      zh: '【風土共鳴】穿過嚴島鳥居倍率升為 ×1.65（原 ×1.35），並立即張開 1 層大當花瓣。', ja: '【風土共鳴】厳島鳥居の倍率が ×1.65 に上昇し、即座に花弁が1層開放。', en: 'Resonance: Torii Gate boosts value by ×1.65 (up from ×1.35) & opens +1 petal.' },
+      zh: '【風土共鳴】鳥居改為 x1.65，並開 1 層花瓣', ja: '【風土共鳴】厳島鳥居の倍率が ×1.65 に上昇し、即座に花弁が1層開放。', en: 'Resonance: Torii Gate boosts value by ×1.65 (up from ×1.35) & opens +1 petal.' },
     { shortZh: '舞扇+3連擊+金箔飛雪', shortJa: '舞扇+3連鎖＋金箔賞', shortEn: 'Fan +3 Combo + Gold Flakes',
-      zh: '【風土共鳴】擊中舞扇額外 +3 連擊，並依場上已改裝零件數噴發「金箔飛雪 +$8/件」。', ja: '【風土共鳴】舞扇ヒットで +3連鎖＆改造パーツ数×$8の金箔賞金。', en: 'Resonance: Fans grant +3 combos & +$8 cash per modded peg on board.' },
+      zh: '【風土共鳴】舞扇再 +3 連擊，場上每個零件 +$8', ja: '【風土共鳴】舞扇ヒットで +3連鎖＆改造パーツ数×$8の金箔賞金。', en: 'Resonance: Fans grant +3 combos & +$8 cash per modded peg on board.' },
     { shortZh: '湯煙浮力強化+球值+$8', shortJa: '湯煙浮力増＋玉価値+$8', shortEn: 'Stronger Steam & +$8 Val',
-      zh: '【風土共鳴】箱根湯煙浮力提升且每段額外淬鍊球值 +$8，讓彈珠在上層細釘盤旋更久。', ja: '【風土共鳴】湯煙の浮力が増し、通過毎に玉価値 +$8 育成。', en: 'Resonance: Stronger steam lift & +$8 ball value per steam tick.' },
+      zh: '【風土共鳴】蒸氣托得更高，每次幣值 +8', ja: '【風土共鳴】湯煙の浮力が増し、通過毎に玉価値 +$8 育成。', en: 'Resonance: Stronger steam lift & +$8 ball value per steam tick.' },
     { shortZh: '冰鏡95%分身+自帶返魂', shortJa: '氷鏡95%分裂＋返魂付', shortEn: '95% Mirror Clone + Rebirth',
-      zh: '【風土共鳴】蝦夷冰稜鏡分裂出的分身繼承 95% 幣值（原 65%），且自帶 1 次返魂重射！', ja: '【風土共鳴】氷稜鏡の分身が価値95%継承＆返魂再発射1回付き！', en: 'Resonance: Ice Prism clones keep 95% value & gain 1 Rebirth relaunch.' },
+      zh: '【風土共鳴】分出的珠保留 95% 幣值，可免費重射 1 次', ja: '【風土共鳴】氷稜鏡の分身が価値95%継承＆返魂再発射1回付き！', en: 'Resonance: Ice Prism clones keep 95% value & gain 1 Rebirth relaunch.' },
     { shortZh: '太鼓廣域震波+零件充能', shortJa: '太鼓広域波＋充填+1', shortEn: 'Wide Drum +1 Part Charge',
-      zh: '【風土共鳴】祭太鼓震波半徑擴大並 +3 連擊，且為範圍內達摩甕/銅鑼直接 +1 充能。', ja: '【風土共鳴】祭太鼓の衝撃波が拡大・+3連鎖し、周囲の達磨/ドラを+1充填。', en: 'Resonance: Wider Taiko shockwave (+3 combos) & +1 charge to nearby Jar/Gong.' },
+      zh: '【風土共鳴】震波更大、+3 連擊，附近達摩甕與銅鑼 +1 次', ja: '【風土共鳴】祭太鼓の衝撃波が拡大・+3連鎖し、周囲の達磨/ドラを+1充填。', en: 'Resonance: Wider Taiko shockwave (+3 combos) & +1 charge to nearby Jar/Gong.' },
     { shortZh: '雷門雙倍點燈(3擊爆燈)', shortJa: '雷門点灯2倍(3撃発動)', shortEn: '2x Gate Lamps (3 Hits)',
-      zh: '【風土共鳴】每次撞擊零件點亮 2 盞雷門提燈（原本 1 盞），只需 3 擊即引爆煙火！', ja: '【風土共鳴】パーツ衝突で雷門提灯が2灯ずつ点灯（3撃で花火爆発）！', en: 'Resonance: Modded hits light 2 Gate lamps at once (triggers every 3 hits).' },
+      zh: '【風土共鳴】撞 3 次就放煙火（原本 6 次）', ja: '【風土共鳴】パーツ衝突で雷門提灯が2灯ずつ点灯（3撃で花火爆発）！', en: 'Resonance: Modded hits light 2 Gate lamps at once (triggers every 3 hits).' },
     { shortZh: '霓虹袋+x5+開瓣賞', shortJa: 'ネオン枠+x5＋開花', shortEn: 'Neon Slot +x5 + Petal',
-      zh: '【風土共鳴】落入銀座霓虹亮燈袋時倍率升為 +x5（原 +x3），並自動張開 1 層大當花瓣。', ja: '【風土共鳴】ネオン点灯枠への入賞が +x5（通常+x3）＆花弁+1層。', en: 'Resonance: Lit Neon slot awards +x5 (up from +x3) & opens +1 petal.' },
+      zh: '【風土共鳴】發光袋口改為 +5，並開 1 層花瓣', ja: '【風土共鳴】ネオン点灯枠への入賞が +x5（通常+x3）＆花弁+1層。', en: 'Resonance: Lit Neon slot awards +x5 (up from +x3) & opens +1 petal.' },
     { shortZh: '造幣×1.45+2連擊震波', shortJa: '造幣×1.45＋2連鎖波', shortEn: 'Mint Gear ×1.45 + Wave',
-      zh: '【風土共鳴】造幣金齒輪鑄印倍率升為 ×1.45（原 ×1.25），並額外 +2 連擊釋放金波。', ja: '【風土共鳴】造幣歯車の乗算が ×1.45（通常×1.25）＆ +2連鎖。', en: 'Resonance: Mint Gears boost ball value by ×1.45 (up from ×1.25) & +2 combos.' }
+      zh: '【風土共鳴】金齒輪改為 x1.45，並 +2 連擊', ja: '【風土共鳴】造幣歯車の乗算が ×1.45（通常×1.25）＆ +2連鎖。', en: 'Resonance: Mint Gears boost ball value by ×1.45 (up from ×1.25) & +2 combos.' }
   ];
   // 2026-12-09 使用者拍板：拿掉關卡相性（玩起來像硬加的設定）。各區不再有推薦彈珠與風土共鳴加成，
   // 上面兩張表先留著不用；闖關、對戰、師傅選珠都走這裡，一律回 false。
@@ -2219,16 +2219,16 @@
   let pendingLoanerMarbleId = null;
 
   const MARBLES = [
-    { id: 'brass',  name: '開元方孔錢', nameJa: '開元通宝玉',   nameEn: 'Brass Coin',   price: 0,   baseCol: '#c9973b', hiCol: '#f5dc8c', r: 12,   baseVal: 11, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '均衡改裝', tagJa: '改造特化',     tagEn: 'Modder',        stat: '每波免費拔釘 +1 · 每裝 1 零件初值 +2', statJa: '各波釘抜き +1・装着パーツ毎に初値 +2', statEn: '+1 pull/wave · +2 base val per modded peg' },
-    { id: 'glass',  name: '昭和紅白玉', nameJa: '昭和紅白玉',   nameEn: 'Showa Glass',  price: 140, baseCol: '#a82b24', hiCol: '#f7ebd2', r: 10.5, baseVal: 10, bounce: 0.97, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 0.77,    tag: '高彈連擊', tagJa: '高反発連鎖',   tagEn: 'Bounce',        stat: '每 4 連擊上抬並幣值 x1.10（至多 3 次）· 12 連以上落袋 x1.35', statJa: '4連鎖毎に上昇＆価値 x1.10（最大3回）・12連鎖以上で入賞 x1.35', statEn: 'Lift & x1.10 val/4 combos (max 3) · x1.35 at 12+' },
-    { id: 'iron',   name: '重磅黑鐵丸', nameJa: '重砲黒鉄丸',   nameEn: 'Heavy Iron',   price: 220, baseCol: '#3f444a', hiCol: '#9aa1ab', r: 14,   baseVal: 13, bounce: 0.68, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1.18, tag: '重壓破風', tagJa: '重砲耐風',     tagEn: 'Crusher',       stat: '免疫風雪 · 大銅釘賞金 x3 · 撞大釘/零件球值 +$6', statJa: '風雪無効・大銅釘賞金3倍・大釘衝突で玉価値 +$6', statEn: 'Wind-immune · 3x brass peg · +$6 val/big hit' },
-    { id: 'taichi', name: '陰陽雙核珠', nameJa: '陰陽双核玉',   nameEn: 'Taichi Twin',  price: 380, baseCol: '#1f5e63', hiCol: '#f3e6cb', r: 11,   baseVal: 11, bounce: 0.82, hitBonus: 0, splitChance: 0.35, slotAdd: 0, gravScale: 1, payMult: 1.25,    tag: '人海分裂', tagJa: '分裂人海',     tagEn: 'Swarm',         stat: '35% 雙珠齊發（副珠 65% 初值）· 風車多生 +1 顆分身球', statJa: '35%で二玉発射（副玉65%）＆風車で分身 +1 玉', statEn: '35% twin-launch (65% val) · +1 extra ball on Split' },
-    { id: 'koban',  name: '慶長小判珠', nameJa: '慶長小判玉',   nameEn: 'Koban Gold',   price: 620, baseCol: '#deb02c', hiCol: '#fff0a3', r: 12,   baseVal: 11, bounce: 0.80, hitBonus: 3, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.3,    tag: '零件印鈔', tagJa: 'パーツ直稼ぎ', tagEn: 'Cash Engine',   stat: '撞擊改裝零件即進帳 +$30 × 星數 現金', statJa: '改造パーツ衝突ごとに即 +$30 × 星数の現金', statEn: '+$30 x stars instant cash per modded part' },
-    { id: 'amber',  name: '琥珀松脂珠', nameJa: '琥珀松脂玉',   nameEn: 'Amber Resin',  price: 950, baseCol: '#c76d1d', hiCol: '#ffe29a', r: 12,   baseVal: 11, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.93, payMult: 1.05, tag: '細釘養球', tagJa: '小釘育成',     tagEn: 'Pin Scaler',    stat: '細銅釘幣值 +$8 且 35% 額外生金 +$20', statJa: '小銅釘で玉価値 +$8＆35%で追加 +$20 現金', statEn: 'Fine pins +$8 val & 35% chance +$20 cash' },
-    { id: 'jade',   name: '古渡翠玉珠', nameJa: '古渡翡翠玉',   nameEn: 'Antique Jade', price: 1400, baseCol: '#1c5e48', hiCol: '#98d6be', r: 12,   baseVal: 12, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 3, gravScale: 1, payMult: 1.3,    tag: '全袋穩賺', tagJa: '全袋強化',     tagEn: 'Slot Master',   stat: '唯一全底袋倍率 +3 · 落邊袋 45% 自動開花瓣', statJa: '唯一の全ポケット倍率 +3・端入賞45%で開花', statEn: 'Unique +3 all slots · 45% side-slot petal' },
-    { id: 'sakura', name: '夜櫻硝子玉', nameJa: '夜桜硝子玉',   nameEn: 'Yozakura',     price: 2000, baseCol: '#b84b68', hiCol: '#ffe6ec', r: 11,   baseVal: 11, bounce: 0.86, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.82, payMult: 1.35, tag: '花瓣爆發', tagJa: '花弁爆発',     tagEn: 'Tulip Burst',   stat: '開瓣落袋 x1.65 · 50% 保留花瓣不消耗', statJa: '開花時入賞 x1.65・50%で花弁を消費しない', statEn: 'x1.65 if tulip open · 50% keep petal' },
-    { id: 'lucky7', name: '七福赤金珠', nameJa: '七福赤金玉',   nameEn: 'Lucky Seven',  price: 2800, baseCol: '#9e1f1b', hiCol: '#fde047', r: 12,   baseVal: 12, bounce: 0.83, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.55,    tag: '七連暴擊', tagJa: '七連鎖爆撃',   tagEn: 'Lucky 7',       stat: '每 7 連擊爆 +$77 現金且幣值 x1.35', statJa: '7連鎖ごとに +$77 現金＆価値 x1.35', statEn: 'Every 7 combos: +$77 cash & x1.35 val' },
-    { id: 'shogun', name: '天下布武印', nameJa: '天下布武印',   nameEn: 'Shogun Seal',  price: 3800, baseCol: '#241c24', hiCol: '#f0d078', r: 12.5, baseVal: 10, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.5,    tag: '御守大成', tagJa: '縁起物特化',   tagEn: 'Relic Scaling', stat: '進局贈 1 御守 · 每級御守初值 +6 且過波重抽半價', statJa: '開幕縁起物 +1・各Lvで初値 +6＆引き直し半額', statEn: '+1 start relic · +6 val/lv · 50% off reroll' }
+    { id: 'brass',  name: '開元方孔錢', nameJa: '開元通宝玉',   nameEn: 'Brass Coin',   price: 0,   baseCol: '#c9973b', hiCol: '#f5dc8c', r: 12,   baseVal: 11, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1,    tag: '均衡改裝', tagJa: '改造特化',     tagEn: 'Modder',        stat: '每波拔釘 +1 · 每裝 1 個零件，初值 +2', statJa: '各波の釘抜き +1・部品1個ごとに初値 +2', statEn: '+1 pull per wave · +2 base value per part' },
+    { id: 'glass',  name: '昭和紅白玉', nameJa: '昭和紅白玉',   nameEn: 'Showa Glass',  price: 140, baseCol: '#a82b24', hiCol: '#f7ebd2', r: 10.5, baseVal: 10, bounce: 0.97, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 0.77,    tag: '高彈連擊', tagJa: '高反発連鎖',   tagEn: 'Bounce',        stat: '每 4 連擊：彈高、幣值 x1.1（最多 3 次） · 滿 12 連擊：落袋 x1.35', statJa: '4連鎖ごと：上昇＆価値 x1.1（最大3回）・12連鎖以上：入賞 x1.35', statEn: 'Every 4 combos: lift & x1.1 value (max 3) · 12+ combos: pockets x1.35' },
+    { id: 'iron',   name: '重磅黑鐵丸', nameJa: '重砲黒鉄丸',   nameEn: 'Heavy Iron',   price: 220, baseCol: '#3f444a', hiCol: '#9aa1ab', r: 14,   baseVal: 13, bounce: 0.68, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1.18, tag: '重壓破風', tagJa: '重砲耐風',     tagEn: 'Crusher',       stat: '不怕風雪 · 大銅釘賞金 x3 · 撞大銅釘或零件，幣值 +6', statJa: '風雪無効・大銅釘の賞金 x3・大銅釘か部品で玉価値 +6', statEn: 'Immune to wind · Big pegs pay x3 · +6 value per big peg or part' },
+    { id: 'taichi', name: '陰陽雙核珠', nameJa: '陰陽双核玉',   nameEn: 'Taichi Twin',  price: 380, baseCol: '#1f5e63', hiCol: '#f3e6cb', r: 11,   baseVal: 11, bounce: 0.82, hitBonus: 0, splitChance: 0.35, slotAdd: 0, gravScale: 1, payMult: 1.25,    tag: '人海分裂', tagJa: '分裂人海',     tagEn: 'Swarm',         stat: '35% 一次射 2 顆（第 2 顆 65% 初值） · 撞風車多分 1 顆', statJa: '35%で2玉発射（2玉目は初値65%）・風車で分身 +1', statEn: '35% to launch 2 balls (2nd at 65%) · +1 ball from pinwheels' },
+    { id: 'koban',  name: '慶長小判珠', nameJa: '慶長小判玉',   nameEn: 'Koban Gold',   price: 620, baseCol: '#deb02c', hiCol: '#fff0a3', r: 12,   baseVal: 11, bounce: 0.80, hitBonus: 3, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.3,    tag: '零件印鈔', tagJa: 'パーツ直稼ぎ', tagEn: 'Cash Engine',   stat: '撞到零件立刻 +$30（★2 兩倍、★3 三倍）', statJa: '部品に当たると即 +$30（★2は2倍、★3は3倍）', statEn: '+$30 cash per part hit (x2 at ★2, x3 at ★3)' },
+    { id: 'amber',  name: '琥珀松脂珠', nameJa: '琥珀松脂玉',   nameEn: 'Amber Resin',  price: 950, baseCol: '#c76d1d', hiCol: '#ffe29a', r: 12,   baseVal: 11, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.93, payMult: 1.05, tag: '細釘養球', tagJa: '小釘育成',     tagEn: 'Pin Scaler',    stat: '撞細銅釘：幣值 +8 · 另有 35% 機率 +$20', statJa: '小銅釘：玉価値 +8・35%で +$20', statEn: 'Fine pins: +8 value · 35% chance of +$20' },
+    { id: 'jade',   name: '古渡翠玉珠', nameJa: '古渡翡翠玉',   nameEn: 'Antique Jade', price: 1400, baseCol: '#1c5e48', hiCol: '#98d6be', r: 12,   baseVal: 12, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 3, gravScale: 1, payMult: 1.3,    tag: '全袋穩賺', tagJa: '全袋強化',     tagEn: 'Slot Master',   stat: '全部底袋倍率 +3 · 落邊袋 45% 開花瓣', statJa: '全ポケット倍率 +3・端の入賞45%で開花', statEn: '+3 on every pocket · 45% petal from edge pockets' },
+    { id: 'sakura', name: '夜櫻硝子玉', nameJa: '夜桜硝子玉',   nameEn: 'Yozakura',     price: 2000, baseCol: '#b84b68', hiCol: '#ffe6ec', r: 11,   baseVal: 11, bounce: 0.86, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.82, payMult: 1.35, tag: '花瓣爆發', tagJa: '花弁爆発',     tagEn: 'Tulip Burst',   stat: '花瓣開著時落袋 x1.65 · 50% 不消耗花瓣', statJa: '開花中の入賞 x1.65・50%で花弁を消費しない', statEn: 'Pockets x1.65 while petals are open · 50% to keep the petal' },
+    { id: 'lucky7', name: '七福赤金珠', nameJa: '七福赤金玉',   nameEn: 'Lucky Seven',  price: 2800, baseCol: '#9e1f1b', hiCol: '#fde047', r: 12,   baseVal: 12, bounce: 0.83, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.55,    tag: '七連暴擊', tagJa: '七連鎖爆撃',   tagEn: 'Lucky 7',       stat: '每 7 連擊：+$77 · 同時幣值 x1.35', statJa: '7連鎖ごと：+$77・玉価値も x1.35', statEn: 'Every 7 combos: +$77 · Also x1.35 value' },
+    { id: 'shogun', name: '天下布武印', nameJa: '天下布武印',   nameEn: 'Shogun Seal',  price: 3800, baseCol: '#241c24', hiCol: '#f0d078', r: 12.5, baseVal: 10, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.5,    tag: '御守大成', tagJa: '縁起物特化',   tagEn: 'Relic Scaling', stat: '開局送 1 個御守 · 御守每 1 級，初值 +6 · 補給重抽半價', statJa: '開幕に縁起物 +1・縁起物1Lvごとに初値 +6・引き直し半額', statEn: 'Start with 1 relic · +6 base per relic level · Half-price rerolls' }
   ];
 
   // 儲值回饋限定彈珠：闖關、無盡、每日番付、對戰都能用。用的是通用欄位（初值、每擊加值、底袋倍率、雙發機率），沒有專屬機關
@@ -2508,13 +2508,13 @@
 
 
   const BOSS_INFO = {
-    tax:      { tag: '稅吏抽成', tagJa: '税吏徴収', tagEn: 'Tax Line',     desc: '帳單稅吏：彈珠越過中線若連擊未滿 5，幣值被抽稅 12%', descJa: '税吏の目：中線通過時に5連鎖未満なら価値12%徴収', descEn: 'Below 5 combos at midline: -12% ball value tax' },
-    edgetrap: { tag: '邊袋封鎖', tagJa: '端袋封鎖', tagEn: 'Edge Lock',    desc: '鐵壁守門：最外側 x1 邊袋歸零（開大當或狐面可破）', descJa: '鉄壁の門番：最外端の袋が0倍（花弁開放・狐面で解除）', descEn: 'Outer edge slots pay 0 unless tulip open or Kitsune' },
-    wind:     { tag: '黑市旋風', tagJa: '闇市旋風', tagEn: 'Crosswind',    desc: '黑市旋風：場上吹起左右交替橫風干擾彈道', descJa: '闇市の突風：盤面に左右交互の横風が吹く', descEn: 'Alternating horizontal crosswinds push falling balls' },
-    curtain:  { tag: '御簾遮蔽', tagJa: '御簾遮蔽', tagEn: 'Curtain',      desc: '花街御簾：未開大當花瓣時，中央大當袋基礎倍率減半', descJa: '花街の御簾：花弁未開放時は中央大当りの基礎倍率半減', descEn: 'Center jackpot halved unless tulip petals are open' },
-    sekisho:  { tag: '關所盤查', tagJa: '関所改め', tagEn: 'Checkpoint',   desc: '關所盤查：最外側邊袋歸零，且越過中線連擊未滿 5 抽稅 10%', descJa: '関所の検問：端袋0倍＆中線5連鎖未満で10%徴収', descEn: 'Outer slots 0 & -10% tax below 5 combos at midline' },
-    blizzard: { tag: '吹雪冰簾', tagJa: '吹雪氷簾', tagEn: 'Blizzard',     desc: '北國吹雪：橫風干擾 + 未開大當花瓣時中央大當倍率減半', descJa: '北国の吹雪：横風＋花弁未開放時は中央倍率半減', descEn: 'Crosswinds + center jackpot halved without tulip' },
-    tycoon:   { tag: '總裁雙煞', tagJa: '総裁双壁', tagEn: 'Tycoon Guard', desc: '帝都總裁：橫風干擾 + 雙重高速攔截擋板', descJa: '帝都総裁：横風＋二段高速ブロックバー', descEn: 'Crosswinds + dual high-speed moving blockers' }
+    tax:      { tag: '稅吏抽成', tagJa: '税吏徴収', tagEn: 'Tax Line',     desc: '過中線時未滿 5 連擊：幣值 -12%', descJa: '税吏の目：中線通過時に5連鎖未満なら価値12%徴収', descEn: 'Below 5 combos at midline: -12% ball value tax' },
+    edgetrap: { tag: '邊袋封鎖', tagJa: '端袋封鎖', tagEn: 'Edge Lock',    desc: '最外側兩袋變 0 倍（開花瓣或有狐面可破）', descJa: '鉄壁の門番：最外端の袋が0倍（花弁開放・狐面で解除）', descEn: 'Outer edge slots pay 0 unless tulip open or Kitsune' },
+    wind:     { tag: '黑市旋風', tagJa: '闇市旋風', tagEn: 'Crosswind',    desc: '左右輪流吹橫風', descJa: '闇市の突風：盤面に左右交互の横風が吹く', descEn: 'Alternating horizontal crosswinds push falling balls' },
+    curtain:  { tag: '御簾遮蔽', tagJa: '御簾遮蔽', tagEn: 'Curtain',      desc: '花瓣沒開時，中央大當倍率減半', descJa: '花街の御簾：花弁未開放時は中央大当りの基礎倍率半減', descEn: 'Center jackpot halved unless tulip petals are open' },
+    sekisho:  { tag: '關所盤查', tagJa: '関所改め', tagEn: 'Checkpoint',   desc: '最外側兩袋變 0 倍；過中線時未滿 5 連擊，幣值 -10%', descJa: '関所の検問：端袋0倍＆中線5連鎖未満で10%徴収', descEn: 'Outer slots 0 & -10% tax below 5 combos at midline' },
+    blizzard: { tag: '吹雪冰簾', tagJa: '吹雪氷簾', tagEn: 'Blizzard',     desc: '吹橫風；花瓣沒開時，中央大當倍率減半', descJa: '北国の吹雪：横風＋花弁未開放時は中央倍率半減', descEn: 'Crosswinds + center jackpot halved without tulip' },
+    tycoon:   { tag: '總裁雙煞', tagJa: '総裁双壁', tagEn: 'Tycoon Guard', desc: '吹橫風，還有兩道快速擋板', descJa: '帝都総裁：横風＋二段高速ブロックバー', descEn: 'Crosswinds + dual high-speed moving blockers' }
   };
 
   function pointToSegDist(px, py, x1, y1, x2, y2) {
@@ -3095,29 +3095,29 @@
   // 主線定位是「教學＋養成」，四國制霸開放對戰道場
   const FEATURES = [
     { id: 'relics', icon: 'seal:緣', cond: () => (save.clearedStages || []).includes(1),
-      zh: ['緣起物御守', '過波後的「補給」開始會出現緣起物御守：整局有效的小護身符，效果會一直疊在你身上，下一局就沒了。\n同一個再拿到會升階，最高 Lv.3，數字直接翻倍（例如招財貓鈴從每 5 擊 +$25 變成 +$85）。\n全部共 21 種，看過的會收進「手帖」分頁的緣起物圖鑑。'],
-      ja: ['縁起物お守り', '波クリア後の補給に縁起物が出ます。そのプレイ中ずっと効くお守りで、次のプレイには残りません。\n同じものを重ねて取るとLv.3まで昇格し、効果が大きく伸びます。\n全21種、見たものは「手帖」の図鑑に記録されます。'],
-      en: ['Relics', 'Wave drafts now offer relics: charms that last the whole run (but not the next one).\nPicking the same one again levels it up to Lv.3 for much bigger numbers.\n21 in total; the ones you have seen are logged in the Codex tab.'] },
+      zh: ['緣起物御守', '過波後的「補給」會出現御守\n效果持續整局，下一局重來\n重複拿會升級，最高 Lv.3\n看過的收進「手帖」圖鑑'],
+      ja: ['縁起物お守り', '波クリア後の補給にお守りが出現\n効果はそのプレイ中ずっと\n重ねて取ると最大Lv.3まで強化\n見たものは「手帖」に記録'],
+      en: ['Relics', 'Wave drafts now offer relics\nThey last the whole run\nDuplicates level up, max Lv.3\nSeen ones are logged in the Codex'] },
     { id: 'upgrades', icon: 'seal:改', cond: () => regionConquered(0), go: 'shop:upgrades',
-      zh: ['齒輪改造：卡關就來這裡變強', '下面「商店」分頁的第一頁就是【齒輪改造】：把打關賺到的金錠換成永久強化，離開遊戲也不會消失。\n先買這三項最有感：①「拔釘次數」每波多拆一次零件重擺；②「常連入場券」入場費打折，等於每局多省金錠；③「開局花瓣」一開場中央大當就先開著。\n打不過某一關時，先回來買一兩級再打，同一關會明顯變輕鬆。'],
-      ja: ['歯車改造：詰まったらここで強化', '「売店」タブの最初のページが【歯車改造】。金塊を永久強化に換えられます（ゲームを閉じても消えません）。\nおすすめは①釘抜き回数 ②常連入場券（入場料割引）③開幕花弁 の3つ。\nクリアできない台があれば、ここで1〜2段階買ってから再挑戦してください。'],
-      en: ['Upgrades: come here when stuck', 'The first page of the Shop tab is Upgrades: turn ingots into permanent boosts that never expire.\nStart with: (1) more peg pulls, (2) Regular\'s Pass for cheaper entry fees, (3) tulip petals open at wave start.\nIf a stage beats you, buy a level or two here and try again.'] },
+      zh: ['齒輪改造：卡關就來這裡變強', '用金錠買永久強化，在「商店」第一頁\n推薦先買：拔釘次數、常連入場券、開局花瓣\n打不過時，買一兩級再挑戰'],
+      ja: ['歯車改造：詰まったらここで強化', '金塊で永久強化（「売店」の1ページ目）\nおすすめ：釘抜き回数・常連入場券・開幕花弁\n勝てない台は1〜2段階買って再挑戦'],
+      en: ['Upgrades: come here when stuck', 'Spend ingots on permanent boosts (Shop, page one)\nBuy first: peg pulls, Regular\'s Pass, opening petals\nStuck? Buy a level or two and retry'] },
     { id: 'marbles', icon: 'seal:珠', cond: () => regionConquered(1), go: 'shop:marbles',
-      zh: ['彈珠收藏：換一顆珠就是換一套打法', '「商店」分頁的第二頁是【彈珠收藏】，全部彈珠開放購買，買過就能隨時切換，不用再花錢。\n每顆珠擅長的打法差很多：鐵珠重、壓得動關所這種硬機關；玻璃珠彈，連擊越多彈得越高；小判珠撞零件直接生錢；太極珠一次兩顆。\n買完記得回主頁點一下自己的彈珠換上去——沒換的話還是用祖父的方孔錢在打。'],
-      ja: ['玉コレクション：玉を替えれば戦い方が変わる', '「売店」タブの2ページ目が【玉コレクション】。全ての玉が購入でき、一度買えばいつでも切り替え自由です。\n鉄玉は重く硬い仕掛けを押し切り、硝子玉は連鎖で跳ね、小判玉はパーツ接触で現金化、太極玉は二玉同時。\n買ったらホームで玉を切り替えるのを忘れずに。'],
-      en: ['Marbles: a new marble is a new playstyle', 'Page two of the Shop tab is Marbles. Buy once and swap freely forever.\nIron is heavy and bullies hard gimmicks, Glass bounces higher per combo, Koban mints cash off parts, Taichi launches two balls.\nRemember to equip it from the home screen after buying.'] },
+      zh: ['彈珠收藏：換一顆珠就是換一套打法', '在「商店」第二頁購買，買過可隨時換\n黑鐵丸：重，不怕風雪\n紅白玉：連擊越多彈越高\n小判珠：撞零件直接給錢\n雙核珠：有機會一次射 2 顆\n買完記得裝上才有效'],
+      ja: ['玉コレクション：玉を替えれば戦い方が変わる', '「売店」の2ページ目で購入、いつでも交換可\n黒鉄丸：重く、風雪無効\n紅白玉：連鎖で高く跳ねる\n小判玉：部品に当たると現金\n双核玉：2玉同時発射のチャンス\n買ったら装備を忘れずに'],
+      en: ['Marbles: a new marble is a new playstyle', 'Buy once in the Shop (page two), swap freely\nIron: heavy, immune to wind\nGlass: bounces higher with combos\nKoban: cash from every part hit\nTaichi: may launch 2 balls\nRemember to equip it'] },
     { id: 'twists', icon: 'seal:變', cond: () => regionConquered(1),
-      zh: ['開局變異與店內事件', '之後開局可能抽到「變異」（整局規則小改），波與波之間也會出現事件讓你選擇要不要賭一把。'],
+      zh: ['開局變異與店內事件', '開局可能抽到「變異」，規則小改\n波與波之間可能遇到事件，自己決定賭不賭'],
       ja: ['変異とイベント', '開始時に「変異」が付くことがあり、波の合間にイベントも起きます。'],
       en: ['Twists & events', 'Runs may start with a twist, and events can appear between waves.'] },
     { id: 'versus', icon: 'online', cond: () => (save.clearedStages || []).length >= 2 || !!(save.ladder && save.ladder.games), go: 'versus',
-      zh: ['對戰道場開放：兩個人搶同一張台', '主頁下面多了【對戰道場】。規則和闖關不一樣：你和對手輪流在**同一張台**上動手，一人一回合。\n① 輪到你時可以「裝零件」或「發射」，孔位被對方先佔走就沒了，所以先搶中央大當附近的好孔。\n② 雙方打滿固定回合數，營收高的一方贏，不是比誰先死。\n③ 先打「師傅對戰」熟悉節奏（不用網路、不扣金錠），再去排位或找朋友對打。\n主線學到的擺法這裡全部用得上。'],
-      ja: ['対戦道場が開放：同じ台を奪い合う', 'ホーム下に【対戦道場】が追加。本編と違い、同じ台を交互に打ち合います。\n①自分の番では「設置」か「発射」。穴は取られたら終わりなので、中央大当り付近を先に押さえましょう。\n②規定回数を打ち合い、売上が高い方が勝ち。\n③まずは師匠戦で感覚を掴んでから、ランクや友達対戦へ。'],
-      en: ['Versus Dojo is open: two players, one board', 'Versus is now on the home screen. You and your rival alternate turns on the SAME board.\n(1) On your turn, place a part or launch. Sockets your rival takes are gone, so grab the ones near the center jackpot first.\n(2) Both sides play a fixed number of rounds; higher cash wins.\n(3) Start with Master matches (offline, no ingots) before ranked or friends.'] },
+      zh: ['對戰道場開放：兩個人搶同一張台', '兩人在同一張台上，各擺零件、同時發射\n三回合兩勝，比每回合營收\n先找「店內師傅」練習，不用網路也不扣金錠'],
+      ja: ['対戦道場が開放：同じ台を奪い合う', '同じ台に部品を置き合い、同時に発射\n3回戦2本先取、各回の売上で勝負\nまずは「店の師匠」で練習（通信不要・無料）'],
+      en: ['Versus Dojo is open: two players, one board', 'Two players share one board and fire together\nBest of 3, highest cash wins each round\nPractice with House Masters first (offline, free)'] },
     { id: 'challenge', icon: 'endless', cond: () => regionConquered(3), go: 'challenge',
-      zh: ['天下御免開放：每日番付與無盡千本', '制霸京阪之後，主頁下面的【天下御免】解禁了，裡面有兩種打法：\n①【每日番付】：全世界今天打的是同一張台、同一個種子，一天一次成績，比的是同條件下誰會擺。\n②【無盡千本】：沒有終點，帳單一波比一波高，看你能撐到第幾波。\n兩邊的成績都會送上【排行榜】分頁（底下多出來的那一格），想看自己的名次就去那裡。\n提醒：這裡不會幫你補強化，先把齒輪改造買一輪再來比較不會白跑。'],
-      ja: ['天下御免が開放：日替わり番付と無尽千本', '京阪を制覇し、ホームの【天下御免】が解禁。\n①【日替わり番付】は全世界が同じ台・同じ種で1日1回勝負。\n②【無尽千本】は終わりなし、請求が波ごとに重くなります。\n記録は【番付表】タブに載ります。先に歯車改造を一通り買ってから挑むのがおすすめ。'],
-      en: ['Challenges are open: Daily & Endless', 'Conquering Kansai unlocks Challenges on the home screen.\n(1) Daily: everyone plays the same board and seed, once a day.\n(2) Endless: no finish line, bills keep climbing.\nBoth post to the Ranking tab. Buy some Upgrades first.'] }
+      zh: ['天下御免開放：每日番付與無盡千本', '每日番付：全部玩家同一張台，每天更換\n無盡千本：帳單越來越高，看你撐到第幾波\n成績會上「排行榜」\n建議先買一輪齒輪改造再來'],
+      ja: ['天下御免が開放：日替わり番付と無尽千本', '日替わり番付：全員同じ台、毎日更新\n無尽千本：請求が増え続ける耐久戦\n記録は「番付表」に掲載\n先に歯車改造を買うのがおすすめ'],
+      en: ['Challenges are open: Daily & Endless', 'Daily: same board for everyone, new each day\nEndless: bills keep climbing\nBoth post to the Ranking tab\nBuy some Upgrades first'] }
   ];
   const FEATURE_WHERE = { relics: ['打過第 2 關', '第2台クリア', 'Clear stage 2'], upgrades: ['九州制霸', '九州制覇', 'Conquer Kyushu'], marbles: ['四國制霸', '四国制覇', 'Conquer Shikoku'],
     twists: ['四國制霸', '四国制覇', 'Conquer Shikoku'], versus: ['打過 2 關', '2盤クリア', 'Clear 2 stages'], challenge: ['京阪制霸', '京阪制覇', 'Conquer Kansai'] };
@@ -3162,7 +3162,7 @@
     save.featSeen.push(f.id);
     persist();
     const t = L(f.zh[0], f.ja[0], f.en[0]), d = L(f.zh[1], f.ja[1], f.en[1]);
-    const lines = d.split('\n').map(x => escHtml(x));
+    const lines = [tipsHtml(d)];
     const buttons = [];
     if (f.go) buttons.push({ label: featureGoLabel(f.go), onClick: () => featureGo(f.go) });
     buttons.push({ label: L('知道了', 'OK', 'Got it'), cls: f.go ? 'secondary' : 'primary', onClick: () => { renderHub(); } });
@@ -3708,30 +3708,44 @@
     c.lineWidth = Math.max(2, r * 0.18);
     c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill();
 
-    c.fillStyle = m.hiCol;
-    c.beginPath(); c.arc(-r * 0.2, -r * 0.2, r * 0.56, 0, Math.PI * 2); c.fill();
-
+    // 有花紋的珠：亮面和花紋都以球心為準（以前亮面偏左上、花紋在正中，看起來像歪掉）；素面珠才用偏左上的反光
+    const dot = (x1, y1, rr, col) => { c.fillStyle = col; c.beginPath(); c.arc(x1 * r, y1 * r, rr * r, 0, Math.PI * 2); c.fill(); };
     if (m.id === 'brass') {
+      dot(0, 0, 0.72, m.hiCol);
       c.fillStyle = '#361c0f';
-      c.fillRect(-r * 0.24, -r * 0.24, r * 0.48, r * 0.48);
-      c.strokeRect(-r * 0.24, -r * 0.24, r * 0.48, r * 0.48);
+      c.fillRect(-r * 0.27, -r * 0.27, r * 0.54, r * 0.54);
     } else if (m.id === 'koban') {
-      c.strokeStyle = INK; c.lineWidth = 1.5;
-      c.beginPath(); c.moveTo(-r * 0.36, 0); c.lineTo(r * 0.36, 0); c.moveTo(0, -r * 0.36); c.lineTo(0, r * 0.36); c.stroke();
+      // 小判：直立橢圓＋兩道刻痕
+      c.fillStyle = m.hiCol; c.strokeStyle = '#7a4a0c'; c.lineWidth = Math.max(1, r * 0.1);
+      c.beginPath(); c.ellipse(0, 0, r * 0.46, r * 0.68, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(-r * 0.24, -r * 0.2); c.lineTo(r * 0.24, -r * 0.2); c.moveTo(-r * 0.24, r * 0.2); c.lineTo(r * 0.24, r * 0.2); c.stroke();
     } else if (m.id === 'taichi') {
-      c.fillStyle = '#f3e6cb';
-      c.beginPath(); c.arc(0, 0, r * 0.88, -Math.PI / 2, Math.PI / 2); c.fill();
-    } else if (m.id === 'jade' || m.id === 'sakura') {
-      c.fillStyle = m.id === 'jade' ? '#113b2d' : '#78223a';
-      c.beginPath(); c.arc(0, 0, r * 0.32, 0, Math.PI * 2); c.fill();
+      // 太極：右半亮、上下兩個小半圓互咬，各點一眼
+      c.fillStyle = m.hiCol;
+      c.beginPath(); c.arc(0, 0, r, -Math.PI / 2, Math.PI / 2); c.fill();
+      dot(0, -0.5, 0.5, m.hiCol); dot(0, 0.5, 0.5, m.baseCol);
+      dot(0, -0.5, 0.15, m.baseCol); dot(0, 0.5, 0.15, m.hiCol);
+    } else if (m.id === 'jade') {
+      dot(0, 0, 0.72, m.hiCol); dot(0, 0, 0.32, '#113b2d');
+    } else if (m.id === 'sakura') {
+      for (let i = 0; i < 5; i++) { const an = -Math.PI / 2 + i * Math.PI * 0.4; dot(Math.cos(an) * 0.4, Math.sin(an) * 0.4, 0.27, m.hiCol); }
+      dot(0, 0, 0.17, '#78223a');
     } else if (m.id === 'lucky7') {
+      dot(0, 0, 0.74, m.hiCol);
       c.fillStyle = '#a82b24';
-      c.font = `900 ${Math.round(r * 0.9)}px "Noto Serif TC", serif`;
+      c.font = `900 ${Math.round(r * 1.05)}px "Noto Serif TC", serif`;
       c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText('七', 0, 1);
+      c.fillText('七', 0, r * 0.06);
     } else if (m.id === 'shogun') {
-      c.strokeStyle = '#c9973b'; c.lineWidth = 1.8;
-      c.beginPath(); c.arc(0, 0, r * 0.46, 0, Math.PI * 2); c.stroke();
+      c.strokeStyle = '#c9973b'; c.lineWidth = Math.max(1.4, r * 0.13);
+      c.beginPath(); c.arc(0, 0, r * 0.64, 0, Math.PI * 2); c.stroke();
+      c.fillStyle = m.hiCol;
+      c.beginPath(); c.moveTo(0, -r * 0.4); c.lineTo(r * 0.4, 0); c.lineTo(0, r * 0.4); c.lineTo(-r * 0.4, 0); c.closePath(); c.fill();
+    } else if (m.id === 'goyo') {
+      // 葵紋：三片圓葉
+      for (let i = 0; i < 3; i++) { const an = -Math.PI / 2 + i * Math.PI * 2 / 3; dot(Math.cos(an) * 0.36, Math.sin(an) * 0.36, 0.3, m.hiCol); }
+    } else {
+      dot(-0.2, -0.2, 0.56, m.hiCol);
     }
 
     c.strokeStyle = INK;
@@ -3739,7 +3753,7 @@
     c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.stroke();
 
     c.fillStyle = '#ffffff';
-    c.beginPath(); c.arc(-r * 0.36, -r * 0.36, Math.max(1.8, r * 0.16), 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(-r * 0.5, -r * 0.5, Math.max(1.4, r * 0.13), 0, Math.PI * 2); c.fill();
     c.restore();
   }
 
@@ -5452,7 +5466,7 @@
       if (seal) seal.textContent = L('名札', '名札', 'Name');
       if (h) h.textContent = L('昭和遊技場 · 名札登記', '昭和遊技場・名札登録', 'Showa Parlor · Player Name');
       if (ps[0]) ps[0].textContent = L('請留下您的打珠師雅號，將刻印於番付手帖與完納證書：', '打ち師の雅号をご記入ください。番付手帖と完納証書に刻印されます：', 'Enter your player name for the ledger and clear certificates:');
-      if (ps[1]) ps[1].textContent = L('玩法：付金錠進台改釘賺錢清帳單，贏金錠升級工坊、制霸日本十國！（第壹關永久免費打錢）', '遊び方：金塊を払い盤面を改造して稼ぎ、各波の請求を突破！第1台はいつでも無料！', 'Pay ingots to enter, mod pegs, clear wave bills & conquer 10 regions! (Stage 1 Free)');
+      if (ps[1]) ps[1].textContent = L('裝零件、打彈珠、賺過帳單就過關。第壹關永遠免費', '部品を付けて打ち、請求額を超えればクリア。第1台はいつでも無料', 'Place parts, shoot, beat the bill. Stage 1 is always free');
       if (playerNameInput) playerNameInput.placeholder = L('輸入玩家名稱（最多 12 字）', '打ち師名を入力（最大12文字）', 'Player name (max 12 chars)');
       if (saveNameBtn) saveNameBtn.textContent = L('蓋印入場', '捺印して入場', 'Confirm');
       if (randomNameBtn) randomNameBtn.textContent = L('隨機昭和雅號', 'おまかせ雅号', 'Random');
@@ -5461,7 +5475,7 @@
       const h = guideModal.querySelector('h2');
       const p = guideModal.querySelector('p');
       if (h) h.textContent = L('打珠師入門手習帳', '打ち師入門・手習帳', 'Showa Parlor Guide');
-      if (p) p.textContent = L('三分鐘掌握釘孔改造、同款升星與大當花瓣秘訣：', '3分で覚える釘穴改造・同種強化・大当り花弁の秘訣：', 'Master peg modding, star-ups, and tulip jackpots:');
+      if (p) p.textContent = L('忘記怎麼玩，看這裡：', '3分で覚える釘穴改造・同種強化・大当り花弁の秘訣：', 'Master peg modding, star-ups, and tulip jackpots:');
       if (startPracticeBtn) startPracticeBtn.textContent = L('進第壹關實戰引導', '第一台で実戦ガイド', 'Practice Stage 1');
       if (closeGuideBtn) closeGuideBtn.textContent = L('關閉手習帳', '閉じる', 'Close');
     }
@@ -5496,8 +5510,8 @@
     }
     if (lblMixAudioNote) {
       lblMixAudioNote.textContent = audioSessionSupported()
-        ? L('開啟後遊戲不會搶走音訊，可以一邊聽自己的音樂一邊小聲玩。', 'オンにすると音声を独占せず、好きな音楽を流しながら小さな音で遊べます。', 'When on, the game shares audio so you can play quietly over your own music.')
-        : L('開啟後不播 MP3 唱片（那會停掉手機的音樂），改用不搶音訊的合成配樂，音效照常。', 'オンの間はMP3レコードを鳴らさず（手機の音楽が止まるため）、音声を奪わない合成BGMに切り替えます。効果音はそのまま。', 'While on, MP3 records are muted (they stop your phone\'s music) and a non-interrupting synth track plays instead. SFX unchanged.');
+        ? L('可以一邊聽自己的音樂一邊玩', 'オンにすると音声を独占せず、好きな音楽を流しながら小さな音で遊べます。', 'When on, the game shares audio so you can play quietly over your own music.')
+        : L('開啟後改播合成配樂，不會停掉手機的音樂', 'オンの間はMP3レコードを鳴らさず（手機の音楽が止まるため）、音声を奪わない合成BGMに切り替えます。効果音はそのまま。', 'While on, MP3 records are muted (they stop your phone\'s music) and a non-interrupting synth track plays instead. SFX unchanged.');
     }
     openNameFromSetBtn.textContent = L('修改名札稱號', '名札変更', 'Edit Name');
     closeSettingsBtn.textContent = L('返回', '戻る', 'Close');
@@ -6108,14 +6122,15 @@
               <h3>${T(m, 'name')}${owned ? `<em class="marble-lv">Lv.${lv}</em>` : ''}</h3>
               <span class="hanko-mini ${eq ? 'jade' : ''}">${eq ? L('裝填','装備','Used') : owned ? L('已藏','所持','Owned') : m.gift ? L('回饋限定','特典限定','Gift') : `${m.price}${L('錠','個','g')}`}</span>
             </div>
-            <div class="card-mid">
+            <div class="card-mid marble-mid">
               <canvas class="velvet-well" width="48" height="48"></canvas>
-              <div class="card-info"><span class="marble-tag">${T(m, 'tag')}</span>${T(m, 'stat')}${m.payMult && !owned ? `<small class="marble-cur">${L('基本落袋倍率', '基本入賞倍率', 'Base payout')} x${m.payMult}</small>` : ''}${owned ? `<small class="marble-cur">${L('目前','現在','Now')}：${L('初值','初値','Base')} ${tm.baseVal} · ${L('每擊','衝突毎','Per hit')} +$${tm.hitBonus} · ${L('全袋','全袋','Slots')} +${tm.slotAdd} · ${L('落袋','入賞','Payout')} x${Number((tm.valMult * (tm.payMult || 1)).toFixed(2))}</small>` : ''}</div>
+              <div class="card-info"><span class="marble-tag">${T(m, 'tag')}</span>${marbleTips(m)}${m.payMult && !owned ? `<small class="marble-cur">${L('基本落袋倍率', '基本入賞倍率', 'Base payout')} x${m.payMult}</small>` : ''}${owned ? `<small class="marble-cur">${L('目前','現在','Now')}：${L('初值','初値','Base')} ${tm.baseVal}${tm.hitBonus ? ` · ${L('每擊','衝突毎','Per hit')} +$${tm.hitBonus}` : ''}${tm.slotAdd ? ` · ${L('全袋','全袋','Slots')} +${tm.slotAdd}` : ''} · ${L('落袋','入賞','Payout')} x${Number((tm.valMult * (tm.payMult || 1)).toFixed(2))}</small>` : ''}</div>
             </div>
           </div>
         `;
-        const mc = card.querySelector('canvas').getContext('2d');
-        drawMarbleShowa(mc, m, 24, 24, 16);
+        const mcv = card.querySelector('canvas');
+        mcv.width = mcv.height = 144;
+        drawMarbleShowa(mcv.getContext('2d'), m, 72, 72, 48);
 
         const btn = document.createElement('button');
         if (eq) {
@@ -7213,8 +7228,8 @@
     const body = modeSheetEl.querySelector('.mode-sheet-body');
     body.innerHTML = `
       ${d.story ? `<div class="unlock-story-quote mode-sheet-story">${escHtml(d.story)}</div>` : ''}
-      ${(d.info || []).map(x => `<p class="mode-sheet-line">${x}</p>`).join('')}
-      ${d.rules ? `<details class="mode-sheet-rules"><summary>${L('規則說明', 'ルール', 'Rules')}</summary><p>${escHtml(d.rules)}</p></details>` : ''}
+      ${(d.info || []).map(x => `<div class="mode-sheet-line">${x}</div>`).join('')}
+      ${d.rules ? `<details class="mode-sheet-rules"><summary>${L('規則說明', 'ルール', 'Rules')}</summary><div>${tipsHtml(d.rules)}</div></details>` : ''}
       <div class="mode-sheet-btns${(d.buttons || []).length > 2 ? ' grid' : ''}"></div>`;
     const row = body.querySelector('.mode-sheet-btns');
     (d.buttons || []).forEach(b => {
@@ -7273,7 +7288,7 @@
               `<span class="week-goals">${wk.tiers.map((t, i) => `<span class="${i < ws.got ? 'done' : ''}"><b>$${t.toLocaleString()}</b><small>${i < ws.got ? L('已領', '受取済', 'Claimed') : `+${WEEK_REWARDS[i]} ${L('錠', '金塊', 'ingots')}`}</small></span>`).join('')}</span>`,
               `${L('本週最高', '今週の最高', 'Best this week')}：<b>$${ws.best.toLocaleString()}</b>　${weekLeftText(wk.endsAt)}`
             ],
-            rules: L('免入場費，這週想打幾次都行。五波全部打完，不會中途破產，比五波加起來的總營收。所有人用同一張盤、同一顆彈珠、同樣的改造，你自己買的改造、御守、名物和回饋彈珠都不算。三段目標每週各領一次金錠；星期一零點（台灣時間）換台，前 10 名送頭銜。', '入場料なし、何度でも挑戦可。途中で破産せず、5波の合計売上を競います。盤面・玉・改造は全員同じで、自分の強化や御守、名物は効きません。目標3段は毎週1回ずつ受取。月曜0時（台湾時間）に台が替わり、上位10名に称号。', 'Free entry, unlimited tries. You always play all five waves; your score is the total cash. Everyone gets the same board, marble and upgrades, so your own upgrades, charms and keepsakes do not apply. Each goal pays once a week. The table changes Monday 00:00 Taiwan time, and the top 10 earn titles.'),
+            rules: L('免入場費，不限次數\n固定打五波，比總營收\n盤面、彈珠、改造人人相同；自己的強化、御守、名物不算\n三段目標，每週各領一次金錠\n星期一零點（台灣時間）換台，前 10 名有頭銜', '入場料なし、回数制限なし\n5波固定、合計売上で勝負\n盤面・玉・改造は全員同じ。自分の強化・御守・名物は無効\n目標3段、毎週1回ずつ受取\n月曜0時（台湾時間）に更新、上位10名に称号', 'Free entry, unlimited tries\nAlways five waves; total cash is your score\nSame board, marble and upgrades for all; your own boosts do not apply\nThree goals, each pays once a week\nResets Monday 00:00 Taiwan time; top 10 earn titles'),
             buttons: [
               { label: L('開打', '挑戦する', 'Play'), onClick: () => startStage(wk.stage.id, 'weekly') },
               { label: L('看排行', '番付を見る', 'Ranking'), cls: 'secondary', onClick: () => { activeTab = 'rank'; rankView = 'weekly'; renderHub(); } }
@@ -7293,7 +7308,7 @@
               `${L('贈送緣起物', '縁起物', 'Relics')}：${escHtml(dc.relics.map(id => T(RELICS.find(r => r.id === id), 'name')).join('、'))}`,
               `${L('今日最高', '本日最高', 'Best today')}：$${dailyBest}`
             ],
-            rules: L('每天換一張盤面和指定彈珠，送固定的緣起物。第一次過關拿 140 金錠，之後可以重打刷最高分。', '毎日盤面と玉が変わります。初回クリアで金塊140。', 'A new board and marble each day. First clear gives 140 ingots; replay for a high score.'),
+            rules: L('每天換盤面、彈珠和緣起物\n第一次過關 +140 金錠\n可以重打刷最高分', '毎日、盤面・玉・縁起物が変わる\n初回クリアで金塊 +140\n何度でも最高点に挑戦可', 'New board, marble and relics daily\nFirst clear: +140 ingots\nReplay for a high score'),
             buttons: [{ label: dailyDone ? L('再戰今日番付', '再挑戦', 'Play Again') : L('挑戰今日番付', '挑戦する', 'Play Daily'), onClick: () => startStage(dc.stage.id, 'daily') }]
           })
         },
@@ -7339,9 +7354,9 @@
     const bw = save.vsBotWins || {};
     const totalBotWins = Object.values(bw).reduce((a, b) => a + (b || 0), 0);
     const netOk = netAvailable();
-    const vsRules = L('三回合兩勝。每回合翻一張雙方同享的事件，再選彈珠、輪流選秀挑零件、輪流佈陣，再同時按各自拉桿發射，每顆珠限時 5 秒。落袋營收歸發射者；撞到對手零件，過路費直接從你本回合的營收扣，但被你 3 顆不同的珠撞到就會被奪過來。拉桿的金色區就是會直接打中你零件的力道：正中 x1.35、好球 x1.15，零件要放在虛線圈的洞才瞄得到。',
-      '三回戦二本先取。毎回イベント1つ、1球5秒以内。玉選び→ドラフト→交互配置→同時発射。相手の部品に当たると今回の稼ぎから通行料を払い、別々の玉で3回当てると奪取。金色ゾーンは自分の部品に直接当たる力加減。点線の穴に置くと狙えます。',
-      'Best of 3. Each round has a shared event and a 5-second shot clock. Pick a marble, draft parts, place in turn, then fire together. Hitting a rival part takes a toll out of your round earnings; hit it with 3 different balls to steal it. Gold zones are the pulls that hit your own parts directly: place parts in dashed holes to light them.');
+    const vsRules = L('三回合兩勝，比每回合營收\n每回合有一個事件，雙方都受影響\n流程：選彈珠 → 輪流挑零件 → 輪流擺 → 同時發射\n每顆珠限時 5 秒\n撞到對手零件要付過路費\n用 3 顆不同的珠撞到，就把它搶過來\n零件放虛線圈的洞，拉桿停在金色區就會打中：營收 x1.15～1.35',
+      '3回戦2本先取、各回の売上で勝負\n毎回イベント1つ、両者に適用\n玉選び → ドラフト → 交互に配置 → 同時発射\n1球5秒以内\n相手の部品に当たると通行料\n別々の玉で3回当てると奪取\n点線の穴に置き、金色ゾーンで離すと命中：x1.15〜1.35',
+      'Best of 3, highest cash wins each round\nOne shared event per round\nPick a marble → draft parts → place in turn → fire together\n5 seconds per ball\nHitting a rival part costs a toll\nHit it with 3 different balls to steal it\nPlace parts in dashed holes and release in gold to hit them: x1.15-1.35');
     const tiles = [
       {
         icon: 'bot', title: L('店內師傅', '店の師匠', 'House Masters'),
@@ -7349,8 +7364,8 @@
         badge: totalBotWins ? L(`勝 ${totalBotWins}`, `${totalBotWins}勝`, `${totalBotWins} W`) : L('免費', '無料', 'Free'),
         sheet: () => ({
           story: T(MODE_STORY.dojo, 'bot'),
-          info: [L('你是紅方，師傅坐藍方，規則和真人對戰一樣。不算排位，不影響金錠。', 'あなたが赤、師匠が青。ランク外。', 'You are Red, the master plays Blue. Unranked.')],
-          rules: L('見習：常常零件沒放完就喊好，適合熟悉規則。熟手：會挑好零件。名人：看彈珠往哪裡跑，把零件放在最熱的孔。師範：幾乎拉拉正中，贏名人一場後開放。', '見習い・熟練・名人・師範の順に強くなります。師範は名人に1勝で解放。', 'Apprentice → Journeyman → Master → Grandmaster (beat the Master to unlock).'),
+          info: [L('你是紅方，規則同真人對戰。不算排位、不扣金錠', 'あなたが赤、師匠が青。ランク外。', 'You are Red, the master plays Blue. Unranked.')],
+          rules: L('見習：常漏放零件，適合熟悉規則\n熟手：會挑好零件\n名人：把零件放在最熱的孔\n師範：幾乎拉拉正中，贏名人一場後開放', '見習い・熟練・名人・師範の順に強くなります。師範は名人に1勝で解放。', 'Apprentice → Journeyman → Master → Grandmaster (beat the Master to unlock).'),
           buttons: Object.keys(VS_BOT_LEVELS).map(k => ({
             label: L(VS_BOT_LEVELS[k].zh, VS_BOT_LEVELS[k].ja, VS_BOT_LEVELS[k].en),
             sub: vsBotUnlocked(k) ? L(`已勝 ${bw[k] || 0} 場`, `${bw[k] || 0}勝`, `${bw[k] || 0} wins`) : L('先贏名人一場', '名人に1勝で解放', 'Beat the Master'),
@@ -7366,7 +7381,7 @@
         badge: L('免費', '無料', 'Free'),
         sheet: () => ({
           story: T(MODE_STORY.dojo, 'local'),
-          info: [L('兩人共用這台手機，各按自己那側的拉桿。鍵盤：紅 F／藍 J。不影響金錠。', '一台を二人で。キーボード：赤F／青J。', 'Share this device. Keyboard: Red F / Blue J.')],
+          info: [L('兩人同一台手機，各按自己的拉桿（鍵盤：紅 F／藍 J）', '一台を二人で。キーボード：赤F／青J。', 'Share this device. Keyboard: Red F / Blue J.')],
           rules: vsRules,
           buttons: [{ label: L('開始對戰', '対戦開始', 'Start'), onClick: () => startVersus() }]
         })
@@ -7377,7 +7392,7 @@
         badge: netOk ? L('連線', '接続', 'Online') : L('準備中', '準備中', 'Soon'), jade: netOk, dim: !netOk,
         sheet: () => ({
           story: T(MODE_STORY.dojo, 'online'),
-          info: [L('開房拿 4 位數房號，朋友在自己的手機輸入房號加入。你是紅方、朋友是藍方。', '部屋を作って4桁の番号を共有。', 'Create a room and share the 4-digit code.')]
+          info: [L('開房拿 4 位數房號給朋友輸入。你是紅方', '部屋を作って4桁の番号を共有。', 'Create a room and share the 4-digit code.')]
             .concat(netOk && walletOn() && ladderMyFee() > 0 ? [L(`排位入場費 ${ladderFeeKoban() ? feeInKoban(ladderMyFee()) : ladderMyFee()}：目前用<b>${ladderFeeKoban() ? '御用金' : '金錠'}</b>付${ladderFeeKoban() && walletGold() < feeInKoban(ladderMyFee()) ? '（御用金不夠，這場會改扣金錠）' : ''}。`, `入場料 ${ladderFeeKoban() ? feeInKoban(ladderMyFee()) : ladderMyFee()}：<b>${ladderFeeKoban() ? '御用金' : '金塊'}</b>で支払い。`, `Entry fee ${ladderFeeKoban() ? feeInKoban(ladderMyFee()) : ladderMyFee()}: paying with <b>${ladderFeeKoban() ? 'Koban' : 'ingots'}</b>.`)] : []),
           rules: vsRules,
           buttons: [netOk && !ladderCanPayFee()
@@ -7404,7 +7419,7 @@
           info: [ranked
             ? L(`目前 ${lad.rating} 分・${lad.wins}/${lad.games} 勝・${escHtml(ladderTierName(lad.rating))}`, `現在 ${lad.rating}・${lad.wins}/${lad.games}勝`, `Rating ${lad.rating} · ${lad.wins}/${lad.games} wins`)
             : L('打完一場線上對戰就上榜，起始 1000 分。', 'オンライン対戦1戦で番付入り（初期1000）。', 'Finish one online match to get ranked (start 1000).')],
-          rules: L(`線上對戰贏了加分、輸了扣分，分數決定階級：見習 → 三等 → 二等 → 一等 → 名人 → 達人 → 番長。二等起每場收入場費（${LADDER_FEES.filter(x => x).join('／')} 錠），開打時扣、不進對手口袋；一等以上升階送專屬珠紋與落款。`, '勝てば加点、負ければ減点。', 'Win to gain, lose to drop. Tiers rise with rating.'),
+          rules: L(`贏加分、輸扣分\n階級：見習 → 三等 → 二等 → 一等 → 名人 → 達人 → 番長\n二等起每場要入場費（${LADDER_FEES.filter(x => x).join('／')} 錠）\n一等起，升階送專屬珠紋與落款`, '勝てば加点、負ければ減点。', 'Win to gain, lose to drop. Tiers rise with rating.'),
           buttons: [{ label: L('看排行榜', '番付を見る', 'View Ranking'), cls: 'secondary', onClick: () => openLadderBoard() }]
         })
       });
@@ -7499,7 +7514,7 @@
     if (t.mcharm) {
       const ch = MAIN_CHARMS[t.mcharm];
       return { kind: 'mcharm', name: L(ch.zh, ch.ja, ch.en), draw: cv => drawCharmBadge(cv, t.mcharm), lines: [`<b>${escHtml(L(...ch.desc(ch.val)))}</b>`, escHtml(L(...ch.tip)),
-        L('拿到之後主線闖關每局自動帶上；對戰、無盡、每日番付不會帶。', '入手後、ステージ挑戦で毎回自動装備。対戦・無限・日替わりでは使えません。', 'Auto-equipped in every stage run. Not used in Versus, Endless or Daily.'), only] };
+        L('只在主線闖關生效，自動帶上', '入手後、ステージ挑戦で毎回自動装備。対戦・無限・日替わりでは使えません。', 'Auto-equipped in every stage run. Not used in Versus, Endless or Daily.'), only] };
     }
     if (t.ingot) {
       const icon = t.ingot >= 6000 ? 'ingot3' : t.ingot >= 1200 ? 'ingot2' : 'ingot';
@@ -7511,13 +7526,13 @@
       const pt = PARTS[t.gpart];
       return {
         kind: 'gpart', name: L(pt.name, pt.nameJa, pt.nameEn), draw: cv => drawShowaPeg(blank(cv), t.gpart, 24, 24, 15, THEMES[0], 0, 0.3, false, 1),
-        lines: [`<b>${escHtml(pt.short)}</b>　${escHtml(L(pt.desc, pt.descJa, pt.descEn))}`, L('拿到之後，闖關、無盡、每日番付、對戰開局都多帶 1 個。', '入手後、ステージ・無限・日替わり・対戦の開始時に1個持ち込み。', 'Once owned, you start every run and every versus match with one.'), only]
+        lines: [`<b>${escHtml(pt.short)}</b>　${escHtml(L(pt.desc, pt.descJa, pt.descEn))}`, L('所有模式開局都多帶 1 個', '入手後、ステージ・無限・日替わり・対戦の開始時に1個持ち込み。', 'Once owned, you start every run and every versus match with one.'), only]
       };
     }
     const m = GIFT_MARBLES.find(x => x.id === t.gmarble);
     return {
       kind: 'gmarble', name: L(m.name, m.nameJa, m.nameEn), draw: cv => drawMarbleShowa(blank(cv), m, 24, 24, 15),
-      lines: [`<b>${escHtml(L(m.tag, m.tagJa, m.tagEn))}</b>　${escHtml(L(m.stat, m.statJa, m.statEn))}`, L('在彈珠分頁換上，闖關、無盡、每日番付都用它；對戰選彈珠時也選得到。', '玉タブで装備。ステージ・無限・日替わりで使用、対戦でも選べます。', 'Equip it in the Marbles tab for stage, endless and daily runs; also selectable in Versus.'), only]
+      lines: [`<b>${escHtml(L(m.tag, m.tagJa, m.tagEn))}</b>${marbleTips(m)}`, L('到彈珠分頁換上。所有模式都能用', '玉タブで装備。ステージ・無限・日替わりで使用、対戦でも選べます。', 'Equip it in the Marbles tab for stage, endless and daily runs; also selectable in Versus.'), only]
     };
   }
   function buildCharmLadder() {
@@ -7937,7 +7952,7 @@
     };
     const body = friendsEl.querySelector('.friends-body');
     body.innerHTML = `
-      <p class="fr-note">${L('輸入朋友的排位名字找人，同名的看位階分辨，加了就互相成為好友。', '友達のランク名で検索。追加すると互いに友達になります。', "Search a friend's ladder name. Adding makes you friends both ways.")}</p>
+      <p class="fr-note">${L('輸入朋友的排位名字，加了就成為好友', '友達のランク名で検索。追加すると互いに友達になります。', "Search a friend's ladder name. Adding makes you friends both ways.")}</p>
       <div class="vs-gift-code fr-add"><input type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="${L('朋友的名字（或好友碼）', '友達の名前（またはコード）', "Friend's name (or code)")}" value="${escHtml(friendsInput)}"><button type="button" class="enamel-btn primary">${L('搜尋', '検索', 'Search')}</button></div>
       ${friendsFound ? (friendsFound.length ? `<div class="fr-found">${friendsFound.map(o => {
         const t = o.rating != null && o.games > 0 ? `${ladderTierName(o.rating)}・${o.rating}` : L('尚未排位', '未ランク', 'Unranked');
@@ -7950,7 +7965,7 @@
         ? `<p class="fr-note">${d && d.error ? L('連不上伺服器，稍後再試。', 'サーバーに接続できません。', 'Server unreachable.') : L('讀取中…', '読み込み中…', 'Loading…')}</p>`
         : list.length ? `<div class="fr-list">${list.map(row).join('')}</div>`
         : `<p class="fr-note">${L('還沒有好友。輸入朋友的名字，或從最近的對手加起。', 'まだ友達がいません。', 'No friends yet. Search a name or add a recent opponent.')}</p>`}
-      <p class="fr-hint">${L('朋友開房後，名冊上會出現「加入」，點了直接進房（每 15 秒自動更新）。', '友達が部屋を作ると「参加」が出ます（15秒ごとに更新）。', 'When a friend hosts, a Join button appears (refreshes every 15 s).')}${code ? '<br>' + L(`我的好友碼 ${escHtml(code)}（同名太多時，朋友也可以直接輸入碼）`, `私のコード ${escHtml(code)}`, `My code ${escHtml(code)}`) : ''}</p>`;
+      <p class="fr-hint">${L('朋友開房後，點名冊上的「加入」就能進房', '友達が部屋を作ると「参加」が出ます（15秒ごとに更新）。', 'When a friend hosts, a Join button appears (refreshes every 15 s).')}${code ? '<br>' + L(`我的好友碼 ${escHtml(code)}（同名太多時，朋友也可以直接輸入碼）`, `私のコード ${escHtml(code)}`, `My code ${escHtml(code)}`) : ''}</p>`;
     const inp = body.querySelector('.fr-add input');
     inp.addEventListener('input', () => { friendsInput = inp.value; });
     const search = () => {
@@ -7998,7 +8013,7 @@
       tag: L('御用金換金錠', '御用金→金塊', 'Koban → ingots'), badge: `1:${XCH_RATE}`,
       sheet: () => ({
         info: [
-          L(`御用金 1 換金錠 ${XCH_RATE}，沒有上限。金錠是單機用的（升級、彈珠、唱片、關卡與排位入場費），換了就不能換回來。`, `御用金1を金塊${XCH_RATE}に。上限なし。金塊は一人用（強化・玉・曲・入場料）で、戻せません。`, `1 Koban = ${XCH_RATE} ingots, no limit. Ingots are for solo play and fees; this cannot be undone.`),
+          L(`1 御用金＝${XCH_RATE} 金錠，沒有上限。<b>換了不能換回來。</b>`, `御用金1を金塊${XCH_RATE}に。上限なし。金塊は一人用（強化・玉・曲・入場料）で、戻せません。`, `1 Koban = ${XCH_RATE} ingots, no limit. Ingots are for solo play and fees; this cannot be undone.`),
           L(`持有 <i class="koban-mini"></i><b>${walletGold().toLocaleString()}</b>`, `所持 <b>${walletGold().toLocaleString()}</b>`, `You have <b>${walletGold().toLocaleString()}</b>`)
         ],
         buttons: [20, 100, 200].map(n => xchBtn(n, 'primary')).concat(all > 200 ? [xchBtn(all, 'secondary', true)] : []).concat([{ label: L('去御用金兌換所', '御用金両替所へ', 'Open the Koban Exchange'), cls: 'secondary', onClick: goShop }])
@@ -8152,11 +8167,13 @@
     rule.addEventListener('click', () => openModeSheet({
       icon: 'pass', title: L('賽季通行證', 'シーズンパス', 'Season Pass'), badge: `NT$${PASS.price}`,
       sheet: () => ({ info: [
-        L(`每 ${PASS.step} 點升一階、蓋一個印，共 ${N} 階。白底是免費獎勵，金底是付費線獎勵。`, `${PASS.step} ごとに1段で印をひとつ、全${N}段。白は無料、金は有料ライン。`, `One stamp per ${PASS.step} points, ${N} tiers. White rows are free, gold rows are the paid track.`),
-        L(`對戰：線上贏一場 +${PASS.onlineWin}、輸一場 +${PASS.onlineLose}，贏店內師傅 +${PASS.botWin}。`, `対戦：オンライン勝利 +${PASS.onlineWin}、敗北 +${PASS.onlineLose}、師匠に勝利 +${PASS.botWin}。`, `Versus: online win +${PASS.onlineWin}, loss +${PASS.onlineLose}, house master win +${PASS.botWin}.`),
-        L(`其他：闖關首次過關 +${PASS.firstClear}、重打過關 +${PASS.reClear}；每日番付當天第一次完納 +${PASS.daily}；無盡每過一波 +${PASS.endlessWave}（一場最多 +${PASS.endlessCap}）；手帖懸賞每領一個 +${PASS.quest}。`, `その他：初クリア +${PASS.firstClear}、再クリア +${PASS.reClear}、日替わり初完納 +${PASS.daily}、無限は1波 +${PASS.endlessWave}（最大 +${PASS.endlessCap}）、手帖の懸賞1件 +${PASS.quest}。`, `Other: first stage clear +${PASS.firstClear}, repeat clear +${PASS.reClear}; first daily clear of the day +${PASS.daily}; endless +${PASS.endlessWave} per wave (max +${PASS.endlessCap}); each codex quest +${PASS.quest}.`),
-        L(`免費線每階都能領金錠。開通付費線（NT$${PASS.price}）後，每階再多領一份，滿階送當月限定頭銜「${titleIt.zh}」。`, `無料ラインは毎段金塊。有料ライン（NT$${PASS.price}）は追加報酬と今月限定称号「${titleIt.ja}」。`, `The free track pays ingots every tier. The paid track (NT$${PASS.price}) adds a second reward per tier and this month's exclusive title.`),
-        L('每月 1 日換季，點數與階數重算；已經領的東西不會收回。', '毎月1日にリセット。受け取った報酬は残ります。', 'Resets on the 1st of each month. Claimed rewards are kept.')
+        L(`每 ${PASS.step} 點升一階，共 ${N} 階。白底免費、金底付費`, `${PASS.step} ごとに1段で印をひとつ、全${N}段。白は無料、金は有料ライン。`, `One stamp per ${PASS.step} points, ${N} tiers. White rows are free, gold rows are the paid track.`),
+        tipsHtml(L(
+          `線上對戰：贏 +${PASS.onlineWin}、輸 +${PASS.onlineLose}\n贏店內師傅 +${PASS.botWin}\n闖關：首次 +${PASS.firstClear}、重打 +${PASS.reClear}\n每日番付第一次完納 +${PASS.daily}\n無盡每波 +${PASS.endlessWave}（一場最多 +${PASS.endlessCap}）\n手帖懸賞每個 +${PASS.quest}`,
+          `オンライン対戦：勝ち +${PASS.onlineWin}、負け +${PASS.onlineLose}\n師匠に勝利 +${PASS.botWin}\nステージ：初回 +${PASS.firstClear}、再クリア +${PASS.reClear}\n日替わり初完納 +${PASS.daily}\n無限1波 +${PASS.endlessWave}（最大 +${PASS.endlessCap}）\n手帖の懸賞1件 +${PASS.quest}`,
+          `Online versus: win +${PASS.onlineWin}, loss +${PASS.onlineLose}\nBeat a house master +${PASS.botWin}\nStages: first clear +${PASS.firstClear}, repeat +${PASS.reClear}\nFirst daily clear +${PASS.daily}\nEndless: +${PASS.endlessWave} per wave (max +${PASS.endlessCap})\nEach codex quest +${PASS.quest}`)),
+        L(`付費線 NT$${PASS.price}：每階多領一份，滿階送當月頭銜「${titleIt.zh}」`, `無料ラインは毎段金塊。有料ライン（NT$${PASS.price}）は追加報酬と今月限定称号「${titleIt.ja}」。`, `The free track pays ingots every tier. The paid track (NT$${PASS.price}) adds a second reward per tier and this month's exclusive title.`),
+        L('每月 1 日重新計算，已領的不收回', '毎月1日にリセット。受け取った報酬は残ります。', 'Resets on the 1st of each month. Claimed rewards are kept.')
       ] })
     }));
     act.appendChild(rule);
@@ -8456,7 +8473,7 @@
     appendPlanCard('fuda', {
       icon: 'member', title: L('道場會員', '道場会員', 'Dojo Pass'), badge: dPrice,
       sheet: shopPaidSheet([
-        L('直接開放師範難度、每場對局覆盤、無限次師傅練習，效期 30 天。', '師範・振返り・無制限練習が30日間。', 'Grandmaster difficulty, match review and unlimited practice for 30 days.'),
+        L('師範難度、對局覆盤、無限師傅練習，30 天', '師範・振返り・無制限練習が30日間。', 'Grandmaster difficulty, match review and unlimited practice for 30 days.'),
         L('不會自動續訂，到期前再買一次會往後接。目前試玩期間這些都免費開放。', '自動更新はありません。試遊期間は無料開放中。', 'It does not auto-renew; buying again extends it. Free during the test period.')
       ], 150, 'dojo_pass')
     }, `<span class="fuda-head"><b>${L('道場會員', '道場会員', 'Dojo Pass')}</b><small>${L('東北對戰道場・門人三十日', '東北対戦道場・門人三十日', '30 days as a dojo member')}</small>${leftTag(dLeft)}</span>
@@ -8784,7 +8801,7 @@
     if ((mode === 'campaign' || mode === 'endless') && !forceCoach) {
       const fee = mode === 'endless' ? endlessEntryFee() : stageEntryFee(stage);
       if (save.gems < fee) {
-        alert(L(`荷包比珠匣還空（這台要 ${fee} 錠）。博多屋台的老闆說第一台永遠不收錢，去打打零工吧。`, `財布が玉箱より軽い（この台は ${fee} 必要）。博多屋台の親父いわく、第1台はずっとタダだ。ひと稼ぎしておいで。`, `Your wallet is emptier than your ball tray (this table needs ${fee}). The Hakata stall owner says Stage 1 is always free. Go earn a little.`));
+        alert(L(`金錠不夠（這台要 ${fee} 錠）。第壹關永遠免費，先去那裡賺。`, `財布が玉箱より軽い（この台は ${fee} 必要）。博多屋台の親父いわく、第1台はずっとタダだ。ひと稼ぎしておいで。`, `Your wallet is emptier than your ball tray (this table needs ${fee}). The Hakata stall owner says Stage 1 is always free. Go earn a little.`));
         run = null;
         hubStageView = 'parlor';
         parlorDisplayCh = 0;
@@ -9255,16 +9272,16 @@
     if (boardRuleCloseBtn) boardRuleCloseBtn.textContent = L('知悉', '了解', 'OK');
     let bodyText = gm ? L(gm.descZh, gm.descJa, gm.descEn) : '';
     if (run.mutator) {
-      bodyText += ` ｜ 【${T(run.mutator, 'name')}】${T(run.mutator, 'desc')}`;
+      bodyText += `\n【${T(run.mutator, 'name')}】${T(run.mutator, 'desc')}`;
     }
     if (run.synergyActive) {
       const sr = REGION_SYNERGY_REASON[run.stage.ch || 0];
-      if (sr) bodyText += ` ｜ ${L(sr.zh, sr.ja, sr.en)}`;
+      if (sr) bodyText += `\n${L(sr.zh, sr.ja, sr.en)}`;
     }
     if (boss && BOSS_INFO[boss]) {
-      bodyText += ` ｜ 【${T(BOSS_INFO[boss], 'tag')}】${T(BOSS_INFO[boss], 'desc')}`;
+      bodyText += `\n【${T(BOSS_INFO[boss], 'tag')}】${T(BOSS_INFO[boss], 'desc')}`;
     }
-    if (boardRuleBody) boardRuleBody.textContent = bodyText;
+    setTips(boardRuleBody, bodyText);
     boardRuleBanner.classList.remove('hidden');
     if (autoHideMs > 0) {
       boardRuleTimer = setTimeout(() => hideBoardRuleBanner(), autoHideMs);
@@ -9278,9 +9295,9 @@
         target: null,
         title: L('歡迎來到昭和遊技場！', '昭和遊技場へようこそ！', 'Welcome to Showa Parlor!'),
         body: L(
-          '客人您好！這是一座結合「昭和實機彈珠」與「釘陣改裝」的復古遊技場。花 15 秒帶您看懂怎麼把小本金滾成大當千兩！',
-          'いらっしゃいませ！昭和のパチンコと釘陣改造を掛け合わせたレトロ遊技場です。15秒で遊び方をご案内します！',
-          'Welcome! This is a retro Showa pachinko-roguelike. Take 15 seconds to learn how to build your board and hit big jackpots!'
+          '裝零件、打彈珠、賺過帳單就過關',
+          '部品を付けて打ち、請求額を超えればクリア',
+          'Place parts, shoot, and beat the bill'
         ),
         btn: L('開始導覽', '案内を始める', 'Start Tour')
       },
@@ -9288,9 +9305,9 @@
         target: '.mech-hud',
         title: L('在珠匣用完前，賺過目標帳單！', '持ち玉が尽きる前に目標請求を突破！', 'Beat the Bill Before Marbles Run Out!'),
         body: L(
-          '上方「收」是本波營收、「標」是過波目標。清償全部波次即可過關賺金錠，解鎖日本十國機台與新彈珠！',
-          '上の「收」が現売上、「標」が突破目標です。全波クリアで金錠を稼ぎ、日本十国の台や新しい玉を解放しましょう！',
-          'Top shows current cash vs. wave bill. Clear all waves to earn ingots and unlock 10 Japanese regions & new marbles!'
+          '收：本波賺到的錢\n標：過波目標\n全部波次過完就過關，賺金錠',
+          '収：この波の売上\n標：突破目標\n全波クリアで金塊を獲得',
+          'Cash: what you earned this wave\nBill: the target to beat\nClear every wave to earn ingots'
         ),
         btn: L('下一步', '次へ', 'Next')
       },
@@ -9310,9 +9327,9 @@
         extra: 'parts',
         title: L('零件：珠子撞到就發動', '部品：玉が当たると発動', 'Parts Trigger When Hit'),
         body: L(
-          '選零件再點空釘孔就能裝；點同款零件可疊到 ★2／★3；「拔釘」可拆回。你手上現在有：',
-          '部品を選んで空き釘穴を押すと設置。同じ部品を重ねると ★2／★3。「釘抜」で回収。今の手持ち：',
-          'Pick a part, then tap a socket. Stack the same part for ★2 / ★3. Use Pull to take it back. You have:'
+          '裝：選零件，再點空釘孔\n升星：同款再疊一個，最高 ★3\n拆：按「拔釘」再點零件',
+          '設置：部品を選び、空き釘穴を押す\n★上げ：同じ部品を重ねる（最大★3）\n回収：「釘抜」を押して部品を選ぶ',
+          'Install: pick a part, tap a socket\nStar up: stack the same part, max ★3\nRemove: tap Pull, then the part'
         ),
         btn: L('下一步', '次へ', 'Next')
       },
@@ -9320,9 +9337,9 @@
         target: '#nudgeDeck',
         title: L('落珠時拍台微晃，往中央大當灌！', '落下中に台揺らしで中央大当りへ！', 'Nudge Mid-Drop Toward Center Jackpot!'),
         body: L(
-          '彈珠下落途中可拍盤面下方的「左拍／右拍」大拍板（或 A／D）救珠，哪一側發亮就拍哪一側；穿過盤面下方的「開」字環還能張開中央大當花瓣！',
-          '落下中に「左揺／右揺」（A／D）で微調整！下の「開」リングを通ると中央の大当り花弁が開きます！',
-          'Tap Left/Right Nudge (or A/D) while balls fall to steer them! Pass the lower "開" ring to open the center jackpot tulip!'
+          '珠子下落時按「左拍／右拍」推它一把\n哪側發亮就拍哪側\n穿過「開」字環，中央大當倍率提高',
+          '落下中に「左へ／右へ」で玉を押す\n光った側を叩く\n「開」リングを通ると中央の倍率アップ',
+          'Tap Left/Right to push a falling ball\nHit the side that lights up\nPass the "開" ring to raise the center jackpot'
         ),
         btn: L('下一步', '次へ', 'Next')
       },
@@ -9330,9 +9347,9 @@
         target: '#plungerBtn',
         title: L('按住拉桿瞄準，放開打出第一珠！', 'レバー長押しで狙い、離して発射！', 'Hold Plunger to Aim & Launch!'),
         body: L(
-          '盤面已預先幫您裝好「六葉風車」與「小判砧」！現在就按住右下「拉桿發射」（或空白鍵），對準風車放開體驗爆金吧！',
-          '盤面には風車と小判を設置済み！右下の「レバー発射」（またはSpace）を長押しし、狙って離してみましょう！',
-          'A Pinwheel & Anvil are pre-installed! Hold Launch (or Space), aim with the smooth arc, and release for your first shot!'
+          '按住「拉桿發射」蓄力，放開就射出',
+          '「レバー発射」を長押しして、離すと発射',
+          'Hold Launch to charge, release to shoot'
         ),
         btn: L('立刻開打！', 'さっそく打つ！', 'Let\'s Play!')
       }
@@ -9382,7 +9399,7 @@
     const st = steps[tourStepIdx] || steps[0];
     if (tourStepTag) tourStepTag.textContent = `${L('昭和遊技場', '昭和遊技場', 'Showa Parlor')} · ${tourStepIdx + 1}/${steps.length}`;
     if (tourTitle) tourTitle.textContent = st.title;
-    if (tourBody) tourBody.textContent = st.body;
+    setTips(tourBody, st.body);
     renderCoachExtra(tourExtra, st.extra || '');
     if (tourSkipBtn) tourSkipBtn.textContent = L('略過', 'スキップ', 'Skip');
     if (tourNextBtn) tourNextBtn.textContent = st.btn;
@@ -9447,6 +9464,15 @@
       }
     });
   }
+
+  // ---- 說明一律條列：文字裡用換行分條，一條就照原樣顯示 ----
+  function tipsHtml(text) {
+    const li = String(text || '').split('\n').map(x => x.trim()).filter(Boolean);
+    return li.length > 1 ? `<ul class="tips">${li.map(x => `<li>${escHtml(x)}</li>`).join('')}</ul>` : escHtml(li[0] || '');
+  }
+  function setTips(el, text) { if (el) el.innerHTML = tipsHtml(text); }
+  // 彈珠特性：資料裡用「 · 」（日文「・」）分隔，一項一條
+  function marbleTips(m) { return `<ul class="tips">${T(m, 'stat').split(/ · |・/).map(x => `<li>${escHtml(x)}</li>`).join('')}</ul>`; }
 
   // ---- 手習圖解：釘位四種、零件說明（場上提示與「？」導覽共用）----
   const PEG_KINDS = [
@@ -9540,47 +9566,47 @@
     if (s >= 3 && s <= 5) pegShop.classList.add('pulse-highlight');
     if (s === 1) {
       coachTitle.textContent = L('立刻拉桿發射第一珠！', '今すぐレバーを引いて発射！', 'Pull & Shoot First Ball!');
-      coachBody.textContent = L(
-        '按住右下「拉桿發射」（或空白鍵）再放開。風車已經幫你裝好，撞到會 1 變 2。上方「收」追過「標」就過波。',
-        '右下「レバー発射」（またはSpace）を長押しして離そう。風車は設置済み、当たると玉が分裂。上の「収」が「標」を超えたら波クリア。',
-        'Hold Launch (or Space), then release. The pinwheel is pre-installed and splits your ball. Get Cash past the Bill to clear the wave.'
-      );
+      setTips(coachBody, L(
+        '按住右下「拉桿發射」，放開就射出\n撞到風車會 1 顆變 2 顆\n上方「收」超過「標」就過波',
+        '右下「レバー発射」を長押しして離す\n風車に当たると玉が2つに\n上の「収」が「標」を超えたら波クリア',
+        'Hold Launch, then release\nThe pinwheel splits your ball in two\nGet Cash past the Bill to clear the wave'
+      ));
       plungerBtn.classList.add('pulse-highlight');
     } else if (s === 2) {
       coachTitle.textContent = L('先認識盤面上的釘位', '盤面の釘を覚えよう', 'Know Your Pegs');
-      coachBody.textContent = L(
+      setTips(coachBody, L(
         '畫了虛線圈的位置都能裝零件。',
         '点線の丸が付いた場所に部品を付けられます。',
         'Every spot with a dashed ring can hold a part.'
-      );
+      ));
     } else if (s === 3) {
       coachTitle.textContent = L('零件：珠子撞到就發動', '部品：玉が当たると発動', 'Parts Trigger When Hit');
-      coachBody.textContent = L(
+      setTips(coachBody, L(
         '點下面任一個零件，看它會做什麼。',
         '下の部品を押すと、効果が表示されます。',
         'Tap any part below to see what it does.'
-      );
+      ));
     } else if (s === 4) {
       coachTitle.textContent = L('換你裝一個', '自分で付けてみよう', 'Install One Yourself');
-      coachBody.textContent = L(
-        '先點下面有數字的零件，再點盤面上的空釘孔。數字是你手上有幾個。',
-        '下の部品（数字は持っている数）を選び、盤面の空き釘穴を押そう。',
-        'Pick a part below (the number is how many you have), then tap an empty socket on the board.'
-      );
+      setTips(coachBody, L(
+        '先點下面的零件（數字是剩幾個）\n再點盤面上的空釘孔',
+        '下の部品を選ぶ（数字は残り個数）\n盤面の空き釘穴を押す',
+        'Pick a part below (number = how many left)\nThen tap an empty socket'
+      ));
     } else if (s === 5) {
       coachTitle.textContent = L('再疊一個同款，升成 ★2', '同じ部品を重ねて ★2 に', 'Stack Another for ★2');
-      coachBody.textContent = L(
-        '送你一個同款零件。點一下剛才裝好的那個就會升星，效果變強，最高 ★3。',
-        '同じ部品を1つプレゼント。さっき付けた部品を押すと星が上がり効果アップ。最大 ★3。',
-        'Here is a spare of the same part. Tap the one you just installed to star it up. Max ★3.'
-      );
+      setTips(coachBody, L(
+        '送你一個同款零件\n再點一次剛裝好的那個，就會升星變強',
+        '同じ部品を1つプレゼント\nさっき付けた部品をもう一度押すと★アップ',
+        'Here is a spare of the same part\nTap the one you just installed to star it up'
+      ));
     } else {
       coachTitle.textContent = L('落珠時拍台救珠', '落下中は台を叩こう', 'Nudge Mid-Drop');
-      coachBody.textContent = L(
-        '珠子下落時按「左拍／右拍」（A／D）可以推它一把；穿過下方「開」字環，中央大當袋倍率會提高。裝錯位置按「拔釘」可拆回，全部零件的說明在「手習帳」。',
-        '落下中に「左へ／右へ」（A／D）で玉を押せます。下の「開」リングを通ると中央の倍率がアップ。付け間違えたら「釘抜」で回収。全部品の説明は「手習帳」に。',
-        'Tap Left/Right (A/D) to push a falling ball. Passing the "開" ring raises the center jackpot. Use Pull to take a part back. The Guide lists every part.'
-      );
+      setTips(coachBody, L(
+        '珠子下落時按「左拍／右拍」推它一把\n穿過「開」字環，中央大當倍率提高\n裝錯了按「拔釘」拆回',
+        '落下中に「左へ／右へ」で玉を押す\n「開」リングを通ると中央の倍率アップ\n付け間違えたら「釘抜」で回収',
+        'Tap Left/Right to push a falling ball\nPass the "開" ring to raise the center jackpot\nMisplaced a part? Use Pull'
+      ));
     }
   }
 
@@ -9620,7 +9646,7 @@
       sidePanelRight.innerHTML = `
         <div class="side-card">
           <div class="side-title">${L('裝填彈珠','装備中の玉','Equipped Marble')}</div>
-          <div class="side-body"><strong>${T(mObj, 'name')}</strong><br>${T(mObj, 'stat')}</div>
+          <div class="side-body"><strong>${T(mObj, 'name')}</strong>${marbleTips(mObj)}</div>
         </div>
         ${selPart ? `
           <div class="side-card">
@@ -9656,7 +9682,7 @@
       sidePanelRight.innerHTML = `
         <div class="side-card">
           <div class="side-title">${L('目前裝填彈珠','装備中の玉','Equipped Marble')}</div>
-          <div class="side-body"><strong>${T(mObj, 'name')}</strong><br>${T(mObj, 'stat')}</div>
+          <div class="side-body"><strong>${T(mObj, 'name')}</strong>${marbleTips(mObj)}</div>
         </div>
         <div class="side-card dark">
           <div class="side-title">${L('操作指引','操作ガイド','Controls')}</div>
@@ -10223,7 +10249,7 @@
     const boss = currentBoss();
     draftDesc.textContent = boss && BOSS_INFO[boss]
       ? L(`下波首領詞綴【${BOSS_INFO[boss].tag}】：${BOSS_INFO[boss].desc}`, `次波ボス規則【${T(BOSS_INFO[boss], 'tag')}】：${T(BOSS_INFO[boss], 'desc')}`, `Boss Rule [${T(BOSS_INFO[boss], 'tag')}]: ${T(BOSS_INFO[boss], 'desc')}`)
-      : L('挑選一組機台零件、緣起物御守或強化，迎接下一波更高帳單！', 'パーツ・縁起物お守り・強化から1つ選び、次の波へ備えましょう！', 'Pick a part, relic, or boost for the next wave!');
+      : L('三選一，準備迎接更高的帳單', 'パーツ・縁起物お守り・強化から1つ選び、次の波へ備えましょう！', 'Pick a part, relic, or boost for the next wave!');
     renderDraftChoices();
     sfxDraftOpen();
     draftModal.classList.remove('hidden');
@@ -10382,32 +10408,32 @@
         : (won ? L('本局帳單全數清償', '請求全額完納！', 'All Bills Cleared!') : L(`今晚的帳單贏了你 $${shortfall}`, `今夜の請求書に $${shortfall} 届かず`, `The bill won by $${shortfall}`));
     if (!won && run.mode !== 'endless') {
       const refundLine = refundInfo ? L(
-        `入場費 ${refundInfo.fee} 錠，過了 ${refundInfo.cleared}/${refundInfo.total} 波，老闆退你 ${reward} 錠。${refundInfo.first ? '第一次闖這關最少退六成，' : ''}撐得越久退越多。`,
-        `入場料 ${refundInfo.fee}、${refundInfo.cleared}/${refundInfo.total} 波突破で ${reward} 返金。粘るほど戻りが増える。`,
-        `Entry ${refundInfo.fee}, cleared ${refundInfo.cleared}/${refundInfo.total} waves: ${reward} refunded. Last longer, get more back.`
+        `過了 ${refundInfo.cleared}/${refundInfo.total} 波，退回入場費 ${reward} 錠`,
+        `${refundInfo.cleared}/${refundInfo.total} 波突破、入場料 ${reward} 返金`,
+        `Cleared ${refundInfo.cleared}/${refundInfo.total} waves: ${reward} ingots refunded`
       ) : '';
       // 打不過就直接告訴他去哪變強，不要讓玩家自己找（2026-12-13 使用者回報）
       const upgHint = featureOn('upgrades')
-        ? L('打不過先回工坊點「商店 → 齒輪改造」，用金錠買一級永久強化（多拔釘、入場打折、開局花瓣），同一關會輕鬆很多。',
-            '勝てないときは「売店 → 歯車改造」で金塊を永久強化に。釘抜き回数や入場料割引を1段階買うだけで楽になります。',
-            'Stuck? Open Shop then Upgrades and spend ingots on a permanent boost (more pulls, cheaper entry). The same stage gets much easier.')
-        : L('九州制霸後會解鎖「齒輪改造」，之後就能用金錠買永久強化。現在先回第壹關打錢、或換一顆彈珠試試。',
-            '九州制覇で「歯車改造」が解放され、金塊で永久強化が買えます。今は第一台で稼ぐか、玉を替えてみましょう。',
-            'Conquering Kyushu unlocks Upgrades for permanent boosts. For now, farm stage 1 or try another marble.');
+        ? L('打不過？到「商店 → 齒輪改造」買永久強化',
+            '勝てないときは「売店 → 歯車改造」で永久強化',
+            'Stuck? Buy a permanent boost in Shop → Upgrades')
+        : L('先回第壹關賺金錠，或換一顆彈珠。九州制霸後可買永久強化',
+            '第一台で稼ぐか、玉を替えてみよう。九州制覇で永久強化が解放',
+            'Farm stage 1 or try another marble. Conquer Kyushu to unlock Upgrades');
       endDesc.textContent = L(
         `只差 $${shortfall} 就清帳了，累計營收 $${Math.round(run.cash)}。`,
         `あと $${shortfall} で完納、累計売上 $${Math.round(run.cash)}。`,
         `Just $${shortfall} short. Total cash $${Math.round(run.cash)}.`
-      ) + (refundLine ? ' ' + refundLine : '') + ' ' + upgHint;
+      ) + (refundLine ? '\n' + refundLine : '') + '\n' + upgHint;
     } else {
       endDesc.textContent = isCampaignFinale ? L(
         '帝都總裁台的齒輪停了。祖父的淺草老店保住了，各地的老店也照常開門。今晚，店裡又響起銅釘的聲音。',
         '帝都総裁台の歯車が止まった。祖父の浅草の店は守られ、各地の老舗もいつも通り暖簾を掲げる。今夜、店にまた真鍮釘の音が響く。',
         "The President's gears have stopped. Grandpa's Asakusa parlor is safe, and the old shops across Japan open as usual. Tonight, brass pins ring in the parlor again."
       ) : L(
-        `打珠師【${pName}】累計營收 $${Math.round(run.cash)}｜持有緣起物 ${run.relics.length} 個。可回番付工坊鑄造新彈珠或領取懸賞。`,
-        `打ち師【${pName}】累計売上 $${Math.round(run.cash)}｜所持縁起物 ${run.relics.length} 個。番付工房で新玉購入や懸賞受取ができます。`,
-        `Player [${pName}] Total Cash $${Math.round(run.cash)} | Relics: ${run.relics.length}. Return to Hub to upgrade!`
+        `累計營收 $${Math.round(run.cash)}，緣起物 ${run.relics.length} 個`,
+        `累計売上 $${Math.round(run.cash)}、縁起物 ${run.relics.length} 個`,
+        `Total cash $${Math.round(run.cash)}, ${run.relics.length} relics`
       );
     }
     if (weekRes) {
@@ -10419,7 +10445,7 @@
     }
     if (run.unlockedRelic) {
       const ur = run.unlockedRelic;
-      endDesc.textContent = L(`解鎖緣起物「${ur.name}」！之後的補給會出現。`, `縁起物「${ur.nameJa}」解放！これからの補給に出現します。`, `Relic unlocked: ${ur.nameEn}! It now appears in drafts.`) + ' ' + endDesc.textContent;
+      endDesc.textContent = L(`解鎖緣起物「${ur.name}」！之後的補給會出現。`, `縁起物「${ur.nameJa}」解放！これからの補給に出現します。`, `Relic unlocked: ${ur.nameEn}! It now appears in drafts.`) + '\n' + endDesc.textContent;
     }
     endGemReward.textContent = `+${reward} ${L('金錠','金塊','Ingots')}` + (passPts ? `　${L(`通行證 +${passPts} 點`, `パス +${passPts}`, `Pass +${passPts}`)}` : '');
     run.lastReward = reward;
@@ -12250,9 +12276,9 @@
       btn.type = 'button';
       btn.className = 'vs-marble-item' + (vsMarbleSel === mo.id && who >= 0 ? ' sel' : '');
       btn.disabled = who < 0;
-      btn.innerHTML = `<canvas width="34" height="34"></canvas><strong>${T(mo, 'name')}</strong><small>${vsMarbleValText(mo.id)}</small>`;
+      btn.innerHTML = `<canvas width="102" height="102" style="width:34px;height:34px"></canvas><strong>${T(mo, 'name')}</strong><small>${vsMarbleValText(mo.id)}</small>`;
       btn.title = T(mo, 'stat');
-      drawMarbleShowa(btn.querySelector('canvas').getContext('2d'), mo, 17, 17, 12);
+      drawMarbleShowa(btn.querySelector('canvas').getContext('2d'), mo, 51, 51, 36);
       btn.addEventListener('click', () => { vsMarbleSel = mo.id; run.vs.uiKey = ''; });
       vsMarbleGrid.appendChild(btn);
     });
@@ -12262,7 +12288,7 @@
     vsMarbleOk.style.background = who >= 0 ? VS_SIDES[who].col : '';
     vsMarbleOk.dataset.side = who;
     let info = vsMarbleEl.querySelector('.vs-marble-stat');
-    if (sel && info) info.textContent = `${T(sel, 'name')}（${L('對戰', '対戦', 'Versus')}${vsMarbleValText(sel.id)}）：${T(sel, 'stat')}`;
+    if (sel && info) info.innerHTML = `<b>${escHtml(T(sel, 'name'))}</b>（${L('對戰', '対戦', 'Versus')}${vsMarbleValText(sel.id)}）${marbleTips(sel)}`;
   }
   vsMarbleOk.addEventListener('click', () => {
     if (!run || !run.vs) return;
@@ -12911,11 +12937,11 @@
     if (state === 'menu') {
       netTitle.textContent = L('線上雙人對戰', 'オンライン対戦', 'Online Versus');
       netDesc.textContent = netHasServer()
-        ? L('開房的人是紅方（由你的手機負責計算），把 4 位數房號告訴朋友；朋友輸入房號加入當藍方。', '部屋を作った人が赤組。4桁の部屋番号を友達に伝えてください。', 'Host plays Red. Share the 4-digit room code; your friend joins as Blue.')
+        ? L('開房後把 4 位數房號給朋友，朋友輸入就能加入。開房的人是紅方', '部屋を作った人が赤組。4桁の部屋番号を友達に伝えてください。', 'Host plays Red. Share the 4-digit room code; your friend joins as Blue.')
         : L('（開發測試模式：同一個瀏覽器開兩個分頁互連）', '（開発テスト：同じブラウザの2タブで接続）', '(Dev mode: connects two tabs in this browser)');
     } else if (state === 'waiting') {
       netTitle.textContent = L(`房號 ${extra.code}`, `部屋番号 ${extra.code}`, `Room ${extra.code}`);
-      netDesc.textContent = L('等待對手輸入房號加入…（雙方都要保持遊戲在畫面最前面）', '相手の参加を待っています…', 'Waiting for your friend to join…');
+      netDesc.textContent = L('等待對手加入…（請把遊戲留在畫面上）', '相手の参加を待っています…', 'Waiting for your friend to join…');
     } else if (state === 'joining') {
       netTitle.textContent = L(`加入房號 ${extra.code}`, `部屋 ${extra.code} に参加`, `Joining ${extra.code}`);
       netDesc.textContent = L('連線中…', '接続中…', 'Connecting…');
@@ -13365,10 +13391,10 @@
       sheet: () => ({
         info: [
           L('<b>刪除後無法復原。</b>', '<b>削除すると元に戻せません。</b>', '<b>This cannot be undone.</b>'),
-          L('會從伺服器刪掉：排位名札與戰績、御用金、對戰外觀與頭銜、御守、通行證紀錄、好友名單與好友碼、無盡千本紀錄、綁定的 Google 資料。',
-            'サーバーから削除されるもの：番付の名札と戦績、御用金、対戦の外観と称号、お守り、シーズンパスの記録、友達名簿とコード、無尽千本の記録、連携した Google の情報。',
-            'Removed from the server: ranked name and record, Koban, versus cosmetics and titles, charms, Season Pass records, friend list and code, Endless record, and linked Google data.'),
-          L('手機裡的單機進度和金錠會留著。之後再用線上功能，會開一個全新的訪客帳號。',
+          tipsHtml(L('會刪除：排位名札與戰績\n御用金、御守、通行證紀錄\n對戰外觀與頭銜\n好友名單與好友碼\n無盡千本紀錄\n綁定的 Google 資料',
+            '削除：番付の名札と戦績\n御用金・お守り・シーズンパスの記録\n対戦の外観と称号\n友達名簿とコード\n無尽千本の記録\n連携した Google の情報',
+            'Deleted: ranked name and record\nKoban, charms, Season Pass records\nVersus cosmetics and titles\nFriend list and code\nEndless record\nLinked Google data')),
+          L('手機裡的單機進度和金錠會保留。之後用線上功能會是全新的訪客帳號',
             '端末内の一人用の進行状況と金塊は残ります。次にオンライン機能を使うと、新しいゲストアカウントが作られます。',
             'Single-player progress and ingots on this device are kept. Using online features again creates a brand-new guest account.')
         ],
@@ -13404,9 +13430,9 @@
         info: [
           authNotice ? `<b>${escHtml(authNotice)}</b>` : '',
           linked
-            ? L(`已綁定 Google${u && u.email ? `（${escHtml(u.email)}）` : ''}。換手機或重灌後，用同一個 Google 帳號登入就能找回排位、金錠和購買的東西。`, `Google 連携済み${u && u.email ? `（${escHtml(u.email)}）` : ''}。機種変更時も同じアカウントで復元できます。`, `Linked to Google${u && u.email ? ` (${escHtml(u.email)})` : ''}. Sign in with it on a new device to recover everything.`)
-            : L('你現在是<b>訪客帳號</b>：排位、金錠和日後購買的東西都只綁在這支手機上。解除安裝、清除資料或換手機就找不回來。', '現在は<b>ゲスト</b>です。アンインストールや機種変更でデータが失われます。', 'You are a <b>guest</b>: everything is tied to this device and is lost if you uninstall or switch phones.'),
-          linked ? '' : L('綁定 Google 帳號後，帳號本身不變，只是多了一個找回的方法。', '連携してもデータはそのまま、復元手段が増えるだけです。', 'Linking keeps the same account; it just adds a way to recover it.')
+            ? L(`已綁定 Google${u && u.email ? `（${escHtml(u.email)}）` : ''}。換手機時用同一個帳號登入就能找回。`, `Google 連携済み${u && u.email ? `（${escHtml(u.email)}）` : ''}。機種変更時も同じアカウントで復元できます。`, `Linked to Google${u && u.email ? ` (${escHtml(u.email)})` : ''}. Sign in with it on a new device to recover everything.`)
+            : L('你是<b>訪客帳號</b>，資料只在這支手機。解除安裝或換手機就找不回來', '現在は<b>ゲスト</b>です。アンインストールや機種変更でデータが失われます。', 'You are a <b>guest</b>: everything is tied to this device and is lost if you uninstall or switch phones.'),
+          linked ? '' : L('綁定 Google 後帳號不變，換手機也能找回', '連携してもデータはそのまま、復元手段が増えるだけです。', 'Linking keeps the same account; it just adds a way to recover it.')
         ].filter(Boolean),
         buttons: linked
           ? [{ label: L('好', 'OK', 'OK'), onClick: () => {} }, { label: L('刪除帳號', 'アカウント削除', 'Delete Account'), cls: 'secondary', onClick: () => openDeleteAccountSheet() }]
@@ -13871,7 +13897,7 @@
         id: 'mystery_box',
         seal: L('抽箱','福引','BOX'),
         title: L('昭和神祕零件箱', '謎のパーツ箱', 'Mystery Parts Crate'),
-        desc: L('下波彈珠減少 1 顆，換取隨機 2 個「六葉風車／倍率方塊／算盤珠夾」高階零件！', '次波の持ち玉 -1 の代わりに、高機能パーツ2個を獲得！', '-1 ball next wave in exchange for 2 high-tier parts (Split/Mult/Abacus)!'),
+        desc: L('得到 2 個高階零件（風車／倍率方塊／算盤）\n代價：下波彈珠 -1', '次波の持ち玉 -1 の代わりに、高機能パーツ2個を獲得！', '-1 ball next wave in exchange for 2 high-tier parts (Split/Mult/Abacus)!'),
         accept: L('開箱 (-1 珠換 2 零件)', '開ける (-1玉/+2部品)', 'Open (-1 Ball, +2 Parts)'),
         can: () => (run.dropsLeft || 0) > 2,
         apply: () => {
@@ -13911,7 +13937,7 @@
         id: 'dice_gamble',
         seal: L('丁半','丁半','DICE'),
         title: L('壺振師現身 · 丁半賭局', '壺振り師・丁半勝負', 'Cho-Han Dice Wager'),
-        desc: L('押上目前營收 30% 猜丁半：55% 勝率翻 2.5 倍（淨賺 +45%）再送 1 顆高階零件；輸了贈拔釘 +1！', '現売上の30%を賭け丁半勝負！55%で2.5倍＆高機能パーツ+1、負けても釘抜き+1！', 'Wager 30% cash on Cho-Han (55% win -> 2.5x + high-tier part; loss -> +1 Pull)!'),
+        desc: L('押上營收 30%，55% 機率翻 2.5 倍，再送 1 個高階零件\n輸了：拔釘 +1', '現売上の30%を賭け丁半勝負！55%で2.5倍＆高機能パーツ+1、負けても釘抜き+1！', 'Wager 30% cash on Cho-Han (55% win -> 2.5x + high-tier part; loss -> +1 Pull)!'),
         accept: L('下注開骰 (-30% 賭注)', '勝負する (30%賭け)', 'Wager 30% Cash'),
         can: () => run.cash >= 120,
         apply: () => {
@@ -13933,7 +13959,7 @@
         id: 'mystery_marble',
         seal: L('急援','秘蔵','LOAN'),
         title: L('店主秘藏珠急援', '店主の秘蔵玉貸与', 'Secret Parlor Marble'),
-        desc: L('店主從櫃底拿出 1 顆隨機高階秘藏珠給你打完本局，僅收下波帳單 +10% 租金！', '店主が奥から秘蔵の上級玉を貸与！次波の請求 +10% だけで今局ずっと使用可！', 'Borrow a random high-tier marble for the rest of this run (+10% next wave bill)!'),
+        desc: L('借你 1 顆高階彈珠用到本局結束\n代價：下波帳單 +10%', '店主が奥から秘蔵の上級玉を貸与！次波の請求 +10% だけで今局ずっと使用可！', 'Borrow a random high-tier marble for the rest of this run (+10% next wave bill)!'),
         accept: L('換上秘藏珠 (+10% 帳單)', '秘蔵玉を借りる', 'Equip Secret Marble'),
         can: () => ['sakura', 'lucky7', 'shogun', 'taichi'].some(id => id !== run.marble.id),
         apply: () => {
@@ -13972,7 +13998,7 @@
         id: 'kids_cheer',
         seal: L('圍觀','応援','KIDS'),
         title: L('駄菓子屋小學生圍觀', '駄菓子屋の子供たち', 'Neighborhood Kids Cheer'),
-        desc: L('放學小孩圍在台前大喊打進大當！下波 +2 顆彈珠且 +2 次拍台，但兩側最外邊袋變為 x0！', '子供たちの声援で次波 +2玉＆+2台揺らし！ただし左右端ポケットが x0 に！', '+2 Marbles & +2 Nudges next wave, but outermost edge pockets become x0!'),
+        desc: L('下波彈珠 +2、拍台 +2\n代價：最外側兩袋變 0 倍', '子供たちの声援で次波 +2玉＆+2台揺らし！ただし左右端ポケットが x0 に！', '+2 Marbles & +2 Nudges next wave, but outermost edge pockets become x0!'),
         accept: L('回應喝采 (+2珠 +2拍台)', '受ける (+2玉/+2揺)', 'Accept (+2 Balls/+2 Nudge)'),
         can: () => true,
         apply: () => {
@@ -13986,7 +14012,7 @@
         id: 'blackout_neon',
         seal: L('停電','停電','NEON'),
         title: L('昭和停電 · 備用霓虹', '昭和停電・予備ネオン', 'Showa Blackout Neon'),
-        desc: L('店內跳電微光中，店主幫你把盤面 2 顆空釘孔免費裝上隨機零件，代價是下波彈珠 -1 顆！', '停電のどさくさで盤面の空き釘2箇所にランダム部品を無料装着！次波持ち玉 -1！', 'Install 2 random parts into empty peg slots for free, at -1 marble next wave!'),
+        desc: L('2 個空釘孔裝上隨機零件\n代價：下波彈珠 -1', '停電のどさくさで盤面の空き釘2箇所にランダム部品を無料装着！次波持ち玉 -1！', 'Install 2 random parts into empty peg slots for free, at -1 marble next wave!'),
         accept: L('霓虹搶裝 (+2 盤面零件)', '装着する (+2部品)', 'Install (+2 Board Parts)'),
         can: () => (run.dropsLeft || 0) > 2 && run.pegs.filter(p => p.type === 'empty').length >= 2,
         apply: () => {
@@ -14006,7 +14032,7 @@
         id: 'pawn_relic',
         seal: L('當鋪','質屋','PAWN'),
         title: L('黑市當鋪 · 典當御守換極三星', '闇質屋・お守り質入れ', 'Black-Market Pawnshop'),
-        desc: L('典當身上隨機 1 級御守，立刻換取當波帳單 45% 現金＋將場上 1 顆零件直升 ★3 極三星！', 'ランダムな縁起物Lv-1を質入れし、請求45%分の現金＋盤面パーツ1個を即★3へ！', 'Pawn 1 random Relic level for 45% wave-bill cash + instant ★3 peg upgrade!'),
+        desc: L('得到本波帳單 45% 的現金，1 個零件直升 ★3\n代價：隨機 1 個御守降 1 級', 'ランダムな縁起物Lv-1を質入れし、請求45%分の現金＋盤面パーツ1個を即★3へ！', 'Pawn 1 random Relic level for 45% wave-bill cash + instant ★3 peg upgrade!'),
         accept: L('典當換 ★3 (御守 -1 級)', '質入れ (★3昇格)', 'Pawn (-1 Relic Lv -> ★3)'),
         can: () => Object.values(run.relicLevels || {}).some(v => v > 0) && run.pegs.some(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && p.type !== 'plank' && (p.level || 1) < 3),
         apply: () => {
@@ -14037,7 +14063,7 @@
     cgGameplayStop();
     eventSeal.textContent = ev.seal;
     eventTitle.textContent = ev.title;
-    eventDesc.textContent = ev.desc;
+    setTips(eventDesc, ev.desc);
     eventAcceptBtn.textContent = ev.accept;
     eventDeclineBtn.textContent = L('婉拒（穩穩打）', '見送る（堅実に進む）', 'Decline (Play Safe)');
     eventAcceptBtn.onclick = () => {
@@ -16314,11 +16340,11 @@
     const th = THEMES.find(t => t.id === save.equippedTheme) || THEMES[0];
     const items = [
       {
-        title: L('0. 遊戲目的與核心玩法', '0. ゲーム目的と基本の流れ', '0. Goal & Core Loop'),
+        title: L('0. 目標', '0. 目的', '0. Goal'),
         desc: L(
-          '付金錠入場 → 改裝釘孔構築賺錢路線 → 用有限彈珠清償每波帳單！過關賺金錠解鎖強效彈珠與工坊改造，一路制霸日本十國至帝都總裁台（第壹關永遠免費打錢）。',
-          '金塊で入場 → 釘穴を改造して稼ぎルートを構築 → 限られた玉で各波の請求を突破！稼いだ金塊で玉や歯車改造を解放し十国制覇を目指そう（第一台はいつでも無料）。',
-          'Pay ingots to enter -> mod pegs -> clear wave bills with limited balls! Earn ingots to unlock marbles & upgrades across 10 regions (Stage 1 is always free).'
+          '付金錠進台，裝零件、打彈珠\n賺過每波帳單就過關，拿金錠\n金錠買彈珠和永久強化\n第壹關永遠免費',
+          '金塊で入場、部品を付けて打つ\n各波の請求を超えればクリア、金塊を獲得\n金塊で玉と永久強化を購入\n第一台はいつでも無料',
+          'Pay ingots to enter, place parts, shoot\nBeat each wave\'s bill to clear and earn ingots\nSpend ingots on marbles and boosts\nStage 1 is always free'
         ),
         draw: (c) => {
           c.fillStyle = '#a82b24'; c.fillRect(6, 16, 44, 24);
@@ -16329,11 +16355,11 @@
         }
       },
       {
-        title: L('1. 釘孔分類與安裝', '1. 釘穴の種類と設置', '1. Peg Sockets & Installing'),
+        title: L('1. 四種釘', '1. 釘は4種類', '1. Four Kinds of Pegs'),
         desc: L(
-          '大圓「空釘孔」與「大銅釘」可點擊改裝成底部抽屜零件；小「細銅釘」為固定導流釘，無法安裝。有亮圈和 ★ 的是幸運釘，撞到多給一筆賞金。每種零件的效果列在最下面。',
-          '大きな「空釘穴」と「大銅釘」は下部パーツと入替可能。小さな「小銅釘」は固定ガイド釘です。★が光る幸運釘は当たると賞金追加。各部品の効果は一番下に。',
-          'Big sockets & brass pegs can be modded with parts from your tray; small brass pins are fixed. Glowing ★ pegs pay bonus cash. Every part is listed at the bottom.'
+          '空釘孔、大銅釘：可以裝零件\n細銅釘：固定，不能裝\n幸運釘 ★：撞到多給賞金',
+          '空き釘穴・大銅釘：部品を設置できる\n小銅釘：固定、設置不可\n幸運釘 ★：当たると賞金追加',
+          'Empty sockets, big pegs: can hold parts\nFine pins: fixed\nLucky pegs ★: bonus cash'
         ),
         draw: (c) => {
           drawShowaPeg(c, 'empty', 16, 20, 11, th, 0, 0, true, 1);
@@ -16342,20 +16368,20 @@
         }
       },
       {
-        title: L('2. 同款疊裝升星 & 拔釘器', '2. 同種重ね強化＆釘抜き', '2. Star-Ups & Peg Puller'),
+        title: L('2. 升星與拆回', '2. ★上げと回収', '2. Star Up & Remove'),
         desc: L(
-          '選取同款零件再點一次場上同款釘位，可升為「二星 / 三星」倍率暴漲；按「拔釘」可無損拆回重擺。',
-          '同じパーツを重ねて設置すると「★2 / ★3」へ大幅強化！「釘抜」で星数を失わず回収できます。',
-          'Stack the same part to reach ★2 / ★3! Use Puller to remove parts without losing stars.'
+          '同款零件疊上去就升星，最高 ★3\n按「拔釘」可拆回，星數全退',
+          '同じ部品を重ねると★アップ、最大★3\n「釘抜」で回収、星数も全部戻る',
+          'Stack the same part to star up, max ★3\nPull removes a part with a full refund'
         ),
         draw: (c) => drawShowaPeg(c, 'gold', 28, 30, 13, th, 0, 0, false, 2)
       },
       {
-        title: L('3. 拉桿蓄力與拍台微調', '3. レバー発射と台揺らし', '3. Launch & Mid-Drop Nudge'),
+        title: L('3. 發射與拍台', '3. 発射と台叩き', '3. Launch & Nudge'),
         desc: L(
-          '按住右下「拉桿發射」或空白鍵蓄力出珠；彈珠下落中拍盤面下方的「左拍／右拍」（或 A/D、左右鍵），發亮的那一側能把珠子拍回中央！',
-          '右下の「レバー発射」またはSpace長押しで発射！落下中に「‹ 左揺 / 右揺 ›」（A/D・左右キー）で軌道微調整！',
-          'Hold Launch (or Space) to shoot! Press Nudge buttons (or A/D, Left/Right) mid-drop to steer!'
+          '按住「拉桿發射」，放開射出（空白鍵）\n珠子下落時「左拍／右拍」推它（A／D）\n哪側發亮就拍哪側',
+          '「レバー発射」を長押しして離す（Space）\n落下中に「左へ／右へ」で押す（A／D）\n光った側を叩く',
+          'Hold Launch and release (Space)\nNudge Left/Right while balls fall (A/D)\nHit the side that lights up'
         ),
         draw: (c) => {
           c.strokeStyle = '#c9973b'; c.lineWidth = 3;
@@ -16365,11 +16391,11 @@
         }
       },
       {
-        title: L('4. 「開」字花瓣與過波補給', '4. 「開」花弁と波クリア補給', '4. Tulip Ring & Wave Draft'),
+        title: L('4. 花瓣與補給', '4. 花弁と補給', '4. Petals & Drafts'),
         desc: L(
-          '穿過下方「開」字環會張開大當花瓣提高中央倍率；每波達標可三選一抽取「緣起物御守」。',
-          '下の「開」リング通過で大当り花弁が開き中央倍率UP！波クリアごとに「縁起物お守り」を選べます。',
-          'Pass the "開" ring to open center jackpot petals! Clear bills to draft relics.'
+          '穿過「開」字環，中央大當倍率提高\n每過一波，補給三選一',
+          '「開」リングを通ると中央の倍率アップ\n波クリアごとに補給を1つ選ぶ',
+          'Pass the "開" ring to raise the center jackpot\nPick one reward after every wave'
         ),
         draw: (c) => {
           c.strokeStyle = '#a82b24'; c.lineWidth = 2.5;
@@ -16380,11 +16406,11 @@
         }
       },
       {
-        title: L('5. 十國風土機關與首領詞綴', '5. 十国からくりとボス規則', '5. Regional Gimmicks & Bosses'),
+        title: L('5. 機關與首領', '5. からくりとボス', '5. Gimmicks & Bosses'),
         desc: L(
-          '日本十大板塊各有專屬場上機關（如火山噴泉、鳴門渦潮、嚴島鳥居）。進台後會自動提示，亦可隨時點上方綠色「機關[詳]」或紅色「首領」標籤查看說明。',
-          '日本十国には固有の盤面からくり（桜島噴泉・鳴門渦潮・厳島鳥居など）があります。上部の緑・赤タグでいつでも詳細確認できます。',
-          'Each of the 10 regions has a unique board gimmick. Tap the green/red badge tags anytime to inspect rules.'
+          '每個地區有自己的機關\n點上方綠色或紅色標籤看說明',
+          '地域ごとに固有のからくり\n上の緑・赤のタグで説明を見る',
+          'Each region has its own gimmick\nTap the green or red tag for details'
         ),
         draw: (c) => {
           c.fillStyle = '#1c4e41'; c.fillRect(8, 18, 40, 20);
@@ -16415,7 +16441,7 @@
       cv.width = 56; cv.height = 56;
       it.draw(cv.getContext('2d'));
       const txt = document.createElement('div');
-      txt.innerHTML = `<strong>${it.title}</strong><span>${it.desc}</span>`;
+      txt.innerHTML = `<strong>${it.title}</strong><span>${tipsHtml(it.desc)}</span>`;
       row.appendChild(cv);
       row.appendChild(txt);
       guideCards.appendChild(row);
@@ -16452,7 +16478,7 @@
     if (save.settings.mixAudio && !audioSessionSupported()) {
       const note = document.createElement('div');
       note.className = 'jukebox-mix-note';
-      note.textContent = L('目前是「與手機音樂並存」模式：唱片只會在試聽時出聲，平常改播不搶音訊的合成配樂。到設定裡可以關掉。',
+      note.textContent = L('「與手機音樂並存」開啟中：唱片只在試聽時播放。可到設定關閉',
         '現在は「他アプリの音楽と共存」モード：レコードは試聴時のみ鳴り、普段は音声を奪わない合成BGMです。設定でオフにできます。',
         'Mix-with-phone-music mode is on: records only sound while previewing. Turn it off in Settings.');
       jukeboxList.appendChild(note);
