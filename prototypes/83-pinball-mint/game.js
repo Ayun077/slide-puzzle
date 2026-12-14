@@ -5806,7 +5806,7 @@
           // 兩張牌同一個版型：圖示固定在左，右邊標題＋一行小字（兩張都要有小字，才會對齊）
           const card = (go, on, name, sub, cls) =>
             `<button type="button" class="parlor-mode-card${on ? '' : ' locked'}${cls}" data-${on ? 'go' : 'lock'}="${go}">${uiIcon(go)}<span class="pm-text"><b>${name}</b>` +
-            `<small>${escHtml(on ? sub : L(`${featureWhere(go)}後開放`, `${featureWhere(go)}で開放`, `${featureWhere(go)} to unlock`))}</small></span></button>`;
+            `<small>${escHtml(on ? sub : L(`${featureWhere(go)}後開放`, `${featureWhere(go)}で開放`, featureWhere(go).replace(/^Conquer /, 'Beat ')))}</small></span></button>`;
           const lad = save.ladder;
           modes.innerHTML =
             card('versus', vOn, L('天下一番', '天下一番', 'Versus'), lad && lad.games > 0 ? `${ladderTierName(lad.rating)} ${lad.rating}${L(' 分', '', ' pts')}` : L('一台定勝負', '一台で決着', 'Win the board'), ' versus') +
