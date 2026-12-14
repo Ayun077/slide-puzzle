@@ -177,3 +177,93 @@ html[lang="en"] .cal .wd.fri em { font-size: 12px; }
 #card { max-height: none; }
 html[lang] .hud-meters .meter .name b { font-size: 27px; }
 html[lang="ko"] .text, html[lang="ko"] .choice, html[lang="ko"] .card-after { word-break: keep-all; }
+
+/* ---------- 2026-12-14：增減看得見、名冊看得懂、結算頁瘦身、任職書與教學 ---------- */
+.delta-pop { right: 4px; top: 2px; padding: 1px 7px; border: 3px solid #111; font-size: 21px; line-height: 1.15; animation-duration: 1.5s; }
+.delta-pop.pos { background: var(--sun); color: #111; }
+.delta-pop.neg { background: var(--bad); color: #fff; }
+.ledger { display: grid; grid-template-columns: repeat(3, 1fr); margin: -2px 0 8px; border: 3px solid #111; background: #fff; }
+.ledger span { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 3px 0; font-size: 20px; color: #111; }
+.ledger span + span { border-left: 2px solid #111; }
+.ledger svg { width: 22px; height: 22px; }
+.ledger b { font-weight: 900; }
+.ledger .neg b { color: var(--bad); }
+.ledger .pos b { color: #14804e; }
+.ledger .same { opacity: .35; }
+
+.clients-row { display: grid; grid-template-columns: 1fr auto; gap: 5px 8px; padding: 0; }
+.tray-roster .clients-lbl { display: block; justify-self: start; align-self: center; border: 0; background: none; padding: 0; font-size: 15px; font-weight: 900; color: #111; }
+.tray-roster .bell-btn { grid-column: 2; grid-row: 1; }
+.tray-roster .clients { grid-column: 1 / 3; grid-row: 2; display: flex; gap: 3px; overflow: visible; min-width: 0; }
+.tray-roster .client { flex: 0 1 36px; min-width: 0; width: auto; height: auto; aspect-ratio: 1; }
+.client.hit { background: var(--sun); outline: 4px solid var(--bad); z-index: 2; }
+
+.end-paper { padding: 12px 14px 14px; }
+.end-mast { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; font-weight: 700; }
+.end-mast b { font-size: 22px; font-weight: 900; }
+.end-mast #npBand { display: none; background: #14804e; color: #fff; padding: 1px 8px; }
+.holiday-ed .end-mast #npBand { display: inline; }
+.end-mast #npDate { margin-left: auto; }
+.end-paper .np-photo { position: relative; float: none; width: 100%; margin: 0; }
+.end-paper .np-photo > div:first-child { aspect-ratio: 2 / 1; border: 4px solid #111; filter: none; background: var(--sun); }
+.end-paper .np-kicker { position: absolute; left: 0; bottom: 0; margin: 0; padding: 3px 12px; font-size: 15px; color: #fff; }
+.end-paper .np-new { bottom: auto !important; top: 10px !important; }
+.end-paper .np-headline { margin: 14px 0 6px; padding: 0; border: 0; font-size: 25px; line-height: 1.3; text-align: center; }
+.end-paper > p { font-size: 15px; line-height: 1.6; text-align: center; text-wrap: balance; }
+.end-tiles { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 14px; border: 3px solid #111; }
+.end-tiles > div { display: grid; gap: 1px; padding: 7px 2px; text-align: center; }
+.end-tiles > div + div { border-left: 3px solid #111; }
+.end-tiles small { font-size: 12.5px; font-weight: 700; color: #555; }
+.end-tiles b { font-size: 21px; font-weight: 900; line-height: 1.2; white-space: nowrap; }
+.end-tiles .bad b { color: var(--bad); }
+#endExtra > * { width: 100%; margin-top: 10px; font-size: 14px; text-align: center; }
+.end-more { margin-top: 12px; font-size: 13.5px; line-height: 1.7; }
+.end-more summary { text-align: center; font-weight: 700; cursor: pointer; padding: 4px; }
+.end-more .btn { width: 100%; margin-top: 8px; }
+#endModal .scrapbook { padding-top: 4px; }
+#endModal .scrapbook .gallery { display: none; }
+#endModal.scrap-open .scrapbook .gallery { display: grid; margin-bottom: 12px; }
+#endModal .modal-actions { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 0; }
+#endModal .modal-actions .btn { width: 100%; }
+#endModal .revive-btn { background: var(--sun); color: #111; border: 4px solid #111; text-shadow: none; }
+.end-links { display: flex; justify-content: space-around; margin-top: 12px; }
+.end-links > * { background: none; border: 0; padding: 10px 6px; color: #fff; font: inherit; font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.end-links b { margin-left: 5px; color: var(--sun); }
+
+.letter { position: relative; padding: 18px 16px; }
+.letter-top { display: grid; grid-template-columns: 108px 1fr; gap: 12px; align-items: center; }
+.letter-king { border: 4px solid #111; background: var(--sun); }
+.letter-king svg { display: block; width: 100%; }
+.letter-title { display: inline-block; padding: 0 12px 3px; background: #111; color: #fff; font-size: 34px; font-weight: 900; transform: skewX(-6deg); }
+.letter-top p { margin-top: 8px; font-size: 16px; font-weight: 700; line-height: 1.5; }
+.letter-goal { margin: 14px 0; padding: 8px; border: 4px solid #111; background: var(--sun); text-align: center; }
+.letter-goal small { display: block; font-size: 13px; font-weight: 700; }
+.letter-goal b { font-size: 24px; font-weight: 900; }
+.letter ul { display: grid; gap: 12px; list-style: none; padding: 0; margin: 0; }
+.letter li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: center; }
+.letter li svg { width: 40px; height: 40px; }
+.letter li b { display: block; font-size: 17px; font-weight: 900; }
+.letter li span { font-size: 15px; line-height: 1.4; }
+.letter-job { margin: 16px 0; padding-top: 12px; border-top: 3px solid #111; font-size: 15px; line-height: 1.6; }
+.letter-job b { display: block; font-size: 17px; }
+.letter .btn { width: 100%; min-height: 58px; font-size: 22px; }
+.letter-sign { display: none; }
+
+.coach { position: absolute; inset: 0; z-index: 70; cursor: pointer; overflow: hidden; }
+.coach-hole { position: absolute; border: 5px solid var(--bad); box-shadow: 0 0 0 2000px rgba(0,0,0,.62); transition: all .2s; pointer-events: none; }
+.coach-bub { position: absolute; left: 14px; right: 14px; padding: 14px 16px 10px; border: 4px solid #111; background: #fff; color: #111; }
+.coach-bub p { font-size: 18px; font-weight: 700; line-height: 1.5; }
+.coach-bub > div { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.coach-bub small { font-size: 13px; color: #666; }
+.coach-bub b { padding: 5px 14px; background: #111; color: #fff; font-size: 16px; }
+@media (prefers-reduced-motion: reduce) { .coach-hole { transition: none; } }
+.end-paper .np-headline { font-family: var(--font); }
+.end-tiles > div { align-content: center; }
+.end-tiles b { font-size: 19px; }
+.desk-guide { display: none !important; }
+/* 矮螢幕：蓋完章後收起台詞，讓結果欄放得下 */
+@media (max-height: 720px) { .card:has(.action-area.hidden) .text { display: none; } .card:has(.action-area.hidden) .who { margin-bottom: 8px; } }
+html[lang] .tray-roster .clients-lbl { font-size: 15px; }
+.end-links #endlessBtn { background: none; border: 0; min-height: 0; }
+#endModal.scrap-open .scrapbook .g-item:not(.got) { background: #262626; border: 2px solid #666; color: #fff; opacity: 1; }
+#endModal.scrap-open .scrapbook .g-item:not(.got) small { color: #ddd; }

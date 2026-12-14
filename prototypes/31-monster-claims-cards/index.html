@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Sans+SC:wght@500;700;900&family=Noto+Sans+JP:wght@500;700;900&family=Noto+Sans+KR:wght@500;700;900&family=Noto+Serif+JP:wght@900&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css?v=61" />
   <link rel="stylesheet" href="./theme.css?v=7" />
-  <link rel="stylesheet" href="./comic.css?v=8" />
+  <link rel="stylesheet" href="./comic.css?v=13" />
 </head>
 <body>
   <!-- 介面小圖示：復古版畫墨線＋錯位套印向量圖 -->
@@ -270,6 +270,7 @@
         <div class="set-row"><span>音效</span><button class="set-tog" id="setSfx"></button></div>
         <div class="set-row"><span>語言</span><select id="setLang" class="lang-sel" aria-label="Language"></select></div>
         <div class="set-actions">
+          <button id="setHelp" class="btn">重看任職書與教學</button>
           <button id="setRestart" class="btn">重新開始這一局</button>
           <a href="../index.html" class="btn">返回大廳</a>
           <button id="setClose" class="btn primary">回到窗口</button>
@@ -377,52 +378,61 @@
   <!-- 結局：《魔界日報》頭版 -->
   <div id="endModal" class="modal paper-modal hidden">
     <div class="paper-wrap">
-      <article class="newspaper">
-        <header class="np-mast">
-          <div class="np-meta"><span>第 666 期</span><span id="npDate">魔王曆 二週目 週五</span><span>每份 1 G</span></div>
-          <div class="np-title">魔界日報</div>
-          <div class="np-band"><span id="npBand">號外</span><span>本報記者　城門口現場報導</span></div>
-        </header>
-        <div class="np-kicker" id="npKicker">號外</div>
+      <article class="newspaper end-paper">
+        <header class="end-mast"><b>魔界日報</b><span id="npBand">號外</span><span id="npDate"></span></header>
+        <figure class="np-photo"><div id="npPhoto"></div><span class="np-kicker" id="npKicker">號外</span><span class="np-new hidden" id="npNew">首次報導</span><figcaption id="npCaption" class="hidden"></figcaption></figure>
         <h2 class="np-headline" id="endTitle">-</h2>
-        <div class="np-body">
-          <figure class="np-photo"><div id="npPhoto"></div><figcaption id="npCaption"></figcaption></figure>
-          <div class="np-text">
-            <p id="endDesc"></p>
-            <div class="np-box">
-              <div class="np-box-title">本報統計</div>
-              <div id="npStats"></div>
-            </div>
-          </div>
-        </div>
-        <div class="np-new hidden" id="npNew">首次報導</div>
+        <p id="endDesc"></p>
+        <div id="endTiles" class="end-tiles"></div>
+        <div id="endExtra"></div>
+        <details id="endMore" class="end-more"><summary>詳細成績</summary><div id="npStats"></div><button id="savePaperBtn" class="btn save-paper-btn" type="button">保存頭版剪報 (PNG)</button></details>
       </article>
       <section class="scrapbook">
-        <button id="scrapToggle" class="scrap-title">剪報簿 <span id="galleryCount"></span><b id="scrapArrow">翻開</b></button>
         <div id="gallery" class="gallery"></div>
         <div class="modal-actions">
-          <button id="savePaperBtn" class="btn save-paper-btn" type="button">保存頭版剪報 (PNG)</button>
-          <button id="endReviveBtn" class="btn revive-btn hidden" type="button">向魔王求情復職（看廣告）</button>
-          <button id="endlessBtn" class="btn endless-btn hidden" type="button">開啟無盡模式（第 3 週起）</button>
-          <p id="endlessDesc" class="endless-desc hidden">延續當局現金、保戶與小物從第 3 週繼續衝分！每日首發藍章免費、每週套用戒嚴與 VIP 大單，直到撐不住為止。</p>
           <button id="againBtn" class="btn primary">再上一次班</button>
-          <a href="../index.html" class="btn">回到大廳</a>
+          <button id="endReviveBtn" class="btn revive-btn hidden" type="button">向魔王求情復職（看廣告）</button>
+        </div>
+        <div class="end-links">
+          <button id="endlessBtn" class="hidden" type="button">今日特勤</button>
+          <button id="scrapToggle" type="button">剪報簿 <span id="galleryCount"></span><b id="scrapArrow"></b></button>
+          <a href="../index.html">回到大廳</a>
         </div>
       </section>
     </div>
   </div>
 
+  <!-- 第一次上工：魔王的任職書 -->
+  <div id="letterModal" class="modal paper-modal hidden">
+    <div class="paper-wrap">
+      <article class="newspaper letter">
+        <div class="letter-top"><div class="letter-king" id="letterKing"></div><div><b class="letter-title">任職書</b><p>「你被錄取了。去理賠窗口坐好。」</p></div></div>
+        <div class="letter-goal"><small>你的目標</small><b>撐過兩週，守住公司</b></div>
+        <ul>
+          <li><svg><use href="#i-gold"/></svg><div><b>現金</b><span>每週五交給我。不夠就開除。</span></div></li>
+          <li><svg><use href="#i-monster"/></svg><div><b>保戶</b><span>每晚付你保費。跑光就倒閉。</span></div></li>
+          <li><svg><use href="#i-hero"/></svg><div><b>勇者</b><span>滿 10 就攻進公司。別讓他們變多。</span></div></li>
+        </ul>
+        <p class="letter-job">魔物會來申請理賠：<b>該賠就賠，騙子就趕走。</b></p>
+        <button id="letterGo" class="btn primary" type="button">簽名到職</button>
+        <span class="letter-sign">魔王</span>
+      </article>
+    </div>
+  </div>
+
+  <div id="coach" class="coach hidden"><div id="coachHole" class="coach-hole"></div><div id="coachBub" class="coach-bub"><p id="coachText"></p><div><small id="coachStep"></small><b>知道了 →</b></div></div></div>
+
   </div>
 
   <script src="../shared/claude.js?v=3"></script>
   <script src="./cards.js?v=9"></script>
-  <script src="./events.js?v=8"></script>
+  <script src="./events.js?v=9"></script>
   <script src="./portraits.js?v=8"></script>
   <script src="./office.js?v=3"></script>
-  <script src="./i18n/zh-Hans.js?v=24"></script>
-  <script src="./i18n/en.js?v=24"></script>
-  <script src="./i18n/ja.js?v=24"></script>
-  <script src="./i18n/ko.js?v=24"></script>
-  <script src="./game.js?v=74"></script>
+  <script src="./i18n/zh-Hans.js?v=28"></script>
+  <script src="./i18n/en.js?v=28"></script>
+  <script src="./i18n/ja.js?v=28"></script>
+  <script src="./i18n/ko.js?v=28"></script>
+  <script src="./game.js?v=78"></script>
 </body>
 </html>

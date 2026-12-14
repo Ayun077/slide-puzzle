@@ -497,7 +497,7 @@ function policyMod(k) {
 }
 
 const METER_ICON = { g: 'i-gold', c: 'i-monster', t: 'i-hero' };
-// 2026-12-13：選項上一律不顯示數字（現金也一樣），只給方向箭頭；兩個箭頭＝影響大
+// 2026-12-13：選項上一律不顯示數字（現金也一樣），只給一個方向箭頭；實際變多少，蓋章後才在結果欄公布
 
 const NOT_CLIENT = new Set(['hero', 'guild', 'union', 'mayor', 'tour', 'heroMom', 'isekai', 'bard', 'merchant', 'king', 'mom', 'imp', 'accountant', 'intern', 'chef', 'reporter']);
 const CLIENT_POOL = Object.keys(WHO).filter(k => !NOT_CLIENT.has(k) && k !== 'mimicUnion');
@@ -869,12 +869,12 @@ function officeRunEnd(kind, isNew) {
   state.officeGiven = { xp: Math.max(award.xp, given.xp), cash: Math.max(award.cash, given.cash) };
   o.cash += dc;
   const ups = dx ? gainXp(dx) : [];
-  let html = '';
+  let html = '', line = '';
   if (dx || dc) {
     const r = careerRank();
     const next = OFFICE.CAREER[r + 1];
     const prog = next ? T('{0}・年資 {1}/{2}', OFFICE.CAREER[r].title, loadOffice().xp, next.xp) : T('{0}・年資 {1}', OFFICE.CAREER[r].title, loadOffice().xp);
-    html += `<div class="np-office">${T('人事室：年資 +{0}、年終獎金 +{1}（{2}）', dx, dc, prog)}</div>`;
+    line = `<div class="np-office">${T('人事室：年資 +{0}、年終獎金 +{1}（{2}）', dx, dc, prog)}</div>`;
   }
   if (dc > 0 && !state.officeDoubled && !state.daily) {
     html += `<button type="button" id="dblBonusBtn" class="btn dbl-bonus" data-amt="${dc}">${esc(PLATFORM.adLabel(T('年終獎金領雙倍 +{0}', dc)))}</button>`;
@@ -887,7 +887,7 @@ function officeRunEnd(kind, isNew) {
     html += `<div class="np-unlock">${T('魔王來函「{0}」達成！回到海報的人事檔案室領取。', m.letter.task)}</div>`;
   }
   saveOffice();
-  return html;
+  return { html, line, cash: dc };
 }
 
 // 辦公桌布置：每類第一件是預設；豪華版限定的跟著豪華包走
@@ -1149,7 +1149,7 @@ function encodeQueueItem(item) {
   if (item.kind === 'coldopen' || item.kind === 'finale') return { kind: item.kind, vip: !!item.vip, n: item.n || 0 };
   if (item.kind === 'arc') return { kind: 'arc', arcId: item.arc.id, vip: !!item.vip };
   if (item.kind === 'raid') return { kind: 'raid', idx: RAIDS.indexOf(item.card), vip: !!item.vip };
-  if (item.kind === 'fraud') return { kind: 'fraud', idx: FRAUDS.indexOf(item.card), impostor: !!item.impostor, vip: !!item.vip };
+  if (item.kind === 'fraud') return { kind: 'fraud', idx: FRAUDS.indexOf(item.card), vip: !!item.vip };
   if (item.kind === 'rare') return { kind: 'rare', id: item.card.id, who: item.card.who, vip: !!item.vip };
   if (item.kind === 'rush') return { kind: 'rush', id: item.card.id, vip: !!item.vip };
   if (item.kind === 'siege') return { kind: 'siege', n: item.n };
@@ -1161,7 +1161,7 @@ function decodeQueueItem(raw) {
   if (raw.kind === 'coldopen' || raw.kind === 'finale') return { kind: raw.kind, vip: !!raw.vip, n: raw.n || 0 };
   if (raw.kind === 'arc') { const arc = ARCS.find(a => a.id === raw.arcId); return arc ? { kind: 'arc', arc, vip: !!raw.vip } : null; }
   if (raw.kind === 'raid') return RAIDS[raw.idx] ? { kind: 'raid', card: RAIDS[raw.idx], vip: !!raw.vip } : null;
-  if (raw.kind === 'fraud') return FRAUDS[raw.idx] ? { kind: 'fraud', card: FRAUDS[raw.idx], impostor: !!raw.impostor, vip: !!raw.vip } : null;
+  if (raw.kind === 'fraud') return FRAUDS[raw.idx] ? { kind: 'fraud', card: FRAUDS[raw.idx], vip: !!raw.vip } : null;
   if (raw.kind === 'rare') { const base = RARES.find(r => r.id === raw.id); return base ? { kind: 'rare', card: raw.who ? { ...base, who: raw.who } : base, vip: !!raw.vip } : null; }
   if (raw.kind === 'rush') { const card = RUSHES.find(r => r.id === raw.id); return card ? { kind: 'rush', card, vip: !!raw.vip } : null; }
   if (raw.kind === 'siege') return { kind: 'siege', n: raw.n || 1 };
@@ -2080,12 +2080,11 @@ function startDay(isColdOpen = false) {
   if (wantFraud) {
     if (!state.fraudBag.length) state.fraudBag = sortLeastSeen(FRAUDS, f => f.who + f.text.slice(0, 6), 'fraud', state.rng);
     let fIdx = state.fraudBag.findIndex(f => !state.clients.includes(f.who));
-    let impostor = false;
-    if (fIdx < 0 && state.fraudBag.length) { fIdx = 0; impostor = true; }
+    if (fIdx < 0 && state.fraudBag.length) fIdx = 0;
     if (fIdx >= 0) {
       const fCard = state.fraudBag.splice(fIdx, 1)[0];
       bumpSeen('fraud', [fCard.who + fCard.text.slice(0, 6)]);
-      q.splice(state.rng.int(0, q.length), 0, { kind: 'fraud', card: fCard, impostor });
+      q.splice(state.rng.int(0, q.length), 0, { kind: 'fraud', card: fCard });
     }
   }
 
@@ -2254,6 +2253,14 @@ function cardOf(item) {
 }
 
 // 確保所有合法來申請理賠的魔物，都能在上方保戶名冊裡找到頭像
+// 鐵則：名冊上有＝保戶，名冊上沒有＝騙子。輪到騙子時若剛好有同類在名冊上，換成別的保戶
+function dropFromRoster(whoKey) {
+  const at = state.clients.indexOf(whoKey);
+  if (at < 0) return;
+  const other = CLIENT_POOL.find(k => !state.clients.includes(k));
+  if (other) state.clients[at] = other; else state.clients.splice(at, 1);
+  renderClients();
+}
 function ensureClientInRoster(whoKey) {
   if (!CLIENT_POOL.includes(whoKey) || state.m.c <= 0 || state.clients.includes(whoKey)) return;
   if (state.clients.length < state.m.c) {
@@ -2282,8 +2289,7 @@ function fxText(fx, opt = null) {
     const bad = k === 't' ? d > 0 : d < 0;
     const tone = bad ? 'neg' : 'pos';
     const dir = d > 0 ? '↑' : '↓';
-    const mag = Math.abs(d) >= 2 ? dir : '';  // 兩個箭頭＝影響大
-    return `<span class="fx-tag fuzzy ${tone}" title="${T('{0}{1}', METER_NAME[k], d > 0 ? T('上升') : T('下降'))}"><svg class="fx-ico"><use href="#${METER_ICON[k]}"/></svg>${dir}${mag}</span>`;
+    return `<span class="fx-tag fuzzy ${tone}" title="${T('{0}{1}', METER_NAME[k], d > 0 ? T('上升') : T('下降'))}"><svg class="fx-ico"><use href="#${METER_ICON[k]}"/></svg>${dir}</span>`;
   });
   if (hasRelic('inkPad') && opt && opt.learn && !state.learned.has(opt.learn)) {
     parts.push(`<span class="fx-tag law">${T('新判例')}</span>`);
@@ -2304,6 +2310,7 @@ function showCard() {
   if (item.kind !== 'fraud' && !card.noVerify && CLIENT_POOL.includes(card.whoKey)) {
     ensureClientInRoster(card.whoKey);
   }
+  if (item.kind === 'fraud') dropFromRoster(card.whoKey);
   const isRush = item.kind === 'rush';
   const w = WHO[card.whoKey];
   const svg = portrait(card.whoKey, card.mood);
@@ -2312,7 +2319,7 @@ function showCard() {
 
   const isCold = item.kind === 'coldopen';
   if (!isCold) state.formNo += 1;
-  const susp = (item.kind === 'fraud' && (hasRelic('lens') || item.impostor)) ? `<span class="susp" title="${item.impostor ? T('保單編號異常（疑似冒名頂替）') : T('可疑墨漬')}">*</span>` : '';
+  const susp = (item.kind === 'fraud' && hasRelic('lens')) ? `<span class="susp" title="${T('可疑墨漬')}">*</span>` : '';
   $('formNo').innerHTML = isCold ? 'No.0000' : `No.${String(state.formNo).padStart(4, '0')}${susp}`;
   $('stamp').className = 'stamp';
   $('ghostStamp').style.opacity = '0';
@@ -2401,7 +2408,7 @@ function showCard() {
   $('clauseBtn').classList.toggle('hidden', !hasClause);
   if (hasClause) {
     $('clauseBtn').classList.remove('over');
-    $('clauseBtnTxt').innerHTML = `${card.clause.label} <span class="clause-gain"><svg class="fx-ico"><use href="#i-gold"/></svg>+1</span>`;
+    $('clauseBtnTxt').innerHTML = `${card.clause.label} <span class="clause-gain"><svg class="fx-ico"><use href="#i-gold"/></svg>↑</span>`;
   }
 
   $('leftBtn').disabled = false;
@@ -2439,6 +2446,15 @@ function showCard() {
   SFX.paperSlide();
   renderTop();
   saveActiveRun('card');
+  // 等卡片進場動畫結束再指位置
+  const shown = item;
+  setTimeout(() => {
+    if (!state || state.queue[0] !== shown || state.waitingNext) return;
+    if (item.kind === 'fraud' && canVerify) coach('fraud', card);
+    else if (hasClause) coach('clause');
+    else if (isRush) coach('rush');
+    else if (['arc', 'raid'].includes(item.kind) && CLIENT_POOL.includes(card.whoKey)) coach('claim', card);
+  }, 650);
   if (isCold) {
     updateGuide(T('蓋下「到職」章，你就是魔王城的人了。上面三條是現金、保戶、勇者——哪一條見底，你就得收拾桌子。'));
   } else if (item.kind === 'siege') {
@@ -2451,12 +2467,71 @@ function showCard() {
     updateGuide(T('懷疑牠沒投保？看下方「保戶名冊」，沒在名單就按右上角「查無保戶」！'));
   } else if (state.isFirstRun && state.week === 1 && state.day <= 1) {
     updateGuide(IS_TOUCH
-      ? T('卡片往左滑蓋「駁回」、往右滑蓋「核准」。綠的對你好，紅的對你壞，兩個箭頭影響更大。')
-      : T('按 ← 蓋「駁回」、按 → 蓋「核准」（也可以拖卡片）。綠的對你好，紅的對你壞，兩個箭頭影響更大。'));
+      ? T('卡片往左滑蓋「駁回」、往右滑蓋「核准」。箭頭朝上會變多，朝下會變少；紅的對你不利。')
+      : T('按 ← 蓋「駁回」、按 → 蓋「核准」（也可以拖卡片）。箭頭朝上會變多，朝下會變少；紅的對你不利。'));
   } else {
     updateGuide('');
   }
 }
+
+// ---------- 任職書與現場教學（每種只教一次，設定裡可以重看） ----------
+const COACH_KEY = 'monsterDesk.coach.';
+let coachRun = null;
+const COACH = {
+  claim: c => [
+    { on: '#cardAvatar', t: T('{0}來申請理賠。賠不賠，由你決定。', WHO[c.whoKey].name) },
+    { on: '.clients-row', hit: c.whoKey, t: T('先查名冊。名冊上有牠，就是付過保費的保戶，可以照常辦理。') },
+    { on: '#choices', t: T('左邊不賠，右邊賠。小圖示是會變動的項目，箭頭朝上變多、朝下變少。') }
+  ],
+  result: () => [
+    { on: '.hud-meters', t: T('蓋完章，現金、保戶、勇者會馬上變動。週五前把現金存滿！') }
+  ],
+  fraud: c => [
+    { on: '#cardAvatar', t: T('又有魔物上門。先記住牠的長相。') },
+    { on: '.clients-row', t: T('名冊上找不到{0}！沒付過保費，是來騙錢的。', WHO[c.whoKey].name) },
+    { on: '#verifyBtn', t: T('按「查無保戶」拆穿牠，還能收罰金。名冊上有的別按，會氣走保戶。') }
+  ],
+  clause: () => [{ on: '#clauseBtn', t: T('牠在鑽合約漏洞！按這顆，拿條款擋回去，還能賺現金。') }],
+  rush: () => [{ on: '#rushDual', t: T('兩個同時擠進來，只能先辦一個，另一個會逾期。') }]
+};
+function coach(id, card = null) {
+  if (coachRun || !state || state.over || store.get(COACH_KEY + id)) return;
+  store.set(COACH_KEY + id, '1');
+  coachRun = { steps: COACH[id](card), n: 0 };
+  drawCoach();
+}
+function endCoach() { coachRun = null; $('coach').classList.add('hidden'); document.querySelectorAll('.client.hit').forEach(e => e.classList.remove('hit')); }
+function nextCoach() { if (!coachRun) return; SFX.tick(); coachRun.n += 1; if (coachRun.n >= coachRun.steps.length) endCoach(); else drawCoach(); }
+function drawCoach() {
+  const s = coachRun.steps[coachRun.n], target = document.querySelector(s.on);
+  if (!target || !target.offsetWidth) { endCoach(); return; }
+  document.querySelectorAll('.client.hit').forEach(e => e.classList.remove('hit'));
+  if (s.hit) { const h = document.querySelector(`.client[data-who="${s.hit}"]`); if (h) h.classList.add('hit'); }
+  const box = $('coach').parentElement.getBoundingClientRect(), r = target.getBoundingClientRect();
+  const k = box.width / $('coach').parentElement.offsetWidth || 1;  // 畫面有縮放時換算回來
+  const top = (r.top - box.top) / k, h = r.height / k;
+  Object.assign($('coachHole').style, { left: `${(r.left - box.left) / k - 5}px`, top: `${top - 5}px`, width: `${r.width / k + 10}px`, height: `${h + 10}px` });
+  $('coachText').textContent = s.t;
+  $('coachStep').textContent = coachRun.steps.length > 1 ? `${coachRun.n + 1}/${coachRun.steps.length}` : '';
+  $('coach').classList.remove('hidden');
+  const bub = $('coachBub'), H = box.height / k, bh = bub.offsetHeight;
+  const below = top + h + 18;
+  bub.style.top = `${below + bh < H - 8 ? below : Math.max(8, top - bh - 18)}px`;
+}
+$('coach').addEventListener('click', e => { e.stopPropagation(); nextCoach(); });
+let letterDone = null;
+function openLetter(done, again = false) {
+  letterDone = done;
+  $('letterKing').innerHTML = portrait('king', 'smug');
+  $('letterGo').textContent = again ? T('知道了') : T('簽名到職');
+  $('letterModal').classList.remove('hidden');
+}
+$('letterGo').addEventListener('click', () => {
+  SFX.stamp('ok');
+  $('letterModal').classList.add('hidden');
+  const f = letterDone; letterDone = null;
+  if (f) f();
+});
 
 // ---------- 套用遺物加成並執行選擇 ----------
 function applyRelicModifiers(fx, opt, isFraudAction) {
@@ -2503,6 +2578,7 @@ function choose(side, stampPt = null) {
   const item = state.queue[0];
   if (!item) return;
 
+  endCoach();
   state.waitingNext = true;
   state.canAdvanceAt = performance.now() + 180;
   state.lastSide = side === 'left' ? 'left' : 'right';
@@ -2547,6 +2623,9 @@ function choose(side, stampPt = null) {
     return;
   }
 
+  const before = { ...state.m };
+  let mid = null, payout = 0;
+  holdMeters = true;
   let opt, storyHtml = '', metaHtml = '', stampKind, relicRes = { notes: [], popId: null }, popProjId = null;
   const special = item.kind === 'siege' || item.kind === 'mate' || finStep(item);
 
@@ -2760,6 +2839,7 @@ function choose(side, stampPt = null) {
   state.queue.shift();
   if (state.m.t >= 10 && !state.sieged && state.m.g > 0 && state.m.c > 0) metaHtml += startSiege();
   const lost = checkLose();
+  mid = { ...state.m };
   if (!lost && state.queue.length === 0) {
     const inc = income(), cost = upkeep(), net = inc - cost;
     const dm = state.dailyMod && state.dailyMod.fx;
@@ -2770,7 +2850,7 @@ function choose(side, stampPt = null) {
     if (nightMarch) changeMeters({ t: nightMarch });
     if (inc > 0) {
       addReserve(inc);
-      playClosingPayout(inc);
+      payout = inc;
       const rentMult = (hasRelic('slimeCrown') && state.m.c >= 7) ? 2 : 1;
       const memeBonus = hasRelic('memeBoard') ? state.m.c * 25 : 0;
       addScore(inc * 120 * rentMult + memeBonus);
@@ -2788,7 +2868,8 @@ function choose(side, stampPt = null) {
   }
 
   const afterEl = $('cardAfter');
-  afterEl.innerHTML = (storyHtml ? `<div class="after-story">${storyHtml}</div>` : '') + (metaHtml ? `<div class="after-meta">${metaHtml}</div>` : '');
+  holdMeters = false;
+  afterEl.innerHTML = (side === 'intern' ? '' : ledgerHtml(before, mid)) + (storyHtml ? `<div class="after-story">${storyHtml}</div>` : '') + (metaHtml ? `<div class="after-meta">${metaHtml}</div>` : '');
   afterEl.classList.remove('hidden');
 
   checkInstantGoals();
@@ -2796,7 +2877,9 @@ function choose(side, stampPt = null) {
   renderRelics(relicRes.popId);
   renderProjects(popProjId);
   renderGoals();
+  playMeters(before, mid, payout);
   showNextBar();
+  if (side !== 'intern') coach('result');
 }
 
 function resolveFinaleText(side) {
@@ -2989,28 +3072,61 @@ function reactMood(card, kind, fx = {}) {
 // ---------- 量表與投保魔物欄 ----------
 function spawnDelta(k, d) {
   const meter = $(`m-${k}`).closest('.meter');
-  if (!meter) return;
+  if (!meter || !d) return;
+  // 同一瞬間的多筆增減併成一個數字，不再疊在一起
+  const old = meter.querySelector('.delta-pop');
+  if (old) { if (performance.now() - Number(old.dataset.at) < 300) d += Number(old.dataset.d); old.remove(); }
+  if (!d) return;
   const pop = document.createElement('span');
-  const good = k === 't' ? d < 0 : d > 0;
-  pop.className = `delta-pop ${good ? 'pos' : 'neg'}`;
+  pop.className = `delta-pop ${(k === 't' ? d < 0 : d > 0) ? 'pos' : 'neg'}`;
+  pop.dataset.d = d; pop.dataset.at = performance.now();
   pop.textContent = `${d > 0 ? '+' : '−'}${Math.abs(d)}`;
   meter.appendChild(pop);
-  setTimeout(() => pop.remove(), 950);
+  setTimeout(() => pop.remove(), 1500);
+}
+// 蓋章的增減與打烊的保費分兩段演：先看到這件案子的結果，再看到晚上入帳
+let holdMeters = false, nightTimer = 0;
+const meterDiff = (a, b) => { const o = {}; ['g', 'c', 't'].forEach(k => { if (a[k] !== b[k]) o[k] = b[k] - a[k]; }); return o; };
+function paintMeters(m, diff) {
+  const real = state.m;
+  state.m = m;
+  renderMeters(diff);
+  state.m = real;
+  Object.entries(diff).forEach(([k, d]) => spawnDelta(k, d));
+}
+function playMeters(before, mid, inc) {
+  const run = state, end = { ...state.m };
+  paintMeters(mid, meterDiff(before, mid));
+  const night = meterDiff(mid, end);
+  if (!Object.keys(night).length) { if (inc) playClosingPayout(inc); return; }
+  nightTimer = setTimeout(() => {
+    if (state !== run) return;
+    paintMeters({ ...state.m }, night);
+    if (inc) playClosingPayout(inc);
+  }, 1100);
+}
+function ledgerHtml(a, b) {
+  return `<div class="ledger">${['g', 'c', 't'].map(k => {
+    const d = b[k] - a[k];
+    const tone = !d ? 'same' : ((k === 't' ? d < 0 : d > 0) ? 'pos' : 'neg');
+    return `<span class="${tone}" title="${METER_NAME[k]}"><svg><use href="#${METER_ICON[k]}"/></svg><b>${!d ? '±0' : `${d > 0 ? '+' : '−'}${Math.abs(d)}`}</b></span>`;
+  }).join('')}</div>`;
 }
 
 function changeMeters(fx, src = null) {
   const changed = {};
   Object.entries(fx).forEach(([k, d]) => {
     if (!d) return;
+    const was = state.m[k];
     state.m[k] = k === 'g'
       ? Math.max(0, state.m.g + d)
       : Math.max(0, Math.min(10, state.m[k] + d));
     changed[k] = d;
-    spawnDelta(k, d);
+    if (!holdMeters) spawnDelta(k, state.m[k] - was);
   });
   if ((changed.g || 0) > 0) state.reserve += changed.g;
   syncClients(src, changed.c || 0);
-  renderMeters(changed);
+  renderMeters(holdMeters ? {} : changed);
   renderRank();
 }
 
@@ -3044,7 +3160,7 @@ function clientNote() {
 
 function renderClients() {
   $('clients').innerHTML = state.clients.map(k =>
-    `<span class="client${k === state.newClient ? ' new' : ''}" title="${WHO[k].name}">${portrait(k, null, 'stamp_lite')}</span>`).join('')
+    `<span class="client${k === state.newClient ? ' new' : ''}" data-who="${k}" title="${WHO[k].name}">${portrait(k, null, 'stamp_lite')}</span>`).join('')
     || `<span class="muted">${T('沒有任何魔物投保')}</span>`;
 }
 
@@ -3064,6 +3180,7 @@ function renderMeterText() {
   $('e-t').title = mod('noRaids') ? T('這週不會突襲。滿 10 就打進公司，遊戲結束。') : T('{0} 以上每天都來突襲。滿 10 就打進公司，遊戲結束。', raidFrom());
 }
 function renderMeters(changed = {}) {
+  clearTimeout(nightTimer);
   ['g', 'c', 't'].forEach(k => {
     const v = state.m[k];
     const barPct = k === 'g' ? Math.min(100, (v / weekQuota()) * 100) : v * 10;
@@ -3327,7 +3444,7 @@ function ending(kind, sub) {
   $('endModal').classList.toggle('holiday-ed', !!hol);
   $('npDate').textContent = T('魔王曆 第 {0} 週・{1}', state.week, DAY_NAMES[Math.min(state.day, 4)]);
   $('npKicker').textContent = n.kicker;
-  $('endTitle').textContent = n.head;
+  $('endTitle').textContent = n.head.split('　')[0];
   $('npPhoto').innerHTML = newsPhoto(n.pics, n.bg, false, n.props);
   $('npCaption').textContent = n.cap;
   $('endDesc').textContent = e.desc;
@@ -3337,11 +3454,18 @@ function ending(kind, sub) {
     + (isNewBest ? `<div class="np-unlock">${T('★ 刷新歷史最高準備金紀錄：{0}G！', state.reserve)}</div>` : '');
   const fired = kind.startsWith('fired');
   const scoreTxt = `${T('業績總分')} <b>${(state.score || 0).toLocaleString()}</b>${fired ? '' : `（<b>${scTier}</b>）`}`;
+  const tile = (lbl, val, cls = '') => `<div class="${cls}"><small>${lbl}</small><b>${val}</b></div>`;
+  $('endTiles').innerHTML = (fired
+    ? tile(T('撐到'), `${T('第 {0} 週', state.week)}<br>${DAY_NAMES[Math.min(state.day, 4)]}`)
+    : tile(T('業績'), `${scTier}`))
+    + tile(T('考績'), state.grade.replace(/\s*[（(].*$/, ''), fired ? 'bad' : 'good')
+    + tile(T('年終獎金'), `+${officeNote.cash}`);
+  $('endExtra').innerHTML = `${unlockNote}${officeNote.html}`;
   $('npStats').innerHTML = `<div>${sub}</div>
-    <div class="np-grade">${T('年度考績')}　<b>${state.grade}</b></div>
     <div>${METER_NAME.g} <b>${g}</b>・${METER_NAME.c} <b>${c}</b>・${METER_NAME.t} <b>${t}</b></div>
     <div class="np-sub-stats">${scoreTxt}</div>
-    ${done.length ? `<div class="np-goals">${done.map(d => `<div class="${d.ok ? 'ok' : 'no'}">${d.ok ? '✓' : '—'} ${d.g.text}</div>`).join('')}</div>` : ''}${fired ? '' : bestNote}${unlockNote}${officeNote}`;
+    ${done.length ? `<div class="np-goals">${done.map(d => `<div class="${d.ok ? 'ok' : 'no'}">${d.ok ? '✓' : '—'} ${d.g.text}</div>`).join('')}</div>` : ''}${officeNote.line}${fired ? '' : bestNote}`;
+  $('endMore').open = false;
   $('npNew').classList.toggle('hidden', !isNew);
   renderGallery(got, kind);
   const endRev = $('endReviveBtn');
@@ -3357,16 +3481,9 @@ function ending(kind, sub) {
   if (endBtn) {
     const showDaily = !state.daily;
     endBtn.classList.toggle('hidden', !showDaily);
-    if ($('endlessDesc')) {
-      $('endlessDesc').classList.toggle('hidden', !showDaily);
-      if (showDaily) {
-        const modToday = getTodayMod();
-        $('endlessDesc').textContent = T('今日特規「{0}」：{1}（目標 {2}G・5 天結算）', modToday.name, modToday.desc, modToday.quota);
-      }
-    }
     if (showDaily) {
       const dr = dailyResult(todayKey());
-      endBtn.textContent = dr && dr.r !== 'play' ? T('◆ 今日特勤（已出勤・可練習）') : T('◆ 挑戰今日特勤（5 天每日特規）→');
+      endBtn.textContent = dr && dr.r !== 'play' ? T('今日特勤') : T('今日特勤');
       endBtn.onclick = () => startDailyShift();
     }
   }
@@ -3384,7 +3501,7 @@ const ENDING_PROJECT = {
 
 function renderGallery(got = loadEndings(), current = null) {
   const keys = Object.keys(ENDINGS);
-  $('galleryCount').textContent = T('已剪下 {0} / {1} 則', got.size, keys.length);
+  $('galleryCount').textContent = `${got.size}/${keys.length}`;
   $('gallery').innerHTML = keys.map((k, i) => {
     if (!got.has(k)) {
       const projId = ENDING_PROJECT[k];
@@ -3398,7 +3515,7 @@ function renderGallery(got = loadEndings(), current = null) {
 }
 function setScrap(open) {
   $('endModal').classList.toggle('scrap-open', open);
-  $('scrapArrow').textContent = open ? T('收起') : T('翻開');
+  $('scrapArrow').textContent = open ? T('收起') : '';
 }
 $('scrapToggle').addEventListener('click', () => { $('endModal').classList.add('no-anim'); setScrap(!$('endModal').classList.contains('scrap-open')); SFX.tick(); });
 $('gallery').addEventListener('click', e => {
@@ -4016,6 +4133,14 @@ if ($('reviveBtn')) $('reviveBtn').addEventListener('click', () => reviveRun());
 })();
 
 document.addEventListener('keydown', e => {
+  if (!$('letterModal').classList.contains('hidden')) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('letterGo').click(); }
+    return;
+  }
+  if (coachRun) {
+    if (['Enter', ' ', 'Escape', 'ArrowRight', 'ArrowLeft'].includes(e.key)) { e.preventDefault(); nextCoach(); }
+    return;
+  }
   // Esc 關掉設定窗／總務長豪華包說明（不關必選的開場與小物抽選）
   if (e.key === 'Escape') {
     for (const id of ['proModal', 'setModal', 'officeModal']) {
@@ -4099,7 +4224,7 @@ $('introBtn').addEventListener('click', () => {
     $('introModal').classList.add('hidden');
     startMusic();
     PLATFORM.gameplayStart();
-    startFirstWeekColdOpen();
+    if (state.isFirstRun) openLetter(startFirstWeekColdOpen); else startFirstWeekColdOpen();
   }, 300);
 });
 if ($('dailyBtn')) {
@@ -4129,6 +4254,11 @@ if ($('trayDrawerBtn')) {
     SFX.tick();
   });
 }
+$('setHelp').addEventListener('click', () => {
+  Object.keys(COACH).forEach(id => { try { localStorage.removeItem(COACH_KEY + id); } catch (_) {} });
+  $('setModal').classList.add('hidden');
+  openLetter(null, true);
+});
 $('setClose').addEventListener('click', () => { $('setModal').classList.add('hidden'); $('gearBtn').focus({ preventScroll: true }); });
 $('setModal').addEventListener('click', e => { if (e.target === $('setModal')) $('setModal').classList.add('hidden'); });
 $('setMusic').addEventListener('click', () => { startMusic(); toggleMusic(); renderSettings(); });
