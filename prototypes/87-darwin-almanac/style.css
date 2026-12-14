@@ -2589,3 +2589,262 @@ html, body { overflow-x: hidden; }
   55% { transform: scale(0.99) rotate(0.3deg); }
   100% { transform: scale(1); filter: none; }
 }
+
+/* ==========================================================================
+   2026-12-15：整體改塔羅木刻版畫風（配色維持黑曜＋鎏金）
+   方角、雙線外框、硬邊版印陰影、刻線底紋；按下去像蓋章一樣往下壓
+   ========================================================================== */
+:root {
+  --wc-line: rgba(214, 178, 94, 0.55);
+  --wc-line-soft: rgba(214, 178, 94, 0.22);
+  --wc-ink: #000;
+  --wc-print: 4px 4px 0 var(--wc-ink);
+  --wc-print-sm: 3px 3px 0 var(--wc-ink);
+  --wc-double: inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--wc-line-soft);
+  --card-radius: 0px;
+  --card-shadow: var(--wc-print);
+}
+
+/* 刻線底紋：整頁一層很淡的橫向刀痕 */
+body {
+  background-image: repeating-linear-gradient(0deg, rgba(214, 178, 94, 0.028) 0 1px, transparent 1px 5px);
+}
+
+/* 面板：方角＋雙線框＋版印陰影 */
+.dossier-card,
+.modal-panel,
+.facts-panel,
+.history-box,
+.prophecy-panel,
+.sync-banner,
+.almanac-item,
+.home-stats-bar {
+  border-radius: 0 !important;
+  border: 2px solid var(--wc-line) !important;
+  box-shadow: var(--wc-double), var(--wc-print) !important;
+}
+
+.stage-frame {
+  border-radius: 0;
+  border: 2px solid var(--wc-line);
+  box-shadow: var(--wc-print);
+}
+
+/* 按鈕類：方角、粗框、硬陰影，按下去壓平 */
+.primary-btn,
+.secondary-btn,
+.enter-case-btn,
+.ctrl-btn,
+.page-btn,
+.share-card-btn,
+.guess-go-btn {
+  border-radius: 0 !important;
+  border: 2px solid var(--wc-ink) !important;
+  box-shadow: var(--wc-print-sm);
+  letter-spacing: 0.08em;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.secondary-btn,
+.ctrl-btn,
+.page-btn,
+.share-card-btn {
+  border-color: var(--wc-line) !important;
+}
+.primary-btn {
+  font-family: var(--serif);
+  box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 3px var(--wc-ink), var(--wc-print);
+}
+.primary-btn:active:not(:disabled),
+.secondary-btn:active:not(:disabled),
+.enter-case-btn:active:not(:disabled),
+.ctrl-btn:active:not(:disabled),
+.page-btn:active:not(:disabled),
+.share-card-btn:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+
+.icon-btn,
+.pill-btn,
+.lang-btn,
+.lang-switch,
+.filter-tab,
+.suit-tab,
+.mini-shuffle-btn,
+.book-entry-btn,
+.case-badge,
+.step-pill,
+.cat-pill,
+.sync-pill,
+.fact-chip,
+.history-chip,
+.orient-chip,
+.orientation-pill,
+.new-unlock-pill,
+.status-tag {
+  border-radius: 0 !important;
+}
+.icon-btn,
+.pill-btn,
+.lang-switch,
+.book-entry-btn,
+.mini-shuffle-btn {
+  border: 1.5px solid var(--wc-line) !important;
+  box-shadow: 2px 2px 0 var(--wc-ink);
+}
+
+/* 牌冊徽章：像木刻上方的標題緞帶 */
+.case-badge {
+  border: 2px solid var(--wc-ink) !important;
+  box-shadow: 2px 2px 0 var(--wc-ink);
+  font-family: var(--serif);
+  letter-spacing: 0.1em;
+}
+
+/* 題目標題：兩側刻線 */
+.node-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--serif);
+  letter-spacing: 0.08em;
+}
+.node-title::before,
+.node-title::after {
+  content: "";
+  flex: 1;
+  height: 0;
+  border-top: 1px solid var(--wc-line);
+  border-bottom: 1px solid var(--wc-line-soft);
+  padding-top: 2px;
+}
+.node-title::before { max-width: 18px; }
+
+/* 選項：方塊版印卡 */
+.choice-list { gap: 12px; }
+.choice-btn {
+  border-radius: 0;
+  border: 2px solid var(--wc-line);
+  border-left-width: 2px;
+  background: var(--surface);
+  box-shadow: var(--wc-print-sm);
+  min-height: 50px;
+  padding: 12px 14px;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.15s ease, background 0.15s ease, opacity 0.2s ease;
+}
+.choice-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--wc-ink);
+}
+.choice-btn:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+.choice-idx {
+  border-radius: 0 !important;
+  background: var(--accent) !important;
+  color: var(--wc-ink) !important;
+  border: 2px solid var(--wc-ink) !important;
+  font-family: var(--serif);
+  font-weight: 800;
+}
+.choice-main { font-size: 15px; letter-spacing: 0.03em; }
+
+/* 猜題結果 */
+.choice-btn.is-guess-hit,
+.choice-btn.is-guess-truth {
+  border-color: #6fbf73;
+  background: rgba(111, 191, 115, 0.12);
+}
+.choice-btn.is-guess-miss {
+  border-color: var(--crimson);
+  background: rgba(217, 79, 79, 0.1);
+}
+.choice-btn.is-guess-dim {
+  opacity: 0.32;
+  box-shadow: none;
+}
+/* 揭曉後只剩當年那一張能按：金色呼吸框＋箭頭 */
+.choice-btn.is-guess-next {
+  opacity: 1;
+  cursor: pointer;
+  border-color: var(--accent);
+  background: rgba(214, 178, 94, 0.12);
+  animation: guessNextPulse 1.3s ease-in-out infinite;
+}
+.choice-btn.is-guess-next .choice-row { position: relative; padding-right: 28px; }
+.choice-btn.is-guess-next .choice-row::after {
+  content: "→";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--accent);
+}
+@keyframes guessNextPulse {
+  0%, 100% { box-shadow: 3px 3px 0 var(--wc-ink), 0 0 0 0 rgba(214, 178, 94, 0.0); }
+  50% { box-shadow: 3px 3px 0 var(--wc-ink), 0 0 0 4px rgba(214, 178, 94, 0.28); }
+}
+
+/* 主頁：只剩標題與一句黃字 */
+.intro-sub {
+  font-size: 18px;
+  letter-spacing: 0.14em;
+  margin-top: 10px;
+  padding: 6px 0;
+  border-top: 1px solid var(--wc-line);
+  border-bottom: 1px solid var(--wc-line);
+}
+.intro-title { letter-spacing: 0.18em; }
+
+/* 音量條 */
+.volume-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--surface-elevated);
+  border: 2px solid var(--wc-line);
+  box-shadow: var(--wc-print);
+}
+.volume-pop.hidden { display: none; }
+.volume-pop input[type="range"] { width: 140px; accent-color: var(--accent); }
+.volume-val {
+  min-width: 26px;
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--accent);
+}
+
+/* 木刻風補齊：其餘圓角元件一律方角 */
+.back-link,
+.tarot-inner,
+.stage-status,
+.choice-meta,
+.ending-mini-tarot,
+.rubber-stamp,
+.almanac-hint,
+.intro-disclaimer .intro-quote-body,
+.truth-bet-btn {
+  border-radius: 0 !important;
+}
+.ending-tarot-showcase,
+.truth-bet-box {
+  border-radius: 0 !important;
+  border: 1.5px solid var(--wc-line-soft);
+  box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px rgba(214, 178, 94, 0.12);
+}
+.truth-bet-btn {
+  border: 2px solid var(--wc-line) !important;
+  box-shadow: var(--wc-print-sm);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.truth-bet-btn:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: none; }
+.ending-title { font-family: var(--serif); letter-spacing: 0.06em; }

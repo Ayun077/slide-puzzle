@@ -827,7 +827,7 @@ function renderChoicesForNode(node, reshuffle = true) {
     const mainTxt = choice.label || choice.text || "";
     const letter = String.fromCharCode(65 + idx);
 
-    const osHtml = guessMode && choice.os ? `<span class="choice-os">${choice.os}</span>` : "";
+    const osHtml = "";
     btn.innerHTML = `<span class="choice-row"><span class="choice-idx">${letter}</span><span class="choice-text"><span class="choice-main">${mainTxt}</span>${osHtml}</span></span>`;
     btn._choice = choice;
     if (guessMode) btn.addEventListener("click", () => handleGuess(choice, btn, truthOpt));
@@ -901,7 +901,15 @@ function renderPlayNode() {
 }
 
 function handleGuess(picked, clickedBtn, truth) {
-  if (state.isAnimating || state.guessLocked) return;
+  if (state.isAnimating) return;
+  // 揭曉後：只有當年那個選項還能按，按它就照當年的路走下去
+  if (state.guessLocked) {
+    if (picked !== truth) return;
+    state.guessLocked = false;
+    clickedBtn.classList.remove("is-guess-next");
+    handleChoice(truth._truth || truth, clickedBtn);
+    return;
+  }
   state.guessLocked = true;
   const hit = picked === truth;
   const realChoice = truth._truth || truth;
@@ -912,32 +920,17 @@ function handleGuess(picked, clickedBtn, truth) {
   const truthBtn = btns.find((b) => b._choice === truth) || clickedBtn;
   btns.forEach((b) => {
     b.disabled = true;
+    if (b !== truthBtn && b !== clickedBtn) b.classList.add("is-guess-dim");
   });
   clickedBtn.classList.add(hit ? "is-guess-hit" : "is-guess-miss");
   if (!hit) truthBtn.classList.add("is-guess-truth");
   if (hit) SoundFX.playTag();
   else SoundFX.playClick();
 
-  const tr = (k, p) => (typeof I18N !== "undefined" ? I18N.t(k, p) : k);
-  const leadsToEnding = Boolean(choiceEndingId(realChoice) || realChoice.conditionalEnding);
-  const reveal = document.createElement("div");
-  reveal.className = `guess-reveal ${hit ? "is-hit" : "is-miss"}`;
-  const msg = document.createElement("p");
-  msg.className = "guess-reveal-text";
-  msg.textContent = hit ? tr("guessHit") : tr("guessMiss", { label: truth.label || truth.text || "" });
-  const go = document.createElement("button");
-  go.type = "button";
-  go.className = "primary-btn guess-go-btn";
-  go.textContent = tr(leadsToEnding ? "guessEnd" : "guessGo");
-  go.addEventListener("click", () => {
-    state.guessLocked = false;
-    reveal.remove();
-    handleChoice(realChoice, truthBtn);
-  });
-  reveal.append(msg, go);
-  dom.choiceList.appendChild(reveal);
+  truthBtn.disabled = false;
+  truthBtn.classList.add("is-guess-next");
   dom.undoBtn.disabled = true;
-  reveal.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  truthBtn.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
 function setWoodcut(svg) {
@@ -1463,12 +1456,33 @@ function bindEvents() {
   });
 
   if (dom.muteBtn) {
-    dom.muteBtn.addEventListener("click", () => {
-      const isMuted = SoundFX.toggleMute();
-      if (typeof TarotArt !== "undefined") {
-        dom.muteBtn.innerHTML = TarotArt.icon(isMuted ? "soundOff" : "soundOn");
-      }
+    // 喇叭按鈕打開音量條（拉到 0 就是靜音）
+    const pop = document.createElement("div");
+    pop.className = "volume-pop hidden";
+    pop.innerHTML = `<input type="range" min="0" max="100" step="5" aria-label="volume"><span class="volume-val"></span>`;
+    dom.muteBtn.parentElement.style.position = "relative";
+    dom.muteBtn.parentElement.appendChild(pop);
+    const range = pop.querySelector("input");
+    const val = pop.querySelector(".volume-val");
+    const paintVol = () => {
+      const v = Math.round(SoundFX.getVolume() * 100);
+      range.value = v;
+      val.textContent = v;
+      if (typeof TarotArt !== "undefined") dom.muteBtn.innerHTML = TarotArt.icon(v <= 0 ? "soundOff" : "soundOn");
+    };
+    paintVol();
+    dom.muteBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      pop.classList.toggle("hidden");
+      paintVol();
     });
+    range.addEventListener("input", () => {
+      SoundFX.setVolume(Number(range.value) / 100);
+      paintVol();
+    });
+    range.addEventListener("change", () => SoundFX.playClick());
+    pop.addEventListener("pointerdown", (e) => e.stopPropagation());
+    document.addEventListener("pointerdown", () => pop.classList.add("hidden"));
   }
 
   document.querySelectorAll(".lang-btn").forEach((btn) => {
