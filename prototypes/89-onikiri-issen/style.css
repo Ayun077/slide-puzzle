@@ -219,11 +219,11 @@ html, body {
 
 .ap-pips {
   display: flex;
-  gap: 4px;
+  gap: 3px;
 }
 
 .ap-pip {
-  width: 16px;
+  width: 10px;
   height: 10px;
   border: 1.5px solid var(--line-strong);
   background: var(--bg-elev);
@@ -589,15 +589,51 @@ html, body {
   font-weight: 700;
 }
 
-/* End Turn Bar */
+/* Bottom Seamless Dock: Breathe + Always-Ready Parry */
 .dock-bottom {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1.65fr;
+  gap: 8px;
 }
 
-.end-turn-btn {
-  width: 100%;
-  height: 44px;
+.breathe-btn {
+  height: 54px;
   border: 1.5px solid var(--line-strong);
+  background: var(--bg-elev);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: transform 80ms ease, border-color 140ms ease, background 140ms ease;
+}
+
+.breathe-btn:active:not(:disabled) { transform: scale(0.96); }
+.breathe-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.breathe-btn.suggest {
+  border-color: var(--azure);
+  background: rgba(103, 213, 247, 0.14);
+}
+
+.breathe-title {
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--azure);
+}
+
+.breathe-sub {
+  font-size: 9.5px;
+  color: var(--muted);
+}
+
+/* Always-On Concentric Parry Pad */
+.parry-pad {
+  height: 54px;
+  padding: 0 10px;
+  border: 1.8px solid var(--line-strong);
   background: var(--bg-elev);
   color: var(--ink);
   display: flex;
@@ -605,71 +641,53 @@ html, body {
   justify-content: center;
   gap: 10px;
   cursor: pointer;
-  transition: transform 80ms ease, border-color 140ms ease, background 140ms ease;
+  transition: transform 70ms ease, background 90ms ease, border-color 90ms ease;
 }
 
-.end-turn-btn:active:not(:disabled) { transform: scale(0.98); }
-.end-turn-btn.suggest {
-  border-color: var(--gold);
-  background: rgba(245, 166, 35, 0.14);
-}
-
-.end-title {
-  font-family: var(--font-serif);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-}
-
-.end-sub {
-  font-size: 11px;
-  color: var(--muted);
-}
-
-/* Pure-White Concentric Parry Pad */
-.parry-pad {
-  position: relative;
-  flex: 1;
-  min-height: 152px;
-  width: 100%;
-  border: 2px solid #ffffff;
-  background: var(--bg-elev);
-  color: var(--ink);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  cursor: pointer;
-  transition: transform 70ms ease, background 90ms ease;
-}
-
-.parry-pad[hidden] { display: none; }
 .parry-pad:active { transform: scale(0.97); }
 .parry-pad.locked { opacity: 0.45; border-color: var(--line-strong); }
+.parry-pad.active-threat {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
 .parry-pad.window-hot {
   border-color: var(--accent);
   background: var(--accent-soft);
+  box-shadow: 0 0 14px var(--accent-soft);
 }
 
 .parry-ring-deco {
-  width: 50px;
-  height: 50px;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  border: 2.5px solid #ffffff;
-  box-shadow: inset 0 0 0 8px transparent, inset 0 0 0 10px var(--accent);
+  border: 2px solid #ffffff;
+  box-shadow: inset 0 0 0 4px transparent, inset 0 0 0 5.5px var(--accent);
+}
+
+.parry-text-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  min-width: 0;
 }
 
 .parry-kanji {
   font-family: var(--font-serif);
-  font-size: 22px;
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
+  line-height: 1.1;
 }
 
 .parry-hint {
-  font-size: 11px;
+  font-size: 9.5px;
   color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 /* Overlays */

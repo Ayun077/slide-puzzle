@@ -24,8 +24,8 @@
     {
       id: 'hayate_thrust',
       name: '疾風牙突',
-      ap: 1,
-      dmg: 12,
+      ap: 2,
+      dmg: 18,
       in: 'azure',
       out: 'violet',
       hits: 2,
@@ -33,13 +33,13 @@
       armorBreak: false,
       lifesteal: 0,
       delayCd: 0,
-      desc: '2 段 12 傷'
+      desc: '2 段 18 傷'
     },
     {
       id: 'yami_slash',
       name: '幽冥納刀',
-      ap: 1,
-      dmg: 15,
+      ap: 2,
+      dmg: 20,
       in: 'violet',
       out: 'crimson',
       hits: 1,
@@ -47,7 +47,7 @@
       armorBreak: false,
       lifesteal: 4,
       delayCd: 0,
-      desc: '15 傷・吸 4 血'
+      desc: '20 傷・吸 4 血'
     }
   ];
 
@@ -83,8 +83,8 @@
     {
       id: 'shiden_flash',
       name: '紫電連閃',
-      ap: 1,
-      dmg: 18,
+      ap: 2,
+      dmg: 24,
       in: 'violet',
       out: 'azure',
       hits: 3,
@@ -92,13 +92,13 @@
       armorBreak: false,
       lifesteal: 0,
       delayCd: 1,
-      desc: '3 段 18 傷・延敵 1 回合'
+      desc: '3 段 24 傷・延敵 1 回合'
     },
     {
       id: 'mujin_issen',
       name: '無盡居合',
-      ap: 2,
-      dmg: 28,
+      ap: 3,
+      dmg: 34,
       in: 'wild',
       out: 'wild',
       hits: 1,
@@ -106,13 +106,13 @@
       armorBreak: true,
       lifesteal: 0,
       delayCd: 0,
-      desc: '28 傷・萬用接頭・破甲'
+      desc: '34 傷・萬用接頭・破甲'
     },
     {
       id: 'chizakura',
       name: '血櫻散華',
-      ap: 1,
-      dmg: 17,
+      ap: 2,
+      dmg: 22,
       in: 'crimson',
       out: 'violet',
       hits: 2,
@@ -120,13 +120,13 @@
       armorBreak: false,
       lifesteal: 5,
       delayCd: 0,
-      desc: '全體 17 傷・吸 5 血'
+      desc: '全體 22 傷・吸 5 血'
     },
     {
       id: 'kurogane_pierce',
       name: '黑鐵穿雲',
-      ap: 1,
-      dmg: 20,
+      ap: 2,
+      dmg: 25,
       in: 'azure',
       out: 'wild',
       hits: 1,
@@ -134,7 +134,7 @@
       armorBreak: true,
       lifesteal: 0,
       delayCd: 0,
-      desc: '20 傷・破甲・萬用尾'
+      desc: '25 傷・破甲・萬用尾'
     }
   ];
 
@@ -167,7 +167,7 @@
       id: 'mushin_saya',
       name: '無心刀鞘',
       short: '無心',
-      desc: '最大氣力 +1（上限 4 點）'
+      desc: '最大氣力 +2（上限 8 點）'
     },
     {
       id: 'onikiri_core',
@@ -406,14 +406,14 @@
   };
 
   const WAVES = [
-    { act: 1, actName: '第1幕・宵闇', enemies: ['lantern'] },
-    { act: 1, actName: '第1幕・宵闇', enemies: ['hone_onna', 'lantern'] },
-    { act: 1, actName: '第1幕・宵闇（精英）', enemies: ['kasha'] },
-    { act: 2, actName: '第2幕・逢魔', enemies: ['armored_oni', 'raiju'] },
-    { act: 2, actName: '第2幕・逢魔', enemies: ['futakuchi', 'hone_onna'] },
-    { act: 2, actName: '第2幕・逢魔（精英）', enemies: ['tengu'] },
-    { act: 3, actName: '第3幕・丑時', enemies: ['armored_oni', 'kasha'] },
-    { act: 3, actName: '第3幕・鬼王降臨', enemies: ['shuten'] }
+    { act: 1, actName: '第1幕・宵闇', enemies: [{ key: 'lantern', initCd: 2 }] },
+    { act: 1, actName: '第1幕・宵闇', enemies: [{ key: 'hone_onna', initCd: 2 }, { key: 'lantern', initCd: 3 }] },
+    { act: 1, actName: '第1幕・宵闇（精英）', enemies: [{ key: 'kasha', initCd: 2 }] },
+    { act: 2, actName: '第2幕・逢魔', enemies: [{ key: 'armored_oni', initCd: 3 }, { key: 'raiju', initCd: 2 }] },
+    { act: 2, actName: '第2幕・逢魔', enemies: [{ key: 'futakuchi', initCd: 2 }, { key: 'hone_onna', initCd: 3 }] },
+    { act: 2, actName: '第2幕・逢魔（精英）', enemies: [{ key: 'tengu', initCd: 2 }] },
+    { act: 3, actName: '第3幕・丑時', enemies: [{ key: 'armored_oni', initCd: 3 }, { key: 'kasha', initCd: 2 }] },
+    { act: 3, actName: '第3幕・鬼王降臨', enemies: [{ key: 'shuten', initCd: 2 }] }
   ];
 
   window.OnikiriData = {

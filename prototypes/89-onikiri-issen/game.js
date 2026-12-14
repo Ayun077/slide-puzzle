@@ -73,7 +73,7 @@
     playerDock: document.getElementById('player-dock'),
     skillGrid: document.getElementById('skill-grid'),
     stolenDock: document.getElementById('stolen-dock'),
-    btnEndTurn: document.getElementById('btn-end-turn'),
+    btnBreathe: document.getElementById('btn-breathe'),
     parryPad: document.getElementById('parry-pad'),
     parryHint: document.getElementById('parry-hint'),
     overlayTitle: document.getElementById('overlay-title'),
@@ -118,8 +118,8 @@
     waveIndex: 0,
     hp: 100,
     maxHp: 100,
-    ap: 3,
-    maxAp: 3,
+    ap: 6,
+    maxAp: 6,
     baseSkills: [],
     stolenSkills: [],
     talismans: [],
@@ -242,8 +242,8 @@
     state.waveIndex = 0;
     state.maxHp = 100;
     state.hp = 100;
-    state.maxAp = 3;
-    state.ap = 3;
+    state.maxAp = 6;
+    state.ap = 6;
     state.baseSkills = Data.STARTER_SKILLS.map((s) => ({ ...s }));
     state.stolenSkills = [];
     state.talismans = [];
@@ -263,17 +263,17 @@
   function loadWave(idx) {
     state.waveIndex = idx;
     const waveDef = Data.WAVES[idx];
-    state.enemies = waveDef.enemies.map((key) => {
-      const tpl = Data.ENEMY_TEMPLATES[key];
+    state.enemies = waveDef.enemies.map((entry) => {
+      const tpl = Data.ENEMY_TEMPLATES[entry.key];
       return {
         ...tpl,
         hp: tpl.maxHp,
         maxHp: tpl.maxHp,
-        cd: tpl.cd,
+        cd: entry.initCd,
         maxCd: tpl.cd,
+        stunTurns: 0,
         x: viewW * 0.76,
         y: viewH * 0.65,
-        vulnerable: false,
         hurtTimer: 0,
         lunge: 0,
         phase2: false,
@@ -387,18 +387,22 @@
         }
       }
       if (en.armor) dmg = Math.max(1, Math.round(dmg * 0.5));
-      if (en.vulnerable) {
+      if (en.stunTurns > 0) {
         dmg = Math.round(dmg * 1.5);
-        en.vulnerable = false;
       }
 
       en.hp = Math.max(0, en.hp - dmg);
       en.hurtTimer = 0.22;
 
-      const delayAdd = skill.delayCd + (ougiTier === 2 && skill.out === 'azure' ? 1 : 0) + (ougiTier >= 4 ? 1 : 0);
+      const delayAdd = skill.delayCd + (ougiTier === 2 && skill.out === 'azure' ? 1 : 0);
       if (delayAdd > 0) {
         en.cd += delayAdd;
         spawnFloat(en.x, en.y - 42, `延遲 +${delayAdd}`, t.azure, 13);
+      }
+
+      if (ougiTier >= 3 && en.hp > 0) {
+        en.stunTurns = Math.max(en.stunTurns, 2);
+        spawnFloat(en.x, en.y - 58, '氣絕！', t.gold, 15);
       }
 
       for (let h = 0; h < Math.max(1, skill.hits); h++) {
@@ -430,6 +434,10 @@
           const splash = Math.round(totalBaseDmg * 0.45);
           other.hp = Math.max(0, other.hp - splash);
           other.hurtTimer = 0.2;
+          if (ougiTier >= 4 && other.hp > 0) {
+            other.stunTurns = Math.max(other.stunTurns, 2);
+            spawnFloat(other.x, other.y - 48, '氣絕！', t.gold, 14);
+          }
           spawnBurst(other.x, other.y - 12, t.gold, 10, 150);
           spawnFloat(other.x, other.y - 22, `-${splash}`, t.gold, 15);
           if (other.hp <= 0) other.alive = false;
@@ -451,16 +459,24 @@
         return;
       }
       ensureValidTarget();
-      state.phase = PHASE.PLAYER_TURN;
-      renderAll();
-    }, 240);
+      advanceEnemyCounters();
+    }, 220);
   }
 
-  function endPlayerTurn() {
+  function breathe() {
     if (state.phase !== PHASE.PLAYER_TURN) return;
     Audio.unlock();
     Audio.playSheathe();
-    state.chain = [];
+    const t = theme();
+    const gainAp = Math.min(state.maxAp - state.ap, 3);
+    state.ap = Math.min(state.maxAp, state.ap + 3);
+    state.hp = Math.min(state.maxHp, state.hp + 5);
+    spawnFloat(viewW * 0.23, viewH * 0.5, `吐納 +${gainAp}氣 +5體`, t.azure, 14);
+    renderAll();
+    setTimeout(() => advanceEnemyCounters(), 180);
+  }
+
+  function advanceEnemyCounters() {
     state.phase = PHASE.ENEMY_QUEUE;
     state.waveParryTotal = 0;
     state.waveParryPerfect = 0;
@@ -469,6 +485,10 @@
     const queue = [];
     state.enemies.forEach((en, idx) => {
       if (!en.alive) return;
+      if (en.stunTurns > 0) {
+        en.stunTurns -= 1;
+        return;
+      }
       en.cd -= 1;
       if (en.cd <= 0) {
         en.cd = en.maxCd;
@@ -482,14 +502,10 @@
     renderAll();
 
     if (queue.length === 0) {
-      setTimeout(() => {
-        if (state.phase !== PHASE.ENEMY_QUEUE) return;
-        state.ap = state.maxAp;
-        state.phase = PHASE.PLAYER_TURN;
-        renderAll();
-      }, 340);
+      state.phase = PHASE.PLAYER_TURN;
+      renderAll();
     } else {
-      setTimeout(() => startNextTelegraph(), 300);
+      setTimeout(() => startNextTelegraph(), 180);
     }
   }
 
@@ -621,6 +637,7 @@
       Audio.playHitPlayer();
       const dmg = en.atk;
       state.hp = Math.max(0, state.hp - dmg);
+      state.chain = []; // Getting hit breaks combo chain
       state.playerHurtTimer = 0.25;
       state.trauma = Math.min(1, state.trauma + 0.65);
       spawnBurst(viewW * 0.24, viewH * 0.62, t.accent, 14, 170);
@@ -651,14 +668,13 @@
       const t = theme();
       getAliveEnemyIndices().forEach((idx) => {
         const en = state.enemies[idx];
-        en.cd += 1;
-        en.vulnerable = true;
-        spawnFloat(en.x, en.y - 52, '破勢暈眩！', t.gold, 15);
+        en.stunTurns = Math.max(en.stunTurns, 1);
+        spawnFloat(en.x, en.y - 52, '破勢氣絕！', t.gold, 15);
       });
     }
 
     state.currentStrike = null;
-    state.ap = state.maxAp;
+    // Note: AP does NOT auto-refill here; Perfect Parry is the AP engine!
     state.phase = PHASE.PLAYER_TURN;
     ensureValidTarget();
     renderAll();
@@ -704,7 +720,7 @@
         detail: tal.desc,
         apply: () => {
           state.talismans.push({ ...tal });
-          if (tal.id === 'mushin_saya') state.maxAp = Math.min(4, state.maxAp + 1);
+          if (tal.id === 'mushin_saya') state.maxAp = Math.min(8, state.maxAp + 2);
         }
       });
     }
@@ -807,11 +823,11 @@
     });
 
     const isEnemyPhase = state.phase === PHASE.ENEMY_QUEUE || state.phase === PHASE.ENEMY_TELEGRAPH;
-    els.phasePill.textContent = isEnemyPhase ? '妖怪襲來・準備見切' : '拔刀回合';
+    els.phasePill.textContent = isEnemyPhase ? '妖怪襲來・準備見切' : '拔刀進攻（每刀倒數-1）';
     els.phasePill.classList.toggle('enemy', isEnemyPhase);
 
-    els.playerDock.hidden = isEnemyPhase;
-    els.parryPad.hidden = !isEnemyPhase;
+    els.playerDock.hidden = false;
+    els.parryPad.classList.toggle('active-threat', isEnemyPhase);
 
     if (isEnemyPhase) {
       const s = state.currentStrike;
@@ -820,9 +836,12 @@
       els.parryPad.classList.toggle('locked', state.waveParryLockout > 0);
       if (state.waveParryLockout <= 0) {
         els.parryHint.textContent = s && s.hasFeint
-          ? '注意紫閃「偽」假動作！等紅閃「！」再點'
-          : '抓準純白光圈重合瞬間點擊！';
+          ? '紫閃「偽」別按！等紅閃「！」'
+          : '純白光圈重合瞬間點擊！';
       }
+    } else {
+      els.parryPad.classList.remove('window-hot', 'locked');
+      els.parryHint.textContent = '敵倒數歸 0 時見切回滿氣';
     }
 
     if (state.chain.length === 0) {
@@ -899,7 +918,8 @@
     }
 
     const noApAndNoStolen = state.ap === 0 && state.stolenSkills.length === 0;
-    els.btnEndTurn.classList.toggle('suggest', noApAndNoStolen && state.phase === PHASE.PLAYER_TURN);
+    els.btnBreathe.disabled = state.phase !== PHASE.PLAYER_TURN;
+    els.btnBreathe.classList.toggle('suggest', noApAndNoStolen && state.phase === PHASE.PLAYER_TURN);
   }
 
   // Update loop
@@ -1412,7 +1432,7 @@
     const by = groundY + 14;
     ctx.fillStyle = '#1d2536';
     ctx.fillRect(bx, by, bw, 4);
-    ctx.fillStyle = en.vulnerable ? t.gold : t.accent;
+    ctx.fillStyle = en.stunTurns > 0 ? t.gold : t.accent;
     ctx.fillRect(bx, by, bw * (en.hp / en.maxHp), 4);
 
     ctx.fillStyle = t.ink;
@@ -1421,19 +1441,32 @@
     ctx.fillText(`${en.name} ${en.hp}`, x, by + 16);
 
     const cdY = y - (en.isBoss ? 64 : 48);
+    if (en.stunTurns > 0) {
+      // Spinning gold stun stars above enemy
+      for (let k = 0; k < 3; k++) {
+        const ang = state.animTime * 4.5 + (Math.PI * 2 * k) / 3;
+        const sx = x + Math.cos(ang) * 16;
+        const sy = cdY - 12 + Math.sin(ang) * 4;
+        ctx.fillStyle = t.gold;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
     ctx.fillStyle = '#07090e';
-    ctx.strokeStyle = en.cd <= 1 ? t.accent : t.ink;
+    ctx.strokeStyle = en.stunTurns > 0 ? t.gold : (en.cd <= 1 ? t.accent : t.ink);
     ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.arc(x, cdY, 11, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = en.cd <= 1 ? t.accent : '#ffffff';
+    ctx.fillStyle = en.stunTurns > 0 ? t.gold : (en.cd <= 1 ? t.accent : '#ffffff');
     ctx.font = '700 11px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(en.cd <= 0 ? '!' : String(en.cd), x, cdY + 0.5);
+    ctx.fillText(en.stunTurns > 0 ? '暈' : (en.cd <= 0 ? '!' : String(en.cd)), x, cdY + 0.5);
     ctx.textBaseline = 'alphabetic';
 
     ctx.restore();
@@ -1594,7 +1627,7 @@
 
   els.btnStart.addEventListener('click', startNewRun);
   els.btnRestart.addEventListener('click', startNewRun);
-  els.btnEndTurn.addEventListener('click', endPlayerTurn);
+  els.btnBreathe.addEventListener('click', breathe);
 
   els.btnTheme.addEventListener('click', () => {
     Audio.unlock();

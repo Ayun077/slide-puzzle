@@ -60,7 +60,7 @@
       </div>
     </section>
 
-    <!-- Bottom Geometric Action-RPG Dock -->
+    <!-- Bottom Seamless Action-RPG Dock (No End-Turn Split) -->
     <section class="thumb-dock" id="thumb-dock">
       <div class="player-dock" id="player-dock">
         <div class="action-row">
@@ -68,18 +68,19 @@
           <div class="stolen-dock" id="stolen-dock"></div>
         </div>
         <div class="dock-bottom">
-          <button type="button" class="end-turn-btn" id="btn-end-turn">
-            <span class="end-title">納刀待機</span>
-            <span class="end-sub">結束回合・準備見切</span>
+          <button type="button" class="breathe-btn" id="btn-breathe">
+            <span class="breathe-title">吐納 +3氣</span>
+            <span class="breathe-sub">回5體・敵倒數-1</span>
+          </button>
+          <button type="button" class="parry-pad" id="parry-pad">
+            <span class="parry-ring-deco"></span>
+            <span class="parry-text-col">
+              <span class="parry-kanji">見切・一閃</span>
+              <span class="parry-hint" id="parry-hint">敵倒數歸 0 襲來時見切回滿氣</span>
+            </span>
           </button>
         </div>
       </div>
-
-      <button type="button" class="parry-pad" id="parry-pad" hidden>
-        <span class="parry-ring-deco"></span>
-        <span class="parry-kanji">一閃・見切</span>
-        <span class="parry-hint" id="parry-hint">抓準純白光圈重合瞬間點擊！</span>
-      </button>
     </section>
 
     <!-- Title Overlay -->
@@ -92,19 +93,19 @@
           <div class="primer-item">
             <span class="primer-num">壹</span>
             <div>
-              <strong>看圈見切：</strong>妖怪襲來時點擊「一閃・見切」，純白光圈重合瞬間見切成功，<strong>回滿氣力 + 回血 + 奪取妖技</strong>。
+              <strong>每刀推倒數（無結束回合）：</strong>你每出一次刀或「吐納」，全場妖怪倒數就 <strong>-1</strong>；一旦歸 0 當場「！」襲來！
             </div>
           </div>
           <div class="primer-item">
             <span class="primer-num">貳</span>
             <div>
-              <strong>破偽識破：</strong>精英與鬼王會混入<strong>紫閃「偽」假動作</strong>，別被騙刀，等紅閃「！」再出鞘。
+              <strong>氣力不自動回・見切當引擎：</strong>氣力打乾不會自動回！抓準純白光圈<strong>見切成功＝瞬間回滿 6 氣 + 奪取妖技 + 延續連段</strong>；按「吐納」可補 3 氣但會推進敵人倒數。
             </div>
           </div>
           <div class="primer-item">
             <span class="primer-num">參</span>
             <div>
-              <strong>刀紋奧義：</strong>出招後，接頭菱形相符的刀技會發光；串聯右側<strong>金色菱形奪技</strong>打出 3～4 連極奧義！
+              <strong>奧義打暈搶節奏：</strong>接頭相符的刀技會發光，串出 3～4 連奧義可直接把妖怪<strong>打暈（氣絕凍結倒數）</strong>！精英與鬼王有紫閃「偽」假動作。
             </div>
           </div>
         </div>
@@ -145,11 +146,15 @@
             </div>
           </div>
           <div class="guide-block">
+            <h3>連續倒數與氣力引擎</h3>
+            <p>本作無「結束回合」：每次出招或按「吐納」都會讓未暈眩的妖怪倒數 <strong>-1</strong>。氣力不會自動回復，<strong>完美見切是唯一免費回滿氣力並保留連段</strong>的引擎！</p>
+          </div>
+          <div class="guide-block">
             <h3>連段昇華表</h3>
             <ul>
               <li><strong>2 連「連斬」</strong>：傷害 ×1.35，依尾招觸發破甲（赤）、延遲（蒼）或吸血（紫）。</li>
-              <li><strong>3 連「奧義一閃」</strong>：傷害 ×1.75，附帶全體震盪波。</li>
-              <li><strong>4+ 連「極・鬼切一閃」</strong>：傷害 ×2.25，全體破勢暈眩！</li>
+              <li><strong>3 連「奧義一閃」</strong>：傷害 ×1.75，震盪全體並令目標<strong>氣絕 2 動</strong>（凍結倒數且受傷 ×1.5）。</li>
+              <li><strong>4+ 連「極・鬼切一閃」</strong>：傷害 ×2.25，<strong>全體氣絕 2 動</strong>！</li>
             </ul>
           </div>
         </div>
