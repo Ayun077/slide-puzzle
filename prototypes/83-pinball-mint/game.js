@@ -7204,6 +7204,15 @@
     }
     c.setTransform(1, 0, 0, 1, 0, 0);
   }
+  // 入口牌圖示：跟主頁、頁籤同一套單色剪影（同機雙人＝兩支拉桿、排位＝頒獎台）；沒有剪影的才用彩色小圖
+  const TILE_SIL = { local: 'versus', ladder: 'rank' };
+  function drawTileIcon(cv, id) {
+    const sil = TILE_SIL[id] || id;
+    if (typeof sil !== 'string' || !UI_ICONS[sil]) { drawModeIcon(cv, id); return; }
+    const c = cv.getContext('2d'), w = cv.width, pad = w * 0.1;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, w);
+    c.drawImage(uiIconCanvas(sil, INK), pad, pad, w - pad * 2, w - pad * 2);
+  }
   const escHtml = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
   // tile: { icon, title, tag, badge, jade, dim, sheet() → { info, rules, buttons: [{ label, sub, cls, disabled, onClick }] } }
   function appendModeTiles(tiles) {
@@ -7215,7 +7224,7 @@
         <span class="mode-tile-title">${escHtml(t.title)}</span>
         <span class="mode-tile-tag">${t.tagHtml ? (t.tag || '') : escHtml(t.tag || '')}</span>
         ${t.badge ? `<span class="hanko-mini mode-tile-badge${t.jade ? ' jade' : ''}">${escHtml(t.badge)}</span>` : ''}`;
-      drawModeIcon(el.querySelector('canvas'), t.icon);
+      drawTileIcon(el.querySelector('canvas'), t.icon);
       el.addEventListener('click', () => (t.open ? t.open() : openModeSheet(t)));
       hubContent.appendChild(el);
     });
@@ -7250,7 +7259,7 @@
       modeSheetEl.querySelector('.mode-sheet-x').addEventListener('click', closeModeSheet);
     }
     const d = t.sheet();
-    { const hc = modeSheetEl.querySelector('.mode-sheet-head canvas'); if (t.draw) t.draw(hc); else drawModeIcon(hc, t.icon); } // t.draw：自己畫圖示（儲值回饋用）
+    { const hc = modeSheetEl.querySelector('.mode-sheet-head canvas'); if (t.draw) t.draw(hc); else drawTileIcon(hc, t.icon); } // t.draw：自己畫圖示（儲值回饋用）
     modeSheetEl.querySelector('h2').textContent = t.title;
     const badge = modeSheetEl.querySelector('.mode-sheet-head .hanko-mini');
     badge.textContent = t.badge || '';
@@ -8059,46 +8068,13 @@
   function ladderFeeByKoban(fee) { return fee > 0 && ladderFeeKoban() && walletGold() >= feeInKoban(fee); }
   function ladderCanPayFee() { const f = ladderMyFee(); return f <= 0 || save.gems >= f || ladderFeeByKoban(f); }
 
-  // ===== 儲錢罐：對戰贏了往罐子裡存金錠，付費打開全部帶走（規格第 10.4 節）=====
+  // ===== 儲錢罐：2026-12-15 使用者要求從商店拿掉、勝場不再存；只留讀存檔與伺服器同步用的欄位 =====
   // 2026-12-13 調降：原本 cap 3,000／一場 60（NT$90 開出約等於直購 NT$480，5.3 倍）
   const PIGGY = { cap: 1000, onlineWin: 30, botWin: 8, price: 90 };
   function piggyState() {
     if (!save.piggy || typeof save.piggy !== 'object') save.piggy = { n: 0 };
     save.piggy.n = Math.max(0, Math.min(PIGGY.cap, Math.round(save.piggy.n) || 0));
     return save.piggy;
-  }
-  function piggyTile() {
-    const pg = piggyState();
-    const test = walletTest();
-    const u = goldUnit();
-    return {
-      icon: 'piggy', title: L('儲錢罐', '貯金壺', 'Piggy Bank'),
-      tag: L(`已存 ${pg.n.toLocaleString()}／${PIGGY.cap.toLocaleString()} ${walletOn() ? '御用金' : '錠'}`, `${pg.n.toLocaleString()}／${PIGGY.cap.toLocaleString()}`, `${pg.n.toLocaleString()} / ${PIGGY.cap.toLocaleString()}`),
-      badge: pg.n >= PIGGY.cap ? L('滿了', '満杯', 'Full') : `NT$${PIGGY.price}`,
-      sheet: () => ({
-        info: [
-          walletOn() ? L(`線上對戰贏一場存 ${PIGGY.onlineWin} 御用金，最多存到 ${PIGGY.cap.toLocaleString()}。`, `オンライン勝利で ${PIGGY.onlineWin}。上限 ${PIGGY.cap.toLocaleString()}。`, `Online win: +${PIGGY.onlineWin}. Holds up to ${PIGGY.cap.toLocaleString()}.`) :
-          L(`線上對戰贏一場存 ${PIGGY.onlineWin} 錠，贏店內師傅存 ${PIGGY.botWin} 錠，最多存到 ${PIGGY.cap.toLocaleString()} 錠。`, `オンライン勝利で ${PIGGY.onlineWin}、師匠に勝つと ${PIGGY.botWin}。上限 ${PIGGY.cap.toLocaleString()}。`, `Online win: +${PIGGY.onlineWin}. Beating a house master: +${PIGGY.botWin}. Holds up to ${PIGGY.cap.toLocaleString()}.`),
-          L(`罐子裡現在有 <b>${pg.n.toLocaleString()}</b> ${u}。打開就全部帶走，罐子從零再存。`, `現在 <b>${pg.n.toLocaleString()}</b>。開けると全部受け取り、ゼロから再開。`, `It holds <b>${pg.n.toLocaleString()}</b> now. Opening takes it all and resets the jar.`),
-          `<span class="mode-sheet-note">${shopBillingReady()
-            ? L('透過 Google Play 帳單付款，入帳前會先由伺服器核對收據。', 'Google Play で決済し、サーバーがレシートを確認してから反映されます。', 'Paid through Google Play; the server checks the receipt before crediting.')
-            : L('價格暫定。上架後透過 Google Play 帳單購買。', '価格は仮。リリース後 Google Play で購入。', 'Tentative price. Purchased via Google Play billing after launch.')}</span>`
-        ],
-        buttons: [pg.n <= 0
-          ? { label: L('罐子還是空的', 'まだ空です', 'The jar is empty'), disabled: true, cls: 'secondary' }
-          : test
-            ? { label: L(`試玩期間：打開拿 ${pg.n.toLocaleString()} ${u}`, `試遊期間：開けて ${pg.n.toLocaleString()} 受け取る`, `Test period: open for ${pg.n.toLocaleString()}`), onClick: () => {
-                if (walletOn()) { walletDo('sp_test_piggy', null, () => { sfxChinJara(); renderHub(); }); return; }
-                save.gems += pg.n; pg.n = 0; persist(); sfxChinJara(); renderHub();
-              } }
-            : shopBillingReady()
-              ? { label: iapBusy === 'piggy_open'
-                    ? L('結帳中…', '処理中…', 'Processing…')
-                    : L(`${iapPriceLabel('piggy_open', PIGGY.price)} 打開`, `${iapPriceLabel('piggy_open', PIGGY.price)} で開ける`, `Open for ${iapPriceLabel('piggy_open', PIGGY.price)}`),
-                  disabled: !!iapBusy || shopNeedsLink(), onClick: () => iapBuy('piggy_open') }
-              : { label: L(`${iapPriceLabel('piggy_open', PIGGY.price)} 打開・上架後開放`, `${iapPriceLabel('piggy_open', PIGGY.price)}・近日`, `${iapPriceLabel('piggy_open', PIGGY.price)} · after launch`), disabled: true }]
-      })
-    };
   }
 
   // ===== 賽季通行證：每月一季，打對戰拿點數升階；免費線人人有，付費線要開通（規格第 10.4 節）=====
@@ -8127,14 +8103,13 @@
     ps.pts = Math.min(cap, before + Math.round(n));
     return ps.pts - before;
   }
-  // 對戰打完：加通行證點數、往儲錢罐存錠。online = 線上對戰（否則是店內師傅）。回傳要顯示的文字
+  // 對戰打完：加通行證點數。online = 線上對戰（否則是店內師傅）。回傳要顯示的文字
   function vsMatchRewards(online, won) {
     const pts = online ? (won ? PASS.onlineWin : PASS.onlineLose) : (won ? PASS.botWin : 0);
-    const jar = won && !walletOn() ? (online ? PIGGY.onlineWin : PIGGY.botWin) : 0;
+    // 儲錢罐 2026-12-15 拿掉（使用者要求），勝場不再存錠
     passAddPts(pts);
-    if (jar) { const pg = piggyState(); pg.n = Math.min(PIGGY.cap, pg.n + jar); }
-    if (pts || jar) persist();
-    return [pts ? L(`通行證 +${pts} 點`, `パス +${pts}`, `Pass +${pts}`) : '', jar ? L(`儲錢罐 +${jar} 錠`, `貯金壺 +${jar}`, `Jar +${jar}`) : ''].filter(Boolean).join('　');
+    if (pts) persist();
+    return pts ? L(`通行證 +${pts} 點`, `パス +${pts}`, `Pass +${pts}`) : '';
   }
   // 版面是「集印帳」（2026-12-13 使用者選定 A 版）：升一階蓋一個朱印，白底免費、金底付費
   function buildPassCard() {
@@ -8409,7 +8384,7 @@
       acc.innerHTML = `<canvas width="56" height="56"></canvas><span>${linked
         ? L('已綁定 Google 帳號，購買的東西換手機也找得回來。', 'Google 連携済み。購入品は機種変更後も復元できます。', 'Google linked: purchases are safe across devices.')
         : L('<b>訪客帳號</b>：購買前先綁定 Google，換手機才找得回來。', '<b>ゲスト</b>：購入前に Google 連携を。', '<b>Guest</b>: link Google before buying so you can recover purchases.')}</span>`;
-      drawModeIcon(acc.querySelector('canvas'), 'account');
+      drawTileIcon(acc.querySelector('canvas'), 'account');
       acc.addEventListener('click', () => openAccountSheet());
       hubContent.appendChild(acc);
     }
@@ -8445,7 +8420,7 @@
         </span>
       </span>
       <span class="shop-hero-buy">${sOff > 0 ? `<em class="shop-hero-ref">${L(`價值約 NT$${sWorth.toLocaleString()}`, `価値 約NT$${sWorth.toLocaleString()}`, `Worth ~NT$${sWorth.toLocaleString()}`)}</em>` : ''}<span class="shop-price">${escHtml(iapPriceLabel('starter_pack', sP))}</span></span>`;
-    drawModeIcon(hero.querySelector('canvas'), 'starter');
+    drawTileIcon(hero.querySelector('canvas'), 'starter');
     hero.addEventListener('click', () => openModeSheet(starter));
     hubContent.appendChild(hero);
 
@@ -8515,7 +8490,6 @@
       ].map(([a, b]) => `<span class="fuda-tag"><b>${a}</b><small>${b}</small></span>`).join('')}</span>
       <span class="plan-foot"><em>${L('不會自動續訂', '自動更新なし', 'No auto-renewal')}</em><span class="shop-price">${escHtml(dPrice)}</span></span>`);
     appendModeHeading(L('活動', 'イベント', 'Events'));
-    appendModeTiles([{ ...piggyTile(), wide: true }]);
     hubContent.appendChild(buildPassCard());
     // 累計回饋卡放最下面：不放標題、不放說明文字，點格子才看細節
     hubContent.appendChild(buildCharmLadder());
@@ -9567,6 +9541,46 @@
       for (let i = 0; i < 5; i++) { const g = 0.05, p = Math.PI * 0.72 / 5, a0 = -Math.PI * 0.86 + i * p + g / 2, a1 = a0 + p - g, at = (r, a) => [24 + Math.cos(a) * r, 43 + Math.sin(a) * r]; k.poly([at(6, a0), at(36, a0), at(37, (a0 + a1) / 2), at(36, a1), at(6, a1)]); }
       k.cut.arc(24, 43, 17, -Math.PI, 0, 2.6); k.dot(24, 43, 3.6);
     },
+    // 以下給天下一番／挑戰／商店的入口牌（2026-12-15 畫風統一：入口牌一律單色剪影）
+    bot(k) { // 店內師傅：綁頭巾的笑臉
+      k.dot(24, 28, 17); k.cut.box(3, 13, 42, 10); k.box(5, 14.5, 34, 7, 2);
+      k.poly([[38, 15], [47, 9], [45, 19]]); k.poly([[38, 20], [47, 26], [41, 28]]);
+      k.cut.dot(17.5, 29, 2.6); k.cut.dot(30.5, 29, 2.6); k.cut.arc(24, 33, 7, Math.PI * 0.15, Math.PI * 0.85, 2.8);
+    },
+    online(k) { // 線上：電波
+      k.dot(24, 24, 5.5);
+      [11.5, 19.5].forEach(r => { k.arc(24, 24, r, -Math.PI * 0.28, Math.PI * 0.28, 4); k.arc(24, 24, r, Math.PI * 0.72, Math.PI * 1.28, 4); });
+    },
+    friends(k) { // 好友：兩個人
+      k.dot(32, 13, 7.5); k.box(19, 24, 28, 22, 12);
+      k.cut.dot(16, 15, 10); k.cut.box(-1, 23, 33, 26, 14);
+      k.dot(16, 15, 7.5); k.box(2, 26, 28, 20, 12);
+    },
+    daily(k) { // 每日：月曆
+      k.box(5, 8, 38, 36, 4); k.cut.box(9, 18, 30, 22, 1); k.box(12, 3, 5, 10, 2); k.box(31, 3, 5, 10, 2);
+      [[13, 22], [21.5, 22], [30, 22], [13, 30], [21.5, 30]].forEach(p => k.box(p[0], p[1], 5.5, 5.5, 1));
+    },
+    weekly(k) { // 本週名台：月曆上一顆星
+      k.box(5, 8, 38, 36, 4); k.cut.box(9, 18, 30, 22, 1); k.box(12, 3, 5, 10, 2); k.box(31, 3, 5, 10, 2); k.star(24, 29.5, 10);
+    },
+    endless(k) { k.ring(14.5, 24, 9, 5.5); k.ring(33.5, 24, 9, 5.5); }, // 無盡：∞
+    pass(k) { // 通行證：集印帳
+      k.box(8, 3, 32, 42, 3); k.cut.box(12, 7, 24, 34, 2); k.ring(24, 19, 7.5, 3.6); k.box(15, 31, 18, 3.4, 1); k.box(15, 36.5, 12, 3.4, 1);
+    },
+    starter(k) { // 新手包：禮盒
+      k.box(6, 19, 36, 26, 2); k.box(3, 12, 42, 8, 2); k.cut.box(21.5, 12, 5, 33); k.box(22.5, 12, 3, 33);
+      k.ring(17.5, 7.5, 5, 3.4); k.ring(30.5, 7.5, 5, 3.4);
+    },
+    monthly(k) { // 月卡：剪票缺口的定期券
+      k.box(2, 11, 44, 26, 3); k.cut.dot(2, 24, 5.5); k.cut.dot(46, 24, 5.5);
+      for (let y = 14; y < 35; y += 5) k.cut.box(31, y, 2, 2.6);
+      k.cut.text('30', 18, 25, 14);
+    },
+    member(k) { // 道場會員：掛起來的木札
+      k.line([[15, 13], [24, 3], [33, 13]], 2.6); k.box(10, 12, 28, 33, 2); k.cut.box(14, 16, 20, 25, 1);
+      [20, 26.5, 33].forEach(y => k.box(17.5, y, 13, 3.2, 1));
+    },
+    account(k) { k.dot(24, 14, 9); k.box(6, 27, 36, 20, 14); }, // 帳號：人像
     ingot(k) { k.poly([[12, 11], [36, 11], [46, 38], [2, 38]]); k.cut.poly([[16, 16], [32, 16], [35, 25], [13, 25]]); k.poly([[18.5, 18.5], [29.5, 18.5], [31.5, 22.5], [16.5, 22.5]]); }
   };
   function uiIconPen(c) {
@@ -12341,7 +12355,7 @@
         // 跟師傅對打只記勝場，不算排位、不給金錠
         if (!save.vsBotWins || typeof save.vsBotWins !== 'object') save.vsBotWins = {};
         if (champ === 1 - vs.bot.side) { save.vsBotWins[vs.bot.level] = (save.vsBotWins[vs.bot.level] || 0) + 1; persist(); }
-        vsMatchRewards(false, champ === 1 - vs.bot.side); // 通行證點數、儲錢罐
+        vsMatchRewards(false, champ === 1 - vs.bot.side); // 通行證點數
       }
     } else {
       const firstNext = roundWinner >= 0 ? 1 - roundWinner : vs.placeOrder[1];
@@ -13842,7 +13856,7 @@
         if (!r.capped) {
           // 勝負以伺服器結算為準（賽後驗證可能推翻這支手機看到的結果）
           const won = r.winner !== undefined ? r.winner === lad.id : winner === lad.id;
-          seasonTxt = vsMatchRewards(true, won); // 通行證點數、儲錢罐
+          seasonTxt = vsMatchRewards(true, won); // 通行證點數
           // 連勝紀錄（成就頭銜用）：贏了 +1，輸或和局歸零
           if (!save.vsAch || typeof save.vsAch !== 'object') save.vsAch = { streak: 0, best: 0 };
           save.vsAch.streak = won ? (save.vsAch.streak || 0) + 1 : 0;
@@ -13854,7 +13868,7 @@
           try {
             const st = await walletSync();
             const g = st && st.gained;
-            if (g && g.gold > 0) seasonTxt = [seasonTxt, L(`御用金 +${g.gold}`, `御用金 +${g.gold}`, `Koban +${g.gold}`), g.piggy ? L(`儲錢罐 +${g.piggy}`, `貯金壺 +${g.piggy}`, `Jar +${g.piggy}`) : ''].filter(Boolean).join('　');
+            if (g && g.gold > 0) seasonTxt = [seasonTxt, L(`御用金 +${g.gold}`, `御用金 +${g.gold}`, `Koban +${g.gold}`)].filter(Boolean).join('　');
             if (g && Array.isArray(g.items)) g.items.forEach(k => { const [c, id] = k.split(':'); if (WALLET_CATS.includes(c)) gifts.push(vsCosItem(c, id)); });
           } catch (_) { /* 下次同步再領 */ }
         }
