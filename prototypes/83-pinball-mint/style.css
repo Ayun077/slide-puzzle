@@ -4348,3 +4348,30 @@ ul.tips li::before { content: ''; position: absolute; left: 1px; top: 0.55em; wi
 .marble-more { font-family: var(--font-body); margin: 6px 0 auto; font-size: 11px; text-align: left; }
 .marble-more summary { cursor: pointer; color: #7a5a35; padding: 6px 0; }
 .marble-mid:has(+ .marble-more) { margin-bottom: 0; }
+
+/* ---- 介面圖示（uiIcon）：取代難認的單字標籤 ---- */
+.ui-ico { width: 1.5em; height: 1.5em; vertical-align: -0.4em; display: inline-block; pointer-events: none; -webkit-user-drag: none; }
+.b-tab::before { display: none !important; }
+.bottom-tabs .b-tab .ui-ico { width: 27px; height: 27px; }
+.bottom-tabs .b-tab { padding-top: 4px; }
+.sign-key { display: inline-flex; align-items: center; justify-content: center; padding: 2px 6px; }
+.sign-key .ui-ico { width: 19px; height: 19px; }
+.sign-name-btn .ui-ico { width: 15px; height: 15px; margin-left: 4px; vertical-align: -2px; }
+.ingot-box:not(.koban-box) .ingot-nums small { display: none; }
+.sub-pill .ui-ico { display: block; width: 22px; height: 22px; margin: 0 auto 1px; }
+.brass-key { display: inline-flex; align-items: center; justify-content: center; }
+.brass-key .ui-ico { width: 22px; height: 22px; }
+.odo-tag .ui-ico { width: 17px; height: 17px; vertical-align: middle; }
+.tray-lbl .ui-ico { width: 18px; height: 18px; vertical-align: middle; }
+.gimmick-tag .ui-ico, .mutator-tag .ui-ico, .synergy-tag .ui-ico, .boss-tag .ui-ico { width: 15px; height: 15px; vertical-align: -3.5px; margin-right: 3px; }
+.nudge-btn .ui-ico { width: 36px; height: 36px; }
+.nudge-btn:disabled .ui-ico { opacity: 0.4; filter: grayscale(1); }
+.nudge-count .ui-ico { width: 24px; height: 24px; vertical-align: middle; margin-right: 2px; }
+.nudge-count { font-size: 13px; }
+.wrench-btn { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; }
+.wrench-btn .ui-ico { width: 22px; height: 22px; }
+.plunger-lbl .ui-ico { display: block; width: 38px; height: 38px; margin: 0 auto; }
+.hanko-seal .ui-ico { width: 34px; height: 34px; vertical-align: middle; }
+.parlor-map-btn .ui-ico { width: 20px; height: 20px; vertical-align: -5px; margin-right: 4px; }
+.parlor-mode-card b { font-size: 17px; }
+.parlor-mode-card b .ui-ico { width: 32px; height: 32px; vertical-align: -10px; margin-right: 7px; }
