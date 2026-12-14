@@ -792,6 +792,7 @@ const WANDS_CASES = [
     nodes: {
       w04_1: {
         title: "工棚裡的厚重黃銅殼",
+        decoys: ["丟進火堆燒一燒，鏽比較好敲掉","抱到門口往水泥地摔，摔裂最快"],
         desc: "挖到生鏽 105mm 砲彈，黃銅殼值三天工錢。房租正催繳，兩名工友圍觀你拆殼。",
         sceneHint: { bg: "workshop", caption: "廢鐵工棚・兩名工友圍觀 105mm 舊砲彈", crowd: 2, prop: "anvilBomb" },
         facts: [
@@ -806,6 +807,7 @@ const WANDS_CASES = [
       },
       w04_2: {
         title: "收購站打烊前",
+        decoys: ["拿鐵鎚敲頭部，把零件敲下來賣","夾上台鉗，把頭部那截硬轉下來"],
         desc: "砂輪機磨掉一層鏽，露出清楚的軍用序號，頭部的零件也還完整。工友催著：「快切，收購站要打烊了。」",
         sceneHint: { bg: "workshop", caption: "廢鐵工棚・工友催你快切", crowd: 2, prop: "anvilBomb" },
         facts: [

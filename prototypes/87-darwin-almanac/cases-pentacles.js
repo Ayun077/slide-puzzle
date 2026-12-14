@@ -778,6 +778,7 @@ const PENTACLES_CASES = [
     steps: {
       1: {
         title: "社區門口的免費二手沙發",
+        decoys: ["塞進後座一半，車門開著慢慢開","綁在車尾拖著走，皮面應該耐磨"],
         sceneHint: { bg: "highway", caption: "巷口路邊・雙人沙發架在無行李架轎車頂", actorX: 0.45, crowdCount: 1 },
         text: "皮沙發半小時內免費搬，叫貨車要一千五。朋友說放車頂兩人伸手壓住，開十公里就到。",
         choices: [
@@ -797,6 +798,7 @@ const PENTACLES_CASES = [
       },
       2: {
         title: "再兩個出口",
+        decoys: ["叫朋友爬出車窗，坐上沙發壓住","邊開邊左右蛇行，讓風從側面吹"],
         sceneHint: { bg: "highway", caption: "高架道路・兩人伸手壓著沙發", actorX: 0.54, crowdCount: 1 },
         text: "上了高架，車速拉到六十，沙發被風吹得一直往上掀，你和朋友伸手壓得很吃力。再兩個出口就到了。",
         choices: [

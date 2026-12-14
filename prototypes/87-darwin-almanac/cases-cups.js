@@ -454,6 +454,7 @@ const CUPS_CASES = [
     steps: {
       1: {
         title: "雙層欄杆之間",
+        decoys: ["撿根樹枝伸進鐵網，先戳戳鬃毛","朝牠丟顆小石頭，確認真的睡死"],
         sceneHint: { bg: "courtyard", caption: "猛獸區護欄・友人舉機圍觀", actorX: 0.45, crowdCount: 2 },
         text: "朋友打賭敢摸那頭打瞌睡的獅子就全買單。你已跨過第一道木欄，身後手機全舉著。",
         choices: [
@@ -473,6 +474,7 @@ const CUPS_CASES = [
       },
       2: {
         title: "乾燥壕溝邊緣",
+        decoys: ["沿壕溝繞到牠背後，從後面摸","蹲在壕溝邊學獅吼，叫牠走過來"],
         sceneHint: { bg: "courtyard", caption: "內側欄杆邊・朋友的手機全在錄影", actorX: 0.56, crowdCount: 2 },
         text: "貼到最後一道鐵網邊，獅子側躺不動，肚子一起一伏。朋友喊：「牠在睡啦，摸一下鬃毛就好，這攤我們全包！」",
         choices: [
