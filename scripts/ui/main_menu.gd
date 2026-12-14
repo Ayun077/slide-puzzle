@@ -213,6 +213,50 @@ func _header(title: String, back_to: Callable) -> void:
 	_content.add_child(top)
 
 
+## 頁首右上角的「？」：規則不放在頁面上，點了才看（2026-12-14 開發者：「文字量還是很多」）
+func add_ask(on_press: Callable) -> void:
+	var ask := Ui.button("？", Vector2(76, 76))
+	ask.pressed.connect(on_press)
+	_content.get_child(-1).add_child(ask)
+
+
+## 「？」的內容：一列一件事。rows 每項 [圖示（字串或做好的元件）, 說明, 右邊的數字（可空）, 數字前的圖示（可空）]
+func rule_sheet(title: String, rows: Array, body: String = "") -> void:
+	var Deco = load("res://scripts/ui/page_deco.gd")
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	for r in rows:
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 14)
+		var ic: Control = r[0] if r[0] is Control else Deco._icon(String(r[0]), 40.0)
+		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(ic)
+		var l := Ui.label(String(r[1]), 26, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(300 if r.size() > 2 else 400, 0)
+		h.add_child(l)
+		if r.size() > 3:
+			h.add_child(Deco._icon(String(r[3]), 36.0))
+		if r.size() > 2:
+			h.add_child(Ui.label(String(r[2]), 28, Ui.TEXT))
+		v.add_child(h)
+	_close_dialog()
+	_dialog = Ui.overlay(self, title, body, Ui.ACCENT, [[tr("知道了"), _close_dialog, Ui.ACCENT]], v)
+
+
+## 頁面裡可以點的小圖示：點一下才執行，拖著捲動頁面不算
+func on_tap(c: Control, cb: Callable) -> void:
+	c.mouse_filter = Control.MOUSE_FILTER_PASS
+	c.gui_input.connect(func(ev: InputEvent) -> void:
+		var mb := ev as InputEventMouseButton
+		if mb == null or mb.button_index != MOUSE_BUTTON_LEFT:
+			return
+		if mb.pressed:
+			c.set_meta("tap_from", mb.global_position)
+		elif c.has_meta("tap_from") and (c.get_meta("tap_from") as Vector2).distance_to(mb.global_position) < 16.0:
+			cb.call())
+
+
 ## 左上角金幣（主畫面另外在上面顯示總星數）
 func _coin_badge(with_stars: bool = false) -> Control:
 	if with_stars:
@@ -353,6 +397,7 @@ func show_cabin(area: String = "") -> void:
 	top.add_child(t)
 	top.add_child(_coin_badge())
 	_content.add_child(top)
+	add_ask(_camp_rules)
 	# 空間切換：屋內、屋外、擴建（閣樓／樹屋／船屋）、章節風景（湖邊／山頂／碼頭）
 	var tabs := GridContainer.new()
 	tabs.columns = 4
@@ -495,7 +540,7 @@ func show_cabin(area: String = "") -> void:
 				sb.pressed.connect(_buy_set.bind(sid))
 				body.add_child(sb)
 				# 2026-11-25：說明套組是什麼（玩家看不懂「家具套組」會換什麼）
-				var sl := Ui.label(tr("家具套組：屋內的床單、地毯、椅墊、窗簾換成這個主題的花色（家具本身不變）"), 18, Ui.DIM)
+				var sl := Ui.label(tr("床單、地毯、椅墊、窗簾換成這個花色"), 18, Ui.DIM)
 				sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				body.add_child(sl)
 	if _cabin_area in CabinItems.SCENES:
@@ -505,9 +550,6 @@ func show_cabin(area: String = "") -> void:
 		return
 	if _cabin_area == "out":
 		_camp_goal(body)
-	var earn := Ui.label(tr("每關第一次過關依分數拿金幣（10～100），買家具布置小屋"), 20, Ui.DIM)
-	earn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body.add_child(earn)
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -554,7 +596,7 @@ func _camp_goal(body: VBoxContainer) -> void:
 	if nx.is_empty():
 		txt = tr("所有地標都蓋好了！營地完成")
 	else:
-		txt = tr("下一個地標：「%s」・%s %d/%d 關") % [tr(String(nx["name"])), tr(String(nx["theme"])), int(nx["have"]), int(nx["total"])]
+		txt = tr("地標「%s」　%d / %d 關") % [tr(String(nx["name"])), int(nx["have"]), int(nx["total"])]
 	var gl := Ui.label(txt, 21, Ui.TEXT)
 	gl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(gl)
@@ -565,9 +607,15 @@ func _camp_goal(body: VBoxContainer) -> void:
 		bar.max_value = float(nx["total"])
 		bar.value = float(nx["have"])
 		body.add_child(bar)
-	var hl := Ui.label(tr("過關會在營地長出東西，每天有幾樣會熟（頭上冒泡泡），點一下就能採收。"), 18, Ui.DIM)
-	hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body.add_child(hl)
+
+
+## 營地右上角「？」
+func _camp_rules() -> void:
+	rule_sheet(tr("營地"), [
+		["flower", tr("過關，營地就會長出東西")],
+		["leaf", tr("冒泡泡的點一下就能採收")],
+		["coin", tr("第一次過關拿金幣，用來買家具")],
+	])
 
 
 func _on_camp_tap(what: String) -> void:
@@ -743,11 +791,18 @@ func _shop_card(it: Dictionary, pic: Array = []) -> Control:
 	Ui.fit_clip(l)
 	v.add_child(l)
 	# 家具回饋解謎（2026-11-25）：有加成的家具寫出效果
-	var perk: String = load("res://scripts/core/cabin_perks.gd").desc_of(String(it["id"]))
+	# 2026-12-14：每張卡重複整句太長 → 圖示＋「每關 1 次」，點一下看全文
+	var Perks = load("res://scripts/core/cabin_perks.gd")
+	var perk: String = Perks.desc_of(String(it["id"]))
 	if perk != "":
-		var pl := Ui.label(tr("解謎加成：%s") % tr(perk), 16, Ui.GOOD.darkened(0.15))
-		pl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		v.add_child(pl)
+		var pr := HBoxContainer.new()
+		pr.alignment = BoxContainer.ALIGNMENT_CENTER
+		pr.add_theme_constant_override("separation", 6)
+		pr.add_child(load("res://scripts/ui/page_deco.gd")._icon(Perks.icon_of(String(it["id"])), 34.0))
+		var pl := Ui.label(tr("每關 1 次"), 18, Ui.GOOD.darkened(0.15))
+		pr.add_child(pl)
+		on_tap(pr, func() -> void: Ui.toast(self, tr(perk)))
+		v.add_child(pr)
 	var price := int(it["price"])
 	var can := SaveData.store.gold() >= price
 	# 傳說家具不能用金幣買：寫出從哪裡拿（以前祭典家具會顯示「0 金幣」按了沒反應）
@@ -1265,9 +1320,7 @@ func show_daily() -> void:
 	_content.add_theme_constant_override("separation", 18)
 	_header(tr("每日挑戰"), show_main)
 	# 2026-12-14 開發者：「文字量還是很多」→ 計分、獎牌、次數規則收進右上角「？」，本頁只留圖示和短字
-	var ask := Ui.button("？", Vector2(76, 76))
-	ask.pressed.connect(_daily_rules)
-	_content.get_child(-1).add_child(ask)
+	add_ask(_daily_rules)
 	var today := Dates.today_utc()
 	if Session.daily_cache.get("date", "") != today:
 		# 關卡還在背景產生：先顯示準備中，好了自動換成正式畫面
@@ -1387,7 +1440,7 @@ func _daily_stamps(today: String) -> Control:
 		elif prize:
 			cell.add_child(Deco._icon(String(STAMP_ICONS[k]), 46))
 		if prize:
-			cell.gui_input.connect(_stamp_input.bind(k))
+			on_tap(cell, _stamp_prize.bind(k))
 		grid.add_child(cell)
 	var cc := CenterContainer.new()
 	cc.add_child(grid)
@@ -1395,10 +1448,7 @@ func _daily_stamps(today: String) -> Control:
 	return Deco.paper(v, Color("#fdf3e0"))
 
 
-func _stamp_input(ev: InputEvent, need: int) -> void:
-	var mb := ev as InputEventMouseButton
-	if mb == null or mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT:
-		return
+func _stamp_prize(need: int) -> void:
 	for s in DailyBonus.STAMPS:
 		if int(s[0]) == need:
 			Ui.toast(self, tr("集滿 %d 個章：%s") % [need, DailyBonus.reward_text(s[1])])
@@ -1407,20 +1457,10 @@ func _stamp_input(ev: InputEvent, need: int) -> void:
 ## 右上角「？」：獎牌門檻與規則
 func _daily_rules() -> void:
 	var Deco = load("res://scripts/ui/page_deco.gd")
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 12)
+	var rows := []
 	for m in [[1, 3900, 300], [2, 3800, 200], [3, 3500, 100]]:
-		var h := HBoxContainer.new()
-		h.add_theme_constant_override("separation", 16)
-		h.add_child(Deco.medal(int(m[0]), 60))
-		var l := Ui.label(tr("%d 分") % int(m[1]), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
-		l.custom_minimum_size = Vector2(150, 0)
-		h.add_child(l)
-		h.add_child(Deco._icon("coin", 36))
-		h.add_child(Ui.label(str(int(m[2])), 28, Ui.TEXT))
-		v.add_child(h)
-	_close_dialog()
-	_dialog = Ui.overlay(self, tr("怎麼算分"), tr("愛心多、拆得快，分數就高。\n每天 3 次，不能用道具。\n只記第一次完成的成績。"), Ui.ACCENT, [[tr("知道了"), _close_dialog, Ui.ACCENT]], v)
+		rows.append([Deco.medal(int(m[0]), 60), tr("%d 分") % int(m[1]), str(int(m[2])), "coin"])
+	rule_sheet(tr("怎麼算分"), rows, tr("愛心多、拆得快，分數就高。\n每天 3 次，不能用道具。\n只記第一次完成的成績。"))
 
 
 ## 本月月曆（UTC），完成的日子打勾

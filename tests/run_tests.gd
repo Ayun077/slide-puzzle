@@ -2280,7 +2280,7 @@ func _test_play_1125() -> void:
 		exp_ok = exp_ok and CI0.is_legend(String(id)) and CP.PERKS.has(id) and load("res://scripts/ui/pixel_deco.gd").SPR.has(String(id).trim_prefix("exp_"))
 	check(exp_ok, "森林探險登頂家具：傳說、有加成、有像素圖")
 	c.data["cabin"].append("exp_mushroom_lamp")
-	check(int(CP.active(c)["slot"]) == 1, "螢光蘑菇燈：每關第一次加暫存格免費")
+	check(int(CP.active(c)["slot"]) == 1, "螢光蘑菇燈：每關第一次托盤 +1 免費")
 	# 登頂：依序給下一件還沒有的探險家具，全部有了就不給
 	var t := SaveStore.new()
 	var got_order := []

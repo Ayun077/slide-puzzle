@@ -183,12 +183,25 @@ func _endless_week_best() -> int:
 
 
 ## 無限模式頁：規則、本週最佳、歷史最佳、開始、排行榜
+## 無限模式右上角「？」：得分一列一項
+func _endless_rules() -> void:
+	var fever: int = 3 if EndlessBoard.twist_of(endless_week())["id"] == "fever" else EndlessBoard.FEVER_AT
+	m.rule_sheet(tr("怎麼算分"), [
+		["blocks", tr("滑出一塊"), "+1"],
+		["star", tr("消一組"), "+10"],
+		["tower", tr("撐過 %d 排") % EndlessBoard.WAVE_ROWS, "+%d" % EndlessBoard.WAVE_BONUS],
+		["trophy", tr("全部清空"), "+50"],
+		["fire", tr("連擊 %d 次") % fever, "×2"],
+	], tr("連續消除，分數一路加倍。\n堆滿一列或愛心用完就結束。"))
+
+
 func show_endless() -> void:
-	m.help_once.call_deferred("endless")  # 第一次打開跳說明卡（2026-11-30）
+	# 2026-12-14：進場時本來就有教學卡，這頁不再先跳一張一樣的
 	_close()
 	m._clear()
 	m._content.add_theme_constant_override("separation", 16)
 	m._header(tr("無限模式"), m.show_challenges)  # 2026-12-01：入口收進「冒險」
+	m.add_ask(_endless_rules)
 	var e: Dictionary = SaveData.store.data["endless"]
 	m._content.add_child(Ui.label(tr("本週最佳 %s 分") % Scoring.comma(_endless_week_best()), 34, Ui.TEXT))
 	m._content.add_child(Ui.label(tr("歷史最佳 %s 分・玩了 %d 局") % [Scoring.comma(int(e.get("best", 0))), int(e.get("games", 0))], 24, Ui.DIM))
@@ -202,12 +215,10 @@ func show_endless() -> void:
 	td.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tv.add_child(td)
 	m._content.add_child(PageDeco.paper(tv, Color("#fde7cf")))
-	var fun := Ui.label(tr("連擊：連續消除分數一路翻倍（最多 ×5）\n狂熱時間：連擊 %d 次後，%d 步不掉新排、分數 ×2\n波次：每撐過 %d 排 +%d 分") % [3 if tw["id"] == "fever" else EndlessBoard.FEVER_AT, EndlessBoard.FEVER_LEN, EndlessBoard.WAVE_ROWS, EndlessBoard.WAVE_BONUS], 20, Ui.GOOD)
-	fun.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	m._content.add_child(fun)
-	var rules := Ui.label(tr("方塊會一直從上面掉下來：每滑出幾塊就掉一排，越後面掉得越快、顏色越多，還會出現炸彈和變色龍。盤面上方會預告下一排，可以提早叫它掉下來加分。托盤爆滿會丟掉一塊、扣一顆愛心；有一列堆滿或愛心用完就結束。\n滑出一塊 1 分、消一組 10 分、盤面和托盤都清空 50 分。同一週所有人遇到的方塊都一樣，看誰撐得最久！"), 22, Ui.TEXT)
-	rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	m._content.add_child(rules)
+	var art := CenterContainer.new()
+	art.custom_minimum_size = Vector2(0, 240)
+	art.add_child(PageDeco._icon("blocks", 176.0))
+	m._content.add_child(art)
 	var go := Ui.button(tr("開始！"), Vector2(0, 110), Ui.ACCENT)
 	go.pressed.connect(func() -> void:
 		Session.endless = {"week": endless_week()}

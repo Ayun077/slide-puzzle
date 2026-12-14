@@ -496,6 +496,18 @@ func _reward_label(r: Dictionary) -> String:
 	return tr("、").join(parts)
 
 
+## 通行證右上角「？」：經驗從哪裡來
+func _pass_rules() -> void:
+	m.rule_sheet(tr("經驗怎麼拿"), [
+		["star", tr("每顆新星星"), "+%d" % SeasonPass.XP_STAR],
+		["calendar_s", tr("每日挑戰"), "+%d" % SeasonPass.XP_DAILY],
+		["stamp", tr("今日委託"), "+%d" % SeasonPass.XP_VISITOR],
+		["tower", tr("探險每層"), "+%d" % SeasonPass.XP_TOWER],
+		["fire", tr("營火之夜"), "+%d" % SeasonPass.XP_NIGHT],
+		["lantern", tr("祭典關卡"), "+%d" % SeasonPass.XP_FESTIVAL],
+	], tr("每 %d 經驗升一級。\n每個月換一期。") % SeasonPass.XP_PER_TIER)
+
+
 func show_pass() -> void:
 	m.help_once.call_deferred("pass")  # 第一次打開跳說明卡（2026-11-30）
 	_close()
@@ -506,6 +518,7 @@ func show_pass() -> void:
 	m._clear()
 	m._content.add_theme_constant_override("separation", 12)
 	m._header(tr("季節通行證"), m.show_main)
+	m.add_ask(_pass_rules)
 	var lvl := SeasonPass.level(st)
 	var xp := int(p["xp"])
 	var season_nm := tr(Seasons.NAMES[Seasons.season_of(d)])
@@ -520,9 +533,6 @@ func show_pass() -> void:
 	bar.value = SeasonPass.XP_PER_TIER if lvl >= SeasonPass.TIERS else xp % SeasonPass.XP_PER_TIER
 	bar.show_percentage = false
 	m._content.add_child(bar)
-	var how := Ui.label(tr("新拿到的星星每顆 +%d、每日挑戰 +%d、營火之夜 +%d、訪客委託 +%d、森林探險每層 +%d、祭典關卡 +%d") % [SeasonPass.XP_STAR, SeasonPass.XP_DAILY, SeasonPass.XP_NIGHT, SeasonPass.XP_VISITOR, SeasonPass.XP_TOWER, SeasonPass.XP_FESTIVAL], 18, Ui.DIM)
-	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	m._content.add_child(how)
 	if not bool(p["premium"]) and Release.IAP:
 		var buy := Ui.button(tr("開通付費線　%s（第 15 級送傳說家具）") % Iap.price_label("pass"), Vector2(0, 76), Ui.ACCENT)
 		buy.add_theme_font_size_override("font_size", 22)
@@ -560,7 +570,7 @@ func show_pass() -> void:
 ## （左邊是等級節點和連線，右邊免費／付費兩張獎勵卡；能領的亮橘色、領過的蓋章、付費沒開通的上鎖）
 func _pass_pixel(p: Dictionary, lvl: int, xp: int, season_nm: String) -> void:
 	var d := today()
-	m._content.add_child(PageDeco.banner(tr("%s通行證") % season_nm, "star", tr("一個月一期・還剩 %d 天") % SeasonPass.days_left(d)))
+	m._content.add_child(PageDeco.banner(tr("%s通行證") % season_nm, "star", tr("還剩 %d 天") % SeasonPass.days_left(d)))
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 14)
 	var badge := Control.new()
@@ -599,9 +609,6 @@ func _pass_pixel(p: Dictionary, lvl: int, xp: int, season_nm: String) -> void:
 	tv.add_child(bar)
 	tv.add_child(Ui.label(tr("已滿級！") if maxed else tr("再 %d 經驗升到 %d 級") % [SeasonPass.XP_PER_TIER - into, lvl + 1], 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT))
 	m._content.add_child(PageDeco.paper(top))
-	var how := Ui.label(tr("新拿到的星星每顆 +%d、每日挑戰 +%d、營火之夜 +%d、訪客委託 +%d、森林探險每層 +%d、祭典關卡 +%d") % [SeasonPass.XP_STAR, SeasonPass.XP_DAILY, SeasonPass.XP_NIGHT, SeasonPass.XP_VISITOR, SeasonPass.XP_TOWER, SeasonPass.XP_FESTIVAL], 18, Ui.DIM)
-	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	m._content.add_child(how)
 	if not bool(p["premium"]) and Release.IAP:
 		var buy := Ui.button(tr("開通付費線　%s（第 15 級送傳說家具）") % Iap.price_label("pass"), Vector2(0, 76), Ui.ACCENT)
 		buy.add_theme_font_size_override("font_size", 22)
@@ -704,12 +711,17 @@ func _pass_card(track: String, k: int, p: Dictionary) -> Control:
 	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(tl)
-	var state := tr("點一下領取！") if can else (tr("✓ 已領取") if got else (tr("開通付費線才能領") if locked else tr("升到第 %d 級") % (k + 1)))
-	var sl := Ui.label(state, 16, Ui.ACCENT if can else (Ui.GOOD if got else Ui.DIM), HORIZONTAL_ALIGNMENT_LEFT)
-	sl.clip_text = true
-	sl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(sl)
+	# 2026-12-14：左邊已經有等級數字，不再每列寫「升到第 N 級」；付費沒開通只畫鎖頭
+	if can or got:
+		var sl := Ui.label(tr("點一下領取！") if can else tr("✓ 已領取"), 16, Ui.ACCENT if can else Ui.GOOD, HORIZONTAL_ALIGNMENT_LEFT)
+		sl.clip_text = true
+		sl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(sl)
+	elif locked:
+		var lk: Control = PageDeco._icon("lock", 34)
+		lk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(lk)
 	return b
 
 

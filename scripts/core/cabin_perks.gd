@@ -14,18 +14,18 @@ const PERKS := {
 	"fest_scarecrow": {"guard": true, "desc": "每關第一次撞牆不扣愛心"},
 	"fest_sakura_lantern": {"guard": true, "desc": "每關第一次撞牆不扣愛心"},
 	"fest_sakura_bonsai": {"free": "hint", "desc": "每關第一次提示免費"},
-	"fest_goldfish_lantern": {"free": "slot", "desc": "每關第一次加暫存格免費"},
+	"fest_goldfish_lantern": {"free": "slot", "desc": "每關第一次托盤 +1 免費"},
 	"fest_summer_fan": {"free": "undo", "desc": "每關第一次撤銷免費"},
-	"fest_snow_lantern": {"free": "slot", "desc": "每關第一次加暫存格免費"},
-	"exp_mushroom_lamp": {"free": "slot", "desc": "每關第一次加暫存格免費"},
+	"fest_snow_lantern": {"free": "slot", "desc": "每關第一次托盤 +1 免費"},
+	"exp_mushroom_lamp": {"free": "slot", "desc": "每關第一次托盤 +1 免費"},
 	"exp_star_hourglass": {"free": "undo", "desc": "每關第一次撤銷免費"},
 	"exp_owl_totem": {"free": "hint", "desc": "每關第一次提示免費"},
 	"pass_aurora_jar": {"free": "hint", "desc": "每關第一次提示免費"},
-	"pass_wishing_well": {"free": "slot", "desc": "每關第一次加暫存格免費"},
+	"pass_wishing_well": {"free": "slot", "desc": "每關第一次托盤 +1 免費"},
 	"pass_moon_chime": {"free": "undo", "desc": "每關第一次撤銷免費"},
 	"pass_fox_statue": {"guard": true, "desc": "每關第一次撞牆不扣愛心"},
 	"pass_windmill": {"free": "undo", "desc": "每關第一次撤銷免費"},
-	"code_motorbike": {"free": "slot", "desc": "每關第一次加暫存格免費"},  # 兌換碼限定（2026-11-25）
+	"code_motorbike": {"free": "slot", "desc": "每關第一次托盤 +1 免費"},  # 兌換碼限定（2026-11-25）
 	"code_stone_grandpa": {"guard": true, "desc": "每關第一次撞牆不扣愛心"},
 	"dev_statue": {"free": "hint", "desc": "每關第一次提示免費"},  # 開發者贊助包（2026-11-26）
 }
@@ -49,3 +49,9 @@ static func active(store) -> Dictionary:
 
 static func desc_of(id: String) -> String:
 	return String(PERKS.get(id, {}).get("desc", ""))
+
+
+## 加成的圖示：免費的那個道具，或擋撞牆的愛心
+static func icon_of(id: String) -> String:
+	var p: Dictionary = PERKS.get(id, {})
+	return {"hint": "bulb", "undo": "undo", "slot": "slot"}.get(String(p.get("free", "")), "heart")
