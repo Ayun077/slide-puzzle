@@ -870,7 +870,12 @@ function renderPlayNode() {
 
   state.isAnimating = false;
   dom.stageStatus.classList.add("hidden");
-  if (typeof SceneStage !== "undefined") {
+  // 2026-12-15：有木刻版畫的題目改用木刻，不跑舊的火柴人場景
+  const woodcutSvg = typeof WoodcutArt !== "undefined" ? WoodcutArt.render(state.currentCaseId, state.currentNodeId) : null;
+  setWoodcut(woodcutSvg);
+  if (woodcutSvg) {
+    if (typeof SceneStage !== "undefined" && SceneStage.stop) SceneStage.stop();
+  } else if (typeof SceneStage !== "undefined") {
     const hint = node.sceneHint
       ? { ...node.sceneHint, caseId: state.currentCaseId, stepId: state.currentNodeId }
       : { caseId: state.currentCaseId, stepId: state.currentNodeId };
@@ -935,6 +940,24 @@ function handleGuess(picked, clickedBtn, truth) {
   reveal.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
+function setWoodcut(svg) {
+  const frame = document.getElementById("stageFrame");
+  if (!frame) return;
+  let box = document.getElementById("woodcutStage");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "woodcutStage";
+    box.className = "woodcut-stage";
+    frame.appendChild(box);
+  }
+  frame.classList.toggle("has-woodcut", Boolean(svg));
+  box.innerHTML = svg || "";
+}
+
+function isWoodcutNow() {
+  return typeof WoodcutArt !== "undefined" && WoodcutArt.has(state.currentCaseId, state.currentNodeId);
+}
+
 function handleChoice(choice, clickedBtn) {
   if (state.isAnimating) return;
 
@@ -988,7 +1011,22 @@ function handleChoice(choice, clickedBtn) {
     renderPlayNode();
   };
 
-  if (typeof SceneStage !== "undefined" && (animKey || choice.actionHint)) {
+  if (isWoodcutNow()) {
+    // 木刻畫面：蓋一下印章的震動就揭曉，不跑火柴人動畫
+    state.isAnimating = true;
+    dom.choiceList.querySelectorAll(".choice-btn").forEach((b) => {
+      b.disabled = true;
+      if (b === clickedBtn) b.classList.add("is-acting");
+    });
+    const frame = document.getElementById("stageFrame");
+    if (frame) {
+      frame.classList.remove("is-stamp");
+      void frame.offsetWidth;
+      frame.classList.add("is-stamp");
+    }
+    SoundFX.playClick();
+    setTimeout(resolveOutcome, 520);
+  } else if (typeof SceneStage !== "undefined" && (animKey || choice.actionHint)) {
     state.isAnimating = true;
     SoundFX.playClick();
     dom.stageStatus.classList.remove("hidden");
