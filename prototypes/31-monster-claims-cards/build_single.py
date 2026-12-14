@@ -58,7 +58,7 @@ def main() -> None:
     # 單檔版沒有大廳：拿掉返回大廳的連結
     # 單檔版沒有大廳：拿掉返回大廳的連結
     html = html.replace('<a href="../index.html" class="btn">返回大廳</a>', '')
-    html = html.replace('<a href="../index.html" class="btn">回到大廳</a>', '')
+    html = html.replace('<a href="../index.html">回到大廳</a>', '')
     assert "../" not in html, "還有指向上層資料夾的路徑"
 
     OUT.mkdir(exist_ok=True)

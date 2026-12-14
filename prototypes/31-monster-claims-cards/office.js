@@ -145,7 +145,7 @@ const HOLIDAYS = [
       } },
       { id: 'xmasSock', who: 'king', nodes: {
         start: { mood: 'stern', text: '「媽媽堅持在王座旁掛聖誕襪，說會有人從煙囪進來。……勇者會不會也從煙囪進來？」',
-          left: { label: '把煙囪封死', fx: { g: -1, t: -1 }, after: '煙囪封死了，整座城堡的暖氣也跟著封死了。工程費 1G。', next: 'wish' },
+          left: { label: '把煙囪封死', fx: { g: -1, t: -1 }, after: '煙囪封死了，整座城堡的暖氣也跟著封死了。工程費自己付。', next: 'wish' },
           right: { label: '投保「煙囪入侵險」', fx: { g: -2, c: 1 }, after: '勇者沒來，聖誕老人來了，被骷髏衛兵當成入侵者扣在地牢。', next: 'wish' } },
         wish: { who: 'mom', mood: 'happy', text: '「我兒子每年都寫信給聖誕老人。今年他許願『勇者不要來』。保險公司能不能幫他實現？」',
           left: { label: '這不在承保範圍', fx: { c: -1 }, after: '媽媽把信收回圍裙口袋：「那我自己織一件刀槍不入的毛衣給他。」保戶覺得窗口太冷淡，有一位退保。', next: null },
