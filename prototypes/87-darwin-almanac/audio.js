@@ -10,7 +10,13 @@ const SoundFX = (() => {
   const BGM_VOLUME = 0.36;
 
   let ctx = null;
-  let muted = false;
+  let master = null; // 全部音效先過這顆總音量
+  const VOLUME_KEY = "darwin_almanac_v1_volume";
+  let level = (() => {
+    const v = parseFloat(localStorage.getItem(VOLUME_KEY));
+    return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.8;
+  })();
+  let muted = level <= 0;
 
   const bgmPool = {};
   const fadeTimers = {};
@@ -24,6 +30,9 @@ const SoundFX = (() => {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return null;
       ctx = new AudioCtx();
+      master = ctx.createGain();
+      master.gain.value = level;
+      master.connect(ctx.destination);
     }
     if (ctx.state === "suspended") {
       ctx.resume().catch(() => {});
@@ -56,7 +65,7 @@ const SoundFX = (() => {
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
     osc.connect(gain);
-    gain.connect(audio.destination);
+    gain.connect(master);
 
     osc.start(now);
     osc.stop(now + duration + 0.02);
@@ -109,7 +118,7 @@ const SoundFX = (() => {
     g.gain.value = 0.06;
     noise.connect(filter);
     filter.connect(g);
-    g.connect(audio.destination);
+    g.connect(master);
     noise.start();
 
     playTone(523.25, 0.14, "sine", 0.04, 0.03);
@@ -172,13 +181,13 @@ const SoundFX = (() => {
       playPromise
         .then(() => {
           audioUnlocked = true;
-          fadeTrack(sceneKey, BGM_VOLUME, 750, false);
+          fadeTrack(sceneKey, BGM_VOLUME * level, 750, false);
           if (onSuccess) onSuccess();
         })
         .catch(() => {});
     } else {
       audioUnlocked = true;
-      fadeTrack(sceneKey, BGM_VOLUME, 750, false);
+      fadeTrack(sceneKey, BGM_VOLUME * level, 750, false);
       if (onSuccess) onSuccess();
     }
   }
@@ -249,6 +258,24 @@ const SoundFX = (() => {
     return muted;
   }
 
+  // 音量 0～1；拉到 0 等於靜音，從 0 拉上來會自動恢復
+  function setVolume(v) {
+    level = Math.max(0, Math.min(1, v));
+    try { localStorage.setItem(VOLUME_KEY, String(level)); } catch {}
+    if (master) master.gain.value = level;
+    if (level <= 0 && !muted) toggleMute();
+    else if (level > 0 && muted) toggleMute();
+    else if (!muted) {
+      const a = bgmPool[currentScene];
+      if (a && !fadeTimers[currentScene]) a.volume = BGM_VOLUME * level;
+    }
+    return level;
+  }
+
+  function getVolume() {
+    return level;
+  }
+
   function isMuted() {
     return muted;
   }
@@ -275,5 +302,7 @@ const SoundFX = (() => {
     setBGMScene,
     toggleMute,
     isMuted,
+    setVolume,
+    getVolume,
   };
 })();
