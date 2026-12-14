@@ -1,0 +1,62 @@
+// 新手手習：打完第一珠 → 認釘位 → 認零件 → 自己裝 → 升星 → 拍台
+// 用法：node sim/tutorial.test.mjs
+import { readFileSync } from 'node:fs';
+import { loadShowaHeadless } from './headless.mjs';
+
+const R = new URL('../', import.meta.url);
+const GAME = readFileSync(new URL('game.js', R), 'utf8');
+const HTML = readFileSync(new URL('index.html', R), 'utf8');
+let bad = 0;
+const ok = (c, m) => { console.log(`${c ? 'OK ' : 'NG '} ${m}`); if (!c) bad += 1; };
+const fresh = () => {
+  const api = loadShowaHeadless(GAME, HTML, { save: { tutorialDone: false, playerName: 'test', storySeen: { prologue: 1 } } });
+  api.startStage(0, 'campaign', true);
+  return api;
+};
+
+{
+  const api = fresh();
+  ok(api.run.coachStep === 1, '新玩家進第一關，手習從第 1 步開始');
+  api.launchFromPlunger(0.6);
+  ok(api.run.coachAwaitLand, '發射後先收起提示，等珠子落袋');
+  for (let i = 0; i < 120 * 60 && api.run.balls.length; i++) api.stepPhysics(1 / 120);
+  ok(api.run.coachStep === 2, '第一珠落袋後開始認釘位');
+
+  api.coachGo(4);
+  const peg = api.run.pegs.find(p => p.type === 'empty');
+  peg.type = 'gold'; api.run.inventory.gold = 0;
+  api.coachPlaced(peg);
+  ok(api.run.coachStep === 5 && api.run.inventory.gold === 1, '裝好零件：送一個同款、進升星步驟');
+  ok(api.coachStarPeg() === peg, '升星提示指著剛裝好的零件');
+  ok(api.soloStarUp(peg, 'gold') && peg.level === 2 && api.run.coachStep === 6, '升成 ★2 後進最後一步');
+}
+{
+  const api = fresh();
+  api.save.tutorialBonusUsed = true;
+  api.coachGo(4);
+  const peg = api.run.pegs.find(p => p.type === 'empty');
+  peg.type = 'gold'; api.run.inventory.gold = 0;
+  api.coachPlaced(peg);
+  ok(api.run.coachStep === 6, '手上沒有同款可疊：跳過升星，不會卡住');
+}
+{
+  const api = fresh();
+  api.coachGo(4);
+  const peg = api.run.pegs.find(p => p.type === 'empty');
+  peg.type = 'plank';
+  api.coachPlaced(peg);
+  ok(api.run.coachStep === 6, '裝的是導板（不能點擊升星）：跳過升星');
+}
+{
+  const api = fresh();
+  api.run.coachStep = 0;
+  const peg = api.run.pegs.find(p => p.type === 'empty');
+  peg.type = 'gold';
+  api.coachPlaced(peg);
+  ok(api.run.coachStep === 0, '略過手習後，裝零件不會再跳提示');
+  ok(Object.values(api.PARTS).every(p => p.desc && p.descJa && p.descEn), '每種零件都有三語說明');
+  ok(api.PEG_KINDS.every(k => k.zh.length === 2 && k.ja.length === 2 && k.en.length === 2), '四種釘位都有三語說明');
+  ok(api.toHans('裝上零件升星，盤面下方連擊會麼齊') === '装上零件升星，盘面下方连击会么齐', '簡中對照表沒有錯位');
+}
+console.log(bad ? `\n${bad} 項沒過` : '\n全部通過');
+process.exit(bad ? 1 : 0);
