@@ -3061,10 +3061,17 @@ func _test_guide_pace() -> void:
 	for lang in ["en", "ja", "es", "ko"]:
 		var tbl: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/%s.json" % lang))
 		for k in OB.HELP:
-			for txt in [String(OB.HELP[k][1]), String(OB.HELP[k][2])]:
+			for txt in [String(OB.HELP[k][1]), String(OB.HELP[k][2]), String(OB.HELP[k][3])]:
 				if not tbl.has(txt):
 					untr.append(lang + ":" + txt.left(6))
 	check(untr.is_empty(), "遊戲說明都有英日西韓翻譯（缺：%s）" % [untr])
+	# 2026-12-14 開發者：文字太多 → 跳出來的說明卡只給一句話，完整說明留在設定
+	var short_bad := []
+	for k in OB.HELP:
+		var one := String(OB.HELP[k][3]) if OB.HELP[k].size() > 3 else ""
+		if one == "" or "\n" in one or one.length() > 22:
+			short_bad.append(k)
+	check(short_bad.is_empty(), "每張說明卡都有一句話版（22 字內、不換行）（不合：%s）" % [short_bad])
 
 
 ## 2026-12-01 開發者：過關讓營地長出東西；主線難度以「卡一下、想通、過關」為主

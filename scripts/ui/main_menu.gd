@@ -1982,7 +1982,7 @@ func _show_unlock_guide() -> void:
 	var spec: Array = Onboarding.UNLOCK_GUIDE.get(feat, ["star", ""])
 	var text := String(spec[1])
 	if Onboarding.HELP.has(feat):
-		text = String(Onboarding.HELP[feat][2])  # 2026-11-30：解鎖卡直接給完整說明，點「去看看」就不再跳一次
+		text = String(Onboarding.HELP[feat][3])  # 解鎖卡給一句話（2026-12-14），點「去看看」就不再跳一次；完整說明在設定 →「遊戲說明」
 		Onboarding.take_help(st, feat)
 	SaveData.save_data()
 	var go := _unlock_open(feat)
@@ -2015,10 +2015,15 @@ func help_gate(key: String, then: Callable) -> bool:
 	return true
 
 
-func _show_help_card(key: String, on_ok: Callable) -> void:
+## full = false：只給一句話＋「看更多」（第一次打開功能時跳的卡）；true：完整說明（設定 →「遊戲說明」）
+## 2026-12-14 開發者：文字太多 → 跳出來的卡縮成一句
+func _show_help_card(key: String, on_ok: Callable, full: bool = false) -> void:
 	var spec: Array = Onboarding.HELP[key]
 	_close_dialog()
-	_dialog = Ui.overlay(self, tr(String(spec[1])), tr(String(spec[2])), Ui.ACCENT, [[tr("知道了"), on_ok, Ui.ACCENT]], _help_icon(String(spec[0])))
+	var btns: Array = [[tr("知道了"), on_ok, Ui.ACCENT]]
+	if not full:
+		btns.append([tr("看更多"), _show_help_card.bind(key, on_ok, true)])
+	_dialog = Ui.overlay(self, tr(String(spec[1])), tr(String(spec[2 if full else 3])), Ui.ACCENT, btns, _help_icon(String(spec[0])))
 
 
 func _help_icon(kind: String) -> Control:
@@ -2048,7 +2053,7 @@ func show_help() -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if PixelUi.has_icon(String(spec[0])):
 			b.icon = PixelUi.icon_scaled(String(spec[0]), 40)
-		b.pressed.connect(_show_help_card.bind(String(key), _close_dialog))
+		b.pressed.connect(_show_help_card.bind(String(key), _close_dialog, true))
 		grid.add_child(b)
 
 
