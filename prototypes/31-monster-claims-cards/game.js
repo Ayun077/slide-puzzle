@@ -894,6 +894,7 @@ function officeRunEnd(kind, isNew) {
 }
 
 // 辦公桌布置：每類第一件是預設；豪華版限定的跟著豪華包走
+const DECOR_ART = window.DESK_DECOR_ART || (() => '');
 function decorOwned(it) {
   if (it.pro) return PLATFORM.isPro();
   if (it.set) return store.get(SKU_KEY + 'set_' + it.set) === '1';
@@ -909,6 +910,7 @@ function applyDecor(tryId = null) {
   // tryId：布置頁「試穿」中的物品，只暫時套用，不存檔
   const t = tryId && OFFICE.DECOR.find(d => d.id === tryId);
   Object.keys(OFFICE.DECOR_CATS).forEach(c => { document.documentElement.dataset[`d${c[0].toUpperCase()}${c.slice(1)}`] = (t && t.cat === c ? t.id : decorOn(c)) || ''; });
+  if ($('lampSlot')) $('lampSlot').innerHTML = DECOR_ART(document.documentElement.dataset.dLamp);
 }
 
 // ---------- 3D 實體理賠辦公桌、廣播跑馬燈與展開抽屜 ----------
@@ -3762,7 +3764,7 @@ function claimMail() {
 function ofDecor() {
   const o = loadOffice();
   const r = careerRank();
-  const pv = `<div class="of-pv"><div class="pv-card"><span class="pv-stamp ok">${T('核准')}</span><span class="pv-stamp deny">${T('駁回')}</span><span class="pv-stamp clause">${T('依條款')}</span></div><div class="pv-lamp"></div></div>`;
+  const pv = `<div class="of-pv"><div class="pv-ava">${portrait('goblin', 'happy')}</div><div class="lamp-slot">${DECOR_ART(document.documentElement.dataset.dLamp)}</div><div class="pv-text">${T('理賠申請')}</div><span class="pv-stamp ok">${T('核准')}</span><span class="pv-stamp deny">${T('駁回')}</span></div>`;
   const cats = Object.entries(OFFICE.DECOR_CATS).map(([c, name]) => {
     const on = decorOn(c);
     const hol = activeHoliday();
@@ -3775,7 +3777,7 @@ function ofDecor() {
       else if (d.set) { tag = T('節慶組'); cls = ' pro set'; }
       else { tag = `${ic('i-gold')}${d.price}`; cls = o.cash >= d.price ? ' buy' : ' poor'; }
       if (d.id === ofState.tryOn) cls += ' trying';
-      return `<button type="button" class="of-item${cls}" data-decor="${d.id}" title="${esc(d.desc)}"><i class="sw sw-${d.id}"></i><b>${d.name}</b><span>${tag}</span></button>`;
+      return `<button type="button" class="of-item${cls}" data-decor="${d.id}" title="${esc(d.desc)}"><i class="sw">${DECOR_ART(d.id)}</i><b>${d.name}</b><span>${tag}</span></button>`;
     }).join('');
     return `<div class="of-cat"><div class="of-sec">${name}</div><div class="of-items">${items}</div></div>`;
   }).join('');

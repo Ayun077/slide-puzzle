@@ -24,7 +24,6 @@ body { background: var(--night-2); }
 body::before { display: none; }
 #frame { background: var(--night); box-shadow: none; }
 .app { padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px)); gap: 8px; }
-.lamp-glow { opacity: .5; }
 
 /* ---------- 上方：拿掉外框，只留三顆大數字 ---------- */
 .board.hud-top { padding: 0; border: 0; background: none; box-shadow: none; backdrop-filter: none; gap: 6px; }
