@@ -8067,3 +8067,204 @@ html[data-lang="en"] #rulesOverlay .rules-actions > button { font-size: 14px; le
 html[data-lang="en"] #rulesOverlay .rule-item-title { font-size: 14.5px; }
 html[data-lang="ja"] #stampOverlay .ledger-note { white-space: normal; line-height: 1.25; }
 html[data-lang="en"] #stampOverlay .ledger-month .month-head { font-size: 7.5px; letter-spacing: -0.05em; overflow: visible; }
+
+/* =========================================================
+   2026-12-14：明亮線稿（二）——其餘彈窗：夜巡、雲端存檔、結案、失敗、點燈、天明、妖怪現身、
+   稱號／餵食／留聲機／道具袋小面板、教學、劇情對話框、盤面提示、模擬購買
+   ========================================================= */
+#nightOverlay, #cloudOverlay, #victoryOverlay, #failOverlay, #lampOverlay, #dawnOverlay, #storyOverlay,
+.yokai-appear-card, .home-rank-popover, .cat-feed-pop, .home-record-pop, .item-pop, .tutorial-coach, .hint-toast, .ad-sim-card {
+  --inkk: #17100d;
+  --lt-ink2: #55432f;
+  --hand: "LXGW WenKai TC", "DFKai-SB", var(--font-serif);
+}
+
+/* 木框 */
+#nightOverlay .modal-card,
+#cloudOverlay .modal-card,
+.letter-card,
+.ad-sim-card {
+  border: 13px solid transparent;
+  border-image: url(assets/ink/frame_lt.webp?v=3) 30 / 13px stretch;
+  border-radius: 0;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+}
+#nightOverlay .modal-card,
+#cloudOverlay .modal-card { background: #976a40 url(assets/ink/wall_lt.webp?v=3) 50% 0 / cover padding-box; }
+#nightOverlay .modal-card { max-height: 94dvh; }
+#nightOverlay, #cloudOverlay { padding: 8px; }
+.letter-card,
+.ad-sim-card { background: #faf1d8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px padding-box; }
+.letter-card { padding: 18px 14px 14px; }
+.letter-card::before { display: none; }
+#nightOverlay .modal-header,
+#cloudOverlay .modal-header { border: 0; border-radius: 0; background: #8c5f37 url(assets/ink/plank_lt.webp?v=3) 50% 50% / 100% 100%; box-shadow: none; }
+#nightOverlay .modal-header::after,
+#cloudOverlay .modal-header::after { display: none; }
+#nightOverlay .modal-header h2,
+#cloudOverlay .modal-header h2 { font-family: var(--hand); font-size: 21px; font-weight: 700; color: #faf1d8; text-shadow: none; }
+
+/* 線框：紙牌、按鈕、小面板 */
+#nightOverlay .seal-close, #cloudOverlay .seal-close,
+#nightOverlay .primary-btn, #cloudOverlay .primary-btn, #cloudOverlay .secondary-btn,
+.letter-card .primary-btn, .letter-card .secondary-btn,
+.letter-card .lore-box, .letter-card .aftermath-box, .letter-card .keep-box, .letter-card .unlock-box, .letter-card .dawn-gain, .letter-card .gain-row span,
+#nightOverlay .nr-route, #nightOverlay .nr-st, #nightOverlay .nr-rw div,
+.cloud-notice, .cloud-slot,
+.home-rank-popover, .cat-feed-pop, .home-record-pop, .item-pop,
+.cfp-btn, .cfp-shop-go, .hrp-rec, .hrp-shop, .ip-row,
+.yokai-appear-card, .app-shell .tutorial-coach, .tut-next-btn,
+.app-shell .hint-toast, .ad-sim-btn,
+#storyOverlay .vn-box[data-kind], #storyOverlay .vn-next {
+  border: 5px solid transparent !important;
+  border-image: url(assets/ink/line.webp) 20 / 5px stretch !important;
+  border-radius: 0 !important;
+  background-clip: padding-box !important;
+  background-origin: padding-box !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+#nightOverlay .seal-close,
+#cloudOverlay .seal-close { background: #c83c32 padding-box !important; transform: rotate(3deg); }
+#nightOverlay .primary-btn, #cloudOverlay .primary-btn, .letter-card .primary-btn, .ad-sim-btn.primary, .tut-next-btn, #storyOverlay .vn-next {
+  background: #c83c32 padding-box !important;
+  color: #fff6e6 !important;
+  font-family: var(--hand);
+  font-weight: 700;
+}
+#cloudOverlay .secondary-btn, .letter-card .secondary-btn, .ad-sim-btn:not(.primary) {
+  background: #fffaf0 padding-box !important;
+  color: var(--inkk) !important;
+  font-family: var(--hand);
+  font-weight: 700;
+}
+#nightOverlay .primary-btn::before, #nightOverlay .primary-btn::after,
+#cloudOverlay .primary-btn::before, #cloudOverlay .primary-btn::after,
+.letter-card .primary-btn::before, .letter-card .primary-btn::after { display: none; }
+
+/* 夜巡 */
+#nightOverlay .washi-scroll { padding: 12px 10px; background: none; scrollbar-color: #c83c32 #5f3a1c; }
+#nightOverlay .nr-sec { color: #faf1d8; font-family: var(--hand); font-size: 17px; font-weight: 700; }
+#nightOverlay .nr-sec::before { width: 7px; height: 17px; border: 1.5px solid var(--inkk); background: #c83c32; }
+#nightOverlay .nr-sec small { color: #f0dfb8; }
+#nightOverlay .nr-route, #nightOverlay .nr-st, #nightOverlay .nr-rw div { background: #faf1d8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px; }
+#nightOverlay .nr-route { padding: 12px 4px 7px; }
+#nightOverlay .nr-rope { top: 32px; left: 18px; right: 18px; height: 4px; background: linear-gradient(90deg, #c83c32 0 var(--p), rgba(23, 16, 13, 0.3) var(--p)); }
+#nightOverlay .nr-n i { border: 2px solid var(--inkk); background: #faf1d8; color: var(--inkk); }
+#nightOverlay .nr-n.done i { background: #c83c32; color: #fff; }
+#nightOverlay .nr-n small, #nightOverlay .nr-cap, #nightOverlay .nr-st .t span, #nightOverlay .nr-rw div { color: #43331f; }
+#nightOverlay .yl { border: 2px solid var(--inkk); }
+#nightOverlay .nr-st { padding: 6px 8px; color: var(--inkk); }
+#nightOverlay .nr-st.on { background: #ffe3d2; }
+#nightOverlay .nr-st.lock { opacity: 1; background: #d9c39c; }
+#nightOverlay .nr-st.lock .no, #nightOverlay .nr-st.lock .t b, #nightOverlay .nr-st.lock .r { color: #6b5640; }
+#nightOverlay .nr-st .no { border: 2px solid var(--inkk); border-radius: 0; }
+#nightOverlay .nr-st.on .no { border-color: #c83c32; background: #c83c32; color: #fff6e6; }
+#nightOverlay .nr-st .t b { font-family: var(--hand); font-size: 16px; font-weight: 700; }
+#nightOverlay .nr-st .r { color: #a52a22; }
+#nightOverlay .nr-rw div { padding: 6px 2px 5px; }
+#nightOverlay .nr-rw div.got { background: #ffe3d2; }
+#nightOverlay .nr-foot { padding: 9px 10px 10px; border-top: 3px solid var(--inkk); background: #8c5f37; }
+#nightOverlay .nr-foot span { color: #faf1d8; font-weight: 700; }
+#nightOverlay .nr-foot .primary-btn { height: 50px; font-size: 19px; }
+
+/* 結案、失敗、點燈、天明 */
+.letter-card .victory-badge,
+.letter-card .fail-badge { border: 2px solid var(--inkk); border-radius: 0; background: #c83c32; color: #fff6e6; transform: rotate(-1.5deg); }
+.letter-card .victory-title,
+.letter-card .fail-title { font-family: var(--hand); font-size: 25px; font-weight: 700; color: var(--inkk); }
+.letter-card .fail-title { color: #b8232c; }
+.letter-card .fail-desc { color: #43331f; }
+.letter-card .lore-box, .letter-card .aftermath-box, .letter-card .keep-box, .letter-card .unlock-box, .letter-card .dawn-gain, .letter-card .gain-row span { background: #fffaf0; color: #2c1f12; }
+.letter-card .lore-box-label, .letter-card .aftermath-label { font-family: var(--hand); font-size: 14px; font-weight: 700; }
+.letter-card .unlock-box .no { border: 2px solid var(--inkk); color: var(--inkk); }
+.letter-card .modal-actions .primary-btn, .letter-card .modal-actions .secondary-btn, .letter-card .two-btn > button, .letter-card .dawn-btns > button { min-height: 50px; height: auto; padding: 4px 6px; font-size: 16px; line-height: 1.25; }
+.letter-card .yl { border: 2.5px solid var(--inkk); }
+.letter-card .dawn-btns small { color: #55432f; }
+.letter-card .dawn-stats { color: #55432f; }
+.dawn-stamp { border: 3px solid var(--inkk); background: #c83c32; box-shadow: inset 0 0 0 3px #faf1d8; font-family: var(--hand); }
+
+/* 雲端存檔 */
+#cloudOverlay .cloud-body { margin: 10px; padding: 12px; border: 5px solid transparent; border-image: url(assets/ink/line.webp) 20 / 5px stretch; background: #faf1d8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px padding-box; }
+#cloudOverlay .cloud-desc, #cloudOverlay .cloud-slot-sum, #cloudOverlay .cloud-email { color: var(--inkk); }
+#cloudOverlay .cloud-desc.cloud-warn { color: #b8232c; }
+#cloudOverlay .cloud-fine, #cloudOverlay .cloud-status, #cloudOverlay .cloud-slot-time, #cloudOverlay .cloud-danger { color: #55432f; }
+#cloudOverlay .cloud-slot, #cloudOverlay .cloud-notice { background: #fffaf0; }
+#cloudOverlay .cloud-tag { border: 2px solid var(--inkk); background: #c83c32; color: #fff6e6; }
+#cloudOverlay .modal-actions > button { min-height: 48px; height: auto; padding: 4px 8px; font-size: 16px; line-height: 1.25; }
+
+/* 小面板 */
+.home-rank-popover, .cat-feed-pop, .home-record-pop, .item-pop { background: #faf1d8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px; color: var(--inkk); }
+.rank-pop-title, .cfp-head, .hrp-head, .ip-head { color: var(--inkk); font-family: var(--hand); font-size: 15px; font-weight: 700; letter-spacing: 0.04em; }
+.cfp-head span, .hrp-head span { color: #a52a22; font-weight: 700; white-space: nowrap; }
+.rank-pop-desc, .cfp-daily, .cfp-empty, .hrp-note, .ip-note { color: #55432f; font-size: 11.5px; }
+.rank-tier { border-radius: 0; color: #43331f; font-size: 12.5px; }
+.rank-tier.cur { background: #c83c32; color: #fff6e6; }
+.cfp-bar { height: 11px; border: 2px solid var(--inkk); border-radius: 0; background: #fffaf0; }
+.cfp-bar i { border-radius: 0; background: #c83c32; }
+.cfp-buff { border-radius: 0; background: #39507f; color: #fff6e6; }
+.cfp-btn, .hrp-rec, .ip-row { background: #fffaf0; color: var(--inkk); }
+.cfp-btn small, .ip-name small { color: #55432f; }
+.hrp-rec em, .ip-n { color: #a52a22; font-weight: 700; }
+.hrp-rec.is-on { background: #ffe3d2; }
+.ip-row { margin-bottom: 4px; padding: 4px 7px; }
+.ip-row.is-off { opacity: 1; background: #e3d2ae; }
+.ip-row.is-off .ip-name, .ip-row.is-off .ip-n, .ip-row.is-off small { color: #7a6750; }
+.cfp-shop-go, .hrp-shop { min-height: 40px; background: #8c5f37; color: #faf1d8; font-family: var(--hand); font-size: 14px; }
+
+/* 妖怪現身 */
+.yokai-appear-card { background: #faf1d8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px; color: var(--inkk); }
+.yokai-appear-card .yokai-appear-name { font-family: var(--hand); color: var(--inkk); }
+.yokai-appear-card .yokai-appear-line, .yokai-appear-card .yokai-appear-rule { color: #43331f; }
+
+/* 教學、盤面提示 */
+.app-shell .tutorial-coach { background: #faf1d8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px; }
+.app-shell .tut-msg { color: var(--inkk); }
+.app-shell .tut-step-badge { border: 2px solid var(--inkk); border-radius: 0; background: #c83c32; color: #fff6e6; }
+.app-shell .tut-skip-btn { color: #55432f; }
+.app-shell .hint-toast { background: #faf1d8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px; color: var(--inkk); font-size: 13px; font-weight: 600; }
+
+/* 劇情對話框 */
+#storyOverlay .vn-box[data-kind] { background: #faf1d8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px; color: #1f150e; }
+#storyOverlay .vn-box[data-kind="msg"] { background: #e6eef2; }
+#storyOverlay .vn-box[data-kind] .vn-name { top: -19px; left: 10px; padding: 3px 12px; border: 2.5px solid var(--inkk); border-radius: 0; background: #c83c32; color: #fff6e6; font-family: var(--hand); font-size: 14px; font-weight: 700; text-shadow: none; }
+#storyOverlay .vn-box[data-kind="msg"] .vn-name { background: #2f6f8f; }
+#storyOverlay .vn-box[data-kind="machine"] .vn-name { background: #3a2e22; }
+#storyOverlay .vn-box[data-kind="narration"] .vn-name { background: #8c5f37; color: #faf1d8; font-size: 12.5px; }
+#storyOverlay .vn-box .vn-cue { color: #c83c32; }
+#storyOverlay .vn-skip { border: 2.5px solid #17100d; border-radius: 0; background: #faf1d8; box-shadow: none; }
+
+/* 模擬購買／廣告 */
+.ad-sim-card .ad-sim-title { font-family: var(--hand); font-size: 19px; }
+.ad-sim-card .ad-sim-note { color: #55432f; font-size: 12px; }
+.ad-sim-bar { height: 11px; border: 2px solid #17100d; background: #fffaf0; }
+.rank-pop-title, .cfp-head { font-size: 14px; letter-spacing: 0; line-height: 1.35; }
+.home-rank-popover { width: 268px; }
+.cat-feed-pop { width: 246px; }
+/* 彈窗第一次打開時框線圖要已經在手上，先在背景載好 */
+html::before {
+  content: url(assets/ink/frame_lt.webp?v=3) url(assets/ink/wall_lt.webp?v=3) url(assets/ink/plank_lt.webp?v=3) url(assets/ink/paper_lt.webp?v=3) url(assets/ink/line.webp);
+  position: fixed; left: 0; top: 0; width: 0; height: 0; overflow: hidden; visibility: hidden; pointer-events: none;
+}
+#homeRecordPop { z-index: 40; }
+.home-stage:has(#homeRecordPop:not(.hidden)) { z-index: 40; }
+#nightOverlay .nr-st .t span { display: block; line-height: 1.35; }
+.yokai-appear-card { max-width: 92%; padding: 10px 14px 10px 10px; }
+.app-shell .tut-step-badge, .app-shell .tut-skip-btn { white-space: nowrap; }
+.app-shell .tut-step-badge { padding: 0 5px; }
+html[data-lang="en"] :is(#nightOverlay, #cloudOverlay, .letter-card) :is(h2, .primary-btn, .secondary-btn, .lore-box-label, .aftermath-label) { letter-spacing: 0; }
+html[data-lang="en"] .letter-card :is(.primary-btn, .secondary-btn) { font-size: 15px !important; }
+html[data-lang="en"] #cloudOverlay :is(.primary-btn, .secondary-btn) { font-size: 15px; }
+html[data-lang="en"] :is(.cfp-shop-go, .hrp-shop) { font-size: 12.5px; letter-spacing: 0; line-height: 1.2; }
+html[data-lang="en"] #cloudOverlay .modal-header h2 { font-size: 19px; white-space: nowrap; }
+html[data-lang="ja"] #cloudOverlay .modal-header h2 { font-size: 17px; letter-spacing: 0; white-space: nowrap; }
+html[data-lang="ja"] :is(.letter-card, #cloudOverlay) :is(.primary-btn, .secondary-btn) { font-size: 14.5px !important; letter-spacing: 0; }
+html[data-lang="ja"] .hrp-shop { font-size: 13px; letter-spacing: 0; }
+html[data-lang="ja"] .app-shell :is(.tut-step-badge, .tut-skip-btn) { font-size: 10px; letter-spacing: -0.02em; }
+html[data-lang="en"] .yokai-appear-card { gap: 8px; }
+html[data-lang="en"] .yokai-appear-card .yokai-appear-art { width: 88px; height: 88px; }
+html[data-lang="en"] .yokai-appear-card .yokai-appear-name { font-size: 25px; }
+html[data-lang="en"] .yokai-appear-card .yokai-appear-line { font-size: 13px; line-height: 1.35; }
+html[data-lang="en"] .yokai-appear-card .yokai-appear-rule { font-size: 11.5px; line-height: 1.4; }
+html[data-lang="en"] .dawn-card .victory-badge { margin-left: 24px; }
+html[data-lang="en"] .yokai-rule-copy b { margin-right: 0.35em; }
