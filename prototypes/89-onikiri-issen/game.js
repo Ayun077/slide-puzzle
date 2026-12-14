@@ -122,6 +122,31 @@
   let viewH = 380;
   let themeIdx = 0;
 
+  const ASSET_PATHS = {
+    bg_bloodmoon: './assets/bg_bloodmoon.png',
+    samurai_idle: './assets/samurai_idle.png',
+    samurai_slash: './assets/samurai_slash.png',
+    yokai_lantern: './assets/yokai_lantern.png',
+    yokai_hone_onna: './assets/yokai_hone_onna.png',
+    yokai_kasha: './assets/yokai_kasha.png',
+    yokai_armored_oni: './assets/yokai_armored_oni.png',
+    yokai_raiju: './assets/yokai_raiju.png',
+    yokai_futakuchi: './assets/yokai_futakuchi.png',
+    yokai_tengu: './assets/yokai_tengu.png',
+    yokai_shuten: './assets/yokai_shuten.png'
+  };
+  const SPRITES = {};
+  Object.keys(ASSET_PATHS).forEach((k) => {
+    const img = new Image();
+    img.src = ASSET_PATHS[k];
+    SPRITES[k] = img;
+  });
+
+  function isSpriteReady(key) {
+    const im = SPRITES[key];
+    return Boolean(im && im.complete && im.naturalWidth > 0);
+  }
+
   function theme() {
     return THEMES[themeIdx];
   }
@@ -1311,6 +1336,24 @@
   function drawBackground() {
     const t = theme();
 
+    if (t.id === 'bloodmoon' && isSpriteReady('bg_bloodmoon')) {
+      const bg = SPRITES.bg_bloodmoon;
+      const scale = Math.max(viewW / bg.naturalWidth, viewH / bg.naturalHeight) * 1.08;
+      const dw = bg.naturalWidth * scale;
+      const dh = bg.naturalHeight * scale;
+      const maxPan = Math.max(0, dw - viewW);
+      const pan = maxPan > 0 ? ((state.scrollX * 0.25) % maxPan) : 0;
+      const dx = (viewW - dw) * 0.5 - pan * 0.5;
+      const dy = (viewH - dh) * 0.42;
+      ctx.drawImage(bg, dx, dy, dw, dh);
+
+      EMBER_POOL.forEach((e) => {
+        ctx.fillStyle = `rgba(245, 166, 35, ${e.alpha})`;
+        ctx.fillRect(e.x, e.y, e.size, e.size);
+      });
+      return;
+    }
+
     if (t.id !== 'bloodmoon') {
       ctx.fillStyle = t.bg;
       ctx.fillRect(0, 0, viewW, viewH);
@@ -1473,6 +1516,35 @@
     const x = viewW * 0.21 + slashOffset + hurtShake;
     const groundY = viewH * 0.73;
     const y = groundY - 20 + bob + (isIai ? 3 : 0);
+
+    const samKey = (state.playerSlashTimer > 0 && isSpriteReady('samurai_slash'))
+      ? 'samurai_slash'
+      : (isSpriteReady('samurai_idle') ? 'samurai_idle' : null);
+
+    if (samKey && t.id === 'bloodmoon') {
+      const im = SPRITES[samKey];
+      const targetH = viewH * 0.34;
+      const aspect = im.naturalWidth / im.naturalHeight;
+      const targetW = targetH * aspect;
+      const breath = 1 + Math.sin(state.animTime * 2.6) * 0.02;
+
+      ctx.save();
+      ctx.translate(x, groundY + 6);
+      if (isRunning) ctx.rotate(0.14);
+      ctx.scale(1, breath);
+      if (state.playerHurtTimer > 0) ctx.globalAlpha = 0.65;
+      ctx.drawImage(im, -targetW * 0.5, -targetH, targetW, targetH);
+
+      if (state.isHoldingGuard) {
+        ctx.strokeStyle = '#67d5f7';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(24, -targetH * 0.5, 34, -0.9, 0.9);
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
 
     ctx.save();
     ctx.translate(x, groundY);
@@ -1750,12 +1822,25 @@
       ctx.stroke();
     }
 
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(scale, scale);
-    ctx.translate(-x, -y);
-    drawYokaiArt(en, x, y);
-    ctx.restore();
+    const sprKey = 'yokai_' + en.key;
+    if (isSpriteReady(sprKey) && t.id === 'bloodmoon') {
+      const im = SPRITES[sprKey];
+      const targetH = viewH * (en.isBoss ? 0.46 : 0.34);
+      const targetW = targetH * (im.naturalWidth / im.naturalHeight);
+      ctx.save();
+      ctx.translate(x, groundY + 6 + en.kbY);
+      if (en.kbX !== 0) ctx.rotate(Math.min(0.45, en.kbX * 0.0035));
+      if (en.hurtTimer > 0) ctx.globalAlpha = 0.6;
+      ctx.drawImage(im, -targetW * 0.5, -targetH, targetW, targetH);
+      ctx.restore();
+    } else {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      ctx.translate(-x, -y);
+      drawYokaiArt(en, x, y);
+      ctx.restore();
+    }
 
     if (en.armor) {
       ctx.strokeStyle = t.azure;
