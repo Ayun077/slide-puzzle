@@ -1,0 +1,68 @@
+/* 辦公桌布置：買了就看得到。印章、印泥改蓋出來的章；紙張改台詞框；燈站在窗口左邊並照出光 */
+
+/* ---------- 印泥（只管顏色） ---------- */
+html[data-d-ink="i_faded"] :is(.stamp, .pv-stamp) { color: #b56b66 !important; -webkit-mask: radial-gradient(rgba(0,0,0,.15) 1.2px, #000 2px) 0 0 / 7px 6px; mask: radial-gradient(rgba(0,0,0,.15) 1.2px, #000 2px) 0 0 / 7px 6px; }
+html[data-d-ink="i_gold"] :is(.stamp, .pv-stamp) { color: #9a6500 !important; background: linear-gradient(115deg, #ffd84a 0 38%, #fff6c2 46% 54%, #ffc91f 62%); }
+html[data-d-ink="i_glow"] :is(.stamp, .pv-stamp) { color: #2bff8d !important; background: #07170f; text-shadow: 0 0 9px #2bff8d; filter: drop-shadow(0 0 7px #16ff80); }
+html[data-d-ink="i_holly"] :is(.stamp, .pv-stamp) { color: #d3121d !important; border-color: #d3121d #1f9a4c #1f9a4c #d3121d !important; background: linear-gradient(135deg, #fff 50%, #dff5e4 50%); }
+
+/* ---------- 印章款式 ---------- */
+html[data-d-stamp="s_round"] :is(.stamp, .pv-stamp, .ghost-stamp) { border-radius: 999px; padding: .42em .8em; box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px currentColor; }
+html[data-d-stamp="s_oval"] :is(.stamp, .pv-stamp, .ghost-stamp) { border-radius: 50%; border-width: 6px; padding: .6em 1.15em; box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 6px currentColor; }
+html[data-d-stamp="s_wax"] :is(.stamp, .pv-stamp) { border: 4px solid #111 !important; border-radius: 47% 53% 44% 56% / 58% 46% 54% 42%; padding: .55em .85em; background: currentColor; -webkit-text-fill-color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.45); box-shadow: inset 0 0 0 5px rgba(255,255,255,.28), inset 0 -9px 0 rgba(0,0,0,.28); }
+html[data-d-stamp="s_seal"] :is(.stamp, .pv-stamp) { border: 4px solid #111 !important; padding: .5em .75em; background: currentColor; -webkit-text-fill-color: #ffe100; box-shadow: inset 0 0 0 4px currentColor, inset 0 0 0 7px #ffe100; }
+html[data-d-stamp="s_spring"] :is(.stamp, .pv-stamp) { border: 0 !important; background: none; padding: .9em .5em; -webkit-text-fill-color: #ffd23a; -webkit-text-stroke: 5px #111; paint-order: stroke fill; box-shadow: none; }
+html[data-d-stamp="s_spring"] :is(.stamp, .pv-stamp)::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: 2.9em; height: 2.9em; margin: -1.45em; transform: rotate(45deg); background: #d3121d; border: 4px solid #111; box-shadow: inset 0 0 0 4px #d3121d, inset 0 0 0 7px #ffd23a; }
+html[data-d-ink="i_holly"]:is([data-d-stamp="s_wax"], [data-d-stamp="s_seal"]) :is(.stamp, .pv-stamp) { background: linear-gradient(135deg, #d3121d 50%, #1f9a4c 50%); }
+html[data-d-ink="i_glow"]:is([data-d-stamp="s_wax"], [data-d-stamp="s_seal"]) :is(.stamp, .pv-stamp) { -webkit-text-fill-color: #07170f; text-shadow: none; }
+
+/* ---------- 申請書紙張：台詞框就是那張紙 ---------- */
+html[data-d-paper="p_ledger"] :is(.text, .pv-text) { border-radius: 4px; background: linear-gradient(90deg, transparent 13px, #e8112d 13px 15px, transparent 15px), repeating-linear-gradient(#f7fbff 0 17px, #8fbdea 17px 19px); }
+html[data-d-paper="p_vellum"] :is(.text, .pv-text) { border-radius: 14px 5px 16px 6px / 6px 18px 5px 14px; color: #3a2108; background: linear-gradient(#b9833f 0 5px, #f3d8a4 5px 9px, transparent 9px calc(100% - 9px), #f3d8a4 calc(100% - 9px) calc(100% - 5px), #b9833f calc(100% - 5px)), radial-gradient(ellipse at 50% 50%, #f6dcab 45%, #dcb06a); }
+html[data-d-paper="p_black"] :is(.text, .pv-text) { border-radius: 4px; color: #ffe27a; background: #17171c; box-shadow: inset 0 0 0 4px #17171c, inset 0 0 0 6px #ffc91f; }
+html[data-d-paper="p_xmas"] :is(.text, .pv-text) { border-radius: 8px; background: linear-gradient(#fff, #fff) padding-box content-box, repeating-linear-gradient(45deg, #e8112d 0 9px, #fff 9px 18px, #1f9a4c 18px 27px, #fff 27px 36px) padding-box; padding: 11px; box-shadow: none; }
+html[data-d-paper="p_pumpkin"] :is(.text, .pv-text) { border-radius: 26px 26px 34px 34px; background: radial-gradient(ellipse at 50% 45%, #ffc073 30%, #ff8a1f 85%), #ff8a1f; box-shadow: inset 0 0 0 4px #ff8a1f, inset 0 0 0 7px #111; }
+html[data-d-paper="p_red"] :is(.text, .pv-text) { border-radius: 4px; color: #ffe27a; background: radial-gradient(#ffd23a 1.4px, transparent 2px) 0 0 / 19px 17px, radial-gradient(#ffd23a 1px, transparent 1.6px) 9px 8px / 23px 21px, #c80f1c; box-shadow: inset 0 0 0 4px #c80f1c, inset 0 0 0 6px #ffd23a; text-shadow: 0 0 3px #c80f1c, 0 0 3px #c80f1c, 0 0 3px #c80f1c; }
+
+/* ---------- 燈：站在台詞框左上角 ---------- */
+.lamp-slot { --glow: 255, 214, 60; position: relative; z-index: 2; align-self: stretch; height: 0; pointer-events: none; }
+.lamp-slot svg { position: absolute; left: 12px; bottom: -3px; width: 78px; height: 78px; overflow: visible; }
+.lamp-slot::before { content: ""; position: absolute; left: -70px; bottom: -70px; width: 270px; height: 270px; border-radius: 50%; background: radial-gradient(circle, rgba(var(--glow), .85) 0 22%, rgba(var(--glow), .42) 45%, rgba(var(--glow), 0) 70%); }
+html[data-d-lamp="l_moon"] .lamp-slot { --glow: 120, 180, 255; }
+html[data-d-lamp="l_candle"] .lamp-slot { --glow: 255, 150, 40; }
+html[data-d-lamp="l_king"] .lamp-slot { --glow: 180, 90, 255; }
+html[data-d-lamp="l_jack"] .lamp-slot { --glow: 255, 120, 20; }
+html[data-d-lamp="l_crystal"] .lamp-slot::before { background: radial-gradient(circle, #fff 0 14%, rgba(255,160,215,.75) 26%, rgba(255,235,120,.65) 38%, rgba(130,255,180,.5) 49%, rgba(120,200,255,.35) 60%, transparent 70%); }
+html:is([data-d-lamp="l_candle"], [data-d-lamp="l_jack"]) .lamp-slot::before { animation: lampFlicker 2.6s ease-in-out infinite; }
+@keyframes lampFlicker { 0%, 100% { opacity: 1; } 20% { opacity: .72; } 45% { opacity: .95; } 65% { opacity: .66; } }
+.card { isolation: isolate; }
+.card .avatar, .card .who { position: relative; z-index: 3; }
+.rush-card .lamp-slot { display: none; }
+@media (prefers-reduced-motion: reduce) { .lamp-slot::before { animation: none !important; } }
+
+/* ---------- 商店 ---------- */
+.of-pv { position: relative; height: 172px; overflow: hidden; border: 4px solid #111; background: radial-gradient(circle at 50% 40%, #fff 0 24%, rgba(255,255,255,0) 46%), repeating-conic-gradient(from 0deg at 50% 40%, #111 0 1deg, #fff 1deg 4.2deg, #111 4.2deg 4.7deg, #fff 4.7deg 9deg); }
+.pv-ava { position: absolute; left: 50%; top: 4px; width: 112px; margin-left: -56px; z-index: 3; }
+.of-pv .lamp-slot { position: absolute; left: 8px; right: 0; bottom: 60px; }
+.pv-text { position: absolute; left: 14px; right: 14px; bottom: 8px; height: 56px; display: grid; place-items: center; border: 4px solid #111; border-radius: 26px; background: #fff; font-size: 18px; font-weight: 900; z-index: 2; }
+.pv-stamp { position: absolute; z-index: 4; border: 4px solid currentColor; background: #fff; padding: 2px 9px; font-size: 21px; font-weight: 900; line-height: 1.25; }
+.pv-stamp.ok { color: #111; right: 16px; top: 14px; transform: rotate(-9deg); }
+.pv-stamp.deny { color: #e8112d; right: 34px; top: 66px; transform: rotate(8deg); font-size: 17px; }
+.of-cat .of-sec { font-size: 17px; font-weight: 900; border-bottom: 4px solid #111; margin: 14px 0 8px; }
+.of-cat .of-items { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.of-cat .of-item { gap: 4px; padding: 8px 4px 7px; border-width: 3px !important; }
+.sw { display: block; width: 76px; height: 76px; }
+.sw svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.of-cat .of-item b { font-size: 13px; font-weight: 900; }
+.of-cat .of-item span { font-size: 13px; padding: 1px 9px; }
+.of-cat .of-item.lock { opacity: 1; border-style: solid; }
+.of-cat .of-item.lock .sw { filter: grayscale(1) opacity(.45); }
+/* 燈光墊在底下，標籤、文字、印章都在光的上面 */
+.lamp-slot { z-index: auto; }
+.lamp-slot::before { z-index: 0; }
+.lamp-slot svg { z-index: 2; }
+.card .form-head { position: relative; z-index: 4; }
+.card :is(.text, .prev, .card-after, .action-area, .rush-dual) { position: relative; z-index: 1; }
+.card .who { z-index: 5; }
+@keyframes stampSolid { to { opacity: 1; } }
+.stamp.show { animation: stamp .2s cubic-bezier(.22, 1.55, .48, 1) forwards, stampSolid .01s .2s forwards; }

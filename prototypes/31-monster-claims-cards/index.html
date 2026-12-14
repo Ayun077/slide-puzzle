@@ -7,9 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Sans+SC:wght@500;700;900&family=Noto+Sans+JP:wght@500;700;900&family=Noto+Sans+KR:wght@500;700;900&family=Noto+Serif+JP:wght@900&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=61" />
+  <link rel="stylesheet" href="./style.css?v=62" />
   <link rel="stylesheet" href="./theme.css?v=7" />
-  <link rel="stylesheet" href="./comic.css?v=13" />
+  <link rel="stylesheet" href="./comic.css?v=14" />
+  <link rel="stylesheet" href="./decor.css?v=2" />
 </head>
 <body>
   <!-- 介面小圖示：復古版畫墨線＋錯位套印向量圖 -->
@@ -140,7 +141,6 @@
 
   <!-- 固定 450×800（與手機 720×1280 同為 9:16）的遊戲畫面，依視窗等比縮放 -->
   <div id="frame">
-  <div id="lampGlow" class="lamp-glow" aria-hidden="true"></div>
   <div class="app">
     <!-- 極簡頂部 HUD -->
     <header class="board hud-top">
@@ -182,6 +182,7 @@
         <button class="verify-btn hidden" id="verifyBtn" type="button"><svg><use href="#i-search"/></svg><span>查無保戶</span></button>
         <div class="avatar" id="cardAvatar"></div>
         <div class="who" id="cardWho">-</div>
+        <div class="lamp-slot" id="lampSlot" aria-hidden="true"></div>
         <p class="prev hidden" id="cardPrev"></p>
         <p class="text" id="cardText">-</p>
         <div class="rush-dual hidden" id="rushDual"></div>
@@ -428,11 +429,12 @@
   <script src="./cards.js?v=9"></script>
   <script src="./events.js?v=10"></script>
   <script src="./portraits.js?v=8"></script>
+  <script src="./decor.js?v=1"></script>
   <script src="./office.js?v=4"></script>
   <script src="./i18n/zh-Hans.js?v=29"></script>
   <script src="./i18n/en.js?v=29"></script>
   <script src="./i18n/ja.js?v=29"></script>
   <script src="./i18n/ko.js?v=29"></script>
-  <script src="./game.js?v=79"></script>
+  <script src="./game.js?v=80"></script>
 </body>
 </html>
