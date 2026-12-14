@@ -2008,7 +2008,7 @@
   // ---------- Catalogs: 10 Parts, 21 Relics, 10 Marbles, 6 Themes, 8 Upgrades ----------
   const PARTS = {
     gold:    { id: 'gold',    name: '小判砧',   nameJa: '小判の金床',   nameEn: 'Koban Anvil',   short: '+$18',   desc: '每次撞擊幣值 +$18（升星倍率提升）', descJa: '衝突ごとに玉価値 +$18（星数で倍率上昇）', descEn: '+$18 ball value per hit (scales with stars)' },
-    split:   { id: 'split',   name: '六葉風車', nameJa: '六枚風車',     nameEn: 'Pinwheel',      short: '1變2',   desc: '旋轉並把彈珠分裂（二星加值、三星三珠）', descJa: '回転し玉を分裂（★2で加値・★3で三玉化）', descEn: 'Spins & splits balls (★2 bonus, ★3 triple)' },
+    split:   { id: 'split',   name: '六葉風車', nameJa: '六枚風車',     nameEn: 'Pinwheel',      short: '1變2',   desc: '撞到就把彈珠分裂，每顆珠只分裂一次（★3 分成三珠）。分裂過的珠子撞到別的風車，幣值 +$18（升星更多）', descJa: '当たると玉が分裂、1玉につき1回（★3で三玉化）。分裂済みの玉が別の風車に当たると玉価値 +$18（星で上昇）', descEn: 'Splits a ball once (★3 makes three). A ball that already split gains +$18 value from each other pinwheel (more with stars)' },
     mult:    { id: 'mult',    name: '太鼓反彈', nameJa: '太鼓バンパー', nameEn: 'Taiko Bumper',  short: 'x1.45',  desc: '彈飛彈珠並讓幣值倍乘（升星倍率更猛）', descJa: '玉を弾き返し玉価値を乗算（星数で強化）', descEn: 'Bounces & multiplies ball value (★2/★3 stronger)' },
     piggy:   { id: 'piggy',   name: '達摩甕',   nameJa: '達磨の甕',     nameEn: 'Daruma Jar',    short: '+$90',   desc: '撞 3 次爆賞金並張開大當花瓣', descJa: '3回衝突で賞金爆発＆大当り花弁を開放', descEn: '3 hits burst cash & open center tulip' },
     magnet:  { id: 'magnet',  name: '吸金磁石', nameJa: '招財磁石',     nameEn: 'Gold Magnet',   short: '牽引+$8', desc: '吸引附近彈珠靠攏，擦過生金', descJa: '付近の玉を引き寄せ接触で小銭獲得', descEn: 'Pulls nearby balls & grants cash on graze' },
@@ -2020,6 +2020,8 @@
     lantern: { id: 'lantern', name: '赤提燈',   nameJa: '赤提灯',       nameEn: 'Red Lantern',   short: '點燈蓄熱', desc: '每次撞擊越點越旺，現金加成不斷攀升', descJa: '衝突ごとに灯りが増し、獲得現金が上昇', descEn: 'Heats up each hit for escalating cash' }
   };
 
+  // 六葉風車「順風」：分裂過的珠子再撞別的風車，幣值加多少（會乘星數倍率）
+  const PINWHEEL_WIND = 18;
   // 導板：只改方向不賺錢；長度隨星數變長（半長），角度固定 30 度
   const PLANK_HL = [26, 32, 38];
   // 隨機發零件時不發導板（導板只從波次補給挑）
@@ -2123,7 +2125,7 @@
   // 2026-12-13：420 組（盤面×彈珠×規則）各 10 局，組合誤差 0.156（ln），自動玩家最大單局 $569,777。
   // tier 是「達標分數 ÷ 預測營收」：0.75 大約是自動玩家四分之三打得到、1.3 是四分之一、2.2 要很好的一局。
   const WEEK_FIT = {
-    base: 26195,
+    base: 28800, // 2026-12-14 風車順風上線，同條件 60 組對照營收 ×1.10，由 26195 調高
     stage: [0.72, 0.85, 0.48, 1.39, 0.33, 0.99, 0.58, 0.89, 0.93, 0.81, 1.86, 1.08, 0.68, 1.10, 0.95,
             0.91, 0.97, 3.80, 0.58, 0.68, 0.96, 0.84, 0.89, 1.20, 1.89, 0.85, 0.79, 1.21, 1.82, 4.14],
     marble: { brass: 0.72, glass: 0.94, iron: 0.84, taichi: 0.98, koban: 0.98, amber: 1.00, jade: 1.13, sakura: 1.24, lucky7: 1.16, shogun: 1.11 },
@@ -11604,7 +11606,7 @@
   const VS_FIXED_DT = 1 / 120;
   // 對戰模擬版本：只要改到會影響對戰結果的程式（物理、規則、亂數用法），就要加 1。
   // 賽後驗證伺服器只裁定同版本的對局，版本不同時退回「雙方回報一致才計分」。
-  const VS_SIM_VER = 7; // 7：金色區改由零件位置決定、珠子二倍速；6：回合事件、每顆珠限時 5 秒、蓄力不再被特效停格打斷；5：過路費調高並從對手本回合營收扣； 2：第七關（海上大鳥居）盤面重排；3：第 3、5、10、11、14、17、18、20、21、23、28、29、30 關的死孔與被擋住的機關換位置；4：球進盤面超過 25 秒會逐漸加重重力（久不落袋的保險）
+  const VS_SIM_VER = 8; // 8：六葉風車順風加值；7：金色區改由零件位置決定、珠子二倍速；6：回合事件、每顆珠限時 5 秒、蓄力不再被特效停格打斷；5：過路費調高並從對手本回合營收扣； 2：第七關（海上大鳥居）盤面重排；3：第 3、5、10、11、14、17、18、20、21、23、28、29、30 關的死孔與被擋住的機關換位置；4：球進盤面超過 25 秒會逐漸加重重力（久不落袋的保險）
   let vsAcc = 0;
   // 限時：時間到就用當下的力道射出（還沒拉桿就是最小力道，吃不到金色區）
   function vsStepClock() {
@@ -14405,6 +14407,12 @@
               triggerHaptic([15, 20, 28]);
             }
             sfxPinwheel();
+          } else if (p.type === 'split' && (b.pegHits[p.id] || 0) === 1) {
+            // 順風：已經分裂過的珠子撞到另一個風車，改成加幣值（每個風車每顆珠只算第一次；剛分出來的那個已記過一次，不會重複拿）
+            const add = Math.round(PINWHEEL_WIND * starMul);
+            b.val = Math.min(9999, b.val + add);
+            addPopup(p.x, p.y, `${L('順風+', '追い風+', 'WIND+')}${add}`, '#1f5e63');
+            sfxPinwheel();
           }
           updatePlayHUD();
         }
@@ -16894,7 +16902,7 @@
       get save() { return save; },
       // 闖關模擬（逐關平衡檢查用）
       startStage, stepPhysics, launchFromPlunger, STAGES, stageEntryFee,
-      coachPlaced, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans,
+      coachPlaced, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
       RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, nudgeCabinet,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, finishRun, checkWaveAdvance, PASS,
