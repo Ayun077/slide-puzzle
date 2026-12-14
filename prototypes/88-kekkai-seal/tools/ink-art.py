@@ -187,16 +187,16 @@ for a in((0,0,q,n),(n-q,0,n,n),(0,0,n,q),(0,n-q,n,n)): woodlines(c,*a,INK,5,1.6,
 c.box(4,4,n-4,n-4,8,INK,wob=1);c.box(q,q,n-q,n-q,7,INK,wob=1.2)
 save(grain(c.out(),2.5),'frame',90)
 # 明亮線稿（御朱印帳、設定、法則）：同樣的粗線，換成亮木頭與亮和紙
-R=np.random.default_rng(33);INK2='#17100d';BW1,BW2,BLO,BGR='#b98650','#8f6034','#d9ac72','#5f3a1c'
+R=np.random.default_rng(33);INK2='#17100d';BW1,BW2,BLO,BGR='#8c5f37','#683f20','#b98a56','#3f2511'
 save(Image.fromarray(paper(512,512,'#faf1d8').astype('uint8')),'paper_lt',82)
 c=C(960,132,BW1);c.poly([(0,112),(960,112),(960,132),(0,132)],BW2);c.line([(0,10),(960,10)],5,BLO,230,wob=1)
-woodlines(c,0,6,960,110,'#976535',30,2.2,220);c.line([(0,128),(960,128)],8,INK2,wob=1.4);c.line([(0,2),(960,2)],6,INK2,wob=1)
+woodlines(c,0,6,960,110,'#6b4423',30,2.2,220);c.line([(0,128),(960,128)],8,INK2,wob=1.4);c.line([(0,2),(960,2)],6,INK2,wob=1)
 save(grain(c.out().convert('RGB'),3),'plank_lt',84)
-W,H=800,1500;c=C(W,H,'#c3935c')
+W,H=800,1500;c=C(W,H,'#976a40')
 for k,x in enumerate(range(0,W+1,134)):
-    c.poly([(x,0),(x+134,0),(x+134,H),(x,H)],['#c59660','#bd8c55','#ca9c67'][k%3]);c.line([(x,0),(x,H)],4,'#7d5029',wob=1.6)
+    c.poly([(x,0),(x+134,0),(x+134,H),(x,H)],['#996c42','#91643a','#9f7247'][k%3]);c.line([(x,0),(x,H)],4,'#54331a',wob=1.6)
 for _ in range(60):
-    x=R.uniform(8,W-8);y=R.uniform(0,H-160);c.line([(x,y),(x+R.uniform(-3,3),y+R.uniform(40,170))],2,'#9d6c3b',210,tap=.45)
+    x=R.uniform(8,W-8);y=R.uniform(0,H-160);c.line([(x,y),(x+R.uniform(-3,3),y+R.uniform(40,170))],2,'#734a28',210,tap=.45)
 save(grain(c.out().convert('RGB'),2.4),'wall_lt',80)
 n=240;c=C(n,n);q=26
 for p in([(0,0),(n,0),(n,q),(0,q)],[(0,n-q),(n,n-q),(n,n),(0,n)],[(0,0),(q,0),(q,n),(0,n)],[(n-q,0),(n,0),(n,n),(n-q,n)]): c.poly(p,BW1)
