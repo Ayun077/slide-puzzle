@@ -5803,11 +5803,14 @@
         modes.className = 'parlor-mode-row';
         {
           const vOn = featureOn('versus'), cOn = featureOn('challenge');
-          const card = (go, on, name, cls) => on
-            ? `<button type="button" class="parlor-mode-card${cls}" data-go="${go}"><b>${name}</b></button>`
-            : `<button type="button" class="parlor-mode-card locked${cls}" data-lock="${go}"><b>${name}</b><small>${L(`${featureWhere(go)}後開放`, `${featureWhere(go)}で開放`, `${featureWhere(go)} to unlock`)}</small></button>`;
-          modes.innerHTML = card('versus', vOn, uiIcon('versus') + L('天下一番', '天下一番', 'Versus'), ' versus') + card('challenge', cOn, uiIcon('challenge') + L('挑戰', 'チャレンジ', 'Challenges'), '');
-          if (cOn) modes.querySelector('[data-go="challenge"]').insertAdjacentHTML('beforeend', `<small>${L('本週', '今週', 'Week')}：${escHtml(T(getWeekConfig().rule, 'name'))}</small>`);
+          // 兩張牌同一個版型：圖示固定在左，右邊標題＋一行小字（兩張都要有小字，才會對齊）
+          const card = (go, on, name, sub, cls) =>
+            `<button type="button" class="parlor-mode-card${on ? '' : ' locked'}${cls}" data-${on ? 'go' : 'lock'}="${go}">${uiIcon(go)}<span class="pm-text"><b>${name}</b>` +
+            `<small>${escHtml(on ? sub : L(`${featureWhere(go)}後開放`, `${featureWhere(go)}で開放`, `${featureWhere(go)} to unlock`))}</small></span></button>`;
+          const lad = save.ladder;
+          modes.innerHTML =
+            card('versus', vOn, L('天下一番', '天下一番', 'Versus'), lad && lad.games > 0 ? `${ladderTierName(lad.rating)} ${lad.rating}${L(' 分', '', ' pts')}` : L('兩人搶一張台', '二人で一台を争う', 'Two on one board'), ' versus') +
+            card('challenge', cOn, L('挑戰', 'チャレンジ', 'Challenges'), `${L('本週：', '', '')}${T(getWeekConfig().rule, 'name')}`, '');
           modes.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { hubStageView = b.dataset.go; sfxWoodThud(); renderHub(); }));
           modes.querySelectorAll('[data-lock]').forEach(b => b.addEventListener('click', () => { sfxWoodThud(); walletToast(L(`${featureWhere(b.dataset.lock)}後開放`, `${featureWhere(b.dataset.lock)}で開放`, `${featureWhere(b.dataset.lock)} to unlock`)); }));
         }
