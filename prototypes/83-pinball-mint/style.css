@@ -4331,8 +4331,20 @@ ul.tips li::before { content: ''; position: absolute; left: 1px; top: 0.55em; wi
 #endDesc { white-space: pre-line; }
 /* 彈珠卡：隔壁卡比較高時，圖示與說明仍貼齊上緣（以前會被擠到卡片中間） */
 .marble-mid { margin-bottom: auto; align-items: flex-start; }
-/* 彈珠介紹：一句話為主，數值收合 */
-.marble-line { display: block; font-size: 14px; font-weight: 700; line-height: 1.4; }
+/* 彈珠介紹：招牌＋大數字，數值收合 */
+.marble-hook { display: block; min-width: 0; text-align: left; word-break: keep-all; }
+.marble-hook b { display: block; font-family: var(--font-display); font-size: 17px; font-weight: 900; line-height: 1.2; color: #a82b24; }
+.marble-chips { display: block; margin-top: 3px; }
+.marble-chips i { font-style: normal; display: block; }
+.marble-chips small { display: block; font-size: 10.5px; font-weight: 700; line-height: 1.25; color: #6b4c36; }
+.marble-chips em { display: block; font-style: normal; font-size: 22px; font-weight: 900; line-height: 1.1; color: #241912; }
+.marble-chips.multi i { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 4px; }
+.marble-chips.multi em { font-size: 15px; }
+.vs-marble-stat .marble-hook { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.vs-marble-stat .marble-hook b { font-size: 20px; }
+.vs-marble-stat .marble-chips { display: flex; gap: 10px; margin: 0; }
+.vs-marble-stat .marble-chips i { display: flex; align-items: baseline; gap: 4px; }
+.hub-content:not(.stages-layout) .card-mid.marble-mid { flex-direction: row; align-items: center; }
 .marble-more { font-family: var(--font-body); margin: 6px 0 auto; font-size: 11px; text-align: left; }
 .marble-more summary { cursor: pointer; color: #7a5a35; padding: 6px 0; }
 .marble-mid:has(+ .marble-more) { margin-bottom: 0; }
