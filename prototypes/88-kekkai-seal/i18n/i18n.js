@@ -85,6 +85,10 @@
       const q = out === null && core.match(/^「(.+)」$/);
       const inner = q ? lookup(q[1]) : null;
       if (inner !== null) out = lang === 'en' ? `"${inner}" ` : `「${inner}」`;
+      // 「抹茶糰子 ×2」：名稱 ×數量，整句沒有固定中文字，抽不出樣板
+      const qty = out === null && core.match(/^(.+) ×(\d+)$/);
+      const item = qty ? lookup(qty[1]) : null;
+      if (item !== null) out = `${item} ×${qty[2]}`;
       // 「雙妖同陣・紅繩結緣」這類用・串起來的標籤：逐段翻
       const joins = lang === 'en' ? [['・', ' · '], ['＆', ' & ']] : [['・', '・'], ['＆', '＆']];
       for (const [sep, join] of joins) {
