@@ -721,11 +721,12 @@ func show_market() -> void:
 func _food_section(v: VBoxContainer, food: Array, recipes: bool = true) -> void:
 	var st = SaveData.store
 	v.add_child(PageDeco.banner(tr("食材・料理"), "dish_skewer"))
-	var hint := Ui.label(tr("釣到的魚會放進來當食材，在營火邊煮成料理。魚和料理不能交易，訪客上門時可以交給牠。"), 18, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
-	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(hint)
+	if not recipes:  # 背包頁才留這句（市集賣得掉別的東西，要講清楚）；今日委託頁收進「？」（2026-12-14）
+		var hint := Ui.label(tr("釣到的魚會放進來當食材，在營火邊煮成料理。魚和料理不能交易，訪客上門時可以交給牠。"), 18, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
+		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(hint)
 	if food.is_empty():
-		v.add_child(Ui.label(tr("還沒有食材。到小池塘釣魚吧！"), 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT))
+		v.add_child(Ui.label(tr("還沒有食材") if recipes else tr("還沒有食材。到小池塘釣魚吧！"), 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT))
 	else:
 		var frow := HFlowContainer.new()
 		frow.add_theme_constant_override("h_separation", 16)
@@ -752,12 +753,6 @@ func _food_section(v: VBoxContainer, food: Array, recipes: bool = true) -> void:
 		v.add_child(nl)
 	for r in Cooking.RECIPES:
 		var id := String(r["id"])
-		var parts := []
-		if int(r["fish"]) > 0:
-			parts.append(tr("%d 條魚") % int(r["fish"]))
-		for mat in r["mat"]:
-			parts.append("%s ×%d" % [tr(Market.name_of(mat)), int(r["mat"][mat])])
-		var need := "＋".join(parts)
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		row.add_child(_item_icon(id, 64))
@@ -766,9 +761,7 @@ func _food_section(v: VBoxContainer, food: Array, recipes: bool = true) -> void:
 		nb.alignment = BoxContainer.ALIGNMENT_CENTER
 		nb.add_theme_constant_override("separation", 0)
 		nb.add_child(Ui.label(tr(String(r["name"])), 24, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
-		var nl2 := Ui.label(need, 18, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
-		nl2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		nb.add_child(nl2)
+		nb.add_child(_need_row(r))
 		row.add_child(nb)
 		var ok: bool = fire and Cooking.missing(st, id) == ""
 		var cb := Ui.button(tr("煮"), Vector2(120, 64), Ui.ACCENT if ok else Ui.PANEL)
@@ -778,6 +771,26 @@ func _food_section(v: VBoxContainer, food: Array, recipes: bool = true) -> void:
 		cb.pressed.connect(_cook.bind(id))
 		row.add_child(cb)
 		v.add_child(PageDeco.paper(row))
+
+
+## 食譜要的食材：圖示＋「手上有／要幾個」，夠了綠色（2026-12-14 開發者：文字太多，原本寫「1 條魚＋松脂 ×1」）
+func _need_row(r: Dictionary) -> Control:
+	var st = SaveData.store
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 14)
+	var needs := []
+	if int(r["fish"]) > 0:
+		needs.append(["crucian", Cooking.fish_count(st), int(r["fish"])])
+	for mat in r["mat"]:
+		needs.append([String(mat), Cooking.count(st, String(mat)), int(r["mat"][mat])])
+	for nd in needs:
+		var c := HBoxContainer.new()
+		c.add_theme_constant_override("separation", 2)
+		c.add_child(PageDeco._icon(String(nd[0]), 40.0))
+		var enough: bool = int(nd[1]) >= int(nd[2])
+		c.add_child(Ui.label("%d/%d" % [mini(int(nd[1]), int(nd[2])), int(nd[2])], 18, Ui.GOOD if enough else Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT))
+		h.add_child(c)
+	return h
 
 
 ## 營火料理（2026-12-01 收斂入口：從營地的營火進來，背包裡也還看得到）
@@ -800,9 +813,7 @@ func request_sections(v: VBoxContainer) -> void:
 			mats.append(sid)
 	v.add_child(PageDeco.banner(tr("素材"), "bag"))
 	if mats.is_empty():
-		var ml := Ui.label(tr("還沒有素材。在營地採收熟了的東西，或到森林探險撿。"), 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
-		ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		v.add_child(ml)
+		v.add_child(Ui.label(tr("還沒有素材"), 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT))  # 去哪拿在「？」裡（2026-12-14）
 	else:
 		var mrow := HFlowContainer.new()
 		mrow.add_theme_constant_override("h_separation", 16)

@@ -1927,6 +1927,14 @@ T = {
     "用魚和素材煮料理，交給訪客。": ("Cook fish and materials into dishes for visitors.", "魚と素材で料理して、お客さんに渡そう。", "Cocina peces y materiales para los visitantes."),
     "你的最佳成績都記在這裡。": ("Your best results are kept here.", "ベスト記録はここに残ります。", "Aquí se guardan tus mejores marcas."),
     "看更多": ("More", "もっと見る", "Ver más"),
+    "信": ("Letter", "手紙", "Carta"),
+    "還沒有素材": ("No materials yet", "まだ素材がありません", "Aún no hay materiales"),
+    "還沒有食材": ("No ingredients yet", "まだ食材がありません", "Aún no hay ingredientes"),
+    "每天一位訪客，想要一樣東西": ("A visitor comes each day wanting one thing", "毎日お客さんが来て、ひとつほしがります", "Cada día llega un visitante que quiere una cosa"),
+    "魚：到小池塘釣": ("Fish: catch them at the pond", "魚：小さな池で釣る", "Peces: se pescan en el estanque"),
+    "素材：營地採收、森林探險": ("Materials: camp harvest, forest expedition", "素材：キャンプの収穫、森の探検", "Materiales: cosecha del campamento y expedición"),
+    "料理：食材夠了就能煮": ("Dishes: cook once you have the ingredients", "料理：食材がそろえば作れる", "Platos: cocínalos cuando tengas los ingredientes"),
+    "魚和料理不能賣": ("Fish and dishes can't be sold", "魚と料理は売れません", "Los peces y los platos no se venden"),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}

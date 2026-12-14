@@ -237,6 +237,46 @@ func task_text(t: Dictionary) -> String:
 	return ""
 
 
+## 委託要的東西：圖示＋名稱 ×數量（一行）
+func _want_row(t: Dictionary) -> Control:
+	var arg := String(t["arg"])
+	var n := int(t["need"])
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	var icon_id := "crucian" if String(t["task"]) == "any_fish" else arg
+	h.add_child(PageDeco._icon(icon_id, 44.0))
+	var txt := tr("%d 條魚") % n if String(t["task"]) == "any_fish" else "%s ×%d" % [tr(Cooking.name_of(arg) if String(t["task"]) == "dish" else Market.name_of(arg)), n]
+	var l := Ui.label(txt, 24, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+	Ui.fit_clip(l, 16)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(l)
+	return h
+
+
+## 圖示標籤一排：[[圖示, 字], ...]
+func _tag_row(tags: Array) -> Control:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 18)
+	for tg in tags:
+		var c := HBoxContainer.new()
+		c.add_theme_constant_override("separation", 4)
+		c.add_child(PageDeco._icon(String(tg[0]), 30.0))
+		c.add_child(Ui.label(String(tg[1]), 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT))
+		h.add_child(c)
+	return h
+
+
+## 今日委託右上角「？」：東西去哪拿
+func _request_rules() -> void:
+	m.rule_sheet(tr("今日委託"), [
+		["stamp", tr("每天一位訪客，想要一樣東西")],
+		[PageDeco._icon("crucian", 40.0), tr("魚：到小池塘釣")],
+		["leaf", tr("素材：營地採收、森林探險")],
+		["fire", tr("料理：食材夠了就能煮")],
+		["coin", tr("魚和料理不能賣")],
+	])
+
+
 ## 委託要的東西手上有幾個
 func _task_have(t: Dictionary) -> int:
 	var arg := String(t["arg"])
@@ -285,6 +325,7 @@ func show_request() -> void:
 	m._clear()
 	m._content.add_theme_constant_override("separation", 12)
 	m._header(tr("今日委託"), m.back_from_camp)
+	m.add_ask(_request_rules)
 	var v: VBoxContainer = m.adventure._scroll_list()
 	var card := VBoxContainer.new()
 	card.add_theme_constant_override("separation", 8)
@@ -299,15 +340,12 @@ func show_request() -> void:
 	tv.alignment = BoxContainer.ALIGNMENT_CENTER
 	tv.add_theme_constant_override("separation", 2)
 	tv.add_child(Ui.label(tr(String(t["name"])), 26, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
-	var tl := Ui.label(task_text(t), 22, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
-	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tv.add_child(tl)
-	var rw := tr("謝禮：%d 金幣＋一封信") % Visitors.reward_gold(t)
+	# 2026-12-14 開發者：文字太多 → 要什麼用「圖示＋名稱 ×數量」，去哪拿收進「？」；謝禮改圖示標籤
+	tv.add_child(_want_row(t))
+	var tags: Array = [["coin", str(Visitors.reward_gold(t))], ["stamp", tr("信")]]
 	if load("res://scripts/core/unlocks.gd").is_open(st, "pass"):
-		rw = tr("謝禮：%d 金幣＋一封信＋通行證經驗 %d") % [Visitors.reward_gold(t), SeasonPass.XP_VISITOR]
-	var rl := Ui.label(rw, 18, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
-	rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tv.add_child(rl)
+		tags.append(["star", "+%d" % SeasonPass.XP_VISITOR])
+	tv.add_child(_tag_row(tags))
 	top.add_child(tv)
 	card.add_child(top)
 	var note := ""
@@ -328,7 +366,8 @@ func show_request() -> void:
 			act_text = tr("煮好交給牠")  # 材料夠：一顆按鈕煮完直接交
 			act_cb = _cook_and_deliver
 		else:
-			note += "　" + gap
+			if not Cooking.can_use(st) and String(t["task"]) == "dish":
+				note += "　" + gap  # 沒有營火煮不了：這句擋路，要留著
 			if st.owns("pond") and (String(t["task"]) in ["fish", "any_fish"] or (String(t["task"]) == "dish" and Cooking.can_use(st) and Cooking.missing(st, String(t["arg"])) == "fish")):
 				act_text = tr("去釣魚")
 				act_cb = start_fishing

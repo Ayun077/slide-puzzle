@@ -1849,5 +1849,13 @@
  "從山腳爬到山頂，每層選一條路。": "Climb from the foot to the peak, picking a path each floor.",
  "用魚和素材煮料理，交給訪客。": "Cook fish and materials into dishes for visitors.",
  "你的最佳成績都記在這裡。": "Your best results are kept here.",
- "看更多": "More"
+ "看更多": "More",
+ "信": "Letter",
+ "還沒有素材": "No materials yet",
+ "還沒有食材": "No ingredients yet",
+ "每天一位訪客，想要一樣東西": "A visitor comes each day wanting one thing",
+ "魚：到小池塘釣": "Fish: catch them at the pond",
+ "素材：營地採收、森林探險": "Materials: camp harvest, forest expedition",
+ "料理：食材夠了就能煮": "Dishes: cook once you have the ingredients",
+ "魚和料理不能賣": "Fish and dishes can't be sold"
 }
