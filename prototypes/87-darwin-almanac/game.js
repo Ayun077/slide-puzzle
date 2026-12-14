@@ -4,53 +4,12 @@
 
 const STORAGE_KEY = "darwin_almanac_v1_unlocked";
 const PAGE_SIZE = 12; // 3×4 單頁不滾動牌冊
-const EXAM_TOTAL = 5;
-// 鑑定計時依畫面實際文字量計算：思考 5 秒＋漢字每 7 字、假名每 12 字、英文每 4 字各 1 秒，限制在 10～28 秒
-const EXAM_TIMER_BASE_SEC = 5;
-const EXAM_TIMER_MIN_SEC = 10;
-const EXAM_TIMER_MAX_SEC = 28;
-const EXAM_CJK_PER_SEC = 7;
-const EXAM_KANA_PER_SEC = 12;
-const EXAM_WORDS_PER_SEC = 4;
-const EXAM_GRADES = ["F", "D", "C", "B", "A", "S"];
-const EXAM_RATES = [0.1, 15, 38, 64, 86, 99.8];
-const REVERSAL_CASE_IDS = [
-  "w01_gas_leak",
-  "downed_powerline",
-  "c04_train_chicken",
-  "c15_scuba_tree",
-  "p04_car_jack",
-  "w17_storm_golf",
-];
-// 2026-12-04：生存鑑定加入「直覺反而會死」的特別鑑定題（cases-exam.js），不算進 78 張牌冊
-const getExamOnlyCases = () => (typeof EXAM_CASES !== "undefined" ? EXAM_CASES : []);
 // 猜題案件拿掉了收手路線，它的安全結局不再列入牌冊
 const isListedEnding = (e) => {
-  if (!e || e.examOnly) return false;
+  if (!e) return false;
   if (e.category === "safe" && e.caseId && typeof getCaseById === "function" && isGuessCase(getCaseById(e.caseId))) return false;
   return true;
 };
-const EXAM_PICK_SPECIAL = 2;
-const MYTH_CASE_IDS = [
-  "cinder_block",
-  "glass_window",
-  "gas_station",
-  "downed_powerline",
-  "w12_hairdryer_fuel",
-  "w17_storm_golf",
-  "w05_microwave_can",
-  "w09_dry_ice_bottle",
-  "w10_bathtub_charger",
-  "c07_septic_phone",
-  "c09_stop_rolling_car",
-  "c10_typhoon_wave",
-  "s04_elevator_crawl",
-  "s17_centrifuge_lid",
-  "p01_copper_theft",
-  "p03_vacuum_gas",
-  "p14_tide_park",
-  "p11_gas_bag",
-];
 
 const state = {
   unlocked: new Set(),
@@ -71,19 +30,12 @@ const state = {
   guess: { hits: 0, total: 0 },
   guessBest: {}, // { caseId: { hits, total } }
   guessLocked: false,
-  exam: {
-    active: false,
-    queue: [],
-    index: 0,
-    results: [],
-  },
 };
 
 const dom = {
   topBar: document.getElementById("topBar"),
   brandTitleBtn: document.getElementById("brandTitleBtn"),
   introView: document.getElementById("introView"),
-  startExamBtn: document.getElementById("startExamBtn"),
   enterArchiveBtn: document.getElementById("enterArchiveBtn"),
   introHint: document.getElementById("introHint"),
   codexTransition: document.getElementById("codexTransition"),
@@ -165,35 +117,16 @@ const dom = {
   betLegendBtn: document.getElementById("betLegendBtn"),
   truthBetResult: document.getElementById("truthBetResult"),
   endingShareBtn: document.getElementById("endingShareBtn"),
-  examAppealBtn: document.getElementById("examAppealBtn"),
-  examNextBtn: document.getElementById("examNextBtn"),
   endingUndoBtn: document.getElementById("endingUndoBtn"),
   endingRestartBtn: document.getElementById("endingRestartBtn"),
   endingAlmanacBtn: document.getElementById("endingAlmanacBtn"),
   endingHomeBtn: document.getElementById("endingHomeBtn"),
 
-  examBar: document.getElementById("examBar"),
-  examBarLabel: document.getElementById("examBarLabel"),
-  examPips: document.getElementById("examPips"),
-  examLockTag: document.getElementById("examLockTag"),
-  examTimerWrap: document.getElementById("examTimerWrap"),
-  examTimerFill: document.getElementById("examTimerFill"),
-  examSummaryView: document.getElementById("examSummaryView"),
-  examCertBadge: document.getElementById("examCertBadge"),
-  examSummaryTitle: document.getElementById("examSummaryTitle"),
-  examGradeBadge: document.getElementById("examGradeBadge"),
-  examRankName: document.getElementById("examRankName"),
-  examRatePill: document.getElementById("examRatePill"),
-  examVerdictText: document.getElementById("examVerdictText"),
-  examResultList: document.getElementById("examResultList"),
-  examShareBtn: document.getElementById("examShareBtn"),
-  examRetryBtn: document.getElementById("examRetryBtn"),
-  examToCodexBtn: document.getElementById("examToCodexBtn"),
 };
 
 function normalizeCasesAndEndings() {
   const endingToCase = {};
-  const allCases = [...CASES, ...getExamOnlyCases()];
+  const allCases = [...CASES];
 
   allCases.forEach((c) => {
     if (!c.nodes && c.steps) {
@@ -355,7 +288,7 @@ function saveProgress() {
 }
 
 function getCaseById(caseId) {
-  return CASES.find((c) => c.id === caseId) || getExamOnlyCases().find((c) => c.id === caseId) || null;
+  return CASES.find((c) => c.id === caseId) || null;
 }
 
 function getCaseOrientations(caseObj) {
@@ -432,14 +365,7 @@ function applyI18nUI() {
   const introDarwinBody = document.getElementById("introDarwinBody");
   if (introDarwinLabel) introDarwinLabel.textContent = I18N.t("introDarwinLabel");
   if (introDarwinBody) introDarwinBody.textContent = I18N.t("introDarwinBody");
-  if (dom.startExamBtn) dom.startExamBtn.textContent = I18N.t("startExamBtn");
   if (dom.enterArchiveBtn) dom.enterArchiveBtn.textContent = I18N.t("freeExploreBtn");
-  if (dom.examLockTag) dom.examLockTag.textContent = I18N.t("examNoUndoHint");
-  if (dom.examCertBadge) dom.examCertBadge.textContent = I18N.t("examCertBadge");
-  if (dom.examSummaryTitle) dom.examSummaryTitle.textContent = I18N.t("examTitle");
-  if (dom.examShareBtn && !dom.examShareBtn.disabled) dom.examShareBtn.textContent = I18N.t("examShareBtn");
-  if (dom.examRetryBtn) dom.examRetryBtn.textContent = I18N.t("examRetryBtn");
-  if (dom.examToCodexBtn) dom.examToCodexBtn.textContent = I18N.t("examToCodexBtn");
   if (introBack) introBack.textContent = I18N.t("introBackLink");
 
   const ruleSpans = document.querySelectorAll(".intro-rule > span:last-child");
@@ -521,9 +447,7 @@ function switchView(viewName) {
   dom.almanacView.classList.toggle("hidden", viewName !== "almanac");
   dom.playView.classList.toggle("hidden", viewName !== "play");
   dom.endingView.classList.toggle("hidden", viewName !== "ending");
-  if (dom.examSummaryView) dom.examSummaryView.classList.toggle("hidden", viewName !== "examSummary");
   if (viewName !== "play") {
-    stopExamTimer();
     if (typeof SceneStage !== "undefined") {
       SceneStage.stop();
     }
@@ -818,19 +742,9 @@ function startCase(caseId) {
   state.currentNodeId = caseObj.startNode;
   state.tags = [];
   state.history = [];
-  state.examLead = null;
   state.guess = { hits: 0, total: 0 };
   state.guessLocked = false;
 
-  // 鑑定模式：第一步通常有現成的「撤退」安全出口，直接從第二步開始，並附上第一步的前情
-  if (state.exam && state.exam.active) {
-    const lead = findExamLead(caseObj);
-    if (lead) {
-      (lead.choice.addTags || []).forEach((t) => { if (!state.tags.includes(t)) state.tags.push(t); });
-      state.examLead = { nodeId: caseObj.startNode, choiceIndex: lead.index };
-      state.currentNodeId = lead.target;
-    }
-  }
 
   switchView("play");
   renderPlayNode();
@@ -868,31 +782,6 @@ function isGuessCase(caseObj) {
 // 試做期：猜題案件湊滿三張以上時，自由抽牌只從這些案件抽
 const GUESS_TRIAL_ONLY = true;
 
-// 找出第一步「唯一往下走」的選項；第二步必須同時有安全與非安全結局，才能跳過第一步
-function findExamLead(caseObj) {
-  const nodes = caseObj && caseObj.nodes;
-  const start = nodes && nodes[caseObj.startNode];
-  if (!start || !Array.isArray(start.choices)) return null;
-  const advancing = [];
-  start.choices.forEach((ch, index) => {
-    if (choiceEndingId(ch) || ch.conditionalEnding) return;
-    const target = ch.nextNode || ch.next;
-    if (target && nodes[target]) advancing.push({ choice: ch, index, target });
-  });
-  if (advancing.length !== 1) return null;
-  const nextChoices = nodes[advancing[0].target].choices || [];
-  const cats = nextChoices.map((ch) => {
-    const eid = choiceEndingId(ch);
-    return eid && ENDINGS[eid] ? ENDINGS[eid].category : null;
-  });
-  if (!cats.includes("safe") || !cats.some((c) => c && c !== "safe")) return null;
-  return advancing[0];
-}
-
-function inExamNow() {
-  return Boolean(state.exam && state.exam.active);
-}
-
 function shuffleList(arr) {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -902,246 +791,9 @@ function shuffleList(arr) {
   return copy;
 }
 
-let examTimerInterval = null;
-let examTimerLastTick = 0;
-
-function pauseExamTimer() {
-  if (examTimerInterval) {
-    clearInterval(examTimerInterval);
-    examTimerInterval = null;
-  }
-}
-
-function stopExamTimer() {
-  pauseExamTimer();
-  if (dom.examTimerWrap) dom.examTimerWrap.classList.add("hidden");
-}
-
-function triggerExamTimeout() {
-  stopExamTimer();
-  if (!state.exam || !state.exam.active || state.isAnimating) return;
-  const caseObj = getCaseById(state.currentCaseId);
-  const node = caseObj && caseObj.nodes ? caseObj.nodes[state.currentNodeId] : null;
-  if (!node || !node.choices || node.choices.length === 0) return;
-
-  const choices = node._shuffledChoices || node.choices;
-  // 逾時視為反應不及，自動觸發該節點非安全（逆位／後續）選項
-  const failChoice =
-    choices.find((ch) => {
-      const eid = ch.endingId || (ENDINGS[ch.next] ? ch.next : null);
-      return eid && ENDINGS[eid] && ENDINGS[eid].category !== "safe";
-    }) || choices[choices.length - 1];
-
-  const btns = dom.choiceList ? dom.choiceList.querySelectorAll(".choice-btn") : [];
-  const idx = choices.indexOf(failChoice);
-  const targetBtn = idx >= 0 && btns[idx] ? btns[idx] : btns[0];
-  if (dom.stageStatus) {
-    dom.stageStatus.textContent = typeof I18N !== "undefined" ? I18N.t("examTimeoutToast") : "猶豫過久，錯失反應時機！";
-    dom.stageStatus.classList.remove("hidden");
-  }
-  handleChoice(failChoice, targetBtn);
-}
-
-// 讀取目前畫面上的題目描述與所有選項文字，估算需要的閱讀時間
-function computeExamTimerSec() {
-  const parts = [dom.nodeDesc ? dom.nodeDesc.textContent : ""];
-  if (dom.choiceList) {
-    dom.choiceList.querySelectorAll(".choice-main").forEach((el) => parts.push(el.textContent));
-  }
-  const text = parts.join(" ");
-  const kana = (text.match(/[\u3040-\u30ff]/g) || []).length;
-  const cjk = (text.match(/[\u3400-\u9fff\uf900-\ufaff]/g) || []).length;
-  const words = (text.replace(/[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]/g, " ").match(/[A-Za-z0-9][A-Za-z0-9'’.,-]*/g) || []).length;
-  const sec =
-    EXAM_TIMER_BASE_SEC + cjk / EXAM_CJK_PER_SEC + kana / EXAM_KANA_PER_SEC + words / EXAM_WORDS_PER_SEC;
-  return Math.round(Math.min(EXAM_TIMER_MAX_SEC, Math.max(EXAM_TIMER_MIN_SEC, sec)));
-}
-
-function startExamTimer() {
-  stopExamTimer();
-  if (!state.exam || !state.exam.active || !dom.examTimerWrap) return;
-  dom.examTimerWrap.classList.remove("hidden");
-  if (dom.examTimerFill) {
-    dom.examTimerFill.style.width = "100%";
-    dom.examTimerFill.classList.remove("is-urgent");
-  }
-  const startAt = Date.now();
-  const timerSec = computeExamTimerSec();
-  const totalMs = timerSec * 1000;
-  examTimerLastTick = timerSec;
-
-  const updateBar = () => {
-    if (!state.exam || !state.exam.active || state.isAnimating || state.activeView !== "play") {
-      stopExamTimer();
-      return;
-    }
-    const elapsed = Date.now() - startAt;
-    const remMs = Math.max(0, totalMs - elapsed);
-    const pct = (remMs / totalMs) * 100;
-    const remSec = remMs / 1000;
-    const urgent = remSec <= 3.0;
-
-    if (dom.examTimerFill) {
-      dom.examTimerFill.style.width = `${pct.toFixed(1)}%`;
-      dom.examTimerFill.classList.toggle("is-urgent", urgent);
-    }
-    const choicesWrap = dom.choiceList ? dom.choiceList.parentElement : null;
-    if (choicesWrap) choicesWrap.classList.toggle("is-urgent", urgent);
-
-    const ceilSec = Math.ceil(remSec);
-    if (urgent && ceilSec > 0 && ceilSec < examTimerLastTick) {
-      examTimerLastTick = ceilSec;
-      if (typeof SoundFX !== "undefined" && SoundFX.playClick) SoundFX.playClick();
-    }
-
-    if (remMs <= 0) {
-      triggerExamTimeout();
-    }
-  };
-
-  updateBar();
-  examTimerInterval = setInterval(updateBar, 50);
-}
-
-function startExamRun() {
-  const revSet = new Set(REVERSAL_CASE_IDS);
-  const mythSet = new Set(MYTH_CASE_IDS);
-  const examCases = CASES.filter((c) => !isGuessCase(c));
-  const revPool = shuffleList(examCases.filter((c) => revSet.has(c.id)));
-  const mythPool = shuffleList(examCases.filter((c) => mythSet.has(c.id) && !revSet.has(c.id)));
-  const normalPool = shuffleList(examCases.filter((c) => !revSet.has(c.id) && !mythSet.has(c.id)));
-  const specialPool = shuffleList(getExamOnlyCases());
-
-  const used = new Set();
-  const pickOne = (pool) => {
-    while (pool.length) {
-      const item = pool.shift();
-      if (!used.has(item.id)) {
-        used.add(item.id);
-        return item;
-      }
-    }
-    return null;
-  };
-
-  // 階梯難度曲線：2 題常識暖身 → 1 題都市傳說／迷思 → 1 題反直覺轉折 → 1 題高壓特別鑑定
-  const ordered = [
-    pickOne(normalPool),
-    pickOne(normalPool),
-    pickOne(mythPool) || pickOne(normalPool),
-    pickOne(revPool) || pickOne(normalPool),
-    pickOne(specialPool) || pickOne(revPool) || pickOne(normalPool),
-  ].filter(Boolean);
-
-  const fallbackPool = shuffleList(examCases.filter((c) => !used.has(c.id)));
-  while (ordered.length < EXAM_TOTAL && fallbackPool.length > 0) {
-    ordered.push(fallbackPool.shift());
-  }
-
-  state.exam = {
-    active: true,
-    queue: ordered.map((c) => c.id),
-    index: 0,
-    results: [],
-    appealUsed: false,
-    truthHits: 0,
-    truthTotal: 0,
-  };
-  startCase(state.exam.queue[0]);
-}
-
-function renderExamBar() {
-  if (!dom.examBar) return;
-  const active = Boolean(state.exam && state.exam.active);
-  dom.examBar.classList.toggle("hidden", !active);
-  if (!active) return;
-
-  const cur = Math.min(state.exam.index + 1, EXAM_TOTAL);
-  if (dom.examBarLabel) {
-    dom.examBarLabel.textContent =
-      typeof I18N !== "undefined"
-        ? I18N.t("examProgressLabel", { cur, total: EXAM_TOTAL })
-        : `生存鑑定 ${cur} / ${EXAM_TOTAL}`;
-  }
-  if (dom.examPips) {
-    dom.examPips.innerHTML = "";
-    for (let i = 0; i < EXAM_TOTAL; i++) {
-      const pip = document.createElement("span");
-      const res = state.exam.results[i];
-      let cls = "exam-pip";
-      if (res) cls += res.survived ? " is-safe" : " is-fail";
-      else if (i === state.exam.index) cls += " is-current";
-      pip.className = cls;
-      dom.examPips.appendChild(pip);
-    }
-  }
-}
-
-function getExamReport() {
-  const results = state.exam.results || [];
-  const survivedCount = results.filter((r) => r.survived).length;
-  const grade = EXAM_GRADES[survivedCount] || "F";
-  const rate = EXAM_RATES[survivedCount] !== undefined ? EXAM_RATES[survivedCount] : 0.1;
-  const rankName =
-    typeof I18N !== "undefined" ? I18N.t("examRank_" + survivedCount) : `${grade} 級`;
-  const rateText =
-    typeof I18N !== "undefined"
-      ? I18N.t("examSurviveRate", { rate })
-      : `基因保留率 ${rate}%`;
-  const verdict =
-    typeof I18N !== "undefined" ? I18N.t("examVerdict_" + survivedCount) : "";
-
-  const rows = results.map((r) => {
-    const rawC = getCaseById(r.caseId);
-    const c = rawC && typeof I18N !== "undefined" ? I18N.localizeCase(rawC) : rawC;
-    const rawE = ENDINGS[r.endingId];
-    const e = rawE && typeof I18N !== "undefined" ? I18N.localizeEnding(rawE, r.caseId) : rawE;
-    const tarotLine = c && c.tarot ? `${c.tarot.roman} · ${c.tarot.name}` : r.caseId;
-    return {
-      caseId: r.caseId,
-      tarotLine,
-      title: (e && e.title) || r.title || "",
-      survived: r.survived,
-    };
-  });
-
-  return { survivedCount, grade, rate, rankName, rateText, verdict, rows };
-}
-
-function renderExamSummary() {
-  const report = getExamReport();
-  if (dom.examGradeBadge) {
-    dom.examGradeBadge.textContent = report.grade;
-    dom.examGradeBadge.classList.toggle("is-fail", report.survivedCount < 3);
-  }
-  if (dom.examRankName) dom.examRankName.textContent = report.rankName;
-  if (dom.examRatePill) dom.examRatePill.textContent = report.rateText;
-  if (dom.examVerdictText) dom.examVerdictText.textContent = report.verdict;
-
-  if (dom.examResultList) {
-    const survivedTag = typeof I18N !== "undefined" ? I18N.t("examSurvivedTag") : "生還";
-    const failedTag = typeof I18N !== "undefined" ? I18N.t("examFailedTag") : "淘汰";
-    dom.examResultList.innerHTML = report.rows
-      .map(
-        (row) => `
-      <div class="exam-result-row">
-        <div class="exam-row-main">
-          <span class="exam-row-tarot">${row.tarotLine}</span>
-          <span class="exam-row-title">${row.title}</span>
-        </div>
-        <span class="exam-row-badge ${row.survived ? "is-safe" : "is-fail"}">${row.survived ? survivedTag : failedTag}</span>
-      </div>`
-      )
-      .join("");
-  }
-
-  if (dom.examSummaryView) dom.examSummaryView.scrollTop = 0;
-  switchView("examSummary");
-}
-
 function renderChoicesForNode(node, reshuffle = true) {
   dom.choiceList.innerHTML = "";
-  const guessMode = !(state.exam && state.exam.active) && isGuessNode(node);
+  const guessMode = isGuessNode(node);
   const truth = guessMode ? getTruthChoice(node) : null;
   const list = guessMode
     ? [truth, ...node.decoys.slice(0, 2).map((label) => ({ label, _decoy: true }))]
@@ -1218,36 +870,20 @@ function renderPlayNode() {
   }
 
   dom.nodeTitle.textContent = node.title;
-  let descHtml = formatNodeDesc(node.desc);
-  const lead = state.examLead;
-  if (lead && state.exam && state.exam.active && state.currentNodeId !== lead.nodeId) {
-    const startNode = caseObj.nodes[lead.nodeId];
-    const picked = startNode && startNode.choices ? startNode.choices[lead.choiceIndex] : null;
-    if (startNode && picked) {
-      descHtml =
-        `<span class="exam-lead">${formatNodeDesc(startNode.desc)}<br>→ ${formatNodeDesc(picked.label || picked.text || "")}</span>` +
-        descHtml;
-    }
-  }
-  dom.nodeDesc.innerHTML = descHtml;
+  dom.nodeDesc.innerHTML = formatNodeDesc(node.desc);
 
   renderChoicesForNode(node, true);
-  renderExamBar();
-  if (state.exam && state.exam.active) startExamTimer();
-  else stopExamTimer();
 
-  const inExam = Boolean(state.exam && state.exam.active);
   if (dom.playView) dom.playView.scrollTop = 0;
-  const noUndo = inExam || isGuessCase(rawCase);
+  const noUndo = isGuessCase(rawCase);
   dom.undoBtn.disabled = noUndo || state.history.length === 0;
   dom.undoBtn.classList.toggle("hidden", noUndo);
-  dom.restartCaseBtn.disabled = inExam;
-  dom.restartCaseBtn.classList.toggle("hidden", inExam);
+  dom.restartCaseBtn.disabled = false;
+  dom.restartCaseBtn.classList.remove("hidden");
   dom.backHomeBtn.disabled = false;
-  // 2026-12-05：正式鑑定「不可回溯」，這顆按鈕其實是放棄整場鑑定，標籤要說實話
   if (typeof I18N !== "undefined") {
     const ic = typeof TarotArt !== "undefined" ? TarotArt.icon("cards") : "";
-    dom.backHomeBtn.innerHTML = `${ic} ${I18N.t(inExam ? "examQuitBtn" : "playHomeBtn")}`;
+    dom.backHomeBtn.innerHTML = `${ic} ${I18N.t("playHomeBtn")}`;
   }
 }
 
@@ -1292,7 +928,6 @@ function handleGuess(picked, clickedBtn, truth) {
 
 function handleChoice(choice, clickedBtn) {
   if (state.isAnimating) return;
-  pauseExamTimer();
 
   state.history.push({
     nodeId: state.currentNodeId,
@@ -1424,7 +1059,7 @@ function showEnding(endingId) {
 
   dom.endingTitle.textContent = ending.title;
 
-  const guessCase = !inExamNow() && isGuessCase(rawCase) && state.guess.total > 0;
+  const guessCase = isGuessCase(rawCase) && state.guess.total > 0;
   if (guessCase && dom.syncBanner) {
     const { hits, total } = state.guess;
     const rate = Math.round((hits / total) * 100);
@@ -1460,32 +1095,6 @@ function showEnding(endingId) {
   dom.historyFact.textContent = ending.history.fact;
   dom.historyScience.textContent = ending.history.science;
 
-  const inExam = Boolean(state.exam && state.exam.active);
-  if (inExam && state.exam.results.length === state.exam.index) {
-    state.exam.results.push({
-      caseId: rawEnding.caseId,
-      endingId,
-      survived: ending.category === "safe",
-      category: ending.category,
-      title: ending.title,
-    });
-  }
-
-  if (dom.examNextBtn) {
-    dom.examNextBtn.classList.toggle("hidden", !inExam);
-    if (inExam) {
-      const nextNum = state.exam.index + 2;
-      const isLast = state.exam.index >= state.exam.queue.length - 1;
-      dom.examNextBtn.textContent =
-        typeof I18N !== "undefined"
-          ? isLast
-            ? I18N.t("examFinishBtn")
-            : I18N.t("examNextBtn", { next: nextNum, total: state.exam.queue.length })
-          : isLast
-          ? "領取人類常識鑑定證書 →"
-          : `進入下一案（${nextNum} / ${state.exam.queue.length}）→`;
-    }
-  }
   if (dom.endingDossierCard) {
     dom.endingDossierCard.classList.remove("is-stamping");
     void dom.endingDossierCard.offsetWidth;
@@ -1519,15 +1128,8 @@ function showEnding(endingId) {
   }
 
   const subActions = document.querySelector(".ending-sub-actions");
-  if (subActions) subActions.classList.toggle("hidden", inExam);
-  if (dom.examAppealBtn) {
-    const canAppeal = inExam && ending.category !== "safe" && !state.exam.appealUsed && state.history.length > 0;
-    dom.examAppealBtn.classList.toggle("hidden", !canAppeal);
-    if (canAppeal && typeof I18N !== "undefined") {
-      dom.examAppealBtn.textContent = I18N.t("examAppealBtn");
-    }
-  }
-  const endNoUndo = inExam || isGuessCase(rawCase);
+  if (subActions) subActions.classList.remove("hidden");
+  const endNoUndo = isGuessCase(rawCase);
   dom.endingUndoBtn.classList.toggle("hidden", endNoUndo);
   dom.endingUndoBtn.disabled = endNoUndo || state.history.length === 0;
   if (dom.endingView) dom.endingView.scrollTop = 0;
@@ -1730,69 +1332,8 @@ function bindEvents() {
     startCase(state.currentCaseId);
   });
 
-  if (dom.startExamBtn) {
-    dom.startExamBtn.addEventListener("click", () => {
-      SoundFX.playClick();
-      if (dom.introView && dom.introView.classList.contains("is-leaving")) return;
-      if (dom.introView) dom.introView.classList.add("is-leaving");
-      if (dom.codexTransition) dom.codexTransition.classList.add("active");
-      setTimeout(() => {
-        if (dom.introView) dom.introView.classList.remove("is-leaving");
-        if (dom.codexTransition) dom.codexTransition.classList.remove("active");
-        startExamRun();
-      }, 340);
-    });
-  }
-
-  if (dom.examNextBtn) {
-    dom.examNextBtn.addEventListener("click", () => {
-      SoundFX.playClick();
-      if (!state.exam || !state.exam.active) return;
-      state.exam.index += 1;
-      if (state.exam.index < state.exam.queue.length) {
-        startCase(state.exam.queue[state.exam.index]);
-      } else {
-        state.exam.active = false;
-        renderExamSummary();
-      }
-    });
-  }
-
-  if (dom.examShareBtn) {
-    dom.examShareBtn.addEventListener("click", async () => {
-      if (typeof DarwinShareCard === "undefined" || typeof DarwinShareCard.shareOrDownloadExam !== "function") return;
-      SoundFX.playClick();
-      dom.examShareBtn.disabled = true;
-      dom.examShareBtn.textContent = typeof I18N !== "undefined" ? I18N.t("shareGenerating") : "正在生成圖卡...";
-      try {
-        await DarwinShareCard.shareOrDownloadExam(getExamReport(), typeof I18N !== "undefined" ? I18N.getLang() : "zh");
-      } catch (err) {
-        console.error(err);
-      } finally {
-        dom.examShareBtn.disabled = false;
-        dom.examShareBtn.textContent = typeof I18N !== "undefined" ? I18N.t("examShareBtn") : "一鍵分享鑑定證書";
-      }
-    });
-  }
-
-  if (dom.examRetryBtn) {
-    dom.examRetryBtn.addEventListener("click", () => {
-      SoundFX.playClick();
-      startExamRun();
-    });
-  }
-
-  if (dom.examToCodexBtn) {
-    dom.examToCodexBtn.addEventListener("click", () => {
-      SoundFX.playClick();
-      state.exam.active = false;
-      renderAlmanacBook();
-    });
-  }
-
   dom.backHomeBtn.addEventListener("click", () => {
     SoundFX.playClick();
-    state.exam.active = false;
     renderHome(false);
   });
 
@@ -1810,10 +1351,6 @@ function bindEvents() {
       ? I18N.t(ans === "legend" ? "truthBetLegend" : "truthBetReal")
       : (ans === "legend" ? "都市傳說" : "真實事故");
 
-    if (state.exam && state.exam.active) {
-      state.exam.truthTotal = (state.exam.truthTotal || 0) + 1;
-      if (hit) state.exam.truthHits = (state.exam.truthHits || 0) + 1;
-    }
 
     if (dom.betRealBtn) {
       dom.betRealBtn.disabled = true;
@@ -1835,17 +1372,6 @@ function bindEvents() {
 
   if (dom.betRealBtn) dom.betRealBtn.addEventListener("click", () => handleTruthBet("real"));
   if (dom.betLegendBtn) dom.betLegendBtn.addEventListener("click", () => handleTruthBet("legend"));
-
-  if (dom.examAppealBtn) {
-    dom.examAppealBtn.addEventListener("click", () => {
-      if (!state.exam || !state.exam.active || state.exam.appealUsed || state.history.length === 0) return;
-      state.exam.appealUsed = true;
-      if (state.exam.results.length > state.exam.index) {
-        state.exam.results.pop();
-      }
-      undoStep();
-    });
-  }
 
   dom.closeAlmanacBtn.addEventListener("click", closeAlmanac);
   // Esc：先關圖鑑；牌冊翻頁畫面則回到抽牌
@@ -1909,7 +1435,6 @@ function bindEvents() {
       else if (state.activeView === "almanac") renderAlmanacBook();
       else if (state.activeView === "play") renderPlayNode();
       else if (state.activeView === "ending" && state.currentEndingId) showEnding(state.currentEndingId);
-      else if (state.activeView === "examSummary") renderExamSummary();
       if (dom.almanacModal && !dom.almanacModal.classList.contains("hidden")) {
         renderAlmanacList();
       }
