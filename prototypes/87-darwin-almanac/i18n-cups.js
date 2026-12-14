@@ -11,20 +11,24 @@
         },
         nodes: {
           step1: {
-            title: "Between the Double Fences",
-            desc: "Friends bet free drinks if you pet the napping lion. You've hopped the first rail while phones film your back.",
+            title: "The Drinks-Are-On-Us Bet",
+            desc: "Your friends swear: \"Touch that sleeping lion and tonight's on us!\" You've already hopped the first wooden rail. You glance back—every phone is pointed at you.",
             caption: "Predator Rail · Friends filming from behind",
-            decoys: ["Poke the mane with a stick through the mesh","Toss a pebble to check it is really asleep"],
+            decoys: [{"label": "Snap a branch and poke its mane through the mesh", "os": "A touch with a stick still counts. The bet stands."}, {"label": "Toss a pebble to check it's really out cold", "os": "Make sure it's sound asleep, then touch it in peace."}],
+            truthLabel: "Already over—get up to the mesh for real",
+            truthOs: "Climbing back now would be the real embarrassment.",
             choices: [
               "Not actually going in: step back and fake the touch with perspective",
               "You're past one fence; get closer for the real thing"
             ]
           },
           step2: {
-            title: "Edge of the Dry Moat",
-            desc: "At the last mesh fence, the lion lies on its side, belly rising and falling. Friends shout: \"It's asleep—just touch the mane and tonight's on us!\"",
+            title: "The Last Mesh Fence",
+            desc: "On the other side, the lion lies on its side, belly rising and falling, so close you can see the wind ruffle its mane. Behind you: \"It's out cold! One touch and the whole night's on us!\"",
             caption: "Inner Fence · Every phone is recording",
-            decoys: ["Circle the moat and touch it from behind","Crouch and roar so it comes to you"],
+            decoys: [{"label": "Circle the moat and touch it from behind", "os": "Come from behind and it won't see me even if it wakes."}, {"label": "Crouch at the moat and roar so it comes to you", "os": "Let it walk over—then I don't even have to climb."}],
+            truthLabel: "Made it this far—hop over, one touch, back",
+            truthOs: "Three seconds. They'll remember this night forever.",
             choices: [
               "Admit defeat, back to the path for one zoom shot",
               "You're this close; hop over, one touch and back"
@@ -73,20 +77,24 @@
         },
         nodes: {
           step1: {
-            title: "二重柵のあいだ",
-            desc: "友人が「寝てるライオンに触れたら全額おごり」と煽る。最初の柵を越え、背後でスマホが回る。",
+            title: "全額おごりの賭け",
+            desc: "友人が胸を叩く。「寝てるあのライオンに触れたら、今夜は全部おごりだ！」最初の木柵はもう越えた。振り返ると、全員のスマホがこっちを向いている。",
             caption: "猛獣エリアの柵・スマホを構えて見守る友人たち",
-            decoys: ["枝を金網に差し込んで、まずたてがみをつつく","小石を投げて、本当に寝ているか確かめる"],
+            decoys: [{"label": "枝を折って差し込み、たてがみをつつく", "os": "枝越しでも触ったうちだ。賭けは成立。"}, {"label": "小石を投げて、ぐっすり寝てるか確かめる", "os": "熟睡を確かめてからのほうが安心して触れる。"}],
+            truthLabel: "もう越えたんだ、金網際まで寄って本物を撮る",
+            truthOs: "今さら戻るほうがよっぽど恥ずかしい。",
             choices: [
               "本当に入る気はない、柵の外に戻って遠近法で触ったふりをする",
               "もう一つ越えた、金網に寄って本物を撮る"
             ]
           },
           step2: {
-            title: "空堀の縁",
-            desc: "最後の金網まで来た。ライオンは横倒しのまま、腹がゆっくり上下している。友人「寝てるって！たてがみ触るだけ、今夜は全部おごる！」",
+            title: "最後の金網",
+            desc: "金網の向こうでライオンが横になり、腹がゆっくり上下している。たてがみが風に揺れるのが見えるほど近い。背後から声が飛ぶ。「爆睡してるって！一回触れば今夜は全部おごり！」",
             caption: "内側の柵際・全員のスマホが録画中",
-            decoys: ["堀沿いに背後へ回り込んで、後ろから触る","堀の縁にしゃがみ、吠えまねで呼び寄せる"],
+            decoys: [{"label": "堀沿いに背後へ回り、後ろから触る", "os": "後ろからなら、起きても見えないはずだ。"}, {"label": "堀の縁で吠えまねして、向こうから来させる", "os": "向こうから来れば、金網を越える必要もない。"}],
+            truthLabel: "ここまで来た、越えて一回触って戻る",
+            truthOs: "三秒で済む。みんな一生この夜を覚えてる。",
             choices: [
               "負けを認めて遊歩道へ戻り、望遠で一枚",
               "ここまで来た、越えて一度触って戻る"

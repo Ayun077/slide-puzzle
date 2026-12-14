@@ -743,10 +743,12 @@
         },
         nodes: {
           step1: {
-            title: "Free Secondhand Sofa at the Curb",
-            desc: "The leather sofa is free if hauled in thirty minutes, and vans cost plenty. Your friend suggests holding it on the roof.",
+            title: "Free If Gone in 30 Minutes",
+            desc: "A leather two-seater is free if you haul it off within half an hour; a van costs 1,500. Your friend pats the car roof: \"Up top. We'll each hold it down. It's only 10 km.\"",
             caption: "Neighborhood curb · Two-seater sofa perched on a bare sedan roof",
-            decoys: ["Jam half in the back seat, door open","Tie it to the bumper and drag it"],
+            decoys: [{"label": "Jam half in the back seat, door open", "os": "Half inside beats balancing it on the roof."}, {"label": "Tie it to the bumper and drag it", "os": "Leather's tough. A little scuffing wipes right off."}],
+            truthLabel: "Heave it up and creep out slowly",
+            truthOs: "1,500 is three meals. What can go wrong at a crawl?",
             choices: [
               "Roof's too slick—hire a cargo van",
               "Heave it up and creep out slowly"
@@ -754,9 +756,11 @@
           },
           step2: {
             title: "Two More Exits",
-            desc: "On the overpass at 60 km/h, the wind keeps lifting the sofa and you and your friend strain to hold it. Two more exits and you're there.",
+            desc: "On the overpass at 60 km/h, gust after gust tries to lift the sofa, and your arms and your friend's are almost spent. Two more exits and you're home.",
             caption: "Elevated road · Two arms pinning the sofa down",
-            decoys: ["Have your friend climb out and sit on it","Weave so the wind hits it from the side"],
+            decoys: [{"label": "Have your friend climb out and sit on it", "os": "A body on top is the heaviest weight there is."}, {"label": "Weave so the wind hits it from the side", "os": "It only lifts when the wind hits head-on."}],
+            truthLabel: "Lean out further to pin it; tell them to speed up",
+            truthOs: "Faster means sooner. Just two more minutes.",
             choices: [
               "It's a pain, but pull onto the shoulder and rethink",
               "Lean out further to pin it; tell them to speed up"
@@ -805,10 +809,12 @@
         },
         nodes: {
           step1: {
-            title: "団地前のタダ同然の中古ソファ",
-            desc: "30分以内なら無料の本革ソファ。配送代を惜しみ、友人は車の屋根に載せて手で押さえようと笑う。",
+            title: "三十分以内なら無料",
+            desc: "二人掛けの革ソファ、三十分以内に運び出せばタダ。軽トラを呼べば1500元。友人が車の屋根を叩く。「上に載せて、二人で手で押さえりゃいい。十キロだけだ」",
             caption: "路地裏・ルーフレールのない乗用車の屋根に載せられた二人掛けソファ",
-            decoys: ["後部座席に半分押し込み、ドアを開けたまま徐行","車の後ろに縛って引きずる。革なら擦れても平気"],
+            decoys: [{"label": "後部座席に半分押し込み、ドアを開けたまま徐行", "os": "半分でも中に入れば、屋根よりは安定する。"}, {"label": "車の後ろに縛って引きずる", "os": "革は丈夫だ。擦れても拭けば落ちる。"}],
+            truthLabel: "屋根に載せて押さえ、低速で路地を出る",
+            truthOs: "1500元あれば三食食える。ゆっくりなら何も起きない。",
             choices: [
               "屋根が滑る、素直に配送車を呼ぼう",
               "屋根に載せて低速で安定を確かめる"
@@ -816,9 +822,11 @@
           },
           step2: {
             title: "あと出口二つ",
-            desc: "高架に上がり時速60km、風でソファが何度もめくれ上がり、二人で押さえるのがやっと。あと出口二つで到着。",
+            desc: "高架に乗って時速六十キロ。ソファは突風のたびに浮き上がり、あなたも友人も腕が限界に近い。あと出口二つで家に着く。",
             caption: "高架道路・二人が手を伸ばしてソファを押さえる",
-            decoys: ["友人を窓から出して、ソファに座らせて押さえる","左右に蛇行して、風を横から逃がす"],
+            decoys: [{"label": "友人を窓から出して、ソファに座らせる", "os": "人が乗れば一番の重し、風じゃ動かない。"}, {"label": "左右に蛇行して、風を横から逃がす", "os": "正面から風を受けるから浮くんだ。角度を変えればいい。"}],
+            truthLabel: "身を乗り出して押さえ、もっと飛ばせと言う",
+            truthOs: "速く走れば早く着く。あと二分の辛抱だ。",
             choices: [
               "面倒でも路肩に停め、やり方を考え直す",
               "身を乗り出して押さえ、もっと飛ばせと言う"
