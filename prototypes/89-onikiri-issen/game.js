@@ -8,6 +8,7 @@
     PLAYER_ANIM: 'PLAYER_ANIM',
     ENEMY_QUEUE: 'ENEMY_QUEUE',
     ENEMY_TELEGRAPH: 'ENEMY_TELEGRAPH',
+    RUN_TRANSITION: 'RUN_TRANSITION',
     REWARD: 'REWARD',
     VICTORY: 'VICTORY',
     DEFEAT: 'DEFEAT'
@@ -157,6 +158,9 @@
     ougiTimer: 0,
     clashStarTimer: 0,
     animTime: 0,
+    scrollX: 0,
+    runTimer: 0,
+    isHoldingGuard: false,
     tutorialStep: 0, // 0 = off, 1..4 = guided steps
     stats: {
       perfectParries: 0,
@@ -300,7 +304,7 @@
     els.overlayReward.hidden = true;
     els.overlayStory.hidden = true;
 
-    const tpl = Data.TUTORIAL_ENEMY;
+      const tpl = Data.TUTORIAL_ENEMY;
     state.enemies = [{
       ...tpl,
       hp: tpl.maxHp,
@@ -308,6 +312,10 @@
       cd: tpl.cd,
       maxCd: tpl.cd,
       stunTurns: 0,
+      kbX: 0,
+      kbY: 0,
+      kbVx: 0,
+      kbVy: 0,
       x: viewW * 0.76,
       y: viewH * 0.65,
       hurtTimer: 0,
@@ -334,6 +342,10 @@
         cd: entry.initCd,
         maxCd: tpl.cd,
         stunTurns: 0,
+        kbX: 0,
+        kbY: 0,
+        kbVx: 0,
+        kbVy: 0,
         x: viewW * 0.76,
         y: viewH * 0.65,
         hurtTimer: 0,
@@ -464,6 +476,9 @@
 
       en.hp = Math.max(0, en.hp - dmg);
       en.hurtTimer = 0.22;
+      // Knockback & blow-away impulse (Brave Caravan feel)
+      en.kbVx = ougiTier >= 3 ? 520 : (ougiTier === 2 ? 340 : 185);
+      en.kbVy = ougiTier >= 3 ? -220 : (ougiTier === 2 ? -160 : -110);
 
       const delayAdd = skill.delayCd + (ougiTier === 2 && skill.out === 'azure' ? 1 : 0);
       if (delayAdd > 0) {
@@ -477,9 +492,9 @@
       }
 
       for (let h = 0; h < Math.max(1, skill.hits); h++) {
-        const ox = (Math.random() - 0.5) * 28;
-        const oy = (Math.random() - 0.5) * 24;
-        spawnSlash(en.x - 48 + ox, en.y + 24 + oy, en.x + 44 + ox, en.y - 36 + oy, ougiTier >= 3 ? '#ffffff' : connColor, ougiTier >= 3 ? 7 : 4, 0.24);
+        const ox = (Math.random() - 0.5) * 32;
+        const oy = (Math.random() - 0.5) * 26;
+        spawnSlash(en.x - 68 + ox, en.y + 34 + oy, en.x + 64 + ox, en.y - 48 + oy, ougiTier >= 3 ? '#ffffff' : connColor, ougiTier >= 3 ? 11 : 6.5, 0.28);
       }
       spawnBurst(en.x, en.y - 10, connColor, ougiTier >= 3 ? 16 : 9, 180);
       spawnFloat(en.x, en.y - 28, `-${dmg}`, ougiTier >= 3 ? t.gold : t.ink, ougiTier >= 3 ? 20 : 16);
@@ -635,30 +650,41 @@
     renderAll();
   }
 
-  function handleParryInput() {
+  function startParryOrGuard() {
     if (state.phase !== PHASE.ENEMY_TELEGRAPH || !state.currentStrike || state.currentStrike.resolved) return;
     Audio.unlock();
-    if (state.waveParryLockout > 0) return;
 
     const s = state.currentStrike;
     const en = state.enemies[s.enemyIdx];
     const diff = s.totalDur - s.elapsed;
 
+    // Instant tap inside Perfect Parry window
     if (!s.inFeint && diff <= s.perfectWindow && diff >= -0.055) {
+      state.isHoldingGuard = false;
       resolveStrike('PERFECT', en);
       return;
     }
 
-    if (!s.inFeint && diff > s.perfectWindow && diff <= 0.34) {
-      resolveStrike('NORMAL', en);
-      return;
-    }
+    // Otherwise enter friendly Hold-to-Guard stance (can still release at exact window!)
+    state.isHoldingGuard = true;
+    els.parryPad.classList.add('holding');
+    els.parryHint.textContent = '格擋中…光圈重合瞬間「放開」＝完美見切！';
+  }
 
-    state.waveParryLockout = 0.24;
-    Audio.playParryWhiff();
-    spawnFloat(viewW * 0.26, viewH * 0.5, '破綻！', theme().accent, 15);
-    els.parryPad.classList.add('locked');
-    els.parryHint.textContent = '出刀過早・短暫破綻';
+  function releaseParryOrGuard() {
+    if (!state.isHoldingGuard) return;
+    state.isHoldingGuard = false;
+    els.parryPad.classList.remove('holding');
+
+    if (state.phase !== PHASE.ENEMY_TELEGRAPH || !state.currentStrike || state.currentStrike.resolved) return;
+    const s = state.currentStrike;
+    const en = state.enemies[s.enemyIdx];
+    const diff = s.totalDur - s.elapsed;
+
+    // Release inside Perfect Parry window!
+    if (!s.inFeint && diff <= s.perfectWindow && diff >= -0.055) {
+      resolveStrike('PERFECT', en);
+    }
   }
 
   function resolveStrike(outcome, en) {
@@ -681,9 +707,11 @@
       state.playerSlashTimer = 0.26;
       state.clashStarTimer = 0.28;
 
-      // Blinding pure-white tapered diagonal slash beam across clash point
-      spawnSlash(clashX - 110, clashY - 95, clashX + 120, clashY + 95, '#ffffff', 9, 0.28);
-      spawnSlash(clashX - 75, clashY + 70, clashX + 85, clashY - 75, t.accent, 4, 0.22);
+      // Blinding oversized pure-white tapered diagonal slash beam across clash point
+      spawnSlash(clashX - 150, clashY - 125, clashX + 165, clashY + 125, '#ffffff', 12, 0.3);
+      spawnSlash(clashX - 95, clashY + 90, clashX + 105, clashY - 95, t.accent, 5, 0.24);
+      en.kbVx = 260;
+      en.kbVy = -130;
       spawnBurst(clashX, clashY, '#ffffff', 18, 250);
       spawnFloat(clashX, clashY - 34, '一閃・見切！', '#ffffff', 22);
 
@@ -808,7 +836,8 @@
       choices.push({
         type: '新刀技（替換第 ' + (replaceIdx + 1) + ' 格）',
         name: `${pick.name}（替換 ${replaced.name}）`,
-        detail: `${pick.ap} 氣 · ${Data.CONNECTORS[pick.in].symbol}→${Data.CONNECTORS[pick.out].symbol} · ${pick.desc}`,
+        detail: `${pick.desc}`,
+        diffHtml: `<div class="diff-row"><span class="diff-old">舊 ${replaced.ap}氣 ${replaced.dmg}傷 ${Data.CONNECTORS[replaced.in].symbol}›${Data.CONNECTORS[replaced.out].symbol}</span><span class="diff-arrow">→</span><span class="diff-new">新 ${pick.ap}氣 ${pick.dmg}傷 ${Data.CONNECTORS[pick.in].symbol}›${Data.CONNECTORS[pick.out].symbol}</span></div>`,
         apply: () => { state.baseSkills[replaceIdx] = { ...pick }; }
       });
     }
@@ -849,12 +878,16 @@
           <span class="reward-type">${c.type}</span>
         </div>
         <div class="reward-detail">${c.detail}</div>
+        ${c.diffHtml || ''}
       `;
       btn.addEventListener('click', () => {
         Audio.playUiClick();
         c.apply();
         els.overlayReward.hidden = true;
-        loadWave(state.waveIndex + 1);
+        // Run-forward stage scroll transition into next wave
+        state.phase = PHASE.RUN_TRANSITION;
+        state.runTimer = 0.62;
+        renderAll();
       });
       els.rewardCards.appendChild(btn);
     });
@@ -925,25 +958,29 @@
     });
 
     const isEnemyPhase = state.phase === PHASE.ENEMY_QUEUE || state.phase === PHASE.ENEMY_TELEGRAPH;
-    els.phasePill.textContent = isEnemyPhase ? '妖怪襲來・準備見切' : '拔刀進攻（每刀倒數-1）';
+    const isRunning = state.phase === PHASE.RUN_TRANSITION;
+    els.phasePill.textContent = isRunning
+      ? '疾風奔馳・前往下一戰'
+      : (isEnemyPhase ? '妖怪襲來・按住格擋／重合點放見切' : '拔刀進攻（每刀倒數-1）');
     els.phasePill.classList.toggle('enemy', isEnemyPhase);
 
     els.playerDock.hidden = false;
     els.parryPad.classList.toggle('active-threat', isEnemyPhase);
+    els.parryPad.classList.toggle('holding', state.isHoldingGuard);
 
     if (isEnemyPhase) {
       const s = state.currentStrike;
       const hot = s && !s.resolved && !s.inFeint && (s.totalDur - s.elapsed <= s.perfectWindow);
       els.parryPad.classList.toggle('window-hot', Boolean(hot));
       els.parryPad.classList.toggle('locked', state.waveParryLockout > 0);
-      if (state.waveParryLockout <= 0) {
+      if (state.waveParryLockout <= 0 && !state.isHoldingGuard) {
         els.parryHint.textContent = s && s.hasFeint
-          ? '紫閃「偽」別按！等紅閃「！」'
-          : '純白光圈重合瞬間點擊！';
+          ? '紫閃「偽」別鬆手！紅閃「！」再點或放開'
+          : '按住＝格擋；重合瞬間「點或放開」＝見切！';
       }
     } else {
       els.parryPad.classList.remove('window-hot', 'locked');
-      els.parryHint.textContent = '敵倒數歸 0 時見切回滿氣';
+      els.parryHint.textContent = '敵襲時按住格擋／重合點放＝見切';
     }
 
     if (state.chain.length === 0) {
@@ -1079,9 +1116,44 @@
       }
     }
 
+    if (state.phase === PHASE.RUN_TRANSITION) {
+      state.runTimer -= dt;
+      state.scrollX += 260 * dt;
+      if (state.runTimer <= 0) {
+        loadWave(state.waveIndex + 1);
+      }
+    }
+
     state.enemies.forEach((en) => {
       en.hurtTimer = Math.max(0, en.hurtTimer - dt);
       en.lunge = Math.max(0, en.lunge - dt * 3.5);
+      // Knockback physics
+      if (en.kbVx !== 0 || en.kbVy !== 0 || en.kbY < 0 || en.kbX !== 0) {
+        en.kbX += en.kbVx * dt;
+        en.kbY += en.kbVy * dt;
+        if (en.kbY < 0 || en.kbVy < 0) {
+          en.kbVy += 720 * dt;
+          if (en.kbY >= 0) {
+            en.kbY = 0;
+            en.kbVy = 0;
+            en.kbVx *= 0.65;
+          }
+        }
+        if (en.alive) {
+          if (en.x + en.kbX > viewW - 22) {
+            en.kbX = viewW - 22 - en.x;
+            en.kbVx = -Math.abs(en.kbVx) * 0.35;
+          }
+          en.kbVx *= Math.pow(0.03, dt);
+          if (en.kbY === 0) {
+            en.kbX *= Math.pow(0.04, dt);
+            if (Math.abs(en.kbX) < 0.5 && Math.abs(en.kbVx) < 4) {
+              en.kbX = 0;
+              en.kbVx = 0;
+            }
+          }
+        }
+      }
     });
 
     EMBER_POOL.forEach((e) => {
@@ -1115,7 +1187,10 @@
           els.parryPad.classList.add('window-hot');
         }
         if (s.elapsed >= s.totalDur + 0.065) {
-          resolveStrike('MISS', en);
+          const outcome = state.isHoldingGuard ? 'NORMAL' : 'MISS';
+          state.isHoldingGuard = false;
+          els.parryPad.classList.remove('holding');
+          resolveStrike(outcome, en);
         }
       }
     }
@@ -1177,10 +1252,10 @@
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, viewW, viewH);
 
-    // Multi-layered Crimson Blood Moon + Halos
+    // Multi-layered Crimson Blood Moon + Halos (Grand Scale)
     const mx = viewW * 0.5;
     const my = viewH * 0.24;
-    const mr = Math.min(viewW, viewH) * 0.21;
+    const mr = Math.min(viewW, viewH) * 0.25;
     ctx.fillStyle = 'rgba(223, 53, 39, 0.14)';
     ctx.beginPath(); ctx.arc(mx, my, mr * 1.45, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = 'rgba(223, 53, 39, 0.24)';
@@ -1214,9 +1289,10 @@
     ctx.fillRect(pgX - 2, pgY - 22, 4, 4);
     ctx.fillRect(pgX - 2, pgY - 40, 4, 4);
 
-    // Torii Gate with Shimenawa Rope, Paper Shide & Stone Lanterns
+    // Torii Gate with Shimenawa Rope, Paper Shide & Stone Lanterns (Parallax Scroll)
+    const paraX = (state.scrollX * 0.45) % (viewW + 140);
     ctx.fillStyle = '#07090e';
-    const tx = viewW * 0.34;
+    const tx = ((viewW * 0.34 - paraX + viewW + 140) % (viewW + 140)) - 70;
     const ty = viewH * 0.36;
     ctx.fillRect(tx - 38, ty + 6, 8, viewH * 0.32);
     ctx.fillRect(tx + 30, ty + 6, 8, viewH * 0.32);
@@ -1310,16 +1386,31 @@
   // Dynamic Low-Crouch Graphic Flat-Vector Samurai
   function drawSamurai() {
     const t = theme();
-    const bob = Math.sin(state.animTime * 2.6) * 1.8;
+    const isRunning = state.phase === PHASE.RUN_TRANSITION;
+    const bob = isRunning ? Math.abs(Math.sin(state.animTime * 14)) * 5 : Math.sin(state.animTime * 2.6) * 1.8;
     const slashOffset = state.playerSlashTimer > 0 ? 52 * (state.playerSlashTimer / 0.24) : 0;
     const hurtShake = state.playerHurtTimer > 0 ? (Math.random() - 0.5) * 9 : 0;
     const isIai = state.phase === PHASE.ENEMY_QUEUE || state.phase === PHASE.ENEMY_TELEGRAPH;
 
-    const x = viewW * 0.23 + slashOffset + hurtShake;
+    const x = viewW * 0.21 + slashOffset + hurtShake;
     const groundY = viewH * 0.73;
-    const y = groundY - 26 + bob + (isIai ? 4 : 0);
+    const y = groundY - 20 + bob + (isIai ? 3 : 0);
 
     ctx.save();
+    // Small agile character scale (0.76x) anchored at feet
+    ctx.translate(x, groundY);
+    if (isRunning) ctx.rotate(0.14);
+    ctx.scale(0.76, 0.76);
+    ctx.translate(-x, -groundY);
+
+    // Defensive Katana Guard Arc while holding guard
+    if (state.isHoldingGuard) {
+      ctx.strokeStyle = '#67d5f7';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(x + 22, y - 10, 28, -0.9, 0.9);
+      ctx.stroke();
+    }
 
     if (slashOffset > 8) {
       ctx.strokeStyle = 'rgba(255,255,255,0.4)';
@@ -1601,27 +1692,33 @@
   }
 
   function drawEnemy(en, idx) {
-    if (!en.alive) return;
+    if (!en.alive && en.kbX > viewW * 0.45) return;
     const t = theme();
     const isTarget = idx === state.targetIndex;
     const bob = Math.sin(state.animTime * 2.4 + idx * 1.4) * 2.5;
     const shakeX = en.hurtTimer > 0 ? (Math.random() - 0.5) * 9 : 0;
     const lungeX = -en.lunge * 44;
-    const x = en.x + shakeX + lungeX;
-    const y = en.y + bob;
+    const x = en.x + shakeX + lungeX + en.kbX;
+    const y = en.y + bob + en.kbY;
     const groundY = viewH * 0.73;
+    const scale = en.isBoss ? 1.05 : 0.78;
 
     ctx.save();
 
-    if (isTarget) {
+    if (isTarget && en.alive) {
       ctx.strokeStyle = t.gold;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.ellipse(x, groundY + 6, 26, 5, 0, 0, Math.PI * 2);
+      ctx.ellipse(x, groundY + 6, 22, 4.5, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
 
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.translate(-x, -y);
     drawYokaiArt(en, x, y);
+    ctx.restore();
 
     if (en.armor) {
       ctx.strokeStyle = t.azure;
@@ -1851,13 +1948,16 @@
 
   els.parryPad.addEventListener('pointerdown', (e) => {
     e.preventDefault();
-    handleParryInput();
+    startParryOrGuard();
   });
+
+  window.addEventListener('pointerup', releaseParryOrGuard);
+  window.addEventListener('pointercancel', releaseParryOrGuard);
 
   els.canvas.addEventListener('pointerdown', (e) => {
     if (state.phase === PHASE.ENEMY_TELEGRAPH) {
       e.preventDefault();
-      handleParryInput();
+      startParryOrGuard();
       return;
     }
     if (state.phase === PHASE.PLAYER_TURN) {

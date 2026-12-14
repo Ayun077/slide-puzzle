@@ -676,6 +676,10 @@ html, body {
 }
 
 .parry-pad:active { transform: scale(0.97); }
+.parry-pad.holding {
+  border-color: var(--azure);
+  background: rgba(103, 213, 247, 0.16);
+}
 .parry-pad.locked { opacity: 0.45; border-color: var(--line-strong); }
 .parry-pad.active-threat {
   border-color: #ffffff;
@@ -970,6 +974,22 @@ html, body {
 }
 
 .reward-detail { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+.diff-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  padding: 5px 8px;
+  background: rgba(5, 6, 9, 0.45);
+  border: 1px solid var(--line);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.diff-old { color: var(--muted); text-decoration: line-through; }
+.diff-arrow { color: var(--gold); font-weight: 800; }
+.diff-new { color: #8cf2d4; font-weight: 700; }
 
 .modal-head {
   display: flex;
