@@ -3,17 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>鬼切一閃：居合奪技百鬼行</title>
+  <title>鬼切一閃：極簡線條居合</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <div id="app" class="app-shell">
+  <div id="app" class="app-shell" data-theme="paper">
     <!-- Top HUD -->
     <header class="hud">
       <div class="hud-row">
         <div class="wave-badge" id="wave-badge">第1幕 · 1/8</div>
         <div class="talisman-strip" id="talisman-strip" aria-label="已裝備刀鐔"></div>
         <div class="hud-actions">
+          <button type="button" class="text-btn" id="btn-theme" aria-label="切換畫風色調" title="切換畫風色調">紙墨</button>
           <button type="button" class="icon-btn" id="btn-guide" aria-label="奧義與規則" title="奧義與規則">書</button>
           <button type="button" class="icon-btn" id="btn-mute" aria-label="切換音效" title="切換音效">音</button>
         </div>
@@ -33,7 +34,7 @@
       </div>
     </header>
 
-    <!-- Battle Canvas (55%) -->
+    <!-- Battle Canvas (Side-view Left-vs-Right Duel) -->
     <main class="stage-wrap">
       <canvas id="battle-canvas"></canvas>
       <div class="phase-pill" id="phase-pill">拔刀回合</div>
@@ -43,32 +44,31 @@
       </div>
     </main>
 
-    <!-- Combo & Scabbard Tray (15%) -->
-    <section class="scabbard-tray" aria-label="刀紋連段與奪技槽">
+    <!-- Minimalist Combo & Stolen Scabbard Strip -->
+    <section class="scabbard-tray" aria-label="刀紋連段與奪技">
       <div class="chain-box">
-        <div class="tray-label">刀紋連段</div>
         <div class="chain-trail" id="chain-trail">
           <span class="chain-empty">出招起手 → 接同色刀紋觸發奧義</span>
         </div>
       </div>
       <div class="stolen-box">
-        <div class="tray-label">刀鞘奪技 <span id="stolen-count">0/2</span></div>
+        <span class="tray-label">奪技 <span id="stolen-count">0/2</span></span>
         <div class="stolen-slots" id="stolen-slots">
-          <div class="stolen-slot empty">見切奪取</div>
-          <div class="stolen-slot empty">見切奪取</div>
+          <div class="stolen-slot empty">空</div>
+          <div class="stolen-slot empty">空</div>
         </div>
       </div>
     </section>
 
-    <!-- Bottom Thumb Dock (30%) -->
+    <!-- Bottom Circular Action-RPG Thumb Dock -->
     <section class="thumb-dock" id="thumb-dock">
       <div class="player-dock" id="player-dock">
-        <div class="skill-grid" id="skill-grid"></div>
-        <div class="dock-footer">
-          <div class="stolen-dock" id="stolen-dock"></div>
+        <div class="stolen-dock" id="stolen-dock"></div>
+        <div class="action-row">
+          <div class="skill-grid" id="skill-grid"></div>
           <button type="button" class="end-turn-btn" id="btn-end-turn">
-            <span class="end-title">納刀待機</span>
-            <span class="end-sub">結束回合・準備見切</span>
+            <span class="end-title">納刀</span>
+            <span class="end-sub">待機見切</span>
           </button>
         </div>
       </div>
@@ -76,33 +76,33 @@
       <button type="button" class="parry-pad" id="parry-pad" hidden>
         <span class="parry-ring-deco"></span>
         <span class="parry-kanji">一閃・見切</span>
-        <span class="parry-hint" id="parry-hint">抓準光圈重合瞬間點擊！</span>
+        <span class="parry-hint" id="parry-hint">抓準光圈重合瞬間點擊</span>
       </button>
     </section>
 
     <!-- Title Overlay -->
     <div class="overlay" id="overlay-title">
       <div class="panel title-panel">
-        <div class="seal-mark">百鬼夜行・單手居合</div>
+        <div class="seal-mark">橫向對峙・簡約線畫</div>
         <h1 class="game-title">鬼切一閃</h1>
-        <p class="game-subtitle">見切彈反奪妖技・刀紋相扣斬百鬼</p>
+        <p class="game-subtitle">見切奪取百鬼招・刀紋相扣一閃斬</p>
         <div class="primer-list">
           <div class="primer-item">
             <span class="primer-num">壹</span>
             <div>
-              <strong>看圈見切：</strong>妖怪進攻時點下半螢幕「一閃」；光圈重合瞬間見切成功，<strong>回滿氣力 + 回血 + 奪取妖技</strong>！
+              <strong>看圈見切：</strong>妖怪揮砍時點擊「一閃・見切」，光圈重合瞬間見切成功，<strong>回滿氣力 + 回血 + 奪取妖技</strong>。
             </div>
           </div>
           <div class="primer-item">
             <span class="primer-num">貳</span>
             <div>
-              <strong>破偽識破：</strong>精英與鬼王會混入<strong>紫閃假動作延遲</strong>，別被騙刀，等紅閃「！」再出鞘！
+              <strong>破偽識破：</strong>精英與鬼王會混入<strong>紫閃「偽」假動作</strong>，別被騙刀，等紅閃「！」再出鞘。
             </div>
           </div>
           <div class="primer-item">
             <span class="primer-num">參</span>
             <div>
-              <strong>刀紋奧義：</strong>出招後，左接頭符合當前右接頭的刀技會自動發光；用<strong>0 費奪技</strong>串出 3～4 連極奧義！
+              <strong>圓鍵連段：</strong>出招後，左接頭相符的圓鍵會發光；串聯 <strong>0 費奪技</strong> 打出 3～4 連極奧義！
             </div>
           </div>
         </div>
@@ -129,6 +129,10 @@
         </div>
         <div class="guide-body">
           <div class="guide-block">
+            <h3>右上角可即時切換三種線條畫風</h3>
+            <p><strong>紙墨</strong>（宣紙黑線）／<strong>幽線</strong>（深靛白線）／<strong>原畫</strong>（暖褐動畫稿），可隨時點擊切換體驗。</p>
+          </div>
+          <div class="guide-block">
             <h3>刀紋接頭規則</h3>
             <p>每招帶有「左接頭 → 右接頭」。上一招的右接頭與下一招的左接頭相符（或任一方為 <span class="badge-inline wild">★極</span>）即可延續連段。</p>
             <div class="conn-legend">
@@ -141,14 +145,10 @@
           <div class="guide-block">
             <h3>連段昇華表</h3>
             <ul>
-              <li><strong>2 連「連斬」</strong>：傷害 ×1.35，依尾招屬性觸發破甲（赤）、遲緩（蒼）或吸血（紫）。</li>
+              <li><strong>2 連「連斬」</strong>：傷害 ×1.35，依尾招觸發破甲（赤）、延遲（蒼）或吸血（紫）。</li>
               <li><strong>3 連「奧義一閃」</strong>：傷害 ×1.75，附帶全體震盪波。</li>
               <li><strong>4+ 連「極・鬼切一閃」</strong>：傷害 ×2.25，全體破勢暈眩！</li>
             </ul>
-          </div>
-          <div class="guide-block">
-            <h3>見切技巧</h3>
-            <p>亂按見切會出現短暫「破綻」硬直；整波攻擊全數完美見切，可令出招妖怪全體「破勢暈眩」（倒數 +1、受傷 +50%）。點擊畫面上方妖怪可切換鎖定目標。</p>
           </div>
         </div>
       </div>
