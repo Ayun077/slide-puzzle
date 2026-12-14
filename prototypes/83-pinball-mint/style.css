@@ -4483,3 +4483,5 @@ html[data-lang="en"] .dm-tag b, html[data-lang="en"] .dm-plate b { writing-mode:
 .artifact-piece-item { background: #f3e8cf; border-color: #b59a74; color: #5c4632; }
 .artifact-piece-item.owned { background: #fff8ea; border-color: #2b1b12; border-left: 4px solid var(--crimson); color: var(--ink); }
 .artifact-set-bonus.active { background: #fff8ea; color: var(--crimson); border: 1.5px solid var(--crimson); font-weight: 700; }
+/* 名物帳信物改剪影後，拿掉小方框 */
+.artifact-piece-left canvas { border: 0; background: transparent; }

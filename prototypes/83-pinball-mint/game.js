@@ -3991,6 +3991,8 @@
   }
 
   function drawKeepsakeIcon(c, id, x, y, r, owned = true) {
+    // 信物一律畫單色剪影：收到的深墨色，還沒收到的淡褐色
+    if (UI_ICONS[id]) { const sz = r * 2.3; c.drawImage(uiIconCanvas(id, owned ? INK : '#bba788'), x - sz / 2, y - sz / 2, sz, sz); return; }
     c.save();
     c.translate(x, y);
     if (!owned) c.globalAlpha = 0.45;
@@ -9581,6 +9583,34 @@
       [20, 26.5, 33].forEach(y => k.box(17.5, y, 13, 3.2, 1));
     },
     account(k) { k.dot(24, 14, 9); k.box(6, 27, 36, 20, 14); }, // 帳號：人像
+    // 名物帳九件信物（2026-12-15 畫風統一：信物也改單色剪影）
+    art_sakurajima(k) { k.box(5, 5, 38, 38, 7); k.cut.box(11, 11, 26, 26, 2); k.poly([[24, 15], [33, 32], [15, 32]]); k.cut.box(21, 13, 6, 5); }, // 熔岩印：方印裡一座火山
+    art_itsukushima(k) { // 朱漆鈴
+      k.ring(24, 7, 4.5, 3); k.poly([[13, 36], [15, 19], [24, 11], [33, 19], [35, 36]]); k.box(9, 34, 30, 5, 2);
+      k.cut.line([[16, 26], [32, 26]], 2.4); k.dot(24, 43, 4);
+    },
+    art_naruto(k) { // 漩渦貝
+      const pts = []; for (let t = 0; t <= Math.PI * 4.2; t += 0.12) { const r = 2 + t * 1.45; pts.push([24 + Math.cos(t) * r, 24 + Math.sin(t) * r]); }
+      k.line(pts, 4.6);
+    },
+    art_gion(k) { UI_ICONS.fan(k); }, // 金箔扇
+    art_hakone(k) { // 寄木箱：蓋子＋一排菱紋
+      k.box(3, 9, 42, 8, 2); k.box(6, 19, 36, 25, 2);
+      [12, 20, 28, 36].forEach(x => k.cut.poly([[x, 26], [x + 4, 31], [x, 36], [x - 4, 31]]));
+    },
+    art_ezochi(k) { // 冰結晶
+      for (let i = 0; i < 6; i++) k.turn(24, 24, i * Math.PI / 3, () => { k.box(-2, -22, 4, 22, 1); k.line([[-6.5, -18], [0, -12], [6.5, -18]], 3.2); });
+      k.dot(24, 24, 4.5);
+    },
+    art_shitamachi(k) { // 懷中錶
+      k.box(20, 3, 8, 6, 2); k.dot(24, 28, 18); k.cut.dot(24, 28, 13.5);
+      k.box(22.8, 18, 2.4, 11, 1); k.line([[24, 28], [31, 32]], 2.6); k.dot(24, 28, 2.5);
+    },
+    art_asakusa(k) { // 雷門燈籠
+      k.box(15, 2, 18, 5, 1); k.box(15, 41, 18, 5, 1); k.box(8, 7, 32, 34, 14);
+      [16, 24, 32].forEach(y => k.cut.line([[10, y], [38, y]], 1.8));
+    },
+    art_ginza(k) { k.dot(24, 24, 20); k.cut.ring(24, 24, 15.5, 2.2); k.cut.box(20, 20, 8, 8, 1); }, // 純金幣：方孔
     ingot(k) { k.poly([[12, 11], [36, 11], [46, 38], [2, 38]]); k.cut.poly([[16, 16], [32, 16], [35, 25], [13, 25]]); k.poly([[18.5, 18.5], [29.5, 18.5], [31.5, 22.5], [16.5, 22.5]]); }
   };
   function uiIconPen(c) {
