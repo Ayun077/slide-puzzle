@@ -44,6 +44,9 @@ func show() -> void:
 	var t := Ui.label(tr("商店"), 34)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(t)
+	var ask := Ui.button("？", Vector2(76, 76))  # 2026-12-14 開發者：文字太多 → 分類副標、商品介紹收掉，規則放這裡
+	ask.pressed.connect(_store_rules)
+	top.add_child(ask)
 	top.add_child(m._coin_badge())
 	m._content.add_child(top)
 	if PixelUi.on():  # 2026-11-25：像素介面像一間店：紅白遮雨棚＋木頭貨架上的分類牌
@@ -67,7 +70,7 @@ func show() -> void:
 	var st = SaveData.store
 	match tab:
 		"items":
-			_section(tr("道具"), tr("用金幣買，或買整包") if Release.IAP else tr("用金幣買"))
+			_section(tr("道具"))
 			var items := HBoxContainer.new()
 			items.add_theme_constant_override("separation", 12)
 			for p in Products.GOLD_ITEMS:
@@ -76,7 +79,7 @@ func show() -> void:
 			if Release.IAP:
 				_list.add_child(_wide_card("items_pack", tr("提示、撤銷、托盤 +1 各 10 個"), "items"))
 		"pets":
-			_section(tr("寵物"), tr("會在小屋屋內外走來走去"))
+			_section(tr("寵物"))
 			var bosses := []
 			for p in Products.PETS:
 				if p.has("boss"):
@@ -89,33 +92,33 @@ func show() -> void:
 					continue
 				_list.add_child(card)
 			# 頭目夥伴（2026-11-27）：打倒過的頭目才列出來
-			_section(tr("頭目夥伴"), tr("打倒的頭目可以帶回小屋"))
+			_section(tr("頭目夥伴"))
 			for p in bosses:
 				_list.add_child(_goods_card(p, "pet"))
 			if bosses.is_empty():
 				_list.add_child(Ui.label(tr("打倒第 %d 關的頭目後，這裡就會出現牠") % 5, 20, Ui.DIM))
 		"cabin":
-			_section(tr("小屋擴建"), tr("多一個可以布置的空間"))
+			_section(tr("小屋擴建"))
 			for p in Products.EXPANSIONS:
 				_list.add_child(_goods_card(p, "expansion"))
-			_section(tr("小屋主題"), tr("大額金幣也能買"))
+			_section(tr("小屋主題"))
 			for p in Products.THEMES:
 				_list.add_child(_goods_card(p, "theme"))
 		"looks":
-			_section(tr("方塊造型"), tr("只換外觀，玩法不變"))
+			_section(tr("方塊造型"))
 			for p in Products.SKINS:
 				_list.add_child(_goods_card(p, "skin"))
-			_section(tr("相框造型"), tr("過關畫面、圖鑑和小屋的「像素畫相框」"))
+			_section(tr("相框造型"))
 			for p in Products.FRAMES:
 				_list.add_child(_goods_card(p, "frame"))
-			_section(tr("工具盤造型"), tr("關卡的盤子與托盤"))
+			_section(tr("工具盤造型"))
 			for p in Products.TRAYS:
 				_list.add_child(_goods_card(p, "tray"))
 		"music":
-			_section(tr("唱片"), tr("小木屋的音樂盒播放的背景音樂"))
+			_section(tr("唱片"))
 			for p in Products.RECORDS:
 				_list.add_child(_goods_card(p, "record"))
-			_section(tr("方塊音色"), tr("方塊溜出去的聲音"))
+			_section(tr("方塊音色"))
 			for p in Products.SOUNDS:
 				_list.add_child(_goods_card(p, "sound"))
 		_:
@@ -501,17 +504,26 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 	v.add_theme_constant_override("separation", 6)
 	h.add_child(v)
 	v.add_child(Ui.label(tr(p["name"]), 26, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
-	var d := Ui.label(tr(p["desc"]), 18, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
-	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(d)
-	if p.has("series") and not owned:
+	# 2026-12-14 開發者：文字太多 → 看得到預覽的商品不寫介紹；唱片、音色看不到，留一行
+	if kind in ["record", "sound"]:
+		var d := Ui.label(tr(p["desc"]), 18, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
+		d.clip_text = true
+		d.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		v.add_child(d)
+	if p.has("series") and not owned:  # 收藏系列免費拿：圖鑑圖示＋系列名＋條件（綠色）
 		var APictures = load("res://scripts/proto_a/a_pictures.gd")
 		for se in APictures.SERIES:
 			if se["id"] == p["series"]:
-				var how := tr("或圖鑑「%s」系列全部 3 星免費獲得") if int(p.get("tier", 1)) == 2 else tr("或集滿圖鑑「%s」系列免費獲得")
+				var how := tr("「%s」全 3 星") if int(p.get("tier", 1)) == 2 else tr("集滿「%s」")
+				var hr := HBoxContainer.new()
+				hr.add_theme_constant_override("separation", 6)
+				hr.add_child(_icon("book", 30))
 				var hl := Ui.label(how % tr(String(se["name"])), 18, Ui.GOOD, HORIZONTAL_ALIGNMENT_LEFT)
-				hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-				v.add_child(hl)
+				hl.clip_text = true
+				hl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+				hl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				hr.add_child(hl)
+				v.add_child(hr)
 	if Products.reward_only(id) and not owned:
 		var how := tr("季節通行證付費線第 14 級獎勵")
 		if p.has("iap"):
@@ -555,6 +567,16 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 			row.add_child(mb)
 		v.add_child(row)
 	return c
+
+
+## 商店右上角「？」
+func _store_rules() -> void:
+	m.rule_sheet(tr("商店"), [
+		["coin", tr("過關賺金幣，用金幣買")],
+		["book", tr("綠字：完成收藏系列就免費")],
+		["blocks", tr("造型只換外觀，玩法不變")],
+		["note", tr("唱片和音色可以先試聽")],
+	])
 
 
 # ---------- 動作 ----------

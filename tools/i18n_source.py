@@ -1935,6 +1935,12 @@ T = {
     "素材：營地採收、森林探險": ("Materials: camp harvest, forest expedition", "素材：キャンプの収穫、森の探検", "Materiales: cosecha del campamento y expedición"),
     "料理：食材夠了就能煮": ("Dishes: cook once you have the ingredients", "料理：食材がそろえば作れる", "Platos: cocínalos cuando tengas los ingredientes"),
     "魚和料理不能賣": ("Fish and dishes can't be sold", "魚と料理は売れません", "Los peces y los platos no se venden"),
+    "「%s」全 3 星": ("\"%s\": all 3★", "「%s」すべて★3", "«%s»: todo con 3★"),
+    "集滿「%s」": ("Complete \"%s\"", "「%s」をコンプリート", "Completa «%s»"),
+    "過關賺金幣，用金幣買": ("Earn coins by clearing levels, then spend them here", "クリアでコインをためて買おう", "Gana monedas superando niveles y gástalas aquí"),
+    "綠字：完成收藏系列就免費": ("Green text: free once you finish that collection series", "緑の文字：コレクションのシリーズを完成させると無料", "Texto verde: gratis al completar esa serie de la colección"),
+    "造型只換外觀，玩法不變": ("Skins only change the look, not the gameplay", "見た目が変わるだけで、遊び方は同じ", "Los diseños solo cambian el aspecto, no el juego"),
+    "唱片和音色可以先試聽": ("You can preview records and sounds first", "レコードと音色は試聴できます", "Puedes escuchar discos y sonidos antes"),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}

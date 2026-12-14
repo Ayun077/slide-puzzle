@@ -89,7 +89,8 @@ func _use_long_locale() -> void:
 
 
 const PAGES := ["main", "cabin", "settings", "settings_more", "credits", "daily", "map", "gallery", "custom", "records",
-	"visitor", "mailbox", "pass", "music", "character", "album", "expedition", "endless", "festival", "bag", "modes", "level", "character_hand", "camp", "camp_gear", "cooking", "fish", "fish_reel", "fish_catch"]
+	"visitor", "mailbox", "pass", "music", "character", "album", "expedition", "endless", "festival", "bag", "modes", "level", "character_hand", "camp", "camp_gear", "cooking", "fish", "fish_reel", "fish_catch",
+	"store_featured", "store_items", "store_pets", "store_cabin", "store_looks", "store_music"]
 
 
 func _open(menu: Node, pg: String) -> void:
@@ -106,6 +107,10 @@ func _open(menu: Node, pg: String) -> void:
 					SaveData.store.data["cabin"].append(gid)
 			menu.show_cabin("out")
 		"cooking": menu.adventure.show_cooking()
+		"store_featured", "store_items", "store_pets", "store_cabin", "store_looks", "store_music":  # 商店各分頁（2026-12-14）
+			menu.show_store()
+			menu._store_page.tab = pg.substr(6)
+			menu._store_page.show()
 		"fish", "fish_reel", "fish_catch":  # 釣魚小遊戲三個階段（只擺畫面，不真的釣、不扣次數）
 			menu.show_cabin("out")
 			var g = load("res://scripts/ui/fishing_game.gd").new()

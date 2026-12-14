@@ -1857,5 +1857,11 @@
  "魚：到小池塘釣": "Fish: catch them at the pond",
  "素材：營地採收、森林探險": "Materials: camp harvest, forest expedition",
  "料理：食材夠了就能煮": "Dishes: cook once you have the ingredients",
- "魚和料理不能賣": "Fish and dishes can't be sold"
+ "魚和料理不能賣": "Fish and dishes can't be sold",
+ "「%s」全 3 星": "\"%s\": all 3★",
+ "集滿「%s」": "Complete \"%s\"",
+ "過關賺金幣，用金幣買": "Earn coins by clearing levels, then spend them here",
+ "綠字：完成收藏系列就免費": "Green text: free once you finish that collection series",
+ "造型只換外觀，玩法不變": "Skins only change the look, not the gameplay",
+ "唱片和音色可以先試聽": "You can preview records and sounds first"
 }
