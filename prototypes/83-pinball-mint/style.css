@@ -4442,3 +4442,14 @@ html[data-lang="en"] .dm-tag b, html[data-lang="en"] .dm-plate b { writing-mode:
 .rank-empty-tag { position: relative; display: flex; align-items: center; justify-content: center; width: 40px; height: 76px; margin-top: 12px; border-radius: 2px; background: var(--wood) center / 100% 100%; box-shadow: inset 1px 1px 0 rgba(255, 236, 190, 0.65), inset -1px -2px 0 rgba(84, 44, 12, 0.5), 3px 5px 7px rgba(60, 30, 10, 0.4); }
 .rank-empty-tag::before { content: ''; position: absolute; left: 50%; top: -14px; width: 3px; height: 18px; margin-left: -1.5px; background: #a82b24; }
 .rank-empty-tag b { writing-mode: vertical-rl; font-family: var(--font-display); font-size: 20px; font-weight: 900; color: #1c0e06; }
+
+/* 招牌右上錢包與下方「？／設定」對成同寬兩欄、等高；唱盤貼在店名旁，不再飄在中間（2026-12-14） */
+.signboard .signboard-inner {
+  grid-template-columns: minmax(0, max-content) auto minmax(0, 1fr) auto;
+  grid-template-areas: "h1 vinyl . purse" "name name name keys";
+}
+.signboard .purse-col, .signboard .sign-keys {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; align-items: stretch;
+}
+.signboard .purse-col .ingot-box { align-self: stretch; min-height: 30px; }
+.signboard .purse-col .ingot-box:not(.koban-box) { justify-content: center; }
