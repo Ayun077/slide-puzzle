@@ -20,6 +20,7 @@
   const AUTH_KEY = 'kekkai_auth_v1';   // 登入權杖：不在 kekkai_seal_ 底下，不會被當成存檔上傳
   const SYNC_KEY = 'kekkai_cloud_v1';  // { rev, hash, at }：上次跟雲端對齊時的版本
   const FLOW_KEY = 'kekkai_auth_flow';
+  const SEEN_KEY = 'kekkai_auth_seen'; // 處理過的導回網址（只存雜湊）
   const SAVE_PREFIX = 'kekkai_seal_';
   const DEVICE_ONLY = new Set(['kekkai_seal_audio_v1', 'kekkai_seal_lang_v1']);
   const MAX_BYTES = 400000;
@@ -74,7 +75,9 @@
     return JSON.stringify(Object.keys(data).sort().map((k) => [k, data[k]]));
   }
   function hashOf(data) {
-    const s = canon(data);
+    return hashText(canon(data));
+  }
+  function hashText(s) {
     let h = 0x811c9dc5;
     for (let i = 0; i < s.length; i++) {
       h ^= s.charCodeAt(i);
@@ -441,11 +444,17 @@
     // App 版：系統瀏覽器登入完，用自訂網址把 App 叫回來
     const AppPlugin = root.Capacitor && root.Capacitor.Plugins && root.Capacitor.Plugins.App;
     if (isApp() && AppPlugin) {
-      const onUrl = (url) => {
-        if (url && url.indexOf(APP_CALLBACK) === 0) refreshAfter(handleCallbackUrl(url));
+      const onUrl = (url, fromLaunch) => {
+        if (!url || url.indexOf(APP_CALLBACK) !== 0) return;
+        // App 被登入網址叫起來後，getLaunchUrl 每次重新載入都會再回同一個網址；
+        // 只處理第一次，不然登出後又會被舊權杖登回去
+        const id = hashText(url);
+        if (fromLaunch && readJson(SEEN_KEY) === id) return;
+        writeJson(SEEN_KEY, id);
+        refreshAfter(handleCallbackUrl(url));
       };
       try { AppPlugin.addListener('appUrlOpen', (ev) => onUrl(ev && ev.url)); } catch (_) {}
-      try { Promise.resolve(AppPlugin.getLaunchUrl()).then((r) => onUrl(r && r.url)).catch(() => {}); } catch (_) {}
+      try { Promise.resolve(AppPlugin.getLaunchUrl()).then((r) => onUrl(r && r.url, true)).catch(() => {}); } catch (_) {}
     }
 
     setInterval(() => autoSync(false), 5000);

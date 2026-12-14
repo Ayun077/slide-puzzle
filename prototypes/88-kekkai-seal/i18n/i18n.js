@@ -37,10 +37,10 @@
     for (const key of Object.keys(table)) {
       if (!/\{\d+\}/.test(key)) continue;
       const order = [];
-      const src = key.split(/(\{\d+\})/).map((part) => {
-        const m = part.match(/^\{(\d+)\}$/);
-        if (m) {
-          order.push(m[1]);
+      // 緊鄰的變數（例如「{0}{1}」）合抓成一組，比對後再用 splitParts 切開
+      const src = key.split(/((?:\{\d+\})+)/).map((part) => {
+        if (/^\{\d+\}/.test(part)) {
+          order.push(part.match(/\d+/g));
           return '(.+?)';
         }
         return part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -56,6 +56,18 @@
   function lookup(text) {
     const r = tr(text);
     return r !== text || !NEEDS.test(text) || done.has(text) ? r : null;
+  }
+  // 把緊鄰的幾個變數切開：先找開頭最長的已知詞，再找結尾最長的已知詞；都沒有就整段算第一個
+  function splitParts(text, count) {
+    if (count === 1) return [text];
+    const known = (s) => Object.prototype.hasOwnProperty.call(table, s);
+    for (let i = text.length; i > 0; i--) {
+      if (known(text.slice(0, i))) return [text.slice(0, i), ...splitParts(text.slice(i), count - 1)];
+    }
+    for (let i = 1; i < text.length; i++) {
+      if (known(text.slice(i))) return [text.slice(0, i), ...splitParts(text.slice(i), count - 1)];
+    }
+    return [text, ...new Array(count - 1).fill('')];
   }
   // 已經是譯文的字串：畫面改字後 MutationObserver 會再看到一次，不能再翻第二次
   const done = new Set();
@@ -75,8 +87,9 @@
         const m = core.match(t.re);
         if (!m) continue;
         let s = t.out;
-        t.order.forEach((n, i) => {
-          s = s.split(`{${n}}`).join(tr(m[i + 1]));
+        t.order.forEach((ids, i) => {
+          const parts = splitParts(m[i + 1], ids.length);
+          ids.forEach((n, j) => { s = s.split(`{${n}}`).join(parts[j] ? tr(parts[j]) : ''); });
         });
         out = s;
         break;
