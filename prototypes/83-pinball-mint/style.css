@@ -2842,7 +2842,7 @@ html[data-lang="ja"] .hud-badge-bar {
 .mode-sheet-card { position: relative; max-height: 82%; border-bottom: none; padding: 14px 14px 18px; animation: modeSheetUp 0.18s ease-out; }
 @keyframes modeSheetUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 .mode-sheet-x { position: absolute; top: 6px; right: 8px; border: none; background: none; font-size: 24px; font-weight: 900; color: var(--ink); cursor: pointer; line-height: 1; }
-.mode-sheet-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; text-align: left; }
+.mode-sheet-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; padding-right: 26px; text-align: left; }
 .mode-sheet-head canvas { width: 52px; height: 52px; flex: 0 0 auto; }
 .mode-sheet-head h2 { margin: 0 0 3px; }
 .mode-sheet-line { text-align: left; margin: 0 0 4px !important; }
@@ -4322,3 +4322,12 @@ html[data-lang="ja"] .pass-stamp.go, html[data-lang="en"] .pass-stamp { font-siz
 
 /* 本週名台小字：每一段各自不斷行，窄螢幕只在「・」處換行 */
 .mode-tile-tag .nb { white-space: nowrap; }
+
+/* 說明條列（tipsHtml）：全遊戲的規則、彈珠特性、教學共用 */
+ul.tips { list-style: none; margin: 2px 0 0; padding: 0; text-align: left; }
+ul.tips li { position: relative; padding-left: 12px; line-height: 1.45; }
+ul.tips li + li { margin-top: 2px; }
+ul.tips li::before { content: ''; position: absolute; left: 1px; top: 0.55em; width: 5px; height: 5px; background: #c9973b; transform: rotate(45deg); }
+#endDesc { white-space: pre-line; }
+/* 彈珠卡：隔壁卡比較高時，圖示與說明仍貼齊上緣（以前會被擠到卡片中間） */
+.marble-mid { margin-bottom: auto; align-items: flex-start; }
