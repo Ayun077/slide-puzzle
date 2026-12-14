@@ -921,6 +921,11 @@ body[data-chapter="9"] {
 .nudge-lamps { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
 .nudge-lamps b { width: 8px; height: 8px; border-radius: 50%; background: #4a3324; border: 1px solid #160e0a; }
 .nudge-lamps b.on { background: #fde047; box-shadow: 0 0 5px rgba(253, 224, 71, 0.8); }
+/* 有珠在場：燈號換成這一下要扣的幣值 */
+.nudge-count.risk .nudge-lamps { display: none; }
+.nudge-count.risk::after { content: attr(data-cost); font-size: 14px; color: #ffb4a2; }
+.nudge-count.tilt { background: #a82b24; border-color: #fde047; }
+.nudge-count.tilt::after { color: #fff3c0; }
 /* 拍下去整台歪一下再彈回 */
 .game-view.slam-l .playfield-bezel { animation: slamL 0.3s cubic-bezier(0.2, 0.9, 0.3, 1); }
 .game-view.slam-r .playfield-bezel { animation: slamR 0.3s cubic-bezier(0.2, 0.9, 0.3, 1); }
