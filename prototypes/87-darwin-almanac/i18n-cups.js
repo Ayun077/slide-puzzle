@@ -11,24 +11,24 @@
         },
         nodes: {
           step1: {
-            title: "The Drinks-Are-On-Us Bet",
-            desc: "Your friends swear: \"Touch that sleeping lion and tonight's on us!\" You've already hopped the first wooden rail. You glance back—every phone is pointed at you.",
+            title: "Drinks On Us",
+            desc: "\"Touch the sleeping lion and tonight's on us!\" You're past the first rail.",
             caption: "Predator Rail · Friends filming from behind",
-            decoys: [{"label": "Snap a branch and poke its mane through the mesh", "os": "A touch with a stick still counts. The bet stands."}, {"label": "Toss a pebble to check it's really out cold", "os": "Make sure it's sound asleep, then touch it in peace."}],
-            truthLabel: "Already over—get up to the mesh for real",
-            truthOs: "Climbing back now would be the real embarrassment.",
+            decoys: [{"label": "Poke its mane with a stick", "os": "A stick still counts"}, {"label": "Toss a pebble to test it", "os": "Make sure it's asleep"}],
+            truthLabel: "Get to the mesh for real",
+            truthOs: "Backing out is worse",
             choices: [
               "Not actually going in: step back and fake the touch with perspective",
               "You're past one fence; get closer for the real thing"
             ]
           },
           step2: {
-            title: "The Last Mesh Fence",
-            desc: "On the other side, the lion lies on its side, belly rising and falling, so close you can see the wind ruffle its mane. Behind you: \"It's out cold! One touch and the whole night's on us!\"",
+            title: "The Last Fence",
+            desc: "The lion lies on its side, breathing slowly. \"One touch—the night's on us!\"",
             caption: "Inner Fence · Every phone is recording",
-            decoys: [{"label": "Circle the moat and touch it from behind", "os": "Come from behind and it won't see me even if it wakes."}, {"label": "Crouch at the moat and roar so it comes to you", "os": "Let it walk over—then I don't even have to climb."}],
-            truthLabel: "Made it this far—hop over, one touch, back",
-            truthOs: "Three seconds. They'll remember this night forever.",
+            decoys: [{"label": "Sneak up from behind", "os": "It won't see me coming"}, {"label": "Roar so it comes over", "os": "No climbing needed"}],
+            truthLabel: "Hop over, touch, come back",
+            truthOs: "Three seconds, forever famous",
             choices: [
               "Admit defeat, back to the path for one zoom shot",
               "You're this close; hop over, one touch and back"
@@ -78,11 +78,11 @@
         nodes: {
           step1: {
             title: "全額おごりの賭け",
-            desc: "友人が胸を叩く。「寝てるあのライオンに触れたら、今夜は全部おごりだ！」最初の木柵はもう越えた。振り返ると、全員のスマホがこっちを向いている。",
+            desc: "「寝てるライオンに触れたら今夜はおごり！」最初の柵はもう越えた。",
             caption: "猛獣エリアの柵・スマホを構えて見守る友人たち",
-            decoys: [{"label": "枝を折って差し込み、たてがみをつつく", "os": "枝越しでも触ったうちだ。賭けは成立。"}, {"label": "小石を投げて、ぐっすり寝てるか確かめる", "os": "熟睡を確かめてからのほうが安心して触れる。"}],
-            truthLabel: "もう越えたんだ、金網際まで寄って本物を撮る",
-            truthOs: "今さら戻るほうがよっぽど恥ずかしい。",
+            decoys: [{"label": "枝でたてがみをつつく", "os": "枝でも触ったうち"}, {"label": "小石で寝てるか試す", "os": "熟睡なら安心"}],
+            truthLabel: "金網際で本物を撮る",
+            truthOs: "戻るほうが恥ずかしい",
             choices: [
               "本当に入る気はない、柵の外に戻って遠近法で触ったふりをする",
               "もう一つ越えた、金網に寄って本物を撮る"
@@ -90,11 +90,11 @@
           },
           step2: {
             title: "最後の金網",
-            desc: "金網の向こうでライオンが横になり、腹がゆっくり上下している。たてがみが風に揺れるのが見えるほど近い。背後から声が飛ぶ。「爆睡してるって！一回触れば今夜は全部おごり！」",
+            desc: "ライオンは横になり、ゆっくり息をしている。「一回触れば全部おごり！」",
             caption: "内側の柵際・全員のスマホが録画中",
-            decoys: [{"label": "堀沿いに背後へ回り、後ろから触る", "os": "後ろからなら、起きても見えないはずだ。"}, {"label": "堀の縁で吠えまねして、向こうから来させる", "os": "向こうから来れば、金網を越える必要もない。"}],
-            truthLabel: "ここまで来た、越えて一回触って戻る",
-            truthOs: "三秒で済む。みんな一生この夜を覚えてる。",
+            decoys: [{"label": "背後に回って触る", "os": "起きても見えない"}, {"label": "吠えまねで呼び寄せる", "os": "柵を越えずに済む"}],
+            truthLabel: "越えて触って戻る",
+            truthOs: "三秒で一生の伝説",
             choices: [
               "負けを認めて遊歩道へ戻り、望遠で一枚",
               "ここまで来た、越えて一度触って戻る"

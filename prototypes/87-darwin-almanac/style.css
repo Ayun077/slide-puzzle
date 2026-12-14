@@ -2575,3 +2575,17 @@ html, body { overflow-x: hidden; }
   color: var(--accent);
   opacity: 0.75;
 }
+
+/* 2026-12-15：木刻版畫題目畫面 */
+.woodcut-stage { display: none; position: absolute; inset: 0; background: #ede1c6; }
+.woodcut-stage svg { display: block; width: 100%; height: 100%; }
+.stage-frame.has-woodcut .woodcut-stage { display: block; }
+.stage-frame.has-woodcut #sceneCanvas { visibility: hidden; }
+.stage-frame.has-woodcut { border-color: #1b140e; background: #ede1c6; }
+.stage-frame.is-stamp .woodcut-stage { animation: woodcutStamp 0.5s ease-out; }
+@keyframes woodcutStamp {
+  0% { transform: scale(1); filter: none; }
+  25% { transform: scale(1.035) rotate(-0.6deg); filter: contrast(1.25); }
+  55% { transform: scale(0.99) rotate(0.3deg); }
+  100% { transform: scale(1); filter: none; }
+}

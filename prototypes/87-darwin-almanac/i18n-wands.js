@@ -262,12 +262,12 @@
         },
         nodes: {
           "w04_1": {
-            title: "Three Days' Pay in Brass",
-            desc: "You dug up a rusted 105mm shell—the brass casing alone is worth three days' wages. Rent is overdue, and two coworkers are crouched nearby waiting for their cut.",
+            title: "Three Days' Pay",
+            desc: "A rusty 105mm shell. The brass alone is three days' pay. Rent is due.",
             caption: "Scrap shed · Coworkers watching the 105mm shell",
-            decoys: [{"label": "Toss it on the fire so the rust knocks off", "os": "Burnt rust flakes right off. Saves a whole afternoon."}, {"label": "Slam it on the concrete to crack it open", "os": "Once the casing cracks, no tools needed."}],
-            truthLabel: "Decades in the mud made it scrap—clamp it up",
-            truthOs: "Buried this long? If it were going to blow, it already would have.",
+            decoys: [{"label": "Burn the rust off in a fire", "os": "Burnt rust knocks right off"}, {"label": "Slam it on the concrete", "os": "No tools needed"}],
+            truthLabel: "Clamp it on the workbench",
+            truthOs: "If it were live, it'd have blown",
             choices: [
               "Uneasy about it, push the shell over for a coworker to hit first",
               "Decades underwater made it scrap—clamp it up"
@@ -275,11 +275,11 @@
           },
           "w04_2": {
             title: "The Serial Number",
-            desc: "The grinder throws rust everywhere, and underneath: shining brass and a crisp military serial. The nose parts are all there. A coworker urges: \"Cut it—the scrapyard's closing.\"",
+            desc: "The brass shines through. \"Cut it—the scrapyard's closing!\"",
             caption: "Scrap shed · Coworkers urging you to cut",
-            decoys: [{"label": "Hammer the nose parts off to sell", "os": "Those nose parts are brass too. Sell it all."}, {"label": "Vise it and twist the nose section off", "os": "Two pieces weigh in separately. Better price."}],
-            truthLabel: "Decades old, it's damp by now—cut it open",
-            truthOs: "Damp powder is basically mud. Worst case, some smoke.",
+            decoys: [{"label": "Hammer the nose parts off", "os": "That's brass too"}, {"label": "Vise it, twist the nose off", "os": "Two pieces sell better"}],
+            truthLabel: "It's damp—just cut it",
+            truthOs: "Worst case, some smoke",
             choices: [
               "Photograph the serial to check prices; three days' pay can wait",
               "Decades old, it's damp by now; cut it open"
@@ -329,11 +329,11 @@
         nodes: {
           "w04_1": {
             title: "三日分の真鍮",
-            desc: "錆びた105mm砲弾を掘り出した。真鍮の薬莢だけで三日分の日当になる。家賃の催促は来ているし、同僚二人が分け前を待ってしゃがんでいる。",
+            desc: "錆びた105mm砲弾。真鍮だけで三日分の日当。家賃の催促も来ている。",
             caption: "スクラップ小屋・同僚が105mm旧砲弾を囲む",
-            decoys: [{"label": "焚き火で炙って、錆を落としやすくする", "os": "焼いた錆は叩けば落ちる。午後がまるごと浮く。"}, {"label": "戸口のコンクリートに叩きつけて割る", "os": "殻が割れれば工具もいらない。"}],
-            truthLabel: "何十年も泥の中、もう鉄くずだ。作業台に固定",
-            truthOs: "何十年も埋まってたんだ、爆発するならとっくにしてる。",
+            decoys: [{"label": "焚き火で錆を焼く", "os": "焼けば錆が落ちる"}, {"label": "コンクリに叩きつける", "os": "工具もいらない"}],
+            truthLabel: "作業台に固定してばらす",
+            truthOs: "爆発するならとっくに",
             choices: [
               "どうも気味が悪い、砲弾を同僚に回して先に叩かせる",
               "何十年も水没の鉄塊だ、台に固定する"
@@ -341,11 +341,11 @@
           },
           "w04_2": {
             title: "削り出た製造番号",
-            desc: "グラインダーで錆を飛ばすと、ぴかぴかの真鍮と鮮明な軍の製造番号が出てきた。頭部の部品も全部そろっている。同僚が急かす。「早く切れ、買取所が閉まるぞ」",
+            desc: "真鍮がぴかぴか光る。「早く切れ、買取所が閉まるぞ！」",
             caption: "くず鉄小屋・同僚が早く切れと急かす",
-            decoys: [{"label": "ハンマーで頭部の部品を叩き外して売る", "os": "頭の部品も真鍮だ。まとめて売らなきゃ損。"}, {"label": "万力に挟んで、頭部をねじり取る", "os": "二つに分けて量れば、値段も交渉しやすい。"}],
-            truthLabel: "何十年も経って湿気てる、そのまま切る",
-            truthOs: "湿った火薬なんて泥と同じ。せいぜい煙が出るくらい。",
+            decoys: [{"label": "頭部の部品を叩き外す", "os": "そこも真鍮だ"}, {"label": "万力で頭部をねじり取る", "os": "二つに分けて売る"}],
+            truthLabel: "湿気てる、そのまま切る",
+            truthOs: "せいぜい煙が出るだけ",
             choices: [
               "刻印を撮って相場を調べる、三日分の稼ぎはお預け",
               "何十年も経って湿気ている、切り開く"
