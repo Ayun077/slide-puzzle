@@ -1,0 +1,188 @@
+# 夜色線稿素材產生器：python tools/ink-art.py <輸出資料夾>（b0~b9=book0~9，bcase=case）
+import sys,numpy as np
+from PIL import Image,ImageDraw,ImageChops
+from scipy.ndimage import gaussian_filter as gf, gaussian_filter1d as g1
+O=sys.argv[1];R=np.random.default_rng(7);SS=2
+def hx(c): return tuple(int(c[i:i+2],16) for i in(1,3,5))
+def n1(n,s):
+    a=g1(R.standard_normal(n+int(8*s)),s)[int(4*s):int(4*s)+n];return a/(a.std()+1e-6)
+def n2(h,w,s,sy=None):
+    a=gf(R.standard_normal((h,w)),(sy or s,s));return a/(a.std()+1e-6)
+class C:
+    def __init__(s,w,h,bg=None): s.w,s.h=w,h;s.im=Image.new('RGBA',(w*SS,h*SS),(hx(bg)+(255,)) if bg else (0,0,0,0));s.d=ImageDraw.Draw(s.im,'RGBA')
+    def poly(s,p,c,a=255): s.d.polygon([(x*SS,y*SS) for x,y in p],fill=hx(c)+(a,))
+    def line(s,p,w,c,a=255,wob=1.2,tap=0,var=.22):
+        p=np.array(p,float);L=np.r_[0,np.cumsum(np.hypot(*np.diff(p,axis=0).T))];n=max(int(L[-1]*SS/1.2),4);t=np.linspace(0,L[-1],n)
+        x=np.interp(t,L,p[:,0]);y=np.interp(t,L,p[:,1]);o=n1(n,28)*wob;dx=np.gradient(x);dy=np.gradient(y);m=np.hypot(dx,dy)+1e-6
+        x+=-dy/m*o;y+=dx/m*o;ww=w*(1+n1(n,20)*var)
+        if tap: ww*=np.clip(np.minimum(np.arange(n),np.arange(n)[::-1])/(n*tap),.12,1)
+        for X,Y,W in zip(x*SS,y*SS,np.clip(ww,.4,None)*SS/2): s.d.ellipse((X-W,Y-W,X+W,Y+W),fill=hx(c)+(a,))
+    def box(s,x0,y0,x1,y1,w,c,**k):
+        e=w*.3
+        for q in([(x0-e,y0),(x1+e,y0)],[(x1,y0-e),(x1,y1+e)],[(x1+e,y1),(x0-e,y1)],[(x0,y1+e),(x0,y0-e)]): s.line(q,w,c,**k)
+    def out(s): return s.im.resize((s.w,s.h),Image.LANCZOS)
+def grain(im,amt,s=1.2,sy=None):
+    a=np.asarray(im).astype(float);n=n2(*a.shape[:2],s,sy);a[...,:3]+=n[...,None]*amt;return Image.fromarray(np.clip(a,0,255).astype('uint8'),im.mode)
+def woodlines(c,x0,y0,x1,y1,col,n,w=1.6,a=200):
+    for _ in range(n):
+        hz=(x1-x0)>(y1-y0)
+        if hz: y=R.uniform(y0+4,y1-4);x=R.uniform(x0,x1-40);l=R.uniform(30,min(220,x1-x));c.line([(x,y),(x+l/2,y+R.uniform(-2,2)),(x+l,y)],w,col,a,tap=.4)
+        else: x=R.uniform(x0+4,x1-4);y=R.uniform(y0,y1-40);l=R.uniform(30,min(220,y1-y));c.line([(x,y),(x+R.uniform(-2,2),y+l/2),(x,y+l)],w,col,a,tap=.4)
+def save(im,n,q=88): im.save(f'{O}/{n}.webp',quality=q)
+BW,BH=188,400;CW,CH=1080,1066;P1,P2=500,1012   # 層板頂 y
+HT=[0,18,6,26,10,14,0,22,8,4]
+STY={'a':dict(ink='#17100d',wood='#7a5236',woodD='#54351f',back='#2b1c15',lab='#f3e4bf',lo='#e0a552',cov=['#3b5284','#93433a','#527360','#86643f','#5f5273','#41696d','#82465a','#646b45','#475571','#a04f34']),
+'b':dict(ink='#07080f',wood='#3c4468',woodD='#282e4d',back='#12162a',lab='#cfc6ae',lo='#7c86b4',cov=['#4d5f95','#6b4a6e','#47657a','#5b5a74','#3f4b7a','#55708a','#70506a','#4a5a64','#5a6290','#83444e'])}
+def book_line(k,i):
+    s=STY[k];c=C(BW+20,BH+20);t=10+HT[i];x0,x1,y1=12,BW+6,BH+12;cov=s['cov'][i];ink=s['ink']
+    j=lambda:R.uniform(-2.5,2.5)
+    body=[(x0+j(),t+j()),((x0+x1)/2,t-3),(x1+j(),t+j()),(x1+j(),y1),(x0+j(),y1)]
+    c.poly(body,cov)
+    c.poly([(x1-30,t),(x1,t),(x1,y1),(x1-36,y1)],'#000000',70)
+    c.poly([(x0+3,t+2),(x0+15,t),(x0+13,y1),(x0+3,y1)],s['lo'],85)
+    for y in((t+26,t+36) if i%3 else (t+24,)): c.line([(x0,y),(x1,y)],3,ink,wob=1)
+    for y in (y1-72,y1-62) if i%2 else (y1-70,): c.line([(x0,y),(x1,y)],3,ink,wob=1)
+    if i%4==1: # 線裝縫線
+        for y in range(t+60,y1-80,52): c.line([(x0,y),(x0+20,y+1)],3,s['lab'],wob=.6)
+        c.line([(x0+20,t+40),(x0+20,y1-74)],2.5,s['lab'],wob=1)
+    if i%4==3:
+        for y in(t+30,y1-67): c.line([(x0,y),(x1,y)],6,s['lo'],220,wob=.8)
+    for _ in range(16):
+        e=R.integers(3);y=R.uniform(t+45,y1-25);l=R.uniform(12,42)
+        x=R.uniform(x1-30,x1-6) if e else R.uniform(x0+6,x0+26);c.line([(x,y),(x+R.uniform(-1,1),y+l)],2,ink,190,tap=.45)
+    lx0,lx1=(x0+x1)/2-39,(x0+x1)/2+39;ly0,ly1=t+50,y1-92
+    c.poly([(lx0+4,ly0+5),(lx1+5,ly0+5),(lx1+5,ly1+6),(lx0+4,ly1+6)],'#000000',90)
+    c.poly([(lx0+j(),ly0),(lx1+j(),ly0+j()),(lx1,ly1+j()),(lx0+j(),ly1)],s['lab']);c.box(lx0,ly0,lx1,ly1,3.2,ink,wob=1)
+    c.line(body+[body[0]],6,ink,wob=1.2)
+    c.im.putalpha(c.im.getchannel('A').point(lambda v:255 if v>140 else v));save(grain(c.out(),3.2),f'{k}{i}')
+def case_line(k):
+    s=STY[k];ink=s['ink'];c=C(CW,CH,s['back'])
+    for x in range(120,CW-60,118): c.line([(x,40),(x,CH)],2.4,ink,220,wob=1.5)
+    woodlines(c,40,50,CW-40,CH,ink,0)
+    for _ in range(46):
+        x=R.uniform(50,CW-50);y=R.uniform(60,CH-120);c.line([(x,y),(x,y+R.uniform(30,110))],2,ink,170,tap=.4)
+    for y in(54,P1+54): c.poly([(36,y),(CW-36,y),(CW-36,y+52),(36,y+26)],'#000000',110)
+    if k=='a':
+        g=np.zeros((CH*SS,CW*SS,4),'uint8');yy,xx=np.mgrid[0:CH*SS,0:CW*SS]/SS;v=np.exp(-(((xx-880)/420)**2+((yy-170)/330)**2));g[...,:3]=(240,160,70);g[...,3]=(np.floor(v*4)/4*92);c.im.alpha_composite(Image.fromarray(g));c.d=ImageDraw.Draw(c.im,'RGBA')
+    def plank(x0,y0,x1,y1,n):
+        c.poly([(x0,y0),(x1,y0),(x1,y1),(x0,y1)],s['wood']);
+        if x1-x0>y1-y0: c.poly([(x0,y1-16),(x1,y1-16),(x1,y1),(x0,y1)],s['woodD']);c.line([(x0+6,y0+7),(x1-6,y0+7)],4,s['lo'],150,wob=1)
+        else: c.poly([(x1-10,y0),(x1,y0),(x1,y1),(x1-10,y1)],s['woodD'])
+        woodlines(c,x0,y0,x1,y1,ink,n);c.box(x0,y0,x1,y1,6.5,ink,wob=1.6)
+    plank(4,0,40,CH,16);plank(CW-40,0,CW-4,CH,16)
+    plank(30,P1,CW-30,P1+42,16);plank(2,4,CW-2,54,18);plank(2,P2,CW-2,CH-4,18)
+    save(grain(c.out().convert('RGB'),3),k+'case',84)
+# 木版畫
+def pat(i,w,h,fg):
+    c=C(w,h);k=i%5
+    if k==0:
+        r=26
+        for a,y in enumerate(range(0,h+r*2,13)):
+            for x in range(-r,w+r*2,r*2):
+                X=x+(r if a%2 else 0)
+                for q,f in((r,fg[0]),(r-7,fg[1]),(r-13,fg[0]),(r-19,fg[1])): c.d.ellipse([v*SS for v in(X-q,y-q+r,X+q,y+q+r)],fill=hx(f)+(255,))
+    elif k==1:
+        for y in range(0,h,36):
+            for x in range(0,w,36):
+                if (x//36+y//36)%2: c.d.rectangle([v*SS for v in(x,y,x+36,y+36)],fill=hx(fg[1])+(255,))
+    elif k==2:
+        for y in range(-10,h+40,40):
+            c.line([(x,y+(14 if (x//24)%2 else 0)) for x in range(-24,w+48,24)],7,fg[1],wob=.5)
+    elif k==3:
+        for x in range(8,w,22): c.line([(x,0),(x,h)],7 if (x//22)%2 else 3,fg[1],wob=.5)
+    else:
+        for a,y in enumerate(range(16,h,34)):
+            for x in range(16 if a%2 else 33,w,34): c.d.ellipse([v*SS for v in(x-7,y-7,x+7,y+7)],fill=hx(fg[1])+(255,))
+    return c.im
+CK=[('#27447a','#7f9cc0'),('#b23a2a','#d9705a'),('#4d7158','#8fae8c'),('#c98a2c','#e6b562'),('#57606a','#8b959b'),('#27447a','#6d8bb5'),('#b23a2a','#e09a7a'),('#6b5a3c','#a08c62'),('#1f5560','#6fa0a0'),('#8e2a24','#c98a2c')]
+def book_wood(i):
+    c=C(BW+20,BH+20);t=10+HT[i];x0,x1,y1=12,BW+6,BH+12;a,b=CK[i];ink='#1d2233'
+    m=Image.new('L',c.im.size,0);ImageDraw.Draw(m).rectangle([v*SS for v in(x0+3,t+4,x1+3,y1)],fill=255)
+    c.im.paste(Image.new('RGBA',c.im.size,hx(a)+(255,)),(0,0),m);p=pat(i,BW+20,BH+20,(a,b));c.im=Image.composite(Image.alpha_composite(c.im,p),c.im,m);c.d=ImageDraw.Draw(c.im,'RGBA')
+    c.poly([(x0+3,y1-76),(x1+3,y1-76),(x1+3,y1),(x0+3,y1)],a)
+    lx0,lx1=(x0+x1)/2-39,(x0+x1)/2+39;ly0,ly1=t+38,y1-96
+    c.poly([(lx0+3,ly0+3),(lx1+3,ly0+3),(lx1+3,ly1+3),(lx0+3,ly1+3)],'#f3e6c4');c.box(lx0,ly0,lx1,ly1,3,ink,wob=.7,var=.3);c.box(lx0+6,ly0+6,lx1-6,ly1-6,1.3,ink,wob=.5)
+    c.line([(x0,y1-76),(x1,y1-76)],3.5,ink,wob=.7);c.box(x0,t,x1,y1+2,5,ink,wob=1,var=.34)
+    im=c.out();A=np.asarray(im).astype(float);g=n2(*A.shape[:2],.8,34);sp=n2(*A.shape[:2],1.1);A[...,:3]+=g[...,None]*6;w=(sp>2.0)[...,None];A[...,:3]=np.where(w,A[...,:3]*.5+np.array([243,230,196])*.5,A[...,:3])
+    save(Image.fromarray(np.clip(A,0,255).astype('uint8')),f'c{i}')
+def case_wood():
+    ink='#1d2233';yy,xx=np.mgrid[0:CH,0:CW].astype(float);A=np.zeros((CH,CW,3))
+    pal=np.array(hx('#f0e0ba'),float);ind=np.array(hx('#2b4a80'),float)
+    for a,b in((50,P1),(P1+40,P2)):
+        v=np.clip(1-(yy-a)/(b-a)*1.25,0,1)**1.3;r=(yy>=a)&(yy<b);A=np.where(r[...,None],ind*v[...,None]+pal*(1-v[...,None]),A)
+    c=C(CW,CH);c.im=Image.fromarray(A.astype('uint8')).convert('RGBA').resize((CW*SS,CH*SS));c.d=ImageDraw.Draw(c.im,'RGBA')
+    c.d.ellipse([v*SS for v in(800,84,930,214)],fill=hx('#f6ead0')+(255,))
+    def cloud(x,y,w):
+        for k,(dx,l) in enumerate(((0,1),(40,.8),(-25,.7))): c.line([(x+dx,y+k*17),(x+dx+w*l,y+k*17)],16,'#f0e0ba',wob=0,var=0)
+    cloud(90,120,230);cloud(640,210,250);cloud(130,P1+130,240);cloud(700,P1+90,220)
+    def pl(x0,y0,x1,y1,n):
+        c.poly([(x0+3,y0+3),(x1+3,y0+3),(x1+3,y1+3),(x0+3,y1+3)],'#b9803f');woodlines(c,x0,y0,x1,y1,'#7c4a22',n,2.4,255);c.box(x0,y0,x1,y1,5,ink,wob=1,var=.3)
+    pl(4,0,38,CH,14);pl(CW-38,0,CW-4,CH,14);pl(30,P1,CW-30,P1+40,16);pl(2,4,CW-2,52,18);pl(2,P2,CW-2,CH-5,18)
+    im=c.out().convert('RGB');A=np.asarray(im).astype(float);A+=n2(CH,CW,60,.9)[...,None]*4+n2(CH,CW,1)[...,None]*3;save(Image.fromarray(np.clip(A,0,255).astype('uint8')),'ccase',84)
+# 水墨
+def wash(h,w,mask,dark,k=1):
+    m=gf(mask.astype(float),1.2);e=np.clip(m-gf(m,7),0,1)*1.1;cl=n2(h,w,34)*.055+n2(h,w,9)*.03+n2(h,w,.9)*.022
+    return np.clip(m*(dark+cl)+e*dark*1.5*k,0,.96)*np.clip(m*1.4,0,1)
+def brush(h,w,p,wd,dark=.92,dry=.5):
+    p=np.array(p,float);L=np.hypot(*(p[-1]-p[0]));a=np.zeros((h,w));n=int(L*1.5);hz=abs(p[-1]-p[0])[0]>abs(p[-1]-p[0])[1]
+    o=n1(n,70)*wd*.07;ws=wd*(1+n1(n,60)*.10);br=int(wd*1.6);bris=g1(R.standard_normal(br),1.1);bris/=bris.std();dr=np.linspace(0,1,n)
+    for q in range(n):
+        x,y=p[0]+(p[-1]-p[0])*q/n;r=np.arange(br)/br-.5;ed=np.abs(r)*2*(wd*1.6)/ws[q];v=np.clip((1-ed)*5,0,1)*np.where(bris>2.3-dr[q]**2*dry*3.0,.15,1)
+        if hz:
+            Y=(y+o[q]+r*wd*1.6).astype(int);X=int(x);ok=(Y>=0)&(Y<h)
+            if 0<=X<w: a[Y[ok],X]=np.maximum(a[Y[ok],X],v[ok])
+        else:
+            X=(x+o[q]+r*wd*1.6).astype(int);Y=int(y);ok=(X>=0)&(X<w)
+            if 0<=Y<h: a[Y,X[ok]]=np.maximum(a[Y,X[ok]],v[ok])
+    return gf(a,.75)*dark
+def ink2img(a,base=None):
+    h,w=a.shape;I=np.array([24,22,24.]);
+    if base is None: r=np.zeros((h,w,4));r[...,:3]=I;r[...,3]=a*255;return Image.fromarray(r.astype('uint8'))
+    return Image.fromarray(np.clip(base*(1-a[...,None])+I*a[...,None],0,255).astype('uint8'))
+def paper(h,w,c='#ece4d2',f=1):
+    b=np.ones((h,w,3))*np.array(hx(c),float);b+=n2(h,w,40)[...,None]*2.5*f+n2(h,w,.9)[...,None]*2.6*f
+    im=Image.fromarray(np.clip(b,0,255).astype('uint8'));d=ImageDraw.Draw(im,'RGBA')
+    for _ in range(int(h*w/9000*f)):
+        x,y=R.uniform(0,w),R.uniform(0,h);t=R.uniform(0,6.3);l=R.uniform(8,30);d.line([(x,y),(x+np.cos(t)*l/2+2,y+np.sin(t)*l/2),(x+np.cos(t+.4)*l,y+np.sin(t+.4)*l)],fill=(120,100,70,38),width=1)
+    return np.asarray(im).astype(float)
+DK=[.80,.56,.68,.46,.74,.52,.62,.40,.70,.84]
+def book_sumi(i):
+    h,w=BH+20,BW+20;t=10+HT[i];x0,x1,y1=13,BW+5,BH+14;yy,xx=np.mgrid[0:h,0:w];wb=n1(h,22)*1.8;wt=n1(w,22)*2
+    m=(xx>x0+wb[:,None])&(xx<x1+wb[::-1][:,None])&(yy>t+wt[None])&(yy<y1);lx0,lx1=(x0+x1)/2-39,(x0+x1)/2+39;ly0,ly1=t+42,y1-94
+    L=(xx>lx0+wb[:,None]*.6)&(xx<lx1-wb[:,None]*.6)&(yy>ly0)&(yy<ly1)
+    pap=paper(h,w);a=wash(h,w,m&~L,DK[i]);gr=1-.28*np.clip((x1-40-xx)/90,0,1);a*=gr
+    for p,wd in(([(x0,t+2),(x0,y1)],6),([(x1,t+2),(x1,y1)],9),([(x0,t+2),(x1,t+2)],7)): a=np.maximum(a,brush(h,w,p,wd,.95,.4))
+    for y in(t+24,y1-76): a=np.maximum(a,brush(h,w,[(x0,y),(x1,y)],5,.95,.7))
+    im=ink2img(a,pap).convert('RGBA');al=gf(m.astype(float),.8);edge=np.maximum(al,np.clip(a*1.3,0,1)*(~m));im.putalpha(Image.fromarray((np.clip(edge,0,1)*255).astype('uint8')));save(im,f'd{i}')
+def case_sumi():
+    b=paper(CH,CW);a=np.zeros((CH,CW));yy,xx=np.mgrid[0:CH,0:CW]
+    for y0,y1 in((40,P1),(P1+30,P2)): a=np.maximum(a,np.clip((.30-(yy-y0)/(y1-y0)*.34+n2(CH,CW,46)*.05),0,.5)*((yy>y0)&(yy<y1)))
+    for x in(380,820): a=np.maximum(a,brush(CH,CW,[(x,50),(x,CH-60)],3,.3,.8))
+    for p,wd in(([(20,10),(20,CH-10)],30),([(CW-20,10),(CW-20,CH-10)],30),([(14,P1+18),(CW-14,P1+18)],36),([(0,28),(CW,28)],44),([(CW,P2+26),(0,P2+26)],46)): a=np.maximum(a,brush(CH,CW,p,wd,.93,.55))
+    save(ink2img(a,b),'dcase',86)
+
+R=np.random.default_rng(21);B=STY['b'];INK=B['ink']
+case_line('b')
+for i in range(10): book_line('b',i)
+save(Image.fromarray(paper(512,512,'#d5ccb6').astype('uint8')),'paper',80)
+# 標題木板
+c=C(960,132,B['wood']);c.poly([(0,112),(960,112),(960,132),(0,132)],B['woodD']);c.line([(0,9),(960,9)],4,B['lo'],130,wob=1)
+woodlines(c,0,6,960,110,INK,34,2,220);c.line([(0,128),(960,128)],8,INK,wob=1.4);c.line([(0,2),(960,2)],6,INK,wob=1)
+save(grain(c.out().convert('RGB'),3),'plank',84)
+# 商店背板：直條木板
+W,H=800,1500;c=C(W,H,'#1a1f3a')
+for k,x in enumerate(range(0,W+1,134)):
+    c.poly([(x,0),(x+134,0),(x+134,H),(x,H)],['#1b203b','#181c35','#1d2340'][k%3]);c.line([(x,0),(x,H)],4,INK,wob=1.6)
+for _ in range(70):
+    x=R.uniform(8,W-8);y=R.uniform(0,H-160);c.line([(x,y),(x+R.uniform(-3,3),y+R.uniform(40,170))],2,INK,170,tap=.45)
+save(grain(c.out().convert('RGB'),2.4),'wall',80)
+# 九宮格手繪外框（中間透明）
+def frame(name,col,w,n=180):
+    c=C(n,n);c.box(w*1.1,w*1.1,n-w*1.1,n-w*1.1,w,col,wob=1.5,var=.26);save(c.out(),name,92)
+frame('line',INK,7);frame('line_red','#b3282c',9);frame('line_pale','#8a93bb',5)
+# 木框（彈窗外框）
+n=240;c=C(n,n);q=26
+for p in([(0,0),(n,0),(n,q),(0,q)],[(0,n-q),(n,n-q),(n,n),(0,n)],[(0,0),(q,0),(q,n),(0,n)],[(n-q,0),(n,0),(n,n),(n-q,n)]): c.poly(p,B['wood'])
+for a in((0,0,q,n),(n-q,0,n,n),(0,0,n,q),(0,n-q,n,n)): woodlines(c,*a,INK,5,1.6,200)
+c.box(4,4,n-4,n-4,8,INK,wob=1);c.box(q,q,n-q,n-q,7,INK,wob=1.2)
+save(grain(c.out(),2.5),'frame',90)
