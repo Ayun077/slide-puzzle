@@ -60,3 +60,7 @@ html[data-d-lamp="l_crystal"] .lamp-slot { --glow: 226, 232, 240; }
 .of-cat .of-item span, .of-cat .of-item.set span, .of-cat .of-item.pro span { font-size: 12.5px; padding: 0 6px; background: none; color: #666; font-weight: 700; }
 .of-cat .of-item.on span { color: #111; }
 .of-cat .of-item.lock .sw { filter: grayscale(1) opacity(.4); }
+/* 預覽框跟窗口同一種粗黑框 */
+.of-pv { border-width: 4px; }
+.pv-text { border-width: 4px; font-weight: 900; border-radius: 22px; }
+html[data-d-stamp="s_spring"] :is(.stamp, .pv-stamp) { box-shadow: none; outline: 0; }
