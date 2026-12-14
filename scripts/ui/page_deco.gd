@@ -385,11 +385,11 @@ static func node_card(kind: String, title: String, desc: String, color: Color, o
 
 
 ## 一行小標籤（圖示＋文字），用在狀態列
-static func chip(icon: String, text: String, face: Color = PixelUi.PAPER) -> Control:
+static func chip(icon: String, text: String, face: Color = PixelUi.PAPER, icon_px: float = 34.0) -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 6)
 	if icon != "":
-		h.add_child(_icon(icon, 34))
+		h.add_child(_icon(icon, icon_px))
 	var l := Ui.label(text, 24, PixelUi.INK, HORIZONTAL_ALIGNMENT_LEFT)
 	h.add_child(l)
 	var p := paper(h, face)

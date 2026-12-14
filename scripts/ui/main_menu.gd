@@ -1264,6 +1264,10 @@ func show_daily() -> void:
 	(func(): Ui.wrap_long(_content, 560)).call_deferred()  # 外文長句換行，不撐寬整頁（2026-11-26）
 	_content.add_theme_constant_override("separation", 18)
 	_header(tr("每日挑戰"), show_main)
+	# 2026-12-14 開發者：「文字量還是很多」→ 計分、獎牌、次數規則收進右上角「？」，本頁只留圖示和短字
+	var ask := Ui.button("？", Vector2(76, 76))
+	ask.pressed.connect(_daily_rules)
+	_content.get_child(-1).add_child(ask)
 	var today := Dates.today_utc()
 	if Session.daily_cache.get("date", "") != today:
 		# 關卡還在背景產生：先顯示準備中，好了自動換成正式畫面
@@ -1283,7 +1287,6 @@ func show_daily() -> void:
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 16)
 	scroll.add_child(box)
-	box.add_child(Ui.label(tr("%s（UTC）　全世界同一關，比誰拆得又快又穩") % today, 22, Ui.DIM))
 	var lv := _today_level()
 	if lv.is_empty():
 		box.add_child(Ui.label(tr("今天的關卡產生失敗，請稍後再試"), 26, Ui.DANGER))
@@ -1297,21 +1300,16 @@ func show_daily() -> void:
 	var rv := VBoxContainer.new()
 	rv.add_theme_constant_override("separation", 4)
 	rc.add_child(rv)
-	rv.add_child(Ui.label(tr("今日規則：%s") % tr(String(rule["name"])), 30, Ui.TEXT))
-	var rd := Ui.label(tr(String(rule["desc"])), 20, Ui.TEXT)
+	rv.add_child(Ui.label(tr(String(rule["name"])), 36, Ui.TEXT))
+	var rd := Ui.label(tr(String(rule["desc"])), 24, Ui.DIM)
 	rd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rv.add_child(rd)
-	var wk := Ui.label(tr("一 綁繩・二 炸彈・三 變色・四 轉向・五 問號・六 鑰匙・日 大雜燴"), 18, Ui.DIM)
-	wk.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	rv.add_child(wk)
 	box.add_child(rc)
 	var cc := CenterContainer.new()
 	var rows: Array = lv["picture"]["rows"]
-	cc.add_child(PictureView.make(rows, floorf(200.0 / maxf(rows.size(), String(rows[0]).length())), rec.is_empty()))
+	cc.add_child(PictureView.make(rows, floorf(240.0 / maxf(rows.size(), String(rows[0]).length())), rec.is_empty()))
 	box.add_child(cc)
-	if rec.is_empty():
-		box.add_child(Ui.label(tr("今天的圖是什麼？拆完才知道！"), 26, Ui.TEXT))
-	else:
+	if not rec.is_empty():
 		box.add_child(Ui.label(tr("「%s」　%s 分") % [tr(String(lv["picture"]["name"])), _comma(int(rec["score"]))], 28, Ui.GOOD))
 		box.add_child(Ui.label(Daily.describe(int(rec["score"])), 22, Ui.DIM))
 	var left := SaveData.store.daily_tries_left(today)
@@ -1320,22 +1318,11 @@ func show_daily() -> void:
 	play.disabled = left <= 0
 	play.pressed.connect(_start_daily)
 	box.add_child(play)
-	# 2026-11-27 開發者：「通行證加上每日挑戰的經驗值」→ 每天第一次完成給的通行證經驗寫在按鈕下面
-	if Unlocks.is_open(SaveData.store, "pass"):
-		var xp_l := Ui.label(tr("每天第一次完成：通行證經驗 +%d") % SeasonPass.XP_DAILY + (tr("（今天已領）") if not rec.is_empty() else ""), 22, Ui.DIM if not rec.is_empty() else Ui.DIM)
-		xp_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		box.add_child(xp_l)
-	box.add_child(_daily_perks(today))
-	var coin_l := Ui.label(tr("獎牌（看第一次完成的成績）：金牌 3900 分以上 300 金幣・銀牌 3800 分以上 200 金幣・銅牌 3500 分以上 100 金幣，月曆上會蓋上獎牌"), 21, Ui.GOOD)
-	coin_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # 沒換行會把整頁撐寬（2026-11-23 破圖）
-	box.add_child(coin_l)
-	var rules := Ui.label(tr("不能使用道具；每天 3 次機會（進入、重來、練習都算）；只有第一次完成的成績會上傳排行榜。\n分數 = 剩餘愛心 × 1000 ＋ 時間分（999 − 秒數）") if Release.ONLINE else tr("不能使用道具；每天 3 次機會（進入、重來、練習都算）；只有第一次完成的成績會記錄。\n分數 = 剩餘愛心 × 1000 ＋ 時間分（999 − 秒數）"), 21, Ui.DIM)
-	rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(rules)
-	var dd: Dictionary = SaveData.store.data["daily"]
+	box.add_child(_daily_gifts(not rec.is_empty()))
+	box.add_child(_daily_stamps(today))
 	var streak := SaveData.store.current_streak(today)
 	var reward_in := SaveStore_STREAK_EVERY - streak % SaveStore_STREAK_EVERY
-	box.add_child(Ui.label(tr("連續 %d 天　最佳 %d 天　再 %d 天領道具") % [streak, int(dd["best_streak"]), reward_in], 24, Ui.TEXT))
+	box.add_child(Ui.label(tr("連續 %d 天　再 %d 天領道具") % [streak, reward_in], 24, Ui.TEXT))
 	box.add_child(_calendar(today))
 	var lb := Ui.button(tr("排行榜") if Release.ONLINE else tr("我的紀錄"), Vector2(0, 80))
 	lb.pressed.connect(show_leaderboard.bind(LB.DAILY))
@@ -1346,53 +1333,94 @@ const SaveStore_STREAK_EVERY := 7
 const DailyBonus = preload("res://scripts/core/daily_bonus.gd")
 
 
-## 每日挑戰的好處卡片（2026-11-25）：今日好運＋本月集章卡（20 格，5／10／15／20 格有獎勵）
-func _daily_perks(today: String) -> Control:
-	var st = SaveData.store
-	var done := not st.daily_record(today).is_empty()
+const STAMP_ICONS := {5: "coin", 10: "bait_gold", 15: "star_sand", 20: "carved_bird"}
+
+
+## 第一次完成送什麼：圖示＋短字（今日好運的探險、釣魚次數，通行證經驗）
+func _daily_gifts(done: bool) -> Control:
+	var Deco = load("res://scripts/ui/page_deco.gd")
+	var row := HFlowContainer.new()
+	row.alignment = FlowContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 8)
+	var head := Ui.label(tr("已領取") if done else tr("完成送"), 24, Ui.GOOD if done else Ui.TEXT)
+	head.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var gifts := [["tower", tr("探險 +%d") % DailyBonus.LUCK_EXP], ["trout", tr("釣魚 +%d") % DailyBonus.LUCK_FISH]]
+	if Unlocks.is_open(SaveData.store, "pass"):
+		gifts.append(["star", tr("經驗 +%d") % SeasonPass.XP_DAILY])
+	for g in gifts:
+		row.add_child(Deco.chip(String(g[0]), String(g[1]), Color("#e3f2d3") if done else PixelUi.PAPER, 40.0))
+	if I18n.current in ["zh", "cn"]:  # 中文字短，標題和標籤同一排；外文標題放上面，標籤才不會折行落單
+		row.add_child(head)
+		row.move_child(head, 0)
+		return row
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 8)
-	var head := tr("今日好運已生效！") if done else tr("完成今天的挑戰（成績不限）就能拿到：")
-	v.add_child(Ui.label(head, 26, Ui.GOOD if done else Ui.ACCENT, HORIZONTAL_ALIGNMENT_LEFT))
-	var luck := Ui.label(tr("今日好運：森林探險多出發 %d 次、釣魚多 %d 竿") % [DailyBonus.LUCK_EXP, DailyBonus.LUCK_FISH], 21, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
-	luck.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(luck)
-	var n := DailyBonus.stamps(st, today)
-	var claimed: Array = DailyBonus.claimed(st, today)
-	v.add_child(Ui.label(tr("本月集章 %d / %d") % [mini(n, 20), 20], 24, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
-	# 集章卡：兩排各 10 格，蓋過的是紅色印章，有獎勵的格子是金框
-	var card := Control.new()
-	card.custom_minimum_size = Vector2(0, 116)
-	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.draw.connect(func():
-		var gap := 6.0
-		var cw := (card.size.x - gap * 9.0) / 10.0
-		var sz := minf(cw, 52.0)
-		var ox := (card.size.x - (sz * 10.0 + gap * 9.0)) * 0.5
-		for k in 20:
-			var r := Rect2(ox + (k % 10) * (sz + gap), floorf(k / 10.0) * (sz + gap), sz, sz)
-			var milestone := (k + 1) % 5 == 0
-			if PixelUi.on():
-				r.position = r.position.floor()
-				card.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-				card.draw_style_box(PixelUi.box(Color("#fff8ec"), "plain", 0, false, Color("#c9962a") if milestone else Color("#c8b898")), r)
-				if k < n:
-					PixelUi.draw_icon(card, "stamp", r.grow(-2))
-			else:
-				card.draw_rect(r, Color("#fff8ec"))
-				card.draw_rect(r, Color("#e0b050") if milestone else Color("#d8c8a8"), false, 4.0 if milestone else 2.0)
-				if k < n:
-					card.draw_circle(r.get_center(), sz * 0.36, Color("#d9534f"))
-					card.draw_circle(r.get_center(), sz * 0.26, Color("#e87470"))
-			if milestone:
-				var fs := int(sz * 0.42)
-				card.draw_string(Ui.font(), Vector2(r.position.x, r.get_center().y + fs * 0.36), str(k + 1), HORIZONTAL_ALIGNMENT_CENTER, sz, fs, Color.WHITE if k < n else Color("#b08a3a")))
-	v.add_child(card)
+	v.add_theme_constant_override("separation", 6)
+	v.add_child(head)
+	v.add_child(row)
+	return v
+
+
+## 本月集章卡：20 格，5／10／15／20 格直接畫出獎勵，點一下看完整內容
+func _daily_stamps(today: String) -> Control:
+	var Deco = load("res://scripts/ui/page_deco.gd")
+	var n := DailyBonus.stamps(SaveData.store, today)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	v.add_child(Ui.label(tr("本月集章 %d / %d") % [mini(n, 20), 20], 24, Ui.TEXT))
+	var grid := GridContainer.new()
+	grid.columns = 10
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 8)
+	for k in range(1, 21):
+		var prize: bool = STAMP_ICONS.has(k)
+		var cell := PanelContainer.new()
+		cell.custom_minimum_size = Vector2(54, 54)
+		var face := Color("#ffedbd") if prize else Color("#fff8ec")
+		var sb: StyleBox = PixelUi.box(face, "plain", 0, false, Color("#c9962a") if prize else Color("#c8b898")) if PixelUi.on() else Ui.card_style(face, 8)
+		sb.set_content_margin_all(4)
+		cell.add_theme_stylebox_override("panel", sb)
+		cell.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		cell.mouse_filter = Control.MOUSE_FILTER_PASS  # 不擋頁面捲動
+		if k <= n:
+			cell.add_child(Deco._icon("stamp", 46))
+		elif prize:
+			cell.add_child(Deco._icon(String(STAMP_ICONS[k]), 46))
+		if prize:
+			cell.gui_input.connect(_stamp_input.bind(k))
+		grid.add_child(cell)
+	var cc := CenterContainer.new()
+	cc.add_child(grid)
+	v.add_child(cc)
+	return Deco.paper(v, Color("#fdf3e0"))
+
+
+func _stamp_input(ev: InputEvent, need: int) -> void:
+	var mb := ev as InputEventMouseButton
+	if mb == null or mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT:
+		return
 	for s in DailyBonus.STAMPS:
-		var got := int(s[0]) in claimed
-		var txt := ("✓ " if got else "") + tr("集滿 %d 個章：%s") % [int(s[0]), DailyBonus.reward_text(s[1])]
-		v.add_child(Ui.label(txt, 20, Ui.GOOD if got else Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT))
-	return load("res://scripts/ui/page_deco.gd").paper(v, Color("#fdf3e0"))
+		if int(s[0]) == need:
+			Ui.toast(self, tr("集滿 %d 個章：%s") % [need, DailyBonus.reward_text(s[1])])
+
+
+## 右上角「？」：獎牌門檻與規則
+func _daily_rules() -> void:
+	var Deco = load("res://scripts/ui/page_deco.gd")
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	for m in [[1, 3900, 300], [2, 3800, 200], [3, 3500, 100]]:
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 16)
+		h.add_child(Deco.medal(int(m[0]), 60))
+		var l := Ui.label(tr("%d 分") % int(m[1]), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+		l.custom_minimum_size = Vector2(150, 0)
+		h.add_child(l)
+		h.add_child(Deco._icon("coin", 36))
+		h.add_child(Ui.label(str(int(m[2])), 28, Ui.TEXT))
+		v.add_child(h)
+	_close_dialog()
+	_dialog = Ui.overlay(self, tr("怎麼算分"), tr("愛心多、拆得快，分數就高。\n每天 3 次，不能用道具。\n只記第一次完成的成績。"), Ui.ACCENT, [[tr("知道了"), _close_dialog, Ui.ACCENT]], v)
 
 
 ## 本月月曆（UTC），完成的日子打勾
@@ -1433,6 +1461,7 @@ func _calendar(today: String) -> Control:
 		p.add_theme_stylebox_override("panel", sb)
 		p.custom_minimum_size = Vector2(86, 46)
 		var l := Ui.label((mark if done else str(int(d.substr(8)))), 22, Ui.BG if (done or d == today) else Ui.DIM)
+		Ui.fit_clip(l)  # 英、西文的獎牌字比格子寬，會把整頁撐開
 		p.add_child(l)
 		grid.add_child(p)
 		d = Dates.add_days(d, 1)

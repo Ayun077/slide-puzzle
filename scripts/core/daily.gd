@@ -26,13 +26,13 @@ const VERSION := 2
 ## 2026-11-29 主線加到 100 張圖：每日挑戰只從前 70 張挑（新舊版本同一天同一關；事先算好的 daily_table 也不用重算）
 const PICS := 70
 const RULES := [
-	{"name": "大雜燴日", "desc": "炸彈、綁定、轉向箭頭各一些，全部混在一起", "feats": {"bombs": 1, "ties": 1, "rotators": 2}},
-	{"name": "綁繩日", "desc": "綁在一起的兩塊會一起滑出，兩塊的路都要通", "feats": {"ties": 2}},
-	{"name": "炸彈日", "desc": "炸彈上的數字歸零前，要讓它滑出去", "feats": {"bombs": 2}},
-	{"name": "變色日", "desc": "變色龍每滑出一塊就換一次顏色，看準時機再點", "feats": {"chameleons": 3}},
-	{"name": "轉向日", "desc": "轉向箭頭每滑出一塊就轉 90 度", "feats": {"rotators": 3}},
-	{"name": "問號日", "desc": "被包圍的問號方塊看不到顏色，旁邊空出來才會揭曉", "feats": {"questions": 3}},
-	{"name": "鑰匙日", "desc": "先讓鑰匙滑出，鎖才會打開", "feats": {"locks": 2}},
+	{"name": "大雜燴日", "desc": "炸彈、綁定、轉向一起來", "feats": {"bombs": 1, "ties": 1, "rotators": 2}},
+	{"name": "綁繩日", "desc": "兩塊一起滑，路都要通", "feats": {"ties": 2}},
+	{"name": "炸彈日", "desc": "數字歸零前滑出去", "feats": {"bombs": 2}},
+	{"name": "變色日", "desc": "每滑出一塊就換顏色", "feats": {"chameleons": 3}},
+	{"name": "轉向日", "desc": "每滑出一塊就轉向", "feats": {"rotators": 3}},
+	{"name": "問號日", "desc": "旁邊空出來才翻開", "feats": {"questions": 3}},
+	{"name": "鑰匙日", "desc": "鑰匙先滑出，鎖才會開", "feats": {"locks": 2}},
 ]
 
 
