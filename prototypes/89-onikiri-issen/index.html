@@ -14,6 +14,7 @@
         <div class="wave-badge" id="wave-badge">第1幕 · 1/8</div>
         <div class="talisman-strip" id="talisman-strip" aria-label="已裝備刀鐔"></div>
         <div class="hud-actions">
+          <button type="button" class="text-btn" id="btn-exit-dojo" hidden>離道場</button>
           <button type="button" class="text-btn" id="btn-theme" aria-label="切換畫風色調" title="切換畫風色調">血月</button>
           <button type="button" class="icon-btn" id="btn-guide" aria-label="奧義與規則" title="奧義與規則">書</button>
           <button type="button" class="icon-btn" id="btn-mute" aria-label="切換音效" title="切換音效">音</button>
@@ -51,10 +52,13 @@
       </div>
     </main>
 
-    <!-- Scabbard Weapon & Combo Strip + Mini Breathe -->
-    <section class="scabbard-tray" aria-label="配刀連段與吐納">
+    <!-- Scabbard Weapon & Combo Strip + Dual-Blade Swap + Mini Breathe -->
+    <section class="scabbard-tray" aria-label="雙刀切換與吐納">
       <div class="weapon-box">
-        <span class="weapon-name" id="weapon-name">無銘鬼切</span>
+        <button type="button" class="swap-btn" id="btn-swap-weapon" title="0費切換副刀（不推進倒數）">
+          <span class="weapon-name" id="weapon-name">無銘鬼切</span>
+          <span class="swap-tag">⇄ 切刀</span>
+        </button>
         <div class="combo-pips" id="combo-pips"></div>
       </div>
       <button type="button" class="breathe-mini" id="btn-breathe">
@@ -117,6 +121,7 @@
         <div class="title-actions">
           <button type="button" class="primary-btn" id="btn-tutorial">新手教學（4 步實戰秒懂）</button>
           <button type="button" class="secondary-btn" id="btn-start">直接拔刀討伐（8 戰）</button>
+          <button type="button" class="secondary-btn hub-entry-btn" id="btn-open-hub">據點整備・鍛刀／修行／道場／圖鑑</button>
         </div>
       </div>
     </div>
@@ -186,13 +191,37 @@
         <h2 class="result-title" id="result-title">鬼王伏誅</h2>
         <p class="panel-desc" id="result-desc"></p>
         <div class="stats-grid" id="result-stats"></div>
-        <button type="button" class="primary-btn" id="btn-restart">再戰百鬼夜行</button>
+        <div class="title-actions">
+          <button type="button" class="primary-btn" id="btn-restart">再戰百鬼夜行</button>
+          <button type="button" class="secondary-btn hub-entry-btn" id="btn-result-hub">前往據點整備（銘刻新刀／領圖鑑）</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Meta Hub Overlay (Weapons / Shigoto / Dojo / Codex) -->
+    <div class="overlay" id="overlay-hub" hidden>
+      <div class="panel hub-panel">
+        <div class="modal-head">
+          <div>
+            <h2>鬼切據點整備</h2>
+            <div class="hub-crystals" id="hub-crystals">鬼火魂晶：45</div>
+          </div>
+          <button type="button" class="close-btn" id="btn-close-hub" aria-label="關閉">✕</button>
+        </div>
+        <div class="hub-tabs" id="hub-tabs">
+          <button type="button" class="hub-tab active" data-tab="weapons">雙刀鍛造</button>
+          <button type="button" class="hub-tab" data-tab="shigoto">仕事修行</button>
+          <button type="button" class="hub-tab" data-tab="dojo">見切道場</button>
+          <button type="button" class="hub-tab" data-tab="codex">奪技圖鑑</button>
+        </div>
+        <div class="hub-body" id="hub-body"></div>
       </div>
     </div>
   </div>
 
   <script src="./audio.js"></script>
   <script src="./data.js"></script>
+  <script src="./meta.js"></script>
   <script src="./game.js"></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 (function () {
   const Data = window.OnikiriData;
   const Audio = window.OnikiriAudio;
+  const Meta = window.OnikiriMeta;
 
   const PHASE = {
     TITLE: 'TITLE',
@@ -91,6 +92,15 @@
     resultStats: document.getElementById('result-stats'),
     btnStart: document.getElementById('btn-start'),
     btnTutorial: document.getElementById('btn-tutorial'),
+    btnOpenHub: document.getElementById('btn-open-hub'),
+    btnResultHub: document.getElementById('btn-result-hub'),
+    btnCloseHub: document.getElementById('btn-close-hub'),
+    btnExitDojo: document.getElementById('btn-exit-dojo'),
+    btnSwapWeapon: document.getElementById('btn-swap-weapon'),
+    overlayHub: document.getElementById('overlay-hub'),
+    hubCrystals: document.getElementById('hub-crystals'),
+    hubTabs: document.getElementById('hub-tabs'),
+    hubBody: document.getElementById('hub-body'),
     btnSkipTut: document.getElementById('btn-skip-tut'),
     tutBanner: document.getElementById('tut-banner'),
     tutStep: document.getElementById('tut-step'),
@@ -141,9 +151,15 @@
     maxHp: 100,
     ap: 6,
     maxAp: 6,
+    mainWeapon: null,
+    subWeapon: null,
+    activeSlot: 'main',
     weapon: null,
     comboStep: 0, // 0, 1, 2
     weaponDmgBonus: 0,
+    dojoMode: false,
+    dojoStreak: 0,
+    hubTab: 'weapons',
     stolenSkill: null,
     talismans: [],
     enemies: [],
@@ -271,17 +287,25 @@
     Audio.unlock();
     Audio.playUiClick();
     state.tutorialStep = 0;
+    state.dojoMode = false;
     els.tutBanner.hidden = true;
+    els.btnExitDojo.hidden = true;
+    const bonuses = Meta.getBonuses();
     state.waveIndex = 0;
-    state.maxHp = 100;
-    state.hp = 100;
-    state.maxAp = 6;
-    state.ap = 6;
-    state.weapon = cloneWeapon(Data.WEAPONS[0]);
+    state.maxHp = 100 + bonuses.bonusHp;
+    state.hp = state.maxHp;
+    state.maxAp = Math.min(8, 6 + bonuses.bonusAp);
+    state.ap = state.maxAp;
+    state.mainWeapon = cloneWeapon(Meta.getEquippedMain());
+    state.subWeapon = cloneWeapon(Meta.getEquippedSub());
+    state.activeSlot = 'main';
+    state.weapon = state.mainWeapon;
     state.comboStep = 0;
     state.weaponDmgBonus = 0;
-    state.stolenSkill = null;
-    state.talismans = [];
+    state.stolenSkill = bonuses.codexStartSteal
+      ? { ...Data.ENEMY_TEMPLATES[Object.keys(Data.ENEMY_TEMPLATES)[Math.floor(Math.random() * 8)]].steal }
+      : null;
+    state.talismans = bonuses.codexTalisman ? [{ ...Data.TALISMANS[1] }] : [];
     state.stats = {
       perfectParries: 0,
       totalAttacksIncoming: 0,
@@ -292,7 +316,67 @@
     els.overlayResult.hidden = true;
     els.overlayReward.hidden = true;
     els.overlayStory.hidden = true;
+    els.overlayHub.hidden = true;
     loadWave(0);
+  }
+
+  function swapWeapon() {
+    if (state.phase !== PHASE.PLAYER_TURN || state.dojoMode) return;
+    if (!state.mainWeapon || !state.subWeapon) return;
+    Audio.unlock();
+    Audio.playSheathe();
+    state.activeSlot = state.activeSlot === 'main' ? 'sub' : 'main';
+    state.weapon = state.activeSlot === 'main' ? state.mainWeapon : state.subWeapon;
+    spawnFloat(viewW * 0.22, viewH * 0.56, `切刀【${state.weapon.name}】`, theme().gold, 14);
+    renderAll();
+  }
+
+  function startDojo(enemyKey) {
+    Audio.unlock();
+    Audio.playUiClick();
+    state.tutorialStep = 0;
+    state.dojoMode = true;
+    state.dojoStreak = 0;
+    state.maxHp = 100;
+    state.hp = 100;
+    state.maxAp = 6;
+    state.ap = 6;
+    state.weapon = cloneWeapon(Meta.getEquippedMain());
+    state.comboStep = 0;
+    state.stolenSkill = null;
+    state.talismans = [];
+    els.overlayHub.hidden = true;
+    els.overlayTitle.hidden = true;
+    els.overlayResult.hidden = true;
+    els.btnExitDojo.hidden = false;
+
+    const tpl = Data.ENEMY_TEMPLATES[enemyKey] || Data.ENEMY_TEMPLATES.kasha;
+    state.enemies = [{
+      ...tpl,
+      hp: 9999,
+      maxHp: 9999,
+      cd: 1,
+      maxCd: 1,
+      stunTurns: 0,
+      kbX: 0, kbY: 0, kbVx: 0, kbVy: 0,
+      x: viewW * 0.76,
+      y: viewH * 0.65,
+      hurtTimer: 0, lunge: 0, phase2: false, alive: true
+    }];
+    layoutSideDuelPositions();
+    state.targetIndex = 0;
+    state.attackQueue = [{ enemyIdx: 0, hitIdx: 0, totalHits: tpl.hits }];
+    startNextTelegraph();
+  }
+
+  function exitDojo() {
+    Audio.playUiClick();
+    state.dojoMode = false;
+    state.phase = PHASE.TITLE;
+    state.currentStrike = null;
+    state.attackQueue = [];
+    els.btnExitDojo.hidden = true;
+    openHub('dojo');
   }
 
   function startTutorial() {
@@ -413,7 +497,8 @@
     if (chainCount > state.stats.maxChain) state.stats.maxChain = chainCount;
     state.comboStep = (state.comboStep + 1) % 3;
 
-    const baseDmg = step.dmg + state.weaponDmgBonus;
+    const slotStats = Meta.getWeaponSlotStats(state.weapon);
+    const baseDmg = step.dmg + state.weaponDmgBonus + slotStats.bonusDmg;
     const totalBaseDmg = isFinisher ? Math.round(baseDmg * 1.45) : baseDmg;
     const targets = step.aoe ? getAliveEnemyIndices().map((i) => state.enemies[i]) : [target];
     const t = theme();
@@ -424,6 +509,10 @@
       state.hitstop = 0.065;
       state.trauma = Math.min(1, state.trauma + 0.65);
       showOugiBanner('三段奧義', step.name);
+      if (slotStats.miracleCount > 0) {
+        state.ap = Math.min(state.maxAp, state.ap + slotStats.miracleCount);
+        spawnFloat(viewW * 0.23, viewH * 0.46, `奇蹟回氣 +${slotStats.miracleCount}`, t.gold, 14);
+      }
       if (hasTalisman('onikiri_core') && !state.stolenSkill) {
         const keys = Object.keys(Data.ENEMY_TEMPLATES);
         state.stolenSkill = { ...Data.ENEMY_TEMPLATES[keys[Math.floor(Math.random() * keys.length)]].steal };
@@ -510,7 +599,8 @@
     state.phase = PHASE.PLAYER_ANIM;
 
     const t = theme();
-    const mult = hasTalisman('soul_tsuba') ? 1.6 : 1;
+    const metaMult = Meta.getBonuses().stolenMult;
+    const mult = (hasTalisman('soul_tsuba') ? 1.6 : 1) * metaMult;
     const totalDmg = Math.round(sk.dmg * mult);
     const targets = sk.aoe ? getAliveEnemyIndices().map((i) => state.enemies[i]) : [state.enemies[state.targetIndex]];
 
@@ -645,6 +735,7 @@
     const isTut = state.tutorialStep === 3;
     const windupDur = isTut ? 0.58 : (0.42 + Math.random() * 0.5) / (en.ringSpeed || 1);
     const flashDur = (isTut ? 0.30 : 0.21)
+      + Meta.getBonuses().bonusFlashSec
       + (hasTalisman('mikiri_eye') ? 0.04 : 0)
       + (hasTalisman('blood_moon') && state.hp < state.maxHp * 0.4 ? 0.045 : 0);
 
@@ -739,11 +830,21 @@
       state.hp = Math.min(state.maxHp, state.hp + heal);
       spawnFloat(viewW * 0.24, viewH * 0.52, `氣滿 +${heal} 體`, t.azure, 13);
 
-      // Steal enemy's signature Ultimate!
+      // Steal enemy's signature Ultimate & unlock Codex!
       if (en.steal) {
         state.stolenSkill = { ...en.steal };
         Audio.playSteal();
         spawnFloat(en.x, en.y - 48, `奪【${en.steal.name}】`, t.gold, 15);
+        if (Meta.unlockCodex(en.key)) {
+          spawnFloat(en.x, en.y - 68, '圖鑑新登錄！', '#8cf2d4', 14);
+        }
+      }
+
+      if (state.dojoMode) {
+        state.dojoStreak++;
+        Meta.recordDojoStreak(state.dojoStreak);
+        const ms = Math.round(s.elapsed * 1000);
+        spawnFloat(clashX, clashY - 58, `+${ms}ms 完美！連 ${state.dojoStreak}`, t.gold, 16);
       }
 
       if (hasTalisman('crimson_seal') && state.waveParryPerfect === 2) {
@@ -785,6 +886,15 @@
     renderAll();
 
     setTimeout(() => {
+      if (state.dojoMode) {
+        if (outcome !== 'PERFECT') state.dojoStreak = 0;
+        if (state.attackQueue.length === 0) {
+          const en0 = state.enemies[0];
+          state.attackQueue = [{ enemyIdx: 0, hitIdx: 0, totalHits: en0.hits }];
+        }
+        setTimeout(() => { if (state.dojoMode) startNextTelegraph(); }, 450);
+        return;
+      }
       if (state.tutorialStep === 3) {
         if (outcome === 'PERFECT') {
           state.tutorialStep = 4;
@@ -913,11 +1023,13 @@
 
   function triggerResult(victory) {
     state.phase = victory ? PHASE.VICTORY : PHASE.DEFEAT;
+    const crystalsEarned = 12 + state.waveIndex * 6 + state.stats.perfectParries * 2 + (victory ? 20 : 0);
+    Meta.addCrystals(crystalsEarned);
+    const droppedWeapon = Meta.rollChestWeapon(Math.floor(state.waveIndex / 3) + (victory ? 1 : 0));
+
     els.resultSeal.textContent = victory ? '百鬼夜行・制霸' : '力盡倒地';
     els.resultTitle.textContent = victory ? '鬼王伏誅・一閃封神' : '武士殞落';
-    els.resultDesc.textContent = victory
-      ? '你以完美見切奪盡百鬼絕招，成功斬滅酒吞童子！'
-      : `止步於第 ${state.waveIndex + 1} 戰（${Data.WAVES[state.waveIndex].actName}）。盯緊怪物舉刀，等「！！」炸出再見切！`;
+    els.resultDesc.textContent = `${victory ? '成功斬滅酒吞童子！' : `止步於第 ${state.waveIndex + 1} 戰。`} 獲得 ${crystalsEarned} 鬼火魂晶 ＋ 寶箱掉落【${droppedWeapon.rarity}・${droppedWeapon.name}】！`;
 
     const parryRate = state.stats.totalAttacksIncoming > 0
       ? Math.round((state.stats.perfectParries / state.stats.totalAttacksIncoming) * 100)
@@ -935,9 +1047,11 @@
 
   function renderAll() {
     const waveDef = Data.WAVES[state.waveIndex] || Data.WAVES[0];
-    els.waveBadge.textContent = state.tutorialStep > 0
-      ? '實戰教學'
-      : `${waveDef.actName} · ${state.waveIndex + 1}/${Data.WAVES.length}`;
+    els.waveBadge.textContent = state.dojoMode
+      ? `見切道場・連 ${state.dojoStreak}`
+      : (state.tutorialStep > 0
+        ? '實戰教學'
+        : `${waveDef.actName} · ${state.waveIndex + 1}/${Data.WAVES.length}`);
 
     const hpPct = Math.max(0, Math.min(100, (state.hp / state.maxHp) * 100));
     els.hpFill.style.width = `${hpPct}%`;
@@ -961,7 +1075,10 @@
 
     // Weapon & 3-step combo pips
     if (state.weapon) {
-      els.weaponName.textContent = state.weapon.name;
+      const slotLabel = state.activeSlot === 'main' ? '主' : '副';
+      els.weaponName.textContent = `${slotLabel}・${state.weapon.name}`;
+      els.btnSwapWeapon.disabled = state.phase !== PHASE.PLAYER_TURN || state.dojoMode || state.tutorialStep > 0;
+      const slotStats = Meta.getWeaponSlotStats(state.weapon);
       els.comboPips.innerHTML = '';
       for (let i = 0; i < 3; i++) {
         const pip = document.createElement('span');
@@ -970,8 +1087,9 @@
       }
       const nextStep = state.weapon.steps[state.comboStep];
       els.slashStepName.textContent = `${state.comboStep + 1}段・${nextStep.name}`;
-      els.slashAp.textContent = `消耗 ${nextStep.ap} 氣 · ${nextStep.dmg + state.weaponDmgBonus}傷`;
+      els.slashAp.textContent = `消耗 ${nextStep.ap} 氣 · ${nextStep.dmg + state.weaponDmgBonus + slotStats.bonusDmg}傷`;
       const slashAllowed = state.phase === PHASE.PLAYER_TURN
+        && !state.dojoMode
         && state.ap >= nextStep.ap
         && (state.tutorialStep === 0 || state.tutorialStep === 1 || state.tutorialStep === 2);
       els.btnSlash.disabled = !slashAllowed;
@@ -1935,8 +2053,201 @@
     requestAnimationFrame(loop);
   }
 
+  function openHub(tab = 'weapons') {
+    Audio.unlock();
+    Audio.playUiClick();
+    state.hubTab = tab;
+    els.overlayHub.hidden = false;
+    renderHub();
+  }
+
+  function renderHub() {
+    if (els.overlayHub.hidden) return;
+    const ms = Meta.getState();
+    els.hubCrystals.textContent = `鬼火魂晶：${ms.soulCrystals}`;
+
+    els.hubTabs.querySelectorAll('.hub-tab').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tab === state.hubTab);
+    });
+
+    els.hubBody.innerHTML = '';
+
+    if (state.hubTab === 'weapons') {
+      ms.inventory.forEach((w) => {
+        const isMain = w.uid === ms.mainWeaponUid;
+        const isSub = w.uid === ms.subWeaponUid;
+        const st = Meta.getWeaponSlotStats(w);
+        const card = document.createElement('div');
+        card.className = 'meta-card' + (isMain || isSub ? ' equipped' : '');
+        const slotHtml = (w.slots || []).map((s) => {
+          if (s === 'success') return '<span class="slot-gem success" title="成功 +2傷">白</span>';
+          if (s === 'great') return '<span class="slot-gem great" title="大成功 +5傷">金</span>';
+          if (s === 'miracle') return '<span class="slot-gem miracle" title="奇蹟 +9傷">紅</span>';
+          return '<span class="slot-gem">空</span>';
+        }).join('');
+        card.innerHTML = `
+          <div class="meta-head">
+            <span class="meta-title">${isMain ? '[主] ' : (isSub ? '[副] ' : '')}${w.name}</span>
+            <span class="meta-badge">${w.rarity} +${st.bonusDmg}傷</span>
+          </div>
+          <div class="meta-desc">${w.styleDesc}</div>
+          <div class="slot-row">${slotHtml}</div>
+          <div class="meta-actions">
+            ${!isMain ? '<button type="button" class="mini-btn gold" data-act="main">設為主刀</button>' : ''}
+            ${!isSub ? '<button type="button" class="mini-btn" data-act="sub">設為副刀</button>' : ''}
+            <button type="button" class="mini-btn gold" data-act="engrave">銘刻 (15晶)</button>
+            <button type="button" class="mini-btn" data-act="reforge">洗槽 (25晶)</button>
+            ${!isMain && !isSub ? '<button type="button" class="mini-btn crimson" data-act="salvage">分解換晶</button>' : ''}
+          </div>
+        `;
+        card.querySelectorAll('button').forEach((b) => {
+          b.addEventListener('click', () => {
+            Audio.playUiClick();
+            const act = b.dataset.act;
+            if (act === 'main' || act === 'sub') Meta.equipWeapon(w.uid, act);
+            else if (act === 'engrave') {
+              const r = Meta.engraveSlot(w.uid);
+              if (!r.ok) alert(r.msg);
+              else Audio.playReward();
+            } else if (act === 'reforge') {
+              const r = Meta.reforgeSlots(w.uid);
+              if (!r.ok) alert(r.msg);
+            } else if (act === 'salvage') {
+              Meta.salvageWeapon(w.uid);
+            }
+            renderHub();
+          });
+        });
+        els.hubBody.appendChild(card);
+      });
+    } else if (state.hubTab === 'shigoto') {
+      const job = ms.shigoto.activeJob;
+      Meta.SHIGOTO_DEFS.forEach((def) => {
+        const lv = ms.shigoto.levels[def.id] || 0;
+        const isThis = job && job.id === def.id;
+        const remSec = isThis ? Math.max(0, Math.ceil((job.endAt - Date.now()) / 1000)) : 0;
+        const card = document.createElement('div');
+        card.className = 'meta-card';
+        let actionHtml = '';
+        if (lv >= def.maxLv) {
+          actionHtml = '<button type="button" class="mini-btn" disabled>已滿級</button>';
+        } else if (isThis && remSec === 0) {
+          actionHtml = '<button type="button" class="mini-btn gold" data-act="claim">領取修行成果！</button>';
+        } else if (isThis) {
+          actionHtml = `<button type="button" class="mini-btn" disabled>修行中…剩 ${remSec} 秒</button>`;
+        } else {
+          actionHtml = `<button type="button" class="mini-btn gold" data-act="start" ${job ? 'disabled' : ''}>開始修行 (${def.durSec}秒)</button>`;
+        }
+        card.innerHTML = `
+          <div class="meta-head">
+            <span class="meta-title">${def.name}</span>
+            <span class="meta-badge">Lv.${lv}/${def.maxLv}</span>
+          </div>
+          <div class="meta-desc">${def.desc}</div>
+          <div class="meta-actions">${actionHtml}</div>
+        `;
+        const btn = card.querySelector('button');
+        if (btn && !btn.disabled) {
+          btn.addEventListener('click', () => {
+            Audio.playUiClick();
+            if (btn.dataset.act === 'start') Meta.startJob(def.id);
+            else if (btn.dataset.act === 'claim') {
+              Meta.claimJob();
+              Audio.playReward();
+            }
+            renderHub();
+          });
+        }
+        els.hubBody.appendChild(card);
+      });
+    } else if (state.hubTab === 'dojo') {
+      const info = document.createElement('div');
+      info.className = 'meta-card';
+      info.innerHTML = `
+        <div class="meta-head">
+          <span class="meta-title">實踐稽古・免費木樁道場</span>
+          <span class="meta-badge">最高連續見切：${ms.dojoBestStreak || 0} 次</span>
+        </div>
+        <div class="meta-desc">不消耗體力與魂晶，可指定任何妖怪（含精英假動作與鬼王）反覆練見切！</div>
+      `;
+      els.hubBody.appendChild(info);
+
+      const grid = document.createElement('div');
+      grid.className = 'dojo-grid';
+      Object.keys(Data.ENEMY_TEMPLATES).forEach((key) => {
+        const tpl = Data.ENEMY_TEMPLATES[key];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mini-btn gold';
+        btn.textContent = `${tpl.name}${tpl.hasFeint ? ' (偽)' : ''}`;
+        btn.addEventListener('click', () => startDojo(key));
+        grid.appendChild(btn);
+      });
+      els.hubBody.appendChild(grid);
+    } else if (state.hubTab === 'codex') {
+      const bonuses = Meta.getBonuses();
+      const summary = document.createElement('div');
+      summary.className = 'meta-card';
+      summary.innerHTML = `
+        <div class="meta-head">
+          <span class="meta-title">百鬼奪技圖鑑</span>
+          <span class="meta-badge">${ms.codex.unlocked.length}/8</span>
+        </div>
+        <div class="meta-desc">4/8 解鎖永久【見切之眼】(${bonuses.codexTalisman ? '已達成' : '未達成'}) · 8/8 解鎖開局自帶隨機奪技(${bonuses.codexStartSteal ? '已達成' : '未達成'})</div>
+      `;
+      els.hubBody.appendChild(summary);
+
+      Object.keys(Data.ENEMY_TEMPLATES).forEach((key) => {
+        const tpl = Data.ENEMY_TEMPLATES[key];
+        const unlocked = ms.codex.unlocked.includes(key);
+        const claimed = ms.codex.claimed.includes(key);
+        const row = document.createElement('div');
+        row.className = 'codex-row' + (unlocked ? '' : ' locked');
+        row.innerHTML = `
+          <div>
+            <div class="meta-title">${unlocked ? `${tpl.name}・【${tpl.steal.name}】` : `${tpl.name}（尚未見切奪取）`}</div>
+            <div class="meta-desc">${unlocked ? tpl.steal.desc : '在實戰或道場成功見切奪招即可點亮'}</div>
+          </div>
+          ${unlocked && !claimed ? '<button type="button" class="mini-btn gold">領 30 晶</button>' : `<span class="meta-badge">${claimed ? '已領' : '未解鎖'}</span>`}
+        `;
+        const b = row.querySelector('button');
+        if (b) {
+          b.addEventListener('click', () => {
+            Audio.playReward();
+            Meta.claimCodex(key);
+            renderHub();
+          });
+        }
+        els.hubBody.appendChild(row);
+      });
+    }
+  }
+
   els.btnStart.addEventListener('click', startNewRun);
   els.btnTutorial.addEventListener('click', startTutorial);
+  els.btnOpenHub.addEventListener('click', () => openHub('weapons'));
+  els.btnResultHub.addEventListener('click', () => {
+    els.overlayResult.hidden = true;
+    openHub('weapons');
+  });
+  els.btnCloseHub.addEventListener('click', () => {
+    Audio.playUiClick();
+    els.overlayHub.hidden = true;
+  });
+  els.hubTabs.querySelectorAll('.hub-tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      Audio.playUiClick();
+      state.hubTab = btn.dataset.tab;
+      renderHub();
+    });
+  });
+  els.btnExitDojo.addEventListener('click', exitDojo);
+  els.btnSwapWeapon.addEventListener('click', swapWeapon);
+  setInterval(() => {
+    if (!els.overlayHub.hidden && state.hubTab === 'shigoto') {
+      renderHub();
+    }
+  }, 1000);
   els.btnSkipTut.addEventListener('click', startNewRun);
   els.btnStoryNext.addEventListener('click', () => {
     Audio.unlock();
