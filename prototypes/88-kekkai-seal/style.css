@@ -7928,3 +7928,142 @@ html[data-lang="en"] #shrineOverlay .shop-good-name,
 html[data-lang="en"] #shrineOverlay .shop-item-name { font-size: 14.5px; line-height: 1.25; }
 html[data-lang="en"] #levelsOverlay .washi-tab { font-size: 12.5px; letter-spacing: 0; }
 html[data-lang="ja"] .zk-case .zk-book-name { font-size: 3.5cqw; letter-spacing: 0; }
+
+/* =========================================================
+   2026-12-14：明亮線稿——御朱印帳、法則、設定；線條跟夜色線稿同一套，底換成亮木頭與亮和紙
+   ========================================================= */
+.stamp-card, .rules-card, .home-settings, .stage-audio-pop {
+  --inkk: #17100d;
+  --lt-ink2: #55432f;
+  --hand: "LXGW WenKai TC", "DFKai-SB", var(--font-serif);
+}
+#stampOverlay, #rulesOverlay { padding: 8px; }
+#stampOverlay .stamp-card,
+#rulesOverlay .rules-card {
+  border: 13px solid transparent;
+  border-image: url(assets/ink/frame_lt.webp) 30 / 13px stretch;
+  border-radius: 0;
+  background: #ecc488 url(assets/ink/wall_lt.webp) 50% 0 / cover padding-box;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+}
+#stampOverlay .modal-header,
+#rulesOverlay .modal-header { border: 0; border-radius: 0; background: #dcab68 url(assets/ink/plank_lt.webp) 50% 50% / 100% 100%; box-shadow: none; }
+#stampOverlay .modal-header::after,
+#rulesOverlay .modal-header::after { display: none; }
+#stampOverlay .modal-header h2,
+#rulesOverlay .modal-header h2 { font-family: var(--hand); font-size: 21px; font-weight: 700; color: var(--inkk); text-shadow: none; }
+#stampOverlay .modal-header h2 small { color: var(--lt-ink2); }
+#stampOverlay .modal-header h2::before { border: 2px solid var(--inkk); border-radius: 0; background: #c83c32; box-shadow: none; font-family: var(--hand); transform: rotate(-4deg); }
+
+/* 線框：關閉鈕、按鈕、紙牌 */
+#stampOverlay .seal-close,
+#rulesOverlay .seal-close {
+  border: 5px solid transparent !important;
+  border-image: url(assets/ink/line.webp) 20 / 5px stretch !important;
+  border-radius: 0 !important;
+  background: #c83c32 padding-box !important;
+  box-shadow: none !important;
+  transform: rotate(3deg);
+}
+#stampOverlay .ledger-turn-btn,
+#stampOverlay .claim-btn,
+#stampOverlay .stamp-go-btn,
+#rulesOverlay .rule-hero,
+#rulesOverlay .rule-item,
+#rulesOverlay .rules-actions > button,
+.home-settings,
+.stage-audio-pop,
+.home-settings-row .text-pill-btn {
+  border: 5px solid transparent !important;
+  border-image: url(assets/ink/line.webp) 20 / 5px stretch !important;
+  border-radius: 0 !important;
+  background-clip: padding-box !important;
+  background-origin: padding-box !important;
+  box-shadow: none !important;
+  text-shadow: none;
+}
+
+/* 御朱印帳 */
+#stampOverlay .stamp-desk { padding: 16px 10px; background: none; scrollbar-color: #c83c32 #e0b373; }
+#stampOverlay .stamp-ledger { filter: none; border: 6px solid transparent; border-image: url(assets/ink/line.webp) 20 / 6px stretch; background: #faf1d8 url(assets/ink/paper_lt.webp) 0 0 / 256px padding-box; }
+#stampOverlay .ledger-pg { border-radius: 0; box-shadow: none; background: none; }
+#stampOverlay .ledger-l { border-right: 2.5px solid var(--inkk); }
+#stampOverlay .ledger-ribbon { width: 9px; margin-left: -5px; bottom: -22px; border: 2px solid var(--inkk); border-radius: 0; background: #c83c32; }
+#stampOverlay .ledger-h { border-bottom: 2.5px solid var(--inkk); }
+#stampOverlay .ledger-h b { font-family: var(--hand); font-size: 17px; font-weight: 700; }
+#stampOverlay .ledger-h small,
+#stampOverlay .ledger-day,
+#stampOverlay .ledger-note,
+#stampOverlay .ledger-legend,
+#stampOverlay .ledger-month .month-head { color: var(--lt-ink2); font-size: 11px; }
+#stampOverlay .ledger-row,
+#stampOverlay .ledger-tally div { border-bottom: 1.5px dashed rgba(23, 16, 13, 0.35); }
+#stampOverlay .ledger-row.future { opacity: 0.6; }
+#stampOverlay .ledger-cell:not(.inked) { border: 2px dashed rgba(23, 16, 13, 0.4); }
+#stampOverlay .ledger-cell.wait { border: 2.5px dashed #c83c32; }
+#stampOverlay .ledger-dots i { width: 8px; height: 8px; border: 1.5px solid var(--inkk); background: #c83c32; }
+#stampOverlay .ledger-month .month-dot { border: 1.5px solid var(--inkk); }
+#stampOverlay .ledger-month .month-dot.wk { border-color: #c83c32; }
+#stampOverlay .ledger-month .month-dot.today { box-shadow: 0 0 0 2px #faf1d8, 0 0 0 4px #c83c32; }
+#stampOverlay .ledger-legend i { width: 10px; height: 10px; border: 1.5px solid var(--inkk); }
+#stampOverlay .ledger-tally { font-size: 12.5px; }
+#stampOverlay .ledger-turn-btn { min-height: 44px; background-color: #faf1d8; color: var(--inkk); font-size: 14px; }
+#stampOverlay .ledger-reward .stamp-reward-text { color: var(--inkk); font-size: 13.5px; font-weight: 700; text-shadow: none; }
+#stampOverlay .ledger-reward .stamp-rope { height: 13px; border: 2.5px solid var(--inkk); border-radius: 0; background: #faf1d8; box-shadow: none; }
+#stampOverlay .ledger-reward .stamp-rope i { border-radius: 0; }
+#stampOverlay .ledger-rule { color: #3a2a1a; font-size: 12px; text-shadow: none; }
+#stampOverlay .claim-btn { min-height: 44px; background-color: #d9a53c; color: var(--inkk); }
+#stampOverlay .stamp-foot { padding: 9px 10px 10px; border-top: 3px solid var(--inkk); background: #dcab68; }
+#stampOverlay .stamp-go-btn { background: #c83c32 padding-box !important; color: #fff6e6; font-family: var(--hand); font-size: 19px; }
+
+/* 法則 */
+#rulesOverlay .rules-body { padding: 10px 8px 10px 10px; scrollbar-color: #c83c32 #e0b373; }
+#rulesOverlay .rule-hero,
+#rulesOverlay .rule-item { background-color: #faf1d8; background-image: url(assets/ink/paper_lt.webp); background-size: 256px; }
+#rulesOverlay .rule-hero { display: block; }
+#rulesOverlay .rule-diagram { float: left; margin: 2px 12px 4px 0; border: 2.5px solid var(--inkk); border-radius: 0; background: #39507f; }
+#rulesOverlay .rule-icon-box { width: 42px; height: 42px; border: 2.5px solid var(--inkk); border-radius: 0; background: #39507f; }
+#rulesOverlay .rule-icon-seal { border-color: var(--inkk); background: #c83c32; color: #fff6e6; font-family: var(--hand); font-size: 19px; }
+#rulesOverlay .rule-item-title,
+#rulesOverlay .rule-hero-text > strong { color: var(--inkk); font-family: var(--hand); font-size: 16px; font-weight: 700; line-height: 1.35; }
+#rulesOverlay .rule-item-desc,
+#rulesOverlay .rule-hero-text p { color: #43331f; font-size: 13px; line-height: 1.6; }
+#rulesOverlay .rule-hero-text .rule-sub { color: #43331f; font-weight: 400; }
+#rulesOverlay .rules-yokai-note { padding: 4px 6px; color: #2c1f12; font-size: 13px; line-height: 1.65; }
+#rulesOverlay .rules-actions { padding: 9px 10px 10px; border-top: 3px solid var(--inkk); background: #dcab68; }
+#rulesOverlay .rules-actions > button { min-height: 48px; font-family: var(--hand); font-weight: 700; font-size: 15px; }
+#rulesOverlay .rules-actions .secondary-btn { background-color: #faf1d8; color: var(--inkk); }
+#rulesOverlay .rules-actions .primary-btn { background: #c83c32 padding-box !important; color: #fff6e6; }
+
+/* 設定（主頁與盤面的小面板） */
+.home-settings,
+.stage-audio-pop { padding: 10px 12px; background: #faf1d8 url(assets/ink/paper_lt.webp) 0 0 / 256px; color: #17100d; }
+.home-settings .home-settings-row span,
+.stage-audio-pop .home-settings-row span { color: #17100d; font-family: "LXGW WenKai TC", "DFKai-SB", var(--font-serif); font-size: 15px; font-weight: 700; }
+.home-settings .home-settings-row .vol-val,
+.stage-audio-pop .home-settings-row .vol-val { color: #55432f; font-size: 12.5px; }
+.home-settings-row .text-pill-btn,
+.stage-audio-pop .text-pill-btn { min-height: 38px; background-color: #dcab68 !important; color: #17100d !important; font-weight: 700; }
+/* 明亮線稿：收尾——木板上的字都墊一張紙 */
+#stampOverlay .ledger-reward,
+#stampOverlay .ledger-rule,
+#rulesOverlay .rules-yokai-note { border: 5px solid transparent; border-image: url(assets/ink/line.webp) 20 / 5px stretch; background: #faf1d8 url(assets/ink/paper_lt.webp) 0 0 / 256px padding-box; }
+#stampOverlay .ledger-reward { margin-top: 10px; padding: 9px 10px; }
+#stampOverlay .ledger-rule { margin: 8px 0 0; padding: 8px 10px; text-align: left; }
+#rulesOverlay .rules-yokai-note { margin: 6px 0 4px; padding: 9px 11px; }
+#stampOverlay .ledger-month { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+#stampOverlay .ledger-note { white-space: nowrap; font-size: 10.5px; letter-spacing: -0.02em; }
+.home-settings { min-width: 196px; }
+.home-settings-row > span:first-child { white-space: nowrap; }
+.home-top .top-actions { z-index: 30; }
+html[data-lang="en"] #stampOverlay .modal-header h2,
+html[data-lang="en"] #rulesOverlay .modal-header h2 { font-size: 19px; letter-spacing: 0.02em; white-space: nowrap; }
+html[data-lang="en"] #stampOverlay .stamp-go-btn { font-size: 16px; letter-spacing: 0; }
+html[data-lang="en"] #stampOverlay .ledger-month .month-head { width: 100%; font-size: 8px; letter-spacing: -0.03em; text-align: center; overflow: hidden; }
+html[data-lang="en"] #stampOverlay .ledger-note { white-space: normal; }
+html[data-lang="en"] #stampOverlay .ledger-h b { font-size: 15px; letter-spacing: 0; }
+html[data-lang="en"] #stampOverlay .ledger-legend { font-size: 9px; gap: 4px; }
+html[data-lang="en"] #rulesOverlay .rules-actions > button { font-size: 14px; letter-spacing: 0; }
+html[data-lang="en"] #rulesOverlay .rule-item-title { font-size: 14.5px; }
+html[data-lang="ja"] #stampOverlay .ledger-note { white-space: normal; line-height: 1.25; }
+html[data-lang="en"] #stampOverlay .ledger-month .month-head { font-size: 7.5px; letter-spacing: -0.05em; overflow: visible; }

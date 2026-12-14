@@ -186,3 +186,20 @@ for p in([(0,0),(n,0),(n,q),(0,q)],[(0,n-q),(n,n-q),(n,n),(0,n)],[(0,0),(q,0),(q
 for a in((0,0,q,n),(n-q,0,n,n),(0,0,n,q),(0,n-q,n,n)): woodlines(c,*a,INK,5,1.6,200)
 c.box(4,4,n-4,n-4,8,INK,wob=1);c.box(q,q,n-q,n-q,7,INK,wob=1.2)
 save(grain(c.out(),2.5),'frame',90)
+# 明亮線稿（御朱印帳、設定、法則）：同樣的粗線，換成亮木頭與亮和紙
+R=np.random.default_rng(33);INK2='#17100d';BW1,BW2,BLO,BGR='#dcab68','#b9803f','#f6d79c','#7c4a22'
+save(Image.fromarray(paper(512,512,'#faf1d8').astype('uint8')),'paper_lt',82)
+c=C(960,132,BW1);c.poly([(0,112),(960,112),(960,132),(0,132)],BW2);c.line([(0,10),(960,10)],5,BLO,230,wob=1)
+woodlines(c,0,6,960,110,'#c48f4c',30,2.2,220);c.line([(0,128),(960,128)],8,INK2,wob=1.4);c.line([(0,2),(960,2)],6,INK2,wob=1)
+save(grain(c.out().convert('RGB'),3),'plank_lt',84)
+W,H=800,1500;c=C(W,H,'#ecc488')
+for k,x in enumerate(range(0,W+1,134)):
+    c.poly([(x,0),(x+134,0),(x+134,H),(x,H)],['#efca90','#eac182','#f2d09a'][k%3]);c.line([(x,0),(x,H)],4,'#a8713a',wob=1.6)
+for _ in range(60):
+    x=R.uniform(8,W-8);y=R.uniform(0,H-160);c.line([(x,y),(x+R.uniform(-3,3),y+R.uniform(40,170))],2,'#c8934f',210,tap=.45)
+save(grain(c.out().convert('RGB'),2.4),'wall_lt',80)
+n=240;c=C(n,n);q=26
+for p in([(0,0),(n,0),(n,q),(0,q)],[(0,n-q),(n,n-q),(n,n),(0,n)],[(0,0),(q,0),(q,n),(0,n)],[(n-q,0),(n,0),(n,n),(n-q,n)]): c.poly(p,BW1)
+for a in((0,0,q,n),(n-q,0,n,n),(0,0,n,q),(0,n-q,n,n)): woodlines(c,*a,BGR,5,1.8,220)
+c.box(4,4,n-4,n-4,8,INK2,wob=1);c.box(q,q,n-q,n-q,7,INK2,wob=1.2)
+save(grain(c.out(),2.5),'frame_lt',90)
