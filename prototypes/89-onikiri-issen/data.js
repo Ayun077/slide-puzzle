@@ -6,48 +6,56 @@
     wild:    { id: 'wild',    symbol: '★', name: '極', color: '#ffe07d' }
   };
 
-  const STARTER_SKILLS = [
+  const WEAPONS = [
     {
-      id: 'kiri_strike',
-      name: '一文字斬',
-      ap: 1,
-      dmg: 14,
-      in: 'crimson',
-      out: 'azure',
-      hits: 1,
-      aoe: false,
-      armorBreak: false,
-      lifesteal: 0,
-      delayCd: 0,
-      desc: '單體 14 傷'
+      id: 'mumei_onikiri',
+      name: '無銘鬼切',
+      styleDesc: '均衡居合・三段奧義氣絕',
+      steps: [
+        { name: '一文字斬', ap: 1, dmg: 15, hits: 1, aoe: false, armorBreak: false, lifesteal: 0, delayCd: 0 },
+        { name: '疾風牙突', ap: 1, dmg: 18, hits: 2, aoe: false, armorBreak: false, lifesteal: 0, delayCd: 0 },
+        { name: '奧義・血月一閃', ap: 2, dmg: 32, hits: 1, aoe: true, armorBreak: true, lifesteal: 4, delayCd: 0 }
+      ]
     },
     {
-      id: 'hayate_thrust',
-      name: '疾風牙突',
-      ap: 2,
-      dmg: 18,
-      in: 'azure',
-      out: 'violet',
-      hits: 2,
-      aoe: false,
-      armorBreak: false,
-      lifesteal: 0,
-      delayCd: 0,
-      desc: '2 段 18 傷'
+      id: 'kurogane_odachi',
+      name: '破甲大太刀',
+      styleDesc: '重擊破甲・高傷壓制',
+      steps: [
+        { name: '兜割初式', ap: 1, dmg: 18, hits: 1, aoe: false, armorBreak: true, lifesteal: 0, delayCd: 0 },
+        { name: '斷鋼橫掃', ap: 2, dmg: 24, hits: 1, aoe: true, armorBreak: false, lifesteal: 0, delayCd: 0 },
+        { name: '極・碎甲震地', ap: 2, dmg: 40, hits: 1, aoe: true, armorBreak: true, lifesteal: 0, delayCd: 1 }
+      ]
     },
     {
-      id: 'yami_slash',
-      name: '幽冥納刀',
-      ap: 2,
-      dmg: 20,
-      in: 'violet',
-      out: 'crimson',
-      hits: 1,
-      aoe: false,
-      armorBreak: false,
-      lifesteal: 4,
-      delayCd: 0,
-      desc: '20 傷・吸 4 血'
+      id: 'hayate_twin',
+      name: '疾風雙刃',
+      styleDesc: '極速連段・低耗狂斬',
+      steps: [
+        { name: '燕返', ap: 1, dmg: 14, hits: 2, aoe: false, armorBreak: false, lifesteal: 0, delayCd: 0 },
+        { name: '雙牙亂舞', ap: 1, dmg: 19, hits: 3, aoe: false, armorBreak: false, lifesteal: 0, delayCd: 0 },
+        { name: '奧義・嵐影千斬', ap: 1, dmg: 28, hits: 4, aoe: true, armorBreak: false, lifesteal: 0, delayCd: 0 }
+      ]
+    },
+    {
+      id: 'chizakura_blade',
+      name: '血櫻妖刀',
+      styleDesc: '吸血續戰・妖氣貫穿',
+      steps: [
+        { name: '櫻吹雪', ap: 1, dmg: 14, hits: 1, aoe: false, armorBreak: false, lifesteal: 3, delayCd: 0 },
+        { name: '緋紅連刺', ap: 1, dmg: 18, hits: 2, aoe: false, armorBreak: false, lifesteal: 4, delayCd: 0 },
+        { name: '奧義・血櫻散華', ap: 2, dmg: 30, hits: 2, aoe: true, armorBreak: true, lifesteal: 10, delayCd: 0 }
+      ]
+    },
+    {
+      id: 'raikiri_katana',
+      name: '雷切名刀',
+      styleDesc: '迅雷延遲・控場連擊',
+      steps: [
+        { name: '雷閃', ap: 1, dmg: 16, hits: 1, aoe: false, armorBreak: false, lifesteal: 0, delayCd: 0 },
+        { name: '紫電二連', ap: 1, dmg: 20, hits: 2, aoe: false, armorBreak: false, lifesteal: 0, delayCd: 1 },
+        { name: '奧義・天雷貫殺', ap: 2, dmg: 34, hits: 2, aoe: true, armorBreak: true, lifesteal: 0, delayCd: 1 }
+      ]
     }
   ];
 
@@ -192,18 +200,14 @@
       color: '#ff944d',
       steal: {
         id: 'steal_onibi',
-        name: '鬼火斬',
-        ap: 0,
-        dmg: 22,
-        in: 'crimson',
-        out: 'violet',
-        hits: 1,
-        aoe: false,
+        name: '鬼火連爆',
+        vfxType: 'onibi',
+        dmg: 32,
+        aoe: true,
         armorBreak: false,
-        lifesteal: 4,
-        delayCd: 0,
-        stolen: true,
-        desc: '0 費奪技・22 傷吸 4 血'
+        lifesteal: 6,
+        stun: 1,
+        desc: '五團鬼火轟炸全場・吸 6 血'
       }
     },
     hone_onna: {
@@ -220,18 +224,14 @@
       color: '#d8d0e8',
       steal: {
         id: 'steal_bone_needle',
-        name: '亂針連突',
-        ap: 0,
-        dmg: 24,
-        in: 'azure',
-        out: 'azure',
-        hits: 2,
-        aoe: false,
+        name: '亂針暴雨',
+        vfxType: 'needles',
+        dmg: 36,
+        aoe: true,
         armorBreak: true,
         lifesteal: 0,
-        delayCd: 0,
-        stolen: true,
-        desc: '0 費奪技・2 段 24 傷破甲'
+        stun: 1,
+        desc: '千針齊射破甲全場'
       }
     },
     kasha: {
@@ -248,18 +248,14 @@
       color: '#ff4b3a',
       steal: {
         id: 'steal_hellwheel',
-        name: '業火輪斬',
-        ap: 0,
-        dmg: 28,
-        in: 'wild',
-        out: 'crimson',
-        hits: 1,
+        name: '巨輪輾壓',
+        vfxType: 'hellwheel',
+        dmg: 44,
         aoe: true,
         armorBreak: true,
         lifesteal: 0,
-        delayCd: 0,
-        stolen: true,
-        desc: '0 費奪技・全體 28 傷破甲'
+        stun: 2,
+        desc: '巨大業火車輪輾飛全敵＋氣絕'
       }
     },
     armored_oni: {
@@ -276,18 +272,14 @@
       color: '#7da0b8',
       steal: {
         id: 'steal_kabutowari',
-        name: '兜割重斬',
-        ap: 0,
-        dmg: 32,
-        in: 'crimson',
-        out: 'wild',
-        hits: 1,
-        aoe: false,
+        name: '裂地大太刀',
+        vfxType: 'cleaver',
+        dmg: 48,
+        aoe: true,
         armorBreak: true,
         lifesteal: 0,
-        delayCd: 1,
-        stolen: true,
-        desc: '0 費奪技・32 傷破甲延遲'
+        stun: 2,
+        desc: '劈裂大地重斬・破甲＋氣絕'
       }
     },
     raiju: {
@@ -304,18 +296,14 @@
       color: '#5ec8ff',
       steal: {
         id: 'steal_raijin',
-        name: '迅雷一閃',
-        ap: 0,
-        dmg: 25,
-        in: 'wild',
-        out: 'azure',
-        hits: 1,
-        aoe: false,
+        name: '天降落雷',
+        vfxType: 'lightning',
+        dmg: 40,
+        aoe: true,
         armorBreak: false,
         lifesteal: 0,
-        delayCd: 1,
-        stolen: true,
-        desc: '0 費奪技・25 傷・延敵 1 回合'
+        stun: 2,
+        desc: '三道巨雷貫穿全場・氣絕麻痺'
       }
     },
     futakuchi: {
@@ -332,18 +320,14 @@
       color: '#b76cff',
       steal: {
         id: 'steal_twin_cut',
-        name: '雙影絕斬',
-        ap: 0,
-        dmg: 30,
-        in: 'violet',
-        out: 'wild',
-        hits: 2,
-        aoe: false,
+        name: '雙影十字斬',
+        vfxType: 'twincut',
+        dmg: 44,
+        aoe: true,
         armorBreak: false,
-        lifesteal: 6,
-        delayCd: 0,
-        stolen: true,
-        desc: '0 費奪技・2 段 30 傷吸 6 血'
+        lifesteal: 10,
+        stun: 1,
+        desc: '巨大十字雙斬・吸 10 血'
       }
     },
     tengu: {
@@ -360,18 +344,14 @@
       color: '#e6b422',
       steal: {
         id: 'steal_storm_cut',
-        name: '嵐切裂空',
-        ap: 0,
-        dmg: 32,
-        in: 'wild',
-        out: 'wild',
-        hits: 1,
+        name: '裂空嵐切',
+        vfxType: 'storm',
+        dmg: 46,
         aoe: true,
-        armorBreak: false,
+        armorBreak: true,
         lifesteal: 0,
-        delayCd: 1,
-        stolen: true,
-        desc: '0 費奪技・全體 32 傷延遲'
+        stun: 2,
+        desc: '疾風真空刃橫掃全敵＋氣絕'
       }
     },
     shuten: {
@@ -389,18 +369,14 @@
       color: '#d93829',
       steal: {
         id: 'steal_oni_lord',
-        name: '鬼王破滅斬',
-        ap: 0,
-        dmg: 44,
-        in: 'wild',
-        out: 'wild',
-        hits: 1,
+        name: '鬼王裂空斬',
+        vfxType: 'onilord',
+        dmg: 68,
         aoe: true,
         armorBreak: true,
-        lifesteal: 8,
-        delayCd: 1,
-        stolen: true,
-        desc: '0 費極招・44 傷破盾延遲'
+        lifesteal: 12,
+        stun: 2,
+        desc: '劈開血月的終極奧義・全場氣絕'
       }
     }
   };
@@ -453,25 +429,20 @@
     color: '#ff944d',
     steal: {
       id: 'steal_onibi',
-      name: '鬼火斬',
-      ap: 0,
-      dmg: 28,
-      in: 'violet',
-      out: 'crimson',
-      hits: 1,
-      aoe: false,
+      name: '鬼火連爆',
+      vfxType: 'onibi',
+      dmg: 45,
+      aoe: true,
       armorBreak: false,
-      lifesteal: 4,
-      delayCd: 0,
-      stolen: true,
-      desc: '0 費奪技・28 傷吸 4 血'
+      lifesteal: 6,
+      stun: 2,
+      desc: '五團鬼火轟炸全場！'
     }
   };
 
   window.OnikiriData = {
     CONNECTORS,
-    STARTER_SKILLS,
-    DRAFT_SKILLS,
+    WEAPONS,
     TALISMANS,
     ENEMY_TEMPLATES,
     WAVES,

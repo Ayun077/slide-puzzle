@@ -308,7 +308,7 @@ html, body {
   color: #ffffff;
 }
 
-/* Geometric Combo & Scabbard Strip */
+/* Scabbard Weapon & Combo Strip + Mini Breathe */
 .scabbard-tray {
   flex: 0 0 auto;
   display: flex;
@@ -321,88 +321,82 @@ html, body {
   background: var(--bg-dock);
 }
 
-.chain-box { flex: 1; min-width: 0; }
-
-.chain-trail {
+.weapon-box {
   display: flex;
   align-items: center;
-  gap: 4px;
-  min-height: 22px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  gap: 8px;
 }
 
-.chain-empty {
-  font-size: 11px;
-  color: var(--muted);
-}
-
-.chain-node {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 1px 6px;
-  font-size: 11px;
+.weapon-name {
+  font-family: var(--font-serif);
+  font-size: 13px;
   font-weight: 700;
-  border: 1px solid var(--line-strong);
-  background: var(--card-bg);
-  white-space: nowrap;
+  color: var(--gold);
 }
 
-.chain-arrow {
-  font-size: 11px;
-  color: var(--accent);
-  font-weight: 700;
-}
-
-.stolen-box {
+.combo-pips {
   display: flex;
   align-items: center;
   gap: 5px;
-  flex-shrink: 0;
 }
 
-.tray-label {
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--muted);
+.combo-pip {
+  width: 20px;
+  height: 7px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-elev);
+  transform: skewX(-18deg);
+  transition: background 120ms ease, border-color 120ms ease;
 }
 
-.stolen-slots { display: flex; gap: 4px; }
-
-.stolen-slot {
-  min-width: 40px;
-  max-width: 68px;
-  height: 20px;
-  padding: 0 5px;
-  border: 1px dashed var(--line-strong);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 10px;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.combo-pip.done {
+  background: var(--accent);
+  border-color: #ffffff;
 }
 
-.stolen-slot.filled {
-  border-style: solid;
+.combo-pip.next {
   border-color: var(--gold);
-  color: var(--gold);
-  font-weight: 700;
+  background: rgba(245, 166, 35, 0.35);
 }
 
-/* Bottom Geometric Action-RPG Dock */
+.breathe-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--bg-elev);
+  color: var(--azure);
+  font-family: var(--font-serif);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 80ms ease;
+}
+
+.breathe-mini small {
+  color: var(--muted);
+  font-size: 9.5px;
+}
+
+.breathe-mini:active:not(:disabled) { transform: scale(0.95); }
+.breathe-mini:disabled { opacity: 0.38; cursor: not-allowed; }
+.breathe-mini.suggest {
+  border-color: var(--azure);
+  background: rgba(103, 213, 247, 0.16);
+}
+
+/* Bottom 3-Button Blind-Tap Dock */
 .thumb-dock {
   position: relative;
   flex: 0 0 auto;
-  min-height: 174px;
+  min-height: 164px;
   padding: 8px 10px 10px;
   background: var(--bg-dock);
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .thumb-dock::before,
@@ -416,285 +410,136 @@ html, body {
   pointer-events: none;
 }
 
-.thumb-dock::before {
-  left: 4px;
-  border-left: 2px solid var(--line-strong);
-}
+.thumb-dock::before { left: 4px; border-left: 2px solid var(--line-strong); }
+.thumb-dock::after { right: 4px; border-right: 2px solid var(--line-strong); }
 
-.thumb-dock::after {
-  right: 4px;
-  border-right: 2px solid var(--line-strong);
-}
-
-.player-dock {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.player-dock[hidden] { display: none; }
-
-.action-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.skill-grid {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 7px;
-}
-
-/* Flat-Vector Blade Cards with Diamond Gem */
-.skill-card {
-  position: relative;
-  height: 102px;
-  padding: 6px 5px 8px;
-  background: linear-gradient(180deg, #1a2234 0%, var(--card-bg) 100%);
-  border: 1.5px solid var(--line-strong);
-  outline: 1px solid rgba(255, 255, 255, 0.12);
-  outline-offset: -4px;
-  color: var(--ink);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  cursor: pointer;
-  transition: transform 80ms ease, border-color 140ms ease, opacity 140ms ease;
-}
-
-.skill-card:active:not(:disabled) { transform: scale(0.95); }
-.skill-card:disabled { opacity: 0.36; cursor: not-allowed; }
-
-.skill-card[data-combo="ready"] {
-  border-color: #ffffff;
-  box-shadow: 0 0 0 1.5px var(--accent), 0 0 14px var(--accent-soft);
-  animation: cardReady 0.8s ease-in-out infinite alternate;
-}
-
-@keyframes cardReady {
-  from { transform: translateY(0); }
-  to { transform: translateY(-2px); }
-}
-
-.skill-top {
+.stolen-ougi-btn {
   width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 10px;
-  font-weight: 800;
-}
-
-.skill-ap {
-  color: var(--azure);
-  font-variant-numeric: tabular-nums;
-}
-
-.skill-svg {
-  width: 34px;
-  height: 34px;
-  display: block;
-}
-
-.skill-name {
-  font-family: var(--font-serif);
-  font-size: 11.5px;
-  font-weight: 700;
-  line-height: 1.1;
-  text-align: center;
-}
-
-.gem-row {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 9px;
-}
-
-.conn-dot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 13px;
-  height: 13px;
-  font-size: 9px;
-  border: 1px solid currentColor;
-  transform: rotate(45deg);
-}
-.conn-dot > span {
-  transform: rotate(-45deg);
-  display: block;
-}
-
-.conn-dot.crimson { color: var(--accent); }
-.conn-dot.azure   { color: var(--azure); }
-.conn-dot.violet  { color: var(--violet); }
-.conn-dot.wild    { color: var(--gold); }
-
-/* Golden Rotated Diamond Stolen Skill Slot (Right side) */
-.stolen-dock {
-  flex: 0 0 82px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-
-.stolen-btn {
-  position: relative;
-  width: 68px;
-  height: 68px;
-  border: 2px solid var(--gold);
-  background: linear-gradient(135deg, rgba(245, 166, 35, 0.28), rgba(223, 53, 39, 0.2));
-  color: var(--ink);
-  transform: rotate(45deg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: transform 80ms ease;
-}
-
-.stolen-btn::before {
-  content: "";
-  position: absolute;
-  inset: 3px;
-  border: 1.5px solid rgba(255, 224, 102, 0.7);
-  transform: rotate(45deg);
-  pointer-events: none;
-}
-
-.stolen-btn:active:not(:disabled) { transform: rotate(45deg) scale(0.93); }
-.stolen-btn[data-combo="ready"] {
-  border-color: #ffffff;
-  box-shadow: 0 0 14px rgba(245, 166, 35, 0.65);
-}
-
-.stolen-inner {
-  transform: rotate(-45deg);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  width: 72px;
-}
-
-.stolen-name {
-  font-family: var(--font-serif);
-  font-size: 10.5px;
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-.stolen-sub {
-  font-size: 9px;
-  color: var(--gold);
-  font-weight: 800;
-}
-
-.stolen-placeholder {
-  width: 64px;
-  height: 64px;
+  height: 44px;
+  padding: 0 12px;
   border: 1.5px dashed var(--line-strong);
-  transform: rotate(45deg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.stolen-placeholder span {
-  transform: rotate(-45deg);
-  font-size: 10px;
-  color: var(--muted);
-  text-align: center;
-}
-
-.stolen-extra {
-  font-size: 10px;
-  color: var(--gold);
-  font-weight: 700;
-}
-
-/* Bottom Seamless Dock: Breathe + Always-Ready Parry */
-.dock-bottom {
-  display: grid;
-  grid-template-columns: 1fr 1.65fr;
-  gap: 8px;
-}
-
-.breathe-btn {
-  height: 54px;
-  border: 1.5px solid var(--line-strong);
   background: var(--bg-elev);
-  color: var(--ink);
+  color: var(--muted);
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 2px;
+  justify-content: space-between;
+  gap: 8px;
   cursor: pointer;
   transition: transform 80ms ease, border-color 140ms ease, background 140ms ease;
 }
 
-.breathe-btn:active:not(:disabled) { transform: scale(0.96); }
-.breathe-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.breathe-btn.suggest {
-  border-color: var(--azure);
-  background: rgba(103, 213, 247, 0.14);
+.stolen-ougi-btn:disabled { cursor: not-allowed; opacity: 0.65; }
+.stolen-ougi-btn:active:not(:disabled) { transform: scale(0.98); }
+
+.stolen-ougi-btn.ready {
+  opacity: 1;
+  border: 2px solid var(--gold);
+  background: linear-gradient(90deg, rgba(245, 166, 35, 0.24), rgba(223, 53, 39, 0.24), rgba(245, 166, 35, 0.24));
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(245, 166, 35, 0.35);
 }
 
-.breathe-title {
+.stolen-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border: 1px solid currentColor;
+  letter-spacing: 0.06em;
+}
+
+.stolen-main {
   font-family: var(--font-serif);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
-  color: var(--azure);
+  letter-spacing: 0.08em;
 }
 
-.breathe-sub {
-  font-size: 9.5px;
-  color: var(--muted);
+.stolen-cost {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold);
 }
 
-/* Always-On Concentric Parry Pad */
-.parry-pad {
-  height: 54px;
-  padding: 0 10px;
-  border: 1.8px solid var(--line-strong);
-  background: var(--bg-elev);
+.main-pads {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.slash-pad, .parry-pad {
+  height: 92px;
+  padding: 8px 10px;
+  border: 2px solid var(--line-strong);
+  background: linear-gradient(180deg, #1a2234 0%, var(--card-bg) 100%);
   color: var(--ink);
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 3px;
   cursor: pointer;
-  transition: transform 70ms ease, background 90ms ease, border-color 90ms ease;
+  transition: transform 70ms ease, border-color 100ms ease, background 100ms ease;
 }
 
-.parry-pad:active { transform: scale(0.97); }
+.slash-pad {
+  border-color: var(--accent);
+}
+
+.slash-pad:active:not(:disabled),
+.parry-pad:active { transform: scale(0.96); }
+.slash-pad:disabled { opacity: 0.36; cursor: not-allowed; }
+
+.slash-pad.ougi-ready {
+  border-color: var(--gold);
+  box-shadow: 0 0 14px rgba(245, 166, 35, 0.32);
+}
+
+.pad-kanji {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.12em;
+}
+
+.pad-sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.pad-ap {
+  font-size: 10px;
+  color: var(--azure);
+  font-weight: 700;
+}
+
+.parry-pad {
+  flex-direction: row;
+  gap: 10px;
+}
+
 .parry-pad.holding {
   border-color: var(--azure);
-  background: rgba(103, 213, 247, 0.16);
+  background: rgba(103, 213, 247, 0.18);
 }
-.parry-pad.locked { opacity: 0.45; border-color: var(--line-strong); }
+
 .parry-pad.active-threat {
   border-color: #ffffff;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.09);
 }
+
 .parry-pad.window-hot {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  box-shadow: 0 0 14px var(--accent-soft);
+  border-color: #ffffff;
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 0 20px rgba(223, 53, 39, 0.75);
 }
 
 .parry-ring-deco {
-  flex: 0 0 28px;
-  width: 28px;
-  height: 28px;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   border: 2px solid #ffffff;
   box-shadow: inset 0 0 0 4px transparent, inset 0 0 0 5.5px var(--accent);
@@ -710,19 +555,20 @@ html, body {
 
 .parry-kanji {
   font-family: var(--font-serif);
-  font-size: 15px;
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: 0.1em;
   line-height: 1.1;
 }
 
 .parry-hint {
-  font-size: 9.5px;
+  font-size: 10px;
   color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
+  line-height: 1.2;
+}
+
+.parry-pad.window-hot .parry-hint {
+  color: #ffffff;
 }
 
 /* Overlays */
