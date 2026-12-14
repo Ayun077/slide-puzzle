@@ -88,6 +88,8 @@
   const coachStepTag = document.getElementById('coachStepTag');
   const coachTitle = document.getElementById('coachTitle');
   const coachBody = document.getElementById('coachBody');
+  const coachExtra = document.getElementById('coachExtra');
+  const tourExtra = document.getElementById('tourExtra');
   const coachSkipBtn = document.getElementById('coachSkipBtn');
   const coachNextBtn = document.getElementById('coachNextBtn');
 
@@ -465,6 +467,8 @@
     '拍':'拍','晃':'晃','護':'护','簧':'簧','配':'配','對':'对','擴':'扩','編':'编','唱':'唱','切':'切',
     '換':'换','救':'救','溝':'沟','重':'重','微':'微','調':'调','搖':'摇','帶':'带','築':'筑','地':'地'
   };
+  // 上表沒列到的字（'繁簡繁簡…' 成對排列）；缺字會讓簡中畫面繁簡混雜
+  '丟丢並并亂乱佇伫佈布佔占併并係系倉仓們们偵侦傑杰傘伞備备傳传僅仅償偿優优儲储兌兑兒儿內内冊册凍冻刪删則则剋克剛刚劃划劇剧務务勝胜勢势區区協协卻却員员問问啟启喚唤喫吃單单嗎吗圓圆執执堅坚報报墊垫壓压壞坏壽寿夠够奧奥奪夺媽妈孫孙學学寫写寬宽寶宝將将專专尋寻導导屜屉屬属島岛師师幀帧幟帜幫帮幾几廠厂廢废廣广廳厅彌弥徑径從从復复徵征悶闷愛爱態态憶忆應应懷怀戲戏掛挂損损搶抢摺折撐撑撥拨擁拥擇择擋挡據据擠挤擬拟擾扰攏拢攔拦攜携攤摊敗败敵敌數数斂敛斷断於于昇升暢畅暫暂曉晓書书會会東东柵栅棄弃棟栋楓枫業业極极構构樓楼標标樣样樹树橢椭橫横檜桧檢检檻槛櫃柜櫓橹欄栏權权歡欢歲岁歸归殘残殼壳毀毁決决沒没況况淨净減减測测準准滾滚漲涨漸渐澀涩濟济濱滨瀏浏灣湾煉炼熱热燙烫爺爷爾尔牆墙牽牵狀状獨独獲获現现環环産产異异疊叠盜盗盞盏確确磚砖礎础祕秘禮礼種种積积穩稳竄窜競竞筆笔箇个箏筝節节範范篠筿簡简簽签籠笼籤签紀纪約约紋纹紐纽純纯紙纸級级細细終终組组給给絨绒絶绝綁绑經经綠绿維维緊紧緑绿緞缎締缔縮缩縱纵織织繞绕繩绳繪绘繳缴繼继續续纏缠翹翘聞闻職职脈脉腳脚臉脸興兴舊旧莊庄華华葉叶蔭荫薦荐藍蓝虛虚虧亏螢萤衝冲裏里補补裡里規规視视親亲覽览觀观訂订計计訊讯訖讫託托記记訣诀訪访許许訴诉註注証证評评詢询詰诘話话該该認认説说誰谁課课論论謎谜講讲證证識识議议讀读變变讓让貝贝負负財财貨货販贩貫贯責责貯贮貴贵貸贷費费貼贴資资賣卖賦赋質质賭赌賴赖賺赚賽赛贈赠贏赢贖赎跡迹躍跃軌轨軍军軒轩較较載载輔辅輕轻輯辑轉转辦办農农連连週周運运違违遠远適适遲迟遷迁選选遺遗還还邏逻鄰邻釋释針针釣钓鈕钮鉗钳鉚铆鉤钩銜衔銷销鋒锋鋪铺鋼钢錆锖錘锤録录錶表鍊炼鍍镀鍵键鎚锤鏽锈鐘钟鑄铸鑰钥閃闪間间闆板闇暗闖闯陣阵陳陈隊队階阶際际險险隱隐隻只雜杂離离難难雲云電电靈灵靜静響响頃顷項项順顺頌颂預预頓顿頭头頻频顆颗題题顏颜類类顧顾飄飘飆飙飛飞飾饰養养餘余館馆饋馈馬马馳驰駐驻驗验驟骤鬆松鯉鲤鯛鲷麗丽麵面麼么齊齐'.replace(/(.)(.)/g, (_, t, h) => { HANS_MAP[t] = h; return ''; });
   function toHans(str) {
     return String(str).replace(/./g, ch => HANS_MAP[ch] || ch);
   }
@@ -8660,6 +8664,7 @@
         run.selectedPeg = k;
         renderPartDrawer();
         updatePlayHUD();
+        if (run.coachStep === 3) updateCoachUI(); // 手習第 3 步：說明換成剛點的零件
       });
       // 盤面上這款只有一個（還沒★3）：卡片左上角「升★」直接升那一個，不用再去點盤面
       const upPeg = count > 0 && !run.wrenchMode ? partQuickUpPeg(k) : null;
@@ -8719,7 +8724,7 @@
     run.inventory[part] -= 1;
     save.dailyStats.mergesOrSplits = (save.dailyStats.mergesOrSplits || 0) + 1;
     if (peg.level === 3) save.stats.star3Built = (save.stats.star3Built || 0) + 1;
-    if (run.coachStep === 2) { run.coachStep = 3; updateCoachUI(); }
+    coachStarred();
     persist();
     addPopup(peg.x, peg.y, peg.level === 3 ? L('極三星!','★3極み!','★3 MAX!') : L('升二星!','★2強化!','★2 UP!'), '#a82b24');
     triggerHaptic([12, 18, 22]);
@@ -9288,12 +9293,24 @@
         btn: L('下一步', '次へ', 'Next')
       },
       {
-        target: '.drawer-left',
-        title: L('點空釘孔裝零件，同款疊出 ★2／★3！', '空き釘穴に設置＆同種で ★2／★3 昇格！', 'Build Parts & Stack to ★2 / ★3!'),
+        target: null,
+        extra: 'pegs',
+        title: L('盤面上的四種釘', '盤面の釘は4種類', 'Four Kinds of Pegs'),
         body: L(
-          '點選這裡的零件再點盤面「空釘孔」即可改裝；點在同款零件上就能升星讓倍率暴漲！按「拔釘」可無損拆回重擺。',
-          'ここで部品を選び盤面の空き穴へ装着！同じ部品を重ねると星が上がります。「釘抜」で無損失回収もOK。',
-          'Select a part here and tap an empty socket on the board. Tap an identical part to star-up! Use Pull to relocate freely.'
+          '空釘孔和大銅釘可以裝零件，細銅釘不行。',
+          '空き釘穴と大銅釘には部品を付けられます。小銅釘は不可。',
+          'Empty sockets and big pegs can hold parts. Fine pins cannot.'
+        ),
+        btn: L('下一步', '次へ', 'Next')
+      },
+      {
+        target: '.drawer-left',
+        extra: 'parts',
+        title: L('零件：珠子撞到就發動', '部品：玉が当たると発動', 'Parts Trigger When Hit'),
+        body: L(
+          '選零件再點空釘孔就能裝；點同款零件可疊到 ★2／★3；「拔釘」可拆回。你手上現在有：',
+          '部品を選んで空き釘穴を押すと設置。同じ部品を重ねると ★2／★3。「釘抜」で回収。今の手持ち：',
+          'Pick a part, then tap a socket. Stack the same part for ★2 / ★3. Use Pull to take it back. You have:'
         ),
         btn: L('下一步', '次へ', 'Next')
       },
@@ -9364,6 +9381,7 @@
     if (tourStepTag) tourStepTag.textContent = `${L('昭和遊技場', '昭和遊技場', 'Showa Parlor')} · ${tourStepIdx + 1}/${steps.length}`;
     if (tourTitle) tourTitle.textContent = st.title;
     if (tourBody) tourBody.textContent = st.body;
+    renderCoachExtra(tourExtra, st.extra || '');
     if (tourSkipBtn) tourSkipBtn.textContent = L('略過', 'スキップ', 'Skip');
     if (tourNextBtn) tourNextBtn.textContent = st.btn;
     if (tourDots) {
@@ -9387,7 +9405,6 @@
       save.tutorialDone = true;
       persist();
     }
-    if (run && !run.coachStep) run.coachStep = 1;
     updateCoachUI();
   }
 
@@ -9429,6 +9446,78 @@
     });
   }
 
+  // ---- 手習圖解：釘位四種、零件說明（場上提示與「？」導覽共用）----
+  const PEG_KINDS = [
+    { type: 'empty', zh: ['空釘孔', '珠子會直接穿過。裝上零件才有用'], ja: ['空き釘穴', '玉は素通り。部品を付けて使う'], en: ['Empty socket', 'Balls pass through. Put a part here'] },
+    { type: 'basic', zh: ['大銅釘', '撞到給小錢，也能換成零件'], ja: ['大銅釘', '当たると小銭。部品に交換も可'], en: ['Big brass peg', 'Small cash. Can be swapped for a part'] },
+    { type: 'pin', zh: ['細銅釘', '固定的，只負責讓珠子轉向'], ja: ['小銅釘', '固定。玉の向きを変えるだけ'], en: ['Fine pin', 'Fixed. Only steers the ball'] },
+    { type: 'lucky', zh: ['幸運釘 ★', '有亮圈，撞到多給一筆賞金'], ja: ['幸運釘 ★', '光る釘。当たると賞金追加'], en: ['Lucky peg ★', 'Glowing. Pays bonus cash once'] }
+  ];
+  // kind：'pegs' 釘位四種；'part' 目前選的零件；'parts' 手頭零件清單；其他＝清空
+  function renderCoachExtra(el, kind) {
+    if (!el) return;
+    el.innerHTML = '';
+    el.className = `coach-extra ${kind ? `kind-${kind}` : 'hidden'}`;
+    if (!kind) return;
+    const th = (run && run.theme) || THEMES[0];
+    const row = (name, desc, draw) => {
+      const d = document.createElement('div');
+      d.className = 'coach-kind';
+      const cv = document.createElement('canvas');
+      cv.width = 64; cv.height = 64; // 顯示 32px，畫兩倍大才不會糊
+      const c = cv.getContext('2d');
+      c.scale(2, 2);
+      draw(c);
+      const txt = document.createElement('div');
+      const b = document.createElement('b'); b.textContent = name;
+      const s = document.createElement('span'); s.textContent = desc;
+      txt.appendChild(b); txt.appendChild(s);
+      d.appendChild(cv); d.appendChild(txt);
+      el.appendChild(d);
+    };
+    if (kind === 'pegs') {
+      PEG_KINDS.forEach(k => {
+        const t = L(k.zh, k.ja, k.en);
+        const [name, desc] = Array.isArray(t) ? t : [L(k.zh[0]), L(k.zh[1])];
+        row(name, desc, c => {
+          drawShowaPeg(c, k.type === 'lucky' ? 'basic' : k.type, 16, 16, k.type === 'pin' ? 5.5 : k.type === 'lucky' ? 9 : 11, th, 0, 0, k.type === 'empty', 1);
+          if (k.type === 'lucky') { c.strokeStyle = '#fde047'; c.lineWidth = 2; c.beginPath(); c.arc(16, 16, 13, 0, Math.PI * 2); c.stroke(); }
+        });
+      });
+      return;
+    }
+    const keys = kind === 'part'
+      ? [run && run.selectedPeg].filter(k => PARTS[k])
+      : Object.keys((run && run.inventory) || {}).filter(k => PARTS[k] && run.inventory[k] > 0).slice(0, 4);
+    (keys.length ? keys : ['split', 'gold']).forEach(k => row(T(PARTS[k], 'name'), T(PARTS[k], 'desc'), c => drawShowaPeg(c, k, 16, 16, 11, th, 2, 0.3, false, 1)));
+  }
+
+  // 第一關手習：1 打第一珠 → 2 認釘位 → 3 認零件 → 4 自己裝 → 5 自己升星 → 6 拍台與「開」
+  const COACH_LAST = 6;
+  function coachGo(step) {
+    if (!run) return;
+    run.coachStep = step;
+    updateCoachUI();
+  }
+  function coachStarPeg() {
+    const p = run && run.pegs.find(q => q.id === run.coachTargetId);
+    return p && p.type !== 'plank' && PARTS[p.type] && (p.level || 1) < 3 && (run.inventory[p.type] || 0) > 0 ? p : null;
+  }
+  // 裝好一個零件：補一個同款，接著教升星；沒有同款可疊（或裝的是導板）就跳過升星那步
+  function coachPlaced(peg) {
+    if (!run || run.coachStep < 2 || run.coachStep > 4) return;
+    run.coachTargetId = peg.id;
+    if (!save.tutorialBonusUsed && peg.type !== 'plank') {
+      save.tutorialBonusUsed = true;
+      run.inventory[peg.type] = (run.inventory[peg.type] || 0) + 1;
+      persist();
+    }
+    coachGo(coachStarPeg() ? 5 : 6);
+  }
+  function coachStarred() {
+    if (run && run.coachStep >= 2 && run.coachStep <= 5) coachGo(6);
+  }
+
   function updateCoachUI() {
     pegShop.classList.remove('pulse-highlight');
     plungerBtn.classList.remove('pulse-highlight');
@@ -9439,8 +9528,14 @@
       return;
     }
     coachBanner.classList.remove('hidden');
-    const s = run.coachStep;
-    coachStepTag.textContent = `${L('手習','手習','Tip')} ${Math.min(s, 3)}/3`;
+    coachSkipBtn.textContent = L('略過', 'スキップ', 'Skip');
+    const s = Math.min(run.coachStep, COACH_LAST);
+    coachStepTag.textContent = `${L('手習','手習','Tip')} ${s}/${COACH_LAST}`;
+    renderCoachExtra(coachExtra, s === 2 ? 'pegs' : s === 3 ? 'part' : '');
+    coachNextBtn.textContent = s === COACH_LAST ? L('開始暢玩', 'プレイ開始', 'Got It!') : L('下一步', '次へ', 'Next');
+    coachNextBtn.classList.toggle('hidden', s === 1);
+    coachBanner.classList.toggle('at-bottom', s === 2); // 認釘位時讓出上半部，四種釘才看得到
+    if (s >= 3 && s <= 5) pegShop.classList.add('pulse-highlight');
     if (s === 1) {
       coachTitle.textContent = L('立刻拉桿發射第一珠！', '今すぐレバーを引いて発射！', 'Pull & Shoot First Ball!');
       coachBody.textContent = L(
@@ -9448,27 +9543,42 @@
         '右下「レバー発射」（またはSpace）を長押しして離そう。風車は設置済み、当たると玉が分裂。上の「収」が「標」を超えたら波クリア。',
         'Hold Launch (or Space), then release. The pinwheel is pre-installed and splits your ball. Get Cash past the Bill to clear the wave.'
       );
-      coachNextBtn.classList.add('hidden');
       plungerBtn.classList.add('pulse-highlight');
     } else if (s === 2) {
-      coachTitle.textContent = L('改裝釘孔＆同款升星', '釘穴改造＆同種で星上げ', 'Mod Pegs & Star-Up');
+      coachTitle.textContent = L('先認識盤面上的釘位', '盤面の釘を覚えよう', 'Know Your Pegs');
       coachBody.textContent = L(
-        '選取下方抽屜零件點「空釘孔」即可改裝；再點同款已裝零件可升級「二星 / 三星」倍率暴漲！按「拔釘」可無損拆回。',
-        '下のパーツを選び「空釘穴」を押して設置！同じパーツを重ねると「★2 / ★3」へ大幅強化できます。',
-        'Pick a part below and tap an empty socket to build! Stack identical parts to reach ★2 / ★3.'
+        '畫了虛線圈的位置都能裝零件。',
+        '点線の丸が付いた場所に部品を付けられます。',
+        'Every spot with a dashed ring can hold a part.'
       );
-      coachNextBtn.textContent = L('下一步', '次へ', 'Next');
-      coachNextBtn.classList.remove('hidden');
-      pegShop.classList.add('pulse-highlight');
+    } else if (s === 3) {
+      coachTitle.textContent = L('零件：珠子撞到就發動', '部品：玉が当たると発動', 'Parts Trigger When Hit');
+      coachBody.textContent = L(
+        '點下面任一個零件，看它會做什麼。',
+        '下の部品を押すと、効果が表示されます。',
+        'Tap any part below to see what it does.'
+      );
+    } else if (s === 4) {
+      coachTitle.textContent = L('換你裝一個', '自分で付けてみよう', 'Install One Yourself');
+      coachBody.textContent = L(
+        '先點下面有數字的零件，再點盤面上的空釘孔。數字是你手上有幾個。',
+        '下の部品（数字は持っている数）を選び、盤面の空き釘穴を押そう。',
+        'Pick a part below (the number is how many you have), then tap an empty socket on the board.'
+      );
+    } else if (s === 5) {
+      coachTitle.textContent = L('再疊一個同款，升成 ★2', '同じ部品を重ねて ★2 に', 'Stack Another for ★2');
+      coachBody.textContent = L(
+        '送你一個同款零件。點一下剛才裝好的那個就會升星，效果變強，最高 ★3。',
+        '同じ部品を1つプレゼント。さっき付けた部品を押すと星が上がり効果アップ。最大 ★3。',
+        'Here is a spare of the same part. Tap the one you just installed to star it up. Max ★3.'
+      );
     } else {
-      coachTitle.textContent = L('拍台微晃＆過波制霸', '台揺らし＆十国制覇へ', 'Nudge & Conquer Japan');
+      coachTitle.textContent = L('落珠時拍台救珠', '落下中は台を叩こう', 'Nudge Mid-Drop');
       coachBody.textContent = L(
-        '彈珠下落時按「左拍 / 右拍」（A/D）可微晃救珠；穿過下方「開」字環張開大當花瓣！清償帳單賺金錠，點左上「番付」探索日本十國！',
-        '落下中に「左揺 / 右揺」（A/D）で微調整！下の「開」リングで大当り花弁を開放し、請求を突破して日本十国を巡ろう！',
-        'Use Nudge (A/D) mid-drop and pass the "開" ring to open jackpot petals! Clear bills to unlock all 10 regions.'
+        '珠子下落時按「左拍／右拍」（A／D）可以推它一把；穿過下方「開」字環，中央大當袋倍率會提高。裝錯位置按「拔釘」可拆回，全部零件的說明在「手習帳」。',
+        '落下中に「左へ／右へ」（A／D）で玉を押せます。下の「開」リングを通ると中央の倍率がアップ。付け間違えたら「釘抜」で回収。全部品の説明は「手習帳」に。',
+        'Tap Left/Right (A/D) to push a falling ball. Passing the "開" ring raises the center jackpot. Use Pull to take a part back. The Guide lists every part.'
       );
-      coachNextBtn.textContent = L('開始暢玩', 'プレイ開始', 'Got It!');
-      coachNextBtn.classList.remove('hidden');
     }
   }
 
@@ -15753,9 +15863,24 @@
       if (run.coachAwaitLand) return;
       drawCoachCallout(c, 557, 635, 20, L('拉桿蓄力發射!', '長押しで発射!', 'Hold & Launch!'), true);
     } else if (run.coachStep === 2) {
+      // 能裝零件的位置全部畫虛線圈
+      const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.008);
+      c.save();
+      c.strokeStyle = '#fde047';
+      c.lineWidth = 3;
+      c.setLineDash([6, 4]);
+      run.pegs.forEach(p => {
+        if (p.type === 'pin') return;
+        c.beginPath(); c.arc(p.x, p.y, p.r + 5 + pulse * 3, 0, Math.PI * 2); c.stroke();
+      });
+      c.restore();
+    } else if (run.coachStep === 4) {
       const target = run.pegs.find(p => p.type === 'empty') || run.pegs.find(p => p.type === 'basic');
-      if (target) drawCoachCallout(c, target.x, target.y, target.r, L('點此空釘孔改裝!', 'ここに設置!', 'Mod Here!'), false);
-    } else if (run.coachStep >= 3) {
+      if (target && (run.inventory[run.selectedPeg] || 0) > 0) drawCoachCallout(c, target.x, target.y, target.r, L('點這裡裝上!', 'ここに設置!', 'Tap Here!'), false);
+    } else if (run.coachStep === 5) {
+      const target = coachStarPeg();
+      if (target) drawCoachCallout(c, target.x, target.y, target.r, L('再點一次升星!', 'もう一度押して★上げ!', 'Tap Again!'), false);
+    } else if (run.coachStep >= COACH_LAST) {
       drawCoachCallout(c, 278, 565, 22, L('穿過開字張開大當花瓣!', '「開」で大当り開放!', 'Open Jackpot!'), true);
     }
   }
@@ -15934,7 +16059,7 @@
         peg.charge = 0;
         run.wrenchLeft -= 1;
         run.wrenchMode = false;
-        if (run.coachStep === 2) { run.coachStep = 3; updateCoachUI(); }
+        if (run.coachStep === 5 && peg.id === run.coachTargetId) coachGo(6);
         addPopup(peg.x, peg.y, `${L('拆回','回収','PULL')}×${refund}`, '#1c5e48');
         sfxWoodThud();
         renderPartDrawer();
@@ -15973,16 +16098,7 @@
     peg.spin = 0;
     peg.spinVel = 12;
     run.inventory[run.selectedPeg] -= 1;
-    if (run.coachStep === 2) {
-      run.coachTargetId = peg.id;
-      if (!save.tutorialBonusUsed) {
-        save.tutorialBonusUsed = true;
-        run.inventory[run.selectedPeg] += 1;
-        persist();
-      }
-      run.coachStep = 3;
-      updateCoachUI();
-    }
+    coachPlaced(peg);
     sfxWoodThud();
     renderPartDrawer();
     updatePlayHUD();
@@ -16112,12 +16228,14 @@
 
   coachNextBtn.addEventListener('click', () => {
     if (!run) return;
-    if (run.coachStep === 2) {
-      run.coachStep = 3;
-    } else if (run.coachStep >= 3) {
+    if (run.coachStep >= COACH_LAST) {
       run.coachStep = 0;
       save.tutorialDone = true;
       persist();
+    } else if (run.coachStep === 4) {
+      run.coachStep = COACH_LAST; // 還沒裝零件就按下一步：沒有東西可升星
+    } else if (run.coachStep >= 2) {
+      run.coachStep += 1;
     }
     updateCoachUI();
   });
@@ -16205,9 +16323,9 @@
       {
         title: L('1. 釘孔分類與安裝', '1. 釘穴の種類と設置', '1. Peg Sockets & Installing'),
         desc: L(
-          '大圓「空釘孔」與「大銅釘」可點擊改裝成底部抽屜零件；小「細銅釘」為固定導流釘，無法安裝。',
-          '大きな「空釘穴」と「大銅釘」は下部パーツと入替可能。小さな「小銅釘」は固定ガイド釘です。',
-          'Big sockets & brass pegs can be modded with parts from your tray; small brass pins are fixed.'
+          '大圓「空釘孔」與「大銅釘」可點擊改裝成底部抽屜零件；小「細銅釘」為固定導流釘，無法安裝。有亮圈和 ★ 的是幸運釘，撞到多給一筆賞金。每種零件的效果列在最下面。',
+          '大きな「空釘穴」と「大銅釘」は下部パーツと入替可能。小さな「小銅釘」は固定ガイド釘です。★が光る幸運釘は当たると賞金追加。各部品の効果は一番下に。',
+          'Big sockets & brass pegs can be modded with parts from your tray; small brass pins are fixed. Glowing ★ pegs pay bonus cash. Every part is listed at the bottom.'
         ),
         draw: (c) => {
           drawShowaPeg(c, 'empty', 16, 20, 11, th, 0, 0, true, 1);
@@ -16269,8 +16387,20 @@
         }
       }
     ];
+    Object.keys(PARTS).forEach((k, i) => items.push({
+      head: i === 0 ? L('零件一覽', '部品一覧', 'All Parts') : '',
+      title: T(PARTS[k], 'name'),
+      desc: T(PARTS[k], 'desc'),
+      draw: c => drawShowaPeg(c, k, 28, 28, 15, th, 2, 0.3, false, 1)
+    }));
     guideCards.innerHTML = '';
     items.forEach(it => {
+      if (it.head) {
+        const h = document.createElement('h3');
+        h.className = 'guide-head';
+        h.textContent = it.head;
+        guideCards.appendChild(h);
+      }
       const row = document.createElement('div');
       row.className = 'guide-item';
       const cv = document.createElement('canvas');
@@ -16764,6 +16894,7 @@
       get save() { return save; },
       // 闖關模擬（逐關平衡檢查用）
       startStage, stepPhysics, launchFromPlunger, STAGES, stageEntryFee,
+      coachPlaced, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans,
       // 緣起物御守測試用
       RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, nudgeCabinet,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, finishRun, checkWaveAdvance, PASS,

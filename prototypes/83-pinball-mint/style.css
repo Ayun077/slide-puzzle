@@ -1061,6 +1061,9 @@ body[data-chapter="9"] {
   touch-action: none;
 }
 
+/* 遊玩畫面一律不能選字：iPhone 只認 -webkit- 開頭的寫法，少了它長按拉桿會跳出「拷貝／查詢」選單 */
+#gameView, #gameView * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
 /* On-Board Interactive Coach Banner */
 .coach-banner {
   position: absolute;
@@ -1110,6 +1113,18 @@ body[data-chapter="9"] {
   line-height: 1.38;
   color: #f3e6cb;
 }
+.coach-banner.at-bottom { top: auto; bottom: 6px; }
+/* 手習圖解：釘位四種／零件說明（場上提示與「？」導覽共用） */
+.coach-extra { display: grid; gap: 4px 6px; margin-top: 5px; }
+.coach-extra.hidden { display: none; }
+.coach-extra.kind-pegs { grid-template-columns: 1fr 1fr; }
+.coach-kind { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 3px 5px; background: #ecd9b7; border: 1px solid #8a6d4b; color: #3a2618; }
+.coach-kind canvas { width: 32px; height: 32px; flex-shrink: 0; }
+.coach-kind div { min-width: 0; }
+.coach-kind b { display: block; font-size: 12px; line-height: 1.25; color: var(--crimson); }
+.coach-kind span { display: block; font-family: var(--font-body); font-size: 11px; line-height: 1.3; overflow-wrap: anywhere; }
+.tour-card .coach-extra { margin: 0 0 10px; }
+.guide-head { margin: 6px 0 0; font-size: 14px; font-weight: 900; color: var(--crimson); }
 .coach-actions {
   display: flex;
   justify-content: flex-end;
