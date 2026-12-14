@@ -262,20 +262,24 @@
         },
         nodes: {
           "w04_1": {
-            title: "Heavy Brass in the Shed",
-            desc: "You dug up a rusted 105mm WWII shell—the brass casing pays three days' wages. Rent is due, and two coworkers watch you prep.",
+            title: "Three Days' Pay in Brass",
+            desc: "You dug up a rusted 105mm shell—the brass casing alone is worth three days' wages. Rent is overdue, and two coworkers are crouched nearby waiting for their cut.",
             caption: "Scrap shed · Coworkers watching the 105mm shell",
-            decoys: ["Burn it a bit so the rust knocks off","Slam it on the concrete to crack it open"],
+            decoys: [{"label": "Toss it on the fire so the rust knocks off", "os": "Burnt rust flakes right off. Saves a whole afternoon."}, {"label": "Slam it on the concrete to crack it open", "os": "Once the casing cracks, no tools needed."}],
+            truthLabel: "Decades in the mud made it scrap—clamp it up",
+            truthOs: "Buried this long? If it were going to blow, it already would have.",
             choices: [
               "Uneasy about it, push the shell over for a coworker to hit first",
               "Decades underwater made it scrap—clamp it up"
             ]
           },
           "w04_2": {
-            title: "Before the Scrapyard Closes",
-            desc: "The grinder strips a layer of rust, revealing a clear military serial; the nose assembly is still intact. A coworker urges: \"Hurry, the scrapyard's closing.\"",
+            title: "The Serial Number",
+            desc: "The grinder throws rust everywhere, and underneath: shining brass and a crisp military serial. The nose parts are all there. A coworker urges: \"Cut it—the scrapyard's closing.\"",
             caption: "Scrap shed · Coworkers urging you to cut",
-            decoys: ["Hammer the nose parts off to sell","Vise it and twist the nose section off"],
+            decoys: [{"label": "Hammer the nose parts off to sell", "os": "Those nose parts are brass too. Sell it all."}, {"label": "Vise it and twist the nose section off", "os": "Two pieces weigh in separately. Better price."}],
+            truthLabel: "Decades old, it's damp by now—cut it open",
+            truthOs: "Damp powder is basically mud. Worst case, some smoke.",
             choices: [
               "Photograph the serial to check prices; three days' pay can wait",
               "Decades old, it's damp by now; cut it open"
@@ -324,20 +328,24 @@
         },
         nodes: {
           "w04_1": {
-            title: "作業小屋の重い真鍮殻",
-            desc: "川原で錆びた105mm砲弾を拾った。真鍮殻は日当3日分。家賃の催促中、同僚2人が見守る。",
+            title: "三日分の真鍮",
+            desc: "錆びた105mm砲弾を掘り出した。真鍮の薬莢だけで三日分の日当になる。家賃の催促は来ているし、同僚二人が分け前を待ってしゃがんでいる。",
             caption: "スクラップ小屋・同僚が105mm旧砲弾を囲む",
-            decoys: ["焚き火で炙って、錆を落としやすくする","戸口のコンクリートに叩きつけて割る"],
+            decoys: [{"label": "焚き火で炙って、錆を落としやすくする", "os": "焼いた錆は叩けば落ちる。午後がまるごと浮く。"}, {"label": "戸口のコンクリートに叩きつけて割る", "os": "殻が割れれば工具もいらない。"}],
+            truthLabel: "何十年も泥の中、もう鉄くずだ。作業台に固定",
+            truthOs: "何十年も埋まってたんだ、爆発するならとっくにしてる。",
             choices: [
               "どうも気味が悪い、砲弾を同僚に回して先に叩かせる",
               "何十年も水没の鉄塊だ、台に固定する"
             ]
           },
           "w04_2": {
-            title: "買取所が閉まる前に",
-            desc: "グラインダーで錆を削ると、軍の製造番号がはっきり現れ、先端の部品も原形のまま。同僚「早く切れ、買取所が閉まる」",
+            title: "削り出た製造番号",
+            desc: "グラインダーで錆を飛ばすと、ぴかぴかの真鍮と鮮明な軍の製造番号が出てきた。頭部の部品も全部そろっている。同僚が急かす。「早く切れ、買取所が閉まるぞ」",
             caption: "くず鉄小屋・同僚が早く切れと急かす",
-            decoys: ["ハンマーで頭部を叩き、部品を外して売る","万力に挟んで、頭部をねじり取る"],
+            decoys: [{"label": "ハンマーで頭部の部品を叩き外して売る", "os": "頭の部品も真鍮だ。まとめて売らなきゃ損。"}, {"label": "万力に挟んで、頭部をねじり取る", "os": "二つに分けて量れば、値段も交渉しやすい。"}],
+            truthLabel: "何十年も経って湿気てる、そのまま切る",
+            truthOs: "湿った火薬なんて泥と同じ。せいぜい煙が出るくらい。",
             choices: [
               "刻印を撮って相場を調べる、三日分の稼ぎはお預け",
               "何十年も経って湿気ている、切り開く"

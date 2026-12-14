@@ -141,6 +141,8 @@ function normalizeCasesAndEndings() {
           facts: Object.entries(c.meta || {}).map(([label, value]) => ({ label, value })),
           sceneHint: s.sceneHint || null,
           decoys: Array.isArray(s.decoys) ? s.decoys : null,
+          truthLabel: s.truthLabel || null,
+          truthOs: s.truthOs || null,
           choices: (s.choices || []).map((ch) => ({
             label: ch.label || "",
             meta: ch.hint || "",
@@ -795,8 +797,13 @@ function renderChoicesForNode(node, reshuffle = true) {
   dom.choiceList.innerHTML = "";
   const guessMode = isGuessNode(node);
   const truth = guessMode ? getTruthChoice(node) : null;
+  // decoys 可以是字串或 { label, os }；os 是當事人當下的內心話
+  const asOpt = (d) => (typeof d === "string" ? { label: d } : d || {});
+  const truthOpt = guessMode
+    ? { _truth: truth, label: node.truthLabel || truth.label || truth.text || "", os: node.truthOs || "" }
+    : null;
   const list = guessMode
-    ? [truth, ...node.decoys.slice(0, 2).map((label) => ({ label, _decoy: true }))]
+    ? [truthOpt, ...node.decoys.slice(0, 2).map((d) => ({ ...asOpt(d), _decoy: true }))]
     : [...(node.choices || [])];
   if (guessMode) {
     const prompt = document.createElement("p");
@@ -820,9 +827,10 @@ function renderChoicesForNode(node, reshuffle = true) {
     const mainTxt = choice.label || choice.text || "";
     const letter = String.fromCharCode(65 + idx);
 
-    btn.innerHTML = `<span class="choice-row"><span class="choice-idx">${letter}</span><span class="choice-main">${mainTxt}</span></span>`;
+    const osHtml = guessMode && choice.os ? `<span class="choice-os">${choice.os}</span>` : "";
+    btn.innerHTML = `<span class="choice-row"><span class="choice-idx">${letter}</span><span class="choice-text"><span class="choice-main">${mainTxt}</span>${osHtml}</span></span>`;
     btn._choice = choice;
-    if (guessMode) btn.addEventListener("click", () => handleGuess(choice, btn, truth));
+    if (guessMode) btn.addEventListener("click", () => handleGuess(choice, btn, truthOpt));
     else btn.addEventListener("click", () => handleChoice(choice, btn));
     dom.choiceList.appendChild(btn);
   });
@@ -891,6 +899,7 @@ function handleGuess(picked, clickedBtn, truth) {
   if (state.isAnimating || state.guessLocked) return;
   state.guessLocked = true;
   const hit = picked === truth;
+  const realChoice = truth._truth || truth;
   state.guess.total += 1;
   if (hit) state.guess.hits += 1;
 
@@ -905,7 +914,7 @@ function handleGuess(picked, clickedBtn, truth) {
   else SoundFX.playClick();
 
   const tr = (k, p) => (typeof I18N !== "undefined" ? I18N.t(k, p) : k);
-  const leadsToEnding = Boolean(choiceEndingId(truth) || truth.conditionalEnding);
+  const leadsToEnding = Boolean(choiceEndingId(realChoice) || realChoice.conditionalEnding);
   const reveal = document.createElement("div");
   reveal.className = `guess-reveal ${hit ? "is-hit" : "is-miss"}`;
   const msg = document.createElement("p");
@@ -918,7 +927,7 @@ function handleGuess(picked, clickedBtn, truth) {
   go.addEventListener("click", () => {
     state.guessLocked = false;
     reveal.remove();
-    handleChoice(truth, truthBtn);
+    handleChoice(realChoice, truthBtn);
   });
   reveal.append(msg, go);
   dom.choiceList.appendChild(reveal);

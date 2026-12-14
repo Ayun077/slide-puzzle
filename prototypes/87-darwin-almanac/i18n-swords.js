@@ -743,20 +743,24 @@
         },
         nodes: {
           "step1": {
-            title: "The Parts-Strewn Garage Lot",
-            desc: "Coworkers wire a live junkyard airbag to a 12V battery under blankets: \"Ride the ejector seat and tonight's snacks are on us!\"",
+            title: "The Late-Night Snack Bet",
+            desc: "A coworker pulled an undeployed airbag from a junked car, wired it to a battery, and slaps it: \"Whoever sits on this ejection seat, dinner's on us!\" Four phones are already up.",
             caption: "Auto shop lot / Live airbag module wired to jumper leads",
-            decoys: ["Touch the battery leads yourself first","Put your ear to the airbag and listen"],
+            decoys: [{"label": "Touch the battery leads yourself first", "os": "Know how strong the juice is before you sit."}, {"label": "Put your ear to the airbag and listen", "os": "Listen first. I've stripped dozens of cars."}],
+            truthLabel: "Walk over and check the wiring and padding",
+            truthOs: "It's a giant pillow. Feel it first, brag later.",
             choices: [
               "Not trading your life for a late snack: pull the battery lead first",
               "Check the wiring and blanket thickness"
             ]
           },
           "step2": {
-            title: "Before Touching the Terminal",
-            desc: "They've padded the seat with three folded quilts. Airbags are designed to protect people, they say; in a crash they go off inches from your face and you're fine. The slow-mo camera is rolling.",
+            title: "Three Blankets Thick",
+            desc: "Three blankets are piled on. A coworker says: \"Airbags are made to protect people—in a crash it's inches from your face and you're fine.\" Slow-mo is rolling. Everyone's waiting on you.",
             caption: "Under the tin roof / Coworker poised to touch wire to battery",
-            decoys: ["Film a slow-mo close-up right over it","Hold it down with both hands; wire it up"],
+            decoys: [{"label": "Film a slow-mo close-up right over it", "os": "Sitting is boring. Face-first footage goes viral."}, {"label": "Hold it down with both hands; wire it up", "os": "Pin it with my hands and it can't pop up far."}],
+            truthLabel: "Airbags protect people—sit down on it",
+            truthOs: "It saves lives in crashes. Sitting on it is nothing.",
             choices: [
               "Be the buzzkill and test-fire it on a scrap tire first",
               "Airbags protect people; sit down on it"
@@ -805,20 +809,24 @@
         },
         nodes: {
           "step1": {
-            title: "部品が山積みの整備工場",
-            desc: "同僚が未作動エアバッグを電源に繋ぎ「射出シートに乗れば今夜の夜食おごりだ！」と煽る。",
+            title: "夜食の賭け",
+            desc: "同僚が廃車から未展開のエアバッグを外し、バッテリー線をつないで叩く。「この射出シートに座れたら、今夜の夜食はおごりだ！」スマホ四台がもう構えている。",
             caption: "工場の空き地・外されたエアバッグに配線が繋がれている",
-            decoys: ["バッテリー線を手に取り、まず自分で触れてみる","エアバッグに耳を当て、中の音を聞いてみる"],
+            decoys: [{"label": "バッテリー線を持って、まず自分で触れてみる", "os": "電気の強さを知っておけば、座っても笑われない。"}, {"label": "エアバッグに耳を当て、中の音を聞く", "os": "まず聞いてみる。車なら何十台もばらしてきた。"}],
+            truthLabel: "近づいて配線と敷物の厚さを確かめる",
+            truthOs: "要はでかい枕だ。触ってから自慢すればいい。",
             choices: [
               "夜食のために命は張らない、まずバッテリー線を抜く",
               "まず配線と布団の厚みを確かめる"
             ]
           },
           "step2": {
-            title: "プラス極に繋ぐ直前",
-            desc: "布団を三枚重ねて敷き、エアバッグは元々人を守るもの、事故の時は顔の数十センチ前で開いても平気だと皆が言う。スロー撮影も準備完了。",
+            title: "布団三枚",
+            desc: "布団はもう三枚重ねた。同僚が言う。「エアバッグは人を守るもんだ。事故のときは顔から数十センチでも平気なんだぞ」スロー撮影も準備万端、みんながあなたを待っている。",
             caption: "トタン屋根の下・同僚が電線を端子に当てようとしている",
-            decoys: ["エアバッグの真上に顔を寄せ、スロー接写を撮る","両手でエアバッグを押さえ、そのまま通電させる"],
+            decoys: [{"label": "真上に顔を寄せて、スロー接写を撮る", "os": "座るだけじゃ地味。顔の寄りならバズる。"}, {"label": "両手で押さえて、そのまま通電させる", "os": "手で押さえておけば、跳ねても押し返せる。"}],
+            truthLabel: "人を守る装置だ、座ってみる",
+            truthOs: "事故で命を救う物だ、座るくらいどうってことない。",
             choices: [
               "水を差して、まず廃タイヤで試し撃ちする",
               "人を守る装置だ、座ってみる"

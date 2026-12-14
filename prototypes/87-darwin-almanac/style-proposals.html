@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>達爾文牌冊 — 題目畫風五選一</title>
+<style>
+  :root { --bg: #14161c; --ink: #e9e2d0; --muted: #a39b8a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; }
+  header { max-width: 1180px; margin: 0 auto; padding: 28px 18px 8px; }
+  header h1 { margin: 0 0 6px; font-family: "Noto Serif TC", "Songti TC", serif; font-size: 24px; letter-spacing: .06em; }
+  header p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+  .grid { max-width: 1180px; margin: 0 auto; padding: 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 22px; }
+  .card { border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  .card-head { padding: 14px 16px 10px; }
+  .card-head .no { font-family: Consolas, monospace; font-size: 11px; letter-spacing: .14em; opacity: .7; }
+  .card-head h2 { margin: 2px 0 4px; font-size: 19px; letter-spacing: .04em; }
+  .card-head p { margin: 0; font-size: 12.5px; line-height: 1.55; opacity: .8; }
+  .stage { padding: 0 12px; }
+  .stage svg { display: block; width: 100%; height: auto; }
+  .q { padding: 12px 16px 18px; }
+  .q h3 { margin: 4px 0 6px; font-size: 17px; }
+  .q .desc { margin: 0 0 10px; font-size: 13.5px; line-height: 1.65; }
+  .q .ask { font-size: 12px; letter-spacing: .08em; margin: 0 0 6px; opacity: .85; }
+  .opt { display: block; width: 100%; text-align: left; margin: 0 0 7px; padding: 9px 11px; cursor: pointer; font: inherit; border: 1px solid; background: transparent; color: inherit; }
+  .opt b { display: block; font-size: 14px; }
+  .opt span { display: block; font-size: 12px; opacity: .72; margin-top: 3px; }
+  .opt.hit { outline: 3px solid #3fa35a; }
+  .opt.miss { outline: 3px solid #d2402f; text-decoration: line-through; }
+
+  /* 1 報紙剪報 */
+  .s1 { background: #e9e1cd; color: #1d1a16; font-family: "Noto Serif TC", "Songti TC", serif; }
+  .s1 .card-head h2 { font-weight: 900; }
+  .s1 .opt { border-color: #1d1a16; background: #f4eedf; }
+  .s1 .ask { font-family: Consolas, monospace; }
+  /* 2 鑑識重建圖 */
+  .s2 { background: #0f2a44; color: #e6f0fa; font-family: Consolas, "Noto Sans TC", monospace; }
+  .s2 .opt { border-color: rgba(230,240,250,.45); border-style: dashed; }
+  .s2 .q h3 { color: #ffd34d; }
+  /* 3 夕陽剪影 */
+  .s3 { background: linear-gradient(180deg, #2a1636, #120a18); color: #fbe9d6; }
+  .s3 .opt { border-color: rgba(255,170,110,.45); background: rgba(0,0,0,.25); border-radius: 8px; }
+  .s3 .q h3 { color: #ffb36b; }
+  /* 4 公共告示牌 */
+  .s4 { background: #f2c21b; color: #111; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+  .s4 .card-head h2, .s4 .q h3 { font-weight: 900; }
+  .s4 .opt { border: 3px solid #111; border-radius: 10px; background: #fff3c4; }
+  /* 5 塔羅木刻 */
+  .s5 { background: #ede1c6; color: #1b140e; font-family: "Noto Serif TC", "Songti TC", serif; }
+  .s5 .opt { border: 2px solid #1b140e; background: #f6eedb; box-shadow: 3px 3px 0 #1b140e; }
+  .s5 .q h3 { color: #9c2a1a; }
+  footer { max-width: 1180px; margin: 0 auto; padding: 8px 18px 40px; color: var(--muted); font-size: 12.5px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>題目畫風・五選一</h1>
+  <p>同一題（聖杯王牌第二步「最後一道鐵網」）用五種畫法呈現。畫面全部是程式畫的，選項可以點，看猜中／猜錯的樣子。挑一個（或說哪兩個混搭），我再套用到遊戲裡。</p>
+</header>
+<main class="grid" id="grid"></main>
+<footer>提案頁不在遊戲流程內，只供比較畫風。</footer>
+
+<script>
+(() => {
+  const Q = {
+    title: "最後一道鐵網",
+    desc: "鐵網另一邊，獅子側躺著，肚子一起一伏，近到看得見鬃毛被風吹動。朋友在後面喊：「牠睡死了啦！摸一下就好，這攤全包！」",
+    ask: "當年那位，選了哪一個？",
+    opts: [
+      { t: "都到這了，翻過去碰一下就回來", os: "碰一下，三秒，大家會記得這晚一輩子。", real: true },
+      { t: "沿著壕溝繞到牠背後，從後面摸", os: "從背後過去，牠就算醒了也看不到我。" },
+      { t: "蹲在壕溝邊學獅吼，引牠自己走過來", os: "讓牠自己過來，我連鐵網都不用翻。" },
+    ],
+  };
+
+  // ---- 共用構圖（viewBox 360×210，地面 y=170） ----
+  const G = 170;
+  const P = (pts) => pts.map((p, i) => (i ? "L" : "M") + p[0] + " " + p[1]).join(" ");
+  function figPhone(x) {
+    return {
+      head: [x, 114],
+      limbs: [
+        [[x, 123], [x, 147]],
+        [[x, 147], [x - 7, G]], [[x, 147], [x + 7, G]],
+        [[x, 128], [x - 7, 142]],
+        [[x, 128], [x + 9, 122], [x + 8, 112]],
+      ],
+      phone: [x + 4, 101, 8, 12],
+    };
+  }
+  const figReach = {
+    head: [181, 112],
+    limbs: [
+      [[177, 121], [167, 146]],
+      [[167, 146], [157, G]], [[167, 146], [174, G]],
+      [[175, 126], [161, 139]],
+      [[176, 125], [198, 121], [214, 128]],
+    ],
+  };
+  const FIGS = [figPhone(40), figPhone(72), figReach];
+  const MESH = []; for (let x = 196; x <= 224; x += 4) MESH.push(x);
+  const groundPath = `M0 ${G} L228 ${G} L236 188 L246 188 L252 ${G} L360 ${G} L360 210 L0 210 Z`;
+  // 獅子（側躺，頭朝左）
+  const lion = {
+    body: "M258 158 C262 140 300 134 330 140 C348 144 352 160 344 170 L262 170 C254 170 254 164 258 158 Z",
+    tail: "M346 160 C356 156 356 144 352 138",
+    tuft: [352, 136],
+    paws: "M226 166 C226 162 230 161 236 161 L262 161 L262 170 L230 170 C227 170 226 168 226 166 Z",
+    maneC: [252, 148], maneR: 20, faceC: [244, 151], faceR: 11,
+    legs: [[[300, 167], [312, 170]], [[322, 167], [334, 170]]],
+  };
+  function figures(stroke, w, headFill, phoneFill, extra = "") {
+    let s = "";
+    FIGS.forEach((f) => {
+      f.limbs.forEach((l) => (s += `<path d="${P(l)}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`));
+      s += `<circle cx="${f.head[0]}" cy="${f.head[1]}" r="${w > 4 ? 8.5 : 8}" fill="${headFill}" stroke="${stroke}" stroke-width="${w > 4 ? 0 : w}" ${extra}/>`;
+      if (f.phone) s += `<rect x="${f.phone[0]}" y="${f.phone[1]}" width="${f.phone[2]}" height="${f.phone[3]}" rx="1.5" fill="${phoneFill}" stroke="${stroke}" stroke-width="${w > 4 ? 1.5 : w}"/>`;
+    });
+    return s;
+  }
+  function lionShape(fill, stroke, sw, maneFill, detail) {
+    detail = detail || stroke;
+    let s = `<path d="${lion.tail}" fill="none" stroke="${stroke}" stroke-width="${Math.max(sw, 3)}" stroke-linecap="round"/>`;
+    s += `<circle cx="${lion.tuft[0]}" cy="${lion.tuft[1]}" r="4" fill="${maneFill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+    s += `<path d="${lion.body}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+    lion.legs.forEach((l) => (s += `<path d="${P(l)}" stroke="${stroke}" stroke-width="${Math.max(sw, 4)}" stroke-linecap="round"/>`));
+    s += `<path d="${lion.paws}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+    // 鬃毛：圓弧波浪
+    const [cx, cy] = lion.maneC, R = lion.maneR, N = 11; let d = "";
+    for (let i = 0; i <= N; i++) {
+      const a = (i / N) * Math.PI * 2, am = ((i - 0.5) / N) * Math.PI * 2;
+      const x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R;
+      if (!i) d = `M${x.toFixed(1)} ${y.toFixed(1)}`;
+      else d += ` Q${(cx + Math.cos(am) * (R + 7)).toFixed(1)} ${(cy + Math.sin(am) * (R + 7)).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`;
+    }
+    s += `<path d="${d}Z" fill="${maneFill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+    const [fx, fy] = lion.faceC;
+    s += `<circle cx="${fx}" cy="${fy}" r="${lion.faceR}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+    s += `<path d="M${fx - 9} ${fy + 2} C${fx - 14} ${fy + 3} ${fx - 14} ${fy + 9} ${fx - 7} ${fy + 9}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+    s += `<path d="M${fx - 5} ${fy - 3} q3 2.4 6 0" fill="none" stroke="${detail}" stroke-width="1.4" stroke-linecap="round"/>`;
+    s += `<circle cx="${fx - 13}" cy="${fy + 4}" r="1.6" fill="${detail}"/>`;
+    return s;
+  }
+  function woodRail(stroke, w) {
+    return `<path d="M120 142 L120 ${G} M146 142 L146 ${G} M114 148 L152 148 M114 158 L152 158" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round"/>`;
+  }
+  function mesh(stroke, w, railW) {
+    let s = MESH.map((x) => `<line x1="${x}" y1="98" x2="${x}" y2="${G}" stroke="${stroke}" stroke-width="${w}"/>`).join("");
+    s += `<line x1="192" y1="98" x2="228" y2="98" stroke="${stroke}" stroke-width="${railW}" stroke-linecap="round"/>`;
+    return s;
+  }
+
+  // ---- 1 報紙剪報：網點照片＋紅筆圈 ----
+  function s1() {
+    return `<svg viewBox="0 0 360 250" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="d1" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".7" fill="#2a2622"/></pattern>
+        <pattern id="d2" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.35" fill="#2a2622"/></pattern>
+        <pattern id="d3" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.25" fill="#1d1a16"/></pattern>
+      </defs>
+      <g transform="rotate(-1.2 180 125)">
+        <rect x="6" y="6" width="348" height="236" fill="#f4eedf" stroke="#cfc4aa"/>
+        <rect x="16" y="16" width="328" height="190" fill="#f4eedf"/>
+        <svg x="16" y="16" width="328" height="190" viewBox="0 0 360 210" preserveAspectRatio="xMidYMid slice">
+          <rect width="360" height="210" fill="url(#d1)"/>
+          <rect x="0" y="0" width="360" height="60" fill="url(#d1)" opacity=".6"/>
+          <path d="${groundPath}" fill="url(#d2)"/>
+          ${woodRail("#1d1a16", 3)}
+          ${mesh("#1d1a16", 1.2, 2.5)}
+          ${lionShape("url(#d3)", "#1d1a16", 1.2, "#1d1a16", "#f4eedf")}
+          ${figures("#1d1a16", 6.5, "#1d1a16", "#f4eedf")}
+          <ellipse cx="180" cy="138" rx="34" ry="44" fill="none" stroke="#c8231f" stroke-width="2.6" transform="rotate(-8 180 138)" stroke-dasharray="190 12"/>
+          <path d="M214 60 C206 72 200 80 196 92" fill="none" stroke="#c8231f" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M190 86 L196 93 L202 84" fill="none" stroke="#c8231f" stroke-width="2.2" stroke-linecap="round"/>
+          <text x="216" y="56" font-size="14" fill="#c8231f" font-family="'Segoe Print','Comic Sans MS',cursive">本人</text>
+        </svg>
+        <text x="18" y="224" font-size="10.5" fill="#3b352d" font-family="Consolas, monospace">▲ 友人手機畫面翻拍・攝於事發前約 40 秒</text>
+        <text x="342" y="224" font-size="10.5" fill="#3b352d" text-anchor="end" font-family="Consolas, monospace">社會．地方版 2014</text>
+      </g>
+      <rect x="140" y="0" width="80" height="16" fill="rgba(240,226,170,.75)" transform="rotate(4 180 8)"/>
+    </svg>`;
+  }
+
+  // ---- 2 鑑識現場重建圖 ----
+  function s2() {
+    const tent = (x, y, n) => `<g transform="translate(${x} ${y})"><path d="M-7 0 L0 -13 L7 0 Z" fill="#ffd34d" stroke="#0f2a44" stroke-width="1"/><text y="-2.5" font-size="8" text-anchor="middle" font-weight="700" fill="#0f2a44" font-family="Consolas">${n}</text></g>`;
+    return `<svg viewBox="0 0 360 230" xmlns="http://www.w3.org/2000/svg">
+      <defs><pattern id="g2" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0 L0 0 0 10" fill="none" stroke="rgba(180,210,240,.12)" stroke-width=".6"/></pattern></defs>
+      <rect width="360" height="230" fill="#0f2a44"/><rect width="360" height="230" fill="url(#g2)"/>
+      <path d="${groundPath}" fill="none" stroke="#e6f0fa" stroke-width="1.4"/>
+      <path d="M0 ${G} L228 ${G} L236 188 L246 188 L252 ${G} L360 ${G}" fill="none" stroke="#e6f0fa" stroke-width="1.4"/>
+      <text x="237" y="199" font-size="7" fill="#9fc0e0" text-anchor="middle" font-family="Consolas">乾壕溝</text>
+      ${woodRail("#e6f0fa", 1.4)}
+      ${mesh("#e6f0fa", .9, 1.4)}
+      ${lionShape("none", "#e6f0fa", 1.4, "none")}
+      ${figures("#e6f0fa", 1.6, "none", "#ffd34d")}
+      <g stroke="#ffd34d" stroke-width="1" fill="none"><path d="M214 84 L246 84"/><path d="M214 80 L214 88 M246 80 L246 88"/></g>
+      <text x="230" y="79" font-size="9" fill="#ffd34d" text-anchor="middle" font-family="Consolas">&lt; 3 m</text>
+      <g stroke="rgba(230,240,250,.5)" stroke-dasharray="2 3"><line x1="181" y1="100" x2="181" y2="60"/><line x1="56" y1="98" x2="56" y2="60"/></g>
+      <text x="181" y="55" font-size="9" fill="#e6f0fa" text-anchor="middle" font-family="Consolas">A 當事人</text>
+      <text x="56" y="55" font-size="9" fill="#e6f0fa" text-anchor="middle" font-family="Consolas">B 友人×2（錄影中）</text>
+      ${tent(133, 168, 1)}${tent(210, 168, 2)}${tent(300, 176, 3)}
+      <rect x="8" y="8" width="132" height="34" fill="none" stroke="#e6f0fa" stroke-width=".8"/>
+      <text x="14" y="21" font-size="9" fill="#e6f0fa" font-family="Consolas">CASE C-01 現場重建</text>
+      <text x="14" y="34" font-size="8" fill="#9fc0e0" font-family="Consolas">2014・猛獸區・比例 1:50</text>
+      <text x="352" y="222" font-size="7.5" fill="#9fc0e0" text-anchor="end" font-family="Consolas">1 木欄　2 鐵網　3 雄獅（側躺）</text>
+    </svg>`;
+  }
+
+  // ---- 3 夕陽剪影 ----
+  function s3() {
+    return `<svg viewBox="0 0 360 210" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b1d5a"/><stop offset=".55" stop-color="#d9456b"/><stop offset="1" stop-color="#ffb04a"/></linearGradient>
+        <filter id="glow3"><feGaussianBlur stdDeviation="2.2"/></filter>
+      </defs>
+      <rect width="360" height="210" fill="url(#sky3)"/>
+      <circle cx="292" cy="132" r="54" fill="#ffe7a8" opacity=".95"/>
+      <circle cx="292" cy="132" r="70" fill="#ffe7a8" opacity=".18"/>
+      <g fill="none" stroke="#2a0f1e" stroke-width="1.6" stroke-linecap="round"><path d="M70 40 q5 -5 10 0 q5 -5 10 0"/><path d="M98 54 q4 -4 8 0 q4 -4 8 0"/><path d="M300 30 q4 -4 8 0 q4 -4 8 0"/></g>
+      <path d="M0 142 C60 130 110 138 160 134 L160 ${G} L0 ${G} Z" fill="#5a2340" opacity=".55"/>
+      <path d="${groundPath}" fill="#14070d"/>
+      <rect x="226" y="168" width="28" height="22" fill="#2a0f1e"/>
+      ${woodRail("#14070d", 5)}
+      ${mesh("#14070d", 2, 4)}
+      ${lionShape("#14070d", "#14070d", 2, "#14070d", "#5a2340")}
+      ${figures("#14070d", 8, "#14070d", "#14070d")}
+      <rect x="44" y="101" width="8" height="12" rx="1.5" fill="#fff6dc" filter="url(#glow3)"/><rect x="45" y="102" width="6" height="10" rx="1" fill="#fff6dc"/>
+      <rect x="76" y="101" width="8" height="12" rx="1.5" fill="#fff6dc" filter="url(#glow3)"/><rect x="77" y="102" width="6" height="10" rx="1" fill="#fff6dc"/>
+    </svg>`;
+  }
+
+  // ---- 4 公共告示牌 ----
+  function s4() {
+    return `<svg viewBox="0 0 360 236" xmlns="http://www.w3.org/2000/svg">
+      <rect x="4" y="4" width="352" height="228" rx="18" fill="#f6c624" stroke="#111" stroke-width="6"/>
+      <rect x="14" y="14" width="332" height="166" rx="10" fill="#fff6d6" stroke="#111" stroke-width="3"/>
+      <svg x="14" y="14" width="332" height="166" viewBox="0 20 360 180">
+        <path d="M0 ${G} L228 ${G} L236 186 L246 186 L252 ${G} L360 ${G}" fill="none" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
+        ${woodRail("#111", 6)}
+        ${mesh("#111", 3.2, 6)}
+        ${lionShape("#111", "#111", 3, "#111", "#fff6d6")}
+        ${figures("#111", 9, "#111", "#fff6d6")}
+        <text x="262" y="118" font-size="16" font-weight="900" fill="#111" font-family="Arial Black, sans-serif">z z</text>
+      </svg>
+      <rect x="14" y="188" width="332" height="34" rx="8" fill="#111"/>
+      <text x="30" y="211" font-size="15" font-weight="900" fill="#f6c624" font-family="'Microsoft JhengHei','Noto Sans TC',sans-serif">告示 A-01</text>
+      <text x="334" y="211" font-size="13" font-weight="700" fill="#fff" text-anchor="end" font-family="'Microsoft JhengHei','Noto Sans TC',sans-serif">猛獸區　2014</text>
+    </svg>`;
+  }
+
+  // ---- 5 塔羅木刻 ----
+  function s5() {
+    let hatch = "";
+    for (let y = 30; y < 140; y += 6) hatch += `<line x1="22" y1="${y}" x2="338" y2="${y}" stroke="#1b140e" stroke-width="${y < 80 ? 1.6 : 0.9}"/>`;
+    let rays = "";
+    for (let i = 0; i < 20; i++) { const a = (i / 20) * Math.PI * 2; rays += `<line x1="${300 + Math.cos(a) * 30}" y1="${66 + Math.sin(a) * 30}" x2="${300 + Math.cos(a) * 44}" y2="${66 + Math.sin(a) * 44}" stroke="#1b140e" stroke-width="2.4"/>`; }
+    let mane = "";
+    for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; mane += `<line x1="${252 + Math.cos(a) * 13}" y1="${148 + Math.sin(a) * 13}" x2="${252 + Math.cos(a) * 21}" y2="${148 + Math.sin(a) * 21}" stroke="#ede1c6" stroke-width="1.4"/>`; }
+    let grass = "";
+    for (let x = 10; x < 350; x += 9) grass += `<path d="M${x} ${G + 8} l3 -6 l3 6" fill="none" stroke="#ede1c6" stroke-width="1.2"/>`;
+    return `<svg viewBox="0 0 360 250" xmlns="http://www.w3.org/2000/svg">
+      <rect width="360" height="250" fill="#ede1c6"/>
+      <rect x="6" y="6" width="348" height="238" fill="none" stroke="#1b140e" stroke-width="4"/>
+      <rect x="13" y="13" width="334" height="224" fill="none" stroke="#1b140e" stroke-width="1.4"/>
+      <svg x="18" y="28" width="324" height="182" viewBox="0 20 360 190">
+        ${hatch}
+        <circle cx="300" cy="66" r="48" fill="#ede1c6"/>${rays}
+        <circle cx="300" cy="66" r="22" fill="#9c2a1a" stroke="#1b140e" stroke-width="2"/>
+        <path d="${groundPath}" fill="#1b140e"/>${grass}
+        ${woodRail("#1b140e", 6)}
+        ${mesh("#1b140e", 2.6, 5)}
+        ${lionShape("#1b140e", "#1b140e", 2, "#1b140e", "#ede1c6")}${mane}
+        <path d="M276 156 C296 150 318 150 330 158" fill="none" stroke="#ede1c6" stroke-width="1.4"/>
+        <path d="M282 162 C300 157 316 157 328 163" fill="none" stroke="#ede1c6" stroke-width="1.2"/>
+        ${figures("#1b140e", 8, "#1b140e", "#9c2a1a")}
+        <path d="M172 128 L168 140 M44 128 L42 140 M76 128 L74 140" stroke="#ede1c6" stroke-width="1.2"/>
+      </svg>
+      <rect x="120" y="14" width="120" height="18" fill="#ede1c6" stroke="#1b140e" stroke-width="1.4"/>
+      <text x="180" y="27" font-size="11" text-anchor="middle" fill="#1b140e" font-family="'Noto Serif TC','Songti TC',serif" letter-spacing="2">A ・ 聖杯王牌</text>
+      <rect x="90" y="214" width="180" height="22" fill="#ede1c6" stroke="#1b140e" stroke-width="1.4"/>
+      <text x="180" y="230" font-size="13" text-anchor="middle" fill="#1b140e" font-weight="700" font-family="'Noto Serif TC','Songti TC',serif" letter-spacing="3">最後一道鐵網</text>
+    </svg>`;
+  }
+
+  const STYLES = [
+    { cls: "s1", no: "PROPOSAL 01", name: "社會版剪報", pitch: "網點報紙照片＋紅筆圈出當事人。像在翻真實檔案，最貼「真的有人這樣做了」。", svg: s1 },
+    { cls: "s2", no: "PROPOSAL 02", name: "鑑識現場重建圖", pitch: "藍圖格線、證物編號、距離標註。冷靜到好笑，越看越像辦案。", svg: s2 },
+    { cls: "s3", no: "PROPOSAL 03", name: "夕陽剪影劇場", pitch: "大色塊天空＋全黑剪影，只有手機螢幕發光。氣氛最強、最上相。", svg: s3 },
+    { cls: "s4", no: "PROPOSAL 04", name: "公共告示牌", pitch: "黃底黑框的告示圖示人。一本正經地畫蠢事，反差最好笑、最好認。", svg: s4 },
+    { cls: "s5", no: "PROPOSAL 05", name: "塔羅木刻版畫", pitch: "米色紙、粗黑刻線、一點朱紅，像一張真的命運牌。跟牌冊主題最一致。", svg: s5 },
+  ];
+
+  const grid = document.getElementById("grid");
+  STYLES.forEach((st) => {
+    const order = [0, 1, 2].sort(() => Math.random() - 0.5);
+    const card = document.createElement("article");
+    card.className = `card ${st.cls}`;
+    card.innerHTML = `
+      <div class="card-head"><div class="no">${st.no}</div><h2>${st.name}</h2><p>${st.pitch}</p></div>
+      <div class="stage">${st.svg()}</div>
+      <div class="q">
+        <h3>${Q.title}</h3>
+        <p class="desc">${Q.desc}</p>
+        <p class="ask">${Q.ask}</p>
+        ${order.map((i) => `<button class="opt" data-i="${i}" type="button"><b>${"ABC"[order.indexOf(i)]}．${Q.opts[i].t}</b><span>OS｜${Q.opts[i].os}</span></button>`).join("")}
+      </div>`;
+    card.querySelectorAll(".opt").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (card.dataset.done) return;
+        card.dataset.done = "1";
+        const real = Q.opts[+btn.dataset.i].real;
+        btn.classList.add(real ? "hit" : "miss");
+        if (!real) card.querySelector('.opt[data-i="0"]').classList.add("hit");
+      });
+    });
+    grid.appendChild(card);
+  });
+})();
+</script>
+</body>
+</html>
