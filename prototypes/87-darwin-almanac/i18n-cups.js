@@ -14,6 +14,7 @@
             title: "Between the Double Fences",
             desc: "Friends bet free drinks if you pet the napping lion. You've hopped the first rail while phones film your back.",
             caption: "Predator Rail · Friends filming from behind",
+            decoys: ["Poke the mane with a stick through the mesh","Toss a pebble to check it is really asleep"],
             choices: [
               "Not actually going in: step back and fake the touch with perspective",
               "You're past one fence; get closer for the real thing"
@@ -23,6 +24,7 @@
             title: "Edge of the Dry Moat",
             desc: "At the last mesh fence, the lion lies on its side, belly rising and falling. Friends shout: \"It's asleep—just touch the mane and tonight's on us!\"",
             caption: "Inner Fence · Every phone is recording",
+            decoys: ["Circle the moat and touch it from behind","Crouch and roar so it comes to you"],
             choices: [
               "Admit defeat, back to the path for one zoom shot",
               "You're this close; hop over, one touch and back"
@@ -74,6 +76,7 @@
             title: "二重柵のあいだ",
             desc: "友人が「寝てるライオンに触れたら全額おごり」と煽る。最初の柵を越え、背後でスマホが回る。",
             caption: "猛獣エリアの柵・スマホを構えて見守る友人たち",
+            decoys: ["枝を金網に差し込んで、まずたてがみをつつく","小石を投げて、本当に寝ているか確かめる"],
             choices: [
               "本当に入る気はない、柵の外に戻って遠近法で触ったふりをする",
               "もう一つ越えた、金網に寄って本物を撮る"
@@ -83,6 +86,7 @@
             title: "空堀の縁",
             desc: "最後の金網まで来た。ライオンは横倒しのまま、腹がゆっくり上下している。友人「寝てるって！たてがみ触るだけ、今夜は全部おごる！」",
             caption: "内側の柵際・全員のスマホが録画中",
+            decoys: ["堀沿いに背後へ回り込んで、後ろから触る","堀の縁にしゃがみ、吠えまねで呼び寄せる"],
             choices: [
               "負けを認めて遊歩道へ戻り、望遠で一枚",
               "ここまで来た、越えて一度触って戻る"

@@ -746,6 +746,7 @@
             title: "Free Secondhand Sofa at the Curb",
             desc: "The leather sofa is free if hauled in thirty minutes, and vans cost plenty. Your friend suggests holding it on the roof.",
             caption: "Neighborhood curb · Two-seater sofa perched on a bare sedan roof",
+            decoys: ["Jam half in the back seat, door open","Tie it to the bumper and drag it"],
             choices: [
               "Roof's too slick—hire a cargo van",
               "Heave it up and creep out slowly"
@@ -755,6 +756,7 @@
             title: "Two More Exits",
             desc: "On the overpass at 60 km/h, the wind keeps lifting the sofa and you and your friend strain to hold it. Two more exits and you're there.",
             caption: "Elevated road · Two arms pinning the sofa down",
+            decoys: ["Have your friend climb out and sit on it","Weave so the wind hits it from the side"],
             choices: [
               "It's a pain, but pull onto the shoulder and rethink",
               "Lean out further to pin it; tell them to speed up"
@@ -806,6 +808,7 @@
             title: "団地前のタダ同然の中古ソファ",
             desc: "30分以内なら無料の本革ソファ。配送代を惜しみ、友人は車の屋根に載せて手で押さえようと笑う。",
             caption: "路地裏・ルーフレールのない乗用車の屋根に載せられた二人掛けソファ",
+            decoys: ["後部座席に半分押し込み、ドアを開けたまま徐行","車の後ろに縛って引きずる。革なら擦れても平気"],
             choices: [
               "屋根が滑る、素直に配送車を呼ぼう",
               "屋根に載せて低速で安定を確かめる"
@@ -815,6 +818,7 @@
             title: "あと出口二つ",
             desc: "高架に上がり時速60km、風でソファが何度もめくれ上がり、二人で押さえるのがやっと。あと出口二つで到着。",
             caption: "高架道路・二人が手を伸ばしてソファを押さえる",
+            decoys: ["友人を窓から出して、ソファに座らせて押さえる","左右に蛇行して、風を横から逃がす"],
             choices: [
               "面倒でも路肩に停め、やり方を考え直す",
               "身を乗り出して押さえ、もっと飛ばせと言う"

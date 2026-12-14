@@ -265,6 +265,7 @@
             title: "Heavy Brass in the Shed",
             desc: "You dug up a rusted 105mm WWII shell—the brass casing pays three days' wages. Rent is due, and two coworkers watch you prep.",
             caption: "Scrap shed · Coworkers watching the 105mm shell",
+            decoys: ["Burn it a bit so the rust knocks off","Slam it on the concrete to crack it open"],
             choices: [
               "Uneasy about it, push the shell over for a coworker to hit first",
               "Decades underwater made it scrap—clamp it up"
@@ -274,6 +275,7 @@
             title: "Before the Scrapyard Closes",
             desc: "The grinder strips a layer of rust, revealing a clear military serial; the nose assembly is still intact. A coworker urges: \"Hurry, the scrapyard's closing.\"",
             caption: "Scrap shed · Coworkers urging you to cut",
+            decoys: ["Hammer the nose parts off to sell","Vise it and twist the nose section off"],
             choices: [
               "Photograph the serial to check prices; three days' pay can wait",
               "Decades old, it's damp by now; cut it open"
@@ -325,6 +327,7 @@
             title: "作業小屋の重い真鍮殻",
             desc: "川原で錆びた105mm砲弾を拾った。真鍮殻は日当3日分。家賃の催促中、同僚2人が見守る。",
             caption: "スクラップ小屋・同僚が105mm旧砲弾を囲む",
+            decoys: ["焚き火で炙って、錆を落としやすくする","戸口のコンクリートに叩きつけて割る"],
             choices: [
               "どうも気味が悪い、砲弾を同僚に回して先に叩かせる",
               "何十年も水没の鉄塊だ、台に固定する"
@@ -334,6 +337,7 @@
             title: "買取所が閉まる前に",
             desc: "グラインダーで錆を削ると、軍の製造番号がはっきり現れ、先端の部品も原形のまま。同僚「早く切れ、買取所が閉まる」",
             caption: "くず鉄小屋・同僚が早く切れと急かす",
+            decoys: ["ハンマーで頭部を叩き、部品を外して売る","万力に挟んで、頭部をねじり取る"],
             choices: [
               "刻印を撮って相場を調べる、三日分の稼ぎはお預け",
               "何十年も経って湿気ている、切り開く"

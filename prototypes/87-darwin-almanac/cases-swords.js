@@ -778,6 +778,7 @@ const SWORDS_CASES = [
     steps: {
       1: {
         title: "堆滿零件的修車廠",
+        decoys: ["拿起電瓶線，先自己碰一下試試","把耳朵湊近氣囊，聽裡面有沒有聲音"],
         sceneHint: { bg: "workshop", caption: "修車廠空地・拆下的安全氣囊正接電線", actorX: 0.45, crowdCount: 3 },
         text: "同事拆出未爆安全氣囊接上電瓶線起鬨：「誰敢坐這張彈射椅，今晚宵夜我們包！」",
         choices: [
@@ -797,6 +798,7 @@ const SWORDS_CASES = [
       },
       2: {
         title: "接上正負極之前",
+        decoys: ["臉湊到氣囊正上方錄慢動作特寫","雙手按住氣囊，叫他們直接接電"],
         sceneHint: { bg: "workshop", caption: "車廠鐵皮屋下・同事拿著電線準備搭接", actorX: 0.55, crowdCount: 3 },
         text: "大家把棉被墊了三層，說氣囊本來就是設計來保護人的，車禍時離臉才幾十公分也沒事。慢動作錄影已經開好了。",
         choices: [

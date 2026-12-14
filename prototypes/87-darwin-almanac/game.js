@@ -24,7 +24,12 @@ const REVERSAL_CASE_IDS = [
 ];
 // 2026-12-04：生存鑑定加入「直覺反而會死」的特別鑑定題（cases-exam.js），不算進 78 張牌冊
 const getExamOnlyCases = () => (typeof EXAM_CASES !== "undefined" ? EXAM_CASES : []);
-const isListedEnding = (e) => !(e && e.examOnly);
+// 猜題案件拿掉了收手路線，它的安全結局不再列入牌冊
+const isListedEnding = (e) => {
+  if (!e || e.examOnly) return false;
+  if (e.category === "safe" && e.caseId && typeof getCaseById === "function" && isGuessCase(getCaseById(e.caseId))) return false;
+  return true;
+};
 const EXAM_PICK_SPECIAL = 2;
 const MYTH_CASE_IDS = [
   "cinder_block",
@@ -62,6 +67,10 @@ const state = {
   drawnCaseIds: [],
   selectedDrawCaseId: null,
   isAnimating: false,
+  // 2026-12-14：三選一猜當年選擇
+  guess: { hits: 0, total: 0 },
+  guessBest: {}, // { caseId: { hits, total } }
+  guessLocked: false,
   exam: {
     active: false,
     queue: [],
@@ -198,6 +207,7 @@ function normalizeCasesAndEndings() {
           desc: s.text || "",
           facts: Object.entries(c.meta || {}).map(([label, value]) => ({ label, value })),
           sceneHint: s.sceneHint || null,
+          decoys: Array.isArray(s.decoys) ? s.decoys : null,
           choices: (s.choices || []).map((ch) => ({
             label: ch.label || "",
             meta: ch.hint || "",
@@ -293,6 +303,12 @@ function normalizeCasesAndEndings() {
       }
     }
   });
+
+  // 猜題案件沒有收手路線：牌冊只算當年的結局
+  allCases.forEach((c) => {
+    if (!isGuessCase(c)) return;
+    c.endingIds = c.endingIds.filter((id) => ENDINGS[id] && ENDINGS[id].category !== "safe");
+  });
 }
 
 function loadProgress() {
@@ -307,6 +323,26 @@ function loadProgress() {
     }
   } catch {
     // 忽略讀取失敗
+  }
+}
+
+const GUESS_STORAGE_KEY = "darwin_almanac_v1_guess";
+
+function loadGuessBest() {
+  try {
+    const raw = localStorage.getItem(GUESS_STORAGE_KEY);
+    const obj = raw ? JSON.parse(raw) : null;
+    if (obj && typeof obj === "object") state.guessBest = obj;
+  } catch {
+    // 忽略讀取失敗
+  }
+}
+
+function saveGuessBest() {
+  try {
+    localStorage.setItem(GUESS_STORAGE_KEY, JSON.stringify(state.guessBest));
+  } catch {
+    // 忽略寫入失敗
   }
 }
 
@@ -518,7 +554,9 @@ function pickThreeCases() {
     const { hasUpright, hasReversed } = getCaseOrientations(c);
     return !(hasUpright && hasReversed);
   });
-  const pool = incomplete.length >= 3 ? [...incomplete] : [...CASES];
+  let pool = incomplete.length >= 3 ? [...incomplete] : [...CASES];
+  const guessCases = CASES.filter(isGuessCase);
+  if (GUESS_TRIAL_ONLY && guessCases.length >= 3) pool = [...guessCases];
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];
@@ -781,6 +819,8 @@ function startCase(caseId) {
   state.tags = [];
   state.history = [];
   state.examLead = null;
+  state.guess = { hits: 0, total: 0 };
+  state.guessLocked = false;
 
   // 鑑定模式：第一步通常有現成的「撤退」安全出口，直接從第二步開始，並附上第一步的前情
   if (state.exam && state.exam.active) {
@@ -802,6 +842,32 @@ function choiceEndingId(ch) {
   return null;
 }
 
+// === 三選一猜題：當年的選擇＋兩個一樣蠢的假選項 ===
+function getTruthChoice(node) {
+  if (!node || !Array.isArray(node.choices)) return null;
+  const marked = node.choices.find((ch) => ch.truth);
+  if (marked) return marked;
+  return (
+    node.choices.find((ch) => {
+      const eid = choiceEndingId(ch);
+      if (eid) return ENDINGS[eid] && ENDINGS[eid].category !== "safe" && ENDINGS[eid].tier !== "upright";
+      if (ch.actionHint && ch.actionHint.type === "safe") return false;
+      return Boolean(ch.nextNode || ch.next);
+    }) || null
+  );
+}
+
+function isGuessNode(node) {
+  return Boolean(node && Array.isArray(node.decoys) && node.decoys.length >= 2 && getTruthChoice(node));
+}
+
+function isGuessCase(caseObj) {
+  return Boolean(caseObj && caseObj.nodes && Object.values(caseObj.nodes).some(isGuessNode));
+}
+
+// 試做期：猜題案件湊滿三張以上時，自由抽牌只從這些案件抽
+const GUESS_TRIAL_ONLY = true;
+
 // 找出第一步「唯一往下走」的選項；第二步必須同時有安全與非安全結局，才能跳過第一步
 function findExamLead(caseObj) {
   const nodes = caseObj && caseObj.nodes;
@@ -821,6 +887,10 @@ function findExamLead(caseObj) {
   });
   if (!cats.includes("safe") || !cats.some((c) => c && c !== "safe")) return null;
   return advancing[0];
+}
+
+function inExamNow() {
+  return Boolean(state.exam && state.exam.active);
 }
 
 function shuffleList(arr) {
@@ -936,9 +1006,10 @@ function startExamTimer() {
 function startExamRun() {
   const revSet = new Set(REVERSAL_CASE_IDS);
   const mythSet = new Set(MYTH_CASE_IDS);
-  const revPool = shuffleList(CASES.filter((c) => revSet.has(c.id)));
-  const mythPool = shuffleList(CASES.filter((c) => mythSet.has(c.id) && !revSet.has(c.id)));
-  const normalPool = shuffleList(CASES.filter((c) => !revSet.has(c.id) && !mythSet.has(c.id)));
+  const examCases = CASES.filter((c) => !isGuessCase(c));
+  const revPool = shuffleList(examCases.filter((c) => revSet.has(c.id)));
+  const mythPool = shuffleList(examCases.filter((c) => mythSet.has(c.id) && !revSet.has(c.id)));
+  const normalPool = shuffleList(examCases.filter((c) => !revSet.has(c.id) && !mythSet.has(c.id)));
   const specialPool = shuffleList(getExamOnlyCases());
 
   const used = new Set();
@@ -962,7 +1033,7 @@ function startExamRun() {
     pickOne(specialPool) || pickOne(revPool) || pickOne(normalPool),
   ].filter(Boolean);
 
-  const fallbackPool = shuffleList(CASES.filter((c) => !used.has(c.id)));
+  const fallbackPool = shuffleList(examCases.filter((c) => !used.has(c.id)));
   while (ordered.length < EXAM_TOTAL && fallbackPool.length > 0) {
     ordered.push(fallbackPool.shift());
   }
@@ -1070,7 +1141,17 @@ function renderExamSummary() {
 
 function renderChoicesForNode(node, reshuffle = true) {
   dom.choiceList.innerHTML = "";
-  const list = [...(node.choices || [])];
+  const guessMode = !(state.exam && state.exam.active) && isGuessNode(node);
+  const truth = guessMode ? getTruthChoice(node) : null;
+  const list = guessMode
+    ? [truth, ...node.decoys.slice(0, 2).map((label) => ({ label, _decoy: true }))]
+    : [...(node.choices || [])];
+  if (guessMode) {
+    const prompt = document.createElement("p");
+    prompt.className = "guess-prompt";
+    prompt.textContent = typeof I18N !== "undefined" ? I18N.t("guessPrompt") : "當年的得主選了哪一個？";
+    dom.choiceList.appendChild(prompt);
+  }
   if (reshuffle) {
     for (let i = list.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -1088,7 +1169,9 @@ function renderChoicesForNode(node, reshuffle = true) {
     const letter = String.fromCharCode(65 + idx);
 
     btn.innerHTML = `<span class="choice-row"><span class="choice-idx">${letter}</span><span class="choice-main">${mainTxt}</span></span>`;
-    btn.addEventListener("click", () => handleChoice(choice, btn));
+    btn._choice = choice;
+    if (guessMode) btn.addEventListener("click", () => handleGuess(choice, btn, truth));
+    else btn.addEventListener("click", () => handleChoice(choice, btn));
     dom.choiceList.appendChild(btn);
   });
 }
@@ -1155,8 +1238,9 @@ function renderPlayNode() {
 
   const inExam = Boolean(state.exam && state.exam.active);
   if (dom.playView) dom.playView.scrollTop = 0;
-  dom.undoBtn.disabled = inExam || state.history.length === 0;
-  dom.undoBtn.classList.toggle("hidden", inExam);
+  const noUndo = inExam || isGuessCase(rawCase);
+  dom.undoBtn.disabled = noUndo || state.history.length === 0;
+  dom.undoBtn.classList.toggle("hidden", noUndo);
   dom.restartCaseBtn.disabled = inExam;
   dom.restartCaseBtn.classList.toggle("hidden", inExam);
   dom.backHomeBtn.disabled = false;
@@ -1165,6 +1249,45 @@ function renderPlayNode() {
     const ic = typeof TarotArt !== "undefined" ? TarotArt.icon("cards") : "";
     dom.backHomeBtn.innerHTML = `${ic} ${I18N.t(inExam ? "examQuitBtn" : "playHomeBtn")}`;
   }
+}
+
+function handleGuess(picked, clickedBtn, truth) {
+  if (state.isAnimating || state.guessLocked) return;
+  state.guessLocked = true;
+  const hit = picked === truth;
+  state.guess.total += 1;
+  if (hit) state.guess.hits += 1;
+
+  const btns = [...dom.choiceList.querySelectorAll(".choice-btn")];
+  const truthBtn = btns.find((b) => b._choice === truth) || clickedBtn;
+  btns.forEach((b) => {
+    b.disabled = true;
+  });
+  clickedBtn.classList.add(hit ? "is-guess-hit" : "is-guess-miss");
+  if (!hit) truthBtn.classList.add("is-guess-truth");
+  if (hit) SoundFX.playTag();
+  else SoundFX.playClick();
+
+  const tr = (k, p) => (typeof I18N !== "undefined" ? I18N.t(k, p) : k);
+  const leadsToEnding = Boolean(choiceEndingId(truth) || truth.conditionalEnding);
+  const reveal = document.createElement("div");
+  reveal.className = `guess-reveal ${hit ? "is-hit" : "is-miss"}`;
+  const msg = document.createElement("p");
+  msg.className = "guess-reveal-text";
+  msg.textContent = hit ? tr("guessHit") : tr("guessMiss", { label: truth.label || truth.text || "" });
+  const go = document.createElement("button");
+  go.type = "button";
+  go.className = "primary-btn guess-go-btn";
+  go.textContent = tr(leadsToEnding ? "guessEnd" : "guessGo");
+  go.addEventListener("click", () => {
+    state.guessLocked = false;
+    reveal.remove();
+    handleChoice(truth, truthBtn);
+  });
+  reveal.append(msg, go);
+  dom.choiceList.appendChild(reveal);
+  dom.undoBtn.disabled = true;
+  reveal.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
 function handleChoice(choice, clickedBtn) {
@@ -1301,7 +1424,22 @@ function showEnding(endingId) {
 
   dom.endingTitle.textContent = ending.title;
 
-  if (ending.sync && dom.syncBanner) {
+  const guessCase = !inExamNow() && isGuessCase(rawCase) && state.guess.total > 0;
+  if (guessCase && dom.syncBanner) {
+    const { hits, total } = state.guess;
+    const rate = Math.round((hits / total) * 100);
+    const status = hits === total ? "match" : hits > 0 ? "safer" : "worse";
+    const tr = (k, p) => (typeof I18N !== "undefined" ? I18N.t(k, p) : k);
+    dom.syncBanner.className = `sync-banner sync-${status}`;
+    const syncIcon = status === "match" && typeof TarotArt !== "undefined" ? `${TarotArt.icon("sync")} ` : "";
+    dom.syncLabel.innerHTML = `${syncIcon}${tr("guessSyncLabel", { hits, total, rate })}`;
+    dom.syncNote.textContent = tr(hits === total ? "guessNote_all" : hits > 0 ? "guessNote_some" : "guessNote_none");
+    const prev = state.guessBest[rawCase.id];
+    if (!prev || hits > prev.hits) {
+      state.guessBest[rawCase.id] = { hits, total };
+      saveGuessBest();
+    }
+  } else if (ending.sync && dom.syncBanner) {
     dom.syncBanner.className = `sync-banner sync-${ending.sync.status}`;
     const syncIcon = ending.sync.status === "match" && typeof TarotArt !== "undefined" ? `${TarotArt.icon("sync")} ` : "";
     dom.syncLabel.innerHTML = `${syncIcon}${ending.sync.label}`;
@@ -1389,8 +1527,9 @@ function showEnding(endingId) {
       dom.examAppealBtn.textContent = I18N.t("examAppealBtn");
     }
   }
-  dom.endingUndoBtn.classList.toggle("hidden", inExam);
-  dom.endingUndoBtn.disabled = inExam || state.history.length === 0;
+  const endNoUndo = inExam || isGuessCase(rawCase);
+  dom.endingUndoBtn.classList.toggle("hidden", endNoUndo);
+  dom.endingUndoBtn.disabled = endNoUndo || state.history.length === 0;
   if (dom.endingView) dom.endingView.scrollTop = 0;
   switchView("ending");
 }
@@ -1440,15 +1579,21 @@ function renderAlmanacList() {
 
   if (caseObjScope) {
     const { hasUpright, hasReversed } = getCaseOrientations(caseObjScope);
+    const best = state.guessBest[caseObjScope.id];
+    const guessChip = isGuessCase(rawScope)
+      ? `<span class="orient-chip ${best ? "has-reversed" : ""}">${
+          best
+            ? typeof I18N !== "undefined" ? I18N.t("guessBest", best) : `最佳猜中 ${best.hits}/${best.total}`
+            : "○"
+        }</span>`
+      : `<span class="orient-chip ${hasUpright ? "has-upright" : ""}">正位 ${hasUpright ? "✓" : "○"}</span>
+          <span class="orient-chip ${hasReversed ? "has-reversed" : ""}">逆位 ${hasReversed ? "✓" : "○"}</span>`;
     const headerCard = document.createElement("div");
     headerCard.className = "almanac-item";
     headerCard.innerHTML = `
       <div class="almanac-item-top">
         <span class="almanac-id">${caseObjScope.year} · ${caseObjScope.location}</span>
-        <div>
-          <span class="orient-chip ${hasUpright ? "has-upright" : ""}">正位 ${hasUpright ? "✓" : "○"}</span>
-          <span class="orient-chip ${hasReversed ? "has-reversed" : ""}">逆位 ${hasReversed ? "✓" : "○"}</span>
-        </div>
+        <div>${guessChip}</div>
       </div>
       <p style="color:var(--accent);font-family:var(--serif);margin:4px 0;">${caseObjScope.tarot.prophecy}</p>
       <div class="modal-case-actions">
@@ -1853,6 +1998,7 @@ function init() {
   normalizeCasesAndEndings();
   hydrateIcons();
   loadProgress();
+  loadGuessBest();
   if (typeof SoundFX !== "undefined" && SoundFX.initBGM) {
     SoundFX.initBGM();
   }

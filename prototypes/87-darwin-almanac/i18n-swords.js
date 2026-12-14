@@ -746,6 +746,7 @@
             title: "The Parts-Strewn Garage Lot",
             desc: "Coworkers wire a live junkyard airbag to a 12V battery under blankets: \"Ride the ejector seat and tonight's snacks are on us!\"",
             caption: "Auto shop lot / Live airbag module wired to jumper leads",
+            decoys: ["Touch the battery leads yourself first","Put your ear to the airbag and listen"],
             choices: [
               "Not trading your life for a late snack: pull the battery lead first",
               "Check the wiring and blanket thickness"
@@ -755,6 +756,7 @@
             title: "Before Touching the Terminal",
             desc: "They've padded the seat with three folded quilts. Airbags are designed to protect people, they say; in a crash they go off inches from your face and you're fine. The slow-mo camera is rolling.",
             caption: "Under the tin roof / Coworker poised to touch wire to battery",
+            decoys: ["Film a slow-mo close-up right over it","Hold it down with both hands; wire it up"],
             choices: [
               "Be the buzzkill and test-fire it on a scrap tire first",
               "Airbags protect people; sit down on it"
@@ -806,6 +808,7 @@
             title: "部品が山積みの整備工場",
             desc: "同僚が未作動エアバッグを電源に繋ぎ「射出シートに乗れば今夜の夜食おごりだ！」と煽る。",
             caption: "工場の空き地・外されたエアバッグに配線が繋がれている",
+            decoys: ["バッテリー線を手に取り、まず自分で触れてみる","エアバッグに耳を当て、中の音を聞いてみる"],
             choices: [
               "夜食のために命は張らない、まずバッテリー線を抜く",
               "まず配線と布団の厚みを確かめる"
@@ -815,6 +818,7 @@
             title: "プラス極に繋ぐ直前",
             desc: "布団を三枚重ねて敷き、エアバッグは元々人を守るもの、事故の時は顔の数十センチ前で開いても平気だと皆が言う。スロー撮影も準備完了。",
             caption: "トタン屋根の下・同僚が電線を端子に当てようとしている",
+            decoys: ["エアバッグの真上に顔を寄せ、スロー接写を撮る","両手でエアバッグを押さえ、そのまま通電させる"],
             choices: [
               "水を差して、まず廃タイヤで試し撃ちする",
               "人を守る装置だ、座ってみる"
