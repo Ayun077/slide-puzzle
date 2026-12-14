@@ -1941,6 +1941,18 @@ T = {
     "綠字：完成收藏系列就免費": ("Green text: free once you finish that collection series", "緑の文字：コレクションのシリーズを完成させると無料", "Texto verde: gratis al completar esa serie de la colección"),
     "造型只換外觀，玩法不變": ("Skins only change the look, not the gameplay", "見た目が変わるだけで、遊び方は同じ", "Los diseños solo cambian el aspecto, no el juego"),
     "唱片和音色可以先試聽": ("You can preview records and sounds first", "レコードと音色は試聴できます", "Puedes escuchar discos y sonidos antes"),
+    "往左滑的排左邊，其他排右邊。": ("Blocks sliding left go to the left end; others go right.", "左へ出たブロックは左はし、ほかは右はしへ。", "Los que salen por la izquierda van a la izquierda; el resto, a la derecha."),
+    "先滑出鑰匙，鎖才會打開。": ("Slide out the key first to open the lock.", "先にカギを出すと、ロックが開きます。", "Saca primero la llave para abrir el candado."),
+    "旁邊空出來，問號就會翻開。": ("Clear a space next to it and the ? flips over.", "となりが空くと、はてなが開きます。", "Libera un hueco a su lado y el ? se descubre."),
+    "每滑出一塊，它就轉 90°。": ("It turns 90° each time a block slides out.", "ブロックが1つ出るたびに90°回ります。", "Gira 90° cada vez que sale un bloque."),
+    "彩虹滑出後直接消失，不佔托盤。": ("Rainbows vanish when they slide out, taking no tray space.", "にじは出るとそのまま消え、トレイを使いません。", "El arcoíris desaparece al salir y no ocupa la bandeja."),
+    "燈籠方塊全部滑出就過關。": ("Slide out every lantern block to win.", "ちょうちんブロックを全部出せばクリア。", "Saca todos los bloques farol para ganar."),
+    "清掉標記的那一行就過關。": ("Clear the marked column to win.", "印のついた列を空ければクリア。", "Vacía la columna marcada para ganar."),
+    "消除夠多組右上角的顏色就過關。": ("Clear enough sets of the color shown top right to win.", "右上の色を必要な組数だけ消せばクリア。", "Elimina suficientes grupos del color de arriba a la derecha para ganar."),
+    "綁在一起的兩塊會一起滑出。": ("Tied blocks slide out together.", "結ばれた2つは、いっしょに出ていきます。", "Los bloques atados salen juntos."),
+    "數字歸零前要讓炸彈滑出去。": ("Slide the bomb out before its number hits zero.", "数字が0になる前に爆弾を出そう。", "Saca la bomba antes de que su número llegue a cero."),
+    "每滑出一塊，它就換一個顏色。": ("It changes color each time a block slides out.", "ブロックが1つ出るたびに色が変わります。", "Cambia de color cada vez que sale un bloque."),
+    "滑出後，上面的方塊會往下掉。": ("After a block slides out, the ones above fall down.", "ブロックが出ると、上のブロックが落ちてきます。", "Cuando sale un bloque, los de arriba caen."),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}

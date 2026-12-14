@@ -90,7 +90,8 @@ func _use_long_locale() -> void:
 
 const PAGES := ["main", "cabin", "settings", "settings_more", "credits", "daily", "map", "gallery", "custom", "records",
 	"visitor", "mailbox", "pass", "music", "character", "album", "expedition", "endless", "festival", "bag", "modes", "level", "character_hand", "camp", "camp_gear", "cooking", "fish", "fish_reel", "fish_catch",
-	"store_featured", "store_items", "store_pets", "store_cabin", "store_looks", "store_music"]
+	"store_featured", "store_items", "store_pets", "store_cabin", "store_looks", "store_music",
+	"intro_lock", "intro_question", "intro_rotator", "intro_rainbow", "intro_tie", "intro_bomb", "intro_chameleon", "intro_gravity", "intro_goal_lantern", "intro_goal_path", "intro_side", "intro_goal_collect"]
 
 
 func _open(menu: Node, pg: String) -> void:
@@ -107,6 +108,13 @@ func _open(menu: Node, pg: String) -> void:
 					SaveData.store.data["cabin"].append(gid)
 			menu.show_cabin("out")
 		"cooking": menu.adventure.show_cooking()
+		"intro_lock", "intro_question", "intro_rotator", "intro_rainbow", "intro_tie", "intro_bomb", "intro_chameleon", "intro_gravity", "intro_goal_lantern", "intro_goal_path", "intro_side", "intro_goal_collect":  # 新方塊教學卡（2026-12-14，和關卡裡同一張卡）
+			var GA = load("res://scripts/ui/game_a.gd")
+			var k := pg.substr(6)
+			var U = load("res://scripts/ui/ui.gd")
+			var pal: Array[Color] = []
+			pal.assign(U.PALETTE)
+			U.overlay(menu, tr(GA.INTROS[k][0]), tr(GA.INTRO_SHORT[k]), U.ACCENT, [[tr("知道了"), func(): pass, U.ACCENT], [tr("看更多"), func(): pass]], GA.intro_demo(k, pal))
 		"store_featured", "store_items", "store_pets", "store_cabin", "store_looks", "store_music":  # 商店各分頁（2026-12-14）
 			menu.show_store()
 			menu._store_page.tab = pg.substr(6)
@@ -164,7 +172,7 @@ func _check_page(lang: String, pg: String) -> void:
 	await _frames(4)
 	_open(menu, pg)
 	await _frames(15)
-	if pg == "visitor":  # 訪客對話框會淡入，等它完全出現再截圖
+	if pg == "visitor" or pg.begins_with("intro_"):  # 對話框會淡入，等它完全出現再截圖
 		await get_tree().create_timer(0.8).timeout
 	var where := "%s/%s" % [lang, pg]
 	var offenders: Array = []

@@ -1863,5 +1863,17 @@
  "過關賺金幣，用金幣買": "Earn coins by clearing levels, then spend them here",
  "綠字：完成收藏系列就免費": "Green text: free once you finish that collection series",
  "造型只換外觀，玩法不變": "Skins only change the look, not the gameplay",
- "唱片和音色可以先試聽": "You can preview records and sounds first"
+ "唱片和音色可以先試聽": "You can preview records and sounds first",
+ "往左滑的排左邊，其他排右邊。": "Blocks sliding left go to the left end; others go right.",
+ "先滑出鑰匙，鎖才會打開。": "Slide out the key first to open the lock.",
+ "旁邊空出來，問號就會翻開。": "Clear a space next to it and the ? flips over.",
+ "每滑出一塊，它就轉 90°。": "It turns 90° each time a block slides out.",
+ "彩虹滑出後直接消失，不佔托盤。": "Rainbows vanish when they slide out, taking no tray space.",
+ "燈籠方塊全部滑出就過關。": "Slide out every lantern block to win.",
+ "清掉標記的那一行就過關。": "Clear the marked column to win.",
+ "消除夠多組右上角的顏色就過關。": "Clear enough sets of the color shown top right to win.",
+ "綁在一起的兩塊會一起滑出。": "Tied blocks slide out together.",
+ "數字歸零前要讓炸彈滑出去。": "Slide the bomb out before its number hits zero.",
+ "每滑出一塊，它就換一個顏色。": "It changes color each time a block slides out.",
+ "滑出後，上面的方塊會往下掉。": "After a block slides out, the ones above fall down."
 }

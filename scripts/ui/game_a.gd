@@ -569,6 +569,37 @@ const INTROS := {
 }
 
 
+## 2026-12-14 開發者：文字太多 → 教學卡只給一句話＋迷你盤面示範，「看更多」才看 INTROS 的完整說明
+const INTRO_SHORT := {
+	"side": "往左滑的排左邊，其他排右邊。",
+	"lock": "先滑出鑰匙，鎖才會打開。",
+	"question": "旁邊空出來，問號就會翻開。",
+	"rotator": "每滑出一塊，它就轉 90°。",
+	"rainbow": "彩虹滑出後直接消失，不佔托盤。",
+	"goal_lantern": "燈籠方塊全部滑出就過關。",
+	"goal_path": "清掉標記的那一行就過關。",
+	"goal_collect": "消除夠多組右上角的顏色就過關。",
+	"tie": "綁在一起的兩塊會一起滑出。",
+	"bomb": "數字歸零前要讓炸彈滑出去。",
+	"chameleon": "每滑出一塊，它就換一個顏色。",
+	"gravity": "滑出後，上面的方塊會往下掉。",
+	"endless": "方塊一直掉下來，看你撐多久。",
+}
+## 示範用的小盤面（方塊格式同關卡：x, y, 顏色, 方向 0上1右2下3左, 種類, 參數）；沒有的只顯示文字
+const INTRO_DEMO := {
+	"lock": {"width": 2, "height": 1, "colors": 2, "blocks": [[0, 0, 0, 0, 1, 1], [1, 0, 1, 0, 2, 1]]},
+	"question": {"width": 3, "height": 3, "colors": 3, "blocks": [[1, 0, 0, 0], [0, 1, 1, 3], [1, 1, 2, 0, 3, 0], [2, 1, 1, 1], [1, 2, 0, 2]]},
+	"rotator": {"width": 2, "height": 1, "colors": 2, "blocks": [[0, 0, 0, 0], [1, 0, 1, 1, 4, 0]]},
+	"rainbow": {"width": 2, "height": 1, "colors": 2, "blocks": [[0, 0, 0, 0], [1, 0, 1, 0, 5, 0]]},
+	"tie": {"width": 2, "height": 1, "colors": 2, "blocks": [[0, 0, 0, 0, 6, 1], [1, 0, 1, 0, 6, 1]]},
+	"bomb": {"width": 2, "height": 1, "colors": 2, "blocks": [[0, 0, 0, 0], [1, 0, 1, 0, 7, 3]]},
+	"chameleon": {"width": 2, "height": 1, "colors": 3, "blocks": [[0, 0, 0, 0], [1, 0, 1, 0, 8, 0]]},
+	"gravity": {"width": 2, "height": 2, "colors": 2, "gravity": true, "blocks": [[0, 0, 0, 0], [0, 1, 1, 3], [1, 1, 1, 2]]},
+	"goal_lantern": {"width": 3, "height": 1, "colors": 2, "goal": {"type": "lantern", "blocks": [1]}, "blocks": [[0, 0, 0, 0], [1, 0, 1, 0], [2, 0, 0, 0]]},
+	"goal_path": {"width": 3, "height": 2, "colors": 2, "goal": {"type": "path", "x": 1}, "blocks": [[0, 0, 0, 0], [0, 1, 1, 0], [1, 0, 1, 0], [2, 0, 0, 0], [2, 1, 1, 0]]},
+}
+
+
 ## 這一關第一次出現、還沒介紹過的新元素（關卡沒有指定 intro 時自動判斷）
 func _auto_intro() -> String:
 	if is_endless:
@@ -619,7 +650,35 @@ func _show_intro() -> void:
 	SaveData.save_data()
 	_close_overlay()
 	_boss_card_pending = boss_new
-	_overlay = Ui.overlay(self, tr(INTROS[key][0]), tr(INTROS[key][1]), Ui.ACCENT, [[tr("知道了"), _close_intro, Ui.ACCENT]])
+	_intro_card(key, false)
+
+
+## 教學卡：full = false 一句話＋示範盤面＋「看更多」；true 完整說明
+func _intro_card(key: String, full: bool) -> void:
+	_close_overlay()
+	var short := String(INTRO_SHORT.get(key, ""))
+	if full or short == "":
+		_overlay = Ui.overlay(self, tr(INTROS[key][0]), tr(INTROS[key][1]), Ui.ACCENT, [[tr("知道了"), _close_intro, Ui.ACCENT]], _intro_demo(key))
+		return
+	_overlay = Ui.overlay(self, tr(INTROS[key][0]), tr(short), Ui.ACCENT,
+		[[tr("知道了"), _close_intro, Ui.ACCENT], [tr("看更多"), _intro_card.bind(key, true)]], _intro_demo(key))
+
+
+## 示範小盤面：用真的盤面元件畫，不能點（static：介面檢查工具 store_check 也用來截圖）
+func _intro_demo(key: String) -> Control:
+	return intro_demo(key, palette)
+
+
+static func intro_demo(key: String, pal: Array[Color]) -> Control:
+	if not INTRO_DEMO.has(key):
+		return null
+	var b := ABoard.new()
+	b.load_level(INTRO_DEMO[key])
+	var v := ABoardView.new()
+	v.setup(b, Vector2(300, 220), pal)
+	v.input_enabled = false
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return v
 
 
 func _set_busy(v: bool) -> void:

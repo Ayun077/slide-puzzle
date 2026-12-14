@@ -1863,5 +1863,17 @@
  "過關賺金幣，用金幣買": "Gana monedas superando niveles y gástalas aquí",
  "綠字：完成收藏系列就免費": "Texto verde: gratis al completar esa serie de la colección",
  "造型只換外觀，玩法不變": "Los diseños solo cambian el aspecto, no el juego",
- "唱片和音色可以先試聽": "Puedes escuchar discos y sonidos antes"
+ "唱片和音色可以先試聽": "Puedes escuchar discos y sonidos antes",
+ "往左滑的排左邊，其他排右邊。": "Los que salen por la izquierda van a la izquierda; el resto, a la derecha.",
+ "先滑出鑰匙，鎖才會打開。": "Saca primero la llave para abrir el candado.",
+ "旁邊空出來，問號就會翻開。": "Libera un hueco a su lado y el ? se descubre.",
+ "每滑出一塊，它就轉 90°。": "Gira 90° cada vez que sale un bloque.",
+ "彩虹滑出後直接消失，不佔托盤。": "El arcoíris desaparece al salir y no ocupa la bandeja.",
+ "燈籠方塊全部滑出就過關。": "Saca todos los bloques farol para ganar.",
+ "清掉標記的那一行就過關。": "Vacía la columna marcada para ganar.",
+ "消除夠多組右上角的顏色就過關。": "Elimina suficientes grupos del color de arriba a la derecha para ganar.",
+ "綁在一起的兩塊會一起滑出。": "Los bloques atados salen juntos.",
+ "數字歸零前要讓炸彈滑出去。": "Saca la bomba antes de que su número llegue a cero.",
+ "每滑出一塊，它就換一個顏色。": "Cambia de color cada vez que sale un bloque.",
+ "滑出後，上面的方塊會往下掉。": "Cuando sale un bloque, los de arriba caen."
 }
