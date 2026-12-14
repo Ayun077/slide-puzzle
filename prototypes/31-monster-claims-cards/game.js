@@ -451,16 +451,16 @@ const RELIC_ICONS = {
 };
 
 const RELICS = L([
-  { id: 'skull', name: '骷髏紙鎮', desc: '每週前 2 次讓保戶減少的選擇，少退保 1 位。' },
+  { id: 'skull', name: '骷髏紙鎮', desc: '每週前 2 次讓保戶減少的選擇，退保的會變少。' },
   { id: 'lens', name: '稽查放大鏡', desc: '抓包無保單升級為「現金 +3、勇者 −1、準備金 +3」，可疑申請書浮現墨漬。' },
   { id: 'slimePot', name: '招財史萊姆盆栽', desc: '保戶達 8 位以上時，每天打烊保費額外 +1。' },
   { id: 'inkPad', name: '雙層法務印泥', desc: '每週法務藍章免費額度 +2、蓋藍章獲「現金 +1」，並標示可學新條款的「新判例」選項。' },
   { id: 'crowPerch', name: '公關烏鴉架', desc: '週末勇者升級減為 +1（領取時勇者 ≥ 5 立即 −1）。' },
-  { id: 'abacus', name: '哥布林算盤', desc: '每週前 2 次花費現金 2 以上的選項減免 1 點。' },
+  { id: 'abacus', name: '哥布林算盤', desc: '每週前 2 次大筆花費會打折。' },
   { id: 'piggy', name: '寶箱怪存錢筒', desc: '每累積 2 次讓保戶增加的選擇自動獲「現金 +1」。' },
   { id: 'incense', name: '安眠薰香爐', desc: '突襲理賠門檻提高 2 點（勇者 7 才 1 件突襲）。' },
   { id: 'knife', name: '黑曜石裁紙刀', desc: '魔王指令達成額外 +2、未達成免扣（領取時現金 +1）。' },
-  { id: 'ledger', name: '會計骷髏的帳本', desc: '帳做得漂亮：每週五交給魔王的軍費少 1G。' },
+  { id: 'ledger', name: '會計骷髏的帳本', desc: '帳做得漂亮：每週五交給魔王的軍費變少。' },
   { id: 'goldStamp', name: '純金鑲鑽大印章', desc: '每次蓋章額外獲 +120 業績分；主動蓋法務藍章時連擊數 +2。' },
   { id: 'memeBoard', name: '魔界八卦佈告欄', desc: '處理「魔界大小事」額外獲 +200 業績分；每日打烊依保戶數加贈口碑分。' },
   { id: 'vipBell', name: '黃金搖鈴', desc: 'VIP 大單與抓詐保的業績分翻倍（×2）；領取時立即獲防禦準備金 +2G。' },
@@ -496,6 +496,8 @@ function policyMod(k) {
   return ((state && state.policies) || []).reduce((sum, id) => sum + (((POLICIES.find(x => x.id === id) || {}).mod || {})[k] || 0), 0);
 }
 
+// 2026-12-14：玩家看到的變動一律只有方向，沒有幅度。「現金 +3G」顯示成「現金 ↑」（各語言通用）
+const dirOnly = html => String(html == null ? '' : html).replace(/([+＋−]|(?<=[\s:：（(「])-)\s?\d[\d,.]*(\s?G\b)?/g, (_, s) => (s === '+' || s === '＋' ? '↑' : '↓'));
 const METER_ICON = { g: 'i-gold', c: 'i-monster', t: 'i-hero' };
 // 2026-12-13：選項上一律不顯示數字（現金也一樣），只給一個方向箭頭；實際變多少，蓋章後才在結果欄公布
 
@@ -506,16 +508,16 @@ const CLIENT_POOL = Object.keys(WHO).filter(k => !NOT_CLIENT.has(k) && k !== 'mi
 const WEEK_NEWS = L([
   { id: 'festival', kicker: '社會', head: '新手村舉辦勇者祭　冒險者傾巢而出', lede: '新手村今年的勇者祭比往年熱鬧，報名的冒險者排到了村口。', body: '突襲門檻降到勇者 3。', mod: { raidOffset: 1 }, pics: ['hero:happy', 'guild:smug'], bg: 'village', cap: '新手村廣場擠滿報名的冒險者。' },
   { id: 'boom', kicker: '財經', head: '魔界景氣回溫　魔物紛紛加買保險', lede: '魔界景氣回溫，魔物們手頭寬裕，紛紛替巢穴加保。', body: '每天保費 +1。', mod: { incomeBonus: 1 }, pics: ['mimic:happy', 'slime:proud'], bg: 'office', cap: '理賠窗口前排隊投保的魔物。' },
-  { id: 'gold', kicker: '財經', head: '金價大漲　理賠成本跟著漲', lede: '金價一週內漲了兩成，修繕和理賠的花費都跟著漲。', body: '花現金的選項多花 1。', mod: { payExtra: 1 }, pics: ['dragon:smug'], props: ['coins'], bg: 'dungeon', cap: '惡龍巴洛斯清點金山。' },
+  { id: 'gold', kicker: '財經', head: '金價大漲　理賠成本跟著漲', lede: '金價一週內漲了兩成，修繕和理賠的花費都跟著漲。', body: '花現金的選項會花得更多。', mod: { payExtra: 1 }, pics: ['dragon:smug'], props: ['coins'], bg: 'dungeon', cap: '惡龍巴洛斯清點金山。' },
   { id: 'recruit', kicker: '冒險', head: '冒險者公會擴大招生　新血湧入', lede: '冒險者公會降低入會門檻，一週內多了上百名新人。', body: '週一勇者 +2。', mod: { mondayT: 2 }, pics: ['guild:proud', 'hero:shock', 'union:nervous'], bg: 'village', cap: '公會招生攤位前大排長龍。' },
-  { id: 'audit', kicker: '社會', head: '魔物消費者保護會成立　駁回要小心', lede: '新成立的保護會表示，將逐件檢查保險公司的駁回紀錄。', body: '讓保戶減少的選項多減 1。', mod: { denyExtra: 1 }, pics: ['mimicUnion:angry', 'imp:smug'], bg: 'castle', cap: '寶箱怪工會出席成立大會。' },
+  { id: 'audit', kicker: '社會', head: '魔物消費者保護會成立　駁回要小心', lede: '新成立的保護會表示，將逐件檢查保險公司的駁回紀錄。', body: '讓保戶減少的選項會流失更多。', mod: { denyExtra: 1 }, pics: ['mimicUnion:angry', 'imp:smug'], bg: 'castle', cap: '寶箱怪工會出席成立大會。' },
   { id: 'clean', kicker: '地方', head: '地城大掃除週　勇者找不到入口', lede: '地城管理處封閉所有入口大掃除，勇者們在外面繞了一整週。', body: '沒有突襲，但每天營運成本 +1。', mod: { noRaids: true, upkeepExtra: 1 }, pics: ['slime:nervous', 'mimic:sad'], props: ['mop'], bg: 'dungeon', cap: '史萊姆一家負責拖地。' },
   { id: 'mood', kicker: '城內', head: '魔王親自巡視窗口　本週指令加碼', lede: '魔王本週將親自巡視各窗口。達成指令者另有重賞，未達成者後果自負。', body: '指令達成現金 +4，沒達成 −2。', mod: { directiveBonus: 2 }, pics: ['king:stern'], bg: 'castle', cap: '魔王在王座廳接見本報記者。' },
   { id: 'cold', kicker: '天氣', head: '寒流來襲　勇者窩在被窩裡', lede: '寒流籠罩新手村，勇者們整週不肯出門，魔物們的生意也跟著變冷。', body: '週一勇者 −2，但每天保費 −1。', mod: { mondayT: -2, incomeBonus: -1 }, pics: ['hero:sad'], props: ['blanket'], bg: 'village', snow: true, cap: '勇者阿爾文裹著棉被不出門。' },
   { id: 'lawWeek', kicker: '法務', head: '魔界法規宣導週　條款效力倍增', lede: '魔王城法務部舉辦巡迴講座，魔物們開始認真翻閱保單小字。', body: '本週法務藍章免費額度 +2。', mod: { clauseBonus: 2 }, pics: ['imp:proud', 'accountant:smug'], props: ['papers'], bg: 'office', cap: '法務部在窗口張貼免責條款大字報。' },
-  { id: 'sale', kicker: '商業', head: '新手村武器大拍賣　勇者荷包大失血', lede: '鐵匠鋪推出買劍送盾活動，冒險者排隊搶購，沒空進地城。', body: '週一勇者 −1，但本週花現金的選項多花 1。', mod: { mondayT: -1, payExtra: 1 }, pics: ['merchant:smug', 'hero:happy'], props: ['coins'], bg: 'village', cap: '新手村武器店外大排長龍。' },
-  { id: 'subsidy', kicker: '城內', head: '總務處發放理賠補助　鼓勵留住保戶', lede: '總務處認為近期退保率偏高，撥出一筆週轉金補貼各窗口。', body: '每天營運成本 −1（最低 0），但週一勇者 +1。', mod: { upkeepExtra: -1, mondayT: 1 }, pics: ['king:smug', 'intern:happy'], props: ['coins'], bg: 'castle', cap: '總務處推著金幣車巡視窗口。' },
-  { id: 'holiday', kicker: '生活', head: '魔界三連休　保戶心情大好', lede: '難得的魔界連假，魔物們忙著烤肉野餐，暫時不太計較小細節。', body: '每天保費 +1，突襲門檻提高 1 點。', mod: { incomeBonus: 1, raidOffset: -1 }, pics: ['slime:happy', 'mimic:happy'], props: ['ribbon'], bg: 'dungeon', cap: '史萊姆與寶箱怪在地城廣場野餐。' }
+  { id: 'sale', kicker: '商業', head: '新手村武器大拍賣　勇者荷包大失血', lede: '鐵匠鋪推出買劍送盾活動，冒險者排隊搶購，沒空進地城。', body: '週一勇者 −1，但本週花現金的選項會花得更多。', mod: { mondayT: -1, payExtra: 1 }, pics: ['merchant:smug', 'hero:happy'], props: ['coins'], bg: 'village', cap: '新手村武器店外大排長龍。' },
+  { id: 'subsidy', kicker: '城內', head: '總務處發放理賠補助　鼓勵留住保戶', lede: '總務處認為近期退保率偏高，撥出一筆週轉金補貼各窗口。', body: '每天營運成本 −1，但週一勇者 +1。', mod: { upkeepExtra: -1, mondayT: 1 }, pics: ['king:smug', 'intern:happy'], props: ['coins'], bg: 'castle', cap: '總務處推著金幣車巡視窗口。' },
+  { id: 'holiday', kicker: '生活', head: '魔界三連休　保戶心情大好', lede: '難得的魔界連假，魔物們忙著烤肉野餐，暫時不太計較小細節。', body: '每天保費 +1，而且突襲變少。', mod: { incomeBonus: 1, raidOffset: -1 }, pics: ['slime:happy', 'mimic:happy'], props: ['ribbon'], bg: 'dungeon', cap: '史萊姆與寶箱怪在地城廣場野餐。' }
 ]);
 
 // 節慶頭條只在節慶期間的第 1 週出現；合訂本與續玩存檔要查得到
@@ -540,13 +542,14 @@ function todayKey() {
   return `${y}-${m}-${day}`;
 }
 const DAILY_MODS = L([
-  { id: 'audit_hell', name: '詐保大掃蕩', quota: 12, desc: '每天必出詐保騙子，誤判直接掉 2 位保戶！', fx: { fraudEveryDay: true, misjudgeC: -2 } },
+  { id: 'audit_hell', name: '詐保大掃蕩', quota: 12, desc: '每天必出詐保騙子，誤判會掉更多保戶！', fx: { fraudEveryDay: true, misjudgeC: -2 } },
   { id: 'siege_blitz', name: '圍城急診室', quota: 11, desc: '每天都有「雙案擠窗口」且每晚勇者 +1！', fx: { rushEveryDay: true, nightT: 1 } },
   { id: 'penny_pinch', name: '鐵公雞查帳', quota: 12, desc: '開局現金僅 3G、營運費 2G/天，附贈 2 條法務條款！', fx: { startG: 3, upkeep: 2, freeClauses: 2 } },
-  { id: 'inflation', name: '魔界通膨週', quota: 13, desc: '所有花錢理賠多花 1G，抓詐保罰金加碼 +3G！', fx: { payExtra: 1, fraudCash: 3 } },
+  { id: 'inflation', name: '魔界通膨週', quota: 13, desc: '所有理賠花得更多，抓詐保罰金加碼 +3G！', fx: { payExtra: 1, fraudCash: 3 } },
   { id: 'hero_surge', name: '勇者狂潮', quota: 12, desc: '開局勇者 6（突襲爆表），但每日保費 +1G！', fx: { startT: 6, incomeBonus: 1 } },
-  { id: 'vip_chaos', name: '大戶修羅場', quota: 14, desc: '每天 1 件 VIP 大單（+2G），但拒保多掉 1 位、每晚勇者 +1！', fx: { vipEveryDay: true, denyExtra: 1, nightT: 1 } }
+  { id: 'vip_chaos', name: '大戶修羅場', quota: 14, desc: '每天 1 件 VIP 大單（+2G），但拒保流失更多、每晚勇者 +1！', fx: { vipEveryDay: true, denyExtra: 1, nightT: 1 } }
 ]);
+[IDENTITIES, RELICS, POLICIES, DAILY_MODS, WEEK_NEWS, Object.values(SCHOOLS)].forEach(list => list.forEach(x => ['desc', 'up', 'down', 'body', 'b2', 'b3'].forEach(k => { if (x[k]) x[k] = dirOnly(x[k]); })));
 // 2026-12-11：每天抽兩條特規疊在一起（6 條 → 15 種組合），同一天大家抽到的一樣
 const DAILY_PAIRS = DAILY_MODS.flatMap((a, i) => DAILY_MODS.slice(i + 1).map(b => [a, b]));
 function mergeMods(a, b) {
@@ -1288,8 +1291,8 @@ function clearToasts() {
   const el = $('toastBanner');
   if (el) { el.className = 'toast-banner hidden'; el.innerHTML = ''; }
 }
-function showToast(tag, title, sub = '') {
-  toastQueue.push({ tag, title, sub });
+function showToast(tag, title, sub = '', meta = false) {
+  toastQueue.push({ tag, title, sub: meta ? sub : dirOnly(sub) });
   if (!toastTimer) pumpToast();
 }
 function pumpToast() {
@@ -1539,12 +1542,12 @@ const SIEGE_WAVES = L([
   }
 ]);
 const MATE_TXT = L({
-  steal: '隔壁窗口的會計骷髏探頭過來：「下一位 {0} 那件我幫你辦，抽 1G 手續費。」',
+  steal: '隔壁窗口的會計骷髏探頭過來：「下一位 {0} 那件我幫你辦，抽點手續費。」',
   stealL: '我自己來', stealLA: '會計骷髏聳聳肩，喀啦喀啦地縮回隔壁。',
   stealR: '交給他辦', stealRA: '會計骷髏把 {0} 領走了。那件今天不歸你管。',
   dump: '隔壁窗口的史萊姆實習生把一張申請書推過來：「這件我搞不定……幫我辦，我請你喝黏液咖啡。」',
   dumpL: '推回去', dumpLA: '實習生黏答答地把申請書拖回去，哭得桌面都濕了。',
-  dumpR: '收下', dumpRA: '實習生塞給你一杯黏液咖啡和 1G。那張申請書排到你的下一件。'
+  dumpR: '收下', dumpRA: '實習生塞給你一杯黏液咖啡和一點零錢。那張申請書排到你的下一件。'
 });
 const MATE_OK = new Set(['arc', 'raid', 'fraud', 'rare']);
 // 2026-12-11 最終決戰改三關：前兩關花保戶／現金／準備金／專案盟友換勇者下降，第三關才是原本的結局選擇
@@ -1650,7 +1653,7 @@ function openRelicModal(isOnboarding, summaryHtml = '', rerolled = false, prevId
 
   $('relicIssue').textContent = isOnboarding ? T('首日下班配給') : T('第 {0} 週結算', state.week - 1);
   $('relicDate').textContent = isOnboarding ? T('第 1 週・週一下班') : T('週五打烊後');
-  $('relicSummary').innerHTML = summaryHtml;
+  $('relicSummary').innerHTML = dirOnly(summaryHtml);
   $('relicPrompt').textContent = isOnboarding
     ? T('總務處核發新人文具，挑選一件擺上理賠窗口：')
     : T('本週結算完畢，挑選一件新的辦公桌小物：');
@@ -1817,7 +1820,7 @@ function startWeek() {
   const bonus = 2 + mod('directiveBonus') + (hasRelic('knife') ? 2 : 0);
   const fc = forecastClauses();
   const fcHtml = (state.week > 1 && fc.length) ? `<p><b>${T('本週理賠風向：')}</b>${fc.join('、')}</p>` : '';
-  $('weekBody').innerHTML = `${state.lastWeekNote}<p class="np-lead">${n.body}</p>${phaseHtml}${fcHtml}
+  $('weekBody').innerHTML = `${dirOnly(state.lastWeekNote)}<p class="np-lead">${n.body}</p>${dirOnly(phaseHtml)}${fcHtml}
     <div class="np-box directive"><b>${T('週五要交 {0}G 軍費', weekQuota())}</b></div>`;
 
   setupWeekClauseOffer();
@@ -1914,7 +1917,7 @@ function renderClausePicker() {
     const k = state.weekOffer.picks[0];
     box.innerHTML = `<p><b>${T('法務部進修（選修）')}</b> <small>${T('（花費現金 1 提前學會，或略過）')}</small></p>`;
     [
-      { k, name: T('進修「{0}」（現金 −1）', CLAUSES[k].name), desc: CLAUSES[k].desc },
+      { k, name: dirOnly(T('進修「{0}」（現金 −1）', CLAUSES[k].name)), desc: CLAUSES[k].desc },
       { k: null, name: T('專心上班，暫不進修'), desc: '' }
     ].forEach(o => {
       const b = document.createElement('button');
@@ -2352,7 +2355,7 @@ function showCard() {
 
   const afterEl = $('cardAfter');
   if (state.weekOpenNote) {
-    afterEl.innerHTML = state.weekOpenNote;
+    afterEl.innerHTML = dirOnly(state.weekOpenNote);
     afterEl.classList.remove('hidden');
     state.weekOpenNote = '';
   } else {
@@ -2541,13 +2544,13 @@ function applyRelicModifiers(fx, opt, isFraudAction) {
     fx.g += 1;
     state.abacusLeft -= 1;
     popId = 'abacus';
-    notes.push(T('【哥布林算盤】省下 1 點現金支出'));
+    notes.push(T('【哥布林算盤】省下一些現金'));
   }
   if (!isFraudAction && fx.c < 0 && hasRelic('skull') && state.skullLeft > 0) {
     fx.c += 1;
     state.skullLeft -= 1;
     popId = 'skull';
-    notes.push(T('【骷髏紙鎮】壓住文件，少退保 1 位魔物'));
+    notes.push(T('【骷髏紙鎮】壓住文件，留住了差點退保的魔物'));
   }
   if (opt.viaClause && hasRelic('inkPad')) {
     fx.g = (fx.g || 0) + 1;
@@ -2860,7 +2863,7 @@ function choose(side, stampPt = null) {
     const dayName = DAY_NAMES[state.day];
     const quota = weekQuota();
     const quotaNote = state.m.g >= quota ? T('週五軍費已湊齊！') : T('週五還差 {0}G', quota - state.m.g);
-    const nightBits = [T('現金 {0}', net >= 0 ? `+${net}` : `−${-net}`), nightMarch ? T('勇者 +{0}', nightMarch) : '', quotaNote].filter(Boolean).join('　');
+    const nightBits = [net ? T('現金 {0}', net > 0 ? '↑' : '↓') : '', nightMarch ? T('勇者 +{0}', nightMarch) : '', quotaNote].filter(Boolean).join('　');
     metaHtml += `<span class="night"><b>${T('【{0}打烊】', dayName)}</b>${nightBits}</span>`;
     if (lostAtNight) metaHtml += `<span class="cont">${T('金庫見底了……準備收拾東西。')}</span>`;
   } else if (lost) {
@@ -2869,7 +2872,7 @@ function choose(side, stampPt = null) {
 
   const afterEl = $('cardAfter');
   holdMeters = false;
-  afterEl.innerHTML = (side === 'intern' ? '' : ledgerHtml(before, mid)) + (storyHtml ? `<div class="after-story">${storyHtml}</div>` : '') + (metaHtml ? `<div class="after-meta">${metaHtml}</div>` : '');
+  afterEl.innerHTML = (side === 'intern' ? '' : ledgerHtml(before, mid)) + (storyHtml ? `<div class="after-story">${dirOnly(storyHtml)}</div>` : '') + (metaHtml ? `<div class="after-meta">${dirOnly(metaHtml)}</div>` : '');
   afterEl.classList.remove('hidden');
 
   checkInstantGoals();
@@ -3080,7 +3083,7 @@ function spawnDelta(k, d) {
   const pop = document.createElement('span');
   pop.className = `delta-pop ${(k === 't' ? d < 0 : d > 0) ? 'pos' : 'neg'}`;
   pop.dataset.d = d; pop.dataset.at = performance.now();
-  pop.textContent = `${d > 0 ? '+' : '−'}${Math.abs(d)}`;
+  pop.textContent = d > 0 ? '↑' : '↓';
   meter.appendChild(pop);
   setTimeout(() => pop.remove(), 1500);
 }
@@ -3109,7 +3112,7 @@ function ledgerHtml(a, b) {
   return `<div class="ledger">${['g', 'c', 't'].map(k => {
     const d = b[k] - a[k];
     const tone = !d ? 'same' : ((k === 't' ? d < 0 : d > 0) ? 'pos' : 'neg');
-    return `<span class="${tone}" title="${METER_NAME[k]}"><svg><use href="#${METER_ICON[k]}"/></svg><b>${!d ? '±0' : `${d > 0 ? '+' : '−'}${Math.abs(d)}`}</b></span>`;
+    return `<span class="${tone}" title="${METER_NAME[k]}"><svg><use href="#${METER_ICON[k]}"/></svg><b>${!d ? '－' : (d > 0 ? '↑' : '↓')}</b></span>`;
   }).join('')}</div>`;
 }
 
@@ -3172,9 +3175,9 @@ function renderMeterText() {
   $('e-g').textContent = short > 0 ? T('週五還差 {0}', short) : T('週五夠交了');
   $('e-g').className = `effect${short > 0 ? '' : ' pos'}`;
   $('e-g').title = T('週五打烊要交 {0}G 給魔王，不夠就被開除。平常歸零也會被開除。', quota);
-  $('e-c').textContent = net >= 0 ? T('每晚賺 {0}', net) : T('每晚賠 {0}', -net);
+  $('e-c').textContent = net >= 0 ? (net ? T('每晚進帳') : T('每晚打平')) : T('每晚虧錢');
   $('e-c').className = `effect${net > 0 ? ' pos' : (net < 0 ? ' neg' : '')}`;
-  $('e-c').title = T('保戶越多，每晚收越多保費。今晚收 {0}G、開銷 {1}G。保戶跑光就倒閉。', income(), upkeep());
+  $('e-c').title = T('保戶越多，每晚收越多保費。保戶跑光就倒閉。');
   $('e-t').textContent = rc ? T('每天突襲 {0} 件', rc) : T('滿 10 就輸');
   $('e-t').className = `effect${rc > 0 ? ' neg' : ''}`;
   $('e-t').title = mod('noRaids') ? T('這週不會突襲。滿 10 就打進公司，遊戲結束。') : T('{0} 以上每天都來突襲。滿 10 就打進公司，遊戲結束。', raidFrom());
@@ -3227,7 +3230,7 @@ function renderGoals() {
     const claimed = state.claimedGoals && state.claimedGoals.has(g.id);
     const ok = claimed || g.check(state);
     const cls = claimed ? 'claimed' : (ok ? 'done' : '');
-    return `<span class="${cls}" title="${g.instant ? T('達成當下立即領獎：現金+1・準備金+3・藍章+1') : T('第二週週五結算時判定')}">${g.text}</span>`;
+    return `<span class="${cls}" title="${g.instant ? dirOnly(T('達成當下立即領獎：現金+1・準備金+3・藍章+1')) : T('第二週週五結算時判定')}">${g.text}</span>`;
   }).join('')}`;
   updateTraySummary();
 }
@@ -3240,7 +3243,7 @@ function renderTop() {
   const cl = state.learned.size
     ? T('法務藍章：已學 {0} 條（遇漏洞免費打臉 +1G）', state.learned.size)
     : T('法務藍章：尚未學會任何條款');
-  $('activeClause').textContent = cl;
+  $('activeClause').textContent = dirOnly(cl);
   $('leftToday').textContent = T('今天還有 {0} 件', state.queue.length);
 }
 
@@ -3752,7 +3755,7 @@ function claimMail() {
   saveOffice();
   const ups = gainXp(MAIL_REWARD.xp);
   SFX.goal();
-  showToast(T('魔王來函'), T('年終獎金 +{0}・年資 +{1}', MAIL_REWARD.cash, MAIL_REWARD.xp), ups.length ? T('升職！現在是「{0}」', ups[ups.length - 1].title) : T('魔王：「下不為例。」'));
+  showToast(T('魔王來函'), T('年終獎金 +{0}・年資 +{1}', MAIL_REWARD.cash, MAIL_REWARD.xp), ups.length ? T('升職！現在是「{0}」', ups[ups.length - 1].title) : T('魔王：「下不為例。」'), true);
   renderIntro();
 }
 
