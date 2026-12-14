@@ -8268,3 +8268,29 @@ html[data-lang="en"] .yokai-appear-card .yokai-appear-line { font-size: 13px; li
 html[data-lang="en"] .yokai-appear-card .yokai-appear-rule { font-size: 11.5px; line-height: 1.4; }
 html[data-lang="en"] .dawn-card .victory-badge { margin-left: 24px; }
 html[data-lang="en"] .yokai-rule-copy b { margin-right: 0.35em; }
+
+/* 新手教學：練習關只留盤面、說明與「結界發動」 */
+.app-shell .tut-msg { font-size: 14.5px; line-height: 1.55; }
+.app-shell.has-coach .cat-dialogue-bar,
+.app-shell.is-early :is(.brush-switch, #itemBtn),
+.app-shell.is-drill :is(.toolbar-upper, #hintBtn, .stage-subtitle, .status-pill) { display: none; }
+.app-shell .tutorial-coach { min-height: 106px; }
+.app-shell.is-early .tap-legend { margin: 0 auto; }
+.act-btn.hint-btn.tut-spotlight, .yokai-rule-bar.tut-spotlight { box-shadow: 0 0 0 3px #ffd875, 0 0 20px rgba(255, 216, 117, 0.75) !important; }
+/* 符紙下緣的小點 */
+.fuda-pips .pip { fill: var(--fuda-bg); stroke: var(--fuda-ink); stroke-width: 1.2; }
+.fuda-pips .pip.on { fill: var(--fuda-ink); }
+.fuda-pips .pip.over { fill: #d4232f; stroke: #d4232f; }
+/* 法則頁：三步驟圖解 */
+#rulesOverlay .rule-step { display: flex; gap: 12px; align-items: flex-start; }
+#rulesOverlay .rule-step + .rule-step { margin-top: 12px; padding-top: 12px; border-top: 1.5px dashed rgba(60, 42, 26, 0.35); }
+#rulesOverlay .rule-step .rule-diagram { flex: 0 0 84px; }
+#rulesOverlay .rule-step .rule-hero-text { flex: 1; min-width: 0; }
+#rulesOverlay .rule-grid-demo { fill: none; stroke: rgba(241, 232, 210, 0.3); stroke-width: 1; }
+#rulesOverlay .rule-grid-demo.in { fill: rgba(230, 57, 70, 0.32); }
+#rulesOverlay .rule-step .rule-num-demo { font-size: 17px; }
+#rulesOverlay .rule-step .rule-line-demo { stroke-linecap: round; }
+#rulesOverlay .rule-think { margin: 8px 0; }
+#rulesOverlay .rule-sec { margin: 12px 2px 7px; font-family: var(--hand); font-size: 17px; color: #faf1d8; }
+#rulesOverlay .rule-more-box { margin: 10px 0 2px; }
+#rulesOverlay .rule-more-box summary { padding: 8px 4px; font-family: var(--hand); font-size: 16px; color: #faf1d8; cursor: pointer; }

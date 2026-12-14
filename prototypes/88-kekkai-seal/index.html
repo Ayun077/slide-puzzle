@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&family=Shippori+Mincho:wght@600;700;800&family=LXGW+WenKai+TC:wght@700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=115" />
+  <link rel="stylesheet" href="style.css?v=116" />
 </head>
 <body data-theme="kachiiro-yakou">
   <!-- Shared Atmospheric Altar Backdrop (Rotating Japanese Compass + Drifting Spirit Dust) -->
@@ -250,7 +250,7 @@
           </div>
           <h1 class="stage-title" id="stageTitle">末班車的紅線</h1>
           <span class="status-pill" id="statusPill">佈陣中</span>
-          <p class="stage-subtitle" id="stageSubtitle">點選格子劃定封印區，以單一閉合紅線封住妖怪</p>
+          <p class="stage-subtitle" id="stageSubtitle">讓每張符紙都蓋上章</p>
         </div>
       </section>
       <div class="top-actions">
@@ -289,7 +289,7 @@
       <img class="tut-avatar" src="assets/sumimaru.png" alt="墨丸" />
       <div class="tut-body">
         <div class="tut-head">
-          <span class="tut-step-badge" id="tutStepBadge">教學 1/4</span>
+          <span class="tut-step-badge" id="tutStepBadge">練習</span>
           <button class="tut-skip-btn" id="tutSkipBtn" type="button">略過教學</button>
         </div>
         <div class="tut-msg" id="tutMsg"></div>
@@ -311,9 +311,9 @@
           <button class="bs-btn" type="button" data-brush="memo">記號</button>
         </div>
         <div class="tap-legend" id="tapLegend" aria-label="點格子的順序">
-          <span class="tap-step"><span class="brush-mark mark-seal"></span>封印</span>
+          <span class="tap-step"><span class="brush-mark mark-seal"></span>圈</span>
           <span class="tap-arrow">→</span>
-          <span class="tap-step"><span class="brush-mark mark-safe"></span>安全</span>
+          <span class="tap-step"><span class="brush-mark mark-safe"></span>不圈</span>
           <span class="tap-arrow">→</span>
           <span class="tap-step">清空</span>
         </div>
@@ -589,73 +589,101 @@
   <div class="overlay" id="rulesOverlay">
     <div class="modal-card washi-card rules-card">
       <div class="modal-header">
-        <h2>結界法則圖鑑</h2>
+        <h2>結界法則</h2>
         <button class="icon-btn seal-close" id="closeRulesBtn" type="button" aria-label="關閉">✕</button>
       </div>
       <div class="rules-body">
-        <div class="rule-hero">
-          <svg class="rule-diagram" viewBox="0 0 120 90" width="106" height="80">
-            <rect x="28" y="14" width="64" height="62" class="rule-cell-demo" />
-            <line x1="28" y1="14" x2="92" y2="14" class="rule-line-demo" />
-            <line x1="92" y1="14" x2="92" y2="76" class="rule-line-demo" />
-            <line x1="28" y1="76" x2="92" y2="76" class="rule-line-demo" />
-            <text x="60" y="47" class="rule-num-demo">3</text>
-          </svg>
-          <div class="rule-hero-text">
-            <strong>核心法則：點格成線 ＋ 蓋印發動</strong>
-            <p data-i18n>點一下格子劃為「封印區」，再點一下標成「安全區」，第三下清空；封印區外圍會自動連成紅線。形成<strong>單一閉合紅線</strong>後，按下方 <strong>結界發動</strong> 印章！</p>
-            <p class="rule-sub" data-i18n>格子上的<strong>符紙</strong>是釘住結界的鎮符，數字＝它要被紅線<strong>壓住幾條邊</strong>：壓太少，妖怪會從那裡撐開結界；壓太多，符紙會被勒破。剛好時蓋上朱印，每張符都蓋印，結界才穩——光圈住妖怪不夠。</p>
+        <div class="rule-hero rule-steps">
+          <div class="rule-step">
+            <svg class="rule-diagram" viewBox="0 0 92 92" width="84" height="84" aria-hidden="true"><rect x="4" y="4" width="28" height="28" class="rule-grid-demo" /><rect x="32" y="4" width="28" height="28" class="rule-grid-demo" /><rect x="60" y="4" width="28" height="28" class="rule-grid-demo" /><rect x="4" y="32" width="28" height="28" class="rule-grid-demo in" /><rect x="32" y="32" width="28" height="28" class="rule-grid-demo in" /><rect x="60" y="32" width="28" height="28" class="rule-grid-demo" /><rect x="4" y="60" width="28" height="28" class="rule-grid-demo" /><rect x="32" y="60" width="28" height="28" class="rule-grid-demo" /><rect x="60" y="60" width="28" height="28" class="rule-grid-demo" /><line x1="4" y1="32" x2="32" y2="32" class="rule-line-demo" /><line x1="4" y1="60" x2="32" y2="60" class="rule-line-demo" /><line x1="4" y1="32" x2="4" y2="60" class="rule-line-demo" /><line x1="32" y1="32" x2="60" y2="32" class="rule-line-demo" /><line x1="32" y1="60" x2="60" y2="60" class="rule-line-demo" /><line x1="60" y1="32" x2="60" y2="60" class="rule-line-demo" /></svg>
+            <div class="rule-hero-text">
+              <strong>一、點格子，紅線自己圍</strong>
+              <p data-i18n>點一下＝圈進來，再點一下＝標記不圈，第三下清掉。妖怪一定在裡面，有「避」字的貓一定在外面，都已經幫你定好了。</p>
+            </div>
+          </div>
+          <div class="rule-step">
+            <svg class="rule-diagram" viewBox="0 0 92 92" width="84" height="84" aria-hidden="true"><rect x="4" y="4" width="28" height="28" class="rule-grid-demo" /><rect x="32" y="4" width="28" height="28" class="rule-grid-demo" /><rect x="60" y="4" width="28" height="28" class="rule-grid-demo" /><rect x="4" y="32" width="28" height="28" class="rule-grid-demo in" /><rect x="32" y="32" width="28" height="28" class="rule-grid-demo in" /><rect x="60" y="32" width="28" height="28" class="rule-grid-demo in" /><rect x="4" y="60" width="28" height="28" class="rule-grid-demo" /><rect x="32" y="60" width="28" height="28" class="rule-grid-demo" /><rect x="60" y="60" width="28" height="28" class="rule-grid-demo" /><line x1="4" y1="32" x2="32" y2="32" class="rule-line-demo" /><line x1="4" y1="60" x2="32" y2="60" class="rule-line-demo" /><line x1="4" y1="32" x2="4" y2="60" class="rule-line-demo" /><line x1="32" y1="32" x2="60" y2="32" class="rule-line-demo" /><line x1="32" y1="60" x2="60" y2="60" class="rule-line-demo" /><line x1="60" y1="32" x2="88" y2="32" class="rule-line-demo" /><line x1="60" y1="60" x2="88" y2="60" class="rule-line-demo" /><line x1="88" y1="32" x2="88" y2="60" class="rule-line-demo" /><text x="46" y="47" class="rule-num-demo">2</text><text x="74" y="47" class="rule-num-demo">3</text><text x="18" y="19" class="rule-num-demo">1</text><text x="74" y="75" class="rule-num-demo">1</text></svg>
+            <div class="rule-hero-text">
+              <strong>二、數字＝這格四邊有幾條紅線</strong>
+              <p data-i18n>有圈、沒圈的格子<strong>都要算</strong>，盤面最外緣那條邊也算。條數對了，符紙就會蓋章。符紙下面的小點：實心是已經有的線，空心是還缺的，紅色是多出來的。</p>
+            </div>
+          </div>
+          <div class="rule-step">
+            <svg class="rule-diagram" viewBox="0 0 92 92" width="84" height="84" aria-hidden="true"><rect x="4" y="4" width="28" height="28" class="rule-grid-demo" /><rect x="32" y="4" width="28" height="28" class="rule-grid-demo in" /><rect x="60" y="4" width="28" height="28" class="rule-grid-demo" /><rect x="4" y="32" width="28" height="28" class="rule-grid-demo" /><rect x="32" y="32" width="28" height="28" class="rule-grid-demo in" /><rect x="60" y="32" width="28" height="28" class="rule-grid-demo in" /><rect x="4" y="60" width="28" height="28" class="rule-grid-demo" /><rect x="32" y="60" width="28" height="28" class="rule-grid-demo in" /><rect x="60" y="60" width="28" height="28" class="rule-grid-demo" /><line x1="32" y1="4" x2="60" y2="4" class="rule-line-demo" /><line x1="32" y1="4" x2="32" y2="32" class="rule-line-demo" /><line x1="60" y1="4" x2="60" y2="32" class="rule-line-demo" /><line x1="32" y1="32" x2="32" y2="60" class="rule-line-demo" /><line x1="60" y1="32" x2="88" y2="32" class="rule-line-demo" /><line x1="60" y1="60" x2="88" y2="60" class="rule-line-demo" /><line x1="88" y1="32" x2="88" y2="60" class="rule-line-demo" /><line x1="32" y1="88" x2="60" y2="88" class="rule-line-demo" /><line x1="32" y1="60" x2="32" y2="88" class="rule-line-demo" /><line x1="60" y1="60" x2="60" y2="88" class="rule-line-demo" /></svg>
+            <div class="rule-hero-text">
+              <strong>三、圈起來的要連成一塊</strong>
+              <p data-i18n>中間不能有洞，也不能只有角碰到角。每張符紙都蓋章之後，按<strong>結界發動</strong>就過關。</p>
+            </div>
           </div>
         </div>
 
+        <div class="rule-item rule-think">
+          <div>
+            <div class="rule-item-title">卡住的時候，從這裡看</div>
+            <div class="rule-item-desc"><div data-i18n><strong>0</strong>：它四邊都沒有線，旁邊的格子跟它一樣，通常全都不圈。</div><div data-i18n><strong>角落的 3</strong>：一定要圈，不圈湊不到 3 條。</div><div data-i18n><strong>角落的 1</strong>：一定不圈，圈了至少 2 條。</div><div data-i18n>還是看不出來，就按「天眼通」，它會說明原因。</div></div>
+          </div>
+        </div>
+
+        <h3 class="rule-sec">盤面上的其他東西</h3>
         <div class="rule-grid">
           <div class="rule-item">
             <div class="rule-icon-box" id="ruleIconYokai"></div>
             <div>
-              <div class="rule-item-title">各類日本妖怪（1×1～3×3）</div>
-              <div class="rule-item-desc" data-i18n>整隻妖怪必須完整包在<strong>紅線內部</strong>，開局就自動封好，不用再點。</div>
+              <div class="rule-item-title">妖怪</div>
+              <div class="rule-item-desc" data-i18n>開局就幫你圈好了，不用再點。有的妖怪很大，會佔好幾格。</div>
             </div>
           </div>
           <div class="rule-item">
             <div class="rule-icon-box" id="ruleIconCat"></div>
             <div>
-              <div class="rule-item-title">式神黑貓「墨丸」與貓形式神（避）</div>
-              <div class="rule-item-desc" data-i18n>墨丸和牠剪出來的紙貓式神都必須留在<strong>紅線外部</strong>，開局就自動標成安全區。</div>
+              <div class="rule-item-title">墨丸和紙貓（避）</div>
+              <div class="rule-item-desc" data-i18n>一定留在紅線外面，開局就幫你標好了。</div>
             </div>
           </div>
           <div class="rule-item">
             <div class="rule-icon-box" id="ruleIconTorii"></div>
             <div>
-              <div class="rule-item-title">注連繩鳥居（金色門框）</div>
-              <div class="rule-item-desc" data-i18n>紅線<strong>必須通過</strong>這條邊界。</div>
+              <div class="rule-item-title">鳥居（金色門框）</div>
+              <div class="rule-item-desc" data-i18n>紅線<strong>一定要走</strong>這條邊：兩側的格子一個圈、一個不圈。在盤面最外緣的話，裡面那格一定要圈。</div>
             </div>
           </div>
           <div class="rule-item">
             <div class="rule-icon-box" id="ruleIconWater"></div>
             <div>
-              <div class="rule-item-title">水流禁區（青色 ✕）</div>
-              <div class="rule-item-desc" data-i18n>紅線<strong>絕對不可</strong>經過這條邊界。</div>
+              <div class="rule-item-title">水流（青色 ✕）</div>
+              <div class="rule-item-desc" data-i18n>這條邊<strong>不能有</strong>紅線：兩側的格子要嘛都圈，要嘛都不圈。</div>
             </div>
           </div>
           <div class="rule-item">
             <div class="rule-icon-box" id="ruleIconFox"></div>
             <div>
-              <div class="rule-item-title">狐面假符（紫色 ≠）</div>
-              <div class="rule-item-desc" data-i18n>狐妖幻術！實際紅線數<strong>不等於</strong>顯示數字。</div>
+              <div class="rule-item-title">狐面符（紫色 ≠）</div>
+              <div class="rule-item-desc" data-i18n>它在說謊。紅線條數幾條都行，就是<strong>不能等於</strong>它寫的數字。</div>
             </div>
           </div>
           <div class="rule-item">
             <div class="rule-icon-box" id="ruleIconLink"></div>
             <div>
-              <div class="rule-item-title">結緣符・斷緣符（紅繩繩結）</div>
-              <div class="rule-item-desc" data-i18n>紅繩綁住的兩格<strong>同在圈內或同在圈外</strong>；繩子中間斷開的紫色斷緣符，兩格<strong>一內一外</strong>。第三章「亂綁的緣結繩」首次登場，每日急件與無盡委託第 4 夜起也會出現。</div>
+              <div class="rule-item-title">紅繩</div>
+              <div class="rule-item-desc" data-i18n>綁在一起的兩格，<strong>要圈就一起圈</strong>。繩子中間斷掉的（紫色）相反：<strong>一個圈、一個不圈</strong>。</div>
             </div>
           </div>
           <div class="rule-item">
+            <div class="rule-icon-box rule-icon-seal" aria-hidden="true">術</div>
+            <div>
+              <div class="rule-item-title">妖術</div>
+              <div class="rule-item-desc" data-i18n>有些妖怪會多加一條規矩，寫在盤面上方，點一下看完整說明。每日急件與無盡委託可能一次出現兩隻妖怪，兩條規矩都要做到。</div>
+            </div>
+          </div>
+        </div>
+        <details class="rule-more-box">
+          <summary>失誤、朱印、記號筆與道具</summary>
+          <div class="rule-grid">
+          <div class="rule-item">
             <div class="rule-icon-box" id="ruleIconFlame"></div>
             <div>
-              <div class="rule-item-title">發動失敗、靈火與天眼通</div>
-              <div class="rule-item-desc" data-i18n>紅線閉合但不符法則時發動，<strong>算一次失誤</strong>（紅線沒閉合不算）；失誤就拿不到「一次封好」的獎勵與每日朱印。天眼通每關免費一次，之後每次消耗 30 勾玉。<strong>靈火只在夜巡（無盡委託）才有</strong>：三盞，失誤一次滅一盞，滅光就從第 1 夜重來，可以先到事務所請一張「續命符」。</div>
+              <div class="rule-item-title">失誤、靈火與天眼通</div>
+              <div class="rule-item-desc" data-i18n>紅線連成一塊、但還有規則沒做到就發動，<strong>算一次失誤</strong>，會拿不到「一次封好」的獎勵。天眼通前 5 話不限次數，之後每關免費一次，再用要 30 勾玉；用過就不算「一次封好」。<strong>靈火只有夜巡才有</strong>：三盞，失誤一次滅一盞，滅光就從第 1 夜重來。</div>
             </div>
           </div>
           <div class="rule-item">
@@ -669,18 +697,18 @@
             <div class="rule-icon-box rule-icon-seal" aria-hidden="true">記</div>
             <div>
               <div class="rule-item-title">記號筆（盤面左下角）</div>
-              <div class="rule-item-desc" data-i18n>切到「記號」之後，點空格會留下<strong>？（還在猜）</strong>，再點變成<strong>釘（已確定）</strong>——釘住的格子墨筆塗不到，不怕拖曳時手滑改掉；點符紙則是把<strong>數過的數字劃掉</strong>。記號不進判定、不扣勾玉、也不算失誤，過關後自動收起。</div>
+              <div class="rule-item-desc" data-i18n>切到「記號」之後，點空格會留下<strong>？</strong>（還在猜），再點變成<strong>釘子</strong>（已確定，墨筆塗不到）；點符紙可以把數過的劃掉。記號只給自己看，不影響過關。</div>
             </div>
           </div>
           <div class="rule-item">
             <div class="rule-icon-box rule-icon-seal" aria-hidden="true">具</div>
             <div>
-              <div class="rule-item-title">隨身道具（盤面右下角「道具」）</div>
-              <div class="rule-item-desc" data-i18n><strong>身代紙人</strong>替你擋下一次發動失敗（不算失誤）；<strong>照膽鏡</strong>只說「現在有幾格塗錯」，不說是哪幾格；<strong>淨鹽</strong>把塗錯的格子洗回空白，但不會告訴你正解。道具不算天眼通，不過價錢都比「一次封好」的獎勵貴——是拿來救急的，不是拿來刷勾玉的。到事務所「道具」分頁補貨。</div>
+              <div class="rule-item-title">道具（盤面右下角）</div>
+              <div class="rule-item-desc" data-i18n><strong>身代紙人</strong>替你擋下一次失誤；<strong>照膽鏡</strong>告訴你現在塗錯幾格；<strong>淨鹽</strong>把塗錯的格子洗回空白。到事務所「道具」分頁補貨。</div>
             </div>
           </div>
         </div>
-        <p class="rules-yokai-note" data-i18n>部分妖怪會施展<strong>妖術</strong>，帶來額外規則，大妖的妖術特別難纏。妖怪現身時與盤面上方的「妖術」欄會說明內容。每日急件與無盡委託還會出現<strong>雙妖同陣</strong>：兩隻妖怪要關進同一個結界，兩條妖術都得成立。</p>
+        </details>
       </div>
       <div class="rules-actions">
         <button class="secondary-btn" id="replayTutorialBtn" type="button">重看新手教學</button>
@@ -721,10 +749,10 @@
   <script src="poke-sfx.js?v=2"></script>
   <script src="audio.js?v=19"></script>
   <script src="platform.js?v=4"></script>
-  <script src="game.js?v=115"></script>
+  <script src="game.js?v=116"></script>
   <script src="cloud.js?v=3"></script>
-  <script src="i18n/en.js?v=66"></script>
-  <script src="i18n/ja.js?v=65"></script>
+  <script src="i18n/en.js?v=67"></script>
+  <script src="i18n/ja.js?v=66"></script>
   <script src="i18n/i18n.js?v=7"></script>
 </body>
 </html>
