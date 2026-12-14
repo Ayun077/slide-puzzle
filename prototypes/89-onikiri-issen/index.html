@@ -38,6 +38,13 @@
     <main class="stage-wrap">
       <canvas id="battle-canvas"></canvas>
       <div class="phase-pill" id="phase-pill">拔刀回合</div>
+      <div class="tut-banner" id="tut-banner" hidden>
+        <div class="tut-head">
+          <span class="tut-step" id="tut-step">教學 1/4</span>
+          <button type="button" class="tut-skip" id="btn-skip-tut">跳過教學</button>
+        </div>
+        <p class="tut-text" id="tut-text"></p>
+      </div>
       <div class="ougi-banner" id="ougi-banner" aria-hidden="true">
         <span class="ougi-sub" id="ougi-sub">三連奧義</span>
         <strong class="ougi-title" id="ougi-title">奧義・一閃</strong>
@@ -109,7 +116,20 @@
             </div>
           </div>
         </div>
-        <button type="button" class="primary-btn" id="btn-start">拔刀討伐（8 戰）</button>
+        <div class="title-actions">
+          <button type="button" class="primary-btn" id="btn-tutorial">新手教學（4 步實戰秒懂）</button>
+          <button type="button" class="secondary-btn" id="btn-start">直接拔刀討伐（8 戰）</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Story Cut-In Overlay -->
+    <div class="overlay" id="overlay-story" hidden>
+      <div class="panel story-panel">
+        <div class="seal-mark" id="story-act">第一幕・宵闇</div>
+        <h2 class="story-speaker" id="story-speaker">無名浪人・蒼刃</h2>
+        <p class="story-line" id="story-line"></p>
+        <button type="button" class="primary-btn" id="btn-story-next">拔刀迎戰</button>
       </div>
     </div>
 

@@ -395,6 +395,7 @@ html, body {
 
 /* Bottom Geometric Action-RPG Dock */
 .thumb-dock {
+  position: relative;
   flex: 0 0 auto;
   min-height: 174px;
   padding: 8px 10px 10px;
@@ -402,6 +403,27 @@ html, body {
   display: flex;
   flex-direction: column;
   justify-content: center;
+}
+
+.thumb-dock::before,
+.thumb-dock::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  width: 14px;
+  height: 14px;
+  border-top: 2px solid var(--line-strong);
+  pointer-events: none;
+}
+
+.thumb-dock::before {
+  left: 4px;
+  border-left: 2px solid var(--line-strong);
+}
+
+.thumb-dock::after {
+  right: 4px;
+  border-right: 2px solid var(--line-strong);
 }
 
 .player-dock {
@@ -430,9 +452,9 @@ html, body {
   position: relative;
   height: 102px;
   padding: 6px 5px 8px;
-  background: var(--card-bg);
+  background: linear-gradient(180deg, #1a2234 0%, var(--card-bg) 100%);
   border: 1.5px solid var(--line-strong);
-  outline: 1px solid rgba(255, 255, 255, 0.08);
+  outline: 1px solid rgba(255, 255, 255, 0.12);
   outline-offset: -4px;
   color: var(--ink);
   display: flex;
@@ -527,7 +549,7 @@ html, body {
   width: 68px;
   height: 68px;
   border: 2px solid var(--gold);
-  background: linear-gradient(135deg, rgba(245, 166, 35, 0.22), rgba(223, 53, 39, 0.16));
+  background: linear-gradient(135deg, rgba(245, 166, 35, 0.28), rgba(223, 53, 39, 0.2));
   color: var(--ink);
   transform: rotate(45deg);
   display: flex;
@@ -535,6 +557,15 @@ html, body {
   justify-content: center;
   cursor: pointer;
   transition: transform 80ms ease;
+}
+
+.stolen-btn::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1.5px solid rgba(255, 224, 102, 0.7);
+  transform: rotate(45deg);
+  pointer-events: none;
 }
 
 .stolen-btn:active:not(:disabled) { transform: rotate(45deg) scale(0.93); }
@@ -782,6 +813,107 @@ html, body {
 }
 
 .primary-btn:active { transform: scale(0.97); }
+
+.title-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.secondary-btn {
+  width: 100%;
+  min-height: 44px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--bg-elev);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: transform 80ms ease;
+}
+
+.secondary-btn:active { transform: scale(0.97); }
+
+/* Tutorial Spotlight Banner & Highlights */
+.tut-banner {
+  position: absolute;
+  top: 34px;
+  left: 10px;
+  right: 10px;
+  padding: 9px 11px;
+  background: rgba(8, 11, 18, 0.94);
+  border: 1.8px solid var(--gold);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+  z-index: 8;
+}
+
+.tut-banner[hidden] { display: none; }
+
+.tut-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.tut-step {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--gold);
+  letter-spacing: 0.08em;
+}
+
+.tut-skip {
+  font-size: 11px;
+  padding: 2px 8px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.tut-text {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #f3f5f8;
+}
+
+.tut-highlight {
+  position: relative;
+  z-index: 6;
+  box-shadow: 0 0 0 2px #ffffff, 0 0 18px rgba(245, 166, 35, 0.9) !important;
+  animation: tutPulse 0.75s ease-in-out infinite alternate !important;
+}
+
+.tut-dim {
+  opacity: 0.28 !important;
+}
+
+@keyframes tutPulse {
+  from { filter: brightness(1); }
+  to { filter: brightness(1.22); }
+}
+
+/* Story Cut-In Panel */
+.story-panel {
+  border-color: var(--gold);
+}
+
+.story-speaker {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+
+.story-line {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink);
+  margin-bottom: 18px;
+}
 
 .panel-title, .result-title {
   font-family: var(--font-serif);

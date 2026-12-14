@@ -416,12 +416,66 @@
     { act: 3, actName: '第3幕・鬼王降臨', enemies: [{ key: 'shuten', initCd: 2 }] }
   ];
 
+  const STORY_BEATS = {
+    0: {
+      actTitle: '第一幕・宵闇',
+      speaker: '無名浪人・蒼刃',
+      line: '「常夜血月不落，百鬼自鳥居湧出……這把《無銘鬼切》雖未開鋒，卻能把見切下來的妖氣吞進刀鞘。先拿這隻提燈小鬼試刀吧。」'
+    },
+    3: {
+      actTitle: '第二幕・逢魔',
+      speaker: '妖刀《無銘鬼切》低鳴',
+      line: '「前面是逢魔荒原。鐵甲武者皮厚難傷，別硬砍——用連段奧義把牠打暈，或奪取牠的破甲重斬！」'
+    },
+    6: {
+      actTitle: '第三幕・丑時',
+      speaker: '無名浪人・蒼刃',
+      line: '「丑時三刻已至，鬼門就在眼前。穿過這對護衛，就能斬斷血月背後的源頭。」'
+    },
+    7: {
+      actTitle: '最終決戰・鬼王降臨',
+      speaker: '酒吞童子・鬼王',
+      line: '「哈哈哈哈！區區人類也敢獨闖鬼門？待我展開鬼氣護盾，看你接不接得住我的三連亂斬！」'
+    }
+  };
+
+  const TUTORIAL_ENEMY = {
+    key: 'lantern',
+    name: '木樁提燈妖',
+    role: '教學',
+    maxHp: 75,
+    atk: 8,
+    cd: 2,
+    hits: 1,
+    hasFeint: false,
+    armor: false,
+    ringSpeed: 0.62,
+    color: '#ff944d',
+    steal: {
+      id: 'steal_onibi',
+      name: '鬼火斬',
+      ap: 0,
+      dmg: 28,
+      in: 'violet',
+      out: 'crimson',
+      hits: 1,
+      aoe: false,
+      armorBreak: false,
+      lifesteal: 4,
+      delayCd: 0,
+      stolen: true,
+      desc: '0 費奪技・28 傷吸 4 血'
+    }
+  };
+
   window.OnikiriData = {
     CONNECTORS,
     STARTER_SKILLS,
     DRAFT_SKILLS,
     TALISMANS,
     ENEMY_TEMPLATES,
-    WAVES
+    WAVES,
+    STORY_BEATS,
+    TUTORIAL_ENEMY
   };
 })();

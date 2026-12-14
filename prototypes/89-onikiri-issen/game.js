@@ -87,6 +87,16 @@
     resultDesc: document.getElementById('result-desc'),
     resultStats: document.getElementById('result-stats'),
     btnStart: document.getElementById('btn-start'),
+    btnTutorial: document.getElementById('btn-tutorial'),
+    btnSkipTut: document.getElementById('btn-skip-tut'),
+    tutBanner: document.getElementById('tut-banner'),
+    tutStep: document.getElementById('tut-step'),
+    tutText: document.getElementById('tut-text'),
+    overlayStory: document.getElementById('overlay-story'),
+    storyAct: document.getElementById('story-act'),
+    storySpeaker: document.getElementById('story-speaker'),
+    storyLine: document.getElementById('story-line'),
+    btnStoryNext: document.getElementById('btn-story-next'),
     btnRestart: document.getElementById('btn-restart'),
     btnTheme: document.getElementById('btn-theme'),
     btnGuide: document.getElementById('btn-guide'),
@@ -111,6 +121,14 @@
   }));
   const FLOAT_POOL = Array.from({ length: 18 }, () => ({
     active: false, x: 0, y: 0, vy: -34, text: '', color: '#ffffff', size: 15, life: 0, maxLife: 0.85
+  }));
+  const EMBER_POOL = Array.from({ length: 24 }, (_, i) => ({
+    x: (i * 37) % 430,
+    y: (i * 53) % 340,
+    vx: -8 - (i % 4) * 4,
+    vy: -16 - (i % 5) * 6,
+    size: 1.4 + (i % 3) * 0.8,
+    alpha: 0.35 + (i % 4) * 0.15
   }));
 
   const state = {
@@ -139,6 +157,7 @@
     ougiTimer: 0,
     clashStarTimer: 0,
     animTime: 0,
+    tutorialStep: 0, // 0 = off, 1..4 = guided steps
     stats: {
       perfectParries: 0,
       totalAttacksIncoming: 0,
@@ -239,6 +258,8 @@
   function startNewRun() {
     Audio.unlock();
     Audio.playUiClick();
+    state.tutorialStep = 0;
+    els.tutBanner.hidden = true;
     state.waveIndex = 0;
     state.maxHp = 100;
     state.hp = 100;
@@ -257,7 +278,48 @@
     els.overlayTitle.hidden = true;
     els.overlayResult.hidden = true;
     els.overlayReward.hidden = true;
+    els.overlayStory.hidden = true;
     loadWave(0);
+  }
+
+  function startTutorial() {
+    Audio.unlock();
+    Audio.playUiClick();
+    state.tutorialStep = 1;
+    state.waveIndex = 0;
+    state.maxHp = 100;
+    state.hp = 100;
+    state.maxAp = 6;
+    state.ap = 6;
+    state.baseSkills = Data.STARTER_SKILLS.map((s) => ({ ...s }));
+    state.stolenSkills = [];
+    state.talismans = [];
+    state.chain = [];
+    els.overlayTitle.hidden = true;
+    els.overlayResult.hidden = true;
+    els.overlayReward.hidden = true;
+    els.overlayStory.hidden = true;
+
+    const tpl = Data.TUTORIAL_ENEMY;
+    state.enemies = [{
+      ...tpl,
+      hp: tpl.maxHp,
+      maxHp: tpl.maxHp,
+      cd: tpl.cd,
+      maxCd: tpl.cd,
+      stunTurns: 0,
+      x: viewW * 0.76,
+      y: viewH * 0.65,
+      hurtTimer: 0,
+      lunge: 0,
+      phase2: false,
+      alive: true
+    }];
+    layoutSideDuelPositions();
+    state.targetIndex = 0;
+    state.phase = PHASE.PLAYER_TURN;
+    state.waveParryLockout = 0;
+    renderAll();
   }
 
   function loadWave(idx) {
@@ -286,6 +348,15 @@
     state.chain = [];
     state.phase = PHASE.PLAYER_TURN;
     state.waveParryLockout = 0;
+
+    const beat = Data.STORY_BEATS && Data.STORY_BEATS[idx];
+    if (beat) {
+      els.storyAct.textContent = beat.actTitle;
+      els.storySpeaker.textContent = beat.speaker;
+      els.storyLine.textContent = beat.line;
+      els.overlayStory.hidden = false;
+    }
+
     renderAll();
   }
 
@@ -454,6 +525,18 @@
     renderAll();
 
     setTimeout(() => {
+      if (state.tutorialStep === 1) {
+        state.tutorialStep = 2;
+      } else if (state.tutorialStep === 2) {
+        state.tutorialStep = 3;
+      } else if (state.tutorialStep === 4) {
+        state.tutorialStep = 0;
+        els.tutBanner.hidden = true;
+        spawnFloat(viewW * 0.5, viewH * 0.42, '教學完成！正式討伐開始', '#ffe07d', 16);
+        setTimeout(() => startNewRun(), 750);
+        return;
+      }
+
       if (getAliveEnemyIndices().length === 0) {
         onWaveCleared();
         return;
@@ -628,25 +711,44 @@
       }
     } else if (outcome === 'NORMAL') {
       Audio.playParryNormal();
-      const dmg = Math.max(1, Math.round(en.atk * 0.5));
-      state.hp = Math.max(0, state.hp - dmg);
-      state.trauma = Math.min(1, state.trauma + 0.3);
-      spawnBurst(clashX, clashY, t.azure, 10, 140);
-      spawnFloat(viewW * 0.25, viewH * 0.5, `受流 -${dmg}`, t.azure, 16);
+      if (state.tutorialStep === 3) {
+        spawnFloat(clashX, clashY - 26, '再晚一點！等白圈重合', t.gold, 15);
+      } else {
+        const dmg = Math.max(1, Math.round(en.atk * 0.5));
+        state.hp = Math.max(0, state.hp - dmg);
+        state.trauma = Math.min(1, state.trauma + 0.3);
+        spawnBurst(clashX, clashY, t.azure, 10, 140);
+        spawnFloat(viewW * 0.25, viewH * 0.5, `受流 -${dmg}`, t.azure, 16);
+      }
     } else {
       Audio.playHitPlayer();
-      const dmg = en.atk;
-      state.hp = Math.max(0, state.hp - dmg);
-      state.chain = []; // Getting hit breaks combo chain
-      state.playerHurtTimer = 0.25;
-      state.trauma = Math.min(1, state.trauma + 0.65);
-      spawnBurst(viewW * 0.24, viewH * 0.62, t.accent, 14, 170);
-      spawnFloat(viewW * 0.24, viewH * 0.5, `-${dmg}`, t.accent, 21);
+      if (state.tutorialStep === 3) {
+        spawnFloat(clashX, clashY - 26, '再試一次！看準白圈重合', t.gold, 15);
+      } else {
+        const dmg = en.atk;
+        state.hp = Math.max(0, state.hp - dmg);
+        state.chain = []; // Getting hit breaks combo chain
+        state.playerHurtTimer = 0.25;
+        state.trauma = Math.min(1, state.trauma + 0.65);
+        spawnBurst(viewW * 0.24, viewH * 0.62, t.accent, 14, 170);
+        spawnFloat(viewW * 0.24, viewH * 0.5, `-${dmg}`, t.accent, 21);
+      }
     }
 
     renderAll();
 
     setTimeout(() => {
+      if (state.tutorialStep === 3) {
+        if (outcome === 'PERFECT') {
+          state.tutorialStep = 4;
+          finishEnemyPhase();
+        } else {
+          // Gently re-queue slowed tutorial strike until player lands Perfect Parry
+          state.attackQueue = [{ enemyIdx: s.enemyIdx, hitIdx: 0, totalHits: 1 }];
+          startNextTelegraph();
+        }
+        return;
+      }
       if (state.hp <= 0) {
         triggerResult(false);
         return;
@@ -865,13 +967,19 @@
 
     // 3 Blade Skill Cards
     els.skillGrid.innerHTML = '';
-    state.baseSkills.forEach((sk) => {
+    state.baseSkills.forEach((sk, idx) => {
       const ready = state.chain.length > 0 && canChainWith(sk) && state.ap >= sk.ap;
+      const tutAllowed = state.tutorialStep === 0
+        || (state.tutorialStep === 1 && idx === 0)
+        || (state.tutorialStep === 2 && idx === 1);
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'skill-card';
-      btn.disabled = state.phase !== PHASE.PLAYER_TURN || state.ap < sk.ap;
-      if (ready) btn.dataset.combo = 'ready';
+      if (state.tutorialStep > 0) {
+        btn.classList.add(tutAllowed ? 'tut-highlight' : 'tut-dim');
+      }
+      btn.disabled = state.phase !== PHASE.PLAYER_TURN || state.ap < sk.ap || !tutAllowed;
+      if (ready && tutAllowed) btn.dataset.combo = 'ready';
       btn.innerHTML = `
         <div class="skill-top">
           <span class="skill-ap">${sk.ap}氣</span>
@@ -895,11 +1003,14 @@
     } else {
       const sk = state.stolenSkills[0];
       const ready = state.chain.length > 0 && canChainWith(sk);
+      const tutAllowed = state.tutorialStep === 0 || state.tutorialStep === 4;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'stolen-btn';
-      btn.disabled = state.phase !== PHASE.PLAYER_TURN;
-      if (ready) btn.dataset.combo = 'ready';
+      if (state.tutorialStep === 4) btn.classList.add('tut-highlight');
+      else if (state.tutorialStep > 0) btn.classList.add('tut-dim');
+      btn.disabled = state.phase !== PHASE.PLAYER_TURN || !tutAllowed;
+      if (ready && tutAllowed) btn.dataset.combo = 'ready';
       btn.innerHTML = `
         <div class="stolen-inner">
           <span class="stolen-sub">0氣奪技</span>
@@ -918,8 +1029,26 @@
     }
 
     const noApAndNoStolen = state.ap === 0 && state.stolenSkills.length === 0;
-    els.btnBreathe.disabled = state.phase !== PHASE.PLAYER_TURN;
-    els.btnBreathe.classList.toggle('suggest', noApAndNoStolen && state.phase === PHASE.PLAYER_TURN);
+    const tutBreatheAllowed = state.tutorialStep === 0;
+    els.btnBreathe.disabled = state.phase !== PHASE.PLAYER_TURN || !tutBreatheAllowed;
+    els.btnBreathe.classList.toggle('suggest', noApAndNoStolen && state.phase === PHASE.PLAYER_TURN && tutBreatheAllowed);
+    els.btnBreathe.classList.toggle('tut-dim', state.tutorialStep > 0);
+    els.parryPad.classList.toggle('tut-highlight', state.tutorialStep === 3);
+
+    // Tutorial Spotlight Banner
+    if (state.tutorialStep > 0) {
+      els.tutBanner.hidden = false;
+      els.tutStep.textContent = `實戰教學 ${state.tutorialStep}/4`;
+      const msgs = {
+        1: '點發光的【一文字斬】！注意你每出一刀，妖怪頭上倒數就會 2 → 1。',
+        2: '刀紋接頭發光了！點【疾風牙突】打出連斬，妖怪倒數將歸 0 反擊！',
+        3: '白圈縮到與內圈重合時，點右下【見切・一閃】！（回滿 6 氣＋奪走牠的招！）',
+        4: '連段還在！點右側發光的【0 氣金色奪技】直接打出三連【奧義一閃】！'
+      };
+      els.tutText.textContent = msgs[state.tutorialStep] || '';
+    } else {
+      els.tutBanner.hidden = true;
+    }
   }
 
   // Update loop
@@ -953,6 +1082,13 @@
     state.enemies.forEach((en) => {
       en.hurtTimer = Math.max(0, en.hurtTimer - dt);
       en.lunge = Math.max(0, en.lunge - dt * 3.5);
+    });
+
+    EMBER_POOL.forEach((e) => {
+      e.x += e.vx * dt;
+      e.y += e.vy * dt;
+      if (e.x < -10) e.x = viewW + 10;
+      if (e.y < -10) e.y = viewH * 0.72;
     });
 
     if (state.phase === PHASE.ENEMY_TELEGRAPH && state.currentStrike && !state.currentStrike.resolved) {
@@ -1033,46 +1169,91 @@
       return;
     }
 
-    // Blood-Moon Graphic Flat Vector Stage (Samurai Jack style)
+    // Blood-Moon Graphic Flat Vector Stage (Richer Layered Edition)
     const sky = ctx.createLinearGradient(0, 0, 0, viewH);
-    sky.addColorStop(0, '#0b1121');
-    sky.addColorStop(0.58, '#17233b');
-    sky.addColorStop(1, '#2c1d30');
+    sky.addColorStop(0, '#090e1c');
+    sky.addColorStop(0.55, '#17233b');
+    sky.addColorStop(1, '#311c2f');
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, viewW, viewH);
 
-    // Huge Crimson Blood Moon
+    // Multi-layered Crimson Blood Moon + Halos
+    const mx = viewW * 0.5;
+    const my = viewH * 0.24;
+    const mr = Math.min(viewW, viewH) * 0.21;
+    ctx.fillStyle = 'rgba(223, 53, 39, 0.14)';
+    ctx.beginPath(); ctx.arc(mx, my, mr * 1.45, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(223, 53, 39, 0.24)';
+    ctx.beginPath(); ctx.arc(mx, my, mr * 1.2, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#df3527';
+    ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
+
+    // Silhouetted Cloud Bands Slicing Across Moon
+    ctx.fillStyle = '#111a2e';
     ctx.beginPath();
-    ctx.arc(viewW * 0.5, viewH * 0.24, Math.min(viewW, viewH) * 0.21, 0, Math.PI * 2);
+    ctx.ellipse(mx - mr * 0.55, my - mr * 0.15, mr * 0.8, 7, -0.06, 0, Math.PI * 2);
+    ctx.ellipse(mx + mr * 0.45, my + mr * 0.35, mr * 0.7, 6, 0.05, 0, Math.PI * 2);
     ctx.fill();
 
-    // Distant Pagoda Silhouette
-    ctx.fillStyle = '#121b2e';
-    const pgX = viewW * 0.14;
-    const pgY = viewH * 0.52;
-    ctx.fillRect(pgX - 18, pgY - 26, 36, 48);
-    ctx.beginPath();
-    ctx.moveTo(pgX - 28, pgY - 24);
-    ctx.lineTo(pgX, pgY - 42);
-    ctx.lineTo(pgX + 28, pgY - 24);
-    ctx.closePath();
-    ctx.fill();
+    // 3-Tier Distant Pagoda Silhouette with Warm Window Lights
+    ctx.fillStyle = '#111a2d';
+    const pgX = viewW * 0.13;
+    const pgY = viewH * 0.54;
+    for (let tier = 0; tier < 3; tier++) {
+      const ty = pgY - tier * 18;
+      const w = 36 - tier * 6;
+      ctx.fillRect(pgX - w / 2, ty - 14, w, 16);
+      ctx.beginPath();
+      ctx.moveTo(pgX - w * 0.8, ty - 12);
+      ctx.lineTo(pgX, ty - 24);
+      ctx.lineTo(pgX + w * 0.8, ty - 12);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.fillStyle = '#f5a623';
+    ctx.fillRect(pgX - 2, pgY - 22, 4, 4);
+    ctx.fillRect(pgX - 2, pgY - 40, 4, 4);
 
-    // Torii Gate Silhouette (Mid-left)
+    // Torii Gate with Shimenawa Rope, Paper Shide & Stone Lanterns
     ctx.fillStyle = '#07090e';
     const tx = viewW * 0.34;
     const ty = viewH * 0.36;
     ctx.fillRect(tx - 38, ty + 6, 8, viewH * 0.32);
     ctx.fillRect(tx + 30, ty + 6, 8, viewH * 0.32);
     ctx.beginPath();
-    ctx.moveTo(tx - 54, ty);
-    ctx.quadraticCurveTo(tx, ty + 10, tx + 54, ty);
-    ctx.lineTo(tx + 50, ty + 10);
-    ctx.lineTo(tx - 50, ty + 10);
+    ctx.moveTo(tx - 56, ty);
+    ctx.quadraticCurveTo(tx, ty + 11, tx + 56, ty);
+    ctx.lineTo(tx + 51, ty + 11);
+    ctx.lineTo(tx - 51, ty + 11);
     ctx.closePath();
     ctx.fill();
     ctx.fillRect(tx - 44, ty + 20, 88, 6);
+    // Shimenawa rope & paper shide
+    ctx.strokeStyle = '#1d2536';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(tx - 30, ty + 24);
+    ctx.quadraticCurveTo(tx, ty + 33, tx + 30, ty + 24);
+    ctx.stroke();
+    ctx.fillStyle = '#f3f5f8';
+    ctx.fillRect(tx - 14, ty + 28, 3, 7);
+    ctx.fillRect(tx + 11, ty + 28, 3, 7);
+
+    // Glowing Stone Lanterns flanking Torii
+    [tx - 52, tx + 48].forEach((lx) => {
+      const ly = viewH * 0.62;
+      ctx.fillStyle = '#07090e';
+      ctx.fillRect(lx - 4, ly, 8, 28);
+      ctx.fillRect(lx - 8, ly - 10, 16, 12);
+      ctx.beginPath();
+      ctx.moveTo(lx - 11, ly - 10);
+      ctx.lineTo(lx, ly - 18);
+      ctx.lineTo(lx + 11, ly - 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#ffe066';
+      ctx.fillRect(lx - 4, ly - 7, 8, 6);
+    });
 
     // Shrine Roof Silhouette (Right)
     ctx.fillStyle = '#07090e';
@@ -1087,12 +1268,22 @@
     // Pine Branch Overhang (Top-left)
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.lineTo(viewW * 0.36, 0);
-    ctx.lineTo(viewW * 0.22, viewH * 0.08);
-    ctx.lineTo(viewW * 0.14, viewH * 0.16);
+    ctx.lineTo(viewW * 0.38, 0);
+    ctx.lineTo(viewW * 0.24, viewH * 0.08);
+    ctx.lineTo(viewW * 0.14, viewH * 0.17);
     ctx.lineTo(0, viewH * 0.22);
     ctx.closePath();
     ctx.fill();
+
+    // Low Atmospheric Mist Band
+    ctx.fillStyle = 'rgba(139, 155, 176, 0.09)';
+    ctx.fillRect(0, viewH * 0.62, viewW, viewH * 0.12);
+
+    // Drifting Fiery Embers
+    EMBER_POOL.forEach((e) => {
+      ctx.fillStyle = `rgba(245, 166, 35, ${e.alpha})`;
+      ctx.fillRect(e.x, e.y, e.size, e.size);
+    });
 
     // Angular Pure-Black Foreground Ground Slope
     const groundY = viewH * 0.72;
@@ -1183,6 +1374,15 @@
     ctx.closePath();
     ctx.fill();
 
+    // Red scarf accent trailing in the wind
+    ctx.fillStyle = '#df3527';
+    ctx.beginPath();
+    ctx.moveTo(x - 4, y - 20);
+    ctx.lineTo(x - 36, y - 22 + cloakWave * 0.8);
+    ctx.lineTo(x - 28, y - 15 + cloakWave * 0.8);
+    ctx.closePath();
+    ctx.fill();
+
     // Conical Kasa Straw Hat
     ctx.fillStyle = bodyFill;
     ctx.beginPath();
@@ -1192,21 +1392,25 @@
     ctx.closePath();
     ctx.fill();
 
-    // Kasa highlight ribs
+    // Kasa highlight ribs & chin strap
     ctx.strokeStyle = facetFill;
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(x + 2, y - 40); ctx.lineTo(x - 10, y - 22);
     ctx.moveTo(x + 2, y - 40); ctx.lineTo(x + 14, y - 21);
+    ctx.moveTo(x + 4, y - 21); ctx.lineTo(x + 8, y - 14);
     ctx.stroke();
 
-    // Scabbard & Katana (Iai draw pose)
+    // Scabbard & Katana (Iai draw pose) + Gold Tsuba Guard
     ctx.strokeStyle = bodyFill;
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.moveTo(x - 32, y + 10);
     ctx.lineTo(x + 14, y - 6);
     ctx.stroke();
+
+    ctx.fillStyle = '#f5a623';
+    ctx.fillRect(x + 12, y - 10, 3, 8);
 
     // Ochre katana hilt
     ctx.strokeStyle = '#d4893b';
@@ -1626,6 +1830,13 @@
   }
 
   els.btnStart.addEventListener('click', startNewRun);
+  els.btnTutorial.addEventListener('click', startTutorial);
+  els.btnSkipTut.addEventListener('click', startNewRun);
+  els.btnStoryNext.addEventListener('click', () => {
+    Audio.unlock();
+    Audio.playUiClick();
+    els.overlayStory.hidden = true;
+  });
   els.btnRestart.addEventListener('click', startNewRun);
   els.btnBreathe.addEventListener('click', breathe);
 
