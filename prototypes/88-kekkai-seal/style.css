@@ -5281,113 +5281,6 @@ button.home-rank-badge {
   border-color: #c79e63;
 }
 
-/* --- 圖鑑：書櫃 --- */
-.zk-shelf {
-  display: flex;
-  flex-direction: column;
-  padding: 10px 10px 16px;
-  border-radius: 6px;
-  background: linear-gradient(180deg, #1c130c, #140d08);
-  border: 2px solid #4a3121;
-  box-shadow: inset 0 0 0 4px #24180f, inset 0 0 40px rgba(0, 0, 0, 0.8), 0 10px 24px rgba(0, 0, 0, 0.55);
-}
-.zk-shelf-row {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 7px;
-  min-height: 172px;
-  padding: 14px 4px 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.15) 40%, transparent);
-}
-.zk-shelf-row::after {
-  content: '';
-  position: absolute;
-  left: -10px;
-  right: -10px;
-  bottom: -12px;
-  height: 14px;
-  z-index: 2;
-  background: linear-gradient(180deg, #8a6040 0, #6e4c33 30%, #3e2618 100%);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.6);
-}
-.zk-shelf-row + .zk-shelf-row { margin-top: 16px; }
-.zk-book {
-  position: relative;
-  flex: none;
-  width: 62px;
-  height: 152px;
-  padding: 10px 0 8px;
-  border: none;
-  border-radius: 3px 3px 1px 1px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  box-shadow: inset 3px 0 0 rgba(255, 255, 255, 0.08), inset -4px 0 6px rgba(0, 0, 0, 0.45), 2px 0 4px rgba(0, 0, 0, 0.5);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-.zk-book::before,
-.zk-book::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: rgba(240, 201, 122, 0.55);
-}
-.zk-book::before { top: 22px; }
-.zk-book::after { bottom: 26px; }
-.zk-book:hover,
-.zk-book:focus-visible {
-  outline: none;
-  transform: translateY(-10px);
-  box-shadow: 0 0 0 2px #f0c97a, 0 0 18px rgba(240, 201, 122, 0.45), inset -4px 0 6px rgba(0, 0, 0, 0.45);
-}
-.zk-book.c0 { background: linear-gradient(90deg, #20305a, #2c3f73 50%, #1c2a4e); }
-.zk-book.c1 { background: linear-gradient(90deg, #5a1f22, #7a2b2d 50%, #4d1a1c); }
-.zk-book.c2 { background: linear-gradient(90deg, #2e4a3a, #3d604c 50%, #283f32); }
-.zk-book.c3 { background: linear-gradient(90deg, #4a3121, #6e4c33 50%, #3e2618); }
-.zk-book.dim { filter: brightness(0.55) saturate(0.6); }
-.zk-book-lbl {
-  margin-top: 10px;
-  width: 30px;
-  padding: 6px 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  writing-mode: vertical-rl;
-  text-orientation: upright;
-  background: #efe3c6;
-  color: #2a1d10;
-  box-shadow: 0 0 0 1px rgba(90, 66, 40, 0.5);
-}
-.zk-book-lbl b { font: 800 13px var(--font-serif); letter-spacing: 0.06em; }
-.zk-book-lbl small { margin-top: 4px; font: 700 10px var(--font-serif); color: #6b5a43; }
-html[data-lang="en"] .zk-book-lbl { text-orientation: mixed; }
-.zk-book-cnt { margin-top: auto; font: 800 11px var(--font-serif); color: #f0c97a; }
-.zk-tassel { display: none; }
-.zk-book.full .zk-tassel {
-  display: block;
-  position: absolute;
-  left: 50%;
-  bottom: -18px;
-  width: 4px;
-  height: 22px;
-  margin-left: -2px;
-  z-index: 3;
-  border-radius: 2px;
-  background: #c83c32;
-  box-shadow: 0 10px 0 2px #c83c32;
-}
-.zk-shelf-note { padding: 14px 4px 2px; text-align: center; font-size: 11.5px; color: #a89070; }
-
-/* --- 圖鑑：攤開繪卷 --- */
-.zk-emaki-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-.zk-back,
 .ledger-turn-btn {
   min-height: 40px;
   padding: 0 14px;
@@ -5398,139 +5291,7 @@ html[data-lang="en"] .zk-book-lbl { text-orientation: mixed; }
   font: 700 12.5px var(--font-serif);
   cursor: pointer;
 }
-.zk-back:hover,
 .ledger-turn-btn:not(:disabled):hover { border-color: #f0c97a; color: #f0c97a; }
-.zk-emaki-title { font: 800 16px var(--font-serif); color: #f0c97a; letter-spacing: 0.1em; }
-.zk-emaki-bar small { font-size: 12px; color: #c9b28a; }
-.zk-emaki-wrap { position: relative; height: 292px; margin-right: -4px; }
-.zk-roller {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 20px;
-  z-index: 3;
-  border-radius: 10px;
-  background: linear-gradient(90deg, #3e2618, #8a6040 45%, #4a3121);
-  box-shadow: 0 0 0 1px #c79e63, 4px 0 10px rgba(0, 0, 0, 0.5);
-}
-.zk-roller::before,
-.zk-roller::after {
-  content: '';
-  position: absolute;
-  left: 3px;
-  right: 3px;
-  height: 12px;
-  border-radius: 3px;
-  background: #c79e63;
-}
-.zk-roller::before { top: -6px; }
-.zk-roller::after { bottom: -6px; }
-.zk-emaki-label {
-  position: absolute;
-  left: 8px;
-  top: 18px;
-  bottom: 18px;
-  width: 32px;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  writing-mode: vertical-rl;
-  text-orientation: upright;
-  background: #fbf4e2;
-  border: 1px solid #c79e63;
-  color: #2a1d10;
-  font: 800 15px var(--font-serif);
-  letter-spacing: 0.12em;
-}
-html[data-lang="en"] .zk-emaki-label { text-orientation: mixed; font-size: 12px; letter-spacing: 0.04em; }
-.zk-emaki {
-  position: absolute;
-  left: 12px;
-  right: 0;
-  top: 8px;
-  bottom: 8px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-  background:
-    radial-gradient(60px 14px at 18% 14%, rgba(214, 170, 80, 0.45), transparent 70%),
-    radial-gradient(90px 16px at 62% 10%, rgba(214, 170, 80, 0.4), transparent 70%),
-    radial-gradient(80px 14px at 40% 92%, rgba(214, 170, 80, 0.4), transparent 70%),
-    radial-gradient(70px 14px at 86% 88%, rgba(214, 170, 80, 0.35), transparent 70%),
-    repeating-linear-gradient(90deg, rgba(120, 90, 40, 0.05) 0 1px, transparent 1px 9px),
-    linear-gradient(180deg, #f3e8cc, #e8d9b4);
-  background-attachment: local;
-  box-shadow: inset 0 10px 14px -10px rgba(90, 60, 20, 0.45), inset 0 -10px 14px -10px rgba(90, 60, 20, 0.45), 0 10px 24px rgba(0, 0, 0, 0.6);
-}
-.zk-emaki::-webkit-scrollbar { display: none; }
-.zk-emaki-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: max-content;
-  min-width: 100%;
-  height: 100%;
-  padding: 0 18px 0 48px;
-  box-sizing: border-box;
-}
-.zk-ek {
-  position: relative;
-  flex: none;
-  width: 112px;
-  height: 236px;
-  padding: 0;
-  border: none;
-  background: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  scroll-snap-align: start;
-  scroll-margin-left: 48px;
-}
-.zk-ek img {
-  width: 100px;
-  height: 140px;
-  object-fit: contain;
-  filter: drop-shadow(0 3px 2px rgba(60, 40, 10, 0.25));
-}
-.zk-ek.lock img { filter: grayscale(1) brightness(0.35) contrast(0.8); opacity: 0.28; }
-.zk-ek-noimg { font: 800 40px var(--font-serif); color: rgba(90, 66, 40, 0.35); }
-.zk-ek-name {
-  position: absolute;
-  right: 0;
-  top: 14px;
-  writing-mode: vertical-rl;
-  text-orientation: upright;
-  font: 800 14px var(--font-serif);
-  color: #2a1d10;
-  letter-spacing: 0.1em;
-}
-html[data-lang="en"] .zk-ek-name { text-orientation: mixed; font-size: 12px; letter-spacing: 0.02em; }
-.zk-ek.lock .zk-ek-name { color: #9c8a6c; }
-.zk-ek-seal {
-  position: absolute;
-  left: 8px;
-  top: 14px;
-  width: 26px;
-  height: 26px;
-  display: grid;
-  place-items: center;
-  border: 2px solid #b8232c;
-  color: #b8232c;
-  background: rgba(255, 240, 235, 0.5);
-  font: 800 13px var(--font-serif);
-  transform: rotate(-8deg);
-}
-.zk-ek-seal.gold {
-  border-color: #a87516;
-  color: #fff6d8;
-  background: linear-gradient(135deg, #d9a93c, #a87516);
-  box-shadow: 0 1px 3px rgba(90, 60, 10, 0.45);
-}
 .zk-gold-count { display: inline-flex; align-items: center; gap: 5px; }
 .zk-gold-mark {
   display: inline-grid;
@@ -5543,17 +5304,6 @@ html[data-lang="en"] .zk-ek-name { text-orientation: mixed; font-size: 12px; let
   transform: rotate(-6deg);
 }
 .cleared-tag .zk-gold-mark { margin-left: 6px; vertical-align: 1px; }
-.zk-ek.sel::after {
-  content: '';
-  position: absolute;
-  inset: 4px -2px;
-  border: 1.5px dashed rgba(184, 35, 44, 0.7);
-  border-radius: 4px;
-  pointer-events: none;
-}
-.zk-ek:focus-visible { outline: 2px solid #b8232c; outline-offset: -2px; }
-.zk-emaki-empty { align-self: center; font: 700 14px var(--font-serif); color: #8a7350; letter-spacing: 0.1em; }
-.zk-emaki-hint { padding: 4px 4px 0; text-align: right; font-size: 11px; color: #a89070; }
 
 /* --- 圖鑑：妖怪說明卡（夜色） --- */
 .zukan-card .yokai-detail-box {
@@ -5680,11 +5430,6 @@ html[data-lang="en"] .zk-ek-name { text-orientation: mixed; font-size: 12px; let
 .ledger-reward .claim-btn { margin-left: 0; }
 .ledger-rule { margin: 12px 4px 0; text-align: center; font-size: 11px; line-height: 1.65; color: #c9b28a; text-shadow: 0 1px 3px #000; }
 .stamp-card .stamp-foot { border-top-color: rgba(199, 158, 99, 0.25); background: rgba(6, 9, 18, 0.6); }
-html[data-lang="en"] .zk-book-lbl small { display: none; }
-.zk-back { flex: none; white-space: nowrap; }
-.zk-emaki-title { flex: 0 1 auto; min-width: 0; }
-.zk-emaki-bar small { flex: none; margin-left: auto; }
-html[data-lang="en"] .zk-emaki-title { font-size: 13px; letter-spacing: 0.02em; line-height: 1.25; }
 
 /* 2026-12-08：矮視窗時只讓中間舞台縮，委託卡、按鈕、繪馬不再被擠扁蓋住 */
 .home-screen > *:not(.home-stage) { flex-shrink: 0; }
@@ -7831,3 +7576,355 @@ html[data-lang="en"] .app-shell .stage-chapter { font-size: 10.5px; letter-spaci
 .yokai-testimony p.is-cat b { color: #f0c97a; }
 .yokai-testimony .is-struck { opacity: 0.8; text-decoration: line-through; text-decoration-color: rgba(200, 60, 50, 0.75); text-decoration-thickness: 1px; }
 .yokai-testimony.is-locked p:last-child::after { content: '……'; opacity: 0.45; }
+
+/* =========================================================
+   2026-12-14：夜色線稿——百鬼圖鑑與紅線事務所改成跟首頁書櫃、墨丸同一套手繪粗線
+   素材在 assets/ink/（線框用 border-image 九宮格，底色各自給）
+   ========================================================= */
+#levelsOverlay, #shrineOverlay {
+  --inkk: #07080f;
+  --pap: #d5ccb6;
+  --pap-ink: #1d1a1c;
+  --pap-ink2: #4d463d;
+  --moon: #cfd5ee;
+  --hand: "LXGW WenKai TC", "DFKai-SB", var(--font-serif);
+}
+#levelsOverlay { padding: 0; }
+#levelsOverlay .zukan-card {
+  position: relative;
+  overflow: hidden;
+  max-width: 480px;
+  height: 100dvh;
+  max-height: 100dvh;
+  border: 0;
+  border-radius: 0;
+  background: #14182b;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.8);
+}
+#shrineOverlay .modal-card {
+  border: 13px solid transparent;
+  border-image: url(assets/ink/frame.webp) 30 / 13px stretch;
+  border-radius: 0;
+  background: #1a1f3a url(assets/ink/wall.webp) 50% 0 / cover padding-box;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
+}
+#levelsOverlay .modal-header,
+#shrineOverlay .modal-header {
+  border: 0;
+  border-radius: 0;
+  background: #3c4468 url(assets/ink/plank.webp) 50% 50% / 100% 100%;
+  box-shadow: none;
+}
+#levelsOverlay .modal-header { padding-top: calc(11px + env(safe-area-inset-top, 0px)); }
+#levelsOverlay .modal-header::after,
+#shrineOverlay .modal-header::after { display: none; }
+#levelsOverlay .modal-header h2,
+#shrineOverlay .modal-header h2 { font-family: var(--hand); font-weight: 700; font-size: 21px; color: #f1ead8; text-shadow: none; }
+#levelsOverlay .modal-header h2::before { border: 2px solid var(--inkk); border-radius: 0; background: #b3282c; box-shadow: none; font-family: var(--hand); transform: rotate(-4deg); }
+#shrineOverlay .shop-lantern-orb { width: 17px; height: 22px; border: 2px solid var(--inkk); border-top-width: 5px; border-bottom-width: 5px; border-radius: 6px; background: #e0a552; box-shadow: none; }
+#levelsOverlay .seal-close,
+#shrineOverlay .seal-close {
+  border: 5px solid transparent !important;
+  border-image: url(assets/ink/line.webp) 20 / 5px stretch !important;
+  border-radius: 0 !important;
+  background: #b3282c padding-box !important;
+  box-shadow: none !important;
+  transform: rotate(3deg);
+}
+
+/* 手繪線框：底色＋九宮格 */
+#levelsOverlay .washi-tab,
+#shrineOverlay #shopTabs .washi-tab,
+#levelsOverlay .yokai-detail-box button,
+#levelsOverlay .level-item,
+#levelsOverlay .cb-card,
+#levelsOverlay .story-arch-card,
+#levelsOverlay .story-arch-btn,
+#levelsOverlay .zukan-prologue-btn,
+#levelsOverlay .claim-btn,
+#levelsOverlay .cb-claim,
+#shrineOverlay .shop-magatama,
+#shrineOverlay .shop-preview,
+#shrineOverlay .shop-cat-preview,
+#shrineOverlay .shop-good,
+#shrineOverlay .shop-item,
+#shrineOverlay .license-card,
+#shrineOverlay .pack-tile,
+#shrineOverlay .shop-badge,
+#shrineOverlay .shop-item-ic,
+#shrineOverlay .shop-catAcc,
+#shrineOverlay .shop-catFurn,
+#shrineOverlay .shop-paperCat {
+  border: 5px solid transparent;
+  border-image: url(assets/ink/line.webp) 20 / 5px stretch;
+  border-radius: 0;
+  background-clip: padding-box;
+  background-origin: padding-box;
+  box-shadow: none;
+}
+
+/* 分頁：一排書籤，選中的是朱紅 */
+#levelsOverlay .washi-tabs,
+#shrineOverlay #shopTabs { gap: 3px; margin: 8px 10px 0; padding: 0; border: 0; background: none; }
+#levelsOverlay .washi-tabs { padding-bottom: 8px; }
+#levelsOverlay .washi-tab,
+#shrineOverlay #shopTabs .washi-tab {
+  min-height: 44px;
+  padding: 0;
+  background-color: #2d3459;
+  background-image: none;
+  color: var(--moon);
+  font-family: var(--hand);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  transform: none;
+}
+#levelsOverlay .washi-tab { font-size: 14px; }
+#shrineOverlay #shopTabs .washi-tab { font-size: 15px; }
+#levelsOverlay .washi-tab.active,
+#shrineOverlay #shopTabs .washi-tab.active { background-color: #b3282c; background-image: none; color: #fff3df; box-shadow: none; transform: none; }
+
+/* 圖鑑：進度 */
+#levelsOverlay .zukan-progress { padding: 10px 14px 0; color: var(--moon); }
+#levelsOverlay .zukan-progress > span:first-child { color: #f1ead8; font-family: var(--hand); font-size: 14px; }
+#levelsOverlay .zukan-bar { height: 11px; border: 2px solid var(--inkk); border-radius: 0; background: #0c0f1d; }
+#levelsOverlay .zukan-bar i { border-radius: 0; background: #b3282c; }
+#levelsOverlay .zk-gold-mark { width: 20px; height: 20px; border: 2px solid var(--inkk); background: #d9a53c; color: var(--inkk); font-size: 11px; }
+
+/* 圖鑑：書櫃（十卷五本兩層，一個畫面看得完） */
+#levelsOverlay .yokai-gallery { display: flex; flex-direction: column; padding: 0; scrollbar-width: none; }
+#levelsOverlay .yokai-gallery::-webkit-scrollbar { display: none; }
+#levelsOverlay .yokai-gallery.hidden { display: none; }
+.zk-case {
+  position: relative;
+  flex: none;
+  aspect-ratio: 1080 / 1066;
+  container-type: inline-size;
+  background: url(assets/ink/case.webp) 0 0 / 100% 100%;
+}
+.zk-case .zk-row { position: absolute; left: 0; right: 0; height: 0; }
+.zk-case .zk-book {
+  position: absolute;
+  bottom: 0;
+  width: 19.26cqw;
+  height: 38.9cqw;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  cursor: pointer;
+  transition: transform 0.16s ease;
+}
+.zk-case .zk-book::before,
+.zk-case .zk-book::after { display: none; }
+.zk-case .zk-book > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.zk-case .zk-book[aria-pressed="true"] { transform: translateY(-2.6cqw); }
+.zk-case .zk-book:focus-visible { outline: 3px solid #f3cf86; outline-offset: -4px; }
+.zk-case .zk-book.dim { filter: none; }
+.zk-case .zk-book.dim > img { filter: brightness(0.6) saturate(0.6); }
+.zk-case .zk-book-name {
+  position: absolute;
+  left: 5cqw;
+  right: 4.6cqw;
+  bottom: 9.8cqw;
+  height: 22cqw;
+  display: grid;
+  place-items: center;
+  writing-mode: vertical-rl;
+  font: 700 4.1cqw/1.1 "LXGW WenKai TC", "DFKai-SB", var(--font-serif);
+  letter-spacing: 0.06em;
+  color: #1c130c;
+  text-align: center;
+}
+html[data-lang="en"] .zk-case .zk-book-name { font-size: 3cqw; letter-spacing: 0; line-height: 1.15; }
+.zk-case .dim .zk-book-name { opacity: 0.62; }
+.zk-case .zk-book-cnt { position: absolute; left: 0; right: 0; bottom: 2cqw; margin: 0; text-align: center; font: 800 3.5cqw/1.2 var(--font-serif); color: #e3e4f0; }
+.zk-case .zk-book-gold {
+  position: absolute;
+  right: 0;
+  top: 1cqw;
+  min-width: 6cqw;
+  height: 6cqw;
+  display: grid;
+  place-items: center;
+  border: 2px solid #07080f;
+  background: #d9a53c;
+  color: #07080f;
+  font: 800 3.5cqw/1 var(--font-serif);
+  transform: rotate(5deg);
+}
+.zk-case .zk-tassel { display: none; }
+.zk-case .zk-book.full .zk-tassel {
+  display: block;
+  position: absolute;
+  inset: auto auto 4cqw 1.2cqw;
+  width: 2.6cqw;
+  height: 12cqw;
+  border: 2px solid #07080f;
+  border-top-width: 5px;
+  background: repeating-linear-gradient(90deg, #b3282c 0 2px, #7d1c20 2px 3px);
+  box-shadow: none;
+  transform: none;
+}
+
+/* 圖鑑：攤開的那一卷 */
+.zk-open { flex: 1 0 auto; padding: 12px 12px 22px; border-top: 3px solid #07080f; background: #d5ccb6 url(assets/ink/paper.webp) 0 0 / 256px; color: #1d1a1c; }
+.zk-open-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 2px 8px; }
+.zk-open-h b { font: 700 18px "LXGW WenKai TC", "DFKai-SB", var(--font-serif); letter-spacing: 0.04em; }
+.zk-open-h small { font: 800 13px var(--font-serif); color: #5a5248; }
+.zk-five { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px 4px; }
+.zk-y { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 92px; padding: 2px 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.zk-y img { width: 100%; height: 64px; object-fit: contain; }
+.zk-y.lock img { filter: brightness(0); opacity: 0.26; }
+.zk-y span { font: 800 12px/1.2 var(--font-serif); text-align: center; overflow-wrap: anywhere; }
+html[data-lang="en"] .zk-y span { font-size: 11px; }
+.zk-y.lock span { color: #6f675a; }
+.zk-y:focus-visible { outline: 3px solid #b3282c; }
+.zk-y-seal { position: absolute; right: 0; top: 0; width: 21px; height: 21px; display: grid; place-items: center; border: 2px solid #b3282c; background: #e6ddc8; color: #b3282c; font: 800 12px/1 var(--font-serif); font-style: normal; transform: rotate(6deg); }
+.zk-y-seal.gold { border-color: #07080f; background: #d9a53c; color: #07080f; }
+.zk-open-note { margin-top: 12px; text-align: center; font-size: 12px; color: #5a5248; }
+
+/* 圖鑑：妖怪介紹從下方滑出來 */
+#levelsOverlay .yokai-detail-box {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 76%;
+  margin: 0;
+  padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  border: 0;
+  border-top: 4px solid var(--inkk);
+  border-radius: 0;
+  background: var(--pap) url(assets/ink/paper.webp) 0 0 / 256px;
+  box-shadow: none;
+  color: var(--pap-ink);
+  font-size: 13.5px;
+  line-height: 1.7;
+  animation: zkSheet 0.18s ease-out;
+}
+#levelsOverlay .yokai-detail-box.hidden { display: none; }
+@keyframes zkSheet { from { transform: translateY(24px); opacity: 0; } }
+.zk-scrim { position: absolute; z-index: 2; inset: 0; border: 0; background: rgba(5, 7, 14, 0.66); }
+.yokai-detail-box.hidden + .zk-scrim { display: none; }
+.zk-sheet-h { display: grid; grid-template-columns: 112px 1fr 44px; gap: 12px; align-items: center; margin-bottom: 8px; }
+.zk-sheet-h img { width: 112px; height: 112px; object-fit: contain; }
+.zk-sheet-h img.lock { filter: brightness(0); opacity: 0.3; }
+#levelsOverlay .yokai-detail-box strong { color: var(--pap-ink); font: 700 18px/1.4 var(--hand); }
+#levelsOverlay .yokai-detail-box .zk-sheet-x { align-self: start; width: 44px; height: 44px; padding: 0; background-color: #2d3459; color: #f1ead8; font-size: 15px; }
+#levelsOverlay .yokai-detail-quote { color: #9c1f24; font-weight: 700; }
+#levelsOverlay .yokai-detail-hint { margin-top: 8px; color: var(--pap-ink2); }
+#levelsOverlay .yokai-detail-after,
+#levelsOverlay .yokai-detail-sumi { margin-top: 10px; padding: 8px 10px; border: 0; border-left: 4px solid var(--inkk); border-radius: 0; background: rgba(255, 250, 235, 0.42); color: var(--pap-ink); font-size: 13px; line-height: 1.65; }
+#levelsOverlay .yokai-detail-after-tag,
+#levelsOverlay .yokai-detail-sumi-tag { border-radius: 0; background: var(--inkk); color: #f1ead8; padding: 1px 7px; font-size: 11px; border: 0; }
+#levelsOverlay .yokai-testimony-title { color: var(--pap-ink); font-family: var(--hand); font-size: 16px; }
+#levelsOverlay .yokai-testimony p b { color: #9c1f24; }
+#levelsOverlay .yokai-testimony p.is-cat { color: var(--pap-ink2); }
+#levelsOverlay .yokai-testimony p.is-cat b { color: #2d3459; }
+#levelsOverlay .yokai-detail-box .zukan-gaiden-btn { width: 100%; justify-content: center; margin: 12px 0 0; background-color: #2d3459; background-image: none; color: #f1ead8; font-size: 15px; }
+#levelsOverlay .yokai-detail-box .zukan-hunt-btn { width: 100%; min-height: 48px; margin: 8px 0 0; background-color: #b3282c; background-image: none; color: #fff3df; font-size: 15px; text-shadow: none; }
+
+/* 圖鑑：案件、委託人、劇情三頁 */
+#levelsOverlay .level-list,
+#levelsOverlay .client-book,
+#levelsOverlay .story-archive { background: #1a1f3a url(assets/ink/wall.webp) 50% 0 / 100% auto; border-top: 3px solid var(--inkk); scrollbar-color: #b3282c #0c0f1d; }
+#levelsOverlay .level-item,
+#levelsOverlay .cb-card,
+#levelsOverlay .story-arch-card { background-color: var(--pap); background-image: url(assets/ink/paper.webp); background-size: 256px; color: var(--pap-ink); }
+#levelsOverlay .level-item.current { border-image-source: url(assets/ink/line_red.webp); }
+#levelsOverlay .level-item.locked,
+#levelsOverlay .story-arch-card.locked { opacity: 1; background-image: none; background-color: #8e8a86; }
+
+/* 事務所 */
+#shrineOverlay .shrine-balance { padding: 9px 10px 0; border: 0; }
+#shrineOverlay .shop-rank { color: #f1ead8; font-family: var(--hand); font-size: 15px; }
+#shrineOverlay .shop-magatama { background-color: #12162a; color: #f1ead8; font-size: 14px; }
+#shrineOverlay .shop-preview { margin: 10px 10px 0; background-clip: padding-box; }
+#shrineOverlay .shop-preview-cap { color: #f1ead8; font-size: 12px; }
+#shrineOverlay .shop-cat-preview { margin: 10px 10px 0; background: #2d3459 padding-box; }
+#shrineOverlay .shrine-list { padding: 10px 8px 16px 10px; scrollbar-color: #b3282c #0c0f1d; }
+#shrineOverlay .shop-sec {
+  width: fit-content;
+  margin: 16px 0 8px;
+  padding: 3px 12px;
+  border: 5px solid transparent;
+  border-image: url(assets/ink/line.webp) 20 / 5px stretch;
+  background: #4a5480 padding-box;
+  color: #f1ead8;
+  font-family: var(--hand);
+  font-size: 15px;
+  transform: rotate(-0.8deg);
+}
+#shrineOverlay .shop-sec:first-child { margin-top: 2px; }
+#shrineOverlay .shop-goods { gap: 8px; }
+#shrineOverlay .shop-good,
+#shrineOverlay .shop-item,
+#shrineOverlay .license-card,
+#shrineOverlay .pack-tile { background-color: var(--pap); background-image: url(assets/ink/paper.webp); background-size: 256px; color: var(--pap-ink); }
+#shrineOverlay .shop-good.is-active { border-image: url(assets/ink/line_red.webp) 24 / 7px stretch; box-shadow: none; }
+#shrineOverlay .shop-good.is-trying { border-image: url(assets/ink/line_red.webp) 24 / 5px stretch; box-shadow: none; }
+#shrineOverlay .shop-good-name,
+#shrineOverlay .shop-item-name,
+#shrineOverlay .license-name { color: var(--pap-ink); font-family: var(--hand); font-size: 16px; font-weight: 700; }
+#shrineOverlay .shop-good-desc,
+#shrineOverlay .shop-item-desc,
+#shrineOverlay .shop-item-sub,
+#shrineOverlay .license-sub,
+#shrineOverlay .license-perks,
+#shrineOverlay .license-perks li,
+#shrineOverlay .license-note { color: var(--pap-ink2); font-size: 12px; }
+#shrineOverlay .pack-note { color: var(--moon); }
+#shrineOverlay .pack-tile .magatama-val.pack { color: var(--pap-ink); }
+#shrineOverlay .shop-item-ic,
+#shrineOverlay .shop-catAcc,
+#shrineOverlay .shop-catFurn,
+#shrineOverlay .shop-paperCat { background: #39416a padding-box; }
+#shrineOverlay .shop-rope { height: 16px; border: 2.5px solid var(--inkk); border-radius: 3px; box-shadow: none; }
+#shrineOverlay .shop-paper { border: 2.5px solid var(--inkk); border-radius: 0; background: var(--paper-c); box-shadow: none; }
+#shrineOverlay .shop-moon { border: 2.5px solid var(--inkk); box-shadow: none; }
+#shrineOverlay .shop-shide { filter: drop-shadow(1.5px 0 0 #07080f) drop-shadow(-1.5px 0 0 #07080f) drop-shadow(0 1.5px 0 #07080f) drop-shadow(0 -1.5px 0 #07080f); }
+#shrineOverlay .shop-fuda { border: 2px solid var(--inkk); box-shadow: none; }
+#shrineOverlay .shop-badge { padding: 4px 9px; font-size: 13px; text-shadow: none; }
+#shrineOverlay .shop-badge.buy,
+#shrineOverlay .shop-badge.need { background: #232a4c padding-box; color: #f3cf86; }
+#shrineOverlay .shop-badge.need { background-color: #6d6a70; color: #f7f1e2; }
+#shrineOverlay .shop-badge.own { background: #efe7d2 padding-box; color: var(--pap-ink); }
+#shrineOverlay .shop-badge.use { background: #b3282c padding-box; color: #fff3df; }
+@media (prefers-reduced-motion: reduce) {
+  #levelsOverlay .yokai-detail-box { animation: none; }
+  .zk-case .zk-book { transition: none; }
+}
+/* 夜色線稿：收尾 */
+#shrineOverlay { padding: 8px; }
+#shrineOverlay .shop-badge.buy,
+#shrineOverlay .shop-badge.need,
+#shrineOverlay .shop-badge.own,
+#shrineOverlay .shop-badge.use { border: 5px solid transparent; border-image: url(assets/ink/line.webp) 20 / 5px stretch; }
+#shrineOverlay .shop-preview-cap { padding: 1px 6px; background: rgba(7, 8, 15, 0.72); }
+#shrineOverlay .license-note { color: var(--moon); }
+#shrineOverlay .license-card .license-note { color: var(--pap-ink2); }
+#levelsOverlay .yokai-detail-after-tag { display: block; width: fit-content; margin: 0 0 5px; }
+#levelsOverlay .cb-progress, #levelsOverlay .client-book > :first-child:not(.cb-card) { color: var(--moon); }
+#levelsOverlay .cb-card { --text-main: var(--pap-ink); --text-muted: var(--pap-ink2); --gold: #8c1d22; padding: 10px 11px; }
+#levelsOverlay .cb-card.locked { opacity: 1; background-image: none; background-color: #8e8a86; }
+#levelsOverlay .cb-mark { border: 2px solid var(--inkk); border-radius: 0; background: #b3282c; color: #fff3df; }
+#levelsOverlay .cb-note { border-left: 4px solid var(--inkk); }
+#levelsOverlay .cb-claim { background: #232a4c padding-box; color: #f3cf86; }
+#shrineOverlay .pack-price { border: 2px solid var(--inkk); border-radius: 0; background: #b3282c; color: #fff3df; }
+/* 紙垂：剪裁放到裡層，外層才描得出墨線 */
+#shrineOverlay .shop-shide { --sd: #f7f1e2; position: relative; background: none; clip-path: none; margin: 2px; }
+#shrineOverlay .shop-shide[data-shide="sd_shu"] { --sd: #d8402f; }
+#shrineOverlay .shop-shide[data-shide="sd_kin"] { --sd: #e9c46a; }
+#shrineOverlay .shop-shide::before { content: ''; position: absolute; inset: 0; background: var(--sd); clip-path: polygon(10% 0, 60% 0, 60% 25%, 90% 25%, 90% 50%, 50% 50%, 50% 75%, 80% 75%, 80% 100%, 30% 100%, 30% 75%, 0 75%, 0 50%, 40% 50%, 40% 25%, 10% 25%); }
+#shrineOverlay .shop-goods,
+#shrineOverlay .pack-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#shrineOverlay .shop-item-sub { white-space: nowrap; }
+html[data-lang="en"] #levelsOverlay .modal-header h2,
+html[data-lang="en"] #shrineOverlay .modal-header h2 { font-size: 19px; letter-spacing: 0.02em; white-space: nowrap; }
+html[data-lang="en"] #shrineOverlay .shop-good-name,
+html[data-lang="en"] #shrineOverlay .shop-item-name { font-size: 14.5px; line-height: 1.25; }
+html[data-lang="en"] #levelsOverlay .washi-tab { font-size: 12.5px; letter-spacing: 0; }
+html[data-lang="ja"] .zk-case .zk-book-name { font-size: 3.5cqw; letter-spacing: 0; }

@@ -6198,7 +6198,6 @@
     return card;
   }
 
-  const VOL_BOOK_TONES = ['c0', 'c1', 'c2', 'c3', 'c0', 'c3', 'c1', 'c2', 'c0', 'c1'];
   const volYokai = (v) => YOKAI_CATALOG.filter((y) => (y.vol || 1) === v.vol);
   // 卷名先整句翻好再拆成「卷X」與副題（i18n 表裡只有整句）
   const volTitleParts = (v) => {
@@ -6206,13 +6205,13 @@
     return full.split(/\s*·\s*|・/);
   };
 
-  /** 百鬼圖鑑：平常是一排書櫃，點一卷才攤開成橫向繪卷 */
+  /** 百鬼圖鑑：上面是手繪書櫃（十卷兩層），點一本，下面就攤開那一卷的妖怪 */
   function renderYokaiGallery() {
     const sealedIds = getSealedYokaiIds();
     const flawlessIds = getFlawlessYokaiIds();
     const total = YOKAI_CATALOG.length;
     zukanHeaderTitle.textContent = '百鬼圖鑑';
-    tabGalleryBtn.textContent = '繪卷';
+    tabGalleryBtn.textContent = '妖怪';
     tabLevelsBtn.textContent = `案件 ${LEVELS.length}`;
     zukanProgress.innerHTML = '';
     const pLabel = document.createElement('span');
@@ -6234,129 +6233,96 @@
     yokaiDetailBox.classList.add('hidden');
 
     const vols = YOKAI_VOLUMES.length ? YOKAI_VOLUMES : [{ vol: 1, title: '卷一', target: 0 }];
-    const open = vols.find((v) => v.vol === activeZukanVol);
-    yokaiGallery.classList.toggle('is-emaki', !!open);
-    if (open) renderZukanEmaki(open, sealedIds, flawlessIds);
-    else renderZukanShelf(vols, sealedIds);
+    const here = (LEVELS[currentLevelIdx] || {}).chapter;
+    const open = vols.find((v) => v.vol === activeZukanVol) || vols.find((v) => v.vol === here) || vols[0];
+    renderZukanShelf(vols, open, sealedIds, flawlessIds);
+    renderZukanOpen(open, sealedIds, flawlessIds);
   }
 
-  function renderZukanShelf(vols, sealedIds) {
+  function renderZukanShelf(vols, open, sealedIds, flawlessIds) {
     const shelf = document.createElement('div');
-    shelf.className = 'zk-shelf';
-    const rows = [];
-    if (vols.length === 10) rows.push([0, 1, 2, 3], [4, 5, 6], [7, 8, 9]);
-    else for (let i = 0; i < vols.length; i += 4) rows.push(vols.slice(i, i + 4).map((_, j) => i + j));
-    rows.forEach((r) => {
+    shelf.className = 'zk-case';
+    [0, 5].forEach((from) => {
       const row = document.createElement('div');
-      row.className = 'zk-shelf-row';
-      r.forEach((i) => row.appendChild(zukanBook(vols[i], i, sealedIds)));
+      row.className = 'zk-row';
+      row.style.top = from ? '95%' : '46.9%'; // 兩塊層板的上緣
+      vols.slice(from, from + 5).forEach((v, n) => {
+        const b = zukanBook(v, from + n, sealedIds, flawlessIds);
+        b.style.left = `${3.7 + n * 18.52}cqw`;
+        b.setAttribute('aria-pressed', String(v === open));
+        row.appendChild(b);
+      });
       shelf.appendChild(row);
     });
-    const note = document.createElement('div');
-    note.className = 'zk-shelf-note';
-    note.textContent = '補齊一卷，書脊會掛上紅流蘇。點一卷攤開繪卷。';
-    yokaiGallery.append(shelf, note);
+    yokaiGallery.appendChild(shelf);
   }
 
-  function zukanBook(v, i, sealedIds) {
+  function zukanBook(v, i, sealedIds, flawlessIds) {
     const list = volYokai(v);
     const got = list.filter((y) => sealedIds.has(y.id)).length;
-    const [volName, volSub] = volTitleParts(v);
+    const gold = list.filter((y) => flawlessIds.has(y.id)).length;
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = `zk-book ${VOL_BOOK_TONES[i % VOL_BOOK_TONES.length]}${got === 0 ? ' dim' : ''}${list.length && got === list.length ? ' full' : ''}`;
-    const lbl = document.createElement('span');
-    lbl.className = 'zk-book-lbl';
-    const nm = document.createElement('b');
-    nm.textContent = volName;
-    lbl.appendChild(nm);
-    if (volSub) {
-      const s = document.createElement('small');
-      s.textContent = volSub;
-      lbl.appendChild(s);
-    }
+    b.className = `zk-book${got === 0 ? ' dim' : ''}${list.length && got === list.length ? ' full' : ''}`;
+    b.setAttribute('aria-label', v.title);
+    const art = document.createElement('img');
+    art.src = `assets/ink/book${i % 10}.webp`;
+    art.alt = '';
+    const nm = document.createElement('span');
+    nm.className = 'zk-book-name';
+    nm.textContent = volTitleParts(v).pop();
     const cnt = document.createElement('span');
     cnt.className = 'zk-book-cnt';
-    cnt.textContent = list.length ? `${got}／${list.length}` : '收錄中';
+    cnt.textContent = `${got}/${list.length}`;
     const tassel = document.createElement('span');
     tassel.className = 'zk-tassel';
-    b.append(lbl, cnt, tassel);
+    b.append(art, nm, cnt, tassel);
+    if (gold) {
+      const gm = document.createElement('span');
+      gm.className = 'zk-book-gold';
+      gm.title = '一次封好';
+      gm.textContent = String(gold);
+      b.appendChild(gm);
+    }
     b.addEventListener('click', () => {
+      const top = yokaiGallery.scrollTop;
       activeZukanVol = v.vol;
       renderYokaiGallery();
-      yokaiGallery.scrollTop = 0;
+      yokaiGallery.scrollTop = top;
     });
     return b;
   }
 
-  function renderZukanEmaki(v, sealedIds, flawlessIds) {
+  function renderZukanOpen(v, sealedIds, flawlessIds) {
     const list = volYokai(v);
-    const got = list.filter((y) => sealedIds.has(y.id)).length;
-    const bar = document.createElement('div');
-    bar.className = 'zk-emaki-bar';
-    const back = document.createElement('button');
-    back.type = 'button';
-    back.className = 'zk-back';
-    back.textContent = '‹ 捲回書櫃';
-    back.addEventListener('click', () => {
-      activeZukanVol = 'all';
-      renderYokaiGallery();
-    });
-    const t = document.createElement('span');
-    t.className = 'zk-emaki-title';
+    const sec = document.createElement('section');
+    sec.className = 'zk-open';
+    const h = document.createElement('div');
+    h.className = 'zk-open-h';
+    const t = document.createElement('b');
     t.textContent = v.title;
     const c = document.createElement('small');
-    c.textContent = `${got}／${list.length}`;
-    bar.append(back, t, c);
-    yokaiGallery.appendChild(bar);
-
-    const wrap = document.createElement('div');
-    wrap.className = 'zk-emaki-wrap';
-    const roller = document.createElement('span');
-    roller.className = 'zk-roller';
-    const label = document.createElement('span');
-    label.className = 'zk-emaki-label';
-    label.textContent = volTitleParts(v).pop();
-    const paper = document.createElement('div');
-    paper.className = 'zk-emaki';
-    const row = document.createElement('div');
-    row.className = 'zk-emaki-row';
-    if (!list.length) {
-      const empty = document.createElement('span');
-      empty.className = 'zk-emaki-empty';
-      empty.textContent = '此卷百鬼尚在收錄中……';
-      row.appendChild(empty);
-    }
-    list.forEach((y) => row.appendChild(emakiEntry(y, sealedIds, flawlessIds)));
-    paper.appendChild(row);
-    wrap.append(roller, label, paper);
-    yokaiGallery.appendChild(wrap);
-    if (list.length > 2) {
-      const hint = document.createElement('div');
-      hint.className = 'zk-emaki-hint';
-      hint.textContent = '← 左右滑動繪卷 →';
-      yokaiGallery.appendChild(hint);
-    }
-    const first = row.querySelector('.zk-ek:not(.lock)') || row.querySelector('.zk-ek');
-    if (first) first.click();
+    c.textContent = `${list.filter((y) => sealedIds.has(y.id)).length}/${list.length}`;
+    h.append(t, c);
+    const grid = document.createElement('div');
+    grid.className = 'zk-five';
+    list.forEach((y) => grid.appendChild(zukanEntry(y, sealedIds, flawlessIds)));
+    const note = document.createElement('div');
+    note.className = 'zk-open-note';
+    note.textContent = '補齊一卷，書脊會掛上紅流蘇。';
+    sec.append(h, grid, note);
+    yokaiGallery.appendChild(sec);
   }
 
-  function emakiEntry(y, sealedIds, flawlessIds) {
+  function zukanEntry(y, sealedIds, flawlessIds) {
     const unlocked = sealedIds.has(y.id);
     const el = document.createElement('button');
     el.type = 'button';
-    el.className = `zk-ek${unlocked ? '' : ' lock'}`;
-    el.innerHTML = `
-      ${y.img
-        ? `<img src="${y.img}" alt="${unlocked ? y.name : '未封印妖怪'}" />`
-        : '<span class="zk-ek-noimg">？</span>'}
-      <span class="zk-ek-name">${unlocked ? y.name : '？？？'}</span>
-      ${unlocked ? `<span class="zk-ek-seal${flawlessIds.has(y.id) ? ' gold' : ''}">封</span>` : ''}
-    `;
+    el.className = `zk-y${unlocked ? '' : ' lock'}`;
+    el.innerHTML = `${y.img ? `<img src="${y.img}" alt="${unlocked ? '' : '未封印妖怪'}" />` : ''}<span>${unlocked ? y.name : '？？？'}</span>${unlocked ? `<i class="zk-y-seal${flawlessIds.has(y.id) ? ' gold' : ''}">封</i>` : ''}`;
     el.addEventListener('click', () => {
-      el.parentElement.querySelectorAll('.zk-ek.sel').forEach((e) => e.classList.remove('sel'));
-      el.classList.add('sel');
       showYokaiDetail(y, unlocked, flawlessIds);
+      yokaiDetailBox.scrollTop = 0;
     });
     return el;
   }
@@ -6447,7 +6413,7 @@
     if (unlocked) {
       const after = lvls.filter((l) => clearedSet.has(l.id) && l.aftermath).map((l) => l.aftermath);
       const flawNote = flawlessIds.has(y.id) ? '' : '<div class="yokai-detail-hint">沒失誤、也沒用天眼通，「封」會變成金印。</div>';
-      yokaiDetailBox.innerHTML = `<strong>【${y.rank}】${y.name}（佔 ${y.sizeLabel} 格）</strong><br/>${y.lore}${y.taunt ? `<br/><span class="yokai-detail-quote">${y.taunt}</span>` : ''}`
+      yokaiDetailBox.innerHTML = `${y.lore}${y.taunt ? `<br/><span class="yokai-detail-quote">${y.taunt}</span>` : ''}`
         + after.map((t) => `<div class="yokai-detail-after"><span class="yokai-detail-after-tag">後日談</span>${t}</div>`).join('')
         + gaidenHtml(y)
         + `<div class="yokai-detail-sumi"><span class="yokai-detail-sumi-tag">墨丸備註</span>${getSumimaruZukanNote(y)}</div>`
@@ -6481,6 +6447,11 @@
     } else {
       yokaiDetailBox.innerHTML = `尚未封印此【${y.rank}】（佔 ${y.sizeLabel} 格）。點擊下方按鈕立即接案收服！`;
     }
+    const head = document.createElement('div');
+    head.className = 'zk-sheet-h';
+    head.innerHTML = `${y.img ? `<img${unlocked ? '' : ' class="lock"'} src="${y.img}" alt="" />` : '<i></i>'}<strong>${unlocked ? `【${y.rank}】${y.name}（佔 ${y.sizeLabel} 格）` : '？？？'}</strong><button type="button" class="zk-sheet-x" aria-label="關閉">✕</button>`;
+    head.querySelector('.zk-sheet-x').addEventListener('click', () => yokaiDetailBox.classList.add('hidden'));
+    yokaiDetailBox.prepend(head);
     const huntBtn = document.createElement('button');
     huntBtn.type = 'button';
     huntBtn.className = 'primary-btn zukan-hunt-btn';
@@ -6722,6 +6693,7 @@
     levelsOverlay.classList.add('open');
   });
 
+  document.getElementById('zkScrim').addEventListener('click', () => yokaiDetailBox.classList.add('hidden'));
   closeLevelsBtn.addEventListener('click', () => levelsOverlay.classList.remove('open'));
   levelsOverlay.addEventListener('click', (e) => {
     if (e.target === levelsOverlay) levelsOverlay.classList.remove('open');
