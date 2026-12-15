@@ -20,7 +20,7 @@ const FIXED := {
 	"Z": "#f2c037", "z": "#b8892e", "J": "#f0d690", "j": "#c9ae62", "C": "#5fae58",
 	"c": "#3f8a3e", "D": "#2a2a30", "F": "#f48fb1", "M": "#6fb04a", "L": "#6b4a9e",
 	"l": "#4a3270", "e": "#6baed6", "f": "#c98a5a", "m": "#5a3b22", "k": "#e8b07a",
-	"T": "#c3cad3", "1": "#fff6c8", "2": "#ff6fae",
+	"T": "#c3cad3", "1": "#fff6c8", "2": "#ff6fae", "q": "#f48fb1",
 }
 
 # ---------- 臉（r9～r17）----------
@@ -484,62 +484,72 @@ const HEAD := {
 const BARE_HEADS := ["bare", "bunny", "cat", "bow", "flower", "crown", "headphones", "halo"]
 
 # ---------- 臉飾 ----------
+## 眼睛在 r13～r15（x5～6、x13～14），嘴巴在 r16（x9～10）：眼鏡要框住眼睛，其他的不要蓋到眼睛
 const ACC := {
-	"glasses": [11, [
-		"....KKKK....KKKK....",
-		"....K..KKKKKK..K....",
-		"....K..K....K..K....",
-		"....KKKK....KKKK....",
+	"glasses": [12, [
+		"....mmmm....mmmm....",
+		"...mI..Im..mI..Im...",
+		"...mI..ImmmmI..Im...",
+		"...mI..Im..mI..Im...",
+		"....mmmm....mmmm....",
 	]],
-	"sunglasses": [11, [
-		"....KKKK....KKKK....",
-		"....DWDDKKKKDWDD....",
+	"sunglasses": [12, [
+		"...DDDDDDDDDDDDDD...",
+		"...DDWDDD..DDWDDD...",
+		"...DWDDDD..DWDDDD...",
 		"....DDDD....DDDD....",
 	]],
-	"freckles": [14, [
-		"...f.f........f.f...",
-		"....f..........f....",
+	"freckles": [15, [
+		"...f...f....f...f...",
+		"...SfSf......fSfS...",
 	]],
-	"mustache": [14, [
-		"......K......K......",
-		"......KmmmmmmK......",
+	"mustache": [15, [
+		"........mmmm........",
+		"....m..mmmmmm..m....",
+		".....mmm.99.mmm.....",
 	]],
-	"star": [13, [
+	"star": [15, [
 		"...............Z....",
-		"..............ZZZ...",
-		"...............Z....",
+		".............ZZUZZ..",
+		"..............Z.Z...",
 	]],
-	"bandage": [14, [
-		"...kkkk.............",
-		"...kkkk.............",
+	"bandage": [10, [
+		".........fkIIkf.....",
+		".........fkIIkf.....",
 	]],
 	"mask": [14, [
-		"...KWWWWWWWWWWWWK...",
-		"...KWWnWWWWWWnWWK...",
-		"....KWWWWWWWWWWK....",
+		"..n..............n..",
+		"...n...WWWWWW...n...",
+		"...WWWWWWWWWWWWWW...",
+		"....WWnnnnnnnnWW....",
+		".....WWWWWWWWWW.....",
 	]],
-	"blush": [14, [
-		"...FF..........FF...",
-		"...FF..........FF...",
+	"blush": [15, [
+		"...qq..........qq...",
+		"...qqqq......qqqq...",
 	]],
 	"eyepatch": [11, [
-		"..KKKKKKKKKKKKKKKK..",
-		"....DDDD............",
+		"............DDDDD...",
+		"....DDDDDDDD........",
+		"..DDDVDDD...........",
+		"...DDDDDD...........",
 		"....DDDD............",
 		".....DD.............",
 	]],
-	"heartglasses": [11, [
-		"....XX.XX..XX.XX....",
-		"....XXXXXKKXXXXX....",
-		".....XXX....XXX.....",
-		"......X......X......",
+	"heartglasses": [12, [
+		"...XX..XX..XX..XX...",
+		"...XWXXXXXXXWXXXX...",
+		"...XXXXXX..XXXXXX...",
+		"....XXXX....XXXX....",
+		".....XX......XX.....",
 	]],
 	"beard": [14, [
-		"..WW............WW..",
-		"..WWWW...KK...WWWW..",
+		"..W..............W..",
+		"..WW...WWWWWW...WW..",
+		"..WWWWWWW99WWWWWWW..",
 		"..WWWWWWWWWWWWWWWW..",
-		"...WWWWWWWWWWWWWW...",
-		"....WWWnWWWWnWWW....",
+		"...WWWnWWWWWWnWWW...",
+		"....WWWWWnnWWWWW....",
 		"......WWWWWWWW......",
 		"........WWWW........",
 	]],
@@ -629,10 +639,10 @@ static func _runs(girl: bool, outfit: String, head: String, acc: String, frame: 
 ## 外框代號 = 128 + 材料代號（PackedByteArray 一格一個位元組，不會撞到原本的字母）
 const OUTLINE_BASE := 128
 ## 數鄰居時不算的代號：眼睛、亮點、嘴巴、腮紅、扣子、應援棒
-const NOT_MATERIAL := "Ew9PpU12"
+const NOT_MATERIAL := "Ew9PpU12q"
 ## 同一種材料的各階（亮、暗）都算回基本色
 const FAMILY := {"s": "S", "+": "S", "P": "S", "p": "S", "h": "H", "^": "H", "r": "R", "Q": "R",
-	"y": "Y", "~": "Y", "b": "B", "=": "B", "g": "G", "-": "G"}
+	"y": "Y", "~": "Y", "b": "B", "=": "B", "g": "G", "-": "G", "m": "O", "f": "S"}  # m、f 的大寫是別的材料（綠、粉紅），外框要算咖啡色和臉的顏色
 ## 會自動加亮面的基本色 → 亮面代號
 const LIGHT := {"S": "+", "H": "^", "R": "Q", "Y": "~", "B": "=", "G": "-"}
 ## 只有帽子、頭髮自動加亮面（臉、衣服加了會變成一條條橫紋，2026-12-04 試過）

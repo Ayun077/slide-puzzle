@@ -92,7 +92,7 @@ func _use_long_locale() -> void:
 
 
 const PAGES := ["main", "cabin", "settings", "settings_more", "credits", "daily", "map", "gallery", "custom", "records",
-	"visitor", "mailbox", "pass", "pass_claim", "settings_lang", "code_pets", "code_pets_store", "music", "character", "album", "expedition", "endless", "festival", "bag", "modes", "level", "character_hand", "camp", "camp_gear", "cooking", "fish", "fish_reel", "fish_catch",
+	"visitor", "mailbox", "pass", "pass_claim", "settings_lang", "code_pets", "code_pets_store", "music", "character", "album", "expedition", "endless", "festival", "bag", "modes", "level", "character_face", "character_hand", "camp", "camp_gear", "cooking", "fish", "fish_reel", "fish_catch",
 	"store_featured", "store_items", "store_pets", "store_cabin", "store_looks", "store_music",
 	"intro_lock", "intro_question", "intro_rotator", "intro_rainbow", "intro_tie", "intro_bomb", "intro_chameleon", "intro_gravity", "intro_goal_lantern", "intro_goal_path", "intro_side", "intro_goal_collect"]
 
@@ -138,6 +138,10 @@ func _open(menu: Node, pg: String) -> void:
 				g._caught = "trout"
 				g._btn.text = tr("好")
 				g._msg.text = tr("釣到%s！+%d 金幣") % [tr("鱒魚"), 40]
+		"character_face":  # 人物頁的臉飾分頁
+			menu.forest.show_character()
+			menu.forest._ctab = "face"
+			menu.forest._char_refresh()
 		"character_hand":  # 人物頁的配件分頁（兌換碼限定的應援棒、紅色圍巾；不會寫回真正的存檔）
 			for cid in ["cos_lightstick", "cos_redscarf"]:
 				load("res://scripts/core/products.gd").give(SaveData.store, cid)

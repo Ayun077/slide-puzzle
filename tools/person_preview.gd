@@ -18,8 +18,21 @@ const CASES := [
 ]
 
 
+## --acc：所有臉飾，上排男生、下排女生（2026-12-15 開發者：「很多臉飾都一言難盡」→ 重畫時對照用）
+const ACC_LIST := ["", "glasses", "sunglasses", "heartglasses", "eyepatch", "freckles", "blush", "star", "bandage", "mustache", "mask", "beard"]
+
+
 func _init() -> void:
 	var out := "user://person_preview.png"
+	var cases: Array = CASES
+	var per_row := 8
+	if "--acc" in OS.get_cmdline_user_args():
+		cases = []
+		per_row = 6
+		for half in 2:
+			for g in [false, true]:
+				for i in 6:
+					cases.append([g, "", "bare" if "--bare" in OS.get_cmdline_user_args() else "", ACC_LIST[half * 6 + i], 0, "--side" in OS.get_cmdline_user_args(), 0])
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			out = a.substr(6)
@@ -28,10 +41,10 @@ func _init() -> void:
 	var gw: int = PixelPerson.GW
 	var gh: int = PixelPerson.H
 	var cw := gw * big + 16
-	var img := Image.create(cw * CASES.size(), gh * big + 16 + gh * small + 16, false, Image.FORMAT_RGBA8)
+	var img := Image.create(cw * per_row, (gh * big + 16 + gh * small + 16) * ceili(cases.size() / float(per_row)), false, Image.FORMAT_RGBA8)
 	img.fill(Color("#f3e6cf"))
-	for i in CASES.size():
-		var cs: Array = CASES[i]
+	for i in cases.size():
+		var cs: Array = cases[i]
 		var girl: bool = cs[0]
 		var look := Critters.DEFAULT_LOOK.duplicate()
 		var col := {}
@@ -52,7 +65,7 @@ func _init() -> void:
 				var ch: String = r[3]
 				if not pal.has(ch):
 					continue
-				img.fill_rect(Rect2i(i * cw + int(sc[1]) + int(r[0]) * px, int(sc[2]) + int(r[1]) * px, int(r[2]) * px, px), pal[ch])
+				img.fill_rect(Rect2i((i % per_row) * cw + int(sc[1]) + int(r[0]) * px, (i / per_row) * (gh * big + 16 + gh * small + 16) + int(sc[2]) + int(r[1]) * px, int(r[2]) * px, px), pal[ch])
 	img.save_png(out)
 	print("ok ", out)
 	quit()
