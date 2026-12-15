@@ -1931,28 +1931,28 @@
   Object.defineProperty(PARTS, 'raiko', { enumerable: false, value: { id: 'raiko', name: '雷神太鼓', nameJa: '雷神太鼓', nameEn: 'Thunder Drum', short: 'x1.9', desc: '彈飛彈珠並讓幣值 x1.9（二星 x2.3、三星 x2.8）', descJa: '玉を弾き返し玉価値 x1.9（★2 x2.3・★3 x2.8）', descEn: 'Bounces & multiplies ball value x1.9 (★2 x2.3, ★3 x2.8)' } });
 
   const RELICS = [
-    { id: 'maneki',        name: '招財貓鈴',   nameJa: '招き猫の鈴',     nameEn: 'Maneki Bell',    glyph: '鈴', desc: '一顆珠每撞 5 下，+$25', descJa: '1玉が5回衝突するたび、即座に +$25 現金獲得。', descEn: '+$25 cash every 5 hits on a single ball.' },
-    { id: 'fuku_mallet',   name: '打出小槌',   nameJa: '打出の小槌',     nameEn: 'Lucky Mallet',   glyph: '槌', desc: '正中央倍率 +2', descJa: '中央の大当り袋の倍率が追加 +2。', descEn: 'Center jackpot slot gains +2 multiplier.' },
-    { id: 'daruma_eye',    name: '開眼達摩',   nameJa: '開眼だるま',     nameEn: 'Daruma Eye',     glyph: '達', desc: '達摩甕、銅鑼少撞 1 下就發動', descJa: '達磨の甕と開運ドラの必要衝突回数が各-1回。', descEn: 'Daruma Jar & Gong trigger in 1 fewer hit.' },
-    { id: 'koban_pouch',   name: '千兩錢袋',   nameJa: '千両巾着',       nameEn: 'Koban Pouch',    glyph: '袋', desc: '過波多給 12% 現金', descJa: '各波クリア精算時、所持現金の +12% 利息を付与。', descEn: 'Gain +12% cash interest at wave clear.' },
-    { id: 'kazaguruma',    name: '江戶風車軸', nameJa: '江戸風車の軸',   nameEn: 'Edo Pinwheel',   glyph: '風', desc: '風車分出來的珠子，各多值 $3', descJa: '六枚風車で分裂時、両方の玉価値が各 +$3。', descEn: 'Pinwheel splits add +$3 value to both balls.' },
-    { id: 'kitsune_mask',  name: '稻荷狐面',   nameJa: '稲荷の狐面',     nameEn: 'Kitsune Mask',   glyph: '狐', desc: '兩邊的袋子至少 x4，不會被封', descJa: '左右端の袋の基礎倍率が最低 x4、封鎖を無効化。', descEn: 'Edge pockets are at least x4 & immune to locks.' },
-    { id: 'brass_polish',  name: '真鍮研磨膏', nameJa: '真鍮研磨剤',     nameEn: 'Brass Polish',   glyph: '磨', desc: '撞到細銅釘多 $5', descJa: '盤面の全小銅釘が衝突ごとに追加 +$5 現金。', descEn: 'All fine brass pins grant +$5 cash per hit.' },
-    { id: 'tulip_spring',  name: '常開鬱金香', nameJa: '常開チューリップ', nameEn: 'Ever-Open Tulip', glyph: '花', desc: '每波開局，中央花瓣先開 2 層', descJa: '各波の開始時に大当り花弁が2枚自動で開く。', descEn: 'Starts every wave with 2 tulip petals open.' },
-    { id: 'heavy_anvil',   name: '鍛冶鐵砧',   nameJa: '鍛冶の鉄砧',     nameEn: 'Forge Anvil',    glyph: '砧', desc: '每顆珠第一次撞零件，價值 x1.8', descJa: '各玉が大パーツに初衝突時、玉価値が即 x1.8。', descEn: 'First major part hit per ball boosts value x1.8.' },
-    { id: 'red_thread',    name: '結緣紅線',   nameJa: '縁結びの紅糸',   nameEn: 'Red Thread',     glyph: '緣', desc: '磁石改成 +$28，珠子多值 $12', descJa: '招財磁石の衝突が +$28 現金＆玉価値 +$12 に変化。', descEn: 'Gold Magnet hits grant +$28 cash & +$12 value.' },
-    { id: 'lucky_dice',    name: '丁半壺骰',   nameJa: '丁半の壺骰',     nameEn: 'Cho-Han Dice',   glyph: '骰', desc: '進袋有三成機會 x1.5', descJa: '玉の入賞時に30%の確率で「丁半大吉 x1.5」発動。', descEn: '30% chance on pocket drop for x1.5 payout.' },
-    { id: 'kugi_nuki',     name: '名匠釘拔',   nameJa: '名匠の釘抜き',   nameEn: 'Master Nail Puller', glyph: '拔', unlockWave: 10, desc: '每波多拔 1 次，細釘也能拔（用 2 次）', descJa: '「釘抜き」で小銅釘も抜ける（1本につき2回消費・次の波で復元）。各波の釘抜き +1。', descEn: 'Pull can remove fine pins (2 pulls each, restored next wave). +1 pull per wave.' },
-    { id: 'golden_ticket', name: '福引特等券', nameJa: '福引特等券',     nameEn: 'Golden Ticket',  glyph: '券', desc: '補給四選一，每波第一次重抽免費', descJa: '波クリア補給が4択になり、各波初回引き直し無料。', descEn: 'Draft shows 4 choices & 1st reroll/wave is free.' },
+    { id: 'maneki',        name: '招財貓鈴',   nameJa: '招き猫の鈴',     nameEn: 'Maneki Bell',    desc: '一顆珠每撞 5 下，+$25', descJa: '1玉が5回衝突するたび、即座に +$25 現金獲得。', descEn: '+$25 cash every 5 hits on a single ball.' },
+    { id: 'fuku_mallet',   name: '打出小槌',   nameJa: '打出の小槌',     nameEn: 'Lucky Mallet',   desc: '正中央倍率 +2', descJa: '中央の大当り袋の倍率が追加 +2。', descEn: 'Center jackpot slot gains +2 multiplier.' },
+    { id: 'daruma_eye',    name: '開眼達摩',   nameJa: '開眼だるま',     nameEn: 'Daruma Eye',     desc: '達摩甕、銅鑼少撞 1 下就發動', descJa: '達磨の甕と開運ドラの必要衝突回数が各-1回。', descEn: 'Daruma Jar & Gong trigger in 1 fewer hit.' },
+    { id: 'koban_pouch',   name: '千兩錢袋',   nameJa: '千両巾着',       nameEn: 'Koban Pouch',    desc: '過波多給 12% 現金', descJa: '各波クリア精算時、所持現金の +12% 利息を付与。', descEn: 'Gain +12% cash interest at wave clear.' },
+    { id: 'kazaguruma',    name: '江戶風車軸', nameJa: '江戸風車の軸',   nameEn: 'Edo Pinwheel',   desc: '風車分出來的珠子，各多值 $3', descJa: '六枚風車で分裂時、両方の玉価値が各 +$3。', descEn: 'Pinwheel splits add +$3 value to both balls.' },
+    { id: 'kitsune_mask',  name: '稻荷狐面',   nameJa: '稲荷の狐面',     nameEn: 'Kitsune Mask',   desc: '兩邊的袋子至少 x4，不會被封', descJa: '左右端の袋の基礎倍率が最低 x4、封鎖を無効化。', descEn: 'Edge pockets are at least x4 & immune to locks.' },
+    { id: 'brass_polish',  name: '真鍮研磨膏', nameJa: '真鍮研磨剤',     nameEn: 'Brass Polish',   desc: '撞到細銅釘多 $5', descJa: '盤面の全小銅釘が衝突ごとに追加 +$5 現金。', descEn: 'All fine brass pins grant +$5 cash per hit.' },
+    { id: 'tulip_spring',  name: '常開鬱金香', nameJa: '常開チューリップ', nameEn: 'Ever-Open Tulip', desc: '每波開局，中央花瓣先開 2 層', descJa: '各波の開始時に大当り花弁が2枚自動で開く。', descEn: 'Starts every wave with 2 tulip petals open.' },
+    { id: 'heavy_anvil',   name: '鍛冶鐵砧',   nameJa: '鍛冶の鉄砧',     nameEn: 'Forge Anvil',    desc: '每顆珠第一次撞零件，價值 x1.8', descJa: '各玉が大パーツに初衝突時、玉価値が即 x1.8。', descEn: 'First major part hit per ball boosts value x1.8.' },
+    { id: 'red_thread',    name: '結緣紅線',   nameJa: '縁結びの紅糸',   nameEn: 'Red Thread',     desc: '磁石改成 +$28，珠子多值 $12', descJa: '招財磁石の衝突が +$28 現金＆玉価値 +$12 に変化。', descEn: 'Gold Magnet hits grant +$28 cash & +$12 value.' },
+    { id: 'lucky_dice',    name: '丁半壺骰',   nameJa: '丁半の壺骰',     nameEn: 'Cho-Han Dice',   desc: '進袋有三成機會 x1.5', descJa: '玉の入賞時に30%の確率で「丁半大吉 x1.5」発動。', descEn: '30% chance on pocket drop for x1.5 payout.' },
+    { id: 'kugi_nuki',     name: '名匠釘拔',   nameJa: '名匠の釘抜き',   nameEn: 'Master Nail Puller', unlockWave: 10, desc: '每波多拔 1 次，細釘也能拔（用 2 次）', descJa: '「釘抜き」で小銅釘も抜ける（1本につき2回消費・次の波で復元）。各波の釘抜き +1。', descEn: 'Pull can remove fine pins (2 pulls each, restored next wave). +1 pull per wave.' },
+    { id: 'golden_ticket', name: '福引特等券', nameJa: '福引特等券',     nameEn: 'Golden Ticket',  desc: '補給四選一，每波第一次重抽免費', descJa: '波クリア補給が4択になり、各波初回引き直し無料。', descEn: 'Draft shows 4 choices & 1st reroll/wave is free.' },
     // 2026-12-13 追加 8 種（使用者回報 13 種太快收集完）。效果都掛在既有的撞擊／落袋／過波／拍台鉤子上
-    { id: 'tanuki_drum',   name: '狸囃子腹鼓', nameJa: '狸囃子の腹鼓',   nameEn: 'Tanuki Drum',    glyph: '鼓', desc: '每波多 1 顆珠', descJa: '各波の配給玉 +1個（取得時にも即+1）。', descEn: '+1 ball per wave (and +1 right away).' },
-    { id: 'oni_gawara',    name: '鬼瓦面',     nameJa: '鬼瓦',           nameEn: 'Oni Roof Tile',  glyph: '瓦', desc: '每波多拍 1 次', descJa: '各波の台揺らし +1回（取得時にも即+1）。', descEn: '+1 nudge per wave (and +1 right away).' },
-    { id: 'ebisu_hook',    name: '惠比壽釣針', nameJa: '恵比寿の釣針',   nameEn: 'Ebisu Hook',     glyph: '釣', desc: '掉進左右第二袋，多 $60', descJa: '左右内側の袋（2・4番）への入賞で追加 +$60 現金。', descEn: '+$60 cash when a ball lands in the 2nd or 4th pocket.' },
-    { id: 'kiwami_seal',   name: '極印鎚',     nameJa: '極印の鎚',       nameEn: 'Hallmark Hammer',glyph: '極', desc: '撞到 ★2 多 $12，★3 多 $26', descJa: '★2パーツ衝突で +$12、★3で +$26 現金。', descEn: '+$12 cash on ★2 part hits, +$26 on ★3.' },
-    { id: 'koi_nobori',    name: '鯉幟吹流',   nameJa: '鯉のぼり',       nameEn: 'Koi Streamer',   glyph: '鯉', desc: '一顆珠撞滿 12 下，價值 x1.3', descJa: '1玉が12連鎖に達すると玉価値 ×1.30（玉ごと1回）。', descEn: 'At 12 combos a ball gains ×1.30 value (once per ball).' },
-    { id: 'kadomatsu',     name: '門松注連',   nameJa: '門松注連',       nameEn: 'New Year Pine',  glyph: '松', desc: '每波第 1 顆珠，掉進最差的袋子可以重打', descJa: '各波の1玉目に返魂印を付与（最低倍率・封鎖袋で無料再発射）。', descEn: 'Wave\'s 1st ball carries a Rebirth mark (free relaunch from worst pockets).' },
-    { id: 'hikeshi_matoi', name: '火消纏',     nameJa: '火消の纏',       nameEn: 'Fire Standard',  glyph: '纏', desc: '每波最後一顆珠，價值 x1.6', descJa: 'その波の最後の1玉の価値 ×1.6。', descEn: 'The last ball of each wave gets ×1.6 value.' },
-    { id: 'tengu_uchiwa',  name: '天狗羽扇',   nameJa: '天狗の羽団扇',   nameEn: 'Tengu Fan',      glyph: '扇', desc: '拍一下 +$15，珠子托得更高', descJa: '台揺らしごとに +$15 現金、玉をさらに上へ押し上げる。', descEn: 'Each nudge grants +$15 cash and lifts balls higher.' }
+    { id: 'tanuki_drum',   name: '狸囃子腹鼓', nameJa: '狸囃子の腹鼓',   nameEn: 'Tanuki Drum',    desc: '每波多 1 顆珠', descJa: '各波の配給玉 +1個（取得時にも即+1）。', descEn: '+1 ball per wave (and +1 right away).' },
+    { id: 'oni_gawara',    name: '鬼瓦面',     nameJa: '鬼瓦',           nameEn: 'Oni Roof Tile',  desc: '每波多拍 1 次', descJa: '各波の台揺らし +1回（取得時にも即+1）。', descEn: '+1 nudge per wave (and +1 right away).' },
+    { id: 'ebisu_hook',    name: '惠比壽釣針', nameJa: '恵比寿の釣針',   nameEn: 'Ebisu Hook',     desc: '掉進左右第二袋，多 $60', descJa: '左右内側の袋（2・4番）への入賞で追加 +$60 現金。', descEn: '+$60 cash when a ball lands in the 2nd or 4th pocket.' },
+    { id: 'kiwami_seal',   name: '極印鎚',     nameJa: '極印の鎚',       nameEn: 'Hallmark Hammer',desc: '撞到 ★2 多 $12，★3 多 $26', descJa: '★2パーツ衝突で +$12、★3で +$26 現金。', descEn: '+$12 cash on ★2 part hits, +$26 on ★3.' },
+    { id: 'koi_nobori',    name: '鯉幟吹流',   nameJa: '鯉のぼり',       nameEn: 'Koi Streamer',   desc: '一顆珠撞滿 12 下，價值 x1.3', descJa: '1玉が12連鎖に達すると玉価値 ×1.30（玉ごと1回）。', descEn: 'At 12 combos a ball gains ×1.30 value (once per ball).' },
+    { id: 'kadomatsu',     name: '門松注連',   nameJa: '門松注連',       nameEn: 'New Year Pine',  desc: '每波第 1 顆珠，掉進最差的袋子可以重打', descJa: '各波の1玉目に返魂印を付与（最低倍率・封鎖袋で無料再発射）。', descEn: 'Wave\'s 1st ball carries a Rebirth mark (free relaunch from worst pockets).' },
+    { id: 'hikeshi_matoi', name: '火消纏',     nameJa: '火消の纏',       nameEn: 'Fire Standard',  desc: '每波最後一顆珠，價值 x1.6', descJa: 'その波の最後の1玉の価値 ×1.6。', descEn: 'The last ball of each wave gets ×1.6 value.' },
+    { id: 'tengu_uchiwa',  name: '天狗羽扇',   nameJa: '天狗の羽団扇',   nameEn: 'Tengu Fan',      desc: '拍一下 +$15，珠子托得更高', descJa: '台揺らしごとに +$15 現金、玉をさらに上へ押し上げる。', descEn: 'Each nudge grants +$15 cash and lifts balls higher.' }
   ];
 
   const REGION_MARBLE_RECO = [
@@ -2138,19 +2138,19 @@
   // ---- 主線御守（2026-12-13 使用者拍板：強力御守是給主線用的，不進對戰）----
   // 累計好禮拿到就永久擁有，主線闖關開局自動帶上；對戰、無盡、每日番付都不帶（那三個有排名）。伺服器項目名 relic:<id>
   const MAIN_CHARMS = {
-    banner: { glyph: '旗', zh: '開張旗', ja: '開店旗', en: 'Opening Banner', val: 2, spend: 150,
+    banner: { zh: '開張旗', ja: '開店旗', en: 'Opening Banner', val: 2, spend: 150,
       tip: ['第一顆先養大再進袋，賺得最多。', '最初の一玉を育ててから入賞させるのがコツ。', 'Grow your first ball before it lands.'],
       desc: v => [`每波第一顆有進帳的珠，進帳 x${v}`, `各波で最初に入賞した玉の収入 x${v}`, `The first paying ball each wave earns x${v}`] },
-    pouch: { glyph: '囊', zh: '添玉囊', ja: '添え玉袋', en: 'Spare Pouch', val: 1, spend: 450,
+    pouch: { zh: '添玉囊', ja: '添え玉袋', en: 'Spare Pouch', val: 1, spend: 450,
       tip: ['多一顆珠就多一次機會，每一關都用得到。', '一玉増えるだけで、どの台でも余裕が出る。', 'One more ball is one more chance on every table.'],
       desc: v => [`每波多 ${v} 顆珠`, `各波の玉数 +${v}`, `+${v} ball every wave`] },
-    hammer: { glyph: '奪', zh: '奪印鎚', ja: '奪印槌', en: 'Seal Hammer', val: 2, spend: 2500,
+    hammer: { zh: '奪印鎚', ja: '奪印槌', en: 'Seal Hammer', val: 2, spend: 2500,
       tip: ['零件越早升星，後面幾波賺得越多。', '早く星を上げるほど後の波で稼げる。', 'Earlier stars pay off every later wave.'],
       desc: v => [`每波前 ${v} 次撞到零件，該零件當場 +1 星（最高 ★3）`, `各波で最初の ${v} 回、当たったパーツが即 +1星（最大★3）`, `First ${v} part hits each wave give that part +1 star (max ★3)`] },
-    bulwark: { glyph: '柵', zh: '鐵壁柵', ja: '鉄壁柵', en: 'Iron Bulwark', val: 2, spend: 4400,
+    bulwark: { zh: '鐵壁柵', ja: '鉄壁柵', en: 'Iron Bulwark', val: 2, spend: 4400,
       tip: ['手氣差的珠不會白白浪費，帳單緊的關卡最有感。', '外れ玉が無駄にならず、請求の厳しい台で頼れる。', 'Bad drops are not wasted; shines on tight bills.'],
       desc: v => [`每波有 ${v} 次，珠落入最低倍或封鎖袋時免費彈回重射`, `各波 ${v} 回、最低倍率・封鎖袋に落ちた玉を無料で再発射`, `${v} times per wave, a ball in the worst or locked pocket relaunches free`] },
-    rake: { glyph: '熊', zh: '金運熊手', ja: '金運熊手', en: 'Golden Rake', val: { mult: 1.6, cash: 100 }, spend: 8000,
+    rake: { zh: '金運熊手', ja: '金運熊手', en: 'Golden Rake', val: { mult: 1.6, cash: 100 }, spend: 8000,
       tip: ['瞄準中央大當的打法，一進袋就翻一截。', '中央の大当りを狙う人ほど強い。', 'Aim for the center jackpot and cash in.'],
       desc: v => [`落入中央大當袋時進帳 x${v.mult}，再加 $${v.cash}`, `中央の大当り袋で収入 x${v.mult}、さらに +$${v.cash}`, `Center jackpot pays x${v.mult}, plus $${v.cash}`] }
   };
@@ -3671,154 +3671,249 @@
     drawIngotBar(c, 16, 18, 28);
   }
 
-  // 緣起物御守的圖樣：程式繪製，設計座標 -10..10，r = 半徑
-  function drawRelicIcon(c, id, x, y, r) {
-    const G = '#f5dc8c', W = '#fff8ea', R = '#d9483b', K = '#241912', B = '#c9973b';
-    c.save();
-    c.translate(x, y);
-    c.scale(r / 10, r / 10);
-    c.lineJoin = 'round'; c.lineCap = 'round';
-    c.lineWidth = 1.1; c.strokeStyle = K;
-    const shape = (pts, col) => { c.beginPath(); pts.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.fillStyle = col; c.fill(); c.stroke(); };
-    const disc = (cx, cy, rx, ry, col, stroke = true) => { c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); c.fillStyle = col; c.fill(); if (stroke) c.stroke(); };
-    const line = (pts, col, w) => { c.beginPath(); pts.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.strokeStyle = col || K; c.lineWidth = w || 1.1; c.stroke(); c.strokeStyle = K; c.lineWidth = 1.1; };
-    if (id === 'kugi_nuki') {
-      // 釘拔：L 形撬棍夾起一根銅釘
-      line([[-6.4, 7.6], [0.6, -3.6]], K, 5); line([[-6.4, 7.6], [0.6, -3.6]], R, 3);
-      c.beginPath(); c.arc(3.4, -2.6, 3.6, Math.PI * 1.05, Math.PI * 2.1); c.strokeStyle = K; c.lineWidth = 4.6; c.stroke();
-      c.beginPath(); c.arc(3.4, -2.6, 3.6, Math.PI * 1.05, Math.PI * 2.1); c.strokeStyle = W; c.lineWidth = 2.6; c.stroke();
-      c.strokeStyle = K; c.lineWidth = 1.1;
-      shape([[5.8, 0.4], [8, 0.4], [6.9, 8.6]], G);
-      disc(6.9, 0, 2.6, 1.5, G);
-    } else if (id === 'maneki') {
-      // 貓耳金鈴，紅繩
-      shape([[-6.2, -2], [-5.4, -7.6], [-1.6, -5.2]], G); shape([[6.2, -2], [5.4, -7.6], [1.6, -5.2]], G);
-      disc(0, 1.6, 7, 6.8, G);
-      line([[-6.6, 0.4], [6.6, 0.4]], R, 1.8);
-      line([[-4.4, 3.6], [4.4, 3.6]], K, 1.2); disc(0, 5.6, 1.2, 1.2, K, false);
-      disc(-2.8, -2.4, 0.8, 0.8, K, false); disc(2.8, -2.4, 0.8, 0.8, K, false);
-    } else if (id === 'fuku_mallet') {
-      c.rotate(-0.5);
-      line([[0, 1], [0, 9]], K, 3.4); line([[0, 1], [0, 9]], W, 1.8);
-      c.beginPath(); c.roundRect(-8, -7, 16, 9, 2.4); c.fillStyle = G; c.fill(); c.stroke();
-      line([[-5, -7], [-5, 2]], K, 1); line([[5, -7], [5, 2]], K, 1);
-      disc(0, -2.5, 2, 2, R);
-    } else if (id === 'daruma_eye') {
-      disc(0, 0.8, 7.4, 8, R);
-      disc(0, -2, 5, 3.9, W);
-      disc(-2.1, -2, 1.3, 1.3, K, false);
-      c.beginPath(); c.arc(2.1, -2, 1.3, 0, Math.PI * 2); c.stroke();
-      line([[-3.6, -4.6], [-0.8, -4]], K, 1.2); line([[3.6, -4.6], [0.8, -4]], K, 1.2);
-      line([[-2.4, 4.6], [0, 6.4], [2.4, 4.6]], G, 1.4);
-    } else if (id === 'koban_pouch') {
-      c.beginPath(); c.moveTo(-3, -3); c.quadraticCurveTo(-10, 2, -6.4, 7.4); c.quadraticCurveTo(0, 10, 6.4, 7.4); c.quadraticCurveTo(10, 2, 3, -3); c.closePath(); c.fillStyle = B; c.fill(); c.stroke();
-      shape([[-3, -3], [-5.4, -8], [-1.8, -6.6], [0, -8.6], [1.8, -6.6], [5.4, -8], [3, -3]], B);
-      line([[-3.4, -3], [3.4, -3]], R, 1.8);
-      disc(0, 3.4, 3.6, 2.6, G); line([[-1.8, 3.4], [1.8, 3.4]], K, 0.9);
-    } else if (id === 'kazaguruma') {
-      line([[0, 0], [3.4, 9.4]], K, 2.4); line([[0, 0], [3.4, 9.4]], B, 1.2);
-      for (let i = 0; i < 4; i++) { c.save(); c.rotate(i * Math.PI / 2); shape([[0, 0], [8.2, 0], [4.1, -4.4]], i % 2 ? W : R); c.restore(); }
-      disc(0, 0, 1.5, 1.5, G);
-    } else if (id === 'kitsune_mask') {
-      shape([[-7.4, -8.6], [-3, -4.4], [3, -4.4], [7.4, -8.6], [6.4, 1], [0, 8.6], [-6.4, 1]], W);
-      shape([[-6.2, -6.6], [-3.8, -4.2], [-5.6, -2.6]], R); shape([[6.2, -6.6], [3.8, -4.2], [5.6, -2.6]], R);
-      line([[-4.8, -0.6], [-1.6, 0.8]], K, 1.4); line([[4.8, -0.6], [1.6, 0.8]], K, 1.4);
-      line([[-5.2, 2.6], [-2.6, 3.4]], R, 1.1); line([[5.2, 2.6], [2.6, 3.4]], R, 1.1);
-      disc(0, 6.4, 1.1, 0.9, K, false);
-      disc(0, -2.2, 0.9, 0.9, R, false);
-    } else if (id === 'brass_polish') {
-      c.beginPath(); c.rect(-6.6, -1.6, 13.2, 8.4); c.fillStyle = G; c.fill(); c.stroke();
-      disc(0, 6.8, 6.6, 2.2, G); c.fillStyle = G; c.fillRect(-6, 5, 12, 2);
-      disc(0, -1.6, 6.6, 2.4, W);
-      c.beginPath(); c.rect(-6.6, 1.2, 13.2, 3); c.fillStyle = R; c.fill();
-      line([[-6.6, -1.6], [-6.6, 6.8]]); line([[6.6, -1.6], [6.6, 6.8]]);
-      shape([[5.6, -9.6], [6.5, -7], [9, -6.2], [6.5, -5.4], [5.6, -2.8], [4.7, -5.4], [2.2, -6.2], [4.7, -7]], W);
-    } else if (id === 'tulip_spring') {
-      line([[0, 1], [0, 9.2]], K, 2.6); line([[0, 1], [0, 9.2]], '#8fc79a', 1.4);
-      c.beginPath(); c.moveTo(0, 7); c.quadraticCurveTo(-6, 6, -6.4, 1.6); c.quadraticCurveTo(-2, 3, 0, 7); c.fillStyle = '#8fc79a'; c.fill(); c.stroke();
-      c.beginPath(); c.moveTo(-5.6, -7.6); c.quadraticCurveTo(-7.4, 1.6, 0, 2.6); c.quadraticCurveTo(7.4, 1.6, 5.6, -7.6); c.lineTo(2.8, -3.4); c.lineTo(0, -8.6); c.lineTo(-2.8, -3.4); c.closePath(); c.fillStyle = R; c.fill(); c.stroke();
-      line([[0, -4], [0, 1.4]], K, 0.9);
-    } else if (id === 'heavy_anvil') {
-      shape([[-8.6, -5.4], [6, -5.4], [9.4, -2.4], [3, -1.2], [2.2, 3], [5.6, 5], [5.6, 8], [-5.6, 8], [-5.6, 5], [-2.2, 3], [-3, -1.2], [-8.6, -2.6]], '#c3c6cf');
-      line([[-7, -3.8], [5, -3.8]], W, 1);
-      shape([[-4.4, -9.6], [-3.6, -7.6], [-1.6, -7], [-3.6, -6.4], [-4.4, -4.4], [-5.2, -6.4], [-7.2, -7], [-5.2, -7.6]], G);
-    } else if (id === 'red_thread') {
-      const loop = sx => { c.beginPath(); c.ellipse(sx * 4.4, -2.2, 4, 2.9, sx * 0.35, 0, Math.PI * 2); c.strokeStyle = K; c.lineWidth = 3.4; c.stroke(); c.strokeStyle = R; c.lineWidth = 2; c.stroke(); };
-      loop(-1); loop(1);
-      [[-1, -4.6], [1, 4.6]].forEach(([sx, ex]) => { c.beginPath(); c.moveTo(0, -1); c.quadraticCurveTo(sx * 4, 4, ex, 8.6); c.strokeStyle = K; c.lineWidth = 3.4; c.stroke(); c.strokeStyle = R; c.lineWidth = 2; c.stroke(); });
-      c.strokeStyle = K; c.lineWidth = 1.1;
-      disc(0, -1.2, 2, 2, G);
-    } else if (id === 'lucky_dice') {
-      const die = (dx, dy, rot, pips, red) => { c.save(); c.translate(dx, dy); c.rotate(rot); c.beginPath(); c.roundRect(-4.6, -4.6, 9.2, 9.2, 1.6); c.fillStyle = W; c.fill(); c.stroke(); pips.forEach(q => disc(q[0], q[1], 0.95, 0.95, red ? R : K, false)); c.restore(); };
-      die(-3.4, 2.6, -0.2, [[-2.2, -2.2], [0, 0], [2.2, 2.2]], false);
-      die(3.6, -3.2, 0.28, [[0, 0]], true);
-    } else if (id === 'golden_ticket') {
-      c.rotate(-0.28);
-      c.beginPath(); c.rect(-9, -5, 18, 10); c.fillStyle = G; c.fill(); c.stroke();
-      c.setLineDash([1.2, 1.4]); line([[3.6, -5], [3.6, 5]], K, 0.9); c.setLineDash([]);
-      disc(-2.6, 0, 2.9, 2.9, R);
-      disc(-9, 0, 1.5, 1.5, K, false); disc(9, 0, 1.5, 1.5, K, false);
-      line([[5.4, -2.4], [7.4, -2.4]], K, 0.9); line([[5.4, 0], [7.4, 0]], K, 0.9); line([[5.4, 2.4], [7.4, 2.4]], K, 0.9);
-    } else if (id === 'tanuki_drum') {
-      // 橫擺的腹鼓＋兩根鼓棒
-      line([[-7.6, -8.4], [5.4, -3.2]], B, 1.6); line([[7.6, -8.4], [-5.4, -3.2]], B, 1.6);
-      c.beginPath(); c.roundRect(-5.4, -1.8, 10.8, 8.4, 1.6); c.fillStyle = R; c.fill(); c.stroke();
-      disc(-5.4, 2.4, 2.4, 4.2, G); disc(5.4, 2.4, 2.4, 4.2, G);
-      line([[-5.4, -1.8], [5.4, -1.8]], K, 1); line([[-5.4, 6.6], [5.4, 6.6]], K, 1);
-      disc(5.4, 2.4, 1, 1.6, W, false);
-    } else if (id === 'oni_gawara') {
-      // 鬼瓦：梯形瓦片＋角與獠牙
-      shape([[-5.2, -6.6], [-2.6, -8.8], [-1.4, -6.2], [1.4, -6.2], [2.6, -8.8], [5.2, -6.6], [7.6, 3.4], [0, 8.8], [-7.6, 3.4]], '#5d6b74');
-      shape([[-5.4, -2.6], [-1.8, -1.4], [-5.2, 0.4]], G); shape([[5.4, -2.6], [1.8, -1.4], [5.2, 0.4]], G);
-      line([[-4.6, -4.4], [-1.4, -3.2]], K, 1.1); line([[4.6, -4.4], [1.4, -3.2]], K, 1.1);
-      shape([[-3.2, 2.6], [3.2, 2.6], [1.8, 5.8], [-1.8, 5.8]], W);
-      line([[-1.2, 2.6], [-1.2, 5.8]], K, 0.8); line([[1.2, 2.6], [1.2, 5.8]], K, 0.8);
-    } else if (id === 'ebisu_hook') {
-      // 釣針勾著一尾小鯛
-      line([[2.6, -9], [2.6, -1]], B, 1.6);
-      c.beginPath(); c.arc(0, -1, 2.8, -Math.PI * 0.08, Math.PI * 0.96); c.strokeStyle = B; c.lineWidth = 1.8; c.stroke();
-      c.strokeStyle = K; c.lineWidth = 1.1;
-      line([[-2.8, -1.6], [-3.4, -4]], B, 1.4);
-      shape([[-7.2, 5.4], [-1.4, 2.6], [4.6, 4.4], [-1.4, 8.4]], R);
-      shape([[4.6, 4.4], [8.6, 2], [8.2, 7.6]], R);
-      disc(-4.6, 4.9, 0.9, 0.9, W, false);
-    } else if (id === 'kiwami_seal') {
-      // 極印：方形檢印＋星芒，底下墊著金塊
-      shape([[-8.2, 5.2], [8.2, 5.2], [6, 8.8], [-6, 8.8]], G);
-      c.beginPath(); c.roundRect(-6, -8.2, 12, 11.4, 1.6); c.fillStyle = R; c.fill(); c.stroke();
-      shape([[0, -7], [1.6, -3.4], [5.4, -3], [2.5, -0.5], [3.4, 3.2], [0, 1.2], [-3.4, 3.2], [-2.5, -0.5], [-5.4, -3], [-1.6, -3.4]], G);
-      line([[-6, 3.2], [6, 3.2]], K, 1);
-    } else if (id === 'koi_nobori') {
-      // 鯉幟：竿子上一尾吹流
-      line([[-7.6, -9], [-7.6, 9]], K, 2.2); line([[-7.6, -9], [-7.6, 9]], B, 1.1);
-      c.beginPath(); c.moveTo(-6, -5.6); c.quadraticCurveTo(2, -7.6, 7.4, -2.6); c.quadraticCurveTo(2, -1, -6, -0.6); c.closePath(); c.fillStyle = R; c.fill(); c.stroke();
-      c.beginPath(); c.moveTo(-6, 1); c.quadraticCurveTo(2, -0.6, 7.4, 4.4); c.quadraticCurveTo(2, 6, -6, 6); c.closePath(); c.fillStyle = B; c.fill(); c.stroke();
-      disc(-4.2, -3.4, 0.9, 0.9, W, false); disc(-4.2, 3, 0.9, 0.9, W, false);
-      line([[0.6, -5.4], [0.6, -1.4]], W, 0.9); line([[0.6, 0.8], [0.6, 5.2]], W, 0.9);
-    } else if (id === 'kadomatsu') {
-      // 門松：三支斜切竹＋松枝與注連繩
-      [[-3.6, 0.5], [0, -0.4], [3.6, 0.9]].forEach(([dx, dy]) => {
-        shape([[dx - 1.9, -5.4 + dy], [dx + 1.9, -7.4 + dy], [dx + 1.9, 8 + dy], [dx - 1.9, 8 + dy]], '#8fc79a');
-        line([[dx - 1.9, -0.6 + dy], [dx + 1.9, -0.6 + dy]], K, 0.8);
+  // ===== 御守圖樣（2026-12-15 全部重畫）=====
+  // 每個圖在 100x100 裡畫：粗墨線、亮暗兩階、外圈白描邊（放在深色底上也看得清楚）。
+  // 烤成一張圖存起來，之後只是貼圖。關卡御守 21、對戰御守 6、主線御守 5 都在這裡。
+  const CA = { K: '#24160e', R: '#d8402f', Rd: '#9c241b', G: '#f3c552', Gd: '#c4881f', Gl: '#fff0b8', W: '#fff8ea', Wd: '#e0cb9e', J: '#3c9c74', Jd: '#1f6448', B: '#3a6db5', Bd: '#22457c', S: '#b4bec7', Sd: '#74808b', N: '#c08648', Nd: '#80501f', P: '#8a4a9c', Pd: '#5b2c6b' };
+  function charmPen(c) {
+    const p = d => (typeof d === 'string' ? new Path2D(d) : d);
+    const pen = {
+      c,
+      // 主體：右下壓一道暗面，再描墨線
+      f(d, col, dark, w = 4, off = 5) {
+        const q = p(d);
+        c.save(); c.clip(q); c.fillStyle = dark || col; c.fillRect(-20, -20, 140, 140); c.translate(-off, -off); c.fillStyle = col; c.fill(q); c.restore();
+        if (w) { c.strokeStyle = CA.K; c.lineWidth = w; c.stroke(q); }
+      },
+      n(d, col) { c.fillStyle = col; c.fill(p(d)); },
+      l(d, col, w) { c.strokeStyle = col; c.lineWidth = w; c.stroke(p(d)); },
+      // 有墨邊的粗線（繩子、柄）
+      r(d, col, w, e = 7) { c.strokeStyle = CA.K; c.lineWidth = w + e; c.stroke(p(d)); c.strokeStyle = col; c.lineWidth = w; c.stroke(p(d)); },
+      e(x, y, rx, ry, rot = 0) { const q = new Path2D(); q.ellipse(x, y, rx, ry == null ? rx : ry, rot, 0, Math.PI * 2); return q; },
+      b(x, y, w, h, r = 0) { const q = new Path2D(); q.roundRect(x, y, w, h, r); return q; },
+      t(s, x, y, px, col) { c.fillStyle = col; c.font = `900 ${px}px "Noto Serif TC", serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, x, y + px * 0.04); },
+      at(x, y, a, fn) { c.save(); c.translate(x, y); c.rotate(a); fn(); c.restore(); },
+      star(x, y, r, k = 0.42, n = 5) { let d = ''; for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i * Math.PI / n, q = i % 2 ? r * k : r; d += `${i ? 'L' : 'M'}${x + Math.cos(a) * q} ${y + Math.sin(a) * q}`; } return `${d}Z`; },
+      spark(x, y, r, col = CA.Gl) { pen.f(pen.star(x, y, r, 0.3, 4), col, col, 3); },
+      koban(x, y, w, a = 0) { pen.at(x, y, a, () => { c.strokeStyle = CA.K; c.lineWidth = 3.4; drawKoban(c, 0, 0, w); }); }
+    };
+    return pen;
+  }
+  const CHARM_ART = {
+    maneki(q) { // 白貓臉，紅項圈掛一顆大金鈴
+      q.f('M20 46L17 10L40 22Q50 19 60 22L83 10L80 46Q84 64 70 72H30Q16 64 20 46Z', CA.W, CA.Wd);
+      q.n('M24 32L23 20L34 26Z', CA.R); q.n('M76 32L77 20L66 26Z', CA.R);
+      q.l('M28 45Q34 37 40 45M60 45Q66 37 72 45', CA.K, 4); q.n('M45 51H55L50 57Z', CA.R); q.l('M50 57V59Q45 64 41 60M50 59Q55 64 59 60', CA.K, 2.8);
+      q.l('M12 48L25 51M12 59L25 57M88 48L75 51M88 59L75 57', CA.K, 2.6);
+      q.f(q.b(26, 67, 48, 10, 5), CA.R, CA.Rd, 3.6, 3); q.f(q.e(50, 82, 14), CA.G, CA.Gd); q.l('M37 81H63M50 86V94', CA.K, 3.4); q.n(q.e(45, 75.5, 3.6, 2.2, -0.5), CA.Gl);
+    },
+    fuku_mallet(q) { // 打出小槌，敲出兩枚小判
+      q.at(54, 42, -0.42, () => {
+        q.f(q.b(-6, 8, 12, 46, 5), CA.N, CA.Nd); q.f(q.b(-38, -24, 76, 42, 9), CA.G, CA.Gd);
+        q.f(q.b(-40, -27, 13, 48, 5), CA.R, CA.Rd, 4, 3); q.f(q.b(27, -27, 13, 48, 5), CA.R, CA.Rd, 4, 3);
+        q.f(q.e(0, -3, 14), CA.W, CA.Wd, 3.4, 3); q.t('福', 0, -3, 19, CA.Rd);
       });
-      shape([[-8.4, -2.6], [-5, -5.4], [-4.6, -1.4]], '#1c5e48'); shape([[8.4, -2.2], [5, -5], [4.6, -1]], '#1c5e48');
-      c.beginPath(); c.rect(-8, 2.4, 16, 2.8); c.fillStyle = W; c.fill(); c.stroke();
-      line([[-8, 3.8], [8, 3.8]], R, 1);
-    } else if (id === 'hikeshi_matoi') {
-      // 火消纏：竿頭方箱與垂條
-      line([[0, -1], [0, 9.4]], K, 2.6); line([[0, -1], [0, 9.4]], B, 1.3);
-      c.beginPath(); c.roundRect(-4.4, -9.2, 8.8, 5.4, 1.2); c.fillStyle = R; c.fill(); c.stroke();
-      disc(0, -6.5, 1.8, 1.8, G);
-      for (let i = -3; i <= 3; i++) line([[i * 1.7, -3.8], [i * 1.9, 1.6]], i % 2 ? W : G, 1.5);
-      line([[-5, -3.8], [5, -3.8]], K, 1.1);
-    } else if (id === 'tengu_uchiwa') {
-      // 天狗羽團扇
-      c.rotate(-0.22);
-      c.beginPath(); c.moveTo(0, 3.6); c.quadraticCurveTo(-8.6, 0.6, -6.2, -7.6); c.quadraticCurveTo(0, -9.6, 6.2, -7.6); c.quadraticCurveTo(8.6, 0.6, 0, 3.6); c.closePath(); c.fillStyle = W; c.fill(); c.stroke();
-      [-4, -2, 0, 2, 4].forEach(dx => line([[dx * 0.42, 2.6], [dx * 1.5, -7.4]], B, 0.9));
-      c.beginPath(); c.roundRect(-1.4, 3, 2.8, 6.4, 1); c.fillStyle = R; c.fill(); c.stroke();
+      q.koban(19, 78, 18, -0.4); q.koban(38, 86, 15, 0.3);
+    },
+    daruma_eye(q) {
+      q.f('M50 6C80 6 93 34 90 60C88 84 72 95 50 95S12 84 10 60C7 34 20 6 50 6Z', CA.R, CA.Rd);
+      q.f('M50 24C74 18 82 34 78 48C74 62 62 63 50 63S26 62 22 48C18 34 26 18 50 24Z', CA.W, CA.Wd, 3.6, 3);
+      q.f(q.e(36, 45, 9.5), CA.W, CA.W, 3.4); q.n(q.e(37, 45.5, 5.6), CA.K); q.n(q.e(35, 43, 1.9), CA.W); q.f(q.e(64, 45, 9.5), CA.W, CA.W, 3.4);
+      q.l('M24 32Q34 24 45 33M76 32Q66 24 55 33', CA.K, 5.6); q.l('M45 57Q50 60 55 57', CA.K, 3);
+      q.l('M26 72Q32 84 44 82M74 72Q68 84 56 82', CA.G, 4.4); q.t('福', 50, 78, 16, CA.Gl); q.l('M22 26Q28 15 38 12', '#f58a74', 4);
+    },
+    koban_pouch(q) { // 紫錢袋，袋口露出小判
+      q.koban(38, 22, 19, -0.3); q.koban(62, 22, 19, 0.3); q.koban(50, 19, 21);
+      q.f('M34 40C20 48 9 62 12 78C14 92 28 95 50 95S86 92 88 78C91 62 80 48 66 40Z', CA.P, CA.Pd);
+      q.f('M28 29Q36 35 42 30Q50 36 58 30Q64 35 72 29L66 43H34Z', CA.P, CA.Pd, 3.6, 3); q.f(q.b(29, 38, 42, 9, 4.5), CA.G, CA.Gd, 3.6, 3);
+      q.r('M66 44Q80 48 78 60', CA.G, 3, 5); q.f(q.e(50, 70, 15.5), CA.W, CA.Wd, 3.6, 3); q.t('兩', 50, 70, 20, CA.Pd);
+    },
+    kazaguruma(q) {
+      q.r('M50 46L58 94', CA.N, 5); const cols = [[CA.R, CA.Rd], [CA.G, CA.Gd], [CA.B, CA.Bd], [CA.W, CA.Wd]];
+      cols.forEach(([a, b], i) => q.at(50, 42, i * Math.PI / 2, () => { q.f('M0 0V-38Q27 -39 30 -14Q18 -20 0 0Z', a, b, 3.8, 4); q.n('M3 -8V-34Q11 -33 16 -28Z', 'rgba(255,255,255,0.34)'); }));
+      q.f(q.e(50, 42, 7), CA.G, CA.Gd, 3.6, 2);
+    },
+    kitsune_mask(q) {
+      q.r('M20 50Q6 60 12 80M80 50Q94 60 88 80', CA.R, 3.4, 5); q.f(q.e(12, 84, 4.6, 7), CA.R, CA.Rd, 3); q.f(q.e(88, 84, 4.6, 7), CA.R, CA.Rd, 3);
+      q.f('M17 5L40 25Q50 22 60 25L83 5Q89 34 81 52Q74 70 60 82Q55 95 50 95T40 82Q26 70 19 52Q11 34 17 5Z', CA.W, CA.Wd);
+      q.n('M22 16L34 28L24 38Z', CA.R); q.n('M78 16L66 28L76 38Z', CA.R);
+      q.f('M50 24L56 34L50 43L44 34Z', CA.G, CA.Gd, 2.8, 2); q.l('M26 45Q36 45 43 55M74 45Q64 45 57 55', CA.R, 8); q.l('M27 46Q36 46 42 54M73 46Q64 46 58 54', CA.K, 4.4);
+      q.l('M27 62L38 65M30 70L39 70M73 62L62 65M70 70L61 70', CA.R, 3.4); q.n(q.e(50, 84, 5, 4), CA.K);
+    },
+    brass_polish(q) { // 打開的研磨膏罐，蓋子立在後面
+      q.f(q.e(62, 34, 28), CA.G, CA.Gd); q.l(q.e(62, 34, 20), CA.Gd, 3); q.f(q.star(62, 34, 14), CA.R, CA.Rd, 3, 2);
+      q.f('M10 56V82C10 98 74 98 74 82V56Z', CA.R, CA.Rd); q.n('M12 66C12 80 72 80 72 66V77C72 90 12 90 12 77Z', CA.G); q.l('M12 66C12 80 72 80 72 66M12 77C12 91 72 91 72 77', CA.K, 2.6);
+      q.f(q.e(42, 56, 32, 12), CA.Gd, CA.Gd); q.f('M20 55Q24 45 36 48Q40 38 51 45Q62 45 64 55Q54 64 42 64T20 55Z', CA.W, CA.Wd, 3.4, 3); q.spark(18, 26, 14); q.spark(88, 70, 10);
+    },
+    tulip_spring(q) { // 彈簧當莖的鬱金香
+      q.r('M50 60L40 69L60 78L40 87L50 95', CA.S, 4.2, 5.4);
+      q.f('M36 92Q10 90 6 64Q32 64 36 92Z', CA.J, CA.Jd); q.f('M64 92Q90 90 94 64Q68 64 64 92Z', CA.J, CA.Jd);
+      q.f('M38 14L50 5L62 14V50H38Z', CA.G, CA.Gd); q.f('M18 12Q36 20 46 58Q20 60 16 38Q14 24 18 12Z', CA.R, CA.Rd); q.f('M82 12Q64 20 54 58Q80 60 84 38Q86 24 82 12Z', CA.R, CA.Rd);
+      q.f('M50 20Q68 36 60 58Q50 64 40 58Q32 36 50 20Z', CA.R, CA.Rd); q.l('M44 37Q42 45 45 52', '#f58a74', 4);
+    },
+    heavy_anvil(q) { // 鐵砧，小鎚正敲下去
+      q.at(64, 25, 0.5, () => { q.f(q.b(-5, -2, 10, 40, 4), CA.N, CA.Nd); q.f(q.b(-21, -14, 42, 20, 4), CA.R, CA.Rd); });
+      q.f('M6 48H76Q92 48 95 56Q84 66 66 66Q62 76 76 82V94H24V82Q38 76 34 66Q12 66 6 48Z', CA.S, CA.Sd); q.l('M16 53.5H74', CA.W, 4.4);
+      q.l('M22 38L14 28M33 34L31 21M12 42L4 38', CA.G, 5); q.spark(24, 16, 10);
+    },
+    red_thread(q) { // 紅線蝴蝶結，兩頭各繫一枚五円
+      q.r('M47 40Q38 56 27 68M53 40Q62 56 73 68', CA.R, 6);
+      q.f('M48 34C34 8 8 8 9 29C10 48 34 46 48 34Z', CA.R, CA.Rd); q.f('M52 34C66 8 92 8 91 29C90 48 66 46 52 34Z', CA.R, CA.Rd);
+      q.n(q.e(25, 29, 8, 5.5, 0.2), CA.W); q.n(q.e(75, 29, 8, 5.5, -0.2), CA.W); q.l(q.e(25, 29, 8, 5.5, 0.2), CA.K, 3); q.l(q.e(75, 29, 8, 5.5, -0.2), CA.K, 3);
+      q.f(q.b(41, 25, 18, 18, 6), CA.R, CA.Rd, 4, 3);
+      [25, 75].forEach(x => { q.f(q.e(x, 78, 16), CA.G, CA.Gd); q.l(q.e(x, 78, 11), CA.Gd, 2.4); q.f(q.e(x, 78, 5), CA.W, CA.W, 3); });
+    },
+    lucky_dice(q) { // 倒下的竹編壺，滾出兩顆骰子
+      q.at(59, 36, 0.5, () => { q.c.scale(0.88, 0.88);
+        q.f('M-28 -26H28L22 22Q0 32 -22 22Z', CA.N, CA.Nd); q.l('M-27 -12H27M-25 2H25M-14 -24L-11 26M0 -24V28M14 -24L11 26', CA.Nd, 3); q.f(q.b(-32, -32, 64, 12, 5), CA.G, CA.Gd, 4, 3);
+      });
+      const die = (x, y, s, a, pips, col) => q.at(x, y, a, () => { q.f(q.b(-s, -s, s * 2, s * 2, 5), CA.W, CA.Wd); pips.forEach(([u, v]) => q.n(q.e(u * s, v * s, pips.length === 1 ? s * 0.36 : s * 0.19), col)); });
+      die(27, 64, 18, -0.2, [[0, 0]], CA.R); die(66, 78, 16, 0.24, [[-0.5, -0.5], [0.5, -0.5], [0, 0], [-0.5, 0.5], [0.5, 0.5]], CA.K);
+    },
+    kugi_nuki(q) { // 紅柄釘鉗，正把銅釘拔出木板
+      q.f(q.b(5, 80, 90, 14, 3), CA.N, CA.Nd); q.l('M14 87H40M62 87H84', CA.Nd, 2.6);
+      q.f('M28 52H36L34 82H30Z', CA.G, CA.Gd, 3.6, 2); q.f(q.b(21, 43, 22, 9, 4), CA.G, CA.Gd, 3.6, 3);
+      q.at(34, 52, 0.8, () => {
+        q.c.scale(0.86, 0.86); q.r('M4 -32Q22 -44 15 -70M-4 -32Q-22 -44 -15 -70', CA.R, 8, 7);
+        q.f('M-4 -36Q-25 -24 -19 -4L-5 4L-6 -8Q-9 -18 6 -26Z', CA.S, CA.Sd, 4, 3); q.f('M4 -36Q25 -24 19 -4L5 4L6 -8Q9 -18 -6 -26Z', CA.S, CA.Sd, 4, 3); q.f(q.e(0, -30, 5.4), CA.G, CA.Gd, 3.4, 2);
+      });
+    },
+    golden_ticket(q) {
+      q.at(50, 50, -0.22, () => {
+        q.f('M-45 -27H45V-8A8 8 0 0 0 45 8V27H-45V8A8 8 0 0 0 -45 -8Z', CA.G, CA.Gd); q.l('M-34 -19H14V19H-34Z', CA.Rd, 3); q.c.setLineDash([4, 5]); q.l('M23 -24V24', CA.K, 3); q.c.setLineDash([]);
+        q.t('特等', -10, 0, 21, CA.Rd); q.l('M30 -12H36M30 0H33M30 12H36', CA.Rd, 3.4);
+      });
+      q.spark(80, 12, 11); q.spark(18, 88, 9);
+    },
+    tanuki_drum(q) { // 頂著葉子拍肚皮的狸
+      q.f(q.e(26, 22, 9), CA.N, CA.Nd); q.f(q.e(74, 22, 9), CA.N, CA.Nd);
+      q.f('M50 46C80 46 91 62 88 78C85 93 70 95 50 95S15 93 12 78C9 62 20 46 50 46Z', CA.N, CA.Nd); q.f(q.e(50, 73, 23, 19), CA.W, CA.Wd, 3.6, 3); q.l('M50 73Q50 62 60 66Q68 74 56 82Q42 86 37 75Q36 67 42 64', CA.R, 4.6);
+      q.f('M50 15C74 15 81 28 80 38C79 51 66 55 50 55S21 51 20 38C19 28 26 15 50 15Z', CA.N, CA.Nd);
+      q.n(q.e(35, 37, 10, 8, -0.4), CA.K); q.n(q.e(65, 37, 10, 8, 0.4), CA.K); q.n(q.e(36, 36, 3.6), CA.W); q.n(q.e(64, 36, 3.6), CA.W); q.f(q.e(50, 46, 9, 6), CA.W, CA.Wd, 2.6, 2); q.n(q.e(50, 43, 4, 3), CA.K);
+      q.f('M50 17Q32 14 33 3Q46 -1 50 17Z', CA.J, CA.Jd, 3.4, 3); q.r('M15 70L27 69M85 70L73 69', CA.N, 8, 7);
+    },
+    oni_gawara(q) { // 鬼瓦：瓦片輪廓、金角金眼、獠牙
+      q.f('M50 8Q76 8 82 32Q95 42 92 62Q98 76 86 90Q74 97 68 86H32Q26 97 14 90Q2 76 8 62Q5 42 18 32Q24 8 50 8Z', CA.S, CA.Sd);
+      q.f('M30 28Q20 18 24 3Q36 8 41 22Z', CA.G, CA.Gd, 3.6, 3); q.f('M70 28Q80 18 76 3Q64 8 59 22Z', CA.G, CA.Gd, 3.6, 3);
+      q.l('M22 34Q34 32 46 43M78 34Q66 32 54 43', CA.K, 6.5); q.f('M24 45Q34 42 43 50Q34 58 24 45Z', CA.G, CA.G, 3); q.f('M76 45Q66 42 57 50Q66 58 76 45Z', CA.G, CA.G, 3); q.n(q.e(35, 49, 2.8), CA.K); q.n(q.e(65, 49, 2.8), CA.K);
+      q.f('M41 59Q50 50 59 59Q50 64 41 59Z', CA.Sd, CA.Sd, 3); q.f('M25 66Q50 74 75 66Q72 85 50 85T25 66Z', CA.Rd, CA.Rd, 3.6); q.f('M30 68L40 71L36 82Z', CA.W, CA.W, 2.8); q.f('M70 68L60 71L64 82Z', CA.W, CA.W, 2.8); q.n('M43 71H57V76H43Z', CA.W);
+      q.l('M16 74Q10 84 18 86M84 74Q90 84 82 86', CA.Sd, 4);
+    },
+    ebisu_hook(q) { // 金釣針勾起一尾紅鯛
+      q.l('M82 1V9', CA.K, 3); q.r('M82 14V36Q82 52 68 52Q58 52 57 43', CA.G, 6, 7); q.f(q.e(82, 11, 5), CA.G, CA.Gd, 3.6, 2);
+      q.at(40, 64, -0.42, () => {
+        q.f('M-19 -4L-43 -21Q-37 0 -43 21L-19 5Z', CA.R, CA.Rd); q.f('M-16 -15L-9 -29L-3 -24L3 -31L9 -25L16 -27L19 -14Z', CA.R, CA.Rd, 3.6, 3);
+        q.f('M-25 0Q-6 -24 18 -18Q35 -12 36 1Q32 18 8 21Q-12 20 -25 0Z', CA.R, CA.Rd); q.n('M-12 12Q8 21 29 9Q18 20 6 19Q-6 18 -12 12Z', CA.W);
+        q.n(q.e(21, -5, 5.4), CA.W); q.n(q.e(22, -5, 3), CA.K); q.l('M10 -13Q4 0 10 13M-3 -9Q-7 0 -3 8', '#ffb9a8', 3.6);
+      });
+    },
+    kiwami_seal(q) { // 極印：鎚子把星印打進小判
+      q.at(38, 62, -0.2, () => { q.f(q.e(0, 0, 27, 33), CA.G, CA.Gd); q.l('M-18 -18H18M-21 18H21', CA.Gd, 3); q.f(q.star(0, 0, 16), CA.R, CA.Rd, 3.4, 2); });
+      q.at(68, 32, 0.72, () => { q.f(q.b(-5.5, -44, 11, 40, 5), CA.N, CA.Nd); q.f(q.b(-20, -12, 40, 25, 5), CA.S, CA.Sd); q.l('M-13 -5H10', CA.W, 4); });
+      q.l('M22 22L15 13M36 17L35 5M10 35L2 30', CA.R, 5);
+    },
+    koi_nobori(q) { // 竹竿上兩尾鯉
+      q.r('M14 10V95', CA.N, 5); q.f(q.e(14, 9, 7), CA.G, CA.Gd, 3.6, 2);
+      const koi = (y, a, b) => q.at(0, y, 0, () => {
+        q.f('M20 -15Q50 -22 72 -9L95 -17Q88 0 95 17L72 10Q50 20 20 15Z', a, b); q.f('M19 -15Q29 0 19 15Q11 0 19 -15Z', CA.W, CA.Wd, 3.4, 2);
+        q.f(q.e(34, -3, 6.4), CA.W, CA.W, 3); q.n(q.e(35, -3, 3), CA.K); q.l('M46 -13Q53 0 46 13M57 -12Q64 0 57 12M68 -9Q74 0 68 9', CA.W, 3.4);
+      });
+      koi(32, CA.R, CA.Rd); koi(73, CA.B, CA.Bd);
+    },
+    kadomatsu(q) { // 門松：三支斜切竹、松枝、稻草束
+      q.f('M8 64Q6 44 24 34Q22 48 32 60Z', CA.J, CA.Jd); q.f('M92 64Q94 44 76 34Q78 48 68 60Z', CA.J, CA.Jd);
+      const bamboo = (x, y) => { q.f(`M${x - 9} ${y + 16}L${x + 9} ${y}V80H${x - 9}Z`, '#7fc08a', CA.J); q.f(`M${x - 9} ${y + 16}L${x + 9} ${y}V${y + 9}L${x - 9} ${y + 25}Z`, CA.W, CA.Wd, 3.2, 2); q.l(`M${x - 8} ${y + 38}H${x + 8}`, CA.K, 3); };
+      bamboo(31, 22); bamboo(69, 18); bamboo(50, 3);
+      q.f('M20 62H80L84 95H16Z', CA.G, CA.Gd); q.l('M32 80L30 93M44 80V93M56 80V93M68 80L70 93', CA.Gd, 3); q.f(q.b(15, 63, 70, 12, 5), CA.R, CA.Rd, 3.8, 3); q.f(q.e(50, 69, 10), CA.W, CA.Wd, 3.6, 2); q.n(q.e(50, 69, 4.6), CA.R);
+    },
+    hikeshi_matoi(q) { // 火消纏：丸印頭、白馬簾
+      q.r('M50 40V96', CA.N, 6);
+      for (let i = 0; i < 7; i++) { const x = (i - 3) * 11; q.f(`M${50 + x * 0.74 - 4} 46L${50 + x * 0.74 + 4} 46L${50 + x * 1.24 + 5} ${82 - Math.abs(i - 3) * 2.4}L${50 + x * 1.24 - 5} ${82 - Math.abs(i - 3) * 2.4}Z`, i % 2 ? CA.K : CA.W, i % 2 ? CA.K : CA.Wd, 3, 2); }
+      q.f(q.b(20, 39, 60, 10, 4), CA.R, CA.Rd, 3.8, 3); q.f(q.e(50, 22, 19), CA.R, CA.Rd); q.f(q.e(50, 22, 10.5), CA.W, CA.Wd, 3.4, 2); q.n('M50 15L57 22L50 29L43 22Z', CA.K);
+    },
+    tengu_uchiwa(q) { // 八手葉的羽團扇
+      [-1.32, 1.32, -0.88, 0.88, -0.44, 0.44, 0].forEach((a, i) => q.at(50, 60, a, () => { q.f('M0 4Q-13 -16 -8.5 -40L0 -54L8.5 -40Q13 -16 0 4Z', i % 2 ? CA.J : '#55b088', CA.Jd, 3.6, 3); q.l('M0 -8V-42', CA.Jd, 2.6); }));
+      q.f(q.b(44.5, 58, 11, 37, 5), CA.R, CA.Rd); q.f(q.b(40, 56, 20, 10, 4), CA.G, CA.Gd, 3.6, 2); q.l('M46 76H54M46 84H54', CA.G, 3);
+    },
+
+    // ---- 對戰御守 ----
+    wide(q) { // 拉桿：紅球、彈簧，兩側箭頭撐開
+      q.f(q.b(24, 78, 52, 16, 4), CA.G, CA.Gd); q.r('M50 48L37 56L63 66L37 75L50 80', CA.S, 4.6, 5.4); q.f(q.e(50, 27, 21), CA.R, CA.Rd); q.n(q.e(43, 19, 6.4, 4.2, -0.6), '#ffc0b0');
+      q.f('M4 52L20 37V45H29V59H20V67Z', CA.G, CA.Gd, 3.8, 2); q.f('M96 52L80 37V45H71V59H80V67Z', CA.G, CA.Gd, 3.8, 2);
+    },
+    toll(q) { // 大木印＋朱紅印文
+      q.f(q.b(12, 70, 76, 25, 3), CA.W, CA.Wd, 3.8, 3); q.f(q.b(41, 4, 18, 24, 8), CA.N, CA.Nd); q.f('M38 26H62L78 44V64H22V44Z', CA.N, CA.Nd); q.f(q.b(20, 56, 60, 12, 3), CA.R, CA.Rd, 3.8, 3);
+      q.t('收租', 50, 82.5, 19, CA.Rd); q.l('M32 46H56', '#e0b276', 4);
+    },
+    free(q) { // 免字符紙
+      q.at(50, 50, 0.06, () => {
+        q.f('M-27 -38L0 -47L27 -38V45H-27Z', CA.W, CA.Wd); q.f('M-27 -38L0 -47L27 -38V-25H-27Z', CA.R, CA.Rd, 4, 3); q.f(q.e(0, -35, 3.6), CA.G, CA.G, 2.6);
+        q.f(q.e(0, 1, 20), CA.R, CA.Rd, 3.6, 3); q.t('免', 0, 1, 26, CA.W); q.l('M-16 30H16M-10 37H10', CA.K, 3.4);
+      });
+    },
+    spare(q) { // 亮鋼珠放在座墊上，右上 +1
+      q.f('M8 74Q50 62 92 74Q98 92 84 94Q50 86 16 94Q2 92 8 74Z', CA.B, CA.Bd); q.f(q.e(46, 46, 34), CA.S, CA.Sd, 4, 9); q.n(q.e(34, 32, 11, 7, -0.7), CA.W); q.l('M66 62Q58 72 46 73', '#dfe6ec', 4);
+      q.f(q.e(78, 22, 18.5), CA.R, CA.Rd); q.t('+1', 77, 22, 21, CA.W);
+    },
+    bell(q) { // 大金鈴＋紅白繩
+      q.r('M50 4V26', CA.R, 8, 7); q.l('M46 10L54 6M46 18L54 14', CA.W, 3); q.f('M50 22C76 22 88 40 88 58C88 80 70 92 50 92S12 80 12 58C12 40 24 22 50 22Z', CA.G, CA.Gd, 4, 8);
+      q.f('M11 53H89V62H11Z', CA.Gd, CA.Gd, 3.6); q.n(q.e(32, 38, 10, 6, -0.6), CA.Gl); q.l('M50 72V90', CA.K, 6); q.n(q.e(50, 71, 7.5), CA.K); q.f('M50 26Q30 30 26 14Q42 8 50 26Z', CA.R, CA.Rd, 3.6, 3); q.f('M50 26Q70 30 74 14Q58 8 50 26Z', CA.R, CA.Rd, 3.6, 3);
+    },
+    chest(q) { // 開著的千兩箱
+      q.f('M12 10H88V48H12Z', CA.Nd, '#5b3a22'); q.n('M24 12H33V46H24ZM67 12H76V46H67Z', CA.K);
+      [[26, 42, -0.3], [74, 42, 0.3], [42, 34, -0.1], [59, 34, 0.15], [34, 48, 0.1], [50, 47, 0], [66, 48, -0.1]].forEach(([x, y, a]) => q.koban(x, y, 20, a));
+      q.f('M8 54H92V95H8Z', CA.N, CA.Nd); q.n('M21 55H30V94H21ZM70 55H79V94H70Z', CA.K); q.l('M9 56H91M9 93H91', CA.K, 4.5); q.f(q.b(34, 62, 32, 24, 2), CA.W, CA.Wd, 3.2, 2); q.t('千兩', 50, 74, 14.5, CA.Rd);
+    },
+
+    // ---- 主線御守 ----
+    banner(q) {
+      q.r('M20 8V95M16 14H80', CA.N, 5.5); q.f('M28 19H82V80Q73 73 64 80T46 80T28 80Z', CA.R, CA.Rd); q.n('M30 22H80V29H30Z', CA.W); q.f(q.e(55, 51, 18.5), CA.W, CA.Wd, 3.6, 3); q.t('開', 55, 51, 25, CA.Rd); q.f(q.e(20, 8, 6), CA.G, CA.Gd, 3.6, 2);
+    },
+    pouch(q) { // 綠袋滿出三顆彈珠
+      [[30, 22, CA.R, CA.Rd], [70, 22, CA.G, CA.Gd], [50, 17, CA.B, CA.Bd]].forEach(([x, y, a, b]) => { q.f(q.e(x, y, 14), a, b); q.n(q.e(x - 5, y - 6, 4, 2.6, -0.6), CA.W); });
+      q.f('M30 40C14 50 7 64 10 78C13 92 28 95 50 95S87 92 90 78C93 64 86 50 70 40Z', CA.J, CA.Jd); q.f('M24 28Q33 34 41 29Q50 35 59 29Q67 34 76 28L70 43H30Z', CA.J, CA.Jd, 3.6, 3); q.f(q.b(26, 38, 48, 9, 4.5), CA.G, CA.Gd, 3.6, 3);
+      q.f(q.e(50, 70, 16.5), CA.W, CA.Wd, 3.6, 3); q.t('玉', 50, 70, 22, CA.Jd);
+    },
+    hammer(q) { // 黑鐵大鎚砸出一顆星
+      q.f(q.star(30, 72, 27, 0.48), CA.G, CA.Gd, 4, 4);
+      q.at(62, 36, 0.7, () => { q.f(q.b(-6, 4, 12, 56, 5), CA.R, CA.Rd); q.f(q.b(-32, -20, 64, 32, 6), '#5a5f6b', '#343944'); q.f(q.b(-36, -23, 12, 38, 4), CA.G, CA.Gd, 3.6, 2); q.f(q.b(24, -23, 12, 38, 4), CA.G, CA.Gd, 3.6, 2); q.t('奪', 0, -4, 22, CA.Gl); });
+    },
+    bulwark(q) { // 鐵尖柵，把珠子彈回去
+      q.f(q.e(50, 19, 13), CA.R, CA.Rd); q.n(q.e(45, 14, 3.6, 2.4, -0.6), CA.W); q.l('M26 30Q24 16 33 8M74 30Q76 16 67 8', CA.G, 5);
+      [14, 32, 50, 68, 86].forEach(x => q.f(`M${x - 7} 50L${x} 36L${x + 7} 50V95H${x - 7}Z`, CA.S, CA.Sd, 3.8, 3)); q.f(q.b(4, 56, 92, 10, 3), CA.G, CA.Gd, 3.8, 3); q.f(q.b(4, 78, 92, 10, 3), CA.G, CA.Gd, 3.8, 3);
+    },
+    rake(q) { // 熊手：竹爪掛滿小判和紅花
+      q.r('M50 48V96', CA.N, 6); [-34, -20.5, -7, 7, 20.5, 34].forEach(x => q.r(`M${50 + x * 0.32} 58L${50 + x} 20Q${50 + x} 8 ${50 + x * 0.8} 8`, CA.G, 4.4, 6));
+      q.f('M14 44Q50 24 86 44L80 58Q50 44 20 58Z', CA.R, CA.Rd, 3.8, 3); q.koban(26, 50, 18, -0.4); q.koban(74, 50, 18, 0.4); q.f(q.e(50, 48, 16.5), CA.W, CA.Wd, 3.8, 3); q.t('福', 50, 48, 22, CA.Rd); q.r('M44 68L36 84M56 68L64 84', CA.R, 4, 5);
     }
-    c.restore();
+  };
+  const charmCv = {};
+  function charmArt(id) {
+    if (charmCv[id]) return charmCv[id];
+    const mk = () => { const v = document.createElement('canvas'); v.width = v.height = 336; return v; };
+    const raw = mk(), rc = raw.getContext('2d');
+    rc.scale(3, 3); rc.translate(6, 6); rc.lineJoin = rc.lineCap = 'round';
+    if (typeof Path2D === 'function') CHARM_ART[id](charmPen(rc)); // 測試環境沒有 Path2D，留白即可
+    const tint = mk(), tc = tint.getContext('2d');
+    tc.drawImage(raw, 0, 0); tc.globalCompositeOperation = 'source-in'; tc.fillStyle = CA.W; tc.fillRect(0, 0, 336, 336);
+    const out = mk(), oc = out.getContext('2d');
+    for (let i = 0; i < 20; i++) oc.drawImage(tint, Math.cos(i * Math.PI / 10) * 10, Math.sin(i * Math.PI / 10) * 10);
+    oc.drawImage(raw, 0, 0);
+    return charmCv[id] = out;
+  }
+  // DOM 用的小圖（對局中的御守列、側欄）
+  const charmUrl = {};
+  function charmImg(id) {
+    if (!(id in charmUrl)) {
+      try { const v = document.createElement('canvas'); v.width = v.height = 96; const c = v.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(charmArt(id), 0, 0, 96, 96); charmUrl[id] = v.toDataURL('image/png'); } catch (err) { charmUrl[id] = ''; }
+    }
+    return charmUrl[id] ? `<img class="charm-ico" src="${charmUrl[id]}" alt="">` : '';
+  }
+  // 圖上的字是線上字型，載好之前畫的先作廢，下次用到再重畫
+  if (document.fonts && document.fonts.load) document.fonts.load('900 20px "Noto Serif TC"', '福兩特等收租免千開玉奪+1').then(() => { [charmCv, charmUrl].forEach(o => Object.keys(o).forEach(k => delete o[k])); }).catch(() => {});
+  function drawRelicIcon(c, id, x, y, r) {
+    const s = r * 2.3;
+    c.save(); c.imageSmoothingQuality = 'high'; c.drawImage(charmArt(id), x - s / 2, y - s / 2, s, s); c.restore();
   }
 
   function drawRelicSeal(c, relic, x, y, r) {
@@ -3833,7 +3928,7 @@
     c.strokeStyle = '#f5dc8c';
     c.lineWidth = 1.4;
     c.strokeRect(-r + 3, -r + 3, r * 2 - 6, r * 2 - 6);
-    drawRelicIcon(c, relic.id, 0, 0, r * 0.74);
+    drawRelicIcon(c, relic.id, 0, 0, r * 0.82);
     c.restore();
   }
 
@@ -6985,123 +7080,6 @@
       c.moveTo(14, 14); c.lineTo(34, 14); c.lineTo(34, 42); c.lineTo(14, 42); c.closePath(); fillStroke();
       c.beginPath(); c.fillStyle = PAPER; c.rect(19, 20, 10, 16); fillStroke();
       text('守', 24, 28.5, 9, RED);
-    } else if (id === 'charm_wide' || id === 'charm_spare' || id === 'charm_toll') {
-      // 對戰御守：同款御守袋，袋色與紋樣各不同
-      const bag = id === 'charm_wide' ? JADE : id === 'charm_spare' ? BLUE : RED;
-      c.strokeStyle = GOLD; c.lineWidth = 2.2;
-      c.beginPath(); c.arc(24, 8, 4.5, Math.PI * 0.95, Math.PI * 0.05); c.stroke();
-      c.beginPath(); c.moveTo(22, 11); c.lineTo(19, 16); c.moveTo(26, 11); c.lineTo(29, 16); c.stroke();
-      c.strokeStyle = INK; c.lineWidth = 2.4;
-      c.beginPath(); c.fillStyle = bag;
-      c.moveTo(12, 17); c.quadraticCurveTo(24, 10, 36, 17); c.lineTo(36, 43); c.lineTo(12, 43); c.closePath(); fillStroke();
-      c.beginPath(); c.fillStyle = GOLD; c.rect(12, 17, 24, 3.5); fillStroke();
-      c.beginPath(); c.fillStyle = PAPER; c.rect(16, 23, 16, 17); fillStroke();
-      c.lineWidth = 1.8;
-      if (id === 'charm_wide') {
-        // 寬口：上寬下窄的金色漏斗，珠從上方落進去
-        c.beginPath(); c.fillStyle = GOLD; c.moveTo(17.5, 30); c.lineTo(30.5, 30); c.lineTo(26, 38); c.lineTo(22, 38); c.closePath(); fillStroke();
-        c.beginPath(); c.fillStyle = RED; c.arc(24, 26.5, 2.6, 0, Math.PI * 2); fillStroke();
-      } else if (id === 'charm_spare') {
-        // 備用珠：一顆銀珠＋一顆帶「＋」的小金珠
-        c.beginPath(); c.fillStyle = '#c9ccd2'; c.arc(22, 29, 4.6, 0, Math.PI * 2); fillStroke();
-        c.beginPath(); c.fillStyle = '#fff'; c.arc(20.6, 27.6, 1.3, 0, Math.PI * 2); c.fill();
-        c.beginPath(); c.fillStyle = GOLD; c.arc(27.5, 35, 3.6, 0, Math.PI * 2); fillStroke();
-        c.beginPath(); c.strokeStyle = INK; c.lineWidth = 1.5; c.moveTo(25.7, 35); c.lineTo(29.3, 35); c.moveTo(27.5, 33.2); c.lineTo(27.5, 36.8); c.stroke();
-      } else {
-        // 收租印：方孔金錢
-        c.beginPath(); c.fillStyle = GOLD; c.arc(24, 31.5, 6.2, 0, Math.PI * 2); fillStroke();
-        c.beginPath(); c.fillStyle = PAPER; c.rect(22, 29.5, 4, 4); fillStroke();
-      }
-    } else if (id === 'charm_banner') {
-      // 開張旗：竹竿掛紅幟，白圈裡一個「開」字
-      c.strokeStyle = INK; c.lineWidth = 2;
-      c.beginPath(); c.fillStyle = '#c9a063'; c.rect(9, 4, 4, 41); fillStroke();
-      c.beginPath(); c.fillStyle = '#c9a063'; c.rect(9, 6, 29, 3.4); fillStroke();
-      c.beginPath(); c.fillStyle = RED;
-      c.moveTo(15, 9.4); c.lineTo(37, 9.4); c.lineTo(37, 41); c.lineTo(26, 36); c.lineTo(15, 41); c.closePath(); fillStroke();
-      c.beginPath(); c.fillStyle = PAPER; c.arc(26, 22, 8, 0, Math.PI * 2); c.fill();
-      text('開', 26, 23, 11, RED);
-      c.beginPath(); c.fillStyle = GOLD; c.arc(11, 5, 2.8, 0, Math.PI * 2); fillStroke();
-    } else if (id === 'charm_pouch') {
-      // 添玉囊：束口布囊，袋口冒出三顆彈珠
-      c.strokeStyle = INK; c.lineWidth = 2;
-      [[17, 12, RED], [31, 12, GOLD], [24, 9, BLUE]].forEach(([x, y, col]) => {
-        c.beginPath(); c.fillStyle = col; c.arc(x, y, 5.4, 0, Math.PI * 2); fillStroke();
-        c.beginPath(); c.fillStyle = 'rgba(255,255,255,0.65)'; c.arc(x - 1.7, y - 1.8, 1.4, 0, Math.PI * 2); c.fill();
-      });
-      c.beginPath(); c.fillStyle = JADE;
-      c.moveTo(15, 18); c.quadraticCurveTo(4, 30, 10, 41); c.quadraticCurveTo(24, 47, 38, 41); c.quadraticCurveTo(44, 30, 33, 18); c.closePath(); fillStroke();
-      c.beginPath(); c.fillStyle = GOLD; c.rect(13, 16, 22, 4); fillStroke();
-      c.beginPath(); c.fillStyle = PAPER; c.arc(24, 32, 7, 0, Math.PI * 2); fillStroke();
-      text('+1', 24, 33, 8, RED);
-    } else if (id === 'charm_hammer') {
-      // 奪印鎚：木槌砸下朱印
-      c.beginPath(); c.fillStyle = PAPER; c.arc(17, 36, 9, 0, Math.PI * 2); fillStroke();
-      c.beginPath(); c.strokeStyle = RED; c.lineWidth = 1.8; c.arc(17, 36, 6, 0, Math.PI * 2); c.stroke();
-      text('奪', 17, 37, 8, RED);
-      c.strokeStyle = INK; c.lineWidth = 2.4;
-      c.beginPath(); c.fillStyle = '#8a6a46'; c.save(); c.translate(29, 18); c.rotate(0.5);
-      c.rect(-11, -6, 22, 12); fillStroke();
-      c.beginPath(); c.fillStyle = GOLD; c.rect(-11, -6, 4, 12); fillStroke();
-      c.beginPath(); c.rect(7, -6, 4, 12); fillStroke();
-      c.restore();
-      c.beginPath(); c.fillStyle = '#6b4a28'; c.save(); c.translate(29, 18); c.rotate(0.5);
-      c.rect(-2.4, 5, 4.8, 18); fillStroke(); c.restore();
-    } else if (id === 'charm_bulwark') {
-      // 鐵壁柵：鐵灰盾牌上三根立柵
-      c.beginPath(); c.fillStyle = '#5b6068';
-      c.moveTo(24, 6); c.lineTo(40, 13); c.lineTo(40, 28); c.quadraticCurveTo(40, 40, 24, 44);
-      c.quadraticCurveTo(8, 40, 8, 28); c.lineTo(8, 13); c.closePath(); fillStroke();
-      c.beginPath(); c.fillStyle = '#868d98';
-      c.moveTo(24, 10); c.lineTo(36, 15.5); c.lineTo(36, 27.5); c.quadraticCurveTo(36, 36.5, 24, 40);
-      c.quadraticCurveTo(12, 36.5, 12, 27.5); c.lineTo(12, 15.5); c.closePath(); c.fill();
-      c.strokeStyle = INK; c.lineWidth = 1.8;
-      [17.5, 24, 30.5].forEach(x => { c.beginPath(); c.fillStyle = GOLD; c.rect(x - 2, 15, 4, 20); fillStroke(); });
-      c.beginPath(); c.fillStyle = GOLD; c.rect(13, 21, 22, 3.4); fillStroke();
-    } else if (id === 'charm_rake') {
-      // 金運熊手：竹耙、紅繩與兩枚小判
-      c.strokeStyle = '#8a6a46'; c.lineWidth = 3.4;
-      c.beginPath(); c.moveTo(24, 44); c.lineTo(24, 22); c.stroke();
-      c.strokeStyle = INK; c.lineWidth = 2;
-      c.beginPath(); c.fillStyle = '#c9a063';
-      c.moveTo(10, 8); c.quadraticCurveTo(24, 2, 38, 8); c.lineTo(34, 22); c.lineTo(14, 22); c.closePath(); fillStroke();
-      c.lineWidth = 1.4;
-      [14, 19, 24, 29, 34].forEach((x, i) => {
-        c.beginPath(); c.moveTo(x, 22); c.lineTo(11 + i * 4.2, 8.5); c.stroke();
-      });
-      c.lineWidth = 1.8;
-      c.beginPath(); c.fillStyle = RED; c.rect(13, 22, 22, 4); fillStroke();
-      c.beginPath(); c.fillStyle = GOLD; c.ellipse(16, 33, 5.4, 3.5, -0.35, 0, Math.PI * 2); fillStroke();
-      c.beginPath(); c.fillStyle = GOLD; c.ellipse(33, 36, 5.4, 3.5, 0.3, 0, Math.PI * 2); fillStroke();
-    } else if (id === 'charm_bell') {
-      // 招福鈴：金鈴＋紅繩
-      c.strokeStyle = RED; c.lineWidth = 2.6;
-      c.beginPath(); c.moveTo(24, 4); c.lineTo(24, 12); c.stroke();
-      c.beginPath(); c.moveTo(24, 40); c.quadraticCurveTo(20, 44, 16, 46); c.moveTo(24, 40); c.quadraticCurveTo(28, 44, 32, 46); c.stroke();
-      c.strokeStyle = INK; c.lineWidth = 2.4;
-      c.beginPath(); c.fillStyle = GOLD; c.arc(24, 26, 13, 0, Math.PI * 2); fillStroke();
-      c.beginPath(); c.moveTo(12, 26); c.lineTo(36, 26); c.stroke();
-      c.beginPath(); c.fillStyle = INK; c.arc(24, 32, 2.6, 0, Math.PI * 2); c.fill();
-      c.beginPath(); c.moveTo(24, 34); c.lineTo(24, 39); c.stroke();
-      c.beginPath(); c.fillStyle = 'rgba(255,255,255,0.6)'; c.arc(19, 20, 3, 0, Math.PI * 2); c.fill();
-    } else if (id === 'charm_chest') {
-      // 千兩箱：朱漆木箱、金角、正面「千」字
-      c.beginPath(); c.fillStyle = RED; c.moveTo(8, 20); c.quadraticCurveTo(24, 10, 40, 20); c.lineTo(40, 26); c.lineTo(8, 26); c.closePath(); fillStroke();
-      c.beginPath(); c.fillStyle = '#7a1f1a'; c.rect(8, 26, 32, 16); fillStroke();
-      c.beginPath(); c.fillStyle = GOLD; c.rect(8, 24, 32, 4); fillStroke();
-      [[8, 26], [36, 26], [8, 38], [36, 38]].forEach(([x, y]) => { c.beginPath(); c.fillStyle = GOLD; c.rect(x, y, 4, 4); c.fill(); });
-      c.beginPath(); c.fillStyle = PAPER; c.rect(18, 29, 12, 11); fillStroke();
-      text('千', 24, 35, 9, RED);
-    } else if (id === 'charm_free') {
-      // 免租符：紙符，上有紅帶，方孔錢被劃掉
-      c.fillStyle = PAPER; c.rect(14, 6, 20, 38); fillStroke();
-      c.beginPath(); c.fillStyle = RED; c.rect(14, 6, 20, 6); fillStroke();
-      c.strokeStyle = INK; c.lineWidth = 1.4;
-      c.beginPath(); c.moveTo(18, 15); c.lineTo(30, 15); c.moveTo(18, 40); c.lineTo(30, 40); c.stroke();
-      c.lineWidth = 1.8;
-      c.beginPath(); c.fillStyle = GOLD; c.arc(24, 27.5, 6, 0, Math.PI * 2); fillStroke();
-      c.beginPath(); c.fillStyle = PAPER; c.rect(22.2, 25.7, 3.6, 3.6); fillStroke();
-      c.beginPath(); c.strokeStyle = RED; c.lineWidth = 2.6; c.arc(24, 27.5, 8.5, 0, Math.PI * 2); c.moveTo(18, 21.5); c.lineTo(30, 33.5); c.stroke();
     } else if (typeof id === 'string' && id.startsWith('seal:')) {
       // 朱印字樣（新開放說明卡用）
       c.fillStyle = PAPER; c.arc(24, 24, 17, 0, Math.PI * 2); fillStroke();
@@ -9974,12 +9952,12 @@
     const selPart = run ? PARTS[run.selectedPeg] : null;
 
     if (run) {
-      const mainCharmsHtml = run.mainCharms.map(id => `<div class="side-kv"><span>${MAIN_CHARMS[id].glyph}·${L(MAIN_CHARMS[id].zh, MAIN_CHARMS[id].ja, MAIN_CHARMS[id].en)}</span><strong>${L('主線','ステージ','Stage')}</strong></div>`).join('');
+      const mainCharmsHtml = run.mainCharms.map(id => `<div class="side-kv"><span>${charmImg(id)}${L(MAIN_CHARMS[id].zh, MAIN_CHARMS[id].ja, MAIN_CHARMS[id].en)}</span><strong>${L('主線','ステージ','Stage')}</strong></div>`).join('');
       const relicsHtml = run.relics.length
         ? run.relics.map(rid => {
             const r = RELICS.find(x => x.id === rid);
             const lv = relicLv(rid);
-            return r ? `<div class="side-kv"><span>${r.glyph}·${T(r, 'name')}</span><strong>Lv.${lv}</strong></div>` : '';
+            return r ? `<div class="side-kv"><span>${charmImg(rid)}${T(r, 'name')}</span><strong>Lv.${lv}</strong></div>` : '';
           }).join('')
         : `<div class="side-body">${L('尚未取得緣起物（突破波次後抽選）', 'まだ縁起物がありません', 'None yet — pick after clearing a wave!')}</div>`;
 
@@ -10160,8 +10138,8 @@
         const ch = MAIN_CHARMS[id];
         const chip = document.createElement('span');
         chip.className = 'relic-chip relic-upgraded';
-        chip.textContent = `${ch.glyph}·${L(ch.zh, ch.ja, ch.en)}`;
-        chip.title = L(...ch.desc(ch.val));
+        chip.innerHTML = charmImg(id);
+        chip.title = `${L(ch.zh, ch.ja, ch.en)}：${L(...ch.desc(ch.val))}`;
         chip.addEventListener('click', () => addPopup(CHUTE_X / 2, 110, chip.title, '#2b1910'));
         relicStrip.appendChild(chip);
       });
@@ -10171,9 +10149,11 @@
         const lv = relicLv(rid);
         const chip = document.createElement('span');
         chip.className = `relic-chip ${lv >= 2 ? 'relic-upgraded' : ''}`;
-        chip.textContent = lv >= 2 ? `${rel.glyph}·${T(rel, 'name')} Lv${lv}` : `${rel.glyph}·${T(rel, 'name')}`;
-        chip.title = `${T(rel, 'desc')} (Lv.${lv}/3)`;
-        chip.addEventListener('click', () => addPopup(CHUTE_X / 2, 110, `${T(rel, 'name')} Lv.${lv}: ${T(rel, 'desc')}`, '#2b1910'));
+        chip.innerHTML = `${charmImg(rid)}${lv >= 2 ? lv : ''}`;
+        const up = RELIC_UP_DESC[rid] && RELIC_UP_DESC[rid][lv - 1]; // 升過級就講現在這一級的效果
+        const say = lv >= 2 && up ? L(up[0], up[1], up[2]) : T(rel, 'desc');
+        chip.title = `${T(rel, 'name')} Lv.${lv}: ${say}`;
+        chip.addEventListener('click', () => addPopup(CHUTE_X / 2, 110, chip.title, '#2b1910'));
         relicStrip.appendChild(chip);
       });
     }
@@ -10601,7 +10581,7 @@
     c.strokeStyle = '#d9ae55'; c.lineWidth = 1.5; c.beginPath(); c.arc(S / 2, S / 2, 34, 0, Math.PI * 2); c.stroke();
     c.translate(S / 2, S / 2); c.scale(1.75, 1.75);
     if (pk.kind === 'part') drawShowaPeg(c, pk.key, 0, 0, 14, run.theme, 2, 0.3, false, 1);
-    else if (pk.kind === 'relic') drawRelicSeal(c, pk.relic, 0, 0, 14);
+    else if (pk.kind === 'relic') drawRelicIcon(c, pk.relic.id, 0, 0, 16);
     else if (pk.kind === 'passive_balls') drawMarbleShowa(c, run.marble, 0, 0, 13, true);
     else c.drawImage(uiIconCanvas({ passive_pins: 'marble', wild_golden_rain: 'cash', wild_overclock: 'gear', wild_mystery_box: 'starter' }[pk.kind], '#3a2618'), -12, -12, 24, 24);
   }
@@ -11457,41 +11437,20 @@
       desc: v => [`所有進帳 +${Math.round(v * 100)}%`, `全ての収入 +${Math.round(v * 100)}%`, `All income +${Math.round(v * 100)}%`] }
   };
 
-  // 御守徽章：統一金框（沒有等級之分）
-  const CHARM_FRAME = { rim: ['#8c621d', '#f5dc8c', '#8c621d'], w: 3.2, inner: '#e3bd62', studs: '#f0d078' };
+  // 御守徽章：金框＋放射光底。對戰御守藍底、主線御守朱底
   function drawCharmBadge(cv, id) {
-    const f = CHARM_FRAME;
-    const c = cv.getContext('2d');
-    const s = cv.width / 48;
-    c.setTransform(s, 0, 0, s, 0, 0);
+    const c = cv.getContext('2d'), [a, b] = MAIN_CHARMS[id] ? ['#8e2a20', '#a5392d'] : ['#22457c', '#2f5a99'];
+    c.setTransform(cv.width / 48, 0, 0, cv.width / 48, 0, 0);
     c.clearRect(0, 0, 48, 48);
-    const inset = f.w / 2 + 0.5;
-    c.beginPath(); c.roundRect(inset, inset, 48 - inset * 2, 48 - inset * 2, 7);
-    c.fillStyle = f.plate || '#f6ecd6'; c.fill();
-    if (f.rim.length > 1) {
-      const g = c.createLinearGradient(0, 0, 48, 48);
-      f.rim.forEach((col, i) => g.addColorStop(i / (f.rim.length - 1), col));
-      c.strokeStyle = g;
-    } else c.strokeStyle = f.rim[0];
-    c.lineWidth = f.w; c.stroke();
-    if (f.inner) {
-      const k = inset + f.w / 2 + 1.6;
-      c.beginPath(); c.roundRect(k, k, 48 - k * 2, 48 - k * 2, 5);
-      c.strokeStyle = f.inner; c.lineWidth = f.inner === '#a82b24' ? 1.4 : 0.9; c.stroke();
-    }
-    if (f.studs) {
-      // 四角小菱形角飾
-      [[6, 6], [42, 6], [6, 42], [42, 42]].forEach(([x, y]) => {
-        c.beginPath(); c.moveTo(x, y - 2.6); c.lineTo(x + 2.6, y); c.lineTo(x, y + 2.6); c.lineTo(x - 2.6, y); c.closePath();
-        c.fillStyle = f.studs; c.fill(); c.strokeStyle = '#5a3b12'; c.lineWidth = 0.7; c.stroke();
-      });
-    }
-    const off = document.createElement('canvas');
-    off.width = off.height = cv.width;
-    drawModeIcon(off, `charm_${id}`);
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    const pad = cv.width * 0.14;
-    c.drawImage(off, pad, pad, cv.width - pad * 2, cv.height - pad * 2);
+    c.save();
+    c.beginPath(); c.roundRect(1, 1, 46, 46, 7); c.clip();
+    c.fillStyle = a; c.fillRect(0, 0, 48, 48); c.fillStyle = b;
+    for (let i = 0; i < 12; i++) { const t = i / 6 * Math.PI; c.beginPath(); c.moveTo(24, 24); c.lineTo(24 + Math.cos(t) * 40, 24 + Math.sin(t) * 40); c.lineTo(24 + Math.cos(t + 0.26) * 40, 24 + Math.sin(t + 0.26) * 40); c.closePath(); c.fill(); }
+    c.restore();
+    c.strokeStyle = INK; c.lineWidth = 1.6; c.beginPath(); c.roundRect(0.8, 0.8, 46.4, 46.4, 7); c.stroke();
+    const g = c.createLinearGradient(0, 0, 48, 48); g.addColorStop(0, '#f5dc8c'); g.addColorStop(0.5, '#c9973b'); g.addColorStop(1, '#f5dc8c');
+    c.strokeStyle = g; c.lineWidth = 1.8; c.beginPath(); c.roundRect(2.5, 2.5, 43, 43, 5.4); c.stroke();
+    drawRelicIcon(c, id, 24, 24, 17.6);
   }
   // DOM 用：包一層 span
   function charmBadgeEl(id, px) {
