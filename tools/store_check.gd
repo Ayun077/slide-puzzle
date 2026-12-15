@@ -92,7 +92,7 @@ func _use_long_locale() -> void:
 
 
 const PAGES := ["main", "cabin", "settings", "settings_more", "credits", "daily", "map", "gallery", "custom", "records",
-	"visitor", "mailbox", "pass", "pass_claim", "settings_lang", "code_pets", "music", "character", "album", "expedition", "endless", "festival", "bag", "modes", "level", "character_hand", "camp", "camp_gear", "cooking", "fish", "fish_reel", "fish_catch",
+	"visitor", "mailbox", "pass", "pass_claim", "settings_lang", "code_pets", "code_pets_store", "music", "character", "album", "expedition", "endless", "festival", "bag", "modes", "level", "character_hand", "camp", "camp_gear", "cooking", "fish", "fish_reel", "fish_catch",
 	"store_featured", "store_items", "store_pets", "store_cabin", "store_looks", "store_music",
 	"intro_lock", "intro_question", "intro_rotator", "intro_rainbow", "intro_tie", "intro_bomb", "intro_chameleon", "intro_gravity", "intro_goal_lantern", "intro_goal_path", "intro_side", "intro_goal_collect"]
 
@@ -155,6 +155,11 @@ func _open(menu: Node, pg: String) -> void:
 			sp["free"] = range(0, 9)
 			sp["paid"] = range(0, 7)
 			menu.forest.show_pass()
+		"code_pets_store":  # 梅傑德在商店卡片的樣子（遊戲裡實際的畫法）
+			load("res://scripts/core/products.gd").give(SaveData.store, "pet_medjed")
+			menu.show_store()
+			menu._store_page.tab = "pets"
+			menu._store_page.show()
 		"code_pets":  # 兌換碼寵物在營地的樣子
 			SaveData.store.data["growth_seen"] = (SaveData.store.data["cleared"]["a"] as Array).duplicate()
 			for cid in ["pet_orangecat", "pet_calico", "pet_shiba", "pet_tiger", "pet_bluesheep", "pet_gorilla", "pet_medjed", "pet_lop"]:
@@ -191,6 +196,9 @@ func _check_page(lang: String, pg: String) -> void:
 	await _frames(4)
 	_open(menu, pg)
 	await _frames(15)
+	if pg == "code_pets_store":  # 捲到梅傑德那一張
+		_find_scroll(menu).scroll_vertical = 100000
+		await _frames(15)
 	if pg in ["visitor", "settings_lang", "code_pets"] or pg.begins_with("intro_"):  # 對話框會淡入，等它完全出現再截圖
 		await get_tree().create_timer(0.8).timeout
 	var where := "%s/%s" % [lang, pg]

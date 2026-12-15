@@ -77,23 +77,23 @@ const RABBIT := [
 	"..BBBBLLLLBBb.",
 	"..BBB....BBB..",
 ]
-## 長耳兔（兌換碼 Hana，2026-12-15 重畫）：焦糖色、一對長耳朵從頭頂垂到胸口，正面的圓臉
+## 長耳兔（兌換碼 Hana，2026-11-25）：焦糖色、耳朵特別長，耳尖往外翻
 const LOP := [
-	"........BBBBBB....",
-	"......BBBBBBBBBB..",
-	".....BBBBBBBBBBBB.",
-	"....bBBBBBBBBBBBBb",
-	"....bPbBBBBBBBBbPb",
-	"....bPbwEBBBBwEbPb",
-	"....bPbeeBBBBeebPb",
-	"....bPbBBLPPLBBbPb",
-	".LL.bPbBBLLLLBBbPb",
-	"LLLBbPbBBBBBBBBbPb",
-	"LLBBbPbBBBLLLBBbPb",
-	".BBBbbbBBBLLLBBbbb",
-	".BBBBbBBBBLLLBBBb.",
-	".BBBBBBBBBBBBBBB..",
-	"..BLLLBB..BLLB....",
+	"......BB...BB.",
+	".......BB.BB..",
+	".......BP.BP..",
+	".......BP.BP..",
+	".......BP.BP..",
+	".......BP.BP..",
+	".......BP.BP..",
+	"......BBBBBBB.",
+	".....BBBEBBBEB",
+	".....BLBBBPBLB",
+	".LL.BBBLLLLBB.",
+	"LLLBBBBBBBBBB.",
+	".LBBBBBBBBBBb.",
+	"..BBBBLLLLBBb.",
+	"..BBB....BBB..",
 ]
 const OWL := [
 	".B........B.",
@@ -136,81 +136,64 @@ const SQUIRREL := [
 	"......BB...BB...",
 ]
 ## 淺藍綿羊（2026-11-25 第三版，開發者：「狠狠的翻新」「是淺藍色的羊」）：整隻都是淺藍色——
-## 2026-12-15 第四版：臉轉成正面、兩邊各一個捲角、兩顆大眼睛（側臉只有一顆眼睛，縮小後認不出來）
 ## 一團上下都圓凸的雲朵身體、頭頂一撮蓬毛、淡藍白的大臉、側邊一大圈暗紅捲角、紫色大眼睛（亮點＋下半淺紫）、
 ## 粉紅腮紅、紅項圈掛金鈴鐺、淺藍灰的短腿；外框用柔和的藍色，不用接近黑的深色
 const SHEEP := [
-	"............UVVU......",
-	"...UVU.UVU.UVVVVU.....",
-	".UVVVUVVVUUVVVVVVU....",
-	"UVVUUUUVUUUUVVVVUUU...",
-	"VUUUUUUUHHHUUUUUUHHH..",
-	"UUuUUUUHHhHFFFFFFHhHH.",
-	"UUUUUuUHhUFFFFFFFFUhH.",
-	"UUUUUUUHHUFWEFFWEFUHH.",
-	"UuUUUuUUhUFeeFFeeFUh..",
-	"UUUUUUUUUUPFFddFFPU...",
-	"uUUUuUUUUUUfFFFFfU....",
-	".uUUUUUuUURRRRRRRU....",
-	".uuUuuUUuUUUGGUUUu....",
-	"...kk.kk...kk.kk......",
-	"...kk.kk...kk.kk......",
-	"...dd.dd...dd.dd......",
+	"..............UVVU....",
+	"...UVU.UVU...UVVVVU...",
+	".UVVVUVVVUUVUVVUUVVU..",
+	"UVVUUUUVUUUHHHHUUUUUU.",
+	"VUUUUUUUUUHhUUHFFFFFF.",
+	"UUuUUUUUuUHUHhHFFFEWFF",
+	"UUUUUuUUUUHUhHFFFFeeFF",
+	"UUUUUUUUUUuhHfFFFFeeFF",
+	"UuUUUUuUUUUUUUFFFFPFFd",
+	"UUUUUUUUUUUuUUUfFFFFf.",
+	"uUUUuUUUUUUUUURRRRR...",
+	".uUUUUUuUUUUuUu.GG....",
+	".uuUuuuUuuUuuu..Gg....",
+	"...kk.kk..kk.kk.......",
+	"...kk.kk..kk.kk.......",
+	"...dd.dd..dd.dd.......",
 ]
 const SHEEP_STEP := [
-	"..kk.kk....kk.kk......",
-	".dd...dd..dd...dd.....",
+	"..kk.kk...kk.kk.......",
+	".dd...dd.dd...dd......",
 ]
 const GORILLA := [
+	"......MMMMMM......",
 	".....MMMMMMMM.....",
-	"....MMMMMMMMMM....",
-	"...MMMQQMMQQMMM...",
-	"..QMMQQQQQQQQMMQ..",
-	"..QMMQwEQQwEQMMQ..",
-	"...MMQeeQQeeQMM...",
-	"...MMCQQmmQQCMM...",
+	"....MMQQQQQQMM....",
+	"....MQEQQQQEQM....",
+	"....MQQQmmQQQM....",
 	"....MMQQQQQQMM....",
 	"..MMMMMMMMMMMMMM..",
 	".MMMMMQQQQQQMMMMM.",
 	"MMM.MQQQQQQQQM.MMM",
 	"MMM.MQQQQQQQQM.MMM",
-	"QQ..MMQQQQQQMM..QQ",
+	"MM..MMQQQQQQMM..MM",
+	"QQ..MMMMMMMMMM..QQ",
 	"....MMMM..MMMM....",
-	"...QQMM....MMQQ...",
+	"....MMM....MMM....",
+	"...MMMM....MMMM...",
 ]
 ## 跳舞：雙手舉高（換掉 r2～r11）
 const GORILLA_UP := [
+	"......MMMMMM......",
 	".....MMMMMMMM.....",
-	"QQ..MMMMMMMMMM..QQ",
-	"QQ.MMMQQMMQQMMM.QQ",
-	"MMQMMQQQQQQQQMMQMM",
-	"MMQMMQwEQQwEQMMQMM",
-	"MM.MMQeeQQeeQMM.MM",
-	"MM.MMCQQmmQQCMM.MM",
+	"QQ..MMQQQQQQMM..QQ",
+	"MM..MQEQQQQEQM..MM",
+	"MM..MQQQmmQQQM..MM",
 	"MMM.MMQQQQQQMM.MMM",
 	".MMMMMMMMMMMMMMMM.",
 	"..MMMMQQQQQQMMMM..",
 	"....MQQQQQQQQM....",
 	"....MQQQQQQQQM....",
 	"....MMQQQQQQMM....",
+	"....MMMMMMMMMM....",
 	"....MMMM..MMMM....",
-	"...QQMM....MMQQ...",
-]
-const MEDJED := [
-	"....WWWW....",
-	"...WWWWWW...",
-	"..WWWWWWWW..",
-	"..WWWWWWWW..",
-	".WWWWWWWWWW.",
-	".WWEEWWEEWW.",
-	".WWWWWWWWWW.",
-	"WWWWWWWWWWWW",
-	"WWWWWnWWWWWW",
-	"WWWnWWWWnWWW",
-	"WWWWWWWWWWWW",
-	"W.WWW.WWW.WW",
-	"...TT..TT...",
-	"...TT..TT...",
+	"....MMM....MMM....",
+	"...MMMM....MMMM...",
 ]
 
 ## 2026-11-29 第 8～10 章頭目（開發者：「請生成新動物」）：青蛙、小豬、蝙蝠、小鹿、企鵝、小龍
@@ -335,8 +318,7 @@ const KINDS := {
 	"bluesheep": {"rows": SHEEP, "step": SHEEP_STEP, "pal": {"U": "#bfe2fa", "u": "#8fc6ee", "V": "#e6f5fe", "F": "#e4f3fd", "f": "#bcdcf2",
 		"E": "#3c2a5a", "e": "#9c6ae0", "W": "#ffffff", "P": "#f5a9b8", "d": "#4f6f96", "k": "#86a9d0",
 		"H": "#9a2c34", "h": "#661a22", "G": "#f2c14e", "g": "#c8902a", "R": "#d9434e", "K": "#3f6690"}},
-	"gorilla": {"rows": GORILLA, "pal": {"M": "#5a5462", "m": "#3a3440", "Q": "#dcbc9c"}},
-	"medjed": {"rows": MEDJED, "pal": {}},
+	"gorilla": {"rows": GORILLA, "pal": {"M": "#4a4a52", "m": "#2e2e34", "Q": "#b5a493"}},
 	# 2026-11-26 限定套組的寵物
 	"snowfox": {"rows": FOX, "step": FOX_STEP, "pal": {"B": "#f4f7fb", "b": "#cbd9e8", "L": "#ffffff", "P": "#9cc9ee", "D": "#8fa6c0"},
 		"marks": [5, ["P.................", "PP................", ".PP..............."]]},  # 尾巴尖冰藍色
@@ -356,9 +338,9 @@ static var force_px := 0.0
 static var _cache := {}
 
 
-## 梅傑德保留原本的畫法（2026-11-24 使用者決定），像素圖留著備用
+## 梅傑德不在這裡：一律用最原始的畫法（critters.gd 的 _medjed；2026-11-24、12-15 開發者兩次確認），不要再做像素版
 static func has(kind: String) -> bool:
-	return KINDS.has(kind) and kind != "medjed"
+	return KINDS.has(kind)
 
 
 ## 疊出一格動畫並描外框，轉成同色連續段：[x, y, 長度, 代號]；回傳 [寬, 高, 連續段]
@@ -446,8 +428,6 @@ static func draw(ci: CanvasItem, kind: String, c: Vector2, px: float, t: float, 
 			alt = int(t * 2.6) % 2 == 1
 			face = 1.0 if sin(t * 1.3) >= 0.0 else -1.0
 			bob = 1 if alt else 0
-		"medjed":
-			bob = int(roundf(1.5 + sin(t * 2.0) * 1.5))
 		"bat":
 			alt = int(t * 6.0) % 2 == 1
 			bob = 2 + int(roundf(sin(t * 3.0) * 2.0))  # 飛在半空
@@ -469,9 +449,6 @@ static func draw(ci: CanvasItem, kind: String, c: Vector2, px: float, t: float, 
 	if not (kind in ["owl", "bluesheep"]) and pal.has("B") and fmod(t + 0.6, 3.9) < 0.13:
 		pal["E"] = pal["B"]
 		pal["w"] = pal["B"]  # 兩格高的眼睛：上半換成毛色，下半留著就是閉眼的一條線
-	elif kind == "gorilla" and fmod(t + 0.6, 3.9) < 0.13:
-		pal["E"] = pal["Q"]
-		pal["w"] = pal["Q"]
 	if kind == "owl":
 		if glow:
 			pal["E"] = Color("#ffe066")

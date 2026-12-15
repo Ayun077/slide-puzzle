@@ -4,7 +4,7 @@ extends SceneTree
 ## 每隻一欄：站姿放大、走路（或跳舞）放大、實際遊戲大小
 
 const PixelPets = preload("res://scripts/ui/pixel_pets.gd")
-const CODE_PETS := ["cat_orange", "calico", "shiba", "tiger", "bluesheep", "gorilla", "medjed", "lop"]
+const CODE_PETS := ["cat_orange", "calico", "shiba", "tiger", "bluesheep", "gorilla", "lop"]  # 梅傑德不是像素圖，用 store_check 的 code_pets_store 看
 
 
 func _init() -> void:

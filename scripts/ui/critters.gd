@@ -1115,7 +1115,7 @@ static func _medjed(ci: CanvasItem, c: Vector2, s: float, t: float, f: float) ->
 	_poly(ci,cloth, Color("#fbf8f0"))
 	var outline := cloth.duplicate()
 	outline.append(cloth[0])
-	ci.draw_polyline(outline, INK, maxf(1.5, s * 0.06), false)
+	ci.draw_polyline(outline, INK, maxf(1.5, s * 0.06), true)  # 保留最原始的畫法：外框是平滑線
 	for k in [-1, 1]:
 		var e := b + Vector2(f * s * 0.05 + k * s * 0.2, -s * 1.05)
 		_ell(ci, e, Vector2(s * 0.13, s * 0.08), Color("#ffffff"))
