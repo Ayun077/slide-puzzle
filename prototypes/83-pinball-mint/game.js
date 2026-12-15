@@ -6580,31 +6580,6 @@
     rankState.loading = false;
     if (activeTab === 'rank' && !hubView.classList.contains('hidden')) renderHub();
   }
-  // 位階徽章：金色菊邊＋位階色圓心＋紅緞帶
-  function drawTierCrest(cv, ti) {
-    const c = cv.getContext('2d'), S = cv.width / 100, t = LADDER_TIERS[ti];
-    c.setTransform(S, 0, 0, S, 0, 0);
-    c.clearRect(0, 0, 100, 100);
-    c.lineJoin = 'round'; c.strokeStyle = '#241912'; c.lineWidth = 2.2;
-    [-1, 1].forEach(sx => {
-      c.beginPath();
-      [[2, 56], [22, 56], [31, 95], [20, 88], [13, 98]].forEach((q, i) => i ? c.lineTo(50 + sx * q[0], q[1]) : c.moveTo(50 + sx * q[0], q[1]));
-      c.closePath(); c.fillStyle = '#a82b24'; c.fill(); c.stroke();
-    });
-    c.beginPath();
-    for (let i = 0; i < 32; i++) { const a = i * Math.PI / 16, r = i % 2 ? 41 : 36.5; i ? c.lineTo(50 + Math.cos(a) * r, 43 + Math.sin(a) * r) : c.moveTo(50 + Math.cos(a) * r, 43 + Math.sin(a) * r); }
-    c.closePath();
-    const g = c.createLinearGradient(20, 5, 80, 80); g.addColorStop(0, '#fff3cf'); g.addColorStop(0.45, '#e0b64a'); g.addColorStop(1, '#a8782a');
-    c.fillStyle = g; c.fill(); c.stroke();
-    c.beginPath(); c.arc(50, 43, 30, 0, Math.PI * 2); c.fillStyle = t.col; c.fill(); c.stroke();
-    c.beginPath(); c.arc(50, 43, 25.5, 0, Math.PI * 2); c.strokeStyle = 'rgba(255,248,234,.6)'; c.lineWidth = 1.2; c.stroke();
-    c.beginPath(); c.arc(50, 43, 30, Math.PI * 1.08, Math.PI * 1.55); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 3; c.stroke();
-    const txt = L(t.zh, t.ja, ['N', 'III', 'II', 'I', 'M', 'GM', 'B'][ti]);
-    c.fillStyle = '#fff8ea';
-    c.font = `900 ${txt.length > 2 ? 16 : 22}px "Shippori Mincho B1", "Noto Serif TC", serif`;
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText(txt, 50, 44.5);
-  }
   // ===== 無盡千本排行榜（supabase/endless.sql）=====
   // 打完一場無盡就上傳（波數、結算金額、花了幾秒）；伺服器只留每個帳號最好的一筆
   const endlessRank = { me: null, top: null, loading: false, error: false, stale: true };
@@ -6687,163 +6662,211 @@
     walletToast(L(`名台番付第 ${best} 名，送你頭銜「${nm}」`, `名台番付 ${best}位、称号「${nm}」を進呈`, `Weekly Table #${best}: title "${nm}" unlocked`));
   }
   let rankView = 'ladder';
-  function renderRankSwitch() {
+  // 整頁包成一塊，最下面那條「你的名札」才黏得住捲動區底部
+  function rankPage() {
+    const page = document.createElement('div');
+    page.className = 'rank-page full-span-card';
+    page.style.setProperty('--wood', `url(${woodTexture('light')})`);
+    page.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
+    page.style.setProperty('--wood-beam', `url(${woodTexture('beam')})`);
+    hubContent.appendChild(page);
+    // 無盡千本與名台要等天下御免解鎖才有得比；只剩一頁就不放切換
+    if (!featureOn('challenge')) { rankView = 'ladder'; return page; }
     const sw = document.createElement('div');
-    sw.className = `rank-switch full-span-card${featureOn('challenge') ? ' three' : ''}`;
-    // 無盡千本要等天下御免解鎖才有得比，沒開就不顯示那一格
-    const views = featureOn('challenge')
-      ? [['ladder', L('線上排位', 'オンライン番付', 'Online Ranking')], ['weekly', L('本週名台', '今週の名台', 'Weekly')], ['endless', L('無盡千本', '無尽千本', 'Endless')]]
-      : [['ladder', L('線上排位', 'オンライン番付', 'Online Ranking')]];
-    if (!featureOn('challenge') && rankView !== 'ladder') rankView = 'ladder';
-    views.forEach(([id, label]) => {
+    sw.className = 'rank-switch';
+    [['ladder', L('線上排位', 'オンライン', 'Versus')], ['weekly', L('本週名台', '今週の名台', 'Weekly')], ['endless', L('無盡千本', '無尽千本', 'Endless')]].forEach(([id, label]) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = rankView === id ? 'on' : '';
+      b.setAttribute('aria-pressed', String(rankView === id));
       b.textContent = label;
-      b.addEventListener('click', () => { if (rankView === id) return; sfxWoodThud(); rankView = id; renderHub(); });
+      b.addEventListener('click', () => { if (rankView === id) return; sfxWoodThud(); rankView = id; renderHub(); hubContent.scrollTop = 0; });
       sw.appendChild(b);
     });
-    hubContent.appendChild(sw);
+    page.appendChild(sw);
+    return page;
   }
-  function renderEndlessRank() {
+  // 名札底下位子小，一萬以上用短寫
+  function rankMoney(v) {
+    const n = Math.floor(Number(v) || 0);
+    if (n < 10000) return `$${n.toLocaleString()}`;
+    const cut = (x, u) => `$${x >= 100 ? Math.floor(x) : Math.floor(x * 10) / 10}${u}`;
+    if (L('', '', 'en')) return n >= 1e9 ? cut(n / 1e9, 'B') : n >= 1e6 ? cut(n / 1e6, 'M') : cut(n / 1e3, 'K');
+    return n >= 1e8 ? cut(n / 1e8, L('億', '億', '')) : cut(n / 1e4, L('萬', '万', ''));
+  }
+  // 直寫名字的字級：照字數縮，英數字算半格多；縮到太小就折成兩行
+  function rankNameStyle(name, room, max) {
+    let w = 0;
+    for (const ch of String(name)) w += /[A-Z@%&]/.test(ch) ? 0.98 : ch.charCodeAt(0) < 256 ? 0.66 : 1.04;
+    const two = room / w < 10.5;
+    const px = Math.max(8.5, Math.min(max, room / Math.max(1, two ? w / 2 + 0.6 : w)));
+    return `font-size:${px.toFixed(1)}px${two ? ';white-space:normal;word-break:break-all' : ''}`;
+  }
+  // 番付：前三名掛木札，第 4 名起越往下字越小；最下面黏著自己的名札
+  // o = { state, rows:[{name,val,col}], rank, gap(row, 誰), lead(row), play, locked, retry, extra }
+  function rankBanzuke(page, o) {
+    const rows = o.rows || [], ready = o.state === 'ok';
+    const isMe = i => !!(o.rank && o.rank === i + 1 && rows[i]);
+    const top = document.createElement('div');
+    top.className = 'bz-top';
+    top.innerHTML = [1, 0, 2].map(i => {
+      const r = ready ? rows[i] : null;
+      const txt = r ? r.name : o.state === 'loading' ? '…' : L('空位', '空席', 'Open');
+      const tag = !r && !o.locked && (ready || o.state === 'error') ? 'button' : 'div';
+      return `<${tag} ${tag === 'button' ? 'type="button"' : ''} class="bz-plate p${i + 1} ${r ? '' : 'open'} ${isMe(i) ? 'me' : ''}" ${r && r.col ? `style="--tc:${r.col}"` : ''}>` +
+        `<i class="bz-no">${i + 1}</i><span class="bz-wood"><b style="${rankNameStyle(txt, i ? 84 : 108, i ? 25 : 34)}">${escHtml(txt)}</b></span><em>${r ? r.val : ''}</em></${tag}>`;
+    }).join('') + `<button type="button" class="bz-refresh" aria-label="${L('重新整理', '更新', 'Refresh')}" ${o.state === 'loading' || o.state === 'offline' ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1M17.5 2.8v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+    top.querySelectorAll('button.bz-plate').forEach(b => b.addEventListener('click', o.state === 'error' ? o.retry : o.play));
+    top.querySelector('.bz-refresh').addEventListener('click', () => { sfxWoodThud(); o.retry(); });
+    page.appendChild(top);
+
+    if (ready && rows.length > 3) {
+      const paper = document.createElement('div');
+      paper.className = 'bz-paper';
+      // 段：4～9 六格大字、10～17 八格、之後八格小字
+      [[3, 9, 'a', 6, 74, 21], [9, 17, 'b', 8, 62, 16], [17, 50, 'c', 8, 54, 13]].forEach(([from, to, cls, cols, room, max]) => {
+        if (rows.length <= from) return;
+        const end = Math.min(to, Math.max(rows.length, from + cols));
+        let h = '';
+        for (let i = from; i < end; i++) {
+          const r = rows[i];
+          h += r ? `<div class="bz-col ${isMe(i) ? 'me' : ''}"><i>${i + 1}</i><b style="${rankNameStyle(r.name, room, max)}">${escHtml(r.name)}</b><em>${r.val}</em></div>` : `<div class="bz-col"><i>${i + 1}</i><b></b><em></em></div>`;
+        }
+        paper.insertAdjacentHTML('beforeend', `<div class="bz-row ${cls}">${h}</div>`);
+      });
+      page.appendChild(paper);
+    }
+    if (o.extra) page.appendChild(o.extra);
+
+    let main = '', sub = '', act = o.play;
+    const me = o.rank || 0;
+    if (o.state === 'offline') { main = L('沒有連線', '未接続', 'Offline'); act = null; }
+    else if (o.state === 'error') { main = L('連不上排行', 'つながりません', 'No connection'); sub = L('再試一次', 'もう一度', 'Try again'); act = o.retry; }
+    else if (o.state === 'loading') { main = L('讀取中…', '読み込み中…', 'Loading…'); act = null; }
+    else if (!me) { main = L('還沒上榜', '番付外', 'Not ranked'); sub = o.locked || L('去打一場', '一戦いく', 'Play now'); if (o.locked) act = null; }
+    else {
+      main = L(`第 <b>${me}</b> 名`, `<b>${me}</b> 位`, `#<b>${me}</b>`);
+      if (me === 1) sub = rows[1] ? o.lead(rows[1]) : L('名札掛在最上面', '一番上に掲示中', 'Top of the board');
+      else {
+        const near = rows[me - 2], aim = near || rows[rows.length - 1];
+        if (aim) sub = o.gap(aim, near ? `<u>${escHtml(aim.name)}</u>` : L(`第 ${rows.length} 名`, `${rows.length}位`, `#${rows.length}`));
+      }
+      if (o.locked) act = null;
+    }
+    const bar = document.createElement(act ? 'button' : 'div');
+    if (act) bar.type = 'button';
+    bar.className = 'bz-me';
+    bar.innerHTML = `<strong>${main}</strong><span>${sub}</span>${act ? '<i aria-hidden="true"></i>' : ''}`;
+    if (act) bar.addEventListener('click', act);
+    page.appendChild(bar);
+  }
+  const rankStateOf = (s, online) => !online ? 'offline' : s.error ? 'error' : !s.top ? 'loading' : 'ok';
+  const rankGapText = (n, who) => L(`再 ${n}${/\d$/.test(n) ? ' ' : ''}追上${who}`, `${who}まで あと ${n}`, `${n} behind ${who}`);
+  const rankTieText = who => L(`和${who}同分`, `${who}と同点`, `Tied with ${who}`);
+  const rankLeadText = (n, who) => L(`領先${who} ${n}`, `${who}に ${n} 差`, `${n} ahead of ${who}`);
+
+  // 無盡千本：一波一座鳥居，沿著山路往上
+  function endlessToriiSvg(mine, best) {
+    const N = Math.max(10, mine, best ? best.wave : 0), n = Math.min(36, N), W = 340, H = 214;
+    const at = t => { // t 0 = 山腳、1 = 山頂
+      const s = 1 - 0.8 * Math.pow(t, 0.62);
+      return { x: 226 + Math.sin(t * 5.4 + 0.5) * 78 * (1 - t * 0.42), y: 206 - 168 * Math.pow(t, 0.74), s };
+    };
+    const tOf = w => Math.max(0, Math.min(1, (w - 1) / (N - 1)));
+    const f = v => v.toFixed(1);
+    const gate = (t, lit) => {
+      const { x, y, s } = at(t), u = 31 * s, h = u * 1.75;
+      const red = lit ? '#d8432b' : '#4a352c', dark = lit ? '#7c1a10' : '#2c1d16', cap = lit ? '#241410' : '#17100c';
+      return `<g>${lit ? `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(u * 1.1)}" ry="${f(u * 0.22)}" fill="#ffb347" opacity="0.22"/>` : ''}` +
+        `<path d="M${f(x - u * 0.72)} ${f(y)}L${f(x - u * 0.6)} ${f(y - h)}h${f(u * 0.2)}L${f(x - u * 0.5)} ${f(y)}zM${f(x + u * 0.72)} ${f(y)}L${f(x + u * 0.6)} ${f(y - h)}h${f(-u * 0.2)}L${f(x + u * 0.5)} ${f(y)}z" fill="${red}"/>` +
+        `<path d="M${f(x - u * 0.8)} ${f(y - h * 0.72)}h${f(u * 1.6)}v${f(u * 0.15)}h${f(-u * 1.6)}z" fill="${dark}"/>` +
+        `<path d="M${f(x - u * 1.08)} ${f(y - h - u * 0.2)}Q${f(x)} ${f(y - h + u * 0.02)} ${f(x + u * 1.08)} ${f(y - h - u * 0.2)}L${f(x + u)} ${f(y - h + u * 0.16)}Q${f(x)} ${f(y - h + u * 0.28)} ${f(x - u)} ${f(y - h + u * 0.16)}z" fill="${red}"/>` +
+        `<path d="M${f(x - u * 1.14)} ${f(y - h - u * 0.32)}Q${f(x)} ${f(y - h - u * 0.08)} ${f(x + u * 1.14)} ${f(y - h - u * 0.32)}L${f(x + u * 1.08)} ${f(y - h - u * 0.16)}Q${f(x)} ${f(y - h + u * 0.06)} ${f(x - u * 1.08)} ${f(y - h - u * 0.16)}z" fill="${cap}"/></g>`;
+    };
+    let path = '', gates = '';
+    for (let i = 0; i <= 40; i++) { const p = at(i / 40); path += `${i ? 'L' : 'M'}${f(p.x)} ${f(p.y)}`; }
+    for (let i = n - 1; i >= 0; i--) { const t = i / (n - 1); gates += gate(t, mine > 0 && t <= tOf(mine) + 1e-6); }
+    const flag = (w, text, cls) => {
+      const p = at(tOf(w)), len = [...text].reduce((a, ch) => a + (ch.charCodeAt(0) < 256 ? 7.4 : 12.8), 14);
+      const y = Math.max(2, p.y - 31 * p.s * 2.15 - 26), x = Math.max(len / 2 + 3, Math.min(W - len / 2 - 3, p.x));
+      return `<g class="${cls}"><path d="M${f(x)} ${f(y + 19)}l-4 0l4 6l4 -6z"/><rect x="${f(x - len / 2)}" y="${f(y)}" width="${f(len)}" height="20" rx="2"/><text x="${f(x)}" y="${f(y + 14.6)}" text-anchor="middle">${escHtml(text)}</text></g>`;
+    };
+    const near = best && mine > 0 && Math.abs(tOf(best.wave) - tOf(mine)) < 0.16; // 兩面旗太近就只留自己的
+    return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${path}" fill="none" stroke="#e8c98a" stroke-opacity="0.16" stroke-width="7" stroke-linecap="round"/>${gates}` +
+      (best && best.wave > 0 && !near ? flag(best.wave, `${[...best.name].slice(0, 6).join('')} ${best.wave}`, 'tf-top') : '') +
+      (mine > 0 ? flag(mine, `${L('你', 'あなた', 'You')} ${mine}`, 'tf-me') : '') + '</svg>';
+  }
+  function renderEndlessRank(page) {
     const online = netHasServer();
     if (online && endlessRank.stale && !endlessRank.loading) endlessFetch();
-    const me = endlessRank.me;
-    const banner = document.createElement('div');
-    banner.className = 'section-banner';
-    banner.innerHTML = `<span>${L('無盡千本排行', '無尽千本番付', 'Endless Ranking')}</span><small>${L('比撐過幾波，同波比營收', '波数で競い、同波なら売上', 'Most waves, then cash')}</small>`;
-    hubContent.appendChild(banner);
-
+    const me = endlessRank.me, rows = endlessRank.top || [];
     const bestW = Math.max(save.endlessBestWave || 0, me ? me.best_wave : 0);
     const bestC = Math.max(save.endlessBestCash || 0, me ? Number(me.best_cash) : 0);
-    const mine = document.createElement('div');
-    mine.className = 'rank-me endless-me full-span-card';
-    const stats = [
-      [L('名次', '順位', 'Rank'), me && me.rank ? `${me.rank}<small>/${me.total}</small>` : '—'],
-      [L('最高波數', '最高波', 'Best wave'), bestW],
-      [L('最高營收', '最高売上', 'Best cash'), `$${bestC.toLocaleString()}`]
-    ];
-    mine.innerHTML = `<div class="rank-stats">${stats.map(x => `<span><small>${x[0]}</small><b>${x[1]}</b></span>`).join('')}</div>` +
-      `<p class="rank-me-next">${me ? L(`已上榜・打過 ${me.runs} 場`, `${me.runs}戦`, `${me.runs} runs`)
-        : L('打完一場無盡千本，成績就會自動上榜。', '無尽千本を一戦終えると記録が載ります。', 'Finish an Endless run to get on the board.')}</p>`;
-    const go = document.createElement('button');
-    go.type = 'button'; go.className = 'enamel-btn primary endless-go';
-    go.textContent = L('去打無盡千本', '無尽千本へ', 'Play Endless');
-    go.addEventListener('click', () => { sfxWoodThud(); activeTab = 'stages'; hubStageView = 'challenge'; renderHub(); });
-    mine.appendChild(go);
-    hubContent.appendChild(mine);
-
-    const board = document.createElement('div');
-    board.className = 'rank-board full-span-card';
-    const head = document.createElement('div');
-    head.className = 'rank-head';
-    head.innerHTML = `<strong>${L('無盡千本・前 50 名', '無尽番付・上位 50', 'Endless Top 50')}</strong>`;
-    const refresh = document.createElement('button');
-    refresh.type = 'button'; refresh.className = 'rank-refresh';
-    refresh.textContent = endlessRank.loading ? L('讀取中…', '読み込み中…', 'Loading…') : L('↻ 重新整理', '↻ 更新', '↻ Refresh');
-    refresh.disabled = endlessRank.loading || !online;
-    refresh.addEventListener('click', () => { sfxWoodThud(); endlessRank.stale = true; renderHub(); });
-    head.appendChild(refresh);
-    board.appendChild(head);
-    const note = (text) => { const p = document.createElement('p'); p.className = 'rank-out'; p.textContent = text; board.appendChild(p); };
-    if (!online) note(L('這個版本沒有連上伺服器。', 'サーバー未接続の版です。', 'Not connected to the server.'));
-    else if (endlessRank.error) note(L('連不上排行榜伺服器，請稍後按「重新整理」。', 'サーバーに接続できません。', 'Could not reach the server. Try Refresh later.'));
-    else if (!endlessRank.top) note(L('讀取中…', '読み込み中…', 'Loading…'));
-    else if (!endlessRank.top.length) note(L('榜上還沒有人。打完一場無盡千本，第一個名字就是你。', 'まだ誰もいません。', 'Nobody yet. Finish a run to be first.'));
-    else {
-      const list = document.createElement('ol');
-      list.className = 'ladder-list rank-list';
-      const hd = document.createElement('li');
-      hd.className = 'rank-list-head';
-      hd.innerHTML = `<span class="rank-no">${L('位', '位', '#')}</span><span class="ladder-name">${L('名札', '名札', 'Name')}</span><span class="ladder-rating">${L('波數', '波', 'Wave')}</span><span class="endless-cash">${L('營收', '売上', 'Cash')}</span>`;
-      list.appendChild(hd);
-      endlessRank.top.forEach((row, i) => {
-        const li = document.createElement('li');
-        const isMe = !!(me && me.rank === i + 1 && me.name === row.name);
-        if (isMe) li.className = 'me';
-        const noEl = document.createElement('span'); noEl.className = `rank-no ${i < 3 ? `medal m${i + 1}` : ''}`; noEl.textContent = `${i + 1}`;
-        const nameEl = document.createElement('span'); nameEl.className = 'ladder-name'; nameEl.textContent = row.name + (isMe ? L('（你）', '（あなた）', ' (you)') : '');
-        const wEl = document.createElement('span'); wEl.className = 'ladder-rating'; wEl.textContent = `${row.best_wave}`;
-        const cEl = document.createElement('span'); cEl.className = 'endless-cash'; cEl.textContent = `$${Number(row.best_cash).toLocaleString()}`;
-        li.append(noEl, nameEl, wEl, cEl);
-        list.appendChild(li);
-      });
-      board.appendChild(list);
-      if (me && me.rank > 50) note(L(`你目前第 ${me.rank} 名，還沒進前 50。`, `現在 ${me.rank}位。`, `You are #${me.rank}.`));
-    }
-    hubContent.appendChild(board);
+    const isTop = !!(me && me.rank === 1);
+    const scene = document.createElement('div');
+    scene.className = 'rk-scene rk-torii';
+    scene.innerHTML = endlessToriiSvg(bestW, rows[0] && !isTop ? { name: rows[0].name, wave: rows[0].best_wave } : null) +
+      `<div class="rk-fig"><b>${bestW}</b><small>${L('波', '波', bestW === 1 ? 'wave' : 'waves')}</small>${bestC > 0 ? `<em>${rankMoney(bestC)}</em>` : ''}</div>`;
+    page.appendChild(scene);
+    // 先比波數，同波再比營收
+    const diff = r => {
+      const w = Math.abs(r.best_wave - me.best_wave), c = Math.abs(Number(r.best_cash) - Number(me.best_cash));
+      return w ? L(`${w} 波`, `${w} 波`, `${w} wave${w === 1 ? '' : 's'}`) : c ? rankMoney(c) : '';
+    };
+    rankBanzuke(page, {
+      state: rankStateOf(endlessRank, online), rank: me && me.rank,
+      rows: rows.map(r => ({ ...r, val: L(`${r.best_wave} 波`, `${r.best_wave}波`, `W${r.best_wave}`) })),
+      gap: (r, who) => diff(r) ? rankGapText(diff(r), who) : rankTieText(who),
+      lead: r => { const who = `<u>${escHtml(r.name)}</u>`; return diff(r) ? rankLeadText(diff(r), who) : rankTieText(who); },
+      play: () => { sfxWoodThud(); activeTab = 'stages'; hubStageView = 'challenge'; renderHub(); },
+      retry: () => { endlessRank.stale = true; renderHub(); }
+    });
   }
 
-  function renderWeekRank() {
+  function renderWeekRank(page) {
     const online = netHasServer(), wk = getWeekConfig(), ws = weekState();
-    if (online && (weekRank.stale || (weekRank.top && weekRank.key !== wk.key)) && !weekRank.loading) weeklyFetch();
+    const fresh = weekRank.key === wk.key; // 換週後舊名單不能當成這週的
+    if (online && (weekRank.stale || (weekRank.top && !fresh)) && !weekRank.loading) weeklyFetch();
     const me = weekRank.me && weekRank.me.rank && weekRank.me.week === wk.key ? weekRank.me : null;
-    const banner = document.createElement('div');
-    banner.className = 'section-banner';
-    banner.innerHTML = `<span>${L('本週名台排行', '今週の名台番付', 'Weekly Table')}</span><small>${escHtml(stageTitle(wk.stage))}・${escHtml(T(wk.rule, 'name'))}・${weekLeftText(wk.endsAt)}</small>`;
-    hubContent.appendChild(banner);
-
-    const mine = document.createElement('div');
-    mine.className = 'rank-me endless-me full-span-card';
+    const rows = fresh ? weekRank.top || [] : [];
     const best = Math.max(ws.best, me ? Number(me.cash) : 0);
-    const stats = [
-      [L('名次', '順位', 'Rank'), me ? `${me.rank}<small>/${me.total}</small>` : '—'],
-      [L('本週最高', '今週の最高', 'Best'), `$${best.toLocaleString()}`],
-      [L('達標', '達成', 'Goals'), `${ws.got}<small>/3</small>`]
-    ];
-    mine.innerHTML = `<div class="rank-stats">${stats.map(x => `<span><small>${x[0]}</small><b>${x[1]}</b></span>`).join('')}</div>
-      <div class="week-titles">${VS_COS.title.filter(t => t.week).map(t => `<span>${vsTitleHtmlOf(t)}<small>${t.week === 1 ? L('第 1 名', '1位', '#1') : L(`前 ${t.week} 名`, `${t.week}位以内`, `Top ${t.week}`)}</small></span>`).join('')}</div>
-      <p class="rank-me-next">${L('星期一零點（台灣時間）結算，照名次送頭銜，拿到就一直是你的。', '月曜0時（台湾時間）締め。順位に応じた称号はずっと残ります。', 'Settles Monday 00:00 Taiwan time. Titles you earn are yours to keep.')}</p>`;
-    const go = document.createElement('button');
-    go.type = 'button'; go.className = 'enamel-btn primary endless-go';
-    go.textContent = L('去打本週名台', '今週の名台へ', 'Play Weekly Table');
-    go.addEventListener('click', () => { sfxWoodThud(); startStage(wk.stage.id, 'weekly'); });
-    mine.appendChild(go);
-    hubContent.appendChild(mine);
+    const titles = VS_COS.title.filter(t => t.week).sort((a, b) => a.week - b.week);
+    const spot = t => t.week === 1 ? L('第 1 名', '1位', '#1') : L(`前 ${t.week} 名`, `${t.week}位以内`, `Top ${t.week}`);
+    // 離下一條頭銜布還差多少
+    const aim = [...titles].reverse().find(t => !me || me.rank > t.week);
+    const gate = aim && rows[aim.week - 1], need = gate ? Math.max(0, Number(gate.cash) - (me ? Number(me.cash) : 0)) : 0;
+    const chase = !online || weekRank.error || !rows.length ? ''
+      : !aim ? L('守到星期一', '月曜まで守ろう', 'Hold it until Monday')
+        : need > 0 ? L(`再 <b>${rankMoney(need)}</b> 進${spot(aim)}`, `あと <b>${rankMoney(need)}</b> で${spot(aim)}`, `<b>${rankMoney(need)}</b> to ${spot(aim)}`) : '';
+    const scene = document.createElement('div');
+    scene.className = 'rk-scene rk-week';
+    scene.style.setProperty('--vista', `url('./vista_ch${wk.stage.ch || 0}.webp')`);
+    scene.innerHTML = '<div class="rk-cab"><canvas width="120" height="172"></canvas></div>' +
+      `<div class="rk-week-main"><strong>${escHtml(stageTitle(wk.stage))}</strong><small>${escHtml(T(wk.rule, 'name'))}・${weekLeftText(wk.endsAt)}</small>` +
+      `<b class="rk-cash">${rankMoney(best)}</b>${chase ? `<p>${chase}</p>` : ''}</div>` +
+      `<div class="rk-noren">${titles.map(t => `<span class="${me && me.rank <= t.week ? 'on' : ''}">${L('', '', t.en).includes(spot(t)) ? '' : `<small>${spot(t)}</small>`}<b>${escHtml(L(t.zh, t.ja, t.en))}</b></span>`).join('')}</div>`;
+    page.appendChild(scene);
+    const th = THEMES.find(t => t.id === save.equippedTheme) || THEMES[0], cv = scene.querySelector('canvas');
+    const paint = () => drawStageMiniSchematic(cv, wk.stage, th);
+    paint();
+    const im = VISTA_IMAGES[wk.stage.ch];
+    if (im && !im.complete) im.addEventListener('load', () => { if (cv.isConnected) paint(); }, { once: true });
 
-    const board = document.createElement('div');
-    board.className = 'rank-board full-span-card';
-    const head = document.createElement('div');
-    head.className = 'rank-head';
-    head.innerHTML = `<strong>${L('本週前 50 名', '今週の上位 50', 'Top 50 This Week')}</strong>`;
-    const refresh = document.createElement('button');
-    refresh.type = 'button'; refresh.className = 'rank-refresh';
-    refresh.textContent = weekRank.loading ? L('讀取中…', '読み込み中…', 'Loading…') : L('↻ 重新整理', '↻ 更新', '↻ Refresh');
-    refresh.disabled = weekRank.loading || !online;
-    refresh.addEventListener('click', () => { sfxWoodThud(); weekRank.stale = true; renderHub(); });
-    head.appendChild(refresh);
-    board.appendChild(head);
-    const note = (text) => { const p = document.createElement('p'); p.className = 'rank-out'; p.textContent = text; board.appendChild(p); };
-    const rows = (list, mark) => {
-      const ol = document.createElement('ol');
-      ol.className = 'ladder-list rank-list';
-      list.forEach((row, i) => {
-        const li = document.createElement('li');
-        const isMe = !!(mark && me && me.rank === i + 1 && me.name === row.name);
-        if (isMe) li.className = 'me';
-        const noEl = document.createElement('span'); noEl.className = `rank-no ${i < 3 ? `medal m${i + 1}` : ''}`; noEl.textContent = `${i + 1}`;
-        const nameEl = document.createElement('span'); nameEl.className = 'ladder-name'; nameEl.textContent = row.name + (isMe ? L('（你）', '（あなた）', ' (you)') : '');
-        const cEl = document.createElement('span'); cEl.className = 'endless-cash'; cEl.textContent = `$${Number(row.cash).toLocaleString()}`;
-        li.append(noEl, nameEl, cEl);
-        ol.appendChild(li);
-      });
-      board.appendChild(ol);
-    };
-    if (!online) note(L('這個版本沒有連上伺服器。', 'サーバー未接続の版です。', 'Not connected to the server.'));
-    else if (weekRank.error) note(L('連不上排行榜伺服器，請稍後按「重新整理」。達標金錠照樣領得到。', 'サーバーに接続できません。達成報酬は受け取れます。', 'Could not reach the server. Try Refresh later; goal rewards still work.'));
-    else if (!weekRank.top) note(L('讀取中…', '読み込み中…', 'Loading…'));
-    else {
-      if (!weekRank.top.length) note(L('這週還沒有人上榜，打完一場就是第 1 名。', '今週はまだ誰もいません。', 'Nobody yet this week. Finish a run to be first.'));
-      else rows(weekRank.top, true);
-      if (me && me.rank > 50) note(L(`你目前第 ${me.rank} 名，還沒進前 50。`, `現在 ${me.rank}位。`, `You are #${me.rank}.`));
-      if (weekRank.last && weekRank.last.length) {
-        const h = document.createElement('div'); h.className = 'rank-head';
-        h.innerHTML = `<strong>${L('上週前三名', '先週の上位3人', 'Top 3 Last Week')}</strong>`;
-        board.appendChild(h);
-        rows(weekRank.last, false);
-      }
+    let extra = null;
+    if (online && !weekRank.error && weekRank.last && weekRank.last.length) {
+      extra = document.createElement('div');
+      extra.className = 'bz-last';
+      extra.innerHTML = `<strong>${L('上週', '先週', 'Last week')}</strong>${weekRank.last.slice(0, 3).map((r, i) => `<span><i>${i + 1}</i><b>${escHtml(r.name)}</b></span>`).join('')}`;
     }
-    hubContent.appendChild(board);
+    const diff = r => { const c = Math.abs(Number(r.cash) - Number(me.cash)); return c ? rankMoney(c) : ''; };
+    rankBanzuke(page, {
+      state: online && !weekRank.error && !fresh ? 'loading' : rankStateOf(weekRank, online), rank: me && me.rank, extra,
+      rows: rows.map(r => ({ ...r, val: rankMoney(r.cash) })),
+      gap: (r, who) => diff(r) ? rankGapText(diff(r), who) : rankTieText(who),
+      lead: r => { const who = `<u>${escHtml(r.name)}</u>`; return diff(r) ? rankLeadText(diff(r), who) : rankTieText(who); },
+      play: () => { sfxWoodThud(); startStage(wk.stage.id, 'weekly'); },
+      retry: () => { weekRank.stale = true; renderHub(); }
+    });
   }
 
   // 木紋貼圖（固定算式，不用亂數）：light 正面檜木、back 還沒翻過來的背面、beam 橫樑
@@ -6881,9 +6904,9 @@
   }
 
   function renderRankTab() {
-    renderRankSwitch();
-    if (rankView === 'endless') { renderEndlessRank(); return; }
-    if (rankView === 'weekly') { renderWeekRank(); return; }
+    const page = rankPage();
+    if (rankView === 'endless') { renderEndlessRank(page); return; }
+    if (rankView === 'weekly') { renderWeekRank(page); return; }
     const online = netHasServer();
     if (online && rankState.stale && !rankState.loading) rankFetch();
     const lad = save.ladder || null;
@@ -6904,21 +6927,17 @@
     const frac = next ? Math.max(0, Math.min(1, (rating - tier.min) / (next.min - tier.min))) : 1;
     const losses = me ? me.losses : Math.max(0, games - wins);
     const record = games > 0
-      ? (me && me.rank ? `<span>${L(`第 <b>${me.rank}</b> 名`, `<b>${me.rank}</b> 位`, `#<b>${me.rank}</b>`)}</span>` : '') +
-        `<span>${L(`<b>${wins}</b> 勝 <b>${losses}</b> 敗`, `<b>${wins}</b> 勝 <b>${losses}</b> 敗`, `<b>${wins}</b>W <b>${losses}</b>L`)}</span><span>${L('勝率', '勝率', 'Win')} <b>${Math.round(wins / Math.max(1, games) * 100)}%</b></span>`
-      : `<span>${L('還沒出賽', 'まだ対戦なし', 'No matches yet')}</span>`;
+      ? `<span>${L(`<b>${wins}</b> 勝 <b>${losses}</b> 敗`, `<b>${wins}</b> 勝 <b>${losses}</b> 敗`, `<b>${wins}</b>W <b>${losses}</b>L`)}</span><span>${L('勝率', '勝率', 'Win')} <b>${Math.round(wins / Math.max(1, games) * 100)}%</b></span>`
+      : '';
     const mine = document.createElement('div');
-    mine.className = 'dojo-me full-span-card';
-    mine.style.setProperty('--wood', `url(${woodTexture('light')})`);
-    mine.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
-    mine.style.setProperty('--wood-beam', `url(${woodTexture('beam')})`);
+    mine.className = 'dojo-me';
     mine.innerHTML =
       `<div class="dm-top"><div class="dm-plate" style="--tc:${tier.col}"><b>${L(tier.zh, tier.ja, tier.en)}</b></div>` +
       `<div class="dm-main"><strong>${esc(ladderName())}</strong>${vsTitleHtml() ? `<small>${vsTitleHtml()}</small>` : ''}` +
       `<b class="dm-rating">${rating}<small>${L('分', '', ' pts')}</small></b>` +
       `<div class="dm-bar"><i style="width:${Math.round(frac * 100)}%"></i></div>` +
       `<p>${next ? L(`再 <b>${next.min - rating}</b> 分升「${next.zh}」`, `あと <b>${next.min - rating}</b> で「${next.ja}」`, `<b>${next.min - rating}</b> more to ${next.en}`) : L('已是最高位階', '最高位です', 'Top tier reached')}</p></div></div>` +
-      `<div class="dm-record">${record}</div>` +
+      (record ? `<div class="dm-record">${record}</div>` : '') +
       `<div class="dm-rail">${LADDER_TIERS.map((t, i) => `<button type="button" class="dm-tag ${i <= ti ? 'up' : ''} ${i === ti ? 'cur' : ''}" style="--tc:${t.col}" data-i="${i}" aria-label="${L(t.zh, t.ja, t.en)} ${t.min}"><b>${L(t.zh, t.ja, ['N', 'III', 'II', 'I', 'M', 'GM', 'B'][i])}</b></button>`).join('')}</div>` +
       `<div class="dm-perk"></div>`;
     const pickTag = i => {
@@ -6931,73 +6950,19 @@
     };
     mine.querySelectorAll('.dm-tag').forEach(el => el.addEventListener('click', () => { sfxWoodThud(); pickTag(+el.dataset.i); }));
     pickTag(next ? ti + 1 : ti);
-    hubContent.appendChild(mine);
+    page.appendChild(mine);
 
-    // ---- 前 50 名：番付板 ----
-    const board = document.createElement('div');
-    board.className = 'rank-board full-span-card';
-    const head = document.createElement('div');
-    head.className = 'rank-head';
-    head.innerHTML = `<strong>${L('排行・前 50 名', '番付表・上位 50', 'Top 50')}</strong>`;
-    const refresh = document.createElement('button');
-    refresh.type = 'button'; refresh.className = 'rank-refresh';
-    refresh.textContent = rankState.loading ? L('讀取中…', '読み込み中…', 'Loading…') : L('↻ 重新整理', '↻ 更新', '↻ Refresh');
-    refresh.disabled = rankState.loading || !online;
-    refresh.addEventListener('click', () => { sfxWoodThud(); rankState.stale = true; renderHub(); });
-    head.appendChild(refresh);
-    board.appendChild(head);
-
-    const empty = (text, withBtn) => {
-      const box = document.createElement('div');
-      box.className = 'rank-empty';
-      box.innerHTML = `<div class="rank-empty-tag" style="--wood:url(${woodTexture('light')})"><b>${L('空位', '空席', 'Open')}</b></div><p>${text}</p>`;
-      if (withBtn) {
-        const btn = document.createElement('button');
-        btn.type = 'button'; btn.className = 'enamel-btn';
-        btn.textContent = L('前往天下一番', '天下一番へ', 'Go to Versus Dojo');
-        btn.addEventListener('click', goVersus);
-        box.appendChild(btn);
-      }
-      board.appendChild(box);
-    };
-    if (!online) empty(L('這個版本沒有連上排位伺服器。', 'この版はランク戦サーバーに接続していません。', 'This build is not connected to the ranking server.'), false);
-    else if (rankState.error) empty(L('排位伺服器連線失敗，請稍後按「重新整理」。', 'サーバーに接続できません。しばらくして「更新」を押してください。', 'Could not reach the ranking server. Try Refresh later.'), false);
-    else if (!rankState.top) empty(L('讀取中…', '読み込み中…', 'Loading…'), false);
-    else if (!rankState.top.length) {
-      // 對戰道場要先通過兩關才開放：還沒開放就不放按鈕，改說明條件
-      const dojoOpen = (save.clearedStages || []).length >= 2;
-      empty(L('排行還是空的。打完一場線上對戰，第一個名字就是你。', '番付表はまだ空です。オンライン対戦を一戦終えれば、最初の名前はあなたです。', 'The board is empty. Finish one online match and the first name is yours.')
-        + (dojoOpen ? '' : L('<br>（通過前兩關後開放天下一番）', '<br>（最初の二面を越えると天下一番が開きます）', '<br>(The Versus Dojo opens after you clear the first two stages)')), dojoOpen);
-    }
-    else {
-      const list = document.createElement('ol');
-      list.className = 'ladder-list rank-list';
-      const hd = document.createElement('li');
-      hd.className = 'rank-list-head';
-      hd.innerHTML = `<span class="rank-no">${L('位', '位', '#')}</span><span class="ladder-tier">${L('位階', '位', 'Tier')}</span><span class="ladder-name">${L('名札', '名札', 'Name')}</span><span class="ladder-rating">${L('積分', 'レート', 'Rating')}</span><span class="ladder-games">${L('勝／場', '勝／戦', 'W/G')}</span>`;
-      list.appendChild(hd);
-      rankState.top.forEach((row, i) => {
-        const li = document.createElement('li');
-        const t = ladderTier(row.rating);
-        const isMe = !!(me && me.rank === i + 1 && me.name === row.name && me.rating === row.rating);
-        if (isMe) li.className = 'me';
-        const noEl = document.createElement('span'); noEl.className = `rank-no ${i < 3 ? `medal m${i + 1}` : ''}`; noEl.textContent = `${i + 1}`;
-        const tierEl = document.createElement('span'); tierEl.className = 'ladder-tier'; tierEl.textContent = L(t.zh, t.ja, t.en); tierEl.style.background = t.col;
-        const nameEl = document.createElement('span'); nameEl.className = 'ladder-name'; nameEl.textContent = row.name + (isMe ? L('（你）', '（あなた）', ' (you)') : '');
-        const rEl = document.createElement('span'); rEl.className = 'ladder-rating'; rEl.textContent = `${row.rating}`;
-        const gEl = document.createElement('span'); gEl.className = 'ladder-games'; gEl.textContent = `${row.wins}/${row.games}`;
-        li.append(noEl, tierEl, nameEl, rEl, gEl);
-        list.appendChild(li);
-      });
-      board.appendChild(list);
-      if (me && me.rank > 50) {
-        const out = document.createElement('p');
-        out.className = 'rank-out';
-        out.textContent = L(`你目前第 ${me.rank} 名，還沒進前 50。`, `現在 ${me.rank}位。上位 50 にはまだ入っていません。`, `You are #${me.rank}, outside the top 50.`);
-        board.appendChild(out);
-      }
-    }
-    hubContent.appendChild(board);
+    // ---- 前 50 名：番付 ----
+    const pts = n => L(`${n} 分`, `${n}`, `${n} pts`);
+    const unlockAt = FEATURES.find(f => f.id === 'versus').at;
+    rankBanzuke(page, {
+      state: rankStateOf(rankState, online), rank: me && me.rank,
+      rows: (rankState.top || []).map(r => ({ ...r, val: r.rating, col: ladderTier(r.rating).col })),
+      gap: (r, who) => r.rating > rating ? rankGapText(pts(r.rating - rating), who) : rankTieText(who),
+      lead: r => { const who = `<u>${escHtml(r.name)}</u>`; return rating > r.rating ? rankLeadText(pts(rating - r.rating), who) : rankTieText(who); },
+      play: goVersus, locked: featureOn('versus') ? '' : L(`打過第 ${unlockAt} 關開放`, `第${unlockAt}面クリアで開放`, `Clear stage ${unlockAt} first`),
+      retry: () => { rankState.stale = true; renderHub(); }
+    });
   }
 
   // ===== 天下御免／對戰道場：圖示磚＋下拉細節面板 =====
@@ -7379,7 +7344,7 @@
             ? L(`目前 ${lad.rating} 分・${lad.wins}/${lad.games} 勝・${escHtml(ladderTierName(lad.rating))}`, `現在 ${lad.rating}・${lad.wins}/${lad.games}勝`, `Rating ${lad.rating} · ${lad.wins}/${lad.games} wins`)
             : L('打完一場線上對戰就上榜，起始 1000 分。', 'オンライン対戦1戦で番付入り（初期1000）。', 'Finish one online match to get ranked (start 1000).')],
           rules: L(`贏加分、輸扣分\n階級：見習 → 三等 → 二等 → 一等 → 名人 → 達人 → 番長\n二等起每場要入場費（${LADDER_FEES.filter(x => x).join('／')} 錠）\n一等起，升階送專屬珠紋與落款`, '勝てば加点、負ければ減点。', 'Win to gain, lose to drop. Tiers rise with rating.'),
-          buttons: [{ label: L('看排行榜', '番付を見る', 'View Ranking'), cls: 'secondary', onClick: () => openLadderBoard() }]
+          buttons: [{ label: L('看排行榜', '番付を見る', 'View Ranking'), cls: 'secondary', onClick: () => { activeTab = 'rank'; rankView = 'ladder'; renderHub(); } }]
         })
       });
       tiles.push({ icon: 'friends', title: L('好友名冊', '友達名簿', 'Friends'), tag: L('加好友・看誰開房', '友達・部屋', 'Add · join rooms'), open: () => openFriends() });
@@ -14134,50 +14099,6 @@
       : L('對手未回報結果，本場暫不計分。', '相手の報告がなく、今回は記録されません。', 'Opponent did not report; not recorded.'));
   }
 
-  // 排行榜視窗
-  let ladderEl = null;
-  async function openLadderBoard() {
-    if (!ladderEl) {
-      ladderEl = document.createElement('div');
-      ladderEl.className = 'modal ladder-modal';
-      ladderEl.innerHTML = '<div class="modal-card ladder-card"><div class="hanko-seal">番付</div><h2></h2><p class="ladder-me"></p><ol class="ladder-list"></ol><p class="ladder-tiers"></p><div class="modal-actions"><button class="enamel-btn secondary" type="button"></button></div></div>';
-      vsModal.parentNode.appendChild(ladderEl);
-      const closeLadder = () => { ladderEl.classList.add('hidden'); renderHub(); };
-      ladderEl.querySelector('.modal-actions button').addEventListener('click', closeLadder);
-      addModalBack(ladderEl, closeLadder);
-    }
-    ladderEl.classList.remove('hidden');
-    ladderEl.querySelector('h2').textContent = L('線上排位', 'オンライン番付', 'Online Ranking');
-    ladderEl.querySelector('.modal-actions button').textContent = L('關閉', '閉じる', 'Close');
-    ladderEl.querySelector('.ladder-tiers').textContent = LADDER_TIERS.map(t => `${L(t.zh, t.ja, t.en)} ${t.min}+`).join('　');
-    const meEl = ladderEl.querySelector('.ladder-me');
-    const list = ladderEl.querySelector('.ladder-list');
-    meEl.textContent = L('讀取中…', '読み込み中…', 'Loading…');
-    list.innerHTML = '';
-    try {
-      const lad = await ladderEnsure();
-      const [me, top] = await Promise.all([ladderRpc('vs_me', { p_id: lad.id }), ladderRpc('vs_leaderboard', { p_limit: 50 })]);
-      if (me) { save.ladder.rating = me.rating; save.ladder.games = me.games; save.ladder.wins = me.wins; persist(); }
-      meEl.textContent = me && me.games > 0
-        ? L(`你：${me.rating}・${ladderTierName(me.rating)}　第 ${me.rank} / ${me.total} 名　${me.wins} 勝 ${me.losses} 敗${me.draws ? ` ${me.draws} 和` : ''}`,
-            `あなた：${me.rating}・${ladderTierName(me.rating)}　${me.rank}位 / ${me.total}　${me.wins}勝${me.losses}敗`,
-            `You: ${me.rating} · ${ladderTierName(me.rating)}  #${me.rank} of ${me.total}  ${me.wins}W ${me.losses}L`)
-        : L('你還沒打過排位：線上雙人對戰打完一場就會上榜（起始 1000 分）。', 'まだランク戦の記録がありません（初期 1000）。', 'No ranked games yet. Finish an online match to get ranked (start: 1000).');
-      (top || []).forEach((row, i) => {
-        const li = document.createElement('li');
-        const t = ladderTier(row.rating);
-        const tierEl = document.createElement('span'); tierEl.className = 'ladder-tier'; tierEl.textContent = L(t.zh, t.ja, t.en); tierEl.style.background = t.col;
-        const nameEl = document.createElement('span'); nameEl.className = 'ladder-name'; nameEl.textContent = row.name;
-        const rEl = document.createElement('span'); rEl.className = 'ladder-rating'; rEl.textContent = `${row.rating}`;
-        const gEl = document.createElement('span'); gEl.className = 'ladder-games'; gEl.textContent = L(`${row.wins}/${row.games} 勝`, `${row.wins}/${row.games}勝`, `${row.wins}/${row.games}W`);
-        li.append(`${i + 1}. `, tierEl, nameEl, rEl, gEl);
-        list.appendChild(li);
-      });
-      if (!top || !top.length) list.innerHTML = `<li>${L('目前還沒有人上榜。', 'まだ誰もいません。', 'No one ranked yet.')}</li>`;
-    } catch (_) {
-      meEl.textContent = L('排位伺服器連線失敗，請稍後再試。', 'サーバーに接続できません。', 'Could not reach the ranking server.');
-    }
-  }
   // ===================== 線上對戰區塊結束 =====================
 
 
