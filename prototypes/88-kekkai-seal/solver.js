@@ -186,6 +186,9 @@
     return [lo, lo + open];
   }
 
+  /** 1×1 妖怪所在的整條橫排／直列 */
+  const rowOf = (level) => Array.from({ length: level.cols }, (_, c) => [level.yokai.r, c]);
+  const colOf = (level) => Array.from({ length: level.rows }, (_, r) => [r, level.yokai.c]);
 
   const YOKAI_RULES = {
     chochin: {
@@ -963,6 +966,273 @@
 
     // ---------- 卷七～卷十的小妖 ----------
     // meter：盤面上方的即時計數，回傳 [文字, 'ok' | 'over' | '']
+    // ---------- 卷二～卷六前半的小妖：規則要一眼看懂 ----------
+    gangi: {
+      // 咬兩段：牠那橫排的圈內格剛好斷成 2 段
+      minSize: 5, oriented: true,
+      name: '咬兩段', diagram: 'two_bits', short: '橫排剛好斷成 2 段',
+      desc: '岸涯小僧把魚從中間咬斷：牠所在的那一橫排，圈內的格子剛好要分成 2 段，中間被圈外格隔開。',
+      line: once((level) => rowOf(level)),
+      // 可能的段數（位元集合：第 n 位＝可以是 n 段）
+      parts: (level, get) => {
+        let out = 1;
+        let run = 0;
+        for (const [r, c] of YOKAI_RULES.gangi.line(level)) {
+          const v = get(r, c);
+          const o2 = v === 1 ? 0 : out | run;
+          const r2 = v === 0 ? 0 : run | (out << 1);
+          out = o2;
+          run = r2;
+        }
+        return out | run;
+      },
+      count: (level, get) => {
+        let n = 0;
+        let prev = 0;
+        for (const [r, c] of YOKAI_RULES.gangi.line(level)) {
+          const v = get(r, c) === 1 ? 1 : 0;
+          if (v && !prev) n++;
+          prev = v;
+        }
+        return n;
+      },
+      settle: true,
+      watch: (level) => YOKAI_RULES.gangi.line(level),
+      genSeed: (level, rng) => {
+        // 從隔壁排繞過去，另一段才會跟牠連成一塊
+        const { r, c } = level.yokai;
+        const dc = (c >= 2 && (c + 2 >= level.cols || rng() < 0.5)) ? -1 : 1;
+        const dr = r > 0 && (r + 1 >= level.rows || rng() < 0.5) ? -1 : 1;
+        return [[r + dr, c], [r + dr, c + dc], [r + dr, c + 2 * dc], [r, c + 2 * dc]].filter((q) => inBoard(level, q));
+      },
+      growOk: (level, get) => YOKAI_RULES.gangi.count(level, get) <= 2,
+      partial: (level, get) => (YOKAI_RULES.gangi.parts(level, get) & 4) !== 0,
+      bad: (level, get) => (YOKAI_RULES.gangi.count(level, get) === 2 ? [] : yokaiCells(level)),
+      meter: (level, get) => {
+        const n = YOKAI_RULES.gangi.count(level, get);
+        return [`斷成 ${n}／2 段`, n === 2 ? 'ok' : n > 2 ? 'over' : ''];
+      },
+      marks: (level) => ({ kind: 'scroll2', rowsAt: [level.yokai.r], colsAt: [] })
+    },
+    tanukibayashi: {
+      // 鼓點：咚咚、停；橫排與直列都不能連圈 3 格
+      minSize: 6,
+      name: '鼓點', diagram: 'beat_2', short: '橫排、直列最多連圈 2 格',
+      desc: '狸囃子的鼓聲是「咚咚、停」：牠所在的橫排和直列，圈內的格子最多連續 2 格，就要空一格。',
+      lines: once((level) => [rowOf(level), colOf(level)]),
+      triples: (level, get) => YOKAI_RULES.tanukibayashi.lines(level).flatMap((line) => {
+        const hit = [];
+        for (let k = 2; k < line.length; k++) {
+          if ([line[k - 2], line[k - 1], line[k]].every(([r, c]) => get(r, c) === 1)) hit.push(line[k]);
+        }
+        return hit;
+      }),
+      watch: (level) => YOKAI_RULES.tanukibayashi.lines(level).flat(),
+      growOk: (level, get) => YOKAI_RULES.tanukibayashi.triples(level, get).length === 0,
+      partial: (level, get) => YOKAI_RULES.tanukibayashi.triples(level, get).length === 0,
+      bad: (level, get) => YOKAI_RULES.tanukibayashi.triples(level, get),
+      meter: (level, get) => {
+        let best = 0;
+        for (const line of YOKAI_RULES.tanukibayashi.lines(level)) {
+          let run = 0;
+          for (const [r, c] of line) { run = get(r, c) === 1 ? run + 1 : 0; best = Math.max(best, run); }
+        }
+        return [`最長連 ${best} 格`, best > 2 ? 'over' : 'ok'];
+      },
+      marks: (level) => ({ kind: 'scroll2', rowsAt: [level.yokai.r], colsAt: [level.yokai.c] })
+    },
+    hakuzosu: {
+      // 反話：隔著牠正對面的兩格（含斜角）一定一內一外
+      minSize: 6,
+      name: '反話', diagram: 'opposite', short: '正對面兩格，一圈一不圈',
+      desc: '白藏主說的話都要反著聽：隔著牠正對面的兩格（上和下、左和右、兩組斜角），一定是一格圈、一格不圈。',
+      pairs: once((level) => {
+        const { r, c } = level.yokai;
+        return [[-1, 0], [0, -1], [-1, -1], [-1, 1]].map(([dr, dc]) => [[r + dr, c + dc], [r - dr, c - dc]]);
+      }),
+      same: (level, get) => YOKAI_RULES.hakuzosu.pairs(level).filter(([a, b]) => {
+        const va = get(a[0], a[1]);
+        return va !== -1 && va === get(b[0], b[1]);
+      }),
+      placeOk: (level) => ringOf(level).length === 8,
+      settle: true,
+      watch: (level) => ringOf(level),
+      genSeed: (level, rng) => YOKAI_RULES.hakuzosu.pairs(level).slice(0, 2).map((p) => p[rng() < 0.5 ? 0 : 1]),
+      growOk: (level, get) => YOKAI_RULES.hakuzosu.pairs(level).every((p) => !p.every(([r, c]) => get(r, c) === 1)),
+      partial: (level, get) => YOKAI_RULES.hakuzosu.same(level, get).length === 0,
+      bad: (level, get) => YOKAI_RULES.hakuzosu.same(level, get).map((p) => p[0]),
+      meter: (level, get) => {
+        const n = YOKAI_RULES.hakuzosu.pairs(level).filter(([a, b]) => (get(a[0], a[1]) === 1) !== (get(b[0], b[1]) === 1)).length;
+        return [`相反 ${n}／4 組`, n === 4 ? 'ok' : ''];
+      },
+      marks: (level) => ({ kind: 'glow', cells: ringOf(level) })
+    },
+    narikama: {
+      // 蒸氣：頭上 3 格圈得比腳下 3 格多
+      minSize: 6, oriented: true,
+      name: '蒸氣', diagram: 'steam', short: '上面 3 格圈得比下面多',
+      desc: '鳴釜的蒸氣往上衝：牠上面那 3 格（左上、上、右上）圈的格數，要比下面那 3 格（左下、下、右下）多。',
+      sides: once((level) => {
+        const { r, c } = level.yokai;
+        return [-1, 1].map((dr) => [-1, 0, 1].map((dc) => [r + dr, c + dc]));
+      }),
+      placeOk: (level) => ringOf(level).length === 8,
+      settle: true,
+      watch: (level) => YOKAI_RULES.narikama.sides(level).flat(),
+      genSeed: (level, rng) => {
+        const up = YOKAI_RULES.narikama.sides(level)[0];
+        return [up[1], up[rng() < 0.5 ? 0 : 2]];
+      },
+      growOk: (level, get) => {
+        const [up, down] = YOKAI_RULES.narikama.sides(level).map((s) => tallyOf(s, get)[0]);
+        return up > down;
+      },
+      partial: (level, get) => {
+        const [up, down] = YOKAI_RULES.narikama.sides(level).map((s) => tallyOf(s, get));
+        return up[1] > down[0];
+      },
+      bad: (level, get) => {
+        const [up, down] = YOKAI_RULES.narikama.sides(level).map((s) => tallyOf(s, get)[0]);
+        return up > down ? [] : yokaiCells(level);
+      },
+      meter: (level, get) => {
+        const [up, down] = YOKAI_RULES.narikama.sides(level).map((s) => tallyOf(s, get)[0]);
+        return [`上 ${up}・下 ${down}`, up > down ? 'ok' : ''];
+      },
+      marks: (level) => ({ kind: 'glow', cells: YOKAI_RULES.narikama.sides(level).flat() })
+    },
+    biwabokuboku: {
+      // 四弦：橫排、直列各圈 4 格
+      minSize: 6,
+      name: '四弦', diagram: 'strings_4', short: '橫排、直列各圈 4 格',
+      desc: '琵琶有四條弦：琵琶牧牧所在的橫排剛好要圈 4 格，直列也剛好要圈 4 格（都含牠自己）。',
+      lines: once((level) => [rowOf(level), colOf(level)]),
+      settle: true,
+      watch: (level) => YOKAI_RULES.biwabokuboku.lines(level).flat(),
+      genSeed: (level, rng) => {
+        const { r, c } = level.yokai;
+        return [[r, c + (c > 0 && rng() < 0.5 ? -1 : 1)], [r + (r > 0 && rng() < 0.5 ? -1 : 1), c]].filter((q) => inBoard(level, q));
+      },
+      growOk: (level, get) => YOKAI_RULES.biwabokuboku.lines(level).every((l) => tallyOf(l, get)[0] <= 4),
+      partial: (level, get) => YOKAI_RULES.biwabokuboku.lines(level).every((l) => {
+        const [lo, hi] = tallyOf(l, get);
+        return lo <= 4 && hi >= 4;
+      }),
+      bad: (level, get) => (YOKAI_RULES.biwabokuboku.lines(level).every((l) => tallyOf(l, get)[0] === 4) ? [] : yokaiCells(level)),
+      meter: (level, get) => {
+        const [a, b] = YOKAI_RULES.biwabokuboku.lines(level).map((l) => tallyOf(l, get)[0]);
+        return [`橫 ${a}・直 ${b}`, a === 4 && b === 4 ? 'ok' : a > 4 || b > 4 ? 'over' : ''];
+      },
+      marks: (level) => ({ kind: 'scroll2', rowsAt: [level.yokai.r], colsAt: [level.yokai.c] })
+    },
+    ungaikyo: {
+      // 照鏡：橫排左右對稱、直列上下對稱（照不到的盤外不算）
+      minSize: 6,
+      name: '照鏡', diagram: 'looking_glass', short: '左右對稱，上下也對稱',
+      desc: '雲外鏡會照出對面：在牠的橫排上，離牠左右一樣遠的兩格要一起圈或一起不圈；直列上下也一樣。對面超出盤面的格子不算。',
+      pairs: once((level) => {
+        const { r, c } = level.yokai;
+        const out = [];
+        for (let d = 1; d < level.cols; d++) {
+          for (const p of [[[r, c - d], [r, c + d]], [[r - d, c], [r + d, c]]]) if (p.every((q) => inBoard(level, q))) out.push(p);
+        }
+        return out;
+      }),
+      split: (level, get) => YOKAI_RULES.ungaikyo.pairs(level).filter(([a, b]) => {
+        const va = get(a[0], a[1]);
+        const vb = get(b[0], b[1]);
+        return va !== -1 && vb !== -1 && va !== vb;
+      }),
+      placeOk: (level) => YOKAI_RULES.ungaikyo.pairs(level).length >= 4,
+      settle: true,
+      watch: (level) => YOKAI_RULES.ungaikyo.pairs(level).flat(),
+      genSeed: (level, rng) => YOKAI_RULES.ungaikyo.pairs(level)[rng() < 0.5 ? 0 : 1],
+      growOk: (level, get) => YOKAI_RULES.ungaikyo.split(level, get).length <= 1,
+      partial: (level, get) => YOKAI_RULES.ungaikyo.split(level, get).length === 0,
+      bad: (level, get) => YOKAI_RULES.ungaikyo.split(level, get).map(([a, b]) => (get(a[0], a[1]) === 1 ? a : b)),
+      meter: (level, get) => {
+        const all = YOKAI_RULES.ungaikyo.pairs(level).length;
+        const n = all - YOKAI_RULES.ungaikyo.split(level, get).length;
+        return [`對稱 ${n}／${all}`, n === all ? 'ok' : ''];
+      },
+      marks: (level) => ({ kind: 'glow', cells: YOKAI_RULES.ungaikyo.pairs(level).flat() })
+    },
+    tenjoname: {
+      // 長舌：從牠頭上一路到盤頂都要圈
+      minSize: 6, oriented: true,
+      name: '長舌', diagram: 'tongue', short: '正上方一路圈到頂',
+      desc: '天井嘗的舌頭要舔到天花板：從牠正上方那格開始，一路到盤頂，整條都必須圈進紅線。',
+      tongue: once((level) => Array.from({ length: level.yokai.r }, (_, k) => [k, level.yokai.c])),
+      placeOk: (level) => level.yokai.r >= 2 && level.yokai.r < level.rows - 1,
+      watch: (level) => YOKAI_RULES.tenjoname.tongue(level),
+      genSeed: (level) => YOKAI_RULES.tenjoname.tongue(level).slice().reverse(),
+      growOk: () => true,
+      partial: (level, get) => YOKAI_RULES.tenjoname.tongue(level).every(([r, c]) => get(r, c) !== 0),
+      bad: (level, get) => YOKAI_RULES.tenjoname.tongue(level).filter(([r, c]) => get(r, c) !== 1),
+      meter: (level, get) => {
+        const t = YOKAI_RULES.tenjoname.tongue(level);
+        const n = tallyOf(t, get)[0];
+        return [`舌頭 ${n}／${t.length}`, n === t.length ? 'ok' : ''];
+      },
+      marks: (level) => ({ kind: 'glow', cells: YOKAI_RULES.tenjoname.tongue(level) })
+    },
+    kurabokko: {
+      // 點貨：兩個兩個數，橫排、直列都要是雙數
+      minSize: 6,
+      name: '點貨', diagram: 'even_count', short: '橫排、直列都圈雙數格',
+      desc: '倉坊主點貨是兩個兩個數：牠所在的橫排和直列，圈的格數都必須是雙數（2、4、6……，含牠自己）。',
+      lines: once((level) => [rowOf(level), colOf(level)]),
+      settle: true,
+      watch: (level) => YOKAI_RULES.kurabokko.lines(level).flat(),
+      growOk: () => true,
+      partial: (level, get) => YOKAI_RULES.kurabokko.lines(level).every((l) => {
+        const [lo, hi] = tallyOf(l, get);
+        return lo !== hi || lo % 2 === 0;
+      }),
+      bad: (level, get) => (YOKAI_RULES.kurabokko.lines(level).every((l) => tallyOf(l, get)[0] % 2 === 0) ? [] : yokaiCells(level)),
+      meter: (level, get) => {
+        const [a, b] = YOKAI_RULES.kurabokko.lines(level).map((l) => tallyOf(l, get)[0]);
+        return [`橫 ${a}・直 ${b}`, a % 2 === 0 && b % 2 === 0 ? 'ok' : ''];
+      },
+      marks: (level) => ({ kind: 'scroll2', rowsAt: [level.yokai.r], colsAt: [level.yokai.c] })
+    },
+    yamawaro: {
+      // 扛木頭：含牠在內，左右連著圈的那一段剛好 4 格長
+      minSize: 6, oriented: true,
+      name: '扛木頭', diagram: 'log_4', short: '左右連圈剛好 4 格長',
+      desc: '山童肩上扛著一根 4 格長的木頭：含牠自己在內，左右連在一起的圈內格剛好要 4 格，不能更長也不能更短。',
+      log: (level, get) => {
+        const { r, c } = level.yokai;
+        let a = c;
+        let b = c;
+        while (a > 0 && get(r, a - 1) === 1) a--;
+        while (b < level.cols - 1 && get(r, b + 1) === 1) b++;
+        return b - a + 1;
+      },
+      settle: true,
+      watch: (level) => rowOf(level),
+      genSeed: (level, rng) => {
+        const { r, c } = level.yokai;
+        const lo = Math.max(0, c - 3);
+        const a = lo + Math.floor(rng() * (Math.min(c, level.cols - 4) - lo + 1));
+        return [a, a + 1, a + 2, a + 3].filter((x) => x !== c).sort((x, y) => Math.abs(x - c) - Math.abs(y - c)).map((x) => [r, x]);
+      },
+      growOk: (level, get) => YOKAI_RULES.yamawaro.log(level, get) <= 4,
+      partial: (level, get) => {
+        const { r, c } = level.yokai;
+        for (let a = Math.max(0, c - 3); a <= c && a + 4 <= level.cols; a++) {
+          if ((a === 0 || get(r, a - 1) !== 1) && (a + 4 === level.cols || get(r, a + 4) !== 1)
+            && [a, a + 1, a + 2, a + 3].every((x) => get(r, x) !== 0)) return true;
+        }
+        return false;
+      },
+      bad: (level, get) => (YOKAI_RULES.yamawaro.log(level, get) === 4 ? [] : yokaiCells(level)),
+      meter: (level, get) => {
+        const n = YOKAI_RULES.yamawaro.log(level, get);
+        return [`木頭 ${n}／4`, n === 4 ? 'ok' : n > 4 ? 'over' : ''];
+      },
+      marks: (level) => ({ kind: 'scroll2', rowsAt: [level.yokai.r], colsAt: [] })
+    },
     shiranui: {
       minSize: 6, oriented: true,
       name: '漁火', diagram: 'fires_3', short: '橫排圈 3 格，互不相連',
