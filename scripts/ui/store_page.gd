@@ -70,16 +70,14 @@ func show() -> void:
 	var st = SaveData.store
 	match tab:
 		"items":
-			_section(tr("道具"))
 			var items := HBoxContainer.new()
 			items.add_theme_constant_override("separation", 12)
 			for p in Products.GOLD_ITEMS:
 				items.add_child(_gold_item_card(p))
 			_list.add_child(items)
 			if Release.IAP:
-				_list.add_child(_wide_card("items_pack", tr("提示、撤銷、托盤 +1 各 10 個"), "items"))
+				_list.add_child(_wide_card("items_pack", _grant_chips("items_pack"), "items"))
 		"pets":
-			_section(tr("寵物"))
 			var bosses := []
 			for p in Products.PETS:
 				if p.has("boss"):
@@ -92,11 +90,10 @@ func show() -> void:
 					continue
 				_list.add_child(card)
 			# 頭目夥伴（2026-11-27）：打倒過的頭目才列出來
-			_section(tr("頭目夥伴"))
+			if not bosses.is_empty():
+				_section(tr("頭目夥伴"))
 			for p in bosses:
 				_list.add_child(_goods_card(p, "pet"))
-			if bosses.is_empty():
-				_list.add_child(Ui.label(tr("打倒第 %d 關的頭目後，這裡就會出現牠") % 5, 20, Ui.DIM))
 		"cabin":
 			_section(tr("小屋擴建"))
 			for p in Products.EXPANSIONS:
@@ -125,21 +122,21 @@ func show() -> void:
 			if Products.can_buy(st, "starter"):
 				_list.add_child(_starter_card())
 			if Products.can_buy(st, "no_ads"):
-				_list.add_child(_wide_card("no_ads", tr("拿掉關卡之間的插頁廣告；想要獎勵時仍可自己選擇看廣告"), "noads"))
+				_list.add_child(_wide_card("no_ads", tr("關卡之間不再有廣告"), "noads"))
 			if Products.can_buy(st, "pass"):
-				_list.add_child(_wide_card("pass", tr("一個月一期，多一條獎勵線：更多金幣、道具，第 14 級送當季相框、第 15 級送傳說家具"), "star"))
+				_list.add_child(_wide_card("pass", tr("這個月多一條獎勵線"), "star"))
 			# 2026-11-26：限定套組（寵物金幣買不到）、開發者贊助包
 			var limited := []
 			for id in ["bundle_snowfox", "bundle_sakura"]:
 				if Products.can_buy(st, id):
 					limited.append(id)
 			if not limited.is_empty():
-				_section(tr("限定套組"), tr("套組裡的寵物只有這裡買得到"))
+				_section(tr("限定套組"))
 				for id in limited:
-					_list.add_child(_wide_card(id, _bundle_desc(id), "star"))
+					_list.add_child(_wide_card(id, _grant_chips(id), _pet_preview(String(Products.find(id)["grant"]["pet"]))))
 			if Products.can_buy(st, "supporter"):
 				_section(tr("支持開發者"))
-				_list.add_child(_wide_card("supporter", tr("移除廣告＋4,000 金幣＋提示、撤銷、托盤 +1 各 10 個＋小屋專屬「開發者感謝雕像」。\n方塊露營是一個人開發的小遊戲，喜歡的話可以請我喝杯咖啡，謝謝你！"), "star"))
+				_list.add_child(_wide_card("supporter", _grant_chips("supporter"), load("res://scripts/ui/item_icon.gd").make("dev_statue", 84)))
 			_section(tr("金幣"))
 			var coins := HBoxContainer.new()
 			coins.add_theme_constant_override("separation", 12)
@@ -149,7 +146,7 @@ func show() -> void:
 			var restore := Ui.button(tr("恢復購買"), Vector2(0, 70))
 			restore.pressed.connect(_restore)
 			_list.add_child(restore)
-			var note := Ui.label(tr("測試版：付款是模擬的，不會真的扣款。\n正式版透過 Google Play 付款，數位商品購買後無法退款。"), 18, Ui.DIM)
+			var note := Ui.label((tr("測試版：不會真的扣款") if Iap.is_mock() else tr("透過 Google Play 付款，數位商品購買後無法退款")), 18, Ui.DIM)
 			note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			_list.add_child(note)
 	if keep > 0:
@@ -178,8 +175,7 @@ func _switch_tab(id: String) -> void:
 		return
 	tab = id
 	_scroll_y = 0  # 換分類從最上面看起
-	Sfx.play("tap")
-	show()
+	show()  # 音效由 Ui.button 播；2026-12-15 以前這裡又多播一聲，兩個音疊在一起很怪
 
 
 func _section(title: String, sub: String = "") -> void:
@@ -271,7 +267,7 @@ func _starter_card() -> Control:
 	var t := Ui.label(tr(p["name"]), 32, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(t)
-	h.add_child(_tag(tr(p["tag"]), Ui.DANGER))
+	h.add_child(_tag(tr("限購一次"), Ui.DANGER))
 	v.add_child(h)
 	# 2026-11-25 開發者：「% OFF」（比分開買便宜多少，見 Products.discount_pct）放在價格鈕上
 	var off := Products.discount_pct("starter")
@@ -351,19 +347,28 @@ func _buy_gold_item(id: String) -> void:
 
 # ---------- 橫向卡片：移除廣告、道具包 ----------
 
-func _wide_card(id: String, desc: String, icon: String) -> Control:
+## desc = 一句話，或做好的元件（內容圖示列）；icon = 圖示代號，或做好的預覽
+func _wide_card(id: String, desc, icon) -> Control:
 	var p := Products.find(id)
 	var c := _card()
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 14)
 	c.add_child(h)
-	h.add_child(_mini_icon(icon))
+	var ic: Control = icon if icon is Control else _mini_icon(String(icon))
+	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(ic)
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_child(Ui.label(tr(p["name"]), 26, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
-	var d := Ui.label(desc, 18, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
-	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(d)
+	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var nl := Ui.label(tr(p["name"]), 26, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+	nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(nl)
+	if desc is Control:
+		v.add_child(desc)
+	else:
+		var d := Ui.label(String(desc), 18, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
+		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(d)
 	h.add_child(v)
 	var b := _price_btn(id, false)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -371,18 +376,48 @@ func _wide_card(id: String, desc: String, icon: String) -> Control:
 	return c
 
 
-## 限定套組的內容說明（寵物＋主題＋金幣；主題已經有會換成金幣）
-func _bundle_desc(id: String) -> String:
+## 商品內容：小圖示＋數量（2026-12-15 開發者：「整個商店文字過多」→ 不再寫成一長句）
+func _grant_chips(id: String) -> Control:
 	var g: Dictionary = Products.find(id)["grant"]
-	var parts := [tr("限定寵物「%s」") % tr(String(Products.find(String(g["pet"]))["name"]))]
+	var gold := int(g.get("gold", 0))
+	var specs := []
+	if g.get("no_ads", false):
+		specs.append(["noads", ""])
 	if g.has("theme"):
-		parts.append(tr("小屋主題「%s」") % tr(String(Products.find(String(g["theme"]))["name"])))
-	if g.has("gold"):
-		parts.append(tr("%s 金幣") % Scoring.comma(int(g["gold"])))
-	var t := "＋".join(parts)
-	if g.has("theme") and Products.owns(SaveData.store, String(g["theme"])):
-		t += "\n" + tr("（主題已經有了，改送 %s 金幣）") % Scoring.comma(Products.THEME_DUP_GOLD)
-	return t
+		if Products.owns(SaveData.store, String(g["theme"])):
+			gold += Products.THEME_DUP_GOLD  # 主題已經有了：改送金幣，直接算進去
+		else:
+			specs.append(["house", tr(String(Products.find(String(g["theme"]))["name"]))])
+	if gold > 0:
+		specs.append(["coin", Scoring.comma(gold)])
+	var items: Dictionary = g.get("items", {})
+	for spec in [["hint", "bulb"], ["undo", "undo"], ["slot", "slot"]]:
+		if items.has(spec[0]):
+			specs.append([spec[1], "×%d" % int(items[spec[0]])])
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 12)
+	flow.add_theme_constant_override("v_separation", 4)
+	for spec in specs:
+		var chip := HBoxContainer.new()
+		chip.add_theme_constant_override("separation", 4)
+		var ic := _icon(String(spec[0]), 32)
+		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		chip.add_child(ic)
+		if String(spec[1]) != "":
+			chip.add_child(Ui.label(String(spec[1]), 18, Ui.TEXT))
+		flow.add_child(chip)
+	return flow
+
+
+## 套組寵物的小預覽圖
+func _pet_preview(pet: String) -> Control:
+	var prev: Control = CabinView.new()
+	prev.solo = pet
+	prev.custom_minimum_size = Vector2(140, 100)
+	prev.clip_contents = true
+	prev.anim_fps = 15.0
+	prev.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return prev
 
 
 # ---------- 金幣三張 ----------
@@ -407,7 +442,6 @@ func _coin_card(id: String) -> Control:
 	pile.add_child(stack)
 	v.add_child(pile)
 	v.add_child(Ui.label(Scoring.comma(int(p["grant"]["gold"])), 28, Ui.TEXT))
-	v.add_child(Ui.label(tr(p["name"]), 18, Ui.DIM))
 	v.add_child(_price_btn(id))
 	return c
 
@@ -504,12 +538,6 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 	v.add_theme_constant_override("separation", 6)
 	h.add_child(v)
 	v.add_child(Ui.label(tr(p["name"]), 26, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
-	# 2026-12-14 開發者：文字太多 → 看得到預覽的商品不寫介紹；唱片、音色看不到，留一行
-	if kind in ["record", "sound"]:
-		var d := Ui.label(tr(p["desc"]), 18, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
-		d.clip_text = true
-		d.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		v.add_child(d)
 	if p.has("series") and not owned:  # 收藏系列免費拿：圖鑑圖示＋系列名＋條件（綠色）
 		var APictures = load("res://scripts/proto_a/a_pictures.gd")
 		for se in APictures.SERIES:
@@ -525,14 +553,21 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 				hr.add_child(hl)
 				v.add_child(hr)
 	if Products.reward_only(id) and not owned:
-		var how := tr("季節通行證付費線第 14 級獎勵")
+		var how := tr("通行證第 14 級")
 		if p.has("iap"):
-			how = tr("限定：只有「%s」才有，金幣買不到") % tr(String(Products.find(String(p["iap"]))["name"]))
+			how = tr(String(Products.find(String(p["iap"]))["name"]))
 		elif kind == "record":
-			how = tr(load("res://scripts/core/records.gd").source_of(id))
+			how = tr({"fish": "釣魚", "expedition": "探險第 10 層", "festival": "祭典全部過關", "summit": "探險第 15 層", "stickers": "集滿貼紙"}.get(String(p.get("src", "")), ""))
+		var lr := HBoxContainer.new()  # 鎖頭＋去哪裡拿
+		lr.add_theme_constant_override("separation", 6)
+		var lk := _icon("lock", 32)
+		lk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		lr.add_child(lk)
 		var rl := Ui.label(how, 18, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
 		rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		v.add_child(rl)
+		rl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lr.add_child(rl)
+		v.add_child(lr)
 		return c
 	if owned and kind in ["pet", "expansion"]:
 		v.add_child(Ui.label(tr("已擁有"), 22, Ui.GOOD, HORIZONTAL_ALIGNMENT_LEFT))
@@ -571,7 +606,8 @@ func _goods_card(p: Dictionary, kind: String) -> Control:
 
 ## 商店右上角「？」
 func _store_rules() -> void:
-	m.rule_sheet(tr("商店"), [
+	var ads := [["noads", tr("移除廣告後，仍可自己看廣告拿獎勵")]] if Release.IAP else []
+	m.rule_sheet(tr("商店"), ads + [
 		["coin", tr("過關賺金幣，用金幣買")],
 		["book", tr("綠字：完成收藏系列就免費")],
 		["blocks", tr("造型只換外觀，玩法不變")],

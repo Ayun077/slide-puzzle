@@ -28,7 +28,7 @@ func _build() -> void:
 	var st: Dictionary = SaveData.store.data["settings"]
 	if mode == "sounds":
 		# 方塊音色：點一下就選用並試聽
-		add_child(Ui.label(tr("方塊音色（點一下試聽）"), fs, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
+		add_child(Ui.label(tr("方塊音色"), fs, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
 		var sg := GridContainer.new()
 		sg.columns = 2
 		sg.add_theme_constant_override("h_separation", 16)
@@ -45,31 +45,23 @@ func _build() -> void:
 			sg.add_child(sb)
 		add_child(sg)
 		return
-	for spec in [["音效", "sound"], ["音樂", "music"], ["震動", "vibration"]]:
+	# 2026-12-15 開發者：「設定的介面優化」→ 一列一件事，開關改成左右滑的樣子，不寫「開／關」和音量數字
+	for spec in [["音效", "sound", "sfx_vol"], ["音樂", "music", "music_vol"], ["震動", "vibration", ""], ["色弱標記", "colorblind", ""]]:
+		var key := String(spec[1])
 		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 18)
 		var l := Ui.label(tr(spec[0]), fs, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(l)
-		var on := bool(st.get(spec[1], true))
-		var vkey: String = {"sound": "sfx_vol", "music": "music_vol"}.get(spec[1], "")
-		if vkey != "":
+		var on := bool(st.get(key, key != "colorblind"))
+		if String(spec[2]) != "":
 			l.size_flags_horizontal = Control.SIZE_FILL
 			l.custom_minimum_size.x = 90
-			_add_volume(row, st, vkey, on)
-		var b := Ui.button(tr("開") if on else tr("關"), Vector2(130 if compact else 150, bh), Ui.GOOD if on else Ui.PANEL)
-		b.pressed.connect(_toggle.bind(spec[1]))
+			_add_volume(row, st, String(spec[2]), on)
+		var b := Ui.switch_button(on)
+		b.pressed.connect(_toggle.bind(key))
 		row.add_child(b)
 		add_child(row)
-	# 色弱友善標記：在方塊左下角加上像素小符號
-	var cbrow := HBoxContainer.new()
-	var cbl := Ui.label(tr("色弱標記"), fs, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
-	cbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cbrow.add_child(cbl)
-	var cbon := bool(st.get("colorblind", false))
-	var cbbtn := Ui.button(tr("開") if cbon else tr("關"), Vector2(130 if compact else 150, bh - 4), Ui.GOOD if cbon else Ui.PANEL)
-	cbbtn.pressed.connect(_toggle.bind("colorblind"))
-	cbrow.add_child(cbbtn)
-	add_child(cbrow)
 
 
 ## 音量滑桿（拖動時即時套用，放開時存檔；音效放開時試聽一聲）
@@ -109,10 +101,6 @@ func _add_volume(row: HBoxContainer, st: Dictionary, vkey: String, on: bool) -> 
 		if vkey == "sfx_vol":
 			Sfx.play("star"))
 	row.add_child(sl)
-	var pct := Ui.label("%d" % int(sl.value), 22, Ui.DIM)
-	pct.custom_minimum_size.x = 56
-	sl.value_changed.connect(func(v: float): pct.text = "%d" % int(v))
-	row.add_child(pct)
 
 
 func _toggle(key: String) -> void:

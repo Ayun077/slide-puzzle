@@ -40,7 +40,6 @@ func _ready() -> void:
 	add_child(_music)
 	apply_volume()
 	_streams["button"] = _make(0.05, func(t): return _env(t, 0.004, 0.04) * (0.6 * sin(TAU * 620.0 * t) + 0.25 * sin(TAU * 1240.0 * t)))
-	_streams["tap"] = _make(0.06, func(t): return _env(t, 0.002, 0.05) * (0.7 * sin(TAU * 880.0 * t * (1.0 - t * 2.0)) + 0.3 * _noise()))
 	_ensure_style.call_deferred(slide_style())  # 目前選用的音色先合成好，第一次滑出才不會卡
 	# 星星彈出：明亮的叮
 	_streams["star"] = _make(0.5, func(t): return _env(t, 0.002, 0.3) * (0.3 * sin(TAU * 1046.5 * t) + 0.1 * sin(TAU * 2093.0 * t)))

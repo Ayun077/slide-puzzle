@@ -1875,5 +1875,22 @@
  "綁在一起的兩塊會一起滑出。": "Tied blocks slide out together.",
  "數字歸零前要讓炸彈滑出去。": "Slide the bomb out before its number hits zero.",
  "每滑出一塊，它就換一個顏色。": "It changes color each time a block slides out.",
- "滑出後，上面的方塊會往下掉。": "After a block slides out, the ones above fall down."
+ "滑出後，上面的方塊會往下掉。": "After a block slides out, the ones above fall down.",
+ "開通付費線　%s": "Unlock premium  %s",
+ "輸入兌換碼": "Enter a code",
+ "不提醒": "Off",
+ "每 10 分鐘": "Every 10 min",
+ "會上傳通關時間、暱稱與遊玩統計": "Uploads clear times, nickname and play stats",
+ "自動備份，換手機也能讀回": "Automatic backup, even on a new phone",
+ "關卡之間不再有廣告": "No ads between levels",
+ "這個月多一條獎勵線": "An extra reward track this month",
+ "測試版：不會真的扣款": "Test build: nothing is charged",
+ "透過 Google Play 付款，數位商品購買後無法退款": "Paid through Google Play. Digital items are non-refundable.",
+ "限購一次": "One time only",
+ "通行證第 14 級": "Pass level 14",
+ "探險第 10 層": "Expedition floor 10",
+ "探險第 15 層": "Expedition floor 15",
+ "祭典全部過關": "Clear a whole festival",
+ "集滿貼紙": "Collect all stickers",
+ "移除廣告後，仍可自己看廣告拿獎勵": "With ads removed, you can still watch one for a reward"
 }

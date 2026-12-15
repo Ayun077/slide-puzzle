@@ -1875,5 +1875,22 @@
  "綁在一起的兩塊會一起滑出。": "Los bloques atados salen juntos.",
  "數字歸零前要讓炸彈滑出去。": "Saca la bomba antes de que su número llegue a cero.",
  "每滑出一塊，它就換一個顏色。": "Cambia de color cada vez que sale un bloque.",
- "滑出後，上面的方塊會往下掉。": "Cuando sale un bloque, los de arriba caen."
+ "滑出後，上面的方塊會往下掉。": "Cuando sale un bloque, los de arriba caen.",
+ "開通付費線　%s": "Desbloquear premium  %s",
+ "輸入兌換碼": "Escribe un código",
+ "不提醒": "No",
+ "每 10 分鐘": "Cada 10 min",
+ "會上傳通關時間、暱稱與遊玩統計": "Sube tiempos, apodo y estadísticas de juego",
+ "自動備份，換手機也能讀回": "Copia automática, también en otro móvil",
+ "關卡之間不再有廣告": "Sin anuncios entre niveles",
+ "這個月多一條獎勵線": "Otra línea de premios este mes",
+ "測試版：不會真的扣款": "Versión de prueba: no se cobra nada",
+ "透過 Google Play 付款，數位商品購買後無法退款": "Pago con Google Play. Los artículos digitales no son reembolsables.",
+ "限購一次": "Solo una vez",
+ "通行證第 14 級": "Pase, nivel 14",
+ "探險第 10 層": "Expedición, piso 10",
+ "探險第 15 層": "Expedición, piso 15",
+ "祭典全部過關": "Completa un festival",
+ "集滿貼紙": "Reúne todas las pegatinas",
+ "移除廣告後，仍可自己看廣告拿獎勵": "Sin anuncios, aún puedes ver uno por un premio"
 }

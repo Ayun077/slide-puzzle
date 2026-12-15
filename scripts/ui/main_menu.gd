@@ -863,27 +863,24 @@ func show_settings() -> void:
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 20)
 	scroll.add_child(box)
-	box.add_child(Ui.label(tr("語言"), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
-	var langs := GridContainer.new()
-	langs.columns = 3  # 2026-12-08：六個語言排兩列，不再一路往下排大按鈕
-	langs.add_theme_constant_override("h_separation", 10)
-	langs.add_theme_constant_override("v_separation", 10)
-	for code in I18n.LANGS:
-		var b := Ui.button(I18n.NAMES[code], Vector2(0, 68), Ui.ACCENT if code == I18n.current else Ui.PANEL)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # 語言名稱永遠用原文
-		b.pressed.connect(_set_lang.bind(code))
-		langs.add_child(b)
-	box.add_child(langs)
-	var st: Dictionary = SaveData.store.data["settings"]
+	# 2026-12-15 開發者：「設定的介面優化」→ 分成幾張紙卡；六顆語言鈕收成一顆，點開再選
+	var Deco = load("res://scripts/ui/page_deco.gd")
 	# 音效、音樂、震動、色弱標記：和關卡中的設定視窗共用（scripts/ui/settings_panel.gd，2026-11-27）
-	box.add_child(load("res://scripts/ui/settings_panel.gd").new())
+	box.add_child(Deco.paper(load("res://scripts/ui/settings_panel.gd").new()))
+	var lrow := HBoxContainer.new()
+	var ll := Ui.label(tr("語言"), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+	ll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lrow.add_child(ll)
+	var lb0 := Ui.button(String(I18n.NAMES.get(I18n.current, "English")) + " ›", Vector2(220, 72))
+	lb0.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # 語言名稱永遠用原文
+	lb0.pressed.connect(_pick_lang)
+	lrow.add_child(lb0)
+	box.add_child(Deco.paper(lrow))
 	if Release.ACCOUNT:
 		_account_slot = VBoxContainer.new()
 		_account_slot.add_child(_account_box())
-		box.add_child(_account_slot)
-	box.add_child(Ui.label(tr("兌換碼"), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
-	box.add_child(forest.redeem_row())
+		box.add_child(Deco.paper(_account_slot))
+	box.add_child(Deco.paper(forest.redeem_row()))
 	# 2026-12-08：遊戲說明、更多設定、致謝收成一排次要按鈕（原本每項都是滿版大按鈕，整頁像表單）
 	var links := HBoxContainer.new()
 	links.add_theme_constant_override("separation", 10)
@@ -914,32 +911,33 @@ func show_settings_more() -> void:
 	var st: Dictionary = SaveData.store.data["settings"]
 	var sounds: VBoxContainer = load("res://scripts/ui/settings_panel.gd").new()
 	sounds.mode = "sounds"
-	box.add_child(sounds)
+	var Deco = load("res://scripts/ui/page_deco.gd")
+	box.add_child(Deco.paper(sounds))
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 16)
+	box.add_child(Deco.paper(rows))
 	# 季節與天氣自動變化（原本樣子的小屋才看得到）
 	var srow := HBoxContainer.new()
 	var sl := Ui.label(tr("季節與天氣"), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
 	sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	srow.add_child(sl)
 	var son := bool(st.get("seasons", true))
-	var sbtn := Ui.button(tr("開") if son else tr("關"), Vector2(150, 76), Ui.GOOD if son else Ui.PANEL)
+	var sbtn := Ui.switch_button(son)
 	sbtn.pressed.connect(_toggle_setting.bind("seasons"))
 	srow.add_child(sbtn)
-	box.add_child(srow)
+	rows.add_child(srow)
 	# 時間提醒：下班時間不提醒；休息時間每 10 分鐘提醒一次（2026-11-23）
 	var prow := HBoxContainer.new()
 	prow.add_theme_constant_override("separation", 12)
 	var pl := Ui.label(tr("時間提醒"), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
 	pl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	prow.add_child(pl)
-	for spec in [["offwork", "下班時間"], ["break", "休息時間"]]:
+	for spec in [["offwork", "不提醒"], ["break", "每 10 分鐘"]]:
 		var pb := Ui.button(tr(spec[1]), Vector2(170, 76), Ui.ACCENT if BreakTimer.mode() == spec[0] else Ui.PANEL)
 		pb.add_theme_font_size_override("font_size", 24)
 		pb.pressed.connect(_set_play_mode.bind(spec[0]))
 		prow.add_child(pb)
-	box.add_child(prow)
-	var pd := Ui.label(tr("下班時間：不提醒　休息時間：每玩 10 分鐘提醒一次"), 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
-	pd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(pd)
+	rows.add_child(prow)
 	_add_privacy_rows(box)
 
 
@@ -951,15 +949,19 @@ func _add_privacy_rows(box: VBoxContainer) -> void:
 	var orow := HBoxContainer.new()
 	var ol := Ui.label(tr("線上排行與匿名統計"), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT)
 	ol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ol.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	orow.add_child(ol)
 	var on := not Leaderboard.online_off()
-	var obtn := Ui.button(tr("開") if on else tr("關"), Vector2(150, 76), Ui.GOOD if on else Ui.PANEL)
+	var obtn := Ui.switch_button(on)
 	obtn.pressed.connect(_toggle_online)
 	orow.add_child(obtn)
-	box.add_child(orow)
-	var od := Ui.label(tr("開著時會上傳最快完美通關時間、暱稱與匿名遊玩統計；關掉後排行榜只顯示自己的紀錄"), 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
+	var card := VBoxContainer.new()
+	card.add_theme_constant_override("separation", 10)
+	card.add_child(orow)
+	box.add_child(load("res://scripts/ui/page_deco.gd").paper(card))
+	var od := Ui.label(tr("會上傳通關時間、暱稱與遊玩統計"), 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
 	od.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(od)
+	card.add_child(od)
 	var brow := HBoxContainer.new()
 	brow.add_theme_constant_override("separation", 12)
 	var pb := Ui.button(tr("隱私權政策"), Vector2(0, 76), Ui.PANEL)
@@ -973,7 +975,7 @@ func _add_privacy_rows(box: VBoxContainer) -> void:
 	db.add_theme_color_override("font_color", Ui.DANGER)
 	db.pressed.connect(_confirm_delete_online)
 	brow.add_child(db)
-	box.add_child(brow)
+	card.add_child(brow)
 	# 歐洲等地區：讓玩家重新選擇廣告同意（AdMob／Google 規定要有入口；其他地區不顯示）
 	if AdManager.privacy_options_required():
 		var ab := Ui.button(tr("廣告隱私選項"), Vector2(0, 76), Ui.PANEL)
@@ -1114,10 +1116,9 @@ func _wrap_label(text: String, size: int, color: Color) -> Label:
 func _account_box() -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
-	v.add_child(Ui.label(tr("Google 帳號"), 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
 	var desc := ""
 	if not Account.is_signed_in():
-		desc = tr("登入失效了，請重新綁定，雲端的存檔還在") if Account.link_lost() else tr("綁定 Google 帳號後，存檔會自動備份到雲端，換手機或重灌時登入同一個帳號就能讀回")
+		desc = tr("登入失效了，請重新綁定，雲端的存檔還在") if Account.link_lost() else tr("自動備份，換手機也能讀回")
 		var b := Ui.button(tr("綁定 Google 帳號"), Vector2(0, 84), Ui.ACCENT)
 		b.pressed.connect(_bind_google)
 		v.add_child(b)
@@ -1255,7 +1256,23 @@ func _set_play_mode(m: String) -> void:
 		Ui.toast(self, tr("好的，每玩 10 分鐘會提醒你休息一下"))
 
 
+## 選語言：六個語言的原文名稱
+func _pick_lang() -> void:
+	_close_dialog()
+	var langs := GridContainer.new()
+	langs.columns = 2
+	langs.add_theme_constant_override("h_separation", 12)
+	langs.add_theme_constant_override("v_separation", 12)
+	for code in I18n.LANGS:
+		var b := Ui.button(I18n.NAMES[code], Vector2(246, 84), Ui.ACCENT if code == I18n.current else Ui.PANEL)
+		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		b.pressed.connect(_set_lang.bind(code))
+		langs.add_child(b)
+	_dialog = Ui.overlay(self, tr("語言"), "", Ui.TEXT, [[tr("取消"), _close_dialog]], langs)
+
+
 func _set_lang(code: String) -> void:
+	_close_dialog()
 	I18n.set_language(code)
 	show_settings()
 

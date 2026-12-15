@@ -373,7 +373,11 @@ static func _narrow_now(b: Button) -> void:
 		var sb := b.get_theme_stylebox(st)
 		if sb == null or sb.get_margin(SIDE_LEFT) <= NARROW_PAD + 0.5:
 			continue
-		var d: StyleBox = sb.duplicate()
+		var d: StyleBox = null
+		if sb is StyleBoxFlat and load("res://scripts/ui/pixel_person.gd").enabled:
+			d = pixel_box(sb, 2, st == "pressed")  # 像素模式：直接換成像素框，不然選中的按鈕會留著平滑圓角（2026-12-15）
+		if d == null:
+			d = sb.duplicate()
 		d.content_margin_left = NARROW_PAD
 		d.content_margin_right = NARROW_PAD
 		b.add_theme_stylebox_override(st, d)
@@ -595,6 +599,36 @@ static func button(text: String, min_size: Vector2 = Vector2(0, 84), color: Colo
 			b.add_theme_color_override(c, ink)
 	_add_press_feel(b)
 	return b
+
+
+## 開關（2026-12-15）：像素小開關，綠色靠右 = 開、米色靠左 = 關，不用再寫「開」「關」
+static func switch_button(on: bool) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(104, 60)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	for st in ["normal", "hover", "pressed", "disabled", "focus"]:
+		b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	b.draw.connect(func() -> void:
+		var ink: Color = load("res://scripts/ui/pixel_ui.gd").INK
+		var face := GOOD if on else Color("#d9c9a8")
+		var r := Rect2(4, 8, b.size.x - 8, b.size.y - 16)
+		_notched(b, r, ink)
+		_notched(b, r.grow(-4), face)
+		b.draw_rect(Rect2(r.position + Vector2(8, 4), Vector2(r.size.x - 16, 4)), face.darkened(0.18))
+		var k := Rect2(r.end.x - 48 if on else r.position.x - 4, 4, 52, b.size.y - 8)
+		_notched(b, k, ink)
+		_notched(b, k.grow(-4), Color("#fffaf0"))
+		b.draw_rect(Rect2(k.position.x + 8, k.end.y - 12, k.size.x - 16, 4), Color("#d8c3a0"))
+		for i in 2:
+			b.draw_rect(Rect2(k.position.x + 18 + i * 12, k.position.y + 16, 4, k.size.y - 36), ink))
+	_add_press_feel(b)
+	return b
+
+
+## 四個角各缺一格的像素方塊
+static func _notched(ci: CanvasItem, r: Rect2, c: Color) -> void:
+	ci.draw_rect(Rect2(r.position + Vector2(4, 0), r.size - Vector2(8, 0)), c)
+	ci.draw_rect(Rect2(r.position + Vector2(0, 4), r.size - Vector2(0, 8)), c)
 
 
 ## 按下微縮、放開彈回

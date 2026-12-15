@@ -573,7 +573,7 @@ func show_pass() -> void:
 	bar.show_percentage = false
 	m._content.add_child(bar)
 	if not bool(p["premium"]) and Release.IAP:
-		var buy := Ui.button(tr("開通付費線　%s（第 15 級送傳說家具）") % Iap.price_label("pass"), Vector2(0, 76), Ui.ACCENT)
+		var buy := Ui.button(tr("開通付費線　%s") % Iap.price_label("pass"), Vector2(0, 76), Ui.ACCENT)
 		buy.add_theme_font_size_override("font_size", 22)
 		Ui.fit_button(buy)
 		buy.pressed.connect(_buy_pass)
@@ -625,10 +625,10 @@ func _pass_pixel(p: Dictionary, lvl: int, xp: int, season_nm: String) -> void:
 	var tv := VBoxContainer.new()
 	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tv.alignment = BoxContainer.ALIGNMENT_CENTER
+	tv.add_theme_constant_override("separation", 8)
 	top.add_child(tv)
 	var maxed := lvl >= SeasonPass.TIERS
 	var into := SeasonPass.XP_PER_TIER if maxed else xp % SeasonPass.XP_PER_TIER
-	tv.add_child(Ui.label(tr("等級 %d / %d") % [lvl, SeasonPass.TIERS], 28, Ui.TEXT, HORIZONTAL_ALIGNMENT_LEFT))
 	var bar := Control.new()
 	bar.custom_minimum_size = Vector2(0, 30)
 	bar.draw.connect(func():
@@ -649,7 +649,7 @@ func _pass_pixel(p: Dictionary, lvl: int, xp: int, season_nm: String) -> void:
 	tv.add_child(Ui.label(tr("已滿級！") if maxed else tr("再 %d 經驗升到 %d 級") % [SeasonPass.XP_PER_TIER - into, lvl + 1], 20, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT))
 	m._content.add_child(PageDeco.paper(top))
 	if not bool(p["premium"]) and Release.IAP:
-		var buy := Ui.button(tr("開通付費線　%s（第 15 級送傳說家具）") % Iap.price_label("pass"), Vector2(0, 76), Ui.ACCENT)
+		var buy := Ui.button(tr("開通付費線　%s") % Iap.price_label("pass"), Vector2(0, 76), Ui.ACCENT)
 		buy.add_theme_font_size_override("font_size", 22)
 		Ui.fit_button(buy)  # 英文、西文的價格說明比較長，不要把整頁撐寬
 		buy.pressed.connect(_buy_pass)
@@ -678,7 +678,7 @@ func _pass_pixel(p: Dictionary, lvl: int, xp: int, season_nm: String) -> void:
 		row.add_theme_constant_override("separation", 8)
 		var reached := k < lvl
 		var node := Control.new()
-		node.custom_minimum_size = Vector2(84, 104)
+		node.custom_minimum_size = Vector2(84, PASS_ROW_H)
 		var last := k == SeasonPass.TIERS - 1
 		node.draw.connect(func():
 			var cx := node.size.x * 0.5
@@ -700,7 +700,10 @@ func _pass_pixel(p: Dictionary, lvl: int, xp: int, season_nm: String) -> void:
 		v.add_child(row)
 	# 打開時捲到第一個能領的獎勵（沒有就捲到目前等級）
 	var target := first_claim if first_claim >= 0 else maxi(0, lvl - 1)
-	scroll.ready.connect(func(): scroll.set_deferred("scroll_vertical", maxi(0, target - 1) * 104))
+	(func() -> void:  # 等排版完成才捲得動（2026-12-15 修：以前掛在 ready 上，頁面早就 ready 過，從來沒捲）
+		await m.get_tree().process_frame
+		if is_instance_valid(scroll):
+			scroll.scroll_vertical = maxi(0, target - 1) * PASS_ROW_H).call_deferred()
 
 
 ## 通行證顯示哪幾條獎勵線（精簡版沒有付費線）
@@ -708,57 +711,81 @@ func _pass_tracks() -> Array:
 	return ["free", "paid"] if Release.IAP else ["free"]
 
 
-## 一張獎勵卡（像素介面的通行證）
+const PASS_ROW_H := 92  # 通行證每一列的高度
+
+
+## 一張獎勵卡（像素介面的通行證）：圖示＋數量，右邊是狀態（鎖頭／紅點可領／✓）。
+## 2026-12-15 開發者：「通行證跑版」→ 不再用會換行的長句，幾種道具就排幾個圖示，永遠只有一行
 func _pass_card(track: String, k: int, p: Dictionary) -> Control:
 	var r := SeasonPass.reward(track, k, today())
 	var got: bool = k in p[track]
 	var can := SeasonPass.can_claim(SaveData.store, today(), track, k)
 	var locked := track == "paid" and not bool(p["premium"])
 	var face := Color("#f6d38a") if can else (Color("#e6f2d2") if got else (Color("#ece4f5") if track == "paid" else PageDeco.PixelUi.PAPER))
-	var b := Ui.button("", Vector2(0, 96), face)
+	var b := Ui.button("", Vector2(0, PASS_ROW_H - 8), face)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.clip_contents = true
 	b.disabled = not can
 	b.pressed.connect(_claim_pass.bind(track, k))
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 8)
+	h.add_theme_constant_override("separation", 6)
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	h.offset_left = 10
-	h.offset_right = -8
+	h.offset_left = 12
+	h.offset_right = -10
 	h.offset_bottom = -6
 	b.add_child(h)
-	var kind := "coin"
-	if r.has("frame"):
-		kind = "star"
-	elif r.has("furniture"):
-		kind = "house"
-	elif r.has("hint") or r.has("undo") or r.has("slot"):
-		kind = "bag"  # 好幾種道具一起送：道具包
-		if r.size() == 1:  # 只有一種：直接畫那個道具（2026-11-25 像素圖示）
-			kind = {"hint": "bulb", "undo": "undo", "slot": "slot"}[String(r.keys()[0])]
-	var ic: Control = PageDeco._icon(kind, 44)
-	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	ic.modulate = Color(1, 1, 1, 0.45) if (locked or got) else Color.WHITE
-	h.add_child(ic)
-	var v := VBoxContainer.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h.add_child(v)
-	var tl := Ui.label(_reward_label(r), 18, PageDeco.PixelUi.INK, HORIZONTAL_ALIGNMENT_LEFT)
-	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(tl)
-	# 2026-12-14：左邊已經有等級數字，不再每列寫「升到第 N 級」；付費沒開通只畫鎖頭
-	if can or got:
-		var sl := Ui.label(tr("點一下領取！") if can else tr("✓ 已領取"), 16, Ui.ACCENT if can else Ui.GOOD, HORIZONTAL_ALIGNMENT_LEFT)
-		sl.clip_text = true
-		sl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var fade := Color(1, 1, 1, 0.5) if (locked or got) else Color.WHITE
+	var many := r.size() > 1
+	for key in r:
+		var ic: Control
+		var text := ""
+		match String(key):
+			"frame":
+				ic = PageDeco._icon("star", 40)
+				text = tr(String(Products.find(String(r[key])).get("name", "")))
+			"furniture":
+				ic = load("res://scripts/ui/item_icon.gd").make(String(r[key]), 56)
+				text = tr(String(CabinItems.find(String(r[key])).get("name", "")))
+			"gold":
+				ic = PageDeco._icon("coin", 40)
+				text = Scoring.comma(int(r[key]))
+			_:
+				ic = PageDeco._icon({"hint": "bulb", "undo": "undo", "slot": "slot"}[String(key)], 32 if many else 40)
+				text = "×%d" % int(r[key])
+		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		ic.modulate = fade
+		h.add_child(ic)
+		var tl := Ui.label(text, 18, PageDeco.PixelUi.INK, HORIZONTAL_ALIGNMENT_LEFT)
+		tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		if not many:  # 名字太長（外文）：結尾用…，不撐寬卡片
+			tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			tl.clip_text = true
+			tl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		h.add_child(tl)
+	if many:
+		var gap := Control.new()
+		gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_child(gap)
+	if can:  # 可以領：亮底＋紅點，不寫字，任何語言都放得下
+		var dot := Control.new()
+		dot.custom_minimum_size = Vector2(20, 20)
+		dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		dot.draw.connect(func() -> void:
+			Ui._notched(dot, Rect2(0, 0, 20, 20), PageDeco.PixelUi.INK)
+			Ui._notched(dot, Rect2(3, 3, 14, 14), Ui.DANGER))
+		h.add_child(dot)
+	elif got:
+		var sl := Ui.label("✓", 18, Ui.GOOD)
 		sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		v.add_child(sl)
+		sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(sl)
 	elif locked:
-		var lk: Control = PageDeco._icon("lock", 34)
+		var lk: Control = PageDeco._icon("lock", 32)
 		lk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(lk)
 	return b
@@ -919,7 +946,7 @@ func redeem_row() -> Control:
 	h.add_theme_constant_override("separation", 12)
 	box.add_child(h)
 	_redeem_edit = LineEdit.new()
-	_redeem_edit.placeholder_text = tr("點這裡輸入兌換碼")
+	_redeem_edit.placeholder_text = tr("輸入兌換碼")
 	_redeem_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_redeem_edit.custom_minimum_size = Vector2(0, 72)
 	_redeem_edit.add_theme_font_size_override("font_size", 26)
@@ -930,7 +957,8 @@ func redeem_row() -> Control:
 	var b := Ui.button(tr("兌換"), Vector2(130, 72), Ui.ACCENT)  # 130 是最小寬度，字長會自己變寬
 	b.pressed.connect(_do_redeem)
 	h.add_child(b)
-	_redeem_hint = Ui.label(tr("點一下上面的框，就可以輸入"), 18, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)
+	_redeem_hint = Ui.label("", 18, Ui.DIM, HORIZONTAL_ALIGNMENT_LEFT)  # 正在輸入時才出現
+	_redeem_hint.visible = false
 	box.add_child(_redeem_hint)
 	var refresh := func() -> void:
 		if not is_instance_valid(_redeem_hint) or not is_instance_valid(_redeem_edit):
@@ -940,10 +968,11 @@ func redeem_row() -> Control:
 			_redeem_hint.text = tr("輸入中…（%d 個字）按「兌換」送出") % n if n > 0 else tr("輸入中…請打上兌換碼")
 			_redeem_hint.add_theme_color_override("font_color", Ui.ACCENT)
 		else:
-			_redeem_hint.text = tr("已輸入 %d 個字，按「兌換」送出") % n if n > 0 else tr("點一下上面的框，就可以輸入")
+			_redeem_hint.text = tr("已輸入 %d 個字，按「兌換」送出") % n if n > 0 else ""
 			_redeem_hint.add_theme_color_override("font_color", Ui.DIM)
+		_redeem_hint.visible = _redeem_hint.text != ""
 	_redeem_edit.focus_entered.connect(func() -> void:
-		Sfx.play("tap")
+		Sfx.play("button")
 		refresh.call())
 	_redeem_edit.focus_exited.connect(refresh)
 	_redeem_edit.text_changed.connect(func(_t: String) -> void: refresh.call())

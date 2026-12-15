@@ -1953,6 +1953,23 @@ T = {
     "數字歸零前要讓炸彈滑出去。": ("Slide the bomb out before its number hits zero.", "数字が0になる前に爆弾を出そう。", "Saca la bomba antes de que su número llegue a cero."),
     "每滑出一塊，它就換一個顏色。": ("It changes color each time a block slides out.", "ブロックが1つ出るたびに色が変わります。", "Cambia de color cada vez que sale un bloque."),
     "滑出後，上面的方塊會往下掉。": ("After a block slides out, the ones above fall down.", "ブロックが出ると、上のブロックが落ちてきます。", "Cuando sale un bloque, los de arriba caen."),
+    "開通付費線　%s": ("Unlock premium  %s", "有料ラインを開放　%s", "Desbloquear premium  %s"),
+    "輸入兌換碼": ("Enter a code", "コードを入力", "Escribe un código"),
+    "不提醒": ("Off", "なし", "No"),
+    "每 10 分鐘": ("Every 10 min", "10分ごと", "Cada 10 min"),
+    "會上傳通關時間、暱稱與遊玩統計": ("Uploads clear times, nickname and play stats", "クリア時間・ニックネーム・プレイ統計を送信します", "Sube tiempos, apodo y estadísticas de juego"),
+    "自動備份，換手機也能讀回": ("Automatic backup, even on a new phone", "自動バックアップ。機種変更しても戻せます", "Copia automática, también en otro móvil"),
+    "關卡之間不再有廣告": ("No ads between levels", "ステージ間の広告なし", "Sin anuncios entre niveles"),
+    "這個月多一條獎勵線": ("An extra reward track this month", "今月の報酬ラインを追加", "Otra línea de premios este mes"),
+    "測試版：不會真的扣款": ("Test build: nothing is charged", "テスト版：請求されません", "Versión de prueba: no se cobra nada"),
+    "透過 Google Play 付款，數位商品購買後無法退款": ("Paid through Google Play. Digital items are non-refundable.", "Google Playで決済。デジタル商品は返金できません。", "Pago con Google Play. Los artículos digitales no son reembolsables."),
+    "限購一次": ("One time only", "1回限り", "Solo una vez"),
+    "通行證第 14 級": ("Pass level 14", "パス レベル14", "Pase, nivel 14"),
+    "探險第 10 層": ("Expedition floor 10", "探検 10階", "Expedición, piso 10"),
+    "探險第 15 層": ("Expedition floor 15", "探検 15階", "Expedición, piso 15"),
+    "祭典全部過關": ("Clear a whole festival", "祭りを全ステージクリア", "Completa un festival"),
+    "集滿貼紙": ("Collect all stickers", "シールを全部集める", "Reúne todas las pegatinas"),
+    "移除廣告後，仍可自己看廣告拿獎勵": ("With ads removed, you can still watch one for a reward", "広告を消しても、報酬のための広告は見られます", "Sin anuncios, aún puedes ver uno por un premio"),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}

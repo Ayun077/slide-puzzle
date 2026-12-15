@@ -4,39 +4,46 @@ extends RefCounted
 ## rows：站姿；step：走路時換掉最後幾列；marks：花紋疊在上面；pal：代號對應顏色。
 
 const OUTLINE := "#3a2414"
-const COMMON := {"E": "#2b1a10", "W": "#fffaf0", "n": "#e3d7c3", "A": "#f2b33d", "T": "#e9c9a0", "D": "#4e301c"}
+const COMMON := {"E": "#2b1a10", "W": "#fffaf0", "n": "#e3d7c3", "A": "#f2b33d", "T": "#e9c9a0", "D": "#4e301c",
+	"w": "#fffaf0", "e": "#2b1a10", "C": "#f59a94"}  # w = 眼睛亮點、e = 眼睛下半、C = 腮紅（2026-12-15 兌換碼寵物重畫）
 
 const CAT := [
-	"...........B...B..",
-	"..........BPB.BPB.",
-	"B.........BBBBBBB.",
-	"BB.......BBBBBBBBB",
-	".B.......BBEBBBEBB",
-	".B.......BLBBPBBLB",
-	".BB.BBBBBBBBBBBBB.",
-	"..BBBBBBBBBBBBBBb.",
-	"..BBBBBBBBBBBBBBb.",
-	"...BBLLLLLLLLBBb..",
-	"...BB.BB...BB.BB..",
-	"...BB.BB...BB.BB..",
+	"..........B.......B.",
+	"..........BB.....BB.",
+	".B........BPBBBBBPB.",
+	"BB.......BBBBBBBBBBB",
+	"BB.......BBBBBBBBBBB",
+	"BB.......BBwEBBBwEBB",
+	".BB......BBeeBBBeeBB",
+	".BB.BBBBBCBBBLPLBBCB",
+	"..BBBBBBBBBBLLLLLBB.",
+	"..BBBBBBBBBBBBBBBB..",
+	"..BBBBBBBBBBBLLLBb..",
+	"..BBBBBBBBBBBLLLBb..",
+	"..bBBLLLLLLBBBBBBb..",
+	"...BB.BB...BB.BB....",
+	"...LL.LL...LL.LL....",
 ]
 const CAT_STEP := [
-	"..BB..BB..BB..BB..",
-	".BB....BB.BB....BB",
+	"..BB..BB..BB..BB....",
+	".LL....LL.LL....LL..",
 ]
 const DOG := [
-	"..........B...B...",
-	"..........BB.BBB..",
-	".BBB......BBBBBBB.",
-	"B..BB....BBBBBBBBB",
-	"BL.BB....BBEBBBEBB",
-	".BBB.....BBLLLLLLP",
-	"...BBBBBBBBBLLLLB.",
-	"..BBBBBBBBBBBLLBb.",
-	"..BBBBBBBBBBBBBBb.",
-	"...BBLLLLLLLLBBb..",
-	"...BB.BB...BB.BB..",
-	"...BB.BB...BB.BB..",
+	"..........B.....B...",
+	"..........BB...BB...",
+	"..BBB.....BPBBBPB...",
+	".BBBBB...BBBBBBBBB..",
+	".BBLLB...BBLBBBLBBB.",
+	".BBLBB...BBwEBBwEBB.",
+	"..BBB....BLeeBBeeLB.",
+	"...BBBBBBCLLLDDLLCB.",
+	"..BBBBBBBBLLLELLLLB.",
+	"..BBBBBBBBBLLLLLLB..",
+	"..BBBBBBBBBBLLLLBb..",
+	"..BBBBBBBBBBLLLLBb..",
+	"..bBBLLLLLLBBLLBBb..",
+	"...BB.BB...BB.BB....",
+	"...LL.LL...LL.LL....",
 ]
 const FOX := [
 	"..........B...B...",
@@ -70,23 +77,23 @@ const RABBIT := [
 	"..BBBBLLLLBBb.",
 	"..BBB....BBB..",
 ]
-## 長耳兔（兌換碼 Hana，2026-11-25）：焦糖色、耳朵特別長，耳尖往外翻
+## 長耳兔（兌換碼 Hana，2026-12-15 重畫）：焦糖色、一對長耳朵從頭頂垂到胸口，正面的圓臉
 const LOP := [
-	"......BB...BB.",
-	".......BB.BB..",
-	".......BP.BP..",
-	".......BP.BP..",
-	".......BP.BP..",
-	".......BP.BP..",
-	".......BP.BP..",
-	"......BBBBBBB.",
-	".....BBBEBBBEB",
-	".....BLBBBPBLB",
-	".LL.BBBLLLLBB.",
-	"LLLBBBBBBBBBB.",
-	".LBBBBBBBBBBb.",
-	"..BBBBLLLLBBb.",
-	"..BBB....BBB..",
+	"........BBBBBB....",
+	"......BBBBBBBBBB..",
+	".....BBBBBBBBBBBB.",
+	"....bBBBBBBBBBBBBb",
+	"....bPbBBBBBBBBbPb",
+	"....bPbwEBBBBwEbPb",
+	"....bPbeeBBBBeebPb",
+	"....bPbBBLPPLBBbPb",
+	".LL.bPbBBLLLLBBbPb",
+	"LLLBbPbBBBBBBBBbPb",
+	"LLBBbPbBBBLLLBBbPb",
+	".BBBbbbBBBLLLBBbbb",
+	".BBBBbBBBBLLLBBBb.",
+	".BBBBBBBBBBBBBBB..",
+	"..BLLLBB..BLLB....",
 ]
 const OWL := [
 	".B........B.",
@@ -129,64 +136,65 @@ const SQUIRREL := [
 	"......BB...BB...",
 ]
 ## 淺藍綿羊（2026-11-25 第三版，開發者：「狠狠的翻新」「是淺藍色的羊」）：整隻都是淺藍色——
+## 2026-12-15 第四版：臉轉成正面、兩邊各一個捲角、兩顆大眼睛（側臉只有一顆眼睛，縮小後認不出來）
 ## 一團上下都圓凸的雲朵身體、頭頂一撮蓬毛、淡藍白的大臉、側邊一大圈暗紅捲角、紫色大眼睛（亮點＋下半淺紫）、
 ## 粉紅腮紅、紅項圈掛金鈴鐺、淺藍灰的短腿；外框用柔和的藍色，不用接近黑的深色
 const SHEEP := [
-	"..............UVVU....",
-	"...UVU.UVU...UVVVVU...",
-	".UVVVUVVVUUVUVVUUVVU..",
-	"UVVUUUUVUUUHHHHUUUUUU.",
-	"VUUUUUUUUUHhUUHFFFFFF.",
-	"UUuUUUUUuUHUHhHFFFEWFF",
-	"UUUUUuUUUUHUhHFFFFeeFF",
-	"UUUUUUUUUUuhHfFFFFeeFF",
-	"UuUUUUuUUUUUUUFFFFPFFd",
-	"UUUUUUUUUUUuUUUfFFFFf.",
-	"uUUUuUUUUUUUUURRRRR...",
-	".uUUUUUuUUUUuUu.GG....",
-	".uuUuuuUuuUuuu..Gg....",
-	"...kk.kk..kk.kk.......",
-	"...kk.kk..kk.kk.......",
-	"...dd.dd..dd.dd.......",
+	"............UVVU......",
+	"...UVU.UVU.UVVVVU.....",
+	".UVVVUVVVUUVVVVVVU....",
+	"UVVUUUUVUUUUVVVVUUU...",
+	"VUUUUUUUHHHUUUUUUHHH..",
+	"UUuUUUUHHhHFFFFFFHhHH.",
+	"UUUUUuUHhUFFFFFFFFUhH.",
+	"UUUUUUUHHUFWEFFWEFUHH.",
+	"UuUUUuUUhUFeeFFeeFUh..",
+	"UUUUUUUUUUPFFddFFPU...",
+	"uUUUuUUUUUUfFFFFfU....",
+	".uUUUUUuUURRRRRRRU....",
+	".uuUuuUUuUUUGGUUUu....",
+	"...kk.kk...kk.kk......",
+	"...kk.kk...kk.kk......",
+	"...dd.dd...dd.dd......",
 ]
 const SHEEP_STEP := [
-	"..kk.kk...kk.kk.......",
-	".dd...dd.dd...dd......",
+	"..kk.kk....kk.kk......",
+	".dd...dd..dd...dd.....",
 ]
 const GORILLA := [
-	"......MMMMMM......",
 	".....MMMMMMMM.....",
-	"....MMQQQQQQMM....",
-	"....MQEQQQQEQM....",
-	"....MQQQmmQQQM....",
+	"....MMMMMMMMMM....",
+	"...MMMQQMMQQMMM...",
+	"..QMMQQQQQQQQMMQ..",
+	"..QMMQwEQQwEQMMQ..",
+	"...MMQeeQQeeQMM...",
+	"...MMCQQmmQQCMM...",
 	"....MMQQQQQQMM....",
 	"..MMMMMMMMMMMMMM..",
 	".MMMMMQQQQQQMMMMM.",
 	"MMM.MQQQQQQQQM.MMM",
 	"MMM.MQQQQQQQQM.MMM",
-	"MM..MMQQQQQQMM..MM",
-	"QQ..MMMMMMMMMM..QQ",
+	"QQ..MMQQQQQQMM..QQ",
 	"....MMMM..MMMM....",
-	"....MMM....MMM....",
-	"...MMMM....MMMM...",
+	"...QQMM....MMQQ...",
 ]
 ## 跳舞：雙手舉高（換掉 r2～r11）
 const GORILLA_UP := [
-	"......MMMMMM......",
 	".....MMMMMMMM.....",
-	"QQ..MMQQQQQQMM..QQ",
-	"MM..MQEQQQQEQM..MM",
-	"MM..MQQQmmQQQM..MM",
+	"QQ..MMMMMMMMMM..QQ",
+	"QQ.MMMQQMMQQMMM.QQ",
+	"MMQMMQQQQQQQQMMQMM",
+	"MMQMMQwEQQwEQMMQMM",
+	"MM.MMQeeQQeeQMM.MM",
+	"MM.MMCQQmmQQCMM.MM",
 	"MMM.MMQQQQQQMM.MMM",
 	".MMMMMMMMMMMMMMMM.",
 	"..MMMMQQQQQQMMMM..",
 	"....MQQQQQQQQM....",
 	"....MQQQQQQQQM....",
 	"....MMQQQQQQMM....",
-	"....MMMMMMMMMM....",
 	"....MMMM..MMMM....",
-	"....MMM....MMM....",
-	"...MMMM....MMMM...",
+	"...QQMM....MMQQ...",
 ]
 const MEDJED := [
 	"....WWWW....",
@@ -316,17 +324,18 @@ const KINDS := {
 	"hedgehog": {"rows": HEDGEHOG, "step": HEDGEHOG_STEP, "pal": {"H": "#7a5a3e", "h": "#5a4030", "L": "#e9c9a0", "P": "#4e301c"}},
 	"squirrel": {"rows": SQUIRREL, "pal": {"B": "#c0773e", "b": "#9a5a2c", "L": "#f6dcb5", "P": "#4e301c"}, "hop": true},
 	"cat_orange": {"rows": CAT, "step": CAT_STEP, "pal": {"B": "#f2a35a", "b": "#d9823a", "L": "#fff3e0", "P": "#f29a9a"},
-		"marks": [3, ["...........b.b....", "", "", "", ".....b.b.b........", ".....b.b.b........"]]},
+		"marks": [2, ["..............b.....", ".b..........b.b.b...", "", "b...................", "", ".....b.b............", ".....b.b............", ".....b.b............", ".....b.b............"]]},
 	"calico": {"rows": CAT, "step": CAT_STEP, "pal": {"B": "#fbf6ee", "b": "#e0d9cc", "L": "#ffffff", "P": "#f29a9a", "Z": "#f0a050", "X": "#3b3b3b"},
-		"marks": [1, ["..........X.......", "Z.........XX......", "ZZ.......XXX......", "", "", ".ZZ.....XX........", "..ZZZ...XXX....ZZ.", "...ZZ...XX....ZZZ."]]},
-	"shiba": {"rows": DOG, "step": CAT_STEP, "pal": {"B": "#e39b4f", "b": "#c27a35", "L": "#fff6ea", "P": "#2b1a10"}},
-	"dog": {"rows": DOG, "step": CAT_STEP, "pal": {"B": "#a0703f", "b": "#7d5530", "L": "#f3e3c8", "P": "#2b1a10"}},
+		"marks": [0, ["..........X.......Z.", "..........XX.....ZZ.", ".Z........X.X...Z.Z.", "ZZ.......XXX....ZZZZ", "ZZ.......XX......ZZZ", "", "", ".....ZZZ............", "....ZZZZ............", ".....ZZ..XXX........", ".........XXX........", "..........X........."]]},
+	"shiba": {"rows": DOG, "step": CAT_STEP, "pal": {"B": "#e39b4f", "b": "#c27a35", "L": "#fff6ea", "P": "#f7c9a0", "R": "#d9434e"},
+		"marks": [10, ["..........RRRRRRR...", ".............A......"]]},  # 紅項圈掛小鈴鐺
+	"dog": {"rows": DOG, "step": CAT_STEP, "pal": {"B": "#a0703f", "b": "#7d5530", "L": "#f3e3c8", "P": "#d9a98a"}},
 	"tiger": {"rows": CAT, "step": CAT_STEP, "pal": {"B": "#f2a03a", "b": "#d07e25", "L": "#fff6ea", "P": "#f29a9a", "M": "#3a2414"},
-		"marks": [0, ["..........BB...BB.", "", "M.................", "BM.........M.M.M..", "", "", ".M..M..M..M.......", "....M..M..M.......", ".....M..M..M......"]]},
+		"marks": [0, ["..........BB.....BB.", "", ".M............M.....", "............M.M.M...", "MM............M.....", "", ".MM.................", ".....M..M...........", "....M..M............", "....M..M..M.........", ".....M..M..........."]]},
 	"bluesheep": {"rows": SHEEP, "step": SHEEP_STEP, "pal": {"U": "#bfe2fa", "u": "#8fc6ee", "V": "#e6f5fe", "F": "#e4f3fd", "f": "#bcdcf2",
 		"E": "#3c2a5a", "e": "#9c6ae0", "W": "#ffffff", "P": "#f5a9b8", "d": "#4f6f96", "k": "#86a9d0",
 		"H": "#9a2c34", "h": "#661a22", "G": "#f2c14e", "g": "#c8902a", "R": "#d9434e", "K": "#3f6690"}},
-	"gorilla": {"rows": GORILLA, "pal": {"M": "#4a4a52", "m": "#2e2e34", "Q": "#b5a493"}},
+	"gorilla": {"rows": GORILLA, "pal": {"M": "#5a5462", "m": "#3a3440", "Q": "#dcbc9c"}},
 	"medjed": {"rows": MEDJED, "pal": {}},
 	# 2026-11-26 限定套組的寵物
 	"snowfox": {"rows": FOX, "step": FOX_STEP, "pal": {"B": "#f4f7fb", "b": "#cbd9e8", "L": "#ffffff", "P": "#9cc9ee", "D": "#8fa6c0"},
@@ -459,6 +468,10 @@ static func draw(ci: CanvasItem, kind: String, c: Vector2, px: float, t: float, 
 	# 一般動物也會眨眼（眼睛換成身體的顏色一下下）
 	if not (kind in ["owl", "bluesheep"]) and pal.has("B") and fmod(t + 0.6, 3.9) < 0.13:
 		pal["E"] = pal["B"]
+		pal["w"] = pal["B"]  # 兩格高的眼睛：上半換成毛色，下半留著就是閉眼的一條線
+	elif kind == "gorilla" and fmod(t + 0.6, 3.9) < 0.13:
+		pal["E"] = pal["Q"]
+		pal["w"] = pal["Q"]
 	if kind == "owl":
 		if glow:
 			pal["E"] = Color("#ffe066")
