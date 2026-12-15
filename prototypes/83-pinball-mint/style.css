@@ -4490,3 +4490,9 @@ html[data-lang="en"] .dm-tag b, html[data-lang="en"] .dm-plate b { writing-mode:
 .artifact-set-bonus.active { background: #fff8ea; color: var(--crimson); border: 1.5px solid var(--crimson); font-weight: 700; }
 /* 名物帳信物改剪影後，拿掉小方框 */
 .artifact-piece-left canvas { border: 0; background: transparent; }
+
+/* 每波帳單大印：比地區進軍大一號，數字用朱紅底 */
+.region-arrival-stamp.bill { min-width: 230px; padding: 9px 18px 10px; border-color: #c8342b; }
+.region-arrival-stamp.bill .arrival-badge { background: #c8342b; color: #fff8ea; font-size: 11px; }
+.region-arrival-stamp.bill strong { font-size: 26px; letter-spacing: 1px; }
+.region-arrival-stamp.bill small { font-size: 12px; }
