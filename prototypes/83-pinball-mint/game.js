@@ -5998,7 +5998,7 @@
 
         const mapBtn = document.createElement('button');
         mapBtn.className = 'sub-pill';
-        mapBtn.textContent = L('‹ 店面', '‹ 店頭', '‹ Parlor');
+        setIcon(mapBtn, 'home', L('店面', '店頭', 'Parlor'));
         mapBtn.addEventListener('click', () => { hubStageView = 'parlor'; parlorDisplayCh = activeChapter; sfxWoodThud(); renderHub(); });
 
         const prevBtn = document.createElement('button');
@@ -6008,7 +6008,7 @@
 
         const titleSpan = document.createElement('span');
         titleSpan.className = 'region-nav-title';
-        titleSpan.textContent = `${L(chObj.zh, chObj.ja, chObj.en)} (${chClearedCount}/3)`;
+        titleSpan.innerHTML = `${L(chObj.zh, chObj.ja, chObj.en)}<span class="region-dots" role="img" aria-label="${chClearedCount}/3">${[0, 1, 2].map(i => `<i class="${i < chClearedCount ? 'on' : ''}"></i>`).join('')}</span>`;
 
         const nextBtn = document.createElement('button');
         nextBtn.className = 'sub-pill';
@@ -6027,17 +6027,16 @@
         hubContent.appendChild(bar);
 
         // Quick-Marble Bar + Regional Affinity Badge + Shopkeeper Loaner Marble
-        const recoIds = REGION_MARBLE_RECO[activeChapter] || ['brass', 'glass'];
         const qmBar = document.createElement('div');
         qmBar.className = 'quick-marble-bar';
         const ownedMarbles = MARBLES.filter(m => save.unlockedMarbles.includes(m.id));
         ownedMarbles.forEach(m => {
-          const isReco = recoIds.includes(m.id);
           const isActive = !pendingLoanerMarbleId && save.equippedMarble === m.id;
           const chip = document.createElement('button');
           chip.type = 'button';
           chip.className = `qm-chip ${isActive ? 'active' : ''}`;
-          chip.innerHTML = `<canvas width="18" height="18"></canvas><span>${T(m, 'name')}</span>`;
+          chip.setAttribute('aria-label', T(m, 'name'));
+          chip.innerHTML = `<canvas width="18" height="18"></canvas>${isActive ? `<span>${T(m, 'name')}</span>` : ''}`;
           drawMarbleShowa(chip.querySelector('canvas').getContext('2d'), m, 9, 9, 7);
           chip.addEventListener('click', () => {
             pendingLoanerMarbleId = null;
@@ -6054,7 +6053,8 @@
           const lChip = document.createElement('button');
           lChip.type = 'button';
           lChip.className = `qm-chip loaner ${loanOn ? 'active' : ''}`;
-          lChip.innerHTML = `<canvas width="18" height="18"></canvas><span>${L('店主借珠','貸出玉','Loan')}: ${T(loanCandidate, 'name')}</span>`;
+          lChip.innerHTML = `<canvas width="18" height="18"></canvas><span>${loanOn ? T(loanCandidate, 'name') : L('借', '借', 'Loan')}</span>`;
+          lChip.setAttribute('aria-label', `${L('店主借珠', '貸出玉', 'Loan')} ${T(loanCandidate, 'name')}`);
           drawMarbleShowa(lChip.querySelector('canvas').getContext('2d'), loanCandidate, 9, 9, 7);
           lChip.addEventListener('click', () => {
             pendingLoanerMarbleId = loanOn ? null : loanCandidate.id;
@@ -6065,32 +6065,8 @@
         }
         hubContent.appendChild(qmBar);
 
-        const activeMarbleId = pendingLoanerMarbleId || save.equippedMarble || 'brass';
-        const activeMObj = marbleById(activeMarbleId) || MARBLES[0];
-        const synActive = isMarbleSynergy(activeChapter, activeMarbleId);
-        const synReason = REGION_SYNERGY_REASON[activeChapter];
-        const recoNames = recoIds.map(id => {
-          const rm = MARBLES.find(x => x.id === id);
-          return rm ? T(rm, 'name') : id;
-        }).join(' / ');
-        const synNote = document.createElement('div');
-        synNote.className = `qm-synergy-note ${synActive ? 'active' : ''}`;
-        synNote.innerHTML = synActive
-          ? `<strong>${L('相性◎', '相性◎', 'Synergy◎')}</strong> ${synReason ? L(synReason.shortZh, synReason.shortJa, synReason.shortEn) : ''}`
-          : L(`本區推薦：<strong>${recoNames}</strong>`, `推奨玉：<strong>${recoNames}</strong>`, `Best here: <strong>${recoNames}</strong>`);
-        if (synActive) hubContent.appendChild(synNote); // 相性已拿掉：不再顯示「本區推薦」
-
-        const vistaInfo = CHAPTER_VISTA_INFO[activeChapter] || CHAPTER_VISTA_INFO[0];
         const gmInfo = REGION_GIMMICKS[activeChapter] || REGION_GIMMICKS[0];
         const regionStages = STAGES.filter(st => st.ch === activeChapter);
-        const regArtStage = regionStages.find(st => getStageArtifact(st.id));
-        const regArt = regArtStage ? getStageArtifact(regArtStage.id) : null;
-        const regArtBadge = regArt
-          ? ((save.artifacts || []).includes(regArt.piece.id)
-              ? L(` · ★名物「${regArt.piece.name}」已藏`, ` · ★名物「${regArt.piece.nameJa}」所持`, ` · ★${regArt.piece.nameEn} Owned`)
-              : L(` · 名物「${regArt.piece.name}」$${regArt.piece.minScore}`, ` · 名物「${regArt.piece.nameJa}」$${regArt.piece.minScore}`, ` · ${regArt.piece.nameEn} ($${regArt.piece.minScore})`))
-          : '';
-        const vistaBadge = (chClearedCount >= 3 ? L('★ 制霸', '★ 制覇', '★ Champ') : L(`制霸 ${chClearedCount}/3`, `制覇 ${chClearedCount}/3`, `${chClearedCount}/3 Clear`)) + regArtBadge;
         const vistaCard = document.createElement('div');
         vistaCard.className = 'chapter-vista-card';
         vistaCard.innerHTML = `
@@ -6098,11 +6074,12 @@
             <img class="vista-art-img" src="./vista_ch${activeChapter}.webp" alt="" />
             <canvas class="vista-fx-cv" width="400" height="106"></canvas>
             <div class="vista-caption-bar">
-              <span>${L(vistaInfo.zh, vistaInfo.ja, vistaInfo.en)} · ${L(gmInfo.zh, gmInfo.ja, gmInfo.en)}</span>
-              <small>${L(gmInfo.descZh, gmInfo.descJa, gmInfo.descEn)} · ${vistaBadge}</small>
+              <span>${L(gmInfo.zh, gmInfo.ja, gmInfo.en)}<i class="vista-q">?</i></span>
+              <small>${L(gmInfo.descZh, gmInfo.descJa, gmInfo.descEn)}</small>
             </div>
           </div>
         `;
+        vistaCard.addEventListener('click', () => vistaCard.classList.toggle('open'));
         startRegionVistaFx(vistaCard.querySelector('.vista-fx-cv'), activeChapter, `./vista_ch${activeChapter}.webp`);
         hubContent.appendChild(vistaCard);
 
@@ -6112,19 +6089,19 @@
         if (activeChapter > 0 && Number.isFinite(minUnlockedFee) && save.gems < minUnlockedFee) {
           const lowBanner = document.createElement('div');
           lowBanner.className = 'low-gems-banner';
-          lowBanner.innerHTML = `<span>${L(`金錠不足（本區最低入場費 ${minUnlockedFee} 錠）！可回第壹關免費打錢累積金錠。`, `金塊不足（最低入場料 ${minUnlockedFee}）！第一台で無料稼ぎできます。`, `Need ${minUnlockedFee} ingots! Farm free on Stage 1.`)}</span>`;
+          lowBanner.innerHTML = `<span>${L('金錠不足', '金塊不足', 'Not enough ingots')}</span>`;
           const grindBtn = document.createElement('button');
           grindBtn.className = 'enamel-btn primary';
           grindBtn.style.width = 'auto';
           grindBtn.style.padding = '4px 10px';
-          grindBtn.textContent = L('前往第壹關免費打錢', '第一台で無料稼ぎ', 'Farm Stage 1');
+          grindBtn.textContent = L('第壹關免費賺', '第一台で稼ぐ', 'Play Stage 1 free');
           grindBtn.addEventListener('click', () => startStage(0, 'campaign'));
           lowBanner.appendChild(grindBtn);
           const shopBtn = document.createElement('button');
           shopBtn.className = 'enamel-btn secondary';
           shopBtn.style.width = 'auto';
           shopBtn.style.padding = '4px 10px';
-          shopBtn.textContent = L('去兌換金錠', '両替所へ', 'Get Ingots');
+          shopBtn.textContent = L('換金錠', '両替', 'Get ingots');
           shopBtn.addEventListener('click', () => goShop());
           if (tabUnlocked.shop) lowBanner.appendChild(shopBtn);
           hubContent.appendChild(lowBanner);
@@ -6140,46 +6117,44 @@
           const repeatEst = st.id === 0 ? stage0FarmReward() : Math.max(fee + 35, Math.round(st.reward * 0.72));
           const card = document.createElement('div');
           card.className = `showa-card stage-card-compact ${st.boss ? 'boss-card' : ''} ${stUnlocked ? '' : 'locked-card'}`;
+          const artDrop = getStageArtifact(st.id);
+          const hasArt = !!artDrop && (save.artifacts || []).includes(artDrop.piece.id);
+          const bi = st.boss ? BOSS_INFO[st.boss] : null;
+          const [stNo, ...stRest] = stageTitle(st).split(' · ');
+          // 平常只看得到：縮圖、關名、最高分、名物圖示、開始鈕；其餘點卡片才展開
           card.innerHTML = `
             <div class="showa-card-inner">
-              <div class="card-title-row">
-                <h3>${stageTitle(st)}</h3>
-                <span class="hanko-mini ${cleared ? '' : 'jade'}">${st.id === 0 ? L(`+${repeatEst}起`, `+${repeatEst}+`, `+${repeatEst}+`) : cleared ? L(`再+${repeatEst}`, `再+${repeatEst}`, `+${repeatEst}`) : (stUnlocked ? `+${st.reward}` : L('鎖','鎖','LOCK'))}</span>
-              </div>
-              <div class="card-mid">
-                <canvas class="mini-board-cv" width="64" height="82"></canvas>
-                <div class="card-info">
-                  <div class="stage-locale-tag" data-ch="${st.ch}">${stageLocale(st.id)}</div>
-                  ${st.boss ? `<div class="card-boss-line">${L('首領','ボス','Boss')} ${T(BOSS_INFO[st.boss], 'tag')}</div>` : ''}
-                  <div>${fee === 0 ? L('免費入場','無料','Free') : L(`入場 ${fee}錠`, `入場 ${fee}`, `Fee ${fee}`)}${best > 0 ? ` · ${L('最高','最高','Best')} $${best}` : ''}</div>
-                  <div class="card-more">${st.boss ? `<div class="boss-rule-inline">${T(BOSS_INFO[st.boss], 'desc')}</div>` : ''}<div>${L('首波','初回','Bill')} $${st.bills[0]} · ${st.bills.length}${L('波','波','W')}</div></div>
-                  ${(() => {
-                    const artDrop = getStageArtifact(st.id);
-                    if (!artDrop) return '';
-                    const hasArt = (save.artifacts || []).includes(artDrop.piece.id);
-                    return `<div class="artifact-drop-pill ${hasArt ? 'owned' : ''}"><canvas class="keepsake-mini-cv" data-ks="${artDrop.piece.id}" data-owned="${hasArt ? 1 : 0}" width="18" height="18"></canvas>${hasArt ? L('已藏：', '所持：', 'Owned: ') : L('名物：', '名物：', 'Keepsake: ')}${T(artDrop.piece, 'name')}${hasArt ? '' : ` ($${artDrop.piece.minScore})`}</div>`;
-                  })()}
+              <canvas class="mini-board-cv" width="64" height="82"></canvas>
+              <div class="stage-main">
+                <h3>${stRest.length ? `<b class="stage-no">${stNo}</b>${stRest.join(' · ')}` : stNo}</h3>
+                <div class="stage-chips">
+                  ${bi ? `<span class="boss" title="${T(bi, 'tag')}">${uiIcon('boss')}${best > 0 ? '' : L('首領', 'ボス', 'Boss')}</span>` : ''}
+                  ${best > 0 ? `<span title="${L('最高', '最高', 'Best')}">${uiIcon('challenge')}${best}</span>` : ''}
+                  ${artDrop ? `<span class="ks"><canvas class="keepsake-mini-cv" data-ks="${artDrop.piece.id}" data-owned="${hasArt ? 1 : 0}" width="44" height="44"></canvas></span>` : ''}
+                  <i class="stage-caret"></i>
                 </div>
               </div>
-              <button class="enamel-btn ${st.boss ? 'primary' : ''}" ${stUnlocked && canAfford ? '' : 'disabled'}>${
+              <button class="enamel-btn stage-go ${stUnlocked && canAfford && !cleared ? 'primary' : ''}" ${stUnlocked && canAfford ? '' : 'disabled'} aria-label="${stUnlocked ? L('開始', '開始', 'Play') : L('先過上一關', '前の盤をクリア', 'Clear the previous stage')}">${
                 !stUnlocked
-                  ? L('需先破前關','前盤未クリア','Locked')
-                  : !canAfford
-                    ? L(`金錠不足 (需${fee}錠)`, `金塊不足 (${fee})`, `Need ${fee}`)
-                    : fee === 0
-                      ? L('免費進台 (打錢推薦)', '無料プレイ (稼ぎ向け)', 'Free Play')
-                      : L(`進台打珠 (入場 ${fee}錠)`, `プレイ (入場 ${fee})`, `Play (${fee})`)
+                  ? uiIcon('lock')
+                  : `<b>${L('開始', '開始', 'Play')}</b><small class="${canAfford ? '' : 'short'}">${fee === 0 ? L('免費', '無料', 'Free') : `<i class="pu ingot"></i>${fee}`}</small>`
               }</button>
+              <dl class="stage-more">
+                ${bi ? `<dt>${T(bi, 'tag')}</dt><dd>${T(bi, 'desc')}</dd>` : ''}
+                <dt>${L('帳單', '請求', 'Bills')}</dt><dd>${st.bills.map(b => `$${b}`).join(' → ')}</dd>
+                <dt>${L('獎金', '賞金', 'Reward')}</dt><dd><i class="pu ingot"></i>${cleared || st.id === 0 ? repeatEst : st.reward}${st.id === 0 ? L(' 起', '〜', '+') : ''}</dd>
+                ${artDrop ? `<dt>${L('名物', '名物', 'Keepsake')}</dt><dd>${T(artDrop.piece, 'name')} ${hasArt ? '✓' : `$${artDrop.piece.minScore}`}</dd>` : ''}
+              </dl>
             </div>
           `;
           drawStageMiniSchematic(card.querySelector('.mini-board-cv'), st, tObj);
           const ksCv = card.querySelector('.keepsake-mini-cv');
           if (ksCv) {
-            drawKeepsakeIcon(ksCv.getContext('2d'), ksCv.dataset.ks, 9, 9, 7.5, ksCv.dataset.owned === '1');
+            drawKeepsakeIcon(ksCv.getContext('2d'), ksCv.dataset.ks, 22, 22, 18, ksCv.dataset.owned === '1');
           }
           const btn = card.querySelector('button');
-          if (stUnlocked && canAfford) btn.addEventListener('click', () => startStage(st.id, 'campaign'));
-          card.querySelector('.card-mid').addEventListener('click', () => card.classList.toggle('expanded'));
+          if (stUnlocked && canAfford) btn.addEventListener('click', e => { e.stopPropagation(); startStage(st.id, 'campaign'); });
+          card.addEventListener('click', () => card.classList.toggle('expanded'));
           hubContent.appendChild(card);
         });
       } else {
@@ -9617,6 +9592,7 @@
       k.cut.box(26, 29, 9, 15); k.cut.box(13, 30, 9, 7);
     },
     rank(k) { k.box(3, 30, 13, 15); k.box(17.5, 23, 13, 22); k.box(32, 35, 13, 10); k.star(24, 11, 10); },
+    lock(k) { k.arc(24, 18, 10, Math.PI, Math.PI * 2, 5); k.box(11.5, 17, 5, 8); k.box(31.5, 17, 5, 8); k.box(7, 22, 34, 23, 4); k.cut.dot(24, 32, 3.6); k.cut.box(22.4, 32, 3.2, 7); },
     help(k) { k.dot(24, 24, 21); k.cut.text('?', 24, 26, 34); },
     gear(k) {
       const pts = [];
