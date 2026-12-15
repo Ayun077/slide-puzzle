@@ -83,8 +83,6 @@
       freeExploreBtn: "抽牌進場 →",
       guessPrompt: "當年那位，選了哪一個？",
       guessSyncLabel: "猜中 {hits}/{total}",
-      guessOneHit: "猜中了",
-      guessOneMiss: "猜錯了",
       guessBest: "最佳猜中 {hits}/{total}"
     },
     en: {
@@ -148,8 +146,6 @@
       freeExploreBtn: "Draw a Card →",
       guessPrompt: "Which one did they really pick?",
       guessSyncLabel: "{hits} of {total} guessed right",
-      guessOneHit: "You got it",
-      guessOneMiss: "Not quite",
       guessBest: "Best guess {hits}/{total}"
     },
     ja: {
@@ -213,8 +209,6 @@
       freeExploreBtn: "カードを引く →",
       guessPrompt: "当時の本人が選んだのは？",
       guessSyncLabel: "正解 {hits}/{total}",
-      guessOneHit: "正解",
-      guessOneMiss: "はずれ",
       guessBest: "最高正解 {hits}/{total}"
     }
   };

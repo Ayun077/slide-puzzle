@@ -283,11 +283,7 @@ function getCaseById(caseId) {
 function guessResultHtml(caseId, short = false) {
   const best = state.guessBest[caseId];
   if (!best) return "";
-  if (reverseText(caseId)) {
-    if (best.total !== 1) return ""; // 舊玩法留下的兩題成績不算
-    const key = best.hits ? "guessOneHit" : "guessOneMiss";
-    return `<span class="guess-chip">${short ? (best.hits ? "✓" : "✕") : I18N.t(key)}</span>`;
-  }
+  if (best.total < 2) return ""; // 倒推試做留下的一題成績不算
   const txt = short ? `${best.hits}/${best.total}` : typeof I18N !== "undefined" ? I18N.t("guessSyncLabel", best) : `猜中 ${best.hits}/${best.total}`;
   return `<span class="guess-chip">${txt}</span>`;
 }
@@ -432,6 +428,7 @@ function switchView(viewName) {
   dom.playView.classList.toggle("hidden", viewName !== "play");
   dom.endingView.classList.toggle("hidden", viewName !== "ending");
   if (viewName !== "play") {
+    setFullPlay(false);
     if (typeof SceneStage !== "undefined") {
       SceneStage.stop();
     }
@@ -456,42 +453,20 @@ function renderIntro() {
 }
 
 // === 1. 主頁：抽塔羅開局 ===
-// 倒推玩法試做：設 true 時只抽 reverse.js 裡的案子
-const REVERSE_TRIAL_ONLY = true;
-
-function reverseText(caseId) {
-  const rev = typeof REVERSE_CASES !== "undefined" ? REVERSE_CASES[caseId] : null;
-  if (!rev) return null;
-  const lang = typeof I18N !== "undefined" ? I18N.getLang() : "zh";
-  return rev[lang] || rev.zh;
-}
-
-// 倒推題包成一般的猜題節點，選中或揭曉後直接進結局
-function reverseNode(caseId) {
-  const t = reverseText(caseId);
-  if (!t) return null;
-  return {
-    step: "", title: t.title, desc: t.desc, ask: t.ask, truthLabel: t.truth, decoys: t.decoys,
-    choices: [{ label: t.truth, truth: true, endingId: REVERSE_CASES[caseId].ending }],
-  };
-}
-
 // 都市傳說沒有年份，英日文時改用翻譯過的分類名稱
 function yearText(c) {
   return /\d/.test(c.year) || typeof I18N === "undefined" ? c.year : I18N.t("cat_legend");
 }
 
-// 畫面上用的案件資料：倒推案的地點與預言換成不洩題的版本
+// 畫面上用的案件資料（翻譯過的文字）
 function viewCase(rawCase) {
   const c = typeof I18N !== "undefined" ? I18N.localizeCase(rawCase) : rawCase;
-  const t = c && reverseText(c.id);
-  return t ? { ...c, year: yearText(c), location: t.place, tarot: { ...c.tarot, prophecy: t.tease } } : c;
+  return c ? { ...c, year: yearText(c) } : c;
 }
 
 function pickThreeCases() {
   // 優先抽還沒玩過的案子
-  const reverseCases = CASES.filter((c) => reverseText(c.id));
-  const guessCases = REVERSE_TRIAL_ONLY && reverseCases.length >= 3 ? reverseCases : CASES.filter(isGuessCase);
+  const guessCases = CASES.filter(isGuessCase);
   const base = GUESS_TRIAL_ONLY && guessCases.length >= 3 ? guessCases : CASES;
   const fresh = base.filter((c) => !c.endingIds.some((id) => state.unlocked.has(id)));
   const pool = fresh.length >= 3 ? [...fresh] : [...base];
@@ -549,7 +524,7 @@ function renderHome(reshuffle = false) {
               <span class="tarot-status-dot synced"></span>
             </div>
             <div class="tarot-art-box">
-              ${typeof TarotArt !== "undefined" ? TarotArt.getCardArtSVG(reverseText(c.id) ? `${c.id}:reverse` : c.id) : ""}
+              ${typeof TarotArt !== "undefined" ? TarotArt.getCardArtSVG(c.id) : ""}
             </div>
             <div class="tarot-nameplate">
               <div class="tarot-year">${c.tarot ? c.tarot.name : c.year}</div>
@@ -732,7 +707,7 @@ function startCase(caseId) {
   if (!caseObj) return;
 
   state.currentCaseId = caseId;
-  state.currentNodeId = reverseText(caseId) ? "reverse" : caseObj.startNode;
+  state.currentNodeId = caseObj.startNode;
   state.tags = [];
   state.history = [];
   state.guess = { hits: 0, total: 0, log: [] };
@@ -849,7 +824,7 @@ function fitPlayView() {
   if (!view || !frame) return;
   frame.style.height = "";
   frame.style.aspectRatio = "";
-  if (!view.clientHeight) return;
+  if (!view.clientHeight || view.classList.contains("is-full")) return; // 滿版由 CSS 自動分配高度
   // 邊框與小數進位會差一兩像素，所以最多量三次
   for (let i = 0; i < 3; i++) {
     const over = view.scrollHeight - view.clientHeight;
@@ -864,12 +839,13 @@ window.addEventListener("resize", fitPlayView);
 function renderPlayNode() {
   const rawCase = getCaseById(state.currentCaseId);
   const caseObj = viewCase(rawCase);
-  const node = state.currentNodeId === "reverse" ? reverseNode(rawCase.id) : caseObj.nodes[state.currentNodeId];
+  const node = caseObj.nodes[state.currentNodeId];
   if (!node) return;
 
   dom.playCaseBadge.textContent = `${caseObj.tarot.roman} · ${caseObj.tarot.name}`;
   dom.playCaseTitle.textContent = `${caseObj.year} ${caseObj.location}`;
-  dom.playStepPill.textContent = node.step;
+  const stepIds = Object.keys(caseObj.nodes);
+  dom.playStepPill.textContent = `${stepIds.indexOf(state.currentNodeId) + 1} / ${stepIds.length}`;
 
   dom.tagsItems.innerHTML = "";
   state.tags.forEach((tag) => {
@@ -882,8 +858,9 @@ function renderPlayNode() {
   state.isAnimating = false;
   dom.stageStatus.classList.add("hidden");
   // 2026-12-15：有木刻版畫的題目改用木刻，不跑舊的火柴人場景
-  const woodcutSvg = typeof WoodcutArt !== "undefined" ? WoodcutArt.render(state.currentCaseId, state.currentNodeId) : null;
+  const woodcutSvg = typeof WoodcutArt !== "undefined" ? WoodcutArt.render(state.currentCaseId, state.currentNodeId, { tall: true }) : null;
   setWoodcut(woodcutSvg);
+  setFullPlay(Boolean(woodcutSvg));
   if (woodcutSvg) {
     if (typeof SceneStage !== "undefined" && SceneStage.stop) SceneStage.stop();
   } else if (typeof SceneStage !== "undefined") {
@@ -945,6 +922,12 @@ function handleGuess(picked, clickedBtn, truth) {
   truthBtn.classList.add("is-guess-next");
   dom.undoBtn.disabled = true;
   truthBtn.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+// 有版畫的題目用滿版版面；頁首浮在畫上
+function setFullPlay(on) {
+  dom.playView.classList.toggle("is-full", on);
+  dom.playView.closest(".dossier-shell").classList.toggle("play-full", on);
 }
 
 function setWoodcut(svg) {
@@ -1115,7 +1098,7 @@ function showEnding(endingId) {
     const tr = (k, p) => (typeof I18N !== "undefined" ? I18N.t(k, p) : k);
     dom.syncBanner.className = `sync-banner sync-${status}`;
     const marks = state.guess.log.map((ok) => `<i class="tally ${ok ? "is-hit" : "is-miss"}"></i>`).join("");
-    dom.syncLabel.innerHTML = `${marks}<span>${total === 1 ? tr(hits ? "guessOneHit" : "guessOneMiss") : tr("guessSyncLabel", { hits, total })}</span>`;
+    dom.syncLabel.innerHTML = `${marks}<span>${tr("guessSyncLabel", { hits, total })}</span>`;
     dom.syncNote.textContent = closingLine(rawEnding);
     const prev = state.guessBest[rawCase.id];
     if (!prev || prev.total !== total || hits > prev.hits) {
