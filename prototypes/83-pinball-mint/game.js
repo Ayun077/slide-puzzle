@@ -8817,6 +8817,7 @@
     run.inventory[part] -= 1;
     save.dailyStats.mergesOrSplits = (save.dailyStats.mergesOrSplits || 0) + 1;
     if (peg.level === 3) save.stats.star3Built = (save.stats.star3Built || 0) + 1;
+    if (peg.level === 3 && !run.vs && BRANCHES[peg.type]) { peg.branch = null; setTimeout(() => openBranchPick(peg), 120); }
     coachStarred();
     persist();
     addPopup(peg.x, peg.y, peg.level === 3 ? L('極三星!','★3極み!','★3 MAX!') : L('升二星!','★2強化!','★2 UP!'), '#a82b24');
@@ -9712,11 +9713,12 @@
         poly(pts) { paint(); c.beginPath(); pts.forEach(p => c.lineTo(p[0], p[1])); c.closePath(); c.fill(); },
         box(x, y, w, h, r) { paint(); c.beginPath(); c.roundRect(x, y, w, h, r || 0); c.fill(); },
         dot(x, y, r) { paint(); c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); },
+        ell(x, y, rx, ry, a) { paint(); c.beginPath(); c.ellipse(x, y, rx, ry, a || 0, 0, Math.PI * 2); c.fill(); },
         arc(x, y, r, a0, a1, w) { paint(); c.lineWidth = w; c.beginPath(); c.arc(x, y, r, a0, a1); c.stroke(); },
         ring(x, y, r, w) { this.arc(x, y, r, 0, Math.PI * 2, w); },
         line(pts, w) { paint(); c.lineWidth = w; c.beginPath(); pts.forEach(p => c.lineTo(p[0], p[1])); c.stroke(); },
         text(t, x, y, sz) { paint(); c.font = `900 ${sz}px Georgia, serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, x, y); },
-        star(x, y, r) { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; p.push([x + Math.cos(a) * q, y + Math.sin(a) * q]); } this.poly(p); },
+        star(x, y, r, kk) { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * (kk || 0.45) : r; p.push([x + Math.cos(a) * q, y + Math.sin(a) * q]); } this.poly(p); },
         arrow(x1, y1, x2, y2) {
           const a = Math.atan2(y2 - y1, x2 - x1), n = Math.hypot(x2 - x1, y2 - y1);
           this.turn(x1, y1, a, () => this.poly([[0, -3.5], [n - 11, -3.5], [n - 11, -10], [n, 0], [n - 11, 10], [n - 11, 3.5], [0, 3.5]]));
@@ -9729,6 +9731,88 @@
     c.lineJoin = 'round'; c.lineCap = 'round';
     return k;
   }
+  // 剪影畫成指定顏色的 48 格畫布；arg 給會動的圖（招手、光芒轉）用。有 key 才快取
+  const silCache = {};
+  function silCanvas(fn, col, arg, key) {
+    if (key && silCache[key]) return silCache[key];
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 144;
+    const c = cv.getContext('2d');
+    c.scale(3, 3);
+    fn(uiIconPen(c), arg || 0);
+    c.globalCompositeOperation = 'source-in'; c.fillStyle = col; c.fillRect(0, 0, 48, 48);
+    if (key) silCache[key] = cv;
+    return cv;
+  }
+  // 盤面事件：招財貓（正面坐姿、朱色）與四種限時目標
+  const EV_SIL = {
+    neko(k, w) {
+      k.ell(24, 33, 13, 11.5); k.ell(24, 18, 11.5, 9.5);
+      k.poly([[13.5, 15], [14.5, 4.5], [21, 10]]); k.poly([[34.5, 15], [33.5, 4.5], [27, 10]]);
+      k.turn(36.5, 20, 0.15 + w, () => k.box(-3.6, -15, 7.2, 16, 3.6));
+      k.box(9, 41, 30, 5, 2);
+      k.cut.arc(19.5, 18.5, 2.4, Math.PI * 1.1, Math.PI * 1.9, 1.6); k.cut.arc(28.5, 18.5, 2.4, Math.PI * 1.1, Math.PI * 1.9, 1.6);
+      k.cut.line([[13, 26.5], [35, 26.5]], 2.2);
+      k.cut.dot(24, 30, 2.6);
+      k.cut.ell(24, 36.5, 5.5, 3.4); k.ell(24, 36.5, 3.6, 1.8);
+    },
+    kin(k, t) {
+      for (let i = 0; i < 8; i++) k.turn(24, 24, i * Math.PI / 4 + t, () => k.poly([[-2.4, -14], [2.4, -14], [0, -21]]));
+      k.dot(24, 24, 12); k.cut.box(20.5, 20.5, 7, 7, 1); k.cut.arc(24, 24, 9.5, 0, Math.PI * 2, 1.2);
+    },
+    koban(k, t) {
+      k.ell(24, 24, 11, 16);
+      for (let i = -2; i <= 2; i++) k.cut.line([[17, 24 + i * 4], [31, 24 + i * 4]], 1.1);
+      k.cut.box(20.5, 9.5, 7, 5, 1); k.cut.box(20.5, 33.5, 7, 5, 1); k.dot(24, 12, 1.5); k.dot(24, 36, 1.5);
+      const sc = 0.6 + 0.4 * Math.sin(t * 4); k.star(40, 8, 4 * sc, 0.3); k.star(8, 38, 3 * sc, 0.3);
+    },
+    tsuchi(k, t) {
+      k.turn(24, 26, Math.sin(t * 3) * 0.25, () => {
+        k.box(-12, -16, 24, 15, 4); k.box(-2.5, -2, 5, 20, 2);
+        k.cut.dot(-6, -8.5, 3.2); k.cut.dot(6, -8.5, 3.2); k.dot(-6, -8.5, 1.4); k.dot(6, -8.5, 1.4);
+        k.cut.line([[-12, -12], [12, -12]], 1);
+      });
+      const sc = 0.5 + 0.5 * Math.sin(t * 5); k.star(39, 9, 4.5 * sc + 1, 0.3); k.star(9, 12, 3 * sc + 1, 0.3);
+    },
+    hoshi(k, t) {
+      k.turn(24, 24, Math.sin(t * 2) * 0.12, () => k.star(0, 0, 17, 0.48));
+      k.cut.dot(24, 25, 5); k.dot(24, 25, 3);
+      for (let i = 0; i < 4; i++) { const a = t * 1.6 + i * Math.PI / 2; k.dot(24 + Math.cos(a) * 21, 24 + Math.sin(a) * 21, 1.6); }
+    }
+  };
+  const EV_COL = { neko: '#a82b24', kin: '#c9871a', koban: '#c9871a', tsuchi: '#a82b24', hoshi: '#c9871a' };
+  // ★3 改裝分支：每個分支一張剪影（花札版型，白色印在紅／藍底上）
+  const BRANCH_SIL = {
+    gold_a(k) { [0, 1, 2, 3].forEach(i => { k.ell(24, 38 - i * 7, 14 - i, 5); k.cut.line([[11 + i, 38 - i * 7], [37 - i, 38 - i * 7]], 1); }); k.ell(24, 10, 10, 4.5); k.cut.box(21.5, 8.5, 5, 3, 0.5); },
+    gold_b(k) { k.box(10, 30, 28, 8, 2); k.box(16, 38, 16, 6, 1); k.poly([[6, 30], [42, 30], [38, 26], [10, 26]]); [[10, 12, 4], [24, 6, 4.5], [38, 13, 4], [17, 19, 3], [32, 20, 3]].forEach(([x, y, rr]) => { k.dot(x, y, rr); k.cut.box(x - rr * 0.35, y - rr * 0.35, rr * 0.7, rr * 0.7, 0.3); }); },
+    mult_a(k) { k.dot(24, 26, 17); k.cut.dot(24, 26, 12.5); k.dot(24, 26, 10); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; k.cut.dot(24 + Math.cos(a) * 15, 26 + Math.sin(a) * 15, 1.1); } k.cut.arc(24, 26, 5, 0, Math.PI * 1.3, 2.2); k.turn(9, 7, 0.8, () => k.box(-2, -2, 4, 16, 2)); k.turn(39, 7, -0.8, () => k.box(-2, -2, 4, 16, 2)); k.dot(5, 4, 3); k.dot(43, 4, 3); },
+    mult_b(k) { k.dot(15, 26, 11); k.cut.dot(15, 26, 7.5); k.dot(15, 26, 5.5); [9, 15, 21].forEach((rr, i) => k.arc(24, 26, rr, -0.6, 0.6, 2.6 - i * 0.4)); k.dot(44, 14, 3.4); k.line([[34, 22], [40, 17]], 1.6); },
+    split_a(k) { for (let i = 0; i < 8; i++) k.turn(24, 22, i * Math.PI / 4, () => k.poly([[0, 0], [5, -15], [11, -9]])); k.cut.dot(24, 22, 3.5); k.dot(24, 22, 2); k.box(22.5, 26, 3, 18, 1); },
+    split_b(k) { for (let i = 0; i < 6; i++) k.turn(20, 22, i * Math.PI / 3, () => k.poly([[0, 0], [4, -12], [9, -7]])); k.cut.dot(20, 22, 2.8); k.box(18.5, 25, 3, 19, 1); k.arc(28, 22, 15, -1.2, 0.9, 2.4); k.arc(28, 22, 10, -1.0, 0.6, 2); k.poly([[40, 12], [44, 8], [44, 14]]); },
+    piggy_a(k) { k.ell(24, 27, 16, 17); k.cut.ell(24, 21, 9, 7); k.dot(20, 21, 2.4); k.dot(28, 21, 2.4); k.cut.arc(24, 36, 8, 0.2, Math.PI - 0.2, 2); k.cut.line([[10, 30], [16, 28]], 1.4); k.cut.line([[38, 30], [32, 28]], 1.4); },
+    piggy_b(k) { k.ell(22, 27, 15, 16); k.cut.ell(22, 21, 8.5, 6.5); k.dot(18.5, 21, 2.4); k.cut.arc(25.5, 21, 2.2, 0, Math.PI * 2, 1); k.cut.arc(22, 35, 7, 0.2, Math.PI - 0.2, 2); k.cut.line([[9, 30], [14, 28]], 1.3); k.cut.line([[35, 30], [30, 28]], 1.3); k.star(41, 8, 6, 0.35); k.line([[35, 14], [38, 11]], 1.6); },
+    magnet_a(k) { k.arc(20, 22, 12, Math.PI, 0, 7); k.box(8, 22, 7, 10, 1); k.box(25, 22, 7, 10, 1); k.cut.box(8, 28, 7, 2, 0); k.cut.box(25, 28, 7, 2, 0); k.dot(38, 36, 7); k.cut.box(36, 34, 4, 4, 0.5); },
+    magnet_b(k) { k.arc(24, 26, 10, Math.PI, 0, 6); k.box(14, 26, 6, 9, 1); k.box(28, 26, 6, 9, 1); [16, 21].forEach((rr, i) => k.arc(24, 26, rr, Math.PI * 1.08, Math.PI * 1.92, 2 - i * 0.4)); k.dot(6, 40, 2.4); k.dot(42, 40, 2.4); },
+    recycle_a(k) { k.arc(24, 24, 13, -0.3, Math.PI * 1.6, 5); k.poly([[31, 6], [40, 13], [29, 16]]); k.box(21.5, 17, 5, 14, 1); k.box(17, 21.5, 14, 5, 1); },
+    recycle_b(k) { k.arc(18, 24, 10, -0.4, Math.PI * 1.5, 4); k.poly([[22, 10], [29, 15], [20, 17]]); k.arc(30, 24, 10, Math.PI - 0.4, Math.PI * 2.5, 4); k.poly([[26, 38], [19, 33], [28, 31]]); },
+    gong_a(k) { k.box(5, 5, 38, 4, 1); k.box(5, 5, 4, 39, 1); k.box(39, 5, 4, 39, 1); k.line([[18, 9], [18, 13]], 1.4); k.line([[30, 9], [30, 13]], 1.4); k.dot(24, 26, 13); k.cut.dot(24, 26, 9); k.dot(24, 26, 5); },
+    gong_b(k) { k.dot(18, 26, 12); k.cut.dot(18, 26, 8); k.dot(18, 26, 4.5); k.poly([[34, 6], [44, 6], [37, 18], [43, 18], [30, 40], [34, 23], [28, 23]]); },
+    abacus_a(k) { k.box(5, 10, 28, 28, 3); k.cut.box(9, 14, 20, 20, 1); k.box(9, 21, 20, 2, 0); [12.5, 19, 25.5].forEach(x => { k.box(x - 0.6, 14, 1.2, 20, 0); k.dot(x, 17, 2.6); k.dot(x, 27, 2.6); k.dot(x, 31, 2.6); }); k.dot(39, 33, 7); k.cut.box(37, 31, 4, 4, 0.5); },
+    abacus_b(k) { k.box(2, 14, 44, 20, 3); k.cut.box(5, 17, 38, 14, 1); k.box(5, 21.5, 38, 1.6, 0); for (let x = 8; x <= 40; x += 5.3) { k.box(x - 0.5, 17, 1, 14, 0); k.dot(x, 19.3, 2); k.dot(x, 25.5, 2); k.dot(x, 28.5, 2); } },
+    fan_a(k) { k.poly([[24, 40], [4, 16], [10, 9], [18, 5], [30, 5], [38, 9], [44, 16]]); k.cut.arc(24, 40, 18, Math.PI * 1.2, Math.PI * 1.8, 1.5); for (let i = 1; i < 6; i++) { const a = Math.PI * (1.2 + 0.6 * i / 6); k.cut.line([[24 + Math.cos(a) * 20, 40 + Math.sin(a) * 20], [24 + Math.cos(a) * 33, 40 + Math.sin(a) * 33]], 1.1); } k.dot(24, 40, 3); },
+    fan_b(k) { k.poly([[16, 40], [2, 22], [7, 15], [14, 11], [24, 11], [30, 15]]); for (let i = 1; i < 5; i++) { const a = Math.PI * (1.25 + 0.5 * i / 5); k.cut.line([[16 + Math.cos(a) * 14, 40 + Math.sin(a) * 14], [16 + Math.cos(a) * 26, 40 + Math.sin(a) * 26]], 1); } [[30, 22, 44], [32, 29, 46], [30, 36, 42]].forEach(([x, y, x2]) => k.line([[x, y], [x2, y]], 2.2)); k.arc(43, 25, 3, -Math.PI / 2, Math.PI / 2, 2); },
+    lantern_a(k) { k.box(16, 4, 16, 4, 1); k.box(16, 40, 16, 4, 1); k.ell(24, 24, 15, 16); for (let i = -2; i <= 2; i++) k.cut.line([[11, 24 + i * 5], [37, 24 + i * 5]], 0.9); [[18, 17], [30, 17], [24, 27], [16, 30], [32, 30]].forEach(([x, y]) => { k.cut.ell(x, y, 2.6, 1.6); k.dot(x, y, 0.9); }); },
+    lantern_b(k) { k.box(17, 16, 14, 3, 1); k.box(17, 42, 14, 3, 1); k.ell(24, 30, 11, 12); k.cut.ell(24, 30, 4, 6); k.poly([[24, 0], [29, 9], [27, 14], [21, 14], [19, 9]]); k.cut.poly([[24, 6], [26, 11], [22, 11]]); },
+    torii_a(k) { k.poly([[1, 9], [47, 9], [44, 15], [4, 15]]); k.box(7, 18, 34, 4, 0.5); k.box(22, 14, 4, 5, 0); k.box(10, 14, 5, 32, 1); k.box(33, 14, 5, 32, 1); },
+    torii_b(k) { [[0, 1], [9, 0.75], [16, 0.55]].forEach(([dx, sc]) => { const x = 4 + dx * 1.6, w = 40 * sc, y = 10 + dx * 0.6; k.box(x, y, w, 3 * sc + 1, 0.5); k.box(x + w * 0.15, y, 3 * sc + 0.5, 32 * sc, 0.5); k.box(x + w * 0.8, y, 3 * sc + 0.5, 32 * sc, 0.5); }); },
+    omikuji_a(k) { k.poly([[14, 18], [34, 18], [32, 44], [16, 44]]); k.cut.line([[16, 24], [32, 24]], 1.4); k.cut.line([[16.5, 38], [31.5, 38]], 1.4); k.turn(26, 18, 0.25, () => k.box(-2, -16, 4, 18, 1)); k.star(38, 6, 5, 0.35); k.star(12, 9, 3.5, 0.35); },
+    omikuji_b(k) { k.box(14, 14, 20, 30, 4); k.poly([[14, 18], [24, 8], [34, 18]]); k.cut.box(18, 22, 12, 14, 2); k.box(20.5, 24, 7, 10, 1); k.arc(24, 7, 4, Math.PI * 0.9, Math.PI * 2.1, 2); k.line([[22, 9], [19, 15]], 1.6); k.line([[26, 9], [29, 15]], 1.6); },
+    saisen_a(k) { k.poly([[5, 24], [43, 24], [39, 44], [9, 44]]); k.cut.box(9, 24, 30, 6, 0); for (let x = 11; x <= 37; x += 5) k.box(x - 0.8, 24, 1.6, 6, 0); [[16, 8], [26, 4], [34, 12], [22, 15]].forEach(([x, y]) => { k.dot(x, y, 3.6); k.cut.box(x - 1.2, y - 1.2, 2.4, 2.4, 0.2); }); },
+    saisen_b(k) { k.poly([[5, 20], [43, 20], [39, 42], [9, 42]]); k.cut.box(9, 20, 30, 6, 0); for (let x = 11; x <= 37; x += 5) k.box(x - 0.8, 20, 1.6, 6, 0); k.cut.box(18, 30, 12, 8, 1); k.box(20.5, 32.5, 7, 3, 0.5); k.arc(24, 10, 6, Math.PI, 0, 3); k.box(16, 10, 16, 9, 1.5); k.cut.dot(24, 14, 1.6); },
+    dohyo_a(k) { k.ell(24, 38, 21, 7); k.cut.ell(24, 37, 15, 4.5); k.ell(24, 37, 13, 3.5); k.dot(24, 12, 5); k.ell(24, 24, 9, 8); k.box(14, 22, 4, 9, 2); k.box(30, 22, 4, 9, 2); k.cut.box(15, 27, 18, 3, 0); },
+    dohyo_b(k) { k.ell(30, 38, 16, 6); k.cut.ell(30, 37, 11, 3.6); k.turn(16, 20, -0.15, () => { k.box(-8, -6, 14, 16, 5); [-6, -2, 2].forEach(x => k.box(x, -13, 3.2, 9, 1.6)); k.box(5, -2, 4, 8, 2); }); k.line([[25, 20], [42, 20]], 2.6); k.poly([[42, 15], [47, 20], [42, 25]]); }
+  };
+
   const uiIconCv = {}, uiIconUrl = {};
   // 畫布版（盤面上用），col 不給就是黑色剪影
   function uiIconCanvas(id, col) {
@@ -10298,6 +10382,8 @@
 
   function launchFromPlunger(power, owner = 0, valMult = 1) {
     if (!run || run.gameOver || run.dropsLeft <= 0 || !draftModal.classList.contains('hidden')) return;
+    maybeSpawnBoardEv();
+    const kobanAdd = (!run.vs && run.kobanBuff) || 0;
     if (run.vs) {
       if (run.vs.phase !== 'play' || run.vs.drops[owner] <= 0) return;
       run.vs.drops[owner] -= 1;
@@ -10318,6 +10404,7 @@
       val: m.baseVal
         + Math.floor((run.stage && run.stage.ch ? run.stage.ch : 0) * 1.5)
         + (run.eventBaseValBonus || 0)
+        + kobanAdd
         + (!run.vs && hasArtifactSet('folk') ? 3 : 0)
         + (run.mutator && run.mutator.id === 'hot_brass' ? 2 : 0)
         + (m.id === 'shogun' ? Object.values(run.relicLevels || {}).reduce((a, b) => a + b, 0) * 6 : 0)
@@ -14141,7 +14228,9 @@
     const mutTulipBonus = (run.mutator && run.mutator.id === 'tulip_bloom') ? 2 : (run.mutator && run.mutator.id === 'lucky_wind') ? 1 : 0;
     run.wrenchLeft = 1 + (upNow().wrenchUses || 0) + (run.marble.id === 'brass' ? 1 : 0) + craftSetBonus + mutPullBonus + relicLv('kugi_nuki');
     run.pegs.forEach(p => { if (p.pulled) p.pulled = false; }); // 拔掉的細釘下一波復原
-    run.saisenPot = 0;
+    run.saisenPot = run.pegs.some(q => q.type === 'saisen' && brB(q)) ? Math.floor((run.saisenPot || 0) / 2) : 0;
+    run.boardEv = null;
+    run.kobanBuff = 0;
     run.nudgesLeft = 2 + (upNow().nudgeCap || 0) + relicLv('oni_gawara') + ((run.week && run.week.rule.nudges) || 0);
     if (run.week && run.week.rule.waveParts) weekGiveParts(run.inventory, run.week.rule.waveParts);
     run.edgeSpringsLeft = [upNow().edgeSpring || 0, upNow().edgeSpring || 0];
@@ -14460,7 +14549,7 @@
         const mdx = p.x - b.x;
         const mdy = p.y - b.y;
         const md = Math.hypot(mdx, mdy);
-        const magReach = 92 + upg('magnetField') * 26;
+        const magReach = (92 + upg('magnetField') * 26) * (brB(p) ? 1.5 : 1);
         const magPull = 400 + upg('magnetField') * 90;
         if (md < magReach && md > b.r + p.r + 4) {
           const upScale = mdy < 0 ? 0.35 : 1;
@@ -14476,12 +14565,15 @@
       // 直接跳過省掉 Math.hypot；結果和原本逐一計算完全相同，伺服器重跑才跑得進時間上限
       if (dx >= minD || dx <= -minD || dy >= minD || dy <= -minD) continue;
       const dist = Math.hypot(dx, dy);
-      if (p.type === 'torii') { // 朱鳥居：不碰撞，第一次穿過才算
-        if (dist < minD && !b.pegHits[p.id]) {
-          b.pegHits[p.id] = 1;
+      if (p.type === 'torii') { // 朱鳥居：不碰撞，第一次穿過才算（★3 乙「千本鳥居」可算 2 次）
+        const inside = dist < minD;
+        const wasIn = b.toriiIn && b.toriiIn[p.id];
+        (b.toriiIn || (b.toriiIn = {}))[p.id] = inside;
+        if (inside && !wasIn && (b.pegHits[p.id] || 0) < (brB(p) ? 2 : 1)) {
+          b.pegHits[p.id] = (b.pegHits[p.id] || 0) + 1;
           b.combos += 1;
           p.flash = 10;
-          const tm = goldMul(p, p.level === 3 ? 2.0 : p.level === 2 ? 1.7 : 1.45);
+          const tm = goldMul(p, p.level === 3 ? (brA(p) ? 2.35 : 2.0) : p.level === 2 ? 1.7 : 1.45);
           b.val = Math.min(9999, Math.round(b.val * tm));
           addPopup(p.x, p.y, `${L('鳥居', '鳥居', 'TORII')} x${tm}`, '#a82b24');
           sfxBrassPin(b.combos + 4);
@@ -14497,7 +14589,7 @@
         b.y = p.y + ny * minD;
 
         const dot = b.vx * nx + b.vy * ny;
-        const bounce = p.type === 'mult' || p.type === 'raiko' ? 1.16 : m.bounce;
+        const bounce = p.type === 'mult' || p.type === 'raiko' ? (brB(p) ? 1.45 : 1.16) : m.bounce;
         b.vx = (b.vx - 2 * dot * nx) * bounce + (simRand() - 0.5) * 16;
         b.vy = (b.vy - 2 * dot * ny) * bounce;
         if (ny < -0.94 && Math.abs(nx) < 0.12) {
@@ -14532,10 +14624,11 @@
             run.hammerUsed += 1;
             p.level = (p.level || 1) + 1;
             p.spinVel = 18;
+            if (p.level === 3 && !p.branch) p.branch = 'a';
             addPopup(p.x, p.y - 30, `${L('奪印','奪印','SEAL')} ★${p.level}`, '#a82b24');
           }
 
-          const starMul = (p.level === 3 ? 2.6 : p.level === 2 ? 1.75 : 1) * (p.gold && p.type !== 'basic' ? GOLD_MUL : 1) * partShare(b);
+          const starMul = (p.level === 3 ? 2.6 : p.level === 2 ? 1.75 : 1) * (p.gold && p.type !== 'basic' ? GOLD_MUL : 1) * partShare(b) * (brA(p) && BRANCH_ADD_A.has(p.type) ? 1.35 : 1);
 
           if (p.type !== 'pin') {
             if (run.vs) versusToll(b, p);
@@ -14637,6 +14730,7 @@
             addRunCash(g);
             sfxBrassPin(b.combos);
           } else if (p.type === 'basic') {
+            if (run.boardEv && run.boardEv.pegId === p.id) boardEvPrize(b, run.boardEv);
             const baseGain = (m.id === 'iron' ? 18 : 6) + run.basicBonus;
             addRunCash(baseGain);
             addPopup(p.x, p.y, `+${baseGain + hitAdd}`, INK);
@@ -14654,12 +14748,13 @@
           } else if (p.type === 'gold') {
             const add = Math.round(18 * starMul);
             b.val = Math.min(9999, b.val + add);
+            if (brB(p)) addRunCash(Math.round(14 * starMul));
             addPopup(p.x, p.y, `+${add}`, '#a82b24');
             sfxBrassPin(b.combos + 3);
           } else if (p.type === 'mult') {
-            const multVal = goldMul(p, p.level === 3 ? 2.1 : p.level === 2 ? 1.75 : 1.45);
-            // 單機：同一面太鼓對同一顆珠只倍乘一次，之後只彈飛（以前最多連乘 3 次，★3 一面就 x9）
-            if (run.vs || hitCount === 0) {
+            const multVal = goldMul(p, p.level === 3 ? (brA(p) ? 2.5 : 2.1) : p.level === 2 ? 1.75 : 1.45);
+            // 單機：同一面太鼓對同一顆珠只倍乘一次，之後只彈飛（以前最多連乘 3 次，★3 一面就 x9）；★3 乙「遠鳴」可 2 次
+            if (run.vs || hitCount === 0 || (brB(p) && hitCount === 1)) {
               b.val = Math.min(9999, Math.round(b.val * multVal));
               addPopup(p.x, p.y, `x${multVal}`, '#a82b24');
             }
@@ -14679,8 +14774,8 @@
             }
             sfxBrassPin(b.combos);
           } else if (p.type === 'recycle') {
-            const charges = p.level >= 2 ? 2 : 1;
-            const bonus = Math.round((p.level === 3 ? 45 : p.level === 2 ? 25 : 10) * (p.gold ? GOLD_MUL : 1));
+            const charges = (p.level >= 2 ? 2 : 1) + (brB(p) ? 1 : 0);
+            const bonus = Math.round((p.level === 3 ? 45 : p.level === 2 ? 25 : 10) * (p.gold ? GOLD_MUL : 1) * (brA(p) ? 1.5 : 1));
             // 一顆珠整趟最多重射 charges 次：重射後再撞到只會補到上限，已用掉的不再回來（以前每撞一次就補滿，可無限重射）
             b.recycleLeft = Math.max(b.recycleLeft || 0, charges - (b.recycleUsed || 0));
             b.recycleBonus = Math.max(b.recycleBonus || 0, bonus);
@@ -14691,7 +14786,7 @@
             p.hits += 1;
             sfxWoodThud();
             const deLv = relicLv('daruma_eye');
-            const req = deLv >= 2 ? 2 : deLv === 1 ? 3 : 4;
+            const req = Math.max(1, (deLv >= 2 ? 2 : deLv === 1 ? 3 : 4) - (brB(p) ? 1 : 0));
             if (p.hits >= req) {
               p.hits = 0;
               const boost = Math.round(15 * starMul / partShare(b) * (deLv >= 3 ? 1.5 : 1));
@@ -14704,7 +14799,7 @@
             p.hits += 1;
             sfxBrassPin(b.combos);
             const deLv = relicLv('daruma_eye');
-            const req = deLv >= 2 ? 1 : deLv === 1 ? 2 : 3;
+            const req = Math.max(1, (deLv >= 2 ? 1 : deLv === 1 ? 2 : 3) - (brB(p) ? 1 : 0));
             if (p.hits >= req) {
               p.hits = 0;
               const g = Math.round(90 * starMul * (deLv >= 3 ? 1.5 : 1));
@@ -14715,12 +14810,12 @@
               sfxChinJara();
             }
           } else if (p.type === 'abacus') {
-            const add = Math.round(4 * Math.min(12, b.combos) * starMul);
+            const add = Math.round(4 * Math.min(brB(p) ? 20 : 12, b.combos) * starMul);
             b.val = Math.min(9999, b.val + add);
             addPopup(p.x, p.y, `${L('算盤+', '算盤+', 'ABACUS+')}${add}`, '#5c3419');
             sfxBrassPin(b.combos);
           } else if (p.type === 'fan') {
-            if ((b.totalFanHits || 0) < 3) {
+            if ((b.totalFanHits || 0) < (brB(p) ? 5 : 3)) {
               b.totalFanHits = (b.totalFanHits || 0) + 1;
               b.vy = -480;
               b.vx += (simRand() - 0.5) * 110;
@@ -14733,10 +14828,11 @@
             const roll = simRand();
             const great = p.level === 3 ? 0.42 : p.level === 2 ? 0.36 : 0.30;
             if (roll < great) {
-              b.val = Math.min(9999, Math.round(b.val * 1.6));
-              addPopup(p.x, p.y, L('大吉 x1.6', '大吉 x1.6', 'GREAT x1.6'), '#a82b24');
+              const gm2 = brA(p) ? 1.9 : 1.6;
+              b.val = Math.min(9999, Math.round(b.val * gm2));
+              addPopup(p.x, p.y, `${L('大吉', '大吉', 'GREAT')} x${gm2}`, '#a82b24');
               sfxChinJara();
-            } else if (roll < 0.85) {
+            } else if (roll < 0.85 || brB(p)) {
               const add = Math.round(25 * starMul);
               b.val = Math.min(9999, b.val + add);
               addPopup(p.x, p.y, `${L('吉', '吉', 'GOOD')} +${add}`, '#1c5e48');
@@ -14757,12 +14853,14 @@
             const k = p.level === 3 ? 2.2 : p.level === 2 ? 1.9 : 1.6;
             b.vx = (mid - b.x) * k;
             b.dohyoLv = Math.max(b.dohyoLv || 0, p.level || 1);
+            if (brA(p)) b.dohyoA = true;
+            if (brB(p)) b.val = Math.min(9999, b.val + 30);
             addRunCash(Math.round(5 * starMul));
             addPopup(p.x, p.y, L('押し出し', '押し出し', 'PUSH'), '#5c3419');
             sfxWoodThud();
           } else if (p.type === 'lantern') {
             const gain = Math.round((12 + p.charge) * starMul);
-            p.charge = Math.min(90, p.charge + 6);
+            p.charge = Math.min(brB(p) ? 150 : 90, p.charge + 6);
             addRunCash(gain);
             addPopup(p.x, p.y, `${L('點燈+$', '点灯+$', 'LANTERN+$')}${gain}`, '#c8342b');
             sfxBrassPin(b.combos + 1);
@@ -14777,8 +14875,8 @@
             const motherRate = (p.level >= 3 ? 0.38 : p.level === 2 ? 0.50 : 0.45) * taichiDilute;
             const cloneRate = (p.level >= 3 ? 0.34 : p.level === 2 ? 0.46 : 0.42) * taichiDilute;
             b.val = Math.max(3, Math.round((baseV + (p.level >= 2 ? 2 : 0)) * motherRate));
-            const cloneVal = Math.max(3, Math.round(baseV * cloneRate));
-            const countNew = (p.level >= 3 ? 2 : 1) + (m.id === 'taichi' ? 1 : 0);
+            const cloneVal = Math.max(3, Math.round(baseV * cloneRate * (brB(p) ? 1.35 : 1)));
+            const countNew = (p.level >= 3 ? 2 : 1) + (m.id === 'taichi' ? 1 : 0) + (brA(p) ? 1 : 0);
             for (let cIdx = 0; cIdx < countNew; cIdx++) {
               run.balls.push({
                 owner: b.owner || 0,
@@ -14814,6 +14912,178 @@
   // ---- 零件連動（2026-12-15 使用者：玩起來就只有這樣嗎 → 排零件要像拼圖）----
   // 兩個零件距離夠近就用注連繩連起來；同一顆珠子「接連」撞到相連的零件，連動層數 +1，
   // 每層幣值多 4%（最多 5 層）。指定的七組搭配另有效果。只在單機，對戰盤面不變
+  // ---- ★3 改裝分支（2026-12-15 使用者選）：升到 ★3 時二選一。甲＝本體更強，乙＝換一種玩法。只在單機 ----
+  const BRANCHES = {
+    gold:    { a: ['純金', '+$ 再 x1.35'],            b: ['撒金', '每撞另給現金'] },
+    mult:    { a: ['大太鼓', '倍率 x2.1→x2.5'],        b: ['遠鳴', '彈得更遠，同珠可倍乘 2 次'] },
+    split:   { a: ['千本風車', '多分 1 顆'],            b: ['旋風', '分出的珠幣值 x1.35'] },
+    piggy:   { a: ['大達摩', '爆發賞金 x1.35'],         b: ['開眼', '少撞 1 次就爆'] },
+    magnet:  { a: ['金磁', '現金 x1.35'],              b: ['巨磁', '吸力範圍 x1.5'] },
+    recycle: { a: ['回春', '重射加值 x1.5'],            b: ['輪迴', '重射次數 +1'] },
+    gong:    { a: ['大銅鑼', '全場加值 x1.35'],         b: ['急鳴', '少撞 1 次就響'] },
+    abacus:  { a: ['金算盤', '加值 x1.35'],            b: ['長算', '連擊算到 20'] },
+    fan:     { a: ['金扇', '加值 x1.35'],              b: ['大風', '每珠可吹 5 次'] },
+    lantern: { a: ['百目燈', '燈火 x1.35'],            b: ['長明', '蓄熱上限 90→150'] },
+    torii:   { a: ['大鳥居', '倍率 x2→x2.35'],         b: ['千本鳥居', '每珠可穿 2 次'] },
+    omikuji: { a: ['大大吉', '大吉 x1.6→x1.9'],        b: ['御守', '不會抽到凶'] },
+    saisen:  { a: ['大賽錢', '存款 x1.35'],            b: ['積德', '過波留一半'] },
+    dohyo:   { a: ['大關', '大當倍率再 +3'],           b: ['押出', '推的時候幣值 +$30'] }
+  };
+  const BRANCH_ADD_A = new Set(['gold', 'piggy', 'gong', 'abacus', 'fan', 'lantern', 'saisen', 'magnet']);
+  const brA = p => !!(run && !run.vs && p.level === 3 && p.branch === 'a');
+  const brB = p => !!(run && !run.vs && p.level === 3 && p.branch === 'b');
+  function openBranchPick(peg) {
+    const bd = BRANCHES[peg.type];
+    if (!bd || !run || run.vs) return;
+    const old = document.getElementById('branchModal');
+    if (old) old.remove();
+    const wrap = document.createElement('div');
+    wrap.id = 'branchModal';
+    wrap.className = 'modal branch-modal';
+    const card = document.createElement('div');
+    card.className = 'modal-card';
+    card.innerHTML = `<div class="hanko-seal">★3</div><h2>${escHtml(T(PARTS[peg.type], 'name'))}・${escHtml(L('改裝', '改造', 'Mod'))}</h2>`;
+    const row = document.createElement('div');
+    row.className = 'branch-row';
+    ['a', 'b'].forEach(k => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `branch-pick branch-${k}`;
+      const art = document.createElement('div');
+      art.className = 'branch-art';
+      const sil = BRANCH_SIL[`${peg.type}_${k}`];
+      if (sil) { const cv = silCanvas(sil, '#fff8ea', 0, `br_${peg.type}_${k}`); const im = document.createElement('img'); im.src = cv.toDataURL(); im.alt = ''; art.appendChild(im); }
+      btn.innerHTML = `<small>${k === 'a' ? L('甲', '甲', 'A') : L('乙', '乙', 'B')}</small>`;
+      btn.appendChild(art);
+      btn.insertAdjacentHTML('beforeend', `<b>${escHtml(bd[k][0])}</b><span>${escHtml(bd[k][1])}</span>`);
+      btn.addEventListener('click', () => {
+        peg.branch = k;
+        peg.spinVel = 18;
+        addPopup(peg.x, peg.y - 26, bd[k][0], '#a82b24');
+        sfxChinJara();
+        wrap.remove();
+      });
+      row.appendChild(btn);
+    });
+    card.appendChild(row);
+    wrap.appendChild(card);
+    (eventModal.parentNode || document.body).appendChild(wrap);
+  }
+
+  // ---- 盤面事件（2026-12-15 使用者選）：波中隨機出現限時金釘／走來走去的招財貓，撞到有大獎 ----
+  // 只在單機戰役、每日、無盡；本週名台與對戰不出，免得名台分數要重新校準
+  const BOARD_EV_CHANCE = 0.3;
+  function boardEvOn() { return !!(run && !run.vs && !run.week && !run.coachStep && run.mode !== 'versus'); }
+  function maybeSpawnBoardEv() {
+    if (!boardEvOn() || run.boardEv || Math.random() >= BOARD_EV_CHANCE) return;
+    if (Math.random() < 0.6) {
+      const cands = run.pegs.filter(p => p.type === 'basic' && !p.lucky && p.y > 160 && p.y < H - 150);
+      if (!cands.length) return;
+      const pg = cands[Math.floor(Math.random() * cands.length)];
+      const kind = ['kin', 'koban', 'tsuchi', 'hoshi'][Math.floor(Math.random() * 4)];
+      run.boardEv = { kind, pegId: pg.id, x: pg.x, y: pg.y, life: 14, max: 14 };
+      addPopup(pg.x, pg.y - 26, `${boardEvName(kind)}！`, EV_COL[kind]);
+    } else {
+      const y = 300 + Math.random() * 180;
+      run.boardEv = { kind: 'neko', x: 60 + Math.random() * 60, y, vx: 70 + Math.random() * 30, r: 17, life: 16, max: 16 };
+      addPopup(run.boardEv.x + 30, y - 30, L('招財貓出沒！', '招き猫出現！', 'LUCKY CAT!'), '#a82b24');
+    }
+    sfxBrassPin(6);
+  }
+  function boardEvName(kind) {
+    return kind === 'kin' ? L('限時金釘', '時限金釘', 'Gold Coin')
+      : kind === 'koban' ? L('小判', '小判', 'Koban')
+      : kind === 'tsuchi' ? L('打出小鎚', '打ち出の小槌', 'Lucky Mallet')
+      : kind === 'hoshi' ? L('金星燈', '金星灯', 'Gold Star')
+      : L('招財貓', '招き猫', 'Lucky Cat');
+  }
+  function boardEvPrize(b, ev) {
+    const bill = Math.max(300, currentWaveBill());
+    run.boardEv = null;
+    run.boardEvHits = (run.boardEvHits || 0) + 1;
+    run.rings.push({ x: ev.x, y: ev.y, r: 10, maxR: 110, color: '#fde047', life: 1 });
+    spawnSpark(ev.x, ev.y, '#fde047', 22);
+    run.shake = Math.max(run.shake || 0, 7);
+    run.hitStop = Math.max(run.hitStop || 0, 0.05);
+    triggerHaptic([20, 30, 40]);
+    sfxShowaJackpot(2);
+    if (ev.kind === 'kin') {
+      const g = Math.round(bill * 0.10);
+      addRunCash(g);
+      addPopup(ev.x, ev.y - 20, `${L('金釘', '金釘', 'GOLD')} +$${g}`, '#b8860b');
+    } else if (ev.kind === 'koban') {
+      // 小判：這波之後每顆發射的珠，幣值都多一筆
+      const add = Math.max(10, Math.round(bill * 0.012));
+      run.kobanBuff = (run.kobanBuff || 0) + add;
+      addPopup(ev.x, ev.y - 20, `${L('小判・每珠 +$', '小判・毎玉 +$', 'KOBAN · +$')}${add}`, '#b8860b');
+    } else if (ev.kind === 'tsuchi') {
+      // 打出小鎚：多一顆珠，撞到的這顆幣值 x1.5
+      run.dropsLeft += 1;
+      b.val = Math.min(9999, Math.round(b.val * 1.5));
+      addPopup(ev.x, ev.y - 20, L('小鎚・珠 +1', '小槌・玉 +1', 'MALLET · +1 BALL'), '#a82b24');
+    } else if (ev.kind === 'hoshi') {
+      // 金星燈：中央大當花瓣全開，另給一點現金
+      run.tulipOpen = Math.max(run.tulipOpen || 0, 3);
+      const g = Math.round(bill * 0.04);
+      addRunCash(g);
+      addPopup(ev.x, ev.y - 20, `${L('金星燈・花開', '金星灯・開花', 'STAR · TULIP')} +$${g}`, '#b8860b');
+    } else {
+      const g = Math.round(bill * 0.06);
+      addRunCash(g);
+      b.val = Math.min(9999, b.val * 2);
+      addPopup(ev.x, ev.y - 24, `${L('招財', '招福', 'LUCKY')} x2 +$${g}`, '#a82b24');
+    }
+  }
+  function updateBoardEv(dt) {
+    const ev = run && run.boardEv;
+    if (!ev) return;
+    ev.life -= dt;
+    if (ev.kind === 'neko') {
+      ev.x += ev.vx * dt;
+      if (ev.x < 50) { ev.x = 50; ev.vx = Math.abs(ev.vx); }
+      if (ev.x > CHUTE_X - 50) { ev.x = CHUTE_X - 50; ev.vx = -Math.abs(ev.vx); }
+    }
+    if (ev.life <= 0) run.boardEv = null;
+  }
+  function collideBoardEv(b) {
+    const ev = run.boardEv;
+    if (!ev || ev.kind !== 'neko') return;
+    const dx = b.x - ev.x, dy = b.y - ev.y, d = Math.hypot(dx, dy), minD = b.r + ev.r;
+    if (d >= minD || d < 0.01) return;
+    const nx = dx / d, ny = dy / d;
+    b.x = ev.x + nx * minD; b.y = ev.y + ny * minD;
+    const dot = b.vx * nx + b.vy * ny;
+    if (dot < 0) { b.vx -= 1.9 * dot * nx; b.vy -= 1.9 * dot * ny; }
+    boardEvPrize(b, ev);
+  }
+  function drawBoardEv(c) {
+    const ev = run && run.boardEv;
+    if (!ev) return;
+    const t = performance.now() / 1000;
+    const left = Math.max(0, ev.life / ev.max);
+    c.save();
+    c.translate(ev.x, ev.y);
+    if (ev.kind !== 'neko') {
+      // 限時目標：金色光暈＋剪影＋外圈紅色倒數
+      const pulse = 0.5 + 0.5 * Math.sin(t * 8);
+      const g = c.createRadialGradient(0, 0, 4, 0, 0, 32);
+      g.addColorStop(0, `rgba(253, 224, 71, ${0.5 + pulse * 0.3})`);
+      g.addColorStop(1, 'rgba(253, 224, 71, 0)');
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, 32, 0, Math.PI * 2); c.fill();
+      c.drawImage(silCanvas(EV_SIL[ev.kind], EV_COL[ev.kind], t), -20, -20, 40, 40);
+      c.strokeStyle = '#a82b24'; c.lineWidth = 3.5; c.lineCap = 'round';
+      c.beginPath(); c.arc(0, 0, 25, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * left); c.stroke();
+    } else {
+      // 招財貓：朱色正面剪影、會招手，腳下一道影子與剩餘時間
+      c.fillStyle = 'rgba(0, 0, 0, 0.22)';
+      c.beginPath(); c.ellipse(0, 21, 15, 3.5, 0, 0, Math.PI * 2); c.fill();
+      c.drawImage(silCanvas(EV_SIL.neko, EV_COL.neko, Math.sin(t * 9) * 0.3), -22, -22, 44, 44);
+      c.fillStyle = 'rgba(36, 25, 18, 0.25)'; c.fillRect(-14, 25, 28, 3);
+      c.fillStyle = '#a82b24'; c.fillRect(-14, 25, 28 * left, 3);
+    }
+    c.restore();
+  }
+
   const LINK_D = 125;
   const LINK_RECIPES = [
     { a: 'gold',    b: 'abacus',  zh: '帳房',   ja: '帳場',   en: 'Counting House', tip: ['幣值 +$40', '玉価値 +$40', '+$40 value'] },
@@ -14980,6 +15250,7 @@
     const boss = currentBoss();
 
     run.bulbTimer += dt * (run.tulipOpen > 0 ? 10 : 3);
+    updateBoardEv(dt * spd);
     if (run.tulipCd > 0) run.tulipCd = Math.max(0, run.tulipCd - dt);
     if (run.nudgeCd > 0) run.nudgeCd = Math.max(0, run.nudgeCd - dt);
     if (run.nudgeKickX) {
@@ -15355,6 +15626,7 @@
           }
 
           collidePegs(b, m, subDt, comboExtra);
+          if (run.boardEv) collideBoardEv(b);
         }
 
         // Subtle golden flash on center jackpot dive without slowing framerate
@@ -15415,7 +15687,7 @@
           if (slotIdx === 2) {
             run.jackpotsHit += 1;
             if (b.dohyoLv) { // 土俵推過的珠子進中央：倍率再加
-              const dAdd = b.dohyoLv === 3 ? 10 : b.dohyoLv === 2 ? 7 : 5;
+              const dAdd = (b.dohyoLv === 3 ? 10 : b.dohyoLv === 2 ? 7 : 5) + (b.dohyoA ? 3 : 0);
               mult += dAdd;
               addPopup(b.x, H - 118, `${L('土俵', '土俵', 'SUMO')} +x${dAdd}`, '#5c3419');
             }
@@ -15973,6 +16245,7 @@
     });
 
     drawPartLinks(ctx);
+    drawBoardEv(ctx);
 
     // Shockwave rings
     run.rings.forEach(rg => {
@@ -16008,6 +16281,16 @@
         ctx.restore();
       }
       drawShowaPeg(ctx, p.type, p.x, p.y, rad, th, p.hits, p.spin, hasStock, p.level || 1, p.dir || 1);
+      if (p.level === 3 && p.branch && !run.vs) {
+        // ★3 改裝分支小牌：甲朱紅、乙深綠
+        ctx.save();
+        ctx.fillStyle = p.branch === 'a' ? '#a82b24' : '#1c5e48';
+        ctx.strokeStyle = '#fff8ea'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(p.x + p.r - 2, p.y - p.r - 6, 15, 13, 3); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff8ea'; ctx.font = '900 10px "Noto Serif TC", serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(p.branch === 'a' ? L('甲', '甲', 'A') : L('乙', '乙', 'B'), p.x + p.r + 5.5, p.y - p.r + 1);
+        ctx.restore();
+      }
       if (p.type === 'saisen' && run.saisenPot > 0) {
         ctx.save();
         ctx.font = '900 12px "Noto Serif TC", serif';
@@ -16664,6 +16947,7 @@
         run.inventory[peg.type] = (run.inventory[peg.type] || 0) + refund;
         peg.type = 'empty';
         peg.level = 1;
+        peg.branch = null;
         peg.hits = 0;
         peg.charge = 0;
         run.wrenchLeft -= 1;
@@ -16702,6 +16986,7 @@
     peg.type = run.selectedPeg;
     if (peg.type === 'plank') peg.dir = peg.x < 278 ? 1 : -1;
     peg.level = 1;
+    peg.branch = null;
     peg.hits = 0;
     peg.charge = 0;
     peg.spin = 0;

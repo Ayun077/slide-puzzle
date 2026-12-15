@@ -4496,3 +4496,28 @@ html[data-lang="en"] .dm-tag b, html[data-lang="en"] .dm-plate b { writing-mode:
 .region-arrival-stamp.bill .arrival-badge { background: #c8342b; color: #fff8ea; font-size: 11px; }
 .region-arrival-stamp.bill strong { font-size: 26px; letter-spacing: 1px; }
 .region-arrival-stamp.bill small { font-size: 12px; }
+
+/* ★3 改裝二選一 */
+.branch-modal .modal-card { max-width: 340px; }
+.branch-modal h2 { margin: 4px 0 10px; }
+.branch-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.branch-pick {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 12px 8px 14px; border: 2px solid #241912; border-radius: 6px;
+  background: #f3e6cb; color: #241912; font-family: var(--font-body); cursor: pointer;
+  box-shadow: 0 3px 0 #241912;
+}
+.branch-pick small { font-size: 11px; font-weight: 700; background: #241912; color: #f0d078; padding: 0 8px; border-radius: 3px; }
+.branch-pick b { font-family: var(--font-display); font-size: 22px; color: #a82b24; line-height: 1.2; }
+.branch-pick span { font-size: 12.5px; line-height: 1.35; }
+.branch-pick.branch-b b { color: #1c5e48; }
+.branch-pick:active { transform: translateY(2px); box-shadow: 0 1px 0 #241912; }
+
+/* ★3 改裝：花札版型（使用者選 D）——深色框、紅／藍畫面、白色剪影 */
+.branch-pick { background: #1a120c; border-color: #1a120c; color: #f3e6cb; padding: 6px 6px 10px; box-shadow: 0 3px 0 #000; }
+.branch-pick small { background: #f0d078; color: #241912; }
+.branch-pick .branch-art { width: 100%; background: #c8342b; border-radius: 3px; padding: 6px 0; display: flex; justify-content: center; }
+.branch-pick.branch-b .branch-art { background: #2d5f8a; }
+.branch-pick .branch-art img { width: 64px; height: 64px; display: block; }
+.branch-pick b, .branch-pick.branch-b b { color: #f0d078; margin-top: 2px; }
+.branch-pick span { color: #f3e6cb; }
