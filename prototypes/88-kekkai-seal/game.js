@@ -452,6 +452,7 @@
   let errorFlashCells = new Set();
   const SEAL_SEEN_KEY = 'kekkai_seal_daily_seal_seen_v1';
   const BLIND_SEEN_KEY = 'kekkai_seal_blind_v1'; // 每日與夜巡「發動才揭曉」的說明
+  const NIGHT_HOW_SEEN_KEY = 'kekkai_seal_night_how_v1'; // 夜巡玩法卡看過沒有
   const TUTORIAL_SEEN_KEY = 'kekkai_seal_tutorial_v1';
   const COACH2_SEEN_KEY = 'kekkai_seal_coach2_v1'; // 第 2 話的推理帶路
   const HOME_CAT_COACH_KEY = 'kekkai_seal_homecat_v1'; // 主頁墨丸的互動教學
@@ -3070,7 +3071,8 @@
       const f = levelFeatures(l);
       for (const k of Object.keys(f)) if (f[k]) known.add(k);
     }
-    const feat = levelFeatures(lvl);
+    // 搭檔的本領藏在進度列裡，第一次夜巡先講在哪裡用
+    const feat = { team: isEndlessMode && !!endlessRun.partner, ...levelFeatures(lvl) };
     if (story && currentLevelIdx === 2 && !clearedSet.has(lvl.id)) feat.hint = true;
     tipQueue = Object.keys(feat).filter((k) => feat[k] && !known.has(k));
   }
@@ -3081,6 +3083,8 @@
     switch (key) {
       case 'hint':
         return { msg: '接下來換你自己推。看不出來就按「天眼通」，它會告訴你下一格和原因。前 5 話不限次數。', spot: 'hint' };
+      case 'team':
+        return { msg: '搭檔跟來了。點上面發光的頭像，就能用牠的本領。', spot: 'team' };
       case 'torii':
         return { msg: '新東西：鳥居。紅線一定要走這條邊，所以鳥居兩側的格子，一個圈、一個不圈。鳥居在盤面最外緣的話，裡面那格一定要圈。', edges: lvl.fixedEdges };
       case 'water':
@@ -3154,6 +3158,7 @@
     castBtn.classList.toggle('tut-spotlight', spot === 'cast');
     hintBtn.classList.toggle('tut-spotlight', spot === 'hint');
     yokaiRuleBar.classList.toggle('tut-spotlight', spot === 'rule');
+    nightTeam.classList.toggle('tut-spotlight', spot === 'team');
     if (!st) return null;
     tutStepBadge.textContent = st.badge;
     if (tutMsg.dataset.zh !== st.msg) {
@@ -4258,7 +4263,7 @@
   // Esc 關掉可直接關的彈窗（法則、百鬼錄、紅線事務所、御朱印帳、夜巡出發）；劇情、勝負結算等要做選擇的不處理
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    const ESC_CLOSE = [['rulesOverlay', 'closeRulesBtn'], ['levelsOverlay', 'closeLevelsBtn'], ['shrineOverlay', 'closeShrineBtn'], ['stampOverlay', 'closeStampBtn'], ['partnerOverlay', 'closePartnerBtn'], ['fuBookOverlay', 'closeFuBookBtn'], ['nightOverlay', 'closeNightBtn']];
+    const ESC_CLOSE = [['rulesOverlay', 'closeRulesBtn'], ['levelsOverlay', 'closeLevelsBtn'], ['shrineOverlay', 'closeShrineBtn'], ['stampOverlay', 'closeStampBtn'], ['partnerOverlay', 'closePartnerBtn'], ['fuBookOverlay', 'closeFuBookBtn'], ['nightHowOverlay', 'closeNightHowBtn'], ['nightOverlay', 'closeNightBtn']];
     for (const [oid, bid] of ESC_CLOSE) {
       const o = document.getElementById(oid);
       const b = document.getElementById(bid);
@@ -6190,6 +6195,7 @@
   const forkOverlay = nid('forkOverlay');
   const partnerOverlay = nid('partnerOverlay');
   const fuBookOverlay = nid('fuBookOverlay');
+  const nightHowOverlay = nid('nightHowOverlay');
   const lampOverlay = nid('lampOverlay');
   const dawnOverlay = nid('dawnOverlay');
   let nightStartSel = 1;
@@ -6270,7 +6276,24 @@
     nightPartnerSel = sealed.has(meta.endless.lastPartner) ? meta.endless.lastPartner : (sealed.has('chochin') ? 'chochin' : [...sealed][0] || null);
     renderNightPanel();
     nightOverlay.classList.add('open');
+    if (!seenFlag(NIGHT_HOW_SEEN_KEY)) openNightHow();
   }
+
+  // ---------- 玩法 ----------
+  function openNightHow() {
+    setFlag(NIGHT_HOW_SEEN_KEY);
+    const rows = [
+      [lampEl(0, true, false), '巡九夜', '每過三夜，點亮一盞燈'],
+      [Art.skill('hi'), '靈火', '失誤滅 1 盞，滅光結束，點燈會補'],
+      [Art.fu('kanpeki'), '夜符', '出發和點燈時挑一張，整趟有效'],
+      [yokaiPic('chochin'), '幫手', '搭檔有本領可用；零失誤封住的妖怪，也會跟來幫一次'],
+      [Art.fu('yoku'), '收工', '點燈後收工全拿，靈火滅光剩一半']
+    ];
+    nid('nightHowList').innerHTML = rows.map(([pic, name, text]) => `<div class="nt-how-row"><span class="pic">${pic}</span><div><b>${name}</b><span>${text}</span></div></div>`).join('');
+    nightHowOverlay.classList.add('open');
+  }
+  nid('nightHelpBtn').addEventListener('click', openNightHow);
+  ['closeNightHowBtn', 'nightHowOk'].forEach((id) => nid(id).addEventListener('click', () => nightHowOverlay.classList.remove('open')));
 
   nid('nightTiers').addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-tier]');
@@ -6468,7 +6491,7 @@
     fuBookOverlay.classList.add('open');
   });
   nid('closeFuBookBtn').addEventListener('click', () => fuBookOverlay.classList.remove('open'));
-  [partnerOverlay, fuBookOverlay].forEach((o) => o.addEventListener('click', (ev) => { if (ev.target === o) o.classList.remove('open'); }));
+  [partnerOverlay, fuBookOverlay, nightHowOverlay].forEach((o) => o.addEventListener('click', (ev) => { if (ev.target === o) o.classList.remove('open'); }));
 
   // ---------- 途中：進度列、隊伍、本領 ----------
   function updateNightStrip() {

@@ -3632,5 +3632,14 @@
  "扛木頭": "Log Carrier",
  "左右連圈剛好 4 格長": "Its left-right run is exactly 4",
  "山童肩上扛著一根 4 格長的木頭：含牠自己在內，左右連在一起的圈內格剛好要 4 格，不能更長也不能更短。": "Yamawaro carries a log 4 cells long: counting its own cell, the unbroken run of inside cells to its left and right must be exactly 4, no longer and no shorter.",
- "木頭 {0}／4": "Log {0}/4"
+ "木頭 {0}／4": "Log {0}/4",
+ "夜巡玩法": "How It Works",
+ "巡九夜": "Nine nights",
+ "每過三夜，點亮一盞燈": "Every three nights, you light a lantern",
+ "失誤滅 1 盞，滅光結束，點燈會補": "Each mistake puts one out. Lose them all and it ends. Lanterns restore them",
+ "出發和點燈時挑一張，整趟有效": "Pick one at the start and at each lantern. It lasts the whole patrol",
+ "幫手": "Helpers",
+ "搭檔有本領可用；零失誤封住的妖怪，也會跟來幫一次": "Your partner has a skill to use. Yokai you seal without a mistake also tag along and help once",
+ "點燈後收工全拿，靈火滅光剩一半": "Leave after a lantern and keep it all. Run out of flames and keep half",
+ "搭檔跟來了。點上面發光的頭像，就能用牠的本領。": "Your partner came along. Tap the glowing portrait above to use its skill."
 }
