@@ -4590,11 +4590,31 @@ html[data-lang="en"] .dm-tag b, html[data-lang="en"] .dm-plate b { writing-mode:
 .ks-shelf.done footer span { background: #fff8ea; border-color: #a82b24; color: #a82b24; }
 .ks-shelf header em { margin-left: 10px; margin-right: auto; padding: 2px 8px; font-style: normal; font-size: 13px; font-weight: 900; color: #a82b24; border: 2px solid #a82b24; border-radius: 3px; transform: rotate(-4deg); }
 
+/* 拍台：左右大圓鈕，中間名稱＋燈號（使用者選 B） */
+.nudge-deck { height: 66px; align-items: center; justify-content: space-between; padding: 0 12px; }
+.nudge-btn, .nudge-btn.live, .nudge-btn.aim, .nudge-btn:disabled { flex: none; width: 62px; height: 56px; border: 3px solid #160e0a; border-radius: 50%; }
+.nudge-btn { background: #6b3a1f; box-shadow: 0 5px 0 #3a1c0d, 0 0 0 3px #c9973b; top: -3px; }
+.nudge-btn.live { background: #c8342b; box-shadow: 0 5px 0 #6f1813, 0 0 0 3px #f0d078; }
+.nudge-btn.aim { background: #f0c649; box-shadow: 0 5px 0 #b9861f, 0 0 0 3px #fff3c0, 0 0 14px rgba(253, 224, 71, 0.75); }
+.nudge-btn:disabled { background: #33221a; box-shadow: 0 5px 0 #1a100b, 0 0 0 3px #5c4632; }
+.nudge-btn:active:not(:disabled), .nudge-btn.hit { transform: translateY(5px); box-shadow: 0 0 0 #3a1c0d, 0 0 0 3px #f0d078; }
+.nudge-btn::after { content: ""; position: absolute; inset: -8px -14px; }
+.nudge-btn .ui-ico { width: 34px; height: 34px; }
+.nudge-count, .nudge-count.tilt { flex: 1; height: 100%; gap: 7px; background: none; border: 0; cursor: pointer; }
+.nudge-name { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; color: #e6d3b3; }
+.nudge-name i { width: 17px; height: 17px; border-radius: 50%; font-style: normal; font-size: 12px; line-height: 17px; text-align: center; color: #241912; background: #f0d078; }
+.nudge-count .nudge-lamps { gap: 6px; }
+.nudge-count .nudge-lamps b { width: 14px; height: 14px; }
+.nudge-count.risk .nudge-lamps { display: flex; }
+.nudge-count.risk .nudge-name { display: none; }
+.nudge-count.risk::after { font-size: 18px; }
+.nudge-deck.pulse-highlight { outline: none !important; box-shadow: none !important; }
+.nudge-deck.pulse-highlight .nudge-btn { animation: nudgeAim 0.36s ease-in-out infinite alternate; }
+@media (max-height: 700px) { .nudge-deck { height: 54px; } .nudge-btn, .nudge-btn.live, .nudge-btn.aim, .nudge-btn:disabled { width: 54px; height: 46px; } }
+
 /* 底部操作區 */
 .game-view.no-nudge .nudge-deck { display: none; }
-.nudge-count { flex-basis: 58px; gap: 5px; }
 .nudge-count .ui-ico { margin-right: 0; }
-.nudge-lamps b { width: 10px; height: 10px; }
 .mech-drawer { gap: 8px; padding: 6px; }
 .drawer-left { gap: 5px; }
 .drawer-bar { min-height: 30px; }

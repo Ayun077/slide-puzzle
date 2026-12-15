@@ -3034,7 +3034,7 @@
   // at＝打過第幾關就開放。一關最多開一項；開放時跳一張會動的示範卡（FEAT_DEMO），
   // 要在盤面上用的功能，下一局再帶著玩家做一次（LESSONS）。新功能請排進空的關數，不要疊在同一關。
   const FEATURES = [
-    { id: 'nudge', at: 1, zh: ['拍台', '珠子快掉歪時，拍一下推回中間'], ja: ['台叩き', '玉がそれたら、叩いて真ん中へ'], en: ['Nudge', 'Ball drifting? Tap to push it back'] },
+    { id: 'nudge', at: 1, zh: ['拍台', '拍一下機台，把珠子震回中間'], ja: ['台叩き', '台を叩いて、玉を真ん中へ戻す'], en: ['Nudge', 'Hit the machine to knock the ball back'] },
     { id: 'relics', at: 2, zh: ['御守', '過波可以挑，效果留到這局結束'], ja: ['お守り', '波クリアで選べる。効果はこの回ずっと'], en: ['Relics', 'Pick one after a wave. It lasts all run'] },
     { id: 'upgrades', at: 3, go: 'shop:upgrades', zh: ['齒輪改造', '花金錠，永久變強'], ja: ['歯車改造', '金塊でずっと強くなる'], en: ['Upgrades', 'Spend ingots, stay stronger for good'] },
     { id: 'link', at: 4, zh: ['零件搭配', '繩子兩頭都撞到，這顆珠多賺 30%'], ja: ['部品の組合せ', '縄の両端に当たると、その玉は 30% 増し'], en: ['Part Pairs', 'Hit both ends of a rope: that ball earns 30% more'] },
@@ -3070,12 +3070,16 @@
   }
   // 老玩家：已經達成的全部當作看過，不連跳說明卡；規則改過的「零件搭配」「三件成套」還是會教一次
   function featureMigrate() {
-    if (save.featVer === 2 && Array.isArray(save.featSeen)) return;
+    if (save.featVer === 2 && Array.isArray(save.lessonDone)) { // 12-15：舊玩家沒看過拍台是什麼，下一局補教一次
+      save.lessonDone = save.lessonDone.filter(id => id !== 'nudge');
+      save.featVer = 3;
+    }
+    if (save.featVer === 3 && Array.isArray(save.featSeen)) return;
     const had = Array.isArray(save.featSeen) ? save.featSeen : [];
     const met = FEATURES.filter(featureMet).map(f => f.id);
     save.featSeen = [...new Set([...had, ...((save.clearedStages || []).length > 0 ? met : [])])];
-    save.lessonDone = save.featSeen.filter(id => id !== 'link' && id !== 'family');
-    save.featVer = 2;
+    save.lessonDone = save.featSeen.filter(id => id !== 'link' && id !== 'family' && id !== 'nudge');
+    save.featVer = 3;
   }
   // 下一個會開放的功能（結算畫面預告用）
   function featureNext() {
@@ -3101,14 +3105,15 @@
   }
   // 示範卡：一個會動的小盤面＋招牌＋一句話
   let featDemoRaf = 0;
-  function openFeatureCard(f) {
+  // info＝打到一半點「？」看說明：只有一個關閉鈕
+  function openFeatureCard(f, info) {
     const old = document.getElementById('featModal');
     if (old) old.remove();
     if (featDemoRaf) cancelAnimationFrame(featDemoRaf);
     const w = document.createElement('div');
     w.id = 'featModal';
     w.className = 'modal feat-modal';
-    w.innerHTML = `<div class="modal-card feat-card"><div class="hanko-seal">${L('新開放', '新開放', 'NEW')}</div>
+    w.innerHTML = `<div class="modal-card feat-card">${info ? '' : `<div class="hanko-seal">${L('新開放', '新開放', 'NEW')}</div>`}
       <canvas class="feat-demo" width="600" height="340"></canvas>
       <h2>${escHtml(L(f.zh[0], f.ja[0], f.en[0]))}</h2><p>${escHtml(L(f.zh[1], f.ja[1], f.en[1]))}</p>
       <div class="modal-actions"></div></div>`;
@@ -3120,10 +3125,11 @@
       b.addEventListener('click', () => { sfxWoodThud(); close(); fn(); });
       w.querySelector('.modal-actions').appendChild(b);
     };
-    add(f.go ? L('去看看', '見に行く', 'Take me there') : L('去試試', '試しに行く', 'Try it'), 'primary', () => featureGo(f.go || 'play'));
-    add(L('等一下', 'あとで', 'Later'), 'secondary', () => renderHub());
+    if (info) add(L('知道了', 'わかった', 'Got it'), 'primary', () => {});
+    else add(f.go ? L('去看看', '見に行く', 'Take me there') : L('去試試', '試しに行く', 'Try it'), 'primary', () => featureGo(f.go || 'play'));
+    if (!info) add(L('等一下', 'あとで', 'Later'), 'secondary', () => renderHub());
     (eventModal.parentNode || document.body).appendChild(w);
-    sfxRegionUnlock();
+    if (!info) sfxRegionUnlock();
     const c = cv.getContext('2d'), t0 = performance.now(), demo = FEAT_DEMO[f.id];
     const tick = now => {
       if (!w.isConnected) { featDemoRaf = 0; return; }
@@ -3161,12 +3167,17 @@
   const FEAT_DEMO = {
     nudge(c, s) {
       const t = s % 2.6, hit = t > 1 && t < 1.25;
-      c.save(); if (hit) c.translate(-5, 0);
+      c.save(); if (hit) { c.translate(-7, 3); c.rotate(-0.025); }
       fdSlots(c);
-      const [x, y] = t < 1 ? fdPath(t, [[0, 214, 8], [1, 250, 84]], 0) : fdPath(t, [[1, 250, 84], [1.8, 150, 138]], 34);
+      [[24, 'nudgeL', hit], [276, 'nudgeR', false]].forEach(([bx, ic, on]) => {
+        const y = on ? 114 : 108;
+        c.fillStyle = '#3a1c0d'; c.beginPath(); c.arc(bx, 114, 21, 0, 7); c.fill();
+        c.fillStyle = on ? '#f0c649' : '#c8342b'; c.strokeStyle = '#1a120c'; c.lineWidth = 2.5; c.beginPath(); c.arc(bx, y, 20, 0, 7); c.fill(); c.stroke();
+        c.drawImage(uiIconCanvas(ic, on ? '#a82b24' : '#f7ebd2'), bx - 13, y - 13, 26, 26);
+      });
+      const [x, y] = t < 1 ? fdPath(t, [[0, 206, 8], [1, 236, 72]], 0) : fdPath(t, [[1, 236, 72], [1.8, 150, 138]], 34);
       fdBall(c, x, y, 10); c.restore();
-      const z = hit ? 56 : 48;
-      c.drawImage(uiIconCanvas('nudgeL', hit ? '#a82b24' : '#5c3419'), 12, 52, z, z);
+      if (hit) { c.strokeStyle = '#a82b24'; c.lineWidth = 4; c.lineCap = 'round'; [[40, 84, 50, 74], [46, 96, 60, 92], [28, 80, 30, 66]].forEach(q => { c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(q[2], q[3]); c.stroke(); }); }
       if (t > 1.8) fdText(c, 'x5', 150, 112, 26);
     },
     relics(c, s) {
@@ -10162,7 +10173,7 @@
     const nKey = `${nLeft}/${run.nudgeMax}/${L('zh', 'ja', 'en')}`;
     if (nudgeCountVal && nudgeCountVal.dataset.k !== nKey) {
       nudgeCountVal.dataset.k = nKey;
-      nudgeCountVal.innerHTML = `<span>${uiIcon('nudge')}${run.nudgeMax > 10 ? `×${nLeft}` : ''}</span><span class="nudge-lamps">${Array.from({ length: Math.min(10, run.nudgeMax) }, (_, i) => `<b class="${i < nLeft ? 'on' : ''}"></b>`).join('')}</span>`;
+      nudgeCountVal.innerHTML = `<span class="nudge-name">${L('拍台', '台叩き', 'NUDGE')}${run.nudgeMax > 10 ? `×${nLeft}` : ''}<i>?</i></span><span class="nudge-lamps">${Array.from({ length: Math.min(10, run.nudgeMax) }, (_, i) => `<b class="${i < nLeft ? 'on' : ''}"></b>`).join('')}</span>`;
       setIcon(nudgeLeftBtn, 'nudgeL', L('拍台：珠子往左', '台を叩く：玉を左へ', 'Nudge ball left'));
       setIcon(nudgeRightBtn, 'nudgeR', L('拍台：珠子往右', '台を叩く：玉を右へ', 'Nudge ball right'));
     }
@@ -15340,7 +15351,7 @@
   // 需要零件的會送；跳過或做完都記進 save.lessonDone，不再出現
   const FAM_LESSON = ['split', 'fan', 'recycle'];
   const LESSONS = {
-    nudge: { start() {}, text: r => r.balls.some(b => b.inPlay) ? L('現在拍！', '今、叩く！', 'Nudge now!') : L('先打一顆珠', 'まず玉を打つ', 'Launch a ball'), ok: () => L('拍越多下，扣越多錢', '叩くほど稼ぎは減る', 'More nudges cost more') },
+    nudge: { start() {}, text: r => r.balls.some(b => b.inPlay) ? L('按圓鈕，把珠子震過去', '丸ボタンで玉を動かす', 'Hit a round button to shove it') : L('先打一顆珠', 'まず玉を打つ', 'Launch a ball'), ok: () => L('拍一下，這顆珠少賺 10%', '1回叩くと、この玉は 10% 減', 'Each nudge costs this ball 10%') },
     link: {
       start(r) {
         r.inventory.gold = Math.max(1, r.inventory.gold || 0); r.inventory.abacus = Math.max(1, r.inventory.abacus || 0); r.selectedPeg = 'gold';
@@ -17068,6 +17079,8 @@
     btn.addEventListener('pointerdown', e => { e.preventDefault(); if (e.button > 0) return; nudgeCabinet(dir); });
     btn.addEventListener('click', e => { if (e.detail === 0) nudgeCabinet(dir); }); // 鍵盤／輔助工具觸發的點擊
   });
+  // 中間的「拍台 ?」：點一下看這是什麼
+  if (nudgeCountVal) nudgeCountVal.addEventListener('click', () => { if (run && !run.vs) { sfxWoodThud(); openFeatureCard(FEATURES.find(f => f.id === 'nudge'), true); } });
   // 拍板提示：有珠在場轉紅，中間那格顯示「現在拍下去要付的代價」。
   // 「往中央拍」的發亮提示只留在第一區當輔助，而且只在真的划算時才亮（以前偏邊就亮，照著拍反而虧）
   function updateNudgeHint() {
