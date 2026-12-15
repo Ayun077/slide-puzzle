@@ -15,10 +15,6 @@ ok(api.STAGES.slice(0, 30).every(st => st.bills.length === 5), '主線 30 關全
 ok(api.stageEntryFee(api.STAGES[0]) === 0 && api.stageEntryFee(api.STAGES[5]) > 0, '第壹關免費，第 2 關起恢復入場費');
 ok(api.stage0FarmReward(false) === api.STAGES[0].reward && api.stage0FarmReward(true) >= 30, '第壹關重打至少 30 金錠');
 
-// 常連入場券折扣
-const rebApi = makeApi(1000, { upgrades: { feeRebate: 3 } });
-ok(rebApi.stageEntryFee(rebApi.STAGES[5]) < api.stageEntryFee(api.STAGES[5]), '常連入場券可減免入場費');
-
 // 金錠不足時擋下，第壹關免費賺門票
 const poor = makeApi(0);
 poor.save.gems = 0;

@@ -10,7 +10,7 @@ rep('(run.eventsSeen || 0) < 2 && Math.random() < 0.50', 'false');
 const mar = process.argv[2].split(',').map(s => s.split(':'));
 const ids = process.argv[3].split(',').map(Number);
 const N = Number(process.argv[4]), U = Number(process.argv[5]), OPEN = process.argv[6] === 'open';
-const max = { wrenchUses: 3, tulipBoost: 3, nudgeCap: 3, edgeSpring: 2, starForge: 2, draftSlots: 2, extraDrops: 3, startRelic: 2, magnetField: 2, tulipOpening: 2, discountDraft: 2, feeRebate: 3 };
+const max = { wrenchUses: 3, tulipBoost: 3, nudgeCap: 3, edgeSpring: 2, starForge: 2, draftSlots: 2, extraDrops: 3, startRelic: 2, linkReach: 2, tulipOpening: 2, doubleDraft: 2, lossRefund: 3 };
 const ups = Object.fromEntries(Object.entries(max).map(([k, v]) => [k, Math.round(v * U)]));
 const api = loadShowaHeadless(G, HTML, { save: { tutorialDone: true, playerName: 't', gems: 9e6, upgrades: ups, clearedStages: [...Array(29).keys()] } });
 const rank = { mult: 9, split: 8, gold: 7, omikuji: 7, abacus: 6, gong: 6, torii: 6, fan: 5, lantern: 5, piggy: 5, saisen: 4, dohyo: 4, recycle: 3, magnet: 3, plank: 0 };

@@ -74,7 +74,7 @@ const load = (save = {}) => loadShowaHeadless(GAME, HTML, {
 // ---- 5. 個人改造、名物、御守、回饋彈珠都不算 ----
 {
   const api = load({
-    upgrades: { wrenchUses: 3, tulipBoost: 3, nudgeCap: 3, edgeSpring: 2, starForge: 3, draftSlots: 2, extraDrops: 3, startRelic: 2, magnetField: 3, tulipOpening: 3, discountDraft: 2, feeRebate: 3 },
+    upgrades: { wrenchUses: 3, tulipBoost: 3, nudgeCap: 3, edgeSpring: 2, starForge: 3, draftSlots: 2, extraDrops: 3, startRelic: 2, magnetField: 3, tulipOpening: 3, discountDraft: 2, feeRebate: 3, linkReach: 2, doubleDraft: 2, lossRefund: 3 },
     artifacts: ['art_sakurajima'],
     unlockedMarbles: ['brass', 'shogun', 'goyo'],
     equippedMarble: 'goyo',

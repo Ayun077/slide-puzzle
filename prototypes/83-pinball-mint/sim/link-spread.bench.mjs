@@ -16,7 +16,7 @@ G = G.replace(/b\.val = Math\.min\(9999, Math\.round\(b\.val \* ([\w.]+)\)\);/g,
 G = G.replace('combos: b.combos, splitUsed: true, thin: true,', 'combos: b.combos, splitUsed: true, thin: true, mlog: b.mlog, linkDone: b.linkDone && globalThis.__SHOWA_HEADLESS.api.KEEP ? { ...b.linkDone } : undefined,');
 const [mid, lv] = process.argv[2].split(':'), ids = process.argv[3].split(',').map(Number), N = +process.argv[4], U = +process.argv[5];
 const souls = (process.env.SOULS || '').split(',').filter(Boolean); // SOULS=sakura,jade 量裝了魂的樣子
-const max = { wrenchUses: 3, tulipBoost: 3, nudgeCap: 3, edgeSpring: 2, starForge: 2, draftSlots: 2, extraDrops: 3, startRelic: 2, magnetField: 2, tulipOpening: 2, discountDraft: 2, feeRebate: 3 };
+const max = { wrenchUses: 3, tulipBoost: 3, nudgeCap: 3, edgeSpring: 2, starForge: 2, draftSlots: 2, extraDrops: 3, startRelic: 2, linkReach: 2, tulipOpening: 2, doubleDraft: 2, lossRefund: 3 };
 const ups = Object.fromEntries(Object.entries(max).map(([k, v]) => [k, Math.round(v * U)]));
 const q = (a, f) => a.slice().sort((x, y) => x - y)[Math.floor(a.length * f)] || 0;
 for (const id of ids) {
