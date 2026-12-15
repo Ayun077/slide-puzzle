@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { loadShowaHeadless } from './headless.mjs';
 const R = new URL('../', import.meta.url);
-const api = loadShowaHeadless(readFileSync(new URL('game.js', R), 'utf8'), readFileSync(new URL('index.html', R), 'utf8'), { save: { tutorialDone: true, playerName: 'test' } });
+const api = loadShowaHeadless(readFileSync(new URL('game.js', R), 'utf8'), readFileSync(new URL('index.html', R), 'utf8'), { save: { tutorialDone: true, playerName: 'test', gems: 9999, clearedStages: [...Array(29).keys()] } });
 let bad = 0;
 const ok = (c, m) => { console.log(`${c ? 'OK ' : 'NG '} ${m}`); if (!c) bad += 1; };
 api.startStage(0, 'campaign');

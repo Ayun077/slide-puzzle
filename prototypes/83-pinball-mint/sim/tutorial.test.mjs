@@ -1,4 +1,4 @@
-// 新手手習：打完第一珠 → 認釘位 → 認零件 → 自己裝 → 升星 → 拍台
+// 新手教學三步：打第一珠 → 裝零件 → 疊同款升星
 // 用法：node sim/tutorial.test.mjs
 import { readFileSync } from 'node:fs';
 import { loadShowaHeadless } from './headless.mjs';
@@ -20,32 +20,32 @@ const fresh = () => {
   api.launchFromPlunger(0.6);
   ok(api.run.coachAwaitLand, '發射後先收起提示，等珠子落袋');
   for (let i = 0; i < 120 * 60 && api.run.balls.length; i++) api.stepPhysics(1 / 120);
-  ok(api.run.coachStep === 2, '第一珠落袋後開始認釘位');
+  ok(api.run.coachStep === 2, '第一珠落袋後教裝零件');
 
-  api.coachGo(4);
+  api.coachGo(2);
   const peg = api.run.pegs.find(p => p.type === 'empty');
   peg.type = 'gold'; api.run.inventory.gold = 0;
   api.coachPlaced(peg);
-  ok(api.run.coachStep === 5 && api.run.inventory.gold === 1, '裝好零件：送一個同款、進升星步驟');
+  ok(api.run.coachStep === 3 && api.run.inventory.gold === 1, '裝好零件：送一個同款、進升星步驟');
   ok(api.coachStarPeg() === peg, '升星提示指著剛裝好的零件');
-  ok(api.soloStarUp(peg, 'gold') && peg.level === 2 && api.run.coachStep === 6, '升成 ★2 後進最後一步');
+  ok(api.soloStarUp(peg, 'gold') && peg.level === 2 && api.run.coachStep === 0 && api.save.tutorialDone, '升成 ★2 後教學結束');
 }
 {
   const api = fresh();
   api.save.tutorialBonusUsed = true;
-  api.coachGo(4);
+  api.coachGo(2);
   const peg = api.run.pegs.find(p => p.type === 'empty');
   peg.type = 'gold'; api.run.inventory.gold = 0;
   api.coachPlaced(peg);
-  ok(api.run.coachStep === 6, '手上沒有同款可疊：跳過升星，不會卡住');
+  ok(api.run.coachStep === 0, '手上沒有同款可疊：跳過升星，不會卡住');
 }
 {
   const api = fresh();
-  api.coachGo(4);
+  api.coachGo(2);
   const peg = api.run.pegs.find(p => p.type === 'empty');
   peg.type = 'plank';
   api.coachPlaced(peg);
-  ok(api.run.coachStep === 6, '裝的是導板（不能點擊升星）：跳過升星');
+  ok(api.run.coachStep === 0, '裝的是導板（不能點擊升星）：跳過升星');
 }
 {
   const api = fresh();

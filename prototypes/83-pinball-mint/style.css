@@ -4522,8 +4522,100 @@ html[data-lang="en"] .dm-tag b, html[data-lang="en"] .dm-plate b { writing-mode:
 .branch-pick b, .branch-pick.branch-b b { color: #f0d078; margin-top: 2px; }
 .branch-pick span { color: #f3e6cb; }
 
-/* 流派套組：補給卡上的進度籤與上方標籤 */
-.fam-tag { cursor: pointer; --tag-accent: #8a6a4a; }
+/* 三件成套：三格零件小圖＋效果 */
+.fam-tag { cursor: pointer; --tag-accent: #8a6a4a; gap: 6px; }
 .fam-tag.on { --tag-accent: #a82b24; background: #a82b24; color: #fff8ea; }
-.draft-card .fam-chip { display: block; width: fit-content; margin-top: 4px; padding: 1px 7px; font-style: normal; font-size: 11px; font-weight: 700; color: #4f3c2d; border: 1.5px solid #4f3c2d; border-radius: 3px; }
-.draft-card .fam-chip.done { background: #a82b24; border-color: #a82b24; color: #fff8ea; }
+.fam-row { display: inline-flex; align-items: center; gap: 2px; }
+.fam-row i { width: 20px; height: 20px; display: inline-flex; border-radius: 3px; background: #f7ebd2; }
+.fam-row i canvas { width: 20px; height: 20px; }
+.fam-row i.blank { background: none; border: 1.5px dashed currentColor; opacity: 0.6; }
+.fam-row b { margin-left: 4px; font-size: 12px; white-space: nowrap; }
+.draft-card .fam-row { margin-top: 5px; color: #4f3c2d; }
+.draft-card .fam-row.done b { color: #fff8ea; background: #a82b24; padding: 1px 6px; border-radius: 3px; }
+.fam-line { display: flex; align-items: center; gap: 4px; padding: 3px 4px; border-bottom: 1px solid rgba(90, 56, 36, 0.3); }
+.fam-line:last-child { border-bottom: 0; }
+.fam-line canvas { width: 28px; height: 28px; opacity: 0.4; }
+.fam-line canvas.got, .fam-line.on canvas { opacity: 1; }
+.fam-line b { margin-left: auto; font-size: 13px; white-space: nowrap; }
+.fam-line.on b { color: #a82b24; }
+
+/* 新功能示範卡 */
+.feat-modal { z-index: 60; }
+.feat-card { max-width: 340px; text-align: center; }
+.feat-card .feat-demo { display: block; width: 100%; aspect-ratio: 300 / 170; margin: 8px 0 10px; background: #e9d7b0; border: 2px solid #2b1b12; border-radius: 4px; }
+.feat-card h2 { margin: 0 0 4px; font-size: 26px; color: #a82b24; }
+.feat-card p { margin: 0 0 12px; font-size: 16px; font-weight: 700; line-height: 1.45; text-align: center; }
+
+/* 結算：剛開放／下一個開放 */
+.end-feat { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 6px 0; padding: 7px 10px; border: 1.5px dashed #8a6d4b; border-radius: 4px; font-size: 15px; font-weight: 900; color: #4f3c2d; }
+.end-feat.hidden { display: none; }
+.end-feat span { font-size: 13px; font-weight: 700; }
+.end-feat.fresh { border: 2px solid #a82b24; color: #a82b24; background: #fff8ea; }
+.end-feat b { padding: 1px 7px; font-size: 12px; color: #fff8ea; background: #a82b24; border-radius: 3px; }
+
+/* 教學條：一行大字 */
+.coach-banner { padding: 8px 10px; }
+.coach-top { margin-bottom: 0; }
+.coach-tag { font-size: 12px; padding: 1px 7px; }
+.coach-top strong { font-size: 17px; line-height: 1.3; }
+.coach-banner p { font-size: 14px; margin-top: 4px; }
+.coach-banner p:empty { display: none; }
+.coach-banner.done { background: rgba(28, 94, 72, 0.96); border-color: #f0d078; }
+.coach-banner.done .coach-mini-btn { display: none; }
+
+/* 名物陳列棚 */
+.ks-next { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: #fff8ea; border: 2px solid #2b1b12; border-left: 6px solid #a82b24; border-radius: 4px; color: #2b1b12; }
+.ks-next canvas { width: 72px; height: 72px; flex: none; }
+.ks-next-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ks-next-txt small { font-size: 12px; font-weight: 700; color: #a82b24; }
+.ks-next-txt b { font-size: 20px; line-height: 1.2; }
+.ks-next-txt span { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; font-size: 13px; font-weight: 700; }
+.ks-next-txt em { font-style: normal; font-size: 20px; font-weight: 900; color: #a82b24; }
+.ks-next-side { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ks-next-side i { font-style: normal; font-size: 24px; font-weight: 900; line-height: 1; }
+.ks-next-side i small { font-size: 14px; }
+.ks-go { min-width: 64px; min-height: 40px; }
+.ks-shelf { padding: 10px 10px 12px; background: #e9d7b0; border: 2px solid #2b1b12; border-radius: 4px; color: #2b1b12; }
+.ks-shelf header { display: flex; align-items: center; justify-content: space-between; font-size: 16px; font-weight: 900; }
+.ks-shelf header span { font-size: 15px; }
+.ks-row { display: grid; grid-template-columns: repeat(var(--ks-n), minmax(0, 1fr)); gap: 4px; margin-top: 6px; }
+.ks-item { display: flex; flex-direction: column-reverse; align-items: center; justify-content: flex-start; gap: 3px; padding: 4px 2px 0; border: 0; background: none; font-family: inherit; color: #6b5238; cursor: pointer; min-width: 0; }
+.ks-item canvas { width: 64px; height: 64px; max-width: 100%; }
+.ks-item span { font-size: 12px; font-weight: 800; line-height: 1.25; text-align: center; }
+.ks-item.owned { color: #2b1b12; }
+.ks-item:active canvas { transform: translateY(-3px); }
+.ks-plank { height: 10px; margin: 0 -4px; background: #6b3a1f; border: 2px solid #2b1b12; box-shadow: 0 3px 0 rgba(43, 27, 18, 0.25); }
+.ks-shelf footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.ks-shelf footer span { padding: 2px 8px; font-size: 12.5px; font-weight: 700; background: rgba(255, 248, 234, 0.6); border: 1.5px solid #8a6d4b; border-radius: 3px; color: #5c4632; }
+.ks-shelf.done footer span { background: #fff8ea; border-color: #a82b24; color: #a82b24; }
+.ks-shelf header em { margin-left: 10px; margin-right: auto; padding: 2px 8px; font-style: normal; font-size: 13px; font-weight: 900; color: #a82b24; border: 2px solid #a82b24; border-radius: 3px; transform: rotate(-4deg); }
+
+/* 底部操作區 */
+.game-view.no-nudge .nudge-deck { display: none; }
+.nudge-count { flex-basis: 58px; gap: 5px; }
+.nudge-count .ui-ico { margin-right: 0; }
+.nudge-lamps b { width: 10px; height: 10px; }
+.mech-drawer { gap: 8px; padding: 6px; }
+.drawer-left { gap: 5px; }
+.drawer-bar { min-height: 30px; }
+.drawer-hint { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 7px; overflow: hidden; white-space: nowrap; font-size: 13px; color: #e6d3b3; }
+.drawer-hint b { font-family: var(--font-display); font-size: 16px; color: #fff3d6; }
+.drawer-hint span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.drawer-grid { gap: 5px; overflow: visible; }
+.part-key { align-items: center; justify-content: center; height: 52px; padding: 0; background: #f3e6cb; border: 2px solid #1a100b; border-radius: 4px; box-shadow: inset 0 -4px 0 #cdb78c; }
+.part-key canvas { width: 44px; height: 44px; max-width: 100%; object-fit: contain; }
+.part-key.active { background: #ffe08a; border-color: #fff3c0; box-shadow: 0 0 0 2px #a82b24; transform: translateY(-3px); }
+.part-count { top: auto; right: -3px; bottom: -3px; min-width: 18px; height: 18px; padding: 0 4px; font-size: 13px; line-height: 18px; text-align: center; color: #fff8ea; background: #a82b24; border-radius: 9px; box-shadow: 0 0 0 1.5px #1a100b; }
+.part-key.has-mate::before { content: ""; position: absolute; left: 4px; right: 4px; bottom: 3px; height: 5px; border-radius: 3px; background: repeating-linear-gradient(115deg, #c8342b 0 6px, #fff8ea 6px 12px); }
+.part-blank { height: 52px; border: 1.5px dashed #6b4a32; border-radius: 4px; }
+.drawer-grid.dense-two-row .part-key { height: 38px; padding: 0; }
+.drawer-grid.dense-two-row .part-key canvas { width: 34px; height: 34px; }
+.drawer-grid.dense-two-row .part-count { min-width: 15px; height: 15px; font-size: 11px; line-height: 15px; }
+.wrench-btn { min-height: 30px; padding: 1px 9px; border-radius: 4px; }
+.plunger-btn { width: 78px; flex-direction: row; align-items: stretch; justify-content: center; gap: 6px; padding: 7px 6px; border-radius: 6px; box-shadow: inset 0 2px 0 #d2564a, inset 0 -5px 0 #5c120e; }
+.plunger-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.5); }
+.plunger-lbl { align-self: center; }
+.plunger-meter { position: relative; width: 16px; height: auto; display: flex; align-items: flex-end; border: 2px solid #f0d078; border-radius: 3px; }
+.plunger-meter::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 calc(20% - 1.5px), rgba(240, 208, 120, 0.55) calc(20% - 1.5px) 20%); }
+.plunger-fill { width: 100%; height: 0; background: linear-gradient(0deg, #f0c649, #fff3c0); }
+@media (max-height: 700px) { .part-key, .part-blank { height: 44px; } .part-key canvas { width: 38px; height: 38px; } }
