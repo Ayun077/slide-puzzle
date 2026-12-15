@@ -428,11 +428,11 @@ body[data-chapter="9"] {
 }
 .plate-title {
   font-family: var(--font-display);
-  font-size: 16.5px;
+  font-size: 38px;
   font-weight: 900;
   fill: #fff8e7;
   stroke: #160c06;
-  stroke-width: 4.4px;
+  stroke-width: 8px;
   paint-order: stroke;
   stroke-linejoin: round;
   pointer-events: none;
@@ -443,35 +443,6 @@ body[data-chapter="9"] {
 .svg-plate.locked-plate .plate-title {
   fill: #dfd3bc;
   stroke: #211811;
-}
-.plate-mech-lbl {
-  font-family: var(--font-body);
-  font-size: 10.5px;
-  font-weight: 900;
-  fill: #f6d57a;
-  stroke: #160c06;
-  stroke-width: 3.4px;
-  paint-order: stroke;
-  stroke-linejoin: round;
-  pointer-events: none;
-}
-.svg-plate.locked-plate .plate-mech-lbl {
-  fill: #bfb199;
-  stroke: #211811;
-}
-.plate-num-lbl {
-  font-family: var(--font-display);
-  font-size: 11px;
-  font-weight: 900;
-  fill: #fff8ea;
-  pointer-events: none;
-}
-.plate-lock-lbl {
-  font-family: var(--font-display);
-  font-size: 11px;
-  font-weight: 900;
-  fill: #fff8ea;
-  pointer-events: none;
 }
 .map-footer-bar {
   display: flex;
@@ -4125,28 +4096,6 @@ html[data-lang="en"] .end-conquer .conquer-stamp { writing-mode: horizontal-tb; 
 .hf-more-in { font-size: 11px; color: #7a583b; font-weight: 400; }
 
 /* 彈珠研磨（2026-12-13 使用者回報「彈珠要能升級」）：卡片上的等級徽章與研磨列 */
-.marble-lv {
-  display: inline-block;
-  margin-left: 6px;
-  padding: 0 5px;
-  border-radius: 3px;
-  font-family: var(--font-body);
-  font-size: 10px;
-  font-style: normal;
-  font-weight: 900;
-  letter-spacing: 0.02em;
-  color: #2a1a08;
-  background: linear-gradient(180deg, #f5dc8c, #d4a23c);
-  border: 1px solid #8a5f1c;
-  vertical-align: 2px;
-}
-.marble-cur {
-  display: block;
-  margin-top: 4px;
-  font-size: 10px;
-  font-weight: 700;
-  color: #1c5e48;
-}
 .marble-polish-row {
   display: flex;
   align-items: center;
@@ -4643,3 +4592,27 @@ html[data-lang="en"] .dm-tag b, html[data-lang="en"] .dm-plate b { writing-mode:
 .low-gems-banner .enamel-btn.secondary { color: #3a2618; background: #f0d078; }
 html[data-lang="en"] .stage-main h3 { font-size: 13.5px; }
 html[data-lang="en"] .stage-chips .boss { font-size: 0; gap: 0; }
+
+/* 日本地圖、彈珠收藏（2026-12-15 精簡文字） */
+html[data-lang="en"] .plate-title { font-size: 28px; stroke-width: 6px; }
+.map-footer-bar { height: 34px; font-size: 14px; }
+.map-footer-bar strong { display: inline-flex; align-items: center; gap: 5px; font-size: 15px; }
+.marble-q { flex: none; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; font-size: 14px; font-weight: 900; line-height: 24px; text-align: center; color: #241912; background: #f0d078; cursor: pointer; position: relative; }
+.marble-q::after { content: ""; position: absolute; inset: -9px; }
+.marble-detail { display: none; margin-bottom: auto; font-size: 12px; line-height: 1.45; text-align: left; }
+.show-detail .marble-detail { display: block; }
+.marble-detail dl { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; margin: 6px 0 0; padding-top: 6px; border-top: 1px dashed #b59b76; }
+.marble-detail dt { color: #7a5a35; }
+.marble-detail dd { margin: 0; font-weight: 900; }
+.marble-detail dd b { color: #a82b24; }
+.marble-detail small { display: block; margin-top: 4px; color: #7a5a35; }
+.marble-pips { display: inline-flex; gap: 3px; margin: 0 6px; }
+.marble-pips i { width: 8px; height: 8px; flex: none; border: 1.5px solid #8a5f1c; transform: rotate(45deg); }
+.marble-pips i.on { background: #d4a23c; }
+.marble-polish-row { margin-top: 0; padding-top: 0; border-top: 0; gap: 0; }
+.marble-polish-row .polish-btn { display: flex; align-items: center; justify-content: center; padding: 7px 2px; font-size: 12px; white-space: nowrap; }
+.polish-btn > span:last-child { display: inline-flex; align-items: center; gap: 4px; }
+.marble-polish-row.maxed { justify-content: center; min-height: 32px; font-size: 13px; color: #8a5f1c; }
+.showa-card:has(.marble-mid), .showa-card:has(.marble-mid) .showa-card-inner { min-width: 0; }
+.hub-content:has(.show-detail) > .showa-card:not(.show-detail) { align-self: start; }
+.enamel-btn > .pu.ingot { margin: 0 3px 0 2px; }
