@@ -8879,6 +8879,17 @@ html[data-lang="en"] .home-screen button.home-rank-badge { font-size: 14px; line
 .nt-run-team img { width: 46px; height: 46px; object-fit: contain; }
 .nt-run-team .nt-ic { width: 34px; height: 34px; }
 
+/* 玩法 */
+#nightOverlay .modal-header .nt-help { margin-left: auto; margin-right: 8px; font-family: var(--hand); font-weight: 700; background: #39507f padding-box !important; transform: rotate(-3deg); }
+.nt-how { display: grid; gap: 7px; max-height: 74vh; padding: 10px; overflow-y: auto; background: none; }
+.nt-how-row { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border: 2.5px solid var(--inkk); background: #faf1d8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px; color: var(--inkk); }
+.nt-how-row .pic { display: grid; place-items: center; flex: none; width: 52px; height: 52px; }
+.nt-how-row .pic > img, .nt-how-row .pic > .nt-ic { width: 48px; height: 48px; object-fit: contain; }
+.nt-how-row div { min-width: 0; }
+.nt-how-row b { display: block; font-family: var(--hand); font-size: 18px; line-height: 1.25; }
+.nt-how-row div > span { color: #43331f; font-size: 14px; font-weight: 700; line-height: 1.4; }
+.ns-team.tut-spotlight { box-shadow: 0 0 0 3px #ffd875, 0 0 20px rgba(255, 216, 117, 0.75); }
+
 /* 搭檔、夜符圖鑑 */
 .nt-sheet .modal-card { border: 5px solid transparent; border-image: url(assets/ink/line.webp) 20 / 5px stretch; border-radius: 0; background: #6d4727 padding-box; box-shadow: none; padding: 0; }
 .nt-sheet .modal-card::before { display: none; }

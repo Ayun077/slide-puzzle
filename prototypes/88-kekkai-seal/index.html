@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&family=Shippori+Mincho:wght@600;700;800&family=LXGW+WenKai+TC:wght@700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=131" />
+  <link rel="stylesheet" href="style.css?v=132" />
 </head>
 <body data-theme="kachiiro-yakou">
   <!-- Shared Atmospheric Altar Backdrop (Rotating Japanese Compass + Drifting Spirit Dust) -->
@@ -512,6 +512,7 @@
     <div class="modal-card washi-card">
       <div class="modal-header">
         <h2>夜巡</h2>
+        <button class="icon-btn seal-close nt-help" id="nightHelpBtn" type="button" aria-label="夜巡玩法">？</button>
         <button class="icon-btn seal-close" id="closeNightBtn" type="button" aria-label="關閉">✕</button>
       </div>
       <div class="washi-scroll">
@@ -528,6 +529,18 @@
         </div>
       </div>
       <div class="nr-foot"><button class="secondary-btn" id="fuBookBtn" type="button"></button><button class="secondary-btn hidden" id="nightQuitBtn" type="button"></button><button class="primary-btn" id="nightGoBtn" type="button">出發</button></div>
+    </div>
+  </div>
+
+  <!-- 夜巡：玩法（第一次打開夜巡自動出現，之後按「？」） -->
+  <div class="overlay nt-sheet" id="nightHowOverlay">
+    <div class="modal-card washi-card">
+      <div class="modal-header">
+        <h2>夜巡玩法</h2>
+        <button class="icon-btn seal-close" id="closeNightHowBtn" type="button" aria-label="關閉">✕</button>
+      </div>
+      <div class="nt-how washi-scroll" id="nightHowList"></div>
+      <div class="nr-foot"><button class="primary-btn" id="nightHowOk" type="button">知道了</button></div>
     </div>
   </div>
 
@@ -793,10 +806,10 @@
   <script src="poke-sfx.js?v=2"></script>
   <script src="audio.js?v=19"></script>
   <script src="platform.js?v=4"></script>
-  <script src="game.js?v=131"></script>
+  <script src="game.js?v=132"></script>
   <script src="cloud.js?v=3"></script>
-  <script src="i18n/en.js?v=80"></script>
-  <script src="i18n/ja.js?v=79"></script>
+  <script src="i18n/en.js?v=81"></script>
+  <script src="i18n/ja.js?v=80"></script>
   <script src="i18n/i18n.js?v=7"></script>
 </body>
 </html>
