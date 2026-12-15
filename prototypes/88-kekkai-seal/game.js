@@ -1367,6 +1367,22 @@
   let ruleBarExpanded = false;
   let ruleBarExtra = '';
   // rules：這一關所有妖術（雙妖同陣時有兩條，各占一行）
+  const DIAGRAM_5 = {
+    fires_3: ['.....', '.....', '#xYx#', '.....', '.....'],
+    below_out: ['.....', '..Y..', '..x..', '..x..', '..x..'],
+    reflect: ['.....', '##x#x', '..Y..', '##x#x', '.....'],
+    ring_max2: ['.....', '.#xx.', '.xYx.', '.xx#.', '.....'],
+    heavier: ['..Y..', '..#..', '.##..', '.###.', '####.'],
+    rope_5: ['..#..', '..#..', '..Y..', '..#..', '..#..'],
+    track: ['..x..', '..x..', 'xxY##', '..x..', '..x..'],
+    collar: ['.....', '.###.', '.#Y#.', '.##x.', '.....'],
+    eyes_9: ['..#..', '..#..', '##Y##', '..#..', '..#..'],
+    segments: ['..#..', '.###.', '..Y..', '#####', '.##..'],
+    tallest: ['..#..', '..#..', '#.Y..', '#.#.#', '#.#.#'],
+    right_more: ['.....', '.....', 'x#Y##', '.....', '.....'],
+    blade: ['.....', '.....', '#####', '..Y..', '.....'],
+    four_diff: ['..#..', '..#..', 'xxY#.', '..#..', '..x..']
+  };
   function renderRuleDiagramSvg(key) {
     const cells = [];
     const cell = (r, c, fill, stroke = 'rgba(233,196,106,0.28)', mark = '') => {
@@ -1449,6 +1465,17 @@
     } else if (key === 'three_tips') {
       // 三明劍：三個凸出的劍尖
       cells.push(`<path d="M4,34 V14 H11 V25 H15.5 V4 H22.5 V25 H27 V14 H34 V34 Z" fill="${C_IN}" stroke="#ffd875" stroke-width="1.6" stroke-linejoin="round"/>`);
+    } else if (DIAGRAM_5[key]) {
+      // 5×5 小圖：# 圈內、x 圈外、Y 妖怪、. 不限
+      DIAGRAM_5[key].forEach((row, r) => [...row].forEach((ch, c) => {
+        const x = 1.8 + c * 7, y = 1.8 + r * 7;
+        const fill = ch === '#' ? C_IN : ch === 'x' ? C_OUT : ch === 'Y' ? C_YOKAI : C_BASE;
+        cells.push(`<rect x="${x}" y="${y}" width="6.4" height="6.4" rx="1.2" fill="${fill}" stroke="${ch === 'Y' || ch === '#' ? '#e9c46a' : 'rgba(233,196,106,0.28)'}" stroke-width="0.6"/>`);
+        if (ch === '#') cells.push(`<circle cx="${x + 3.2}" cy="${y + 3.2}" r="1.3" fill="#f3a1a8"/>`);
+        if (ch === 'x') cells.push(`<path d="M${x + 1.8},${y + 1.8} L${x + 4.6},${y + 4.6} M${x + 4.6},${y + 1.8} L${x + 1.8},${y + 4.6}" stroke="#7ec4cf" stroke-width="0.9" stroke-linecap="round"/>`);
+        if (ch === 'Y') cells.push(`<circle cx="${x + 3.2}" cy="${y + 3.2}" r="1.9" fill="#ffd875"/>`);
+      }));
+      if (key === 'blade') cells.push('<path d="M1.8,15.6 H36.6" stroke="#ffd875" stroke-width="2.2" stroke-linecap="round"/>');
     } else if (key === 'dead_end') {
       for (let r=0;r<3;r++) for (let c=0;c<3;c++) if (r===1&&c===1) cell(r,c,C_YOKAI,'#e9c46a','yokai'); else if (r===1&&c===2) cell(r,c,C_IN,'#ffd875','dot'); else cell(r,c,C_BASE);
       cells.push('<path d="M25,14 H35 V24 H25" fill="none" stroke="#ffd875" stroke-width="1.6"/>');
@@ -1852,9 +1879,9 @@
       if (!ruleDef.marks) continue;
       const mk = ruleDef.marks(markView);
       const markGroup = createSvgEl('g', { 'pointer-events': 'none', class: `rule-marks rule-${mk.kind}` });
-      if (mk.kind === 'bolt' || mk.kind === 'mirror' || mk.kind === 'neck' || mk.kind === 'scroll' || mk.kind === 'rib') {
+      if (mk.kind === 'bolt' || mk.kind === 'mirror' || mk.kind === 'neck' || mk.kind === 'scroll' || mk.kind === 'scroll2' || mk.kind === 'rib') {
         // 雷獸：電光帶；無臉：淡色的列與行，提醒這兩排要等量；轆轤首：脖子能伸的十字
-        const band = { bolt: 'rule-bolt-band', mirror: 'rule-mirror-band', neck: 'rule-neck-band', scroll: 'rule-scroll-band', rib: 'rule-scroll-band' }[mk.kind];
+        const band = { bolt: 'rule-bolt-band', mirror: 'rule-mirror-band', neck: 'rule-neck-band', scroll: 'rule-scroll-band', scroll2: 'rule-scroll-band', rib: 'rule-scroll-band' }[mk.kind];
         for (const r of mk.rowsAt) {
           markGroup.appendChild(createSvgEl('rect', { x: PAD + 2, y: PAD + r * CELL + CELL / 2 - 3, width: cols * CELL - 4, height: 6, rx: 3, class: band }));
         }
@@ -1892,6 +1919,17 @@
               d: `M${cx},${cy - 16} C${cx + 9},${cy - 5} ${cx + 9},${cy + 8} ${cx},${cy + 8} C${cx - 9},${cy + 8} ${cx - 9},${cy - 5} ${cx - 2},${cy - 9} C${cx - 1},${cy - 4} ${cx + 2},${cy - 4} ${cx},${cy - 16} Z`,
               class: 'rule-wisp-mark'
             }));
+          } else if (mk.kind === 'leak') {
+            // 無底勺：往下漏的水滴（這格要留在圈外）
+            const cx = x + CELL / 2;
+            const cy = y + CELL / 2 + 2;
+            markGroup.appendChild(createSvgEl('path', {
+              d: `M${cx},${cy - 11} C${cx + 8},${cy - 1} ${cx + 8},${cy + 8} ${cx},${cy + 8} C${cx - 8},${cy + 8} ${cx - 8},${cy - 1} ${cx},${cy - 11} Z`,
+              class: 'rule-wisp-mark'
+            }));
+          } else if (mk.kind === 'weight') {
+            // 越抱越重：盤面左緣的石頭一排比一排大
+            markGroup.appendChild(createSvgEl('circle', { cx: PAD - 1, cy: y + CELL / 2, r: 2.5 + (r - markView.yokai.r) * 0.9, class: 'rule-weight-mark' }));
           } else if (mk.kind === 'fog') {
             markGroup.appendChild(createSvgEl('rect', { x: x + 1, y: y + 1, width: CELL - 2, height: CELL - 2, rx: 6, class: 'rule-fog-cell' }));
           } else if (mk.kind === 'grudge') {
@@ -1983,6 +2021,10 @@
       if (ruleDef.swords) {
         const n = ruleDef.tips(markView, rget)[0].length;
         setRuleBarText(ruleDef, `<span class="rule-counter${n === ruleDef.swords ? ' ok' : n > ruleDef.swords ? ' over' : ''}">劍尖 ${n}／${ruleDef.swords}</span>`);
+      }
+      if (ruleDef.meter && Solver.getRuleList(lvl).length === 1) {
+        const [text, state] = ruleDef.meter(markView, rget);
+        setRuleBarText(ruleDef, `<span class="rule-counter${state ? ' ' + state : ''}">${text}</span>`);
       }
       // 玉藻前：即時顯示已圈住幾條尾巴
       if (ruleDef.targetSize) {
@@ -2098,6 +2140,12 @@
         if (rl.stride) {
           for (const run of rl.runs(view, g01)) {
             if (run.len <= rl.stride) continue;
+            const [x1, y1, x2, y2] = run.seg.map((v) => PAD + v * CELL);
+            hintGroup.appendChild(createSvgEl('line', { x1, y1, x2, y2, class: 'rule-run-over' }));
+          }
+        }
+        if (rl.blade) {
+          for (const run of rl.long(view, g01)) {
             const [x1, y1, x2, y2] = run.seg.map((v) => PAD + v * CELL);
             hintGroup.appendChild(createSvgEl('line', { x1, y1, x2, y2, class: 'rule-run-over' }));
           }

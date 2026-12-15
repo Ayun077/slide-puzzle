@@ -343,7 +343,8 @@
   function buildCatalogLevel(yokaiId, yMeta, volTitle) {
     const rng = createRng(hashSeed(`kekkai-catalog:${yokaiId}`));
     const ySize = Generator.YOKAI_SIZES[yokaiId] || 1;
-    const size = ySize >= 3 ? 7 : ySize === 2 ? 6 : 5;
+    const ruleOfY = (root.KekkaiSolver || require('./solver.js')).YOKAI_RULES[yokaiId];
+    const size = Math.max(ySize >= 3 ? 7 : ySize === 2 ? 6 : 5, (ruleOfY && ruleOfY.minSize) || 0); // 有些妖術在小盤上沒得想
     const isGreat = yMeta && yMeta.rank === '大妖';
     const level = Generator.generatePuzzle(rng, {
       rows: size,

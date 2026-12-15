@@ -7,7 +7,7 @@
  * - 盤面 4×4 起，逐章放大，最後一關 10×10。
  * - 可重跑：台詞（title／lore／catLine／catWinLine／aftermath／intro）以 levels.js 裡「同一隻妖怪」的現有關卡為準，
  *   所以劇情改寫後重跑不會被蓋掉；盤面大小沒變、機關也沒超出該位置允許的範圍時，連題目一起保留。
- *   加 --redo=60,70 只重新生成指定的關卡，而且保證拿掉妖術後至少 8 格推不出來（妖術不是擺設）。
+ *   加 --redo=60,70 只重新生成指定的關卡，而且保證拿掉妖術後大妖至少 8 格、小妖至少 5 格推不出來（妖術不是擺設）。
  *   加 --fresh 會強制重新生成所有題目（第 1 關教學除外）。
  * - draft: true 表示這關的台詞是暫代句，等劇情改寫。
  */
@@ -144,6 +144,7 @@ const TEXT_FIELDS = ['title', 'lore', 'catLine', 'catWinLine', 'aftermath', 'int
 function generate(g, yokaiId, size, sc, tries, pickMax, needRule) {
   let best = null;
   let bestScore = Infinity;
+  let good = 0;
   for (let k = 0; k < tries; k++) {
     const lv = Gen.generatePuzzle(Daily.createRng(Daily.hashSeed(`main100-${g}-${yokaiId}-${k}`)), {
       rows: size, cols: size, yokaiId, cats: sc.cats, torii: sc.torii, water: sc.water, liars: sc.liars, links: sc.links,
@@ -152,9 +153,10 @@ function generate(g, yokaiId, size, sc, tries, pickMax, needRule) {
     if (!lv) continue;
     const p = probesOf(lv);
     if (p < 0) continue;
-    if (needRule && !((Solver.solveLevel({ ...lv, noRule: true }, 1, { logicOnly: true }) || {}).unknown >= 8)) continue;
+    if (needRule && !((Solver.solveLevel({ ...lv, noRule: true }, 1, { logicOnly: true }) || {}).unknown >= needRule)) continue;
     const score = pickMax ? -p : Math.abs(p - sc.target);
     if (score < bestScore) { best = lv; bestScore = score; best._probes = p; }
+    if (needRule && ++good >= 6) break; // 合格的有六題可挑就夠了
   }
   if (!best) throw new Error(`第 ${g} 關（${yokaiId}）生不出題目`);
   return best;
@@ -180,7 +182,7 @@ CHAPTERS.forEach((ch, ci) => {
       const allowed = Object.keys(INTRO).every((k) => !f[k] || g >= INTRO[k]);
       if (allowed) { puzzle = old; kept = true; }
     }
-    if (!puzzle) puzzle = generate(g, yokaiId, size, sc, REDO.has(g) ? 40 : g === 100 ? 8 : size >= 9 ? 4 : 6, g === 100 && !REDO.has(g), REDO.has(g));
+    if (!puzzle) puzzle = generate(g, yokaiId, size, sc, REDO.has(g) ? 40 : g === 100 ? 8 : size >= 9 ? 4 : 6, g === 100 && !REDO.has(g), REDO.has(g) ? (isBoss ? 8 : 5) : 0);
     const probes = kept ? probesOf(puzzle) : puzzle._probes;
     if (g < 100) maxProbes = Math.max(maxProbes, probes);
 
