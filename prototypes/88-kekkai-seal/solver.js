@@ -1952,6 +1952,42 @@
       return true;
     }
 
+    // 每格周圍 8 格的編號（從正上方順時針；盤外為 -1），給 connectedAfter 用
+    const ring = new Int16Array(n * 8);
+    for (let i = 0; i < n; i++) {
+      const r = (i / cols) | 0;
+      const c = i - r * cols;
+      [[-1, 0], [-1, 1], [0, 1], [1, 1], [1, 0], [1, -1], [0, -1], [-1, -1]].forEach(([dr, dc], k) => {
+        const y = r + dr;
+        const x = c + dc;
+        ring[i * 8 + k] = y >= 0 && y < rows && x >= 0 && x < cols ? idx(y, x) : -1;
+      });
+    }
+    let sound = true; // 目前的盤面（不含正在試的那格）已通過連通檢查
+    /**
+     * 第 i 格剛從未知填上值，其餘不變：結果與 connectivityOk() 相同，但多半看周圍一圈就知道。
+     * 填 v 會擋住另一邊的路：另一邊在周圍一圈裡還連著，就不會被切開；緊鄰有同邊的格子，自己也就連得上。
+     */
+    function connectedAfter(i) {
+      if (!sound) return connectivityOk();
+      const v = g[i];
+      const base = i * 8;
+      let same = false;
+      let arcs = 0;
+      for (let k = 0; k < 8; k += 2) {
+        const j = ring[base + k];
+        const a = j < 0 ? 0 : g[j];
+        if (a === v) { same = true; continue; }
+        // 上下左右裡走得通的一格：順時針下一個（經過斜角）若也通，就是同一段
+        const d = ring[base + k + 1];
+        const e = ring[base + ((k + 2) & 7)];
+        const dv = d < 0 ? 0 : g[d];
+        const ev = e < 0 ? 0 : g[e];
+        if (dv === v || ev === v) arcs++;
+      }
+      return same && arcs <= 1 ? true : connectivityOk();
+    }
+
     const toGridNow = () => Array.from({ length: rows }, (_, r) => Array.from(g.slice(r * cols, r * cols + cols)));
     // 開局就確定的格子（妖怪本體、靈、墨丸、妖術指定格）：1 圈內、0 圈外、-1 未知
     if (opts.presetOnly) return toGridNow();
@@ -1973,9 +2009,9 @@
           const r = (i / cols) | 0;
           const c = i - r * cols;
           g[i] = 0;
-          const ok0 = localOk(r, c) && connectivityOk();
+          const ok0 = localOk(r, c) && connectedAfter(i);
           g[i] = 1;
-          const ok1 = localOk(r, c) && connectivityOk();
+          const ok1 = localOk(r, c) && connectedAfter(i);
           g[i] = -1;
           if (!ok0 && !ok1) return false;
           if (ok0 !== ok1) { g[i] = ok1 ? 1 : 0; changed = true; }
@@ -2090,12 +2126,13 @@
             g[i] = v;
             const r = (i / cols) | 0;
             const c = i - r * cols;
-            const ok = localOk(r, c) && connectivityOk() && basic();
+            const ok = localOk(r, c) && connectedAfter(i) && basic();
             g.set(saved);
             probes++;
             if (!ok) {
               deepSteps++;
               g[i] = 1 - v;
+              sound = connectivityOk();
               if (!basic()) return { deducible: false, contradiction: true };
               progress = true;
               break;
@@ -2131,7 +2168,7 @@
       const c = i - r * cols;
       for (const v of [0, 1]) {
         g[i] = v;
-        if (localOk(r, c) && connectivityOk()) {
+        if (localOk(r, c) && connectedAfter(i)) {
           bt(k + 1);
           if (aborted || solutions.length >= limit) break;
         }

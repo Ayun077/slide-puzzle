@@ -100,6 +100,7 @@
     const start = opts.start || 1;
     const run = {
       v: 1,
+      pool: 2, // 妖怪名單版本（見 daily.js 的 buildNightLevel）
       seed: seed >>> 0,
       stage: start,
       start,
@@ -356,6 +357,7 @@
   function levelFor(run, route) {
     return Daily.buildNightLevel(run.seed, run.stage, {
       tier: run.tier,
+      pool: run.pool || 1,
       route: route || run.night.route || 'main',
       roll: phaseOf(run.stage) === 1 ? (run.night.roll !== undefined ? run.night.roll : run.rolls) : 0,
       avoid: run.seen.slice(-5)

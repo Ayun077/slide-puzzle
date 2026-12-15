@@ -117,6 +117,21 @@ for (let i = 0; i < 60; i++) {
 if (linkLevels < 10 || cutLinks < 1) fail(`Links: FAIL - 60 天只有 ${linkLevels} 天有結緣符、斷緣符 ${cutLinks} 張`);
 console.log(`Link puzzles checked: ${linkLevels} 天（斷緣符 ${cutLinks} 張）`);
 
+// 4b. 12 月中補的新妖術：每日急件一年內要常出現、種類夠多；題目都不用猜
+const NEW23 = 'gangi tanukibayashi hakuzosu narikama biwabokuboku ungaikyo tenjoname kurabokko yamawaro shiranui funayurei shin gaki ubume kyokotsu kasha inugami hakutaku omukade mikoshi futakuchi yamauba nue'.split(' ');
+const newSeen = {};
+let newDays = 0;
+for (let i = 0; i < 180; i++) {
+  const key = dateKey(new Date(2026, 11, 17 + i));
+  const { level } = Daily.buildDailyLevel(levels, key);
+  if (!NEW23.includes(level.yokai.id)) continue;
+  newDays++;
+  newSeen[level.yokai.id] = 1;
+  checkUnique(level, `Daily new ${key}`);
+}
+if (newDays < 40 || Object.keys(newSeen).length < 15) fail(`Daily new: FAIL - 半年只有 ${newDays} 天、${Object.keys(newSeen).length} 種新妖術`);
+console.log(`New hex dailies checked: 半年 ${newDays} 天、${Object.keys(newSeen).length} 種`);
+
 if (Daily.previousDateKey('2027-01-01') !== '2026-12-31' || Daily.previousDateKey('2028-03-01') !== '2028-02-29') {
   fail('previousDateKey: FAIL');
 }
