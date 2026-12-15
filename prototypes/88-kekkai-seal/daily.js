@@ -266,6 +266,79 @@
     return level;
   }
 
+  // 夜巡會遇到的妖怪：小的隨時、2×2 的要 6×6 以上；第 9 夜固定由大妖守著
+  const NIGHT_SMALL = ['chochin', 'kasa', 'kappa', 'wanyudo', 'ameonna', 'nureonna', 'kitsunebi', 'kudagitsune', 'nopperabo', 'jorogumo', 'rokurokubi', 'nurikabe', 'nekomata', 'zashiki', 'kamaitachi'];
+  const NIGHT_MID = ['yukionna', 'tengu', 'hannya', 'raiju', 'kyorinrin', 'umibozu'];
+  const NIGHT_BOSS = ['tamamo', 'shuten', 'gashadokuro', 'orochi', 'ibaraki', 'otakemaru'];
+
+  /**
+   * 夜巡第 stage 夜。opts：tier 幾更、route 'main'／'easy'／'hard'、roll 換過幾次籤、avoid 這一趟剛遇過的妖怪。
+   * 險路三選一：雙妖同陣、盤面大一圈、符紙更少。
+   */
+  function buildNightLevel(runSeed, stage, opts = {}) {
+    const tier = opts.tier || 1;
+    const route = opts.route || 'main';
+    const avoid = new Set(opts.avoid || []);
+    for (let retry = 0; retry < 12; retry++) {
+      const key = `kekkai-night-lv:${runSeed}:${stage}:${route}:${opts.roll || 0}:${tier}${retry ? `:r${retry}` : ''}`;
+      const rng = createRng(hashSeed(key));
+      const cfg = endlessConfig(stage);
+      // 岔路兩邊的妖怪分開抽：同一份名單打散後，平路拿單數、險路拿雙數，不會兩邊都是同一隻
+      const sideRng = createRng(hashSeed(`kekkai-night-side:${runSeed}:${stage}:${opts.roll || 0}`));
+      const side = new Map(NIGHT_SMALL.concat(NIGHT_MID).map((id) => [id, sideRng()]).sort((x, y) => x[1] - y[1]).map(([id], i) => [id, i % 2]));
+      const pickFrom = (list) => {
+        const mine = route === 'main' ? list : list.filter((id) => side.get(id) === (route === 'hard' ? 1 : 0));
+        const fresh = (mine.length ? mine : list).filter((id) => !avoid.has(id));
+        const pool = fresh.length ? fresh : list;
+        return pool[Math.floor(rng() * pool.length)];
+      };
+      const boss = stage % 9 === 0;
+      let hardKind = '';
+      if (route === 'easy') {
+        cfg.liars = 0;
+        cfg.keepRatio += 0.08;
+        cfg.minDeep = Math.max(0, cfg.minDeep - 1);
+      } else if (route === 'hard') {
+        const kinds = ['thin'];
+        if (cfg.rows < 7) kinds.push('big');
+        if (cfg.rows >= 6) kinds.push('pair', 'pair');
+        hardKind = kinds[Math.floor(rng() * kinds.length)];
+        if (hardKind === 'big') cfg.rows = cfg.cols = cfg.rows + 1;
+        if (hardKind === 'thin') { cfg.keepRatio = 0; cfg.minDeep += 2; }
+        cfg.links = 1;
+        cfg.liars += 1;
+      } else if (stage >= 4 && rng() < 0.5) {
+        cfg.links = 1;
+      }
+      if (tier >= 2) {
+        cfg.keepRatio = Math.max(0, cfg.keepRatio - 0.15);
+        cfg.minDeep += 1;
+      }
+      if (boss) {
+        cfg.yokaiId = pickFrom(NIGHT_BOSS);
+        cfg.cats = Math.min(cfg.cats, 2);
+        cfg.keepRatio = 0; // 一整趟的壓軸：符紙最少、最要想
+        cfg.minDeep = Math.max(cfg.minDeep, 5);
+        cfg.liars = Math.max(cfg.liars, 1);
+      } else if (hardKind === 'pair' || (route === 'main' && stage >= 6 && rng() < 0.3)) {
+        [cfg.yokaiId, cfg.yokaiId2] = Generator.pickPair(rng);
+      } else {
+        cfg.yokaiId = pickFrom(cfg.rows >= 6 && rng() < 0.4 ? NIGHT_MID : NIGHT_SMALL);
+      }
+      const level = Generator.generatePuzzle(rng, cfg);
+      if (!level) continue;
+      level.id = `night-${runSeed}-${stage}-${route}-${opts.roll || 0}`;
+      level.chapter = 0;
+      level.chapterTitle = '夜巡';
+      level.hardKind = hardKind;
+      level.title = DAILY_TITLES[Math.floor(rng() * DAILY_TITLES.length)];
+      level.subtitle = describeRules(level);
+      level.lore = DAILY_LORES[Math.floor(rng() * DAILY_LORES.length)];
+      return level;
+    }
+    return buildEndlessLevel(runSeed, stage); // 保險：換了十二次都生不出來就用原本的題目
+  }
+
   /** 依妖怪 ID 產生專屬的百鬼圖鑑封印委託（固定種子、唯一解） */
   function buildCatalogLevel(yokaiId, yMeta, volTitle) {
     const rng = createRng(hashSeed(`kekkai-catalog:${yokaiId}`));
@@ -302,7 +375,7 @@
     return `${dt.getFullYear()}-${mm}-${dd}`;
   }
 
-  const api = { hashSeed, createRng, transformLevel, buildDailyLevel, buildEndlessLevel, buildCatalogLevel, endlessConfig, previousDateKey };
+  const api = { hashSeed, createRng, transformLevel, buildDailyLevel, buildEndlessLevel, buildNightLevel, buildCatalogLevel, endlessConfig, previousDateKey };
   root.KekkaiDaily = api;
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
