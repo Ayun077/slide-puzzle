@@ -2181,16 +2181,16 @@
       ]
     },
     {
-      id: 'imperial',
+      id: 'imperial', half: 2, // 湊到 2 件先給第一項加成，全齊才給第二項；2026-12-15 四件都提早，第 25 關就能集齊
       name: '北國・帝都秘寶錄', nameJa: '北国・帝都秘宝録', nameEn: 'Northern & Imperial',
       bonusDesc: '每波首次重抽補給免費 · 過關金錠獎勵 +15%',
       bonusDescJa: '各波初回引き直し無料・クリア金塊 +15%',
       bonusDescEn: '1st draft reroll/wave free & +15% stage ingots',
       pieces: [
-        { id: 'art_ezochi',      stageId: 16, minScore: 14500, name: '蝦夷冰結晶', nameJa: '蝦夷氷晶',     nameEn: 'Ezo Ice Prism' },
-        { id: 'art_shitamachi',  stageId: 19, minScore: 17000, name: '下町懷中錶', nameJa: '下町懐中時計', nameEn: 'Shitamachi Pocket Watch' },
-        { id: 'art_asakusa',     stageId: 23, minScore: 31000, name: '淺草雷門燈', nameJa: '浅草雷門提灯', nameEn: 'Asakusa Lantern' },
-        { id: 'art_ginza',       stageId: 29, minScore: 45000, name: '銀座純金幣', nameJa: '銀座純金貨',   nameEn: 'Ginza Gold Sovereign' }
+        { id: 'art_ezochi',      stageId: 15, minScore: 14500, name: '蝦夷冰結晶', nameJa: '蝦夷氷晶',     nameEn: 'Ezo Ice Prism' },
+        { id: 'art_shitamachi',  stageId: 18, minScore: 17000, name: '下町懷中錶', nameJa: '下町懐中時計', nameEn: 'Shitamachi Pocket Watch' },
+        { id: 'art_asakusa',     stageId: 21, minScore: 31000, name: '淺草雷門燈', nameJa: '浅草雷門提灯', nameEn: 'Asakusa Lantern' },
+        { id: 'art_ginza',       stageId: 24, minScore: 45000, name: '銀座純金幣', nameJa: '銀座純金貨',   nameEn: 'Ginza Gold Sovereign' }
       ]
     }
   ];
@@ -2198,6 +2198,18 @@
     if (run && run.mode === 'weekly') return false; // 本週名台比同一套條件，名物加成不算
     const s = ARTIFACT_SETS.find(x => x.id === setId);
     return !!(s && s.pieces.every(p => (save.artifacts || []).includes(p.id)));
+  }
+  function hasArtifactHalf(setId) {
+    if (run && run.mode === 'weekly') return false;
+    const s = ARTIFACT_SETS.find(x => x.id === setId);
+    return !!(s && s.half && s.pieces.filter(p => (save.artifacts || []).includes(p.id)).length >= s.half);
+  }
+  // 名物換過關卡：新的那一關早就打過、分數也夠的，直接補給。回傳補了幾件
+  function grantMissedArtifacts() {
+    if (!Array.isArray(save.artifacts)) save.artifacts = [];
+    const miss = ARTIFACT_SETS.flatMap(s => s.pieces).filter(p => !save.artifacts.includes(p.id) && save.clearedStages.includes(p.stageId) && (save.bestScores[p.stageId] || 0) >= p.minScore);
+    miss.forEach(p => save.artifacts.push(p.id));
+    return miss.length;
   }
   function getStageArtifact(stageId) {
     for (const setObj of ARTIFACT_SETS) {
@@ -4399,144 +4411,78 @@
     c.restore();
   }
 
-  function drawKeepsakeIcon(c, id, x, y, r, owned = true) {
-    // 信物一律畫單色剪影：收到的深墨色，還沒收到的淡褐色
-    if (UI_ICONS[id]) { const sz = r * 2.3; c.drawImage(uiIconCanvas(id, owned ? INK : '#bba788'), x - sz / 2, y - sz / 2, sz, sz); return; }
-    c.save();
-    c.translate(x, y);
-    if (!owned) c.globalAlpha = 0.45;
-    c.lineJoin = 'round';
-    c.lineCap = 'round';
-
-    if (id === 'art_sakurajima') {
-      // Lava stone square hanko seal with crimson kanji frame
-      c.fillStyle = owned ? '#362724' : '#7a6f6b';
-      c.strokeStyle = '#1d1410';
-      c.lineWidth = 1.6;
-      c.beginPath(); c.roundRect(-r * 0.78, -r * 0.78, r * 1.56, r * 1.56, r * 0.22); c.fill(); c.stroke();
-      c.strokeStyle = owned ? '#d9483b' : '#b59c94';
-      c.lineWidth = 1.8;
-      c.strokeRect(-r * 0.5, -r * 0.5, r, r);
-      c.fillStyle = owned ? '#f59e0b' : '#cbb8a8';
-      c.beginPath(); c.moveTo(0, -r * 0.3); c.lineTo(r * 0.3, r * 0.25); c.lineTo(-r * 0.3, r * 0.25); c.closePath(); c.fill();
-    } else if (id === 'art_itsukushima') {
-      // Vermilion & gold shrine bell with cord
-      c.strokeStyle = owned ? '#b8332a' : '#8a7a74';
-      c.lineWidth = 2;
-      c.beginPath(); c.arc(0, -r * 0.55, r * 0.28, Math.PI, 0); c.stroke();
-      c.fillStyle = owned ? '#e6b84d' : '#b8ad96';
-      c.strokeStyle = '#3a2618';
-      c.lineWidth = 1.5;
-      c.beginPath(); c.arc(0, r * 0.12, r * 0.62, 0, Math.PI * 2); c.fill(); c.stroke();
-      c.strokeStyle = '#3a2618';
-      c.beginPath(); c.moveTo(-r * 0.48, r * 0.12); c.lineTo(r * 0.48, r * 0.12); c.stroke();
-      c.fillStyle = owned ? '#a82b24' : '#6e625a';
-      c.beginPath(); c.arc(0, r * 0.12, r * 0.16, 0, Math.PI * 2); c.fill();
-    } else if (id === 'art_naruto') {
-      // Celadon spiral conch shell
-      c.fillStyle = owned ? '#2a85a3' : '#859aa1';
-      c.strokeStyle = '#143b47';
-      c.lineWidth = 1.6;
-      c.beginPath(); c.arc(0, 0, r * 0.78, 0, Math.PI * 2); c.fill(); c.stroke();
-      c.strokeStyle = owned ? '#e6f7fa' : '#d5dfe3';
-      c.lineWidth = 1.7;
-      c.beginPath();
-      for (let t = 0; t < Math.PI * 3.4; t += 0.25) {
-        const sr = (t / (Math.PI * 3.4)) * r * 0.64;
-        const px = Math.cos(t) * sr, py = Math.sin(t) * sr;
-        if (t === 0) c.moveTo(px, py); else c.lineTo(px, py);
-      }
-      c.stroke();
-    } else if (id === 'art_gion') {
-      // Open Gion gold-leaf folding fan
-      c.fillStyle = owned ? '#f3cf68' : '#b8ad8e';
-      c.strokeStyle = owned ? '#a82b24' : '#5e5047';
-      c.lineWidth = 1.6;
-      c.beginPath();
-      c.moveTo(0, r * 0.65);
-      c.arc(0, r * 0.65, r * 1.15, -Math.PI * 0.84, -Math.PI * 0.16);
-      c.closePath(); c.fill(); c.stroke();
-      c.fillStyle = owned ? '#c8342b' : '#7d6b64';
-      c.beginPath(); c.arc(0, -r * 0.05, r * 0.24, 0, Math.PI * 2); c.fill();
-    } else if (id === 'art_hakone') {
-      // Hakone geometric yosegi parquet box
-      c.fillStyle = owned ? '#8c552b' : '#8a7a6d';
-      c.strokeStyle = '#2b1910';
-      c.lineWidth = 1.6;
-      c.beginPath(); c.rect(-r * 0.78, -r * 0.62, r * 1.56, r * 1.24); c.fill(); c.stroke();
-      c.fillStyle = owned ? '#f0d078' : '#c7bfa8';
-      c.beginPath();
-      c.moveTo(0, -r * 0.45); c.lineTo(r * 0.5, 0); c.lineTo(0, r * 0.45); c.lineTo(-r * 0.5, 0);
-      c.closePath(); c.fill();
-      c.fillStyle = owned ? '#1c5e48' : '#6b7873';
-      c.beginPath();
-      c.moveTo(0, -r * 0.22); c.lineTo(r * 0.24, 0); c.lineTo(0, r * 0.22); c.lineTo(-r * 0.24, 0);
-      c.closePath(); c.fill();
-    } else if (id === 'art_ezochi') {
-      // Hexagonal ice crystal prism
-      c.fillStyle = owned ? '#7dd3fc' : '#9eb3bd';
-      c.strokeStyle = owned ? '#0369a1' : '#586870';
-      c.lineWidth = 1.6;
-      c.beginPath();
-      for (let i = 0; i < 6; i++) {
-        const ang = (i * Math.PI) / 3 - Math.PI / 2;
-        const px = Math.cos(ang) * r * 0.82, py = Math.sin(ang) * r * 0.82;
-        if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
-      }
-      c.closePath(); c.fill(); c.stroke();
-      c.strokeStyle = '#fff';
-      c.lineWidth = 1.3;
-      for (let i = 0; i < 3; i++) {
-        const ang = (i * Math.PI) / 3;
-        c.beginPath();
-        c.moveTo(Math.cos(ang) * r * 0.55, Math.sin(ang) * r * 0.55);
-        c.lineTo(-Math.cos(ang) * r * 0.55, -Math.sin(ang) * r * 0.55);
-        c.stroke();
-      }
-    } else if (id === 'art_shitamachi') {
-      // Brass pocket watch
-      c.strokeStyle = owned ? '#b5842e' : '#7d7362';
-      c.lineWidth = 2;
-      c.beginPath(); c.arc(0, -r * 0.74, r * 0.22, 0, Math.PI * 2); c.stroke();
-      c.fillStyle = owned ? '#f7ebd2' : '#d1cbbd';
-      c.strokeStyle = owned ? '#c9973b' : '#7d7362';
-      c.lineWidth = 2.4;
-      c.beginPath(); c.arc(0, r * 0.08, r * 0.68, 0, Math.PI * 2); c.fill(); c.stroke();
-      c.strokeStyle = '#241912';
-      c.lineWidth = 1.6;
-      c.beginPath();
-      c.moveTo(0, r * 0.08); c.lineTo(0, -r * 0.34);
-      c.moveTo(0, r * 0.08); c.lineTo(r * 0.32, r * 0.22);
-      c.stroke();
-    } else if (id === 'art_asakusa') {
-      // Asakusa Kaminarimon red lantern
-      c.fillStyle = owned ? '#c8342b' : '#8c6966';
-      c.strokeStyle = '#241912';
-      c.lineWidth = 1.5;
-      c.beginPath(); c.ellipse(0, 0, r * 0.64, r * 0.78, 0, 0, Math.PI * 2); c.fill(); c.stroke();
-      c.fillStyle = '#241912';
-      c.fillRect(-r * 0.46, -r * 0.84, r * 0.92, r * 0.2);
-      c.fillRect(-r * 0.46, r * 0.64, r * 0.92, r * 0.2);
-      c.strokeStyle = owned ? '#fde047' : '#b8b09c';
-      c.lineWidth = 1.3;
-      c.beginPath();
-      c.moveTo(-r * 0.56, -r * 0.22); c.lineTo(r * 0.56, -r * 0.22);
-      c.moveTo(-r * 0.56, r * 0.22); c.lineTo(r * 0.56, r * 0.22);
-      c.stroke();
-    } else {
-      // art_ginza: Pure gold oval koban coin
-      c.fillStyle = owned ? '#fde047' : '#bdb494';
-      c.strokeStyle = owned ? '#9a6c16' : '#696252';
-      c.lineWidth = 1.8;
-      c.beginPath(); c.ellipse(0, 0, r * 0.56, r * 0.84, 0, 0, Math.PI * 2); c.fill(); c.stroke();
-      c.strokeStyle = owned ? '#b8860b' : '#857d6a';
-      c.lineWidth = 1.2;
-      c.beginPath();
-      c.moveTo(-r * 0.28, -r * 0.35); c.lineTo(r * 0.28, -r * 0.35);
-      c.moveTo(-r * 0.28, 0); c.lineTo(r * 0.28, 0);
-      c.moveTo(-r * 0.28, r * 0.35); c.lineTo(r * 0.28, r * 0.35);
-      c.stroke();
+  // 名物（2026-12-15 使用者：「目前名物只有墨色」）：彩色版畫。48 格座標，平塗色塊＋墨線，暗面用一塊半透明墨
+  const KS_INK = '#2b1a10', KS_SHADE = 'rgba(43, 26, 16, 0.2)';
+  const KS_ART = {
+    art_sakurajima(P, c) { // 熔岩印：石印刻著噴煙的櫻島
+      P.fill(KS_INK, () => c.roundRect(3, 3, 42, 42, 8)); P.fill('#6b5249', () => c.roundRect(5, 5, 38, 38, 6)); P.fill('#8a6c5f', () => c.roundRect(5, 5, 38, 8, 5));
+      P.fill(KS_INK, () => c.roundRect(9, 9, 30, 30, 3)); P.fill('#e9c48a', () => c.roundRect(10.5, 10.5, 27, 27, 2));
+      P.dot('#fff6e2', 24, 15, 3.4); P.dot('#fff6e2', 28.5, 14, 2.8); P.dot('#fff6e2', 32, 15.5, 2);
+      P.poly(KS_INK, [[10.5, 35], [20, 18.5], [27.5, 18.5], [37.5, 35], [37.5, 37.5], [10.5, 37.5]]); P.poly('#b5392c', [[12, 35.8], [20.8, 20], [26.8, 20], [36, 35.8]]);
+      P.poly('#f0a13a', [[20.8, 20], [26.8, 20], [28.5, 24], [26, 23.4], [25.6, 30], [23.4, 24.4], [21, 27], [19.4, 22.6]]); P.poly(KS_SHADE, [[26.8, 20], [36, 35.8], [28, 35.8]]);
+    },
+    art_itsukushima(P, c) { // 朱漆鈴
+      P.ring(KS_INK, 5.2, 24, 7.5, 4.2); P.ring('#d9ab48', 2.4, 24, 7.5, 4.2); P.dot(KS_INK, 24, 43, 4.6); P.dot('#d9ab48', 24, 43, 3);
+      const bell = () => { c.moveTo(11, 37); c.bezierCurveTo(16, 31, 12, 12, 24, 11.5); c.bezierCurveTo(36, 12, 32, 31, 37, 37); c.closePath(); };
+      P.fill('#c8412c', bell); P.fill(KS_SHADE, () => { c.moveTo(27, 12); c.bezierCurveTo(36, 14, 32, 31, 37, 37); c.lineTo(28, 37); c.bezierCurveTo(30, 28, 30, 18, 27, 12); }); P.line('#f2a184', 2, [[18.6, 18], [17, 25]]); P.stroke(KS_INK, 2, bell);
+      P.poly('#d9ab48', [[15, 27], [33, 27], [33.8, 31], [14.2, 31]]); P.line(KS_INK, 1.2, [[15, 27], [33, 27]]); P.line(KS_INK, 1.2, [[14.2, 31], [33.8, 31]]);
+      P.fill('#d9ab48', () => c.roundRect(8, 35.5, 32, 5, 2)); P.stroke(KS_INK, 1.8, () => c.roundRect(8, 35.5, 32, 5, 2));
+    },
+    art_naruto(P, c) { // 漩渦貝：殼口朝右下
+      const shell = () => { c.moveTo(43, 41); c.bezierCurveTo(30, 47, 5, 43, 4, 24); c.bezierCurveTo(4, 8, 22, 1, 33, 8); c.bezierCurveTo(45, 15, 46, 30, 43, 41); };
+      P.fill('#2f7f8c', shell); P.fill('#e9c9a6', () => { c.moveTo(43, 41); c.bezierCurveTo(36, 43, 29, 39, 29.5, 33); c.bezierCurveTo(34, 33, 39, 28, 40, 20); c.bezierCurveTo(45, 26, 45, 34, 43, 41); });
+      const pts = []; for (let a = 0; a <= Math.PI * 4.1; a += 0.15) { const q = 1 + a * 1.18; pts.push([21 + Math.cos(a) * q, 22 + Math.sin(a) * q]); }
+      P.line('#f3ead2', 3.4, pts); P.line(KS_INK, 1, pts.map(p => [p[0] + 1.5, p[1] + 1.5])); P.stroke(KS_INK, 2, shell);
+    },
+    art_gion(P, c) { // 金箔扇：金地紅日
+      const a0 = -Math.PI * 0.87, a1 = -Math.PI * 0.13, leaf = () => { c.arc(24, 39, 30, a0, a1); c.arc(24, 39, 12, a1, a0, true); c.closePath(); };
+      for (let i = 0; i <= 6; i++) { const a = a0 + (a1 - a0) * i / 6; P.line(KS_INK, 2.4, [[24, 41], [24 + Math.cos(a) * 14, 39 + Math.sin(a) * 14]]); }
+      c.save(); c.translate(24, 39); c.scale(0.78, 0.98); c.translate(-24, -39);
+      P.fill('#e2b84e', leaf); c.save(); c.beginPath(); leaf(); c.clip();
+      P.dot('#c0392b', 24, 20, 7); [[8, 26], [14, 29], [37, 27], [42, 23]].forEach(([x, y]) => P.ell('#f6e3a8', x, y, 6, 1.8));
+      for (let i = 0; i < 6; i += 2) P.fill(KS_SHADE, () => { const s = (a1 - a0) / 6; c.moveTo(24, 39); c.arc(24, 39, 31, a0 + s * i, a0 + s * (i + 1)); });
+      c.restore(); P.stroke(KS_INK, 2.2, leaf); c.restore(); P.dot('#c0392b', 24, 41, 3); P.ring(KS_INK, 1.4, 24, 41, 3);
+    },
+    art_hakone(P, c) { // 寄木箱：拼木花紋
+      P.fill('#3f6b54', () => c.rect(6, 18, 36, 25));
+      for (let y = 0; y < 2; y++) for (let x = 0; x < 3; x++) { const X = 12 + x * 12, Y = 24.2 + y * 12.5; P.poly('#f0d9a4', [[X, Y - 6.2], [X + 6, Y], [X, Y + 6.2], [X - 6, Y]]); P.poly('#8a5230', [[X, Y - 6.2], [X + 6, Y], [X, Y + 6.2]]); P.poly('#b5392c', [[X, Y - 2.4], [X + 2.4, Y], [X, Y + 2.4], [X - 2.4, Y]]); }
+      P.fill(KS_SHADE, () => c.rect(6, 18, 36, 3)); P.stroke(KS_INK, 2, () => c.rect(6, 18, 36, 25));
+      P.fill('#d39a5c', () => c.roundRect(3, 8, 42, 10, 2)); for (let i = 0; i < 7; i++) P.poly('#7a4526', [[5 + i * 5.8, 16], [8 + i * 5.8, 10.5], [11 + i * 5.8, 16]].map(p => [Math.min(43.5, p[0]), p[1]])); P.stroke(KS_INK, 2, () => c.roundRect(3, 8, 42, 10, 2));
+    },
+    art_ezochi(P) { // 冰結晶：三根稜柱
+      [[12, 17, 6, -0.28, '#8fc3cf'], [36, 20, 5.6, 0.3, '#7ab0c0'], [24, 4, 8, 0, '#a9d5dc']].forEach(([x, y, w, a, col]) => P.turn(x, 44, a, () => {
+        const h = 44 - y, out = [[-w, 0], [-w, -h + w], [0, -h], [w, -h + w], [w, 0]];
+        P.poly(col, out); P.poly('#eaf6f4', [[-w, 0], [-w, -h + w], [0, -h], [-w * 0.3, -h + w * 1.5], [-w * 0.3, 0]]); P.poly('#4d8798', [[w * 0.45, 0], [w * 0.45, -h + w * 1.4], [w, -h + w], [w, 0]]);
+        P.line(KS_INK, 2, [...out, out[0]]);
+      }));
+      P.line(KS_INK, 2.4, [[3, 44.5], [45, 44.5]]);
+    },
+    art_shitamachi(P, c) { // 懷中錶：銅殼、象牙面、鍊子
+      [[31, 6], [35.5, 4.5], [40, 6], [43.5, 9.5]].forEach(([x, y]) => P.ring(KS_INK, 1.8, x, y, 2)); P.fill('#c08a35', () => c.roundRect(20, 3.5, 8, 7, 2)); P.stroke(KS_INK, 1.8, () => c.roundRect(20, 3.5, 8, 7, 2));
+      P.dot('#c98f3a', 24, 28, 18); P.fill(KS_SHADE, () => { c.arc(24, 28, 18, -0.7, 2.2); c.arc(20, 25, 17, 1.9, -0.5, true); }); P.ring(KS_INK, 2, 24, 28, 18); P.dot('#f8eed6', 24, 28, 13); P.ring(KS_INK, 1.4, 24, 28, 13);
+      for (let i = 0; i < 12; i++) P.turn(24, 28, i * Math.PI / 6, () => P.line(KS_INK, i % 3 ? 0.9 : 2, [[0, -11.4], [0, i % 3 ? -10 : -8.6]]));
+      P.line(KS_INK, 2, [[24, 28], [24, 19.5]]); P.line('#b5392c', 1.8, [[24, 28], [30.5, 31.5]]); P.dot(KS_INK, 24, 28, 1.8);
+    },
+    art_asakusa(P, c) { // 雷門燈籠
+      const body = () => c.roundRect(7, 8, 34, 32, 13);
+      P.fill('#c8372a', body); c.save(); c.beginPath(); body(); c.clip(); P.fill(KS_SHADE, () => c.rect(32, 6, 12, 36)); P.fill('#e8745a', () => c.rect(11, 6, 3, 36)); [14, 20, 28, 34].forEach(y => P.line('rgba(43, 26, 16, 0.55)', 1, [[6, y], [42, y]])); c.restore(); P.stroke(KS_INK, 2, body);
+      P.fill(KS_INK, () => c.roundRect(17, 13, 14, 22, 2));
+      P.poly('#f3d27a', [[25.5, 15], [19.5, 25], [23.6, 25], [21.5, 33], [28.8, 22.2], [24.6, 22.2], [27.4, 15]]);
+      [[13, 3], [13, 39]].forEach(([x, y]) => { P.fill('#d9ab48', () => c.roundRect(x, y, 22, 6, 1.5)); P.stroke(KS_INK, 1.8, () => c.roundRect(x, y, 22, 6, 1.5)); });
+    },
+    art_ginza(P, c) { // 純金幣：方孔、麻葉光芒
+      P.dot('#a8741f', 24, 25.5, 20.5); P.ring(KS_INK, 2, 24, 25.5, 20.5); P.dot('#e7bd4c', 24, 23, 20.5); P.ring(KS_INK, 2, 24, 23, 20.5); P.ring('#a8741f', 1.4, 24, 23, 16.6);
+      for (let i = 0; i < 8; i++) P.turn(24, 23, i * Math.PI / 4, () => P.poly(i % 2 ? '#f8e6a4' : '#c08a2c', [[0, -15], [2.8, -8.5], [-2.8, -8.5]]));
+      P.fill('#f8e6a4', () => c.rect(17.5, 16.5, 13, 13)); P.stroke(KS_INK, 1.6, () => c.rect(17.5, 16.5, 13, 13)); P.fill(KS_INK, () => c.rect(20.5, 19.5, 7, 7));
     }
+  };
+  function drawKeepsakeIcon(c, id, x, y, r, owned = true) {
+    // 收到的畫彩色；還沒收到的留淡褐色剪影
+    const sz = r * 2.3;
+    if (!owned || !KS_ART[id]) { c.drawImage(uiIconCanvas(id, owned ? INK : '#bba788'), x - sz / 2, y - sz / 2, sz, sz); return; }
+    c.save();
+    c.translate(x - sz / 2, y - sz / 2); c.scale(sz / 48, sz / 48); c.lineJoin = 'round'; c.lineCap = 'round';
+    KS_ART[id](flatPen(c), c);
     c.restore();
   }
 
@@ -6479,7 +6425,7 @@
         const shelf = document.createElement('section');
         shelf.className = `ks-shelf full-span-card${done ? ' done' : ''}`;
         shelf.innerHTML = `<header><b>${escHtml(T(setObj, 'name'))}</b>${done ? `<em>${L('發動中', '発動中', 'ACTIVE')}</em>` : ''}<span>${n}/${setObj.pieces.length}</span></header><div class="ks-row" style="--ks-n:${setObj.pieces.length}"></div><div class="ks-plank"></div>
-          <footer>${T(setObj, 'bonusDesc').split(/\s*[·・&]\s*/).map(x => `<span>${escHtml(x)}</span>`).join('')}</footer>`;
+          <footer>${T(setObj, 'bonusDesc').split(/\s*[·・&]\s*/).map((x, k) => `<span class="${done || (k === 0 && setObj.half && n >= setObj.half) ? 'on' : ''}">${setObj.half && k === 0 ? `<i>${L(`${setObj.half} 件`, `${setObj.half}点`, `${setObj.half} pcs`)}</i>` : ''}${escHtml(x)}</span>`).join('')}</footer>`;
         const row = shelf.querySelector('.ks-row');
         setObj.pieces.forEach(p => {
           const got = owned.includes(p.id);
@@ -10673,7 +10619,7 @@
   function draftRerollCost() {
     const gtLv = relicLv('golden_ticket');
     let freeLimit = gtLv >= 3 ? 999 : gtLv === 2 ? 2 : (gtLv === 1 || (upNow().draftSlots || 0) >= 2) ? 1 : 0;
-    if (hasArtifactSet('imperial')) freeLimit = Math.max(freeLimit, 1);
+    if (hasArtifactHalf('imperial')) freeLimit = Math.max(freeLimit, 1);
     if (run.rerollsUsed < freeLimit) return 0;
     const discLv = upNow().discountDraft || 0;
     const raw = 40 + run.rerollsUsed * (discLv >= 2 ? 15 : 30);
@@ -11149,17 +11095,17 @@
   const VS_COS = {
     crest: [
       { id: 'none', zh: '無紋', ja: '無地', en: 'Plain', price: 0, g: '' },
-      { id: 'star', zh: '星紋', ja: '星紋', en: 'Star', price: 800, g: '★' },
+      { id: 'star', zh: '七曜', ja: '七曜', en: 'Seven Stars', price: 800, g: '★' },
       { id: 'sakura', zh: '櫻紋', ja: '桜紋', en: 'Blossom', price: 800, g: '✿' },
-      { id: 'fuku', zh: '福字', ja: '福字', en: 'Fortune', price: 2000, g: '福' },
-      { id: 'sho', zh: '勝字', ja: '勝字', en: 'Victory', price: 2500, g: '勝' },
-      { id: 'ryu', zh: '龍字', ja: '龍字', en: 'Dragon', price: 3500, g: '龍' },
-      { id: 'rai', zh: '雷紋', ja: '雷紋', en: 'Thunder', price: 4500, g: '雷' },
+      { id: 'fuku', zh: '福瓢', ja: '福瓢', en: 'Lucky Gourd', price: 2000, g: '福' },
+      { id: 'sho', zh: '勝蟲', ja: '勝虫', en: 'Dragonfly', price: 2500, g: '勝' },
+      { id: 'ryu', zh: '龍鱗', ja: '龍鱗', en: 'Dragon Scales', price: 3500, g: '龍' },
+      { id: 'rai', zh: '稻妻', ja: '稲妻', en: 'Lightning', price: 4500, g: '雷' },
       // 四季主題（原本做成季節限定，使用者嫌輪替太久，改成隨時可買）
-      { id: 'q_cho', zh: '蝶舞', ja: '蝶舞', en: 'Butterflies', price: 3000, g: '蝶' },
+      { id: 'q_cho', zh: '揚羽蝶', ja: '揚羽蝶', en: 'Swallowtail', price: 3000, g: '蝶' },
       { id: 'q_hanabi', zh: '花火', ja: '花火', en: 'Fireworks', price: 3000, g: '火' },
       { id: 'q_momiji', zh: '紅葉', ja: '紅葉', en: 'Maple', price: 3000, g: '楓' },
-      { id: 'q_yuki', zh: '雪華', ja: '雪華', en: 'Snowflake', price: 3000, g: '雪' },
+      { id: 'q_yuki', zh: '雪輪', ja: '雪輪', en: 'Snow Ring', price: 3000, g: '雪' },
       // 位階獎勵：買不到，升上該位階就送（rank = LADDER_TIERS 的索引）
       { id: 'mei', zh: '名人紋', ja: '名人紋', en: 'Master Crest', rank: 4, g: '名' },
       { id: 'tatsu', zh: '達人紋', ja: '達人紋', en: 'Grandmaster Crest', rank: 5, g: '達' },
@@ -11168,8 +11114,8 @@
     trail: [
       { id: 'plain', zh: '本色', ja: '標準', en: 'Classic', price: 0 },
       { id: 'ink', zh: '墨染', ja: '墨染', en: 'Ink', price: 800 },
-      { id: 'spark', zh: '火花', ja: '火花', en: 'Sparks', price: 2500 },
-      { id: 'nishiki', zh: '錦虹', ja: '錦虹', en: 'Rainbow', price: 4000 },
+      { id: 'spark', zh: '線香花火', ja: '線香花火', en: 'Sparkler', price: 2500 },
+      { id: 'nishiki', zh: '金箔', ja: '金箔', en: 'Gold Leaf', price: 4000 },
       { id: 'q_fubuki', zh: '花吹雪', ja: '花吹雪', en: 'Petal Storm', price: 3000 },
       { id: 'q_hotaru', zh: '螢火', ja: '蛍火', en: 'Fireflies', price: 3000 },
       { id: 'q_ochiba', zh: '落葉', ja: '落葉', en: 'Falling Leaves', price: 3000 },
@@ -11291,242 +11237,164 @@
   }
   function vsCos(o) { return (run && run.vs && run.vs.cos && run.vs.cos[o]) || vsCosSanitize(null); }
 
-  // 季節外觀的小圖案（珠紋、拖尾共用）
-  function vsDrawMaple(c, x, y, sz, rot, col) {
-    c.save(); c.translate(x, y); c.rotate(rot);
-    c.beginPath();
-    for (let i = 0; i < 10; i++) {
-      const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? sz * 0.42 : sz * (i === 4 || i === 6 ? 0.78 : 1);
-      i ? c.lineTo(Math.cos(a) * q, Math.sin(a) * q) : c.moveTo(Math.cos(a) * q, Math.sin(a) * q);
-    }
-    c.closePath(); c.fillStyle = col; c.fill();
-    c.beginPath(); c.moveTo(0, 0); c.lineTo(0, sz * 0.95); c.strokeStyle = col; c.lineWidth = Math.max(0.6, sz * 0.14); c.stroke();
-    c.restore();
-  }
-  function vsDrawButterfly(c, x, y, sz, flap, col, rot) {
-    c.save(); c.translate(x, y); c.rotate(rot || 0);
-    [-1, 1].forEach(sd => {
-      c.save(); c.scale(sd * Math.max(0.15, flap), 1);
-      c.beginPath(); c.ellipse(sz * 0.5, -sz * 0.28, sz * 0.52, sz * 0.4, -0.5, 0, Math.PI * 2); c.fillStyle = col; c.fill();
-      c.beginPath(); c.ellipse(sz * 0.38, sz * 0.32, sz * 0.32, sz * 0.26, 0.5, 0, Math.PI * 2); c.fill();
-      c.strokeStyle = 'rgba(60, 20, 50, 0.55)'; c.lineWidth = 0.6; c.stroke();
-      c.restore();
-    });
-    c.beginPath(); c.moveTo(0, -sz * 0.5); c.lineTo(0, sz * 0.55); c.strokeStyle = '#3a1830'; c.lineWidth = Math.max(0.8, sz * 0.16); c.stroke();
-    c.restore();
-  }
-  function vsDrawSnowflake(c, x, y, sz, col, lw, rot) {
-    c.save(); c.translate(x, y); c.rotate(rot || 0);
-    c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round';
-    for (let i = 0; i < 6; i++) {
-      c.save(); c.rotate(i * Math.PI / 3);
-      c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -sz);
-      c.moveTo(0, -sz * 0.55); c.lineTo(sz * 0.26, -sz * 0.78); c.moveTo(0, -sz * 0.55); c.lineTo(-sz * 0.26, -sz * 0.78);
-      c.moveTo(0, -sz * 0.3); c.lineTo(sz * 0.18, -sz * 0.44); c.moveTo(0, -sz * 0.3); c.lineTo(-sz * 0.18, -sz * 0.44);
-      c.stroke(); c.restore();
-    }
-    c.restore();
-  }
-  // 珠紋：珠面圖案＋繞著珠子轉的光環（只改外觀）
-  function drawVsCrest(c, crestId, x, y, r) {
-    const it = vsCosItem('crest', crestId);
-    if (!it.g) return;
-    const t = performance.now() / 1000;
-    const GOLD = '#f5dc8c', DARK = 'rgba(22, 14, 10, 0.85)', TAU = Math.PI * 2;
-    c.save();
-    c.translate(x, y);
-    c.lineJoin = 'round'; c.lineCap = 'round';
-    const glyph = (col, k) => {
-      c.font = `900 ${Math.round(r * (k || 1.0))}px "Noto Serif TC", serif`;
-      c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.strokeStyle = DARK; c.lineWidth = 1.6; c.strokeText(it.g, 0, 1);
-      c.fillStyle = col; c.fillText(it.g, 0, 1);
+  // 平塗筆：每一筆自己帶顏色，沒有漸層、沒有發光。珠紋（家紋）、拖尾、名物共用
+  function flatPen(c) {
+    const P = {
+      fill(col, fn) { c.fillStyle = col; c.beginPath(); fn(c); c.fill(); },
+      poly(col, pts) { P.fill(col, () => { pts.forEach(p => c.lineTo(p[0], p[1])); c.closePath(); }); },
+      dot(col, x, y, q) { P.fill(col, () => c.arc(x, y, q, 0, Math.PI * 2)); },
+      ell(col, x, y, rx, ry, a) { P.fill(col, () => c.ellipse(x, y, rx, ry, a || 0, 0, Math.PI * 2)); },
+      stroke(col, w, fn) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); fn(c); c.stroke(); },
+      line(col, w, pts) { P.stroke(col, w, () => pts.forEach(p => c.lineTo(p[0], p[1]))); },
+      ring(col, w, x, y, q) { P.stroke(col, w, () => c.arc(x, y, q, 0, Math.PI * 2)); },
+      turn(x, y, a, fn) { c.save(); c.translate(x, y); c.rotate(a); fn(); c.restore(); }
     };
-    const disc = (col, k) => { c.beginPath(); c.arc(0, 0, r * k, 0, TAU); c.fillStyle = col; c.fill(); c.strokeStyle = GOLD; c.lineWidth = 1.2; c.stroke(); };
-    const sparkle = (px, py, sz, col) => { c.beginPath(); c.moveTo(px, py - sz); c.lineTo(px + sz * 0.3, py - sz * 0.3); c.lineTo(px + sz, py); c.lineTo(px + sz * 0.3, py + sz * 0.3); c.lineTo(px, py + sz); c.lineTo(px - sz * 0.3, py + sz * 0.3); c.lineTo(px - sz, py); c.lineTo(px - sz * 0.3, py - sz * 0.3); c.closePath(); c.fillStyle = col; c.fill(); };
-    const R = r + 7.5; // 光環半徑：在紅藍歸屬圈外面
-    if (crestId === 'star') {
-      c.beginPath();
-      for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.36 : r * 0.82; i ? c.lineTo(Math.cos(a) * q, Math.sin(a) * q) : c.moveTo(Math.cos(a) * q, Math.sin(a) * q); }
-      c.closePath(); c.fillStyle = GOLD; c.fill(); c.strokeStyle = DARK; c.lineWidth = 1.1; c.stroke();
-      for (let i = 0; i < 3; i++) { const a = t * 1.7 + i * TAU / 3; sparkle(Math.cos(a) * R, Math.sin(a) * R, 2.2 + Math.sin(t * 6 + i * 2) * 0.9, '#fff8ea'); }
-    } else if (crestId === 'sakura') {
-      for (let i = 0; i < 5; i++) { c.save(); c.rotate(i * TAU / 5); c.beginPath(); c.ellipse(0, -r * 0.44, r * 0.25, r * 0.36, 0, 0, TAU); c.fillStyle = '#f9bfd0'; c.fill(); c.strokeStyle = DARK; c.lineWidth = 0.8; c.stroke(); c.restore(); }
-      c.beginPath(); c.arc(0, 0, r * 0.17, 0, TAU); c.fillStyle = GOLD; c.fill();
-      for (let i = 0; i < 3; i++) { const a = -t * 1.2 + i * TAU / 3; c.save(); c.translate(Math.cos(a) * R, Math.sin(a) * R); c.rotate(a * 2); c.beginPath(); c.ellipse(0, 0, 3, 1.7, 0, 0, TAU); c.fillStyle = '#f9bfd0'; c.fill(); c.strokeStyle = 'rgba(160, 60, 90, 0.7)'; c.lineWidth = 0.6; c.stroke(); c.restore(); }
-    } else if (crestId === 'fuku') {
-      c.save(); c.rotate(Math.PI / 4); c.beginPath(); c.rect(-r * 0.6, -r * 0.6, r * 1.2, r * 1.2); c.fillStyle = '#b8322a'; c.fill(); c.strokeStyle = GOLD; c.lineWidth = 1.2; c.stroke(); c.restore();
-      glyph(GOLD, 0.86);
-      c.setLineDash([3.2, 3.2]); c.lineDashOffset = -t * 12;
-      c.beginPath(); c.arc(0, 0, R - 1, 0, TAU); c.strokeStyle = GOLD; c.lineWidth = 1.8; c.stroke();
-      c.setLineDash([]);
-    } else if (crestId === 'sho') {
-      disc('#241912', 0.82); glyph(GOLD, 0.95);
-      for (let k = 0; k < 2; k++) { const ph = (t * 0.9 + k * 0.5) % 1; c.globalAlpha = (1 - ph) * 0.75; c.beginPath(); c.arc(0, 0, r + 4 + ph * 8, 0, TAU); c.strokeStyle = GOLD; c.lineWidth = 1.8; c.stroke(); }
-      c.globalAlpha = 1;
-    } else if (crestId === 'ryu') {
-      disc('#12402f', 0.84); glyph(GOLD, 0.95);
-      for (let i = 0; i < 2; i++) {
-        const a = t * 2.6 + i * Math.PI;
-        for (let k = 0; k < 7; k++) { c.globalAlpha = 0.12 + k * 0.13; c.beginPath(); c.arc(0, 0, R, a - 1.2 + k * 0.17, a - 1.2 + (k + 1) * 0.17 + 0.02); c.strokeStyle = '#5fe0c0'; c.lineWidth = 1 + k * 0.32; c.stroke(); }
-        c.globalAlpha = 1; c.beginPath(); c.arc(Math.cos(a) * R, Math.sin(a) * R, 2.3, 0, TAU); c.fillStyle = GOLD; c.fill();
+    return P;
+  }
+  // 小圖案（單位長 = 1，畫之前先縮放）
+  const PETAL = c => { c.moveTo(0, 0.5); c.bezierCurveTo(-0.62, 0.16, -0.5, -0.4, -0.16, -0.52); c.lineTo(0, -0.34); c.lineTo(0.16, -0.52); c.bezierCurveTo(0.5, -0.4, 0.62, 0.16, 0, 0.5); };
+  const MAPLE = c => {
+    [[-128, 0.6], [-64, 0.94], [0, 1], [64, 0.94], [128, 0.6]].forEach(([d, q], i, all) => {
+      const a = (d - 90) * Math.PI / 180, pt = (an, k) => [Math.cos(an) * k, Math.sin(an) * k];
+      if (!i) c.moveTo(0, 0.16);
+      c.lineTo(...pt(a - 0.34, q * 0.66)); c.lineTo(...pt(a - 0.17, q * 0.7)); c.lineTo(...pt(a, q)); c.lineTo(...pt(a + 0.17, q * 0.7)); c.lineTo(...pt(a + 0.34, q * 0.66));
+      if (i < all.length - 1) c.lineTo(...pt((d + all[i + 1][0] - 180) / 2 * Math.PI / 180, 0.4));
+    });
+    c.lineTo(0.05, 0.2); c.lineTo(0.07, 0.95); c.lineTo(-0.05, 0.95); c.closePath();
+  };
+  const flakeLines = (P, col, w, q) => { for (let i = 0; i < 6; i++) P.turn(0, 0, i * Math.PI / 3, () => { P.line(col, w, [[0, 0], [0, -q]]); P.line(col, w, [[-q * 0.3, -q * 0.86], [0, -q * 0.52], [q * 0.3, -q * 0.86]]); }); };
+  // 珠紋（2026-12-15 重畫，使用者嫌舊版俗氣）：家紋。草木染底色＋單色剪影，珠子半徑 = 1。
+  // 底色都用沉的；白紋是買的，金紋只給位階。mate＝外圈慢慢繞的小伴紋
+  const KAMON_INK = '#f7ebd2', KAMON_GOLD = '#dcb765';
+  const KAMON = {
+    star: { dye: '#23395b', mate: 'dot', art(P, f) { P.dot(f, 0, 0, 0.25); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 - Math.PI / 2; P.dot(f, Math.cos(a) * 0.54, Math.sin(a) * 0.54, 0.2); } } },
+    sakura: { dye: '#84364a', mate: 'petal', art(P, f, d, c) {
+      for (let i = 0; i < 5; i++) P.turn(0, 0, i * Math.PI * 2 / 5, () => { c.save(); c.translate(0, -0.42); c.scale(0.62, 0.68); P.fill(f, PETAL); c.restore(); P.line(d, 0.045, [[0, -0.1], [0, -0.36]]); P.dot(d, 0, -0.38, 0.055); });
+      P.dot(d, 0, 0, 0.1);
+    } },
+    fuku: { dye: '#4f5b2c', mate: 'dot', art(P, f, d) {
+      P.dot(f, 0, 0.27, 0.44); P.dot(f, 0, -0.3, 0.28); P.poly(f, [[-0.14, -0.2], [0.14, -0.2], [0.18, 0.05], [-0.18, 0.05]]);
+      P.line(f, 0.1, [[0, -0.5], [0.04, -0.68], [0.18, -0.74]]); P.line(d, 0.075, [[-0.3, -0.07], [0.3, -0.07]]); P.line(d, 0.05, [[0.04, -0.07], [0.17, 0.14]]); P.line(d, 0.05, [[0.04, -0.07], [-0.07, 0.17]]);
+    } },
+    sho: { dye: '#1f2742', mate: 'dash', art(P, f, d) { P.turn(0, 0, 0.5, () => {
+      [-1, 1].forEach(s => { P.ell(f, s * 0.42, -0.34, 0.4, 0.125, -s * 0.22); P.ell(f, s * 0.38, -0.02, 0.35, 0.115, s * 0.24); });
+      P.ell(d, 0, -0.22, 0.14, 0.34); P.dot(f, 0, -0.56, 0.13); P.ell(f, 0, -0.2, 0.09, 0.25); P.poly(f, [[-0.06, 0.04], [0.06, 0.04], [0.045, 0.76], [-0.045, 0.76]]);
+    }); } },
+    ryu: { dye: '#1f4a3d', mate: 'tri', art(P, f) { [[0, -0.64], [-0.37, 0.02], [0.37, 0.02]].forEach(([x, y]) => P.poly(f, [[x, y], [x + 0.34, y + 0.58], [x - 0.34, y + 0.58]])); } },
+    rai: { dye: '#3d2f52', mate: 'dash', art(P, f, d, c) { c.save(); c.scale(1.06, 0.84); c.rotate(Math.PI / 4); c.lineJoin = 'miter'; P.line(f, 0.16, [[-0.5, 0.5], [-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.17, 0.5], [-0.17, -0.17], [0.18, -0.17], [0.18, 0.2]]); c.restore(); } },
+    q_cho: { dye: '#5b4672', mate: 'dot', art(P, f, d, c) {
+      [-1, 1].forEach(s => { c.save(); c.scale(s, 1);
+        P.fill(f, () => { c.moveTo(0.05, -0.08); c.bezierCurveTo(0.14, -0.66, 0.74, -0.84, 0.78, -0.42); c.bezierCurveTo(0.8, -0.1, 0.4, 0.02, 0.05, 0.02); });
+        P.fill(f, () => { c.moveTo(0.05, 0.06); c.bezierCurveTo(0.5, 0.0, 0.72, 0.28, 0.5, 0.5); c.lineTo(0.46, 0.74); c.bezierCurveTo(0.28, 0.66, 0.1, 0.5, 0.05, 0.06); });
+        P.dot(d, 0.52, -0.42, 0.1); P.dot(d, 0.34, -0.2, 0.06); P.dot(d, 0.38, 0.32, 0.08);
+        P.line(f, 0.045, [[0.02, -0.3], [0.12, -0.56], [0.22, -0.68]]); c.restore(); });
+      P.ell(f, 0, 0.02, 0.065, 0.36);
+    } },
+    q_hanabi: { dye: '#22283c', mate: 'dash', art(P, f) { for (let i = 0; i < 16; i++) P.turn(0, 0, i * Math.PI / 8, () => { const q = i % 2 ? 0.5 : 0.74; P.line(f, 0.05, [[0, -0.2], [0, -q]]); P.dot(f, 0, -q, i % 2 ? 0.05 : 0.07); }); P.dot(f, 0, 0, 0.1); } },
+    q_momiji: { dye: '#8f4325', mate: 'leaf', art(P, f, d, c) { c.save(); c.translate(0, 0.02); c.scale(0.8, 0.8); P.fill(f, MAPLE); c.restore(); } },
+    q_yuki: { dye: '#3b6670', mate: 'dot', art(P, f, d) { P.dot(f, 0, 0, 0.74); P.dot(d, 0, 0, 0.6); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; P.dot(d, Math.cos(a) * 0.76, Math.sin(a) * 0.76, 0.16); P.stroke(f, 0.11, c => c.arc(Math.cos(a) * 0.78, Math.sin(a) * 0.78, 0.2, a + Math.PI - 1.15, a + Math.PI + 1.15)); } flakeLines(P, f, 0.07, 0.42); } },
+    // 位階：黑紫朱三種重色配金紋
+    mei: { dye: '#43294f', gold: 1, art(P, f, d, c) { [-0.72, 0.72].forEach(a => P.turn(0, 0, a, () => {
+      const feather = k => cc => { cc.moveTo(0, -0.8 * k); cc.bezierCurveTo(0.28 * k, -0.6, 0.24 * k, 0.1, 0.1 * k, 0.4); cc.lineTo(-0.1 * k, 0.4); cc.bezierCurveTo(-0.24 * k, 0.1, -0.28 * k, -0.6, 0, -0.8 * k); };
+      P.fill(d, feather(1.28)); P.fill(f, feather(1)); P.line(f, 0.07, [[0, 0.3], [0, 0.74]]); P.line(d, 0.045, [[0, -0.6], [0, 0.4]]);
+      [-0.36, -0.1].forEach(y => { P.line(d, 0.05, [[-0.2, y - 0.08], [0, y + 0.08], [0.2, y - 0.08]]); });
+    })); } },
+    tatsu: { dye: '#7d261c', gold: 2, art(P, f, d, c) { for (let i = 0; i < 3; i++) P.turn(0, 0, i * Math.PI * 2 / 3, () => {
+      P.dot(f, 0, -0.36, 0.24);
+      P.fill(f, () => { const n = 14, span = 2.15, at = (q, k) => [Math.cos(-Math.PI / 2 + k * span) * q, Math.sin(-Math.PI / 2 + k * span) * q];
+        for (let s = 0; s <= n; s++) c.lineTo(...at(0.6 + 0.14 * s / n, s / n));
+        for (let s = n; s >= 0; s--) c.lineTo(...at(0.36 + 0.38 * Math.pow(s / n, 0.7), s / n)); c.closePath(); });
+    }); } },
+    ban: { dye: '#17120e', gold: 3, art(P, f, d) { const dia = q => [[0, -q], [q, 0], [0, q], [-q, 0]]; P.poly(f, dia(0.8)); P.poly(d, dia(0.68)); P.poly(f, dia(0.58)); P.poly(d, dia(0.25)); } }
+  };
+  const KAMON_MATE = {
+    dot(P, f) { P.dot(f, 0, 0, 1.5); },
+    dash(P, f) { P.line(f, 1.5, [[-2.6, 0], [2.6, 0]]); },
+    tri(P, f) { P.poly(f, [[0, -2.4], [2.3, 1.7], [-2.3, 1.7]]); },
+    petal(P, f, c) { c.scale(4.4, 4.4); P.fill(f, PETAL); },
+    leaf(P, f, c) { c.scale(3.6, 3.6); P.fill(f, MAPLE); }
+  };
+  function drawVsCrest(c, crestId, x, y, r) {
+    const it = vsCosItem('crest', crestId), k = KAMON[it.id];
+    if (!k) return;
+    const t = performance.now() / 1000, TAU = Math.PI * 2, P = flatPen(c);
+    const f = k.gold ? KAMON_GOLD : KAMON_INK, R = r + 7.5; // 外圈半徑：在紅藍歸屬圈外面
+    c.save();
+    c.translate(x, y); c.lineJoin = 'round'; c.lineCap = 'butt';
+    P.dot(k.dye, 0, 0, r * 0.97);
+    P.ring(f, Math.max(0.8, r * 0.06), 0, 0, r * 0.9);
+    c.save(); c.scale(r, r); k.art(P, f, k.dye, c); c.restore();
+    if (k.gold) {
+      // 位階越高、外圈的弧越長：一道、兩道、整圈加四顆釘
+      const span = [0, 0.9, 1.35, TAU / 4 - 0.3][k.gold], n = [0, 2, 2, 4][k.gold];
+      for (let i = 0; i < n; i++) {
+        const a = t * 0.5 + i * TAU / n;
+        P.stroke('rgba(23, 18, 14, 0.75)', 3.2, () => c.arc(0, 0, R, a, a + span)); P.stroke(f, 1.7, () => c.arc(0, 0, R, a, a + span));
+        if (k.gold > 1) P.turn(Math.cos(a - 0.15) * R, Math.sin(a - 0.15) * R, a, () => { P.poly('#17120e', [[0, -3.4], [3.4, 0], [0, 3.4], [-3.4, 0]]); P.poly(f, [[0, -2.2], [2.2, 0], [0, 2.2], [-2.2, 0]]); });
       }
-    } else if (crestId === 'rai') {
-      disc('#24306b', 0.84);
-      c.beginPath();
-      [[-0.12, -0.72], [0.36, -0.72], [0.06, -0.14], [0.44, -0.14], [-0.3, 0.78], [-0.04, 0.1], [-0.42, 0.1]].forEach((q, i) => i ? c.lineTo(q[0] * r, q[1] * r) : c.moveTo(q[0] * r, q[1] * r));
-      c.closePath(); c.fillStyle = GOLD; c.fill(); c.strokeStyle = DARK; c.lineWidth = 0.9; c.stroke();
-      const seed = Math.floor(t * 11);
-      for (let i = 0; i < 4; i++) {
-        if ((seed * 7 + i * 5) % 3 === 0) continue;
-        const a = (seed * 1.9 + i * 1.7) % TAU, nx = Math.cos(a), ny = Math.sin(a), px = -ny, py = nx;
-        c.beginPath(); c.moveTo(nx * (r + 4), ny * (r + 4));
-        [[0.35, 2.4], [0.65, -2], [1, 1.2]].forEach(([f, off]) => c.lineTo(nx * (r + 4 + f * 8) + px * off, ny * (r + 4 + f * 8) + py * off));
-        c.strokeStyle = '#cfeaff'; c.lineWidth = 1.4; c.stroke();
-      }
-    } else if (crestId === 'q_cho') {
-      // 春・蝶舞：櫻色珠面一隻大蝴蝶，外圈兩隻小蝴蝶拍翅繞圈
-      disc('#fde8ef', 0.86);
-      vsDrawButterfly(c, 0, 0, r * 0.62, 0.75 + Math.sin(t * 7) * 0.25, '#c76ab0');
-      for (let i = 0; i < 2; i++) {
-        const a = t * 1.3 + i * Math.PI;
-        vsDrawButterfly(c, Math.cos(a) * R, Math.sin(a) * R, 3.6, 0.5 + Math.abs(Math.sin(t * 11 + i)) * 0.5, i ? '#f3a6c8' : '#b993e6', a + Math.PI);
-      }
-    } else if (crestId === 'q_hanabi') {
-      // 夏・花火：夜空藍珠面中間一朵金菊，四周輪流炸開小煙火
-      disc('#18204a', 0.86);
-      for (let i = 0; i < 12; i++) { const a = i * TAU / 12; c.beginPath(); c.moveTo(Math.cos(a) * r * 0.12, Math.sin(a) * r * 0.12); c.lineTo(Math.cos(a) * r * 0.6, Math.sin(a) * r * 0.6); c.strokeStyle = i % 2 ? '#ffd24a' : '#ff8fc0'; c.lineWidth = 1.3; c.stroke(); }
-      c.beginPath(); c.arc(0, 0, r * 0.14, 0, TAU); c.fillStyle = '#fff3cf'; c.fill();
-      const cols = ['#ff7ab8', '#7fdcff', '#ffd24a'];
-      for (let k = 0; k < 3; k++) {
-        const ph = (t * 0.7 + k / 3) % 1, a = k * TAU / 3 + Math.floor(t * 0.7 + k / 3) * 1.1;
-        const bx = Math.cos(a) * (R - 1), by = Math.sin(a) * (R - 1), rad = 1 + ph * 5.5;
-        c.globalAlpha = 1 - ph;
-        for (let j = 0; j < 8; j++) { const b2 = j * TAU / 8; c.beginPath(); c.arc(bx + Math.cos(b2) * rad, by + Math.sin(b2) * rad, 0.9, 0, TAU); c.fillStyle = cols[k]; c.fill(); }
-        c.globalAlpha = 1;
-      }
-    } else if (crestId === 'q_momiji') {
-      // 秋・紅葉：米色珠面一片楓葉，外圈三片小葉子飄著轉
-      disc('#fbead0', 0.86);
-      vsDrawMaple(c, 0, -r * 0.08, r * 0.62, Math.sin(t * 1.5) * 0.12, '#c9302c');
-      ['#e2622b', '#f0a830', '#b8322a'].forEach((col, i) => {
-        const a = -t * 0.8 + i * TAU / 3;
-        vsDrawMaple(c, Math.cos(a) * R, Math.sin(a) * R, 3.4, t * 2 + i, col);
-      });
-    } else if (crestId === 'q_yuki') {
-      // 冬・雪華：冰藍珠面一朵六角雪花，外圈小雪花一閃一閃
-      disc('#e4f2ff', 0.86);
-      vsDrawSnowflake(c, 0, 0, r * 0.66, '#3a6ea8', 1.4, t * 0.3);
-      for (let i = 0; i < 5; i++) {
-        const a = t * 0.5 + i * TAU / 5, tw = 0.5 + 0.5 * Math.sin(t * 5 + i * 1.9);
-        c.globalAlpha = 0.35 + tw * 0.65;
-        vsDrawSnowflake(c, Math.cos(a) * R, Math.sin(a) * R, 2.2 + tw, '#ffffff', 1, -t);
-        c.globalAlpha = 1;
-      }
-    } else if (crestId === 'mei') {
-      // 名人：紫底金字、金色雙環，三枚菱形慢慢繞
-      disc('#5a2f7a', 0.86); glyph(GOLD, 0.9);
-      c.beginPath(); c.arc(0, 0, R - 2, 0, TAU); c.strokeStyle = 'rgba(245, 220, 140, 0.55)'; c.lineWidth = 1; c.stroke();
+    } else {
       for (let i = 0; i < 3; i++) {
-        const a = t * 0.9 + i * TAU / 3;
-        c.save(); c.translate(Math.cos(a) * R, Math.sin(a) * R); c.rotate(a);
-        c.beginPath(); c.moveTo(0, -3.4); c.lineTo(2.2, 0); c.lineTo(0, 3.4); c.lineTo(-2.2, 0); c.closePath();
-        c.fillStyle = '#e8c8ff'; c.fill(); c.strokeStyle = GOLD; c.lineWidth = 0.8; c.stroke(); c.restore();
+        const a = t * 0.6 + i * TAU / 3;
+        [[k.dye, 1.6], [f, 1]].forEach(([col, sc]) => P.turn(Math.cos(a) * R, Math.sin(a) * R, a + Math.PI / 2, () => { c.scale(sc, sc); KAMON_MATE[k.mate](P, col, c); }));
       }
-    } else if (crestId === 'tatsu') {
-      // 達人：朱底金字，外圈一圈跳動的火焰
-      for (let i = 0; i < 10; i++) {
-        const a = i * TAU / 10 + t * 0.6, h = 5 + Math.sin(t * 9 + i * 1.7) * 2.2, w = 0.22;
-        c.beginPath();
-        c.moveTo(Math.cos(a - w) * (r + 1), Math.sin(a - w) * (r + 1));
-        c.quadraticCurveTo(Math.cos(a) * (r + h * 0.6), Math.sin(a) * (r + h * 0.6), Math.cos(a + 0.05) * (r + 1 + h), Math.sin(a + 0.05) * (r + 1 + h));
-        c.quadraticCurveTo(Math.cos(a) * (r + h * 0.4), Math.sin(a) * (r + h * 0.4), Math.cos(a + w) * (r + 1), Math.sin(a + w) * (r + 1));
-        c.closePath(); c.fillStyle = i % 2 ? '#ffb347' : '#ff6a3d'; c.fill();
-      }
-      disc('#a3241d', 0.86); glyph(GOLD, 0.9);
-    } else if (crestId === 'ban') {
-      // 番長：黑底金字、金色光芒放射＋外圈雙金環，最高位階最華麗
-      c.save(); c.rotate(t * 0.5);
-      for (let i = 0; i < 12; i++) {
-        const a = i * TAU / 12, len = (i % 2 ? 5 : 8) + Math.sin(t * 4 + i) * 1.2;
-        c.beginPath();
-        c.moveTo(Math.cos(a - 0.12) * (r + 1), Math.sin(a - 0.12) * (r + 1));
-        c.lineTo(Math.cos(a) * (r + 1 + len), Math.sin(a) * (r + 1 + len));
-        c.lineTo(Math.cos(a + 0.12) * (r + 1), Math.sin(a + 0.12) * (r + 1));
-        c.closePath(); c.fillStyle = i % 2 ? '#f5dc8c' : '#ffd24a'; c.fill();
-      }
-      c.restore();
-      disc('#1a120c', 0.88);
-      c.beginPath(); c.arc(0, 0, r * 0.74, 0, TAU); c.strokeStyle = GOLD; c.lineWidth = 0.9; c.stroke();
-      glyph('#ffd24a', 0.82);
     }
     c.restore();
   }
 
+  // 拖尾（2026-12-15 重畫）：一筆越後面越細的筆觸，加上少少的東西飄著；顏色都用沉的，不發光
   function drawVsTrail(c, b, styleOverride) {
-    const o = b.owner || 0;
-    const style = styleOverride || vsCos(o).trail;
-    const tr = b.trail;
-    c.lineCap = 'round';
-    if (style && style.startsWith('q_')) {
-      // 季節拖尾：淡淡一條底線＋沿路的花瓣／螢火／落葉／粉雪（越舊越淡、往下飄）
-      const now = performance.now() / 1000, n = tr.length;
-      c.strokeStyle = { q_fubuki: 'rgba(249, 191, 208, 0.5)', q_hotaru: 'rgba(120, 200, 90, 0.22)', q_ochiba: 'rgba(196, 98, 40, 0.4)', q_konayuki: 'rgba(220, 236, 255, 0.55)' }[style] || VS_SIDES[o].trail;
-      c.lineWidth = b.r * 0.9;
-      c.beginPath();
-      tr.forEach((pt, idx) => { if (idx === 0) c.moveTo(pt.x, pt.y); else c.lineTo(pt.x, pt.y); });
-      c.stroke();
-      for (let i = 0; i < n; i++) {
-        const pt = tr[i], k = (i + 1) / n, h1 = ((i * 37) % 11) / 11 - 0.5, h2 = ((i * 23 + 5) % 13) / 13 - 0.5;
-        const ox = h1 * b.r * 2.4 + Math.sin(now * 2 + i) * 1.2, oy = h2 * b.r * 2.2 + (1 - k) * 6;
-        if (style === 'q_fubuki') {
-          c.save(); c.translate(pt.x + ox, pt.y + oy); c.rotate(now * 3 + i);
-          c.globalAlpha = 0.25 + 0.65 * k;
-          c.beginPath(); c.ellipse(0, 0, 2.8, 1.6, 0, 0, Math.PI * 2); c.fillStyle = i % 3 ? '#f9bfd0' : '#fff0f5'; c.fill();
-          c.restore();
-        } else if (style === 'q_hotaru') {
-          if (i % 2) continue;
-          const bl = 0.5 + 0.5 * Math.sin(now * 6 + i * 1.3);
-          c.globalAlpha = (0.12 + 0.2 * bl) * k + 0.05;
-          c.beginPath(); c.arc(pt.x + ox, pt.y + oy, 4.6, 0, Math.PI * 2); c.fillStyle = '#d4ff7a'; c.fill();
-          c.globalAlpha = (0.4 + 0.6 * bl) * (0.3 + 0.7 * k);
-          c.beginPath(); c.arc(pt.x + ox, pt.y + oy, 1.6, 0, Math.PI * 2); c.fillStyle = '#f4ffc0'; c.fill();
-        } else if (style === 'q_ochiba') {
-          if (i % 2) continue;
-          c.globalAlpha = 0.3 + 0.7 * k;
-          vsDrawMaple(c, pt.x + ox, pt.y + oy, 3.2, now * 2 + i, ['#e2622b', '#c9302c', '#f0a830'][i % 3]);
-        } else if (style === 'q_konayuki') {
-          c.globalAlpha = 0.3 + 0.6 * k;
-          c.beginPath(); c.arc(pt.x + ox, pt.y + oy, 1.1 + (h1 + 0.5) * 1.5, 0, Math.PI * 2); c.fillStyle = '#ffffff'; c.fill();
-          c.strokeStyle = 'rgba(108, 156, 204, 0.5)'; c.lineWidth = 0.5; c.stroke();
-        }
-      }
-      c.globalAlpha = 1;
+    const o = b.owner || 0, style = styleOverride || vsCos(o).trail, tr = b.trail, n = tr.length;
+    c.save();
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    if (!style || style === 'plain') {
+      c.strokeStyle = VS_SIDES[o].trail; c.lineWidth = b.r * 1.1;
+      c.beginPath(); tr.forEach(pt => c.lineTo(pt.x, pt.y)); c.stroke(); c.restore();
       return;
     }
-    if (style === 'nishiki') {
-      const t = performance.now() * 0.25;
-      c.lineWidth = b.r * 1.15;
-      for (let i = 1; i < tr.length; i++) {
-        c.strokeStyle = `hsla(${Math.round((t + i * 38) % 360)}, 85%, 58%, ${(0.18 + 0.5 * i / tr.length).toFixed(2)})`;
-        c.beginPath(); c.moveTo(tr[i - 1].x, tr[i - 1].y); c.lineTo(tr[i].x, tr[i].y); c.stroke();
-      }
-      return;
-    }
-    c.strokeStyle = style === 'ink' ? 'rgba(22, 14, 10, 0.5)' : VS_SIDES[o].trail;
-    c.lineWidth = b.r * (style === 'ink' ? 1.7 : 1.1);
-    c.beginPath();
-    tr.forEach((pt, idx) => { if (idx === 0) c.moveTo(pt.x, pt.y); else c.lineTo(pt.x, pt.y); });
-    c.stroke();
-    if (style === 'spark') {
-      c.fillStyle = '#fde047';
-      for (let i = 0; i < tr.length; i += 2) {
-        const j = (i * 7 + Math.floor(performance.now() / 60)) % 5;
-        c.globalAlpha = 0.35 + 0.12 * j;
-        c.fillRect(tr[i].x + (j - 2) * 2.2, tr[i].y + ((j * 3) % 5 - 2) * 2.2, 2.6, 2.6);
+    const P = flatPen(c), now = performance.now() / 1000;
+    // 整筆畫成一個從細到粗的形狀，才不會一節一節疊出圓點。off＝往旁邊偏多少（毛筆的飛白）
+    const nrm = i => { const a = tr[Math.max(0, i - 1)], d = tr[Math.min(n - 1, i + 1)], len = Math.hypot(d.x - a.x, d.y - a.y) || 1; return [-(d.y - a.y) / len, (d.x - a.x) / len]; };
+    const brush = (col, w, al, off = 0) => {
+      if (n < 2) return;
+      c.globalAlpha = al;
+      P.fill(col, () => {
+        for (let i = 0; i < n; i++) { const v = nrm(i), q = off + b.r * w * 0.5 * i / (n - 1); c.lineTo(tr[i].x + v[0] * q, tr[i].y + v[1] * q); }
+        for (let i = n - 1; i >= 0; i--) { const v = nrm(i), q = off - b.r * w * 0.5 * i / (n - 1); c.lineTo(tr[i].x + v[0] * q, tr[i].y + v[1] * q); }
+        c.closePath();
+      });
+      c.globalAlpha = 1;
+    };
+    // 沿路撒東西：step＝隔幾點放一個；往後越淡、越往下飄
+    const strew = (step, spread, fn) => {
+      for (let i = 0; i < n; i += step) {
+        const k = (i + 1) / n, h1 = ((i * 37) % 11) / 10 - 0.5, h2 = ((i * 23 + 5) % 13) / 12 - 0.5;
+        c.globalAlpha = 0.5 + 0.5 * k;
+        P.turn(tr[i].x + h1 * b.r * spread, tr[i].y + h2 * b.r * spread + (1 - k) * 5, 0, () => fn(i, k, h1, h2));
       }
       c.globalAlpha = 1;
+    };
+    if (style === 'ink') {
+      brush('#1b1512', 1.6, 0.66); brush('#1b1512', 0.26, 0.5, b.r * 0.95); brush('#1b1512', 0.16, 0.45, -b.r * 1.0);
+    } else if (style === 'spark') {
+      brush('#9a5a2c', 0.9, 0.6);
+      strew(2, 1.2, i => { const sd = i * 1.7 + Math.floor(now * 9 + i) * 2.1; for (let j = 0; j < 5; j++) { const a = sd + j * 1.257, q = 3 + ((i + j * 3) % 4) * 1.3; P.line('#d98f45', 0.9, [[Math.cos(a) * 1.2, Math.sin(a) * 1.2], [Math.cos(a) * q, Math.sin(a) * q]]); P.dot('#f4dcae', Math.cos(a) * q, Math.sin(a) * q, 0.8); } });
+    } else if (style === 'nishiki') {
+      brush('#a07a30', 1.2, 0.5);
+      strew(1, 2.8, (i, k, h1, h2) => { c.rotate(i * 1.3 + now * 0.8); c.scale(0.35 + 0.65 * Math.abs(Math.cos(now * 1.6 + i)), 1); const q = 2.8 + (h1 + 0.5) * 2.4; P.poly(['#c99a3f', '#e6cc86', '#a87a2a'][i % 3], [[-q, -q * 0.5], [q * 0.4, -q], [q, q * 0.3], [-q * 0.3, q * 0.8]]); });
+    } else if (style === 'q_fubuki') {
+      brush('#c98d95', 1.2, 0.4);
+      strew(1, 2.8, i => { c.rotate(now * 1.4 + i * 1.1); c.scale(6, 7); P.fill(i % 3 ? '#e3aeb3' : '#b9616f', PETAL); });
+    } else if (style === 'q_hotaru') {
+      brush('#4b5a36', 1.2, 0.45);
+      strew(2, 2.6, i => { const bl = 0.5 + 0.5 * Math.sin(now * 2.6 + i * 1.3), al = c.globalAlpha; c.globalAlpha = al * 0.3 * bl; P.dot('#c9d685', 0, 0, 6); c.globalAlpha = al * (0.45 + 0.55 * bl); P.dot('#eef3bd', 0, 0, 2.2); });
+    } else if (style === 'q_ochiba') {
+      brush('#8f5a34', 1.2, 0.4);
+      strew(2, 2.6, i => { c.rotate(now * 1.1 + i); c.scale(6.4, 6.4); P.fill(['#a8482a', '#7d2c22', '#bd8538'][(i / 2) % 3], MAPLE); });
+    } else if (style === 'q_konayuki') {
+      brush('#6f9299', 1.3, 0.45);
+      strew(1, 3, (i, k, h1) => { if (i % 4) P.dot('#fbf7ec', 0, 0, 1.5 + (h1 + 0.5) * 1.7); else { c.rotate(i + now * 0.4); flakeLines(P, '#fbf7ec', 1.1, 5.4); } });
     }
+    c.restore();
   }
 
   function versusMarbleSkin(m, o) { return vsMarble(o); }
@@ -18027,7 +17895,9 @@
   {
     let backPay = 0;
     for (let c = 0; c < CAMPAIGN_CHAPTERS; c++) { const a = grantRegionConquest(c); if (a > 0) backPay += a; }
+    const ksBack = grantMissedArtifacts();
     persist();
+    if (ksBack > 0) setTimeout(() => walletToast(L(`補發名物 ${ksBack} 件`, `名物 ${ksBack}点を進呈`, `${ksBack} keepsake(s) added`)), backPay > 0 ? 3800 : 900);
     if (backPay > 0) setTimeout(() => walletToast(L(`補發制霸賞 +${backPay} 錠`, `制覇賞の補填 +${backPay}`, `Conquest bonus +${backPay} ingots`)), 900);
   }
 
@@ -18122,7 +17992,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
-      RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, nudgeCabinet, NUDGE_COST, TILT_KEEP, SPLIT_SHARE, LINK_D, LINK_MUL, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, CHAPTER_STORY, CHAPTER_TALK, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
+      RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, nudgeCabinet, NUDGE_COST, TILT_KEEP, SPLIT_SHARE, LINK_D, LINK_MUL, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble
