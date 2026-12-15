@@ -13909,7 +13909,8 @@
   function ladderTier(r) { let t = LADDER_TIERS[0]; LADDER_TIERS.forEach(x => { if (r >= x.min) t = x; }); return t; }
   function ladderTierName(r) { const t = ladderTier(r); return L(t.zh, t.ja, t.en); }
   // 排位入場費（金錠）：依自己目前的位階收，開打時扣、扣了就銷毀，不進對手口袋，贏了也不退（規格第 10.3 節）
-  const LADDER_FEES = [0, 0, 15, 30, 50, 80, 120];
+  // 2026-12-15 使用者要求調高：金錠獎勵改跟關卡進度走之後，原本 15～120 等於不用錢。改這裡要同步 supabase/wallet.sql 的 v_fees
+  const LADDER_FEES = [0, 0, 40, 100, 200, 300, 500];
   function ladderFee(r) { return LADDER_FEES[LADDER_TIERS.indexOf(ladderTier(r))] || 0; }
   function ladderMyFee() { return save.ladder && save.ladder.id ? ladderFee(save.ladder.rating || 1000) : 0; }
   // 某位階的獎勵（帶 rank 的對戰外觀）

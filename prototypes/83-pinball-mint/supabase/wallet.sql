@@ -450,7 +450,7 @@ declare
   w      public.sp_wallets;
   p      public.vs_players;
   v_tiers int[] := array[0, 900, 1050, 1200, 1350, 1500, 1700];
-  v_fees  int[] := array[0, 0, 15, 30, 50, 80, 120];
+  v_fees  int[] := array[0, 0, 40, 100, 200, 300, 500];
   v_fee  int := 0;
   v_paid bigint;
 begin
