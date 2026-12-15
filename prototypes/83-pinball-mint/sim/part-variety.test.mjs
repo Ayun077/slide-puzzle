@@ -18,7 +18,7 @@ for (const [id, ch, want] of [[4, 1, 4], [10, 3, 6], [16, 5, 8], [25, 8, 10]]) {
     sets.add(kinds(inv));
     Object.keys(inv).forEach(k => { if (inv[k] > 0) seen.add(k); });
     minTotal = Math.min(minTotal, Object.values(inv).reduce((a, b) => a + b, 0));
-    if (!['gold', 'mult', 'fan', 'abacus'].some(k => inv[k] > 0)) hasMain = false;
+    if (!['gold', 'mult', 'fan', 'abacus', 'omikuji'].some(k => inv[k] > 0)) hasMain = false;
   }
   ok(sets.size >= 10, `第 ${ch + 1} 區：60 局開出 ${sets.size} 種不同組合、看過 ${seen.size} 種零件`);
   ok(minTotal >= want, `第 ${ch + 1} 區：開局零件至少 ${want} 個（最少 ${minTotal}）`);
@@ -26,7 +26,7 @@ for (const [id, ch, want] of [[4, 1, 4], [10, 3, 6], [16, 5, 8], [25, 8, 10]]) {
 }
 api.startStage(0, 'campaign');
 ok(kinds(api.run.inventory).includes('gold') && kinds(api.run.inventory).includes('split'), '第一區照教學帶風車＋小判砧');
-api.startStage(10, 'campaign');
+api.startStage(10, "campaign");
 let few = 0;
 for (let n = 0; n < 200; n++) if (api.buildDraftPicks().filter(p => p.kind === 'part').length < 2) few++;
 ok(few < 200 * 0.45, `補給零件卡少於 2 張的比例 ${(few / 2).toFixed(0)}%（只有被萬用卡擠掉時才會）`);
