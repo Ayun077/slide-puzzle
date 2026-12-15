@@ -842,6 +842,25 @@ function formatNodeDesc(rawText, quotesOnly = false) {
   return escaped.replace(pattern, '<strong class="desc-em">$1</strong>');
 }
 
+// 內容比畫面高時把場景圖縮小，讓題目與選項一屏看完
+function fitPlayView() {
+  const view = dom.playView;
+  const frame = document.getElementById("stageFrame");
+  if (!view || !frame) return;
+  frame.style.height = "";
+  frame.style.aspectRatio = "";
+  if (!view.clientHeight) return;
+  // 邊框與小數進位會差一兩像素，所以最多量三次
+  for (let i = 0; i < 3; i++) {
+    const over = view.scrollHeight - view.clientHeight;
+    const h = frame.offsetHeight;
+    if (over <= 0 || h <= 96) return;
+    frame.style.aspectRatio = "auto";
+    frame.style.height = `${Math.max(96, h - over - i)}px`;
+  }
+}
+window.addEventListener("resize", fitPlayView);
+
 function renderPlayNode() {
   const rawCase = getCaseById(state.currentCaseId);
   const caseObj = viewCase(rawCase);
@@ -880,6 +899,8 @@ function renderPlayNode() {
   renderChoicesForNode(node, true);
 
   if (dom.playView) dom.playView.scrollTop = 0;
+  requestAnimationFrame(fitPlayView);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPlayView);
   const noUndo = isGuessCase(rawCase);
   dom.undoBtn.disabled = noUndo || state.history.length === 0;
   dom.undoBtn.classList.toggle("hidden", noUndo);
