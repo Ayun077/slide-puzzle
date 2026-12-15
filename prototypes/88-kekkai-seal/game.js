@@ -4126,10 +4126,17 @@
     if (shopCatPreview) shopCatPreview.classList.toggle('hidden', shopTab !== 'sumimaru');
     updateShopPreview();
     shrineList.innerHTML = '';
+    shrineList.classList.remove('is-decor');
     if (shopTab === 'item' || shopTab === 'supply') {
       renderShopItems(shopTab === 'supply');
       // 永久執照：這個平台不賣、也沒買過的話就不顯示
       if (shopTab === 'supply' && (hasNoAds() || !!(Platform && Platform.canPurchase))) renderShopLicense();
+      return;
+    }
+    shrineList.classList.toggle('is-decor', shopTab === 'decor');
+    if (shopTab === 'decor') {
+      if (recordShop) renderRecordShop();
+      else renderDecorShop();
       return;
     }
     (SHOP_SECTIONS[shopTab] || []).forEach(([kind, label]) => {
@@ -4145,6 +4152,94 @@
       shrineList.appendChild(grid);
     });
     if (shopTab === 'sumimaru') renderCatSnacksSection();
+  }
+
+  // 佈置分頁：月、紙垂、留聲機三欄並列，一頁看完；唱片另開一頁挑
+  let recordShop = false;
+  function renderDecorShop() {
+    const cols = document.createElement('div');
+    cols.className = 'decor-cols';
+    SHOP_SECTIONS.decor.forEach(([kind, label]) => {
+      const col = document.createElement('div');
+      col.className = 'decor-col';
+      const h = document.createElement('div');
+      h.className = 'decor-h';
+      h.textContent = label;
+      col.appendChild(h);
+      if (kind === 'bgm') {
+        const cur = RECORD_STYLES.find((d) => d.id === meta.look.bgm) || RECORD_STYLES[0];
+        const g = document.createElement('button');
+        g.type = 'button';
+        g.className = 'decor-gramo';
+        g.append(recordCover(cur));
+        g.insertAdjacentHTML('beforeend', `<img src="assets/ink/gramophone.webp" alt="" /><b>${cur.name}</b><small>${ownedRecords().length} / ${RECORD_STYLES.length} 張</small><span class="shop-badge use">挑唱片</span>`);
+        g.addEventListener('click', () => { recordShop = true; renderShrineModal(); shrineList.scrollTop = 0; });
+        col.appendChild(g);
+      } else {
+        LOOK_KINDS[kind].defs.forEach((def) => {
+          const card = lookCard(kind, def);
+          card.querySelector('.shop-good-desc').remove();
+          col.appendChild(card);
+        });
+      }
+      cols.appendChild(col);
+    });
+    shrineList.appendChild(cols);
+  }
+
+  /** 唱片封套：records.webp 是 4×3 的拼圖，順序同 RECORD_STYLES */
+  function recordCover(def) {
+    const c = document.createElement('span');
+    c.className = 'rec-cover';
+    const n = RECORD_STYLES.indexOf(def);
+    c.style.backgroundPosition = `${(n % 4) * 100 / 3}% ${Math.floor(n / 4) * 50}%`;
+    return c;
+  }
+
+  /** 唱片行：上面是正在聽的那張，下面一箱封套，點了就試聽 */
+  function renderRecordShop() {
+    const sel = RECORD_STYLES.find((d) => d.id === ((shopTry && shopTry.bgm) || meta.look.bgm)) || RECORD_STYLES[0];
+    const muted = Audio.isMuted();
+    const top = document.createElement('div');
+    top.className = 'rec-top';
+    top.innerHTML = `<button class="rec-back" type="button"><i>‹</i><span>佈置</span></button><span class="rec-count">${ownedRecords().length} / ${RECORD_STYLES.length} 張</span>`;
+    top.querySelector('.rec-back').addEventListener('click', () => {
+      recordShop = false;
+      if (shopTry) delete shopTry.bgm;
+      Audio.setBgmTrack(homeTrack());
+      renderShrineModal();
+    });
+    const deck = document.createElement('div');
+    deck.className = `rec-deck${muted ? '' : ' is-playing'}`;
+    const art = document.createElement('div');
+    art.className = 'rec-art';
+    art.innerHTML = '<span class="rec-vinyl"></span>';
+    art.appendChild(recordCover(sel));
+    const info = document.createElement('div');
+    info.className = 'rec-info';
+    info.innerHTML = `<b>${sel.name}</b><p>${muted ? '聲音關著，到「設定」打開才聽得到。' : sel.desc}</p>`;
+    info.appendChild(lookBadge('bgm', sel));
+    deck.append(art, info);
+    const crate = document.createElement('div');
+    crate.className = 'rec-crate';
+    RECORD_STYLES.forEach((def) => {
+      const owned = meta.look.owned.includes(def.id) || def.cost === 0;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `rec-item${def === sel ? ' is-sel' : ''}${owned ? ' is-owned' : ''}`;
+      b.setAttribute('aria-label', def.name);
+      b.setAttribute('aria-pressed', String(def === sel));
+      b.appendChild(recordCover(def));
+      if (!owned) b.insertAdjacentHTML('beforeend', `<span class="rec-price">${magatamaHtml(def.cost, 'sm')}</span>`);
+      else if (meta.look.bgm === def.id) b.insertAdjacentHTML('beforeend', '<span class="rec-now">♪</span>');
+      b.addEventListener('click', () => {
+        shopTry = { ...(shopTry || {}), bgm: def.id };
+        Audio.setBgmTrack(def.track);
+        renderShrineModal();
+      });
+      crate.appendChild(b);
+    });
+    shrineList.append(top, deck, crate);
   }
 
   const sumiIconImg = (id) => `<img src="assets/sumi_icons/${id}.png" alt="" />`;
@@ -4227,6 +4322,9 @@
   shopTabs.addEventListener('click', (e) => {
     const t = e.target.closest('.washi-tab');
     if (!t) return;
+    if (recordShop && Audio) Audio.setBgmTrack(homeTrack()); // 離開唱片行就停止試聽
+    recordShop = false;
+    if (shopTry) delete shopTry.bgm;
     shopTab = t.dataset.tab;
     renderShrineModal();
     shrineList.scrollTop = 0;
@@ -4567,6 +4665,7 @@
 
   homeShrineBtn.addEventListener('click', () => {
     shopTry = null;
+    recordShop = false;
     renderShrineModal();
     shrineOverlay.classList.add('open');
   });
@@ -4576,7 +4675,7 @@
     if (Audio && typeof Audio.setBgmTrack === 'function') Audio.setBgmTrack(homeTrack());
   });
   shrineOverlay.addEventListener('click', (e) => {
-    if (e.target === shrineOverlay) shrineOverlay.classList.remove('open');
+    if (e.target === shrineOverlay) closeShrineBtn.click();
   });
 
   // =========================================================
@@ -5648,6 +5747,7 @@
       if (e.target.closest('[data-rec-shop]')) {
         setRecordPop(false);
         shopTab = 'decor';
+        recordShop = true;
         shopTry = null;
         renderShrineModal();
         shrineOverlay.classList.add('open');
@@ -6328,11 +6428,40 @@
     return rec.track;
   }
 
-  /** 事務所的外觀商品卡：點卡片先試穿，按鈕才購入／換上 */
-  function lookCard(kind, def) {
+  /** 外觀商品的按鈕：使用中／換上／價錢／取得條件 */
+  function lookBadge(kind, def) {
     const owned = meta.look.owned.includes(def.id);
     const active = meta.look[kind] === def.id;
     const afford = meta.magatama >= def.cost;
+    const reqLocked = !owned && def.requireChapter && !chapterDone(def.requireChapter);
+    const equip = () => {
+      if (active) return;
+      if (!owned) {
+        if (def.unlock || reqLocked || meta.magatama < def.cost) return;
+        meta.magatama -= def.cost;
+        meta.look.owned.push(def.id);
+      }
+      meta.look[kind] = def.id;
+      shopTry = null;
+      applyLook();
+      afterShopChange();
+      if (kind === 'bgm' && Audio && typeof Audio.setBgmTrack === 'function') Audio.setBgmTrack(homeTrack());
+    };
+    const badge = active
+      ? shopBadge('使用中', 'use', true)
+      : owned
+        ? shopBadge('換上', 'own', false, equip)
+        : def.unlock
+          ? shopBadge(def.unlock === 'license' ? '執照附贈' : '天亮後取得', 'buy', true)
+          : reqLocked
+            ? shopBadge(`卷${def.requireChapter}通關開放`, 'buy', true)
+            : (afford ? shopBadge(magatamaHtml(def.cost, 'sm'), 'buy', false, equip) : shortBadge(def.cost));
+    return badge;
+  }
+
+  /** 事務所的外觀商品卡：點卡片先試穿，按鈕才購入／換上 */
+  function lookCard(kind, def) {
+    const active = meta.look[kind] === def.id;
     const trying = shopTry && shopTry[kind] === def.id;
     const card = document.createElement('div');
     card.className = `shop-good${active ? ' is-active' : ''}${trying ? ' is-trying' : ''}`;
@@ -6363,29 +6492,7 @@
     const ds = document.createElement('div');
     ds.className = 'shop-good-desc';
     ds.textContent = def.desc;
-    const reqLocked = !owned && def.requireChapter && !chapterDone(def.requireChapter);
-    const equip = () => {
-      if (active) return;
-      if (!owned) {
-        if (def.unlock || reqLocked || meta.magatama < def.cost) return;
-        meta.magatama -= def.cost;
-        meta.look.owned.push(def.id);
-      }
-      meta.look[kind] = def.id;
-      shopTry = null;
-      applyLook();
-      afterShopChange();
-      if (kind === 'bgm' && Audio && typeof Audio.setBgmTrack === 'function') Audio.setBgmTrack(homeTrack());
-    };
-    const badge = active
-      ? shopBadge('使用中', 'use', true)
-      : owned
-        ? shopBadge('換上', 'own', false, equip)
-        : def.unlock
-          ? shopBadge(def.unlock === 'license' ? '執照附贈' : '天亮後取得', 'buy', true)
-          : reqLocked
-            ? shopBadge(`卷${def.requireChapter}通關開放`, 'buy', true)
-            : (afford ? shopBadge(magatamaHtml(def.cost, 'sm'), 'buy', false, equip) : shortBadge(def.cost));
+    const badge = lookBadge(kind, def);
     card.append(sw, nm, ds, badge);
     const tryOn = () => {
       shopTry = { ...(shopTry || {}), [kind]: def.id };
