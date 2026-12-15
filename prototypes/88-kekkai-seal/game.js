@@ -1553,13 +1553,15 @@
 
     // Layer 0: 毛邊和紙底板（整張盤面鋪在和紙上）
     const washiPad = 10;
-    // 木框：跟主頁圓窗同一組木色（深木＋淺木邊＋金線）
-    [['wood-dark', 15.5, 9], ['wood-light', 19.4, 1.8], ['wood-gold', 20.8, 0.9]].forEach(([cls, off, sw]) => {
-      boardSvg.appendChild(createSvgEl('rect', {
+    // 木框：跟主頁圓窗同一套手繪線稿（墨線＋木頭＋亮邊），邊緣用同一個毛邊濾鏡
+    const woodFrame = createSvgEl('g', { filter: 'url(#washiRough)', 'pointer-events': 'none' });
+    [['wood-ink', 14.5, 11.5], ['wood-dark', 14.5, 6.8], ['wood-light', 16.4, 1.3]].forEach(([cls, off, sw]) => {
+      woodFrame.appendChild(createSvgEl('rect', {
         x: PAD - off, y: PAD - off, width: cols * CELL + off * 2, height: rows * CELL + off * 2,
-        rx: 5, fill: 'none', 'stroke-width': sw, class: `board-wood ${cls}`, 'pointer-events': 'none'
+        fill: 'none', 'stroke-width': sw, class: `board-wood ${cls}`
       }));
     });
+    boardSvg.appendChild(woodFrame);
     boardSvg.appendChild(
       createSvgEl('rect', {
         x: PAD - washiPad,
