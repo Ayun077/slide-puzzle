@@ -284,6 +284,17 @@ func pull_row() -> Array[int]:
 	return spawn_row()
 
 
+## 掉下一排會重新編號（活著的照順序往前補）：方塊 i 之後的新編號，已經滑出的回傳 -1。要在 spawn_row 之前問
+func id_after_spawn(i: int) -> int:
+	if i < 0 or i >= pos.size() or not is_alive(i):
+		return -1
+	var n := 0
+	for k in i:
+		if is_alive(k):
+			n += 1
+	return n
+
+
 ## 掉下一排：回傳新方塊的編號（重新編號後）；盤面滿了就失敗（lose_reason = "full"）
 func spawn_row() -> Array[int]:
 	var out: Array[int] = []

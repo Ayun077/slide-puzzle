@@ -67,6 +67,7 @@ func _init() -> void:
 	_run("小盤面生成：可重現、加裝新方塊後仍有解（含重力）", _test_quick_gen)
 	_run("森林探險改版：岔路、頭目規則、生成關卡、事件取捨、小遊戲", _test_expedition_v2)
 	_run("探險帶料理：吃掉一份、四種效果、森林大餐挑遺物", _test_expedition_dish)
+	_run("動畫中連點：照畫面位置找方塊、掉新排後編號對得上", _test_tap_queue)
 	_run("無限模式：同一週方塊相同、掉落、堆滿結束", _test_endless)
 	_run("過關要清空托盤、每日今日規則、家具套組花色、關卡快取", _test_rules_1125)
 	_run("雲端存檔與 Google 帳號（模擬）", _test_cloud_1125)
@@ -1866,6 +1867,46 @@ func _test_quick_gen() -> void:
 				ok2 = false
 				bad2.append("%s %s" % [pic["id"], JSON.stringify(feats)])
 	check(ok2, "像素圖關卡加裝綁定、炸彈、變色龍後解法仍可過關 %s" % str(bad2))
+
+
+func _test_tap_queue() -> void:
+	var EB = load("res://scripts/proto_a/a_endless_board.gd")
+	var eb = EB.new()
+	eb.start_game("2026-12-14")
+	var ok := true
+	var seen := 0
+	for turn in 60:
+		var pick := -1
+		for i in eb.pos.size():
+			if eb.tap_ok(i):
+				pick = i
+				break
+		if pick < 0 or eb.state != ABoard.State.PLAYING:
+			break
+		eb.tap(pick)
+		if not eb.spawn_due():
+			continue
+		var before := {}
+		for i in eb.pos.size():
+			var n: int = eb.id_after_spawn(i)
+			ok = ok and (n >= 0) == eb.is_alive(i)
+			if n >= 0:
+				before[n] = [eb.pos[i], eb.current_color(i), eb.current_dir(i)]
+		eb.spawn_row()
+		for n in before:
+			seen += 1
+			ok = ok and eb.pos[n] == before[n][0] and eb.current_color(n) == before[n][1]
+	check(ok and seen > 20, "掉新排後，記下的方塊換成新編號還是同一塊（比對 %d 塊）" % seen)
+	check(eb.id_after_spawn(-1) == -1 and eb.id_after_spawn(999) == -1, "沒有記下方塊時維持 -1")
+	var v = load("res://scripts/ui/a_board_view.gd").new()
+	var b := ABoard.new()
+	b.load_level({"width": 3, "height": 4, "colors": 3, "blocks": [[0, 3, 0, 0], [1, 3, 1, 0]], "gravity": true})
+	v.board = b
+	v.cell = 100.0
+	check(v.block_at_point(Vector2(50, 350), true) == 0 and v.block_at_point(Vector2(50, 150), true) == -1, "靜止時照格子找方塊")
+	v.offsets = {0: Vector2(0, -200)}
+	check(v.block_at_point(Vector2(50, 150), true) == 0 and v.block_at_point(Vector2(50, 350), true) == -1 and v.block_at_point(Vector2(150, 350), true) == 1, "掉落中照畫面上看到的位置找方塊")
+	v.free()
 
 
 func _test_expedition_dish() -> void:

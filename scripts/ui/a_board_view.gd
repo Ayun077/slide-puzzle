@@ -682,12 +682,32 @@ static func _draw_skin(ci: CanvasItem, r: Rect2, col: Color, style: String) -> v
 
 ## 座標 → 方塊；落在格子交界死區或空格回傳 -1
 func block_at_point(pt: Vector2, strict: bool) -> int:
+	if not offsets.is_empty():  # 掉落動畫中：照畫面上看到的位置找，不是掉完之後的位置（2026-12-15）
+		for i in board.block_count():
+			if not board.is_alive(i) or i == hidden_block:
+				continue
+			var at: Vector2 = (pt - Vector2(board.pos[i]) * cell - offsets.get(i, Vector2.ZERO)) / cell
+			var edge := EDGE if strict else 0.0
+			if at.x >= edge and at.y >= edge and at.x <= 1.0 - edge and at.y <= 1.0 - edge:
+				return i
+		return -1
 	var c := Vector2i(floori(pt.x / cell), floori(pt.y / cell))
 	if strict:
 		var local := pt / cell - Vector2(c)
 		if local.x < EDGE or local.y < EDGE or local.x > 1.0 - EDGE or local.y > 1.0 - EDGE:
 			return -1
 	return board.block_at(c)
+
+
+var _press_pt := Vector2.ZERO
+var _press_falling := false  # 按下時方塊正在掉：方塊會從手指下移開，改看手指有沒有移動
+
+
+## 手指還算按在同一塊上嗎
+func _still_on(pt: Vector2) -> bool:
+	if block_at_point(pt, false) == pressed_block:
+		return true
+	return (_press_falling or not offsets.is_empty()) and pt.distance_to(_press_pt) < cell * 0.4
 
 
 func _gui_input(e: InputEvent) -> void:
@@ -697,16 +717,19 @@ func _gui_input(e: InputEvent) -> void:
 		accept_event()
 		if e.pressed:
 			pressed_block = block_at_point(e.position, true) if input_enabled or queue_ok else -1
+			_press_pt = e.position
+			_press_falling = not offsets.is_empty()
 			if pressed_block >= 0:
 				Ui.vibrate(10)  # 2026-11-23：按下時的電子「嗶」拿掉，只留滑出的音階
 		else:
 			var i := pressed_block
+			var same := i >= 0 and _still_on(e.position)
 			pressed_block = -1
 			# 放開時仍在同一顆方塊上（放開位置不套死區，避免手指微動就失效）
-			if i >= 0 and (input_enabled or queue_ok) and block_at_point(e.position, false) == i:
+			if same and (input_enabled or queue_ok):
 				tapped.emit(i)
 		queue_redraw()
 	elif e is InputEventMouseMotion and pressed_block >= 0:
-		if block_at_point(e.position, false) != pressed_block:
+		if not _still_on(e.position):
 			pressed_block = -1  # 手指滑開 → 取消
 			queue_redraw()

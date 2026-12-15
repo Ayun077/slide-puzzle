@@ -425,6 +425,8 @@ func start() -> void:
 		_overlay.queue_free()
 		_overlay = null
 	_set_busy(false)
+	_moving = false
+	_queued_tap = -1
 	_flies = []
 	if level.is_empty():
 		_title.text = tr("找不到關卡")
@@ -795,7 +797,10 @@ func _on_pull_pressed() -> void:
 	if busy or not eboard.can_pull():
 		return
 	var bonus := eboard.pull_bonus()
-	var ids := eboard.pull_row()
+	_moving = true
+	_shifted = false
+	view.queue_ok = true
+	var ids := _renumber(eboard.pull_row)
 	if bonus > 0:
 		_pop(tr("提早掉落 +%d 分") % bonus, Color("#7fd3ff"))
 	await _anim_drop(ids)
@@ -804,6 +809,7 @@ func _on_pull_pressed() -> void:
 		_pop(tr("第 %d 波！撐過一波 +%d 分") % [eboard.wave(), EndlessBoard.WAVE_BONUS], Color("#7fd3ff"))
 	_refresh()
 	_check_end()
+	_flush_queue()
 
 
 func _daily_left() -> int:
@@ -1027,7 +1033,7 @@ func _item_count_text(item: String) -> String:
 
 
 func _on_tap(i: int) -> void:
-	if busy:
+	if busy or _moving:
 		# 2026-11-30 開發者：「點兩個方塊之間的等待稍久，手感不佳」→ 滑出動畫中點的下一塊先記著，動畫一結束馬上執行（不再吃掉點擊）
 		if _moving and view.queue_ok:
 			_queued_tap = i
@@ -1039,8 +1045,9 @@ func _on_tap(i: int) -> void:
 		return
 	_wait_tap = false
 	_moving = true
-	# 重力、無限模式的方塊動畫中還在移動，畫面位置和盤面資料對不上 → 不排隊
-	view.queue_ok = not board.gravity and not is_endless and not is_push
+	_shifted = false
+	# 2026-12-15：重力、無限模式也排隊（view 照畫面上的位置找方塊，掉新排時 _renumber 換編號）
+	view.queue_ok = not is_push
 	view.hint_block = -1
 	if is_night:
 		view.lights = [Vector2(board.pos[i])]  # 提燈跟著最後點的方塊
@@ -1083,7 +1090,10 @@ func _on_tap(i: int) -> void:
 			for e: Dictionary in reacts:
 				view.keep[int(e["block"])] = true
 			if train_es.is_empty():
+				if reacts.is_empty() and not res.has("pair"):
+					_falls_early()  # 邊滑出邊掉落，不用等滑完才掉
 				await _anim_exit(res)
+				await _wait_falls()
 			else:
 				await _anim_train([res] + train_es)
 				if _tip_once("tip_train"):
@@ -1096,7 +1106,8 @@ func _on_tap(i: int) -> void:
 				var k := int(e["react"])
 				_pop(tr("連鎖 ×%d") % (k + 1), Color("#ffd35a"))
 				Sfx.play("clear", 1.0 + 0.15 * k)
-				view.pressed_block = -1
+				if view.pressed_block == int(e["block"]):
+					view.pressed_block = -1
 				await get_tree().create_timer(0.22).timeout
 				view.keep.erase(int(e["block"]))
 				Sfx.play_slide()
@@ -1142,19 +1153,61 @@ func _on_tap(i: int) -> void:
 				if bool(res.get("fever_end", false)):
 					_pop(tr("狂熱結束"), Color("#e8e0d0"))
 				while eboard.spawn_due():
-					await _anim_drop(eboard.spawn_row())
+					await _anim_drop(_renumber(eboard.spawn_row))
 					if eboard.wave_up:
 						eboard.wave_up = false
 						_pop(tr("第 %d 波！撐過一波 +%d 分") % [eboard.wave(), EndlessBoard.WAVE_BONUS], Color("#7fd3ff"))
 	_refresh()
 	_check_end()
+	_flush_queue()
+
+
+## 動畫播完：執行動畫中記下的那一下。
+## 點的當下走得出去、但方塊掉落或掉新排後被擋住了 → 只晃一下，不扣愛心（玩家看到的是掉落前的盤面）
+func _flush_queue() -> void:
 	_moving = false
 	view.queue_ok = false
-	if _queued_tap >= 0:
-		var q := _queued_tap
-		_queued_tap = -1
-		if not busy and board.state == ABoard.State.PLAYING:
-			_on_tap.call_deferred(q)
+	var q := _queued_tap
+	_queued_tap = -1
+	if q < 0 or busy or board.state != ABoard.State.PLAYING or not board.is_alive(q):
+		return
+	if _shifted and not board.is_locked(q) and not board.tap_ok(q):
+		_anim_shake(q)
+		return
+	_on_tap.call_deferred(q)
+
+
+## 無限模式掉新排（spawn 是 eboard.spawn_row 或 pull_row）：方塊會重新編號，記下的點擊和按著的方塊跟著換
+func _renumber(spawn: Callable) -> Array[int]:
+	var q := eboard.id_after_spawn(_queued_tap)
+	var p := eboard.id_after_spawn(view.pressed_block)
+	var ids: Array[int] = spawn.call()
+	_queued_tap = q
+	view.pressed_block = p
+	_shifted = true
+	return ids
+
+
+var _shifted := false  # 這一下之後盤面動過（重力掉落、掉新排）
+var _falling := false
+
+
+func _falls_early() -> void:
+	if view.offsets.is_empty():
+		return
+	_falling = true
+	await get_tree().create_timer(0.08).timeout
+	await _anim_falls()
+	_falling = false
+
+
+func _wait_falls() -> void:
+	if not _falling:
+		return
+	_set_busy(true)
+	while _falling:
+		await get_tree().process_frame
+	_set_busy(false)
 
 
 var _moving := false  # 正在處理一次點擊（含動畫）
@@ -1164,6 +1217,7 @@ var _queued_tap := -1  # 動畫中點的下一塊
 ## 重力：滑出前先把會掉下來的方塊留在原位（之後再播掉落）
 func _hold_falls(falls: Array) -> void:
 	view.offsets = {}
+	_shifted = _shifted or not falls.is_empty()
 	for f in falls:
 		view.offsets[int(f[0])] = Vector2(Vector2i(f[1]) - Vector2i(f[2])) * view.cell
 
