@@ -110,6 +110,12 @@ export function verifyMatch(job, load) {
     const inLog = ids[1].filter(id => api.VS_CHARMS[id] || api.GIFT_PART_BASE[id]).sort().join(',');
     if (mine !== inLog) return result('invalid', { cheaterSide: 0, reason: 'guest charms changed by host', detail: { mine, inLog } });
   }
+  // 魂：研磨紀錄只在手機上，伺服器查不到是否真的擁有；只擋房主竄改加入者的魂，裝法合不合規由重跑時過濾
+  if (isObj(guest) && isObj(guest.souls)) {
+    const norm = s => JSON.stringify(Object.entries(api.vsSoulSanitize([s])[0]).map(([id, f]) => [id, f.slice().sort()]));
+    const mine = norm(guest.souls), inLog = norm(Array.isArray(host.souls) ? host.souls[1] : {});
+    if (mine !== inLog) return result('invalid', { cheaterSide: 0, reason: 'guest souls changed by host', detail: { mine, inLog } });
+  }
   if (!job.test_mode) {
     const owned = Array.isArray(job.owned) ? job.owned : [[], []];
     for (const side of [0, 1]) {
@@ -120,7 +126,7 @@ export function verifyMatch(job, load) {
 
   // 5. 重跑
   const t0 = Date.now();
-  const r = replayVersus(api, { stageId: host.stage, seed: host.seed, log: host.log, endStep: host.end, charms: host.charms });
+  const r = replayVersus(api, { stageId: host.stage, seed: host.seed, log: host.log, endStep: host.end, charms: host.charms, souls: host.souls });
   const detail = { wins: r.wins, cash: r.cash.map(Math.round), step: r.step, ms: Date.now() - t0, maxDelay, missing };
   if (r.phase !== 'over' || r.winner == null) return result('incomplete', { reason: 'replay did not finish', detail });
 

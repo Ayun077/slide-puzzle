@@ -11,7 +11,7 @@ export function driverRng(seed) {
 export function playScripted(api, stageId, seed, opts = {}) {
   const r = driverRng('drv-' + seed);
   const MARBLES = ['brass', 'glass', 'iron', 'taichi', 'koban', 'amber', 'jade', 'sakura', 'lucky7', 'shogun'];
-  api.startVersus(stageId, seed);
+  api.startVersus(stageId, seed, null, null, opts.souls);
   const charge = [null, null]; // { endAt, hold }
   const limit = 120 * 60 * 15;
   while (api.run && api.run.vs && api.run.vs.step < limit) {

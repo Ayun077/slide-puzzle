@@ -32,8 +32,15 @@ let G = readFileSync(new URL('game.js', R), 'utf8');
 const rep = (a, b) => { if (!G.includes(a)) throw Error('找不到 ' + a.slice(0, 40)); G = G.replace(a, () => b); };
 rep('  function openWaveDraft() {', '  function openWaveDraft() { if (globalThis.__SHOWA_HEADLESS.api.DRAFT) { globalThis.__SHOWA_HEADLESS.api.DRAFT(buildDraftPicks(), run, grantRelic, currentWaveBill); return; }');
 rep('  function getWeekConfig(ms) {', '  function getWeekConfig(ms) { const PK = globalThis.__SHOWA_HEADLESS.api && globalThis.__SHOWA_HEADLESS.api.PICK; if (PK) return PK;');
+// SOULS=1：每顆珠都把魂格裝滿（照 sakura、iron、jade、amber、koban 的順序），量裝魂比沒裝高多少
+function soulSave() {
+  if (!process.env.SOULS) return {};
+  const ids = ['glass', 'iron', 'taichi', 'koban', 'amber', 'jade', 'sakura', 'lucky7'], all = v => Object.fromEntries(ids.map(i => [i, v]));
+  return { unlockedMarbles: ['brass', ...ids, 'shogun'], marbleLv: all(3), marbleUses: all(10),
+    marbleSouls: Object.fromEntries(['brass', ...ids, 'shogun'].map(m => [m, ['sakura', 'iron', 'jade', 'amber', 'koban'].filter(x => x !== m)])) };
+}
 const combos = Number(process.argv[2] || 60), N = Number(process.argv[3] || 10);
-const api = loadShowaHeadless(G, readFileSync(new URL('index.html', R), 'utf8'), { save: { tutorialDone: true, playerName: 't', clearedStages: [...Array(29).keys()] } });
+const api = loadShowaHeadless(G, readFileSync(new URL('index.html', R), 'utf8'), { save: { tutorialDone: true, gems: 9e6, playerName: 't', clearedStages: [...Array(29).keys()], ...soulSave() } });
 const rank = { mult: 9, split: 8, gold: 7, omikuji: 7, abacus: 6, gong: 6, torii: 6, fan: 5, lantern: 5, piggy: 5, saisen: 4, dohyo: 4, recycle: 3, magnet: 3, plank: 0 };
 api.DRAFT = (picks, run, grant, bill) => {
   const sc = p => p.kind === 'relic' ? 8 : p.kind === 'part' ? rank[p.key] : p.kind === 'passive_pins' ? 6 : 7;

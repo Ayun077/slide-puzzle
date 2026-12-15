@@ -2234,13 +2234,13 @@
     { id: 'jade',   name: '古渡翠玉珠', nameJa: '古渡翡翠玉',   nameEn: 'Antique Jade', price: 1400, baseCol: '#1c5e48', hiCol: '#98d6be', r: 12,   baseVal: 12, bounce: 0.80, hitBonus: 0, splitChance: 0,    slotAdd: 3, gravScale: 1, payMult: 1.3,    tag: '全袋穩賺', tagJa: '全袋強化',     tagEn: 'Slot Master',   hook: '袋袋加碼', hookJa: '全袋増額', hookEn: 'Every Pocket', chips: [['全袋倍率', '全袋倍率', 'All pockets', '+3']], stat: '全部底袋倍率 +3 · 落邊袋 45% 開花瓣', statJa: '全ポケット倍率 +3・端の入賞45%で開花', statEn: '+3 on every pocket · 45% petal from edge pockets' },
     { id: 'sakura', name: '夜櫻硝子玉', nameJa: '夜桜硝子玉',   nameEn: 'Yozakura',     price: 2000, baseCol: '#b84b68', hiCol: '#ffe6ec', r: 11,   baseVal: 11, bounce: 0.86, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 0.82, payMult: 1.35, tag: '花瓣爆發', tagJa: '花弁爆発',     tagEn: 'Tulip Burst',   hook: '花開爆賞', hookJa: '満開大当', hookEn: 'Full Bloom', chips: [['開花進袋', '開花入賞', 'In bloom', 'x1.65']], stat: '花瓣開著時落袋 x1.65 · 50% 不消耗花瓣', statJa: '開花中の入賞 x1.65・50%で花弁を消費しない', statEn: 'Pockets x1.65 while petals are open · 50% to keep the petal' },
     { id: 'lucky7', name: '七福赤金珠', nameJa: '七福赤金玉',   nameEn: 'Lucky Seven',  price: 2800, baseCol: '#9e1f1b', hiCol: '#fde047', r: 12,   baseVal: 12, bounce: 0.83, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.55,    tag: '七連暴擊', tagJa: '七連鎖爆撃',   tagEn: 'Lucky 7',       hook: '七連大賞', hookJa: '七連大賞', hookEn: 'Lucky Sevens', chips: [['每 7 連擊', '7連鎖ごと', 'Every 7 combos', '+$77']], stat: '每 7 連擊：+$77 · 同時幣值 x1.35', statJa: '7連鎖ごと：+$77・玉価値も x1.35', statEn: 'Every 7 combos: +$77 · Also x1.35 value' },
-    { id: 'shogun', name: '天下布武印', nameJa: '天下布武印',   nameEn: 'Shogun Seal',  price: 3800, baseCol: '#241c24', hiCol: '#f0d078', r: 12.5, baseVal: 10, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.5, mainPay: 2.6,    tag: '御守大成', tagJa: '縁起物特化',   tagEn: 'Relic Scaling', hook: '御守加持', hookJa: '縁起全開', hookEn: 'Relic Power', chips: [['每級幣值', 'Lvごと価値', 'Value per Lv', '+6']], stat: '開局送 1 個御守 · 御守每 1 級，初值 +6 · 補給重抽半價', statJa: '開幕に縁起物 +1・縁起物1Lvごとに初値 +6・引き直し半額', statEn: 'Start with 1 relic · +6 base per relic level · Half-price rerolls' }
+    { id: 'shogun', name: '天下布武印', nameJa: '天下布武印',   nameEn: 'Shogun Seal',  price: 3800, baseCol: '#241c24', hiCol: '#f0d078', r: 12.5, baseVal: 10, bounce: 0.82, hitBonus: 0, splitChance: 0,    slotAdd: 0, gravScale: 1, payMult: 1.5, mainPay: 1.55,    tag: '御守大成', tagJa: '縁起物特化',   tagEn: 'Relic Scaling', hook: '御守加持', hookJa: '縁起全開', hookEn: 'Relic Power', chips: [['每級幣值', 'Lvごと価値', 'Value per Lv', '+6']], stat: '開局送 1 個御守 · 御守每 1 級，初值 +6 · 補給重抽半價', statJa: '開幕に縁起物 +1・縁起物1Lvごとに初値 +6・引き直し半額', statEn: 'Start with 1 relic · +6 base per relic level · Half-price rerolls' }
   ];
 
   // 儲值回饋限定彈珠：闖關、無盡、每日番付、對戰都能用。用的是通用欄位（初值、每擊加值、底袋倍率、雙發機率），沒有專屬機關
   const GIFT_MARBLES = [
-    { id: 'kinshachi', gift: true, name: '金鯱鎏金珠', nameJa: '金鯱鍍金玉', nameEn: 'Golden Shachi', price: 0, baseCol: '#d9a520', hiCol: '#fff6c9', r: 12, baseVal: 14, bounce: 0.84, hitBonus: 2, splitChance: 0, slotAdd: 2, gravScale: 1, payMult: 1.5, mainPay: 3.6, tag: '全能鎏金', tagJa: '万能鍍金', tagEn: 'All-Rounder', hook: '撞袋雙賺', hookJa: '両取り', hookEn: 'Double Earner', chips: [['撞擊', '衝突', 'Hit', '+$2'], ['袋口', '入賞', 'Pocket', '+2']], stat: '初值 14 · 每次撞擊多 +$2 · 全底袋倍率 +2', statJa: '初値14・衝突ごとに +$2・全ポケット倍率 +2', statEn: 'Base 14 · +$2 per hit · +2 all slots' },
-    { id: 'goyo', gift: true, name: '御用葵紋珠', nameJa: '御用葵紋玉', nameEn: 'Shogunate Crest', price: 0, baseCol: '#2a1a4a', hiCol: '#f5dc8c', r: 12, baseVal: 16, bounce: 0.84, hitBonus: 4, splitChance: 0.25, slotAdd: 3, gravScale: 1, payMult: 1.3, mainPay: 3.6, tag: '御用無雙', tagJa: '御用無双', tagEn: 'Peerless', hook: '三招齊發', hookJa: '三拍子', hookEn: 'Triple Threat', chips: [['撞擊', '衝突', 'Hit', '+$4'], ['袋口', '入賞', 'Pocket', '+3'], ['雙珠', '二玉', '2 balls', '25%']], stat: '初值 16 · 每次撞擊多 +$4 · 全底袋倍率 +3 · 25% 雙珠齊發', statJa: '初値16・衝突ごとに +$4・全ポケット倍率 +3・25%で二玉発射', statEn: 'Base 16 · +$4 per hit · +3 all slots · 25% twin-launch' }
+    { id: 'kinshachi', gift: true, name: '金鯱鎏金珠', nameJa: '金鯱鍍金玉', nameEn: 'Golden Shachi', price: 0, baseCol: '#d9a520', hiCol: '#fff6c9', r: 12, baseVal: 14, bounce: 0.84, hitBonus: 2, splitChance: 0, slotAdd: 2, gravScale: 1, payMult: 1.5, mainPay: 2.25, tag: '全能鎏金', tagJa: '万能鍍金', tagEn: 'All-Rounder', hook: '撞袋雙賺', hookJa: '両取り', hookEn: 'Double Earner', chips: [['撞擊', '衝突', 'Hit', '+$2'], ['袋口', '入賞', 'Pocket', '+2']], stat: '初值 14 · 每次撞擊多 +$2 · 全底袋倍率 +2', statJa: '初値14・衝突ごとに +$2・全ポケット倍率 +2', statEn: 'Base 14 · +$2 per hit · +2 all slots' },
+    { id: 'goyo', gift: true, name: '御用葵紋珠', nameJa: '御用葵紋玉', nameEn: 'Shogunate Crest', price: 0, baseCol: '#2a1a4a', hiCol: '#f5dc8c', r: 12, baseVal: 16, bounce: 0.84, hitBonus: 4, splitChance: 0.25, slotAdd: 3, gravScale: 1, payMult: 1.3, mainPay: 2.15, tag: '御用無雙', tagJa: '御用無双', tagEn: 'Peerless', hook: '三招齊發', hookJa: '三拍子', hookEn: 'Triple Threat', chips: [['撞擊', '衝突', 'Hit', '+$4'], ['袋口', '入賞', 'Pocket', '+3'], ['雙珠', '二玉', '2 balls', '25%']], stat: '初值 16 · 每次撞擊多 +$4 · 全底袋倍率 +3 · 25% 雙珠齊發', statJa: '初値16・衝突ごとに +$4・全ポケット倍率 +3・25%で二玉発射', statEn: 'Base 16 · +$4 per hit · +3 all slots · 25% twin-launch' }
   ];
   // ---- 主線御守（2026-12-13 使用者拍板：強力御守是給主線用的，不進對戰）----
   // 累計好禮拿到就永久擁有，主線闖關開局自動帶上；對戰、無盡、每日番付都不帶（那三個有排名）。伺服器項目名 relic:<id>
@@ -2301,7 +2301,7 @@
   }
 
   // ---- 魂（2026-12-15 使用者拍板）：彈珠磨滿三級、又用它打完 10 局，就得到它的魂，收在魂匣，裝到別顆珠上；越高級的珠魂格越多 ----
-  // 只在主線生效（名台、每日、無盡、對戰有排名，不套用）。數字是本命的三到五成；mul＝倍率魂，一顆珠只能裝一個
+  // 每個模式都生效（2026-12-16 使用者拍板；研磨仍只限主線）。數字是本命的三到五成；mul＝倍率魂，一顆珠只能裝一個
   const SOUL_SLOTS = { brass: 1, glass: 1, iron: 1, taichi: 1, koban: 2, amber: 2, jade: 2, sakura: 2, lucky7: 3, shogun: 3, kinshachi: 3, goyo: 4 };
   const SOULS = {
     glass:  { name: '紅白魂', nameJa: '紅白の魂', nameEn: 'Glass Soul', fx: ['12 連擊', '12連鎖', '12 combos', 'x1.15'], col: '#ff8a70', ink: '#a82b24', mul: 1, val: 1.15 },
@@ -2318,10 +2318,12 @@
   const soulOwned = id => !!SOULS[id] && (save.unlockedMarbles || []).includes(id) && marbleLv(id) >= MARBLE_LV_MAX && marbleUses(id) >= SOUL_USES;
   // 這顆珠裝了哪些魂。存檔怎麼壞都只回傳合規的：有拿到、不是自己的魂、不重複、倍率魂一個、不超過魂格
   function soulFit(mid) {
-    const raw = (save.marbleSouls || {})[mid], out = [];
-    if (!featureOn('soul') || !Array.isArray(raw)) return out;
-    raw.forEach(id => {
-      if (out.length >= (SOUL_SLOTS[mid] || 0) || id === mid || out.includes(id) || !soulOwned(id)) return;
+    return featureOn('soul') ? soulClean(mid, (save.marbleSouls || {})[mid], soulOwned) : [];
+  }
+  function soulClean(mid, raw, has) {
+    const out = [];
+    if (Array.isArray(raw)) raw.forEach(id => {
+      if (out.length >= (SOUL_SLOTS[mid] || 0) || id === mid || out.includes(id) || !Object.keys(SOULS).includes(id) || !has(id)) return;
       if (SOULS[id].mul && out.some(x => SOULS[x].mul)) return;
       out.push(id);
     });
@@ -2341,9 +2343,8 @@
     persist();
     return res;
   }
-  // 主線開局用：把裝著的魂算進這顆珠（通用欄位直接加，其餘在撞擊／落袋時看 m.souls）
-  function souledMarble(m) {
-    const souls = soulFit(m.id);
+  // 開局用：把裝著的魂算進這顆珠（通用欄位直接加，其餘在撞擊／落袋時看 m.souls）
+  function souledMarble(m, souls = soulFit(m.id)) {
     if (!souls.length) return m;
     return { ...m, souls, slotAdd: (m.slotAdd || 0) + (souls.includes('jade') ? SOULS.jade.val : 0), splitChance: (m.splitChance || 0) + (souls.includes('taichi') ? SOULS.taichi.val : 0) };
   }
@@ -7451,7 +7452,7 @@
             sub: vsBotUnlocked(k) ? L(`已勝 ${bw[k] || 0} 場`, `${bw[k] || 0}勝`, `${bw[k] || 0} wins`) : L('先贏名人一場', '名人に1勝で解放', 'Beat the Master'),
             cls: k === 'skilled' ? 'primary' : 'secondary',
             disabled: !vsBotUnlocked(k),
-            onClick: () => startVersus(null, null, k, [vsMyLoadout(), []])
+            onClick: () => startVersus(null, null, k, [vsMyLoadout(), []], [vsMySouls(), {}])
           }))
         })
       },
@@ -7463,7 +7464,7 @@
           story: T(MODE_STORY.dojo, 'local'),
           info: [L('兩人同一台手機，各按自己的拉桿（鍵盤：紅 F／藍 J）', '一台を二人で。キーボード：赤F／青J。', 'Share this device. Keyboard: Red F / Blue J.')],
           rules: vsRules,
-          buttons: [{ label: L('開始對戰', '対戦開始', 'Start'), onClick: () => startVersus() }]
+          buttons: [{ label: L('開始對戰', '対戦開始', 'Start'), onClick: () => startVersus(null, null, null, null, [vsMySouls(), vsMySouls()]) }]
         })
       },
       {
@@ -9242,7 +9243,7 @@
       if (lm) { marble = lm; isLoaner = true; }
       pendingLoanerMarbleId = null;
     }
-    if (mode === 'campaign') marble = souledMarble(tunedMarble(marble)); // 研磨只用在主線；對戰、無盡與每日番付有排名，維持原廠數值
+    if (mode === 'campaign') marble = tunedMarble(marble); // 研磨只用在主線；對戰、無盡與每日番付有排名，維持原廠數值
     const theme = THEMES.find(t => t.id === save.equippedTheme) || THEMES[0];
     const starterRelics = [];
     const week = mode === 'weekly' ? getWeekConfig() : null;
@@ -9290,6 +9291,7 @@
     }
 
     if (week) { stage = week.stage; marble = week.marble; week.relics.forEach(r => starterRelics.push(r)); }
+    if (mode !== 'versus') marble = souledMarble(marble); // 魂每個模式都生效；對戰在 vsMarble 依雙方各自的魂算
 
     const relicDrops = mode === 'versus' || week ? 0 : (ups.startRelic || 0) + (marble.id === 'shogun' ? 1 : 0);
     for (let rIdx = 0; rIdx < relicDrops; rIdx++) {
@@ -11664,11 +11666,16 @@
   }
 
   function versusMarbleSkin(m, o) { return vsMarble(o); }
-  // 對戰中每一方本回合使用的彈珠（全部開放、數值相同，不看收藏）
+  // 對戰中每一方本回合使用的彈珠：不算研磨，算這一方裝在這顆珠上的魂
+  const vsMarMemo = [null, null]; // 物理每一步都會問，同一顆珠、同一組魂只算一次
   function vsMarble(o) {
     const id = run && run.vs && run.vs.mar ? run.vs.mar[o] : null;
-    return marbleById(id) || MARBLES[0];
+    const m = marbleById(id) || MARBLES[0], souls = (run && run.vs && run.vs.souls && run.vs.souls[o] || {})[m.id];
+    if (!souls) return m;
+    const k = m.id + souls.join(), memo = vsMarMemo[o];
+    return memo && memo.k === k ? memo.m : (vsMarMemo[o] = { k, m: souledMarble(m, souls) }).m;
   }
+  function vsSoulOrbit(c, o, x, y, r) { const s = vsMarble(o).souls; if (s) soulOrbit(c, s, x, y, r + 8, 5, performance.now() / 1000, true); }
   function drawVsOwnerRing(c, o, x, y, r) {
     c.save();
     c.strokeStyle = VS_SIDES[o].col;
@@ -11787,6 +11794,16 @@
   }
   // 這一場帶進對戰的東西：御守＋拿到的回饋限定零件
   function vsMyLoadout() { return vsMyCharmIds().concat((Array.isArray(save.giftParts) ? save.giftParts : []).filter(k => GIFT_PART_BASE[k])); }
+  // 這一場帶進對戰的魂：{ 彈珠 id: [魂 id…] }，只列有裝的
+  function vsMySouls() { return vsSoulSanitize([Object.fromEntries(Object.keys(SOUL_SLOTS).map(id => [id, soulFit(id)]))])[0]; }
+  // 對手送來的、紀錄裡的都先過這一關：魂格數、不裝自己、不重複、倍率魂一個
+  function vsSoulSanitize(s) {
+    return [0, 1].map(i => {
+      const raw = (Array.isArray(s) && s[i]) || {}, out = {};
+      Object.keys(SOUL_SLOTS).forEach(id => { const f = soulClean(id, raw[id], () => true); if (f.length) out[id] = f; });
+      return out;
+    });
+  }
   function vsCharmList(charms, o) { const l = charms && charms[o]; return Array.isArray(l) ? l : (l ? [l] : []); }
   function vsCharmOn(o, id) { return !!(run && run.vs && vsCharmList(run.vs.charms, o).some(c => c.id === id)); }
   function vsCharmVal(o, id) { return vsCharmOn(o, id) ? VS_CHARMS[id].val : null; }
@@ -11799,13 +11816,15 @@
     return VS_DROPS + extra;
   }
   let vsNextCharms = null;
+  let vsNextSouls = null;
   let vsHintNext = null;
 
-  function startVersus(stageId, seed, botLevel, charms) {
+  function startVersus(stageId, seed, botLevel, charms, souls) {
     vsModal.classList.add('hidden');
     vsNextSeed = seed || vsNewSeed();
     vsNextBot = net ? null : (botLevel || null);
     vsNextCharms = vsCharmSanitize(charms);
+    vsNextSouls = vsSoulSanitize(souls);
     startStage(stageId == null ? pickVersusStage() : stageId, 'versus');
   }
 
@@ -11847,6 +11866,7 @@
       uiKey: '',
       bot: vsNextBot ? vsMakeBot(1, vsNextBot, run.vsSeed || '') : null, // 店內師傅固定坐藍方
       charms: vsNextCharms || [[], []], // 雙方帶的對戰御守（每方最多 6 個）
+      souls: net && net.role === 'guest' ? [{}, vsMySouls()] : vsNextSouls || [{}, {}], // 雙方各顆珠裝的魂
       event: null,      // 這回合的事件 id
       evUsed: [],
       clock: [VS_SHOT_STEPS, VS_SHOT_STEPS], // 這顆珠還剩幾步要射出
@@ -12154,7 +12174,7 @@
     }
     if (type === 'rematch') {
       if (vs.phase !== 'over') return false;
-      startVersus(run.stage.id, null, vs.bot ? vs.bot.level : null, vs.charms);
+      startVersus(run.stage.id, null, vs.bot ? vs.bot.level : null, vs.charms, vs.souls);
       if (net && net.role === 'host') netSendWelcome();
       return true;
     }
@@ -12362,7 +12382,7 @@
   const VS_FIXED_DT = 1 / 120;
   // 對戰模擬版本：只要改到會影響對戰結果的程式（物理、規則、亂數用法），就要加 1。
   // 賽後驗證伺服器只裁定同版本的對局，版本不同時退回「雙方回報一致才計分」。
-  const VS_SIM_VER = 8; // 8：六葉風車順風加值；7：金色區改由零件位置決定、珠子二倍速；6：回合事件、每顆珠限時 5 秒、蓄力不再被特效停格打斷；5：過路費調高並從對手本回合營收扣； 2：第七關（海上大鳥居）盤面重排；3：第 3、5、10、11、14、17、18、20、21、23、28、29、30 關的死孔與被擋住的機關換位置；4：球進盤面超過 25 秒會逐漸加重重力（久不落袋的保險）
+  const VS_SIM_VER = 9; // 9：魂在對戰生效；8：六葉風車順風加值；7：金色區改由零件位置決定、珠子二倍速；6：回合事件、每顆珠限時 5 秒、蓄力不再被特效停格打斷；5：過路費調高並從對手本回合營收扣； 2：第七關（海上大鳥居）盤面重排；3：第 3、5、10、11、14、17、18、20、21、23、28、29、30 關的死孔與被擋住的機關換位置；4：球進盤面超過 25 秒會逐漸加重重力（久不落袋的保險）
   let vsAcc = 0;
   // 限時：時間到就用當下的力道射出（還沒拉桿就是最小力道，吃不到金色區）
   function vsStepClock() {
@@ -12522,7 +12542,7 @@
     c.lineWidth = 2.5;
     c.fillRect(mx - 15, knobY - 12, 30, 14);
     c.strokeRect(mx - 15, knobY - 12, 30, 14);
-    if (run.vs.drops[0] > 0) { const m0 = vsMarble(0); drawMarbleShowa(c, m0, mx, knobY - 14 - m0.r, m0.r); drawVsOwnerRing(c, 0, mx, knobY - 14 - m0.r, m0.r); drawVsCrest(c, vsCos(0).crest, mx, knobY - 14 - m0.r, m0.r); }
+    if (run.vs.drops[0] > 0) { const m0 = vsMarble(0); drawMarbleShowa(c, m0, mx, knobY - 14 - m0.r, m0.r); drawVsOwnerRing(c, 0, mx, knobY - 14 - m0.r, m0.r); drawVsCrest(c, vsCos(0).crest, mx, knobY - 14 - m0.r, m0.r); vsSoulOrbit(c, 0, mx, knobY - 14 - m0.r, m0.r); }
   }
 
   // 這一方是不是由這台裝置的玩家操作（師傅、線上對手不畫瞄準線）
@@ -13008,7 +13028,7 @@
       btn.disabled = who < 0;
       btn.innerHTML = `<canvas width="102" height="102" style="width:34px;height:34px"></canvas><strong>${T(mo, 'name')}</strong><small>${vsMarbleValText(mo.id)}</small>`;
       btn.title = T(mo, 'hook');
-      drawMarbleShowa(btn.querySelector('canvas').getContext('2d'), mo, 51, 51, 36);
+      { const c = btn.querySelector('canvas').getContext('2d'), so = who >= 0 && vs.souls[who][mo.id]; drawMarbleShowa(c, mo, 51, so ? 34 : 51, so ? 29 : 36); if (so) so.forEach((id, i) => { const x = 51 + (i - (so.length - 1) / 2) * 25; drawSoulRing(c, x, 86, 11); drawSoul(c, id, x, 85, 8, i); }); }
       btn.addEventListener('click', () => { vsMarbleSel = mo.id; run.vs.uiKey = ''; });
       vsMarbleGrid.appendChild(btn);
     });
@@ -13684,7 +13704,7 @@
     ladderEnsure().then(l => { if (net) net.lid = l.id; }).catch(() => {});
     net.pinger = setInterval(() => {
       if (!net) return;
-      if (net.role === 'guest' && !net.peer) netSend({ t: 'hello', id: net.id, cos: netMyCos(), charms: vsMyLoadout(), lid: net.lid || null });
+      if (net.role === 'guest' && !net.peer) netSend({ t: 'hello', id: net.id, cos: netMyCos(), charms: vsMyLoadout(), souls: vsMySouls(), lid: net.lid || null });
       else if (net.role === 'host') netSend({ t: 'ping', id: net.id, ts: performance.now() });
       else netSend({ t: 'ping', id: net.id, lid: net.lid || null });
       if (net.peer && performance.now() - net.lastRx > NET_TIMEOUT_MS) { netPeerLost(); return; }
@@ -13706,7 +13726,7 @@
     }
     netStartCommon('guest', code);
     netShow('joining', { code });
-    netSend({ t: 'hello', id: net.id, cos: netMyCos(), charms: vsMyLoadout() });
+    netSend({ t: 'hello', id: net.id, cos: netMyCos(), charms: vsMyLoadout(), souls: vsMySouls() });
   }
 
   function netPeerLost() {
@@ -13749,7 +13769,7 @@
           net.peerLid = ladderValidId(m.lid);
           netModal.classList.add('hidden');
           // 線上：房主紅方、加入者藍方，各帶自己的御守（伺服器擁有權接上前先信任雙方回報）
-          startVersus(null, null, null, [vsMyLoadout(), net.peerCharms]);
+          startVersus(null, null, null, [vsMyLoadout(), net.peerCharms], [vsMySouls(), m.souls]);
           gameView.classList.add('net-mode');
         }
         netSendWelcome();
@@ -13822,6 +13842,7 @@
         clk: vs.clock,
         au: vs.autos,
         charms: vs.charms,
+        sou: vs.phase === 'marble' ? null : [0, 1].map(o => vs.souls[o][vs.mar[o]] || []), // 只送上場那顆珠的魂；盲選時不送
         modal: vs.modal || null,
         s: vs.step
       },
@@ -13868,6 +13889,7 @@
     if (Array.isArray(m.vs.lids)) vs.lids = m.vs.lids.map(ladderValidId);
     if (m.vs.steals) vs.steals = m.vs.steals;
     if (Array.isArray(m.vs.charms)) vs.charms = vsCharmSanitize(m.vs.charms);
+    if (Array.isArray(m.vs.sou)) vs.souls = [0, 1].map(o => ({ ...vs.souls[o], ...vsSoulSanitize([{ [vs.mar[o]]: m.vs.sou[o] }])[0] }));
     if (Array.isArray(m.vs.cos)) vs.cos = m.vs.cos.map(vsCosSanitize);
     if (VS_EVENTS.some(e => e.id === m.vs.ev)) vs.event = m.vs.ev;
     if (Array.isArray(m.vs.clk)) vs.clock = [0, 1].map(o => Math.max(0, Math.min(VS_SHOT_STEPS + 120, Number(m.vs.clk[o]) || 0)));
@@ -14339,8 +14361,8 @@
   async function ladderUploadLog(vs, lad) {
     const host = net.role === 'host';
     const payload = host
-      ? { v: VS_SIM_VER, seed: String(run.vsSeed || ''), stage: run.stage.id, charms: vs.charms, log: vs.log, end: vs.step, claim: vs.modal ? vs.modal.win : null }
-      : { v: VS_SIM_VER, acts: net.sent && net.sent.mid === vs.matchId ? net.sent.acts : [], charms: vsMyLoadout() };
+      ? { v: VS_SIM_VER, seed: String(run.vsSeed || ''), stage: run.stage.id, charms: vs.charms, souls: vs.souls, log: vs.log, end: vs.step, claim: vs.modal ? vs.modal.win : null }
+      : { v: VS_SIM_VER, acts: net.sent && net.sent.mid === vs.matchId ? net.sent.acts : [], charms: vsMyLoadout(), souls: vsMySouls() };
     for (let i = 0; i < 3; i++) {
       try {
         await ladderRpc('vs_upload_log', { p_match: vs.matchId, p_id: lad.id, p_secret: lad.secret || '', p_role: host ? 'host' : 'guest', p_payload: payload });
@@ -14634,7 +14656,7 @@
           const pickId = pool[Math.floor(Math.random() * pool.length)];
           const mObj = MARBLES.find(x => x.id === pickId);
           if (mObj) {
-            run.marble = run.mode === 'campaign' ? souledMarble(tunedMarble(mObj)) : tunedMarble(mObj);
+            run.marble = souledMarble(run.mode === 'campaign' ? tunedMarble(mObj) : mObj);
             run.eventBillMult = 1.10;
             addPopup(CHUTE_X / 2, 170, `${L('秘藏急援：','秘蔵貸与：','SECRET: ')}${T(mObj, 'name')}!`, '#a82b24');
           }
@@ -16643,7 +16665,7 @@
     ctx.lineWidth = 2.5;
     ctx.fillRect(542, knobY - 12, 30, 14);
     ctx.strokeRect(542, knobY - 12, 30, 14);
-    if (run.vs) { if (run.vs.drops[1] > 0) { const m1 = vsMarble(1); drawMarbleShowa(ctx, m1, 557, knobY - 14 - m1.r, m1.r); drawVsOwnerRing(ctx, 1, 557, knobY - 14 - m1.r, m1.r); drawVsCrest(ctx, vsCos(1).crest, 557, knobY - 14 - m1.r, m1.r); } }
+    if (run.vs) { if (run.vs.drops[1] > 0) { const m1 = vsMarble(1); drawMarbleShowa(ctx, m1, 557, knobY - 14 - m1.r, m1.r); drawVsOwnerRing(ctx, 1, 557, knobY - 14 - m1.r, m1.r); drawVsCrest(ctx, vsCos(1).crest, 557, knobY - 14 - m1.r, m1.r); vsSoulOrbit(ctx, 1, 557, knobY - 14 - m1.r, m1.r); } }
     else if (run.dropsLeft > 0) { drawMarbleShowa(ctx, m, 557, knobY - 14 - m.r, m.r); if (m.souls) soulOrbit(ctx, m.souls, 557, knobY - 14 - m.r, m.r + 6, 5, performance.now() / 1000, true); }
     if (run.vs) drawVersusLeftLane(ctx, m);
 
@@ -17032,7 +17054,7 @@
       }
       drawMarbleShowa(ctx, run.vs ? versusMarbleSkin(m, b.owner || 0) : m, b.x, b.y, b.r, b.hasRecycle);
       if (!run.vs && m.souls) soulOrbit(ctx, m.souls, b.x, b.y, b.r + 6, 5, performance.now() / 1000, true);
-      if (run.vs) { drawVsOwnerRing(ctx, b.owner || 0, b.x, b.y, b.r); drawVsCrest(ctx, vsCos(b.owner || 0).crest, b.x, b.y, b.r); }
+      if (run.vs) { drawVsOwnerRing(ctx, b.owner || 0, b.x, b.y, b.r); drawVsCrest(ctx, vsCos(b.owner || 0).crest, b.x, b.y, b.r); vsSoulOrbit(ctx, b.owner || 0, b.x, b.y, b.r); }
     });
     if (run.vs) drawVsPowerBars(ctx);
 
@@ -18165,7 +18187,7 @@
   });
   restartStageBtn.addEventListener('click', () => {
     if (!run) return;
-    if (run.mode === 'versus') startVersus(run.stage.id, null, run.vs && run.vs.bot ? run.vs.bot.level : null, run.vs ? run.vs.charms : null);
+    if (run.mode === 'versus') startVersus(run.stage.id, null, run.vs && run.vs.bot ? run.vs.bot.level : null, run.vs ? run.vs.charms : null, run.vs ? run.vs.souls : null);
     else startStage(run.stage.id, run.mode);
   });
   modalRetryBtn.addEventListener('click', () => {
@@ -18285,7 +18307,7 @@
       RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, nudgeCabinet, NUDGE_COST, TILT_KEEP, SPLIT_SHARE, LINK_D, LINK_MUL, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, finishRun, checkWaveAdvance, PASS,
-      MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble
+      MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble, vsMySouls, vsSoulSanitize, vsMarble
     };
     return;
   }

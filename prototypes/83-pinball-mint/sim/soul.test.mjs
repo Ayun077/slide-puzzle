@@ -1,4 +1,4 @@
-// 魂匣：磨滿三級＋用滿 10 局才有魂、裝法規則、壞存檔不出錯、效果只在主線生效
+// 魂匣：磨滿三級＋用滿 10 局才有魂、裝法規則、壞存檔不出錯、每個模式都生效
 // 用法：node sim/soul.test.mjs
 import { readFileSync } from 'node:fs';
 import { loadShowaHeadless } from './headless.mjs';
@@ -25,12 +25,26 @@ ok(load({ clearedStages: [...Array(7).keys()], marbleSouls: { goyo: ['koban'] } 
 const junk = load({ marbleSouls: { goyo: ['xx', 'koban', 'koban', 'sakura', 'glass', null, 'iron', 'jade', 'amber'], brass: 'oops', sakura: ['sakura'] } });
 ok(junk.soulFit('goyo').join() === 'koban,sakura,iron,jade' && !junk.soulFit('brass').length && !junk.soulFit('sakura').length, '壞存檔只留合規的');
 
-// 效果只在主線
+// 每個模式都生效；研磨只在主線
 const fit = { goyo: ['sakura', 'koban', 'jade', 'taichi'] };
 const base = load(), g = load({ marbleSouls: fit });
 base.startStage(5, 'campaign'); g.startStage(5, 'campaign');
 ok(g.run.marble.slotAdd === base.run.marble.slotAdd + 1 && Math.abs(g.run.marble.splitChance - base.run.marble.splitChance - 0.15) < 1e-9 && g.run.marble.souls.length === 4, '主線：翠玉魂全袋 +1、陰陽魂雙發 +15%');
-for (const mode of ['endless', 'daily', 'weekly', 'versus']) { g.startStage(5, mode); ok(!g.run.marble.souls, `${mode} 不套用魂`); }
+for (const mode of ['endless', 'daily']) { g.startStage(5, mode); ok(g.run.marble.souls.length === 4 && !g.run.marble.valMult && g.run.marble.slotAdd === g.GIFT_MARBLES.find(m => m.id === 'goyo').slotAdd + 1, `${mode} 套用魂、不套用研磨`); }
+{ // 名台是指定珠：算那顆珠自己裝的魂
+  const w = load({ marbleSouls: Object.fromEntries(Object.keys(a.SOUL_SLOTS).map(i => [i, [i === 'koban' ? 'iron' : 'koban']])) });
+  w.startStage(5, 'weekly');
+  ok(w.run.marble.souls.join() === (w.run.marble.id === 'koban' ? 'iron' : 'koban') && !w.run.marble.valMult, 'weekly 套用指定珠的魂');
+}
+{ // 對戰：雙方各算各的，對手送來的先過濾
+  g.startVersus(5, 'soul', null, null, [g.vsMySouls(), { goyo: ['glass', 'sakura', 'goyo', 'constructor', 'koban', 'koban'], brass: ['iron', 'jade'], xx: ['iron'] }]);
+  g.vsAction(0, 'marble', { id: 'goyo' }); g.vsAction(1, 'marble', { id: 'goyo' });
+  const [r, b] = [g.vsMarble(0), g.vsMarble(1)];
+  ok(r.souls.length === 4 && r.splitChance > b.splitChance && !r.valMult, 'versus 紅方用自己的魂、不套用研磨');
+  ok(b.souls.join() === 'glass,koban' && JSON.stringify(g.run.vs.souls[1]) === '{"brass":["iron"],"goyo":["glass","koban"]}', 'versus 對手的魂只留合規的');
+  g.startVersus(5, 'soul2'); g.vsAction(0, 'marble', { id: 'goyo' }); g.vsAction(1, 'marble', { id: 'goyo' });
+  ok(!g.vsMarble(0).souls && g.run.vs.souls.every(s => !Object.keys(s).length), 'versus 沒帶魂的舊寫法照常');
+}
 
 // 每種魂真的多賺到錢：同一顆珠、同一個落點比較
 function land(souls, { combos = 0, tulip = 0 } = {}) {
