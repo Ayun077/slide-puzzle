@@ -450,6 +450,7 @@
   let hintTimer = null;
   let errorFlashCells = new Set();
   const SEAL_SEEN_KEY = 'kekkai_seal_daily_seal_seen_v1';
+  const BLIND_SEEN_KEY = 'kekkai_seal_blind_v1'; // 每日與夜巡「發動才揭曉」的說明
   const TUTORIAL_SEEN_KEY = 'kekkai_seal_tutorial_v1';
   const COACH2_SEEN_KEY = 'kekkai_seal_coach2_v1'; // 第 2 話的推理帶路
   const HOME_CAT_COACH_KEY = 'kekkai_seal_homecat_v1'; // 主頁墨丸的互動教學
@@ -983,6 +984,11 @@
     return { hasEdges: true, singleLoop: visited.size === adj.size, adj };
   }
 
+  /** 每日急件與夜巡：發動前不透露對錯（符紙、妖術、按鈕都不提示），失誤才有份量 */
+  function isBlindCast() {
+    return (isDailyMode || isEndlessMode) && !isWon;
+  }
+
   function evaluateBoard() {
     const lvl = activeLevel;
     const { rows, cols } = lvl;
@@ -1094,7 +1100,7 @@
     }
     // 數字就是「封印符」：每張符都生效，結界才成立。
     // 進度直接顯示出來，讓玩家知道光圈住妖怪還不夠。
-    if (!isWon && hasEdges && talismanTotal > 0) {
+    if (!isWon && !isBlindCast() && hasEdges && talismanTotal > 0) {
       statusText = singleLoop
         ? `已連成一塊・符紙 ${talismanOk}／${talismanTotal}`
         : `還沒連成一塊・符紙 ${talismanOk}／${talismanTotal}`;
@@ -1132,7 +1138,7 @@
         : `閃紅的 ${left} 張符紙條數不對。像寫 ${firstBadClue.val} 的那張，現在有 ${firstBadClue.cnt} 條紅線。`;
     }
 
-    if (!isWon && solved) {
+    if (!isWon && !isBlindCast() && solved) {
       statusText = '結界齊備・點擊發動！';
       statusClass = 'ready';
     }
@@ -1246,6 +1252,10 @@
       catDialogueText.textContent = lvl.catLine;
       catDialogueBar.classList.remove('hidden');
       catDialogueBar.classList.add('collapsed');
+    } else if (isBlindCast() && !seenFlag(BLIND_SEEN_KEY)) {
+      setFlag(BLIND_SEEN_KEY);
+      catDialogueText.textContent = '「這裡沒人先幫你對答案，按下『結界發動』才知道對不對。按之前自己數一遍。」';
+      catDialogueBar.classList.remove('hidden', 'collapsed');
     } else if (isDailyMode && meta.daily.lastDate !== getTodayKey() && !localStorage.getItem(SEAL_SEEN_KEY)) {
       // 第一次玩計分版每日急件：說明朱印怎麼算
       localStorage.setItem(SEAL_SEEN_KEY, '1');
@@ -1435,7 +1445,7 @@
   }
 
   function setRuleBarText(rules, extra) {
-    if (extra !== undefined) ruleBarExtra = extra;
+    if (extra !== undefined) ruleBarExtra = isBlindCast() ? '' : extra;
     const list = Array.isArray(rules) ? rules : [rules];
     const ruleViews = activeLevel ? Solver.getRuleList(activeLevel) : [];
     const get01 = activeLevel ? ((r, c) => (r >= 0 && r < activeLevel.rows && c >= 0 && c < activeLevel.cols && grid[r][c] === 1 ? 1 : 0)) : null;
@@ -1443,7 +1453,7 @@
       const body = ruleBarExpanded ? rule.desc : (rule.short || rule.desc);
       const rv = ruleViews[idx];
       const ok = rv && get01 ? rule.bad(rv.view, get01).length === 0 : false;
-      const stateBadge = `<span class="yokai-rule-state ${ok ? 'ok' : 'pending'}">${ok ? '✓ 已達標' : '未達標'}</span>`;
+      const stateBadge = isBlindCast() ? '' : `<span class="yokai-rule-state ${ok ? 'ok' : 'pending'}">${ok ? '✓ 已達標' : '未達標'}</span>`;
       return `<div class="yokai-rule-row">${renderRuleDiagramSvg(rule.diagram)}<div class="yokai-rule-copy"><b>「${rule.name}」</b>${body}${stateBadge}</div></div>`;
     });
     yokaiRuleText.innerHTML = `${lines.join('')}${ruleBarExtra}<span class="rule-more">${ruleBarExpanded ? '收起' : '詳情'}</span>`;
@@ -1475,9 +1485,11 @@
     statusPill.className = `status-pill ${statusClass}`;
     const castOk = !isWon && (!isDrill() || drillGoalMet());
     castBtn.classList.toggle('loop-ready', hasEdges && singleLoop && castOk);
-    castBtn.classList.toggle('seal-ready', solved && castOk);
+    const blind = isBlindCast();
+    castBtn.classList.toggle('seal-ready', solved && castOk && !blind);
     appShell.classList.toggle('loop-resonant', hasEdges && singleLoop);
-    if (sealChecklist) {
+    if (sealChecklist) sealChecklist.classList.toggle('hidden', blind);
+    if (sealChecklist && !blind) {
       const pills = [{ lbl: '連成一塊', ok: hasEdges && singleLoop }];
       if (talismanTotal > 0) pills.push({ lbl: `符紙 ${talismanOk}/${talismanTotal}`, ok: cluesOk });
       if (Solver.getRuleList(lvl).length) pills.push({ lbl: '妖術', ok: !ruleBroken });
@@ -1684,6 +1696,12 @@
             }
           }
 
+          // 發動前不透露對錯；發動失敗後，只有閃紅的那幾張會標出來
+          if (blind && !(clueCls === 'clue-error' && errorFlashCells.has(`${r},${c}`))) {
+            const missed = errorFlashCells.has(`${r},${c}`) && !clue.liar && edgeCnt !== clue.val;
+            clueCls = missed ? 'clue-error' : (clue.liar ? 'clue-liar' : 'clue-neutral');
+          }
+
           // 數字寫在符紙上：符紙要吸到剛好這麼多條紅線才會生效（蓋上朱印）
           const fudaKey = `${lvl.id}:${r},${c}`;
           const fresh = clueCls === 'clue-satisfied' && !fudaStampedPrev.has(fudaKey);
@@ -1714,7 +1732,7 @@
             txt.textContent = String(clue.val);
             fudaWrap.appendChild(txt);
           }
-          if (!clue.liar && clueCls !== 'clue-satisfied') fudaWrap.appendChild(createFudaPips(x + CELL / 2, y + CELL / 2 + 15.5, clue.val, edgeCnt));
+          if (!blind && !clue.liar && clueCls !== 'clue-satisfied') fudaWrap.appendChild(createFudaPips(x + CELL / 2, y + CELL / 2 + 15.5, clue.val, edgeCnt));
           cellGroup.appendChild(fudaWrap);
           // 玩家把這張符紙劃掉了：「數過了，別再回頭數」。斜線畫在淡掉的符紙外面才看得清楚
           if (doneClues.has(`${r},${c}`) && !isWon) {
@@ -3111,7 +3129,9 @@
     if (missCount >= 2 && !coachLv && catDialogueBar && catDialogueText) {
       const comfort = [
         '「喂……別急著亂畫啦。先找 0，它旁邊的格子都不用圈。」',
-        '「連錯兩次了吧？看符紙下面的小點：空的是還缺線，紅的是太多。」',
+        isBlindCast()
+          ? '「連錯兩次了吧？數過的符紙用『記號』劃掉，就不會漏。」'
+          : '「連錯兩次了吧？看符紙下面的小點：空的是還缺線，紅的是太多。」',
         '「卡住的話就用『天眼通』嘛，本貓才不會笑你。」'
       ];
       catDialogueText.textContent = comfort[(missCount - 2) % comfort.length];
