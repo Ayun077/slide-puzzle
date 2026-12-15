@@ -3624,7 +3624,15 @@
     const shape = (pts, col) => { c.beginPath(); pts.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.fillStyle = col; c.fill(); c.stroke(); };
     const disc = (cx, cy, rx, ry, col, stroke = true) => { c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); c.fillStyle = col; c.fill(); if (stroke) c.stroke(); };
     const line = (pts, col, w) => { c.beginPath(); pts.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.strokeStyle = col || K; c.lineWidth = w || 1.1; c.stroke(); c.strokeStyle = K; c.lineWidth = 1.1; };
-    if (id === 'maneki') {
+    if (id === 'kugi_nuki') {
+      // 釘拔：L 形撬棍夾起一根銅釘
+      line([[-6.4, 7.6], [0.6, -3.6]], K, 5); line([[-6.4, 7.6], [0.6, -3.6]], R, 3);
+      c.beginPath(); c.arc(3.4, -2.6, 3.6, Math.PI * 1.05, Math.PI * 2.1); c.strokeStyle = K; c.lineWidth = 4.6; c.stroke();
+      c.beginPath(); c.arc(3.4, -2.6, 3.6, Math.PI * 1.05, Math.PI * 2.1); c.strokeStyle = W; c.lineWidth = 2.6; c.stroke();
+      c.strokeStyle = K; c.lineWidth = 1.1;
+      shape([[5.8, 0.4], [8, 0.4], [6.9, 8.6]], G);
+      disc(6.9, 0, 2.6, 1.5, G);
+    } else if (id === 'maneki') {
       // 貓耳金鈴，紅繩
       shape([[-6.2, -2], [-5.4, -7.6], [-1.6, -5.2]], G); shape([[6.2, -2], [5.4, -7.6], [1.6, -5.2]], G);
       disc(0, 1.6, 7, 6.8, G);
@@ -5523,10 +5531,8 @@
     if (closeMusicBtn) closeMusicBtn.textContent = L('關閉', '閉じる', 'Close');
     document.querySelectorAll('.modal-back').forEach(b => { b.textContent = modalBackText(); });
     if (draftModal) {
-      const seal = draftModal.querySelector('.hanko-seal');
       const h = draftModal.querySelector('h2');
-      if (seal) seal.textContent = L('突破', '突破', 'Clear');
-      if (h) h.textContent = L('過波！挑一個', '波クリア！1つ選ぶ', 'Wave Clear! Pick One');
+      if (h) h.textContent = L('過波！挑一張', '突破！1枚選ぶ', 'Cleared! Pick one');
     }
     if (modalHubBtn) modalHubBtn.textContent = L('回主頁', 'ホームへ', 'Back to Hub');
     if (modalRetryBtn) modalRetryBtn.textContent = L('再打本關', 'もう一度打つ', 'Play Again');
@@ -10480,35 +10486,92 @@
     return cost;
   }
 
+  // 過波紙札的卡面：[大字, 小字]，三語。沒列到的（御守）只放說明
+  const DRAFT_FACE = {
+    gold: [['+$18', '+$18', '+$18'], ['每撞一下', '当たるたび', 'per hit']],
+    split: [['1→2', '1→2', '1→2'], ['一顆變兩顆', '玉が2つに', 'ball splits']],
+    mult: [['×1.45', '×1.45', '×1.45'], ['彈飛珠子', '玉を弾く', 'bounces balls']],
+    piggy: [['+$90', '+$90', '+$90'], ['撞滿 3 次', '3回当てる', 'after 3 hits']],
+    magnet: [['吸珠子', '吸い寄せ', 'Pull'], ['擦過就給錢', '触れると小銭', 'cash on graze']],
+    recycle: [['重打', '再発射', 'Retry'], ['掉進最差的袋子時', '最低の袋に落ちたら', 'from worst pocket']],
+    gong: [['+$15', '+$15', '+$15'], ['撞 4 次，全場都加', '4回で全玉に', 'all balls, 4 hits']],
+    abacus: [['連加', '連鎖', 'Combo'], ['撞越多下，加越多', '当たるほど増える', 'more per hit']],
+    fan: [['+$20', '+$20', '+$20'], ['把珠子吹回上面', '玉を上へ戻す', 'blows ball up']],
+    plank: [['改道', '改道', 'Turn'], ['再點一次可翻轉', 'もう一度で反転', 'tap to flip']],
+    torii: [['×1.45', '×1.45', '×1.45'], ['珠子穿過去', '玉がくぐる', 'pass through']],
+    omikuji: [['×1.6', '×1.6', '×1.6'], ['大吉才有，小心凶', '大吉のとき。凶に注意', 'if lucky']],
+    saisen: [['+$40', '+$40', '+$40'], ['先存著，進中央全領', '貯めて中央で受取', 'banked, center pays']],
+    dohyo: [['+5 倍', '+5倍', '+x5'], ['推進正中央', '中央へ押し出す', 'shoved to center']],
+    lantern: [['蓄熱', '蓄熱', 'Heat'], ['越撞越亮，越給錢', '当たるほど稼ぐ', 'more per hit']],
+    passive_pins: [['+$4', '+$4', '+$4'], ['每撞一次銅釘', '銅釘に当たるたび', 'per brass pin']],
+    passive_balls: [['+2 顆', '+2玉', '+2'], ['下一波多兩顆珠', '次の波', 'balls next wave']],
+    wild_overclock: [['★+1', '★+1', '★+1'], ['隨機 2 個零件', '部品2個', '2 random parts']],
+    wild_mystery_box: [['3 個', '3個', '×3'], ['隨機零件', 'ランダム部品', 'random parts']]
+  };
+  function draftFace(pk) {
+    if (pk.kind === 'wild_golden_rain') return [`+$${Math.max(40, Math.round(currentWaveBill() * 0.22))}`, L('馬上入袋', '即受取', 'right now')];
+    const f = DRAFT_FACE[pk.kind === 'part' ? pk.key : pk.kind];
+    return f ? [L(...f[0]), L(...f[1])] : ['', pk.desc];
+  }
+  // 紙札底圖：一色平塗＋放射光，零件朱、御守藍、其他金
+  const DRAFT_TONE = { part: ['#a5332a', '#b8463a'], relic: ['#1f4752', '#2b5a66'], other: ['#b98a2c', '#c99b3e'] };
+  function drawDraftArt(cv, pk) {
+    const S = 88; // 畫面上的寬高
+    const k = 3;
+    cv.width = cv.height = S * k;
+    const c = cv.getContext('2d');
+    c.scale(k, k);
+    const [bg, ray] = DRAFT_TONE[pk.kind] || DRAFT_TONE.other;
+    c.fillStyle = bg; c.fillRect(0, 0, S, S);
+    c.fillStyle = ray;
+    for (let i = 0; i < 12; i++) {
+      const a = i * Math.PI / 6;
+      c.beginPath(); c.moveTo(S / 2, S / 2); c.lineTo(S / 2 + Math.cos(a) * S, S / 2 + Math.sin(a) * S);
+      c.lineTo(S / 2 + Math.cos(a + 0.26) * S, S / 2 + Math.sin(a + 0.26) * S); c.closePath(); c.fill();
+    }
+    c.fillStyle = '#f7ebd2'; c.beginPath(); c.arc(S / 2, S / 2, 37, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#d9ae55'; c.lineWidth = 1.5; c.beginPath(); c.arc(S / 2, S / 2, 34, 0, Math.PI * 2); c.stroke();
+    c.translate(S / 2, S / 2); c.scale(1.75, 1.75);
+    if (pk.kind === 'part') drawShowaPeg(c, pk.key, 0, 0, 14, run.theme, 2, 0.3, false, 1);
+    else if (pk.kind === 'relic') drawRelicSeal(c, pk.relic, 0, 0, 14);
+    else if (pk.kind === 'passive_balls') drawMarbleShowa(c, run.marble, 0, 0, 13, true);
+    else c.drawImage(uiIconCanvas({ passive_pins: 'marble', wild_golden_rain: 'cash', wild_overclock: 'gear', wild_mystery_box: 'starter' }[pk.kind], '#3a2618'), -12, -12, 24, 24);
+  }
+
   function renderDraftChoices() {
     const picks = buildDraftPicks();
     draftChoices.innerHTML = '';
+    draftChoices.classList.remove('picked');
+    draftChoices.classList.toggle('four', picks.length > 3);
     picks.forEach(pk => {
       const btn = document.createElement('button');
-      btn.className = `draft-card ${pk.kind === 'relic' ? 'relic-draft' : ''}`;
+      btn.type = 'button';
+      btn.className = `draft-card ${DRAFT_TONE[pk.kind] ? pk.kind : 'other'}`;
+      btn.style.setProperty('--i', String(picks.indexOf(pk)));
       const cv = document.createElement('canvas');
-      cv.width = 120; cv.height = 120; // 顯示 40px，畫三倍大才不會糊
-      const c = cv.getContext('2d');
-      c.scale(3, 3);
-      if (pk.kind === 'part') {
-        drawShowaPeg(c, pk.key, 20, 20, 14, run.theme, 2, 0.3, false, 1);
-      } else if (pk.kind === 'relic') {
-        drawRelicSeal(c, pk.relic, 20, 20, 15);
-      } else {
-        drawMarbleShowa(c, run.marble, 20, 20, 14, pk.kind === 'passive_balls');
-      }
+      drawDraftArt(cv, pk);
+      const [big, small] = draftFace(pk);
+      const up = pk.kind === 'relic' ? relicLv(pk.relic.id) : 0;
+      const name = pk.kind === 'part' ? T(PARTS[pk.key], 'name') : pk.kind === 'relic' ? T(pk.relic, 'name') : pk.title;
+      const tag = pk.kind === 'part' ? (pk.amt > 1 ? `×${pk.amt}` : '') : pk.kind === 'relic' ? (up ? `Lv.${up + 1}` : L('御守', '御守', 'Charm')) : '';
       const txt = document.createElement('div');
-      txt.innerHTML = `<strong>${pk.title}</strong><span>${pk.desc}</span>`;
+      txt.className = 'draft-txt';
+      txt.innerHTML = `<strong>${name}</strong>${big ? `<b>${big}</b>` : ''}<span>${small}</span>`;
+      if (tag) { const tg = document.createElement('em'); tg.className = 'draft-tag'; tg.textContent = tag; btn.appendChild(tg); }
       const fam = pk.kind === 'part' && famLive() ? famOfKind(pk.key) : null;
       if (fam) {
         const have = famKinds(fam, true), n0 = have.size;
         have.add(linkBase(pk.key));
         const done = n0 < FAM_NEED && have.size >= FAM_NEED;
-        if (have.size > 1) { const row = famRow(fam, have, pk.key); row.classList.toggle('done', done); txt.appendChild(row); }
+        if (have.size > 1) { const row = famRow(fam, have, pk.key, 'icons'); row.classList.toggle('done', done); txt.appendChild(row); }
       }
       btn.appendChild(cv);
       btn.appendChild(txt);
       btn.addEventListener('click', () => {
+        if (!run || draftChoices.classList.contains('picked')) return;
+        draftChoices.classList.add('picked');
+        btn.classList.add('chosen');
+        draftRerollBtn.disabled = true;
         if (pk.kind === 'part') {
           run.inventory[pk.key] = (run.inventory[pk.key] || 0) + (pk.amt || 2);
           run.selectedPeg = pk.key;
@@ -10548,18 +10611,24 @@
           }
           run.wrenchLeft += 1;
         }
-        draftModal.classList.add('hidden');
         sfxChinJara();
-        renderPartDrawer();
-        updatePlayHUD();
-        cgGameplayStart();
-        showBillStamp(250);
+        const picked = run;
+        setTimeout(() => { // 蓋章演完才收
+          if (run !== picked) return;
+          draftModal.classList.add('hidden');
+          renderPartDrawer();
+          updatePlayHUD();
+          cgGameplayStart();
+          showBillStamp(250);
+        }, 480);
       });
       draftChoices.appendChild(btn);
     });
 
     const cost = draftRerollCost();
-    draftRerollBtn.textContent = cost === 0 ? L('重抽補給 (免費!)','引き直し (無料!)','Reroll (Free!)') : `${L('重抽補給','引き直し','Reroll')} ($${cost})`;
+    draftRerollBtn.innerHTML = `${uiIcon('retry')}<span>${L('換一批', '引き直し', 'Reroll')}</span><b>${cost === 0 ? L('免費', '無料', 'Free') : `$${cost}`}</b>`;
+    const cashEl = document.getElementById('draftCash');
+    if (cashEl) cashEl.innerHTML = `${uiIcon('cash')}${Math.floor(run.cash)}`;
     draftRerollBtn.disabled = run.cash < cost;
   }
 
@@ -10567,11 +10636,11 @@
     cgGameplayStop();
     run.rerollsUsed = 0;
     const boss = currentBoss();
-    draftDesc.textContent = boss && BOSS_INFO[boss]
-      ? L(`下波首領詞綴【${BOSS_INFO[boss].tag}】：${BOSS_INFO[boss].desc}`, `次波ボス規則【${T(BOSS_INFO[boss], 'tag')}】：${T(BOSS_INFO[boss], 'desc')}`, `Boss Rule [${T(BOSS_INFO[boss], 'tag')}]: ${T(BOSS_INFO[boss], 'desc')}`)
-      : '';
+    draftDesc.innerHTML = boss && BOSS_INFO[boss] ? `${uiIcon('boss')}<span>${T(BOSS_INFO[boss], 'desc')}</span>` : '';
+    draftDesc.classList.toggle('hidden', !draftDesc.innerHTML);
     renderDraftChoices();
     sfxDraftOpen();
+    if (!draftModal.style.getPropertyValue('--wood')) draftModal.style.setProperty('--wood', `url(${woodTexture('light')})`);
     draftModal.classList.remove('hidden');
   }
 

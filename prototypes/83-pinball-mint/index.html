@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700&family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+SC:wght@700;900&family=Noto+Serif+TC:wght@700;900&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=118" />
+  <link rel="stylesheet" href="./style.css?v=119" />
   <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 </head>
 <body>
@@ -313,13 +313,13 @@
 
       <!-- 波次突破：三/四選一補給彈窗 -->
       <div id="draftModal" class="modal hidden">
-        <div class="modal-card">
-          <div class="hanko-seal jade">突破</div>
-          <h2>過波！挑一個</h2>
-          <p id="draftDesc">挑選一組機台零件、緣起物御守或強化，迎接下一波更高帳單！</p>
+        <div class="draft-tray">
+          <h2 class="draft-sign">過波！挑一張</h2>
+          <p id="draftDesc" class="hidden"></p>
           <div id="draftChoices" class="draft-choices"></div>
           <div class="draft-footer">
-            <button id="draftRerollBtn" class="enamel-btn secondary" type="button">重抽補給 ($40)</button>
+            <span id="draftCash" class="draft-cash"></span>
+            <button id="draftRerollBtn" class="draft-reroll" type="button">換一批 $40</button>
           </div>
         </div>
       </div>
@@ -476,6 +476,6 @@
   <script src="./net-config.js?v=3"></script>
   <script src="./portraits.js?v=2"></script>
   <script src="./story-art.js?v=2"></script>
-  <script src="./game.js?v=169"></script>
+  <script src="./game.js?v=170"></script>
 </body>
 </html>
