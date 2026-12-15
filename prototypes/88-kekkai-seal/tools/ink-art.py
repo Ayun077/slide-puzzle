@@ -218,3 +218,50 @@ def cast(name,face,side,fr,lo,seed):
     p=slab(y0,y1);c.line(p+[p[0]],7.5,INK2,wob=.8,var=.2)
     save(grain(c.out(),2.6),name,92)
 cast('cast','#faf1d8','#cdb98d','#c2362e','#fffdf2',5);cast('cast_on','#c83c32','#7f1d1c','#ffe9c4','#ea7560',6)
+# 場景物件（主頁與關卡）：注連繩、垂札、圓窗框、層板、題字紅線、三個選單圖示、留聲機、天明的日與山
+R=np.random.default_rng(51);ROPE,ROPED,ROPEL='#c39a5e','#8a6436','#e3c48c'
+def arc(cx,cy,rx,ry,a,b,n=40): t=np.linspace(np.radians(a),np.radians(b),n);return list(zip(cx+rx*np.cos(t),cy+ry*np.sin(t)))
+def shape(c,p,fill,w=5,wob=.9): c.poly(p,fill);c.line(list(p)+[p[0]],w,INK,wob=wob)
+# 注連繩：1260×84（viewBox 420×28），中間垂 7
+c=C(1260,84);ry=lambda x:30+21*(1-((x-630)/654)**2);hw=19
+up=[(x,ry(x)-hw+3*np.sin(x/23)) for x in range(-20,1281,6)];dn=[(x,ry(x)+hw+3*np.sin(x/23+1)) for x in range(-20,1281,6)]
+c.poly(up+dn[::-1],ROPE);c.poly([(x,ry(x)+6) for x in range(-20,1281,10)]+dn[::-2],ROPED)
+for x in range(-30,1290,46):
+    s=[(x+k*44,ry(x+k*44)+hw-k*hw*2+np.sin(k*np.pi)*-3) for k in np.linspace(0,1,9)]
+    c.line([(a+11,b) for a,b in s[2:-1]],3,ROPEL,230,wob=.5,tap=.3);c.line(s,4.5,INK,wob=.8)
+for x in range(20,1250,97): y=ry(x)+hw;c.line([(x,y-2),(x+R.uniform(6,14),y+R.uniform(7,12))],2.6,INK,wob=.3,tap=.3)
+c.line(up,6,INK,wob=.8);c.line(dn,6.5,INK,wob=.8);save(grain(c.out(),2.5),'rope',90)
+# 垂札 102×204
+c=C(102,204);p=[(6,6),(96,5),(97,197),(5,198)];c.poly(p,'#faf1d8');c.poly([(6,6),(96,5),(96,28),(6,29)],'#c83c32')
+c.line([(6,29),(96,28)],4,INK2,wob=.6);c.line([(6,190),(96,190)],6,'#d9c79c',wob=.6);c.line(p+[p[0]],6.5,INK2,wob=.8);save(grain(c.out(),2.5),'tag',90)
+# 圓窗框 600×600：木圈＋窗櫺，中間透明
+c=C(600,600)
+for r,w,col in((277,38,BW1),(288,8,BLO)): c.line(arc(300,300,r,r,0,361,160),w,col,wob=0,var=0)
+for a in range(0,360,9):
+    t=np.radians(a+R.uniform(-3,3));q=R.uniform(265,289);c.line(arc(300,300,q,q,np.degrees(t),np.degrees(t)+R.uniform(5,13),8),2.4,BGR,220,wob=.3,tap=.4)
+for a in(40,130,222,318): c.line([(300+k*np.cos(np.radians(a)),300+k*np.sin(np.radians(a))) for k in(260,294)],4.5,INK,wob=.3)
+for p in([(300,42),(300,558)],[(42,300),(558,300)]): c.line(p,13,INK,wob=1,var=.08);c.line(p,6,BW1,wob=.4,var=.05)
+c.line(arc(300,300,257,257,0,362,160),8,INK,wob=1.2);c.line(arc(300,300,295,295,0,362,160),8,INK,wob=1);save(grain(c.out(),2.5),'window',90)
+# 層板 1200×48
+c=C(1200,48,BW1);c.poly([(0,33),(1200,33),(1200,48),(0,48)],BW2);c.line([(0,11),(1200,11)],4,BLO,220,wob=.8);woodlines(c,0,8,1200,34,BGR,26,2.2,210)
+for x in(212,498,790,1040): c.line([(x,4),(x+2,42)],4,INK,wob=.6)
+c.line([(0,33),(1200,33)],3.5,INK,wob=.8);c.line([(0,4),(1200,4)],7,INK,wob=.9);c.line([(0,44),(1200,44)],8,INK,wob=.9);save(grain(c.out().convert('RGB'),2.5),'shelf',86)
+# 題字紅線
+c=C(720,30);c.line([(6,17),(240,13),(480,17),(714,13)],8,'#d83a3c',wob=2,tap=.22,var=.3);save(c.out(),'thread',92)
+# 圖示 184×184
+def icon(n): save(grain(c.out(),2.5),n,92)
+c=C(184,184);shape(c,[(40,22),(142,18),(146,160),(42,164)],'#3f5896');c.poly([(42,24),(62,23),(64,161),(44,162)],'#26376a');c.line([(63,23),(65,161)],4,INK)
+c.line([(44,46),(62,45)],3,'#f1ead8');c.line([(44,92),(63,91)],3,'#f1ead8');c.line([(45,136),(63,135)],3,'#f1ead8')
+shape(c,[(82,42),(124,40),(126,122),(83,124)],'#f5ecd2',4);
+for y in(60,78,96): c.line([(94,y),(114,y-1)],4,INK,wob=.6,tap=.2)
+c.poly([(92,160),(106,160),(107,181),(99,174),(92,181)],'#c83c32');c.line([(92,160),(92,181),(99,174),(107,181),(106,160)],3.5,INK,wob=.3);c.line([(40,22),(142,18),(146,160),(42,164),(40,22)],7,INK);icon('ic_book')
+c=C(184,184);shape(c,[(24,34),(92,26),(160,34),(162,156),(92,150),(22,156)],'#faf1d8',7);c.line([(92,27),(92,150)],9,'#c83c32',wob=.5);c.line([(86,28),(86,149)],2.5,INK);c.line([(98,28),(98,149)],2.5,INK)
+c.box(40,54,70,84,5,'#c83c32');c.line([(40,106),(70,104)],4,INK,tap=.2);c.line([(40,124),(66,122)],4,INK,tap=.2);shape(c,[(112,86),(146,82),(150,118),(115,122)],'#c83c32',3.5);c.line([(120,102),(142,100)],3.5,'#faf1d8',wob=.4);c.line([(131,91),(132,113)],3.5,'#faf1d8',wob=.4);c.line([(114,56),(144,54)],4,INK,tap=.2);icon('ic_stamp')
+c=C(184,184);c.line([(92,4),(92,22)],5,INK,wob=.5);b=arc(92,92,52,58,0,360,60);c.poly(b,'#e8703a');c.poly(arc(92,92,31,56,0,360,60),'#ffd27a')
+for y in(58,75,92,109,126): h=52*np.sqrt(max(0,1-((y-92)/58)**2));c.line([(92-h,y-2),(92,y+4),(92+h,y-2)],3.4,INK,wob=.4)
+c.line(b+[b[1]],7,INK);shape(c,[(64,22),(120,21),(121,37),(63,38)],'#3c2a22',5);shape(c,[(64,147),(120,146),(121,162),(63,163)],'#3c2a22',5);c.line([(92,163),(91,181)],6,'#c83c32',wob=.5);icon('ic_lantern')
+# 留聲機 200×224（viewBox 100×112）
+c=C(200,224);shape(c,[(113,118),(127,118),(127,160),(113,160)],'#d9a53c',4)
+shape(c,[(116,124),(106,70),(102,36),(122,12),(152,4),(180,16),(193,44),(186,72),(162,88),(140,100),(126,124)],'#b8332b',7);e=arc(160,46,20,31,0,360,40);e=[(160+(x-160)*.9+(y-46)*.4,46+(y-46)*.9-(x-160)*.4) for x,y in e];shape(c,e,'#2a0d12',5);c.line([(112,66),(112,40),(126,20)],5,'#ea7560',wob=.5,tap=.2)
+d=arc(80,156,60,15,0,360,50);shape(c,d,'#1c1a22',5);shape(c,arc(80,156,16,5,0,360,20),'#c83c32',3);c.line([(124,148),(96,155)],6,'#d9a53c',wob=.3)
+shape(c,[(10,166),(154,164),(155,210),(11,212)],BW1,7);c.line([(18,175),(146,173)],4,BLO,wob=.5);woodlines(c,16,178,150,206,BGR,6,2,220);c.line([(24,213),(24,221)],7,INK,wob=.2);c.line([(140,212),(140,220)],7,INK,wob=.2);shape(c,arc(138,190,7,7,0,360,14),'#d9a53c',3);icon('gramophone')
