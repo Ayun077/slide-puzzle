@@ -673,19 +673,32 @@
       marks: (level) => ({ kind: 'tails', cells: [] })
     },
     zashiki: {
-      ...((typeof Object !== 'undefined') ? {} : {}),
-      name: '福童', diagram: 'adj_min2', short: '上下左右 ≥ 2 格圈內',
-      desc: '座敷童子上下左右 4 格裡，至少要有 2 格圈進紅線。',
-      watch: (level) => yokaiNeighbors(level),
+      // 小房間：包含她的四個 2×2 裡，剛好 1 個四格全圈
+      minSize: 6,
+      name: '小房間', diagram: 'one_room', short: '含她的 2×2 圈滿 1 個',
+      desc: '座敷童子只待一間和室：包含她的 2×2 方塊有四個（左上、右上、左下、右下），剛好只有 1 個能四格全圈。',
+      rooms: once((level) => {
+        const { r, c } = level.yokai;
+        return [[-1, -1], [-1, 1], [1, -1], [1, 1]]
+          .map(([dr, dc]) => [[r + dr, c], [r, c + dc], [r + dr, c + dc]])
+          .filter((room) => room.every((q) => inBoard(level, q)));
+      }),
+      full: (level, get) => YOKAI_RULES.zashiki.rooms(level).filter((room) => room.every(([r, c]) => get(r, c) === 1)).length,
+      placeOk: (level) => ringOf(level).length === 8,
+      watch: (level) => ringOf(level),
       genSeed: (level, rng) => {
-        const nb = yokaiNeighbors(level).slice();
-        const out = [];
-        while (out.length < 2 && nb.length) out.push(nb.splice(Math.floor(rng() * nb.length), 1)[0]);
-        return out;
+        const rooms = YOKAI_RULES.zashiki.rooms(level);
+        return rooms.length ? rooms[Math.floor(rng() * rooms.length)] : [];
       },
-      partial: (level, get) => yokaiNeighbors(level).filter(([r, c]) => get(r, c) !== 0).length >= 2,
-      bad: (level, get) => (yokaiNeighbors(level).filter(([r, c]) => get(r, c) === 1).length >= 2 ? [] : yokaiCells(level)),
-      marks: (level) => ({ kind: 'glow', cells: yokaiNeighbors(level) })
+      growOk: (level, get) => YOKAI_RULES.zashiki.full(level, get) <= 1,
+      partial: (level, get) => YOKAI_RULES.zashiki.full(level, get) <= 1
+        && YOKAI_RULES.zashiki.rooms(level).some((room) => room.every(([r, c]) => get(r, c) !== 0)),
+      bad: (level, get) => (YOKAI_RULES.zashiki.full(level, get) === 1 ? [] : yokaiCells(level)),
+      meter: (level, get) => {
+        const n = YOKAI_RULES.zashiki.full(level, get);
+        return [`房間 ${n}／1`, n === 1 ? 'ok' : n > 1 ? 'over' : ''];
+      },
+      marks: (level) => ({ kind: 'glow', cells: ringOf(level) })
     },
     umibozu: {
       // 潮水往下灌：腳下各排裡，圈內格的正下方也必須是圈內，一路到盤底
