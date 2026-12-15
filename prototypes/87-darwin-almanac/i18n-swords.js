@@ -743,24 +743,24 @@
         },
         nodes: {
           "step1": {
-            title: "The Snack Bet",
-            desc: "An unexploded airbag, wired to a battery. \"Sit on it and dinner's on us!\"",
+            title: "The Airbag Dare",
+            desc: "Garage workers pull an airbag from a junked car and wire it up. Switch on the power and it pops open. The bet: \"Test how strong it is and dinner's on us!\"",
             caption: "Auto shop lot / Live airbag module wired to jumper leads",
-            decoys: [{"label": "Touch the leads yourself", "os": "Test the juice first"}, {"label": "Put your ear to it", "os": "I've stripped dozens of cars"}],
-            truthLabel: "Go check the wiring",
-            truthOs: "It's just a big pillow",
+            ask: "Before saying yes, what did one worker do?",
+            decoys: ["Touch the wires to test the power", "Put an ear to it and listen"],
+            truthLabel: "Walk over and feel the wiring",
             choices: [
               "Not trading your life for a late snack: pull the battery lead first",
               "Check the wiring and blanket thickness"
             ]
           },
           "step2": {
-            title: "Three Blankets",
-            desc: "Three blankets deep. \"Airbags protect people!\" The camera is rolling.",
+            title: "Ready to Switch On",
+            desc: "Three blankets are stacked under the airbag. A coworker holds the wire, waiting for the word. Every phone is recording.",
             caption: "Under the tin roof / Coworker poised to touch wire to battery",
-            decoys: [{"label": "Face-first close-up", "os": "That's how you go viral"}, {"label": "Hold it down, then wire it", "os": "My hands can hold it"}],
-            truthLabel: "Just sit on it",
-            truthOs: "It saves lives in crashes",
+            ask: "When the power came on, what were they doing?",
+            decoys: ["Leaning in for a close-up", "Holding it down by hand"],
+            truthLabel: "Sitting on it, legs crossed",
             choices: [
               "Be the buzzkill and test-fire it on a scrap tire first",
               "Airbags protect people; sit down on it"
@@ -789,8 +789,8 @@
             science: "Anything that can rocket a twenty-kilogram tire three stories skyward is not something your tailbone can negotiate with."
           },
           "#175": {
-            title: "Sat on a dismantled car airbag as an ejector seat and was blasted into the rafters",
-            outcome: "To cheers and rolling cameras, you sat cross-legged on the crate-mounted airbag and yelled \"Three, two, one—juice it!\" Expanding at over 300 km/h, the blast hurled you into the steel ceiling beams, shattering spine and organs alike.",
+            title: "Dinner Never Came",
+            outcome: "The power came on. The airbag burst open at over 300 km/h and launched them into the steel ceiling beam. The injuries were fatal.",
             sync: {
               label: "100% Historical Sync",
               note: "Sat directly atop an unsecured automotive airbag module and triggered it."
@@ -809,24 +809,24 @@
         },
         nodes: {
           "step1": {
-            title: "夜食の賭け",
-            desc: "未展開のエアバッグにバッテリー線。「座れたら夜食はおごり！」",
+            title: "エアバッグの度胸試し",
+            desc: "整備工場の従業員が、廃車から外したエアバッグに電線をつないだ。電気を流せば一気に開く。同僚が言う。「威力を体で試せたら夜食はおごり！」",
             caption: "工場の空き地・外されたエアバッグに配線が繋がれている",
-            decoys: [{"label": "自分で線に触れてみる", "os": "電気の強さを知る"}, {"label": "耳を当てて聞いてみる", "os": "車なら何十台もばらした"}],
-            truthLabel: "配線を確かめに行く",
-            truthOs: "要はでかい枕だ",
+            ask: "引き受ける前に、まず何をした？",
+            decoys: ["電線に触れて強さを試した", "耳を当てて中の音を聞いた"],
+            truthLabel: "近づいて配線を触ってみた",
             choices: [
               "夜食のために命は張らない、まずバッテリー線を抜く",
               "まず配線と布団の厚みを確かめる"
             ]
           },
           "step2": {
-            title: "布団三枚",
-            desc: "布団は三枚重ね。「エアバッグは人を守るもんだ！」撮影も準備万端。",
+            title: "通電の準備",
+            desc: "エアバッグの下には布団が三枚。同僚は電線を手に合図を待ち、全員がスマホで撮影中だ。",
             caption: "トタン屋根の下・同僚が電線を端子に当てようとしている",
-            decoys: [{"label": "顔を寄せて接写する", "os": "これならバズる"}, {"label": "手で押さえて通電", "os": "跳ねても押し返せる"}],
-            truthLabel: "そのまま座ってみる",
-            truthOs: "事故でも命を守る物",
+            ask: "通電の瞬間、何をしていた？",
+            decoys: ["顔を近づけて接写", "両手で押さえつけ"],
+            truthLabel: "エアバッグの上であぐら",
             choices: [
               "水を差して、まず廃タイヤで試し撃ちする",
               "人を守る装置だ、座ってみる"
@@ -855,8 +855,8 @@
             science: "20キロのタイヤを3階建ての高さまで吹き飛ばす威力を、尻で受け止められるはずがない。"
           },
           "#175": {
-            title: "自動車用エアバッグを射出座布団にして遊び、通電の衝撃で致命傷を負った",
-            outcome: "同僚の歓声とカメラの前で木箱の上にあぐらをかき、「3、2、1、通電！」と叫んだ。時速300キロ超で炸裂したエアバッグがあなたを天井の鉄骨まで弾き飛ばし、脊椎と内臓に壊滅的な損傷を与えた。",
+            title: "夜食にはありつけなかった",
+            outcome: "通電した瞬間、エアバッグは時速三百キロ超で開き、体を天井の鉄骨まで打ち上げた。助からなかった。",
             sync: {
               label: "歴史シンクロ率 100%",
               note: "固定されていない自動車用エアバッグモジュールの上に直接座って通電起爆した。"

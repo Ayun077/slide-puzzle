@@ -6,22 +6,8 @@
   "use strict";
 
   const CARD_W = 720;
-  const CARD_H = 1040;
+  const CARD_H = 800;
   const SHARE_URL = "https://ayun077.github.io/slide-puzzle/games/darwin-codex/";
-
-  function drawRoundedRect(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.lineTo(x + w - r, y);
-    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-    ctx.lineTo(x + w, y + h - r);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    ctx.lineTo(x + r, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-    ctx.lineTo(x, y + r);
-    ctx.quadraticCurveTo(x, y, x + r, y);
-    ctx.closePath();
-  }
 
   function wrapText(ctx, text, maxWidth, maxLines) {
     if (!text) return [];
@@ -88,228 +74,107 @@
     });
   }
 
-  function drawEvolveEmblem(ctx, cx, cy) {
-    ctx.save();
-    ctx.translate(cx, cy);
-    // Outer ring
-    ctx.strokeStyle = "rgba(231, 200, 115, 0.72)";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(0, 0, 34, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Minimalist Darwin beard + brow silhouette
-    ctx.strokeStyle = "#e7c873";
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.arc(0, -7, 11, Math.PI, 0);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(-11, -6);
-    ctx.quadraticCurveTo(-12, 12, 0, 20);
-    ctx.quadraticCurveTo(12, 12, 11, -6);
-    ctx.stroke();
-
-    // Thought bubble "EVOLVE"
-    ctx.fillStyle = "rgba(224, 82, 82, 0.16)";
-    ctx.strokeStyle = "#e05252";
-    ctx.lineWidth = 1.6;
-    drawRoundedRect(ctx, -32, -52, 64, 22, 11);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = "#e7c873";
-    ctx.font = "700 11px 'Cinzel', 'Noto Serif TC', Georgia, serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("EVOLVE", 0, -41);
-    ctx.restore();
-  }
-
-  async function renderCardCanvas(caseObj, ending, lang) {
+  // 與結局頁同一套版面：木刻版畫、朱紅印章、結局標題
+  async function renderCardCanvas(caseObj, ending) {
     const canvas = document.createElement("canvas");
     canvas.width = CARD_W;
     canvas.height = CARD_H;
     const ctx = canvas.getContext("2d");
+    const serif = "'Noto Serif TC', 'Cinzel', Georgia, serif";
+    const PAPER = "#ede1c6";
+    const GOLD = "#d6b25e";
 
     const locCase = global.I18N ? global.I18N.localizeCase(caseObj) : caseObj;
     const locEnding = global.I18N ? global.I18N.localizeEnding(ending, caseObj.id) : ending;
-    const tarotName = global.I18N ? global.I18N.getTarotName(caseObj) : (caseObj.tarot || "");
-    const suitName = global.I18N ? global.I18N.getSuitName(caseObj.suit) : (caseObj.suit || "");
-
     const isSafe = locEnding.category === "safe";
-    const isWinner = locEnding.category === "winner";
-    const isReversed = !isSafe;
-    const accentColor = isSafe ? "#70c994" : (isWinner ? "#e05252" : "#e7c873");
-    const roman = (locCase.tarot && locCase.tarot.roman) || "";
-    const uprightLabel = global.I18N ? global.I18N.t("uprightPrefix") : "正位";
-    const reversedLabel = global.I18N ? global.I18N.t("reversedPrefix") : "逆位";
-    const orientText = !isReversed
-      ? `${uprightLabel}・${(locCase.tarot && locCase.tarot.upright) || ""}`
-      : ((locCase.tarot && locCase.tarot.reversed) ? `${reversedLabel}・${locCase.tarot.reversed}` : reversedLabel);
+    const tarot = locCase.tarot || {};
 
-    // 1. Obsidian background
-    const bgGrad = ctx.createLinearGradient(0, 0, 0, CARD_H);
-    bgGrad.addColorStop(0, "#0b0d14");
-    bgGrad.addColorStop(0.5, "#111624");
-    bgGrad.addColorStop(1, "#090b11");
-    ctx.fillStyle = bgGrad;
+    // 黑底、雙線金框
+    ctx.fillStyle = "#0e1017";
     ctx.fillRect(0, 0, CARD_W, CARD_H);
-
-    // Subtle radial spotlight
-    const rad = ctx.createRadialGradient(CARD_W / 2, 290, 20, CARD_W / 2, 290, 360);
-    rad.addColorStop(0, isSafe ? "rgba(112,201,148,0.10)" : "rgba(214,178,94,0.14)");
-    rad.addColorStop(1, "rgba(11,13,20,0)");
-    ctx.fillStyle = rad;
-    ctx.fillRect(0, 0, CARD_W, CARD_H);
-
-    // 2. Double gold border
-    ctx.strokeStyle = "rgba(214, 178, 94, 0.55)";
-    ctx.lineWidth = 2;
-    drawRoundedRect(ctx, 20, 20, CARD_W - 40, CARD_H - 40, 18);
-    ctx.stroke();
-
-    ctx.strokeStyle = "rgba(214, 178, 94, 0.22)";
+    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = 4;
+    ctx.strokeRect(20, 20, CARD_W - 40, CARD_H - 40);
     ctx.lineWidth = 1;
-    drawRoundedRect(ctx, 30, 30, CARD_W - 60, CARD_H - 60, 12);
-    ctx.stroke();
+    ctx.strokeRect(29, 29, CARD_W - 58, CARD_H - 58);
 
-    // 3. Header
-    ctx.fillStyle = "#9aa3b2";
-    ctx.font = "600 13px 'Cinzel', 'Noto Sans TC', sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("DARWIN ALMANAC CODEX", CARD_W / 2, 62);
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = GOLD;
+    ctx.font = `700 26px ${serif}`;
+    ctx.fillText(`${tarot.roman || ""} · ${tarot.name || ""}　${locCase.year || ""}`, CARD_W / 2, 82);
 
-    ctx.fillStyle = "#e7c873";
-    ctx.font = "700 24px 'Noto Serif TC', 'Cinzel', Georgia, serif";
-    ctx.fillText(`${roman} · ${tarotName}`, CARD_W / 2, 98);
-
-    ctx.fillStyle = "#9aa3b2";
-    ctx.font = "500 15px 'Noto Sans TC', sans-serif";
-    ctx.fillText(`${suitName}  |  ${locCase.year || ""} ${locCase.location || ""}`.trim(), CARD_W / 2, 126);
-
-    // 4. Tarot Artwork Frame
-    const artW = 196;
-    const artH = 304;
-    const artX = (CARD_W - artW) / 2;
-    const artY = 152;
-
-    ctx.save();
-    ctx.fillStyle = "#0d111a";
-    ctx.strokeStyle = "#d6b25e";
-    ctx.lineWidth = 2;
-    drawRoundedRect(ctx, artX, artY, artW, artH, 14);
-    ctx.fill();
-    ctx.stroke();
-
-    const svgStr = global.TarotArt && typeof global.TarotArt.getCardArtSVG === "function"
-      ? global.TarotArt.getCardArtSVG(caseObj.id)
-      : null;
-    const img = await loadSvgImage(svgStr);
-    if (img) {
-      ctx.save();
-      ctx.beginPath();
-      drawRoundedRect(ctx, artX + 6, artY + 6, artW - 12, artH - 12, 10);
-      ctx.clip();
-      if (isReversed) {
-        ctx.translate(artX + artW / 2, artY + artH / 2);
-        ctx.rotate(Math.PI);
-        ctx.drawImage(img, -artW / 2 + 6, -artH / 2 + 6, artW - 12, artH - 12);
-      } else {
-        ctx.drawImage(img, artX + 6, artY + 6, artW - 12, artH - 12);
+    // 版畫：有結局場景用橫幅，其餘把牌放中央
+    const x = 52, y = 112, w = CARD_W - 104, h = Math.round((w * 160) / 360);
+    ctx.fillStyle = "#000";
+    ctx.fillRect(x + 8, y + 8, w, h);
+    ctx.fillStyle = PAPER;
+    ctx.fillRect(x, y, w, h);
+    const plate = !isSafe && global.WoodcutArt ? global.WoodcutArt.render(caseObj.id, "end") : null;
+    const sized = (svg, sw, sh) => svg.replace("<svg ", `<svg width="${sw}" height="${sh}" `);
+    if (plate) {
+      const img = await loadSvgImage(sized(plate, w * 2, h * 2));
+      if (img) ctx.drawImage(img, x, y, w, h);
+    } else if (typeof TarotArt !== "undefined") {
+      ctx.fillStyle = "#1b140e";
+      for (let ly = y + 6; ly < y + h; ly += 9) ctx.fillRect(x, ly, w, 2);
+      const ch = h - 20, cw = ch * 0.8;
+      const img = await loadSvgImage(sized(TarotArt.getCardArtSVG(caseObj.id), 320, 400));
+      if (img) {
+        ctx.save();
+        ctx.translate(CARD_W / 2, y + h / 2);
+        if (!isSafe) ctx.rotate(Math.PI);
+        ctx.drawImage(img, -cw / 2, -ch / 2, cw, ch);
+        ctx.restore();
       }
-      ctx.restore();
     }
-    ctx.restore();
+    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(x, y, w, h);
 
-    // Optional EVOLVE emblem for Darwin Winner
-    if (isWinner) {
-      drawEvolveEmblem(ctx, CARD_W - 110, 268);
-    }
-
-    // 5. Stamp + Orientation & Sync Badge
-    const stampText = global.I18N ? global.I18N.t("cat_" + locEnding.category) : locEnding.category;
+    // 印章
+    const stamp = global.I18N ? global.I18N.t("cat_" + locEnding.category) : "";
     ctx.save();
-    ctx.font = "700 17px 'Noto Sans TC', 'Cinzel', sans-serif";
-    const stampW = Math.max(170, ctx.measureText(stampText).width + 44);
-    const stampX = (CARD_W - stampW) / 2;
-    const stampY = 478;
-    ctx.fillStyle = isSafe ? "rgba(112, 201, 148, 0.14)" : (isWinner ? "rgba(224, 82, 82, 0.18)" : "rgba(231, 200, 115, 0.15)");
-    ctx.strokeStyle = accentColor;
-    ctx.lineWidth = 2;
-    drawRoundedRect(ctx, stampX, stampY, stampW, 38, 19);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = accentColor;
-    ctx.textAlign = "center";
+    ctx.font = `800 27px ${serif}`;
+    const sw = ctx.measureText(stamp).width + 48;
+    ctx.translate(x + w - sw / 2 - 18, y + h + 4);
+    ctx.rotate(-0.07);
+    ctx.fillStyle = "#000";
+    ctx.fillRect(-sw / 2 + 6, -20, sw, 54);
+    ctx.fillStyle = { safe: "#35604a", legend: "#54406f", honorable: "#8a5a12" }[locEnding.category] || "#9c2a1a";
+    ctx.fillRect(-sw / 2, -27, sw, 54);
+    ctx.strokeStyle = PAPER;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(-sw / 2, -27, sw, 54);
+    ctx.fillStyle = PAPER;
     ctx.textBaseline = "middle";
-    ctx.fillText(stampText, CARD_W / 2, stampY + 19);
+    ctx.fillText(stamp, 0, 2);
     ctx.restore();
 
-    const syncLabel = (locEnding.sync && locEnding.sync.label) || orientText;
-    ctx.fillStyle = "#b9c2d0";
-    ctx.font = "600 15px 'Noto Sans TC', sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(`${orientText}  •  ${syncLabel}`, CARD_W / 2, 540);
-
-    // 6. Ending Title
-    ctx.fillStyle = "#f4efe6";
-    ctx.font = "700 28px 'Noto Serif TC', Georgia, serif";
-    ctx.textAlign = "center";
-    ctx.fillText(locEnding.title || "", CARD_W / 2, 584);
-
-    // Divider
-    ctx.strokeStyle = "rgba(214, 178, 94, 0.35)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(84, 608);
-    ctx.lineTo(CARD_W - 84, 608);
-    ctx.stroke();
-
-    // 7. Outcome Text
-    ctx.fillStyle = "#dce2ec";
-    ctx.font = "400 18px 'Noto Sans TC', sans-serif";
+    // 標題與結果
+    let cy = y + h + 98;
+    ctx.fillStyle = "#f3ede2";
+    ctx.font = `800 42px ${serif}`;
+    wrapText(ctx, locEnding.title || "", CARD_W - 120, 2).forEach((l) => {
+      ctx.fillText(l, CARD_W / 2, cy);
+      cy += 54;
+    });
+    cy += 8;
     ctx.textAlign = "left";
-    const outcomeLines = wrapText(ctx, locEnding.outcome || "", CARD_W - 128, 4);
-    let yCursor = 640;
-    outcomeLines.forEach((line) => {
-      ctx.fillText(line, 64, yCursor);
-      yCursor += 29;
+    ctx.fillStyle = "#c9bfab";
+    ctx.font = `500 24px ${serif}`;
+    wrapText(ctx, locEnding.outcome || "", CARD_W - 128, 5).forEach((l) => {
+      ctx.fillText(l, 64, cy);
+      cy += 40;
     });
 
-    // 8. Historical Fact Box
-    const boxY = Math.max(772, yCursor + 12);
-    const boxH = 160;
-    ctx.fillStyle = "rgba(255, 255, 255, 0.035)";
-    ctx.strokeStyle = "rgba(214, 178, 94, 0.28)";
-    ctx.lineWidth = 1;
-    drawRoundedRect(ctx, 56, boxY, CARD_W - 112, boxH, 12);
-    ctx.fill();
-    ctx.stroke();
-
-    const factLabel = global.I18N ? global.I18N.t("historyBoxTitle") : "事件檔案・改編";
-    ctx.fillStyle = "#e7c873";
-    ctx.font = "700 14px 'Noto Sans TC', sans-serif";
-    ctx.fillText(factLabel, 76, boxY + 28);
-
-    ctx.fillStyle = "#b8c0ce";
-    ctx.font = "400 15.5px 'Noto Sans TC', sans-serif";
-    const factText = (locEnding.history && locEnding.history.fact) || locEnding.fact || "";
-    const factLines = wrapText(ctx, factText, CARD_W - 152, 4);
-    let fy = boxY + 56;
-    factLines.forEach((line) => {
-      ctx.fillText(line, 76, fy);
-      fy += 24;
-    });
-
-    // 9. Footer Watermark
-    ctx.fillStyle = "#8a94a6";
-    ctx.font = "500 13px 'Cinzel', 'Noto Sans TC', sans-serif";
     ctx.textAlign = "center";
-    const footerTag = global.I18N ? global.I18N.t("shareFooter") : "";
-    ctx.fillText(footerTag ? `${footerTag}  •  ${SHARE_URL}` : SHARE_URL, CARD_W / 2, CARD_H - 46);
-
+    ctx.fillStyle = GOLD;
+    ctx.font = `700 22px ${serif}`;
+    ctx.fillText(global.I18N ? global.I18N.t("introTitle") : "達爾文牌冊", CARD_W / 2, CARD_H - 78);
+    ctx.fillStyle = "#8a8272";
+    ctx.font = "500 15px Georgia, serif";
+    ctx.fillText(SHARE_URL, CARD_W / 2, CARD_H - 50);
     return canvas;
   }
 
@@ -325,7 +190,7 @@
   }
 
   async function shareOrDownload(caseObj, ending, lang) {
-    const canvas = await renderCardCanvas(caseObj, ending, lang);
+    const canvas = await renderCardCanvas(caseObj, ending);
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
     if (!blob) throw new Error("Canvas PNG generation failed");
 

@@ -743,24 +743,24 @@
         },
         nodes: {
           step1: {
-            title: "Free in 30 Minutes",
-            desc: "A free leather sofa. A van costs 1,500. \"Just put it on the roof.\"",
+            title: "The Free Sofa",
+            desc: "A leather sofa is free to anyone who takes it within half an hour. A van costs 1,500. All they have is a friend's sedan.",
             caption: "Neighborhood curb · Two-seater sofa perched on a bare sedan roof",
-            decoys: [{"label": "Half in the back, door open", "os": "Safer than the roof"}, {"label": "Drag it behind the car", "os": "Leather is tough"}],
-            truthLabel: "Roof it, drive slowly",
-            truthOs: "1,500 is three meals",
+            ask: "How did they get the sofa home?",
+            decoys: ["Half in the back seat, door open", "Tied behind, dragged home"],
+            truthLabel: "On the roof, held down by hand",
             choices: [
               "Roof's too slick—hire a cargo van",
               "Heave it up and creep out slowly"
             ]
           },
           step2: {
-            title: "Two More Exits",
-            desc: "60 km/h. The wind keeps lifting the sofa. Your arms are giving out.",
+            title: "Two Exits From Home",
+            desc: "The friend drives onto the expressway at 60 km/h. The passenger holds the sofa on the roof, but the wind keeps lifting it.",
             caption: "Elevated road · Two arms pinning the sofa down",
-            decoys: [{"label": "Friend sits on the sofa", "os": "A body won't blow away"}, {"label": "Weave to dodge the wind", "os": "Change the angle"}],
-            truthLabel: "Lean out; yell \"Faster!\"",
-            truthOs: "Sooner home, sooner safe",
+            ask: "The sofa was slipping. What did they do?",
+            decoys: ["Climb up and sit on the sofa", "Tell the friend to swerve around"],
+            truthLabel: "Lean out further and yell \"Faster!\"",
             choices: [
               "It's a pain, but pull onto the shoulder and rethink",
               "Lean out further to pin it; tell them to speed up"
@@ -789,8 +789,8 @@
             science: "A two-square-meter sofa strapped loosely to a car roof is just a kite waiting for a headwind."
           },
           "#217": {
-            title: "Held a Sofa on a Car Roof by Hand to Save Moving Costs and Was Flung Into Traffic",
-            outcome: "Determined to beat sunset and skip the delivery fee, you lean out the window gripping the sofa edge and urge the driver onto the expressway. Past 70 km/h, the airflow rips the entire couch—and you with it—straight off the roof into the fast lane.",
+            title: "The Sofa Left First",
+            outcome: "Past 70 km/h, the wind tore the sofa off the roof and flung them both into the next lane. They died at the scene.",
             sync: {
               label: "100% Historical Sync",
               note: "Placed an unsecured sofa on a car roof and drove at high speed with passengers holding it by hand."
@@ -809,24 +809,24 @@
         },
         nodes: {
           step1: {
-            title: "三十分以内なら無料",
-            desc: "革ソファがタダ。軽トラは1500元。「屋根に載せりゃいい」",
+            title: "タダのソファ",
+            desc: "二人掛けの革ソファが無料。ただし三十分以内に運び出すのが条件だ。トラックは1500元。あるのは友人の乗用車だけ。",
             caption: "路地裏・ルーフレールのない乗用車の屋根に載せられた二人掛けソファ",
-            decoys: [{"label": "後部座席に半分入れる", "os": "屋根よりは安定"}, {"label": "車の後ろで引きずる", "os": "革なら丈夫"}],
-            truthLabel: "屋根に載せて徐行",
-            truthOs: "1500元は三食分",
+            ask: "どうやって家まで運んだ？",
+            decoys: ["後部座席に半分入れ、ドア全開", "車の後ろに縛って引きずった"],
+            truthLabel: "屋根に載せ、二人で手で押さえた",
             choices: [
               "屋根が滑る、素直に配送車を呼ぼう",
               "屋根に載せて低速で安定を確かめる"
             ]
           },
           step2: {
-            title: "あと出口二つ",
-            desc: "時速六十キロ。風でソファが浮き、腕はもう限界。",
+            title: "出口あと二つで家",
+            desc: "友人の運転で自動車道へ。時速六十キロ。助手席から屋根のソファを押さえるが、風で何度も浮き上がる。",
             caption: "高架道路・二人が手を伸ばしてソファを押さえる",
-            decoys: [{"label": "友人をソファに座らせる", "os": "人が乗れば飛ばない"}, {"label": "蛇行して風をかわす", "os": "角度を変えればいい"}],
-            truthLabel: "身を乗り出し「飛ばせ」",
-            truthOs: "早く着けば大丈夫",
+            ask: "押さえきれない。どうした？",
+            decoys: ["屋根に登ってソファに座った", "友人に蛇行運転をさせた"],
+            truthLabel: "窓から身を乗り出し「飛ばせ！」",
             choices: [
               "面倒でも路肩に停め、やり方を考え直す",
               "身を乗り出して押さえ、もっと飛ばせと言う"
@@ -855,8 +855,8 @@
             science: "屋根の上に載せた面積2平方メートル超のソファは、向かい風を待つだけの巨大な凧である。"
           },
           "#217": {
-            title: "運送費を浮かそうと車の屋根にソファを載せて手で押さえ、吹き飛んで横転",
-            outcome: "日没前に運賃を浮かそうと、窓から身を乗り出してソファの縁を必死に押さえつけながらバイパスへ突入する。時速70キロを超えた瞬間、強烈な気流がソファごと体を屋根から剥ぎ取り、追い越し車線へと叩きつけた。",
+            title: "ソファが先に飛んだ",
+            outcome: "時速七十キロを超えた途端、風がソファごと体をさらい、隣の車線へ放り出した。その場で死亡。",
             sync: {
               label: "歴史同期率 100%",
               note: "確実な固定をせず屋根に大型ソファを載せ、同乗者が手で押さえたまま高速走行した。"
