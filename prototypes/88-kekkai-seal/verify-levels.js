@@ -69,6 +69,7 @@ console.log(`各章平均試探次數：${chAvg.map((v) => v.toFixed(0)).join(' 
 let transforms = 0;
 for (const level of levels) {
   if (level.id % 7 !== 0) continue;
+  if ((Solver.getRule(level) || {}).oriented) continue; // 有方向的妖術（正下方、直列……）轉了就不是同一條規則
   for (let k = 1; k < 8; k++) {
     checkUnique(Daily.transformLevel(level, k), `Transform k=${k} of level ${level.id}`);
     transforms++;
@@ -175,9 +176,15 @@ for (const level of levels) {
   const great = (YOKAI_CATALOG.find((y) => y.id === level.yokai.id) || {}).rank === '大妖';
   if (great && !Solver.getRule(level)) fail(`Level ${level.id}: FAIL - 沒有妖術`);
 }
+// 卷七以後的小妖妖術不能是擺設：拿掉之後至少 5 格推不出來
+for (const level of levels) {
+  if (!(Solver.getRule(level) || {}).minSize) continue;
+  const res = Solver.solveLevel({ ...level, noRule: true }, 1, { logicOnly: true });
+  if (!(res.unknown >= 5)) fail(`Level ${level.id}: FAIL - 不用妖術也解得開`);
+}
 const ruleIds = Object.keys(Solver.YOKAI_RULES);
 for (const id of ruleIds) {
-  const big = Gen.YOKAI_SIZES[id] >= 3 ? 7 : 6;
+  const big = Math.max(Gen.YOKAI_SIZES[id] >= 3 ? 7 : 6, Solver.YOKAI_RULES[id].minSize || 0);
   let made = 0;
   for (let k = 0; k < 8; k++) {
     const lv = Gen.generatePuzzle(Daily.createRng(Daily.hashSeed(`rule-${id}-${k}`)), { rows: big, cols: big, yokaiId: id, cats: 2, torii: 1, water: 1, liars: 1, fill: 0.45, keepRatio: 0.2 });
