@@ -8,6 +8,8 @@
   const YOKAI_BY_ID = Object.fromEntries(YOKAI_CATALOG.map((y) => [y.id, y]));
   const Audio = window.KekkaiAudio;
   const Daily = window.KekkaiDaily;
+  const Night = window.KekkaiNight;
+  const Art = window.KekkaiNightArt;
   const Platform = window.KekkaiPlatform;
   const Solver = window.KekkaiSolver;
 
@@ -197,7 +199,6 @@
   ];
   // 夜巡（無盡委託）：第 3、6、9 夜各點亮一盞提燈，撐過第 9 夜就天亮結案
   const NIGHT_LAMPS = [3, 6, 9];
-  const LAMP_REWARDS = [30, 50, 100];
   const LAMP_NAMES = ['壱之燈', '弐之燈', '天明之燈'];
   const LAMP_CHARS = ['壱', '弐', '明'];
   const DAWN_NIGHT = 9;
@@ -393,7 +394,7 @@
   let isDailyMode = false;
   let isEndlessMode = false;
   // 夜巡本輪：種子、目前夜數、出發夜、續命符是否已用、已點亮幾盞、這輪拿到的勾玉、失誤、開始時間、是否進入逢魔時、這輪解鎖的出發點
-  let endlessRun = { seed: 0, stage: 1, start: 1, reviveUsed: false, lit: 0, earned: 0, misses: 0, startedAt: 0, overtime: false, unlocked: 0 };
+  let endlessRun = { night: {}, fu: [], helpers: [], stage: 1, tier: 1 };
   let prevSegKeys = new Set(); // 上一次畫面的紅線段，用來找出「新長出來」的線段做生長動畫
   let activeLevel = null; // 目前遊玩中的關卡資料（每日急件為變換後的關卡）
   let hintsUsed = 0;
@@ -521,8 +522,9 @@
       items: { revive: 0, katashiro: 0, kagami: 0, shio: 0, dango: 0, catnip: 0 },
       cat: { bond: 0, pets: 0, fed: 0, buff: null },
       daily: { lastDate: '', streak: 0, seals: 0, sealTotal: 0, perfectDays: 0, tally: null, history: {}, weekClaims: [] },
-      // lamps：曾點亮到第幾盞（決定可選的出發點）；lampGot：今天各盞燈的獎勵是否已領
-      endless: { best: 0, lamps: 0, dawns: 0, last: 0, lastStart: 1, lampDate: '', lampGot: [0, 0, 0] },
+      // lamps：曾點亮到第幾盞（決定可選的出發點）；paid：今天哪幾夜領過；run：走到一半的那一趟（night.js 的狀態）
+      // tier：開放到幾更；partnerLamps：跟每隻搭檔點過幾盞燈；fuStat：夜符解鎖進度；fuSeen：帶過哪些夜符
+      endless: { best: 0, lamps: 0, dawns: 0, lastStart: 1, paidDate: '', paid: [], run: null, tier: 1, tierDawn: [], lastTier: 1, lastPartner: null, partnerLamps: {}, fuStat: {}, fuSeen: [] },
       refund: 0,
       adDaily: { date: '', n: 0 },
       flawless: [],
@@ -613,7 +615,7 @@
   }
 
   function getMaxSpiritPower() {
-    return 3;
+    return isEndlessMode ? Night.maxSpirit(endlessRun) : 3;
   }
 
   function getFreeHints() {
@@ -621,7 +623,7 @@
     // 前 5 話還在學規則：天眼通不限次數
     if (isStoryMode() && currentLevelIdx < 5) return 99;
     const extra = (buff && buff.left > 0 && (buff.type === 'freeHint' || buff.type === 'double')) ? 1 : 0;
-    return BASE_FREE_HINTS + extra;
+    return BASE_FREE_HINTS + extra + (isEndlessMode ? endlessRun.night.freeHint || 0 : 0);
   }
 
   function getCatBondInfo() {
@@ -704,45 +706,26 @@
     return LEVELS[SIDE_MODES_UNLOCK_IDX] ? clearedSet.has(LEVELS[SIDE_MODES_UNLOCK_IDX].id) : true;
   }
 
-  let endlessCache = { key: '', level: null };
-  function getEndlessLevel() {
-    const key = `${endlessRun.seed}:${endlessRun.stage}`;
-    if (endlessCache.key !== key) {
-      endlessCache = { key, level: Daily.buildEndlessLevel(endlessRun.seed, endlessRun.stage) };
+  const endlessCache = new Map(); // 岔路要先看兩邊的題目，最近幾題留著
+  function getEndlessLevel(route) {
+    const run = endlessRun;
+    const r = route || run.night.route || 'main';
+    const key = [run.seed, run.stage, run.tier, r, run.night.roll !== undefined ? run.night.roll : run.rolls].join(':');
+    if (!endlessCache.has(key)) {
+      if (endlessCache.size > 6) endlessCache.clear();
+      endlessCache.set(key, Night.levelFor(run, r));
     }
-    return endlessCache.level;
+    return endlessCache.get(key);
   }
 
-  function startEndlessRun(start = 1) {
-    // 種子只決定這次挑戰的題目序列；之後所有亂數都由帶種子的產生器產生
-    endlessRun = {
-      seed: (Date.now() % 2147483647) >>> 0,
-      stage: start,
-      start,
-      reviveUsed: false,
-      lit: Math.floor((start - 1) / 3), // 從第 4／7 夜出發：前面的燈視為已點亮（不發獎勵）
-      earned: 0,
-      misses: 0,
-      startedAt: Date.now(),
-      overtime: false,
-      unlocked: 0
-    };
-  }
-
-  /** 今天各盞燈的獎勵是否已領；跨日就重置 */
-  function todayLampGot() {
+  /** 今天哪幾夜的報酬領過了；跨日就重置 */
+  function todayPaid() {
     const e = meta.endless;
-    if (e.lampDate !== getTodayKey() || !Array.isArray(e.lampGot)) {
-      e.lampDate = getTodayKey();
-      e.lampGot = [0, 0, 0];
+    if (e.paidDate !== getTodayKey() || !Array.isArray(e.paid)) {
+      e.paidDate = getTodayKey();
+      e.paid = [];
     }
-    return e.lampGot;
-  }
-
-  /** 第 i 盞燈這一輪點亮時能拿多少勾玉（今天領過就是 0；從後段出發減半） */
-  function lampReward(i, start) {
-    if (todayLampGot()[i]) return 0;
-    return start > 1 ? Math.floor(LAMP_REWARDS[i] / 2) : LAMP_REWARDS[i];
+    return e.paid;
   }
 
   /** 可以選的出發夜：點亮過壱之燈開放第 4 夜、弐之燈開放第 7 夜 */
@@ -1221,6 +1204,15 @@
       hintsUsed = Number(meta.daily.redo.hints) || 0;
     }
     spiritPower = getMaxSpiritPower();
+    if (isEndlessMode) {
+      // 靈火跨夜累計；離開前塗到一半的盤面接著塗
+      const n = endlessRun.night;
+      spiritPower = endlessRun.spirit;
+      missCount = n.miss;
+      hintsUsed = n.hints;
+      const rows = String(n.grid || '').split('/');
+      if (rows.length === lvl.rows && rows.every((x) => x.length === lvl.cols)) grid = rows.map((x) => [...x].map(Number));
+    }
     isWon = false;
     errorFlashCells = new Set();
 
@@ -1252,6 +1244,10 @@
       catDialogueText.textContent = lvl.catLine;
       catDialogueBar.classList.remove('hidden');
       catDialogueBar.classList.add('collapsed');
+    } else if (isEndlessMode && endlessRun.night.odd && !endlessRun.night.grid) {
+      const odd = Night.ODD_BY_ID[endlessRun.night.odd];
+      catDialogueText.textContent = `「${odd.name}：${odd.desc}。」`;
+      catDialogueBar.classList.remove('hidden', 'collapsed');
     } else if (isBlindCast() && !seenFlag(BLIND_SEEN_KEY)) {
       setFlag(BLIND_SEEN_KEY);
       catDialogueText.textContent = '「這裡沒人先幫你對答案，按下『結界發動』才知道對不對。按之前自己數一遍。」';
@@ -2680,6 +2676,7 @@
     const cell = getCellFromPointer(e);
     if (!cell) return;
 
+    if (isEndlessMode && peekCell(cell)) return;
     Audio.ensureContext();
     if (brushMode === 'memo') {
       handleMemoDown(e, cell);
@@ -2809,6 +2806,19 @@
     return { wrong, blank };
   }
 
+  /** 塗錯的格子 */
+  function wrongCells() {
+    const lvl = activeLevel;
+    const bad = [];
+    for (let r = 0; r < lvl.rows; r++) {
+      for (let c = 0; c < lvl.cols; c++) {
+        if (lockedCellVal(lvl, r, c) || grid[r][c] === 0) continue;
+        if (grid[r][c] !== (lvl.solution[r][c] === 1 ? 1 : 2)) bad.push([r, c]);
+      }
+    }
+    return bad;
+  }
+
   function updateItemBtn() {
     if (!itemBtn) return;
     const n = ITEM_DEFS.filter((d) => d.field).reduce((t, d) => t + (meta.items[d.id] || 0), 0);
@@ -2858,18 +2868,16 @@
         ? `照膽鏡：目前塗下去的格子沒有一格是錯的${res.blank > 0 ? `，還有 ${res.blank} 格沒塗。` : '。'}`
         : `照膽鏡：塗下去的格子裡有 ${res.wrong} 格是錯的${res.blank > 0 ? `，另外還有 ${res.blank} 格沒塗。` : '。'}`);
     } else if (id === 'shio') {
-      const lvl = activeLevel;
-      const bad = [];
-      for (let r = 0; r < lvl.rows; r++) {
-        for (let c = 0; c < lvl.cols; c++) {
-          if (lockedCellVal(lvl, r, c)) continue;
-          const want = lvl.solution[r][c] === 1 ? 1 : 2;
-          if (grid[r][c] !== 0 && grid[r][c] !== want) bad.push([r, c]);
-        }
-      }
+      const bad = wrongCells();
       if (!bad.length) {
         Audio.playError();
-        showHintToast('淨鹽：目前沒有塗錯的格子，鹽先收著吧。');
+        // 每日與夜巡不先透露對錯：鹽撒下去就算用掉，不然等於免費對答案
+        if (isBlindCast()) {
+          meta.items.shio = have - 1;
+          saveMeta();
+          updateItemBtn();
+          showHintToast('淨鹽撒下去什麼都沒洗掉：目前沒有塗錯的格子。');
+        } else showHintToast('淨鹽：目前沒有塗錯的格子，鹽先收著吧。');
         closeItemPop();
         return;
       }
@@ -2907,6 +2915,10 @@
     brushSwitch.addEventListener('click', (e) => {
       const b = e.target.closest('.bs-btn');
       if (!b || isWon) return;
+      if (b.dataset.brush === 'memo' && isEndlessMode && endlessRun.night.odd === 'dry') {
+        showHintToast('斷筆夜：今晚下不了記號。');
+        return;
+      }
       setBrushMode(b.dataset.brush);
       Audio.ensureContext();
       Audio.playClear();
@@ -3172,19 +3184,24 @@
       return;
     }
 
-    missCount++;
-    if (isEndlessMode) endlessRun.misses++;
+    if (!isEndlessMode) missCount++;
     recordDailyTally();
 
     if (isEndlessMode) {
-      spiritPower = Math.max(0, spiritPower - 1);
+      const out = Night.castFail(endlessRun);
+      missCount = endlessRun.night.miss;
+      spiritPower = endlessRun.spirit;
       updateSpiritPowerUI();
-      if (spiritPower === 0) {
+      if (out.kind === 'dead') {
+        meta.endless.fuStat.fail = (meta.endless.fuStat.fail || 0) + 1;
         updateFailOverlayText();
         failOverlay.classList.add('open');
-      } else {
-        showHintToast(`墨丸：「${res.failReason}」（靈火還剩 ${spiritPower} 盞）`);
-      }
+      } else if (out.kind === 'guard') showHintToast(`搭檔擋下了：「${res.failReason}」（不算失誤）`);
+      else if (out.kind === 'free') showHintToast(`試印：「${res.failReason}」（這次不扣靈火）`);
+      else if (out.kind === 'saved') showHintToast(`借命：「${res.failReason}」（留住最後 1 盞靈火）`);
+      else showHintToast(`墨丸：「${res.failReason}」（靈火還剩 ${spiritPower} 盞）`);
+      endlessRun.night.grid = grid.map((r) => r.join('')).join('/');
+      saveMeta();
     } else {
       showHintToast(`墨丸：「${res.failReason}」`);
     }
@@ -3214,6 +3231,7 @@
     if (isEndlessMode) {
       // 夜巡：靈火耗盡即本輪結束，回到出發面板重新選出發點
       failOverlay.classList.remove('open');
+      settleNight();
       openNightPanel();
       return;
     }
@@ -3236,9 +3254,9 @@
     reviveBtn.addEventListener('click', () => {
       if (!canRevive()) return;
       meta.items.revive -= 1;
-      endlessRun.reviveUsed = true;
+      Night.revive(endlessRun);
       saveMeta();
-      spiritPower = getMaxSpiritPower();
+      spiritPower = endlessRun.spirit;
       errorFlashCells.clear();
       failOverlay.classList.remove('open');
       updateSpiritPowerUI();
@@ -3256,8 +3274,9 @@
       if (!canAdRevive()) return;
       watchAd('revive').then((ok) => {
         if (!ok || !canAdRevive()) return;
-        endlessRun.reviveUsed = true;
-        spiritPower = getMaxSpiritPower();
+        Night.revive(endlessRun);
+        saveMeta();
+        spiritPower = endlessRun.spirit;
         errorFlashCells.clear();
         failOverlay.classList.remove('open');
         updateSpiritPowerUI();
@@ -3285,8 +3304,8 @@
       if (failDesc) failDesc.textContent = '靈火燃盡。墨丸把你拖回事務所了。';
       const row = (a, b, gold) => `<div><span>${a}</span>${gold ? `<b>${b}</b>` : `<span>${b}</span>`}</div>`;
       failKeep.innerHTML = [
-        row('這一輪的勾玉', `+${endlessRun.earned}`, endlessRun.earned > 0),
-        row('這一輪', `第 ${endlessRun.start} → ${st} 夜`),
+        row('袋裡的勾玉', String(endlessRun.pot)),
+        row('帶得回來', `+${Night.keptPot(endlessRun)}`, true),
         row('最高紀錄', `第 ${meta.endless.best || 0} 夜`)
       ].join('');
       if (endlessRun.unlocked) {
@@ -3305,6 +3324,10 @@
   // 天眼通：每關有限次免費，之後消耗勾玉；使用後失去「無傷封印」獎勵
   function updateHintButton() {
     const freeLeft = Math.max(0, getFreeHints() - hintsUsed);
+    if (isEndlessMode && endlessRun.night.odd === 'blind') {
+      hintBtn.innerHTML = '天眼通<br /><small>蒙眼夜</small>';
+      return;
+    }
     hintBtn.innerHTML = freeLeft > 0
       ? (freeLeft > 50 ? '天眼通<br /><small>免費</small>' : `天眼通<br /><small>免費 ${freeLeft}</small>`)
       : (meta.magatama >= HINT_COST ? `天眼通<br /><small>${magatamaHtml(HINT_COST, 'sm')}</small>` : (hasNoAds() ? '天眼通<br /><small>免廣告</small>' : '天眼通<br /><small>看廣告</small>'));
@@ -3471,6 +3494,10 @@
 
   hintBtn.addEventListener('click', () => {
     if (isWon) return;
+    if (isEndlessMode && endlessRun.night.odd === 'blind') {
+      showHintToast('蒙眼夜：今晚用不了天眼通。');
+      return;
+    }
     const lvl = activeLevel;
     const pick = findHintCandidate(lvl);
 
@@ -3498,6 +3525,7 @@
 
   function applyHint(pick, msg) {
     hintsUsed++;
+    if (isEndlessMode) endlessRun.night.hints = hintsUsed;
     recordDailyTally();
     errorFlashCells.clear();
     grid[pick.r][pick.c] = pick.want;
@@ -3513,6 +3541,7 @@
     showHintToast(full);
     updateHintButton();
     renderBoard({ r: pick.r, c: pick.c }, null, pick.look);
+    saveNightBoard();
   }
 
   /** 播激勵廣告；期間暫停背景音樂。回傳 Promise<boolean>（true＝看完） */
@@ -3571,35 +3600,53 @@
     let redoResult = null;
     let endlessRecord = false;
     let endlessLamp = null;
+    let nightRes = null;
     if (isEndlessMode) {
-      // 夜巡：只有點亮提燈的那一夜給勾玉（每盞每天只給第一次），其他夜數與逢魔時只記紀錄
+      // 夜巡：報酬先進袋子，點燈收工或天亮才真的到手（規則在 night.js）
+      const e = meta.endless;
       const st = endlessRun.stage;
-      meta.endless.last = st;
-      if (st > (meta.endless.best || 0)) {
-        meta.endless.best = st;
+      if (st > (e.best || 0)) {
+        e.best = st;
         endlessRecord = true;
       }
-      const li = endlessRun.overtime ? -1 : NIGHT_LAMPS.indexOf(st);
+      const paid = todayPaid();
+      const fuBefore = Night.FU.filter((f) => Night.fuUnlocked(f, nightStats())).map((f) => f.id);
+      nightRes = Night.clearNight(endlessRun, lvl, !!paid[st - 1], Night.phaseOf(st) === 2 && flawless ? flawlessBonus : 0);
+      base = nightRes.pay;
+      if (!endlessRun.overtime && st <= DAWN_NIGHT) paid[st - 1] = 1;
+      for (const [k, v] of Object.entries(nightRes.stats)) e.fuStat[k] = (e.fuStat[k] || 0) + v;
+      e.fuSeen = [...new Set([...(e.fuSeen || []), ...endlessRun.fu])];
+      const li = nightRes.lamp;
       if (li >= 0) {
-        base = lampReward(li, endlessRun.start);
-        todayLampGot()[li] = 1;
-        endlessRun.lit = li + 1;
-        const prevLamps = meta.endless.lamps || 0;
+        if (endlessRun.partner) e.partnerLamps[endlessRun.partner.id] = (e.partnerLamps[endlessRun.partner.id] || 0) + 1;
+        const prevLamps = e.lamps || 0;
         if (li + 1 > prevLamps) {
-          meta.endless.lamps = li + 1;
+          e.lamps = li + 1;
           // 新開放的出發點：點亮壱之燈開第 4 夜、弐之燈開第 7 夜
           const opened = Math.min(li + 1, 2);
           if (opened > prevLamps) endlessRun.unlocked = NIGHT_LAMPS[opened - 1] + 1;
         }
-        endlessLamp = { idx: li, newThread: false };
+        endlessLamp = { idx: li, newThread: false, prize: 0, opened: 0, banked: 0 };
         if (st === DAWN_NIGHT) {
-          meta.endless.dawns = (meta.endless.dawns || 0) + 1;
+          e.dawns = (e.dawns || 0) + 1;
+          const tier = endlessRun.tier;
+          // 難度階梯：從第 1 夜一路走到天亮才算
+          if (endlessRun.start === 1 && !e.tierDawn.includes(tier)) {
+            e.tierDawn.push(tier);
+            endlessLamp.prize = Night.TIERS[tier - 1].prize;
+            if (tier < 5 && (e.tier || 1) <= tier) {
+              e.tier = tier + 1;
+              e.lastTier = tier + 1;
+              endlessLamp.opened = tier + 1;
+            }
+          }
           if (!meta.look.owned.includes('akebono')) {
             meta.look.owned.push('akebono');
             endlessLamp.newThread = true;
           }
         }
       }
+      nightRes.newFu = Night.FU.filter((f) => Night.fuUnlocked(f, nightStats()) && !fuBefore.includes(f.id));
     } else if (isDailyMode) {
       // 每日題的 id 不寫進 clearedSet，避免汙染章節進度
       if (meta.daily.lastDate !== today) {
@@ -3639,7 +3686,7 @@
       base = isFirstClear ? 100 : 10;
     }
     // 每日急件的 3 枚朱印已經代表無傷，不另加無傷獎勵
-    const gotFlawless = flawless && base > 0 && !isDailyMode;
+    const gotFlawless = flawless && base > 0 && !isDailyMode && !isEndlessMode;
     if (gotFlawless) base += flawlessBonus;
     // 墨丸零食加持：過關勾玉 +30% 並消耗一次加持
     const catBuff = meta.cat && meta.cat.buff;
@@ -3653,10 +3700,18 @@
       if (catBuff.left <= 0) meta.cat.buff = null;
     }
     const earned = base;
-    meta.magatama += earned;
+    if (isEndlessMode) {
+      endlessRun.pot += earned - nightRes.pay; // 墨丸零食的加成也放進袋子
+      if (endlessRun.phase === 'dawn') {
+        // 天亮：整袋到手，這一趟結束（要繼續逢魔時再接回來）
+        endlessLamp.banked = endlessRun.pot;
+        meta.magatama += endlessRun.pot + endlessLamp.prize;
+        endlessRun.pot = 0;
+        meta.endless.run = null;
+      }
+    } else meta.magatama += earned;
     if (firstStoryClear) addCatBond(CAT_BOND_CLEAR);
     else addCatBond(1, 'play');
-    if (isEndlessMode) endlessRun.earned += earned;
     // 百鬼圖鑑的「已封印」與「無傷」印：任何模式封印都記錄進圖鑑
     if (!Array.isArray(meta.sealedYokai)) meta.sealedYokai = [];
     if (!Array.isArray(meta.flawlessYokai)) meta.flawlessYokai = [];
@@ -3675,22 +3730,29 @@
     const flawlessNote = gotFlawless ? '・一次封好' : '';
     if (isEndlessMode) {
       const st = endlessRun.stage;
-      if (endlessLamp) {
-        victoryBannerText.textContent = earned > 0
-          ? `第 ${st} 夜結案・點亮${LAMP_NAMES[endlessLamp.idx]}${flawlessNote}・勾玉 +${earned}`
-          : `第 ${st} 夜結案・點亮${LAMP_NAMES[endlessLamp.idx]}（今日已領過）`;
-      } else if (endlessRun.overtime) {
+      if (endlessRun.overtime) {
         victoryBannerText.textContent = endlessRecord
           ? `逢魔時・第 ${st} 夜結案・新紀錄`
           : `逢魔時・第 ${st} 夜結案（最高 第 ${meta.endless.best} 夜）`;
       } else {
-        const next = NIGHT_LAMPS[endlessRun.lit];
-        victoryBannerText.textContent = `第 ${st} 夜結案・再撐 ${next - st} 夜點亮${LAMP_NAMES[endlessRun.lit]}`;
+        const top = nightRes.bonuses.filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 2);
+        victoryBannerText.innerHTML = `<span>袋裡 +${earned}</span>${top.map(([n, v]) => `<small>${n} ${pct(v)}</small>`).join('')}`;
       }
+      const news = nightRes.newFu.map((f) => `解開新夜符「${f.name}」`)
+        .concat(nightRes.healed.map((n) => `${n}：靈火 +1`))
+        .concat(nightRes.helper ? [`${yokaiName(nightRes.helper)}跟上來了，能幫一次忙。`] : []);
+      if (news.length) setTimeout(() => { if (isWon && isEndlessMode) showHintToast(news[0]); }, TRACE_MS + 300);
+      spiritPower = endlessRun.spirit;
+      updateSpiritPowerUI();
+      updateNightStrip();
       if (endlessLamp) {
-        const lampInfo = { ...endlessLamp, earned, flawless: gotFlawless };
+        const lampInfo = endlessLamp;
         clearTimeout(lampTimer);
-        lampTimer = setTimeout(() => (lampInfo.idx === 2 ? showDawn(lampInfo) : showLampCard(lampInfo)), TRACE_MS + 700);
+        lampTimer = setTimeout(() => {
+          if (!isEndlessMode || !isWon) return;
+          if (lampInfo.idx === 2) showDawn(lampInfo);
+          else showLampCard(lampInfo.idx);
+        }, TRACE_MS + 900);
       }
     } else if (dailyBonus) {
       victoryBannerText.textContent = `每日急件達成・朱印 ${sealMarks(dailySeals)}・勾玉 +${earned}（連續 ${meta.daily.streak} 日）`;
@@ -3706,6 +3768,7 @@
       victoryBannerText.textContent = `結界發動・委託結案${flawlessNote}（獲得勾玉 +${earned}）`;
     }
     nextInlineBtn.textContent = getNextLabel();
+    victoryReplayBtn.classList.toggle('hidden', isEndlessMode); // 夜巡不重玩已經結案的夜
 
     if (lvl.catWinLine && !isDailyMode && !isEndlessMode) {
       catDialogueText.textContent = lvl.catWinLine;
@@ -3909,7 +3972,7 @@
   function getNextLabel() {
     if (isDailyMode) return '返回主頁';
     if (isCatalogMode) return '返回百鬼圖鑑';
-    if (isEndlessMode) return `前往第 ${endlessRun.stage + 1} 夜`;
+    if (isEndlessMode) return endlessRun.phase === 'fu' ? '挑一張夜符' : endlessRun.phase === 'next' ? `前往第 ${endlessRun.stage + 1} 夜` : '看結算';
     return currentLevelIdx < LAST_IDX ? '下一話' : '終章';
   }
 
@@ -3991,8 +4054,8 @@
       return;
     }
     if (isEndlessMode) {
-      endlessRun.stage += 1;
-      loadLevel(0, 'endless');
+      if (endlessRun.phase === 'dawn') return; // 天亮卡馬上就到
+      nightGo();
       return;
     }
     if (currentLevelIdx === LAST_IDX) {
@@ -4119,7 +4182,7 @@
   // Esc 關掉可直接關的彈窗（法則、百鬼錄、紅線事務所、御朱印帳、夜巡出發）；劇情、勝負結算等要做選擇的不處理
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    const ESC_CLOSE = [['rulesOverlay', 'closeRulesBtn'], ['levelsOverlay', 'closeLevelsBtn'], ['shrineOverlay', 'closeShrineBtn'], ['stampOverlay', 'closeStampBtn'], ['nightOverlay', 'closeNightBtn']];
+    const ESC_CLOSE = [['rulesOverlay', 'closeRulesBtn'], ['levelsOverlay', 'closeLevelsBtn'], ['shrineOverlay', 'closeShrineBtn'], ['stampOverlay', 'closeStampBtn'], ['partnerOverlay', 'closePartnerBtn'], ['fuBookOverlay', 'closeFuBookBtn'], ['nightOverlay', 'closeNightBtn']];
     for (const [oid, bid] of ESC_CLOSE) {
       const o = document.getElementById(oid);
       const b = document.getElementById(bid);
@@ -5085,9 +5148,10 @@
 
   /** 主頁夜巡札：最高夜數＋今日三盞燈 */
   function renderHomeNightCard() {
-    const got = todayLampGot();
+    const run = meta.endless.run;
+    const got = NIGHT_LAMPS.map((n) => !!todayPaid()[n - 1]);
     const lit = got.filter(Boolean).length;
-    homeEndlessLabel.textContent = meta.endless.best > 0 ? `最高第 ${meta.endless.best} 夜` : '一夜接一夜';
+    homeEndlessLabel.textContent = run ? `走到第 ${run.stage} 夜` : meta.endless.best > 0 ? `最高第 ${meta.endless.best} 夜` : '一夜接一夜';
     homeEndlessLamps.replaceChildren();
     got.forEach((on, i) => {
       const l = document.createElement('span');
@@ -6038,172 +6102,537 @@
   }
 
   // =========================================================
-  // 夜巡：出發面板、遊戲中進度列、點亮提燈卡、天亮結案
+  // 夜巡：出發、夜符、岔路、途中的隊伍、點燈收工、天亮結案
+  // 規則都在 night.js；一趟的狀態存在 meta.endless.run，離開再回來會接著走
   // =========================================================
-  const nightOverlay = document.getElementById('nightOverlay');
-  const nightRoute = document.getElementById('nightRoute');
-  const nightRope = document.getElementById('nightRope');
-  const nightStarts = document.getElementById('nightStarts');
-  const nightRewards = document.getElementById('nightRewards');
-  const nightStrip = document.getElementById('nightStrip');
-  const lampOverlay = document.getElementById('lampOverlay');
-  const dawnOverlay = document.getElementById('dawnOverlay');
+  const nid = (id) => document.getElementById(id);
+  const nightOverlay = nid('nightOverlay');
+  const nightStrip = nid('nightStrip');
+  const nightTeam = nid('nightTeam');
+  const nightPop = nid('nightPop');
+  const fuOverlay = nid('fuOverlay');
+  const forkOverlay = nid('forkOverlay');
+  const partnerOverlay = nid('partnerOverlay');
+  const fuBookOverlay = nid('fuBookOverlay');
+  const lampOverlay = nid('lampOverlay');
+  const dawnOverlay = nid('dawnOverlay');
   let nightStartSel = 1;
+  let nightTierSel = 1;
+  let nightPartnerSel = null;
+  let partnerTmp = null;
+  let partnerFilter = '';
+  let peekWho = null; // 「照路」發動中：下一格點的是要照的格子
   let lampTimer = null;
 
   const lampEl = (i, lit, sm) => `<span class="yl${sm ? ' sm' : ''}${i === 2 ? ' sun' : ''}${lit ? ' lit' : ''}">${sm ? '' : `<b>${LAMP_CHARS[i]}</b>`}</span>`;
+  const nightStats = () => ({ ...(meta.endless.fuStat || {}), dawn: meta.endless.dawns || 0 });
+  const yokaiName = (id) => (YOKAI_BY_ID[id] ? YOKAI_BY_ID[id].name : '');
+  const yokaiPic = (id) => `<img src="${YOKAI_BY_ID[id] ? YOKAI_BY_ID[id].img : ''}" alt="" />`;
+  const pct = (v) => `${v < 0 ? '−' : '+'}${Math.round(Math.abs(v) * 100)}%`;
+
+  /** 搭檔資料（含一起點過幾盞燈） */
+  function partnerInfo(id) {
+    const y = YOKAI_BY_ID[id];
+    if (!y) return null;
+    const lamps = (meta.endless.partnerLamps || {})[id] || 0;
+    return { id, vol: y.vol, boss: y.rank === '大妖', lamps };
+  }
+  function partnerLike(p) {
+    if (p.boss) return `本領多一次，抽 ${Math.round(Night.BOSS_CUT * 100)}% 報酬`;
+    return `${Night.LIKES[p.vol].name}：報酬 ${pct(Night.LIKE_PAY)}`;
+  }
 
   function renderNightPanel() {
-    const got = todayLampGot();
-    const last = Math.min(meta.endless.last || 0, DAWN_NIGHT);
-    document.getElementById('nightBest').textContent = meta.endless.best > 0 ? `最高紀錄 第 ${meta.endless.best} 夜` : '';
-    // 路線：第 3／6／9 夜是提燈（今天點亮過就發光），紅繩畫到上次走到的位置
+    const e = meta.endless;
+    const run = e.run;
+    const paid = todayPaid();
+    nid('nightBest').textContent = e.best > 0 ? `最高紀錄 第 ${e.best} 夜` : '';
+    const at = run ? run.stage : 0;
     let h = '';
     for (let n = 1; n <= DAWN_NIGHT; n++) {
       const li = NIGHT_LAMPS.indexOf(n);
-      h += li >= 0
-        ? `<div class="nr-n">${lampEl(li, got[li], false)}<small>${li === 2 ? '天亮' : `第${n}夜`}</small></div>`
-        : `<div class="nr-n${n <= last ? ' done' : ''}"><i>${n}</i></div>`;
+      const cls = `${paid[n - 1] ? ' paid' : ''}${n === at ? ' at' : ''}`;
+      h += `<div class="nr-n${cls}">${li >= 0 ? lampEl(li, run ? li < run.lit : !!paid[n - 1], false) : `<i>${n}</i>`}<small>${Math.round(Night.NIGHT_PAY[n - 1] * (paid[n - 1] ? Night.REPEAT_RATE : 1))}</small></div>`;
     }
-    nightRoute.innerHTML = h;
-    nightRope.style.setProperty('--p', `${last > 0 ? ((last - 1) / (DAWN_NIGHT - 1)) * 100 : 0}%`);
-
-    const starts = [
-      { n: 1, name: '從頭巡起', desc: '5×5 暖身開始，三盞燈全額' },
-      { n: 4, name: '從鳥居巷出發', desc: '壱之燈視為已點亮（不發獎勵）', lock: '點亮過壱之燈後開放' },
-      { n: 7, name: '從水路口出發', desc: '前兩盞燈視為已點亮（不發獎勵）', lock: '點亮過弐之燈後開放' }
-    ];
+    nid('nightRoute').innerHTML = h;
+    nid('nightRope').style.setProperty('--p', `${at > 0 ? Math.min(100, ((at - 1) / (DAWN_NIGHT - 1)) * 100) : 0}%`);
+    nid('nightSetup').classList.toggle('hidden', !!run);
+    nid('nightResume').classList.toggle('hidden', !run);
+    nid('nightQuitBtn').classList.toggle('hidden', !run);
+    nid('fuBookBtn').classList.toggle('hidden', !!run);
+    nid('nightGoBtn').textContent = run ? `回到第 ${run.stage} 夜` : '出發';
+    if (run) {
+      nid('nightQuitBtn').innerHTML = run.overtime ? '收工' : `放棄<small>帶走 ${Night.keptPot(run)}</small>`;
+      nid('nightResume').innerHTML = `<div class="nt-run"><div>${magatamaHtml(run.pot)}<small>袋裡</small></div><div><b>${run.spirit}</b><small>靈火</small></div></div>
+        <div class="nt-run-team">${run.partner ? yokaiPic(run.partner.id) : ''}${run.helpers.map(yokaiPic).join('')}${run.fu.map((f) => Art.fu(f)).join('')}</div>`;
+      return;
+    }
+    const open = Math.max(1, Math.min(5, e.tier || 1));
+    if (nightTierSel > open) nightTierSel = open;
+    if (nightTierSel > 1) nightStartSel = 1; // 二更以上要從頭巡起
     if (!nightStartOpen(nightStartSel)) nightStartSel = 1;
-    nightStarts.innerHTML = '';
-    starts.forEach((s) => {
-      const open = nightStartOpen(s.n);
-      const row = document.createElement('button');
-      row.type = 'button';
-      row.className = `nr-st${s.n === nightStartSel ? ' on' : ''}${open ? '' : ' lock'}`;
-      row.disabled = !open;
-      row.innerHTML = `<span class="no">第${s.n}夜</span><span class="t"><b>${s.name}</b><span>${open ? s.desc : s.lock}</span></span><span class="r">${!open ? '未開放' : s.n === 1 ? '全額' : '半額'}</span>`;
-      row.addEventListener('click', () => {
-        nightStartSel = s.n;
-        renderNightPanel();
-      });
-      nightStarts.appendChild(row);
-    });
-
-    // 今日報酬：依目前選的出發點算
-    nightRewards.innerHTML = '';
-    LAMP_NAMES.forEach((name, i) => {
-      const skipped = i < Math.floor((nightStartSel - 1) / 3);
-      const box = document.createElement('div');
-      box.className = got[i] ? 'got' : '';
-      const amount = got[i] ? '已領 ✓' : skipped ? '—' : `+${lampReward(i, nightStartSel)}`;
-      box.innerHTML = `${lampEl(i, got[i], true)}<b>${amount}</b><span>${name}</span>`;
-      nightRewards.appendChild(box);
-    });
-    document.getElementById('nightRevive').textContent = `續命符 ×${meta.items.revive || 0}`;
+    nid('nightTiers').innerHTML = Night.TIERS.map((t) => `<button type="button" class="nt-chip${t.n === nightTierSel ? ' on' : ''}${t.n > open ? ' lock' : ''}" data-tier="${t.n}"${t.n > open ? ' disabled' : ''}>${t.name}${(e.tierDawn || []).includes(t.n) ? '<em></em>' : ''}</button>`).join('');
+    const t = Night.TIERS[nightTierSel - 1];
+    nid('nightTierDesc').innerHTML = nightTierSel === 1
+      ? `<span>${open === 1 ? '撐到天亮，開放二更' : t.desc}</span>`
+      : `${Night.TIERS.slice(1, nightTierSel).map((x) => `<span>${x.desc}</span>`).join('')}<b>報酬 ${pct(t.pay)}</b>`;
+    nid('nightStartSec').classList.toggle('hidden', nightTierSel > 1 || !nightStartOpen(4));
+    nid('nightStarts').innerHTML = [1, 4, 7].map((n) => `<button type="button" class="nt-chip${n === nightStartSel ? ' on' : ''}${nightStartOpen(n) ? '' : ' lock'}" data-start="${n}"${nightStartOpen(n) ? '' : ' disabled'}>第 ${n} 夜<small>${n === 1 ? '全額' : '半額'}</small></button>`).join('');
+    const p = nightPartnerSel && partnerInfo(nightPartnerSel);
+    nid('nightPartner').innerHTML = p
+      ? `${yokaiPic(p.id)}<span class="t"><b>${yokaiName(p.id)}</b><span>${Art.skill(Night.skillOf(p.id))}<span>${Night.SKILLS[Night.skillOf(p.id)].desc}</span></span></span><em>換</em>`
+      : '<span class="t"><b>自己去</b></span><em>挑</em>';
+    const got = Night.FU.filter((f) => Night.fuUnlocked(f, nightStats())).length;
+    nid('fuBookBtn').innerHTML = `夜符<small>${got}／${Night.FU.length}</small>`;
   }
 
   function openNightPanel() {
+    if (meta.endless.run && meta.endless.run.phase === 'dead') settleNight();
     nightStartSel = meta.endless.lastStart || 1;
+    nightTierSel = meta.endless.lastTier || 1;
+    const sealed = getSealedYokaiIds();
+    nightPartnerSel = sealed.has(meta.endless.lastPartner) ? meta.endless.lastPartner : (sealed.has('chochin') ? 'chochin' : [...sealed][0] || null);
     renderNightPanel();
     nightOverlay.classList.add('open');
   }
 
-  document.getElementById('closeNightBtn').addEventListener('click', () => {
+  nid('nightTiers').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-tier]');
+    if (b && !b.disabled) { nightTierSel = Number(b.dataset.tier); renderNightPanel(); }
+  });
+  nid('nightStarts').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-start]');
+    if (b && !b.disabled) { nightStartSel = Number(b.dataset.start); renderNightPanel(); }
+  });
+  nid('closeNightBtn').addEventListener('click', () => {
     nightOverlay.classList.remove('open');
     // 中斷後關掉面板：回主頁，不留在已經結束的那一夜
-    if (isEndlessMode && !appShell.classList.contains('hidden') && spiritPower === 0) showHome();
+    if (isEndlessMode && !appShell.classList.contains('hidden') && !meta.endless.run) showHome();
   });
-  nightOverlay.addEventListener('click', (e) => {
-    if (e.target === nightOverlay) document.getElementById('closeNightBtn').click();
+  nightOverlay.addEventListener('click', (ev) => {
+    if (ev.target === nightOverlay) nid('closeNightBtn').click();
   });
-  document.getElementById('nightGoBtn').addEventListener('click', () => {
+  nid('nightGoBtn').addEventListener('click', () => {
     Audio.ensureContext();
-    meta.endless.lastStart = nightStartSel;
-    saveMeta();
     nightOverlay.classList.remove('open');
-    startEndlessRun(nightStartSel);
-    showGame(0, 'endless');
+    if (!meta.endless.run) {
+      Object.assign(meta.endless, { lastStart: nightStartSel, lastTier: nightTierSel, lastPartner: nightPartnerSel });
+      // 種子只決定這一趟的題目、夜符與怪事；之後的亂數都由它推出來
+      endlessRun = Night.newRun(Date.now() % 2147483647, { start: nightStartSel, tier: nightTierSel, partner: nightPartnerSel ? partnerInfo(nightPartnerSel) : null });
+      meta.endless.run = endlessRun;
+      saveMeta();
+    }
+    nightGo();
+  });
+  nid('nightQuitBtn').addEventListener('click', () => {
+    if (!meta.endless.run) return;
+    settleNight();
+    renderNightPanel();
+    updateHomeUI();
   });
 
-  /** 遊戲中的路線進度列：只有夜巡顯示 */
-  function updateNightStrip() {
-    nightStrip.classList.toggle('hidden', !isEndlessMode);
-    if (!isEndlessMode) return;
-    const st = endlessRun.stage;
-    const lit = endlessRun.lit;
-    let h = '';
-    for (let n = 1; n <= DAWN_NIGHT; n++) {
-      const li = NIGHT_LAMPS.indexOf(n);
-      if (li >= 0) h += `<span class="yl sm${li === 2 ? ' sun' : ''}${li < lit ? ' lit' : ''}"></span>`;
-      else h += `<span class="p${n < st ? ' done' : n === st ? ' cur' : ''}"></span>`;
-      if (n < DAWN_NIGHT) h += `<span class="d${n < st ? ' done' : ''}"></span>`;
-    }
-    document.getElementById('nightStripLine').innerHTML = h;
-    const left = document.getElementById('nightStripLeft');
-    const right = document.getElementById('nightStripRight');
-    if (endlessRun.overtime) {
-      left.textContent = `逢魔時・第 ${st} 夜`;
-      right.textContent = `最高紀錄 第 ${meta.endless.best || 0} 夜`;
-      return;
-    }
-    left.textContent = lit > 0 ? `${LAMP_NAMES[lit - 1]} 已點亮` : '夜巡開始';
-    const target = NIGHT_LAMPS[lit];
-    const reward = lampReward(lit, endlessRun.start);
-    const tail = reward > 0 ? ` +${reward}` : '';
-    right.textContent = target === st
-      ? `這一夜結案就點亮${LAMP_NAMES[lit]}${tail}`
-      : `再撐 ${target - st + 1} 夜點亮${LAMP_NAMES[lit]}${tail}`;
+  /** 一趟結束：袋裡的勾玉帶回一部分（all＝全部），清掉這一趟。回傳帶回多少 */
+  function settleNight(all) {
+    const run = meta.endless.run;
+    if (!run) return 0;
+    const n = all ? run.pot : Night.keptPot(run);
+    meta.magatama += n;
+    run.pot = 0;
+    meta.endless.run = null;
+    saveMeta();
+    return n;
   }
 
+  /** 依這一趟停在哪一步，打開對應的畫面 */
+  function nightGo() {
+    const run = meta.endless.run;
+    if (!run) { openNightPanel(); return; }
+    endlessRun = run;
+    closeNightResult();
+    if (run.phase === 'next') Night.advance(run);
+    if (run.phase === 'fu' && !Night.fuChoices(run, nightStats()).length) fuDone();
+    saveMeta();
+    if (run.phase === 'play') showGame(0, 'endless');
+    else if (run.phase === 'fu') openFuPick();
+    else if (run.phase === 'fork') openFork();
+    else if (run.phase === 'lamp') showLampCard(run.lit - 1);
+    else openNightPanel();
+  }
+
+  // ---------- 夜符三選一 ----------
+  function fuDone() {
+    if (endlessRun.fuNext) Night.advance(endlessRun);
+    else endlessRun.phase = 'play';
+  }
+  function rerollBtn(el) {
+    const who = Night.rerollWho(endlessRun);
+    el.classList.toggle('hidden', !who);
+    if (who) el.innerHTML = `${Art.skill('kuji')}<span>${yokaiName(who === 'partner' ? endlessRun.partner.id : who)}・換籤</span>`;
+  }
+  function openFuPick() {
+    const ids = Night.fuChoices(endlessRun, nightStats());
+    nid('fuCards').innerHTML = ids.map((id) => {
+      const f = Night.FU_BY_ID[id];
+      return `<button type="button" class="nt-fu" data-fu="${id}"><span class="nt-fu-ic">${Art.fu(id)}</span><b>${f.name}</b><span class="nt-fu-d">${f.desc}</span></button>`;
+    }).join('');
+    rerollBtn(nid('fuReroll'));
+    fuOverlay.classList.add('open');
+  }
+  nid('fuCards').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-fu]');
+    if (!b || !fuOverlay.classList.contains('open')) return;
+    Night.takeFu(endlessRun, b.dataset.fu);
+    Audio.ensureContext();
+    Audio.playStamp();
+    fuOverlay.classList.remove('open');
+    fuDone();
+    nightGo();
+  });
+  nid('fuReroll').addEventListener('click', () => {
+    if (!Night.reroll(endlessRun)) return;
+    saveMeta();
+    openFuPick();
+  });
+
+  // ---------- 岔路 ----------
+  const HARD_NAMES = { pair: '雙妖同陣', big: '盤面大一圈', thin: '符紙很少' };
+  function openFork() {
+    const run = endlessRun;
+    const paid = !!todayPaid()[run.stage - 1];
+    nid('forkTitle').textContent = `第 ${run.stage} 夜・岔路`;
+    nid('forkCards').innerHTML = ['easy', 'hard'].map((route) => {
+      const lv = getEndlessLevel(route);
+      const pay = Night.payFor({ ...run, night: { ...run.night, route } }, lv, paid);
+      const ids = [lv.yokai, lv.yokai2].filter(Boolean).map((y) => y.id);
+      const rules = Solver.getRuleList(lv).map((x) => `<span class="nt-rule">${renderRuleDiagramSvg(x.rule.diagram)}<span>${x.rule.short}</span></span>`).join('');
+      return `<button type="button" class="nt-road ${route}" data-route="${route}">
+        <span class="nt-road-name">${route === 'easy' ? '平路' : '險路'}</span>
+        <span class="nt-road-pic${ids.length > 1 ? ' two' : ''}">${ids.map(yokaiPic).join('')}</span>
+        <b>${ids.map((id) => `<span>${yokaiName(id)}</span>`).join('')}</b>
+        <span class="nt-road-tag"><span>${lv.rows}×${lv.cols}</span>${route === 'hard' ? `<em>${HARD_NAMES[lv.hardKind] || ''}</em>` : ''}</span>
+        ${rules}
+        ${run.overtime ? '' : `<span class="nt-road-pay">${magatamaHtml(pay)}</span>`}
+      </button>`;
+    }).join('');
+    rerollBtn(nid('forkReroll'));
+    forkOverlay.classList.add('open');
+  }
+  nid('forkCards').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-route]');
+    if (!b || !forkOverlay.classList.contains('open')) return;
+    Audio.ensureContext();
+    Audio.playSeal();
+    Night.pickRoute(endlessRun, b.dataset.route);
+    forkOverlay.classList.remove('open');
+    nightGo();
+  });
+  nid('forkReroll').addEventListener('click', () => {
+    if (!Night.reroll(endlessRun)) return;
+    saveMeta();
+    openFork();
+  });
+  [fuOverlay, forkOverlay].forEach((o) => o.querySelector('.nt-leave').addEventListener('click', () => {
+    o.classList.remove('open');
+    showHome();
+  }));
+
+  // ---------- 搭檔 ----------
+  function renderPartners() {
+    const sealed = getSealedYokaiIds();
+    const list = YOKAI_CATALOG.filter((y) => sealed.has(y.id) && (!partnerFilter || Night.skillOf(y.id) === partnerFilter)).map((y) => y.id);
+    nid('partnerFilter').innerHTML = Object.keys(Night.SKILLS).map((k) => `<button type="button" class="nt-sk${partnerFilter === k ? ' on' : ''}" data-sk="${k}">${Art.skill(k)}<small>${Night.SKILLS[k].name}</small></button>`).join('');
+    nid('partnerGrid').innerHTML = list.map((id) => {
+      const p = partnerInfo(id);
+      return `<button type="button" class="nt-pt${id === partnerTmp ? ' on' : ''}${p.boss ? ' boss' : ''}" data-pt="${id}">${yokaiPic(id)}<span>${yokaiName(id)}</span>${Art.skill(Night.skillOf(id))}${p.lamps >= Night.FAMILIAR ? '<i>熟</i>' : ''}</button>`;
+    }).join('') || '<div class="nt-empty">還沒封印過這種本領的妖怪</div>';
+    const p = partnerTmp && partnerInfo(partnerTmp);
+    const k = p && Night.skillOf(p.id);
+    nid('partnerInfo').innerHTML = p
+      ? `<b><span>${yokaiName(p.id)}</span><small>每盞燈 ${Night.partnerUses(p)} 次</small></b><div>${Art.skill(k)}<span>${Night.SKILLS[k].desc}</span></div><div><span>${partnerLike(p)}</span></div>${p.lamps >= Night.FAMILIAR ? '' : `<div class="nt-dim">再一起點 ${Night.FAMILIAR - p.lamps} 盞燈就混熟，本領多一次</div>`}`
+      : '';
+    nid('partnerOk').disabled = !p;
+  }
+  nid('nightPartner').addEventListener('click', () => {
+    partnerTmp = nightPartnerSel;
+    partnerFilter = '';
+    renderPartners();
+    partnerOverlay.classList.add('open');
+    const on = nid('partnerGrid').querySelector('.on');
+    if (on) on.scrollIntoView({ block: 'nearest' });
+  });
+  nid('partnerFilter').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-sk]');
+    if (!b) return;
+    partnerFilter = partnerFilter === b.dataset.sk ? '' : b.dataset.sk;
+    renderPartners();
+  });
+  nid('partnerGrid').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-pt]');
+    if (!b) return;
+    partnerTmp = b.dataset.pt;
+    const top = nid('partnerGrid').scrollTop;
+    renderPartners();
+    nid('partnerGrid').scrollTop = top;
+  });
+  nid('partnerOk').addEventListener('click', () => {
+    nightPartnerSel = partnerTmp;
+    partnerOverlay.classList.remove('open');
+    renderNightPanel();
+  });
+  nid('closePartnerBtn').addEventListener('click', () => partnerOverlay.classList.remove('open'));
+
+  // ---------- 夜符圖鑑 ----------
+  nid('fuBookBtn').addEventListener('click', () => {
+    const stats = nightStats();
+    const seen = new Set(meta.endless.fuSeen || []);
+    nid('fuBookGrid').innerHTML = Night.FU.map((f) => {
+      const open = Night.fuUnlocked(f, stats);
+      return `<div class="nt-fu${open ? '' : ' lock'}"><span class="nt-fu-ic">${Art.fu(f.id)}</span><b>${f.name}</b><span class="nt-fu-d">${open ? f.desc : f.how}</span>${open ? (seen.has(f.id) ? '<i>用過</i>' : '') : `<em>${Math.min(f.need, Number(stats[f.stat]) || 0)}/${f.need}</em>`}</div>`;
+    }).join('');
+    fuBookOverlay.classList.add('open');
+  });
+  nid('closeFuBookBtn').addEventListener('click', () => fuBookOverlay.classList.remove('open'));
+  [partnerOverlay, fuBookOverlay].forEach((o) => o.addEventListener('click', (ev) => { if (ev.target === o) o.classList.remove('open'); }));
+
+  // ---------- 途中：進度列、隊伍、本領 ----------
+  function updateNightStrip() {
+    nightStrip.classList.toggle('hidden', !isEndlessMode);
+    closeNightPop();
+    peekWho = null;
+    appShell.classList.remove('peeking');
+    if (!isEndlessMode) return;
+    const run = endlessRun;
+    const st = run.stage;
+    const from = run.overtime ? Math.floor((st - 1) / 3) * 3 + 1 : 1;
+    let h = '';
+    for (let n = from; n < from + (run.overtime ? 3 : DAWN_NIGHT); n++) {
+      const li = NIGHT_LAMPS.indexOf(n);
+      if (n > from) h += `<span class="d${n <= st ? ' done' : ''}"></span>`;
+      if (li >= 0) h += `<span class="yl sm${li === 2 ? ' sun' : ''}${li < run.lit ? ' lit' : ''}"></span>`;
+      else h += `<span class="p${n < st ? ' done' : n === st ? ' cur' : ''}"></span>`;
+    }
+    nid('nightStripLine').innerHTML = h;
+    const odd = run.night.odd && Night.ODD_BY_ID[run.night.odd];
+    nid('nightStripLeft').innerHTML = odd
+      ? `${Art.odd(odd.id)}<span>${odd.name}</span>`
+      : `<span>${run.night.route === 'hard' ? '險路' : run.overtime ? '逢魔時' : Night.TIERS[run.tier - 1].name}</span>`;
+    nid('nightStripRight').innerHTML = run.overtime ? `最高 第 ${meta.endless.best || 0} 夜` : `<span>袋裡</span>${magatamaHtml(run.pot)}`;
+    const tok = (id, n) => `<span class="nt-tok${n > 0 ? '' : ' off'}">${yokaiPic(id)}<b>${n}</b></span>`;
+    // 一列最多擺五樣，放不下的夜符寫成 +N，點開都看得到
+    const room = 5 - (run.partner ? 1 : 0) - run.helpers.length;
+    const shown = run.fu.length > room ? room - 1 : run.fu.length;
+    nightTeam.innerHTML = `${run.partner ? tok(run.partner.id, run.partner.left) : ''}${run.helpers.map((id) => tok(id, 1)).join('')}${run.fu.slice(0, shown).map((f) => Art.fu(f)).join('')}${shown < run.fu.length ? `<em>+${run.fu.length - shown}</em>` : ''}`;
+    tickIncense();
+  }
+
+  function tickIncense() {
+    const bar = nid('nightIncense');
+    const on = !!(isEndlessMode && endlessRun.night.odd === 'incense' && activeLevel);
+    bar.classList.toggle('hidden', !on);
+    if (!on) return;
+    const left = Math.max(0, 1 - endlessRun.night.ms / Night.incenseMs(activeLevel.rows));
+    bar.firstElementChild.style.width = `${left * 100}%`;
+  }
+
+  function nightPlaying() {
+    return isEndlessMode && !isWon && !appShell.classList.contains('hidden') && meta.endless.run === endlessRun && endlessRun.phase === 'play';
+  }
+  /** 把盤面也記進這一趟：離開再回來不用從頭塗 */
+  function saveNightBoard() {
+    if (!nightPlaying()) return;
+    endlessRun.night.grid = grid.map((r) => r.join('')).join('/');
+    saveMeta();
+  }
+  setInterval(() => {
+    if (!nightPlaying() || document.hidden) return;
+    const n = endlessRun.night;
+    const before = n.ms;
+    n.ms += 1000;
+    if (n.ms % 5000 === 0) saveNightBoard();
+    if (n.odd !== 'incense') return;
+    tickIncense();
+    const lim = Night.incenseMs(activeLevel.rows);
+    if (before <= lim && n.ms > lim) showHintToast('墨丸：「香燒完了。慢慢來，只是沒有加成而已。」');
+  }, 1000);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveNightBoard(); });
+
+  function closeNightPop() {
+    nightPop.classList.add('hidden');
+    nightTeam.setAttribute('aria-expanded', 'false');
+  }
+  function renderNightPop() {
+    const run = endlessRun;
+    const row = (who, id, left) => {
+      const k = Night.skillOf(id);
+      const off = left <= 0 || k === 'kuji' || isWon;
+      return `<button type="button" class="ip-row nt-row${off ? ' is-off' : ''}" data-who="${who}"${off ? ' disabled' : ''}>${yokaiPic(id)}<span class="ip-name">${Night.SKILLS[k].name}<small>${k === 'kuji' ? '選夜符、選岔路時用' : Night.SKILLS[k].desc}</small></span><span class="ip-n">×${left}</span></button>`;
+    };
+    const odd = run.night.odd && Night.ODD_BY_ID[run.night.odd];
+    const line = (ic, f) => `<div class="nt-line">${ic}<b>${f.name}</b><span>${f.desc}</span></div>`;
+    nightPop.innerHTML = (run.partner ? row('partner', run.partner.id, run.partner.left) : '')
+      + run.helpers.map((id) => row(id, id, 1)).join('')
+      + (odd ? line(Art.odd(odd.id), odd) : '')
+      + run.fu.map((id) => line(Art.fu(id), Night.FU_BY_ID[id])).join('');
+    nightPop.classList.remove('hidden');
+    nightTeam.setAttribute('aria-expanded', 'true');
+  }
+  nightTeam.addEventListener('click', () => {
+    if (nightPop.classList.contains('hidden')) renderNightPop();
+    else closeNightPop();
+  });
+  nightPop.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-who]');
+    if (b && !b.disabled) useNightSkill(b.dataset.who);
+  });
+  document.addEventListener('pointerdown', (ev) => {
+    if (nightPop.classList.contains('hidden') || nightPop.contains(ev.target) || nightTeam.contains(ev.target)) return;
+    closeNightPop();
+  });
+
+  function useNightSkill(who) {
+    if (!nightPlaying()) return;
+    const run = endlessRun;
+    const id = who === 'partner' ? run.partner.id : who;
+    const name = yokaiName(id);
+    const k = Night.skillOf(id);
+    closeNightPop();
+    const spend = () => { Night.spendSkill(run, who); Audio.ensureContext(); Audio.playHint(); };
+    const deny = (msg) => { Audio.playError(); showHintToast(msg); };
+    let msg = '';
+    if (k === 'teru') {
+      peekWho = who;
+      appShell.classList.add('peeking');
+      showHintToast(`${name}提著燈：點一格塗過的格子。`);
+      return;
+    }
+    if (k === 'kazoe') {
+      const res = countWrongCells();
+      spend();
+      msg = res.wrong === 0 ? `${name}：目前塗的沒有錯。` : `${name}：塗錯了 ${res.wrong} 格。`;
+    } else if (k === 'arau') {
+      const bad = wrongCells();
+      spend();
+      if (bad.length) {
+        const [r, c] = bad[0];
+        grid[r][c] = 0;
+        errorFlashCells = new Set([`${r},${c}`]);
+        renderBoard();
+        msg = `${name}洗掉了一格塗錯的。`;
+      } else msg = `${name}：沒有塗錯的可以洗。`;
+    } else if (k === 'tate') {
+      if (run.night.guard) { deny('已經有人擋在前面了。'); return; }
+      spend();
+      run.night.guard = true;
+      msg = `${name}擋在前面：下一次失敗不算。`;
+    } else if (k === 'hi') {
+      if (run.spirit >= Night.maxSpirit(run)) { deny('靈火是滿的，先留著。'); return; }
+      spend();
+      Night.heal(run, 1);
+      spiritPower = run.spirit;
+      updateSpiritPowerUI();
+      msg = `${name}添了火：靈火 ${run.spirit} 盞。`;
+    } else if (k === 'fuku') {
+      spend();
+      run.night.boost += 0.5;
+      msg = `${name}招來財氣：這一夜報酬 +50%。`;
+    } else if (k === 'me') {
+      if (run.night.odd === 'blind') { deny('蒙眼夜用不了天眼通，先留著。'); return; }
+      spend();
+      run.night.freeHint += 1;
+      updateHintButton();
+      msg = `${name}：天眼通多一次免費。`;
+    }
+    updateNightStrip();
+    saveNightBoard();
+    showHintToast(msg);
+  }
+
+  /** 「照路」點到的那一格；回傳 true 表示這次點擊已經用掉 */
+  function peekCell(cell) {
+    if (!peekWho) return false;
+    const v = grid[cell.r][cell.c];
+    if (!v || lockedCellVal(activeLevel, cell.r, cell.c)) {
+      showHintToast('要點自己塗過的格子。');
+      return true;
+    }
+    const id = peekWho === 'partner' ? endlessRun.partner.id : peekWho;
+    const right = (activeLevel.solution[cell.r][cell.c] === 1 ? 1 : 2) === v;
+    Night.spendSkill(endlessRun, peekWho);
+    Audio.ensureContext();
+    Audio.playHint();
+    updateNightStrip();
+    errorFlashCells = right ? new Set() : new Set([`${cell.r},${cell.c}`]);
+    renderBoard();
+    showHintToast(right ? `${yokaiName(id)}：這格是對的。` : `${yokaiName(id)}：這格塗錯了。`);
+    saveNightBoard();
+    return true;
+  }
+
+  // ---------- 點燈、天亮 ----------
   function closeNightResult() {
     clearTimeout(lampTimer);
-    lampOverlay.classList.remove('open');
-    dawnOverlay.classList.remove('open');
+    [lampOverlay, dawnOverlay, fuOverlay, forkOverlay].forEach((o) => o.classList.remove('open'));
   }
 
   const LAMP_LINES = ['路口的燈亮了，離天亮還有六夜。', '巷子盡頭亮了起來，離天亮還有三夜。'];
-  function showLampCard(info) {
-    if (!isEndlessMode || !isWon) return;
-    document.getElementById('lampBadge').textContent = `第 ${endlessRun.stage} 夜結案`;
-    document.getElementById('lampChar').textContent = LAMP_CHARS[info.idx];
-    document.getElementById('lampTitle').textContent = `${LAMP_NAMES[info.idx]} 點亮`;
-    document.getElementById('lampDesc').textContent = LAMP_LINES[info.idx];
-    document.getElementById('lampGain').innerHTML = info.earned > 0 ? `勾玉 <b>+${info.earned}</b>${info.flawless ? '（含一次封好加成）' : ''}` : '今日已領過這盞燈';
-    document.getElementById('lampRow').innerHTML = [0, 1, 2].map((i) => lampEl(i, i <= info.idx, true)).join('');
-    document.getElementById('lampNextBtn').textContent = `前往第 ${endlessRun.stage + 1} 夜`;
+  function showLampCard(idx) {
+    const run = endlessRun;
+    nid('lampBadge').textContent = `第 ${run.stage} 夜結案`;
+    nid('lampChar').textContent = LAMP_CHARS[idx];
+    nid('lampTitle').textContent = `${LAMP_NAMES[idx]} 點亮`;
+    nid('lampDesc').textContent = LAMP_LINES[idx];
+    nid('lampPot').innerHTML = `<small>袋裡</small>${magatamaHtml(run.pot)}`;
+    // 再走三夜的估算：平常的路、沒有怪事時的報酬
+    const paid = todayPaid();
+    const plain = { rows: 0, clues: [] };
+    const next = [1, 2, 3].reduce((a, i) => a + Night.payFor({ ...run, stage: run.stage + i, night: { ...run.night, route: 'main', odd: null, boost: 0, miss: 1, hints: 1 } }, plain, !!paid[run.stage + i - 1]), 0);
+    nid('lampRisk').innerHTML = `<div><small>再走三夜</small><b>約 +${next}</b></div><div><small>靈火燒盡</small><b>${Night.has(run, 'kiro') ? '全部帶走' : '只剩一半'}</b></div>`;
+    nid('lampRow').innerHTML = [0, 1, 2].map((i) => lampEl(i, i <= idx, true)).join('');
+    nid('lampHomeBtn').innerHTML = `收工<small>帶走 ${run.pot}</small>`;
+    nid('lampNextBtn').innerHTML = '繼續巡<small>先挑一張夜符</small>';
     lampOverlay.classList.add('open');
   }
-  document.getElementById('lampHomeBtn').addEventListener('click', showHome);
-  document.getElementById('lampNextBtn').addEventListener('click', () => {
-    lampOverlay.classList.remove('open');
-    handleNextLevel();
+  nid('lampHomeBtn').addEventListener('click', () => {
+    settleNight(true);
+    Audio.ensureContext();
+    Audio.playStamp();
+    showHome();
+  });
+  nid('lampNextBtn').addEventListener('click', () => {
+    endlessRun.phase = 'fu';
+    endlessRun.fuNext = true;
+    nightGo();
   });
 
   function showDawn(info) {
-    if (!isEndlessMode || !isWon) return;
-    const sec = Math.max(0, Math.round((Date.now() - endlessRun.startedAt) / 1000));
-    document.getElementById('dawnNights').textContent = String(DAWN_NIGHT - endlessRun.start + 1);
-    document.getElementById('dawnMiss').textContent = String(endlessRun.misses);
+    const run = endlessRun;
+    const sec = Math.round(run.ms / 1000);
+    nid('dawnNights').textContent = String(DAWN_NIGHT - run.start + 1);
+    nid('dawnMiss').textContent = String(run.misses);
     const hh = Math.floor(sec / 3600);
     const mmss = `${Math.floor(sec / 60) % 60}:${String(sec % 60).padStart(2, '0')}`;
-    document.getElementById('dawnTime').textContent = hh > 0 ? `${hh}:${mmss.padStart(5, '0')}` : mmss;
-    const lines = [
-      info.earned > 0 ? `天明之燈 勾玉 +${info.earned}${info.flawless ? '（含一次封好加成）' : ''}` : '天明之燈（今日已領過）',
-      `御朱印帳記下第 ${meta.endless.dawns} 次天亮`
-    ];
+    nid('dawnTime').textContent = hh > 0 ? `${hh}:${mmss.padStart(5, '0')}` : mmss;
+    const lines = [`帶回勾玉 +${info.banked}`];
+    if (info.prize) lines.push(`${Night.TIERS[run.tier - 1].name}首次天明 +${info.prize}`);
+    if (info.opened) lines.push(`開放「${Night.TIERS[info.opened - 1].name}」：報酬 ${pct(Night.TIERS[info.opened - 1].pay)}`);
     if (info.newThread) lines.push('首次天亮：事務所多了一捲「曙線」');
-    document.getElementById('dawnGain').innerHTML = lines.map((t) => `<div>${t}</div>`).join('');
+    nid('dawnGain').innerHTML = lines.map((t) => `<div>${t}</div>`).join('');
     dawnOverlay.classList.add('open');
   }
-  document.getElementById('dawnHomeBtn').addEventListener('click', showHome);
-  document.getElementById('dawnMoreBtn').addEventListener('click', () => {
-    dawnOverlay.classList.remove('open');
+  nid('dawnHomeBtn').addEventListener('click', showHome);
+  nid('dawnMoreBtn').addEventListener('click', () => {
     endlessRun.overtime = true;
-    handleNextLevel();
+    endlessRun.phase = 'fu';
+    endlessRun.fuNext = true;
+    meta.endless.run = endlessRun;
+    nightGo();
   });
 
   function showHome() {
     if (Platform) Platform.gameplayStop();
+    saveNightBoard();
+    if (meta.endless.run && meta.endless.run.phase === 'dead') settleNight();
+    failOverlay.classList.remove('open');
     closeNightResult();
     document.body.classList.remove('purified-mode');
     updateHomeUI();

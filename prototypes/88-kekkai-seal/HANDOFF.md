@@ -17,6 +17,8 @@
 ├─ solver.js         求解器：局部檢查＋連通性剪枝，瀏覽器與 Node 共用
 ├─ generator.js      生成器：長出隨機閉合區域 → 擺墨丸／鳥居／水流／狐面 → 逐一拿掉提示直到仍唯一解
 ├─ daily.js          每日急件（日期為種子）與無盡委託（挑戰種子＋夜數）的題目設定；transformLevel 保留給驗證
+├─ night.js          夜巡規則（不碰畫面）：靈火、夜符、岔路、怪事、搭檔本領、報酬、幾更；改完跑 node verify-night.js
+├─ night-art.js      夜符、本領、怪事的手繪小圖
 ├─ audio.js          Web Audio 合成音效（含蓋印聲）
 ├─ game.js           全部遊戲邏輯與畫面
 ├─ cover.png         作品集卡片封面
