@@ -813,90 +813,60 @@
     {
       id: 'parlour_funk', price: 0, bpm: 114, labelCol: '#a82b24', ringCol: '#f0d078',
       name: '銀座遊技場 · 黃金放克', ja: '銀座遊技場・黄金ファンク', en: 'Ginza Parlour Funk',
-      desc: '114 BPM 昭和歌謠大樂團放克，亮麗小號、鐵琴與三味線齊鳴。',
-      jaDesc: '114 BPM 昭和歌謡ビッグバンドファンク。トランペット、ヴィブラフォンと三味線の競演。',
-      enDesc: '114 BPM Showa kayokyoku big-band funk with trumpet, vibraphone & shamisen.',
       riff: [[523.25,0,440,523.25,0,587.33,440,0],[392,440,0,349.23,0,329.63,349.23,0]],
       prompt: 'Joyful, charismatic 1970s Japanese Showa retro parlor and kayokyoku big-band jazz-funk instrumental at 114 BPM, pure studio ensemble instruments only. Opens with a snappy 2-bar vibraphone and upright bass pickup straight into an irresistibly catchy, nostalgic Japanese-inflected melody played by bright trumpet and sparkling vibraphone with playful shamisen accents, propelled by a bouncy funk bassline, crisp snare pocket, and warm vintage string swells. Middle bridge features a witty jazz piano and shamisen duet before a dazzling, triumphant full big-band finale. Pure studio jazz-funk recording, about 2 minutes 30 seconds.'
     },
     {
       id: 'asakusa_swing', price: 100, bpm: 118, labelCol: '#1c5e48', ringCol: '#f5dc8c',
       name: '淺草仲見世 · 搖擺大樂隊', ja: '浅草仲見世・スウィング楽団', en: 'Asakusa Big-Band Swing',
-      desc: '118 BPM 昭和大樂隊搖擺爵士，行進貝斯配電風琴切音。',
-      jaDesc: '118 BPM 昭和スウィング楽団。ウォーキングベースとオルガン。',
-      enDesc: '118 BPM Showa big-band swing with walking bass & organ.',
       riff: [[440,0,523.25,587.33,659.25,0,587.33,523.25],[440,392,349.23,0,392,440,0,0]],
       prompt: 'Upbeat 1960s Japanese Showa big-band swing casino instrumental, walking upright acoustic bass, crisp ride cymbal swing, warm vibraphone melody, punchy muted brass stabs, vintage Hammond organ comping, 118 BPM, joyful retro parlor energy yet smooth and warm, instrumental only, no vocals'
     },
     {
       id: 'neon_citypop', price: 130, bpm: 112, labelCol: '#1f5e63', ringCol: '#98d6be',
       name: '新宿霓虹 · 深夜都會藍調', ja: '新宿ネオン・ミッドナイト', en: 'Shinjuku Midnight Pop',
-      desc: '112 BPM 1982 新宿深夜都會放克，弱音小號與電鋼琴、抒情吉他獨奏。',
-      jaDesc: '112 BPM 82年新宿ミッドナイト。ミュートトランペットとエレピ、ギターソロ。',
-      enDesc: '112 BPM 1982 Shinjuku midnight city-pop with muted trumpet, Rhodes & guitar solo.',
       riff: [[659.25,0,587.33,523.25,0,440,523.25,0],[587.33,523.25,0,440,392,0,440,0]],
       prompt: 'Soulful, nostalgic 1982 Tokyo Shinjuku midnight city-pop instrumental at 112 BPM in an intimate late-night analog studio recording. Opens quietly with warm, moody Fender Rhodes chords and a lone electric bassline evoking neon reflections on wet Tokyo streets. Builds into a relaxed, deeply groovy pocket with clean muted funk guitar, warm melodic bass, and a simple, bittersweet, unforgettable singing lead melody played by a warm analog synth and velvety muted trumpet with plenty of breathing room between phrases. In the middle bridge, the drums strip back to shimmering Rhodes and lush emotional strings, followed by a lyrical, unhurried electric guitar solo with warm chorus effect, before swelling into a heartfelt final chorus and a gentle Rhodes outro. Pure studio instrumentals only, warm vintage analog tape tone, about 2 minutes 30 seconds.'
     },
     {
       id: 'ginza_bossa', price: 140, bpm: 108, labelCol: '#8c621d', ringCol: '#fff0a3',
       name: '琥珀純喫茶 · 手風琴香頌', ja: '琥珀純喫茶・アコーディオン', en: 'Kissaten Accordion Chanson',
-      desc: '108 BPM 昭和純喫茶爵士香頌，法式手風琴、吉普賽吉他與弱音小號深情對話。',
-      jaDesc: '108 BPM 昭和純喫茶シャンソン。アコーディオンとギター、ミュートトランペットの二重奏。',
-      enDesc: '108 BPM Showa kissaten jazz-chanson with French accordion, guitar & muted trumpet.',
       riff: [[392,0,440,523.25,0,440,392,349.23],[329.63,0,349.23,392,0,349.23,0,0]],
       prompt: 'Charming, unforgettable 1960s Tokyo Showa kissaten cafe jazz-chanson instrumental at 108 BPM, pure acoustic ensemble instruments only. Opens with a crisp 2-bar acoustic guitar and upright bass pickup into a lively Parisian-meets-Showa musette accordion melody, shifting to a tender piano and muted trumpet bridge before a joyful vintage climax.'
     },
     {
       id: 'kyoto_matsuri', price: 160, bpm: 124, labelCol: '#b84b68', ringCol: '#ffe6ec',
       name: '祇園夜祭 · 和風律動', ja: '祇園夜祭・和風グルーヴ', en: 'Gion Matsuri Fusion',
-      desc: '124 BPM 祇園祭典搖滾融合，津輕三味線、篠笛與和太鼓齊鳴。',
-      jaDesc: '124 BPM 祇園祭フュージョン。津軽三味線と篠笛・和太鼓、箏の橋渡し。',
-      enDesc: '124 BPM Gion festival fusion with Tsugaru shamisen, shinobue, koto & taiko.',
       riff: [[587.33,523.25,0,440,349.23,0,440,523.25],[587.33,0,440,392,349.23,329.63,293.66,0]],
       prompt: 'Energetic Japanese Gion night festival fusion instrumental at 124 BPM. Aggressive Tsugaru shamisen and soaring shinobue bamboo flute driven by booming taiko drums and tight funk bass, featuring an atmospheric koto and solo shinobue bridge before an explosive taiko finale.'
     },
     {
       id: 'teito_boss', price: 200, bpm: 122, labelCol: '#3f444a', ringCol: '#f0d078',
       name: '帝都大金庫 · 怪盜爵士', ja: '帝都大金庫・怪盗ジャズ', en: 'Teito Heist Spy-Jazz',
-      desc: '122 BPM D小調怪盜放克爵士，薩克斯風、銅管與潛行貝斯疾走。',
-      jaDesc: '122 BPM Dマイナー怪盗ジャズ。サックスとブラス、潜行ベースとローズの対比。',
-      enDesc: '122 BPM D-minor heist spy-jazz with sax, brass stabs, bongos & stealth bass.',
       riff: [[440,523.25,587.33,0,659.25,587.33,523.25,440],[392,440,523.25,0,440,392,329.63,0]],
       prompt: 'Dramatic 1970s Japanese Lupin-III-style heist spy-jazz funk instrumental in D minor at 122 BPM. Tenor & baritone sax with punchy brass horn stabs, Clavinet, congas and bongos, dropping into a stealthy upright bass and Fender Rhodes breakdown before a dramatic strings and horn climax.'
     },
     {
       id: 'shonan_aor', price: 150, bpm: 114, labelCol: '#0e7490', ringCol: '#fde047',
       name: '湘南海岸 · 夕陽海岸 AOR', ja: '湘南海岸・夕陽AOR', en: 'Shonan Sunset AOR',
-      desc: '114 BPM 1982 湘南海岸兜風 AOR，放克吉他開場接絲滑薩克斯風與類比合成器。',
-      jaDesc: '114 BPM 82年湘南サンセットAOR。カッティングギターとサックス、シンセの疾走。',
-      enDesc: '114 BPM 1982 Shonan highway AOR with muted funk guitar, sax & analog synth.',
       riff: [[523.25,0,587.33,659.25,0,587.33,523.25,440],[392,440,523.25,0,440,392,0,0]],
       prompt: 'Breezy, iconic 1982 Japanese Shonan Pacific Coast highway sunset City-Pop AOR instrumental at 114 BPM, pure studio instruments only. Opens with a tight 2-bar rhythmic muted funk guitar and snare pickup straight into a smooth, driving seaside groove, with an unforgettable nostalgic melody carried by silky saxophone and warm analog polysynth over shimmering electric piano, punchy melodic bass, and crisp AOR drums.'
     },
     {
       id: 'kamogawa_rain', price: 170, bpm: 92, labelCol: '#115e59', ringCol: '#e6d3ae',
       name: '鴨川雨夜 · 京都華爾滋', ja: '鴨川雨夜・京都ワルツ', en: 'Kamogawa Rain Waltz',
-      desc: '92 BPM 3/4 拍京都雨夜華爾滋，長笛、小提琴與鋼琴深情對唱配古箏。',
-      jaDesc: '92 BPM 3/4拍子の京都雨夜ワルツ。フルート、バイオリン、ピアノと箏の調べ。',
-      enDesc: '92 BPM 3/4 Kyoto rainy jazz waltz with alto flute, violin, grand piano & koto.',
       riff: [[392,0,440,523.25,0,440,392,349.23],[329.63,0,349.23,392,0,349.23,0,0]],
       prompt: 'Poetic late-night Kyoto rainy riverside jazz waltz in 3/4 time at 92 BPM in E minor. Opens with 2 bars of gentle grand piano and upright bass before settling into brushed snare waltz rhythm with alto flute, solo violin, lush strings, and delicate koto harmonics.'
     },
     {
       id: 'shibuya_soul', price: 185, bpm: 112, labelCol: '#7c2d12', ringCol: '#fde68a',
       name: '澀谷黃昏 · 都會靈魂', ja: '渋谷黄昏・アーバンソウル', en: 'Shibuya Dusk Soul',
-      desc: '112 BPM 昭和都會爵士放克，原聲鋼琴、鐵琴與長笛俏皮對唱配小號間奏。',
-      jaDesc: '112 BPM 昭和アーバンジャズファンク。ピアノと鉄琴、フルートの掛け合い。',
-      enDesc: '112 BPM Showa urban jazz-funk with acoustic piano, vibraphone, flute & trumpet.',
       riff: [[440,0,523.25,587.33,0,523.25,440,392],[349.23,392,440,0,392,349.23,0,0]],
       prompt: 'Playful, ultra-catchy 1970s Japanese Showa retro jazz-funk instrumental at 112 BPM, pure studio acoustic and electric jazz instruments only. Sparkling acoustic jazz piano, bright vibraphone, and nimble flute over bouncy walking bass, light congas, and crisp pocket drums, with a warm Rhodes and mellow trumpet bridge.'
     },
     {
       id: 'hakone_lounge', price: 220, bpm: 104, labelCol: '#2c5347', ringCol: '#c4f1df',
       name: '箱根湯煙 · 秘湯爵士', ja: '箱根湯煙・秘湯ジャズ', en: 'Hakone Midnight Onsen',
-      desc: '104 BPM 深夜溫泉爵士融合，尺八與鐵琴交織電鋼琴與深沉律動。',
-      jaDesc: '104 BPM 深夜秘湯ジャズフュージョン。尺八とヴィブラフォンの響き。',
-      enDesc: '104 BPM late-night Hakone onsen jazz-fusion with shakuhachi & vibraphone.',
       riff: [[440,0,493.88,587.33,0,523.25,440,392],[329.63,392,440,0,392,329.63,0,0]],
       prompt: 'Distinctive late-night Japanese hot-spring jazz-fusion instrumental, 104 BPM'
     }
@@ -7544,6 +7514,7 @@
     const at = t => t.spend ? money(t.spend) : L('新手包', '初心者パック', 'Starter');
     const card = document.createElement('div');
     card.className = 'charm-pouch charm-ladder full-span-card';
+    card.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
     card.innerHTML = `<div class="charm-pouch-head"><strong>${L('累計好禮', '累計特典', 'Milestone Gifts')}</strong><span>${L(`累計 ${money(spent)}`, `累計 ${money(spent)}`, `Total ${money(spent)}`)}</span></div>
       <div class="spend-road"></div>`;
     const road = card.querySelector('.spend-road');
@@ -7994,6 +7965,7 @@
     if (pts) persist();
     return pts ? L(`通行證 +${pts} 點`, `パス +${pts}`, `Pass +${pts}`) : '';
   }
+  const PASS_STAMPS = ['tulip', 'art_itsukushima', 'fan', 'art_naruto', 'art_asakusa', 'art_ezochi', 'art_ginza', 'boss', 'art_hakone', 'challenge'];
   // 版面是「集印帳」（2026-12-13 使用者選定 A 版）：升一階蓋一個朱印，白底免費、金底付費
   function buildPassCard() {
     const ps = passState(), se = passSeason(), test = walletTest();
@@ -8004,7 +7976,9 @@
     const titleIt = VS_COS.title.find(x => x.pass === se.m);
     const card = document.createElement('div');
     card.className = 'pass-card full-span-card';
-    card.innerHTML = `<div class="pass-head"><strong>${L(`${mn[0]}・集印帳`, `${mn[1]}・集印帳`, `${mn[2]} Stamp Book`)}</strong><span>${L(`${lv}／${N} 印・${ps.pts} 點`, `${lv}／${N} 印・${ps.pts}`, `${lv}/${N} · ${ps.pts} pts`)}</span></div>
+    const into = lv >= N ? PASS.step : ps.pts % PASS.step;
+    card.innerHTML = `<div class="pass-head"><strong>${L(`${mn[0]}・集印帳`, `${mn[1]}・集印帳`, `${mn[2]} Stamps`)}</strong>
+      <span class="pass-next"><small>${lv >= N ? L('集滿了', '満願', 'Complete') : L('下一印', '次の印', 'Next')}</small><i style="--p:${into / PASS.step * 100}%"></i><b>${lv >= N ? '' : `${into}/${PASS.step}`}</b></span></div>
       <div class="pass-grid"></div><div class="pass-act"></div>`;
     const road = card.querySelector('.pass-grid');
     for (let i = 0; i < N; i++) {
@@ -8019,9 +7993,9 @@
       const goldF = walletOn() && PASS_GOLD_FREE.includes(i);
       const unit = k => `<i class="pu ${k ? 'koban' : 'ingot'}"></i>`;
       const open = canF || canP;
-      // 朱印：紅底「領」＝有東西可拿，空心「濟」＝這一階能拿的都拿了
-      const top = open ? `<em class="pass-stamp go">${L('領', '受取', 'GET')}</em>` : reached ? `<em class="pass-stamp">${L('濟', '済', 'OK')}</em>` : i + 1;
-      cell.innerHTML = `<span class="pass-sq">${top}</span>` +
+      // 每一階一個圖案。淡印＝還沒到；朱印＝蓋過了；紅底「領」＝有東西可拿
+      const top = open ? `<em class="pass-stamp go">${L('領', '受取', 'GET')}</em>` : `<em class="pass-stamp${reached ? ' done' : ''}">${uiIcon(PASS_STAMPS[i])}</em>`;
+      cell.innerHTML = `<small>${i + 1}</small><span class="pass-sq">${top}</span>` +
         `<span class="pass-row${fGot ? ' got' : ''}">${PASS.free[i]}${unit(goldF)}</span>` +
         `<span class="pass-row paid${pGot ? ' got' : ''}${isTitle ? ' title' : ''}">${isTitle ? escHtml(paidTxt) : `${PASS.paid[i]}${unit(walletOn())}`}</span>`;
       cell.setAttribute('aria-label', L(`第 ${i + 1} 階：免費 ${PASS.free[i]}，付費線 ${paidTxt}${open ? '，可領取' : ''}`, `${i + 1}段：無料 ${PASS.free[i]}、有料 ${paidTxt}`, `Tier ${i + 1}: free ${PASS.free[i]}, paid ${paidTxt}${open ? ', ready to claim' : ''}`));
@@ -8051,8 +8025,8 @@
     }
     const act = card.querySelector('.pass-act');
     const rule = document.createElement('button');
-    rule.type = 'button'; rule.className = 'enamel-btn secondary';
-    rule.textContent = L('規則', 'ルール', 'Rules');
+    rule.type = 'button'; rule.className = 'marble-q'; rule.textContent = '?';
+    rule.setAttribute('aria-label', L('規則', 'ルール', 'Rules'));
     rule.addEventListener('click', () => openModeSheet({
       icon: 'pass', title: L('賽季通行證', 'シーズンパス', 'Season Pass'), badge: `NT$${PASS.price}`,
       sheet: () => ({ info: [
@@ -8065,7 +8039,7 @@
         L('每月 1 日重新計算，已領的不收回', '毎月1日にリセット。受け取った報酬は残ります。', 'Resets on the 1st of each month. Claimed rewards are kept.')
       ] })
     }));
-    act.appendChild(rule);
+    card.querySelector('.pass-head').appendChild(rule);
     const buy = document.createElement('button');
     buy.type = 'button';
     const back = PASS.paid.slice(0, lv).reduce((a, x) => a + (Number(x) || 0), 0);
@@ -8073,23 +8047,23 @@
     const buySub = back > 0
       ? L(`現在開通立刻補領 ${back.toLocaleString()} ${goldUnit()}`, `今なら ${back.toLocaleString()} ${goldUnit()} をすぐ受取`, `Claim ${back.toLocaleString()} ${goldUnit()} right away`)
       : L(`整季 ${total.toLocaleString()} ${goldUnit()}＋限定頭銜`, `計 ${total.toLocaleString()} ${goldUnit()}＋限定称号`, `${total.toLocaleString()} ${goldUnit()} + exclusive title`);
-    if (ps.paid) { buy.className = 'enamel-btn active-eq'; buy.textContent = L('付費線已開通', '有料ライン開通済み', 'Paid track active'); buy.disabled = true; }
+    if (ps.paid) { buy.className = 'show-btn worn'; buy.textContent = L('付費線已開通', '有料ライン開通済み', 'Paid track active'); buy.disabled = true; }
     else if (test) {
-      buy.className = 'enamel-btn primary'; buy.textContent = L('試玩期間：先開通付費線', '試遊期間：有料ラインを開通', 'Test period: unlock paid track');
+      buy.className = 'show-btn gold'; buy.textContent = L('試玩期間：先開通付費線', '試遊期間：有料ラインを開通', 'Test period: unlock paid track');
       buy.addEventListener('click', () => {
         if (walletOn()) { walletDo('sp_test_pass', null, () => { sfxChinJara(); renderHub(); }); return; }
         ps.paid = true; persist(); sfxChinJara(); renderHub();
       });
     } else if (shopBillingReady()) {
       const pp = iapPriceLabel('pass_paid', PASS.price);
-      buy.className = 'enamel-btn primary';
+      buy.className = 'show-btn gold';
       buy.textContent = iapBusy === 'pass_paid' ? L('結帳中…', '処理中…', 'Processing…') : L(`開通付費線 ${pp}`, `有料ライン ${pp}`, `Paid track ${pp}`);
       buy.disabled = !!iapBusy || shopNeedsLink();
       buy.addEventListener('click', () => iapBuy('pass_paid'));
     } else {
       const pp = iapPriceLabel('pass_paid', PASS.price);
-      buy.className = 'enamel-btn primary';
-      buy.textContent = L(`開通付費線 ${pp}・上架後開放`, `有料ライン ${pp}・近日`, `Paid track ${pp} · after launch`);
+      buy.className = 'show-btn gold';
+      buy.textContent = L(`付費線 ${pp}・上架後開放`, `有料ライン ${pp}・近日`, `Paid track ${pp} · soon`);
       buy.disabled = true;
     }
     if (!ps.paid) { const sm = document.createElement('small'); sm.textContent = buySub; buy.appendChild(sm); }
@@ -8453,51 +8427,51 @@
     const ms = until ? Date.parse(until) - Date.now() : 0;
     return ms > 0 ? Math.ceil(ms / 86400000) : 0;
   }
-  // 錢架上的小判堆：i 0～5 ＝ 一小疊 → 滿出來的千兩箱。座標 108x75
+  // 六包各是一樣東西：幾枚小判 → 封包 → 三方 → 錢袋 → 千兩箱 → 疊起來的千兩箱
   function drawGoldPile(cv, i) {
     const c = cv.getContext('2d');
     if (!walletOn()) { const t = document.createElement('canvas'); t.width = t.height = 192; drawModeIcon(t, ['ingot', 'ingot', 'ingot2', 'ingot2', 'ingot3', 'ingot3'][i]); c.drawImage(t, (cv.width - 192) / 2, cv.height - 196); return; }
     c.scale(cv.width / 108, cv.width / 108);
-    c.strokeStyle = INK; c.lineJoin = 'round';
-    const RX = 13, RY = 4.6, TH = 3.3;
-    const coin = (x, y) => {
-      c.lineWidth = 1.1;
-      c.beginPath(); c.ellipse(x, y, RX, RY, 0, 0, Math.PI); c.lineTo(x - RX, y - TH); c.ellipse(x, y - TH, RX, RY, 0, Math.PI, 0, true); c.closePath();
-      const g = c.createLinearGradient(x - RX, 0, x + RX, 0);
-      g.addColorStop(0, '#a8761f'); g.addColorStop(0.35, '#f5d878'); g.addColorStop(1, '#8f5f14');
-      c.fillStyle = g; c.fill(); c.stroke();
-      c.beginPath(); c.ellipse(x, y - TH, RX, RY, 0, 0, Math.PI * 2); c.fillStyle = '#f0c95c'; c.fill(); c.stroke();
+    c.strokeStyle = INK; c.lineJoin = c.lineCap = 'round';
+    const coin = (x, y, w, a) => { c.save(); c.translate(x, y); c.rotate(a || 0); c.lineWidth = 1.3; drawKoban(c, 0, 0, w); c.restore(); };
+    const shape = (col, d, w = 1.5) => { const p = new Path2D(d); c.fillStyle = col; c.fill(p); c.lineWidth = w; c.stroke(p); };
+    const fill = (col, x, y, w, h) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+    const text = (s, x, y, px, col) => { c.fillStyle = col; c.font = `900 ${px}px "Noto Serif TC", serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, x, y); };
+    // 一堆小判：後排往前排畫，底部由箱緣或袋口擋住
+    const heap = (x, y, list, w) => list.forEach(([dx, dy, a]) => coin(x + dx, y + dy, w, a));
+    const chest = (x, y, w, h) => {
+      const g = c.createLinearGradient(0, y - h, 0, y); g.addColorStop(0, '#c68a4c'); g.addColorStop(1, '#7c4a22');
+      c.fillStyle = g; c.lineWidth = 1.6; c.beginPath(); c.rect(x - w / 2, y - h, w, h); c.fill(); c.stroke();
+      [-0.34, 0.34].forEach(k => { fill('#241912', x + w * k - 3, y - h, 6, h); fill('#d9ae55', x + w * k - 1, y - h + 4, 2, 2); fill('#d9ae55', x + w * k - 1, y - 6, 2, 2); });
+      fill('#241912', x - w / 2, y - h, w, 3.4); fill('#241912', x - w / 2, y - 3.4, w, 3.4);
+      fill('#f7ebd2', x - 14, y - h / 2 - 7.5, 28, 15); c.lineWidth = 1; c.strokeRect(x - 14, y - h / 2 - 7.5, 28, 15);
+      text('千兩', x, y - h / 2 + 0.6, 11, '#a5332a');
     };
-    // 一疊：n 枚，最上面蓋朱印，高的中間包一圈紙帶
-    const stack = (x, y, n) => {
-      for (let k = 0; k < n; k++) coin(x, y - k * TH);
-      c.fillStyle = '#b8322a'; c.beginPath(); c.ellipse(x, y - n * TH, RX * 0.42, RY * 0.5, 0, 0, Math.PI * 2); c.fill();
-      if (n >= 6) {
-        const y1 = y - n * 0.34 * TH, y2 = y1 - TH * 2.2;
-        c.beginPath(); c.ellipse(x, y1, RX + 0.6, RY, 0, 0, Math.PI); c.lineTo(x - RX - 0.6, y2); c.ellipse(x, y2, RX + 0.6, RY, 0, Math.PI, 0, true); c.closePath();
-        c.fillStyle = '#fff6e2'; c.fill(); c.stroke();
-        c.fillStyle = '#b8322a'; c.fillRect(x - 2.6, y1 + RY - 5.6, 5.2, 4.6);
-      }
-    };
-    const lean = (x, y, a) => { c.save(); c.translate(x, y); c.rotate(a); c.lineWidth = 1.2; drawKoban(c, 0, 0, 17); c.restore(); };
-    // 千兩箱：木箱＋黑鐵箍＋紙封
-    const box = (x, y, bw, bh) => {
-      c.lineWidth = 1.4;
-      const g = c.createLinearGradient(0, y - bh, 0, y); g.addColorStop(0, '#b87a41'); g.addColorStop(1, '#6b3d1c');
-      c.beginPath(); c.rect(x - bw / 2, y - bh, bw, bh); c.fillStyle = g; c.fill(); c.stroke();
-      c.fillStyle = '#241912';
-      [-0.36, 0.36].forEach(k => c.fillRect(x + bw * k - 2.6, y - bh, 5.2, bh));
-      c.fillRect(x - bw / 2, y - bh, bw, 3); c.fillRect(x - bw / 2, y - 3, bw, 3);
-      c.fillStyle = '#f7ebd2'; c.fillRect(x - 14, y - bh * 0.5 - 7, 28, 14); c.lineWidth = 1; c.strokeRect(x - 14, y - bh * 0.5 - 7, 28, 14);
-      c.fillStyle = '#a5332a'; c.font = '900 11px "Noto Serif TC", serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('千兩', x, y - bh * 0.5 + 0.8);
-    };
-    const F = 68;
-    if (i === 0) { stack(48, F, 3); lean(72, F - 8, 0.5); }
-    else if (i === 1) { stack(40, F, 7); stack(68, F, 4); }
-    else if (i === 2) { stack(54, F - 6, 11); stack(36, F, 7); stack(73, F, 5); }
-    else if (i === 3) { stack(39, F - 7, 11); stack(68, F - 7, 14); stack(24, F, 5); stack(53, F, 8); stack(83, F, 6); }
-    else if (i === 4) { [[34, 5], [74, 6], [54, 8]].forEach(([x, n]) => stack(x, F - 24, n)); box(54, F + 4, 72, 30); }
-    else { [[32, 6], [76, 7], [45, 9], [64, 11]].forEach(([x, n]) => stack(x, F - 26, n)); stack(54, F - 22, 6); box(54, F + 4, 76, 30); stack(14, F + 1, 6); stack(95, F + 1, 4); }
+    const F = 73;
+    if (i === 0) { coin(38, F - 16, 22, -0.35); coin(70, F - 16, 22, 0.35); coin(54, F - 17, 24); }
+    else if (i === 1) { // 紙包封金
+      coin(32, F - 18, 24, -0.3); coin(76, F - 18, 24, 0.3);
+      shape('#fff6e2', `M36 ${F - 40}H72V${F}H36Z`); shape('#ead9b6', `M36 ${F - 40}H72L66 ${F - 33}H42Z`, 1);
+      fill('#b8322a', 36, F - 23, 36, 8); shape('#b8322a', `M46 ${F - 27}H62V${F - 11}H46Z`, 1.2); text('封', 54, F - 18.4, 12, '#fff4dc');
+    } else if (i === 2) { // 三方
+      heap(54, F - 34, [[-11, -10, -0.25], [11, -10, 0.25], [0, -13, 0], [-20, 0, -0.4], [20, 0, 0.4], [-7, 1, -0.1], [8, 1, 0.1]], 19);
+      shape('#f7ebd2', `M32 ${F - 24}L54 ${F - 14}L76 ${F - 24}L70 ${F - 12}H38Z`, 1.2);
+      shape('#e0b06c', `M22 ${F - 27}H86V${F - 19}H22Z`); shape('#c98f4c', `M34 ${F - 19}H74L77 ${F}H31Z`); c.fillStyle = '#3b2114'; c.beginPath(); c.arc(54, F - 9, 5, 0, Math.PI * 2); c.fill();
+    } else if (i === 3) { // 錢袋
+      heap(54, F - 48, [[-10, -2, -0.4], [10, -2, 0.4], [0, -6, 0]], 18);
+      shape('#b8322a', `M40 ${F - 42}C36 ${F - 36} 20 ${F - 26} 20 ${F - 12}C20 ${F - 2} 30 ${F} 54 ${F}S88 ${F - 2} 88 ${F - 12}C88 ${F - 26} 72 ${F - 36} 68 ${F - 42}Z`);
+      shape('#d4574a', `M36 ${F - 49}Q41 ${F - 44} 45 ${F - 49}Q50 ${F - 44} 54 ${F - 49}Q58 ${F - 44} 63 ${F - 49}Q67 ${F - 44} 72 ${F - 49}L68 ${F - 39}H40Z`, 1.3);
+      shape('#f0d078', `M38 ${F - 41}H70V${F - 36}H38Z`, 1.2); c.fillStyle = '#f7ebd2'; c.beginPath(); c.arc(54, F - 17, 11, 0, Math.PI * 2); c.fill(); c.lineWidth = 1.2; c.stroke(); text('福', 54, F - 16.4, 15, '#a5332a');
+      coin(17, F - 10, 14, -0.5); coin(92, F - 10, 14, 0.5);
+    } else if (i === 4) { // 開著的千兩箱
+      shape('#6b3d1c', `M22 ${F - 58}H86V${F - 30}H22Z`); fill('#241912', 32, F - 58, 6, 28); fill('#241912', 70, F - 58, 6, 28);
+      heap(54, F - 34, [[-21, -5, -0.3], [-7, -10, -0.1], [8, -10, 0.15], [22, -5, 0.35], [-14, 3, 0.1], [0, 1, 0], [15, 3, -0.1]], 18);
+      chest(54, F, 72, 31);
+    } else { // 兩箱疊起來，滿到掉出來
+      heap(54, F - 55, [[-20, -1, -0.3], [-7, -5, -0.1], [8, -5, 0.15], [21, -1, 0.35], [0, 2, 0]], 16);
+      chest(54, F - 26, 62, 26); chest(54, F, 80, 26);
+      coin(11, F - 12, 16, -0.4); coin(97, F - 12, 16, 0.4); coin(22, F - 10, 15, 0.2); coin(86, F - 10, 15, -0.2);
+    }
   }
   function renderShopTab() {
     walletRefresh(() => { if (activeTab === 'shop' && !hubView.classList.contains('hidden')) renderHub(); });
@@ -8565,7 +8539,7 @@
     setWood(packs);
     SHOP_INGOT_PACKS.forEach((p, i) => {
       const bonus = Math.round((p.n / p.price / base - 1) * 100);
-      const ribbon = i === 1 ? L('人氣', '人気', 'Popular') : i === SHOP_INGOT_PACKS.length - 1 ? L('最划算', '一番お得', 'Best') : '';
+      const ribbon = i === 1 ? L('人氣', '人気', 'Hot') : i === SHOP_INGOT_PACKS.length - 1 ? L('最划算', '一番お得', 'Best') : '';
       const t = {
         icon: goldIcon(p.icon), title: `${p.n} ${U}`, badge: iapPriceLabel(`gold_${p.n}`, p.price), jade: true,
         sheet: shopPaidSheet([`${U} ${p.n}` + (bonus > 0 ? L(`（比最小包多 ${bonus}%）`, `（+${bonus}%）`, ` (+${bonus}%)`) : '')], p.price, `gold_${p.n}`)
@@ -8573,7 +8547,7 @@
       const el = document.createElement('button');
       el.type = 'button';
       el.className = 'kx-pack';
-      el.innerHTML = `<span class="kx-pile"><canvas width="324" height="225"></canvas>${bonus > 0 ? `<em>+${bonus}%</em>` : ''}${ribbon ? `<u>${ribbon}</u>` : ''}</span>
+      el.innerHTML = `<span class="kx-pile"><em class="${ribbon ? 'hot' : ''}">${ribbon} ${bonus > 0 ? `+${bonus}%` : ''}</em><canvas width="324" height="225"></canvas></span>
         <span class="kx-lip"><b>${p.n.toLocaleString()}</b><span class="kx-price">${escHtml(iapPriceLabel(`gold_${p.n}`, p.price))}</span></span>`;
       drawGoldPile(el.querySelector('canvas'), i);
       el.addEventListener('click', () => openModeSheet(t));
@@ -13173,182 +13147,166 @@
   let vsShopEl = null;
   function vsShopOpen() { return !!vsShopEl && vsShopEl.isConnected && !hubView.classList.contains('hidden'); }
   function openVsShop() { activeTab = 'shop'; shopView = 'cosmetics'; renderHub(); }
+  // ===== 對戰外觀（2026-12-15 重做）：暖簾選種類、舞台試演、下面一盤貨挑款式 =====
+  let lookCat = 'crest';
+  const lookSel = {}; // 各種類目前點著看的那一款；沒點過就看身上裝的
   function mountVsShop() {
     vsCosEnsure();
     if (!vsShopEl) {
-      vsShopEl = document.createElement('div');
-      vsShopEl.className = 'vs-shop-page full-span-card';
-      vsShopEl.innerHTML = '<p class="vs-shop-gems"></p><div class="vs-shop-body"></div>';
+      vsShopEl = document.createElement('section');
+      vsShopEl.className = 'look full-span-card';
+      vsShopEl.innerHTML = '<div class="look-noren"></div><div class="look-stage"></div><div class="look-bar"></div><div class="look-tray"></div>';
     }
     hubContent.appendChild(vsShopEl);
     renderVsShop();
   }
   let vsShopPrevs = [];
   let vsShopRaf = 0;
+  // 珠紋與拖尾的動態預覽：w、h 是設計座標，畫布大小決定放大倍率
   function vsShopTick() {
     vsShopRaf = 0;
     if (!vsShopOpen()) return;
     const t = performance.now() / 1000;
-    vsShopPrevs.forEach(pv => {
-      const pc = pv.cv.getContext('2d');
-      pc.setTransform(2, 0, 0, 2, 0, 0);
-      pc.clearRect(0, 0, 120, 68);
-      if (pv.cat === 'crest') {
-        drawMarbleShowa(pc, MARBLES[0], 60, 34, 15);
-        drawVsOwnerRing(pc, 0, 60, 34, 15);
-        drawVsCrest(pc, pv.id, 60, 34, 15);
+    vsShopPrevs.forEach(({ cv, cat, id, w, h }) => {
+      const pc = cv.getContext('2d'), k = cv.width / w;
+      pc.setTransform(k, 0, 0, k, 0, 0);
+      pc.clearRect(0, 0, w, h);
+      if (cat === 'crest') {
+        drawMarbleShowa(pc, MARBLES[0], w / 2, h / 2, 13);
+        drawVsOwnerRing(pc, 0, w / 2, h / 2, 13);
+        drawVsCrest(pc, id, w / 2, h / 2, 13);
       } else {
-        const pos = tt => ({ x: 60 + 42 * Math.cos(tt * 2.1), y: 34 + 17 * Math.sin(tt * 4.2) });
-        const fake = { owner: 0, r: 7, trail: Array.from({ length: 10 }, (_, i) => pos(t - (9 - i) * 0.032)) };
-        drawVsTrail(pc, fake, pv.id);
-        const h = pos(t);
-        drawMarbleShowa(pc, MARBLES[0], h.x, h.y, 7);
+        const pos = tt => ({ x: w / 2 + (w / 2 - 12) * Math.cos(tt * 2.1), y: h / 2 + (h / 2 - 10) * Math.sin(tt * 4.2) });
+        const fake = { owner: 0, r: 6, trail: Array.from({ length: 10 }, (_, i) => pos(t - (9 - i) * 0.05)) };
+        drawVsTrail(pc, fake, id);
+        const p = pos(t);
+        drawMarbleShowa(pc, MARBLES[0], p.x, p.y, 6);
       }
     });
     vsShopRaf = requestAnimationFrame(vsShopTick);
   }
+  function lookCanvas(cat, id, w, h, k) {
+    const cv = document.createElement('canvas');
+    cv.width = w * k; cv.height = h * k;
+    vsShopPrevs.push({ cv, cat, id, w, h });
+    return cv;
+  }
+  // 買不到的款式：怎麼拿到
+  function lookHow(it) {
+    if (it.region != null) return L(`制霸「${regionShort(it.region)}」3 關送`, `「${regionShort(it.region)}」3台制覇で進呈`, `Clear all 3 in ${regionShort(it.region)}`);
+    if (it.starter) return L('新手包送', '初心者パックで進呈', 'In the Starter Pack');
+    if (it.week) return it.week === 1 ? L('本週名台第 1 名送', '今週の名台 1位で進呈', 'Finish #1 on the Weekly Table') : L(`本週名台前 ${it.week} 名送`, `今週の名台 ${it.week}位以内で進呈`, `Finish top ${it.week} on the Weekly Table`);
+    if (it.pass) return L('本月付費線滿階送', '今月のパス有料ライン最終段', 'Paid pass, final tier');
+    if (it.ach) return `${vsAchText(it.ach)}（${Math.min(vsAchProgress(it.ach.k), it.ach.n)}/${it.ach.n}）`;
+    if (it.rank != null) { const rt = LADDER_TIERS[it.rank]; return L(`升上「${rt.zh}」送`, `「${rt.ja}」昇格で進呈`, `Reach ${rt.en}`); }
+    return '';
+  }
   function renderVsShop() {
-    const el = vsShopEl;
+    const el = vsShopEl, $ = s => el.querySelector(s);
     walletRefresh(() => { if (vsShopOpen()) renderVsShop(); });
     updateHubKoban();
-    el.querySelector('.vs-shop-gems').innerHTML = walletOn()
-      ? `<i class="koban-mini"></i>` + L(`持有御用金 ${walletGold().toLocaleString()}　·　「2P」＝同一台手機雙人對戰時，藍方用的外觀`, `所持御用金 ${walletGold().toLocaleString()}　·　「2P」＝一台で二人対戦するときの青側`, `Koban ${walletGold().toLocaleString()} · "2P" = Blue side in same-device matches`)
-        + (walletState().code ? `<span class="vs-shop-code">${L('我的好友碼', '私のコード', 'My code')} <b>${walletState().code}</b><button type="button" class="vs-shop-friends">${L('好友名冊 ›', '友達名簿 ›', 'Friends ›')}</button></span>` : '')
-      : L(`持有金錠 ${save.gems}　·　「2P」＝同一台手機雙人對戰時，藍方用的外觀`, `所持金塊 ${save.gems}　·　「2P」＝一台で二人対戦するときの青側`, `Ingots ${save.gems} · "2P" = Blue side in same-device matches`);
-    { const fb = el.querySelector('.vs-shop-friends'); if (fb) fb.addEventListener('click', () => openFriends()); }
-    const body = el.querySelector('.vs-shop-body');
-    body.innerHTML = '';
     vsShopPrevs = [];
+    el.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
+    const cat = lookCat, base = VS_COS[cat][0].id, eq = save.vsCos.equip;
+    const sel = vsCosItem(cat, lookSel[cat] || eq[0][cat]), owned = vsCosOwned(cat, sel.id);
+    const coin = `<i class="pu ${walletOn() ? 'koban' : 'ingot'}"></i>`;
+
+    const names = { crest: L('珠紋', '玉紋', 'Crest'), trail: L('拖尾', '軌跡', 'Trail'), seal: L('落款', '落款', 'Seal'), title: L('頭銜', '称号', 'Title') };
+    const noren = $('.look-noren');
+    noren.innerHTML = '';
+    VS_COS_CATS.forEach(k => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = names[k]; b.className = k === cat ? 'on' : '';
+      b.setAttribute('aria-pressed', String(k === cat));
+      b.addEventListener('click', () => { lookCat = k; sfxWoodThud(); renderVsShop(); });
+      noren.appendChild(b);
+    });
+
+    // 舞台：珠紋放大轉光環、拖尾滿場飛、落款蓋在紙上、頭銜掛上名牌
+    const stage = $('.look-stage');
+    stage.innerHTML = ''; stage.className = `look-stage at-${cat}`;
+    const sealHtml = it => `<span class="hanko-seal vs-seal seal-${it.id}">${escHtml(L(it.zh, it.ja, it.en))}</span>`;
+    if (cat === 'crest' || cat === 'trail') stage.appendChild(lookCanvas(cat, sel.id, 120, 50, 8));
+    else if (cat === 'seal') {
+      stage.innerHTML = `<button type="button" class="look-paper" aria-label="${L('再蓋一次', 'もう一度押す', 'Stamp again')}">${sealHtml(sel)}</button>`;
+      stage.firstChild.addEventListener('click', () => { stage.firstChild.innerHTML = sealHtml(sel); sfxWoodThud(); });
+    } else stage.innerHTML = `<span class="look-plate">${vsTitleHtmlOf(sel)}<b>${escHtml(ladderName())}</b></span>`;
+
+    // 名字＋一顆主按鈕
+    const bar = $('.look-bar');
+    const pitch = { crest: L('印在你的珠子上', '玉に入る紋', 'Shown on your marble'), trail: L('珠子飛過的軌跡', '玉が残す軌跡', 'Follows your marble'), seal: L('贏了蓋在結算上', '勝つと結果に押される', 'Stamped when you win'), title: L('掛在名字前面', '名前の前に付く', 'Shown before your name') };
+    const buyable = !owned && sel.price != null;
+    bar.innerHTML = `<div class="look-name"><strong>${escHtml(L(sel.zh, sel.ja, sel.en))}</strong><span>${escHtml(owned || buyable ? pitch[cat] : lookHow(sel))}</span></div>`;
+    const btn = (html, cls, fn) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = `show-btn ${cls}`; b.innerHTML = html;
+      if (fn) b.addEventListener('click', fn); else b.disabled = true;
+      bar.appendChild(b);
+      return b;
+    };
+    if (buyable) {
+      const lack = sel.price - walletGold();
+      if (lack > 0) btn(`${L('還差', 'あと', 'Need')}<span class="cost">${coin}${lack.toLocaleString()}</span>`, 'ghost', () => { shopView = 'store'; renderHub(); hubContent.scrollTop = 0; });
+      else {
+        const b = btn(`${L('買下', '購入', 'Buy')}<span class="cost">${coin}${sel.price.toLocaleString()}</span>`, '', () => {
+          if (walletOn()) {
+            b.disabled = true;
+            walletDo('sp_buy', { p_item: `${cat}:${sel.id}` }, () => { save.vsCos.equip[0][cat] = sel.id; persist(); sfxChinJara(); }).then(() => renderVsShop());
+            return;
+          }
+          if (save.gems < sel.price || vsCosOwned(cat, sel.id)) return;
+          save.gems -= sel.price;
+          save.vsCos.owned.push(`${cat}:${sel.id}`);
+          save.vsCos.equip[0][cat] = sel.id;
+          persist(); sfxChinJara(); renderHub();
+        });
+      }
+    } else if (owned) {
+      // 再按一次就拿下（換回預設款）；「2P」是同一台手機雙人對戰時藍方用的
+      [1, 0].forEach(i => {
+        const on = eq[i][cat] === sel.id, isBase = sel.id === base;
+        if (i && isBase && on) return; // 藍方本來就是預設款，不必給按鈕
+        const txt = i ? '2P' : on ? (isBase ? L('使用中', '使用中', 'In use') : L('拿下', '外す', 'Remove')) : L('換上', '使う', 'Use');
+        const b = btn(txt, `${i ? 'two' : ''} ${on ? (i ? 'lit' : 'worn') : i ? 'ghost' : ''}`, on && isBase ? null : () => {
+          eq[i][cat] = on ? base : sel.id;
+          persist(); sfxWoodThud();
+          if (i) { const now = vsCosItem(cat, eq[1][cat]); walletToast(L(`同機雙人時，藍方用「${now.zh}」`, `一台で二人対戦：青側は「${now.ja}」`, `Same-device match: Blue uses ${now.en}`)); }
+          renderVsShop();
+        });
+        if (i) b.setAttribute('aria-label', L('同機雙人時給藍方用', '二人対戦の青側で使う', 'Use for Blue in same-device matches'));
+        b.setAttribute('aria-pressed', String(on));
+      });
+    } else bar.insertAdjacentHTML('beforeend', `<span class="look-lock">${uiIcon('lock')}</span>`);
+
+    // 貨盤
+    const tray = $('.look-tray');
+    tray.className = `look-tray of-${cat}`; tray.innerHTML = '';
+    VS_COS[cat].forEach(it => {
+      const own = vsCosOwned(cat, it.id), on = eq[0][cat] === it.id;
+      if (it.pass && !own && it.pass !== passSeason().m) return; // 通行證頭銜：沒拿到的只列當月那一款
+      if (it.region != null && !own && it.region !== nextRegionTarget()) return; // 制霸頭銜：沒拿到的只列下一個要打的地區
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `look-cell${it.id === sel.id ? ' sel' : ''}${on ? ' on' : ''}${own ? ' own' : ''}`;
+      b.setAttribute('aria-label', L(it.zh, it.ja, it.en));
+      const pic = document.createElement('span');
+      pic.className = 'look-pic';
+      if (cat === 'crest') pic.appendChild(lookCanvas(cat, it.id, 46, 46, 4));
+      else if (cat === 'trail') pic.appendChild(lookCanvas(cat, it.id, 52, 38, 5));
+      else if (cat === 'seal') pic.innerHTML = sealHtml(it);
+      else pic.innerHTML = vsTitleHtmlOf(it) || `<em class="look-none">${escHtml(L(it.zh, it.ja, it.en))}</em>`;
+      b.appendChild(pic);
+      b.insertAdjacentHTML('beforeend', `<u>${on ? L('使用中', '使用中', 'In use') : own ? L('已有', '所持', 'Owned') : it.price != null ? `${coin}${it.price.toLocaleString()}` : uiIcon('lock')}</u>`);
+      b.addEventListener('click', () => { lookSel[cat] = it.id; renderVsShop(); });
+      tray.appendChild(b);
+    });
     if (walletOn() && walletTest()) {
       const tg = document.createElement('button');
-      tg.type = 'button'; tg.className = 'enamel-btn secondary vs-shop-testgold';
+      tg.type = 'button'; tg.className = 'show-btn ghost look-test';
       tg.textContent = L('試玩期間：領 1,000 御用金', '試遊期間：御用金 1,000 を受け取る', 'Test period: get 1,000 Koban');
       tg.addEventListener('click', () => walletDo('sp_test_gold', null, () => { sfxChinJara(); renderVsShop(); }));
-      body.appendChild(tg);
+      tray.appendChild(tg);
     }
-    const catName = { crest: L('珠紋', '玉紋', 'Crest'), trail: L('拖尾', '軌跡', 'Trail'), seal: L('勝利落款', '勝利の落款', 'Victory Seal'), title: L('頭銜', '称号', 'Title') };
-    const catPitch = {
-      crest: '',
-      trail: L('珠子飛過留下的軌跡', '玉が通ったあとの軌跡', 'The streak your marble leaves behind'),
-      seal: L('贏的時候蓋在結算畫面上，對手也看得到', '勝ったとき結果画面に押される。相手にも見える', 'Stamped on the result screen when you win. Your opponent sees it too'),
-      title: L('掛在名札前面：大廳、排行榜、對戰名條都看得到', '名札の前に付く。ロビー・番付・対戦で表示', 'Shown before your name in the lobby, ranking and matches')
-    };
-    VS_COS_CATS.forEach(cat => {
-      const h = document.createElement('h3');
-      h.className = 'vs-shop-cat';
-      h.innerHTML = `${catName[cat]}${catPitch[cat] ? `<small>${catPitch[cat]}</small>` : ''}`;
-      body.appendChild(h);
-      const grid = document.createElement('div');
-      grid.className = 'vs-shop-grid';
-      VS_COS[cat].forEach(it => {
-        const owned = vsCosOwned(cat, it.id);
-        if (it.pass && !owned && it.pass !== passSeason().m) return; // 通行證頭銜：沒拿到的只列當月那一款
-        if (it.region != null && !owned && it.region !== nextRegionTarget()) return; // 制霸頭銜：沒拿到的只列下一個要打的地區
-        const card = document.createElement('div');
-        const mine = save.vsCos.equip[0][cat] === it.id;
-        card.className = `vs-shop-item ${owned ? 'owned' : ''} ${mine ? 'equipped' : ''} ${it.price >= 3500 || it.rank != null || it.ach || it.pass || it.starter || it.region != null ? 'deluxe' : ''}`;
-        const prev = document.createElement('div');
-        prev.className = `vs-shop-prev prev-${cat}`;
-        if (cat === 'seal') {
-          const sl = document.createElement('span');
-          sl.className = `hanko-seal vs-seal seal-${it.id}`;
-          sl.textContent = L(it.zh, it.ja, it.en);
-          prev.appendChild(sl);
-          prev.title = L('點一下重蓋', 'タップで押し直す', 'Tap to stamp again');
-          prev.addEventListener('click', () => { sl.className = 'hanko-seal'; void sl.offsetWidth; sl.className = `hanko-seal vs-seal seal-${it.id}`; sfxWoodThud(); });
-        } else if (cat === 'title') {
-          const tp = document.createElement('span');
-          tp.className = 'vs-title-prev';
-          tp.innerHTML = `${vsTitleHtmlOf(it)}<b>${escHtml(ladderName())}</b>`;
-          prev.appendChild(tp);
-        } else {
-          const cv = document.createElement('canvas');
-          cv.width = 240; cv.height = 136;
-          prev.appendChild(cv);
-          vsShopPrevs.push({ cv, cat, id: it.id });
-        }
-        if (it.price >= 3500) { const tag = document.createElement('i'); tag.className = 'vs-shop-tag'; tag.textContent = L('上等', '上等', 'DELUXE'); prev.appendChild(tag); }
-        card.appendChild(prev);
-        const nm = document.createElement('span');
-        nm.className = 'vs-shop-name';
-        nm.textContent = L(it.zh, it.ja, it.en);
-        card.appendChild(nm);
-        const act = document.createElement('div');
-        act.className = 'vs-shop-act';
-        if (!owned && it.region != null) {
-          const lk = document.createElement('span');
-          lk.className = 'vs-shop-rank';
-          lk.textContent = L(`制霸「${regionShort(it.region)}」3 關送`, `「${regionShort(it.region)}」3台制覇で進呈`, `Clear all 3 in ${regionShort(it.region)}`);
-          act.appendChild(lk);
-        } else if (!owned && it.starter) {
-          const lk = document.createElement('span');
-          lk.className = 'vs-shop-rank';
-          lk.textContent = L('新手包送', '初心者パックで進呈', 'In the Starter Pack');
-          act.appendChild(lk);
-        } else if (!owned && it.week) {
-          const lk = document.createElement('span');
-          lk.className = 'vs-shop-rank';
-          lk.textContent = it.week === 1 ? L('本週名台第 1 名送', '今週の名台 1位で進呈', 'Finish #1 on the Weekly Table') : L(`本週名台前 ${it.week} 名送`, `今週の名台 ${it.week}位以内で進呈`, `Finish top ${it.week} on the Weekly Table`);
-          act.appendChild(lk);
-        } else if (!owned && it.pass) {
-          const lk = document.createElement('span');
-          lk.className = 'vs-shop-rank';
-          lk.textContent = L('本月通行證付費線滿階送', '今月のパス有料ライン最終段', 'This month\'s paid pass, final tier');
-          act.appendChild(lk);
-        } else if (!owned && it.ach) {
-          const lk = document.createElement('span');
-          lk.className = 'vs-shop-rank';
-          lk.textContent = `${vsAchText(it.ach)}（${Math.min(vsAchProgress(it.ach.k), it.ach.n)}/${it.ach.n}）`;
-          act.appendChild(lk);
-        } else if (!owned && it.rank != null) {
-          const rt = LADDER_TIERS[it.rank];
-          const lk = document.createElement('span');
-          lk.className = 'vs-shop-rank';
-          lk.textContent = L(`升上「${rt.zh}」送`, `「${rt.ja}」昇格で進呈`, `Reach ${rt.en}`);
-          act.appendChild(lk);
-        } else if (!owned) {
-          const buy = document.createElement('button');
-          buy.type = 'button';
-          buy.className = 'enamel-btn primary';
-          buy.innerHTML = walletOn() ? `${L('購買', '購入', 'Buy')} <i class="koban-mini"></i>${it.price}` : `${L('購買', '購入', 'Buy')} ${it.price}`;
-          buy.disabled = walletGold() < it.price;
-          buy.addEventListener('click', () => {
-            if (walletOn()) {
-              buy.disabled = true;
-              walletDo('sp_buy', { p_item: `${cat}:${it.id}` }, () => { save.vsCos.equip[0][cat] = it.id; persist(); sfxChinJara(); }).then(() => renderVsShop());
-              return;
-            }
-            if (save.gems < it.price || vsCosOwned(cat, it.id)) return;
-            save.gems -= it.price;
-            save.vsCos.owned.push(`${cat}:${it.id}`);
-            save.vsCos.equip[0][cat] = it.id;
-            persist(); sfxChinJara(); renderHub();
-          });
-          act.appendChild(buy);
-        } else {
-          // 使用中的再按一次就拿下（換回該類的預設款）；「2P」是同一台手機雙人對戰時藍方用的
-          const base = VS_COS[cat][0].id;
-          [0, 1].forEach(i => {
-            const on = save.vsCos.equip[i][cat] === it.id;
-            const isBase = it.id === base;
-            const eb = document.createElement('button');
-            eb.type = 'button';
-            eb.className = `enamel-btn ${on ? 'active-eq' : 'secondary'} vs-shop-eq vs-shop-eq-${i}`;
-            eb.textContent = i === 0
-              ? (on ? (isBase ? L('使用中', '使用中', 'In use') : L('拿下', '外す', 'Remove')) : L('使用', '使う', 'Use'))
-              : (on && !isBase ? L('2P 拿下', '2P 外す', '2P off') : '2P');
-            eb.title = i === 0 ? L('自己用的外觀', '自分の装飾', 'Your own look') : L('同一台手機雙人對戰時，藍方用的外觀', '一台で二人対戦するときの青側', 'Blue side in same-device matches');
-            eb.disabled = on && isBase;
-            eb.setAttribute('aria-pressed', String(on));
-            eb.addEventListener('click', () => { save.vsCos.equip[i][cat] = on ? base : it.id; persist(); sfxWoodThud(); renderVsShop(); });
-            act.appendChild(eb);
-          });
-        }
-        card.appendChild(act);
-        grid.appendChild(card);
-      });
-      body.appendChild(grid);
-    });
     if (!vsShopRaf) vsShopRaf = requestAnimationFrame(vsShopTick);
   }
   // ===================== 對戰區塊結束 =====================
@@ -17598,129 +17556,191 @@
     startStage(0, 'campaign', true);
   });
 
+  // ===== 黑膠點唱機：上面一台唱盤、下面一架唱片；點封套就放上去聽 =====
+  // 封套上的地名（兩個字）與三樣樂器，取代原本的長說明
+  const SLEEVE = {
+    parlour_funk: [['銀座', '銀座', 'GINZA'], ['小號・鐵琴・三味線', 'トランペット・鉄琴・三味線', 'Trumpet, vibes, shamisen']],
+    asakusa_swing: [['淺草', '浅草', 'ASAKUSA'], ['銅管・貝斯・電風琴', 'ブラス・ベース・オルガン', 'Brass, bass, organ']],
+    neon_citypop: [['新宿', '新宿', 'SHINJUKU'], ['弱音小號・電鋼琴・吉他', 'トランペット・エレピ・ギター', 'Trumpet, Rhodes, guitar']],
+    ginza_bossa: [['琥珀', '琥珀', 'KOHAKU'], ['手風琴・吉他・小號', 'アコーディオン・ギター', 'Accordion, guitar, trumpet']],
+    kyoto_matsuri: [['祇園', '祇園', 'GION'], ['三味線・篠笛・太鼓', '三味線・篠笛・太鼓', 'Shamisen, flute, taiko']],
+    teito_boss: [['帝都', '帝都', 'TEITO'], ['薩克斯風・銅管・貝斯', 'サックス・ブラス・ベース', 'Sax, brass, bass']],
+    shonan_aor: [['湘南', '湘南', 'SHONAN'], ['吉他・薩克斯風・合成器', 'ギター・サックス・シンセ', 'Guitar, sax, synth']],
+    kamogawa_rain: [['鴨川', '鴨川', 'KAMO'], ['長笛・小提琴・古箏', 'フルート・バイオリン・箏', 'Flute, violin, koto']],
+    shibuya_soul: [['澀谷', '渋谷', 'SHIBUYA'], ['鋼琴・鐵琴・長笛', 'ピアノ・鉄琴・フルート', 'Piano, vibes, flute']],
+    hakone_lounge: [['箱根', '箱根', 'HAKONE'], ['尺八・鐵琴・電鋼琴', '尺八・鉄琴・エレピ', 'Shakuhachi, vibes, Rhodes']],
+  };
+  // 封套圖：100x100 的平塗剪影，左邊 24 留給地名書腰
+  function drawSleeveArt(c, id) {
+    const K = '#1d1410';
+    const R = (col, x, y, w, h) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+    const O = (col, x, y, r, a = 0, b = Math.PI * 2) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, a, b); c.fill(); };
+    const P = (col, ...p) => { c.fillStyle = col; c.beginPath(); for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.closePath(); c.fill(); };
+    const S = (col, w, d) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(new Path2D(d)); };
+    const F = (col, d) => { c.fillStyle = col; c.fill(new Path2D(d)); };
+    const rays = (col, x, y, n) => { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, b = a + Math.PI / n; P(col, x, y, x + Math.cos(a) * 150, y + Math.sin(a) * 150, x + Math.cos(b) * 150, y + Math.sin(b) * 150); } };
+    c.save(); c.beginPath(); c.rect(0, 0, 100, 100); c.clip();
+    if (id === 'parlour_funk') { // 鐘樓與放射光
+      R('#a82b24', 0, 0, 100, 100); rays('#c8463a', 62, 44, 12);
+      R(K, 34, 66, 66, 34); R(K, 46, 40, 32, 30); R(K, 52, 22, 20, 20); P(K, 49, 23, 62, 8, 75, 23);
+      O('#f0d078', 62, 49, 11); O('#fff6dd', 62, 49, 8); S(K, 2.2, 'M62 43V49L67 52');
+      for (let i = 0; i < 5; i++) R('#f0d078', 40 + i * 11, 76, 6, 13);
+    } else if (id === 'asakusa_swing') { // 大燈籠
+      R('#1c5e48', 0, 0, 100, 100); R('#f5dc8c', 24, 12, 76, 5); R(K, 24, 4, 76, 8);
+      F('#d8452f', 'M42 32C30 44 30 70 42 82H82C94 70 94 44 82 32Z');
+      S('#8e2418', 2, 'M35 45H89M33 57H91M35 69H89');
+      R(K, 44, 25, 36, 8); R(K, 44, 81, 36, 8); R('#f5dc8c', 60, 89, 4, 11); R(K, 53, 41, 18, 32); R('#f5dc8c', 56, 45, 12, 3); R('#f5dc8c', 56, 53, 12, 3); R('#f5dc8c', 60.5, 45, 3, 24);
+    } else if (id === 'neon_citypop') { // 霓虹夜街
+      R('#16243f', 0, 0, 100, 100); O('#f4c9d6', 72, 26, 13); O('#16243f', 66, 22, 11);
+      R('#0b1222', 24, 50, 18, 50); R('#0b1222', 46, 36, 18, 64); R('#0b1222', 70, 46, 28, 54);
+      [[28, 56], [34, 56], [28, 66], [51, 60], [57, 68], [51, 76], [76, 70], [88, 78], [82, 62]].forEach(([x, y]) => R('#f5dc8c', x, y, 4, 5));
+      S('#ff6a9b', 3, 'M50 42H60V54H50Z'); S('#5fe0d0', 3, 'M75 52H93'); S('#5fe0d0', 3, 'M33 72V90'); S('#ff6a9b', 3, 'M77 90H93');
+    } else if (id === 'ginza_bossa') { // 咖啡杯
+      R('#d8a24a', 0, 0, 100, 100); O('#eec77c', 62, 48, 34);
+      S('#fff3d6', 4, 'M52 38C46 30 58 26 52 16M66 38C60 30 72 26 66 16');
+      F('#5b2d14', 'M38 46H80C80 66 74 76 59 76S38 66 38 46Z'); S('#5b2d14', 5, 'M79 51C92 50 90 66 75 66');
+      F('#2b140a', 'M30 80H88C82 88 36 88 30 80Z'); R('#f0d078', 43, 53, 32, 3);
+    } else if (id === 'kyoto_matsuri') { // 花火與團扇
+      R('#4b1f3d', 0, 0, 100, 100);
+      const burst = (x, y, r, col) => { for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; S(col, 2, `M${x + Math.cos(a) * r * 0.35} ${y + Math.sin(a) * r * 0.35}L${x + Math.cos(a) * r} ${y + Math.sin(a) * r}`); } };
+      burst(46, 24, 16, '#f7c948'); burst(83, 20, 11, '#8fe0d4');
+      R('#e9c48a', 59, 80, 6, 20); O('#fff3e4', 62, 62, 25); O('#e0506f', 62, 62, 14); S('#c99a5c', 2, 'M62 87V76');
+    } else if (id === 'teito_boss') { // 怪盜與月
+      R('#23282e', 0, 0, 100, 100); O('#f0d078', 62, 46, 32);
+      R(K, 48, 14, 28, 22); R('#a82b24', 48, 29, 28, 5); R(K, 38, 35, 48, 6);
+      F('#f1dcc0', 'M49 41H75V50C75 60 69 66 62 66S49 60 49 50Z'); F(K, 'M47 44H77V49C77 55 66 55 62 50C58 55 47 55 47 49Z'); O('#fff', 55, 48, 2.4); O('#fff', 69, 48, 2.4);
+      F(K, 'M24 100C28 76 42 68 52 64L62 74L72 64C82 68 96 76 100 100Z'); P('#a82b24', 62, 74, 53, 69, 53, 80); P('#a82b24', 62, 74, 71, 69, 71, 80);
+    } else if (id === 'shonan_aor') { // 夕陽海面與椰子樹
+      R('#f58a4b', 0, 0, 100, 100); R('#f9b95c', 0, 0, 100, 26); O('#fff0a3', 64, 56, 24); R('#0e7490', 0, 60, 100, 40);
+      [[50, 66, 30], [56, 74, 24], [46, 82, 34]].forEach(([x, y, w]) => R('#fde9a0', x, y, w, 3));
+      S(K, 4, 'M36 100C38 74 40 56 46 34'); [['M46 34C36 24 30 30 28 38'], ['M46 34C40 20 32 18 26 22'], ['M46 34C50 20 60 18 66 24'], ['M46 34C58 28 64 34 66 42']].forEach(([d]) => S(K, 5, d));
+    } else if (id === 'kamogawa_rain') { // 雨中紙傘
+      R('#1f5d5a', 0, 0, 100, 100); [[30, 8], [44, 2], [60, 8], [76, 2], [92, 10], [34, 66], [92, 64], [84, 82], [40, 86]].forEach(([x, y]) => S('#9fd0c6', 1.8, `M${x} ${y}L${x - 4} ${y + 13}`));
+      F('#c8463a', 'M28 56C32 32 48 22 62 22S92 32 96 56Z'); S('#8e2418', 2, 'M62 22L44 56M62 22V56M62 22L80 56'); S('#f3e6cb', 3, 'M34 45C48 37 76 37 90 45');
+      S(K, 4, 'M62 16V90'); R('#17403f', 24, 90, 76, 10);
+    } else if (id === 'shibuya_soul') { // 黃昏與鋼琴鍵
+      R('#e8793a', 0, 0, 100, 100); R('#c9502b', 0, 44, 100, 56); O('#ffe08a', 62, 44, 20, Math.PI, 0);
+      R('#5a1f14', 24, 34, 12, 30); R('#5a1f14', 84, 26, 16, 38); R('#5a1f14', 38, 46, 10, 18); R('#5a1f14', 74, 44, 10, 20);
+      R(K, 24, 62, 76, 38); for (let i = 0; i < 6; i++) R('#fff3dc', 26 + i * 12.4, 66, 11, 34); [0, 1, 3, 4].forEach(i => R(K, 34.5 + i * 12.4, 66, 7, 19));
+    } else { // 箱根：山與湯煙
+      R('#2c5347', 0, 0, 100, 100); O('#f3e6cb', 80, 20, 8); P('#16302a', 22, 62, 62, 18, 102, 62); P('#f3e6cb', 50, 31, 62, 18, 74, 31, 67, 36, 62, 31, 56, 37);
+      S('#d8f3e6', 4.5, 'M46 64C38 54 52 50 46 40M62 64C54 54 68 50 62 42M78 64C70 54 84 50 78 40');
+      F('#b98a4e', 'M30 66H94L88 94H36Z'); S('#5b3a1c', 2.5, 'M32 74H92M34 84H90M48 67L50 93M62 67V93M76 67L74 93');
+    }
+    c.restore();
+  }
+
+  let jukeBuilt = '';
+  const jukeName = rec => {
+    const s = L(rec.name, rec.ja, rec.en), m = /^(.+?)\s*[·・]\s*(.+)$/.exec(s);
+    return m ? [m[1], m[2]] : ['', s];
+  };
+  function buildJukeShelf() {
+    jukeBuilt = save.settings.lang;
+    jukeboxList.innerHTML = '';
+    RECORDS.forEach(rec => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'sleeve'; b.dataset.rec = rec.id;
+      b.style.setProperty('--lab', rec.labelCol); b.style.setProperty('--ring', rec.ringCol);
+      b.innerHTML = `<i class="sleeve-disc"></i><span class="sleeve-face"><canvas width="216" height="216"></canvas><em>${escHtml(L(...SLEEVE[rec.id][0]))}</em></span><u></u>`;
+      const c = b.querySelector('canvas').getContext('2d');
+      c.scale(2.16, 2.16);
+      drawSleeveArt(c, rec.id);
+      b.addEventListener('click', () => pickRecord(rec));
+      jukeboxList.appendChild(b);
+    });
+  }
+  // 已有的唱片：點了直接換上；沒買的：點了試聽，再點一次停
+  function pickRecord(rec) {
+    const cur = activeRecord();
+    if (!(save.unlockedRecords || ['parlour_funk']).includes(rec.id)) toggleRecordPreview(rec.id);
+    else if (cur.id === rec.id && save.settings.bgm) return;
+    else equipRecord(rec);
+    renderJukeboxList();
+  }
+  function equipRecord(rec) {
+    previewRecordId = null;
+    save.equippedRecord = rec.id;
+    save.settings.bgm = true;
+    persist();
+    updateAudioButtons();
+    initBgmSource();
+    if (!run) renderHub();
+  }
+  function buyRecord() {
+    const rec = activeRecord(), un = save.unlockedRecords || (save.unlockedRecords = ['parlour_funk']);
+    if (un.includes(rec.id) || save.gems < rec.price) return;
+    save.gems -= rec.price;
+    un.push(rec.id);
+    sfxChinJara();
+    equipRecord(rec);
+    hubGemsEl.textContent = save.gems;
+    renderJukeboxList();
+  }
+  // 唱盤上的播放／停止：停就是整個安靜下來，試聽也一起停
+  function toggleJukePower() {
+    const on = save.settings.bgm || !!previewRecordId;
+    const wasPreview = !!previewRecordId;
+    previewRecordId = null;
+    save.settings.bgm = !on;
+    persist();
+    updateAudioButtons();
+    if (wasPreview) initBgmSource();
+    syncBgmLoop();
+    renderJukeboxList();
+  }
+
   function renderJukeboxList() {
     if (!jukeboxList) return;
-    if (jukeboxTitle) jukeboxTitle.textContent = L('昭和黑膠點唱機', '昭和レコードジューク', 'Showa Vinyl Jukebox');
-    if (jukeboxBgmToggle) {
-      jukeboxBgmToggle.textContent = save.settings.bgm
-        ? L('配樂：開啟', 'BGM：入', 'BGM: ON')
-        : L('配樂：關閉', 'BGM：切', 'BGM: OFF');
+    if (jukeBuilt !== save.settings.lang || !jukeboxList.firstChild) buildJukeShelf();
+    const $ = id => document.getElementById(id);
+    const rec = activeRecord(), owned = save.unlockedRecords || ['parlour_funk'], has = owned.includes(rec.id);
+    const on = !!(save.settings.bgm || previewRecordId), vol = save.settings.bgmVol ?? 80;
+    jukeboxTitle.textContent = L('黑膠點唱機', 'レコード喫茶', 'Jukebox');
+    setWood(jukeboxTitle);
+    $('jukeDeck').style.setProperty('--wood-back', `url(${woodTexture('back')})`);
+    $('jukeShelf').style.setProperty('--wood-back', `url(${woodTexture('back')})`);
+    jukeboxGemsVal.textContent = save.gems;
+    jukeboxVolRange.value = String(vol);
+    jukeboxVolRange.setAttribute('aria-label', L('音量', '音量', 'Volume'));
+    jukeboxVolVal.textContent = vol;
+    // 並存模式會把唱片靜音，先說一聲，免得玩家以為壞掉
+    const mix = $('jukeMix');
+    mix.classList.toggle('hidden', !(save.settings.mixAudio && !audioSessionSupported()));
+    mix.textContent = L('與手機音樂並存中：唱片只有試聽會響', '他アプリの音楽と共存中：レコードは試聴のみ', 'Phone music mode: records only play as previews');
+
+    // 唱盤：換片才重播落片動畫，其他更新不打斷轉動
+    const deck = $('jukeDeck'), plat = $('jukePlatter');
+    deck.classList.toggle('on', on);
+    if (plat.dataset.rec !== rec.id) {
+      plat.dataset.rec = rec.id;
+      plat.classList.remove('drop'); void plat.offsetWidth; plat.classList.add('drop');
     }
-    if (jukeboxGemsVal) jukeboxGemsVal.textContent = `${L('金錠', '金塊', 'Ingots')} ${save.gems}`;
-    if (jukeboxVolRange) jukeboxVolRange.value = String(save.settings.bgmVol ?? 80);
-    if (jukeboxVolVal) jukeboxVolVal.textContent = `${save.settings.bgmVol ?? 80}%`;
+    plat.style.setProperty('--lab', rec.labelCol); plat.style.setProperty('--ring', rec.ringCol);
+    $('jukeLabel').textContent = L(...SLEEVE[rec.id][0]);
+    const [place, tune] = jukeName(rec);
+    $('jukeInfo').innerHTML = `${place ? `<small>${escHtml(place)}</small>` : ''}<strong>${escHtml(tune)}</strong>${L(...SLEEVE[rec.id][1]).split(/・|, /).map(s => `<span>${escHtml(s)}</span>`).join('')}`;
+    const pw = L(on ? '停止' : '播放', on ? '停止' : '再生', on ? 'Stop' : 'Play');
+    jukeboxBgmToggle.innerHTML = `<i class="${on ? 'ja-stop' : 'ja-play'}"></i>`;
+    jukeboxBgmToggle.setAttribute('aria-label', pw);
+    plat.setAttribute('aria-label', pw);
 
-    const unlocked = save.unlockedRecords || ['parlour_funk'];
-    // 裝著的唱片（不看試聽中的那首）
-    const eqId = (RECORDS.find(r => r.id === save.equippedRecord) || RECORDS[0]).id;
-    jukeboxList.innerHTML = '';
-    // 並存模式會把唱片靜音，先在點唱機頂端說一聲，免得玩家以為壞掉
-    if (save.settings.mixAudio && !audioSessionSupported()) {
-      const note = document.createElement('div');
-      note.className = 'jukebox-mix-note';
-      note.textContent = L('「與手機音樂並存」開啟中：唱片只在試聽時播放。可到設定關閉',
-        '現在は「他アプリの音楽と共存」モード：レコードは試聴時のみ鳴り、普段は音声を奪わない合成BGMです。設定でオフにできます。',
-        'Mix-with-phone-music mode is on: records only sound while previewing. Turn it off in Settings.');
-      jukeboxList.appendChild(note);
-    }
-    RECORDS.forEach(rec => {
-      const owned = unlocked.includes(rec.id);
-      const eq = eqId === rec.id;
-      const isPrev = previewRecordId === rec.id;
-      const isPlaying = (eq && !previewRecordId) || isPrev;
-
-      // 兩層：上層 唱片｜曲名與說明｜試聽鈕（固定大小，不會被擠）；下層 狀態文字＋按鈕
-      const row = document.createElement('div');
-      row.className = `jukebox-row${isPlaying ? ' playing' : ''}${owned ? ' owned' : ''}${isPrev ? ' previewing' : ''}`;
-      const disc = document.createElement('div');
-      disc.className = 'jukebox-disc';
-      const cv = document.createElement('canvas');
-      cv.width = 88; cv.height = 88;
-      const dc = cv.getContext('2d');
-      dc.scale(2, 2);
-      drawVinylRecord(dc, rec, 22, 22, 20);
-      disc.appendChild(cv);
-      row.appendChild(disc);
-
-      // 說明文字開頭本來就寫了 BPM，拿掉免得跟 BPM 標籤重複
-      const descTxt = String(L(rec.desc, rec.jaDesc, rec.enDesc)).replace(/^\s*\d+\s*BPM\s*/i, '');
-      const meta = document.createElement('div');
-      meta.className = 'jukebox-meta';
-      meta.innerHTML = `<strong>${L(rec.name, rec.ja, rec.en)}</strong><span><em class="jukebox-bpm">${rec.bpm} BPM</em>${descTxt}</span>`;
-      row.appendChild(meta);
-
-      const acts = document.createElement('div');
-      acts.className = 'jukebox-acts';
-      const note = document.createElement('span');
-      note.className = 'jukebox-note';
-      acts.appendChild(note);
-      if (owned && eq && previewRecordId) {
-        note.textContent = L('目前的配樂（試聽結束後繼續播）', '現在の BGM（試聴後に再開）', 'Current BGM (resumes after preview)');
-      } else if (owned && eq) {
-        note.classList.add('now');
-        note.innerHTML = save.settings.bgm
-          ? `<i class="jukebox-eq" aria-hidden="true"><b></b><b></b><b></b></i>${L('播放中', '再生中', 'Playing')}`
-          : L('使用中（配樂關閉）', '選択中（BGM オフ）', 'Selected (BGM off)');
-      } else if (owned) {
-        note.textContent = L('已收藏', '所持', 'Owned');
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'enamel-btn secondary';
-        btn.textContent = L('換這首', '選曲', 'Select');
-        btn.addEventListener('click', () => {
-          previewRecordId = null;
-          save.equippedRecord = rec.id;
-          save.settings.bgm = true;
-          persist();
-          updateAudioButtons();
-          initBgmSource();
-          renderJukeboxList();
-        });
-        acts.appendChild(btn);
-      } else {
-        const prevBtn = document.createElement('button');
-        prevBtn.type = 'button';
-        prevBtn.className = `jukebox-audition${isPrev ? ' on' : ''}`;
-        prevBtn.innerHTML = isPrev ? '<i class="ja-stop"></i>' : '<i class="ja-play"></i>';
-        prevBtn.title = isPrev ? L('停止試聽', '試聴停止', 'Stop preview') : L('試聽', '試聴', 'Preview');
-        prevBtn.setAttribute('aria-label', prevBtn.title);
-        prevBtn.addEventListener('click', () => {
-          toggleRecordPreview(rec.id);
-          renderJukeboxList();
-        });
-        row.insertBefore(prevBtn, meta.nextSibling);
-
-        if (isPrev) { note.classList.add('now'); note.innerHTML = `<i class="jukebox-eq" aria-hidden="true"><b></b><b></b><b></b></i>${L('試聽中', '試聴中', 'Previewing')}`; }
-        else note.textContent = L('買了就能當配樂', '購入で BGM に', 'Buy to use as BGM');
-
-        const buyBtn = document.createElement('button');
-        buyBtn.type = 'button';
-        buyBtn.className = 'enamel-btn primary jukebox-buy';
-        buyBtn.innerHTML = `${L('購買', '購入', 'Buy')}<i class="jukebox-ingot" aria-hidden="true"></i><b>${rec.price}</b>`;
-        buyBtn.disabled = save.gems < rec.price;
-        if (buyBtn.disabled) buyBtn.title = L('金錠不足', '金塊不足', 'Not enough ingots');
-        buyBtn.addEventListener('click', () => {
-          if (save.gems >= rec.price) {
-            previewRecordId = null;
-            save.gems -= rec.price;
-            if (!save.unlockedRecords) save.unlockedRecords = ['parlour_funk'];
-            save.unlockedRecords.push(rec.id);
-            save.equippedRecord = rec.id;
-            save.settings.bgm = true;
-            persist();
-            sfxChinJara();
-            updateAudioButtons();
-            initBgmSource();
-            renderJukeboxList();
-            hubGemsEl.textContent = save.gems;
-            if (!run) renderHub();
-          }
-        });
-        acts.appendChild(buyBtn);
-      }
-      row.appendChild(acts);
-      jukeboxList.appendChild(row);
+    jukeboxList.querySelectorAll('.sleeve').forEach(b => {
+      const r = RECORDS.find(q => q.id === b.dataset.rec), mine = owned.includes(r.id), eq = save.equippedRecord === r.id;
+      b.classList.toggle('out', r.id === rec.id);
+      b.classList.toggle('own', mine);
+      const tag = b.querySelector('u');
+      tag.className = mine ? (eq ? 'now' : 'hidden') : '';
+      tag.innerHTML = mine ? L('使用中', '使用中', 'In use') : `<i class="jukebox-ingot"></i>${r.price}`;
+      b.setAttribute('aria-label', `${L(r.name, r.ja, r.en)}${mine ? '' : ` ${r.price}`}`);
     });
+
+    const buy = $('jukeBuy'), lack = rec.price - save.gems;
+    buy.disabled = has || lack > 0;
+    buy.classList.toggle('worn', has);
+    buy.innerHTML = has ? L('使用中', '使用中', 'In use')
+      : `${lack > 0 ? L('還差', 'あと', 'Need') : L('買下', '購入', 'Buy')}<span class="cost"><i class="jukebox-ingot"></i>${lack > 0 ? lack : rec.price}</span>`;
+    closeMusicBtn.textContent = L('返回', '戻る', 'Back');
   }
 
   function openMusicModal() {
@@ -17730,19 +17750,13 @@
 
   if (musicMenuBtn) musicMenuBtn.addEventListener('click', openMusicModal);
   if (signVinylBtn) signVinylBtn.addEventListener('click', openMusicModal);
-  if (jukeboxBgmToggle) {
-    jukeboxBgmToggle.addEventListener('click', () => {
-      save.settings.bgm = !save.settings.bgm;
-      persist();
-      updateAudioButtons();
-      syncBgmLoop();
-      renderJukeboxList();
-    });
-  }
+  jukeboxBgmToggle.addEventListener('click', toggleJukePower);
+  document.getElementById('jukePlatter').addEventListener('click', toggleJukePower);
+  document.getElementById('jukeBuy').addEventListener('click', buyRecord);
   if (jukeboxVolRange) {
     jukeboxVolRange.addEventListener('input', () => {
       save.settings.bgmVol = Number(jukeboxVolRange.value);
-      if (jukeboxVolVal) jukeboxVolVal.textContent = `${save.settings.bgmVol}%`;
+      jukeboxVolVal.textContent = save.settings.bgmVol;
       if (bgmVolRange) bgmVolRange.value = String(save.settings.bgmVol);
       if (bgmVolVal) bgmVolVal.textContent = `${save.settings.bgmVol}%`;
       applyBgmDeckVolumes();
@@ -17767,7 +17781,7 @@
     settingsModal.classList.remove('hidden');
   });
   closeSettingsBtn.addEventListener('click', () => settingsModal.classList.add('hidden'));
-  [[settingsModal, closeSettingsBtn], [musicModal, closeMusicBtn], [guideModal, closeGuideBtn], [netModal, netCloseBtn]].forEach(([m, btn]) => addModalBack(m, () => btn.click()));
+  [[settingsModal, closeSettingsBtn], [guideModal, closeGuideBtn], [netModal, netCloseBtn]].forEach(([m, btn]) => addModalBack(m, () => btn.click()));
   // 名札彈窗：沒改名就直接返回；第一次取名還沒有名字時用預設名
   addModalBack(nameModal, () => { if (save.playerName) nameModal.classList.add('hidden'); else submitPlayerName(); });
   const accountRow = document.getElementById('accountRow');

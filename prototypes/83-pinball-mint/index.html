@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700&family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+SC:wght@700;900&family=Noto+Serif+TC:wght@700;900&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=121" />
+  <link rel="stylesheet" href="./style.css?v=122" />
   <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 </head>
 <body>
@@ -240,18 +240,27 @@
       </div>
 
       <!-- 昭和黑膠點唱機彈窗 -->
-      <div id="musicModal" class="modal hidden">
-        <div class="modal-card">
-          <div class="hanko-seal">曲目</div>
-          <h2 id="jukeboxTitle">昭和黑膠點唱機</h2>
-          <div class="jukebox-ctrl-row">
-            <button id="jukeboxBgmToggle" class="inline-tag-btn" type="button">配樂：開啟</button>
-            <span id="jukeboxGemsVal" class="jukebox-gems">金錠 120</span>
-            <span class="jukebox-vol-wrap"><span>音量</span> <input id="jukeboxVolRange" class="showa-range" type="range" min="0" max="100" value="80" /> <strong id="jukeboxVolVal">80%</strong></span>
+      <div id="musicModal" class="modal show-modal hidden">
+        <div class="show-tray juke">
+          <div class="juke-purse"><i class="jukebox-ingot"></i><b id="jukeboxGemsVal">0</b></div>
+          <h2 id="jukeboxTitle" class="draft-sign">黑膠點唱機</h2>
+          <div id="jukeDeck" class="juke-deck">
+            <div class="juke-top">
+              <button id="jukePlatter" class="juke-platter" type="button"><span class="juke-disc"><b id="jukeLabel"></b></span></button>
+              <i class="juke-arm" aria-hidden="true"></i>
+              <div id="jukeInfo" class="juke-info"></div>
+            </div>
+            <div class="juke-ctrl">
+              <button id="jukeboxBgmToggle" class="juke-play" type="button"></button>
+              <input id="jukeboxVolRange" class="showa-range" type="range" min="0" max="100" value="80" />
+              <strong id="jukeboxVolVal">80</strong>
+            </div>
           </div>
-          <div id="jukeboxList" class="jukebox-list"></div>
-          <div class="modal-actions" style="margin-top:8px;">
-            <button id="closeMusicBtn" class="enamel-btn primary" type="button">關閉</button>
+          <p id="jukeMix" class="juke-mix hidden"></p>
+          <div id="jukeShelf" class="juke-shelf"><div id="jukeboxList" class="juke-sleeves"></div></div>
+          <div class="show-actions">
+            <button id="closeMusicBtn" class="show-btn ghost" type="button">返回</button>
+            <button id="jukeBuy" class="show-btn" type="button"></button>
           </div>
         </div>
       </div>
@@ -484,6 +493,6 @@
   <script src="./net-config.js?v=3"></script>
   <script src="./portraits.js?v=2"></script>
   <script src="./story-art.js?v=2"></script>
-  <script src="./game.js?v=172"></script>
+  <script src="./game.js?v=173"></script>
 </body>
 </html>
