@@ -3845,39 +3845,40 @@ html[data-lang="en"] .brass-tabs.bottom-tabs .b-tab.active, html[data-lang="ja"]
 .parlor-mode-locked { grid-column: 1 / -1; padding: 5px 8px; font-size: 11px; text-align: center; color: #6b5440; border: 1.5px dashed #b59b76; }
 .hf-head span b { font-family: var(--font-display); letter-spacing: 0.08em; color: var(--crimson); }
 
-/* 關卡列表：卡片只留產地、入場、名物；首波、波數、首領規則點卡片才展開 */
-/* 關卡列表（2026-12-13 使用者回報「第三關排版跑掉」）：
-   原本前兩關擠成兩欄、第三關（首領關）單獨整排通欄，寬度一變，標題與名物標籤就折成好幾行。
-   改成三張一律整排：上面標題列，下面「小盤面＋說明」靠左、進台按鈕靠右，三張長得一樣。 */
-.hub-content.stages-layout .stage-card-compact { grid-column: 1 / -1; }
-.stage-card-compact .showa-card-inner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "title title" "mid btn";
-  column-gap: 8px;
-  row-gap: 3px;
-  align-items: center;
-}
-.stage-card-compact .card-title-row { grid-area: title; }
-.stage-card-compact .card-mid { grid-area: mid; align-items: flex-start; }
-.stage-card-compact .card-info { flex: 1; min-width: 0; }
-.stage-card-compact > .showa-card-inner > .enamel-btn {
-  grid-area: btn;
-  width: auto;
-  min-width: 108px;
-  max-width: 40vw;
-  align-self: stretch;
-  white-space: normal;
-}
-.stages-layout .stage-card-compact .mini-board-cv { max-height: 62px; }
-.stage-card-compact .artifact-drop-pill { display: block; width: fit-content; max-width: 100%; }
-.stage-card-compact .card-mid { cursor: pointer; }
-.stage-card-compact .card-more { display: none; font-size: 10.5px; color: #6b5440; }
-.stage-card-compact.expanded .card-more { display: block; }
-.stage-card-compact .card-info::after { content: '▾'; display: block; font-size: 10px; line-height: 1; color: #a08a6a; }
-.stage-card-compact.expanded .card-info::after { content: '▴'; }
-.stage-card-compact .card-boss-line { color: var(--crimson); font-weight: 700; }
-.hub-content:not(.mode-layout) > .chapter-vista-card .vista-caption-bar small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 關卡列表（2026-12-15 精簡文字）：縮圖＋關名＋開始鈕，規則、帳單、獎金、名物點卡片才展開。三張一律整排 */
+.hub-content.stages-layout .stage-card-compact { grid-column: 1 / -1; cursor: pointer; }
+.stage-card-compact .showa-card-inner { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 8px; align-items: center; padding: 8px 7px; }
+.stages-layout .stage-card-compact .mini-board-cv { width: 46px; height: 59px; max-height: none; }
+.stage-main h3 { margin: 0; font-size: 15px; font-weight: 900; line-height: 1.3; }
+.stage-no { display: inline-block; min-width: 20px; margin-right: 5px; padding: 0 2px; font-size: 13px; text-align: center; color: #f7ebd2; background: #4a2a1a; }
+.boss-card .stage-no { background: var(--crimson); }
+.stage-chips { display: flex; align-items: center; gap: 8px; min-height: 24px; margin-top: 5px; font-size: 13px; font-weight: 800; color: #5a3c24; }
+.stage-chips span { display: inline-flex; align-items: center; gap: 3px; }
+.stage-chips .ui-ico { width: 16px; height: 16px; }
+.stage-chips .boss { color: var(--crimson); }
+.stage-chips .keepsake-mini-cv { width: 22px; height: 22px; display: block; }
+.stage-caret { margin-left: auto; width: 7px; height: 7px; border: solid #a08a6a; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform 0.15s; }
+.expanded .stage-caret { transform: translateY(2px) rotate(225deg); }
+.stages-layout .stage-go { width: 74px; min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 4px; }
+.stage-go b { font-size: 16px; line-height: 1.2; }
+.stage-go small { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 800; }
+.stage-go small.short { color: #a82b24; }
+.stage-go .ui-ico { width: 24px; height: 24px; }
+.stage-more { display: none; grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; margin: 8px 0 0; padding-top: 8px; border-top: 1px dashed #b59b76; font-size: 13px; line-height: 1.4; }
+.expanded .stage-more { display: grid; }
+.stage-more dt { font-weight: 900; color: #8a6d4b; white-space: nowrap; }
+.stage-more dd { margin: 0; font-weight: 700; color: #3a2618; }
+.region-nav-bar .region-nav-title { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 15px; }
+.region-nav-bar .sub-pill { min-width: 36px; min-height: 34px; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; }
+.region-nav-bar .sub-pill .ui-ico { width: 20px; height: 20px; }
+.region-dots { display: inline-flex; gap: 4px; }
+.region-dots i { width: 9px; height: 9px; border: 1.5px solid #8a6d4b; border-radius: 50%; }
+.region-dots i.on { background: var(--crimson); border-color: var(--crimson); }
+.hub-content:not(.mode-layout) > .chapter-vista-card { cursor: pointer; }
+.hub-content:not(.mode-layout) > .chapter-vista-card .vista-caption-bar span { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; }
+.vista-q { width: 17px; height: 17px; border-radius: 50%; font-style: normal; font-size: 12px; line-height: 17px; text-align: center; text-shadow: none; color: #241912; background: #f0d078; }
+.hub-content:not(.mode-layout) > .chapter-vista-card .vista-caption-bar small { display: none; font-size: 13px; white-space: normal; }
+.hub-content:not(.mode-layout) > .chapter-vista-card.open .vista-caption-bar small { display: block; }
 .parlor-cta-row .plunger-knob-tag { white-space: nowrap; flex: 0 0 auto; }
 .parlor-cta-row .parlor-plunger-cta { gap: 6px; padding: 7px 8px; font-size: 12.5px; line-height: 1.25; }
 .sign-title-col h1 { overflow: hidden; text-overflow: ellipsis; }
@@ -4639,3 +4640,6 @@ html[data-lang="en"] .dm-tag b, html[data-lang="en"] .dm-plate b { writing-mode:
 .plunger-meter::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 calc(20% - 1.5px), rgba(240, 208, 120, 0.55) calc(20% - 1.5px) 20%); }
 .plunger-fill { width: 100%; height: 0; background: linear-gradient(0deg, #f0c649, #fff3c0); }
 @media (max-height: 700px) { .part-key, .part-blank { height: 44px; } .part-key canvas { width: 38px; height: 38px; } }
+.low-gems-banner .enamel-btn.secondary { color: #3a2618; background: #f0d078; }
+html[data-lang="en"] .stage-main h3 { font-size: 13.5px; }
+html[data-lang="en"] .stage-chips .boss { font-size: 0; gap: 0; }
