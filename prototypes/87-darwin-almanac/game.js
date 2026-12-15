@@ -27,7 +27,7 @@ const state = {
   selectedDrawCaseId: null,
   isAnimating: false,
   // 2026-12-14：三選一猜當年選擇
-  guess: { hits: 0, total: 0 },
+  guess: { hits: 0, total: 0, log: [] },
   guessBest: {}, // { caseId: { hits, total } }
   guessLocked: false,
 };
@@ -94,12 +94,9 @@ const dom = {
   backHomeBtn: document.getElementById("backHomeBtn"),
 
   endingIdLabel: document.getElementById("endingIdLabel"),
+  endingPlate: document.getElementById("endingPlate"),
   newUnlockPill: document.getElementById("newUnlockPill"),
-  endingMiniTarot: document.getElementById("endingMiniTarot"),
-  endingArcanaName: document.getElementById("endingArcanaName"),
-  orientationPill: document.getElementById("orientationPill"),
   endingStamp: document.getElementById("endingStamp"),
-  endingDarwinMeme: document.getElementById("endingDarwinMeme"),
   endingTitle: document.getElementById("endingTitle"),
   syncBanner: document.getElementById("syncBanner"),
   syncLabel: document.getElementById("syncLabel"),
@@ -108,14 +105,8 @@ const dom = {
   endingDossierCard: document.getElementById("endingDossierCard"),
   historyBox: document.getElementById("historyBox"),
   historyYear: document.getElementById("historyYear"),
-  historyMetaRow: document.getElementById("historyMetaRow"),
   historyFact: document.getElementById("historyFact"),
   historyScience: document.getElementById("historyScience"),
-  truthBetBox: document.getElementById("truthBetBox"),
-  truthBetPrompt: document.getElementById("truthBetPrompt"),
-  betRealBtn: document.getElementById("betRealBtn"),
-  betLegendBtn: document.getElementById("betLegendBtn"),
-  truthBetResult: document.getElementById("truthBetResult"),
   endingShareBtn: document.getElementById("endingShareBtn"),
   endingUndoBtn: document.getElementById("endingUndoBtn"),
   endingRestartBtn: document.getElementById("endingRestartBtn"),
@@ -142,7 +133,7 @@ function normalizeCasesAndEndings() {
           sceneHint: s.sceneHint || null,
           decoys: Array.isArray(s.decoys) ? s.decoys : null,
           truthLabel: s.truthLabel || null,
-          truthOs: s.truthOs || null,
+          ask: s.ask || null,
           choices: (s.choices || []).map((ch) => ({
             label: ch.label || "",
             meta: ch.hint || "",
@@ -415,7 +406,7 @@ function applyI18nUI() {
   }
   if (dom.endingHomeBtn) {
     const ic = typeof TarotArt !== "undefined" ? TarotArt.icon("cards") : "";
-    dom.endingHomeBtn.innerHTML = `${ic} ${I18N.t("redrawBtn")}`;
+    dom.endingHomeBtn.innerHTML = `${ic} ${I18N.t("endingNextBtn")}`;
   }
 
   const histHead = document.querySelector(".history-box-head > span:first-child");
@@ -744,7 +735,7 @@ function startCase(caseId) {
   state.currentNodeId = caseObj.startNode;
   state.tags = [];
   state.history = [];
-  state.guess = { hits: 0, total: 0 };
+  state.guess = { hits: 0, total: 0, log: [] };
   state.guessLocked = false;
 
 
@@ -797,10 +788,9 @@ function renderChoicesForNode(node, reshuffle = true) {
   dom.choiceList.innerHTML = "";
   const guessMode = isGuessNode(node);
   const truth = guessMode ? getTruthChoice(node) : null;
-  // decoys 可以是字串或 { label, os }；os 是當事人當下的內心話
   const asOpt = (d) => (typeof d === "string" ? { label: d } : d || {});
   const truthOpt = guessMode
-    ? { _truth: truth, label: node.truthLabel || truth.label || truth.text || "", os: node.truthOs || "" }
+    ? { _truth: truth, label: node.truthLabel || truth.label || truth.text || "" }
     : null;
   const list = guessMode
     ? [truthOpt, ...node.decoys.slice(0, 2).map((d) => ({ ...asOpt(d), _decoy: true }))]
@@ -808,7 +798,7 @@ function renderChoicesForNode(node, reshuffle = true) {
   if (guessMode) {
     const prompt = document.createElement("p");
     prompt.className = "guess-prompt";
-    prompt.textContent = typeof I18N !== "undefined" ? I18N.t("guessPrompt") : "當年的得主選了哪一個？";
+    prompt.textContent = node.ask ? node.ask : typeof I18N !== "undefined" ? I18N.t("guessPrompt") : "當年的得主選了哪一個？";
     dom.choiceList.appendChild(prompt);
   }
   if (reshuffle) {
@@ -827,8 +817,7 @@ function renderChoicesForNode(node, reshuffle = true) {
     const mainTxt = choice.label || choice.text || "";
     const letter = String.fromCharCode(65 + idx);
 
-    const osHtml = "";
-    btn.innerHTML = `<span class="choice-row"><span class="choice-idx">${letter}</span><span class="choice-text"><span class="choice-main">${mainTxt}</span>${osHtml}</span></span>`;
+    btn.innerHTML = `<span class="choice-row"><span class="choice-idx">${letter}</span><span class="choice-text"><span class="choice-main">${mainTxt}</span></span></span>`;
     btn._choice = choice;
     if (guessMode) btn.addEventListener("click", () => handleGuess(choice, btn, truthOpt));
     else btn.addEventListener("click", () => handleChoice(choice, btn));
@@ -836,7 +825,7 @@ function renderChoicesForNode(node, reshuffle = true) {
   });
 }
 
-function formatNodeDesc(rawText) {
+function formatNodeDesc(rawText, quotesOnly = false) {
   if (!rawText) return "";
   const escaped = String(rawText)
     .replace(/&/g, "&amp;")
@@ -846,6 +835,9 @@ function formatNodeDesc(rawText) {
 
   // 高亮關鍵數據（完整中文／阿拉伯數字＋複合單位、金額、溫度、時間、電壓）與現場危險物／器材名詞
   const pattern = /(「[^」]{1,28}」|『[^』]{1,28}』|(?:US\$|NT\$|\$)\s?\d[\d,.]*|(?:零下\s?[零一二兩三四五六七八九十百\d]+\s?度|[+-]?\d+(?:[.,]\d+)?\s?(?:°C|℃|°F|kV|V|mm|cm|m|km|kg|g|lbs?|ft|個人|名|位|層樓|萬伏特|伏特|公里|公尺|公分|毫米|公斤|公克|公升|分鐘|小時|秒|天|年|樓|顆|塊|個|台|桶|袋|度|轉|層|隻|%|\/\d+))|(?:凌晨|深夜|半夜)[一二兩三四五六七八九十\d]*點|(?:[零一二兩三四五六七八九十百千萬半]+)\s?(?:個人|名|層樓|萬伏特|伏特|公里|公尺|公分|毫米|公斤|公克|公升|分鐘|小時|秒|天|年|樓|顆|塊|個|台|桶|袋|度|轉|層|隻)|1\/\d+|\d+(?:st|nd|rd|th)[\s-]floor|\d+\s?(?:a\.m\.|p\.m\.|am|pm)|雙人床墊|砂輪機|打火機|汽油|瓦斯|延長線|浴缸|空心磚|千斤頂|高壓電線|高壓電塔|電車線|防凍劑|乾冰|寶特瓶|微波爐|吹風機|吸塵器|碎木機|割草機|安全氣囊|離心機|未爆彈|砲彈|手榴彈|鏈鋸|消波塊|人孔蓋|化糞池|塑膠袋|強化玻璃|落地窗|氣象氣球|霰彈槍|炸藥|冰鑽|高爾夫球桿|熱氣球|噴射引擎|進氣口|鱷魚|響尾蛇|野牛|獅子|老虎)/gi;
+
+  // 猜題只標出對話，免得滿版黃字反而看不出重點
+  if (quotesOnly) return escaped.replace(/(「[^」]+」|&quot;.+?&quot;)/g, '<strong class="desc-em">$1</strong>');
 
   return escaped.replace(pattern, '<strong class="desc-em">$1</strong>');
 }
@@ -883,7 +875,7 @@ function renderPlayNode() {
   }
 
   dom.nodeTitle.textContent = node.title;
-  dom.nodeDesc.innerHTML = formatNodeDesc(node.desc);
+  dom.nodeDesc.innerHTML = formatNodeDesc(node.desc, isGuessNode(node));
 
   renderChoicesForNode(node, true);
 
@@ -915,6 +907,7 @@ function handleGuess(picked, clickedBtn, truth) {
   const realChoice = truth._truth || truth;
   state.guess.total += 1;
   if (hit) state.guess.hits += 1;
+  state.guess.log.push(hit);
 
   const btns = [...dom.choiceList.querySelectorAll(".choice-btn")];
   const truthBtn = btns.find((b) => b._choice === truth) || clickedBtn;
@@ -1067,25 +1060,16 @@ function showEnding(endingId) {
   const catLabel = typeof I18N !== "undefined" ? I18N.t("cat_" + ending.category) : catInfo.label;
   SoundFX.playStamp(ending.category);
 
-  dom.endingIdLabel.textContent = `FILE ${ending.id}`;
+  dom.endingIdLabel.textContent = `${caseObj.tarot.roman} · ${caseObj.tarot.name}　${caseObj.year}`;
   dom.newUnlockPill.classList.toggle("hidden", !isNew);
+  dom.newUnlockPill.textContent = typeof I18N !== "undefined" ? I18N.t("newUnlock") : "新收錄";
 
-  const isUpright = ending.category === "safe";
-  if (dom.endingMiniTarot && caseObj && typeof TarotArt !== "undefined") {
-    dom.endingMiniTarot.innerHTML = TarotArt.getCardArtSVG(caseObj.id);
-    dom.endingMiniTarot.classList.toggle("is-reversed", !isUpright);
-  }
-  if (dom.endingArcanaName && caseObj && caseObj.tarot) {
-    dom.endingArcanaName.textContent = `${caseObj.tarot.roman} · ${caseObj.tarot.name}`;
-  }
-  if (dom.orientationPill && caseObj && caseObj.tarot) {
-    const upPrefix = typeof I18N !== "undefined" ? I18N.t("uprightPrefix") : "正位";
-    const revPrefix = typeof I18N !== "undefined" ? I18N.t("reversedPrefix") : "逆位";
-    dom.orientationPill.className = `orientation-pill ${isUpright ? "is-upright" : "is-reversed"}`;
-    dom.orientationPill.textContent = isUpright
-      ? `${upPrefix}・${caseObj.tarot.upright}`
-      : `${revPrefix}・${caseObj.tarot.reversed || catLabel}`;
-  }
+  // 有結局版畫的案子放橫幅場景；其餘把那張牌放在版畫中央（死法＝逆位，牌倒過來）
+  const isSafe = ending.category === "safe";
+  const plate = !isSafe && typeof WoodcutArt !== "undefined" ? WoodcutArt.render(caseObj.id, "end") : null;
+  dom.endingPlate.classList.toggle("is-card", !plate);
+  dom.endingPlate.classList.toggle("is-reversed", !plate && !isSafe);
+  dom.endingPlate.innerHTML = plate || TarotArt.getCardArtSVG(caseObj.id);
 
   dom.endingStamp.className = `rubber-stamp ${catInfo.className}`;
   dom.endingStamp.innerHTML = `${typeof TarotArt !== "undefined" ? TarotArt.icon(ending.category) : ""} ${catLabel}`;
@@ -1093,21 +1077,16 @@ function showEnding(endingId) {
   void dom.endingStamp.offsetWidth;
   dom.endingStamp.style.animation = "";
 
-  if (dom.endingDarwinMeme) {
-    dom.endingDarwinMeme.classList.toggle("hidden", ending.category !== "winner");
-  }
-
   dom.endingTitle.textContent = ending.title;
 
   const guessCase = isGuessCase(rawCase) && state.guess.total > 0;
   if (guessCase && dom.syncBanner) {
     const { hits, total } = state.guess;
-    const rate = Math.round((hits / total) * 100);
     const status = hits === total ? "match" : hits > 0 ? "safer" : "worse";
     const tr = (k, p) => (typeof I18N !== "undefined" ? I18N.t(k, p) : k);
     dom.syncBanner.className = `sync-banner sync-${status}`;
-    const syncIcon = status === "match" && typeof TarotArt !== "undefined" ? `${TarotArt.icon("sync")} ` : "";
-    dom.syncLabel.innerHTML = `${syncIcon}${tr("guessSyncLabel", { hits, total, rate })}`;
+    const marks = state.guess.log.map((ok) => `<i class="tally ${ok ? "is-hit" : "is-miss"}"></i>`).join("");
+    dom.syncLabel.innerHTML = `${marks}<span>${tr("guessSyncLabel", { hits, total })}</span>`;
     dom.syncNote.textContent = tr(hits === total ? "guessNote_all" : hits > 0 ? "guessNote_some" : "guessNote_none");
     const prev = state.guessBest[rawCase.id];
     if (!prev || hits > prev.hits) {
@@ -1123,15 +1102,7 @@ function showEnding(endingId) {
 
   dom.endingOutcome.textContent = ending.outcome;
 
-  dom.historyYear.textContent = `${ending.history.year} ｜ ${ending.history.location}`;
-  dom.historyMetaRow.innerHTML = "";
-  ending.history.records.forEach((rec) => {
-    const chip = document.createElement("span");
-    chip.className = "history-chip";
-    chip.textContent = rec;
-    dom.historyMetaRow.appendChild(chip);
-  });
-
+  dom.historyYear.textContent = ending.history.location;
   dom.historyFact.textContent = ending.history.fact;
   dom.historyScience.textContent = ending.history.science;
 
@@ -1141,31 +1112,7 @@ function showEnding(endingId) {
     dom.endingDossierCard.classList.add("is-stamping");
   }
 
-  if (dom.truthBetBox) {
-    const isLegend = ending.category === "legend";
-    dom.truthBetBox.dataset.answer = isLegend ? "legend" : "real";
-    dom.truthBetBox.dataset.answered = "0";
-    if (dom.truthBetPrompt) {
-      dom.truthBetPrompt.textContent = typeof I18N !== "undefined"
-        ? I18N.t("truthBetPrompt")
-        : "拆封檔案前先猜一題：這案是真實發生，還是網路都市傳說？";
-    }
-    if (dom.betRealBtn) {
-      dom.betRealBtn.disabled = false;
-      dom.betRealBtn.classList.remove("is-picked", "is-correct", "is-wrong");
-      dom.betRealBtn.textContent = typeof I18N !== "undefined" ? I18N.t("truthBetReal") : "真實事故";
-    }
-    if (dom.betLegendBtn) {
-      dom.betLegendBtn.disabled = false;
-      dom.betLegendBtn.classList.remove("is-picked", "is-correct", "is-wrong");
-      dom.betLegendBtn.textContent = typeof I18N !== "undefined" ? I18N.t("truthBetLegend") : "都市傳說";
-    }
-    if (dom.truthBetResult) {
-      dom.truthBetResult.className = "truth-bet-result hidden";
-      dom.truthBetResult.textContent = "";
-    }
-    if (dom.historyBox) dom.historyBox.open = false;
-  }
+  if (dom.historyBox) dom.historyBox.open = false;
 
   const subActions = document.querySelector(".ending-sub-actions");
   if (subActions) subActions.classList.remove("hidden");
@@ -1382,37 +1329,6 @@ function bindEvents() {
     renderHome(true);
   });
 
-  const handleTruthBet = (guess) => {
-    if (!dom.truthBetBox || dom.truthBetBox.dataset.answered === "1") return;
-    dom.truthBetBox.dataset.answered = "1";
-    const ans = dom.truthBetBox.dataset.answer || "real";
-    const hit = guess === ans;
-    const typeLabel = typeof I18N !== "undefined"
-      ? I18N.t(ans === "legend" ? "truthBetLegend" : "truthBetReal")
-      : (ans === "legend" ? "都市傳說" : "真實事故");
-
-
-    if (dom.betRealBtn) {
-      dom.betRealBtn.disabled = true;
-      if (guess === "real") dom.betRealBtn.classList.add("is-picked", hit ? "is-correct" : "is-wrong");
-    }
-    if (dom.betLegendBtn) {
-      dom.betLegendBtn.disabled = true;
-      if (guess === "legend") dom.betLegendBtn.classList.add("is-picked", hit ? "is-correct" : "is-wrong");
-    }
-    if (dom.truthBetResult) {
-      dom.truthBetResult.textContent = typeof I18N !== "undefined"
-        ? I18N.t(hit ? "truthBetHit" : "truthBetMiss", { type: typeLabel })
-        : (hit ? `鑑定精準！這確實是${typeLabel}——檔案已為你展開。` : `看走眼囉！這其實是${typeLabel}——檔案已為你展開。`);
-      dom.truthBetResult.className = `truth-bet-result ${hit ? "is-hit" : "is-miss"}`;
-    }
-    if (dom.historyBox) dom.historyBox.open = true;
-    SoundFX.playClick();
-  };
-
-  if (dom.betRealBtn) dom.betRealBtn.addEventListener("click", () => handleTruthBet("real"));
-  if (dom.betLegendBtn) dom.betLegendBtn.addEventListener("click", () => handleTruthBet("legend"));
-
   dom.closeAlmanacBtn.addEventListener("click", closeAlmanac);
   // Esc：先關圖鑑；牌冊翻頁畫面則回到抽牌
   document.addEventListener("keydown", (e) => {
@@ -1510,14 +1426,14 @@ function bindEvents() {
       if (!ending || !caseObj) return;
       SoundFX.playClick();
       dom.endingShareBtn.disabled = true;
-      dom.endingShareBtn.textContent = typeof I18N !== "undefined" ? I18N.t("shareGenerating") : "正在生成圖卡...";
+      dom.endingShareBtn.textContent = typeof I18N !== "undefined" ? I18N.t("shareGenerating") : "製作中…";
       try {
         await DarwinShareCard.shareOrDownload(caseObj, ending, typeof I18N !== "undefined" ? I18N.getLang() : "zh");
       } catch (err) {
         console.error(err);
       } finally {
         dom.endingShareBtn.disabled = false;
-        dom.endingShareBtn.textContent = typeof I18N !== "undefined" ? I18N.t("shareBtn") : "一鍵分享圖卡";
+        dom.endingShareBtn.textContent = typeof I18N !== "undefined" ? I18N.t("shareBtn") : "分享";
       }
     });
   }

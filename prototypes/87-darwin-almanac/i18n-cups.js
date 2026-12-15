@@ -11,12 +11,12 @@
         },
         nodes: {
           step1: {
-            title: "Drinks On Us",
-            desc: "\"Touch the sleeping lion and tonight's on us!\" You're past the first rail.",
+            title: "The Lion Bet",
+            desc: "A lion is asleep behind two fences at the zoo. Friends make a bet: \"Touch it and tonight's on us!\" One visitor has already climbed the first fence.",
             caption: "Predator Rail · Friends filming from behind",
-            decoys: [{"label": "Poke its mane with a stick", "os": "A stick still counts"}, {"label": "Toss a pebble to test it", "os": "Make sure it's asleep"}],
-            truthLabel: "Get to the mesh for real",
-            truthOs: "Backing out is worse",
+            ask: "At the second fence, what did they do first?",
+            decoys: ["Reach in and poke it with a stick", "Throw a pebble to see if it wakes"],
+            truthLabel: "Press up close and film the lion",
             choices: [
               "Not actually going in: step back and fake the touch with perspective",
               "You're past one fence; get closer for the real thing"
@@ -24,11 +24,11 @@
           },
           step2: {
             title: "The Last Fence",
-            desc: "The lion lies on its side, breathing slowly. \"One touch—the night's on us!\"",
+            desc: "The lion is still asleep, under three meters away, with one fence in between. Friends call out: \"Just one touch!\"",
             caption: "Inner Fence · Every phone is recording",
-            decoys: [{"label": "Sneak up from behind", "os": "It won't see me coming"}, {"label": "Roar so it comes over", "os": "No climbing needed"}],
-            truthLabel: "Hop over, touch, come back",
-            truthOs: "Three seconds, forever famous",
+            ask: "How did they plan to touch the lion?",
+            decoys: ["Circle behind it, then climb in", "Roar so it walks over by itself"],
+            truthLabel: "Climb straight over and walk up",
             choices: [
               "Admit defeat, back to the path for one zoom shot",
               "You're this close; hop over, one touch and back"
@@ -57,8 +57,8 @@
             science: "You can always crop and zoom a photo later; once you close certain distances, there is no second focus."
           },
           "#115": {
-            title: "Vault into the predator zone for a pet, becoming a textbook specimen",
-            outcome: "You barely plant your feet on the inner grass and raise your phone toward the supposedly sleeping lion. He was never asleep. It takes him under two seconds to clear the dry moat. Zoo officials later confirm the incident meets every Darwin Award criterion.",
+            title: "The Lion Wasn't Asleep",
+            outcome: "They cleared the fence, found their footing and raised a phone. The lion was on them in under two seconds. They died at the scene.",
             sync: {
               label: "Historical Sync 100%",
               note: "Ignored double fences and warning signs, vaulting into a predator exhibit to touch or feed the animal."
@@ -77,12 +77,12 @@
         },
         nodes: {
           step1: {
-            title: "全額おごりの賭け",
-            desc: "「寝てるライオンに触れたら今夜はおごり！」最初の柵はもう越えた。",
+            title: "ライオンに触る賭け",
+            desc: "動物園で、ライオンが二重の柵の奥で眠っている。友人たちは「触れたら今夜は全部おごる！」と賭けを持ちかけた。この客はもう一つ目の柵を越えている。",
             caption: "猛獣エリアの柵・スマホを構えて見守る友人たち",
-            decoys: [{"label": "枝でたてがみをつつく", "os": "枝でも触ったうち"}, {"label": "小石で寝てるか試す", "os": "熟睡なら安心"}],
-            truthLabel: "金網際で本物を撮る",
-            truthOs: "戻るほうが恥ずかしい",
+            ask: "二つ目の金網の前で、まず何をした？",
+            decoys: ["枝を差し込んでつついた", "小石を投げて起きるか試した"],
+            truthLabel: "金網に張りつき、間近で撮影した",
             choices: [
               "本当に入る気はない、柵の外に戻って遠近法で触ったふりをする",
               "もう一つ越えた、金網に寄って本物を撮る"
@@ -90,11 +90,11 @@
           },
           step2: {
             title: "最後の金網",
-            desc: "ライオンは横になり、ゆっくり息をしている。「一回触れば全部おごり！」",
+            desc: "ライオンはまだ眠っている。距離は三メートル足らず、間にあるのは金網一枚。友人が後ろから急かす。「一回触るだけ！」",
             caption: "内側の柵際・全員のスマホが録画中",
-            decoys: [{"label": "背後に回って触る", "os": "起きても見えない"}, {"label": "吠えまねで呼び寄せる", "os": "柵を越えずに済む"}],
-            truthLabel: "越えて触って戻る",
-            truthOs: "三秒で一生の伝説",
+            ask: "どうやって触ろうとした？",
+            decoys: ["背後に回ってから柵を越える", "吠えまねで向こうから来させる"],
+            truthLabel: "金網を越えて、まっすぐ歩み寄る",
             choices: [
               "負けを認めて遊歩道へ戻り、望遠で一枚",
               "ここまで来た、越えて一度触って戻る"
@@ -123,8 +123,8 @@
             science: "写真は後からトリミングで拡大できるが、一度縮めた距離には二度目のピント合わせはない。"
           },
           "#115": {
-            title: "猛獣エリアに侵入して手を伸ばし、公式記録の標本となる",
-            outcome: "内側の芝生に足をついて、眠っているはずのライオンへスマホを向けた瞬間。彼は寝てなどいなかった。空堀を跳び越えるのに2秒とかからず、園側はのちにこの珍事がダーウィン賞の条件を満たすと認めた。",
+            title: "ライオンは寝ていなかった",
+            outcome: "金網を越え、スマホを構えたその瞬間、ライオンは二秒足らずで目の前にいた。その場で死亡。",
             sync: {
               label: "歴史シンクロ率 100%",
               note: "二重柵と警告板を無視し、接触や給餌を試みて猛獣展示エリアに侵入。"

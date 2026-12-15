@@ -262,24 +262,24 @@
         },
         nodes: {
           "w04_1": {
-            title: "Three Days' Pay",
-            desc: "A rusty 105mm shell. The brass alone is three days' pay. Rent is due.",
+            title: "A Shell Worth Money",
+            desc: "A scrap worker finds a rusty old artillery shell. Its brass casing would sell for three days' pay, and rent is due.",
             caption: "Scrap shed · Coworkers watching the 105mm shell",
-            decoys: [{"label": "Burn the rust off in a fire", "os": "Burnt rust knocks right off"}, {"label": "Slam it on the concrete", "os": "No tools needed"}],
-            truthLabel: "Clamp it on the workbench",
-            truthOs: "If it were live, it'd have blown",
+            ask: "To get the brass, what was their first step?",
+            decoys: ["Burn the rust off in a fire", "Smash it open on concrete"],
+            truthLabel: "Clamp it to the workbench",
             choices: [
               "Uneasy about it, push the shell over for a coworker to hit first",
               "Decades underwater made it scrap—clamp it up"
             ]
           },
           "w04_2": {
-            title: "The Serial Number",
-            desc: "The brass shines through. \"Cut it—the scrapyard's closing!\"",
+            title: "Twenty Minutes Left",
+            desc: "The shell is clamped down and the rust is gone. The scrapyard closes in twenty minutes, and coworkers say hurry up.",
             caption: "Scrap shed · Coworkers urging you to cut",
-            decoys: [{"label": "Hammer the nose parts off", "os": "That's brass too"}, {"label": "Vise it, twist the nose off", "os": "Two pieces sell better"}],
-            truthLabel: "It's damp—just cut it",
-            truthOs: "Worst case, some smoke",
+            ask: "How did they try to get the brass off?",
+            decoys: ["Knock the nose off with a hammer", "Twist the nose off in a vise"],
+            truthLabel: "Cut it open with a grinder",
             choices: [
               "Photograph the serial to check prices; three days' pay can wait",
               "Decades old, it's damp by now; cut it open"
@@ -298,8 +298,8 @@
             science: "Ordnance Chemistry: Percussion primers and degraded explosives become hyper-sensitive to mechanical vibration and friction heat."
           },
           "#78": {
-            title: "One Last Piece of Brass",
-            outcome: "Three days' wages wrapped around a 105mm casing was too tempting. You struck the fuze seam with the grinder and hammer—at the very first spark, the entire shed vanished in a blast.",
+            title: "The Shell Still Worked",
+            outcome: "The grinder threw its first spark and the shell went off. The whole shed was gone in an instant. The brass was never sold.",
             sync: {
               label: "100% Historical Sync",
               note: "You made the same fatal call as real-world scrap cases: cutting open live ordnance."
@@ -328,24 +328,24 @@
         },
         nodes: {
           "w04_1": {
-            title: "三日分の真鍮",
-            desc: "錆びた105mm砲弾。真鍮だけで三日分の日当。家賃の催促も来ている。",
+            title: "拾った砲弾",
+            desc: "くず鉄職人が錆びた古い砲弾を拾った。外側は真鍮で、外して売れば三日分の日当になる。ちょうど家賃が足りない。",
             caption: "スクラップ小屋・同僚が105mm旧砲弾を囲む",
-            decoys: [{"label": "焚き火で錆を焼く", "os": "焼けば錆が落ちる"}, {"label": "コンクリに叩きつける", "os": "工具もいらない"}],
-            truthLabel: "作業台に固定してばらす",
-            truthOs: "爆発するならとっくに",
+            ask: "真鍮を取るため、最初にどうした？",
+            decoys: ["焚き火に入れて錆を焼いた", "コンクリートに叩きつけた"],
+            truthLabel: "作業台に運び、固定した",
             choices: [
               "どうも気味が悪い、砲弾を同僚に回して先に叩かせる",
               "何十年も水没の鉄塊だ、台に固定する"
             ]
           },
           "w04_2": {
-            title: "削り出た製造番号",
-            desc: "真鍮がぴかぴか光る。「早く切れ、買取所が閉まるぞ！」",
+            title: "閉店まで二十分",
+            desc: "砲弾は作業台に固定され、錆も落ちた。買取所はあと二十分で閉まる。仲間が「急げ」と急かす。",
             caption: "くず鉄小屋・同僚が早く切れと急かす",
-            decoys: [{"label": "頭部の部品を叩き外す", "os": "そこも真鍮だ"}, {"label": "万力で頭部をねじり取る", "os": "二つに分けて売る"}],
-            truthLabel: "湿気てる、そのまま切る",
-            truthOs: "せいぜい煙が出るだけ",
+            ask: "どうやって真鍮を外そうとした？",
+            decoys: ["ハンマーで弾頭を叩き落とす", "万力で挟んで弾頭をねじ取る"],
+            truthLabel: "グラインダーで切り開く",
             choices: [
               "刻印を撮って相場を調べる、三日分の稼ぎはお預け",
               "何十年も経って湿気ている、切り開く"
@@ -364,8 +364,8 @@
             science: "火工品の性質：衝撃信管と経年劣化した爆薬は、機械的振動や摩擦熱で極めて容易に起爆する。"
           },
           "#78": {
-            title: "最後の貴金属",
-            outcome: "日当3日分の真鍮に目が眩み、グラインダーとハンマーで弾頭の継ぎ目に切り込んだ――最初の火花が散った瞬間、作業小屋ごと吹き飛んだ。",
+            title: "砲弾はまだ生きていた",
+            outcome: "グラインダーが最初の火花を散らした瞬間、砲弾が爆発。作業小屋は一瞬で消え、真鍮は一銭にもならなかった。",
             sync: {
               label: "歴史シンクロ率 100%",
               note: "実在の事例と同じ選択――旧砲弾を強引に切断解体した。"

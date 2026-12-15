@@ -58,6 +58,8 @@
 
   // ---- 人物：粗墨線＋一條刻出來的白線 ----
   const POSES = {
+    panic: { head: [0, -56], limbs: [[[0, -48], [0, -26]], [[0, -26], [-8, 0]], [[0, -26], [8, 0]], [[0, -44], [-11, -52], [-13, -66]], [[0, -44], [11, -52], [13, -66]]] },
+    fly: { head: [0, -56], limbs: [[[0, -48], [0, -26]], [[0, -26], [-13, -6]], [[0, -26], [12, -4]], [[0, -44], [-18, -54]], [[0, -44], [18, -56]]] },
     stand: { head: [0, -56], limbs: [[[0, -48], [0, -26]], [[0, -26], [-6, 0]], [[0, -26], [6, 0]], [[0, -44], [-6, -30]], [[0, -44], [6, -30]]] },
     phone: { head: [0, -56], limbs: [[[0, -48], [0, -26]], [[0, -26], [-6, 0]], [[0, -26], [6, 0]], [[0, -44], [-6, -30]], [[0, -44], [9, -50], [8, -58]]], phone: [3, -70, 9, 13] },
     reach: { head: [12, -56], limbs: [[[8, -48], [-2, -24]], [[-2, -24], [-12, 0]], [[-2, -24], [6, 0]], [[6, -44], [-6, -32]], [[7, -45], [28, -48], [42, -42]]] },
@@ -87,7 +89,7 @@
   }
 
   // ---- 道具 ----
-  function lion(ox = 0, oy = 0) {
+  function lion(ox = 0, oy = 0, awake = false) {
     const g = (s) => `<g transform="translate(${ox} ${oy})">${s}</g>`;
     let s = line([[346, 130], [356, 126], [356, 114], [352, 108]], 3.5);
     s += `<circle cx="352" cy="106" r="4" fill="${INK}"/>`;
@@ -108,7 +110,9 @@
     }
     s += `<circle cx="244" cy="121" r="11" fill="${INK}"/>`;
     s += `<path d="M235 123 C230 124 230 130 237 130" fill="${INK}" stroke="${INK}" stroke-width="2"/>`;
-    s += line([[239, 118], [242, 120.4], [245, 118]], 1.4, PAPER);
+    s += awake
+      ? `<circle cx="241" cy="118" r="3.4" fill="${PAPER}"/><circle cx="240" cy="118" r="1.5" fill="${INK}"/>` + line([[232, 128], [236, 125.5], [239, 128.5], [243, 126]], 1.3, PAPER)
+      : line([[239, 118], [242, 120.4], [245, 118]], 1.4, PAPER);
     s += `<path d="M276 126 C296 120 318 120 330 128" fill="none" stroke="${PAPER}" stroke-width="1.4"/>`;
     s += `<path d="M282 132 C300 127 316 127 328 133" fill="none" stroke="${PAPER}" stroke-width="1.2"/>`;
     return g(s);
@@ -244,7 +248,128 @@
         line([[214, G - 40], [222, G - 58], [230, G - 62]], 6) + line([[244, G - 40], [250, G - 58], [254, G - 64]], 6) +
         wind(60, 60, 150) + wind(78, 40, 140) + wind(46, 270, 340) + wind(96, 290, 346);
     },
+
+    // ---- 結局 ----
+    "c01_zoo_fence:end": () =>
+      skyHatch() + sun(300, 40) + ground(moatGround) + `<rect x="222" y="${G}" width="24" height="12" fill="${INK}"/>` +
+      woodRail(112) + mesh(176, 204) + lion(0, 0, true) +
+      droppedPhone(86, G - 4, 78) + droppedPhone(216, G - 5, -80) +
+      person(38, "panic") + person(70, "panic"),
+    "w04_uxo_anvil:end": () => {
+      let bits = "";
+      [[62, 40, 20, 26], [98, 24, -35, 22], [262, 26, 40, 24], [300, 48, -20, 28], [40, 84, 60, 18], [322, 88, 12, 20], [128, 18, 10, 14]].forEach(
+        ([x, y, a, l]) => (bits += `<rect x="${x - l / 2}" y="${y - 4}" width="${l}" height="8" fill="${INK}" transform="rotate(${a} ${x} ${y})"/>`)
+      );
+      return skyHatch(8, 112) + burst(180, 104, 92, 52, 18, PAPER, 0.1) + burst(180, 104, 74, 38, 16, RED) + burst(180, 106, 38, 18, 12, PAPER, 0.2) +
+        floorBoards() + `<rect x="0" y="${H - 8}" width="${W}" height="8" fill="${PAPER}"/>` + bits + line([[30, G], [38, 112]], 6) + line([[330, G], [320, 108]], 6) + line([[52, G], [56, 124]], 5) + line([[306, G], [304, 122]], 5);
+    },
+    "s07_airbag_seat:end": () =>
+      plankWall() + `<rect x="8" y="8" width="${W - 16}" height="20" fill="${INK}"/>` + line([[14, 23], [W - 14, 23]], 1.2, PAPER) +
+      burst(220, 26, 34, 21, 12, PAPER, 0.26) + `<rect x="0" y="0" width="${W}" height="8" fill="${PAPER}"/>` +
+      line([[220, 10], [220, 36]], 10) + line([[220, 36], [206, 50], [198, 68]], 8) + line([[220, 36], [233, 52], [246, 64]], 8) +
+      line([[198, 68], [190, 68]], 6) + line([[246, 64], [252, 70]], 6) +
+      line([[176, 48], [176, 72]], 1.8) + line([[220, 56], [220, 76]], 1.8) + line([[266, 48], [266, 72]], 1.8) +
+      floorBoards() + blankets(186, 66) + airbag(176, G - 58, 88, 32) + battery(300) +
+      `<path d="M306 ${G - 22} C298 ${G - 50} 278 ${G - 30} 264 ${G - 44}" fill="none" stroke="${INK}" stroke-width="2.2"/>` +
+      person(42, "phone") + person(72, "phone") + person(104, "panic"),
+    "p07_roof_sofa:end": () => {
+      let posts = "";
+      for (let x = 30; x < W; x += 80) posts += line([[x, 150], [x, 62]], 3) + line([[x, 62], [x + 18, 62]], 3);
+      return skyHatch(8, 92) + posts + `<rect x="8" y="${G - 2}" width="${W - 16}" height="16" fill="${INK}"/>` + line([[8, G + 4], [W - 8, G + 4]], 1.2, PAPER) +
+        line([[8, G - 12], [W - 8, G - 12]], 3) + car(206, G - 2) +
+        `<g transform="translate(58 34) scale(1.15)">${sofa(0, 0, 64, -24)}</g>` +
+        `<g transform="rotate(-62 168 62)">${person(168, "fly", { ground: 92 })}</g>` +
+        wind(112, 40, 130) + wind(30, 200, 290) + wind(100, 130, 190);
+    },
   };
+
+  // 鋸齒爆炸星芒
+  function burst(cx, cy, r1, r2, n, fill, phase = 0) {
+    const pts = [];
+    for (let i = 0; i < n * 2; i++) {
+      const a = phase + (i / (n * 2)) * Math.PI * 2, r = i % 2 ? r2 : r1 * (i % 4 ? 0.86 : 1);
+      pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+    }
+    return `<path d="${P(pts)}Z" fill="${fill}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="miter"/>`;
+  }
+  const droppedPhone = (x, y, a) =>
+    `<rect x="${x - 4.5}" y="${y - 7}" width="9" height="14" rx="1.5" fill="${PAPER}" stroke="${INK}" stroke-width="2.2" transform="rotate(${a} ${x} ${y})"/>`;
+
+  // ---- 直式牌面（160×200）----
+  const CW = 160, CH = 200;
+  const at = (x, y, k, inner) => `<g transform="translate(${x} ${y}) scale(${k})">${inner}</g>`;
+  function rays(cx, cy, r1, r2, n, w = 2.4) {
+    let s = "";
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      s += line([[cx + Math.cos(a) * r1, cy + Math.sin(a) * r1], [cx + Math.cos(a) * r2, cy + Math.sin(a) * r2]], i % 2 ? w * 0.6 : w);
+    }
+    return s;
+  }
+  function cardHatch(top, bottom) {
+    let s = "";
+    for (let y = top; y < bottom; y += 5) s += `<line x1="10" y1="${y}" x2="${CW - 10}" y2="${y}" stroke="${INK}" stroke-width="${y < top + 40 ? 1.6 : 0.9}"/>`;
+    return s;
+  }
+  function cardGround(y) {
+    let s = `<rect x="8" y="${y}" width="${CW - 16}" height="${CH - 8 - y}" fill="${INK}"/>`;
+    for (let j = 0; y + 8 + j * 9 < CH - 12; j++) for (let x = 14 + (j % 2) * 6; x < CW - 14; x += 12) s += `<path d="M${x} ${y + 10 + j * 9} l3 -5 l3 5" fill="none" stroke="${PAPER}" stroke-width="1.2"/>`;
+    return s;
+  }
+  const cardFrame = (inner) =>
+    `<svg viewBox="0 0 ${CW} ${CH}" xmlns="http://www.w3.org/2000/svg"><rect width="${CW}" height="${CH}" fill="${PAPER}"/>${inner}` +
+    `<rect x="3" y="3" width="${CW - 6}" height="${CH - 6}" fill="none" stroke="${INK}" stroke-width="6"/><rect x="9.5" y="9.5" width="${CW - 19}" height="${CH - 19}" fill="none" stroke="${INK}" stroke-width="1.4"/></svg>`;
+
+  const CARDS = {
+    // 太陽下睡著的獅子，前面一整排鐵欄杆
+    c01_zoo_fence: () => {
+      let bars = "";
+      for (let x = 20; x <= 140; x += 20) bars += line([[x, 84], [x, 178]], 4.5) + `<path d="M${x - 5} 86 L${x} 74 L${x + 5} 86 Z" fill="${INK}"/>`;
+      return cardHatch(16, 112) + at(80, 48, 1.15, sun(0, 0)) + bars + line([[12, 100], [148, 100]], 5) +
+        `<g stroke="${PAPER}" stroke-width="5">${at(-203, 26, 0.97, lion()).replace(/<(path|circle)([^>]*?) stroke="[^"]*" stroke-width="[^"]*"/g, "<$1$2")}</g>` +
+        at(-203, 26, 0.97, lion()) + cardGround(160);
+    },
+    // 立在工作台上的砲彈，像神像一樣發光
+    w04_uxo_anvil: () =>
+      rays(80, 84, 46, 92, 28) + `<circle cx="80" cy="84" r="43" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/>` + cardGround(168) +
+      `<g transform="translate(80 146) rotate(-90)"><rect x="0" y="-19" width="66" height="38" fill="${RED}" stroke="${INK}" stroke-width="3"/>
+        <path d="M66 -19 C92 -17 108 -7 112 0 C108 7 92 17 66 19 Z" fill="${INK}"/><path d="M72 -11 C88 -10 97 -5 102 -2" fill="none" stroke="${PAPER}" stroke-width="1.8"/>
+        <line x1="9" y1="-19" x2="9" y2="19" stroke="${INK}" stroke-width="3"/><line x1="56" y1="-19" x2="56" y2="19" stroke="${INK}" stroke-width="3"/>
+        <line x1="16" y1="-10" x2="48" y2="-10" stroke="${PAPER}" stroke-width="2"/></g>` +
+      `<rect x="26" y="146" width="108" height="9" fill="${INK}"/>` + line([[36, 154], [36, 172]], 6) + line([[124, 154], [124, 172]], 6),
+    // 氣囊放在墊子上，像王座，後面七把劍似的光芒
+    s07_airbag_seat: () => {
+      let swords = "";
+      for (let i = 0; i < 7; i++) {
+        const a = -90 + (i - 3) * 23;
+        swords += `<g transform="translate(80 122) rotate(${a})"><path d="M40 -3.2 L80 -3.2 L90 0 L80 3.2 L40 3.2 Z" fill="${INK}"/><line x1="46" y1="0" x2="80" y2="0" stroke="${PAPER}" stroke-width="1.1"/><rect x="38" y="-9" width="5" height="18" fill="${INK}"/></g>`;
+      }
+      return swords + cardGround(168) + at(-158.6, -28, 1.4, blankets(138, 66)) + at(-140, -64, 1.4, airbag(127, 112, 60, 27)) +
+        `<path d="M126 108 C148 112 140 140 134 150" fill="none" stroke="${INK}" stroke-width="3"/>` + at(84, 47, 0.86, battery(44));
+    },
+    // 車頂扛著沙發的轎車
+    p07_roof_sofa: () =>
+      cardHatch(16, 120) + at(80, 50, 1.1, sun(0, 0)) + cardGround(164) + line([[12, 176], [148, 176]], 2, PAPER) +
+      at(6, 10, 1.15, car(2, 134)) + at(44, 66, 1.15, sofa(0, 0, 64, -4)),
+  };
+  function renderCard(caseId) {
+    return CARDS[caseId] ? cardFrame(CARDS[caseId]()) : null;
+  }
+  // 其餘牌面：原本的金線圖改成紙、墨、朱紅，線條加粗
+  function inkify(svg) {
+    const body = svg
+      .replace(/<defs>[\s\S]*?<\/defs>/, "")
+      .replace(/<rect x="(?:4|9|13)" y="(?:4|9|13)"[^>]*\/>/g, "")
+      .replace(/url\(#tarotGlow\)/g, "none")
+      .replace(/#e7c873/gi, INK)
+      .replace(/rgba\(231, ?200, ?115, ?([\d.]+)\)/g, (m, a) => (a < 0.18 ? PAPER : INK))
+      .replace(/#e05252/gi, RED)
+      .replace(/rgba\(224, ?82, ?82, ?[\d.]+\)/g, RED)
+      .replace(/#0e1017/gi, PAPER)
+      .replace(/stroke-width="([\d.]+)"/g, (m, w) => `stroke-width="${(w * 1.7 + 0.3).toFixed(1)}"`);
+    const inner = body.replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
+    return cardFrame(`<g opacity=".38">${cardHatch(16, 186)}</g><g fill="none" stroke-linecap="round" stroke-linejoin="round">${inner}</g>`);
+  }
 
   function render(caseId, nodeId) {
     const fn = SCENES[`${caseId}:${nodeId}`];
@@ -254,5 +379,5 @@
     return Boolean(SCENES[`${caseId}:${nodeId}`]);
   }
 
-  global.WoodcutArt = { render, has };
+  global.WoodcutArt = { render, has, renderCard, inkify };
 })(window);

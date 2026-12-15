@@ -125,8 +125,8 @@ const WANDS_ENDINGS = {
     caseId: "w04_uxo_anvil",
     category: "winner",
     orientationLabel: "逆位・火花四濺",
-    title: "最後一塊貴金屬",
-    outcome: "這顆 105 毫米銅殼至少能抵三天工錢，你拿砂輪機與鐵鎚直接切敲彈頭接縫——第一道火花剛濺起，整間工棚瞬間被吞沒。",
+    title: "那顆砲彈還會爆",
+    outcome: "砂輪機才噴出第一道火花，砲彈就炸了。整間工棚瞬間消失，銅殼一毛錢也沒賣到。",
     history: {
       year: "1999–2012 年",
       location: "東南亞與東歐多起真實案例",
@@ -791,11 +791,11 @@ const WANDS_CASES = [
     endingIds: ["E77", "E78", "E79"],
     nodes: {
       w04_1: {
-        title: "三天工錢的黃銅殼",
-        decoys: [{"label": "丟進火堆燒掉鏽", "os": "燒過一敲就掉"}, {"label": "往水泥地摔裂它", "os": "連工具都省了"}],
-        truthLabel: "架上工作台慢慢拆",
-        truthOs: "要炸早就炸了",
-        desc: "挖到生鏽的 105mm 砲彈，光銅殼就值三天工錢。房租正在催。",
+        title: "撿到一顆砲彈",
+        ask: "想拿到銅殼，他第一步怎麼做？",
+        decoys: ["丟進火堆，先燒掉鐵鏽", "往水泥地上砸，把殼砸開"],
+        truthLabel: "搬上工作台，固定好再拆",
+        desc: "一位廢鐵工人撿到生鏽的舊砲彈。外殼是黃銅，拆下來能賣三天工錢，而他正好缺錢繳房租。",
         sceneHint: { bg: "workshop", caption: "廢鐵工棚・兩名工友圍觀 105mm 舊砲彈", crowd: 2, prop: "anvilBomb" },
         facts: [
           { k: "廢銅估計賣價", v: "約 NT$1,200（三天飯錢）" },
@@ -808,11 +808,11 @@ const WANDS_CASES = [
         ],
       },
       w04_2: {
-        title: "磨出來的序號",
-        decoys: [{"label": "鐵鎚敲下頭部", "os": "頭也是銅，一起賣"}, {"label": "台鉗轉下頭部", "os": "分兩截比較好賣"}],
-        truthLabel: "受潮了，直接切開",
-        truthOs: "頂多冒點煙",
-        desc: "鏽磨掉了，黃銅亮晃晃。工友催：「快切，收購站要關了！」",
+        title: "收購站快關門了",
+        ask: "他用什麼方法取下銅殼？",
+        decoys: ["拿鐵鎚，把彈頭敲下來", "用台鉗夾緊，把彈頭扭下來"],
+        truthLabel: "開砂輪機，直接切開",
+        desc: "砲彈已經固定在工作台上，鏽也磨掉了。收購站再二十分鐘就關門，工友催他動作快。",
         sceneHint: { bg: "workshop", caption: "廢鐵工棚・工友催你快切", crowd: 2, prop: "anvilBomb" },
         facts: [
           { k: "收購站關門", v: "剩 20 分鐘打烊" },

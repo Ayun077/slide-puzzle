@@ -903,8 +903,12 @@ const TarotArt = (() => {
   };
 
   function getCardArtSVG(caseId) {
+    const wood = window.WoodcutArt;
+    const own = wood && wood.renderCard(caseId);
+    if (own) return own;
     const fn = ART_MAP[caseId];
-    return fn ? fn() : getCardBackSVG("?");
+    if (!fn) return getCardBackSVG("?");
+    return wood ? wood.inkify(fn()) : fn();
   }
 
   function getSuitPlaceholderSVG(suit) {

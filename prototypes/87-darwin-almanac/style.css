@@ -2848,3 +2848,98 @@ body {
 }
 .truth-bet-btn:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: none; }
 .ending-title { font-family: var(--serif); letter-spacing: 0.06em; }
+
+/* === 2026-12-15 第二輪：首頁置中、牌面版畫、結局頁重做 === */
+:root { --shell-radius: 0px; --wc-paper: #ede1c6; --wc-vermilion: #9c2a1a; }
+
+/* 首頁：內容整組垂直置中，語言鈕不佔位 */
+#introView { justify-content: center; gap: 26px; padding: 56px 18px; }
+.intro-lang-bar { position: absolute; top: 12px; right: 14px; width: auto; margin: 0; z-index: 2; }
+.intro-hero { margin-top: auto; }
+.intro-footer { margin-bottom: auto; }
+html[lang="en"] .intro-sub,
+html[lang="ja"] .intro-sub { font-size: 14px; }
+
+/* 牌面：版畫貼齊牌框 */
+.tarot-front .tarot-art-box { background: var(--wc-paper); border-radius: 0; }
+.tarot-face, .tarot-art-box { border-radius: 0; }
+
+/* 題目敘述與問句 */
+.guess-prompt {
+  margin: 2px 0 4px;
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+}
+
+/* 結局頁：一張展開的版畫，下面只留結果、成績、按鈕 */
+.dossier-card { padding: 14px; }
+.ending-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+.ending-id { font-family: var(--serif); font-size: 13px; letter-spacing: 0.08em; color: var(--accent); }
+.new-unlock-pill { background: var(--accent); color: var(--wc-ink); border: none; }
+.ending-plate-wrap { position: relative; margin-bottom: 24px; }
+.ending-plate { border: 2px solid var(--wc-ink); background: var(--wc-paper); overflow: hidden; box-shadow: 0 0 0 2px var(--wc-line), 5px 5px 0 2px var(--wc-ink); }
+.ending-plate svg { display: block; width: 100%; }
+.ending-plate.is-card {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0;
+  background: repeating-linear-gradient(0deg, #1b140e 0 1.4px, var(--wc-paper) 1.4px 7px);
+}
+.ending-plate.is-card svg { width: 148px; height: 185px; box-shadow: 0 0 0 5px var(--wc-paper); }
+.ending-plate.is-reversed svg { transform: rotate(180deg); }
+.ending-plate-wrap .rubber-stamp {
+  position: absolute;
+  right: 10px;
+  bottom: -15px;
+  padding: 6px 13px;
+  font-family: var(--serif);
+  font-size: 16px;
+  letter-spacing: 0.1em;
+  color: var(--wc-paper);
+  background: var(--wc-vermilion);
+  border: 2px solid var(--wc-paper);
+  box-shadow: 0 0 0 2px var(--wc-ink), 4px 4px 0 2px var(--wc-ink);
+  transform: rotate(-4deg);
+}
+.ending-plate-wrap .rubber-stamp.cat-safe { background: #35604a; }
+.ending-plate-wrap .rubber-stamp.cat-legend { background: #54406f; }
+.ending-plate-wrap .rubber-stamp.cat-honorable { background: #8a5a12; }
+.ending-title { font-size: 25px; line-height: 1.35; margin-bottom: 8px; text-wrap: balance; }
+.ending-outcome { font-size: 15px; line-height: 1.75; margin-bottom: 16px; }
+#endingView .sync-banner {
+  background: none;
+  border: 0 !important;
+  border-top: 1px solid var(--wc-line) !important;
+  border-bottom: 1px solid var(--wc-line) !important;
+  box-shadow: none !important;
+  padding: 11px 0;
+  margin-bottom: 16px;
+  text-align: center;
+}
+#endingView .sync-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 3px;
+  font-family: var(--serif);
+  font-size: 17px;
+}
+.tally { position: relative; width: 20px; height: 20px; border: 2px solid var(--accent); flex: none; }
+.tally.is-hit { background: var(--accent); }
+.tally.is-miss { border-color: var(--crimson); }
+.tally.is-hit::after { content: ""; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid var(--wc-ink); border-width: 0 2.5px 2.5px 0; transform: rotate(42deg); }
+.tally.is-miss::before,
+.tally.is-miss::after { content: ""; position: absolute; left: 1px; top: 7px; width: 14px; height: 2.5px; background: var(--crimson); transform: rotate(45deg); }
+.tally.is-miss::after { transform: rotate(-45deg); }
+#endingView .primary-btn { font-size: 17px; padding: 14px; }
+#endingView .ending-sub-actions { grid-template-columns: repeat(3, 1fr); }
+#endingView .ending-sub-actions .secondary-btn { min-height: 44px; font-size: 13px; }
+#endingView .history-box { border: 0 !important; box-shadow: none !important; background: none; margin: 12px 0 0; padding: 8px 0 0; }
+.history-science { border-top-style: solid; }
+.home-stats-bar { padding: 8px 12px; }
+#endingView .history-box-head > span:first-child { white-space: nowrap; flex: none; }
+#endingView .history-year { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
