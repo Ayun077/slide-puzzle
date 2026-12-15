@@ -2462,10 +2462,10 @@
     const next = STAGE_ENTRY_FEES.findIndex((_, i) => !save.clearedStages.includes(i));
     return STAGE_ENTRY_FEES[next < 0 ? STAGE_ENTRY_FEES.length - 1 : next];
   }
-  // 重打免費的第壹關：給最新一關入場費的三分之一，缺錢時最多打 3 次就進得去。
-  // 不能再高：要低於重打後段關卡的淨賺，不然大家只刷第壹關（sim/stage0-farm.test.mjs 會檢查）
+  // 重打免費的第壹關：給最新一關入場費的一半，缺錢時最多打 2 次就進得去（2026-12-15 使用者定案）。
+  // 不能再高：已經貼近重打後段關卡的淨賺，再高大家只刷第壹關（sim/stage0-farm.test.mjs 會檢查）
   function stage0FarmReward(alreadyCleared) {
-    return alreadyCleared ? Math.max(30, Math.ceil(newestStageFee() / 30) * 10) : STAGES[0].reward;
+    return alreadyCleared ? Math.max(30, Math.ceil(newestStageFee() / 20) * 10) : STAGES[0].reward;
   }
 
   function endlessEntryFee() {
