@@ -615,6 +615,8 @@ func _test_a_levels() -> void:
 				for c in cc:
 					topc = maxi(topc, int(cc[c]))
 				check(cc.size() >= 3 and float(topc) / lvx["blocks"].size() <= APictures.BALANCE_MAX + 0.001, "第 %d 關（%s）配色：%d 色、主色 %d/%d" % [i, lvx.get("difficulty", "a"), cc.size(), topc, lvx["blocks"].size()])
+				check(lvx["picture"]["rows"] == APictures.main_pic(APictures.PICTURES[i - 1])["rows"], "第 %d 關（%s）用的是主線版的圖" % [i, lvx.get("difficulty", "a")])
+				check(APictures.family_share(lvx["picture"]) <= APictures.FAMILY_MAX + 0.001, "第 %d 關（%s）不是單一色系（%.2f）" % [i, lvx.get("difficulty", "a"), APictures.family_share(lvx["picture"])])
 		check(String(lv.get("buffer_rule", "")) == ("line" if i < 25 else "side"), "第 %d 關的托盤規則（1～24 一排、25 起從哪邊進）" % i)
 		for bl in lv["blocks"]:
 			if bl.size() > 4:

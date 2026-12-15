@@ -83,7 +83,7 @@ func _init() -> void:
 ## 第 1～4 關是教學關，照原圖
 static func level_pic(level_no: int) -> Dictionary:
 	var pic: Dictionary = APictures.PICTURES[level_no - 1]
-	return APictures.balanced(pic) if level_no >= A_SMART_FROM else pic
+	return APictures.main_pic(pic) if level_no >= A_SMART_FROM else pic
 
 
 ## 配色調整會改到的主線關（-- ab／-- hb 只重產這些）
@@ -260,6 +260,11 @@ func _make_advanced(pic: Dictionary, level_no: int, target: float) -> Dictionary
 					continue
 				var diff := absf(smart_rate(d, level_no, A_SMART_QUICK, seed_value) - target)
 				if diff < best_diff:
+					# 2026-12-16：_finish_a 會用同樣的上限重解一次，解不出來的候選直接跳過（不然整關產生失敗）
+					var s3 := ASolver.new()
+					s3.setup(d)
+					if not s3.solve(2000000)["solvable"]:
+						continue
 					best_diff = diff
 					best = d
 	return best

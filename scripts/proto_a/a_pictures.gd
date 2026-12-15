@@ -1356,6 +1356,279 @@ static func balanced(pic: Dictionary) -> Dictionary:
 	return out
 
 
+## ---------- 主線重畫（2026-12-15 開發者：「如果有單色關卡就重製」）----------
+## 配色調整拆出的是相近的陰影色，暖色的圖（橡實、星星、獎杯…）拆完整盤還是同一個色系，看起來像單色。
+## 同色系超過八成的圖改用這裡的重畫版（同一個東西，換對比色、加配角）；只給主線（簡單、困難）用，
+## 原圖不變，每日挑戰、祭典、自製關卡照舊。
+const REDRAWN := {
+	"chick": [  # 小雞：從藍色蛋殼探頭
+		"..YKY..",
+		".YYYYY.",
+		"YYKYKYY",
+		".YOOOY.",
+		"YYYYYYY",
+		"CYCYCYC",
+		"CCCCCCC",
+		".CCGCC.",
+		"GGG..GG",
+	],
+	"acorn": [  # 橡實：葉子與草地
+		".GG.GG.",
+		"..GGG..",
+		".NNNNN.",
+		"NNNNNNN",
+		".OEOOO.",
+		".OEOOO.",
+		".OEOOO.",
+		"..OOO..",
+		"GG.G.GG",
+	],
+	"hedgehog": [  # 刺蝟：背上一顆蘋果
+		"..G.....",
+		".RRR.N..",
+		".RRRNNN.",
+		"NNNNNNNN",
+		"NNNNNNEE",
+		"NNNNNEKE",
+		"NNNNEEKK",
+		"EEEEEEE.",
+		"..E..E..",
+		"..GGGGG.",
+	],
+	"squirrel": [  # 松鼠：紅尾巴、白肚子、草地
+		".RRR....",
+		"RRRR..K.",
+		"RRRR.OKO",
+		"RRROOOOK",
+		".RR.OWWG",
+		".RROOWWG",
+		"..OOOWW.",
+		"..OOOWWW",
+		"..NN.N..",
+		"GGGGGGG.",
+	],
+	"snail": [  # 小殼蟲：紫色的殼
+		"........",
+		"...VVV..",
+		"..VPPPV.",
+		"E.VPPPV.",
+		"E.VPPPV.",
+		"EE.VVV..",
+		"EEEEEEEE",
+		".GGGGGG.",
+	],
+	"carrot": [  # 紅蘿蔔：葉子變茂密
+		".G.G.G.",
+		".GGGGG.",
+		"...G...",
+		"..OOY..",
+		"..OOY..",
+		"..OOY..",
+		"...OO..",
+		"...O...",
+		".......",
+	],
+	"turtle": [  # 海龜：橘色身體、海浪
+		"........",
+		"..GYGG..",
+		".GYGYG..",
+		"GYGYGYGO",
+		"GGGGGOOO",
+		".OOOOOOO",
+		".OO..OO.",
+		".BBBBBB.",
+		"CC.CCCC.",
+		"........",
+	],
+	"seahorse": [  # 海馬：泡泡、海草、紅色背脊
+		"..OOO.C",
+		".OOKOR.",
+		"KK.OOR.",
+		"C.YOOR.",
+		".YYOO..",
+		".YYOO.C",
+		"G.YOO..",
+		"G..OOOG",
+		"GG.OO.G",
+	],
+	"koi": [  # 錦鯉：紅白花紋、水波
+		".C....CC",
+		"..RRW...",
+		".RWWRR.O",
+		"OWRRROOO",
+		"OOOWWROO",
+		".OOOOO.O",
+		"...OO...",
+		"CCC..CCC",
+	],
+	"cairn": [  # 石堆：草地、棕石、小紅旗
+		"..RRR...",
+		"..SSSS..",
+		"..KKKS..",
+		".WWWWWW.",
+		".SSSSSS.",
+		".NNNNNN.",
+		"GGSSSSGG",
+		"GGGGGGGG",
+	],
+	"woodpile": [  # 木柴堆：積雪、石座、草地
+		"..WW..",
+		".WWWW.",
+		"NNEENN",
+		"NNNNNN",
+		"NENNEN",
+		"NOOOOO",
+		"OEOOEO",
+		"SSSSSS",
+		"GGGGGG",
+	],
+	"pack": [  # 登山背包：藍色背包
+		"..N..N..",
+		"..NNNN..",
+		".BBBBBB.",
+		".BBBBBB.",
+		".BNNNNB.",
+		".BNYYNB.",
+		".BNNYNB.",
+		".BBBRRR.",
+		".RRRRRR.",
+	],
+	"moon": [  # 月亮：雲和星星
+		"..YYY.W",
+		".YYY...",
+		"YYY..W.",
+		"YYY....",
+		"YYY...W",
+		"OYYY...",
+		".OOYYY.",
+		"CCCOOO.",
+		"CCCCCC.",
+	],
+	"star": [  # 星星：臉、夜空
+		"V..Y..V",
+		"..YYY..",
+		"YYYYYYY",
+		".YKYKY.",
+		".YYKYY.",
+		".OPPPO.",
+		"VOYYYOV",
+		".O...O.",
+		"V.....V",
+	],
+	"saturn": [  # 土星：紫色下半、藍色的環
+		"........",
+		"W......W",
+		"..WOOO..",
+		".OOOOOO.",
+		"CCCCCCCC",
+		".VVVVVV.",
+		"..VVVC..",
+		"........",
+		"........",
+	],
+	"crown": [  # 皇冠：紅藍寶石、紫色絨邊
+		".......",
+		"R..R..R",
+		"Y..Y..Y",
+		"Y..Y..Y",
+		"YYYYYYY",
+		"OBOBOBO",
+		"YOOOOOY",
+		"VVV.VVV",
+	],
+	"trophy": [  # 獎杯：紅心、藍底座
+		"YYYYYYY",
+		"Y.RYR.Y",
+		"YYRRRYY",
+		".OOROO.",
+		"..YOO..",
+		"..OOO..",
+		"..BBB..",
+		".BWWWB.",
+		"BBBBBBB",
+	],
+	"bunny": [  # 兔子：紅圍巾、草地
+		".WW.WW.",
+		".WP.PW.",
+		".WP.PW.",
+		".WWWWW.",
+		"WWKWKWW",
+		".PWKWP.",
+		".RRRRR.",
+		"WWWRWWW",
+		"GGGWGGG",
+	],
+	"watering_can": [  # 澆水壺：橘色壺身、草地
+		".......",
+		".SSSS..",
+		".S...S.",
+		"OOOOO..",
+		"OOOOOOO",
+		"OYYYO.C",
+		"OYYYO.C",
+		"OOOOO.C",
+		"GGG.GGG",
+	],
+	"wheel": [  # 舵輪：藍色盤面、紅色軸心、海浪
+		"Y..N..Y",
+		".NNNNN.",
+		".NBBBN.",
+		"YNRRRNY",
+		".NBBBN.",
+		".NNNNN.",
+		"Y..N..Y",
+		"CCC.CCC",
+	],
+	"stone_steps": [  # 石階：木頭踏板、草地
+		"......R.",
+		"......RR",
+		"....SSSS",
+		"....NNNN",
+		"..SSSSSS",
+		"..NNNNNN",
+		"GGSSSSSG",
+		"GGGGGGNN",
+	],
+	"treasure": [  # 寶箱：打開、滿滿寶石
+		"........",
+		".VYBYVY.",
+		"YBYYVYBY",
+		"NNNNNNNN",
+		"NRRYYRRN",
+		"NRRYYRRN",
+		"NNNRNNNN",
+		"N......N",
+		"........",
+	],
+}
+## 看起來是同一個色系的顏色；同一系最多佔 FAMILY_MAX
+const FAMILIES := ["OYNE", "GL", "BC", "WSK", "R", "P", "V"]
+const FAMILY_MAX := 0.8
+
+
+## 主線用的圖：有重畫版就換上，再做配色調整
+static func main_pic(pic: Dictionary) -> Dictionary:
+	if not REDRAWN.has(pic["id"]):
+		return balanced(pic)
+	var out := pic.duplicate()
+	out["rows"] = REDRAWN[pic["id"]]
+	return balanced(out)
+
+
+## 最大的同色系佔比（0～1）
+static func family_share(pic: Dictionary) -> float:
+	var cs := counts(pic)
+	var n := 0
+	var top := 0
+	for fam: String in FAMILIES:
+		var m := 0
+		for ch in fam:
+			m += int(cs.get(ch, 0))
+		n += m
+		top = maxi(top, m)
+	return float(top) / maxf(1.0, n)
+
+
 ## 檢查圖是否合法：每列等寬、每色格數為 3 的倍數、總數 ≤ 60
 static func problems(pic: Dictionary) -> Array[String]:
 	var out: Array[String] = []
