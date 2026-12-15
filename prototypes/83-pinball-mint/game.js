@@ -5964,7 +5964,7 @@
         hero.className = 'parlor-hero-card';
         const claimableQ = getDailyQuests().find(q => (save.dailyStats[q.key] || 0) >= q.target && !(save.claimedDailyQuests || []).includes(q.id));
         hero.innerHTML = `
-          <div class="parlor-vista-wrap${fConquered ? ' conquered' : ''}">
+          <div id="parlorVista" class="parlor-vista-wrap${fConquered ? ' conquered' : ''}" role="button" tabindex="0" aria-label="${L('地圖', '地図', 'Map')}">
             <img class="parlor-vista-img" src="./vista_ch${displayCh}.webp" alt="" />
             ${fConquered ? `<span class="vista-conquer-seal" aria-hidden="true">${L('制霸', '制覇', 'WON')}</span>` : ''}
             <canvas id="parlorVistaFxCv" class="vista-fx-cv" width="390" height="150"></canvas>
@@ -5976,15 +5976,12 @@
             </div>
             ${showPaging ? `<button id="parlorPrevChBtn" class="parlor-vista-nav prev" type="button" title="上一地區">‹</button><button id="parlorNextChBtn" class="parlor-vista-nav next" type="button" title="下一地區">›</button>` : ''}
             <div class="parlor-vista-overlay">
-              <div class="parlor-vista-top">
-                <button id="parlorMapBtn" class="parlor-map-btn" type="button">${uiIcon('map')}${L('地圖', '地図', 'Map')}</button>
-                <span class="parlor-clear-pill${fConquered ? ' done' : ''}">${fConquered ? L(`${regionShort(displayCh)}全破`, `${regionShort(displayCh)}制覇`, `${regionShort(displayCh)} Champ`) : L(`本區過關 ${fCleared}/3`, `制覇 ${fCleared}/3`, `${fCleared}/3 Clear`)}</span>
-              </div>
               <div class="parlor-vista-bottom" id="parlorVistaBottom">
                 <strong>${L(gm.zh, gm.ja, gm.en)}<i class="vista-more">ⓘ</i></strong>
                 <small>${L(gm.descZh, gm.descJa, gm.descEn)}</small>
               </div>
             </div>
+            ${fConquered ? '' : `<span class="vista-pips" role="img" aria-label="${L(`過了 ${fCleared} 關，共 ${fStages.length} 關`, `${fStages.length}台中${fCleared}台クリア`, `${fCleared} of ${fStages.length} cleared`)}">${fStages.map(st => `<i class="${(save.clearedStages || []).includes(st.id) ? 'on' : ''}"></i>`).join('')}</span>`}
           </div>
           <div class="parlor-counter-row compact">
             <div class="parlor-counter-item${featureOn('marbles') ? ' tappable' : ''}" id="parlorMarbleItem">
@@ -6067,12 +6064,11 @@
         });
         const farmBtn = hero.querySelector('#parlorFarmBtn');
         if (farmBtn) farmBtn.addEventListener('click', () => { activeTab = 'codex'; codexView = 'quests'; sfxWoodThud(); renderHub(); });
-        hero.querySelector('#parlorMapBtn').addEventListener('click', e => {
-          e.stopPropagation();
-          hubStageView = 'map';
-          sfxWoodThud();
-          renderHub();
-        });
+        // 整張店面圖就是地圖入口；左右換區的箭頭、機關說明各做各的事
+        const vista = hero.querySelector('#parlorVista');
+        const openMap = () => { hubStageView = 'map'; sfxWoodThud(); renderHub(); };
+        vista.addEventListener('click', e => { if (!e.target.closest('.parlor-vista-nav, #parlorVistaBottom')) openMap(); });
+        vista.addEventListener('keydown', e => { if (e.target === vista && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openMap(); } });
         // 機關說明平常只顯示一行，點一下展開全文
         const vBottom = hero.querySelector('#parlorVistaBottom');
         vBottom.addEventListener('click', () => vBottom.classList.toggle('expanded'));
