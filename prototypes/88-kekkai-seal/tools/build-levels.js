@@ -7,6 +7,7 @@
  * - 盤面 4×4 起，逐章放大，最後一關 10×10。
  * - 可重跑：台詞（title／lore／catLine／catWinLine／aftermath／intro）以 levels.js 裡「同一隻妖怪」的現有關卡為準，
  *   所以劇情改寫後重跑不會被蓋掉；盤面大小沒變、機關也沒超出該位置允許的範圍時，連題目一起保留。
+ *   加 --redo=60,70 只重新生成指定的關卡，而且保證拿掉妖術後至少 8 格推不出來（妖術不是擺設）。
  *   加 --fresh 會強制重新生成所有題目（第 1 關教學除外）。
  * - draft: true 表示這關的台詞是暫代句，等劇情改寫。
  */
@@ -21,6 +22,7 @@ const Daily = require(path.join(DIR, 'daily.js'));
 const NEW_YOKAI = require('./new-yokai.js');
 const { STORY_DATA: STORY_100, EPISODE_SCRIPTS } = require('./story-100.js');
 const FRESH = process.argv.includes('--fresh');
+const REDO = new Set(((process.argv.find((a) => a.startsWith('--redo=')) || '').split('=')[1] || '').split(',').filter(Boolean).map(Number));
 
 // ---------- 圖鑑：補進新小妖（並自動掛上已存在的 assets/<id>.png） ----------
 const catalog = YOKAI_CATALOG.slice();
@@ -79,7 +81,7 @@ function schedule(g, size, isBoss, chapter) {
     minDeep: (g <= 4 ? 0 : [1, 1, 2, 2, 2, 3, 3, 3, 4, 4][chapter - 1]) + (isBoss ? 1 : 0),
     maxNodes: size >= 8 ? 200000 : 60000,
     // 希望落在的「試探次數」：越後面越多，章尾大妖再高一截
-    target: Math.round((1 + 0.5 * g) * (isBoss ? 1.4 : 1))
+    target: g === 100 ? 110 : Math.round((1 + 0.5 * g) * (isBoss ? 1.4 : 1))
   };
 }
 const featuresOf = (l) => ({
@@ -139,7 +141,7 @@ const oldByYokai = {};
 for (const l of OLD) if (!l.yokai2) oldByYokai[l.yokai.id] = l;
 const TEXT_FIELDS = ['title', 'lore', 'catLine', 'catWinLine', 'aftermath', 'intro'];
 
-function generate(g, yokaiId, size, sc, tries, pickMax) {
+function generate(g, yokaiId, size, sc, tries, pickMax, needRule) {
   let best = null;
   let bestScore = Infinity;
   for (let k = 0; k < tries; k++) {
@@ -150,6 +152,7 @@ function generate(g, yokaiId, size, sc, tries, pickMax) {
     if (!lv) continue;
     const p = probesOf(lv);
     if (p < 0) continue;
+    if (needRule && !((Solver.solveLevel({ ...lv, noRule: true }, 1, { logicOnly: true }) || {}).unknown >= 8)) continue;
     const score = pickMax ? -p : Math.abs(p - sc.target);
     if (score < bestScore) { best = lv; bestScore = score; best._probes = p; }
   }
@@ -172,12 +175,12 @@ CHAPTERS.forEach((ch, ci) => {
 
     let puzzle = null;
     let kept = false;
-    if (old && old.rows === size && old.cols === size && (g === 1 || !FRESH)) {
+    if (old && old.rows === size && old.cols === size && (g === 1 || !FRESH) && !REDO.has(g)) {
       const f = featuresOf(old);
       const allowed = Object.keys(INTRO).every((k) => !f[k] || g >= INTRO[k]);
       if (allowed) { puzzle = old; kept = true; }
     }
-    if (!puzzle) puzzle = generate(g, yokaiId, size, sc, g === 100 ? 8 : size >= 9 ? 4 : 6, g === 100);
+    if (!puzzle) puzzle = generate(g, yokaiId, size, sc, REDO.has(g) ? 40 : g === 100 ? 8 : size >= 9 ? 4 : 6, g === 100 && !REDO.has(g), REDO.has(g));
     const probes = kept ? probesOf(puzzle) : puzzle._probes;
     if (g < 100) maxProbes = Math.max(maxProbes, probes);
 

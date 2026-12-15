@@ -127,7 +127,9 @@
     const ruleOk = () => ruleList.every(({ rule, view }) => (rule.growOk ? rule.growOk(view, getG) : rule.bad(view, getG).length === 0));
     if ((ruleList.length || yokai2) && (!Solver.isSingleSimpleLoop(grid, rows, cols) || !ruleOk())) return { grid, size: 0 };
     let stuck = 0;
-    while (size < targetSize && stuck < 4) {
+    // settle 的妖術：長到目標大小後若還沒滿足，再多長幾格補齊
+    const settling = () => size < targetSize + 8 && ruleList.some(({ rule, view }) => rule.settle && rule.bad(view, getG).length);
+    while ((size < targetSize || settling()) && stuck < 4) {
       const cand = [];
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
@@ -215,6 +217,7 @@
       }
       const rule = Solver.getRule({ yokai });
       const shell = { rows, cols, yokai, yokai2 };
+      if (rule && rule.placeOk && !rule.placeOk(shell)) continue;
       const ys2Area = yokai2 ? yokai2.w * yokai2.h : 0;
       const target = rule && rule.targetSize
         ? rule.targetSize(shell)

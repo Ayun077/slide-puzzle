@@ -1788,6 +1788,8 @@ body.purified-mode .altar-backdrop {
 @keyframes wispFlicker { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
 .rule-fog-cell { fill: rgba(205, 215, 235, 0.26); stroke: rgba(215, 225, 245, 0.45); stroke-dasharray: 3 4; animation: fogDrift 5s ease-in-out infinite; }
 @keyframes fogDrift { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+.rule-run-over { stroke: #ffd875; stroke-width: 3.5; stroke-dasharray: 7 6; stroke-linecap: round; }
+.rule-sword-mark { fill: #ffe9b0; stroke: #16181f; stroke-width: 1.4; stroke-linejoin: round; }
 .rule-grudge-mark { fill: rgba(220, 70, 90, 0.75); }
 .rule-counter { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 10px; border: 1px solid currentColor; font-weight: 700; white-space: nowrap; }
 .rule-counter.ok { color: #7fe0a8; }

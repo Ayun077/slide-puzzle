@@ -1434,6 +1434,25 @@
         else sm(r, c, C_IN, '#e9c46a', 'dot');
       }
       cells.push('<text x="19" y="21.5" font-size="7" font-weight="800" text-anchor="middle" fill="#ffd875">妖</text>');
+    } else if (key === 'cut_arm') {
+      // 斷腕：三面圈、一面整面空
+      for (let r=0;r<3;r++) for (let c=0;c<3;c++) if (r===1&&c===1) cell(r,c,C_YOKAI,'#e9c46a','yokai'); else if (r===1&&c===2) cell(r,c,C_OUT,'#7ec4cf','x'); else if (r===1||c===1) cell(r,c,C_IN,'#e9c46a','dot'); else cell(r,c,C_BASE);
+    } else if (key === 'zigzag') {
+      // 醉步：一路轉彎的紅線
+      cells.push(`<rect x="3" y="3" width="32" height="32" rx="2" fill="${C_BASE}"/>`);
+      cells.push('<path d="M6,32 V25 H15 V17 H24 V10 H32 V5" fill="none" stroke="#ffd875" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>');
+      cells.push('<path d="M6,32 V25 H15 V17 H24 V10 H32 V5" fill="none" stroke="#b8323e" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>');
+    } else if (key === 'ribs') {
+      // 肋骨：脊椎兩側等長
+      [[7, 1], [16, 2], [25, 1]].forEach(([y, n]) => {
+        for (const side of [-1, 1]) for (let k = 1; k <= 2; k++) {
+          cells.push(`<rect x="${16 + side * k * 7}" y="${y}" width="6" height="6" rx="1" fill="${k <= n ? C_IN : C_BASE}" stroke="${k <= n ? '#e9c46a' : 'rgba(233,196,106,0.28)'}" stroke-width="0.7"/>`);
+        }
+      });
+      cells.push(`<rect x="16" y="6" width="6" height="26" rx="1.5" fill="${C_YOKAI}" stroke="#e9c46a" stroke-width="0.9"/>`);
+    } else if (key === 'three_tips') {
+      // 三明劍：三個凸出的劍尖
+      cells.push(`<path d="M4,34 V14 H11 V25 H15.5 V4 H22.5 V25 H27 V14 H34 V34 Z" fill="${C_IN}" stroke="#ffd875" stroke-width="1.6" stroke-linejoin="round"/>`);
     } else if (key === 'dead_end') {
       for (let r=0;r<3;r++) for (let c=0;c<3;c++) if (r===1&&c===1) cell(r,c,C_YOKAI,'#e9c46a','yokai'); else if (r===1&&c===2) cell(r,c,C_IN,'#ffd875','dot'); else cell(r,c,C_BASE);
       cells.push('<path d="M25,14 H35 V24 H25" fill="none" stroke="#ffd875" stroke-width="1.6"/>');
@@ -1837,9 +1856,9 @@
       if (!ruleDef.marks) continue;
       const mk = ruleDef.marks(markView);
       const markGroup = createSvgEl('g', { 'pointer-events': 'none', class: `rule-marks rule-${mk.kind}` });
-      if (mk.kind === 'bolt' || mk.kind === 'mirror' || mk.kind === 'neck' || mk.kind === 'scroll') {
+      if (mk.kind === 'bolt' || mk.kind === 'mirror' || mk.kind === 'neck' || mk.kind === 'scroll' || mk.kind === 'rib') {
         // 雷獸：電光帶；無臉：淡色的列與行，提醒這兩排要等量；轆轤首：脖子能伸的十字
-        const band = { bolt: 'rule-bolt-band', mirror: 'rule-mirror-band', neck: 'rule-neck-band', scroll: 'rule-scroll-band' }[mk.kind];
+        const band = { bolt: 'rule-bolt-band', mirror: 'rule-mirror-band', neck: 'rule-neck-band', scroll: 'rule-scroll-band', rib: 'rule-scroll-band' }[mk.kind];
         for (const r of mk.rowsAt) {
           markGroup.appendChild(createSvgEl('rect', { x: PAD + 2, y: PAD + r * CELL + CELL / 2 - 3, width: cols * CELL - 4, height: 6, rx: 3, class: band }));
         }
@@ -1951,6 +1970,24 @@
         const n = mk.cells.filter(([r, c]) => grid[r][c] === 1).length;
         setRuleBarText(ruleDef, `<span class="rule-counter${n === ruleDef.heads ? ' ok' : n > ruleDef.heads ? ' over' : ''}">蛇頭 ${n}／${ruleDef.heads}</span>`);
       }
+      // 後半四位大妖：茨木數圈到幾面、酒吞量最長直線、荒骷髏比左右、大嶽丸數劍尖
+      const rget = (r, c) => (r >= 0 && r < rows && c >= 0 && c < cols && grid[r][c] === 1 ? 1 : 0);
+      if (ruleDef.tally) {
+        const n = ruleDef.tally(markView, rget)[0];
+        setRuleBarText(ruleDef, `<span class="rule-counter${n === 3 ? ' ok' : n > 3 ? ' over' : ''}">圈到 ${n}／3 面</span>`);
+      }
+      if (ruleDef.stride) {
+        const n = Math.max(0, ...ruleDef.runs(markView, rget).map((x) => x.len));
+        setRuleBarText(ruleDef, `<span class="rule-counter${n > ruleDef.stride ? ' over' : ' ok'}">最長直線 ${n}／${ruleDef.stride}</span>`);
+      }
+      if (mk.kind === 'rib') {
+        const pairs = ruleDef.sides(markView).map((two) => two.map((line) => ruleDef.range(line, rget)[0]));
+        setRuleBarText(ruleDef, `<span class="rule-counter${pairs.every(([a, b]) => a === b) ? ' ok' : ''}">左右 ${pairs.map(([a, b]) => `${a}:${b}`).join('、')}</span>`);
+      }
+      if (ruleDef.swords) {
+        const n = ruleDef.tips(markView, rget)[0].length;
+        setRuleBarText(ruleDef, `<span class="rule-counter${n === ruleDef.swords ? ' ok' : n > ruleDef.swords ? ' over' : ''}">劍尖 ${n}／${ruleDef.swords}</span>`);
+      }
       // 玉藻前：即時顯示已圈住幾條尾巴
       if (ruleDef.targetSize) {
         const y0 = lvl.yokai;
@@ -2056,6 +2093,31 @@
       });
     }
     boardSvg.appendChild(lineGroup);
+
+    // 酒吞童子走太直的那一段、大嶽丸的劍尖：直接標在紅線上（不提示對錯的模式與過關後不畫）
+    if (!isWon && !blind) {
+      const g01 = (r, c) => (r >= 0 && r < rows && c >= 0 && c < cols && grid[r][c] === 1 ? 1 : 0);
+      const hintGroup = createSvgEl('g', { 'pointer-events': 'none' });
+      for (const { rule: rl, view } of Solver.getRuleList(lvl)) {
+        if (rl.stride) {
+          for (const run of rl.runs(view, g01)) {
+            if (run.len <= rl.stride) continue;
+            const [x1, y1, x2, y2] = run.seg.map((v) => PAD + v * CELL);
+            hintGroup.appendChild(createSvgEl('line', { x1, y1, x2, y2, class: 'rule-run-over' }));
+          }
+        }
+        if (rl.swords) {
+          for (const [r, c] of rl.tips(view, g01)[0]) {
+            // 劍插在封住的那一端、朝外指（唯一的圈內鄰居在反方向）
+            const [dr, dc, deg] = [[-1, 0, 0], [0, 1, 90], [1, 0, 180], [0, -1, 270]].find(([a, b]) => g01(r - a, c - b));
+            const x = PAD + (c + 0.5 + dc * 0.5) * CELL;
+            const y = PAD + (r + 0.5 + dr * 0.5) * CELL;
+            hintGroup.appendChild(createSvgEl('path', { d: 'M0,-17 L4.5,-9 V4 H10 V8 H2.5 V15 H-2.5 V8 H-10 V4 H-4.5 V-9 Z', transform: `translate(${x} ${y}) rotate(${deg})`, class: 'rule-sword-mark' }));
+          }
+        }
+      }
+      boardSvg.appendChild(hintGroup);
+    }
 
     // Layer 5: Multi-cell Yokai artwork & Detailed Torii Icons
     const yokaiLayer = createSvgEl('g', { 'pointer-events': 'none' });

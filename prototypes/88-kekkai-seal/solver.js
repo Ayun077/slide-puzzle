@@ -147,6 +147,7 @@
   }
 
   const TAMAMO_TAILS = 9;
+  const SHUTEN_STRIDE = 3; // 酒吞童子：紅線直走的上限
   const OROCHI_HEADS = 8; // 八岐大蛇：本體四周緊鄰格恰好圈進 8 格
 
   /** 1×1 妖怪的上下左右（含盤外，盤外視為圈外） */
@@ -667,40 +668,89 @@
       marks: (level) => ({ kind: 'rain', cells: yokaiNeighbors(level) })
     },
     gashadokuro: {
-      name: '饑骨', diagram: 'dead_end', short: '鄰格至少 1 格三面封紅線',
-      desc: '荒骷髏上下左右相鄰格中，至少要有 1 格在圈內且三面都是紅線（做成凸出的小死巷）。',
-      watch: (level) => {
-        const out = [];
-        for (const [r, c] of yokaiNeighbors(level)) {
-          out.push([r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]);
+      // 肋骨左右對稱：他佔住的每一橫排，左邊與右邊的圈內格數相同
+      name: '肋骨', diagram: 'ribs', short: '每排左右圈一樣多',
+      desc: '荒骷髏佔住的 3 橫排，每一排左邊圈了幾格，右邊就要圈幾格，像左右對稱的肋骨。',
+      sides: (level) => {
+        const { r, c, w, h } = level.yokai;
+        return Array.from({ length: h }, (_, k) => [
+          Array.from({ length: c }, (_x, i) => [r + k, c - 1 - i]),
+          Array.from({ length: level.cols - c - w }, (_x, i) => [r + k, c + w + i])
+        ]);
+      },
+      range: (line, get) => {
+        let lo = 0;
+        let hi = 0;
+        for (const [r, c] of line) {
+          const v = get(r, c);
+          if (v === 1) { lo++; hi++; } else if (v === -1) hi++;
         }
-        return out.filter(([r, c]) => r >= 0 && r < level.rows && c >= 0 && c < level.cols);
+        return [lo, hi];
       },
+      settle: true,
+      // 貼著左右盤邊的話一側沒有格子，規則等於送分，出題時避開
+      placeOk: (level) => level.yokai.c > 0 && level.yokai.c + level.yokai.w < level.cols,
+      watch: (level) => YOKAI_RULES.gashadokuro.sides(level).flat(2),
       genSeed: (level, rng) => {
-        const nb = yokaiNeighbors(level);
-        return nb.length ? [nb[Math.floor(rng() * nb.length)]] : [];
+        // 至少兩排長出肋骨，左右各一格
+        const rowsIn = YOKAI_RULES.gashadokuro.sides(level);
+        rowsIn.splice(Math.floor(rng() * rowsIn.length), 1);
+        return rowsIn.flatMap(([L, R]) => [L[0], R[0]]);
       },
-      partial: (level, get) => yokaiNeighbors(level).some(([r, c]) => grudgeState(level, get, r, c) !== 'no'),
+      growOk: (level, get) => YOKAI_RULES.gashadokuro.sides(level).every(([L, R]) => {
+        const f = YOKAI_RULES.gashadokuro.range;
+        return Math.abs(f(L, get)[0] - f(R, get)[0]) <= 1;
+      }),
+      partial: (level, get) => YOKAI_RULES.gashadokuro.sides(level).every(([L, R]) => {
+        const [a0, a1] = YOKAI_RULES.gashadokuro.range(L, get);
+        const [b0, b1] = YOKAI_RULES.gashadokuro.range(R, get);
+        return a0 <= b1 && b0 <= a1;
+      }),
       bad: (level, get) => {
-        const nb = yokaiNeighbors(level);
-        if (nb.some(([r, c]) => grudgeState(level, get, r, c) === 'yes')) return [];
-        return yokaiCells(level).concat(nb.filter(([r, c]) => get(r, c) === 1));
+        const f = YOKAI_RULES.gashadokuro.range;
+        const { r, c, w } = level.yokai;
+        return YOKAI_RULES.gashadokuro.sides(level).flatMap(([L, R], k) => (f(L, get)[0] === f(R, get)[0]
+          ? []
+          : Array.from({ length: w }, (_, i) => [r + k, c + i]).concat(L.concat(R).filter(([a, b]) => get(a, b) === 1))));
       },
-      marks: (level) => ({ kind: 'grudge', cells: yokaiNeighbors(level) })
+      marks: (level) => ({ kind: 'rib', rowsAt: Array.from({ length: level.yokai.h }, (_, i) => level.yokai.r + i), colsAt: [] })
     },
     shuten: {
-      name: '鬼酒', diagram: 'adj_min2', short: '上下左右 ≥ 2 格圈內',
-      desc: '酒吞童子上下左右 4 格裡，至少要有 2 格圈進紅線。',
-      watch: (level) => yokaiNeighbors(level),
-      genSeed: (level, rng) => {
-        const nb = yokaiNeighbors(level).slice();
+      // 喝醉了走不直：整圈紅線任何一段直線都不能超過 stride 條邊
+      name: '醉步', diagram: 'zigzag', short: `紅線直走最多 ${SHUTEN_STRIDE} 格`,
+      desc: `酒吞童子喝醉了，紅線也跟著走不直：整圈紅線不管走到哪裡，直直走最多 ${SHUTEN_STRIDE} 格就一定要轉彎。`,
+      stride: SHUTEN_STRIDE,
+      // 每一段直線：{ len, cells（貼著這段線的圈內格）, seg: [x1, y1, x2, y2]（格線座標） }；未確定的邊視為斷開
+      runs: (level, get) => {
+        const { rows, cols } = level;
         const out = [];
-        while (out.length < 2 && nb.length) out.push(nb.splice(Math.floor(rng() * nb.length), 1)[0]);
+        const scan = (lines, len, at) => {
+          for (let i = 0; i <= lines; i++) {
+            let run = null;
+            for (let k = 0; k < len; k++) {
+              const [a, b] = at(i, k);
+              const va = get(a[0], a[1]);
+              const vb = get(b[0], b[1]);
+              if (va !== -1 && vb !== -1 && va !== vb) {
+                if (!run) { run = { i, from: k, len: 0, cells: [] }; out.push(run); }
+                run.len++;
+                run.cells.push(va === 1 ? a : b);
+              } else run = null;
+            }
+          }
+        };
+        scan(rows, cols, (i, k) => [[i - 1, k], [i, k]]);
+        const hCount = out.length;
+        scan(cols, rows, (i, k) => [[k, i - 1], [k, i]]);
+        out.forEach((x, n) => { x.seg = n < hCount ? [x.from, x.i, x.from + x.len, x.i] : [x.i, x.from, x.i, x.from + x.len]; });
         return out;
       },
-      partial: (level, get) => yokaiNeighbors(level).filter(([r, c]) => get(r, c) !== 0).length >= 2,
-      bad: (level, get) => (yokaiNeighbors(level).filter(([r, c]) => get(r, c) === 1).length >= 2 ? [] : yokaiCells(level)),
-      marks: (level) => ({ kind: 'glow', cells: yokaiNeighbors(level) })
+      settle: true,
+      watch: (level) => allCells(level),
+      growOk: (level, get) => YOKAI_RULES.shuten.runs(level, get).every((x) => x.len <= SHUTEN_STRIDE),
+      partial: (level, get) => YOKAI_RULES.shuten.runs(level, get).every((x) => x.len <= SHUTEN_STRIDE),
+      bad: (level, get) => YOKAI_RULES.shuten.runs(level, get).filter((x) => x.len > SHUTEN_STRIDE).flatMap((x) => x.cells),
+      marks: () => ({ kind: 'drunk', cells: [] })
     },
     kamaitachi: {
       name: '旋風', diagram: 'adj_min2', short: '上下左右 ≥ 2 格圈內',
@@ -717,26 +767,48 @@
       marks: (level) => ({ kind: 'glow', cells: yokaiNeighbors(level) })
     },
     ibaraki: {
-      name: '鬼腕', diagram: 'dead_end', short: '鄰格至少 1 格三面封紅線',
-      desc: '茨木童子上下左右相鄰格中，至少要有 1 格在圈內且三面都是紅線（做成凸出的小死巷）。',
-      watch: (level) => {
-        const out = [];
-        for (const [r, c] of yokaiNeighbors(level)) {
-          out.push([r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]);
+      // 四面各看一整排緊鄰格：剛好一面全在圈外（斷掉的手臂），其餘三面都有圈到。貼著盤邊的那一面視為沒圈
+      name: '斷腕', diagram: 'cut_arm', short: '四面剛好 1 面全空',
+      desc: '茨木童子的上下左右四面，剛好要有 1 面整面都沒圈（那是他斷掉的手臂），另外 3 面都至少圈 1 格。',
+      sides: (level) => {
+        const { r, c, w, h } = level.yokai;
+        const ws = Array.from({ length: w }, (_, k) => k);
+        const hs = Array.from({ length: h }, (_, k) => k);
+        return [ws.map((k) => [r - 1, c + k]), ws.map((k) => [r + h, c + k]), hs.map((k) => [r + k, c - 1]), hs.map((k) => [r + k, c + w])]
+          .map((side) => side.filter((q) => inBoard(level, q)));
+      },
+      // 貼著盤邊的話「空的那一面」就是牆，看不懂也沒得想，出題時避開
+      placeOk: (level) => YOKAI_RULES.ibaraki.sides(level).every((side) => side.length),
+      // [一定有圈到的面數, 一定沒圈的面數]
+      tally: (level, get) => {
+        let used = 0;
+        let cut = 0;
+        for (const side of YOKAI_RULES.ibaraki.sides(level)) {
+          if (side.some(([r, c]) => get(r, c) === 1)) used++;
+          else if (side.every(([r, c]) => get(r, c) === 0)) cut++;
         }
-        return out.filter(([r, c]) => r >= 0 && r < level.rows && c >= 0 && c < level.cols);
+        return [used, cut];
       },
+      settle: true,
+      watch: (level) => yokaiNeighbors(level),
       genSeed: (level, rng) => {
-        const nb = yokaiNeighbors(level);
-        return nb.length ? [nb[Math.floor(rng() * nb.length)]] : [];
+        const sides = YOKAI_RULES.ibaraki.sides(level);
+        const walls = sides.filter((x) => !x.length).length;
+        if (walls > 1) return [];
+        const cut = walls ? -1 : Math.floor(rng() * 4);
+        return sides.filter((x, i) => x.length && i !== cut).map((x) => x[Math.floor(rng() * x.length)]);
       },
-      partial: (level, get) => yokaiNeighbors(level).some(([r, c]) => grudgeState(level, get, r, c) !== 'no'),
+      growOk: (level, get) => YOKAI_RULES.ibaraki.tally(level, get)[0] <= 3,
+      partial: (level, get) => {
+        const [used, cut] = YOKAI_RULES.ibaraki.tally(level, get);
+        return used <= 3 && cut <= 1;
+      },
       bad: (level, get) => {
-        const nb = yokaiNeighbors(level);
-        if (nb.some(([r, c]) => grudgeState(level, get, r, c) === 'yes')) return [];
-        return yokaiCells(level).concat(nb.filter(([r, c]) => get(r, c) === 1));
+        const [used] = YOKAI_RULES.ibaraki.tally(level, get);
+        if (used === 3) return [];
+        return used > 3 ? yokaiNeighbors(level).filter(([r, c]) => get(r, c) === 1) : yokaiCells(level);
       },
-      marks: (level) => ({ kind: 'grudge', cells: yokaiNeighbors(level) })
+      marks: (level) => ({ kind: 'glow', cells: yokaiNeighbors(level) })
     },
     orochi: {
       name: '八首探出', diagram: 'heads_8', short: '本體四周緊鄰格恰 8 格圈內',
@@ -768,29 +840,45 @@
       marks: (level) => ({ kind: 'glow', cells: yokaiNeighbors(level) })
     },
     otakemaru: {
-      name: '三明劍', diagram: 'cross_run', short: '同排、同列圈內不可中斷',
-      desc: '大嶽丸所在的每一橫排與每一直列裡，圈進紅線的格子都必須連成連續一整段。',
-      lines: (level) => {
-        const { rows, cols } = level;
-        const { r, c, w, h } = level.yokai;
-        const out = [];
-        for (let dr = 0; dr < h; dr++) out.push(Array.from({ length: cols }, (_, k) => [r + dr, k]));
-        for (let dc = 0; dc < w; dc++) out.push(Array.from({ length: rows }, (_, k) => [k, c + dc]));
-        return out;
-      },
-      watch: (level) => YOKAI_RULES.otakemaru.lines(level).flat(),
-      partial: (level, get) => YOKAI_RULES.otakemaru.lines(level).every((line) => !runBroken(line.map(([r, c]) => get(r, c)))),
-      bad: (level, get) => {
-        const out = [];
-        for (const line of YOKAI_RULES.otakemaru.lines(level)) {
-          if (runBroken(line.map(([r, c]) => get(r, c)))) out.push(...line.filter(([r, c]) => get(r, c) === 1));
+      // 劍尖＝圈內格只有一個圈內鄰居（三面紅線）。整個結界剛好三個
+      name: '三明劍', diagram: 'three_tips', short: '整個結界剛好 3 個劍尖',
+      desc: '圈進來的格子如果三面都是紅線，就是一個劍尖。整個結界不多不少，剛好要有 3 個劍尖。',
+      swords: 3,
+      // 回傳 [已確定的劍尖, 還有可能變成劍尖的格數]
+      tips: (level, get) => {
+        const sure = [];
+        let open = 0;
+        for (let r = 0; r < level.rows; r++) {
+          for (let c = 0; c < level.cols; c++) {
+            const v = get(r, c);
+            if (v === 0) continue;
+            let ones = 0;
+            let unknown = 0;
+            for (const u of [get(r - 1, c), get(r + 1, c), get(r, c - 1), get(r, c + 1)]) {
+              if (u === 1) ones++;
+              else if (u === -1) unknown++;
+            }
+            if (ones > 1 || ones + unknown < 1) continue;
+            if (v === 1 && ones === 1 && unknown === 0) sure.push([r, c]);
+            else open++;
+          }
         }
-        return out;
+        return [sure, open];
       },
-      marks: (level) => {
-        const { r, c, w, h } = level.yokai;
-        return { kind: 'bolt', rowsAt: Array.from({ length: h }, (_, i) => r + i), colsAt: Array.from({ length: w }, (_, i) => c + i) };
-      }
+      settle: true,
+      watch: (level) => allCells(level),
+      growOk: (level, get) => YOKAI_RULES.otakemaru.tips(level, get)[0].length <= YOKAI_RULES.otakemaru.swords,
+      partial: (level, get) => {
+        const [sure, open] = YOKAI_RULES.otakemaru.tips(level, get);
+        const n = YOKAI_RULES.otakemaru.swords;
+        return sure.length <= n && sure.length + open >= n;
+      },
+      bad: (level, get) => {
+        const [sure] = YOKAI_RULES.otakemaru.tips(level, get);
+        if (sure.length === YOKAI_RULES.otakemaru.swords) return [];
+        return sure.length ? sure : yokaiCells(level);
+      },
+      marks: () => ({ kind: 'sword', cells: [] })
     }
   };
 
