@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拍台版面提案</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #17100b; color: #f3e6cb; font-family: "Noto Serif TC", "Songti TC", serif; -webkit-user-select: none; user-select: none; }
+  .bar { position: sticky; top: 0; z-index: 9; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 10px; background: #17100b; border-bottom: 1px solid #5c3419; }
+  .bar button { font: inherit; font-size: 15px; font-weight: 700; padding: 7px 14px; color: #f0d078; background: #2b1b12; border: 1.5px solid #8c621d; border-radius: 4px; cursor: pointer; }
+  .bar button.on { color: #241912; background: #f0d078; }
+  .wrap { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px 18px; padding: 16px 10px 30px; }
+  .opt { width: 351px; max-width: 100%; }
+  .opt h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 18px; color: #f0d078; }
+  .opt h2 b { color: #fff8ea; background: #a82b24; padding: 0 9px; border-radius: 3px; }
+  .cab { position: relative; overflow: hidden; padding: 6px; background: #24140c; border: 3px solid #5c3419; border-radius: 6px; }
+  .board { position: relative; height: 210px; margin: 0 14px 10px; background: #e6d3a9; border: 3px solid #c9973b; border-top: 0; transition: transform .07s; }
+  .board canvas { display: block; width: 100%; height: 100%; }
+  .cab.l .board { transform: translateX(-9px) rotate(-1.2deg); }
+  .cab.r .board { transform: translateX(9px) rotate(1.2deg); }
+  .deck { position: relative; display: flex; align-items: center; margin-bottom: 6px; }
+  .hit { font: inherit; border: 0; padding: 0; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; touch-action: manipulation; }
+  .lamps { display: flex; gap: 6px; justify-content: center; align-items: center; }
+  .lamps i { width: 12px; height: 12px; border-radius: 50%; background: #4a3324; border: 1.5px solid #160e0a; }
+  .lamps i.on { background: #fde047; box-shadow: 0 0 7px rgba(253,224,71,.8); }
+  .cost { display: none; font-size: 17px; font-weight: 900; color: #ffb4a2; }
+  .live .cost { display: inline; }
+  .hit canvas { width: 40px; height: 40px; display: block; }
+  .hit:last-child canvas { transform: scaleX(-1); }
+  .empty .hit { opacity: .35; }
+  @keyframes pulse { to { transform: scale(1.08); } }
+
+  /* 現在 */
+  .o .deck { gap: 6px; height: 50px; }
+  .o .hit { flex: 1; height: 100%; background: #6b3a1f; border: 2px solid #160e0a; box-shadow: inset 0 2px 0 #95592f, inset 0 -6px 0 #43210f; }
+  .o .mid { flex: 0 0 58px; height: 100%; display: flex; align-items: center; justify-content: center; background: #23140d; border: 1.5px solid #4f3524; }
+  .o .live .hit { background: #a82b24; box-shadow: inset 0 2px 0 #d2564a, inset 0 -6px 0 #6f1813; }
+  .o .aim .hit.go { background: #f0c649; }
+  .o .live .lamps { display: none; }
+
+  /* A 機台木邊 */
+  .a .deck { height: 48px; border: 2px solid #160e0a; border-radius: 24px; background: linear-gradient(#8a5230, #5a2f18); box-shadow: inset 0 2px 0 #b0713f, 0 3px 0 #160e0a; }
+  .a .hit { width: 104px; height: 100%; border-radius: 24px; }
+  .a .hit:first-child { justify-content: flex-start; padding-left: 14px; }
+  .a .hit:last-child { justify-content: flex-end; padding-right: 14px; }
+  .a .mid { flex: 1; display: flex; gap: 9px; align-items: center; justify-content: center; height: 26px; background: #23140d; border-radius: 13px; box-shadow: inset 0 2px 3px #000; }
+  .a .live .hit { background: #a82b24; }
+  .a .aim .hit.go { background: #f0c649; animation: pulse .3s infinite alternate; }
+
+  /* B 大圓鈕 */
+  .b .deck { height: 64px; justify-content: space-between; padding: 0 10px; }
+  .b .hit { width: 62px; height: 58px; border-radius: 50%; background: #6b3a1f; border: 3px solid #160e0a; box-shadow: 0 5px 0 #3a1c0d, 0 0 0 3px #c9973b; transform: translateY(-3px); }
+  .b .hit:active { transform: translateY(2px); box-shadow: 0 0 0 #3a1c0d, 0 0 0 3px #c9973b; }
+  .b .mid { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+  .b .lamps i { width: 15px; height: 15px; }
+  .b .live .hit { background: #c8342b; box-shadow: 0 5px 0 #6f1813, 0 0 0 3px #f0d078; }
+  .b .aim .hit.go { background: #f0c649; animation: pulse .3s infinite alternate; }
+
+  /* C 手掌：珠子在場才伸出來 */
+  .c .deck { height: 24px; justify-content: center; }
+  .c .mid { display: flex; gap: 9px; align-items: center; }
+  .c .hit { position: absolute; bottom: -2px; width: 92px; height: 92px; transition: transform .16s ease-out; }
+  .c .hit canvas { width: 78px; height: 78px; }
+  .c .hit:first-child { left: -10px; transform: translateX(-96px); }
+  .c .hit:last-child { right: -10px; transform: translateX(96px); }
+  .c .live .hit { transform: none; }
+  .c .live .hit:active { transform: scale(.9); }
+  .c .aim .hit.go canvas { filter: drop-shadow(0 0 7px #fde047) drop-shadow(0 0 3px #fde047); }
+
+  .drawer { display: flex; gap: 8px; padding: 6px; border: 2px solid #c9973b; background: linear-gradient(#331e13, #24140c); position: relative; z-index: 2; }
+  .drawer > div { flex: 1; }
+  .drawer small { display: block; height: 26px; font-size: 13px; color: #e6d3b3; }
+  .drawer small b { font-size: 16px; color: #fff3d6; margin-right: 6px; }
+  .slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  .slots i { height: 48px; border-radius: 4px; border: 1.5px dashed #6b4a32; }
+  .slots i.p { border: 2px solid #1a100b; background: #f3e6cb; }
+  .drawer > .fire { flex: 0 0 78px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; color: #fff8ea; background: linear-gradient(#b8332a, #7d1b15); border: 2px solid #160e0a; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<div class="wrap" id="wrap"></div>
+<script>
+// 圖示都是單色剪影
+function hand(cv, col) { // 左手掌，指尖朝右
+  const c = cv.getContext('2d'); c.clearRect(0, 0, 144, 144); c.save(); c.scale(3, 3);
+  c.strokeStyle = c.fillStyle = col; c.lineCap = c.lineJoin = 'round';
+  c.beginPath(); c.roundRect(7, 14, 20, 24, 8); c.fill();
+  c.lineWidth = 5.6;
+  [[25, 17, 39, 13], [26, 23.3, 44, 21.5], [26, 29.5, 44, 30], [25, 35, 39, 37.5], [15, 16, 23, 5.5]].forEach(p => { c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(p[2], p[3]); c.stroke(); });
+  c.restore();
+}
+function arrow(cv, col) { // 現行圖示：箭頭＋珠子
+  const c = cv.getContext('2d'); c.clearRect(0, 0, 144, 144); c.save(); c.scale(3, 3); c.fillStyle = c.strokeStyle = col;
+  c.beginPath(); c.arc(36, 24, 11, 0, 7); c.fill(); c.lineWidth = 5; c.beginPath(); c.moveTo(23, 24); c.lineTo(10, 24); c.stroke();
+  c.beginPath(); c.moveTo(1, 24); c.lineTo(12, 15); c.lineTo(12, 33); c.fill(); c.restore();
+}
+const OPTS = [['o', '', '現在的'], ['a', 'A', '機台木邊'], ['b', 'B', '大圓鈕'], ['c', 'C', '手掌（有珠才伸出）']];
+const STATES = [['', '沒有珠子'], ['live', '珠子在場'], ['live aim', '快掉歪了'], ['empty', '拍完了']];
+let state = 1, left = 2;
+const wrap = document.getElementById('wrap'), bar = document.getElementById('bar');
+OPTS.forEach(([k, n, name]) => {
+  const d = document.createElement('div'); d.className = `opt ${k}`;
+  d.innerHTML = `<h2>${n ? `<b>${n}</b>` : ''}${name}</h2><div class="cab"><div class="board"><canvas width="951" height="630"></canvas></div>
+    <div class="deck"><button class="hit" data-d="l" aria-label="往左拍"><canvas width="144" height="144"></canvas></button><div class="mid"><span class="lamps"></span><span class="cost"></span></div><button class="hit" data-d="r" aria-label="往右拍"><canvas width="144" height="144"></canvas></button></div>
+    <div class="drawer"><div><small><b>小判砧</b>+$18</small><div class="slots"><i class="p"></i><i class="p"></i><i class="p"></i><i></i><i></i></div></div><div class="fire">發射</div></div></div>`;
+  wrap.appendChild(d);
+});
+STATES.forEach(([, t], i) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { state = i; left = i === 3 ? 0 : 2; show(); }; bar.appendChild(b); });
+let push = 0;
+wrap.addEventListener('click', e => {
+  const h = e.target.closest('.hit'); if (!h || left <= 0 || !STATES[state][0].includes('live')) return;
+  const cab = h.closest('.cab'), d = h.dataset.d; left--; push = d === 'l' ? -1 : 1;
+  cab.classList.add(d); setTimeout(() => cab.classList.remove(d), 110);
+  setTimeout(() => { if (!left) state = 3; show(); }, 420);
+});
+function show() {
+  [...bar.children].forEach((b, i) => b.classList.toggle('on', i === state));
+  document.querySelectorAll('.opt').forEach(o => {
+    const k = o.classList[1], aim = STATES[state][0].includes('aim');
+    const deck = o.querySelector('.deck'); deck.className = `deck ${STATES[state][0]}`;
+    o.querySelector('.lamps').innerHTML = [0, 1].map(i => `<i class="${i < left ? 'on' : ''}"></i>`).join('');
+    o.querySelector('.cost').textContent = left === 2 ? '-10%' : '-30%';
+    o.querySelectorAll('.hit').forEach((h, i) => {
+      const go = aim && i === 0; h.classList.toggle('go', go);
+      const col = k === 'c' ? (go ? '#f0c649' : '#f3e6cb') : go ? '#a82b24' : '#f7ebd2';
+      // 左邊的手往右推、右邊的手往左推很容易誤會，所以 A／B 用箭頭標珠子去的方向
+      (k === 'c' ? hand : arrow)(h.querySelector('canvas'), col);
+    });
+  });
+}
+// 盤面：珠子往下掉
+let bx = 200, t0 = performance.now();
+function loop(now) {
+  const t = ((now - t0) / 1600) % 1, aim = STATES[state][0].includes('aim'), live = STATES[state][0].includes('live');
+  if (t < 0.02) push = 0;
+  bx += ((aim ? 258 : 190) + push * 70 - bx) * 0.12;
+  document.querySelectorAll('.board canvas').forEach(cv => {
+    const c = cv.getContext('2d'); c.setTransform(3, 0, 0, 3, 0, 0); c.clearRect(0, 0, 317, 210);
+    for (let r = 0; r < 4; r++) for (let i = 0; i < 6; i++) { c.fillStyle = '#b98a2e'; c.strokeStyle = '#2b1b12'; c.lineWidth = 1.5; c.beginPath(); c.arc(34 + i * 50 + (r % 2) * 25, 24 + r * 36, 5, 0, 7); c.fill(); c.stroke(); }
+    ['x1', 'x2', '大當 x5', 'x2', 'x1'].forEach((m, i) => { c.fillStyle = i === 2 ? '#a82b24' : '#23140d'; c.fillRect(6 + i * 62, 180, 57, 26); c.fillStyle = '#f7ebd2'; c.font = '900 13px "Noto Serif TC",serif'; c.textAlign = 'center'; c.fillText(m, 34 + i * 62, 198); });
+    if (live) { c.fillStyle = '#f0c649'; c.strokeStyle = '#2b1b12'; c.lineWidth = 2.5; c.beginPath(); c.arc(bx, 10 + t * 165, 9, 0, 7); c.fill(); c.stroke(); }
+  });
+  requestAnimationFrame(loop);
+}
+show(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>
