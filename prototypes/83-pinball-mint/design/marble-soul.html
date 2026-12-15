@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>彈珠裝魂試作</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #241912; background: #16302f; font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; -webkit-user-select: none; user-select: none; }
+  button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+  button:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
+  .page { width: 100%; max-width: 400px; margin: 0 auto; padding: 10px 10px 40px; }
+  .wood { padding: 9px; background: linear-gradient(#5a3018, #3d1f10); border: 3px solid #1d110a; border-radius: 6px; box-shadow: inset 0 0 0 2px #8c621d; }
+  .stage { position: relative; height: 262px; overflow: hidden; border: 2px solid #160e0a; border-radius: 10px; background: radial-gradient(circle at 50% 46%, #3d0d0a 0 22%, #8e2620 52%, #a83a30 76%, #741c17); box-shadow: inset 0 0 0 2px #d9ae55, inset 0 0 22px rgba(0,0,0,.5); }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .slot { position: absolute; width: 60px; height: 60px; margin: -30px 0 0 -30px; padding: 0; background: none; border: 0; border-radius: 50%; }
+  .looks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; position: sticky; top: 0; z-index: 5; margin: -10px -10px 8px; padding: 8px 10px; background: #16302f; }
+  .looks button { min-height: 42px; padding: 0; font-size: 15px; font-weight: 900; color: #f0d078; background: #2b1b12; border: 2px solid #8c621d; border-radius: 4px; }
+  .looks button.on { color: #241912; background: #f0d078; }
+  .toast { position: absolute; left: 50%; bottom: 10px; padding: 5px 14px; font-size: 15px; font-weight: 900; white-space: nowrap; color: #241912; background: #f0d078; border: 2px solid #160e0a; border-radius: 4px; opacity: 0; transform: translate(-50%, 8px); transition: .18s; pointer-events: none; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  .paper { margin-top: 8px; padding: 10px 12px; background: #f7ebd2; border: 2px solid #160e0a; border-radius: 4px; box-shadow: inset 0 0 0 1px #d9ae55; }
+  .head { display: flex; align-items: center; gap: 8px; }
+  h1 { flex: 1; margin: 0; font-size: 21px; font-weight: 900; }
+  .pips { display: inline-flex; gap: 4px; }
+  .pips i { width: 10px; height: 10px; border: 1.5px solid #8a5f1c; transform: rotate(45deg); }
+  .pips i.on { background: #d4a23c; }
+  .btn { min-height: 44px; padding: 0 14px; font-size: 16px; font-weight: 900; color: #fff8ea; background: #a82b24; border: 2px solid #160e0a; border-radius: 4px; box-shadow: 0 3px 0 #160e0a; }
+  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #160e0a; }
+  .btn.ghost { color: #241912; background: #e6c883; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .fx { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; margin-top: 9px; }
+  .fx div { padding: 5px 4px; text-align: center; background: #ead9b4; border-radius: 3px; }
+  .fx div.own { color: #fff8ea; background: #a82b24; }
+  .fx small { display: block; font-size: 12px; font-weight: 700; }
+  .fx b { display: block; font-size: 21px; line-height: 1.15; font-weight: 900; }
+  .shelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 10px; }
+  .jar { position: relative; min-width: 0; padding: 0 0 5px; text-align: center; color: #f3e6cb; background: none; border: 0; }
+  .jar canvas { border-bottom: 7px solid transparent; border-image: linear-gradient(#c08a4c, #6b3c18 55%, #2a1409) 1; }
+  .jar canvas { display: block; width: 84px; height: 95px; margin: 0 auto 4px; }
+  .jar small { display: block; font-size: 12px; font-weight: 700; color: #d9c29a; }
+  .jar b { display: block; font-size: 17px; font-weight: 900; line-height: 1.2; color: #f0d078; }
+  .jar.locked b, .jar.locked small { color: #9a8468; }
+  .jar.in::after { content: "已裝"; position: absolute; top: 34px; left: 50%; transform: translateX(-50%) rotate(-8deg); padding: 1px 8px; font-size: 14px; font-weight: 900; color: #fff8ea; background: #a82b24; border: 1.5px solid #fff8ea; border-radius: 3px; }
+  .tray { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px 2px; margin-top: 10px; }
+  .cell { min-width: 0; padding: 5px 0 3px; background: none; border: 0; border-radius: 6px; }
+  .cell.sel { background: rgba(240, 208, 120, .28); box-shadow: inset 0 0 0 2px #f0d078; }
+  .cell canvas { display: block; width: 46px; height: 46px; max-width: 100%; margin: 0 auto 4px; }
+  .dots { display: flex; justify-content: center; gap: 3px; height: 10px; }
+  .dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #f0d078; }
+  .dots i.on { background: #f0d078; }
+  .try { position: relative; margin-top: 10px; }
+  .try canvas { display: block; width: 100%; aspect-ratio: 340 / 300; background: #ecd9b7; border: 3px solid #c9973b; border-radius: 80px 80px 4px 4px; }
+  .sum { display: flex; align-items: center; gap: 10px; margin-top: 8px; color: #f3e6cb; }
+  .sum div { flex: 1; text-align: center; }
+  .sum small { display: block; font-size: 12px; }
+  .sum b { font-size: 24px; font-variant-numeric: tabular-nums; color: #d9c29a; }
+  .sum .w b { color: #fde047; }
+  .sum .btn { flex: none; }
+</style>
+</head>
+<body>
+<main class="page">
+  <nav class="looks" id="looks"></nav>
+  <section class="wood">
+    <div class="stage" id="stage"><canvas id="cv"></canvas><div id="slots"></div><div class="toast" id="toast" role="status"></div></div>
+    <div class="paper">
+      <div class="head"><h1 id="name"></h1><span class="pips" id="pips"></span><button class="btn ghost" id="polish">研磨</button></div>
+      <div class="fx" id="fx"></div>
+    </div>
+    <div class="tray" id="tray"></div>
+    <div class="shelf" id="shelf"></div>
+    <div class="try"><canvas id="board" width="680" height="600"></canvas></div>
+    <div class="sum">
+      <div><small>沒裝魂</small><b id="s0">$0</b></div>
+      <div class="w"><small>裝了魂</small><b id="s1">$0</b></div>
+      <button class="btn" id="fire">試射</button>
+    </div>
+  </section>
+</main>
+<script>
+const INK = '#241912';
+  function drawMarbleShowa(c, m, x, y, r, hasRecycle = false) {
+    c.save();
+    c.translate(x, y);
+    if (hasRecycle) {
+      c.strokeStyle = '#1c5e48';
+      c.lineWidth = 3;
+      c.beginPath(); c.arc(0, 0, r + 4, 0, Math.PI * 2); c.stroke();
+    }
+    c.fillStyle = m.baseCol;
+    c.strokeStyle = INK;
+    c.lineWidth = Math.max(2, r * 0.18);
+    c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill();
+
+    // 有花紋的珠：亮面和花紋都以球心為準（以前亮面偏左上、花紋在正中，看起來像歪掉）；素面珠才用偏左上的反光
+    const dot = (x1, y1, rr, col) => { c.fillStyle = col; c.beginPath(); c.arc(x1 * r, y1 * r, rr * r, 0, Math.PI * 2); c.fill(); };
+    if (m.id === 'brass') {
+      dot(0, 0, 0.72, m.hiCol);
+      c.fillStyle = '#361c0f';
+      c.fillRect(-r * 0.27, -r * 0.27, r * 0.54, r * 0.54);
+    } else if (m.id === 'koban') {
+      // 小判：直立橢圓＋兩道刻痕
+      c.fillStyle = m.hiCol; c.strokeStyle = '#7a4a0c'; c.lineWidth = Math.max(1, r * 0.1);
+      c.beginPath(); c.ellipse(0, 0, r * 0.46, r * 0.68, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(-r * 0.24, -r * 0.2); c.lineTo(r * 0.24, -r * 0.2); c.moveTo(-r * 0.24, r * 0.2); c.lineTo(r * 0.24, r * 0.2); c.stroke();
+    } else if (m.id === 'taichi') {
+      // 太極：右半亮、上下兩個小半圓互咬，各點一眼
+      c.fillStyle = m.hiCol;
+      c.beginPath(); c.arc(0, 0, r, -Math.PI / 2, Math.PI / 2); c.fill();
+      dot(0, -0.5, 0.5, m.hiCol); dot(0, 0.5, 0.5, m.baseCol);
+      dot(0, -0.5, 0.15, m.baseCol); dot(0, 0.5, 0.15, m.hiCol);
+    } else if (m.id === 'jade') {
+      dot(0, 0, 0.72, m.hiCol); dot(0, 0, 0.32, '#113b2d');
+    } else if (m.id === 'sakura') {
+      for (let i = 0; i < 5; i++) { const an = -Math.PI / 2 + i * Math.PI * 0.4; dot(Math.cos(an) * 0.4, Math.sin(an) * 0.4, 0.27, m.hiCol); }
+      dot(0, 0, 0.17, '#78223a');
+    } else if (m.id === 'lucky7') {
+      dot(0, 0, 0.74, m.hiCol);
+      c.fillStyle = '#a82b24';
+      c.font = `900 ${Math.round(r * 1.05)}px "Noto Serif TC", serif`;
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('七', 0, r * 0.06);
+    } else if (m.id === 'shogun') {
+      c.strokeStyle = '#c9973b'; c.lineWidth = Math.max(1.4, r * 0.13);
+      c.beginPath(); c.arc(0, 0, r * 0.64, 0, Math.PI * 2); c.stroke();
+      c.fillStyle = m.hiCol;
+      c.beginPath(); c.moveTo(0, -r * 0.4); c.lineTo(r * 0.4, 0); c.lineTo(0, r * 0.4); c.lineTo(-r * 0.4, 0); c.closePath(); c.fill();
+    } else if (m.id === 'goyo') {
+      // 葵紋：三片圓葉
+      for (let i = 0; i < 3; i++) { const an = -Math.PI / 2 + i * Math.PI * 2 / 3; dot(Math.cos(an) * 0.36, Math.sin(an) * 0.36, 0.3, m.hiCol); }
+    } else {
+      dot(-0.2, -0.2, 0.56, m.hiCol);
+    }
+
+    c.strokeStyle = INK;
+    c.lineWidth = Math.max(2, r * 0.18);
+    c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.stroke();
+
+    c.fillStyle = '#ffffff';
+    c.beginPath(); c.arc(-r * 0.5, -r * 0.5, Math.max(1.4, r * 0.13), 0, Math.PI * 2); c.fill();
+    c.restore();
+  }
+
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+// own＝本命效果（照現在遊戲）；n＝魂格
+const M = [
+  { id: 'brass', name: '開元方孔錢', baseCol: '#c9973b', hiCol: '#f5dc8c', n: 1, own: ['每件零件', '+2'] },
+  { id: 'glass', name: '昭和紅白玉', baseCol: '#a82b24', hiCol: '#f7ebd2', n: 1, own: ['12 連擊', 'x1.35'] },
+  { id: 'iron', name: '重磅黑鐵丸', baseCol: '#3f444a', hiCol: '#9aa1ab', n: 1, own: ['大銅釘', 'x3'] },
+  { id: 'taichi', name: '陰陽雙核珠', baseCol: '#1f5e63', hiCol: '#f3e6cb', n: 1, own: ['雙發', '35%'] },
+  { id: 'koban', name: '慶長小判珠', baseCol: '#deb02c', hiCol: '#fff0a3', n: 2, own: ['每撞零件', '+$30'] },
+  { id: 'amber', name: '琥珀松脂珠', baseCol: '#c76d1d', hiCol: '#ffe29a', n: 2, own: ['細釘幣值', '+8'] },
+  { id: 'jade', name: '古渡翠玉珠', baseCol: '#1c5e48', hiCol: '#98d6be', n: 2, own: ['每個袋子', '+3'] },
+  { id: 'sakura', name: '夜櫻硝子玉', baseCol: '#b84b68', hiCol: '#ffe6ec', n: 2, own: ['開花進袋', 'x1.65'] },
+  { id: 'lucky7', name: '七福赤金珠', baseCol: '#9e1f1b', hiCol: '#fde047', n: 3, own: ['每 7 連擊', 'x1.35'] },
+  { id: 'shogun', name: '天下布武印', baseCol: '#241c24', hiCol: '#f0d078', n: 3, own: ['御守每級', '+6'] },
+  { id: 'kinshachi', name: '金鯱鎏金珠', baseCol: '#d9a520', hiCol: '#fff6c9', n: 3, own: ['每個袋子', '+2'] },
+  { id: 'goyo', name: '御用葵紋珠', baseCol: '#2a1a4a', hiCol: '#f5dc8c', n: 4, own: ['每個袋子', '+3'] }
+];
+const by = id => M.find(m => m.id === id);
+// 魂：數字壓到本命的三到五成；mul＝倍率型，一顆珠只能裝一個
+const SOUL = {
+  glass:  { name: '紅白魂', fx: ['12 連擊', 'x1.15'], col: '#ff8a70', mul: 1 },
+  sakura: { name: '夜櫻魂', fx: ['開花進袋', 'x1.25'], col: '#ff9dbb', mul: 1 },
+  taichi: { name: '陰陽魂', fx: ['雙發', '15%'], col: '#7fe0dc' },
+  koban:  { name: '小判魂', fx: ['每撞零件', '+$12'], col: '#ffd75e' },
+  jade:   { name: '翠玉魂', fx: ['每個袋子', '+1'], col: '#7fe5ae' },
+  lucky7: { name: '七福魂', fx: ['每 7 連擊', '+$35'], col: '#ffb347' }
+};
+const S = { cur: 'lucky7', lv: { glass: 3, sakura: 3, taichi: 3, koban: 3, jade: 2, lucky7: 2 }, fit: { lucky7: ['sakura'] } };
+const fit = id => S.fit[id] || (S.fit[id] = []);
+let T = 0, fly = [], toastT = 0;
+
+// ---- 材質：全部用光影畫，不描粗黑線 ----
+let LOOK = 'fire';
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const tint = (h, k, a = 1) => { const v = rgb(h).map(x => Math.round(k < 0 ? x * (1 + k) : x + (255 - x) * k)); return `rgba(${v},${a})`; };
+const GLOW = {};
+function glow(col) { // 柔光點，先畫好重複貼
+  if (GLOW[col]) return GLOW[col];
+  const k = document.createElement('canvas'); k.width = k.height = 64; const q = k.getContext('2d'), gr = q.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, tint(col, 0.55, 1)); gr.addColorStop(0.3, tint(col, 0.1, 0.65)); gr.addColorStop(0.65, tint(col, -0.1, 0.18)); gr.addColorStop(1, tint(col, 0, 0));
+  q.fillStyle = gr; q.fillRect(0, 0, 64, 64); return (GLOW[col] = k);
+}
+const puff = (c, col, x, y, s, a) => { c.globalAlpha = Math.max(0, a); c.drawImage(glow(col), x - s, y - s, s * 2, s * 2); c.globalAlpha = 1; };
+const disc = (c, x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); };
+function rad(c, x, y, r0, r1, stops, ox = 0, oy = 0) { const gr = c.createRadialGradient(x + ox, y + oy, r0, x, y, r1); stops.forEach(([p, v]) => gr.addColorStop(p, v)); return gr; }
+function shine(c, r, k = 1) { // 左上窗光＋右下反光
+  c.save(); c.globalCompositeOperation = 'screen';
+  c.save(); c.translate(-r * 0.36, -r * 0.46); c.rotate(-0.65); c.scale(1, 0.55); c.fillStyle = rad(c, 0, 0, 0, r * 0.44, [[0, `rgba(255,255,255,${0.95 * k})`], [0.45, `rgba(255,255,255,${0.55 * k})`], [1, 'rgba(255,255,255,0)']]); disc(c, 0, 0, r * 0.44); c.fill(); c.restore();
+  c.lineCap = 'round'; c.strokeStyle = `rgba(255,240,215,${0.5 * k})`; c.lineWidth = r * 0.07; c.filter = 'none'; c.beginPath(); c.arc(0, 0, r * 0.84, 0.35, 1.25); c.stroke();
+  c.restore();
+}
+const ball = (c, m, x, y, r) => drawMarbleShowa(c, m, x, y, r * 0.93); // 彈珠一律用遊戲原本的外貌，只有魂用新質感
+function ribbon(c, r, t, col, n, wide) { // 琉璃芯：扭轉的彩帶，先畫背面（暗）再畫正面（亮）
+  const N = 26, at = (i, u, e) => { const a = t * 0.9 + i * 6.2832 / n + e + u * 1.5; return [Math.cos(a) * r * 0.62 * Math.sqrt(Math.max(0, 1 - u * u)), u * r * 0.84, Math.sin(a)]; };
+  for (const front of [0, 1]) for (let i = 0; i < n; i++) for (let k = 0; k < N; k++) {
+    const u = k / N * 2 - 1, v = Math.min(1, (k + 1.35) / N * 2 - 1), z = at(i, u, wide / 2)[2];
+    if ((z > 0 ? 1 : 0) !== front) continue;
+    const a = at(i, u, 0), b = at(i, u, wide), d = at(i, v, wide), e = at(i, v, 0);
+    c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(d[0], d[1]); c.lineTo(e[0], e[1]); c.closePath();
+    c.fillStyle = i % 2 ? tint('#fff6e2', -0.5 * (1 - (z + 1) / 2)) : tint(col, z > 0 ? z * 0.25 : z * 0.6); c.fill();
+  }
+}
+const LOOKS = {
+  glass: { name: '琉璃', draw(c, id, r, t, small) {
+    const col = SOUL[id].col; r *= 1.12; puff(c, col, 0, 0, r * 1.9, 0.5);
+    disc(c, 0, 0, r); c.fillStyle = rad(c, 0, 0, 0, r, [[0, tint(col, 0.35, 0.55)], [0.55, tint(col, -0.25, 0.6)], [0.88, tint(col, -0.62, 0.9)], [1, tint(col, -0.3, 0.95)]], r * 0.2, r * 0.3); c.fill();
+    c.save(); disc(c, 0, 0, r * 0.97); c.clip(); c.rotate(0.45); ribbon(c, r, t, col, 4, 0.95); c.rotate(-0.45);
+    c.fillStyle = rad(c, 0, 0, r * 0.4, r, [[0, 'rgba(0,0,0,0)'], [0.75, tint(col, -0.7, 0.3)], [1, tint(col, -0.8, 0.85)]]); c.fillRect(-r, -r, r * 2, r * 2);
+    c.globalCompositeOperation = 'lighter'; c.fillStyle = rad(c, r * 0.28, r * 0.55, 0, r * 0.6, [[0, tint(col, 0.45, 0.75)], [1, tint(col, 0, 0)]]); c.fillRect(-r, -r, r * 2, r * 2); c.restore();
+    shine(c, r);
+  } },
+  fire: { name: '靈火', draw(c, id, r, t, small) {
+    const col = SOUL[id].col, n = small ? 9 : 22; c.save(); c.globalCompositeOperation = 'lighter';
+    puff(c, col, 0, 0, r * 2.2, 0.35);
+    for (let i = 0; i < n; i++) { const p = (t * 0.75 + i / n + (i * 0.37) % 0.1) % 1, sw = Math.sin(i * 2.4 + t * 2.6 + p * 4); puff(c, col, sw * r * 0.42 * (1 - p * 0.5), r * 0.55 - p * r * 2.5, r * (1.02 - p * 0.82), (1 - p) * 0.62 * Math.min(1, p * 6)); }
+    puff(c, '#fff3d0', 0, r * 0.32, r * 0.85, 0.75); c.restore();
+    if (!small) { c.globalAlpha = 0.92; ball(c, by(id), 0, r * 0.35, r * 0.46); c.globalAlpha = 1; }
+  } },
+  mist: { name: '煙霞', draw(c, id, r, t, small) {
+    const col = SOUL[id].col, n = small ? 3 : 6; c.save(); puff(c, col, 0, r * 0.2, r * 1.8, 0.4); c.globalCompositeOperation = 'screen'; c.lineCap = 'round';
+    for (let i = 0; i < n; i++) for (let k = 0; k < 16; k++) {
+      const u = k / 15, a = i * 6.28 / n + t * 0.8 + u * 3.6, w = r * (0.9 - u * 0.72) * (0.75 + Math.sin(t + i) * 0.2), x = Math.cos(a) * w + Math.sin(t * 1.3 + u * 4) * r * 0.35 * u, y = r * 0.75 + Math.sin(a) * w * 0.35 - u * r * 2.2;
+      puff(c, i % 3 === 2 ? '#fff6e0' : col, x, y, r * (0.42 - u * 0.2), (1 - u) * 0.5);
+    }
+    c.restore(); if (!small) ball(c, by(id), 0, r * 0.35, r * 0.46);
+  } },
+  maki: { name: '蒔繪', draw(c, id, r, t, small) {
+    const col = SOUL[id].col; r *= 1.12; puff(c, '#e8b84a', 0, 0, r * 1.5, 0.22);
+    disc(c, 0, 0, r); c.fillStyle = rad(c, 0, 0, 0, r * 1.1, [[0, '#4a3a34'], [0.35, '#1d1310'], [1, '#050302']], -r * 0.35, -r * 0.45); c.fill();
+    c.save(); disc(c, 0, 0, r * 0.96); c.clip(); const sw = ((t * 0.35 + id.length * 0.13) % 1.6 - 0.3) * r * 2.4 - r;
+    const gold = c.createLinearGradient(sw - r, -r, sw + r, r); gold.addColorStop(0, '#8a5c16'); gold.addColorStop(0.42, '#d9a53c'); gold.addColorStop(0.5, '#fffbe0'); gold.addColorStop(0.58, '#e0b04a'); gold.addColorStop(1, '#8a5c16');
+    for (let i = 0; i < (small ? 12 : 70); i++) { const a = i * 2.399, d = Math.sqrt((i + 0.5) / 70) * r * 1.02, tw = 0.35 + 0.65 * Math.abs(Math.sin(t * 2 + i * 1.7)); if (Math.sin(a) * d < r * 0.05 && !small) continue; c.globalAlpha = tw * 0.85; c.fillStyle = gold; disc(c, Math.cos(a) * d, Math.sin(a) * d, r * (0.018 + (i % 4) * 0.011)); c.fill(); }
+    c.globalAlpha = 1; c.strokeStyle = gold; c.lineWidth = r * 0.07; // 金線流水
+    [0, 1, 2].forEach(i => { c.beginPath(); for (let k = 0; k <= 12; k++) c.lineTo(-r + k * r / 6, r * (0.42 + i * 0.2) + Math.sin(k * 0.9 + i + t * 0.8) * r * 0.1); c.stroke(); }); c.restore();
+    c.lineWidth = r * 0.09; c.strokeStyle = gold; disc(c, 0, 0, r * 0.95); c.stroke();
+    if (small) { c.fillStyle = col; disc(c, 0, 0, r * 0.45); c.fill(); } else ball(c, by(id), 0, -r * 0.12, r * 0.4);
+    shine(c, r, 0.6);
+  } },
+  shippo: { name: '七寶燒', draw(c, id, r, t, small) {
+    const col = SOUL[id].col; r *= 1.12; puff(c, col, 0, 0, r * 1.5, 0.3);
+    const gold = c.createLinearGradient(-r, -r, r, r); gold.addColorStop(0, '#fff3c4'); gold.addColorStop(0.45, '#c9973b'); gold.addColorStop(0.6, '#ffe9a0'); gold.addColorStop(1, '#7a4f12');
+    disc(c, 0, 0, r); c.fillStyle = gold; c.fill(); c.save(); disc(c, 0, 0, r * 0.88); c.clip();
+    c.fillStyle = rad(c, 0, 0, 0, r, [[0, tint(col, 0.25)], [0.6, tint(col, -0.22)], [1, tint(col, -0.6)]], -r * 0.2, -r * 0.3); c.fillRect(-r, -r, r * 2, r * 2);
+    c.rotate(t * 0.12); const n = 8; // 花瓣格：金線圍出兩色釉
+    for (let i = 0; i < n; i++) { c.save(); c.rotate(i * 6.2832 / n); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(r * 0.42, -r * 0.45, 0, -r * 0.88); c.quadraticCurveTo(-r * 0.42, -r * 0.45, 0, 0); c.fillStyle = i % 2 ? tint(col, 0.5, 0.9) : tint(col, -0.5, 0.8); c.fill(); c.lineWidth = r * 0.055; c.strokeStyle = gold; c.stroke(); c.restore(); }
+    c.restore(); disc(c, 0, 0, r * 0.46); c.fillStyle = gold; c.fill();
+    ball(c, by(id), 0, 0, r * 0.39);
+    c.save(); disc(c, 0, 0, r); c.clip(); c.fillStyle = rad(c, 0, 0, r * 0.5, r, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(20,5,0,.5)']], -r * 0.2, -r * 0.2); c.fillRect(-r, -r, r * 2, r * 2); c.restore(); shine(c, r, 0.85);
+  } }
+};
+function soul(c, id, x, y, r, t) { c.save(); c.translate(x, y); LOOKS[LOOK].draw(c, id, r, t, false); c.restore(); }
+function wisp(c, id, x, y, r, t) { c.save(); c.translate(x, y); LOOKS[LOOK].draw(c, id, r, t, true); c.restore(); }
+function bezel(c, x, y, r) { // 銅圈凹槽
+  disc(c, x, y, r + 4); c.fillStyle = 'rgba(0,0,0,.4)'; c.fill();
+  const gr = c.createLinearGradient(x - r, y - r, x + r, y + r); gr.addColorStop(0, '#fff0bd'); gr.addColorStop(0.35, '#b9822c'); gr.addColorStop(0.6, '#6e4512'); gr.addColorStop(0.85, '#e0b04a'); gr.addColorStop(1, '#8a5c16');
+  disc(c, x, y, r + 2); c.fillStyle = gr; c.fill();
+  disc(c, x, y, r - 2); c.fillStyle = rad(c, x, y, r * 0.2, r, [[0, '#2a100b'], [0.75, '#120504'], [1, '#000']], 0, r * 0.3); c.fill();
+}
+let FELT = null;
+function felt() { // 絨布：細毛雜點
+  if (FELT) return FELT; FELT = document.createElement('canvas'); FELT.width = FELT.height = 160; const q = FELT.getContext('2d');
+  for (let i = 0; i < 5200; i++) { const a = Math.random() * 6.28; q.strokeStyle = i % 2 ? 'rgba(255,190,170,.09)' : 'rgba(20,0,0,.16)'; q.lineWidth = 0.7; const x = Math.random() * 160, y = Math.random() * 160; q.beginPath(); q.moveTo(x, y); q.lineTo(x + Math.cos(a) * 3, y + Math.sin(a) * 3); q.stroke(); }
+  return FELT;
+}
+const slotPos = n => { // 以舞台寬 100% × 262px 為準
+  const a = { 1: [-90], 2: [180, 0], 3: [180, -90, 0], 4: [155, -135, -45, 25] }[n];
+  return a.map(d => [Math.cos(d * Math.PI / 180) * 118, Math.sin(d * Math.PI / 180) * 96]);
+};
+const cv = $('cv'), c = cv.getContext('2d');
+function size() { const d = Math.min(3, devicePixelRatio || 1), r = cv.getBoundingClientRect(); cv.width = r.width * d; cv.height = r.height * d; c.setTransform(d, 0, 0, d, 0, 0); cv.W = r.width; cv.H = r.height; }
+function center() { return [cv.W / 2, cv.H / 2 + 14]; }
+
+function paintStage() {
+  const m = by(S.cur), f = fit(S.cur), [cx, cy] = center(), P = slotPos(m.n);
+  c.clearRect(0, 0, cv.W, cv.H); c.fillStyle = c.createPattern(felt(), 'repeat'); c.fillRect(0, 0, cv.W, cv.H);
+  P.forEach(([dx, dy], i) => { // 魂格：銅圈凹槽，裝了就有一道光連進珠心
+    const x = cx + dx, y = cy + dy, s = f[i];
+    if (s && !fly.some(q => q.s === s)) {
+      const g = c.createLinearGradient(x, y, cx, cy); g.addColorStop(0, SOUL[s].col); g.addColorStop(1, 'rgba(255,255,255,0)');
+      c.strokeStyle = g; c.lineWidth = 5 + Math.sin(T * 4 + i) * 1.5; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo((x + cx) / 2 + Math.sin(T * 2 + i) * 14, (y + cy) / 2 + Math.cos(T * 2 + i) * 10, cx, cy); c.stroke();
+    }
+    bezel(c, x, y, 26);
+    if (s && !fly.some(q => q.s === s)) soul(c, s, x, y, 15, T);
+  });
+  c.save(); c.translate(cx + 8, cy + 54); c.scale(1, 0.3); c.fillStyle = rad(c, 0, 0, 0, 78, [[0, 'rgba(0,0,0,.85)'], [0.5, 'rgba(0,0,0,.5)'], [1, 'rgba(0,0,0,0)']]); c.fillRect(-80, -80, 160, 160); c.restore();
+  f.forEach((s, i) => { if (fly.some(q => q.s === s)) return; const g = c.createRadialGradient(cx, cy, 50, cx, cy, 80); g.addColorStop(0, SOUL[s].col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = 0.35; c.fillStyle = g; c.beginPath(); c.arc(cx, cy, 80, 0, 7); c.fill(); c.globalAlpha = 1; });
+  ball(c, m, cx, cy, 56);
+  f.forEach((s, i) => { // 裝進去的魂在珠子外緣繞
+    if (fly.some(q => q.s === s)) return;
+    const a = T * 1.5 + i * Math.PI * 2 / f.length; wisp(c, s, cx + Math.cos(a) * 68, cy + Math.sin(a) * 68, 7.5, T);
+  });
+  fly = fly.filter(q => {
+    q.k = Math.min(1, q.k + 0.045); const e = 1 - Math.pow(1 - q.k, 3);
+    const tx = q.to[0], ty = q.to[1], x = q.from[0] + (tx - q.from[0]) * e, y = q.from[1] + (ty - q.from[1]) * e - Math.sin(e * Math.PI) * 60;
+    soul(c, q.s, x, y, 15 + Math.sin(e * Math.PI) * 9, T); return q.k < 1;
+  });
+}
+function paintJar(el, id) {
+  const k = el.getContext('2d'), ok = (S.lv[id] || 0) >= 3, used = fit(S.cur).includes(id) || S.cur === id;
+  k.setTransform(3, 0, 0, 3, 0, 0); k.clearRect(0, 0, 84, 88);
+  const body = () => { k.beginPath(); k.moveTo(27, 20); k.lineTo(57, 20); k.bezierCurveTo(57, 26, 71, 25, 71, 37); k.lineTo(71, 74); k.quadraticCurveTo(71, 85, 60, 85); k.lineTo(24, 85); k.quadraticCurveTo(13, 85, 13, 74); k.lineTo(13, 37); k.bezierCurveTo(13, 25, 27, 26, 27, 20); k.closePath(); };
+  k.fillStyle = 'rgba(0,0,0,.45)'; k.beginPath(); k.ellipse(44, 85, 32, 3, 0, 0, 7); k.fill();
+  body(); let gr = k.createLinearGradient(13, 0, 71, 0);
+  (ok ? [[0, 'rgba(215,240,235,.5)'], [0.14, 'rgba(120,160,155,.14)'], [0.5, 'rgba(20,30,30,.3)'], [0.86, 'rgba(120,160,155,.14)'], [1, 'rgba(225,245,240,.45)']] : [[0, 'rgba(120,105,90,.4)'], [0.2, 'rgba(30,20,14,.55)'], [0.8, 'rgba(30,20,14,.55)'], [1, 'rgba(120,105,90,.35)']]).forEach(([p, v]) => gr.addColorStop(p, v));
+  k.fillStyle = gr; k.fill();
+  k.save(); body(); k.clip();
+  if (ok && !used) { puff(k, SOUL[id].col, 42, 84, 34, 0.5); soul(k, id, 42, 58, 16, T); }
+  if (!ok) { k.globalAlpha = 0.38; ball(k, by(id), 42, 58, 14); k.globalAlpha = 1; }
+  gr = k.createLinearGradient(18, 0, 28, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.4, `rgba(255,255,255,${ok ? 0.6 : 0.18})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  k.fillStyle = gr; k.beginPath(); k.roundRect(18, 36, 9, 40, 5); k.fill();
+  k.fillStyle = `rgba(255,255,255,${ok ? 0.28 : 0.08})`; k.beginPath(); k.roundRect(63, 40, 2.5, 34, 2); k.fill();
+  k.restore();
+  body(); k.lineWidth = 1.2; k.strokeStyle = ok ? 'rgba(225,245,238,.75)' : 'rgba(150,130,108,.5)'; k.stroke();
+  gr = k.createLinearGradient(24, 0, 60, 0); gr.addColorStop(0, '#6a4220'); gr.addColorStop(0.3, '#d0a068'); gr.addColorStop(0.65, '#a87440'); gr.addColorStop(1, '#4e2e14'); // 軟木塞
+  k.fillStyle = gr; k.beginPath(); k.moveTo(25, 8); k.lineTo(59, 8); k.lineTo(56, 24); k.lineTo(28, 24); k.closePath(); k.fill();
+  k.fillStyle = '#dcb27c'; k.beginPath(); k.ellipse(42, 8, 17, 3.2, 0, 0, 7); k.fill();
+  k.fillStyle = 'rgba(60,32,12,.5)'; [[33, 14], [47, 12], [40, 18], [52, 18], [36, 20]].forEach(([a, b]) => { k.beginPath(); k.ellipse(a, b, 1.6, 0.8, 0.4, 0, 7); k.fill(); });
+}
+function say(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 1500); }
+
+function put(id, jar) {
+  const m = by(S.cur), f = fit(S.cur), sl = SOUL[id];
+  if ((S.lv[id] || 0) < 3) { say(`${by(id).name} 磨滿就送`); return; }
+  if (S.cur === id) { say('這顆本來就會'); return; }
+  if (f.includes(id)) { f.splice(f.indexOf(id), 1); render(); return; }
+  const old = sl.mul ? f.findIndex(s => SOUL[s].mul) : -1;
+  if (old >= 0) { f[old] = id; say('倍率魂只能裝一個，換上'); }
+  else if (f.length >= m.n) { say('魂格滿了，點魂可拿下'); return; }
+  else f.push(id);
+  const b = $('stage').getBoundingClientRect(), j = jar.getBoundingClientRect(), [cx, cy] = center(), p = slotPos(m.n)[f.indexOf(id)];
+  if (!still) fly.push({ s: id, k: 0, from: [j.left + j.width / 2 - b.left, Math.min(cv.H + 10, j.top - b.top)], to: [cx + p[0], cy + p[1] + 2] });
+  render();
+}
+function render() {
+  const m = by(S.cur), f = fit(S.cur), lv = S.lv[m.id] || 0;
+  $('name').textContent = m.name;
+  $('pips').innerHTML = [1, 2, 3].map(i => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('');
+  $('polish').textContent = lv >= 3 ? '磨滿' : '研磨'; $('polish').disabled = lv >= 3;
+  $('fx').innerHTML = `<div class="own"><small>${m.own[0]}</small><b>${m.own[1]}</b></div>` + f.map(s => `<div><small>${SOUL[s].fx[0]}</small><b>${SOUL[s].fx[1]}</b></div>`).join('');
+  const box = $('slots'); box.innerHTML = '';
+  slotPos(m.n).forEach(([dx, dy], i) => {
+    const b = document.createElement('button'); b.className = 'slot'; b.style.left = `calc(50% + ${dx}px)`; b.style.top = `calc(50% + ${dy + 14}px)`;
+    b.setAttribute('aria-label', f[i] ? `拿下${SOUL[f[i]].name}` : '空的魂格');
+    b.onclick = () => { if (f[i]) { f.splice(i, 1); render(); } else say('點下面的魂裝上'); };
+    box.appendChild(b);
+  });
+  document.querySelectorAll('.jar').forEach(j => {
+    const id = j.dataset.id, ok = (S.lv[id] || 0) >= 3;
+    j.classList.toggle('locked', !ok); j.classList.toggle('in', f.includes(id));
+    j.querySelector('small').textContent = ok ? SOUL[id].fx[0] : by(id).name.slice(2) + '磨滿';
+    j.querySelector('b').textContent = ok ? SOUL[id].fx[1] : `${S.lv[id] || 0}/3`;
+  });
+  document.querySelectorAll('.cell').forEach(x => {
+    const id = x.dataset.id, k = fit(id).length;
+    x.classList.toggle('sel', id === S.cur);
+    x.querySelector('.dots').innerHTML = Array.from({ length: by(id).n }, (_, i) => `<i class="${i < k ? 'on' : ''}"></i>`).join('');
+  });
+}
+$('polish').onclick = () => {
+  const id = S.cur; S.lv[id] = Math.min(3, (S.lv[id] || 0) + 1);
+  if (S.lv[id] === 3) say(SOUL[id] ? `得到 ${SOUL[id].name}` : '磨滿了（這顆的魂還沒做）');
+  render();
+};
+M.forEach(m => {
+  const b = document.createElement('button'); b.className = 'cell'; b.dataset.id = m.id; b.setAttribute('aria-label', m.name);
+  b.innerHTML = '<canvas width="150" height="150"></canvas><span class="dots"></span>';
+  ball(b.firstChild.getContext('2d'), m, 75, 75, 64);
+  b.onclick = () => { S.cur = m.id; fly = []; render(); };
+  $('tray').appendChild(b);
+});
+Object.keys(SOUL).forEach(id => {
+  const b = document.createElement('button'); b.className = 'jar'; b.dataset.id = id; b.setAttribute('aria-label', SOUL[id].name);
+  b.innerHTML = '<canvas width="252" height="264"></canvas><small></small><b></b>';
+  b.onclick = () => put(id, b); $('shelf').appendChild(b);
+});
+
+// ---- 試射：縮小的示意盤面，同一條球路同時算「沒裝魂」和「裝了魂」----
+const bd = $('board'), g = bd.getContext('2d'), W = 340, H = 300;
+const PEG = []; for (let r = 0; r < 5; r++) for (let i = 0; i < 6 - r % 2; i++) PEG.push({ x: 45 + i * 50 + (r % 2) * 25, y: 70 + r * 35, part: (r * 2 + i) % 3 === 0, f: 0 });
+const POT = [2, 3, 5, 3, 2], COL = { red: '#a82b24' };
+let balls = [], pops = [], sum = [0, 0], shown = [0, 0];
+const pop = (x, y, t, col) => pops.push({ x: Math.max(40, Math.min(W - 40, x)), y, t, col, l: 1 });
+const cut = (s, d) => parseFloat(String(s).replace(/[^\d.]/g, '')) || d;
+$('fire').onclick = () => {
+  const f = fit(S.cur), id = S.cur; balls = []; pops = []; sum = [0, 0]; shown = [0, 0];
+  const one = extra => balls.push({ x: 120 + Math.random() * 100, y: 16, vx: (Math.random() - .5) * 60, vy: 0, n: 0, v: [20, 20], m: id, f, extra });
+  one(0);
+  if (id === 'taichi' && Math.random() < .35) { one(0); pop(170, 34, '雙發', COL.red); }
+  else if (f.includes('taichi') && Math.random() < .15) { one(1); pop(170, 34, '雙發', SOUL.taichi.col); }
+};
+function hit(b, p) {
+  b.n++; p.f = 1;
+  const has = s => b.f.includes(s), both = v => { b.v[0] += v; b.v[1] += v; }, cash = (v, all) => { if (all && !b.extra) sum[0] += v; sum[1] += v; };
+  if (p.part) { both(15); if (b.m === 'koban') { cash(30, 1); pop(p.x, p.y, '+$30', COL.red); } if (has('koban')) { cash(12); pop(p.x, p.y, '+$12', SOUL.koban.col); } }
+  if (b.n % 7 === 0) {
+    if (b.m === 'lucky7') { b.v[0] *= 1.35; b.v[1] *= 1.35; cash(77, 1); pop(b.x, b.y - 12, '七連 x1.35', COL.red); }
+    if (has('lucky7')) { cash(35); pop(b.x, b.y - 12, '+$35', SOUL.lucky7.col); }
+  }
+}
+function step(dt) {
+  balls = balls.filter(b => {
+    b.vy += 520 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+    if (b.x < 12) { b.x = 12; b.vx = Math.abs(b.vx) * .8; } if (b.x > W - 12) { b.x = W - 12; b.vx = -Math.abs(b.vx) * .8; }
+    PEG.forEach(p => {
+      const dx = b.x - p.x, dy = b.y - p.y, d = Math.hypot(dx, dy), R = p.part ? 19 : 14;
+      if (d < R && d > .01) { const nx = dx / d, ny = dy / d, v = b.vx * nx + b.vy * ny; b.x = p.x + nx * R; b.y = p.y + ny * R; if (v < 0) { b.vx -= 1.75 * v * nx; b.vy -= 1.75 * v * ny; b.vx += (Math.random() - .5) * 40; hit(b, p); } }
+    });
+    if (b.y < H - 26) return true;
+    const i = Math.max(0, Math.min(4, Math.floor(b.x / (W / 5)))), has = s => b.f.includes(s);
+    let m0 = POT[i] + ({ jade: 3, kinshachi: 2, goyo: 3 }[b.m] || 0), m1 = m0 + (has('jade') ? 1 : 0), x0 = 1, x1 = 1;
+    if (b.m === 'sakura' && i === 2) x0 = x1 = 1.65;
+    if (b.m === 'glass' && b.n >= 12) x0 = x1 = 1.35;
+    if (has('sakura') && i === 2) { x1 *= 1.25; pop(b.x, H - 66, '花開 x1.25', SOUL.sakura.col); }
+    if (has('glass') && b.n >= 12) { x1 *= 1.15; pop(b.x, H - 66, 'x1.15', SOUL.glass.col); }
+    const e0 = Math.round(b.v[0] * m0 * x0), e1 = Math.round(b.v[1] * m1 * x1);
+    if (!b.extra) sum[0] += e0; sum[1] += e1; pop(b.x, H - 44, `+$${e1}`, '#fde047');
+    return false;
+  });
+}
+function paintBoard(dt) {
+  g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, W, H);
+  POT.forEach((m, i) => { const w = W / 5, x = i * w; g.fillStyle = i === 2 ? '#a82b24' : INK; g.fillRect(x + 4, H - 28, w - 8, 28); g.fillStyle = '#f7ebd2'; g.font = '900 15px "Noto Serif TC", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('x' + m, x + w / 2, H - 13); });
+  PEG.forEach(p => {
+    p.f = Math.max(0, p.f - dt * 4); g.lineWidth = 2; g.strokeStyle = '#160e0a'; g.beginPath(); g.arc(p.x, p.y, (p.part ? 10 : 5) + p.f * 3, 0, 7);
+    g.fillStyle = p.f > .1 ? '#fde047' : p.part ? '#d4a23c' : '#8c621d'; g.fill(); g.stroke();
+    if (p.part) { g.fillStyle = '#a82b24'; g.beginPath(); g.arc(p.x, p.y, 4.5, 0, 7); g.fill(); }
+  });
+  balls.forEach(b => {
+    ball(g, by(b.m), b.x, b.y, 10);
+    b.f.forEach((s, i) => { const a = T * 6 + i * 6.28 / b.f.length; wisp(g, s, b.x + Math.cos(a) * 17, b.y + Math.sin(a) * 17, 4.5, T); });
+  });
+  pops = pops.filter(p => { p.l -= dt * .75; p.y -= dt * 24; g.globalAlpha = Math.max(0, Math.min(1, p.l * 2)); g.font = '900 16px "Noto Serif TC", serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = '#160e0a'; g.strokeText(p.t, p.x, p.y); g.fillStyle = p.col === COL.red ? '#ffb4a2' : p.col; g.fillText(p.t, p.x, p.y); g.globalAlpha = 1; return p.l > 0; });
+  shown = shown.map((v, i) => Math.abs(sum[i] - v) < 2 ? sum[i] : v + (sum[i] - v) * .15);
+  $('s0').textContent = '$' + Math.round(shown[0]); $('s1').textContent = '$' + Math.round(shown[1]);
+}
+let last = performance.now();
+function loop(n) {
+  const dt = Math.min(.033, (n - last) / 1000); last = n; if (!still) T += dt;
+  for (let i = 0; i < 4; i++) step(dt / 4);
+  paintStage(); paintBoard(dt);
+  document.querySelectorAll('.jar').forEach(j => paintJar(j.firstChild, j.dataset.id));
+  requestAnimationFrame(loop);
+}
+Object.entries(LOOKS).forEach(([k, v]) => {
+  const b = document.createElement('button'); b.textContent = v.name; b.setAttribute('aria-pressed', k === LOOK); b.classList.toggle('on', k === LOOK);
+  b.onclick = () => { LOOK = k; $('looks').querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); };
+  $('looks').appendChild(b);
+});
+S.lv.jade = 3; S.fit.lucky7 = ['sakura', 'koban', 'taichi']; // 比模樣用：先裝滿三個
+addEventListener('resize', size); size(); render(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>
