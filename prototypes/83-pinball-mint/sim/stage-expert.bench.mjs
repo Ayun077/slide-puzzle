@@ -1,5 +1,6 @@
 // 會打的玩家：先試出這關最賺的力道、零件集中疊星、看準才拍。量的是「認真打」會不會碾壓，跟 stage-play 的亂打互補
 // 用法：node sim/stage-expert.bench.mjs <珠:級,..> <關,..> <局數> <升級程度0..1> [另一份 game.js 的路徑，拿來比舊版]
+// 環境變數 FAM=1：補給刻意湊流派
 // 印出每一波結束時「累計營收 ÷ 當波帳單」的中位數與後段班（第 25 百分位）；不會破產，所以看得到每一波
 import { readFileSync } from 'node:fs';
 const R = new URL('../', import.meta.url).href;
@@ -18,7 +19,9 @@ const api = loadShowaHeadless(G, HTML, { save: { tutorialDone: true, playerName:
 const rank = { mult: 9, split: 8, gold: 7, omikuji: 7, abacus: 6, gong: 6, torii: 6, fan: 5, lantern: 5, piggy: 5, saisen: 4, dohyo: 4, recycle: 3, magnet: 3, plank: 0 };
 api.DRAFT = (picks, run, grant, bill) => {
   const sc = p => p.kind === 'relic' ? 8 : p.kind === 'part' ? rank[p.key] : p.kind === 'passive_pins' ? 6 : 7;
-  const p = picks.sort((a, b) => sc(b) - sc(a))[0];
+  // FAM=1：刻意湊流派——補給有能湊到第 2、3 種的零件就優先拿
+  const fb = p => { if (!process.env.FAM || p.kind !== 'part') return 0; const f = api.FAMILIES.find(q => q.kinds.includes(p.key)); if (!f) return 0; const h = api.famKinds(f, true); return h.has(p.key) || h.size >= 3 ? 0 : h.size * 5; };
+  const p = picks.sort((a, b) => sc(b) + fb(b) - sc(a) - fb(a))[0];
   if (p.kind === 'part') run.inventory[p.key] += p.amt;
   else if (p.kind === 'relic') grant(p.relic.id);
   else if (p.kind === 'passive_pins') run.basicBonus += 4;
@@ -110,6 +113,7 @@ for (const id of ids) {
       }
       rows[B.length - 1].push(run.cash / B.at(-1));
       if (B.every((_, i) => rows[i].at(-1) >= 1)) win++;
+      if (process.env.FAM) { globalThis.FC ||= {}; api.FAMILIES.forEach(f => { if (api.famKinds(f).size >= 3) FC[f.id] = (FC[f.id] || 0) + 1; }); globalThis.CS = (globalThis.CS || 0) + (run.chainShows || 0); }
       waves += run.wave; cash += run.cash; ratio.push(run.cash / B.at(-1));
     }
     ratio.sort((a, b) => a - b);
@@ -117,3 +121,4 @@ for (const id of ids) {
     console.log(`${String(id + 1).padStart(2)} ${(mid + ':' + (lv || 0)).padEnd(9)} 過關${String(Math.round(100 * win / N)).padStart(3)}%  各波 ${globalThis.W.map(a => `${q(a, 0.5).toFixed(2)}(${q(a, 0.25).toFixed(2)})`).join('  ')}`);
   }
 }
+if (process.env.FAM) console.log('成套局數', JSON.stringify(globalThis.FC), '連鎖演出總次數', globalThis.CS);
