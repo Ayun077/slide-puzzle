@@ -1220,6 +1220,9 @@ body[data-chapter="9"] {
 .draft-sign::after { right: 22px; }
 #draftDesc { display: flex; align-items: center; justify-content: center; gap: 6px; margin: -6px 0 12px; font-family: var(--font-body); font-size: 13px; font-weight: 700; line-height: 1.4; color: #f3b9ac; }
 #draftDesc.hidden { display: none; }
+.draft-left { flex: none; padding: 2px 10px; font-size: 14px; font-weight: 900; color: #fff3dc; background: #c8342b; border: 1.5px solid #f0d078; border-radius: 3px; }
+#draftDesc:has(.draft-left) { margin-bottom: 24px; }
+.draft-choices:not(.picked) .draft-card.chosen { animation: none; pointer-events: none; }
 #draftDesc .ui-ico { width: 20px; height: 20px; color: #e0604f; }
 .draft-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
 .draft-choices.four { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px 14px; max-width: 238px; margin: 0 auto; }

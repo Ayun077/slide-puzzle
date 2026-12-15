@@ -229,6 +229,7 @@
       upgrades: {
         wrenchUses: 0, tulipBoost: 0, nudgeCap: 0, edgeSpring: 0,
         starForge: 0, draftSlots: 0, extraDrops: 0, startRelic: 0,
+        // 這份清單會算進存檔簽章，欄位不能增減（舊存檔會被當成竄改）。新齒輪買了才寫進 upgrades
         magnetField: 0, tulipOpening: 0, discountDraft: 0, feeRebate: 0,
         turboGear: 0
       },
@@ -254,6 +255,8 @@
   }
 
   let saveTamperFlag = false;
+
+  const UPG_SWAP = { discountDraft: 'doubleDraft', magnetField: 'linkReach', feeRebate: 'lossRefund' };
 
   function computeSaveSig(s) {
     const payload = [
@@ -384,6 +387,11 @@
             if (refund > 0) merged.gems = (merged.gems || 0) + refund;
             merged.upgradesV10Migrated = true;
           }
+          // 2026-12-16 三顆齒輪換新，買過的等級直接轉過去（一定要在驗章之後；舊欄位歸零、不能刪，理由見 defaultSave）
+          Object.entries(UPG_SWAP).forEach(([from, to]) => {
+            const lv = Number(merged.upgrades[from]) || 0;
+            if (lv > 0) { merged.upgrades[to] = Math.max(Number(merged.upgrades[to]) || 0, lv); merged.upgrades[from] = 0; }
+          });
           if (!Array.isArray(merged.seenUnlockedChapters)) merged.seenUnlockedChapters = [0];
           if (!Array.isArray(merged.artifacts)) merged.artifacts = [];
           if (merged.dailyStatsDate !== getTodayKey()) {
@@ -2368,10 +2376,10 @@
     { id: 'draftSlots',    name: '福引擴編',   nameJa: '福引枠拡張',   nameEn: 'Expanded Draft', max: 2, baseCost: 250, desc: 'Lv1 過波補給擴為「4 選 1」；Lv2 每波首次重抽免費', descJa: 'Lv1で補給4択化、Lv2で各波初回引き直し無料', descEn: 'Lv1: 4 draft choices; Lv2: 1st reroll/wave free' },
     { id: 'extraDrops',    name: '珠匣擴容',   nameJa: '玉箱増量',     nameEn: 'Extra Marbles',  max: 3, baseCost: 160, desc: '每波多配發 1 枚彈珠，增加蓄力試探與觸發機關容錯', descJa: '各波の配給玉 +1個、試行回数と安定性向上', descEn: '+1 marble per wave' },
     { id: 'startRelic',    name: '開局御守',   nameJa: '開幕お守り',   nameEn: 'Starter Relic',  max: 2, baseCost: 340, desc: '進局隨機攜帶緣起物御守入場（每級 +1 枚），開局確立流派', descJa: '開始時にランダムな縁起物を1つ所持（Lvごと+1）', descEn: 'Start each run with +1 random relic per level' },
-    { id: 'magnetField',   name: '磁場增幅',   nameJa: '磁界増幅',     nameEn: 'Magnet Boost',   max: 2, baseCost: 170, desc: '吸金磁石牽引半徑與吸力提升（每級 +26px），更易聚珠生金', descJa: '招財磁石の吸引範囲 +26px ＆吸引力アップ', descEn: '+26px Gold Magnet pull radius & strength per Lv' },
+    { id: 'linkReach',     name: '注連繩加長', nameJa: '注連縄のばし', nameEn: 'Longer Ropes',   max: 2, baseCost: 250, desc: '零件離遠一點也能牽繩，每關多 3／6 處', descJa: '離れた部品にも縄が届く：各台で +3か所、+6か所', descEn: 'Ropes reach farther: 3, then 6 more spots on every table' },
     { id: 'tulipOpening',  name: '花見先開',   nameJa: '花見先開き',   nameEn: 'Pre-Open Tulip', max: 2, baseCost: 190, desc: '每波開局預先張開 1 層（Lv2 為 2 層）中央大當花瓣', descJa: '各波開始時に大当り花弁が1枚（Lv2で2枚）開放', descEn: 'Start each wave with 1 (Lv2: 2) tulip petals open' },
-    { id: 'discountDraft', name: '熟客折扣',   nameJa: '常連割引',     nameEn: 'Reroll Discount',max: 2, baseCost: 150, desc: '過波補給「重抽費用」每級永久減半並降低後續漲幅', descJa: '補給引き直し費用をLvごとに半額化', descEn: 'Halves wave-draft reroll cost per level' },
-    { id: 'feeRebate',     name: '常連入場券', nameJa: '常連入場券',   nameEn: 'Regular Pass',   max: 3, baseCost: 200, desc: '所有關卡入場費永久減免（每級 -10%，最高 -30%）', descJa: '全ステージ入場料を永久割引（Lvごとに-10%）', descEn: 'Reduces all stage entry fees by 10% per level' }
+    { id: 'doubleDraft',   name: '一次拿兩張', nameJa: '二枚取り',     nameEn: 'Double Pick',    max: 2, baseCost: 250, desc: '每局第 1 次過波補給可以拿 2 張；2 級是前 2 次都可以', descJa: '各回、最初の補給で2枚もらえる。Lv2は最初の2回', descEn: 'Take 2 cards from your first wave draft each run; Lv2: first two drafts' },
+    { id: 'lossRefund',    name: '落敗退票',   nameJa: '敗退払戻',     nameEn: 'Loss Refund',    max: 3, baseCost: 200, desc: '闖關沒過時，門票至少退回 60%、70%、80%', descJa: '突破失敗時、入場料を最低 60%・70%・80% 返金', descEn: 'Fail a stage and get at least 60%, 70%, 80% of the fee back' }
   ];
 
   // ===== 齒輪改造圖示：48 格座標，白圓底畫各項改造的道具 =====
@@ -2464,28 +2472,31 @@
       c.strokeStyle = INK; c.lineWidth = 2.6;
       c.beginPath(); c.fillStyle = PAPER; c.rect(19, 18, 10, 18); fs();
       c.fillStyle = RED; c.font = '900 9px "Noto Serif TC", serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('守', 24, 27.5);
-    } else if (id === 'magnetField') {
-      // 馬蹄磁石＋磁場弧線
-      c.lineWidth = 9; c.strokeStyle = INK;
-      c.beginPath(); c.arc(24, 22, 11, Math.PI, 0); c.lineTo(35, 38); c.moveTo(13, 22); c.lineTo(13, 38); c.stroke();
-      c.lineWidth = 5.6; c.strokeStyle = RED;
-      c.beginPath(); c.arc(24, 22, 11, Math.PI, 0); c.lineTo(35, 33); c.moveTo(13, 22); c.lineTo(13, 33); c.stroke();
-      c.strokeStyle = STEEL; c.beginPath(); c.moveTo(13, 34); c.lineTo(13, 38); c.moveTo(35, 34); c.lineTo(35, 38); c.stroke();
-      c.lineWidth = 2; c.strokeStyle = BLUE;
-      c.beginPath(); c.arc(24, 22, 20, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
-      c.beginPath(); c.arc(24, 22, 16, Math.PI * 1.2, Math.PI * 1.8); c.stroke();
-    } else if (id === 'discountDraft') {
-      // 價格吊牌寫「半」
-      c.beginPath(); c.fillStyle = GOLD_HI; c.moveTo(14, 8); c.lineTo(34, 8); c.lineTo(40, 16); c.lineTo(40, 42); c.lineTo(8, 42); c.lineTo(8, 16); c.closePath(); fs();
-      c.beginPath(); c.fillStyle = PAPER; c.arc(24, 15, 2.6, 0, Math.PI * 2); fs();
-      c.fillStyle = RED; c.font = '900 17px "Noto Serif TC", serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('半', 24, 30);
-    } else if (id === 'feeRebate') {
-      // 入場券，右邊撕線
+    } else if (id === 'linkReach') {
+      // 兩顆零件中間牽一條注連繩，垂兩片紙垂
+      c.beginPath(); c.moveTo(8, 17); c.quadraticCurveTo(24, 31, 40, 17); c.lineWidth = 8; c.stroke();
+      c.lineWidth = 4; c.strokeStyle = GOLD_HI; c.stroke();
+      c.strokeStyle = INK; c.lineWidth = 2.2; c.fillStyle = '#fff';
+      [17, 31].forEach(x => { c.beginPath(); c.moveTo(x - 3, 25); c.lineTo(x + 3, 25); c.lineTo(x + 1, 32); c.lineTo(x + 5, 32); c.lineTo(x - 2, 42); c.lineTo(x - 1, 35); c.lineTo(x - 5, 35); c.closePath(); fs(); });
+      c.lineWidth = 2.6;
+      ball(8, 14, 6.5, RED); ball(40, 14, 6.5, BLUE);
+    } else if (id === 'doubleDraft') {
+      // 兩張紙札一起抽走
+      [[-13, 17, '#d4543f'], [12, 31, BLUE]].forEach(([deg, x, col]) => {
+        c.save(); c.translate(x, 25); c.rotate(deg * Math.PI / 180);
+        c.beginPath(); c.fillStyle = PAPER; c.rect(-9, -16, 18, 32); fs();
+        c.beginPath(); c.fillStyle = col; c.arc(0, -4, 5, 0, Math.PI * 2); fs();
+        c.lineWidth = 2.2; c.beginPath(); c.moveTo(-4, 9); c.lineTo(4, 9); c.stroke();
+        c.restore();
+      });
+    } else if (id === 'lossRefund') {
+      // 入場券，下面一支箭頭繞回來
       c.beginPath(); c.fillStyle = '#e8c87a';
-      c.moveTo(4, 14); c.lineTo(44, 14); c.lineTo(44, 21); c.arc(44, 24, 3, -Math.PI / 2, Math.PI / 2, true); c.lineTo(44, 34); c.lineTo(4, 34); c.lineTo(4, 27); c.arc(4, 24, 3, Math.PI / 2, -Math.PI / 2, true); c.closePath(); fs();
-      c.setLineDash([2, 2.5]); c.lineWidth = 1.6; c.beginPath(); c.moveTo(33, 16); c.lineTo(33, 32); c.stroke(); c.setLineDash([]);
-      c.fillStyle = RED; c.font = '900 10px "Noto Serif TC", serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('常連', 18.5, 24.5);
-      c.fillStyle = JADE; c.font = '900 9px sans-serif'; c.fillText('%', 38.5, 24.5);
+      c.moveTo(5, 7); c.lineTo(43, 7); c.lineTo(43, 13); c.arc(43, 16, 3, -Math.PI / 2, Math.PI / 2, true); c.lineTo(43, 25); c.lineTo(5, 25); c.lineTo(5, 19); c.arc(5, 16, 3, Math.PI / 2, -Math.PI / 2, true); c.closePath(); fs();
+      c.setLineDash([2, 2.5]); c.lineWidth = 1.6; c.beginPath(); c.moveTo(33, 9); c.lineTo(33, 23); c.stroke(); c.setLineDash([]);
+      c.strokeStyle = RED; c.lineWidth = 4;
+      c.beginPath(); c.moveTo(37, 31); c.quadraticCurveTo(36, 40, 26, 40); c.lineTo(14, 40); c.stroke();
+      c.beginPath(); c.moveTo(19, 34); c.lineTo(12, 40); c.lineTo(19, 46); c.stroke();
     }
     c.restore();
   }
@@ -2511,15 +2522,15 @@
   function stageEntryFee(st) {
     if (!st || st.id === 0) return 0;
     const base = STAGE_ENTRY_FEES[st.id] ?? (40 + st.ch * 120);
-    const rebateLv = (save && save.upgrades && save.upgrades.feeRebate) || 0;
-    return Math.max(5, Math.round(base * (1 - 0.1 * rebateLv)));
+    return base;
   }
 
+  // 齒輪「落敗退票」的保底；不給到 100%，輸了還是要有一點代價
+  const LOSS_REFUND = [0, 0.6, 0.7, 0.8];
   function failRefund(fee, wavesCleared, totalWaves, firstTry = false) {
     if (fee <= 0) return 0;
-    if (firstTry) return Math.round(fee * 0.5);
-    const ratio = 0.25 + 0.35 * Math.min(1, wavesCleared / Math.max(1, totalWaves));
-    return Math.round(fee * ratio);
+    const ratio = firstTry ? 0.5 : 0.25 + 0.35 * Math.min(1, wavesCleared / Math.max(1, totalWaves));
+    return Math.round(fee * Math.max(ratio, LOSS_REFUND[(save.upgrades || {}).lossRefund || 0] || 0));
   }
 
   // 最新一關（還沒過的第一關）的原價入場費；全過了就看最後一關
@@ -2534,8 +2545,7 @@
   }
 
   function endlessEntryFee() {
-    const rebateLv = (save && save.upgrades && save.upgrades.feeRebate) || 0;
-    return Math.max(15, Math.round(30 * (1 - 0.1 * rebateLv)));
+    return 30;
   }
 
 
@@ -3098,7 +3108,8 @@
   // 各波帳單的鬆緊（2026-12-15 使用者：繩子多才有爽感，規則不動，改把後面幾波的帳單拉高）
   // 實打第 7、8 關賺到帳單 15.6、14 倍，而第 1 波反而偏緊 → 第 1 波放鬆，連動開放後（第 5 關起）後段逐步調高，瀨戶最陡，京阪銜接
   // 量測：sim/link-spread.bench.mjs（會鋪盤湊繩子的機器人）
-  const WAVE_BILL_FIT = { 1: [0.85, 1, 1.25, 1.6, 2], 2: [0.85, 1, 1.7, 2.8, 4], 3: [0.85, 1, 1.1, 1.25, 1.4] };
+  // 2026-12-16 換上「注連繩加長」「一次拿兩張」後再拉一次：全滿時瀨戶末波多賺六到八成、四國京阪下町一到兩成半；銀座帝都本來就緊，不動
+  const WAVE_BILL_FIT = { 1: [0.85, 1, 1.35, 1.75, 2.2], 2: [0.85, 1.1, 2, 3.2, 4.7], 3: [0.85, 1, 1.15, 1.35, 1.5], 6: [0.85, 0.95, 1.05, 1.1, 1.1] };
   const WAVE_BILL_FIT_REST = [0.85, 0.95, 1, 1, 1];
   STAGES.forEach(st => {
     if ((st.ch || 0) < CAMPAIGN_CHAPTERS && st.bills.length < 5) {
@@ -5850,7 +5861,7 @@
     if (modalHubBtn) modalHubBtn.innerHTML = `${uiIcon('home')}<span>${L('回主頁', 'ホームへ', 'Home')}</span>`;
     if (modalRetryBtn) modalRetryBtn.innerHTML = `${uiIcon('retry')}<span>${L('再打一次', 'もう一度', 'Retry')}</span>`;
     if (modalReviveAdBtn) modalReviveAdBtn.textContent = L('看廣告復活 (+2 彈珠)', '広告で復活 (+2玉)', 'Watch Ad: Revive (+2 Balls)');
-    if (modalDoubleAdBtn) modalDoubleAdBtn.textContent = L('看廣告金錠 ×2', '広告で金塊 ×2', 'Watch Ad: 2x Ingots');
+    if (modalDoubleAdBtn) modalDoubleAdBtn.textContent = doubleAdText();
 
     settingsTitle.textContent = L('設定', '設定', 'Settings');
     lblLang.textContent = L('語言', '言語', 'Language');
@@ -8506,21 +8517,21 @@
   }
 
   // ===== 齒輪牆（2026-12-15）：十二項改造＝十二顆互相咬合的齒輪，改一級整面牆轉起來 =====
-  const GEAR_WALL = ['tulipBoost', 'tulipOpening', 'edgeSpring', 'magnetField', 'wrenchUses', 'nudgeCap', 'extraDrops', 'starForge', 'draftSlots', 'startRelic', 'discountDraft', 'feeRebate'];
+  const GEAR_WALL = ['tulipBoost', 'tulipOpening', 'edgeSpring', 'linkReach', 'wrenchUses', 'nudgeCap', 'extraDrops', 'starForge', 'draftSlots', 'startRelic', 'doubleDraft', 'lossRefund'];
   // 每項只講一個數字：[中, 日, 英]、等級 → 顯示值（改平衡時要跟實際公式一起改）
   const UPG_FX = {
     tulipBoost:    [['大當倍率', '大当り倍率', 'Jackpot multi'], v => `+${2 + v}`],
     tulipOpening:  [['開波先開花瓣', '開始時の花弁', 'Petals at start'], v => `${v}`],
     edgeSpring:    [['邊溝救珠（每邊）', '端溝で救出（片側）', 'Edge saves (each side)'], v => `${v}`],
-    magnetField:   [['磁石範圍', '磁石の範囲', 'Magnet range'], v => `+${Math.round(v * 26 / 92 * 100)}%`],
+    linkReach:     [['每關多牽繩', '縄の追加／台', 'Extra ropes / table'], v => `+${LINK_REACH[v]}`],
     wrenchUses:    [['每波多拔釘', '釘抜き追加／波', 'Extra pulls / wave'], v => `+${v}`],
     nudgeCap:      [['每波拍台', '台揺らし／波', 'Nudges / wave'], v => `${2 + v}`],
     extraDrops:    [['每波彈珠', '配給玉／波', 'Marbles / wave'], v => `${5 + v}`],
     starForge:     [['開局成對零件', '開幕の同種ペア', 'Starting pairs'], v => `${v}`],
     draftSlots:    [['過波補給', '補給の選択肢', 'Wave draft'], v => [L('3 選 1', '3択', '3 cards'), L('4 選 1', '4択', '4 cards'), L('重抽免費', '引直無料', '1 free')][v]],
     startRelic:    [['開局御守', '開幕お守り', 'Starting relics'], v => `${v}`],
-    discountDraft: [['重抽費', '引き直し費用', 'Reroll cost'], v => ['100%', '50%', '25%'][v]],
-    feeRebate:     [['入場門票', '入場料', 'Entry fee'], v => `${100 - 10 * v}%`]
+    doubleDraft:   [['一次拿兩張', '二枚取り', 'Double picks'], v => L(`${v} 次`, `${v}回`, `x${v}`)],
+    lossRefund:    [['沒過關退票', '敗退時の返金', 'Refund on loss'], v => v ? `${Math.round(LOSS_REFUND[v] * 100)}%` : '25%']
   };
   const GEAR_TEETH = 16;
   function drawWallGear(cv, state, odd) {
@@ -8932,7 +8943,7 @@
   /** 記下這局要飛的金錠：要在結算框還開著時量位置 */
   function queueIngotFly() {
     if (!run || !(run.lastReward > 0 || run.conquerBonus > 0)) return;
-    const amount = run.lastReward * (run.doubledReward ? 2 : 1) + (run.conquerBonus || 0);
+    const amount = run.lastReward + (run.doubledReward ? run.adBonus : 0) + (run.conquerBonus || 0);
     const r = endGemReward.getBoundingClientRect();
     const x = r.width ? r.left + r.width / 2 : window.innerWidth / 2;
     const y = r.height ? r.top + r.height / 2 : window.innerHeight / 2;
@@ -10888,9 +10899,7 @@
     let freeLimit = gtLv >= 3 ? 999 : gtLv === 2 ? 2 : (gtLv === 1 || (upNow().draftSlots || 0) >= 2) ? 1 : 0;
     if (hasArtifactHalf('imperial')) freeLimit = Math.max(freeLimit, 1);
     if (run.rerollsUsed < freeLimit) return 0;
-    const discLv = upNow().discountDraft || 0;
-    const raw = 40 + run.rerollsUsed * (discLv >= 2 ? 15 : 30);
-    let cost = Math.max(5, Math.round(raw * Math.pow(0.5, discLv)));
+    let cost = 40 + run.rerollsUsed * 30;
     if (run.marble && run.marble.id === 'shogun') cost = Math.max(5, Math.round(cost * 0.5));
     if (run.mutator && run.mutator.id === 'penny_pincher') cost = Math.max(5, Math.round(cost * 0.5));
     return cost;
@@ -10971,8 +10980,10 @@
       btn.appendChild(cv);
       btn.appendChild(txt);
       btn.addEventListener('click', () => {
-        if (!run || draftChoices.classList.contains('picked')) return;
-        draftChoices.classList.add('picked');
+        if (!run || draftChoices.classList.contains('picked') || btn.classList.contains('chosen')) return;
+        run.draftPicks = (run.draftPicks || 1) - 1;
+        const more = run.draftPicks > 0; // 齒輪「一次拿兩張」：第一張蓋章後留在畫面上繼續挑
+        if (!more) draftChoices.classList.add('picked');
         btn.classList.add('chosen');
         draftRerollBtn.disabled = true;
         if (pk.kind === 'part') {
@@ -11015,6 +11026,14 @@
           run.wrenchLeft += 1;
         }
         sfxChinJara();
+        if (more) {
+          paintDraftHead();
+          const cashNow = document.getElementById('draftCash');
+          if (cashNow) cashNow.innerHTML = `${uiIcon('cash')}${Math.floor(run.cash)}`;
+          renderPartDrawer();
+          updatePlayHUD();
+          return;
+        }
         const picked = run;
         setTimeout(() => { // 蓋章演完才收
           if (run !== picked) return;
@@ -11049,13 +11068,22 @@
     if (b) b.addEventListener('click', () => { save.settings.draftPeek = save.settings.draftPeek === false; persist(); sfxWoodThud(); applyDraftPeek(); });
   });
 
+  // 補給的標題與提示：能拿兩張時多一塊牌子，縮小看盤面時也看得到
+  function paintDraftHead() {
+    const two = run.draftPicksMax > 1, left = run.draftPicks, boss = currentBoss(), h = draftModal.querySelector('h2');
+    if (h) h.textContent = two ? L('過波！挑兩張', '突破！2枚選ぶ', 'Cleared! Pick two') : L('過波！挑一張', '突破！1枚選ぶ', 'Cleared! Pick one');
+    draftDesc.innerHTML = (two ? `<b class="draft-left">${left > 1 ? L('拿 2 張', '2枚', 'Take 2') : L('再拿 1 張', 'あと1枚', '1 more')}</b>` : '')
+      + (boss && BOSS_INFO[boss] ? `${uiIcon('boss')}<span>${T(BOSS_INFO[boss], 'desc')}</span>` : '');
+    draftDesc.classList.toggle('hidden', !draftDesc.innerHTML);
+  }
+
   function openWaveDraft() {
     applyDraftPeek();
     cgGameplayStop();
     run.rerollsUsed = 0;
-    const boss = currentBoss();
-    draftDesc.innerHTML = boss && BOSS_INFO[boss] ? `${uiIcon('boss')}<span>${T(BOSS_INFO[boss], 'desc')}</span>` : '';
-    draftDesc.classList.toggle('hidden', !draftDesc.innerHTML);
+    run.draftsSeen = (run.draftsSeen || 0) + 1;
+    run.draftPicks = run.draftPicksMax = run.draftsSeen <= upg('doubleDraft') ? 2 : 1;
+    paintDraftHead();
     renderDraftChoices();
     sfxDraftOpen();
     setWood(draftModal);
@@ -11073,13 +11101,15 @@
     renderDraftChoices();
   });
 
+  // 結算的獎勵廣告：一般是獎勵 x2；拿到的是退票時只補到原價，不能輸了還倒賺
+  const doubleAdText = () => run && run.adFullRefund ? L('看廣告全額退票', '広告で全額返金', 'Watch Ad: Full Refund') : L('看廣告金錠 ×2', '広告で金塊 ×2', 'Watch Ad: 2x Ingots');
+
   function finishRun(won) {
     run.gameOver = true;
     if (run.useMarble) save.marbleUses = { ...(save.marbleUses || {}), [run.useMarble]: marbleUses(run.useMarble) + 1 };
     cgGameplayStop();
     let reward = 0;
     const shortfall = won ? 0 : Math.max(0, Math.round(currentWaveBill() - run.cash));
-    let refundInfo = null;
     let firstClear = false;
     let dailyFirst = false;
     let conquerInfo = null;
@@ -11261,6 +11291,8 @@
     modalHubBtn.classList.toggle('ghost', tone === 'lose');
     modalRetryBtn.classList.toggle('ghost', tone !== 'lose');
     run.lastReward = reward;
+    run.adFullRefund = !won && run.mode === 'campaign' && run.entryFee > 0;
+    run.adBonus = run.adFullRefund ? Math.max(0, run.entryFee - reward) : reward;
     run.doubledReward = false;
     if (won && (run.stage.boss || run.stage.id === 29)) cgHappytime();
     if (modalReviveAdBtn) {
@@ -11269,7 +11301,8 @@
     }
     if (modalDoubleAdBtn) {
       modalDoubleAdBtn.disabled = false;
-      modalDoubleAdBtn.classList.toggle('hidden', !(cgAdsAvailable && reward > 0 && !run.doubledReward && !refundInfo));
+      modalDoubleAdBtn.textContent = doubleAdText();
+      modalDoubleAdBtn.classList.toggle('hidden', !(cgAdsAvailable && run.adBonus > 0 && !run.doubledReward));
     }
     endModal.classList.remove('hidden');
     // 首領關過關：結算畫面上方先播首領敗陣台詞，首通帝都總裁台再接結局
@@ -14834,8 +14867,10 @@
         const mdx = p.x - b.x;
         const mdy = p.y - b.y;
         const md = Math.hypot(mdx, mdy);
-        const magReach = (92 + upg('magnetField') * 26) * (brB(p) ? 1.5 : 1);
-        const magPull = 400 + upg('magnetField') * 90;
+        // 單機固定用舊齒輪「磁場增幅」1 級的強度；對戰與名台維持原值（有排名，伺服器也要重跑得出來）
+        const soloMag = soloExtras();
+        const magReach = (soloMag ? 118 : 92) * (brB(p) ? 1.5 : 1);
+        const magPull = soloMag ? 490 : 400;
         if (md < magReach && md > b.r + p.r + 4) {
           const upScale = mdy < 0 ? 0.35 : 1;
           b.vx += (mdx / md) * magPull * subDt;
@@ -15441,7 +15476,22 @@
   const linkBase = t => GIFT_PART_BASE[t] || t;
   const linkable = p => isModPeg(p) && p.type !== 'plank';
   const linkLive = () => soloExtras() && playOn('link');
-  const pegNear = (p, q) => Math.hypot(p.x - q.x, p.y - q.y) <= LINK_D;
+  // 齒輪「注連繩加長」：每關多這麼多處可以牽。釘位間距每關差很多，照比例拉長有六關一條都不會多，
+  // 所以改成由近到遠補滿固定處數，把那個距離當成這關的繩長
+  const LINK_REACH = [0, 3, 6];
+  function linkDist() {
+    const n = LINK_REACH[upg('linkReach')] || 0;
+    if (!n) return LINK_D;
+    const c = run.linkDistC;
+    if (c && c.pegs === run.pegs && c.n === n) return c.d;
+    const ps = run.pegs.filter(p => p.type !== 'pin'), far = [];
+    ps.forEach((p, i) => { for (let j = i + 1; j < ps.length; j++) { const d = Math.hypot(p.x - ps[j].x, p.y - ps[j].y); if (d > LINK_D) far.push(d); } });
+    far.sort((a, b) => a - b);
+    const d = far.length ? far[Math.min(n, far.length) - 1] + 0.01 : LINK_D;
+    run.linkDistC = { pegs: run.pegs, n, d };
+    return d;
+  }
+  const pegNear = (p, q) => Math.hypot(p.x - q.x, p.y - q.y) <= linkDist();
   function pegsLinked(p, q) { return p !== q && linkable(p) && linkable(q) && linkBase(p.type) !== linkBase(q.type) && pegNear(p, q); }
   const linkKey = (p, q) => p.id < q.id ? `${p.id}-${q.id}` : `${q.id}-${p.id}`;
   // 後撞到的零件多給什麼（★1）：效果、零件列、「怎麼玩」都讀這一張，改數字只改這裡
@@ -18124,7 +18174,7 @@
       cgRequestAd('rewarded', () => {
         if (!run) return;
         // 失敗時已入帳的退費／安慰金收回，避免復活後通關再領一次
-        if (run.lastReward) { save.gems = Math.max(0, save.gems - run.lastReward); run.lastReward = 0; persist(); }
+        if (run.lastReward) { save.gems = Math.max(0, save.gems - run.lastReward - (run.doubledReward ? run.adBonus : 0)); run.lastReward = run.adBonus = 0; persist(); }
         run.gameOver = false;
         run.revivedOnce = true;
         run.dropsLeft = 2;
@@ -18149,16 +18199,16 @@
   }
   if (modalDoubleAdBtn) {
     modalDoubleAdBtn.addEventListener('click', () => {
-      if (!run || run.doubledReward || !run.lastReward) return;
+      if (!run || run.doubledReward || !run.adBonus) return;
       modalDoubleAdBtn.disabled = true;
       modalDoubleAdBtn.textContent = L('廣告載入中...', '広告読込中...', 'Loading Ad...');
       cgRequestAd('rewarded', () => {
         if (!run || run.doubledReward) return;
         run.doubledReward = true;
-        save.gems += run.lastReward;
+        save.gems += run.adBonus;
         persist();
-        endGemReward.textContent = `+${run.lastReward * 2}`;
-        modalDoubleAdBtn.textContent = L('已領取雙倍!', '2倍受取済!', '2x Claimed!');
+        endGemReward.textContent = `+${run.lastReward + run.adBonus}`;
+        modalDoubleAdBtn.textContent = run.adFullRefund ? L('已全額退票!', '全額返金済!', 'Fully Refunded!') : L('已領取雙倍!', '2倍受取済!', '2x Claimed!');
         sfxChinJara();
       }, (err) => {
         if (err && modalDoubleAdBtn && run && !run.doubledReward) {
@@ -18166,12 +18216,12 @@
           setTimeout(() => {
             if (modalDoubleAdBtn && run && !run.doubledReward) {
               modalDoubleAdBtn.disabled = false;
-              modalDoubleAdBtn.textContent = L('看廣告金錠 ×2', '広告で金塊 ×2', 'Watch Ad: 2x Ingots');
+              modalDoubleAdBtn.textContent = doubleAdText();
             }
           }, 2500);
         } else if (modalDoubleAdBtn && run && !run.doubledReward) {
           modalDoubleAdBtn.disabled = false;
-          modalDoubleAdBtn.textContent = L('看廣告金錠 ×2', '広告で金塊 ×2', 'Watch Ad: 2x Ingots');
+          modalDoubleAdBtn.textContent = doubleAdText();
         }
       });
     });
@@ -18304,7 +18354,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
-      RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, nudgeCabinet, NUDGE_COST, TILT_KEEP, SPLIT_SHARE, LINK_D, LINK_MUL, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
+      RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, nudgeCabinet, NUDGE_COST, TILT_KEEP, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble, vsMySouls, vsSoulSanitize, vsMarble
