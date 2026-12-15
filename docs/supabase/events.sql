@@ -5,6 +5,8 @@
 --   open  開遊戲（value = 主線已過關數）
 --   win   過關、lose 失敗、quit 玩到一半離開（mode = a 主線 / h 困難 / p 推動 / d 每日 / e 無限 / t 探險 / f 祭典 / n 營火，
 --         level = 第幾關，value = 花了幾毫秒）
+--   探險整趟（mode = trun，2026-12-15）：open 出發、win 登頂、lose 生命用完、quit 自己結束；
+--         level = 爬到第幾層，extra = 帶的料理（0 沒帶、1 烤魚串、2 野莓松果塔、3 雪絨花魚湯、4 森林大餐）
 -- 不含個人資料：user_id 是排行榜同一個訪客 id。玩家只能新增自己的事件，看不到任何人的（只有你在後台看得到）。
 
 create table if not exists public.events (
@@ -64,5 +66,11 @@ create policy "events insert own" on public.events
 -- select (created_at at time zone 'Asia/Taipei')::date as day, platform, count(distinct user_id) as players
 -- from public.events where kind = 'open' group by 1, 2 order by 1 desc, 2;
 --
--- 5) 資料太多時清掉 90 天前的（免費方案資料庫 500 MB）
+-- 5) 森林探險：帶不同料理的出發次數、登頂率、平均爬到第幾層
+-- select extra as dish, count(*) filter (where kind = 'open') as starts,
+--        count(*) filter (where kind = 'win') as summits,
+--        round(avg(level) filter (where kind <> 'open'), 1) as avg_floor
+-- from public.events where mode = 'trun' group by extra order by extra;
+--
+-- 6) 資料太多時清掉 90 天前的（免費方案資料庫 500 MB）
 -- delete from public.events where created_at < now() - interval '90 days';

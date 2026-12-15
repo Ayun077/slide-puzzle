@@ -92,7 +92,7 @@ func _use_long_locale() -> void:
 
 
 const PAGES := ["main", "cabin", "settings", "settings_more", "credits", "daily", "map", "gallery", "custom", "records",
-	"visitor", "mailbox", "pass", "pass_claim", "settings_lang", "code_pets", "code_pets_store", "music", "character", "album", "expedition", "endless", "festival", "bag", "modes", "level", "character_face", "character_hand", "camp", "camp_gear", "cooking", "fish", "fish_reel", "fish_catch",
+	"visitor", "mailbox", "pass", "pass_claim", "settings_lang", "code_pets", "code_pets_store", "music", "character", "album", "expedition", "expedition_dish", "expedition_feast", "endless", "festival", "bag", "modes", "level", "character_face", "character_hand", "camp", "camp_gear", "cooking", "fish", "fish_reel", "fish_catch",
 	"store_featured", "store_items", "store_pets", "store_cabin", "store_looks", "store_music",
 	"intro_lock", "intro_question", "intro_rotator", "intro_rainbow", "intro_tie", "intro_bomb", "intro_chameleon", "intro_gravity", "intro_goal_lantern", "intro_goal_path", "intro_side", "intro_goal_collect"]
 
@@ -111,6 +111,14 @@ func _open(menu: Node, pg: String) -> void:
 					SaveData.store.data["cabin"].append(gid)
 			menu.show_cabin("out")
 		"cooking": menu.adventure.show_cooking()
+		"expedition_dish", "expedition_feast":  # 帶料理出發、森林大餐挑遺物（2026-12-15）
+			SaveData.store.data["expedition"] = {"date": "", "count": 0, "week": "", "best": 0, "run": {}}
+			for did in ["dish_skewer", "dish_berry_tart", "dish_feast"]:
+				SaveData.store.data["bag"][did] = 2
+			menu.adventure._dish = "dish_skewer" if pg == "expedition_dish" else "dish_feast"
+			if pg == "expedition_feast":  # 不走 _start_run：截圖不送數據
+				load("res://scripts/core/expedition.gd").start(SaveData.store, SaveData.today(), "2026-12-14", "dish_feast")
+			menu.adventure.show_expedition()
 		"intro_lock", "intro_question", "intro_rotator", "intro_rainbow", "intro_tie", "intro_bomb", "intro_chameleon", "intro_gravity", "intro_goal_lantern", "intro_goal_path", "intro_side", "intro_goal_collect":  # 新方塊教學卡（2026-12-14，和關卡裡同一張卡）
 			var GA = load("res://scripts/ui/game_a.gd")
 			var k := pg.substr(6)

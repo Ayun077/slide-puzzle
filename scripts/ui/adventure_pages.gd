@@ -68,7 +68,9 @@ func show_expedition() -> void:
 	if idle and PageDeco.PixelUi.on():
 		_expedition_home(best, run)
 		return
-	m._content.add_child(Ui.label(tr("從山腳爬到山頂共 %d 層・本週最高第 %d 層") % [Exp.FLOORS, best], 22, Ui.DIM))
+	var top := Ui.label(tr("從山腳爬到山頂共 %d 層・本週最高第 %d 層") % [Exp.FLOORS, best], 22, Ui.DIM)
+	top.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # 外文較長：換行，不要把整頁撐寬
+	m._content.add_child(top)
 	# 2026-11-25 開發者：無限模式入口只放主頁；爬塔進行中、非像素版的這顆按鈕也拿掉
 	if idle:
 		if not run.is_empty():
@@ -82,6 +84,8 @@ func show_expedition() -> void:
 		var go := Ui.button(tr("出發！（今天還能出發 %d 次）") % Exp.runs_left(st, today()) if can else tr("今天的出發次數用完了，明天再來"), Vector2(0, 100), Ui.ACCENT if can else Ui.PANEL)
 		go.disabled = not can
 		go.pressed.connect(_start_run)
+		if can:
+			_add_dishes(m._content)
 		m._content.add_child(go)
 		_add_ad_run(m._content)
 		return
@@ -123,6 +127,8 @@ func show_expedition() -> void:
 	var giveup := Ui.button(tr("結束這一趟"), Vector2(0, 60))
 	giveup.pressed.connect(_ask_giveup)
 	m._content.add_child(giveup)
+	if not (run.get("offer", []) as Array).is_empty():
+		_start_relic_dialog(run["offer"])
 
 
 ## 森林探險首頁（像素介面，2026-11-25 改版）：山的全景、這週紀錄、出發、玩法重點
@@ -159,6 +165,8 @@ func _expedition_home(best: int, run: Dictionary) -> void:
 	go.add_theme_font_size_override("font_size", 34 if can else 24)
 	go.disabled = not can
 	go.pressed.connect(_start_run)
+	if can:
+		_add_dishes(list)
 	list.add_child(go)
 	_add_ad_run(list)
 	var tips := VBoxContainer.new()
@@ -333,11 +341,105 @@ func _add_ad_run(parent: Control) -> void:
 	parent.add_child(b)
 
 
+var _dish := ""  # 出發前選好的料理（沒選 = ""）
+
+
+## 出發前帶一道料理（2026-12-15）：四格圖示，點一下選、再點一下取消；沒有的變淡
+func _add_dishes(parent: Control) -> void:
+	var st = SaveData.store
+	if Cooking.count(st, _dish) <= 0:
+		_dish = ""
+	parent.add_child(PageDeco.banner(tr("帶一道料理"), "fire"))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	v.add_child(row)
+	var note := Ui.label("", 20, PageDeco.PixelUi.INK)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(note)
+	var tiles := {}
+	var refresh := func() -> void:
+		for id in tiles:
+			var b: Button = tiles[id]
+			for state in ["normal", "hover", "pressed"]:
+				if id == _dish:
+					b.add_theme_stylebox_override(state, Ui._key(Color("#ffd98a"), state))
+				else:
+					b.remove_theme_stylebox_override(state)
+		note.text = tr("不帶也能出發") if _dish == "" else tr(Cooking.name_of(_dish)) + "：" + tr(String(Exp.DISHES[_dish]["desc"]))
+	for id in Exp.DISHES:
+		var b := _dish_tile(String(id))
+		tiles[String(id)] = b
+		b.pressed.connect(func() -> void:
+			if Cooking.count(st, String(id)) <= 0:
+				Ui.toast(m, tr("還沒有「%s」，到營地的營火煮") % tr(Cooking.name_of(String(id))))
+				return
+			_dish = "" if _dish == String(id) else String(id)
+			refresh.call())
+		row.add_child(b)
+	refresh.call()
+	parent.add_child(PageDeco.paper(v))
+
+
+func _dish_tile(id: String) -> Button:
+	var n := Cooking.count(SaveData.store, id)
+	var b := Ui.button("", Vector2(0, 176))
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var v := VBoxContainer.new()
+	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	v.offset_top = 8
+	v.offset_bottom = -12
+	v.offset_left = 4
+	v.offset_right = -4
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_theme_constant_override("separation", 2)
+	var icon := _item_icon(id, 60)
+	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	v.add_child(icon)
+	for e in [[tr(String(Exp.DISHES[id]["tag"])), 20], ["×%d" % n, 18]]:
+		var l := Ui.label(String(e[0]), int(e[1]), Ui.TEXT)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		Ui.fit_clip(l, 14)
+		v.add_child(l)
+	if n <= 0:
+		v.modulate.a = 0.45
+	b.add_child(v)
+	return b
+
+
 func _start_run() -> void:
-	Exp.start(SaveData.store, today(), Exp.week_of(today()))
+	var run := Exp.start(SaveData.store, today(), Exp.week_of(today()), _dish)
+	_dish = ""
 	SaveData.save_data()
+	Leaderboard.track("open", "trun", 0, 0, Exp.dish_no(run))
 	Sfx.play("win")
 	show_expedition()
+	var ate := String(run.get("dish", ""))
+	if ate != "" and not run.has("offer"):
+		Ui.toast(m, tr(Cooking.name_of(ate)) + "：" + tr(String(Exp.DISHES[ate]["desc"])), 2.2)
+
+
+## 吃了森林大餐：出發先挑一個遺物（一定要挑，挑完才上路）
+func _start_relic_dialog(offer: Array) -> void:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	for id in offer:
+		var r: Dictionary = Exp.RELICS[id]
+		var b := Ui.button(tr(String(r["name"])) + "：" + tr(String(r["desc"])), Vector2(480, 86))
+		b.add_theme_font_size_override("font_size", 20)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.pressed.connect(func() -> void:
+			if not Exp.take_start_relic(SaveData.store, String(id)):
+				return
+			SaveData.save_data()
+			Sfx.play("win")
+			_close()
+			show_expedition())
+		v.add_child(b)
+	_close()
+	_dlg = Ui.overlay(m, tr("森林大餐"), tr("選一個遺物，這一趟都有效"), Ui.ACCENT, [], v)
 
 
 func _pick_node(node: Dictionary) -> void:
@@ -483,6 +585,7 @@ func _giveup() -> void:
 	var run: Dictionary = SaveData.store.data["expedition"]["run"]
 	Exp._finish(SaveData.store, run, false)
 	SaveData.save_data()
+	Leaderboard.track("quit", "trun", int(run["floor"]), 0, Exp.dish_no(run))
 	_close()
 	show_expedition()
 

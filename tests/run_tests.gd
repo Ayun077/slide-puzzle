@@ -66,6 +66,7 @@ func _init() -> void:
 	_run("A 新元素：綁定、炸彈、變色龍、重力", _test_new_kinds)
 	_run("小盤面生成：可重現、加裝新方塊後仍有解（含重力）", _test_quick_gen)
 	_run("森林探險改版：岔路、頭目規則、生成關卡、事件取捨、小遊戲", _test_expedition_v2)
+	_run("探險帶料理：吃掉一份、四種效果、森林大餐挑遺物", _test_expedition_dish)
 	_run("無限模式：同一週方塊相同、掉落、堆滿結束", _test_endless)
 	_run("過關要清空托盤、每日今日規則、家具套組花色、關卡快取", _test_rules_1125)
 	_run("雲端存檔與 Google 帳號（模擬）", _test_cloud_1125)
@@ -1865,6 +1866,49 @@ func _test_quick_gen() -> void:
 				ok2 = false
 				bad2.append("%s %s" % [pic["id"], JSON.stringify(feats)])
 	check(ok2, "像素圖關卡加裝綁定、炸彈、變色龍後解法仍可過關 %s" % str(bad2))
+
+
+func _test_expedition_dish() -> void:
+	var EX = load("res://scripts/core/expedition.gd")  # 匿名函式抓不到區域常數，用變數
+	var CK = load("res://scripts/core/cooking.gd")
+	var d := "2026-12-15"
+	var w: String = EX.week_of(d)
+	var begin := func(dish: String, have: int) -> Array:
+		var s := SaveStore.new()
+		if have > 0:
+			s.data["bag"][dish] = have
+		return [s, EX.start(s, d, w, dish)]
+	var known := true
+	for id in EX.DISHES:
+		known = known and not CK.find(id).is_empty()
+	check(known, "探險料理都是煮得出來的料理")
+	var base: Dictionary = begin.call("", 0)[1]
+	check(int(base["lives"]) == EX.START_LIVES and int(base["berries"]) == 0 and base["mods"].is_empty() and EX.dish_no(base) == 0, "不帶料理：和以前一樣")
+	var none: Dictionary = begin.call("dish_soup", 0)[1]
+	check(int(none["lives"]) == EX.START_LIVES and not none.has("dish"), "手上沒有這道料理：沒有效果，照樣出發")
+	var other: Array = begin.call("dish_pie", 1)
+	check(CK.count(other[0], "dish_pie") == 1 and not other[1].has("dish"), "不是探險料理：不會被吃掉")
+	var soup: Array = begin.call("dish_soup", 2)
+	check(int(soup[1]["lives"]) == EX.START_LIVES + 1 and CK.count(soup[0], "dish_soup") == 1, "雪絨花魚湯：生命 +1，只吃掉一份")
+	var tart: Dictionary = begin.call("dish_berry_tart", 1)[1]
+	check(int(tart["berries"]) == 3 and tart["choices"] == base["choices"], "野莓松果塔：果子 +3，地圖和不帶料理時相同")
+	var sk: Array = begin.call("dish_skewer", 1)
+	check(int(sk[1]["mods"]["buffer"]) == 1, "烤魚串：第一場解謎托盤 +1")
+	EX.leave(sk[0])
+	check(int(sk[1]["mods"].get("buffer", 0)) == 1, "烤魚串：走非解謎的岔路不會用掉")
+	EX.win(sk[0], 3)
+	check(sk[1]["mods"].is_empty() and int(EX.DISHES["dish_skewer"]["eff"]["mod"]["buffer"]) == 1, "烤魚串：解完第一場就沒了，設定表沒被改到")
+	var feast: Array = begin.call("dish_feast", 1)
+	var run: Dictionary = feast[1]
+	var offer: Array = run["offer"]
+	var plain := offer.size() == 3
+	for id in offer:
+		plain = plain and not EX.is_curse(id)
+	check(plain and run["relics"].is_empty(), "森林大餐：三個遺物可以挑，沒有詛咒遺物")
+	check(not EX.take_start_relic(feast[0], "不存在") and run.has("offer"), "森林大餐：不能拿清單以外的")
+	var pick := String(offer[1])
+	check(EX.take_start_relic(feast[0], pick) and run["relics"] == [pick] and not run.has("offer") and int(run["floor"]) == 0, "森林大餐：挑一個，還在第一層")
+	check(not EX.take_start_relic(feast[0], String(offer[0])), "森林大餐：只能挑一次")
 
 
 func _test_expedition_v2() -> void:

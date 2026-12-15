@@ -51,6 +51,15 @@ const BOSSES := {
 }
 const FINAL_BOSS := "山神"
 
+## 出發前帶一道料理（2026-12-15）：出發時吃掉，一趟一道，不帶也能出發。只有這四道有效果，其他料理照舊交給訪客。
+## 強度對齊小販的價格（生命 4 果子、遺物 6 果子）。eff：berries、lives、mod（影響第一場解謎）、relic（出發先三選一）
+const DISHES := {
+	"dish_skewer": {"tag": "托盤 +1", "desc": "第一場解謎托盤 +1 格", "eff": {"mod": {"buffer": 1}}},
+	"dish_berry_tart": {"tag": "果子 +3", "desc": "出發就有 3 顆果子", "eff": {"berries": 3}},
+	"dish_soup": {"tag": "生命 +1", "desc": "出發多 1 條生命", "eff": {"lives": 1}},
+	"dish_feast": {"tag": "遺物", "desc": "出發先挑一個遺物", "eff": {"relic": true}},
+}
+
 ## 小遊戲岔路
 const GAMES := {"fish": {"name": "溪邊釣魚", "desc": "釣到的東西換果子"}, "memory": {"name": "採蘑菇", "desc": "記住蘑菇的位置"}}
 
@@ -128,8 +137,8 @@ static func active(store) -> bool:
 	return not run.is_empty() and not bool(run.get("over", false))
 
 
-## 出發：建立這一趟
-static func start(store, date: String, week: String) -> Dictionary:
+## 出發：建立這一趟。dish = 帶去吃掉的料理（沒有這道或不是探險料理就當作沒帶）
+static func start(store, date: String, week: String, dish: String = "") -> Dictionary:
 	var st := state(store)
 	if String(st.get("week", "")) != week:
 		st["week"] = week
@@ -141,7 +150,34 @@ static func start(store, date: String, week: String) -> Dictionary:
 	st["run"] = {"seed": date if n == 1 else "%s#%d" % [date, n], "floor": 0, "lives": START_LIVES, "berries": 0, "relics": [], "choices": [], "over": false, "won": false, "got": {}, "mods": {}}
 	st["run"]["bosses"] = boss_order(st["run"])
 	st["run"]["choices"] = _choices(st["run"], 1)
+	if DISHES.has(dish) and load("res://scripts/core/cooking.gd").give(store, dish, 1):
+		_eat(st["run"], dish)
 	return st["run"]
+
+
+static func _eat(run: Dictionary, dish: String) -> void:
+	var eff: Dictionary = DISHES[dish]["eff"]
+	run["dish"] = dish
+	run["berries"] = int(run["berries"]) + int(eff.get("berries", 0))
+	run["lives"] = mini(MAX_LIVES, int(run["lives"]) + int(eff.get("lives", 0)))
+	run["mods"] = (eff.get("mod", {}) as Dictionary).duplicate(true)
+	if bool(eff.get("relic", false)):
+		run["offer"] = relic_offer(run, _rng(run, "dish"))  # 存進這一趟：還沒挑就關掉遊戲，下次打開接著挑
+
+
+## 森林大餐：從出發時的三個遺物挑一個（不往上走）
+static func take_start_relic(store, id: String) -> bool:
+	var run: Dictionary = state(store)["run"]
+	if not id in (run.get("offer", []) as Array):
+		return false
+	run["relics"].append(id)
+	run.erase("offer")
+	return true
+
+
+## 數據紀錄用：這一趟帶了哪道料理（0 = 沒帶，1～4 = DISHES 的順序）
+static func dish_no(run: Dictionary) -> int:
+	return DISHES.keys().find(String(run.get("dish", ""))) + 1
 
 
 ## 這一趟的頭目順序：[第 5 層, 第 10 層, [第 15 層的兩條規則]]。重力和綁定不同時出現在山神身上

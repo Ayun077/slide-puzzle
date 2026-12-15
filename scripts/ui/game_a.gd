@@ -2225,6 +2225,7 @@ func _event_win() -> void:
 	if is_tower:
 		var Exp = load("res://scripts/core/expedition.gd")
 		var r: Dictionary = Exp.win(SaveData.store, stars)
+		_track_run_end(Exp)
 		_report = SaveData.report_clear({"proto": "tower", "stars": stars, "items_used": _items_used, "series": String(level.get("picture", {}).get("series", ""))})
 		var Market = load("res://scripts/core/market.gd")
 		title = (tr("打倒了%s！") % tr(String(Session.tower.get("boss_name", "")))) if bool(Session.tower.get("boss", false)) and Session.tower.has("data") else tr("通過這一層！")
@@ -2258,9 +2259,17 @@ func _event_win() -> void:
 	_celebrate()
 
 
+## 探險一趟結束（登頂或生命用完）記一筆：爬到第幾層、帶了哪道料理（2026-12-15）
+func _track_run_end(Exp) -> void:
+	var run: Dictionary = Exp.state(SaveData.store)["run"]
+	if bool(run.get("over", false)):
+		Leaderboard.track("win" if bool(run["won"]) else "lose", "trun", int(run["floor"]), 0, Exp.dish_no(run))
+
+
 func _tower_lose() -> void:
 	var Exp = load("res://scripts/core/expedition.gd")
 	var r: Dictionary = Exp.lose(SaveData.store)
+	_track_run_end(Exp)
 	SaveData.save_data()
 	var body := tr("保溫瓶救了你一次，生命沒有減少") if bool(r.get("saved", false)) else (tr("生命用完了，這一趟結束") if bool(r["over"]) else (tr("碎鏡子的詛咒：生命 -2，換條路再試試") if int(r.get("lost", 1)) >= 2 else tr("生命 -1，換條路再試試")))
 	_overlay = Ui.overlay(self, tr("失敗"), body, Ui.DANGER, [[tr("返回探險"), _to_menu, Ui.ACCENT]])

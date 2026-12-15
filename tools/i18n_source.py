@@ -1970,6 +1970,16 @@ T = {
     "祭典全部過關": ("Clear a whole festival", "祭りを全ステージクリア", "Completa un festival"),
     "集滿貼紙": ("Collect all stickers", "シールを全部集める", "Reúne todas las pegatinas"),
     "移除廣告後，仍可自己看廣告拿獎勵": ("With ads removed, you can still watch one for a reward", "広告を消しても、報酬のための広告は見られます", "Sin anuncios, aún puedes ver uno por un premio"),
+    "帶一道料理": ("Pack a dish", "料理をひとつ持つ", "Lleva un plato"),
+    "果子 +3": ("Berries +3", "木の実+3", "Bayas +3"),
+    "生命 +1": ("Lives +1", "ライフ+1", "Vidas +1"),
+    "遺物": ("Relic", "遺物", "Reliquia"),
+    "第一場解謎托盤 +1 格": ("Tray +1 for your first puzzle", "最初のパズルでトレイ+1", "Bandeja +1 en el primer puzle"),
+    "出發就有 3 顆果子": ("Start with 3 berries", "木の実3個でスタート", "Empiezas con 3 bayas"),
+    "出發多 1 條生命": ("Start with 1 extra life", "ライフ+1でスタート", "Empiezas con 1 vida extra"),
+    "出發先挑一個遺物": ("Pick a relic before you set off", "出発前に遺物をひとつ選ぶ", "Elige una reliquia al salir"),
+    "不帶也能出發": ("Optional", "なくても出発できる", "Opcional"),
+    "還沒有「%s」，到營地的營火煮": ("No %s yet. Cook it at the campfire", "「%s」がありません。キャンプのたき火で作ろう", "Aún no tienes %s. Cocínalo en la fogata"),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}
