@@ -3103,42 +3103,59 @@
     persist();
     openFeatureCard(f);
   }
-  // 示範卡：一個會動的小盤面＋招牌＋一句話
+  // 木招牌用的木紋
+  function setWood(el) { if (el && !el.style.getPropertyValue('--wood')) el.style.setProperty('--wood', `url(${woodTexture('light')})`); }
+  // 在畫布上循環播一段示範動畫（同時只播一段）；畫布離開畫面就自己停
   let featDemoRaf = 0;
-  // info＝打到一半點「？」看說明：只有一個關閉鈕
-  function openFeatureCard(f, info) {
-    const old = document.getElementById('featModal');
-    if (old) old.remove();
+  function playDemo(cv, demo) {
     if (featDemoRaf) cancelAnimationFrame(featDemoRaf);
-    const w = document.createElement('div');
-    w.id = 'featModal';
-    w.className = 'modal feat-modal';
-    w.innerHTML = `<div class="modal-card feat-card">${info ? '' : `<div class="hanko-seal">${L('新開放', '新開放', 'NEW')}</div>`}
-      <canvas class="feat-demo" width="600" height="340"></canvas>
-      <h2>${escHtml(L(f.zh[0], f.ja[0], f.en[0]))}</h2><p>${escHtml(L(f.zh[1], f.ja[1], f.en[1]))}</p>
-      <div class="modal-actions"></div></div>`;
-    const cv = w.querySelector('canvas');
-    const close = () => { cancelAnimationFrame(featDemoRaf); featDemoRaf = 0; w.remove(); };
-    const add = (label, cls, fn) => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = `enamel-btn ${cls}`; b.textContent = label;
-      b.addEventListener('click', () => { sfxWoodThud(); close(); fn(); });
-      w.querySelector('.modal-actions').appendChild(b);
-    };
-    if (info) add(L('知道了', 'わかった', 'Got it'), 'primary', () => {});
-    else add(f.go ? L('去看看', '見に行く', 'Take me there') : L('去試試', '試しに行く', 'Try it'), 'primary', () => featureGo(f.go || 'play'));
-    if (!info) add(L('等一下', 'あとで', 'Later'), 'secondary', () => renderHub());
-    (eventModal.parentNode || document.body).appendChild(w);
-    if (!info) sfxRegionUnlock();
-    const c = cv.getContext('2d'), t0 = performance.now(), demo = FEAT_DEMO[f.id];
+    const c = cv.getContext('2d'), t0 = performance.now();
     const tick = now => {
-      if (!w.isConnected) { featDemoRaf = 0; return; }
+      if (!cv.isConnected || !cv.offsetWidth) { featDemoRaf = 0; return; }
       c.setTransform(2, 0, 0, 2, 0, 0);
       c.clearRect(0, 0, 300, 170);
       if (demo) demo(c, Math.max(0, now - t0) / 1000);
       featDemoRaf = requestAnimationFrame(tick);
     };
     featDemoRaf = requestAnimationFrame(tick);
+  }
+  // 木招牌＋一張紙札＋一句話＋按鈕。buttons：[字, 樣式, 動作]
+  function openDemoPaper(o) {
+    const old = document.getElementById('featModal');
+    if (old) old.remove();
+    const w = document.createElement('div');
+    w.id = 'featModal';
+    w.className = 'modal show-modal feat-modal';
+    w.innerHTML = `<div class="show-tray"><h2 class="draft-sign">${escHtml(o.title)}</h2>
+      <div class="show-paper demo-paper">${o.tag ? `<em class="draft-tag">${escHtml(o.tag)}</em>` : ''}
+      <canvas class="demo-cv" width="600" height="340"></canvas>
+      <p class="demo-say">${escHtml(o.say)}</p>${o.extra || ''}</div>
+      <div class="show-actions"></div></div>`;
+    setWood(w);
+    o.buttons.forEach(([label, cls, fn]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = `show-btn ${cls}`; b.textContent = label;
+      b.addEventListener('click', () => { sfxWoodThud(); cancelAnimationFrame(featDemoRaf); featDemoRaf = 0; w.remove(); fn(); });
+      w.querySelector('.show-actions').appendChild(b);
+    });
+    (eventModal.parentNode || document.body).appendChild(w);
+    playDemo(w.querySelector('canvas'), o.demo);
+  }
+  // 新功能示範卡。info＝打到一半點「？」看說明：只有一個關閉鈕
+  function openFeatureCard(f, info) {
+    openDemoPaper({
+      title: L(f.zh[0], f.ja[0], f.en[0]), tag: info ? '' : L('新開放', '新開放', 'NEW'),
+      say: L(f.zh[1], f.ja[1], f.en[1]), extra: f.id === 'nudge' ? nudgeCostHtml() : '', demo: FEAT_DEMO[f.id],
+      buttons: info ? [[L('知道了', 'わかった', 'Got it'), '', () => {}]]
+        : [[L('等一下', 'あとで', 'Later'), 'ghost', () => renderHub()],
+          [f.go ? L('去看看', '見に行く', 'Take me there') : L('去試試', '試しに行く', 'Try it'), '', () => featureGo(f.go || 'play')]]
+    });
+    if (!info) sfxRegionUnlock();
+  }
+  // 拍台的代價：三格數字，不寫句子
+  function nudgeCostHtml() {
+    const t = [[L('第 1 下', '1回目', '1st'), '−10%'], [L('第 2 下', '2回目', '2nd'), '−30%'], [L('第 3 下', '3回目', '3rd'), L('故障', '故障', 'Tilt')]];
+    return `<div class="demo-chips">${t.map(([a, b], i) => `<span class="${i === 2 ? 'bad' : ''}"><small>${a}</small><b>${b}</b></span>`).join('')}</div>`;
   }
   // 示範動畫（畫布 300x170）。只用遊戲裡本來的零件、彈珠與剪影，每段 2.4～3 秒循環
   const fdPeg = (c, k, x, y, r = 19, lv = 1, spin = 0) => drawShowaPeg(c, k, x, y, r, THEMES[0], 0, spin, false, lv);
@@ -3250,6 +3267,79 @@
       fdText(c, String(15 + d % 4), 216, 98, 42, '#2b1b12');
     }
   };
+  // 「怎麼玩」的基本示範：跟 FEAT_DEMO 同一套畫布
+  const BASIC_DEMO = {
+    goal(c, s) {
+      const k = Math.min(1, (s % 3.2) / 1.7), won = k >= 1;
+      c.fillStyle = '#3a2113'; c.fillRect(40, 92, 196, 30); c.fillStyle = won ? '#a82b24' : '#c9973b'; c.fillRect(44, 96, 188 * k, 22);
+      c.drawImage(uiIconCanvas('goal', '#a82b24'), 234, 58, 46, 46);
+      fdText(c, `$${Math.round(850 * k)}`, 138, 58, 40, won ? '#a82b24' : '#2b1b12');
+      if (won) { c.save(); c.translate(140, 108); c.rotate(-0.14); c.fillStyle = '#c8342b'; c.strokeStyle = '#fff3dc'; c.lineWidth = 3; c.beginPath(); c.roundRect(-46, -20, 92, 40, 5); c.fill(); c.stroke(); c.fillStyle = '#fff3dc'; c.font = canvasFont(900, 24); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(L('過關', 'クリア', 'CLEAR'), 0, 1); c.restore(); }
+    },
+    launch(c, s) {
+      const t = s % 2.8, hold = t < 1.1, k = hold ? t / 1.1 : 0;
+      c.strokeStyle = '#5c3419'; c.lineWidth = 5; c.beginPath(); c.moveTo(196, 166); c.lineTo(196, 34); c.quadraticCurveTo(190, 8, 150, 12); c.stroke(); c.beginPath(); c.moveTo(238, 166); c.lineTo(238, 24); c.stroke();
+      const py = 112 + k * 26;
+      c.strokeStyle = '#8a6d4b'; c.lineWidth = 4; c.beginPath(); for (let i = 0; i <= 6; i++) c.lineTo(i % 2 ? 208 : 226, py + 8 + i * (158 - py) / 6); c.stroke();
+      c.fillStyle = '#a82b24'; c.fillRect(202, py, 30, 10);
+      const [x, y] = hold ? [217, py - 11] : fdPath(t - 1.1, [[0, 217, 101], [0.28, 217, 22], [0.5, 170, 26], [1.1, 112, 92], [1.6, 76, 190]], 8);
+      fdBall(c, x, y, 11);
+      const b = hold ? 4 : 0;
+      c.fillStyle = '#3a1c0d'; c.beginPath(); c.arc(66, 82, 37, 0, 7); c.fill();
+      c.fillStyle = hold ? '#f0c649' : '#c8342b'; c.strokeStyle = '#1a120c'; c.lineWidth = 3; c.beginPath(); c.arc(66, 74 + b, 35, 0, 7); c.fill(); c.stroke();
+      c.drawImage(uiIconCanvas('launch', hold ? '#a82b24' : '#f7ebd2'), 42, 50 + b, 48, 48);
+    },
+    place(c, s) {
+      const t = s % 2.8, k = Math.min(1, Math.max(0, (t - 0.3) / 0.6)), e = k * k * (3 - 2 * k), on = k >= 1;
+      [[70, 46], [150, 78], [230, 46]].forEach(([x, y]) => drawShowaPeg(c, 'empty', x, y, 19, THEMES[0], 0, 0, true, 1));
+      c.fillStyle = '#3a2113'; c.fillRect(40, 126, 220, 40);
+      ['gold', 'split', 'mult'].forEach((p, i) => { if (i || k <= 0) fdPeg(c, p, 80 + i * 70, 146, 15); });
+      if (k > 0) fdPeg(c, 'gold', 80 + 70 * e, 146 - 68 * e, 15 + 6 * e + (on && t < 1.05 ? 5 : 0));
+      if (t > 1.3) { const [x, y] = fdPath(t - 1.3, [[0, 118, -12], [0.5, 142, 48], [1.1, 214, 196]], 12); fdBall(c, x, y); }
+      if (t > 1.8) fdText(c, '+$18', 198, 98, 26);
+    },
+    star(c, s) {
+      const t = s % 3.4, n = Math.min(3, 1 + Math.floor(Math.max(0, t - 0.1) / 0.95)), f = (Math.max(0, t - 0.1) % 0.95) / 0.95, up = f < 0.18 && n > 1 && t < 2.9;
+      fdPeg(c, 'gold', 150, 100, 36 + (up ? 7 : 0), n);
+      if (n < 3 && f > 0.35) { const q = (f - 0.35) / 0.65; c.globalAlpha = 0.95; fdPeg(c, 'gold', 262 - 92 * q * q, 34 + 46 * q * q, 22); c.globalAlpha = 1; }
+      fdText(c, '★'.repeat(n), 150, 30, 30);
+    },
+    pull(c, s) {
+      const t = s % 2.8, k = Math.min(1, Math.max(0, (t - 0.9) / 0.6)), e = k * k * (3 - 2 * k);
+      drawShowaPeg(c, 'empty', 106, 66, 22, THEMES[0], 0, 0, true, 1);
+      c.drawImage(uiIconCanvas('pull', t > 0.5 ? '#a82b24' : '#5c3419'), 190, 26, 70, 70);
+      c.fillStyle = '#3a2113'; c.fillRect(40, 126, 220, 40);
+      fdPeg(c, 'gold', 106 + 44 * e, 66 + 80 * e, 24 - 8 * e, 2);
+      if (k >= 1) fdText(c, '★★', 196, 146, 22, '#c9973b');
+    },
+    tulip(c, s) {
+      const t = s % 2.8, on = t > 0.8;
+      fdSlots(c);
+      c.strokeStyle = on ? '#f0c649' : '#a82b24'; c.lineWidth = 5; c.beginPath(); c.arc(150, 62, 29, 0, 7); c.stroke();
+      c.drawImage(uiIconCanvas('tulip', '#a82b24'), 130, 42, 40, 40);
+      const [x, y] = fdPath(t, [[0, 112, -14], [0.8, 150, 62], [1.6, 194, 118], [2, 206, 190]], 8);
+      fdBall(c, x, y);
+      if (on) { c.fillStyle = '#a82b24'; c.fillRect(124, 134, 53, 34); fdText(c, 'x8', 150, 151, 25 + (t < 1.1 ? 6 : 0)); }
+    },
+    gimmick(c, s) {
+      const t = s % 2.6, on = t > 0.9;
+      [['#1c4e41', 'gimmick', 78], ['#8a2019', 'boss', 222]].forEach(([col, ic, x], i) => {
+        const p = (i ? t > 1.6 : on && t < 1.6) ? 5 : 0;
+        c.fillStyle = '#1a120c'; c.beginPath(); c.roundRect(x - 50, 42, 100, 92, 8); c.fill();
+        c.fillStyle = col; c.strokeStyle = '#f0d078'; c.lineWidth = 3; c.beginPath(); c.roundRect(x - 50, 36 + p, 100, 90, 8); c.fill(); c.stroke();
+        c.drawImage(uiIconCanvas(ic, '#f7ebd2'), x - 32, 49 + p, 64, 64);
+      });
+    }
+  };
+  const BASIC_PAGES = [
+    ['goal', '賺過帳單，就過關', '請求額を超えればクリア', 'Beat the bill to clear'],
+    ['launch', '按住，放開就發射', '長押しして、離すと発射', 'Hold, then release'],
+    ['place', '零件裝進空釘孔', '部品を空き穴に付ける', 'Put parts in empty sockets'],
+    ['star', '同款疊上去，升到 ★3', '同じ部品を重ねて ★3 まで', 'Stack the same part up to ★3'],
+    ['pull', '裝錯可以拆，星星不會少', '外しても星は減らない', 'Pull a part out, keep its stars'],
+    ['tulip', '穿過花瓣，中央倍率變高', '花を通ると、中央の倍率アップ', 'Pass the petals: center pays more'],
+    ['gimmick', '點上面的牌子，看這關規則', '上の札で、この台のルール', 'Tap the tags up top for stage rules']
+  ];
   function featureGo(go) {
     if (go === 'play') { // 盤面功能：直接到目前打到的那一區選台
       const st = STAGES.find(x => isStageUnlocked(x) && !(save.clearedStages || []).includes(x.id)) || STAGES[0];
@@ -3297,6 +3387,26 @@
     { id: 'ach_marble6',  name: '珠玉收藏家',   nameJa: '玉コレクター', nameEn: 'Marble Hoarder',  reward: 120, desc: '解鎖 6 種不同彈珠', descJa: '6 種類の玉を解放', descEn: 'Unlock 6 different marbles', check: () => save.unlockedMarbles.length >= 6 },
     { id: 'ach_jackpot5', name: '大當連莊',     nameJa: '大当り連荘',   nameEn: 'Jackpot Streak',  reward: 75,  desc: '單局落入中央大當袋 5 次', descJa: '1プレイで中央大当り袋に 5 回入賞', descEn: 'Hit center jackpot 5 times in one run', check: () => save.stats.maxJackpotsRun >= 5 }
   ];
+
+  // 懸賞札與朱印的卡面：圖示＋幾個字，完整說明放在長按提示
+  const QUEST_FACE = {
+    q_balls: { icon: 'launch', what: ['打彈珠', '玉を打つ', 'Launch'], goal: ['15 顆', '15玉', '15'] },
+    q_cash: { icon: 'cash', what: ['賺錢', '稼ぐ', 'Earn'], goal: ['$2,500', '$2,500', '$2,500'] },
+    q_merge: { icon: 'gear', what: ['升星、分裂', '強化・分裂', 'Star / Split'], goal: ['4 次', '4回', '4x'] },
+    q_waves: { icon: 'goal', what: ['過波', '波クリア', 'Clear'], goal: ['6 波', '6波', '6 waves'] }
+  };
+  const ACH_FACE = {
+    ach_first: { icon: 'goal', t: ['過 1 關', '1台クリア', '1 stage'] },
+    ach_alljapan: { icon: 'map', t: ['過 15 關', '15台クリア', '15 stages'] },
+    ach_tycoon: { icon: 'boss', t: ['打倒總裁', '総裁撃破', 'Final boss'] },
+    ach_3k: { icon: 'cash', t: ['一局 $3,000', '1回 $3,000', '$3,000 run'] },
+    ach_20k: { icon: 'cash', t: ['一局 $20,000', '1回 $20,000', '$20,000 run'] },
+    ach_star3: { glyph: '★3', t: ['做出 ★3', '★3 を作る', 'Build a ★3'] },
+    ach_endless8: { icon: 'endless', t: ['無盡 8 波', '無尽 8波', 'Endless 8'] },
+    ach_relic4: { glyph: '守', t: ['帶 4 個御守', 'お守り 4個', '4 relics'] },
+    ach_marble6: { icon: 'marble', t: ['6 種彈珠', '玉 6種', '6 marbles'] },
+    ach_jackpot5: { icon: 'tulip', t: ['大當 5 次', '大当り 5回', '5 jackpots'] }
+  };
 
   // ---------- Cached Stage-Specific Showa Scenery Backboards ----------
   const boardCache = new Map();
@@ -5520,11 +5630,8 @@
       if (randomNameBtn) randomNameBtn.textContent = L('隨機取名', 'おまかせ雅号', 'Random');
     }
     if (guideModal) {
-      setIcon(guideModal.querySelector('.hanko-seal'), 'help', L('玩法說明', '遊び方', 'How to play'));
       const h = guideModal.querySelector('h2');
-      const p = guideModal.querySelector('p');
       if (h) h.textContent = L('怎麼玩', '遊び方', 'How to Play');
-      if (p) p.textContent = '';
       if (startPracticeBtn) startPracticeBtn.textContent = L('到第壹關練習', '第1台で練習', 'Practice Stage 1');
       if (closeGuideBtn) closeGuideBtn.textContent = L('關閉', '閉じる', 'Close');
     }
@@ -5534,8 +5641,8 @@
       const h = draftModal.querySelector('h2');
       if (h) h.textContent = L('過波！挑一張', '突破！1枚選ぶ', 'Cleared! Pick one');
     }
-    if (modalHubBtn) modalHubBtn.textContent = L('回主頁', 'ホームへ', 'Back to Hub');
-    if (modalRetryBtn) modalRetryBtn.textContent = L('再打本關', 'もう一度打つ', 'Play Again');
+    if (modalHubBtn) modalHubBtn.innerHTML = `${uiIcon('home')}<span>${L('回主頁', 'ホームへ', 'Home')}</span>`;
+    if (modalRetryBtn) modalRetryBtn.innerHTML = `${uiIcon('retry')}<span>${L('再打一次', 'もう一度', 'Retry')}</span>`;
     if (modalReviveAdBtn) modalReviveAdBtn.textContent = L('看廣告復活 (+2 彈珠)', '広告で復活 (+2玉)', 'Watch Ad: Revive (+2 Balls)');
     if (modalDoubleAdBtn) modalDoubleAdBtn.textContent = L('看廣告金錠 ×2', '広告で金塊 ×2', 'Watch Ad: 2x Ingots');
 
@@ -6268,10 +6375,6 @@
         });
       });
     } else if (activeTab === 'codex') {
-      const pName = save.playerName || L('昭和打珠師', '昭和打ち師', 'Player');
-      const cBanner = document.createElement('div');
-      cBanner.className = 'section-banner';
-      cBanner.innerHTML = `<span>${L(`【${pName}】的番付總覽`, `【${pName}】の番付総覧`, `${pName}'s Ledger`)}</span><small>${L('名札登錄中','名札登録中','Registered')}</small>`;
       const cBar = document.createElement('div');
       cBar.className = 'sub-filter-bar';
       [
@@ -6285,25 +6388,6 @@
         cBar.appendChild(b);
       });
       hubContent.appendChild(cBar);
-      if (codexView === 'quests') hubContent.appendChild(cBanner);
-
-      if (codexView === 'quests') {
-      // 番付總覽：四格數字加細進度條
-      const summary = document.createElement('div');
-      summary.className = 'showa-card full-span-card ledger-card';
-      const ledgerCell = (num, max, label, unit) => {
-        const pct = max ? Math.min(100, Math.round(num / max * 100)) : 0;
-        return `<div class="ledger-cell"><strong>${num}<small>${max ? `/${max}` : unit}</small></strong><span>${label}</span>${max ? `<i class="ledger-bar"><b style="width:${pct}%"></b></i>` : '<i class="ledger-bar ledger-bar-none"></i>'}</div>`;
-      };
-      summary.innerHTML = `<div class="showa-card-inner"><div class="ledger-grid">
-        ${ledgerCell(save.clearedStages.length, STAGES.length, L('過關','クリア','Cleared'))}
-        ${ledgerCell(save.unlockedMarbles.length, MARBLES.length, L('彈珠','玉','Marbles'))}
-        ${ledgerCell(save.discoveredRelics.length, RELICS.length, L('緣起物','縁起物','Relics'))}
-        ${ledgerCell(save.endlessBestWave, 0, L('無盡紀錄','無尽記録','Endless'), L('波','波','W'))}
-      </div></div>`;
-      hubContent.appendChild(summary);
-      }
-
       if (codexView === 'keepsake') {
       // 名物陳列棚：上面是下一件要拿的，下面三個木架，一架一套
       const owned = save.artifacts || [];
@@ -6370,77 +6454,64 @@
         const cur = Math.min(q.target, save.dailyStats[q.key] || 0);
         return { cur, done: cur >= q.target, claimed: save.claimedDailyQuests.includes(q.id) };
       };
-      const qDone = quests.filter(q => qState(q).done).length;
       const now = new Date();
       const left = Math.max(0, new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now);
       const hh = Math.floor(left / 3600000), mm = Math.floor(left / 60000) % 60;
-      const qBanner = document.createElement('div');
-      qBanner.className = 'section-banner';
-      qBanner.innerHTML = `<span>${L('本日懸賞','本日の懸賞','Daily Bounties')}<em class="banner-count">${qDone}/${quests.length}</em></span><small>${L(`${hh} 時 ${mm} 分後換榜`, `あと${hh}時間${mm}分で更新`, `New board in ${hh}h ${mm}m`)}</small>`;
-      hubContent.appendChild(qBanner);
-
+      const woodHead = (title, side, cls) => {
+        const d = document.createElement('div');
+        d.className = `codex-head full-span-card ${cls || ''}`;
+        d.innerHTML = `<h3>${title}</h3>${side ? `<small>${side}</small>` : ''}`;
+        setWood(d);
+        return d;
+      };
       const board = document.createElement('div');
       board.className = 'bounty-board full-span-card';
+      board.style.setProperty('--beam', `url(${woodTexture('back')})`);
+      board.appendChild(woodHead(L('今日懸賞', '本日の懸賞', 'Today\'s Bounties'), L(`${hh} 時 ${mm} 分後換新`, `あと ${hh}時間${mm}分`, `${hh}h ${mm}m left`), 'hang'));
+      const slips = document.createElement('div');
+      slips.className = 'bounty-slips';
+      const claimQuest = q => {
+        if (save.claimedDailyQuests.includes(q.id)) return;
+        save.gems += q.reward;
+        passAddPts(PASS.quest);
+        save.claimedDailyQuests.push(q.id);
+        persist(); sfxChinJara(); renderHub();
+      };
       quests.forEach(q => {
         const { cur, done, claimed } = qState(q);
-        const pct = Math.round(cur / q.target * 100);
-        const slip = document.createElement('div');
+        const face = QUEST_FACE[q.id];
+        const slip = document.createElement(done && !claimed ? 'button' : 'div');
+        if (done && !claimed) { slip.type = 'button'; slip.addEventListener('click', () => claimQuest(q)); }
         slip.className = `bounty-slip ${claimed ? 'claimed' : done ? 'ready' : ''}`;
-        slip.innerHTML = `
-          <div class="bounty-reward"><canvas width="72" height="44"></canvas><b>+${q.reward}</b></div>
-          <div class="bounty-body">
-            <h4>${T(q, 'title')}</h4>
-            <p>${T(q, 'desc')}</p>
-            <div class="bounty-prog"><i class="bounty-bar"><b style="width:${pct}%"></b></i><small>${cur}/${q.target}</small></div>
-          </div>
-          <div class="bounty-act"></div>`;
+        slip.title = T(q, 'desc');
+        slip.innerHTML = `<span class="bounty-art">${uiIcon(face.icon)}</span><strong>${L(...face.what)}</strong><b>${L(...face.goal)}</b>
+          <i class="bounty-bar"><u style="width:${Math.round(cur / q.target * 100)}%"></u><span>${q.target >= 1000 ? `$${cur.toLocaleString('en-US')}` : `${cur} / ${q.target}`}</span></i>
+          <em>${done && !claimed ? `${L('領', '受取', 'Claim')} ` : ''}<canvas width="96" height="66"></canvas>+${q.reward}</em>${claimed ? `<span class="bounty-stamp">${L('領訖', '受取済', 'PAID')}</span>` : ''}`;
         const ic = slip.querySelector('canvas').getContext('2d');
-        ic.setTransform(2, 0, 0, 2, 0, 0);
-        drawIngotBar(ic, 18, 20, 26);
-        const act = slip.querySelector('.bounty-act');
-        if (claimed) {
-          act.innerHTML = `<span class="bounty-stamp">${L('済','済','Paid')}</span>`;
-        } else if (done) {
-          const btn = document.createElement('button');
-          btn.className = 'enamel-btn primary bounty-claim';
-          btn.textContent = L('領賞', '受取', 'Claim');
-          btn.addEventListener('click', () => {
-            save.gems += q.reward;
-            passAddPts(PASS.quest);
-            save.claimedDailyQuests.push(q.id);
-            persist(); sfxChinJara(); renderHub();
-          });
-          act.appendChild(btn);
-        } else {
-          act.innerHTML = `<span class="bounty-pct">${pct}<small>%</small></span>`;
-        }
-        board.appendChild(slip);
+        ic.scale(3, 3); ic.strokeStyle = '#241912'; ic.lineWidth = 1.2; ic.lineJoin = 'round';
+        drawIngotBar(ic, 16, 19, 28);
+        slips.appendChild(slip);
       });
+      board.appendChild(slips);
       hubContent.appendChild(board);
 
-      // ---- 實績印章帳：可領的排前面，領過蓋朱印 ----
+      // ---- 成就：一頁朱印。可領的排前面、點印就領 ----
       const achRows = ACHIEVEMENTS.map(a => ({ a, unlocked: a.check(), claimed: save.claimedAch.includes(a.id) }));
-      const achReady = achRows.filter(r => r.unlocked && !r.claimed).length;
-      const aBanner = document.createElement('div');
-      aBanner.className = 'section-banner';
-      aBanner.innerHTML = `<span>${L('昭和實績印章帳','昭和実績スタンプ帳','Achievements')}${achReady ? `<em class="banner-count ready">${L(`${achReady} 個可領`, `${achReady}件受取可`, `${achReady} ready`)}</em>` : ''}</span><small>${save.claimedAch.length}/${ACHIEVEMENTS.length}</small>`;
-      hubContent.appendChild(aBanner);
-
+      hubContent.appendChild(woodHead(L('成就', '実績', 'Achievements'), `${save.claimedAch.length} / ${ACHIEVEMENTS.length}`));
       const achGrid = document.createElement('div');
       achGrid.className = 'seal-book full-span-card';
       const rank = r => (r.unlocked && !r.claimed ? 0 : r.claimed ? 2 : 1);
       achRows.slice().sort((x, y) => rank(x) - rank(y)).forEach(({ a, unlocked, claimed }) => {
-        const cell = document.createElement(unlocked && !claimed ? 'button' : 'div');
-        cell.className = `seal-cell ${claimed ? 'claimed' : unlocked ? 'ready' : 'locked'}`;
-        const glyph = T(a, 'name').trim().charAt(0);
-        cell.innerHTML = `
-          <span class="seal-ring"><span>${glyph}</span></span>
-          <b>${T(a, 'name')}</b>
-          <small>${T(a, 'desc')}</small>
-          <em>${claimed ? L('已蓋印','捺印済','Stamped') : unlocked ? `${L('領','受取','Claim')} +${a.reward}` : `+${a.reward}`}</em>`;
-        if (unlocked && !claimed) {
+        const ready = unlocked && !claimed;
+        const cell = document.createElement(ready ? 'button' : 'div');
+        cell.className = `seal-cell ${claimed ? 'claimed' : ready ? 'ready' : 'locked'}`;
+        cell.title = `${T(a, 'name')}：${T(a, 'desc')}`;
+        const face = ACH_FACE[a.id] || { icon: 'goal', t: [a.name, a.nameJa, a.nameEn] };
+        cell.innerHTML = `<span class="seal-ring">${face.glyph ? `<span>${face.glyph}</span>` : uiIcon(face.icon)}</span><b>${L(...face.t)}</b><em>${claimed ? '✓' : `${ready ? `${L('領', '受取', 'Get')} ` : ''}+${a.reward}`}</em>`;
+        if (ready) {
           cell.type = 'button';
           cell.addEventListener('click', () => {
+            if (save.claimedAch.includes(a.id)) return;
             save.gems += a.reward;
             save.claimedAch.push(a.id);
             persist(); sfxChinJara(); renderHub();
@@ -6450,21 +6521,30 @@
       });
       hubContent.appendChild(achGrid);
 
-      // ---- 緣起物御守圖鑑：小格子，沒見過的只留問號 ----
-      const rBanner = document.createElement('div');
-      rBanner.className = 'section-banner';
-      rBanner.innerHTML = `<span>${L('緣起物御守圖鑑','縁起物お守り図鑑','Relic Codex')}<em class="banner-count">${save.discoveredRelics.length}/${RELICS.length}</em></span><small>${L('波次補給中取得','波の補給で入手','Found in wave drafts')}</small>`;
-      hubContent.appendChild(rBanner);
+      // ---- 御守圖鑑：只排圖，點了才看名字和效果 ----
+      hubContent.appendChild(woodHead(L('御守', 'お守り', 'Relics'), `${save.discoveredRelics.length} / ${RELICS.length}`));
       const relicGrid = document.createElement('div');
       relicGrid.className = 'relic-book full-span-card';
-      RELICS.forEach(rel => {
+      const relicOrder = r => (save.discoveredRelics.includes(r.id) ? 0 : 1);
+      RELICS.slice().sort((x, y) => relicOrder(x) - relicOrder(y)).forEach(rel => {
         const seen = save.discoveredRelics.includes(rel.id);
-        const shut = !seen && !relicUnlocked(rel); // 要解鎖的直接寫出名字與條件
-        const cell = document.createElement('div');
+        const shut = !seen && !relicUnlocked(rel); // 要打無盡才開的：掛鎖
+        const cell = document.createElement('button');
+        cell.type = 'button';
         cell.className = `relic-cell ${seen ? '' : 'unseen'}`;
-        cell.innerHTML = `${seen ? `<canvas class="relic-glyph relic-art" width="96" height="96" data-relic="${rel.id}"></canvas>` : '<span class="relic-glyph">？</span>'}<b>${seen || shut ? T(rel, 'name') : L('未發見','未発見','Unknown')}</b><small>${seen ? T(rel, 'desc') : shut ? L(`無盡千本打到第 ${rel.unlockWave} 波解鎖（最高 ${save.endlessBestWave || 0} 波）`, `無尽千本 ${rel.unlockWave} 波で解放（最高 ${save.endlessBestWave || 0} 波）`, `Reach Endless wave ${rel.unlockWave} (best ${save.endlessBestWave || 0})`) : L('補給中抽到後登錄','補給で入手すると登録','Draft it to record')}</small>`;
-        const art = cell.querySelector('canvas.relic-art');
-        if (art) drawRelicIcon(art.getContext('2d'), rel.id, 48, 48, 37);
+        cell.setAttribute('aria-label', seen || shut ? T(rel, 'name') : L('還沒拿過', '未入手', 'Not found yet'));
+        cell.innerHTML = seen ? `<canvas class="relic-art" width="144" height="144"></canvas>` : shut ? uiIcon('lock') : '<span>？</span>';
+        const art = cell.querySelector('canvas');
+        if (art) drawRelicIcon(art.getContext('2d'), rel.id, 72, 72, 56);
+        cell.addEventListener('click', () => {
+          sfxWoodThud();
+          openDemoPaper({
+            title: seen || shut ? T(rel, 'name') : L('還沒拿過', '未入手', 'Not Found Yet'),
+            demo: dc => { if (seen) drawRelicSeal(dc, rel, 150, 85, 62); else dc.drawImage(uiIconCanvas(shut ? 'lock' : 'help', '#8a6d4b'), 100, 35, 100, 100); },
+            say: seen ? T(rel, 'desc') : shut ? L(`無盡打到第 ${rel.unlockWave} 波開放`, `無尽 ${rel.unlockWave} 波で開放`, `Reach wave ${rel.unlockWave} in Endless`) : L('過波時挑挑看', '波クリアで選んでみよう', 'Look for it after a wave'),
+            buttons: [[L('知道了', 'わかった', 'Got it'), '', () => {}]]
+          });
+        });
         relicGrid.appendChild(cell);
       });
       hubContent.appendChild(relicGrid);
@@ -6610,9 +6690,9 @@
       const r = await ladderRpc('endless_submit', { p_name: ladderName(), p_wave: wave, p_cash: cash, p_secs: secs });
       endlessRank.stale = true;
       if (r && r.rank && endDesc && !endModal.classList.contains('hidden')) {
-        endDesc.textContent += L(` 線上無盡榜第 ${r.rank} 名（共 ${r.total} 人）${r.new_best ? '，刷新個人紀錄！' : '。'}`,
-          ` 無尽ランキング ${r.rank}位／${r.total}人${r.new_best ? '・自己ベスト更新！' : ''}`,
-          ` Endless board #${r.rank} of ${r.total}${r.new_best ? ' — new personal best!' : '.'}`);
+        endNote(L(`無盡榜第 ${r.rank} 名${r.new_best ? '，個人新高！' : ''}`,
+          `無尽ランキング ${r.rank}位${r.new_best ? '・自己ベスト！' : ''}`,
+          `Endless board #${r.rank}${r.new_best ? ', new best!' : ''}`));
       }
     } catch (_) { /* 連不上就算了，下次打完再傳 */ }
   }
@@ -6654,7 +6734,7 @@
       const r = await ladderRpc('weekly_submit', { p_name: ladderName(), p_week: key, p_cash: cash, p_secs: secs });
       weekRank.stale = true;
       if (r && r.rank && endDesc && run && run.week && !endModal.classList.contains('hidden')) {
-        endDesc.textContent += L(` 本週第 ${r.rank} 名（共 ${r.total} 人）。`, ` 今週 ${r.rank}位／${r.total}人。`, ` Rank #${r.rank} of ${r.total} this week.`);
+        endNote(L(`本週第 ${r.rank} 名`, `今週 ${r.rank}位`, `#${r.rank} this week`));
       }
     } catch (_) { /* 連不上就算了，下次打完再傳 */ }
   }
@@ -10640,7 +10720,7 @@
     draftDesc.classList.toggle('hidden', !draftDesc.innerHTML);
     renderDraftChoices();
     sfxDraftOpen();
-    if (!draftModal.style.getPropertyValue('--wood')) draftModal.style.setProperty('--wood', `url(${woodTexture('light')})`);
+    setWood(draftModal);
     draftModal.classList.remove('hidden');
   }
 
@@ -10665,6 +10745,7 @@
     let dailyFirst = false;
     let conquerInfo = null;
     let weekRes = null;
+    let newBest = false;
     if (run.week) {
       const cash = Math.round(run.cash), reach = run.week.tiers.filter(t => cash >= t).length;
       const ws = weekState(), same = ws.key === run.week.key; // 打到一半跨週：照樣傳榜讓伺服器判斷，獎勵不發
@@ -10679,7 +10760,8 @@
       reward = run.wave * 20;
       endlessSubmit(run.wave, Math.round(run.cash), Math.round((Date.now() - (run.t0 || Date.now())) / 1000));
       const newRelic = RELICS.find(r => r.unlockWave && !relicUnlocked(r) && run.wave >= r.unlockWave);
-      if (run.wave > save.endlessBestWave) save.endlessBestWave = run.wave;
+      newBest = run.wave > (save.endlessBestWave || 0);
+      if (newBest) save.endlessBestWave = run.wave;
       run.unlockedRelic = newRelic || null;
       if (run.cash > save.endlessBestCash) save.endlessBestCash = Math.round(run.cash);
     } else if (run.mode === 'daily') {
@@ -10715,6 +10797,7 @@
         }
       }
       const prevBest = save.bestScores[run.stage.id] || 0;
+      newBest = won && prevBest > 0 && run.cash > prevBest;
       if (run.cash > prevBest) save.bestScores[run.stage.id] = Math.round(run.cash);
       firstClear = won && !alreadyCleared;
       if (won && !alreadyCleared) save.clearedStages.push(run.stage.id);
@@ -10735,7 +10818,6 @@
       : run.mode === 'daily' ? (dailyFirst ? PASS.daily : 0)
       : won ? (firstClear ? PASS.firstClear : PASS.reClear) : 0);
 
-    let droppedArtifactText = '';
     let endKsInfo = null;
     if (won && run.mode === 'campaign') {
       const artInfo = getStageArtifact(run.stage.id);
@@ -10749,33 +10831,24 @@
           const totalInSet = artInfo.set.pieces.length;
           const ownedInSet = artInfo.set.pieces.filter(p => save.artifacts.includes(p.id)).length;
           endKsInfo = { id: artInfo.piece.id, owned: true };
-          droppedArtifactText = L(
-            `<strong>獲得地方名物：【${artInfo.piece.name}】</strong>（${artInfo.set.name} ${ownedInSet}/${totalInSet}）${setDone ? `<br>★ 套裝集齊！永久啟動：${artInfo.set.bonusDesc}` : ''}`,
-            `<strong>地方名物獲得：【${artInfo.piece.nameJa}】</strong>（${artInfo.set.nameJa} ${ownedInSet}/${totalInSet}）${setDone ? `<br>★ セット完成！永続効果：${artInfo.set.bonusDescJa}` : ''}`,
-            `<strong>Keepsake Found: [${artInfo.piece.nameEn}]</strong> (${artInfo.set.nameEn} ${ownedInSet}/${totalInSet})${setDone ? `<br>★ Set Complete! Active: ${artInfo.set.bonusDescEn}` : ''}`
-          );
+          endKsInfo.text = `<b>${escHtml(T(artInfo.piece, 'name'))}</b><small>${setDone ? L(`整套到手！${artInfo.set.bonusDesc}`, `セット完成！${artInfo.set.bonusDescJa}`, `Set complete! ${artInfo.set.bonusDescEn}`) : L(`名物到手 ${ownedInSet}/${totalInSet}`, `名物を獲得 ${ownedInSet}/${totalInSet}`, `Keepsake ${ownedInSet}/${totalInSet}`)}</small>`;
           sfxRegionUnlock();
         } else {
           endKsInfo = { id: artInfo.piece.id, owned: false };
           const diff = reqScore - finalCash;
-          droppedArtifactText = L(
-            `<strong>名物【${artInfo.piece.name}】尚未取得：</strong>需本關營收達 <strong>$${reqScore}</strong>（本次 $${finalCash}，尚差 $${diff}）`,
-            `<strong>名物【${artInfo.piece.nameJa}】未達成：</strong>目標売上 <strong>$${reqScore}</strong>（今回 $${finalCash}、あと $${diff}）`,
-            `<strong>Keepsake [${artInfo.piece.nameEn}] Missed:</strong> Reach <strong>$${reqScore}</strong> cash in one run (got $${finalCash}, need +$${diff}).`
-          );
+          endKsInfo.text = `<b>${escHtml(T(artInfo.piece, 'name'))}</b><small>${L(`再多賺 ${money(diff)} 就到手`, `あと ${money(diff)} で獲得`, `${money(diff)} more to get it`)}</small>`;
         }
       }
     }
     persist();
 
     if (endArtifactBox) {
-      if (droppedArtifactText && endKsInfo) {
-        endArtifactBox.innerHTML = `<div class="end-artifact-row"><canvas id="endKsCv" width="36" height="36"></canvas><div>${droppedArtifactText}</div></div>`;
-        const ecv = endArtifactBox.querySelector('#endKsCv');
-        if (ecv) drawKeepsakeIcon(ecv.getContext('2d'), endKsInfo.id, 18, 18, 14, endKsInfo.owned);
-        endArtifactBox.classList.remove('hidden');
-      } else {
-        endArtifactBox.classList.add('hidden');
+      endArtifactBox.classList.toggle('hidden', !endKsInfo);
+      endArtifactBox.classList.toggle('miss', !!endKsInfo && !endKsInfo.owned);
+      if (endKsInfo) {
+        endArtifactBox.innerHTML = `<canvas width="120" height="120"></canvas><div>${endKsInfo.text}</div>`;
+        const ecv = endArtifactBox.querySelector('canvas');
+        if (ecv) { const ec = ecv.getContext('2d'); ec.scale(3, 3); drawKeepsakeIcon(ec, endKsInfo.id, 20, 20, 15, endKsInfo.owned); }
       }
     }
 
@@ -10785,68 +10858,77 @@
       if (box) {
         const fresh = won && run.mode === 'campaign' ? FEATURES.find(x => !(save.featSeen || []).includes(x.id) && featureMet(x)) : null;
         const nx = fresh ? null : featureNext();
-        box.innerHTML = fresh ? `<b>${L('新開放', '新開放', 'NEW')}</b>${escHtml(L(fresh.zh[0], fresh.ja[0], fresh.en[0]))}` : nx ? `<span>${escHtml(L(`${nx.where}開放`, `${nx.where}で開放`, nx.where))}</span>${escHtml(nx.name)}` : '';
+        box.innerHTML = fresh ? `<em>${L('新開放', '新開放', 'NEW')}</em><div><b>${escHtml(L(fresh.zh[0], fresh.ja[0], fresh.en[0]))}</b></div>`
+          : nx ? `${uiIcon('lock')}<div><b>${escHtml(nx.name)}</b><small>${escHtml(L(`${nx.where}開放`, `${nx.where}で開放`, nx.where))}</small></div>` : '';
         box.classList.toggle('fresh', !!fresh);
         box.classList.toggle('hidden', run.mode !== 'campaign' || (!fresh && !nx));
       }
     }
     run.conquerBonus = conquerInfo ? conquerInfo.amt : 0;
 
-    const pName = save.playerName || L('昭和打珠師', '昭和打ち師', 'Player');
     const isCampaignFinale = firstClear && run.mode === 'campaign' && run.stage.id === 29;
     const defeatStory = won && run.mode === 'campaign' && run.stage.id % 3 === 2 ? CHAPTER_STORY[run.stage.ch || 0] : null;
-    endSeal.textContent = run.mode === 'endless'
-      ? L(`第${run.wave}波`, `第${run.wave}波`, `Wave ${run.wave}`)
-      : isCampaignFinale
-        ? L('老店復興', '老舗復興', 'REVIVED')
-        : (won ? L('完納','完納','CLEAR') : L('破產','破産','BUST'));
-    endTitle.textContent = run.mode === 'endless'
-      ? L('無盡千本組結算', '無尽千本組 精算', 'Endless Result')
-      : isCampaignFinale
-        ? L('淺草老店，重新開張', '浅草の店、再び開く', 'The Asakusa Parlor Reopens')
-        : (won ? L('過關！', 'クリア！', 'Cleared!') : L(`今晚的帳單贏了你 $${shortfall}`, `今夜の請求書に $${shortfall} 届かず`, `The bill won by $${shortfall}`));
-    if (!won && run.mode !== 'endless') {
-      const refundLine = refundInfo ? L(
-        `過了 ${refundInfo.cleared}/${refundInfo.total} 波，退回入場費 ${reward} 錠`,
-        `${refundInfo.cleared}/${refundInfo.total} 波突破、入場料 ${reward} 返金`,
-        `Cleared ${refundInfo.cleared}/${refundInfo.total} waves: ${reward} ingots refunded`
-      ) : '';
-      // 打不過就直接告訴他去哪變強，不要讓玩家自己找（2026-12-13 使用者回報）
-      const upgHint = featureOn('upgrades')
-        ? L('打不過？到「商店 → 齒輪改造」買永久強化',
-            '勝てないときは「売店 → 歯車改造」で永久強化',
-            'Stuck? Buy a permanent boost in Shop → Upgrades')
-        : L('先回第壹關賺金錠，或換一顆彈珠。九州制霸後可買永久強化',
-            '第一台で稼ぐか、玉を替えてみよう。九州制覇で永久強化が解放',
-            'Farm stage 1 or try another marble. Conquer Kyushu to unlock Upgrades');
-      endDesc.textContent = L(
-        `只差 $${shortfall} 就清帳了，累計營收 $${Math.round(run.cash)}。`,
-        `あと $${shortfall} で完納、累計売上 $${Math.round(run.cash)}。`,
-        `Just $${shortfall} short. Total cash $${Math.round(run.cash)}.`
-      ) + (refundLine ? '\n' + refundLine : '') + '\n' + upgHint;
-    } else {
-      endDesc.textContent = isCampaignFinale ? L(
-        '十家店的錢，全部還清。',
-        '十枚の請求書、すべて完済。',
-        'All ten bills are paid.'
-      ) : L(
-        `賺了 $${Math.round(run.cash)}`,
-        `売上 $${Math.round(run.cash)}`,
-        `You earned $${Math.round(run.cash)}`
-      );
-    }
+    const endless = run.mode === 'endless', cash = Math.round(run.cash);
+    // 一張帳單只放：招牌、朱印、一個大數字、一行小字，其他都收成圖示加數字
+    let seal, title, big, cap, tone = 'win', note = '';
     if (weekRes) {
-      endSeal.textContent = L(['參加', '達標', '大達標', '滿貫'][weekRes.reach], ['参加', '達成', '大達成', '満貫'][weekRes.reach], ['DONE', 'GOAL', 'GOAL 2', 'ALL'][weekRes.reach]);
-      endTitle.textContent = weekRes.record ? L('本週新紀錄', '今週の自己ベスト', 'New Weekly Best') : L('本週名台結算', '今週の名台 精算', 'Weekly Table Result');
       const next = run.week.tiers[weekRes.reach];
-      endDesc.textContent = L(`五波總營收 $${weekRes.cash}，本週最高 $${weekState().best}。`, `5波の売上 $${weekRes.cash}、今週の最高 $${weekState().best}。`, `Five-wave total $${weekRes.cash}. Best this week $${weekState().best}.`)
-        + (next ? L(`再多 $${next - weekRes.cash} 就到下一段 $${next}。`, `次の $${next} まであと $${next - weekRes.cash}。`, ` $${next - weekRes.cash} more to reach $${next}.`) : L('三段目標全到了，剩下就是名次。', '目標は全部達成。あとは順位だけ。', ' All goals reached. Only the ranking is left.'));
+      seal = L(['參加', '達標', '大達標', '滿貫'][weekRes.reach], ['参加', '達成', '大達成', '満貫'][weekRes.reach], ['DONE', 'GOAL', 'GOAL 2', 'ALL'][weekRes.reach]);
+      title = L('本週名台', '今週の名台', 'Weekly Table');
+      cap = weekRes.record ? L('本週新高', '今週の自己ベスト', 'New weekly best') : L(`本週最高 ${money(weekState().best)}`, `今週の最高 ${money(weekState().best)}`, `Weekly best ${money(weekState().best)}`);
+      big = money(cash);
+      note = next ? L(`再 ${money(next - cash)} 到下一段`, `次の段まで ${money(next - cash)}`, `${money(next - cash)} to the next goal`) : '';
+      tone = 'mid';
+    } else if (endless) {
+      seal = newBest ? L('新紀錄', '新記録', 'BEST') : L('結算', '精算', 'DONE');
+      title = L('無盡千本組', '無尽千本組', 'Endless');
+      cap = L(`賺了 ${money(cash)}`, `売上 ${money(cash)}`, `Earned ${money(cash)}`);
+      big = L(`第 ${run.wave} 波`, `${run.wave} 波`, `Wave ${run.wave}`);
+      tone = 'mid';
+    } else if (won) {
+      seal = isCampaignFinale ? L('老店復興', '老舗復興', 'REVIVED') : L('完納', '完納', 'CLEAR');
+      title = isCampaignFinale ? L('老店重新開張', '浅草の店、再び開く', 'Open Again!') : L('過關！', 'クリア！', 'Cleared!');
+      cap = newBest ? L('個人新高', '自己ベスト', 'New best') : L('賺了', '売上', 'Earned');
+      big = money(cash);
+      if (isCampaignFinale) note = L('十家店的錢，全部還清', '十枚の請求書、すべて完済', 'All ten bills are paid');
+    } else {
+      seal = L('破產', '破産', 'BUST');
+      title = L('差一點！', 'あと少し！', 'So close!');
+      cap = L('還差', 'あと', 'Short by');
+      big = money(shortfall);
+      tone = 'lose';
+      // 打不過就直接告訴他去哪變強（2026-12-13 使用者回報）
+      note = featureOn('upgrades') ? L('變強：商店 → 齒輪改造', '強化：売店 → 歯車改造', 'Get stronger: Shop → Upgrades')
+        : L('先回第壹關賺金錠', '第一台で金塊を稼ごう', 'Earn ingots at stage 1');
     }
-    if (run.unlockedRelic) {
-      const ur = run.unlockedRelic;
-      endDesc.textContent = L(`解鎖緣起物「${ur.name}」！之後的補給會出現。`, `縁起物「${ur.nameJa}」解放！これからの補給に出現します。`, `Relic unlocked: ${ur.nameEn}! It now appears in drafts.`) + '\n' + endDesc.textContent;
+    if (run.unlockedRelic) note = L(`新御守「${run.unlockedRelic.name}」`, `新しい縁起物「${run.unlockedRelic.nameJa}」`, `New relic: ${run.unlockedRelic.nameEn}`) + (note ? `\n${note}` : '');
+    setWood(endModal);
+    endModal.classList.remove('win', 'mid', 'lose');
+    endModal.classList.add(tone);
+    endSeal.textContent = seal;
+    endSeal.classList.toggle('long', seal.length > 2);
+    endTitle.textContent = title;
+    endDesc.textContent = note;
+    document.getElementById('endScene').src = `./vista_${(run.stage.ch || 0) < CAMPAIGN_CHAPTERS ? `ch${run.stage.ch || 0}` : 'challenge'}.webp`;
+    const capEl = document.getElementById('endCap');
+    capEl.textContent = cap;
+    capEl.classList.toggle('best', newBest || !!(weekRes && weekRes.record));
+    const bar = document.getElementById('endBar');
+    bar.classList.toggle('hidden', tone !== 'lose');
+    if (tone === 'lose') {
+      const bill = currentWaveBill();
+      bar.innerHTML = `<i style="width:${Math.max(3, Math.min(100, Math.round(cash / Math.max(1, bill) * 100)))}%"></i><span>${money(cash)} / ${money(bill)}</span>`;
     }
-    endGemReward.textContent = `+${reward} ${L('金錠','金塊','Ingots')}` + (passPts ? `　${L(`通行證 +${passPts} 點`, `パス +${passPts}`, `Pass +${passPts}`)}` : '');
+    endCountUp(document.getElementById('endCash'), big, tone === 'lose' || endless ? 0 : cash);
+    const icv = document.getElementById('endIngotCv'), ic = icv && icv.getContext('2d');
+    if (ic) { ic.setTransform(3, 0, 0, 3, 0, 0); ic.clearRect(0, 0, 32, 22); ic.strokeStyle = '#241912'; ic.lineWidth = 1.2; ic.lineJoin = 'round'; drawIngotBar(ic, 16, 19, 28); }
+    endGemReward.textContent = `+${reward}`;
+    document.getElementById('endGemNote').textContent = refundInfo && refundInfo.fee > 0 ? L('退入場費', '入場料返金', 'refund') : '';
+    const passEl = document.getElementById('endPassGain');
+    passEl.classList.toggle('hidden', !passPts);
+    passEl.innerHTML = passPts ? `${uiIcon('pass')}<strong>+${passPts}</strong>` : '';
+    modalHubBtn.classList.toggle('ghost', tone === 'lose');
+    modalRetryBtn.classList.toggle('ghost', tone !== 'lose');
     run.lastReward = reward;
     run.doubledReward = false;
     if (won && (run.stage.boss || run.stage.id === 29)) cgHappytime();
@@ -10874,6 +10956,24 @@
     }
   }
 
+  const money = n => `$${Math.round(n).toLocaleString('en-US')}`;
+  // 連線名次晚一點才回來，接在小字下面
+  function endNote(t) { endDesc.textContent = endDesc.textContent ? `${endDesc.textContent}\n${t}` : t; }
+  // 大數字從 0 跳上去；減少動態時直接顯示
+  function endCountUp(el, text, to) {
+    el.textContent = text;
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!(to > 0) || reduce || !document.body.animate) return;
+    const t0 = performance.now(), token = el._tok = {};
+    const step = now => {
+      if (el._tok !== token) return;
+      const k = Math.min(1, Math.max(0, now - t0) / 700);
+      el.textContent = k < 1 ? money(to * (1 - Math.pow(1 - k, 3))) : text;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
   // 結算框裡的制霸朱印：剛好打完一區最後一關時出現
   function renderEndConquer(info) {
     let el = document.getElementById('endConquerBox');
@@ -10881,15 +10981,15 @@
       el = document.createElement('div');
       el.id = 'endConquerBox';
       el.className = 'end-conquer hidden';
-      const ref = endModal.querySelector('.ingot-reward');
+      const ref = endModal.querySelector('#endArtifactBox');
       ref.parentNode.insertBefore(el, ref);
     }
     if (!info) { el.classList.add('hidden'); el.innerHTML = ''; return; }
     const nm = regionShort(info.ch);
     const t = L(`${nm}制霸`, `${nm}制覇`, `${nm} Champ`);
     el.innerHTML = `<span class="conquer-stamp">${L('制霸', '制覇', 'WON')}</span>
-      <div class="conquer-txt"><b>${L(`${nm} 3 關全數制霸`, `${nm} 全3台制覇`, `${nm}: all 3 stages cleared`)}</b>
-      <small>${info.amt > 0 ? L(`制霸賞 +${info.amt} 錠・`, `制覇賞 +${info.amt}・`, `Bonus +${info.amt} ingots · `) : ''}${L('頭銜', '称号', 'Title')}<em class="name-title nt-c_${info.ch}"><span>${escHtml(t)}</span></em></small></div>`;
+      <div class="conquer-txt"><b>${t}</b>
+      ${info.amt > 0 ? `<small>${L(`制霸賞 +${info.amt} 錠`, `制覇賞 +${info.amt}`, `Bonus +${info.amt} ingots`)}</small>` : ''}</div>`;
     el.classList.remove('hidden', 'go');
   }
   function playConquerStamp() {
@@ -17419,121 +17519,72 @@
     sfxWoodThud();
   });
 
+  // 怎麼玩：「玩法」一張一張翻（基本＋已開放的功能），「零件」點圖看效果
+  let guideTab = 'play', guideIdx = 0, guidePart = 'gold';
+  function guidePages() {
+    return BASIC_PAGES.map(p => ({ id: p[0], say: L(p[1], p[2], p[3]), demo: BASIC_DEMO[p[0]] }))
+      .concat(FEATURES.filter(f => featureOn(f.id)).map(f => ({ id: f.id, name: L(f.zh[0], f.ja[0], f.en[0]), say: L(f.zh[1], f.ja[1], f.en[1]), demo: FEAT_DEMO[f.id] })));
+  }
+  function guideTurn(d) {
+    const n = guidePages().length;
+    guideIdx = (guideIdx + d + n) % n;
+    sfxWoodThud();
+    renderGuideCards();
+  }
   function renderGuideCards() {
-    const th = THEMES.find(t => t.id === save.equippedTheme) || THEMES[0];
-    const items = [
-      {
-        title: L('0. 目標', '0. 目的', '0. Goal'),
-        desc: L(
-          '付金錠進台，裝零件、打彈珠\n賺過每波帳單就過關，拿金錠\n金錠買彈珠和永久強化\n第壹關永遠免費',
-          '金塊で入場、部品を付けて打つ\n各波の請求を超えればクリア、金塊を獲得\n金塊で玉と永久強化を購入\n第一台はいつでも無料',
-          'Pay ingots to enter, place parts, shoot\nBeat each wave\'s bill to clear and earn ingots\nSpend ingots on marbles and boosts\nStage 1 is always free'
-        ),
-        draw: (c) => {
-          c.fillStyle = '#a82b24'; c.fillRect(6, 16, 44, 24);
-          c.strokeStyle = '#f0d078'; c.lineWidth = 2; c.strokeRect(6, 16, 44, 24);
-          c.fillStyle = '#fbf3df'; c.font = '900 11px "Noto Serif TC", serif';
-          c.textAlign = 'center'; c.textBaseline = 'middle';
-          c.fillText(L('昭和勝','昭和勝','WIN'), 28, 29);
-        }
-      },
-      {
-        title: L('1. 四種釘', '1. 釘は4種類', '1. Four Kinds of Pegs'),
-        desc: L(
-          '空釘孔、大銅釘：可以裝零件\n細銅釘：固定，不能裝\n幸運釘 ★：撞到多給賞金',
-          '空き釘穴・大銅釘：部品を設置できる\n小銅釘：固定、設置不可\n幸運釘 ★：当たると賞金追加',
-          'Empty sockets, big pegs: can hold parts\nFine pins: fixed\nLucky pegs ★: bonus cash'
-        ),
-        draw: (c) => {
-          drawShowaPeg(c, 'empty', 16, 20, 11, th, 0, 0, true, 1);
-          drawShowaPeg(c, 'split', 38, 36, 11, th, 0, 0.3, false, 1);
-          drawShowaPeg(c, 'pin', 14, 42, 4.5, th, 0, 0, false, 1);
-        }
-      },
-      {
-        title: L('2. 升星與拆回', '2. ★上げと回収', '2. Star Up & Remove'),
-        desc: L(
-          '同款零件疊上去就升星，最高 ★3\n按 {pull} 可拆回，星數全退',
-          '同じ部品を重ねると★アップ、最大★3\n{pull} で回収、星数も全部戻る',
-          'Stack the same part to star up, max ★3\n{pull} takes a part back with a full refund'
-        ),
-        draw: (c) => drawShowaPeg(c, 'gold', 28, 30, 13, th, 0, 0, false, 2)
-      },
-      {
-        title: L('3. 發射與拍台', '3. 発射と台叩き', '3. Launch & Nudge'),
-        desc: L(
-          '按住 {launch}，放開射出（空白鍵）\n珠子下落時按 {nudgeL} {nudgeR} 推它（A／D）\n扣幣值：第 1 下 10%、第 2 下 30%\n同一顆拍第 3 下會故障，只剩兩成',
-          '{launch} を長押しして離す（Space）\n落下中に{nudgeL} {nudgeR} で押す（A／D）\n玉価値が減る：1回目 10%、2回目 30%\n同じ玉に3回で故障、価値は2割に',
-          'Hold Launch and release (Space)\nNudge Left/Right while balls fall (A/D)\nCosts ball value: 10%, then 30%\nA 3rd nudge on one ball tilts: 20% left'
-        ),
-        draw: (c) => {
-          c.strokeStyle = '#c9973b'; c.lineWidth = 3;
-          c.beginPath(); c.moveTo(28, 34); c.lineTo(28, 52); c.stroke();
-          c.fillStyle = '#a82b24'; c.fillRect(16, 24, 24, 10);
-          drawMarbleShowa(c, MARBLES[0], 28, 14, 8);
-        }
-      },
-      {
-        title: L('4. 花瓣與補給', '4. 花弁と補給', '4. Petals & Drafts'),
-        desc: L(
-          '穿過 {tulip} 環，中央大當倍率提高\n每過一波，補給三選一',
-          '{tulip} の輪を通ると中央の倍率アップ\n波クリアごとに補給を1つ選ぶ',
-          'Pass the {tulip} ring to raise the center jackpot\nPick one reward after every wave'
-        ),
-        draw: (c) => {
-          c.strokeStyle = '#a82b24'; c.lineWidth = 2.5;
-          c.beginPath(); c.arc(28, 28, 16, 0, Math.PI * 2); c.stroke();
-          c.fillStyle = '#a82b24'; c.font = '900 15px "Noto Serif TC", serif';
-          c.textAlign = 'center'; c.textBaseline = 'middle';
-          c.drawImage(uiIconCanvas('tulip', '#a82b24'), 18, 18, 20, 20);
-        }
-      },
-      {
-        title: L('5. 機關與首領', '5. からくりとボス', '5. Gimmicks & Bosses'),
-        desc: L(
-          '每個地區有自己的機關\n點上方綠色或紅色標籤看說明',
-          '地域ごとに固有のからくり\n上の緑・赤のタグで説明を見る',
-          'Each region has its own gimmick\nTap the green or red tag for details'
-        ),
-        draw: (c) => {
-          c.fillStyle = '#1c4e41'; c.fillRect(8, 18, 40, 20);
-          c.strokeStyle = '#c9973b'; c.lineWidth = 2; c.strokeRect(8, 18, 40, 20);
-          c.fillStyle = '#fbf3df'; c.font = '900 10px "Noto Serif TC", serif';
-          c.textAlign = 'center'; c.textBaseline = 'middle';
-          c.fillText(L('機關詳','詳細','Rule'), 28, 29);
-        }
-      }
-    ];
-    Object.keys(PARTS).forEach((k, i) => items.push({
-      head: i === 0 ? L('零件一覽', '部品一覧', 'All Parts') : '',
-      title: T(PARTS[k], 'name'),
-      desc: T(PARTS[k], 'desc'),
-      draw: c => drawShowaPeg(c, k, 28, 28, 15, th, 2, 0.3, false, 1)
-    }));
-    guideCards.innerHTML = '';
-    items.forEach(it => {
-      if (it.head) {
-        const h = document.createElement('h3');
-        h.className = 'guide-head';
-        h.textContent = it.head;
-        guideCards.appendChild(h);
-      }
-      const row = document.createElement('div');
-      row.className = 'guide-item';
-      const cv = document.createElement('canvas');
-      cv.width = 56; cv.height = 56;
-      it.draw(cv.getContext('2d'));
-      const txt = document.createElement('div');
-      txt.innerHTML = `<strong>${it.title}</strong><span>${tipsHtml(it.desc)}</span>`;
-      row.appendChild(cv);
-      row.appendChild(txt);
-      guideCards.appendChild(row);
+    setWood(guideModal);
+    const tabs = document.getElementById('guideTabs');
+    tabs.innerHTML = '';
+    [['play', L('玩法', '遊び方', 'Basics')], ['parts', L('零件', '部品', 'Parts')]].forEach(([id, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = label; b.className = id === guideTab ? 'on' : '';
+      b.addEventListener('click', () => { guideTab = id; sfxWoodThud(); renderGuideCards(); });
+      tabs.appendChild(b);
     });
+    guideCards.innerHTML = '';
+    const paper = document.createElement('div');
+    guideCards.appendChild(paper);
+    if (guideTab === 'play') {
+      const pages = guidePages(), p = pages[Math.min(guideIdx, pages.length - 1)];
+      paper.className = 'show-paper demo-paper';
+      paper.innerHTML = `${p.name ? `<em class="draft-tag">${escHtml(p.name)}</em>` : ''}<canvas class="demo-cv" width="600" height="340"></canvas><p class="demo-say">${escHtml(p.say)}</p>${p.id === 'nudge' ? nudgeCostHtml() : ''}`;
+      let sx = null;
+      paper.addEventListener('pointerdown', e => { sx = e.clientX; });
+      paper.addEventListener('pointerup', e => { if (sx !== null && Math.abs(e.clientX - sx) > 36) guideTurn(e.clientX < sx ? 1 : -1); sx = null; });
+      const nav = document.createElement('div');
+      nav.className = 'guide-nav';
+      const arrow = (d, t, label) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', label); b.addEventListener('click', () => guideTurn(d)); nav.appendChild(b); };
+      arrow(-1, '‹', L('上一張', '前へ', 'Previous'));
+      const cnt = document.createElement('span'); cnt.textContent = `${guideIdx + 1} / ${pages.length}`; nav.appendChild(cnt);
+      arrow(1, '›', L('下一張', '次へ', 'Next'));
+      guideCards.appendChild(nav);
+      playDemo(paper.querySelector('canvas'), p.demo);
+      return;
+    }
+    const th = THEMES.find(t => t.id === save.equippedTheme) || THEMES[0];
+    const pic = (k, px) => { const cv = document.createElement('canvas'); cv.width = cv.height = px * 3; const c = cv.getContext('2d'); c.scale(3, 3); drawShowaPeg(c, k, px / 2, px / 2, px * 0.34, th, 2, 0.3, false, 1); return cv; };
+    paper.className = 'show-paper part-paper';
+    const top = document.createElement('div'); top.className = 'part-top';
+    top.appendChild(pic(guidePart, 84));
+    const txt = document.createElement('div');
+    txt.innerHTML = `<strong>${escHtml(T(PARTS[guidePart], 'name'))}</strong><b>${escHtml(L(...DRAFT_FACE[guidePart][0]))}</b><span>${escHtml(T(PARTS[guidePart], 'desc'))}</span>`;
+    top.appendChild(txt);
+    paper.appendChild(top);
+    const grid = document.createElement('div'); grid.className = 'part-grid';
+    Object.keys(PARTS).forEach(k => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = k === guidePart ? 'on' : ''; b.setAttribute('aria-label', T(PARTS[k], 'name'));
+      b.appendChild(pic(k, 44));
+      b.addEventListener('click', () => { guidePart = k; renderGuideCards(); });
+      grid.appendChild(b);
+    });
+    paper.appendChild(grid);
   }
 
   openGuideBtn.addEventListener('click', () => {
-    renderGuideCards();
+    guideTab = 'play'; guideIdx = 0;
     guideModal.classList.remove('hidden');
+    renderGuideCards();
   });
   closeGuideBtn.addEventListener('click', () => guideModal.classList.add('hidden'));
   startPracticeBtn.addEventListener('click', () => {
@@ -17868,7 +17919,7 @@
         run.doubledReward = true;
         save.gems += run.lastReward;
         persist();
-        endGemReward.textContent = `+${run.lastReward * 2} ${L('金錠','金塊','Ingots')} (x2!)`;
+        endGemReward.textContent = `+${run.lastReward * 2}`;
         modalDoubleAdBtn.textContent = L('已領取雙倍!', '2倍受取済!', '2x Claimed!');
         sfxChinJara();
       }, (err) => {
