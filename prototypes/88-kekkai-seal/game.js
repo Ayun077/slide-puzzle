@@ -1211,7 +1211,11 @@
       missCount = n.miss;
       hintsUsed = n.hints;
       const rows = String(n.grid || '').split('/');
-      if (rows.length === lvl.rows && rows.every((x) => x.length === lvl.cols)) grid = rows.map((x) => [...x].map(Number));
+      // 改版後題目可能換了：妖怪、墨丸的位置對不上就不還原，從空盤開始
+      if (rows.length === lvl.rows && rows.every((x, r) => x.length === lvl.cols && [...x].every((v, c) => {
+        const lock = lockedCellVal(lvl, r, c);
+        return !lock || lock === Number(v);
+      }))) grid = rows.map((x) => [...x].map(Number));
     }
     isWon = false;
     errorFlashCells = new Set();
@@ -1381,6 +1385,8 @@
     tallest: ['..#..', '..#..', '#.Y..', '#.#.#', '#.#.#'],
     right_more: ['.....', '.....', 'x#Y##', '.....', '.....'],
     blade: ['.....', '.....', '#####', '..Y..', '.....'],
+    flood: ['.....', '.YY..', '.....', '.#..#', '##.##'],
+    pinwheel: ['.....', '.x##.', '.xYx.', '.##x.', '.....'],
     four_diff: ['..#..', '..#..', 'xxY#.', '..#..', '..x..']
   };
   function renderRuleDiagramSvg(key) {
@@ -1887,6 +1893,18 @@
         }
         for (const c of mk.colsAt) {
           markGroup.appendChild(createSvgEl('rect', { x: PAD + c * CELL + CELL / 2 - 3, y: PAD + 2, width: 6, height: rows * CELL - 4, rx: 3, class: band }));
+        }
+      } else if (mk.kind === 'wind') {
+        // 鐮鼬：同一對的兩格用一道風連起來
+        const at = ([r, c]) => [PAD + c * CELL + CELL / 2, PAD + r * CELL + CELL / 2];
+        const [ox, oy] = at([markView.yokai.r, markView.yokai.c]);
+        for (const [a, b] of mk.pairs) {
+          const [x1, y1] = at(a);
+          const [x2, y2] = at(b);
+          const mx = (x1 + x2) / 2 + ((x1 + x2) / 2 - ox) * 0.22;
+          const my = (y1 + y2) / 2 + ((y1 + y2) / 2 - oy) * 0.22;
+          markGroup.appendChild(createSvgEl('path', { d: `M${x1},${y1} Q${mx},${my} ${x2},${y2}`, class: 'rule-wind-line' }));
+          for (const [x, y] of [[x1, y1], [x2, y2]]) markGroup.appendChild(createSvgEl('circle', { cx: x, cy: y, r: 3.5, class: 'rule-wind-dot' }));
         }
       } else if (mk.kind === 'web') {
         // 絡新婦：從她身上拉出放射絲，外圈連成一張網
