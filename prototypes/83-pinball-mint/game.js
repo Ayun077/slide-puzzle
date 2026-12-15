@@ -245,7 +245,7 @@
       dailyStatsDate: getTodayKey(),
       dailyStats: { ballsLaunched: 0, cashEarned: 0, mergesOrSplits: 0, wavesCleared: 0 },
       claimedDailyQuests: [],
-      stats: { maxCashRun: 0, star3Built: 0, maxRelicsRun: 0, maxJackpotsRun: 0 },
+      stats: { maxCashRun: 0, star3Built: 0, maxRelicsRun: 0, maxJackpotsRun: 0, balls: 0, waves: 0, links: 0, quests: 0, dailies: 0 },
       settings: { sfx: true, bgm: true, bgmVol: 80, sfxVol: 85, shake: true, mixAudio: false, homeView: 'parlor', lang: detectBrowserLang() }
     };
   }
@@ -3073,8 +3073,10 @@
       { id: 'q_merge', title: '機關巧匠',   titleJa: 'からくり匠', titleEn: 'Tinkerer',      target: 4,    key: 'mergesOrSplits', reward: 30, desc: '今日升星零件或風車分流 4 次', descJa: '本日パーツ強化か分裂を 4 回行う', descEn: 'Upgrade or split 4 times today' },
       { id: 'q_waves', title: '連破帳單',   titleJa: '請求突破',   titleEn: 'Bill Crusher',  target: 6,    key: 'wavesCleared',   reward: 40, desc: '今日累計突破 6 個波次', descJa: '本日累計 6 波をクリアする', descEn: 'Clear 6 waves today' }
     ];
-    return pool.sort(() => rng() - 0.5).slice(0, 3);
+    return pool.sort(() => rng() - 0.5).slice(0, 3).map(q => ({ ...q, reward: questReward(q.reward) }));
   }
+  // 懸賞金錠跟著最新一關入場費走：三張合計約七成入場費；前期至少給底價的兩倍（底價＝上面表裡的 reward）
+  function questReward(base) { return Math.max(base * 2, Math.round(newestStageFee() * base / 150 / 10) * 10); }
 
   // 地區制霸：一區 3 關全過，當下發制霸賞＋送頭銜。舊的九州／四國／京阪制霸成就併進這裡（領過的不重發金錠）
   // ---- 功能照通關進度一項一項開（2026-12-15 重排，使用者：「功能都按通關進度解鎖，解鎖時提供教學」）----
@@ -3402,18 +3404,56 @@
     save.gems += amt;
     return amt;
   }
-  const ACHIEVEMENTS = [
-    { id: 'ach_first',    name: '初陣完納',     nameJa: '初陣完納',     nameEn: 'First Clear',     reward: 30,  desc: '通關任意 1 個關卡', descJa: '任意の台を 1 つクリア', descEn: 'Clear any 1 stage', check: () => save.clearedStages.length >= 1 },
-    { id: 'ach_alljapan', name: '全國巡業',     nameJa: '全国巡業',     nameEn: 'Japan Tour',      reward: 240, desc: '累計通關日本各地 15 個關卡', descJa: '全国各地で累計 15 台をクリア', descEn: 'Clear 15 total stages', check: () => save.clearedStages.length >= 15 },
-    { id: 'ach_tycoon',   name: '帝都總裁',     nameJa: '帝都総裁',     nameEn: 'Teito Tycoon',    reward: 450, desc: '擊破最終關卡「帝都總裁台」', descJa: '最終台「帝都総裁台」を撃破', descEn: 'Beat the final stage Teito Tycoon', check: () => save.clearedStages.includes(29) },
-    { id: 'ach_3k',       name: '千兩大盡',     nameJa: '千両大尽',     nameEn: 'High Roller',     reward: 45,  desc: '單局累計營收達 $3,000', descJa: '1プレイで累計売上 $3,000 達成', descEn: 'Reach $3,000 cash in one run', check: () => save.stats.maxCashRun >= 3000 },
-    { id: 'ach_20k',      name: '萬兩豪商',     nameJa: '万両豪商',     nameEn: 'Tycoon Cash',     reward: 110, desc: '單局累計營收達 $20,000', descJa: '1プレイで累計売上 $20,000 達成', descEn: 'Reach $20,000 cash in one run', check: () => save.stats.maxCashRun >= 20000 },
-    { id: 'ach_star3',    name: '三星名匠',     nameJa: '三ツ星名匠',   nameEn: '3-Star Crafter',  reward: 65,  desc: '在場上合成出 1 座三星零件', descJa: '盤面で★3パーツを 1 つ作成', descEn: 'Build a 3-Star part on board', check: () => save.stats.star3Built >= 1 },
-    { id: 'ach_endless8', name: '無盡八波',     nameJa: '無尽八波',     nameEn: 'Endless Wave 8',  reward: 100, desc: '無盡千本組突破第 8 波', descJa: '無尽千本組で第 8 波を突破', descEn: 'Reach Wave 8 in Endless', check: () => save.endlessBestWave >= 8 },
-    { id: 'ach_relic4',   name: '緣起滿載',     nameJa: '縁起満載',     nameEn: 'Relic Collector', reward: 80,  desc: '單局同時持有 4 個緣起物', descJa: '1プレイで縁起物を 4 個所持', descEn: 'Hold 4 relics in a single run', check: () => save.stats.maxRelicsRun >= 4 },
-    { id: 'ach_marble6',  name: '珠玉收藏家',   nameJa: '玉コレクター', nameEn: 'Marble Hoarder',  reward: 120, desc: '解鎖 6 種不同彈珠', descJa: '6 種類の玉を解放', descEn: 'Unlock 6 different marbles', check: () => save.unlockedMarbles.length >= 6 },
-    { id: 'ach_jackpot5', name: '大當連莊',     nameJa: '大当り連荘',   nameEn: 'Jackpot Streak',  reward: 75,  desc: '單局落入中央大當袋 5 次', descJa: '1プレイで中央大当り袋に 5 回入賞', descEn: 'Hit center jackpot 5 times in one run', check: () => save.stats.maxJackpotsRun >= 5 }
+  // 成就：一種一格印章，每格分好幾級 [目標, 金錠]，領完這級就換下一級。已達成的進度照算，不用重打
+  // 第三欄是舊版成就的 id，領過的不重發；其他級的 id 是「種類:目標」
+  const achSum = o => Object.values(o || {}).reduce((a, x) => a + (Number(x) || 0), 0);
+  const ACH_CHAINS = [
+    { id: 'stage',   icon: 'stages',  now: () => save.clearedStages.length, t: n => [`過 ${n} 關`, `${n}台クリア`, `${n} stages`], tiers: [[1, 30, 'ach_first'], [5, 60], [10, 120], [15, 240, 'ach_alljapan'], [20, 300], [25, 400]] },
+    { id: 'boss',    icon: 'boss',    now: () => (save.clearedStages.includes(29) ? 1 : 0), t: () => ['打倒總裁', '総裁撃破', 'Final boss'], tiers: [[1, 450, 'ach_tycoon']] },
+    { id: 'cash',    icon: 'cash',    money: true, now: () => save.stats.maxCashRun, t: n => [`一局 $${achNum(n)}`, `1回 $${achNum(n)}`, `$${achNum(n)} run`], tiers: [[3000, 45, 'ach_3k'], [20000, 110, 'ach_20k'], [100000, 200], [500000, 350], [1000000, 500]] },
+    { id: 'star3',   glyph: '★3',     now: () => save.stats.star3Built, t: n => [`做 ${n} 個 ★3`, `★3 を${n}個`, `Build ${n} ★3`], tiers: [[1, 65, 'ach_star3'], [10, 100], [50, 200], [200, 400]] },
+    { id: 'jackpot', icon: 'tulip',   now: () => save.stats.maxJackpotsRun, t: n => [`一局大當 ${n} 次`, `1回で大当り${n}`, `${n} jackpots a run`], tiers: [[5, 75, 'ach_jackpot5'], [10, 150], [20, 300]] },
+    { id: 'link',    icon: 'rope',    now: () => save.stats.links, t: n => [`連動 ${n} 次`, `連動 ${n}回`, `${n} relays`], tiers: [[10, 40], [100, 100], [500, 200], [2000, 400]] },
+    { id: 'balls',   icon: 'launch',  now: () => save.stats.balls, t: n => [`打 ${n} 顆珠`, `${n}玉打つ`, `Launch ${n}`], tiers: [[100, 40], [500, 100], [2000, 200], [5000, 400]] },
+    { id: 'waves',   icon: 'goal',    now: () => Math.max(save.stats.waves, save.clearedStages.length * 5), t: n => [`過 ${n} 波`, `${n}波クリア`, `${n} waves`], tiers: [[20, 40], [100, 120], [300, 250], [1000, 500]] },
+    { id: 'relicrun', glyph: '守',    now: () => save.stats.maxRelicsRun, t: n => [`一局 ${n} 個御守`, `1回でお守り${n}`, `${n} relics a run`], tiers: [[4, 80, 'ach_relic4'], [6, 150], [8, 300]] },
+    { id: 'relics',  icon: 'codex',   now: () => save.discoveredRelics.length, t: n => [`見過 ${n} 種御守`, `お守り${n}種`, `Find ${n} relics`], tiers: [[5, 40], [10, 80], [15, 150], [21, 300]] },
+    { id: 'marbles', icon: 'marble',  now: () => save.unlockedMarbles.length, t: n => [`${n} 種彈珠`, `玉 ${n}種`, `${n} marbles`], tiers: [[3, 60], [6, 120, 'ach_marble6'], [8, 250], [10, 500]] },
+    { id: 'polish',  icon: 'balls',   now: () => achSum(save.marbleLv), t: n => [`研磨 ${n} 級`, `研磨 ${n}段`, `Polish ${n} lv`], tiers: [[1, 50], [3, 120], [9, 300]] },
+    { id: 'gear',    icon: 'gear',    now: () => UPGRADES.reduce((a, u) => a + (Number(save.upgrades[u.id]) || 0), 0), t: n => [`改造 ${n} 級`, `改造 ${n}段`, `${n} upgrades`], tiers: [[3, 50], [10, 120], [20, 250], [29, 500]] },
+    { id: 'keeps',   icon: 'map',     now: () => (save.artifacts || []).length, t: n => [`${n} 件名物`, `名物 ${n}点`, `${n} keepsakes`], tiers: [[1, 50], [3, 120], [6, 250], [9, 500]] },
+    { id: 'endless', icon: 'endless', now: () => save.endlessBestWave, t: n => [`無盡 ${n} 波`, `無尽 ${n}波`, `Endless ${n}`], tiers: [[8, 100, 'ach_endless8'], [10, 150], [12, 250], [15, 400]] },
+    { id: 'quests',  icon: 'retry',   now: () => save.stats.quests, t: n => [`領 ${n} 張懸賞`, `懸賞 ${n}枚`, `${n} bounties`], tiers: [[5, 40], [20, 100], [60, 200], [150, 400]] },
+    { id: 'daily',   icon: 'daily',   now: () => save.stats.dailies, t: n => [`每日番付 ${n} 天`, `日替わり ${n}日`, `${n} daily wins`], tiers: [[1, 30], [7, 120], [30, 400]] },
+    { id: 'bots',    icon: 'bot',     now: () => achSum(save.vsBotWins), t: n => [`贏師傅 ${n} 次`, `師匠に${n}勝`, `Beat masters ${n}`], tiers: [[1, 30], [5, 80], [20, 200]] },
+    { id: 'online',  icon: 'online',  now: () => (save.ladder || {}).wins, t: n => [`線上 ${n} 勝`, `オンライン${n}勝`, `${n} online wins`], tiers: [[1, 40], [10, 120], [50, 300], [100, 500]] },
+    { id: 'conquer', icon: 'challenge', now: () => (save.conqueredRegions || []).length, t: n => [`制霸 ${n} 區`, `${n}地区制覇`, `${n} regions won`], tiers: [[1, 40], [3, 100], [6, 200], [10, 400]] }
   ];
+  const ACH_TOTAL = ACH_CHAINS.reduce((a, c) => a + c.tiers.length, 0);
+  function achNum(n) { return n >= 1e6 ? L(`${n / 1e4} 萬`, `${n / 1e4}万`, `${n / 1e6}M`) : n >= 1e4 ? L(`${Math.floor(n / 1e3) / 10} 萬`, `${Math.floor(n / 1e3) / 10}万`, `${Math.floor(n / 1e3)}K`) : Math.floor(n).toLocaleString('en-US'); }
+  const achTierId = (c, i) => c.tiers[i][2] || `${c.id}:${c.tiers[i][0]}`;
+  const achClaimedN = c => c.tiers.filter((_, i) => save.claimedAch.includes(achTierId(c, i))).length;
+  // 一格現在的樣子：下一個還沒領的級；ready＝可領的級數
+  function achState(c) {
+    const cur = Math.max(0, Math.floor(Number(c.now()) || 0));
+    const open = c.tiers.map((_, i) => i).filter(i => !save.claimedAch.includes(achTierId(c, i)));
+    const i = open.length ? open[0] : c.tiers.length - 1;
+    return { cur, i, goal: c.tiers[i][0], reward: c.tiers[i][1], done: !open.length, ready: open.filter(k => cur >= c.tiers[k][0]).length };
+  }
+  function achReadyN() { return ACH_CHAINS.reduce((a, c) => a + achState(c).ready, 0); }
+  /** 領這一格的下一級，回傳金錠數；還不能領回傳 0 */
+  function achClaim(c) {
+    const s = achState(c);
+    if (s.done || s.cur < s.goal) return 0;
+    save.claimedAch.push(achTierId(c, s.i));
+    save.gems += s.reward;
+    return s.reward;
+  }
+  function achClaimAll() {
+    let sum = 0;
+    ACH_CHAINS.forEach(c => { let n; while ((n = achClaim(c)) > 0) sum += n; });
+    return sum;
+  }
 
   // 懸賞札與朱印的卡面：圖示＋幾個字，完整說明放在長按提示
   const QUEST_FACE = {
@@ -3421,18 +3461,6 @@
     q_cash: { icon: 'cash', what: ['賺錢', '稼ぐ', 'Earn'], goal: ['$2,500', '$2,500', '$2,500'] },
     q_merge: { icon: 'gear', what: ['升星、分裂', '強化・分裂', 'Star / Split'], goal: ['4 次', '4回', '4x'] },
     q_waves: { icon: 'goal', what: ['過波', '波クリア', 'Clear'], goal: ['6 波', '6波', '6 waves'] }
-  };
-  const ACH_FACE = {
-    ach_first: { icon: 'goal', t: ['過 1 關', '1台クリア', '1 stage'] },
-    ach_alljapan: { icon: 'map', t: ['過 15 關', '15台クリア', '15 stages'] },
-    ach_tycoon: { icon: 'boss', t: ['打倒總裁', '総裁撃破', 'Final boss'] },
-    ach_3k: { icon: 'cash', t: ['一局 $3,000', '1回 $3,000', '$3,000 run'] },
-    ach_20k: { icon: 'cash', t: ['一局 $20,000', '1回 $20,000', '$20,000 run'] },
-    ach_star3: { glyph: '★3', t: ['做出 ★3', '★3 を作る', 'Build a ★3'] },
-    ach_endless8: { icon: 'endless', t: ['無盡 8 波', '無尽 8波', 'Endless 8'] },
-    ach_relic4: { glyph: '守', t: ['帶 4 個御守', 'お守り 4個', '4 relics'] },
-    ach_marble6: { icon: 'marble', t: ['6 種彈珠', '玉 6種', '6 marbles'] },
-    ach_jackpot5: { icon: 'tulip', t: ['大當 5 次', '大当り 5回', '5 jackpots'] }
   };
 
   // ---------- Cached Stage-Specific Showa Scenery Backboards ----------
@@ -5915,7 +5943,7 @@
       const ok = tabUnlocked[t.dataset.tab] !== false;
       t.classList.toggle('hidden', !ok);
       t.classList.toggle('active', t.dataset.tab === activeTab);
-      t.classList.toggle('has-new', t.dataset.tab === 'shop' && shopHasNew());
+      t.classList.toggle('has-new', (t.dataset.tab === 'shop' && shopHasNew()) || (t.dataset.tab === 'codex' && achReadyN() > 0));
     });
     if ((hubStageView === 'challenge' || hubStageView === 'versus') && !featureOn(hubStageView)) hubStageView = 'parlor';
     hubContent.innerHTML = '';
@@ -6495,6 +6523,7 @@
         save.gems += q.reward;
         passAddPts(PASS.quest);
         save.claimedDailyQuests.push(q.id);
+        save.stats.quests = (save.stats.quests || 0) + 1;
         persist(); sfxChinJara(); renderHub();
       };
       quests.forEach(q => {
@@ -6516,27 +6545,39 @@
       hubContent.appendChild(board);
       if (adTvOn()) hubContent.appendChild(buildAdTvCard());
 
-      // ---- 成就：一頁朱印。可領的排前面、點印就領 ----
-      const achRows = ACHIEVEMENTS.map(a => ({ a, unlocked: a.check(), claimed: save.claimedAch.includes(a.id) }));
-      hubContent.appendChild(woodHead(L('成就', '実績', 'Achievements'), `${save.claimedAch.length} / ${ACHIEVEMENTS.length}`));
+      // ---- 成就：一頁朱印。可領的排前面、點印就領，領完換下一級 ----
+      const achHead = woodHead(L('成就', '実績', 'Achievements'), `${ACH_CHAINS.reduce((a, c) => a + achClaimedN(c), 0)} / ${ACH_TOTAL}`);
+      if (achReadyN() >= 2) {
+        const all = document.createElement('button');
+        all.type = 'button'; all.className = 'seal-all';
+        all.textContent = L('全部領取', 'まとめて受取', 'Claim all');
+        all.addEventListener('click', () => {
+          const n = achClaimAll();
+          if (!n) return;
+          persist(); sfxChinJara(); renderHub();
+          walletToast(L(`成就 +${n.toLocaleString()} 錠`, `実績 +${n.toLocaleString()} 金塊`, `Achievements +${n.toLocaleString()} ingots`));
+        });
+        achHead.insertBefore(all, achHead.lastElementChild);
+      }
+      hubContent.appendChild(achHead);
       const achGrid = document.createElement('div');
       achGrid.className = 'seal-book full-span-card';
-      const rank = r => (r.unlocked && !r.claimed ? 0 : r.claimed ? 2 : 1);
-      achRows.slice().sort((x, y) => rank(x) - rank(y)).forEach(({ a, unlocked, claimed }) => {
-        const ready = unlocked && !claimed;
+      const achOrder = s => (s.ready ? 0 : s.done ? 2 : 1);
+      ACH_CHAINS.map(c => ({ c, s: achState(c) })).sort((x, y) => achOrder(x.s) - achOrder(y.s)).forEach(({ c, s }) => {
+        const ready = s.ready > 0;
         const cell = document.createElement(ready ? 'button' : 'div');
-        cell.className = `seal-cell ${claimed ? 'claimed' : ready ? 'ready' : 'locked'}`;
-        cell.title = `${T(a, 'name')}：${T(a, 'desc')}`;
-        const face = ACH_FACE[a.id] || { icon: 'goal', t: [a.name, a.nameJa, a.nameEn] };
-        cell.innerHTML = `<span class="seal-ring">${face.glyph ? `<span>${face.glyph}</span>` : uiIcon(face.icon)}</span><b>${L(...face.t)}</b><em>${claimed ? '✓' : `${ready ? `${L('領', '受取', 'Get')} ` : ''}+${a.reward}`}</em>`;
+        cell.className = `seal-cell ${s.done ? 'claimed' : ready ? 'ready' : 'locked'}`;
+        const prog = `${c.money ? '$' : ''}${achNum(Math.min(s.cur, s.goal))} / ${achNum(s.goal)}`;
+        cell.title = prog;
+        const got = achClaimedN(c);
+        cell.innerHTML = `<span class="seal-ring">${c.glyph ? `<span>${c.glyph}</span>` : uiIcon(c.icon)}</span>
+          <span class="seal-pips">${c.tiers.length > 1 ? c.tiers.map((_, k) => `<i${k < got ? ' class="on"' : ''}></i>`).join('') : ''}</span>
+          <b>${L(...c.t(c.money ? s.goal : s.goal.toLocaleString('en-US')))}</b>
+          ${s.done || ready ? '' : `<span class="seal-bar"><u style="width:${Math.round(Math.min(1, s.cur / s.goal) * 100)}%"></u><span>${c.money || s.goal >= 300 ? achNum(s.cur) : `${s.cur}/${s.goal}`}</span></span>`}
+          <em>${s.done ? '✓' : `${ready ? `${L('領', '受取', 'Get')} ` : ''}+${s.reward}`}</em>`;
         if (ready) {
           cell.type = 'button';
-          cell.addEventListener('click', () => {
-            if (save.claimedAch.includes(a.id)) return;
-            save.gems += a.reward;
-            save.claimedAch.push(a.id);
-            persist(); sfxChinJara(); renderHub();
-          });
+          cell.addEventListener('click', () => { if (achClaim(c)) { persist(); sfxChinJara(); renderHub(); } });
         }
         achGrid.appendChild(cell);
       });
@@ -7994,7 +8035,9 @@
     step: 100, price: 150, onlineWin: 40, onlineLose: 15, botWin: 15,
     // 對戰以外也給點（給得比對戰少）：闖關首次過關／重打過關、每日番付當天第一次完納、無盡每波（封頂）、手帖懸賞每領一個
     firstClear: 20, reClear: 5, daily: 25, endlessWave: 2, endlessCap: 20, quest: 10,
+    // 免費線：金錠那幾階 = 最新一關入場費 × freeFee，最少給 freeMin（passFree）；free 只剩御用金那兩階（第 5、10 階，跟伺服器一致）在用
     free: [30, 30, 40, 40, 50, 50, 60, 60, 80, 100],
+    freeFee: [0.3, 0.3, 0.4, 0.4, 0.5, 0.5, 0.5, 0.6, 1, 1.2], freeMin: [80, 80, 100, 120, 150, 150, 150, 180, 250, 300],
     paid: [200, 200, 250, 250, 300, 300, 350, 350, 400, 'title']
   };
   const PASS_MONTHS = [['睦月', '睦月', 'Mutsuki'], ['如月', '如月', 'Kisaragi'], ['彌生', '弥生', 'Yayoi'], ['卯月', '卯月', 'Uzuki'], ['皐月', '皐月', 'Satsuki'], ['水無月', '水無月', 'Minazuki'],
@@ -8002,10 +8045,25 @@
   function passSeason() { const d = new Date(); return { id: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, m: d.getMonth() + 1 }; }
   function passState() {
     const se = passSeason();
-    if (!save.pass || typeof save.pass !== 'object' || save.pass.season !== se.id) save.pass = { season: se.id, pts: 0, paid: false, f: [], p: [] };
+    if (!save.pass || typeof save.pass !== 'object' || save.pass.season !== se.id) save.pass = { season: se.id, pts: 0, paid: false, f: [], p: [], v2: true };
     if (!Array.isArray(save.pass.f)) save.pass.f = [];
     if (!Array.isArray(save.pass.p)) save.pass.p = [];
     return save.pass;
+  }
+  /** 免費線第 i 階給多少（i 從 0 數）。御用金那兩階由伺服器發，數字固定 */
+  function passFree(i) {
+    if (walletOn() && PASS_GOLD_FREE.includes(i)) return PASS.free[i];
+    return Math.max(PASS.freeMin[i], Math.round(newestStageFee() * PASS.freeFee[i] / 10) * 10);
+  }
+  // 2026-12-15 免費線金錠調高：這一季先領過的補差額，只補一次。回傳補了多少
+  function passTopUp() {
+    const ps = passState();
+    if (ps.v2) return 0;
+    ps.v2 = true;
+    const n = ps.f.filter(i => !PASS_GOLD_FREE.includes(i)).reduce((a, i) => a + passFree(i) - PASS.free[i], 0);
+    save.gems += n;
+    persist();
+    return n;
   }
   // 加通行證點數（滿階就不再加）。回傳實際加了幾點
   function passAddPts(n) {
@@ -8026,6 +8084,11 @@
   // 版面是「集印帳」（2026-12-13 使用者選定 A 版）：升一階蓋一個朱印，白底免費、金底付費
   function buildPassCard() {
     const ps = passState(), se = passSeason(), test = walletTest();
+    const topUp = passTopUp();
+    if (topUp > 0) {
+      if (hubGemsEl) hubGemsEl.textContent = save.gems;
+      walletToast(L(`集印帳金錠調高，補發 ${topUp} 錠`, `集印帳の金塊が増量、差額 ${topUp} を進呈`, `Stamp rewards raised: +${topUp} ingots`));
+    }
     walletRefresh(() => { if (activeTab === 'shop' && !hubView.classList.contains('hidden')) renderHub(); });
     const N = PASS.free.length;
     const lv = Math.min(N, Math.floor(ps.pts / PASS.step));
@@ -8053,15 +8116,15 @@
       // 每一階一個圖案。淡印＝還沒到；朱印＝蓋過了；紅底「領」＝有東西可拿
       const top = open ? `<em class="pass-stamp go">${L('領', '受取', 'GET')}</em>` : `<em class="pass-stamp${reached ? ' done' : ''}">${uiIcon(PASS_STAMPS[i])}</em>`;
       cell.innerHTML = `<small>${i + 1}</small><span class="pass-sq">${top}</span>` +
-        `<span class="pass-row${fGot ? ' got' : ''}">${PASS.free[i]}${unit(goldF)}</span>` +
+        `<span class="pass-row${fGot ? ' got' : ''}${passFree(i) >= 1000 ? ' big' : ''}">${passFree(i)}${unit(goldF)}</span>` +
         `<span class="pass-row paid${pGot ? ' got' : ''}${isTitle ? ' title' : ''}">${isTitle ? escHtml(paidTxt) : `${PASS.paid[i]}${unit(walletOn())}`}</span>`;
-      cell.setAttribute('aria-label', L(`第 ${i + 1} 階：免費 ${PASS.free[i]}，付費線 ${paidTxt}${open ? '，可領取' : ''}`, `${i + 1}段：無料 ${PASS.free[i]}、有料 ${paidTxt}`, `Tier ${i + 1}: free ${PASS.free[i]}, paid ${paidTxt}${open ? ', ready to claim' : ''}`));
+      cell.setAttribute('aria-label', L(`第 ${i + 1} 階：免費 ${passFree(i)}，付費線 ${paidTxt}${open ? '，可領取' : ''}`, `${i + 1}段：無料 ${passFree(i)}、有料 ${paidTxt}`, `Tier ${i + 1}: free ${passFree(i)}, paid ${paidTxt}${open ? ', ready to claim' : ''}`));
       cell.addEventListener('click', async () => {
         if (!canF && !canP) { sfxLockClink(); return; }
         if (walletOn()) {
           // 金錠的那幾階在手機上發；御用金與頭銜由伺服器發
           const tracks = [];
-          if (canF) { if (PASS_GOLD_FREE.includes(i)) tracks.push('f'); else { save.gems += PASS.free[i]; ps.f.push(i); persist(); } }
+          if (canF) { if (PASS_GOLD_FREE.includes(i)) tracks.push('f'); else { save.gems += passFree(i); ps.f.push(i); persist(); } }
           if (canP) tracks.push('p');
           for (const tr of tracks) {
             try { await walletRpc('sp_pass_claim', { p_season: ps.season, p_track: tr, p_tier: i }); } catch (e) { walletToast(walletErrText(e)); }
@@ -8070,7 +8133,7 @@
           sfxChinJara(); renderHub();
           return;
         }
-        if (canF) { save.gems += PASS.free[i]; ps.f.push(i); }
+        if (canF) { save.gems += passFree(i); ps.f.push(i); }
         if (canP) {
           if (isTitle) { vsCosEnsure(); const key = `title:${titleIt.id}`; if (!save.vsCos.owned.includes(key)) save.vsCos.owned.push(key); save.vsCos.equip[0].title = titleIt.id; }
           else save.gems += PASS.paid[i];
@@ -10440,6 +10503,7 @@
     run.dropsLeft -= 1;
     run.ballsThisWave = (run.ballsThisWave || 0) + 1;
     save.dailyStats.ballsLaunched = (save.dailyStats.ballsLaunched || 0) + 1;
+    if (!run.vs) save.stats.balls = (save.stats.balls || 0) + 1;
     const m = run.vs ? vsMarble(owner) : run.marble;
     const speedY = -(1020 + power * 580);
 
@@ -10832,6 +10896,7 @@
       if (won && save.dailyClearedDate !== today) {
         save.dailyClearedDate = today;
         dailyFirst = true;
+        save.stats.dailies = (save.stats.dailies || 0) + 1;
         reward = 140;
       } else {
         reward = won ? 65 : Math.max(12, run.wave * 8);
@@ -14261,6 +14326,7 @@
     }
 
     save.dailyStats.wavesCleared = (save.dailyStats.wavesCleared || 0) + 1;
+    save.stats.waves = (save.stats.waves || 0) + 1;
     run.wave += 1;
 
     const maxWaves = run.week ? WEEK_WAVES : run.mode === 'endless' ? 9999 : (run.mode === 'daily' ? 4 : run.stage.bills.length);
@@ -15285,6 +15351,7 @@
       const echoTxt = triggerLinkEcho(b, p);
       (run.linkFlash || (run.linkFlash = {}))[key] = 1;
       run.linksHit = (run.linksHit || 0) + 1;
+      save.stats.links = (save.stats.links || 0) + 1;
       const mx = (q.x + p.x) / 2, my = (q.y + p.y) / 2;
       addPopup(mx, my - 14, echoTxt ? `${L('連動!', '連動!', 'RELAY!')} ${echoTxt}` : L('連動!', '連動!', 'RELAY!'), '#a82b24');
       run.rings.push({ x: mx, y: my, r: 8, maxR: 60, color: '#f0d078', life: 1 });
@@ -18052,7 +18119,7 @@
       get authSession() { return authSession; },
       get save() { return save; },
       // 闖關模擬（逐關平衡檢查用）
-      startStage, stepPhysics, launchFromPlunger, STAGES, stageEntryFee, failRefund, stage0FarmReward,
+      startStage, stepPhysics, launchFromPlunger, STAGES, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
       RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, nudgeCabinet, NUDGE_COST, TILT_KEEP, SPLIT_SHARE, LINK_D, LINK_MUL, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, CHAPTER_STORY, CHAPTER_TALK, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
