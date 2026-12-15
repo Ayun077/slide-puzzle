@@ -3024,6 +3024,11 @@
   // 落在 四國 1.8 → 瀨戶 1.4 → 京阪 1.15 → 箱根 1.0 → 蝦夷 0.9 → 下町 0.8 → 淺草 0.75 → 銀座 0.7 → 帝都 0.65
   const STAGE_BILL_FIT = [1,1,1,1.2,1.2,1.2,1.5,1.5,1.5,1.27,1.8,1.8,2.2,0.98,2.2,1.73,2.2,2.2,1.45,2.0,2.2,0.99,1.85,1.7,1.35,1.37,1.33,0.65,1.62,2.0];
   function chBillScale(ch, id) { return STAGE_BILL_FIT[id] || 1; }
+  // 各波帳單的鬆緊（2026-12-15 使用者：繩子多才有爽感，規則不動，改把後面幾波的帳單拉高）
+  // 實打第 7、8 關賺到帳單 15.6、14 倍，而第 1 波反而偏緊 → 第 1 波放鬆，連動開放後（第 5 關起）後段逐步調高，瀨戶最陡，京阪銜接
+  // 量測：sim/link-spread.bench.mjs（會鋪盤湊繩子的機器人）
+  const WAVE_BILL_FIT = { 1: [0.85, 1, 1.25, 1.6, 2], 2: [0.85, 1, 1.7, 2.8, 4], 3: [0.85, 1, 1.1, 1.25, 1.4] };
+  const WAVE_BILL_FIT_REST = [0.85, 0.95, 1, 1, 1];
   STAGES.forEach(st => {
     if ((st.ch || 0) < CAMPAIGN_CHAPTERS && st.bills.length < 5) {
       let d = st.bills[st.bills.length - 1] - (st.bills[st.bills.length - 2] || 0);
@@ -3032,7 +3037,7 @@
         st.bills.push(st.bills[st.bills.length - 1] + d);
       }
     }
-    if ((st.ch || 0) >= 1) st.bills = st.bills.map(b => Math.round(b * LATE_BILL_SCALE * chBillScale(st.ch, st.id) / 50) * 50);
+    if ((st.ch || 0) >= 1) st.bills = st.bills.map((b, w) => Math.round(b * LATE_BILL_SCALE * chBillScale(st.ch, st.id) * (((st.id > 3 && WAVE_BILL_FIT[st.ch]) || WAVE_BILL_FIT_REST)[w] || 1) / 50) * 50);
   });
 
   function isChapterUnlocked(chIdx) {
