@@ -1398,7 +1398,7 @@
           },
           "#187": {
             title: "The Umbrella Bloomed",
-            outcome: "\"Do I look like a gentleman?\" Half a second later the umbrella turned inside out. They landed on concrete and could not be saved.",
+            outcome: "\"Do I look like a gentleman?\" Then they jumped from the third floor, umbrella up. Half a second later it turned inside out. They could not be saved.",
             sync: {
               label: "100% Historical Sync",
               note: "Overestimated an everyday umbrella's drag and frame strength and jumped from three stories up."
@@ -1464,7 +1464,7 @@
           },
           "#187": {
             title: "傘が花開いた",
-            outcome: "「紳士に見える？」と叫んだ。半秒もしないうちに傘は裏返り、コンクリートに落ちた。助からなかった。",
+            outcome: "「紳士に見える？」と叫び、傘を差して三階から飛んだ。半秒もしないうちに傘は裏返った。助からなかった。",
             sync: {
               label: "歴史シンクロ率 100%",
               note: "日用品の雨傘の空気抵抗と骨組み強度を過信し、3階から飛び降りた。"
