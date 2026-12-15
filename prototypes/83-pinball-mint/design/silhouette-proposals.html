@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>剪影提案：招財貓、限時金釘、★3 改裝選單</title>
+<style>
+  :root { --ink: #241912; --paper: #f3e6cb; --red: #a82b24; --gold: #d9a21b; --jade: #1c5e48; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #2b1b12; color: #f3e6cb; font-family: "Noto Serif TC", "Songti TC", serif; }
+  header { padding: 18px 16px 6px; }
+  h1 { margin: 0 0 4px; font-size: 20px; color: #f0d078; }
+  header p { margin: 0; font-size: 13px; opacity: .8; }
+  section { padding: 10px 16px 20px; }
+  h2 { font-size: 16px; color: #f0d078; border-bottom: 1px solid #5c3419; padding-bottom: 4px; margin: 14px 0 10px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .opt { background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: 6px; overflow: hidden; }
+  .opt .tag { display: flex; justify-content: space-between; align-items: center; background: var(--ink); color: #f0d078; padding: 4px 8px; font-size: 13px; font-weight: 700; }
+  .opt .tag b { background: #f0d078; color: var(--ink); padding: 0 7px; border-radius: 3px; }
+  .opt canvas { display: block; width: 100%; height: auto; }
+  .opt p { margin: 0; padding: 6px 8px 8px; font-size: 12.5px; line-height: 1.45; }
+  .swatch { display: flex; gap: 6px; padding: 0 8px 8px; }
+  .swatch button { flex: 1; font: inherit; font-size: 12px; padding: 3px 0; border: 2px solid var(--ink); background: #fff8ea; border-radius: 4px; cursor: pointer; }
+  .swatch button.on { background: var(--ink); color: #f0d078; }
+  /* ★3 選單 */
+  .menu-demo { background: rgba(22,14,10,.84); padding: 14px 10px; display: flex; justify-content: center; }
+  .mcard { width: 100%; max-width: 300px; background: var(--paper); border: 3px solid #2b1b12; outline: 2px solid #c9973b; outline-offset: -6px; padding: 12px 10px 14px; text-align: center; color: var(--ink); }
+  .mcard h3 { margin: 0 0 10px; font-size: 16px; }
+  .mrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mpick { border: 2px solid var(--ink); border-radius: 6px; background: #f8eed8; padding: 8px 4px 10px; box-shadow: 0 3px 0 var(--ink); }
+  .mpick canvas { width: 72px; height: 72px; display: block; margin: 0 auto 2px; }
+  .mpick b { display: block; font-size: 19px; color: var(--red); line-height: 1.2; }
+  .mpick.b b { color: var(--jade); }
+  .mpick span { font-size: 11.5px; }
+  /* 版本 B：暖簾 */
+  .noren .mpick { border: none; box-shadow: none; background: none; padding: 0; }
+  .noren .cloth { position: relative; background: var(--red); color: #fff8ea; padding: 10px 4px 22px; clip-path: polygon(0 0,100% 0,100% 100%,67% 100%,67% 78%,33% 78%,33% 100%,0 100%); }
+  .noren .mpick.b .cloth { background: #1f3f63; }
+  .noren .bar { height: 7px; background: #5c3419; border-radius: 3px; margin-bottom: 2px; }
+  .noren .mpick b, .noren .mpick.b b { color: #fff8ea; }
+  .noren .mpick span { display: block; color: var(--ink); margin-top: 4px; }
+  /* 版本 C：印章 */
+  .hanko .mpick { background: none; border: none; box-shadow: none; }
+  .hanko .seal { width: 86px; height: 86px; margin: 0 auto 4px; border-radius: 50%; border: 4px solid var(--red); display: flex; align-items: center; justify-content: center; background: #fff8ea; }
+  .hanko .mpick.b .seal { border-color: var(--jade); }
+  .hanko .seal canvas { width: 62px; height: 62px; margin: 0; }
+  /* 版本 D：花札 */
+  .fuda .mpick { background: #1a120c; border-color: #1a120c; color: #f3e6cb; padding: 6px; }
+  .fuda .art { background: #c8342b; border-radius: 3px; padding: 6px 0; }
+  .fuda .mpick.b .art { background: #2d5f8a; }
+  .fuda .mpick b, .fuda .mpick.b b { color: #f0d078; margin-top: 4px; }
+  .fuda .mpick span { color: #f3e6cb; }
+  .switch { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+  .switch button { font: inherit; font-size: 13px; padding: 4px 10px; border: 2px solid #f0d078; background: transparent; color: #f0d078; border-radius: 4px; cursor: pointer; }
+  .switch button.on { background: #f0d078; color: var(--ink); }
+</style>
+</head>
+<body>
+<header>
+  <h1>剪影提案</h1>
+  <p>每個方格都是盤面原本的大小與底色，會照遊戲裡的樣子動。挑一個版本（可以混搭，例如貓用 A、金釘用 C）。</p>
+</header>
+
+<section>
+  <h2>招財貓（走來走去，撞到幣值 x2）</h2>
+  <div class="grid" id="catGrid"></div>
+</section>
+
+<section>
+  <h2>限時金釘（外圈倒數，撞到領大獎）</h2>
+  <div class="grid" id="kinGrid"></div>
+</section>
+
+<section>
+  <h2>★3 改裝選單</h2>
+  <div class="switch" id="partSwitch"></div>
+  <div class="grid" id="menuGrid"></div>
+</section>
+
+<script>
+const INK = '#241912';
+// 跟遊戲 uiIconPen 同一套：48 格、黑色剪影、destination-out 挖空
+function pen(c) {
+  const make = mode => {
+    const paint = () => { c.globalCompositeOperation = mode; c.fillStyle = c.strokeStyle = '#000'; };
+    return {
+      poly(pts) { paint(); c.beginPath(); pts.forEach(p => c.lineTo(p[0], p[1])); c.closePath(); c.fill(); },
+      box(x, y, w, h, r) { paint(); c.beginPath(); c.roundRect(x, y, w, h, r || 0); c.fill(); },
+      dot(x, y, r) { paint(); c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); },
+      ell(x, y, rx, ry, a) { paint(); c.beginPath(); c.ellipse(x, y, rx, ry, a || 0, 0, Math.PI * 2); c.fill(); },
+      arc(x, y, r, a0, a1, w) { paint(); c.lineWidth = w; c.beginPath(); c.arc(x, y, r, a0, a1); c.stroke(); },
+      line(pts, w) { paint(); c.lineWidth = w; c.beginPath(); pts.forEach(p => c.lineTo(p[0], p[1])); c.stroke(); },
+      star(x, y, r, k) { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * (k || 0.45) : r; p.push([x + Math.cos(a) * q, y + Math.sin(a) * q]); } this.poly(p); },
+      turn(x, y, a, fn) { c.save(); c.translate(x, y); c.rotate(a); fn(); c.restore(); }
+    };
+  };
+  const k = make('source-over'); k.cut = make('destination-out');
+  c.lineJoin = 'round'; c.lineCap = 'round';
+  return k;
+}
+// 畫一個 48 格剪影到離屏畫布，再整張上色
+function icon(fn, col, arg) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 192;
+  const c = cv.getContext('2d'); c.scale(4, 4);
+  fn(pen(c), arg || 0);
+  c.globalCompositeOperation = 'source-in'; c.fillStyle = col; c.fillRect(0, 0, 48, 48);
+  return cv;
+}
+
+// ===== 招財貓四版 =====
+const CATS = {
+  A: { name: '正面坐姿', note: '最常見的招財貓輪廓：雙耳、舉手、圓身。項圈、鈴鐺、笑眼用挖空，小尺寸也認得出來。',
+    draw(k, w) {
+      k.ell(24, 33, 13, 11.5);                       // 身
+      k.ell(24, 18, 11.5, 9.5);                      // 頭
+      k.poly([[13.5, 15], [14.5, 4.5], [21, 10]]); k.poly([[34.5, 15], [33.5, 4.5], [27, 10]]);
+      k.turn(36.5, 20, 0.15 + w, () => k.box(-3.6, -15, 7.2, 16, 3.6)); // 舉起的手
+      k.box(9, 41, 30, 5, 2);                        // 座墊
+      k.cut.arc(19.5, 18.5, 2.4, Math.PI * 1.1, Math.PI * 1.9, 1.6); k.cut.arc(28.5, 18.5, 2.4, Math.PI * 1.1, Math.PI * 1.9, 1.6);
+      k.cut.line([[13, 26.5], [35, 26.5]], 2.2);     // 項圈
+      k.cut.dot(24, 30, 2.6);                        // 鈴
+      k.cut.ell(24, 36.5, 5.5, 3.4);                 // 抱著的小判
+      k.ell(24, 36.5, 3.6, 1.8);
+    } },
+  B: { name: '側面招手', note: '側身剪影，前腳往上招、尾巴捲起來。走動方向一眼就看得出來，最有「在動」的感覺。',
+    draw(k, w) {
+      k.ell(22, 33, 12, 11);                          // 身
+      k.dot(29, 17, 9.5);                             // 頭（朝右）
+      k.poly([[22.5, 12], [23, 3.5], [29, 8.5]]); k.poly([[31.5, 8.5], [36.5, 3], [37.5, 12.5]]);
+      k.poly([[36, 18], [41, 20], [36, 22]]);         // 鼻尖
+      k.turn(33, 26, -0.35 + w, () => k.box(-3, -16, 6.5, 16, 3.2)); // 招手的前腳
+      k.arc(10, 30, 6, Math.PI * 0.4, Math.PI * 1.55, 4); // 尾巴
+      k.box(10, 41, 26, 5, 2);
+      k.cut.arc(32, 16, 2.2, Math.PI * 1.1, Math.PI * 1.9, 1.6);
+      k.cut.line([[22, 25], [33, 25]], 2.2);
+      k.cut.dot(28, 28, 2.4);
+    } },
+  C: { name: '大頭福貓', note: '頭佔一半、身體縮小，像吉祥物公仔。盤面上 40px 時臉最清楚，舉手幅度最大。',
+    draw(k, w) {
+      k.ell(24, 36, 11, 9);
+      k.ell(24, 20, 15, 12.5);
+      k.poly([[10.5, 16], [11.5, 2.5], [20, 9]]); k.poly([[37.5, 16], [36.5, 2.5], [28, 9]]);
+      k.turn(39, 28, 0.3 + w, () => k.box(-4, -16, 8, 17, 4));
+      k.cut.arc(18, 21, 3.2, Math.PI * 1.1, Math.PI * 1.9, 2.2); k.cut.arc(30, 21, 3.2, Math.PI * 1.1, Math.PI * 1.9, 2.2);
+      k.cut.poly([[22.5, 25], [25.5, 25], [24, 27]]);
+      k.cut.line([[15, 32], [33, 32]], 2.4);
+      k.cut.dot(24, 35.5, 2.8);
+      k.cut.line([[8, 22], [14, 23]], 1); k.cut.line([[40, 22], [34, 23]], 1);
+    } },
+  D: { name: '招財貓＋金幣光', note: '正面坐姿外面加一圈放射光，像神社的御神體。最醒目，但會擋到比較多盤面。',
+    draw(k, w) {
+      for (let i = 0; i < 12; i++) k.turn(24, 26, i * Math.PI / 6 + w * 0.3, () => k.poly([[-1.6, -20], [1.6, -20], [0, -24]]));
+      k.ell(24, 33, 11, 10); k.ell(24, 20, 10, 8.5);
+      k.poly([[14.5, 17], [15.5, 7.5], [21, 12.5]]); k.poly([[33.5, 17], [32.5, 7.5], [27, 12.5]]);
+      k.turn(35, 22, 0.15 + w, () => k.box(-3.2, -13, 6.4, 14, 3.2));
+      k.cut.arc(20, 20.5, 2.1, Math.PI * 1.1, Math.PI * 1.9, 1.5); k.cut.arc(28, 20.5, 2.1, Math.PI * 1.1, Math.PI * 1.9, 1.5);
+      k.cut.line([[15, 27.5], [33, 27.5]], 2);
+      k.cut.dot(24, 30.5, 2.3);
+    } }
+};
+
+// ===== 限時金釘四版 =====
+const KINS = {
+  A: { name: '方孔錢＋光芒', note: '昭和錢幣的方孔圓錢，外面一圈光芒在轉。跟主頁的開元方孔錢同一系。',
+    draw(k, t) {
+      for (let i = 0; i < 8; i++) k.turn(24, 24, i * Math.PI / 4 + t, () => k.poly([[-2.4, -14], [2.4, -14], [0, -21]]));
+      k.dot(24, 24, 12);
+      k.cut.box(20.5, 20.5, 7, 7, 1);
+      k.cut.arc(24, 24, 9.5, 0, Math.PI * 2, 1.2);
+    } },
+  B: { name: '小判', note: '直立橢圓的小判金幣，刻橫紋與上下印記。輪廓跟大銅釘差最多，最不會看錯。',
+    draw(k, t) {
+      k.ell(24, 24, 11, 16);
+      for (let i = -2; i <= 2; i++) k.cut.line([[17, 24 + i * 4], [31, 24 + i * 4]], 1.1);
+      k.cut.box(20.5, 9.5, 7, 5, 1); k.cut.box(20.5, 33.5, 7, 5, 1);
+      k.dot(24, 12, 1.5); k.dot(24, 36, 1.5);
+      const s = 0.6 + 0.4 * Math.sin(t * 4);
+      k.star(40, 8, 4 * s, 0.3); k.star(8, 38, 3 * s, 0.3);
+    } },
+  C: { name: '打出の小槌', note: '一敲就出錢的小槌，頭上刻寶珠紋，會輕輕晃。最有「大獎」的意思。',
+    draw(k, t) {
+      k.turn(24, 26, Math.sin(t * 3) * 0.25, () => {
+        k.box(-12, -16, 24, 15, 4);                   // 槌頭
+        k.box(-2.5, -2, 5, 20, 2);                    // 柄
+        k.cut.dot(-6, -8.5, 3.2); k.cut.dot(6, -8.5, 3.2);
+        k.dot(-6, -8.5, 1.4); k.dot(6, -8.5, 1.4);
+        k.cut.line([[-12, -12], [12, -12]], 1);
+      });
+      const s = 0.5 + 0.5 * Math.sin(t * 5);
+      k.star(39, 9, 4.5 * s + 1, 0.3); k.star(9, 12, 3 * s + 1, 0.3);
+    } },
+  D: { name: '金星釘', note: '五角星裡面挖一圈，四周小星點閃。最單純，跟「幸運釘 ★」同一家族。',
+    draw(k, t) {
+      k.turn(24, 24, Math.sin(t * 2) * 0.12, () => k.star(0, 0, 17, 0.48));
+      k.cut.dot(24, 25, 5); k.dot(24, 25, 3);
+      for (let i = 0; i < 4; i++) { const a = t * 1.6 + i * Math.PI / 2; k.dot(24 + Math.cos(a) * 21, 24 + Math.sin(a) * 21, 1.6); }
+    } }
+};
+
+const BOARD = '#efe0c0';
+function boardBg(c, w, h) {
+  c.fillStyle = BOARD; c.fillRect(0, 0, w, h);
+  c.strokeStyle = 'rgba(92,52,25,.08)'; c.lineWidth = 1;
+  for (let x = -h; x < w; x += 14) { c.beginPath(); c.moveTo(x, h); c.lineTo(x + h, 0); c.stroke(); }
+  // 幾顆大銅釘當比例尺
+  [[40, 40], [w - 40, 40], [w / 2, h - 34]].forEach(([x, y]) => {
+    c.fillStyle = '#c9973b'; c.strokeStyle = INK; c.lineWidth = 1.6;
+    c.beginPath(); c.arc(x, y, 9, 0, Math.PI * 2); c.fill(); c.stroke();
+  });
+}
+const COLS = { 墨: INK, 朱: '#a82b24', 金: '#c9871a' };
+
+function makeOpt(grid, key, data, kind) {
+  const el = document.createElement('div'); el.className = 'opt';
+  el.innerHTML = `<div class="tag"><span>${data.name}</span><b>${key}</b></div>`;
+  const cv = document.createElement('canvas'); cv.width = 460; cv.height = 300; el.appendChild(cv);
+  const p = document.createElement('p'); p.textContent = data.note; el.appendChild(p);
+  const sw = document.createElement('div'); sw.className = 'swatch';
+  let col = kind === 'cat' ? '墨' : '金';
+  Object.keys(COLS).forEach(n => { const b = document.createElement('button'); b.textContent = n + '色'; if (n === col) b.className = 'on'; b.onclick = () => { col = n; [...sw.children].forEach(x => x.className = x === b ? 'on' : ''); }; sw.appendChild(b); });
+  el.appendChild(sw);
+  grid.appendChild(el);
+  const c = cv.getContext('2d');
+  const t0 = performance.now(); let x = 120, vx = 70;
+  (function frame(now) {
+    const t = (now - t0) / 1000;
+    c.save(); c.scale(2, 2); boardBg(c, 230, 150);
+    if (kind === 'cat') {
+      x += vx / 60; if (x > 190) vx = -Math.abs(vx); if (x < 40) vx = Math.abs(vx);
+      const wave = Math.sin(t * 9) * 0.3;
+      c.save(); c.translate(x, 75); if (key === 'B' && vx < 0) c.scale(-1, 1);
+      // 遊戲裡 r=17，剪影畫 44px 見方
+      c.globalAlpha = 0.25; c.fillStyle = '#000'; c.beginPath(); c.ellipse(0, 22, 16, 3.5, 0, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
+      c.drawImage(icon(data.draw, COLS[col], wave), -22, -22, 44, 44);
+      c.restore();
+      const left = 1 - ((t % 16) / 16);
+      c.fillStyle = 'rgba(36,25,18,.25)'; c.fillRect(x - 14, 101, 28, 3); c.fillStyle = '#a82b24'; c.fillRect(x - 14, 101, 28 * left, 3);
+      // 放大版
+      c.fillStyle = 'rgba(255,248,234,.75)'; c.fillRect(170, 96, 56, 50);
+      c.drawImage(icon(data.draw, COLS[col], wave), 174, 98, 46, 46);
+    } else {
+      const cx = 100, cy = 72, left = 1 - ((t % 14) / 14);
+      const pulse = 0.5 + 0.5 * Math.sin(t * 8);
+      const g = c.createRadialGradient(cx, cy, 4, cx, cy, 34);
+      g.addColorStop(0, `rgba(253,224,71,${0.5 + pulse * 0.3})`); g.addColorStop(1, 'rgba(253,224,71,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(cx, cy, 34, 0, Math.PI * 2); c.fill();
+      c.drawImage(icon(data.draw, COLS[col], t), cx - 20, cy - 20, 40, 40);
+      c.strokeStyle = '#a82b24'; c.lineWidth = 3.5; c.lineCap = 'round';
+      c.beginPath(); c.arc(cx, cy, 25, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * left); c.stroke();
+      c.fillStyle = 'rgba(255,248,234,.75)'; c.fillRect(170, 96, 56, 50);
+      c.drawImage(icon(data.draw, COLS[col], t), 174, 98, 46, 46);
+    }
+    c.restore();
+    requestAnimationFrame(frame);
+  })(t0);
+}
+Object.entries(CATS).forEach(([k, d]) => makeOpt(document.getElementById('catGrid'), k, d, 'cat'));
+Object.entries(KINS).forEach(([k, d]) => makeOpt(document.getElementById('kinGrid'), k, d, 'kin'));
+
+// ===== ★3 改裝選單：圖示＋四種版型 =====
+const PART_ICONS = {
+  taiko: {
+    title: '太鼓反彈・改裝',
+    a: ['大太鼓', '倍率 x2.1→x2.5', k => { // 大鼓正面＋鼓棒＋「大」的放大感：兩圈鉚釘
+      k.dot(24, 26, 17); k.cut.dot(24, 26, 12.5); k.dot(24, 26, 10);
+      for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; k.cut.dot(24 + Math.cos(a) * 15, 26 + Math.sin(a) * 15, 1.1); }
+      k.cut.arc(24, 26, 5, 0, Math.PI * 1.3, 2.2);
+      k.turn(9, 7, 0.8, () => k.box(-2, -2, 4, 16, 2)); k.turn(39, 7, -0.8, () => k.box(-2, -2, 4, 16, 2));
+      k.dot(5, 4, 3); k.dot(43, 4, 3);
+    }],
+    b: ['遠鳴', '彈得更遠，同珠可倍乘 2 次', k => { // 小鼓＋往右的聲波弧＋彈出去的珠
+      k.dot(15, 26, 11); k.cut.dot(15, 26, 7.5); k.dot(15, 26, 5.5);
+      [9, 15, 21].forEach((r, i) => k.arc(24, 26, r, -0.6, 0.6, 2.6 - i * 0.4));
+      k.dot(44, 14, 3.4);
+      k.line([[34, 22], [40, 17]], 1.6);
+    }]
+  },
+  gold: {
+    title: '小判砧・改裝',
+    a: ['純金', '+$ 再 x1.35', k => { // 疊起來的金幣塔
+      [0, 1, 2, 3].forEach(i => { k.ell(24, 38 - i * 7, 14 - i, 5); k.cut.line([[11 + i, 38 - i * 7], [37 - i, 38 - i * 7]], 1); });
+      k.ell(24, 10, 10, 4.5); k.cut.box(21.5, 8.5, 5, 3, 0.5);
+    }],
+    b: ['撒金', '每撞另給現金', k => { // 砧台＋往外飛的金幣
+      k.box(10, 30, 28, 8, 2); k.box(16, 38, 16, 6, 1); k.poly([[6, 30], [42, 30], [38, 26], [10, 26]]);
+      [[10, 12, 4], [24, 6, 4.5], [38, 13, 4], [17, 19, 3], [32, 20, 3]].forEach(([x, y, r]) => { k.dot(x, y, r); k.cut.box(x - r * 0.35, y - r * 0.35, r * 0.7, r * 0.7, 0.3); });
+    }]
+  },
+  omikuji: {
+    title: '御神籤・改裝',
+    a: ['大大吉', '大吉 x1.6→x1.9', k => { // 籤筒＋抽出很長的一支籤＋星光
+      k.poly([[14, 18], [34, 18], [32, 44], [16, 44]]); k.cut.line([[16, 24], [32, 24]], 1.4); k.cut.line([[16.5, 38], [31.5, 38]], 1.4);
+      k.turn(26, 18, 0.25, () => k.box(-2, -16, 4, 18, 1));
+      k.star(38, 6, 5, 0.35); k.star(12, 9, 3.5, 0.35);
+    }],
+    b: ['御守', '不會抽到凶', k => { // 御守袋＋結繩
+      k.box(14, 14, 20, 30, 4); k.poly([[14, 18], [24, 8], [34, 18]]);
+      k.cut.box(18, 22, 12, 14, 2); k.box(20.5, 24, 7, 10, 1);
+      k.arc(24, 7, 4, Math.PI * 0.9, Math.PI * 2.1, 2); k.line([[22, 9], [19, 15]], 1.6); k.line([[26, 9], [29, 15]], 1.6);
+    }]
+  }
+};
+function iconCanvas(fn, col) { const c = icon(fn, col); c.style.width = '72px'; c.style.height = '72px'; return c; }
+const MENU_STYLES = {
+  A: { name: '牌卡＋剪影', note: '現在的版型，卡片上方加一張大剪影。改動最小。', cls: '', colA: '#a82b24', colB: '#1c5e48' },
+  B: { name: '暖簾', note: '兩片掛起來的布簾，紅簾＝甲、藍簾＝乙，白色剪影印在布上。最有店面的味道。', cls: 'noren', colA: '#fff8ea', colB: '#fff8ea' },
+  C: { name: '朱印', note: '兩顆圓印章，剪影蓋在印裡。字最少，跟「完納」印章同一系。', cls: 'hanko', colA: '#a82b24', colB: '#1c5e48' },
+  D: { name: '花札', note: '深色花札框、彩色畫面、白色剪影。最醒目，像在抽一張好牌。', cls: 'fuda', colA: '#fff8ea', colB: '#fff8ea' }
+};
+let curPart = 'taiko';
+function renderMenus() {
+  const grid = document.getElementById('menuGrid'); grid.innerHTML = '';
+  const P = PART_ICONS[curPart];
+  Object.entries(MENU_STYLES).forEach(([key, st]) => {
+    const el = document.createElement('div'); el.className = 'opt';
+    el.innerHTML = `<div class="tag"><span>${st.name}</span><b>${key}</b></div>`;
+    const demo = document.createElement('div'); demo.className = 'menu-demo';
+    const card = document.createElement('div'); card.className = `mcard ${st.cls}`;
+    card.innerHTML = `<h3>${P.title}</h3>`;
+    const row = document.createElement('div'); row.className = 'mrow';
+    ['a', 'b'].forEach(k => {
+      const d = P[k]; const pk = document.createElement('div'); pk.className = `mpick ${k}`;
+      const ic = iconCanvas(d[2], k === 'a' ? st.colA : st.colB);
+      if (st.cls === 'noren') { const bar = document.createElement('div'); bar.className = 'bar'; pk.appendChild(bar); const cl = document.createElement('div'); cl.className = 'cloth'; cl.appendChild(ic); cl.insertAdjacentHTML('beforeend', `<b>${d[0]}</b>`); pk.appendChild(cl); pk.insertAdjacentHTML('beforeend', `<span>${d[1]}</span>`); }
+      else if (st.cls === 'hanko') { const seal = document.createElement('div'); seal.className = 'seal'; ic.style.width = ic.style.height = '62px'; seal.appendChild(ic); pk.appendChild(seal); pk.insertAdjacentHTML('beforeend', `<b>${d[0]}</b><span>${d[1]}</span>`); }
+      else if (st.cls === 'fuda') { const art = document.createElement('div'); art.className = 'art'; art.appendChild(ic); pk.appendChild(art); pk.insertAdjacentHTML('beforeend', `<b>${d[0]}</b><span>${d[1]}</span>`); }
+      else { pk.appendChild(ic); pk.insertAdjacentHTML('beforeend', `<b>${d[0]}</b><span>${d[1]}</span>`); }
+      row.appendChild(pk);
+    });
+    card.appendChild(row); demo.appendChild(card); el.appendChild(demo);
+    el.insertAdjacentHTML('beforeend', `<p>${st.note}</p>`);
+    grid.appendChild(el);
+  });
+}
+const sw = document.getElementById('partSwitch');
+[['taiko', '太鼓'], ['gold', '小判砧'], ['omikuji', '御神籤']].forEach(([k, n]) => {
+  const b = document.createElement('button'); b.textContent = `範例：${n}`; if (k === curPart) b.className = 'on';
+  b.onclick = () => { curPart = k; [...sw.children].forEach(x => x.className = x === b ? 'on' : ''); renderMenus(); };
+  sw.appendChild(b);
+});
+renderMenus();
+</script>
+</body>
+</html>
