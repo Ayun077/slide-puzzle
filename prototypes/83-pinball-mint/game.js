@@ -216,7 +216,6 @@
       gems: 80,
       unlockedMarbles: ['brass'],
       equippedMarble: 'brass',
-      marbleRack: ['brass', 'brass', 'brass', 'brass', 'brass'],
       marbleLv: {},
       mainCharms: [],
       unlockedThemes: ['showa'],
@@ -2159,65 +2158,6 @@
   // 這一局有帶就回傳效果值，沒帶回傳 null
   function mainCharmVal(id) { return run && run.mainCharms && run.mainCharms.includes(id) ? MAIN_CHARMS[id].val : null; }
   function marbleById(id) { return MARBLES.find(m => m.id === id) || GIFT_MARBLES.find(m => m.id === id); }
-
-  // ---- 5 珠混裝彈匣（固定順序 ①→⑤ 循環；高階珠每種最多 1 顆，其餘以開元方孔錢補位）----
-  const MARBLE_RACK_SIZE = 5;
-  let marbleRackSlot = 0;
-  function normalizeMarbleRack(rack, unlocked, fallbackId) {
-    const own = new Set(Array.isArray(unlocked) ? unlocked : ['brass']);
-    own.add('brass');
-    const seen = new Set();
-    const out = [];
-    const src = Array.isArray(rack) && rack.length === MARBLE_RACK_SIZE
-      ? rack
-      : [fallbackId || 'brass', 'brass', 'brass', 'brass', 'brass'];
-    for (let i = 0; i < MARBLE_RACK_SIZE; i++) {
-      let id = src[i];
-      if (!id || !own.has(id) || !marbleById(id) || (id !== 'brass' && seen.has(id))) {
-        id = 'brass';
-      }
-      if (id !== 'brass') seen.add(id);
-      out.push(id);
-    }
-    return out;
-  }
-  function getMarbleRack() {
-    save.marbleRack = normalizeMarbleRack(save.marbleRack, save.unlockedMarbles, save.equippedMarble);
-    return save.marbleRack;
-  }
-  function setRackSlot(idx, id) {
-    const rack = getMarbleRack().slice();
-    if (idx < 0 || idx >= MARBLE_RACK_SIZE) return rack;
-    if (id !== 'brass') {
-      const own = save.unlockedMarbles || ['brass'];
-      if (!own.includes(id) || !marbleById(id)) return rack;
-      const oldIdx = rack.indexOf(id);
-      if (oldIdx >= 0 && oldIdx !== idx) {
-        rack[oldIdx] = rack[idx] || 'brass';
-      }
-    }
-    rack[idx] = id;
-    save.marbleRack = normalizeMarbleRack(rack, save.unlockedMarbles, save.equippedMarble);
-    save.equippedMarble = save.marbleRack.find(x => x !== 'brass') || 'brass';
-    return save.marbleRack;
-  }
-  function rackMixBonus(rackIds) {
-    const uniq = new Set((rackIds || []).filter(Boolean)).size;
-    return Math.max(0, (uniq - 1) * 2);
-  }
-  function activeMarbleRack(mode, singleMarble) {
-    if (mode === 'daily' || mode === 'weekly' || mode === 'versus' || (run && run.isLoanerMarble)) {
-      const m = tunedMarble(singleMarble || MARBLES[0]);
-      return [m, m, m, m, m];
-    }
-    return getMarbleRack().map(id => tunedMarble(marbleById(id) || MARBLES[0]));
-  }
-  function nextLaunchMarble(offset = 0) {
-    if (!run) return tunedMarble(marbleById(save.equippedMarble) || MARBLES[0]);
-    const rack = run.marbleRack && run.marbleRack.length ? run.marbleRack : [run.marble];
-    const idx = ((run.launchIdx || 0) + offset) % rack.length;
-    return rack[idx] || run.marble;
-  }
 
   // ---- 彈珠研磨（2026-12-13 使用者拍板：從 0 級開始、最多 3 級，用在主線闖關）----
   // Lv.1、Lv.2 是小補；Lv.3 很貴，但一次把初值、每擊加給、底袋倍率和落袋幣值全部拉上去
@@ -5975,8 +5915,8 @@
             <div class="parlor-counter-item${featureOn('marbles') ? ' tappable' : ''}" id="parlorMarbleItem">
               <span class="med-ring"><canvas id="parlorMarbleCv" width="26" height="26"></canvas></span>
               <div class="parlor-counter-txt">
-                <strong>${(() => { const rk = getMarbleRack(); const uniq = new Set(rk).size; return uniq > 1 ? L(`混裝 ${uniq} 種珠`, `混装 ${uniq} 種`, `${uniq}-Marble Mix`) : T(mObj, 'name'); })()}</strong>
-                <span>${(() => { const rk = getMarbleRack(); const mb = rackMixBonus(rk); return mb > 0 ? L(`異珠共鳴 +$${mb} · 點擊配裝`, `異珠共鳴 +$${mb} · タップで編成`, `Mix +$${mb} · Tap to edit`) : L('已裝備彈珠', '装備中の玉', 'Equipped'); })()}</span>
+                <strong>${T(mObj, 'name')}</strong>
+                <span>${L('已裝備彈珠', '装備中の玉', 'Equipped')}</span>
               </div>
             </div>
             ${regArtInfo ? `
@@ -6001,7 +5941,7 @@
           </div>
           ${claimableQ ? `<button id="parlorFarmBtn" class="enamel-btn secondary hot parlor-quest-btn" type="button">${L(`懸賞可領 +${claimableQ.reward} 錠 ›`, `懸賞受取 +${claimableQ.reward} ›`, `Quest reward +${claimableQ.reward} ›`)}</button>` : ''}
         `;
-        drawMarbleShowa(hero.querySelector('#parlorMarbleCv').getContext('2d'), marbleById(getMarbleRack()[0]) || mObj, 13, 13, 10, false);
+        drawMarbleShowa(hero.querySelector('#parlorMarbleCv').getContext('2d'), mObj, 13, 13, 10, false);
         const pMarbleItem = hero.querySelector('#parlorMarbleItem');
         if (pMarbleItem && featureOn('marbles')) {
           pMarbleItem.addEventListener('click', () => {
@@ -8126,44 +8066,12 @@
     const box = document.createElement('section');
     box.className = 'mbox full-span-card';
     box.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
-    box.innerHTML = '<div class="mbox-rack"></div><div class="mbox-stage"></div><div class="mbox-tray"></div>';
-    const rackEl = box.querySelector('.mbox-rack'), stage = box.querySelector('.mbox-stage'), tray = box.querySelector('.mbox-tray');
+    box.innerHTML = '<div class="mbox-stage"></div><div class="mbox-tray"></div>';
+    const stage = box.querySelector('.mbox-stage'), tray = box.querySelector('.mbox-tray');
     const cells = {};
-    const SLOT_NUMS = ['①', '②', '③', '④', '⑤'];
-    const paintRack = () => {
-      const rack = getMarbleRack();
-      const mb = rackMixBonus(rack);
-      rackEl.innerHTML = `
-        <div class="mbox-rack-head">
-          <span>${L('5 珠混裝彈匣（①→⑤ 輪發 · 同款高階珠限 1 格）', '5玉混装マガジン（①→⑤順発・上級玉は各1枠まで）', '5-Slot Magazine (①→⑤ cycle · 1 per special marble)')}</span>
-          <b class="mbox-mix-badge${mb > 0 ? ' on' : ''}">${mb > 0 ? L(`異珠共鳴 +$${mb}`, `異珠共鳴 +$${mb}`, `Mix +$${mb}`) : L('未混裝 +$0', '単種 +$0', 'Single +$0')}</b>
-        </div>
-        <div class="mbox-slots">${rack.map((id, idx) => {
-          const rm = marbleById(id) || MARBLES[0];
-          return `<button type="button" class="mbox-slot${idx === marbleRackSlot ? ' sel' : ''}" data-slot="${idx}"><em>${SLOT_NUMS[idx]}</em><canvas width="52" height="52"></canvas><span>${escHtml(T(rm, 'name'))}</span></button>`;
-        }).join('')}</div>
-      `;
-      rackEl.querySelectorAll('.mbox-slot').forEach((sb, idx) => {
-        const rm = marbleById(rack[idx]) || MARBLES[0];
-        drawMarbleShowa(sb.querySelector('canvas').getContext('2d'), rm, 26, 26, 20);
-        sb.addEventListener('click', () => {
-          marbleRackSlot = idx;
-          if (cells[rack[idx]] && marbleSel !== rack[idx]) {
-            if (cells[marbleSel]) cells[marbleSel].classList.remove('sel');
-            marbleSel = rack[idx];
-            cells[marbleSel].classList.add('sel');
-          }
-          sfxBrassPin(4);
-          paintRack();
-          paintStage(false);
-        });
-      });
-    };
     const paintStage = roll => {
       const m = list.find(x => x.id === marbleSel);
-      const rack = getMarbleRack();
-      const inSlot = m.id === 'brass' ? (rack[marbleRackSlot] === 'brass' ? marbleRackSlot : -1) : rack.indexOf(m.id);
-      const owned = save.unlockedMarbles.includes(m.id), eq = inSlot === marbleRackSlot;
+      const owned = save.unlockedMarbles.includes(m.id), eq = save.equippedMarble === m.id;
       const lv = marbleLv(m.id), tm = tunedMarble(m, lv);
       // 「?」裡的數值：還能研磨就寫成「現在 → 磨完」，兩邊都是 0 的不列
       const nx = owned && lv < MARBLE_LV_MAX ? tunedMarble(m, lv + 1) : null;
@@ -8190,17 +8098,11 @@
       const acts = stage.querySelector('.mbox-acts');
       const btn = document.createElement('button');
       btn.type = 'button'; btn.className = 'show-btn';
-      const slotTag = SLOT_NUMS[marbleRackSlot];
-      if (eq && m.id === 'brass') {
-        btn.className += ' worn'; btn.textContent = L(`第 ${slotTag} 格使用中`, `${slotTag}枠で使用中`, `In slot ${slotTag}`); btn.disabled = true;
-      } else if (eq) {
-        btn.className += ' worn'; btn.textContent = L(`第 ${slotTag} 格（點此卸下）`, `${slotTag}枠（外す）`, `Slot ${slotTag} (Remove)`);
-        btn.addEventListener('click', () => { setRackSlot(marbleRackSlot, 'brass'); persist(); sfxWoodThud(); renderHub(); });
+      if (eq) {
+        btn.className += ' worn'; btn.textContent = L('使用中', '使用中', 'In use'); btn.disabled = true;
       } else if (owned) {
-        btn.textContent = inSlot >= 0
-          ? L(`移至第 ${slotTag} 格（原 ${SLOT_NUMS[inSlot]}）`, `${slotTag}枠へ移動（現 ${SLOT_NUMS[inSlot]}）`, `Move to ${slotTag}`)
-          : L(`裝入第 ${slotTag} 格`, `${slotTag}枠にセット`, `Equip to ${slotTag}`);
-        btn.addEventListener('click', () => { setRackSlot(marbleRackSlot, m.id); persist(); sfxWoodThud(); renderHub(); });
+        btn.textContent = L('換上', '使う', 'Use');
+        btn.addEventListener('click', () => { save.equippedMarble = m.id; persist(); sfxWoodThud(); renderHub(); });
       } else if (m.gift) {
         btn.className += ' ghost'; btn.textContent = L('累計好禮送', '累計特典', 'Gift only'); btn.disabled = true;
       } else {
@@ -8208,10 +8110,7 @@
         btn.disabled = save.gems < m.price;
         btn.addEventListener('click', () => {
           if (save.gems >= m.price) {
-            save.gems -= m.price; save.unlockedMarbles.push(m.id);
-            const curRack = getMarbleRack();
-            const freeSlot = curRack.indexOf('brass');
-            setRackSlot(freeSlot >= 0 ? freeSlot : marbleRackSlot, m.id);
+            save.gems -= m.price; save.unlockedMarbles.push(m.id); save.equippedMarble = m.id;
             persist(); sfxChinJara(); renderHub();
           }
         });
@@ -8238,15 +8137,13 @@
         acts.appendChild(up);
       }
     };
-    const rackNow = getMarbleRack();
-    if (!list.some(m => m.id === marbleSel)) marbleSel = list.some(m => m.id === rackNow[marbleRackSlot]) ? rackNow[marbleRackSlot] : list[0].id;
+    if (!list.some(m => m.id === marbleSel)) marbleSel = list.some(m => m.id === save.equippedMarble) ? save.equippedMarble : list[0].id;
     list.forEach(m => {
-      const owned = save.unlockedMarbles.includes(m.id), lv = marbleLv(m.id);
-      const slotIdx = m.id === 'brass' ? (rackNow.includes('brass') ? rackNow.indexOf('brass') : -1) : rackNow.indexOf(m.id);
+      const owned = save.unlockedMarbles.includes(m.id), eq = save.equippedMarble === m.id, lv = marbleLv(m.id);
       const b = document.createElement('button');
       b.type = 'button';
       b.className = `mbox-cell${owned ? ' owned' : ''}${m.id === marbleSel ? ' sel' : ''}`;
-      const tag = slotIdx >= 0 ? `<em class="use">${m.id === 'brass' ? L('使用中', '使用中', 'In use') : SLOT_NUMS[slotIdx]}</em>`
+      const tag = eq ? `<em class="use">${L('使用中', '使用中', 'In use')}</em>`
         : owned ? (lv ? `<em class="lv">${'<i></i>'.repeat(lv)}</em>` : '')
         : m.gift ? `<em>${L('好禮', '特典', 'Gift')}</em>`
         : `<em class="${save.gems >= m.price ? 'can' : ''}"><i class="pu ingot"></i>${m.price.toLocaleString()}</em>`;
@@ -8262,7 +8159,6 @@
       cells[m.id] = b;
       tray.appendChild(b);
     });
-    paintRack();
     paintStage(false);
     return box;
   }
@@ -9050,14 +8946,7 @@
 
     if (week) { stage = week.stage; marble = week.marble; week.relics.forEach(r => starterRelics.push(r)); }
 
-    const marbleRack = (mode === 'daily' || mode === 'weekly' || mode === 'versus' || isLoaner)
-      ? [marble, marble, marble, marble, marble]
-      : getMarbleRack().map(id => tunedMarble(marbleById(id) || MARBLES[0]));
-    marble = marbleRack[0];
-    const mixBonus = (mode === 'daily' || mode === 'weekly' || mode === 'versus' || isLoaner)
-      ? 0
-      : rackMixBonus(marbleRack.map(x => x.id));
-    const relicDrops = mode === 'versus' || week ? 0 : (ups.startRelic || 0) + (marbleRack.some(x => x.id === 'shogun') ? 1 : 0);
+    const relicDrops = mode === 'versus' || week ? 0 : (ups.startRelic || 0) + (marble.id === 'shogun' ? 1 : 0);
     for (let rIdx = 0; rIdx < relicDrops; rIdx++) {
       const unpicked = RELICS.filter(r => !starterRelics.includes(r.id) && relicUnlocked(r));
       if (unpicked.length) starterRelics.push(unpicked[Math.floor(Math.random() * unpicked.length)].id);
@@ -9090,9 +8979,9 @@
       t0: Date.now(),
       mode,
       entryFee,
-      stage, marble, marbleRack, mixBonus, launchIdx: 0, theme,
+      stage, marble, theme,
       mutator: pickedMutator,
-      synergyActive: marbleRack.some(x => isMarbleSynergy(stage.ch || 0, x.id)),
+      synergyActive: isMarbleSynergy(stage.ch || 0, marble.id),
       extraLuckyNextWave: 0,
       wave: 0,
       week,
@@ -9103,7 +8992,7 @@
       inventory: inv,
       selectedPeg: 'split',
       wrenchMode: false,
-      wrenchLeft: 1 + (ups.wrenchUses || 0) + (marbleRack.some(x => x.id === 'brass') ? 1 : 0) + craftSetBonus + mutPullBonus,
+      wrenchLeft: 1 + (ups.wrenchUses || 0) + (marble.id === 'brass' ? 1 : 0) + craftSetBonus + mutPullBonus,
       nudgesLeft: mode === 'campaign' && !featureOn('nudge') ? 0 : 2 + (ups.nudgeCap || 0) + ((week && week.rule.nudges) || 0),
       nudgeCd: 0,
       nudgeKickX: 0,
@@ -10142,7 +10031,7 @@
           <div class="side-title">${L('賺金錠秘訣','稼ぎのコツ','Pro Tips')}</div>
           <div class="side-body">
             1. ${L('第壹關免費開台，金錠不足時可隨時重打賺取門票！', '第壱関は無料。金塊が足りない時はいつでも稼げます！', 'Stage 1 is FREE — replay anytime to earn entry fees!')}<br>
-            2. ${L('在「商店 → 彈珠」配置 5 珠混裝彈匣，湊齊多款彈珠可享異珠共鳴加值。', '「売店 → 玉」で5玉混装マガジンを編成すると異珠共鳴ボーナス。', 'Mix different marbles in Shop → Marbles for a Mix Resonance bonus.')}
+            2. ${L('在「商店」升級齒輪改造或研磨彈珠，可大幅提升過關與賺金錠效率。', '「売店」で歯車改造や玉の研磨を進めると突破力が上がります。', 'Upgrade gears or polish marbles in the Shop to boost earnings.')}
           </div>
         </div>
       `;
@@ -10278,16 +10167,14 @@
       });
     }
 
-    const rackKey = `${run.dropsLeft}|${run.launchIdx || 0}|${(run.marbleRack || []).map(x => x.id).join(',')}`;
+    const rackKey = `${run.dropsLeft}|${run.marble.id}`;
     if (marbleRack.dataset.key !== rackKey) {
       marbleRack.dataset.key = rackKey;
       marbleRack.innerHTML = '';
       for (let i = 0; i < run.dropsLeft; i++) {
-        const dm = nextLaunchMarble(i);
         const dot = document.createElement('span');
         dot.className = 'rack-coin';
-        dot.style.background = dm.baseCol;
-        dot.title = T(dm, 'name');
+        dot.style.background = run.marble.baseCol;
         marbleRack.appendChild(dot);
       }
     }
@@ -10477,8 +10364,7 @@
     run.dropsLeft -= 1;
     run.ballsThisWave = (run.ballsThisWave || 0) + 1;
     save.dailyStats.ballsLaunched = (save.dailyStats.ballsLaunched || 0) + 1;
-    const m = run.vs ? vsMarble(owner) : nextLaunchMarble(0);
-    if (!run.vs) run.launchIdx = (run.launchIdx || 0) + 1;
+    const m = run.vs ? vsMarble(owner) : run.marble;
     const speedY = -(1020 + power * 580);
 
     const makeBall = (dy) => ({
@@ -10487,10 +10373,8 @@
       vx: 0,
       vy: speedY,
       owner,
-      marble: m,
       r: m.r,
       val: m.baseVal
-        + (run.vs ? 0 : (run.mixBonus || 0))
         + Math.floor((run.stage && run.stage.ch ? run.stage.ch : 0) * 1.5)
         + (run.eventBaseValBonus || 0)
         + kobanAdd
@@ -10654,7 +10538,7 @@
     const discLv = upNow().discountDraft || 0;
     const raw = 40 + run.rerollsUsed * (discLv >= 2 ? 15 : 30);
     let cost = Math.max(5, Math.round(raw * Math.pow(0.5, discLv)));
-    if (run.marbleRack ? run.marbleRack.some(x => x.id === 'shogun') : (run.marble && run.marble.id === 'shogun')) cost = Math.max(5, Math.round(cost * 0.5));
+    if (run.marble && run.marble.id === 'shogun') cost = Math.max(5, Math.round(cost * 0.5));
     if (run.mutator && run.mutator.id === 'penny_pincher') cost = Math.max(5, Math.round(cost * 0.5));
     return cost;
   }
@@ -14356,8 +14240,7 @@
     const craftSetBonus = hasArtifactSet('craft') ? 1 : 0;
     const mutPullBonus = (run.mutator && run.mutator.id === 'craftsman_day') ? 1 : 0;
     const mutTulipBonus = (run.mutator && run.mutator.id === 'tulip_bloom') ? 2 : (run.mutator && run.mutator.id === 'lucky_wind') ? 1 : 0;
-    run.launchIdx = 0;
-    run.wrenchLeft = 1 + (upNow().wrenchUses || 0) + ((run.marbleRack ? run.marbleRack.some(x => x.id === 'brass') : run.marble.id === 'brass') ? 1 : 0) + craftSetBonus + mutPullBonus + relicLv('kugi_nuki');
+    run.wrenchLeft = 1 + (upNow().wrenchUses || 0) + (run.marble.id === 'brass' ? 1 : 0) + craftSetBonus + mutPullBonus + relicLv('kugi_nuki');
     run.pegs.forEach(p => { if (p.pulled) p.pulled = false; }); // 拔掉的細釘下一波復原
     run.saisenPot = run.pegs.some(q => q.type === 'saisen' && brB(q)) ? Math.floor((run.saisenPot || 0) / 2) : 0;
     run.boardEv = null;
@@ -14502,10 +14385,7 @@
           const pickId = pool[Math.floor(Math.random() * pool.length)];
           const mObj = MARBLES.find(x => x.id === pickId);
           if (mObj) {
-            const tm = tunedMarble(mObj);
-            run.marble = tm;
-            run.marbleRack = [tm, tm, tm, tm, tm];
-            run.mixBonus = 0;
+            run.marble = tunedMarble(mObj);
             run.eventBillMult = 1.10;
             addPopup(CHUTE_X / 2, 170, `${L('秘藏急援：','秘蔵貸与：','SECRET: ')}${T(mObj, 'name')}!`, '#a82b24');
           }
@@ -15014,7 +14894,6 @@
             for (let cIdx = 0; cIdx < countNew; cIdx++) {
               run.balls.push({
                 owner: b.owner || 0,
-                marble: b.marble,
                 x: b.x + (cIdx === 0 ? 6 : -6), y: b.y,
                 vx: -b.vx * 0.85 + (cIdx === 0 ? 75 : -75), vy: b.vy,
                 r: b.r, val: cloneVal, combos: b.combos, splitUsed: true, thin: true, nudgeN: b.nudgeN || 0, hasRecycle: b.hasRecycle, recycleLeft: b.recycleLeft ? 1 : 0, recycleBonus: b.recycleBonus || 0, recycleUsed: b.recycleUsed || 0,
@@ -15617,9 +15496,6 @@
           run.vs.ctx = b.owner || 0;
           m = vsMarble(run.vs.ctx);
           run.synergyActive = !!run.vs.syn[run.vs.ctx];
-        } else {
-          m = b.marble || run.marble;
-          run.synergyActive = isMarbleSynergy(run.stage.ch || 0, m.id);
         }
         if (!b.inPlay) {
           const pwr = b.launchPower || 0.5;
@@ -16427,7 +16303,7 @@
   function renderPlay() {
     if (!run) return;
     const th = run.theme;
-    const m = run.vs ? vsMarble(1) : nextLaunchMarble(0);
+    const m = run.marble;
     const boss = currentBoss();
 
     ctx.clearRect(0, 0, canvas.width, H);
@@ -16881,8 +16757,7 @@
         b.trail.forEach((pt, idx) => { if (idx === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
         ctx.stroke();
       }
-      const bm = run.vs ? versusMarbleSkin(m, b.owner || 0) : (b.marble || m);
-      drawMarbleShowa(ctx, bm, b.x, b.y, b.r, b.hasRecycle);
+      drawMarbleShowa(ctx, run.vs ? versusMarbleSkin(m, b.owner || 0) : m, b.x, b.y, b.r, b.hasRecycle);
       if (run.vs) { drawVsOwnerRing(ctx, b.owner || 0, b.x, b.y, b.r); drawVsCrest(ctx, vsCos(b.owner || 0).crest, b.x, b.y, b.r); }
     });
     if (run.vs) drawVsPowerBars(ctx);
@@ -18090,7 +17965,6 @@
       get save() { return save; },
       // 闖關模擬（逐關平衡檢查用）
       startStage, stepPhysics, launchFromPlunger, STAGES, stageEntryFee, failRefund, stage0FarmReward,
-      MARBLES, setRackSlot, getMarbleRack, rackMixBonus, activeMarbleRack, nextLaunchMarble, normalizeMarbleRack,
       coachPlaced, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
       RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, nudgeCabinet, NUDGE_COST, TILT_KEEP, SPLIT_SHARE, LINK_D, LINK_MUL, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, CHAPTER_STORY, CHAPTER_TALK, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, chainLand, checkWaveAdvance,
