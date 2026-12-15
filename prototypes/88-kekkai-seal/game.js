@@ -53,7 +53,7 @@
     {
       id: 'katashiro', name: '身代紙人', cost: 120, base: 3, field: true,
       short: '擋一次失誤',
-      desc: '先掛在盤面上。下一次結界發動失敗由紙人替你受：不算失誤——主線保住「一次封好」的獎勵、每日保住朱印、夜巡不扣靈火。'
+      desc: '先掛在盤面上。下一次結界發動失敗由紙人替你受：不算失誤——每日保住朱印、夜巡不扣靈火。'
     },
     {
       id: 'kagami', name: '照膽鏡', cost: 70, base: 5, field: true,
@@ -2885,7 +2885,9 @@
     tipQueue = [];
     const story = isStoryMode();
     appShell.classList.toggle('is-drill', isDrill());
-    // 前幾話先不擺記號筆與道具，畫面上只留學規則要用的東西
+    // 主線失誤不扣靈火、可以一直重試，用不到道具；每日、夜巡、百鬼委託才擺出來
+    appShell.classList.toggle('no-items', story);
+    // 前幾話先不擺記號筆，畫面上只留學規則要用的東西
     appShell.classList.toggle('is-early', story && clearedSet.size < 4);
     if (isDrill()) return;
     if (story && currentLevelIdx === 0 && !seenFlag(TUTORIAL_SEEN_KEY)) coachLv = 1;

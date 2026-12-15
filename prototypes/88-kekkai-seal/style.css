@@ -8272,7 +8272,8 @@ html[data-lang="en"] .yokai-rule-copy b { margin-right: 0.35em; }
 /* 新手教學：練習關只留盤面、說明與「結界發動」 */
 .app-shell .tut-msg { font-size: 14.5px; line-height: 1.55; }
 .app-shell.has-coach .cat-dialogue-bar,
-.app-shell.is-early :is(.brush-switch, #itemBtn),
+.app-shell.is-early .brush-switch,
+.app-shell.no-items #itemBtn,
 .app-shell.is-drill :is(.toolbar-upper, #hintBtn, .stage-subtitle, .status-pill) { display: none; }
 .app-shell .tutorial-coach { min-height: 106px; }
 .app-shell.is-early .tap-legend { margin: 0 auto; }
