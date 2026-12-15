@@ -218,13 +218,9 @@
       plankWall() + lamp(180) + floorBoards() + shell(128, G - 9, 48, 0) +
       person(62, "crouch") + person(92, "crouch") + person(250, "crouch", { flip: true }),
     // 權杖三：磨出來的序號
-    "w04_uxo_anvil:w04_2": () => {
-      let flakes = "";
-      [[214, 86], [222, 80], [230, 88], [208, 78], [236, 82], [218, 72]].forEach(([x, y]) => (flakes += `<rect x="${x}" y="${y}" width="3" height="3" fill="${INK}" transform="rotate(30 ${x} ${y})"/>`));
-      return plankWall() + lamp(180) + floorBoards() + bench(140, 120) + shell(156, G - 44, 52, 0) +
-        `<rect x="204" y="${G - 56}" width="14" height="10" fill="${INK}"/><circle cx="212" cy="${G - 44}" r="7" fill="none" stroke="${INK}" stroke-width="3"/>` +
-        flakes + person(252, "work", { flip: true }) + person(50, "stand") + person(96, "urge");
-    },
+    "w04_uxo_anvil:w04_2": () =>
+      plankWall() + lamp(180) + floorBoards() + bench(140, 120) + shell(156, G - 44, 52, 0) +
+      person(282, "stand") + person(50, "stand") + person(96, "urge"),
     // 寶劍七：宵夜賭局
     "s07_airbag_seat:step1": () =>
       plankWall() + lamp(200) + floorBoards() + battery(270) +

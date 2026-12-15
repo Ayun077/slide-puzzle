@@ -11,8 +11,11 @@
         },
         nodes: {
           "step1": {
-            title: "The Seized Hubcap in the Dark",
-            desc: "Flat tire on a dark road, no hammer, and a rusted hubcap. Your friend points at your 9mm pistol: \"Whack it with the grip!\"",
+            title: "Flat Tire, No Hammer",
+            ask: "What did they hit the hubcap with?",
+            decoys: ["The boots: kick it until it gives up", "The spare: let tires settle tire business"],
+            truthLabel: "The gun: held by the barrel, it's hammer-shaped",
+            desc: "A flat tire in the middle of nowhere, at night, and the hubcap is jammed. There's no hammer in the car, just a handgun, a pair of hiking boots and the spare tire.",
             caption: "Dark country road / Rusted wheel cover stuck fast",
             choices: [
               "Hammering with a gun feels wrong; borrow a hiking boot and kick it",
@@ -20,8 +23,11 @@
             ]
           },
           "step2": {
-            title: "Crouched by the Tire",
-            desc: "Gripping the barrel, you line the grip up with the rim. The angle is awkward and the muzzle happens to face you. The safety is on, and your finger is nowhere near the trigger.",
+            title: "A Slightly Awkward Angle",
+            ask: "What did they do before swinging?",
+            decoys: ["Shoot the wheel once to loosen it up", "Close their eyes, in case of metal chips"],
+            truthLabel: "Check the safety's on, then hit it hard",
+            desc: "They crouch by the wheel with both hands around the barrel and line up the grip. It's still loaded, and the muzzle happens to point at them.",
             caption: "Crouched by the wheel / Grip raised for a heavy swing",
             choices: [
               "Forget it; pay for a night tow truck",
@@ -51,8 +57,8 @@
             science: "When you swing a pistol by the barrel, the only direction the muzzle can point is right back at the swinger."
           },
           "#157": {
-            title: "Gripped the barrel to hammer the rim with a loaded pistol, firing into yourself",
-            outcome: "You grabbed the barrel with both hands and swung the metal grip down on the stuck hubcap. The shock of the very first strike tripped the firing pin, sending a point-blank round straight through your chest while your passenger watched in stunned silence.",
+            title: "The Hubcap Stayed On",
+            outcome: "The gun went off on the first swing and the bullet went through their chest. The hubcap never budged.",
             sync: {
               label: "100% Historical Sync",
               note: "Reversed a loaded handgun to use as a hammer against a hard wheel rim or window."
@@ -71,8 +77,11 @@
         },
         nodes: {
           "step1": {
-            title: "漆黒の路肩と固着したホイール",
-            desc: "夜道でパンクしハンマーもない。助手席の友人が9ミリ拳銃を指差し「グリップで叩け！」と急かす。",
+            title: "荒野でパンク、金づちなし",
+            ask: "何でホイールカバーを叩いた？",
+            decoys: ["登山靴。降参するまで蹴り続ける", "スペアタイヤ。タイヤの事はタイヤに任せる"],
+            truthLabel: "拳銃。銃身を握れば形は金づちだ",
+            desc: "夜中の荒野でパンク。ホイールカバーが固まって外れない。車に金づちはなく、あるのは拳銃、登山靴、スペアタイヤだけ。",
             caption: "郊外の夜道・ホイールカバーが錆びついて外れない",
             choices: [
               "銃で叩くのはまずい気がする、登山靴を借りて蹴る",
@@ -80,8 +89,11 @@
             ]
           },
           "step2": {
-            title: "タイヤの前にしゃがんで",
-            desc: "銃身を握りグリップをホイールに合わせる。角度が窮屈で、銃口は自分の方を向いている。安全装置はオン、指も引き金から遠い。",
+            title: "ちょっと変な角度",
+            ask: "叩く前に何をした？",
+            decoys: ["先に一発撃ち、ホイールを緩めた", "鉄くずが入らないよう目を閉じた"],
+            truthLabel: "安全装置を確かめ、思いきり叩いた",
+            desc: "タイヤの前にしゃがみ、両手で銃身を握って狙いを定めた。弾は入ったままで、銃口はちょうど自分を向いている。",
             caption: "タイヤの前でしゃがみ・グリップを振り上げる",
             choices: [
               "諦めて夜間レッカーを呼ぶ",
@@ -111,8 +123,8 @@
             science: "グリップで物を叩こうと銃身を握れば、銃口が向く先はほぼ確実に自分自身になる。"
           },
           "#157": {
-            title: "銃身を握って実弾入り拳銃で叩き、暴発して自分を撃った",
-            outcome: "両手で銃身を握り、金属グリップを固着したホイールキャップへ力任せに叩きつけた。最初の一撃の激しい振動が撃針を直撃し、至近距離から放たれた弾丸が胸を貫通。助手席の友人は呆然と立ち尽くした。",
+            title: "ホイールカバーは無事",
+            outcome: "最初の一撃で銃が暴発し、弾が胸を貫いた。ホイールカバーは外れなかった。",
             sync: {
               label: "歴史シンクロ率 100%",
               note: "装填済みの拳銃を逆手に持ち、ハンマーとして硬いホイールや窓を強打した。"
@@ -133,8 +145,11 @@
         },
         nodes: {
           "step1": {
-            title: "The Overgrown Front Hedge",
-            desc: "Your chest-high hedge is overgrown, and landscapers charge a fortune. Your neighbor brags he trimmed his by hoisting a running push mower.",
+            title: "The Mower and the Hedge",
+            ask: "What was the money-saving idea?",
+            decoys: ["Flatten the hedge until it counts as lawn", "Drive the mower off the roof onto the hedge"],
+            truthLabel: "Lift the mower; a hedge is just taller lawn",
+            desc: "The front hedge is chest-high, and a gardener wants 3,000 to trim it. They don't own hedge clippers. They do own a lawn mower.",
             caption: "Front lawn / Wheeled lawnmower engine roaring",
             choices: [
               "Shut it off and rent a trimmer",
@@ -142,8 +157,11 @@
             ]
           },
           "step2": {
-            title: "The Mower at Waist Height",
-            desc: "You and a friend hoist the mower to waist height. The engine roars; it's heavier than expected and keeps pulling to one side. The hedge top is right there; one sweep should do it.",
+            title: "The Mower Leaves the Ground",
+            ask: "How did they start trimming?",
+            decoys: ["Let go on three and let it fall to work", "Raise it overhead and lower it on top"],
+            truthLabel: "Swing it across the hedge; one pass will do",
+            desc: "With a neighbor on the other side, they lift the running mower to waist height. It's heavier than expected and keeps tipping to one side.",
             caption: "By the hedge · Two people hoisting the mower",
             choices: [
               "Arms giving out; call stop, let go and step back",
@@ -173,8 +191,8 @@
             science: "A high-speed steel blade in midair behaves like a gyroscope, fighting every angle change with more force than human wrists can hold."
           },
           "#160": {
-            title: "Lifted a running lawnmower to trim a hedge; lost balance and got cut",
-            outcome: "To save on a gardener's bill, you and your friend hoisted the running mower to hedge height. The moment the blade bit into a thick branch, violent kickback pitched the machine inward, sending the steel edge straight into a major artery.",
+            title: "Three Thousand Saved",
+            outcome: "The blade caught a thick branch and the mower flipped onto them. The hedge was half done. They could not be saved.",
             sync: {
               label: "100% Historical Sync",
               note: "Hoisted a running wheeled lawnmower to chest height and swung it sideways."
@@ -193,8 +211,11 @@
         },
         nodes: {
           "step1": {
-            title: "伸び放題の前庭の生垣",
-            desc: "胸高の生垣を業者に頼むと高い。隣人は「芝刈り機を持ち上げて振れば10分だ」と笑う。",
+            title: "芝刈り機と生け垣",
+            ask: "どんな節約術を思いついた？",
+            decoys: ["生け垣を全部倒す。そうすれば芝生になる", "屋根から芝刈り機で生け垣へ走り下りる"],
+            truthLabel: "芝刈り機を持ち上げる。生け垣は高い芝生だ",
+            desc: "前庭の生け垣が胸の高さまで伸びた。業者に頼めば三千元。刈り込みばさみはなく、あるのは芝刈り機だけ。",
             caption: "前庭の芝生・手押し式芝刈り機のエンジンが唸る",
             choices: [
               "止めて専用トリマーを借りに行く",
@@ -202,8 +223,11 @@
             ]
           },
           "step2": {
-            title: "腰まで持ち上げた芝刈り機",
-            desc: "二人で芝刈り機を腰まで持ち上げる。エンジンが唸り、思ったより重く片側へ傾き続ける。生け垣の天辺は目の前、一振りで済みそう。",
+            title: "芝刈り機、宙に浮く",
+            ask: "どうやって刈り始めた？",
+            decoys: ["三つ数えて手を放し、落ちながら刈らせる", "頭上に掲げ、上からゆっくりかぶせる"],
+            truthLabel: "抱えたまま生け垣を横に払う。一回で済む",
+            desc: "隣人と両側から、動いている芝刈り機を腰まで持ち上げた。思ったより重く、片側へ傾いてばかりいる。",
             caption: "生け垣の前・二人がかりで芝刈り機を持ち上げる",
             choices: [
               "腕がもたない、止めろと叫んで手を離し下がる",
@@ -233,8 +257,8 @@
             science: "空中で高速回転する刃はジャイロスコープのように姿勢変化に逆らい、人間の腕力では抑えきれない。"
           },
           "#160": {
-            title: "稼働中の芝刈り機を持ち上げて生垣を刈り、バランスを崩して反撃された",
-            outcome: "造園業者の工賃を浮かせるため、二人で稼働中の芝刈り機を生垣の高さまで掲げた。太い枝に刃が噛んだ瞬間の激しいキックバックで機体が内側に滑り落ち、高速回転する鋼刃が動脈を切り裂いた。",
+            title: "三千元の節約",
+            outcome: "刃が太い枝に引っかかり、機械ごと体の上へ倒れてきた。生け垣は半分だけ。助からなかった。",
             sync: {
               label: "歴史シンクロ率 100%",
               note: "エンジンを切らないまま車輪付き芝刈り機を胸の高さで横に振った。"
@@ -255,8 +279,11 @@
         },
         nodes: {
           "step1": {
-            title: "Entering the Gorge Viaduct",
-            desc: "The scenic train hits a canyon curve as riders open windows to film. Your friend nudges you: \"Lean out and frame the locomotive!\"",
+            title: "The Canyon Outside",
+            ask: "How did they deal with the reflection?",
+            decoys: ["Swing the camera out the window on a belt", "Hang outside while a friend holds their feet"],
+            truthLabel: "Open the vent; put head and camera outside",
+            desc: "A sightseeing train enters a canyon and the whole car is taking photos. At this seat there's a pane of glass in the way, and every shot has a reflection.",
             caption: "Scenic train / Front-row passengers sliding windows open",
             choices: [
               "Not leaning out: shade the glare with a jacket and shoot through the glass",
@@ -264,8 +291,11 @@
             ]
           },
           "step2": {
-            title: "Almost the Full Panorama",
-            desc: "The wind is fierce but the view is perfect—locomotive and canyon both in frame. Your companion says, \"Lean out a bit more and you'll get the whole train!\"",
+            title: "Missing the Back Half",
+            ask: "How did they fit the whole train in?",
+            decoys: ["Climb out and take a few steps back", "Toss the camera to someone in the next car"],
+            truthLabel: "Lean out to the shoulders and look back",
+            desc: "Strong wind, great view. The engine and the canyon are in the frame. Only the back half of the train is missing.",
             caption: "At the vent window · Your companion holding up a phone",
             choices: [
               "Reluctantly pull back and shoot through the window",
@@ -295,8 +325,8 @@
             science: "Railway clearance gauges are calculated for the width of the carriage, never for an extra twenty centimeters of skull."
           },
           "#163": {
-            title: "Leaned out of a speeding scenic train for a photo and struck a trackside gantry",
-            outcome: "Calling back to your friend to hit record, you leaned your entire head out into the rushing wind to frame the shot. As the train rounded the bridge switch, a steel signal pillar less than fifteen centimeters from the coach wall met your skull in a tenth of a second.",
+            title: "The Signal Post Didn't Move",
+            outcome: "They turned back to call to a friend. A signal post stood fifteen centimeters from the train, and they never saw it. They died at the scene.",
             sync: {
               label: "100% Historical Sync",
               note: "Extended head and upper torso out of a moving train window for a photo."
@@ -315,8 +345,11 @@
         },
         nodes: {
           "step1": {
-            title: "渓谷の鉄橋へ差し掛かる車両",
-            desc: "列車が渓谷のカーブに入り、前席が窓を開け始めた。同行者が「顔を出して撮って！」と急かす。",
+            title: "窓の外の渓谷",
+            ask: "反射をどうやって解決した？",
+            decoys: ["カメラをベルトに結び、窓の外で振り回す", "友人に足を持たせ、窓の外にぶら下がる"],
+            truthLabel: "小窓を開け、頭とカメラを外へ出した",
+            desc: "観光列車が渓谷に入り、車両中が写真を撮っている。この席はガラス越しで、どの写真にも反射が写り込む。",
             caption: "観光列車・前方の乗客が次々と窓を開ける",
             choices: [
               "顔は出したくない、上着で反射を遮って窓越しに撮る",
@@ -324,8 +357,11 @@
             ]
           },
           "step2": {
-            title: "あと少しの全景",
-            desc: "風は強いが眺めは最高。機関車も峡谷も画面に収まっている。連れが言う。「もう少し出れば編成全体が撮れるぞ！」",
+            title: "後ろ半分が足りない",
+            ask: "どうやって列車全体を入れた？",
+            decoys: ["窓枠を踏んで外に立ち、数歩下がった", "後ろの車両の人へカメラを投げて託した"],
+            truthLabel: "肩まで乗り出し、後ろを向いて撮った",
+            desc: "風は強く、眺めは最高。先頭車両と渓谷は入った。足りないのは列車の後ろ半分だけ。",
             caption: "小窓のそば・連れがスマホを構えて待つ",
             choices: [
               "未練を残して身を引っ込め、窓越しに撮る",
@@ -355,8 +391,8 @@
             science: "鉄道の建築限界は車両の幅を基準に設計されており、外に飛び出した20センチの頭部の余裕などない。"
           },
           "#163": {
-            title: "高速観光列車の窓から顔を出して撮影し、線路脇の架線柱に激突した",
-            outcome: "同行者に動画を撮るよう叫び、風を切って頭ごと窓の外へ乗り出した。列車が橋梁の分岐器を高速で通過した瞬間、車体から15センチも離れていない鋼鉄の信号柱が0.1秒で正面から激突した。",
+            title: "信号柱はよけなかった",
+            outcome: "振り返って友人に声をかけた。線路脇の信号柱は車体からわずか十五センチ。気づかなかった。その場で死亡。",
             sync: {
               label: "歴史シンクロ率 100%",
               note: "高速走行中の列車から頭部と上半身を窓外へ乗り出して撮影した。"
@@ -377,8 +413,11 @@
         },
         nodes: {
           "step1": {
-            title: "The Stalled, Stuffy Cab",
-            desc: "The elevator stalls between floors 5 and 6. Coworkers pry a half-meter gap, scramble out, and reach back: \"Skip the fire crew—crawl!\"",
+            title: "Stuck at Five and a Half",
+            ask: "What did the third one do first?",
+            decoys: ["Jump hard to bounce it up to six", "Climb on the roof and pull the cable"],
+            truthLabel: "Put their head out; if it fits, the rest will",
+            desc: "The elevator is stuck between floors, its doors pried half a meter open. Two coworkers have already climbed out. The fire crew is on its way, and there's a meeting soon.",
             caption: "Office elevator / Pried doors revealing half a hallway",
             choices: [
               "Not daring that gap: sit cross-legged and wait for the firefighters",
@@ -386,8 +425,11 @@
             ]
           },
           "step2": {
-            title: "The Hallway Carpet Right There",
-            desc: "Two people have already crawled out safely and the hallway carpet is right in front of you. You don't want to be the last one stuck inside.",
+            title: "The Carpet Is Right There",
+            ask: "How did they leave the elevator?",
+            decoys: ["Back out rear first, to duck in if needed", "Lie across the doorway to hold the door"],
+            truthLabel: "Crawl out; a broken elevator can't move",
+            desc: "The hallway carpet is right in front of them. The meeting is starting, and nobody wants to be the last one stuck inside.",
             caption: "Half-open elevator doors · The hallway right ahead",
             choices: [
               "Sit back down alone and stew until the firefighters come",
@@ -417,8 +459,8 @@
             science: "The classic fatal elevator accident happens at the exact moment power returns while a passenger is half-in, half-out."
           },
           "#166": {
-            title: "Tried to crawl out of a stalled elevator between floors and was crushed on restart",
-            outcome: "With the bright hallway right in front of you, missing the big meeting felt worse than waiting. Just as your torso cleared the carpet and your waist straddled the threshold, the safety circuit reset and the cab shot upward.",
+            title: "The Elevator Was Fixed",
+            outcome: "They were halfway out when the power came back and the car started up. The meeting was one person short.",
             sync: {
               label: "100% Historical Sync",
               note: "Climbed through a half-suspended elevator gap without confirmed power lockout."
@@ -437,8 +479,11 @@
         },
         nodes: {
           "step1": {
-            title: "蒸し暑く停止したエレベーター内",
-            desc: "5階半で停止した扉を同僚が50センチこじ開け、先に這い出して「消防を待たず早く出ろ！」と叫ぶ。",
+            title: "五階半で止まった",
+            ask: "まず何をした？",
+            decoys: ["中で思いきり跳ね、六階まで上げようとした", "天井に登り、自分でロープを引いた"],
+            truthLabel: "隙間に頭を出す。頭が通れば体も通る",
+            desc: "エレベーターが階の途中で停止し、扉は五十センチこじ開けられている。同僚二人はもう脱出した。消防隊は向かっている途中で、このあと会議がある。",
             caption: "オフィスビル・こじ開けられた扉の先に廊下が見える",
             choices: [
               "あの隙間をくぐる気になれない、あぐらをかいて消防を待つ",
@@ -446,8 +491,11 @@
             ]
           },
           "step2": {
-            title: "目の前の廊下の絨毯",
-            desc: "すでに二人が無事に這い出た。廊下の絨毯は目の前だ。最後まで閉じ込められる一人にはなりたくない。",
+            title: "目の前のじゅうたん",
+            ask: "どうやって外へ出た？",
+            decoys: ["お尻から出る。何かあれば引っ込めやすい", "入口に横たわり、ついでに扉を押さえる"],
+            truthLabel: "床に手をついて這い出す。壊れた物は動かない",
+            desc: "廊下のじゅうたんは目の前。会議の時間だ。最後まで閉じ込められた一人にはなりたくない。",
             caption: "半開きの扉・廊下はすぐそこ",
             choices: [
               "ひとり座り直し、蒸し暑い中で消防を待つ",
@@ -477,8 +525,8 @@
             science: "故障エレベーターの死亡事故で最も多いのは、体が半分外に出た瞬間に電源が復旧するパターンだ。"
           },
           "#166": {
-            title: "階間で停止したエレベーターから強引に這い出し、再起動したかごに挟まれた",
-            outcome: "明るく広い廊下を前に、大事な会議に遅れるわけにはいかないと思ってしまった。上半身が廊下に出て腰が敷居に挟まった瞬間、保護回路が予期せず再起動し、かごが猛スピードで上昇した。",
+            title: "エレベーターは直った",
+            outcome: "半分まで這い出たところで、突然動き出して上へ昇った。会議は一人足りなかった。",
             sync: {
               label: "歴史シンクロ率 100%",
               note: "電源遮断を確認せず、宙吊りのエレベーター扉の隙間から這い出して脱出しようとした。"
@@ -499,8 +547,11 @@
         },
         nodes: {
           "step1": {
-            title: "A Gust Across the Tarmac",
-            desc: "A gust blows your cap two meters inside the red line ahead of an idling jet engine. A coworker yells: \"Roll call—grab it!\"",
+            title: "The Hat and the Engine",
+            ask: "How did they go after the cap?",
+            decoys: ["Throw a wrench to pin the cap down", "Cast their jacket like a fishing net"],
+            truthLabel: "Cross the line crouched; wind hits tall people",
+            desc: "On the tarmac, a gust blows a worker's cap over the red line. It lands two meters from a running jet engine. The supervisor is about to take roll call.",
             caption: "Airport apron / Airliner idling just beyond the red safety line",
             choices: [
               "Accept the roll-call trouble: forget the cap and buy a new one tomorrow",
@@ -508,8 +559,11 @@
             ]
           },
           "step2": {
-            title: "The Cap an Arm's Length Away",
-            desc: "The cap lies an arm's length away and the engine sounds no louder than before. You just want it back before the supervisor notices.",
+            title: "One Arm Away",
+            ask: "How did they cover the last step?",
+            decoys: ["Sit and hook it with a foot", "Stand at the intake to shield the cap"],
+            truthLabel: "Dash in, grab, run; the engine can't react",
+            desc: "The cap is an arm's length off, and the engine sounds the same as before. They look back. No supervisor yet.",
             caption: "By the red line · The cap just out of reach",
             choices: [
               "Crawl back behind the line and take the scolding",
@@ -539,8 +593,8 @@
             science: "Once inside a turbofan's intake cone, shoe traction against asphalt stands zero chance."
           },
           "#169": {
-            title: "Crossed the safety line to grab a hat and was ingested by the jet intake",
-            outcome: "You figured a quick dash and grab wouldn't delay ground ops. The moment you bent down and reached out, the idling jet's intake vortex lifted you clean off the tarmac and pulled you straight into the titanium fan blades.",
+            title: "One Short at Roll Call",
+            outcome: "The moment they bent down, their feet left the ground. The engine took the cap and its owner. They died at the scene.",
             sync: {
               label: "100% Historical Sync",
               note: "Ignored the painted safety line and entered the intake hazard zone of a running jet engine."
@@ -559,8 +613,11 @@
         },
         nodes: {
           "step1": {
-            title: "突風が吹き抜ける駐機場",
-            desc: "横風で帽子がエンジン前2メートルの赤線内に飛んだ。同僚が「点呼前だ、今のうちに拾え！」と叫ぶ。",
+            title: "帽子がエンジンの前へ",
+            ask: "どうやって取りに行った？",
+            decoys: ["レンチを投げ、まず帽子を押さえる", "上着を投網にして、帽子をすくい取る"],
+            truthLabel: "身を低くして赤線を越える。風は高い所だけ",
+            desc: "駐機場で、風が作業帽を赤線の向こうへ飛ばした。落ちたのは、動いているジェットエンジンの二メートル前。もうすぐ上司の点呼だ。",
             caption: "駐機場・赤い警戒線の向こうで旅客機がエンジン始動中",
             choices: [
               "点呼で叱られても仕方ない、帽子は諦めて明日買い直す",
@@ -568,8 +625,11 @@
             ]
           },
           "step2": {
-            title: "腕一本先の帽子",
-            desc: "帽子は腕を伸ばせば届きそうな所にある。エンジン音はさっきと変わらない。主任に気づかれる前に拾ってしまいたい。",
+            title: "あと腕一本",
+            ask: "最後の一歩をどうした？",
+            decoys: ["座って足で引っかける。足なら吸われにくい", "吸気口の前に立ち、帽子の風よけになる"],
+            truthLabel: "駆け寄って取って逃げる。エンジンより速く",
+            desc: "帽子まで腕一本。エンジン音はさっきと同じだ。振り返ると、上司はまだ来ていない。",
             caption: "駐機場の赤線際・帽子は腕一本先",
             choices: [
               "伏せて赤線の外へ戻り、叱られる",
@@ -599,8 +659,8 @@
             science: "ターボファンの気流コーンに入れば、人間の靴底の摩擦力などアスファルトに全く歯が立たない。"
           },
           "#169": {
-            title: "ジェット機吸気口の前でラインを越えて帽子を拾い、吸い込まれた",
-            outcome: "屈んでサッと掴んで戻れば作業の邪魔にならないと思った。腰を曲げて手を伸ばした瞬間、アイドリング中の吸気流があなたを地面から引き剥がし、高速回転するチタン合金ファンブレードの中へ一瞬で巻き込んだ。",
+            title: "点呼に一人足りない",
+            outcome: "かがんだ瞬間、体が地面から浮いた。帽子と一緒にエンジンへ吸い込まれ、その場で死亡。",
             sync: {
               label: "歴史シンクロ率 100%",
               note: "路面の安全警戒線を無視し、稼働中のジェットエンジン吸気危険区域に立ち入った。"
@@ -621,8 +681,11 @@
         },
         nodes: {
           "step1": {
-            title: "The Thick Oak Limb",
-            desc: "Six meters up on a thick oak limb, the homeowner yells to hurry. Straddling the branch, sawing inward toward the trunk feels easiest.",
+            title: "The Branch Blocking the Sun",
+            ask: "How did they go about cutting it?",
+            decoys: ["Jump on the far end until it snaps", "Tie themselves to the branch; safety first"],
+            truthLabel: "Sit on it and saw between them and the trunk",
+            desc: "A homeowner hires someone to cut an oak branch that blocks the light. It's six meters up. They've brought a chainsaw.",
             caption: "Six meters up / Straddling the thick limb with a chainsaw",
             choices: [
               "Climb down and set up a long ladder, an hour lost",
@@ -630,8 +693,11 @@
             ]
           },
           "step2": {
-            title: "Two-Thirds Through",
-            desc: "The chainsaw is two-thirds in—a few more seconds and you're done. The homeowner checks his watch below: \"Almost done?\"",
+            title: "One Third to Go",
+            ask: "How did they handle the last third?",
+            decoys: ["Scoot outward and let their weight help", "Ask the owner to stand below and catch"],
+            truthLabel: "Finish in one go; then they can come down",
+            desc: "The saw is two thirds of the way through. Down below, the homeowner checks their watch. \"Nearly done?\"",
             caption: "Up the tree · The homeowner checking his watch",
             choices: [
               "Knowing it'll take longer, stop the saw and hug the trunk to think",
@@ -661,8 +727,8 @@
             science: "Slapstick cartoon gags look funny on screen; in real life, six meters of gravitational acceleration awaits below."
           },
           "#172": {
-            title: "Sawed off the branch you were sitting on from the outer side and plummeted",
-            outcome: "Straddling the thick oak limb, you focused proudly on your clean kerf toward the trunk. When the last centimeter of wood fiber snapped, you and two hundred kilograms of oak plunged straight onto the stone patio.",
+            title: "They Did Come Down",
+            outcome: "It was a clean cut. The branch fell six meters onto the stone patio with its passenger still on it. They died at the scene.",
             sync: {
               label: "100% Historical Sync",
               note: "Misjudged the fulcrum and sawed inward from the unsupported outer end of the branch."
@@ -681,8 +747,11 @@
         },
         nodes: {
           "step1": {
-            title: "樫の木の太い横枝",
-            desc: "6メートル上の樫の枝に跨がり、家主に急かされる。姿勢を変えず幹側へ切るのが一番楽だ。",
+            title: "日差しを遮る枝",
+            ask: "どうやって枝を切った？",
+            decoys: ["枝の先で跳び続け、折れるのを待った", "まず体を枝にしっかり縛る。安全第一"],
+            truthLabel: "枝に座り、自分と幹の間を切った",
+            desc: "日当たりを遮る樫の枝を切ってほしいと頼まれた。高さは六メートル。チェーンソーを持ってきた。",
             caption: "地上6メートルの樹上・チェーンソーを持って枝に跨がる",
             choices: [
               "木を降りて長梯子を立てる、1時間ロス",
@@ -690,8 +759,11 @@
             ]
           },
           "step2": {
-            title: "三分の二まで切った",
-            desc: "チェーンソーは三分の二まで入った。あと数秒で仕事は終わる。下で家主が時計を見る。「もう終わるだろ？」",
+            title: "残り三分の一",
+            ask: "残り三分の一をどうした？",
+            decoys: ["外側へ座り直し、体重で折るのを手伝う", "家主に真下へ立ってもらい、受け止めさせる"],
+            truthLabel: "一気に切る。切り終われば下りられる",
+            desc: "チェーンソーは三分の二まで進んだ。下で家主が時計を見る。「もう終わりそう？」",
             caption: "木の上・下で家主が時計を見ている",
             choices: [
               "長引くと分かっていても、鋸を止め幹に抱きついて考える",
@@ -721,8 +793,8 @@
             science: "アニメでお馴染みのギャグ展開も、現実では6メートル分の重力加速度が待っている。"
           },
           "#172": {
-            title: "自分が跨がっている側の枝を根元から切り落とし、枝ごと墜落した",
-            outcome: "太い樫の枝に跨がり、幹側の切り口を鮮やかに進む刃に見惚れていた。最後の1センチがパキッと折れた瞬間、あなたは200キロの枝と一緒に下の石畳へ垂直落下した。",
+            title: "本当に下りられた",
+            outcome: "切り口は見事だった。枝に乗ったまま六メートル下の石畳へ落ち、その場で死亡。",
             sync: {
               label: "歴史シンクロ率 100%",
               note: "力学の支点を見誤り、宙に浮いた外側に跨がったまま幹側の枝を切り落とした。"
@@ -877,8 +949,11 @@
         },
         nodes: {
           "step1": {
-            title: "The Inter-Car Coupling",
-            desc: "Cruising the night viaduct, your friend waves an action cam, daring you to climb the rear ladder and surf the train roof.",
+            title: "A Million-View Video",
+            ask: "What did the star of the video do first?",
+            decoys: ["Ride the coupling like a rocking horse", "Hang out the door so the wind does their hair"],
+            truthLabel: "Climb up and poke their head over the roof",
+            desc: "On an elevated train at night, a friend pulls out an action camera and promises a million views. Between two cars, a ladder leads up to the roof.",
             caption: "Elevated track / Maintenance ladder leading up to the roof",
             choices: [
               "Not gambling on this video: stick the camera inside the window",
@@ -886,8 +961,11 @@
             ]
           },
           "step2": {
-            title: "A Steadier Roof Than Expected",
-            desc: "The roof is steadier than expected; the wind is strong but you can hold on. Your friend shouts: \"Stand up and spread your arms!\" Far ahead, the outline of a bridge, still a long way off.",
+            title: "Steadier Than It Looks",
+            ask: "What did they do for the camera?",
+            decoys: ["Run forward to see who's faster, them or it", "Raise a hand to high-five the bridge"],
+            truthLabel: "Arms wide, back to the front; it's far away",
+            desc: "They're on the roof. It's windy, but they can stand. The friend is filming from behind, and far ahead there's a bridge.",
             caption: "On the roof · Your buddy holding up a phone",
             choices: [
               "Better laughed at: stay flat in the groove and film",
@@ -917,8 +995,8 @@
             science: "Standing on an 80 km/h train roof means fighting not only the wind, but every single overpass on the line."
           },
           "#178": {
-            title: "Surfed atop a moving freight/metro car and slammed into an overpass",
-            outcome: "Arms spread wide on the roof of a speeding train, you grinned into the camera while the slipstream drowned out your friend's screams behind you. When the train shot under a low concrete overpass, everything went black in an instant.",
+            title: "The Bridge Was on Time",
+            outcome: "They were laughing at the camera and didn't catch what the friend was shouting. The bridge arrived, a little lower than they were tall. They died at the scene.",
             sync: {
               label: "100% Historical Sync",
               note: "Stood atop a speeding train roof for footage without watching overhead clearance."
@@ -937,8 +1015,11 @@
         },
         nodes: {
           "step1": {
-            title: "車両と車両の連結部",
-            desc: "夜の高架線で友人がカメラを構え、後端の梯子から屋根に登ってトレインサーフィンを撮ろうと唆す。",
+            title: "百万再生の動画",
+            ask: "まず何をした？",
+            decoys: ["連結器にまたがり、木馬のように揺れた", "ドアを開けてぶら下がり、風で髪を整えた"],
+            truthLabel: "はしごを登り、屋根から頭を出してみた",
+            desc: "夜の高架列車で、友人がアクションカメラを取り出した。百万再生の動画を撮ろうと言う。車両の間には屋根へ続くはしごがある。",
             caption: "高架軌道・車両後端の梯子が屋根へと続いている",
             choices: [
               "この動画に賭ける気はない、カメラを窓の内側に貼って撮る",
@@ -947,7 +1028,10 @@
           },
           "step2": {
             title: "思ったより安定した屋根",
-            desc: "屋根は思ったより安定、風は強いが掴まれる。「立って両手を広げろ！」前方遠くに橋の影、まだずっと先だ。",
+            ask: "どんなポーズを取った？",
+            decoys: ["屋根の上を走り、列車と速さを競う", "右手を上げて待ち、橋とハイタッチする"],
+            truthLabel: "前に背を向けて両手を広げる。橋はまだ遠い",
+            desc: "屋根に上がった。風は強いが立てる。後ろで友人がカメラを構え、はるか前方には橋が見える。",
             caption: "屋根の上・仲間がスマホを構える",
             choices: [
               "笑われてもいい、溝に伏せたまま撮る",
@@ -977,8 +1061,8 @@
             science: "時速80キロの列車屋根に立つということは、風圧だけでなく沿線すべての跨線橋を敵に回すことだ。"
           },
           "#178": {
-            title: "走行中の貨物・地下鉄の屋根に登ってサーフィンし、跨線橋に激突した",
-            outcome: "疾走する列車の屋根で両手を広げてカメラに笑いかけたが、向かい風の轟音で後ろの友人の悲鳴は聞こえなかった。列車が低いコンクリート跨線橋の下へ突入した瞬間、すべてが一瞬で闇に閉ざされた。",
+            title: "橋は時間どおりに来た",
+            outcome: "カメラに向かって大笑いし、友人の叫び声は聞こえなかった。来た橋は、立った背丈より少し低かった。その場で死亡。",
             sync: {
               label: "歴史シンクロ率 100%",
               note: "高速走行中の列車屋根に立ち上がり、前方の高さ制限構造物を見落とした。"
@@ -999,8 +1083,11 @@
         },
         nodes: {
           "step1": {
-            title: "The Roaring Feed Hopper",
-            desc: "A thick limb jams the woodchipper chute. The foreman checks his watch: \"Poke it down with that rebar—shutting off wastes time!\"",
+            title: "The Chipper Is Jammed",
+            ask: "How did the worker clear the branch?",
+            decoys: ["Feed in a thicker one to push it through", "Stand on the hopper and stomp it down"],
+            truthLabel: "Poke it with rebar; it's longer than an arm",
+            desc: "A thick branch is stuck in the mouth of a wood chipper, and the drum is still turning. The foreman says not to switch it off. Restarting takes twenty minutes.",
             caption: "Work yard / Thick limb jammed in the chipper chute",
             choices: [
               "Not doing it yourself: hand the rebar to the foreman",
@@ -1008,8 +1095,11 @@
             ]
           },
           "step2": {
-            title: "Twenty Minutes to Restart",
-            desc: "The bar meets the branch and it seems to loosen. The drums keep spinning. The foreman: \"One more push and it's through. Don't shut down; a restart takes twenty minutes.\"",
+            title: "It Moved a Little",
+            ask: "What did the worker do next?",
+            decoys: ["Tie it to a wrist so the machine can't steal it", "Put their head in to see the branch's side"],
+            truthLabel: "Shove it all the way; pull back if it sticks",
+            desc: "The rebar hits the branch, and the branch shifts. The foreman shouts: \"Yes! Just like that!\"",
             caption: "At the feed chute · The foreman watching",
             choices: [
               "Shut it down anyway and get called slow",
@@ -1039,8 +1129,8 @@
             science: "Never poke any handheld tool into a spinning hopper—the machine has a hundred times your torque."
           },
           "#181": {
-            title: "Shoved a steel bar into a running woodchipper to clear a jam and got pulled in",
-            outcome: "With the branch wedged tight, you gripped the iron bar and jammed it hard down the chute. The high-speed drum bit the rod and your cuff in the same instant, yanking you into the hopper before you could even blink.",
+            title: "The Jam Was Cleared",
+            outcome: "The drum caught the rebar, and then a sleeve. The machine was off for a lot longer than twenty minutes. The worker died at the scene.",
             sync: {
               label: "100% Historical Sync",
               note: "Poked a long steel bar into a running woodchipper hopper without shutting down the engine."
@@ -1059,8 +1149,11 @@
         },
         nodes: {
           "step1": {
-            title: "轟音を立てる投入口",
-            desc: "投入口に太い枝が詰まった。監督が時計を見て「鉄筋で突っ込め、エンジンを切るな！」と急かす。",
+            title: "木材粉砕機が詰まった",
+            ask: "どうやって枝を取り除いた？",
+            decoys: ["もっと太い枝を入れて、前の枝を押し込む", "投入口に乗って、足で踏み込む"],
+            truthLabel: "長い鉄筋でつつく。腕より長いから安全だ",
+            desc: "太い枝が粉砕機の投入口に引っかかり、ドラムはまだ回っている。現場監督は止めるなと言う。再起動に二十分かかるからだ。",
             caption: "作業場・チッパーの投入口に太い枝が詰まっている",
             choices: [
               "自分ではやりたくない、鉄筋を親方に渡す",
@@ -1068,8 +1161,11 @@
             ]
           },
           "step2": {
-            title: "再始動に二十分",
-            desc: "鉄筋が枝に当たり、少し緩んだようだ。ドラムは回ったまま。親方「もう一押しで落ちる。止めるな、再始動に20分かかる」",
+            title: "少し動いた気がする",
+            ask: "次にどうした？",
+            decoys: ["鉄筋を手首に縛る。機械に取られないように", "頭を入れてのぞき、枝の言い分を聞く"],
+            truthLabel: "奥まで強く押す。詰まったら抜けばいい",
+            desc: "鉄筋が枝に当たり、枝が少し動いた。横で監督が叫ぶ。「そう！その調子！」",
             caption: "投入口のそば・親方が横で見ている",
             choices: [
               "それでも止めて再始動、遅いと怒られる",
@@ -1099,8 +1195,8 @@
             science: "回転中の投入口に手持ちの道具を入れてはいけない。機械のトルクは人間の100倍ある。"
           },
           "#181": {
-            title: "稼働中の粉砕機に鉄筋を突っ込んで詰まりを直そうとし、棒ごと引き込まれた",
-            outcome: "詰まった枝を押し込もうと、手近な鉄棒で力いっぱい奥を突いた。高速回転するドラムは一瞬で鉄棒とあなたの袖口を同時に噛み、瞬きする間もなく強烈なトルクで投入口へと引きずり込んだ。",
+            title: "枝は片づいた",
+            outcome: "ドラムは鉄筋をくわえ、続いて袖もくわえた。機械が止まったのは二十分どころではなかった。その場で死亡。",
             sync: {
               label: "歴史シンクロ率 100%",
               note: "エンジンを止めずに長い鉄棒を高速粉砕機の投入口へ差し込んで詰まりを解消しようとした。"
@@ -1121,8 +1217,11 @@
         },
         nodes: {
           "step1": {
-            title: "A Suddenly Silent Lane",
-            desc: "You pull the trigger and hear only a dull click. Your buddy lifts an earmuff and jokes: \"Dud? Shine a flashlight down the barrel.\"",
+            title: "Nothing Came Out",
+            ask: "How did they check it first?",
+            decoys: ["Pull five more times, in case it didn't hear", "Slap it on the table, like fixing an old TV"],
+            truthLabel: "Turn it around to look for a jam in the side",
+            desc: "At the shooting range, someone pulls the trigger. There's a dull click, and no bullet.",
             caption: "Outdoor range / Dead click after pulling the trigger",
             choices: [
               "Something feels off; tell your friend to look down it himself",
@@ -1130,8 +1229,11 @@
             ]
           },
           "step2": {
-            title: "Several Quiet Seconds",
-            desc: "Nothing's stuck in the ejection port, and the gun has been silent for several seconds. Probably a damp dud. Your friend says: \"Just check if the barrel's blocked.\"",
+            title: "Silent for Several Seconds",
+            ask: "How did they check the barrel?",
+            decoys: ["Blow into it; if it whistles, it's clear", "Stick in a pinky and feel around"],
+            truthLabel: "Put an eye to the muzzle and look in",
+            desc: "Nothing's stuck in the side, and the gun has been quiet for several seconds. A friend says: \"Maybe the barrel's blocked?\"",
             caption: "At the firing line · A friend offering advice",
             choices: [
               "Hold your patience: lay it muzzle-down on the bench for a minute",
@@ -1161,8 +1263,8 @@
             science: "Many misfires aren't dead—they're just burning two seconds slower than you expected."
           },
           "#184": {
-            title: "Put your eye up to the muzzle to check for a jam right as the hangfire went off",
-            outcome: "When the trigger only clicked, you frowned, turned the firearm around, and put your right eye to the muzzle to peer inside. At the exact instant your gaze met the dark rifling, the delayed primer ignited.",
+            title: "The Barrel Was Clear",
+            outcome: "The round was only a few seconds late. It came out just as they looked in. They died at the scene.",
             sync: {
               label: "100% Historical Sync",
               note: "Failed to wait after a misfire and pointed the muzzle directly at your own face to inspect."
@@ -1181,8 +1283,11 @@
         },
         nodes: {
           "step1": {
-            title: "突然沈黙した射座",
-            desc: "引き金を引いても鈍い音しかしない。友人が「不発か？ライトで銃口を照らしてみろよ」と笑う。",
+            title: "弾が出てこない",
+            ask: "まずどうやって調べた？",
+            decoys: ["あと五回引く。聞こえなかったのかもしれない", "机に二回叩きつける。家電はこれで直る"],
+            truthLabel: "銃を回して横を見る。何か詰まっていないか",
+            desc: "射撃場で引き金を引いた。鈍い音がしただけで、弾が出ない。",
             caption: "屋外射撃場・引き金を引いても発射されない",
             choices: [
               "どうもおかしい、のぞくなら自分でやれと友人に言い返す",
@@ -1190,8 +1295,11 @@
             ]
           },
           "step2": {
-            title: "数秒の静けさ",
-            desc: "排莢口には何も詰まっていない。銃は数秒静かなまま、湿気た不発弾だろう。友人「銃身が詰まってないか見れば分かるよ」",
+            title: "数秒間の静けさ",
+            ask: "どうやって銃身を確かめた？",
+            decoys: ["銃口に息を吹く。音が鳴れば通っている", "小指を入れて、何かあるか探ってみた"],
+            truthLabel: "銃口に目を当てて、中をのぞいた",
+            desc: "横には何も詰まっておらず、銃は数秒間静かなままだ。友人が言う。「銃身が詰まってるんじゃない？」",
             caption: "射座の前・友人が横から口を出す",
             choices: [
               "はやる気を抑え、銃口を下に台へ置いて一分待つ",
@@ -1221,8 +1329,8 @@
             science: "多くの不発弾は壊れているのではなく、あなたが思っているより2秒だけゆっくり燃えているだけだ。"
           },
           "#184": {
-            title: "弾詰まりを確認しようと銃口に目を近づけた瞬間、遅発で撃発した",
-            outcome: "引き金を引いても音がせず、眉をひそめて銃をひっくり返し、右目を銃口に近づけて中を覗き込んだ。黒い銃身の奥に視線が合ったその瞬間、遅れてきた雷管が発射薬に点火した。",
+            title: "銃身は詰まっていなかった",
+            outcome: "弾は数秒遅れていただけ。目を当てたちょうどその時に出てきた。その場で死亡。",
             sync: {
               label: "歴史シンクロ率 100%",
               note: "不発発生時に規定時間待たず、銃口を直接自分の顔に向けて確認した。"
@@ -1243,8 +1351,11 @@
         },
         nodes: {
           "step1": {
-            title: "The Rowdy Third-Floor Dorm",
-            desc: "Roommates slap 2,000 bucks on the desk: jump from the third floor with a big black umbrella and keep the pot. Crowds film below.",
+            title: "The Black Umbrella",
+            ask: "After saying yes, what came first?",
+            decoys: ["Borrow a second one, for balance", "Drop the umbrella first to see if it's hurt"],
+            truthLabel: "Open it, stand on the sill, pick a landing spot",
+            desc: "In a dorm, roommates put up 2,000: it goes to whoever jumps from the third floor with this big black umbrella. A crowd waits below with phones out.",
             caption: "Third-floor sill / Crowd below aiming phone cameras upward",
             choices: [
               "Test the umbrella in the breeze",
@@ -1252,8 +1363,11 @@
             ]
           },
           "step2": {
-            title: "One Leg Over the Sill",
-            desc: "You hold the umbrella out the window; a gust lifts it and it really does feel buoyant. Below, someone counts down on a megaphone; there's lawn and sidewalk down there.",
+            title: "It Does Feel Floaty",
+            ask: "How did they jump?",
+            decoys: ["With a run-up; every takeoff needs a runway", "Closed, opening it midair like a parachute"],
+            truthLabel: "Both hands on the handle, like a gentleman",
+            desc: "A gust lifts the umbrella a little, and flying suddenly seems possible. Below, someone starts the countdown on a megaphone.",
             caption: "Third-floor sill · A megaphone countdown below",
             choices: [
               "Against the countdown below, blame a bent rib and pull your leg in",
@@ -1283,8 +1397,8 @@
             science: "Fairy tales never calculate terminal velocity; real-world concrete always does."
           },
           "#187": {
-            title: "Jumped from the third floor using an umbrella as a chute; it inverted instantly",
-            outcome: "Gripping the handle with both hands, you yelled \"Watch me glide!\" and stepped off the third-floor sill. Less than half a second into the drop, rushing air snapped the thin aluminum ribs inside-out into a funnel, delivering you to the concrete at full speed.",
+            title: "The Umbrella Bloomed",
+            outcome: "\"Do I look like a gentleman?\" Half a second later the umbrella turned inside out. They landed on concrete and could not be saved.",
             sync: {
               label: "100% Historical Sync",
               note: "Overestimated an everyday umbrella's drag and frame strength and jumped from three stories up."
@@ -1303,8 +1417,11 @@
         },
         nodes: {
           "step1": {
-            title: "盛り上がる3階寮の窓際",
-            desc: "寮生が賞金を賭け、3階から黒傘で飛び降りろと煽る。9メートル下には撮影待ちの人だかりだ。",
+            title: "三階の黒い傘",
+            ask: "引き受けて、まず何をした？",
+            decoys: ["もう一本借りる。左右にあれば釣り合う", "先に傘だけ落とし、けがをしないか見た"],
+            truthLabel: "傘を開いて窓台に立ち、着地点を目測した",
+            desc: "学生寮で、ルームメイトが二千元を出し合った。この大きな黒い傘を差して三階から飛んだ者がもらえる。下には撮影待ちの人だかり。",
             caption: "3階の窓枠・下の寮生たちがスマホを構えて見上げる",
             choices: [
               "まず窓から傘を出して風を試す",
@@ -1312,8 +1429,11 @@
             ]
           },
           "step2": {
-            title: "片足を窓の外へ踏み出す瞬間",
-            desc: "傘を窓の外へ出すと、風がふわりと持ち上げ、本当に浮力がある気がする。下ではメガホンでカウントダウン、芝生と歩道が見える。",
+            title: "本当に浮きそうな傘",
+            ask: "どうやって飛んだ？",
+            decoys: ["部屋の入口から助走。離陸には滑走路がいる", "飛んでから開く。落下傘はそういうものだ"],
+            truthLabel: "両手で柄を握り、紳士のように飛んだ",
+            desc: "風が傘をふわりと持ち上げ、本当に飛べる気がした。下では拡声器のカウントダウンが始まる。",
             caption: "三階の窓枠・下で拡声器がカウントダウン",
             choices: [
               "下のカウントダウンに逆らい、骨が曲がったと言って足を戻す",
@@ -1343,8 +1463,8 @@
             science: "童話の傘飛行では終端速度を計算する必要はないが、現実のコンクリートは容赦なく計算する。"
           },
           "#187": {
-            title: "普通の雨傘をパラシュート代わりに3階から飛び降り、傘が裏返って墜落した",
-            outcome: "両手で柄を握りしめ「紳士に見えるか！」と叫んで3階から飛び出した。落下開始0.5秒も経たないうちに下からの空気が細いアルミ骨をラッパ状にひっくり返し、減速ゼロのまま1階のコンクリートへ叩きつけられた。",
+            title: "傘が花開いた",
+            outcome: "「紳士に見える？」と叫んだ。半秒もしないうちに傘は裏返り、コンクリートに落ちた。助からなかった。",
             sync: {
               label: "歴史シンクロ率 100%",
               note: "日用品の雨傘の空気抵抗と骨組み強度を過信し、3階から飛び降りた。"
@@ -1365,8 +1485,11 @@
         },
         nodes: {
           "step1": {
-            title: "The Straight Downhill Stretch",
-            desc: "On a straight downhill mountain road, your riding buddies dare everyone to film a no-hands \"free spirit\" clip at 90 km/h.",
+            title: "Longest Ride Wins",
+            ask: "How did they begin?",
+            decoys: ["Stand on the seat first, for a better angle", "Close their eyes first, to feel the road"],
+            truthLabel: "Left hand off first; one at a time is prudent",
+            desc: "On a straight downhill mountain road, some bikers film a contest: who can ride longest with no hands? At ninety kilometers an hour, it's the next rider's turn.",
             caption: "Mountain road / Sportbike entering a fast downhill straight",
             choices: [
               "Better uncool: keep both hands on the bars the whole way",
@@ -1374,8 +1497,11 @@
             ]
           },
           "step2": {
-            title: "Five Seconds Hands-Free",
-            desc: "The bike stayed steady with your left hand off, so you let go with the right too. Your friend gives a thumbs-up behind you, and you feel impossibly cool.",
+            title: "The Bike Rides Itself",
+            ask: "How did they make the video cooler?",
+            decoys: ["Make a heart overhead for the friends behind", "Turn and wave; the bike can watch the road"],
+            truthLabel: "Arms wide, five more seconds; it knows the way",
+            desc: "Left hand off, and the bike is steady. So the right hand comes off too. Behind, a friend gives a thumbs up.",
             caption: "Ninety km/h · A friend giving a thumbs-up behind",
             choices: [
               "Hands back on the bars and get teased",
@@ -1405,8 +1531,8 @@
             science: "A cool 10-second clip is never worth an irreversible death wobble."
           },
           "#190": {
-            title: "Let go of both handlebars to film a stunt and slammed into the guardrail",
-            outcome: "Chasing that cinematic no-hands shot at 90 km/h into a downhill approach, you threw both arms wide. The front tire clipped a tar seam, snapping the bars into a violent tank-slapper that launched you straight into the steel guardrail.",
+            title: "The Bike Didn't Know the Way",
+            outcome: "The front wheel hit a seam in the road and the bars began to thrash. Bike and rider hit the guardrail. They died at the scene. The video came out sharp.",
             sync: {
               label: "100% Historical Sync",
               note: "Released both handlebars at high speed to pose for a video."
@@ -1425,8 +1551,11 @@
         },
         nodes: {
           "step1": {
-            title: "峠の下り直線区間",
-            desc: "絶景の直線下り坂だ。仲間と「両手放し」動画を撮る約束をしており、ヘルメットの録画が回っている。",
+            title: "一番長い人が一番かっこいい",
+            ask: "どうやって始めた？",
+            decoys: ["まずシートに立つ。高いほうが映える", "まず目を閉じ、心で道を感じる"],
+            truthLabel: "まず左手を放す。一本ずつが慎重なやり方",
+            desc: "まっすぐな下りの山道で、バイク仲間が動画を撮っている。手放しで一番長く走った者の勝ち。時速九十キロ、次の番が来た。",
             caption: "山道・バイクが高速で下りの直線に進入する",
             choices: [
               "格好悪くていい、ハンドルを握ったまま走り切る",
@@ -1434,8 +1563,11 @@
             ]
           },
           "step2": {
-            title: "両手を離した五秒",
-            desc: "左手を離しても車体は安定している。右手も離した。後ろで友人が親指を立てる。自分が最高に格好よく思える。",
+            title: "バイクは勝手に走る",
+            ask: "どうやってもっとかっこよくした？",
+            decoys: ["頭上でハートを作り、後ろの仲間に捧げる", "振り返ってカメラに手を振る。前はバイク任せ"],
+            truthLabel: "両手を広げてあと五秒。バイクが道を知っている",
+            desc: "左手を放してもバイクは安定している。右手も放した。後ろで仲間が親指を立てる。",
             caption: "時速九十キロ・後ろで友人が親指を立てる",
             choices: [
               "ハンドルに手を戻し、早いと笑われる",
@@ -1465,8 +1597,8 @@
             science: "格好いいショート動画の代償が、制御不能なデスウォブルであってはならない。"
           },
           "#190": {
-            title: "バイクで両手放し動画を撮影中に制御を失い、ガードレールに激突大破した",
-            outcome: "完璧な「手放しライディング」を撮るため、時速90キロの下り坂で両手を大きく広げた。前輪が路面の継ぎ目を踏んだ瞬間、ハンドルが激しく左右に暴れて車体が吹っ飛び、外側の鋼製ガードレールに激突した。",
+            title: "バイクは道を知らなかった",
+            outcome: "前輪が路面の継ぎ目を踏み、ハンドルが暴れ出した。バイクごとガードレールに激突し、その場で死亡。動画は鮮明だった。",
             sync: {
               label: "歴史シンクロ率 100%",
               note: "高速走行中にバイクのハンドルから両手を離してポーズをとった。"
@@ -1487,8 +1619,11 @@
         },
         nodes: {
           "step1": {
-            title: "The Screaming Centrifuge",
-            desc: "Your three-day sample finishes spinning, but the panel freezes and locks the lid. A coworker grabs a flathead: \"Pry the jammed latch open!\"",
+            title: "The Centrifuge Won't Open",
+            ask: "How did the researcher go after the samples?",
+            decoys: ["Hug the machine until it calms down", "Tip it over so the samples slide to the lid"],
+            truthLabel: "Nudge the lid with a screwdriver, gently",
+            desc: "A lab centrifuge has finished its run, and three days of samples are inside. But the panel has crashed, the lid is locked, and it's still spinning.",
             caption: "Inside the lab / Centrifuge still whining at high RPM",
             choices: [
               "Anxious about the samples, but go make coffee and let it stop",
@@ -1496,8 +1631,11 @@
             ]
           },
           "step2": {
-            title: "The Centrifuge with a Frozen Panel",
-            desc: "The screwdriver slips into the gap and the lid gives slightly. The machine is much quieter than before; the panel is still frozen. Your colleague: \"The rotor must be nearly stopped. Now's the time.\"",
+            title: "The Lid Is Loose",
+            ask: "What did the researcher do next?",
+            decoys: ["Reach in and brake it by hand", "Jam the screwdriver in as a hint to stop"],
+            truthLabel: "Pry it open now; it's nearly stopped",
+            desc: "The screwdriver slides in and the lid gives a little. The machine is quieter than before. A coworker says: \"It must be about to stop, right?\"",
             caption: "Lab · A colleague offering advice",
             choices: [
               "Worried about the samples, but wait ten more minutes",
@@ -1527,8 +1665,8 @@
             science: "A jammed safety interlock isn't a bug—it is an armored shell actively saving your face."
           },
           "#193": {
-            title: "Pried open a spinning centrifuge lid and was shredded by flying rotor shrapnel",
-            outcome: "Desperate to rescue the samples, you jammed the crowbar in and snapped the heavy safety latch. As the lid flew open, the unbalanced metal rotor and tube rack disintegrated into supersonic shrapnel straight into your chest and head.",
+            title: "The Samples Came Out",
+            outcome: "The lid sprang open with the rotor still at high speed, and the pieces flew out like bullets. The researcher could not be saved.",
             sync: {
               label: "100% Historical Sync",
               note: "Forced the safety lock of a 10,000+ RPM centrifuge before it spun down."
@@ -1547,8 +1685,11 @@
         },
         nodes: {
           "step1": {
-            title: "甲高い音を立てる遠心分離機",
-            desc: "3日かけた遠心が終わったのに蓋が開かない。同僚がドライバーを掴み「今すぐこじ開けよう！」と焦る。",
+            title: "開かない遠心分離機",
+            ask: "どうやって試料を取り出そうとした？",
+            decoys: ["機械に抱きつき、体重で落ち着かせる", "機械を横に倒し、試料を扉まで滑らせる"],
+            truthLabel: "ドライバーでふたをつつく。優しくなら平気",
+            desc: "実験室の遠心分離機が作業を終えた。中には三日かけた試料。だが操作盤が固まり、ふたはロックされたまま、まだ回っている。",
             caption: "実験室内・遠心分離機が高周波の空転を続けている",
             choices: [
               "試料が気がかりでも我慢し、コーヒーを淹れて止まるのを待つ",
@@ -1556,8 +1697,11 @@
             ]
           },
           "step2": {
-            title: "パネルが固まった遠心機",
-            desc: "ドライバーが隙間に入り、蓋がわずかに緩む。音はさっきよりずっと静か、パネルは固まったまま。同僚「ローターはもう止まりかけ、今がチャンス」",
+            title: "ふたが緩んだ",
+            ask: "次にどうした？",
+            decoys: ["手を入れて押さえ、手のひらでブレーキ", "ドライバーを差し込み、止まれと伝える"],
+            truthLabel: "今のうちに一気にこじ開ける。もう止まるはず",
+            desc: "ドライバーが隙間に入り、ふたが少し緩んだ。音はさっきより小さい。同僚が言う。「もう止まるんじゃない？」",
             caption: "実験室・同僚が横から口を出す",
             choices: [
               "試料が心配でも、あと十分待つ",
@@ -1587,8 +1731,8 @@
             science: "安全インターロックが開かないのは故障ではない。分厚い金属外殻であなたの顔を守っているのだ。"
           },
           "#193": {
-            title: "高速回転中の遠心分離機の蓋をこじ開け、飛び散ったローター片で致命傷を負った",
-            outcome: "サンプルを救おうと焦り、鉄の棒で重い安全蓋を力任せにこじ開けた。蓋が跳ね上がった瞬間、バランスを崩した高速金属ローターと試験管ラックが弾丸のような破片と化し、あなたの胸と頭部へ四方八方に飛び散った。",
+            title: "試料は自分から出てきた",
+            outcome: "ふたが跳ね上がった。中のローターはまだ高速で回っていて、破片が弾丸のように飛び出した。助からなかった。",
             sync: {
               label: "歴史シンクロ率 100%",
               note: "万回転の遠心分離機が減速・停止する前に安全ロックを破壊して蓋を開けた。"
@@ -1609,8 +1753,11 @@
         },
         nodes: {
           "step1": {
-            title: "A Sudden Gust on the Meadow",
-            desc: "Before boarding, a 40 km/h gust rips an anchor loose and the hot air balloon surges skyward. The chief screams: \"Grab the tether!\"",
+            title: "The Balloon Is Leaving",
+            ask: "How did one helper hold it?",
+            decoys: ["Jump on the basket; one more person is heavier", "Bite the rope, keeping both hands free to wave"],
+            truthLabel: "Grab the rope and lean back; trust the weight",
+            desc: "In a meadow, wind tears an empty hot-air balloon off its anchor. It drifts up, trailing its rope. The owner yells: \"Somebody hold it!\"",
             caption: "Meadow launch site / Balloon breaking loose and surging upward",
             choices: [
               "Let go before your heels lift",
@@ -1618,8 +1765,11 @@
             ]
           },
           "step2": {
-            title: "The Balloon Slowing Down",
-            desc: "You lean back with your weight and the balloon slows; your toes lift and touch down again. The operator yells: \"Wrap it round your wrist or you'll lose it! Just hold on!\"",
+            title: "Tiptoes Off the Ground",
+            ask: "How did they get a better grip?",
+            decoys: ["Climb the rope to negotiate up close", "Have the owner hug their legs for weight"],
+            truthLabel: "Wrap it three times around a wrist; no slipping",
+            desc: "The balloon slows, but the rope keeps slipping through their hands, and now and then their toes leave the grass.",
             caption: "Launch field · The crew chief shouting to hold on",
             choices: [
               "Steel yourself, let go of the rope and watch the balloon leave",
@@ -1649,8 +1799,8 @@
             science: "Never wrap any part of your body in a line attached to something heading skyward."
           },
           "#196": {
-            title: "Wrapped the runaway balloon tether around your wrist and was dragged skyward",
-            outcome: "Determined not to lose a million-dollar balloon, you wrapped the hemp rope three tight turns around your right wrist and dug in your heels. The next thermal lifted the envelope into the clouds, cinching the loop tighter as it hauled you two hundred meters high before your grip gave out.",
+            title: "They Never Let Go",
+            outcome: "With the next gust, the balloon took them up two hundred meters. Then the rope came loose. They could not be saved.",
             sync: {
               label: "100% Historical Sync",
               note: "Wrapped a runaway hot air balloon tether around your wrist to anchor it, resulting in a fatal high-altitude fall."
@@ -1669,8 +1819,11 @@
         },
         nodes: {
           "step1": {
-            title: "突風が吹いた草原",
-            desc: "無人の熱気球が突風でアンカーを外し急上昇し始めた。責任者が「ロープを掴んで引き戻せ！」と叫ぶ。",
+            title: "熱気球が逃げた",
+            ask: "どうやって押さえた？",
+            decoys: ["かごに飛びつく。一人増えれば重くなる", "ロープを歯でくわえ、両手で助けを呼ぶ"],
+            truthLabel: "ロープをつかんで後ろへ引く。体重には自信あり",
+            desc: "草原で、無人の熱気球が風で地面の杭から外れ、ロープを引きずって浮かび始めた。責任者が叫ぶ。「誰か押さえて！」",
             caption: "草原の離陸場・熱気球がアンカーを振り切って急上昇する",
             choices: [
               "足が浮きそうだ、諦めて手を離す",
@@ -1678,8 +1831,11 @@
             ]
           },
           "step2": {
-            title: "引き留められた気球",
-            desc: "体重をかけて引くと気球の勢いが鈍る。つま先が時々浮いてはまた着く。責任者「手首に巻かないと持てない！踏ん張れ！」",
+            title: "ときどき浮くつま先",
+            ask: "どうやってしっかりつかんだ？",
+            decoys: ["ロープを登る。近いほうが話し合いやすい", "責任者に足へ抱きついてもらい、重くなる"],
+            truthLabel: "手首に三回巻く。これで手を放さずに済む",
+            desc: "気球は遅くなったが、ロープは手から滑り続け、つま先がときどき草から離れる。",
             caption: "離陸場・責任者が踏ん張れと叫ぶ",
             choices: [
               "腹を決めて綱を放し、気球を行かせる",
@@ -1709,8 +1865,8 @@
             science: "上空へ向かって動くロープを掴むときは、決して体のどの部位にも巻き付けてはいけない。"
           },
           "#196": {
-            title: "暴走する熱気球のロープを手首に巻き付けて引き止めようとし、上空百メートルへ吊り上げられた",
-            outcome: "高価な熱気球を逃すまいと右手首に麻ロープを三重に巻き付け、地面を蹴って踏ん張った。しかし次の熱上昇気流が気球を一気に雲へと押し上げ、手首を締め付けたままあなたを高度200メートルまで引きずり上げた末に力尽きて落下させた。",
+            title: "本当に手を放さなかった",
+            outcome: "次の風で、気球は体ごと二百メートルの高さへ昇った。その後、ロープがほどけた。助からなかった。",
             sync: {
               label: "歴史シンクロ率 100%",
               note: "制御不能の熱気球の牽引ロープを手首に巻いて体重で止めようとし、上空へ吊り上げられて墜落した。"

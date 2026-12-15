@@ -200,11 +200,11 @@
     "c03_rattlesnake_selfie:step2": () => skyHatch() + sun(60, 40, 16) + ground() + person(34, "phone") + person(66, "phone") + person(146, "crouch") + snake(230, G, 1.45) + cactus(328),
     "c03_rattlesnake_selfie:end": () => skyHatch() + sun(70, 40, 16) + ground() + burst(176, 78, 34, 17, 10, PAPER) + person(146, "panic") + snake(268, G, 1.4, true) + droppedPhone(112, G - 6, 80) + person(40, "panic"),
 
-    "c04_train_chicken:step1": () => skyHatch(8, 100) + moon(300, 40) + rails() + person(40, "phone", { ground: 138 }) + person(72, "urge", { ground: 138 }) + [0, 1, 2].map((i) => rect(96 + i * 10, 126, 6, 13)).join("") + person(200, "stand", { ground: 138 }),
+    "c04_train_chicken:step1": () => skyHatch(8, 100) + moon(300, 40) + rails() + person(40, "phone", { ground: 138 }) + person(72, "urge", { ground: 138 }) + person(112, "stand", { ground: 138 }) + [0, 1, 2].map((i) => rect(138 + i * 10, 126, 6, 13)).join(""),
     "c04_train_chicken:step2": () => skyHatch(8, 100) + poly([[222, 112], [120, 84], [120, 138]], PAPER) + rails() + train(214) + person(44, "urge", { ground: 138 }) + person(136, "stand", { ground: 138 }),
     "c04_train_chicken:end": () => skyHatch(8, 100) + rails() + train(130) + burst(118, 88, 36, 18, 11, PAPER, 0.2) + rot(-118, 84, 52, person(84, "fly", { ground: 80 })) + person(36, "panic", { ground: 138 }),
 
-    "c05_shallow_dive:step1": () => falls() + mini(128, 118, 0.72, "stand") + mini(40, 46, 0.5, "urge") + mini(150, 124, 0.72, "phone") + circ(206, 34, 14, PAPER) + circ(206, 34, 11, RED, 2),
+    "c05_shallow_dive:step1": () => falls() + mini(124, 120, 0.72, "urge") + mini(152, 124, 0.72, "stand") + mini(178, 126, 0.72, "stand") + circ(206, 34, 14, PAPER) + circ(206, 34, 11, RED, 2),
     "c05_shallow_dive:step2": () => falls() + mini(94, 52, 0.62, "stand") + mini(178, 126, 0.66, "phone") + mini(204, 126, 0.66, "phone") + mini(230, 126, 0.66, "phone") + circ(206, 34, 14, PAPER) + circ(206, 34, 11, RED, 2),
     "c05_shallow_dive:end": () => falls(true) + burst(178, 124, 20, 10, 10, PAPER) + line([[178, 122], [177, 98], [166, 76]], 7) + line([[178, 100], [192, 78]], 7) + path("M166 131 l5 -4 l3 5 l6 -4 l4 5", "none", 2, RED) + splash(150, 122, 0.8) + splash(206, 122, 0.8),
 
@@ -220,7 +220,7 @@
     "c08_antifreeze_drink:step2": () => garage() + bench(216, 110) + rect(236, G - 48, 22, 14) + person(150, "drink") + rot(-62, 162, 74, bottle(168, 88, 0.62)) + rect(282, G - 44, 28, 10),
     "c08_antifreeze_drink:end": () => garage() + car(206) + rot(90, 70, G - 6, person(70, "stand", { ground: G + 22 })) + rot(-84, 160, G - 8, bottle(160, G + 8, 0.9)),
 
-    "c09_stop_rolling_car:step1": () => skyHatch(8, 80) + bricks(14, 26) + slope() + slopeCar(206) + person(170, "push", { ground: G - 4 }),
+    "c09_stop_rolling_car:step1": () => skyHatch(8, 80) + bricks(14, 26) + slope() + slopeCar(206) + person(316, "panic", { ground: 114 }),
     "c09_stop_rolling_car:step2": () => skyHatch(8, 80) + bricks(14, 26) + slope() + slopeCar(122) + person(86, "push"),
     "c09_stop_rolling_car:end": () => skyHatch(8, 80) + bricks(14, 26) + slope() + burst(52, 108, 30, 15, 10, PAPER) + line([[52, 122], [50, 98], [40, 80]], 7) + line([[52, 100], [62, 80]], 7) + circ(50, 88, 8) + car(58) + droppedPhone(300, 96, 60),
 
@@ -233,7 +233,7 @@
     "c11_glacier_crevasse:end": () => glacier(true) + person(184, "panic", { ground: 146 }) + pack(184, 146) + [[150, 112, 14], [214, 108, 12], [206, 132, 10], [158, 134, 9]].map(([x, y, w]) => poly([[x, y], [x + w, y - 4], [x + w + 3, y + 5], [x + 4, y + 7]], PAPER, 2)).join(""),
 
     "c12_bison_selfie:step1": () => skyHatch() + sun(176, 40, 16) + grass() + car(14) + person(160, "stand") + bison(218),
-    "c12_bison_selfie:step2": () => skyHatch() + sun(60, 40, 16) + grass() + person(36, "urge") + person(146, "crouch", { flip: true }) + line([[134, 126], [118, 114]], 6) + rect(110, 101, 9, 14, PAPER, 2) + bison(176, G, 1.25, true),
+    "c12_bison_selfie:step2": () => skyHatch() + sun(60, 40, 16) + grass() + person(36, "urge") + person(132, "stand") + bison(176, G, 1.25, true),
     "c12_bison_selfie:end": () => skyHatch() + sun(300, 36, 14) + grass() + bison(150, G, 1.3, true) + burst(146, 74, 24, 12, 10, PAPER) + rot(-50, 106, 46, person(106, "fly", { ground: 72 })) + droppedPhone(62, 34, 30) + person(28, "panic"),
 
     "c13_winter_river_bet:step1": () => winter() + person(26, "urge", { ground: 122 }) + person(74, "stand", { ground: 122 }) + floe(128, 126) + floe(190, 138, 42) + floe(262, 130),
@@ -267,5 +267,7 @@
     c15_scuba_tree: () => cardHatch(16, 120) + cardGround(170) + pine(80, 172, 108) + fire(30, 172, 1.5) + fire(132, 172, 1.5) + pine(30, 172, 44) + pine(132, 172, 44) + at(80, 92, 1, rot(16, 0, -36, person(0, "fly", { ground: 0 }) + rect(-13, -48, 8, 22, RED, 2) + line([[-5, -56], [6, -56]], 5, PAPER))),
   };
 
+  // 給其他花色共用的零件
+  Object.assign(K, { rot, poly, rect, circ, path, mini, pine, pines, rain, train, rails, flats, moon, disc, grass, garage, rotPerson: (x, y, a, pose) => rot(a, x, y, person(x, pose, { ground: y + 30 })) });
   global.WoodcutArt.register(scenes, cards);
 })(window);
