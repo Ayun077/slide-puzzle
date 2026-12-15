@@ -27,9 +27,9 @@
       introLatin: "CODEX DARWINIANUS",
       introTitle: "達爾文牌冊",
       introSub: "他們的一小步，人類的一大步",
-      introEpigraph: "人一出生就無知。\n要一直蠢下去，可得非常努力。",
-      closing_0: "他就是非常努力的那種人。他把自己從人類基因庫裡刪掉，把未來留給了我們。",
-      closing_1: "笑完請鼓掌。天擇理論，終於有人拿自己驗證。",
+      introEpigraph: "我們剛出生時都是無知的，\n但是要保持這種愚蠢則需要極大的努力。",
+      closing_0: "他把自己從人類基因庫裡刪掉，把未來留給了我們。",
+      closing_1: "在嘲弄的同時，《達爾文牌冊》禁不住額手稱慶——「自然選擇」理論終於在生活中得到實際的運用。",
       closing_2: "向這位「生命導論」初級班的退學生致敬。這組基因，不會進入下一個世紀。",
       closing_3: "他進化成功了。",
       introPremise: "三個蠢選項，只有一個真的發生過。",
@@ -83,6 +83,8 @@
       freeExploreBtn: "抽牌進場 →",
       guessPrompt: "當年那位，選了哪一個？",
       guessSyncLabel: "猜中 {hits}/{total}",
+      guessOneHit: "猜中了",
+      guessOneMiss: "猜錯了",
       guessBest: "最佳猜中 {hits}/{total}"
     },
     en: {
@@ -90,9 +92,9 @@
       introLatin: "CODEX DARWINIANUS",
       introTitle: "Darwin Codex",
       introSub: "One small step for them, one giant leap for mankind.",
-      introEpigraph: "We are all born ignorant.\nStaying stupid takes real effort.",
-      closing_0: "They made that effort. They deleted themselves from the gene pool and left the future to us.",
-      closing_1: "Laugh, then applaud. Someone finally tested natural selection in person.",
+      introEpigraph: "We are all born ignorant,\nbut staying this stupid takes tremendous effort.",
+      closing_0: "They deleted themselves from the human gene pool and left the future to us.",
+      closing_1: "Even as it mocks, the Darwin Codex cannot help but rejoice: the theory of natural selection has finally been put to practical use.",
       closing_2: "A salute to this dropout of Intro to Life. These genes will not be attending the next century.",
       closing_3: "Evolution complete.",
       introPremise: "Three dumb choices. Only one really happened.",
@@ -146,6 +148,8 @@
       freeExploreBtn: "Draw a Card →",
       guessPrompt: "Which one did they really pick?",
       guessSyncLabel: "{hits} of {total} guessed right",
+      guessOneHit: "You got it",
+      guessOneMiss: "Not quite",
       guessBest: "Best guess {hits}/{total}"
     },
     ja: {
@@ -153,9 +157,9 @@
       introLatin: "CODEX DARWINIANUS",
       introTitle: "ダーウィン牌冊",
       introSub: "彼らには小さな一歩、人類には大きな飛躍",
-      introEpigraph: "人はみな無知で生まれる。\n愚かであり続けるには、大変な努力がいる。",
-      closing_0: "その努力を惜しまなかった人。自らを人類の遺伝子プールから消し、未来を私たちに残してくれた。",
-      closing_1: "笑ったら拍手を。自然選択説を、ついに自分の体で証明した人がいた。",
+      introEpigraph: "人は生まれたとき、みな無知である。\nだが、この愚かさを保つには大変な努力がいる。",
+      closing_0: "自らを人類の遺伝子プールから消し、未来を私たちに残してくれた。",
+      closing_1: "嘲笑しながらも、『ダーウィン牌冊』は喜びを禁じ得ない——「自然選択」の理論が、ついに生活の中で実際に役立ったのだ。",
       closing_2: "「生命入門」初級クラスの中退者に敬礼。この遺伝子は、次の世紀には進まない。",
       closing_3: "進化、成功。",
       introPremise: "愚かな三択。本当に起きたのは一つだけ。",
@@ -209,6 +213,8 @@
       freeExploreBtn: "カードを引く →",
       guessPrompt: "当時の本人が選んだのは？",
       guessSyncLabel: "正解 {hits}/{total}",
+      guessOneHit: "正解",
+      guessOneMiss: "はずれ",
       guessBest: "最高正解 {hits}/{total}"
     }
   };

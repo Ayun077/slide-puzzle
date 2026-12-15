@@ -283,6 +283,11 @@ function getCaseById(caseId) {
 function guessResultHtml(caseId, short = false) {
   const best = state.guessBest[caseId];
   if (!best) return "";
+  if (reverseText(caseId)) {
+    if (best.total !== 1) return ""; // 舊玩法留下的兩題成績不算
+    const key = best.hits ? "guessOneHit" : "guessOneMiss";
+    return `<span class="guess-chip">${short ? (best.hits ? "✓" : "✕") : I18N.t(key)}</span>`;
+  }
   const txt = short ? `${best.hits}/${best.total}` : typeof I18N !== "undefined" ? I18N.t("guessSyncLabel", best) : `猜中 ${best.hits}/${best.total}`;
   return `<span class="guess-chip">${txt}</span>`;
 }
@@ -451,9 +456,42 @@ function renderIntro() {
 }
 
 // === 1. 主頁：抽塔羅開局 ===
+// 倒推玩法試做：設 true 時只抽 reverse.js 裡的案子
+const REVERSE_TRIAL_ONLY = true;
+
+function reverseText(caseId) {
+  const rev = typeof REVERSE_CASES !== "undefined" ? REVERSE_CASES[caseId] : null;
+  if (!rev) return null;
+  const lang = typeof I18N !== "undefined" ? I18N.getLang() : "zh";
+  return rev[lang] || rev.zh;
+}
+
+// 倒推題包成一般的猜題節點，選中或揭曉後直接進結局
+function reverseNode(caseId) {
+  const t = reverseText(caseId);
+  if (!t) return null;
+  return {
+    step: "", title: t.title, desc: t.desc, ask: t.ask, truthLabel: t.truth, decoys: t.decoys,
+    choices: [{ label: t.truth, truth: true, endingId: REVERSE_CASES[caseId].ending }],
+  };
+}
+
+// 都市傳說沒有年份，英日文時改用翻譯過的分類名稱
+function yearText(c) {
+  return /\d/.test(c.year) || typeof I18N === "undefined" ? c.year : I18N.t("cat_legend");
+}
+
+// 畫面上用的案件資料：倒推案的地點與預言換成不洩題的版本
+function viewCase(rawCase) {
+  const c = typeof I18N !== "undefined" ? I18N.localizeCase(rawCase) : rawCase;
+  const t = c && reverseText(c.id);
+  return t ? { ...c, year: yearText(c), location: t.place, tarot: { ...c.tarot, prophecy: t.tease } } : c;
+}
+
 function pickThreeCases() {
   // 優先抽還沒玩過的案子
-  const guessCases = CASES.filter(isGuessCase);
+  const reverseCases = CASES.filter((c) => reverseText(c.id));
+  const guessCases = REVERSE_TRIAL_ONLY && reverseCases.length >= 3 ? reverseCases : CASES.filter(isGuessCase);
   const base = GUESS_TRIAL_ONLY && guessCases.length >= 3 ? guessCases : CASES;
   const fresh = base.filter((c) => !c.endingIds.some((id) => state.unlocked.has(id)));
   const pool = fresh.length >= 3 ? [...fresh] : [...base];
@@ -479,7 +517,7 @@ function renderHome(reshuffle = false) {
   state.drawnCaseIds.forEach((caseId) => {
     const rawC = getCaseById(caseId);
     if (!rawC) return;
-    const c = typeof I18N !== "undefined" ? I18N.localizeCase(rawC) : rawC;
+    const c = viewCase(rawC);
     const roman = c.tarot ? c.tarot.roman : "?";
     const isSelected = state.selectedDrawCaseId === c.id;
     const isDimmed = state.selectedDrawCaseId && !isSelected;
@@ -511,7 +549,7 @@ function renderHome(reshuffle = false) {
               <span class="tarot-status-dot synced"></span>
             </div>
             <div class="tarot-art-box">
-              ${typeof TarotArt !== "undefined" ? TarotArt.getCardArtSVG(c.id) : ""}
+              ${typeof TarotArt !== "undefined" ? TarotArt.getCardArtSVG(reverseText(c.id) ? `${c.id}:reverse` : c.id) : ""}
             </div>
             <div class="tarot-nameplate">
               <div class="tarot-year">${c.tarot ? c.tarot.name : c.year}</div>
@@ -557,7 +595,7 @@ function updateDrawnCardsSelection() {
 }
 
 function showProphecyForCase(rawCaseObj) {
-  const caseObj = typeof I18N !== "undefined" ? I18N.localizeCase(rawCaseObj) : rawCaseObj;
+  const caseObj = viewCase(rawCaseObj);
   dom.prophecyPlaceholder.classList.add("hidden");
   dom.prophecyContent.classList.remove("hidden");
   dom.drawPrompt.textContent = typeof I18N !== "undefined" ? I18N.t("drawPrompt") : "命運已翻開，點擊「進入歷史現場」開始抉擇";
@@ -624,7 +662,7 @@ function renderAlmanacBook() {
       dom.caseList.appendChild(slot);
       return;
     }
-    const c = typeof I18N !== "undefined" ? I18N.localizeCase(rawC) : rawC;
+    const c = viewCase(rawC);
 
     const unlockedInCase = c.endingIds.filter((id) => state.unlocked.has(id)).length;
     const totalInCase = c.endingIds.length;
@@ -694,7 +732,7 @@ function startCase(caseId) {
   if (!caseObj) return;
 
   state.currentCaseId = caseId;
-  state.currentNodeId = caseObj.startNode;
+  state.currentNodeId = reverseText(caseId) ? "reverse" : caseObj.startNode;
   state.tags = [];
   state.history = [];
   state.guess = { hits: 0, total: 0, log: [] };
@@ -806,8 +844,8 @@ function formatNodeDesc(rawText, quotesOnly = false) {
 
 function renderPlayNode() {
   const rawCase = getCaseById(state.currentCaseId);
-  const caseObj = typeof I18N !== "undefined" ? I18N.localizeCase(rawCase) : rawCase;
-  const node = caseObj.nodes[state.currentNodeId];
+  const caseObj = viewCase(rawCase);
+  const node = state.currentNodeId === "reverse" ? reverseNode(rawCase.id) : caseObj.nodes[state.currentNodeId];
   if (!node) return;
 
   dom.playCaseBadge.textContent = `${caseObj.tarot.roman} · ${caseObj.tarot.name}`;
@@ -1031,7 +1069,7 @@ function showEnding(endingId) {
   const catLabel = typeof I18N !== "undefined" ? I18N.t("cat_" + ending.category) : catInfo.label;
   SoundFX.playStamp(ending.category);
 
-  dom.endingIdLabel.textContent = `${caseObj.tarot.roman} · ${caseObj.tarot.name}　${caseObj.year}`;
+  dom.endingIdLabel.textContent = `${caseObj.tarot.roman} · ${caseObj.tarot.name}　${yearText(caseObj)}`;
   dom.newUnlockPill.classList.toggle("hidden", !isNew);
   dom.newUnlockPill.textContent = typeof I18N !== "undefined" ? I18N.t("newUnlock") : "新收錄";
 
@@ -1056,10 +1094,10 @@ function showEnding(endingId) {
     const tr = (k, p) => (typeof I18N !== "undefined" ? I18N.t(k, p) : k);
     dom.syncBanner.className = `sync-banner sync-${status}`;
     const marks = state.guess.log.map((ok) => `<i class="tally ${ok ? "is-hit" : "is-miss"}"></i>`).join("");
-    dom.syncLabel.innerHTML = `${marks}<span>${tr("guessSyncLabel", { hits, total })}</span>`;
+    dom.syncLabel.innerHTML = `${marks}<span>${total === 1 ? tr(hits ? "guessOneHit" : "guessOneMiss") : tr("guessSyncLabel", { hits, total })}</span>`;
     dom.syncNote.textContent = closingLine(rawEnding);
     const prev = state.guessBest[rawCase.id];
-    if (!prev || hits > prev.hits) {
+    if (!prev || prev.total !== total || hits > prev.hits) {
       state.guessBest[rawCase.id] = { hits, total };
       saveGuessBest();
     }
@@ -1112,7 +1150,7 @@ function closeAlmanac() {
 function renderAlmanacList() {
   const allEndings = Object.entries(ENDINGS).filter(([, e]) => isListedEnding(e));
   const rawScope = state.modalCaseId ? getCaseById(state.modalCaseId) : null;
-  const caseObjScope = rawScope && typeof I18N !== "undefined" ? I18N.localizeCase(rawScope) : rawScope;
+  const caseObjScope = rawScope ? viewCase(rawScope) : rawScope;
 
   if (caseObjScope) {
     dom.almanacTitle.textContent = `${caseObjScope.tarot.roman} · ${caseObjScope.tarot.name}`;

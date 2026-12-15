@@ -175,5 +175,7 @@ const leaner = (x, y, far = false) => {
     s20_balloon_wrist: () => cardHatch(16, 150) + cloud(14, 60) + cloud(106, 92) + balloon(80, 118, 1.1) + line([[80, 136], [86, 148], [82, 156]], 2.6) + at(80, 186, 0.62, person(0, "panic", { ground: 0 })) + pines([22, 38, 122, 140], 191, 18),
   };
 
+  // 給倒推玩法共用的零件
+  Object.assign(K, { gun, tire, oak, bough, chainsaw, umbrella, night });
   global.WoodcutArt.register(S, C);
 })(window);
