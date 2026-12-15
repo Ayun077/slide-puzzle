@@ -3470,6 +3470,11 @@ html[data-lang="en"] .brass-tabs.bottom-tabs .b-tab.active, html[data-lang="ja"]
 .parlor-cta-row { display: flex; gap: 6px; align-items: stretch; }
 .parlor-cta-row .parlor-plunger-cta { flex: 1; min-width: 0; }
 .parlor-cta-row .parlor-list-btn { flex: 0 0 auto; width: auto; padding: 3px 10px; font-size: 11px; line-height: 1.2; }
+.stake-toggle-btn { flex: 0 0 auto; width: auto; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 4px 8px; font-size: 11.5px; font-weight: 800; color: #3a2618; background: #efe0bf; border-color: #8a6d4b; line-height: 1.15; }
+.stake-toggle-btn small { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; }
+.stake-toggle-btn.on { color: #fff8ea; background: linear-gradient(180deg, #c8342b, #961e18); border-color: #5a120e; }
+.region-stake-bar { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+.region-stake-bar .stake-toggle-btn { flex-direction: row; gap: 6px; padding: 5px 12px; width: 100%; }
 .parlor-quest-btn.hot { border-color: var(--crimson); color: var(--crimson); background: #fff5db; }
 .parlor-mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .parlor-mode-card {
@@ -4572,3 +4577,130 @@ html[data-lang="en"] .look-plate .name-title { letter-spacing: 0; }
 .charm-ico { width: 22px; height: 22px; margin-right: 3px; vertical-align: -6px; }
 .relic-chip { display: inline-flex; align-items: center; flex: 0 0 auto; padding: 0 3px 0 1px; } .relic-chip .charm-ico { width: 19px; height: 19px; margin: 0; }
 .relic-cell canvas { width: 94%; height: 94%; }
+
+/* ===== 2026-12-15 版型 1：頂部招牌收斂＋拱窗機台＋圓徽章＋超大紅按鈕＋布暖簾 ===== */
+.signboard .signboard-inner {
+  grid-template-columns: auto minmax(0, 1fr) auto !important;
+  grid-template-areas:
+    "vinyl h1 keys"
+    "vinyl name keys"
+    "purse purse purse" !important;
+  column-gap: 8px !important;
+  row-gap: 2px !important;
+  padding: 6px 10px 5px !important;
+  align-items: center !important;
+}
+.signboard .sign-vinyl-disc-wrap,
+.signboard .sign-vinyl-disc-wrap canvas { width: 34px !important; height: 34px !important; }
+.signboard .sign-title-col h1 { font-size: 15px !important; line-height: 1.15 !important; text-align: left !important; }
+.signboard #editNameBtn { font-size: 11px !important; padding: 0 !important; background: none !important; border: none !important; color: #e2cfa9 !important; }
+.signboard .sign-keys { display: flex !important; gap: 6px !important; align-items: center !important; }
+.signboard .sign-keys .sign-key {
+  flex: 0 0 auto !important; width: 28px !important; height: 28px !important; min-width: 28px !important; padding: 0 !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle at 35% 30%, #f5dc8c, #b88428) !important;
+  color: #24160e !important; border: 1.5px solid #1a120c !important;
+  box-shadow: 0 1.5px 0 #120a06 !important;
+  font-size: 12px !important; font-weight: 900 !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+}
+.signboard .purse-col {
+  width: 100% !important; margin-top: 4px !important; padding-top: 4px !important;
+  border-top: 1px dashed #6b4a24 !important;
+  display: flex !important; flex-direction: row !important;
+  align-items: center !important; justify-content: space-between !important; gap: 8px !important;
+}
+.signboard .purse-col .ingot-box,
+.signboard .purse-col .koban-box {
+  background: none !important; border: none !important; box-shadow: none !important;
+  padding: 0 !important; min-height: 0 !important; gap: 5px !important;
+}
+.signboard .purse-col .ingot-nums {
+  display: flex !important; flex-direction: row !important; align-items: baseline !important; gap: 4px !important;
+}
+.signboard .purse-col .ingot-nums small { font-size: 10.5px !important; color: #cbb288 !important; }
+.signboard .purse-col .ingot-nums strong { font-size: 13px !important; color: #f5dc8c !important; }
+
+/* 減框放寬 + 拱窗風景舞台 */
+.parlor-hero-card {
+  background: transparent !important; border: none !important; outline: none !important;
+  box-shadow: none !important; padding: 0 !important; gap: 8px !important;
+}
+.parlor-vista-wrap {
+  height: 176px !important;
+  border-radius: 90px 90px 10px 10px / 32px 32px 10px 10px !important;
+  border: 3px solid #3c2214 !important;
+  box-shadow: inset 0 0 0 2px #c9973b, 0 3px 0 #b59b76 !important;
+}
+.parlor-vista-top { padding: 8px 18px 0 !important; }
+.parlor-vista-bottom { padding: 14px 12px 6px !important; }
+
+/* 雙圓徽章膠囊托盤 */
+.parlor-counter-row.compact {
+  display: flex !important; align-items: center !important; justify-content: space-around !important;
+  background: #e6d2ab !important; border: 1.5px solid #9c7a4c !important;
+  border-radius: 999px !important; padding: 4px 10px !important; gap: 8px !important;
+}
+.parlor-counter-row.compact .parlor-counter-item {
+  flex: 1 1 0; min-width: 0; background: none !important; border: none !important;
+  box-shadow: none !important; padding: 2px 4px !important; justify-content: flex-start !important; gap: 7px !important;
+}
+.parlor-counter-row.compact .parlor-counter-item.right { border-left: 1px solid #b89c70 !important; padding-left: 10px !important; }
+.med-ring {
+  width: 32px; height: 32px; border-radius: 50%; flex: 0 0 auto;
+  background: #2b1910; border: 2px solid #c9973b;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+.med-ring.dim { background: #d6c096; border-style: dashed; border-color: #8a6432; }
+.parlor-counter-txt strong { font-size: 12px !important; line-height: 1.15 !important; }
+.parlor-counter-txt span { font-size: 10px !important; color: #6e4e2a !important; font-weight: 700 !important; }
+
+/* 超大滿版紅色主按鈕 + 輔助次按鈕列 */
+.parlor-cta-stack { display: flex; flex-direction: column; gap: 6px; }
+.parlor-plunger-cta.hero-big {
+  width: 100%; min-height: 54px; padding: 10px 14px;
+  border-radius: 999px; font-size: 16px; gap: 8px;
+  box-shadow: 0 3px 0 #1a0f09; justify-content: center;
+}
+.parlor-plunger-cta.hero-big .plunger-knob-tag {
+  font-size: 12px; padding: 3px 9px; border-radius: 999px;
+}
+.parlor-plunger-cta.hero-big .cta-title { font-weight: 900; letter-spacing: 0.03em; }
+.parlor-plunger-cta.hero-big .cta-fee { font-size: 11.5px; padding: 2px 8px; margin-left: 2px; }
+.parlor-sub-cta { display: flex; gap: 6px; align-items: stretch; }
+.parlor-sub-cta .stake-toggle-btn,
+.parlor-sub-cta .parlor-list-btn {
+  flex: 1 1 0; min-height: 36px; border-radius: 8px;
+  flex-direction: row; gap: 6px; padding: 4px 10px; font-size: 12px;
+}
+
+/* 竹竿垂掛昭和布暖簾 */
+.parlor-noren-wrap { grid-column: 1 / -1; display: flex; flex-direction: column; }
+.noren-rod {
+  height: 7px; border-radius: 4px;
+  background: linear-gradient(180deg, #6e4427, #3a2010);
+  border: 1px solid #1a120c; margin-bottom: -2px; position: relative; z-index: 2;
+}
+.parlor-mode-row { gap: 8px !important; }
+.parlor-mode-card {
+  position: relative; flex-direction: row !important; align-items: center !important;
+  justify-content: flex-start !important; gap: 8px !important;
+  padding: 10px 10px 18px !important; border: none !important;
+  border-top: 3px solid #8a6432 !important;
+  box-shadow: none !important;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 69% 100%, 69% 82%, 65% 82%, 65% 100%, 35% 100%, 35% 82%, 31% 82%, 31% 100%, 0 100%);
+  filter: drop-shadow(0 2px 0 #8a6d4b);
+}
+.parlor-mode-card .ui-ico { width: 22px; height: 22px; flex-shrink: 0; }
+.parlor-mode-card .pm-text { display: flex; flex-direction: column; min-width: 0; }
+.parlor-mode-card.locked {
+  opacity: 1 !important; filter: drop-shadow(0 2px 0 #8a6d4b) !important;
+  background: #e6d5b2 !important; color: #3a2618 !important;
+  flex-direction: row !important; align-items: center !important;
+}
+.parlor-mode-card.locked b { color: #24160e !important; }
+.parlor-mode-card.locked small { color: #7a5836 !important; font-size: 10.5px !important; font-weight: 800 !important; }
+.parlor-mode-card.locked .ui-ico { background: #5c3419 !important; opacity: 0.72; }
+.noren-lock { position: absolute; top: 6px; right: 7px; opacity: 0.7; }
+.noren-lock .ui-ico { width: 12px !important; height: 12px !important; }

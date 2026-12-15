@@ -98,8 +98,8 @@ const load = (save = {}) => loadShowaHeadless(GAME, HTML, {
   check(!run.inventory.senryo && !run.inventory.raiko, '回饋限定零件不帶進來');
   check(run.inventory.split === 2 && run.inventory.gold === 1 && run.inventory.mult === 1, '開局零件全員一樣');
   check(run.mutator === wk.rule, `規則就是本週規則（${wk.rule.name}）`);
-  check(api.stageEntryFee(run.stage) > 0 && api.save.gems === gemsBefore,
-    `不收入場費（這台平常要 ${api.stageEntryFee(run.stage)} 錠，金錠沒少）`);
+  check(api.stageStakeFee(run.stage) > 0 && api.save.gems === gemsBefore,
+    `不收入場費或押金（這台倍押需 ${api.stageStakeFee(run.stage)} 錠，金錠沒少）`);
 }
 
 // ---- 6. 五波打滿、不會中途破產 ----

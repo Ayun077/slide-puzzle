@@ -26,27 +26,25 @@ const a1 = load(1);
 a1.startStage(1, 'campaign');
 ok(a1.run.nudgesLeft > 0, '過第一關後可以拍台');
 
-// 老玩家：已達成的不再跳卡；規則改過的兩項再教一次
+// 老玩家：已達成的不再跳卡；規則改過的注連連動再教一次
 const old = load(15, { featSeen: ['upgrades', 'marbles'] });
 old.featureMigrate();
-ok(old.save.featVer === 3 && F.filter(f => f.at <= 15).every(f => old.save.featSeen.includes(f.id)), '老存檔：已達成的全部當作看過');
-ok(!old.save.lessonDone.includes('link') && !old.save.lessonDone.includes('family') && !old.save.lessonDone.includes('nudge') && old.save.lessonDone.includes('branch'), '老存檔：只再教拍台、零件搭配與三件成套');
+ok(old.save.featVer === 4 && F.filter(f => f.at <= 15).every(f => old.save.featSeen.includes(f.id)), '老存檔：已達成的全部當作看過');
+ok(!old.save.lessonDone.includes('link') && old.save.lessonDone.includes('branch'), '老存檔：清掉舊課，並補教新版注連連動');
 old.startStage(10, 'campaign');
 ok(old.run.lesson && old.run.lesson.id === 'nudge', '下一局先補教拍台');
 old.save.lessonDone.push('nudge');
-const v2 = load(5, { featVer: 2, featSeen: ['nudge', 'relics'], lessonDone: ['nudge', 'relics'] });
+const v2 = load(5, { featVer: 3, featSeen: ['nudge', 'relics', 'grow', 'family'], lessonDone: ['nudge', 'relics', 'grow', 'family'] });
 v2.featureMigrate(); v2.featureMigrate();
-ok(v2.save.featVer === 3 && v2.save.lessonDone.join() === 'relics', '上一版的存檔也補教一次拍台');
+ok(v2.save.featVer === 4 && v2.save.lessonDone.join() === 'nudge,relics', '舊版存檔升到 v4，移除已刪除的成長與成套');
 old.startStage(10, 'campaign');
-ok(old.run.lesson && old.run.lesson.id === 'link' && old.run.lesson.holes.length === 2, '下一局先教零件搭配，標出兩個孔');
+ok(old.run.lesson && old.run.lesson.id === 'link' && old.run.lesson.holes.length === 2, '下一局先教注連連動，標出兩個孔');
 ok(old.run.inventory.gold > 0 && old.run.inventory.abacus > 0, '教學要用的零件會送');
 const [h1, h2] = old.run.lesson.holes.map(i => old.run.pegs.find(p => p.id === i));
 h1.type = 'gold'; h2.type = 'abacus';
 const b = { val: 100 };
 old.partLink(b, h1); old.partLink(b, h2);
 ok(old.run.lesson.until > 0 && old.save.lessonDone.includes('link'), '兩頭都撞到，這一課就過');
-old.startStage(10, 'campaign');
-ok(old.run.lesson && old.run.lesson.id === 'family', '再下一局教三件成套');
 old.startStage(0, 'versus');
 ok(!old.run.lesson, '對戰不會跳教學');
 
