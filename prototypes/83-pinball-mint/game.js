@@ -217,6 +217,9 @@
       unlockedMarbles: ['brass'],
       equippedMarble: 'brass',
       marbleLv: {},
+      marbleSouls: {},
+      marbleUses: {},
+      soulSeen: [],
       mainCharms: [],
       unlockedThemes: ['showa'],
       equippedTheme: 'showa',
@@ -2297,6 +2300,55 @@
     };
   }
 
+  // ---- 魂（2026-12-15 使用者拍板）：彈珠磨滿三級、又用它打完 10 局，就得到它的魂，收在魂匣，裝到別顆珠上；越高級的珠魂格越多 ----
+  // 只在主線生效（名台、每日、無盡、對戰有排名，不套用）。數字是本命的三到五成；mul＝倍率魂，一顆珠只能裝一個
+  const SOUL_SLOTS = { brass: 1, glass: 1, iron: 1, taichi: 1, koban: 2, amber: 2, jade: 2, sakura: 2, lucky7: 3, shogun: 3, kinshachi: 3, goyo: 4 };
+  const SOULS = {
+    glass:  { name: '紅白魂', nameJa: '紅白の魂', nameEn: 'Glass Soul', fx: ['12 連擊', '12連鎖', '12 combos', 'x1.15'], col: '#ff8a70', ink: '#a82b24', mul: 1, val: 1.15 },
+    iron:   { name: '黑鐵魂', nameJa: '黒鉄の魂', nameEn: 'Iron Soul', fx: ['大銅釘幣值', '大銅釘価値', 'Big peg value', '+2'], col: '#a9bdd6', ink: '#3f444a', val: 2 },
+    taichi: { name: '陰陽魂', nameJa: '陰陽の魂', nameEn: 'Twin Soul', fx: ['雙發', '二玉発射', 'Double shot', '15%'], col: '#7fe0dc', ink: '#1f5e63', val: 0.15 },
+    koban:  { name: '小判魂', nameJa: '小判の魂', nameEn: 'Koban Soul', fx: ['每撞零件', '部品ごと', 'Per part hit', '+$12'], col: '#ffd75e', ink: '#9a6a10', val: 12 },
+    amber:  { name: '琥珀魂', nameJa: '琥珀の魂', nameEn: 'Amber Soul', fx: ['細釘幣值', '小銅釘価値', 'Fine pin value', '+3'], col: '#ffa64d', ink: '#b0560f', val: 3 },
+    jade:   { name: '翠玉魂', nameJa: '翡翠の魂', nameEn: 'Jade Soul', fx: ['全袋倍率', '全袋倍率', 'All pockets', '+1'], col: '#7fe5ae', ink: '#1c5e48', val: 1 },
+    sakura: { name: '夜櫻魂', nameJa: '夜桜の魂', nameEn: 'Sakura Soul', fx: ['開花進袋', '開花入賞', 'In bloom', 'x1.25'], col: '#ff9dbb', ink: '#b84b68', mul: 1, val: 1.25 },
+    lucky7: { name: '七福魂', nameJa: '七福の魂', nameEn: 'Lucky Soul', fx: ['每 7 連擊', '7連鎖ごと', 'Every 7 combos', '+$35'], col: '#ff7a3c', ink: '#9e1f1b', val: 35 }
+  };
+  const SOUL_USES = 10;
+  const marbleUses = id => Math.max(0, Math.floor(Number((save.marbleUses || {})[id]) || 0));
+  const soulOwned = id => !!SOULS[id] && (save.unlockedMarbles || []).includes(id) && marbleLv(id) >= MARBLE_LV_MAX && marbleUses(id) >= SOUL_USES;
+  // 這顆珠裝了哪些魂。存檔怎麼壞都只回傳合規的：有拿到、不是自己的魂、不重複、倍率魂一個、不超過魂格
+  function soulFit(mid) {
+    const raw = (save.marbleSouls || {})[mid], out = [];
+    if (!featureOn('soul') || !Array.isArray(raw)) return out;
+    raw.forEach(id => {
+      if (out.length >= (SOUL_SLOTS[mid] || 0) || id === mid || out.includes(id) || !soulOwned(id)) return;
+      if (SOULS[id].mul && out.some(x => SOULS[x].mul)) return;
+      out.push(id);
+    });
+    return out;
+  }
+  // 點魂匣裡的魂：裝上／拿下。回傳 'on'、'swap'（換掉另一個倍率魂）、'off'、'self'、'full'、'locked'
+  function soulToggle(mid, id) {
+    if (!soulOwned(id)) return 'locked';
+    if (id === mid) return 'self';
+    const f = soulFit(mid), at = f.indexOf(id), old = SOULS[id].mul ? f.findIndex(x => SOULS[x].mul) : -1;
+    let res = 'on';
+    if (at >= 0) { f.splice(at, 1); res = 'off'; }
+    else if (old >= 0) { f[old] = id; res = 'swap'; }
+    else if (f.length >= (SOUL_SLOTS[mid] || 0)) return 'full';
+    else f.push(id);
+    save.marbleSouls = { ...(save.marbleSouls || {}), [mid]: f };
+    persist();
+    return res;
+  }
+  // 主線開局用：把裝著的魂算進這顆珠（通用欄位直接加，其餘在撞擊／落袋時看 m.souls）
+  function souledMarble(m) {
+    const souls = soulFit(m.id);
+    if (!souls.length) return m;
+    return { ...m, souls, slotAdd: (m.slotAdd || 0) + (souls.includes('jade') ? SOULS.jade.val : 0), splitChance: (m.splitChance || 0) + (souls.includes('taichi') ? SOULS.taichi.val : 0) };
+  }
+  const hasSoul = (m, id) => !!m.souls && m.souls.includes(id);
+
   const THEMES = [
     { id: 'showa',   name: '昭和喫茶木台',   nameJa: '昭和喫茶木台',     nameEn: 'Showa Kissaten', price: 0,   woodHi: '#6e3f24', woodLo: '#361c0f', board: '#ecd9b7', boardDark: '#d6be92', ray: 'rgba(184, 51, 42, 0.08)',  rail: '#7d4120', pegBasic: '#c9973b', trail: 'rgba(168, 43, 36, 0.28)',  darkText: false, desc: '胡桃木紋框配米黃漆底與朝日放射紋。', descJa: '胡桃木枠に生成り漆盤面と朝日の放射紋。', descEn: 'Walnut frame with cream lacquer & rising sun rays.' },
     { id: 'ginza',   name: '銀座翡翠俱樂部', nameJa: '銀座翡翠クラブ',   nameEn: 'Ginza Emerald',  price: 90,  woodHi: '#54261d', woodLo: '#2b100b', board: '#1c4736', boardDark: '#123024', ray: 'rgba(240, 208, 120, 0.07)', rail: '#b5842e', pegBasic: '#e6c267', trail: 'rgba(240, 208, 120, 0.34)', darkText: true,  desc: '紅木外框搭配銀座深綠絨布與金線。', descJa: '紅木外枠に深緑ベルベットと金糸の銀座仕様。', descEn: 'Mahogany frame with deep emerald felt & gold trim.' },
@@ -3102,6 +3154,7 @@
     { id: 'versus', at: 5, go: 'versus', cond: () => !!(save.ladder && save.ladder.games), zh: ['天下一番', '兩個人，搶同一張台'], ja: ['天下一番', '一台を二人で奪い合う'], en: ['Versus', 'Two players fight over one board'] },
     { id: 'marbles', at: 6, go: 'shop:marbles', zh: ['彈珠收藏', '換一顆珠，換一種打法'], ja: ['玉コレクション', '玉を替えると、打ち方も変わる'], en: ['Marbles', 'New marble, new playstyle'] },
     { id: 'branch', at: 7, zh: ['★3 改裝', '零件升到 ★3，兩種改法選一種'], ja: ['★3 改造', '★3 になったら、改造を 1 つ選ぶ'], en: ['★3 Mods', 'At ★3, choose one of two mods'] },
+    { id: 'soul', at: 8, go: 'shop:marbles', zh: ['魂匣', '磨滿、用 10 局得\u2060魂，裝到別顆珠'], ja: ['魂匣', '磨き切って10回使うと魂が宿る。別の玉へ'], en: ['Soul Box', 'Max a marble and play it 10 times. Its soul fits another'] },
     { id: 'twists', at: 9, zh: ['店裡有驚喜', '盤面會跑出招財貓，快撞牠'], ja: ['店のハプニング', '招き猫が出たら、すぐ当てよう'], en: ['Surprises', 'A lucky cat may run by. Hit it!'] },
     { id: 'challenge', at: 12, go: 'challenge', zh: ['挑戰', '每天一張新台，打完看排名'], ja: ['チャレンジ', '毎日新しい台。順位もつく'], en: ['Challenges', 'A new board daily, with rankings'] }
   ];
@@ -3148,7 +3201,8 @@
   function featureAnnounce() {
     featureMigrate();
     const f = FEATURES.find(x => !save.featSeen.includes(x.id) && featureMet(x));
-    if (!f) return;
+    const soul = f || !featureOn('soul') ? null : Object.keys(SOULS).find(id => soulOwned(id) && !(save.soulSeen || []).includes(id));
+    if (!f && !soul) return;
     if (run || hubView.classList.contains('hidden')) return;
     // 有別的視窗（新國解禁、劇情、結算）開著就等它關掉再跳
     if (storyOpen || document.querySelector('.modal:not(.hidden)')) {
@@ -3156,6 +3210,12 @@
       return;
     }
     featureRetry = 0;
+    if (soul) {
+      save.soulSeen = [...(save.soulSeen || []), soul];
+      persist();
+      openSoulGain(soul);
+      return;
+    }
     save.featSeen.push(f.id);
     persist();
     openFeatureCard(f);
@@ -3287,6 +3347,22 @@
     marbles(c, s) {
       const t = (s * 0.7) % 5;
       for (let i = 0; i < 5; i++) { const d = (((i - t) % 5) + 7.5) % 5 - 2.5, k = Math.max(0.45, 1 - Math.abs(d) * 0.35); fdBall(c, 150 + d * 68, 84, 32 * k, i); }
+    },
+    soul(c, s) { // 磨滿 → 魂進匣 → 裝到另一顆珠
+      const t = s % 4.2, n = Math.min(3, Math.floor(t / 0.35)), ease = k => k * k * (3 - 2 * k), seg = (a, b) => ease(Math.min(1, Math.max(0, (t - a) / (b - a))));
+      c.fillStyle = '#4a1511'; c.fillRect(0, 0, 300, 170);
+      c.fillStyle = '#120807'; c.strokeStyle = '#d9a53c'; c.lineWidth = 3; c.beginPath(); c.roundRect(120, 62, 60, 52, 5); c.fill(); c.stroke();
+      c.fillStyle = '#6e1a15'; c.fillRect(127, 69, 46, 38);
+      fdBall(c, 56, 84, 27, 7);
+      for (let i = 0; i < 3; i++) { c.save(); c.translate(38 + i * 18, 132); c.rotate(Math.PI / 4); c.fillStyle = i < n ? '#f0d078' : 'rgba(0,0,0,.4)'; c.strokeStyle = '#f0d078'; c.lineWidth = 1.5; c.fillRect(-5, -5, 10, 10); c.strokeRect(-5, -5, 10, 10); c.restore(); }
+      fdBall(c, 244, 84, 27, 8);
+      fdText(c, `${Math.min(10, Math.floor(t / 0.11))}/10`, 56, 34, 22);
+      if (t > 3.1) soulOrbit(c, ['sakura'], 244, 84, 36, 9, t, false);
+      else if (t > 1.1) {
+        const a = seg(1.1, 1.8), b = seg(2.3, 3.1);
+        drawSoul(c, 'sakura', 56 + 94 * a + 94 * b, 84 - Math.sin((b > 0 ? b : a) * Math.PI) * 44, 15, t);
+      }
+      if (t > 3.1) fdText(c, 'x1.25', 244, 136, 24);
     },
     branch(c, s) {
       const t = s % 3.2, n = Math.min(3, 1 + Math.floor(t / 0.5));
@@ -8133,6 +8209,196 @@
     return card;
   }
 
+  // ===== 靈火：全用柔光點疊出來，不描線；珠子維持原本外貌 =====
+  const SOUL_GLOW = {};
+  function soulGlow(col) {
+    if (SOUL_GLOW[col]) return SOUL_GLOW[col];
+    const k = document.createElement('canvas'); k.width = k.height = 64;
+    const q = k.getContext('2d'), g = q.createRadialGradient(32, 32, 0, 32, 32, 32), v = [1, 3, 5].map(i => parseInt(col.slice(i, i + 2), 16));
+    const t = (d, a) => `rgba(${v.map(x => Math.round(d < 0 ? x * (1 + d) : x + (255 - x) * d))},${a})`;
+    [[0, t(0.55, 1)], [0.3, t(0.1, 0.65)], [0.65, t(-0.1, 0.18)], [1, t(0, 0)]].forEach(([p, x]) => g.addColorStop(p, x));
+    q.fillStyle = g; q.fillRect(0, 0, 64, 64);
+    return (SOUL_GLOW[col] = k);
+  }
+  function soulPuff(c, col, x, y, r, a) { c.globalAlpha = Math.max(0, Math.min(1, a)); c.drawImage(soulGlow(col), x - r, y - r, r * 2, r * 2); }
+  // mini＝繞著珠子的小火（不畫裡面那顆珠）；day＝畫在米色盤面上（加亮會洗成白色，改用正常疊色）
+  function drawSoul(c, id, x, y, r, t, mini = false, day = false) {
+    const so = SOULS[id], n = mini ? (day ? 5 : 9) : 22;
+    c.save(); c.translate(x, y);
+    if (!day) { c.globalCompositeOperation = 'lighter'; soulPuff(c, so.col, 0, 0, r * 2.2, 0.35); }
+    for (let i = 0; i < n; i++) {
+      const p = (t * 0.75 + i / n + (i * 0.37) % 0.1) % 1;
+      soulPuff(c, day ? so.ink : so.col, Math.sin(i * 2.4 + t * 2.6 + p * 4) * r * 0.42 * (1 - p * 0.5), r * 0.55 - p * r * 2.5, r * (1.02 - p * 0.82), (1 - p) * (day ? 0.9 : 0.62) * Math.min(1, p * 6));
+    }
+    soulPuff(c, day ? so.col : '#fff3d0', 0, r * 0.32, r * (day ? 1.1 : 0.85), day ? 1 : 0.75);
+    c.restore();
+    if (!mini) drawMarbleShowa(c, marbleById(id), x, y + r * 0.35, r * 0.43);
+  }
+  function soulOrbit(c, souls, x, y, dist, r, t, day) {
+    souls.forEach((id, i) => { const a = t * 1.5 + i * Math.PI * 2 / souls.length; drawSoul(c, id, x + Math.cos(a) * dist, y + Math.sin(a) * dist, r, t + i, true, day); });
+  }
+  function drawSoulRing(c, x, y, r) { // 魂格：銅圈凹槽
+    const ring = c.createLinearGradient(x - r, y - r, x + r, y + r), well = c.createRadialGradient(x, y + r * 0.3, r * 0.2, x, y, r);
+    [[0, '#fff0bd'], [0.35, '#b9822c'], [0.6, '#6e4512'], [0.85, '#e0b04a'], [1, '#8a5c16']].forEach(([p, v]) => ring.addColorStop(p, v));
+    [[0, '#2a100b'], [0.75, '#120504'], [1, '#000']].forEach(([p, v]) => well.addColorStop(p, v));
+    const disc = (q, f) => { c.fillStyle = f; c.beginPath(); c.arc(x, y, q, 0, Math.PI * 2); c.fill(); };
+    disc(r * 1.14, 'rgba(0,0,0,.4)'); disc(r * 1.06, ring); disc(r * 0.9, well);
+  }
+  const soulStill = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // 一直重畫到畫布離開畫面為止；關掉動態效果的人只畫一張
+  function soulLoop(el, paint) {
+    const still = soulStill();
+    let seen = false;
+    const tick = now => {
+      if (!el.isConnected) { if (!seen) { seen = true; requestAnimationFrame(tick); } return; }
+      seen = true;
+      if (el.offsetWidth) paint(still ? 1 : now / 1000);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  const soulFx = id => `<small>${escHtml(L(SOULS[id].fx[0], SOULS[id].fx[1], SOULS[id].fx[2]))}</small><b>${escHtml(SOULS[id].fx[3])}</b>`;
+  const soulReady = mid => soulFit(mid).length < (SOUL_SLOTS[mid] || 0) && Object.keys(SOULS).some(id => id !== mid && soulOwned(id) && !soulFit(mid).includes(id) && !(SOULS[id].mul && soulFit(mid).some(x => SOULS[x].mul)));
+  // 彈珠頁的入口：漆匣一條，上面就是這顆珠的魂格
+  function buildSoulStrip(m, owned) {
+    const n = SOUL_SLOTS[m.id] || 0, b = document.createElement('button');
+    b.type = 'button'; b.className = 'soul-strip'; b.disabled = !owned;
+    b.innerHTML = `<b>${L('魂匣', '魂匣', 'Soul Box')}</b><canvas width="${n * 80}" height="88" style="width:${n * 40}px"></canvas>${owned && soulReady(m.id) ? `<em>${L('可裝', '空きあり', 'Open')}</em>` : ''}`;
+    const c = b.querySelector('canvas').getContext('2d');
+    soulLoop(b, t => {
+      const f = soulFit(m.id);
+      c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, n * 40, 44);
+      for (let i = 0; i < n; i++) { drawSoulRing(c, 20 + i * 40, 23, 15); if (f[i]) drawSoul(c, f[i], 20 + i * 40, 22, 9.5, t + i); }
+    });
+    b.addEventListener('click', () => { sfxWoodThud(); openSoulBox(m.id); });
+    return b;
+  }
+  const SOUL_POS = { 1: [-90], 2: [180, 0], 3: [180, -90, 0], 4: [155, -135, -45, 25] };
+  const soulSlotPos = n => SOUL_POS[n].map(d => [Math.cos(d * Math.PI / 180) * 104, Math.sin(d * Math.PI / 180) * 74]);
+  let soulFelt = null;
+  // 魂匣：上面是珠子與魂格，下面是八格漆匣。點匣裡的魂裝上，再點一次（或點魂格）拿下
+  function openSoulBox(mid) {
+    const old = document.getElementById('soulModal');
+    if (old) old.remove();
+    const mine = MARBLES.concat(GIFT_MARBLES).filter(m => save.unlockedMarbles.includes(m.id));
+    let cur = mine.find(m => m.id === mid) || mine[0], fly = [], sayT = 0;
+    const w = document.createElement('div');
+    w.id = 'soulModal'; w.className = 'modal show-modal soul-modal';
+    w.innerHTML = `<div class="show-tray"><h2 class="draft-sign">${L('魂匣', '魂匣', 'Soul Box')}</h2>
+      <div class="soul-stage"><canvas></canvas><div class="soul-slots"></div>
+        <button type="button" class="soul-turn prev" aria-label="${L('上一顆', '前の玉', 'Previous')}">‹</button><button type="button" class="soul-turn next" aria-label="${L('下一顆', '次の玉', 'Next')}">›</button>
+        <button type="button" class="marble-q" aria-label="${L('說明', '説明', 'Help')}">?</button></div>
+      <p class="soul-say" role="status"></p>
+      <div class="soul-box">${Object.keys(SOULS).map(id => `<button type="button" class="soul-cell" data-id="${id}"><canvas width="156" height="156"></canvas><span></span></button>`).join('')}</div>
+      <div class="show-actions"><button type="button" class="show-btn">${L('好了', '閉じる', 'Done')}</button></div></div>`;
+    setWood(w);
+    const cv = w.querySelector('.soul-stage canvas'), c = cv.getContext('2d'), say = w.querySelector('.soul-say'), slots = w.querySelector('.soul-slots');
+    const cells = [...w.querySelectorAll('.soul-cell')].map(el => ({ el, id: el.dataset.id, c: el.querySelector('canvas').getContext('2d') }));
+    const rest = () => {
+      const any = Object.keys(SOULS).some(soulOwned);
+      say.classList.remove('hot');
+      say.textContent = !any ? L('磨滿、用滿 10 局，得到它的魂', '磨き切って10回使うと魂が宿る', 'Max a marble, play it 10 times')
+        : !save.soulTip ? L('點下面的魂，裝到珠上', '下の魂をタップして込める', 'Tap a soul below to fit it') : T(cur, 'name');
+    };
+    const tell = t => { say.textContent = t; say.classList.add('hot'); clearTimeout(sayT); sayT = setTimeout(rest, 1800); };
+    const put = (id, el) => {
+      const res = soulToggle(cur.id, id);
+      if (res === 'locked') { sfxWoodThud(); tell(L(`${T(marbleById(id), 'name')}：磨滿、用滿 ${SOUL_USES} 局`, `${T(marbleById(id), 'name')}：磨き切って${SOUL_USES}回使う`, `${T(marbleById(id), 'name')}: max it, play ${SOUL_USES} times`)); return; }
+      if (res === 'self') { sfxWoodThud(); tell(L('這顆珠本來就會', 'この玉は元から使える', 'This marble already does that')); return; }
+      if (res === 'full') { sfxWoodThud(); tell(L('魂格滿了，先拿下一個', '満杯。先に一つ外そう', 'Full. Take one out first')); return; }
+      if (res === 'off') sfxWoodThud();
+      else {
+        sfxChinJara();
+        if (!soulStill() && el) {
+          const a = el.getBoundingClientRect(), b = cv.getBoundingClientRect(), i = soulFit(cur.id).indexOf(id), p = soulSlotPos(SOUL_SLOTS[cur.id])[i];
+          fly.push({ id, k: 0, from: [a.left + a.width / 2 - b.left, Math.min(b.height + 10, a.top - b.top)], to: [b.width / 2 + p[0], b.height / 2 + 12 + p[1]] });
+        }
+        if (!save.soulTip) { save.soulTip = 1; persist(); }
+      }
+      draw();
+      if (res === 'swap') tell(L('倍率魂只能裝一個，已換上', '倍率の魂は一つだけ。入れ替えた', 'Only one multiplier soul. Swapped'));
+      else if (res === 'on') tell(`${T(SOULS[id], 'name')}　${L(SOULS[id].fx[0], SOULS[id].fx[1], SOULS[id].fx[2])} ${SOULS[id].fx[3]}`);
+    };
+    function draw() {
+      const f = soulFit(cur.id), n = SOUL_SLOTS[cur.id];
+      slots.innerHTML = '';
+      soulSlotPos(n).forEach(([x, y], i) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.style.left = `calc(50% + ${x}px)`; b.style.top = `calc(50% + ${y + 12}px)`;
+        b.setAttribute('aria-label', f[i] ? L(`拿下${T(SOULS[f[i]], 'name')}`, `${T(SOULS[f[i]], 'name')}を外す`, `Remove ${T(SOULS[f[i]], 'name')}`) : L('空的魂格', '空きの魂枠', 'Empty slot'));
+        b.addEventListener('click', () => { if (f[i]) put(f[i]); else tell(L('點下面的魂，裝到珠上', '下の魂をタップして込める', 'Tap a soul below to fit it')); });
+        slots.appendChild(b);
+      });
+      const hint = save.soulTip ? null : cells.find(x => soulOwned(x.id) && x.id !== cur.id);
+      cells.forEach(x => {
+        const own = soulOwned(x.id), lv = save.unlockedMarbles.includes(x.id) ? marbleLv(x.id) : 0;
+        x.el.className = `soul-cell${own ? '' : ' locked'}${f.includes(x.id) ? ' in' : ''}${x.id === cur.id && own ? ' self' : ''}${hint === x ? ' hint' : ''}`;
+        x.el.setAttribute('aria-label', T(SOULS[x.id], 'name'));
+        x.el.querySelector('span').innerHTML = own ? soulFx(x.id) : `<i>${L('磨', '研磨', 'Lv')} <b>${lv}/${MARBLE_LV_MAX}</b></i><i>${L('用', '使用', 'Use')} <b>${Math.min(SOUL_USES, marbleUses(x.id))}/${SOUL_USES}</b></i>`;
+      });
+      rest();
+    }
+    const size = () => { const b = cv.getBoundingClientRect(), d = Math.min(3, window.devicePixelRatio || 1); if (cv.width !== Math.round(b.width * d)) { cv.width = Math.round(b.width * d); cv.height = Math.round(b.height * d); } c.setTransform(d, 0, 0, d, 0, 0); return [b.width, b.height]; };
+    const paint = t => {
+      const [W, H2] = size(), f = soulFit(cur.id), P = soulSlotPos(SOUL_SLOTS[cur.id]), cx = W / 2, cy = H2 / 2 + 12, flying = id => fly.some(q => q.id === id);
+      if (!soulFelt) { // 絨布細毛
+        soulFelt = document.createElement('canvas'); soulFelt.width = soulFelt.height = 160;
+        const q = soulFelt.getContext('2d'); q.lineWidth = 0.7;
+        for (let i = 0; i < 5200; i++) { const a = Math.random() * 6.28, x = Math.random() * 160, y = Math.random() * 160; q.strokeStyle = i % 2 ? 'rgba(255,190,170,.09)' : 'rgba(20,0,0,.16)'; q.beginPath(); q.moveTo(x, y); q.lineTo(x + Math.cos(a) * 3, y + Math.sin(a) * 3); q.stroke(); }
+      }
+      c.clearRect(0, 0, W, H2); c.fillStyle = c.createPattern(soulFelt, 'repeat'); c.fillRect(0, 0, W, H2);
+      P.forEach(([dx, dy], i) => {
+        const x = cx + dx, y = cy + dy, id = f[i];
+        if (id && !flying(id)) { // 一道光連進珠心
+          const g = c.createLinearGradient(x, y, cx, cy); g.addColorStop(0, SOULS[id].col); g.addColorStop(1, 'rgba(255,255,255,0)');
+          c.strokeStyle = g; c.lineWidth = 5 + Math.sin(t * 4 + i) * 1.5; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo((x + cx) / 2 + Math.sin(t * 2 + i) * 12, (y + cy) / 2 + Math.cos(t * 2 + i) * 9, cx, cy); c.stroke();
+        }
+        drawSoulRing(c, x, y, 24);
+        if (id && !flying(id)) drawSoul(c, id, x, y, 14, t + i);
+      });
+      c.save(); c.translate(cx + 6, cy + 42); c.scale(1, 0.3); const sh = c.createRadialGradient(0, 0, 0, 0, 0, 62); sh.addColorStop(0, 'rgba(0,0,0,.85)'); sh.addColorStop(0.5, 'rgba(0,0,0,.5)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = sh; c.fillRect(-64, -64, 128, 128); c.restore();
+      drawMarbleShowa(c, cur, cx, cy, 43);
+      const on = f.filter(id => !flying(id));
+      soulOrbit(c, on, cx, cy, 55, 7, t, false);
+      fly = fly.filter(q => {
+        q.k = Math.min(1, q.k + 0.045); const e = 1 - Math.pow(1 - q.k, 3);
+        drawSoul(c, q.id, q.from[0] + (q.to[0] - q.from[0]) * e, q.from[1] + (q.to[1] - q.from[1]) * e - Math.sin(e * Math.PI) * 50, 14 + Math.sin(e * Math.PI) * 8, t);
+        return q.k < 1;
+      });
+      cells.forEach((x, i) => {
+        x.c.setTransform(3, 0, 0, 3, 0, 0); x.c.clearRect(0, 0, 52, 52);
+        if (!soulOwned(x.id)) { x.c.globalAlpha = 0.4; drawMarbleShowa(x.c, marbleById(x.id), 26, 28, 13); x.c.globalAlpha = 1; }
+        else if (!f.includes(x.id)) drawSoul(x.c, x.id, 26, 31, 13, t + i * 0.7);
+      });
+    };
+    const turn = d => { cur = mine[(mine.indexOf(cur) + d + mine.length) % mine.length]; fly = []; clearTimeout(sayT); sfxBrassPin(4); draw(); };
+    w.querySelector('.prev').addEventListener('click', () => turn(-1));
+    w.querySelector('.next').addEventListener('click', () => turn(1));
+    if (mine.length < 2) w.querySelectorAll('.soul-turn').forEach(b => b.remove());
+    w.querySelector('.marble-q').addEventListener('click', () => { sfxWoodThud(); openFeatureCard(FEATURES.find(x => x.id === 'soul'), true); });
+    cells.forEach(x => x.el.addEventListener('click', () => put(x.id, x.el)));
+    w.querySelector('.show-btn').addEventListener('click', () => { sfxWoodThud(); clearTimeout(sayT); w.remove(); marbleSel = cur.id; renderHub(); });
+    (eventModal.parentNode || document.body).appendChild(w);
+    draw();
+    soulLoop(w, paint);
+  }
+  // 磨滿得到魂：先亮相，再帶去裝在另一顆珠上
+  function openSoulGain(id) {
+    const so = SOULS[id], own = save.unlockedMarbles.filter(x => x !== id && SOUL_SLOTS[x]);
+    const to = own.includes(save.equippedMarble) ? save.equippedMarble : own.sort((a, b) => SOUL_SLOTS[b] - SOUL_SLOTS[a])[0];
+    openDemoPaper({
+      title: T(so, 'name'), tag: L('得到魂', '魂を入手', 'NEW SOUL'), say: `${L(so.fx[0], so.fx[1], so.fx[2])} ${so.fx[3]}`,
+      demo: (c, s) => {
+        c.fillStyle = '#4a1511'; c.fillRect(0, 0, 300, 170);
+        const k = Math.min(1, s / 0.9), e = 1 - Math.pow(1 - k, 3);
+        soulPuff(c, so.col, 150, 92, 60 + e * 70, 0.4 * e); c.globalAlpha = 1;
+        drawSoul(c, id, 150, 120 - e * 18, 12 + e * 26, s);
+      },
+      buttons: to ? [[L('等一下', 'あとで', 'Later'), 'ghost', () => {}], [L('裝上', '込める', 'Fit it'), '', () => openSoulBox(to)]] : [[L('收進魂匣', '魂匣へ', 'Keep it'), '', () => {}]]
+    });
+    sfxRegionUnlock();
+  }
+
   // ===== 彈珠盒（2026-12-15）：一格一顆珠的木盒，點珠子滾到上面的絨布墊 =====
   function buildMarbleBox() {
     const list = MARBLES.concat(GIFT_MARBLES).filter(m => featureOn('marbles') || m.id === 'brass' || m.id === 'glass' || save.unlockedMarbles.includes(m.id));
@@ -8195,7 +8461,8 @@
         const up = document.createElement('button');
         up.type = 'button'; up.className = 'show-btn ghost polish';
         if (lv >= MARBLE_LV_MAX) {
-          up.innerHTML = `${pips}${L('磨滿', '研磨最大', 'Max')}`; up.disabled = true; up.classList.add('worn');
+          const wait = featureOn('soul') && SOULS[m.id] && !soulOwned(m.id); // 磨滿了還差幾局才有魂
+          up.innerHTML = `${pips}${wait ? L(`得魂 ${marbleUses(m.id)}/${SOUL_USES} 局`, `魂まで ${marbleUses(m.id)}/${SOUL_USES}回`, `Soul ${marbleUses(m.id)}/${SOUL_USES}`) : L('磨滿', '研磨最大', 'Max')}`; up.disabled = true; up.classList.add('worn');
         } else {
           const cost = marbleUpCost(m, lv + 1);
           up.innerHTML = `<span class="lbl">${L('研磨', '研磨', 'Polish')}${pips}</span><span class="cost"><i class="pu ingot"></i>${cost.toLocaleString()}</span>`;
@@ -8209,6 +8476,7 @@
         }
         acts.appendChild(up);
       }
+      if (featureOn('soul')) stage.appendChild(buildSoulStrip(m, owned));
     };
     if (!list.some(m => m.id === marbleSel)) marbleSel = list.some(m => m.id === save.equippedMarble) ? save.equippedMarble : list[0].id;
     list.forEach(m => {
@@ -8974,7 +9242,7 @@
       if (lm) { marble = lm; isLoaner = true; }
       pendingLoanerMarbleId = null;
     }
-    if (mode === 'campaign') marble = tunedMarble(marble); // 研磨只用在主線；對戰、無盡與每日番付有排名，維持原廠數值
+    if (mode === 'campaign') marble = souledMarble(tunedMarble(marble)); // 研磨只用在主線；對戰、無盡與每日番付有排名，維持原廠數值
     const theme = THEMES.find(t => t.id === save.equippedTheme) || THEMES[0];
     const starterRelics = [];
     const week = mode === 'weekly' ? getWeekConfig() : null;
@@ -9116,6 +9384,7 @@
       eventBaseValBonus: 0,
       eventsSeen: 0,
       isLoanerMarble: isLoaner,
+      useMarble: !isLoaner && mode !== 'versus' && marble.id === save.equippedMarble ? marble.id : '', // 打完這局算用過一次（借來的不算）
       gameOver: false
     };
     { const gp = run.pegs.find(p => p.gold); if (gp) addPopup(gp.x, gp.y - 24, L("金孔：零件效果 ×1.5", "金穴：部品効果 ×1.5", "Gold socket: parts ×1.5"), "#8a5a12"); }
@@ -10804,6 +11073,7 @@
 
   function finishRun(won) {
     run.gameOver = true;
+    if (run.useMarble) save.marbleUses = { ...(save.marbleUses || {}), [run.useMarble]: marbleUses(run.useMarble) + 1 };
     cgGameplayStop();
     let reward = 0;
     const shortfall = won ? 0 : Math.max(0, Math.round(currentWaveBill() - run.cash));
@@ -14364,7 +14634,7 @@
           const pickId = pool[Math.floor(Math.random() * pool.length)];
           const mObj = MARBLES.find(x => x.id === pickId);
           if (mObj) {
-            run.marble = tunedMarble(mObj);
+            run.marble = run.mode === 'campaign' ? souledMarble(tunedMarble(mObj)) : tunedMarble(mObj);
             run.eventBillMult = 1.10;
             addPopup(CHUTE_X / 2, 170, `${L('秘藏急援：','秘蔵貸与：','SECRET: ')}${T(mObj, 'name')}!`, '#a82b24');
           }
@@ -14681,6 +14951,19 @@
           }
           if (m.id === 'iron' && p.type !== 'pin') {
             b.val = Math.min(9999, b.val + 6);
+          }
+          if (m.souls) { // 裝在珠上的魂
+            if (p.type === 'pin') { if (hasSoul(m, 'amber')) b.val = Math.min(9999, b.val + SOULS.amber.val); }
+            else if (hasSoul(m, 'iron')) b.val = Math.min(9999, b.val + SOULS.iron.val);
+            if (hasSoul(m, 'koban') && p.type !== 'pin' && p.type !== 'basic') {
+              const skCash = SOULS.koban.val * (p.level || 1);
+              addRunCash(skCash);
+              addPopup(b.x, b.y - 22, `+$${skCash}`, SOULS.koban.ink);
+            }
+            if (hasSoul(m, 'lucky7') && b.combos % 7 === 0) {
+              addRunCash(SOULS.lucky7.val);
+              addPopup(b.x, b.y - 14, `${L('七福魂', '七福魂', 'SOUL')} +$${SOULS.lucky7.val}`, SOULS.lucky7.ink);
+            }
           }
 
           let hitAdd = m.hitBonus;
@@ -15907,6 +16190,14 @@
             earned = Math.round(earned * 1.35);
             addPopup(b.x, H - 96, L('連擊 x1.35', '連鎖 x1.35', 'COMBO x1.35'), '#a82b24');
           }
+          if (hasSoul(m, 'sakura') && run.tulipOpen > 0) {
+            earned = Math.round(earned * SOULS.sakura.val);
+            addPopup(b.x, H - 110, `${L('夜櫻魂', '夜桜魂', 'SOUL')} x${SOULS.sakura.val}`, SOULS.sakura.ink);
+          }
+          if (hasSoul(m, 'glass') && b.combos >= 12) {
+            earned = Math.round(earned * SOULS.glass.val);
+            addPopup(b.x, H - 110, `${L('紅白魂', '紅白魂', 'SOUL')} x${SOULS.glass.val}`, SOULS.glass.ink);
+          }
           const ldLv = relicLv('lucky_dice');
           const ldChance = ldLv === 3 ? 0.60 : ldLv === 2 ? 0.45 : ldLv === 1 ? 0.30 : 0;
           const ldMult = ldLv === 3 ? 2.0 : ldLv === 2 ? 1.7 : 1.5;
@@ -16353,7 +16644,7 @@
     ctx.fillRect(542, knobY - 12, 30, 14);
     ctx.strokeRect(542, knobY - 12, 30, 14);
     if (run.vs) { if (run.vs.drops[1] > 0) { const m1 = vsMarble(1); drawMarbleShowa(ctx, m1, 557, knobY - 14 - m1.r, m1.r); drawVsOwnerRing(ctx, 1, 557, knobY - 14 - m1.r, m1.r); drawVsCrest(ctx, vsCos(1).crest, 557, knobY - 14 - m1.r, m1.r); } }
-    else if (run.dropsLeft > 0) drawMarbleShowa(ctx, m, 557, knobY - 14 - m.r, m.r);
+    else if (run.dropsLeft > 0) { drawMarbleShowa(ctx, m, 557, knobY - 14 - m.r, m.r); if (m.souls) soulOrbit(ctx, m.souls, 557, knobY - 14 - m.r, m.r + 6, 5, performance.now() / 1000, true); }
     if (run.vs) drawVersusLeftLane(ctx, m);
 
     // Side triangular rubber bumpers
@@ -16740,6 +17031,7 @@
         ctx.stroke();
       }
       drawMarbleShowa(ctx, run.vs ? versusMarbleSkin(m, b.owner || 0) : m, b.x, b.y, b.r, b.hasRecycle);
+      if (!run.vs && m.souls) soulOrbit(ctx, m.souls, b.x, b.y, b.r + 6, 5, performance.now() / 1000, true);
       if (run.vs) { drawVsOwnerRing(ctx, b.owner || 0, b.x, b.y, b.r); drawVsCrest(ctx, vsCos(b.owner || 0).crest, b.x, b.y, b.r); }
     });
     if (run.vs) drawVsPowerBars(ctx);
@@ -17993,7 +18285,7 @@
       RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, nudgeCabinet, NUDGE_COST, TILT_KEEP, SPLIT_SHARE, LINK_D, LINK_MUL, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, finishRun, checkWaveAdvance, PASS,
-      MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble
+      MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble
     };
     return;
   }
