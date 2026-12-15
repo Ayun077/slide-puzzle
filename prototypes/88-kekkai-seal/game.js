@@ -4834,7 +4834,7 @@
       homeEndlessLamps.appendChild(l);
     });
     const s = document.createElement('small');
-    s.textContent = meta.endless.best > 0 ? `今日 ${lit}／3 盞` : '撐到第 9 夜天亮';
+    s.textContent = `今日 ${lit}／3 盞`;
     homeEndlessLamps.appendChild(s);
   }
 
@@ -5037,10 +5037,18 @@
     const bestNight = meta.endless.best || 0;
     const score = sealed * 2 + shrineLv * 2 + Math.floor(bestNight / 3);
     const cur = getRankTitle();
+    // 只留進度條與位階表；分數怎麼來收進「？」
+    const next = RANK_TIERS.find((t) => t.score > score);
+    const pct = next ? Math.round((score / next.score) * 100) : 100;
     homeRankPopover.innerHTML = `
-      <div class="rank-pop-title">結界師位階稱號（非玩家名稱）</div>
-      <div class="rank-pop-desc">依實力自動進階：封印妖怪×2＋古社修繕×2＋夜巡最高夜÷3（目前積分 <b>${score}</b>）</div>
-      ${RANK_TIERS.map((t) => `<div class="rank-tier${t.title === cur ? ' cur' : ''}"><span>${t.title}</span><span>${t.score}+ 分</span></div>`).join('')}`;
+      <div class="rank-prog"><span class="rank-bar"><i style="width:${pct}%"></i></span><b>${next ? `${score}／${next.score}` : score}</b><button class="rank-help" type="button" aria-label="分數怎麼來" aria-expanded="false">？</button></div>
+      <div class="rank-how hidden"><span>封印一隻妖怪</span><b>+2</b><span>古社修繕一級</span><b>+2</b><span>夜巡最高每 3 夜</span><b>+1</b></div>
+      ${RANK_TIERS.map((t) => `<div class="rank-tier${t.title === cur ? ' cur' : ''}"><span>${t.title}</span><span>${t.score}</span></div>`).join('')}`;
+    const help = homeRankPopover.querySelector('.rank-help');
+    help.addEventListener('click', () => {
+      const closed = homeRankPopover.querySelector('.rank-how').classList.toggle('hidden');
+      help.setAttribute('aria-expanded', String(!closed));
+    });
   }
   if (homeRankTitle && homeRankPopover) {
     homeRankTitle.addEventListener('click', (e) => {
