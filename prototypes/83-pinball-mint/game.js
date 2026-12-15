@@ -1082,6 +1082,89 @@
     }
   }
 
+  // ---------- 看廣告拿金錠（街頭電視）：每天 3 次，三次合計約等於目前關卡一場的入場費 ----------
+  const AD_TV = { perDay: 3, min: 30, max: 200 };
+  // 作品集試玩站接不到廣告，按了直接給，方便試
+  const adTrial = () => !cgAdsAvailable && !isCapacitorNative && /\.github\.io$/.test(location.hostname || '');
+  let adTvBusy = false;
+  function adTvReward() {
+    const next = STAGE_ENTRY_FEES.findIndex((_, i) => !save.clearedStages.includes(i));
+    const fee = STAGE_ENTRY_FEES[next < 0 ? STAGE_ENTRY_FEES.length - 1 : next];
+    return Math.max(AD_TV.min, Math.min(AD_TV.max, Math.round(fee / AD_TV.perDay / 10) * 10));
+  }
+  function adTvLeft() {
+    const today = getTodayKey();
+    if (!save.adTv || save.adTv.d !== today) save.adTv = { d: today, n: 0 };
+    return Math.max(0, AD_TV.perDay - (Number(save.adTv.n) || 0));
+  }
+  // 過了第一關、而且這個平台真的放得出廣告，才擺出來
+  function adTvOn() { return (cgAdsAvailable || adTrial()) && save.clearedStages.length >= 1; }
+  function adTvGrant() {
+    if (adTvLeft() <= 0) return 0;
+    const n = adTvReward();
+    save.adTv.n += 1;
+    save.gems += n;
+    persist();
+    return n;
+  }
+  function adTvWatch() {
+    if (adTvBusy || adTvLeft() <= 0) return;
+    adTvBusy = true;
+    let got = 0;
+    const done = () => {
+      if (!adTvBusy) return;
+      adTvBusy = false;
+      if (!got) { walletToast(L('現在沒有廣告，等一下再試', '今は広告がありません', 'No ad right now. Try again later')); return; }
+      if (hubView.classList.contains('hidden')) return;
+      pendingIngotFly = { amount: got, x: window.innerWidth / 2, y: window.innerHeight / 2 };
+      renderHub();
+    };
+    if (adTrial()) { got = adTvGrant(); walletToast(L('試玩版沒有廣告，直接給你', '試遊版は広告なしで受取', 'No ads in this test build. Enjoy!')); done(); return; }
+    cgRequestAd('rewarded', () => { if (!got) got = adTvGrant(); }, done);
+  }
+  // 木殼電視：畫面裡一根金錠，下面三顆燈是今天剩下的次數。座標 120×96
+  function drawAdTv(c, s, left) {
+    c.save(); c.lineJoin = c.lineCap = 'round'; c.strokeStyle = INK; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(60, 20); c.lineTo(38, 3); c.moveTo(60, 20); c.lineTo(84, 1); c.stroke();
+    [[26, 92], [94, 92]].forEach(([x, y]) => { c.beginPath(); c.moveTo(x, 80); c.lineTo(x + (x < 60 ? -4 : 4), y); c.stroke(); });
+    c.fillStyle = '#8a4b24'; c.beginPath(); c.roundRect(8, 18, 104, 66, 8); c.fill(); c.stroke();
+    c.fillStyle = '#b06a35'; c.beginPath(); c.roundRect(11, 21, 98, 5, 3); c.fill();
+    c.fillStyle = left > 0 ? '#1f4752' : '#3a3530'; c.beginPath(); c.roundRect(16, 28, 66, 46, 11); c.fill();
+    c.save(); c.clip();
+    if (left > 0) {
+      c.fillStyle = '#2f6874';
+      for (let i = 0; i < 8; i++) { const a = s * 0.5 + i * Math.PI / 4; c.beginPath(); c.moveTo(49, 51); c.lineTo(49 + Math.cos(a) * 60, 51 + Math.sin(a) * 60); c.lineTo(49 + Math.cos(a + 0.4) * 60, 51 + Math.sin(a + 0.4) * 60); c.fill(); }
+      c.lineWidth = 2; drawIngotBar(c, 49, 60 + Math.sin(s * 3) * 1.5, 40);
+    }
+    c.fillStyle = 'rgba(255,255,255,0.16)'; c.beginPath(); c.moveTo(20, 28); c.lineTo(42, 28); c.lineTo(26, 74); c.lineTo(12, 74); c.fill();
+    c.restore();
+    c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.roundRect(16, 28, 66, 46, 11); c.stroke();
+    c.lineWidth = 2;
+    for (let i = 0; i < AD_TV.perDay; i++) { c.fillStyle = i < left ? '#ffd94a' : '#4a2c18'; c.beginPath(); c.arc(97, 36 + i * 15, 5, 0, Math.PI * 2); c.fill(); c.stroke(); }
+    c.restore();
+  }
+  function openAdTv(need) {
+    const left = adTvLeft(), n = adTvReward();
+    openDemoPaper({
+      title: L('看廣告拿金錠', '広告で金塊', 'Watch & Earn'), tag: `+${n}`,
+      say: need ? L(`還差 ${need} 錠`, `あと ${need} 塊`, `${need} ingots short`) : L(`今天還有 ${left} 次`, `今日はあと ${left} 回`, `${left} left today`),
+      demo: (c, s) => { c.fillStyle = '#f0dcb0'; c.fillRect(0, 0, 300, 170); c.translate(60, 13); c.scale(1.5, 1.5); drawAdTv(c, s, left); },
+      buttons: [need ? [L('先不要', 'やめる', 'Not now'), 'ghost', () => {}] : [L('去商店', '商店へ', 'Shop'), 'ghost', () => goShop()], [L('看廣告', '広告を見る', 'Watch'), '', adTvWatch]]
+    });
+  }
+  // 懸賞頁的電視：一條橫卡，看完就變暗
+  function buildAdTvCard() {
+    const left = adTvLeft();
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'tv-card full-span-card';
+    el.disabled = left <= 0;
+    el.innerHTML = `<canvas width="360" height="288"></canvas><strong>${left > 0 ? L('看廣告', '広告を見る', 'Watch an ad') : L('明天再來', 'また明日', 'Back tomorrow')}</strong>${left > 0 ? `<b>+${adTvReward()}</b>` : ''}`;
+    const c = el.querySelector('canvas').getContext('2d'); c.scale(3, 3); drawAdTv(c, 0, left);
+    el.addEventListener('click', () => { sfxWoodThud(); adTvWatch(); });
+    return el;
+  }
+
   function bgmTargetVol() {
     if (cgMuted || cgAdActive) return 0;
     return ((save.settings.bgmVol ?? 80) / 100) * 0.48;
@@ -5785,6 +5868,7 @@
       hubGemsEl.textContent = save.gems;
     }
     updateHubKoban();
+    { const pl = document.getElementById('ingotPlus'); if (pl) pl.classList.toggle('hidden', !(adTvOn() && adTvLeft() > 0)); }
     hubPlayerName.textContent = save.playerName || L('昭和打珠師', '昭和打ち師', 'Player');
     if (editNameBtn) editNameBtn.dataset.initial = Array.from(hubPlayerName.textContent.trim())[0] || '客';
     { const th = vsTitleHtml(); if (th) hubPlayerName.insertAdjacentHTML('afterbegin', th); }
@@ -6244,6 +6328,7 @@
           if (stUnlocked) btn.addEventListener('click', e => {
             e.stopPropagation();
             if (!canAfford) {
+              if (adTvOn() && adTvLeft() > 0) { openAdTv(fee - save.gems); return; }
               walletToast(L(`金錠不足（需 ${fee}），請先打免費第壹關賺門票`, `金塊不足（${fee}必要）— 第壱関で稼げます`, `Need ${fee} ingots — play Stage 1 free`));
               return;
             }
@@ -6418,6 +6503,7 @@
       });
       board.appendChild(slips);
       hubContent.appendChild(board);
+      if (adTvOn()) hubContent.appendChild(buildAdTvCard());
 
       // ---- 成就：一頁朱印。可領的排前面、點印就領 ----
       const achRows = ACHIEVEMENTS.map(a => ({ a, unlocked: a.check(), claimed: save.claimedAch.includes(a.id) }));
@@ -8555,7 +8641,7 @@
     hubContent.appendChild(buildCharmLadder());
   }
 
-  // 右上角金錠計數器：點了直接開商店
+  // 右上角金錠計數器：今天還有廣告可看就開電視，看完了就開商店
   const hubIngotBox = hubGemsEl.closest('.ingot-box');
 
   /** 記下這局要飛的金錠：要在結算框還開著時量位置 */
@@ -8627,7 +8713,7 @@
   if (hubIngotBox) {
     hubIngotBox.setAttribute('role', 'button');
     hubIngotBox.tabIndex = 0;
-    hubIngotBox.addEventListener('click', () => { if (!hubView.classList.contains('hidden')) goShop(); });
+    hubIngotBox.addEventListener('click', () => { if (hubView.classList.contains('hidden')) return; if (adTvOn() && adTvLeft() > 0) openAdTv(); else goShop(); });
   }
   // 御用金計數器（帶「＋」）：點了直接跳兌換金錠；鍵盤 Enter／空白也能開
   const hubKobanBox = document.getElementById('kobanBox');
@@ -8882,6 +8968,8 @@
     if (mode === 'endless' && !forceCoach) {
       const fee = endlessEntryFee();
       if (save.gems < fee) {
+        const short = fee - save.gems;
+        if (adTvOn() && adTvLeft() > 0) { run = null; renderHub(); openAdTv(short); return; }
         alert(L(`金錠不夠（無盡要 ${fee} 錠）。可先打免費第壹關賺取門票。`, `金塊不足（無尽は ${fee} 必要）。無料の第壱関で稼げます。`, `Not enough ingots (Endless needs ${fee}). Play Stage 1 free to earn ingots.`));
         run = null;
         renderHub();
@@ -8896,6 +8984,8 @@
       const fee = stageEntryFee(stage);
       if (fee > 0) {
         if (save.gems < fee) {
+          const short = fee - save.gems;
+          if (adTvOn() && adTvLeft() > 0) { run = null; renderHub(); openAdTv(short); return; }
           walletToast(L(`金錠不足（需 ${fee}），請先打免費第壹關賺取門票`, `金塊不足（${fee}必要）— 第壱関で稼げます`, `Need ${fee} ingots — play Stage 1 free to earn entry fee`));
           run = null;
           renderHub();
@@ -10653,7 +10743,22 @@
     draftRerollBtn.disabled = run.cash < cost;
   }
 
+  // 看盤面：卡片縮到最下面一排，盤面整個露出來。單機過波與對戰選秀共用，記住上次的選擇
+  function applyDraftPeek() {
+    const on = save.settings.draftPeek !== false; // 預設就看得到盤面
+    [['draftModal', 'draftPeekBtn'], ['vsDraft', 'vsDraftPeekBtn']].forEach(([m, b]) => {
+      const mo = document.getElementById(m), bt = document.getElementById(b);
+      if (mo) mo.classList.toggle('peek', on);
+      if (bt) bt.innerHTML = `${on ? '' : uiIcon('stages')}<span>${on ? L('放大卡片', 'カードを拡大', 'Enlarge') : L('看盤面', '盤面を見る', 'See board')}</span>`;
+    });
+  }
+  ['draftPeekBtn', 'vsDraftPeekBtn'].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) b.addEventListener('click', () => { save.settings.draftPeek = save.settings.draftPeek === false; persist(); sfxWoodThud(); applyDraftPeek(); });
+  });
+
   function openWaveDraft() {
+    applyDraftPeek();
     cgGameplayStop();
     run.rerollsUsed = 0;
     const boss = currentBoss();
@@ -12720,6 +12825,7 @@
     const vs = run.vs;
     const d = vs.draft;
     if (vs.phase !== 'draft' || !d) { vsDraftEl.classList.add('hidden'); return; }
+    if (vsDraftEl.classList.contains('hidden')) applyDraftPeek();
     vsDraftEl.classList.remove('hidden');
     const picker = d.order[d.idx];
     renderVsEventNote(vsDraftEl);
@@ -17918,6 +18024,7 @@
       coachPlaced, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
       RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, nudgeCabinet, NUDGE_COST, TILT_KEEP, SPLIT_SHARE, LINK_D, LINK_MUL, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, CHAPTER_STORY, CHAPTER_TALK, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, chainLand, checkWaveAdvance,
+      AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble
     };
