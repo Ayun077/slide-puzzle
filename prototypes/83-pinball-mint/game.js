@@ -9032,6 +9032,7 @@
       showRegionArrivalStamp(stage.ch || 0, bossIntro ? stage : null);
     } else {
       hideBoardRuleBanner();
+      if (!run.coachStep) showBillStamp(400);
     }
   }
 
@@ -9181,6 +9182,26 @@
     closeStory(false);
     if (regionArrivalStamp) regionArrivalStamp.classList.add('hidden');
     if (showRule && run) showBoardRuleBanner(4500);
+    if (showRule && run) showBillStamp(300);
+  }
+
+  // 每波開頭：帳單大印（使用者回報其他玩家看不懂目標）。四字招牌＋大數字，不寫說明句
+  function showBillStamp(delay = 0) {
+    if (!regionArrivalStamp || !run || run.vs || run.mode === 'endless') return;
+    setTimeout(() => {
+      if (!run || run.vs || (arrivalStampTimer && !regionArrivalStamp.classList.contains('hidden'))) return;
+      const total = run.week ? WEEK_WAVES : run.mode === 'daily' ? 4 : run.stage.bills.length;
+      if (arrivalRegionBadge) arrivalRegionBadge.textContent = L(`第 ${run.wave + 1} / ${total} 波`, `第 ${run.wave + 1} / ${total} 波`, `WAVE ${run.wave + 1} / ${total}`);
+      if (arrivalRegionTitle) arrivalRegionTitle.textContent = L(`帳單 $${currentWaveBill().toLocaleString()}`, `請求 $${currentWaveBill().toLocaleString()}`, `BILL $${currentWaveBill().toLocaleString()}`);
+      if (arrivalRegionSub) arrivalRegionSub.textContent = L(`珠 ${run.dropsLeft} 顆・打到就過波`, `玉 ${run.dropsLeft} 個・届けば突破`, `${run.dropsLeft} balls · reach it to clear`);
+      regionArrivalStamp.classList.add('bill');
+      regionArrivalStamp.classList.remove('hidden');
+      regionArrivalStamp.style.animation = 'none';
+      void regionArrivalStamp.offsetWidth;
+      regionArrivalStamp.style.animation = '';
+      if (arrivalStampTimer) clearTimeout(arrivalStampTimer);
+      arrivalStampTimer = setTimeout(() => { regionArrivalStamp.classList.add('hidden'); regionArrivalStamp.classList.remove('bill'); arrivalStampTimer = null; }, 1850);
+    }, delay);
   }
 
   let arrivalStampTimer = null;
@@ -9202,6 +9223,7 @@
       }, () => closeBossIntro());
       return;
     }
+    regionArrivalStamp.classList.remove('bill');
     if (arrivalRegionBadge) arrivalRegionBadge.textContent = L('地區進軍', '地域進軍', 'NEW REGION');
     if (arrivalRegionTitle && ci) arrivalRegionTitle.textContent = L(ci.zh, ci.ja, ci.en);
     if (arrivalRegionSub && gm) arrivalRegionSub.textContent = L(`風土機關：${gm.zh}`, `風土からくり：${gm.ja}`, `Rule: ${gm.en}`);
@@ -9212,6 +9234,8 @@
     regionArrivalStamp.style.animation = '';
     arrivalStampTimer = setTimeout(() => {
       regionArrivalStamp.classList.add('hidden');
+      arrivalStampTimer = null;
+      showBillStamp(150);
     }, 1850);
   }
 
@@ -10523,6 +10547,7 @@
         renderPartDrawer();
         updatePlayHUD();
         cgGameplayStart();
+        showBillStamp(250);
       });
       draftChoices.appendChild(btn);
     });
@@ -14460,6 +14485,7 @@
           b.val = Math.min(9999, Math.round(b.val * tm));
           addPopup(p.x, p.y, `${L('鳥居', '鳥居', 'TORII')} x${tm}`, '#a82b24');
           sfxBrassPin(b.combos + 4);
+          partLink(b, p);
           updatePlayHUD();
         }
         continue;
@@ -14778,10 +14804,115 @@
             addPopup(p.x, p.y, `${L('順風+', '追い風+', 'WIND+')}${add}`, '#1f5e63');
             sfxPinwheel();
           }
+          partLink(b, p);
           updatePlayHUD();
         }
       }
     }
+  }
+
+  // ---- 零件連動（2026-12-15 使用者：玩起來就只有這樣嗎 → 排零件要像拼圖）----
+  // 兩個零件距離夠近就用注連繩連起來；同一顆珠子「接連」撞到相連的零件，連動層數 +1，
+  // 每層幣值多 4%（最多 5 層）。指定的七組搭配另有效果。只在單機，對戰盤面不變
+  const LINK_D = 125;
+  const LINK_RECIPES = [
+    { a: 'gold',    b: 'abacus',  zh: '帳房',   ja: '帳場',   en: 'Counting House', tip: ['幣值 +$40', '玉価値 +$40', '+$40 value'] },
+    { a: 'mult',    b: 'gong',    zh: '祭囃子', ja: '祭囃子', en: 'Festival Band',  tip: ['幣值 x1.2', '玉価値 x1.2', 'x1.2 value'] },
+    { a: 'lantern', b: 'torii',   zh: '夜參道', ja: '夜参道', en: 'Night Approach', tip: ['幣值 x1.25', '玉価値 x1.25', 'x1.25 value'] },
+    { a: 'omikuji', b: 'saisen',  zh: '參拜',   ja: '参拝',   en: 'Shrine Visit',   tip: ['賽錢箱 +$60', '賽銭箱 +$60', 'Offering box +$60'] },
+    { a: 'split',   b: 'fan',     zh: '風起',   ja: '風立ち', en: 'Rising Wind',    tip: ['幣值 +$30', '玉価値 +$30', '+$30 value'] },
+    { a: 'dohyo',   b: 'piggy',   zh: '橫綱',   ja: '横綱',   en: 'Grand Champion', tip: ['現金 +$60', '現金 +$60', '+$60 cash'] },
+    { a: 'magnet',  b: 'recycle', zh: '回收場', ja: '回収場', en: 'Scrap Yard',     tip: ['幣值 +$40', '玉価値 +$40', '+$40 value'] }
+  ];
+  const linkBase = t => GIFT_PART_BASE[t] || t;
+  const linkable = p => isModPeg(p) && p.type !== 'plank';
+  function linkRecipe(p, q) {
+    const x = linkBase(p.type), y = linkBase(q.type);
+    return LINK_RECIPES.find(rc => (rc.a === x && rc.b === y) || (rc.a === y && rc.b === x)) || null;
+  }
+  function pegsLinked(p, q) { return p !== q && linkable(p) && linkable(q) && Math.hypot(p.x - q.x, p.y - q.y) <= LINK_D; }
+  function partLink(b, p) {
+    if (!run || run.vs || !linkable(p)) return;
+    const prev = b.linkPrev != null ? run.pegs[b.linkPrev] : null;
+    b.linkPrev = p.id;
+    if (!prev || prev === p || !pegsLinked(prev, p)) { b.linkN = 0; return; }
+    b.linkN = Math.min(5, (b.linkN || 0) + 1);
+    b.val = Math.min(9999, Math.round(b.val * (1 + 0.04 * b.linkN)));
+    const key = prev.id < p.id ? `${prev.id}-${p.id}` : `${p.id}-${prev.id}`;
+    (run.linkFlash || (run.linkFlash = {}))[key] = 1;
+    run.linksHit = (run.linksHit || 0) + 1;
+    const rc = linkRecipe(prev, p);
+    const mx = (prev.x + p.x) / 2, my = (prev.y + p.y) / 2;
+    if (rc) {
+      const id = rc.a + rc.b;
+      if (id === 'goldabacus' || id === 'magnetrecycle') b.val = Math.min(9999, b.val + 40);
+      else if (id === 'multgong') b.val = Math.min(9999, Math.round(b.val * 1.2));
+      else if (id === 'lanterntorii') b.val = Math.min(9999, Math.round(b.val * 1.25));
+      else if (id === 'omikujisaisen') run.saisenPot = (run.saisenPot || 0) + 60;
+      else if (id === 'splitfan') b.val = Math.min(9999, b.val + 30);
+      else if (id === 'dohyopiggy') addRunCash(60);
+      addPopup(mx, my - 14, `${L(rc.zh, rc.ja, rc.en)}！`, '#a82b24');
+      run.rings.push({ x: mx, y: my, r: 8, maxR: 60, color: '#f0d078', life: 1 });
+      sfxChinJara();
+    } else {
+      addPopup(mx, my - 10, `${L('連動', '連動', 'LINK')} x${b.linkN}`, '#8c621d');
+    }
+  }
+  // 第一次在盤面上連出繩子：用風土機關那張說明條講一次連動規則（每份存檔一次）
+  function linkTipOnPlace(peg) {
+    if (!run || run.vs || run.coachStep || !boardRuleBanner) return;
+    const mate = run.pegs.find(q => pegsLinked(peg, q));
+    if (!mate) return;
+    const rc = linkRecipe(peg, mate);
+    if (rc) addPopup((peg.x + mate.x) / 2, (peg.y + mate.y) / 2 - 16, `${L('搭配', '組合せ', 'COMBO')}・${L(rc.zh, rc.ja, rc.en)}`, '#a82b24');
+    if (save.linkTipSeen) return;
+    save.linkTipSeen = 1;
+    persist();
+    if (boardRuleTimer) { clearTimeout(boardRuleTimer); boardRuleTimer = null; }
+    boardRuleBadge.textContent = L('新玩法', '新しい遊び方', 'New');
+    boardRuleTitle.textContent = L('零件連動', '部品連動', 'Part Links');
+    boardRuleCloseBtn.textContent = L('知悉', '了解', 'OK');
+    const rows = LINK_RECIPES.map(rc2 => `${L(rc2.zh, rc2.ja, rc2.en)}：${T(PARTS[rc2.a], 'name')}＋${T(PARTS[rc2.b], 'name')} → ${L(...rc2.tip)}`);
+    setTips(boardRuleBody, [L('靠近的零件會綁上繩子', '近い部品は縄で結ばれる', 'Nearby parts get roped together'),
+      L('同一顆珠接連撞到：每層幣值 +4%', '同じ玉が続けて当たる：1段ごと玉価値 +4%', 'Same ball hits them in a row: +4% value per link'),
+      ...rows].join('\n'));
+    boardRuleBanner.classList.remove('hidden');
+  }
+
+  // 注連繩：相連的零件之間畫繩子，有搭配的用紅白繩，剛觸發的會亮
+  function drawPartLinks(c) {
+    if (!run || run.vs) return;
+    const ps = run.pegs.filter(linkable);
+    const fl = run.linkFlash || {};
+    c.save();
+    c.lineCap = 'round';
+    for (let i = 0; i < ps.length; i++) {
+      for (let j = i + 1; j < ps.length; j++) {
+        const p = ps[i], q = ps[j];
+        if (!pegsLinked(p, q)) continue;
+        const key = p.id < q.id ? `${p.id}-${q.id}` : `${q.id}-${p.id}`;
+        const f = fl[key] || 0;
+        const rc = linkRecipe(p, q);
+        c.strokeStyle = f > 0.05 ? `rgba(253, 224, 71, ${0.6 + f * 0.4})` : 'rgba(92, 52, 25, 0.75)';
+        c.lineWidth = 5.5 + f * 3;
+        c.setLineDash([]);
+        c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(q.x, q.y); c.stroke();
+        // 繩紋：搭配組紅白相間，一般組米色斜紋
+        c.strokeStyle = rc ? '#c8342b' : '#e8d6a0';
+        c.lineWidth = 3;
+        c.setLineDash([5, 5]);
+        c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(q.x, q.y); c.stroke();
+        if (rc) {
+          // 中點掛一張紙垂
+          const mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2;
+          c.setLineDash([]);
+          c.fillStyle = '#fff8ea'; c.strokeStyle = INK; c.lineWidth = 1;
+          c.beginPath(); c.moveTo(mx - 3, my); c.lineTo(mx + 3, my); c.lineTo(mx + 1, my + 5); c.lineTo(mx + 4, my + 5); c.lineTo(mx, my + 12); c.lineTo(mx - 2, my + 6); c.lineTo(mx - 4, my + 6); c.closePath(); c.fill(); c.stroke();
+        }
+        if (f > 0) fl[key] = Math.max(0, f - 0.04);
+      }
+    }
+    c.restore();
   }
 
   function bounceDome(b) {
@@ -15841,6 +15972,8 @@
       ctx.fill();
     });
 
+    drawPartLinks(ctx);
+
     // Shockwave rings
     run.rings.forEach(rg => {
       ctx.strokeStyle = rg.color;
@@ -16575,6 +16708,7 @@
     peg.spinVel = 12;
     run.inventory[run.selectedPeg] -= 1;
     coachPlaced(peg);
+    linkTipOnPlace(peg);
     sfxWoodThud();
     renderPartDrawer();
     updatePlayHUD();
@@ -17372,7 +17506,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, stageEntryFee,
       coachPlaced, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
-      RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, nudgeCabinet, NUDGE_COST, TILT_KEEP, SPLIT_SHARE,
+      RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, nudgeCabinet, NUDGE_COST, TILT_KEEP, SPLIT_SHARE, LINK_D, LINK_RECIPES, pegsLinked, partLink,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble
     };
