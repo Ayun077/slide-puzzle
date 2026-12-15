@@ -1936,13 +1936,6 @@ body.purified-mode .altar-backdrop {
 }
 .home-sub-actions .secondary-btn:hover { color: var(--gold); }
 
-/* 結界發動：手刻印章的不規則外框 */
-.act-btn.cast-btn {
-  border-radius: 4px 8px 5px 9px;
-  outline: 1px solid currentColor;
-  outline-offset: -6px;
-}
-
 /* 激勵廣告（網頁試玩的模擬過場） */
 .ad-sim-overlay {
   position: fixed;
@@ -2935,15 +2928,6 @@ body { --thread: var(--vermilion); }
     inset 0 0 0 4px rgba(230, 57, 70, 0.52),
     0 4px 0 rgba(110, 18, 25, 0.82);
 }
-.action-group .act-btn.cast-btn.seal-ready {
-  border: 2px solid var(--gold) !important;
-  box-shadow:
-    inset 0 0 0 3px rgba(255, 245, 225, 0.55),
-    0 4px 0 #7a1922,
-    0 0 22px rgba(233, 196, 106, 0.65) !important;
-  animation: castReadyPulse 1.5s ease-in-out infinite;
-}
-
 .action-group .act-btn.cast-btn.loop-ready {
   box-shadow:
     inset 0 0 0 2.5px rgba(255, 245, 225, 0.5),
@@ -8440,4 +8424,42 @@ body, [data-fuda="fd_shiro"] { --fuda-bg: #f6ecd2; --fuda-ink: #17100d; --fuda-l
 @keyframes coachPillGlow {
   0%, 100% { box-shadow: 0 0 0 2px #ffd875; }
   50% { box-shadow: 0 0 0 3px #ffd875, 0 0 16px 4px rgba(255, 216, 117, 0.8); }
+}
+
+/* 結界發動：厚紙符牌（tools/ink-art.py 的 cast）。擺正不旋轉，按下去整塊沉下 */
+.app-shell .stage-shelf .act-btn.cast-btn,
+.app-shell .stage-shelf .act-btn.cast-btn.loop-ready {
+  height: 64px;
+  padding: 0 0 5px 0.16em;
+  border: 0 !important;
+  border-image: url(assets/ink/cast.webp) 60 fill / 20px stretch !important;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5));
+  color: #b3282c;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  transform: none;
+  transition: transform 0.08s;
+}
+.app-shell .stage-shelf .act-btn.cast-btn.seal-ready,
+.app-shell .stage-shelf .act-btn.cast-btn.loop-ready.seal-ready {
+  border-image-source: url(assets/ink/cast_on.webp) !important;
+  background: none;
+  box-shadow: none;
+  color: #fff6e6;
+  text-shadow: 0 2px 0 rgba(90, 14, 16, 0.6);
+  animation: castPlateGlow 1.6s ease-in-out infinite;
+}
+.app-shell .stage-shelf .act-btn.cast-btn.tut-spotlight { box-shadow: none !important; animation: castPlateGlow 1.2s ease-in-out infinite; }
+.app-shell .stage-shelf .act-btn.cast-btn:active:not(:disabled) { transform: translateY(3px); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6)); animation: none; }
+html[data-lang="en"] .app-shell .stage-shelf .act-btn.cast-btn { font-size: 17px; letter-spacing: 0.02em; padding: 0 12px 5px; }
+@keyframes castPlateGlow {
+  0%, 100% { filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 3px rgba(255, 190, 110, 0.5)); }
+  50% { filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 9px rgba(255, 190, 110, 0.95)); }
+}
+@media (max-height: 700px) {
+  .app-shell .stage-shelf .act-btn.cast-btn,
+  .app-shell .stage-shelf .act-btn.cast-btn.loop-ready { height: 58px; }
 }

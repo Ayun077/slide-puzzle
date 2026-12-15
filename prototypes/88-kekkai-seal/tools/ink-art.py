@@ -203,3 +203,18 @@ for p in([(0,0),(n,0),(n,q),(0,q)],[(0,n-q),(n,n-q),(n,n),(0,n)],[(0,0),(q,0),(q
 for a in((0,0,q,n),(n-q,0,n,n),(0,0,n,q),(0,n-q,n,n)): woodlines(c,*a,BGR,5,1.8,220)
 c.box(4,4,n-4,n-4,8,INK2,wob=1);c.box(q,q,n-q,n-q,7,INK2,wob=1.2)
 save(grain(c.out(),2.5),'frame_lt',90)
+# 結界發動按鈕：厚紙符牌＋內凹角朱框（九宮格，角 60px＝畫面 20px）；cast=未齊備、cast_on=齊備
+def cast(name,face,side,fr,lo,seed):
+    global R
+    R=np.random.default_rng(seed);W,H=540,186;c=C(W,H);x0,y0,x1,y1,t=7,7,W-7,H-7,15
+    def slab(a,b,k=7): return [(x0+k,a),(x1-k,a),(x1,a+k),(x1,b-k),(x1-k,b),(x0+k,b),(x0,b-k),(x0,a+k)]
+    c.poly(slab(y0,y1),side);c.poly(slab(y0,y1-t),face)
+    c.line([(x0+14,y0+8),(x1-14,y0+8)],4,lo,220,wob=.5)
+    def notch(d,q): # 內凹角框
+        a,b,e,f=x0+d,y0+d,x1-d,y1-t-d
+        return [(a+q,b),(e-q,b),(e-q,b+q),(e,b+q),(e,f-q),(e-q,f-q),(e-q,f),(a+q,f),(a+q,f-q),(a,f-q),(a,b+q),(a+q,b+q),(a+q,b)]
+    c.line(notch(19,15),6.5,fr,wob=.7,var=.16);c.line(notch(30,15),2.2,fr,230,wob=.4,var=.2)
+    c.line([(x0+4,y1-t),(x1-4,y1-t)],4.5,INK2,wob=.7,var=.2)
+    p=slab(y0,y1);c.line(p+[p[0]],7.5,INK2,wob=.8,var=.2)
+    save(grain(c.out(),2.6),name,92)
+cast('cast','#faf1d8','#cdb98d','#c2362e','#fffdf2',5);cast('cast_on','#c83c32','#7f1d1c','#ffe9c4','#ea7560',6)
