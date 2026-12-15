@@ -3583,5 +3583,10 @@
  "水都到底了": "Filled to the bottom",
  "周圍 8 格順時針兩兩成對": "The 8 cells around pair up clockwise",
  "鐮鼬的旋風順時針轉：上和右上、右和右下、下和左下、左和左上，這四對格子每一對都要一起圈，或一起不圈。": "Kamaitachi's whirlwind spins clockwise: up with upper right, right with lower right, down with lower left, left with upper left. The two cells of each pair must be both inside or both outside.",
- "成對 {0}／4": "Pairs {0}/4"
+ "成對 {0}／4": "Pairs {0}/4",
+ "「座敷童子只肯待在一間和室裡！包含她的 2×2 方塊有四個，剛好只有 1 個能四格全圈——多一間少一間，她都不肯回書裡喔。」": "\"Zashiki-warashi will only stay in one little room! Four 2x2 blocks contain her, and exactly 1 of them may be fully inside. One too many or one too few, and she won't go back in the book.\"",
+ "小房間": "One Room",
+ "含她的 2×2 圈滿 1 個": "Exactly 1 full 2×2 with her",
+ "座敷童子只待一間和室：包含她的 2×2 方塊有四個（左上、右上、左下、右下），剛好只有 1 個能四格全圈。": "Zashiki-warashi keeps to one room: four 2×2 blocks contain her (upper left, upper right, lower left, lower right), and exactly 1 of them must have all four cells inside.",
+ "房間 {0}／1": "Rooms {0}/1"
 }
