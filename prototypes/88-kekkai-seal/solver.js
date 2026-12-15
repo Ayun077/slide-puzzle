@@ -688,13 +688,35 @@
       marks: (level) => ({ kind: 'glow', cells: yokaiNeighbors(level) })
     },
     umibozu: {
-      name: '海潮', diagram: 'adj_all4', short: '上下左右緊鄰格都要圈內',
-      desc: '海坊主上下左右緊鄰的格子都必須全部圈進紅線。',
-      watch: (level) => yokaiNeighbors(level),
-      presetInside: (level) => yokaiNeighbors(level),
-      partial: (level, get) => yokaiNeighbors(level).every(([r, c]) => get(r, c) !== 0),
-      bad: (level, get) => yokaiNeighbors(level).filter(([r, c]) => get(r, c) !== 1),
-      marks: (level) => ({ kind: 'rain', cells: yokaiNeighbors(level) })
+      // 潮水往下灌：腳下各排裡，圈內格的正下方也必須是圈內，一路到盤底
+      minSize: 6, oriented: true,
+      name: '海潮', diagram: 'flood', short: '腳下圈了就要圈到底',
+      desc: '海坊主腳下是滿潮的海水，水會一路灌到底：在他下面的各排，只要圈了一格，那格正下方到盤底也全都要圈。',
+      // 他腳下每一條直列，由上到下
+      cols: once((level) => {
+        const top = level.yokai.r + level.yokai.h;
+        return Array.from({ length: level.cols }, (_, c) => Array.from({ length: level.rows - top }, (_x, k) => [top + k, c]));
+      }),
+      leaks: (level, get) => YOKAI_RULES.umibozu.cols(level).flatMap((col) => {
+        let wet = null;
+        for (const q of col) {
+          const v = get(q[0], q[1]);
+          if (v === 1) wet = q;
+          else if (v === 0 && wet) return [wet];
+        }
+        return [];
+      }),
+      settle: true,
+      placeOk: (level) => level.rows - level.yokai.r - level.yokai.h >= (level.rows >= 8 ? 3 : 2) && level.yokai.r > 0,
+      watch: (level) => YOKAI_RULES.umibozu.cols(level).flat(),
+      growOk: (level, get) => YOKAI_RULES.umibozu.leaks(level, get).length <= 1,
+      partial: (level, get) => YOKAI_RULES.umibozu.leaks(level, get).length === 0,
+      bad: (level, get) => YOKAI_RULES.umibozu.leaks(level, get),
+      meter: (level, get) => {
+        const n = YOKAI_RULES.umibozu.leaks(level, get).length;
+        return [n ? `還有 ${n} 列沒到底` : '水都到底了', n ? '' : 'ok'];
+      },
+      marks: (level) => ({ kind: 'scroll2', rowsAt: [level.yokai.r + level.yokai.h], colsAt: [] })
     },
     gashadokuro: {
       // 肋骨左右對稱：他佔住的每一橫排，左邊與右邊的圈內格數相同
@@ -782,18 +804,34 @@
       marks: () => ({ kind: 'drunk', cells: [] })
     },
     kamaitachi: {
-      name: '旋風', diagram: 'adj_min2', short: '上下左右 ≥ 2 格圈內',
-      desc: '鐮鼬上下左右 4 格裡，至少要有 2 格圈進紅線。',
-      watch: (level) => yokaiNeighbors(level),
+      // 旋風順時針轉：上下左右每一格，和它順時針旁邊的斜角格同內同外（盤外視為圈外）
+      minSize: 6,
+      name: '旋風', diagram: 'pinwheel', short: '周圍 8 格順時針兩兩成對',
+      desc: '鐮鼬的旋風順時針轉：上和右上、右和右下、下和左下、左和左上，這四對格子每一對都要一起圈，或一起不圈。',
+      pairs: once((level) => {
+        const { r, c } = level.yokai;
+        return [[[r - 1, c], [r - 1, c + 1]], [[r, c + 1], [r + 1, c + 1]], [[r + 1, c], [r + 1, c - 1]], [[r, c - 1], [r - 1, c - 1]]];
+      }),
+      split: (level, get) => YOKAI_RULES.kamaitachi.pairs(level).filter(([a, b]) => {
+        const va = get(a[0], a[1]);
+        const vb = get(b[0], b[1]);
+        return va !== -1 && vb !== -1 && va !== vb;
+      }),
+      settle: true,
+      placeOk: (level) => ringOf(level).length === 8,
+      watch: (level) => ringOf(level),
       genSeed: (level, rng) => {
-        const nb = yokaiNeighbors(level).slice();
-        const out = [];
-        while (out.length < 2 && nb.length) out.push(nb.splice(Math.floor(rng() * nb.length), 1)[0]);
-        return out;
+        const ps = YOKAI_RULES.kamaitachi.pairs(level).filter((p) => p.every((q) => inBoard(level, q)));
+        return ps.length ? ps[Math.floor(rng() * ps.length)] : [];
       },
-      partial: (level, get) => yokaiNeighbors(level).filter(([r, c]) => get(r, c) !== 0).length >= 2,
-      bad: (level, get) => (yokaiNeighbors(level).filter(([r, c]) => get(r, c) === 1).length >= 2 ? [] : yokaiCells(level)),
-      marks: (level) => ({ kind: 'glow', cells: yokaiNeighbors(level) })
+      growOk: (level, get) => YOKAI_RULES.kamaitachi.split(level, get).length <= 1,
+      partial: (level, get) => YOKAI_RULES.kamaitachi.split(level, get).length === 0,
+      bad: (level, get) => YOKAI_RULES.kamaitachi.split(level, get).map(([a, b]) => (get(a[0], a[1]) === 1 ? a : b)),
+      meter: (level, get) => {
+        const n = 4 - YOKAI_RULES.kamaitachi.split(level, get).length;
+        return [`成對 ${n}／4`, n === 4 ? 'ok' : ''];
+      },
+      marks: (level) => ({ kind: 'wind', cells: [], pairs: YOKAI_RULES.kamaitachi.pairs(level).filter((p) => p.every((q) => inBoard(level, q))) })
     },
     ibaraki: {
       // 四面各看一整排緊鄰格：剛好一面全在圈外（斷掉的手臂），其餘三面都有圈到。貼著盤邊的那一面視為沒圈

@@ -418,6 +418,8 @@
     const big = (id) => (YOKAI_SIZES[id] || 1) >= 2;
     if (a === b) return false;
     if ((a === 'kudagitsune' && big(b)) || (b === 'kudagitsune' && big(a))) return false;
+    // 鐮鼬要斜角成對、野箆坊要橫直相等，兩條一起常常長不出題目
+    if ([a, b].includes('kamaitachi') && [a, b].includes('nopperabo')) return false;
     return PAIRABLE.includes(a) && PAIRABLE.includes(b);
   }
 
