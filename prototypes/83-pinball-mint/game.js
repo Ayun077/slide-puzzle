@@ -3245,6 +3245,13 @@
         c.fillStyle = col; c.strokeStyle = '#f0d078'; c.lineWidth = 3; c.beginPath(); c.roundRect(x - 50, 36 + p, 100, 90, 8); c.fill(); c.stroke();
         c.drawImage(uiIconCanvas(ic, '#f7ebd2'), x - 32, 49 + p, 64, 64);
       });
+    },
+    stake(c, s) {
+      const t = s % 2.8, on = t > 1.1;
+      c.fillStyle = on ? '#a82b24' : '#3a2113'; c.strokeStyle = '#1a120c'; c.lineWidth = 3;
+      c.beginPath(); c.roundRect(56, 46, 188, 72, 36); c.fill(); c.stroke();
+      fdText(c, on ? L('倍押 ×2', '倍賭け ×2', 'Stake ×2') : L('免費開台', '無料入場', 'Free Play'), 150, 82, 26, '#fff8ea');
+      if (on) fdText(c, L('過關賞金兩倍', '成功で賞金2倍', '2x Win Reward'), 150, 144, 20, '#a82b24');
     }
   };
   const BASIC_PAGES = [
@@ -3254,7 +3261,8 @@
     ['star', '同款疊上去，升到 ★3', '同じ部品を重ねて ★3 まで', 'Stack the same part up to ★3'],
     ['pull', '裝錯可以拆，星星不會少', '外しても星は減らない', 'Pull a part out, keep its stars'],
     ['tulip', '穿過花瓣，中央倍率變高', '花を通ると、中央の倍率アップ', 'Pass the petals: center pays more'],
-    ['gimmick', '點上面的牌子，看這關規則', '上の札で、この台のルール', 'Tap the tags up top for stage rules']
+    ['gimmick', '點上面的牌子，看這關規則', '上の札で、この台のルール', 'Tap the tags up top for stage rules'],
+    ['stake', '主線免費開台；開啟「倍押 ×2」過關金錠兩倍，失敗沒收押金', '通常台は無料。「倍賭け ×2」で成功時2倍、失敗で没収', 'Campaign is free; toggle Stake ×2 for 2x reward (forfeit on loss)']
   ];
   function featureGo(go) {
     if (go === 'play') { // 盤面功能：直接到目前打到的那一區選台
@@ -5974,6 +5982,7 @@ let campaignDoubleStake = false;
           stakeBtn.addEventListener('click', () => {
             campaignDoubleStake = !campaignDoubleStake;
             sfxWoodThud();
+            if (campaignDoubleStake) walletToast(L('倍押 ×2 已開：過關金錠兩倍，失敗沒收押金', '倍賭け ×2 ON：クリアで2倍、失敗で没収', 'Stake ×2 ON: 2x reward on win, stake lost on loss'));
             renderHub();
           });
         }
@@ -6185,6 +6194,7 @@ let campaignDoubleStake = false;
           stakeBar.querySelector('#regionStakeBtn').addEventListener('click', () => {
             campaignDoubleStake = !campaignDoubleStake;
             sfxWoodThud();
+            if (campaignDoubleStake) walletToast(L('倍押 ×2 已開：過關金錠兩倍，失敗沒收押金', '倍賭け ×2 ON：クリアで2倍、失敗で没収', 'Stake ×2 ON: 2x reward on win, stake lost on loss'));
             renderHub();
           });
           hubContent.appendChild(stakeBar);
@@ -10019,8 +10029,8 @@ let campaignDoubleStake = false;
         <div class="side-card">
           <div class="side-title">${L('賺金錠秘訣','稼ぎのコツ','Pro Tips')}</div>
           <div class="side-body">
-            1. ${L('第壹關永遠免費，可隨時農起始金錠！', '第一台はいつでも無料稼ぎ可能！', 'Stage 1 is always FREE to farm ingots!')}<br>
-            2. ${L('卡關時回前面已通關的地區再打一輪，重關入帳也不少。', '詰まったらクリア済みの地域で稼ぎ直そう。', 'Stuck? Replay cleared regions for steady ingots.')}
+            1. ${L('主線全面免費開台，卡關隨時換擺法重試！', '通常台はすべて無料。配置を変えて何度でも挑戦！', 'All campaign tables are FREE — retry anytime!')}<br>
+            2. ${L('把握十足時開啟「倍押 ×2」，過關金錠兩倍（失敗沒收押金）。', '自信がある台は「倍賭け ×2」で賞金2倍（失敗時は没収）。', 'Toggle Double Stake ×2 for 2x ingots on win (stake lost on defeat).')}
           </div>
         </div>
       `;
@@ -10032,7 +10042,7 @@ let campaignDoubleStake = false;
         <div class="side-card dark">
           <div class="side-title">${L('操作指引','操作ガイド','Controls')}</div>
           <div class="side-body">
-            • ${L('點擊地圖大區選關，付入場費進台', '地図から地域を選んで入場', 'Pick a region on map to play')}<br>
+            • ${L('點擊地圖大區選關，免費進台（可選倍押 ×2）', '地図から地域を選んで無料入場（倍賭け×2も可）', 'Pick a region on map to play free (optional ×2 stake)')}<br>
             • ${L('Space 發射 ｜ A/D 拍台微晃', 'Space発射 ｜ A/D 台揺らし', 'Space: Launch | A/D: Nudge')}
           </div>
         </div>
@@ -15287,7 +15297,7 @@ let campaignDoubleStake = false;
         r.lesson.holes = [best[0].id, best[1].id];
       },
       text: r => r.pegs.some(p => r.pegs.some(q => pegsLinked(p, q))) ? L('一顆珠，撞到兩頭', '1つの玉で両端に当てる', 'One ball, hit both ends') : L('裝進發光的兩個孔', '光る2つの穴に付ける', 'Fill the two glowing holes'),
-      ok: () => L('連動接力！', '連動発動！', 'Relay!')
+      ok: () => L('連動接力！任何異種零件相鄰都會牽繩', '連動発動！異なる部品が隣り合うと繋がる', 'Relay! Any two different adjacent parts link')
     },
     branch: { start(r) { r.inventory.gold = Math.max(3, r.inventory.gold || 0); r.selectedPeg = 'gold'; }, text: () => L('小判砧，同一孔疊三個', '小判の金床を同じ穴に3つ', 'Stack 3 Anvils in one hole'), ok: () => L('改裝完成！', '改造完了！', 'Mod installed!') }
   };
