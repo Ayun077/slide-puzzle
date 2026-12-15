@@ -3071,8 +3071,15 @@
 
   // 失敗改為依波數退入場費後，第貳區（四國）起帳單整體 +20% 抵消風險下降；九州三關維持新手難度
   const LATE_BILL_SCALE = 1.2;
+  // 2026-12-15 使用者實測第 20 關打到帳單 3.5 倍、第 18 關 3.2 倍 → 瀨戶起按地區再加碼
+  // 逐關校準（sim/stage-expert.bench.mjs taichi:3、改造全滿）：讓「會打的機器人」最後一波營收÷帳單
+  // 前段地區另設上限（四國 1.2、瀨戶 1.5、京阪 1.8、之後 2），免得新手配備打不過；
+  // 使用者手打約是機器人的 2.5～3 倍，所以這份機器人量不到 1 的關卡實際上還是過得了
+  // 落在 四國 1.8 → 瀨戶 1.4 → 京阪 1.15 → 箱根 1.0 → 蝦夷 0.9 → 下町 0.8 → 淺草 0.75 → 銀座 0.7 → 帝都 0.65
+  const STAGE_BILL_FIT = [1,1,1,1.2,1.2,1.2,1.5,1.5,1.5,1.45,1.8,1.8,2.0,1.78,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,1.93,1.34,1.82,1.26,1.19,1.02,1.57,1.18];
+  function chBillScale(ch, id) { return STAGE_BILL_FIT[id] || 1; }
   STAGES.forEach(st => {
-    if ((st.ch || 0) >= 1) st.bills = st.bills.map(b => Math.round(b * LATE_BILL_SCALE / 50) * 50);
+    if ((st.ch || 0) >= 1) st.bills = st.bills.map(b => Math.round(b * LATE_BILL_SCALE * chBillScale(st.ch, st.id) / 50) * 50);
   });
 
   function isChapterUnlocked(chIdx) {
@@ -8674,14 +8681,15 @@
   const STARTER_MAIN = ['gold', 'mult', 'fan', 'abacus', 'omikuji'];
   const STARTER_WEAK = ['magnet', 'gong', 'lantern', 'piggy', 'recycle', 'saisen', 'dohyo'];
   function drawStarterParts(inv, ch) {
-    const [kinds, total] = ch <= 2 ? [2, 4] : ch <= 4 ? [3, 6] : ch <= 6 ? [3, 8] : [4, 10];
+    // 12-15 第二輪：使用者「起始零件太多」→ 總數砍到約一半，零件要靠補給慢慢湊
+    const [kinds, total] = ch <= 2 ? [2, 3] : ch <= 4 ? [2, 4] : ch <= 6 ? [3, 5] : [3, 6];
     const pick = a => a[Math.floor(Math.random() * a.length)];
     const chosen = [pick(STARTER_MAIN)];
     const rest = randomPartKeys().filter(k => k !== chosen[0]).sort(() => Math.random() - 0.5);
     while (chosen.length < kinds) chosen.push(rest.shift());
     chosen.forEach(k => { inv[k] = 1; });
     for (let i = chosen.length; i < total; i++) { const k = chosen[i % chosen.length]; inv[k] += 1; }
-    chosen.forEach(k => { if (STARTER_WEAK.includes(k)) inv[k] += 1; });
+    chosen.forEach(k => { if (STARTER_WEAK.includes(k) && inv[k] < 2) inv[k] += 1; });
   }
 
   function buildStarterInventory(stageCh = 0, mode = 'campaign') {
@@ -15497,12 +15505,18 @@
         c.strokeStyle = '#c8342b';
         c.lineWidth = 2.5;
         c.beginPath(); c.arc(vx, vy, rad, 0, Math.PI * 2); c.fill(); c.stroke();
+        // 小火山：褐色山體、紅色火口、上方兩團煙
+        c.fillStyle = '#7a4a22'; c.strokeStyle = INK; c.lineWidth = 1.8;
+        c.beginPath(); c.moveTo(vx - 17, vy + 12); c.lineTo(vx - 6, vy - 5); c.lineTo(vx + 6, vy - 5); c.lineTo(vx + 17, vy + 12); c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = fl > 0.1 ? '#fde047' : '#e86830';
+        c.beginPath(); c.ellipse(vx, vy - 5, 6, 2.4, 0, 0, Math.PI * 2); c.fill(); c.stroke();
         c.fillStyle = '#e86830';
-        c.beginPath(); c.moveTo(vx - 11, vy + 8); c.lineTo(vx, vy - 12); c.lineTo(vx + 11, vy + 8); c.closePath(); c.fill();
-        c.fillStyle = '#fde047';
-        c.font = '900 10px "Noto Serif TC", serif';
-        c.textAlign = 'center';
-        c.fillText('噴泉', vx, vy + 18);
+        c.beginPath(); c.moveTo(vx - 3, vy - 4); c.lineTo(vx - 6, vy + 6); c.lineTo(vx - 1, vy + 2); c.closePath(); c.fill();
+        c.fillStyle = 'rgba(255, 248, 234, 0.85)'; c.strokeStyle = 'rgba(36, 25, 18, 0.5)'; c.lineWidth = 1.2;
+        const puff = (t * 0.9 + idx * 0.5) % 1;
+        [[0, 0], [5, -6]].forEach(([ox, oy], k) => {
+          c.beginPath(); c.arc(vx + ox + (k ? 2 : -2), vy - 12 + oy - puff * 6, 4.5 - k + fl * 2, 0, Math.PI * 2); c.fill(); c.stroke();
+        });
       });
     } else if (ch === 1) {
       // 四國: 鳴門大渦潮
@@ -15516,25 +15530,37 @@
         c.arc(0, 0, ring * 13, 0, Math.PI * 1.45);
         c.stroke();
       }
+      // 中心螺旋與兩道白浪花
+      c.strokeStyle = '#1f6f8b'; c.lineWidth = 2.2;
+      c.beginPath();
+      for (let k = 0; k <= 40; k++) { const a = k * 0.3, rr = 1.5 + k * 0.22; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+      c.stroke();
+      c.fillStyle = '#fff8ea'; c.strokeStyle = '#1f6f8b'; c.lineWidth = 1.2;
+      [0, Math.PI].forEach(a0 => {
+        c.beginPath(); c.arc(Math.cos(a0) * 39, Math.sin(a0) * 39, 3.2, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.beginPath(); c.arc(Math.cos(a0 + 0.35) * 37, Math.sin(a0 + 0.35) * 37, 2.2, 0, Math.PI * 2); c.fill(); c.stroke();
+      });
       c.rotate(-t * 0.45);
-      c.fillStyle = '#1f6f8b';
-      c.font = '900 11px "Noto Serif TC", serif';
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.fillText('渦', 0, 0);
     } else if (ch === 2) {
       // 瀨戶: 嚴島潮汐門
       const gx = 278 + Math.sin(t * 0.45) * 110;
       c.fillStyle = gm.gateFlash > 0.1 ? '#fde047' : '#c8342b';
       c.strokeStyle = INK;
       c.lineWidth = 2;
-      c.fillRect(gx - 34, 290, 68, 7); c.strokeRect(gx - 34, 290, 68, 7);
-      c.fillRect(gx - 26, 297, 7, 20); c.strokeRect(gx - 26, 297, 7, 20);
-      c.fillRect(gx + 19, 297, 7, 20); c.strokeRect(gx + 19, 297, 7, 20);
+      // 笠木（兩端上翹、黑頂）
+      c.beginPath(); c.moveTo(gx - 38, 286); c.quadraticCurveTo(gx, 293, gx + 38, 286); c.lineTo(gx + 35, 293); c.quadraticCurveTo(gx, 298, gx - 35, 293); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = INK;
+      c.beginPath(); c.moveTo(gx - 38, 286); c.quadraticCurveTo(gx, 293, gx + 38, 286); c.lineTo(gx + 37, 288.5); c.quadraticCurveTo(gx, 295, gx - 37, 288.5); c.closePath(); c.fill();
+      c.fillStyle = gm.gateFlash > 0.1 ? '#fde047' : '#c8342b';
+      c.fillRect(gx - 29, 301, 58, 4); c.strokeRect(gx - 29, 301, 58, 4); // 貫
+      c.fillRect(gx - 3, 295, 6, 6); c.strokeRect(gx - 3, 295, 6, 6);     // 額束
+      c.fillRect(gx - 24, 294, 6, 24); c.strokeRect(gx - 24, 294, 6, 24);
+      c.fillRect(gx + 18, 294, 6, 24); c.strokeRect(gx + 18, 294, 6, 24);
+      c.fillStyle = INK; c.fillRect(gx - 25, 316, 8, 3); c.fillRect(gx + 17, 316, 8, 3); // 柱腳
       c.fillStyle = '#fff8ea';
       c.font = '900 9px "Noto Serif TC", serif';
       c.textAlign = 'center';
-      c.fillText('×1.35', gx, 285);
+      c.fillText('×1.35', gx, 281);
     } else if (ch === 3) {
       // 京阪: 花街舞扇賞
       [[126, 305], [430, 305]].forEach(([fx, fy], idx) => {
@@ -15550,6 +15576,11 @@
         c.arc(0, 6, 25, Math.PI * 1.15, Math.PI * 1.85);
         c.closePath();
         c.fill(); c.stroke();
+        c.strokeStyle = '#f5dc8c'; c.lineWidth = 1.2;
+        for (let k = 0; k <= 6; k++) { const a = Math.PI * (1.15 + 0.7 * k / 6); c.beginPath(); c.moveTo(0, 6); c.lineTo(Math.cos(a) * 24, 6 + Math.sin(a) * 24); c.stroke(); }
+        c.strokeStyle = '#d4a23c'; c.lineWidth = 3;
+        c.beginPath(); c.arc(0, 6, 22, Math.PI * 1.17, Math.PI * 1.83); c.stroke();
+        c.fillStyle = INK; c.beginPath(); c.arc(0, 6, 2.6, 0, Math.PI * 2); c.fill();
         c.restore();
       });
     } else if (ch === 4) {
@@ -15583,36 +15614,78 @@
         c.beginPath();
         c.moveTo(0, -20); c.lineTo(16, 0); c.lineTo(0, 20); c.lineTo(-16, 0); c.closePath();
         c.fill(); c.stroke();
+        c.lineWidth = 1.2;
+        c.beginPath(); c.moveTo(-16, 0); c.lineTo(16, 0); c.moveTo(0, -20); c.lineTo(-6, 0); c.lineTo(0, 20); c.moveTo(0, -20); c.lineTo(6, 0); c.lineTo(0, 20); c.stroke();
+        c.fillStyle = 'rgba(255, 255, 255, 0.8)';
+        c.beginPath(); c.moveTo(-3, -14); c.lineTo(-9, -4); c.lineTo(-6, -4); c.closePath(); c.fill();
         c.restore();
       });
     } else if (ch === 6) {
       // 下町: 江戶祭太鼓
       const fl = gm.drumFlash || 0;
       const rad = 21 + fl * 4;
-      c.fillStyle = fl > 0.1 ? '#fde047' : '#d8a64c';
-      c.strokeStyle = '#a82b24';
-      c.lineWidth = 4;
-      c.beginPath(); c.arc(278, 300, rad, 0, Math.PI * 2); c.fill(); c.stroke();
-      c.fillStyle = '#a82b24';
-      c.font = '900 12px "Noto Serif TC", serif';
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.fillText('鼓', 278, 301);
+      c.translate(278, 300);
+      // 背後交叉的兩根鼓棒
+      c.lineCap = 'round';
+      [-1, 1].forEach(sd => {
+        c.strokeStyle = INK; c.lineWidth = 5.5;
+        c.beginPath(); c.moveTo(sd * 30, -24); c.lineTo(-sd * 8, 10); c.stroke();
+        c.strokeStyle = '#e8c88a'; c.lineWidth = 3.2;
+        c.beginPath(); c.moveTo(sd * 30, -24); c.lineTo(-sd * 8, 10); c.stroke();
+        c.fillStyle = '#e8c88a'; c.strokeStyle = INK; c.lineWidth = 1.4;
+        c.beginPath(); c.arc(sd * 31, -25, 3.6, 0, Math.PI * 2); c.fill(); c.stroke();
+      });
+      // 木胴外框
+      c.fillStyle = '#7a4a22'; c.strokeStyle = INK; c.lineWidth = 2.4;
+      c.beginPath(); c.arc(0, 0, rad + 4, 0, Math.PI * 2); c.fill(); c.stroke();
+      // 鼓皮
+      c.fillStyle = fl > 0.1 ? '#fff3b0' : '#f3e6cb';
+      c.lineWidth = 1.6;
+      c.beginPath(); c.arc(0, 0, rad - 1, 0, Math.PI * 2); c.fill(); c.stroke();
+      // 一圈銅鉚釘
+      c.fillStyle = '#e8b948';
+      for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; c.beginPath(); c.arc(Math.cos(a) * (rad + 1.6), Math.sin(a) * (rad + 1.6), 1.5, 0, Math.PI * 2); c.fill(); }
+      // 三巴紋（撞到會轉一下）
+      c.rotate((gm.drumSpin || 0) + fl * 0.8);
+      const tr = rad * 0.62;
+      for (let k = 0; k < 3; k++) {
+        const a = k * Math.PI * 2 / 3;
+        // 每個巴＝頭（圓）＋沿外圈拖出、越來越細的尾巴
+        c.fillStyle = '#a82b24';
+        const hx = Math.cos(a) * tr * 0.5, hy = Math.sin(a) * tr * 0.5;
+        c.beginPath(); c.arc(hx, hy, tr * 0.36, 0, Math.PI * 2); c.fill();
+        for (let q = 0; q < 10; q++) {
+          const aa = a + 0.25 + q * 0.17, rr = tr * (0.86 - q * 0.012);
+          c.beginPath(); c.arc(Math.cos(aa) * rr * 0.98, Math.sin(aa) * rr * 0.98, tr * (0.2 - q * 0.017), 0, Math.PI * 2); c.fill();
+        }
+      }
+      c.restore(); c.save();
     } else if (ch === 7) {
       // 淺草: 雷門大提燈
       const hits = gm.lanternHits || 0;
       c.fillStyle = hits >= 5 ? '#fde047' : '#c8342b';
       c.strokeStyle = INK;
       c.lineWidth = 2.5;
-      c.beginPath(); c.roundRect(256, 114, 44, 40, 12); c.fill(); c.stroke();
-      c.fillStyle = '#1c140e';
-      c.fillRect(262, 110, 32, 6);
-      c.fillRect(262, 152, 32, 6);
-      c.fillStyle = hits >= 5 ? '#1c140e' : '#fff8ea';
-      c.font = '900 12px "Noto Serif TC", serif';
+      c.beginPath(); c.ellipse(278, 134, 23, 21, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      // 竹骨橫紋
+      c.strokeStyle = 'rgba(36, 25, 18, 0.45)'; c.lineWidth = 1;
+      for (let k = -3; k <= 3; k++) { const yy = 134 + k * 5.5, hw = 23 * Math.sqrt(Math.max(0, 1 - (k * 5.5 / 21) ** 2)); c.beginPath(); c.moveTo(278 - hw, yy); c.lineTo(278 + hw, yy); c.stroke(); }
+      // 中間一圈點亮的燈心（隨撞擊次數變亮）
+      c.fillStyle = `rgba(253, 224, 71, ${0.25 + Math.min(6, hits) * 0.11})`;
+      c.beginPath(); c.ellipse(278, 134, 9, 11, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#1c140e'; c.strokeStyle = INK; c.lineWidth = 1.5;
+      c.beginPath(); c.roundRect(264, 109, 28, 7, 2); c.fill();
+      c.beginPath(); c.roundRect(264, 152, 28, 7, 2); c.fill();
+      c.strokeStyle = '#d4a23c'; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(278, 159); c.lineTo(278, 165); c.stroke();
+      // 撞擊次數小牌
+      c.fillStyle = '#fff8ea'; c.strokeStyle = INK; c.lineWidth = 1.4;
+      c.beginPath(); c.roundRect(266, 165, 24, 13, 3); c.fill(); c.stroke();
+      c.fillStyle = '#a82b24';
+      c.font = '900 10px "Noto Serif TC", serif';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.fillText(`${hits}/6`, 278, 134);
+      c.fillText(`${hits}/6`, 278, 172);
     } else if (ch === 9) {
       // 帝都: 造幣金齒輪
       [[198, 345], [358, 345]].forEach(([gx, gy], idx) => {
@@ -15629,11 +15702,12 @@
           c.strokeRect(-4, -24, 8, 8);
         }
         c.beginPath(); c.arc(0, 0, 17, 0, Math.PI * 2); c.fill(); c.stroke();
-        c.fillStyle = '#2b1910';
-        c.font = '900 10px "Noto Serif TC", serif';
-        c.textAlign = 'center';
-        c.textBaseline = 'middle';
-        c.fillText('金', 0, 1);
+        // 四根輪輻＋鏤空，中間方孔像錢幣
+        c.fillStyle = '#7a5418';
+        for (let k = 0; k < 4; k++) { c.rotate(Math.PI / 2); c.beginPath(); c.arc(0, -10, 4.2, 0, Math.PI * 2); c.fill(); }
+        c.fillStyle = '#f0d078'; c.lineWidth = 1.5;
+        c.beginPath(); c.arc(0, 0, 5.5, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.fillStyle = '#2b1910'; c.fillRect(-2.2, -2.2, 4.4, 4.4);
         c.restore();
       });
     }
