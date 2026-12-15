@@ -266,8 +266,8 @@
             desc: "A scrap worker finds a rusty old artillery shell. Its brass casing would sell for three days' pay, and rent is due.",
             caption: "Scrap shed · Coworkers watching the 105mm shell",
             ask: "To get the brass, what was their first step?",
-            decoys: ["Burn the rust off in a fire", "Smash it open on concrete"],
-            truthLabel: "Clamp it to the workbench",
+            decoys: ["Roast it in a fire so the rust peels off", "Slam it on concrete to see which is harder"],
+            truthLabel: "Clamp it firmly to the bench; safety first",
             choices: [
               "Uneasy about it, push the shell over for a coworker to hit first",
               "Decades underwater made it scrap—clamp it up"
@@ -278,8 +278,8 @@
             desc: "The shell is clamped down and the rust is gone. The scrapyard closes in twenty minutes, and coworkers say hurry up.",
             caption: "Scrap shed · Coworkers urging you to cut",
             ask: "How did they try to get the brass off?",
-            decoys: ["Knock the nose off with a hammer", "Twist the nose off in a vise"],
-            truthLabel: "Cut it open with a grinder",
+            decoys: ["Hammer the nose off, but gently", "Grip the nose and twist it like a jar lid"],
+            truthLabel: "Grind right through; it expired decades ago",
             choices: [
               "Photograph the serial to check prices; three days' pay can wait",
               "Decades old, it's damp by now; cut it open"
@@ -332,8 +332,8 @@
             desc: "くず鉄職人が錆びた古い砲弾を拾った。外側は真鍮で、外して売れば三日分の日当になる。ちょうど家賃が足りない。",
             caption: "スクラップ小屋・同僚が105mm旧砲弾を囲む",
             ask: "真鍮を取るため、最初にどうした？",
-            decoys: ["焚き火に入れて錆を焼いた", "コンクリートに叩きつけた"],
-            truthLabel: "作業台に運び、固定した",
+            decoys: ["焚き火であぶれば錆がむけやすい", "床に叩きつけ、どちらが硬いか比べた"],
+            truthLabel: "作業台にしっかり固定した。安全第一",
             choices: [
               "どうも気味が悪い、砲弾を同僚に回して先に叩かせる",
               "何十年も水没の鉄塊だ、台に固定する"
@@ -344,8 +344,8 @@
             desc: "砲弾は作業台に固定され、錆も落ちた。買取所はあと二十分で閉まる。仲間が「急げ」と急かす。",
             caption: "くず鉄小屋・同僚が早く切れと急かす",
             ask: "どうやって真鍮を外そうとした？",
-            decoys: ["ハンマーで弾頭を叩き落とす", "万力で挟んで弾頭をねじ取る"],
-            truthLabel: "グラインダーで切り開く",
+            decoys: ["ハンマーで弾頭を叩く。優しくなら平気", "万力で弾頭を挟み、瓶のふたのように回す"],
+            truthLabel: "グラインダーで切る。何十年前だし期限切れ",
             choices: [
               "刻印を撮って相場を調べる、三日分の稼ぎはお預け",
               "何十年も経って湿気ている、切り開く"

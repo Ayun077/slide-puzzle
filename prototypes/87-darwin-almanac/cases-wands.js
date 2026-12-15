@@ -793,8 +793,8 @@ const WANDS_CASES = [
       w04_1: {
         title: "撿到一顆砲彈",
         ask: "想拿到銅殼，他第一步怎麼做？",
-        decoys: ["丟進火堆，先燒掉鐵鏽", "往水泥地上砸，把殼砸開"],
-        truthLabel: "搬上工作台，固定好再拆",
+        decoys: ["丟進火堆烤一烤，鐵鏽比較好剝", "往水泥地上摔，看它跟地板誰比較硬"],
+        truthLabel: "搬上工作台牢牢固定，安全第一",
         desc: "一位廢鐵工人撿到生鏽的舊砲彈。外殼是黃銅，拆下來能賣三天工錢，而他正好缺錢繳房租。",
         sceneHint: { bg: "workshop", caption: "廢鐵工棚・兩名工友圍觀 105mm 舊砲彈", crowd: 2, prop: "anvilBomb" },
         facts: [
@@ -810,8 +810,8 @@ const WANDS_CASES = [
       w04_2: {
         title: "收購站快關門了",
         ask: "他用什麼方法取下銅殼？",
-        decoys: ["拿鐵鎚，把彈頭敲下來", "用台鉗夾緊，把彈頭扭下來"],
-        truthLabel: "開砂輪機，直接切開",
+        decoys: ["拿鐵鎚敲彈頭，敲輕一點就沒事", "用台鉗夾住彈頭，當成罐頭蓋轉開"],
+        truthLabel: "開砂輪機直接切，放幾十年早就過期了",
         desc: "砲彈已經固定在工作台上，鏽也磨掉了。收購站再二十分鐘就關門，工友催他動作快。",
         sceneHint: { bg: "workshop", caption: "廢鐵工棚・工友催你快切", crowd: 2, prop: "anvilBomb" },
         facts: [

@@ -747,8 +747,8 @@
             desc: "Garage workers pull an airbag from a junked car and wire it up. Switch on the power and it pops open. The bet: \"Test how strong it is and dinner's on us!\"",
             caption: "Auto shop lot / Live airbag module wired to jumper leads",
             ask: "Before saying yes, what did one worker do?",
-            decoys: ["Touch the wires to test the power", "Put an ear to it and listen"],
-            truthLabel: "Walk over and feel the wiring",
+            decoys: ["Touch the wires to see if the power's fresh", "Put an ear to it and ask if it's ready"],
+            truthLabel: "Give it a pat and declare it a pillow",
             choices: [
               "Not trading your life for a late snack: pull the battery lead first",
               "Check the wiring and blanket thickness"
@@ -759,8 +759,8 @@
             desc: "Three blankets are stacked under the airbag. A coworker holds the wire, waiting for the word. Every phone is recording.",
             caption: "Under the tin roof / Coworker poised to touch wire to battery",
             ask: "When the power came on, what were they doing?",
-            decoys: ["Leaning in for a close-up", "Holding it down by hand"],
-            truthLabel: "Sitting on it, legs crossed",
+            decoys: ["Leaning in to take its portrait up close", "Holding it down for an arm-wrestling match"],
+            truthLabel: "Sitting on it cross-legged, like a magic carpet",
             choices: [
               "Be the buzzkill and test-fire it on a scrap tire first",
               "Airbags protect people; sit down on it"
@@ -813,8 +813,8 @@
             desc: "整備工場の従業員が、廃車から外したエアバッグに電線をつないだ。電気を流せば一気に開く。同僚が言う。「威力を体で試せたら夜食はおごり！」",
             caption: "工場の空き地・外されたエアバッグに配線が繋がれている",
             ask: "引き受ける前に、まず何をした？",
-            decoys: ["電線に触れて強さを試した", "耳を当てて中の音を聞いた"],
-            truthLabel: "近づいて配線を触ってみた",
+            decoys: ["電線に触り、電気が新鮮か確かめた", "耳を当てて、準備はいいかと聞いた"],
+            truthLabel: "近づいて撫で、これは枕だと判定した",
             choices: [
               "夜食のために命は張らない、まずバッテリー線を抜く",
               "まず配線と布団の厚みを確かめる"
@@ -825,8 +825,8 @@
             desc: "エアバッグの下には布団が三枚。同僚は電線を手に合図を待ち、全員がスマホで撮影中だ。",
             caption: "トタン屋根の下・同僚が電線を端子に当てようとしている",
             ask: "通電の瞬間、何をしていた？",
-            decoys: ["顔を近づけて接写", "両手で押さえつけ"],
-            truthLabel: "エアバッグの上であぐら",
+            decoys: ["顔を寄せて、エアバッグの肖像を撮影", "両手で押さえ、エアバッグと力比べ"],
+            truthLabel: "上であぐら。空飛ぶじゅうたんの離陸待ち",
             choices: [
               "水を差して、まず廃タイヤで試し撃ちする",
               "人を守る装置だ、座ってみる"

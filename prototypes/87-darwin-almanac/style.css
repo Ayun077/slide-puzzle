@@ -2889,7 +2889,6 @@ html[lang="ja"] .intro-sub { font-size: 14px; }
   background: repeating-linear-gradient(0deg, #1b140e 0 1.4px, var(--wc-paper) 1.4px 7px);
 }
 .ending-plate.is-card svg { width: 148px; height: 185px; box-shadow: 0 0 0 5px var(--wc-paper); }
-.ending-plate.is-reversed svg { transform: rotate(180deg); }
 .ending-plate-wrap .rubber-stamp {
   position: absolute;
   right: 10px;
@@ -2943,3 +2942,7 @@ html[lang="ja"] .intro-sub { font-size: 14px; }
 .home-stats-bar { padding: 8px 12px; }
 #endingView .history-box-head > span:first-child { white-space: nowrap; flex: none; }
 #endingView .history-year { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 猜中成績小標（取代正逆位） */
+.guess-chip { display: inline-block; padding: 2px 8px; border: 1px solid var(--accent); color: var(--accent); font-family: var(--serif); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.tarot-top .guess-chip { padding: 0 4px; font-size: 10px; line-height: 13px; }
