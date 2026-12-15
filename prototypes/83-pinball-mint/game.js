@@ -1088,9 +1088,7 @@
   const adTrial = () => !cgAdsAvailable && !isCapacitorNative && /\.github\.io$/.test(location.hostname || '');
   let adTvBusy = false;
   function adTvReward() {
-    const next = STAGE_ENTRY_FEES.findIndex((_, i) => !save.clearedStages.includes(i));
-    const fee = STAGE_ENTRY_FEES[next < 0 ? STAGE_ENTRY_FEES.length - 1 : next];
-    return Math.max(AD_TV.min, Math.min(AD_TV.max, Math.round(fee / AD_TV.perDay / 10) * 10));
+    return Math.max(AD_TV.min, Math.min(AD_TV.max, Math.round(newestStageFee() / AD_TV.perDay / 10) * 10));
   }
   function adTvLeft() {
     const today = getTodayKey();
@@ -1149,7 +1147,8 @@
       title: L('看廣告拿金錠', '広告で金塊', 'Watch & Earn'), tag: `+${n}`,
       say: need ? L(`還差 ${need} 錠`, `あと ${need} 塊`, `${need} ingots short`) : L(`今天還有 ${left} 次`, `今日はあと ${left} 回`, `${left} left today`),
       demo: (c, s) => { c.fillStyle = '#f0dcb0'; c.fillRect(0, 0, 300, 170); c.translate(60, 13); c.scale(1.5, 1.5); drawAdTv(c, s, left); },
-      buttons: [need ? [L('先不要', 'やめる', 'Not now'), 'ghost', () => {}] : [L('去商店', '商店へ', 'Shop'), 'ghost', () => goShop()], [L('看廣告', '広告を見る', 'Watch'), '', adTvWatch]]
+      buttons: (need ? [[L(`打第壹關 +${stage0FarmReward(true)}`, `第壱関 +${stage0FarmReward(true)}`, `Stage 1 +${stage0FarmReward(true)}`), 'ghost', () => startStage(0, 'campaign')]] : [[L('去商店', '商店へ', 'Shop'), 'ghost', () => goShop()]])
+        .concat([[L('看廣告', '広告を見る', 'Watch'), '', adTvWatch]], need ? [[L('先不要', 'やめる', 'Not now'), 'ghost wide', () => {}]] : [])
     });
   }
   // 懸賞頁的電視：一條橫卡，看完就變暗
@@ -2458,8 +2457,15 @@
     return Math.round(fee * ratio);
   }
 
+  // 最新一關（還沒過的第一關）的原價入場費；全過了就看最後一關
+  function newestStageFee() {
+    const next = STAGE_ENTRY_FEES.findIndex((_, i) => !save.clearedStages.includes(i));
+    return STAGE_ENTRY_FEES[next < 0 ? STAGE_ENTRY_FEES.length - 1 : next];
+  }
+  // 重打免費的第壹關：給最新一關入場費的三分之一，缺錢時最多打 3 次就進得去。
+  // 不能再高：要低於重打後段關卡的淨賺，不然大家只刷第壹關（sim/stage0-farm.test.mjs 會檢查）
   function stage0FarmReward(alreadyCleared) {
-    return alreadyCleared ? 28 : STAGES[0].reward;
+    return alreadyCleared ? Math.max(30, Math.ceil(newestStageFee() / 30) * 10) : STAGES[0].reward;
   }
 
   function endlessEntryFee() {
@@ -6026,8 +6032,8 @@
           </div>
           <div class="parlor-cta-stack">
             <button id="parlorPlayBtn" class="enamel-btn primary parlor-plunger-cta hero-big${canAffordNext ? '' : ' low-gems'}" type="button">
-              <span class="plunger-knob-tag">${!canAffordNext ? L('門票不足', '入場料不足', 'SHORT') : displayStage.boss ? L('首領戰', 'ボス戦', 'BOSS') : L('開始', '開始', 'START')}</span>
-              <span class="cta-title">${canAffordNext ? stageTitle(displayStage) : L('打免費第壹關賺門票', '無料の第壱関で稼ぐ', 'Play Stage 1 (Free)')}</span>
+              <span class="plunger-knob-tag">${!canAffordNext ? L('免費', '無料', 'FREE') : displayStage.boss ? L('首領戰', 'ボス戦', 'BOSS') : L('開始', '開始', 'START')}</span>
+              <span class="cta-title">${canAffordNext ? stageTitle(displayStage) : L(`打第壹關 +${stage0FarmReward(true)}`, `第壱関 +${stage0FarmReward(true)}`, `Stage 1 +${stage0FarmReward(true)}`)}</span>
               <small class="cta-fee">${!canAffordNext ? `${L('需', '要', 'Need')} <i class="pu ingot"></i>${fFee}` : fFee > 0 ? `<i class="pu ingot"></i>${fFee}` : L('免費', '無料', 'Free')}</small>
             </button>
             <div class="parlor-sub-cta">
@@ -6280,7 +6286,7 @@
         if (regionStages.some(st => isStageUnlocked(st) && stageEntryFee(st) > save.gems)) {
           const lowBanner = document.createElement('div');
           lowBanner.className = 'low-gems-banner';
-          lowBanner.innerHTML = `<span>${L('金錠不足時，可免費重打「第壹關」賺取門票（+28 錠）', '金塊が足りない時は無料の第壱関で入場料（+28）を稼げます', 'Short on ingots? Replay Stage 1 free (+28) for entry fees')}</span>`;
+          lowBanner.innerHTML = `<span>${L(`金錠不足時，可免費重打「第壹關」賺取門票（+${stage0FarmReward(true)} 錠）`, `金塊が足りない時は無料の第壱関で入場料（+${stage0FarmReward(true)}）を稼げます`, `Short on ingots? Replay Stage 1 free (+${stage0FarmReward(true)}) for entry fees`)}</span>`;
           hubContent.appendChild(lowBanner);
         }
 

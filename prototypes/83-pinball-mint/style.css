@@ -4837,3 +4837,7 @@ html[data-lang="en"] .drawer-hint:has(em) em { font-size: 11.5px; }
 .tv-card b { padding: 5px 13px 6px; font-size: 21px; font-weight: 900; color: #fff3dc; background: #c8342b; border-radius: 4px; box-shadow: inset 0 0 0 1.5px #f0d078; }
 .tv-card:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 0 0 1px #d9ae55, 0 1px 0 #160e0a; }
 .tv-card:disabled { opacity: 0.6; cursor: default; }
+.feat-modal .show-actions:has(.wide) { flex-wrap: wrap; }
+.feat-modal .show-btn.wide { flex: 1 1 100%; min-height: 42px; border-color: transparent; background: none; box-shadow: none; }
+/* 很矮的手機：店面卡不准被壓扁（關卡列表會被布簾蓋住），放不下就往下滑 */
+@media (max-height: 640px) { #hubContent:has(> .parlor-hero-card) { overflow-y: auto; } #hubContent > .parlor-hero-card { flex: 1 0 auto !important; min-height: min-content !important; } #hubContent > .parlor-noren-wrap, #hubContent > .home-friends { flex-shrink: 0; } }
