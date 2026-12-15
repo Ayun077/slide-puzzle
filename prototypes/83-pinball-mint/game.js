@@ -17133,9 +17133,9 @@
     localStorage.removeItem(OLD_SAVE_KEY);
     save = defaultSave();
     persist();
-    settingsModal.classList.add('hidden');
-    renderHub();
-    openNameModal();
+    // 2026-12-15 使用者：「重製存檔沒有從頭開始」。序章與第一關導覽只在開頁時觸發，
+    // 也還有上一局、商店等留在記憶體的狀態 → 直接重新載入，跟第一次打開一樣從序章開始
+    location.reload();
   });
 
   bgmBtn.addEventListener('click', () => {
