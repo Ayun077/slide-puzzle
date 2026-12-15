@@ -1,4 +1,4 @@
-// 零件搭配：只有七組會綁繩；同一顆珠兩頭都撞到才多賺 30%，一條繩一次；對戰與本週名台不套用
+// 注連繩球路接力：相鄰不同零件自動牽繩；同一顆珠兩頭都撞到多賺 25%＋觸發後端接力，一條繩一次；對戰與本週名台不套用
 // 用法：node sim/part-link.test.mjs
 import { readFileSync } from 'node:fs';
 import { loadShowaHeadless } from './headless.mjs';
@@ -20,31 +20,31 @@ for (const p of socks) for (const q of socks) {
 }
 ok(!!pair && !!far, '盤面上找得到相近與相隔遠的兩組釘孔');
 const [p, q] = pair;
-p.type = 'gold'; q.type = 'abacus';
-ok(api.pegsLinked(p, q), '相近的小判砧與算盤綁成一條');
-q.type = 'mult';
-ok(!api.pegsLinked(p, q), '不是搭檔的零件，再近也不綁');
+p.type = 'gold'; p.level = 1; q.type = 'abacus'; q.level = 1;
+ok(api.pegsLinked(p, q), '相近的不同零件自動綁成注連繩');
+q.type = 'gold';
+ok(!api.pegsLinked(p, q), '同種零件再近也不綁');
 q.type = 'abacus';
 
 const b = ball();
 api.partLink(b, p);
-ok(b.val === 100, '只撞到一頭不加值');
+ok(b.val === 100, '只撞到一頭不觸發接力');
+const echoStr = api.triggerLinkEcho({ val: 100 }, { type: 'saisen', level: 1 });
+ok(typeof echoStr === 'string' && echoStr.length > 0, `接力跳字回傳具體效果文字（${echoStr}）`);
 api.partLink(b, q);
-ok(b.val === 130, `兩頭都撞到多賺 30%（${b.val}）`);
+ok(b.val === Math.round(100 * api.LINK_MUL) + 14, `兩頭都撞到：x${api.LINK_MUL} 再加後端算盤接力 +14（${b.val}）`);
+const vAfter = b.val;
 for (let i = 0; i < 6; i++) api.partLink(b, i % 2 ? q : p);
-ok(b.val === 130, `同一條繩每顆珠只算一次（${b.val}）`);
+ok(b.val === vAfter, `同一條繩每顆珠只算一次（${b.val}）`);
 const r = ball();
 api.partLink(r, q); api.partLink(r, p);
-ok(r.val === 130, '先撞哪一頭都算');
+ok(r.val === Math.round(100 * api.LINK_MUL) + 14, `先撞哪一頭都觸發接力（${r.val}）`);
 
 const [f1, f2] = far;
 p.type = q.type = 'empty'; f1.type = 'mult'; f2.type = 'gong';
 const b2 = ball();
 api.partLink(b2, f1); api.partLink(b2, f2);
-ok(b2.val === 100, '離太遠的搭檔不算');
-
-ok(api.LINK_RECIPES.length === 7 && new Set(api.LINK_RECIPES.flatMap(x => [x.a, x.b])).size === 14, '七組搭配涵蓋十四種零件，各一次');
-ok(api.LINK_RECIPES.every(x => api.PARTS[x.a] && api.PARTS[x.b]), '搭配裡的零件都存在');
+ok(b2.val === 100, '離太遠的零件不綁');
 
 p.type = 'gold'; q.type = 'abacus';
 for (const [k, m] of [['vs', '對戰'], ['week', '本週名台']]) {
