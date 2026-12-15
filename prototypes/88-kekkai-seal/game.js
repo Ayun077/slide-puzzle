@@ -228,7 +228,7 @@
   const SHOP_SECTIONS = {
     look: [['thread', '紅線'], ['stamp', '封印章'], ['fx', '封印演出'], ['paper', '和紙'], ['fuda', '符紙']],
     decor: [['moon', '圓窗的月'], ['shide', '紙垂'], ['bgm', '留聲機']],
-    sumimaru: [['catAcc', '墨丸裝扮'], ['catFurn', '事務所擺設'], ['paperCat', '盤面紙貓分身']]
+    sumimaru: [['catAcc', '裝扮'], ['catFurn', '擺設'], ['paperCat', '紙貓']]
   };
 
   // DOM refs
@@ -4073,9 +4073,6 @@
 
     if (shopCatPreview && shopCatMeta) {
       const accId = (shopTry && shopTry.catAcc) || meta.look.catAcc || 'acc_none';
-      const accDef = CAT_ACC_STYLES.find((d) => d.id === accId) || CAT_ACC_STYLES[0];
-      const furnDef = CAT_FURN_STYLES.find((d) => d.id === ((shopTry && shopTry.catFurn) || meta.look.catFurn)) || CAT_FURN_STYLES[0];
-      const pcDef = PAPER_CAT_STYLES.find((d) => d.id === ((shopTry && shopTry.paperCat) || meta.look.paperCat)) || PAPER_CAT_STYLES[0];
       const info = getCatBondInfo();
       const buff = meta.cat && meta.cat.buff && meta.cat.buff.left > 0 ? meta.cat.buff : null;
       const shopRig = shopCatPreview.querySelector('[data-sumimaru-rig="shop"]');
@@ -4089,8 +4086,22 @@
       shopCatMeta.innerHTML = `
         <div class="scm-row"><b>羈絆 Lv.${info.lv}・${info.title}</b><span>${info.nextMin ? `${info.bond}/${info.nextMin}` : 'MAX'}</span></div>
         <div class="scm-bar"><i style="width:${info.pct}%"></i></div>
-        <div class="scm-sub">裝扮：${accDef.name}｜擺設：${furnDef.name}｜紙貓：${pcDef.name}</div>
         ${buff ? `<div class="scm-buff">✦ 加持中：${buff.name}</div>` : ''}`;
+      const sel = catShopSelection();
+      shopCatMeta.insertAdjacentHTML('beforeend', `<div class="scm-name"><b>${sel.def.name}</b>${sel.kind === 'snack' ? `<span>持有 ${snackCount(sel.def)}/${sel.def.max}</span>` : ''}</div>
+        <p class="scm-desc">${sel.kind === 'snack' ? `<span>羈絆 +${sel.def.bond}</span>　<span>${sel.def.buffName}</span>` : sel.def.desc}</p>`);
+      const acts = document.createElement('div');
+      acts.className = 'scm-acts';
+      acts.append(...(sel.kind === 'snack' ? snackBadges(sel.def) : [lookBadge(sel.kind, sel.def)]));
+      shopCatMeta.appendChild(acts);
+      let prop = shopCatPreview.querySelector('.scm-prop');
+      if (!prop) {
+        prop = document.createElement('span');
+        prop.className = 'scm-prop';
+        shopCatPreview.querySelector('.shop-cat-stage').appendChild(prop);
+      }
+      const bare = sel.kind === 'catAcc' || sel.def.id === 'furn_none';
+      prop.innerHTML = bare ? '' : (SUMI_SWATCH_SVGS[sel.def.id] || SUMI_SNACK_SVGS[sel.def.id] || '');
     }
   }
 
@@ -4133,10 +4144,14 @@
       if (shopTab === 'supply' && (hasNoAds() || !!(Platform && Platform.canPurchase))) renderShopLicense();
       return;
     }
-    shrineList.classList.toggle('is-decor', shopTab === 'decor');
+    shrineList.classList.toggle('is-decor', shopTab === 'decor' || shopTab === 'sumimaru');
     if (shopTab === 'decor') {
       if (recordShop) renderRecordShop();
       else renderDecorShop();
+      return;
+    }
+    if (shopTab === 'sumimaru') {
+      renderCatShop();
       return;
     }
     (SHOP_SECTIONS[shopTab] || []).forEach(([kind, label]) => {
@@ -4151,7 +4166,6 @@
       LOOK_KINDS[kind].defs.forEach((def) => grid.appendChild(lookCard(kind, def)));
       shrineList.appendChild(grid);
     });
-    if (shopTab === 'sumimaru') renderCatSnacksSection();
   }
 
   // 佈置分頁：月、紙垂、留聲機三欄並列，一頁看完；唱片另開一頁挑
@@ -4267,11 +4281,46 @@
     catnip: sumiIconImg('catnip')
   };
 
-  function renderCatSnacksSection() {
-    const sec = document.createElement('div');
-    sec.className = 'shop-sec';
-    sec.textContent = '墨丸零食鋪（餵食增進羈絆並觸發隱藏秘辛）';
-    shrineList.appendChild(sec);
+  // 墨丸分頁：裝扮、擺設、紙貓三欄並列，零食接在紙貓下面；點一格，上方就試穿並顯示價錢
+  let catSel = null; // { kind, id }，沒點過就看目前的裝扮
+  const snackCount = (snack) => (meta.items && meta.items[snack.id]) || 0;
+  function catShopSelection() {
+    const kind = catSel ? catSel.kind : 'catAcc';
+    const defs = kind === 'snack' ? CAT_SNACKS : LOOK_KINDS[kind].defs;
+    const id = catSel ? catSel.id : meta.look.catAcc;
+    return { kind, def: defs.find((d) => d.id === id) || defs[0] };
+  }
+  function snackBadges(snack) {
+    const have = snackCount(snack);
+    const out = [have >= snack.max ? shopBadge('已帶滿', 'own', true) : costBadge(snack.cost, () => {
+      meta.magatama -= snack.cost;
+      if (!meta.items) meta.items = {};
+      meta.items[snack.id] = have + 1;
+      afterShopChange();
+    })];
+    if (have > 0) out.push(shopBadge('餵食', 'own', false, () => { if (feedSumimaru(snack.id, true)) renderShrineModal(); }));
+    return out;
+  }
+  function catTile(kind, def) {
+    const snack = kind === 'snack';
+    const owned = !snack && (meta.look.owned.includes(def.id) || def.cost === 0);
+    const sel = catShopSelection();
+    const picked = sel.kind === kind && sel.def === def;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `cat-tile${picked ? ' is-sel' : ''}${!snack && meta.look[kind] === def.id ? ' is-on' : ''}`;
+    b.setAttribute('aria-label', def.name);
+    b.setAttribute('aria-pressed', String(picked));
+    const have = snack ? snackCount(def) : 0;
+    b.innerHTML = `<span class="cat-tile-ic">${(snack ? SUMI_SNACK_SVGS : SUMI_SWATCH_SVGS)[def.id] || ''}</span>${owned ? `<span class="cat-tile-tag">${meta.look[kind] === def.id ? '✓' : ''}</span>` : `<span class="cat-tile-tag">${magatamaHtml(def.cost, 'sm')}</span>`}${have ? `<i data-no-i18n>${have}</i>` : ''}`;
+    b.addEventListener('click', () => {
+      catSel = { kind, id: def.id };
+      if (!snack) shopTry = { ...(shopTry || {}), [kind]: def.id };
+      renderShrineModal();
+    });
+    return b;
+  }
+  function renderCatShop() {
     if (meta.fishRefund > 0) {
       const note = document.createElement('div');
       note.className = 'shrine-note';
@@ -4280,43 +4329,26 @@
       meta.fishRefund = 0;
       saveMeta();
     }
-    CAT_SNACKS.forEach((snack) => {
-      const have = (meta.items && meta.items[snack.id]) || 0;
-      const full = have >= snack.max;
-      const row = document.createElement('div');
-      row.className = 'shop-item';
-      const ic = document.createElement('span');
-      ic.className = 'shop-item-ic';
-      ic.innerHTML = SUMI_SNACK_SVGS[snack.id] || '';
-      const info = document.createElement('div');
-      info.className = 'shop-item-info';
-      const nm = document.createElement('div');
-      nm.className = 'shop-item-name';
-      nm.textContent = snack.name;
-      const sb = document.createElement('span');
-      sb.className = 'shop-item-sub';
-      sb.textContent = `持有 ${have}/${snack.max}`;
-      nm.appendChild(sb);
-      const ds = document.createElement('div');
-      ds.className = 'shop-item-desc';
-      ds.textContent = snack.desc;
-      info.append(nm, ds);
-      const actions = document.createElement('div');
-      actions.className = 'shop-snack-actions';
-      if (have > 0) {
-        actions.appendChild(shopBadge('餵食', 'own', false, () => {
-          if (feedSumimaru(snack.id, true)) renderShrineModal();
-        }));
-      }
-      actions.appendChild(full ? shopBadge('已帶滿', 'own', true) : costBadge(snack.cost, () => {
-        meta.magatama -= snack.cost;
-        if (!meta.items) meta.items = {};
-        meta.items[snack.id] = have + 1;
-        afterShopChange();
-      }));
-      row.append(ic, info, actions);
-      shrineList.appendChild(row);
+    const cols = document.createElement('div');
+    cols.className = 'decor-cols cat-cols';
+    const addGroup = (col, label, kind, defs) => {
+      const h = document.createElement('div');
+      h.className = 'decor-h';
+      h.textContent = label;
+      const grid = document.createElement('div');
+      grid.className = 'cat-tiles';
+      defs.forEach((def) => grid.appendChild(catTile(kind, def)));
+      col.append(h, grid);
+    };
+    let col = null;
+    SHOP_SECTIONS.sumimaru.forEach(([kind, label]) => {
+      col = document.createElement('div');
+      col.className = 'decor-col';
+      addGroup(col, label, kind, LOOK_KINDS[kind].defs);
+      cols.appendChild(col);
     });
+    addGroup(col, '零食', 'snack', CAT_SNACKS);
+    shrineList.appendChild(cols);
   }
 
   shopTabs.addEventListener('click', (e) => {
@@ -4665,6 +4697,7 @@
 
   homeShrineBtn.addEventListener('click', () => {
     shopTry = null;
+    catSel = null;
     recordShop = false;
     renderShrineModal();
     shrineOverlay.classList.add('open');
@@ -4863,7 +4896,7 @@
     syncSumimaruAccessories();
     homeZukanCount.textContent = `${sealedCount} / ${YOKAI_CATALOG.length}`;
     homeZukanBtn.classList.toggle('has-claim', anyChapterClaimable());
-    setTabSeal(homeZukanSeal, anyChapterClaimable() ? '可領' : '');
+    setTabSeal(homeZukanSeal, '', chapterList().filter(chapterClaimable).length * CHAPTER_REWARD);
     {
       const open = sideModesUnlocked();
       const doneToday = !!meta.daily.history[getTodayKey()];
@@ -4871,7 +4904,7 @@
       homeStampSub.textContent = !open ? '卷一後開放'
         : (doneToday ? '今日已蓋印' : (streak > 0 ? `連續 ${streak} 日` : '今日未蓋印'));
       homeStampBtn.classList.toggle('has-claim', open && (weekClaimable() || !doneToday));
-      setTabSeal(homeStampSeal, !open ? '' : weekClaimable() ? '可領' : (!doneToday ? '未蓋' : ''));
+      setTabSeal(homeStampSeal, !open || weekClaimable() || doneToday ? '' : '未蓋', open && weekClaimable() ? WEEK_REWARD : 0);
     }
 
     const nextUnclearedIdx = LEVELS.findIndex((l) => !clearedSet.has(l.id));
@@ -4916,9 +4949,12 @@
   }
 
   /** 底部選單的小朱印：有事要提醒時才蓋上 */
-  function setTabSeal(el, text) {
-    el.textContent = text;
-    el.classList.toggle('hidden', !text);
+  /** 主頁圖示旁的小牌；有獎勵可領時直接寫能領多少勾玉 */
+  function setTabSeal(el, text, reward = 0) {
+    if (reward) el.innerHTML = magatamaHtml(reward, 'sm');
+    else el.textContent = text;
+    el.classList.toggle('is-reward', !!reward);
+    el.classList.toggle('hidden', !text && !reward);
   }
 
   /** 主頁夜巡札：最高夜數＋今日三盞燈 */
@@ -5215,7 +5251,7 @@
     if (!catBondPill) return;
     const info = getCatBondInfo();
     const buff = meta.cat && meta.cat.buff && meta.cat.buff.left > 0 ? meta.cat.buff : null;
-    catBondPill.innerHTML = `<span>Lv.${info.lv} <span>${info.title}</span></span>${buff ? `<span class="cat-buff-dot" title="${buff.name}">✦</span>` : ''}`;
+    catBondPill.innerHTML = `<span>墨丸</span> <b data-no-i18n>Lv.${info.lv}</b>${buff ? `<span class="cat-buff-dot" title="${buff.name}">✦</span>` : ''}`;
   }
 
   function renderCatFeedPop() {
@@ -5288,7 +5324,7 @@
     catBondPill.classList.toggle('coach-glow', on && homeCoachStep === 1);
     if (on) homeCoachMsg.textContent = homeCoachStep === 0
       ? '點我一下看看。摸頭、戳肚子、碰尾巴，反應都不一樣。'
-      : '摸我、餵我零食，羈絆就會升級。點左上角發亮的牌子看看。';
+      : '摸我、餵我零食，羈絆就會升級。點我腳邊發亮的名牌看看。';
   }
   function endHomeCoach() {
     homeCoachStep = 0;
@@ -6213,14 +6249,38 @@
   function anyChapterClaimable() {
     return chapterList().some(chapterClaimable);
   }
-  function claimChapter(ch) {
-    if (!chapterClaimable(ch)) return;
-    meta.chapterClaims.push(ch);
-    meta.magatama += CHAPTER_REWARD;
+  function claimChapters(list) {
+    const due = list.filter(chapterClaimable);
+    if (!due.length) return;
+    meta.chapterClaims.push(...due);
+    meta.magatama += CHAPTER_REWARD * due.length;
     saveMeta();
     Audio.playStamp();
+    showHintToast(`勾玉 +${CHAPTER_REWARD * due.length}`);
     renderLevelList();
     updateHomeUI();
+  }
+
+  /** 圖鑑最上面的領取列：哪一卷結案、能領多少，一按就領（有好幾卷就一次領完） */
+  function renderZukanClaim() {
+    const box = document.getElementById('zukanClaim');
+    const due = chapterList().filter(chapterClaimable);
+    box.classList.toggle('hidden', !due.length);
+    box.innerHTML = '';
+    if (!due.length) return;
+    const txt = document.createElement('div');
+    txt.className = 'zc-text';
+    const title = document.createElement('b');
+    title.textContent = due.length === 1 ? LEVELS.find((l) => l.chapter === due[0]).chapterTitle : `${due.length} 卷`;
+    const sub = document.createElement('span');
+    sub.textContent = '全卷結案獎勵';
+    txt.append(title, sub);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'zc-btn';
+    btn.innerHTML = `<span>領取</span>${magatamaHtml(due.length * CHAPTER_REWARD, 'sm')}`;
+    btn.addEventListener('click', () => claimChapters(due));
+    box.append(txt, btn);
   }
 
   // ---------- 御朱印帳 ----------
@@ -6926,6 +6986,7 @@
   if (tabClientsBtn) tabClientsBtn.addEventListener('click', () => switchZukanTab('clients'));
 
   function renderLevelList() {
+    renderZukanClaim();
     levelList.innerHTML = '';
     const pro = document.createElement('button');
     pro.type = 'button';
@@ -6955,7 +7016,7 @@
           b.type = 'button';
           b.className = 'claim-btn';
           b.textContent = `全卷結案・領取 +${CHAPTER_REWARD}`;
-          b.addEventListener('click', () => claimChapter(ch));
+          b.addEventListener('click', () => claimChapters([ch]));
           h.appendChild(b);
         } else if (meta.chapterClaims.includes(ch)) {
           const d = document.createElement('span');

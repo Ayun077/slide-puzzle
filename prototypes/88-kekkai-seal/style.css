@@ -8648,3 +8648,96 @@ html[data-lang="en"] #shrineOverlay .decor-col .shop-good-name { font-size: 13px
   html[data-lang="en"] #shrineOverlay .decor-col .shop-badge { padding: 1px 7px; font-size: 12px; }
   html[data-lang="en"] .decor-h { font-size: 12px; }
 }
+/* 2026-12-15：事務所「墨丸」三欄並列，上方試穿與購買 */
+#shrineOverlay .shop-cat-preview { align-items: center; gap: 10px; min-height: 148px; padding: 6px 8px; }
+#shrineOverlay .shop-cat-stage { width: 104px; height: 98px; }
+.scm-prop { position: absolute; right: -8px; bottom: -8px; z-index: 5; width: 52px; height: 52px; }
+.scm-prop:empty { display: none; }
+.scm-prop img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 1.5px #f1ead8); }
+#shrineOverlay .scm-row { font-size: 12px; margin-bottom: 3px; }
+.scm-name { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-top: 4px; font: 700 17px/1.2 var(--hand); color: #f1ead8; }
+.scm-name span { flex: none; font-size: 12px; color: #cfd5ee; }
+.scm-desc { margin: 3px 0 5px; font-size: 12px; line-height: 1.4; color: #cfd5ee; }
+.scm-acts { display: flex; gap: 6px; }
+#shrineOverlay .scm-acts .shop-badge { margin: 0; align-self: flex-start; }
+.cat-cols { gap: 12px; align-items: start; }
+.cat-cols .decor-h:not(:first-child) { margin-top: 4px; }
+.cat-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.cat-tile { position: relative; display: block; min-width: 0; padding: 0; border: 2.5px solid #07080f; background: var(--pap) url(assets/ink/paper.webp) 0 0 / 256px; cursor: pointer; }
+.cat-tile-ic { display: block; height: 42px; padding: 4px; }
+.cat-tile-ic img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.cat-tile-tag { display: flex; align-items: center; justify-content: center; height: 18px; background: #232a4c; color: #f3cf86; font: 700 11px/1 var(--hand); }
+.cat-tile-tag .magatama-val { gap: 2px; font-size: 11px; }
+.cat-tile-tag svg { width: 11px; height: 11px; }
+.cat-tile.is-on .cat-tile-tag { background: #b3282c; color: #fff3df; }
+.cat-tile.is-sel { outline: 3px solid #d83a3c; }
+.cat-tile > i { position: absolute; right: -4px; top: -5px; min-width: 17px; padding: 0 3px; border: 2px solid #07080f; background: #b3282c; color: #fff3df; font: 700 11px/1.3 var(--hand); text-align: center; }
+html[data-lang="en"] .cat-cols .decor-h { min-height: 0; }
+@media (max-height: 700px) {
+  #shrineOverlay .shop-cat-preview { min-height: 118px; margin-top: 6px; padding: 2px 6px; }
+  #shrineOverlay .shop-cat-stage { width: 80px; height: 75px; }
+  .cat-tile-ic { height: 32px; padding: 2px; }
+  .cat-tile-tag { height: 16px; }
+  .cat-tiles { gap: 5px; }
+}
+/* 2026-12-15：可領的獎勵直接寫數額；圖鑑最上面放領取列 */
+.home-tab-seal.is-reward { padding: 2px 5px; background: #232a4c; color: #f3cf86; animation: none; }
+.home-tab-seal.is-reward .magatama-val { gap: 3px; font-size: 13px; }
+.zukan-claim {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 10px 0; padding: 4px 6px 4px 10px;
+  border: 5px solid transparent; border-image: url(assets/ink/line.webp) 20 / 5px stretch;
+  background: var(--pap) url(assets/ink/paper.webp) 0 0 / 256px padding-box; color: var(--pap-ink); font-family: var(--hand);
+}
+.zukan-claim.hidden { display: none; }
+.zc-text { min-width: 0; }
+.zc-text b { display: block; font-size: 16px; line-height: 1.25; }
+.zc-text span { font-size: 12px; color: var(--pap-ink2); }
+.zc-btn {
+  flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 10px;
+  border: 5px solid transparent; border-image: url(assets/ink/line.webp) 20 / 5px stretch;
+  background: #b3282c padding-box; color: #fff3df; font: 700 16px var(--hand); cursor: pointer;
+}
+.zc-btn .magatama-val { color: #fff3df; }
+/* 2026-12-15：主頁左上改成一張掛在注連繩上的紙札；墨丸羈絆移到牠的書櫃上當名牌 */
+.home-screen .home-rank-group {
+  flex: 0 1 auto; flex-wrap: nowrap; align-items: center; gap: 10px; width: fit-content; min-width: 0; padding: 7px 8px 3px;
+  border: 5px solid transparent; border-image: url(assets/ink/line.webp) 20 / 5px stretch;
+  background: linear-gradient(#c83c32 0 5px, transparent 5px) padding-box, #f1ead8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px padding-box;
+}
+.home-screen .home-rank-group::before, .home-screen .home-rank-group::after {
+  content: ''; position: absolute; top: -46px; width: 3px; height: 42px; border: solid #07080f; border-width: 0 0.75px; background: #c39a5e;
+}
+.home-screen .home-rank-group::before { left: 14px; }
+.home-screen .home-rank-group::after { right: 14px; }
+.home-screen .home-rank-badge, .home-screen button.home-rank-badge { min-height: 32px; padding: 0; color: #17100d; font-size: 16px; text-shadow: none; }
+.home-screen .home-rank-badge .rank-tag { display: none; }
+.home-screen .home-magatama-pill { padding: 0 0 0 9px; border: 0; border-left: 2px solid rgba(23, 16, 13, 0.3); border-image: none; background: none; color: #17100d; box-shadow: none; font-family: var(--hand); font-size: 17px; font-weight: 700; }
+.home-stage .home-cat-tray { position: absolute; left: 34px; bottom: -6px; z-index: 3; }
+.home-stage .home-cat-tray:has(#catFeedPop:not(.hidden)) { z-index: 30; }
+.home-stage:has(#catFeedPop:not(.hidden)) { z-index: 40; }
+.home-stage .cat-bond-pill { gap: 4px; padding: 0 6px; line-height: 1.3; background: #f1ead8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px padding-box; color: #17100d; font-size: 14px; white-space: nowrap; }
+.home-stage .cat-bond-pill b { color: #a52a22; }
+.home-stage .cat-bond-pill::before { content: ''; position: absolute; inset: -8px -6px; } /* 放大點擊範圍 */
+.home-stage .cat-buff-dot { color: #12806c; }
+.home-stage .cat-feed-pop { top: auto; bottom: calc(100% + 6px); left: -22px; }
+html[data-lang="en"] .home-screen button.home-rank-badge { font-size: 14px; line-height: 1.1; white-space: normal; text-align: left; }
+#shrineOverlay .shop-cat-preview { flex: none; }
+#shrineOverlay .scm-row b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#shrineOverlay .scm-row span { flex: none; }
+@media (max-height: 700px) {
+  #shrineOverlay .scm-buff { display: none; }
+  #shrineOverlay .scm-name { margin-top: 2px; font-size: 15px; }
+  #shrineOverlay .scm-desc { margin: 1px 0 3px; font-size: 11px; line-height: 1.3; }
+  #shrineOverlay .scm-acts .shop-badge { padding: 1px 8px; }
+  #shrineOverlay .shrine-list.is-decor:has(.cat-cols) { padding: 6px 10px 6px; }
+  .cat-cols { grid-template-columns: 3fr 2fr 2fr; gap: 9px; }
+  .cat-cols .decor-col:first-child .cat-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cat-cols .decor-col { gap: 4px; }
+  .cat-cols .decor-h { font-size: 13px; }
+  .cat-cols .decor-h:not(:first-child) { margin-top: 0; }
+  .cat-tile-ic { height: 30px; }
+  .cat-tile-tag, .cat-tile-tag .magatama-val { font-size: 10px; }
+  .cat-tile-tag svg { width: 9px; height: 9px; }
+}
+.cat-cols { grid-template-columns: 3fr 2fr 2fr; gap: 10px; }
+.cat-cols .decor-col:first-child .cat-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
