@@ -8408,3 +8408,35 @@ body, [data-fuda="fd_shiro"] { --fuda-bg: #f6ecd2; --fuda-ink: #17100d; --fuda-l
 #homeModeRow .fb-img { right: -4px; bottom: -2px; }
 #homeModeRow .fb-lamps { left: 7px; right: 7px; bottom: 6px; gap: 8px; }
 #homeModeRow .fb-lamps small { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+/* 主頁墨丸教學 */
+.home-coach {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(100% - 6px); /* 蓋在標題上，不擋墨丸走動的範圍 */
+  z-index: 6;
+  padding: 7px 12px 9px;
+  border: 5px solid transparent;
+  border-image: var(--ink-line);
+  background: var(--ink-paper);
+  color: #17100d;
+  font-size: 14px;
+  line-height: 1.55;
+  text-align: left;
+}
+.home-coach.hidden { display: none; }
+.home-coach-head { display: flex; align-items: center; justify-content: space-between; }
+.home-coach-head b { padding: 0 7px; border: 2px solid var(--inkk); background: #d9a53c; font-family: var(--hand); font-size: 13px; }
+.home-coach-head button { margin: -6px -8px -4px 0; padding: 10px 10px; border: 0; background: none; color: #55432f; font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+.has-home-coach .home-cat-bubble { background: #121826; }
+.home-cat.coach-glow { animation: coachCatGlow 1.2s ease-in-out infinite; }
+.cat-bond-pill.coach-glow { animation: coachPillGlow 1.2s ease-in-out infinite; }
+@keyframes coachCatGlow {
+  0%, 100% { filter: drop-shadow(0 0 2px #ffd875); }
+  50% { filter: drop-shadow(0 0 5px #ffd875) drop-shadow(0 0 10px #ffd875); }
+}
+@keyframes coachPillGlow {
+  0%, 100% { box-shadow: 0 0 0 2px #ffd875; }
+  50% { box-shadow: 0 0 0 3px #ffd875, 0 0 16px 4px rgba(255, 216, 117, 0.8); }
+}

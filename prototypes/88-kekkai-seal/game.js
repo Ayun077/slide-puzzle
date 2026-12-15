@@ -452,6 +452,7 @@
   const SEAL_SEEN_KEY = 'kekkai_seal_daily_seal_seen_v1';
   const TUTORIAL_SEEN_KEY = 'kekkai_seal_tutorial_v1';
   const COACH2_SEEN_KEY = 'kekkai_seal_coach2_v1'; // 第 2 話的推理帶路
+  const HOME_CAT_COACH_KEY = 'kekkai_seal_homecat_v1'; // 主頁墨丸的互動教學
   const TIPS_SEEN_KEY = 'kekkai_seal_tips_v1'; // 已經講解過的機關
 
   // Drag painting state
@@ -3042,6 +3043,7 @@
   replayTutorialBtn.addEventListener('click', () => {
     rulesOverlay.classList.remove('open');
     try { localStorage.removeItem(TUTORIAL_SEEN_KEY); } catch {}
+    setHomeCoachDue();
     drillIdx = 0;
     showGame(0, 'story');
   });
@@ -4753,6 +4755,7 @@
     if (homeRankName) homeRankName.textContent = getRankTitle();
     if (homeMagatamaVal) homeMagatamaVal.textContent = String(meta.magatama);
     updateCatTrayUI();
+    updateHomeCoach();
     renderHomeFurniture();
     syncSumimaruAccessories();
     homeZukanCount.textContent = `${sealedCount} / ${YOKAI_CATALOG.length}`;
@@ -5146,11 +5149,61 @@
     return true;
   }
 
+  // ---------- 主頁墨丸教學：先摸一下，再看羈絆 ----------
+  // 存檔值：'1' 看過；'due' 按了重看教學，下次回主頁再講一次
+  const homeCoach = document.getElementById('homeCoach');
+  const homeCoachMsg = document.getElementById('homeCoachMsg');
+  let homeCoachStep = 0; // 0 摸墨丸、1 看羈絆
+
+  function homeCoachFlag() {
+    try { return localStorage.getItem(HOME_CAT_COACH_KEY); } catch { return '1'; }
+  }
+  function setHomeCoachDue() {
+    homeCoachStep = 0;
+    try { localStorage.setItem(HOME_CAT_COACH_KEY, 'due'); } catch {}
+  }
+  function homeCoachActive() {
+    const flag = homeCoachFlag();
+    if (flag === '1' || clearedSet.size === 0) return false;
+    // 早就自己摸過的老玩家不用再教
+    return flag === 'due' || homeCoachStep > 0 || !((meta.cat && meta.cat.pets) > 0);
+  }
+  function updateHomeCoach() {
+    if (!homeCoach) return;
+    const on = homeCoachActive();
+    homeCoach.classList.toggle('hidden', !on);
+    homeScreen.classList.toggle('has-home-coach', on);
+    homeCaseCat.classList.toggle('coach-glow', on && homeCoachStep === 0);
+    catBondPill.classList.toggle('coach-glow', on && homeCoachStep === 1);
+    if (on) homeCoachMsg.textContent = homeCoachStep === 0
+      ? '點我一下看看。摸頭、戳肚子、碰尾巴，反應都不一樣。'
+      : '摸我、餵我零食，羈絆就會升級。點左上角發亮的牌子看看。';
+  }
+  function endHomeCoach() {
+    homeCoachStep = 0;
+    setFlag(HOME_CAT_COACH_KEY);
+    updateHomeCoach();
+  }
+  /** 摸到墨丸了：讓牠先反應完，再講下一句 */
+  function homeCoachPetted() {
+    if (homeCoachStep !== 0) return;
+    homeCoachStep = 1;
+    homeCaseCat.classList.remove('coach-glow');
+    setTimeout(updateHomeCoach, 1400);
+  }
+  if (homeCoach) {
+    document.getElementById('homeCoachSkip').addEventListener('click', (e) => {
+      e.stopPropagation();
+      endHomeCoach();
+    });
+  }
+
   if (catBondPill && catFeedPop) {
     catBondPill.addEventListener('click', (e) => {
       e.stopPropagation();
       const willOpen = catFeedPop.classList.contains('hidden');
       if (willOpen) renderCatFeedPop();
+      if (homeCoachActive() && homeCoachStep === 1) endHomeCoach();
       catFeedPop.classList.toggle('hidden', !willOpen);
     });
     catFeedPop.addEventListener('click', (e) => {
@@ -5630,6 +5683,7 @@
     homeCaseCat.addEventListener('click', (e) => {
       e.stopPropagation();
       e.preventDefault();
+      if (homeCoachActive()) homeCoachPetted();
       const rect = homeCaseCat.getBoundingClientRect();
       const rx = rect.width ? (e.clientX - rect.left) / rect.width : 0.5;
       const ry = rect.height ? (e.clientY - rect.top) / rect.height : 0.5;
