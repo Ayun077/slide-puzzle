@@ -1,6 +1,6 @@
 // 劇情畫面：切り絵剪影風（米色紙底＋一枚色盤＋黑色剪影＋朱色點綴），跟 portraits.js 的人物立繪同一套語言。
 // 全部用 canvas 程式繪製，不使用外部圖檔。用法：drawStoryScene(canvas, 編號, 語言)
-//   1～8 序章八幕；10～19 十區（10＋章節編號）；20 終章
+//   1～8 序章（5 號已刪）；10～19 十區（10＋章節編號）；20 終章
 (function () {
 const BLK='#17110d',PAPER='#efe4cc',RED='#c8402a',GOLD='#e0b64a',S=720;let c,font='Noto Serif TC';
 const F=(fn,col=BLK)=>{c.beginPath();fn();c.fillStyle=col;c.fill()};
@@ -78,10 +78,6 @@ const SCENES={
   at(470,320,.11,()=>{P(box(-160,-236,320,472),BLK,5);C(ln([[122,-232],[122,232]]),3);for(let i=0;i<5;i++)C(ln([[122,-190+i*95],[158,-190+i*95]]),4);F(box(-108,-196,100,X.v?290:300),PAPER);if(X.v)T(X.ledger,-58,-142,68,BLK,1);else at(-58,-46,Math.PI/2,()=>T('LEDGER',0,0,58,BLK));at(70,160,0,()=>{F(box(-30,-30,60,60),RED);T('釘',0,2,42)})});
   P(()=>{c.moveTo(-20,730);c.lineTo(-20,560);c.quadraticCurveTo(60,530,96,486);c.quadraticCurveTo(118,426,150,438);c.quadraticCurveTo(174,452,156,500);c.quadraticCurveTo(210,474,320,470);c.quadraticCurveTo(352,472,346,494);c.quadraticCurveTo(398,492,396,518);c.quadraticCurveTo(428,526,414,552);c.quadraticCurveTo(432,576,396,590);c.quadraticCurveTo(318,626,236,690);c.lineTo(214,730);c.closePath()},BLK,5);
   [[[236,510],[342,496]],[[244,540],[392,522]],[[246,568],[408,554]]].forEach(p=>C(ln(p),3));P(poly([[-20,548],[58,518],[122,730],[-20,730]]),RED,4);coin(224,440,94);[[-.5,'a'],[0,'b'],[.5,'c']].forEach(([a])=>at(224,440,a,()=>C(ln([[0,-116],[0,-146]]),6,GOLD)))},
- 5(X){card('#8a3a2a');at(350,366,-.025,()=>{F(box(-286,-304,572,608));F(box(-268,-286,536,572),PAPER);C(ln([[0,-286],[0,286]]),0.1,BLK);for(let i=0;i<=7;i++)C(ln([[-238+i*68,-270],[-238+i*68,270]]),1.6,'rgba(23,17,13,.35)');
-   if(X.v)X.motto.forEach((t,i)=>T(t,(X.motto.length-1)*68-i*136,-((t.length-1)*36)-4+i*26,64,BLK,1));else['A bill gets','paid one board','at a time.'].forEach((t,i)=>T(t,0,-92+i*92,60,BLK));
-   F(box(-246,204,62,62),RED);T('釘',-215,236,44)});
-  at(618,560,.46,()=>{P(box(-12,-290,24,280),RED,3);P(box(-14,-44,28,40),BLK,3);P(()=>{c.moveTo(-14,-6);c.quadraticCurveTo(-18,42,0,82);c.quadraticCurveTo(18,42,14,-6);c.closePath()},BLK,3)})},
  6(X){card('#2b3f6b',360,360,320);for(let j=0;j<10;j++)for(let i=0;i<9;i++){const x=i*88+(j%2)*44-20,y=70+j*66;C(()=>{c.moveTo(x,y);c.quadraticCurveTo(x+20,y-10,x+40,y)},2,'rgba(239,228,204,.35)')}
   const land=[[[498,60],[560,36],[600,84],[668,102],[652,144],[590,158],[562,196],[530,176],[520,208],[492,196],[508,150],[488,112]],[[500,226],[540,222],[556,286],[538,350],[520,404],[524,450],[486,462],[470,486],[436,474],[420,500],[394,494],[376,534],[352,528],[346,490],[300,494],[244,506],[186,530],[164,508],[216,470],[288,454],[336,440],[362,400],[394,412],[404,380],[444,366],[478,316],[486,268]],[[226,540],[288,520],[316,540],[282,566],[258,590],[232,574]],[[112,520],[158,534],[178,566],[168,620],[138,664],[110,640],[114,598],[84,572],[90,536]]];
   land.forEach(p=>P(()=>{const m=p.map((q,i)=>{const n=p[(i+1)%p.length];return[(q[0]+n[0])/2,(q[1]+n[1])/2]});c.moveTo(...m[0]);for(let i=1;i<=p.length;i++){const k=i%p.length;c.quadraticCurveTo(p[k][0],p[k][1],m[k][0],m[k][1])}c.closePath()},BLK,4));
@@ -173,9 +169,9 @@ const SCENES={
   man(96,704,1.05);for(let i=0;i<4;i++)C(ln([[180+i*140,668+(i%2)*20],[250+i*140,668+(i%2)*20]]),3)}
 };
 const TEXT={
- zh:{v:1,shop:'昭和遊技場',lamp:'遊技',notice:'收購通知',term:'限期半年',mint:'帝都造幣社',ledger:'帳本',motto:['帳單是','一台一台','打平的'],left:'還亮著的老店',bill:'帳單',noren:['博','多','屋','台'],ramen:'拉麵',isl:'嚴島',gate:'雷門',ginza:'銀座',open:['','營','業','中','']},
- cn:{v:1,shop:'昭和游技场',lamp:'游技',notice:'收购通知',term:'限期半年',mint:'帝都造币社',ledger:'账本',motto:['账单是','一台一台','打平的'],left:'还亮着的老店',bill:'账单',noren:['博','多','屋','台'],ramen:'拉面',isl:'严岛',gate:'雷门',ginza:'银座',open:['','营','业','中','']},
- ja:{v:1,shop:'昭和遊技場',lamp:'遊技',notice:'買収通知',term:'期限半年',mint:'帝都造幣社',ledger:'帳面',motto:['請求書は','一台ずつ','返すもの'],left:'灯の残る老舗',bill:'請求書',noren:['博','多','屋','台'],ramen:'拉麺',isl:'厳島',gate:'雷門',ginza:'銀座',open:['','営','業','中','']},
+ zh:{v:1,shop:'昭和遊技場',lamp:'遊技',notice:'收購通知',term:'限期半年',mint:'帝都造幣社',ledger:'帳本',left:'還亮著的老店',bill:'帳單',noren:['博','多','屋','台'],ramen:'拉麵',isl:'嚴島',gate:'雷門',ginza:'銀座',open:['','營','業','中','']},
+ cn:{v:1,shop:'昭和游技场',lamp:'游技',notice:'收购通知',term:'限期半年',mint:'帝都造币社',ledger:'账本',left:'还亮着的老店',bill:'账单',noren:['博','多','屋','台'],ramen:'拉面',isl:'严岛',gate:'雷门',ginza:'银座',open:['','营','业','中','']},
+ ja:{v:1,shop:'昭和遊技場',lamp:'遊技',notice:'買収通知',term:'期限半年',mint:'帝都造幣社',ledger:'帳面',left:'灯の残る老舗',bill:'請求書',noren:['博','多','屋','台'],ramen:'拉麺',isl:'厳島',gate:'雷門',ginza:'銀座',open:['','営','業','中','']},
  en:{v:0,shop:'SHOWA PARLOR',lamp:'遊技',mint:'IMPERIAL MINT',left:'Still open',bill:'BILL',noren:['HA','KA','TA','★'],ramen:'拉麺',isl:'嚴島',gate:'雷門',ginza:'GINZA',open:['O','P','E','N','']}
 };
 window.drawStoryScene=function(canvas,n,lang){

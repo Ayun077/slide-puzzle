@@ -214,7 +214,7 @@ export function loadShowaHeadless(gameJsText, indexHtmlText, opts = {}) {
   g.window = g;
   g.self = g;
   g.globalThis = g;
-  if (opts.save) g.localStorage.setItem('pinball_mint_showa_v6', JSON.stringify(opts.save));
+  if (opts.save) g.localStorage.setItem('pinball_mint_showa_v6', JSON.stringify({ stagesV10Migrated: true, stagesV7Migrated: true, stagesV8Migrated: true, stagesV9Migrated: true, ...opts.save })); // 測試給的關卡編號就是現在的編號，不要再被舊存檔轉換搬走
 
   // 用 with 讓 game.js 裡的裸全域名稱（document、window…）都指到假物件
   const names = Object.keys(g).filter(k => /^[A-Za-z_$][\w$]*$/.test(k) && k !== 'globalThis');

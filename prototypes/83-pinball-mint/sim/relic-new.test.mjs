@@ -11,7 +11,7 @@ const HTML = readFileSync(join(here, '..', 'index.html'), 'utf8');
 let fail = 0;
 const check = (ok, msg) => { if (!ok) fail++; console.log(`${ok ? 'OK ' : 'NG '} ${msg}`); };
 
-const load = () => loadShowaHeadless(GAME, HTML, { save: { tutorialDone: true, playerName: 'test', clearedStages: [0, 1, 2] } });
+const load = () => loadShowaHeadless(GAME, HTML, { save: { tutorialDone: true, playerName: 'test', gems: 9999, clearedStages: [...Array(29).keys()] } });
 
 // ---- 1. 資料表：數量、id 不重複、三語名稱與升階文案齊全 ----
 {
