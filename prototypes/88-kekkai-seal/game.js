@@ -226,7 +226,7 @@
   };
   // 事務所各分頁裡有哪幾區
   const SHOP_SECTIONS = {
-    look: [['thread', '紅線'], ['stamp', '封印章'], ['fx', '封印演出'], ['paper', '和紙'], ['fuda', '符紙']],
+    look: [['thread', '紅線'], ['stamp', '印章'], ['fx', '演出'], ['paper', '和紙'], ['fuda', '符紙']],
     decor: [['moon', '圓窗的月'], ['shide', '紙垂'], ['bgm', '留聲機']],
     sumimaru: [['catAcc', '裝扮'], ['catFurn', '擺設'], ['paperCat', '紙貓']]
   };
@@ -4144,7 +4144,7 @@
       if (shopTab === 'supply' && (hasNoAds() || !!(Platform && Platform.canPurchase))) renderShopLicense();
       return;
     }
-    shrineList.classList.toggle('is-decor', shopTab === 'decor' || shopTab === 'sumimaru');
+    shrineList.classList.add('is-decor');
     if (shopTab === 'decor') {
       if (recordShop) renderRecordShop();
       else renderDecorShop();
@@ -4154,18 +4154,7 @@
       renderCatShop();
       return;
     }
-    (SHOP_SECTIONS[shopTab] || []).forEach(([kind, label]) => {
-      if (label) {
-        const h = document.createElement('div');
-        h.className = 'shop-sec';
-        h.textContent = label;
-        shrineList.appendChild(h);
-      }
-      const grid = document.createElement('div');
-      grid.className = 'shop-goods';
-      LOOK_KINDS[kind].defs.forEach((def) => grid.appendChild(lookCard(kind, def)));
-      shrineList.appendChild(grid);
-    });
+    renderLookShop();
   }
 
   // 佈置分頁：月、紙垂、留聲機三欄並列，一頁看完；唱片另開一頁挑
@@ -4280,6 +4269,60 @@
     dango: sumiIconImg('dango'),
     catnip: sumiIconImg('catnip')
   };
+
+  // 外觀分頁：五類排成一列，一次攤開一類；點一格，上方小盤面就試穿
+  let lookKind = 'thread';
+  function renderLookShop() {
+    const defs = LOOK_KINDS[lookKind].defs;
+    const sel = defs.find((d) => d.id === ((shopTry && shopTry[lookKind]) || meta.look[lookKind])) || defs[0];
+    const info = document.createElement('div');
+    info.className = 'look-info';
+    info.innerHTML = `<div><b>${sel.name}</b><p>${sel.desc}</p></div>`;
+    info.appendChild(lookBadge(lookKind, sel));
+    const kinds = document.createElement('div');
+    kinds.className = 'look-kinds';
+    SHOP_SECTIONS.look.forEach(([kind, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `look-kind${kind === lookKind ? ' is-sel' : ''}`;
+      b.setAttribute('aria-pressed', String(kind === lookKind));
+      const ic = document.createElement('span');
+      ic.className = 'look-kind-ic';
+      ic.appendChild(lookSwatch(kind, LOOK_KINDS[kind].defs.find((d) => d.id === meta.look[kind]) || LOOK_KINDS[kind].defs[0]));
+      const tx = document.createElement('span');
+      tx.textContent = label;
+      b.append(ic, tx);
+      b.addEventListener('click', () => { lookKind = kind; playSealFx(shopPreview, null); renderShrineModal(); });
+      kinds.appendChild(b);
+    });
+    const grid = document.createElement('div');
+    grid.className = 'look-grid';
+    grid.dataset.kind = lookKind;
+    defs.forEach((def) => {
+      const owned = meta.look.owned.includes(def.id) || (def.cost === 0 && !def.unlock);
+      const on = meta.look[lookKind] === def.id;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `cat-tile${def === sel ? ' is-sel' : ''}${on ? ' is-on' : ''}`;
+      b.setAttribute('aria-label', def.name);
+      b.setAttribute('aria-pressed', String(def === sel));
+      const ic = document.createElement('span');
+      ic.className = 'cat-tile-ic';
+      ic.appendChild(lookSwatch(lookKind, def));
+      const tag = document.createElement('span');
+      tag.className = 'cat-tile-tag';
+      if (on) tag.textContent = '✓';
+      else if (!owned) tag.innerHTML = def.unlock ? '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 6V4a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="2" y="5.5" width="8" height="5.5" fill="currentColor"/></svg>' : magatamaHtml(def.cost, 'sm');
+      b.append(ic, tag);
+      b.addEventListener('click', () => {
+        shopTry = { ...(shopTry || {}), [lookKind]: def.id };
+        renderShrineModal();
+        if (lookKind === 'fx') playSealFx(shopPreview, def.id);
+      });
+      grid.appendChild(b);
+    });
+    shrineList.append(info, kinds, grid);
+  }
 
   // 墨丸分頁：裝扮、擺設、紙貓三欄並列，零食接在紙貓下面；點一格，上方就試穿並顯示價錢
   let catSel = null; // { kind, id }，沒點過就看目前的裝扮
@@ -4698,6 +4741,7 @@
   homeShrineBtn.addEventListener('click', () => {
     shopTry = null;
     catSel = null;
+    lookKind = 'thread';
     recordShop = false;
     renderShrineModal();
     shrineOverlay.classList.add('open');
@@ -6488,6 +6532,30 @@
     return rec.track;
   }
 
+  /** 外觀商品的圖樣 */
+  function lookSwatch(kind, def) {
+    const sw = document.createElement('span');
+    if (kind === 'thread') {
+      sw.className = 'shop-rope';
+      sw.dataset.thread = def.id;
+    } else if (kind === 'paper') {
+      sw.className = 'shop-paper';
+      sw.dataset.paper = def.id;
+    } else if (kind === 'fuda') {
+      sw.className = 'shop-fuda';
+      sw.dataset.fuda = def.id;
+      sw.textContent = '3';
+    } else if (kind === 'fx' || kind === 'moon' || kind === 'shide' || kind === 'bgm' || kind === 'catAcc' || kind === 'catFurn' || kind === 'paperCat') {
+      sw.className = `shop-${kind}`;
+      sw.dataset[kind] = def.id;
+      if (SUMI_SWATCH_SVGS[def.id]) sw.innerHTML = SUMI_SWATCH_SVGS[def.id];
+    } else {
+      sw.className = `stamp-swatch style-${def.id} tier-2`;
+      sw.textContent = def.char;
+    }
+    return sw;
+  }
+
   /** 外觀商品的按鈕：使用中／換上／價錢／取得條件 */
   function lookBadge(kind, def) {
     const owned = meta.look.owned.includes(def.id);
@@ -6527,25 +6595,7 @@
     card.className = `shop-good${active ? ' is-active' : ''}${trying ? ' is-trying' : ''}`;
     card.setAttribute('role', 'button');
     card.tabIndex = 0;
-    const sw = document.createElement('span');
-    if (kind === 'thread') {
-      sw.className = 'shop-rope';
-      sw.dataset.thread = def.id;
-    } else if (kind === 'paper') {
-      sw.className = 'shop-paper';
-      sw.dataset.paper = def.id;
-    } else if (kind === 'fuda') {
-      sw.className = 'shop-fuda';
-      sw.dataset.fuda = def.id;
-      sw.textContent = '3';
-    } else if (kind === 'fx' || kind === 'moon' || kind === 'shide' || kind === 'bgm' || kind === 'catAcc' || kind === 'catFurn' || kind === 'paperCat') {
-      sw.className = `shop-${kind}`;
-      sw.dataset[kind] = def.id;
-      if (SUMI_SWATCH_SVGS[def.id]) sw.innerHTML = SUMI_SWATCH_SVGS[def.id];
-    } else {
-      sw.className = `stamp-swatch style-${def.id} tier-2`;
-      sw.textContent = def.char;
-    }
+    const sw = lookSwatch(kind, def);
     const nm = document.createElement('div');
     nm.className = 'shop-good-name';
     nm.textContent = def.name;

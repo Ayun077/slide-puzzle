@@ -8741,3 +8741,61 @@ html[data-lang="en"] .home-screen button.home-rank-badge { font-size: 14px; line
 }
 .cat-cols { grid-template-columns: 3fr 2fr 2fr; gap: 10px; }
 .cat-cols .decor-col:first-child .cat-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* 2026-12-15：事務所「外觀」五類切換，一次攤開一類 */
+#shrineOverlay .shop-preview { flex: none; }
+#shrineOverlay .shop-preview-cap { display: none; }
+.look-info {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 66px; padding: 3px 8px;
+  border: 5px solid transparent; border-image: url(assets/ink/line.webp) 20 / 5px stretch;
+  background: var(--pap) url(assets/ink/paper.webp) 0 0 / 256px padding-box; color: var(--pap-ink);
+}
+.look-info > div { min-width: 0; }
+.look-info b { display: block; font: 700 17px/1.2 var(--hand); }
+.look-info p { margin: 2px 0 0; font-size: 12px; line-height: 1.35; color: var(--pap-ink2); }
+#shrineOverlay .look-info .shop-badge { flex: none; margin: 0; align-self: center; }
+.look-kinds { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 8px 0 10px; border-bottom: 3px solid #07080f; }
+.look-kind { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; min-width: 0; padding: 4px 2px 5px; border: 0; border-bottom: 4px solid transparent; background: none; color: #cfd5ee; font: 700 14px/1.2 var(--hand); cursor: pointer; }
+.look-kind.is-sel { border-bottom-color: #d83a3c; color: #fff6e6; }
+.look-kind-ic { display: flex; align-items: center; justify-content: center; width: 44px; height: 30px; }
+.look-kind-ic > * { zoom: 0.8; }
+.look-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+.look-grid[data-kind="fx"], .look-grid[data-kind="paper"], .look-grid[data-kind="fuda"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.look-grid .cat-tile-ic { display: flex; align-items: center; justify-content: center; height: 48px; padding: 5px 8px; }
+.look-grid .cat-tile-tag { height: 20px; }
+.look-grid .cat-tile-tag, .look-grid .cat-tile-tag .magatama-val { font-size: 12.5px; }
+.look-grid:not([data-kind="thread"]):not([data-kind="stamp"]) .cat-tile-ic { height: 66px; }
+#shrineOverlay :is(.look-grid, .look-kind-ic) > * > *, #shrineOverlay .look-kind-ic > * { margin: 0; flex: none; }
+#shrineOverlay .look-grid .shop-rope { width: 100%; height: 20px; }
+#shrineOverlay .look-kind-ic .shop-rope { width: 44px; }
+#shrineOverlay .look-grid .shop-paper { width: 100%; height: 100%; }
+#shrineOverlay .look-kind-ic .shop-paper { width: 40px; height: 28px; }
+:is(.look-grid, .look-kind-ic) .stamp-swatch { width: 36px; height: 36px; font-size: 18px; border-color: #b8232c; color: #b8232c; background: none; }
+.look-kind-ic .stamp-swatch { border-color: #f06a6a; color: #f06a6a; }
+@media (max-height: 700px) {
+  #shrineOverlay .shop-preview { margin-top: 6px; }
+  #shrineOverlay .shop-preview-board { height: 78px; }
+  .look-info { min-height: 52px; padding: 0 6px; }
+  .look-info b { font-size: 15px; }
+  .look-info p { margin: 0; font-size: 11px; line-height: 1.25; }
+  .look-kinds { margin: 4px 0 7px; }
+  .look-kind { padding: 2px 2px 3px; font-size: 13px; }
+  .look-kind-ic { height: 24px; }
+  .look-kind-ic > * { zoom: 0.65; }
+  .look-grid, .look-grid[data-kind] { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .look-grid .cat-tile-ic, .look-grid:not([data-kind="thread"]):not([data-kind="stamp"]) .cat-tile-ic { height: 40px; padding: 3px 5px; }
+  .look-grid .cat-tile-tag { height: 17px; }
+  .look-grid .cat-tile-tag, .look-grid .cat-tile-tag .magatama-val { font-size: 11px; }
+  .look-grid .stamp-swatch { width: 32px; height: 32px; font-size: 16px; }
+}
+#shrineOverlay .look-grid .cat-tile-ic > *, #shrineOverlay .look-kind-ic > * { margin: 0; flex: none; }
+.look-grid[data-kind="thread"] .cat-tile-ic { height: 35px; }
+.look-grid[data-kind="fx"] .shop-fx, .look-grid[data-kind="fuda"] .shop-fuda { zoom: 1.35; }
+@media (max-height: 700px) {
+  .look-grid[data-kind="thread"] .cat-tile-ic { height: 32px; }
+  .look-grid[data-kind="fx"] .shop-fx, .look-grid[data-kind="fuda"] .shop-fuda { zoom: 0.9; }
+  #shrineOverlay .shop-preview { height: 96px; }
+}
+@media (max-height: 700px) {
+  .look-grid[data-kind="stamp"] .cat-tile-ic { height: 31px; padding: 1px; }
+  .look-grid .stamp-swatch { width: 27px; height: 27px; font-size: 14px; border-width: 2px; }
+}
