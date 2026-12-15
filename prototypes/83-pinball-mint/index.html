@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700&family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+SC:wght@700;900&family=Noto+Serif+TC:wght@700;900&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=123" />
+  <link rel="stylesheet" href="./style.css?v=124" />
   <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 </head>
 <body>
@@ -264,56 +264,46 @@
         </div>
       </div>
 
-      <!-- 機台設定彈窗 -->
-      <div id="settingsModal" class="modal hidden">
-        <div class="modal-card">
-          <div class="hanko-seal">設定</div>
-          <h2 id="settingsTitle">機台設定帳</h2>
-          <div class="settings-list">
-            <div class="settings-row">
-              <span id="lblLang">顯示語言</span>
-              <div class="lang-bar">
-                <button class="lang-pill" data-lang="zh-Hant" type="button">繁中</button>
-                <button class="lang-pill" data-lang="zh-Hans" type="button">簡中</button>
-                <button class="lang-pill" data-lang="ja" type="button">日本語</button>
-                <button class="lang-pill" data-lang="en" type="button">EN</button>
+      <!-- 設定：一台木殼收音機。語言＝選台刻度、音量＝轉鈕、開關＝撥桿 -->
+      <div id="settingsModal" class="modal show-modal hidden">
+        <div class="show-tray radio-tray">
+          <div class="radio">
+            <div class="radio-grille"><h2 id="settingsTitle">設定</h2></div>
+            <div class="radio-dial">
+              <span id="lblLang" class="sr-only">語言</span>
+              <i id="dialNeedle" class="dial-needle"></i>
+              <button class="lang-pill" data-lang="zh-Hant" type="button">繁中</button>
+              <button class="lang-pill" data-lang="zh-Hans" type="button">简中</button>
+              <button class="lang-pill" data-lang="ja" type="button">日本語</button>
+              <button class="lang-pill" data-lang="en" type="button">English</button>
+            </div>
+            <div class="radio-knobs">
+              <div class="radio-unit">
+                <div class="knob" data-for="bgmVolRange"><i></i></div>
+                <input id="bgmVolRange" class="knob-range" type="range" min="0" max="100" value="80" />
+                <strong id="bgmVolVal" class="knob-val">80</strong>
+                <button id="bgmBtn" class="radio-lamp on" type="button"></button>
+              </div>
+              <div class="radio-unit">
+                <div class="knob" data-for="sfxVolRange"><i></i></div>
+                <input id="sfxVolRange" class="knob-range" type="range" min="0" max="100" value="85" />
+                <strong id="sfxVolVal" class="knob-val">85</strong>
+                <button id="sfxBtn" class="radio-lamp on" type="button"></button>
               </div>
             </div>
-            <div class="settings-row">
-              <span id="lblSound">聲音開關</span>
-              <div class="lang-bar">
-                <button id="bgmBtn" class="inline-tag-btn sound-toggle on" type="button">樂:開</button>
-                <button id="sfxBtn" class="inline-tag-btn sound-toggle on" type="button">音:開</button>
-              </div>
+            <div class="radio-switches">
+              <button id="shakeToggleBtn" class="lever" type="button" role="switch"><i></i><span id="lblShake">震動</span></button>
+              <button id="mixAudioToggleBtn" class="lever" type="button" role="switch"><i></i><span id="lblMixAudio">邊聽自己的歌</span></button>
             </div>
-            <div class="settings-row">
-              <span id="lblBgmVol">配樂音量 <strong id="bgmVolVal">80%</strong></span>
-              <input id="bgmVolRange" class="showa-range" type="range" min="0" max="100" value="80" />
-            </div>
-            <div class="settings-row">
-              <span id="lblSfxVol">音效音量 <strong id="sfxVolVal">85%</strong></span>
-              <input id="sfxVolRange" class="showa-range" type="range" min="0" max="100" value="85" />
-            </div>
-            <div class="settings-row">
-              <span id="lblMixAudio">與手機音樂並存</span>
-              <button id="mixAudioToggleBtn" class="inline-tag-btn" type="button">開啟</button>
-            </div>
-            <div class="settings-row settings-note">
-              <small id="lblMixAudioNote">開啟時遊戲不會搶走音訊，可以一邊聽自己的音樂一邊小聲玩。</small>
-            </div>
-            <div class="settings-row">
-              <span id="lblShake">畫面震動特效</span>
-              <button id="shakeToggleBtn" class="inline-tag-btn" type="button">開啟</button>
-            </div>
-            <div id="accountRow" class="settings-row hidden">
-              <span id="lblAccount">遊戲帳號 <strong id="accountState">訪客</strong></span>
-              <button id="accountBtn" class="inline-tag-btn" type="button">綁定 Google</button>
-            </div>
+            <small id="lblMixAudioNote" class="radio-note hidden"></small>
           </div>
-          <div class="modal-actions" style="margin-top:10px;">
-            <button id="openNameFromSetBtn" class="enamel-btn secondary" type="button">修改名札稱號</button>
-            <button id="resetSaveBtn" class="enamel-btn secondary" type="button">重置存檔</button>
-            <button id="closeSettingsBtn" class="enamel-btn primary" type="button">返回</button>
+          <div class="radio-slips">
+            <button id="openNameFromSetBtn" class="radio-slip" type="button"></button>
+            <button id="accountBtn" class="radio-slip hidden" type="button"></button>
+          </div>
+          <div class="show-actions">
+            <button id="resetSaveBtn" class="show-btn ghost" type="button">清空存檔</button>
+            <button id="closeSettingsBtn" class="show-btn" type="button">完成</button>
           </div>
         </div>
       </div>
@@ -492,6 +482,6 @@
   <script src="./net-config.js?v=3"></script>
   <script src="./portraits.js?v=2"></script>
   <script src="./story-art.js?v=2"></script>
-  <script src="./game.js?v=174"></script>
+  <script src="./game.js?v=175"></script>
 </body>
 </html>

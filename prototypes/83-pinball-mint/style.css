@@ -1199,54 +1199,6 @@ body[data-chapter="9"] {
   border: 2px solid #2b1b12;
 }
 
-.settings-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  text-align: left;
-}
-.settings-row {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  background: #fbf4e4;
-  border: 1.5px solid #3a2618;
-  padding: 6px 8px;
-  font-family: var(--font-body);
-  font-size: 11.5px;
-  font-weight: 700;
-}
-.settings-row.settings-note {
-  background: #f3e8cf;
-  border-top: none;
-  margin-top: -8px;
-  padding: 5px 8px;
-}
-.settings-row.settings-note small {
-  font-size: 10.5px;
-  font-weight: 600;
-  line-height: 1.45;
-  color: #5d4428;
-}
-.lang-bar {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-}
-.lang-pill {
-  font-family: inherit;
-  font-size: 11px;
-  font-weight: 800;
-  padding: 4px 2px;
-  border: 1.5px solid #3a2618;
-  background: #e6d3ae;
-  color: var(--ink);
-  cursor: pointer;
-}
-.lang-pill.active {
-  background: var(--crimson);
-  color: #fff8ea;
-}
 .showa-range {
   width: 100%;
   accent-color: var(--crimson);
@@ -4724,3 +4676,91 @@ html[data-lang="en"] .look-plate .name-title { letter-spacing: 0; }
 .noren-lock { position: absolute; top: 6px; right: 7px; opacity: 0.7; }
 .noren-lock .ui-ico { width: 12px !important; height: 12px !important; }
 .home-friends { padding: 6px 9px 7px !important; }
+
+/* ===== 設定：木殼收音機（2026-12-15） ===== */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.radio-tray { padding-top: 10px; }
+.radio {
+  position: relative; padding: 13px 13px 15px; border: 3px solid #160e0a; border-radius: 30px 30px 12px 12px; background: var(--cab) 0 0 / 200% 100%, #5b3a22;
+  box-shadow: inset 0 0 0 2px #a8763f, inset 0 10px 16px rgba(255, 214, 150, 0.16), inset 0 -14px 18px rgba(0, 0, 0, 0.4), 0 7px 0 #160e0a, 0 18px 26px rgba(0, 0, 0, 0.55);
+}
+.radio::before, .radio::after { content: ''; position: absolute; bottom: -15px; width: 34px; height: 9px; background: #160e0a; border-radius: 0 0 5px 5px; }
+.radio::before { left: 30px; }
+.radio::after { right: 30px; }
+.radio-grille {
+  display: grid; place-items: center; height: 88px; border: 2px solid #160e0a; border-radius: 19px 19px 5px 5px;
+  background: repeating-linear-gradient(90deg, rgba(58, 33, 19, 0.5) 0 1.5px, transparent 1.5px 5px), repeating-linear-gradient(0deg, rgba(255, 236, 190, 0.22) 0 1.5px, transparent 1.5px 5px), #b58a4c;
+  box-shadow: inset 0 5px 12px rgba(0, 0, 0, 0.5), 0 0 0 1.5px #d9ae55;
+}
+.radio-grille h2 {
+  margin: 0; padding: 5px 26px 6px; font-size: 22px; font-weight: 900; line-height: 1.2; letter-spacing: 0.14em; text-indent: 0.14em; color: #2a150a; border-radius: 4px;
+  background: linear-gradient(180deg, #ffe7a3, #d9ae55 55%, #b98a2c); border: 2px solid #160e0a; box-shadow: inset 0 1.5px 0 #fff6d4, 0 3px 5px rgba(0, 0, 0, 0.5);
+}
+html[data-lang="en"] .radio-grille h2 { letter-spacing: 0.03em; text-indent: 0; }
+/* 選台刻度：亮著的玻璃窗＋紅指針 */
+.radio-dial {
+  position: relative; display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 12px; height: 66px; overflow: hidden; border: 2px solid #160e0a; border-radius: 6px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), transparent 30%), repeating-linear-gradient(90deg, #6b3d14 0 1.5px, transparent 1.5px 8px) 3px 7px / 100% 8px no-repeat, radial-gradient(ellipse at 50% 60%, #ffe9ae, #f0bd5c 75%, #cf8f34);
+  box-shadow: inset 0 0 14px rgba(120, 60, 10, 0.6), 0 0 0 1.5px #d9ae55, 0 0 18px rgba(240, 190, 90, 0.25);
+}
+.radio-dial .lang-pill { position: relative; min-width: 0; padding: 17px 0 5px; font-family: inherit; font-size: 16px; font-weight: 900; color: #7a4c1c; background: none; border: 0; cursor: pointer; }
+.radio-dial .lang-pill.active { color: #241912; }
+.radio-dial .lang-pill[data-lang="en"] { font-size: 15px; }
+.dial-needle { position: absolute; z-index: 1; top: 0; bottom: 0; left: calc((var(--at, 0) + 0.5) * 25%); width: 3px; margin-left: -1.5px; pointer-events: none; background: linear-gradient(180deg, #c8342b 0 21px, transparent 21px calc(100% - 10px), #c8342b calc(100% - 10px)); transition: left 0.35s cubic-bezier(0.3, 1.3, 0.5, 1); }
+/* 轉鈕 */
+.radio-knobs { display: grid; grid-template-columns: 1fr 1fr; margin-top: 13px; }
+.radio-unit { position: relative; display: flex; flex-direction: column; align-items: center; }
+.knob { --a: calc((var(--v, 80) - 50) * 2.7deg); position: relative; width: 112px; height: 112px; border-radius: 50%; cursor: grab; touch-action: none; }
+.knob::before { /* 刻度環：走過的亮、沒到的暗 */
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 225deg, #f0c649 calc(var(--v, 80) * 2.7deg), #2a170c 0 270deg, transparent 0);
+  -webkit-mask: repeating-conic-gradient(from 223.5deg, #000 0 3deg, transparent 3deg 13.5deg), radial-gradient(circle, transparent 46px, #000 47px); -webkit-mask-composite: source-in;
+  mask: repeating-conic-gradient(from 223.5deg, #000 0 3deg, transparent 3deg 13.5deg), radial-gradient(circle, transparent 46px, #000 47px); mask-composite: intersect;
+}
+.knob i {
+  position: absolute; inset: 15px; border-radius: 50%; border: 2.5px solid #120a06; transform: rotate(var(--a));
+  background: radial-gradient(circle, #d9ae55 0 13px, #160e0a 14px 16px, transparent 17px), repeating-conic-gradient(#3d2416 0 7.5deg, #20120a 7.5deg 15deg);
+}
+.knob i::after { content: ''; position: absolute; left: 50%; top: 2px; width: 6px; height: 20px; margin-left: -3px; background: #fff3dc; border-radius: 3px; }
+.knob::after { content: ''; position: absolute; inset: 15px; border-radius: 50%; pointer-events: none; background: linear-gradient(160deg, rgba(255, 240, 210, 0.28), transparent 45%); box-shadow: 0 6px 9px rgba(0, 0, 0, 0.55); }
+.knob:active { cursor: grabbing; }
+.knob-range { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.radio-unit:has(.knob-range:focus-visible) .knob { outline: 2px solid #f0d078; outline-offset: 2px; }
+.knob-val { margin-top: -17px; font-size: 18px; font-weight: 900; line-height: 1; color: #f0d078; text-shadow: 0 1px 2px #000; font-variant-numeric: tabular-nums; pointer-events: none; }
+.radio-unit.off .knob, .radio-unit.off .knob-val { opacity: 0.42; }
+.radio-lamp { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 104px; min-height: 44px; margin-top: 3px; font-family: inherit; font-size: 17px; font-weight: 900; color: #c4a77c; background: none; border: 0; cursor: pointer; }
+.radio-lamp i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #160e0a; background: #4a2a1c; box-shadow: 0 0 0 1.5px #a8763f; }
+.radio-lamp.on { color: #fff3dc; }
+.radio-lamp.on i { background: radial-gradient(circle at 38% 32%, #fff2c4, #ff8a3c 45%, #c8342b); box-shadow: 0 0 0 1.5px #d9ae55, 0 0 10px #ff8a3c; }
+/* 撥桿 */
+.radio-switches { display: grid; grid-template-columns: 2fr 3fr; gap: 9px; margin-top: 7px; padding-top: 11px; border-top: 2px solid rgba(22, 14, 10, 0.65); }
+.lever { display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 44px; padding: 0; font-family: inherit; font-size: 15px; font-weight: 900; line-height: 1.2; text-align: left; color: #c4a77c; background: none; border: 0; cursor: pointer; }
+.lever.on { color: #fff3dc; }
+.lever i { position: relative; flex: 0 0 48px; height: 26px; border: 2px solid #160e0a; border-radius: 14px; background: #2a170c; box-shadow: 0 0 0 1.5px #a8763f, inset 0 3px 5px rgba(0, 0, 0, 0.6); }
+.lever i::after { content: ''; position: absolute; top: 1px; left: 1px; width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #efe3cd, #9c8360 75%); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.6); transition: left 0.16s; }
+.lever.on i { background: #a5332a; box-shadow: 0 0 0 1.5px #d9ae55, inset 0 3px 5px rgba(0, 0, 0, 0.4); }
+.lever.on i::after { left: 23px; background: radial-gradient(circle at 35% 30%, #fff2c4, #d9ae55 75%); }
+.radio-note { display: block; margin-top: 5px; font-family: var(--font-body); font-size: 13px; font-weight: 700; color: #f0d8ac; }
+.radio-note.hidden { display: none; }
+/* 名札與帳號 */
+.radio-slips { display: grid; gap: 8px; margin-top: 25px; }
+.radio-slip { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 46px; padding: 0 12px; font-family: inherit; text-align: left; color: #241912; background: #f7ebd2; border: 2px solid #160e0a; border-radius: 5px; box-shadow: inset 0 0 0 1px #d9ae55, 0 3px 0 #160e0a; cursor: pointer; }
+.radio-slip.hidden { display: none; }
+.radio-slip:active { transform: translateY(2px); box-shadow: inset 0 0 0 1px #d9ae55, 0 1px 0 #160e0a; }
+.radio-slip .ui-ico { width: 23px; height: 23px; flex-shrink: 0; color: #a5332a; }
+.radio-slip b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; font-weight: 900; }
+.radio-slip em { flex-shrink: 0; font-size: 15px; font-style: normal; font-weight: 900; color: #a5332a; }
+.radio-tray .show-actions { margin-top: 15px; }
+#resetSaveBtn.armed { color: #fff3dc; background: #7c1410; border-color: #ff8a6a; font-size: 15px; }
+@media (max-height: 690px) {
+  .radio-tray { padding: 4px 8px 8px; } .radio { padding: 10px 12px 10px; } .radio-grille { height: 58px; } .radio-grille h2 { font-size: 19px; padding: 3px 22px 4px; }
+  .radio-dial { height: 58px; margin-top: 10px; } .radio-dial .lang-pill { padding-top: 15px; } .radio-knobs { margin-top: 9px; } .radio-switches { margin-top: 1px; padding-top: 6px; }
+  .radio-slips { margin-top: 21px; gap: 7px; } .radio-slip { min-height: 44px; } .radio-tray .show-actions { margin-top: 12px; } .radio-tray .show-btn { min-height: 44px; }
+}
+@media (max-height: 640px) { /* 很矮的手機：名札與帳號並排 */
+  .radio-slips:has(#accountBtn:not(.hidden)) { grid-template-columns: 1fr 1fr; }
+  .radio-slips:has(#accountBtn:not(.hidden)) .radio-slip { gap: 8px; padding: 0 9px; }
+  .radio-slips:has(#accountBtn:not(.hidden)) #openNameFromSetBtn em, #accountBtn:not(.linked) b, #accountBtn.linked em { display: none; }
+  .radio-slip b { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { .dial-needle, .lever i::after { transition: none; } }
