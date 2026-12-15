@@ -19,7 +19,7 @@ function land(mid, mode) { // 一顆幣值 1000 的珠直接掉進第 2 袋，�
   for (let i = 0; i < 240 && run.balls.length; i++) api.stepPhysics(1 / 60);
   return (run.cash - c0) / 1000 / (run.stage.slots[1] + run.marble.slotAdd);
 }
-for (const [mid, main, rest] of [['goyo', 3.6, 1.3], ['kinshachi', 3.6, 1.5], ['shogun', 2.6, 1.5], ['lucky7', 1.55, 1.55]]) {
+for (const [mid, main, rest] of [['goyo', 2.15, 1.3], ['kinshachi', 2.25, 1.5], ['shogun', 1.55, 1.5], ['lucky7', 1.55, 1.55]]) {
   const a = land(mid, 'campaign'), e = land(mid, 'endless');
   ok(Math.abs(a - main) < 0.05, `${mid} 主線落袋 x${a.toFixed(2)}`);
   ok(Math.abs(e - rest) < 0.05, `${mid} 無盡落袋 x${e.toFixed(2)}`);

@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { loadShowaHeadless } from './headless.mjs';
+import { loadShowaHeadless, replayVersus } from './headless.mjs';
 import { playScripted, driverRng } from './vs-driver.mjs';
 import { verifyMatch, DELAY_LIMIT } from './verify-core.mjs';
 import { runOnce } from '../verifier/server.mjs';
@@ -19,8 +19,10 @@ let fail = 0;
 const check = (ok, msg) => { if (!ok) fail++; console.log(`${ok ? 'OK ' : 'NG '} ${msg}`); };
 const clone = x => JSON.parse(JSON.stringify(x));
 
-// 打一場、組出誠實的資料
-const live = playScripted(load(), 7, 'verify-1', { guestHold: false });
+// 打一場、組出誠實的資料（雙方每顆珠都裝了魂）
+const SOULS = [{ brass: ['koban'], glass: ['koban'], iron: ['koban'], taichi: ['koban'], koban: ['sakura', 'iron'], amber: ['sakura', 'koban'], jade: ['taichi', 'koban'], sakura: ['lucky7', 'jade'], lucky7: ['jade', 'iron', 'koban'], shogun: ['sakura', 'jade', 'koban'] },
+  { brass: ['taichi'], glass: ['taichi'], iron: ['taichi'], taichi: ['jade'], koban: ['taichi', 'jade'], amber: ['jade', 'glass'], jade: ['iron', 'glass'], sakura: ['iron', 'taichi'], lucky7: ['taichi', 'amber', 'glass'], shogun: ['lucky7', 'glass', 'amber'] }];
+const live = playScripted(load(), 7, 'verify-1', { guestHold: false, souls: SOULS });
 const SIM_VER = load().VS_SIM_VER;
 const winnerId = s => (s === 0 ? H : s === 1 ? G : null);
 const r = driverRng('guest-seen');
@@ -28,9 +30,9 @@ const honest = {
   match_id: 'room-test-1',
   host_id: H,
   guest_id: G,
-  host: { v: SIM_VER, seed: 'verify-1', stage: 7, charms: [[], []], log: live.log, end: live.result.step, claim: live.result.winner },
+  host: { v: SIM_VER, seed: 'verify-1', stage: 7, charms: [[], []], souls: SOULS, log: live.log, end: live.result.step, claim: live.result.winner },
   // 加入者看到的步數比房主套用時早一點（網路延遲）
-  guest: { v: SIM_VER, charms: [], acts: live.log.filter(a => a.o === 1).map(a => ({ s: Math.max(0, a.s - Math.floor(r() * 40)), type: a.type, data: clone(a.data || {}) })) },
+  guest: { v: SIM_VER, charms: [], souls: SOULS[1], acts: live.log.filter(a => a.o === 1).map(a => ({ s: Math.max(0, a.s - Math.floor(r() * 40)), type: a.type, data: clone(a.data || {}) })) },
   host_reported: true,
   host_claim: winnerId(live.result.winner),
   guest_claim: winnerId(live.result.winner),
@@ -126,6 +128,18 @@ check(v.status === 'ok' && v.winnerSide === live.result.winner && v.cheaterSide 
   j3.guest.charms = ['wide'];
   v = verifyMatch(j3, load);
   check(v.status === 'invalid' && v.cheaterSide === 0 && /changed/.test(v.reason), '房主拿掉加入者帶的寬口拉桿 → 作廢、記房主');
+}
+// 魂
+{
+  const j = clone(honest);
+  j.host.souls[1].shogun = ['lucky7'];
+  v = verifyMatch(j, load);
+  check(v.status === 'invalid' && v.cheaterSide === 0 && /souls/.test(v.reason), '房主改掉加入者的魂 → 作廢、記房主');
+  const j2 = clone(honest);
+  Object.values(j2.guest.souls).forEach(f => f.reverse());
+  check(verifyMatch(j2, load).status === 'ok', '魂的排列順序不同不算竄改');
+  const rr = s => JSON.stringify(replayVersus(load(), { stageId: 7, seed: 'verify-1', log: live.log, endStep: live.result.step, souls: s }).cash);
+  check(rr(SOULS) === JSON.stringify(live.result.cash) && rr(null) !== rr(SOULS), '魂真的算進對戰，重跑營收一致');
 }
 // 版本不同、紀錄沒打完、格式壞掉
 {

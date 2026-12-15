@@ -32,7 +32,7 @@ const fresh = () => loadShowaHeadless(GAME, HTML, { save: { tutorialDone: true, 
 
 function match(stageId, seed, blue, level) {
   const api = fresh();
-  api.startVersus(stageId, seed, level, [[], CHARMS]);
+  api.startVersus(stageId, seed, level, [[], CHARMS], [{}, { [blue]: SOULS }]);
   const red = api.vsMakeBot(0, RED_LEVEL || level, seed + '-red');
   let forced = false;
   while (api.run.vs.step < 120 * 60 * 15) {
@@ -54,6 +54,7 @@ function match(stageId, seed, blue, level) {
 
 // CHARMS=wide+toll+free+spare+bell+chest：藍方另外帶的御守（紅方不帶）
 const CHARMS = (process.env.CHARMS || '').split('+').filter(Boolean).map(id => ({ id }));
+const SOULS = (process.env.SOULS || '').split(',').filter(Boolean); // SOULS=sakura,iron：藍方那顆珠裝的魂
 const N = Number(process.env.N || 40);
 const level = process.env.LEVEL || 'skilled';
 const stages = [1, 4, 7, 10, 13, 16, 19, 22, 25, 28];
