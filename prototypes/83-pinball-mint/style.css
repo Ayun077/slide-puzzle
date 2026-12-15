@@ -4569,3 +4569,6 @@ html[data-lang="ja"] .kx-pile em, html[data-lang="en"] .kx-pile em { padding-lef
 html[data-lang="en"] .look-plate { padding: 8px 10px; font-size: 20px; }
 html[data-lang="en"] .look-plate .name-title { letter-spacing: 0; }
 @media (max-width: 375px) { html[data-lang="en"] .of-title .look-pic .name-title { font-size: 10.5px; } }
+.charm-ico { width: 22px; height: 22px; margin-right: 3px; vertical-align: -6px; }
+.relic-chip { display: inline-flex; align-items: center; flex: 0 0 auto; padding: 0 3px 0 1px; } .relic-chip .charm-ico { width: 19px; height: 19px; margin: 0; }
+.relic-cell canvas { width: 94%; height: 94%; }
