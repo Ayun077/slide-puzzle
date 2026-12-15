@@ -1902,5 +1902,9 @@
  "出發多 1 條生命": "Start with 1 extra life",
  "出發先挑一個遺物": "Pick a relic before you set off",
  "不帶也能出發": "Optional",
- "還沒有「%s」，到營地的營火煮": "No %s yet. Cook it at the campfire"
+ "還沒有「%s」，到營地的營火煮": "No %s yet. Cook it at the campfire",
+ "前進": "Go",
+ "挑一個遺物": "Pick a relic",
+ "就這個": "Take it",
+ "買下": "Buy"
 }

@@ -5,7 +5,7 @@ extends RefCounted
 ## - awning：市集攤位的紅白條紋遮雨棚
 ## - podium：排行榜前三名的頒獎台（金銀銅獎牌）
 ## - medal：名次獎牌（1～3 名金銀銅，其他是木牌數字）
-## - mountain：森林探險的山（15 層的之字形步道、頭目旗子、目前位置的小人）
+## - node_icon：森林探險每種地點的小圖示（地圖在 trail_map.gd）
 ## 像素介面（--pixel）時是像素畫；一般介面時退回簡單樣式。
 
 const Ui = preload("res://scripts/ui/ui.gd")
@@ -13,9 +13,6 @@ const PixelUi = preload("res://scripts/ui/pixel_ui.gd")
 
 const MEDAL := [Color("#f5c84c"), Color("#c9d3db"), Color("#d99a5e")]
 const MEDAL_D := [Color("#c9962a"), Color("#8e9aa4"), Color("#a8683a")]
-
-static var _mtn := {}
-
 
 ## 木頭招牌標題
 static func banner(title: String, icon: String = "", sub: String = "") -> Control:
@@ -176,114 +173,6 @@ static func podium(entries: Array, score_text: Callable) -> Control:
 	return box
 
 
-## 森林探險的山：floor_done = 已經爬完幾層；total = 總層數（頭目在每 5 層）
-static func mountain(floor_done: int, total: int, look: Dictionary) -> Control:
-	var c := Control.new()
-	c.custom_minimum_size = Vector2(0, 300)
-	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	c.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	c.draw.connect(func():
-		var u := 4
-		var gw := int(c.size.x / u)
-		var gh := int(c.size.y / u)
-		if gw < 8 or gh < 8:
-			return
-		var key := "%d|%d" % [gw, gh]
-		if not _mtn.has(key):
-			_mtn[key] = ImageTexture.create_from_image(_mountain_img(gw, gh))
-		c.draw_texture_rect(_mtn[key], Rect2(0, 0, gw * u, gh * u), false)
-		var pts := _trail_points(gw, gh, total)
-		# 步道：點與點之間的小石子
-		for k in range(1, pts.size()):
-			var a: Vector2 = pts[k - 1]
-			var b: Vector2 = pts[k]
-			for s in 4:
-				var p := a.lerp(b, (s + 0.5) / 4.0)
-				c.draw_rect(Rect2((p * u).floor() - Vector2(u, u) * 0.5, Vector2(u, u)), Color("#f6e7c8") if k <= floor_done else Color("#d8c3a0"))
-		for k in pts.size():
-			var p: Vector2 = pts[k] * u
-			var boss := (k + 1) % 5 == 0
-			var sz := 5.0 * u if boss else 3.0 * u
-			var col := Color("#5baa5a") if k < floor_done else (Color("#e8823a") if k == floor_done else Color("#fff4dc"))
-			c.draw_rect(Rect2(p - Vector2(sz, sz) * 0.5 - Vector2(u, u) * 0.5, Vector2(sz, sz) + Vector2(u, u)), PixelUi.INK)
-			c.draw_rect(Rect2(p - Vector2(sz, sz) * 0.5, Vector2(sz, sz)), col)
-			if boss:  # 頭目旗子
-				var top := p + Vector2(0, -sz * 0.5 - u * 7)
-				c.draw_rect(Rect2(top, Vector2(u, u * 7)), PixelUi.INK)
-				c.draw_rect(Rect2(top + Vector2(u, 0), Vector2(u * 4, u * 3)), Color("#d9534f") if k < total - 1 else Color("#f5c84c"))
-		if floor_done < pts.size():
-			var me: Vector2 = pts[floor_done] * u
-			load("res://scripts/ui/critters.gd").person(c, me + Vector2(0, -u * 3), 11.0, 0.0, 1.0, false, false, look))
-	return c
-
-
-## 步道上每一層的位置（格子座標）：從左下角之字形往上到山頂
-static func _trail_points(gw: int, gh: int, total: int) -> Array:
-	var out := []
-	var peak := Vector2(gw * 0.5, gh * 0.2)
-	# 2026-11-25：改成三段之字形山路（每段 5 層、段尾是頭目），原本的正弦線點太擠、看不出路
-	var legs := 3
-	var per := ceili(total / float(legs))
-	for k in total:
-		if k == total - 1:
-			out.append(Vector2(peak.x, peak.y + 3).round())
-			continue
-		var leg := floori(k / float(per))
-		var i := k - leg * per
-		var tl := float(i) / float(maxi(1, per - 1))
-		var ty := (leg + tl * 0.8) / float(legs)
-		var y := lerpf(gh * 0.9, peak.y + 3, ty)
-		var half := lerpf(gw * 0.36, 4.0, ty)  # 越往上山越窄
-		var side := 1.0 if leg % 2 == 0 else -1.0
-		out.append(Vector2(peak.x + side * lerpf(-half, half, tl), y).round())
-	return out
-
-
-## 山的背景：天空網點漸層、遠山、主峰（雪頂、左亮右暗）、松樹、草地
-static func _mountain_img(w: int, h: int) -> Image:
-	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
-	var bayer := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
-	var top := Color("#9fd3f0")
-	var bot := Color("#e6f6fb")
-	for y in h:
-		for x in w:
-			var f := float(y) / h * 5.0
-			var b := int(f)
-			var k := mini(b + (1 if f - b > (bayer[(x % 4) + (y % 4) * 4] + 0.5) / 16.0 else 0), 5)
-			img.set_pixel(x, y, top.lerp(bot, k / 5.0))
-	var peak := Vector2(w * 0.5, h * 0.12)
-	for x in w:
-		# 遠山
-		var fy := int(h * 0.45 + sin(x * 0.09) * h * 0.06)
-		for y in range(fy, h):
-			img.set_pixel(x, y, Color("#a9c7d8"))
-	for y in range(int(peak.y), h):
-		var half := (y - peak.y) * 1.15
-		for x in range(int(peak.x - half), int(peak.x + half) + 1):
-			if x < 0 or x >= w:
-				continue
-			var col := Color("#8a9aa6") if x < peak.x else Color("#6d7c88")
-			if y < peak.y + h * 0.16 + sin(x * 0.7) * 1.5:
-				col = Color("#ffffff") if x < peak.x else Color("#dbe6ee")  # 雪頂
-			elif y > h * 0.62:
-				col = Color("#7fb25a") if x < peak.x else Color("#6a9a4a")  # 山腳的草
-			img.set_pixel(x, y, col)
-	# 松樹（山腳兩側）
-	var r := RandomNumberGenerator.new()
-	r.seed = 15
-	for k in 18:
-		var tx := r.randi_range(1, w - 2)
-		var ty := r.randi_range(int(h * 0.7), h - 1)
-		for i in 6:
-			var hw := (i + 1) >> 1
-			for dx in range(-hw, hw + 1):
-				var px := tx + dx
-				var py := ty - 6 + i
-				if px >= 0 and px < w and py >= 0 and py < h:
-					img.set_pixel(px, py, Color("#3f7a4a") if dx <= 0 else Color("#2f5f3a"))
-	return img
-
-
 ## 森林探險岔路的小圖示（10 格寬的像素畫）
 const NODE_ICONS := {
 	"level": {"pal": {"W": "#c98a45", "K": "#6e4529", "G": "#6fae5a"}, "rows": [
@@ -336,52 +225,6 @@ static func node_icon(kind: String, px: float = 56.0) -> Control:
 					continue
 				c.draw_rect(Rect2(o + Vector2(x, y) * u, Vector2(u, u)), Color(String(spec["pal"][ch]))))
 	return c
-
-
-## 岔路卡片：左邊圖示框、右邊標題＋說明（說明會換行），整張可以按
-static func node_card(kind: String, title: String, desc: String, color: Color, on_press: Callable) -> Button:
-	var b := Ui.button("", Vector2(0, 124), color)
-	b.pressed.connect(on_press)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 14)
-	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	h.offset_left = 14
-	h.offset_right = -14
-	h.offset_top = 8
-	h.offset_bottom = -12
-	b.add_child(h)
-	var frame := PanelContainer.new()
-	var fs := StyleBoxFlat.new()
-	fs.anti_aliasing = false  # 像素風：不要平滑邊緣
-	fs.bg_color = Color(1, 1, 1, 0.55)
-	fs.set_corner_radius_all(4)
-	fs.set_border_width_all(3)
-	fs.border_color = Color(0, 0, 0, 0.25)
-	frame.add_theme_stylebox_override("panel", fs)
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	frame.add_child(node_icon(kind, 60))
-	h.add_child(frame)
-	var v := VBoxContainer.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_theme_constant_override("separation", 2)
-	h.add_child(v)
-	var ink := Ui.ink_for(color)
-	var t := Ui.label(title, 26, ink, HORIZONTAL_ALIGNMENT_LEFT)
-	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	t.clip_text = true  # 英文標題長：先縮字、還是放不下才加「…」
-	t.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	t.resized.connect(func(): Ui.fit_label(t, 18))
-	v.add_child(t)
-	if desc != "":
-		var d := Ui.label(desc, 19, ink.lerp(color, 0.25), HORIZONTAL_ALIGNMENT_LEFT)
-		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		d.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		v.add_child(d)
-	return b
 
 
 ## 一行小標籤（圖示＋文字），用在狀態列

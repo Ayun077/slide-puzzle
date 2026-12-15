@@ -92,7 +92,7 @@ func _use_long_locale() -> void:
 
 
 const PAGES := ["main", "cabin", "settings", "settings_more", "credits", "daily", "map", "gallery", "custom", "records",
-	"visitor", "mailbox", "pass", "pass_claim", "settings_lang", "code_pets", "code_pets_store", "music", "character", "album", "expedition", "expedition_dish", "expedition_feast", "endless", "festival", "bag", "modes", "level", "character_face", "character_hand", "camp", "camp_gear", "cooking", "fish", "fish_reel", "fish_catch",
+	"visitor", "mailbox", "pass", "pass_claim", "settings_lang", "code_pets", "code_pets_store", "music", "character", "album", "expedition", "expedition_dish", "expedition_feast", "exp_way", "exp_boss", "exp_top", "exp_last", "exp_chest", "exp_shop", "exp_event", "endless", "festival", "bag", "modes", "level", "character_face", "character_hand", "camp", "camp_gear", "cooking", "fish", "fish_reel", "fish_catch",
 	"store_featured", "store_items", "store_pets", "store_cabin", "store_looks", "store_music",
 	"intro_lock", "intro_question", "intro_rotator", "intro_rainbow", "intro_tie", "intro_bomb", "intro_chameleon", "intro_gravity", "intro_goal_lantern", "intro_goal_path", "intro_side", "intro_goal_collect"]
 
@@ -115,10 +115,30 @@ func _open(menu: Node, pg: String) -> void:
 			SaveData.store.data["expedition"] = {"date": "", "count": 0, "week": "", "best": 0, "run": {}}
 			for did in ["dish_skewer", "dish_berry_tart", "dish_feast"]:
 				SaveData.store.data["bag"][did] = 2
-			menu.adventure._dish = "dish_skewer" if pg == "expedition_dish" else "dish_feast"
+			menu.adventure.expedition.dish = "dish_skewer" if pg == "expedition_dish" else "dish_feast"
 			if pg == "expedition_feast":  # 不走 _start_run：截圖不送數據
 				load("res://scripts/core/expedition.gd").start(SaveData.store, SaveData.today(), "2026-12-14", "dish_feast")
 			menu.adventure.show_expedition()
+		"exp_way", "exp_boss", "exp_top", "exp_last", "exp_chest", "exp_shop", "exp_event":  # 山路地圖走到一半、上一趟結果、寶箱、小販、事件（2026-12-16）
+			var X = load("res://scripts/core/expedition.gd")
+			SaveData.store.data["expedition"] = {"date": "", "count": 0, "week": "", "best": 0, "run": {}}
+			var er: Dictionary = X.start(SaveData.store, "2026-12-16", "2026-12-14")
+			for ef in {"exp_way": 6, "exp_boss": 9, "exp_top": 14}.get(pg, 6):
+				X.mark(er, er["choices"][(er["choices"] as Array).size() - 1])
+				X.leave(SaveData.store)
+			er["relics"] = ["thermos", "pouch", "lantern"] if pg != "exp_top" else X.RELICS.keys().slice(0, 10)
+			er["berries"] = 9
+			er["mods"] = {"buffer": 1}
+			if pg == "exp_last":
+				er["got"] = {"pinecone": 3, "wild_berry": 2, "resin": 1}
+				X._finish(SaveData.store, er, false)
+			menu.adventure.show_expedition()
+			match pg:
+				"exp_chest": menu.adventure.expedition._chest_drawer(["stick", "compass", "mirror"])
+				"exp_shop": menu.adventure.expedition._shop_drawer(["rope", "slingshot", "hourglass"])
+				"exp_event": menu.adventure.expedition._event_dialog("squirrel")
+			if is_instance_valid(menu.adventure.expedition._dlg):
+				await get_tree().create_timer(0.3).timeout  # 等淡入完
 		"intro_lock", "intro_question", "intro_rotator", "intro_rainbow", "intro_tie", "intro_bomb", "intro_chameleon", "intro_gravity", "intro_goal_lantern", "intro_goal_path", "intro_side", "intro_goal_collect":  # 新方塊教學卡（2026-12-14，和關卡裡同一張卡）
 			var GA = load("res://scripts/ui/game_a.gd")
 			var k := pg.substr(6)
@@ -206,12 +226,12 @@ func _check_page(lang: String, pg: String) -> void:
 	var menu: Node = load("res://scenes/main_menu.tscn").instantiate()
 	_sv.add_child(menu)
 	await _frames(4)
-	_open(menu, pg)
+	await _open(menu, pg)
 	await _frames(15)
 	if pg == "code_pets_store":  # 捲到梅傑德那一張
 		_find_scroll(menu).scroll_vertical = 100000
 		await _frames(15)
-	if pg in ["visitor", "settings_lang", "code_pets"] or pg.begins_with("intro_"):  # 對話框會淡入，等它完全出現再截圖
+	if pg in ["expedition_feast", "visitor", "settings_lang", "code_pets"] or pg.begins_with("intro_"):  # 對話框會淡入，等它完全出現再截圖
 		await get_tree().create_timer(0.8).timeout
 	var where := "%s/%s" % [lang, pg]
 	var offenders: Array = []

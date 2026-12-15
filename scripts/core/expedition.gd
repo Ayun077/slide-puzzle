@@ -137,17 +137,55 @@ static func active(store) -> bool:
 	return not run.is_empty() and not bool(run.get("over", false))
 
 
+## 今天的下一趟是第幾趟
+static func _next_no(st: Dictionary, date: String) -> int:
+	return 1 if String(st.get("date", "")) != date else maxi(1, int(st.get("count", 1))) + 1
+
+
+## 第一趟的地圖種子就是日期（和以前一樣），第二趟加上趟數
+static func _seed_of(date: String, n: int) -> String:
+	return date if n == 1 else "%s#%d" % [date, n]
+
+
+## 出發前就看得到的山路（2026-12-16 山路地圖）：和等一下真的出發時同一張，不寫進存檔
+static func preview(store, date: String) -> Dictionary:
+	var run := {"seed": _seed_of(date, _next_no(state(store), date)), "floor": 0, "relics": []}
+	run["bosses"] = boss_order(run)
+	return run
+
+
+## 第 f 層有哪些岔路（每層只由這一趟的種子決定，所以可以先看）。眼前這一層用存檔裡的
+static func layer(run: Dictionary, f: int) -> Array:
+	var now: Array = run.get("choices", [])
+	return now if f == int(run["floor"]) + 1 and not now.is_empty() else _choices(run, f)
+
+
+## 地圖看得到第幾層：到下一個頭目為止，再上去是雲
+static func seen_to(run: Dictionary) -> int:
+	return mini(FLOORS, (floori(int(run["floor"]) / 5.0) + 1) * 5)
+
+
+## 第 f 層走的是第幾條岔路（舊存檔沒有紀錄 → -1）
+static func picked(run: Dictionary, f: int) -> int:
+	var trail: Array = run.get("trail", [])
+	return int(trail[f - 1]) if f >= 1 and f <= trail.size() else -1
+
+
+## 記下正要走哪一條，上到那一層時寫進 trail（解謎失敗留在原地就不算）
+static func mark(run: Dictionary, node: Dictionary) -> void:
+	run["pick"] = (run["choices"] as Array).find(node)
+
+
 ## 出發：建立這一趟。dish = 帶去吃掉的料理（沒有這道或不是探險料理就當作沒帶）
 static func start(store, date: String, week: String, dish: String = "") -> Dictionary:
 	var st := state(store)
 	if String(st.get("week", "")) != week:
 		st["week"] = week
 		st["best"] = 0
-	var n := 1 if String(st.get("date", "")) != date else maxi(1, int(st.get("count", 1))) + 1
+	var n := _next_no(st, date)
 	st["date"] = date
 	st["count"] = n
-	# 第一趟的地圖種子就是日期（和以前一樣），第二趟加上趟數
-	st["run"] = {"seed": date if n == 1 else "%s#%d" % [date, n], "floor": 0, "lives": START_LIVES, "berries": 0, "relics": [], "choices": [], "over": false, "won": false, "got": {}, "mods": {}}
+	st["run"] = {"seed": _seed_of(date, n), "floor": 0, "lives": START_LIVES, "berries": 0, "relics": [], "choices": [], "over": false, "won": false, "got": {}, "mods": {}}
 	st["run"]["bosses"] = boss_order(st["run"])
 	st["run"]["choices"] = _choices(st["run"], 1)
 	if DISHES.has(dish) and load("res://scripts/core/cooking.gd").give(store, dish, 1):
@@ -507,6 +545,12 @@ static func lose(store) -> Dictionary:
 
 
 static func _advance(store, run: Dictionary) -> void:
+	var trail: Array = run.get("trail", [])
+	while trail.size() < int(run["floor"]):  # 舊存檔走到一半：前面沒有紀錄
+		trail.append(-1)
+	trail.append(int(run.get("pick", -1)))
+	run["trail"] = trail
+	run.erase("pick")
 	run["floor"] = int(run["floor"]) + 1
 	var st := state(store)
 	st["best"] = maxi(int(st.get("best", 0)), int(run["floor"]))

@@ -66,6 +66,7 @@ func _init() -> void:
 	_run("A 新元素：綁定、炸彈、變色龍、重力", _test_new_kinds)
 	_run("小盤面生成：可重現、加裝新方塊後仍有解（含重力）", _test_quick_gen)
 	_run("森林探險改版：岔路、頭目規則、生成關卡、事件取捨、小遊戲", _test_expedition_v2)
+	_run("森林探險山路地圖：預看岔路、走過的路、遺物小圖", _test_expedition_map)
 	_run("探險帶料理：吃掉一份、四種效果、森林大餐挑遺物", _test_expedition_dish)
 	_run("動畫中連點：照畫面位置找方塊、掉新排後編號對得上", _test_tap_queue)
 	_run("無限模式：同一週方塊相同、掉落、堆滿結束", _test_endless)
@@ -1950,6 +1951,57 @@ func _test_expedition_dish() -> void:
 	var pick := String(offer[1])
 	check(EX.take_start_relic(feast[0], pick) and run["relics"] == [pick] and not run.has("offer") and int(run["floor"]) == 0, "森林大餐：挑一個，還在第一層")
 	check(not EX.take_start_relic(feast[0], String(offer[0])), "森林大餐：只能挑一次")
+
+
+## 2026-12-16 山路地圖：可以先看後面的路、記得走過哪裡
+func _test_expedition_map() -> void:
+	var EX = load("res://scripts/core/expedition.gd")
+	var d := "2026-12-16"
+	var s := SaveStore.new()
+	var pre: Dictionary = EX.preview(s, d)
+	var before := JSON.stringify(s.data)
+	var seen := []
+	for f in range(1, 16):
+		seen.append(JSON.stringify(EX.layer(pre, f)))
+	check(JSON.stringify(s.data) == before, "出發前預看不會改到存檔")
+	var run: Dictionary = EX.start(s, d, EX.week_of(d))
+	check(EX.seen_to(run) == 5, "一開始看得到第 5 層的頭目為止")
+	var same := true
+	var went := []
+	for f in range(1, 15):
+		same = same and JSON.stringify(run["choices"]) == seen[f - 1] and EX.boss_rules(run, 15) == EX.boss_rules(pre, 15)
+		var k: int = (run["choices"] as Array).size() - 1
+		went.append(k)
+		EX.mark(run, run["choices"][k])
+		EX.leave(s)
+	check(same, "預看到的岔路和真的走到時一樣")
+	var remember := true
+	for f in range(1, 15):
+		remember = remember and EX.picked(run, f) == went[f - 1]
+	check(remember and not run.has("pick") and EX.seen_to(run) == 15 and EX.picked(run, 15) == -1, "記得每一層走的是哪條路")
+	check(EX.preview(s, d)["seed"] != run["seed"], "同一天第二趟預看的是另一張地圖")
+	# 失敗留在原地換一條路：記的是後來真的走過的
+	var s2 := SaveStore.new()
+	var r2: Dictionary = EX.start(s2, d, EX.week_of(d))
+	EX.mark(r2, r2["choices"][0])
+	EX.lose(s2)
+	EX.mark(r2, r2["choices"][1])
+	EX.leave(s2)
+	check(EX.picked(r2, 1) == 1, "失敗後換一條路：記後來走的那條")
+	# 舊存檔走到一半沒有紀錄
+	var s3 := SaveStore.new()
+	var r3: Dictionary = EX.start(s3, d, EX.week_of(d))
+	r3["floor"] = 7
+	r3["choices"] = EX._choices(r3, 8)
+	check(EX.picked(r3, 7) == -1 and EX.seen_to(r3) == 10, "舊存檔走到一半：沒有路線紀錄也能畫地圖")
+	EX.mark(r3, r3["choices"][0])
+	EX.leave(s3)
+	check(EX.picked(r3, 7) == -1 and EX.picked(r3, 8) == 0, "舊存檔接著走：從這一層開始記")
+	var art: Dictionary = load("res://scripts/ui/relic_art.gd").ART
+	var drawn := true
+	for id in EX.RELICS:
+		drawn = drawn and art.has(id) and (art[id]["rows"] as Array).size() == 12
+	check(drawn, "每個遺物都有小圖")
 
 
 func _test_expedition_v2() -> void:

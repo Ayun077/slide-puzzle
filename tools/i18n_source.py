@@ -1980,6 +1980,11 @@ T = {
     "出發先挑一個遺物": ("Pick a relic before you set off", "出発前に遺物をひとつ選ぶ", "Elige una reliquia al salir"),
     "不帶也能出發": ("Optional", "なくても出発できる", "Opcional"),
     "還沒有「%s」，到營地的營火煮": ("No %s yet. Cook it at the campfire", "「%s」がありません。キャンプのたき火で作ろう", "Aún no tienes %s. Cocínalo en la fogata"),
+    # ---------- 2026-12-16 森林探險：山路地圖 ----------
+    "前進": ("Go", "進む", "Avanzar"),
+    "挑一個遺物": ("Pick a relic", "遺物を1つ選ぼう", "Elige una reliquia"),
+    "就這個": ("Take it", "これにする", "Esta"),
+    "買下": ("Buy", "買う", "Comprar"),
 }
 
 LANGS = {"en": 0, "ja": 1, "es": 2}
