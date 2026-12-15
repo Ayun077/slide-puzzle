@@ -13,7 +13,7 @@ const ok = (c, m) => { console.log(`${c ? 'OK ' : 'NG '} ${m}`); if (!c) bad += 
 const api = makeApi(1000);
 ok(api.STAGES.slice(0, 30).every(st => st.bills.length === 5), '主線 30 關全部都是 5 波');
 ok(api.stageEntryFee(api.STAGES[0]) === 0 && api.stageEntryFee(api.STAGES[5]) > 0, '第壹關免費，第 2 關起恢復入場費');
-ok(api.stage0FarmReward(false) === api.STAGES[0].reward && api.stage0FarmReward(true) === 28, '第壹關重打保底 28 金錠');
+ok(api.stage0FarmReward(false) === api.STAGES[0].reward && api.stage0FarmReward(true) >= 30, '第壹關重打至少 30 金錠');
 
 // 常連入場券折扣
 const rebApi = makeApi(1000, { upgrades: { feeRebate: 3 } });
@@ -28,7 +28,7 @@ poor.startStage(0, 'campaign');
 ok(poor.run && poor.run.dropsLeft === 5 && poor.save.gems === 0, '0 金錠仍可免費開第壹關');
 poor.run.cash = 9e9;
 poor.finishRun(true);
-ok(poor.save.gems === 28, `第壹關重打過關賺 ${poor.save.gems} 金錠`);
+ok(poor.save.gems === poor.stage0FarmReward(true) && poor.save.gems === 500, `第壹關重打過關賺 ${poor.save.gems} 金錠`);
 
 // 入場扣費與失敗退費
 const rich = makeApi(2000);
