@@ -145,6 +145,18 @@
   // 第四章的塗壁、貓又、經凜々從這天起加入（各自另一條亂數，之前的日期不變）
   const CH4_DAILY_FROM = '2026-12-08';
 
+  // 12 月中補的 23 種妖術：這天起加入每日急件（之前的日期維持原題目）
+  const NEW23_DAILY_FROM = '2026-12-17';
+  const NEW_SMALL = ['gangi', 'tanukibayashi', 'hakuzosu', 'narikama', 'biwabokuboku', 'ungaikyo', 'tenjoname', 'kurabokko', 'yamawaro',
+    'shiranui', 'funayurei', 'gaki', 'ubume', 'kyokotsu', 'inugami', 'hakutaku', 'futakuchi'];
+  const NEW_MID = ['shin', 'kasha', 'omukade', 'mikoshi', 'yamauba', 'nue'];
+  const SMALL_BOARD_DULL = ['tenjoname', 'mikoshi']; // 在 6×6 上妖術常派不上用場
+  /** 這個盤面放得下、妖術也有得想的新妖怪 */
+  const fitsBoard = (id, size) => {
+    const rule = (root.KekkaiSolver || require('./solver.js')).YOKAI_RULES[id];
+    return size >= Math.max(rule.minSize || 0, SMALL_BOARD_DULL.includes(id) ? 7 : 0);
+  };
+
   /** 第四章妖怪：單妖時依序擲骰，塗壁、貓又各約 6%，經凜々（2×2）約 5% */
   function pickCh4(key, current, allowBig) {
     const tries = [['nurikabe', 0.06, false], ['nekomata', 0.06, false], ['kyorinrin', 0.05, true]];
@@ -189,6 +201,14 @@
     }
     if (!yokaiId2 && yokaiId !== 'jorogumo' && yokaiId !== 'rokurokubi' && dateKey >= CH4_DAILY_FROM) {
       yokaiId = pickCh4('kekkai-daily-ch4:' + dateKey, yokaiId, true);
+    }
+    // 新妖術：單妖的日子有一半由牠們出場
+    if (!yokaiId2 && dateKey >= NEW23_DAILY_FROM) {
+      const newRng = createRng(hashSeed(`kekkai-daily-new23:${dateKey}`));
+      if (newRng() < 0.5) {
+        const pool = NEW_SMALL.concat(NEW_MID).filter((id) => fitsBoard(id, size));
+        yokaiId = pool[Math.floor(newRng() * pool.length)];
+      }
     }
     // 結緣符：約四成的日子有 1～2 組（同樣用另一條亂數）
     const linkRng = createRng(hashSeed(`kekkai-daily-links:${dateKey}`));
@@ -272,20 +292,25 @@
   const NIGHT_BOSS = ['tamamo', 'shuten', 'gashadokuro', 'orochi', 'ibaraki', 'otakemaru'];
 
   /**
-   * 夜巡第 stage 夜。opts：tier 幾更、route 'main'／'easy'／'hard'、roll 換過幾次籤、avoid 這一趟剛遇過的妖怪。
+   * 夜巡第 stage 夜。opts：tier 幾更、route 'main'／'easy'／'hard'、roll 換過幾次籤、avoid 這一趟剛遇過的妖怪、
+   * pool 妖怪名單版本（2＝含 12 月中補的新妖術；出發時記在存檔裡，進行中的舊夜巡不會換題）。
    * 險路三選一：雙妖同陣、盤面大一圈、符紙更少。
    */
   function buildNightLevel(runSeed, stage, opts = {}) {
     const tier = opts.tier || 1;
     const route = opts.route || 'main';
     const avoid = new Set(opts.avoid || []);
+    const more = opts.pool >= 2;
+    const allSmall = more ? NIGHT_SMALL.concat(NEW_SMALL) : NIGHT_SMALL;
+    const allMid = more ? NIGHT_MID.concat(NEW_MID) : NIGHT_MID;
+    const fit = (list, size) => list.filter((id) => !(NEW_SMALL.includes(id) || NEW_MID.includes(id)) || fitsBoard(id, size));
     for (let retry = 0; retry < 12; retry++) {
       const key = `kekkai-night-lv:${runSeed}:${stage}:${route}:${opts.roll || 0}:${tier}${retry ? `:r${retry}` : ''}`;
       const rng = createRng(hashSeed(key));
       const cfg = endlessConfig(stage);
       // 岔路兩邊的妖怪分開抽：同一份名單打散後，平路拿單數、險路拿雙數，不會兩邊都是同一隻
       const sideRng = createRng(hashSeed(`kekkai-night-side:${runSeed}:${stage}:${opts.roll || 0}`));
-      const side = new Map(NIGHT_SMALL.concat(NIGHT_MID).map((id) => [id, sideRng()]).sort((x, y) => x[1] - y[1]).map(([id], i) => [id, i % 2]));
+      const side = new Map(allSmall.concat(allMid).map((id) => [id, sideRng()]).sort((x, y) => x[1] - y[1]).map(([id], i) => [id, i % 2]));
       const pickFrom = (list) => {
         const mine = route === 'main' ? list : list.filter((id) => side.get(id) === (route === 'hard' ? 1 : 0));
         const fresh = (mine.length ? mine : list).filter((id) => !avoid.has(id));
@@ -323,7 +348,7 @@
       } else if (hardKind === 'pair' || (route === 'main' && stage >= 6 && rng() < 0.3)) {
         [cfg.yokaiId, cfg.yokaiId2] = Generator.pickPair(rng);
       } else {
-        cfg.yokaiId = pickFrom(cfg.rows >= 6 && rng() < 0.4 ? NIGHT_MID : NIGHT_SMALL);
+        cfg.yokaiId = pickFrom(fit(cfg.rows >= 6 && rng() < 0.4 ? allMid : allSmall, cfg.rows));
       }
       const level = Generator.generatePuzzle(rng, cfg);
       if (!level) continue;
