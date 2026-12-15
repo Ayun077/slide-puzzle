@@ -123,7 +123,6 @@
       if (img) {
         ctx.save();
         ctx.translate(CARD_W / 2, y + h / 2);
-        if (!isSafe) ctx.rotate(Math.PI);
         ctx.drawImage(img, -cw / 2, -ch / 2, cw, ch);
         ctx.restore();
       }

@@ -779,8 +779,8 @@ const PENTACLES_CASES = [
       1: {
         title: "免費的沙發",
         ask: "他怎麼把沙發載回家？",
-        decoys: ["塞一半進後座，開著車門走", "綁在車尾，一路拖回家"],
-        truthLabel: "放上車頂，兩個人伸手壓著",
+        decoys: ["塞一半進後座，車門開著當作通風", "綁在車尾拖回家，順便幫沙發磨腳皮"],
+        truthLabel: "放上車頂，兩個人伸手出去當安全帶",
         sceneHint: { bg: "highway", caption: "巷口路邊・雙人沙發架在無行李架轎車頂", actorX: 0.45, crowdCount: 1 },
         text: "有人免費送一張雙人皮沙發，條件是半小時內搬走。叫貨車要一千五，而他只有朋友的一台轎車。",
         choices: [
@@ -801,8 +801,8 @@ const PENTACLES_CASES = [
       2: {
         title: "再兩個出口就到家",
         ask: "沙發快壓不住了，他怎麼辦？",
-        decoys: ["爬上車頂，整個人坐在沙發上", "叫朋友左右蛇行，把風甩開"],
-        truthLabel: "身體探出車窗壓，叫朋友開快點",
+        decoys: ["爬上車頂坐在沙發上，順便看風景", "叫朋友左右蛇行，把風搞糊塗"],
+        truthLabel: "探出車窗壓住，叫朋友開快點早點到",
         sceneHint: { bg: "highway", caption: "高架道路・兩人伸手壓著沙發", actorX: 0.54, crowdCount: 1 },
         text: "朋友開車上了快速道路，時速六十。他伸手壓著車頂的沙發，但風一直把沙發掀起來。",
         choices: [

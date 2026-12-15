@@ -50,7 +50,7 @@
   function frame(inner) {
     return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img">
       <rect width="${W}" height="${H}" fill="${PAPER}"/>
-      ${inner}
+      <svg x="4" y="4" width="${W - 8}" height="${H - 8}" viewBox="4 4 ${W - 8} ${H - 8}" overflow="hidden">${inner}</svg>
       <rect x="4" y="4" width="${W - 8}" height="${H - 8}" fill="none" stroke="${INK}" stroke-width="4"/>
       <rect x="10" y="10" width="${W - 20}" height="${H - 20}" fill="none" stroke="${INK}" stroke-width="1"/>
     </svg>`;
@@ -58,6 +58,10 @@
 
   // ---- 人物：粗墨線＋一條刻出來的白線 ----
   const POSES = {
+    push: { head: [8, -50], limbs: [[[6, -42], [-6, -22]], [[-6, -22], [-18, 0]], [[-6, -22], [4, -12], [-2, 0]], [[5, -39], [22, -36]], [[4, -35], [22, -28]]] },
+    sit: { head: [0, -38], limbs: [[[0, -30], [0, -8]], [[0, -8], [15, -10], [17, 0]], [[0, -8], [12, -6], [10, 0]], [[0, -26], [12, -16]], [[0, -26], [-8, -12]]] },
+    drink: { head: [0, -56], limbs: [[[0, -48], [0, -26]], [[0, -26], [-6, 0]], [[0, -26], [6, 0]], [[0, -44], [-7, -30]], [[0, -44], [15, -46], [11, -57]]] },
+    dive: { head: [0, -56], limbs: [[[0, -48], [0, -24]], [[0, -24], [-3, 4]], [[0, -24], [4, 4]], [[0, -45], [-5, -72]], [[0, -45], [5, -72]]] },
     panic: { head: [0, -56], limbs: [[[0, -48], [0, -26]], [[0, -26], [-8, 0]], [[0, -26], [8, 0]], [[0, -44], [-11, -52], [-13, -66]], [[0, -44], [11, -52], [13, -66]]] },
     fly: { head: [0, -56], limbs: [[[0, -48], [0, -26]], [[0, -26], [-13, -6]], [[0, -26], [12, -4]], [[0, -44], [-18, -54]], [[0, -44], [18, -56]]] },
     stand: { head: [0, -56], limbs: [[[0, -48], [0, -26]], [[0, -26], [-6, 0]], [[0, -26], [6, 0]], [[0, -44], [-6, -30]], [[0, -44], [6, -30]]] },
@@ -317,7 +321,7 @@
     return s;
   }
   const cardFrame = (inner) =>
-    `<svg viewBox="0 0 ${CW} ${CH}" xmlns="http://www.w3.org/2000/svg"><rect width="${CW}" height="${CH}" fill="${PAPER}"/>${inner}` +
+    `<svg viewBox="0 0 ${CW} ${CH}" xmlns="http://www.w3.org/2000/svg"><rect width="${CW}" height="${CH}" fill="${PAPER}"/><svg x="4" y="4" width="${CW - 8}" height="${CH - 8}" viewBox="4 4 ${CW - 8} ${CH - 8}" overflow="hidden">${inner}</svg>` +
     `<rect x="3" y="3" width="${CW - 6}" height="${CH - 6}" fill="none" stroke="${INK}" stroke-width="6"/><rect x="9.5" y="9.5" width="${CW - 19}" height="${CH - 19}" fill="none" stroke="${INK}" stroke-width="1.4"/></svg>`;
 
   const CARDS = {
@@ -379,5 +383,12 @@
     return Boolean(SCENES[`${caseId}:${nodeId}`]);
   }
 
-  global.WoodcutArt = { render, has, renderCard, inkify };
+  // 各花色的版畫放在 woodcut-*.js，透過 register 掛進來
+  function register(scenes, cards) {
+    Object.assign(SCENES, scenes);
+    Object.assign(CARDS, cards);
+  }
+  const kit = { PAPER, INK, RED, W, H, G, CW, CH, P, line, at, skyHatch, plankWall, sun, ground, floorBoards, person, lamp, bench, car, buildings, wind, zz, burst, droppedPhone, rays, cardHatch, cardGround, POSES };
+
+  global.WoodcutArt = { render, has, renderCard, inkify, register, kit };
 })(window);

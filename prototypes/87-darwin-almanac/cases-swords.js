@@ -779,8 +779,8 @@ const SWORDS_CASES = [
       1: {
         title: "安全氣囊挑戰",
         ask: "答應之前，他先做了什麼？",
-        decoys: ["自己碰電線，試試電有多強", "耳朵貼上去，聽裡面的聲音"],
-        truthLabel: "走過去，摸摸氣囊和接線",
+        decoys: ["自己先碰一下電線，看電新不新鮮", "耳朵貼上去聽，問它準備好了沒"],
+        truthLabel: "走過去摸一摸，判定它是一顆枕頭",
         sceneHint: { bg: "workshop", caption: "修車廠空地・拆下的安全氣囊正接電線", actorX: 0.45, crowdCount: 3 },
         text: "修車廠員工從報廢車拆下一顆安全氣囊，接好電線，一通電就會彈開。同事打賭：「誰敢試試它的威力，宵夜我們請！」",
         choices: [
@@ -801,8 +801,8 @@ const SWORDS_CASES = [
       2: {
         title: "準備通電",
         ask: "通電那一刻，他在做什麼？",
-        decoys: ["把臉湊近氣囊拍特寫", "用雙手把氣囊壓住"],
-        truthLabel: "盤腿坐在氣囊上",
+        decoys: ["把臉湊上去，幫氣囊拍一張特寫", "用雙手壓住它，跟氣囊比腕力"],
+        truthLabel: "盤腿坐在上面，像在等飛毯起飛",
         sceneHint: { bg: "workshop", caption: "車廠鐵皮屋下・同事拿著電線準備搭接", actorX: 0.55, crowdCount: 3 },
         text: "氣囊底下墊好了三層棉被，同事拿著電線等他一聲令下，大家的手機都在錄影。",
         choices: [
