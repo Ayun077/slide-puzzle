@@ -3369,5 +3369,7 @@
  "<strong>0</strong>：它四邊都沒有線，旁邊的格子跟它一樣，通常全都不圈。": "<strong>0</strong>: no line on any side, so its neighbors match it. Usually none of them are circled.",
  "<strong>角落的 3</strong>：一定要圈，不圈湊不到 3 條。": "<strong>A 3 in a corner</strong>: always circle it. Otherwise it can't reach 3 lines.",
  "<strong>角落的 1</strong>：一定不圈，圈了至少 2 條。": "<strong>A 1 in a corner</strong>: never circle it. Circling gives it at least 2 lines.",
- "還是看不出來，就按「天眼通」，它會說明原因。": "Still stuck? Tap Third Eye and it will explain the next step."
+ "還是看不出來，就按「天眼通」，它會說明原因。": "Still stuck? Tap Third Eye and it will explain the next step.",
+ "點我一下看看。摸頭、戳肚子、碰尾巴，反應都不一樣。": "Go on, tap me. Head, belly, tail: I react differently to each.",
+ "摸我、餵我零食，羈絆就會升級。點左上角發亮的牌子看看。": "Pets and treats raise our bond. Tap the glowing tag up there."
 }
