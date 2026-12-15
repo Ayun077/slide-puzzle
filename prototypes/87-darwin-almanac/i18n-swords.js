@@ -1354,7 +1354,7 @@
             title: "The Black Umbrella",
             ask: "After saying yes, what came first?",
             decoys: ["Borrow a second one, for balance", "Drop the umbrella first to see if it's hurt"],
-            truthLabel: "Open it, stand on the sill, pick a landing spot",
+            truthLabel: "Look down from the third floor at the gasping crowd",
             desc: "In a dorm, roommates put up 2,000: it goes to whoever jumps from the third floor with this big black umbrella. A crowd waits below with phones out.",
             caption: "Third-floor sill / Crowd below aiming phone cameras upward",
             choices: [
@@ -1420,7 +1420,7 @@
             title: "三階の黒い傘",
             ask: "引き受けて、まず何をした？",
             decoys: ["もう一本借りる。左右にあれば釣り合う", "先に傘だけ落とし、けがをしないか見た"],
-            truthLabel: "傘を開いて窓台に立ち、着地点を目測した",
+            truthLabel: "三階から、どよめく人だかりを見下ろした",
             desc: "学生寮で、ルームメイトが二千元を出し合った。この大きな黒い傘を差して三階から飛んだ者がもらえる。下には撮影待ちの人だかり。",
             caption: "3階の窓枠・下の寮生たちがスマホを構えて見上げる",
             choices: [

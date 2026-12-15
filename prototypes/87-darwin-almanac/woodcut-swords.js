@@ -23,7 +23,7 @@
     return s;
   }
   const house = (x, gy = G) => rect(x, gy - 58, 70, 58, PAPER, 2.5) + poly([[x - 8, gy - 56], [x + 35, gy - 88], [x + 78, gy - 56]]) + rect(x + 10, gy - 44, 16, 16) + rect(x + 42, gy - 36, 16, 36);
-  const canyon = () => poly([[8, 8], [70, 8], [58, 50], [74, 92], [60, 134], [8, 134]]) + [[[16, 30], [54, 26]], [[14, 60], [56, 64]], [[16, 96], [64, 92]]].map((l) => line(l, 1.6, PAPER)).join("");
+  const canyon = () => (K.tall ? poly([[8, K.SKY], [52, K.SKY], [76, -150], [56, -96], [82, -40], [70, 9], [8, 9]]) + [[[14, -180], [58, -186]], [[16, -120], [58, -112]], [[14, -60], [66, -56]]].map((l) => line(l, 1.6, PAPER)).join("") : "") + poly([[8, 8], [70, 8], [58, 50], [74, 92], [60, 134], [8, 134]]) + [[[16, 30], [54, 26]], [[14, 60], [56, 64]], [[16, 96], [64, 92]]].map((l) => line(l, 1.6, PAPER)).join("");
   const signal = (x) => line([[x, G], [x, 22]], 6) + rect(x - 9, 18, 18, 34, INK) + circ(x, 27, 5, RED, 1.5) + circ(x, 43, 4, PAPER);
   // 從車窗探出的人：頭、肩、相機
 const leaner = (x, y, far = false) => {
@@ -35,6 +35,11 @@ const leaner = (x, y, far = false) => {
   // 電梯剖面：lift = 轎廂地板高度
   function shaft(lift = 112) {
     let s = rect(8, 8, 352 - 8, 144, PAPER) + skyHatch(8, 30);
+    if (K.tall) { // 大樓往上多三層
+      s = rect(0, K.SKY, 360, 372, PAPER) + [-196, -126, -56, 14].map((y) => rect(8, y, 100, 8) + rect(242, y, 110, 8)).join("") + rect(106, K.SKY, 8, 230) + rect(236, K.SKY, 8, 230) + line([[175, K.SKY], [175, 10]], 3) + line([[181, K.SKY], [181, 10]], 3);
+      [-170, -100, -30].forEach((y) => (s += [24, 62, 262, 304].map((x) => rect(x, y, 26, 30, PAPER, 2.5) + line([[x + 13, y], [x + 13, y + 30]], 1.6)).join("")));
+      for (let y = K.SKY + 10; y < 14; y += 12) s += line([[115, y], [119, y]], 2) + line([[231, y], [235, y]], 2);
+    }
     s += rect(8, 84, 106, 8) + rect(8, G, 106, 12) + rect(236, 84, 116, 8) + rect(236, G, 116, 12) + rect(106, 8, 8, 144) + rect(236, 8, 8, 144);
     s += rect(232, 34, 14, 50, PAPER) + rect(232, 94, 14, 46, PAPER);
     s += line([[175, 8], [175, lift - 62]], 3) + line([[181, 8], [181, lift - 62]], 3) + rect(122, lift - 62, 106, 68, PAPER, 5) + rect(118, lift - 64, 114, 7) + rect(118, lift + 2, 114, 8);
@@ -72,7 +77,7 @@ const leaner = (x, y, far = false) => {
   const rebar = (x0, y0, x1, y1) => line([[x0, y0], [x1, y1]], 4.5, INK) + line([[x0, y0], [x1, y1]], 1.8, RED);
 
   // 三樓窗台
-  const dorm = () => skyHatch(8, 70) + rect(8, 12, 92, G - 12) + ground() + [0, 1, 2, 3].map((f) => [0, 1, 2].map((i) => rect(18 + i * 27, 18 + f * 32, 15, 17, PAPER)).join("")).join("") + rect(100, 92, 38, 6);
+  const dorm = () => skyHatch(8, 70) + rect(8, 12, 92, G - 12) + K.towerTop() + ground() + [0, 1, 2, 3].map((f) => [0, 1, 2].map((i) => rect(18 + i * 27, 18 + f * 32, 15, 17, PAPER)).join("")).join("") + rect(100, 92, 38, 6);
   const target = (x, gy = G) => line([[x, gy], [x, gy - 40]], 4) + circ(x, gy - 62, 25, PAPER, 3) + ring(x, gy - 62, 16, 3, INK) + circ(x, gy - 62, 7, RED, 2);
   const umbrella = (x, y, k = 1, flip = false) => at(x, y, k, line([[0, -2], [0, -42]], 3) + (flip
     ? path("M0 -38 Q-22 -42 -36 -66 Q-30 -56 -20 -60 Q-14 -50 0 -56 Q14 -50 20 -60 Q30 -56 36 -66 Q22 -42 0 -38 Z", RED, 2.5)
@@ -89,7 +94,7 @@ const leaner = (x, y, far = false) => {
   // 離心機
   const spin = (x, gy = G, lid = 0) => rect(x - 40, gy - 48, 80, 48) + rect(x - 30, gy - 38, 26, 12, RED, 1.5) + [8, 18, 28].map((d) => circ(x + d, gy - 32, 3, PAPER)).join("") + [0, 1, 2].map((i) => line([[x - 30, gy - 18 + i * 6], [x + 30, gy - 18 + i * 6]], 1.4, PAPER)).join("") + rot(lid, x + 38, gy - 50, path(`M${x - 40} ${gy - 50} Q${x - 36} ${gy - 66} ${x} ${gy - 66} Q${x + 36} ${gy - 66} ${x + 40} ${gy - 50} Z`, INK, 2, PAPER));
   const shelf = (x, y) => rect(x, y, 70, 4) + [8, 24, 40, 54].map((d, i) => (i % 2 ? poly([[x + d - 6, y], [x + d, y - 16], [x + d + 6, y]]) : rect(x + d - 4, y - 14, 8, 14))).join("");
-  const lab = () => skyHatch(8, 44) + floorBoards() + shelf(24, 56) + shelf(266, 56);
+  const lab = () => (K.tall ? [-176, -60].map((y) => rect(0, y, 360, 5)).join("") + [[24, -2], [266, -2], [24, -74], [145, -74], [266, -74]].map(([x, y]) => shelf(x, y)).join("") + line([[190, K.SKY], [190, -34]], 1.8) + poly([[160, -18], [176, -36], [204, -36], [220, -18]]) + [[166, -10, 154, 2], [190, -10, 190, 4], [214, -10, 226, 2]].map(([a, b, c, d]) => line([[a, b], [c, d]], 1.6)).join("") : skyHatch(8, 44)) + floorBoards() + shelf(24, 56) + shelf(266, 56);
   const balloon = (x, y, k = 1) => at(x, y, k, path("M-34 -44 Q-38 -92 0 -94 Q38 -92 34 -44 Q26 -18 9 -8 L-9 -8 Q-26 -18 -34 -44 Z", RED, 3) + path("M0 -94 Q-22 -60 -4 -8 M0 -94 Q22 -60 4 -8", "none", 2.4) + line([[-35, -52], [35, -52]], 2.4) + line([[-8, -8], [-8, 4]], 2) + line([[8, -8], [8, 4]], 2) + rect(-10, 4, 20, 13));
   const cloud = (x, y) => path(`M${x} ${y} q4 -12 16 -8 q8 -10 18 0 q12 -2 12 8 Z`, PAPER, 2);
   const night = (x = 300) => skyHatch(8, 100) + moon(x, 38);
@@ -106,7 +111,7 @@ const leaner = (x, y, far = false) => {
     "s02_mower_hedge:step2": () => skyHatch() + sun(60, 38, 16) + ground() + hedge(228, 124, 84) + person(112, "push") + person(196, "push", { flip: true }) + mower(154, 100, 0.9, -6),
     "s02_mower_hedge:end": () => skyHatch() + sun(60, 38, 16) + ground() + hedge(196, 70, 84) + hedge(266, 84, 104) + person(146, "panic") + burst(158, 92, 30, 15, 11, PAPER) + mower(162, 84, 0.95, -118) + person(60, "panic"),
 
-    "s03_train_head_out:step1": () => rect(8, 8, 344, 144) + [24, 136, 248].map((x) => rect(x, 24, 88, 62, PAPER) + poly([[x, 86], [x, 58], [x + 22, 40], [x + 46, 66], [x + 66, 46], [x + 88, 70], [x + 88, 86]])).join("") + line([[146, 34], [172, 78]], 2.5, PAPER) + line([[156, 30], [186, 80]], 1.5, PAPER) + [[64, "phone"], [178, "stand"], [292, "phone"]].map(([x, p]) => at(0, 0, 1, person(x, p, { ground: 146 }).split(INK).join("#z").split(PAPER).join(INK).split("#z").join(PAPER))).join(""),
+    "s03_train_head_out:step1": () => (K.tall ? rect(0, K.SKY, 360, 372) + [-20, -60].map((y) => line([[0, y], [360, y]], 3, PAPER)).join("") + [[30, 44, 26], [84, 30, 22], [150, 52, 28], [232, 36, 20], [290, 46, 26]].map(([x, w, h], i) => rect(x, -22 - h, w, h, i === 2 ? RED : PAPER, 2)).join("") + [40, 100, 160, 220, 280, 330].map((x) => line([[x, -18], [x, -9]], 2.5, PAPER) + ring(x, -3, 6, 2.5)).join("") + [-100, -112].map((y) => line([[0, y], [360, y]], 1.4, PAPER)).join("") + [60, 180, 300].map((x) => rect(x - 26, -92, 52, 9, PAPER)).join("") : "") + rect(8, 8, 344, 144) + [24, 136, 248].map((x) => rect(x, 24, 88, 62, PAPER) + poly([[x, 86], [x, 58], [x + 22, 40], [x + 46, 66], [x + 66, 46], [x + 88, 70], [x + 88, 86]])).join("") + line([[146, 34], [172, 78]], 2.5, PAPER) + line([[156, 30], [186, 80]], 1.5, PAPER) + [[64, "phone"], [178, "stand"], [292, "phone"]].map(([x, p]) => at(0, 0, 1, person(x, p, { ground: 146 }).split(INK).join("#z").split(PAPER).join(INK).split("#z").join(PAPER))).join(""),
     "s03_train_head_out:step2": () => skyHatch(8, 70) + canyon() + rails() + train(130) + leaner(188, 78),
     "s03_train_head_out:end": () => skyHatch(8, 70) + canyon() + rails() + train(150) + leaner(208, 78, true) + signal(170) + burst(184, 68, 26, 13, 10, PAPER) + droppedPhone(112, 110, 40),
 
@@ -175,7 +180,5 @@ const leaner = (x, y, far = false) => {
     s20_balloon_wrist: () => cardHatch(16, 150) + cloud(14, 60) + cloud(106, 92) + balloon(80, 118, 1.1) + line([[80, 136], [86, 148], [82, 156]], 2.6) + at(80, 186, 0.62, person(0, "panic", { ground: 0 })) + pines([22, 38, 122, 140], 191, 18),
   };
 
-  // 給倒推玩法共用的零件
-  Object.assign(K, { gun, tire, oak, bough, chainsaw, umbrella, night });
   global.WoodcutArt.register(S, C);
 })(window);

@@ -2960,3 +2960,68 @@ html[lang="ja"] .intro-sub { font-size: 14px; }
   #playView .choice-list { gap: 9px; }
   #playView .play-controls { margin-top: 10px; }
 }
+
+/* ==========================================================================
+   2026-12-15：題目頁「滿版版畫」。圖吃掉剩下的高度，下緣像被刻刀挖開；選項不加框
+   ========================================================================== */
+#playView.is-full { display: flex; flex-direction: column; padding: 0; background: #1b140e; --paper: #ede1c6; }
+.is-full .narrative-card { display: contents; }
+.is-full .stage-frame {
+  order: 1; flex: 1000 1 0; min-height: 130px; max-height: calc(min(100vw, 430px) * 0.92);
+  aspect-ratio: auto; margin: 0; border: 0; box-shadow: none; cursor: default;
+}
+.is-full .stage-frame::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 20px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 20' preserveAspectRatio='none'%3E%3Cpath d='M0 20V12L24 5 52 13 88 3 120 12 160 6 196 15 232 4 268 13 300 5 338 14 366 5 390 11V20Z' fill='%231b140e'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+.is-full .play-header { order: 2; flex: none; margin: 0; padding: 6px 20px 0; }
+.is-full .play-title-row { flex-wrap: nowrap; align-items: baseline; gap: 10px; }
+.is-full .case-badge { display: none; }
+.is-full .play-case-title { font-size: 13.5px; font-weight: 600; line-height: 1.35; color: var(--accent); }
+.is-full .step-pill { font-family: var(--serif); font-size: 13.5px; color: var(--paper); opacity: 0.75; white-space: nowrap; }
+.is-full .node-title { order: 3; flex: none; display: block; margin: 0; padding: 2px 20px 0; font-size: 26px; font-weight: 700; letter-spacing: 0.05em; line-height: 1.22; color: var(--paper); text-wrap: balance; }
+.is-full .node-title::before, .is-full .node-title::after { content: none; }
+.is-full .node-desc { order: 4; flex: none; padding: 6px 20px 0; font-size: 15px; line-height: 1.58; color: #d8ccb2; text-wrap: pretty; }
+.is-full .node-desc .desc-em { font-size: 1em; color: var(--paper); }
+.is-full .choices-wrap { order: 5; flex: 1 0 auto; display: flex; padding: 12px 20px 0; }
+.is-full .choice-list { flex: 1; gap: 0; }
+.is-full .guess-prompt { flex: none; margin: 0 0 4px; font-size: 18px; line-height: 1.35; }
+.is-full .choice-btn {
+  flex: 1 0 auto; min-height: 48px; max-height: 76px; justify-content: center; padding: 7px 0;
+  border: 0; border-top: 1px solid rgba(237, 225, 198, 0.26); background: none; box-shadow: none; animation: none;
+}
+.is-full .choice-btn:hover:not(:disabled) { transform: none; background: rgba(237, 225, 198, 0.07); }
+.is-full .choice-btn:active:not(:disabled) { transform: translateX(4px); }
+.is-full .choice-idx { width: 24px; height: auto; background: none !important; border: 0 !important; color: var(--accent) !important; font-size: 21px; line-height: 1; }
+.is-full .choice-main { font-size: 17px; font-weight: 700; letter-spacing: 0.02em; color: var(--paper); }
+.is-full .choice-btn.is-guess-miss .choice-main { color: #e0745f; text-decoration: line-through; text-decoration-thickness: 2px; }
+.is-full .choice-btn.is-guess-next { background: var(--accent); width: calc(100% + 40px); margin: 0 -20px; padding-left: 20px; padding-right: 20px; border-top-color: var(--accent); }
+.is-full .choice-btn.is-guess-next:hover:not(:disabled) { background: #e3c272; }
+.is-full .choice-btn.is-guess-next .choice-main,
+.is-full .choice-btn.is-guess-next .choice-idx,
+.is-full .choice-btn.is-guess-next .choice-row::after { color: #1b140e !important; }
+.is-full .choice-btn.is-guess-next .choice-row::after { animation: nextNudge 0.9s ease-in-out infinite; }
+@keyframes nextNudge { 50% { right: -5px; } }
+.is-full .play-controls { order: 6; flex: none; justify-content: space-between; margin: 0 20px; padding: 2px 0 4px; border-top: 1px solid rgba(237, 225, 198, 0.26); }
+.is-full .play-controls .ctrl-btn { flex: none; min-height: 42px; padding: 0 2px; border: 0 !important; box-shadow: none; font-size: 13.5px; color: #c9bda3; }
+/* 頁首浮在畫上：紙色小籤 */
+.play-full .top-bar { position: absolute; inset: 0 0 auto; z-index: 5; border: 0; padding: 10px 12px; pointer-events: none; }
+.play-full .top-bar > * > * { pointer-events: auto; }
+.play-full .brand { display: none; }
+.play-full .top-bar .back-link, .play-full .top-bar .lang-switch, .play-full .top-bar .pill-btn, .play-full .top-bar .icon-btn {
+  background: #ede1c6; color: #1b140e; border: 2px solid #1b140e !important; border-radius: 0; box-shadow: none;
+}
+.play-full .top-bar .back-link { display: grid; place-items: center; width: 34px; height: 32px; padding: 0; }
+.play-full .top-bar .lang-btn { color: #1b140e; }
+.play-full .top-bar .lang-btn.active { background: #1b140e; color: #ede1c6; }
+.play-full .top-bar .count-text { color: #9c2a1a; }
+@media (max-height: 700px) {
+  .is-full .node-title { font-size: 23px; }
+  .is-full .node-desc { font-size: 14.5px; line-height: 1.5; padding-top: 3px; }
+  .is-full .choices-wrap { padding-top: 5px; }
+  .is-full .guess-prompt { font-size: 17px; }
+  .is-full .choice-btn { min-height: 43px; padding: 4px 0; }
+  .is-full .choice-main { font-size: 16px; }
+  .is-full .play-controls .ctrl-btn { min-height: 38px; }
+}
+@media (prefers-reduced-motion: reduce) { .is-full .choice-row::after { animation: none !important; } }

@@ -1056,7 +1056,7 @@ const SWORDS_CASES = [
         title: "三樓的黑雨傘",
         ask: "他答應之後先做了什麼？",
         decoys: ["再借一把傘，左右各一把才會平衡", "先把傘丟下去，看看傘有沒有受傷"],
-        truthLabel: "撐開傘站上窗台，目測降落地點",
+        truthLabel: "望了下三樓驚呼的人群",
         sceneHint: { bg: "roof", caption: "三樓窗台・樓下同學舉著手機仰望", actorX: 0.45, crowdCount: 3 },
         text: "宿舍裡，室友湊了兩千塊打賭：誰敢撐著這把大黑傘從三樓跳下去，錢就是誰的。樓下擠滿等著錄影的人。",
         choices: [

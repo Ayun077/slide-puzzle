@@ -35,6 +35,7 @@
   function rain(n = 34) {
     let s = "";
     for (let i = 0; i < n; i++) { const x = (i * 73) % 350 + 8, y = (i * 41) % 100 + 12; s += line([[x, y], [x - 6, y + 14]], 1.3); }
+    if (K.tall) for (let i = 0; i < n * 3; i++) { const x = (i * 73) % 350 + 8, y = K.SKY + ((i * 41) % 225); s += line([[x, y], [x - 7, y + 17]], 1.7); }
     return s;
   }
 
@@ -94,15 +95,18 @@
   function falls(rock) {
     let s = skyHatch(8, 60) + poly([[8, 46], [70, 44], [104, 52], [112, 70], [88, 78], [78, 110], [84, 152], [8, 152]]);
     [[20, 60, 60, 56], [18, 80, 70, 74], [20, 104, 62, 100], [16, 126, 66, 122]].forEach(([a, b, c, d]) => (s += line([[a, b], [c, d]], 1.5, PAPER)));
+    if (K.tall) s += poly([[8, -84], [46, -78], [56, -30], [74, 47], [8, 47]]) + [-50, -16, 18].map((y) => line([[14, y], [48, y - 6]], 1.5, PAPER)).join("") + poly([[298, -112], [360, -124], [360, 20], [300, 24]]) + poly([[250, -106], [302, -106], [302, 24], [250, 24]], PAPER, 2) + [0, 1, 2, 3, 4, 5, 6].map((i) => line([[255 + i * 7, -100 + (i % 3) * 9], [255 + i * 7, 26]], i % 2 ? 2.6 : 1.2)).join("");
     s += poly([[300, 20], [352, 14], [352, 152], [292, 152], [300, 90]]) + poly([[250, 20], [302, 20], [298, 122], [246, 122]], PAPER, 2);
     for (let i = 0; i < 7; i++) s += line([[255 + i * 7, 22 + (i % 2) * 8], [252 + i * 7, 116 - (i % 3) * 8]], i % 2 ? 2.6 : 1.2);
     s += water(120, 84, 296);
     if (rock) s += poly([[140, 152], [150, 136], [176, 130], [206, 134], [222, 152]], PAPER, 2) + line([[158, 142], [176, 138]], 1.6) + line([[186, 142], [204, 146]], 1.6);
     return s;
   }
+  // 滿版時大樓往上多蓋幾層
+  const towerTop = () => (K.tall ? rect(0, -118, 100, 131) + rect(0, -124, 108, 8) + [0, 1, 2, 3].map((f) => [0, 1, 2].map((i) => rect(18 + i * 27, -106 + f * 31, 15, 17, PAPER)).join("")).join("") : "");
   // ---- 四樓陽台 ----
   function flats(hole) {
-    let s = skyHatch(8, 70) + rect(8, 12, 92, G - 12) + ground();
+    let s = skyHatch(8, 70) + rect(8, 12, 92, G - 12) + towerTop() + ground();
     for (let f = 0; f < 4; f++) for (let i = 0; i < 3; i++) s += rect(18 + i * 27, 22 + f * 30, 15, 17, PAPER);
     s += rect(100, 48, 44, 6) + line([[142, 48], [142, 30]], 3) + line([[100, 31], [144, 31]], 3) + [110, 120, 130].map((x) => line([[x, 31], [x, 48]], 1.6)).join("");
     return s;
@@ -167,7 +171,7 @@
   const grass = () => { let s = ground(); for (let x = 16; x < W - 12; x += 13) s += line([[x, G], [x - 2, G - 6]], 2) + line([[x + 3, G], [x + 6, G - 7]], 2); return s; };
 
   // ---- 冰河夜泳 ----
-  const moon = (x, y, r = 15) => circ(x, y, r + 8, PAPER) + circ(x, y, r, RED, 2);
+  const moon = (x, y, r = 15) => K.tall && x ? (K.hasSun = true) && at(Math.min(290, Math.max(66, x)), y - 48, 1.7, circ(0, 0, r + 8, PAPER) + circ(0, 0, r, RED, 1.6)) : circ(x, y, r + 8, PAPER) + circ(x, y, r, RED, 2);
   const floe = (x, y, w = 34) => poly([[x, y], [x + w * 0.3, y - 5], [x + w * 0.8, y - 4], [x + w, y + 1], [x + w * 0.7, y + 5], [x + w * 0.2, y + 5]], PAPER, 2);
   const winter = () => skyHatch(8, 90) + moon(286, 40) + pines([228, 252, 276, 302, 326, 346], 112, 30) + rect(210, 110, 142, 14) + water(120, 90, 352) + poly([[8, 124], [84, 124], [100, 152], [8, 152]]) + line([[10, 124], [84, 124]], 5, PAPER) + line([[8, 121], [86, 121]], 2);
 
@@ -201,11 +205,11 @@
     "c03_rattlesnake_selfie:end": () => skyHatch() + sun(70, 40, 16) + ground() + burst(176, 78, 34, 17, 10, PAPER) + person(146, "panic") + snake(268, G, 1.4, true) + droppedPhone(112, G - 6, 80) + person(40, "panic"),
 
     "c04_train_chicken:step1": () => skyHatch(8, 100) + moon(300, 40) + rails() + person(40, "phone", { ground: 138 }) + person(72, "urge", { ground: 138 }) + person(112, "stand", { ground: 138 }) + [0, 1, 2].map((i) => rect(138 + i * 10, 126, 6, 13)).join(""),
-    "c04_train_chicken:step2": () => skyHatch(8, 100) + poly([[222, 112], [120, 84], [120, 138]], PAPER) + rails() + train(214) + person(44, "urge", { ground: 138 }) + person(136, "stand", { ground: 138 }),
+    "c04_train_chicken:step2": () => skyHatch(8, 100) + (K.tall ? moon(100, 40) : "") + poly([[222, 112], [120, 84], [120, 138]], PAPER) + rails() + train(214) + person(44, "urge", { ground: 138 }) + person(136, "stand", { ground: 138 }),
     "c04_train_chicken:end": () => skyHatch(8, 100) + rails() + train(130) + burst(118, 88, 36, 18, 11, PAPER, 0.2) + rot(-118, 84, 52, person(84, "fly", { ground: 80 })) + person(36, "panic", { ground: 138 }),
 
-    "c05_shallow_dive:step1": () => falls() + mini(124, 120, 0.72, "urge") + mini(152, 124, 0.72, "stand") + mini(178, 126, 0.72, "stand") + circ(206, 34, 14, PAPER) + circ(206, 34, 11, RED, 2),
-    "c05_shallow_dive:step2": () => falls() + mini(94, 52, 0.62, "stand") + mini(178, 126, 0.66, "phone") + mini(204, 126, 0.66, "phone") + mini(230, 126, 0.66, "phone") + circ(206, 34, 14, PAPER) + circ(206, 34, 11, RED, 2),
+    "c05_shallow_dive:step1": () => falls() + mini(124, 120, 0.72, "urge") + mini(152, 124, 0.72, "stand") + mini(178, 126, 0.72, "stand") + (K.tall ? "" : circ(206, 34, 14, PAPER) + circ(206, 34, 11, RED, 2)),
+    "c05_shallow_dive:step2": () => falls() + mini(94, 52, 0.62, "stand") + mini(178, 126, 0.66, "phone") + mini(204, 126, 0.66, "phone") + mini(230, 126, 0.66, "phone") + (K.tall ? "" : circ(206, 34, 14, PAPER) + circ(206, 34, 11, RED, 2)),
     "c05_shallow_dive:end": () => falls(true) + burst(178, 124, 20, 10, 10, PAPER) + line([[178, 122], [177, 98], [166, 76]], 7) + line([[178, 100], [192, 78]], 7) + path("M166 131 l5 -4 l3 5 l6 -4 l4 5", "none", 2, RED) + splash(150, 122, 0.8) + splash(206, 122, 0.8),
 
     "c06_balcony_pool:step1": () => flats() + mini(120, 48, 0.56, "panic") + pool(226) + person(286, "urge", { flip: true }) + person(318, "panic"),
@@ -268,6 +272,6 @@
   };
 
   // 給其他花色共用的零件
-  Object.assign(K, { rot, poly, rect, circ, path, mini, pine, pines, rain, train, rails, flats, moon, disc, grass, garage, rotPerson: (x, y, a, pose) => rot(a, x, y, person(x, pose, { ground: y + 30 })) });
+  Object.assign(K, { towerTop, rot, poly, rect, circ, path, mini, pine, pines, rain, train, rails, flats, moon, disc, grass, garage, rotPerson: (x, y, a, pose) => rot(a, x, y, person(x, pose, { ground: y + 30 })) });
   global.WoodcutArt.register(scenes, cards);
 })(window);

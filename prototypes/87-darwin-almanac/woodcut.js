@@ -10,6 +10,7 @@
   const W = 360;
   const H = 160;
   const G = 140; // 地面
+  const SKY = -220; // 滿版時畫面往上長到這裡（kit.tall）
 
   const P = (pts) => pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
   const line = (pts, w = 2, c = INK) =>
@@ -18,18 +19,36 @@
   // ---- 背景 ----
   function skyHatch(top = 8, bottom = 112) {
     let s = "";
+    if (kit.tall) {
+      for (let y = SKY; y < Math.min(top, 8); y += 5) s += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="${INK}" stroke-width="${(1.5 + (1.3 * (8 - y)) / 228).toFixed(2)}"/>`;
+      s += "<!--sun-->";
+      s += kit.tall % 2 ? bigCloud(210, -118, 1.1) + bigCloud(-10, -168, 1.4) : bigCloud(20, -122, 1.2) + bigCloud(236, -172, 1.3);
+    }
     for (let y = top; y < bottom; y += 5) {
       s += `<line x1="8" y1="${y}" x2="${W - 8}" y2="${y}" stroke="${INK}" stroke-width="${y < top + 40 ? 1.5 : 0.8}"/>`;
     }
     return s;
   }
+  const bigCloud = (x, y, k) =>
+    at(x, y, k, `<path d="M0 0 C-4 -12 10 -18 20 -13 C26 -28 50 -28 56 -15 C66 -24 86 -18 86 -7 C96 -8 102 -2 100 4 L4 4 Z" fill="${PAPER}" stroke="${INK}" stroke-width="2.2"/>` +
+      line([[18, -4], [44, -4]], 1.2) + line([[54, -8], [78, -8]], 1.2) + line([[30, -14], [46, -16]], 1.2));
   function plankWall(top = 8, bottom = G) {
+    if (kit.tall && top === 8) top = SKY;
     let s = `<rect x="8" y="${top}" width="${W - 16}" height="${bottom - top}" fill="${PAPER}"/>`;
     for (let x = 14; x < W - 8; x += 16) s += `<line x1="${x}" y1="${top}" x2="${x}" y2="${bottom}" stroke="${INK}" stroke-width="1.1"/>`;
     for (let x = 14; x < W - 8; x += 16) s += `<line x1="${x + 7}" y1="${top + 10 + (x % 32)}" x2="${x + 7}" y2="${top + 22 + (x % 32)}" stroke="${INK}" stroke-width=".6"/>`;
+    // 牆高了就釘兩道橫木
+    if (top === SKY) s += [-150, -64].map((y) => `<rect x="0" y="${y}" width="${W}" height="11" fill="${INK}"/>` + line([[8, y + 4], [W - 8, y + 4]], 1.1, PAPER)).join("");
     return s;
   }
   function sun(cx, cy, r = 18) {
+    if (kit.tall && cx) {
+      kit.tall = 0; // 內層照原尺寸畫
+      kit.hasSun = true;
+      const big = at(Math.min(286, Math.max(74, cx)), cy - 46, 1.5, sun(0, 0, r));
+      kit.tall = 1;
+      return big;
+    }
     let s = `<circle cx="${cx}" cy="${cy}" r="${r + 24}" fill="${PAPER}"/>`;
     for (let i = 0; i < 20; i++) {
       const a = (i / 20) * Math.PI * 2;
@@ -39,11 +58,13 @@
   }
   function ground(path) {
     let s = `<path d="${path || `M8 ${G} L${W - 8} ${G} L${W - 8} ${H - 8} L8 ${H - 8} Z`}" fill="${INK}"/>`;
+    if (kit.tall) return s;
     for (let x = 14; x < W - 12; x += 9) s += `<path d="M${x} ${G + 8} l3 -5 l3 5" fill="none" stroke="${PAPER}" stroke-width="1.1"/>`;
     return s;
   }
   function floorBoards() {
     let s = `<rect x="8" y="${G}" width="${W - 16}" height="${H - 8 - G}" fill="${INK}"/>`;
+    if (kit.tall) return s;
     for (let x = 20; x < W - 10; x += 26) s += `<line x1="${x}" y1="${G + 3}" x2="${x - 6}" y2="${H - 10}" stroke="${PAPER}" stroke-width="1"/>`;
     return s;
   }
@@ -144,7 +165,7 @@
       line([[x + 12, G - h + 3], [x + w - 12, G - h + 3]], 1, PAPER);
   }
   function lamp(x) {
-    return line([[x, 8], [x, 30]], 1.5) + `<path d="M${x - 12} 40 L${x - 6} 30 L${x + 6} 30 L${x + 12} 40 Z" fill="${INK}"/>` +
+    return line([[x, kit.tall ? SKY : 8], [x, 30]], 1.5) + `<path d="M${x - 12} 40 L${x - 6} 30 L${x + 6} 30 L${x + 12} 40 Z" fill="${INK}"/>` +
       line([[x - 18, 46], [x - 26, 54]], 1.2) + line([[x, 46], [x, 56]], 1.2) + line([[x + 18, 46], [x + 26, 54]], 1.2);
   }
   function battery(x) {
@@ -188,7 +209,8 @@
   }
   function buildings() {
     let s = "";
-    [[14, 52, 40], [58, 70, 34], [96, 44, 46], [146, 62, 30], [180, 38, 52], [236, 56, 36], [276, 46, 44], [324, 64, 28]].forEach(([x, top, w]) => {
+    [[14, 52, 40], [58, 70, 34], [96, 44, 46], [146, 62, 30], [180, 38, 52], [236, 56, 36], [276, 46, 44], [324, 64, 28]].forEach(([x, top, w], i) => {
+      if (kit.tall) top -= 70 + ((i * 37) % 60);
       s += `<rect x="${x}" y="${top}" width="${w}" height="${G - top}" fill="${PAPER}" stroke="${INK}" stroke-width="2"/>`;
       for (let wy = top + 8; wy < G - 12; wy += 12) for (let wx = x + 6; wx < x + w - 6; wx += 10) s += `<rect x="${wx}" y="${wy}" width="4" height="5" fill="${INK}"/>`;
     });
@@ -371,9 +393,21 @@
     return cardFrame(`<g opacity=".38">${cardHatch(16, 186)}</g><g fill="none" stroke-linecap="round" stroke-linejoin="round">${inner}</g>`);
   }
 
-  function render(caseId, nodeId) {
+  const SUN_X = { c04_train_chicken: 120, c05_shallow_dive: 160, c06_balcony_pool: 250, c07_septic_phone: 74, c09_stop_rolling_car: 120, c11_glacier_crevasse: 110, c15_scuba_tree: 220, s05_jet_intake_hat: 90, s10_woodchipper_bar: 90, s12_barrel_peek: 170, s13_umbrella_jump: 240, s20_balloon_wrist: 90, p07_roof_sofa: 90 };
+  // tall：滿版用，不加框、上方多出一大片天空或牆面；畫面貼齊底部，高度不夠就裁掉天空
+  function render(caseId, nodeId, opt = {}) {
     const fn = SCENES[`${caseId}:${nodeId}`];
-    return fn ? frame(fn()) : null;
+    if (!fn) return null;
+    if (!opt.tall) return frame(fn());
+    const seed = 1 + (caseId.length % 2);
+    kit.tall = seed;
+    kit.hasSun = false;
+    let inner = fn();
+    kit.tall = seed;
+    // 原圖沒有太陽的戶外場景，天空拉高後補一顆，免得上半部空白
+    if (!kit.hasSun) inner = inner.replace("<!--sun-->", sun(SUN_X[caseId] || 280, 2, 18));
+    kit.tall = 0;
+    return `<svg viewBox="8 ${SKY} ${W - 16} ${H - 8 - SKY}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax slice" role="img"><rect x="0" y="${SKY}" width="${W}" height="${H - SKY}" fill="${PAPER}"/>${inner}</svg>`;
   }
   function has(caseId, nodeId) {
     return Boolean(SCENES[`${caseId}:${nodeId}`]);
@@ -384,7 +418,7 @@
     Object.assign(SCENES, scenes);
     Object.assign(CARDS, cards);
   }
-  const kit = { PAPER, INK, RED, W, H, G, CW, CH, P, line, at, skyHatch, plankWall, sun, ground, floorBoards, person, lamp, bench, car, buildings, wind, zz, burst, droppedPhone, rays, cardHatch, cardGround, POSES };
+  const kit = { tall: 0, SKY, PAPER, INK, RED, W, H, G, CW, CH, P, line, at, skyHatch, plankWall, sun, ground, floorBoards, person, lamp, bench, car, buildings, wind, zz, burst, droppedPhone, rays, cardHatch, cardGround, POSES };
 
   global.WoodcutArt = { render, has, renderCard, inkify, register, kit };
 })(window);
