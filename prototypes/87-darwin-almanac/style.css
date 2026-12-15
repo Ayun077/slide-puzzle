@@ -2946,3 +2946,7 @@ html[lang="ja"] .intro-sub { font-size: 14px; }
 /* 猜中成績小標（取代正逆位） */
 .guess-chip { display: inline-block; padding: 2px 8px; border: 1px solid var(--accent); color: var(--accent); font-family: var(--serif); font-size: 12px; font-weight: 700; white-space: nowrap; }
 .tarot-top .guess-chip { padding: 0 4px; font-size: 10px; line-height: 13px; }
+
+/* 結語：首頁標語下一句、結局成績下一句 */
+.intro-epigraph { margin: 14px auto 0; white-space: pre-line; font-family: var(--serif); font-size: 14px; line-height: 1.7; color: var(--text-main); opacity: .82; text-align: center; text-wrap: balance; }
+.sync-note { font-family: var(--serif); font-size: 15px; line-height: 1.7; color: var(--text-main); text-wrap: balance; }

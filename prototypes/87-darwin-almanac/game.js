@@ -337,6 +337,8 @@ function applyI18nUI() {
   const introBack = document.querySelector(".intro-back-link");
   if (introTitle) introTitle.textContent = I18N.t("introTitle");
   if (introSub) introSub.textContent = I18N.t("introSub");
+  const introEpigraph = document.getElementById("introEpigraph");
+  if (introEpigraph) introEpigraph.textContent = I18N.t("introEpigraph");
   if (introPremise) introPremise.innerHTML = I18N.t("introPremise").replace(/\n/g, "<br />");
   const introDarwinLabel = document.getElementById("introDarwinLabel");
   const introDarwinBody = document.getElementById("introDarwinBody");
@@ -1001,6 +1003,15 @@ function undoStep() {
   renderPlayNode();
 }
 
+// 結局的結語：同一案固定同一句；都市傳說沒有真人，只用最後一句
+const CLOSING_COUNT = 4;
+function closingLine(ending) {
+  let n = CLOSING_COUNT - 1;
+  if (ending.category === "winner") n = Math.floor(Number(String(ending.id).replace(/\D/g, "")) / 3) % CLOSING_COUNT;
+  else if (ending.category !== "legend") return "";
+  return typeof I18N !== "undefined" ? I18N.t(`closing_${n}`) : "";
+}
+
 function showEnding(endingId) {
   const rawEnding = ENDINGS[endingId];
   if (!rawEnding) return;
@@ -1046,7 +1057,7 @@ function showEnding(endingId) {
     dom.syncBanner.className = `sync-banner sync-${status}`;
     const marks = state.guess.log.map((ok) => `<i class="tally ${ok ? "is-hit" : "is-miss"}"></i>`).join("");
     dom.syncLabel.innerHTML = `${marks}<span>${tr("guessSyncLabel", { hits, total })}</span>`;
-    dom.syncNote.textContent = tr(hits === total ? "guessNote_all" : hits > 0 ? "guessNote_some" : "guessNote_none");
+    dom.syncNote.textContent = closingLine(rawEnding);
     const prev = state.guessBest[rawCase.id];
     if (!prev || hits > prev.hits) {
       state.guessBest[rawCase.id] = { hits, total };

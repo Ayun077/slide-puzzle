@@ -27,6 +27,11 @@
       introLatin: "CODEX DARWINIANUS",
       introTitle: "達爾文牌冊",
       introSub: "他們的一小步，人類的一大步",
+      introEpigraph: "人一出生就無知。\n要一直蠢下去，可得非常努力。",
+      closing_0: "他就是非常努力的那種人。他把自己從人類基因庫裡刪掉，把未來留給了我們。",
+      closing_1: "笑完請鼓掌。天擇理論，終於有人拿自己驗證。",
+      closing_2: "向這位「生命導論」初級班的退學生致敬。這組基因，不會進入下一個世紀。",
+      closing_3: "他進化成功了。",
       introPremise: "三個蠢選項，只有一個真的發生過。",
       introDarwinLabel: "關於這本牌冊",
       introDarwinBody: "牌冊收錄的案例改編自新聞報導、事故紀錄與網路流傳的荒誕軼聞，人物與細節經過戲劇化改寫；其中也混著幾則被當成真事轉傳的都市傳說——分辨真假，同樣是牌冊的一部分。",
@@ -78,9 +83,6 @@
       freeExploreBtn: "抽牌進場 →",
       guessPrompt: "當年那位，選了哪一個？",
       guessSyncLabel: "猜中 {hits}/{total}",
-      guessNote_all: "你的腦迴路跟當年那位完全同步。這不太算稱讚。",
-      guessNote_some: "差一點就跟上當年的腦迴路了。",
-      guessNote_none: "你還是太正常了——當年那位比你想的更敢。",
       guessBest: "最佳猜中 {hits}/{total}"
     },
     en: {
@@ -88,6 +90,11 @@
       introLatin: "CODEX DARWINIANUS",
       introTitle: "Darwin Codex",
       introSub: "One small step for them, one giant leap for mankind.",
+      introEpigraph: "We are all born ignorant.\nStaying stupid takes real effort.",
+      closing_0: "They made that effort. They deleted themselves from the gene pool and left the future to us.",
+      closing_1: "Laugh, then applaud. Someone finally tested natural selection in person.",
+      closing_2: "A salute to this dropout of Intro to Life. These genes will not be attending the next century.",
+      closing_3: "Evolution complete.",
       introPremise: "Three dumb choices. Only one really happened.",
       introDarwinLabel: "ABOUT THIS CODEX",
       introDarwinBody: "Every case is adapted from news reports, accident records and absurd tales that spread online, with people and details dramatized. A few are urban legends long mistaken for fact—telling which is which is part of the codex.",
@@ -139,9 +146,6 @@
       freeExploreBtn: "Draw a Card →",
       guessPrompt: "Which one did they really pick?",
       guessSyncLabel: "{hits} of {total} guessed right",
-      guessNote_all: "Your brain is fully synced with theirs. That is not exactly a compliment.",
-      guessNote_some: "You almost kept up with their train of thought.",
-      guessNote_none: "Still too sensible—they were bolder than you think.",
       guessBest: "Best guess {hits}/{total}"
     },
     ja: {
@@ -149,6 +153,11 @@
       introLatin: "CODEX DARWINIANUS",
       introTitle: "ダーウィン牌冊",
       introSub: "彼らには小さな一歩、人類には大きな飛躍",
+      introEpigraph: "人はみな無知で生まれる。\n愚かであり続けるには、大変な努力がいる。",
+      closing_0: "その努力を惜しまなかった人。自らを人類の遺伝子プールから消し、未来を私たちに残してくれた。",
+      closing_1: "笑ったら拍手を。自然選択説を、ついに自分の体で証明した人がいた。",
+      closing_2: "「生命入門」初級クラスの中退者に敬礼。この遺伝子は、次の世紀には進まない。",
+      closing_3: "進化、成功。",
       introPremise: "愚かな三択。本当に起きたのは一つだけ。",
       introDarwinLabel: "この牌冊について",
       introDarwinBody: "収録された事例は、ニュース報道や事故記録、ネットで広まった奇妙な逸話を脚色したもので、人物や細部は再構成しています。中には実話として拡散した都市伝説も混ざっています——真偽を見抜くことも、この図鑑の一部です。",
@@ -200,9 +209,6 @@
       freeExploreBtn: "カードを引く →",
       guessPrompt: "当時の本人が選んだのは？",
       guessSyncLabel: "正解 {hits}/{total}",
-      guessNote_all: "当時のあの人と思考回路が完全に一致。褒め言葉ではない。",
-      guessNote_some: "あと少しで当時の思考に追いつけた。",
-      guessNote_none: "まだ常識的すぎる——あの人は想像以上に大胆だった。",
       guessBest: "最高正解 {hits}/{total}"
     }
   };
