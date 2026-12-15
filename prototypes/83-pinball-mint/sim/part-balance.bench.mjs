@@ -9,7 +9,7 @@ const ids = process.argv[2].split(',').map(Number);
 const mar = process.argv[3].split(',').map(s => s.split(':'));
 const stars = process.argv[4].split(',').map(Number);
 const N = Number(process.argv[5]);
-const KINDS = ['empty', 'gold', 'split', 'mult', 'piggy', 'magnet', 'recycle', 'gong', 'abacus', 'fan', 'lantern', 'split+gold', 'split+mult', 'split+gong', 'gold+mult', 'gold+abacus'];
+const KINDS = process.env.KINDS ? process.env.KINDS.split(',') : ['empty', 'gold', 'split', 'mult', 'piggy', 'magnet', 'recycle', 'gong', 'abacus', 'fan', 'lantern', 'torii', 'omikuji', 'saisen', 'dohyo', 'split+gold', 'gold+mult'];
 // 風車放最熱的孔、其餘 4 孔裝別的：看風車的連動
 const FX = ['particles', 'popups', 'rings', 'coins', 'pillars'];
 function begin(id, mid) {

@@ -34,7 +34,7 @@ rep('  function openWaveDraft() {', '  function openWaveDraft() { if (globalThis
 rep('  function getWeekConfig(ms) {', '  function getWeekConfig(ms) { const PK = globalThis.__SHOWA_HEADLESS.api && globalThis.__SHOWA_HEADLESS.api.PICK; if (PK) return PK;');
 const combos = Number(process.argv[2] || 60), N = Number(process.argv[3] || 10);
 const api = loadShowaHeadless(G, readFileSync(new URL('index.html', R), 'utf8'), { save: { tutorialDone: true, playerName: 't', clearedStages: [...Array(29).keys()] } });
-const rank = { mult: 9, split: 8, gold: 7, abacus: 6, gong: 6, fan: 5, lantern: 5, piggy: 5, recycle: 3, magnet: 3, plank: 0 };
+const rank = { mult: 9, split: 8, gold: 7, omikuji: 7, abacus: 6, gong: 6, torii: 6, fan: 5, lantern: 5, piggy: 5, saisen: 4, dohyo: 4, recycle: 3, magnet: 3, plank: 0 };
 api.DRAFT = (picks, run, grant, bill) => {
   const sc = p => p.kind === 'relic' ? 8 : p.kind === 'part' ? rank[p.key] : p.kind === 'passive_pins' ? 6 : 7;
   const p = picks.sort((a, b) => sc(b) - sc(a))[0];

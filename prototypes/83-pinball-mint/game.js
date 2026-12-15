@@ -2017,6 +2017,11 @@
     abacus:  { id: 'abacus',  name: '算盤珠夾', nameJa: 'そろばん釘',   nameEn: 'Abacus Pin',    short: '連擊計價', desc: '依彈珠連擊數每擊 +$4 疊加幣值', descJa: '玉の連鎖数に応じ1打 +$4 を加算', descEn: 'Adds +$4 value per ball combo count' },
     fan:     { id: 'fan',     name: '招財團扇', nameJa: '招財うちわ',   nameEn: 'Fortune Fan',   short: '上升氣流', desc: '向上吹飛彈珠再打一輪，幣值 +$20', descJa: '玉を上へ吹き上げ再挑戦、玉価値 +$20', descEn: 'Blows ball upward +$20 value' },
     plank:   { id: 'plank',   name: '導板',     nameJa: '導き板',       nameEn: 'Guide Plank',   short: '改道',    desc: '把珠子導向另一邊，不加錢。再點一次可翻轉', descJa: '玉を反対側へ流す（加算なし）。もう一度タップで反転', descEn: 'A slanted plank that steers balls; adds no value. Tap a placed plank again to flip it' },
+    // 2026-12-15 新增四種（使用者：零件種類太少）。只在單機出現，對戰的零件清單是 VS_ROUND_PARTS
+    torii:   { id: 'torii',   name: '朱鳥居',   nameJa: '朱鳥居',       nameEn: 'Torii Gate',    short: '穿過x1.45', desc: '珠子直接穿過、不反彈，幣值 x1.45（★2 x1.7、★3 x2），每珠一次', descJa: '玉は跳ね返らず通り抜け、玉価値 x1.45（★2 x1.7・★3 x2）、1玉1回', descEn: 'Balls pass straight through for x1.45 value (★2 x1.7, ★3 x2), once per ball' },
+    omikuji: { id: 'omikuji', name: '御神籤',   nameJa: 'おみくじ',     nameEn: 'Omikuji',       short: '抽籤',     desc: '每撞一次抽籤：大吉 幣值 x1.6／吉 +$25／凶 x0.7（升星大吉更多）', descJa: '当たるたびに籤：大吉 玉価値 x1.6／吉 +$25／凶 x0.7（星で大吉が増える）', descEn: 'Draw a fortune each hit: great x1.6 / good +$25 / bad x0.7 (stars add great luck)' },
+    saisen:  { id: 'saisen',  name: '賽錢箱',   nameJa: '賽銭箱',       nameEn: 'Offering Box',  short: '存錢開箱', desc: '每撞一次往箱裡存 $40，有珠子進中央大當才一次領出；過波沒開就歸零', descJa: '当たるたびに $40 を貯め、中央大当りで一気に払い出し。波を越すと没収', descEn: 'Each hit banks $40; a center jackpot pays it all out. Unclaimed money is lost at wave end' },
+    dohyo:   { id: 'dohyo',   name: '土俵',     nameJa: '土俵',         nameEn: 'Sumo Ring',     short: '中央+5', desc: '把珠子往中央推；推過的珠子進中央大當，倍率再 +5（★2 +7、★3 +10）', descJa: '玉を中央へ押し出す。押した玉が中央大当りに入ると倍率 +5（★2 +7・★3 +10）', descEn: 'Shoves the ball toward the center; if it lands in the center jackpot, +5 multiplier (★2 +7, ★3 +10)' },
     lantern: { id: 'lantern', name: '赤提燈',   nameJa: '赤提灯',       nameEn: 'Red Lantern',   short: '點燈蓄熱', desc: '每次撞擊越點越旺，現金加成不斷攀升', descJa: '衝突ごとに灯りが増し、獲得現金が上昇', descEn: 'Heats up each hit for escalating cash' }
   };
 
@@ -3945,6 +3950,39 @@
       [-0.35, 0, 0.35].forEach(ang => {
         c.beginPath(); c.moveTo(0, r * 0.55); c.lineTo(Math.sin(ang) * r * 0.9, -Math.cos(ang) * r * 0.7); c.stroke();
       });
+    } else if (type === 'torii') {
+      // 兩根朱柱＋上下兩道橫樑，中間空著（珠子會穿過）
+      c.strokeStyle = INK; c.lineWidth = 1.6; c.fillStyle = '#c8342b';
+      c.beginPath(); c.moveTo(-r * 1.15, -r * 0.78); c.quadraticCurveTo(0, -r * 1.02, r * 1.15, -r * 0.78); c.lineTo(r * 1.1, -r * 0.55); c.quadraticCurveTo(0, -r * 0.74, -r * 1.1, -r * 0.55); c.closePath(); c.fill(); c.stroke();
+      c.fillRect(-r * 0.82, -r * 0.3, r * 1.64, r * 0.2); c.strokeRect(-r * 0.82, -r * 0.3, r * 1.64, r * 0.2);
+      [-0.62, 0.62].forEach(px => { c.fillRect(px * r - r * 0.13, -r * 0.6, r * 0.26, r * 1.55); c.strokeRect(px * r - r * 0.13, -r * 0.6, r * 0.26, r * 1.55); });
+    } else if (type === 'omikuji') {
+      // 六角籤筒，頂上露一支籤
+      c.fillStyle = '#f3e6cb'; c.strokeStyle = INK; c.lineWidth = 1.6;
+      c.fillRect(-r * 0.12, -r * 1.15, r * 0.24, r * 0.6); c.strokeRect(-r * 0.12, -r * 1.15, r * 0.24, r * 0.6);
+      c.fillStyle = '#a82b24'; c.lineWidth = 2.2;
+      c.beginPath();
+      for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; c.lineTo(Math.cos(a) * r * 0.85, Math.sin(a) * r * 0.85 + r * 0.12); }
+      c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#f5dc8c'; c.font = `900 ${Math.round(r * 0.9)}px "Noto Serif TC", serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('籤', 0, r * 0.16);
+    } else if (type === 'saisen') {
+      // 木箱，上面一排格柵
+      c.fillStyle = '#7a4a22'; c.strokeStyle = INK; c.lineWidth = 2.2;
+      c.beginPath(); c.moveTo(-r * 1.05, -r * 0.45); c.lineTo(r * 1.05, -r * 0.45); c.lineTo(r * 0.9, r * 0.85); c.lineTo(-r * 0.9, r * 0.85); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#3a2212'; c.fillRect(-r * 0.85, -r * 0.45, r * 1.7, r * 0.42);
+      c.strokeStyle = '#d4a23c'; c.lineWidth = 1.4;
+      for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(i * r * 0.34, -r * 0.45); c.lineTo(i * r * 0.34, -r * 0.03); c.stroke(); }
+      c.fillStyle = '#f5dc8c'; c.font = `900 ${Math.round(r * 0.62)}px "Noto Serif TC", serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('賽錢', 0, r * 0.42);
+    } else if (type === 'dohyo') {
+      // 土色圓台＋草繩圈＋兩道白線
+      c.fillStyle = '#c99a5b'; c.strokeStyle = INK; c.lineWidth = 2.2;
+      c.beginPath(); c.arc(0, 0, r * 1.05, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.strokeStyle = '#e8d6a0'; c.lineWidth = 3;
+      c.beginPath(); c.arc(0, 0, r * 0.72, 0, Math.PI * 2); c.stroke();
+      c.strokeStyle = '#fff8ea'; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(-r * 0.3, -r * 0.18); c.lineTo(-r * 0.3, r * 0.18); c.moveTo(r * 0.3, -r * 0.18); c.lineTo(r * 0.3, r * 0.18); c.stroke();
     } else if (type === 'lantern') {
       c.fillStyle = '#c8342b';
       c.strokeStyle = INK;
@@ -8633,8 +8671,8 @@
 
   // 開局零件（2026-12-15 使用者：「零件太少，每局都長很像」）：第二區起每局隨機抽種類，
   // 至少一種是賺錢主力；偏弱的零件多給 1 個補回來。總數跟以前固定配給一樣
-  const STARTER_MAIN = ['gold', 'mult', 'fan', 'abacus'];
-  const STARTER_WEAK = ['magnet', 'gong', 'lantern', 'piggy', 'recycle'];
+  const STARTER_MAIN = ['gold', 'mult', 'fan', 'abacus', 'omikuji'];
+  const STARTER_WEAK = ['magnet', 'gong', 'lantern', 'piggy', 'recycle', 'saisen', 'dohyo'];
   function drawStarterParts(inv, ch) {
     const [kinds, total] = ch <= 2 ? [2, 4] : ch <= 4 ? [3, 6] : ch <= 6 ? [3, 8] : [4, 10];
     const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -8911,6 +8949,7 @@
       bulwarkUsed: 0,
       rerollsUsed: 0,
       jackpotsHit: 0,
+      saisenPot: 0,
       coachStep: (forceCoach || !save.tutorialDone) ? 1 : 0,
       coachTargetId: null,
       speed: initSpeed,
@@ -14069,6 +14108,7 @@
     const mutTulipBonus = (run.mutator && run.mutator.id === 'tulip_bloom') ? 2 : (run.mutator && run.mutator.id === 'lucky_wind') ? 1 : 0;
     run.wrenchLeft = 1 + (upNow().wrenchUses || 0) + (run.marble.id === 'brass' ? 1 : 0) + craftSetBonus + mutPullBonus + relicLv('kugi_nuki');
     run.pegs.forEach(p => { if (p.pulled) p.pulled = false; }); // 拔掉的細釘下一波復原
+    run.saisenPot = 0;
     run.nudgesLeft = 2 + (upNow().nudgeCap || 0) + relicLv('oni_gawara') + ((run.week && run.week.rule.nudges) || 0);
     if (run.week && run.week.rule.waveParts) weekGiveParts(run.inventory, run.week.rule.waveParts);
     run.edgeSpringsLeft = [upNow().edgeSpring || 0, upNow().edgeSpring || 0];
@@ -14403,6 +14443,19 @@
       // 直接跳過省掉 Math.hypot；結果和原本逐一計算完全相同，伺服器重跑才跑得進時間上限
       if (dx >= minD || dx <= -minD || dy >= minD || dy <= -minD) continue;
       const dist = Math.hypot(dx, dy);
+      if (p.type === 'torii') { // 朱鳥居：不碰撞，第一次穿過才算
+        if (dist < minD && !b.pegHits[p.id]) {
+          b.pegHits[p.id] = 1;
+          b.combos += 1;
+          p.flash = 10;
+          const tm = goldMul(p, p.level === 3 ? 2.0 : p.level === 2 ? 1.7 : 1.45);
+          b.val = Math.min(9999, Math.round(b.val * tm));
+          addPopup(p.x, p.y, `${L('鳥居', '鳥居', 'TORII')} x${tm}`, '#a82b24');
+          sfxBrassPin(b.combos + 4);
+          updatePlayHUD();
+        }
+        continue;
+      }
       if (dist < minD && dist > 0.01) {
         const nx = dx / dist;
         const ny = dy / dist;
@@ -14642,6 +14695,37 @@
             b.val = Math.min(9999, b.val + add);
             addPopup(p.x, p.y, `${L('順風+', '順風+', 'WIND+')}${add}`, '#a82b24');
             sfxPinwheel();
+          } else if (p.type === 'omikuji') {
+            const roll = simRand();
+            const great = p.level === 3 ? 0.42 : p.level === 2 ? 0.36 : 0.30;
+            if (roll < great) {
+              b.val = Math.min(9999, Math.round(b.val * 1.6));
+              addPopup(p.x, p.y, L('大吉 x1.6', '大吉 x1.6', 'GREAT x1.6'), '#a82b24');
+              sfxChinJara();
+            } else if (roll < 0.85) {
+              const add = Math.round(25 * starMul);
+              b.val = Math.min(9999, b.val + add);
+              addPopup(p.x, p.y, `${L('吉', '吉', 'GOOD')} +${add}`, '#1c5e48');
+              sfxBrassPin(b.combos + 2);
+            } else {
+              b.val = Math.max(1, Math.round(b.val * 0.7));
+              addPopup(p.x, p.y, L('凶 x0.7', '凶 x0.7', 'BAD x0.7'), '#5c3419');
+              sfxWoodThud();
+            }
+          } else if (p.type === 'saisen') {
+            const dep = Math.round(40 * starMul);
+            run.saisenPot = (run.saisenPot || 0) + dep;
+            addPopup(p.x, p.y, `${L('存', '貯', 'BANK')} +$${dep}`, '#5c3419');
+            sfxBrassPin(b.combos + 1);
+          } else if (p.type === 'dohyo') {
+            const mid = (22 + CHUTE_X) / 2;
+            // 推力跟離中央多遠成正比，才不會推過頭
+            const k = p.level === 3 ? 2.2 : p.level === 2 ? 1.9 : 1.6;
+            b.vx = (mid - b.x) * k;
+            b.dohyoLv = Math.max(b.dohyoLv || 0, p.level || 1);
+            addRunCash(Math.round(5 * starMul));
+            addPopup(p.x, p.y, L('押し出し', '押し出し', 'PUSH'), '#5c3419');
+            sfxWoodThud();
           } else if (p.type === 'lantern') {
             const gain = Math.round((12 + p.charge) * starMul);
             p.charge = Math.min(90, p.charge + 6);
@@ -15183,8 +15267,19 @@
               addPopup(b.x, H - 96, L(`霓虹+x${neonAdd}`, `ネオン+x${neonAdd}`, `NEON+x${neonAdd}`), '#b02d6e');
             }
           }
+          if (slotIdx === 2 && run.saisenPot > 0) { // 賽錢箱：中央大當一次領出
+            const pot = run.saisenPot;
+            run.saisenPot = 0;
+            addRunCash(pot);
+            addPopup(b.x, H - 132, `${L('賽錢箱 +$', '賽銭箱 +$', 'OFFERING +$')}${pot}`, '#a82b24');
+          }
           if (slotIdx === 2) {
             run.jackpotsHit += 1;
+            if (b.dohyoLv) { // 土俵推過的珠子進中央：倍率再加
+              const dAdd = b.dohyoLv === 3 ? 10 : b.dohyoLv === 2 ? 7 : 5;
+              mult += dAdd;
+              addPopup(b.x, H - 118, `${L('土俵', '土俵', 'SUMO')} +x${dAdd}`, '#5c3419');
+            }
             const fmLv = relicLv('fuku_mallet');
             if (fmLv > 0) mult += (fmLv === 3 ? 7 : fmLv === 2 ? 4 : 2);
             if (run.tulipOpen > 0) {
@@ -15706,6 +15801,16 @@
         ctx.restore();
       }
       drawShowaPeg(ctx, p.type, p.x, p.y, rad, th, p.hits, p.spin, hasStock, p.level || 1, p.dir || 1);
+      if (p.type === 'saisen' && run.saisenPot > 0) {
+        ctx.save();
+        ctx.font = '900 12px "Noto Serif TC", serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255, 248, 234, 0.95)';
+        ctx.strokeText(`$${run.saisenPot}`, p.x, p.y + p.r + 6);
+        ctx.fillStyle = '#a82b24';
+        ctx.fillText(`$${run.saisenPot}`, p.x, p.y + p.r + 6);
+        ctx.restore();
+      }
       if (p.lucky) {
         const lPulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.008);
         ctx.save();
