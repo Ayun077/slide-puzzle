@@ -8317,3 +8317,94 @@ body, [data-fuda="fd_shiro"] { --fuda-bg: #f6ecd2; --fuda-ink: #17100d; --fuda-l
 [data-fuda="fd_kuro"] .fuda:not(.liar) ~ .clue-text.on-fuda.clue-error { fill: #ff6a5e; }
 .shop-fuda, .shop-preview-fuda, #shrineOverlay .shop-fuda { border: 2px solid var(--fuda-line); border-radius: 1px 2px 7px 1px; font-family: inherit; font-weight: 700; font-size: 18px; }
 .shop-fuda::before, .shop-preview-fuda::before { left: 0; right: 0; top: 0; height: 5px; background: #c83c32; border-bottom: 1px solid var(--fuda-line); opacity: 1; }
+
+/* =========================================================
+   2026-12-15：主頁與關卡的面板統一成線稿——粗黑手繪框、直角、和紙底
+   （跟圖鑑、事務所、彈窗同一套 assets/ink）
+   ========================================================= */
+.app-shell, .home-screen {
+  --inkk: #07080f;
+  --hand: "LXGW WenKai TC", "DFKai-SB", var(--font-serif);
+  --ink-line: url(assets/ink/line.webp) 20 / 5px stretch;
+  --ink-paper: #faf1d8 url(assets/ink/paper_lt.webp?v=3) 0 0 / 256px padding-box;
+}
+/* 和紙面板：妖術、結案列、繼續委託、每日急件 */
+.app-shell .yokai-rule-bar,
+.app-shell .victory-bar,
+.home-screen .home-next,
+#homeModeRow .fuda-btn, #homeModeRow .fuda-btn:hover {
+  border: 5px solid transparent;
+  border-image: var(--ink-line);
+  border-radius: 0;
+  background: var(--ink-paper);
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.45);
+}
+.app-shell .yokai-rule-bar::before,
+.app-shell .victory-bar::before,
+.home-screen .home-next::before { width: 7px; border-right: 2.5px solid var(--inkk); background: #c83c32; }
+#homeModeRow .fuda-btn::before { display: none; }
+.app-shell .yokai-rule-bar { padding: 6px 9px 6px 16px; }
+.app-shell .victory-bar { padding: 8px 10px 10px 18px; }
+.home-screen .home-next { padding: 7px 12px 7px 17px; }
+/* 夜色面板：墨丸對話、夜巡 */
+.app-shell .cat-dialogue-bar,
+#homeModeRow .night-btn, #homeModeRow .night-btn:hover {
+  border: 5px solid transparent;
+  border-image: var(--ink-line);
+  border-radius: 0;
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.45);
+}
+.app-shell .cat-dialogue-bar { background: #2d3459 padding-box; }
+#homeModeRow .night-btn, #homeModeRow .night-btn:hover {
+  background: radial-gradient(circle at 84% 22%, #fff2c8 0 9px, transparent 10px), #2d3459 padding-box;
+}
+#homeModeRow .night-btn .fb-tag { border: 2px solid var(--inkk); background: #f1ead8; color: var(--inkk); }
+.app-shell .cat-avatar { box-shadow: 0 0 0 2.5px var(--inkk); }
+.app-shell .cat-badge { border: 2px solid var(--inkk); border-radius: 0; background: #d9a53c; color: var(--inkk); font-weight: 700; }
+/* 小章、標籤：黑框直角 */
+.app-shell .yokai-rule-bar .yokai-rule-badge,
+#homeModeRow .fuda-btn .fb-tag { border: 2px solid var(--inkk); background: #c83c32; color: #fff6e6; font-family: var(--hand); }
+.app-shell .yokai-rule-state.ok { border: 2px solid #c83c32; border-radius: 0; background: #fff6ea; }
+.app-shell .yokai-rule-state.pending { border: 1.5px dashed var(--inkk); border-radius: 0; }
+.app-shell .victory-bar-banner { color: #b8232c; font-family: var(--hand); font-size: 15px; }
+.home-screen .home-next-title { font-family: var(--hand); }
+.home-screen .home-next-thumb { border: 2.5px solid var(--inkk); box-shadow: none; }
+/* 按鈕：黑框直角 */
+.app-shell .victory-bar .act-btn,
+.app-shell .victory-bar .next-inline-btn,
+.app-shell .stage-shelf .act-btn.cast-btn,
+.app-shell .stage-shelf .act-btn.cast-btn.loop-ready,
+.app-shell .stage-shelf .act-btn.hint-btn,
+.app-shell .tool-chip,
+.app-shell .brush-switch {
+  border: 4px solid transparent !important;
+  border-image: url(assets/ink/line.webp) 20 / 4px stretch !important;
+  border-radius: 0 !important;
+  background-clip: padding-box;
+}
+.app-shell .victory-bar .act-btn { background: #fffaf0 padding-box; font-family: var(--hand); font-size: 15px; }
+.app-shell .victory-bar .next-inline-btn { background: #c83c32 padding-box; color: #fff6e6; font-family: var(--hand); font-size: 16px; box-shadow: none; }
+.app-shell .stage-shelf .act-btn.cast-btn,
+.app-shell .stage-shelf .act-btn.cast-btn.loop-ready { background: #fffaf0 padding-box; color: #c83c32; font-family: var(--hand); box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5); }
+.app-shell .stage-shelf .act-btn.cast-btn.seal-ready,
+.app-shell .stage-shelf .act-btn.cast-btn.loop-ready.seal-ready { background: #c83c32 padding-box; color: #fff6e6; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5), 0 0 18px rgba(230, 57, 70, 0.7); }
+.app-shell .stage-shelf .act-btn.hint-btn { background: #8c5f37 url(assets/ink/plank_lt.webp?v=3) 50% 50% / 100% 100% padding-box; color: #faf1d8; font-family: var(--hand); box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5); }
+.app-shell .stage-shelf .act-btn.hint-btn small { color: #ffe3a8; }
+.app-shell .brush-switch { background: #2d3459 padding-box; box-shadow: none; }
+.app-shell .brush-switch .bs-btn { color: #cfd5ee; font-family: var(--hand); }
+.app-shell .brush-switch .bs-btn + .bs-btn { border-left: 2px solid var(--inkk); }
+.app-shell .brush-switch .bs-btn.is-on { background: #f1ead8; color: var(--inkk); box-shadow: none; }
+.app-shell .tool-chip { background: #d9a53c padding-box; color: var(--inkk); box-shadow: none; font-family: var(--hand); }
+.app-shell .tool-chip.is-guarded { box-shadow: 0 0 0 2px #c83c32, 0 0 10px rgba(230, 57, 70, 0.5); }
+.app-shell .seal-chk { border: 1.5px dashed rgba(207, 213, 238, 0.55); color: #cfd5ee; font-family: var(--hand); }
+.app-shell .seal-chk.ok { border: 2px solid var(--inkk); background: #f1ead8; color: #b8232c; }
+/* 主頁上方：稱號與勾玉 */
+.home-screen .home-magatama-pill { border: 3px solid transparent; border-image: url(assets/ink/line.webp) 20 / 3px stretch; border-radius: 0; background: #2d3459 padding-box; color: #f1ead8; }
+.home-screen .home-rank-badge { font-family: var(--hand); }
+#homeModeRow .daily-btn { padding: 6px 8px 4px; }
+#homeModeRow .fuda-btn { padding-top: 7px; }
+#homeModeRow .fb-name, #homeModeRow .fb-sub { max-width: calc(100% - 44px); }
+#homeModeRow .fb-stamp { right: 40px; top: 6px; }
+#homeModeRow .fb-img { right: -4px; bottom: -2px; }
+#homeModeRow .fb-lamps { left: 7px; right: 7px; bottom: 6px; gap: 8px; }
+#homeModeRow .fb-lamps small { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
