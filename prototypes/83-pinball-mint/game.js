@@ -2280,7 +2280,8 @@
   function marbleLv(id) { return clampMarbleLv((save.marbleLv || {})[id]); }
   // 升到 toLv 要幾顆金錠：Lv.3 是 Lv.2 的三倍以上
   function marbleUpCost(m, toLv) {
-    const base = m.gift ? 1200 : (m.price || 0);
+    // 研磨加成每顆都一樣，便宜珠子以前研磨也便宜（陰陽珠升三級 1,760 錠），底價至少照 1,200 算
+    const base = Math.max(1200, m.gift ? 1200 : (m.price || 0));
     if (toLv <= 1) return Math.round(base * 0.25) + 80;
     if (toLv === 2) return Math.round(base * 0.6) + 200;
     return Math.round(base * 2) + 1000;
@@ -2462,7 +2463,9 @@
     c.restore();
   }
   function upgradeCost(u, lv) {
-    return Math.round(u.baseCost * Math.pow(1.65, lv));
+    // 2026-12-15 使用者嫌便宜：全改滿從約 8,400 錠調到約 20,500 錠（每級 x2、底價 x2），
+    // 以前打到第 18 關的首通獎勵就夠全部改滿；已經買的等級不退不收
+    return Math.round(u.baseCost * 2 * Math.pow(2, lv));
   }
 
   const STAGE_ENTRY_FEES = [
