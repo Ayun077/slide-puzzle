@@ -3470,11 +3470,8 @@ html[data-lang="en"] .brass-tabs.bottom-tabs .b-tab.active, html[data-lang="ja"]
 .parlor-cta-row { display: flex; gap: 6px; align-items: stretch; }
 .parlor-cta-row .parlor-plunger-cta { flex: 1; min-width: 0; }
 .parlor-cta-row .parlor-list-btn { flex: 0 0 auto; width: auto; padding: 3px 10px; font-size: 11px; line-height: 1.2; }
-.stake-toggle-btn { flex: 0 0 auto; width: auto; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 4px 8px; font-size: 11.5px; font-weight: 800; color: #3a2618; background: #efe0bf; border-color: #8a6d4b; line-height: 1.15; }
-.stake-toggle-btn small { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; }
-.stake-toggle-btn.on { color: #fff8ea; background: linear-gradient(180deg, #c8342b, #961e18); border-color: #5a120e; }
-.region-stake-bar { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
-.region-stake-bar .stake-toggle-btn { flex-direction: row; gap: 6px; padding: 5px 12px; width: 100%; }
+.low-gems-banner { grid-column: 1 / -1; padding: 7px 10px; font-size: 12px; font-weight: 800; color: #7a1e18; background: #fde9d6; border: 2px solid #b8332a; border-radius: 6px; text-align: center; }
+.stage-go small.short { color: #ffd480; }
 .parlor-quest-btn.hot { border-color: var(--crimson); color: var(--crimson); background: #fff5db; }
 .parlor-mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .parlor-mode-card {
@@ -4248,6 +4245,16 @@ html[data-lang="en"] .end-stamp.long { font-size: 15px; }
 
 /* 彈珠盒 */
 .mbox { display: flex; flex-direction: column; padding: 9px; background: var(--wood-back) center / cover, #4a2614; border: 3px solid #1d110a; border-radius: 6px; box-shadow: inset 0 0 0 2px #8c621d; }
+.mbox-rack { margin-bottom: 8px; padding: 7px 8px; background: rgba(24, 12, 6, 0.72); border: 2px solid #8c621d; border-radius: 5px; }
+.mbox-rack-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; font-size: 11.5px; font-weight: 800; color: #f3dfb8; }
+.mbox-mix-badge { flex: 0 0 auto; padding: 2px 7px; border-radius: 10px; font-size: 11px; color: #d8c6a4; background: #2d1b10; border: 1px solid #6e4e1e; }
+.mbox-mix-badge.on { color: #241912; background: #f5d878; border-color: #160e0a; }
+.mbox-slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.mbox-slot { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px; background: #26140b; border: 2px solid #6e4e1e; border-radius: 5px; color: #f7ebd2; font-family: var(--font-display); cursor: pointer; position: relative; min-width: 0; }
+.mbox-slot em { position: absolute; top: 2px; left: 4px; font-style: normal; font-size: 10px; font-weight: 900; color: #e8c778; }
+.mbox-slot canvas { width: 32px; height: 32px; }
+.mbox-slot span { font-size: 10.5px; font-weight: 800; line-height: 1.15; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mbox-slot.sel { background: #3f2110; border-color: #f5d878; box-shadow: 0 0 0 1px #160e0a, 0 0 8px rgba(245, 216, 120, 0.55); }
 .mbox-stage { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 8px; color: #241912; background: #f7ebd2; border: 2px solid #160e0a; border-radius: 4px; box-shadow: inset 0 0 0 1px #d9ae55, 0 4px 0 #160e0a; overflow: hidden; }
 .mbox-cushion { width: 112px; height: 112px; display: grid; place-items: center; overflow: hidden; border-radius: 12px; border: 2px solid #160e0a; background: radial-gradient(circle at 50% 46%, #3d0d0a 0 34%, #8e2620 58%, #a83a30 74%, #741c17); box-shadow: inset 0 0 0 2px #d9ae55, inset 0 0 16px rgba(0, 0, 0, 0.5); }
 .mbox-cushion canvas { width: 100px; height: 100px; filter: drop-shadow(0 6px 5px rgba(0, 0, 0, 0.55)); }
@@ -4690,8 +4697,8 @@ html[data-lang="en"] .look-plate .name-title { letter-spacing: 0; }
 }
 .parlor-plunger-cta.hero-big .cta-title { font-weight: 900; letter-spacing: 0.03em; }
 .parlor-plunger-cta.hero-big .cta-fee { font-size: 11.5px; padding: 2px 8px; margin-left: 2px; }
+.parlor-plunger-cta.hero-big.low-gems { background: linear-gradient(180deg, #9a6620, #6f4610); border-color: #3a2408; }
 .parlor-sub-cta { display: flex; gap: 6px; align-items: stretch; }
-.parlor-sub-cta .stake-toggle-btn,
 .parlor-sub-cta .parlor-list-btn {
   flex: 1 1 0; min-height: 30px; border-radius: 8px;
   flex-direction: row; gap: 6px; padding: 3px 10px; font-size: 12px;

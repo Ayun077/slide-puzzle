@@ -216,6 +216,7 @@
       gems: 80,
       unlockedMarbles: ['brass'],
       equippedMarble: 'brass',
+      marbleRack: ['brass', 'brass', 'brass', 'brass', 'brass'],
       marbleLv: {},
       mainCharms: [],
       unlockedThemes: ['showa'],
@@ -2159,6 +2160,65 @@
   function mainCharmVal(id) { return run && run.mainCharms && run.mainCharms.includes(id) ? MAIN_CHARMS[id].val : null; }
   function marbleById(id) { return MARBLES.find(m => m.id === id) || GIFT_MARBLES.find(m => m.id === id); }
 
+  // ---- 5 珠混裝彈匣（固定順序 ①→⑤ 循環；高階珠每種最多 1 顆，其餘以開元方孔錢補位）----
+  const MARBLE_RACK_SIZE = 5;
+  let marbleRackSlot = 0;
+  function normalizeMarbleRack(rack, unlocked, fallbackId) {
+    const own = new Set(Array.isArray(unlocked) ? unlocked : ['brass']);
+    own.add('brass');
+    const seen = new Set();
+    const out = [];
+    const src = Array.isArray(rack) && rack.length === MARBLE_RACK_SIZE
+      ? rack
+      : [fallbackId || 'brass', 'brass', 'brass', 'brass', 'brass'];
+    for (let i = 0; i < MARBLE_RACK_SIZE; i++) {
+      let id = src[i];
+      if (!id || !own.has(id) || !marbleById(id) || (id !== 'brass' && seen.has(id))) {
+        id = 'brass';
+      }
+      if (id !== 'brass') seen.add(id);
+      out.push(id);
+    }
+    return out;
+  }
+  function getMarbleRack() {
+    save.marbleRack = normalizeMarbleRack(save.marbleRack, save.unlockedMarbles, save.equippedMarble);
+    return save.marbleRack;
+  }
+  function setRackSlot(idx, id) {
+    const rack = getMarbleRack().slice();
+    if (idx < 0 || idx >= MARBLE_RACK_SIZE) return rack;
+    if (id !== 'brass') {
+      const own = save.unlockedMarbles || ['brass'];
+      if (!own.includes(id) || !marbleById(id)) return rack;
+      const oldIdx = rack.indexOf(id);
+      if (oldIdx >= 0 && oldIdx !== idx) {
+        rack[oldIdx] = rack[idx] || 'brass';
+      }
+    }
+    rack[idx] = id;
+    save.marbleRack = normalizeMarbleRack(rack, save.unlockedMarbles, save.equippedMarble);
+    save.equippedMarble = save.marbleRack.find(x => x !== 'brass') || 'brass';
+    return save.marbleRack;
+  }
+  function rackMixBonus(rackIds) {
+    const uniq = new Set((rackIds || []).filter(Boolean)).size;
+    return Math.max(0, (uniq - 1) * 2);
+  }
+  function activeMarbleRack(mode, singleMarble) {
+    if (mode === 'daily' || mode === 'weekly' || mode === 'versus' || (run && run.isLoanerMarble)) {
+      const m = tunedMarble(singleMarble || MARBLES[0]);
+      return [m, m, m, m, m];
+    }
+    return getMarbleRack().map(id => tunedMarble(marbleById(id) || MARBLES[0]));
+  }
+  function nextLaunchMarble(offset = 0) {
+    if (!run) return tunedMarble(marbleById(save.equippedMarble) || MARBLES[0]);
+    const rack = run.marbleRack && run.marbleRack.length ? run.marbleRack : [run.marble];
+    const idx = ((run.launchIdx || 0) + offset) % rack.length;
+    return rack[idx] || run.marble;
+  }
+
   // ---- 彈珠研磨（2026-12-13 使用者拍板：從 0 級開始、最多 3 級，用在主線闖關）----
   // Lv.1、Lv.2 是小補；Lv.3 很貴，但一次把初值、每擊加給、底袋倍率和落袋幣值全部拉上去
   const MARBLE_LV_MAX = 3;
@@ -2214,7 +2274,7 @@
     { id: 'magnetField',   name: '磁場增幅',   nameJa: '磁界増幅',     nameEn: 'Magnet Boost',   max: 2, baseCost: 170, desc: '吸金磁石牽引半徑與吸力提升（每級 +26px），更易聚珠生金', descJa: '招財磁石の吸引範囲 +26px ＆吸引力アップ', descEn: '+26px Gold Magnet pull radius & strength per Lv' },
     { id: 'tulipOpening',  name: '花見先開',   nameJa: '花見先開き',   nameEn: 'Pre-Open Tulip', max: 2, baseCost: 190, desc: '每波開局預先張開 1 層（Lv2 為 2 層）中央大當花瓣', descJa: '各波開始時に大当り花弁が1枚（Lv2で2枚）開放', descEn: 'Start each wave with 1 (Lv2: 2) tulip petals open' },
     { id: 'discountDraft', name: '熟客折扣',   nameJa: '常連割引',     nameEn: 'Reroll Discount',max: 2, baseCost: 150, desc: '過波補給「重抽費用」每級永久減半並降低後續漲幅', descJa: '補給引き直し費用をLvごとに半額化', descEn: 'Halves wave-draft reroll cost per level' },
-    { id: 'feeRebate',     name: '倍押優待券', nameJa: '倍賭け優待券', nameEn: 'Double-Stake Pass', max: 3, baseCost: 200, desc: '主線倍押門票與無盡入場費永久減免（每級 -10%，最高 -30%）', descJa: '倍賭け料・無尽入場料を永久割引（Lvごとに-10%）', descEn: 'Reduces double-stake wagers & endless fee by 10% per level' }
+    { id: 'feeRebate',     name: '常連入場券', nameJa: '常連入場券',   nameEn: 'Regular Pass',   max: 3, baseCost: 200, desc: '所有關卡入場費永久減免（每級 -10%，最高 -30%）', descJa: '全ステージ入場料を永久割引（Lvごとに-10%）', descEn: 'Reduces all stage entry fees by 10% per level' }
   ];
 
   // ===== 齒輪改造圖示：48 格座標，白圓底畫各項改造的道具 =====
@@ -2351,15 +2411,22 @@
     1180, 1300, 1500
   ];
 
-  function stageEntryFee() {
-    return 0;
-  }
-
-  function stageStakeFee(st) {
+  function stageEntryFee(st) {
     if (!st || st.id === 0) return 0;
     const base = STAGE_ENTRY_FEES[st.id] ?? (40 + st.ch * 120);
     const rebateLv = (save && save.upgrades && save.upgrades.feeRebate) || 0;
     return Math.max(5, Math.round(base * (1 - 0.1 * rebateLv)));
+  }
+
+  function failRefund(fee, wavesCleared, totalWaves, firstTry = false) {
+    if (fee <= 0) return 0;
+    if (firstTry) return Math.round(fee * 0.5);
+    const ratio = 0.25 + 0.35 * Math.min(1, wavesCleared / Math.max(1, totalWaves));
+    return Math.round(fee * ratio);
+  }
+
+  function stage0FarmReward(alreadyCleared) {
+    return alreadyCleared ? 28 : STAGES[0].reward;
   }
 
   function endlessEntryFee() {
@@ -3245,13 +3312,6 @@
         c.fillStyle = col; c.strokeStyle = '#f0d078'; c.lineWidth = 3; c.beginPath(); c.roundRect(x - 50, 36 + p, 100, 90, 8); c.fill(); c.stroke();
         c.drawImage(uiIconCanvas(ic, '#f7ebd2'), x - 32, 49 + p, 64, 64);
       });
-    },
-    stake(c, s) {
-      const t = s % 2.8, on = t > 1.1;
-      c.fillStyle = on ? '#a82b24' : '#3a2113'; c.strokeStyle = '#1a120c'; c.lineWidth = 3;
-      c.beginPath(); c.roundRect(56, 46, 188, 72, 36); c.fill(); c.stroke();
-      fdText(c, on ? L('倍押 ×2', '倍賭け ×2', 'Stake ×2') : L('免費開台', '無料入場', 'Free Play'), 150, 82, 26, '#fff8ea');
-      if (on) fdText(c, L('過關賞金兩倍', '成功で賞金2倍', '2x Win Reward'), 150, 144, 20, '#a82b24');
     }
   };
   const BASIC_PAGES = [
@@ -3261,8 +3321,7 @@
     ['star', '同款疊上去，升到 ★3', '同じ部品を重ねて ★3 まで', 'Stack the same part up to ★3'],
     ['pull', '裝錯可以拆，星星不會少', '外しても星は減らない', 'Pull a part out, keep its stars'],
     ['tulip', '穿過花瓣，中央倍率變高', '花を通ると、中央の倍率アップ', 'Pass the petals: center pays more'],
-    ['gimmick', '點上面的牌子，看這關規則', '上の札で、この台のルール', 'Tap the tags up top for stage rules'],
-    ['stake', '主線免費開台；開啟「倍押 ×2」過關金錠兩倍，失敗沒收押金', '通常台は無料。「倍賭け ×2」で成功時2倍、失敗で没収', 'Campaign is free; toggle Stake ×2 for 2x reward (forfeit on loss)']
+    ['gimmick', '點上面的牌子，看這關規則', '上の札で、この台のルール', 'Tap the tags up top for stage rules']
   ];
   function featureGo(go) {
     if (go === 'play') { // 盤面功能：直接到目前打到的那一區選台
@@ -4739,7 +4798,6 @@
   let codexView = 'quests'; // 手帖懸賞分頁：'quests' 懸賞任務 | 'keepsake' 名物帳
   let hubStageView = 'parlor'; // 'parlor' | 'map' | 'region' | 'challenge' | 'versus'；首頁一律是店面
   let parlorDisplayCh = null;
-let campaignDoubleStake = false;
   let parlorDemoRaf = null;
   let activeVistaFxRafs = [];
   function stopAllVistaFx() {
@@ -5873,10 +5931,8 @@ let campaignDoubleStake = false;
         const fCleared = fStages.filter(st => (save.clearedStages || []).includes(st.id)).length;
         const fConquered = fStages.length > 0 && fCleared >= fStages.length;
         const displayStage = fStages.find(st => isStageUnlocked(st) && !(save.clearedStages || []).includes(st.id)) || fStages[fStages.length - 1] || frontierStage;
-        const fFee = stageStakeFee(displayStage);
-        const canStake = fFee > 0 && save.gems >= fFee;
-        if (!canStake) campaignDoubleStake = false;
-        const useDouble = campaignDoubleStake && canStake;
+        const fFee = stageEntryFee(displayStage);
+        const canAffordNext = save.gems >= fFee;
         const synOk = isMarbleSynergy(displayCh, mObj.id);
         const recoIds = REGION_MARBLE_RECO[displayCh] || [];
         const recoNames = recoIds.map(id => {
@@ -5916,11 +5972,11 @@ let campaignDoubleStake = false;
             </div>
           </div>
           <div class="parlor-counter-row compact">
-            <div class="parlor-counter-item">
+            <div class="parlor-counter-item${featureOn('marbles') ? ' tappable' : ''}" id="parlorMarbleItem">
               <span class="med-ring"><canvas id="parlorMarbleCv" width="26" height="26"></canvas></span>
               <div class="parlor-counter-txt">
-                <strong>${T(mObj, 'name')}</strong>
-                <span>${L('已裝備彈珠', '装備中の玉', 'Equipped')}</span>
+                <strong>${(() => { const rk = getMarbleRack(); const uniq = new Set(rk).size; return uniq > 1 ? L(`混裝 ${uniq} 種珠`, `混装 ${uniq} 種`, `${uniq}-Marble Mix`) : T(mObj, 'name'); })()}</strong>
+                <span>${(() => { const rk = getMarbleRack(); const mb = rackMixBonus(rk); return mb > 0 ? L(`異珠共鳴 +$${mb} · 點擊配裝`, `異珠共鳴 +$${mb} · タップで編成`, `Mix +$${mb} · Tap to edit`) : L('已裝備彈珠', '装備中の玉', 'Equipped'); })()}</span>
               </div>
             </div>
             ${regArtInfo ? `
@@ -5934,19 +5990,27 @@ let campaignDoubleStake = false;
             ` : ''}
           </div>
           <div class="parlor-cta-stack">
-            <button id="parlorPlayBtn" class="enamel-btn primary parlor-plunger-cta hero-big" type="button">
-              <span class="plunger-knob-tag">${displayStage.boss ? L('首領戰', 'ボス戦', 'BOSS') : L('開始', '開始', 'START')}</span>
-              <span class="cta-title">${stageTitle(displayStage)}</span>
-              <small class="cta-fee">${useDouble ? `${L('倍押 ×2', '倍賭け ×2', '×2')} <i class="pu ingot"></i>${fFee}` : L('免費', '無料', 'Free')}</small>
+            <button id="parlorPlayBtn" class="enamel-btn primary parlor-plunger-cta hero-big${canAffordNext ? '' : ' low-gems'}" type="button">
+              <span class="plunger-knob-tag">${!canAffordNext ? L('門票不足', '入場料不足', 'SHORT') : displayStage.boss ? L('首領戰', 'ボス戦', 'BOSS') : L('開始', '開始', 'START')}</span>
+              <span class="cta-title">${canAffordNext ? stageTitle(displayStage) : L('打免費第壹關賺門票', '無料の第壱関で稼ぐ', 'Play Stage 1 (Free)')}</span>
+              <small class="cta-fee">${!canAffordNext ? `${L('需', '要', 'Need')} <i class="pu ingot"></i>${fFee}` : fFee > 0 ? `<i class="pu ingot"></i>${fFee}` : L('免費', '無料', 'Free')}</small>
             </button>
             <div class="parlor-sub-cta">
-              ${fFee > 0 ? `<button id="parlorStakeBtn" class="enamel-btn stake-toggle-btn${useDouble ? ' on' : ''}" type="button" ${canStake ? '' : 'disabled'} title="${L('花金錠倍押，過關賞金 ×2，失敗沒收', '金塊を倍賭け、成功で賞金×2・失敗で没収', 'Stake ingots for ×2 reward; forfeit on loss')}">${L('倍押 ×2', '倍賭け ×2', 'Stake ×2')}<small><i class="pu ingot"></i>${fFee}</small></button>` : ''}
               <button id="parlorRegionBtn" class="enamel-btn secondary parlor-list-btn" type="button">${L('關卡列表', '盤一覧', 'All stages')}</button>
             </div>
           </div>
           ${claimableQ ? `<button id="parlorFarmBtn" class="enamel-btn secondary hot parlor-quest-btn" type="button">${L(`懸賞可領 +${claimableQ.reward} 錠 ›`, `懸賞受取 +${claimableQ.reward} ›`, `Quest reward +${claimableQ.reward} ›`)}</button>` : ''}
         `;
-        drawMarbleShowa(hero.querySelector('#parlorMarbleCv').getContext('2d'), mObj, 13, 13, 10, false);
+        drawMarbleShowa(hero.querySelector('#parlorMarbleCv').getContext('2d'), marbleById(getMarbleRack()[0]) || mObj, 13, 13, 10, false);
+        const pMarbleItem = hero.querySelector('#parlorMarbleItem');
+        if (pMarbleItem && featureOn('marbles')) {
+          pMarbleItem.addEventListener('click', () => {
+            activeTab = 'shop';
+            shopView = 'marbles';
+            renderHub();
+            sfxWoodThud();
+          });
+        }
         const pKsCv = hero.querySelector('#parlorKsCv');
         if (pKsCv && regArtInfo) {
           drawKeepsakeIcon(pKsCv.getContext('2d'), regArtInfo.piece.id, 13, 13, 11, regArtOwned);
@@ -5977,17 +6041,8 @@ let campaignDoubleStake = false;
             renderHub();
           });
         }
-        const stakeBtn = hero.querySelector('#parlorStakeBtn');
-        if (stakeBtn) {
-          stakeBtn.addEventListener('click', () => {
-            campaignDoubleStake = !campaignDoubleStake;
-            sfxWoodThud();
-            if (campaignDoubleStake) walletToast(L('倍押 ×2 已開：過關金錠兩倍，失敗沒收押金', '倍賭け ×2 ON：クリアで2倍、失敗で没収', 'Stake ×2 ON: 2x reward on win, stake lost on loss'));
-            renderHub();
-          });
-        }
         hero.querySelector('#parlorPlayBtn').addEventListener('click', () => {
-          startStage(displayStage.id, 'campaign', false, { doubleStake: useDouble });
+          startStage(canAffordNext ? displayStage.id : 0, 'campaign');
         });
         hero.querySelector('#parlorRegionBtn').addEventListener('click', () => {
           activeChapter = displayCh;
@@ -6187,27 +6242,21 @@ let campaignDoubleStake = false;
         startRegionVistaFx(vistaCard.querySelector('.vista-fx-cv'), activeChapter, `./vista_ch${activeChapter}.webp`);
         hubContent.appendChild(vistaCard);
 
-        if (regionStages.some(st => isStageUnlocked(st) && stageStakeFee(st) > 0)) {
-          const stakeBar = document.createElement('div');
-          stakeBar.className = 'region-stake-bar';
-          stakeBar.innerHTML = `<button id="regionStakeBtn" type="button" class="enamel-btn stake-toggle-btn${campaignDoubleStake ? ' on' : ''}">${L(campaignDoubleStake ? '倍押 ×2：開（過關賞金兩倍）' : '倍押 ×2：關（點擊開啟）', campaignDoubleStake ? '倍賭け ×2：ON（成功時2倍）' : '倍賭け ×2：OFF', campaignDoubleStake ? 'Double Stake ×2: ON' : 'Double Stake ×2: OFF')}</button>`;
-          stakeBar.querySelector('#regionStakeBtn').addEventListener('click', () => {
-            campaignDoubleStake = !campaignDoubleStake;
-            sfxWoodThud();
-            if (campaignDoubleStake) walletToast(L('倍押 ×2 已開：過關金錠兩倍，失敗沒收押金', '倍賭け ×2 ON：クリアで2倍、失敗で没収', 'Stake ×2 ON: 2x reward on win, stake lost on loss'));
-            renderHub();
-          });
-          hubContent.appendChild(stakeBar);
+        if (regionStages.some(st => isStageUnlocked(st) && stageEntryFee(st) > save.gems)) {
+          const lowBanner = document.createElement('div');
+          lowBanner.className = 'low-gems-banner';
+          lowBanner.innerHTML = `<span>${L('金錠不足時，可免費重打「第壹關」賺取門票（+28 錠）', '金塊が足りない時は無料の第壱関で入場料（+28）を稼げます', 'Short on ingots? Replay Stage 1 free (+28) for entry fees')}</span>`;
+          hubContent.appendChild(lowBanner);
         }
 
         regionStages.forEach(st => {
           const cleared = save.clearedStages.includes(st.id);
           const stUnlocked = isStageUnlocked(st);
           const best = save.bestScores[st.id] || 0;
-          const stakeFee = stageStakeFee(st);
-          const useStake = campaignDoubleStake && stakeFee > 0 && save.gems >= stakeFee;
-          // 和結算一致：重打給 max(35, 首通的 72%)
-          const repeatEst = Math.max(35, Math.round(st.reward * 0.72));
+          const fee = stageEntryFee(st);
+          const canAfford = save.gems >= fee;
+          // 和結算一致：重打第壹關給 28，其餘給 max(35, 首通的 72%)
+          const repeatEst = st.id === 0 ? stage0FarmReward(true) : Math.max(35, Math.round(st.reward * 0.72));
           const card = document.createElement('div');
           card.className = `showa-card stage-card-compact ${st.boss ? 'boss-card' : ''} ${stUnlocked ? '' : 'locked-card'}`;
           const artDrop = getStageArtifact(st.id);
@@ -6227,15 +6276,15 @@ let campaignDoubleStake = false;
                   <i class="stage-caret"></i>
                 </div>
               </div>
-              <button class="enamel-btn stage-go ${stUnlocked && !cleared ? 'primary' : ''}" ${stUnlocked ? '' : 'disabled'} aria-label="${stUnlocked ? L('開始', '開始', 'Play') : L('先過上一關', '前の盤をクリア', 'Clear the previous stage')}">${
+              <button class="enamel-btn stage-go ${stUnlocked && canAfford && !cleared ? 'primary' : ''}" ${stUnlocked ? '' : 'disabled'} aria-label="${stUnlocked ? L('開始', '開始', 'Play') : L('先過上一關', '前の盤をクリア', 'Clear the previous stage')}">${
                 !stUnlocked
                   ? uiIcon('lock')
-                  : `<b>${L('開始', '開始', 'Play')}</b><small>${useStake ? `×2 <i class="pu ingot"></i>${stakeFee}` : L('免費', '無料', 'Free')}</small>`
+                  : `<b>${L('開始', '開始', 'Play')}</b><small class="${canAfford ? '' : 'short'}">${fee > 0 ? `<i class="pu ingot"></i>${fee}` : L('免費', '無料', 'Free')}</small>`
               }</button>
               <dl class="stage-more">
                 ${bi ? `<dt>${T(bi, 'tag')}</dt><dd>${T(bi, 'desc')}</dd>` : ''}
                 <dt>${L('帳單', '請求', 'Bills')}</dt><dd>${st.bills.map(b => `$${b}`).join(' → ')}</dd>
-                <dt>${L('獎金', '賞金', 'Reward')}</dt><dd><i class="pu ingot"></i>${(cleared ? repeatEst : st.reward) * (useStake ? 2 : 1)}</dd>
+                <dt>${L('獎金', '賞金', 'Reward')}</dt><dd><i class="pu ingot"></i>${cleared ? repeatEst : st.reward}</dd>
                 ${artDrop ? `<dt>${L('名物', '名物', 'Keepsake')}</dt><dd>${T(artDrop.piece, 'name')} ${hasArt ? '✓' : `$${artDrop.piece.minScore}`}</dd>` : ''}
               </dl>
             </div>
@@ -6246,7 +6295,14 @@ let campaignDoubleStake = false;
             drawKeepsakeIcon(ksCv.getContext('2d'), ksCv.dataset.ks, 22, 22, 18, ksCv.dataset.owned === '1');
           }
           const btn = card.querySelector('button');
-          if (stUnlocked) btn.addEventListener('click', e => { e.stopPropagation(); startStage(st.id, 'campaign', false, { doubleStake: useStake }); });
+          if (stUnlocked) btn.addEventListener('click', e => {
+            e.stopPropagation();
+            if (!canAfford) {
+              walletToast(L(`金錠不足（需 ${fee}），請先打免費第壹關賺門票`, `金塊不足（${fee}必要）— 第壱関で稼げます`, `Need ${fee} ingots — play Stage 1 free`));
+              return;
+            }
+            startStage(st.id, 'campaign');
+          });
           card.addEventListener('click', () => card.classList.toggle('expanded'));
           hubContent.appendChild(card);
         });
@@ -8070,12 +8126,44 @@ let campaignDoubleStake = false;
     const box = document.createElement('section');
     box.className = 'mbox full-span-card';
     box.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
-    box.innerHTML = '<div class="mbox-stage"></div><div class="mbox-tray"></div>';
-    const stage = box.querySelector('.mbox-stage'), tray = box.querySelector('.mbox-tray');
+    box.innerHTML = '<div class="mbox-rack"></div><div class="mbox-stage"></div><div class="mbox-tray"></div>';
+    const rackEl = box.querySelector('.mbox-rack'), stage = box.querySelector('.mbox-stage'), tray = box.querySelector('.mbox-tray');
     const cells = {};
+    const SLOT_NUMS = ['①', '②', '③', '④', '⑤'];
+    const paintRack = () => {
+      const rack = getMarbleRack();
+      const mb = rackMixBonus(rack);
+      rackEl.innerHTML = `
+        <div class="mbox-rack-head">
+          <span>${L('5 珠混裝彈匣（①→⑤ 輪發 · 同款高階珠限 1 格）', '5玉混装マガジン（①→⑤順発・上級玉は各1枠まで）', '5-Slot Magazine (①→⑤ cycle · 1 per special marble)')}</span>
+          <b class="mbox-mix-badge${mb > 0 ? ' on' : ''}">${mb > 0 ? L(`異珠共鳴 +$${mb}`, `異珠共鳴 +$${mb}`, `Mix +$${mb}`) : L('未混裝 +$0', '単種 +$0', 'Single +$0')}</b>
+        </div>
+        <div class="mbox-slots">${rack.map((id, idx) => {
+          const rm = marbleById(id) || MARBLES[0];
+          return `<button type="button" class="mbox-slot${idx === marbleRackSlot ? ' sel' : ''}" data-slot="${idx}"><em>${SLOT_NUMS[idx]}</em><canvas width="52" height="52"></canvas><span>${escHtml(T(rm, 'name'))}</span></button>`;
+        }).join('')}</div>
+      `;
+      rackEl.querySelectorAll('.mbox-slot').forEach((sb, idx) => {
+        const rm = marbleById(rack[idx]) || MARBLES[0];
+        drawMarbleShowa(sb.querySelector('canvas').getContext('2d'), rm, 26, 26, 20);
+        sb.addEventListener('click', () => {
+          marbleRackSlot = idx;
+          if (cells[rack[idx]] && marbleSel !== rack[idx]) {
+            if (cells[marbleSel]) cells[marbleSel].classList.remove('sel');
+            marbleSel = rack[idx];
+            cells[marbleSel].classList.add('sel');
+          }
+          sfxBrassPin(4);
+          paintRack();
+          paintStage(false);
+        });
+      });
+    };
     const paintStage = roll => {
       const m = list.find(x => x.id === marbleSel);
-      const owned = save.unlockedMarbles.includes(m.id), eq = save.equippedMarble === m.id;
+      const rack = getMarbleRack();
+      const inSlot = m.id === 'brass' ? (rack[marbleRackSlot] === 'brass' ? marbleRackSlot : -1) : rack.indexOf(m.id);
+      const owned = save.unlockedMarbles.includes(m.id), eq = inSlot === marbleRackSlot;
       const lv = marbleLv(m.id), tm = tunedMarble(m, lv);
       // 「?」裡的數值：還能研磨就寫成「現在 → 磨完」，兩邊都是 0 的不列
       const nx = owned && lv < MARBLE_LV_MAX ? tunedMarble(m, lv + 1) : null;
@@ -8102,11 +8190,17 @@ let campaignDoubleStake = false;
       const acts = stage.querySelector('.mbox-acts');
       const btn = document.createElement('button');
       btn.type = 'button'; btn.className = 'show-btn';
-      if (eq) {
-        btn.className += ' worn'; btn.textContent = L('使用中', '使用中', 'In use'); btn.disabled = true;
+      const slotTag = SLOT_NUMS[marbleRackSlot];
+      if (eq && m.id === 'brass') {
+        btn.className += ' worn'; btn.textContent = L(`第 ${slotTag} 格使用中`, `${slotTag}枠で使用中`, `In slot ${slotTag}`); btn.disabled = true;
+      } else if (eq) {
+        btn.className += ' worn'; btn.textContent = L(`第 ${slotTag} 格（點此卸下）`, `${slotTag}枠（外す）`, `Slot ${slotTag} (Remove)`);
+        btn.addEventListener('click', () => { setRackSlot(marbleRackSlot, 'brass'); persist(); sfxWoodThud(); renderHub(); });
       } else if (owned) {
-        btn.textContent = L('換上', '使う', 'Use');
-        btn.addEventListener('click', () => { save.equippedMarble = m.id; persist(); sfxWoodThud(); renderHub(); });
+        btn.textContent = inSlot >= 0
+          ? L(`移至第 ${slotTag} 格（原 ${SLOT_NUMS[inSlot]}）`, `${slotTag}枠へ移動（現 ${SLOT_NUMS[inSlot]}）`, `Move to ${slotTag}`)
+          : L(`裝入第 ${slotTag} 格`, `${slotTag}枠にセット`, `Equip to ${slotTag}`);
+        btn.addEventListener('click', () => { setRackSlot(marbleRackSlot, m.id); persist(); sfxWoodThud(); renderHub(); });
       } else if (m.gift) {
         btn.className += ' ghost'; btn.textContent = L('累計好禮送', '累計特典', 'Gift only'); btn.disabled = true;
       } else {
@@ -8114,7 +8208,10 @@ let campaignDoubleStake = false;
         btn.disabled = save.gems < m.price;
         btn.addEventListener('click', () => {
           if (save.gems >= m.price) {
-            save.gems -= m.price; save.unlockedMarbles.push(m.id); save.equippedMarble = m.id;
+            save.gems -= m.price; save.unlockedMarbles.push(m.id);
+            const curRack = getMarbleRack();
+            const freeSlot = curRack.indexOf('brass');
+            setRackSlot(freeSlot >= 0 ? freeSlot : marbleRackSlot, m.id);
             persist(); sfxChinJara(); renderHub();
           }
         });
@@ -8141,13 +8238,15 @@ let campaignDoubleStake = false;
         acts.appendChild(up);
       }
     };
-    if (!list.some(m => m.id === marbleSel)) marbleSel = list.some(m => m.id === save.equippedMarble) ? save.equippedMarble : list[0].id;
+    const rackNow = getMarbleRack();
+    if (!list.some(m => m.id === marbleSel)) marbleSel = list.some(m => m.id === rackNow[marbleRackSlot]) ? rackNow[marbleRackSlot] : list[0].id;
     list.forEach(m => {
-      const owned = save.unlockedMarbles.includes(m.id), eq = save.equippedMarble === m.id, lv = marbleLv(m.id);
+      const owned = save.unlockedMarbles.includes(m.id), lv = marbleLv(m.id);
+      const slotIdx = m.id === 'brass' ? (rackNow.includes('brass') ? rackNow.indexOf('brass') : -1) : rackNow.indexOf(m.id);
       const b = document.createElement('button');
       b.type = 'button';
       b.className = `mbox-cell${owned ? ' owned' : ''}${m.id === marbleSel ? ' sel' : ''}`;
-      const tag = eq ? `<em class="use">${L('使用中', '使用中', 'In use')}</em>`
+      const tag = slotIdx >= 0 ? `<em class="use">${m.id === 'brass' ? L('使用中', '使用中', 'In use') : SLOT_NUMS[slotIdx]}</em>`
         : owned ? (lv ? `<em class="lv">${'<i></i>'.repeat(lv)}</em>` : '')
         : m.gift ? `<em>${L('好禮', '特典', 'Gift')}</em>`
         : `<em class="${save.gems >= m.price ? 'can' : ''}"><i class="pu ingot"></i>${m.price.toLocaleString()}</em>`;
@@ -8163,6 +8262,7 @@ let campaignDoubleStake = false;
       cells[m.id] = b;
       tray.appendChild(b);
     });
+    paintRack();
     paintStage(false);
     return box;
   }
@@ -8182,7 +8282,7 @@ let campaignDoubleStake = false;
     draftSlots:    [['過波補給', '補給の選択肢', 'Wave draft'], v => [L('3 選 1', '3択', '3 cards'), L('4 選 1', '4択', '4 cards'), L('重抽免費', '引直無料', '1 free')][v]],
     startRelic:    [['開局御守', '開幕お守り', 'Starting relics'], v => `${v}`],
     discountDraft: [['重抽費', '引き直し費用', 'Reroll cost'], v => ['100%', '50%', '25%'][v]],
-    feeRebate:     [['倍押門票', '倍賭け料', 'Stake wager'], v => `${100 - 10 * v}%`]
+    feeRebate:     [['入場門票', '入場料', 'Entry fee'], v => `${100 - 10 * v}%`]
   };
   const GEAR_TEETH = 16;
   function drawWallGear(cv, state, odd) {
@@ -8911,12 +9011,11 @@ let campaignDoubleStake = false;
     const week = mode === 'weekly' ? getWeekConfig() : null;
     const ups = week ? WEEK_UPS : (save.upgrades || {});
 
-    let doubleStake = false;
-    let stakeFee = 0;
+    let entryFee = 0;
     if (mode === 'endless' && !forceCoach) {
       const fee = endlessEntryFee();
       if (save.gems < fee) {
-        alert(L(`金錠不夠（無盡要 ${fee} 錠）。主線免費開台，隨時可打。`, `金塊不足（無尽は ${fee} 必要）。通常台は無料で遊べます。`, `Not enough ingots (Endless needs ${fee}). Campaign tables are free to play.`));
+        alert(L(`金錠不夠（無盡要 ${fee} 錠）。可先打免費第壹關賺取門票。`, `金塊不足（無尽は ${fee} 必要）。無料の第壱関で稼げます。`, `Not enough ingots (Endless needs ${fee}). Play Stage 1 free to earn ingots.`));
         run = null;
         renderHub();
         return;
@@ -8925,14 +9024,20 @@ let campaignDoubleStake = false;
         save.gems -= fee;
         persist();
       }
-    } else if (mode === 'campaign' && !forceCoach && opts && opts.doubleStake) {
-      const sFee = stageStakeFee(stage);
-      if (sFee > 0 && save.gems >= sFee) {
-        save.gems -= sFee;
+      entryFee = fee;
+    } else if (mode === 'campaign' && !forceCoach) {
+      const fee = stageEntryFee(stage);
+      if (fee > 0) {
+        if (save.gems < fee) {
+          walletToast(L(`金錠不足（需 ${fee}），請先打免費第壹關賺取門票`, `金塊不足（${fee}必要）— 第壱関で稼げます`, `Need ${fee} ingots — play Stage 1 free to earn entry fee`));
+          run = null;
+          renderHub();
+          return;
+        }
+        save.gems -= fee;
         persist();
-        doubleStake = true;
-        stakeFee = sFee;
       }
+      entryFee = fee;
     }
 
     if (mode === 'daily') {
@@ -8945,7 +9050,14 @@ let campaignDoubleStake = false;
 
     if (week) { stage = week.stage; marble = week.marble; week.relics.forEach(r => starterRelics.push(r)); }
 
-    const relicDrops = mode === 'versus' || week ? 0 : (ups.startRelic || 0) + (marble.id === 'shogun' ? 1 : 0);
+    const marbleRack = (mode === 'daily' || mode === 'weekly' || mode === 'versus' || isLoaner)
+      ? [marble, marble, marble, marble, marble]
+      : getMarbleRack().map(id => tunedMarble(marbleById(id) || MARBLES[0]));
+    marble = marbleRack[0];
+    const mixBonus = (mode === 'daily' || mode === 'weekly' || mode === 'versus' || isLoaner)
+      ? 0
+      : rackMixBonus(marbleRack.map(x => x.id));
+    const relicDrops = mode === 'versus' || week ? 0 : (ups.startRelic || 0) + (marbleRack.some(x => x.id === 'shogun') ? 1 : 0);
     for (let rIdx = 0; rIdx < relicDrops; rIdx++) {
       const unpicked = RELICS.filter(r => !starterRelics.includes(r.id) && relicUnlocked(r));
       if (unpicked.length) starterRelics.push(unpicked[Math.floor(Math.random() * unpicked.length)].id);
@@ -8977,10 +9089,10 @@ let campaignDoubleStake = false;
       vsFixed: mode === 'versus',
       t0: Date.now(),
       mode,
-      doubleStake, stakeFee,
-      stage, marble, theme,
+      entryFee,
+      stage, marble, marbleRack, mixBonus, launchIdx: 0, theme,
       mutator: pickedMutator,
-      synergyActive: isMarbleSynergy(stage.ch || 0, marble.id),
+      synergyActive: marbleRack.some(x => isMarbleSynergy(stage.ch || 0, x.id)),
       extraLuckyNextWave: 0,
       wave: 0,
       week,
@@ -8991,7 +9103,7 @@ let campaignDoubleStake = false;
       inventory: inv,
       selectedPeg: 'split',
       wrenchMode: false,
-      wrenchLeft: 1 + (ups.wrenchUses || 0) + (marble.id === 'brass' ? 1 : 0) + craftSetBonus + mutPullBonus,
+      wrenchLeft: 1 + (ups.wrenchUses || 0) + (marbleRack.some(x => x.id === 'brass') ? 1 : 0) + craftSetBonus + mutPullBonus,
       nudgesLeft: mode === 'campaign' && !featureOn('nudge') ? 0 : 2 + (ups.nudgeCap || 0) + ((week && week.rule.nudges) || 0),
       nudgeCd: 0,
       nudgeKickX: 0,
@@ -10029,8 +10141,8 @@ let campaignDoubleStake = false;
         <div class="side-card">
           <div class="side-title">${L('賺金錠秘訣','稼ぎのコツ','Pro Tips')}</div>
           <div class="side-body">
-            1. ${L('主線全面免費開台，卡關隨時換擺法重試！', '通常台はすべて無料。配置を変えて何度でも挑戦！', 'All campaign tables are FREE — retry anytime!')}<br>
-            2. ${L('把握十足時開啟「倍押 ×2」，過關金錠兩倍（失敗沒收押金）。', '自信がある台は「倍賭け ×2」で賞金2倍（失敗時は没収）。', 'Toggle Double Stake ×2 for 2x ingots on win (stake lost on defeat).')}
+            1. ${L('第壹關免費開台，金錠不足時可隨時重打賺取門票！', '第壱関は無料。金塊が足りない時はいつでも稼げます！', 'Stage 1 is FREE — replay anytime to earn entry fees!')}<br>
+            2. ${L('在「商店 → 彈珠」配置 5 珠混裝彈匣，湊齊多款彈珠可享異珠共鳴加值。', '「売店 → 玉」で5玉混装マガジンを編成すると異珠共鳴ボーナス。', 'Mix different marbles in Shop → Marbles for a Mix Resonance bonus.')}
           </div>
         </div>
       `;
@@ -10042,7 +10154,7 @@ let campaignDoubleStake = false;
         <div class="side-card dark">
           <div class="side-title">${L('操作指引','操作ガイド','Controls')}</div>
           <div class="side-body">
-            • ${L('點擊地圖大區選關，免費進台（可選倍押 ×2）', '地図から地域を選んで無料入場（倍賭け×2も可）', 'Pick a region on map to play free (optional ×2 stake)')}<br>
+            • ${L('金錠不足時，可隨時免費重打第壹關賺取門票', '金塊不足時は無料の第壱関で入場料を稼げます', 'Short on ingots? Replay Stage 1 free for entry fees')}<br>
             • ${L('Space 發射 ｜ A/D 拍台微晃', 'Space発射 ｜ A/D 台揺らし', 'Space: Launch | A/D: Nudge')}
           </div>
         </div>
@@ -10166,14 +10278,16 @@ let campaignDoubleStake = false;
       });
     }
 
-    const rackKey = `${run.dropsLeft}|${run.marble.id}`;
+    const rackKey = `${run.dropsLeft}|${run.launchIdx || 0}|${(run.marbleRack || []).map(x => x.id).join(',')}`;
     if (marbleRack.dataset.key !== rackKey) {
       marbleRack.dataset.key = rackKey;
       marbleRack.innerHTML = '';
       for (let i = 0; i < run.dropsLeft; i++) {
+        const dm = nextLaunchMarble(i);
         const dot = document.createElement('span');
         dot.className = 'rack-coin';
-        dot.style.background = run.marble.baseCol;
+        dot.style.background = dm.baseCol;
+        dot.title = T(dm, 'name');
         marbleRack.appendChild(dot);
       }
     }
@@ -10363,7 +10477,8 @@ let campaignDoubleStake = false;
     run.dropsLeft -= 1;
     run.ballsThisWave = (run.ballsThisWave || 0) + 1;
     save.dailyStats.ballsLaunched = (save.dailyStats.ballsLaunched || 0) + 1;
-    const m = run.vs ? vsMarble(owner) : run.marble;
+    const m = run.vs ? vsMarble(owner) : nextLaunchMarble(0);
+    if (!run.vs) run.launchIdx = (run.launchIdx || 0) + 1;
     const speedY = -(1020 + power * 580);
 
     const makeBall = (dy) => ({
@@ -10372,8 +10487,10 @@ let campaignDoubleStake = false;
       vx: 0,
       vy: speedY,
       owner,
+      marble: m,
       r: m.r,
       val: m.baseVal
+        + (run.vs ? 0 : (run.mixBonus || 0))
         + Math.floor((run.stage && run.stage.ch ? run.stage.ch : 0) * 1.5)
         + (run.eventBaseValBonus || 0)
         + kobanAdd
@@ -10537,7 +10654,7 @@ let campaignDoubleStake = false;
     const discLv = upNow().discountDraft || 0;
     const raw = 40 + run.rerollsUsed * (discLv >= 2 ? 15 : 30);
     let cost = Math.max(5, Math.round(raw * Math.pow(0.5, discLv)));
-    if (run.marble && run.marble.id === 'shogun') cost = Math.max(5, Math.round(cost * 0.5));
+    if (run.marbleRack ? run.marbleRack.some(x => x.id === 'shogun') : (run.marble && run.marble.id === 'shogun')) cost = Math.max(5, Math.round(cost * 0.5));
     if (run.mutator && run.mutator.id === 'penny_pincher') cost = Math.max(5, Math.round(cost * 0.5));
     return cost;
   }
@@ -10747,12 +10864,14 @@ let campaignDoubleStake = false;
     } else {
       const alreadyCleared = save.clearedStages.includes(run.stage.id);
       if (won) {
-        const baseReward = alreadyCleared
-          ? Math.max(35, Math.round(run.stage.reward * 0.72))
-          : run.stage.reward;
-        reward = run.doubleStake ? Math.round(baseReward * 2) : baseReward;
+        reward = run.stage.id === 0
+          ? stage0FarmReward(alreadyCleared)
+          : (alreadyCleared ? Math.max(35, Math.round(run.stage.reward * 0.72)) : run.stage.reward);
       } else {
-        reward = run.doubleStake ? 0 : Math.max(10, run.wave * 10);
+        const wavesCleared = Math.max(0, run.wave - 1);
+        reward = run.entryFee > 0
+          ? failRefund(run.entryFee, wavesCleared, (run.stage.bills && run.stage.bills.length) || 5, !alreadyCleared)
+          : Math.max(10, run.wave * 10);
       }
       const prevBest = save.bestScores[run.stage.id] || 0;
       newBest = won && prevBest > 0 && run.cash > prevBest;
@@ -10855,9 +10974,9 @@ let campaignDoubleStake = false;
       cap = L('還差', 'あと', 'Short by');
       big = money(shortfall);
       tone = 'lose';
-      // 打不過就直接告訴他去哪變強（2026-12-13 使用者回報）
-      note = featureOn('upgrades') ? L('變強：商店 → 齒輪改造', '強化：売店 → 歯車改造', 'Get stronger: Shop → Upgrades')
-        : L('免費重開，換個擺法試試', '無料で再挑戦、配置を変えてみよう', 'Free retry — try another layout');
+      note = (run.entryFee > 0 && reward > 0 ? L(`退還入場費 ${reward} 錠 · `, `入場料返還 ${reward} · `, `Fee refund ${reward} · `) : '')
+        + (featureOn('upgrades') ? L('變強：商店 → 齒輪改造', '強化：売店 → 歯車改造', 'Get stronger: Shop → Upgrades')
+          : L('換個擺法試試，或先打第壹關賺門票', '配置を変えて再挑戦、または第壱関で稼ごう', 'Try another layout or farm Stage 1'));
     }
     if (run.unlockedRelic) note = L(`新御守「${run.unlockedRelic.name}」`, `新しい縁起物「${run.unlockedRelic.nameJa}」`, `New relic: ${run.unlockedRelic.nameEn}`) + (note ? `\n${note}` : '');
     setWood(endModal);
@@ -10881,7 +11000,7 @@ let campaignDoubleStake = false;
     const icv = document.getElementById('endIngotCv'), ic = icv && icv.getContext('2d');
     if (ic) { ic.setTransform(3, 0, 0, 3, 0, 0); ic.clearRect(0, 0, 32, 22); ic.strokeStyle = '#241912'; ic.lineWidth = 1.2; ic.lineJoin = 'round'; drawIngotBar(ic, 16, 19, 28); }
     endGemReward.textContent = `+${reward}`;
-    document.getElementById('endGemNote').textContent = !won && run.doubleStake ? L('倍押沒收', '倍賭け没収', 'stake lost') : won && run.doubleStake ? L('倍押 ×2', '倍賭け ×2', '×2 stake') : '';
+    document.getElementById('endGemNote').textContent = !won && run.entryFee > 0 && reward > 0 ? L('退還門票', '入場料返還', 'fee refund') : '';
     const passEl = document.getElementById('endPassGain');
     passEl.classList.toggle('hidden', !passPts);
     passEl.innerHTML = passPts ? `${uiIcon('pass')}<strong>+${passPts}</strong>` : '';
@@ -14237,7 +14356,8 @@ let campaignDoubleStake = false;
     const craftSetBonus = hasArtifactSet('craft') ? 1 : 0;
     const mutPullBonus = (run.mutator && run.mutator.id === 'craftsman_day') ? 1 : 0;
     const mutTulipBonus = (run.mutator && run.mutator.id === 'tulip_bloom') ? 2 : (run.mutator && run.mutator.id === 'lucky_wind') ? 1 : 0;
-    run.wrenchLeft = 1 + (upNow().wrenchUses || 0) + (run.marble.id === 'brass' ? 1 : 0) + craftSetBonus + mutPullBonus + relicLv('kugi_nuki');
+    run.launchIdx = 0;
+    run.wrenchLeft = 1 + (upNow().wrenchUses || 0) + ((run.marbleRack ? run.marbleRack.some(x => x.id === 'brass') : run.marble.id === 'brass') ? 1 : 0) + craftSetBonus + mutPullBonus + relicLv('kugi_nuki');
     run.pegs.forEach(p => { if (p.pulled) p.pulled = false; }); // 拔掉的細釘下一波復原
     run.saisenPot = run.pegs.some(q => q.type === 'saisen' && brB(q)) ? Math.floor((run.saisenPot || 0) / 2) : 0;
     run.boardEv = null;
@@ -14382,7 +14502,10 @@ let campaignDoubleStake = false;
           const pickId = pool[Math.floor(Math.random() * pool.length)];
           const mObj = MARBLES.find(x => x.id === pickId);
           if (mObj) {
-            run.marble = tunedMarble(mObj);
+            const tm = tunedMarble(mObj);
+            run.marble = tm;
+            run.marbleRack = [tm, tm, tm, tm, tm];
+            run.mixBonus = 0;
             run.eventBillMult = 1.10;
             addPopup(CHUTE_X / 2, 170, `${L('秘藏急援：','秘蔵貸与：','SECRET: ')}${T(mObj, 'name')}!`, '#a82b24');
           }
@@ -14891,6 +15014,7 @@ let campaignDoubleStake = false;
             for (let cIdx = 0; cIdx < countNew; cIdx++) {
               run.balls.push({
                 owner: b.owner || 0,
+                marble: b.marble,
                 x: b.x + (cIdx === 0 ? 6 : -6), y: b.y,
                 vx: -b.vx * 0.85 + (cIdx === 0 ? 75 : -75), vy: b.vy,
                 r: b.r, val: cloneVal, combos: b.combos, splitUsed: true, thin: true, nudgeN: b.nudgeN || 0, hasRecycle: b.hasRecycle, recycleLeft: b.recycleLeft ? 1 : 0, recycleBonus: b.recycleBonus || 0, recycleUsed: b.recycleUsed || 0,
@@ -15493,6 +15617,9 @@ let campaignDoubleStake = false;
           run.vs.ctx = b.owner || 0;
           m = vsMarble(run.vs.ctx);
           run.synergyActive = !!run.vs.syn[run.vs.ctx];
+        } else {
+          m = b.marble || run.marble;
+          run.synergyActive = isMarbleSynergy(run.stage.ch || 0, m.id);
         }
         if (!b.inPlay) {
           const pwr = b.launchPower || 0.5;
@@ -16300,7 +16427,7 @@ let campaignDoubleStake = false;
   function renderPlay() {
     if (!run) return;
     const th = run.theme;
-    const m = run.marble;
+    const m = run.vs ? vsMarble(1) : nextLaunchMarble(0);
     const boss = currentBoss();
 
     ctx.clearRect(0, 0, canvas.width, H);
@@ -16754,7 +16881,8 @@ let campaignDoubleStake = false;
         b.trail.forEach((pt, idx) => { if (idx === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
         ctx.stroke();
       }
-      drawMarbleShowa(ctx, run.vs ? versusMarbleSkin(m, b.owner || 0) : m, b.x, b.y, b.r, b.hasRecycle);
+      const bm = run.vs ? versusMarbleSkin(m, b.owner || 0) : (b.marble || m);
+      drawMarbleShowa(ctx, bm, b.x, b.y, b.r, b.hasRecycle);
       if (run.vs) { drawVsOwnerRing(ctx, b.owner || 0, b.x, b.y, b.r); drawVsCrest(ctx, vsCos(b.owner || 0).crest, b.x, b.y, b.r); }
     });
     if (run.vs) drawVsPowerBars(ctx);
@@ -17961,7 +18089,8 @@ let campaignDoubleStake = false;
       get authSession() { return authSession; },
       get save() { return save; },
       // 闖關模擬（逐關平衡檢查用）
-      startStage, stepPhysics, launchFromPlunger, STAGES, stageEntryFee, stageStakeFee,
+      startStage, stepPhysics, launchFromPlunger, STAGES, stageEntryFee, failRefund, stage0FarmReward,
+      MARBLES, setRackSlot, getMarbleRack, rackMixBonus, activeMarbleRack, nextLaunchMarble, normalizeMarbleRack,
       coachPlaced, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
       RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, nudgeCabinet, NUDGE_COST, TILT_KEEP, SPLIT_SHARE, LINK_D, LINK_MUL, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, CHAPTER_STORY, CHAPTER_TALK, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, chainLand, checkWaveAdvance,
