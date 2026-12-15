@@ -160,14 +160,52 @@ func _night_lights() -> void:
 		for y in h:
 			for x in w:
 				var c := img.get_pixel(x, y)
-				if c.a <= 0.0 or (y < int(hz * 0.72) and c.get_luminance() > 0.7):
-					continue  # 星星、月亮不調暗（遠山的雪要調）
+				if c.a <= 0.0 or (y < int(hz * 0.64) and c.get_luminance() > 0.7):
+					continue  # 星星、月亮不調暗（遠山最高到 hz × 0.65，整座都要調）
 				if c.r > 0.9 and c.g > 0.7 and c.b < 0.65:
 					continue  # 窗戶、燈、火這種暖色亮光本身不調暗
 				img.set_pixel(x, y, Color(c.r * tint.r, c.g * tint.g, c.b * tint.b, c.a))
+	_light_up(bool(o.get("dark", false)))
+
+
+## 燈光（2026-12-16 開發者：「這個光暈很怪」）：原本把黃色網點直接蓋上去，連輪廓線都染黃，幾盞燈疊在一起糊成一團。
+## 改成「照亮」：離燈越近，東西越恢復白天的顏色再偏暖一點，深色的輪廓線還是深色；
+## 幾盞燈先加總再套一次（最亮到 1），不會疊到太亮。光圈壓扁成橢圓貼在地上，分五階，只有交界處用網點。
+func _light_up(dark: bool) -> void:
+	var amt := PackedFloat32Array()
+	amt.resize(w * h)
+	var tone := PackedColorArray()
+	tone.resize(w * h)
 	for L: Array in lights:
 		var p: Vector2i = L[0]
-		_glow(p.x, p.y, int(L[1]), L[2], float(L[3]))
+		var r := int(L[1])
+		var ry := maxi(1, int(r * 0.72))
+		for y in range(maxi(0, p.y - ry), mini(h, p.y + ry + 1)):
+			for x in range(maxi(0, p.x - r), mini(w, p.x + r + 1)):
+				var d := Vector2(float(x - p.x) / r, float(y - p.y) / ry).length()
+				if d >= 1.0:
+					continue
+				var a := (1.0 - d * d) * (1.0 - d * d) * minf(1.0, float(L[3]) * 1.5)
+				var i := y * w + x
+				amt[i] += a
+				tone[i] += (L[2] as Color) * a
+	for y in h:
+		for x in w:
+			var i := y * w + x
+			if amt[i] <= 0.02:
+				continue
+			var a := minf(1.0, amt[i]) * 5.0
+			var lv := floorf(a)
+			var f := a - lv
+			lv = (lv + (1.0 if f > 0.35 + 0.3 * _bayer(x, y) else 0.0)) / 5.0
+			if lv <= 0.0:
+				continue
+			var t := (tone[i] / amt[i]).lerp(Color.WHITE, 0.5)
+			var c := img.get_pixel(x, y)
+			if c.r > 0.9 and c.g > 0.7:
+				continue  # 窗戶、火焰本身已經是亮的
+			var k := Vector3(1.95, 1.75, 1.2) if dark else Vector3(1.22, 1.16, 1.1)
+			_pp(x, y, Color(minf(1.0, c.r * lerpf(1.0, k.x * t.r, lv)), minf(1.0, c.g * lerpf(1.0, k.y * t.g, lv)), minf(1.0, c.b * lerpf(1.0, k.z * t.b, lv)), c.a))
 
 
 func _has(id: String) -> bool:
