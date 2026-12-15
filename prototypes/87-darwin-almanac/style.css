@@ -2950,3 +2950,13 @@ html[lang="ja"] .intro-sub { font-size: 14px; }
 /* 結語：首頁標語下一句、結局成績下一句 */
 .intro-epigraph { margin: 14px auto 0; white-space: pre-line; font-family: var(--serif); font-size: 14px; line-height: 1.7; color: var(--text-main); opacity: .82; text-align: center; text-wrap: balance; }
 .sync-note { font-family: var(--serif); font-size: 15px; line-height: 1.7; color: var(--text-main); text-wrap: balance; }
+
+/* 題目頁一屏放完：矮螢幕先收間距，再由 fitPlayView 縮圖；不出現捲軸 */
+#playView { scrollbar-width: none; }
+#playView::-webkit-scrollbar { display: none; }
+@media (max-height: 760px) {
+  #playView { padding: 10px 16px 12px; }
+  #playView .narrative-card { margin-bottom: 10px; }
+  #playView .choice-list { gap: 9px; }
+  #playView .play-controls { margin-top: 10px; }
+}
