@@ -3079,7 +3079,7 @@
   const STAGE_BILL_FIT = [1,1,1,1.2,1.2,1.2,1.5,1.5,1.5,1.45,1.8,1.8,2.0,1.78,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,1.93,1.34,1.82,1.26,1.19,1.02,1.57,1.18];
   function chBillScale(ch, id) { return STAGE_BILL_FIT[id] || 1; }
   STAGES.forEach(st => {
-    if ((st.ch || 0) >= 1) st.bills = st.bills.map(b => Math.round(b * LATE_BILL_SCALE * chBillScale(st.ch, st.id) / 50) * 50);
+    if ((st.ch || 0) >= 1) st.bills = st.bills.map((b, i) => Math.round(b * LATE_BILL_SCALE * chBillScale(st.ch, st.id) * (1 + 0.05 * i) / 50) * 50); // 每往後一波多 5%：抵掉成長與流派的收入
   });
 
   function isChapterUnlocked(chIdx) {
@@ -10129,6 +10129,15 @@
     } else if (synergyTag) {
       synergyTag.classList.add('hidden');
     }
+    const famTag = document.getElementById('famTag');
+    if (famTag) {
+      const on = soloExtras() ? FAMILIES.filter(f => famKinds(f).size >= FAM_NEED) : [];
+      const near = soloExtras() && !on.length ? FAMILIES.find(f => famKinds(f).size === FAM_NEED - 1) : null;
+      famTag.textContent = on.length ? `${on.map(f => L(f.zh, f.ja, f.en)).join('・')} ${L('成套', '揃い', 'set')}` : near ? `${L(near.zh, near.ja, near.en)} ${FAM_NEED - 1}/${FAM_NEED}` : '';
+      famTag.classList.toggle('on', on.length > 0);
+      famTag.classList.toggle('hidden', !on.length && !near);
+      if (on.length || near) showBadges = true;
+    }
     if (boss && BOSS_INFO[boss]) {
       bossTag.innerHTML = uiIcon('boss') + escHtml(T(BOSS_INFO[boss], 'tag'));
       bossTag.title = T(BOSS_INFO[boss], 'desc');
@@ -10587,6 +10596,13 @@
       }
       const txt = document.createElement('div');
       txt.innerHTML = `<strong>${pk.title}</strong><span>${pk.desc}</span>`;
+      const fam = pk.kind === 'part' && soloExtras() ? famOfKind(pk.key) : null;
+      if (fam) {
+        const have = famKinds(fam, true), n0 = have.size;
+        have.add(linkBase(pk.key));
+        const done = n0 < FAM_NEED && have.size >= FAM_NEED;
+        txt.insertAdjacentHTML('beforeend', `<em class="fam-chip${done ? ' done' : ''}">${escHtml(L(fam.zh, fam.ja, fam.en))} ${Math.min(FAM_NEED, have.size)}/${FAM_NEED}${done ? `・${escHtml(L('成套', '揃い', 'SET'))} ${escHtml(L(...fam.tip))}` : ''}</em>`);
+      }
       btn.appendChild(cv);
       btn.appendChild(txt);
       btn.addEventListener('click', () => {
@@ -14198,6 +14214,11 @@
       addPopup(CHUTE_X / 2, 188, `${L('特等券','特等券','VIP')} +$${gtCash}`, '#a82b24');
     }
 
+    if (famOn('shoka')) {
+      const it = Math.min(3000, Math.round(run.cash * 0.08));
+      if (it > 0) { addRunCash(it); addPopup(CHUTE_X / 2, 216, `${L('商家生息', '商家利息', 'MERCHANT')} +$${it}`, '#a82b24'); }
+    }
+
     save.dailyStats.wavesCleared = (save.dailyStats.wavesCleared || 0) + 1;
     run.wave += 1;
 
@@ -14218,7 +14239,8 @@
     run.eventBillMult = 1;
     run.eventSlotBonus = 0;
     run.eventEdgeZero = false;
-    run.dropsLeft = 5 + (upNow().extraDrops || 0) + ((run.week && run.week.rule.drops) || 0) + relicLv('tanuki_drum') + (mainCharmVal('pouch') || 0);
+    run.dropsLeft = 5 + (upNow().extraDrops || 0) + ((run.week && run.week.rule.drops) || 0) + relicLv('tanuki_drum') + (mainCharmVal('pouch') || 0) + (famOn('kaze') ? 1 : 0);
+    growParts();
     run.ballsThisWave = 0;
     run.hammerUsed = 0;
     run.bannerUsed = false;
@@ -14628,7 +14650,7 @@
             addPopup(p.x, p.y - 30, `${L('奪印','奪印','SEAL')} ★${p.level}`, '#a82b24');
           }
 
-          const starMul = (p.level === 3 ? 2.6 : p.level === 2 ? 1.75 : 1) * (p.gold && p.type !== 'basic' ? GOLD_MUL : 1) * partShare(b) * (brA(p) && BRANCH_ADD_A.has(p.type) ? 1.35 : 1);
+          const starMul = (p.level === 3 ? 2.6 : p.level === 2 ? 1.75 : 1) * (p.gold && p.type !== 'basic' ? GOLD_MUL : 1) * partShare(b) * (brA(p) && BRANCH_ADD_A.has(p.type) ? 1.35 : 1) * growMul(p);
 
           if (p.type !== 'pin') {
             if (run.vs) versusToll(b, p);
@@ -14884,7 +14906,7 @@
                 vx: -b.vx * 0.85 + (cIdx === 0 ? 75 : -75), vy: b.vy,
                 r: b.r, val: cloneVal, combos: b.combos, splitUsed: true, thin: true, nudgeN: b.nudgeN || 0, hasRecycle: b.hasRecycle, recycleLeft: b.recycleLeft ? 1 : 0, recycleBonus: b.recycleBonus || 0, recycleUsed: b.recycleUsed || 0,
                 anvilUsed: b.anvilUsed, taxed: b.taxed, gimmickUsed: b.gimmickUsed, gatePassed: b.gatePassed,
-                steamCount: b.steamCount || 0, mintBoost: b.mintBoost || 1, inPlay: true,
+                steamCount: b.steamCount || 0, mintBoost: b.mintBoost || 1, chainN: b.chainN || 0, inPlay: true,
                 anchorX: b.x, anchorY: b.y, anchorTime: 0, escapeCount: 0, phaseTimer: 0,
                 pegCd: { [p.id]: 0.22 }, pegHits: { [p.id]: 1 }, trail: []
               });
@@ -15084,6 +15106,115 @@
     c.restore();
   }
 
+  // ---- 局內成長＋流派套組＋連鎖演出（2026-12-15 使用者：三個都做，記得平衡）----
+  // 成長與流派只在單機、非名台：名台分數係數 WEEK_FIT 是沒有這兩項時量的
+  const soloExtras = () => !!(run && !run.vs && !run.week);
+  // 成長：裝在盤面上每過一波 +10%，最多 +30%（戰役一關只有 3～4 波，5% 沒感覺）；升星保留、拆掉重裝歸零
+  const GROW_STEP = 0.10, GROW_MAX = 3, GROW_VAL = 8;
+  // 這幾種的效果不是加值（倍率、分裂、重射、推珠），成長改成每撞一次多加一點幣值
+  const GROW_FLAT = new Set(['mult', 'split', 'recycle', 'torii', 'omikuji', 'dohyo']);
+  const growOf = p => (soloExtras() && linkable(p) && p.grow) || 0;
+  const growMul = p => GROW_FLAT.has(linkBase(p.type)) ? 1 : 1 + GROW_STEP * growOf(p);
+  function growParts() {
+    if (!soloExtras()) return;
+    run.pegs.forEach(p => {
+      if (!linkable(p) || (p.grow || 0) >= GROW_MAX) return;
+      p.grow = (p.grow || 0) + 1;
+      p.spinVel = 10;
+      addPopup(p.x, p.y - 8, `${L('成長', '成長', 'GROW')} ${p.grow}`, '#1c5e48');
+    });
+  }
+  // 流派：同一派的零件在盤面上湊滿 3 種就整局生效（看有沒有湊齊，不看珠子怎麼走）
+  const FAM_NEED = 3;
+  const FAMILIES = [
+    { id: 'matsuri', kinds: ['mult', 'gong', 'lantern', 'dohyo'], zh: '祭典', ja: '祭り', en: 'Festival', tip: ['落袋 x1.15', '入賞 x1.15', 'Pocket pay x1.15'] },
+    { id: 'shoka', kinds: ['gold', 'abacus', 'piggy', 'magnet'], zh: '商家', ja: '商家', en: 'Merchant', tip: ['過波生息 8%', '波ごと利息 8%', '8% interest per wave'] },
+    { id: 'jinja', kinds: ['torii', 'omikuji', 'saisen'], zh: '神社', ja: '神社', en: 'Shrine', tip: ['中央大當 +x3', '中央大当 +x3', 'Center jackpot +x3'] },
+    { id: 'kaze', kinds: ['split', 'fan', 'recycle'], zh: '風神', ja: '風神', en: 'Wind God', tip: ['每波 +1 珠', '毎波 玉+1', '+1 ball per wave'] }
+  ];
+  const famOfKind = t => FAMILIES.find(f => f.kinds.includes(linkBase(t))) || null;
+  function famKinds(f, withStock) {
+    const have = new Set();
+    run.pegs.forEach(p => { const k = linkBase(p.type); if (linkable(p) && f.kinds.includes(k)) have.add(k); });
+    if (withStock) Object.keys(run.inventory).forEach(t => { const k = linkBase(t); if (run.inventory[t] > 0 && f.kinds.includes(k)) have.add(k); });
+    return have;
+  }
+  const famOn = id => soloExtras() && famKinds(FAMILIES.find(f => f.id === id)).size >= FAM_NEED;
+  // 盤面變動後檢查：剛湊齊的那一派跳大字
+  function famCheck() {
+    if (!soloExtras()) return;
+    const on = FAMILIES.filter(f => famKinds(f).size >= FAM_NEED);
+    const was = run.famSeen || [];
+    const fresh = on.filter(f => !was.includes(f.id));
+    run.famSeen = on.map(f => f.id);
+    if (!fresh.length) return;
+    fresh.forEach((f, i) => addPopup(CHUTE_X / 2, 250 + i * 26, `${L(f.zh, f.ja, f.en)}${L('成套！', '揃い！', ' SET!')} ${L(...f.tip)}`, '#a82b24'));
+    run.rings.push({ x: CHUTE_X / 2, y: 240, r: 20, maxR: 190, color: '#fde047', life: 1 });
+    run.shake = Math.max(run.shake || 0, 5);
+    sfxShowaJackpot(1);
+    if (!save.famTipSeen && !run.coachStep) { save.famTipSeen = 1; persist(); showFamTip(); }
+  }
+  function showFamTip() {
+    if (!run || !boardRuleBanner) return;
+    if (boardRuleTimer) { clearTimeout(boardRuleTimer); boardRuleTimer = null; }
+    boardRuleBadge.textContent = L('流派', '流派', 'Sets');
+    boardRuleTitle.textContent = L('湊滿 3 種就成套', '3種そろえば発動', 'Any 3 kinds make a set');
+    boardRuleCloseBtn.textContent = L('知悉', '了解', 'OK');
+    setTips(boardRuleBody, [...FAMILIES.map(f => `${L(f.zh, f.ja, f.en)} ${famKinds(f).size}/${FAM_NEED}：${f.kinds.map(k => T(PARTS[k], 'name')).join('、')} → ${L(...f.tip)}`),
+      L('成長：零件每過一波 +10%，最多 +30%；拆掉歸零', '成長：部品は波ごと +10%（最大 +30%）。外すと戻る', 'Growth: parts gain +10% per wave (max +30%); lost when pulled')].join('\n'));
+    boardRuleBanner.classList.remove('hidden');
+  }
+  // 連鎖演出：同一顆珠撞過 CHAIN_MIN 個零件以上才演，而且要刷新這一波的最高分，免得每顆都演很拖
+  const CHAIN_MIN = 5, CHAIN_SHOW = 1.5;
+  function chainHit(b) {
+    b.chainN = (b.chainN || 0) + 1;
+    if (b.chainN !== CHAIN_MIN || run.chainSlowWave === run.wave) return;
+    run.chainSlowWave = run.wave; // 慢動作一波最多一次
+    run.slowMoTimer = Math.max(run.slowMoTimer || 0, 0.35);
+    run.slowMoScale = 0.35;
+  }
+  function chainLand(b, val, earned) {
+    if (run.vs || (b.chainN || 0) < CHAIN_MIN || earned <= 0) return false;
+    if (run.chainBestWave !== run.wave) { run.chainBestWave = run.wave; run.chainBest = 0; }
+    if (earned <= run.chainBest) return false;
+    run.chainBest = earned;
+    run.chainShows = (run.chainShows || 0) + 1;
+    run.chainShow = { n: b.chainN, val: Math.round(val), total: earned, t0: performance.now() };
+    return true;
+  }
+  function drawChain(c) {
+    if (!run || run.vs) return;
+    c.save();
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    run.balls.forEach(b => {
+      if (!b.inPlay || (b.chainN || 0) < 3) return;
+      c.font = `900 ${Math.min(22, 12 + b.chainN)}px "Noto Serif TC", serif`;
+      c.lineWidth = 3.5; c.strokeStyle = '#fbf5e6'; c.fillStyle = '#a82b24';
+      const tx = `${b.chainN}${L('連鎖', '連鎖', ' chain')}`;
+      c.strokeText(tx, b.x, b.y - b.r - 14); c.fillText(tx, b.x, b.y - b.r - 14);
+    });
+    const sh = run.chainShow;
+    if (sh) {
+      const t = (performance.now() - sh.t0) / 1000;
+      if (t >= CHAIN_SHOW) run.chainShow = null;
+      else {
+        // 黑底金字橫幅：先報連鎖數與幣值，數字滾到最後的總額再彈一下
+        const k = Math.min(1, t / 0.8), roll = 1 - Math.pow(1 - k, 3);
+        const pop = t > 0.8 ? 1 + 0.25 * Math.max(0, 1 - (t - 0.8) / 0.2) : 1;
+        c.globalAlpha = Math.min(1, t / 0.12, (CHAIN_SHOW - t) / 0.25);
+        c.translate(CHUTE_X / 2, 262);
+        c.fillStyle = 'rgba(26, 18, 12, 0.88)'; c.fillRect(-150, -42, 300, 84);
+        c.strokeStyle = '#c9973b'; c.lineWidth = 2; c.strokeRect(-145, -37, 290, 74);
+        c.fillStyle = '#f3e6cb'; c.font = '700 15px "Noto Serif TC", serif';
+        c.fillText(`${sh.n}${L('連鎖', '連鎖', ' CHAIN')}・${L('幣值', '玉価値', 'value')} $${sh.val}`, 0, -19);
+        c.scale(pop, pop);
+        c.fillStyle = '#fde047'; c.font = '900 32px "Noto Serif TC", serif';
+        c.fillText(`+$${Math.round(sh.total * roll)}`, 0, 13);
+      }
+    }
+    c.restore();
+  }
+
   const LINK_D = 125;
   const LINK_RECIPES = [
     { a: 'gold',    b: 'abacus',  zh: '帳房',   ja: '帳場',   en: 'Counting House', tip: ['幣值 +$40', '玉価値 +$40', '+$40 value'] },
@@ -15103,6 +15234,9 @@
   function pegsLinked(p, q) { return p !== q && linkable(p) && linkable(q) && Math.hypot(p.x - q.x, p.y - q.y) <= LINK_D; }
   function partLink(b, p) {
     if (!run || run.vs || !linkable(p)) return;
+    chainHit(b);
+    const g = growOf(p);
+    if (g && GROW_FLAT.has(linkBase(p.type))) b.val = Math.min(9999, b.val + Math.round(GROW_VAL * g * partShare(b)));
     const prev = b.linkPrev != null ? run.pegs[b.linkPrev] : null;
     b.linkPrev = p.id;
     if (!prev || prev === p || !pegsLinked(prev, p)) { b.linkN = 0; return; }
@@ -15691,6 +15825,7 @@
               mult += dAdd;
               addPopup(b.x, H - 118, `${L('土俵', '土俵', 'SUMO')} +x${dAdd}`, '#5c3419');
             }
+            if (famOn('jinja')) mult += 3;
             const fmLv = relicLv('fuku_mallet');
             if (fmLv > 0) mult += (fmLv === 3 ? 7 : fmLv === 2 ? 4 : 2);
             if (run.tulipOpen > 0) {
@@ -15764,6 +15899,8 @@
             earned = Math.round(earned * bannerV);
             addPopup(b.x, H - 120, `${L('開張', '開店', 'OPENING')} x${bannerV}`, '#a82b24');
           }
+          if (famOn('matsuri')) earned = Math.round(earned * 1.15);
+          const chained = chainLand(b, b.val, earned);
           if (run.vs) earned = Math.round(earned * vsMarbleVal(m.id)); // 對戰：彈珠落袋倍率
           const vsHad = run.vs ? run.vs.roundCash[run.vs.ctx] : 0;
           addRunCash(earned);
@@ -15799,7 +15936,7 @@
           }
           updatePlayHUD();
           // 這一波最後一顆：先讓落袋特效演完再跳過波補給（以前同一刻就跳出來，把特效整個蓋掉）
-          if (!run.vs && !globalThis.__SHOWA_HEADLESS && run.dropsLeft <= 0 && !run.balls.length) run.waveHold = slotIdx === 2 ? 1.15 : 0.85;
+          if (!run.vs && !globalThis.__SHOWA_HEADLESS && run.dropsLeft <= 0 && !run.balls.length) run.waveHold = chained ? CHAIN_SHOW + 0.1 : slotIdx === 2 ? 1.15 : 0.85;
           else checkWaveAdvance();
         }
       }
@@ -16291,6 +16428,16 @@
         ctx.fillText(p.branch === 'a' ? L('甲', '甲', 'A') : L('乙', '乙', 'B'), p.x + p.r + 5.5, p.y - p.r + 1);
         ctx.restore();
       }
+      if (growOf(p)) {
+        // 成長：零件左上一排綠點，一點一波
+        ctx.save();
+        ctx.fillStyle = '#1c5e48'; ctx.strokeStyle = '#fff8ea'; ctx.lineWidth = 1.2;
+        for (let gi = 0; gi < p.grow; gi++) {
+          const ga = Math.PI * 1.02 + gi * 0.24;
+          ctx.beginPath(); ctx.arc(p.x + Math.cos(ga) * (p.r + 6), p.y + Math.sin(ga) * (p.r + 6), 2.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+      }
       if (p.type === 'saisen' && run.saisenPot > 0) {
         ctx.save();
         ctx.font = '900 12px "Noto Serif TC", serif';
@@ -16627,6 +16774,7 @@
 
     drawSlams(ctx);
     drawLandingText(ctx);
+    drawChain(ctx);
     if (run.vs) drawVsShow(ctx);
 
     // Live On-Board Combo Stamp
@@ -16948,6 +17096,7 @@
         peg.type = 'empty';
         peg.level = 1;
         peg.branch = null;
+        peg.grow = 0;
         peg.hits = 0;
         peg.charge = 0;
         run.wrenchLeft -= 1;
@@ -16955,6 +17104,7 @@
         if (run.coachStep === 5 && peg.id === run.coachTargetId) coachGo(6);
         addPopup(peg.x, peg.y, `${L('拆回','回収','PULL')}×${refund}`, '#1c5e48');
         sfxWoodThud();
+        famCheck();
         renderPartDrawer();
         updatePlayHUD();
       }
@@ -16987,6 +17137,7 @@
     if (peg.type === 'plank') peg.dir = peg.x < 278 ? 1 : -1;
     peg.level = 1;
     peg.branch = null;
+    peg.grow = 0;
     peg.hits = 0;
     peg.charge = 0;
     peg.spin = 0;
@@ -16994,6 +17145,7 @@
     run.inventory[run.selectedPeg] -= 1;
     coachPlaced(peg);
     linkTipOnPlace(peg);
+    famCheck();
     sfxWoodThud();
     renderPartDrawer();
     updatePlayHUD();
@@ -17096,6 +17248,14 @@
       if (vsEvent()) { const ev = vsEvent(); vsBanner(L(ev.zh, ev.ja, ev.en), L(...ev.desc), -1, 2, 2); return; }
       if (!run || !boardRuleBanner) return;
       if (boardRuleBanner.classList.contains('hidden')) showBoardRuleBanner(0);
+      else hideBoardRuleBanner();
+    });
+  }
+  const famTagEl = document.getElementById('famTag');
+  if (famTagEl) {
+    famTagEl.addEventListener('click', () => {
+      if (!run || !boardRuleBanner) return;
+      if (boardRuleBanner.classList.contains('hidden')) showFamTip();
       else hideBoardRuleBanner();
     });
   }
@@ -17791,7 +17951,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, stageEntryFee,
       coachPlaced, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
-      RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, nudgeCabinet, NUDGE_COST, TILT_KEEP, SPLIT_SHARE, LINK_D, LINK_RECIPES, pegsLinked, partLink,
+      RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, nudgeCabinet, NUDGE_COST, TILT_KEEP, SPLIT_SHARE, LINK_D, LINK_RECIPES, pegsLinked, partLink, FAMILIES, famOn, famKinds, growParts, growMul, chainLand, checkWaveAdvance,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble
     };
