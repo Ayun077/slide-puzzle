@@ -1613,11 +1613,21 @@
     signVinylBtn.classList.toggle('spinning', !!save.settings.bgm);
   }
 
+  // 收音機轉鈕：角度與數字跟著音量走（0 → -135 度、100 → +135 度）
+  function syncKnobs() {
+    [[bgmVolRange, bgmVolVal], [sfxVolRange, sfxVolVal]].forEach(([r, v]) => {
+      v.textContent = r.value;
+      const k = document.querySelector(`.knob[data-for="${r.id}"]`);
+      if (k) k.style.setProperty('--v', Number(r.value));
+    });
+  }
   function updateAudioButtons() {
-    bgmBtn.textContent = `${L('音樂','曲','BGM')}:${save.settings.bgm ? L('開','入','ON') : L('關','切','OFF')}`;
-    bgmBtn.classList.toggle('on', !!save.settings.bgm);
-    sfxBtn.textContent = `${L('音效','音','SFX')}:${save.settings.sfx ? L('開','入','ON') : L('關','切','OFF')}`;
-    sfxBtn.classList.toggle('on', !!save.settings.sfx);
+    [[bgmBtn, save.settings.bgm, L('音樂', '音楽', 'Music')], [sfxBtn, save.settings.sfx, L('音效', '効果音', 'Sound')]].forEach(([b, on, label]) => {
+      b.innerHTML = `<i></i><span>${label}</span>`;
+      b.classList.toggle('on', !!on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (b.parentNode && b.parentNode.classList) b.parentNode.classList.toggle('off', !on);
+    });
     updateSignboardVinyl();
   }
 
@@ -5697,29 +5707,25 @@
     if (modalReviveAdBtn) modalReviveAdBtn.textContent = L('看廣告復活 (+2 彈珠)', '広告で復活 (+2玉)', 'Watch Ad: Revive (+2 Balls)');
     if (modalDoubleAdBtn) modalDoubleAdBtn.textContent = L('看廣告金錠 ×2', '広告で金塊 ×2', 'Watch Ad: 2x Ingots');
 
-    settingsTitle.textContent = L('機台設定帳', '機台設定帳', 'Cabinet Settings');
-    lblLang.textContent = L('顯示語言', '表示言語', 'Language');
-    { const ls = document.getElementById('lblSound'); if (ls) ls.textContent = L('聲音開關', 'サウンド', 'Sound'); }
-    if (lblBgmVol && lblBgmVol.firstChild) lblBgmVol.firstChild.textContent = L('配樂音量 ', 'BGM音量 ', 'BGM Vol ');
-    if (lblSfxVol && lblSfxVol.firstChild) lblSfxVol.firstChild.textContent = L('音效音量 ', '効果音音量 ', 'SFX Vol ');
-    bgmVolVal.textContent = `${save.settings.bgmVol ?? 80}%`;
-    sfxVolVal.textContent = `${save.settings.sfxVol ?? 85}%`;
+    settingsTitle.textContent = L('設定', '設定', 'Settings');
+    lblLang.textContent = L('語言', '言語', 'Language');
     bgmVolRange.value = save.settings.bgmVol ?? 80;
     sfxVolRange.value = save.settings.sfxVol ?? 85;
-    lblShake.textContent = L('畫面震動特效', '画面振動', 'Screen Shake');
-    shakeToggleBtn.textContent = save.settings.shake !== false ? L('開啟', 'オン', 'ON') : L('關閉', 'オフ', 'OFF');
-    if (lblMixAudio) lblMixAudio.textContent = L('與手機音樂並存', '他アプリの音楽と共存', 'Mix with Phone Music');
-    if (mixAudioToggleBtn) {
-      mixAudioToggleBtn.textContent = save.settings.mixAudio ? L('開啟', 'オン', 'ON') : L('關閉', 'オフ', 'OFF');
-      mixAudioToggleBtn.classList.toggle('on', !!save.settings.mixAudio);
+    bgmVolRange.setAttribute('aria-label', L('音樂音量', '音楽の音量', 'Music volume'));
+    sfxVolRange.setAttribute('aria-label', L('音效音量', '効果音の音量', 'Sound volume'));
+    syncKnobs();
+    const lever = (b, on) => { if (b) { b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); } };
+    lblShake.textContent = L('震動', '振動', 'Shake');
+    lever(shakeToggleBtn, save.settings.shake !== false);
+    if (lblMixAudio) lblMixAudio.textContent = L('邊聽自己的歌', '自分の曲も流す', 'Keep my music');
+    lever(mixAudioToggleBtn, !!save.settings.mixAudio);
+    if (lblMixAudioNote) { // 只有「配樂會換成合成版」這件事要講，其他情況不放字
+      lblMixAudioNote.textContent = L('遊戲配樂會換成簡單版', 'ゲームの曲は簡易版になります', 'Game music switches to a simple version');
+      lblMixAudioNote.classList.toggle('hidden', !save.settings.mixAudio || audioSessionSupported());
     }
-    if (lblMixAudioNote) {
-      lblMixAudioNote.textContent = audioSessionSupported()
-        ? L('可以一邊聽自己的音樂一邊玩', 'オンにすると音声を独占せず、好きな音楽を流しながら小さな音で遊べます。', 'When on, the game shares audio so you can play quietly over your own music.')
-        : L('開啟後改播合成配樂，不會停掉手機的音樂', 'オンの間はMP3レコードを鳴らさず（手機の音楽が止まるため）、音声を奪わない合成BGMに切り替えます。効果音はそのまま。', 'While on, MP3 records are muted (they stop your phone\'s music) and a non-interrupting synth track plays instead. SFX unchanged.');
-    }
-    openNameFromSetBtn.textContent = L('修改名札稱號', '名札変更', 'Edit Name');
-    closeSettingsBtn.textContent = L('返回', '戻る', 'Close');
+    openNameFromSetBtn.innerHTML = `${uiIcon('account')}<b>${escHtml(save.playerName || L('取個名字', '名前を決める', 'Set a name'))}</b><em>${L('改名', '変更', 'Edit')}</em>`;
+    closeSettingsBtn.textContent = L('完成', '完了', 'Done');
+    { const li = Math.max(0, [...langPills].findIndex(p => p.dataset.lang === (save.settings.lang || 'zh-Hant'))), nd = document.getElementById('dialNeedle'); if (nd) nd.style.setProperty('--at', li); }
     langPills.forEach(p => p.classList.toggle('active', p.dataset.lang === (save.settings.lang || 'zh-Hant')));
     updateAudioButtons();
   }
@@ -17641,7 +17647,7 @@
       save.settings.bgmVol = Number(jukeboxVolRange.value);
       jukeboxVolVal.textContent = save.settings.bgmVol;
       if (bgmVolRange) bgmVolRange.value = String(save.settings.bgmVol);
-      if (bgmVolVal) bgmVolVal.textContent = `${save.settings.bgmVol}%`;
+      if (bgmVolVal) syncKnobs();
       applyBgmDeckVolumes();
       if (bgmMasterNode && audioCtx) bgmMasterNode.gain.setTargetAtTime((save.settings.bgmVol / 100) * 0.9, audioCtx.currentTime, 0.03);
       persist();
@@ -17658,27 +17664,46 @@
   let resetArmed = false;
   settingsBtn.addEventListener('click', () => {
     resetArmed = false;
-    resetSaveBtn.textContent = L('重置存檔', 'データ初期化', 'Reset Save');
+    resetSaveBtn.classList.remove('armed');
+    resetSaveBtn.textContent = L('清空存檔', 'データ消去', 'Erase save');
     applyLocale();
     renderAccountRow();
+    if (!settingsModal.style.getPropertyValue('--cab')) settingsModal.style.setProperty('--cab', `url(${woodTexture('back')})`);
     settingsModal.classList.remove('hidden');
   });
   closeSettingsBtn.addEventListener('click', () => settingsModal.classList.add('hidden'));
   [[settingsModal, closeSettingsBtn], [guideModal, closeGuideBtn], [netModal, netCloseBtn]].forEach(([m, btn]) => addModalBack(m, () => btn.click()));
   // 名札彈窗：沒改名就直接返回；第一次取名還沒有名字時用預設名
   addModalBack(nameModal, () => { if (save.playerName) nameModal.classList.add('hidden'); else submitPlayerName(); });
-  const accountRow = document.getElementById('accountRow');
+  settingsModal.addEventListener('click', e => { if (e.target === settingsModal) closeSettingsBtn.click(); });
+  // 轉鈕：手指繞著圓心轉，或直接點刻度；缺口在正下方，不會從 0 一下跳到 100
+  document.querySelectorAll('.knob').forEach(k => {
+    const r = document.getElementById(k.dataset.for);
+    if (!r) return;
+    let held = false;
+    const turn = (e, first) => {
+      const b = k.getBoundingClientRect(), dx = e.clientX - b.left - b.width / 2, dy = e.clientY - b.top - b.height / 2;
+      if (Math.hypot(dx, dy) < 9) return;
+      const deg = Math.atan2(dx, -dy) * 180 / Math.PI;
+      const v = Math.round(Math.max(0, Math.min(100, (deg + 135) / 2.7)));
+      if (v === Number(r.value) || (!first && Math.abs(v - Number(r.value)) > 50)) return;
+      r.value = v;
+      r.dispatchEvent(new Event('input'));
+    };
+    k.addEventListener('pointerdown', e => { held = true; try { k.setPointerCapture(e.pointerId); } catch (_) {} turn(e, true); });
+    k.addEventListener('pointermove', e => { if (held) turn(e, false); });
+    const drop = () => { if (held && k.dataset.for === 'sfxVolRange') sfxBrassPin(2); held = false; };
+    k.addEventListener('pointerup', drop);
+    k.addEventListener('pointercancel', () => { held = false; });
+  });
   function renderAccountRow() {
-    if (!accountRow) return;
-    accountRow.classList.toggle('hidden', !netHasServer());
+    const b = document.getElementById('accountBtn');
+    b.classList.toggle('hidden', !netHasServer());
     if (!netHasServer()) return;
     authLoad();
     const linked = authLinked();
-    document.getElementById('lblAccount').firstChild.textContent = L('遊戲帳號 ', 'アカウント ', 'Account ');
-    const st = document.getElementById('accountState');
-    st.textContent = linked ? L('已綁定 Google', 'Google 連携済', 'Google linked') : L('訪客（未綁定）', 'ゲスト', 'Guest');
-    st.style.color = linked ? 'var(--jade)' : 'var(--crimson)';
-    document.getElementById('accountBtn').textContent = linked ? L('查看', '確認', 'View') : L('綁定 Google', 'Google 連携', 'Link Google');
+    b.classList.toggle('linked', linked);
+    b.innerHTML = `${uiIcon('lock')}<b>${linked ? L('Google 已綁定', 'Google 連携済', 'Linked') : L('訪客', 'ゲスト', 'Guest')}</b><em>${linked ? L('查看', '確認', 'View') : L('綁定 Google', 'Google 連携', 'Link Google')}</em>`;
   }
   document.getElementById('accountBtn').addEventListener('click', () => { settingsModal.classList.add('hidden'); openAccountSheet(); });
   langPills.forEach(p => {
@@ -17686,20 +17711,23 @@
       save.settings.lang = p.dataset.lang;
       persist();
       applyLocale();
+      resetArmed = false; resetSaveBtn.classList.remove('armed');
+      resetSaveBtn.textContent = L('清空存檔', 'データ消去', 'Erase save');
+      renderAccountRow();
       if (!run) renderHub();
       if (run) { renderPartDrawer(); updatePlayHUD(); updateCoachUI(); }
     });
   });
   bgmVolRange.addEventListener('input', () => {
     save.settings.bgmVol = Number(bgmVolRange.value);
-    bgmVolVal.textContent = `${save.settings.bgmVol}%`;
+    syncKnobs();
     applyBgmDeckVolumes();
     if (bgmMasterNode && audioCtx) bgmMasterNode.gain.setTargetAtTime((save.settings.bgmVol / 100) * 0.9, audioCtx.currentTime, 0.03);
     persist();
   });
   sfxVolRange.addEventListener('input', () => {
     save.settings.sfxVol = Number(sfxVolRange.value);
-    sfxVolVal.textContent = `${save.settings.sfxVol}%`;
+    syncKnobs();
     persist();
   });
   shakeToggleBtn.addEventListener('click', () => {
@@ -17721,7 +17749,8 @@
   resetSaveBtn.addEventListener('click', () => {
     if (!resetArmed) {
       resetArmed = true;
-      resetSaveBtn.textContent = L('再點一次確認重置!', 'もう一度押して初期化!', 'Click Again to Confirm!');
+      resetSaveBtn.classList.add('armed');
+      resetSaveBtn.textContent = L('全部刪掉？再點一次', '全部消す？もう一度', 'Erase all? Tap again');
       return;
     }
     localStorage.removeItem(SAVE_KEY);
