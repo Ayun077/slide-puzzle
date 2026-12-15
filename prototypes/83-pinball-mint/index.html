@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700&family=Noto+Sans+TC:wght@500;700&family=Noto+Serif+SC:wght@700;900&family=Noto+Serif+TC:wght@700;900&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=119" />
+  <link rel="stylesheet" href="./style.css?v=120" />
   <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 </head>
 <body>
@@ -226,16 +226,15 @@
         </div>
       </div>
 
-      <!-- 師匠手習：新手教學彈窗 -->
-      <div id="guideModal" class="modal hidden">
-        <div class="modal-card">
-          <div class="hanko-seal jade">？</div>
-          <h2>怎麼玩</h2>
-          <p></p>
-          <div id="guideCards" class="guide-list"></div>
-          <div class="modal-actions" style="margin-top:10px;">
-            <button id="startPracticeBtn" class="enamel-btn primary" type="button">進第壹關實戰引導</button>
-            <button id="closeGuideBtn" class="enamel-btn secondary" type="button">關閉</button>
+      <!-- 怎麼玩：一張一張翻的示範紙札 -->
+      <div id="guideModal" class="modal show-modal hidden">
+        <div class="show-tray">
+          <h2 class="draft-sign">怎麼玩</h2>
+          <div id="guideTabs" class="guide-tabs"></div>
+          <div id="guideCards"></div>
+          <div class="show-actions">
+            <button id="closeGuideBtn" class="show-btn ghost" type="button">關閉</button>
+            <button id="startPracticeBtn" class="show-btn" type="button">到第壹關練習</button>
           </div>
         </div>
       </div>
@@ -324,22 +323,31 @@
         </div>
       </div>
 
-      <!-- 結算印章彈窗 -->
-      <div id="endModal" class="modal hidden">
-        <div class="modal-card">
-          <div id="endSeal" class="hanko-seal">完納</div>
-          <h2 id="endTitle">帳單全數清償</h2>
-          <p id="endDesc"></p>
-          <div id="endArtifactBox" class="end-artifact-box hidden"></div>
-          <div id="endFeat" class="end-feat hidden"></div>
-          <div class="ingot-reward">
-            入帳金錠 <strong id="endGemReward">+70</strong>
+      <!-- 結算：木招牌＋帳單紙札 -->
+      <div id="endModal" class="modal show-modal hidden">
+        <div class="show-tray">
+          <h2 id="endTitle" class="draft-sign">過關！</h2>
+          <div class="show-paper end-paper">
+            <img id="endScene" class="end-scene" alt="" />
+            <div id="endSeal" class="end-stamp">完納</div>
+            <div id="endCap" class="end-cap"></div>
+            <div id="endCash" class="end-cash"></div>
+            <div id="endBar" class="end-bar hidden"><i></i><span></span></div>
+            <p id="endDesc"></p>
+            <div class="end-gains">
+              <span class="ingot-reward"><canvas id="endIngotCv" width="96" height="66"></canvas><strong id="endGemReward">+70</strong><small id="endGemNote"></small></span>
+              <span id="endPassGain" class="hidden"></span>
+            </div>
+            <div id="endArtifactBox" class="end-line hidden"></div>
+            <div id="endFeat" class="end-line hidden"></div>
           </div>
-          <div class="modal-actions">
-            <button id="modalReviveAdBtn" class="enamel-btn primary hidden" type="button">看廣告復活 (+2 彈珠)</button>
-            <button id="modalDoubleAdBtn" class="enamel-btn hidden" type="button">看廣告金錠 ×2</button>
-            <button id="modalHubBtn" class="enamel-btn primary">返回番付工坊</button>
-            <button id="modalRetryBtn" class="enamel-btn">再打一局</button>
+          <div class="show-actions ads">
+            <button id="modalReviveAdBtn" class="show-btn hidden" type="button">看廣告復活 (+2 彈珠)</button>
+            <button id="modalDoubleAdBtn" class="show-btn hidden" type="button">看廣告金錠 ×2</button>
+          </div>
+          <div class="show-actions">
+            <button id="modalRetryBtn" class="show-btn ghost" type="button">再打一局</button>
+            <button id="modalHubBtn" class="show-btn" type="button">回主頁</button>
           </div>
         </div>
       </div>
@@ -476,6 +484,6 @@
   <script src="./net-config.js?v=3"></script>
   <script src="./portraits.js?v=2"></script>
   <script src="./story-art.js?v=2"></script>
-  <script src="./game.js?v=170"></script>
+  <script src="./game.js?v=171"></script>
 </body>
 </html>
