@@ -1400,29 +1400,66 @@ body[data-chapter="9"] {
 .ingot-reward strong { color: var(--crimson); font-size: 17px; }
 .modal-actions { display: flex; flex-direction: column; gap: 7px; }
 
-.draft-choices {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
+/* 過波挑一張（2026-12-15 重做）：木招牌＋直式紙札 */
+#draftModal { background: radial-gradient(ellipse at 50% 42%, rgba(74, 34, 18, 0.94), rgba(14, 8, 5, 0.97) 72%); padding: 10px; }
+.draft-tray { width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; padding: 22px 6px 10px; text-align: center; scrollbar-width: none; }
+.draft-sign {
+  position: relative; display: inline-block; margin: 0 0 18px; padding: 11px 26px 12px;
+  font-size: 23px; font-weight: 900; line-height: 1.2; letter-spacing: 0.06em; color: #2a150a; text-shadow: 0 1px 0 rgba(255, 236, 190, 0.6);
+  background: var(--wood) center / 100% 100%; border-radius: 3px;
+  box-shadow: inset 2px 2px 0 rgba(255, 236, 190, 0.6), inset -2px -3px 0 rgba(84, 44, 12, 0.55), 0 8px 14px rgba(0, 0, 0, 0.6);
 }
+.draft-sign::before, .draft-sign::after { content: ''; position: absolute; top: -24px; width: 3px; height: 28px; background: linear-gradient(90deg, #8e2a20, #d4574a, #8e2a20); }
+.draft-sign::before { left: 22px; }
+.draft-sign::after { right: 22px; }
+#draftDesc { display: flex; align-items: center; justify-content: center; gap: 6px; margin: -6px 0 12px; font-family: var(--font-body); font-size: 13px; font-weight: 700; line-height: 1.4; color: #f3b9ac; }
+#draftDesc.hidden { display: none; }
+#draftDesc .ui-ico { width: 20px; height: 20px; color: #e0604f; }
+.draft-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.draft-choices.four { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px 14px; max-width: 238px; margin: 0 auto; }
+.draft-choices.four .draft-txt { min-height: 86px; }
+.draft-choices.four .draft-txt > b { margin-top: 5px; font-size: 22px; }
+.draft-choices.four .draft-txt > span:not(.fam-row) { margin-top: 2px; font-size: 12px; }
 .draft-card {
-  text-align: left;
-  font-family: inherit;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 7px 9px;
-  border: 2px solid #3a2618;
-  background: #fbf4e4;
-  color: var(--ink);
-  cursor: pointer;
-  box-shadow: 0 2px 0 #4a3121;
+  --tone: #a5332a;
+  position: relative; display: flex; flex-direction: column; min-width: 0; padding: 4px; font-family: inherit; text-align: center; color: #241912; cursor: pointer;
+  background: #f7ebd2; border: 2px solid #160e0a; border-radius: 5px;
+  box-shadow: inset 0 0 0 1px #d9ae55, 0 5px 0 #160e0a, 0 12px 18px rgba(0, 0, 0, 0.5);
+  animation: draftDeal 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards; animation-delay: calc(var(--i) * 70ms);
+  transition: transform 0.2s, opacity 0.2s, filter 0.2s;
 }
-.draft-card.relic-draft { border-color: var(--crimson); background: #fff6e6; }
-.draft-card:hover { background: #f3e2bc; }
-.draft-card strong { display: block; font-size: 13.5px; color: var(--crimson); }
-.draft-card span { font-size: 11px; font-family: var(--font-body); line-height: 1.45; color: #4f3c2d; overflow-wrap: anywhere; }
-.draft-footer { margin-top: 8px; }
+.draft-card.relic { --tone: #1f4752; }
+.draft-card.other { --tone: #8c6418; }
+.draft-card > canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: 2px 2px 0 0; }
+.draft-card:active { transform: translateY(3px); }
+.draft-txt { flex: 1; display: flex; flex-direction: column; align-items: center; min-height: 108px; padding: 0 3px 9px; }
+.draft-card.relic .draft-txt > span:not(.fam-row) { margin: auto 0; padding-top: 6px; font-size: 14px; }
+.draft-txt strong { align-self: stretch; margin: 0 -3px; padding: 5px 0; font-size: 15px; font-weight: 900; line-height: 1.2; color: #f7ebd2; background: #241912; }
+.draft-txt > b { margin-top: 9px; font-size: 25px; font-weight: 900; line-height: 1.1; color: var(--tone); white-space: nowrap; }
+.draft-txt > span:not(.fam-row) { margin-top: 5px; font-family: var(--font-body); font-size: 12.5px; font-weight: 700; line-height: 1.4; color: #5a4231; text-wrap: balance; }
+.draft-tag { position: absolute; z-index: 1; top: -11px; right: -5px; padding: 1px 7px; font-size: 13px; font-style: normal; font-weight: 900; line-height: 1.4; color: #241912; background: #f0d078; border: 1.5px solid #160e0a; border-radius: 3px; }
+.draft-choices.picked .draft-card { animation: none; opacity: 1; pointer-events: none; }
+.draft-choices.picked .draft-card:not(.chosen) { opacity: 0.25; transform: translateY(14px) scale(0.94); filter: saturate(0.4); }
+.draft-card.chosen { transform: translateY(-10px) scale(1.04); z-index: 2; }
+.draft-card.chosen::after {
+  content: '取'; position: absolute; left: 50%; top: 32%; width: 62px; height: 62px; margin: -31px 0 0 -31px; display: flex; align-items: center; justify-content: center;
+  font-size: 38px; font-weight: 900; color: #fff3dc; background: #c8342b; border: 3px solid #fff3dc; border-radius: 8px; box-shadow: 0 0 0 3px #c8342b;
+  animation: draftStamp 0.2s ease-in both;
+}
+html[data-lang="en"] .draft-card.chosen::after { content: 'OK'; font-size: 26px; }
+html[data-lang="en"] .draft-txt strong { font-size: 13px; }
+html[data-lang="en"] .draft-card.relic .draft-txt > span:not(.fam-row) { font-size: 11px; line-height: 1.3; }
+.draft-footer { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 22px; }
+.draft-cash { display: inline-flex; align-items: center; gap: 5px; font-size: 17px; font-weight: 900; color: #f0d078; }
+.draft-reroll { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; font-family: inherit; font-size: 15px; font-weight: 900; color: #f3e6cb; background: #3b2114; border: 2px solid #c9973b; border-radius: 22px; cursor: pointer; }
+.draft-reroll b { color: #f0d078; }
+.draft-reroll:active:not(:disabled) { transform: translateY(2px); }
+.draft-reroll:disabled { opacity: 0.45; cursor: default; }
+@keyframes draftDeal { from { opacity: 0; transform: translateY(46px) rotate(4deg); } }
+@keyframes draftStamp { from { opacity: 0; transform: scale(2.2) rotate(-18deg); } to { opacity: 1; transform: rotate(-8deg); } }
+@media (max-height: 640px) { .draft-choices.four { max-width: 310px; gap: 15px 12px; } .draft-choices.four .draft-card > canvas { height: 60px; aspect-ratio: auto; object-fit: contain; background: var(--tone); } .draft-choices.four .fam-row { padding-top: 2px; } .draft-choices.four .draft-txt strong { padding: 3px 0; } #draftDesc { font-size: 12px; margin: -6px 0 13px; } .draft-choices.four .draft-txt { min-height: 70px; padding-bottom: 4px; } .draft-choices.four + .draft-footer { margin-top: 10px; } .draft-tray { padding-top: 14px; } .draft-sign { margin-bottom: 15px; padding: 8px 24px; font-size: 20px; } }
+@media (max-height: 560px) { .draft-tray { padding-top: 14px; } .draft-sign { margin-bottom: 10px; padding: 7px 22px; font-size: 19px; } .draft-footer { margin-top: 14px; } }
+@media (prefers-reduced-motion: reduce) { .draft-card, .draft-card.chosen::after { animation: none; } }
 
 @media (max-width: 600px) {
   .cabinet-shell { padding: 4px; gap: 3px; }
@@ -4480,7 +4517,8 @@ html[data-lang="en"] .dm-tag b, html[data-lang="en"] .dm-plate b { writing-mode:
 .fam-row i canvas { width: 20px; height: 20px; }
 .fam-row i.blank { background: none; border: 1.5px dashed currentColor; opacity: 0.6; }
 .fam-row b { margin-left: 4px; font-size: 12px; white-space: nowrap; }
-.draft-card .fam-row { margin-top: 5px; color: #4f3c2d; }
+.draft-card .fam-row { margin-top: auto; padding-top: 7px; color: #4f3c2d; }
+.draft-card .fam-row.done i { box-shadow: 0 0 0 1.5px #c8342b; }
 .draft-card .fam-row.done b { color: #fff8ea; background: #a82b24; padding: 1px 6px; border-radius: 3px; }
 .fam-line { display: flex; align-items: center; gap: 4px; padding: 3px 4px; border-bottom: 1px solid rgba(90, 56, 36, 0.3); }
 .fam-line:last-child { border-bottom: 0; }
