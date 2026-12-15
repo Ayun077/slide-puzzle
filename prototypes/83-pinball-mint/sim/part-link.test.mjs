@@ -40,6 +40,18 @@ const r = ball();
 api.partLink(r, q); api.partLink(r, p);
 ok(r.val === Math.round(100 * api.LINK_MUL) + 14, `先撞哪一頭都觸發接力（${r.val}）`);
 
+// 說明上寫的數字要等於實際給的（★1～★3）
+for (const [k, e] of Object.entries(api.LINK_ECHO)) for (const lv of [1, 2, 3]) {
+  const n = e[0] === 'x' || e[2] ? e[1] : e[1] * lv;
+  const bb = ball(), cash0 = run.cash, pot0 = run.saisenPot || 0, balls0 = run.balls;
+  run.balls = [bb];
+  api.triggerLinkEcho(bb, { type: k, level: lv });
+  const got = { val: bb.val - 100, all: bb.val - 100, x: bb.val / 100, cash: run.cash - cash0, bank: (run.saisenPot || 0) - pot0, rebirth: bb.recycleBonus }[e[0]];
+  run.balls = balls0;
+  if (got !== n || !api.linkEchoText(k, lv).includes(String(n))) ok(false, `${k} ★${lv} 說明寫 ${n}，實際 ${got}`);
+}
+ok(Object.keys(api.PARTS).every(k => k === 'plank' || api.LINK_ECHO[k]), '每種能牽繩的零件都有連動說明，而且數字跟實際一致');
+
 const [f1, f2] = far;
 p.type = q.type = 'empty'; f1.type = 'mult'; f2.type = 'gong';
 const b2 = ball();

@@ -9632,6 +9632,10 @@
   // ---- 介面圖示：單色剪影，顏色跟著所在位置的文字（CSS 遮罩＋currentColor）----
   // k.* 塗實、k.cut.* 挖空；48×48 座標
   const UI_ICONS = {
+    rope(k) { // 注連繩結
+      k.dot(13, 18, 11.5); k.dot(35, 18, 11.5); k.cut.dot(13, 18, 5); k.cut.dot(35, 18, 5);
+      k.poly([[19, 22], [26, 25], [17, 46], [8, 42]]); k.poly([[29, 22], [22, 25], [31, 46], [40, 42]]); k.box(17, 11, 14, 15, 4);
+    },
     stages(k) { // 彈珠台
       k.box(8, 3, 32, 42, 5); k.cut.poly([[13, 40], [13, 20], [16, 12], [24, 8], [32, 12], [35, 20], [35, 40]]);
       k.dot(24, 16, 4); [[18, 25], [30, 25], [24, 31]].forEach(p => k.dot(p[0], p[1], 2.6)); k.box(17, 36, 3, 5); k.box(28, 36, 3, 5);
@@ -10181,7 +10185,7 @@
       const k = run.selectedPeg, inv = run.inventory || {}, sh = PART_SHORT[k];
       const html = run.wrenchMode
         ? `<b>${hasRelic('kugi_nuki') ? L('點零件或細釘拆掉', '部品か小釘を外す', 'Tap a part or fine pin') : L('點零件拆回', '部品を押して回収', 'Tap a part to take it back')}</b>`
-        : k && inv[k] > 0 && PARTS[k] ? `<b>${escHtml(T(PARTS[k], 'name'))}</b>${sh ? `<span>${escHtml(L(...sh))}</span>` : ''}`
+        : k && inv[k] > 0 && PARTS[k] ? `<b>${escHtml(T(PARTS[k], 'name'))}</b>${sh ? `<span>${escHtml(L(...sh))}</span>` : ''}${linkLive() && LINK_ECHO[k] ? `<em>${uiIcon('rope')}${linkEchoText(k)}</em>` : ''}`
           : Object.keys(inv).some(x => inv[x] > 0) ? `<span>${L('選一個零件', '部品を選ぶ', 'Pick a part')}</span>` : `<span>${L('零件用完了', '部品なし', 'No parts left')}</span>`;
       if (drawerHint.dataset.k !== html) { drawerHint.dataset.k = html; drawerHint.innerHTML = html; }
     }
@@ -15193,62 +15197,63 @@
   const pegNear = (p, q) => Math.hypot(p.x - q.x, p.y - q.y) <= LINK_D;
   function pegsLinked(p, q) { return p !== q && linkable(p) && linkable(q) && linkBase(p.type) !== linkBase(q.type) && pegNear(p, q); }
   const linkKey = (p, q) => p.id < q.id ? `${p.id}-${q.id}` : `${q.id}-${p.id}`;
+  // 後撞到的零件多給什麼（★1）：效果、零件列、「怎麼玩」都讀這一張，改數字只改這裡
+  // val 珠子加值、x 珠子乘倍、all 全場珠加值、cash 現金、bank 賽錢箱存錢、rebirth 返魂時加值；flat＝不隨星數變
+  const LINK_ECHO = {
+    gold: ['val', 14], senryo: ['val', 24], abacus: ['val', 14], split: ['val', 16], fan: ['val', 18], omikuji: ['val', 25], dohyo: ['val', 15, 'flat'],
+    mult: ['x', 1.2], raiko: ['x', 1.2], torii: ['x', 1.2], gong: ['all', 10], recycle: ['rebirth', 15],
+    magnet: ['cash', 22], piggy: ['cash', 35], lantern: ['cash', 12], saisen: ['bank', 35]
+  };
+  const linkEchoN = (k, lv) => { const e = LINK_ECHO[k]; return e[0] === 'x' || e[2] ? e[1] : e[1] * lv; };
+  function linkEchoText(k, lv = 1) {
+    const e = LINK_ECHO[k];
+    if (!e) return '';
+    const n = linkEchoN(k, lv);
+    return { val: `+$${n}`, x: `x${n}`, all: L(`全部 +$${n}`, `全玉 +$${n}`, `All +$${n}`), cash: L(`現金 +$${n}`, `現金 +$${n}`, `Cash +$${n}`), bank: L(`存 +$${n}`, `貯 +$${n}`, `Bank +$${n}`), rebirth: L(`返魂 +$${n}`, `返魂 +$${n}`, `Retry +$${n}`) }[e[0]];
+  }
+  // 「怎麼玩」的連動頁：哪個零件後撞到，就多給什麼
+  function linkTable() {
+    const box = document.createElement('div');
+    box.className = 'link-page';
+    box.innerHTML = `<p class="demo-say">${L('同一顆珠，撞到繩子兩頭', '同じ玉で、縄の両端に当てる', 'One ball, both ends of a rope')}</p>` +
+      `<div class="link-sum"><b>x${LINK_MUL}</b><i>＋</i><span>${L('後撞的零件', '後に当てた部品', 'the part hit last')}</span></div>`;
+    [[L('珠子變貴', '玉の価値', 'Ball value'), ['gold', 'abacus', 'split', 'dohyo', 'fan', 'omikuji', 'mult', 'torii', 'gong', 'recycle']], [L('拿現金', '現金', 'Cash'), ['magnet', 'piggy', 'lantern', 'saisen']]].forEach(([title, keys]) => {
+      const grid = document.createElement('div');
+      grid.className = 'link-grid';
+      grid.innerHTML = `<strong>${title}</strong>`;
+      keys.forEach(k => {
+        const s = document.createElement('span'), cv = document.createElement('canvas'), e = LINK_ECHO[k];
+        cv.width = cv.height = 120;
+        const c = cv.getContext('2d'); c.scale(3, 3); drawShowaPeg(c, k, 20, 20, 14, THEMES[0], 2, 0.3, false, 1);
+        s.title = T(PARTS[k], 'name');
+        s.innerHTML = `<b>${e[0] === 'cash' ? `+$${e[1]}${k === 'lantern' ? '↑' : ''}` : linkEchoText(k).replace(' +', '<br>+')}</b>`;
+        s.prepend(cv);
+        grid.appendChild(s);
+      });
+      box.appendChild(grid);
+    });
+    box.insertAdjacentHTML('beforeend', `<p class="link-star">${L('★2 兩倍・★3 三倍（x1.2 與土俵不變）', '★2 は2倍・★3 は3倍（x1.2 と土俵は固定）', '★2 doubles, ★3 triples (not x1.2 or Sumo Ring)')}</p>`);
+    return box;
+  }
   function triggerLinkEcho(b, p) {
-    const kind = linkBase(p.type);
-    const lv = p.level || 1;
-    if (kind === 'gold' || kind === 'senryo' || kind === 'abacus') {
-      const add = Math.round((p.type === 'senryo' ? 24 : 14) * lv);
-      b.val = Math.min(9999, b.val + add);
-      return `+${add}`;
-    } else if (kind === 'lantern') {
-      const g = Math.round((12 + (p.charge || 0) * 0.5) * lv);
-      addRunCash(g);
-      return `${L('現金+$', '現金+$', '+$')}${g}`;
-    } else if (kind === 'mult' || kind === 'raiko' || kind === 'torii') {
-      b.val = Math.min(9999, Math.round(b.val * 1.2));
-      return 'x1.2';
-    } else if (kind === 'saisen') {
-      const dep = Math.round(35 * lv);
-      run.saisenPot = (run.saisenPot || 0) + dep;
-      return `${L('存+$', '貯+$', 'BANK+$')}${dep}`;
-    } else if (kind === 'gong') {
-      p.hits = (p.hits || 0) + 1;
-      const boost = 10 * lv;
-      (run.balls || []).forEach(ob => { ob.val = Math.min(9999, ob.val + boost); });
-      return `${L('銅鑼+', '銅鑼+', 'GONG+')}${boost}`;
-    } else if (kind === 'piggy') {
-      p.hits = (p.hits || 0) + 1;
-      const g = 35 * lv;
-      addRunCash(g);
-      return `${L('達摩+$', '達磨+$', 'DARUMA+$')}${g}`;
-    } else if (kind === 'split') {
-      const add = 16 * lv;
-      b.val = Math.min(9999, b.val + add);
-      return `${L('順風+', '追い風+', 'WIND+')}${add}`;
-    } else if (kind === 'fan') {
-      const add = 18 * lv;
-      b.val = Math.min(9999, b.val + add);
-      b.vy = Math.min(b.vy || 0, -260);
-      return `${L('上托+', '上昇+', 'LIFT+')}${add}`;
-    } else if (kind === 'dohyo') {
-      const mid = (22 + CHUTE_X) / 2;
-      b.vx = (b.vx || 0) + Math.sign(mid - (b.x || mid)) * 65;
-      b.val = Math.min(9999, b.val + 15);
-      return L('推中+15', '中央+15', 'MID+15');
-    } else if (kind === 'recycle') {
-      const add = 15 * lv;
-      b.recycleBonus = (b.recycleBonus || 0) + add;
-      return `${L('返魂+', '返魂+', 'REBIRTH+')}${add}`;
-    } else if (kind === 'magnet') {
-      const g = 22 * lv;
-      addRunCash(g);
-      return `${L('磁石+$', '磁石+$', 'MAG+$')}${g}`;
-    } else if (kind === 'omikuji') {
-      const add = 25 * lv;
-      b.val = Math.min(9999, b.val + add);
-      return `${L('大吉+', '大吉+', 'LUCK+')}${add}`;
+    const k = LINK_ECHO[p.type] ? p.type : linkBase(p.type), e = LINK_ECHO[k];
+    if (!e) return '';
+    const lv = p.level || 1, n = linkEchoN(k, lv);
+    const addVal = (o, v) => { o.val = Math.min(9999, o.val + v); };
+    switch (k) {
+      case 'mult': case 'raiko': case 'torii': b.val = Math.min(9999, Math.round(b.val * n)); return `x${n}`;
+      case 'lantern': { const g = Math.round((e[1] + (p.charge || 0) * 0.5) * lv); addRunCash(g); return `${L('現金+$', '現金+$', '+$')}${g}`; }
+      case 'saisen': run.saisenPot = (run.saisenPot || 0) + n; return `${L('存+$', '貯+$', 'BANK+$')}${n}`;
+      case 'gong': p.hits = (p.hits || 0) + 1; (run.balls || []).forEach(o => addVal(o, n)); return `${L('銅鑼+', '銅鑼+', 'GONG+')}${n}`;
+      case 'piggy': p.hits = (p.hits || 0) + 1; addRunCash(n); return `${L('達摩+$', '達磨+$', 'DARUMA+$')}${n}`;
+      case 'magnet': addRunCash(n); return `${L('磁石+$', '磁石+$', 'MAG+$')}${n}`;
+      case 'recycle': b.recycleBonus = (b.recycleBonus || 0) + n; return `${L('返魂+', '返魂+', 'REBIRTH+')}${n}`;
+      case 'split': addVal(b, n); return `${L('順風+', '追い風+', 'WIND+')}${n}`;
+      case 'fan': addVal(b, n); b.vy = Math.min(b.vy || 0, -260); return `${L('上托+', '上昇+', 'LIFT+')}${n}`;
+      case 'dohyo': { const mid = (22 + CHUTE_X) / 2; b.vx = (b.vx || 0) + Math.sign(mid - (b.x || mid)) * 65; addVal(b, n); return L(`推中+${n}`, `中央+${n}`, `MID+${n}`); }
+      case 'omikuji': addVal(b, n); return `${L('大吉+', '大吉+', 'LUCK+')}${n}`;
+      default: addVal(b, n); return `+${n}`;
     }
-    return '';
   }
   function partLink(b, p) {
     if (!run || run.vs || !linkable(p)) return;
@@ -17415,7 +17420,10 @@
     setWood(guideModal);
     const tabs = document.getElementById('guideTabs');
     tabs.innerHTML = '';
-    [['play', L('玩法', '遊び方', 'Basics')], ['parts', L('零件', '部品', 'Parts')]].forEach(([id, label]) => {
+    const hasLink = featureOn('link');
+    if (guideTab === 'link' && !hasLink) guideTab = 'play';
+    startPracticeBtn.classList.toggle('hidden', !!run); // 打到一半開的說明，不放「去練習」免得這局不見
+    [['play', L('玩法', '遊び方', 'Basics')], ['parts', L('零件', '部品', 'Parts')], ...(hasLink ? [['link', L('連動', '連動', 'Relay')]] : [])].forEach(([id, label]) => {
       const b = document.createElement('button');
       b.type = 'button'; b.textContent = label; b.className = id === guideTab ? 'on' : '';
       b.addEventListener('click', () => { guideTab = id; sfxWoodThud(); renderGuideCards(); });
@@ -17441,13 +17449,18 @@
       playDemo(paper.querySelector('canvas'), p.demo);
       return;
     }
+    if (guideTab === 'link') {
+      paper.className = 'show-paper demo-paper';
+      paper.appendChild(linkTable()); // 會動的示範在「玩法」那一頁
+      return;
+    }
     const th = THEMES.find(t => t.id === save.equippedTheme) || THEMES[0];
     const pic = (k, px) => { const cv = document.createElement('canvas'); cv.width = cv.height = px * 3; const c = cv.getContext('2d'); c.scale(3, 3); drawShowaPeg(c, k, px / 2, px / 2, px * 0.34, th, 2, 0.3, false, 1); return cv; };
     paper.className = 'show-paper part-paper';
     const top = document.createElement('div'); top.className = 'part-top';
     top.appendChild(pic(guidePart, 84));
     const txt = document.createElement('div');
-    txt.innerHTML = `<strong>${escHtml(T(PARTS[guidePart], 'name'))}</strong><b>${escHtml(L(...DRAFT_FACE[guidePart][0]))}</b><span>${escHtml(T(PARTS[guidePart], 'desc'))}</span>`;
+    txt.innerHTML = `<strong>${escHtml(T(PARTS[guidePart], 'name'))}</strong><b>${escHtml(L(...DRAFT_FACE[guidePart][0]))}</b><span>${escHtml(T(PARTS[guidePart], 'desc'))}</span>${hasLink && LINK_ECHO[guidePart] ? `<em>${uiIcon('rope')}${linkEchoText(guidePart)}</em>` : ''}`;
     top.appendChild(txt);
     paper.appendChild(top);
     const grid = document.createElement('div'); grid.className = 'part-grid';
@@ -17467,6 +17480,14 @@
     renderGuideCards();
   });
   closeGuideBtn.addEventListener('click', () => guideModal.classList.add('hidden'));
+  // 打到一半點零件列那行的繩結 → 直接翻到連動頁
+  drawerHint.addEventListener('click', () => {
+    if (!run || !linkLive() || !drawerHint.querySelector('em')) return;
+    sfxWoodThud();
+    guideTab = 'link';
+    guideModal.classList.remove('hidden');
+    renderGuideCards();
+  });
   startPracticeBtn.addEventListener('click', () => {
     guideModal.classList.add('hidden');
     startStage(0, 'campaign', true);
@@ -18023,7 +18044,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, stageEntryFee, failRefund, stage0FarmReward,
       coachPlaced, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
-      RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, nudgeCabinet, NUDGE_COST, TILT_KEEP, SPLIT_SHARE, LINK_D, LINK_MUL, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, CHAPTER_STORY, CHAPTER_TALK, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, chainLand, checkWaveAdvance,
+      RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, nudgeCabinet, NUDGE_COST, TILT_KEEP, SPLIT_SHARE, LINK_D, LINK_MUL, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, CHAPTER_STORY, CHAPTER_TALK, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble

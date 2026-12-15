@@ -4772,6 +4772,30 @@ button.bz-me { cursor: pointer; }
 .bz-me u { text-decoration: none; font-weight: 900; color: #f5dc8c; overflow-wrap: anywhere; }
 .bz-me > i { flex: 0 0 auto; width: 9px; height: 9px; border: solid #f5dc8c; border-width: 3px 3px 0 0; transform: rotate(45deg); }
 
+/* ===== 零件連動說明（v177）：零件列的繩結數字、「怎麼玩」的連動頁 ===== */
+.drawer-hint em, .part-top em { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; padding: 2px 7px 2px 5px; font-style: normal; font-size: 13px; font-weight: 900; line-height: 1.25; white-space: nowrap; color: #fff3dc; background: #a5332a; border-radius: 4px; }
+.drawer-hint em { margin-left: auto; cursor: pointer; }
+/* 有連動數字時排兩行：名字＋連動，下一行寫零件本身的效果 */
+.drawer-bar { min-height: 38px; }
+.drawer-hint:has(em) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1px 6px; line-height: 1.2; }
+.drawer-hint:has(em) b { overflow: hidden; text-overflow: ellipsis; }
+.drawer-hint:has(em) em { grid-column: 2; grid-row: 1; padding-top: 1px; padding-bottom: 1px; }
+.drawer-hint:has(em) span { grid-column: 1 / -1; grid-row: 2; }
+html[data-lang="en"] .drawer-hint:has(em) b { font-size: 12px; }
+html[data-lang="en"] .drawer-hint:has(em) em { font-size: 11.5px; }
+.part-top em { margin-top: 5px; }
+.guide-tabs button { min-width: 84px; }
+.link-sum { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 8px 8px; }
+.link-sum b { font-size: 27px; font-weight: 900; line-height: 1; color: #a5332a; }
+.link-sum i { font-style: normal; font-weight: 900; }
+.link-sum span { padding: 4px 9px; font-size: 15px; font-weight: 900; color: #fff3dc; background: #a5332a; border-radius: 4px; }
+.link-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 0 4px 5px; }
+.link-grid strong { grid-column: 1 / -1; padding: 4px 4px 0; font-size: 14px; text-align: left; border-top: 1.5px solid rgba(90, 50, 25, 0.35); }
+.link-grid span { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 2px 0 4px; background: #ecd9b0; border-radius: 5px; }
+.link-grid canvas { width: 32px; height: 32px; }
+.link-grid b { font-size: 14px; font-weight: 900; line-height: 1.1; text-align: center; color: #a5332a; font-variant-numeric: tabular-nums; }
+.link-star { margin: 0; padding: 0 6px 8px; font-family: var(--font-body); font-size: 12px; font-weight: 700; line-height: 1.4; text-align: center; color: #4f3c2d; }
+
 /* 看盤面：挑零件時卡片縮到最下面一排，盤面整個露出來 */
 .koban-plus.hidden { display: none; }
 .draft-reroll .ui-ico { width: 20px; height: 20px; }
