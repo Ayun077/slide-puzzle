@@ -8631,6 +8631,21 @@
     persist();
   }
 
+  // 開局零件（2026-12-15 使用者：「零件太少，每局都長很像」）：第二區起每局隨機抽種類，
+  // 至少一種是賺錢主力；偏弱的零件多給 1 個補回來。總數跟以前固定配給一樣
+  const STARTER_MAIN = ['gold', 'mult', 'fan', 'abacus'];
+  const STARTER_WEAK = ['magnet', 'gong', 'lantern', 'piggy', 'recycle'];
+  function drawStarterParts(inv, ch) {
+    const [kinds, total] = ch <= 2 ? [2, 4] : ch <= 4 ? [3, 6] : ch <= 6 ? [3, 8] : [4, 10];
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    const chosen = [pick(STARTER_MAIN)];
+    const rest = randomPartKeys().filter(k => k !== chosen[0]).sort(() => Math.random() - 0.5);
+    while (chosen.length < kinds) chosen.push(rest.shift());
+    chosen.forEach(k => { inv[k] = 1; });
+    for (let i = chosen.length; i < total; i++) { const k = chosen[i % chosen.length]; inv[k] += 1; }
+    chosen.forEach(k => { if (STARTER_WEAK.includes(k)) inv[k] += 1; });
+  }
+
   function buildStarterInventory(stageCh = 0, mode = 'campaign') {
     const inv = {};
     Object.keys(PARTS).forEach(k => { inv[k] = 0; });
@@ -8639,22 +8654,17 @@
       inv.split = 2; inv.gold = 1; inv.mult = 1;
     } else if (mode === 'campaign') {
       if (stageCh === 0) {
-        inv.split = 1; inv.gold = 1;
-      } else if (stageCh <= 2) {
-        inv.split = 1; inv.gold = 1; inv.mult = 1; inv.piggy = 1;
-      } else if (stageCh <= 4) {
-        inv.split = 2; inv.gold = 1; inv.mult = 2; inv.abacus = 1;
-      } else if (stageCh <= 6) {
-        inv.split = 2; inv.gold = 2; inv.mult = 2; inv.abacus = 1; inv.gong = 1;
+        inv.split = 1; inv.gold = 1; // 第一區配合教學，固定風車＋小判砧
       } else {
-        inv.split = 3; inv.gold = 2; inv.mult = 3; inv.gong = 1; inv.lantern = 1;
+        drawStarterParts(inv, stageCh);
       }
     } else {
       inv.split = 1; inv.gold = 1;
     }
 
     const sf = save.upgrades.starForge || 0;
-    if (sf >= 1) inv.split = Math.max(2, inv.split + 1);
+    const firstKind = Object.keys(inv).find(k => inv[k] > 0) || 'split';
+    if (sf >= 1) inv[firstKind] = Math.max(2, inv[firstKind] + 1);
     if (sf >= 2) {
       const k2 = ['gold', 'mult', 'fan'][Math.floor(Math.random() * 3)];
       inv[k2] = Math.max(2, (inv[k2] || 0) + 1);
@@ -8673,7 +8683,8 @@
     pegShop.innerHTML = '';
     const keys = Object.keys(PARTS).concat(Object.keys(GIFT_PART_BASE));
     const visibleKeys = keys.filter(k => (run.inventory[k] || 0) > 0);
-    ['gold', 'split', 'mult', 'piggy', 'abacus'].forEach(k => {
+    // 空位補「這局用過的零件」，不再固定補小判／風車／太鼓那幾格
+    Object.keys(PARTS).filter(k => k !== 'plank' && run.pegs.some(p => p.type === k)).concat(['gold', 'split', 'mult', 'piggy', 'abacus']).forEach(k => {
       if (visibleKeys.length < 5 && !visibleKeys.includes(k)) visibleKeys.push(k);
     });
     if (visibleKeys.length <= 6) {
@@ -10372,6 +10383,12 @@
     if (Math.random() < 0.35 && picks.length < count) {
       picks.push(wildcards[Math.floor(Math.random() * wildcards.length)]);
     }
+    // 補給至少 2 張零件卡（三張時被萬用卡佔掉就剩 1 張），優先給這局手上還沒有的種類
+    const have = k => (run && run.inventory && run.inventory[k] > 0) || (run && run.pegs && run.pegs.some(p => p.type === k));
+    const fresh = partPool.filter(x => !have(x.key)).sort(() => Math.random() - 0.5);
+    const owned = partPool.filter(x => have(x.key)).sort(() => Math.random() - 0.5);
+    const partFirst = [...fresh, ...owned];
+    while (picks.length < count && picks.filter(x => x.kind === 'part').length < 2 && partFirst.length) picks.push(partFirst.shift());
     const restPool = [...partPool, ...passives, ...upgradeRelics, ...unownedRelics]
       .filter(x => !picks.includes(x))
       .sort(() => Math.random() - 0.5);
