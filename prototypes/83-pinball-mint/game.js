@@ -4928,7 +4928,7 @@
     return off;
   }
 
-  function drawShowaJapanMap(cv, unlockedCount = 1) {
+  function drawShowaJapanMap(cv) {
     const c = cv.getContext('2d');
     const W_M = cv.width;   // 820
     const H_M = cv.height;  // 860
@@ -4958,26 +4958,6 @@
       c.closePath(); c.fill();
     }
     c.restore();
-
-    c.textAlign = 'left';
-    c.font = canvasFont(900, 25);
-    c.strokeStyle = '#120a05';
-    c.lineWidth = 5;
-    c.strokeText(L('大日本遊技番付圖', '大日本遊技番付図', 'JAPAN PINBALL MAP'), 118, 66);
-    c.fillStyle = '#fbf3df';
-    c.fillText(L('大日本遊技番付圖', '大日本遊技番付図', 'JAPAN PINBALL MAP'), 118, 66);
-
-    c.strokeStyle = 'rgba(209, 164, 78, 0.72)';
-    c.lineWidth = 1.6;
-    c.beginPath(); c.moveTo(118, 75); c.lineTo(346, 75); c.stroke();
-
-    c.font = canvasFont(700, 14);
-    c.strokeStyle = '#120a05';
-    c.lineWidth = 3.5;
-    const subTitle = L(`全 ${STAGES.length} 關 · 已開拓 ${unlockedCount}/10 區`, `全 ${STAGES.length} 盤・開拓 ${unlockedCount}/10 区`, `${unlockedCount}/10 Regions Open`);
-    c.strokeText(subTitle, 118, 95);
-    c.fillStyle = '#f0d078';
-    c.fillText(subTitle, 118, 95);
 
     // Classic Round Brass Tokyo-Teito Magnifying Lens + Deep Edo Bay + Curved Sumida River
     const mx = 606; const my = 668; const mr = 156;
@@ -5035,15 +5015,6 @@
     });
     c.restore();
 
-    // Unboxed Gold Calligraphy Title above Circular Lens
-    c.font = canvasFont(900, 13.5);
-    c.textAlign = 'center';
-    c.strokeStyle = '#140b06';
-    c.lineWidth = 4;
-    const lensTitle = L('關東・帝都決戰圈', '関東・帝都決戦圏', 'TOKYO & TEITO LENS');
-    c.strokeText(lensTitle, mx, my - mr - 8);
-    c.fillStyle = '#f5dc8c';
-    c.fillText(lensTitle, mx, my - mr - 8);
     c.restore();
   }
 
@@ -5205,8 +5176,6 @@
     }
 
     TERRITORIES.forEach(t => {
-      const chObj = CHAPTER_I18N[t.ch];
-      const gmObj = REGION_GIMMICKS[t.ch];
       const chStages = STAGES.filter(s => s.ch === t.ch);
       const clearedCount = chStages.filter(s => save.clearedStages.includes(s.id)).length;
       const unlocked = isChapterUnlocked(t.ch);
@@ -5304,77 +5273,36 @@
       // 4. Direct Outlined Calligraphy on Landmass (zero rectangular boxes)
       const txt = document.createElementNS(NS, 'text');
       txt.setAttribute('x', t.lx);
-      txt.setAttribute('y', t.ly - 4);
+      txt.setAttribute('y', t.ly + 4);
       txt.setAttribute('text-anchor', 'middle');
       txt.setAttribute('class', 'plate-title');
-      txt.textContent = L(chObj.zh, chObj.ja, chObj.en);
+      txt.textContent = L(t.shortZh, t.shortJa, t.shortEn);
       g.appendChild(txt);
 
-      const mechTxt = document.createElementNS(NS, 'text');
-      mechTxt.setAttribute('x', t.lx);
-      mechTxt.setAttribute('y', t.ly + 11);
-      mechTxt.setAttribute('text-anchor', 'middle');
-      mechTxt.setAttribute('class', 'plate-mech-lbl');
-      mechTxt.textContent = L(gmObj.shortZh, gmObj.shortJa, gmObj.shortEn);
-      g.appendChild(mechTxt);
-
+      // 地名下面只放一個記號：鎖頭、三個圓點、或制霸印
       if (!unlocked) {
-        const sealBg = document.createElementNS(NS, 'circle');
-        sealBg.setAttribute('cx', t.lx); sealBg.setAttribute('cy', t.ly + 25);
-        sealBg.setAttribute('r', '8.5'); sealBg.setAttribute('fill', '#9e2820');
-        sealBg.setAttribute('stroke', '#fbf3df'); sealBg.setAttribute('stroke-width', '1.2');
-        sealBg.setAttribute('pointer-events', 'none');
-        g.appendChild(sealBg);
-
-        const lkTxt = document.createElementNS(NS, 'text');
-        lkTxt.setAttribute('x', t.lx); lkTxt.setAttribute('y', t.ly + 29);
-        lkTxt.setAttribute('text-anchor', 'middle');
-        lkTxt.setAttribute('class', 'plate-lock-lbl');
-        lkTxt.textContent = L('封', '封', 'X');
-        g.appendChild(lkTxt);
+        const lk = document.createElementNS(NS, 'g');
+        lk.setAttribute('transform', `translate(${t.lx}, ${t.ly + 30})`);
+        lk.setAttribute('pointer-events', 'none');
+        lk.innerHTML = '<path d="M -6,-2 V -8 A 6,6 0 0,1 6,-8 V -2" fill="none" stroke="#dfd3bc" stroke-width="4"/><rect x="-11" y="-3" width="22" height="17" rx="3" fill="#dfd3bc" stroke="#211811" stroke-width="1.5"/><circle cx="0" cy="5" r="2.8" fill="#211811"/>';
+        g.appendChild(lk);
       } else {
-        chStages.forEach((s, i) => {
-          const px = t.lx - 13 + i * 13;
-          const py = t.ly + 22;
-          const done = save.clearedStages.includes(s.id);
-          const dia = document.createElementNS(NS, 'polygon');
-          dia.setAttribute('points', `${px},${py - 4.5} ${px + 4.5},${py} ${px},${py + 4.5} ${px - 4.5},${py}`);
-          dia.setAttribute('fill', done ? (t.ch === 9 ? '#fde047' : '#1c6b50') : '#fbf4e4');
-          dia.setAttribute('stroke', '#241912');
-          dia.setAttribute('stroke-width', '1.3');
-          dia.setAttribute('pointer-events', 'none');
-          g.appendChild(dia);
+        if (!allClear) chStages.forEach((s, i) => {
+          const dot = document.createElementNS(NS, 'circle');
+          dot.setAttribute('cx', t.lx - 24 + i * 24); dot.setAttribute('cy', t.ly + 26); dot.setAttribute('r', '8');
+          dot.setAttribute('fill', save.clearedStages.includes(s.id) ? '#c8342b' : '#fbf4e4');
+          dot.setAttribute('stroke', '#241912'); dot.setAttribute('stroke-width', '2.5');
+          dot.setAttribute('pointer-events', 'none');
+          g.appendChild(dot);
         });
         if (allClear) {
-          // 制霸朱印：方形印、斜蓋在地名右上
-          const sx = t.lx + 46, sy = t.ly - 36;
+          // 制霸朱印：橫式，斜蓋在地名下面
+          const sx = t.lx, sy = t.ly + 30;
           const sealG = document.createElementNS(NS, 'g');
           sealG.setAttribute('class', 'plate-conquer-seal');
-          sealG.setAttribute('transform', `rotate(-12 ${sx} ${sy})`);
+          sealG.setAttribute('transform', `rotate(-6 ${sx} ${sy})`);
           sealG.setAttribute('pointer-events', 'none');
-          const sq = document.createElementNS(NS, 'rect');
-          sq.setAttribute('x', sx - 24); sq.setAttribute('y', sy - 24);
-          sq.setAttribute('width', 48); sq.setAttribute('height', 48); sq.setAttribute('rx', 4);
-          sq.setAttribute('fill', 'rgba(168, 43, 36, 0.92)');
-          sq.setAttribute('stroke', '#fbf4e4'); sq.setAttribute('stroke-width', '1.6');
-          sealG.appendChild(sq);
-          const inner = document.createElementNS(NS, 'rect');
-          inner.setAttribute('x', sx - 19.5); inner.setAttribute('y', sy - 19.5);
-          inner.setAttribute('width', 39); inner.setAttribute('height', 39);
-          inner.setAttribute('fill', 'none'); inner.setAttribute('stroke', 'rgba(251, 244, 228, 0.75)'); inner.setAttribute('stroke-width', '1');
-          sealG.appendChild(inner);
-          const word = L('制霸', '制覇', 'WON');
-          const chars = word.length === 2 ? [...word] : [word];
-          chars.forEach((chr, i) => {
-            const tx = document.createElementNS(NS, 'text');
-            tx.setAttribute('x', sx); tx.setAttribute('y', chars.length === 2 ? sy - 2.5 + i * 17 : sy + 5);
-            tx.setAttribute('text-anchor', 'middle');
-            tx.setAttribute('font-size', chars.length === 2 ? '16' : '12');
-            tx.setAttribute('font-weight', '900');
-            tx.setAttribute('fill', '#fff8ea');
-            tx.textContent = chr;
-            sealG.appendChild(tx);
-          });
+          sealG.innerHTML = `<rect x="${sx - 33}" y="${sy - 16}" width="66" height="32" rx="4" fill="#a82b24" stroke="#fbf4e4" stroke-width="2"/><text x="${sx}" y="${sy + 9}" text-anchor="middle" font-size="25" font-weight="900" fill="#fff8ea">${L('制霸', '制覇', 'WON')}</text>`;
           g.appendChild(sealG);
         }
       }
@@ -5457,10 +5385,10 @@
       const tag = document.createElementNS(NS, 'g');
       tag.setAttribute('pointer-events', 'none');
       tag.setAttribute('transform', zoomT);
-      const tagW = 66;
+      const tagW = 78;
       tag.innerHTML =
-        `<rect x="${bx - tagW / 2}" y="${by + 18}" width="${tagW}" height="17" rx="3" fill="${dojoOpen ? '#a82b24' : '#4a443c'}" stroke="${dojoOpen ? '#f0d58a' : '#8a8274'}" stroke-width="1.1"/>` +
-        `<text x="${bx}" y="${by + 30.5}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#fff8ea">${dojoOpen ? '' : '🔒 '}${L('天下一番', '天下一番', 'Versus')}</text>`;
+        `<rect x="${bx - tagW / 2}" y="${by + 18}" width="${tagW}" height="23" rx="3" fill="${dojoOpen ? '#a82b24' : '#4a443c'}" stroke="${dojoOpen ? '#f0d58a' : '#8a8274'}" stroke-width="1.1"/>` +
+        `<text x="${bx}" y="${by + 35.5}" text-anchor="middle" font-size="16.5" font-weight="900" fill="#fff8ea">${L('天下一番', '天下一番', 'Versus')}</text>`;
       vg.appendChild(tag);
       if (dojoOpen) {
         const rip = document.createElementNS(NS, 'circle');
@@ -5933,8 +5861,8 @@
         const mapCard = document.createElement('div');
         mapCard.className = 'japan-map-card';
         const defaultFooter = newlyUnlocked.length
-          ? L(`新板塊解禁！【${CHAPTER_I18N[newlyUnlocked[0]].zh}】現已開放進軍！`, `新板塊解禁！【${CHAPTER_I18N[newlyUnlocked[0]].ja}】開放！`, `Unlocked: ${CHAPTER_I18N[newlyUnlocked[0]].en}!`)
-          : L('點選已解禁日本板塊出陣（打倒該區首領解鎖下一區）', '開拓済みの地域板をクリック（ボス撃破で次区開放）', 'Click an open plate (beat the boss to unlock next)');
+          ? L(`新開放：${regionShort(newlyUnlocked[0])}`, `新開放：${regionShort(newlyUnlocked[0])}`, `New: ${regionShort(newlyUnlocked[0])}`)
+          : L('選一個地區', '地域を選ぶ', 'Pick a region');
 
         mapCard.innerHTML = `
           <div class="japan-map-inner">
@@ -5942,10 +5870,10 @@
           </div>
           <div class="map-footer-bar">
             <span id="mapStatusMsg">${defaultFooter}</span>
-            <strong>${L(`全國制霸 ${conqueredCount()}/${CAMPAIGN_CHAPTERS}`, `全国制覇 ${conqueredCount()}/${CAMPAIGN_CHAPTERS}`, `Conquered ${conqueredCount()}/${CAMPAIGN_CHAPTERS}`)}</strong>
+            <strong title="${L('制霸', '制覇', 'Conquered')}">${uiIcon('goal')}${conqueredCount()}/${CAMPAIGN_CHAPTERS}</strong>
           </div>
         `;
-        drawShowaJapanMap(mapCard.querySelector('canvas'), unlockedChapters.length);
+        drawShowaJapanMap(mapCard.querySelector('canvas'));
         const inner = mapCard.querySelector('.japan-map-inner');
         const statusMsgEl = mapCard.querySelector('#mapStatusMsg');
 
@@ -5957,32 +5885,26 @@
             renderHub();
           },
           ch => {
-            const prev = CHAPTER_I18N[ch - 1];
-            const cur = CHAPTER_I18N[ch];
             sfxLockClink();
-            if (statusMsgEl && prev && cur) {
-              statusMsgEl.textContent = L(`【${cur.zh}】尚未解鎖：需先打倒【${prev.zh}】的首領`, `【${cur.ja}】未開放：${prev.ja}のボス撃破が必要`, `Locked: Beat the boss of ${prev.en} first`);
-            }
+            const need = Math.max(0, nextRegionTarget()); // 現在該打的那一區
+            if (statusMsgEl) statusMsgEl.textContent = L(`先制霸${regionShort(need)}`, `先に${regionShort(need)}を制覇`, `Conquer ${regionShort(need)} first`);
           },
           ch => {
             if (!statusMsgEl) return;
             if (ch === null) { statusMsgEl.textContent = defaultFooter; return; }
-            const cur = CHAPTER_I18N[ch];
             const gm = REGION_GIMMICKS[ch];
-            if (cur && gm) {
-              statusMsgEl.textContent = `【${L(cur.zh, cur.ja, cur.en)}·${L(gm.zh, gm.ja, gm.en)}】${L(gm.descZh, gm.descJa, gm.descEn)}`;
-            }
+            if (gm) statusMsgEl.textContent = `${regionShort(ch)} · ${L(gm.shortZh, gm.shortJa, gm.shortEn)}`;
           },
           {
             open: clearedCnt >= 2,
             onOpen: () => { hubStageView = 'versus'; sfxWoodThud(); renderHub(); },
             onLocked: () => {
               sfxLockClink();
-              if (statusMsgEl) statusMsgEl.textContent = L('【天下一番】尚未開放：累計通關 2 關後開放', '【天下一番】未開放：2盤クリアで開放', 'Versus Dojo: clear 2 stages to unlock');
+              if (statusMsgEl) statusMsgEl.textContent = L('過 2 關後開放', '2盤クリアで開放', 'Clear 2 stages first');
             },
             onHover: on => {
               if (!statusMsgEl) return;
-              statusMsgEl.textContent = on ? L('【東北・天下一番】和其他玩家同台對打，搶分奪珠', '【東北・天下一番】他のプレイヤーと同じ盤で対戦', 'Tohoku Versus Dojo: battle other players on one board') : defaultFooter;
+              statusMsgEl.textContent = on ? L('和其他玩家對打', '他のプレイヤーと対戦', 'Battle other players') : defaultFooter;
             }
           }
         );
@@ -6205,35 +6127,44 @@
         const eq = save.equippedMarble === m.id;
         const lv = marbleLv(m.id);
         const tm = tunedMarble(m, lv);
+        // 「?」裡的數值：還能研磨就寫成「現在 → 磨完」，兩邊都是 0 的不列
+        const nx = owned && lv < MARBLE_LV_MAX ? tunedMarble(m, lv + 1) : null;
+        const statRows = [
+          [L('初值', '初値', 'Base'), x => String(x.baseVal)],
+          [L('每撞', '衝突毎', 'Per hit'), x => `+$${x.hitBonus || 0}`],
+          [L('每袋', '全袋', 'Slots'), x => `+${x.slotAdd || 0}`],
+          [L('落袋', '入賞', 'Payout'), x => `x${Number((x.valMult * (x.payMult || 1)).toFixed(2))}`]
+        ].map(([k, f]) => [k, f(tm), f(nx || tm)]).filter(([, now, next]) => now !== next || (now !== '+$0' && now !== '+0'));
         const card = document.createElement('div');
         card.className = `showa-card ${eq ? 'equipped' : ''}`;
         card.innerHTML = `
           <div class="showa-card-inner">
             <div class="card-title-row">
-              <h3>${T(m, 'name')}${owned ? `<em class="marble-lv">Lv.${lv}</em>` : ''}</h3>
-              <span class="hanko-mini ${eq ? 'jade' : ''}">${eq ? L('裝填','装備','Used') : owned ? L('已藏','所持','Owned') : m.gift ? L('回饋限定','特典限定','Gift') : `${m.price}${L('錠','個','g')}`}</span>
+              <h3>${T(m, 'name')}</h3>
+              <button type="button" class="marble-q" aria-label="${L('詳細數值', '詳しい数値', 'Details')}">?</button>
             </div>
             <div class="card-mid marble-mid">
               <canvas class="velvet-well" width="48" height="48"></canvas>
               ${marbleHook(m)}
             </div>
-            <details class="marble-more"><summary>${L('詳細數值', '詳しい数値', 'Details')}</summary>${marbleTips(m)}${m.payMult && !owned ? `<small class="marble-cur">${L('基本落袋倍率', '基本入賞倍率', 'Base payout')} x${m.payMult}</small>` : ''}${owned ? `<small class="marble-cur">${L('目前','現在','Now')}：${L('初值','初値','Base')} ${tm.baseVal}${tm.hitBonus ? ` · ${L('每擊','衝突毎','Per hit')} +$${tm.hitBonus}` : ''}${tm.slotAdd ? ` · ${L('全袋','全袋','Slots')} +${tm.slotAdd}` : ''} · ${L('落袋','入賞','Payout')} x${Number((tm.valMult * (tm.payMult || 1)).toFixed(2))}</small>` : ''}</details>
+            <div class="marble-detail">${marbleTips(m)}<dl>${statRows.map(([k, now, next]) => `<dt>${k}</dt><dd>${now}${now === next ? '' : ` → <b>${next}</b>`}</dd>`).join('')}</dl>${nx ? `<small>${L('→ 再研磨一級（闖關用）', '→ 次の研磨（ステージ用）', '→ next polish (stages only)')}</small>` : ''}</div>
           </div>
         `;
         const mcv = card.querySelector('canvas');
         mcv.width = mcv.height = 144;
         drawMarbleShowa(mcv.getContext('2d'), m, 72, 72, 48);
+        card.querySelector('.marble-q').addEventListener('click', () => card.classList.toggle('show-detail'));
 
         const btn = document.createElement('button');
         if (eq) {
-          btn.className = 'enamel-btn active-eq'; btn.textContent = L('目前裝填中', '装備中', 'Equipped');
+          btn.className = 'enamel-btn active-eq'; btn.textContent = L('使用中', '使用中', 'In use');
         } else if (owned) {
-          btn.className = 'enamel-btn secondary'; btn.textContent = L('換上此彈珠', '装備する', 'Equip');
+          btn.className = 'enamel-btn secondary'; btn.textContent = L('換上', '使う', 'Use');
           btn.addEventListener('click', () => { save.equippedMarble = m.id; persist(); renderHub(); });
         } else if (m.gift) {
-          btn.className = 'enamel-btn secondary'; btn.textContent = L('累計好禮限定', '累計特典限定', 'Milestone gift only'); btn.disabled = true;
+          btn.className = 'enamel-btn secondary'; btn.textContent = L('累計好禮送', '累計特典', 'Gift only'); btn.disabled = true;
         } else {
-          btn.className = 'enamel-btn primary'; btn.textContent = `${L('鑄造','購入','Buy')} (${m.price} ${L('金錠','金塊','Ingots')})`;
+          btn.className = 'enamel-btn primary'; btn.innerHTML = `${L('買', '購入', 'Buy')} <i class="pu ingot"></i>${m.price}`;
           btn.disabled = save.gems < m.price;
           btn.addEventListener('click', () => {
             if (save.gems >= m.price) {
@@ -6248,26 +6179,16 @@
         if (owned) {
           const row = document.createElement('div');
           row.className = 'marble-polish-row';
+          const pips = `<span class="marble-pips" role="img" aria-label="Lv.${lv}">${[1, 2, 3].map(i => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span>`;
           if (lv >= MARBLE_LV_MAX) {
-            row.innerHTML = `<small>${L('研磨已達 Lv.3 頂階（主線闖關生效）', '研磨 Lv.3 最大（ステージ専用）', 'Polished to Lv.3, max (stages only)')}</small>`;
+            row.innerHTML = `${pips}<b>${L('研磨滿級', '研磨最大', 'Max polish')}</b>`;
             row.classList.add('maxed');
           } else {
             const nextLv = lv + 1;
             const cost = marbleUpCost(m, nextLv);
-            const nb = MARBLE_LV_BONUS[nextLv];
-            const cb = MARBLE_LV_BONUS[lv];
-            const dVal = nb.baseVal - cb.baseVal;
-            const dHit = nb.hitBonus - cb.hitBonus;
-            const dSlot = nb.slotAdd - cb.slotAdd;
-            const upNote = L(
-              `主線用・磨到 Lv.${nextLv}：初值 +${dVal} · 每擊 +$${dHit} ·${dSlot ? ` 全底袋 +${dSlot} ·` : ''} 落袋幣值 x${nb.valMult}`,
-              `ステージ用・Lv.${nextLv}へ：初値 +${dVal}・衝突毎 +$${dHit}${dSlot ? `・全ポケット +${dSlot}` : ''}・入賞 x${nb.valMult}`,
-              `Stages · To Lv.${nextLv}: base +${dVal} · per hit +$${dHit} ·${dSlot ? ` all slots +${dSlot} ·` : ''} payout x${nb.valMult}`
-            );
-            card.querySelector('.marble-more').insertAdjacentHTML('beforeend', `<small class="marble-cur">${upNote}</small>`);
             const up = document.createElement('button');
             up.className = 'enamel-btn secondary polish-btn';
-            up.textContent = `${L('研磨','研磨','Polish')} Lv.${nextLv} (${cost} ${L('金錠','金塊','Ingots')})`;
+            up.innerHTML = `${L('研磨', '研磨', 'Polish')}${pips}<span><i class="pu ingot"></i>${cost}</span>`;
             up.disabled = save.gems < cost;
             up.addEventListener('click', () => {
               if (save.gems < cost) return;
