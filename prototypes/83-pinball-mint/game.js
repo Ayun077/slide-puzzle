@@ -488,7 +488,7 @@
     '換':'换','救':'救','溝':'沟','重':'重','微':'微','調':'调','搖':'摇','帶':'带','築':'筑','地':'地'
   };
   // 上表沒列到的字（'繁簡繁簡…' 成對排列）；缺字會讓簡中畫面繁簡混雜
-  '膽胆塢坞願愿檯台髒脏債债儉俭輩辈丟丢並并亂乱佇伫佈布佔占併并係系倉仓們们偵侦傑杰傘伞備备傳传僅仅償偿優优儲储兌兑兒儿內内冊册凍冻刪删則则剋克剛刚劃划劇剧務务勝胜勢势區区協协卻却員员問问啟启喚唤喫吃單单嗎吗圓圆執执堅坚報报墊垫壓压壞坏壽寿夠够奧奥奪夺媽妈孫孙學学寫写寬宽寶宝將将專专尋寻導导屜屉屬属島岛師师幀帧幟帜幫帮幾几廠厂廢废廣广廳厅彌弥徑径從从復复徵征悶闷愛爱態态憶忆應应懷怀戲戏掛挂損损搶抢摺折撐撑撥拨擁拥擇择擋挡據据擠挤擬拟擾扰攏拢攔拦攜携攤摊敗败敵敌數数斂敛斷断於于昇升暢畅暫暂曉晓書书會会東东柵栅棄弃棟栋楓枫業业極极構构樓楼標标樣样樹树橢椭橫横檜桧檢检檻槛櫃柜櫓橹欄栏權权歡欢歲岁歸归殘残殼壳毀毁決决沒没況况淨净減减測测準准滾滚漲涨漸渐澀涩濟济濱滨瀏浏灣湾煉炼熱热燙烫爺爷爾尔牆墙牽牵狀状獨独獲获現现環环産产異异疊叠盜盗盞盏確确磚砖礎础祕秘禮礼種种積积穩稳竄窜競竞筆笔箇个箏筝節节範范篠筿簡简簽签籠笼籤签紀纪約约紋纹紐纽純纯紙纸級级細细終终組组給给絨绒絶绝綁绑經经綠绿維维緊紧緑绿緞缎締缔縮缩縱纵織织繞绕繩绳繪绘繳缴繼继續续纏缠翹翘聞闻職职脈脉腳脚臉脸興兴舊旧莊庄華华葉叶蔭荫薦荐藍蓝虛虚虧亏螢萤衝冲裏里補补裡里規规視视親亲覽览觀观訂订計计訊讯訖讫託托記记訣诀訪访許许訴诉註注証证評评詢询詰诘話话該该認认説说誰谁課课論论謎谜講讲證证識识議议讀读變变讓让貝贝負负財财貨货販贩貫贯責责貯贮貴贵貸贷費费貼贴資资賣卖賦赋質质賭赌賴赖賺赚賽赛贈赠贏赢贖赎跡迹躍跃軌轨軍军軒轩較较載载輔辅輕轻輯辑轉转辦办農农連连週周運运違违遠远適适遲迟遷迁選选遺遗還还邏逻鄰邻釋释針针釣钓鈕钮鉗钳鉚铆鉤钩銜衔銷销鋒锋鋪铺鋼钢錆锖錘锤録录錶表鍊炼鍍镀鍵键鎚锤鏽锈鐘钟鑄铸鑰钥閃闪間间闆板闇暗闖闯陣阵陳陈隊队階阶際际險险隱隐隻只雜杂離离難难雲云電电靈灵靜静響响頃顷項项順顺頌颂預预頓顿頭头頻频顆颗題题顏颜類类顧顾飄飘飆飙飛飞飾饰養养餘余館馆饋馈馬马馳驰駐驻驗验驟骤鬆松鯉鲤鯛鲷麗丽麵面麼么齊齐厲厉驚惊牠它著着擔担罵骂覺觉'.replace(/(.)(.)/g, (_, t, h) => { HANS_MAP[t] = h; return ''; });
+  '膽胆塢坞願愿檯台髒脏債债儉俭輩辈丟丢並并亂乱佇伫佈布佔占併并係系倉仓們们偵侦傑杰傘伞備备傳传僅仅償偿優优儲储兌兑兒儿內内冊册凍冻刪删則则剋克剛刚劃划劇剧務务勝胜勢势區区協协卻却員员問问啟启喚唤喫吃單单嗎吗圓圆執执堅坚報报墊垫壓压壞坏壽寿夠够奧奥奪夺媽妈孫孙學学寫写寬宽寶宝將将專专尋寻導导屜屉屬属島岛師师幀帧幟帜幫帮幾几廠厂廢废廣广廳厅彌弥徑径從从復复徵征悶闷愛爱態态憶忆應应懷怀戲戏掛挂損损搶抢摺折撐撑撥拨擁拥擇择擋挡據据擠挤擬拟擾扰攏拢攔拦攜携攤摊敗败敵敌數数斂敛斷断於于昇升暢畅暫暂曉晓書书會会東东柵栅棄弃棟栋楓枫業业極极構构樓楼標标樣样樹树橢椭橫横檜桧檢检檻槛櫃柜櫓橹欄栏權权歡欢歲岁歸归殘残殼壳毀毁決决沒没況况淨净減减測测準准滾滚漲涨漸渐澀涩濟济濱滨瀏浏灣湾煉炼熱热燙烫爺爷爾尔牆墙牽牵狀状獨独獲获現现環环産产異异疊叠盜盗盞盏確确磚砖礎础祕秘禮礼種种積积穩稳竄窜競竞筆笔箇个箏筝節节範范篠筿簡简簽签籠笼籤签紀纪約约紋纹紐纽純纯紙纸級级細细終终組组給给絨绒絶绝綁绑經经綠绿維维緊紧緑绿緞缎締缔縮缩縱纵織织繞绕繩绳繪绘繳缴繼继續续纏缠翹翘聞闻職职脈脉腳脚臉脸興兴舊旧莊庄華华葉叶蔭荫薦荐藍蓝虛虚虧亏螢萤衝冲裏里補补裡里規规視视親亲覽览觀观訂订計计訊讯訖讫託托記记訣诀訪访許许訴诉註注証证評评詢询詰诘話话該该認认説说誰谁課课論论謎谜講讲證证識识議议讀读變变讓让貝贝負负財财貨货販贩貫贯責责貯贮貴贵貸贷費费貼贴資资賣卖賦赋質质賭赌賴赖賺赚賽赛贈赠贏赢贖赎跡迹躍跃軌轨軍军軒轩較较載载輔辅輕轻輯辑轉转辦办農农連连週周運运違违遠远適适遲迟遷迁選选遺遗還还邏逻鄰邻釋释針针釣钓鈕钮鉗钳鉚铆鉤钩銜衔銷销鋒锋鋪铺鋼钢錆锖錘锤録录錶表鍊炼鍍镀鍵键鎚锤鏽锈鐘钟鑄铸鑰钥閃闪間间闆板闇暗闖闯陣阵陳陈隊队階阶際际險险隱隐隻只雜杂離离難难雲云電电靈灵靜静響响頃顷項项順顺頌颂預预頓顿頭头頻频顆颗題题顏颜類类顧顾飄飘飆飙飛飞飾饰養养餘余館馆饋馈馬马馳驰駐驻驗验驟骤鬆松鯉鲤鯛鲷麗丽麵面麼么齊齐厲厉驚惊牠它著着擔担罵骂覺觉嚇吓捨舍爐炉轎轿'.replace(/(.)(.)/g, (_, t, h) => { HANS_MAP[t] = h; return ''; });
   function toHans(str) {
     return String(str).replace(/./g, ch => HANS_MAP[ch] || ch);
   }
@@ -532,55 +532,55 @@
   const CHAPTER_STORY = [
     {
       speaker: '博多屋台老闆', speakerJa: '博多屋台の親方', speakerEn: 'Hakata Stall Owner',
-      note: '第一家店在博多，是賣麵的屋台。', noteJa: '一軒目、博多の屋台。', noteEn: 'Shop one: a food stall in Hakata.',
+      note: '第一家店在博多，是賣麵的屋台。老闆跟爺爺認識很多年了。', noteJa: '一軒目、博多の屋台。', noteEn: 'Shop one: a food stall in Hakata.',
       boss: '薩摩港稅吏', bossJa: '薩摩の港役人', bossEn: 'Satsuma Port Collector',
       bossQuote: '「船進港要繳稅，在這裡打彈珠也一樣。」', bossQuoteJa: '「港に入れば税がかかる。玉も同じだ。」', bossQuoteEn: '"Enter the port, pay the tax. Same goes for marbles."',
     },
     {
       speaker: '道後湯屋女將', speakerJa: '道後湯屋の女将', speakerEn: 'Dogo Onsen Okami',
-      note: '第二家店在四國的道後，是一間湯屋。', noteJa: '二軒目、四国・道後の湯屋。', noteEn: 'Shop two: a bathhouse in Dogo, Shikoku.',
+      note: '第二家店在四國的道後，是一間老湯屋。爺爺以前常來這裡修彈珠台。', noteJa: '二軒目、四国・道後の湯屋。', noteEn: 'Shop two: a bathhouse in Dogo, Shikoku.',
       boss: '鳴門渦潮船頭', bossJa: '鳴門の船頭', bossEn: 'Naruto Boatman',
       bossQuote: '「海上的風很大，可不會等你慢慢瞄準。」', bossQuoteJa: '「海の風は、狙いを待っちゃくれないよ。」', bossQuoteEn: '"The sea wind won\'t wait for your aim."',
     },
     {
       speaker: '瀨戶造船老釘師', speakerJa: '瀬戸の船大工', speakerEn: 'Seto Boatwright',
-      note: '第三家店在瀨戶的海邊，是造船的船塢。', noteJa: '三軒目、瀬戸内の造船所。', noteEn: 'Shop three: a boatyard on the Seto coast.',
+      note: '第三家店在瀨戶的海邊，是造船的船塢。這裡的老師傅是爺爺的徒弟。', noteJa: '三軒目、瀬戸内の造船所。', noteEn: 'Shop three: a boatyard on the Seto coast.',
       boss: '水軍頭目', bossJa: '水軍の頭領', bossEn: 'Pirate Captain',
       bossQuote: '「兩邊的路都被我擋住了，看你要往哪裡打。」', bossQuoteJa: '「端の道はふさいだ。さあ、どこを通る。」', bossQuoteEn: '"I\'ve sealed the edges. Now where will you go?"',
     },
     {
       speaker: '祇園茶屋老闆娘', speakerJa: '祇園茶屋の女将', speakerEn: 'Gion Teahouse Mistress',
-      note: '第四家店在京都的祇園，是一間茶屋。', noteJa: '四軒目、京都・祇園の茶屋。', noteEn: 'Shop four: a teahouse in Gion, Kyoto.',
+      note: '第四家店在京都的祇園，是一間茶屋。老闆娘早就泡好茶，在等你來。', noteJa: '四軒目、京都・祇園の茶屋。', noteEn: 'Shop four: a teahouse in Gion, Kyoto.',
       boss: '花街大老闆', bossJa: '花街の大旦那', bossEn: 'Gion Patron',
       bossQuote: '「大當的口袋就在簾子後面，可惜你看不到。」', bossQuoteJa: '「大当りは簾の奥だ。お前には見えん。」', bossQuoteEn: '"The jackpot is behind the curtain. You can\'t see it."',
     },
     {
       speaker: '箱根湯本老掌櫃', speakerJa: '箱根湯本の番頭', speakerEn: 'Hakone Innkeeper',
-      note: '第五家，箱根湯本的旅館。', noteJa: '五軒目、箱根湯本の旅館。', noteEn: 'Shop five: an inn in Hakone.',
+      note: '第五家店在箱根，是一間溫泉旅館，就開在以前的關口旁邊。', noteJa: '五軒目、箱根湯本の旅館。', noteEn: 'Shop five: an inn in Hakone.',
       boss: '關所番頭', bossJa: '関所の番頭', bossEn: 'Checkpoint Warden',
       bossQuote: '「撞到的次數不夠，就要留下一成當過路費。」', bossQuoteJa: '「連鎖が足りなければ、通行料に一割もらう。」', bossQuoteEn: '"Combo too short? I take ten percent."',
     },
     {
       speaker: '小樽木匠頭領', speakerJa: '小樽の木工棟梁', speakerEn: 'Otaru Master Carpenter',
-      note: '第六家店在北海道的小樽，是木工坊。', noteJa: '六軒目、北海道・小樽の木工所。', noteEn: 'Shop six: a workshop in Otaru, Hokkaido.',
+      note: '第六家店在北海道的小樽，是一間木工坊。你到的時候，外面正在下大雪。', noteJa: '六軒目、北海道・小樽の木工所。', noteEn: 'Shop six: a workshop in Otaru, Hokkaido.',
       boss: '大雪山山守', bossJa: '大雪山の山守', bossEn: 'Daisetsu Ranger',
       bossQuote: '「雪下得這麼大，連珠子都會迷路。」', bossQuoteJa: '「雪が深けりゃ、玉も道に迷う。」', bossQuoteEn: '"In heavy snow, even marbles lose their way."',
     },
     {
       speaker: '下町修錶匠', speakerJa: '下町の時計師', speakerEn: 'Shitamachi Watchmaker',
-      note: '第七家店在東京的下町，是一間鐘錶行。', noteJa: '七軒目、東京・下町の時計店。', noteEn: 'Shop seven: a clock shop in old Tokyo.',
+      note: '第七家店在東京的下町，是一間鐘錶行。繞了大半個日本，你終於回到東京了。', noteJa: '七軒目、東京・下町の時計店。', noteEn: 'Shop seven: a clock shop in old Tokyo.',
       boss: '帝都沙漏吏', bossJa: '帝都の砂時計役人', bossEn: 'Hourglass Auditor',
       bossQuote: '「這個沙漏一翻過來，就要開始算利息了。」', bossQuoteJa: '「砂時計を返せば、利息が始まる。」', bossQuoteEn: '"I turn the hourglass, and interest begins."',
     },
     {
       speaker: '淺草町內會長', speakerJa: '浅草の町会長', speakerEn: 'Asakusa Elder',
-      note: '第八家店在淺草，就是爺爺留下來的店。', noteJa: '八軒目、浅草。祖父の店。', noteEn: 'Shop eight: Asakusa. Grandpa\'s own parlor.',
+      note: '第八家店在淺草，就是爺爺留給你的那家店。大門已經關了三個月。', noteJa: '八軒目、浅草。祖父の店。', noteEn: 'Shop eight: Asakusa. Grandpa\'s own parlor.',
       boss: '土藏番', bossJa: '土蔵番', bossEn: 'Storehouse Keeper',
       bossQuote: '「地契就鎖在裡面，你先有辦法開門再說。」', bossQuoteJa: '「権利書は中だ。まず扉を開けてみろ。」', bossQuoteEn: '"The deed is inside. Open the door first."',
     },
     {
       speaker: '銀座俱樂部媽媽桑', speakerJa: '銀座クラブのママ', speakerEn: 'Ginza Club Mama',
-      note: '第九家店在銀座，是一間俱樂部。', noteJa: '九軒目、銀座のクラブ。', noteEn: 'Shop nine: a club in Ginza.',
+      note: '第九家店在銀座，是一間俱樂部。聽說造幣社的社長常常來這裡。', noteJa: '九軒目、銀座のクラブ。', noteEn: 'Shop nine: a club in Ginza.',
       boss: '黑市掮客', bossJa: '闇市の仲買人', bossEn: 'Black-Market Broker',
       bossQuote: '「在銀座，風要往哪邊吹，由我決定。」', bossQuoteJa: '「銀座の風向きは、俺が決める。」', bossQuoteEn: '"I decide which way the wind blows in Ginza."',
     },
@@ -814,23 +814,23 @@
   // 帝都是債主、十家店都欠錢；在那家的台上賺夠就還清；十台都是爺爺做的，首領都是帝都派來收錢的人。
   // 每句 32 字內，像熟人在跟你說話：講清楚是誰、什麼東西（別只寫「他」「這台」「這句話」），不寫格言（「帳單是一台一台打平的」這種句子被使用者退過）。
   const STORY_PROLOGUE = [
-    { scene: 1, bg: 7, zh: '爺爺過世了，留給你一間彈珠店，還有一大筆債。', ja: '祖父が遺したのは、浅草の遊技場と、返しきれない請求書だった。', en: 'Grandpa left you his Asakusa parlor, and a bill you cannot pay.' },
-    { scene: 2, bg: 7, zh: '債主是帝都造幣社。半年內沒有還清，店就會變成他們的。', ja: '貸し主は帝都造幣社。半年で返せなければ、店は彼らのものになる。', en: 'The lender is the Imperial Mint. Six months, or they take the shop.' },
-    { scene: 3, bg: 7, zh: '可是爺爺一輩子省吃儉用，怎麼會欠這麼多錢？', ja: 'けれど祖父は、ずっと質素に暮らしていた。なぜ、こんな借金を？', en: 'But Grandpa never wasted a coin. How did he owe so much?' },
-    { scene: 6, bg: 7, zh: '很多老店也欠他們錢，一家一家倒了，現在全國只剩十家。', ja: '同じ借金を抱え、まだ開いている老舗は全国で十軒だけ。', en: 'Across Japan, only ten old shops with the same debt are still open.' },
-    { scene: 3, bg: 7, zh: '這十家店裡的彈珠台，全部都是爺爺親手做的。', ja: '十軒の台はどれも、祖父が自分の手で釘を打ったもの。', en: 'Grandpa set the pins on every one of their boards by hand.' },
+    { scene: 1, bg: 7, zh: '三個月前，爺爺過世了。他把淺草的彈珠店留給你，也留下一大筆債。', ja: '祖父が遺したのは、浅草の遊技場と、返しきれない請求書だった。', en: 'Grandpa left you his Asakusa parlor, and a bill you cannot pay.' },
+    { scene: 2, bg: 7, zh: '債主是一間叫帝都造幣社的公司。半年內沒有還清，店就會變成他們的。', ja: '貸し主は帝都造幣社。半年で返せなければ、店は彼らのものになる。', en: 'The lender is the Imperial Mint. Six months, or they take the shop.' },
+    { scene: 3, bg: 7, zh: '可是爺爺一輩子省吃儉用，連新衣服都捨不得買，怎麼會欠這麼多錢？', ja: 'けれど祖父は、ずっと質素に暮らしていた。なぜ、こんな借金を？', en: 'But Grandpa never wasted a coin. How did he owe so much?' },
+    { scene: 6, bg: 7, zh: '你去打聽，才知道很多老店也欠這間公司錢。店一家一家倒，現在全國只剩十家。', ja: '同じ借金を抱え、まだ開いている老舗は全国で十軒だけ。', en: 'Across Japan, only ten old shops with the same debt are still open.' },
+    { scene: 3, bg: 7, zh: '更奇怪的是，這十家店裡的彈珠台，全部都是爺爺親手做的。', ja: '十軒の台はどれも、祖父が自分の手で釘を打ったもの。', en: 'Grandpa set the pins on every one of their boards by hand.' },
     { scene: 7, bg: 7, zh: '只要在店裡的彈珠台上賺到夠多的錢，就能幫那家店還債。', ja: 'その店の台で請求分を稼げば、その店の借金は消える。', en: 'Earn the bill on a shop\'s board, and that shop\'s debt is paid.' },
-    { scene: 23, bg: 0, zh: '所以你決定一家一家去幫忙，第一站是博多。', ja: '十軒を、一軒ずつ。最初は博多。', en: 'Ten shops, one at a time. First stop: Hakata.' },
-    { scene: 23, bg: 0, face: 'sp0', whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「你就是老師傅的孫子吧？來，先打一場給我看看。」', ja: '「あの人の孫か。よし、一台打ってみせな。」', en: '"You\'re his grandkid? Good. Show me a board."' }
+    { scene: 23, bg: 0, zh: '你想幫這些老店，也想知道爺爺為什麼欠債，所以決定一家一家去找。第一站是博多。', ja: '十軒を、一軒ずつ。最初は博多。', en: 'Ten shops, one at a time. First stop: Hakata.' },
+    { scene: 23, bg: 0, face: 'sp0', whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「你就是老師傅的孫子吧？我常聽他提到你。來，先打一場給我看看。」', ja: '「あの人の孫か。よし、一台打ってみせな。」', en: '"You\'re his grandkid? Good. Show me a board."' }
   ];
   const STORY_EPILOGUE = [
-    { bg: 9, zh: '十家店的債，全部都還清了。', ja: '十軒の借金は、すべて返し終えた。', en: 'All ten debts are paid.' },
-    { scene: 27, bg: 9, zh: '爺爺自己一毛錢都沒有借，他只是幫大家當保人。', ja: '祖父は一銭も借りていなかった。みんなの保証人になっただけだった。', en: 'Grandpa never borrowed a coin. He only signed for everyone else.' },
-    { bg: 9, face: 'bs9', whoZh: '帝都造幣社長', whoJa: '帝都造幣社長', whoEn: 'Mint President', zh: '「這家店也還給你們。以後，我可以去你店裡打彈珠嗎？」', ja: '「店は返そう。……今度、君の店に打ちに行ってもいいか。」', en: '"Keep your shops. ...May I come play at yours sometime?"' },
-    { bg: 0, face: 'sp0', whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「我幫你留了一碗麵，回來的時候記得來吃啊。」', ja: '「麺は取っておく。帰りに寄っていけ。」', en: '"I\'m saving you a bowl. Stop by on your way home."' },
-    { scene: 20, bg: 7, zh: '那天晚上，十家老店的燈都亮著。', ja: '十軒の老舗に、今夜も灯がともる。', en: 'Tonight, the lights are on in all ten shops.' },
-    { scene: 20, bg: 7, face: 'sp7', whoZh: '淺草町內會長', whoJa: '浅草の町会長', whoEn: 'Asakusa Elder', zh: '「你爺爺的這家店，以後就交給你了。」', ja: '「爺さんの店は、これからお前に任せたぞ。」', en: '"Your grandpa\'s parlor is in your hands now."' },
-    { scene: 29, bg: 7, zh: '店裡最後面的那台彈珠台，前面擺著兩張椅子。', ja: '一番奥の台には、椅子が二つ並んでいる。', en: 'At the board in the back, there are two chairs.' },
+    { bg: 9, zh: '十家店的債全部都還清了，再也沒有人要關門。', ja: '十軒の借金は、すべて返し終えた。', en: 'All ten debts are paid.' },
+    { scene: 27, bg: 9, zh: '原來爺爺自己一毛錢都沒有借。他只是幫大家當保人，在每一張借據上蓋了章。', ja: '祖父は一銭も借りていなかった。みんなの保証人になっただけだった。', en: 'Grandpa never borrowed a coin. He only signed for everyone else.' },
+    { bg: 9, face: 'bs9', whoZh: '帝都造幣社長', whoJa: '帝都造幣社長', whoEn: 'Mint President', zh: '「這家店也還給你們。以後有空的時候，我可以去你店裡打彈珠嗎？」', ja: '「店は返そう。……今度、君の店に打ちに行ってもいいか。」', en: '"Keep your shops. ...May I come play at yours sometime?"' },
+    { bg: 0, face: 'sp0', whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「這段時間辛苦你了。我幫你留了一碗麵，回來的時候記得來吃啊。」', ja: '「麺は取っておく。帰りに寄っていけ。」', en: '"I\'m saving you a bowl. Stop by on your way home."' },
+    { scene: 20, bg: 7, zh: '那天晚上，十家老店的燈都亮著，每一家都坐滿了客人。', ja: '十軒の老舗に、今夜も灯がともる。', en: 'Tonight, the lights are on in all ten shops.' },
+    { scene: 20, bg: 7, face: 'sp7', whoZh: '淺草町內會長', whoJa: '浅草の町会長', whoEn: 'Asakusa Elder', zh: '「你爺爺的這家店，以後就交給你了。他知道的話，一定很高興。」', ja: '「爺さんの店は、これからお前に任せたぞ。」', en: '"Your grandpa\'s parlor is in your hands now."' },
+    { scene: 29, bg: 7, zh: '店裡最後面有一台雙人彈珠台，是爺爺留下來的，前面擺著兩張椅子。', ja: '一番奥の台には、椅子が二つ並んでいる。', en: 'At the board in the back, there are two chairs.' },
     { scene: 20, bg: 7, zh: '爺爺的店，又開門做生意了。', ja: '祖父の店が、また開いた。', en: 'Grandpa\'s parlor is open again.' }
   ];
   // 終章「兩張椅子」：打通三十關後，跟社長補打四十年前約好的那一場。輸贏平手各有結尾，第一次遇到才自動播
@@ -3312,6 +3312,18 @@
       id: 21, ch: 7, name: '貳拾貳 · 淺草擺錘塔', bills: [4160, 11520, 24400], reward: 1410,
       slots: [2, 4, 11, 4, 2], walls: [],
       movers: [{ x: 278, y: 405, w: 110, h: 15, minX: 130, maxX: 426, speed: 185, dir: 1 }], boss: null,
+      // 對戰另外排孔：原本跟第 4 關九成像。主線的帳單照 buildPegs 調過，不跟著動
+      vsPegs() { // 塔形：一層比一層寬
+        return makeNailForest([
+          { x: 278, y: 165, type: 'empty' },
+          { x: 208, y: 228, type: 'empty' }, { x: 348, y: 228, type: 'empty' },
+          { x: 278, y: 285, type: 'basic' },
+          { x: 138, y: 300, type: 'empty' }, { x: 418, y: 300, type: 'empty' },
+          { x: 92, y: 478, type: 'basic' }, { x: 464, y: 478, type: 'basic' },
+          { x: 186, y: 478, type: 'empty' }, { x: 370, y: 478, type: 'empty' },
+          { x: 278, y: 478, type: 'empty' }
+        ], this.walls);
+      },
       buildPegs() {
         return makeNailForest([
           { x: 140, y: 190, type: 'basic' }, { x: 232, y: 190, type: 'empty' }, { x: 324, y: 190, type: 'empty' }, { x: 416, y: 190, type: 'basic' },
@@ -3323,6 +3335,18 @@
     {
       id: 22, ch: 7, name: '貳拾參 · 金龍雙分流', bills: [3340, 9600, 21250], reward: 1580,
       slots: [4, 2, 11, 2, 4], walls: [[278, 250, 195, 395], [278, 250, 361, 395]], movers: [], boss: null,
+      // 對戰另外排孔：原本跟第 5 關九成像（理由同第 22 關）
+      vsPegs() { // 兩道龍身沿著斜牆往外走，牆內留一個孔
+        return makeNailForest([
+          { x: 222, y: 172, type: 'empty' }, { x: 334, y: 172, type: 'empty' },
+          { x: 110, y: 205, type: 'basic' }, { x: 446, y: 205, type: 'basic' },
+          { x: 172, y: 262, type: 'empty' }, { x: 384, y: 262, type: 'empty' },
+          { x: 116, y: 335, type: 'empty' }, { x: 440, y: 335, type: 'empty' },
+          { x: 278, y: 405, type: 'empty' },
+          { x: 228, y: 490, type: 'basic' }, { x: 328, y: 490, type: 'basic' },
+          { x: 148, y: 520, type: 'empty' }, { x: 408, y: 520, type: 'empty' }
+        ], this.walls);
+      },
       buildPegs() {
         return makeNailForest([
           { x: 150, y: 185, type: 'empty' }, { x: 278, y: 185, type: 'basic' }, { x: 406, y: 185, type: 'empty' },
@@ -3482,7 +3506,9 @@
     }
   };
   // 第 14 關後三波比前後關貴四成，拉回跟第 13、15 關末波齊平（2026-12-16 使用者同意）
-  const STAGE_WAVE_FIT = { 13: [1, 1, 0.8, 0.75, 0.72], 26: [1, 1, 1.25, 1.45, 1.7], 27: [1, 1, 1.3, 1.6, 1.9], 28: [1, 1, 1.69, 2.08, 2.47], 29: [1, 1, 1.8, 2.1, 2.33] };
+  // 2026-12-17 使用者第 30 關實測（全滿、布武印、不帶御守）：第 3／4／5 波結束 145 萬／318 萬／477 萬，是機器人的 4.5 倍（以前以為 2～3 倍）
+  // 第 30 關照這份紀錄的七成訂；第 28、29 關同比例再拉 1.5 倍
+  const STAGE_WAVE_FIT = { 13: [1, 1, 0.8, 0.75, 0.72], 26: [1, 1, 1.25, 1.45, 1.7], 27: [1, 1, 1.95, 2.4, 2.85], 28: [1, 1, 2.5, 3.1, 3.7], 29: [1, 1.5, 3.6, 4, 3.6] };
   STAGES.forEach(st => {
     // 主線一律補到 5 波；第壹關是入門，只打 3 波（2026-12-16 使用者要求）
     if (st.id !== 0 && (st.ch || 0) < CAMPAIGN_CHAPTERS && st.bills.length < 5) {
@@ -9872,7 +9898,7 @@
       tulipCd: 0,
       bulbTimer: 0,
       gimmick: { ch: stage.ch || 0, cd: 0, lanternHits: 0, drumFlash: 0, fanFlash: [0, 0], prismFlash: [0, 0], gearFlash: [0, 0], gateFlash: 0, vortexFlash: 0, ventFlash: [0, 0], t: 0 },
-      pegs: markGoldSocket(mode === 'versus' ? vsExpandSockets(stage.buildPegs(), stage) : addSteamPins(stage.buildPegs(), stage, mode), stage, mode).map((p, idx) => ({ ...p, id: idx, hole: p.type === 'empty', level: 1, charge: 0, hits: 0, flash: 0, spin: 0, spinVel: 0, lucky: false })),
+      pegs: markGoldSocket(mode === 'versus' ? vsExpandSockets(stage.vsPegs ? stage.vsPegs() : stage.buildPegs(), stage) : addSteamPins(stage.buildPegs(), stage, mode), stage, mode).map((p, idx) => ({ ...p, id: idx, hole: p.type === 'empty', level: 1, charge: 0, hits: 0, flash: 0, spin: 0, spinVel: 0, lucky: false })),
       // 對戰拿掉高處的移動擋板：它會把拉桿瞄得到的洞幾乎全擋住
       movers: stage.movers.filter(mv => mode !== 'versus' || mv.y >= 300).map(mv => ({ ...mv })),
       balls: [],
@@ -12235,8 +12261,9 @@
     c.restore();
   }
 
-  function pickVersusStage() {
-    const pool = STAGES.filter(st => !st.boss && st.id !== 0 && isChapterUnlocked(st.ch));
+  // not：剛打完的那一台，再戰時不要又抽到
+  function pickVersusStage(not = null) {
+    const pool = STAGES.filter(st => !st.boss && st.id !== 0 && st.id !== not && isChapterUnlocked(st.ch));
     const list = pool.length ? pool : [STAGES[1]];
     return list[Math.floor(Math.random() * list.length)].id;
   }
@@ -12725,7 +12752,9 @@
     }
     if (type === 'rematch') {
       if (vs.phase !== 'over') return false;
-      startVersus(run.stage.id, null, vs.bot ? vs.bot.level : null, vs.charms, vs.souls);
+      // 再戰換一台；終章固定那一台，覆盤選「照這樣再戰」要留在同一台才用得到洞位建議
+      const stay = run.stage.id === CHAIRS_ID || !!(data && data.same);
+      startVersus(stay ? run.stage.id : pickVersusStage(run.stage.id), null, vs.bot ? vs.bot.level : null, vs.charms, vs.souls);
       if (net && net.role === 'host') netSendWelcome();
       return true;
     }
@@ -12936,7 +12965,7 @@
   const VS_FIXED_DT = 1 / 120;
   // 對戰模擬版本：只要改到會影響對戰結果的程式（物理、規則、亂數用法），就要加 1。
   // 賽後驗證伺服器只裁定同版本的對局，版本不同時退回「雙方回報一致才計分」。
-  const VS_SIM_VER = 9; // 9：魂在對戰生效；8：六葉風車順風加值；7：金色區改由零件位置決定、珠子二倍速；6：回合事件、每顆珠限時 5 秒、蓄力不再被特效停格打斷；5：過路費調高並從對手本回合營收扣； 2：第七關（海上大鳥居）盤面重排；3：第 3、5、10、11、14、17、18、20、21、23、28、29、30 關的死孔與被擋住的機關換位置；4：球進盤面超過 25 秒會逐漸加重重力（久不落袋的保險）
+  const VS_SIM_VER = 10; // 10：第 22、23 關的對戰盤面重排；9：魂在對戰生效；8：六葉風車順風加值；7：金色區改由零件位置決定、珠子二倍速；6：回合事件、每顆珠限時 5 秒、蓄力不再被特效停格打斷；5：過路費調高並從對手本回合營收扣； 2：第七關（海上大鳥居）盤面重排；3：第 3、5、10、11、14、17、18、20、21、23、28、29、30 關的死孔與被擋住的機關換位置；4：球進盤面超過 25 秒會逐漸加重重力（久不落袋的保險）
   let vsAcc = 0;
   // 限時：時間到就用當下的力道射出（還沒拉桿就是最小力道，吃不到金色區）
   function vsStepClock() {
@@ -13968,7 +13997,7 @@
         if (!run || !run.vs) return;
         vsHintNext = vsReviewEl.hint;
         vsReviewEl.classList.add('hidden');
-        vsInput(vsMySide(run.vs.placer), 'rematch');
+        vsInput(vsMySide(run.vs.placer), 'rematch', { same: 1 });
       });
     }
     vsReviewEl.querySelector('h2').textContent = L('勝負關鍵', '勝負の分かれ目', 'What Decided It');
@@ -15125,7 +15154,7 @@
     assignLuckyPegs();
     persist();
     updatePlayHUD();
-    if (eventModal && !run.week && run.wave >= 1 && featureOn('twists') && !(run.stage.id === 0 && (save.clearedStages || []).length === 0) && (run.eventsSeen || 0) < 2 && Math.random() < 0.50) {
+    if (eventModal && !run.week && run.wave >= 1 && featureOn('twists') && !(run.stage.id === 0 && (save.clearedStages || []).length === 0) && (run.eventsSeen || 0) < (run.mode === 'endless' ? 3 + Math.floor(run.wave / 4) : 3) && Math.random() < 0.70) {
       openParlorEvent(() => openWaveDraft());
     } else {
       openWaveDraft();
@@ -15143,7 +15172,7 @@
       run.eventBillMult = mult;
       const diff = currentWaveBill() - now;
       run.eventBillMult = was;
-      return `+$${diff.toLocaleString()}`;
+      return `${diff < 0 ? '−' : '+'}$${Math.abs(diff).toLocaleString()}`;
     };
     const halfNudge = Math.ceil((run.nudgesLeft || 0) / 2);
     const cashL = L('現金', '所持金', 'Cash');
@@ -15153,7 +15182,127 @@
       const uniq = [...new Set(ids)];
       return uniq.map(id => T(PARTS[id], 'name') + (ids.length > uniq.length ? ` ×${ids.filter(x => x === id).length}` : '')).join(L('、', '、', ', '));
     };
+    // 只借比手上更貴的珠；拿布武印或回饋限定珠時沒有更好的，這個事件就不出
+    const betterMarbles = () => {
+      const at = MARBLES.findIndex(m => m.id === run.marble.id);
+      return at < 0 ? [] : ['taichi', 'sakura', 'lucky7', 'shogun'].filter(id => MARBLES.findIndex(m => m.id === id) > at);
+    };
+    const anyOf = list => list[Math.floor(Math.random() * list.length)];
+    const setStar = (p, lv) => { p.level = lv; p.spinVel = 16; if (lv < 3) { p.branch = null; p.grow = 0; } };
+    const dropPart = p => { // 零件拿走，孔空出來
+      if (p.pinSpot) pinSpotBack(p, true); else Object.assign(p, { type: 'empty', level: 1, branch: null, grow: 0, hits: 0, charge: 0 });
+    };
     const evs = [
+      {
+        id: 'early_close',
+        title: L('今天提早打烊', '今日は早じまい', 'Closing Early'),
+        get: [billL, billUp(0.75)],
+        cost: [ballsL, L('−2 顆', '−2玉', '−2')],
+        accept: L('早點收工', '早く上がる', 'Wrap up'),
+        can: () => (run.dropsLeft || 0) >= 5,
+        apply: () => { run.eventBillMult = 0.75; run.dropsLeft -= 2; }
+      },
+      {
+        id: 'shop_cat',
+        title: L('店貓跳上機台', '看板猫が台の上に', 'Cat on the Cabinet'),
+        get: [ballsL, L('+2 顆', '+2玉', '+2')],
+        cost: [L('怕嚇到貓，這一波拍台', '猫が驚くので、台叩き', 'Don\'t scare the cat: nudges'), L('歸零', '0回に', 'To 0')],
+        accept: L('讓牠睡', '寝かせておく', 'Let it nap'),
+        can: () => (run.nudgesLeft || 0) >= 2,
+        apply: () => { run.dropsLeft += 2; run.nudgesLeft = 0; }
+      },
+      {
+        id: 'bulk_sale',
+        title: L('批發商出清', '問屋の在庫一掃', 'Wholesale Clearance'),
+        get: [L('同一種零件（隨機）', '同じ部品（ランダム）', 'Same random part'), L('3 個', '3個', '3 parts')],
+        cost: [billL, billUp(1.25)],
+        accept: L('整批買下', 'まとめ買い', 'Buy the lot'),
+        can: () => true,
+        apply: () => {
+          const pk = partFor(anyOf(['split', 'mult', 'abacus', 'gold', 'fan', 'gong']));
+          run.inventory[pk] = (run.inventory[pk] || 0) + 3;
+          run.eventBillMult = 1.25;
+          return { label: partNames([pk]), big: L('3 個', '3個', '3 parts') };
+        }
+      },
+      {
+        id: 'part_melt',
+        title: L('兩個熔成一個', '二つを一つに', 'Melt Two Into One'),
+        get: [L('盤上隨機 1 個零件', '盤面の部品1個（ランダム）', '1 random part on board'), L('直接 ★3', 'いきなり★3', 'Straight to ★3')],
+        cost: [L('盤上另外 1 個零件（隨機）', '盤面の別の部品1個（ランダム）', 'Another random part'), L('熔掉', '溶かす', 'Melted')],
+        accept: L('丟進爐子', '炉に入れる', 'Melt it'),
+        can: () => run.pegs.filter(modPeg).length >= 3 && run.pegs.some(p => modPeg(p) && (p.level || 1) < 3),
+        apply: () => {
+          const up = anyOf(run.pegs.filter(p => modPeg(p) && (p.level || 1) < 3));
+          const gone = anyOf(run.pegs.filter(p => modPeg(p) && p !== up)), lost = partNames([gone.type]);
+          dropPart(gone);
+          setStar(up, 3);
+          return { label: L(`熔掉${lost}`, `${lost}を溶かした`, `Melted ${lost}`), big: `${partNames([up.type])} ★3` };
+        }
+      },
+      {
+        id: 'mikoshi',
+        title: L('神轎從門口經過', '神輿が店の前を通る', 'Festival Float'),
+        get: [L('這一波每個袋子', 'この波の全ポケット', 'Every pocket this wave'), L('+2 倍', '+2倍', '+x2')],
+        cost: [L('客人跑去看，這一波彈珠', '客が見に行く、この波の玉', 'Crowd leaves: balls this wave'), L('−2 顆', '−2玉', '−2')],
+        accept: L('一起喊', 'わっしょい', 'Join in'),
+        can: () => (run.dropsLeft || 0) >= 5,
+        apply: () => { run.eventSlotBonus = 2; run.dropsLeft -= 2; }
+      },
+      {
+        id: 'apprentice_pin',
+        title: L('學徒來幫忙', '弟子が手伝いに', 'Helping Apprentice'),
+        get: [L('可以多拔細釘，空位能裝零件', '小釘をもう1本、跡に部品', 'Pull a fine pin, fit a part there'), L('+1 根', '+1本', '+1')],
+        cost: [cashL, cut(0.15)],
+        accept: L('請他幫忙', '頼む', 'Hire'),
+        can: () => pinPullMax() > 0 && run.cash >= 100,
+        apply: () => { run.cash = Math.max(0, run.cash - Math.round(run.cash * 0.15)); run.pinPulls = (run.pinPulls || 0) + 1; }
+      },
+      {
+        id: 'coin_guess',
+        title: L('猜硬幣正反面', 'コインの裏表', 'Heads or Tails'),
+        getHead: L('猜中 50%', '当たり 50%', 'Right 50%'),
+        costHead: L('猜錯 50%', 'はずれ 50%', 'Wrong 50%'),
+        get: [ballsL, L('+3 顆', '+3玉', '+3')],
+        cost: [ballsL, L('−2 顆', '−2玉', '−2')],
+        accept: L('我猜', '当てる', 'Guess'),
+        can: () => (run.dropsLeft || 0) >= 4,
+        apply: () => {
+          const win = Math.random() < 0.5;
+          run.dropsLeft += win ? 3 : -2;
+          return win ? { title: L('猜中了！', '当たり！', 'You got it!'), label: ballsL, big: L('+3 顆', '+3玉', '+3') }
+            : { title: L('猜錯了', 'はずれ…', 'Wrong'), label: ballsL, big: L('−2 顆', '−2玉', '−2'), bad: true };
+        }
+      },
+      {
+        id: 'smith_gamble',
+        title: L('打鐵師傅試手藝', '鍛冶屋の腕試し', 'Blacksmith\'s Trial'),
+        getHead: L('成功 65%', '成功 65%', 'Success 65%'),
+        costHead: L('失敗 35%', '失敗 35%', 'Fail 35%'),
+        get: [L('盤上隨機 1 個 ★2 零件', '盤面の★2部品1個', '1 random ★2 part'), '★3'],
+        cost: [L('同一個零件', '同じ部品', 'That same part'), L('變回 ★1', '★1に戻る', 'Back to ★1')],
+        accept: L('讓他打', '打たせる', 'Let him try'),
+        can: () => run.pegs.some(p => modPeg(p) && p.level === 2),
+        apply: () => {
+          const p = anyOf(run.pegs.filter(q => modPeg(q) && q.level === 2)), win = Math.random() < 0.65;
+          setStar(p, win ? 3 : 1);
+          return { title: win ? L('打成了！', '成功！', 'It worked!') : L('打壞了', '失敗…', 'It cracked'), label: partNames([p.type]), big: win ? '★2 → ★3' : '★2 → ★1', bad: !win };
+        }
+      },
+      {
+        id: 'spare_part_loan',
+        title: L('隔壁店來借零件', '隣の店が部品を借りに', 'The Neighbor Needs a Part'),
+        get: [L('租金，現金', '貸し賃、所持金', 'Rent, cash'), `+$${Math.round(currentWaveBill() * 0.25).toLocaleString()}`],
+        cost: [L('盤上 ★2 以上的零件（隨機 1 個）', '盤面の★2以上の部品1個（ランダム）', '1 random part at ★2+'), L('−1 星', '★−1', '★ −1')],
+        accept: L('借他', '貸す', 'Lend it'),
+        can: () => run.pegs.some(p => modPeg(p) && (p.level || 1) >= 2),
+        apply: () => {
+          addRunCash(Math.round(currentWaveBill() * 0.25));
+          const p = anyOf(run.pegs.filter(q => modPeg(q) && (q.level || 1) >= 2)), was = p.level;
+          setStar(p, was - 1);
+          return { label: partNames([p.type]), big: `★${was} → ★${was - 1}` };
+        }
+      },
       {
         id: 'patron_bet',
         title: L('常客下戰帖', '常連の挑戦状', 'Patron Wager'),
@@ -15273,12 +15422,12 @@
       {
         id: 'mystery_marble',
         title: L('店主秘藏珠', '店主の秘蔵玉', 'Secret Marble'),
-        get: [L('現在的彈珠換成隨機高級珠', '今の玉をランダムな上級玉に交換', 'Swap your marble for a random rare one'), L('用整局', 'この回ずっと', 'All run')],
+        get: [L('換成比現在更高級的彈珠（隨機）', '今より上級の玉に交換（ランダム）', 'Swap for a random better marble'), L('用整局', 'この回ずっと', 'All run')],
         cost: [billL, billUp(1.10)],
         accept: L('換上', '借りる', 'Borrow'),
-        can: () => ['sakura', 'lucky7', 'shogun', 'taichi'].some(id => id !== run.marble.id),
+        can: () => betterMarbles().length > 0,
         apply: () => {
-          const pool = ['sakura', 'lucky7', 'shogun', 'taichi'].filter(id => id !== run.marble.id);
+          const pool = betterMarbles();
           const pickId = pool[Math.floor(Math.random() * pool.length)];
           const mObj = MARBLES.find(x => x.id === pickId);
           if (mObj) {
@@ -15338,7 +15487,7 @@
           for (let k = 0; k < 2 && empties.length > 0; k++) {
             const idx = Math.floor(Math.random() * empties.length);
             const p = empties.splice(idx, 1)[0];
-            p.type = pool[Math.floor(Math.random() * pool.length)];
+            p.type = partFor(pool[Math.floor(Math.random() * pool.length)]);
             p.level = 1; p.hits = 0; p.charge = 0; p.spin = 0; p.spinVel = 14;
             won.push(p.type);
           }
@@ -15376,9 +15525,12 @@
         }
       }
     ];
-    const valid = evs.filter(ev => ev.can());
+    const had = run.eventIds || (run.eventIds = []); // 同一局出過的先不出
+    let valid = evs.filter(ev => ev.can() && !had.includes(ev.id));
+    if (!valid.length) { had.length = 0; valid = evs.filter(ev => ev.can()); }
     if (!valid.length) { onDone(); return; }
     const ev = valid[Math.floor(Math.random() * valid.length)];
+    had.push(ev.id);
     run.eventsSeen = (run.eventsSeen || 0) + 1;
 
     cgGameplayStop();
@@ -15398,11 +15550,17 @@
     eventAcceptBtn.textContent = ev.accept;
     eventDeclineBtn.textContent = L('不用了', 'やめておく', 'No thanks');
     eventAcceptBtn.onclick = () => {
+      const full = new Set(run.pegs.filter(p => p.level === 3));
       const res = ev.apply();
+      const grown = run.pegs.find(p => modPeg(p) && p.level === 3 && !full.has(p)); // 事件升到 ★3 的也要能選甲乙
       if (res && res.bad) sfxWoodThud(); else sfxChinJara();
       renderPartDrawer();
       updatePlayHUD();
-      const close = () => { eventModal.classList.add('hidden'); onDone(); };
+      const close = () => {
+        eventModal.classList.add('hidden');
+        onDone();
+        if (grown && playOn('branch') && BRANCHES[grown.type]) setTimeout(() => openBranchPick(grown), 120);
+      };
       if (!res) { close(); return; }
       // 抽到什麼、賭贏還是賭輸：留在同一張字條上，看完再去挑零件
       if (res.title) eventTitle.textContent = res.title;

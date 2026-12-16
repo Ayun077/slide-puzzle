@@ -6,7 +6,7 @@ let G = readFileSync(new URL(R + 'game.js'), 'utf8');
 const HTML = readFileSync(new URL(R + 'index.html'), 'utf8');
 const rep = (a, b) => { if (!G.includes(a)) throw Error('no ' + a.slice(0, 40)); G = G.replace(a, () => b); };
 rep('  function openWaveDraft() {', '  function openWaveDraft() { if (globalThis.__SHOWA_HEADLESS.api.DRAFT) { globalThis.__SHOWA_HEADLESS.api.DRAFT(buildDraftPicks(), run, grantRelic, currentWaveBill); return; }');
-rep('(run.eventsSeen || 0) < 2 && Math.random() < 0.50', 'false');
+rep("(run.eventsSeen || 0) < (run.mode === 'endless' ? 3 + Math.floor(run.wave / 4) : 3) && Math.random() < 0.70", 'false');
 const mar = process.argv[2].split(',').map(s => s.split(':'));
 const ids = process.argv[3].split(',').map(Number);
 const N = Number(process.argv[4]), U = Number(process.argv[5]), OPEN = process.argv[6] === 'open';
