@@ -15,6 +15,8 @@ ok(S.slice(4, 6).every(st => steep(st) > 30), `四國後兩關末波是首波的
 
 ok(steep(S[3]) < 25, `第 4 關連動還沒開放，不拉高（${Math.round(steep(S[3]))} 倍）`);
 
+ok(S[26].bills.slice(0, 2).join() === '6800,21900' && Math.abs(S[26].bills[4] / S[25].bills[4] - 1) < 0.05, `第 27 關前兩波不動、末波跟第 26 關齊平（${S[26].bills.join('/')}）`);
+
 // 一顆珠連撞一整排，每條繩都要算數
 api.startStage(6, 'campaign');
 const line = Array.from({ length: 8 }, (_, i) => ({ id: `t${i}`, x: 60 + i * 100, y: 300, type: i % 2 ? 'saisen' : 'lantern', level: 1 }));
