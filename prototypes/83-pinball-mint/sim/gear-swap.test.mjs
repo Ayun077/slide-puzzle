@@ -79,7 +79,7 @@ ap.applyDraftPick({ kind: 'relic', relic: { id: 'maneki' }, gold: true });
 ok(ap.relicLv('maneki') >= 2, '金札御守直接 2 級');
 const wk = load({ upgrades: { draftSlots: 2, nudgeCap: 3 } }); wk.startStage(0, 'weekly');
 ok(wk.run && wk.run.week && Array.from({ length: 100 }, () => wk.buildDraftPicks()).every(p => !p.some(q => q.gold)), '名台沒有金札');
-// 拔掉細釘的位置能裝零件：疊星、拆回、過波收回都要一個不差
+// 拔掉細釘的位置能裝零件：疊星、拆回、過波保留
 {
   const g = readFileSync(new URL('../game.js', import.meta.url), 'utf8')
     .replace("canvas.addEventListener('pointerdown', e => {", "canvas.addEventListener('pointerdown', save.__tap = e => {")
@@ -97,7 +97,7 @@ ok(wk.run && wk.run.week && Array.from({ length: 100 }, () => wk.buildDraftPicks
   r.wrenchMode = true; tap(pin); ok(pin.type === 'pin' && pin.pulled && r.inventory.fan === 3, '拆回後仍是空位，零件全退');
   tap(pin); tap(pin);
   r.cash = 1e12; r.balls = []; r.dropsLeft = 0; x.checkWaveAdvance();
-  ok(r.wave === 1 && pin.type === 'pin' && !pin.pulled && pin.r === 5.5 && r.inventory.fan >= 3, `過波後零件收回、細釘長回來（波 ${r.wave}、扇 ${r.inventory.fan}）`);
+  ok(r.wave === 1 && pin.type === 'fan' && pin.level === 2 && r.pinPulls === 1, `過波後零件留在原位，拔細釘額度不再補（波 ${r.wave}）`);
 }
 
 console.log(bad ? `\n${bad} 項沒過` : '\n全部通過');
