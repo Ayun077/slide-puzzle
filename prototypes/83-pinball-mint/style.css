@@ -4165,6 +4165,7 @@ html[data-lang="en"] .radio-grille h2 { letter-spacing: 0.03em; text-indent: 0; 
 @media (max-height: 640px) { /* 很矮的手機：名札與帳號並排 */
   .radio-slips:has(#accountBtn:not(.hidden)) { grid-template-columns: 1fr 1fr; }
   .radio-slips:has(#accountBtn:not(.hidden)) .radio-slip { gap: 8px; padding: 0 9px; }
+  #musicMenuBtn { grid-column: 1 / -1; }
   .radio-slips:has(#accountBtn:not(.hidden)) #openNameFromSetBtn em, #accountBtn:not(.linked) b, #accountBtn.linked em { display: none; }
   .radio-slip b { font-size: 15px; }
 }
@@ -5154,3 +5155,8 @@ html[data-lang="en"] .mech-drawer .plunger-btn .plunger-lbl { font-size: 11.5px;
   .region-arrival-stamp.bill { padding: 11px 18px 17px; }
   .region-arrival-stamp.bill strong { font-size: 25px; }
 }
+
+/* 主頁唱盤：底下寫「換曲」，沒開過點唱機時亮紅點 */
+.signboard .sign-vinyl-btn { position: relative; flex-direction: column; border-radius: 4px; }
+.sign-vinyl-tag { margin-top: -5px; padding: 1px 5px; position: relative; z-index: 1; font-size: 12px; font-weight: 900; line-height: 1.25; white-space: nowrap; color: #241912; background: #f0d078; border: 1.5px solid #160e0a; border-radius: 3px; }
+.sign-vinyl-btn.has-new::after { content: ''; position: absolute; z-index: 2; top: -2px; right: -2px; width: 11px; height: 11px; background: #c8342b; border: 2px solid #fff3dc; border-radius: 50%; }

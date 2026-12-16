@@ -1860,6 +1860,11 @@
       signVinylBtn.title = `${L(rec.name, rec.ja, rec.en)} — ${L('點擊更換昭和黑膠曲目', 'クリックで昭和レコードを変更', 'Click to change Showa Vinyl')}`;
     }
     signVinylBtn.classList.toggle('spinning', !!save.settings.bgm);
+    const tag = document.getElementById('signVinylTag');
+    if (musicMenuBtn) musicMenuBtn.innerHTML = `${uiIcon('record')}<b>${escHtml(L(rec.name, rec.ja, rec.en))}</b><em>${L('換曲', '選曲', 'Change')}</em>`;
+    if (tag) tag.textContent = L('換曲', '選曲', 'Music');
+    // 還沒開過點唱機、也沒買過唱片的人，唱盤上點一顆紅點
+    signVinylBtn.classList.toggle('has-new', !(save.shopSeen && save.shopSeen.juke) && (save.unlockedRecords || []).length < 2);
   }
 
   // 收音機轉鈕：角度與數字跟著音量走（0 → -135 度、100 → +135 度）
@@ -6050,7 +6055,6 @@
     const hgb = document.getElementById('hubGuideBtn'), hsb = document.getElementById('hubSettingsBtn');
     setIcon(hgb, 'help', L('玩法說明', '遊び方', 'How to play'));
     setIcon(hsb, 'gear', L('設定', '設定', 'Settings'));
-    if (musicMenuBtn) musicMenuBtn.textContent = L('曲目', '曲目', 'BGM');
     updateSignboardVinyl();
     const tabNames = {
       stages: L('關卡', 'ステージ', 'Stages'),
@@ -10173,6 +10177,7 @@
     },
     rank(k) { k.box(3, 30, 13, 15); k.box(17.5, 23, 13, 22); k.box(32, 35, 13, 10); k.star(24, 11, 10); },
     lock(k) { k.arc(24, 18, 10, Math.PI, Math.PI * 2, 5); k.box(11.5, 17, 5, 8); k.box(31.5, 17, 5, 8); k.box(7, 22, 34, 23, 4); k.cut.dot(24, 32, 3.6); k.cut.box(22.4, 32, 3.2, 7); },
+    record(k) { k.dot(24, 24, 21); k.cut.ring(24, 24, 15.5, 2); k.cut.dot(24, 24, 9); k.dot(24, 24, 6); k.cut.dot(24, 24, 2); }, // 黑膠唱片
     help(k) { k.dot(24, 24, 21); k.cut.text('?', 24, 26, 34); },
     gear(k) {
       const pts = [];
@@ -18366,6 +18371,8 @@
   }
 
   function openMusicModal() {
+    settingsModal.classList.add('hidden');
+    if (!(save.shopSeen && save.shopSeen.juke)) { save.shopSeen = { ...(save.shopSeen || {}), juke: 1 }; persist(); updateSignboardVinyl(); }
     renderJukeboxList();
     musicModal.classList.remove('hidden');
   }
