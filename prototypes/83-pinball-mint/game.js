@@ -15018,8 +15018,8 @@
         title: L('丁半賭局', '丁半勝負', 'Cho-Han Dice'),
         getHead: L('贏 55%', '勝ち 55%', 'Win 55%'),
         costHead: L('輸 45%', '負け 45%', 'Lose 45%'),
-        get: [L('現金，再送 1 個零件', '所持金＋部品1個', 'Cash, plus 1 part'), `+$${Math.round(Math.round(run.cash * 0.30) * 1.5).toLocaleString()}`],
-        cost: [L('現金，補償拔釘 1 次', '所持金（釘抜き+1回）', 'Cash, but +1 peg pull'), cut(0.30)],
+        get: [L('送 1 個零件，現金', '部品1個、所持金', '1 part, plus cash'), `+$${Math.round(Math.round(run.cash * 0.30) * 1.5).toLocaleString()}`],
+        cost: [L('補拔釘 1 次，現金', '釘抜き+1回、所持金', '+1 peg pull, cash'), cut(0.30)],
         accept: L('下注', '賭ける', 'Bet'),
         can: () => run.cash >= 120,
         apply: () => {
@@ -15151,7 +15151,7 @@
     cgGameplayStop();
     eventTitle.textContent = ev.title;
     const side = (el, head, [label, big]) => {
-      const wide = [...big].reduce((n, c) => n + (c.charCodeAt(0) > 0x2e7f ? 2 : 1), 0) > 9;
+      const wide = [...big].reduce((n, c) => n + (c.charCodeAt(0) > 0x2e7f ? 2 : 1), 0) > 7;
       el.innerHTML = `${head ? `<em>${escHtml(head)}</em>` : ''}<span>${escHtml(label)}</span><b${wide ? ' class="long"' : ''}>${escHtml(big)}</b>`;
     };
     const deal = eventModal; // 結果狀態的樣式掛在整個彈窗上
