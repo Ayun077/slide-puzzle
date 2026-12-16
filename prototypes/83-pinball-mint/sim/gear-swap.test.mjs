@@ -43,5 +43,31 @@ const f = load({ upgrades: { lossRefund: 3 } });
 ok(f.stageEntryFee(f.STAGES[29]) === 1500, '門票是原價');
 f.startStage(29, 'campaign'); const g0 = f.save.gems; f.run.wave = 3; f.finishRun(false);
 ok(f.save.gems === g0 + 1200 && f.run.lastReward + f.run.adBonus === 1500, '看廣告最多退到原價，不會倒賺');
+// 拍中大當：剛拍過進正中央才加倍率，過了時限不算；對戰、名台不套用
+const center = (lv, nudgeT, mode = 'campaign') => {
+  const x = load({ upgrades: { nudgeCap: lv } }); x.startStage(10, mode);
+  const run = x.run; run.lesson = null; run.mutator = null; run.tulipOpen = 0; run.relicLevels = {}; run.dropsLeft = 5; x.launchFromPlunger(0.6);
+  const ball = run.balls[0]; run.balls.length = 1;
+  Object.assign(ball, { inPlay: true, x: 278, y: 900, vx: 0, vy: 60, val: 100, nudgeT });
+  const c0 = run.cash; x.stepPhysics(1 / 60); return run.cash - c0;
+};
+const gain = [0, 1, 2, 3].map(lv => center(lv, 1) - center(lv, 0));
+ok(gain[0] === 0 && gain[1] > 0 && gain[2] > gain[1] && gain[3] > gain[2], `拍中大當：幣值 100 多賺 ${gain}`);
+const nd = load({ upgrades: { nudgeCap: 3 } }); nd.startStage(10, 'campaign');
+ok(nd.run.nudgesLeft === 5, '每波拍台次數保留（2＋3）');
+
+// 雙倍金札
+const gold = (lv, mode = 'campaign') => { const x = load({ upgrades: { draftSlots: lv } }); x.startStage(10, mode); return Array.from({ length: 200 }, () => x.buildDraftPicks()); };
+const gc = [0, 1, 2].map(lv => gold(lv));
+ok(gc[0].every(p => p.length === 3 && !p.some(q => q.gold)), '沒改造：3 張、沒有金札');
+ok([1, 2].every(lv => gc[lv].every(p => p.length === 4 && p.filter(q => q.gold).length === lv)), '1／2 級：4 張裡固定有 1／2 張金札');
+ok(gc[2].flat().every(q => q.kind !== 'part' || q.key === 'plank' ? !(q.key === 'plank' && q.gold) : q.amt === (q.gold ? 6 : 3)), '金札零件 3 個變 6 個，導板不會變金');
+const ap = load({ upgrades: { draftSlots: 2 } }); ap.startStage(10, 'campaign');
+const d0 = ap.run.dropsLeft; ap.applyDraftPick({ kind: 'passive_balls', gold: true });
+ok(ap.run.dropsLeft === d0 + 4, '金札備用彈珠 +4');
+ap.applyDraftPick({ kind: 'relic', relic: { id: 'maneki' }, gold: true });
+ok(ap.relicLv('maneki') >= 2, '金札御守直接 2 級');
+const wk = load({ upgrades: { draftSlots: 2, nudgeCap: 3 } }); wk.startStage(0, 'weekly');
+ok(wk.run && wk.run.week && Array.from({ length: 100 }, () => wk.buildDraftPicks()).every(p => !p.some(q => q.gold)), '名台沒有金札');
 console.log(bad ? `\n${bad} 項沒過` : '\n全部通過');
 process.exit(bad ? 1 : 0);
