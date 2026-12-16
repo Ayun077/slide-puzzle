@@ -4519,9 +4519,17 @@ html[data-lang="en"] .shelf-item strong { font-size: 12px; }
 .event-deal em { padding: 0 10px; font-size: 14px; font-style: normal; font-weight: 900; line-height: 1.6; color: #fff3dc; background: #a5332a; border-radius: 2px; }
 .event-deal span { display: grid; place-items: center; flex: 1; min-height: 34px; margin-top: 7px; font-size: 14px; font-weight: 700; line-height: 1.25; text-wrap: balance; color: #4f3c2d; }
 .event-deal b { margin-top: 2px; font-size: 28px; font-weight: 900; line-height: 1.2; white-space: nowrap; color: #a5332a; }
-html[data-lang] .event-deal b.long { font-size: 21px; line-height: 1.6; }
+html[data-lang] .event-deal b.long { font-size: 24px; line-height: 1.4; }
+html[data-lang]:not([data-lang^="zh"]) .event-deal b.long { font-size: 21px; line-height: 1.6; }
 #eventCost em { background: #3d3430; }
 #eventCost b { color: #3d3430; }
+/* 按下去之後的結果：只剩一欄、一塊木札 */
+.result .event-deal { grid-template-columns: 1fr; }
+.result #eventCost { display: none; }
+.result .event-deal span { font-size: 17px; }
+#eventModal.bad .event-deal b { color: #3d3430; }
+.result .event-tags { grid-template-columns: minmax(0, 170px); justify-content: center; }
+#eventDeclineBtn.hidden { display: none; }
 .event-tags { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 30px 10px 0; }
 .wood-tag {
   position: relative; min-height: 76px; padding: 16px 8px 8px; font-family: inherit; font-size: 25px; font-weight: 900; line-height: 1.15; color: #7d1d14; cursor: pointer;
