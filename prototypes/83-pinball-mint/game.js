@@ -484,7 +484,7 @@
     '換':'换','救':'救','溝':'沟','重':'重','微':'微','調':'调','搖':'摇','帶':'带','築':'筑','地':'地'
   };
   // 上表沒列到的字（'繁簡繁簡…' 成對排列）；缺字會讓簡中畫面繁簡混雜
-  '丟丢並并亂乱佇伫佈布佔占併并係系倉仓們们偵侦傑杰傘伞備备傳传僅仅償偿優优儲储兌兑兒儿內内冊册凍冻刪删則则剋克剛刚劃划劇剧務务勝胜勢势區区協协卻却員员問问啟启喚唤喫吃單单嗎吗圓圆執执堅坚報报墊垫壓压壞坏壽寿夠够奧奥奪夺媽妈孫孙學学寫写寬宽寶宝將将專专尋寻導导屜屉屬属島岛師师幀帧幟帜幫帮幾几廠厂廢废廣广廳厅彌弥徑径從从復复徵征悶闷愛爱態态憶忆應应懷怀戲戏掛挂損损搶抢摺折撐撑撥拨擁拥擇择擋挡據据擠挤擬拟擾扰攏拢攔拦攜携攤摊敗败敵敌數数斂敛斷断於于昇升暢畅暫暂曉晓書书會会東东柵栅棄弃棟栋楓枫業业極极構构樓楼標标樣样樹树橢椭橫横檜桧檢检檻槛櫃柜櫓橹欄栏權权歡欢歲岁歸归殘残殼壳毀毁決决沒没況况淨净減减測测準准滾滚漲涨漸渐澀涩濟济濱滨瀏浏灣湾煉炼熱热燙烫爺爷爾尔牆墙牽牵狀状獨独獲获現现環环産产異异疊叠盜盗盞盏確确磚砖礎础祕秘禮礼種种積积穩稳竄窜競竞筆笔箇个箏筝節节範范篠筿簡简簽签籠笼籤签紀纪約约紋纹紐纽純纯紙纸級级細细終终組组給给絨绒絶绝綁绑經经綠绿維维緊紧緑绿緞缎締缔縮缩縱纵織织繞绕繩绳繪绘繳缴繼继續续纏缠翹翘聞闻職职脈脉腳脚臉脸興兴舊旧莊庄華华葉叶蔭荫薦荐藍蓝虛虚虧亏螢萤衝冲裏里補补裡里規规視视親亲覽览觀观訂订計计訊讯訖讫託托記记訣诀訪访許许訴诉註注証证評评詢询詰诘話话該该認认説说誰谁課课論论謎谜講讲證证識识議议讀读變变讓让貝贝負负財财貨货販贩貫贯責责貯贮貴贵貸贷費费貼贴資资賣卖賦赋質质賭赌賴赖賺赚賽赛贈赠贏赢贖赎跡迹躍跃軌轨軍军軒轩較较載载輔辅輕轻輯辑轉转辦办農农連连週周運运違违遠远適适遲迟遷迁選选遺遗還还邏逻鄰邻釋释針针釣钓鈕钮鉗钳鉚铆鉤钩銜衔銷销鋒锋鋪铺鋼钢錆锖錘锤録录錶表鍊炼鍍镀鍵键鎚锤鏽锈鐘钟鑄铸鑰钥閃闪間间闆板闇暗闖闯陣阵陳陈隊队階阶際际險险隱隐隻只雜杂離离難难雲云電电靈灵靜静響响頃顷項项順顺頌颂預预頓顿頭头頻频顆颗題题顏颜類类顧顾飄飘飆飙飛飞飾饰養养餘余館馆饋馈馬马馳驰駐驻驗验驟骤鬆松鯉鲤鯛鲷麗丽麵面麼么齊齐厲厉驚惊牠它著着'.replace(/(.)(.)/g, (_, t, h) => { HANS_MAP[t] = h; return ''; });
+  '債债儉俭輩辈丟丢並并亂乱佇伫佈布佔占併并係系倉仓們们偵侦傑杰傘伞備备傳传僅仅償偿優优儲储兌兑兒儿內内冊册凍冻刪删則则剋克剛刚劃划劇剧務务勝胜勢势區区協协卻却員员問问啟启喚唤喫吃單单嗎吗圓圆執执堅坚報报墊垫壓压壞坏壽寿夠够奧奥奪夺媽妈孫孙學学寫写寬宽寶宝將将專专尋寻導导屜屉屬属島岛師师幀帧幟帜幫帮幾几廠厂廢废廣广廳厅彌弥徑径從从復复徵征悶闷愛爱態态憶忆應应懷怀戲戏掛挂損损搶抢摺折撐撑撥拨擁拥擇择擋挡據据擠挤擬拟擾扰攏拢攔拦攜携攤摊敗败敵敌數数斂敛斷断於于昇升暢畅暫暂曉晓書书會会東东柵栅棄弃棟栋楓枫業业極极構构樓楼標标樣样樹树橢椭橫横檜桧檢检檻槛櫃柜櫓橹欄栏權权歡欢歲岁歸归殘残殼壳毀毁決决沒没況况淨净減减測测準准滾滚漲涨漸渐澀涩濟济濱滨瀏浏灣湾煉炼熱热燙烫爺爷爾尔牆墙牽牵狀状獨独獲获現现環环産产異异疊叠盜盗盞盏確确磚砖礎础祕秘禮礼種种積积穩稳竄窜競竞筆笔箇个箏筝節节範范篠筿簡简簽签籠笼籤签紀纪約约紋纹紐纽純纯紙纸級级細细終终組组給给絨绒絶绝綁绑經经綠绿維维緊紧緑绿緞缎締缔縮缩縱纵織织繞绕繩绳繪绘繳缴繼继續续纏缠翹翘聞闻職职脈脉腳脚臉脸興兴舊旧莊庄華华葉叶蔭荫薦荐藍蓝虛虚虧亏螢萤衝冲裏里補补裡里規规視视親亲覽览觀观訂订計计訊讯訖讫託托記记訣诀訪访許许訴诉註注証证評评詢询詰诘話话該该認认説说誰谁課课論论謎谜講讲證证識识議议讀读變变讓让貝贝負负財财貨货販贩貫贯責责貯贮貴贵貸贷費费貼贴資资賣卖賦赋質质賭赌賴赖賺赚賽赛贈赠贏赢贖赎跡迹躍跃軌轨軍军軒轩較较載载輔辅輕轻輯辑轉转辦办農农連连週周運运違违遠远適适遲迟遷迁選选遺遗還还邏逻鄰邻釋释針针釣钓鈕钮鉗钳鉚铆鉤钩銜衔銷销鋒锋鋪铺鋼钢錆锖錘锤録录錶表鍊炼鍍镀鍵键鎚锤鏽锈鐘钟鑄铸鑰钥閃闪間间闆板闇暗闖闯陣阵陳陈隊队階阶際际險险隱隐隻只雜杂離离難难雲云電电靈灵靜静響响頃顷項项順顺頌颂預预頓顿頭头頻频顆颗題题顏颜類类顧顾飄飘飆飙飛飞飾饰養养餘余館馆饋馈馬马馳驰駐驻驗验驟骤鬆松鯉鲤鯛鲷麗丽麵面麼么齊齐厲厉驚惊牠它著着'.replace(/(.)(.)/g, (_, t, h) => { HANS_MAP[t] = h; return ''; });
   function toHans(str) {
     return String(str).replace(/./g, ch => HANS_MAP[ch] || ch);
   }
@@ -630,7 +630,7 @@
     ],
     [
       { zh: '「燈籠三個月沒亮了。今天我替你點上。」', ja: '「提灯は三か月消えたままだった。今日はわしが灯そう。」', en: '"The lantern\'s been dark three months. I lit it for you today."' },
-      { zh: '「店的地契被帝都拿走了。打贏他，就能拿回來。」', ja: '「権利書は帝都の土蔵の中だ。勝てば取り戻せる。」', en: '"The deed is locked in the Mint\'s storehouse. Win and it\'s yours."' }
+      { zh: '「地契押在帝都的土藏裡。打贏他，就能拿回來。」', ja: '「権利書は帝都の土蔵の中だ。勝てば取り戻せる。」', en: '"The deed is locked in the Mint\'s storehouse. Win and it\'s yours."' }
     ],
     [
       { zh: '「總裁每週四都來，玩到打烊才走。」', ja: '「総裁は毎週木曜に来て、閉店まで打っていくの。」', en: '"The President comes every Thursday and plays till closing."' },
@@ -641,6 +641,42 @@
       { zh: '「這台也是你爺爺做的。四十年來，只有他贏過我。」', ja: '「この台も君の祖父が打った。四十年、私に勝ったのは彼だけだ。」', en: '"Your grandfather set this board too. In forty years, only he has beaten me."' }
     ]
   ];
+  // 主線謎題：爺爺為什麼欠債（答案：他替另外九家作保，總裁把債全買下來逼他再比一場；第十區才揭曉，前面只給線索）
+  // 2026-12-16 先做第一區試水溫，其他區沒有資料就照舊只播一句 bossDefeat
+  // say＝過關時老闆在結算畫面說的一句（依區內第幾關）；intro＝首領開場多的一句；after＝首領敗陣後的整段
+  // after 的 by：bs 首領、sp 老闆、note 台子背面爺爺的字（直線 | 是木板上的換行，一行最多 5 字）；scene 見 story-art.js
+  const CHAPTER_PLOT = {
+    0: {
+      say: [
+        { zh: '「珠子卡住，你爺爺就伸手拍台子，跟你一樣急。」', ja: '「玉が詰まると、爺さんはすぐ台を叩いてな。せっかちなとこ、そっくりだ。」', en: '"When a ball got stuck, your grandpa would slap the board. Impatient, like you."' },
+        { zh: '「這個御守，是你爺爺忘在我這裡的。你帶著吧。」', ja: '「このお守り、爺さんの忘れ物だ。持っていきな。」', en: '"Your grandpa left this charm here. You take it."' }
+      ],
+      intro: { zh: '「別怪我。收不到錢，總裁第一個找我算帳。」', ja: '「恨むなよ。取り立てられなきゃ、総裁に絞られるのは俺だ。」', en: '"Don\'t blame me. If I come back empty, the President takes it out on me."' },
+      after: [
+        { by: 'bs', scene: 21, zh: '「好，博多的錢清了。這張借據還你們。」', ja: '「よし、博多の借金は済んだ。この借用書は返す。」', en: '"Fine. Hakata is paid up. Here\'s the loan paper back."' },
+        { by: 'bs', scene: 21, zh: '「奇怪，上面怎麼蓋著你爺爺店裡的印章？」', ja: '「妙だな。なぜ、お前の爺さんの店の判子が押してある？」', en: '"Odd. Why is your grandpa\'s shop seal on it?"' },
+        { by: 'sp', scene: 8, zh: '「他沒跟我說過……對了，他每次修完台，都在背面寫字。」', ja: '「聞いてないぞ……そういや、直すたび台の裏に何か書いてたな。」', en: '"He never told me... Come to think of it, he always wrote on the back of the board."' },
+        { by: 'note', scene: 22, zh: '老闆又請|我吃麵。|這台|不收錢。', ja: 'また麺を|ごちそうに|なった。|この台は、|お代なし。', en: 'He fed me noodles again. No charge for this one.' },
+        { by: 'sp', scene: 8, zh: '「……這老頭。今晚燈全點上，麵算我的！」', ja: '「……あの爺さんめ。今夜は灯を全部つけるぞ。麺はおごりだ！」', en: '"...That old man. Light every lantern tonight. Noodles are on me!"' }
+      ]
+    }
+  };
+  function chapterAfterLines(ch) {
+    const st = CHAPTER_STORY[ch], plot = CHAPTER_PLOT[ch];
+    if (!plot) return [{ who: bossWho(ch), face: `bs${ch}`, text: T(st, 'bossDefeat') }];
+    return plot.after.map(l => {
+      const text = L(l.zh, l.ja, l.en);
+      if (l.by === 'note') return { who: L(`台子背面・爺爺的字（${ch + 1}／10）`, `台の裏・祖父の字（${ch + 1}／10）`, `Back of the board: Grandpa\'s note (${ch + 1}/10)`), scene: l.scene, note: text, text: text.replace(/\|/g, '') };
+      return { who: l.by === 'bs' ? bossWho(ch) : T(st, 'speaker'), face: `${l.by}${ch}`, scene: l.scene, text };
+    });
+  }
+  function chapterIntroLines(ch) {
+    const st = CHAPTER_STORY[ch], plot = CHAPTER_PLOT[ch], who = bossWho(ch), face = `bs${ch}`;
+    return [...(plot && plot.intro ? [{ who, face, text: L(plot.intro.zh, plot.intro.ja, plot.intro.en) }] : []), { who, face, text: T(st, 'bossQuote') }];
+  }
+  // 沒看過的劇情才播整段，看過就不重複打斷（舊存檔重打也看得到一次）
+  const storyFresh = key => !(save.storySeen && save.storySeen[key]);
+  function storyMark(key) { save.storySeen = { ...(save.storySeen || {}), [key]: 1 }; persist(); }
   // 首領說話時名字前面標出身分，第一次見面就知道他是哪一區的對手
   function bossWho(ch) {
     const ci = CHAPTER_I18N[ch] || CHAPTER_I18N[0], rg = x => String(x).split(/[·・.]/).pop().trim(), n = T(CHAPTER_STORY[ch], 'boss');
@@ -661,12 +697,13 @@
   // 每句 25 字內，一句只講一件事，要像人會講的話（「帳單是一台一台打平的」這種句子被使用者退過）。
   const STORY_PROLOGUE = [
     { scene: 1, bg: 7, zh: '爺爺過世了，留給你一間彈珠店，還有一大筆債。', ja: '祖父が遺したのは、浅草の遊技場と、返しきれない請求書だった。', en: 'Grandpa left you his Asakusa parlor, and a bill you cannot pay.' },
-    { scene: 2, bg: 7, zh: '錢是跟帝都造幣社借的。半年內還不出來，店就變成他們的。', ja: '貸し主は帝都造幣社。半年で返せなければ、店は彼らのものになる。', en: 'The lender is the Imperial Mint. Six months, or they take the shop.' },
+    { scene: 2, bg: 7, zh: '債主是帝都造幣社。半年內還不出來，店就變成他們的。', ja: '貸し主は帝都造幣社。半年で返せなければ、店は彼らのものになる。', en: 'The lender is the Imperial Mint. Six months, or they take the shop.' },
+    { scene: 3, bg: 7, zh: '可是爺爺一輩子省吃儉用，怎麼會欠這麼多？', ja: 'けれど祖父は、ずっと質素に暮らしていた。なぜ、こんな借金を？', en: 'But Grandpa never wasted a coin. How did he owe so much?' },
     { scene: 6, bg: 7, zh: '其他老店也欠他們錢，一家一家關門，現在只剩十家。', ja: '同じ借金を抱え、まだ開いている老舗は全国で十軒だけ。', en: 'Across Japan, only ten old shops with the same debt are still open.' },
     { scene: 3, bg: 7, zh: '這十家的彈珠台，全都是爺爺做的。', ja: '十軒の台はどれも、祖父が自分の手で釘を打ったもの。', en: 'Grandpa set the pins on every one of their boards by hand.' },
     { scene: 7, bg: 7, zh: '用店裡的彈珠台把錢賺回來，就能幫那家店還清。', ja: 'その店の台で請求分を稼げば、その店の借金は消える。', en: 'Earn the bill on a shop\'s board, and that shop\'s debt is paid.' },
-    { scene: 8, bg: 0, zh: '所以你決定，一家一家去幫忙。第一站是博多。', ja: '十軒を、一軒ずつ。最初は博多。', en: 'Ten shops, one at a time. First stop: Hakata.' },
-    { scene: 8, bg: 0, face: 'sp0', whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「你就是他的孫子？來，先打一台給我看看。」', ja: '「あの人の孫か。よし、一台打ってみせな。」', en: '"You\'re his grandkid? Good. Show me a board."' }
+    { scene: 23, bg: 0, zh: '所以你決定，一家一家去幫忙。第一站是博多。', ja: '十軒を、一軒ずつ。最初は博多。', en: 'Ten shops, one at a time. First stop: Hakata.' },
+    { scene: 23, bg: 0, face: 'sp0', whoZh: '博多屋台老闆', whoJa: '博多屋台の親方', whoEn: 'Hakata Stall Owner', zh: '「你就是他的孫子？來，先打一台給我看看。」', ja: '「あの人の孫か。よし、一台打ってみせな。」', en: '"You\'re his grandkid? Good. Show me a board."' }
   ];
   const STORY_EPILOGUE = [
     { bg: 9, zh: '十家店的錢，全部還清了。', ja: '十軒の借金は、すべて返し終えた。', en: 'All ten debts are paid.' },
@@ -6783,7 +6820,7 @@
           parts: [{ on: open, t: L('旅途', '旅路', 'Journey') }, { on: bossOn, t: L('首領', '大将', 'Boss') }],
           play: () => {
             const lines = chapterJourneyLines(ch);
-            if (bossOn) lines.push({ who: bossWho(ch), face: `bs${ch}`, text: T(st, 'bossQuote') }, { who: bossWho(ch), face: `bs${ch}`, text: T(st, 'bossDefeat') });
+            if (bossOn) lines.push(...chapterIntroLines(ch), ...chapterAfterLines(ch));
             return { badge: L(`第${NUM[ch]}區`, `第${NUM[ch]}区`, `REGION ${ch + 1}`), title: L(ci.zh, ci.ja, ci.en), lines };
           }
         };
@@ -9576,12 +9613,12 @@
   let storyCurScene = 0;
   // 劇情畫面：每句台詞在木框裡配一張剪影畫，換畫時舊的往旁邊抽走。
   // line.scene 沒寫就用該區的畫（10＋章節），見 story-art.js
-  function storySetScene(n) {
+  function storySetScene(n, note) {
     if (!storyStage || n === storyCurScene) return;
     storyCurScene = n;
     const win = storyStage.querySelector('.story-stage-win');
     const cv = n && window.drawStoryScene ? document.createElement('canvas') : null;
-    const ok = !!cv && window.drawStoryScene(cv, n, save.settings.lang);
+    const ok = !!cv && window.drawStoryScene(cv, n, save.settings.lang, note);
     storyStage.classList.toggle('hidden', !ok);
     storyScene.classList.toggle('has-stage', ok);
     if (!ok) { win.innerHTML = ''; return; }
@@ -9631,7 +9668,7 @@
       void storyBg.offsetWidth;
       storyBg.classList.add('story-pan');
     }
-    storySetScene(line.scene || 10 + bg);
+    storySetScene(line.scene || 10 + bg, line.note);
     if (storyFace) {
       const f = line.face || null;
       if (f !== storyCurFace) {
@@ -9743,7 +9780,7 @@
         bg: ch,
         badge: L('首領關', '大将戦', 'BOSS'),
         title: stageTitle(stage),
-        lines: [{ who: bossWho(ch), face: `bs${ch}`, text: T(story, 'bossQuote') }],
+        lines: chapterIntroLines(ch),
         endHint: L('點一下開打', 'タップで開始', 'Tap to begin')
       }, () => closeBossIntro());
       return;
@@ -11312,6 +11349,17 @@
     }
 
     renderEndConquer(conquerInfo);
+    { // 過關時老闆說一句爺爺的事：每關只說一次
+      const box = document.getElementById('endSay'), sch = run.stage.ch || 0, key = `say${run.stage.id}`;
+      const plot = won && run.mode === 'campaign' ? CHAPTER_PLOT[sch] : null;
+      const say = plot && storyFresh(key) ? plot.say[run.stage.id % 3] : null;
+      if (box) {
+        box.classList.toggle('hidden', !say);
+        box.innerHTML = say ? `<canvas width="480" height="600"></canvas><p>${escHtml(L(say.zh, say.ja, say.en))}</p>` : '';
+        if (say && window.drawStoryPortrait) window.drawStoryPortrait(box.querySelector('canvas'), `sp${sch}`);
+      }
+      if (say) storyMark(key);
+    }
     { // 剛開放／下一個開放的功能
       const box = document.getElementById('endFeat');
       if (box) {
@@ -11405,7 +11453,9 @@
     endModal.classList.remove('hidden');
     // 首領關過關：結算畫面上方先播首領敗陣台詞，首通帝都總裁台再接結局
     if (defeatStory) {
-      const lines = [{ who: bossWho(run.stage.ch || 0), face: `bs${run.stage.ch || 0}`, text: T(defeatStory, 'bossDefeat') }];
+      const dch = run.stage.ch || 0, plotKey = `after${dch}`;
+      const lines = CHAPTER_PLOT[dch] && !storyFresh(plotKey) ? [{ who: bossWho(dch), face: `bs${dch}`, text: T(defeatStory, 'bossDefeat') }] : chapterAfterLines(dch);
+      if (CHAPTER_PLOT[dch]) storyMark(plotKey);
       if (isCampaignFinale) lines.push(...storyLines(STORY_EPILOGUE));
       playStory({
         bg: run.stage.ch || 0,
@@ -18563,7 +18613,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
-      RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, nudgeCabinet, NUDGE_COST, TILT_KEEP, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, NUDGE_JP, NUDGE_JP_T, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
+      RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, nudgeCabinet, NUDGE_COST, TILT_KEEP, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, NUDGE_JP, NUDGE_JP_T, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble, vsMySouls, vsSoulSanitize, vsMarble

@@ -3502,7 +3502,11 @@ html[data-lang="en"] .end-stamp { width: 82px; }
 .end-gains small { font-family: var(--font-body); font-size: 12px; font-weight: 700; color: #6b5139; }
 .end-gains .ui-ico { width: 24px; height: 24px; color: #1c5e48; }
 .end-line, .end-conquer { display: flex; align-items: center; gap: 10px; margin: 9px 7px 0; padding: 6px 10px; min-height: 48px; text-align: left; background: #ecd9b0; border: 0; border-radius: 4px; }
-.end-line.hidden, .end-conquer.hidden { display: none; }
+.end-line.hidden, .end-conquer.hidden, .end-say.hidden { display: none; }
+/* 過關時老闆說的一句話：人像在左，話在右 */
+.end-say { display: flex; align-items: center; gap: 10px; margin: 10px 12px 0; text-align: left; }
+.end-say canvas { flex: none; width: 58px; height: 58px; object-fit: cover; object-position: center 22%; border: 2px solid #160e0a; border-radius: 50%; }
+.end-say p { margin: 0; font-size: 16px; font-weight: 900; line-height: 1.45; color: #241912; text-wrap: pretty; }
 .end-line canvas { width: 40px; height: 40px; flex-shrink: 0; }
 .end-line .ui-ico { width: 24px; height: 24px; margin: 0 8px; flex-shrink: 0; color: #8a6d4b; }
 .end-line div { min-width: 0; }
