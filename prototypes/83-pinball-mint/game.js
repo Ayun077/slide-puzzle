@@ -15428,6 +15428,56 @@
   const BRANCH_ADD_A = new Set(['gold', 'piggy', 'gong', 'abacus', 'fan', 'lantern', 'saisen', 'magnet']);
   const brA = p => !!(run && !run.vs && p.level === 3 && p.branch === 'a');
   const brB = p => !!(run && !run.vs && p.level === 3 && p.branch === 'b');
+  // 檯鉗（畫布座標 300×150）：綠漆鑄鐵、鋼鉗口、右邊一根黃銅螺桿帶轉把；零件夾在 (150, 56)
+  function drawVise(c) {
+    const ink = '#160e0a', green = '#3c7358', lite = '#6ea384', dark = '#234838', steel = '#e2d8c0', brass = '#d4a23c';
+    c.lineJoin = 'round'; c.lineCap = 'round'; c.strokeStyle = ink; c.lineWidth = 2.6;
+    const shape = (path, fill, shade) => {
+      const p = new Path2D(path);
+      c.fillStyle = fill; c.fill(p);
+      if (shade) { c.save(); c.clip(p); shade(); c.restore(); }
+      c.stroke(p);
+    };
+    const flat = (col, path) => { c.fillStyle = col; c.fill(new Path2D(path)); };
+    // 螺桿：從右鉗身穿出來，斜紋是螺牙
+    shape('M216 63H274V75H216Z', brass, () => {
+      flat('#8c621d', 'M216 71H274V75H216Z');
+      c.save(); c.lineWidth = 2; c.strokeStyle = '#6b4710';
+      for (let x = 218; x < 266; x += 6) { c.beginPath(); c.moveTo(x, 76); c.lineTo(x + 4, 62); c.stroke(); }
+      c.restore();
+    });
+    // 轉把：一根橫穿螺桿頭的鐵棒，兩端圓球
+    shape('M273 24H279V114H273Z', steel, () => flat('#a0967f', 'M277 24H279V114H277Z'));
+    shape('M267 58H285V80H267Z', brass, () => flat('#f3d88a', 'M267 58H285V63H267Z'));
+    [22, 116].forEach(y => {
+      c.beginPath(); c.arc(276, y, 7.5, 0, Math.PI * 2); c.fillStyle = '#c8342b'; c.fill(); c.stroke();
+      c.beginPath(); c.arc(273.5, y - 2.5, 2, 0, Math.PI * 2); c.fillStyle = '#f7c9b0'; c.fill();
+    });
+    // 兩鉗之間的滑軌
+    shape('M100 94H200V110H100Z', steel, () => flat('#a0967f', 'M100 104H200V110H100Z'));
+    // 底座：腰身收窄，兩翼鎖在檯面上
+    shape('M112 108H188L194 126H236Q242 126 242 132V144H58V132Q58 126 64 126H106Z', green, () => {
+      flat(lite, 'M58 126H242V130H58Z'); flat(dark, 'M58 138H242V144H58Z'); flat(dark, 'M172 108H188L194 126H178Z');
+    });
+    [78, 222].forEach(x => shape(`M${x - 8} 126V121L${x - 4} 117H${x + 4}L${x + 8} 121V126Z`, brass));
+    // 左右鉗身：肩膀圓弧往外斜下去
+    const body = 'M104 30H88Q80 30 78 40L74 62Q72 72 62 78Q54 83 54 92V104Q54 112 62 112H118V88H104Z';
+    const jaw = () => {
+      shape(body, green, () => {
+        flat(dark, 'M50 103H120V114H50ZM96 30H106V88H118V96H96Z');
+        flat(lite, 'M88 30H104V35H90Q85 35 83 43L79 64Q77 75 66 81Q59 85 59 94H54V92Q54 83 62 78Q72 72 74 62L78 40Q80 30 88 30Z');
+      });
+      // 鋼鉗口，齒紋朝零件
+      shape('M102 26H115V86H102Z', steel, () => {
+        flat('#a0967f', 'M102 80H115V86H102Z');
+        c.save(); c.lineWidth = 1.4;
+        for (let y = 32; y < 82; y += 6) { c.beginPath(); c.moveTo(110, y); c.lineTo(115, y); c.stroke(); }
+        c.restore();
+      });
+    };
+    jaw();
+    c.save(); c.translate(300, 0); c.scale(-1, 1); jaw(); c.restore();
+  }
   function openBranchPick(peg) {
     const bd = BRANCHES[peg.type];
     if (!bd || !run || run.vs) return;
@@ -15438,11 +15488,13 @@
     wrap.id = 'branchModal';
     wrap.className = 'modal show-modal branch-modal';
     wrap.innerHTML = `<div class="show-tray"><h2 class="draft-sign">${escHtml(T(PARTS[peg.type], 'name'))} ★3</h2>
-      <div class="bench"><div class="bench-vise"><canvas width="252" height="252"></canvas></div><div class="bench-row"></div></div></div>`;
+      <div class="bench"><div class="bench-vise"><canvas width="900" height="450"></canvas></div><div class="bench-row"></div></div></div>`;
     setWood(wrap);
     wrap.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
     const pc = wrap.querySelector('canvas').getContext('2d');
-    pc.setTransform(3, 0, 0, 3, 126, 126);
+    pc.setTransform(3, 0, 0, 3, 0, 0);
+    drawVise(pc);
+    pc.setTransform(3.6, 0, 0, 3.6, 450, 168);
     drawShowaPeg(pc, peg.type, 0, 0, 24, run.theme, 2, 0.3, false, 3);
     const row = wrap.querySelector('.bench-row');
     ['a', 'b'].forEach(k => {
