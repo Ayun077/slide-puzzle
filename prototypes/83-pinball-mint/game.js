@@ -4230,9 +4230,6 @@
     c.strokeStyle = INK;
     c.lineWidth = Math.max(2, r * 0.18);
     c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.stroke();
-
-    c.fillStyle = '#ffffff';
-    c.beginPath(); c.arc(-r * 0.5, -r * 0.5, Math.max(1.4, r * 0.13), 0, Math.PI * 2); c.fill();
     c.restore();
   }
 
