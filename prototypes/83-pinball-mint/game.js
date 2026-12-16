@@ -197,8 +197,11 @@
   }
 
   // ---------- Save & v5 -> v6 Migration ----------
-  const SAVE_KEY = 'pinball_mint_showa_v6';
-  const OLD_SAVE_KEY = 'pinball_mint_showa_v5';
+  // 開發者測試：網址加 ?full=1 就是「什麼都滿」的存檔。存檔、登入都用另外的名字，也不連伺服器，
+  // 碰不到正式進度、錢包和排行榜；手機 App 沒有網址參數，不會進到這裡
+  const FULL_TEST = /[?&]full=1(&|$)/.test(location.search || '');
+  const SAVE_KEY = FULL_TEST ? 'pinball_mint_showa_fulltest' : 'pinball_mint_showa_v6';
+  const OLD_SAVE_KEY = FULL_TEST ? 'pinball_mint_showa_fulltest_old' : 'pinball_mint_showa_v5';
 
   function detectBrowserLang() {
     const nav = ((navigator.languages && navigator.languages[0]) || navigator.language || 'en').toLowerCase();
@@ -13918,7 +13921,7 @@
   // 房主每秒約 15 次廣播盤面快照，加入者用速度外插補順畫面。
   // 連線：Supabase Realtime 廣播頻道（直接走 WebSocket，不載入套件）；
   // 開發測試可在網址加 ?netdev=1，改用同一瀏覽器的分頁互連（BroadcastChannel）。
-  const NET_CFG = window.SHOWA_NET || {};
+  const NET_CFG = (!FULL_TEST && window.SHOWA_NET) || {};
   const NET_SNAP_MS = 66;
   const NET_TIMEOUT_MS = 10000;
   const netDev = /[?&]netdev=1/.test(location.search);
@@ -14344,7 +14347,7 @@
   // ===================== 帳號：匿名登入＋綁定 Google =====================
   // 不載入 supabase-js，直接呼叫 Supabase Auth 的 REST（專案維持零依賴）。
   // session 另存一個 key、不放進遊戲存檔：重置存檔不會弄丟帳號，日後的購買也跟著帳號走。
-  const AUTH_KEY = 'showa_auth_v1';
+  const AUTH_KEY = FULL_TEST ? 'showa_auth_fulltest' : 'showa_auth_v1';
   let authSession = null; // { access_token, refresh_token, expires_at(秒), user: { id, is_anonymous, providers, email } }
   let authPending = null;
   let authNotice = '';    // 綁定結果、錯誤訊息，顯示在帳號面板
@@ -14896,15 +14899,33 @@
     }
   }
 
-  // 字條上只寫「拿到什麼、付出什麼」，扣營收的直接算成金額
+  // 字條上只寫「拿到什麼、付出什麼」，錢、帳單、次數都直接算成這一局的實際數字。
+  // 事件是在新一波開始後才跳出來的，所以一律寫「這一波」，不寫「下波」。
+  // 結果有隨機成分的事件，apply 要回傳 { title?, label, big }，會留在字條上給玩家看完才往下走。
   function openParlorEvent(onDone) {
     const cut = rate => `−$${Math.round(run.cash * rate).toLocaleString()}`;
+    const modPeg = p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && p.type !== 'plank';
+    const billUp = mult => { // 帳單乘上 mult 之後，實際多幾塊
+      const was = run.eventBillMult, now = currentWaveBill();
+      run.eventBillMult = mult;
+      const diff = currentWaveBill() - now;
+      run.eventBillMult = was;
+      return `+$${diff.toLocaleString()}`;
+    };
+    const halfNudge = Math.ceil((run.nudgesLeft || 0) / 2);
+    const cashL = L('現金', '所持金', 'Cash');
+    const billL = L('這一波帳單', 'この波の請求', "This wave's bill");
+    const ballsL = L('這一波彈珠', 'この波の玉', 'Balls this wave');
+    const partNames = ids => { // 同一種抽到兩個就寫 ×2
+      const uniq = [...new Set(ids)];
+      return uniq.map(id => T(PARTS[id], 'name') + (ids.length > uniq.length ? ` ×${ids.filter(x => x === id).length}` : '')).join(L('、', '、', ', '));
+    };
     const evs = [
       {
         id: 'patron_bet',
         title: L('常客下戰帖', '常連の挑戦状', 'Patron Wager'),
-        get: [L('隨機御守', 'お守り', 'Random charm'), L('+1', '+1', '+1')],
-        cost: [L('下波帳單', '次波の請求', 'Next bill'), L('+20%', '+20%', '+20%')],
+        get: [L('隨機御守，沒有的就新得', 'ランダムなお守り（新規あり）', 'Random charm, new or owned'), L('+1 級', '+1級', '+1 Lv')],
+        cost: [billL, billUp(1.20)],
         accept: L('接戰', '受ける', 'Take it'),
         can: () => RELICS.some(r => relicLv(r.id) < 3 && relicUnlocked(r)),
         apply: () => {
@@ -14913,62 +14934,66 @@
           if (pool.length) {
             const pick = pool[Math.floor(Math.random() * pool.length)];
             grantRelic(pick.id);
-            addPopup(CHUTE_X / 2, 165, `${T(pick, 'name')} Lv.${relicLv(pick.id)}!`, '#a82b24');
+            return { label: T(pick, 'name'), big: L(`${relicLv(pick.id)} 級`, `${relicLv(pick.id)}級`, `Lv ${relicLv(pick.id)}`) };
           }
         }
       },
       {
         id: 'black_market',
         title: L('黑市零件商', '闇パーツ職人', 'Back-Alley Tinkerer'),
-        get: [L('盤面 1 個零件', '盤面の部品1個', '1 part on board'), L('★+1', '★+1', '★+1')],
-        cost: [L('營收', '売上', 'Cash'), cut(0.18)],
+        get: [L('盤上隨機 1 個零件', '盤面の部品1個（ランダム）', '1 random part on board'), L('升 1 星', '★+1', '★ +1')],
+        cost: [cashL, cut(0.18)],
         accept: L('改裝', '頼む', 'Do it'),
-        can: () => run.pegs.some(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && p.type !== 'plank' && (p.level || 1) < 3),
+        can: () => run.pegs.some(p => modPeg(p) && (p.level || 1) < 3),
         apply: () => {
           const cost = Math.round(run.cash * 0.18);
           run.cash = Math.max(0, run.cash - cost);
-          const targets = run.pegs.filter(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && p.type !== 'plank' && (p.level || 1) < 3);
+          const targets = run.pegs.filter(p => modPeg(p) && (p.level || 1) < 3);
           if (targets.length) {
             const p = targets[Math.floor(Math.random() * targets.length)];
             p.level = (p.level || 1) + 1;
             p.spinVel = 16;
             addPopup(p.x, p.y, `${L('黑市升 ★','闇市 ★','MOD ★')}${p.level}!`, '#a82b24');
+            return { label: partNames([p.type]), big: `★${p.level - 1} → ★${p.level}` };
           }
         }
       },
       {
         id: 'fever_night',
         title: L('店長招待', '店長サービス', 'On the House'),
-        get: [L('下波全部袋子', '次波の全ポケット', 'All pockets next wave'), L('+1 倍', '+1倍', '+x1')],
-        cost: [L('拍台次數', '台揺らし', 'Nudges'), L('減半', '半減', 'Half')],
+        get: [L('這一波每個袋子', 'この波の全ポケット', 'Every pocket this wave'), L('+1 倍', '+1倍', '+x1')],
+        cost: [L('這一波拍台', 'この波の台叩き', 'Nudges this wave'), L(`−${halfNudge} 次`, `−${halfNudge}回`, `−${halfNudge}`)],
         accept: L('好啊', 'いいね', 'Sure'),
-        can: () => true,
+        can: () => (run.nudgesLeft || 0) >= 2, // 沒得扣就不出，免得變成白送
         apply: () => {
           run.eventSlotBonus = 1;
-          run.nudgesLeft = Math.max(1, Math.floor((run.nudgesLeft || 2) / 2));
+          run.nudgesLeft -= halfNudge;
         }
       },
       {
         id: 'mystery_box',
         title: L('神祕零件箱', '謎のパーツ箱', 'Mystery Crate'),
-        get: [L('高階零件', '高級部品', 'High-tier parts'), L('+2', '+2', '+2')],
-        cost: [L('下波彈珠', '次波の玉', 'Balls next wave'), L('−1', '−1', '−1')],
+        get: [L('風車、太鼓、算盤隨機抽', '風車・太鼓・そろばんから', 'Pinwheel, Taiko or Abacus'), L('2 個', '2個', '2 parts')],
+        cost: [ballsL, L('−1 顆', '−1玉', '−1')],
         accept: L('開箱', '開ける', 'Open it'),
         can: () => (run.dropsLeft || 0) > 2,
         apply: () => {
           run.dropsLeft = Math.max(1, run.dropsLeft - 1);
           const hi = ['split', 'mult', 'abacus'];
+          const won = [];
           for (let k = 0; k < 2; k++) {
             const pk = hi[Math.floor(Math.random() * hi.length)];
             run.inventory[pk] = (run.inventory[pk] || 0) + 1;
+            won.push(pk);
           }
+          return { label: partNames(won), big: L('2 個', '2個', '2 parts') };
         }
       },
       {
         id: 'master_tune',
         title: L('老匠人磨珠', '老職人の玉磨き', 'Ball Polisher'),
-        get: [L('整局彈珠初值', '今局の玉の初期値', 'Ball value, all run'), L('+4', '+4', '+4')],
-        cost: [L('營收', '売上', 'Cash'), cut(0.12)],
+        get: [L('每顆彈珠價值，到這局結束', '玉の価値（この回ずっと）', 'Every ball, all run'), L('+$4', '+$4', '+$4')],
+        cost: [cashL, cut(0.12)],
         accept: L('磨珠', '磨く', 'Polish'),
         can: () => run.cash >= 100,
         apply: () => {
@@ -14979,8 +15004,8 @@
       {
         id: 'tulip_festival',
         title: L('花瓣祭前夜', '花弁まつり前夜', 'Tulip Eve'),
-        get: [L('下波花瓣', '次波の花弁', 'Tulip next wave'), L('+2 層', '+2層', '+2')],
-        cost: [L('拔釘', '釘抜き', 'Peg pulls'), L('−1', '−1', '−1')],
+        get: [L('中央花瓣打開，倍率變高', '中央の花弁が開き倍率アップ', 'Petals open: center pays more'), L('+2 層', '+2層', '+2')],
+        cost: [L('拔釘', '釘抜き', 'Peg pulls'), L('−1 次', '−1回', '−1')],
         accept: L('賞花', '咲かせる', 'Bloom'),
         can: () => (run.wrenchLeft || 0) >= 1,
         apply: () => {
@@ -14991,8 +15016,10 @@
       {
         id: 'dice_gamble',
         title: L('丁半賭局', '丁半勝負', 'Cho-Han Dice'),
-        get: [L('55% 贏・再送零件', '55%で勝ち・部品付き', '55% win, plus a part'), `+$${Math.round(Math.round(run.cash * 0.30) * 1.5).toLocaleString()}`],
-        cost: [L('輸了・送拔釘 1 次', '負け・釘抜き+1', 'Lose, get 1 peg pull'), cut(0.30)],
+        getHead: L('贏 55%', '勝ち 55%', 'Win 55%'),
+        costHead: L('輸 45%', '負け 45%', 'Lose 45%'),
+        get: [L('現金，再送 1 個零件', '所持金＋部品1個', 'Cash, plus 1 part'), `+$${Math.round(Math.round(run.cash * 0.30) * 1.5).toLocaleString()}`],
+        cost: [L('現金，補償拔釘 1 次', '所持金（釘抜き+1回）', 'Cash, but +1 peg pull'), cut(0.30)],
         accept: L('下注', '賭ける', 'Bet'),
         can: () => run.cash >= 120,
         apply: () => {
@@ -15002,19 +15029,19 @@
             const hi = ['split', 'mult', 'abacus', 'gold'];
             const pk = hi[Math.floor(Math.random() * hi.length)];
             run.inventory[pk] = (run.inventory[pk] || 0) + 1;
-            addPopup(CHUTE_X / 2, 170, L('丁半大勝!', '丁半大勝!', 'DICE WIN!'), '#a82b24');
+            return { title: L('贏了！', '勝ち！', 'You won!'), label: L(`${partNames([pk])} 1 個，還有現金`, `${partNames([pk])}1個と所持金`, `1 ${partNames([pk])}, plus cash`), big: `+$${Math.round(bet * 1.5).toLocaleString()}` };
           } else {
             run.cash = Math.max(0, run.cash - bet);
             run.wrenchLeft = (run.wrenchLeft || 0) + 1;
-            addPopup(CHUTE_X / 2, 170, L('惜敗 · 贈拔釘+1', '惜敗・釘抜き+1', 'LOST · +1 PULL'), '#1c5e48');
+            return { title: L('輸了', '負け…', 'You lost'), label: L('拔釘多 1 次，現金', '釘抜き+1回、所持金', '+1 peg pull, cash'), big: `−$${bet.toLocaleString()}`, bad: true };
           }
         }
       },
       {
         id: 'mystery_marble',
         title: L('店主秘藏珠', '店主の秘蔵玉', 'Secret Marble'),
-        get: [L('高階彈珠', '上級玉', 'High-tier marble'), L('借整局', '今局ずっと', 'All run')],
-        cost: [L('下波帳單', '次波の請求', 'Next bill'), L('+10%', '+10%', '+10%')],
+        get: [L('現在的彈珠換成隨機高級珠', '今の玉をランダムな上級玉に交換', 'Swap your marble for a random rare one'), L('用整局', 'この回ずっと', 'All run')],
+        cost: [billL, billUp(1.10)],
         accept: L('換上', '借りる', 'Borrow'),
         can: () => ['sakura', 'lucky7', 'shogun', 'taichi'].some(id => id !== run.marble.id),
         apply: () => {
@@ -15024,20 +15051,20 @@
           if (mObj) {
             run.marble = souledMarble(run.mode === 'campaign' ? tunedMarble(mObj) : mObj);
             run.eventBillMult = 1.10;
-            addPopup(CHUTE_X / 2, 170, `${L('秘藏急援：','秘蔵貸与：','SECRET: ')}${T(mObj, 'name')}!`, '#a82b24');
+            return { label: L('這局改用', 'この回の玉', 'Your marble this run'), big: T(mObj, 'name') };
           }
         }
       },
       {
         id: 'nail_master',
         title: L('釘師傅調釘', '釘師の調整', 'Nail Master'),
-        get: [L('場上一種 ★1 零件', '★1部品1種類', 'One ★1 part type'), L('全升 ★2', '全部★2', 'All ★2')],
-        cost: [L('營收', '売上', 'Cash'), cut(0.22)],
+        get: [L('隨機一種 ★1 零件', '★1部品を1種類（ランダム）', 'One random ★1 part type'), L('全升 ★2', '全部★2', 'All to ★2')],
+        cost: [cashL, cut(0.22)],
         accept: L('調釘', '頼む', 'Tune it'),
-        can: () => run.cash >= 100 && run.pegs.some(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && p.type !== 'plank' && (p.level || 1) === 1),
+        can: () => run.cash >= 100 && run.pegs.some(p => modPeg(p) && (p.level || 1) === 1),
         apply: () => {
           run.cash = Math.max(0, run.cash - Math.round(run.cash * 0.22));
-          const lv1Pegs = run.pegs.filter(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && p.type !== 'plank' && (p.level || 1) === 1);
+          const lv1Pegs = run.pegs.filter(p => modPeg(p) && (p.level || 1) === 1);
           const types = [...new Set(lv1Pegs.map(p => p.type))];
           if (types.length) {
             const pickType = types[Math.floor(Math.random() * types.length)];
@@ -15045,15 +15072,15 @@
             lv1Pegs.forEach(p => {
               if (p.type === pickType) { p.level = 2; p.spinVel = 16; cnt++; }
             });
-            addPopup(CHUTE_X / 2, 170, L(`調釘整批升 ★2 (x${cnt})!`, `一括 ★2 強化 (x${cnt})!`, `BATCH ★2 (x${cnt})!`), '#a82b24');
+            return { label: L(`${partNames([pickType])} ${cnt} 個`, `${partNames([pickType])} ${cnt}個`, `${partNames([pickType])} ×${cnt}`), big: '★1 → ★2' };
           }
         }
       },
       {
         id: 'kids_cheer',
         title: L('小學生圍觀', '子供たちの声援', 'Kids Cheer'),
-        get: [L('下波彈珠、拍台', '次波の玉と台揺らし', 'Balls & nudges'), L('各 +2', '各+2', '+2 each')],
-        cost: [L('最外側兩袋', '両端ポケット', 'Outer pockets'), L('0 倍', '0倍', 'x0')],
+        get: [L('這一波彈珠和拍台', 'この波の玉と台叩き', 'Balls and nudges this wave'), L('各 +2', '各+2', '+2 each')],
+        cost: [L('這一波最外側兩袋', 'この波の両端ポケット', 'Two outer pockets this wave'), L('變 0 倍', '0倍に', 'Pay x0')],
         accept: L('回應', '応える', 'Wave back'),
         can: () => true,
         apply: () => {
@@ -15066,46 +15093,52 @@
       {
         id: 'blackout_neon',
         title: L('昭和停電', '昭和停電', 'Blackout'),
-        get: [L('空釘孔裝上零件', '空き釘に部品', 'Parts in empty slots'), L('+2', '+2', '+2')],
-        cost: [L('下波彈珠', '次波の玉', 'Balls next wave'), L('−1', '−1', '−1')],
+        get: [L('空釘孔裝上隨機零件', '空き穴にランダムな部品', 'Random parts fill empty slots'), L('2 個', '2個', '2 parts')],
+        cost: [ballsL, L('−1 顆', '−1玉', '−1')],
         accept: L('搶裝', '装着', 'Install'),
         can: () => (run.dropsLeft || 0) > 2 && run.pegs.filter(p => p.type === 'empty').length >= 2,
         apply: () => {
           run.dropsLeft = Math.max(1, run.dropsLeft - 1);
           const empties = run.pegs.filter(p => p.type === 'empty');
           const pool = ['gold', 'split', 'mult', 'magnet', 'abacus'];
+          const won = [];
           for (let k = 0; k < 2 && empties.length > 0; k++) {
             const idx = Math.floor(Math.random() * empties.length);
             const p = empties.splice(idx, 1)[0];
             p.type = pool[Math.floor(Math.random() * pool.length)];
             p.level = 1; p.hits = 0; p.charge = 0; p.spin = 0; p.spinVel = 14;
+            won.push(p.type);
           }
-          addPopup(CHUTE_X / 2, 170, L('霓虹搶裝 2 零件!', 'ネオン装着 2部品!', 'NEON +2 PARTS!'), '#c9973b');
+          return { label: partNames(won), big: L('裝好了', '装着完了', 'Installed') };
         }
       },
       {
         id: 'pawn_relic',
         title: L('黑市當鋪', '闇質屋', 'Pawnshop'),
-        get: [L('1 個零件升 ★3，還有', '部品1個★3と現金', '1 part to ★3, plus'), `+$${Math.round(currentWaveBill() * 0.45).toLocaleString()}`],
-        cost: [L('隨機御守', 'お守り', 'Random charm'), L('降 1 級', '−1級', '−1 Lv')],
+        get: [L('盤上隨機 1 個零件升 ★3，再拿現金', '盤面の部品1個が★3、さらに所持金', '1 random part to ★3, plus cash'), `+$${Math.round(currentWaveBill() * 0.45).toLocaleString()}`],
+        cost: [L('隨機御守，1 級的會沒收', 'ランダムなお守り（1級は没収）', 'Random charm (Lv 1 is lost)'), L('−1 級', '−1級', '−1 Lv')],
         accept: L('典當', '質入れ', 'Pawn'),
-        can: () => Object.values(run.relicLevels || {}).some(v => v > 0) && run.pegs.some(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && p.type !== 'plank' && (p.level || 1) < 3),
+        can: () => Object.values(run.relicLevels || {}).some(v => v > 0) && run.pegs.some(p => modPeg(p) && (p.level || 1) < 3),
         apply: () => {
           const ownedIds = Object.keys(run.relicLevels || {}).filter(id => (run.relicLevels[id] || 0) > 0);
+          let lost = '';
           if (ownedIds.length) {
             const rid = ownedIds[Math.floor(Math.random() * ownedIds.length)];
             run.relicLevels[rid] -= 1;
+            const rn = T(RELICS.find(x => x.id === rid) || {}, 'name') || '', lv = run.relicLevels[rid];
+            lost = lv > 0 ? L(`${rn}剩 ${lv} 級`, `${rn}は${lv}級に`, `${rn} now Lv ${lv}`) : L(`${rn}沒收`, `${rn}は没収`, `${rn} lost`);
             if (run.relicLevels[rid] <= 0) {
               delete run.relicLevels[rid];
               run.relics = (run.relics || []).filter(x => x !== rid);
             }
           }
           addRunCash(Math.round(currentWaveBill() * 0.45));
-          const targets = run.pegs.filter(p => p.type !== 'empty' && p.type !== 'basic' && p.type !== 'pin' && p.type !== 'plank' && (p.level || 1) < 3);
+          const targets = run.pegs.filter(p => modPeg(p) && (p.level || 1) < 3);
           if (targets.length) {
             const p = targets[Math.floor(Math.random() * targets.length)];
             p.level = 3; p.spinVel = 18;
-            addPopup(p.x, p.y, L('典當換 ★3 極三星!', '質入れ ★3 極み!', 'PAWN ★3 MAX!'), '#a82b24');
+            addPopup(p.x, p.y, '★3!', '#a82b24');
+            return { label: lost, big: `${partNames([p.type])} ★3` };
           }
         }
       }
@@ -15117,22 +15150,35 @@
 
     cgGameplayStop();
     eventTitle.textContent = ev.title;
-    [['get', L('拿到', 'もらう', 'You get')], ['cost', L('付出', '代わりに', 'You pay')]].forEach(([k, head]) => {
-      const el = k === 'get' ? eventGet : eventCost;
-      el.innerHTML = `<em>${escHtml(head)}</em><span>${escHtml(ev[k][0])}</span><b${/\$/.test(ev[k][1]) && ev[k][1].length > 6 ? ' class="long"' : ''}>${escHtml(ev[k][1])}</b>`;
-    });
+    const side = (el, head, [label, big]) => {
+      const wide = [...big].reduce((n, c) => n + (c.charCodeAt(0) > 0x2e7f ? 2 : 1), 0) > 9;
+      el.innerHTML = `${head ? `<em>${escHtml(head)}</em>` : ''}<span>${escHtml(label)}</span><b${wide ? ' class="long"' : ''}>${escHtml(big)}</b>`;
+    };
+    const deal = eventModal; // 結果狀態的樣式掛在整個彈窗上
+    deal.classList.remove('result', 'bad');
+    eventDeclineBtn.classList.remove('hidden');
+    side(eventGet, ev.getHead || L('拿到', 'もらう', 'You get'), ev.get);
+    side(eventCost, ev.costHead || L('付出', '代わりに', 'You pay'), ev.cost);
     if (eventFace && window.drawStoryPortrait) window.drawStoryPortrait(eventFace, `sp${Math.min(9, run.stage.ch || 0)}`);
     setWood(eventModal);
     eventModal.style.setProperty('--wood-back', `url(${woodTexture('back')})`);
     eventAcceptBtn.textContent = ev.accept;
     eventDeclineBtn.textContent = L('不用了', 'やめておく', 'No thanks');
     eventAcceptBtn.onclick = () => {
-      eventModal.classList.add('hidden');
-      ev.apply();
-      sfxChinJara();
+      const res = ev.apply();
+      if (res && res.bad) sfxWoodThud(); else sfxChinJara();
       renderPartDrawer();
       updatePlayHUD();
-      onDone();
+      const close = () => { eventModal.classList.add('hidden'); onDone(); };
+      if (!res) { close(); return; }
+      // 抽到什麼、賭贏還是賭輸：留在同一張字條上，看完再去挑零件
+      if (res.title) eventTitle.textContent = res.title;
+      deal.classList.add('result');
+      deal.classList.toggle('bad', !!res.bad);
+      side(eventGet, '', [res.label, res.big]);
+      eventAcceptBtn.textContent = L('知道了', 'わかった', 'Got it');
+      eventDeclineBtn.classList.add('hidden');
+      eventAcceptBtn.onclick = eventDeclineBtn.onclick = close; // 返回鍵走的是「不用了」那顆
     };
     eventDeclineBtn.onclick = () => {
       eventModal.classList.add('hidden');
@@ -18701,6 +18747,33 @@
   if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
     document.addEventListener('visibilitychange', () => { if (!document.hidden) applyAudioSession(); });
   }
+  // 全滿測試存檔：第一次（或重置後）全部填滿；之後每次打開只把金錠補滿，自己改過的裝備會留著
+  function fillFullSave() {
+    save.gems = 999999;
+    if (!save.fullFilled) {
+      const ids = a => a.map(x => x.id), marbles = MARBLES.concat(GIFT_MARBLES), feats = ids(FEATURES);
+      Object.assign(save, {
+        fullFilled: true, playerName: save.playerName || 'TEST', tutorialDone: true, tutorialBonusUsed: true,
+        storySeen: { prologue: 1 }, shopSeen: { upgrades: 1, marbles: 1, juke: 1, rate: 1 },
+        featVer: 4, featSeen: feats, lessonDone: Object.keys(LESSONS), soulSeen: Object.keys(SOULS),
+        clearedStages: ids(STAGES), seenUnlockedChapters: CHAPTERS.map((_, i) => i), conqueredRegions: CHAPTERS.map((_, i) => i).slice(0, -1),
+        artifacts: ARTIFACT_SETS.flatMap(x => ids(x.pieces)), discoveredRelics: ids(RELICS), endlessBestWave: 30,
+        unlockedRecords: ids(RECORDS), unlockedMarbles: ids(marbles), equippedMarble: 'goyo',
+        marbleLv: Object.fromEntries(marbles.map(m => [m.id, MARBLE_LV_MAX])), marbleUses: Object.fromEntries(marbles.map(m => [m.id, SOUL_USES])),
+        mainCharms: Object.keys(MAIN_CHARMS), giftParts: Object.keys(GIFT_PART_BASE), vsCharms: { unlocked: Object.keys(VS_CHARMS), off: [] }
+      });
+      UPGRADES.forEach(u => { save.upgrades[u.id] = u.max; });
+      save.marbleSouls = Object.fromEntries(marbles.map(m => [m.id, soulClean(m.id, ['sakura', 'jade', 'koban', 'lucky7', 'taichi', 'amber', 'iron', 'glass'], soulOwned)]));
+      vsCosEnsure();
+      save.vsCos.owned = VS_COS_CATS.flatMap(c => VS_COS[c].map(it => `${c}:${it.id}`));
+    }
+    persist();
+    const tag = document.createElement('div');
+    tag.textContent = L('全滿測試', '全開放テスト', 'MAXED TEST');
+    tag.style.cssText = 'position:fixed;left:0;bottom:0;z-index:99999;pointer-events:none;background:#a82b24;color:#fff;font:700 11px/1 sans-serif;padding:4px 7px;border-radius:0 6px 0 0;opacity:.85';
+    document.body.appendChild(tag);
+  }
+  if (FULL_TEST) fillFullSave();
   initBgmSource();
   renderHub();
   syncBgmLoop();
@@ -18754,7 +18827,7 @@
       startStage, stepPhysics, launchFromPlunger, STAGES, stageEntryFee, failRefund, stage0FarmReward, ACH_CHAINS, ACH_TOTAL, achState, achClaim, achClaimAll, achReadyN, getDailyQuests, passFree, passTopUp,
       coachPlaced, coachStarPeg, coachGo, COACH_LAST, PARTS, PEG_KINDS, toHans, PINWHEEL_WIND,
       // 緣起物御守測試用
-      RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, nudgeCabinet, NUDGE_COST, TILT_KEEP, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, NUDGE_JP, NUDGE_JP_T, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
+      RELICS, RELIC_UP_DESC, grantRelic, relicLv, relicUnlocked, buildDraftPicks, getDailyConfig, openParlorEvent, currentWaveBill, eventDom: { title: eventTitle, get: eventGet, cost: eventCost, accept: eventAcceptBtn }, nudgeCabinet, NUDGE_COST, TILT_KEEP, SPLIT_SHARE, LINK_D, LINK_MUL, linkDist, LINK_REACH, UPGRADES, UPG_FX, upgradeCost, openWaveDraft, applyDraftPick, NUDGE_JP, NUDGE_JP_T, FEATURES, featureOn, featureMigrate, LESSONS, ARTIFACT_SETS, hasArtifactHalf, CHAPTER_STORY, CHAPTER_TALK, CHAPTER_PLOT, chapterAfterLines, STORY_PROLOGUE, STORY_EPILOGUE, pegsLinked, partLink, triggerLinkEcho, LINK_ECHO, linkEchoText, chainLand, checkWaveAdvance,
       AD_TV, adTvReward, adTvLeft, adTvGrant, STAGE_ENTRY_FEES,
       getWeekConfig, weekInfo, weekState, WEEK_RULES, WEEK_FIT, WEEK_REWARDS, WEEK_UPS, WEEK_WAVES, WEEK_BILLS, finishRun, checkWaveAdvance, PASS,
       MARBLES, GIFT_MARBLES, MARBLE_LV_MAX, MARBLE_LV_BONUS, marbleLv, marbleUpCost, tunedMarble, SOULS, SOUL_SLOTS, SOUL_USES, marbleUses, soulOwned, soulFit, soulToggle, souledMarble, vsMySouls, vsSoulSanitize, vsMarble
