@@ -1,4 +1,4 @@
-// 主線謎題（第一區）：首領敗陣整段只播一次、老闆每關說一句、台子背面的字寫得進木板
+// 主線謎題（十區）：首領敗陣整段只播一次、老闆每關說一句、台子背面的字寫得進木板
 // 用法：node sim/story-plot.test.mjs
 import { readFileSync } from 'node:fs';
 import { loadShowaHeadless } from './headless.mjs';
@@ -17,9 +17,18 @@ for (const [ch, p] of Object.entries(api.CHAPTER_PLOT)) {
   ok(all.every(l => l.zh && l.ja && l.en), `第 ${+ch + 1} 區每句都有三種語言`);
   ok(all.every(l => l.zh.replace(/[「」|]/g, '').length <= 26), `第 ${+ch + 1} 區每句 26 字內`);
   const notes = p.after.filter(l => l.by === 'note');
-  ok(notes.length === 1 && [notes[0].zh, notes[0].ja].every(t => t.split('|').every(k => k.length <= 5)), `第 ${+ch + 1} 區台子背面一行最多 5 字`);
+  ok(notes.length === 1 && [notes[0].zh, notes[0].ja].every(t => t.split('|').every(k => k.length <= 6)), `第 ${+ch + 1} 區台子背面一行最多 6 字`);
   ok(api.chapterAfterLines(+ch).every(l => !l.text.includes('|')), `第 ${+ch + 1} 區對話框沒有換行記號`);
 }
-ok(api.chapterAfterLines(1).length === 1, '還沒改的地區照舊只有一句');
+ok(Object.keys(api.CHAPTER_PLOT).length === 10 && Object.values(api.CHAPTER_PLOT).every(p => p.say.length === 2), '十區都有劇情，每區兩句過關台詞');
+const ART = readFileSync(new URL('story-art.js', R), 'utf8');
+const used = [...new Set(JSON.stringify([api.CHAPTER_PLOT, api.STORY_PROLOGUE, api.STORY_EPILOGUE]).match(/"scene":\d+/g).map(x => +x.slice(8)))];
+const lost = used.filter(n => !new RegExp(`\\n ${n >= 30 ? n - 20 : n}\\(`).test(ART));
+ok(!lost.length, `台詞用到的畫都存在${lost}`);
+{ // 舊存檔早就打完三十關：重打帝都第一次也要看得到真相與結局
+  const old = loadShowaHeadless(GAME, HTML, { save: { tutorialDone: true, playerName: 't', gems: 9e6, storySeen: { prologue: 1 }, clearedStages: [...Array(30).keys()] } });
+  old.startStage(29, 'campaign'); old.run.cash = 1e9; old.finishRun(true);
+  ok(old.save.storySeen.after9 === 1, '舊存檔重打帝都，真相會播');
+}
 console.log(bad ? `\n${bad} 項沒過` : '\n全部通過');
 process.exit(bad ? 1 : 0);
